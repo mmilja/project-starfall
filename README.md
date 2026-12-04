@@ -1,6 +1,12 @@
 # Project Starfall
 
-Project Starfall is a top-down space shooter. Orbital Defense is the first planned prototype.
+Project Starfall is a top-down space shooter. Orbital Defense is the first prototype.
+
+## Run the prototype
+
+Use **Godot 4.7.2 stable (standard build)**. Import `game/project.godot` in the Godot Project Manager and press **F5** to run it. From the repository root, you can also run `godot --path game`.
+
+The graybox shows the 720 × 960 playfield and its left, center and right reference markers. Resize the game window to check the field across different aspect ratios.
 
 ## Design and prototype
 
@@ -21,5 +27,3 @@ Project Starfall is a top-down space shooter. Orbital Defense is the first plann
 | [Concept images](art/concepts/) | Original standalone ship, material and environment studies |
 
 Download and unzip an asset pack to use its original paths. Follow the [asset pack instructions](assets/packs/README.md) to assemble the two larger archives. Open `Preview.html` inside the customization pack to try cosmetic combinations. The individual asset packs are preserved in [assets/packs](assets/packs/). Extracted manifests for the three packs above are also available in [assets/catalogs](assets/catalogs/).
-
-Gameplay implementation begins with the A01 pull request.
