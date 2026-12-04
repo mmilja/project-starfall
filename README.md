@@ -10,7 +10,7 @@ The 720 × 960 graybox scales to fit the window and shows left, center and right
 
 Steer the Vanguard by moving the **mouse horizontally**, or use **A/D** or the **left and right arrow keys**. Keyboard steering takes priority while a steering key is held. After releasing it, move the mouse horizontally to steer with the pointer again.
 
-Hold **Space** or the **left mouse button** to fire. Practice targets turn green when hit. Dodge the orange bolts or watch the contact counter increase when one hits the ship.
+Hold **Space** or the **left mouse button** to fire. The drill runs through **Aim**, **Dodge**, and **Aim while dodging**. Shoot the highlighted target, steer clear of the marked bolt lanes, and watch for the Needle dive in the final beat. The ship returns to center between beats.
 
 To compare flight paths, open `game/prototype/arena.tscn` in the editor, select **Vanguard**, and set **Flight Profile** to Flat, Shallow, or Deep before running. Shallow is the default.
 
