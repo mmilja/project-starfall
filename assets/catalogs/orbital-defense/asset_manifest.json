@@ -1,0 +1,1361 @@
+{
+  "pack": "Project Starfall Orbital Defense",
+  "version": "0.1.0",
+  "asset_count": 101,
+  "assets": [
+    {
+      "path": "audio/music/iron_warden_loop.ogg",
+      "role": "music_loop",
+      "label": "Iron Warden Loop",
+      "first_phase": "C",
+      "sample_rate_hz": 44100,
+      "channels": 2,
+      "bpm": 128,
+      "bars": 8,
+      "loop_start_s": 0,
+      "loop_end_s": 15.0,
+      "id": "audio.music.iron_warden_loop",
+      "origin": "Original procedural audio synthesis"
+    },
+    {
+      "path": "audio/music/orbital_defense_loop.ogg",
+      "role": "music_loop",
+      "label": "Orbital Defense Loop",
+      "first_phase": "C",
+      "sample_rate_hz": 44100,
+      "channels": 2,
+      "bpm": 112,
+      "bars": 16,
+      "loop_start_s": 0,
+      "loop_end_s": 34.285714,
+      "id": "audio.music.orbital_defense_loop",
+      "origin": "Original procedural audio synthesis"
+    },
+    {
+      "path": "audio/sfx/boss_part_destroy.wav",
+      "role": "sfx",
+      "label": "Boss Part Destroy",
+      "first_phase": "C",
+      "sample_rate_hz": 44100,
+      "channels": 1,
+      "duration_s": 0.46,
+      "id": "audio.sfx.boss_part_destroy",
+      "origin": "Original procedural audio synthesis"
+    },
+    {
+      "path": "audio/sfx/boss_warning.wav",
+      "role": "sfx",
+      "label": "Boss Warning",
+      "first_phase": "C",
+      "sample_rate_hz": 44100,
+      "channels": 1,
+      "duration_s": 1.02,
+      "id": "audio.sfx.boss_warning",
+      "origin": "Original procedural audio synthesis"
+    },
+    {
+      "path": "audio/sfx/defeat.wav",
+      "role": "sfx",
+      "label": "Defeat",
+      "first_phase": "C",
+      "sample_rate_hz": 44100,
+      "channels": 1,
+      "duration_s": 0.74,
+      "id": "audio.sfx.defeat",
+      "origin": "Original procedural audio synthesis"
+    },
+    {
+      "path": "audio/sfx/enemy_destroy.wav",
+      "role": "sfx",
+      "label": "Enemy Destroy",
+      "first_phase": "C",
+      "sample_rate_hz": 44100,
+      "channels": 1,
+      "duration_s": 0.34,
+      "id": "audio.sfx.enemy_destroy",
+      "origin": "Original procedural audio synthesis"
+    },
+    {
+      "path": "audio/sfx/enemy_fire.wav",
+      "role": "sfx",
+      "label": "Enemy Fire",
+      "first_phase": "C",
+      "sample_rate_hz": 44100,
+      "channels": 1,
+      "duration_s": 0.105,
+      "id": "audio.sfx.enemy_fire",
+      "origin": "Original procedural audio synthesis"
+    },
+    {
+      "path": "audio/sfx/enemy_hit.wav",
+      "role": "sfx",
+      "label": "Enemy Hit",
+      "first_phase": "C",
+      "sample_rate_hz": 44100,
+      "channels": 1,
+      "duration_s": 0.095,
+      "id": "audio.sfx.enemy_hit",
+      "origin": "Original procedural audio synthesis"
+    },
+    {
+      "path": "audio/sfx/menu_accept.wav",
+      "role": "sfx",
+      "label": "Menu Accept",
+      "first_phase": "C",
+      "sample_rate_hz": 44100,
+      "channels": 1,
+      "duration_s": 0.17,
+      "id": "audio.sfx.menu_accept",
+      "origin": "Original procedural audio synthesis"
+    },
+    {
+      "path": "audio/sfx/menu_back.wav",
+      "role": "sfx",
+      "label": "Menu Back",
+      "first_phase": "C",
+      "sample_rate_hz": 44100,
+      "channels": 1,
+      "duration_s": 0.17,
+      "id": "audio.sfx.menu_back",
+      "origin": "Original procedural audio synthesis"
+    },
+    {
+      "path": "audio/sfx/menu_move.wav",
+      "role": "sfx",
+      "label": "Menu Move",
+      "first_phase": "C",
+      "sample_rate_hz": 44100,
+      "channels": 1,
+      "duration_s": 0.085,
+      "id": "audio.sfx.menu_move",
+      "origin": "Original procedural audio synthesis"
+    },
+    {
+      "path": "audio/sfx/missile_impact.wav",
+      "role": "sfx",
+      "label": "Missile Impact",
+      "first_phase": "C",
+      "sample_rate_hz": 44100,
+      "channels": 1,
+      "duration_s": 0.28,
+      "id": "audio.sfx.missile_impact",
+      "origin": "Original procedural audio synthesis"
+    },
+    {
+      "path": "audio/sfx/missile_launch.wav",
+      "role": "sfx",
+      "label": "Missile Launch",
+      "first_phase": "C",
+      "sample_rate_hz": 44100,
+      "channels": 1,
+      "duration_s": 0.23,
+      "id": "audio.sfx.missile_launch",
+      "origin": "Original procedural audio synthesis"
+    },
+    {
+      "path": "audio/sfx/pickup_charge.wav",
+      "role": "sfx",
+      "label": "Pickup Charge",
+      "first_phase": "C",
+      "sample_rate_hz": 44100,
+      "channels": 1,
+      "duration_s": 0.2,
+      "id": "audio.sfx.pickup_charge",
+      "origin": "Original procedural audio synthesis"
+    },
+    {
+      "path": "audio/sfx/pickup_score.wav",
+      "role": "sfx",
+      "label": "Pickup Score",
+      "first_phase": "C",
+      "sample_rate_hz": 44100,
+      "channels": 1,
+      "duration_s": 0.22,
+      "id": "audio.sfx.pickup_score",
+      "origin": "Original procedural audio synthesis"
+    },
+    {
+      "path": "audio/sfx/pickup_shield.wav",
+      "role": "sfx",
+      "label": "Pickup Shield",
+      "first_phase": "C",
+      "sample_rate_hz": 44100,
+      "channels": 1,
+      "duration_s": 0.27,
+      "id": "audio.sfx.pickup_shield",
+      "origin": "Original procedural audio synthesis"
+    },
+    {
+      "path": "audio/sfx/pickup_weapon.wav",
+      "role": "sfx",
+      "label": "Pickup Weapon",
+      "first_phase": "C",
+      "sample_rate_hz": 44100,
+      "channels": 1,
+      "duration_s": 0.21,
+      "id": "audio.sfx.pickup_weapon",
+      "origin": "Original procedural audio synthesis"
+    },
+    {
+      "path": "audio/sfx/plasma_spreader_fire.wav",
+      "role": "sfx",
+      "label": "Plasma Spreader Fire",
+      "first_phase": "C",
+      "sample_rate_hz": 44100,
+      "channels": 1,
+      "duration_s": 0.2,
+      "id": "audio.sfx.plasma_spreader_fire",
+      "origin": "Original procedural audio synthesis"
+    },
+    {
+      "path": "audio/sfx/player_hit.wav",
+      "role": "sfx",
+      "label": "Player Hit",
+      "first_phase": "C",
+      "sample_rate_hz": 44100,
+      "channels": 1,
+      "duration_s": 0.27,
+      "id": "audio.sfx.player_hit",
+      "origin": "Original procedural audio synthesis"
+    },
+    {
+      "path": "audio/sfx/pulse_fire.wav",
+      "role": "sfx",
+      "label": "Pulse Fire",
+      "first_phase": "C",
+      "sample_rate_hz": 44100,
+      "channels": 1,
+      "duration_s": 0.105,
+      "id": "audio.sfx.pulse_fire",
+      "origin": "Original procedural audio synthesis"
+    },
+    {
+      "path": "audio/sfx/salvage_confirm.wav",
+      "role": "sfx",
+      "label": "Salvage Confirm",
+      "first_phase": "C",
+      "sample_rate_hz": 44100,
+      "channels": 1,
+      "duration_s": 0.59,
+      "id": "audio.sfx.salvage_confirm",
+      "origin": "Original procedural audio synthesis"
+    },
+    {
+      "path": "audio/sfx/shield_absorb.wav",
+      "role": "sfx",
+      "label": "Shield Absorb",
+      "first_phase": "C",
+      "sample_rate_hz": 44100,
+      "channels": 1,
+      "duration_s": 0.18,
+      "id": "audio.sfx.shield_absorb",
+      "origin": "Original procedural audio synthesis"
+    },
+    {
+      "path": "audio/sfx/shield_activate.wav",
+      "role": "sfx",
+      "label": "Shield Activate",
+      "first_phase": "C",
+      "sample_rate_hz": 44100,
+      "channels": 1,
+      "duration_s": 0.17,
+      "id": "audio.sfx.shield_activate",
+      "origin": "Original procedural audio synthesis"
+    },
+    {
+      "path": "audio/sfx/shield_depleted.wav",
+      "role": "sfx",
+      "label": "Shield Depleted",
+      "first_phase": "C",
+      "sample_rate_hz": 44100,
+      "channels": 1,
+      "duration_s": 0.3,
+      "id": "audio.sfx.shield_depleted",
+      "origin": "Original procedural audio synthesis"
+    },
+    {
+      "path": "audio/sfx/shield_reflect.wav",
+      "role": "sfx",
+      "label": "Shield Reflect",
+      "first_phase": "C",
+      "sample_rate_hz": 44100,
+      "channels": 1,
+      "duration_s": 0.2,
+      "id": "audio.sfx.shield_reflect",
+      "origin": "Original procedural audio synthesis"
+    },
+    {
+      "path": "audio/sfx/technology_pending.wav",
+      "role": "sfx",
+      "label": "Technology Pending",
+      "first_phase": "C",
+      "sample_rate_hz": 44100,
+      "channels": 1,
+      "duration_s": 0.47,
+      "id": "audio.sfx.technology_pending",
+      "origin": "Original procedural audio synthesis"
+    },
+    {
+      "path": "audio/sfx/victory.wav",
+      "role": "sfx",
+      "label": "Victory",
+      "first_phase": "C",
+      "sample_rate_hz": 44100,
+      "channels": 1,
+      "duration_s": 1.03,
+      "id": "audio.sfx.victory",
+      "origin": "Original procedural audio synthesis"
+    },
+    {
+      "path": "audio/sfx/warden_missile_launch.wav",
+      "role": "sfx",
+      "label": "Warden Missile Launch",
+      "first_phase": "C",
+      "sample_rate_hz": 44100,
+      "channels": 1,
+      "duration_s": 0.22,
+      "id": "audio.sfx.warden_missile_launch",
+      "origin": "Original procedural audio synthesis"
+    },
+    {
+      "path": "audio/sfx/warden_plasma_fire.wav",
+      "role": "sfx",
+      "label": "Warden Plasma Fire",
+      "first_phase": "C",
+      "sample_rate_hz": 44100,
+      "channels": 1,
+      "duration_s": 0.22,
+      "id": "audio.sfx.warden_plasma_fire",
+      "origin": "Original procedural audio synthesis"
+    },
+    {
+      "path": "audio/sfx/warning_lane.wav",
+      "role": "sfx",
+      "label": "Warning Lane",
+      "first_phase": "C",
+      "sample_rate_hz": 44100,
+      "channels": 1,
+      "duration_s": 0.28,
+      "id": "audio.sfx.warning_lane",
+      "origin": "Original procedural audio synthesis"
+    },
+    {
+      "path": "backgrounds/orbital_defense.png",
+      "label": "Orbital Defense backdrop",
+      "role": "background",
+      "first_phase": "C",
+      "width": 1086,
+      "height": 1448,
+      "suggested_size": [
+        720,
+        960
+      ],
+      "id": "backgrounds.orbital_defense",
+      "origin": "Original generated art for Project Starfall"
+    },
+    {
+      "path": "backgrounds/stars_far.svg",
+      "role": "parallax_layer",
+      "first_phase": "C",
+      "width": 720,
+      "height": 960,
+      "label": "Stars Far",
+      "tile_axis": "vertical",
+      "id": "backgrounds.stars_far",
+      "origin": "Original authored vector"
+    },
+    {
+      "path": "backgrounds/stars_near.svg",
+      "role": "parallax_layer",
+      "first_phase": "C",
+      "width": 720,
+      "height": 960,
+      "label": "Stars Near",
+      "tile_axis": "vertical",
+      "id": "backgrounds.stars_near",
+      "origin": "Original authored vector"
+    },
+    {
+      "path": "effects/engine_plume.svg",
+      "role": "overlay",
+      "first_phase": "C",
+      "width": 32,
+      "height": 48,
+      "label": "Vanguard engine plume",
+      "pivot": [
+        16,
+        4
+      ],
+      "suggested_size": [
+        12,
+        19
+      ],
+      "id": "effects.engine_plume",
+      "origin": "Original authored vector"
+    },
+    {
+      "path": "effects/explosion_strip.svg",
+      "role": "animation_strip",
+      "first_phase": "C",
+      "width": 384,
+      "height": 64,
+      "label": "Explosion strip",
+      "frames": 6,
+      "frame_size": [
+        64,
+        64
+      ],
+      "suggested_fps": 20,
+      "pivot": [
+        32,
+        32
+      ],
+      "id": "effects.explosion_strip",
+      "origin": "Original authored vector"
+    },
+    {
+      "path": "effects/impact_strip.svg",
+      "role": "animation_strip",
+      "first_phase": "C",
+      "width": 384,
+      "height": 64,
+      "label": "Impact strip",
+      "frames": 6,
+      "frame_size": [
+        64,
+        64
+      ],
+      "suggested_fps": 20,
+      "pivot": [
+        32,
+        32
+      ],
+      "id": "effects.impact_strip",
+      "origin": "Original authored vector"
+    },
+    {
+      "path": "effects/muzzle_flash.svg",
+      "role": "overlay",
+      "first_phase": "C",
+      "width": 64,
+      "height": 64,
+      "label": "Pulse muzzle flash",
+      "suggested_size": [
+        22,
+        22
+      ],
+      "id": "effects.muzzle_flash",
+      "origin": "Original authored vector"
+    },
+    {
+      "path": "effects/relay_protection.svg",
+      "role": "overlay",
+      "first_phase": "B",
+      "width": 128,
+      "height": 128,
+      "label": "Relay protection field",
+      "pivot": [
+        64,
+        64
+      ],
+      "id": "effects.relay_protection",
+      "origin": "Original authored vector"
+    },
+    {
+      "path": "effects/shield_absorb.svg",
+      "role": "overlay",
+      "first_phase": "B",
+      "width": 128,
+      "height": 128,
+      "label": "Shield absorption flash",
+      "pivot": [
+        64,
+        64
+      ],
+      "id": "effects.shield_absorb",
+      "origin": "Original authored vector"
+    },
+    {
+      "path": "effects/shield_hold.svg",
+      "role": "overlay",
+      "first_phase": "B",
+      "width": 128,
+      "height": 128,
+      "label": "Active shield",
+      "pivot": [
+        64,
+        64
+      ],
+      "id": "effects.shield_hold",
+      "origin": "Original authored vector"
+    },
+    {
+      "path": "effects/shield_reflect.svg",
+      "role": "overlay",
+      "first_phase": "B",
+      "width": 128,
+      "height": 128,
+      "label": "Shield reflect flash",
+      "pivot": [
+        64,
+        64
+      ],
+      "id": "effects.shield_reflect",
+      "origin": "Original authored vector"
+    },
+    {
+      "path": "graybox/aim_target_active.svg",
+      "role": "test_marker",
+      "first_phase": "A",
+      "width": 64,
+      "height": 64,
+      "label": "Active aim marker",
+      "suggested_size": [
+        40,
+        40
+      ],
+      "id": "graybox.aim_target_active",
+      "origin": "Original authored vector"
+    },
+    {
+      "path": "graybox/aim_target_inactive.svg",
+      "role": "test_marker",
+      "first_phase": "A",
+      "width": 64,
+      "height": 64,
+      "label": "Inactive aim marker",
+      "suggested_size": [
+        40,
+        40
+      ],
+      "id": "graybox.aim_target_inactive",
+      "origin": "Original authored vector"
+    },
+    {
+      "path": "graybox/entry_warning.svg",
+      "role": "telegraph",
+      "first_phase": "A",
+      "width": 64,
+      "height": 64,
+      "label": "Entry or dive warning",
+      "id": "graybox.entry_warning",
+      "origin": "Original authored vector"
+    },
+    {
+      "path": "graybox/flank_marker.svg",
+      "role": "test_marker",
+      "first_phase": "A",
+      "width": 64,
+      "height": 64,
+      "label": "Flank marker",
+      "id": "graybox.flank_marker",
+      "origin": "Original authored vector"
+    },
+    {
+      "path": "graybox/lane_warning.svg",
+      "role": "telegraph",
+      "first_phase": "A",
+      "width": 64,
+      "height": 96,
+      "label": "Lane warning tile",
+      "tile_axis": "vertical",
+      "id": "graybox.lane_warning",
+      "origin": "Original authored vector"
+    },
+    {
+      "path": "graybox/needle.svg",
+      "role": "graybox_sprite",
+      "first_phase": "A",
+      "width": 64,
+      "height": 64,
+      "label": "Graybox Needle scout",
+      "facing": "down",
+      "suggested_size": [
+        42,
+        56
+      ],
+      "id": "graybox.needle",
+      "origin": "Original authored vector"
+    },
+    {
+      "path": "graybox/vanguard.svg",
+      "role": "graybox_sprite",
+      "first_phase": "A",
+      "width": 64,
+      "height": 64,
+      "label": "Graybox Vanguard",
+      "facing": "up",
+      "suggested_size": [
+        56,
+        56
+      ],
+      "id": "graybox.vanguard",
+      "origin": "Original authored vector"
+    },
+    {
+      "path": "sprites/attachments/engine_accelerator.svg",
+      "role": "attachment",
+      "first_phase": "C",
+      "width": 64,
+      "height": 64,
+      "label": "Engine Accelerator mount",
+      "pivot": [
+        32,
+        32
+      ],
+      "slot": "utility",
+      "suggested_size": [
+        17,
+        17
+      ],
+      "id": "sprites.attachments.engine_accelerator",
+      "origin": "Original authored vector"
+    },
+    {
+      "path": "sprites/attachments/missile_burst.svg",
+      "role": "attachment",
+      "first_phase": "C",
+      "width": 64,
+      "height": 64,
+      "label": "Missile Burst mount",
+      "pivot": [
+        32,
+        32
+      ],
+      "slot": "secondary",
+      "suggested_size": [
+        17,
+        17
+      ],
+      "id": "sprites.attachments.missile_burst",
+      "origin": "Original authored vector"
+    },
+    {
+      "path": "sprites/attachments/plasma_spreader.svg",
+      "role": "attachment",
+      "first_phase": "C",
+      "width": 64,
+      "height": 64,
+      "label": "Plasma Spreader mount",
+      "pivot": [
+        32,
+        32
+      ],
+      "slot": "primary",
+      "suggested_size": [
+        17,
+        17
+      ],
+      "id": "sprites.attachments.plasma_spreader",
+      "origin": "Original authored vector"
+    },
+    {
+      "path": "sprites/attachments/pulse_cannon.svg",
+      "role": "attachment",
+      "first_phase": "C",
+      "width": 64,
+      "height": 64,
+      "label": "Pulse Cannon mount",
+      "pivot": [
+        32,
+        32
+      ],
+      "slot": "primary",
+      "suggested_size": [
+        17,
+        17
+      ],
+      "id": "sprites.attachments.pulse_cannon",
+      "origin": "Original authored vector"
+    },
+    {
+      "path": "sprites/attachments/reflection_lens.svg",
+      "role": "attachment",
+      "first_phase": "C",
+      "width": 64,
+      "height": 64,
+      "label": "Reflection Lens mount",
+      "pivot": [
+        32,
+        32
+      ],
+      "slot": "utility",
+      "suggested_size": [
+        17,
+        17
+      ],
+      "id": "sprites.attachments.reflection_lens",
+      "origin": "Original authored vector"
+    },
+    {
+      "path": "sprites/attachments/standard_shield.svg",
+      "role": "attachment",
+      "first_phase": "C",
+      "width": 64,
+      "height": 64,
+      "label": "Standard Shield mount",
+      "pivot": [
+        32,
+        32
+      ],
+      "slot": "utility",
+      "suggested_size": [
+        17,
+        17
+      ],
+      "id": "sprites.attachments.standard_shield",
+      "origin": "Original authored vector"
+    },
+    {
+      "path": "sprites/attachments/warden_missile_rack.svg",
+      "role": "attachment",
+      "first_phase": "C",
+      "width": 64,
+      "height": 64,
+      "label": "Warden Missile Rack mount",
+      "pivot": [
+        32,
+        32
+      ],
+      "slot": "secondary",
+      "suggested_size": [
+        17,
+        17
+      ],
+      "id": "sprites.attachments.warden_missile_rack",
+      "origin": "Original authored vector"
+    },
+    {
+      "path": "sprites/attachments/warden_plasma_cannon.svg",
+      "role": "attachment",
+      "first_phase": "C",
+      "width": 64,
+      "height": 64,
+      "label": "Warden Plasma Cannon mount",
+      "pivot": [
+        32,
+        32
+      ],
+      "slot": "primary",
+      "suggested_size": [
+        17,
+        17
+      ],
+      "id": "sprites.attachments.warden_plasma_cannon",
+      "origin": "Original authored vector"
+    },
+    {
+      "path": "sprites/attachments/warden_shield_core.svg",
+      "role": "attachment",
+      "first_phase": "C",
+      "width": 64,
+      "height": 64,
+      "label": "Warden Shield Core mount",
+      "pivot": [
+        32,
+        32
+      ],
+      "slot": "utility",
+      "suggested_size": [
+        17,
+        17
+      ],
+      "id": "sprites.attachments.warden_shield_core",
+      "origin": "Original authored vector"
+    },
+    {
+      "path": "sprites/boss/core.svg",
+      "role": "boss_part",
+      "first_phase": "B",
+      "width": 128,
+      "height": 128,
+      "label": "Iron Warden core",
+      "pivot": [
+        64,
+        64
+      ],
+      "suggested_size": [
+        90,
+        90
+      ],
+      "id": "sprites.boss.core",
+      "origin": "Original authored vector"
+    },
+    {
+      "path": "sprites/boss/hull.png",
+      "label": "Iron Warden hull",
+      "role": "boss_hull",
+      "first_phase": "B",
+      "width": 806,
+      "height": 626,
+      "pivot": [
+        392,
+        310
+      ],
+      "source": "source_art/warden_atlas.png",
+      "facing": "down",
+      "suggested_size": [
+        484,
+        376
+      ],
+      "id": "sprites.boss.hull",
+      "origin": "Original generated art for Project Starfall"
+    },
+    {
+      "path": "sprites/boss/missile_array.png",
+      "label": "Iron Warden missile array",
+      "role": "boss_part",
+      "first_phase": "B",
+      "width": 256,
+      "height": 256,
+      "pivot": [
+        128,
+        128
+      ],
+      "source": "source_art/warden_atlas.png",
+      "suggested_size": [
+        90,
+        90
+      ],
+      "id": "sprites.boss.missile_array",
+      "origin": "Original generated art for Project Starfall"
+    },
+    {
+      "path": "sprites/boss/mount_wreck.svg",
+      "role": "boss_part",
+      "first_phase": "B",
+      "width": 128,
+      "height": 128,
+      "label": "Inactive mount",
+      "pivot": [
+        64,
+        64
+      ],
+      "id": "sprites.boss.mount_wreck",
+      "origin": "Original authored vector"
+    },
+    {
+      "path": "sprites/boss/plasma_cannon.png",
+      "label": "Iron Warden plasma cannon",
+      "role": "boss_part",
+      "first_phase": "B",
+      "width": 256,
+      "height": 256,
+      "pivot": [
+        128,
+        128
+      ],
+      "source": "source_art/warden_atlas.png",
+      "suggested_size": [
+        144,
+        144
+      ],
+      "id": "sprites.boss.plasma_cannon",
+      "origin": "Original generated art for Project Starfall"
+    },
+    {
+      "path": "sprites/boss/shield_generator.png",
+      "label": "Iron Warden shield generator",
+      "role": "boss_part",
+      "first_phase": "B",
+      "width": 256,
+      "height": 256,
+      "pivot": [
+        128,
+        128
+      ],
+      "source": "source_art/warden_atlas.png",
+      "suggested_size": [
+        75,
+        75
+      ],
+      "id": "sprites.boss.shield_generator",
+      "origin": "Original generated art for Project Starfall"
+    },
+    {
+      "path": "sprites/projectiles/enemy_bolt.svg",
+      "role": "projectile",
+      "first_phase": "A",
+      "width": 32,
+      "height": 48,
+      "label": "Hostile bolt",
+      "facing": "down",
+      "suggested_size": [
+        10,
+        20
+      ],
+      "id": "sprites.projectiles.enemy_bolt",
+      "origin": "Original authored vector"
+    },
+    {
+      "path": "sprites/projectiles/enemy_missile.svg",
+      "role": "projectile",
+      "first_phase": "B",
+      "width": 32,
+      "height": 48,
+      "label": "Hostile missile",
+      "facing": "down",
+      "suggested_size": [
+        13,
+        26
+      ],
+      "id": "sprites.projectiles.enemy_missile",
+      "origin": "Original authored vector"
+    },
+    {
+      "path": "sprites/projectiles/enemy_plasma.svg",
+      "role": "projectile",
+      "first_phase": "B",
+      "width": 32,
+      "height": 48,
+      "label": "Hostile heavy plasma",
+      "facing": "down",
+      "suggested_size": [
+        16,
+        26
+      ],
+      "id": "sprites.projectiles.enemy_plasma",
+      "origin": "Original authored vector"
+    },
+    {
+      "path": "sprites/projectiles/missile.svg",
+      "role": "projectile",
+      "first_phase": "B",
+      "width": 32,
+      "height": 48,
+      "label": "Player missile",
+      "facing": "up",
+      "suggested_size": [
+        10,
+        24
+      ],
+      "id": "sprites.projectiles.missile",
+      "origin": "Original authored vector"
+    },
+    {
+      "path": "sprites/projectiles/plasma_spread.svg",
+      "role": "projectile",
+      "first_phase": "C",
+      "width": 32,
+      "height": 48,
+      "label": "Plasma Spreader orb",
+      "facing": "up",
+      "suggested_size": [
+        18,
+        23
+      ],
+      "id": "sprites.projectiles.plasma_spread",
+      "origin": "Original authored vector"
+    },
+    {
+      "path": "sprites/projectiles/pulse.svg",
+      "role": "projectile",
+      "first_phase": "A",
+      "width": 32,
+      "height": 48,
+      "label": "Player pulse",
+      "facing": "up",
+      "suggested_size": [
+        10,
+        25
+      ],
+      "id": "sprites.projectiles.pulse",
+      "origin": "Original authored vector"
+    },
+    {
+      "path": "sprites/projectiles/reflected_bolt.svg",
+      "role": "projectile",
+      "first_phase": "B",
+      "width": 32,
+      "height": 48,
+      "label": "Reflected bolt",
+      "facing": "up",
+      "suggested_size": [
+        12,
+        22
+      ],
+      "id": "sprites.projectiles.reflected_bolt",
+      "origin": "Original authored vector"
+    },
+    {
+      "path": "sprites/projectiles/warden_missile.svg",
+      "role": "projectile",
+      "first_phase": "C",
+      "width": 32,
+      "height": 48,
+      "label": "Warden Missile Rack projectile",
+      "facing": "up",
+      "suggested_size": [
+        13,
+        26
+      ],
+      "id": "sprites.projectiles.warden_missile",
+      "origin": "Original authored vector"
+    },
+    {
+      "path": "sprites/projectiles/warden_plasma.svg",
+      "role": "projectile",
+      "first_phase": "C",
+      "width": 32,
+      "height": 48,
+      "label": "Warden Plasma cannon shot",
+      "facing": "up",
+      "suggested_size": [
+        18,
+        30
+      ],
+      "id": "sprites.projectiles.warden_plasma",
+      "origin": "Original authored vector"
+    },
+    {
+      "path": "sprites/ships/bastion.png",
+      "label": "Bastion",
+      "role": "ship_sprite",
+      "first_phase": "B",
+      "width": 256,
+      "height": 256,
+      "pivot": [
+        128,
+        128
+      ],
+      "source": "source_art/ship_atlas.png",
+      "facing": "down",
+      "suggested_size": [
+        82,
+        82
+      ],
+      "id": "sprites.ships.bastion",
+      "origin": "Original generated art for Project Starfall"
+    },
+    {
+      "path": "sprites/ships/needle.png",
+      "label": "Needle scout",
+      "role": "ship_sprite",
+      "first_phase": "B",
+      "width": 256,
+      "height": 256,
+      "pivot": [
+        128,
+        128
+      ],
+      "source": "source_art/ship_atlas.png",
+      "facing": "down",
+      "suggested_size": [
+        51,
+        51
+      ],
+      "id": "sprites.ships.needle",
+      "origin": "Original generated art for Project Starfall"
+    },
+    {
+      "path": "sprites/ships/relay.png",
+      "label": "Relay drone",
+      "role": "ship_sprite",
+      "first_phase": "B",
+      "width": 256,
+      "height": 256,
+      "pivot": [
+        128,
+        128
+      ],
+      "source": "source_art/ship_atlas.png",
+      "facing": "radial",
+      "suggested_size": [
+        61,
+        61
+      ],
+      "id": "sprites.ships.relay",
+      "origin": "Original generated art for Project Starfall"
+    },
+    {
+      "path": "sprites/ships/rook.png",
+      "label": "Rook gunship",
+      "role": "ship_sprite",
+      "first_phase": "B",
+      "width": 256,
+      "height": 256,
+      "pivot": [
+        128,
+        128
+      ],
+      "source": "source_art/ship_atlas.png",
+      "facing": "down",
+      "suggested_size": [
+        67,
+        67
+      ],
+      "id": "sprites.ships.rook",
+      "origin": "Original generated art for Project Starfall"
+    },
+    {
+      "path": "sprites/ships/vanguard.png",
+      "label": "Vanguard interceptor",
+      "role": "ship_sprite",
+      "first_phase": "C",
+      "width": 256,
+      "height": 256,
+      "pivot": [
+        128,
+        128
+      ],
+      "source": "source_art/ship_atlas.png",
+      "facing": "up",
+      "suggested_size": [
+        64,
+        64
+      ],
+      "id": "sprites.ships.vanguard",
+      "origin": "Original generated art for Project Starfall"
+    },
+    {
+      "path": "sprites/ships/wraith.png",
+      "label": "Wraith",
+      "role": "ship_sprite",
+      "first_phase": "B",
+      "width": 256,
+      "height": 256,
+      "pivot": [
+        128,
+        128
+      ],
+      "source": "source_art/ship_atlas.png",
+      "facing": "down",
+      "suggested_size": [
+        76,
+        76
+      ],
+      "id": "sprites.ships.wraith",
+      "origin": "Original generated art for Project Starfall"
+    },
+    {
+      "path": "ui/hud/charge.svg",
+      "role": "hud_icon",
+      "first_phase": "C",
+      "width": 64,
+      "height": 64,
+      "label": "Secondary charge status",
+      "id": "ui.hud.charge",
+      "origin": "Original authored vector"
+    },
+    {
+      "path": "ui/hud/life.svg",
+      "role": "hud_icon",
+      "first_phase": "C",
+      "width": 64,
+      "height": 64,
+      "label": "Life indicator",
+      "id": "ui.hud.life",
+      "origin": "Original authored vector"
+    },
+    {
+      "path": "ui/hud/locked.svg",
+      "role": "hud_icon",
+      "first_phase": "C",
+      "width": 64,
+      "height": 64,
+      "label": "Locked item",
+      "id": "ui.hud.locked",
+      "origin": "Original authored vector"
+    },
+    {
+      "path": "ui/hud/pause.svg",
+      "role": "hud_icon",
+      "first_phase": "C",
+      "width": 64,
+      "height": 64,
+      "label": "Pause",
+      "id": "ui.hud.pause",
+      "origin": "Original authored vector"
+    },
+    {
+      "path": "ui/hud/restart.svg",
+      "role": "hud_icon",
+      "first_phase": "C",
+      "width": 64,
+      "height": 64,
+      "label": "Retry",
+      "id": "ui.hud.restart",
+      "origin": "Original authored vector"
+    },
+    {
+      "path": "ui/hud/salvage_destroyed.svg",
+      "role": "hud_icon",
+      "first_phase": "C",
+      "width": 64,
+      "height": 64,
+      "label": "Destroyed subsystem",
+      "id": "ui.hud.salvage_destroyed",
+      "origin": "Original authored vector"
+    },
+    {
+      "path": "ui/hud/salvage_operational.svg",
+      "role": "hud_icon",
+      "first_phase": "C",
+      "width": 64,
+      "height": 64,
+      "label": "Operational subsystem",
+      "id": "ui.hud.salvage_operational",
+      "origin": "Original authored vector"
+    },
+    {
+      "path": "ui/hud/salvage_owned.svg",
+      "role": "hud_icon",
+      "first_phase": "C",
+      "width": 64,
+      "height": 64,
+      "label": "Owned salvage item",
+      "id": "ui.hud.salvage_owned",
+      "origin": "Original authored vector"
+    },
+    {
+      "path": "ui/hud/shield.svg",
+      "role": "hud_icon",
+      "first_phase": "C",
+      "width": 64,
+      "height": 64,
+      "label": "Shield status",
+      "id": "ui.hud.shield",
+      "origin": "Original authored vector"
+    },
+    {
+      "path": "ui/modules/engine_accelerator.svg",
+      "role": "module_icon",
+      "first_phase": "C",
+      "width": 64,
+      "height": 64,
+      "label": "Engine Accelerator",
+      "id": "ui.modules.engine_accelerator",
+      "origin": "Original authored vector"
+    },
+    {
+      "path": "ui/modules/missile_burst.svg",
+      "role": "module_icon",
+      "first_phase": "C",
+      "width": 64,
+      "height": 64,
+      "label": "Missile Burst",
+      "id": "ui.modules.missile_burst",
+      "origin": "Original authored vector"
+    },
+    {
+      "path": "ui/modules/plasma_spreader.svg",
+      "role": "module_icon",
+      "first_phase": "C",
+      "width": 64,
+      "height": 64,
+      "label": "Plasma Spreader",
+      "id": "ui.modules.plasma_spreader",
+      "origin": "Original authored vector"
+    },
+    {
+      "path": "ui/modules/pulse_cannon.svg",
+      "role": "module_icon",
+      "first_phase": "C",
+      "width": 64,
+      "height": 64,
+      "label": "Pulse Cannon",
+      "id": "ui.modules.pulse_cannon",
+      "origin": "Original authored vector"
+    },
+    {
+      "path": "ui/modules/reflection_lens.svg",
+      "role": "module_icon",
+      "first_phase": "C",
+      "width": 64,
+      "height": 64,
+      "label": "Reflection Lens",
+      "id": "ui.modules.reflection_lens",
+      "origin": "Original authored vector"
+    },
+    {
+      "path": "ui/modules/standard_shield.svg",
+      "role": "module_icon",
+      "first_phase": "C",
+      "width": 64,
+      "height": 64,
+      "label": "Standard Shield",
+      "id": "ui.modules.standard_shield",
+      "origin": "Original authored vector"
+    },
+    {
+      "path": "ui/modules/warden_missile_rack.svg",
+      "role": "module_icon",
+      "first_phase": "C",
+      "width": 64,
+      "height": 64,
+      "label": "Warden Missile Rack",
+      "id": "ui.modules.warden_missile_rack",
+      "origin": "Original authored vector"
+    },
+    {
+      "path": "ui/modules/warden_plasma_cannon.svg",
+      "role": "module_icon",
+      "first_phase": "C",
+      "width": 64,
+      "height": 64,
+      "label": "Warden Plasma Cannon",
+      "id": "ui.modules.warden_plasma_cannon",
+      "origin": "Original authored vector"
+    },
+    {
+      "path": "ui/modules/warden_shield_core.svg",
+      "role": "module_icon",
+      "first_phase": "C",
+      "width": 64,
+      "height": 64,
+      "label": "Warden Shield Core",
+      "id": "ui.modules.warden_shield_core",
+      "origin": "Original authored vector"
+    },
+    {
+      "path": "ui/pickups/score_bonus.svg",
+      "role": "pickup_icon",
+      "first_phase": "B",
+      "width": 64,
+      "height": 64,
+      "label": "Score bonus",
+      "id": "ui.pickups.score_bonus",
+      "origin": "Original authored vector"
+    },
+    {
+      "path": "ui/pickups/secondary_charge.svg",
+      "role": "pickup_icon",
+      "first_phase": "B",
+      "width": 64,
+      "height": 64,
+      "label": "Secondary charge pickup",
+      "id": "ui.pickups.secondary_charge",
+      "origin": "Original authored vector"
+    },
+    {
+      "path": "ui/pickups/shield_energy.svg",
+      "role": "pickup_icon",
+      "first_phase": "B",
+      "width": 64,
+      "height": 64,
+      "label": "Shield energy pickup",
+      "id": "ui.pickups.shield_energy",
+      "origin": "Original authored vector"
+    },
+    {
+      "path": "ui/pickups/tech_pending.svg",
+      "role": "pickup_icon",
+      "first_phase": "B",
+      "width": 64,
+      "height": 64,
+      "label": "Pending gear cue",
+      "id": "ui.pickups.tech_pending",
+      "origin": "Original authored vector"
+    },
+    {
+      "path": "ui/pickups/weapon_tier.svg",
+      "role": "pickup_icon",
+      "first_phase": "B",
+      "width": 64,
+      "height": 64,
+      "label": "Primary tier pickup",
+      "id": "ui.pickups.weapon_tier",
+      "origin": "Original authored vector"
+    }
+  ]
+}

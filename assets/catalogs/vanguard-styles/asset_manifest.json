@@ -1,0 +1,5518 @@
+{
+  "schema_version": 1,
+  "asset_count": 375,
+  "primary_style_texture_count": 330,
+  "supporting_texture_count": 45,
+  "by_kind": {
+    "hull": 10,
+    "part": 150,
+    "effect": 150,
+    "event_effect": 20,
+    "encounter_study": 12,
+    "boss_silhouette_study": 6,
+    "background_study": 6,
+    "encounter_effect": 18,
+    "material_reference": 3
+  },
+  "styles": [
+    {
+      "id": "orbital_standard",
+      "assets": [
+        {
+          "path": "orbital_standard/hull/vanguard.png",
+          "label": "Orbital Standard Vanguard",
+          "kind": "hull",
+          "width": 256,
+          "height": 256,
+          "pivot": [
+            128,
+            128
+          ],
+          "source_pack": "four_style_kits"
+        },
+        {
+          "path": "orbital_standard/parts/pulse_cannon_t1.svg",
+          "label": "Pulse Cannon tier 1",
+          "kind": "part",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "slot": "primary",
+          "module_id": "pulse_cannon",
+          "tier": 1,
+          "hardware": "Single barrel",
+          "source_pack": "four_style_kits"
+        },
+        {
+          "path": "orbital_standard/effects/pulse_cannon_t1_muzzle.svg",
+          "label": "Pulse Cannon tier 1 fire cue",
+          "kind": "effect",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "slot": "primary",
+          "module_id": "pulse_cannon",
+          "tier": 1,
+          "source_pack": "four_style_kits"
+        },
+        {
+          "path": "orbital_standard/parts/pulse_cannon_t2.svg",
+          "label": "Pulse Cannon tier 2",
+          "kind": "part",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "slot": "primary",
+          "module_id": "pulse_cannon",
+          "tier": 2,
+          "hardware": "Twin barrels",
+          "source_pack": "four_style_kits"
+        },
+        {
+          "path": "orbital_standard/effects/pulse_cannon_t2_muzzle.svg",
+          "label": "Pulse Cannon tier 2 fire cue",
+          "kind": "effect",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "slot": "primary",
+          "module_id": "pulse_cannon",
+          "tier": 2,
+          "source_pack": "four_style_kits"
+        },
+        {
+          "path": "orbital_standard/parts/pulse_cannon_t3.svg",
+          "label": "Pulse Cannon tier 3",
+          "kind": "part",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "slot": "primary",
+          "module_id": "pulse_cannon",
+          "tier": 3,
+          "hardware": "Triple bracket",
+          "source_pack": "four_style_kits"
+        },
+        {
+          "path": "orbital_standard/effects/pulse_cannon_t3_muzzle.svg",
+          "label": "Pulse Cannon tier 3 fire cue",
+          "kind": "effect",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "slot": "primary",
+          "module_id": "pulse_cannon",
+          "tier": 3,
+          "source_pack": "four_style_kits"
+        },
+        {
+          "path": "orbital_standard/parts/plasma_spreader_t1.svg",
+          "label": "Plasma Spreader tier 1",
+          "kind": "part",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "slot": "primary",
+          "module_id": "plasma_spreader",
+          "tier": 1,
+          "hardware": "Broad chamber",
+          "source_pack": "four_style_kits"
+        },
+        {
+          "path": "orbital_standard/effects/plasma_spreader_t1_muzzle.svg",
+          "label": "Plasma Spreader tier 1 fire cue",
+          "kind": "effect",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "slot": "primary",
+          "module_id": "plasma_spreader",
+          "tier": 1,
+          "source_pack": "four_style_kits"
+        },
+        {
+          "path": "orbital_standard/parts/plasma_spreader_t2.svg",
+          "label": "Plasma Spreader tier 2",
+          "kind": "part",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "slot": "primary",
+          "module_id": "plasma_spreader",
+          "tier": 2,
+          "hardware": "Twin chambers",
+          "source_pack": "four_style_kits"
+        },
+        {
+          "path": "orbital_standard/effects/plasma_spreader_t2_muzzle.svg",
+          "label": "Plasma Spreader tier 2 fire cue",
+          "kind": "effect",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "slot": "primary",
+          "module_id": "plasma_spreader",
+          "tier": 2,
+          "source_pack": "four_style_kits"
+        },
+        {
+          "path": "orbital_standard/parts/plasma_spreader_t3.svg",
+          "label": "Plasma Spreader tier 3",
+          "kind": "part",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "slot": "primary",
+          "module_id": "plasma_spreader",
+          "tier": 3,
+          "hardware": "Fan yoke",
+          "source_pack": "four_style_kits"
+        },
+        {
+          "path": "orbital_standard/effects/plasma_spreader_t3_muzzle.svg",
+          "label": "Plasma Spreader tier 3 fire cue",
+          "kind": "effect",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "slot": "primary",
+          "module_id": "plasma_spreader",
+          "tier": 3,
+          "source_pack": "four_style_kits"
+        },
+        {
+          "path": "orbital_standard/parts/warden_plasma_cannon_t1.svg",
+          "label": "Warden Plasma Cannon tier 1",
+          "kind": "part",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "slot": "primary",
+          "module_id": "warden_plasma_cannon",
+          "tier": 1,
+          "hardware": "One coil",
+          "source_pack": "four_style_kits"
+        },
+        {
+          "path": "orbital_standard/effects/warden_plasma_cannon_t1_muzzle.svg",
+          "label": "Warden Plasma Cannon tier 1 fire cue",
+          "kind": "effect",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "slot": "primary",
+          "module_id": "warden_plasma_cannon",
+          "tier": 1,
+          "source_pack": "four_style_kits"
+        },
+        {
+          "path": "orbital_standard/parts/warden_plasma_cannon_t2.svg",
+          "label": "Warden Plasma Cannon tier 2",
+          "kind": "part",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "slot": "primary",
+          "module_id": "warden_plasma_cannon",
+          "tier": 2,
+          "hardware": "Two coils",
+          "source_pack": "four_style_kits"
+        },
+        {
+          "path": "orbital_standard/effects/warden_plasma_cannon_t2_muzzle.svg",
+          "label": "Warden Plasma Cannon tier 2 fire cue",
+          "kind": "effect",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "slot": "primary",
+          "module_id": "warden_plasma_cannon",
+          "tier": 2,
+          "source_pack": "four_style_kits"
+        },
+        {
+          "path": "orbital_standard/parts/warden_plasma_cannon_t3.svg",
+          "label": "Warden Plasma Cannon tier 3",
+          "kind": "part",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "slot": "primary",
+          "module_id": "warden_plasma_cannon",
+          "tier": 3,
+          "hardware": "Three coils",
+          "source_pack": "four_style_kits"
+        },
+        {
+          "path": "orbital_standard/effects/warden_plasma_cannon_t3_muzzle.svg",
+          "label": "Warden Plasma Cannon tier 3 fire cue",
+          "kind": "effect",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "slot": "primary",
+          "module_id": "warden_plasma_cannon",
+          "tier": 3,
+          "source_pack": "four_style_kits"
+        },
+        {
+          "path": "orbital_standard/parts/missile_burst.svg",
+          "label": "Missile Burst",
+          "kind": "part",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "module_id": "missile_burst",
+          "slot": "secondary",
+          "source_pack": "four_style_kits"
+        },
+        {
+          "path": "orbital_standard/effects/missile_burst_launch.svg",
+          "label": "Missile Burst launch cue",
+          "kind": "effect",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "module_id": "missile_burst",
+          "slot": "secondary",
+          "source_pack": "four_style_kits"
+        },
+        {
+          "path": "orbital_standard/parts/warden_missile_rack.svg",
+          "label": "Warden Missile Rack",
+          "kind": "part",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "module_id": "warden_missile_rack",
+          "slot": "secondary",
+          "source_pack": "four_style_kits"
+        },
+        {
+          "path": "orbital_standard/effects/warden_missile_rack_launch.svg",
+          "label": "Warden Missile Rack launch cue",
+          "kind": "effect",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "module_id": "warden_missile_rack",
+          "slot": "secondary",
+          "source_pack": "four_style_kits"
+        },
+        {
+          "path": "orbital_standard/parts/standard_shield.svg",
+          "label": "Standard Shield",
+          "kind": "part",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "module_id": "standard_shield",
+          "slot": "utility",
+          "source_pack": "four_style_kits"
+        },
+        {
+          "path": "orbital_standard/effects/standard_shield_signature.svg",
+          "label": "Standard Shield active cue",
+          "kind": "effect",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "module_id": "standard_shield",
+          "slot": "utility",
+          "source_pack": "four_style_kits"
+        },
+        {
+          "path": "orbital_standard/parts/engine_accelerator.svg",
+          "label": "Engine Accelerator",
+          "kind": "part",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "module_id": "engine_accelerator",
+          "slot": "utility",
+          "source_pack": "four_style_kits"
+        },
+        {
+          "path": "orbital_standard/effects/engine_accelerator_signature.svg",
+          "label": "Engine Accelerator active cue",
+          "kind": "effect",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "module_id": "engine_accelerator",
+          "slot": "utility",
+          "source_pack": "four_style_kits"
+        },
+        {
+          "path": "orbital_standard/parts/reflection_lens.svg",
+          "label": "Reflection Lens",
+          "kind": "part",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "module_id": "reflection_lens",
+          "slot": "utility",
+          "source_pack": "four_style_kits"
+        },
+        {
+          "path": "orbital_standard/effects/reflection_lens_signature.svg",
+          "label": "Reflection Lens active cue",
+          "kind": "effect",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "module_id": "reflection_lens",
+          "slot": "utility",
+          "source_pack": "four_style_kits"
+        },
+        {
+          "path": "orbital_standard/parts/warden_shield_core.svg",
+          "label": "Warden Shield Core",
+          "kind": "part",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "module_id": "warden_shield_core",
+          "slot": "utility",
+          "source_pack": "four_style_kits"
+        },
+        {
+          "path": "orbital_standard/effects/warden_shield_core_signature.svg",
+          "label": "Warden Shield Core active cue",
+          "kind": "effect",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "module_id": "warden_shield_core",
+          "slot": "utility",
+          "source_pack": "four_style_kits"
+        },
+        {
+          "path": "orbital_standard/effects/tier_up.svg",
+          "label": "Tier up",
+          "kind": "event_effect",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "event": "tier_up",
+          "source_pack": "four_style_kits"
+        },
+        {
+          "path": "orbital_standard/effects/tier_down.svg",
+          "label": "Tier down",
+          "kind": "event_effect",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "event": "tier_down",
+          "source_pack": "four_style_kits"
+        }
+      ]
+    },
+    {
+      "id": "ceramic_patrol",
+      "assets": [
+        {
+          "path": "ceramic_patrol/hull/vanguard.png",
+          "label": "Ceramic Patrol Vanguard",
+          "kind": "hull",
+          "width": 256,
+          "height": 256,
+          "pivot": [
+            128,
+            128
+          ],
+          "source_pack": "four_style_kits"
+        },
+        {
+          "path": "ceramic_patrol/parts/pulse_cannon_t1.svg",
+          "label": "Pulse Cannon tier 1",
+          "kind": "part",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "slot": "primary",
+          "module_id": "pulse_cannon",
+          "tier": 1,
+          "hardware": "Single barrel",
+          "source_pack": "four_style_kits"
+        },
+        {
+          "path": "ceramic_patrol/effects/pulse_cannon_t1_muzzle.svg",
+          "label": "Pulse Cannon tier 1 fire cue",
+          "kind": "effect",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "slot": "primary",
+          "module_id": "pulse_cannon",
+          "tier": 1,
+          "source_pack": "four_style_kits"
+        },
+        {
+          "path": "ceramic_patrol/parts/pulse_cannon_t2.svg",
+          "label": "Pulse Cannon tier 2",
+          "kind": "part",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "slot": "primary",
+          "module_id": "pulse_cannon",
+          "tier": 2,
+          "hardware": "Twin barrels",
+          "source_pack": "four_style_kits"
+        },
+        {
+          "path": "ceramic_patrol/effects/pulse_cannon_t2_muzzle.svg",
+          "label": "Pulse Cannon tier 2 fire cue",
+          "kind": "effect",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "slot": "primary",
+          "module_id": "pulse_cannon",
+          "tier": 2,
+          "source_pack": "four_style_kits"
+        },
+        {
+          "path": "ceramic_patrol/parts/pulse_cannon_t3.svg",
+          "label": "Pulse Cannon tier 3",
+          "kind": "part",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "slot": "primary",
+          "module_id": "pulse_cannon",
+          "tier": 3,
+          "hardware": "Triple bracket",
+          "source_pack": "four_style_kits"
+        },
+        {
+          "path": "ceramic_patrol/effects/pulse_cannon_t3_muzzle.svg",
+          "label": "Pulse Cannon tier 3 fire cue",
+          "kind": "effect",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "slot": "primary",
+          "module_id": "pulse_cannon",
+          "tier": 3,
+          "source_pack": "four_style_kits"
+        },
+        {
+          "path": "ceramic_patrol/parts/plasma_spreader_t1.svg",
+          "label": "Plasma Spreader tier 1",
+          "kind": "part",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "slot": "primary",
+          "module_id": "plasma_spreader",
+          "tier": 1,
+          "hardware": "Broad chamber",
+          "source_pack": "four_style_kits"
+        },
+        {
+          "path": "ceramic_patrol/effects/plasma_spreader_t1_muzzle.svg",
+          "label": "Plasma Spreader tier 1 fire cue",
+          "kind": "effect",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "slot": "primary",
+          "module_id": "plasma_spreader",
+          "tier": 1,
+          "source_pack": "four_style_kits"
+        },
+        {
+          "path": "ceramic_patrol/parts/plasma_spreader_t2.svg",
+          "label": "Plasma Spreader tier 2",
+          "kind": "part",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "slot": "primary",
+          "module_id": "plasma_spreader",
+          "tier": 2,
+          "hardware": "Twin chambers",
+          "source_pack": "four_style_kits"
+        },
+        {
+          "path": "ceramic_patrol/effects/plasma_spreader_t2_muzzle.svg",
+          "label": "Plasma Spreader tier 2 fire cue",
+          "kind": "effect",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "slot": "primary",
+          "module_id": "plasma_spreader",
+          "tier": 2,
+          "source_pack": "four_style_kits"
+        },
+        {
+          "path": "ceramic_patrol/parts/plasma_spreader_t3.svg",
+          "label": "Plasma Spreader tier 3",
+          "kind": "part",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "slot": "primary",
+          "module_id": "plasma_spreader",
+          "tier": 3,
+          "hardware": "Fan yoke",
+          "source_pack": "four_style_kits"
+        },
+        {
+          "path": "ceramic_patrol/effects/plasma_spreader_t3_muzzle.svg",
+          "label": "Plasma Spreader tier 3 fire cue",
+          "kind": "effect",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "slot": "primary",
+          "module_id": "plasma_spreader",
+          "tier": 3,
+          "source_pack": "four_style_kits"
+        },
+        {
+          "path": "ceramic_patrol/parts/warden_plasma_cannon_t1.svg",
+          "label": "Warden Plasma Cannon tier 1",
+          "kind": "part",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "slot": "primary",
+          "module_id": "warden_plasma_cannon",
+          "tier": 1,
+          "hardware": "One coil",
+          "source_pack": "four_style_kits"
+        },
+        {
+          "path": "ceramic_patrol/effects/warden_plasma_cannon_t1_muzzle.svg",
+          "label": "Warden Plasma Cannon tier 1 fire cue",
+          "kind": "effect",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "slot": "primary",
+          "module_id": "warden_plasma_cannon",
+          "tier": 1,
+          "source_pack": "four_style_kits"
+        },
+        {
+          "path": "ceramic_patrol/parts/warden_plasma_cannon_t2.svg",
+          "label": "Warden Plasma Cannon tier 2",
+          "kind": "part",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "slot": "primary",
+          "module_id": "warden_plasma_cannon",
+          "tier": 2,
+          "hardware": "Two coils",
+          "source_pack": "four_style_kits"
+        },
+        {
+          "path": "ceramic_patrol/effects/warden_plasma_cannon_t2_muzzle.svg",
+          "label": "Warden Plasma Cannon tier 2 fire cue",
+          "kind": "effect",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "slot": "primary",
+          "module_id": "warden_plasma_cannon",
+          "tier": 2,
+          "source_pack": "four_style_kits"
+        },
+        {
+          "path": "ceramic_patrol/parts/warden_plasma_cannon_t3.svg",
+          "label": "Warden Plasma Cannon tier 3",
+          "kind": "part",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "slot": "primary",
+          "module_id": "warden_plasma_cannon",
+          "tier": 3,
+          "hardware": "Three coils",
+          "source_pack": "four_style_kits"
+        },
+        {
+          "path": "ceramic_patrol/effects/warden_plasma_cannon_t3_muzzle.svg",
+          "label": "Warden Plasma Cannon tier 3 fire cue",
+          "kind": "effect",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "slot": "primary",
+          "module_id": "warden_plasma_cannon",
+          "tier": 3,
+          "source_pack": "four_style_kits"
+        },
+        {
+          "path": "ceramic_patrol/parts/missile_burst.svg",
+          "label": "Missile Burst",
+          "kind": "part",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "module_id": "missile_burst",
+          "slot": "secondary",
+          "source_pack": "four_style_kits"
+        },
+        {
+          "path": "ceramic_patrol/effects/missile_burst_launch.svg",
+          "label": "Missile Burst launch cue",
+          "kind": "effect",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "module_id": "missile_burst",
+          "slot": "secondary",
+          "source_pack": "four_style_kits"
+        },
+        {
+          "path": "ceramic_patrol/parts/warden_missile_rack.svg",
+          "label": "Warden Missile Rack",
+          "kind": "part",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "module_id": "warden_missile_rack",
+          "slot": "secondary",
+          "source_pack": "four_style_kits"
+        },
+        {
+          "path": "ceramic_patrol/effects/warden_missile_rack_launch.svg",
+          "label": "Warden Missile Rack launch cue",
+          "kind": "effect",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "module_id": "warden_missile_rack",
+          "slot": "secondary",
+          "source_pack": "four_style_kits"
+        },
+        {
+          "path": "ceramic_patrol/parts/standard_shield.svg",
+          "label": "Standard Shield",
+          "kind": "part",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "module_id": "standard_shield",
+          "slot": "utility",
+          "source_pack": "four_style_kits"
+        },
+        {
+          "path": "ceramic_patrol/effects/standard_shield_signature.svg",
+          "label": "Standard Shield active cue",
+          "kind": "effect",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "module_id": "standard_shield",
+          "slot": "utility",
+          "source_pack": "four_style_kits"
+        },
+        {
+          "path": "ceramic_patrol/parts/engine_accelerator.svg",
+          "label": "Engine Accelerator",
+          "kind": "part",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "module_id": "engine_accelerator",
+          "slot": "utility",
+          "source_pack": "four_style_kits"
+        },
+        {
+          "path": "ceramic_patrol/effects/engine_accelerator_signature.svg",
+          "label": "Engine Accelerator active cue",
+          "kind": "effect",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "module_id": "engine_accelerator",
+          "slot": "utility",
+          "source_pack": "four_style_kits"
+        },
+        {
+          "path": "ceramic_patrol/parts/reflection_lens.svg",
+          "label": "Reflection Lens",
+          "kind": "part",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "module_id": "reflection_lens",
+          "slot": "utility",
+          "source_pack": "four_style_kits"
+        },
+        {
+          "path": "ceramic_patrol/effects/reflection_lens_signature.svg",
+          "label": "Reflection Lens active cue",
+          "kind": "effect",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "module_id": "reflection_lens",
+          "slot": "utility",
+          "source_pack": "four_style_kits"
+        },
+        {
+          "path": "ceramic_patrol/parts/warden_shield_core.svg",
+          "label": "Warden Shield Core",
+          "kind": "part",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "module_id": "warden_shield_core",
+          "slot": "utility",
+          "source_pack": "four_style_kits"
+        },
+        {
+          "path": "ceramic_patrol/effects/warden_shield_core_signature.svg",
+          "label": "Warden Shield Core active cue",
+          "kind": "effect",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "module_id": "warden_shield_core",
+          "slot": "utility",
+          "source_pack": "four_style_kits"
+        },
+        {
+          "path": "ceramic_patrol/effects/tier_up.svg",
+          "label": "Tier up",
+          "kind": "event_effect",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "event": "tier_up",
+          "source_pack": "four_style_kits"
+        },
+        {
+          "path": "ceramic_patrol/effects/tier_down.svg",
+          "label": "Tier down",
+          "kind": "event_effect",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "event": "tier_down",
+          "source_pack": "four_style_kits"
+        },
+        {
+          "path": "ceramic_patrol/studies/needle.png",
+          "label": "Needle",
+          "width": 256,
+          "height": 256,
+          "facing": "down",
+          "logical_size": [
+            51,
+            51
+          ],
+          "pivot": [
+            128,
+            128
+          ],
+          "kind": "encounter_study",
+          "source_pack": "art_direction_studies"
+        },
+        {
+          "path": "ceramic_patrol/studies/rook.png",
+          "label": "Rook",
+          "width": 256,
+          "height": 256,
+          "facing": "down",
+          "logical_size": [
+            67,
+            67
+          ],
+          "pivot": [
+            128,
+            128
+          ],
+          "kind": "encounter_study",
+          "source_pack": "art_direction_studies"
+        },
+        {
+          "path": "ceramic_patrol/studies/iron_warden.png",
+          "label": "Iron Warden",
+          "width": 512,
+          "height": 512,
+          "facing": "down",
+          "logical_size": [
+            460,
+            460
+          ],
+          "pivot": [
+            256,
+            256
+          ],
+          "kind": "boss_silhouette_study",
+          "source_pack": "art_direction_studies"
+        },
+        {
+          "path": "ceramic_patrol/studies/orbital_defense.png",
+          "label": "Orbital Defense backdrop",
+          "width": 1086,
+          "height": 1448,
+          "logical_size": [
+            720,
+            960
+          ],
+          "kind": "background_study",
+          "source_pack": "art_direction_studies"
+        },
+        {
+          "path": "ceramic_patrol/studies/player_pulse.svg",
+          "label": "Player pulse",
+          "width": 32,
+          "height": 64,
+          "kind": "encounter_effect",
+          "source_pack": "art_direction_studies"
+        },
+        {
+          "path": "ceramic_patrol/studies/hostile_bolt.svg",
+          "label": "Hostile bolt",
+          "width": 32,
+          "height": 64,
+          "kind": "encounter_effect",
+          "source_pack": "art_direction_studies"
+        },
+        {
+          "path": "ceramic_patrol/studies/shield_field.svg",
+          "label": "Shield field",
+          "width": 128,
+          "height": 128,
+          "kind": "encounter_effect",
+          "source_pack": "art_direction_studies"
+        },
+        {
+          "path": "ceramic_patrol/studies/lane_warning.svg",
+          "label": "Lane warning",
+          "width": 64,
+          "height": 64,
+          "kind": "encounter_effect",
+          "source_pack": "art_direction_studies"
+        }
+      ]
+    },
+    {
+      "id": "foundry_fleet",
+      "assets": [
+        {
+          "path": "foundry_fleet/hull/vanguard.png",
+          "label": "Foundry Fleet Vanguard",
+          "kind": "hull",
+          "width": 256,
+          "height": 256,
+          "pivot": [
+            128,
+            128
+          ],
+          "source_pack": "four_style_kits"
+        },
+        {
+          "path": "foundry_fleet/parts/pulse_cannon_t1.svg",
+          "label": "Pulse Cannon tier 1",
+          "kind": "part",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "slot": "primary",
+          "module_id": "pulse_cannon",
+          "tier": 1,
+          "hardware": "Single barrel",
+          "source_pack": "four_style_kits"
+        },
+        {
+          "path": "foundry_fleet/effects/pulse_cannon_t1_muzzle.svg",
+          "label": "Pulse Cannon tier 1 fire cue",
+          "kind": "effect",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "slot": "primary",
+          "module_id": "pulse_cannon",
+          "tier": 1,
+          "source_pack": "four_style_kits"
+        },
+        {
+          "path": "foundry_fleet/parts/pulse_cannon_t2.svg",
+          "label": "Pulse Cannon tier 2",
+          "kind": "part",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "slot": "primary",
+          "module_id": "pulse_cannon",
+          "tier": 2,
+          "hardware": "Twin barrels",
+          "source_pack": "four_style_kits"
+        },
+        {
+          "path": "foundry_fleet/effects/pulse_cannon_t2_muzzle.svg",
+          "label": "Pulse Cannon tier 2 fire cue",
+          "kind": "effect",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "slot": "primary",
+          "module_id": "pulse_cannon",
+          "tier": 2,
+          "source_pack": "four_style_kits"
+        },
+        {
+          "path": "foundry_fleet/parts/pulse_cannon_t3.svg",
+          "label": "Pulse Cannon tier 3",
+          "kind": "part",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "slot": "primary",
+          "module_id": "pulse_cannon",
+          "tier": 3,
+          "hardware": "Triple bracket",
+          "source_pack": "four_style_kits"
+        },
+        {
+          "path": "foundry_fleet/effects/pulse_cannon_t3_muzzle.svg",
+          "label": "Pulse Cannon tier 3 fire cue",
+          "kind": "effect",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "slot": "primary",
+          "module_id": "pulse_cannon",
+          "tier": 3,
+          "source_pack": "four_style_kits"
+        },
+        {
+          "path": "foundry_fleet/parts/plasma_spreader_t1.svg",
+          "label": "Plasma Spreader tier 1",
+          "kind": "part",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "slot": "primary",
+          "module_id": "plasma_spreader",
+          "tier": 1,
+          "hardware": "Broad chamber",
+          "source_pack": "four_style_kits"
+        },
+        {
+          "path": "foundry_fleet/effects/plasma_spreader_t1_muzzle.svg",
+          "label": "Plasma Spreader tier 1 fire cue",
+          "kind": "effect",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "slot": "primary",
+          "module_id": "plasma_spreader",
+          "tier": 1,
+          "source_pack": "four_style_kits"
+        },
+        {
+          "path": "foundry_fleet/parts/plasma_spreader_t2.svg",
+          "label": "Plasma Spreader tier 2",
+          "kind": "part",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "slot": "primary",
+          "module_id": "plasma_spreader",
+          "tier": 2,
+          "hardware": "Twin chambers",
+          "source_pack": "four_style_kits"
+        },
+        {
+          "path": "foundry_fleet/effects/plasma_spreader_t2_muzzle.svg",
+          "label": "Plasma Spreader tier 2 fire cue",
+          "kind": "effect",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "slot": "primary",
+          "module_id": "plasma_spreader",
+          "tier": 2,
+          "source_pack": "four_style_kits"
+        },
+        {
+          "path": "foundry_fleet/parts/plasma_spreader_t3.svg",
+          "label": "Plasma Spreader tier 3",
+          "kind": "part",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "slot": "primary",
+          "module_id": "plasma_spreader",
+          "tier": 3,
+          "hardware": "Fan yoke",
+          "source_pack": "four_style_kits"
+        },
+        {
+          "path": "foundry_fleet/effects/plasma_spreader_t3_muzzle.svg",
+          "label": "Plasma Spreader tier 3 fire cue",
+          "kind": "effect",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "slot": "primary",
+          "module_id": "plasma_spreader",
+          "tier": 3,
+          "source_pack": "four_style_kits"
+        },
+        {
+          "path": "foundry_fleet/parts/warden_plasma_cannon_t1.svg",
+          "label": "Warden Plasma Cannon tier 1",
+          "kind": "part",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "slot": "primary",
+          "module_id": "warden_plasma_cannon",
+          "tier": 1,
+          "hardware": "One coil",
+          "source_pack": "four_style_kits"
+        },
+        {
+          "path": "foundry_fleet/effects/warden_plasma_cannon_t1_muzzle.svg",
+          "label": "Warden Plasma Cannon tier 1 fire cue",
+          "kind": "effect",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "slot": "primary",
+          "module_id": "warden_plasma_cannon",
+          "tier": 1,
+          "source_pack": "four_style_kits"
+        },
+        {
+          "path": "foundry_fleet/parts/warden_plasma_cannon_t2.svg",
+          "label": "Warden Plasma Cannon tier 2",
+          "kind": "part",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "slot": "primary",
+          "module_id": "warden_plasma_cannon",
+          "tier": 2,
+          "hardware": "Two coils",
+          "source_pack": "four_style_kits"
+        },
+        {
+          "path": "foundry_fleet/effects/warden_plasma_cannon_t2_muzzle.svg",
+          "label": "Warden Plasma Cannon tier 2 fire cue",
+          "kind": "effect",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "slot": "primary",
+          "module_id": "warden_plasma_cannon",
+          "tier": 2,
+          "source_pack": "four_style_kits"
+        },
+        {
+          "path": "foundry_fleet/parts/warden_plasma_cannon_t3.svg",
+          "label": "Warden Plasma Cannon tier 3",
+          "kind": "part",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "slot": "primary",
+          "module_id": "warden_plasma_cannon",
+          "tier": 3,
+          "hardware": "Three coils",
+          "source_pack": "four_style_kits"
+        },
+        {
+          "path": "foundry_fleet/effects/warden_plasma_cannon_t3_muzzle.svg",
+          "label": "Warden Plasma Cannon tier 3 fire cue",
+          "kind": "effect",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "slot": "primary",
+          "module_id": "warden_plasma_cannon",
+          "tier": 3,
+          "source_pack": "four_style_kits"
+        },
+        {
+          "path": "foundry_fleet/parts/missile_burst.svg",
+          "label": "Missile Burst",
+          "kind": "part",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "module_id": "missile_burst",
+          "slot": "secondary",
+          "source_pack": "four_style_kits"
+        },
+        {
+          "path": "foundry_fleet/effects/missile_burst_launch.svg",
+          "label": "Missile Burst launch cue",
+          "kind": "effect",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "module_id": "missile_burst",
+          "slot": "secondary",
+          "source_pack": "four_style_kits"
+        },
+        {
+          "path": "foundry_fleet/parts/warden_missile_rack.svg",
+          "label": "Warden Missile Rack",
+          "kind": "part",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "module_id": "warden_missile_rack",
+          "slot": "secondary",
+          "source_pack": "four_style_kits"
+        },
+        {
+          "path": "foundry_fleet/effects/warden_missile_rack_launch.svg",
+          "label": "Warden Missile Rack launch cue",
+          "kind": "effect",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "module_id": "warden_missile_rack",
+          "slot": "secondary",
+          "source_pack": "four_style_kits"
+        },
+        {
+          "path": "foundry_fleet/parts/standard_shield.svg",
+          "label": "Standard Shield",
+          "kind": "part",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "module_id": "standard_shield",
+          "slot": "utility",
+          "source_pack": "four_style_kits"
+        },
+        {
+          "path": "foundry_fleet/effects/standard_shield_signature.svg",
+          "label": "Standard Shield active cue",
+          "kind": "effect",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "module_id": "standard_shield",
+          "slot": "utility",
+          "source_pack": "four_style_kits"
+        },
+        {
+          "path": "foundry_fleet/parts/engine_accelerator.svg",
+          "label": "Engine Accelerator",
+          "kind": "part",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "module_id": "engine_accelerator",
+          "slot": "utility",
+          "source_pack": "four_style_kits"
+        },
+        {
+          "path": "foundry_fleet/effects/engine_accelerator_signature.svg",
+          "label": "Engine Accelerator active cue",
+          "kind": "effect",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "module_id": "engine_accelerator",
+          "slot": "utility",
+          "source_pack": "four_style_kits"
+        },
+        {
+          "path": "foundry_fleet/parts/reflection_lens.svg",
+          "label": "Reflection Lens",
+          "kind": "part",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "module_id": "reflection_lens",
+          "slot": "utility",
+          "source_pack": "four_style_kits"
+        },
+        {
+          "path": "foundry_fleet/effects/reflection_lens_signature.svg",
+          "label": "Reflection Lens active cue",
+          "kind": "effect",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "module_id": "reflection_lens",
+          "slot": "utility",
+          "source_pack": "four_style_kits"
+        },
+        {
+          "path": "foundry_fleet/parts/warden_shield_core.svg",
+          "label": "Warden Shield Core",
+          "kind": "part",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "module_id": "warden_shield_core",
+          "slot": "utility",
+          "source_pack": "four_style_kits"
+        },
+        {
+          "path": "foundry_fleet/effects/warden_shield_core_signature.svg",
+          "label": "Warden Shield Core active cue",
+          "kind": "effect",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "module_id": "warden_shield_core",
+          "slot": "utility",
+          "source_pack": "four_style_kits"
+        },
+        {
+          "path": "foundry_fleet/effects/tier_up.svg",
+          "label": "Tier up",
+          "kind": "event_effect",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "event": "tier_up",
+          "source_pack": "four_style_kits"
+        },
+        {
+          "path": "foundry_fleet/effects/tier_down.svg",
+          "label": "Tier down",
+          "kind": "event_effect",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "event": "tier_down",
+          "source_pack": "four_style_kits"
+        },
+        {
+          "path": "foundry_fleet/studies/needle.png",
+          "label": "Needle",
+          "width": 256,
+          "height": 256,
+          "facing": "down",
+          "logical_size": [
+            51,
+            51
+          ],
+          "pivot": [
+            128,
+            128
+          ],
+          "kind": "encounter_study",
+          "source_pack": "art_direction_studies"
+        },
+        {
+          "path": "foundry_fleet/studies/rook.png",
+          "label": "Rook",
+          "width": 256,
+          "height": 256,
+          "facing": "down",
+          "logical_size": [
+            67,
+            67
+          ],
+          "pivot": [
+            128,
+            128
+          ],
+          "kind": "encounter_study",
+          "source_pack": "art_direction_studies"
+        },
+        {
+          "path": "foundry_fleet/studies/iron_warden.png",
+          "label": "Iron Warden",
+          "width": 512,
+          "height": 512,
+          "facing": "down",
+          "logical_size": [
+            460,
+            460
+          ],
+          "pivot": [
+            256,
+            256
+          ],
+          "kind": "boss_silhouette_study",
+          "source_pack": "art_direction_studies"
+        },
+        {
+          "path": "foundry_fleet/studies/orbital_defense.png",
+          "label": "Orbital Defense backdrop",
+          "width": 1086,
+          "height": 1448,
+          "logical_size": [
+            720,
+            960
+          ],
+          "kind": "background_study",
+          "source_pack": "art_direction_studies"
+        },
+        {
+          "path": "foundry_fleet/studies/player_pulse.svg",
+          "label": "Player pulse",
+          "width": 32,
+          "height": 64,
+          "kind": "encounter_effect",
+          "source_pack": "art_direction_studies"
+        },
+        {
+          "path": "foundry_fleet/studies/hostile_bolt.svg",
+          "label": "Hostile bolt",
+          "width": 32,
+          "height": 64,
+          "kind": "encounter_effect",
+          "source_pack": "art_direction_studies"
+        },
+        {
+          "path": "foundry_fleet/studies/shield_field.svg",
+          "label": "Shield field",
+          "width": 128,
+          "height": 128,
+          "kind": "encounter_effect",
+          "source_pack": "art_direction_studies"
+        },
+        {
+          "path": "foundry_fleet/studies/lane_warning.svg",
+          "label": "Lane warning",
+          "width": 64,
+          "height": 64,
+          "kind": "encounter_effect",
+          "source_pack": "art_direction_studies"
+        }
+      ]
+    },
+    {
+      "id": "eclipse_wing",
+      "assets": [
+        {
+          "path": "eclipse_wing/hull/vanguard.png",
+          "label": "Eclipse Wing Vanguard",
+          "kind": "hull",
+          "width": 256,
+          "height": 256,
+          "pivot": [
+            128,
+            128
+          ],
+          "source_pack": "four_style_kits"
+        },
+        {
+          "path": "eclipse_wing/parts/pulse_cannon_t1.svg",
+          "label": "Pulse Cannon tier 1",
+          "kind": "part",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "slot": "primary",
+          "module_id": "pulse_cannon",
+          "tier": 1,
+          "hardware": "Single barrel",
+          "source_pack": "four_style_kits"
+        },
+        {
+          "path": "eclipse_wing/effects/pulse_cannon_t1_muzzle.svg",
+          "label": "Pulse Cannon tier 1 fire cue",
+          "kind": "effect",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "slot": "primary",
+          "module_id": "pulse_cannon",
+          "tier": 1,
+          "source_pack": "four_style_kits"
+        },
+        {
+          "path": "eclipse_wing/parts/pulse_cannon_t2.svg",
+          "label": "Pulse Cannon tier 2",
+          "kind": "part",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "slot": "primary",
+          "module_id": "pulse_cannon",
+          "tier": 2,
+          "hardware": "Twin barrels",
+          "source_pack": "four_style_kits"
+        },
+        {
+          "path": "eclipse_wing/effects/pulse_cannon_t2_muzzle.svg",
+          "label": "Pulse Cannon tier 2 fire cue",
+          "kind": "effect",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "slot": "primary",
+          "module_id": "pulse_cannon",
+          "tier": 2,
+          "source_pack": "four_style_kits"
+        },
+        {
+          "path": "eclipse_wing/parts/pulse_cannon_t3.svg",
+          "label": "Pulse Cannon tier 3",
+          "kind": "part",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "slot": "primary",
+          "module_id": "pulse_cannon",
+          "tier": 3,
+          "hardware": "Triple bracket",
+          "source_pack": "four_style_kits"
+        },
+        {
+          "path": "eclipse_wing/effects/pulse_cannon_t3_muzzle.svg",
+          "label": "Pulse Cannon tier 3 fire cue",
+          "kind": "effect",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "slot": "primary",
+          "module_id": "pulse_cannon",
+          "tier": 3,
+          "source_pack": "four_style_kits"
+        },
+        {
+          "path": "eclipse_wing/parts/plasma_spreader_t1.svg",
+          "label": "Plasma Spreader tier 1",
+          "kind": "part",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "slot": "primary",
+          "module_id": "plasma_spreader",
+          "tier": 1,
+          "hardware": "Broad chamber",
+          "source_pack": "four_style_kits"
+        },
+        {
+          "path": "eclipse_wing/effects/plasma_spreader_t1_muzzle.svg",
+          "label": "Plasma Spreader tier 1 fire cue",
+          "kind": "effect",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "slot": "primary",
+          "module_id": "plasma_spreader",
+          "tier": 1,
+          "source_pack": "four_style_kits"
+        },
+        {
+          "path": "eclipse_wing/parts/plasma_spreader_t2.svg",
+          "label": "Plasma Spreader tier 2",
+          "kind": "part",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "slot": "primary",
+          "module_id": "plasma_spreader",
+          "tier": 2,
+          "hardware": "Twin chambers",
+          "source_pack": "four_style_kits"
+        },
+        {
+          "path": "eclipse_wing/effects/plasma_spreader_t2_muzzle.svg",
+          "label": "Plasma Spreader tier 2 fire cue",
+          "kind": "effect",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "slot": "primary",
+          "module_id": "plasma_spreader",
+          "tier": 2,
+          "source_pack": "four_style_kits"
+        },
+        {
+          "path": "eclipse_wing/parts/plasma_spreader_t3.svg",
+          "label": "Plasma Spreader tier 3",
+          "kind": "part",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "slot": "primary",
+          "module_id": "plasma_spreader",
+          "tier": 3,
+          "hardware": "Fan yoke",
+          "source_pack": "four_style_kits"
+        },
+        {
+          "path": "eclipse_wing/effects/plasma_spreader_t3_muzzle.svg",
+          "label": "Plasma Spreader tier 3 fire cue",
+          "kind": "effect",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "slot": "primary",
+          "module_id": "plasma_spreader",
+          "tier": 3,
+          "source_pack": "four_style_kits"
+        },
+        {
+          "path": "eclipse_wing/parts/warden_plasma_cannon_t1.svg",
+          "label": "Warden Plasma Cannon tier 1",
+          "kind": "part",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "slot": "primary",
+          "module_id": "warden_plasma_cannon",
+          "tier": 1,
+          "hardware": "One coil",
+          "source_pack": "four_style_kits"
+        },
+        {
+          "path": "eclipse_wing/effects/warden_plasma_cannon_t1_muzzle.svg",
+          "label": "Warden Plasma Cannon tier 1 fire cue",
+          "kind": "effect",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "slot": "primary",
+          "module_id": "warden_plasma_cannon",
+          "tier": 1,
+          "source_pack": "four_style_kits"
+        },
+        {
+          "path": "eclipse_wing/parts/warden_plasma_cannon_t2.svg",
+          "label": "Warden Plasma Cannon tier 2",
+          "kind": "part",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "slot": "primary",
+          "module_id": "warden_plasma_cannon",
+          "tier": 2,
+          "hardware": "Two coils",
+          "source_pack": "four_style_kits"
+        },
+        {
+          "path": "eclipse_wing/effects/warden_plasma_cannon_t2_muzzle.svg",
+          "label": "Warden Plasma Cannon tier 2 fire cue",
+          "kind": "effect",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "slot": "primary",
+          "module_id": "warden_plasma_cannon",
+          "tier": 2,
+          "source_pack": "four_style_kits"
+        },
+        {
+          "path": "eclipse_wing/parts/warden_plasma_cannon_t3.svg",
+          "label": "Warden Plasma Cannon tier 3",
+          "kind": "part",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "slot": "primary",
+          "module_id": "warden_plasma_cannon",
+          "tier": 3,
+          "hardware": "Three coils",
+          "source_pack": "four_style_kits"
+        },
+        {
+          "path": "eclipse_wing/effects/warden_plasma_cannon_t3_muzzle.svg",
+          "label": "Warden Plasma Cannon tier 3 fire cue",
+          "kind": "effect",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "slot": "primary",
+          "module_id": "warden_plasma_cannon",
+          "tier": 3,
+          "source_pack": "four_style_kits"
+        },
+        {
+          "path": "eclipse_wing/parts/missile_burst.svg",
+          "label": "Missile Burst",
+          "kind": "part",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "module_id": "missile_burst",
+          "slot": "secondary",
+          "source_pack": "four_style_kits"
+        },
+        {
+          "path": "eclipse_wing/effects/missile_burst_launch.svg",
+          "label": "Missile Burst launch cue",
+          "kind": "effect",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "module_id": "missile_burst",
+          "slot": "secondary",
+          "source_pack": "four_style_kits"
+        },
+        {
+          "path": "eclipse_wing/parts/warden_missile_rack.svg",
+          "label": "Warden Missile Rack",
+          "kind": "part",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "module_id": "warden_missile_rack",
+          "slot": "secondary",
+          "source_pack": "four_style_kits"
+        },
+        {
+          "path": "eclipse_wing/effects/warden_missile_rack_launch.svg",
+          "label": "Warden Missile Rack launch cue",
+          "kind": "effect",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "module_id": "warden_missile_rack",
+          "slot": "secondary",
+          "source_pack": "four_style_kits"
+        },
+        {
+          "path": "eclipse_wing/parts/standard_shield.svg",
+          "label": "Standard Shield",
+          "kind": "part",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "module_id": "standard_shield",
+          "slot": "utility",
+          "source_pack": "four_style_kits"
+        },
+        {
+          "path": "eclipse_wing/effects/standard_shield_signature.svg",
+          "label": "Standard Shield active cue",
+          "kind": "effect",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "module_id": "standard_shield",
+          "slot": "utility",
+          "source_pack": "four_style_kits"
+        },
+        {
+          "path": "eclipse_wing/parts/engine_accelerator.svg",
+          "label": "Engine Accelerator",
+          "kind": "part",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "module_id": "engine_accelerator",
+          "slot": "utility",
+          "source_pack": "four_style_kits"
+        },
+        {
+          "path": "eclipse_wing/effects/engine_accelerator_signature.svg",
+          "label": "Engine Accelerator active cue",
+          "kind": "effect",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "module_id": "engine_accelerator",
+          "slot": "utility",
+          "source_pack": "four_style_kits"
+        },
+        {
+          "path": "eclipse_wing/parts/reflection_lens.svg",
+          "label": "Reflection Lens",
+          "kind": "part",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "module_id": "reflection_lens",
+          "slot": "utility",
+          "source_pack": "four_style_kits"
+        },
+        {
+          "path": "eclipse_wing/effects/reflection_lens_signature.svg",
+          "label": "Reflection Lens active cue",
+          "kind": "effect",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "module_id": "reflection_lens",
+          "slot": "utility",
+          "source_pack": "four_style_kits"
+        },
+        {
+          "path": "eclipse_wing/parts/warden_shield_core.svg",
+          "label": "Warden Shield Core",
+          "kind": "part",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "module_id": "warden_shield_core",
+          "slot": "utility",
+          "source_pack": "four_style_kits"
+        },
+        {
+          "path": "eclipse_wing/effects/warden_shield_core_signature.svg",
+          "label": "Warden Shield Core active cue",
+          "kind": "effect",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "module_id": "warden_shield_core",
+          "slot": "utility",
+          "source_pack": "four_style_kits"
+        },
+        {
+          "path": "eclipse_wing/effects/tier_up.svg",
+          "label": "Tier up",
+          "kind": "event_effect",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "event": "tier_up",
+          "source_pack": "four_style_kits"
+        },
+        {
+          "path": "eclipse_wing/effects/tier_down.svg",
+          "label": "Tier down",
+          "kind": "event_effect",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "event": "tier_down",
+          "source_pack": "four_style_kits"
+        },
+        {
+          "path": "eclipse_wing/studies/needle.png",
+          "label": "Needle",
+          "width": 256,
+          "height": 256,
+          "facing": "down",
+          "logical_size": [
+            51,
+            51
+          ],
+          "pivot": [
+            128,
+            128
+          ],
+          "kind": "encounter_study",
+          "source_pack": "art_direction_studies"
+        },
+        {
+          "path": "eclipse_wing/studies/rook.png",
+          "label": "Rook",
+          "width": 256,
+          "height": 256,
+          "facing": "down",
+          "logical_size": [
+            67,
+            67
+          ],
+          "pivot": [
+            128,
+            128
+          ],
+          "kind": "encounter_study",
+          "source_pack": "art_direction_studies"
+        },
+        {
+          "path": "eclipse_wing/studies/iron_warden.png",
+          "label": "Iron Warden",
+          "width": 512,
+          "height": 512,
+          "facing": "down",
+          "logical_size": [
+            460,
+            460
+          ],
+          "pivot": [
+            256,
+            256
+          ],
+          "kind": "boss_silhouette_study",
+          "source_pack": "art_direction_studies"
+        },
+        {
+          "path": "eclipse_wing/studies/orbital_defense.png",
+          "label": "Orbital Defense backdrop",
+          "width": 1086,
+          "height": 1448,
+          "logical_size": [
+            720,
+            960
+          ],
+          "kind": "background_study",
+          "source_pack": "art_direction_studies"
+        },
+        {
+          "path": "eclipse_wing/studies/player_pulse.svg",
+          "label": "Player pulse",
+          "width": 32,
+          "height": 64,
+          "kind": "encounter_effect",
+          "source_pack": "art_direction_studies"
+        },
+        {
+          "path": "eclipse_wing/studies/hostile_bolt.svg",
+          "label": "Hostile bolt",
+          "width": 32,
+          "height": 64,
+          "kind": "encounter_effect",
+          "source_pack": "art_direction_studies"
+        },
+        {
+          "path": "eclipse_wing/studies/shield_field.svg",
+          "label": "Shield field",
+          "width": 128,
+          "height": 128,
+          "kind": "encounter_effect",
+          "source_pack": "art_direction_studies"
+        },
+        {
+          "path": "eclipse_wing/studies/lane_warning.svg",
+          "label": "Lane warning",
+          "width": 64,
+          "height": 64,
+          "kind": "encounter_effect",
+          "source_pack": "art_direction_studies"
+        }
+      ]
+    },
+    {
+      "id": "saffron_guard",
+      "assets": [
+        {
+          "path": "saffron_guard/hull/vanguard.png",
+          "label": "Vanguard hull",
+          "kind": "hull",
+          "pivot": [
+            128,
+            128
+          ],
+          "logical_size": [
+            64,
+            64
+          ],
+          "facing": "up",
+          "width": 256,
+          "height": 256,
+          "source_pack": "style_expansion"
+        },
+        {
+          "path": "saffron_guard/studies/needle.png",
+          "label": "Needle scout",
+          "kind": "encounter_study",
+          "pivot": [
+            128,
+            128
+          ],
+          "logical_size": [
+            51,
+            51
+          ],
+          "facing": "down",
+          "width": 256,
+          "height": 256,
+          "source_pack": "style_expansion"
+        },
+        {
+          "path": "saffron_guard/studies/rook.png",
+          "label": "Rook gunship",
+          "kind": "encounter_study",
+          "pivot": [
+            128,
+            128
+          ],
+          "logical_size": [
+            67,
+            67
+          ],
+          "facing": "down",
+          "width": 256,
+          "height": 256,
+          "source_pack": "style_expansion"
+        },
+        {
+          "path": "saffron_guard/studies/iron_warden.png",
+          "label": "Iron Warden silhouette",
+          "kind": "boss_silhouette_study",
+          "pivot": [
+            256,
+            256
+          ],
+          "logical_size": [
+            460,
+            460
+          ],
+          "facing": "down",
+          "width": 512,
+          "height": 512,
+          "source_pack": "style_expansion"
+        },
+        {
+          "path": "saffron_guard/studies/orbital_defense.png",
+          "label": "Orbital Defense backdrop",
+          "kind": "background_study",
+          "logical_size": [
+            720,
+            960
+          ],
+          "width": 1086,
+          "height": 1448,
+          "source_pack": "style_expansion"
+        },
+        {
+          "path": "saffron_guard/studies/hostile_bolt.svg",
+          "label": "Hostile bolt",
+          "kind": "encounter_effect",
+          "width": 32,
+          "height": 64,
+          "source_pack": "style_expansion"
+        },
+        {
+          "path": "saffron_guard/studies/lane_warning.svg",
+          "label": "Lane warning",
+          "kind": "encounter_effect",
+          "width": 64,
+          "height": 64,
+          "source_pack": "style_expansion"
+        },
+        {
+          "path": "saffron_guard/parts/pulse_cannon_t1.svg",
+          "label": "Pulse Cannon tier 1",
+          "kind": "part",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "slot": "primary",
+          "module_id": "pulse_cannon",
+          "tier": 1,
+          "hardware": "Single barrel",
+          "source_pack": "style_expansion"
+        },
+        {
+          "path": "saffron_guard/effects/pulse_cannon_t1_muzzle.svg",
+          "label": "Pulse Cannon tier 1 fire cue",
+          "kind": "effect",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "slot": "primary",
+          "module_id": "pulse_cannon",
+          "tier": 1,
+          "source_pack": "style_expansion"
+        },
+        {
+          "path": "saffron_guard/parts/pulse_cannon_t2.svg",
+          "label": "Pulse Cannon tier 2",
+          "kind": "part",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "slot": "primary",
+          "module_id": "pulse_cannon",
+          "tier": 2,
+          "hardware": "Twin barrels",
+          "source_pack": "style_expansion"
+        },
+        {
+          "path": "saffron_guard/effects/pulse_cannon_t2_muzzle.svg",
+          "label": "Pulse Cannon tier 2 fire cue",
+          "kind": "effect",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "slot": "primary",
+          "module_id": "pulse_cannon",
+          "tier": 2,
+          "source_pack": "style_expansion"
+        },
+        {
+          "path": "saffron_guard/parts/pulse_cannon_t3.svg",
+          "label": "Pulse Cannon tier 3",
+          "kind": "part",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "slot": "primary",
+          "module_id": "pulse_cannon",
+          "tier": 3,
+          "hardware": "Triple bracket",
+          "source_pack": "style_expansion"
+        },
+        {
+          "path": "saffron_guard/effects/pulse_cannon_t3_muzzle.svg",
+          "label": "Pulse Cannon tier 3 fire cue",
+          "kind": "effect",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "slot": "primary",
+          "module_id": "pulse_cannon",
+          "tier": 3,
+          "source_pack": "style_expansion"
+        },
+        {
+          "path": "saffron_guard/parts/plasma_spreader_t1.svg",
+          "label": "Plasma Spreader tier 1",
+          "kind": "part",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "slot": "primary",
+          "module_id": "plasma_spreader",
+          "tier": 1,
+          "hardware": "Broad chamber",
+          "source_pack": "style_expansion"
+        },
+        {
+          "path": "saffron_guard/effects/plasma_spreader_t1_muzzle.svg",
+          "label": "Plasma Spreader tier 1 fire cue",
+          "kind": "effect",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "slot": "primary",
+          "module_id": "plasma_spreader",
+          "tier": 1,
+          "source_pack": "style_expansion"
+        },
+        {
+          "path": "saffron_guard/parts/plasma_spreader_t2.svg",
+          "label": "Plasma Spreader tier 2",
+          "kind": "part",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "slot": "primary",
+          "module_id": "plasma_spreader",
+          "tier": 2,
+          "hardware": "Twin chambers",
+          "source_pack": "style_expansion"
+        },
+        {
+          "path": "saffron_guard/effects/plasma_spreader_t2_muzzle.svg",
+          "label": "Plasma Spreader tier 2 fire cue",
+          "kind": "effect",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "slot": "primary",
+          "module_id": "plasma_spreader",
+          "tier": 2,
+          "source_pack": "style_expansion"
+        },
+        {
+          "path": "saffron_guard/parts/plasma_spreader_t3.svg",
+          "label": "Plasma Spreader tier 3",
+          "kind": "part",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "slot": "primary",
+          "module_id": "plasma_spreader",
+          "tier": 3,
+          "hardware": "Fan yoke",
+          "source_pack": "style_expansion"
+        },
+        {
+          "path": "saffron_guard/effects/plasma_spreader_t3_muzzle.svg",
+          "label": "Plasma Spreader tier 3 fire cue",
+          "kind": "effect",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "slot": "primary",
+          "module_id": "plasma_spreader",
+          "tier": 3,
+          "source_pack": "style_expansion"
+        },
+        {
+          "path": "saffron_guard/parts/warden_plasma_cannon_t1.svg",
+          "label": "Warden Plasma Cannon tier 1",
+          "kind": "part",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "slot": "primary",
+          "module_id": "warden_plasma_cannon",
+          "tier": 1,
+          "hardware": "One coil",
+          "source_pack": "style_expansion"
+        },
+        {
+          "path": "saffron_guard/effects/warden_plasma_cannon_t1_muzzle.svg",
+          "label": "Warden Plasma Cannon tier 1 fire cue",
+          "kind": "effect",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "slot": "primary",
+          "module_id": "warden_plasma_cannon",
+          "tier": 1,
+          "source_pack": "style_expansion"
+        },
+        {
+          "path": "saffron_guard/parts/warden_plasma_cannon_t2.svg",
+          "label": "Warden Plasma Cannon tier 2",
+          "kind": "part",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "slot": "primary",
+          "module_id": "warden_plasma_cannon",
+          "tier": 2,
+          "hardware": "Two coils",
+          "source_pack": "style_expansion"
+        },
+        {
+          "path": "saffron_guard/effects/warden_plasma_cannon_t2_muzzle.svg",
+          "label": "Warden Plasma Cannon tier 2 fire cue",
+          "kind": "effect",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "slot": "primary",
+          "module_id": "warden_plasma_cannon",
+          "tier": 2,
+          "source_pack": "style_expansion"
+        },
+        {
+          "path": "saffron_guard/parts/warden_plasma_cannon_t3.svg",
+          "label": "Warden Plasma Cannon tier 3",
+          "kind": "part",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "slot": "primary",
+          "module_id": "warden_plasma_cannon",
+          "tier": 3,
+          "hardware": "Three coils",
+          "source_pack": "style_expansion"
+        },
+        {
+          "path": "saffron_guard/effects/warden_plasma_cannon_t3_muzzle.svg",
+          "label": "Warden Plasma Cannon tier 3 fire cue",
+          "kind": "effect",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "slot": "primary",
+          "module_id": "warden_plasma_cannon",
+          "tier": 3,
+          "source_pack": "style_expansion"
+        },
+        {
+          "path": "saffron_guard/parts/missile_burst.svg",
+          "label": "Missile Burst",
+          "kind": "part",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "module_id": "missile_burst",
+          "slot": "secondary",
+          "source_pack": "style_expansion"
+        },
+        {
+          "path": "saffron_guard/effects/missile_burst_launch.svg",
+          "label": "Missile Burst launch cue",
+          "kind": "effect",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "module_id": "missile_burst",
+          "slot": "secondary",
+          "source_pack": "style_expansion"
+        },
+        {
+          "path": "saffron_guard/parts/warden_missile_rack.svg",
+          "label": "Warden Missile Rack",
+          "kind": "part",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "module_id": "warden_missile_rack",
+          "slot": "secondary",
+          "source_pack": "style_expansion"
+        },
+        {
+          "path": "saffron_guard/effects/warden_missile_rack_launch.svg",
+          "label": "Warden Missile Rack launch cue",
+          "kind": "effect",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "module_id": "warden_missile_rack",
+          "slot": "secondary",
+          "source_pack": "style_expansion"
+        },
+        {
+          "path": "saffron_guard/parts/standard_shield.svg",
+          "label": "Standard Shield",
+          "kind": "part",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "module_id": "standard_shield",
+          "slot": "utility",
+          "source_pack": "style_expansion"
+        },
+        {
+          "path": "saffron_guard/effects/standard_shield_signature.svg",
+          "label": "Standard Shield active cue",
+          "kind": "effect",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "module_id": "standard_shield",
+          "slot": "utility",
+          "source_pack": "style_expansion"
+        },
+        {
+          "path": "saffron_guard/parts/engine_accelerator.svg",
+          "label": "Engine Accelerator",
+          "kind": "part",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "module_id": "engine_accelerator",
+          "slot": "utility",
+          "source_pack": "style_expansion"
+        },
+        {
+          "path": "saffron_guard/effects/engine_accelerator_signature.svg",
+          "label": "Engine Accelerator active cue",
+          "kind": "effect",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "module_id": "engine_accelerator",
+          "slot": "utility",
+          "source_pack": "style_expansion"
+        },
+        {
+          "path": "saffron_guard/parts/reflection_lens.svg",
+          "label": "Reflection Lens",
+          "kind": "part",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "module_id": "reflection_lens",
+          "slot": "utility",
+          "source_pack": "style_expansion"
+        },
+        {
+          "path": "saffron_guard/effects/reflection_lens_signature.svg",
+          "label": "Reflection Lens active cue",
+          "kind": "effect",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "module_id": "reflection_lens",
+          "slot": "utility",
+          "source_pack": "style_expansion"
+        },
+        {
+          "path": "saffron_guard/parts/warden_shield_core.svg",
+          "label": "Warden Shield Core",
+          "kind": "part",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "module_id": "warden_shield_core",
+          "slot": "utility",
+          "source_pack": "style_expansion"
+        },
+        {
+          "path": "saffron_guard/effects/warden_shield_core_signature.svg",
+          "label": "Warden Shield Core active cue",
+          "kind": "effect",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "module_id": "warden_shield_core",
+          "slot": "utility",
+          "source_pack": "style_expansion"
+        },
+        {
+          "path": "saffron_guard/effects/tier_up.svg",
+          "label": "Tier up",
+          "kind": "event_effect",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "event": "tier_up",
+          "source_pack": "style_expansion"
+        },
+        {
+          "path": "saffron_guard/effects/tier_down.svg",
+          "label": "Tier down",
+          "kind": "event_effect",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "event": "tier_down",
+          "source_pack": "style_expansion"
+        }
+      ]
+    },
+    {
+      "id": "crimson_comet",
+      "assets": [
+        {
+          "path": "crimson_comet/hull/vanguard.png",
+          "label": "Vanguard hull",
+          "kind": "hull",
+          "pivot": [
+            128,
+            128
+          ],
+          "logical_size": [
+            64,
+            64
+          ],
+          "facing": "up",
+          "width": 256,
+          "height": 256,
+          "source_pack": "style_expansion"
+        },
+        {
+          "path": "crimson_comet/studies/needle.png",
+          "label": "Needle scout",
+          "kind": "encounter_study",
+          "pivot": [
+            128,
+            128
+          ],
+          "logical_size": [
+            51,
+            51
+          ],
+          "facing": "down",
+          "width": 256,
+          "height": 256,
+          "source_pack": "style_expansion"
+        },
+        {
+          "path": "crimson_comet/studies/rook.png",
+          "label": "Rook gunship",
+          "kind": "encounter_study",
+          "pivot": [
+            128,
+            128
+          ],
+          "logical_size": [
+            67,
+            67
+          ],
+          "facing": "down",
+          "width": 256,
+          "height": 256,
+          "source_pack": "style_expansion"
+        },
+        {
+          "path": "crimson_comet/studies/iron_warden.png",
+          "label": "Iron Warden silhouette",
+          "kind": "boss_silhouette_study",
+          "pivot": [
+            256,
+            256
+          ],
+          "logical_size": [
+            460,
+            460
+          ],
+          "facing": "down",
+          "width": 512,
+          "height": 512,
+          "source_pack": "style_expansion"
+        },
+        {
+          "path": "crimson_comet/studies/orbital_defense.png",
+          "label": "Orbital Defense backdrop",
+          "kind": "background_study",
+          "logical_size": [
+            720,
+            960
+          ],
+          "width": 1086,
+          "height": 1448,
+          "source_pack": "style_expansion"
+        },
+        {
+          "path": "crimson_comet/studies/hostile_bolt.svg",
+          "label": "Hostile bolt",
+          "kind": "encounter_effect",
+          "width": 32,
+          "height": 64,
+          "source_pack": "style_expansion"
+        },
+        {
+          "path": "crimson_comet/studies/lane_warning.svg",
+          "label": "Lane warning",
+          "kind": "encounter_effect",
+          "width": 64,
+          "height": 64,
+          "source_pack": "style_expansion"
+        },
+        {
+          "path": "crimson_comet/parts/pulse_cannon_t1.svg",
+          "label": "Pulse Cannon tier 1",
+          "kind": "part",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "slot": "primary",
+          "module_id": "pulse_cannon",
+          "tier": 1,
+          "hardware": "Single barrel",
+          "source_pack": "style_expansion"
+        },
+        {
+          "path": "crimson_comet/effects/pulse_cannon_t1_muzzle.svg",
+          "label": "Pulse Cannon tier 1 fire cue",
+          "kind": "effect",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "slot": "primary",
+          "module_id": "pulse_cannon",
+          "tier": 1,
+          "source_pack": "style_expansion"
+        },
+        {
+          "path": "crimson_comet/parts/pulse_cannon_t2.svg",
+          "label": "Pulse Cannon tier 2",
+          "kind": "part",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "slot": "primary",
+          "module_id": "pulse_cannon",
+          "tier": 2,
+          "hardware": "Twin barrels",
+          "source_pack": "style_expansion"
+        },
+        {
+          "path": "crimson_comet/effects/pulse_cannon_t2_muzzle.svg",
+          "label": "Pulse Cannon tier 2 fire cue",
+          "kind": "effect",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "slot": "primary",
+          "module_id": "pulse_cannon",
+          "tier": 2,
+          "source_pack": "style_expansion"
+        },
+        {
+          "path": "crimson_comet/parts/pulse_cannon_t3.svg",
+          "label": "Pulse Cannon tier 3",
+          "kind": "part",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "slot": "primary",
+          "module_id": "pulse_cannon",
+          "tier": 3,
+          "hardware": "Triple bracket",
+          "source_pack": "style_expansion"
+        },
+        {
+          "path": "crimson_comet/effects/pulse_cannon_t3_muzzle.svg",
+          "label": "Pulse Cannon tier 3 fire cue",
+          "kind": "effect",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "slot": "primary",
+          "module_id": "pulse_cannon",
+          "tier": 3,
+          "source_pack": "style_expansion"
+        },
+        {
+          "path": "crimson_comet/parts/plasma_spreader_t1.svg",
+          "label": "Plasma Spreader tier 1",
+          "kind": "part",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "slot": "primary",
+          "module_id": "plasma_spreader",
+          "tier": 1,
+          "hardware": "Broad chamber",
+          "source_pack": "style_expansion"
+        },
+        {
+          "path": "crimson_comet/effects/plasma_spreader_t1_muzzle.svg",
+          "label": "Plasma Spreader tier 1 fire cue",
+          "kind": "effect",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "slot": "primary",
+          "module_id": "plasma_spreader",
+          "tier": 1,
+          "source_pack": "style_expansion"
+        },
+        {
+          "path": "crimson_comet/parts/plasma_spreader_t2.svg",
+          "label": "Plasma Spreader tier 2",
+          "kind": "part",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "slot": "primary",
+          "module_id": "plasma_spreader",
+          "tier": 2,
+          "hardware": "Twin chambers",
+          "source_pack": "style_expansion"
+        },
+        {
+          "path": "crimson_comet/effects/plasma_spreader_t2_muzzle.svg",
+          "label": "Plasma Spreader tier 2 fire cue",
+          "kind": "effect",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "slot": "primary",
+          "module_id": "plasma_spreader",
+          "tier": 2,
+          "source_pack": "style_expansion"
+        },
+        {
+          "path": "crimson_comet/parts/plasma_spreader_t3.svg",
+          "label": "Plasma Spreader tier 3",
+          "kind": "part",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "slot": "primary",
+          "module_id": "plasma_spreader",
+          "tier": 3,
+          "hardware": "Fan yoke",
+          "source_pack": "style_expansion"
+        },
+        {
+          "path": "crimson_comet/effects/plasma_spreader_t3_muzzle.svg",
+          "label": "Plasma Spreader tier 3 fire cue",
+          "kind": "effect",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "slot": "primary",
+          "module_id": "plasma_spreader",
+          "tier": 3,
+          "source_pack": "style_expansion"
+        },
+        {
+          "path": "crimson_comet/parts/warden_plasma_cannon_t1.svg",
+          "label": "Warden Plasma Cannon tier 1",
+          "kind": "part",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "slot": "primary",
+          "module_id": "warden_plasma_cannon",
+          "tier": 1,
+          "hardware": "One coil",
+          "source_pack": "style_expansion"
+        },
+        {
+          "path": "crimson_comet/effects/warden_plasma_cannon_t1_muzzle.svg",
+          "label": "Warden Plasma Cannon tier 1 fire cue",
+          "kind": "effect",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "slot": "primary",
+          "module_id": "warden_plasma_cannon",
+          "tier": 1,
+          "source_pack": "style_expansion"
+        },
+        {
+          "path": "crimson_comet/parts/warden_plasma_cannon_t2.svg",
+          "label": "Warden Plasma Cannon tier 2",
+          "kind": "part",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "slot": "primary",
+          "module_id": "warden_plasma_cannon",
+          "tier": 2,
+          "hardware": "Two coils",
+          "source_pack": "style_expansion"
+        },
+        {
+          "path": "crimson_comet/effects/warden_plasma_cannon_t2_muzzle.svg",
+          "label": "Warden Plasma Cannon tier 2 fire cue",
+          "kind": "effect",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "slot": "primary",
+          "module_id": "warden_plasma_cannon",
+          "tier": 2,
+          "source_pack": "style_expansion"
+        },
+        {
+          "path": "crimson_comet/parts/warden_plasma_cannon_t3.svg",
+          "label": "Warden Plasma Cannon tier 3",
+          "kind": "part",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "slot": "primary",
+          "module_id": "warden_plasma_cannon",
+          "tier": 3,
+          "hardware": "Three coils",
+          "source_pack": "style_expansion"
+        },
+        {
+          "path": "crimson_comet/effects/warden_plasma_cannon_t3_muzzle.svg",
+          "label": "Warden Plasma Cannon tier 3 fire cue",
+          "kind": "effect",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "slot": "primary",
+          "module_id": "warden_plasma_cannon",
+          "tier": 3,
+          "source_pack": "style_expansion"
+        },
+        {
+          "path": "crimson_comet/parts/missile_burst.svg",
+          "label": "Missile Burst",
+          "kind": "part",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "module_id": "missile_burst",
+          "slot": "secondary",
+          "source_pack": "style_expansion"
+        },
+        {
+          "path": "crimson_comet/effects/missile_burst_launch.svg",
+          "label": "Missile Burst launch cue",
+          "kind": "effect",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "module_id": "missile_burst",
+          "slot": "secondary",
+          "source_pack": "style_expansion"
+        },
+        {
+          "path": "crimson_comet/parts/warden_missile_rack.svg",
+          "label": "Warden Missile Rack",
+          "kind": "part",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "module_id": "warden_missile_rack",
+          "slot": "secondary",
+          "source_pack": "style_expansion"
+        },
+        {
+          "path": "crimson_comet/effects/warden_missile_rack_launch.svg",
+          "label": "Warden Missile Rack launch cue",
+          "kind": "effect",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "module_id": "warden_missile_rack",
+          "slot": "secondary",
+          "source_pack": "style_expansion"
+        },
+        {
+          "path": "crimson_comet/parts/standard_shield.svg",
+          "label": "Standard Shield",
+          "kind": "part",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "module_id": "standard_shield",
+          "slot": "utility",
+          "source_pack": "style_expansion"
+        },
+        {
+          "path": "crimson_comet/effects/standard_shield_signature.svg",
+          "label": "Standard Shield active cue",
+          "kind": "effect",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "module_id": "standard_shield",
+          "slot": "utility",
+          "source_pack": "style_expansion"
+        },
+        {
+          "path": "crimson_comet/parts/engine_accelerator.svg",
+          "label": "Engine Accelerator",
+          "kind": "part",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "module_id": "engine_accelerator",
+          "slot": "utility",
+          "source_pack": "style_expansion"
+        },
+        {
+          "path": "crimson_comet/effects/engine_accelerator_signature.svg",
+          "label": "Engine Accelerator active cue",
+          "kind": "effect",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "module_id": "engine_accelerator",
+          "slot": "utility",
+          "source_pack": "style_expansion"
+        },
+        {
+          "path": "crimson_comet/parts/reflection_lens.svg",
+          "label": "Reflection Lens",
+          "kind": "part",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "module_id": "reflection_lens",
+          "slot": "utility",
+          "source_pack": "style_expansion"
+        },
+        {
+          "path": "crimson_comet/effects/reflection_lens_signature.svg",
+          "label": "Reflection Lens active cue",
+          "kind": "effect",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "module_id": "reflection_lens",
+          "slot": "utility",
+          "source_pack": "style_expansion"
+        },
+        {
+          "path": "crimson_comet/parts/warden_shield_core.svg",
+          "label": "Warden Shield Core",
+          "kind": "part",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "module_id": "warden_shield_core",
+          "slot": "utility",
+          "source_pack": "style_expansion"
+        },
+        {
+          "path": "crimson_comet/effects/warden_shield_core_signature.svg",
+          "label": "Warden Shield Core active cue",
+          "kind": "effect",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "module_id": "warden_shield_core",
+          "slot": "utility",
+          "source_pack": "style_expansion"
+        },
+        {
+          "path": "crimson_comet/effects/tier_up.svg",
+          "label": "Tier up",
+          "kind": "event_effect",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "event": "tier_up",
+          "source_pack": "style_expansion"
+        },
+        {
+          "path": "crimson_comet/effects/tier_down.svg",
+          "label": "Tier down",
+          "kind": "event_effect",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "event": "tier_down",
+          "source_pack": "style_expansion"
+        }
+      ]
+    },
+    {
+      "id": "prism_veil",
+      "assets": [
+        {
+          "path": "prism_veil/hull/vanguard.png",
+          "label": "Vanguard hull",
+          "kind": "hull",
+          "pivot": [
+            128,
+            128
+          ],
+          "logical_size": [
+            64,
+            64
+          ],
+          "facing": "up",
+          "width": 256,
+          "height": 256,
+          "source_pack": "style_expansion"
+        },
+        {
+          "path": "prism_veil/studies/needle.png",
+          "label": "Needle scout",
+          "kind": "encounter_study",
+          "pivot": [
+            128,
+            128
+          ],
+          "logical_size": [
+            51,
+            51
+          ],
+          "facing": "down",
+          "width": 256,
+          "height": 256,
+          "source_pack": "style_expansion"
+        },
+        {
+          "path": "prism_veil/studies/rook.png",
+          "label": "Rook gunship",
+          "kind": "encounter_study",
+          "pivot": [
+            128,
+            128
+          ],
+          "logical_size": [
+            67,
+            67
+          ],
+          "facing": "down",
+          "width": 256,
+          "height": 256,
+          "source_pack": "style_expansion"
+        },
+        {
+          "path": "prism_veil/studies/iron_warden.png",
+          "label": "Iron Warden silhouette",
+          "kind": "boss_silhouette_study",
+          "pivot": [
+            256,
+            256
+          ],
+          "logical_size": [
+            460,
+            460
+          ],
+          "facing": "down",
+          "width": 512,
+          "height": 512,
+          "source_pack": "style_expansion"
+        },
+        {
+          "path": "prism_veil/studies/orbital_defense.png",
+          "label": "Orbital Defense backdrop",
+          "kind": "background_study",
+          "logical_size": [
+            720,
+            960
+          ],
+          "width": 1086,
+          "height": 1448,
+          "source_pack": "style_expansion"
+        },
+        {
+          "path": "prism_veil/studies/hostile_bolt.svg",
+          "label": "Hostile bolt",
+          "kind": "encounter_effect",
+          "width": 32,
+          "height": 64,
+          "source_pack": "style_expansion"
+        },
+        {
+          "path": "prism_veil/studies/lane_warning.svg",
+          "label": "Lane warning",
+          "kind": "encounter_effect",
+          "width": 64,
+          "height": 64,
+          "source_pack": "style_expansion"
+        },
+        {
+          "path": "prism_veil/parts/pulse_cannon_t1.svg",
+          "label": "Pulse Cannon tier 1",
+          "kind": "part",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "slot": "primary",
+          "module_id": "pulse_cannon",
+          "tier": 1,
+          "hardware": "Single barrel",
+          "source_pack": "style_expansion"
+        },
+        {
+          "path": "prism_veil/effects/pulse_cannon_t1_muzzle.svg",
+          "label": "Pulse Cannon tier 1 fire cue",
+          "kind": "effect",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "slot": "primary",
+          "module_id": "pulse_cannon",
+          "tier": 1,
+          "source_pack": "style_expansion"
+        },
+        {
+          "path": "prism_veil/parts/pulse_cannon_t2.svg",
+          "label": "Pulse Cannon tier 2",
+          "kind": "part",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "slot": "primary",
+          "module_id": "pulse_cannon",
+          "tier": 2,
+          "hardware": "Twin barrels",
+          "source_pack": "style_expansion"
+        },
+        {
+          "path": "prism_veil/effects/pulse_cannon_t2_muzzle.svg",
+          "label": "Pulse Cannon tier 2 fire cue",
+          "kind": "effect",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "slot": "primary",
+          "module_id": "pulse_cannon",
+          "tier": 2,
+          "source_pack": "style_expansion"
+        },
+        {
+          "path": "prism_veil/parts/pulse_cannon_t3.svg",
+          "label": "Pulse Cannon tier 3",
+          "kind": "part",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "slot": "primary",
+          "module_id": "pulse_cannon",
+          "tier": 3,
+          "hardware": "Triple bracket",
+          "source_pack": "style_expansion"
+        },
+        {
+          "path": "prism_veil/effects/pulse_cannon_t3_muzzle.svg",
+          "label": "Pulse Cannon tier 3 fire cue",
+          "kind": "effect",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "slot": "primary",
+          "module_id": "pulse_cannon",
+          "tier": 3,
+          "source_pack": "style_expansion"
+        },
+        {
+          "path": "prism_veil/parts/plasma_spreader_t1.svg",
+          "label": "Plasma Spreader tier 1",
+          "kind": "part",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "slot": "primary",
+          "module_id": "plasma_spreader",
+          "tier": 1,
+          "hardware": "Broad chamber",
+          "source_pack": "style_expansion"
+        },
+        {
+          "path": "prism_veil/effects/plasma_spreader_t1_muzzle.svg",
+          "label": "Plasma Spreader tier 1 fire cue",
+          "kind": "effect",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "slot": "primary",
+          "module_id": "plasma_spreader",
+          "tier": 1,
+          "source_pack": "style_expansion"
+        },
+        {
+          "path": "prism_veil/parts/plasma_spreader_t2.svg",
+          "label": "Plasma Spreader tier 2",
+          "kind": "part",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "slot": "primary",
+          "module_id": "plasma_spreader",
+          "tier": 2,
+          "hardware": "Twin chambers",
+          "source_pack": "style_expansion"
+        },
+        {
+          "path": "prism_veil/effects/plasma_spreader_t2_muzzle.svg",
+          "label": "Plasma Spreader tier 2 fire cue",
+          "kind": "effect",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "slot": "primary",
+          "module_id": "plasma_spreader",
+          "tier": 2,
+          "source_pack": "style_expansion"
+        },
+        {
+          "path": "prism_veil/parts/plasma_spreader_t3.svg",
+          "label": "Plasma Spreader tier 3",
+          "kind": "part",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "slot": "primary",
+          "module_id": "plasma_spreader",
+          "tier": 3,
+          "hardware": "Fan yoke",
+          "source_pack": "style_expansion"
+        },
+        {
+          "path": "prism_veil/effects/plasma_spreader_t3_muzzle.svg",
+          "label": "Plasma Spreader tier 3 fire cue",
+          "kind": "effect",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "slot": "primary",
+          "module_id": "plasma_spreader",
+          "tier": 3,
+          "source_pack": "style_expansion"
+        },
+        {
+          "path": "prism_veil/parts/warden_plasma_cannon_t1.svg",
+          "label": "Warden Plasma Cannon tier 1",
+          "kind": "part",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "slot": "primary",
+          "module_id": "warden_plasma_cannon",
+          "tier": 1,
+          "hardware": "One coil",
+          "source_pack": "style_expansion"
+        },
+        {
+          "path": "prism_veil/effects/warden_plasma_cannon_t1_muzzle.svg",
+          "label": "Warden Plasma Cannon tier 1 fire cue",
+          "kind": "effect",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "slot": "primary",
+          "module_id": "warden_plasma_cannon",
+          "tier": 1,
+          "source_pack": "style_expansion"
+        },
+        {
+          "path": "prism_veil/parts/warden_plasma_cannon_t2.svg",
+          "label": "Warden Plasma Cannon tier 2",
+          "kind": "part",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "slot": "primary",
+          "module_id": "warden_plasma_cannon",
+          "tier": 2,
+          "hardware": "Two coils",
+          "source_pack": "style_expansion"
+        },
+        {
+          "path": "prism_veil/effects/warden_plasma_cannon_t2_muzzle.svg",
+          "label": "Warden Plasma Cannon tier 2 fire cue",
+          "kind": "effect",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "slot": "primary",
+          "module_id": "warden_plasma_cannon",
+          "tier": 2,
+          "source_pack": "style_expansion"
+        },
+        {
+          "path": "prism_veil/parts/warden_plasma_cannon_t3.svg",
+          "label": "Warden Plasma Cannon tier 3",
+          "kind": "part",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "slot": "primary",
+          "module_id": "warden_plasma_cannon",
+          "tier": 3,
+          "hardware": "Three coils",
+          "source_pack": "style_expansion"
+        },
+        {
+          "path": "prism_veil/effects/warden_plasma_cannon_t3_muzzle.svg",
+          "label": "Warden Plasma Cannon tier 3 fire cue",
+          "kind": "effect",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "slot": "primary",
+          "module_id": "warden_plasma_cannon",
+          "tier": 3,
+          "source_pack": "style_expansion"
+        },
+        {
+          "path": "prism_veil/parts/missile_burst.svg",
+          "label": "Missile Burst",
+          "kind": "part",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "module_id": "missile_burst",
+          "slot": "secondary",
+          "source_pack": "style_expansion"
+        },
+        {
+          "path": "prism_veil/effects/missile_burst_launch.svg",
+          "label": "Missile Burst launch cue",
+          "kind": "effect",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "module_id": "missile_burst",
+          "slot": "secondary",
+          "source_pack": "style_expansion"
+        },
+        {
+          "path": "prism_veil/parts/warden_missile_rack.svg",
+          "label": "Warden Missile Rack",
+          "kind": "part",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "module_id": "warden_missile_rack",
+          "slot": "secondary",
+          "source_pack": "style_expansion"
+        },
+        {
+          "path": "prism_veil/effects/warden_missile_rack_launch.svg",
+          "label": "Warden Missile Rack launch cue",
+          "kind": "effect",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "module_id": "warden_missile_rack",
+          "slot": "secondary",
+          "source_pack": "style_expansion"
+        },
+        {
+          "path": "prism_veil/parts/standard_shield.svg",
+          "label": "Standard Shield",
+          "kind": "part",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "module_id": "standard_shield",
+          "slot": "utility",
+          "source_pack": "style_expansion"
+        },
+        {
+          "path": "prism_veil/effects/standard_shield_signature.svg",
+          "label": "Standard Shield active cue",
+          "kind": "effect",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "module_id": "standard_shield",
+          "slot": "utility",
+          "source_pack": "style_expansion"
+        },
+        {
+          "path": "prism_veil/parts/engine_accelerator.svg",
+          "label": "Engine Accelerator",
+          "kind": "part",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "module_id": "engine_accelerator",
+          "slot": "utility",
+          "source_pack": "style_expansion"
+        },
+        {
+          "path": "prism_veil/effects/engine_accelerator_signature.svg",
+          "label": "Engine Accelerator active cue",
+          "kind": "effect",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "module_id": "engine_accelerator",
+          "slot": "utility",
+          "source_pack": "style_expansion"
+        },
+        {
+          "path": "prism_veil/parts/reflection_lens.svg",
+          "label": "Reflection Lens",
+          "kind": "part",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "module_id": "reflection_lens",
+          "slot": "utility",
+          "source_pack": "style_expansion"
+        },
+        {
+          "path": "prism_veil/effects/reflection_lens_signature.svg",
+          "label": "Reflection Lens active cue",
+          "kind": "effect",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "module_id": "reflection_lens",
+          "slot": "utility",
+          "source_pack": "style_expansion"
+        },
+        {
+          "path": "prism_veil/parts/warden_shield_core.svg",
+          "label": "Warden Shield Core",
+          "kind": "part",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "module_id": "warden_shield_core",
+          "slot": "utility",
+          "source_pack": "style_expansion"
+        },
+        {
+          "path": "prism_veil/effects/warden_shield_core_signature.svg",
+          "label": "Warden Shield Core active cue",
+          "kind": "effect",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "module_id": "warden_shield_core",
+          "slot": "utility",
+          "source_pack": "style_expansion"
+        },
+        {
+          "path": "prism_veil/effects/tier_up.svg",
+          "label": "Tier up",
+          "kind": "event_effect",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "event": "tier_up",
+          "source_pack": "style_expansion"
+        },
+        {
+          "path": "prism_veil/effects/tier_down.svg",
+          "label": "Tier down",
+          "kind": "event_effect",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "event": "tier_down",
+          "source_pack": "style_expansion"
+        }
+      ]
+    },
+    {
+      "id": "glacier_stencil",
+      "assets": [
+        {
+          "path": "glacier_stencil/hull/vanguard.png",
+          "label": "Glacier Stencil Vanguard",
+          "kind": "hull",
+          "pivot": [
+            128,
+            128
+          ],
+          "logical_size": [
+            64,
+            64
+          ],
+          "width": 256,
+          "height": 256,
+          "source_pack": "material_finishes"
+        },
+        {
+          "path": "glacier_stencil/materials/reference.png",
+          "label": "Glacier Stencil material swatch",
+          "kind": "material_reference",
+          "width": 512,
+          "height": 512,
+          "source_pack": "material_finishes"
+        },
+        {
+          "path": "glacier_stencil/parts/pulse_cannon_t1.svg",
+          "label": "Pulse Cannon tier 1",
+          "kind": "part",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "slot": "primary",
+          "module_id": "pulse_cannon",
+          "tier": 1,
+          "hardware": "Single barrel",
+          "source_pack": "material_finishes"
+        },
+        {
+          "path": "glacier_stencil/effects/pulse_cannon_t1_muzzle.svg",
+          "label": "Pulse Cannon tier 1 fire cue",
+          "kind": "effect",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "slot": "primary",
+          "module_id": "pulse_cannon",
+          "tier": 1,
+          "source_pack": "material_finishes"
+        },
+        {
+          "path": "glacier_stencil/parts/pulse_cannon_t2.svg",
+          "label": "Pulse Cannon tier 2",
+          "kind": "part",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "slot": "primary",
+          "module_id": "pulse_cannon",
+          "tier": 2,
+          "hardware": "Twin barrels",
+          "source_pack": "material_finishes"
+        },
+        {
+          "path": "glacier_stencil/effects/pulse_cannon_t2_muzzle.svg",
+          "label": "Pulse Cannon tier 2 fire cue",
+          "kind": "effect",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "slot": "primary",
+          "module_id": "pulse_cannon",
+          "tier": 2,
+          "source_pack": "material_finishes"
+        },
+        {
+          "path": "glacier_stencil/parts/pulse_cannon_t3.svg",
+          "label": "Pulse Cannon tier 3",
+          "kind": "part",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "slot": "primary",
+          "module_id": "pulse_cannon",
+          "tier": 3,
+          "hardware": "Triple bracket",
+          "source_pack": "material_finishes"
+        },
+        {
+          "path": "glacier_stencil/effects/pulse_cannon_t3_muzzle.svg",
+          "label": "Pulse Cannon tier 3 fire cue",
+          "kind": "effect",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "slot": "primary",
+          "module_id": "pulse_cannon",
+          "tier": 3,
+          "source_pack": "material_finishes"
+        },
+        {
+          "path": "glacier_stencil/parts/plasma_spreader_t1.svg",
+          "label": "Plasma Spreader tier 1",
+          "kind": "part",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "slot": "primary",
+          "module_id": "plasma_spreader",
+          "tier": 1,
+          "hardware": "Broad chamber",
+          "source_pack": "material_finishes"
+        },
+        {
+          "path": "glacier_stencil/effects/plasma_spreader_t1_muzzle.svg",
+          "label": "Plasma Spreader tier 1 fire cue",
+          "kind": "effect",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "slot": "primary",
+          "module_id": "plasma_spreader",
+          "tier": 1,
+          "source_pack": "material_finishes"
+        },
+        {
+          "path": "glacier_stencil/parts/plasma_spreader_t2.svg",
+          "label": "Plasma Spreader tier 2",
+          "kind": "part",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "slot": "primary",
+          "module_id": "plasma_spreader",
+          "tier": 2,
+          "hardware": "Twin chambers",
+          "source_pack": "material_finishes"
+        },
+        {
+          "path": "glacier_stencil/effects/plasma_spreader_t2_muzzle.svg",
+          "label": "Plasma Spreader tier 2 fire cue",
+          "kind": "effect",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "slot": "primary",
+          "module_id": "plasma_spreader",
+          "tier": 2,
+          "source_pack": "material_finishes"
+        },
+        {
+          "path": "glacier_stencil/parts/plasma_spreader_t3.svg",
+          "label": "Plasma Spreader tier 3",
+          "kind": "part",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "slot": "primary",
+          "module_id": "plasma_spreader",
+          "tier": 3,
+          "hardware": "Fan yoke",
+          "source_pack": "material_finishes"
+        },
+        {
+          "path": "glacier_stencil/effects/plasma_spreader_t3_muzzle.svg",
+          "label": "Plasma Spreader tier 3 fire cue",
+          "kind": "effect",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "slot": "primary",
+          "module_id": "plasma_spreader",
+          "tier": 3,
+          "source_pack": "material_finishes"
+        },
+        {
+          "path": "glacier_stencil/parts/warden_plasma_cannon_t1.svg",
+          "label": "Warden Plasma Cannon tier 1",
+          "kind": "part",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "slot": "primary",
+          "module_id": "warden_plasma_cannon",
+          "tier": 1,
+          "hardware": "One coil",
+          "source_pack": "material_finishes"
+        },
+        {
+          "path": "glacier_stencil/effects/warden_plasma_cannon_t1_muzzle.svg",
+          "label": "Warden Plasma Cannon tier 1 fire cue",
+          "kind": "effect",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "slot": "primary",
+          "module_id": "warden_plasma_cannon",
+          "tier": 1,
+          "source_pack": "material_finishes"
+        },
+        {
+          "path": "glacier_stencil/parts/warden_plasma_cannon_t2.svg",
+          "label": "Warden Plasma Cannon tier 2",
+          "kind": "part",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "slot": "primary",
+          "module_id": "warden_plasma_cannon",
+          "tier": 2,
+          "hardware": "Two coils",
+          "source_pack": "material_finishes"
+        },
+        {
+          "path": "glacier_stencil/effects/warden_plasma_cannon_t2_muzzle.svg",
+          "label": "Warden Plasma Cannon tier 2 fire cue",
+          "kind": "effect",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "slot": "primary",
+          "module_id": "warden_plasma_cannon",
+          "tier": 2,
+          "source_pack": "material_finishes"
+        },
+        {
+          "path": "glacier_stencil/parts/warden_plasma_cannon_t3.svg",
+          "label": "Warden Plasma Cannon tier 3",
+          "kind": "part",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "slot": "primary",
+          "module_id": "warden_plasma_cannon",
+          "tier": 3,
+          "hardware": "Three coils",
+          "source_pack": "material_finishes"
+        },
+        {
+          "path": "glacier_stencil/effects/warden_plasma_cannon_t3_muzzle.svg",
+          "label": "Warden Plasma Cannon tier 3 fire cue",
+          "kind": "effect",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "slot": "primary",
+          "module_id": "warden_plasma_cannon",
+          "tier": 3,
+          "source_pack": "material_finishes"
+        },
+        {
+          "path": "glacier_stencil/parts/missile_burst.svg",
+          "label": "Missile Burst",
+          "kind": "part",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "module_id": "missile_burst",
+          "slot": "secondary",
+          "source_pack": "material_finishes"
+        },
+        {
+          "path": "glacier_stencil/effects/missile_burst_launch.svg",
+          "label": "Missile Burst launch cue",
+          "kind": "effect",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "module_id": "missile_burst",
+          "slot": "secondary",
+          "source_pack": "material_finishes"
+        },
+        {
+          "path": "glacier_stencil/parts/warden_missile_rack.svg",
+          "label": "Warden Missile Rack",
+          "kind": "part",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "module_id": "warden_missile_rack",
+          "slot": "secondary",
+          "source_pack": "material_finishes"
+        },
+        {
+          "path": "glacier_stencil/effects/warden_missile_rack_launch.svg",
+          "label": "Warden Missile Rack launch cue",
+          "kind": "effect",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "module_id": "warden_missile_rack",
+          "slot": "secondary",
+          "source_pack": "material_finishes"
+        },
+        {
+          "path": "glacier_stencil/parts/standard_shield.svg",
+          "label": "Standard Shield",
+          "kind": "part",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "module_id": "standard_shield",
+          "slot": "utility",
+          "source_pack": "material_finishes"
+        },
+        {
+          "path": "glacier_stencil/effects/standard_shield_signature.svg",
+          "label": "Standard Shield active cue",
+          "kind": "effect",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "module_id": "standard_shield",
+          "slot": "utility",
+          "source_pack": "material_finishes"
+        },
+        {
+          "path": "glacier_stencil/parts/engine_accelerator.svg",
+          "label": "Engine Accelerator",
+          "kind": "part",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "module_id": "engine_accelerator",
+          "slot": "utility",
+          "source_pack": "material_finishes"
+        },
+        {
+          "path": "glacier_stencil/effects/engine_accelerator_signature.svg",
+          "label": "Engine Accelerator active cue",
+          "kind": "effect",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "module_id": "engine_accelerator",
+          "slot": "utility",
+          "source_pack": "material_finishes"
+        },
+        {
+          "path": "glacier_stencil/parts/reflection_lens.svg",
+          "label": "Reflection Lens",
+          "kind": "part",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "module_id": "reflection_lens",
+          "slot": "utility",
+          "source_pack": "material_finishes"
+        },
+        {
+          "path": "glacier_stencil/effects/reflection_lens_signature.svg",
+          "label": "Reflection Lens active cue",
+          "kind": "effect",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "module_id": "reflection_lens",
+          "slot": "utility",
+          "source_pack": "material_finishes"
+        },
+        {
+          "path": "glacier_stencil/parts/warden_shield_core.svg",
+          "label": "Warden Shield Core",
+          "kind": "part",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "module_id": "warden_shield_core",
+          "slot": "utility",
+          "source_pack": "material_finishes"
+        },
+        {
+          "path": "glacier_stencil/effects/warden_shield_core_signature.svg",
+          "label": "Warden Shield Core active cue",
+          "kind": "effect",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "module_id": "warden_shield_core",
+          "slot": "utility",
+          "source_pack": "material_finishes"
+        },
+        {
+          "path": "glacier_stencil/effects/tier_up.svg",
+          "label": "Tier up",
+          "kind": "event_effect",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "event": "tier_up",
+          "source_pack": "material_finishes"
+        },
+        {
+          "path": "glacier_stencil/effects/tier_down.svg",
+          "label": "Tier down",
+          "kind": "event_effect",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "event": "tier_down",
+          "source_pack": "material_finishes"
+        }
+      ]
+    },
+    {
+      "id": "carbon_circuit",
+      "assets": [
+        {
+          "path": "carbon_circuit/hull/vanguard.png",
+          "label": "Carbon Circuit Vanguard",
+          "kind": "hull",
+          "pivot": [
+            128,
+            128
+          ],
+          "logical_size": [
+            64,
+            64
+          ],
+          "width": 256,
+          "height": 256,
+          "source_pack": "material_finishes"
+        },
+        {
+          "path": "carbon_circuit/materials/reference.png",
+          "label": "Carbon Circuit material swatch",
+          "kind": "material_reference",
+          "width": 512,
+          "height": 512,
+          "source_pack": "material_finishes"
+        },
+        {
+          "path": "carbon_circuit/parts/pulse_cannon_t1.svg",
+          "label": "Pulse Cannon tier 1",
+          "kind": "part",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "slot": "primary",
+          "module_id": "pulse_cannon",
+          "tier": 1,
+          "hardware": "Single barrel",
+          "source_pack": "material_finishes"
+        },
+        {
+          "path": "carbon_circuit/effects/pulse_cannon_t1_muzzle.svg",
+          "label": "Pulse Cannon tier 1 fire cue",
+          "kind": "effect",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "slot": "primary",
+          "module_id": "pulse_cannon",
+          "tier": 1,
+          "source_pack": "material_finishes"
+        },
+        {
+          "path": "carbon_circuit/parts/pulse_cannon_t2.svg",
+          "label": "Pulse Cannon tier 2",
+          "kind": "part",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "slot": "primary",
+          "module_id": "pulse_cannon",
+          "tier": 2,
+          "hardware": "Twin barrels",
+          "source_pack": "material_finishes"
+        },
+        {
+          "path": "carbon_circuit/effects/pulse_cannon_t2_muzzle.svg",
+          "label": "Pulse Cannon tier 2 fire cue",
+          "kind": "effect",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "slot": "primary",
+          "module_id": "pulse_cannon",
+          "tier": 2,
+          "source_pack": "material_finishes"
+        },
+        {
+          "path": "carbon_circuit/parts/pulse_cannon_t3.svg",
+          "label": "Pulse Cannon tier 3",
+          "kind": "part",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "slot": "primary",
+          "module_id": "pulse_cannon",
+          "tier": 3,
+          "hardware": "Triple bracket",
+          "source_pack": "material_finishes"
+        },
+        {
+          "path": "carbon_circuit/effects/pulse_cannon_t3_muzzle.svg",
+          "label": "Pulse Cannon tier 3 fire cue",
+          "kind": "effect",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "slot": "primary",
+          "module_id": "pulse_cannon",
+          "tier": 3,
+          "source_pack": "material_finishes"
+        },
+        {
+          "path": "carbon_circuit/parts/plasma_spreader_t1.svg",
+          "label": "Plasma Spreader tier 1",
+          "kind": "part",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "slot": "primary",
+          "module_id": "plasma_spreader",
+          "tier": 1,
+          "hardware": "Broad chamber",
+          "source_pack": "material_finishes"
+        },
+        {
+          "path": "carbon_circuit/effects/plasma_spreader_t1_muzzle.svg",
+          "label": "Plasma Spreader tier 1 fire cue",
+          "kind": "effect",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "slot": "primary",
+          "module_id": "plasma_spreader",
+          "tier": 1,
+          "source_pack": "material_finishes"
+        },
+        {
+          "path": "carbon_circuit/parts/plasma_spreader_t2.svg",
+          "label": "Plasma Spreader tier 2",
+          "kind": "part",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "slot": "primary",
+          "module_id": "plasma_spreader",
+          "tier": 2,
+          "hardware": "Twin chambers",
+          "source_pack": "material_finishes"
+        },
+        {
+          "path": "carbon_circuit/effects/plasma_spreader_t2_muzzle.svg",
+          "label": "Plasma Spreader tier 2 fire cue",
+          "kind": "effect",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "slot": "primary",
+          "module_id": "plasma_spreader",
+          "tier": 2,
+          "source_pack": "material_finishes"
+        },
+        {
+          "path": "carbon_circuit/parts/plasma_spreader_t3.svg",
+          "label": "Plasma Spreader tier 3",
+          "kind": "part",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "slot": "primary",
+          "module_id": "plasma_spreader",
+          "tier": 3,
+          "hardware": "Fan yoke",
+          "source_pack": "material_finishes"
+        },
+        {
+          "path": "carbon_circuit/effects/plasma_spreader_t3_muzzle.svg",
+          "label": "Plasma Spreader tier 3 fire cue",
+          "kind": "effect",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "slot": "primary",
+          "module_id": "plasma_spreader",
+          "tier": 3,
+          "source_pack": "material_finishes"
+        },
+        {
+          "path": "carbon_circuit/parts/warden_plasma_cannon_t1.svg",
+          "label": "Warden Plasma Cannon tier 1",
+          "kind": "part",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "slot": "primary",
+          "module_id": "warden_plasma_cannon",
+          "tier": 1,
+          "hardware": "One coil",
+          "source_pack": "material_finishes"
+        },
+        {
+          "path": "carbon_circuit/effects/warden_plasma_cannon_t1_muzzle.svg",
+          "label": "Warden Plasma Cannon tier 1 fire cue",
+          "kind": "effect",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "slot": "primary",
+          "module_id": "warden_plasma_cannon",
+          "tier": 1,
+          "source_pack": "material_finishes"
+        },
+        {
+          "path": "carbon_circuit/parts/warden_plasma_cannon_t2.svg",
+          "label": "Warden Plasma Cannon tier 2",
+          "kind": "part",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "slot": "primary",
+          "module_id": "warden_plasma_cannon",
+          "tier": 2,
+          "hardware": "Two coils",
+          "source_pack": "material_finishes"
+        },
+        {
+          "path": "carbon_circuit/effects/warden_plasma_cannon_t2_muzzle.svg",
+          "label": "Warden Plasma Cannon tier 2 fire cue",
+          "kind": "effect",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "slot": "primary",
+          "module_id": "warden_plasma_cannon",
+          "tier": 2,
+          "source_pack": "material_finishes"
+        },
+        {
+          "path": "carbon_circuit/parts/warden_plasma_cannon_t3.svg",
+          "label": "Warden Plasma Cannon tier 3",
+          "kind": "part",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "slot": "primary",
+          "module_id": "warden_plasma_cannon",
+          "tier": 3,
+          "hardware": "Three coils",
+          "source_pack": "material_finishes"
+        },
+        {
+          "path": "carbon_circuit/effects/warden_plasma_cannon_t3_muzzle.svg",
+          "label": "Warden Plasma Cannon tier 3 fire cue",
+          "kind": "effect",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "slot": "primary",
+          "module_id": "warden_plasma_cannon",
+          "tier": 3,
+          "source_pack": "material_finishes"
+        },
+        {
+          "path": "carbon_circuit/parts/missile_burst.svg",
+          "label": "Missile Burst",
+          "kind": "part",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "module_id": "missile_burst",
+          "slot": "secondary",
+          "source_pack": "material_finishes"
+        },
+        {
+          "path": "carbon_circuit/effects/missile_burst_launch.svg",
+          "label": "Missile Burst launch cue",
+          "kind": "effect",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "module_id": "missile_burst",
+          "slot": "secondary",
+          "source_pack": "material_finishes"
+        },
+        {
+          "path": "carbon_circuit/parts/warden_missile_rack.svg",
+          "label": "Warden Missile Rack",
+          "kind": "part",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "module_id": "warden_missile_rack",
+          "slot": "secondary",
+          "source_pack": "material_finishes"
+        },
+        {
+          "path": "carbon_circuit/effects/warden_missile_rack_launch.svg",
+          "label": "Warden Missile Rack launch cue",
+          "kind": "effect",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "module_id": "warden_missile_rack",
+          "slot": "secondary",
+          "source_pack": "material_finishes"
+        },
+        {
+          "path": "carbon_circuit/parts/standard_shield.svg",
+          "label": "Standard Shield",
+          "kind": "part",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "module_id": "standard_shield",
+          "slot": "utility",
+          "source_pack": "material_finishes"
+        },
+        {
+          "path": "carbon_circuit/effects/standard_shield_signature.svg",
+          "label": "Standard Shield active cue",
+          "kind": "effect",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "module_id": "standard_shield",
+          "slot": "utility",
+          "source_pack": "material_finishes"
+        },
+        {
+          "path": "carbon_circuit/parts/engine_accelerator.svg",
+          "label": "Engine Accelerator",
+          "kind": "part",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "module_id": "engine_accelerator",
+          "slot": "utility",
+          "source_pack": "material_finishes"
+        },
+        {
+          "path": "carbon_circuit/effects/engine_accelerator_signature.svg",
+          "label": "Engine Accelerator active cue",
+          "kind": "effect",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "module_id": "engine_accelerator",
+          "slot": "utility",
+          "source_pack": "material_finishes"
+        },
+        {
+          "path": "carbon_circuit/parts/reflection_lens.svg",
+          "label": "Reflection Lens",
+          "kind": "part",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "module_id": "reflection_lens",
+          "slot": "utility",
+          "source_pack": "material_finishes"
+        },
+        {
+          "path": "carbon_circuit/effects/reflection_lens_signature.svg",
+          "label": "Reflection Lens active cue",
+          "kind": "effect",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "module_id": "reflection_lens",
+          "slot": "utility",
+          "source_pack": "material_finishes"
+        },
+        {
+          "path": "carbon_circuit/parts/warden_shield_core.svg",
+          "label": "Warden Shield Core",
+          "kind": "part",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "module_id": "warden_shield_core",
+          "slot": "utility",
+          "source_pack": "material_finishes"
+        },
+        {
+          "path": "carbon_circuit/effects/warden_shield_core_signature.svg",
+          "label": "Warden Shield Core active cue",
+          "kind": "effect",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "module_id": "warden_shield_core",
+          "slot": "utility",
+          "source_pack": "material_finishes"
+        },
+        {
+          "path": "carbon_circuit/effects/tier_up.svg",
+          "label": "Tier up",
+          "kind": "event_effect",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "event": "tier_up",
+          "source_pack": "material_finishes"
+        },
+        {
+          "path": "carbon_circuit/effects/tier_down.svg",
+          "label": "Tier down",
+          "kind": "event_effect",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "event": "tier_down",
+          "source_pack": "material_finishes"
+        }
+      ]
+    },
+    {
+      "id": "heatbloom_titanium",
+      "assets": [
+        {
+          "path": "heatbloom_titanium/hull/vanguard.png",
+          "label": "Heatbloom Titanium Vanguard",
+          "kind": "hull",
+          "pivot": [
+            128,
+            128
+          ],
+          "logical_size": [
+            64,
+            64
+          ],
+          "width": 256,
+          "height": 256,
+          "source_pack": "material_finishes"
+        },
+        {
+          "path": "heatbloom_titanium/materials/reference.png",
+          "label": "Heatbloom Titanium material swatch",
+          "kind": "material_reference",
+          "width": 512,
+          "height": 512,
+          "source_pack": "material_finishes"
+        },
+        {
+          "path": "heatbloom_titanium/parts/pulse_cannon_t1.svg",
+          "label": "Pulse Cannon tier 1",
+          "kind": "part",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "slot": "primary",
+          "module_id": "pulse_cannon",
+          "tier": 1,
+          "hardware": "Single barrel",
+          "source_pack": "material_finishes"
+        },
+        {
+          "path": "heatbloom_titanium/effects/pulse_cannon_t1_muzzle.svg",
+          "label": "Pulse Cannon tier 1 fire cue",
+          "kind": "effect",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "slot": "primary",
+          "module_id": "pulse_cannon",
+          "tier": 1,
+          "source_pack": "material_finishes"
+        },
+        {
+          "path": "heatbloom_titanium/parts/pulse_cannon_t2.svg",
+          "label": "Pulse Cannon tier 2",
+          "kind": "part",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "slot": "primary",
+          "module_id": "pulse_cannon",
+          "tier": 2,
+          "hardware": "Twin barrels",
+          "source_pack": "material_finishes"
+        },
+        {
+          "path": "heatbloom_titanium/effects/pulse_cannon_t2_muzzle.svg",
+          "label": "Pulse Cannon tier 2 fire cue",
+          "kind": "effect",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "slot": "primary",
+          "module_id": "pulse_cannon",
+          "tier": 2,
+          "source_pack": "material_finishes"
+        },
+        {
+          "path": "heatbloom_titanium/parts/pulse_cannon_t3.svg",
+          "label": "Pulse Cannon tier 3",
+          "kind": "part",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "slot": "primary",
+          "module_id": "pulse_cannon",
+          "tier": 3,
+          "hardware": "Triple bracket",
+          "source_pack": "material_finishes"
+        },
+        {
+          "path": "heatbloom_titanium/effects/pulse_cannon_t3_muzzle.svg",
+          "label": "Pulse Cannon tier 3 fire cue",
+          "kind": "effect",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "slot": "primary",
+          "module_id": "pulse_cannon",
+          "tier": 3,
+          "source_pack": "material_finishes"
+        },
+        {
+          "path": "heatbloom_titanium/parts/plasma_spreader_t1.svg",
+          "label": "Plasma Spreader tier 1",
+          "kind": "part",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "slot": "primary",
+          "module_id": "plasma_spreader",
+          "tier": 1,
+          "hardware": "Broad chamber",
+          "source_pack": "material_finishes"
+        },
+        {
+          "path": "heatbloom_titanium/effects/plasma_spreader_t1_muzzle.svg",
+          "label": "Plasma Spreader tier 1 fire cue",
+          "kind": "effect",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "slot": "primary",
+          "module_id": "plasma_spreader",
+          "tier": 1,
+          "source_pack": "material_finishes"
+        },
+        {
+          "path": "heatbloom_titanium/parts/plasma_spreader_t2.svg",
+          "label": "Plasma Spreader tier 2",
+          "kind": "part",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "slot": "primary",
+          "module_id": "plasma_spreader",
+          "tier": 2,
+          "hardware": "Twin chambers",
+          "source_pack": "material_finishes"
+        },
+        {
+          "path": "heatbloom_titanium/effects/plasma_spreader_t2_muzzle.svg",
+          "label": "Plasma Spreader tier 2 fire cue",
+          "kind": "effect",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "slot": "primary",
+          "module_id": "plasma_spreader",
+          "tier": 2,
+          "source_pack": "material_finishes"
+        },
+        {
+          "path": "heatbloom_titanium/parts/plasma_spreader_t3.svg",
+          "label": "Plasma Spreader tier 3",
+          "kind": "part",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "slot": "primary",
+          "module_id": "plasma_spreader",
+          "tier": 3,
+          "hardware": "Fan yoke",
+          "source_pack": "material_finishes"
+        },
+        {
+          "path": "heatbloom_titanium/effects/plasma_spreader_t3_muzzle.svg",
+          "label": "Plasma Spreader tier 3 fire cue",
+          "kind": "effect",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "slot": "primary",
+          "module_id": "plasma_spreader",
+          "tier": 3,
+          "source_pack": "material_finishes"
+        },
+        {
+          "path": "heatbloom_titanium/parts/warden_plasma_cannon_t1.svg",
+          "label": "Warden Plasma Cannon tier 1",
+          "kind": "part",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "slot": "primary",
+          "module_id": "warden_plasma_cannon",
+          "tier": 1,
+          "hardware": "One coil",
+          "source_pack": "material_finishes"
+        },
+        {
+          "path": "heatbloom_titanium/effects/warden_plasma_cannon_t1_muzzle.svg",
+          "label": "Warden Plasma Cannon tier 1 fire cue",
+          "kind": "effect",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "slot": "primary",
+          "module_id": "warden_plasma_cannon",
+          "tier": 1,
+          "source_pack": "material_finishes"
+        },
+        {
+          "path": "heatbloom_titanium/parts/warden_plasma_cannon_t2.svg",
+          "label": "Warden Plasma Cannon tier 2",
+          "kind": "part",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "slot": "primary",
+          "module_id": "warden_plasma_cannon",
+          "tier": 2,
+          "hardware": "Two coils",
+          "source_pack": "material_finishes"
+        },
+        {
+          "path": "heatbloom_titanium/effects/warden_plasma_cannon_t2_muzzle.svg",
+          "label": "Warden Plasma Cannon tier 2 fire cue",
+          "kind": "effect",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "slot": "primary",
+          "module_id": "warden_plasma_cannon",
+          "tier": 2,
+          "source_pack": "material_finishes"
+        },
+        {
+          "path": "heatbloom_titanium/parts/warden_plasma_cannon_t3.svg",
+          "label": "Warden Plasma Cannon tier 3",
+          "kind": "part",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "slot": "primary",
+          "module_id": "warden_plasma_cannon",
+          "tier": 3,
+          "hardware": "Three coils",
+          "source_pack": "material_finishes"
+        },
+        {
+          "path": "heatbloom_titanium/effects/warden_plasma_cannon_t3_muzzle.svg",
+          "label": "Warden Plasma Cannon tier 3 fire cue",
+          "kind": "effect",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "slot": "primary",
+          "module_id": "warden_plasma_cannon",
+          "tier": 3,
+          "source_pack": "material_finishes"
+        },
+        {
+          "path": "heatbloom_titanium/parts/missile_burst.svg",
+          "label": "Missile Burst",
+          "kind": "part",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "module_id": "missile_burst",
+          "slot": "secondary",
+          "source_pack": "material_finishes"
+        },
+        {
+          "path": "heatbloom_titanium/effects/missile_burst_launch.svg",
+          "label": "Missile Burst launch cue",
+          "kind": "effect",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "module_id": "missile_burst",
+          "slot": "secondary",
+          "source_pack": "material_finishes"
+        },
+        {
+          "path": "heatbloom_titanium/parts/warden_missile_rack.svg",
+          "label": "Warden Missile Rack",
+          "kind": "part",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "module_id": "warden_missile_rack",
+          "slot": "secondary",
+          "source_pack": "material_finishes"
+        },
+        {
+          "path": "heatbloom_titanium/effects/warden_missile_rack_launch.svg",
+          "label": "Warden Missile Rack launch cue",
+          "kind": "effect",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "module_id": "warden_missile_rack",
+          "slot": "secondary",
+          "source_pack": "material_finishes"
+        },
+        {
+          "path": "heatbloom_titanium/parts/standard_shield.svg",
+          "label": "Standard Shield",
+          "kind": "part",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "module_id": "standard_shield",
+          "slot": "utility",
+          "source_pack": "material_finishes"
+        },
+        {
+          "path": "heatbloom_titanium/effects/standard_shield_signature.svg",
+          "label": "Standard Shield active cue",
+          "kind": "effect",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "module_id": "standard_shield",
+          "slot": "utility",
+          "source_pack": "material_finishes"
+        },
+        {
+          "path": "heatbloom_titanium/parts/engine_accelerator.svg",
+          "label": "Engine Accelerator",
+          "kind": "part",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "module_id": "engine_accelerator",
+          "slot": "utility",
+          "source_pack": "material_finishes"
+        },
+        {
+          "path": "heatbloom_titanium/effects/engine_accelerator_signature.svg",
+          "label": "Engine Accelerator active cue",
+          "kind": "effect",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "module_id": "engine_accelerator",
+          "slot": "utility",
+          "source_pack": "material_finishes"
+        },
+        {
+          "path": "heatbloom_titanium/parts/reflection_lens.svg",
+          "label": "Reflection Lens",
+          "kind": "part",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "module_id": "reflection_lens",
+          "slot": "utility",
+          "source_pack": "material_finishes"
+        },
+        {
+          "path": "heatbloom_titanium/effects/reflection_lens_signature.svg",
+          "label": "Reflection Lens active cue",
+          "kind": "effect",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "module_id": "reflection_lens",
+          "slot": "utility",
+          "source_pack": "material_finishes"
+        },
+        {
+          "path": "heatbloom_titanium/parts/warden_shield_core.svg",
+          "label": "Warden Shield Core",
+          "kind": "part",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "module_id": "warden_shield_core",
+          "slot": "utility",
+          "source_pack": "material_finishes"
+        },
+        {
+          "path": "heatbloom_titanium/effects/warden_shield_core_signature.svg",
+          "label": "Warden Shield Core active cue",
+          "kind": "effect",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "module_id": "warden_shield_core",
+          "slot": "utility",
+          "source_pack": "material_finishes"
+        },
+        {
+          "path": "heatbloom_titanium/effects/tier_up.svg",
+          "label": "Tier up",
+          "kind": "event_effect",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "event": "tier_up",
+          "source_pack": "material_finishes"
+        },
+        {
+          "path": "heatbloom_titanium/effects/tier_down.svg",
+          "label": "Tier down",
+          "kind": "event_effect",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "event": "tier_down",
+          "source_pack": "material_finishes"
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "id": "four_style_kits",
+      "archive": "Project_Starfall_Cosmetic_Style_Kits.zip",
+      "sha256": "0b9cce1567ac97d9b8744f4850dbc58d6190f227176f6a3e177e22ab88b73163",
+      "texture_count_in_source": 132
+    },
+    {
+      "id": "style_expansion",
+      "archive": "Project_Starfall_Style_Expansion_Assets.zip",
+      "sha256": "16dd1a59f4bf28fbd098120647482f8564a69bdf07b72b6fc91bff55156bbdf2",
+      "texture_count_in_source": 117
+    },
+    {
+      "id": "material_finishes",
+      "archive": "Project_Starfall_Texture_Variations.zip",
+      "sha256": "8fe243622ec2f47c8e22bcd8826c7c2cb058f8cc08d19ba630967bace594064f",
+      "texture_count_in_source": 102
+    },
+    {
+      "id": "art_direction_studies",
+      "archive": "Project_Starfall_Art_Variants.zip",
+      "sha256": "b2ed46822d393c9b3f0d9b0e8b56628abc958d32a01843555d4d71427c634b86",
+      "texture_count_in_source": 27
+    }
+  ]
+}

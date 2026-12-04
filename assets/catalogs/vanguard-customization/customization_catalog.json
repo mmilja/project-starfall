@@ -1,0 +1,1217 @@
+{
+  "schema_version": 1,
+  "scope": "appearance_only",
+  "rendering": {
+    "canvas_px": [
+      320,
+      416
+    ],
+    "hull_canvas_px": [
+      256,
+      256
+    ],
+    "pivot_px": [
+      160,
+      144
+    ],
+    "hull_offset_px": [
+      32,
+      16
+    ],
+    "display_scale": 0.25,
+    "layer_sprite_offset_game_units": [
+      0,
+      16
+    ],
+    "layer_order_back_to_front": [
+      "trail",
+      "hull",
+      "wingtips",
+      "exhaust",
+      "livery",
+      "lights",
+      "fitted_modules"
+    ],
+    "trail_additional_y_offset_px_by_exhaust": {
+      "": 0,
+      "bell": 8,
+      "slot": 13,
+      "iris": 7
+    },
+    "trail_additional_y_offset_game_units_by_exhaust": {
+      "": 0.0,
+      "bell": 2.0,
+      "slot": 3.25,
+      "iris": 1.75
+    },
+    "none_id": "",
+    "one_choice_per_slot": true
+  },
+  "slots": {
+    "wingtips": {
+      "label": "Wingtip kits",
+      "default_label": "Stock wings",
+      "options": [
+        {
+          "id": "bulwark",
+          "label": "Bulwark plates",
+          "description": "Squared armor caps with two inset bolts."
+        },
+        {
+          "id": "scythe",
+          "label": "Scythe tips",
+          "description": "Long blades that sweep behind the stock wings."
+        },
+        {
+          "id": "fork",
+          "label": "Forked tips",
+          "description": "Two prongs and a split trailing edge."
+        }
+      ]
+    },
+    "exhaust": {
+      "label": "Exhaust shrouds",
+      "default_label": "Stock exhausts",
+      "options": [
+        {
+          "id": "bell",
+          "label": "Forged bells",
+          "description": "Flared collars with segmented metal ribs."
+        },
+        {
+          "id": "slot",
+          "label": "Ducted slots",
+          "description": "Extended rectangular outlets with a split throat."
+        },
+        {
+          "id": "iris",
+          "label": "Iris collars",
+          "description": "Short round collars with a bright inset ring."
+        }
+      ]
+    },
+    "livery": {
+      "label": "Liveries",
+      "default_label": "Stock paint",
+      "options": [
+        {
+          "id": "patrol_bars",
+          "label": "Patrol bars",
+          "description": "Three slanted stripes on the port wing."
+        },
+        {
+          "id": "chevron",
+          "label": "Vector chevron",
+          "description": "A forward-pointing port-wing insignia."
+        },
+        {
+          "id": "roundel",
+          "label": "Flight roundel",
+          "description": "A two-tone port-wing badge with a solid center."
+        }
+      ]
+    },
+    "lights": {
+      "label": "Navigation lights",
+      "default_label": "Stock lighting",
+      "options": [
+        {
+          "id": "marker",
+          "label": "Position lamps",
+          "description": "A single red and green light pair."
+        },
+        {
+          "id": "dock",
+          "label": "Docking strips",
+          "description": "Long amber port and cyan starboard strips."
+        },
+        {
+          "id": "escort",
+          "label": "Escort triplets",
+          "description": "Three compact lamps on each wing."
+        }
+      ]
+    },
+    "trail": {
+      "label": "Engine trails",
+      "default_label": "Stock trail",
+      "options": [
+        {
+          "id": "ion",
+          "label": "Ion ribbons",
+          "description": "Twin continuous wakes with a soft center line."
+        },
+        {
+          "id": "pulse",
+          "label": "Pulse train",
+          "description": "Separated glowing packets taper into the wake."
+        },
+        {
+          "id": "vapor",
+          "label": "Vapor braid",
+          "description": "Curving strands with small drifting sparks."
+        }
+      ]
+    }
+  },
+  "styles": {
+    "orbital_standard": {
+      "label": "Orbital Standard",
+      "palette": [
+        "#D1DDE6",
+        "#536F86",
+        "#75F3DB",
+        "#FFC377"
+      ],
+      "base_style_hull": "orbital_standard/hull/vanguard.png",
+      "trail_mounts_layer_px": [
+        [
+          136,
+          256
+        ],
+        [
+          184,
+          256
+        ]
+      ],
+      "preview": {
+        "hull": "preview/reference/orbital_standard/hull.png",
+        "fitted_modules": {
+          "starter": "preview/reference/orbital_standard/starter.png",
+          "warden": "preview/reference/orbital_standard/warden.png"
+        }
+      },
+      "textures": {
+        "wingtips": {
+          "bulwark": {
+            "svg": "editable_svg/orbital_standard/wingtips/bulwark.svg",
+            "png": "textures/orbital_standard/wingtips/bulwark.png"
+          },
+          "scythe": {
+            "svg": "editable_svg/orbital_standard/wingtips/scythe.svg",
+            "png": "textures/orbital_standard/wingtips/scythe.png"
+          },
+          "fork": {
+            "svg": "editable_svg/orbital_standard/wingtips/fork.svg",
+            "png": "textures/orbital_standard/wingtips/fork.png"
+          }
+        },
+        "exhaust": {
+          "bell": {
+            "svg": "editable_svg/orbital_standard/exhaust/bell.svg",
+            "png": "textures/orbital_standard/exhaust/bell.png"
+          },
+          "slot": {
+            "svg": "editable_svg/orbital_standard/exhaust/slot.svg",
+            "png": "textures/orbital_standard/exhaust/slot.png"
+          },
+          "iris": {
+            "svg": "editable_svg/orbital_standard/exhaust/iris.svg",
+            "png": "textures/orbital_standard/exhaust/iris.png"
+          }
+        },
+        "livery": {
+          "patrol_bars": {
+            "svg": "editable_svg/orbital_standard/livery/patrol_bars.svg",
+            "png": "textures/orbital_standard/livery/patrol_bars.png"
+          },
+          "chevron": {
+            "svg": "editable_svg/orbital_standard/livery/chevron.svg",
+            "png": "textures/orbital_standard/livery/chevron.png"
+          },
+          "roundel": {
+            "svg": "editable_svg/orbital_standard/livery/roundel.svg",
+            "png": "textures/orbital_standard/livery/roundel.png"
+          }
+        },
+        "lights": {
+          "marker": {
+            "svg": "editable_svg/orbital_standard/lights/marker.svg",
+            "png": "textures/orbital_standard/lights/marker.png"
+          },
+          "dock": {
+            "svg": "editable_svg/orbital_standard/lights/dock.svg",
+            "png": "textures/orbital_standard/lights/dock.png"
+          },
+          "escort": {
+            "svg": "editable_svg/orbital_standard/lights/escort.svg",
+            "png": "textures/orbital_standard/lights/escort.png"
+          }
+        },
+        "trail": {
+          "ion": {
+            "svg": "editable_svg/orbital_standard/trail/ion.svg",
+            "png": "textures/orbital_standard/trail/ion.png"
+          },
+          "pulse": {
+            "svg": "editable_svg/orbital_standard/trail/pulse.svg",
+            "png": "textures/orbital_standard/trail/pulse.png"
+          },
+          "vapor": {
+            "svg": "editable_svg/orbital_standard/trail/vapor.svg",
+            "png": "textures/orbital_standard/trail/vapor.png"
+          }
+        }
+      }
+    },
+    "ceramic_patrol": {
+      "label": "Ceramic Patrol",
+      "palette": [
+        "#ECF4F4",
+        "#2B68A8",
+        "#83E4F6",
+        "#FFD28C"
+      ],
+      "base_style_hull": "ceramic_patrol/hull/vanguard.png",
+      "trail_mounts_layer_px": [
+        [
+          136,
+          255
+        ],
+        [
+          184,
+          255
+        ]
+      ],
+      "preview": {
+        "hull": "preview/reference/ceramic_patrol/hull.png",
+        "fitted_modules": {
+          "starter": "preview/reference/ceramic_patrol/starter.png",
+          "warden": "preview/reference/ceramic_patrol/warden.png"
+        }
+      },
+      "textures": {
+        "wingtips": {
+          "bulwark": {
+            "svg": "editable_svg/ceramic_patrol/wingtips/bulwark.svg",
+            "png": "textures/ceramic_patrol/wingtips/bulwark.png"
+          },
+          "scythe": {
+            "svg": "editable_svg/ceramic_patrol/wingtips/scythe.svg",
+            "png": "textures/ceramic_patrol/wingtips/scythe.png"
+          },
+          "fork": {
+            "svg": "editable_svg/ceramic_patrol/wingtips/fork.svg",
+            "png": "textures/ceramic_patrol/wingtips/fork.png"
+          }
+        },
+        "exhaust": {
+          "bell": {
+            "svg": "editable_svg/ceramic_patrol/exhaust/bell.svg",
+            "png": "textures/ceramic_patrol/exhaust/bell.png"
+          },
+          "slot": {
+            "svg": "editable_svg/ceramic_patrol/exhaust/slot.svg",
+            "png": "textures/ceramic_patrol/exhaust/slot.png"
+          },
+          "iris": {
+            "svg": "editable_svg/ceramic_patrol/exhaust/iris.svg",
+            "png": "textures/ceramic_patrol/exhaust/iris.png"
+          }
+        },
+        "livery": {
+          "patrol_bars": {
+            "svg": "editable_svg/ceramic_patrol/livery/patrol_bars.svg",
+            "png": "textures/ceramic_patrol/livery/patrol_bars.png"
+          },
+          "chevron": {
+            "svg": "editable_svg/ceramic_patrol/livery/chevron.svg",
+            "png": "textures/ceramic_patrol/livery/chevron.png"
+          },
+          "roundel": {
+            "svg": "editable_svg/ceramic_patrol/livery/roundel.svg",
+            "png": "textures/ceramic_patrol/livery/roundel.png"
+          }
+        },
+        "lights": {
+          "marker": {
+            "svg": "editable_svg/ceramic_patrol/lights/marker.svg",
+            "png": "textures/ceramic_patrol/lights/marker.png"
+          },
+          "dock": {
+            "svg": "editable_svg/ceramic_patrol/lights/dock.svg",
+            "png": "textures/ceramic_patrol/lights/dock.png"
+          },
+          "escort": {
+            "svg": "editable_svg/ceramic_patrol/lights/escort.svg",
+            "png": "textures/ceramic_patrol/lights/escort.png"
+          }
+        },
+        "trail": {
+          "ion": {
+            "svg": "editable_svg/ceramic_patrol/trail/ion.svg",
+            "png": "textures/ceramic_patrol/trail/ion.png"
+          },
+          "pulse": {
+            "svg": "editable_svg/ceramic_patrol/trail/pulse.svg",
+            "png": "textures/ceramic_patrol/trail/pulse.png"
+          },
+          "vapor": {
+            "svg": "editable_svg/ceramic_patrol/trail/vapor.svg",
+            "png": "textures/ceramic_patrol/trail/vapor.png"
+          }
+        }
+      }
+    },
+    "foundry_fleet": {
+      "label": "Foundry Fleet",
+      "palette": [
+        "#CF9872",
+        "#2C605B",
+        "#93E5BC",
+        "#FFB478"
+      ],
+      "base_style_hull": "foundry_fleet/hull/vanguard.png",
+      "trail_mounts_layer_px": [
+        [
+          126,
+          249
+        ],
+        [
+          194,
+          249
+        ]
+      ],
+      "preview": {
+        "hull": "preview/reference/foundry_fleet/hull.png",
+        "fitted_modules": {
+          "starter": "preview/reference/foundry_fleet/starter.png",
+          "warden": "preview/reference/foundry_fleet/warden.png"
+        }
+      },
+      "textures": {
+        "wingtips": {
+          "bulwark": {
+            "svg": "editable_svg/foundry_fleet/wingtips/bulwark.svg",
+            "png": "textures/foundry_fleet/wingtips/bulwark.png"
+          },
+          "scythe": {
+            "svg": "editable_svg/foundry_fleet/wingtips/scythe.svg",
+            "png": "textures/foundry_fleet/wingtips/scythe.png"
+          },
+          "fork": {
+            "svg": "editable_svg/foundry_fleet/wingtips/fork.svg",
+            "png": "textures/foundry_fleet/wingtips/fork.png"
+          }
+        },
+        "exhaust": {
+          "bell": {
+            "svg": "editable_svg/foundry_fleet/exhaust/bell.svg",
+            "png": "textures/foundry_fleet/exhaust/bell.png"
+          },
+          "slot": {
+            "svg": "editable_svg/foundry_fleet/exhaust/slot.svg",
+            "png": "textures/foundry_fleet/exhaust/slot.png"
+          },
+          "iris": {
+            "svg": "editable_svg/foundry_fleet/exhaust/iris.svg",
+            "png": "textures/foundry_fleet/exhaust/iris.png"
+          }
+        },
+        "livery": {
+          "patrol_bars": {
+            "svg": "editable_svg/foundry_fleet/livery/patrol_bars.svg",
+            "png": "textures/foundry_fleet/livery/patrol_bars.png"
+          },
+          "chevron": {
+            "svg": "editable_svg/foundry_fleet/livery/chevron.svg",
+            "png": "textures/foundry_fleet/livery/chevron.png"
+          },
+          "roundel": {
+            "svg": "editable_svg/foundry_fleet/livery/roundel.svg",
+            "png": "textures/foundry_fleet/livery/roundel.png"
+          }
+        },
+        "lights": {
+          "marker": {
+            "svg": "editable_svg/foundry_fleet/lights/marker.svg",
+            "png": "textures/foundry_fleet/lights/marker.png"
+          },
+          "dock": {
+            "svg": "editable_svg/foundry_fleet/lights/dock.svg",
+            "png": "textures/foundry_fleet/lights/dock.png"
+          },
+          "escort": {
+            "svg": "editable_svg/foundry_fleet/lights/escort.svg",
+            "png": "textures/foundry_fleet/lights/escort.png"
+          }
+        },
+        "trail": {
+          "ion": {
+            "svg": "editable_svg/foundry_fleet/trail/ion.svg",
+            "png": "textures/foundry_fleet/trail/ion.png"
+          },
+          "pulse": {
+            "svg": "editable_svg/foundry_fleet/trail/pulse.svg",
+            "png": "textures/foundry_fleet/trail/pulse.png"
+          },
+          "vapor": {
+            "svg": "editable_svg/foundry_fleet/trail/vapor.svg",
+            "png": "textures/foundry_fleet/trail/vapor.png"
+          }
+        }
+      }
+    },
+    "eclipse_wing": {
+      "label": "Eclipse Wing",
+      "palette": [
+        "#CBD6F3",
+        "#575A96",
+        "#CEC1FF",
+        "#FFC983"
+      ],
+      "base_style_hull": "eclipse_wing/hull/vanguard.png",
+      "trail_mounts_layer_px": [
+        [
+          136,
+          241
+        ],
+        [
+          184,
+          241
+        ]
+      ],
+      "preview": {
+        "hull": "preview/reference/eclipse_wing/hull.png",
+        "fitted_modules": {
+          "starter": "preview/reference/eclipse_wing/starter.png",
+          "warden": "preview/reference/eclipse_wing/warden.png"
+        }
+      },
+      "textures": {
+        "wingtips": {
+          "bulwark": {
+            "svg": "editable_svg/eclipse_wing/wingtips/bulwark.svg",
+            "png": "textures/eclipse_wing/wingtips/bulwark.png"
+          },
+          "scythe": {
+            "svg": "editable_svg/eclipse_wing/wingtips/scythe.svg",
+            "png": "textures/eclipse_wing/wingtips/scythe.png"
+          },
+          "fork": {
+            "svg": "editable_svg/eclipse_wing/wingtips/fork.svg",
+            "png": "textures/eclipse_wing/wingtips/fork.png"
+          }
+        },
+        "exhaust": {
+          "bell": {
+            "svg": "editable_svg/eclipse_wing/exhaust/bell.svg",
+            "png": "textures/eclipse_wing/exhaust/bell.png"
+          },
+          "slot": {
+            "svg": "editable_svg/eclipse_wing/exhaust/slot.svg",
+            "png": "textures/eclipse_wing/exhaust/slot.png"
+          },
+          "iris": {
+            "svg": "editable_svg/eclipse_wing/exhaust/iris.svg",
+            "png": "textures/eclipse_wing/exhaust/iris.png"
+          }
+        },
+        "livery": {
+          "patrol_bars": {
+            "svg": "editable_svg/eclipse_wing/livery/patrol_bars.svg",
+            "png": "textures/eclipse_wing/livery/patrol_bars.png"
+          },
+          "chevron": {
+            "svg": "editable_svg/eclipse_wing/livery/chevron.svg",
+            "png": "textures/eclipse_wing/livery/chevron.png"
+          },
+          "roundel": {
+            "svg": "editable_svg/eclipse_wing/livery/roundel.svg",
+            "png": "textures/eclipse_wing/livery/roundel.png"
+          }
+        },
+        "lights": {
+          "marker": {
+            "svg": "editable_svg/eclipse_wing/lights/marker.svg",
+            "png": "textures/eclipse_wing/lights/marker.png"
+          },
+          "dock": {
+            "svg": "editable_svg/eclipse_wing/lights/dock.svg",
+            "png": "textures/eclipse_wing/lights/dock.png"
+          },
+          "escort": {
+            "svg": "editable_svg/eclipse_wing/lights/escort.svg",
+            "png": "textures/eclipse_wing/lights/escort.png"
+          }
+        },
+        "trail": {
+          "ion": {
+            "svg": "editable_svg/eclipse_wing/trail/ion.svg",
+            "png": "textures/eclipse_wing/trail/ion.png"
+          },
+          "pulse": {
+            "svg": "editable_svg/eclipse_wing/trail/pulse.svg",
+            "png": "textures/eclipse_wing/trail/pulse.png"
+          },
+          "vapor": {
+            "svg": "editable_svg/eclipse_wing/trail/vapor.svg",
+            "png": "textures/eclipse_wing/trail/vapor.png"
+          }
+        }
+      }
+    },
+    "saffron_guard": {
+      "label": "Saffron Guard",
+      "palette": [
+        "#F7C54D",
+        "#323635",
+        "#8CEAFF",
+        "#FF9C64"
+      ],
+      "base_style_hull": "saffron_guard/hull/vanguard.png",
+      "trail_mounts_layer_px": [
+        [
+          136,
+          255
+        ],
+        [
+          184,
+          255
+        ]
+      ],
+      "preview": {
+        "hull": "preview/reference/saffron_guard/hull.png",
+        "fitted_modules": {
+          "starter": "preview/reference/saffron_guard/starter.png",
+          "warden": "preview/reference/saffron_guard/warden.png"
+        }
+      },
+      "textures": {
+        "wingtips": {
+          "bulwark": {
+            "svg": "editable_svg/saffron_guard/wingtips/bulwark.svg",
+            "png": "textures/saffron_guard/wingtips/bulwark.png"
+          },
+          "scythe": {
+            "svg": "editable_svg/saffron_guard/wingtips/scythe.svg",
+            "png": "textures/saffron_guard/wingtips/scythe.png"
+          },
+          "fork": {
+            "svg": "editable_svg/saffron_guard/wingtips/fork.svg",
+            "png": "textures/saffron_guard/wingtips/fork.png"
+          }
+        },
+        "exhaust": {
+          "bell": {
+            "svg": "editable_svg/saffron_guard/exhaust/bell.svg",
+            "png": "textures/saffron_guard/exhaust/bell.png"
+          },
+          "slot": {
+            "svg": "editable_svg/saffron_guard/exhaust/slot.svg",
+            "png": "textures/saffron_guard/exhaust/slot.png"
+          },
+          "iris": {
+            "svg": "editable_svg/saffron_guard/exhaust/iris.svg",
+            "png": "textures/saffron_guard/exhaust/iris.png"
+          }
+        },
+        "livery": {
+          "patrol_bars": {
+            "svg": "editable_svg/saffron_guard/livery/patrol_bars.svg",
+            "png": "textures/saffron_guard/livery/patrol_bars.png"
+          },
+          "chevron": {
+            "svg": "editable_svg/saffron_guard/livery/chevron.svg",
+            "png": "textures/saffron_guard/livery/chevron.png"
+          },
+          "roundel": {
+            "svg": "editable_svg/saffron_guard/livery/roundel.svg",
+            "png": "textures/saffron_guard/livery/roundel.png"
+          }
+        },
+        "lights": {
+          "marker": {
+            "svg": "editable_svg/saffron_guard/lights/marker.svg",
+            "png": "textures/saffron_guard/lights/marker.png"
+          },
+          "dock": {
+            "svg": "editable_svg/saffron_guard/lights/dock.svg",
+            "png": "textures/saffron_guard/lights/dock.png"
+          },
+          "escort": {
+            "svg": "editable_svg/saffron_guard/lights/escort.svg",
+            "png": "textures/saffron_guard/lights/escort.png"
+          }
+        },
+        "trail": {
+          "ion": {
+            "svg": "editable_svg/saffron_guard/trail/ion.svg",
+            "png": "textures/saffron_guard/trail/ion.png"
+          },
+          "pulse": {
+            "svg": "editable_svg/saffron_guard/trail/pulse.svg",
+            "png": "textures/saffron_guard/trail/pulse.png"
+          },
+          "vapor": {
+            "svg": "editable_svg/saffron_guard/trail/vapor.svg",
+            "png": "textures/saffron_guard/trail/vapor.png"
+          }
+        }
+      }
+    },
+    "crimson_comet": {
+      "label": "Crimson Comet",
+      "palette": [
+        "#E34B58",
+        "#F1DAC2",
+        "#85EFFF",
+        "#FF945D"
+      ],
+      "base_style_hull": "crimson_comet/hull/vanguard.png",
+      "trail_mounts_layer_px": [
+        [
+          137,
+          255
+        ],
+        [
+          183,
+          255
+        ]
+      ],
+      "preview": {
+        "hull": "preview/reference/crimson_comet/hull.png",
+        "fitted_modules": {
+          "starter": "preview/reference/crimson_comet/starter.png",
+          "warden": "preview/reference/crimson_comet/warden.png"
+        }
+      },
+      "textures": {
+        "wingtips": {
+          "bulwark": {
+            "svg": "editable_svg/crimson_comet/wingtips/bulwark.svg",
+            "png": "textures/crimson_comet/wingtips/bulwark.png"
+          },
+          "scythe": {
+            "svg": "editable_svg/crimson_comet/wingtips/scythe.svg",
+            "png": "textures/crimson_comet/wingtips/scythe.png"
+          },
+          "fork": {
+            "svg": "editable_svg/crimson_comet/wingtips/fork.svg",
+            "png": "textures/crimson_comet/wingtips/fork.png"
+          }
+        },
+        "exhaust": {
+          "bell": {
+            "svg": "editable_svg/crimson_comet/exhaust/bell.svg",
+            "png": "textures/crimson_comet/exhaust/bell.png"
+          },
+          "slot": {
+            "svg": "editable_svg/crimson_comet/exhaust/slot.svg",
+            "png": "textures/crimson_comet/exhaust/slot.png"
+          },
+          "iris": {
+            "svg": "editable_svg/crimson_comet/exhaust/iris.svg",
+            "png": "textures/crimson_comet/exhaust/iris.png"
+          }
+        },
+        "livery": {
+          "patrol_bars": {
+            "svg": "editable_svg/crimson_comet/livery/patrol_bars.svg",
+            "png": "textures/crimson_comet/livery/patrol_bars.png"
+          },
+          "chevron": {
+            "svg": "editable_svg/crimson_comet/livery/chevron.svg",
+            "png": "textures/crimson_comet/livery/chevron.png"
+          },
+          "roundel": {
+            "svg": "editable_svg/crimson_comet/livery/roundel.svg",
+            "png": "textures/crimson_comet/livery/roundel.png"
+          }
+        },
+        "lights": {
+          "marker": {
+            "svg": "editable_svg/crimson_comet/lights/marker.svg",
+            "png": "textures/crimson_comet/lights/marker.png"
+          },
+          "dock": {
+            "svg": "editable_svg/crimson_comet/lights/dock.svg",
+            "png": "textures/crimson_comet/lights/dock.png"
+          },
+          "escort": {
+            "svg": "editable_svg/crimson_comet/lights/escort.svg",
+            "png": "textures/crimson_comet/lights/escort.png"
+          }
+        },
+        "trail": {
+          "ion": {
+            "svg": "editable_svg/crimson_comet/trail/ion.svg",
+            "png": "textures/crimson_comet/trail/ion.png"
+          },
+          "pulse": {
+            "svg": "editable_svg/crimson_comet/trail/pulse.svg",
+            "png": "textures/crimson_comet/trail/pulse.png"
+          },
+          "vapor": {
+            "svg": "editable_svg/crimson_comet/trail/vapor.svg",
+            "png": "textures/crimson_comet/trail/vapor.png"
+          }
+        }
+      }
+    },
+    "prism_veil": {
+      "label": "Prism Veil",
+      "palette": [
+        "#AAE8D9",
+        "#A98DE2",
+        "#BCD9FF",
+        "#FFAD6C"
+      ],
+      "base_style_hull": "prism_veil/hull/vanguard.png",
+      "trail_mounts_layer_px": [
+        [
+          136,
+          255
+        ],
+        [
+          184,
+          255
+        ]
+      ],
+      "preview": {
+        "hull": "preview/reference/prism_veil/hull.png",
+        "fitted_modules": {
+          "starter": "preview/reference/prism_veil/starter.png",
+          "warden": "preview/reference/prism_veil/warden.png"
+        }
+      },
+      "textures": {
+        "wingtips": {
+          "bulwark": {
+            "svg": "editable_svg/prism_veil/wingtips/bulwark.svg",
+            "png": "textures/prism_veil/wingtips/bulwark.png"
+          },
+          "scythe": {
+            "svg": "editable_svg/prism_veil/wingtips/scythe.svg",
+            "png": "textures/prism_veil/wingtips/scythe.png"
+          },
+          "fork": {
+            "svg": "editable_svg/prism_veil/wingtips/fork.svg",
+            "png": "textures/prism_veil/wingtips/fork.png"
+          }
+        },
+        "exhaust": {
+          "bell": {
+            "svg": "editable_svg/prism_veil/exhaust/bell.svg",
+            "png": "textures/prism_veil/exhaust/bell.png"
+          },
+          "slot": {
+            "svg": "editable_svg/prism_veil/exhaust/slot.svg",
+            "png": "textures/prism_veil/exhaust/slot.png"
+          },
+          "iris": {
+            "svg": "editable_svg/prism_veil/exhaust/iris.svg",
+            "png": "textures/prism_veil/exhaust/iris.png"
+          }
+        },
+        "livery": {
+          "patrol_bars": {
+            "svg": "editable_svg/prism_veil/livery/patrol_bars.svg",
+            "png": "textures/prism_veil/livery/patrol_bars.png"
+          },
+          "chevron": {
+            "svg": "editable_svg/prism_veil/livery/chevron.svg",
+            "png": "textures/prism_veil/livery/chevron.png"
+          },
+          "roundel": {
+            "svg": "editable_svg/prism_veil/livery/roundel.svg",
+            "png": "textures/prism_veil/livery/roundel.png"
+          }
+        },
+        "lights": {
+          "marker": {
+            "svg": "editable_svg/prism_veil/lights/marker.svg",
+            "png": "textures/prism_veil/lights/marker.png"
+          },
+          "dock": {
+            "svg": "editable_svg/prism_veil/lights/dock.svg",
+            "png": "textures/prism_veil/lights/dock.png"
+          },
+          "escort": {
+            "svg": "editable_svg/prism_veil/lights/escort.svg",
+            "png": "textures/prism_veil/lights/escort.png"
+          }
+        },
+        "trail": {
+          "ion": {
+            "svg": "editable_svg/prism_veil/trail/ion.svg",
+            "png": "textures/prism_veil/trail/ion.png"
+          },
+          "pulse": {
+            "svg": "editable_svg/prism_veil/trail/pulse.svg",
+            "png": "textures/prism_veil/trail/pulse.png"
+          },
+          "vapor": {
+            "svg": "editable_svg/prism_veil/trail/vapor.svg",
+            "png": "textures/prism_veil/trail/vapor.png"
+          }
+        }
+      }
+    },
+    "glacier_stencil": {
+      "label": "Glacier Stencil",
+      "palette": [
+        "#E7F2F1",
+        "#8BAFCD",
+        "#527C9C",
+        "#F1C689"
+      ],
+      "base_style_hull": "glacier_stencil/hull/vanguard.png",
+      "trail_mounts_layer_px": [
+        [
+          136,
+          256
+        ],
+        [
+          184,
+          256
+        ]
+      ],
+      "preview": {
+        "hull": "preview/reference/glacier_stencil/hull.png",
+        "fitted_modules": {
+          "starter": "preview/reference/glacier_stencil/starter.png",
+          "warden": "preview/reference/glacier_stencil/warden.png"
+        }
+      },
+      "textures": {
+        "wingtips": {
+          "bulwark": {
+            "svg": "editable_svg/glacier_stencil/wingtips/bulwark.svg",
+            "png": "textures/glacier_stencil/wingtips/bulwark.png"
+          },
+          "scythe": {
+            "svg": "editable_svg/glacier_stencil/wingtips/scythe.svg",
+            "png": "textures/glacier_stencil/wingtips/scythe.png"
+          },
+          "fork": {
+            "svg": "editable_svg/glacier_stencil/wingtips/fork.svg",
+            "png": "textures/glacier_stencil/wingtips/fork.png"
+          }
+        },
+        "exhaust": {
+          "bell": {
+            "svg": "editable_svg/glacier_stencil/exhaust/bell.svg",
+            "png": "textures/glacier_stencil/exhaust/bell.png"
+          },
+          "slot": {
+            "svg": "editable_svg/glacier_stencil/exhaust/slot.svg",
+            "png": "textures/glacier_stencil/exhaust/slot.png"
+          },
+          "iris": {
+            "svg": "editable_svg/glacier_stencil/exhaust/iris.svg",
+            "png": "textures/glacier_stencil/exhaust/iris.png"
+          }
+        },
+        "livery": {
+          "patrol_bars": {
+            "svg": "editable_svg/glacier_stencil/livery/patrol_bars.svg",
+            "png": "textures/glacier_stencil/livery/patrol_bars.png"
+          },
+          "chevron": {
+            "svg": "editable_svg/glacier_stencil/livery/chevron.svg",
+            "png": "textures/glacier_stencil/livery/chevron.png"
+          },
+          "roundel": {
+            "svg": "editable_svg/glacier_stencil/livery/roundel.svg",
+            "png": "textures/glacier_stencil/livery/roundel.png"
+          }
+        },
+        "lights": {
+          "marker": {
+            "svg": "editable_svg/glacier_stencil/lights/marker.svg",
+            "png": "textures/glacier_stencil/lights/marker.png"
+          },
+          "dock": {
+            "svg": "editable_svg/glacier_stencil/lights/dock.svg",
+            "png": "textures/glacier_stencil/lights/dock.png"
+          },
+          "escort": {
+            "svg": "editable_svg/glacier_stencil/lights/escort.svg",
+            "png": "textures/glacier_stencil/lights/escort.png"
+          }
+        },
+        "trail": {
+          "ion": {
+            "svg": "editable_svg/glacier_stencil/trail/ion.svg",
+            "png": "textures/glacier_stencil/trail/ion.png"
+          },
+          "pulse": {
+            "svg": "editable_svg/glacier_stencil/trail/pulse.svg",
+            "png": "textures/glacier_stencil/trail/pulse.png"
+          },
+          "vapor": {
+            "svg": "editable_svg/glacier_stencil/trail/vapor.svg",
+            "png": "textures/glacier_stencil/trail/vapor.png"
+          }
+        }
+      }
+    },
+    "carbon_circuit": {
+      "label": "Carbon Circuit",
+      "palette": [
+        "#BBCBD0",
+        "#63747E",
+        "#263739",
+        "#83E7CD"
+      ],
+      "base_style_hull": "carbon_circuit/hull/vanguard.png",
+      "trail_mounts_layer_px": [
+        [
+          136,
+          256
+        ],
+        [
+          184,
+          256
+        ]
+      ],
+      "preview": {
+        "hull": "preview/reference/carbon_circuit/hull.png",
+        "fitted_modules": {
+          "starter": "preview/reference/carbon_circuit/starter.png",
+          "warden": "preview/reference/carbon_circuit/warden.png"
+        }
+      },
+      "textures": {
+        "wingtips": {
+          "bulwark": {
+            "svg": "editable_svg/carbon_circuit/wingtips/bulwark.svg",
+            "png": "textures/carbon_circuit/wingtips/bulwark.png"
+          },
+          "scythe": {
+            "svg": "editable_svg/carbon_circuit/wingtips/scythe.svg",
+            "png": "textures/carbon_circuit/wingtips/scythe.png"
+          },
+          "fork": {
+            "svg": "editable_svg/carbon_circuit/wingtips/fork.svg",
+            "png": "textures/carbon_circuit/wingtips/fork.png"
+          }
+        },
+        "exhaust": {
+          "bell": {
+            "svg": "editable_svg/carbon_circuit/exhaust/bell.svg",
+            "png": "textures/carbon_circuit/exhaust/bell.png"
+          },
+          "slot": {
+            "svg": "editable_svg/carbon_circuit/exhaust/slot.svg",
+            "png": "textures/carbon_circuit/exhaust/slot.png"
+          },
+          "iris": {
+            "svg": "editable_svg/carbon_circuit/exhaust/iris.svg",
+            "png": "textures/carbon_circuit/exhaust/iris.png"
+          }
+        },
+        "livery": {
+          "patrol_bars": {
+            "svg": "editable_svg/carbon_circuit/livery/patrol_bars.svg",
+            "png": "textures/carbon_circuit/livery/patrol_bars.png"
+          },
+          "chevron": {
+            "svg": "editable_svg/carbon_circuit/livery/chevron.svg",
+            "png": "textures/carbon_circuit/livery/chevron.png"
+          },
+          "roundel": {
+            "svg": "editable_svg/carbon_circuit/livery/roundel.svg",
+            "png": "textures/carbon_circuit/livery/roundel.png"
+          }
+        },
+        "lights": {
+          "marker": {
+            "svg": "editable_svg/carbon_circuit/lights/marker.svg",
+            "png": "textures/carbon_circuit/lights/marker.png"
+          },
+          "dock": {
+            "svg": "editable_svg/carbon_circuit/lights/dock.svg",
+            "png": "textures/carbon_circuit/lights/dock.png"
+          },
+          "escort": {
+            "svg": "editable_svg/carbon_circuit/lights/escort.svg",
+            "png": "textures/carbon_circuit/lights/escort.png"
+          }
+        },
+        "trail": {
+          "ion": {
+            "svg": "editable_svg/carbon_circuit/trail/ion.svg",
+            "png": "textures/carbon_circuit/trail/ion.png"
+          },
+          "pulse": {
+            "svg": "editable_svg/carbon_circuit/trail/pulse.svg",
+            "png": "textures/carbon_circuit/trail/pulse.png"
+          },
+          "vapor": {
+            "svg": "editable_svg/carbon_circuit/trail/vapor.svg",
+            "png": "textures/carbon_circuit/trail/vapor.png"
+          }
+        }
+      }
+    },
+    "heatbloom_titanium": {
+      "label": "Heatbloom Titanium",
+      "palette": [
+        "#8FA5B9",
+        "#514A7A",
+        "#DDA16C",
+        "#C5BAF4"
+      ],
+      "base_style_hull": "heatbloom_titanium/hull/vanguard.png",
+      "trail_mounts_layer_px": [
+        [
+          136,
+          256
+        ],
+        [
+          184,
+          256
+        ]
+      ],
+      "preview": {
+        "hull": "preview/reference/heatbloom_titanium/hull.png",
+        "fitted_modules": {
+          "starter": "preview/reference/heatbloom_titanium/starter.png",
+          "warden": "preview/reference/heatbloom_titanium/warden.png"
+        }
+      },
+      "textures": {
+        "wingtips": {
+          "bulwark": {
+            "svg": "editable_svg/heatbloom_titanium/wingtips/bulwark.svg",
+            "png": "textures/heatbloom_titanium/wingtips/bulwark.png"
+          },
+          "scythe": {
+            "svg": "editable_svg/heatbloom_titanium/wingtips/scythe.svg",
+            "png": "textures/heatbloom_titanium/wingtips/scythe.png"
+          },
+          "fork": {
+            "svg": "editable_svg/heatbloom_titanium/wingtips/fork.svg",
+            "png": "textures/heatbloom_titanium/wingtips/fork.png"
+          }
+        },
+        "exhaust": {
+          "bell": {
+            "svg": "editable_svg/heatbloom_titanium/exhaust/bell.svg",
+            "png": "textures/heatbloom_titanium/exhaust/bell.png"
+          },
+          "slot": {
+            "svg": "editable_svg/heatbloom_titanium/exhaust/slot.svg",
+            "png": "textures/heatbloom_titanium/exhaust/slot.png"
+          },
+          "iris": {
+            "svg": "editable_svg/heatbloom_titanium/exhaust/iris.svg",
+            "png": "textures/heatbloom_titanium/exhaust/iris.png"
+          }
+        },
+        "livery": {
+          "patrol_bars": {
+            "svg": "editable_svg/heatbloom_titanium/livery/patrol_bars.svg",
+            "png": "textures/heatbloom_titanium/livery/patrol_bars.png"
+          },
+          "chevron": {
+            "svg": "editable_svg/heatbloom_titanium/livery/chevron.svg",
+            "png": "textures/heatbloom_titanium/livery/chevron.png"
+          },
+          "roundel": {
+            "svg": "editable_svg/heatbloom_titanium/livery/roundel.svg",
+            "png": "textures/heatbloom_titanium/livery/roundel.png"
+          }
+        },
+        "lights": {
+          "marker": {
+            "svg": "editable_svg/heatbloom_titanium/lights/marker.svg",
+            "png": "textures/heatbloom_titanium/lights/marker.png"
+          },
+          "dock": {
+            "svg": "editable_svg/heatbloom_titanium/lights/dock.svg",
+            "png": "textures/heatbloom_titanium/lights/dock.png"
+          },
+          "escort": {
+            "svg": "editable_svg/heatbloom_titanium/lights/escort.svg",
+            "png": "textures/heatbloom_titanium/lights/escort.png"
+          }
+        },
+        "trail": {
+          "ion": {
+            "svg": "editable_svg/heatbloom_titanium/trail/ion.svg",
+            "png": "textures/heatbloom_titanium/trail/ion.png"
+          },
+          "pulse": {
+            "svg": "editable_svg/heatbloom_titanium/trail/pulse.svg",
+            "png": "textures/heatbloom_titanium/trail/pulse.png"
+          },
+          "vapor": {
+            "svg": "editable_svg/heatbloom_titanium/trail/vapor.svg",
+            "png": "textures/heatbloom_titanium/trail/vapor.png"
+          }
+        }
+      }
+    }
+  },
+  "presets": [
+    {
+      "name": "Patrol",
+      "style_id": "ceramic_patrol",
+      "choices": {
+        "wingtips": "bulwark",
+        "exhaust": "slot",
+        "livery": "patrol_bars",
+        "lights": "marker",
+        "trail": "ion"
+      }
+    },
+    {
+      "name": "Night Courier",
+      "style_id": "eclipse_wing",
+      "choices": {
+        "wingtips": "scythe",
+        "exhaust": "iris",
+        "livery": "chevron",
+        "lights": "escort",
+        "trail": "vapor"
+      }
+    },
+    {
+      "name": "Foundry Escort",
+      "style_id": "foundry_fleet",
+      "choices": {
+        "wingtips": "fork",
+        "exhaust": "bell",
+        "livery": "roundel",
+        "lights": "dock",
+        "trail": "pulse"
+      }
+    },
+    {
+      "name": "Ice Runner",
+      "style_id": "glacier_stencil",
+      "choices": {
+        "wingtips": "scythe",
+        "exhaust": "bell",
+        "livery": "roundel",
+        "lights": "marker",
+        "trail": "pulse"
+      }
+    },
+    {
+      "name": "Signal Wing",
+      "style_id": "prism_veil",
+      "choices": {
+        "wingtips": "fork",
+        "exhaust": "iris",
+        "livery": "patrol_bars",
+        "lights": "dock",
+        "trail": "vapor"
+      }
+    },
+    {
+      "name": "Redline",
+      "style_id": "crimson_comet",
+      "choices": {
+        "wingtips": "bulwark",
+        "exhaust": "slot",
+        "livery": "chevron",
+        "lights": "escort",
+        "trail": "ion"
+      }
+    }
+  ]
+}

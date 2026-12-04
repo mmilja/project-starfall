@@ -1,0 +1,923 @@
+{
+  "schema_version": 1,
+  "cosmetic_scope": "Vanguard hull, fitted parts, and player visual effects",
+  "unlock_conditions_status": "one default, six proposed, three unassigned",
+  "default_style_id": "orbital_standard",
+  "profile": {
+    "owned_style_ids": [
+      "orbital_standard"
+    ],
+    "equipped_style_id": "orbital_standard"
+  },
+  "gameplay_appearance_contract": {
+    "resolve": "style ID + equipped module IDs + current primary tier + gameplay events",
+    "independent": "Weapon data, salvage, movement, collision, shield resources, and shot origin follow gameplay state.",
+    "terminal_unlocks": "Evaluate proposed unlock rules with the victory settlement. Use the completed run's launch loadout for Foundry Fleet.",
+    "fallback": "If a styled part is unavailable, display the matching Orbital Standard part for the same module and tier.",
+    "hangar": "Show previews for all styles. Equip an owned style and keep module selections as-is."
+  },
+  "styles": [
+    {
+      "id": "orbital_standard",
+      "display_name": "Orbital Standard",
+      "description": "Brushed alloy and cyan instruments",
+      "palette": [
+        "#D1DDE6",
+        "#536F86",
+        "#75F3DB",
+        "#FFC377"
+      ],
+      "hull": "orbital_standard/hull/vanguard.png",
+      "asset_root": "orbital_standard",
+      "display_size": [
+        64,
+        64
+      ],
+      "pivot_px": [
+        128,
+        128
+      ],
+      "sockets": {
+        "primary": {
+          "position": [
+            0,
+            -16
+          ],
+          "art_scale": [
+            14,
+            17
+          ]
+        },
+        "secondary": {
+          "position": [
+            13,
+            12
+          ],
+          "art_scale": [
+            17,
+            17
+          ]
+        },
+        "utility": {
+          "position": [
+            0,
+            13
+          ],
+          "art_scale": [
+            16,
+            16
+          ]
+        }
+      },
+      "plume_visual_mounts": [
+        [
+          -6,
+          28
+        ],
+        [
+          6,
+          28
+        ]
+      ],
+      "proposed_unlock": {
+        "display_text": "Available from the start",
+        "type": "default"
+      },
+      "appearance_only": true,
+      "unlock_status": "default",
+      "supporting_assets": []
+    },
+    {
+      "id": "ceramic_patrol",
+      "display_name": "Ceramic Patrol",
+      "description": "Ivory enamel and cobalt braces",
+      "palette": [
+        "#ECF4F4",
+        "#2B68A8",
+        "#83E4F6",
+        "#FFD28C"
+      ],
+      "hull": "ceramic_patrol/hull/vanguard.png",
+      "asset_root": "ceramic_patrol",
+      "display_size": [
+        64,
+        64
+      ],
+      "pivot_px": [
+        128,
+        128
+      ],
+      "sockets": {
+        "primary": {
+          "position": [
+            0,
+            -17
+          ],
+          "art_scale": [
+            14,
+            17
+          ]
+        },
+        "secondary": {
+          "position": [
+            13,
+            12
+          ],
+          "art_scale": [
+            17,
+            17
+          ]
+        },
+        "utility": {
+          "position": [
+            0,
+            12
+          ],
+          "art_scale": [
+            16,
+            16
+          ]
+        }
+      },
+      "plume_visual_mounts": [
+        [
+          -6,
+          28
+        ],
+        [
+          6,
+          28
+        ]
+      ],
+      "proposed_unlock": {
+        "display_text": "Clear Orbital Defense once",
+        "type": "first_sector_clear",
+        "sector_id": "orbital_defense"
+      },
+      "appearance_only": true,
+      "unlock_status": "proposed",
+      "supporting_assets": [
+        "ceramic_patrol/studies/needle.png",
+        "ceramic_patrol/studies/rook.png",
+        "ceramic_patrol/studies/iron_warden.png",
+        "ceramic_patrol/studies/orbital_defense.png",
+        "ceramic_patrol/studies/player_pulse.svg",
+        "ceramic_patrol/studies/hostile_bolt.svg",
+        "ceramic_patrol/studies/shield_field.svg",
+        "ceramic_patrol/studies/lane_warning.svg"
+      ]
+    },
+    {
+      "id": "foundry_fleet",
+      "display_name": "Foundry Fleet",
+      "description": "Weathered copper and petrol steel",
+      "palette": [
+        "#CF9872",
+        "#2C605B",
+        "#93E5BC",
+        "#FFB478"
+      ],
+      "hull": "foundry_fleet/hull/vanguard.png",
+      "asset_root": "foundry_fleet",
+      "display_size": [
+        64,
+        64
+      ],
+      "pivot_px": [
+        128,
+        128
+      ],
+      "sockets": {
+        "primary": {
+          "position": [
+            0,
+            -17
+          ],
+          "art_scale": [
+            14,
+            17
+          ]
+        },
+        "secondary": {
+          "position": [
+            15,
+            11
+          ],
+          "art_scale": [
+            17,
+            17
+          ]
+        },
+        "utility": {
+          "position": [
+            0,
+            13
+          ],
+          "art_scale": [
+            16,
+            16
+          ]
+        }
+      },
+      "plume_visual_mounts": [
+        [
+          -8,
+          28
+        ],
+        [
+          8,
+          28
+        ]
+      ],
+      "proposed_unlock": {
+        "display_text": "Clear with a recovered module equipped",
+        "type": "clear_with_recovered_module",
+        "sector_id": "orbital_defense",
+        "equipment_state": "launch_loadout"
+      },
+      "appearance_only": true,
+      "unlock_status": "proposed",
+      "supporting_assets": [
+        "foundry_fleet/studies/needle.png",
+        "foundry_fleet/studies/rook.png",
+        "foundry_fleet/studies/iron_warden.png",
+        "foundry_fleet/studies/orbital_defense.png",
+        "foundry_fleet/studies/player_pulse.svg",
+        "foundry_fleet/studies/hostile_bolt.svg",
+        "foundry_fleet/studies/shield_field.svg",
+        "foundry_fleet/studies/lane_warning.svg"
+      ]
+    },
+    {
+      "id": "eclipse_wing",
+      "display_name": "Eclipse Wing",
+      "description": "Indigo armor and silver edge strips",
+      "palette": [
+        "#CBD6F3",
+        "#575A96",
+        "#CEC1FF",
+        "#FFC983"
+      ],
+      "hull": "eclipse_wing/hull/vanguard.png",
+      "asset_root": "eclipse_wing",
+      "display_size": [
+        64,
+        64
+      ],
+      "pivot_px": [
+        128,
+        128
+      ],
+      "sockets": {
+        "primary": {
+          "position": [
+            0,
+            -16
+          ],
+          "art_scale": [
+            14,
+            17
+          ]
+        },
+        "secondary": {
+          "position": [
+            15,
+            12
+          ],
+          "art_scale": [
+            17,
+            17
+          ]
+        },
+        "utility": {
+          "position": [
+            0,
+            13
+          ],
+          "art_scale": [
+            16,
+            16
+          ]
+        }
+      },
+      "plume_visual_mounts": [
+        [
+          -6,
+          26
+        ],
+        [
+          6,
+          26
+        ]
+      ],
+      "proposed_unlock": {
+        "display_text": "Bank all three Iron Warden rewards",
+        "type": "owns_modules",
+        "module_ids": [
+          "warden_plasma_cannon",
+          "warden_missile_rack",
+          "warden_shield_core"
+        ]
+      },
+      "appearance_only": true,
+      "unlock_status": "proposed",
+      "supporting_assets": [
+        "eclipse_wing/studies/needle.png",
+        "eclipse_wing/studies/rook.png",
+        "eclipse_wing/studies/iron_warden.png",
+        "eclipse_wing/studies/orbital_defense.png",
+        "eclipse_wing/studies/player_pulse.svg",
+        "eclipse_wing/studies/hostile_bolt.svg",
+        "eclipse_wing/studies/shield_field.svg",
+        "eclipse_wing/studies/lane_warning.svg"
+      ]
+    },
+    {
+      "id": "saffron_guard",
+      "display_name": "Saffron Guard",
+      "description": "Saffron impact armor and graphite safety rails",
+      "palette": [
+        "#F7C54D",
+        "#323635",
+        "#8CEAFF",
+        "#FF9C64"
+      ],
+      "hull": "saffron_guard/hull/vanguard.png",
+      "asset_root": "saffron_guard",
+      "logical_size": [
+        64,
+        64
+      ],
+      "pivot_px": [
+        128,
+        128
+      ],
+      "sockets": {
+        "primary": {
+          "position": [
+            0,
+            -17
+          ],
+          "art_scale": [
+            14,
+            17
+          ]
+        },
+        "secondary": {
+          "position": [
+            14,
+            12
+          ],
+          "art_scale": [
+            17,
+            17
+          ]
+        },
+        "utility": {
+          "position": [
+            0,
+            13
+          ],
+          "art_scale": [
+            16,
+            16
+          ]
+        }
+      },
+      "plume_visual_mounts": [
+        [
+          -7,
+          27
+        ],
+        [
+          7,
+          27
+        ]
+      ],
+      "proposed_unlock": {
+        "display_text": "Clear Orbital Defense without losing a life",
+        "type": "sector_clear_with_max_lives",
+        "sector_id": "orbital_defense",
+        "counter": "lives_lost",
+        "equals": 0
+      },
+      "appearance_only": true,
+      "unlock_status": "proposed",
+      "supporting_assets": [
+        "saffron_guard/studies/needle.png",
+        "saffron_guard/studies/rook.png",
+        "saffron_guard/studies/iron_warden.png",
+        "saffron_guard/studies/orbital_defense.png",
+        "saffron_guard/studies/hostile_bolt.svg",
+        "saffron_guard/studies/lane_warning.svg"
+      ]
+    },
+    {
+      "id": "crimson_comet",
+      "display_name": "Crimson Comet",
+      "description": "Scarlet racing lacquer with ivory slashes",
+      "palette": [
+        "#E34B58",
+        "#F1DAC2",
+        "#85EFFF",
+        "#FF945D"
+      ],
+      "hull": "crimson_comet/hull/vanguard.png",
+      "asset_root": "crimson_comet",
+      "logical_size": [
+        64,
+        64
+      ],
+      "pivot_px": [
+        128,
+        128
+      ],
+      "sockets": {
+        "primary": {
+          "position": [
+            0,
+            -17
+          ],
+          "art_scale": [
+            14,
+            17
+          ]
+        },
+        "secondary": {
+          "position": [
+            14,
+            12
+          ],
+          "art_scale": [
+            17,
+            17
+          ]
+        },
+        "utility": {
+          "position": [
+            0,
+            13
+          ],
+          "art_scale": [
+            16,
+            16
+          ]
+        }
+      },
+      "plume_visual_mounts": [
+        [
+          -6,
+          27
+        ],
+        [
+          6,
+          27
+        ]
+      ],
+      "proposed_unlock": {
+        "display_text": "Clear with both Warden weapon modules fitted",
+        "type": "sector_clear_with_loadout",
+        "sector_id": "orbital_defense",
+        "loadout_source": "launch_loadout",
+        "required_module_ids": [
+          "warden_plasma_cannon",
+          "warden_missile_rack"
+        ]
+      },
+      "appearance_only": true,
+      "unlock_status": "proposed",
+      "supporting_assets": [
+        "crimson_comet/studies/needle.png",
+        "crimson_comet/studies/rook.png",
+        "crimson_comet/studies/iron_warden.png",
+        "crimson_comet/studies/orbital_defense.png",
+        "crimson_comet/studies/hostile_bolt.svg",
+        "crimson_comet/studies/lane_warning.svg"
+      ]
+    },
+    {
+      "id": "prism_veil",
+      "display_name": "Prism Veil",
+      "description": "Iridescent armor and lilac optical seams",
+      "palette": [
+        "#AAE8D9",
+        "#A98DE2",
+        "#BCD9FF",
+        "#FFAD6C"
+      ],
+      "hull": "prism_veil/hull/vanguard.png",
+      "asset_root": "prism_veil",
+      "logical_size": [
+        64,
+        64
+      ],
+      "pivot_px": [
+        128,
+        128
+      ],
+      "sockets": {
+        "primary": {
+          "position": [
+            0,
+            -16
+          ],
+          "art_scale": [
+            14,
+            17
+          ]
+        },
+        "secondary": {
+          "position": [
+            14,
+            12
+          ],
+          "art_scale": [
+            17,
+            17
+          ]
+        },
+        "utility": {
+          "position": [
+            0,
+            13
+          ],
+          "art_scale": [
+            16,
+            16
+          ]
+        }
+      },
+      "plume_visual_mounts": [
+        [
+          -6,
+          27
+        ],
+        [
+          6,
+          27
+        ]
+      ],
+      "proposed_unlock": {
+        "display_text": "Clear with the Reflection Lens fitted and a successful reflect",
+        "type": "sector_clear_with_recovered_action",
+        "sector_id": "orbital_defense",
+        "loadout_source": "launch_loadout",
+        "module_id": "reflection_lens",
+        "event": "hostile_shot_reflected",
+        "minimum_events": 1
+      },
+      "appearance_only": true,
+      "unlock_status": "proposed",
+      "supporting_assets": [
+        "prism_veil/studies/needle.png",
+        "prism_veil/studies/rook.png",
+        "prism_veil/studies/iron_warden.png",
+        "prism_veil/studies/orbital_defense.png",
+        "prism_veil/studies/hostile_bolt.svg",
+        "prism_veil/studies/lane_warning.svg"
+      ]
+    },
+    {
+      "id": "glacier_stencil",
+      "display_name": "Glacier Stencil",
+      "description": "Matte ice-gray paint with slate camouflage splinters",
+      "palette": [
+        "#E7F2F1",
+        "#8BAFCD",
+        "#527C9C",
+        "#F1C689"
+      ],
+      "hull": "glacier_stencil/hull/vanguard.png",
+      "material_swatch": "glacier_stencil/materials/reference.png",
+      "asset_root": "glacier_stencil",
+      "logical_size": [
+        64,
+        64
+      ],
+      "pivot_px": [
+        128,
+        128
+      ],
+      "sockets": {
+        "primary": {
+          "position": [
+            0,
+            -16
+          ],
+          "art_scale": [
+            14,
+            17
+          ]
+        },
+        "secondary": {
+          "position": [
+            13,
+            12
+          ],
+          "art_scale": [
+            17,
+            17
+          ]
+        },
+        "utility": {
+          "position": [
+            0,
+            13
+          ],
+          "art_scale": [
+            16,
+            16
+          ]
+        }
+      },
+      "plume_visual_mounts": [
+        [
+          -6,
+          28
+        ],
+        [
+          6,
+          28
+        ]
+      ],
+      "appearance_only": true,
+      "unlock_status": "unassigned",
+      "reference_hull_mask_overlap": 0.9772,
+      "supporting_assets": [
+        "glacier_stencil/materials/reference.png"
+      ]
+    },
+    {
+      "id": "carbon_circuit",
+      "display_name": "Carbon Circuit",
+      "description": "Graphite twill with pewter edges and teal traces",
+      "palette": [
+        "#BBCBD0",
+        "#63747E",
+        "#263739",
+        "#83E7CD"
+      ],
+      "hull": "carbon_circuit/hull/vanguard.png",
+      "material_swatch": "carbon_circuit/materials/reference.png",
+      "asset_root": "carbon_circuit",
+      "logical_size": [
+        64,
+        64
+      ],
+      "pivot_px": [
+        128,
+        128
+      ],
+      "sockets": {
+        "primary": {
+          "position": [
+            0,
+            -16
+          ],
+          "art_scale": [
+            14,
+            17
+          ]
+        },
+        "secondary": {
+          "position": [
+            13,
+            12
+          ],
+          "art_scale": [
+            17,
+            17
+          ]
+        },
+        "utility": {
+          "position": [
+            0,
+            13
+          ],
+          "art_scale": [
+            16,
+            16
+          ]
+        }
+      },
+      "plume_visual_mounts": [
+        [
+          -6,
+          28
+        ],
+        [
+          6,
+          28
+        ]
+      ],
+      "appearance_only": true,
+      "unlock_status": "unassigned",
+      "reference_hull_mask_overlap": 0.969,
+      "supporting_assets": [
+        "carbon_circuit/materials/reference.png"
+      ]
+    },
+    {
+      "id": "heatbloom_titanium",
+      "display_name": "Heatbloom Titanium",
+      "description": "Brushed titanium with gold-to-indigo heat staining",
+      "palette": [
+        "#8FA5B9",
+        "#514A7A",
+        "#DDA16C",
+        "#C5BAF4"
+      ],
+      "hull": "heatbloom_titanium/hull/vanguard.png",
+      "material_swatch": "heatbloom_titanium/materials/reference.png",
+      "asset_root": "heatbloom_titanium",
+      "logical_size": [
+        64,
+        64
+      ],
+      "pivot_px": [
+        128,
+        128
+      ],
+      "sockets": {
+        "primary": {
+          "position": [
+            0,
+            -16
+          ],
+          "art_scale": [
+            14,
+            17
+          ]
+        },
+        "secondary": {
+          "position": [
+            13,
+            12
+          ],
+          "art_scale": [
+            17,
+            17
+          ]
+        },
+        "utility": {
+          "position": [
+            0,
+            13
+          ],
+          "art_scale": [
+            16,
+            16
+          ]
+        }
+      },
+      "plume_visual_mounts": [
+        [
+          -6,
+          28
+        ],
+        [
+          6,
+          28
+        ]
+      ],
+      "appearance_only": true,
+      "unlock_status": "unassigned",
+      "reference_hull_mask_overlap": 0.9703,
+      "supporting_assets": [
+        "heatbloom_titanium/materials/reference.png"
+      ]
+    }
+  ],
+  "module_visual_map": {
+    "pulse_cannon": {
+      "slot": "primary",
+      "tiers": {
+        "1": {
+          "part": "parts/pulse_cannon_t1.svg",
+          "fire_cue": "effects/pulse_cannon_t1_muzzle.svg",
+          "art_scale": [
+            14,
+            17
+          ]
+        },
+        "2": {
+          "part": "parts/pulse_cannon_t2.svg",
+          "fire_cue": "effects/pulse_cannon_t2_muzzle.svg",
+          "art_scale": [
+            16,
+            19
+          ]
+        },
+        "3": {
+          "part": "parts/pulse_cannon_t3.svg",
+          "fire_cue": "effects/pulse_cannon_t3_muzzle.svg",
+          "art_scale": [
+            18,
+            21
+          ]
+        }
+      }
+    },
+    "plasma_spreader": {
+      "slot": "primary",
+      "tiers": {
+        "1": {
+          "part": "parts/plasma_spreader_t1.svg",
+          "fire_cue": "effects/plasma_spreader_t1_muzzle.svg",
+          "art_scale": [
+            14,
+            17
+          ]
+        },
+        "2": {
+          "part": "parts/plasma_spreader_t2.svg",
+          "fire_cue": "effects/plasma_spreader_t2_muzzle.svg",
+          "art_scale": [
+            16,
+            19
+          ]
+        },
+        "3": {
+          "part": "parts/plasma_spreader_t3.svg",
+          "fire_cue": "effects/plasma_spreader_t3_muzzle.svg",
+          "art_scale": [
+            18,
+            21
+          ]
+        }
+      }
+    },
+    "warden_plasma_cannon": {
+      "slot": "primary",
+      "tiers": {
+        "1": {
+          "part": "parts/warden_plasma_cannon_t1.svg",
+          "fire_cue": "effects/warden_plasma_cannon_t1_muzzle.svg",
+          "art_scale": [
+            14,
+            17
+          ]
+        },
+        "2": {
+          "part": "parts/warden_plasma_cannon_t2.svg",
+          "fire_cue": "effects/warden_plasma_cannon_t2_muzzle.svg",
+          "art_scale": [
+            16,
+            19
+          ]
+        },
+        "3": {
+          "part": "parts/warden_plasma_cannon_t3.svg",
+          "fire_cue": "effects/warden_plasma_cannon_t3_muzzle.svg",
+          "art_scale": [
+            18,
+            21
+          ]
+        }
+      }
+    },
+    "missile_burst": {
+      "slot": "secondary",
+      "part": "parts/missile_burst.svg",
+      "launch_cue": "effects/missile_burst_launch.svg"
+    },
+    "warden_missile_rack": {
+      "slot": "secondary",
+      "part": "parts/warden_missile_rack.svg",
+      "launch_cue": "effects/warden_missile_rack_launch.svg"
+    },
+    "standard_shield": {
+      "slot": "utility",
+      "part": "parts/standard_shield.svg",
+      "active_cue": "effects/standard_shield_signature.svg"
+    },
+    "engine_accelerator": {
+      "slot": "utility",
+      "part": "parts/engine_accelerator.svg",
+      "active_cue": "effects/engine_accelerator_signature.svg"
+    },
+    "reflection_lens": {
+      "slot": "utility",
+      "part": "parts/reflection_lens.svg",
+      "active_cue": "effects/reflection_lens_signature.svg"
+    },
+    "warden_shield_core": {
+      "slot": "utility",
+      "part": "parts/warden_shield_core.svg",
+      "active_cue": "effects/warden_shield_core_signature.svg"
+    }
+  },
+  "tier_transition_cues": {
+    "up": "effects/tier_up.svg",
+    "down": "effects/tier_down.svg"
+  },
+  "loadout_coverage": {
+    "primary_families": 3,
+    "primary_tier_states": 9,
+    "secondary_modules": 2,
+    "utility_modules": 4,
+    "equipment_combinations_per_style": 24,
+    "fitted_states_per_style": 72,
+    "total_fitted_states": 720
+  }
+}
