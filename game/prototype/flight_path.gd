@@ -15,6 +15,10 @@ func _init(profile: Profile) -> void:
 	half_length = _arc_length(HALF_WIDTH)
 
 
+func distance_at_x(x: float) -> float:
+	return _arc_length(clampf(x - CENTER.x, -HALF_WIDTH, HALF_WIDTH))
+
+
 func position_at_distance(distance: float) -> Vector2:
 	var target := clampf(distance, -half_length, half_length)
 	var offset := target * HALF_WIDTH / half_length

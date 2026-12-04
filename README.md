@@ -8,7 +8,9 @@ Use **Godot 4.7.2 stable (standard build)**. Import `game/project.godot` in the 
 
 The 720 × 960 graybox scales to fit the window and shows left, center and right reference markers.
 
-Steer the Vanguard with **A/D** or the **left and right arrow keys**. To compare flight paths, open `game/prototype/arena.tscn` in the editor, select **Vanguard**, and set **Flight Profile** to Flat, Shallow, or Deep before running. Shallow is the default.
+Steer the Vanguard by moving the **mouse horizontally**, or use **A/D** or the **left and right arrow keys**. Keyboard steering takes priority while a steering key is held. After releasing it, move the mouse horizontally to steer with the pointer again.
+
+To compare flight paths, open `game/prototype/arena.tscn` in the editor, select **Vanguard**, and set **Flight Profile** to Flat, Shallow, or Deep before running. Shallow is the default.
 
 ## Design and prototype
 
