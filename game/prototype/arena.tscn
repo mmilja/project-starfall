@@ -1,12 +1,14 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://prototype/arena.gd" id="1_arena"]
 [ext_resource type="Script" path="res://prototype/vanguard.gd" id="2_vanguard"]
+[ext_resource type="Script" path="res://prototype/practice_range.gd" id="3_practice"]
 
 [node name="Arena" type="Node2D"]
 script = ExtResource("1_arena")
 
 [node name="Vanguard" type="Node2D" parent="."]
+unique_name_in_owner = true
 position = Vector2(360, 864)
 script = ExtResource("2_vanguard")
 
@@ -19,3 +21,17 @@ antialiased = true
 color = Color(0.16, 0.48, 0.6, 1)
 polygon = PackedVector2Array(0, -14, 4, -2, 0, 2, -4, -2)
 antialiased = true
+
+[node name="Muzzle" type="Marker2D" parent="Vanguard"]
+position = Vector2(0, -23)
+
+[node name="PracticeRange" type="Node2D" parent="."]
+script = ExtResource("3_practice")
+
+[node name="ContactCount" type="Label" parent="PracticeRange"]
+offset_left = 20.0
+offset_top = 18.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.82, 0.87, 0.91, 1)
+theme_override_font_sizes/font_size = 22
+text = "Contacts 0"

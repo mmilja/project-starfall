@@ -2,6 +2,7 @@ extends Node2D
 
 const FlightPath = preload("res://prototype/flight_path.gd")
 const CENTER_TO_FLANK_SECONDS := 0.55
+const CONTACT_RADIUS := 12.0
 const STEER_LEFT := &"steer_left"
 const STEER_RIGHT := &"steer_right"
 
