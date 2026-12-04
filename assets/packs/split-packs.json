@@ -1,0 +1,38 @@
+{
+  "Project_Starfall_All_Variants.zip": {
+    "size": 32891538,
+    "sha256": "2f50c5885d540d8e699ea378ee54a9869f0b27e39c1aefd4a435aebd946f9204",
+    "parts": [
+      {
+        "path": "Project_Starfall_All_Variants.zip.parts/part-01",
+        "sha256": "7993d56f56b0305267adfb2c3ef7f38bf8bf56fe578be1d44621c4fd591638c5"
+      },
+      {
+        "path": "Project_Starfall_All_Variants.zip.parts/part-02",
+        "sha256": "d2076919ae2c0ef60b935489e1529a107422a7af4300104e1ac7bbe432910fc3"
+      },
+      {
+        "path": "Project_Starfall_All_Variants.zip.parts/part-03",
+        "sha256": "230be9f6e8d16f0479993939a496a4d43e7cbd9d564f16e74b637a187353725f"
+      },
+      {
+        "path": "Project_Starfall_All_Variants.zip.parts/part-04",
+        "sha256": "881150d7b6b7aaf1d838e45c408ada3bc903209c55c071f35f88980133951c8a"
+      }
+    ]
+  },
+  "Project_Starfall_Texture_Variations.zip": {
+    "size": 12587714,
+    "sha256": "8fe243622ec2f47c8e22bcd8826c7c2cb058f8cc08d19ba630967bace594064f",
+    "parts": [
+      {
+        "path": "Project_Starfall_Texture_Variations.zip.parts/part-01",
+        "sha256": "876b1671df28827a6382a6901059a4c6d17ffcc019060662ea744fa2e5c5d3c6"
+      },
+      {
+        "path": "Project_Starfall_Texture_Variations.zip.parts/part-02",
+        "sha256": "365d1ebdd39034f387aa9038aa0b3bd76ac0f1e0d72c645fe2fe93ca1b818631"
+      }
+    ]
+  }
+}

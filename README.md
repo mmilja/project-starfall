@@ -1,3 +1,25 @@
 # Project Starfall
 
-A top-down space shooter prototype. This repository starts with the design, prototype plans and art handoff for Orbital Defense.
+Project Starfall is a top-down space shooter. Orbital Defense is the first planned prototype.
+
+## Design and prototype
+
+- [Illustrated game design plan](docs/design/Project_Starfall_Illustrated_Game_Design_Plan.pdf) covers the core loop, controls and visual sketches.
+- [Kickoff packet](docs/prototype/Project_Starfall_Kickoff_Packet.md) captures the A01 handoff and the Phase A test record.
+- [Prototype decision register](docs/prototype/Project_Starfall_Prototype_Decision_Register.pdf) records the approved defaults and open playtest questions.
+- [Implementation plan](docs/prototype/Project_Starfall_Prototype_Implementation_Plan.pdf) and [PR plan](docs/prototype/Project_Starfall_Prototype_PR_Plan.pdf) cover Phases A, B and C.
+- [Build and playtest brief](docs/prototype/Project_Starfall_Prototype_Build_and_Playtest_Brief.pdf) describes the gameplay tests.
+
+## Art and assets
+
+| Start here | Contents |
+| --- | --- |
+| [Orbital Defense asset pack](assets/packs/Project_Starfall_Orbital_Defense_Asset_Pack.zip) | Prototype sprites, audio, effects and a phase-mapped manifest |
+| [All Vanguard variants](assets/packs/Project_Starfall_All_Variants.zip.parts/) | Ten hull styles, fitted parts, effects and reference art |
+| [Vanguard customization pack](assets/packs/Project_Starfall_Customization_Pack.zip) | 150 overlays, editable SVGs, a catalog and an offline customizer |
+| [Art studies and atlases](docs/art/) | Visual direction, part schematics, material studies and customization |
+| [Concept images](art/concepts/) | Original standalone ship, material and environment studies |
+
+Download and unzip an asset pack to use its original paths. Follow the [asset pack instructions](assets/packs/README.md) to assemble the two larger archives. Open `Preview.html` inside the customization pack to try cosmetic combinations. The individual asset packs are preserved in [assets/packs](assets/packs/). Extracted manifests for the three packs above are also available in [assets/catalogs](assets/catalogs/).
+
+Gameplay implementation begins with the A01 pull request.
