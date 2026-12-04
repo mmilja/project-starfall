@@ -6,7 +6,9 @@ Project Starfall is a top-down space shooter. Orbital Defense is the first proto
 
 Use **Godot 4.7.2 stable (standard build)**. Import `game/project.godot` in the Godot Project Manager and press **F5** to run it. From the repository root, you can also run `godot --path game`.
 
-The graybox shows the 720 × 960 playfield and its left, center and right reference markers. Resize the game window to check the field across different aspect ratios.
+The 720 × 960 graybox scales to fit the window and shows left, center and right reference markers.
+
+Steer the Vanguard with **A/D** or the **left and right arrow keys**. To compare flight paths, open `game/prototype/arena.tscn` in the editor, select **Vanguard**, and set **Flight Profile** to Flat, Shallow, or Deep before running. Shallow is the default.
 
 ## Design and prototype
 

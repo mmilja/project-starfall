@@ -1,10 +1,12 @@
 @tool
 extends Node2D
 
+const FlightPath = preload("res://prototype/flight_path.gd")
+
 const FIELD_SIZE := Vector2(720.0, 960.0)
-const LEFT_MARKER := Vector2(72.0, 864.0)
-const CENTER_MARKER := Vector2(360.0, 864.0)
-const RIGHT_MARKER := Vector2(648.0, 864.0)
+const CENTER_MARKER := FlightPath.CENTER
+const LEFT_MARKER := CENTER_MARKER - Vector2(FlightPath.HALF_WIDTH, 0.0)
+const RIGHT_MARKER := CENTER_MARKER + Vector2(FlightPath.HALF_WIDTH, 0.0)
 
 const FIELD_COLOR := Color("1b2430")
 const BORDER_COLOR := Color("708096")
