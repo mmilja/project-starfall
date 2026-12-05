@@ -16,6 +16,8 @@ Press **Esc** to pause or resume, **R** to restart the trial, and **H** to show 
 
 After the final beat, the results screen shows steering device usage, flight profile, elapsed time, contacts, and time to first hit for each target.
 
+For the Windows x86-64 package and movement trial records, see the [Phase A playtest notes](docs/prototype/Project_Starfall_Phase_A_Playtest.md).
+
 ## Design and prototype
 
 - [Illustrated game design plan](docs/design/Project_Starfall_Illustrated_Game_Design_Plan.pdf) covers the core loop, controls and visual sketches.
