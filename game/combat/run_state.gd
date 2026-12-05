@@ -54,17 +54,17 @@ func advance(delta: float) -> void:
 		invulnerability_remaining = 0.0
 
 
-func try_take_hit() -> bool:
+func try_take_hit(sector_cleared := false) -> bool:
 	if lives == 0 or invulnerability_remaining > 0.0:
 		return false
 	lives -= 1
 	primary_tier = maxi(1, primary_tier - 1)
 	invulnerability_remaining = INVULNERABILITY_SECONDS if lives > 0 else 0.0
-	if lives == 0:
+	if lives == 0 and not sector_cleared:
 		pending_unlocks.clear()
 	lives_changed.emit(lives)
 	loadout_changed.emit()
-	if lives == 0:
+	if lives == 0 and not sector_cleared:
 		defeated.emit()
 	return true
 
@@ -110,14 +110,14 @@ func record_enemy_kill(enemy_id: int) -> void:
 		loadout_changed.emit()
 
 
-func record_wave_clear(wave_id: int) -> void:
-	if lives > 0 and not _credited_waves.has(wave_id):
+func record_wave_clear(wave_id: int, sector_cleared := false) -> void:
+	if (lives > 0 or sector_cleared) and not _credited_waves.has(wave_id):
 		_credited_waves[wave_id] = true
 		score += WAVE_CLEAR_POINTS
 		loadout_changed.emit()
 
 
-func record_recovery(unlock_id: StringName, display_name: String) -> void:
-	if lives > 0 and not pending_unlocks.has(unlock_id):
+func record_recovery(unlock_id: StringName, display_name: String, sector_cleared := false) -> void:
+	if (lives > 0 or sector_cleared) and not pending_unlocks.has(unlock_id):
 		pending_unlocks[unlock_id] = display_name
 		loadout_changed.emit()

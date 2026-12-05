@@ -3,6 +3,7 @@ extends SceneTree
 const Sortie = preload("res://combat/sortie.gd")
 const RunState = preload("res://combat/run_state.gd")
 const WaveDirector = preload("res://combat/wave_director.gd")
+const Boss = preload("res://combat/warden_victory.gd")
 const PLASMA := &"plasma_spreader"
 const ACCELERATOR := &"engine_accelerator"
 const REFLECTION_LENS := &"reflection_lens"
@@ -36,10 +37,17 @@ func _verify() -> void:
 	if not _combat._waves.validation_errors.is_empty():
 		quit(1)
 		return
-	await _play_opening(true)
+	await _wait_for_wave(1)
+	await _until(_combat.run.elapsed_time + 1.4)
+	_check(_combat.run.primary_tier == 2, "The opening clear pickup upgrades center-lane pulses")
 	_restart()
-	await _play_opening(false)
-	_restart()
+	for survivor in [Boss.Part.PLASMA, Boss.Part.MISSILE, Boss.Part.SHIELD]:
+		var mouse: bool = survivor != Boss.Part.MISSILE
+		await _play_opening(mouse, survivor == Boss.Part.SHIELD)
+		await _play_warden(mouse, survivor)
+		_restart()
+		_check(_combat._warden == null and _combat._waves.wave_index == 0 and
+				_combat.run.pending_unlocks.is_empty() and _combat.run.score == 0, "Clean sector retry")
 	await _verify_needle_contact()
 	await _verify_sweep_contact()
 	_verify_recovery_lifecycle()
@@ -47,11 +55,11 @@ func _verify() -> void:
 	for failure in _failures:
 		printerr(failure)
 	if _failures.is_empty():
-		print("Nine waves, both steering inputs, authored attacks, required carriers, pickups, and pending recovery passed.")
+		print("Ten waves, three salvage routes, both steering inputs, authored attacks, required carriers, pickups, and pending recovery passed.")
 	quit(int(not _failures.is_empty()))
 
 
-func _play_opening(mouse: bool) -> void:
+func _play_opening(mouse: bool, reflect_carrier: bool) -> void:
 	var input := "Mouse" if mouse else "Keyboard"
 	await _until(1.0)
 	_check(_combat._waves.live_enemies.size() == 2, input + " sees the first Needle group")
@@ -63,19 +71,27 @@ func _play_opening(mouse: bool) -> void:
 	_check(_combat.run.score == RunState.WAVE_CLEAR_POINTS, "Needle exits clear wave one without kill points")
 	_check(_combat._range._pickups.any(func(pickup) -> bool: return pickup.kind == RunState.Pickup.WEAPON),
 			"Wave one clear launches its scripted weapon pickup")
-	if mouse:
-		await _until(wave_two + 1.4)
-		_check(_combat.run.primary_tier == 2, "The clear pickup reaches the ship at center")
-	else:
-		await _steer_to(590.0, false)
-		_check(_combat.run.primary_tier == 1, "The keyboard run enters wave two with its starter tier")
+	await _steer_to(590.0, mouse)
+	_check(_combat.run.primary_tier == 1, input + " skips the optional weapon pickup")
+	if reflect_carrier:
+		await _steer_to(438, mouse)
+		await _until(wave_two + 8.27)
+		_key(KEY_SHIFT, true)
+		_key(KEY_SHIFT, false)
 	await _until(wave_two + 8.3)
-	_check(_combat._bolts.any(func(bolt: Sortie.HostileBolt) -> bool: return absf(bolt.position.x - 438.0) < 10.0),
+	_check(reflect_carrier or _combat._bolts.any(func(bolt: Sortie.HostileBolt) -> bool: return absf(bolt.position.x - 438.0) < 10.0),
 			"The Rook carrier fires a shieldable lane from its position")
 	_check(_combat._bolts.any(func(bolt: Sortie.HostileBolt) -> bool: return absf(bolt.position.x - 275.0) < 10.0),
 			"The Rook escort fires a separate lane")
-	await _steer_to(590.0, mouse)
-	await _hold_fire(1.5, mouse)
+	if reflect_carrier:
+		await _until(wave_two + 8.45)
+		_check(_combat._reflected.size() == 2, "Tap returned both Rook bolts")
+		await _until(wave_two + 9.8)
+		_check(_enemy(&"rook_carrier") == null and _combat.run.score == 350,
+				"Returned bolts alone credit one carrier kill and trigger its recovery")
+	else:
+		await _steer_to(590.0, mouse)
+		await _hold_fire(1.5, mouse)
 	_check(_combat.run.pending_unlocks.keys() == [PLASMA] and _combat._waves.wave_index == 1,
 			input + " can defeat the Rook carrier while the remaining enemies gate the clear")
 	await _wait_for_wave(2)
@@ -89,7 +105,7 @@ func _play_opening(mouse: bool) -> void:
 		_check(carrier.required and carrier.position == Vector2(290, 310), "The Needle carrier holds a reachable endpoint")
 	await _steer_to(116.0, mouse)
 	await _hold_fire(1.0, mouse)
-	_check(_combat._waves.wave_index == 3 and _combat._wave_label.text == "Wave 4 / 9",
+	_check(_combat._waves.wave_index == 3 and _combat._wave_label.text == "Wave 4 / 10",
 			input + " can defeat the Needle carrier and advance to wave four")
 	_check(_combat.run.pending_unlocks.keys() == [PLASMA, ACCELERATOR] and _combat.run.score == 950,
 			input + " earns one pending recovery per carrier and one clear per wave")
@@ -140,8 +156,6 @@ func _play_relay_wave(mouse: bool) -> void:
 
 func _play_bastion_wave(mouse: bool) -> void:
 	var wave_start := _combat.run.elapsed_time
-	_combat.run.primary_tier = 1
-	_combat.run.loadout_changed.emit()
 	await _until(wave_start + 2.95)
 	var bastion := _enemy(&"bastion")
 	if bastion == null:
@@ -160,7 +174,7 @@ func _play_bastion_wave(mouse: bool) -> void:
 	await _until(wave_start + 9.58)
 	await _steer_to(360.0, mouse)
 	await _hold_fire(1.32, mouse)
-	_check(_combat._waves.wave_index == 5 and _combat._wave_label.text == "Wave 6 / 9",
+	_check(_combat._waves.wave_index == 5 and _combat._wave_label.text == "Wave 6 / 10",
 			"Starter pulses destroy Bastion during its next opening")
 	_check(_combat._range._pickups.size() == 1 and _combat._range._pickups[0].kind == RunState.Pickup.SHIELD,
 			"Wave five spawns exactly one shield-energy pickup on clear")
@@ -196,10 +210,11 @@ func _play_wraith_wave(mouse: bool) -> void:
 		_check(_combat.run.lives == 3, "Steering into the opening clears the sweep")
 		await _steer_to(360.0, mouse)
 	if mouse:
-		_combat.run.try_spend_missile()
+		_key(KEY_X, true)
+		_key(KEY_X, false)
 	var before := _combat.run.missile_charges
 	await _wait_for_wave(6)
-	_check(_combat._wave_label.text == "Wave 7 / 9" and _combat.run.score == 1900,
+	_check(_combat._wave_label.text == "Wave 7 / 10" and _combat.run.score == 1900,
 			"Both sweeps exit and award one wave clear")
 	_check(_combat._range._pickups.size() == 1 and _combat._range._pickups[0].kind == RunState.Pickup.MISSILE,
 			"Wave six launches exactly one charge")
@@ -261,10 +276,53 @@ func _play_mixed_waves(mouse: bool) -> void:
 	_check(_combat._range._pickups.any(func(p) -> bool: return p.kind == RunState.Pickup.SHIELD),
 			"The wave nine Rook releases shield energy")
 	await _wait_for_wave(9)
-	_check(_combat._wave_label.text == "Opening waves cleared" and _combat.run.lives == 3
-			and _combat.run.primary_tier == 1, "Starter pulses and steering clear the mixed waves without a hit")
+	_check(_combat._wave_label.text.contains("Iron Warden inbound") and _combat.run.lives == 3
+			and _combat.run.primary_tier == 1, "Starter loadout and steering clear the mixed waves without a hit")
 	_check(_combat._range._pickups.any(func(p) -> bool: return p.kind == RunState.Pickup.WEAPON),
 			"Wave nine releases its clear weapon pickup")
+
+
+func _play_warden(mouse: bool, survivor: int) -> void:
+	# Use the shallow path's inward aim and leave each marked lane before it fires.
+	await _steer_to(640.0, mouse)
+	await _until(_combat._waves._wave_started_at + 2.1)
+	var boss := _combat._warden
+	_check(boss != null, "Wave ten deployed the boss")
+	if boss == null:
+		return
+	var aims := [360.0, 144.0, 550.0, 640.0]
+	for target in [Boss.Part.PLASMA, Boss.Part.MISSILE, Boss.Part.SHIELD, Boss.Part.CORE]:
+		if target == survivor:
+			continue
+		for frame in 4200:
+			if boss.hp[target] == 0 or _combat.run.lives == 0:
+				break
+			var aim: float = aims[target]
+			var firing := true
+			if boss.hp[Boss.Part.PLASMA] > 0 and boss.beat in [Boss.Beat.PLASMA_WARNING, Boss.Beat.SWEEP]:
+				aim = 640
+				firing = false
+			elif boss.hp[Boss.Part.MISSILE] > 0 and (boss.beat == Boss.Beat.VOLLEY or
+					(boss.beat == Boss.Beat.MISSILE_WARNING and boss.elapsed > 0.65)):
+				if absf(aim - boss.missile_lane) < 65:
+					aim += -85 if aim > 360 else 85
+					firing = false
+			if absf(_combat._ship.position.x - aim) > 10:
+				_fire(false, mouse)
+				await _steer_to(aim, mouse)
+			_fire(firing, mouse)
+			await _tick()
+		_fire(false, mouse)
+		_check(boss.hp[target] == 0, "Could not destroy %s with mouse=%s" % [Boss.NAMES[target], mouse])
+	_check(boss.contacts == 0, "Both boss warnings provide a contact-free route")
+	_check(boss.survivors == [survivor], "Only the selected subsystem survives")
+	if boss.outcome != Boss.Outcome.OFFER:
+		return
+	(boss.results.get_child(1) as Button).pressed.emit()
+	_check(_combat._defeat_menu.visible and _combat._waves.wave_index == 10 and
+			_combat.run.pending_unlocks.has(Boss.MODULE_IDS[survivor]), "Victory confirms the chosen module")
+	print("Integrated clear: ", Boss.MODULE_IDS[survivor], " mouse=", mouse, " contacts=", boss.contacts,
+			" lives=", _combat.run.lives, " time=", _combat.run.elapsed_time, " score=", _combat.run.score)
 
 
 func _enemy(id: StringName) -> WaveDirector.LiveEnemy:

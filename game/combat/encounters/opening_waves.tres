@@ -493,11 +493,18 @@ clear_id = &"scouts_resolved"
 clear_reward_id = &"opening_weapon"
 clear_reward_position = Vector2(360, 610)
 
+[sub_resource type="Resource" id="Wave_warden"]
+script = ExtResource("9_3qt6c")
+id = &"iron_warden"
+iron_warden = true
+clear_id = &"scouts_resolved"
+
 [resource]
-resource_name = "Orbital Defense opening waves"
+resource_name = "Orbital Defense"
 script = ExtResource("7_8mohp")
+id = &"orbital_defense"
 enemies = Array[ExtResource("2_ysun3")]([SubResource("Resource_bhipb"), SubResource("Resource_f6djg"), SubResource("Enemy_relay"), SubResource("Enemy_bastion"), SubResource("Enemy_wraith")])
 routes = Array[ExtResource("6_udyve")]([SubResource("Resource_xuv68"), SubResource("Resource_m7luc"), SubResource("Resource_yi27x"), SubResource("Resource_jaxl4"), SubResource("Resource_qqcd4"), SubResource("Resource_i1v1f"), SubResource("Resource_trtvy"), SubResource("Resource_jwtof"), SubResource("Route_relay_left_escort"), SubResource("Route_relay_right_escort"), SubResource("Route_relay_hold"), SubResource("Route_bastion_hold"), SubResource("Route_left_sweep"), SubResource("Route_right_sweep")])
 rewards = Array[ExtResource("5_qgpvs")]([SubResource("Resource_q7ecd"), SubResource("Resource_eynue"), SubResource("Resource_tfblf"), SubResource("Reward_reflection"), SubResource("Reward_shield"), SubResource("Reward_charge"), SubResource("Reward_score")])
 clear_conditions = Array[ExtResource("1_nwkde")]([SubResource("Resource_i7g87"), SubResource("Resource_fcx6p"), SubResource("Resource_htptf"), SubResource("Clear_relay"), SubResource("Clear_bastion")])
-waves = Array[ExtResource("9_3qt6c")]([SubResource("Resource_wm01i"), SubResource("Resource_hqfg7"), SubResource("Resource_l24j4"), SubResource("Wave_relay"), SubResource("Wave_bastion"), SubResource("Wave_wraith"), SubResource("Wave_center_flanks"), SubResource("Wave_guarded_dives"), SubResource("Wave_offset_passes")])
+waves = Array[ExtResource("9_3qt6c")]([SubResource("Resource_wm01i"), SubResource("Resource_hqfg7"), SubResource("Resource_l24j4"), SubResource("Wave_relay"), SubResource("Wave_bastion"), SubResource("Wave_wraith"), SubResource("Wave_center_flanks"), SubResource("Wave_guarded_dives"), SubResource("Wave_offset_passes"), SubResource("Wave_warden")])
