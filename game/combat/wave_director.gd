@@ -4,7 +4,7 @@ const EncounterCatalog = preload("res://combat/encounters/encounter_catalog.gd")
 const Encounter = preload("res://combat/encounters/combat_encounter.gd")
 const Enemy = preload("res://combat/encounters/enemy_definition.gd")
 const Route = preload("res://combat/encounters/flight_route.gd")
-const Reward = preload("res://combat/encounters/pickup_reward.gd")
+const Reward = preload("res://combat/encounters/encounter_reward.gd")
 const Spawn = preload("res://combat/encounters/spawn_event.gd")
 const Drop = preload("res://combat/encounters/timed_drop.gd")
 const Clear = preload("res://combat/encounters/wave_clear.gd")
@@ -12,6 +12,7 @@ const RunState = preload("res://combat/run_state.gd")
 
 signal enemy_defeated(serial: int)
 signal pickup_spawned(kind: RunState.Pickup, position: Vector2)
+signal recovery_earned(unlock_id: StringName, display_name: String)
 signal wave_cleared(index: int)
 signal wave_changed(index: int, total: int)
 
@@ -19,6 +20,7 @@ signal wave_changed(index: int, total: int)
 class LiveEnemy:
 	var serial: int
 	var spawn: Spawn
+	var definition: Enemy
 	var route: Route
 	var radius: float
 	var health: int
@@ -27,17 +29,21 @@ class LiveEnemy:
 	var started_at: float
 	var previous_position: Vector2
 	var position: Vector2
+	var next_attack_at: float
+	var dive_contact := false
 
-	func _init(spawn_serial: int, event: Spawn, definition: Enemy,
+	func _init(spawn_serial: int, event: Spawn, enemy: Enemy,
 			flight: Route, carrier: bool, time: float) -> void:
 		serial = spawn_serial
 		spawn = event
+		definition = enemy
 		route = flight
-		radius = definition.radius
-		health = definition.health
-		max_health = definition.health
+		radius = enemy.radius
+		health = enemy.health
+		max_health = enemy.health
 		required = carrier
 		started_at = time
+		next_attack_at = time + event.attack_at_seconds
 		position = flight.points[0]
 		previous_position = position
 
@@ -87,7 +93,7 @@ func advance(time: float) -> void:
 	while _next_drop < _timed_drops.size() and _due(_timed_drops[_next_drop].at_seconds):
 		var drop := _timed_drops[_next_drop]
 		_next_drop += 1
-		_spawn_pickup(drop.reward_id, drop.position)
+		_award_reward(drop.reward_id, drop.position)
 
 	if wave_index == _encounter.waves.size():
 		return
@@ -119,7 +125,7 @@ func damage(enemy: LiveEnemy, amount: int) -> void:
 		live_enemies.erase(enemy)
 		enemy_defeated.emit(enemy.serial)
 		if not enemy.spawn.reward_id.is_empty():
-			_spawn_pickup(enemy.spawn.reward_id, enemy.position)
+			_award_reward(enemy.spawn.reward_id, enemy.position)
 
 
 func resolve_clear() -> void:
@@ -129,10 +135,13 @@ func resolve_clear() -> void:
 		return
 
 	var cleared_index := wave_index
+	var cleared_wave := _encounter.waves[cleared_index]
 	wave_index += 1
 	if wave_index < _encounter.waves.size():
 		_begin_wave()
 	wave_cleared.emit(cleared_index)
+	if not cleared_wave.clear_reward_id.is_empty():
+		_award_reward(cleared_wave.clear_reward_id, cleared_wave.clear_reward_position)
 	wave_changed.emit(wave_index, _encounter.waves.size())
 
 
@@ -150,6 +159,9 @@ func _due(seconds: float) -> bool:
 	return _time + RunState.TIME_EPSILON >= seconds
 
 
-func _spawn_pickup(reward_id: StringName, position: Vector2) -> void:
+func _award_reward(reward_id: StringName, position: Vector2) -> void:
 	var reward := _catalog.rewards[reward_id] as Reward
-	pickup_spawned.emit(reward.kind, position)
+	if reward.unlock_id.is_empty():
+		pickup_spawned.emit(reward.kind, position)
+	else:
+		recovery_earned.emit(reward.unlock_id, reward.unlock_name)

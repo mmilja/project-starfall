@@ -8,6 +8,7 @@ const WeaponRange = preload("res://combat/weapon_range.gd")
 const ActiveShield = preload("res://combat/active_shield.gd")
 const WaveDirector = preload("res://combat/wave_director.gd")
 const Encounter = preload("res://combat/encounters/combat_encounter.gd")
+const EnemyThreats = preload("res://combat/enemy_threats.gd")
 const DRILL_SCENE := "res://prototype/arena.tscn"
 const SECONDARY_FIRE := &"secondary_fire"
 const MISSILE_ANGLES := [-6.0, 0.0, 6.0]
@@ -50,12 +51,14 @@ class HostileBolt:
 
 var run := RunState.new()
 @export var encounter: Encounter
+@export var fixture_hazards := false
 
 @onready var _ship: Vanguard = %Vanguard
 @onready var _muzzle: Marker2D = %Vanguard/Muzzle
 @onready var _lives_label: Label = %Lives
 @onready var _wave_label: Label = %WaveStatus
 @onready var _loadout_label: Label = %Loadout
+@onready var _recovery_label: Label = %Recovery
 @onready var _shield_status: Label = %ShieldStatus
 @onready var _invulnerability_label: Label = %Invulnerable
 @onready var _defeat_menu: Control = %DefeatMenu
@@ -67,6 +70,7 @@ var _cannon := PulseCannon.new()
 var _waves: WaveDirector
 var _range: WeaponRange
 var _shield := ActiveShield.new(run)
+var _threats := EnemyThreats.new()
 var _missiles: Array[ProjectileStream.Shot] = []
 var _reflected: Array[ProjectileStream.Shot] = []
 var _secondary_held := false
@@ -96,6 +100,9 @@ func _ready() -> void:
 	_waves.enemy_defeated.connect(run.record_enemy_kill)
 	_waves.wave_cleared.connect(run.record_wave_clear)
 	_waves.wave_changed.connect(_show_wave)
+	_waves.recovery_earned.connect(run.record_recovery)
+	_threats.lane_fired.connect(_launch_lane)
+	_threats.dive_contact.connect(run.try_take_hit)
 	%DefeatReturnButton.pressed.connect(_return_to_drill)
 	_retry_button.pressed.connect(retry)
 	retry()
@@ -162,7 +169,10 @@ func _physics_process(delta: float) -> void:
 	_advance_bolts(delta, bounds, ship_position)
 	if run.lives > 0:
 		_range.advance_pickups(delta, bounds, _previous_ship_position, ship_position)
-		_launch_due_bolts()
+		if fixture_hazards:
+			_launch_due_bolts()
+		else:
+			_threats.advance(_waves.live_enemies, run.elapsed_time, _previous_ship_position, ship_position)
 	_previous_ship_position = ship_position
 	_show_damage_feedback()
 	_show_shield_feedback()
@@ -180,13 +190,18 @@ func _launch_missiles() -> void:
 func _launch_due_bolts() -> void:
 	var time := run.elapsed_time + RunState.TIME_EPSILON
 	if time >= _next_burst_at:
-		for offset in BOLT_X_OFFSETS:
-			var origin := BURST_ORIGIN + Vector2(offset, 0.0)
-			_bolts.append(HostileBolt.new(origin, Vector2.DOWN * BOLT_SPEED, BOLT_RADIUS, true))
+		_launch_lane(BURST_ORIGIN)
 		_next_burst_at += BURST_INTERVAL
 	if not _heavy_launched and time >= HEAVY_LAUNCH_TIME:
 		_bolts.append(HostileBolt.new(HEAVY_ORIGIN, Vector2.DOWN * HEAVY_SPEED, HEAVY_RADIUS, false))
 		_heavy_launched = true
+
+
+func _launch_lane(at: Vector2) -> void:
+	if run.lives > 0:
+		for offset in BOLT_X_OFFSETS:
+			var origin := at + Vector2(offset, 0.0)
+			_bolts.append(HostileBolt.new(origin, Vector2.DOWN * BOLT_SPEED, BOLT_RADIUS, true))
 
 
 func _advance_bolts(delta: float, bounds: Rect2, ship_position: Vector2) -> void:
@@ -228,7 +243,12 @@ func _show_lives(remaining: int) -> void:
 
 
 func _show_wave(index: int, total: int) -> void:
-	_wave_label.text = "Wave %d / %d" % [index + 1, total] if index < total else "Fixture cleared"
+	if not fixture_hazards:
+		_bolts.clear()
+	if index < total:
+		_wave_label.text = "Wave %d / %d" % [index + 1, total]
+	else:
+		_wave_label.text = "Fixture cleared" if fixture_hazards else "Opening waves cleared"
 
 
 func _show_loadout() -> void:
@@ -236,6 +256,8 @@ func _show_loadout() -> void:
 		run.primary_tier, RunState.MAX_PRIMARY_TIER, run.missile_charges, RunState.MAX_MISSILE_CHARGES,
 		roundi(run.shield_energy), run.score,
 	]
+	_recovery_label.visible = not run.pending_unlocks.is_empty()
+	_recovery_label.text = "Pending recovery\n" + "\n".join(run.pending_unlocks.values())
 
 
 func _show_damage_feedback() -> void:
@@ -277,14 +299,16 @@ func _return_to_drill() -> void:
 
 
 func _draw() -> void:
-	if run.lives > 0 and run.elapsed_time >= _next_burst_at - WARNING_SECONDS:
+	if run.lives > 0 and fixture_hazards and run.elapsed_time >= _next_burst_at - WARNING_SECONDS:
 		var width: float = 2.0 * (BOLT_X_OFFSETS.back() + BOLT_RADIUS)
 		var lane := Rect2(BURST_ORIGIN.x - width * 0.5, BURST_ORIGIN.y,
 				width, get_viewport_rect().size.y - BURST_ORIGIN.y)
 		draw_rect(lane, Color(BOLT_COLOR, 0.16))
 		draw_rect(lane.grow(-1.0), BOLT_COLOR, false, 2.0)
-	if run.lives > 0 and not _heavy_launched and run.elapsed_time >= HEAVY_LAUNCH_TIME - HEAVY_WARNING_SECONDS:
+	if run.lives > 0 and fixture_hazards and not _heavy_launched and run.elapsed_time >= HEAVY_LAUNCH_TIME - HEAVY_WARNING_SECONDS:
 		_draw_heavy_warning()
+	if run.lives > 0 and not fixture_hazards:
+		_threats.draw(self, _waves.live_enemies, run.elapsed_time, get_viewport_rect().end.y)
 	var shield_mode := _shield.mode()
 	if shield_mode != ActiveShield.Mode.OFF:
 		var color := REFLECT_COLOR if shield_mode == ActiveShield.Mode.REFLECT else SHIELD_COLOR

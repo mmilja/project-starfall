@@ -1,0 +1,262 @@
+[gd_resource type="Resource" script_class="CombatEncounter" format=3]
+
+[ext_resource type="Script" path="res://combat/encounters/wave_clear.gd" id="1_nwkde"]
+[ext_resource type="Script" path="res://combat/encounters/enemy_definition.gd" id="2_ysun3"]
+[ext_resource type="Texture2D" path="res://art/enemies/needle.png" id="3_wqwtv"]
+[ext_resource type="Texture2D" path="res://art/enemies/rook.png" id="4_vv4l7"]
+[ext_resource type="Script" path="res://combat/encounters/encounter_reward.gd" id="5_qgpvs"]
+[ext_resource type="Script" path="res://combat/encounters/flight_route.gd" id="6_udyve"]
+[ext_resource type="Script" path="res://combat/encounters/combat_encounter.gd" id="7_8mohp"]
+[ext_resource type="Script" path="res://combat/encounters/timed_drop.gd" id="8_hosav"]
+[ext_resource type="Script" path="res://combat/encounters/wave_definition.gd" id="9_3qt6c"]
+[ext_resource type="Script" path="res://combat/encounters/spawn_event.gd" id="10_a6da7"]
+
+[sub_resource type="Resource" id="Resource_i7g87"]
+resource_name = "scouts_resolved"
+script = ExtResource("1_nwkde")
+id = &"scouts_resolved"
+
+[sub_resource type="Resource" id="Resource_fcx6p"]
+resource_name = "rook_destroyed"
+script = ExtResource("1_nwkde")
+id = &"rook_destroyed"
+required_carriers = Array[StringName]([&"rook_carrier"])
+
+[sub_resource type="Resource" id="Resource_htptf"]
+resource_name = "needle_destroyed"
+script = ExtResource("1_nwkde")
+id = &"needle_destroyed"
+required_carriers = Array[StringName]([&"needle_carrier"])
+
+[sub_resource type="Resource" id="Resource_bhipb"]
+resource_name = "Needle"
+script = ExtResource("2_ysun3")
+id = &"needle"
+health = 2
+radius = 13.0
+behavior = 1
+sprite = ExtResource("3_wqwtv")
+sprite_size = 54.0
+
+[sub_resource type="Resource" id="Resource_f6djg"]
+resource_name = "Rook"
+script = ExtResource("2_ysun3")
+id = &"rook"
+health = 6
+radius = 25.0
+behavior = 2
+sprite = ExtResource("4_vv4l7")
+sprite_size = 67.0
+
+[sub_resource type="Resource" id="Resource_q7ecd"]
+resource_name = "opening_weapon"
+script = ExtResource("5_qgpvs")
+id = &"opening_weapon"
+
+[sub_resource type="Resource" id="Resource_eynue"]
+resource_name = "rook_recovery"
+script = ExtResource("5_qgpvs")
+id = &"rook_recovery"
+unlock_id = &"plasma_spreader"
+unlock_name = "Plasma Spreader"
+
+[sub_resource type="Resource" id="Resource_tfblf"]
+resource_name = "needle_recovery"
+script = ExtResource("5_qgpvs")
+id = &"needle_recovery"
+unlock_id = &"engine_accelerator"
+unlock_name = "Engine Accelerator"
+
+[sub_resource type="Resource" id="Resource_xuv68"]
+resource_name = "left_entry"
+script = ExtResource("6_udyve")
+id = &"left_entry"
+points = PackedVector2Array(286, -40, 286, 285, 268, 340, 188, 871, 148, 1010)
+travel_seconds = 16.0
+exits_on_completion = true
+
+[sub_resource type="Resource" id="Resource_m7luc"]
+resource_name = "right_entry"
+script = ExtResource("6_udyve")
+id = &"right_entry"
+points = PackedVector2Array(434, -40, 434, 285, 452, 340, 532, 871, 572, 1010)
+travel_seconds = 16.0
+exits_on_completion = true
+
+[sub_resource type="Resource" id="Resource_yi27x"]
+resource_name = "rook_patrol"
+script = ExtResource("6_udyve")
+id = &"rook_patrol"
+points = PackedVector2Array(275, -50, 275, 345, 275, 345, 275, 345, 275, 345, 260, -40)
+travel_seconds = 26.0
+exits_on_completion = true
+
+[sub_resource type="Resource" id="Resource_jaxl4"]
+resource_name = "rook_carrier_hold"
+script = ExtResource("6_udyve")
+id = &"rook_carrier_hold"
+points = PackedVector2Array(438, -45, 438, 335)
+travel_seconds = 3.2
+
+[sub_resource type="Resource" id="Resource_qqcd4"]
+resource_name = "needle_center_dive"
+script = ExtResource("6_udyve")
+id = &"needle_center_dive"
+points = PackedVector2Array(315, -40, 314, 275, 355, 345, 395, 875, 480, 1005)
+travel_seconds = 16.0
+exits_on_completion = true
+
+[sub_resource type="Resource" id="Resource_i1v1f"]
+resource_name = "needle_cross_right"
+script = ExtResource("6_udyve")
+id = &"needle_cross_right"
+points = PackedVector2Array(235, -45, 235, 325, 300, 545, 470, 870, 586, 655, 650, -40)
+travel_seconds = 15.0
+exits_on_completion = true
+
+[sub_resource type="Resource" id="Resource_trtvy"]
+resource_name = "needle_cross_left"
+script = ExtResource("6_udyve")
+id = &"needle_cross_left"
+points = PackedVector2Array(485, -45, 485, 325, 420, 545, 250, 870, 134, 655, 70, -40)
+travel_seconds = 15.0
+exits_on_completion = true
+
+[sub_resource type="Resource" id="Resource_jwtof"]
+resource_name = "needle_carrier_hold"
+script = ExtResource("6_udyve")
+id = &"needle_carrier_hold"
+points = PackedVector2Array(460, -45, 450, 310, 420, 500, 285, 872, 253, 600, 290, 310)
+travel_seconds = 15.0
+
+[sub_resource type="Resource" id="Resource_lb11p"]
+resource_name = "first_left"
+script = ExtResource("10_a6da7")
+id = &"first_left"
+at_seconds = 0.25
+enemy_id = &"needle"
+route_id = &"left_entry"
+attack_at_seconds = 8.0
+dive_seconds = 8.0
+
+[sub_resource type="Resource" id="Resource_4xw1m"]
+resource_name = "first_right"
+script = ExtResource("10_a6da7")
+id = &"first_right"
+at_seconds = 0.6
+enemy_id = &"needle"
+route_id = &"right_entry"
+attack_at_seconds = 8.0
+dive_seconds = 8.0
+
+[sub_resource type="Resource" id="Resource_07g7p"]
+resource_name = "second_right"
+script = ExtResource("10_a6da7")
+id = &"second_right"
+at_seconds = 11.0
+enemy_id = &"needle"
+route_id = &"right_entry"
+attack_at_seconds = 8.0
+dive_seconds = 8.0
+
+[sub_resource type="Resource" id="Resource_cejj5"]
+resource_name = "second_left"
+script = ExtResource("10_a6da7")
+id = &"second_left"
+at_seconds = 11.35
+enemy_id = &"needle"
+route_id = &"left_entry"
+attack_at_seconds = 8.0
+dive_seconds = 8.0
+
+[sub_resource type="Resource" id="Resource_wm01i"]
+resource_name = "scout_entries"
+script = ExtResource("9_3qt6c")
+id = &"scout_entries"
+spawns = Array[ExtResource("10_a6da7")]([SubResource("Resource_lb11p"), SubResource("Resource_4xw1m"), SubResource("Resource_07g7p"), SubResource("Resource_cejj5")])
+clear_id = &"scouts_resolved"
+clear_reward_id = &"opening_weapon"
+clear_reward_position = Vector2(360, 610)
+
+[sub_resource type="Resource" id="Resource_7yv22"]
+resource_name = "rook_escort"
+script = ExtResource("10_a6da7")
+id = &"rook_escort"
+at_seconds = 2.0
+enemy_id = &"rook"
+route_id = &"rook_patrol"
+attack_at_seconds = 6.1
+
+[sub_resource type="Resource" id="Resource_yn45d"]
+resource_name = "rook_carrier"
+script = ExtResource("10_a6da7")
+id = &"rook_carrier"
+at_seconds = 3.0
+enemy_id = &"rook"
+route_id = &"rook_carrier_hold"
+reward_id = &"rook_recovery"
+attack_at_seconds = 4.2
+
+[sub_resource type="Resource" id="Resource_ua47f"]
+resource_name = "center_diver"
+script = ExtResource("10_a6da7")
+id = &"center_diver"
+at_seconds = 7.0
+enemy_id = &"needle"
+route_id = &"needle_center_dive"
+attack_at_seconds = 8.0
+dive_seconds = 8.0
+
+[sub_resource type="Resource" id="Resource_hqfg7"]
+resource_name = "rook_lanes"
+script = ExtResource("9_3qt6c")
+id = &"rook_lanes"
+spawns = Array[ExtResource("10_a6da7")]([SubResource("Resource_7yv22"), SubResource("Resource_yn45d"), SubResource("Resource_ua47f")])
+clear_id = &"rook_destroyed"
+
+[sub_resource type="Resource" id="Resource_bkhur"]
+resource_name = "cross_right"
+script = ExtResource("10_a6da7")
+id = &"cross_right"
+at_seconds = 1.65
+enemy_id = &"needle"
+route_id = &"needle_cross_right"
+attack_at_seconds = 6.0
+dive_seconds = 6.0
+
+[sub_resource type="Resource" id="Resource_y1ufv"]
+resource_name = "cross_left"
+script = ExtResource("10_a6da7")
+id = &"cross_left"
+at_seconds = 5.3
+enemy_id = &"needle"
+route_id = &"needle_cross_left"
+attack_at_seconds = 6.0
+dive_seconds = 6.0
+
+[sub_resource type="Resource" id="Resource_vuupj"]
+resource_name = "needle_carrier"
+script = ExtResource("10_a6da7")
+id = &"needle_carrier"
+at_seconds = 9.0
+enemy_id = &"needle"
+route_id = &"needle_carrier_hold"
+reward_id = &"needle_recovery"
+attack_at_seconds = 6.0
+dive_seconds = 6.0
+
+[sub_resource type="Resource" id="Resource_l24j4"]
+resource_name = "staggered_dives"
+script = ExtResource("9_3qt6c")
+id = &"staggered_dives"
+spawns = Array[ExtResource("10_a6da7")]([SubResource("Resource_bkhur"), SubResource("Resource_y1ufv"), SubResource("Resource_vuupj")])
+clear_id = &"needle_destroyed"
+
+[resource]
+resource_name = "Orbital Defense opening waves"
+script = ExtResource("7_8mohp")
+enemies = Array[ExtResource("2_ysun3")]([SubResource("Resource_bhipb"), SubResource("Resource_f6djg")])
+routes = Array[ExtResource("6_udyve")]([SubResource("Resource_xuv68"), SubResource("Resource_m7luc"), SubResource("Resource_yi27x"), SubResource("Resource_jaxl4"), SubResource("Resource_qqcd4"), SubResource("Resource_i1v1f"), SubResource("Resource_trtvy"), SubResource("Resource_jwtof")])
+rewards = Array[ExtResource("5_qgpvs")]([SubResource("Resource_q7ecd"), SubResource("Resource_eynue"), SubResource("Resource_tfblf")])
+clear_conditions = Array[ExtResource("1_nwkde")]([SubResource("Resource_i7g87"), SubResource("Resource_fcx6p"), SubResource("Resource_htptf")])
+waves = Array[ExtResource("9_3qt6c")]([SubResource("Resource_wm01i"), SubResource("Resource_hqfg7"), SubResource("Resource_l24j4")])

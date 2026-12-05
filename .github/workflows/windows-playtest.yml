@@ -11,6 +11,7 @@ on:
       - 'tools/combat_weapons_smoke.gd'
       - 'tools/combat_shield_smoke.gd'
       - 'tools/combat_wave_smoke.gd'
+      - 'tools/combat_opening_waves_smoke.gd'
   workflow_dispatch:
 
 permissions:
@@ -102,6 +103,13 @@ jobs:
           $waveScript = (Resolve-Path tools/combat_wave_smoke.gd).Path
           & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $waveScript
           if ($LASTEXITCODE -ne 0) { throw "The wave director checks failed" }
+
+      - name: Clear the opening waves with both steering inputs on Windows
+        shell: pwsh
+        run: |
+          $openingScript = (Resolve-Path tools/combat_opening_waves_smoke.gd).Path
+          & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $openingScript
+          if ($LASTEXITCODE -ne 0) { throw "The opening wave checks failed" }
 
       - uses: actions/upload-artifact@v4
         with:

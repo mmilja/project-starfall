@@ -3,6 +3,7 @@ extends RefCounted
 const RunState = preload("res://combat/run_state.gd")
 const Vanguard = preload("res://prototype/vanguard.gd")
 const WaveDirector = preload("res://combat/wave_director.gd")
+const Enemy = preload("res://combat/encounters/enemy_definition.gd")
 
 const TARGET_COLOR := Color("a2b3c9")
 const CARRIER_COLOR := Color("f6d489")
@@ -68,18 +69,36 @@ func _add_pickup(kind: RunState.Pickup, position: Vector2) -> void:
 
 func draw(canvas: Node2D) -> void:
 	for enemy in _director.live_enemies:
-		var color := CARRIER_COLOR if enemy.required else TARGET_COLOR
-		canvas.draw_circle(enemy.position, enemy.radius, color, false, 2.0, true)
-		var fraction := float(enemy.health) / enemy.max_health
-		var left := enemy.position - Vector2(enemy.radius * 0.5, 0.0)
-		canvas.draw_line(left, left + Vector2(enemy.radius * fraction, 0.0), color, 3.0, true)
-		if enemy.required:
-			canvas.draw_string(ThemeDB.fallback_font,
-					enemy.position + Vector2(-60, -enemy.radius - 6),
-					"Carrier", HORIZONTAL_ALIGNMENT_CENTER, 120, 19, color)
+		_draw_enemy(canvas, enemy)
 	for pickup in _pickups:
 		var color: Color = PICKUP_COLORS[pickup.kind]
 		canvas.draw_circle(pickup.position, PICKUP_RADIUS, Color("223141"), true, -1.0, true)
 		canvas.draw_circle(pickup.position, PICKUP_RADIUS, color, false, 2.0, true)
 		canvas.draw_string(ThemeDB.fallback_font, pickup.position + Vector2(-12, 6),
 				PICKUP_MARKS[pickup.kind], HORIZONTAL_ALIGNMENT_CENTER, 24, 17, color)
+
+
+func _draw_enemy(canvas: Node2D, enemy: WaveDirector.LiveEnemy) -> void:
+	var color := CARRIER_COLOR if enemy.required else TARGET_COLOR
+	var edge := enemy.radius
+	var bar_offset := 0.0
+	if enemy.definition.sprite != null:
+		var size := Vector2.ONE * enemy.definition.sprite_size
+		var heading := enemy.position - enemy.previous_position
+		var angle := 0.0
+		if enemy.definition.behavior == Enemy.Behavior.NEEDLE and not heading.is_zero_approx():
+			angle = Vector2.DOWN.angle_to(heading)
+		canvas.draw_set_transform(enemy.position, angle)
+		canvas.draw_texture_rect(enemy.definition.sprite, Rect2(-size * 0.5, size), false)
+		canvas.draw_set_transform(Vector2.ZERO)
+		edge = size.y * 0.5
+		bar_offset = edge + 4.0
+	else:
+		canvas.draw_circle(enemy.position, enemy.radius, color, false, 2.0, true)
+	if enemy.required or enemy.health < enemy.max_health or enemy.definition.sprite == null:
+		var fraction := float(enemy.health) / enemy.max_health
+		var left := enemy.position + Vector2(-enemy.radius * 0.5, bar_offset)
+		canvas.draw_line(left, left + Vector2(enemy.radius * fraction, 0.0), color, 3.0, true)
+	if enemy.required:
+		canvas.draw_string(ThemeDB.fallback_font, enemy.position + Vector2(-60, -edge - 6),
+				"Carrier", HORIZONTAL_ALIGNMENT_CENTER, 120, 19, color)

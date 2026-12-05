@@ -1,6 +1,11 @@
 class_name EnemyDefinition
 extends Resource
 
+enum Behavior { TARGET, NEEDLE, ROOK }
+
 @export var id: StringName
 @export_range(1, 200, 1, "or_greater") var health := 3
 @export_range(1.0, 100.0, 1.0, "or_greater") var radius := 18.0
+@export var behavior: Behavior = Behavior.TARGET
+@export var sprite: Texture2D
+@export_range(1.0, 150.0, 1.0, "or_greater") var sprite_size := 51.0
