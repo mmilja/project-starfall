@@ -33,8 +33,8 @@ func _verify() -> void:
 		return
 	_check(not paused and combat.run.lives == 3, "Combat starts unpaused with three lives")
 	_check(combat._ship.position == CENTER and is_zero_approx(combat._ship.rotation), "Combat starts centered and aiming up")
-	_check(combat.scene_file_path == COMBAT and not combat.fixture_hazards and combat.encounter.waves.size() == 3,
-			"The Combat run menu opens the three authored waves")
+	_check(combat.scene_file_path == COMBAT and not combat.fixture_hazards and combat.encounter.waves.size() == 5,
+			"The Combat run menu opens the five authored waves")
 	if change_scene_to_file(FIXTURE) != OK:
 		_fail("The damage fixture failed to load")
 		return

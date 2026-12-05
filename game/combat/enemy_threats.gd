@@ -11,8 +11,12 @@ const ROOK_LANE_HALF_WIDTH := 14.0
 const ROOK_COLOR := Color("ff926b")
 const NEEDLE_WARNING := 0.85
 const NEEDLE_COLOR := Color("ef99fa")
+const HEAVY_RADIUS := 13.0
+const HEAVY_COLOR := Color("ef99fa")
+const BASTION_WARNING := 0.95
 
 signal lane_fired(at: Vector2)
+signal heavy_fired(at: Vector2)
 signal dive_contact
 
 
@@ -32,6 +36,12 @@ func advance(enemies: Array[WaveDirector.LiveEnemy], time: float, ship_from: Vec
 					if closest.length_squared() <= radius * radius:
 						enemy.dive_contact = true
 						dive_contact.emit()
+			Enemy.Behavior.BASTION:
+				if time + RunState.TIME_EPSILON >= enemy.next_attack_at:
+					enemy.next_attack_at += enemy.spawn.attack_interval_seconds
+					if enemy.position.y >= 0.0:
+						enemy.core_open_until = time + enemy.spawn.core_open_seconds
+						heavy_fired.emit(enemy.position + Vector2(0, enemy.radius))
 
 
 func draw(canvas: Node2D, enemies: Array[WaveDirector.LiveEnemy], time: float, field_bottom: float) -> void:
@@ -49,6 +59,16 @@ func draw(canvas: Node2D, enemies: Array[WaveDirector.LiveEnemy], time: float, f
 			Enemy.Behavior.NEEDLE:
 				if until_attack <= NEEDLE_WARNING:
 					_draw_dive_warning(canvas, enemy)
+			Enemy.Behavior.BASTION:
+				if until_attack <= BASTION_WARNING and enemy.position.y >= 0.0:
+					draw_heavy_warning(canvas, enemy.position + Vector2(0, enemy.radius), field_bottom)
+
+
+func draw_heavy_warning(canvas: Node2D, origin: Vector2, field_bottom: float) -> void:
+	for x in [origin.x - HEAVY_RADIUS, origin.x + HEAVY_RADIUS]:
+		canvas.draw_dashed_line(Vector2(x, origin.y), Vector2(x, field_bottom), HEAVY_COLOR, 2.0, 9.0, true, true)
+	canvas.draw_string(ThemeDB.fallback_font, origin + Vector2(-85, 55), "Unblockable",
+			HORIZONTAL_ALIGNMENT_CENTER, 170, 20, HEAVY_COLOR)
 
 
 func _draw_dive_warning(canvas: Node2D, enemy: WaveDirector.LiveEnemy) -> void:

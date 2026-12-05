@@ -2,8 +2,10 @@ extends SceneTree
 
 const Sortie = preload("res://combat/sortie.gd")
 const RunState = preload("res://combat/run_state.gd")
+const WaveDirector = preload("res://combat/wave_director.gd")
 const PLASMA := &"plasma_spreader"
 const ACCELERATOR := &"engine_accelerator"
+const REFLECTION_LENS := &"reflection_lens"
 
 var _combat: Sortie
 var _failures: PackedStringArray
@@ -35,7 +37,7 @@ func _verify() -> void:
 	for failure in _failures:
 		printerr(failure)
 	if _failures.is_empty():
-		print("Opening waves, both steering inputs, authored attacks, required carriers, and pending recovery passed.")
+		print("Five waves, both steering inputs, authored attacks, required carriers, pickups, and pending recovery passed.")
 	quit(int(not _failures.is_empty()))
 
 
@@ -77,14 +79,93 @@ func _play_opening(mouse: bool) -> void:
 		_check(carrier.required and carrier.position == Vector2(290, 310), "The Needle carrier holds a reachable endpoint")
 	await _steer_to(116.0, mouse)
 	await _hold_fire(1.0, mouse)
-	_check(_combat._waves.wave_index == 3 and _combat._wave_label.text == "Opening waves cleared",
-			input + " can defeat the Needle carrier and clear wave three")
+	_check(_combat._waves.wave_index == 3 and _combat._wave_label.text == "Wave 4 / 5",
+			input + " can defeat the Needle carrier and advance to wave four")
 	_check(_combat.run.pending_unlocks.keys() == [PLASMA, ACCELERATOR] and _combat.run.score == 950,
 			input + " earns one pending recovery per carrier and one clear per wave")
-	_check(_combat.run.lives == 3, input + " can take the tested safe route without losing a life")
+	await _play_relay_wave(mouse)
+	await _play_bastion_wave(mouse)
+	_check(_combat.run.lives == 3, input + " can clear all five waves without losing a life")
+	_check(_combat.run.pending_unlocks.keys() == [PLASMA, ACCELERATOR, REFLECTION_LENS] and _combat.run.score == 1650,
+			input + " earns three recoveries and one clear per wave")
 	print("%s cleared the opening waves. Lives %d, score %d, recoveries %s." % [
 		input, _combat.run.lives, _combat.run.score, _combat.run.pending_unlocks.values(),
 	])
+
+
+func _play_relay_wave(mouse: bool) -> void:
+	var wave_start := _combat.run.elapsed_time
+	await _until(wave_start + 2.5)
+	var left_rook := _enemy(&"relay_left_rook")
+	var right_rook := _enemy(&"relay_right_rook")
+	var relay := _enemy(&"relay_carrier")
+	if left_rook == null or right_rook == null or relay == null:
+		_check(false, "The Relay carrier and its two escorts enter wave four")
+		return
+	_check(_combat._waves.protecting_relay(left_rook) == null, "The formation enters exposed")
+	await _until(wave_start + 5.2)
+	_check(_combat._waves.protecting_relay(left_rook) == relay and
+			_combat._waves.protecting_relay(right_rook) == relay and _combat._waves.protecting_relay(relay) == null,
+			"The Relay protects both authored escorts while remaining exposed")
+	await _steer_to(165.0, mouse)
+	await _hold_fire(1.0, mouse)
+	_check(left_rook.health == left_rook.max_health, "Primary pulses cannot damage an actively protected escort")
+	await _steer_to(575.0, mouse)
+	if not mouse:
+		await _until(wave_start + 12.35)
+		_check(_combat._waves.protecting_relay(left_rook) == null and _combat._waves.live_enemies.has(relay),
+				"Escort protection expires on schedule while the Relay carrier is still alive")
+	await _hold_fire(1.45, mouse)
+	_check(not _combat._waves.live_enemies.has(relay) and _combat.run.pending_unlocks.has(REFLECTION_LENS),
+			"The required Relay can be destroyed with primary fire and awards the Reflection Lens")
+	_check(_combat._waves.protecting_relay(left_rook) == null and _combat._waves.protecting_relay(right_rook) == null,
+			"Both escorts lose their protection when the Relay falls")
+	if not mouse:
+		await _until(wave_start + 14.45)
+	await _steer_to(360.0, mouse)
+	await _wait_for_wave(4)
+
+
+func _play_bastion_wave(mouse: bool) -> void:
+	var wave_start := _combat.run.elapsed_time
+	_combat.run.primary_tier = 1
+	_combat.run.loadout_changed.emit()
+	await _until(wave_start + 2.95)
+	var bastion := _enemy(&"bastion")
+	if bastion == null:
+		_check(false, "Bastion enters wave five and holds the center lane")
+		return
+	await _hold_fire(0.75, mouse)
+	_check(bastion.health == bastion.max_health and not _combat._waves.core_is_open(bastion),
+			"Starter pulses hit Bastion's closed armor without damaging the core")
+	await _steer_to(426.0, mouse)
+	await _until(wave_start + 4.12)
+	_check(_combat._waves.core_is_open(bastion) and _combat._bolts.any(func(bolt: Sortie.HostileBolt) -> bool:
+		return not bolt.shieldable and is_equal_approx(bolt.position.x, 360.0)),
+			"Bastion fires a heavy center-lane shot and then opens its core")
+	await _until(wave_start + 7.0)
+	_check(not _combat._waves.core_is_open(bastion), "Bastion closes its core between attacks")
+	await _until(wave_start + 9.58)
+	await _steer_to(360.0, mouse)
+	await _hold_fire(1.32, mouse)
+	_check(_combat._waves.wave_index == 5 and _combat._wave_label.text == "Opening waves cleared",
+			"Starter pulses destroy Bastion during its next opening")
+	_check(_combat._range._pickups.size() == 1 and _combat._range._pickups[0].kind == RunState.Pickup.SHIELD,
+			"Wave five spawns exactly one shield-energy pickup on clear")
+	_key(KEY_SHIFT, true)
+	await _until(_combat.run.elapsed_time + 0.78)
+	_key(KEY_SHIFT, false)
+	var shield_before := _combat.run.shield_energy
+	await _until(_combat.run.elapsed_time + 0.75)
+	_check(is_equal_approx(_combat.run.shield_energy, minf(shield_before + RunState.SHIELD_PICKUP_ENERGY, 100.0)),
+			"The scripted pickup restores shield energy when it reaches the player")
+
+
+func _enemy(id: StringName) -> WaveDirector.LiveEnemy:
+	for enemy in _combat._waves.live_enemies:
+		if enemy.spawn.id == id:
+			return enemy
+	return null
 
 
 func _verify_needle_contact() -> void:

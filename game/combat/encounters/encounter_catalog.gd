@@ -98,11 +98,8 @@ func _validate_wave(wave: Wave) -> void:
 		if not spawn.reward_id.is_empty() and not rewards.has(spawn.reward_id):
 			errors.append("Spawn '%s' references unknown reward '%s'." % [spawn.id, spawn.reward_id])
 		var enemy := enemies.get(spawn.enemy_id) as Enemy
-		if enemy != null and enemy.behavior != Enemy.Behavior.TARGET:
-			if not _valid_time(spawn.attack_at_seconds) or not _valid_time(spawn.dive_seconds):
-				errors.append("Spawn '%s' has an invalid attack time." % spawn.id)
-			elif enemy.behavior == Enemy.Behavior.NEEDLE and spawn.dive_seconds <= 0.0:
-				errors.append("Needle spawn '%s' needs a positive dive duration." % spawn.id)
+		if enemy != null:
+			_validate_behavior(spawn, enemy.behavior, spawns)
 
 	var clear := clears.get(wave.clear_id) as Clear
 	if clear == null:
@@ -129,6 +126,31 @@ func _validate_wave(wave: Wave) -> void:
 			errors.append("Required carrier '%s' cannot use an exiting route." % carrier_id)
 		elif not Rect2(Vector2.ZERO, Arena.FIELD_SIZE).has_point(route.points[-1]):
 			errors.append("Required carrier '%s' needs to finish inside the playfield." % carrier_id)
+
+
+func _validate_behavior(spawn: Spawn, behavior: Enemy.Behavior, spawns: Dictionary[StringName, Resource]) -> void:
+	match behavior:
+		Enemy.Behavior.NEEDLE:
+			if not _valid_time(spawn.attack_at_seconds) or not _valid_time(spawn.dive_seconds) or spawn.dive_seconds <= 0.0:
+				errors.append("Needle spawn '%s' needs a valid attack time and positive dive duration." % spawn.id)
+		Enemy.Behavior.ROOK:
+			if not _valid_time(spawn.attack_at_seconds):
+				errors.append("Rook spawn '%s' needs a valid attack time." % spawn.id)
+		Enemy.Behavior.RELAY:
+			if not _valid_time(spawn.protection_starts_at_seconds) or not _valid_time(spawn.protection_seconds) or spawn.protection_seconds <= 0.0:
+				errors.append("Relay spawn '%s' needs a valid protection window." % spawn.id)
+			if spawn.protected_spawn_ids.is_empty():
+				errors.append("Relay spawn '%s' needs at least one protection target." % spawn.id)
+			var seen: Dictionary[StringName, bool] = {}
+			for target_id in spawn.protected_spawn_ids:
+				var target := spawns.get(target_id) as Spawn
+				var definition := enemies.get(target.enemy_id) as Enemy if target != null else null
+				if definition == null or definition.behavior == Enemy.Behavior.RELAY or seen.has(target_id):
+					errors.append("Relay spawn '%s' has an invalid protection target '%s'." % [spawn.id, target_id])
+				seen[target_id] = true
+		Enemy.Behavior.BASTION:
+			if not _valid_time(spawn.attack_at_seconds) or not _valid_time(spawn.attack_interval_seconds) or not _valid_time(spawn.core_open_seconds) or spawn.core_open_seconds <= 0.0 or spawn.core_open_seconds >= spawn.attack_interval_seconds:
+				errors.append("Bastion spawn '%s' needs a valid attack time and a core opening shorter than its interval." % spawn.id)
 
 
 func _valid_time(seconds: float) -> bool:

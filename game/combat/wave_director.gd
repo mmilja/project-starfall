@@ -31,6 +31,7 @@ class LiveEnemy:
 	var position: Vector2
 	var next_attack_at: float
 	var dive_contact := false
+	var core_open_until := 0.0
 
 	func _init(spawn_serial: int, event: Spawn, enemy: Enemy,
 			flight: Route, carrier: bool, time: float) -> void:
@@ -120,12 +121,28 @@ func advance(time: float) -> void:
 func damage(enemy: LiveEnemy, amount: int) -> void:
 	if not live_enemies.has(enemy) or amount <= 0:
 		return
+	if protecting_relay(enemy) != null or (enemy.definition.behavior == Enemy.Behavior.BASTION and not core_is_open(enemy)):
+		return
 	enemy.health = maxi(0, enemy.health - amount)
 	if enemy.health == 0:
 		live_enemies.erase(enemy)
 		enemy_defeated.emit(enemy.serial)
 		if not enemy.spawn.reward_id.is_empty():
 			_award_reward(enemy.spawn.reward_id, enemy.position)
+
+
+func protecting_relay(enemy: LiveEnemy) -> LiveEnemy:
+	for relay in live_enemies:
+		if relay.definition.behavior != Enemy.Behavior.RELAY or not relay.spawn.protected_spawn_ids.has(enemy.spawn.id):
+			continue
+		var start := relay.started_at + relay.spawn.protection_starts_at_seconds
+		if _due(start) and not _due(start + relay.spawn.protection_seconds):
+			return relay
+	return null
+
+
+func core_is_open(enemy: LiveEnemy) -> bool:
+	return not _due(enemy.core_open_until)
 
 
 func resolve_clear() -> void:
