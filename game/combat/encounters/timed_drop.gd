@@ -1,0 +1,6 @@
+class_name TimedDrop
+extends Resource
+
+@export_range(0.0, 120.0, 0.05, "or_greater") var at_seconds := 0.0
+@export var reward_id: StringName
+@export var position := Vector2.ZERO

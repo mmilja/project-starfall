@@ -81,7 +81,8 @@ func _verify() -> void:
 	await _until(0.1)
 	_check(_combat.run.primary_tier == 1 and _combat.run.missile_charges == 2
 			and _combat.run.shield_energy == 100.0 and _combat.run.score == 0, "Retry resets all temporary resources and score")
-	_check(_combat._missiles.is_empty() and _combat._range._next_pickup == 0, "Retry clears shots, held secondary input, and the pickup schedule")
+	_check(_combat._missiles.is_empty() and _combat._range._pickups.is_empty(),
+			"Retry clears shots, held secondary input, and the pickup schedule")
 	_key(KEY_X, false)
 	_key(KEY_X, true)
 	_key(KEY_X, false)

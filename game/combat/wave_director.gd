@@ -1,0 +1,155 @@
+extends RefCounted
+
+const EncounterCatalog = preload("res://combat/encounters/encounter_catalog.gd")
+const Encounter = preload("res://combat/encounters/combat_encounter.gd")
+const Enemy = preload("res://combat/encounters/enemy_definition.gd")
+const Route = preload("res://combat/encounters/flight_route.gd")
+const Reward = preload("res://combat/encounters/pickup_reward.gd")
+const Spawn = preload("res://combat/encounters/spawn_event.gd")
+const Drop = preload("res://combat/encounters/timed_drop.gd")
+const Clear = preload("res://combat/encounters/wave_clear.gd")
+const RunState = preload("res://combat/run_state.gd")
+
+signal enemy_defeated(serial: int)
+signal pickup_spawned(kind: RunState.Pickup, position: Vector2)
+signal wave_cleared(index: int)
+signal wave_changed(index: int, total: int)
+
+
+class LiveEnemy:
+	var serial: int
+	var spawn: Spawn
+	var route: Route
+	var radius: float
+	var health: int
+	var max_health: int
+	var required: bool
+	var started_at: float
+	var previous_position: Vector2
+	var position: Vector2
+
+	func _init(spawn_serial: int, event: Spawn, definition: Enemy,
+			flight: Route, carrier: bool, time: float) -> void:
+		serial = spawn_serial
+		spawn = event
+		route = flight
+		radius = definition.radius
+		health = definition.health
+		max_health = definition.health
+		required = carrier
+		started_at = time
+		position = flight.points[0]
+		previous_position = position
+
+
+var live_enemies: Array[LiveEnemy] = []
+var validation_errors := PackedStringArray()
+var wave_index := 0
+
+var _encounter: Encounter
+var _catalog: EncounterCatalog
+var _time := 0.0
+var _wave_started_at := 0.0
+var _next_serial := 0
+var _next_spawn := 0
+var _next_drop := 0
+var _spawns: Array[Spawn] = []
+var _timed_drops: Array[Drop] = []
+var _clear: Clear
+
+
+func _init(encounter: Encounter) -> void:
+	_encounter = encounter
+	_catalog = EncounterCatalog.new(encounter)
+	validation_errors = _catalog.errors
+	if validation_errors.is_empty():
+		_timed_drops = encounter.timed_drops.duplicate()
+		_timed_drops.sort_custom(func(a: Drop, b: Drop) -> bool:
+			return a.at_seconds < b.at_seconds or (a.at_seconds == b.at_seconds and a.reward_id < b.reward_id))
+
+
+func reset() -> void:
+	if not validation_errors.is_empty():
+		return
+	live_enemies.clear()
+	wave_index = 0
+	_time = 0.0
+	_next_serial = 0
+	_next_drop = 0
+	_begin_wave()
+	wave_changed.emit(wave_index, _encounter.waves.size())
+
+
+func advance(time: float) -> void:
+	if not validation_errors.is_empty():
+		return
+	_time = time
+	while _next_drop < _timed_drops.size() and _due(_timed_drops[_next_drop].at_seconds):
+		var drop := _timed_drops[_next_drop]
+		_next_drop += 1
+		_spawn_pickup(drop.reward_id, drop.position)
+
+	if wave_index == _encounter.waves.size():
+		return
+	while _next_spawn < _spawns.size() and _due(_wave_started_at + _spawns[_next_spawn].at_seconds):
+		var spawn := _spawns[_next_spawn]
+		_next_spawn += 1
+		var definition := _catalog.enemies[spawn.enemy_id] as Enemy
+		var route := _catalog.routes[spawn.route_id] as Route
+		var carrier := _clear.required_carriers.has(spawn.id)
+		live_enemies.append(LiveEnemy.new(_next_serial, spawn, definition, route, carrier,
+				_wave_started_at + spawn.at_seconds))
+		_next_serial += 1
+
+	for index in range(live_enemies.size() - 1, -1, -1):
+		var enemy := live_enemies[index]
+		var age := _time - enemy.started_at
+		if enemy.route.exits_on_completion and not enemy.required and age + RunState.TIME_EPSILON >= enemy.route.travel_seconds:
+			live_enemies.remove_at(index)
+		else:
+			enemy.previous_position = enemy.position
+			enemy.position = enemy.route.position_at(age)
+
+
+func damage(enemy: LiveEnemy, amount: int) -> void:
+	if not live_enemies.has(enemy) or amount <= 0:
+		return
+	enemy.health = maxi(0, enemy.health - amount)
+	if enemy.health == 0:
+		live_enemies.erase(enemy)
+		enemy_defeated.emit(enemy.serial)
+		if not enemy.spawn.reward_id.is_empty():
+			_spawn_pickup(enemy.spawn.reward_id, enemy.position)
+
+
+func resolve_clear() -> void:
+	if not validation_errors.is_empty() or wave_index >= _encounter.waves.size():
+		return
+	if _next_spawn < _spawns.size() or not live_enemies.is_empty():
+		return
+
+	var cleared_index := wave_index
+	wave_index += 1
+	if wave_index < _encounter.waves.size():
+		_begin_wave()
+	wave_cleared.emit(cleared_index)
+	wave_changed.emit(wave_index, _encounter.waves.size())
+
+
+func _begin_wave() -> void:
+	var wave := _encounter.waves[wave_index]
+	_wave_started_at = _time
+	_next_spawn = 0
+	_clear = _catalog.clears[wave.clear_id] as Clear
+	_spawns = wave.spawns.duplicate()
+	_spawns.sort_custom(func(a: Spawn, b: Spawn) -> bool:
+		return a.at_seconds < b.at_seconds or (a.at_seconds == b.at_seconds and a.id < b.id))
+
+
+func _due(seconds: float) -> bool:
+	return _time + RunState.TIME_EPSILON >= seconds
+
+
+func _spawn_pickup(reward_id: StringName, position: Vector2) -> void:
+	var reward := _catalog.rewards[reward_id] as Reward
+	pickup_spawned.emit(reward.kind, position)

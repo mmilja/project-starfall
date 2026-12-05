@@ -6,6 +6,8 @@ const ProjectileStream = preload("res://shared/projectile_stream.gd")
 const RunState = preload("res://combat/run_state.gd")
 const WeaponRange = preload("res://combat/weapon_range.gd")
 const ActiveShield = preload("res://combat/active_shield.gd")
+const WaveDirector = preload("res://combat/wave_director.gd")
+const Encounter = preload("res://combat/encounters/combat_encounter.gd")
 const DRILL_SCENE := "res://prototype/arena.tscn"
 const SECONDARY_FIRE := &"secondary_fire"
 const MISSILE_ANGLES := [-6.0, 0.0, 6.0]
@@ -47,10 +49,12 @@ class HostileBolt:
 
 
 var run := RunState.new()
+@export var encounter: Encounter
 
 @onready var _ship: Vanguard = %Vanguard
 @onready var _muzzle: Marker2D = %Vanguard/Muzzle
 @onready var _lives_label: Label = %Lives
+@onready var _wave_label: Label = %WaveStatus
 @onready var _loadout_label: Label = %Loadout
 @onready var _shield_status: Label = %ShieldStatus
 @onready var _invulnerability_label: Label = %Invulnerable
@@ -60,7 +64,8 @@ var run := RunState.new()
 @onready var _retry_button: Button = %RetryButton
 
 var _cannon := PulseCannon.new()
-var _range := WeaponRange.new(run)
+var _waves: WaveDirector
+var _range: WeaponRange
 var _shield := ActiveShield.new(run)
 var _missiles: Array[ProjectileStream.Shot] = []
 var _reflected: Array[ProjectileStream.Shot] = []
@@ -72,10 +77,25 @@ var _heavy_launched := false
 
 
 func _ready() -> void:
+	_waves = WaveDirector.new(encounter)
+	_range = WeaponRange.new(run, _waves)
+	_return_button.pressed.connect(_return_to_drill)
+	if not _waves.validation_errors.is_empty():
+		for error in _waves.validation_errors:
+			push_error(error)
+		_wave_label.text = "Encounter unavailable"
+		set_physics_process(false)
+		set_process_unhandled_input(false)
+		_ship.set_physics_process(false)
+		_ship.set_process_input(false)
+		return
+
 	run.lives_changed.connect(_show_lives)
 	run.loadout_changed.connect(_show_loadout)
 	run.defeated.connect(_show_defeat)
-	_return_button.pressed.connect(_return_to_drill)
+	_waves.enemy_defeated.connect(run.record_enemy_kill)
+	_waves.wave_cleared.connect(run.record_wave_clear)
+	_waves.wave_changed.connect(_show_wave)
 	%DefeatReturnButton.pressed.connect(_return_to_drill)
 	_retry_button.pressed.connect(retry)
 	retry()
@@ -98,6 +118,7 @@ func retry() -> void:
 	_ship.set_process_input(true)
 	_previous_ship_position = to_local(_ship.global_position)
 	run.reset()
+	_waves.reset()
 	_show_damage_feedback()
 	_show_shield_feedback()
 	_defeat_menu.hide()
@@ -128,6 +149,7 @@ func _physics_process(delta: float) -> void:
 	_shield.set_held(Input.is_action_pressed(ActiveShield.ACTION))
 	run.advance(delta)
 	_shield.advance(delta)
+	_waves.advance(run.elapsed_time)
 	if not Input.is_action_pressed(SECONDARY_FIRE):
 		_secondary_held = false
 	var bounds := get_viewport_rect().grow(WeaponRange.PICKUP_RADIUS)
@@ -136,6 +158,7 @@ func _physics_process(delta: float) -> void:
 	_cannon.advance(delta, muzzle, bounds, _range.hit_target.bind(1), run.primary_tier)
 	ProjectileStream.advance(_missiles, MISSILE_SPEED * delta, bounds, _range.hit_target.bind(MISSILE_DAMAGE))
 	ProjectileStream.advance(_reflected, BOLT_SPEED * delta, bounds, _range.hit_target.bind(REFLECT_DAMAGE))
+	_waves.resolve_clear()
 	_advance_bolts(delta, bounds, ship_position)
 	if run.lives > 0:
 		_range.advance_pickups(delta, bounds, _previous_ship_position, ship_position)
@@ -202,6 +225,10 @@ func _shield_contact_fraction(from: Vector2, to: Vector2, radius: float) -> floa
 
 func _show_lives(remaining: int) -> void:
 	_lives_label.text = "Lives %d / %d" % [remaining, RunState.STARTING_LIVES]
+
+
+func _show_wave(index: int, total: int) -> void:
+	_wave_label.text = "Wave %d / %d" % [index + 1, total] if index < total else "Fixture cleared"
 
 
 func _show_loadout() -> void:
