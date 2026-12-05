@@ -55,3 +55,18 @@ Press **R** or choose **Retry** after defeat to start a fresh run. **Movement dr
 | [Concept images](art/concepts/) | Original standalone ship, material and environment studies |
 
 Download and unzip an asset pack to use its original paths. Follow the [asset pack instructions](assets/packs/README.md) to assemble the two larger archives. Open `Preview.html` inside the customization pack to try cosmetic combinations. The individual asset packs are preserved in [assets/packs](assets/packs/). Extracted manifests for the three packs above are also available in [assets/catalogs](assets/catalogs/).
+
+### Iron Warden targeting encounter (B09)
+
+Run `godot --path game res://combat/iron_warden.tscn` or open that scene in the editor and press F6. Steer with the mouse or A/D and fire with left click or Space. Bright cyan targets accept damage. The readout counts contacts once per attack so the pilot can keep practicing. R restarts the encounter.
+
+| Beat | Duration | Targeting and dodge cues |
+| --- | --- | --- |
+| Plasma warning and sweep | 1.3 s warning, 1.0 s sweep | The marked area sweeps left to right. The right flank stays clear. The plasma shoulder opens between attacks. |
+| Rest | 1.4 s | Reposition before the missile lock. |
+| Missile warning and volley | 1.2 s warning, 0.65 s volley | The bay opens during the warning. Three pulses follow the lane marked at lock time. Move out of the marked lane. |
+| Rest | 1.4 s | Reposition before protection. |
+| Shield | 1.0 s | The generator protects the outer pods. Its own housing stays exposed. |
+| Core opening | 1.1 s plus 0.55 s per destroyed module | Fire from center. A pulse damages the first exposed target on its path. |
+
+The cycle repeats. Both rests shorten to 0.65 s when the first module falls or core health drops below half. Destroyed modules cease attacking. The core takes 20 starter pulses and each subsystem takes eight.
