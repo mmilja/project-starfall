@@ -8,6 +8,11 @@ const VOLLEY_SPACING := 10.0
 const TRAIL_LENGTH := 12.0
 const COLOR := Color("8ee3ec")
 
+var module_id := "pulse_cannon"
+var damage: int:
+	get:
+		return 3 if module_id == "warden_plasma_cannon" else 1
+
 var pulses: Array[ProjectileStream.Shot] = []
 var _cooldown := 0.0
 var _wait_for_fire_release := false
@@ -24,7 +29,8 @@ func require_fresh_fire() -> void:
 
 func advance(delta: float, muzzle: Transform2D, bounds: Rect2, hit_test := Callable(), tier := 1) -> void:
 	_update_fire_input(delta, muzzle, tier)
-	ProjectileStream.advance(pulses, SPEED * delta, bounds, hit_test)
+	var speed := SPEED * 0.6 if module_id == "plasma_spreader" else SPEED
+	ProjectileStream.advance(pulses, speed * delta, bounds, hit_test)
 
 
 func _update_fire_input(delta: float, muzzle: Transform2D, tier: int) -> void:
@@ -33,11 +39,19 @@ func _update_fire_input(delta: float, muzzle: Transform2D, tier: int) -> void:
 		_wait_for_fire_release = false
 	if fire_held and not _wait_for_fire_release:
 		if _cooldown <= 0.0:
-			for index in range(tier):
-				var offset := (index - (tier - 1) * 0.5) * VOLLEY_SPACING
+			var spread := module_id == "plasma_spreader"
+			var count := tier + 2 if spread else tier
+			for index in range(count):
+				var lane := index - (count - 1) * 0.5
+				var offset := lane * VOLLEY_SPACING
+				if module_id == "warden_plasma_cannon":
+					offset *= 0.5
 				var origin := muzzle * Vector2(offset, 0.0)
-				pulses.append(ProjectileStream.Shot.new(origin, -muzzle.y.normalized()))
-			_cooldown += INTERVAL
+				var direction := -muzzle.y.normalized()
+				if spread:
+					direction = direction.rotated(deg_to_rad(lane * 12.0))
+				pulses.append(ProjectileStream.Shot.new(origin, direction))
+			_cooldown += INTERVAL if module_id == "pulse_cannon" else INTERVAL * 2.0
 		_cooldown -= delta
 	else:
 		_cooldown = maxf(_cooldown - delta, 0.0)

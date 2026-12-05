@@ -25,6 +25,15 @@ func run() -> void:
 	var reopened := Store.new()
 	reopened.save_path = store.save_path
 	ok = reopened.load_profile() == OK and reopened.profile == saved and ok
+	# An existing version-one save can contain a stale selection in one slot.
+	var stale := saved.duplicate(true)
+	stale.equipment.secondary = "unknown_secondary"
+	var prior := FileAccess.open(store.save_path, FileAccess.WRITE)
+	prior.store_var(stale)
+	prior.close()
+	ok = reopened.load_profile() == OK and reopened.profile == saved and ok
+	ok = reopened.save_profile(stale) == ERR_INVALID_DATA and ok
+	ok = reopened.save_profile(saved) == OK and ok
 	var invalid := saved.duplicate(true)
 	invalid["secondary_charges"] = 3
 	ok = reopened.save_profile(invalid) == ERR_INVALID_DATA and ok
