@@ -6,6 +6,7 @@ on:
       - '.github/workflows/windows-playtest.yml'
       - 'game/**'
       - 'tools/package_windows.py'
+      - 'tools/local_profile_smoke.gd'
       - 'tools/phase_a_trials.gd'
       - 'tools/combat_run_smoke.gd'
       - 'tools/combat_weapons_smoke.gd'
@@ -118,6 +119,12 @@ jobs:
           $bossScript = (Resolve-Path tools/combat_warden_smoke.gd).Path
           & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $bossScript
           if ($LASTEXITCODE -ne 0) { throw "Iron Warden checks failed" }
+
+      - name: Verify local profile persistence and recovery on Windows
+        shell: pwsh
+        run: |
+          & $env:GODOT_EDITOR --headless --path game --script (Resolve-Path tools/local_profile_smoke.gd).Path
+          if ($LASTEXITCODE -ne 0) { throw "Local profile checks failed" }
 
       - uses: actions/upload-artifact@v4
         with:
