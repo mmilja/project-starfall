@@ -53,11 +53,12 @@ func _verify() -> void:
 
 	var stopped_at := combat.run.elapsed_time
 	var stopped_position := combat._ship.position
-	var stopped_bolts := combat._bolts.duplicate()
+	var stopped_bolts := combat._bolts.map(func(bolt: Sortie.HostileBolt) -> Vector2: return bolt.position)
 	_key(KEY_RIGHT, true)
 	_key(KEY_SPACE, true)
 	await _advance(30)
-	_check(combat.run.elapsed_time == stopped_at and combat._bolts == stopped_bolts, "Defeat freezes the clock and hostile shots")
+	var current_bolts := combat._bolts.map(func(bolt: Sortie.HostileBolt) -> Vector2: return bolt.position)
+	_check(combat.run.elapsed_time == stopped_at and current_bolts == stopped_bolts, "Defeat freezes the clock and hostile shots")
 	_check(combat._ship.position == stopped_position and defeats.size() == 1, "Defeat freezes steering and cannot trigger again")
 
 	combat._retry_button.pressed.emit()
