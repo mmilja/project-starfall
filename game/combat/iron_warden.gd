@@ -6,7 +6,7 @@ enum Part { CORE, PLASMA, MISSILE, SHIELD }
 enum Beat { PLASMA_WARNING, SWEEP, REST_ONE, MISSILE_WARNING, VOLLEY, REST_TWO, PROTECT, OPEN }
 
 const NAMES := ["Core", "Plasma", "Missile", "Shield"]
-const CENTERS := [Vector2(360, 362), Vector2(302, 305), Vector2(418, 305), Vector2(397, 231)]
+const CENTERS := [Vector2(360, 362), Vector2(302, 305), Vector2(418, 305), Vector2(405, 231)]
 const RADII := [23.0, 23.0, 20.0, 14.0]
 const MAX_HP := [20, 8, 8, 8]
 const DURATIONS := [1.3, 1.0, 1.4, 1.2, 0.65, 1.4, 1.0, 1.1]
@@ -16,8 +16,9 @@ const WARN := Color("#ffcc77")
 const LIVE := Color("#ff7971")
 const EXPOSED := Color("#9ce4db")
 
-@onready var ship: Vanguard = $Vanguard
-@onready var muzzle: Marker2D = $Vanguard/Muzzle
+var ship: Vanguard
+@onready var standalone := ship == null
+var muzzle: Marker2D
 var cannon := Cannon.new()
 var hp := MAX_HP.duplicate()
 var beat := Beat.PLASMA_WARNING
@@ -25,6 +26,12 @@ var elapsed := 0.0
 var missile_lane := 360.0
 var contacts := 0
 var contacted := false
+
+
+func _ready() -> void:
+	if standalone:
+		ship = $Vanguard
+	muzzle = ship.get_node("Muzzle")
 
 
 func losses() -> int:
@@ -60,7 +67,7 @@ func protected_pods() -> bool:
 	return beat == Beat.PROTECT and hp[Part.SHIELD] > 0
 
 
-func hit_target(start: Vector2, end: Vector2) -> bool:
+func hit_target(start: Vector2, end: Vector2, damage := 1) -> bool:
 	var nearest := INF
 	var target := -1
 	for part in NAMES.size():
@@ -72,7 +79,7 @@ func hit_target(start: Vector2, end: Vector2) -> bool:
 			target = part
 	if target < 0:
 		return false
-	hp[target] -= 1
+	hp[target] = maxi(0, hp[target] - damage)
 	return true
 
 
@@ -86,6 +93,11 @@ func _physics_process(delta: float) -> void:
 
 
 func advance_combat(delta: float) -> void:
+	advance_pattern(delta)
+	cannon.advance(delta, muzzle.global_transform, FIELD, hit_target)
+
+
+func advance_pattern(delta: float) -> void:
 	elapsed += delta
 	if elapsed >= duration():
 		elapsed -= duration()
@@ -93,7 +105,6 @@ func advance_combat(delta: float) -> void:
 		contacted = false
 		if beat == Beat.MISSILE_WARNING:
 			missile_lane = ship.position.x
-	cannon.advance(delta, muzzle.global_transform, FIELD, hit_target)
 	if not contacted and in_hazard(ship.position.x):
 		contacts += 1
 		contacted = true
@@ -153,8 +164,10 @@ func _draw() -> void:
 				draw_circle(center, radius, color, part == Part.CORE, -1.0 if part == Part.CORE else 3.0)
 		draw_string(ThemeDB.fallback_font, center + Vector2(-54, -radius - 6),
 				"%s %d" % [NAMES[part], hp[part]], HORIZONTAL_ALIGNMENT_CENTER, 108, 16)
-	draw_string(ThemeDB.fallback_font, Vector2(20, 38), "Iron Warden   Phase %d   •   %s" % [
+	draw_string(ThemeDB.fallback_font, Vector2(20, 38 if standalone else 425), "Iron Warden   Phase %d   •   %s" % [
 			2 if accelerated() else 1, message])
+	if not standalone:
+		return
 	draw_string(ThemeDB.fallback_font, Vector2(20, 68), "Contacts %d   •   R to restart" % contacts)
 	cannon.draw(self)
 

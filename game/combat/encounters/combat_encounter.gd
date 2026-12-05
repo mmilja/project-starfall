@@ -8,6 +8,7 @@ const Clear = preload("res://combat/encounters/wave_clear.gd")
 const Wave = preload("res://combat/encounters/wave_definition.gd")
 const Drop = preload("res://combat/encounters/timed_drop.gd")
 
+@export var id: StringName
 @export var enemies: Array[Enemy] = []
 @export var routes: Array[Route] = []
 @export var rewards: Array[Reward] = []

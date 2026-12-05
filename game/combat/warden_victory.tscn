@@ -1,16 +1,14 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene format=3]
 
-[ext_resource type="PackedScene" path="res://combat/iron_warden.tscn" id="1"]
-[ext_resource type="Script" path="res://combat/warden_victory.gd" id="2"]
+[ext_resource type="PackedScene" path="res://combat/warden_encounter.tscn" id="1"]
+[ext_resource type="PackedScene" path="res://prototype/vanguard.tscn" id="2"]
+[ext_resource type="Script" path="res://prototype/arena.gd" id="3"]
 
 [node name="WardenVictory" instance=ExtResource("1")]
-script = ExtResource("2")
+process_physics_priority = 1
 
-[node name="Results" type="VBoxContainer" parent="."]
-visible = false
-offset_left = 100.0
-offset_top = 480.0
-offset_right = 620.0
+[node name="Backdrop" type="Node2D" parent="."]
+z_index = -1
+script = ExtResource("3")
 
-[node name="Title" type="Label" parent="Results"]
-horizontal_alignment = 1
+[node name="Vanguard" parent="." instance=ExtResource("2")]

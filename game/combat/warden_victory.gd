@@ -6,6 +6,12 @@ const MODULES := {
 	Part.MISSILE: "Warden Missile Rack",
 	Part.SHIELD: "Warden Shield Core",
 }
+const MODULE_IDS := {
+	Part.PLASMA: &"warden_plasma_cannon",
+	Part.MISSILE: &"warden_missile_rack",
+	Part.SHIELD: &"warden_shield_core",
+}
+signal salvage_confirmed
 enum Outcome { FIGHTING, DEFEAT, OFFER, VICTORY }
 
 var run := RunState.new()
@@ -25,7 +31,7 @@ func _physics_process(delta: float) -> void:
 	var previous_contacts := contacts
 	advance_combat(delta)
 	if contacts != previous_contacts:
-		run.try_take_hit()
+		run.try_take_hit(hp[Part.CORE] == 0)
 	resolve_step()
 
 
@@ -66,12 +72,15 @@ func confirm_salvage(part: int) -> void:
 		return
 	outcome = Outcome.VICTORY
 	confirmed_module = MODULES[part]
+	run.record_recovery(MODULE_IDS[part], confirmed_module, true)
 	$Results/Title.text = "Victory — recovered " + confirmed_module
 	for child in results.get_children():
 		if child is Button:
 			child.hide()
+	salvage_confirmed.emit()
 
 
 func _draw() -> void:
 	super()
-	draw_string(ThemeDB.fallback_font, Vector2(20, 98), "Lives %d" % run.lives)
+	if standalone:
+		draw_string(ThemeDB.fallback_font, Vector2(20, 98), "Lives %d" % run.lives)

@@ -9,6 +9,9 @@ const ActiveShield = preload("res://combat/active_shield.gd")
 const WaveDirector = preload("res://combat/wave_director.gd")
 const Encounter = preload("res://combat/encounters/combat_encounter.gd")
 const EnemyThreats = preload("res://combat/enemy_threats.gd")
+const Warden = preload("res://combat/warden_victory.gd")
+const WARDEN_SCENE = preload("res://combat/warden_encounter.tscn")
+const WARDEN_WARNING_SECONDS := 2.0
 const DRILL_SCENE := "res://prototype/arena.tscn"
 const SECONDARY_FIRE := &"secondary_fire"
 const MISSILE_ANGLES := [-6.0, 0.0, 6.0]
@@ -64,6 +67,7 @@ var run := RunState.new()
 @onready var _return_button: Button = %ReturnButton
 @onready var _retry_button: Button = %RetryButton
 
+var _warden: Warden
 var _cannon := PulseCannon.new()
 var _waves: WaveDirector
 var _range: WeaponRange
@@ -94,9 +98,10 @@ func _ready() -> void:
 
 	run.lives_changed.connect(_show_lives)
 	run.loadout_changed.connect(_show_loadout)
-	run.defeated.connect(_show_defeat)
+	run.defeated.connect(_show_results)
 	_waves.enemy_defeated.connect(run.record_enemy_kill)
-	_waves.wave_cleared.connect(run.record_wave_clear)
+	_waves.wave_cleared.connect(func(index: int) -> void:
+		run.record_wave_clear(index, _warden != null and _warden.hp[Warden.Part.CORE] == 0))
 	_waves.wave_changed.connect(_show_wave)
 	_waves.recovery_earned.connect(run.record_recovery)
 	_threats.lane_fired.connect(_launch_lane)
@@ -108,6 +113,11 @@ func _ready() -> void:
 
 
 func retry() -> void:
+	if _warden != null:
+		remove_child(_warden)
+		_warden.queue_free()
+		_warden = null
+	%ResultTitle.text = "Defeated"
 	_bolts.clear()
 	_cannon.reset()
 	_cannon.require_fresh_fire()
@@ -135,6 +145,8 @@ func retry() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed(&"drill_restart"):
 		retry()
+	elif _warden != null and _warden.outcome != Warden.Outcome.FIGHTING:
+		return
 	elif event.is_action_pressed(SECONDARY_FIRE):
 		if not _secondary_held and run.try_spend_missile():
 			_launch_missiles()
@@ -149,7 +161,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _physics_process(delta: float) -> void:
-	if run.lives == 0:
+	if run.lives == 0 or (_warden != null and _warden.outcome != Warden.Outcome.FIGHTING):
 		return
 
 	_shield.set_held(Input.is_action_pressed(ActiveShield.ACTION))
@@ -161,10 +173,32 @@ func _physics_process(delta: float) -> void:
 	var bounds := get_viewport_rect().grow(WeaponRange.PICKUP_RADIUS)
 	var ship_position := to_local(_ship.global_position)
 	var muzzle := global_transform.affine_inverse() * _muzzle.global_transform
-	_cannon.advance(delta, muzzle, bounds, _range.hit_target.bind(1), run.primary_tier)
-	ProjectileStream.advance(_missiles, MISSILE_SPEED * delta, bounds, _range.hit_target.bind(MISSILE_DAMAGE))
-	ProjectileStream.advance(_reflected, BOLT_SPEED * delta, bounds, _range.hit_target.bind(REFLECT_DAMAGE))
-	_waves.resolve_clear()
+	if _waves.is_warden_wave() and _warden == null and run.elapsed_time >= _waves._wave_started_at + WARDEN_WARNING_SECONDS:
+		_warden = WARDEN_SCENE.instantiate()
+		_warden.ship = _ship
+		_warden.run = run
+		add_child(_warden)
+		_warden.set_physics_process(false)
+		_warden.salvage_confirmed.connect(_show_victory)
+		_wave_label.text = "Wave %d / %d   Iron Warden" % [_waves.wave_index + 1, encounter.waves.size()]
+	var previous_contacts := 0
+	if _warden != null:
+		previous_contacts = _warden.contacts
+		_warden.advance_pattern(delta)
+	_cannon.advance(delta, muzzle, bounds, _hit_target.bind(1), run.primary_tier)
+	ProjectileStream.advance(_missiles, MISSILE_SPEED * delta, bounds, _hit_target.bind(MISSILE_DAMAGE))
+	ProjectileStream.advance(_reflected, BOLT_SPEED * delta, bounds, _hit_target.bind(REFLECT_DAMAGE))
+	if _warden != null:
+		# Resolve the entire projectile step before freezing salvage eligibility.
+		if _warden.contacts != previous_contacts:
+			run.try_take_hit(_warden.hp[Warden.Part.CORE] == 0)
+		_warden.resolve_step()
+		if _warden.hp[Warden.Part.CORE] == 0:
+			_waves.resolve_clear(true)
+			if _warden.outcome == Warden.Outcome.VICTORY:
+				_show_victory()
+	else:
+		_waves.resolve_clear()
 	_advance_bolts(delta, bounds, ship_position)
 	if run.lives > 0:
 		_range.advance_pickups(delta, bounds, _previous_ship_position, ship_position)
@@ -176,6 +210,19 @@ func _physics_process(delta: float) -> void:
 	_show_damage_feedback()
 	_show_shield_feedback()
 	queue_redraw()
+
+
+func _hit_target(from: Vector2, to: Vector2, damage: int) -> bool:
+	if _warden != null:
+		return _warden.hit_target(from, to, damage)
+	return _range.hit_target(from, to, damage)
+
+
+func _show_victory() -> void:
+	_warden.results.hide()
+	_show_results()
+	%ResultTitle.text = "Victory — no boss salvage" if _warden.survivors.is_empty() else "Victory"
+	_final_score.text = "Score %d\nRecovered\n%s" % [run.score, "\n".join(run.pending_unlocks.values())]
 
 
 func _launch_missiles() -> void:
@@ -249,10 +296,12 @@ func _show_lives(remaining: int) -> void:
 func _show_wave(index: int, total: int) -> void:
 	if not fixture_hazards:
 		_bolts.clear()
-	if index < total:
+	if _waves.is_warden_wave():
+		_wave_label.text = "Wave %d / %d   Warning: Iron Warden inbound" % [index + 1, total]
+	elif index < total:
 		_wave_label.text = "Wave %d / %d" % [index + 1, total]
 	else:
-		_wave_label.text = "Fixture cleared" if fixture_hazards else "Opening waves cleared"
+		_wave_label.text = "Fixture cleared" if fixture_hazards else "Sector cleared"
 
 
 func _show_loadout() -> void:
@@ -287,7 +336,7 @@ func _show_shield_feedback() -> void:
 	_shield_status.visible = run.lives > 0 and not _shield_status.text.is_empty()
 
 
-func _show_defeat() -> void:
+func _show_results() -> void:
 	_shield.reset(Input.is_action_pressed(ActiveShield.ACTION))
 	_ship.clear_mouse_target()
 	_ship.set_physics_process(false)
