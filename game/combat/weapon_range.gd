@@ -7,6 +7,9 @@ const Enemy = preload("res://combat/encounters/enemy_definition.gd")
 
 const TARGET_COLOR := Color("a2b3c9")
 const CARRIER_COLOR := Color("f6d489")
+const RELAY_COLOR := Color("81c7ff")
+const BASTION_ARMOR_COLOR := Color("b4bacc")
+const BASTION_OPEN_COLOR := Color("b1fab6")
 const PICKUP_SPEED := 200.0
 const PICKUP_RADIUS := 14.0
 const PICKUP_COLORS := [Color("97e9ba"), Color("8ee3ec"), Color("f6d489")]
@@ -69,6 +72,12 @@ func _add_pickup(kind: RunState.Pickup, position: Vector2) -> void:
 
 func draw(canvas: Node2D) -> void:
 	for enemy in _director.live_enemies:
+		var relay := _director.protecting_relay(enemy)
+		if relay != null:
+			canvas.draw_line(relay.position, enemy.position, RELAY_COLOR, 2.0, true)
+			var ring := maxf(enemy.radius, enemy.definition.sprite_size * 0.5)
+			canvas.draw_circle(enemy.position, ring, RELAY_COLOR, false, 2.0, true)
+	for enemy in _director.live_enemies:
 		_draw_enemy(canvas, enemy)
 	for pickup in _pickups:
 		var color: Color = PICKUP_COLORS[pickup.kind]
@@ -102,3 +111,17 @@ func _draw_enemy(canvas: Node2D, enemy: WaveDirector.LiveEnemy) -> void:
 	if enemy.required:
 		canvas.draw_string(ThemeDB.fallback_font, enemy.position + Vector2(-60, -edge - 6),
 				"Carrier", HORIZONTAL_ALIGNMENT_CENTER, 120, 19, color)
+	if enemy.definition.behavior == Enemy.Behavior.BASTION:
+		_draw_bastion_armor(canvas, enemy, edge)
+
+
+func _draw_bastion_armor(canvas: Node2D, enemy: WaveDirector.LiveEnemy, edge: float) -> void:
+	var open := _director.core_is_open(enemy)
+	var color := BASTION_OPEN_COLOR if open else BASTION_ARMOR_COLOR
+	var status := "Core open" if open else "Armored"
+	canvas.draw_string(ThemeDB.fallback_font, enemy.position + Vector2(-70, -edge - 6),
+			status, HORIZONTAL_ALIGNMENT_CENTER, 140, 19, color)
+	if open:
+		canvas.draw_circle(enemy.position, enemy.radius, color, false, 2.0, true)
+	else:
+		canvas.draw_arc(enemy.position, edge, deg_to_rad(20), deg_to_rad(160), 24, color, 3.0, true)

@@ -104,7 +104,7 @@ jobs:
           & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $waveScript
           if ($LASTEXITCODE -ne 0) { throw "The wave director checks failed" }
 
-      - name: Clear the opening waves with both steering inputs on Windows
+      - name: Clear Waves 1–5 with both steering inputs on Windows
         shell: pwsh
         run: |
           $openingScript = (Resolve-Path tools/combat_opening_waves_smoke.gd).Path

@@ -26,7 +26,9 @@ Press **X** or the **middle mouse button** to spend a charge on a missile burst.
 
 Tap **Shift** or the **right mouse button** to reflect Rook bolts during the first 120 ms. Hold the input to absorb later bolts at an energy cost. Recharge starts one second after release. Orange guides mark Rook firing lanes. Dashed purple guides mark Needle dives, which can hit through the shield.
 
-Two pairs of Needles open Wave 1, which awards a **W** pickup on clear. Destroy the marked Rook **Carrier** in Wave 2 to recover the Plasma Spreader and the Needle **Carrier** in Wave 3 to recover the Engine Accelerator. Other enemies count toward the clear when they are destroyed or leave the field. The run lists both recoveries as pending, and defeat or retry clears them.
+Two pairs of Needles open Wave 1, which awards a **W** pickup on clear. Destroy the marked Rook **Carrier** in Wave 2 to recover the Plasma Spreader and the Needle **Carrier** in Wave 3 to recover the Engine Accelerator. Other enemies count toward the clear when they are destroyed or leave the field.
+
+The Relay **Carrier** in Wave 4 enters exposed, then protects the Rook escorts marked by blue links. The links fade when the protection window ends or you destroy the Relay and recover the Reflection Lens. In Wave 5, dodge Bastion's unblockable shot and return to the center to fire while its core is open. Clearing the wave awards an **S** pickup. The run lists all three recoveries as pending, and defeat or retry clears them.
 
 Edit the encounter resource in the Godot Inspector to change enemies, paths, spawn times, required carriers, or pickups. Spawn times are relative to the start of their wave. Timed pickups use elapsed run time. A route with multiple points divides its travel time equally between consecutive points. A required carrier's route must end inside the field and hold that position. [Opening wave resource](game/combat/encounters/opening_waves.tres)
 

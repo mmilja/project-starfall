@@ -10,6 +10,8 @@
 [ext_resource type="Script" path="res://combat/encounters/timed_drop.gd" id="8_hosav"]
 [ext_resource type="Script" path="res://combat/encounters/wave_definition.gd" id="9_3qt6c"]
 [ext_resource type="Script" path="res://combat/encounters/spawn_event.gd" id="10_a6da7"]
+[ext_resource type="Texture2D" path="res://art/enemies/relay.png" id="11_relay"]
+[ext_resource type="Texture2D" path="res://art/enemies/bastion.png" id="12_bastion"]
 
 [sub_resource type="Resource" id="Resource_i7g87"]
 resource_name = "scouts_resolved"
@@ -252,11 +254,142 @@ id = &"staggered_dives"
 spawns = Array[ExtResource("10_a6da7")]([SubResource("Resource_bkhur"), SubResource("Resource_y1ufv"), SubResource("Resource_vuupj")])
 clear_id = &"needle_destroyed"
 
+[sub_resource type="Resource" id="Clear_relay"]
+resource_name = "relay_destroyed"
+script = ExtResource("1_nwkde")
+id = &"relay_destroyed"
+required_carriers = Array[StringName]([&"relay_carrier"])
+
+[sub_resource type="Resource" id="Clear_bastion"]
+resource_name = "bastion_resolved"
+script = ExtResource("1_nwkde")
+id = &"bastion_resolved"
+
+[sub_resource type="Resource" id="Enemy_relay"]
+resource_name = "Relay"
+script = ExtResource("2_ysun3")
+id = &"relay"
+health = 5
+radius = 21.0
+behavior = 3
+sprite = ExtResource("11_relay")
+sprite_size = 61.0
+
+[sub_resource type="Resource" id="Enemy_bastion"]
+resource_name = "Bastion"
+script = ExtResource("2_ysun3")
+id = &"bastion"
+health = 7
+radius = 32.0
+behavior = 4
+sprite = ExtResource("12_bastion")
+sprite_size = 90.0
+
+[sub_resource type="Resource" id="Reward_reflection"]
+resource_name = "relay_recovery"
+script = ExtResource("5_qgpvs")
+id = &"relay_recovery"
+unlock_id = &"reflection_lens"
+unlock_name = "Reflection Lens"
+
+[sub_resource type="Resource" id="Reward_shield"]
+resource_name = "bastion_shield"
+script = ExtResource("5_qgpvs")
+id = &"bastion_shield"
+kind = 1
+
+[sub_resource type="Resource" id="Route_relay_left_escort"]
+resource_name = "relay_left_escort"
+script = ExtResource("6_udyve")
+id = &"relay_left_escort"
+points = PackedVector2Array(292, -45, 292, 355, 292, 355, 292, 355, 280, -50)
+travel_seconds = 17.0
+exits_on_completion = true
+
+[sub_resource type="Resource" id="Route_relay_right_escort"]
+resource_name = "relay_right_escort"
+script = ExtResource("6_udyve")
+id = &"relay_right_escort"
+points = PackedVector2Array(508, -45, 508, 355, 508, 355, 508, 355, 520, -50)
+travel_seconds = 17.0
+exits_on_completion = true
+
+[sub_resource type="Resource" id="Route_relay_hold"]
+resource_name = "relay_carrier_hold"
+script = ExtResource("6_udyve")
+id = &"relay_carrier_hold"
+points = PackedVector2Array(430, -45, 430, 315)
+travel_seconds = 2.8
+
+[sub_resource type="Resource" id="Route_bastion_hold"]
+resource_name = "bastion_hold"
+script = ExtResource("6_udyve")
+id = &"bastion_hold"
+points = PackedVector2Array(360, -45, 360, 355)
+travel_seconds = 2.6
+
+[sub_resource type="Resource" id="Spawn_relay_carrier"]
+resource_name = "relay_carrier"
+script = ExtResource("10_a6da7")
+id = &"relay_carrier"
+at_seconds = 0.25
+enemy_id = &"relay"
+route_id = &"relay_carrier_hold"
+reward_id = &"relay_recovery"
+protection_starts_at_seconds = 3.4
+protection_seconds = 8.6
+protected_spawn_ids = Array[StringName]([&"relay_left_rook", &"relay_right_rook"])
+
+[sub_resource type="Resource" id="Spawn_relay_left_rook"]
+resource_name = "relay_left_rook"
+script = ExtResource("10_a6da7")
+id = &"relay_left_rook"
+at_seconds = 0.6
+enemy_id = &"rook"
+route_id = &"relay_left_escort"
+attack_at_seconds = 4.6
+
+[sub_resource type="Resource" id="Spawn_relay_right_rook"]
+resource_name = "relay_right_rook"
+script = ExtResource("10_a6da7")
+id = &"relay_right_rook"
+at_seconds = 1.15
+enemy_id = &"rook"
+route_id = &"relay_right_escort"
+attack_at_seconds = 4.75
+
+[sub_resource type="Resource" id="Wave_relay"]
+resource_name = "relay_formation"
+script = ExtResource("9_3qt6c")
+id = &"relay_formation"
+spawns = Array[ExtResource("10_a6da7")]([SubResource("Spawn_relay_carrier"), SubResource("Spawn_relay_left_rook"), SubResource("Spawn_relay_right_rook")])
+clear_id = &"relay_destroyed"
+
+[sub_resource type="Resource" id="Spawn_bastion"]
+resource_name = "bastion"
+script = ExtResource("10_a6da7")
+id = &"bastion"
+at_seconds = 0.35
+enemy_id = &"bastion"
+route_id = &"bastion_hold"
+attack_at_seconds = 3.65
+attack_interval_seconds = 4.5
+core_open_seconds = 2.8
+
+[sub_resource type="Resource" id="Wave_bastion"]
+resource_name = "bastion_lane"
+script = ExtResource("9_3qt6c")
+id = &"bastion_lane"
+spawns = Array[ExtResource("10_a6da7")]([SubResource("Spawn_bastion")])
+clear_id = &"bastion_resolved"
+clear_reward_id = &"bastion_shield"
+clear_reward_position = Vector2(360, 610)
+
 [resource]
 resource_name = "Orbital Defense opening waves"
 script = ExtResource("7_8mohp")
-enemies = Array[ExtResource("2_ysun3")]([SubResource("Resource_bhipb"), SubResource("Resource_f6djg")])
-routes = Array[ExtResource("6_udyve")]([SubResource("Resource_xuv68"), SubResource("Resource_m7luc"), SubResource("Resource_yi27x"), SubResource("Resource_jaxl4"), SubResource("Resource_qqcd4"), SubResource("Resource_i1v1f"), SubResource("Resource_trtvy"), SubResource("Resource_jwtof")])
-rewards = Array[ExtResource("5_qgpvs")]([SubResource("Resource_q7ecd"), SubResource("Resource_eynue"), SubResource("Resource_tfblf")])
-clear_conditions = Array[ExtResource("1_nwkde")]([SubResource("Resource_i7g87"), SubResource("Resource_fcx6p"), SubResource("Resource_htptf")])
-waves = Array[ExtResource("9_3qt6c")]([SubResource("Resource_wm01i"), SubResource("Resource_hqfg7"), SubResource("Resource_l24j4")])
+enemies = Array[ExtResource("2_ysun3")]([SubResource("Resource_bhipb"), SubResource("Resource_f6djg"), SubResource("Enemy_relay"), SubResource("Enemy_bastion")])
+routes = Array[ExtResource("6_udyve")]([SubResource("Resource_xuv68"), SubResource("Resource_m7luc"), SubResource("Resource_yi27x"), SubResource("Resource_jaxl4"), SubResource("Resource_qqcd4"), SubResource("Resource_i1v1f"), SubResource("Resource_trtvy"), SubResource("Resource_jwtof"), SubResource("Route_relay_left_escort"), SubResource("Route_relay_right_escort"), SubResource("Route_relay_hold"), SubResource("Route_bastion_hold")])
+rewards = Array[ExtResource("5_qgpvs")]([SubResource("Resource_q7ecd"), SubResource("Resource_eynue"), SubResource("Resource_tfblf"), SubResource("Reward_reflection"), SubResource("Reward_shield")])
+clear_conditions = Array[ExtResource("1_nwkde")]([SubResource("Resource_i7g87"), SubResource("Resource_fcx6p"), SubResource("Resource_htptf"), SubResource("Clear_relay"), SubResource("Clear_bastion")])
+waves = Array[ExtResource("9_3qt6c")]([SubResource("Resource_wm01i"), SubResource("Resource_hqfg7"), SubResource("Resource_l24j4"), SubResource("Wave_relay"), SubResource("Wave_bastion")])

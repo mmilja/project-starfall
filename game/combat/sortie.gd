@@ -31,8 +31,6 @@ const HEAVY_ORIGIN := Vector2(540.0, 200.0)
 const HEAVY_LAUNCH_TIME := 2.4
 const HEAVY_WARNING_SECONDS := 0.75
 const HEAVY_SPEED := 480.0
-const HEAVY_RADIUS := 13.0
-const HEAVY_COLOR := Color("ef99fa")
 const INVULNERABLE_TINT := Color("9dc3ff")
 
 
@@ -102,6 +100,7 @@ func _ready() -> void:
 	_waves.wave_changed.connect(_show_wave)
 	_waves.recovery_earned.connect(run.record_recovery)
 	_threats.lane_fired.connect(_launch_lane)
+	_threats.heavy_fired.connect(_launch_heavy)
 	_threats.dive_contact.connect(run.try_take_hit)
 	%DefeatReturnButton.pressed.connect(_return_to_drill)
 	_retry_button.pressed.connect(retry)
@@ -193,7 +192,7 @@ func _launch_due_bolts() -> void:
 		_launch_lane(BURST_ORIGIN)
 		_next_burst_at += BURST_INTERVAL
 	if not _heavy_launched and time >= HEAVY_LAUNCH_TIME:
-		_bolts.append(HostileBolt.new(HEAVY_ORIGIN, Vector2.DOWN * HEAVY_SPEED, HEAVY_RADIUS, false))
+		_launch_heavy(HEAVY_ORIGIN)
 		_heavy_launched = true
 
 
@@ -202,6 +201,11 @@ func _launch_lane(at: Vector2) -> void:
 		for offset in BOLT_X_OFFSETS:
 			var origin := at + Vector2(offset, 0.0)
 			_bolts.append(HostileBolt.new(origin, Vector2.DOWN * BOLT_SPEED, BOLT_RADIUS, true))
+
+
+func _launch_heavy(at: Vector2) -> void:
+	if run.lives > 0:
+		_bolts.append(HostileBolt.new(at, Vector2.DOWN * HEAVY_SPEED, EnemyThreats.HEAVY_RADIUS, false))
 
 
 func _advance_bolts(delta: float, bounds: Rect2, ship_position: Vector2) -> void:
@@ -306,7 +310,7 @@ func _draw() -> void:
 		draw_rect(lane, Color(BOLT_COLOR, 0.16))
 		draw_rect(lane.grow(-1.0), BOLT_COLOR, false, 2.0)
 	if run.lives > 0 and fixture_hazards and not _heavy_launched and run.elapsed_time >= HEAVY_LAUNCH_TIME - HEAVY_WARNING_SECONDS:
-		_draw_heavy_warning()
+		_threats.draw_heavy_warning(self, HEAVY_ORIGIN, get_viewport_rect().end.y)
 	if run.lives > 0 and not fixture_hazards:
 		_threats.draw(self, _waves.live_enemies, run.elapsed_time, get_viewport_rect().end.y)
 	var shield_mode := _shield.mode()
@@ -329,14 +333,4 @@ func _draw() -> void:
 			draw_colored_polygon(PackedVector2Array([
 				bolt.position + Vector2.UP * edge, bolt.position + Vector2.RIGHT * edge,
 				bolt.position + Vector2.DOWN * edge, bolt.position + Vector2.LEFT * edge,
-			]), HEAVY_COLOR)
-
-
-func _draw_heavy_warning() -> void:
-	var left := HEAVY_ORIGIN.x - HEAVY_RADIUS
-	var right := HEAVY_ORIGIN.x + HEAVY_RADIUS
-	var limit := get_viewport_rect().end.y
-	for x in [left, right]:
-		draw_dashed_line(Vector2(x, HEAVY_ORIGIN.y), Vector2(x, limit), HEAVY_COLOR, 2.0, 9.0, true, true)
-	draw_string(ThemeDB.fallback_font, HEAVY_ORIGIN + Vector2(-85, -12),
-			"Unblockable", HORIZONTAL_ALIGNMENT_CENTER, 170, 20, HEAVY_COLOR)
+			]), EnemyThreats.HEAVY_COLOR)

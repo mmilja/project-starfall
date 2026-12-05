@@ -62,7 +62,6 @@ text = "Combat run"
 [node name="WaveStatus" type="Label" parent="Overlay/Hud/Readout"]
 unique_name_in_owner = true
 layout_mode = 2
-text = "Wave 1 / 2"
 
 [node name="Lives" type="Label" parent="Overlay/Hud/Readout"]
 unique_name_in_owner = true
