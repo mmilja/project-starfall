@@ -82,10 +82,18 @@ func collect_pickup(kind: Pickup) -> void:
 			else:
 				score += WEAPON_CAP_POINTS
 		Pickup.SHIELD:
-			shield_energy = minf(MAX_SHIELD_ENERGY, shield_energy + SHIELD_PICKUP_ENERGY)
+			set_shield_energy(shield_energy + SHIELD_PICKUP_ENERGY)
+			return
 		Pickup.MISSILE:
 			missile_charges = mini(MAX_MISSILE_CHARGES, missile_charges + 1)
 	loadout_changed.emit()
+
+
+func set_shield_energy(energy: float) -> void:
+	var clamped := clampf(energy, 0.0, MAX_SHIELD_ENERGY)
+	if clamped != shield_energy:
+		shield_energy = clamped
+		loadout_changed.emit()
 
 
 func record_enemy_kill(enemy_id: int) -> void:

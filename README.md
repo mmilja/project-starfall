@@ -24,6 +24,8 @@ Open the movement drill’s pause menu and choose **Combat run**. Use the same s
 
 Press **X** or the **middle mouse button** to spend a charge on a missile burst. Collect **W** pickups for twin and triple pulse fire, **M** for a missile charge, and **S** for shield energy. Damage drops one pulse tier, down to tier one. The two practice drones award points individually, and clearing both awards a clear bonus. Collecting another **W** at tier three also awards points.
 
+Tap **Shift** or the **right mouse button** to reflect orange bolts during the first 120 ms. Hold the input to absorb later bolts at an energy cost. Recharge starts one second after release. Dodge the heavy diamond marked **Unblockable**.
+
 Press **R** or choose **Retry** after defeat to start a fresh run. **Movement drill** returns to the Phase A arena.
 
 ## Design and prototype

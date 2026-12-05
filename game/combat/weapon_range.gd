@@ -98,5 +98,5 @@ func draw(canvas: Node2D) -> void:
 		var color: Color = PICKUP_COLORS[pickup.kind]
 		canvas.draw_circle(pickup.position, PICKUP_RADIUS, Color("223141"), true, -1.0, true)
 		canvas.draw_circle(pickup.position, PICKUP_RADIUS, color, false, 2.0, true)
-		canvas.draw_string(ThemeDB.fallback_font, pickup.position + Vector2(-7, 6),
-				PICKUP_MARKS[pickup.kind], HORIZONTAL_ALIGNMENT_CENTER, 14, 17, color)
+		canvas.draw_string(ThemeDB.fallback_font, pickup.position + Vector2(-12, 6),
+				PICKUP_MARKS[pickup.kind], HORIZONTAL_ALIGNMENT_CENTER, 24, 17, color)
