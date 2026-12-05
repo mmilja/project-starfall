@@ -20,6 +20,12 @@ func _ready() -> void:
 	_update_pose()
 
 
+func reset_to_center() -> void:
+	_distance = 0.0
+	_mouse_target = 0.0
+	_update_pose()
+
+
 func _input(event: InputEvent) -> void:
 	if event.is_action_pressed(STEER_LEFT) or event.is_action_pressed(STEER_RIGHT):
 		_mouse_target = _distance

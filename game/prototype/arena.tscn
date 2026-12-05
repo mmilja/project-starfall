@@ -28,10 +28,10 @@ position = Vector2(0, -23)
 [node name="PracticeRange" type="Node2D" parent="."]
 script = ExtResource("3_practice")
 
-[node name="ContactCount" type="Label" parent="PracticeRange"]
+[node name="DrillStatus" type="Label" parent="PracticeRange"]
 offset_left = 20.0
 offset_top = 18.0
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.82, 0.87, 0.91, 1)
 theme_override_font_sizes/font_size = 22
-text = "Contacts 0"
+text = "Aim"
