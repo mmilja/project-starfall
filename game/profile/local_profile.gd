@@ -11,8 +11,24 @@ const RECOVERIES := [
 	"warden_plasma_cannon", "warden_missile_rack", "warden_shield_core",
 ]
 
+const SLOT_MODULES := {
+	"primary": ["pulse_cannon", "plasma_spreader", "warden_plasma_cannon"],
+	"secondary": ["missile_burst", "warden_missile_rack"],
+	"utility": ["standard_shield", "engine_accelerator", "reflection_lens", "warden_shield_core"],
+}
+
+
 var profile: Dictionary
 var save_path := PROFILE_PATH
+
+
+func resolved_equipment(value: Dictionary) -> Dictionary:
+	var gear := STARTERS.duplicate()
+	for slot in gear:
+		var id: Variant = value.equipment.get(slot)
+		if id in SLOT_MODULES[slot] and id in value.owned_modules:
+			gear[slot] = id
+	return gear
 
 
 func _ready() -> void:
@@ -35,6 +51,7 @@ func load_profile() -> Error:
 	for path in [save_path, save_path + ".bak"]:
 		var saved := _read_valid(path)
 		if not saved.is_empty():
+			saved.equipment = resolved_equipment(saved)
 			profile = saved
 			return OK
 	profile = fresh_profile()
@@ -44,7 +61,7 @@ func load_profile() -> Error:
 
 
 func save_profile(candidate: Dictionary) -> Error:
-	if not _valid(candidate):
+	if not _valid(candidate) or candidate.equipment != resolved_equipment(candidate):
 		return ERR_INVALID_DATA
 	var temporary := "%s.%d.tmp" % [save_path, OS.get_process_id()]
 	var file := FileAccess.open(temporary, FileAccess.WRITE)
@@ -98,7 +115,7 @@ func _valid(value: Dictionary) -> bool:
 	if value.equipment.size() != STARTERS.size():
 		return false
 	for slot in STARTERS:
-		if value.equipment.get(slot) not in value.owned_modules:
+		if value.equipment.get(slot) is not String:
 			return false
 	return _unique_ids(value.get("completed_sectors"), [SECTOR])
 

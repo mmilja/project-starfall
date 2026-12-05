@@ -67,6 +67,12 @@ var run := RunState.new()
 @onready var _return_button: Button = %ReturnButton
 @onready var _retry_button: Button = %RetryButton
 
+class RackMissile extends ProjectileStream.Shot:
+	var enemy: WaveDirector.LiveEnemy
+	var part := -1
+
+
+var _secondary := "missile_burst"
 var _warden: Warden
 var _cannon := PulseCannon.new()
 var _waves: WaveDirector
@@ -133,6 +139,11 @@ func retry() -> void:
 	_ship.set_physics_process(true)
 	_ship.set_process_input(true)
 	_previous_ship_position = to_local(_ship.global_position)
+	var store := get_node("/root/LocalProfile")
+	var gear: Dictionary = store.resolved_equipment(store.profile)
+	_cannon.module_id = gear.primary
+	_secondary = gear.secondary
+	run.missile_capacity = 1 if _secondary == "warden_missile_rack" else RunState.MAX_MISSILE_CHARGES
 	run.reset()
 	_waves.reset()
 	_show_damage_feedback()
@@ -185,7 +196,9 @@ func _physics_process(delta: float) -> void:
 	if _warden != null:
 		previous_contacts = _warden.contacts
 		_warden.advance_pattern(delta)
-	_cannon.advance(delta, muzzle, bounds, _hit_target.bind(1), run.primary_tier)
+	_cannon.advance(delta, muzzle, bounds, _hit_target.bind(_cannon.damage), run.primary_tier)
+	if _secondary == "warden_missile_rack":
+		_steer_rack_missiles()
 	ProjectileStream.advance(_missiles, MISSILE_SPEED * delta, bounds, _hit_target.bind(MISSILE_DAMAGE))
 	ProjectileStream.advance(_reflected, BOLT_SPEED * delta, bounds, _hit_target.bind(REFLECT_DAMAGE))
 	if _warden != null:
@@ -228,9 +241,35 @@ func _show_victory() -> void:
 func _launch_missiles() -> void:
 	var muzzle := global_transform.affine_inverse() * _muzzle.global_transform
 	var forward := -muzzle.y.normalized()
+	if _secondary == "warden_missile_rack":
+		var missile := RackMissile.new(muzzle.origin, forward)
+		var alignment := 0.0
+		if _warden != null:
+			for part in Warden.CENTERS.size():
+				var aim := forward.dot(muzzle.origin.direction_to(Warden.CENTERS[part]))
+				if _warden.exposed(part) and aim > alignment:
+					alignment = aim
+					missile.part = part
+		else:
+			for enemy in _waves.live_enemies:
+				var aim := forward.dot(muzzle.origin.direction_to(enemy.position))
+				if aim > alignment:
+					alignment = aim
+					missile.enemy = enemy
+		_missiles.append(missile)
+		return
 	for angle in MISSILE_ANGLES:
 		var direction := forward.rotated(deg_to_rad(angle))
 		_missiles.append(ProjectileStream.Shot.new(muzzle.origin, direction))
+
+
+func _steer_rack_missiles() -> void:
+	for shot in _missiles:
+		var missile := shot as RackMissile
+		if missile.enemy != null and missile.enemy in _waves.live_enemies:
+			missile.direction = missile.position.direction_to(missile.enemy.position)
+		elif missile.part >= 0 and _warden != null and _warden.hp[missile.part] > 0:
+			missile.direction = missile.position.direction_to(Warden.CENTERS[missile.part])
 
 
 func _launch_due_bolts() -> void:
@@ -305,8 +344,11 @@ func _show_wave(index: int, total: int) -> void:
 
 
 func _show_loadout() -> void:
-	_loadout_label.text = "Pulse tier %d / %d    Missiles %d / %d\nShield %d%%    Score %d" % [
-		run.primary_tier, RunState.MAX_PRIMARY_TIER, run.missile_charges, RunState.MAX_MISSILE_CHARGES,
+	_loadout_label.text = "%s tier %d / %d    %s %d / %d\nShield %d%%    Score %d" % [
+		"Pulse" if _cannon.module_id == "pulse_cannon" else _cannon.module_id.capitalize(),
+		run.primary_tier, RunState.MAX_PRIMARY_TIER,
+		"Missiles" if _secondary == "missile_burst" else "Warden Missile Rack",
+		run.missile_charges, run.missile_capacity,
 		roundi(run.shield_energy), run.score,
 	]
 	_recovery_label.visible = not run.pending_unlocks.is_empty()

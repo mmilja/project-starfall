@@ -22,6 +22,7 @@ var lives := STARTING_LIVES
 var elapsed_time := 0.0
 var invulnerability_remaining := 0.0
 var primary_tier := 1
+var missile_capacity := MAX_MISSILE_CHARGES
 var missile_charges := MAX_MISSILE_CHARGES
 var shield_energy := MAX_SHIELD_ENERGY
 var score := 0
@@ -35,7 +36,7 @@ func reset() -> void:
 	elapsed_time = 0.0
 	invulnerability_remaining = 0.0
 	primary_tier = 1
-	missile_charges = MAX_MISSILE_CHARGES
+	missile_charges = missile_capacity
 	shield_energy = MAX_SHIELD_ENERGY
 	score = 0
 	pending_unlocks.clear()
@@ -92,7 +93,7 @@ func collect_pickup(kind: Pickup) -> void:
 			set_shield_energy(shield_energy + SHIELD_PICKUP_ENERGY)
 			return
 		Pickup.MISSILE:
-			missile_charges = mini(MAX_MISSILE_CHARGES, missile_charges + 1)
+			missile_charges = mini(missile_capacity, missile_charges + 1)
 	loadout_changed.emit()
 
 
