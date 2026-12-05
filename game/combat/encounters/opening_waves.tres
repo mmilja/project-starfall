@@ -13,6 +13,8 @@
 [ext_resource type="Texture2D" path="res://art/enemies/relay.png" id="11_relay"]
 [ext_resource type="Texture2D" path="res://art/enemies/bastion.png" id="12_bastion"]
 
+[ext_resource type="Texture2D" path="res://art/enemies/wraith.png" id="13_wraith"]
+
 [sub_resource type="Resource" id="Resource_i7g87"]
 resource_name = "scouts_resolved"
 script = ExtResource("1_nwkde")
@@ -385,11 +387,61 @@ clear_id = &"bastion_resolved"
 clear_reward_id = &"bastion_shield"
 clear_reward_position = Vector2(360, 610)
 
+[sub_resource type="Resource" id="Enemy_wraith"]
+script = ExtResource("2_ysun3")
+id = &"wraith"
+health = 2
+radius = 13.0
+behavior = 5
+sprite = ExtResource("13_wraith")
+sprite_size = 54.0
+
+[sub_resource type="Resource" id="Reward_charge"]
+script = ExtResource("5_qgpvs")
+id = &"wraith_charge"
+kind = 2
+
+[sub_resource type="Resource" id="Route_left_sweep"]
+script = ExtResource("6_udyve")
+id = &"left_sweep"
+points = PackedVector2Array(-60, 835, -60, 835, 225, 852, 420, 690, 780, 610)
+travel_seconds = 4.0
+exits_on_completion = true
+
+[sub_resource type="Resource" id="Spawn_left_sweep"]
+script = ExtResource("10_a6da7")
+id = &"left_sweep"
+at_seconds = 2.0
+enemy_id = &"wraith"
+route_id = &"left_sweep"
+
+[sub_resource type="Resource" id="Route_right_sweep"]
+script = ExtResource("6_udyve")
+id = &"right_sweep"
+points = PackedVector2Array(780, 835, 780, 835, 495, 852, 300, 690, -60, 610)
+travel_seconds = 4.0
+exits_on_completion = true
+
+[sub_resource type="Resource" id="Spawn_right_sweep"]
+script = ExtResource("10_a6da7")
+id = &"right_sweep"
+at_seconds = 7.0
+enemy_id = &"wraith"
+route_id = &"right_sweep"
+
+[sub_resource type="Resource" id="Wave_wraith"]
+script = ExtResource("9_3qt6c")
+id = &"wraith_sweeps"
+spawns = Array[ExtResource("10_a6da7")]([SubResource("Spawn_left_sweep"), SubResource("Spawn_right_sweep")])
+clear_id = &"scouts_resolved"
+clear_reward_id = &"wraith_charge"
+clear_reward_position = Vector2(360, 610)
+
 [resource]
 resource_name = "Orbital Defense opening waves"
 script = ExtResource("7_8mohp")
-enemies = Array[ExtResource("2_ysun3")]([SubResource("Resource_bhipb"), SubResource("Resource_f6djg"), SubResource("Enemy_relay"), SubResource("Enemy_bastion")])
-routes = Array[ExtResource("6_udyve")]([SubResource("Resource_xuv68"), SubResource("Resource_m7luc"), SubResource("Resource_yi27x"), SubResource("Resource_jaxl4"), SubResource("Resource_qqcd4"), SubResource("Resource_i1v1f"), SubResource("Resource_trtvy"), SubResource("Resource_jwtof"), SubResource("Route_relay_left_escort"), SubResource("Route_relay_right_escort"), SubResource("Route_relay_hold"), SubResource("Route_bastion_hold")])
-rewards = Array[ExtResource("5_qgpvs")]([SubResource("Resource_q7ecd"), SubResource("Resource_eynue"), SubResource("Resource_tfblf"), SubResource("Reward_reflection"), SubResource("Reward_shield")])
+enemies = Array[ExtResource("2_ysun3")]([SubResource("Resource_bhipb"), SubResource("Resource_f6djg"), SubResource("Enemy_relay"), SubResource("Enemy_bastion"), SubResource("Enemy_wraith")])
+routes = Array[ExtResource("6_udyve")]([SubResource("Resource_xuv68"), SubResource("Resource_m7luc"), SubResource("Resource_yi27x"), SubResource("Resource_jaxl4"), SubResource("Resource_qqcd4"), SubResource("Resource_i1v1f"), SubResource("Resource_trtvy"), SubResource("Resource_jwtof"), SubResource("Route_relay_left_escort"), SubResource("Route_relay_right_escort"), SubResource("Route_relay_hold"), SubResource("Route_bastion_hold"), SubResource("Route_left_sweep"), SubResource("Route_right_sweep")])
+rewards = Array[ExtResource("5_qgpvs")]([SubResource("Resource_q7ecd"), SubResource("Resource_eynue"), SubResource("Resource_tfblf"), SubResource("Reward_reflection"), SubResource("Reward_shield"), SubResource("Reward_charge")])
 clear_conditions = Array[ExtResource("1_nwkde")]([SubResource("Resource_i7g87"), SubResource("Resource_fcx6p"), SubResource("Resource_htptf"), SubResource("Clear_relay"), SubResource("Clear_bastion")])
-waves = Array[ExtResource("9_3qt6c")]([SubResource("Resource_wm01i"), SubResource("Resource_hqfg7"), SubResource("Resource_l24j4"), SubResource("Wave_relay"), SubResource("Wave_bastion")])
+waves = Array[ExtResource("9_3qt6c")]([SubResource("Resource_wm01i"), SubResource("Resource_hqfg7"), SubResource("Resource_l24j4"), SubResource("Wave_relay"), SubResource("Wave_bastion"), SubResource("Wave_wraith")])

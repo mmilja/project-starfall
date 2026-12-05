@@ -1,5 +1,6 @@
 extends RefCounted
 
+const Arena = preload("res://prototype/arena.gd")
 const Vanguard = preload("res://prototype/vanguard.gd")
 const WaveDirector = preload("res://combat/wave_director.gd")
 const Enemy = preload("res://combat/encounters/enemy_definition.gd")
@@ -28,8 +29,10 @@ func advance(enemies: Array[WaveDirector.LiveEnemy], time: float, ship_from: Vec
 					enemy.next_attack_at += ROOK_INTERVAL
 					if enemy.position.y >= 0.0:
 						lane_fired.emit(enemy.position + Vector2(0, enemy.radius))
-			Enemy.Behavior.NEEDLE:
-				if not enemy.dive_contact and time >= enemy.next_attack_at and time <= enemy.next_attack_at + enemy.spawn.dive_seconds:
+			Enemy.Behavior.NEEDLE, Enemy.Behavior.WRAITH:
+				var sweeping := enemy.definition.behavior == Enemy.Behavior.WRAITH
+				var diving := time >= enemy.next_attack_at and time <= enemy.next_attack_at + enemy.spawn.dive_seconds
+				if not enemy.dive_contact and (sweeping or diving):
 					var radius := Vanguard.CONTACT_RADIUS + enemy.radius
 					var closest := Geometry2D.get_closest_point_to_segment(Vector2.ZERO,
 							enemy.previous_position - ship_from, enemy.position - ship_to)
@@ -46,6 +49,16 @@ func advance(enemies: Array[WaveDirector.LiveEnemy], time: float, ship_from: Vec
 
 func draw(canvas: Node2D, enemies: Array[WaveDirector.LiveEnemy], time: float, field_bottom: float) -> void:
 	for enemy in enemies:
+		if enemy.definition.behavior == Enemy.Behavior.WRAITH:
+			if sweep_warning_active(enemy):
+				var from_left := enemy.route.points[0].x < 0.0
+				var direction := Vector2.RIGHT if from_left else Vector2.LEFT
+				var edge := Vector2(0.0 if from_left else Arena.FIELD_SIZE.x, enemy.position.y)
+				var tip := edge + direction * 40.0
+				canvas.draw_line(edge, tip, NEEDLE_COLOR, 4.0, true)
+				for dy in [-12.0, 12.0]:
+					canvas.draw_line(tip, tip - direction * 16.0 + Vector2(0, dy), NEEDLE_COLOR, 4.0, true)
+			continue
 		var until_attack := enemy.next_attack_at - time
 		if until_attack <= 0.0:
 			continue
@@ -81,3 +94,7 @@ func _draw_dive_warning(canvas: Node2D, enemy: WaveDirector.LiveEnemy) -> void:
 		if previous != next:
 			canvas.draw_dashed_line(previous, next, NEEDLE_COLOR, 2.0, 9.0, true, true)
 		previous = next
+
+
+func sweep_warning_active(enemy: WaveDirector.LiveEnemy) -> bool:
+	return enemy.position == enemy.route.points[0]
