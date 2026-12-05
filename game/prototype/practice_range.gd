@@ -4,16 +4,12 @@ signal trial_finished
 
 const FlightPath = preload("res://prototype/flight_path.gd")
 const Vanguard = preload("res://prototype/vanguard.gd")
+const PulseCannon = preload("res://shared/pulse_cannon.gd")
 
 enum Beat { AIM, DODGE, COMBINED, COMPLETE }
 
 const BEAT_NAMES := ["Aim", "Dodge", "Aim while dodging"]
 const TIME_EPSILON := 0.000001
-const PRIMARY_FIRE := &"primary_fire"
-const PULSE_INTERVAL := 1.0 / 8.0
-const PULSE_SPEED := 800.0
-const PULSE_LENGTH := 12.0
-const PULSE_COLOR := Color("8ee3ec")
 const HITBOX_COLOR := Color("e8e682")
 
 const TARGET_CENTERS: Array[Vector2] = [Vector2(290, 310), Vector2(360, 310), Vector2(430, 310)]
@@ -43,15 +39,6 @@ const NEEDLE_CONTROL := NEEDLE_MIDPOINT * 2.0 - (NEEDLE_START_POSITION + NEEDLE_
 const NEEDLE_RADIUS := 16.0
 const NEEDLE_FLASH_DURATION := 0.12
 const NEEDLE_COLOR := Color("f9a0c1")
-
-
-class Pulse:
-	var position: Vector2
-	var direction: Vector2
-
-	func _init(origin: Vector2, heading: Vector2) -> void:
-		position = origin
-		direction = heading
 
 
 class LaneBolt:
@@ -98,11 +85,9 @@ var show_hitboxes := false:
 var _beat := Beat.AIM
 var _beat_elapsed := 0.0
 var _result: BeatResult
-var _pulses: Array[Pulse] = []
+var _cannon := PulseCannon.new()
 var _bolts: Array[LaneBolt] = []
 var _previous_ship_position: Vector2
-var _pulse_cooldown := 0.0
-var _wait_for_fire_release := false
 var _target_started_at := 0.0
 var _target_hit := false
 var _next_lane := 0
@@ -129,15 +114,14 @@ func restart(profile: FlightPath.Profile) -> void:
 
 
 func require_fresh_fire() -> void:
-	_wait_for_fire_release = Input.is_action_pressed(PRIMARY_FIRE)
+	_cannon.require_fresh_fire()
 
 
 func _begin_beat(beat: Beat) -> void:
 	_beat = beat
 	_beat_elapsed = 0.0
-	_pulses.clear()
+	_cannon.reset()
 	_bolts.clear()
-	_pulse_cooldown = 0.0
 	_target_started_at = 0.0
 	_target_hit = false
 	_next_lane = 0
@@ -160,11 +144,11 @@ func _physics_process(delta: float) -> void:
 
 	elapsed_time += delta
 	_beat_elapsed += delta
-	var bounds := get_viewport_rect().grow(PULSE_LENGTH)
+	var bounds := get_viewport_rect().grow(PulseCannon.TRAIL_LENGTH)
 	var ship_position := to_local(_ship.global_position)
 	_advance_needle(delta, ship_position)
-	_update_primary_fire(delta)
-	_advance_pulses(delta, bounds)
+	var muzzle := global_transform.affine_inverse() * _muzzle.global_transform
+	_cannon.advance(delta, muzzle, bounds, _pulse_hit)
 	_advance_target_window()
 	_advance_lane_bolts(delta, bounds, ship_position)
 	_launch_ready_lane()
@@ -177,30 +161,6 @@ func _physics_process(delta: float) -> void:
 	else:
 		_update_status()
 		queue_redraw()
-
-
-func _update_primary_fire(delta: float) -> void:
-	var fire_held := Input.is_action_pressed(PRIMARY_FIRE)
-	if not fire_held:
-		_wait_for_fire_release = false
-	if fire_held and not _wait_for_fire_release:
-		if _pulse_cooldown <= 0.0:
-			var muzzle := global_transform.affine_inverse() * _muzzle.global_transform
-			_pulses.append(Pulse.new(muzzle.origin, -muzzle.y.normalized()))
-			_pulse_cooldown += PULSE_INTERVAL
-		_pulse_cooldown -= delta
-	else:
-		_pulse_cooldown = maxf(_pulse_cooldown - delta, 0.0)
-
-
-func _advance_pulses(delta: float, bounds: Rect2) -> void:
-	for index in range(_pulses.size() - 1, -1, -1):
-		var pulse := _pulses[index]
-		var next_position := pulse.position + pulse.direction * (PULSE_SPEED * delta)
-		if _pulse_hit(pulse.position, next_position) or not bounds.has_point(next_position):
-			_pulses.remove_at(index)
-		else:
-			pulse.position = next_position
 
 
 func _pulse_hit(from: Vector2, to: Vector2) -> bool:
@@ -325,8 +285,7 @@ func _draw() -> void:
 	if _has_targets():
 		_draw_targets()
 
-	for pulse in _pulses:
-		draw_line(pulse.position - pulse.direction * PULSE_LENGTH, pulse.position, PULSE_COLOR, 3.0, true)
+	_cannon.draw(self)
 	for bolt in _bolts:
 		draw_circle(bolt.position, BOLT_RADIUS, BOLT_COLOR, true, -1.0, true)
 	if _needle_active:
@@ -345,7 +304,7 @@ func _draw_hitboxes() -> void:
 	var target := _result.target_times.size()
 	if _has_targets() and target < TARGET_CENTERS.size():
 		draw_circle(TARGET_CENTERS[target], TARGET_RADIUS, HITBOX_COLOR, false, 1.5, true)
-	for pulse in _pulses:
+	for pulse in _cannon.pulses:
 		draw_circle(pulse.position, 2.0, HITBOX_COLOR, true, -1.0, true)
 	for bolt in _bolts:
 		draw_circle(bolt.position, BOLT_RADIUS, HITBOX_COLOR, false, 1.5, true)
@@ -358,9 +317,9 @@ func _draw_targets() -> void:
 	for index in range(TARGET_CENTERS.size()):
 		var center := TARGET_CENTERS[index]
 		var active := index == current
-		draw_arc(center, TARGET_RADIUS, 0.0, TAU, 48, PULSE_COLOR if active else TARGET_COLOR,
+		draw_arc(center, TARGET_RADIUS, 0.0, TAU, 48, PulseCannon.COLOR if active else TARGET_COLOR,
 				3.0 if active else 1.0, true)
 		if active:
-			draw_circle(center, 4.0, PULSE_COLOR, true, -1.0, true)
+			draw_circle(center, 4.0, PulseCannon.COLOR, true, -1.0, true)
 		elif index < current and _result.target_times[index] >= 0.0:
 			draw_circle(center, 5.0, HIT_COLOR, true, -1.0, true)

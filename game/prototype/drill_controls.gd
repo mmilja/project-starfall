@@ -34,6 +34,7 @@ func _ready() -> void:
 	_pause_button.pressed.connect(_pause_trial)
 	_restart_button.pressed.connect(_restart_trial)
 	_resume_button.pressed.connect(_resume_trial)
+	%CombatButton.pressed.connect(_start_combat)
 	drill.trial_finished.connect(_show_results)
 	var window := get_window()
 	_window_focused = window.has_focus()
@@ -108,6 +109,10 @@ func _resume_trial() -> void:
 
 func _change_profile(_index: int) -> void:
 	_restart_trial()
+
+
+func _start_combat() -> void:
+	get_tree().change_scene_to_file("res://combat/sortie.tscn")
 
 
 func _restart_trial() -> void:

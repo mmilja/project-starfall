@@ -18,6 +18,12 @@ After the final beat, the results screen shows steering device usage, flight pro
 
 For the Windows x86-64 package and movement trial records, see the [Phase A playtest notes](docs/prototype/Project_Starfall_Phase_A_Playtest.md).
 
+## Combat run
+
+Open the movement drill’s pause menu and choose **Combat run**. Use the same steering and fire controls on the provisional Shallow profile. The center lane warns before each pair of bolts. A hit costs one of your three lives and grants 1.5 seconds of invulnerability.
+
+Press **R** or choose **Retry** after defeat to start a fresh run. **Movement drill** returns to the Phase A arena.
+
 ## Design and prototype
 
 - [Illustrated game design plan](docs/design/Project_Starfall_Illustrated_Game_Design_Plan.pdf) covers the core loop, controls and visual sketches.
