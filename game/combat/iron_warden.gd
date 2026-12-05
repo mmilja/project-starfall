@@ -82,6 +82,10 @@ func _physics_process(delta: float) -> void:
 		return
 	if hp[Part.CORE] == 0:
 		return
+	advance_combat(delta)
+
+
+func advance_combat(delta: float) -> void:
 	elapsed += delta
 	if elapsed >= duration():
 		elapsed -= duration()

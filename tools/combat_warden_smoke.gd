@@ -7,6 +7,12 @@ const DT := 1.0 / 60.0
 var errors := 0
 
 
+# Inject contact during the core opening to exercise both deaths in one tick.
+class CoincidentContact extends "res://combat/warden_victory.gd":
+	func in_hazard(_x: float) -> bool:
+		return true
+
+
 func _initialize() -> void:
 	call_deferred("_run")
 
@@ -31,7 +37,8 @@ func _run() -> void:
 			boss.free()
 	verify_phase_rules()
 	verify_routes()
-	print("Iron Warden: 9 starter clears across all profiles and survivors; route errors included in total: ", errors)
+	verify_salvage()
+	print("Iron Warden: 9 starter clears, dodge routes and all 8 salvage combinations; errors: ", errors)
 	quit(int(errors > 0))
 
 
@@ -115,3 +122,58 @@ func verify_phase_rules() -> void:
 		boss.elapsed += 0.12
 		check(not boss.in_hazard(boss.missile_lane), "Volley gap missing")
 	boss.free()
+
+
+func verify_salvage() -> void:
+	const Victory = preload("res://combat/warden_victory.tscn")
+	const Results = preload("res://combat/warden_victory.gd")
+	const Stream = preload("res://shared/projectile_stream.gd")
+	for mask in 8:
+		var boss: Results = Victory.instantiate()
+		if mask == 7:
+			boss.set_script(CoincidentContact)
+		root.add_child(boss)
+		boss.beat = Boss.Beat.OPEN
+		boss.hp[Boss.Part.CORE] = 1
+		var expected: Array[int] = []
+		for part in [Boss.Part.PLASMA, Boss.Part.MISSILE, Boss.Part.SHIELD]:
+			if mask & (1 << (part - 1)):
+				expected.append(part)
+			elif part == Boss.Part.SHIELD:
+				# Reverse iteration resolves the core pulse before this subsystem pulse.
+				boss.hp[part] = 1
+				boss.cannon.pulses.append(Stream.Shot.new(Boss.CENTERS[part] + Vector2.DOWN * 20, Vector2.UP))
+			else:
+				boss.hp[part] = 0
+		boss.cannon.pulses.append(Stream.Shot.new(Boss.CENTERS[0] + Vector2.DOWN * 30, Vector2.UP))
+		if mask == 7:
+			boss.run.lives = 1
+		boss._physics_process(DT)
+		if mask == 7:
+			check(boss.run.lives == 0 and boss.hp[0] == 0, "Expected simultaneous deaths")
+		check(boss.survivors == expected, "Wrong frozen survivor set for mask %d" % mask)
+		check(boss.results.visible and boss.results.get_child_count() == 1 + expected.size(), "Wrong result choices")
+		if expected.is_empty():
+			check(boss.outcome == Results.Outcome.VICTORY and boss.confirmed_module.is_empty(), "Empty salvage outcome")
+		else:
+			check(boss.outcome == Results.Outcome.OFFER, "Missing victory offer")
+			boss.confirm_salvage(Boss.Part.CORE)
+			check(boss.confirmed_module.is_empty(), "Invalid choice accepted")
+			var selected := expected.back() as int
+			var button := boss.results.get_child(expected.size()) as Button
+			check(button.text == Results.MODULES[selected], "Choice label mismatch")
+			boss.hp[selected] = 0
+			button.pressed.emit()
+			boss.confirm_salvage(expected[0])
+			boss.resolve_step()
+			check(boss.outcome == Results.Outcome.VICTORY and boss.confirmed_module == Results.MODULES[selected], "Confirmation changed")
+			check(boss.survivors == expected and not button.visible, "Offer changed after confirmation")
+		boss.free()
+	var defeated: Results = Victory.instantiate()
+	root.add_child(defeated)
+	defeated.run.lives = 1
+	defeated.beat = Boss.Beat.VOLLEY
+	defeated.missile_lane = defeated.ship.position.x
+	defeated._physics_process(DT)
+	check(defeated.outcome == Results.Outcome.DEFEAT, "Last contact with live core must end encounter")
+	defeated.free()

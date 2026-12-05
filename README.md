@@ -70,3 +70,7 @@ Run `godot --path game res://combat/iron_warden.tscn` or open that scene in the 
 | Core opening | 1.1 s plus 0.55 s per destroyed module | Fire from center. A pulse damages the first exposed target on its path. |
 
 The cycle repeats. Both rests shorten to 0.65 s when the first module falls or core health drops below half. Destroyed modules cease attacking. The core takes 20 starter pulses and each subsystem takes eight.
+
+### Iron Warden victory and salvage (B10)
+
+Launch `godot --path game res://combat/warden_victory.tscn` or press F6 in that scene. Use the B09 controls. You have three lives. Destroy the core and click a surviving module to confirm recovery, or use the arrow keys and Enter. If every subsystem fell, the victory screen explains why there is no salvage. R starts a fresh encounter.
