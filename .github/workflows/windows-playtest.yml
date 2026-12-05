@@ -112,7 +112,7 @@ jobs:
           & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $openingScript
           if ($LASTEXITCODE -ne 0) { throw "The opening wave checks failed" }
 
-      - name: Verify isolated Iron Warden targeting and dodges
+      - name: Verify Iron Warden targeting, dodges and salvage
         shell: pwsh
         run: |
           $bossScript = (Resolve-Path tools/combat_warden_smoke.gd).Path
