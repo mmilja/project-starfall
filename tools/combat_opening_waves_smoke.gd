@@ -47,7 +47,7 @@ func _verify() -> void:
 	for failure in _failures:
 		printerr(failure)
 	if _failures.is_empty():
-		print("Six waves, both steering inputs, authored attacks, required carriers, pickups, and pending recovery passed.")
+		print("Nine waves, both steering inputs, authored attacks, required carriers, pickups, and pending recovery passed.")
 	quit(int(not _failures.is_empty()))
 
 
@@ -89,7 +89,7 @@ func _play_opening(mouse: bool) -> void:
 		_check(carrier.required and carrier.position == Vector2(290, 310), "The Needle carrier holds a reachable endpoint")
 	await _steer_to(116.0, mouse)
 	await _hold_fire(1.0, mouse)
-	_check(_combat._waves.wave_index == 3 and _combat._wave_label.text == "Wave 4 / 6",
+	_check(_combat._waves.wave_index == 3 and _combat._wave_label.text == "Wave 4 / 9",
 			input + " can defeat the Needle carrier and advance to wave four")
 	_check(_combat.run.pending_unlocks.keys() == [PLASMA, ACCELERATOR] and _combat.run.score == 950,
 			input + " earns one pending recovery per carrier and one clear per wave")
@@ -99,6 +99,7 @@ func _play_opening(mouse: bool) -> void:
 	_check(_combat.run.pending_unlocks.keys() == [PLASMA, ACCELERATOR, REFLECTION_LENS] and _combat.run.score == 1650,
 			input + " earns three recoveries and one clear per wave")
 	await _play_wraith_wave(mouse)
+	await _play_mixed_waves(mouse)
 	print("%s cleared the opening waves. Lives %d, score %d, recoveries %s." % [
 		input, _combat.run.lives, _combat.run.score, _combat.run.pending_unlocks.values(),
 	])
@@ -159,7 +160,7 @@ func _play_bastion_wave(mouse: bool) -> void:
 	await _until(wave_start + 9.58)
 	await _steer_to(360.0, mouse)
 	await _hold_fire(1.32, mouse)
-	_check(_combat._waves.wave_index == 5 and _combat._wave_label.text == "Wave 6 / 6",
+	_check(_combat._waves.wave_index == 5 and _combat._wave_label.text == "Wave 6 / 9",
 			"Starter pulses destroy Bastion during its next opening")
 	_check(_combat._range._pickups.size() == 1 and _combat._range._pickups[0].kind == RunState.Pickup.SHIELD,
 			"Wave five spawns exactly one shield-energy pickup on clear")
@@ -198,13 +199,72 @@ func _play_wraith_wave(mouse: bool) -> void:
 		_combat.run.try_spend_missile()
 	var before := _combat.run.missile_charges
 	await _wait_for_wave(6)
-	_check(_combat._wave_label.text == "Opening waves cleared" and _combat.run.score == 1900,
+	_check(_combat._wave_label.text == "Wave 7 / 9" and _combat.run.score == 1900,
 			"Both sweeps exit and award one wave clear")
 	_check(_combat._range._pickups.size() == 1 and _combat._range._pickups[0].kind == RunState.Pickup.MISSILE,
 			"Wave six launches exactly one charge")
 	await _until(_combat.run.elapsed_time + 2.0)
 	_check(_combat._range._pickups.is_empty() and _combat.run.missile_charges == mini(before + 1, RunState.MAX_MISSILE_CHARGES),
 			"The scripted pickup restores a spent charge and respects the cap")
+
+
+func _play_mixed_waves(mouse: bool) -> void:
+	var start := _combat._waves._wave_started_at
+	await _steer_to(575.0, mouse)
+	await _until(start + 2.15)
+	var sweep := _enemy(&"left_sweep")
+	_check(sweep != null and _combat._threats.sweep_warning_active(sweep)
+			and _combat._ship.position.x > 500, "Left warning leaves the opposite flank reachable")
+	await _until(start + 5.4)
+	_check(_enemy(&"left_sweep") != null and not _combat._bolts.is_empty(),
+			"Rook fire overlaps the first warned flank")
+	await _hold_fire(1.7, mouse)
+	await _steer_to(145.0, mouse)
+	await _wait_for_wave(7)
+	_check(_combat._range._pickups.any(func(p) -> bool: return p.kind == RunState.Pickup.WEAPON),
+			"Wave seven releases its weapon pickup")
+	start = _combat._waves._wave_started_at
+	await _steer_to(575.0, mouse)
+	await _until(start + 4.2)
+	var bastion := _enemy(&"bastion")
+	_check(bastion != null and _combat._waves.protecting_relay(bastion) == _enemy(&"bastion_support")
+			and _enemy(&"cross_right") != null, "Relay guards the Bastion during the Needle formation")
+	await _hold_fire(1.5, mouse)
+	await _steer_to(426.0, mouse)
+	await _until(start + 9.58)
+	await _steer_to(360.0, mouse)
+	await _hold_fire(1.4, mouse)
+	await _wait_for_wave(8)
+	_check(_combat._range._pickups.any(func(p) -> bool: return p.kind == RunState.Pickup.SCORE),
+			"Wave eight offers its score pickup")
+	start = _combat._waves._wave_started_at
+	await _steer_to(575.0 if mouse else 635.0, mouse)
+	var score_before := _combat.run.score
+	await _until(start + 2.1)
+	_check(_combat.run.score == score_before + (RunState.SCORE_PICKUP_POINTS if mouse else 0),
+			"Only collecting the optional pickup awards score")
+	await _until(start + 5.4)
+	_check(_enemy(&"left_sweep") != null and _enemy(&"bastion") != null
+			and _enemy(&"shield_rook") != null, "The offset pass overlaps both lane threats")
+	await _steer_to(410.0, mouse)
+	await _until(start + 7.8)
+	var right_pass := _enemy(&"right_sweep")
+	bastion = _enemy(&"bastion")
+	_check(right_pass != null and _combat._threats.sweep_warning_active(right_pass)
+			and bastion != null and bastion.next_attack_at - _combat.run.elapsed_time < _combat._threats.BASTION_WARNING,
+			"The right-edge warning and heavy warning leave room between their lanes")
+	await _until(start + 9.58)
+	await _steer_to(360.0, mouse)
+	await _hold_fire(1.4, mouse)
+	await _steer_to(115.0, mouse)
+	await _hold_fire(1.8, mouse)
+	_check(_combat._range._pickups.any(func(p) -> bool: return p.kind == RunState.Pickup.SHIELD),
+			"The wave nine Rook releases shield energy")
+	await _wait_for_wave(9)
+	_check(_combat._wave_label.text == "Opening waves cleared" and _combat.run.lives == 3
+			and _combat.run.primary_tier == 1, "Starter pulses and steering clear the mixed waves without a hit")
+	_check(_combat._range._pickups.any(func(p) -> bool: return p.kind == RunState.Pickup.WEAPON),
+			"Wave nine releases its clear weapon pickup")
 
 
 func _enemy(id: StringName) -> WaveDirector.LiveEnemy:
@@ -227,9 +287,9 @@ func _verify_needle_contact() -> void:
 
 
 func _verify_sweep_contact() -> void:
-	# Isolate the authored final wave for a deliberate collision on each flank.
+	# Isolate the authored wave six for a deliberate collision on each flank.
 	var final_wave := _combat.encounter.duplicate() as CombatEncounter
-	final_wave.waves.assign([_combat.encounter.waves.back()])
+	final_wave.waves.assign([_combat.encounter.waves[5]])
 	var sweep_scene := preload("res://combat/sortie.tscn").instantiate() as Sortie
 	sweep_scene.encounter = final_wave
 	change_scene_to_node(sweep_scene)

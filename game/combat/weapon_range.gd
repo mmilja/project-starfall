@@ -12,8 +12,8 @@ const BASTION_ARMOR_COLOR := Color("b4bacc")
 const BASTION_OPEN_COLOR := Color("b1fab6")
 const PICKUP_SPEED := 200.0
 const PICKUP_RADIUS := 14.0
-const PICKUP_COLORS := [Color("97e9ba"), Color("8ee3ec"), Color("f6d489")]
-const PICKUP_MARKS := ["W", "S", "M"]
+const PICKUP_COLORS := [Color("97e9ba"), Color("8ee3ec"), Color("f6d489"), Color("edafff")]
+const PICKUP_MARKS := ["W", "S", "M", "+"]
 
 
 class FallingPickup:
