@@ -1,5 +1,6 @@
 .godot/
 .godot-mono/
+/builds/
 .DS_Store
 Thumbs.db
 /Project_Starfall_All_Variants.zip
