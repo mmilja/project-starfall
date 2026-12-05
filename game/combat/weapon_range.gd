@@ -2,18 +2,10 @@ extends RefCounted
 
 const RunState = preload("res://combat/run_state.gd")
 const Vanguard = preload("res://prototype/vanguard.gd")
+const WaveDirector = preload("res://combat/wave_director.gd")
 
-const TARGET_CENTERS: Array[Vector2] = [Vector2(360, 340), Vector2(440, 340)]
-const TARGET_RADIUS := 18.0
-const TARGET_HEALTH := 3
 const TARGET_COLOR := Color("a2b3c9")
-const PICKUP_SCHEDULE := [
-	[0.5, RunState.Pickup.WEAPON, Vector2(130, 570)],
-	[1.8, RunState.Pickup.WEAPON, Vector2(130, 570)],
-	[3.1, RunState.Pickup.WEAPON, Vector2(130, 570)],
-	[4.5, RunState.Pickup.MISSILE, Vector2(590, 570)],
-	[5.5, RunState.Pickup.SHIELD, Vector2(360, 570)],
-]
+const CARRIER_COLOR := Color("f6d489")
 const PICKUP_SPEED := 200.0
 const PICKUP_RADIUS := 14.0
 const PICKUP_COLORS := [Color("97e9ba"), Color("8ee3ec"), Color("f6d489")]
@@ -30,34 +22,26 @@ class FallingPickup:
 
 
 var _run: RunState
-var _health := PackedInt32Array()
+var _director: WaveDirector
 var _pickups: Array[FallingPickup] = []
-var _next_pickup := 0
 
 
-func _init(run: RunState) -> void:
+func _init(run: RunState, director: WaveDirector) -> void:
 	_run = run
-	_health.resize(TARGET_CENTERS.size())
+	_director = director
+	_director.pickup_spawned.connect(_add_pickup)
 
 
 func reset() -> void:
-	_health.fill(TARGET_HEALTH)
 	_pickups.clear()
-	_next_pickup = 0
 
 
 func hit_target(from: Vector2, to: Vector2, damage: int) -> bool:
-	for index in range(TARGET_CENTERS.size()):
-		if _health[index] == 0:
-			continue
-		var center := TARGET_CENTERS[index]
-		var closest := Geometry2D.get_closest_point_to_segment(center, from, to)
-		if closest.distance_squared_to(center) <= TARGET_RADIUS * TARGET_RADIUS:
-			_health[index] = maxi(0, _health[index] - damage)
-			if _health[index] == 0:
-				_run.record_enemy_kill(index)
-				if _health.count(0) == _health.size():
-					_run.record_wave_clear(0)
+	for enemy in _director.live_enemies:
+		var closest := Geometry2D.get_closest_point_to_segment(Vector2.ZERO,
+				from - enemy.previous_position, to - enemy.position)
+		if closest.length_squared() <= enemy.radius * enemy.radius:
+			_director.damage(enemy, damage)
 			return true
 	return false
 
@@ -77,23 +61,22 @@ func advance_pickups(delta: float, bounds: Rect2, ship_from: Vector2, ship_to: V
 		else:
 			pickup.position = next_position
 
-	while _next_pickup < PICKUP_SCHEDULE.size():
-		var entry: Array = PICKUP_SCHEDULE[_next_pickup]
-		if _run.elapsed_time + RunState.TIME_EPSILON < entry[0]:
-			break
-		_pickups.append(FallingPickup.new(entry[1], entry[2]))
-		_next_pickup += 1
+
+func _add_pickup(kind: RunState.Pickup, position: Vector2) -> void:
+	_pickups.append(FallingPickup.new(kind, position))
 
 
 func draw(canvas: Node2D) -> void:
-	for index in range(TARGET_CENTERS.size()):
-		if _health[index] == 0:
-			continue
-		var center := TARGET_CENTERS[index]
-		canvas.draw_circle(center, TARGET_RADIUS, TARGET_COLOR, false, 2.0, true)
-		for pip in range(_health[index]):
-			var offset := (pip - (TARGET_HEALTH - 1) * 0.5) * 8.0
-			canvas.draw_circle(center + Vector2(offset, 0), 2.5, TARGET_COLOR, true, -1.0, true)
+	for enemy in _director.live_enemies:
+		var color := CARRIER_COLOR if enemy.required else TARGET_COLOR
+		canvas.draw_circle(enemy.position, enemy.radius, color, false, 2.0, true)
+		var fraction := float(enemy.health) / enemy.max_health
+		var left := enemy.position - Vector2(enemy.radius * 0.5, 0.0)
+		canvas.draw_line(left, left + Vector2(enemy.radius * fraction, 0.0), color, 3.0, true)
+		if enemy.required:
+			canvas.draw_string(ThemeDB.fallback_font,
+					enemy.position + Vector2(-60, -enemy.radius - 6),
+					"Carrier", HORIZONTAL_ALIGNMENT_CENTER, 120, 19, color)
 	for pickup in _pickups:
 		var color: Color = PICKUP_COLORS[pickup.kind]
 		canvas.draw_circle(pickup.position, PICKUP_RADIUS, Color("223141"), true, -1.0, true)

@@ -1,0 +1,167 @@
+[gd_resource type="Resource" script_class="CombatEncounter" format=3]
+
+[ext_resource type="Script" path="res://combat/encounters/wave_clear.gd" id="1_v5pe5"]
+[ext_resource type="Script" path="res://combat/encounters/enemy_definition.gd" id="2_xj4k6"]
+[ext_resource type="Script" path="res://combat/encounters/pickup_reward.gd" id="3_8mbeg"]
+[ext_resource type="Script" path="res://combat/encounters/flight_route.gd" id="4_gmp1b"]
+[ext_resource type="Script" path="res://combat/encounters/combat_encounter.gd" id="5_npafw"]
+[ext_resource type="Script" path="res://combat/encounters/timed_drop.gd" id="6_bmagu"]
+[ext_resource type="Script" path="res://combat/encounters/wave_definition.gd" id="7_5h51r"]
+[ext_resource type="Script" path="res://combat/encounters/spawn_event.gd" id="8_tw1x7"]
+
+[sub_resource type="Resource" id="Resource_kgg6n"]
+resource_name = "sweep"
+script = ExtResource("1_v5pe5")
+id = &"sweep"
+
+[sub_resource type="Resource" id="Resource_p7on6"]
+resource_name = "carrier_required"
+script = ExtResource("1_v5pe5")
+id = &"carrier_required"
+required_carriers = Array[StringName]([&"carrier"])
+
+[sub_resource type="Resource" id="Resource_jbk8o"]
+resource_name = "Drone"
+script = ExtResource("2_xj4k6")
+id = &"drone"
+
+[sub_resource type="Resource" id="Resource_ylngi"]
+resource_name = "Scout"
+script = ExtResource("2_xj4k6")
+id = &"scout"
+health = 2
+radius = 15.0
+
+[sub_resource type="Resource" id="Resource_nfqhm"]
+resource_name = "weapon"
+script = ExtResource("3_8mbeg")
+id = &"weapon"
+
+[sub_resource type="Resource" id="Resource_qar7w"]
+resource_name = "shield"
+script = ExtResource("3_8mbeg")
+id = &"shield"
+kind = 1
+
+[sub_resource type="Resource" id="Resource_x11m8"]
+resource_name = "missile"
+script = ExtResource("3_8mbeg")
+id = &"missile"
+kind = 2
+
+[sub_resource type="Resource" id="Resource_gn5di"]
+resource_name = "center"
+script = ExtResource("4_gmp1b")
+id = &"center"
+points = PackedVector2Array(360, 340)
+
+[sub_resource type="Resource" id="Resource_i4aw2"]
+resource_name = "right"
+script = ExtResource("4_gmp1b")
+id = &"right"
+points = PackedVector2Array(440, 340)
+
+[sub_resource type="Resource" id="Resource_iqux6"]
+resource_name = "flyby"
+script = ExtResource("4_gmp1b")
+id = &"flyby"
+points = PackedVector2Array(220, 220, 265, 150, 220, -30)
+travel_seconds = 1.6
+exits_on_completion = true
+
+[sub_resource type="Resource" id="Resource_1tktq"]
+resource_name = "carrier_entry"
+script = ExtResource("4_gmp1b")
+id = &"carrier_entry"
+points = PackedVector2Array(314, 250, 290, 310)
+travel_seconds = 0.6
+
+[sub_resource type="Resource" id="Resource_3e2xs"]
+resource_name = "weapon at 0.5 s"
+script = ExtResource("6_bmagu")
+at_seconds = 0.5
+reward_id = &"weapon"
+position = Vector2(130, 570)
+
+[sub_resource type="Resource" id="Resource_7dpoc"]
+resource_name = "weapon at 1.8 s"
+script = ExtResource("6_bmagu")
+at_seconds = 1.8
+reward_id = &"weapon"
+position = Vector2(130, 570)
+
+[sub_resource type="Resource" id="Resource_713nx"]
+resource_name = "weapon at 3.1 s"
+script = ExtResource("6_bmagu")
+at_seconds = 3.1
+reward_id = &"weapon"
+position = Vector2(130, 570)
+
+[sub_resource type="Resource" id="Resource_wejt7"]
+resource_name = "missile at 4.5 s"
+script = ExtResource("6_bmagu")
+at_seconds = 4.5
+reward_id = &"missile"
+position = Vector2(590, 570)
+
+[sub_resource type="Resource" id="Resource_ymw4x"]
+resource_name = "shield at 5.5 s"
+script = ExtResource("6_bmagu")
+at_seconds = 5.5
+reward_id = &"shield"
+position = Vector2(360, 570)
+
+[sub_resource type="Resource" id="Resource_4teer"]
+resource_name = "center_drone"
+script = ExtResource("8_tw1x7")
+id = &"center_drone"
+enemy_id = &"drone"
+route_id = &"center"
+
+[sub_resource type="Resource" id="Resource_owcw5"]
+resource_name = "right_drone"
+script = ExtResource("8_tw1x7")
+id = &"right_drone"
+enemy_id = &"drone"
+route_id = &"right"
+
+[sub_resource type="Resource" id="Resource_auvgn"]
+resource_name = "drone_pair"
+script = ExtResource("7_5h51r")
+id = &"drone_pair"
+spawns = Array[ExtResource("8_tw1x7")]([SubResource("Resource_4teer"), SubResource("Resource_owcw5")])
+clear_id = &"sweep"
+
+[sub_resource type="Resource" id="Resource_fs2fg"]
+resource_name = "scout_flyby"
+script = ExtResource("8_tw1x7")
+id = &"scout_flyby"
+at_seconds = 0.1
+enemy_id = &"scout"
+route_id = &"flyby"
+
+[sub_resource type="Resource" id="Resource_60wyn"]
+resource_name = "carrier"
+script = ExtResource("8_tw1x7")
+id = &"carrier"
+at_seconds = 0.4
+enemy_id = &"drone"
+route_id = &"carrier_entry"
+reward_id = &"weapon"
+
+[sub_resource type="Resource" id="Resource_ywggf"]
+resource_name = "carrier_fixture"
+script = ExtResource("7_5h51r")
+id = &"carrier_fixture"
+spawns = Array[ExtResource("8_tw1x7")]([SubResource("Resource_fs2fg"), SubResource("Resource_60wyn")])
+clear_id = &"carrier_required"
+
+[resource]
+resource_name = "Orbital Defense wave director fixture"
+script = ExtResource("5_npafw")
+enemies = Array[ExtResource("2_xj4k6")]([SubResource("Resource_jbk8o"), SubResource("Resource_ylngi")])
+routes = Array[ExtResource("4_gmp1b")]([SubResource("Resource_gn5di"), SubResource("Resource_i4aw2"), SubResource("Resource_iqux6"), SubResource("Resource_1tktq")])
+rewards = Array[ExtResource("3_8mbeg")]([SubResource("Resource_nfqhm"), SubResource("Resource_qar7w"), SubResource("Resource_x11m8")])
+clear_conditions = Array[ExtResource("1_v5pe5")]([SubResource("Resource_kgg6n"), SubResource("Resource_p7on6")])
+waves = Array[ExtResource("7_5h51r")]([SubResource("Resource_auvgn"), SubResource("Resource_ywggf")])
+timed_drops = Array[ExtResource("6_bmagu")]([SubResource("Resource_3e2xs"), SubResource("Resource_7dpoc"), SubResource("Resource_713nx"), SubResource("Resource_wejt7"), SubResource("Resource_ymw4x")])

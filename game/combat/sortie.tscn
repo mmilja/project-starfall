@@ -1,8 +1,9 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=7 format=3]
 
 [ext_resource type="Script" path="res://combat/sortie.gd" id="1_sortie"]
 [ext_resource type="Script" path="res://prototype/arena.gd" id="2_backdrop"]
 [ext_resource type="PackedScene" path="res://prototype/vanguard.tscn" id="3_ship"]
+[ext_resource type="Resource" path="res://combat/encounters/fixture.tres" id="4_encounter"]
 
 [sub_resource type="Theme" id="Theme_combat"]
 default_font_size = 22
@@ -26,6 +27,7 @@ corner_radius_bottom_left = 10
 [node name="CombatSortie" type="Node2D"]
 process_physics_priority = 1
 script = ExtResource("1_sortie")
+encounter = ExtResource("4_encounter")
 
 [node name="Backdrop" type="Node2D" parent="."]
 z_index = -1
@@ -56,6 +58,11 @@ mouse_filter = 2
 layout_mode = 2
 theme_override_colors/font_color = Color(0.78, 0.84, 0.89, 1)
 text = "Combat run"
+
+[node name="WaveStatus" type="Label" parent="Overlay/Hud/Readout"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Wave 1 / 2"
 
 [node name="Lives" type="Label" parent="Overlay/Hud/Readout"]
 unique_name_in_owner = true

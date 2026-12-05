@@ -26,6 +26,10 @@ Press **X** or the **middle mouse button** to spend a charge on a missile burst.
 
 Tap **Shift** or the **right mouse button** to reflect orange bolts during the first 120 ms. Hold the input to absorb later bolts at an energy cost. Recharge starts one second after release. Dodge the heavy diamond marked **Unblockable**.
 
+The combat fixture has two waves. Destroy the two opening drones to advance. In the second wave, the scout can fly off and the marked **Carrier** must be destroyed. The carrier drops a weapon pickup.
+
+Edit [the encounter resource](game/combat/encounters/fixture.tres) in the Godot Inspector to change enemies, paths, spawn times, required carriers, or pickups. Spawn times are relative to the start of their wave. Timed pickups use elapsed run time. A route with multiple points divides its travel time equally between consecutive points. A required carrier's route must end inside the field and hold that position.
+
 Press **R** or choose **Retry** after defeat to start a fresh run. **Movement drill** returns to the Phase A arena.
 
 ## Design and prototype
