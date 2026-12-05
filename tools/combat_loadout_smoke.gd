@@ -59,4 +59,53 @@ func verify() -> void:
 	check(shots.size() == 3 and shots.front().direction == Vector2.UP and shots.back().position.x <= 5, "Cannon tier three keeps a narrow profile")
 	check(combat._cannon.damage > 1 and combat._cannon._cooldown > 0.125, "Cannon bolts hit harder at a slower cadence")
 	Input.action_release("primary_fire")
+	verify_utilities(combat, store)
 	quit(1 if failed else 0)
+
+
+func travel(combat: Sortie, keyboard: bool) -> float:
+	var ship := combat._ship
+	ship.reset_to_center()
+	if keyboard:
+		Input.action_press("steer_right")
+	else:
+		var motion := InputEventMouseMotion.new()
+		motion.position = Vector2(10000, 0)
+		motion.screen_relative = Vector2.RIGHT
+		ship._input(motion)
+	ship._physics_process(0.05)
+	Input.action_release("steer_right")
+	return ship._distance
+
+
+func verify_utilities(combat: Sortie, store: Node) -> void:
+	var starter_speed := travel(combat, true)
+	check(is_equal_approx(starter_speed, travel(combat, false)), "Starter steering caps must match")
+	for utility in ["engine_accelerator", "reflection_lens", "warden_shield_core", "standard_shield"]:
+		store.profile.equipment.utility = utility
+		combat.retry()
+		var distance := travel(combat, true)
+		check(is_equal_approx(distance, travel(combat, false)), "%s steering caps differ" % utility)
+		var expected := starter_speed * (1.25 if utility == "engine_accelerator" else 1.0)
+		check(starter_speed > 0 and is_equal_approx(distance, expected), "%s movement changed unexpectedly" % utility)
+		var shield := combat._shield
+		shield.set_held(true)
+		combat.run.elapsed_time = 0.15
+		shield.advance(0.15)
+		var lens: bool = utility == "reflection_lens"
+		var core: bool = utility == "warden_shield_core"
+		check(shield.mode() == (shield.Mode.REFLECT if lens else shield.Mode.ABSORB), "%s reflect window" % utility)
+		combat.run.elapsed_time = 1.6
+		shield.advance(1.45)
+		check(shield.mode() == (shield.Mode.OFF if lens else shield.Mode.ABSORB), "%s hold duration" % utility)
+		combat.run.elapsed_time = 2.1
+		shield.advance(0.5)
+		check(shield.mode() == (shield.Mode.ABSORB if core else shield.Mode.OFF), "%s extended absorption" % utility)
+		shield.set_held(false)
+		var energy := combat.run.shield_energy
+		combat.run.elapsed_time += 1.2
+		shield.advance(1.2)
+		check((combat.run.shield_energy > energy) == (not core), "%s recharge delay" % utility)
+		combat.run.elapsed_time += 0.4
+		shield.advance(0.4)
+		check(combat.run.shield_energy > energy, "%s recharge must resume" % utility)

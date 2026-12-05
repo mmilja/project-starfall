@@ -1,5 +1,7 @@
 extends Node2D
 
+# Provisional Engine Accelerator tuning for combat playtests.
+const ACCELERATOR_MULTIPLIER := 1.25
 const Vanguard = preload("res://prototype/vanguard.gd")
 const PulseCannon = preload("res://shared/pulse_cannon.gd")
 const ProjectileStream = preload("res://shared/projectile_stream.gd")
@@ -141,6 +143,8 @@ func retry() -> void:
 	_previous_ship_position = to_local(_ship.global_position)
 	var store := get_node("/root/LocalProfile")
 	var gear: Dictionary = store.resolved_equipment(store.profile)
+	_ship.movement_multiplier = ACCELERATOR_MULTIPLIER if gear.utility == "engine_accelerator" else 1.0
+	_shield.equip(gear.utility)
 	_cannon.module_id = gear.primary
 	_secondary = gear.secondary
 	run.missile_capacity = 1 if _secondary == "warden_missile_rack" else RunState.MAX_MISSILE_CHARGES
