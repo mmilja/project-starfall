@@ -9,8 +9,17 @@ const ABSORPTION_COST := 12.0
 const RECHARGE_DELAY := 1.0
 const RECHARGE_PER_SECOND := 25.0
 
+# Provisional utility tuning for combat playtests.
+const LENS_REFLECTION_SECONDS := 0.180
+const LENS_HOLD_SECONDS := 1.5
+const CORE_HOLD_SECONDS := 3.0
+const CORE_RECHARGE_DELAY := 1.5
+
 enum Mode { OFF, REFLECT, ABSORB }
 
+var _reflection_seconds := REFLECTION_SECONDS
+var _hold_drain := HOLD_DRAIN_PER_SECOND
+var _recharge_delay := RECHARGE_DELAY
 var _run: RunState
 var _held := false
 var _armed := false
@@ -20,6 +29,18 @@ var _recharge_at := 0.0
 
 func _init(run: RunState) -> void:
 	_run = run
+
+
+func equip(utility: String) -> void:
+	_reflection_seconds = LENS_REFLECTION_SECONDS if utility == "reflection_lens" else REFLECTION_SECONDS
+	_recharge_delay = CORE_RECHARGE_DELAY if utility == "warden_shield_core" else RECHARGE_DELAY
+	match utility:
+		"reflection_lens":
+			_hold_drain = RunState.MAX_SHIELD_ENERGY / LENS_HOLD_SECONDS
+		"warden_shield_core":
+			_hold_drain = RunState.MAX_SHIELD_ENERGY / CORE_HOLD_SECONDS
+		_:
+			_hold_drain = HOLD_DRAIN_PER_SECOND
 
 
 func reset(held: bool) -> void:
@@ -35,9 +56,9 @@ func set_held(held: bool) -> void:
 	_held = held
 	if _held:
 		_armed = _run.shield_energy > 0.0
-		_reflect_until = _run.elapsed_time + REFLECTION_SECONDS
+		_reflect_until = _run.elapsed_time + _reflection_seconds
 	else:
-		_recharge_at = _run.elapsed_time + RECHARGE_DELAY
+		_recharge_at = _run.elapsed_time + _recharge_delay
 
 
 func advance(delta: float) -> void:
@@ -45,7 +66,7 @@ func advance(delta: float) -> void:
 		var step_start := _run.elapsed_time - delta
 		var active_time := delta if _held else clampf(_reflect_until - step_start, 0.0, delta)
 		if active_time > 0.0:
-			_spend(active_time * HOLD_DRAIN_PER_SECOND)
+			_spend(active_time * _hold_drain)
 
 	if not _held:
 		var recharge_time := clampf(_run.elapsed_time - _recharge_at, 0.0, delta)
