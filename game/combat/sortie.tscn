@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://combat/sortie.gd" id="1_sortie"]
 [ext_resource type="Script" path="res://prototype/arena.gd" id="2_backdrop"]
 [ext_resource type="PackedScene" path="res://prototype/vanguard.tscn" id="3_ship"]
-[ext_resource type="Resource" path="res://combat/encounters/fixture.tres" id="4_encounter"]
+[ext_resource type="Resource" path="res://combat/encounters/opening_waves.tres" id="4_encounter"]
 
 [sub_resource type="Theme" id="Theme_combat"]
 default_font_size = 22
@@ -75,6 +75,12 @@ unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0.78, 0.84, 0.89, 1)
 text = "Pulse tier 1 / 3    Missiles 2 / 2\nShield 100%    Score 0"
+
+[node name="Recovery" type="Label" parent="Overlay/Hud/Readout"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_colors/font_color = Color(0.96, 0.83, 0.54, 1)
 
 [node name="ShieldStatus" type="Label" parent="Overlay/Hud/Readout"]
 unique_name_in_owner = true

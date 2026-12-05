@@ -4,7 +4,7 @@ Project Starfall is a top-down space shooter. Orbital Defense is the first proto
 
 ## Run the prototype
 
-Use **Godot 4.7.2 stable (standard build)**. Import `game/project.godot` in the Godot Project Manager and press **F5** to run it. From the repository root, you can also run `godot --path game`.
+Use **Godot 4.7.2 stable (standard build)**. Import `game/project.godot` in the Godot Project Manager and press **F5** to run it. From the repository root, run `godot --headless --path game --editor --import` once after a fresh checkout, then start the game with `godot --path game`.
 
 The 720 × 960 graybox scales to fit the window and shows left, center and right reference markers.
 
@@ -20,15 +20,15 @@ For the Windows x86-64 package and movement trial records, see the [Phase A play
 
 ## Combat run
 
-Open the movement drill’s pause menu and choose **Combat run**. Use the same steering and fire controls on the provisional Shallow profile. The center lane warns before each pair of bolts. A hit costs one of your three lives and grants 1.5 seconds of invulnerability.
+Open the movement drill’s pause menu and choose **Combat run**. Use the same steering and fire controls on the provisional Shallow profile. A hit costs one of your three lives and grants 1.5 seconds of invulnerability.
 
-Press **X** or the **middle mouse button** to spend a charge on a missile burst. Collect **W** pickups for twin and triple pulse fire, **M** for a missile charge, and **S** for shield energy. Damage drops one pulse tier, down to tier one. The two practice drones award points individually, and clearing both awards a clear bonus. Collecting another **W** at tier three also awards points.
+Press **X** or the **middle mouse button** to spend a charge on a missile burst. Collect **W** pickups for twin and triple pulse fire, **M** for a missile charge, and **S** for shield energy. Damage drops one pulse tier, down to tier one. Enemy kills and wave clears award points. Collecting another **W** at tier three also awards points.
 
-Tap **Shift** or the **right mouse button** to reflect orange bolts during the first 120 ms. Hold the input to absorb later bolts at an energy cost. Recharge starts one second after release. Dodge the heavy diamond marked **Unblockable**.
+Tap **Shift** or the **right mouse button** to reflect Rook bolts during the first 120 ms. Hold the input to absorb later bolts at an energy cost. Recharge starts one second after release. Orange guides mark Rook firing lanes. Dashed purple guides mark Needle dives, which can hit through the shield.
 
-The combat fixture has two waves. Destroy the two opening drones to advance. In the second wave, the scout can fly off and the marked **Carrier** must be destroyed. The carrier drops a weapon pickup.
+Two pairs of Needles open Wave 1, which awards a **W** pickup on clear. Destroy the marked Rook **Carrier** in Wave 2 to recover the Plasma Spreader and the Needle **Carrier** in Wave 3 to recover the Engine Accelerator. Other enemies count toward the clear when they are destroyed or leave the field. The run lists both recoveries as pending, and defeat or retry clears them.
 
-Edit [the encounter resource](game/combat/encounters/fixture.tres) in the Godot Inspector to change enemies, paths, spawn times, required carriers, or pickups. Spawn times are relative to the start of their wave. Timed pickups use elapsed run time. A route with multiple points divides its travel time equally between consecutive points. A required carrier's route must end inside the field and hold that position.
+Edit the encounter resource in the Godot Inspector to change enemies, paths, spawn times, required carriers, or pickups. Spawn times are relative to the start of their wave. Timed pickups use elapsed run time. A route with multiple points divides its travel time equally between consecutive points. A required carrier's route must end inside the field and hold that position. [Opening wave resource](game/combat/encounters/opening_waves.tres)
 
 Press **R** or choose **Retry** after defeat to start a fresh run. **Movement drill** returns to the Phase A arena.
 

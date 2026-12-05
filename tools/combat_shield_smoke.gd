@@ -15,7 +15,7 @@ func _initialize() -> void:
 func _verify() -> void:
 	_verify_energy_and_timing()
 	root.size = Vector2i(720, 960)
-	if change_scene_to_file("res://combat/sortie.tscn") != OK:
+	if change_scene_to_file("res://combat/fixture.tscn") != OK:
 		printerr("Combat scene did not load")
 		quit(1)
 		return

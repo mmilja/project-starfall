@@ -145,7 +145,7 @@ func _verify_invalid_references() -> void:
 
 func _play_combat_fixture() -> void:
 	root.size = Vector2i(720, 960)
-	if change_scene_to_file("res://combat/sortie.tscn") != OK:
+	if change_scene_to_file("res://combat/fixture.tscn") != OK:
 		_failures.append("The combat scene failed to load")
 		return
 	await scene_changed

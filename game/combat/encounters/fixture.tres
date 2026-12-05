@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://combat/encounters/wave_clear.gd" id="1_v5pe5"]
 [ext_resource type="Script" path="res://combat/encounters/enemy_definition.gd" id="2_xj4k6"]
-[ext_resource type="Script" path="res://combat/encounters/pickup_reward.gd" id="3_8mbeg"]
+[ext_resource type="Script" path="res://combat/encounters/encounter_reward.gd" id="3_8mbeg"]
 [ext_resource type="Script" path="res://combat/encounters/flight_route.gd" id="4_gmp1b"]
 [ext_resource type="Script" path="res://combat/encounters/combat_encounter.gd" id="5_npafw"]
 [ext_resource type="Script" path="res://combat/encounters/timed_drop.gd" id="6_bmagu"]

@@ -4,7 +4,7 @@ const Arena = preload("res://prototype/arena.gd")
 const Encounter = preload("res://combat/encounters/combat_encounter.gd")
 const Enemy = preload("res://combat/encounters/enemy_definition.gd")
 const Route = preload("res://combat/encounters/flight_route.gd")
-const Reward = preload("res://combat/encounters/pickup_reward.gd")
+const Reward = preload("res://combat/encounters/encounter_reward.gd")
 const Wave = preload("res://combat/encounters/wave_definition.gd")
 const Spawn = preload("res://combat/encounters/spawn_event.gd")
 const Clear = preload("res://combat/encounters/wave_clear.gd")
@@ -33,10 +33,14 @@ func _init(encounter: Encounter) -> void:
 	for enemy: Enemy in enemies.values():
 		if enemy.health < 1 or not is_finite(enemy.radius) or enemy.radius <= 0.0:
 			errors.append("Enemy '%s' needs positive health and radius." % enemy.id)
+		if not Enemy.Behavior.values().has(enemy.behavior):
+			errors.append("Enemy '%s' has an unknown behavior." % enemy.id)
 	for route: Route in routes.values():
 		_validate_route(route)
 	for reward: Reward in rewards.values():
-		if not RunState.Pickup.values().has(reward.kind):
+		if not reward.unlock_id.is_empty() and reward.unlock_name.strip_edges().is_empty():
+			errors.append("Recovery '%s' needs a display name." % reward.id)
+		elif reward.unlock_id.is_empty() and not RunState.Pickup.values().has(reward.kind):
 			errors.append("Reward '%s' has an unknown pickup kind." % reward.id)
 	for wave: Wave in waves.values():
 		_validate_wave(wave)
@@ -48,6 +52,8 @@ func _init(encounter: Encounter) -> void:
 			errors.append("Timed drop '%s' has invalid time or position." % drop.reward_id)
 		if not rewards.has(drop.reward_id):
 			errors.append("Timed drop references unknown reward '%s'." % drop.reward_id)
+		elif not (rewards[drop.reward_id] as Reward).unlock_id.is_empty():
+			errors.append("Timed drop '%s' must be a pickup." % drop.reward_id)
 
 
 func _index(resources: Array, label: String) -> Dictionary[StringName, Resource]:
@@ -77,6 +83,10 @@ func _validate_route(route: Route) -> void:
 
 
 func _validate_wave(wave: Wave) -> void:
+	if not wave.clear_reward_id.is_empty():
+		var reward := rewards.get(wave.clear_reward_id) as Reward
+		if reward == null or not reward.unlock_id.is_empty() or not wave.clear_reward_position.is_finite():
+			errors.append("Wave '%s' needs a valid clear pickup and position." % wave.id)
 	var spawns := _index(wave.spawns, "Spawn in '%s'" % wave.id)
 	for spawn: Spawn in spawns.values():
 		if not _valid_time(spawn.at_seconds):
@@ -87,11 +97,21 @@ func _validate_wave(wave: Wave) -> void:
 			errors.append("Spawn '%s' references unknown route '%s'." % [spawn.id, spawn.route_id])
 		if not spawn.reward_id.is_empty() and not rewards.has(spawn.reward_id):
 			errors.append("Spawn '%s' references unknown reward '%s'." % [spawn.id, spawn.reward_id])
+		var enemy := enemies.get(spawn.enemy_id) as Enemy
+		if enemy != null and enemy.behavior != Enemy.Behavior.TARGET:
+			if not _valid_time(spawn.attack_at_seconds) or not _valid_time(spawn.dive_seconds):
+				errors.append("Spawn '%s' has an invalid attack time." % spawn.id)
+			elif enemy.behavior == Enemy.Behavior.NEEDLE and spawn.dive_seconds <= 0.0:
+				errors.append("Needle spawn '%s' needs a positive dive duration." % spawn.id)
 
 	var clear := clears.get(wave.clear_id) as Clear
 	if clear == null:
 		errors.append("Wave '%s' references unknown clear condition '%s'." % [wave.id, wave.clear_id])
 		return
+	for spawn: Spawn in spawns.values():
+		var reward := rewards.get(spawn.reward_id) as Reward
+		if reward != null and not reward.unlock_id.is_empty() and not clear.required_carriers.has(spawn.id):
+			errors.append("Recovery spawn '%s' must be a required carrier." % spawn.id)
 	var seen: Dictionary[StringName, bool] = {}
 	for carrier_id in clear.required_carriers:
 		if seen.has(carrier_id):

@@ -1,0 +1,63 @@
+extends RefCounted
+
+const Vanguard = preload("res://prototype/vanguard.gd")
+const WaveDirector = preload("res://combat/wave_director.gd")
+const Enemy = preload("res://combat/encounters/enemy_definition.gd")
+const RunState = preload("res://combat/run_state.gd")
+
+const ROOK_INTERVAL := 2.4
+const ROOK_WARNING := 0.6
+const ROOK_LANE_HALF_WIDTH := 14.0
+const ROOK_COLOR := Color("ff926b")
+const NEEDLE_WARNING := 0.85
+const NEEDLE_COLOR := Color("ef99fa")
+
+signal lane_fired(at: Vector2)
+signal dive_contact
+
+
+func advance(enemies: Array[WaveDirector.LiveEnemy], time: float, ship_from: Vector2, ship_to: Vector2) -> void:
+	for enemy in enemies:
+		match enemy.definition.behavior:
+			Enemy.Behavior.ROOK:
+				if time + RunState.TIME_EPSILON >= enemy.next_attack_at:
+					enemy.next_attack_at += ROOK_INTERVAL
+					if enemy.position.y >= 0.0:
+						lane_fired.emit(enemy.position + Vector2(0, enemy.radius))
+			Enemy.Behavior.NEEDLE:
+				if not enemy.dive_contact and time >= enemy.next_attack_at and time <= enemy.next_attack_at + enemy.spawn.dive_seconds:
+					var radius := Vanguard.CONTACT_RADIUS + enemy.radius
+					var closest := Geometry2D.get_closest_point_to_segment(Vector2.ZERO,
+							enemy.previous_position - ship_from, enemy.position - ship_to)
+					if closest.length_squared() <= radius * radius:
+						enemy.dive_contact = true
+						dive_contact.emit()
+
+
+func draw(canvas: Node2D, enemies: Array[WaveDirector.LiveEnemy], time: float, field_bottom: float) -> void:
+	for enemy in enemies:
+		var until_attack := enemy.next_attack_at - time
+		if until_attack <= 0.0:
+			continue
+		match enemy.definition.behavior:
+			Enemy.Behavior.ROOK:
+				if until_attack <= ROOK_WARNING and enemy.position.y >= 0.0:
+					var start := enemy.position + Vector2(-ROOK_LANE_HALF_WIDTH, enemy.radius)
+					var lane := Rect2(start, Vector2(2.0 * ROOK_LANE_HALF_WIDTH, field_bottom - start.y))
+					canvas.draw_rect(lane, Color(ROOK_COLOR, 0.14))
+					canvas.draw_rect(lane.grow(-1.0), ROOK_COLOR, false, 2.0)
+			Enemy.Behavior.NEEDLE:
+				if until_attack <= NEEDLE_WARNING:
+					_draw_dive_warning(canvas, enemy)
+
+
+func _draw_dive_warning(canvas: Node2D, enemy: WaveDirector.LiveEnemy) -> void:
+	const SEGMENTS := 12
+	var attack_start := enemy.spawn.attack_at_seconds
+	var previous := enemy.route.position_at(attack_start)
+	for index in range(1, SEGMENTS + 1):
+		var route_time := attack_start + enemy.spawn.dive_seconds * index / SEGMENTS
+		var next := enemy.route.position_at(route_time)
+		if previous != next:
+			canvas.draw_dashed_line(previous, next, NEEDLE_COLOR, 2.0, 9.0, true, true)
+		previous = next

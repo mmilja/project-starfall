@@ -2,6 +2,7 @@ extends SceneTree
 
 const DRILL := "res://prototype/arena.tscn"
 const COMBAT := "res://combat/sortie.tscn"
+const FIXTURE := "res://combat/fixture.tscn"
 const RunState = preload("res://combat/run_state.gd")
 const Sortie = preload("res://combat/sortie.gd")
 const CENTER := Vector2(360, 864)
@@ -32,6 +33,13 @@ func _verify() -> void:
 		return
 	_check(not paused and combat.run.lives == 3, "Combat starts unpaused with three lives")
 	_check(combat._ship.position == CENTER and is_zero_approx(combat._ship.rotation), "Combat starts centered and aiming up")
+	_check(combat.scene_file_path == COMBAT and not combat.fixture_hazards and combat.encounter.waves.size() == 3,
+			"The Combat run menu opens the three authored waves")
+	if change_scene_to_file(FIXTURE) != OK:
+		_fail("The damage fixture failed to load")
+		return
+	await scene_changed
+	combat = current_scene as Sortie
 
 	var life_changes: Array[int] = []
 	var defeats: Array[bool] = []
