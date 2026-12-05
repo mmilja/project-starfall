@@ -1,0 +1,20 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://prototype/vanguard.gd" id="1_vanguard"]
+
+[node name="Vanguard" type="Node2D"]
+position = Vector2(360, 864)
+script = ExtResource("1_vanguard")
+
+[node name="Hull" type="Polygon2D" parent="."]
+color = Color(0.9, 0.94, 0.98, 1)
+polygon = PackedVector2Array(0, -23, 7, -4, 17, 11, 6, 8, 0, 13, -6, 8, -17, 11, -7, -4)
+antialiased = true
+
+[node name="Canopy" type="Polygon2D" parent="."]
+color = Color(0.16, 0.48, 0.6, 1)
+polygon = PackedVector2Array(0, -14, 4, -2, 0, 2, -4, -2)
+antialiased = true
+
+[node name="Muzzle" type="Marker2D" parent="."]
+position = Vector2(0, -23)

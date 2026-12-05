@@ -7,6 +7,7 @@ on:
       - 'game/**'
       - 'tools/package_windows.py'
       - 'tools/phase_a_trials.gd'
+      - 'tools/combat_run_smoke.gd'
   workflow_dispatch:
 
 permissions:
@@ -70,6 +71,13 @@ jobs:
           $trialScript = (Resolve-Path tools/phase_a_trials.gd).Path
           & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $trialScript
           if ($LASTEXITCODE -ne 0) { throw "The movement trial checks failed" }
+
+      - name: Verify the combat run, damage window, and retry on Windows
+        shell: pwsh
+        run: |
+          $combatScript = (Resolve-Path tools/combat_run_smoke.gd).Path
+          & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $combatScript
+          if ($LASTEXITCODE -ne 0) { throw "The combat run checks failed" }
 
       - uses: actions/upload-artifact@v4
         with:
