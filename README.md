@@ -12,7 +12,9 @@ Steer the Vanguard by moving the **mouse horizontally**, or use **A/D** or the *
 
 Hold **Space** or the **left mouse button** to fire. The drill runs through **Aim**, **Dodge**, and **Aim while dodging**. Shoot the highlighted target, steer clear of the marked bolt lanes, and watch for the Needle dive in the final beat. The ship returns to center between beats.
 
-To compare flight paths, open `game/prototype/arena.tscn` in the editor, select **Vanguard**, and set **Flight Profile** to Flat, Shallow, or Deep before running. Shallow is the default.
+Press **Esc** to pause or resume, **R** to restart the trial, and **H** to show or hide hitboxes. Losing window focus pauses the drill until you resume. Choose **Flat**, **Shallow**, or **Deep** from the pause menu to start a fresh trial. Shallow is the default.
+
+After the final beat, the results screen shows steering device usage, flight profile, elapsed time, contacts, and time to first hit for each target.
 
 ## Design and prototype
 

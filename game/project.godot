@@ -29,6 +29,18 @@ primary_fire={
 "deadzone": 0.5,
 "events": [Object(InputEventKey,"keycode":32), Object(InputEventMouseButton,"button_index":1)]
 }
+drill_pause={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"keycode":4194305)]
+}
+drill_restart={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"physical_keycode":82)]
+}
+drill_hitboxes={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"physical_keycode":72)]
+}
 
 [rendering]
 
