@@ -6,6 +6,10 @@ config/name="Project Starfall"
 run/main_scene="res://prototype/arena.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 
+[autoload]
+
+LocalProfile="*res://profile/local_profile.gd"
+
 [display]
 
 window/size/viewport_width=720
