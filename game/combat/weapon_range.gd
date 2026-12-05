@@ -95,7 +95,7 @@ func _draw_enemy(canvas: Node2D, enemy: WaveDirector.LiveEnemy) -> void:
 		var size := Vector2.ONE * enemy.definition.sprite_size
 		var heading := enemy.position - enemy.previous_position
 		var angle := 0.0
-		if enemy.definition.behavior == Enemy.Behavior.NEEDLE and not heading.is_zero_approx():
+		if enemy.definition.behavior in [Enemy.Behavior.NEEDLE, Enemy.Behavior.WRAITH] and not heading.is_zero_approx():
 			angle = Vector2.DOWN.angle_to(heading)
 		canvas.draw_set_transform(enemy.position, angle)
 		canvas.draw_texture_rect(enemy.definition.sprite, Rect2(-size * 0.5, size), false)

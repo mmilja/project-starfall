@@ -17,10 +17,19 @@ func _initialize() -> void:
 
 func _verify() -> void:
 	root.size = Vector2i(720, 960)
-	if change_scene_to_file("res://combat/sortie.tscn") != OK:
-		printerr("Orbital Defense failed to load")
+	if change_scene_to_file(ProjectSettings.get_setting("application/run/main_scene")) != OK:
+		printerr("The game’s main scene failed to load")
 		quit(1)
 		return
+	await scene_changed
+	_key(KEY_ESCAPE, true)
+	_key(KEY_ESCAPE, false)
+	var combat_button := current_scene.get_node("DrillControls").get_node("%CombatButton") as Button
+	if not paused or not combat_button.is_visible_in_tree():
+		printerr("The drill pause menu did not offer Combat run")
+		quit(1)
+		return
+	combat_button.pressed.emit()
 	await scene_changed
 	_combat = current_scene as Sortie
 	_check(_combat._waves.validation_errors.is_empty(), "The authored encounter passes resource validation")
@@ -32,12 +41,13 @@ func _verify() -> void:
 	await _play_opening(false)
 	_restart()
 	await _verify_needle_contact()
+	await _verify_sweep_contact()
 	_verify_recovery_lifecycle()
 
 	for failure in _failures:
 		printerr(failure)
 	if _failures.is_empty():
-		print("Five waves, both steering inputs, authored attacks, required carriers, pickups, and pending recovery passed.")
+		print("Six waves, both steering inputs, authored attacks, required carriers, pickups, and pending recovery passed.")
 	quit(int(not _failures.is_empty()))
 
 
@@ -79,7 +89,7 @@ func _play_opening(mouse: bool) -> void:
 		_check(carrier.required and carrier.position == Vector2(290, 310), "The Needle carrier holds a reachable endpoint")
 	await _steer_to(116.0, mouse)
 	await _hold_fire(1.0, mouse)
-	_check(_combat._waves.wave_index == 3 and _combat._wave_label.text == "Wave 4 / 5",
+	_check(_combat._waves.wave_index == 3 and _combat._wave_label.text == "Wave 4 / 6",
 			input + " can defeat the Needle carrier and advance to wave four")
 	_check(_combat.run.pending_unlocks.keys() == [PLASMA, ACCELERATOR] and _combat.run.score == 950,
 			input + " earns one pending recovery per carrier and one clear per wave")
@@ -88,6 +98,7 @@ func _play_opening(mouse: bool) -> void:
 	_check(_combat.run.lives == 3, input + " can clear all five waves without losing a life")
 	_check(_combat.run.pending_unlocks.keys() == [PLASMA, ACCELERATOR, REFLECTION_LENS] and _combat.run.score == 1650,
 			input + " earns three recoveries and one clear per wave")
+	await _play_wraith_wave(mouse)
 	print("%s cleared the opening waves. Lives %d, score %d, recoveries %s." % [
 		input, _combat.run.lives, _combat.run.score, _combat.run.pending_unlocks.values(),
 	])
@@ -148,7 +159,7 @@ func _play_bastion_wave(mouse: bool) -> void:
 	await _until(wave_start + 9.58)
 	await _steer_to(360.0, mouse)
 	await _hold_fire(1.32, mouse)
-	_check(_combat._waves.wave_index == 5 and _combat._wave_label.text == "Opening waves cleared",
+	_check(_combat._waves.wave_index == 5 and _combat._wave_label.text == "Wave 6 / 6",
 			"Starter pulses destroy Bastion during its next opening")
 	_check(_combat._range._pickups.size() == 1 and _combat._range._pickups[0].kind == RunState.Pickup.SHIELD,
 			"Wave five spawns exactly one shield-energy pickup on clear")
@@ -159,6 +170,41 @@ func _play_bastion_wave(mouse: bool) -> void:
 	await _until(_combat.run.elapsed_time + 0.75)
 	_check(is_equal_approx(_combat.run.shield_energy, minf(shield_before + RunState.SHIELD_PICKUP_ENERGY, 100.0)),
 			"The scripted pickup restores shield energy when it reaches the player")
+
+
+func _play_wraith_wave(mouse: bool) -> void:
+	var wave_start := _combat._waves._wave_started_at
+	for side in [&"left_sweep", &"right_sweep"]:
+		var from_left: bool = side == &"left_sweep"
+		var starts := wave_start + (2.0 if from_left else 7.0)
+		await _until(starts + 0.1)
+		var enemy := _enemy(side)
+		if enemy == null:
+			_check(false, "Missing Wraith on " + String(side))
+			return
+		var sign_x := 1.0 if from_left else -1.0
+		var edge := 0.0 if from_left else 720.0
+		_check(_combat._threats.sweep_warning_active(enemy) and
+				(edge - enemy.position.x) * sign_x > enemy.definition.sprite_size * 0.5,
+				"Flank warning is active before any part of the Wraith enters")
+		await _steer_to(575.0 if from_left else 145.0, mouse)
+		await _until(starts + 1.6)
+		_check(not _combat._threats.sweep_warning_active(enemy) and
+				(enemy.position.x - edge) * sign_x > 0.0, "The warned Wraith crosses the matching edge")
+		await _until(starts + 3.0)
+		_check(_combat.run.lives == 3, "Steering into the opening clears the sweep")
+		await _steer_to(360.0, mouse)
+	if mouse:
+		_combat.run.try_spend_missile()
+	var before := _combat.run.missile_charges
+	await _wait_for_wave(6)
+	_check(_combat._wave_label.text == "Opening waves cleared" and _combat.run.score == 1900,
+			"Both sweeps exit and award one wave clear")
+	_check(_combat._range._pickups.size() == 1 and _combat._range._pickups[0].kind == RunState.Pickup.MISSILE,
+			"Wave six launches exactly one charge")
+	await _until(_combat.run.elapsed_time + 2.0)
+	_check(_combat._range._pickups.is_empty() and _combat.run.missile_charges == mini(before + 1, RunState.MAX_MISSILE_CHARGES),
+			"The scripted pickup restores a spent charge and respects the cap")
 
 
 func _enemy(id: StringName) -> WaveDirector.LiveEnemy:
@@ -178,6 +224,24 @@ func _verify_needle_contact() -> void:
 			"A Needle dive makes one unshieldable hull contact")
 	_restart()
 	_check(_combat.run.lives == 3 and _combat.run.pending_unlocks.is_empty(), "Retry starts a new recovery ledger")
+
+
+func _verify_sweep_contact() -> void:
+	# Isolate the authored final wave for a deliberate collision on each flank.
+	var final_wave := _combat.encounter.duplicate() as CombatEncounter
+	final_wave.waves.assign([_combat.encounter.waves.back()])
+	var sweep_scene := preload("res://combat/sortie.tscn").instantiate() as Sortie
+	sweep_scene.encounter = final_wave
+	change_scene_to_node(sweep_scene)
+	await scene_changed
+	_combat = sweep_scene
+	for from_left in [true, false]:
+		await _steer_to(225.0 if from_left else 495.0, true)
+		_key(KEY_SHIFT, true)
+		await _until(4.4 if from_left else 9.4)
+		_key(KEY_SHIFT, false)
+		_check(_combat.run.lives == 2, "Holding the warned flank costs one life through the shield")
+		_restart()
 
 
 func _verify_recovery_lifecycle() -> void:

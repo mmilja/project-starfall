@@ -30,6 +30,8 @@ Two pairs of Needles open Wave 1, which awards a **W** pickup on clear. Destroy 
 
 The Relay **Carrier** in Wave 4 enters exposed, then protects the Rook escorts marked by blue links. The links fade when the protection window ends or you destroy the Relay and recover the Reflection Lens. In Wave 5, dodge Bastion's unblockable shot and return to the center to fire while its core is open. Clearing the wave awards an **S** pickup. The run lists all three recoveries as pending, and defeat or retry clears them.
 
+In Wave 6, an inward arrow warns which flank a Wraith will sweep. Steer toward the opposite flank, then return to center for the **M** pickup. It restores one missile charge up to the two-charge cap.
+
 Edit the encounter resource in the Godot Inspector to change enemies, paths, spawn times, required carriers, or pickups. Spawn times are relative to the start of their wave. Timed pickups use elapsed run time. A route with multiple points divides its travel time equally between consecutive points. A required carrier's route must end inside the field and hold that position. [Opening wave resource](game/combat/encounters/opening_waves.tres)
 
 Press **R** or choose **Retry** after defeat to start a fresh run. **Movement drill** returns to the Phase A arena.
