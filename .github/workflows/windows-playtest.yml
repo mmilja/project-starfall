@@ -12,6 +12,7 @@ on:
       - 'tools/combat_shield_smoke.gd'
       - 'tools/combat_wave_smoke.gd'
       - 'tools/combat_opening_waves_smoke.gd'
+      - 'tools/combat_warden_smoke.gd'
   workflow_dispatch:
 
 permissions:
@@ -110,6 +111,13 @@ jobs:
           $openingScript = (Resolve-Path tools/combat_opening_waves_smoke.gd).Path
           & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $openingScript
           if ($LASTEXITCODE -ne 0) { throw "The opening wave checks failed" }
+
+      - name: Verify isolated Iron Warden targeting and dodges
+        shell: pwsh
+        run: |
+          $bossScript = (Resolve-Path tools/combat_warden_smoke.gd).Path
+          & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $bossScript
+          if ($LASTEXITCODE -ne 0) { throw "Iron Warden checks failed" }
 
       - uses: actions/upload-artifact@v4
         with:
