@@ -437,11 +437,67 @@ clear_id = &"scouts_resolved"
 clear_reward_id = &"wraith_charge"
 clear_reward_position = Vector2(360, 610)
 
+[sub_resource type="Resource" id="Reward_score"]
+script = ExtResource("5_qgpvs")
+id = &"score"
+kind = 3
+
+[sub_resource type="Resource" id="Spawn_center_right"]
+script = ExtResource("10_a6da7")
+id = &"center_right"
+at_seconds = 1
+enemy_id = &"rook"
+route_id = &"rook_carrier_hold"
+attack_at_seconds = 4.5
+
+[sub_resource type="Resource" id="Wave_center_flanks"]
+script = ExtResource("9_3qt6c")
+id = &"center_flanks"
+spawns = Array[ExtResource("10_a6da7")]([SubResource("Spawn_relay_left_rook"), SubResource("Spawn_center_right"), SubResource("Spawn_left_sweep"), SubResource("Spawn_right_sweep")])
+clear_id = &"scouts_resolved"
+clear_reward_id = &"opening_weapon"
+clear_reward_position = Vector2(230, 610)
+
+[sub_resource type="Resource" id="Spawn_bastion_support"]
+script = ExtResource("10_a6da7")
+id = &"bastion_support"
+at_seconds = 0.25
+enemy_id = &"relay"
+route_id = &"relay_carrier_hold"
+protection_starts_at_seconds = 3.1
+protection_seconds = 9.0
+protected_spawn_ids = Array[StringName]([&"bastion"])
+
+[sub_resource type="Resource" id="Wave_guarded_dives"]
+script = ExtResource("9_3qt6c")
+id = &"guarded_dives"
+spawns = Array[ExtResource("10_a6da7")]([SubResource("Spawn_bastion_support"), SubResource("Spawn_bastion"), SubResource("Resource_bkhur"), SubResource("Resource_y1ufv")])
+clear_id = &"scouts_resolved"
+clear_reward_id = &"score"
+clear_reward_position = Vector2(575, 610)
+
+[sub_resource type="Resource" id="Spawn_shield_rook"]
+script = ExtResource("10_a6da7")
+id = &"shield_rook"
+at_seconds = 0.8
+enemy_id = &"rook"
+route_id = &"rook_patrol"
+attack_at_seconds = 4.2
+reward_id = &"bastion_shield"
+
+[sub_resource type="Resource" id="Wave_offset_passes"]
+script = ExtResource("9_3qt6c")
+id = &"offset_passes"
+spawns = Array[ExtResource("10_a6da7")]([SubResource("Spawn_shield_rook"), SubResource("Spawn_relay_right_rook"), SubResource("Spawn_bastion"), SubResource("Spawn_right_sweep"), SubResource("Spawn_left_sweep")])
+clear_id = &"scouts_resolved"
+clear_reward_id = &"opening_weapon"
+clear_reward_position = Vector2(360, 610)
+
 [resource]
 resource_name = "Orbital Defense opening waves"
 script = ExtResource("7_8mohp")
 enemies = Array[ExtResource("2_ysun3")]([SubResource("Resource_bhipb"), SubResource("Resource_f6djg"), SubResource("Enemy_relay"), SubResource("Enemy_bastion"), SubResource("Enemy_wraith")])
 routes = Array[ExtResource("6_udyve")]([SubResource("Resource_xuv68"), SubResource("Resource_m7luc"), SubResource("Resource_yi27x"), SubResource("Resource_jaxl4"), SubResource("Resource_qqcd4"), SubResource("Resource_i1v1f"), SubResource("Resource_trtvy"), SubResource("Resource_jwtof"), SubResource("Route_relay_left_escort"), SubResource("Route_relay_right_escort"), SubResource("Route_relay_hold"), SubResource("Route_bastion_hold"), SubResource("Route_left_sweep"), SubResource("Route_right_sweep")])
-rewards = Array[ExtResource("5_qgpvs")]([SubResource("Resource_q7ecd"), SubResource("Resource_eynue"), SubResource("Resource_tfblf"), SubResource("Reward_reflection"), SubResource("Reward_shield"), SubResource("Reward_charge")])
+rewards = Array[ExtResource("5_qgpvs")]([SubResource("Resource_q7ecd"), SubResource("Resource_eynue"), SubResource("Resource_tfblf"), SubResource("Reward_reflection"), SubResource("Reward_shield"), SubResource("Reward_charge"), SubResource("Reward_score")])
 clear_conditions = Array[ExtResource("1_nwkde")]([SubResource("Resource_i7g87"), SubResource("Resource_fcx6p"), SubResource("Resource_htptf"), SubResource("Clear_relay"), SubResource("Clear_bastion")])
-waves = Array[ExtResource("9_3qt6c")]([SubResource("Resource_wm01i"), SubResource("Resource_hqfg7"), SubResource("Resource_l24j4"), SubResource("Wave_relay"), SubResource("Wave_bastion"), SubResource("Wave_wraith")])
+waves = Array[ExtResource("9_3qt6c")]([SubResource("Resource_wm01i"), SubResource("Resource_hqfg7"), SubResource("Resource_l24j4"), SubResource("Wave_relay"), SubResource("Wave_bastion"), SubResource("Wave_wraith"), SubResource("Wave_center_flanks"), SubResource("Wave_guarded_dives"), SubResource("Wave_offset_passes")])

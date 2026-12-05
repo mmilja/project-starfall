@@ -4,7 +4,7 @@ signal lives_changed(remaining_lives: int)
 signal loadout_changed
 signal defeated
 
-enum Pickup { WEAPON, SHIELD, MISSILE }
+enum Pickup { WEAPON, SHIELD, MISSILE, SCORE }
 
 const STARTING_LIVES := 3
 const INVULNERABILITY_SECONDS := 1.5
@@ -15,7 +15,8 @@ const MAX_SHIELD_ENERGY := 100.0
 const SHIELD_PICKUP_ENERGY := 35.0
 const ENEMY_KILL_POINTS := 100
 const WAVE_CLEAR_POINTS := 250
-const WEAPON_CAP_POINTS := 50
+const SCORE_PICKUP_POINTS := 50
+const WEAPON_CAP_POINTS := SCORE_PICKUP_POINTS
 
 var lives := STARTING_LIVES
 var elapsed_time := 0.0
@@ -80,6 +81,8 @@ func collect_pickup(kind: Pickup) -> void:
 	if lives == 0:
 		return
 	match kind:
+		Pickup.SCORE:
+			score += SCORE_PICKUP_POINTS
 		Pickup.WEAPON:
 			if primary_tier < MAX_PRIMARY_TIER:
 				primary_tier += 1
