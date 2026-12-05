@@ -4,7 +4,7 @@
 
 Extract `ProjectStarfall-PhaseA-Windows-x86_64.zip` into a clean folder and open `ProjectStarfall.exe`. Keep `ProjectStarfall.pck` next to it. The package uses the Compatibility renderer and the Godot 4.7.2 standard Windows x86-64 release template.
 
-To rebuild, install Godot 4.7.2 stable and its matching standard export templates, then run `python tools/package_windows.py` from the repository root. Pass `--godot` with the editor path if the executable is outside `PATH`. The script writes the ZIP to `builds/`. The Windows playtest workflow builds the same archive and starts the extracted executable headlessly on a Windows runner.
+To rebuild, install Godot 4.7.2 stable and its matching standard export templates, then run `python tools/package_windows.py` from the repository root. Pass `--godot` with the editor path if the executable is outside `PATH`. The script writes the ZIP to `builds/`. The Windows playtest workflow builds the archive, starts the extracted executable headlessly, and runs the six scripted movement conditions on a Windows runner.
 
 The ZIP passed integrity and Windows x86-64 executable format checks. The extracted game pack started cleanly with the matching Linux release executable in an otherwise clean folder.
 
