@@ -2,8 +2,15 @@ extends Node2D
 
 const Vanguard = preload("res://prototype/vanguard.gd")
 const PulseCannon = preload("res://shared/pulse_cannon.gd")
+const ProjectileStream = preload("res://shared/projectile_stream.gd")
 const RunState = preload("res://combat/run_state.gd")
+const WeaponRange = preload("res://combat/weapon_range.gd")
 const DRILL_SCENE := "res://prototype/arena.tscn"
+const SECONDARY_FIRE := &"secondary_fire"
+const MISSILE_ANGLES := [-6.0, 0.0, 6.0]
+const MISSILE_SPEED := 680.0
+const MISSILE_DAMAGE := 3
+const MISSILE_COLOR := Color("f6d489")
 
 const FIRST_BURST_TIME := 0.6
 const BURST_INTERVAL := 1.0
@@ -20,12 +27,17 @@ var run := RunState.new()
 @onready var _ship: Vanguard = %Vanguard
 @onready var _muzzle: Marker2D = %Vanguard/Muzzle
 @onready var _lives_label: Label = %Lives
+@onready var _loadout_label: Label = %Loadout
 @onready var _invulnerability_label: Label = %Invulnerable
 @onready var _defeat_menu: Control = %DefeatMenu
+@onready var _final_score: Label = %FinalScore
 @onready var _return_button: Button = %ReturnButton
 @onready var _retry_button: Button = %RetryButton
 
 var _cannon := PulseCannon.new()
+var _range := WeaponRange.new(run)
+var _missiles: Array[ProjectileStream.Shot] = []
+var _secondary_held := false
 var _bolts: Array[Vector2] = []
 var _previous_ship_position: Vector2
 var _next_burst_at := FIRST_BURST_TIME
@@ -33,6 +45,7 @@ var _next_burst_at := FIRST_BURST_TIME
 
 func _ready() -> void:
 	run.lives_changed.connect(_show_lives)
+	run.loadout_changed.connect(_show_loadout)
 	run.defeated.connect(_show_defeat)
 	_return_button.pressed.connect(_return_to_drill)
 	%DefeatReturnButton.pressed.connect(_return_to_drill)
@@ -44,6 +57,9 @@ func retry() -> void:
 	_bolts.clear()
 	_cannon.reset()
 	_cannon.require_fresh_fire()
+	_range.reset()
+	_missiles.clear()
+	_secondary_held = Input.is_action_pressed(SECONDARY_FIRE)
 	_next_burst_at = FIRST_BURST_TIME
 	_ship.prepare_trial(_ship.flight_profile)
 	_ship.reset_to_center()
@@ -60,7 +76,15 @@ func retry() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed(&"drill_restart"):
 		retry()
-		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed(SECONDARY_FIRE):
+		if not _secondary_held and run.try_spend_missile():
+			_launch_missiles()
+		_secondary_held = true
+	elif event.is_action_released(SECONDARY_FIRE):
+		_secondary_held = Input.is_action_pressed(SECONDARY_FIRE)
+	else:
+		return
+	get_viewport().set_input_as_handled()
 
 
 func _physics_process(delta: float) -> void:
@@ -68,14 +92,29 @@ func _physics_process(delta: float) -> void:
 		return
 
 	run.advance(delta)
-	var bounds := get_viewport_rect().grow(PulseCannon.TRAIL_LENGTH)
+	if not Input.is_action_pressed(SECONDARY_FIRE):
+		_secondary_held = false
+	var bounds := get_viewport_rect().grow(WeaponRange.PICKUP_RADIUS)
+	var ship_position := to_local(_ship.global_position)
 	var muzzle := global_transform.affine_inverse() * _muzzle.global_transform
-	_cannon.advance(delta, muzzle, bounds)
-	_advance_bolts(delta, bounds)
-	if run.lives > 0 and run.elapsed_time + RunState.TIME_EPSILON >= _next_burst_at:
-		_launch_burst()
+	_cannon.advance(delta, muzzle, bounds, _range.hit_target.bind(1), run.primary_tier)
+	ProjectileStream.advance(_missiles, MISSILE_SPEED * delta, bounds, _range.hit_target.bind(MISSILE_DAMAGE))
+	_advance_bolts(delta, bounds, ship_position)
+	if run.lives > 0:
+		_range.advance_pickups(delta, bounds, _previous_ship_position, ship_position)
+		if run.elapsed_time + RunState.TIME_EPSILON >= _next_burst_at:
+			_launch_burst()
+	_previous_ship_position = ship_position
 	_show_damage_feedback()
 	queue_redraw()
+
+
+func _launch_missiles() -> void:
+	var muzzle := global_transform.affine_inverse() * _muzzle.global_transform
+	var forward := -muzzle.y.normalized()
+	for angle in MISSILE_ANGLES:
+		var direction := forward.rotated(deg_to_rad(angle))
+		_missiles.append(ProjectileStream.Shot.new(muzzle.origin, direction))
 
 
 func _launch_burst() -> void:
@@ -84,8 +123,7 @@ func _launch_burst() -> void:
 	_next_burst_at += BURST_INTERVAL
 
 
-func _advance_bolts(delta: float, bounds: Rect2) -> void:
-	var ship_position := to_local(_ship.global_position)
+func _advance_bolts(delta: float, bounds: Rect2, ship_position: Vector2) -> void:
 	var hit_radius := Vanguard.CONTACT_RADIUS + BOLT_RADIUS
 	for index in range(_bolts.size() - 1, -1, -1):
 		var bolt := _bolts[index]
@@ -101,11 +139,17 @@ func _advance_bolts(delta: float, bounds: Rect2) -> void:
 			_bolts.remove_at(index)
 		else:
 			_bolts[index] = next_position
-	_previous_ship_position = ship_position
 
 
 func _show_lives(remaining: int) -> void:
 	_lives_label.text = "Lives %d / %d" % [remaining, RunState.STARTING_LIVES]
+
+
+func _show_loadout() -> void:
+	_loadout_label.text = "Pulse tier %d / %d    Missiles %d / %d\nShield %d%%    Score %d" % [
+		run.primary_tier, RunState.MAX_PRIMARY_TIER, run.missile_charges, RunState.MAX_MISSILE_CHARGES,
+		roundi(run.shield_energy), run.score,
+	]
 
 
 func _show_damage_feedback() -> void:
@@ -119,6 +163,7 @@ func _show_defeat() -> void:
 	_ship.set_physics_process(false)
 	_ship.set_process_input(false)
 	_return_button.hide()
+	_final_score.text = "Score %d" % run.score
 	_defeat_menu.show()
 	_retry_button.grab_focus()
 
@@ -134,6 +179,9 @@ func _draw() -> void:
 				width, get_viewport_rect().size.y - BURST_ORIGIN.y)
 		draw_rect(lane, Color(BOLT_COLOR, 0.16))
 		draw_rect(lane.grow(-1.0), BOLT_COLOR, false, 2.0)
+	_range.draw(self)
 	_cannon.draw(self)
+	for missile in _missiles:
+		draw_line(missile.position - missile.direction * 16.0, missile.position, MISSILE_COLOR, 4.0, true)
 	for bolt in _bolts:
 		draw_circle(bolt, BOLT_RADIUS, BOLT_COLOR, true, -1.0, true)

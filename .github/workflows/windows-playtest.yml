@@ -8,6 +8,7 @@ on:
       - 'tools/package_windows.py'
       - 'tools/phase_a_trials.gd'
       - 'tools/combat_run_smoke.gd'
+      - 'tools/combat_weapons_smoke.gd'
   workflow_dispatch:
 
 permissions:
@@ -78,6 +79,13 @@ jobs:
           $combatScript = (Resolve-Path tools/combat_run_smoke.gd).Path
           & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $combatScript
           if ($LASTEXITCODE -ne 0) { throw "The combat run checks failed" }
+
+      - name: Verify weapon tiers, pickups, and scoring on Windows
+        shell: pwsh
+        run: |
+          $weaponsScript = (Resolve-Path tools/combat_weapons_smoke.gd).Path
+          & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $weaponsScript
+          if ($LASTEXITCODE -ne 0) { throw "The weapon and pickup checks failed" }
 
       - uses: actions/upload-artifact@v4
         with:

@@ -22,6 +22,8 @@ For the Windows x86-64 package and movement trial records, see the [Phase A play
 
 Open the movement drill’s pause menu and choose **Combat run**. Use the same steering and fire controls on the provisional Shallow profile. The center lane warns before each pair of bolts. A hit costs one of your three lives and grants 1.5 seconds of invulnerability.
 
+Press **X** or the **middle mouse button** to spend a charge on a missile burst. Collect **W** pickups for twin and triple pulse fire, **M** for a missile charge, and **S** for shield energy. Damage drops one pulse tier, down to tier one. The two practice drones award points individually, and clearing both awards a clear bonus. Collecting another **W** at tier three also awards points.
+
 Press **R** or choose **Retry** after defeat to start a fresh run. **Movement drill** returns to the Phase A arena.
 
 ## Design and prototype

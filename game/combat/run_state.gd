@@ -1,22 +1,45 @@
 extends RefCounted
 
 signal lives_changed(remaining_lives: int)
+signal loadout_changed
 signal defeated
+
+enum Pickup { WEAPON, SHIELD, MISSILE }
 
 const STARTING_LIVES := 3
 const INVULNERABILITY_SECONDS := 1.5
 const TIME_EPSILON := 0.000001
+const MAX_PRIMARY_TIER := 3
+const MAX_MISSILE_CHARGES := 2
+const MAX_SHIELD_ENERGY := 100.0
+const SHIELD_PICKUP_ENERGY := 35.0
+const ENEMY_KILL_POINTS := 100
+const WAVE_CLEAR_POINTS := 250
+const WEAPON_CAP_POINTS := 50
 
 var lives := STARTING_LIVES
 var elapsed_time := 0.0
 var invulnerability_remaining := 0.0
+var primary_tier := 1
+var missile_charges := MAX_MISSILE_CHARGES
+var shield_energy := MAX_SHIELD_ENERGY
+var score := 0
+var _credited_enemies: Dictionary[int, bool] = {}
+var _credited_waves: Dictionary[int, bool] = {}
 
 
 func reset() -> void:
 	lives = STARTING_LIVES
 	elapsed_time = 0.0
 	invulnerability_remaining = 0.0
+	primary_tier = 1
+	missile_charges = MAX_MISSILE_CHARGES
+	shield_energy = MAX_SHIELD_ENERGY
+	score = 0
+	_credited_enemies.clear()
+	_credited_waves.clear()
 	lives_changed.emit(lives)
+	loadout_changed.emit()
 
 
 func advance(delta: float) -> void:
@@ -32,8 +55,48 @@ func try_take_hit() -> bool:
 	if lives == 0 or invulnerability_remaining > 0.0:
 		return false
 	lives -= 1
+	primary_tier = maxi(1, primary_tier - 1)
 	invulnerability_remaining = INVULNERABILITY_SECONDS if lives > 0 else 0.0
 	lives_changed.emit(lives)
+	loadout_changed.emit()
 	if lives == 0:
 		defeated.emit()
 	return true
+
+
+func try_spend_missile() -> bool:
+	if lives == 0 or missile_charges == 0:
+		return false
+	missile_charges -= 1
+	loadout_changed.emit()
+	return true
+
+
+func collect_pickup(kind: Pickup) -> void:
+	if lives == 0:
+		return
+	match kind:
+		Pickup.WEAPON:
+			if primary_tier < MAX_PRIMARY_TIER:
+				primary_tier += 1
+			else:
+				score += WEAPON_CAP_POINTS
+		Pickup.SHIELD:
+			shield_energy = minf(MAX_SHIELD_ENERGY, shield_energy + SHIELD_PICKUP_ENERGY)
+		Pickup.MISSILE:
+			missile_charges = mini(MAX_MISSILE_CHARGES, missile_charges + 1)
+	loadout_changed.emit()
+
+
+func record_enemy_kill(enemy_id: int) -> void:
+	if lives > 0 and not _credited_enemies.has(enemy_id):
+		_credited_enemies[enemy_id] = true
+		score += ENEMY_KILL_POINTS
+		loadout_changed.emit()
+
+
+func record_wave_clear(wave_id: int) -> void:
+	if lives > 0 and not _credited_waves.has(wave_id):
+		_credited_waves[wave_id] = true
+		score += WAVE_CLEAR_POINTS
+		loadout_changed.emit()
