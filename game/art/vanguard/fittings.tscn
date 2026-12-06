@@ -1,0 +1,29 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://art/vanguard/fittings.gd" id="script"]
+[ext_resource type="Texture2D" path="res://art/orbital/sprites/ships/vanguard.png" id="hull"]
+
+[node name="Fittings" type="Node2D"]
+script = ExtResource("script")
+
+[node name="Hull" type="Sprite2D" parent="."]
+texture = ExtResource("hull")
+scale = Vector2(0.25, 0.25)
+
+[node name="Primary" type="Sprite2D" parent="."]
+position = Vector2(0, -16)
+
+[node name="Cue" type="Sprite2D" parent="Primary"]
+visible = false
+
+[node name="Secondary" type="Sprite2D" parent="."]
+position = Vector2(13, 12)
+
+[node name="Cue" type="Sprite2D" parent="Secondary"]
+visible = false
+
+[node name="Utility" type="Sprite2D" parent="."]
+position = Vector2(0, 13)
+
+[node name="Cue" type="Sprite2D" parent="Utility"]
+visible = false
