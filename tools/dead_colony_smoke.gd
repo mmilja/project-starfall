@@ -44,6 +44,7 @@ func verify() -> void:
 		var from_x := 648.0 if mouse else 72.0
 		var arrival := -1.0
 		var captured := false
+		var overlap_lives := 0
 		var held := false
 		for tick in range(18000):
 			var wave: int = scene._waves.wave_index
@@ -67,12 +68,15 @@ func verify() -> void:
 				4:
 					target = 402 if age > 10 else 570
 				5:
-					target = from_x if age < 21.5 else 570.0
+					target = from_x if age < 24.0 else 570.0
+			if wave == 5 and age >= 24.0 and overlap_lives == 0:
+				check(absf(ship.position.x - from_x) < 1, "Overlap starts at the flank")
+				overlap_lives = scene.run.lives
 			steer(ship, target, mouse)
 			scene._physics_process(STEP)
-			if wave == 5 and age >= 21.5 and arrival < 0 and absf(ship.position.x - 570) < 5:
-				arrival = age + STEP - 21.5
-				print("Wave six from x=%.0f to x=%.1f: %.3fs, margin %.3fs" % [from_x, ship.position.x, arrival, 4.0 - arrival])
+			if wave == 5 and age >= 24.0 and arrival < 0 and absf(ship.position.x - 570) < 5:
+				arrival = age + STEP - 24.0
+				print("Wave six from x=%.0f to x=%.1f: %.3fs, margin %.3fs" % [from_x, ship.position.x, arrival, 1.5 - arrival])
 			if wave == 5 and age > 24.2 and not captured:
 				captured = true
 				var tell := false
@@ -97,12 +101,14 @@ func verify() -> void:
 					check(frame.save_png("user://dead-colony-overlap.png") == OK, "Save overlap")
 		print("mouse=", mouse, " cleared=", scene._waves.wave_index, " lives=", scene.run.lives, " time=", scene.run.elapsed_time)
 		check(scene._waves.wave_index == 6 and held and arrival >= 0 and captured, "Complete six waves and verify carrier/escape")
+		check(overlap_lives == scene.run.lives, "No damage during far-side escape")
 		check(ship.used_mouse if mouse else ship.used_keyboard, "Starter steering")
 		Input.action_release("primary_fire")
 		Input.action_release("steer_left")
 		Input.action_release("steer_right")
 		scene.retry()
 		check(scene._waves.wave_index == 0 and scene.run.elapsed_time == 0 and scene._waves.current_rail() == null, "Fresh retry")
+		verify_warning_distances(scene)
 		await verify_rail(scene)
 		scene.queue_free()
 		var deadline := Time.get_ticks_msec() + 350
@@ -135,3 +141,19 @@ func verify_rail(scene: Node) -> void:
 	check(scene.run.lives == 2, "One life through invulnerability")
 	scene.retry()
 	check(scene._waves.current_rail() == null and scene.run.lives == 3, "Retry clears active rail")
+
+func verify_warning_distances(scene: Node) -> void:
+	var ship: Node2D = scene._ship
+	for wave in scene.encounter.waves:
+		for rail in wave.rails:
+			var start_x := 72.0 if rail.escape_x > 360 else 648.0
+			for frame in range(80):
+				steer(ship, start_x, true)
+			var ticks := 0
+			while absf(ship.position.x - rail.escape_x) > 1.0 and ticks < 120:
+				steer(ship, rail.escape_x, true)
+				ticks += 1
+			var travel := ticks * STEP
+			print("%s rail x %.0f..%.0f, longest flank to x%.0f: %.3fs, margin %.3fs" % [wave.id, rail.left, rail.right, rail.escape_x, travel, rail.warning_seconds - travel])
+			check(absf(ship.position.x - rail.escape_x) <= 1 and travel < rail.warning_seconds, "Rail escape before activation")
+	scene.retry()
