@@ -23,9 +23,13 @@ func key(code: Key) -> void:
 
 
 func click(button: Control) -> void:
+	click_at(button.get_global_rect().get_center())
+
+
+func click_at(position: Vector2) -> void:
 	for down in [true, false]:
 		var event := InputEventMouseButton.new()
-		event.position = button.get_global_rect().get_center()
+		event.position = position
 		event.button_index = MOUSE_BUTTON_LEFT
 		event.pressed = down
 		root.push_input(event, true)
@@ -53,11 +57,55 @@ func activate(name: String) -> void:
 	check(false, "Keyboard could not reach " + name)
 
 
+func appearance_inputs(store: Node, mouse: bool) -> void:
+	check(store.save_profile(store.fresh_profile()) == OK, "Reset isolated appearance profile")
+	for owned in [false, true]:
+		if owned:
+			var saved: Dictionary = store.profile.duplicate(true)
+			saved.owned_styles.assign(store.STYLES)
+			check(store.save_profile(saved) == OK, "Prepare owned styles")
+		if mouse:
+			await open_hangar()
+			click(current_scene.get_node("Content/View"))
+		else:
+			change_scene_to_file(ProjectSettings.get_setting("application/run/main_scene"))
+			await scene_changed
+			activate("CombatRun")
+			await scene_changed
+			activate("Hangar")
+			await scene_changed
+			activate("View")
+		await process_frame
+		var styles: ItemList = current_scene.get_node("Content/Appearance/Styles")
+		var equip: Button = current_scene.get_node("Content/Appearance/Equip")
+		var preview: Node = current_scene.get_node("Content/Preview/Frame/Fittings")
+		for index: int in [1, 2, 1, 0]:
+			var previous: String = store.profile.equipped_style
+			if mouse:
+				click_at(styles.get_global_transform() * styles.get_item_rect(index).get_center())
+			else:
+				key(KEY_DOWN if index > styles.get_selected_items()[0] else KEY_UP)
+			var style: String = store.STYLES[index]
+			check(preview._style == style and store.profile.equipped_style == previous, "Preview without equipping " + style)
+			if not owned and index > 0:
+				check(equip.disabled and not current_scene.get_node("Content/Appearance/Hint").text.is_empty(), "Locked preview and hint")
+			elif style != previous:
+				if mouse:
+					click(equip)
+				else:
+					activate("Equip")
+				check(store.load_profile() == OK and store.profile.equipped_style == style, "Saved equip or reselect " + style)
+				check(equip.disabled and preview._style == style, "Equipped selection remains visible")
+	print("Locked previews, equip and reselect passed with ", "mouse" if mouse else "keyboard")
+
+
 func verify() -> void:
 	root.size = Vector2i(720, 960)
 	var store := root.get_node("LocalProfile")
 	store.save_path = "user://hangar-test-%s.save" % OS.get_process_id()
-	check(store.load_profile() == OK, "Starter profile creation")
+	for mouse in [false, true]:
+		await appearance_inputs(store, mouse)
+	check(store.save_profile(store.fresh_profile()) == OK, "Starter profile creation")
 	change_scene_to_file(ProjectSettings.get_setting("application/run/main_scene"))
 	await scene_changed
 	activate("CombatRun")
