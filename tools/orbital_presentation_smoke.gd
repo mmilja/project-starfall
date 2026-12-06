@@ -31,11 +31,11 @@ func verify() -> void:
 	sortie._launch_missiles()
 	check(sortie.get_node("Launch").playing and sortie.get_node("Launch").bus == &"Effects", "Missile launch cue")
 	for slot in ["primary", "secondary", "utility"]:
-		var decal: Sprite2D = ship.get_node(slot.capitalize())
-		check(decal.texture.resource_path.get_file().get_basename() == store.STARTERS[slot], "Equipped " + slot)
+		var decal: Sprite2D = ship.get_node("Fittings/" + slot.capitalize())
+		check(decal.texture.resource_path.get_file().get_basename() == store.STARTERS[slot] + ("_t1" if slot == "primary" else ""), "Equipped " + slot)
 	ship.set_physics_process(false)
 	ship.rotation = 0.3
-	check(ship.get_node("Primary").global_position.is_equal_approx(ship.to_global(Vector2(0, -16))), "Banked primary socket")
+	check(ship.get_node("Fittings/Primary").global_position.is_equal_approx(ship.to_global(Vector2(0, -16))), "Banked primary socket")
 
 	# Wave nine overlaps the right-edge Wraith with the Bastion lane at 7.8 seconds.
 	sortie._waves.wave_index = 8

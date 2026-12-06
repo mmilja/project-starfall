@@ -76,6 +76,8 @@ class RackMissile extends ProjectileStream.Shot:
 	var part := -1
 
 
+@onready var _fittings := %Vanguard/Fittings
+var _visual_gear := {}
 var _secondary := "missile_burst"
 var _victory_saved := false
 var _warden: Warden
@@ -110,6 +112,7 @@ func _ready() -> void:
 		_ship.set_process_input(false)
 		return
 
+	_cannon.fired.connect(_pulse_fitting.bind("Primary"))
 	run.lives_changed.connect(_show_lives)
 	run.loadout_changed.connect(_show_loadout)
 	run.defeated.connect(_show_results)
@@ -156,9 +159,8 @@ func retry() -> void:
 	_previous_ship_position = to_local(_ship.global_position)
 	var store := get_node("/root/LocalProfile")
 	var gear: Dictionary = store.resolved_equipment(store.profile)
-	for slot in ["primary", "secondary", "utility"]:
-		var decal: Sprite2D = _ship.get_node(slot.capitalize())
-		decal.texture = load("res://art/orbital/sprites/attachments/%s.svg" % gear[slot])
+	_visual_gear = gear
+	_fittings.clear_cues()
 	_ship.movement_multiplier = ACCELERATOR_MULTIPLIER if gear.utility == "engine_accelerator" else 1.0
 	_shield.equip(gear.utility)
 	_cannon.module_id = gear.primary
@@ -277,7 +279,13 @@ func _show_victory() -> void:
 		%SaveRetry.grab_focus()
 
 
+func _pulse_fitting(slot: String) -> void:
+	if not get_node("/root/LocalProfile").profile.settings.get("Reduced flash", false):
+		_fittings.pulse(slot)
+
+
 func _launch_missiles() -> void:
+	_pulse_fitting("Secondary")
 	$Launch.play()
 	var muzzle := global_transform.affine_inverse() * _muzzle.global_transform
 	var forward := -muzzle.y.normalized()
@@ -387,6 +395,7 @@ func _show_wave(index: int, total: int) -> void:
 
 
 func _show_loadout() -> void:
+	_fittings.fit("orbital_standard", _visual_gear, run.primary_tier)
 	_loadout_label.text = "%s tier %d / %d    %s %d / %d\nShield %d%%    Score %d" % [
 		"Pulse" if _cannon.module_id == "pulse_cannon" else _cannon.module_id.capitalize(),
 		run.primary_tier, RunState.MAX_PRIMARY_TIER,
@@ -418,6 +427,7 @@ func _show_damage_feedback() -> void:
 
 
 func _show_shield_feedback() -> void:
+	_fittings.get_node("Utility/Cue").visible = _shield.mode() != ActiveShield.Mode.OFF
 	match _shield.mode():
 		ActiveShield.Mode.REFLECT:
 			_shield_status.text = "Reflecting"

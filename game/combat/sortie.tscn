@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://ui/navigation.gd" id="5_navigation"]
 [ext_resource type="Script" path="res://combat/sortie.gd" id="1_sortie"]
-[ext_resource type="Texture2D" path="res://art/orbital/sprites/ships/vanguard.png" id="ship"]
+[ext_resource type="PackedScene" path="res://art/vanguard/fittings.tscn" id="fittings"]
 [ext_resource type="Texture2D" path="res://art/orbital/effects/engine_plume.svg" id="plume"]
 [ext_resource type="Texture2D" path="res://art/orbital/backgrounds/orbital_defense.png" id="orbit"]
 [ext_resource type="AudioStream" path="res://art/orbital/audio/music/orbital_defense_loop.ogg" id="orbital_defense_loop"]
@@ -58,21 +58,7 @@ position = Vector2(6, 28)
 scale = Vector2(0.28, 0.34)
 texture = ExtResource("plume")
 
-[node name="Paint" type="Sprite2D" parent="Vanguard"]
-texture = ExtResource("ship")
-scale = Vector2(0.25, 0.25)
-
-[node name="Primary" type="Sprite2D" parent="Vanguard"]
-position = Vector2(0, -16)
-scale = Vector2(0.21875, 0.21875)
-
-[node name="Secondary" type="Sprite2D" parent="Vanguard"]
-position = Vector2(13, 12)
-scale = Vector2(0.265625, 0.265625)
-
-[node name="Utility" type="Sprite2D" parent="Vanguard"]
-position = Vector2(0, 13)
-scale = Vector2(0.234375, 0.234375)
+[node name="Fittings" parent="Vanguard" instance=ExtResource("fittings")]
 
 [node name="Music" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("orbital_defense_loop")

@@ -15,6 +15,11 @@ const EFFECTS := {
 
 func _ready() -> void:
 	var gear := LocalProfile.resolved_equipment(LocalProfile.profile)
+	var tier: OptionButton = $Content/Preview/Tier
+	for level in range(1, 4):
+		tier.add_item("Preview tier %d" % level)
+	tier.item_selected.connect(_preview)
+	_preview(0)
 	for slot in LocalProfile.STARTERS:
 		var section := VBoxContainer.new()
 		$Content/Slots.add_child(section)
@@ -44,6 +49,10 @@ func _ready() -> void:
 	$Content/TitleButton.pressed.connect(func(): get_tree().change_scene_to_file("res://ui/title.tscn"))
 
 
+func _preview(index: int) -> void:
+	$Content/Preview/Frame/Fittings.fit("orbital_standard", LocalProfile.resolved_equipment(LocalProfile.profile), index + 1)
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("drill_pause"):
 		get_viewport().set_input_as_handled()
@@ -57,6 +66,7 @@ func _equip(slot: String, id: String, group: ButtonGroup) -> void:
 	var candidate := LocalProfile.profile.duplicate(true)
 	candidate.equipment[slot] = id
 	if LocalProfile.save_profile(candidate) == OK:
+		_preview($Content/Preview/Tier.selected)
 		$Content/Status.text = "%s equipped and saved." % id.capitalize()
 	else:
 		for button in group.get_buttons():

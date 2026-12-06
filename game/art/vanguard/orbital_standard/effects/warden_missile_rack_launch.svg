@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128"><title>Warden Missile Rack launch cue</title><defs>
+<linearGradient id="plate" x1="0" x2="0.35" y1="0" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#D1DDE6"/><stop offset=".45" stop-color="#8FA7B9"/><stop offset=".51" stop-color="#536F86"/><stop offset="1" stop-color="#30445A"/></linearGradient>
+<linearGradient id="armor" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#6A8198"/><stop offset=".52" stop-color="#24384E"/><stop offset="1" stop-color="#19293D"/></linearGradient>
+<radialGradient id="heat"><stop stop-color="#FFF1C8"/><stop offset=".52" stop-color="#FFB063"/><stop offset="1" stop-color="#A84A37"/></radialGradient>
+</defs><path d="M64 20 60 38 62 77 66 77 68 38Z" fill="#FFC377" stroke="#E6EFF5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M37 44V34H49 M92 44V34H80 M37 66V76H49 M92 66V76H80" fill="none" stroke="#FFC377" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>

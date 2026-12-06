@@ -1,5 +1,7 @@
 extends RefCounted
 
+signal fired
+
 const ProjectileStream = preload("res://shared/projectile_stream.gd")
 const PRIMARY_FIRE := &"primary_fire"
 const INTERVAL := 1.0 / 8.0
@@ -51,6 +53,7 @@ func _update_fire_input(delta: float, muzzle: Transform2D, tier: int) -> void:
 				if spread:
 					direction = direction.rotated(deg_to_rad(lane * 12.0))
 				pulses.append(ProjectileStream.Shot.new(origin, direction))
+			fired.emit()
 			_cooldown += INTERVAL if module_id == "pulse_cannon" else INTERVAL * 2.0
 		_cooldown -= delta
 	else:
