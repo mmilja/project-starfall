@@ -18,6 +18,9 @@ func _initialize() -> void:
 
 func _verify() -> void:
 	root.size = Vector2i(720, 960)
+	var store := root.get_node("LocalProfile")
+	store.save_path = "user://victory-test-%d.save" % OS.get_process_id()
+	_check(store.save_profile(store.fresh_profile()) == OK, "Create isolated starter profile")
 	if change_scene_to_file(ProjectSettings.get_setting("application/run/main_scene")) != OK:
 		printerr("The game’s main scene failed to load")
 		quit(1)
@@ -25,33 +28,74 @@ func _verify() -> void:
 	await scene_changed
 	_key(KEY_ESCAPE, true)
 	_key(KEY_ESCAPE, false)
+	await process_frame
 	var combat_button := current_scene.get_node("DrillControls").get_node("%CombatButton") as Button
 	if not paused or not combat_button.is_visible_in_tree():
 		printerr("The drill pause menu did not offer Combat run")
 		quit(1)
 		return
-	combat_button.pressed.emit()
+	_click(combat_button)
 	await scene_changed
 	_combat = current_scene as Sortie
 	_check(_combat._waves.validation_errors.is_empty(), "The authored encounter passes resource validation")
 	if not _combat._waves.validation_errors.is_empty():
 		quit(1)
 		return
+	var banked: Dictionary = store.profile.duplicate(true)
+	_combat.run.record_recovery(PLASMA, "Plasma Spreader")
+	_combat.run.score = 200000
+	_restart()
+	_check(store.load_profile() == OK and store.profile == banked, "Abandoned score and rewards discarded")
+	_combat.run.record_recovery(PLASMA, "Plasma Spreader")
+	_combat.run.score = 200000
+	while _combat.run.lives > 0:
+		_combat.run.try_take_hit()
+		_combat.run.advance(RunState.INVULNERABILITY_SECONDS)
+	_check(_combat._defeat_menu.visible and store.load_profile() == OK and store.profile == banked,
+			"Defeat preserves previous profile")
+	_restart()
 	await _wait_for_wave(1)
 	await _until(_combat.run.elapsed_time + 1.4)
 	_check(_combat.run.primary_tier == 2, "The opening clear pickup upgrades center-lane pulses")
 	_restart()
-	for survivor in [Boss.Part.PLASMA, Boss.Part.MISSILE, Boss.Part.SHIELD]:
+	for survivor in [Boss.Part.PLASMA, Boss.Part.MISSILE, Boss.Part.SHIELD, -1]:
 		var mouse: bool = survivor != Boss.Part.MISSILE
 		await _play_opening(mouse, survivor == Boss.Part.SHIELD)
 		await _play_warden(mouse, survivor)
-		_restart()
+		var expected: Array = store.STARTERS.values() + [String(PLASMA), String(ACCELERATOR), String(REFLECTION_LENS)]
+		for part in [Boss.Part.PLASMA, Boss.Part.MISSILE, Boss.Part.SHIELD]:
+			expected.append(String(Boss.MODULE_IDS[part]))
+			if part == survivor:
+				break
+		_check(store.load_profile() == OK and store.profile.owned_modules == expected
+				and store.profile.completed_sectors == [store.SECTOR], "Exactly the confirmed rewards persisted")
+		if survivor == Boss.Part.PLASMA:
+			_check(store.profile.completed_run_best_score == _combat.run.score, "First clear sets best score")
+			var previous: Dictionary = store.profile.duplicate(true)
+			previous.completed_run_best_score += 100000
+			_check(store.save_profile(previous) == OK, "Seed previously owned profile with higher best")
+		else:
+			_check(store.profile.completed_run_best_score > 100000, "Earlier higher score survives")
+		if survivor == -1:
+			await process_frame
+			_click(_combat.get_node("%DefeatReturnButton"))
+			await scene_changed
+			_check(current_scene.scene_file_path == "res://profile/hangar.tscn", "Results open hangar")
+			await process_frame
+			_click(current_scene.get_node("Content/Launch"))
+			await scene_changed
+			_combat = current_scene as Sortie
+		else:
+			await process_frame
+			_click(_combat.get_node("%RetryButton"))
 		_check(_combat._warden == null and _combat._waves.wave_index == 0 and
 				_combat.run.pending_unlocks.is_empty() and _combat.run.score == 0, "Clean sector retry")
 	await _verify_needle_contact()
 	await _verify_sweep_contact()
 	_verify_recovery_lifecycle()
 
+	for suffix in ["", ".bak"]:
+		DirAccess.remove_absolute(store.save_path + suffix)
 	for failure in _failures:
 		printerr(failure)
 	if _failures.is_empty():
@@ -315,10 +359,31 @@ func _play_warden(mouse: bool, survivor: int) -> void:
 		_fire(false, mouse)
 		_check(boss.hp[target] == 0, "Could not destroy %s with mouse=%s" % [Boss.NAMES[target], mouse])
 	_check(boss.contacts == 0, "Both boss warnings provide a contact-free route")
+	if survivor == -1:
+		_check(boss.survivors.is_empty() and _combat._defeat_menu.visible and _combat._victory_saved,
+				"No-salvage victory banks carrier recoveries")
+		return
 	_check(boss.survivors == [survivor], "Only the selected subsystem survives")
 	if boss.outcome != Boss.Outcome.OFFER:
 		return
+	var store := root.get_node("LocalProfile")
+	var path: String = store.save_path
+	var before: Dictionary = store.profile.duplicate(true)
+	if survivor == Boss.Part.PLASMA:
+		store.save_path = path + "/unwritable"
 	(boss.results.get_child(1) as Button).pressed.emit()
+	if survivor == Boss.Part.PLASMA:
+		var pending := _combat.run.pending_unlocks.duplicate()
+		_restart()
+		_check(_combat.get_node("%SaveRetry").is_visible_in_tree() and _combat._warden == boss
+				and boss.survivors == [survivor] and _combat.run.pending_unlocks == pending
+				and store.profile == before, "Failed save preserves confirmed offer, earnings and previous profile")
+		store.save_path = path
+		_check(store.load_profile() == OK and store.profile == before, "Failed save leaves disk intact")
+		await process_frame
+		_click(_combat.get_node("%SaveRetry"))
+		_combat.get_node("%SaveRetry").pressed.emit()
+		_check(store._read_valid(path + ".bak") == before, "Repeat confirmation did not publish twice")
 	_check(_combat._defeat_menu.visible and _combat._waves.wave_index == 10 and
 			_combat.run.pending_unlocks.has(Boss.MODULE_IDS[survivor]), "Victory confirms the chosen module")
 	print("Integrated clear: ", Boss.MODULE_IDS[survivor], " mouse=", mouse, " contacts=", boss.contacts,
@@ -436,6 +501,15 @@ func _until(seconds: float) -> void:
 func _restart() -> void:
 	_key(KEY_R, true)
 	_key(KEY_R, false)
+
+
+func _click(button: Button) -> void:
+	for down in [true, false]:
+		var event := InputEventMouseButton.new()
+		event.position = button.get_global_rect().get_center()
+		event.button_index = MOUSE_BUTTON_LEFT
+		event.pressed = down
+		root.push_input(event, true)
 
 
 func _key(code: Key, pressed: bool) -> void:
