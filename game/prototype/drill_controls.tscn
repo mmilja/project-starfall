@@ -163,3 +163,9 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 43)
 layout_mode = 2
 text = "Combat run"
+
+[node name="HangarButton" type="Button" parent="Hud/Menu/Center/Panel/Content"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 43)
+layout_mode = 2
+text = "Hangar"
