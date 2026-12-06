@@ -1,5 +1,6 @@
 extends RefCounted
 
+const Vanguard = preload("res://prototype/vanguard.gd")
 const Arena = preload("res://prototype/arena.gd")
 const Encounter = preload("res://combat/encounters/combat_encounter.gd")
 const Enemy = preload("res://combat/encounters/enemy_definition.gd")
@@ -87,6 +88,27 @@ func _validate_wave(wave: Wave) -> void:
 		var reward := rewards.get(wave.clear_reward_id) as Reward
 		if reward == null or not reward.unlock_id.is_empty() or not wave.clear_reward_position.is_finite():
 			errors.append("Wave '%s' needs a valid clear pickup and position." % wave.id)
+	var last_drop_time := 0.0
+	for drop in wave.drops:
+		if drop == null:
+			errors.append("Wave '%s' has a missing pickup." % wave.id)
+			continue
+		var reward := rewards.get(drop.reward_id) as Reward
+		if reward == null or not reward.unlock_id.is_empty() or not _valid_time(drop.at_seconds) or drop.at_seconds < last_drop_time or not Rect2(Vector2.ZERO, Arena.FIELD_SIZE).has_point(drop.position):
+			errors.append("Wave '%s' needs ordered pickups inside the field." % wave.id)
+		last_drop_time = drop.at_seconds
+	var previous_end := 0.0
+	for rail in wave.rails:
+		if rail == null:
+			errors.append("Wave '%s' has a missing rail." % wave.id)
+			continue
+		if not _valid_time(rail.warning_at) or not _valid_time(rail.warning_seconds) or rail.warning_seconds <= 0.0 or not _valid_time(rail.active_seconds) or rail.active_seconds <= 0.0 or rail.warning_at < previous_end:
+			errors.append("Wave '%s' needs ordered, separate rail intervals with positive durations." % wave.id)
+		previous_end = rail.ends_at()
+		if not is_finite(rail.left) or not is_finite(rail.right) or rail.left < 0 or rail.right > Arena.FIELD_SIZE.x or rail.right <= rail.left:
+			errors.append("Wave '%s' has an invalid rail lane." % wave.id)
+		if not is_finite(rail.escape_x) or rail.escape_x < Arena.LEFT_MARKER.x or rail.escape_x > Arena.RIGHT_MARKER.x or (rail.escape_x >= rail.left - Vanguard.CONTACT_RADIUS and rail.escape_x <= rail.right + Vanguard.CONTACT_RADIUS):
+			errors.append("Wave '%s' needs a reachable escape outside the rail." % wave.id)
 	var spawns := _index(wave.spawns, "Spawn in '%s'" % wave.id)
 	for spawn: Spawn in spawns.values():
 		if not _valid_time(spawn.at_seconds):

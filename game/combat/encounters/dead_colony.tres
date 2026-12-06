@@ -1,0 +1,427 @@
+[gd_resource type="Resource" script_class="CombatEncounter" format=3]
+
+[ext_resource type="Script" path="res://combat/encounters/wave_clear.gd" id="1_nwkde"]
+[ext_resource type="Script" path="res://combat/encounters/enemy_definition.gd" id="2_ysun3"]
+[ext_resource type="Texture2D" path="res://art/enemies/needle.png" id="3_wqwtv"]
+[ext_resource type="Texture2D" path="res://art/enemies/rook.png" id="4_vv4l7"]
+[ext_resource type="Script" path="res://combat/encounters/encounter_reward.gd" id="5_qgpvs"]
+[ext_resource type="Script" path="res://combat/encounters/flight_route.gd" id="6_udyve"]
+[ext_resource type="Script" path="res://combat/encounters/combat_encounter.gd" id="7_8mohp"]
+[ext_resource type="Script" path="res://combat/encounters/timed_drop.gd" id="8_hosav"]
+[ext_resource type="Script" path="res://combat/encounters/wave_definition.gd" id="9_3qt6c"]
+[ext_resource type="Script" path="res://combat/encounters/spawn_event.gd" id="10_a6da7"]
+[ext_resource type="Texture2D" path="res://art/enemies/relay.png" id="11_relay"]
+[ext_resource type="Texture2D" path="res://art/enemies/bastion.png" id="12_bastion"]
+
+[ext_resource type="Texture2D" path="res://art/enemies/wraith.png" id="13_wraith"]
+
+[ext_resource type="Script" path="res://combat/encounters/rail_pulse.gd" id="rail"]
+
+[sub_resource type="Resource" id="Route_right_sweep"]
+script = ExtResource("6_udyve")
+id = &"right_sweep"
+points = PackedVector2Array(780, 835, 780, 835, 495, 852, 300, 690, -60, 610)
+travel_seconds = 4.0
+exits_on_completion = true
+
+[sub_resource type="Resource" id="Resource_bhipb"]
+resource_name = "Needle"
+script = ExtResource("2_ysun3")
+id = &"needle"
+health = 2
+radius = 13.0
+behavior = 1
+sprite = ExtResource("3_wqwtv")
+sprite_size = 54.0
+
+[sub_resource type="Resource" id="Resource_f6djg"]
+resource_name = "Rook"
+script = ExtResource("2_ysun3")
+id = &"rook"
+health = 6
+radius = 25.0
+behavior = 2
+sprite = ExtResource("4_vv4l7")
+sprite_size = 67.0
+
+[sub_resource type="Resource" id="Enemy_relay"]
+resource_name = "Relay"
+script = ExtResource("2_ysun3")
+id = &"relay"
+health = 5
+radius = 21.0
+behavior = 3
+sprite = ExtResource("11_relay")
+sprite_size = 61.0
+
+[sub_resource type="Resource" id="Enemy_bastion"]
+resource_name = "Bastion"
+script = ExtResource("2_ysun3")
+id = &"bastion"
+health = 7
+radius = 32.0
+behavior = 4
+sprite = ExtResource("12_bastion")
+sprite_size = 90.0
+
+[sub_resource type="Resource" id="Enemy_wraith"]
+script = ExtResource("2_ysun3")
+id = &"wraith"
+health = 2
+radius = 13.0
+behavior = 5
+sprite = ExtResource("13_wraith")
+sprite_size = 54.0
+
+[sub_resource type="Resource" id="Resource_xuv68"]
+resource_name = "left_entry"
+script = ExtResource("6_udyve")
+id = &"left_entry"
+points = PackedVector2Array(286, -40, 286, 285, 268, 340, 188, 871, 148, 1010)
+travel_seconds = 16.0
+exits_on_completion = true
+
+[sub_resource type="Resource" id="Resource_m7luc"]
+resource_name = "right_entry"
+script = ExtResource("6_udyve")
+id = &"right_entry"
+points = PackedVector2Array(434, -40, 434, 285, 452, 340, 532, 871, 572, 1010)
+travel_seconds = 16.0
+exits_on_completion = true
+
+[sub_resource type="Resource" id="Resource_yi27x"]
+resource_name = "rook_patrol"
+script = ExtResource("6_udyve")
+id = &"rook_patrol"
+points = PackedVector2Array(275, -50, 275, 345, 275, 345, 275, 345, 275, 345, 260, -40)
+travel_seconds = 26.0
+exits_on_completion = true
+
+[sub_resource type="Resource" id="Resource_jaxl4"]
+resource_name = "rook_carrier_hold"
+script = ExtResource("6_udyve")
+id = &"rook_carrier_hold"
+points = PackedVector2Array(438, -45, 438, 335)
+travel_seconds = 3.2
+
+[sub_resource type="Resource" id="Route_relay_left_escort"]
+resource_name = "relay_left_escort"
+script = ExtResource("6_udyve")
+id = &"relay_left_escort"
+points = PackedVector2Array(292, -45, 292, 355, 292, 355, 292, 355, 280, -50)
+travel_seconds = 17.0
+exits_on_completion = true
+
+[sub_resource type="Resource" id="Route_relay_right_escort"]
+resource_name = "relay_right_escort"
+script = ExtResource("6_udyve")
+id = &"relay_right_escort"
+points = PackedVector2Array(508, -45, 508, 355, 508, 355, 508, 355, 520, -50)
+travel_seconds = 17.0
+exits_on_completion = true
+
+[sub_resource type="Resource" id="Route_relay_hold"]
+resource_name = "relay_carrier_hold"
+script = ExtResource("6_udyve")
+id = &"relay_carrier_hold"
+points = PackedVector2Array(430, -45, 430, 315)
+travel_seconds = 2.8
+
+[sub_resource type="Resource" id="Route_bastion_hold"]
+resource_name = "bastion_hold"
+script = ExtResource("6_udyve")
+id = &"bastion_hold"
+points = PackedVector2Array(360, -45, 360, 355)
+travel_seconds = 2.6
+
+[sub_resource type="Resource" id="Route_left_sweep"]
+script = ExtResource("6_udyve")
+id = &"left_sweep"
+points = PackedVector2Array(-60, 835, -60, 835, 225, 852, 420, 690, 780, 610)
+travel_seconds = 4.0
+exits_on_completion = true
+
+[sub_resource type="Resource" id="Resource_q7ecd"]
+resource_name = "opening_weapon"
+script = ExtResource("5_qgpvs")
+id = &"opening_weapon"
+
+[sub_resource type="Resource" id="Reward_shield"]
+resource_name = "bastion_shield"
+script = ExtResource("5_qgpvs")
+id = &"bastion_shield"
+kind = 1
+
+[sub_resource type="Resource" id="Reward_charge"]
+script = ExtResource("5_qgpvs")
+id = &"wraith_charge"
+kind = 2
+
+[sub_resource type="Resource" id="Resource_i7g87"]
+resource_name = "scouts_resolved"
+script = ExtResource("1_nwkde")
+id = &"scouts_resolved"
+
+[sub_resource type="Resource" id="Resource_fcx6p"]
+resource_name = "rook_destroyed"
+script = ExtResource("1_nwkde")
+id = &"rook_destroyed"
+required_carriers = Array[StringName]([&"rook_carrier"])
+
+[sub_resource type="Resource" id="Spawn_first_rook"]
+script = ExtResource("10_a6da7")
+id = &"first_rook"
+at_seconds = 0
+enemy_id = &"rook"
+route_id = &"relay_left_escort"
+attack_at_seconds = 3.5
+
+[sub_resource type="Resource" id="Spawn_second_rook"]
+script = ExtResource("10_a6da7")
+id = &"second_rook"
+at_seconds = 8
+enemy_id = &"rook"
+route_id = &"relay_right_escort"
+attack_at_seconds = 3.5
+
+[sub_resource type="Resource" id="Spawn_last_rook"]
+script = ExtResource("10_a6da7")
+id = &"last_rook"
+at_seconds = 23
+enemy_id = &"rook"
+route_id = &"rook_patrol"
+attack_at_seconds = 3.5
+
+[sub_resource type="Resource" id="ApproachRail"]
+script = ExtResource("rail")
+warning_at = 4
+warning_seconds = 3.5
+active_seconds = 0.8
+left = 140
+right = 340
+escape_x = 480
+
+[sub_resource type="Resource" id="Wave_approach"]
+script = ExtResource("9_3qt6c")
+id = &"approach"
+spawns = Array[ExtResource("10_a6da7")]([SubResource("Spawn_first_rook"), SubResource("Spawn_second_rook"), SubResource("Spawn_last_rook")])
+clear_id = &"scouts_resolved"
+rails = Array[ExtResource("rail")]([SubResource("ApproachRail")])
+clear_reward_id = &"opening_weapon"
+clear_reward_position = Vector2(360, 610)
+
+[sub_resource type="Resource" id="Spawn_rook_carrier"]
+script = ExtResource("10_a6da7")
+id = &"rook_carrier"
+at_seconds = 0
+enemy_id = &"rook"
+route_id = &"rook_carrier_hold"
+attack_at_seconds = 3.5
+
+[sub_resource type="Resource" id="Spawn_salvage_escort"]
+script = ExtResource("10_a6da7")
+id = &"salvage_escort"
+at_seconds = 2
+enemy_id = &"rook"
+route_id = &"relay_left_escort"
+attack_at_seconds = 3.5
+
+[sub_resource type="Resource" id="Spawn_salvage_relay"]
+script = ExtResource("10_a6da7")
+id = &"salvage_relay"
+at_seconds = 3
+enemy_id = &"relay"
+route_id = &"relay_right_escort"
+protection_starts_at_seconds = 2
+protection_seconds = 10
+protected_spawn_ids = Array[StringName]([&"salvage_escort"])
+
+[sub_resource type="Resource" id="Spawn_tail_escort"]
+script = ExtResource("10_a6da7")
+id = &"tail_escort"
+at_seconds = 22
+enemy_id = &"rook"
+route_id = &"rook_patrol"
+attack_at_seconds = 3.5
+
+[sub_resource type="Resource" id="Wave_salvage_line"]
+script = ExtResource("9_3qt6c")
+id = &"salvage_line"
+spawns = Array[ExtResource("10_a6da7")]([SubResource("Spawn_rook_carrier"), SubResource("Spawn_salvage_escort"), SubResource("Spawn_salvage_relay"), SubResource("Spawn_tail_escort")])
+clear_id = &"rook_destroyed"
+
+[sub_resource type="Resource" id="Spawn_left_needle"]
+script = ExtResource("10_a6da7")
+id = &"left_needle"
+at_seconds = 0
+enemy_id = &"needle"
+route_id = &"left_entry"
+attack_at_seconds = 2
+dive_seconds = 8
+
+[sub_resource type="Resource" id="Spawn_right_needle"]
+script = ExtResource("10_a6da7")
+id = &"right_needle"
+at_seconds = 12
+enemy_id = &"needle"
+route_id = &"right_entry"
+attack_at_seconds = 2
+dive_seconds = 8
+
+[sub_resource type="Resource" id="Spawn_last_needle"]
+script = ExtResource("10_a6da7")
+id = &"last_needle"
+at_seconds = 25
+enemy_id = &"needle"
+route_id = &"right_entry"
+attack_at_seconds = 2
+dive_seconds = 8
+
+[sub_resource type="Resource" id="LeftConveyor"]
+script = ExtResource("rail")
+warning_at = 4
+warning_seconds = 3.5
+active_seconds = 0.8
+left = 80
+right = 310
+escape_x = 480
+
+[sub_resource type="Resource" id="RightConveyor"]
+script = ExtResource("rail")
+warning_at = 16
+warning_seconds = 3.5
+active_seconds = 0.8
+left = 405
+right = 640
+escape_x = 220
+
+[sub_resource type="Resource" id="Wave_broken_conveyor"]
+script = ExtResource("9_3qt6c")
+id = &"broken_conveyor"
+spawns = Array[ExtResource("10_a6da7")]([SubResource("Spawn_left_needle"), SubResource("Spawn_right_needle"), SubResource("Spawn_last_needle")])
+clear_id = &"scouts_resolved"
+rails = Array[ExtResource("rail")]([SubResource("LeftConveyor"), SubResource("RightConveyor")])
+clear_reward_id = &"bastion_shield"
+clear_reward_position = Vector2(360, 610)
+
+[sub_resource type="Resource" id="Spawn_loading_pass"]
+script = ExtResource("10_a6da7")
+id = &"loading_pass"
+at_seconds = 1
+enemy_id = &"wraith"
+route_id = &"right_sweep"
+
+[sub_resource type="Resource" id="Spawn_loading_bastion"]
+script = ExtResource("10_a6da7")
+id = &"loading_bastion"
+at_seconds = 8
+enemy_id = &"bastion"
+route_id = &"bastion_hold"
+attack_at_seconds = 3
+attack_interval_seconds = 4.5
+core_open_seconds = 2.8
+
+[sub_resource type="Resource" id="LoadingBayCharge"]
+script = ExtResource("8_hosav")
+at_seconds = 5.0
+reward_id = &"wraith_charge"
+position = Vector2(360, 610)
+
+[sub_resource type="Resource" id="Wave_loading_bay"]
+script = ExtResource("9_3qt6c")
+id = &"loading_bay"
+spawns = Array[ExtResource("10_a6da7")]([SubResource("Spawn_loading_pass"), SubResource("Spawn_loading_bastion")])
+clear_id = &"scouts_resolved"
+drops = Array[ExtResource("8_hosav")]([SubResource("LoadingBayCharge")])
+
+[sub_resource type="Resource" id="Spawn_gantry_left"]
+script = ExtResource("10_a6da7")
+id = &"gantry_left"
+at_seconds = 0
+enemy_id = &"rook"
+route_id = &"relay_left_escort"
+attack_at_seconds = 3.5
+
+[sub_resource type="Resource" id="Spawn_gantry_right"]
+script = ExtResource("10_a6da7")
+id = &"gantry_right"
+at_seconds = 1
+enemy_id = &"rook"
+route_id = &"relay_right_escort"
+attack_at_seconds = 3.5
+
+[sub_resource type="Resource" id="Spawn_gantry_relay"]
+script = ExtResource("10_a6da7")
+id = &"gantry_relay"
+at_seconds = 2
+enemy_id = &"relay"
+route_id = &"relay_carrier_hold"
+protection_starts_at_seconds = 2
+protection_seconds = 10
+protected_spawn_ids = Array[StringName]([&"gantry_left", &"gantry_right"])
+
+[sub_resource type="Resource" id="Spawn_gantry_tail"]
+script = ExtResource("10_a6da7")
+id = &"gantry_tail"
+at_seconds = 22
+enemy_id = &"rook"
+route_id = &"rook_patrol"
+attack_at_seconds = 3.5
+
+[sub_resource type="Resource" id="GantryRail"]
+script = ExtResource("rail")
+warning_at = 5
+warning_seconds = 3.5
+active_seconds = 0.8
+left = 250
+right = 440
+escape_x = 570
+
+[sub_resource type="Resource" id="Wave_relay_gantry"]
+script = ExtResource("9_3qt6c")
+id = &"relay_gantry"
+spawns = Array[ExtResource("10_a6da7")]([SubResource("Spawn_gantry_left"), SubResource("Spawn_gantry_right"), SubResource("Spawn_gantry_relay"), SubResource("Spawn_gantry_tail")])
+clear_id = &"scouts_resolved"
+rails = Array[ExtResource("rail")]([SubResource("GantryRail")])
+
+[sub_resource type="Resource" id="Spawn_furnace_rook"]
+script = ExtResource("10_a6da7")
+id = &"furnace_rook"
+at_seconds = 0
+enemy_id = &"rook"
+route_id = &"rook_patrol"
+attack_at_seconds = 3.5
+
+[sub_resource type="Resource" id="Spawn_furnace_pass"]
+script = ExtResource("10_a6da7")
+id = &"furnace_pass"
+at_seconds = 24
+enemy_id = &"wraith"
+route_id = &"left_sweep"
+
+[sub_resource type="Resource" id="FurnaceRail"]
+script = ExtResource("rail")
+warning_at = 21.5
+warning_seconds = 4
+active_seconds = 0.8
+left = 110
+right = 460
+escape_x = 570
+
+[sub_resource type="Resource" id="Wave_furnace_approach"]
+script = ExtResource("9_3qt6c")
+id = &"furnace_approach"
+spawns = Array[ExtResource("10_a6da7")]([SubResource("Spawn_furnace_rook"), SubResource("Spawn_furnace_pass")])
+clear_id = &"scouts_resolved"
+rails = Array[ExtResource("rail")]([SubResource("FurnaceRail")])
+clear_reward_id = &"opening_weapon"
+clear_reward_position = Vector2(360, 610)
+
+[resource]
+script = ExtResource("7_8mohp")
+id = &"dead_colony_graybox"
+enemies = Array[ExtResource("2_ysun3")]([SubResource("Resource_bhipb"), SubResource("Resource_f6djg"), SubResource("Enemy_relay"), SubResource("Enemy_bastion"), SubResource("Enemy_wraith")])
+routes = Array[ExtResource("6_udyve")]([SubResource("Resource_xuv68"), SubResource("Resource_m7luc"), SubResource("Resource_yi27x"), SubResource("Resource_jaxl4"), SubResource("Route_relay_left_escort"), SubResource("Route_relay_right_escort"), SubResource("Route_relay_hold"), SubResource("Route_bastion_hold"), SubResource("Route_left_sweep"), SubResource("Route_right_sweep")])
+rewards = Array[ExtResource("5_qgpvs")]([SubResource("Resource_q7ecd"), SubResource("Reward_shield"), SubResource("Reward_charge")])
+clear_conditions = Array[ExtResource("1_nwkde")]([SubResource("Resource_i7g87"), SubResource("Resource_fcx6p")])
+waves = Array[ExtResource("9_3qt6c")]([SubResource("Wave_approach"), SubResource("Wave_salvage_line"), SubResource("Wave_broken_conveyor"), SubResource("Wave_loading_bay"), SubResource("Wave_relay_gantry"), SubResource("Wave_furnace_approach")])

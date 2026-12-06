@@ -14,6 +14,7 @@ on:
       - 'tools/fittings_smoke.gd'
       - 'tools/access_smoke.gd'
       - 'tools/orbital_presentation_smoke.gd'
+      - 'tools/dead_colony_smoke.gd'
       - 'tools/check_access.py'
       - 'tools/phase_a_trials.gd'
       - 'tools/combat_run_smoke.gd'
@@ -153,6 +154,19 @@ jobs:
               Copy-Item (Join-Path $frames "wave-nine-$style-$mode.png") -Destination $destination -ErrorAction Stop
             }
           }
+
+      - name: Exercise Dead Colony and render its reduced-effects overlap
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'd05-profile'
+          & $env:GODOT_EDITOR --path game --audio-driver Dummy --fixed-fps 60 --script (Resolve-Path tools/dead_colony_smoke.gd).Path -- --capture
+          if ($LASTEXITCODE -ne 0) { throw "Dead Colony fixture checks failed" }
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: D05-overlap-${{ github.event.pull_request.head.sha || github.sha }}
+          path: ${{ runner.temp }}/d05-profile/Godot/app_userdata/Project Starfall/dead-colony-overlap.png
+          if-no-files-found: error
 
       - name: Upload all six combat-scale appearance captures
         uses: actions/upload-artifact@v4
