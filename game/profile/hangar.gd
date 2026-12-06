@@ -1,6 +1,13 @@
 extends CenterContainer
 
+const ACQUISITION := {
+	"rail_capacitor": "Recover the wave-two carrier in Dead Colony.",
+	"induction_coil": "Salvage the intact Foundry Sentinel coil.",
+}
+
 const EFFECTS := {
+	"rail_capacitor": "One charge. Pierces one enemy, stops on a boss.",
+	"induction_coil": "Standard reflect timing. Stronger returns, costlier absorbs.",
 	"pulse_cannon": "Fast, straight pulses. Power-ups add firing lanes.",
 	"plasma_spreader": "Wider fan with two extra bolts. Slower bolts and fire rate.",
 	"warden_plasma_cannon": "Harder hits in narrow lanes. Slower fire rate.",
@@ -36,7 +43,7 @@ func _ready() -> void:
 	_preview(0)
 	for slot in LocalProfile.STARTERS:
 		var section := VBoxContainer.new()
-		$Content/Slots.add_child(section)
+		$Content/EquipmentScroll/Slots.add_child(section)
 		var heading := Label.new()
 		heading.text = str(slot).capitalize()
 		heading.add_theme_font_size_override("font_size", 22)
@@ -44,6 +51,10 @@ func _ready() -> void:
 		var group := ButtonGroup.new()
 		for id in LocalProfile.SLOT_MODULES[slot]:
 			if id not in LocalProfile.profile.owned_modules:
+				if ACQUISITION.has(id):
+					var hint := Label.new()
+					hint.text = "%s (locked)\n%s" % [str(id).capitalize(), ACQUISITION[id]]
+					section.add_child(hint)
 				continue
 			var choice := CheckBox.new()
 			choice.name = id
@@ -90,7 +101,7 @@ func _equip(slot: String, id: String, group: ButtonGroup) -> void:
 
 func _switch_view(appearance: bool) -> void:
 	$Content/View.text = "Equipment" if appearance else "Appearance"
-	$Content/Slots.visible = not appearance
+	$Content/EquipmentScroll.visible = not appearance
 	$Content/Appearance.visible = appearance
 	$Content/Status.text = "Preview a style, then equip it." if appearance else "Select a module to equip and save it."
 	var index := LocalProfile.STYLES.find(LocalProfile.profile.equipped_style)

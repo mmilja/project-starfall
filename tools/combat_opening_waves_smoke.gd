@@ -20,6 +20,14 @@ func _verify() -> void:
 	root.size = Vector2i(720, 960)
 	var store := root.get_node("LocalProfile")
 	store.save_path = "user://victory-test-%d.save" % OS.get_process_id()
+	if "--d07" in OS.get_cmdline_user_args() or "--d07-relaunch" in OS.get_cmdline_user_args():
+		store.save_path = "user://d07-progression.save"
+	if "--d07-relaunch" in OS.get_cmdline_user_args():
+		await _relaunch_colony_profile(store)
+		for failure in _failures:
+			printerr(failure)
+		quit(int(not _failures.is_empty()))
+		return
 	_check(store.save_profile(store.fresh_profile()) == OK, "Create isolated starter profile")
 	if change_scene_to_file(ProjectSettings.get_setting("application/run/main_scene")) != OK:
 		printerr("The game’s main scene failed to load")
@@ -36,6 +44,12 @@ func _verify() -> void:
 	_check(_combat._waves.validation_errors.is_empty(), "The authored encounter passes resource validation")
 	if not _combat._waves.validation_errors.is_empty():
 		quit(1)
+		return
+	if "--d07" in OS.get_cmdline_user_args():
+		await _verify_colony_progression(store)
+		for failure in _failures:
+			printerr(failure)
+		quit(int(not _failures.is_empty()))
 		return
 	var banked: Dictionary = store.profile.duplicate(true)
 	_combat.run.record_recovery(PLASMA, "Plasma Spreader")
@@ -555,3 +569,225 @@ func _tick() -> void:
 func _check(condition: bool, message: String) -> void:
 	if not condition:
 		_failures.append(message)
+
+
+func _verify_colony_progression(store: Node) -> void:
+	var context := root.get_node("LaunchContext")
+	_check(not context.available("dead_colony"), "Fresh profile locks Dead Colony")
+	await _play_opening(true, false)
+	await _play_warden(true, -1)
+	var orbital_score := _combat.run.score
+	await process_frame
+	_click(_combat.get_node("%NextSector"))
+	await scene_changed
+	await process_frame
+	_check(context.sector_id == "dead_colony" and context.available("dead_colony"), "No-salvage victory opens Colony briefing")
+	_click(current_scene.find_child("LaunchSortie", true, false))
+	await scene_changed
+	_combat = current_scene as Sortie
+	_check(_combat._visual_gear == store.STARTERS and _combat.run.score == 0, "New starter sortie")
+	_combat.set_physics_process(false)
+	_combat._ship.set_physics_process(false)
+	var dt := 1.0 / 60
+	var motion := InputEventMouseMotion.new()
+	motion.screen_relative = Vector2.RIGHT
+	var aim_cache := {}
+	for tick in 24000:
+		var wave := _combat._waves.wave_index
+		var age := _combat.run.elapsed_time - _combat._waves._wave_started_at
+		var aim := 570.0
+		var fire := true
+		match wave:
+			1:
+				if age < 6:
+					aim = 72
+					fire = false
+			3: aim = 360
+			4: aim = 402 if age > 10 else 570
+			5: aim = 648 if age < 24 else 570
+			6: fire = false
+		if _combat._terminal != null:
+			var boss := _combat._terminal
+			if boss.outcome != boss.Outcome.FIGHTING:
+				break
+			var part: int = 1 if boss.hp[1] > 0 else 0
+			var pos := boss.target_center(part)
+			if not aim_cache.has(pos):
+				var miss := INF
+				var path = _combat._ship._flight_path
+				for x in range(72, 649):
+					var origin: Vector2 = path.position_at_distance(path.distance_at_x(x))
+					var error := absf(path.upward_normal_at_x(x).cross(pos - origin))
+					if error < miss:
+						miss = error
+						aim_cache[pos] = float(x)
+			aim = aim_cache[pos]
+			fire = boss.exposed(part) and absf(_combat._ship.position.x - aim) < 7
+			if not boss.exposed(part):
+				aim = 640
+		if _combat.run.lives == 0:
+			break
+		if fire:
+			Input.action_press("primary_fire")
+		else:
+			Input.action_release("primary_fire")
+		motion.position = Vector2(aim, 800)
+		_combat._ship._input(motion)
+		_combat._ship._physics_process(dt)
+		_combat._physics_process(dt)
+	Input.action_release("primary_fire")
+	if _combat._terminal == null or _combat._terminal.outcome != _combat._terminal.Outcome.OFFER:
+		_check(false, "Colony starter route failed at wave %d, lives %d, terminal hp %s" % [_combat._waves.wave_index, _combat.run.lives, str(_combat._terminal.hp) if _combat._terminal else "unreached"])
+		return
+	var path: String = store.save_path
+	var before: Dictionary = store.profile.duplicate(true)
+	store.save_path += "/unwritable"
+	(_combat._terminal.results.get_child(1) as Button).pressed.emit()
+	var rewards := _combat.run.pending_unlocks.duplicate()
+	_check(rewards.size() == 2 and rewards.has(&"rail_capacitor") and rewards.has(&"induction_coil"), "Both actual recoveries pending")
+	_check(store.profile == before and context.sector_id == "dead_colony" and not _combat._victory_saved, "Failed save retains selected run")
+	store.save_path = path
+	_check(store.load_profile() == OK and store.profile == before, "Failed save leaves disk intact")
+	_combat.get_node("%SaveRetry").pressed.emit()
+	_combat.get_node("%SaveRetry").pressed.emit()
+	_check(store._read_valid(path + ".bak") == before and store.load_profile() == OK, "One atomic publication")
+	for id in rewards:
+		_check(store.profile.owned_modules.count(String(id)) == 1, "Bank once: " + String(id))
+	_check(store.profile.sector_records.orbital_defense.best_score == orbital_score and store.profile.sector_records.dead_colony.best_score == _combat.run.score, "Independent sector scores")
+	change_scene_to_file(ProjectSettings.get_setting("application/run/main_scene"))
+	await scene_changed
+	current_scene.find_child("CombatRun", true, false).pressed.emit()
+	await scene_changed
+	current_scene.find_child("Hangar", true, false).pressed.emit()
+	await scene_changed
+	for id in rewards:
+		var button := current_scene.find_child(String(id), true, false) as CheckBox
+		button.button_pressed = true
+		button.pressed.emit()
+	current_scene.get_node("Content/Launch").pressed.emit()
+	await scene_changed
+	for sector in ["dead_colony", "orbital_defense"]:
+		_combat = current_scene as Sortie
+		_check(_combat.sector_id == sector and _combat._visual_gear.utility == "induction_coil" and _combat._secondary == "rail_capacitor", "Persisted equipment in " + sector)
+		_verify_colony_modules()
+		if sector == "dead_colony":
+			change_scene_to_file(context.SELECTOR)
+			await scene_changed
+			current_scene.find_child("OrbitalDefense", true, false).pressed.emit()
+			current_scene.find_child("LaunchSortie", true, false).pressed.emit()
+			await scene_changed
+	print("D07 starter clears, atomic recovery, equipment and sector replays completed.")
+
+
+func _verify_colony_modules() -> void:
+	_combat.set_physics_process(false)
+	_check(_combat.run.missile_capacity == 1 and _combat.run.try_spend_missile() and not _combat.run.try_spend_missile(), "Rail stores one charge")
+	_combat._launch_missiles()
+	var shot := _combat._missiles.front() as Sortie.RailShot
+	_check(shot != null and _combat._missiles.size() == 1, "Single forward rail")
+	var director := _combat._waves
+	director.advance(12.1)
+	var enemies := director.live_enemies.duplicate()
+	if enemies.size() >= 2:
+		shot.position = Vector2(320, 600)
+		shot.direction = Vector2.UP
+		for i in enemies.size():
+			var enemy := enemies[i] as WaveDirector.LiveEnemy
+			enemy.health = 10
+			enemy.position = Vector2(320, 400 + 50 * i)
+			enemy.previous_position = enemy.position
+		_combat._advance_rail(400, Rect2(0, 0, 720, 960))
+		for i in enemies.size():
+			_check(enemies[i].health == (7 if i >= enemies.size() - 2 else 10), "Two nearest contacts in travel order")
+	else:
+		_check(false, "Need two wave-one targets")
+	_combat.retry()
+	_check(_combat.run.missile_charges == 1 and _combat._missiles.is_empty(), "Charge and shots reset")
+	var shield := _combat._shield
+	for utility in ["standard_shield", "induction_coil"]:
+		shield.equip(utility)
+		shield.reset(false)
+		_combat.run.set_shield_energy(100)
+		shield.set_held(true)
+		_combat.run.advance(0.119)
+		_check(shield.mode() == shield.Mode.REFLECT, "Reflection at 119 ms")
+		_combat.run.advance(0.001)
+		_check(shield.intercept() == shield.Mode.ABSORB and _combat.run.shield_energy == (88.0 if utility == "standard_shield" else 82.0), "Standard window and absorption trade-off")
+
+	# Deploy the sector's real boss and aim along a line through two exposed mounts.
+	_combat._waves.wave_index = _combat.encounter.waves.size() - 1
+	_combat._waves._begin_wave()
+	while _combat._terminal == null:
+		_combat._physics_process(1.0 / 60)
+	var boss := _combat._terminal
+	if boss is Boss:
+		(boss as Boss).beat = Boss.Beat.MISSILE_WARNING
+	var first := boss.target_center(1)
+	var second := boss.target_center(2)
+	var direction := first.direction_to(second)
+	var start := first - direction * (boss.target_radius(1) + 10)
+	var bounds := Rect2(0, 0, 720, 960)
+	var enemy := enemies.front() as WaveDirector.LiveEnemy
+	for enemy_first in [true, false]:
+		boss.hp[1] = 20
+		var behind_hp: int = boss.hp[2]
+		enemy.health = 10
+		enemy.radius = 2
+		enemy.position = start + direction if enemy_first else first + direction * 4
+		enemy.previous_position = enemy.position
+		director.live_enemies.assign([enemy])
+		_combat._missiles.append(Sortie.RailShot.new(start, direction))
+		_combat._advance_rail(300, bounds)
+		_check(boss.hp[1] == 17 and boss.hp[2] == behind_hp and _combat._missiles.is_empty(), "Stop at first exposed boss part")
+		_check(enemy.health == (7 if enemy_first else 10), "Order boss and enemy contacts in the same step")
+	director.live_enemies.clear()
+	for utility in ["standard_shield", "induction_coil"]:
+		shield.equip(utility)
+		shield.reset(false)
+		shield.set_held(true)
+		_combat.run.set_shield_energy(100)
+		_combat.run.advance(0.32)
+		shield.advance(0.32)
+		_check(is_equal_approx(_combat.run.shield_energy, 84 if utility == "standard_shield" else 81), "Absorb hold drain")
+		shield.reset(false)
+		shield.set_held(true)
+		_combat._bolts.clear()
+		_combat._reflected.clear()
+		var ship := _combat._ship.position
+		_combat._bolts.append(Sortie.HostileBolt.new(ship + Vector2.UP * 32, Vector2.DOWN * 440, 5, true))
+		_combat._advance_bolts(0.02, bounds, ship)
+		_check(_combat._reflected.size() == 1, "Shield returns incoming bolt")
+		if _combat._reflected.is_empty():
+			continue
+		var returned := _combat._reflected[0]
+		returned.position = first + Vector2.DOWN * (boss.target_radius(1) + 2)
+		var hp: int = boss.hp[1]
+		_combat._physics_process(1.0 / 60)
+		_check(hp - boss.hp[1] == (3 if utility == "standard_shield" else 6), "Actual returned-shot damage")
+
+
+func _relaunch_colony_profile(store: Node) -> void:
+	_check(store.load_profile() == OK and store.profile.sector_records.size() == 2, "Both clears survived process restart")
+	change_scene_to_file(ProjectSettings.get_setting("application/run/main_scene"))
+	await scene_changed
+	current_scene.find_child("CombatRun", true, false).pressed.emit()
+	await scene_changed
+	current_scene.find_child("DeadColony", true, false).pressed.emit()
+	current_scene.find_child("LaunchSortie", true, false).pressed.emit()
+	await scene_changed
+	_combat = current_scene as Sortie
+	_check(_combat._secondary == "rail_capacitor" and _combat._visual_gear.utility == "induction_coil", "Saved fittings survived process restart")
+	var before: Dictionary = store.profile.duplicate(true)
+	_combat.run.record_recovery(&"rail_capacitor", "Rail Capacitor")
+	_combat.get_node("Navigation")._pause()
+	current_scene.find_child("LeaveSortieForSectorSelect", true, false).pressed.emit()
+	await scene_changed
+	current_scene.find_child("LaunchSortie", true, false).pressed.emit()
+	await scene_changed
+	_combat = current_scene as Sortie
+	_check(_combat.run.pending_unlocks.is_empty() and _combat.run.score == 0, "Abandonment discards recovery")
+	_combat.run.record_recovery(&"induction_coil", "Induction Coil")
+	while _combat.run.lives > 0:
+		_combat.run.try_take_hit()
+		_combat.run.advance(RunState.INVULNERABILITY_SECONDS)
+	_check(_combat.run.pending_unlocks.is_empty() and store.load_profile() == OK and before == store.profile, "Defeat discards recovery without publishing")

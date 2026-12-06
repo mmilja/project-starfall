@@ -2,3 +2,5 @@ Orbital Standard hull, fittings and equipment cues are byte-for-byte copies from
 The scene reuses the identical existing hull at `game/art/orbital/sprites/ships/vanguard.png` (SHA-256 `05f85844d152ba1f496601c0fd14318860c58fea90aad12f9bc4139b077cc5f3`).
 
 Ceramic Patrol and Foundry Fleet each use the corresponding hull, 15 fittings and 15 equipment cues copied verbatim from the same verified archive. Runtime paths mirror their archive directories.
+
+D07 derives each Rail Capacitor fitting and launch cue from the corresponding style’s Warden Missile Rack SVGs, and each Induction Coil fitting and signature from its Standard Shield SVGs. The added parallel rails, charge lance, copper winding and segmented ring distinguish them at the existing socket sizes.

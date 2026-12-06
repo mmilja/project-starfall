@@ -52,6 +52,14 @@ func part_name(part: int) -> String:
 
 
 func hit_target(start: Vector2, end: Vector2, damage := 1) -> bool:
+	var contact := first_contact(start, end)
+	if contact.x < 0:
+		return false
+	damage_part(int(contact.x), damage)
+	return true
+
+
+func first_contact(start: Vector2, end: Vector2) -> Vector2:
 	var nearest := INF
 	var target := -1
 	for part in hp.size():
@@ -61,10 +69,11 @@ func hit_target(start: Vector2, end: Vector2, damage := 1) -> bool:
 		if fraction >= 0 and fraction < nearest:
 			nearest = fraction
 			target = part
-	if target < 0:
-		return false
+	return Vector2(target, nearest)
+
+
+func damage_part(target: int, damage: int) -> void:
 	hp[target] = maxi(0, hp[target] - damage)
-	return true
 
 
 func resolve_step() -> void:

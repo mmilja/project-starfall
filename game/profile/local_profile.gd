@@ -10,16 +10,9 @@ const FOUNDRY := "foundry_fleet"
 const STARTERS := {
 	"primary": "pulse_cannon", "secondary": "missile_burst", "utility": "standard_shield",
 }
-const RECOVERIES := [
-	"plasma_spreader", "engine_accelerator", "reflection_lens",
-	"warden_plasma_cannon", "warden_missile_rack", "warden_shield_core",
-]
-
-const SLOT_MODULES := {
-	"primary": ["pulse_cannon", "plasma_spreader", "warden_plasma_cannon"],
-	"secondary": ["missile_burst", "warden_missile_rack"],
-	"utility": ["standard_shield", "engine_accelerator", "reflection_lens", "warden_shield_core"],
-}
+const Modules := preload("res://profile/module_catalog.gd")
+const RECOVERIES := Modules.RECOVERIES
+const SLOT_MODULES := Modules.SLOT_MODULES
 
 
 var catalog := Catalog.new()

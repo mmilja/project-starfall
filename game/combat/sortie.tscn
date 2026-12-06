@@ -223,6 +223,11 @@ unique_name_in_owner = true
 layout_mode = 2
 text = "Sector select"
 
+[node name="NextSector" type="Button" parent="Overlay/Hud/DefeatMenu/Center/Panel/Content/Actions"]
+unique_name_in_owner = true
+visible = false
+text = "Next Sector"
+
 [node name="SaveRetry" type="Button" parent="Overlay/Hud/DefeatMenu/Center/Panel/Content/Actions"]
 unique_name_in_owner = true
 visible = false

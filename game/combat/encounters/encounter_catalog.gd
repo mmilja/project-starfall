@@ -1,5 +1,6 @@
 extends RefCounted
 
+const Modules := preload("res://profile/module_catalog.gd")
 const Vanguard = preload("res://prototype/vanguard.gd")
 const Arena = preload("res://prototype/arena.gd")
 const Encounter = preload("res://combat/encounters/combat_encounter.gd")
@@ -48,7 +49,9 @@ func _init(encounter: Encounter) -> void:
 	for route: Route in routes.values():
 		_validate_route(route)
 	for reward: Reward in rewards.values():
-		if not reward.unlock_id.is_empty() and reward.unlock_name.strip_edges().is_empty():
+		if not reward.unlock_id.is_empty() and reward.unlock_id not in Modules.RECOVERIES:
+			errors.append("Unknown recovery ID in reward '%s'." % reward.id)
+		elif not reward.unlock_id.is_empty() and reward.unlock_name.strip_edges().is_empty():
 			errors.append("Recovery '%s' needs a display name." % reward.id)
 		elif reward.unlock_id.is_empty() and not RunState.Pickup.values().has(reward.kind):
 			errors.append("Reward '%s' has an unknown pickup kind." % reward.id)

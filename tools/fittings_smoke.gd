@@ -51,7 +51,7 @@ func verify() -> void:
 		check("orbital_standard" in pair[0].resource_path and "orbital_standard" in pair[1].resource_path, "Missing cue restores standard parts and cues")
 	missing.free()
 	store.profile.owned_modules.append_array(store.RECOVERIES)
-	for i in range(4):
+	for i in range(store.SLOT_MODULES.utility.size()):
 		change_scene_to_file(ProjectSettings.get_setting("application/run/main_scene"))
 		await scene_changed
 		current_scene.find_child("CombatRun", true, false).pressed.emit()

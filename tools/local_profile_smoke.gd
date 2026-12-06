@@ -49,6 +49,11 @@ func run() -> void:
 	legacy.equipment.secondary = "unknown_secondary"
 	_write(store.save_path, legacy)
 	ok = reopened.load_profile() == OK and reopened.profile == saved and ok
+	var autoload := root.get_node("LocalProfile")
+	var previous: Dictionary = autoload.profile
+	autoload.profile = reopened.profile
+	ok = root.get_node("LaunchContext").available("dead_colony") and ok
+	autoload.profile = previous
 	ok = reopened.save_profile(reopened.profile) == OK and ok
 	ok = reopened._read_valid(store.save_path + ".bak") == legacy and ok
 	_write(store.save_path, {"damaged": true})
@@ -92,7 +97,7 @@ func _check_sector_records(store: Store) -> bool:
 	var fixture := orbital.duplicate()
 	fixture.id = "test_sector"
 	fixture.prerequisites = [orbital.id]
-	var ok := store.catalog.sectors.keys() == [orbital.id]
+	var ok := store.catalog.sectors.keys() == [orbital.id, Store.Catalog.DEAD_COLONY.id]
 	store.catalog = Store.Catalog.new([orbital, fixture])
 	var rewards: Dictionary[StringName, String] = {}
 	ok = store.bank_victory(orbital.id, rewards, 9000) == OK and ok

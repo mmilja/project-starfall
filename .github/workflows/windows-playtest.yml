@@ -155,6 +155,15 @@ jobs:
             }
           }
 
+      - name: Verify D07 progression through title and both sector launches
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'd07-profile'
+          & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script (Resolve-Path tools/combat_opening_waves_smoke.gd).Path -- --d07
+          if ($LASTEXITCODE -ne 0) { throw "D07 progression failed" }
+          & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script (Resolve-Path tools/combat_opening_waves_smoke.gd).Path -- --d07-relaunch
+          if ($LASTEXITCODE -ne 0) { throw "D07 relaunch failed" }
+
       - name: Exercise Dead Colony and render its reduced-effects overlap
         shell: pwsh
         run: |
