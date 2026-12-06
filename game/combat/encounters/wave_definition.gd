@@ -4,6 +4,12 @@ extends Resource
 const Spawn = preload("res://combat/encounters/spawn_event.gd")
 
 @export var id: StringName
+const Rail = preload("res://combat/encounters/rail_pulse.gd")
+
+const Drop = preload("res://combat/encounters/timed_drop.gd")
+
+@export var drops: Array[Drop] = []
+@export var rails: Array[Rail] = []
 @export var iron_warden := false
 @export var spawns: Array[Spawn] = []
 @export var clear_id: StringName

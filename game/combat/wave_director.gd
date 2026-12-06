@@ -59,6 +59,7 @@ var _time := 0.0
 var _wave_started_at := 0.0
 var _next_serial := 0
 var _next_spawn := 0
+var _next_wave_drop := 0
 var _next_drop := 0
 var _spawns: Array[Spawn] = []
 var _timed_drops: Array[Drop] = []
@@ -98,6 +99,11 @@ func advance(time: float) -> void:
 
 	if wave_index == _encounter.waves.size():
 		return
+	var drops := _encounter.waves[wave_index].drops
+	while _next_wave_drop < drops.size() and _due(_wave_started_at + drops[_next_wave_drop].at_seconds):
+		var drop := drops[_next_wave_drop]
+		_next_wave_drop += 1
+		_award_reward(drop.reward_id, drop.position)
 	while _next_spawn < _spawns.size() and _due(_wave_started_at + _spawns[_next_spawn].at_seconds):
 		var spawn := _spawns[_next_spawn]
 		_next_spawn += 1
@@ -149,6 +155,18 @@ func is_warden_wave() -> bool:
 	return wave_index < _encounter.waves.size() and _encounter.waves[wave_index].iron_warden
 
 
+func current_rail() -> WaveDefinition.Rail:
+	if wave_index < _encounter.waves.size():
+		for rail in _encounter.waves[wave_index].rails:
+			if _due(_wave_started_at + rail.warning_at) and not _due(_wave_started_at + rail.ends_at()):
+				return rail
+	return null
+
+
+func rail_active(rail: WaveDefinition.Rail) -> bool:
+	return _due(_wave_started_at + rail.active_at())
+
+
 func resolve_clear(warden_destroyed := false) -> void:
 	if not validation_errors.is_empty() or wave_index >= _encounter.waves.size():
 		return
@@ -157,6 +175,9 @@ func resolve_clear(warden_destroyed := false) -> void:
 	if _next_spawn < _spawns.size() or not live_enemies.is_empty():
 		return
 
+	var rails := _encounter.waves[wave_index].rails
+	if not rails.is_empty() and not _due(_wave_started_at + rails[-1].ends_at()):
+		return
 	var cleared_index := wave_index
 	var cleared_wave := _encounter.waves[cleared_index]
 	wave_index += 1
@@ -171,6 +192,7 @@ func resolve_clear(warden_destroyed := false) -> void:
 func _begin_wave() -> void:
 	var wave := _encounter.waves[wave_index]
 	_wave_started_at = _time
+	_next_wave_drop = 0
 	_next_spawn = 0
 	_clear = _catalog.clears[wave.clear_id] as Clear
 	_spawns = wave.spawns.duplicate()

@@ -217,6 +217,12 @@ func _physics_process(delta: float) -> void:
 		_warden.set_physics_process(false)
 		_warden.salvage_confirmed.connect(_show_victory)
 		_wave_label.text = "Wave %d / %d   Iron Warden" % [_waves.wave_index + 1, encounter.waves.size()]
+	var rail := _waves.current_rail()
+	if rail != null and _waves.rail_active(rail):
+		var left := minf(ship_position.x, _previous_ship_position.x) - Vanguard.CONTACT_RADIUS
+		var right := maxf(ship_position.x, _previous_ship_position.x) + Vanguard.CONTACT_RADIUS
+		if left <= rail.right and right >= rail.left:
+			run.try_take_hit()
 	var previous_contacts := 0
 	if _warden != null:
 		previous_contacts = _warden.contacts
@@ -394,6 +400,8 @@ func _show_wave(index: int, total: int) -> void:
 	if _waves.is_warden_wave():
 		$Warning.play()
 		_wave_label.text = "Wave %d / %d   Warning: Iron Warden inbound" % [index + 1, total]
+	elif index == total and encounter.id == &"dead_colony_graybox":
+		_wave_label.text = "Furnace approach cleared — Foundry Sentinel inbound"
 	elif index < total:
 		_wave_label.text = "Wave %d / %d" % [index + 1, total]
 	else:
@@ -467,6 +475,10 @@ func _return_to_drill() -> void:
 
 
 func _draw() -> void:
+	if _waves != null and run.lives > 0:
+		var rail := _waves.current_rail()
+		if rail != null:
+			rail.draw(self, get_viewport_rect().end.y, _waves.rail_active(rail))
 	if run.lives > 0 and fixture_hazards and run.elapsed_time >= _next_burst_at - WARNING_SECONDS:
 		var width: float = 2.0 * (BOLT_X_OFFSETS.back() + BOLT_RADIUS)
 		var lane := Rect2(BURST_ORIGIN.x - width * 0.5, BURST_ORIGIN.y,
