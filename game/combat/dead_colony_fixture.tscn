@@ -6,3 +6,4 @@
 [node name="DeadColonyFixture" instance=ExtResource("1_sortie")]
 encounter = ExtResource("2_fixture")
 sector_id = &"dead_colony"
+fixture_results = true

@@ -44,7 +44,7 @@ func _physics_process(_delta: float) -> void:
 
 func _can_pause() -> bool:
 	var sortie := get_parent()
-	return not sortie._defeat_menu.visible and (sortie._warden == null or sortie._warden.outcome == 0)
+	return not sortie._defeat_menu.visible and (sortie._terminal == null or sortie._terminal.outcome == 0)
 
 
 func _pause() -> void:

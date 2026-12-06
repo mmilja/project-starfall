@@ -104,7 +104,7 @@ func _verify() -> void:
 		else:
 			await process_frame
 			_click(_combat.get_node("%RetryButton"))
-		_check(_combat._warden == null and _combat._waves.wave_index == 0 and
+		_check(_combat._terminal == null and _combat._waves.wave_index == 0 and
 				_combat.run.pending_unlocks.is_empty() and _combat.run.score == 0, "Clean sector retry")
 	await _verify_needle_contact()
 	await _verify_sweep_contact()
@@ -346,7 +346,7 @@ func _play_warden(mouse: bool, survivor: int) -> void:
 	# Use the shallow path's inward aim and leave each marked lane before it fires.
 	await _steer_to(640.0, mouse)
 	await _until(_combat._waves._wave_started_at + 2.1)
-	var boss := _combat._warden
+	var boss := _combat._terminal as Boss
 	_check(boss != null, "Wave ten deployed the boss")
 	if boss == null:
 		return
@@ -397,7 +397,7 @@ func _play_warden(mouse: bool, survivor: int) -> void:
 	if survivor == Boss.Part.PLASMA:
 		var pending := _combat.run.pending_unlocks.duplicate()
 		_restart()
-		_check(_combat.get_node("%SaveRetry").is_visible_in_tree() and _combat._warden == boss
+		_check(_combat.get_node("%SaveRetry").is_visible_in_tree() and _combat._terminal == boss
 				and not _combat.get_node("%SectorSelect").is_visible_in_tree()
 				and boss.survivors == [survivor] and _combat.run.pending_unlocks == pending
 				and _combat._final_score.text.contains("Ceramic Patrol")
@@ -437,6 +437,7 @@ func _verify_needle_contact() -> void:
 func _verify_sweep_contact() -> void:
 	# Isolate the authored wave six for a deliberate collision on each flank.
 	var final_wave := _combat.encounter.duplicate() as CombatEncounter
+	final_wave.requires_terminal = false
 	final_wave.waves.assign([_combat.encounter.waves[5]])
 	var sweep_scene := preload("res://combat/sortie.tscn").instantiate() as Sortie
 	sweep_scene.encounter = final_wave

@@ -1,5 +1,6 @@
 [gd_resource type="Resource" script_class="CombatEncounter" format=3]
 
+[ext_resource type="PackedScene" path="res://combat/warden_encounter.tscn" id="terminal"]
 [ext_resource type="Script" path="res://combat/encounters/wave_clear.gd" id="1_nwkde"]
 [ext_resource type="Script" path="res://combat/encounters/enemy_definition.gd" id="2_ysun3"]
 [ext_resource type="Texture2D" path="res://art/enemies/needle.png" id="3_wqwtv"]
@@ -496,12 +497,13 @@ clear_reward_position = Vector2(360, 610)
 [sub_resource type="Resource" id="Wave_warden"]
 script = ExtResource("9_3qt6c")
 id = &"iron_warden"
-iron_warden = true
+terminal_encounter = ExtResource("terminal")
 clear_id = &"scouts_resolved"
 
 [resource]
 resource_name = "Orbital Defense"
 script = ExtResource("7_8mohp")
+requires_terminal = true
 id = &"orbital_defense"
 enemies = Array[ExtResource("2_ysun3")]([SubResource("Resource_bhipb"), SubResource("Resource_f6djg"), SubResource("Enemy_relay"), SubResource("Enemy_bastion"), SubResource("Enemy_wraith")])
 routes = Array[ExtResource("6_udyve")]([SubResource("Resource_xuv68"), SubResource("Resource_m7luc"), SubResource("Resource_yi27x"), SubResource("Resource_jaxl4"), SubResource("Resource_qqcd4"), SubResource("Resource_i1v1f"), SubResource("Resource_trtvy"), SubResource("Resource_jwtof"), SubResource("Route_relay_left_escort"), SubResource("Route_relay_right_escort"), SubResource("Route_relay_hold"), SubResource("Route_bastion_hold"), SubResource("Route_left_sweep"), SubResource("Route_right_sweep")])

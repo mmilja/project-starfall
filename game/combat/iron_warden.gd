@@ -1,7 +1,6 @@
-extends Node2D
+extends "res://combat/terminal_encounter.gd"
 
 const Cannon = preload("res://shared/pulse_cannon.gd")
-const Vanguard = preload("res://prototype/vanguard.gd")
 enum Part { CORE, PLASMA, MISSILE, SHIELD }
 enum Beat { PLASMA_WARNING, SWEEP, REST_ONE, MISSILE_WARNING, VOLLEY, REST_TWO, PROTECT, OPEN }
 
@@ -18,15 +17,12 @@ const WARN := Color("#ffcc77")
 const LIVE := Color("#ff7971")
 const EXPOSED := Color("#9ce4db")
 
-var ship: Vanguard
 @onready var standalone := ship == null
 var muzzle: Marker2D
 var cannon := Cannon.new()
-var hp := MAX_HP.duplicate()
 var beat := Beat.PLASMA_WARNING
 var elapsed := 0.0
 var missile_lane := 360.0
-var contacts := 0
 var contacted := false
 
 
@@ -69,20 +65,16 @@ func protected_pods() -> bool:
 	return beat == Beat.PROTECT and hp[Part.SHIELD] > 0
 
 
-func hit_target(start: Vector2, end: Vector2, damage := 1) -> bool:
-	var nearest := INF
-	var target := -1
-	for part in NAMES.size():
-		if not exposed(part):
-			continue
-		var fraction := Geometry2D.segment_intersects_circle(start, end, CENTERS[part], RADII[part])
-		if fraction >= 0 and fraction < nearest:
-			nearest = fraction
-			target = part
-	if target < 0:
-		return false
-	hp[target] = maxi(0, hp[target] - damage)
-	return true
+func target_center(part: int) -> Vector2:
+	return CENTERS[part]
+
+
+func target_radius(part: int) -> float:
+	return RADII[part]
+
+
+func _init() -> void:
+	hp = MAX_HP.duplicate()
 
 
 func _physics_process(delta: float) -> void:

@@ -10,7 +10,7 @@ const Drop = preload("res://combat/encounters/timed_drop.gd")
 
 @export var drops: Array[Drop] = []
 @export var rails: Array[Rail] = []
-@export var iron_warden := false
+@export var terminal_encounter: PackedScene
 @export var spawns: Array[Spawn] = []
 @export var clear_id: StringName
 @export var clear_reward_id: StringName

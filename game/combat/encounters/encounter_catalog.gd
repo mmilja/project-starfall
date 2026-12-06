@@ -31,6 +31,15 @@ func _init(encounter: Encounter) -> void:
 	if waves.is_empty():
 		errors.append("The encounter needs at least one wave.")
 
+	for index in encounter.waves.size():
+		var wave := encounter.waves[index]
+		if wave == null:
+			continue
+		if wave.terminal_encounter != null and index != encounter.waves.size() - 1:
+			errors.append("Only the final wave can have a terminal encounter.")
+		if encounter.requires_terminal and index == encounter.waves.size() - 1 and wave.terminal_encounter == null:
+			errors.append("The sector needs a final terminal encounter.")
+
 	for enemy: Enemy in enemies.values():
 		if enemy.health < 1 or not is_finite(enemy.radius) or enemy.radius <= 0.0:
 			errors.append("Enemy '%s' needs positive health and radius." % enemy.id)

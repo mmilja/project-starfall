@@ -1,0 +1,114 @@
+extends Node2D
+
+const Vanguard = preload("res://prototype/vanguard.gd")
+const RunState = preload("res://combat/run_state.gd")
+signal bolt_launched(origin: Vector2, direction: Vector2)
+signal salvage_confirmed
+enum Outcome { FIGHTING, DEFEAT, OFFER, VICTORY }
+
+var run := RunState.new()
+var outcome := Outcome.FIGHTING
+var final_hp: Array
+var survivors: Array[int] = []
+var confirmed_module := ""
+@onready var results: VBoxContainer = get_node_or_null("Results")
+
+
+var ship: Vanguard
+var hp: Array
+var contacts := 0
+
+
+func core_destroyed() -> bool:
+	return hp[0] == 0
+
+
+func advance_pattern(_delta: float) -> void:
+	pass
+
+
+func target_center(_part: int) -> Vector2:
+	return Vector2.ZERO
+
+
+func target_radius(_part: int) -> float:
+	return 0
+
+
+func exposed(_part: int) -> bool:
+	return false
+
+
+func salvage_names() -> Dictionary:
+	return {}
+
+
+func salvage_ids() -> Dictionary:
+	return {}
+
+
+func part_name(part: int) -> String:
+	return salvage_names()[part]
+
+
+func hit_target(start: Vector2, end: Vector2, damage := 1) -> bool:
+	var nearest := INF
+	var target := -1
+	for part in hp.size():
+		if not exposed(part):
+			continue
+		var fraction := Geometry2D.segment_intersects_circle(start, end, target_center(part), target_radius(part))
+		if fraction >= 0 and fraction < nearest:
+			nearest = fraction
+			target = part
+	if target < 0:
+		return false
+	hp[target] = maxi(0, hp[target] - damage)
+	return true
+
+
+func resolve_step() -> void:
+	if outcome != Outcome.FIGHTING:
+		return
+	if core_destroyed():
+		final_hp = hp.duplicate()
+		final_hp.make_read_only()
+		for part: int in salvage_names():
+			if final_hp[part] > 0:
+				survivors.append(part)
+		survivors.make_read_only()
+		outcome = Outcome.VICTORY if survivors.is_empty() else Outcome.OFFER
+	elif run.lives == 0:
+		outcome = Outcome.DEFEAT
+	else:
+		return
+
+	ship.set_physics_process(false)
+	ship.set_process_input(false)
+	results.show()
+	var title: Label = $Results/Title
+	if outcome == Outcome.DEFEAT:
+		title.text = "Defeat"
+	elif survivors.is_empty():
+		title.text = "Victory — all subsystems destroyed. No salvage."
+	else:
+		title.text = "Victory — confirm one salvage module"
+		for part in survivors:
+			var choice := Button.new()
+			choice.text = salvage_names()[part]
+			choice.pressed.connect(confirm_salvage.bind(part))
+			results.add_child(choice)
+		(results.get_child(1) as Button).grab_focus()
+
+
+func confirm_salvage(part: int) -> void:
+	if outcome != Outcome.OFFER or not survivors.has(part):
+		return
+	outcome = Outcome.VICTORY
+	confirmed_module = salvage_names()[part]
+	run.record_recovery(salvage_ids()[part], confirmed_module, true)
+	$Results/Title.text = "Victory — recovered " + confirmed_module
+	for child in results.get_children():
+		if child is Button:
+			child.hide()
+	salvage_confirmed.emit()

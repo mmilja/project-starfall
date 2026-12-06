@@ -13,5 +13,6 @@ const Drop = preload("res://combat/encounters/timed_drop.gd")
 @export var routes: Array[Route] = []
 @export var rewards: Array[Reward] = []
 @export var clear_conditions: Array[Clear] = []
+@export var requires_terminal := false
 @export var waves: Array[Wave] = []
 @export var timed_drops: Array[Drop] = []
