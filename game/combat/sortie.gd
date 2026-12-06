@@ -12,9 +12,8 @@ const WaveDirector = preload("res://combat/wave_director.gd")
 const SectorCatalog := preload("res://profile/sector_catalog.gd")
 const Encounter = preload("res://combat/encounters/combat_encounter.gd")
 const EnemyThreats = preload("res://combat/enemy_threats.gd")
-const Warden = preload("res://combat/warden_victory.gd")
-const WARDEN_SCENE = preload("res://combat/warden_encounter.tscn")
-const WARDEN_WARNING_SECONDS := 2.0
+const Terminal = preload("res://combat/terminal_encounter.gd")
+const TERMINAL_WARNING_SECONDS := 2.0
 const DRILL_SCENE := "res://prototype/arena.tscn"
 const SECONDARY_FIRE := &"secondary_fire"
 const MISSILE_ANGLES := [-6.0, 0.0, 6.0]
@@ -55,6 +54,7 @@ class HostileBolt:
 
 var run := RunState.new()
 var sector_id := SectorCatalog.DEFAULT_ID
+@export var fixture_results := false
 @export var encounter: Encounter = SectorCatalog.ORBITAL.encounter
 @export var fixture_hazards := false
 
@@ -81,7 +81,7 @@ var _visual_gear := {}
 var _launch_style := ""
 var _secondary := "missile_burst"
 var _victory_saved := false
-var _warden: Warden
+var _terminal: Terminal
 var _cannon := PulseCannon.new()
 var _waves: WaveDirector
 var _range: WeaponRange
@@ -119,7 +119,7 @@ func _ready() -> void:
 	run.defeated.connect(_show_results)
 	_waves.enemy_defeated.connect(run.record_enemy_kill)
 	_waves.wave_cleared.connect(func(index: int) -> void:
-		run.record_wave_clear(index, _warden != null and _warden.hp[Warden.Part.CORE] == 0))
+		run.record_wave_clear(index, _terminal != null and _terminal.core_destroyed()))
 	_waves.wave_changed.connect(_show_wave)
 	_waves.recovery_earned.connect(run.record_recovery)
 	_threats.lane_fired.connect(_launch_lane)
@@ -138,10 +138,10 @@ func retry() -> void:
 	if %SaveRetry.visible:
 		return
 	_victory_saved = false
-	if _warden != null:
-		remove_child(_warden)
-		_warden.queue_free()
-		_warden = null
+	if _terminal != null:
+		remove_child(_terminal)
+		_terminal.queue_free()
+		_terminal = null
 	%ResultTitle.text = "Defeated"
 	_bolts.clear()
 	_cannon.reset()
@@ -181,7 +181,7 @@ func retry() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed(&"drill_restart"):
 		retry()
-	elif _warden != null and _warden.outcome != Warden.Outcome.FIGHTING:
+	elif _terminal != null and _terminal.outcome != Terminal.Outcome.FIGHTING:
 		return
 	elif event.is_action_pressed(SECONDARY_FIRE):
 		if not _secondary_held and run.try_spend_missile():
@@ -197,7 +197,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _physics_process(delta: float) -> void:
-	if run.lives == 0 or (_warden != null and _warden.outcome != Warden.Outcome.FIGHTING):
+	if run.lives == 0 or (_terminal != null and _terminal.outcome != Terminal.Outcome.FIGHTING):
 		return
 
 	_shield.set_held(Input.is_action_pressed(ActiveShield.ACTION))
@@ -209,14 +209,15 @@ func _physics_process(delta: float) -> void:
 	var bounds := get_viewport_rect().grow(WeaponRange.PICKUP_RADIUS)
 	var ship_position := to_local(_ship.global_position)
 	var muzzle := global_transform.affine_inverse() * _muzzle.global_transform
-	if _waves.is_warden_wave() and _warden == null and run.elapsed_time >= _waves._wave_started_at + WARDEN_WARNING_SECONDS:
-		_warden = WARDEN_SCENE.instantiate()
-		_warden.ship = _ship
-		_warden.run = run
-		add_child(_warden)
-		_warden.set_physics_process(false)
-		_warden.salvage_confirmed.connect(_show_victory)
-		_wave_label.text = "Wave %d / %d   Iron Warden" % [_waves.wave_index + 1, encounter.waves.size()]
+	if _waves.terminal_scene() != null and _terminal == null and run.elapsed_time >= _waves._wave_started_at + TERMINAL_WARNING_SECONDS:
+		_terminal = _waves.terminal_scene().instantiate()
+		_terminal.bolt_launched.connect(_launch_terminal_bolt)
+		_terminal.ship = _ship
+		_terminal.run = run
+		add_child(_terminal)
+		_terminal.set_physics_process(false)
+		_terminal.salvage_confirmed.connect(_show_victory)
+		_wave_label.text = "Wave %d / %d   %s" % [_waves.wave_index + 1, encounter.waves.size(), String(_terminal.name).capitalize()]
 	var rail := _waves.current_rail()
 	if rail != null and _waves.rail_active(rail):
 		var left := minf(ship_position.x, _previous_ship_position.x) - Vanguard.CONTACT_RADIUS
@@ -224,30 +225,31 @@ func _physics_process(delta: float) -> void:
 		if left <= rail.right and right >= rail.left:
 			run.try_take_hit()
 	var previous_contacts := 0
-	if _warden != null:
-		previous_contacts = _warden.contacts
-		_warden.advance_pattern(delta)
+	if _terminal != null:
+		previous_contacts = _terminal.contacts
+		_terminal.advance_pattern(delta)
 	_cannon.advance(delta, muzzle, bounds, _hit_target.bind(_cannon.damage), run.primary_tier)
 	if _secondary == "warden_missile_rack":
 		_steer_rack_missiles()
 	ProjectileStream.advance(_missiles, MISSILE_SPEED * delta, bounds, _hit_target.bind(MISSILE_DAMAGE))
 	ProjectileStream.advance(_reflected, BOLT_SPEED * delta, bounds, _hit_target.bind(REFLECT_DAMAGE))
-	if _warden != null:
+	if _terminal != null:
 		# Resolve the entire projectile step before freezing salvage eligibility.
-		if _warden.contacts != previous_contacts:
-			run.try_take_hit(_warden.hp[Warden.Part.CORE] == 0)
-		_warden.resolve_step()
-		if _warden.outcome != Warden.Outcome.FIGHTING:
+		if _terminal.contacts != previous_contacts:
+			run.try_take_hit(_terminal.core_destroyed())
+		_advance_bolts(delta, bounds, ship_position, _terminal.core_destroyed())
+		_terminal.resolve_step()
+		if _terminal.outcome != Terminal.Outcome.FIGHTING:
 			%SalvageStatus.hide()
-		if _warden.hp[Warden.Part.CORE] == 0:
+		if _terminal.core_destroyed():
 			_waves.resolve_clear(true)
-			if _warden.outcome == Warden.Outcome.VICTORY:
+			if _terminal.outcome == Terminal.Outcome.VICTORY:
 				_show_victory()
 			queue_redraw()
 			return
 	else:
 		_waves.resolve_clear()
-	_advance_bolts(delta, bounds, ship_position)
+		_advance_bolts(delta, bounds, ship_position)
 	if run.lives > 0:
 		_range.advance_pickups(delta, bounds, _previous_ship_position, ship_position)
 		if fixture_hazards:
@@ -261,28 +263,30 @@ func _physics_process(delta: float) -> void:
 
 
 func _hit_target(from: Vector2, to: Vector2, damage: int) -> bool:
-	if _warden != null:
-		return _warden.hit_target(from, to, damage)
+	if _terminal != null:
+		return _terminal.hit_target(from, to, damage)
 	return _range.hit_target(from, to, damage)
 
 
 func _show_victory() -> void:
-	if _victory_saved or _warden == null or _warden.outcome != Warden.Outcome.VICTORY:
+	if _victory_saved or _terminal == null or _terminal.outcome != Terminal.Outcome.VICTORY:
 		return
-	_warden.results.hide()
+	_terminal.results.hide()
 	_show_results()
-	%ResultTitle.text = "Victory — no boss salvage" if _warden.survivors.is_empty() else "Victory"
+	%ResultTitle.text = "Victory — no boss salvage" if _terminal.survivors.is_empty() else "Victory"
 	var store := get_node("/root/LocalProfile")
 	var names := run.pending_unlocks.values()
 	for style in store.victory_styles(sector_id, _visual_gear):
 		names.append(str(style).capitalize())
-	var saved: Error = store.bank_victory(sector_id, run.pending_unlocks, run.score, _visual_gear)
+	var saved: Error = OK if fixture_results else store.bank_victory(sector_id, run.pending_unlocks, run.score, _visual_gear)
 	_victory_saved = saved == OK
 	%SaveRetry.visible = not _victory_saved
 	_retry_button.visible = _victory_saved
 	%DefeatReturnButton.visible = _victory_saved
 	%SectorSelect.visible = _victory_saved
 	var status := "Banked" if _victory_saved else "Save failed (%s). Pending" % error_string(saved)
+	if fixture_results:
+		status = "Fixture recovery"
 	_final_score.text = "Score %d\n%s\n%s" % [run.score, status, "\n".join(names)]
 	_recovery_label.hide()
 	if _victory_saved:
@@ -304,10 +308,10 @@ func _launch_missiles() -> void:
 	if _secondary == "warden_missile_rack":
 		var missile := RackMissile.new(muzzle.origin, forward)
 		var alignment := 0.0
-		if _warden != null:
-			for part in Warden.CENTERS.size():
-				var aim := forward.dot(muzzle.origin.direction_to(Warden.CENTERS[part]))
-				if _warden.exposed(part) and aim > alignment:
+		if _terminal != null:
+			for part in _terminal.hp.size():
+				var aim := forward.dot(muzzle.origin.direction_to(_terminal.target_center(part)))
+				if _terminal.exposed(part) and aim > alignment:
 					alignment = aim
 					missile.part = part
 		else:
@@ -328,8 +332,8 @@ func _steer_rack_missiles() -> void:
 		var missile := shot as RackMissile
 		if missile.enemy != null and missile.enemy in _waves.live_enemies:
 			missile.direction = missile.position.direction_to(missile.enemy.position)
-		elif missile.part >= 0 and _warden != null and _warden.hp[missile.part] > 0:
-			missile.direction = missile.position.direction_to(Warden.CENTERS[missile.part])
+		elif missile.part >= 0 and _terminal != null and _terminal.hp[missile.part] > 0:
+			missile.direction = missile.position.direction_to(_terminal.target_center(missile.part))
 
 
 func _launch_due_bolts() -> void:
@@ -340,6 +344,10 @@ func _launch_due_bolts() -> void:
 	if not _heavy_launched and time >= HEAVY_LAUNCH_TIME:
 		_launch_heavy(HEAVY_ORIGIN)
 		_heavy_launched = true
+
+
+func _launch_terminal_bolt(origin: Vector2, direction: Vector2) -> void:
+	_bolts.append(HostileBolt.new(origin, direction * BOLT_SPEED, BOLT_RADIUS, true))
 
 
 func _launch_lane(at: Vector2) -> void:
@@ -354,7 +362,7 @@ func _launch_heavy(at: Vector2) -> void:
 		_bolts.append(HostileBolt.new(at, Vector2.DOWN * HEAVY_SPEED, EnemyThreats.HEAVY_RADIUS, false))
 
 
-func _advance_bolts(delta: float, bounds: Rect2, ship_position: Vector2) -> void:
+func _advance_bolts(delta: float, bounds: Rect2, ship_position: Vector2, sector_cleared := false) -> void:
 	for index in range(_bolts.size() - 1, -1, -1):
 		var bolt := _bolts[index]
 		var next_position := bolt.position + bolt.velocity * delta
@@ -373,7 +381,7 @@ func _advance_bolts(delta: float, bounds: Rect2, ship_position: Vector2) -> void
 		var closest := Geometry2D.get_closest_point_to_segment(Vector2.ZERO, from, to)
 		if closest.length_squared() <= hit_radius * hit_radius:
 			_bolts.remove_at(index)
-			run.try_take_hit()
+			run.try_take_hit(sector_cleared)
 			if run.lives == 0:
 				break
 		elif not bounds.has_point(next_position):
@@ -397,11 +405,9 @@ func _show_lives(remaining: int) -> void:
 func _show_wave(index: int, total: int) -> void:
 	if not fixture_hazards:
 		_bolts.clear()
-	if _waves.is_warden_wave():
+	if _waves.terminal_scene() != null:
 		$Warning.play()
-		_wave_label.text = "Wave %d / %d   Warning: Iron Warden inbound" % [index + 1, total]
-	elif index == total and encounter.id == &"dead_colony_graybox":
-		_wave_label.text = "Furnace approach cleared — Foundry Sentinel inbound"
+		_wave_label.text = "Wave %d / %d   Warning: %s inbound" % [index + 1, total, String(encounter.waves[index].id).capitalize()]
 	elif index < total:
 		_wave_label.text = "Wave %d / %d" % [index + 1, total]
 	else:
@@ -431,12 +437,12 @@ func _show_damage_feedback() -> void:
 	var offset_y := sin(impact * 70) * impact * 16 if not settings.get("Reduced shake", false) else 0.0
 	# Move only the decorative backdrop. Aim, warnings and HUD use stable coordinates.
 	$Backdrop.position.y = offset_y
-	if _warden != null and _warden.outcome == Warden.Outcome.FIGHTING:
+	if _terminal != null and _terminal.outcome == Terminal.Outcome.FIGHTING:
 		var salvage := PackedStringArray()
-		for part in _warden.MODULES:
-			salvage.append("%s %s" % [_warden.NAMES[part], "intact" if _warden.hp[part] > 0 else "lost"])
+		for part in _terminal.salvage_names():
+			salvage.append("%s %s" % [_terminal.part_name(part), "intact" if _terminal.hp[part] > 0 else "lost"])
 		%SalvageStatus.text = "Salvage   " + "   /   ".join(salvage)
-	%SalvageStatus.visible = _warden != null and _warden.outcome == Warden.Outcome.FIGHTING
+	%SalvageStatus.visible = _terminal != null and _terminal.outcome == Terminal.Outcome.FIGHTING
 	_invulnerability_label.visible = invulnerable
 
 

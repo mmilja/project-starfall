@@ -151,8 +151,8 @@ func core_is_open(enemy: LiveEnemy) -> bool:
 	return not _due(enemy.core_open_until)
 
 
-func is_warden_wave() -> bool:
-	return wave_index < _encounter.waves.size() and _encounter.waves[wave_index].iron_warden
+func terminal_scene() -> PackedScene:
+	return _encounter.waves[wave_index].terminal_encounter if wave_index < _encounter.waves.size() else null
 
 
 func current_rail() -> WaveDefinition.Rail:
@@ -167,10 +167,10 @@ func rail_active(rail: WaveDefinition.Rail) -> bool:
 	return _due(_wave_started_at + rail.active_at())
 
 
-func resolve_clear(warden_destroyed := false) -> void:
+func resolve_clear(terminal_destroyed := false) -> void:
 	if not validation_errors.is_empty() or wave_index >= _encounter.waves.size():
 		return
-	if is_warden_wave() and not warden_destroyed:
+	if terminal_scene() != null and not terminal_destroyed:
 		return
 	if _next_spawn < _spawns.size() or not live_enemies.is_empty():
 		return
