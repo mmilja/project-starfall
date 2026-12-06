@@ -141,8 +141,19 @@ jobs:
       - name: Render wave nine with full and reduced effects
         shell: pwsh
         run: |
-          & $env:GODOT_EDITOR --path game --audio-driver Dummy --fixed-fps 60 --script (Resolve-Path tools/orbital_presentation_smoke.gd).Path
+          & $env:GODOT_EDITOR --path game --audio-driver Dummy --fixed-fps 60 --script (Resolve-Path tools/orbital_presentation_smoke.gd).Path -- --capture
           if ($LASTEXITCODE -ne 0) { throw "Orbital presentation checks failed" }
+          $frames = Join-Path $env:APPDATA 'Godot/app_userdata/Project Starfall'
+          Copy-Item (Join-Path $frames 'wave-nine-full.png'), (Join-Path $frames 'wave-nine-reduced.png') -Destination $env:RUNNER_TEMP -ErrorAction Stop
+
+      - name: Upload combat-scale fitting captures
+        uses: actions/upload-artifact@v4
+        with:
+          name: D03-wave-nine-${{ github.event.pull_request.head.sha || github.sha }}
+          path: |
+            ${{ runner.temp }}/wave-nine-full.png
+            ${{ runner.temp }}/wave-nine-reduced.png
+          if-no-files-found: error
 
       - uses: actions/upload-artifact@v4
         with:
