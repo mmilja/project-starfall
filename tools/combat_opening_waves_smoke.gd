@@ -29,6 +29,9 @@ func _verify() -> void:
 	await process_frame
 	_click(current_scene.find_child("CombatRun", true, false))
 	await scene_changed
+	await process_frame
+	_click(current_scene.find_child("LaunchSortie", true, false))
+	await scene_changed
 	_combat = current_scene as Sortie
 	_check(_combat._waves.validation_errors.is_empty(), "The authored encounter passes resource validation")
 	if not _combat._waves.validation_errors.is_empty():
@@ -72,7 +75,18 @@ func _verify() -> void:
 		elif survivor == Boss.Part.MISSILE:
 			_check(_combat.run.score < first_best and store.profile.sector_records.orbital_defense.best_score == first_best,
 					"Lower-scoring replay preserves the previous clear's personal best")
-		if survivor == -1:
+		if survivor == Boss.Part.SHIELD:
+			await process_frame
+			_click(_combat.get_node("%SectorSelect"))
+			await scene_changed
+			await process_frame
+			var briefing := current_scene.find_child("Briefing", true, false) as Label
+			_check(briefing.text.contains("Completed") and briefing.text.contains(str(first_best)),
+					"Saved victory opens briefing with committed sector best")
+			_click(current_scene.find_child("LaunchSortie", true, false))
+			await scene_changed
+			_combat = current_scene as Sortie
+		elif survivor == -1:
 			await process_frame
 			_click(_combat.get_node("%DefeatReturnButton"))
 			await scene_changed
@@ -378,6 +392,7 @@ func _play_warden(mouse: bool, survivor: int) -> void:
 		var pending := _combat.run.pending_unlocks.duplicate()
 		_restart()
 		_check(_combat.get_node("%SaveRetry").is_visible_in_tree() and _combat._warden == boss
+				and not _combat.get_node("%SectorSelect").is_visible_in_tree()
 				and boss.survivors == [survivor] and _combat.run.pending_unlocks == pending
 				and store.profile == before, "Failed save preserves confirmed offer, earnings and previous profile")
 		store.save_path = path

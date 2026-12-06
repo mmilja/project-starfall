@@ -72,7 +72,33 @@ func verify() -> void:
 		await process_frame
 		click("Back")
 	await process_frame
-	key(KEY_ENTER)
+	var keyboard := "--relaunch" not in OS.get_cmdline_user_args()
+	if keyboard:
+		key(KEY_ENTER)
+	else:
+		click("Combat run")
+	await scene_changed
+	await process_frame
+	check(current_scene.name == "SectorSelect", "Combat run opens sector select")
+	if keyboard:
+		key(KEY_TAB)
+		key(KEY_ENTER)
+	else:
+		click("Hangar")
+	await scene_changed
+	await process_frame
+	if keyboard:
+		key(KEY_ESCAPE)
+	else:
+		click("Back to sector select")
+	await scene_changed
+	await process_frame
+	check(current_scene.name == "SectorSelect" and root.gui_get_focus_owner().text == "Launch sortie",
+			"Hangar returns to the briefing with launch focused")
+	if keyboard:
+		key(KEY_ENTER)
+	else:
+		click("Launch sortie")
 	await scene_changed
 	await physics_frame
 	var sortie := current_scene
@@ -117,4 +143,20 @@ func verify() -> void:
 		check(sortie.run.missile_charges == 1, "Old mapping cleared")
 		key(KEY_X)
 		check(sortie.run.missile_charges == 0, "Default restored in gameplay")
+	var banked: Dictionary = profile.profile.duplicate(true)
+	sortie.run.score = 99999
+	sortie.run.record_recovery(&"plasma_spreader", "Plasma Spreader")
+	key(KEY_ESCAPE)
+	await process_frame
+	click("Leave sortie for sector select")
+	await scene_changed
+	await process_frame
+	check(not paused and current_scene.name == "SectorSelect", "Pause exit returns to sector select")
+	check(profile.load_profile() == OK and profile.profile == banked, "Abandon discards score and recovery")
+	key(KEY_ESCAPE)
+	await scene_changed
+	check(current_scene.name == "Title", "Sector back returns to title")
+	var drain_until := Time.get_ticks_msec() + 300
+	while Time.get_ticks_msec() < drain_until:
+		await process_frame
 	quit(1 if failures else 0)

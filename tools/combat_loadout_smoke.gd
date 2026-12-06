@@ -27,6 +27,8 @@ func verify() -> void:
 	await scene_changed
 	current_scene.find_child("CombatRun", true, false).pressed.emit()
 	await scene_changed
+	current_scene.find_child("LaunchSortie", true, false).pressed.emit()
+	await scene_changed
 	var combat := current_scene as Sortie
 	combat.set_physics_process(false)
 	check(combat._cannon.module_id == "plasma_spreader" and combat.run.missile_charges == 1, "Launch must apply saved gear")

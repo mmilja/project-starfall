@@ -21,6 +21,8 @@ func verify() -> void:
 	await scene_changed
 	current_scene.find_child("CombatRun", true, false).pressed.emit()
 	await scene_changed
+	current_scene.find_child("LaunchSortie", true, false).pressed.emit()
+	await scene_changed
 	var sortie := current_scene
 	sortie.set_physics_process(false)
 	var ship: Node2D = sortie._ship

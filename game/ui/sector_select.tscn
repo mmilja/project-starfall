@@ -1,0 +1,7 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://ui/navigation.gd" id="1"]
+
+[node name="SectorSelect" type="CanvasLayer"]
+script = ExtResource("1")
+selector = true

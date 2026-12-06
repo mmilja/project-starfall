@@ -35,7 +35,7 @@ func _ready() -> void:
 	_restart_button.pressed.connect(_restart_trial)
 	_resume_button.pressed.connect(_resume_trial)
 	%CombatButton.pressed.connect(_start_combat)
-	%HangarButton.pressed.connect(func(): get_tree().change_scene_to_file("res://profile/hangar.tscn"))
+	%HangarButton.pressed.connect(func(): get_node("/root/LaunchContext").open_hangar("res://prototype/arena.tscn"))
 	%TitleButton.pressed.connect(func(): get_tree().change_scene_to_file("res://ui/title.tscn"))
 	drill.trial_finished.connect(_show_results)
 	var window := get_window()
@@ -114,7 +114,7 @@ func _change_profile(_index: int) -> void:
 
 
 func _start_combat() -> void:
-	get_tree().change_scene_to_file("res://combat/sortie.tscn")
+	get_node("/root/LaunchContext").launch(preload("res://profile/sector_catalog.gd").DEFAULT_ID)
 
 
 func _restart_trial() -> void:

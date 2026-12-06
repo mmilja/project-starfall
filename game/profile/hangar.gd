@@ -36,9 +36,18 @@ func _ready() -> void:
 			choice.pressed.connect(_equip.bind(slot, id, group))
 			if slot == "primary" and gear[slot] == id:
 				choice.grab_focus()
-	$Content/Launch.pressed.connect(func(): get_tree().change_scene_to_file("res://combat/sortie.tscn"))
-	$Content/Back.pressed.connect(func(): get_tree().change_scene_to_file("res://prototype/arena.tscn"))
+	var context := get_node("/root/LaunchContext")
+	$Content/Launch.pressed.connect(context.launch.bind(context.sector_id))
+	$Content/Back.text = "Back to sector select" if context.hangar_back == context.SELECTOR else "Return to drill"
+	$Content/Back.visible = context.hangar_back != context.TITLE
+	$Content/Back.pressed.connect(func(): get_tree().change_scene_to_file(context.hangar_back))
 	$Content/TitleButton.pressed.connect(func(): get_tree().change_scene_to_file("res://ui/title.tscn"))
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("drill_pause"):
+		get_viewport().set_input_as_handled()
+		get_tree().change_scene_to_file(get_node("/root/LaunchContext").hangar_back)
 
 
 func _equip(slot: String, id: String, group: ButtonGroup) -> void:
