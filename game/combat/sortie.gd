@@ -78,6 +78,7 @@ class RackMissile extends ProjectileStream.Shot:
 
 @onready var _fittings := %Vanguard/Fittings
 var _visual_gear := {}
+var _launch_style := ""
 var _secondary := "missile_burst"
 var _victory_saved := false
 var _warden: Warden
@@ -159,7 +160,9 @@ func retry() -> void:
 	_previous_ship_position = to_local(_ship.global_position)
 	var store := get_node("/root/LocalProfile")
 	var gear: Dictionary = store.resolved_equipment(store.profile)
+	gear.make_read_only()
 	_visual_gear = gear
+	_launch_style = store.profile.equipped_style
 	_fittings.clear_cues()
 	_ship.movement_multiplier = ACCELERATOR_MULTIPLIER if gear.utility == "engine_accelerator" else 1.0
 	_shield.equip(gear.utility)
@@ -264,14 +267,17 @@ func _show_victory() -> void:
 	_show_results()
 	%ResultTitle.text = "Victory — no boss salvage" if _warden.survivors.is_empty() else "Victory"
 	var store := get_node("/root/LocalProfile")
-	var saved: Error = store.bank_victory(sector_id, run.pending_unlocks, run.score)
+	var names := run.pending_unlocks.values()
+	for style in store.victory_styles(sector_id, _visual_gear):
+		names.append(str(style).capitalize())
+	var saved: Error = store.bank_victory(sector_id, run.pending_unlocks, run.score, _visual_gear)
 	_victory_saved = saved == OK
 	%SaveRetry.visible = not _victory_saved
 	_retry_button.visible = _victory_saved
 	%DefeatReturnButton.visible = _victory_saved
 	%SectorSelect.visible = _victory_saved
 	var status := "Banked" if _victory_saved else "Save failed (%s). Pending" % error_string(saved)
-	_final_score.text = "Score %d\n%s\n%s" % [run.score, status, "\n".join(run.pending_unlocks.values())]
+	_final_score.text = "Score %d\n%s\n%s" % [run.score, status, "\n".join(names)]
 	_recovery_label.hide()
 	if _victory_saved:
 		_retry_button.grab_focus()
@@ -395,7 +401,7 @@ func _show_wave(index: int, total: int) -> void:
 
 
 func _show_loadout() -> void:
-	_fittings.fit("orbital_standard", _visual_gear, run.primary_tier)
+	_fittings.fit(_launch_style, _visual_gear, run.primary_tier)
 	_loadout_label.text = "%s tier %d / %d    %s %d / %d\nShield %d%%    Score %d" % [
 		"Pulse" if _cannon.module_id == "pulse_cannon" else _cannon.module_id.capitalize(),
 		run.primary_tier, RunState.MAX_PRIMARY_TIER,

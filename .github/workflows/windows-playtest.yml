@@ -11,6 +11,7 @@ on:
       - 'tools/local_profile_smoke.gd'
       - 'tools/combat_loadout_smoke.gd'
       - 'tools/hangar_smoke.gd'
+      - 'tools/fittings_smoke.gd'
       - 'tools/access_smoke.gd'
       - 'tools/orbital_presentation_smoke.gd'
       - 'tools/check_access.py'
@@ -132,6 +133,8 @@ jobs:
       - name: Equip, reload and launch through the hangar on Windows
         shell: pwsh
         run: |
+          & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script (Resolve-Path tools/fittings_smoke.gd).Path
+          if ($LASTEXITCODE -ne 0) { throw "Fitting smoke failed" }
           & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script (Resolve-Path tools/hangar_smoke.gd).Path
           if ($LASTEXITCODE -ne 0) { throw "Hangar checks failed" }
 

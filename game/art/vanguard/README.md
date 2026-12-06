@@ -1,2 +1,4 @@
 Orbital Standard hull, fittings and equipment cues are byte-for-byte copies from `assets/packs/Project_Starfall_Cosmetic_Style_Kits.zip` (SHA-256 `0b9cce1567ac97d9b8744f4850dbc58d6190f227176f6a3e177e22ab88b73163`). Centered sprite pivots match the asset manifest. Socket positions, display sizes and primary tier sizes come from `assets/catalogs/vanguard-styles/style_catalog.json`.
 The scene reuses the identical existing hull at `game/art/orbital/sprites/ships/vanguard.png` (SHA-256 `05f85844d152ba1f496601c0fd14318860c58fea90aad12f9bc4139b077cc5f3`).
+
+Ceramic Patrol and Foundry Fleet each use the corresponding hull, 15 fittings and 15 equipment cues copied verbatim from the same verified archive. Runtime paths mirror their archive directories.

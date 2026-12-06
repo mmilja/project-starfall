@@ -2,6 +2,12 @@ extends SceneTree
 
 const Sortie = preload("res://combat/sortie.gd")
 const State = preload("res://combat/run_state.gd")
+class MissingCue extends "res://art/vanguard/fittings.gd":
+	func _texture(path: String) -> Texture2D:
+		if path.ends_with("foundry_fleet/effects/standard_shield_signature.svg"):
+			return null
+		return super._texture(path)
+
 var failures := 0
 
 
@@ -35,6 +41,15 @@ func verify() -> void:
 	var store := root.get_node("LocalProfile")
 	store.save_path = "user://fittings-%d.save" % OS.get_process_id()
 	store.profile = store.fresh_profile()
+	var missing := preload("res://art/vanguard/fittings.tscn").instantiate()
+	missing.set_script(MissingCue)
+	root.add_child(missing)
+	missing.fit(store.CERAMIC, store.STARTERS, 1)
+	missing.fit(store.FOUNDRY, store.STARTERS, 1)
+	check(missing._style == store.STANDARD_STYLE and missing.get_node("Hull").texture == missing.STANDARD_HULL, "Missing cue restores standard hull")
+	for pair in inspect_fit(missing, store.STARTERS, 1):
+		check("orbital_standard" in pair[0].resource_path and "orbital_standard" in pair[1].resource_path, "Missing cue restores standard parts and cues")
+	missing.free()
 	store.profile.owned_modules.append_array(store.RECOVERIES)
 	for i in range(4):
 		change_scene_to_file(ProjectSettings.get_setting("application/run/main_scene"))
@@ -50,6 +65,17 @@ func verify() -> void:
 			var choice: CheckBox = current_scene.find_child(gear[slot], true, false)
 			choice.button_pressed = true
 			choice.pressed.emit()
+		var fittings: Node2D = current_scene.get_node("Content/Preview/Frame/Fittings")
+		for tier in range(1, 4):
+			for style in store.STYLES:
+				fittings.fit(style, gear, tier)
+				for pair in inspect_fit(fittings, gear, tier):
+					for texture in [pair[0], pair[1]]:
+						check(("/" + str(style) + "/") in texture.resource_path, "Style mapping")
+				if style != store.STANDARD_STYLE:
+					check(style in fittings.get_node("Hull").texture.resource_path, "Style hull")
+			fittings.fit("unknown", gear, tier)
+			check(fittings._style == store.STANDARD_STYLE, "Invalid style fallback")
 		var previews := []
 		var selector: OptionButton = current_scene.get_node("Content/Preview/Tier")
 		for index in range(3):

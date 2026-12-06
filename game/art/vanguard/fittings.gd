@@ -1,7 +1,9 @@
 extends Node2D
 
 const DEFAULT_STYLE := "orbital_standard"
-const STYLE_ROOTS := {DEFAULT_STYLE: "res://art/vanguard/orbital_standard/"}
+const STYLES := [DEFAULT_STYLE, "ceramic_patrol", "foundry_fleet"]
+const STANDARD_HULL := preload("res://art/orbital/sprites/ships/vanguard.png")
+var _style := ""
 const PRIMARY_SIZES := [Vector2(14, 17), Vector2(16, 19), Vector2(18, 21)]
 
 var _gear := {}
@@ -10,11 +12,13 @@ var _timers := {}
 
 
 func fit(style: String, gear: Dictionary, tier: int) -> void:
-	var style_root: String = STYLE_ROOTS.get(style, STYLE_ROOTS[DEFAULT_STYLE])
-	if _gear == gear and _tier == tier:
+	if style not in STYLES:
+		style = DEFAULT_STYLE
+	var style_root := "res://art/vanguard/" + style + "/"
+	if _style == style and _gear == gear and _tier == tier:
 		return
-	_gear = gear.duplicate()
-	_tier = tier
+	var hull := STANDARD_HULL if style == DEFAULT_STYLE else _texture(style_root + "hull/vanguard.png")
+	var resolved := {}
 	for slot in gear:
 		var part: Sprite2D = get_node(str(slot).capitalize())
 		var stem: String = gear[slot]
@@ -27,9 +31,25 @@ func fit(style: String, gear: Dictionary, tier: int) -> void:
 		elif slot == "secondary":
 			size = Vector2(17, 17)
 			suffix = "_launch"
-		part.texture = load(style_root + "parts/" + stem + ".svg")
-		part.scale = size / part.texture.get_size()
-		part.get_node("Cue").texture = load(style_root + "effects/" + stem + suffix + ".svg")
+		var texture := _texture(style_root + "parts/" + stem + ".svg")
+		var cue := _texture(style_root + "effects/" + stem + suffix + ".svg")
+		if not texture or not cue or not hull:
+			if style != DEFAULT_STYLE:
+				fit(DEFAULT_STYLE, gear, tier)
+			return
+		resolved[part] = [texture, size, cue]
+	_style = style
+	_gear = gear.duplicate()
+	_tier = tier
+	$Hull.texture = hull
+	for part: Sprite2D in resolved:
+		part.texture = resolved[part][0]
+		part.scale = resolved[part][1] / part.texture.get_size()
+		part.get_node("Cue").texture = resolved[part][2]
+
+
+func _texture(path: String) -> Texture2D:
+	return load(path) if ResourceLoader.exists(path) else null
 
 
 func pulse(slot: String) -> void:

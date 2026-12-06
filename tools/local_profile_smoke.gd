@@ -22,9 +22,18 @@ func run() -> void:
 	saved.settings = {"Reduced flash": true, "Reduced shake": true, "Music": 32, "Effects": 68,
 			"secondary_fire": {"key": KEY_X, "mouse": MOUSE_BUTTON_RIGHT}}
 	ok = store.save_profile(saved) == OK and ok
+	saved.owned_styles.append(Store.CERAMIC)
 	var reopened := Store.new()
 	reopened.save_path = store.save_path
 	ok = reopened.load_profile() == OK and reopened.profile == saved and ok
+	for selection in ["unknown", Store.FOUNDRY, ""]:
+		var stale := saved.duplicate(true)
+		if selection.is_empty():
+			stale.erase("equipped_style")
+		else:
+			stale.equipped_style = selection
+		_write(store.save_path, stale)
+		ok = reopened.load_profile() == OK and reopened.profile == saved and ok
 	var legacy := {
 		"version": 1, "completed_sectors": [], "completed_run_best_score": 0,
 		"equipment": Store.STARTERS.duplicate(), "owned_modules": Store.STARTERS.values(), "settings": {},

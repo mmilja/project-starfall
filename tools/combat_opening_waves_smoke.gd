@@ -69,6 +69,10 @@ func _verify() -> void:
 				break
 		_check(store.load_profile() == OK and store.profile.owned_modules == expected
 				and store.profile.sector_records.keys() == ["orbital_defense"], "Exactly the confirmed rewards persisted")
+		var styles := [store.STANDARD_STYLE, store.CERAMIC]
+		if survivor == -1:
+			styles.append(store.FOUNDRY)
+		_check(store.profile.owned_styles == styles, "Bank styles from the launch loadout")
 		if survivor == Boss.Part.PLASMA:
 			_check(store.profile.sector_records.orbital_defense.best_score == _combat.run.score, "First clear sets best score")
 			first_best = _combat.run.score
@@ -83,6 +87,8 @@ func _verify() -> void:
 			var briefing := current_scene.find_child("Briefing", true, false) as Label
 			_check(briefing.text.contains("Completed") and briefing.text.contains(str(first_best)),
 					"Saved victory opens briefing with committed sector best")
+			store.profile.equipment.utility = "reflection_lens"
+			_check(store.save_profile(store.profile) == OK, "Fit an owned recovery before launch")
 			_click(current_scene.find_child("LaunchSortie", true, false))
 			await scene_changed
 			_combat = current_scene as Sortie
@@ -394,9 +400,11 @@ func _play_warden(mouse: bool, survivor: int) -> void:
 		_check(_combat.get_node("%SaveRetry").is_visible_in_tree() and _combat._warden == boss
 				and not _combat.get_node("%SectorSelect").is_visible_in_tree()
 				and boss.survivors == [survivor] and _combat.run.pending_unlocks == pending
+				and _combat._final_score.text.contains("Ceramic Patrol")
 				and store.profile == before, "Failed save preserves confirmed offer, earnings and previous profile")
 		store.save_path = path
-		_check(store.load_profile() == OK and store.profile == before, "Failed save leaves disk intact")
+		_check(store.load_profile() == OK and _combat._final_score.text.contains("Ceramic Patrol")
+				and store.profile == before, "Failed save leaves disk intact")
 		await process_frame
 		_click(_combat.get_node("%SaveRetry"))
 		_combat.get_node("%SaveRetry").pressed.emit()

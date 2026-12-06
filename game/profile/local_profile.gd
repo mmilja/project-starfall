@@ -4,6 +4,9 @@ const PROFILE_PATH := "user://profile.save"
 const VERSION := 2
 const Catalog := preload("res://profile/sector_catalog.gd")
 const STANDARD_STYLE := "orbital_standard"
+const STYLES := preload("res://art/vanguard/fittings.gd").STYLES
+const CERAMIC := "ceramic_patrol"
+const FOUNDRY := "foundry_fleet"
 const STARTERS := {
 	"primary": "pulse_cannon", "secondary": "missile_burst", "utility": "standard_shield",
 }
@@ -62,6 +65,10 @@ func load_profile() -> Error:
 				saved.erase("completed_run_best_score")
 				saved.merge({"version": VERSION, "sector_records": records,
 						"owned_styles": [STANDARD_STYLE], "equipped_style": STANDARD_STYLE}, true)
+			if saved.equipped_style not in saved.owned_styles:
+				saved.equipped_style = STANDARD_STYLE
+			if Catalog.DEFAULT_ID in saved.sector_records and CERAMIC not in saved.owned_styles:
+				saved.owned_styles.append(CERAMIC)
 			saved.equipment = resolved_equipment(saved)
 			profile = saved
 			return OK
@@ -71,7 +78,19 @@ func load_profile() -> Error:
 	return save_profile(profile)
 
 
-func bank_victory(sector_id: String, rewards: Dictionary[StringName, String], score: int) -> Error:
+func victory_styles(sector_id: String, launch_gear: Dictionary) -> Array:
+	var earned := []
+	if sector_id == Catalog.DEFAULT_ID:
+		if CERAMIC not in profile.owned_styles:
+			earned.append(CERAMIC)
+		for id in launch_gear.values():
+			if id in RECOVERIES and FOUNDRY not in profile.owned_styles:
+				earned.append(FOUNDRY)
+				break
+	return earned
+
+
+func bank_victory(sector_id: String, rewards: Dictionary[StringName, String], score: int, launch_gear: Dictionary = {}) -> Error:
 	if not catalog.sectors.has(sector_id) or score < 0:
 		return ERR_INVALID_DATA
 	var candidate := profile.duplicate(true)
@@ -80,13 +99,14 @@ func bank_victory(sector_id: String, rewards: Dictionary[StringName, String], sc
 			return ERR_INVALID_DATA
 		if String(id) not in candidate.owned_modules:
 			candidate.owned_modules.append(String(id))
+	candidate.owned_styles.append_array(victory_styles(sector_id, launch_gear))
 	var previous: Dictionary = candidate.sector_records.get(sector_id, {})
 	candidate.sector_records[sector_id] = {"best_score": maxi(previous.get("best_score", 0), score)}
 	return save_profile(candidate)
 
 
 func save_profile(candidate: Dictionary) -> Error:
-	if candidate.get("version") != VERSION or not _valid(candidate) or candidate.equipment != resolved_equipment(candidate):
+	if candidate.get("version") != VERSION or not _valid(candidate) or candidate.equipped_style not in candidate.owned_styles or candidate.equipment != resolved_equipment(candidate):
 		return ERR_INVALID_DATA
 	var temporary := "%s.%d.tmp" % [save_path, OS.get_process_id()]
 	var file := FileAccess.open(temporary, FileAccess.WRITE)
@@ -119,6 +139,8 @@ func _read_valid(path: String) -> Dictionary:
 		return {}
 	file.seek(0)
 	var value: Variant = file.get_var(false)
+	if value is Dictionary and value.get("version") == VERSION and not value.has("equipped_style"):
+		value.equipped_style = STANDARD_STYLE
 	if value is Dictionary and _valid(value):
 		return value
 	return {}
@@ -136,7 +158,7 @@ func _valid(value: Dictionary) -> bool:
 		VERSION:
 			if value.size() != 7 or value.get("sector_records") is not Dictionary:
 				return false
-			if value.get("owned_styles") != [STANDARD_STYLE] or value.get("equipped_style") != STANDARD_STYLE:
+			if not _unique_ids(value.get("owned_styles"), STYLES) or STANDARD_STYLE not in value.owned_styles or value.get("equipped_style") is not String:
 				return false
 			for id in value.sector_records:
 				var record: Variant = value.sector_records[id]
