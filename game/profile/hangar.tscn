@@ -29,6 +29,23 @@ position = Vector2(40, 34)
 [node name="Tier" type="OptionButton" parent="Content/Preview"]
 size_flags_vertical = 4
 
+[node name="View" type="Button" parent="Content"]
+text = "Appearance"
+toggle_mode = true
+
+[node name="Appearance" type="VBoxContainer" parent="Content"]
+visible = false
+
+[node name="Styles" type="ItemList" parent="Content/Appearance"]
+
+auto_height = true
+allow_reselect = true
+
+[node name="Hint" type="Label" parent="Content/Appearance"]
+
+[node name="Equip" type="Button" parent="Content/Appearance"]
+text = "Equip style"
+
 [node name="Slots" type="VBoxContainer" parent="Content"]
 theme_override_constants/separation = 12
 

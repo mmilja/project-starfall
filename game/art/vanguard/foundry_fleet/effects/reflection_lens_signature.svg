@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128"><title>Foundry Fleet / Reflection Lens active cue</title><defs>
+<linearGradient id="plate" x1="0" x2="0.35" y1="0" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#E3C0A2"/><stop offset=".45" stop-color="#AE866D"/><stop offset=".51" stop-color="#446B62"/><stop offset="1" stop-color="#27463F"/></linearGradient>
+<linearGradient id="armor" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#688373"/><stop offset=".52" stop-color="#28483F"/><stop offset="1" stop-color="#19322E"/></linearGradient>
+<radialGradient id="heat"><stop stop-color="#FFF1C8"/><stop offset=".52" stop-color="#E68249"/><stop offset="1" stop-color="#914632"/></radialGradient>
+</defs><path d="M17 51A49 49 0 0 1 48 18 M80 18A49 49 0 0 1 112 51 M112 81A49 49 0 0 1 80 111 M48 111A49 49 0 0 1 17 81" fill="none" stroke="#D8B8FF" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M44 76 64 51 84 76 M51 77 64 61 77 77" fill="none" stroke="#EEDFD3" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>

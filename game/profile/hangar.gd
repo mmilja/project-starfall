@@ -13,7 +13,21 @@ const EFFECTS := {
 }
 
 
+const HINTS := {
+	"ceramic_patrol": "Bank an Orbital Defense victory.",
+	"foundry_fleet": "Win Orbital Defense with an owned recovered module fitted at launch.",
+}
+var preview_style := ""
+
+
 func _ready() -> void:
+	preview_style = LocalProfile.profile.equipped_style
+	for style: String in LocalProfile.STYLES:
+		var locked := " (locked)" if style not in LocalProfile.profile.owned_styles else ""
+		$Content/Appearance/Styles.add_item(style.capitalize() + locked)
+	$Content/View.toggled.connect(_switch_view)
+	$Content/Appearance/Styles.item_selected.connect(_inspect)
+	$Content/Appearance/Equip.pressed.connect(_equip_style)
 	var gear := LocalProfile.resolved_equipment(LocalProfile.profile)
 	var tier: OptionButton = $Content/Preview/Tier
 	for level in range(1, 4):
@@ -50,7 +64,7 @@ func _ready() -> void:
 
 
 func _preview(index: int) -> void:
-	$Content/Preview/Frame/Fittings.fit("orbital_standard", LocalProfile.resolved_equipment(LocalProfile.profile), index + 1)
+	$Content/Preview/Frame/Fittings.fit(preview_style, LocalProfile.resolved_equipment(LocalProfile.profile), index + 1)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -72,3 +86,35 @@ func _equip(slot: String, id: String, group: ButtonGroup) -> void:
 		for button in group.get_buttons():
 			button.button_pressed = button.name == previous
 		$Content/Status.text = "Could not save. %s is still equipped." % previous.capitalize()
+
+
+func _switch_view(appearance: bool) -> void:
+	$Content/View.text = "Equipment" if appearance else "Appearance"
+	$Content/Slots.visible = not appearance
+	$Content/Appearance.visible = appearance
+	$Content/Status.text = "Preview a style, then equip it." if appearance else "Select a module to equip and save it."
+	var index := LocalProfile.STYLES.find(LocalProfile.profile.equipped_style)
+	$Content/Appearance/Styles.select(index)
+	_inspect(index)
+	if appearance:
+		$Content/Appearance/Styles.grab_focus()
+
+
+func _inspect(index: int) -> void:
+	preview_style = LocalProfile.STYLES[index]
+	var owned: bool = preview_style in LocalProfile.profile.owned_styles
+	var equipped: bool = preview_style == LocalProfile.profile.equipped_style
+	$Content/Appearance/Hint.text = ("Equipped" if equipped else "Owned") if owned else HINTS[preview_style]
+	$Content/Appearance/Equip.disabled = not owned or equipped
+	_preview($Content/Preview/Tier.selected)
+
+
+func _equip_style() -> void:
+	var candidate := LocalProfile.profile.duplicate(true)
+	candidate.equipped_style = preview_style
+	var saved := LocalProfile.save_profile(candidate)
+	var index := LocalProfile.STYLES.find(LocalProfile.profile.equipped_style)
+	$Content/Appearance/Styles.select(index)
+	_inspect(index)
+	$Content/Status.text = "%s equipped and saved." % preview_style.capitalize() if saved == OK else "Could not save. %s is still equipped." % preview_style.capitalize()
+	$Content/Appearance/Styles.grab_focus()

@@ -43,17 +43,49 @@ func open_hangar() -> void:
 	await process_frame
 
 
+func activate(name: String) -> void:
+	var target := current_scene.find_child(name, true, false)
+	for i in range(40):
+		if root.gui_get_focus_owner() == target:
+			key(KEY_SPACE)
+			return
+		key(KEY_TAB)
+	check(false, "Keyboard could not reach " + name)
+
+
 func verify() -> void:
 	root.size = Vector2i(720, 960)
 	var store := root.get_node("LocalProfile")
 	store.save_path = "user://hangar-test-%s.save" % OS.get_process_id()
 	check(store.load_profile() == OK, "Starter profile creation")
-	await open_hangar()
+	change_scene_to_file(ProjectSettings.get_setting("application/run/main_scene"))
+	await scene_changed
+	activate("CombatRun")
+	await scene_changed
+	activate("Hangar")
+	await scene_changed
+	activate("View")
+	key(KEY_DOWN)
+	check(current_scene.preview_style == store.CERAMIC and current_scene.get_node("Content/Appearance/Equip").disabled, "Locked style previews via keyboard")
+	check(current_scene.get_node("Content/Appearance/Hint").text.contains("Bank"), "Locked condition")
+	activate("View")
 	check(current_scene.find_children("*", "CheckBox", true, false).size() == 3, "Only starters are offered")
 	var saved: Dictionary = store.fresh_profile()
 	saved.owned_modules.append_array(store.RECOVERIES)
 	saved.sector_records["orbital_defense"] = {"best_score": 7100}
 	check(store.save_profile(saved) == OK, "Existing profile setup")
+	var path: String = store.save_path
+	check(store.load_profile() == OK, "Load recorded clear")
+	await open_hangar()
+	activate("View")
+	key(KEY_DOWN)
+	store.save_path = path + "/unwritable"
+	activate("Equip")
+	check(current_scene.preview_style == store.STANDARD_STYLE and store.profile.equipped_style == store.STANDARD_STYLE, "Failed equip restores selection")
+	store.save_path = path
+	key(KEY_DOWN)
+	activate("Equip")
+	check(store.load_profile() == OK and store.profile.equipped_style == store.CERAMIC, "Keyboard equip persists")
 	for starter in [false, true]:
 		await open_hangar()
 		var gear: Dictionary = store.STARTERS if starter else {
