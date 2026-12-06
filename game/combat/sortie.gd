@@ -216,6 +216,8 @@ func _physics_process(delta: float) -> void:
 		if _warden.contacts != previous_contacts:
 			run.try_take_hit(_warden.hp[Warden.Part.CORE] == 0)
 		_warden.resolve_step()
+		if _warden.outcome != Warden.Outcome.FIGHTING:
+			%SalvageStatus.hide()
 		if _warden.hp[Warden.Part.CORE] == 0:
 			_waves.resolve_clear(true)
 			if _warden.outcome == Warden.Outcome.VICTORY:
@@ -383,7 +385,18 @@ func _show_loadout() -> void:
 
 func _show_damage_feedback() -> void:
 	var invulnerable := run.invulnerability_remaining > 0.0
-	_ship.modulate = INVULNERABLE_TINT if invulnerable else Color.WHITE
+	var settings: Dictionary = get_node("/root/LocalProfile").profile.settings
+	_ship.modulate = INVULNERABLE_TINT if invulnerable and not settings.get("Reduced flash", false) else Color.WHITE
+	var impact := maxf(0, run.invulnerability_remaining - (RunState.INVULNERABILITY_SECONDS - 0.16))
+	var offset_y := sin(impact * 70) * impact * 16 if not settings.get("Reduced shake", false) else 0.0
+	# Move only the decorative backdrop. Aim, warnings and HUD use stable coordinates.
+	$Backdrop.position.y = offset_y
+	if _warden != null and _warden.outcome == Warden.Outcome.FIGHTING:
+		var salvage := PackedStringArray()
+		for part in _warden.MODULES:
+			salvage.append("%s %s" % [_warden.NAMES[part], "intact" if _warden.hp[part] > 0 else "lost"])
+		%SalvageStatus.text = "Salvage   " + "   /   ".join(salvage)
+	%SalvageStatus.visible = _warden != null and _warden.outcome == Warden.Outcome.FIGHTING
 	_invulnerability_label.visible = invulnerable
 
 

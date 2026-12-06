@@ -1,0 +1,202 @@
+extends CanvasLayer
+
+@export var combat := false
+var panel := ColorRect.new()
+var options := VBoxContainer.new()
+var message := Label.new()
+var capture := ""
+var settings_open := false
+var opener: Button
+
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	layer = 5
+	add_child(panel)
+	panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	panel.color = Color("131d29")
+	var center := CenterContainer.new()
+	panel.add_child(center)
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	center.add_child(options)
+	options.custom_minimum_size.x = 420
+	options.add_theme_constant_override("separation", 8)
+	if combat:
+		opener = Button.new()
+		add_child(opener)
+		opener.position = Vector2(572, 70)
+		opener.text = "Pause"
+		opener.focus_mode = Control.FOCUS_NONE
+		opener.pressed.connect(_pause)
+		panel.hide()
+	else:
+		_menu()
+
+
+func _physics_process(_delta: float) -> void:
+	if combat:
+		opener.visible = not panel.visible and _can_pause()
+
+
+func _can_pause() -> bool:
+	var sortie := get_parent()
+	return not sortie._defeat_menu.visible and (sortie._warden == null or sortie._warden.outcome == 0)
+
+
+func _pause() -> void:
+	if not _can_pause():
+		return
+	get_tree().paused = true
+	panel.show()
+	opener.hide()
+	_menu()
+
+
+func _resume() -> void:
+	panel.hide()
+	get_tree().paused = false
+	get_parent()._cannon.require_fresh_fire()
+
+
+func _go(path: String) -> void:
+	get_tree().paused = false
+	get_tree().change_scene_to_file(path)
+
+
+func _clear() -> void:
+	capture = ""
+	for child in options.get_children():
+		options.remove_child(child)
+		if child != message:
+			child.queue_free()
+	message.text = ""
+
+
+func _button(label: String, callback: Callable) -> Button:
+	var item := Button.new()
+	item.name = label.to_pascal_case().validate_node_name()
+	item.text = label
+	options.add_child(item)
+	item.pressed.connect(callback)
+	return item
+
+
+func _heading(label: String) -> void:
+	var heading := Label.new()
+	heading.text = label
+	heading.add_theme_font_size_override("font_size", 32)
+	options.add_child(heading)
+
+
+func _menu() -> void:
+	_clear()
+	settings_open = false
+	_heading("Sortie paused" if combat else "Project Starfall")
+	if combat:
+		_button("Resume", _resume).grab_focus()
+	else:
+		_button("Combat run", _go.bind("res://combat/sortie.tscn")).grab_focus()
+		_button("Hangar", _go.bind("res://profile/hangar.tscn"))
+		_button("Movement drill", _go.bind("res://prototype/arena.tscn"))
+	_button("Settings", _settings)
+	if combat:
+		_button("Leave sortie for title", _go.bind("res://ui/title.tscn"))
+
+
+func _settings() -> void:
+	_clear()
+	settings_open = true
+	_heading("Settings")
+	for key in ["Reduced flash", "Reduced shake"]:
+		var toggle := CheckButton.new()
+		toggle.text = key
+		options.add_child(toggle)
+		toggle.button_pressed = get_node("/root/LocalProfile").profile.settings.get(key, false)
+		toggle.toggled.connect(func(on: bool):
+			if not _set_value(key, on):
+				toggle.set_pressed_no_signal(not on))
+	for bus in get_node("/root/Access").BUSES:
+		var label := Label.new()
+		options.add_child(label)
+		var slider := HSlider.new()
+		options.add_child(slider)
+		slider.value = get_node("/root/LocalProfile").profile.settings.get(bus, 100)
+		label.text = "%s volume   %d%%" % [bus, slider.value]
+		slider.value_changed.connect(func(level: float):
+			if not _set_value(bus, level):
+				slider.set_value_no_signal(get_node("/root/LocalProfile").profile.settings.get(bus, 100))
+			label.text = "%s volume   %d%%" % [bus, slider.value])
+	for action in get_node("/root/Access").ACTIONS:
+		var names := PackedStringArray()
+		for event in InputMap.action_get_events(action):
+			names.append(event.as_text().replace(" (Physical)", ""))
+		_button("%s    %s" % [action.capitalize(), " / ".join(names)], _capture.bind(action))
+	_button("Restore default bindings", _restore)
+	_button("Back", _menu)
+	options.add_child(message)
+	(options.get_child(1) as Control).grab_focus()
+
+
+func _capture(action: String) -> void:
+	capture = action
+	message.text = "Press a key or mouse button. Escape cancels."
+
+
+func _restore() -> void:
+	var values: Dictionary = get_node("/root/LocalProfile").profile.settings.duplicate()
+	for action in get_node("/root/Access").ACTIONS:
+		values.erase(action)
+	if get_node("/root/Access").save(values):
+		_settings()
+	else:
+		message.text = "Save failed. Try again."
+
+
+func _set_value(key: String, value: Variant) -> bool:
+	var values: Dictionary = get_node("/root/LocalProfile").profile.settings.duplicate()
+	values[key] = value
+	if get_node("/root/Access").save(values):
+		return true
+	message.text = "Save failed. Try again."
+	return false
+
+
+func _input(event: InputEvent) -> void:
+	if capture != "":
+		if not (event is InputEventKey or event is InputEventMouseButton):
+			return
+		get_viewport().set_input_as_handled()
+		if not event.is_pressed() or event.is_echo():
+			return
+		if event is InputEventKey and event.keycode == KEY_ESCAPE:
+			capture = ""
+			message.text = ""
+			return
+		for action in get_node("/root/Access").ACTIONS:
+			if action != capture and event.is_action(action):
+				message.text = "Already used by %s. Choose another input." % action.capitalize()
+				return
+		var bindings: Dictionary = get_node("/root/LocalProfile").profile.settings.get(capture, {}).duplicate()
+		if event is InputEventKey:
+			bindings["key"] = event.physical_keycode if event.physical_keycode else event.keycode
+		else:
+			bindings["mouse"] = event.button_index
+		if _set_value(capture, bindings):
+			_settings()
+	elif event.is_action_pressed("drill_pause"):
+		if panel.visible and settings_open:
+			_menu()
+		elif combat and panel.visible:
+			_resume()
+		elif combat and _can_pause():
+			_pause()
+		else:
+			return
+		get_viewport().set_input_as_handled()
+
+
+func _exit_tree() -> void:
+	if combat and panel.visible:
+		get_tree().paused = false
+	if not message.is_inside_tree():
+		message.free()

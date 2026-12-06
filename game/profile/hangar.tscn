@@ -29,3 +29,7 @@ text = "Launch sortie"
 [node name="Back" type="Button" parent="Content"]
 custom_minimum_size = Vector2(0, 40)
 text = "Return to drill"
+
+[node name="TitleButton" type="Button" parent="Content"]
+custom_minimum_size = Vector2(0, 40)
+text = "Title screen"

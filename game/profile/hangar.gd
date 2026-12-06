@@ -38,6 +38,7 @@ func _ready() -> void:
 				choice.grab_focus()
 	$Content/Launch.pressed.connect(func(): get_tree().change_scene_to_file("res://combat/sortie.tscn"))
 	$Content/Back.pressed.connect(func(): get_tree().change_scene_to_file("res://prototype/arena.tscn"))
+	$Content/TitleButton.pressed.connect(func(): get_tree().change_scene_to_file("res://ui/title.tscn"))
 
 
 func _equip(slot: String, id: String, group: ButtonGroup) -> void:

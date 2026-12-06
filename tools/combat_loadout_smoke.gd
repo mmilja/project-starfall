@@ -25,7 +25,7 @@ func verify() -> void:
 	store.profile = saved
 	change_scene_to_file(ProjectSettings.get_setting("application/run/main_scene"))
 	await scene_changed
-	current_scene.find_child("CombatButton", true, false).pressed.emit()
+	current_scene.find_child("CombatRun", true, false).pressed.emit()
 	await scene_changed
 	var combat := current_scene as Sortie
 	combat.set_physics_process(false)
