@@ -1,4 +1,4 @@
-"""Export and archive the Windows x86-64 movement playtest."""
+"""Export and archive the Windows x86-64 prototype candidate."""
 
 import argparse
 import subprocess
@@ -11,19 +11,13 @@ from pathlib import Path
 GODOT_VERSION = "4.7.2"
 GODOT_SOURCE = f"https://raw.githubusercontent.com/godotengine/godot/{GODOT_VERSION}-stable"
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
-ZIP_NAME = "ProjectStarfall-PhaseA-Windows-x86_64.zip"
-PLAYTEST_README = """Project Starfall | Orbital Defense movement playtest
+PLAYTEST_README = """Project Starfall | Orbital Defense Windows x64 candidate
 
-Extract the ZIP to a new folder and open ProjectStarfall.exe on Windows x86-64.
-Keep ProjectStarfall.pck beside the executable.
-
-Steer with A/D, the arrow keys, or horizontal mouse movement.
-Fire with Space or the left mouse button.
-Press Esc to pause or choose a flight profile.
-Press R to restart and H to toggle hitboxes.
-
-Run the three drill beats and record the results screen after each condition.
-Use the same profile selector and repeat with the other steering device.
+Extract all files together, then open ProjectStarfall.exe. Choose Combat run to
+launch, Hangar to equip modules, or Settings to remap controls and adjust effects.
+Steer with horizontal mouse movement, A/D or arrow keys. Fire with left click or
+Space, launch a missile with middle click or X, and shield with right click or
+Shift. Press Esc to pause. Build.txt identifies the source and engine version.
 """
 
 
@@ -32,6 +26,7 @@ def package(godot: str, output_dir: Path) -> Path:
     if not version.startswith(f"{GODOT_VERSION}.stable"):
         raise ValueError(f"Expected Godot {GODOT_VERSION} stable, found {version}")
 
+    commit = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=PROJECT_ROOT, text=True).strip()
     output_dir.mkdir(parents=True, exist_ok=True)
     project_args = [godot, "--headless", "--path", str(PROJECT_ROOT / "game")]
     subprocess.run([*project_args, "--editor", "--import"], check=True)
@@ -43,15 +38,17 @@ def package(godot: str, output_dir: Path) -> Path:
             check=True,
         )
         pack = executable.with_suffix(".pck")
-        archive = staging / ZIP_NAME
+        archive = staging / f"ProjectStarfall-C08-{commit}-Windows-x86_64.zip"
         with zipfile.ZipFile(archive, "w", zipfile.ZIP_DEFLATED) as zipped:
             zipped.write(executable, executable.name)
             zipped.write(pack, pack.name)
             zipped.writestr("Readme.txt", PLAYTEST_README)
+            zipped.writestr("Build.txt", f"{commit}\nGodot {version}\nWindows x86_64 release\n")
+            zipped.write(PROJECT_ROOT / "docs/prototype/C08-run-sheet.md", "Run-sheet.md")
             for source, name in [("LICENSE.txt", "Godot-LICENSE.txt"), ("COPYRIGHT.txt", "Godot-COPYRIGHT.txt")]:
                 with urllib.request.urlopen(f"{GODOT_SOURCE}/{source}", timeout=30) as response:
                     zipped.writestr(name, response.read())
-        return archive.replace(output_dir / ZIP_NAME)
+        return archive.replace(output_dir / archive.name)
 
 
 if __name__ == "__main__":
