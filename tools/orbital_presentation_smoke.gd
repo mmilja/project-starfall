@@ -17,6 +17,14 @@ func verify() -> void:
 	root.size = Vector2i(720, 960)
 	var store := root.get_node("LocalProfile")
 	store.profile = store.fresh_profile()
+	store.profile.owned_styles.assign(store.STYLES)
+	for style: String in store.STYLES:
+		store.profile.equipped_style = style
+		await capture_style(store, style)
+	quit(int(failures != 0))
+
+
+func capture_style(store: Node, style: String) -> void:
 	change_scene_to_file(ProjectSettings.get_setting("application/run/main_scene"))
 	await scene_changed
 	current_scene.find_child("CombatRun", true, false).pressed.emit()
@@ -26,6 +34,7 @@ func verify() -> void:
 	var sortie := current_scene
 	sortie.set_physics_process(false)
 	var ship: Node2D = sortie._ship
+	check(sortie._fittings._style == style, "Sortie launches with " + style)
 	var music: AudioStreamPlayer = sortie.get_node("Music")
 	check(music.playing and music.bus == &"Music" and music.stream.loop, "Looped sortie music")
 	sortie._launch_missiles()
@@ -73,10 +82,10 @@ func verify() -> void:
 						warning_pixels += 1
 			check(warning_pixels >= 60, "Rendered right-edge warning in wave nine")
 			if "--capture" in OS.get_cmdline_user_args():
-				frame.save_png("user://wave-nine-%s.png" % ("reduced" if reduced else "full"))
+				var path := "user://wave-nine-%s-%s.png" % [style, "reduced" if reduced else "full"]
+				check(frame.save_png(path) == OK, "Save " + path)
 	# Release active voices while the audio server is still processing frames.
 	current_scene.queue_free()
 	var deadline := Time.get_ticks_msec() + 350
 	while Time.get_ticks_msec() < deadline:
 		await process_frame
-	quit(int(failures != 0))
