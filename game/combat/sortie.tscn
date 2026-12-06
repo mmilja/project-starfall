@@ -157,11 +157,17 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 43)
 layout_mode = 2
 size_flags_horizontal = 3
-text = "Retry"
+text = "Another sortie"
 
 [node name="DefeatReturnButton" type="Button" parent="Overlay/Hud/DefeatMenu/Center/Panel/Content/Actions"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 43)
 layout_mode = 2
 size_flags_horizontal = 3
-text = "Movement drill"
+text = "Hangar"
+
+[node name="SaveRetry" type="Button" parent="Overlay/Hud/DefeatMenu/Center/Panel/Content/Actions"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+text = "Retry save"

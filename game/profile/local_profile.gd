@@ -60,6 +60,19 @@ func load_profile() -> Error:
 	return save_profile(profile)
 
 
+func bank_victory(rewards: Dictionary[StringName, String], score: int) -> Error:
+	var candidate := profile.duplicate(true)
+	for id in rewards:
+		if id not in RECOVERIES:
+			return ERR_INVALID_DATA
+		if String(id) not in candidate.owned_modules:
+			candidate.owned_modules.append(String(id))
+	if SECTOR not in candidate.completed_sectors:
+		candidate.completed_sectors.append(SECTOR)
+	candidate.completed_run_best_score = maxi(candidate.completed_run_best_score, score)
+	return save_profile(candidate)
+
+
 func save_profile(candidate: Dictionary) -> Error:
 	if not _valid(candidate) or candidate.equipment != resolved_equipment(candidate):
 		return ERR_INVALID_DATA

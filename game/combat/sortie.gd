@@ -75,6 +75,7 @@ class RackMissile extends ProjectileStream.Shot:
 
 
 var _secondary := "missile_burst"
+var _victory_saved := false
 var _warden: Warden
 var _cannon := PulseCannon.new()
 var _waves: WaveDirector
@@ -115,12 +116,17 @@ func _ready() -> void:
 	_threats.lane_fired.connect(_launch_lane)
 	_threats.heavy_fired.connect(_launch_heavy)
 	_threats.dive_contact.connect(run.try_take_hit)
-	%DefeatReturnButton.pressed.connect(_return_to_drill)
+	%DefeatReturnButton.pressed.connect(func() -> void:
+		get_tree().change_scene_to_file("res://profile/hangar.tscn"))
+	%SaveRetry.pressed.connect(_show_victory)
 	_retry_button.pressed.connect(retry)
 	retry()
 
 
 func retry() -> void:
+	if %SaveRetry.visible:
+		return
+	_victory_saved = false
 	if _warden != null:
 		remove_child(_warden)
 		_warden.queue_free()
@@ -214,6 +220,8 @@ func _physics_process(delta: float) -> void:
 			_waves.resolve_clear(true)
 			if _warden.outcome == Warden.Outcome.VICTORY:
 				_show_victory()
+			queue_redraw()
+			return
 	else:
 		_waves.resolve_clear()
 	_advance_bolts(delta, bounds, ship_position)
@@ -236,10 +244,24 @@ func _hit_target(from: Vector2, to: Vector2, damage: int) -> bool:
 
 
 func _show_victory() -> void:
+	if _victory_saved or _warden == null or _warden.outcome != Warden.Outcome.VICTORY:
+		return
 	_warden.results.hide()
 	_show_results()
 	%ResultTitle.text = "Victory — no boss salvage" if _warden.survivors.is_empty() else "Victory"
-	_final_score.text = "Score %d\nRecovered\n%s" % [run.score, "\n".join(run.pending_unlocks.values())]
+	var store := get_node("/root/LocalProfile")
+	var saved: Error = store.bank_victory(run.pending_unlocks, run.score)
+	_victory_saved = saved == OK
+	%SaveRetry.visible = not _victory_saved
+	_retry_button.visible = _victory_saved
+	%DefeatReturnButton.visible = _victory_saved
+	var status := "Banked" if _victory_saved else "Save failed (%s). Pending" % error_string(saved)
+	_final_score.text = "Score %d\n%s\n%s" % [run.score, status, "\n".join(run.pending_unlocks.values())]
+	_recovery_label.hide()
+	if _victory_saved:
+		_retry_button.grab_focus()
+	else:
+		%SaveRetry.grab_focus()
 
 
 func _launch_missiles() -> void:
