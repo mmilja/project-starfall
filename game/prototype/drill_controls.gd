@@ -36,6 +36,7 @@ func _ready() -> void:
 	_resume_button.pressed.connect(_resume_trial)
 	%CombatButton.pressed.connect(_start_combat)
 	%HangarButton.pressed.connect(func(): get_tree().change_scene_to_file("res://profile/hangar.tscn"))
+	%TitleButton.pressed.connect(func(): get_tree().change_scene_to_file("res://ui/title.tscn"))
 	drill.trial_finished.connect(_show_results)
 	var window := get_window()
 	_window_focused = window.has_focus()

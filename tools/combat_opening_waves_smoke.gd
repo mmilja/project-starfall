@@ -26,6 +26,8 @@ func _verify() -> void:
 		quit(1)
 		return
 	await scene_changed
+	current_scene.find_child("MovementDrill", true, false).pressed.emit()
+	await scene_changed
 	_key(KEY_ESCAPE, true)
 	_key(KEY_ESCAPE, false)
 	await process_frame
@@ -60,6 +62,9 @@ func _verify() -> void:
 	_restart()
 	for survivor in [Boss.Part.PLASMA, Boss.Part.MISSILE, Boss.Part.SHIELD, -1]:
 		var mouse: bool = survivor != Boss.Part.MISSILE
+		store.profile.settings["Reduced flash"] = not mouse
+		store.profile.settings["Reduced shake"] = not mouse
+		_check(store.save_profile(store.profile) == OK, "Persist visual mode before sortie")
 		await _play_opening(mouse, survivor == Boss.Part.SHIELD)
 		await _play_warden(mouse, survivor)
 		var expected: Array = store.STARTERS.values() + [String(PLASMA), String(ACCELERATOR), String(REFLECTION_LENS)]
@@ -334,10 +339,16 @@ func _play_warden(mouse: bool, survivor: int) -> void:
 	_check(boss != null, "Wave ten deployed the boss")
 	if boss == null:
 		return
+	var status := _combat.get_node("%SalvageStatus") as Label
+	_check(status.is_visible_in_tree() and status.text.count("intact") == 3,
+			"All live salvage options are identified on deployment")
 	var aims := [360.0, 144.0, 550.0, 640.0]
 	for target in [Boss.Part.PLASMA, Boss.Part.MISSILE, Boss.Part.SHIELD, Boss.Part.CORE]:
 		if target == survivor:
 			continue
+		for part in Boss.MODULES:
+			var state := "intact" if boss.hp[part] > 0 else "lost"
+			_check(status.text.contains("%s %s" % [Boss.NAMES[part], state]), "Salvage HUD matches subsystem health")
 		for frame in 4200:
 			if boss.hp[target] == 0 or _combat.run.lives == 0:
 				break

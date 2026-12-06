@@ -289,7 +289,7 @@ func _draw() -> void:
 	for bolt in _bolts:
 		draw_circle(bolt.position, BOLT_RADIUS, BOLT_COLOR, true, -1.0, true)
 	if _needle_active:
-		var color := Color.WHITE if _beat_elapsed < _needle_flash_until else NEEDLE_COLOR
+		var color := Color.WHITE if _beat_elapsed < _needle_flash_until and not get_node("/root/LocalProfile").profile.settings.get("Reduced flash", false) else NEEDLE_COLOR
 		draw_circle(_needle_to, NEEDLE_RADIUS, color, false, 2.0, true)
 		draw_colored_polygon(PackedVector2Array([
 			_needle_to + Vector2(0, -9), _needle_to + Vector2(10, -3),

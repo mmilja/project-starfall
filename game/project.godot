@@ -3,12 +3,13 @@ config_version=5
 [application]
 
 config/name="Project Starfall"
-run/main_scene="res://prototype/arena.tscn"
+run/main_scene="res://ui/title.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 
 [autoload]
 
 LocalProfile="*res://profile/local_profile.gd"
+Access="*res://ui/access.gd"
 
 [display]
 
