@@ -26,7 +26,7 @@ func _verify() -> void:
 		await _relaunch_colony_profile(store)
 		for failure in _failures:
 			printerr(failure)
-		quit(int(not _failures.is_empty()))
+		await _finish_progression()
 		return
 	_check(store.save_profile(store.fresh_profile()) == OK, "Create isolated starter profile")
 	if change_scene_to_file(ProjectSettings.get_setting("application/run/main_scene")) != OK:
@@ -49,7 +49,7 @@ func _verify() -> void:
 		await _verify_colony_progression(store)
 		for failure in _failures:
 			printerr(failure)
-		quit(int(not _failures.is_empty()))
+		await _finish_progression()
 		return
 	var banked: Dictionary = store.profile.duplicate(true)
 	_combat.run.record_recovery(PLASMA, "Plasma Spreader")
@@ -791,3 +791,12 @@ func _relaunch_colony_profile(store: Node) -> void:
 		_combat.run.try_take_hit()
 		_combat.run.advance(RunState.INVULNERABILITY_SECONDS)
 	_check(_combat.run.pending_unlocks.is_empty() and store.load_profile() == OK and before == store.profile, "Defeat discards recovery without publishing")
+
+
+func _finish_progression() -> void:
+	current_scene.queue_free()
+	# Allow active sortie voices to drain before the engine releases audio resources.
+	var deadline := Time.get_ticks_msec() + 350
+	while Time.get_ticks_msec() < deadline:
+		await process_frame
+	quit(int(not _failures.is_empty()))

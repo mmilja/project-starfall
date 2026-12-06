@@ -88,7 +88,7 @@ var _victory_saved := false
 var _terminal: Terminal
 var _cannon := PulseCannon.new()
 var _last_rail: Resource
-var _rail_audio := AudioStreamPlayer.new()
+var _rail_audio: AudioStreamPlayer
 var _waves: WaveDirector
 var _range: WeaponRange
 var _shield := ActiveShield.new(run)
@@ -108,11 +108,10 @@ func _ready() -> void:
 	if sector_id == &"dead_colony":
 		$Backdrop/Planet.texture = preload("res://art/dead_colony/foundry.svg")
 		$Backdrop/Planet.modulate = Color.WHITE
+		_rail_audio = AudioStreamPlayer.new()
 		_rail_audio.bus = &"Effects"
 		_rail_audio.stream = preload("res://art/dead_colony/rail_warning.wav")
 		add_child(_rail_audio)
-	else:
-		_rail_audio.free()
 	$Music.play()
 	_waves = WaveDirector.new(encounter)
 	_range = WeaponRange.new(run, _waves)

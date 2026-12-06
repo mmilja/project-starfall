@@ -87,7 +87,9 @@ func capture_style(store: Node, style: String) -> void:
 			if "--capture" in OS.get_cmdline_user_args():
 				var path := "user://wave-nine-%s-%s.png" % [style, "reduced" if reduced else "full"]
 				check(frame.save_png(path) == OK, "Save " + path)
-	if style == store.STANDARD_STYLE and "--capture" in OS.get_cmdline_user_args():
+	if style == store.STANDARD_STYLE:
+		sortie.retry()
+		ship.set_physics_process(false)
 		sortie._waves.wave_index = 9
 		sortie._waves._begin_wave()
 		for tick in 240:
@@ -95,8 +97,9 @@ func capture_style(store: Node, style: String) -> void:
 			if sortie._terminal != null:
 				break
 		check(sortie._terminal != null, "Warden warning reached")
-		await RenderingServer.frame_post_draw
-		check(root.get_texture().get_image().save_png("user://warden-warning.png") == OK, "Save Warden warning")
+		if "--capture" in OS.get_cmdline_user_args():
+			await RenderingServer.frame_post_draw
+			check(root.get_texture().get_image().save_png("user://warden-warning.png") == OK, "Save Warden warning")
 	# Release active voices while the audio server is still processing frames.
 	current_scene.queue_free()
 	var deadline := Time.get_ticks_msec() + 350
