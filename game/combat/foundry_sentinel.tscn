@@ -2,6 +2,12 @@
 
 [ext_resource type="Script" path="res://combat/foundry_sentinel.gd" id="1"]
 
+[ext_resource type="AudioStream" path="res://art/dead_colony/rail_warning.wav" id="RailWarning"]
+
+[ext_resource type="AudioStream" path="res://art/dead_colony/coil_bolt.wav" id="CoilBolt"]
+
+[ext_resource type="AudioStream" path="res://art/dead_colony/core_open.wav" id="CoreOpen"]
+
 [node name="FoundrySentinel" type="Node2D"]
 script = ExtResource("1")
 
@@ -13,3 +19,15 @@ offset_right = 620.0
 
 [node name="Title" type="Label" parent="Results"]
 horizontal_alignment = 1
+
+[node name="RailWarning" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("RailWarning")
+bus = &"Effects"
+
+[node name="CoilBolt" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("CoilBolt")
+bus = &"Effects"
+
+[node name="CoreOpen" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("CoreOpen")
+bus = &"Effects"

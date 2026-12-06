@@ -18,6 +18,9 @@ func verify() -> void:
 	var store := root.get_node("LocalProfile")
 	store.profile = store.fresh_profile()
 	store.profile.owned_styles.assign(store.STYLES)
+	store.profile.owned_modules.append_array(["rail_capacitor", "induction_coil"])
+	store.profile.equipment.secondary = "rail_capacitor"
+	store.profile.equipment.utility = "induction_coil"
 	for style: String in store.STYLES:
 		store.profile.equipped_style = style
 		await capture_style(store, style)
@@ -41,7 +44,7 @@ func capture_style(store: Node, style: String) -> void:
 	check(sortie.get_node("Launch").playing and sortie.get_node("Launch").bus == &"Effects", "Missile launch cue")
 	for slot in ["primary", "secondary", "utility"]:
 		var decal: Sprite2D = ship.get_node("Fittings/" + slot.capitalize())
-		check(decal.texture.resource_path.get_file().get_basename() == store.STARTERS[slot] + ("_t1" if slot == "primary" else ""), "Equipped " + slot)
+		check(decal.texture.resource_path.get_file().get_basename() == store.profile.equipment[slot] + ("_t1" if slot == "primary" else ""), "Equipped " + slot)
 	ship.set_physics_process(false)
 	ship.rotation = 0.3
 	check(ship.get_node("Fittings/Primary").global_position.is_equal_approx(ship.to_global(Vector2(0, -16))), "Banked primary socket")
@@ -84,6 +87,19 @@ func capture_style(store: Node, style: String) -> void:
 			if "--capture" in OS.get_cmdline_user_args():
 				var path := "user://wave-nine-%s-%s.png" % [style, "reduced" if reduced else "full"]
 				check(frame.save_png(path) == OK, "Save " + path)
+	if style == store.STANDARD_STYLE:
+		sortie.retry()
+		ship.set_physics_process(false)
+		sortie._waves.wave_index = 9
+		sortie._waves._begin_wave()
+		for tick in 240:
+			sortie._physics_process(1.0 / 60.0)
+			if sortie._terminal != null:
+				break
+		check(sortie._terminal != null, "Warden warning reached")
+		if "--capture" in OS.get_cmdline_user_args():
+			await RenderingServer.frame_post_draw
+			check(root.get_texture().get_image().save_png("user://warden-warning.png") == OK, "Save Warden warning")
 	# Release active voices while the audio server is still processing frames.
 	current_scene.queue_free()
 	var deadline := Time.get_ticks_msec() + 350

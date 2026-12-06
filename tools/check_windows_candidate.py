@@ -11,7 +11,7 @@ import zipfile
 def verify(archive: Path, commit: str) -> None:
     driver = Path(__file__).with_name("access_smoke.gd").resolve()
     with tempfile.TemporaryDirectory() as folder, tempfile.TemporaryDirectory(
-        prefix="Starfall-C08-", dir=os.environ["APPDATA"]
+        prefix="Starfall-Phase-D-", dir=os.environ["APPDATA"]
     ) as profile_folder:
         game = Path(folder)
         profile = Path(profile_folder)
@@ -44,6 +44,10 @@ def verify(archive: Path, commit: str) -> None:
         if not save.is_file():
             raise RuntimeError("Fresh title failed to create the isolated profile")
         launch("sector-launch-and-settings", "--script", str(driver), scripted=True)
+        progression = str(driver.with_name("combat_opening_waves_smoke.gd"))
+        for flag in ("--d07", "--d07-relaunch"):
+            launch(flag[2:], "--script", progression, "--", flag, scripted=True)
+        launch("profile-migration", "--script", str(driver.with_name("local_profile_smoke.gd")), scripted=True)
         # Interrupt the primary after preserving the known remapped settings.
         shutil.copyfile(save, save.with_suffix(".save.bak"))
         save.write_bytes(b"bad")

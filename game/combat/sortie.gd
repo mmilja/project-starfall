@@ -87,6 +87,8 @@ var _secondary := "missile_burst"
 var _victory_saved := false
 var _terminal: Terminal
 var _cannon := PulseCannon.new()
+var _last_rail: Resource
+var _rail_audio: AudioStreamPlayer
 var _waves: WaveDirector
 var _range: WeaponRange
 var _shield := ActiveShield.new(run)
@@ -103,6 +105,13 @@ var _heavy_launched := false
 func _ready() -> void:
 	_ship.get_node("Hull").hide()
 	_ship.get_node("Canopy").hide()
+	if sector_id == &"dead_colony":
+		$Backdrop/Planet.texture = preload("res://art/dead_colony/foundry.svg")
+		$Backdrop/Planet.modulate = Color.WHITE
+		_rail_audio = AudioStreamPlayer.new()
+		_rail_audio.bus = &"Effects"
+		_rail_audio.stream = preload("res://art/dead_colony/rail_warning.wav")
+		add_child(_rail_audio)
 	$Music.play()
 	_waves = WaveDirector.new(encounter)
 	_range = WeaponRange.new(run, _waves)
@@ -179,6 +188,7 @@ func retry() -> void:
 	_secondary = gear.secondary
 	run.missile_capacity = 1 if _secondary in ["rail_capacitor", "warden_missile_rack"] else RunState.MAX_MISSILE_CHARGES
 	run.reset()
+	_last_rail = null
 	_waves.reset()
 	_show_damage_feedback()
 	_show_shield_feedback()
@@ -228,6 +238,10 @@ func _physics_process(delta: float) -> void:
 		_terminal.salvage_confirmed.connect(_show_victory)
 		_wave_label.text = "Wave %d / %d   %s" % [_waves.wave_index + 1, encounter.waves.size(), String(_terminal.name).capitalize()]
 	var rail := _waves.current_rail()
+	if rail != _last_rail:
+		_last_rail = rail
+		if rail != null and is_instance_valid(_rail_audio):
+			_rail_audio.play()
 	if rail != null and _waves.rail_active(rail):
 		var left := minf(ship_position.x, _previous_ship_position.x) - Vanguard.CONTACT_RADIUS
 		var right := maxf(ship_position.x, _previous_ship_position.x) + Vanguard.CONTACT_RADIUS

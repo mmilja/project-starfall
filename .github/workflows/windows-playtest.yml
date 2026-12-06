@@ -5,7 +5,7 @@ on:
     paths:
       - '.github/workflows/windows-playtest.yml'
       - 'game/**'
-      - 'docs/prototype/C08-run-sheet.md'
+      - 'docs/prototype/Phase-D-run-sheet.md'
       - 'tools/check_windows_candidate.py'
       - 'tools/package_windows.py'
       - 'tools/local_profile_smoke.gd'
@@ -67,7 +67,7 @@ jobs:
         shell: pwsh
         run: |
           $commit = git rev-parse HEAD
-          python tools/check_windows_candidate.py "builds/ProjectStarfall-C08-$commit-Windows-x86_64.zip" $commit
+          python tools/check_windows_candidate.py "builds/ProjectStarfall-Phase-D-$commit-Windows-x86_64.zip" $commit
           if ($LASTEXITCODE -ne 0) { throw "Exported candidate verification failed" }
 
       - name: Compare all six movement conditions on Windows
@@ -149,6 +149,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "Orbital presentation checks failed" }
           $frames = Join-Path $env:APPDATA 'Godot/app_userdata/Project Starfall'
           $destination = New-Item -ItemType Directory -Path (Join-Path $env:RUNNER_TEMP 'd04-appearance')
+          Copy-Item (Join-Path $frames "warden-warning.png") -Destination $destination -ErrorAction Stop
           foreach ($style in 'orbital_standard', 'ceramic_patrol', 'foundry_fleet') {
             foreach ($mode in 'full', 'reduced') {
               Copy-Item (Join-Path $frames "wave-nine-$style-$mode.png") -Destination $destination -ErrorAction Stop
@@ -173,19 +174,19 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: D05-overlap-${{ github.event.pull_request.head.sha || github.sha }}
-          path: ${{ runner.temp }}/d05-profile/Godot/app_userdata/Project Starfall/dead-colony-overlap.png
+          name: Phase-D-colony-warnings-${{ github.event.pull_request.head.sha || github.sha }}
+          path: ${{ runner.temp }}/d05-profile/Godot/app_userdata/Project Starfall/*.png
           if-no-files-found: error
 
       - name: Upload all six combat-scale appearance captures
         uses: actions/upload-artifact@v4
         with:
-          name: D04-appearance-${{ github.event.pull_request.head.sha || github.sha }}
+          name: Phase-D-orbital-warnings-and-fittings-${{ github.event.pull_request.head.sha || github.sha }}
           path: ${{ runner.temp }}/d04-appearance/*.png
           if-no-files-found: error
 
       - uses: actions/upload-artifact@v4
         with:
-          name: ProjectStarfall-C08-${{ github.event.pull_request.head.sha || github.sha }}-Windows-x86_64
-          path: builds/ProjectStarfall-C08-${{ github.event.pull_request.head.sha || github.sha }}-Windows-x86_64.zip
+          name: ProjectStarfall-Phase-D-${{ github.event.pull_request.head.sha || github.sha }}-Windows-x86_64
+          path: builds/ProjectStarfall-Phase-D-${{ github.event.pull_request.head.sha || github.sha }}-Windows-x86_64.zip
           if-no-files-found: error
