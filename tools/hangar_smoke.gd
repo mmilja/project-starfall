@@ -34,11 +34,11 @@ func click(button: Control) -> void:
 func open_hangar() -> void:
 	change_scene_to_file(ProjectSettings.get_setting("application/run/main_scene"))
 	await scene_changed
-	current_scene.find_child("MovementDrill", true, false).pressed.emit()
-	await scene_changed
-	key(KEY_ESCAPE)
 	await process_frame
-	click(current_scene.find_child("HangarButton", true, false))
+	click(current_scene.find_child("CombatRun", true, false))
+	await scene_changed
+	await process_frame
+	click(current_scene.find_child("Hangar", true, false))
 	await scene_changed
 	await process_frame
 

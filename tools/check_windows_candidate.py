@@ -43,7 +43,7 @@ def verify(archive: Path, commit: str) -> None:
         save = profile / "profile.save"
         if not save.is_file():
             raise RuntimeError("Fresh title failed to create the isolated profile")
-        launch("input-and-settings", "--script", str(driver), scripted=True)
+        launch("sector-launch-and-settings", "--script", str(driver), scripted=True)
         # Interrupt the primary after preserving the known remapped settings.
         shutil.copyfile(save, save.with_suffix(".save.bak"))
         save.write_bytes(b"bad")

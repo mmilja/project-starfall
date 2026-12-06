@@ -122,7 +122,9 @@ func _ready() -> void:
 	_threats.heavy_fired.connect(_launch_heavy)
 	_threats.dive_contact.connect(run.try_take_hit)
 	%DefeatReturnButton.pressed.connect(func() -> void:
-		get_tree().change_scene_to_file("res://profile/hangar.tscn"))
+		get_node("/root/LaunchContext").open_hangar("res://ui/sector_select.tscn"))
+	%SectorSelect.pressed.connect(func() -> void:
+		get_tree().change_scene_to_file("res://ui/sector_select.tscn"))
 	%SaveRetry.pressed.connect(_show_victory)
 	_retry_button.pressed.connect(retry)
 	retry()
@@ -265,6 +267,7 @@ func _show_victory() -> void:
 	%SaveRetry.visible = not _victory_saved
 	_retry_button.visible = _victory_saved
 	%DefeatReturnButton.visible = _victory_saved
+	%SectorSelect.visible = _victory_saved
 	var status := "Banked" if _victory_saved else "Save failed (%s). Pending" % error_string(saved)
 	_final_score.text = "Score %d\n%s\n%s" % [run.score, status, "\n".join(run.pending_unlocks.values())]
 	_recovery_label.hide()
@@ -438,6 +441,7 @@ func _show_results() -> void:
 	_ship.set_process_input(false)
 	_return_button.hide()
 	_final_score.text = "Score %d" % run.score
+	%SectorSelect.show()
 	_defeat_menu.show()
 	_retry_button.grab_focus()
 

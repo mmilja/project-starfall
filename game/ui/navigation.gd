@@ -1,5 +1,7 @@
 extends CanvasLayer
 
+@export var selector := false
+@onready var context := get_node("/root/LaunchContext")
 @export var combat := false
 var panel := ColorRect.new()
 var options := VBoxContainer.new()
@@ -29,6 +31,8 @@ func _ready() -> void:
 		opener.focus_mode = Control.FOCUS_NONE
 		opener.pressed.connect(_pause)
 		panel.hide()
+	elif selector:
+		_sector_menu()
 	else:
 		_menu()
 
@@ -88,6 +92,28 @@ func _heading(label: String) -> void:
 	options.add_child(heading)
 
 
+func _sector_menu() -> void:
+	_clear()
+	_heading("Sector select")
+	var store := get_node("/root/LocalProfile")
+	var entry: Dictionary = store.catalog.sectors[context.sector_id]
+	var records: Dictionary = store.profile.sector_records
+	var available: bool = context.available(entry.id)
+	_heading(entry.display_name)
+	var briefing := Label.new()
+	briefing.name = "Briefing"
+	briefing.text = "%s\n%s  ·  %s\nPersonal best   %s" % [entry.briefing,
+			"Available" if available else "Locked",
+			"Completed" if records.has(entry.id) else "Incomplete",
+			str(records[entry.id].best_score) if records.has(entry.id) else "—"]
+	options.add_child(briefing)
+	var launch := _button("Launch sortie", context.launch.bind(entry.id))
+	launch.disabled = not available
+	var hangar := _button("Hangar", context.open_hangar.bind(context.SELECTOR))
+	_button("Back to title", _go.bind(context.TITLE))
+	(launch if available else hangar).grab_focus()
+
+
 func _menu() -> void:
 	_clear()
 	settings_open = false
@@ -95,11 +121,12 @@ func _menu() -> void:
 	if combat:
 		_button("Resume", _resume).grab_focus()
 	else:
-		_button("Combat run", _go.bind("res://combat/sortie.tscn")).grab_focus()
-		_button("Hangar", _go.bind("res://profile/hangar.tscn"))
+		_button("Combat run", _go.bind(context.SELECTOR)).grab_focus()
+		_button("Hangar", context.open_hangar.bind(context.TITLE))
 		_button("Movement drill", _go.bind("res://prototype/arena.tscn"))
 	_button("Settings", _settings)
 	if combat:
+		_button("Leave sortie for sector select", _go.bind(context.SELECTOR))
 		_button("Leave sortie for title", _go.bind("res://ui/title.tscn"))
 
 
@@ -184,7 +211,11 @@ func _input(event: InputEvent) -> void:
 		if _set_value(capture, bindings):
 			_settings()
 	elif event.is_action_pressed("drill_pause"):
-		if panel.visible and settings_open:
+		if selector:
+			get_viewport().set_input_as_handled()
+			_go(context.TITLE)
+			return
+		elif panel.visible and settings_open:
 			_menu()
 		elif combat and panel.visible:
 			_resume()
