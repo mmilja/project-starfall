@@ -99,6 +99,11 @@ func _draw_enemy(canvas: Node2D, enemy: WaveDirector.LiveEnemy) -> void:
 			angle = Vector2.DOWN.angle_to(heading)
 		canvas.draw_set_transform(enemy.position, angle)
 		canvas.draw_texture_rect(enemy.definition.sprite, Rect2(-size * 0.5, size), false)
+		if enemy.definition.behavior == Enemy.Behavior.NEEDLE:
+			# Paired wing marks follow the attack heading, including through a dive.
+			for side in [-1, 1]:
+				var root := Vector2(side * size.x * 0.12, size.y * 0.09)
+				canvas.draw_line(root, root + Vector2(side * size.x * 0.13, -size.y * 0.12), Color("#ffa474"), 2, true)
 		canvas.draw_set_transform(Vector2.ZERO)
 		edge = size.y * 0.5
 		bar_offset = edge + 4.0

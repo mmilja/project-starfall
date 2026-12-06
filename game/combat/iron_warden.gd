@@ -5,6 +5,8 @@ const Vanguard = preload("res://prototype/vanguard.gd")
 enum Part { CORE, PLASMA, MISSILE, SHIELD }
 enum Beat { PLASMA_WARNING, SWEEP, REST_ONE, MISSILE_WARNING, VOLLEY, REST_TWO, PROTECT, OPEN }
 
+const PLASMA_MOUNT := preload("res://art/orbital/sprites/boss/plasma_cannon.png")
+const WRECK := preload("res://art/orbital/sprites/boss/mount_wreck.svg")
 const NAMES := ["Core", "Plasma", "Missile", "Shield"]
 const CENTERS := [Vector2(360, 362), Vector2(302, 305), Vector2(418, 305), Vector2(405, 231)]
 const RADII := [23.0, 23.0, 20.0, 14.0]
@@ -156,7 +158,10 @@ func _draw() -> void:
 			color = Color("#586070")
 		match part:
 			Part.PLASMA:
-				draw_rect(Rect2(center - Vector2(radius, 12), Vector2(2 * radius, 24)), color)
+				var bounds := Rect2(center - Vector2.ONE * radius, Vector2.ONE * 2 * radius)
+				draw_texture_rect(WRECK if hp[part] == 0 else PLASMA_MOUNT, bounds, false, color)
+				if exposed(part):
+					draw_arc(center, radius, 0, TAU, 32, color, 2, true)
 			Part.MISSILE:
 				draw_colored_polygon(PackedVector2Array([center + Vector2.UP * radius,
 						center + Vector2(18, 12), center + Vector2(-18, 12)]), color)

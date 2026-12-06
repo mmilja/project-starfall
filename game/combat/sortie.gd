@@ -92,6 +92,9 @@ var _heavy_launched := false
 
 
 func _ready() -> void:
+	_ship.get_node("Hull").hide()
+	_ship.get_node("Canopy").hide()
+	$Music.play()
 	_waves = WaveDirector.new(encounter)
 	_range = WeaponRange.new(run, _waves)
 	_return_button.pressed.connect(_return_to_drill)
@@ -149,6 +152,9 @@ func retry() -> void:
 	_previous_ship_position = to_local(_ship.global_position)
 	var store := get_node("/root/LocalProfile")
 	var gear: Dictionary = store.resolved_equipment(store.profile)
+	for slot in ["primary", "secondary", "utility"]:
+		var decal: Sprite2D = _ship.get_node(slot.capitalize())
+		decal.texture = load("res://art/orbital/sprites/attachments/%s.svg" % gear[slot])
 	_ship.movement_multiplier = ACCELERATOR_MULTIPLIER if gear.utility == "engine_accelerator" else 1.0
 	_shield.equip(gear.utility)
 	_cannon.module_id = gear.primary
@@ -267,6 +273,7 @@ func _show_victory() -> void:
 
 
 func _launch_missiles() -> void:
+	$Launch.play()
 	var muzzle := global_transform.affine_inverse() * _muzzle.global_transform
 	var forward := -muzzle.y.normalized()
 	if _secondary == "warden_missile_rack":
@@ -357,6 +364,8 @@ func _shield_contact_fraction(from: Vector2, to: Vector2, radius: float) -> floa
 
 
 func _show_lives(remaining: int) -> void:
+	if remaining < RunState.STARTING_LIVES:
+		$Impact.play()
 	_lives_label.text = "Lives %d / %d" % [remaining, RunState.STARTING_LIVES]
 
 
@@ -364,6 +373,7 @@ func _show_wave(index: int, total: int) -> void:
 	if not fixture_hazards:
 		_bolts.clear()
 	if _waves.is_warden_wave():
+		$Warning.play()
 		_wave_label.text = "Wave %d / %d   Warning: Iron Warden inbound" % [index + 1, total]
 	elif index < total:
 		_wave_label.text = "Wave %d / %d" % [index + 1, total]
@@ -386,6 +396,8 @@ func _show_loadout() -> void:
 func _show_damage_feedback() -> void:
 	var invulnerable := run.invulnerability_remaining > 0.0
 	var settings: Dictionary = get_node("/root/LocalProfile").profile.settings
+	_ship.get_node("PortPlume").visible = not settings.get("Reduced flash", false)
+	_ship.get_node("StarboardPlume").visible = not settings.get("Reduced flash", false)
 	_ship.modulate = INVULNERABLE_TINT if invulnerable and not settings.get("Reduced flash", false) else Color.WHITE
 	var impact := maxf(0, run.invulnerability_remaining - (RunState.INVULNERABILITY_SECONDS - 0.16))
 	var offset_y := sin(impact * 70) * impact * 16 if not settings.get("Reduced shake", false) else 0.0
