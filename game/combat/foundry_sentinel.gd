@@ -16,6 +16,13 @@ var contacted := false
 var bolts_fired := 0
 
 
+const PART_ART := [preload("res://art/dead_colony/closed.svg"), preload("res://art/dead_colony/controller.svg"), preload("res://art/dead_colony/coil.svg")]
+
+
+func _ready() -> void:
+	$RailWarning.play()
+
+
 func _init() -> void:
 	hp = [24, 6, 6]
 
@@ -50,7 +57,11 @@ func advance_pattern(delta: float) -> void:
 	if elapsed >= TIMES[phase]:
 		elapsed -= TIMES[phase]
 		phase = (phase + 1) % Phase.size() as Phase
+		if phase == Phase.OPEN:
+			$CoreOpen.play()
 		if phase == Phase.WARNING:
+			if hp[Part.CONTROLLER] > 0:
+				$RailWarning.play()
 			bay = (bay + 1) % BAYS.size()
 			contacted = false
 			bolts_fired = 0
@@ -59,6 +70,7 @@ func advance_pattern(delta: float) -> void:
 			contacts += 1
 			contacted = true
 	if phase == Phase.BOLTS and hp[Part.COIL] > 0 and bolts_fired < 2 and elapsed >= bolts_fired * 0.4:
+		$CoilBolt.play()
 		bolts_fired += 1
 		bolt_launched.emit(COIL, COIL.direction_to(ship.position))
 	queue_redraw()
@@ -73,17 +85,15 @@ func _draw() -> void:
 		draw_rect(lane, Color.WHEAT, false, 2)
 		for y in range(400, 914, 24):
 			draw_line(Vector2(lane.position.x, y + 18), Vector2(lane.end.x, y), Color.WHEAT, 2)
-	draw_rect(Rect2(260, 245, 200, 121), Color("#354451"))
+	draw_texture(preload("res://art/dead_colony/chassis.svg"), Vector2(260, 245))
 	for part in hp.size():
 		var center := target_center(part)
-		var color := Color.AQUAMARINE if exposed(part) else Color.SLATE_GRAY
-		match part:
-			Part.CONTROLLER:
-				draw_rect(Rect2(center - Vector2(16, 16), Vector2(32, 32)), color)
-			Part.COIL:
-				draw_arc(center, 16, 0, TAU, 32, color, 5, true)
-			Part.CORE:
-				draw_circle(center, 20, color, exposed(part), -1 if exposed(part) else 3)
+		var radius := Vector2.ONE * target_radius(part)
+		var texture: Texture2D = PART_ART[part]
+		if part == Part.CORE and exposed(part):
+			texture = preload("res://art/dead_colony/open.svg")
+		draw_texture_rect(texture, Rect2(center - radius, radius * 2), false,
+				Color.WHITE if hp[part] > 0 else Color.DIM_GRAY)
 		draw_string(ThemeDB.fallback_font, center + Vector2(-55, -22),
 				"%s %d" % [["Core", "Controller", "Coil"][part], hp[part]], HORIZONTAL_ALIGNMENT_CENTER, 110, 15)
 	var cue: String = ["Rail warning", "Rail pulse", "Bolt volley", "Core open"][phase]

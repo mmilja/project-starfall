@@ -35,6 +35,9 @@ func verify() -> void:
 	store.profile = store.fresh_profile()
 	store.profile.settings["Reduced flash"] = true
 	store.profile.settings["Reduced shake"] = true
+	store.profile.settings["Music"] = 8
+	store.profile.settings["Effects"] = 16
+	root.get_node("Access").apply()
 	for mouse in [false, true]:
 		change_scene_to_file(FIXTURE)
 		await scene_changed
@@ -106,7 +109,7 @@ func verify() -> void:
 		check(scene._waves.wave_index == 6 and held and arrival >= 0 and captured, "Complete six waves and verify carrier/escape")
 		check(overlap_lives == scene.run.lives, "No damage during far-side escape")
 		check(ship.used_mouse if mouse else ship.used_keyboard, "Starter steering")
-		verify_sentinel(scene, mouse)
+		await verify_sentinel(scene, mouse)
 		Input.action_release("primary_fire")
 		Input.action_release("steer_left")
 		Input.action_release("steer_right")
@@ -192,6 +195,10 @@ func verify_sentinel(scene: Node, mouse: bool) -> void:
 			scene._physics_process(STEP)
 			continue
 		if aims.is_empty():
+			if "--capture" in OS.get_cmdline_user_args() and not mouse:
+				await RenderingServer.frame_post_draw
+				check(root.get_texture().get_image().save_png("user://sentinel-warning.png") == OK, "Save Sentinel warning")
+			check(boss.get_node("RailWarning").playing, "Rail warning plays on spawn")
 			check(boss.bay == 0, "First announcement is center")
 			boss.bolt_launched.connect(func(_p, _v): shots[0] += 1)
 			for part in [Sentinel.Part.CONTROLLER, Sentinel.Part.COIL]:
@@ -256,6 +263,10 @@ func verify_terminal_edges(scene: Node, destroy_coil: bool) -> void:
 		scene._physics_process(STEP)
 		if phase_log.is_empty() or phase_log.back() != boss.phase:
 			phase_log.append(boss.phase)
+			if boss.phase == Sentinel.Phase.BOLTS:
+				check(boss.get_node("CoilBolt").playing, "Coil bolt cue")
+			if boss.phase == Sentinel.Phase.OPEN:
+				check(boss.get_node("CoreOpen").playing, "Core opening cue")
 			if boss.phase == Sentinel.Phase.BOLTS:
 				pulse_end = scene.run.elapsed_time - start
 			if boss.phase == Sentinel.Phase.OPEN:

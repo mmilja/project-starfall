@@ -25,3 +25,4 @@ func draw(canvas: Node2D, height: float, active: bool) -> void:
 		canvas.draw_line(Vector2(left, y + 16), Vector2(right, y), ink, 5.0 if active else 2.0)
 	if active:
 		canvas.draw_line(Vector2(lane.get_center().x, 0), Vector2(lane.get_center().x, height), Color.WHITE, 8.0)
+	canvas.draw_texture_rect(preload("res://art/dead_colony/emitter.svg"), Rect2(lane.get_center().x - 32, 0, 64, 28), false)
