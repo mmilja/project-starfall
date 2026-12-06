@@ -1,0 +1,55 @@
+"""Verify the extracted release and its normal title with an isolated Windows profile."""
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+import tempfile
+import zipfile
+
+
+def verify(archive: Path, commit: str) -> None:
+    driver = Path(__file__).with_name("access_smoke.gd").resolve()
+    with tempfile.TemporaryDirectory() as folder, tempfile.TemporaryDirectory(
+        prefix="Starfall-C08-", dir=os.environ["APPDATA"]
+    ) as profile_folder:
+        game = Path(folder)
+        profile = Path(profile_folder)
+        with zipfile.ZipFile(archive) as package:
+            package.extractall(game)
+        if commit not in (game / "Build.txt").read_text().splitlines():
+            raise ValueError("Candidate build identity mismatch")
+        # Keep the test out of the player's normal save directory.
+        (game / "override.cfg").write_text(
+            '[application]\nconfig/use_custom_user_dir=true\n'
+            f'config/custom_user_dir_name="{profile.name}"\n'
+        )
+        def launch(label: str, *args: str, scripted: bool = False) -> None:
+            log = game / f"{label}.log"
+            # The release template ignores --script. Load the extracted PCK
+            # with the matching standard engine for the instrumented launches.
+            command = ([os.environ["GODOT_EDITOR"], "--main-pack", str(game / "ProjectStarfall.pck")]
+                       if scripted else [str(game / "ProjectStarfall.exe")])
+            subprocess.run(
+                [*command, "--headless", "--fixed-fps", "60",
+                 "--log-file", str(log), *args], cwd=game, check=True, timeout=60
+            )
+            result = log.read_text(encoding="utf-8")
+            if "Godot Engine" not in result or "ERROR:" in result:
+                raise RuntimeError(f"{label}: {result}")
+            print(f"Passed {label}", flush=True)
+
+        launch("fresh-title", "--quit-after", "120")
+        save = profile / "profile.save"
+        if not save.is_file():
+            raise RuntimeError("Fresh title failed to create the isolated profile")
+        launch("input-and-settings", "--script", str(driver), scripted=True)
+        # Interrupt the primary after preserving the known remapped settings.
+        shutil.copyfile(save, save.with_suffix(".save.bak"))
+        save.write_bytes(b"bad")
+        launch("recovered-title", "--quit-after", "120")
+        launch("recovered-settings-and-input", "--script", str(driver), "--", "--relaunch", scripted=True)
+
+
+if __name__ == "__main__":
+    verify(Path(sys.argv[1]), sys.argv[2])

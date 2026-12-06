@@ -5,6 +5,8 @@ on:
     paths:
       - '.github/workflows/windows-playtest.yml'
       - 'game/**'
+      - 'docs/prototype/C08-run-sheet.md'
+      - 'tools/check_windows_candidate.py'
       - 'tools/package_windows.py'
       - 'tools/local_profile_smoke.gd'
       - 'tools/combat_loadout_smoke.gd'
@@ -32,6 +34,8 @@ jobs:
       GODOT_VERSION: '4.7.2'
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
 
       - name: Install matching Godot editor and Windows export template
         shell: pwsh
@@ -57,24 +61,12 @@ jobs:
       - name: Package the playtest
         run: python tools/package_windows.py --godot "$env:GODOT_EDITOR"
 
-      - name: Smoke-test the extracted Windows executable
+      - name: Verify the extracted candidate through title, settings and sortie
         shell: pwsh
         run: |
-          $directory = Join-Path $env:RUNNER_TEMP "starfall-smoke"
-          Expand-Archive -LiteralPath builds/ProjectStarfall-PhaseA-Windows-x86_64.zip -DestinationPath $directory
-          $log = Join-Path $directory "smoke.log"
-          $arguments = @('--headless', '--quit-after', '120', '--log-file', ('"{0}"' -f $log))
-          $process = Start-Process -FilePath (Join-Path $directory "ProjectStarfall.exe") -WorkingDirectory $directory -ArgumentList $arguments -PassThru
-          if (-not $process.WaitForExit(60000)) {
-            $process.Kill()
-            throw "The exported game did not exit after its smoke test"
-          }
-          if ($process.ExitCode -ne 0) { throw "The exported game exited with code $($process.ExitCode)" }
-          $contents = Get-Content -LiteralPath $log -Raw
-          Write-Host $contents
-          if ($contents -notmatch 'Godot Engine' -or $contents -match '(SCRIPT ERROR|ERROR):') {
-            throw "Check the exported game startup log"
-          }
+          $commit = git rev-parse HEAD
+          python tools/check_windows_candidate.py "builds/ProjectStarfall-C08-$commit-Windows-x86_64.zip" $commit
+          if ($LASTEXITCODE -ne 0) { throw "Exported candidate verification failed" }
 
       - name: Compare all six movement conditions on Windows
         shell: pwsh
@@ -154,6 +146,6 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: ProjectStarfall-PhaseA-Windows-x86_64
-          path: builds/ProjectStarfall-PhaseA-Windows-x86_64.zip
+          name: ProjectStarfall-C08-${{ github.event.pull_request.head.sha || github.sha }}-Windows-x86_64
+          path: builds/ProjectStarfall-C08-${{ github.event.pull_request.head.sha || github.sha }}-Windows-x86_64.zip
           if-no-files-found: error
