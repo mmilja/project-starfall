@@ -1,4 +1,4 @@
-[gd_scene load_steps=14 format=3]
+[gd_scene load_steps=13 format=3]
 
 [ext_resource type="Script" path="res://ui/navigation.gd" id="5_navigation"]
 [ext_resource type="Script" path="res://combat/sortie.gd" id="1_sortie"]
@@ -10,7 +10,6 @@
 [ext_resource type="AudioStream" path="res://art/orbital/audio/sfx/missile_launch.wav" id="missile_launch"]
 [ext_resource type="AudioStream" path="res://art/orbital/audio/sfx/boss_warning.wav" id="boss_warning"]
 [ext_resource type="PackedScene" path="res://prototype/vanguard.tscn" id="3_ship"]
-[ext_resource type="Resource" path="res://combat/encounters/opening_waves.tres" id="4_encounter"]
 
 [sub_resource type="Theme" id="Theme_combat"]
 default_font_size = 22
@@ -34,7 +33,6 @@ corner_radius_bottom_left = 10
 [node name="CombatSortie" type="Node2D"]
 process_physics_priority = 1
 script = ExtResource("1_sortie")
-encounter = ExtResource("4_encounter")
 
 [node name="Backdrop" type="Node2D" parent="."]
 z_index = -1

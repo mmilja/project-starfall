@@ -1,0 +1,45 @@
+extends RefCounted
+
+const Encounter := preload("res://combat/encounters/combat_encounter.gd")
+const DEFAULT_ID := "orbital_defense"
+const ORBITAL := {
+	"id": DEFAULT_ID,
+	"display_name": "Orbital Defense",
+	"briefing": "Defend the orbital perimeter and defeat the Iron Warden.",
+	"encounter": preload("res://combat/encounters/opening_waves.tres"),
+	"prerequisites": [],
+}
+
+var sectors := {}
+var errors := PackedStringArray()
+
+
+func _init(entries: Array = [ORBITAL]) -> void:
+	for entry: Dictionary in entries:
+		var id: String = entry.id
+		if id.is_empty() or not id.is_valid_ascii_identifier() or sectors.has(id):
+			errors.append("Invalid or duplicate sector ID '%s'." % id)
+		if entry.get("encounter") is not Encounter:
+			errors.append("Missing encounter for '%s'." % id)
+		sectors[id] = entry
+	var visited := {}
+	for id in sectors:
+		_visit(id, {}, visited)
+	if not errors.is_empty():
+		sectors.clear()
+
+
+func _visit(id: String, visiting: Dictionary, visited: Dictionary) -> void:
+	if visited.has(id):
+		return
+	if visiting.has(id):
+		errors.append("Prerequisite cycle at '%s'." % id)
+		return
+	visiting[id] = true
+	for prerequisite in sectors[id].prerequisites:
+		if not sectors.has(prerequisite):
+			errors.append("Unknown prerequisite '%s' for '%s'." % [prerequisite, id])
+		else:
+			_visit(prerequisite, visiting, visited)
+	visiting.erase(id)
+	visited[id] = true

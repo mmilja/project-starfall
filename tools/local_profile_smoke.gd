@@ -14,26 +14,38 @@ func run() -> void:
 	var first := store.fresh_profile()
 	var ok := store.load_profile() == OK and store.profile == first
 	ok = first.equipment == {"primary": "pulse_cannon", "secondary": "missile_burst", "utility": "standard_shield"} and ok
-	ok = first.owned_modules.size() == 3 and first.completed_sectors.is_empty() and ok
+	ok = first.owned_modules.size() == 3 and first.version == 2 and first.sector_records.is_empty() and first.owned_styles == ["orbital_standard"] and first.equipped_style == "orbital_standard" and ok
 	var saved := first.duplicate(true)
 	saved.owned_modules.append_array(Store.RECOVERIES)
 	saved.equipment.primary = "warden_plasma_cannon"
-	saved.completed_sectors.append("orbital_defense")
-	saved.completed_run_best_score = 12500
-	saved.settings = {"reduced_flash": true}
+	saved.sector_records["orbital_defense"] = {"best_score": 12500}
+	saved.settings = {"Reduced flash": true, "Reduced shake": true, "Music": 32, "Effects": 68,
+			"secondary_fire": {"key": KEY_X, "mouse": MOUSE_BUTTON_RIGHT}}
 	ok = store.save_profile(saved) == OK and ok
 	var reopened := Store.new()
 	reopened.save_path = store.save_path
 	ok = reopened.load_profile() == OK and reopened.profile == saved and ok
-	# An existing version-one save can contain a stale selection in one slot.
-	var stale := saved.duplicate(true)
-	stale.equipment.secondary = "unknown_secondary"
-	var prior := FileAccess.open(store.save_path, FileAccess.WRITE)
-	prior.store_var(stale)
-	prior.close()
+	var legacy := {
+		"version": 1, "completed_sectors": [], "completed_run_best_score": 0,
+		"equipment": Store.STARTERS.duplicate(), "owned_modules": Store.STARTERS.values(), "settings": {},
+	}
+	_write(store.save_path, legacy)
+	ok = reopened.load_profile() == OK and reopened.profile == first and ok
+	ok = reopened._read_valid(store.save_path) == legacy and ok
+	legacy.completed_sectors.append("orbital_defense")
+	legacy.completed_run_best_score = 12500
+	legacy.owned_modules = saved.owned_modules
+	legacy.settings = saved.settings
+	legacy.equipment = saved.equipment.duplicate()
+	legacy.equipment.secondary = "unknown_secondary"
+	_write(store.save_path, legacy)
 	ok = reopened.load_profile() == OK and reopened.profile == saved and ok
-	ok = reopened.save_profile(stale) == ERR_INVALID_DATA and ok
-	ok = reopened.save_profile(saved) == OK and ok
+	ok = reopened.save_profile(reopened.profile) == OK and ok
+	ok = reopened._read_valid(store.save_path + ".bak") == legacy and ok
+	_write(store.save_path, {"damaged": true})
+	ok = reopened.load_profile() == OK and reopened.profile == saved and ok
+	ok = reopened.save_profile(reopened.profile) == OK and reopened._read_valid(store.save_path + ".bak") == legacy and ok
+	ok = reopened.load_profile() == OK and reopened.profile == saved and ok
 	var invalid := saved.duplicate(true)
 	invalid["secondary_charges"] = 3
 	ok = reopened.save_profile(invalid) == ERR_INVALID_DATA and ok
@@ -49,6 +61,7 @@ func run() -> void:
 	partial.close()
 	ok = reopened.load_profile() == OK and reopened.profile == saved and ok
 	ok = reopened.save_profile(first) == OK and reopened._read_valid(store.save_path + ".bak") == saved and ok
+	ok = _check_sector_records(reopened) and ok
 	for suffix in ["", ".bak", temporary_suffix]:
 		if FileAccess.file_exists(store.save_path + suffix):
 			DirAccess.remove_absolute(store.save_path + suffix)
@@ -57,3 +70,42 @@ func run() -> void:
 	if not ok:
 		printerr("Local profile round-trip or recovery failed")
 	quit(0 if ok else 1)
+
+
+func _write(path: String, value: Dictionary) -> void:
+	var file := FileAccess.open(path, FileAccess.WRITE)
+	file.store_var(value)
+	file.close()
+
+
+func _check_sector_records(store: Store) -> bool:
+	var orbital := Store.Catalog.ORBITAL
+	var fixture := orbital.duplicate()
+	fixture.id = "test_sector"
+	fixture.prerequisites = [orbital.id]
+	var ok := store.catalog.sectors.keys() == [orbital.id]
+	store.catalog = Store.Catalog.new([orbital, fixture])
+	var rewards: Dictionary[StringName, String] = {}
+	ok = store.bank_victory(orbital.id, rewards, 9000) == OK and ok
+	ok = store.bank_victory(fixture.id, rewards, 3000) == OK and ok
+	ok = store.bank_victory(orbital.id, rewards, 100) == OK and ok
+	var saved := store.profile.duplicate(true)
+	ok = saved.sector_records == {"orbital_defense": {"best_score": 9000}, "test_sector": {"best_score": 3000}} and ok
+	ok = store.bank_victory("missing", rewards, 10) == ERR_INVALID_DATA and ok
+	rewards[&"missing"] = "Unknown"
+	ok = store.bank_victory(orbital.id, rewards, 10) == ERR_INVALID_DATA and ok
+	for field in ["sector_records", "owned_styles", "equipped_style", "owned_modules"]:
+		var invalid := saved.duplicate(true)
+		match field:
+			"sector_records": invalid.sector_records["unknown"] = {"best_score": 1}
+			"equipped_style": invalid.equipped_style = "unknown"
+			_: invalid[field].append("unknown")
+		ok = store.save_profile(invalid) == ERR_INVALID_DATA and ok
+	ok = store.profile == saved and store.load_profile() == OK and store.profile == saved and ok
+	ok = not Store.Catalog.new([orbital, orbital]).errors.is_empty() and ok
+	for prereqs in [["test_sector"], ["missing"]]:
+		fixture.prerequisites = prereqs
+		ok = not Store.Catalog.new([orbital, fixture]).errors.is_empty() and ok
+	fixture.prerequisites = []
+	fixture.encounter = null
+	return not Store.Catalog.new([orbital, fixture]).errors.is_empty() and ok
