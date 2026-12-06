@@ -47,6 +47,8 @@ Press **R** or choose **Retry** after defeat to start a fresh run. **Movement dr
 - [Prototype decision register](docs/prototype/Project_Starfall_Prototype_Decision_Register.pdf) records the approved defaults and open playtest questions.
 - [Implementation plan](docs/prototype/Project_Starfall_Prototype_Implementation_Plan.pdf) and [PR plan](docs/prototype/Project_Starfall_Prototype_PR_Plan.pdf) cover Phases A, B and C.
 - [Build and playtest brief](docs/prototype/Project_Starfall_Prototype_Build_and_Playtest_Brief.pdf) describes the gameplay tests.
+- [Phase D expansion design](docs/design/Project_Starfall_Phase_D_Expansion_Design.md) and [Phase D implementation plan](docs/design/Project_Starfall_Phase_D_Implementation_Plan.md) cover Dead Colony, sector progression and Vanguard customization.
+- [Phases E–H design](docs/design/Project_Starfall_Phases_E_to_H_Design.md) and [Phases D–H implementation plan](docs/design/Project_Starfall_Phases_D_to_H_Implementation_Plan.md) cover the rest of the campaign and the pull request sequence through Windows release.
 
 ## Art and assets
 
