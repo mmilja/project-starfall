@@ -52,7 +52,7 @@ func verify() -> void:
 	check(current_scene.find_children("*", "CheckBox", true, false).size() == 3, "Only starters are offered")
 	var saved: Dictionary = store.fresh_profile()
 	saved.owned_modules.append_array(store.RECOVERIES)
-	saved.completed_run_best_score = 7100
+	saved.sector_records["orbital_defense"] = {"best_score": 7100}
 	check(store.save_profile(saved) == OK, "Existing profile setup")
 	for starter in [false, true]:
 		await open_hangar()
@@ -69,7 +69,7 @@ func verify() -> void:
 			check(button.button_pressed and store.profile.equipment[slot] == gear[slot], "Equip " + gear[slot])
 		store.profile = {}
 		check(store.load_profile() == OK and store.profile.equipment == gear, "Selections survive disk reload")
-		check(store.profile.completed_run_best_score == 7100, "Earlier progress survives equip")
+		check(store.profile.sector_records.orbital_defense.best_score == 7100, "Earlier progress survives equip")
 		await open_hangar()
 		for slot in gear:
 			check(current_scene.find_child(gear[slot], true, false).button_pressed, "Saved choice visible")

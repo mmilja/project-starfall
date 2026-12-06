@@ -1,8 +1,9 @@
 extends Node
 
 const PROFILE_PATH := "user://profile.save"
-const VERSION := 1
-const SECTOR := "orbital_defense"
+const VERSION := 2
+const Catalog := preload("res://profile/sector_catalog.gd")
+const STANDARD_STYLE := "orbital_standard"
 const STARTERS := {
 	"primary": "pulse_cannon", "secondary": "missile_burst", "utility": "standard_shield",
 }
@@ -18,6 +19,7 @@ const SLOT_MODULES := {
 }
 
 
+var catalog := Catalog.new()
 var profile: Dictionary
 var save_path := PROFILE_PATH
 
@@ -41,8 +43,9 @@ func fresh_profile() -> Dictionary:
 		"version": VERSION,
 		"equipment": STARTERS.duplicate(),
 		"owned_modules": STARTERS.values(),
-		"completed_sectors": [],
-		"completed_run_best_score": 0,
+		"sector_records": {},
+		"owned_styles": [STANDARD_STYLE],
+		"equipped_style": STANDARD_STYLE,
 		"settings": {},
 	}
 
@@ -51,6 +54,14 @@ func load_profile() -> Error:
 	for path in [save_path, save_path + ".bak"]:
 		var saved := _read_valid(path)
 		if not saved.is_empty():
+			if saved.version == 1:
+				var records := {}
+				if Catalog.DEFAULT_ID in saved.completed_sectors:
+					records[Catalog.DEFAULT_ID] = {"best_score": saved.completed_run_best_score}
+				saved.erase("completed_sectors")
+				saved.erase("completed_run_best_score")
+				saved.merge({"version": VERSION, "sector_records": records,
+						"owned_styles": [STANDARD_STYLE], "equipped_style": STANDARD_STYLE}, true)
 			saved.equipment = resolved_equipment(saved)
 			profile = saved
 			return OK
@@ -60,21 +71,22 @@ func load_profile() -> Error:
 	return save_profile(profile)
 
 
-func bank_victory(rewards: Dictionary[StringName, String], score: int) -> Error:
+func bank_victory(sector_id: String, rewards: Dictionary[StringName, String], score: int) -> Error:
+	if not catalog.sectors.has(sector_id) or score < 0:
+		return ERR_INVALID_DATA
 	var candidate := profile.duplicate(true)
 	for id in rewards:
 		if id not in RECOVERIES:
 			return ERR_INVALID_DATA
 		if String(id) not in candidate.owned_modules:
 			candidate.owned_modules.append(String(id))
-	if SECTOR not in candidate.completed_sectors:
-		candidate.completed_sectors.append(SECTOR)
-	candidate.completed_run_best_score = maxi(candidate.completed_run_best_score, score)
+	var previous: Dictionary = candidate.sector_records.get(sector_id, {})
+	candidate.sector_records[sector_id] = {"best_score": maxi(previous.get("best_score", 0), score)}
 	return save_profile(candidate)
 
 
 func save_profile(candidate: Dictionary) -> Error:
-	if not _valid(candidate) or candidate.equipment != resolved_equipment(candidate):
+	if candidate.get("version") != VERSION or not _valid(candidate) or candidate.equipment != resolved_equipment(candidate):
 		return ERR_INVALID_DATA
 	var temporary := "%s.%d.tmp" % [save_path, OS.get_process_id()]
 	var file := FileAccess.open(temporary, FileAccess.WRITE)
@@ -113,10 +125,27 @@ func _read_valid(path: String) -> Dictionary:
 
 
 func _valid(value: Dictionary) -> bool:
-	if value.size() != 6 or value.get("version") is not int or value.version != VERSION:
+	if value.get("version") is not int:
 		return false
-	if value.get("completed_run_best_score") is not int or value.completed_run_best_score < 0:
-		return false
+	match value.version:
+		1:
+			if value.size() != 6 or not _unique_ids(value.get("completed_sectors"), [Catalog.DEFAULT_ID]):
+				return false
+			if value.get("completed_run_best_score") is not int or value.completed_run_best_score < 0:
+				return false
+		VERSION:
+			if value.size() != 7 or value.get("sector_records") is not Dictionary:
+				return false
+			if value.get("owned_styles") != [STANDARD_STYLE] or value.get("equipped_style") != STANDARD_STYLE:
+				return false
+			for id in value.sector_records:
+				var record: Variant = value.sector_records[id]
+				if id is not String or not catalog.sectors.has(id) or record is not Dictionary or record.size() != 1:
+					return false
+				if record.get("best_score") is not int or record.best_score < 0:
+					return false
+		_:
+			return false
 	if value.get("settings") is not Dictionary or value.get("equipment") is not Dictionary:
 		return false
 	var starters := STARTERS.values()
@@ -130,7 +159,7 @@ func _valid(value: Dictionary) -> bool:
 	for slot in STARTERS:
 		if value.equipment.get(slot) is not String:
 			return false
-	return _unique_ids(value.get("completed_sectors"), [SECTOR])
+	return true
 
 
 func _unique_ids(ids: Variant, allowed: Array) -> bool:

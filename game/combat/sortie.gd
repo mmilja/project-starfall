@@ -9,6 +9,7 @@ const RunState = preload("res://combat/run_state.gd")
 const WeaponRange = preload("res://combat/weapon_range.gd")
 const ActiveShield = preload("res://combat/active_shield.gd")
 const WaveDirector = preload("res://combat/wave_director.gd")
+const SectorCatalog := preload("res://profile/sector_catalog.gd")
 const Encounter = preload("res://combat/encounters/combat_encounter.gd")
 const EnemyThreats = preload("res://combat/enemy_threats.gd")
 const Warden = preload("res://combat/warden_victory.gd")
@@ -53,7 +54,8 @@ class HostileBolt:
 
 
 var run := RunState.new()
-@export var encounter: Encounter
+var sector_id := SectorCatalog.DEFAULT_ID
+@export var encounter: Encounter = SectorCatalog.ORBITAL.encounter
 @export var fixture_hazards := false
 
 @onready var _ship: Vanguard = %Vanguard
@@ -258,7 +260,7 @@ func _show_victory() -> void:
 	_show_results()
 	%ResultTitle.text = "Victory — no boss salvage" if _warden.survivors.is_empty() else "Victory"
 	var store := get_node("/root/LocalProfile")
-	var saved: Error = store.bank_victory(run.pending_unlocks, run.score)
+	var saved: Error = store.bank_victory(sector_id, run.pending_unlocks, run.score)
 	_victory_saved = saved == OK
 	%SaveRetry.visible = not _victory_saved
 	_retry_button.visible = _victory_saved

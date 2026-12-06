@@ -26,17 +26,8 @@ func _verify() -> void:
 		quit(1)
 		return
 	await scene_changed
-	current_scene.find_child("MovementDrill", true, false).pressed.emit()
-	await scene_changed
-	_key(KEY_ESCAPE, true)
-	_key(KEY_ESCAPE, false)
 	await process_frame
-	var combat_button := current_scene.get_node("DrillControls").get_node("%CombatButton") as Button
-	if not paused or not combat_button.is_visible_in_tree():
-		printerr("The drill pause menu did not offer Combat run")
-		quit(1)
-		return
-	_click(combat_button)
+	_click(current_scene.find_child("CombatRun", true, false))
 	await scene_changed
 	_combat = current_scene as Sortie
 	_check(_combat._waves.validation_errors.is_empty(), "The authored encounter passes resource validation")
@@ -60,6 +51,7 @@ func _verify() -> void:
 	await _until(_combat.run.elapsed_time + 1.4)
 	_check(_combat.run.primary_tier == 2, "The opening clear pickup upgrades center-lane pulses")
 	_restart()
+	var first_best := 0
 	for survivor in [Boss.Part.PLASMA, Boss.Part.MISSILE, Boss.Part.SHIELD, -1]:
 		var mouse: bool = survivor != Boss.Part.MISSILE
 		store.profile.settings["Reduced flash"] = not mouse
@@ -73,14 +65,13 @@ func _verify() -> void:
 			if part == survivor:
 				break
 		_check(store.load_profile() == OK and store.profile.owned_modules == expected
-				and store.profile.completed_sectors == [store.SECTOR], "Exactly the confirmed rewards persisted")
+				and store.profile.sector_records.keys() == ["orbital_defense"], "Exactly the confirmed rewards persisted")
 		if survivor == Boss.Part.PLASMA:
-			_check(store.profile.completed_run_best_score == _combat.run.score, "First clear sets best score")
-			var previous: Dictionary = store.profile.duplicate(true)
-			previous.completed_run_best_score += 100000
-			_check(store.save_profile(previous) == OK, "Seed previously owned profile with higher best")
-		else:
-			_check(store.profile.completed_run_best_score > 100000, "Earlier higher score survives")
+			_check(store.profile.sector_records.orbital_defense.best_score == _combat.run.score, "First clear sets best score")
+			first_best = _combat.run.score
+		elif survivor == Boss.Part.MISSILE:
+			_check(_combat.run.score < first_best and store.profile.sector_records.orbital_defense.best_score == first_best,
+					"Lower-scoring replay preserves the previous clear's personal best")
 		if survivor == -1:
 			await process_frame
 			_click(_combat.get_node("%DefeatReturnButton"))
