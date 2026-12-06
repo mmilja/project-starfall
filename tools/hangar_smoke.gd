@@ -145,6 +145,8 @@ func verify() -> void:
 				check(root.gui_get_focus_owner() == button, "Tab reaches the next owned primary")
 				key(KEY_SPACE)
 			else:
+				current_scene.get_node("Content/EquipmentScroll").ensure_control_visible(button)
+				await process_frame
 				click(button)
 			check(button.button_pressed and store.profile.equipment[slot] == gear[slot], "Equip " + gear[slot])
 		store.profile = {}

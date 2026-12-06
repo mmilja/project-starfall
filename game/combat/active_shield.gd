@@ -17,6 +17,10 @@ const CORE_RECHARGE_DELAY := 1.5
 
 enum Mode { OFF, REFLECT, ABSORB }
 
+const COIL_ABSORB_DRAIN := 15.0
+var return_multiplier := 1
+var _extra_absorb_drain := 0.0
+var absorption_cost := ABSORPTION_COST
 var _reflection_seconds := REFLECTION_SECONDS
 var _hold_drain := HOLD_DRAIN_PER_SECOND
 var _recharge_delay := RECHARGE_DELAY
@@ -32,6 +36,9 @@ func _init(run: RunState) -> void:
 
 
 func equip(utility: String) -> void:
+	return_multiplier = 2 if utility == "induction_coil" else 1
+	_extra_absorb_drain = COIL_ABSORB_DRAIN if utility == "induction_coil" else 0.0
+	absorption_cost = 18.0 if utility == "induction_coil" else ABSORPTION_COST
 	_reflection_seconds = LENS_REFLECTION_SECONDS if utility == "reflection_lens" else REFLECTION_SECONDS
 	_recharge_delay = CORE_RECHARGE_DELAY if utility == "warden_shield_core" else RECHARGE_DELAY
 	match utility:
@@ -66,7 +73,8 @@ func advance(delta: float) -> void:
 		var step_start := _run.elapsed_time - delta
 		var active_time := delta if _held else clampf(_reflect_until - step_start, 0.0, delta)
 		if active_time > 0.0:
-			_spend(active_time * _hold_drain)
+			var absorb_time := clampf(_run.elapsed_time - _reflect_until, 0.0, active_time) if _held else 0.0
+			_spend(active_time * _hold_drain + absorb_time * _extra_absorb_drain)
 
 	if not _held:
 		var recharge_time := clampf(_run.elapsed_time - _recharge_at, 0.0, delta)
@@ -85,7 +93,7 @@ func mode() -> Mode:
 func intercept() -> Mode:
 	var current := mode()
 	if current == Mode.ABSORB:
-		_spend(ABSORPTION_COST)
+		_spend(absorption_cost)
 	return current
 
 

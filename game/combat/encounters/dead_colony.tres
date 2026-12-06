@@ -211,9 +211,16 @@ rails = Array[ExtResource("rail")]([SubResource("ApproachRail")])
 clear_reward_id = &"opening_weapon"
 clear_reward_position = Vector2(360, 610)
 
+[sub_resource type="Resource" id="Reward_rail"]
+script = ExtResource("5_qgpvs")
+id = &"carrier_capacitor"
+unlock_id = &"rail_capacitor"
+unlock_name = "Rail Capacitor"
+
 [sub_resource type="Resource" id="Spawn_rook_carrier"]
 script = ExtResource("10_a6da7")
 id = &"rook_carrier"
+reward_id = &"carrier_capacitor"
 at_seconds = 0
 enemy_id = &"rook"
 route_id = &"rook_carrier_hold"
@@ -430,6 +437,6 @@ requires_terminal = true
 id = &"dead_colony_graybox"
 enemies = Array[ExtResource("2_ysun3")]([SubResource("Resource_bhipb"), SubResource("Resource_f6djg"), SubResource("Enemy_relay"), SubResource("Enemy_bastion"), SubResource("Enemy_wraith")])
 routes = Array[ExtResource("6_udyve")]([SubResource("Resource_xuv68"), SubResource("Resource_m7luc"), SubResource("Resource_yi27x"), SubResource("Resource_jaxl4"), SubResource("Route_relay_left_escort"), SubResource("Route_relay_right_escort"), SubResource("Route_relay_hold"), SubResource("Route_bastion_hold"), SubResource("Route_left_sweep"), SubResource("Route_right_sweep")])
-rewards = Array[ExtResource("5_qgpvs")]([SubResource("Resource_q7ecd"), SubResource("Reward_shield"), SubResource("Reward_charge")])
+rewards = Array[ExtResource("5_qgpvs")]([SubResource("Resource_q7ecd"), SubResource("Reward_shield"), SubResource("Reward_charge"), SubResource("Reward_rail")])
 clear_conditions = Array[ExtResource("1_nwkde")]([SubResource("Resource_i7g87"), SubResource("Resource_fcx6p")])
 waves = Array[ExtResource("9_3qt6c")]([SubResource("Wave_approach"), SubResource("Wave_salvage_line"), SubResource("Wave_broken_conveyor"), SubResource("Wave_loading_bay"), SubResource("Wave_relay_gantry"), SubResource("Wave_furnace_approach"), SubResource("SentinelWave")])

@@ -107,11 +107,21 @@ func _sector_menu() -> void:
 			"Completed" if records.has(entry.id) else "Incomplete",
 			str(records[entry.id].best_score) if records.has(entry.id) else "—"]
 	options.add_child(briefing)
+	for id: String in store.catalog.sectors:
+		if id != entry.id:
+			_button(store.catalog.sectors[id].display_name, _select_sector.bind(id))
+	if not available:
+		briefing.text += "\nClear Orbital Defense to unlock."
 	var launch := _button("Launch sortie", context.launch.bind(entry.id))
 	launch.disabled = not available
 	var hangar := _button("Hangar", context.open_hangar.bind(context.SELECTOR))
 	_button("Back to title", _go.bind(context.TITLE))
 	(launch if available else hangar).grab_focus()
+
+
+func _select_sector(id: String) -> void:
+	context.sector_id = id
+	_sector_menu()
 
 
 func _menu() -> void:

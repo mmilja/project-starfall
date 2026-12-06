@@ -71,6 +71,10 @@ var sector_id := SectorCatalog.DEFAULT_ID
 @onready var _return_button: Button = %ReturnButton
 @onready var _retry_button: Button = %RetryButton
 
+class RailShot extends ProjectileStream.Shot:
+	var pierced_serial := -1
+
+
 class RackMissile extends ProjectileStream.Shot:
 	var enemy: WaveDirector.LiveEnemy
 	var part := -1
@@ -129,6 +133,10 @@ func _ready() -> void:
 		get_node("/root/LaunchContext").open_hangar("res://ui/sector_select.tscn"))
 	%SectorSelect.pressed.connect(func() -> void:
 		get_tree().change_scene_to_file("res://ui/sector_select.tscn"))
+	%NextSector.pressed.connect(func() -> void:
+		var context := get_node("/root/LaunchContext")
+		context.sector_id = SectorCatalog.DEAD_COLONY.id
+		get_tree().change_scene_to_file(context.SELECTOR))
 	%SaveRetry.pressed.connect(_show_victory)
 	_retry_button.pressed.connect(retry)
 	retry()
@@ -137,6 +145,7 @@ func _ready() -> void:
 func retry() -> void:
 	if %SaveRetry.visible:
 		return
+	%NextSector.hide()
 	_victory_saved = false
 	if _terminal != null:
 		remove_child(_terminal)
@@ -168,7 +177,7 @@ func retry() -> void:
 	_shield.equip(gear.utility)
 	_cannon.module_id = gear.primary
 	_secondary = gear.secondary
-	run.missile_capacity = 1 if _secondary == "warden_missile_rack" else RunState.MAX_MISSILE_CHARGES
+	run.missile_capacity = 1 if _secondary in ["rail_capacitor", "warden_missile_rack"] else RunState.MAX_MISSILE_CHARGES
 	run.reset()
 	_waves.reset()
 	_show_damage_feedback()
@@ -231,8 +240,11 @@ func _physics_process(delta: float) -> void:
 	_cannon.advance(delta, muzzle, bounds, _hit_target.bind(_cannon.damage), run.primary_tier)
 	if _secondary == "warden_missile_rack":
 		_steer_rack_missiles()
-	ProjectileStream.advance(_missiles, MISSILE_SPEED * delta, bounds, _hit_target.bind(MISSILE_DAMAGE))
-	ProjectileStream.advance(_reflected, BOLT_SPEED * delta, bounds, _hit_target.bind(REFLECT_DAMAGE))
+	if _secondary == "rail_capacitor":
+		_advance_rail(MISSILE_SPEED * delta, bounds)
+	else:
+		ProjectileStream.advance(_missiles, MISSILE_SPEED * delta, bounds, _hit_target.bind(MISSILE_DAMAGE))
+	ProjectileStream.advance(_reflected, BOLT_SPEED * delta, bounds, _hit_target.bind(REFLECT_DAMAGE * _shield.return_multiplier))
 	if _terminal != null:
 		# Resolve the entire projectile step before freezing salvage eligibility.
 		if _terminal.contacts != previous_contacts:
@@ -275,7 +287,13 @@ func _show_victory() -> void:
 	_show_results()
 	%ResultTitle.text = "Victory — no boss salvage" if _terminal.survivors.is_empty() else "Victory"
 	var store := get_node("/root/LocalProfile")
-	var names := run.pending_unlocks.values()
+	var names := []
+	var owned := []
+	for id in run.pending_unlocks:
+		if id in store.profile.owned_modules:
+			owned.append(run.pending_unlocks[id])
+		else:
+			names.append(run.pending_unlocks[id])
 	for style in store.victory_styles(sector_id, _visual_gear):
 		names.append(str(style).capitalize())
 	var saved: Error = OK if fixture_results else store.bank_victory(sector_id, run.pending_unlocks, run.score, _visual_gear)
@@ -288,6 +306,9 @@ func _show_victory() -> void:
 	if fixture_results:
 		status = "Fixture recovery"
 	_final_score.text = "Score %d\n%s\n%s" % [run.score, status, "\n".join(names)]
+	if not owned.is_empty():
+		_final_score.text += "\nAlready owned: " + ", ".join(owned)
+	%NextSector.visible = _victory_saved and not fixture_results and sector_id == SectorCatalog.DEFAULT_ID
 	_recovery_label.hide()
 	if _victory_saved:
 		_retry_button.grab_focus()
@@ -305,6 +326,9 @@ func _launch_missiles() -> void:
 	$Launch.play()
 	var muzzle := global_transform.affine_inverse() * _muzzle.global_transform
 	var forward := -muzzle.y.normalized()
+	if _secondary == "rail_capacitor":
+		_missiles.append(RailShot.new(muzzle.origin, forward))
+		return
 	if _secondary == "warden_missile_rack":
 		var missile := RackMissile.new(muzzle.origin, forward)
 		var alignment := 0.0
@@ -325,6 +349,38 @@ func _launch_missiles() -> void:
 	for angle in MISSILE_ANGLES:
 		var direction := forward.rotated(deg_to_rad(angle))
 		_missiles.append(ProjectileStream.Shot.new(muzzle.origin, direction))
+
+
+func _advance_rail(travel: float, bounds: Rect2) -> void:
+	for index in range(_missiles.size() - 1, -1, -1):
+		var shot := _missiles[index] as RailShot
+		var end := shot.position + shot.direction * travel
+		var boss_hit := _terminal.first_contact(shot.position, end) if _terminal else Vector2(-1, INF)
+		var contacts: Array[Array] = []
+		for enemy in _waves.live_enemies:
+			if enemy.serial == shot.pierced_serial:
+				continue
+			var start := shot.position - enemy.previous_position
+			var fraction := 0.0 if start.length_squared() <= enemy.radius ** 2 else Geometry2D.segment_intersects_circle(start, end - enemy.position, Vector2.ZERO, enemy.radius)
+			if fraction >= 0 and fraction < boss_hit.y:
+				contacts.append([fraction, enemy])
+		contacts.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0])
+		var stopped := false
+		for contact: Array in contacts:
+			var enemy := contact[1] as WaveDirector.LiveEnemy
+			var before := enemy.health
+			_waves.damage(enemy, MISSILE_DAMAGE)
+			if enemy.health == before or shot.pierced_serial >= 0:
+				stopped = true
+				break
+			shot.pierced_serial = enemy.serial
+		if not stopped and boss_hit.x >= 0:
+			_terminal.damage_part(int(boss_hit.x), MISSILE_DAMAGE)
+			stopped = true
+		if stopped or not bounds.has_point(end):
+			_missiles.remove_at(index)
+		else:
+			shot.position = end
 
 
 func _steer_rack_missiles() -> void:
@@ -419,7 +475,7 @@ func _show_loadout() -> void:
 	_loadout_label.text = "%s tier %d / %d    %s %d / %d\nShield %d%%    Score %d" % [
 		"Pulse" if _cannon.module_id == "pulse_cannon" else _cannon.module_id.capitalize(),
 		run.primary_tier, RunState.MAX_PRIMARY_TIER,
-		"Missiles" if _secondary == "missile_burst" else "Warden Missile Rack",
+		"Missiles" if _secondary == "missile_burst" else _secondary.capitalize(),
 		run.missile_charges, run.missile_capacity,
 		roundi(run.shield_energy), run.score,
 	]

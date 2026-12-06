@@ -46,7 +46,13 @@ allow_reselect = true
 [node name="Equip" type="Button" parent="Content/Appearance"]
 text = "Equip style"
 
-[node name="Slots" type="VBoxContainer" parent="Content"]
+[node name="EquipmentScroll" type="ScrollContainer" parent="Content"]
+custom_minimum_size = Vector2(0, 485)
+follow_focus = true
+horizontal_scroll_mode = 0
+
+[node name="Slots" type="VBoxContainer" parent="Content/EquipmentScroll"]
+size_flags_horizontal = 3
 theme_override_constants/separation = 12
 
 [node name="Status" type="Label" parent="Content"]
