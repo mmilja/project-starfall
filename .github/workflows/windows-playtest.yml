@@ -10,6 +10,7 @@ on:
       - 'tools/combat_loadout_smoke.gd'
       - 'tools/hangar_smoke.gd'
       - 'tools/access_smoke.gd'
+      - 'tools/orbital_presentation_smoke.gd'
       - 'tools/check_access.py'
       - 'tools/phase_a_trials.gd'
       - 'tools/combat_run_smoke.gd'
@@ -144,6 +145,12 @@ jobs:
 
       - name: Verify menus, remapping and settings across game launches
         run: python tools/check_access.py "$env:GODOT_EDITOR"
+
+      - name: Render wave nine with full and reduced effects
+        shell: pwsh
+        run: |
+          & $env:GODOT_EDITOR --path game --audio-driver Dummy --fixed-fps 60 --script (Resolve-Path tools/orbital_presentation_smoke.gd).Path
+          if ($LASTEXITCODE -ne 0) { throw "Orbital presentation checks failed" }
 
       - uses: actions/upload-artifact@v4
         with:
