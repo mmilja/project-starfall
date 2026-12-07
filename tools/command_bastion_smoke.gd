@@ -17,8 +17,9 @@ func run_checks() -> void:
 	current_scene.find_child("CombatRun", true, false).pressed.emit()
 	await scene_changed
 	current_scene.find_child("FinalArmada", true, false).pressed.emit()
-	for mask in range(8):
-		var reduced := mask % 2 == 1
+	for route: int in [0, 8, 1, 2, 3, 4, 5, 6, 7]:
+		var mask := int(route) % 8
+		var reduced := route == 8 or mask % 2 == 1
 		for setting in ["Reduced flash", "Reduced shake"]:
 			store.profile.settings[setting] = reduced
 		check(store.save_profile(store.profile) == OK, "Persist test settings")
@@ -37,7 +38,7 @@ func run_checks() -> void:
 		for part in 4:
 			lanes.append(firing_x(scene._ship, boss.target_center(part)))
 		var before: Dictionary = store.profile.duplicate(true)
-		if mask == 0:
+		if route == 0:
 			store.save_path = path + "/missing"
 		var seen := {}
 		var emissions := [0, 0, 0]
@@ -65,8 +66,11 @@ func run_checks() -> void:
 				Input.action_release("primary_fire")
 			if boss.elapsed >= boss.OPEN:
 				seen[boss.cycle] = true
-			if mask < 2 and boss.elapsed > 0.5 and boss.elapsed < 0.5 + STEP and "--capture" in OS.get_cmdline_user_args():
-				await save_frame(scene, "command-%d" % boss.cycle, reduced)
+			if mask == 0 and "--capture" in OS.get_cmdline_user_args():
+				if boss.elapsed > 0.5 and boss.elapsed < 0.5 + STEP:
+					await save_frame(scene, "command-%d" % boss.cycle, reduced)
+				if boss.elapsed >= boss.OPEN and boss.elapsed < boss.OPEN + STEP:
+					await save_frame(scene, "open-%d" % boss.cycle, reduced)
 			scene._physics_process(STEP)
 			if boss.core_destroyed():
 				break
@@ -74,7 +78,7 @@ func run_checks() -> void:
 		check(boss.core_destroyed() and seen.size() == 3, "Starter clears all openings mask %d" % mask)
 		for i in 3:
 			check((boss.hp[i + 1] == 0) == bool(mask & (1 << i)), "Target isolation mask %d assembly %d" % [mask, i])
-		if mask == 0:
+		if route == 0:
 			check(live_lanes.size() == 3 and emissions.min() > 0 and emissions[1] >= 2, "Three live attack patterns")
 			check("Pending" in scene._final_score.text and "Glacier Stencil" in scene._final_score.text and "Campaign complete" not in scene.get_node("%ResultTitle").text, "Pending reward shown before ending")
 			check(store.profile == before and not store.campaign_complete() and scene.get_node("%SaveRetry").visible, "Failed ending remains pending")
