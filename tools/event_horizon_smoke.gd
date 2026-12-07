@@ -1,4 +1,4 @@
-extends "res://../tools/crimson_nebula_smoke.gd"
+extends "crimson_nebula_smoke.gd"
 
 func run_checks() -> void:
 	root.size = Vector2i(720, 960)

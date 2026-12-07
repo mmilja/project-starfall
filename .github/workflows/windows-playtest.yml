@@ -5,7 +5,8 @@ on:
     paths:
       - '.github/workflows/windows-playtest.yml'
       - 'game/**'
-      - 'docs/prototype/Phase-F-run-sheet.md'
+      - 'docs/prototype/Phase-G-run-sheet.md'
+      - 'tools/campaign_smoke.gd'
       - 'tools/check_windows_candidate.py'
       - 'tools/package_windows.py'
       - 'tools/local_profile_smoke.gd'
@@ -77,7 +78,7 @@ jobs:
         shell: pwsh
         run: |
           $commit = git rev-parse HEAD
-          python tools/check_windows_candidate.py "builds/ProjectStarfall-Phase-F-$commit-Windows-x86_64.zip" $commit
+          python tools/check_windows_candidate.py "builds/ProjectStarfall-Phase-G-$commit-Windows-x86_64.zip" $commit
           if ($LASTEXITCODE -ne 0) { throw "Exported candidate verification failed" }
 
       - name: Compare all six movement conditions on Windows
@@ -301,8 +302,8 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: ProjectStarfall-Phase-F-${{ github.event.pull_request.head.sha || github.sha }}-Windows-x86_64
-          path: builds/ProjectStarfall-Phase-F-${{ github.event.pull_request.head.sha || github.sha }}-Windows-x86_64.zip
+          name: ProjectStarfall-Phase-G-${{ github.event.pull_request.head.sha || github.sha }}-Windows-x86_64
+          path: builds/ProjectStarfall-Phase-G-${{ github.event.pull_request.head.sha || github.sha }}-Windows-x86_64.zip
           if-no-files-found: error
 
       - name: Fly and capture internal Event Horizon on Windows
@@ -355,4 +356,31 @@ jobs:
         with:
           name: G05-command-bastion-${{ github.event.pull_request.head.sha || github.sha }}
           path: ${{ runner.temp }}/g05-profile/Godot/app_userdata/Project Starfall/armada-*.png
+          if-no-files-found: error
+
+      - name: Collect six-sector combat-scale campaign frames
+        shell: pwsh
+        run: |
+          $frames = New-Item -ItemType Directory -Path (Join-Path $env:RUNNER_TEMP 'g06-frames')
+          $groups = @{
+            'd04-appearance' = @('wave-nine-orbital_standard-reduced.png', 'warden-warning.png')
+            'd05-profile' = @('dead-colony-overlap.png', 'sentinel-warning.png')
+            'e02-profile' = @('crimson-fire-reduced.png', 'frigate-0-reduced.png', 'frigate-1-reduced.png')
+            'f02-profile' = @('hive-5-reduced.png', 'hive-regent-0-reduced.png', 'hive-regent-1-reduced.png')
+            'g02-profile' = @('horizon-bridge-overlap-reduced.png', 'horizon-custodian-preview-reduced.png')
+            'g05-profile' = @('armada-command-0-reduced.png', 'armada-command-1-reduced.png', 'armada-command-2-reduced.png')
+            'g04-profile' = @('armada-rail-reduced.png', 'armada-gravity-east-reduced.png')
+          }
+          foreach ($group in $groups.Keys) {
+            $source = Join-Path $env:RUNNER_TEMP $group
+            if ($group -ne 'd04-appearance') { $source = Join-Path $source 'Godot/app_userdata/Project Starfall' }
+            foreach ($file in $groups[$group]) {
+              Copy-Item -LiteralPath (Join-Path $source $file) -Destination $frames -ErrorAction Stop
+            }
+          }
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: G06-campaign-frames-${{ github.event.pull_request.head.sha || github.sha }}
+          path: ${{ runner.temp }}/g06-frames/*.png
           if-no-files-found: error
