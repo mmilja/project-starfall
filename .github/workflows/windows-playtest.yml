@@ -5,7 +5,7 @@ on:
     paths:
       - '.github/workflows/windows-playtest.yml'
       - 'game/**'
-      - 'docs/prototype/Phase-E-run-sheet.md'
+      - 'docs/prototype/Phase-F-run-sheet.md'
       - 'tools/check_windows_candidate.py'
       - 'tools/package_windows.py'
       - 'tools/local_profile_smoke.gd'
@@ -18,6 +18,7 @@ on:
       - 'tools/ambush_smoke.gd'
       - 'tools/conductor_smoke.gd'
       - 'tools/hive_smoke.gd'
+      - 'tools/relay_pod_smoke.gd'
       - 'tools/crimson_nebula_smoke.gd'
       - 'tools/check_access.py'
       - 'tools/phase_a_trials.gd'
@@ -71,7 +72,7 @@ jobs:
         shell: pwsh
         run: |
           $commit = git rev-parse HEAD
-          python tools/check_windows_candidate.py "builds/ProjectStarfall-Phase-E-$commit-Windows-x86_64.zip" $commit
+          python tools/check_windows_candidate.py "builds/ProjectStarfall-Phase-F-$commit-Windows-x86_64.zip" $commit
           if ($LASTEXITCODE -ne 0) { throw "Exported candidate verification failed" }
 
       - name: Compare all six movement conditions on Windows
@@ -204,6 +205,19 @@ jobs:
           path: ${{ runner.temp }}/f01-profile/Godot/app_userdata/Project Starfall/conductor-reduced.png
           if-no-files-found: error
 
+      - name: Verify Hive banking and render the fitted Relay Pod
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'f04-profile'
+          & $env:GODOT_EDITOR --path game --audio-driver Dummy --fixed-fps 60 --script (Resolve-Path tools/relay_pod_smoke.gd).Path -- --capture
+          if ($LASTEXITCODE -ne 0) { throw "Relay Pod campaign failed" }
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: F04-relay-pod-${{ github.event.pull_request.head.sha || github.sha }}
+          path: ${{ runner.temp }}/f04-profile/Godot/app_userdata/Project Starfall/f04-*.png
+          if-no-files-found: error
+
       - name: Fly the Hive starter routes and capture the formations
         shell: pwsh
         run: |
@@ -266,6 +280,6 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: ProjectStarfall-Phase-E-${{ github.event.pull_request.head.sha || github.sha }}-Windows-x86_64
-          path: builds/ProjectStarfall-Phase-E-${{ github.event.pull_request.head.sha || github.sha }}-Windows-x86_64.zip
+          name: ProjectStarfall-Phase-F-${{ github.event.pull_request.head.sha || github.sha }}-Windows-x86_64
+          path: builds/ProjectStarfall-Phase-F-${{ github.event.pull_request.head.sha || github.sha }}-Windows-x86_64.zip
           if-no-files-found: error

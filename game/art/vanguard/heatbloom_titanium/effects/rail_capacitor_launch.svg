@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128"><title>Heatbloom Titanium / Rail Capacitor launch cue</title><defs>
+<linearGradient id="plate" x1="0" x2="0.35" y1="0" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#C5BAF4"/><stop offset=".45" stop-color="#514A7A"/><stop offset=".51" stop-color="#DDA16C"/><stop offset="1" stop-color="#DDA16C"/></linearGradient>
+<linearGradient id="armor" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#514A7A"/><stop offset=".52" stop-color="#DDA16C"/><stop offset="1" stop-color="#DDA16C"/></linearGradient>
+<radialGradient id="heat"><stop stop-color="#C5BAF4"/><stop offset=".52" stop-color="#C5BAF4"/><stop offset="1" stop-color="#514A7A"/></radialGradient>
+</defs><path d="M64 20 60 38 62 77 66 77 68 38Z" fill="#C5BAF4" stroke="#C5BAF4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M37 44V34H49 M92 44V34H80 M37 66V76H49 M92 66V76H80" fill="none" stroke="#C5BAF4" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M58 100 64 4 70 100Z" fill="#514A7A"/></svg>

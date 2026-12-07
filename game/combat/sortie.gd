@@ -72,6 +72,18 @@ var sector_id := SectorCatalog.DEFAULT_ID
 @onready var _return_button: Button = %ReturnButton
 @onready var _retry_button: Button = %RetryButton
 
+const POD_DELAY := 0.55
+const NEXT_SECTOR := {
+	SectorCatalog.ORBITAL.id: SectorCatalog.DEAD_COLONY,
+	SectorCatalog.DEAD_COLONY.id: SectorCatalog.CRIMSON,
+	SectorCatalog.CRIMSON.id: SectorCatalog.HIVE,
+}
+
+class RelayPod extends ProjectileStream.Shot:
+	var remaining := POD_DELAY
+
+var _pods: Array[RelayPod] = []
+
 class RailShot extends ProjectileStream.Shot:
 	var pierced_serial := -1
 
@@ -113,9 +125,9 @@ func _ready() -> void:
 		_rail_audio.bus = &"Effects"
 		_rail_audio.stream = preload("res://art/dead_colony/rail_warning.wav")
 		add_child(_rail_audio)
-	if sector_id == SectorCatalog.CRIMSON.id:
+	if sector_id in [SectorCatalog.CRIMSON.id, SectorCatalog.HIVE.id]:
 		var fog := Sprite2D.new()
-		fog.texture = preload("res://art/crimson_nebula/fog.svg")
+		fog.texture = preload("res://art/hive/comb.svg") if sector_id == SectorCatalog.HIVE.id else preload("res://art/crimson_nebula/fog.svg")
 		fog.centered = false
 		fog.z_index = -1
 		add_child(fog)
@@ -152,7 +164,7 @@ func _ready() -> void:
 		get_tree().change_scene_to_file("res://ui/sector_select.tscn"))
 	%NextSector.pressed.connect(func() -> void:
 		var context := get_node("/root/LaunchContext")
-		context.sector_id = SectorCatalog.DEAD_COLONY.id if sector_id == SectorCatalog.DEFAULT_ID else SectorCatalog.CRIMSON.id
+		context.sector_id = NEXT_SECTOR[sector_id].id
 		get_tree().change_scene_to_file(context.SELECTOR))
 	%SaveRetry.pressed.connect(_show_victory)
 	_retry_button.pressed.connect(retry)
@@ -174,6 +186,7 @@ func retry() -> void:
 	_cannon.require_fresh_fire()
 	_range.reset()
 	_missiles.clear()
+	_pods.clear()
 	_reflected.clear()
 	_shield.reset(Input.is_action_pressed(ActiveShield.ACTION))
 	_secondary_held = Input.is_action_pressed(SECONDARY_FIRE)
@@ -262,8 +275,10 @@ func _physics_process(delta: float) -> void:
 	_cannon.advance(delta, muzzle, bounds, _hit_target.bind(_cannon.damage), run.primary_tier)
 	if _secondary == "warden_missile_rack":
 		_steer_rack_missiles()
-	if _secondary == "rail_capacitor":
-		_advance_rail(MISSILE_SPEED * delta, bounds)
+	if _secondary == "relay_pod":
+		_advance_pods(delta)
+	if _secondary in ["relay_pod", "rail_capacitor"]:
+		_advance_contact_shots(MISSILE_SPEED * delta, bounds)
 	else:
 		ProjectileStream.advance(_missiles, MISSILE_SPEED * delta, bounds, _hit_target.bind(MISSILE_DAMAGE))
 	ProjectileStream.advance(_reflected, BOLT_SPEED * delta, bounds, _hit_target.bind(REFLECT_DAMAGE * _shield.return_multiplier))
@@ -331,9 +346,9 @@ func _show_victory() -> void:
 	_final_score.text = "Score %d\n%s\n%s" % [run.score, status, "\n".join(names)]
 	if not owned.is_empty():
 		_final_score.text += "\nAlready owned: " + ", ".join(owned)
-	%NextSector.visible = _victory_saved and not fixture_results and sector_id in [SectorCatalog.DEFAULT_ID, SectorCatalog.DEAD_COLONY.id]
+	%NextSector.visible = _victory_saved and not fixture_results and NEXT_SECTOR.has(sector_id)
 	if %NextSector.visible:
-		%NextSector.text = "Next: " + (SectorCatalog.DEAD_COLONY.display_name if sector_id == SectorCatalog.DEFAULT_ID else SectorCatalog.CRIMSON.display_name)
+		%NextSector.text = "Next: " + str(NEXT_SECTOR[sector_id].display_name)
 	_recovery_label.hide()
 	if _victory_saved:
 		_retry_button.grab_focus()
@@ -351,6 +366,9 @@ func _launch_missiles() -> void:
 	$Launch.play()
 	var muzzle := global_transform.affine_inverse() * _muzzle.global_transform
 	var forward := -muzzle.y.normalized()
+	if _secondary == "relay_pod":
+		_pods.append(RelayPod.new(muzzle.origin + forward * 44.0, forward))
+		return
 	if _secondary == "rail_capacitor":
 		_missiles.append(RailShot.new(muzzle.origin, forward))
 		return
@@ -378,14 +396,25 @@ func _launch_missiles() -> void:
 		_missiles.append(ProjectileStream.Shot.new(muzzle.origin, direction))
 
 
-func _advance_rail(travel: float, bounds: Rect2) -> void:
+func _advance_pods(delta: float) -> void:
+	for i in range(_pods.size() - 1, -1, -1):
+		var pod := _pods[i]
+		pod.remaining -= delta
+		if pod.remaining <= 0:
+			for angle: float in [-0.055, 0.0, 0.055]:
+				_missiles.append(ProjectileStream.Shot.new(pod.position, pod.direction.rotated(angle)))
+			_pods.remove_at(i)
+
+
+func _advance_contact_shots(travel: float, bounds: Rect2) -> void:
 	for index in range(_missiles.size() - 1, -1, -1):
-		var shot := _missiles[index] as RailShot
+		var shot := _missiles[index]
+		var rail := shot as RailShot
 		var end := shot.position + shot.direction * travel
 		var boss_hit := _terminal.first_contact(shot.position, end) if _terminal else Vector2(-1, INF)
 		var contacts: Array[Array] = []
 		for enemy in _waves.live_enemies:
-			if enemy.visibility < 1.0 or enemy.serial == shot.pierced_serial:
+			if enemy.visibility < 1.0 or (rail != null and enemy.serial == rail.pierced_serial):
 				continue
 			var start := shot.position - enemy.previous_position
 			var fraction := 0.0 if start.length_squared() <= enemy.radius ** 2 else Geometry2D.segment_intersects_circle(start, end - enemy.position, Vector2.ZERO, enemy.radius)
@@ -397,10 +426,10 @@ func _advance_rail(travel: float, bounds: Rect2) -> void:
 			var enemy := contact[1] as WaveDirector.LiveEnemy
 			var before := enemy.health
 			_waves.damage(enemy, MISSILE_DAMAGE)
-			if enemy.health == before or shot.pierced_serial >= 0:
+			if rail == null or enemy.health == before or rail.pierced_serial >= 0:
 				stopped = true
 				break
-			shot.pierced_serial = enemy.serial
+			rail.pierced_serial = enemy.serial
 		if not stopped and boss_hit.x >= 0:
 			_terminal.damage_part(int(boss_hit.x), MISSILE_DAMAGE)
 			stopped = true
@@ -573,6 +602,12 @@ func _return_to_drill() -> void:
 
 
 func _draw() -> void:
+	if run.lives > 0 and not _defeat_menu.visible:
+		for pod in _pods:
+			var at := pod.position
+			draw_circle(at, 8, Color("#283344"))
+			draw_arc(at, 11, -PI / 2, TAU * (1.0 - pod.remaining / POD_DELAY) - PI / 2, 32, Color("#ffd481"), 3, true)
+			draw_line(at, at + pod.direction * 22, Color("#a5f1f1"), 3, true)
 	if _waves != null and run.lives > 0:
 		var rail := _waves.current_rail()
 		if rail != null:

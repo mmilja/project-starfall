@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128"><title>Heatbloom Titanium / Reflection Lens active cue</title><defs>
+<linearGradient id="plate" x1="0" x2="0.35" y1="0" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#C8D6DF"/><stop offset=".45" stop-color="#97A9BB"/><stop offset=".51" stop-color="#625A83"/><stop offset="1" stop-color="#3F3C64"/></linearGradient>
+<linearGradient id="armor" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#8084A5"/><stop offset=".52" stop-color="#3B4765"/><stop offset="1" stop-color="#2A304A"/></linearGradient>
+<radialGradient id="heat"><stop stop-color="#FFF1C8"/><stop offset=".52" stop-color="#E29560"/><stop offset="1" stop-color="#965273"/></radialGradient>
+</defs><path d="M17 51A49 49 0 0 1 48 18 M80 18A49 49 0 0 1 112 51 M112 81A49 49 0 0 1 80 111 M48 111A49 49 0 0 1 17 81" fill="none" stroke="#C5BAF4" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M44 76 64 51 84 76 M51 77 64 61 77 77" fill="none" stroke="#EDF4FF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>

@@ -48,6 +48,7 @@ def verify(archive: Path, commit: str) -> None:
         for flag in ("--d07", "--d07-relaunch"):
             launch(flag[2:], "--script", progression, "--", flag, scripted=True)
         launch("crimson-campaign", "--script", str(driver.with_name("crimson_nebula_smoke.gd")), "--", "--campaign", scripted=True)
+        launch("hive-campaign", "--script", str(driver.with_name("relay_pod_smoke.gd")), scripted=True)
         launch("profile-migration", "--script", str(driver.with_name("local_profile_smoke.gd")), scripted=True)
         # Interrupt the primary after preserving the known remapped settings.
         shutil.copyfile(save, save.with_suffix(".save.bak"))

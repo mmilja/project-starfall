@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128"><title>Heatbloom Titanium / Engine Accelerator active cue</title><defs>
+<linearGradient id="plate" x1="0" x2="0.35" y1="0" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#C8D6DF"/><stop offset=".45" stop-color="#97A9BB"/><stop offset=".51" stop-color="#625A83"/><stop offset="1" stop-color="#3F3C64"/></linearGradient>
+<linearGradient id="armor" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#8084A5"/><stop offset=".52" stop-color="#3B4765"/><stop offset="1" stop-color="#2A304A"/></linearGradient>
+<radialGradient id="heat"><stop stop-color="#FFF1C8"/><stop offset=".52" stop-color="#E29560"/><stop offset="1" stop-color="#965273"/></radialGradient>
+</defs><path d="M45 15 34 30 37 69 45 110 53 69 56 30Z M83 15 72 30 75 69 83 110 91 69 94 30Z" fill="#B3E8F7" stroke="#EDF4FF" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/><path d="M45 23V76 M83 23V76" fill="none" stroke="#EDF4FF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
