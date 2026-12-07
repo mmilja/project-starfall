@@ -1,0 +1,1 @@
+The static fog in `fog.svg` was authored for Project Starfall from original vector gradients and curves. It uses no external textures, fonts or source images. Both effects modes draw this background behind gameplay.

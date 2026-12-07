@@ -1,0 +1,359 @@
+[gd_resource type="Resource" script_class="CombatEncounter" format=3]
+
+[ext_resource type="Script" path="res://combat/encounters/combat_encounter.gd" id="combat_encounter"]
+[ext_resource type="Script" path="res://combat/encounters/wave_definition.gd" id="wave_definition"]
+[ext_resource type="Script" path="res://combat/encounters/wave_clear.gd" id="wave_clear"]
+[ext_resource type="Script" path="res://combat/encounters/enemy_definition.gd" id="enemy_definition"]
+[ext_resource type="Script" path="res://combat/encounters/flight_route.gd" id="flight_route"]
+[ext_resource type="Script" path="res://combat/encounters/spawn_event.gd" id="spawn_event"]
+[ext_resource type="Script" path="res://combat/encounters/ambush_event.gd" id="ambush_event"]
+[ext_resource type="Script" path="res://combat/encounters/encounter_reward.gd" id="encounter_reward"]
+[ext_resource type="Script" path="res://combat/encounters/timed_drop.gd" id="timed_drop"]
+[ext_resource type="Texture2D" path="res://art/enemies/needle.png" id="needle"]
+[ext_resource type="Texture2D" path="res://art/enemies/rook.png" id="rook"]
+[ext_resource type="Texture2D" path="res://art/enemies/relay.png" id="relay"]
+[ext_resource type="Texture2D" path="res://art/enemies/bastion.png" id="bastion"]
+[ext_resource type="Texture2D" path="res://art/enemies/wraith.png" id="wraith"]
+
+[sub_resource type="Resource" id="all_clear"]
+script = ExtResource("wave_clear")
+id = &"all_clear"
+
+[sub_resource type="Resource" id="needle_enemy"]
+script = ExtResource("enemy_definition")
+id = &"needle"
+behavior = 1
+sprite = ExtResource("needle")
+health = 2
+
+[sub_resource type="Resource" id="rook_enemy"]
+script = ExtResource("enemy_definition")
+id = &"rook"
+behavior = 2
+sprite = ExtResource("rook")
+health = 3
+
+[sub_resource type="Resource" id="relay_enemy"]
+script = ExtResource("enemy_definition")
+id = &"relay"
+behavior = 3
+sprite = ExtResource("relay")
+health = 3
+
+[sub_resource type="Resource" id="bastion_enemy"]
+script = ExtResource("enemy_definition")
+id = &"bastion"
+behavior = 4
+sprite = ExtResource("bastion")
+health = 5
+
+[sub_resource type="Resource" id="wraith_enemy"]
+script = ExtResource("enemy_definition")
+id = &"wraith"
+behavior = 5
+sprite = ExtResource("wraith")
+health = 4
+
+[sub_resource type="Resource" id="weapon"]
+script = ExtResource("encounter_reward")
+id = &"weapon"
+kind = 0
+
+[sub_resource type="Resource" id="shield"]
+script = ExtResource("encounter_reward")
+id = &"shield"
+kind = 1
+
+[sub_resource type="Resource" id="missile"]
+script = ExtResource("encounter_reward")
+id = &"missile"
+kind = 2
+
+[sub_resource type="Resource" id="inlet_lead_route"]
+script = ExtResource("flight_route")
+id = &"inlet_lead"
+points = PackedVector2Array(40, 230, 130, 310, 90, 800, 320, 320)
+travel_seconds = 5
+
+[sub_resource type="Resource" id="inlet_lead"]
+script = ExtResource("spawn_event")
+id = &"inlet_lead"
+enemy_id = &"needle"
+route_id = &"inlet_lead"
+at_seconds = 0
+attack_at_seconds = 3.5
+dive_seconds = 2
+
+[sub_resource type="Resource" id="inlet_lead_mark"]
+script = ExtResource("ambush_event")
+spawn_id = &"inlet_lead"
+side = 0
+reveal_start = 1
+reveal_end = 2
+first_attack = 3.5
+
+[sub_resource type="Resource" id="inlet_wing_route"]
+script = ExtResource("flight_route")
+id = &"inlet_wing"
+points = PackedVector2Array(55, 150, 205, 300, 142, 790, 345, 240)
+travel_seconds = 5
+
+[sub_resource type="Resource" id="inlet_wing"]
+script = ExtResource("spawn_event")
+id = &"inlet_wing"
+enemy_id = &"needle"
+route_id = &"inlet_wing"
+at_seconds = 1.5
+attack_at_seconds = 3.5
+dive_seconds = 2
+
+[sub_resource type="Resource" id="red_inlet"]
+script = ExtResource("wave_definition")
+id = &"red_inlet"
+clear_id = &"all_clear"
+spawns = Array[ExtResource("spawn_event")]([SubResource("inlet_lead"), SubResource("inlet_wing")])
+ambushes = Array[ExtResource("ambush_event")]([SubResource("inlet_lead_mark")])
+clear_reward_id = &"weapon"
+clear_reward_position = Vector2(360, 460)
+
+[sub_resource type="Resource" id="signal_rook_route"]
+script = ExtResource("flight_route")
+id = &"signal_rook"
+points = PackedVector2Array(675, 280, 540, 300, 540, 300, 750, 280)
+travel_seconds = 5
+exits_on_completion = true
+
+[sub_resource type="Resource" id="signal_rook"]
+script = ExtResource("spawn_event")
+id = &"signal_rook"
+enemy_id = &"rook"
+route_id = &"signal_rook"
+at_seconds = 0
+
+[sub_resource type="Resource" id="signal_rook_mark"]
+script = ExtResource("ambush_event")
+spawn_id = &"signal_rook"
+side = 1
+reveal_start = 1
+reveal_end = 2
+first_attack = 3.5
+
+[sub_resource type="Resource" id="signal_wing_route"]
+script = ExtResource("flight_route")
+id = &"signal_wing"
+points = PackedVector2Array(720, 180, 590, 230, 590, 230, 750, 250)
+travel_seconds = 4
+exits_on_completion = true
+
+[sub_resource type="Resource" id="signal_wing"]
+script = ExtResource("spawn_event")
+id = &"signal_wing"
+enemy_id = &"rook"
+route_id = &"signal_wing"
+at_seconds = 1
+attack_at_seconds = 3
+
+[sub_resource type="Resource" id="signal_needle_route"]
+script = ExtResource("flight_route")
+id = &"signal_needle"
+points = PackedVector2Array(40, 280, 150, 360, 110, 790, 325, 320)
+travel_seconds = 5
+
+[sub_resource type="Resource" id="signal_needle"]
+script = ExtResource("spawn_event")
+id = &"signal_needle"
+enemy_id = &"needle"
+route_id = &"signal_needle"
+at_seconds = 8
+attack_at_seconds = 3.5
+dive_seconds = 2
+
+[sub_resource type="Resource" id="signal_needle_mark"]
+script = ExtResource("ambush_event")
+spawn_id = &"signal_needle"
+side = 0
+reveal_start = 1
+reveal_end = 2
+first_attack = 3.5
+
+[sub_resource type="Resource" id="signal_scout_route"]
+script = ExtResource("flight_route")
+id = &"signal_scout"
+points = PackedVector2Array(0, 180, 190, 250, 145, 780, 350, 300)
+travel_seconds = 5
+
+[sub_resource type="Resource" id="signal_scout"]
+script = ExtResource("spawn_event")
+id = &"signal_scout"
+enemy_id = &"needle"
+route_id = &"signal_scout"
+at_seconds = 9
+attack_at_seconds = 3.5
+dive_seconds = 2
+
+[sub_resource type="Resource" id="split_signal"]
+script = ExtResource("wave_definition")
+id = &"split_signal"
+clear_id = &"all_clear"
+spawns = Array[ExtResource("spawn_event")]([SubResource("signal_rook"), SubResource("signal_wing"), SubResource("signal_needle"), SubResource("signal_scout")])
+ambushes = Array[ExtResource("ambush_event")]([SubResource("signal_rook_mark"), SubResource("signal_needle_mark")])
+
+[sub_resource type="Resource" id="escort_relay_route"]
+script = ExtResource("flight_route")
+id = &"escort_relay"
+points = PackedVector2Array(678, 260, 390, 270)
+travel_seconds = 2
+
+[sub_resource type="Resource" id="escort_relay"]
+script = ExtResource("spawn_event")
+id = &"escort_relay"
+enemy_id = &"relay"
+route_id = &"escort_relay"
+at_seconds = 0
+protection_starts_at_seconds = 5
+protection_seconds = 4
+protected_spawn_ids = Array[StringName]([&"escort_rook"])
+
+[sub_resource type="Resource" id="escort_relay_mark"]
+script = ExtResource("ambush_event")
+spawn_id = &"escort_relay"
+side = 1
+reveal_start = 1
+reveal_end = 2
+first_attack = 3.5
+
+[sub_resource type="Resource" id="escort_rook_route"]
+script = ExtResource("flight_route")
+id = &"escort_rook"
+points = PackedVector2Array(718, 340, 418, 340)
+travel_seconds = 2
+
+[sub_resource type="Resource" id="escort_rook"]
+script = ExtResource("spawn_event")
+id = &"escort_rook"
+enemy_id = &"rook"
+route_id = &"escort_rook"
+at_seconds = 1
+attack_at_seconds = 4
+
+[sub_resource type="Resource" id="escort_blind"]
+script = ExtResource("wave_definition")
+id = &"escort_blind"
+clear_id = &"all_clear"
+spawns = Array[ExtResource("spawn_event")]([SubResource("escort_relay"), SubResource("escort_rook")])
+ambushes = Array[ExtResource("ambush_event")]([SubResource("escort_relay_mark")])
+clear_reward_id = &"shield"
+clear_reward_position = Vector2(360, 460)
+
+[sub_resource type="Resource" id="crosswind_wraith_route"]
+script = ExtResource("flight_route")
+id = &"crosswind_wraith"
+points = PackedVector2Array(32, 805, 32, 805, 32, 805, 164, 805, 360, 790, 748, 805)
+travel_seconds = 5.5
+exits_on_completion = true
+
+[sub_resource type="Resource" id="crosswind_wraith"]
+script = ExtResource("spawn_event")
+id = &"crosswind_wraith"
+enemy_id = &"wraith"
+route_id = &"crosswind_wraith"
+at_seconds = 2
+
+[sub_resource type="Resource" id="crosswind_wraith_mark"]
+script = ExtResource("ambush_event")
+spawn_id = &"crosswind_wraith"
+side = 0
+reveal_start = 1
+reveal_end = 2
+first_attack = 3.5
+
+[sub_resource type="Resource" id="crosswind_rook_route"]
+script = ExtResource("flight_route")
+id = &"crosswind_rook"
+points = PackedVector2Array(678, 260, 410, 300)
+travel_seconds = 2
+
+[sub_resource type="Resource" id="crosswind_rook"]
+script = ExtResource("spawn_event")
+id = &"crosswind_rook"
+enemy_id = &"rook"
+route_id = &"crosswind_rook"
+at_seconds = 9
+
+[sub_resource type="Resource" id="crosswind_rook_mark"]
+script = ExtResource("ambush_event")
+spawn_id = &"crosswind_rook"
+side = 1
+reveal_start = 1
+reveal_end = 2
+first_attack = 3.5
+
+[sub_resource type="Resource" id="crosswind"]
+script = ExtResource("wave_definition")
+id = &"crosswind"
+clear_id = &"all_clear"
+spawns = Array[ExtResource("spawn_event")]([SubResource("crosswind_wraith"), SubResource("crosswind_rook")])
+ambushes = Array[ExtResource("ambush_event")]([SubResource("crosswind_wraith_mark"), SubResource("crosswind_rook_mark")])
+
+[sub_resource type="Resource" id="beacon_scout_route"]
+script = ExtResource("flight_route")
+id = &"beacon_scout"
+points = PackedVector2Array(678, 275, 552, 330, 590, 795, 755, 490)
+travel_seconds = 5
+exits_on_completion = true
+
+[sub_resource type="Resource" id="beacon_scout"]
+script = ExtResource("spawn_event")
+id = &"beacon_scout"
+enemy_id = &"needle"
+route_id = &"beacon_scout"
+at_seconds = 0
+attack_at_seconds = 3.5
+dive_seconds = 2
+
+[sub_resource type="Resource" id="beacon_scout_mark"]
+script = ExtResource("ambush_event")
+spawn_id = &"beacon_scout"
+side = 1
+reveal_start = 1
+reveal_end = 2
+first_attack = 3.5
+
+[sub_resource type="Resource" id="beacon_bastion_route"]
+script = ExtResource("flight_route")
+id = &"beacon_bastion"
+points = PackedVector2Array(390, -30, 398, 290)
+travel_seconds = 2
+
+[sub_resource type="Resource" id="beacon_bastion"]
+script = ExtResource("spawn_event")
+id = &"beacon_bastion"
+enemy_id = &"bastion"
+route_id = &"beacon_bastion"
+at_seconds = 7
+attack_at_seconds = 3
+attack_interval_seconds = 4
+core_open_seconds = 2.6
+
+[sub_resource type="Resource" id="resupply"]
+script = ExtResource("timed_drop")
+at_seconds = 6
+reward_id = &"missile"
+position = Vector2(360, 460)
+
+[sub_resource type="Resource" id="beacon_approach"]
+script = ExtResource("wave_definition")
+id = &"beacon_approach"
+clear_id = &"all_clear"
+spawns = Array[ExtResource("spawn_event")]([SubResource("beacon_scout"), SubResource("beacon_bastion")])
+ambushes = Array[ExtResource("ambush_event")]([SubResource("beacon_scout_mark")])
+drops = Array[ExtResource("timed_drop")]([SubResource("resupply")])
+
+[resource]
+script = ExtResource("combat_encounter")
+id = &"crimson_nebula"
+enemies = Array[ExtResource("enemy_definition")]([SubResource("needle_enemy"), SubResource("rook_enemy"), SubResource("relay_enemy"), SubResource("bastion_enemy"), SubResource("wraith_enemy")])
+routes = Array[ExtResource("flight_route")]([SubResource("inlet_lead_route"), SubResource("inlet_wing_route"), SubResource("signal_rook_route"), SubResource("signal_wing_route"), SubResource("signal_needle_route"), SubResource("signal_scout_route"), SubResource("escort_relay_route"), SubResource("escort_rook_route"), SubResource("crosswind_wraith_route"), SubResource("crosswind_rook_route"), SubResource("beacon_scout_route"), SubResource("beacon_bastion_route")])
+rewards = Array[ExtResource("encounter_reward")]([SubResource("weapon"), SubResource("shield"), SubResource("missile")])
+clear_conditions = Array[ExtResource("wave_clear")]([SubResource("all_clear")])
+waves = Array[ExtResource("wave_definition")]([SubResource("red_inlet"), SubResource("split_signal"), SubResource("escort_blind"), SubResource("crosswind"), SubResource("beacon_approach")])

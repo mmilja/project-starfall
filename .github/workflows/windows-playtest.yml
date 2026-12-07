@@ -16,6 +16,7 @@ on:
       - 'tools/orbital_presentation_smoke.gd'
       - 'tools/dead_colony_smoke.gd'
       - 'tools/ambush_smoke.gd'
+      - 'tools/crimson_nebula_smoke.gd'
       - 'tools/check_access.py'
       - 'tools/phase_a_trials.gd'
       - 'tools/combat_run_smoke.gd'
@@ -186,6 +187,21 @@ jobs:
         with:
           name: E01-ambush-${{ github.event.pull_request.head.sha || github.sha }}
           path: ${{ runner.temp }}/e01-profile/Godot/app_userdata/Project Starfall/ambush-*.png
+          if-no-files-found: error
+
+      - name: Verify and render the E02 Crimson Nebula waves
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'e02-profile'
+          & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script (Resolve-Path tools/crimson_nebula_smoke.gd).Path
+          if ($LASTEXITCODE -ne 0) { throw "Ambush fixed-step checks failed" }
+          & $env:GODOT_EDITOR --path game --audio-driver Dummy --fixed-fps 60 --script (Resolve-Path tools/crimson_nebula_smoke.gd).Path -- --capture
+          if ($LASTEXITCODE -ne 0) { throw "Ambush rendered checks failed" }
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: E02-crimson-${{ github.event.pull_request.head.sha || github.sha }}
+          path: ${{ runner.temp }}/e02-profile/Godot/app_userdata/Project Starfall/crimson-*.png
           if-no-files-found: error
 
       - uses: actions/upload-artifact@v4
