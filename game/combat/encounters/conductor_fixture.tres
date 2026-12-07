@@ -1,0 +1,122 @@
+[gd_resource type="Resource" script_class="CombatEncounter" format=3]
+
+[ext_resource type="Script" path="res://combat/encounters/combat_encounter.gd" id="combat_encounter"]
+[ext_resource type="Script" path="res://combat/encounters/wave_definition.gd" id="wave_definition"]
+[ext_resource type="Script" path="res://combat/encounters/wave_clear.gd" id="wave_clear"]
+[ext_resource type="Script" path="res://combat/encounters/enemy_definition.gd" id="enemy_definition"]
+[ext_resource type="Script" path="res://combat/encounters/flight_route.gd" id="flight_route"]
+[ext_resource type="Script" path="res://combat/encounters/spawn_event.gd" id="spawn_event"]
+[ext_resource type="Script" path="res://combat/encounters/conductor_group.gd" id="conductor_group"]
+[ext_resource type="Texture2D" path="res://art/enemies/rook.png" id="rook"]
+[ext_resource type="Texture2D" path="res://art/enemies/wraith.png" id="wraith"]
+
+[sub_resource type="Resource" id="clear"]
+script = ExtResource("wave_clear")
+id = &"clear"
+
+[sub_resource type="Resource" id="queen_enemy"]
+script = ExtResource("enemy_definition")
+id = &"queen"
+sprite = ExtResource("wraith")
+behavior = 0
+
+[sub_resource type="Resource" id="queen_route"]
+script = ExtResource("flight_route")
+id = &"queen"
+points = PackedVector2Array(360, 180)
+
+[sub_resource type="Resource" id="queen"]
+script = ExtResource("spawn_event")
+id = &"queen"
+route_id = &"queen"
+enemy_id = &"queen"
+
+[sub_resource type="Resource" id="west_enemy"]
+script = ExtResource("enemy_definition")
+id = &"west"
+sprite = ExtResource("rook")
+behavior = 0
+
+[sub_resource type="Resource" id="west_route"]
+script = ExtResource("flight_route")
+id = &"west"
+points = PackedVector2Array(180, 300)
+
+[sub_resource type="Resource" id="west"]
+script = ExtResource("spawn_event")
+id = &"west"
+route_id = &"west"
+enemy_id = &"west"
+
+[sub_resource type="Resource" id="east_enemy"]
+script = ExtResource("enemy_definition")
+id = &"east"
+sprite = ExtResource("rook")
+behavior = 0
+
+[sub_resource type="Resource" id="east_route"]
+script = ExtResource("flight_route")
+id = &"east"
+points = PackedVector2Array(540, 300)
+
+[sub_resource type="Resource" id="east"]
+script = ExtResource("spawn_event")
+id = &"east"
+route_id = &"east"
+enemy_id = &"east"
+
+[sub_resource type="Resource" id="relay_enemy"]
+script = ExtResource("enemy_definition")
+id = &"relay"
+sprite = ExtResource("rook")
+behavior = 3
+
+[sub_resource type="Resource" id="relay_route"]
+script = ExtResource("flight_route")
+id = &"relay"
+points = PackedVector2Array(160, 500)
+
+[sub_resource type="Resource" id="relay"]
+script = ExtResource("spawn_event")
+id = &"relay"
+route_id = &"relay"
+enemy_id = &"relay"
+protected_spawn_ids = Array[StringName]([&"ward"])
+protection_seconds = 20.0
+
+[sub_resource type="Resource" id="ward_enemy"]
+script = ExtResource("enemy_definition")
+id = &"ward"
+sprite = ExtResource("rook")
+behavior = 0
+
+[sub_resource type="Resource" id="ward_route"]
+script = ExtResource("flight_route")
+id = &"ward"
+points = PackedVector2Array(260, 500)
+
+[sub_resource type="Resource" id="ward"]
+script = ExtResource("spawn_event")
+id = &"ward"
+route_id = &"ward"
+enemy_id = &"ward"
+
+[sub_resource type="Resource" id="group"]
+script = ExtResource("conductor_group")
+coordinator = &"queen"
+escorts = Array[StringName]([&"west", &"east"])
+
+[sub_resource type="Resource" id="wave"]
+script = ExtResource("wave_definition")
+id = &"conductor"
+clear_id = &"clear"
+groups = Array[ExtResource("conductor_group")]([SubResource("group")])
+spawns = Array[ExtResource("spawn_event")]([SubResource("queen"), SubResource("west"), SubResource("east"), SubResource("relay"), SubResource("ward")])
+
+[resource]
+script = ExtResource("combat_encounter")
+id = &"conductor_fixture"
+enemies = Array[ExtResource("enemy_definition")]([SubResource("queen_enemy"), SubResource("west_enemy"), SubResource("east_enemy"), SubResource("relay_enemy"), SubResource("ward_enemy")])
+routes = Array[ExtResource("flight_route")]([SubResource("queen_route"), SubResource("west_route"), SubResource("east_route"), SubResource("relay_route"), SubResource("ward_route")])
+clear_conditions = Array[ExtResource("wave_clear")]([SubResource("clear")])
+waves = Array[ExtResource("wave_definition")]([SubResource("wave")])

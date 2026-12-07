@@ -143,6 +143,7 @@ func _validate_wave(wave: Wave) -> void:
 		if enemy != null:
 			_validate_behavior(spawn, enemy.behavior, spawns)
 
+	_validate_groups(wave, spawns, marked)
 	var clear := clears.get(wave.clear_id) as Clear
 	if clear == null:
 		errors.append("Wave '%s' references unknown clear condition '%s'." % [wave.id, wave.clear_id])
@@ -197,3 +198,26 @@ func _validate_behavior(spawn: Spawn, behavior: Enemy.Behavior, spawns: Dictiona
 
 func _valid_time(seconds: float) -> bool:
 	return is_finite(seconds) and seconds >= 0.0
+
+
+func _validate_groups(wave: Wave, spawns: Dictionary, ambushes: Dictionary) -> void:
+	var used := {}
+	for group in wave.groups:
+		if group == null or group.escorts.is_empty():
+			errors.append("Conductor group needs escorts.")
+			continue
+		if not _valid_time(group.first_cue) or not is_finite(group.lead) or group.lead <= RunState.TIME_EPSILON or not is_finite(group.rest) or group.rest <= 0.0:
+			errors.append("Conductor group needs valid cue, lead and rest times.")
+		var members := group.escorts.duplicate()
+		members.push_front(group.coordinator)
+		for index in members.size():
+			var id: StringName = members[index]
+			var spawn := spawns.get(id) as Spawn
+			if spawn == null or used.has(id) or ambushes.has(id):
+				errors.append("Invalid Conductor member '%s'." % id)
+				continue
+			used[id] = true
+			var cue := group.first_cue + maxi(0, index - 1) * group.lead
+			var route := routes.get(spawn.route_id) as Route
+			if spawn.at_seconds > cue or (route != null and route.exits_on_completion and spawn.at_seconds + route.travel_seconds <= cue + group.lead + RunState.TIME_EPSILON):
+				errors.append("Conductor member '%s' misses its first turn." % id)

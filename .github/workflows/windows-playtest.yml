@@ -16,6 +16,7 @@ on:
       - 'tools/orbital_presentation_smoke.gd'
       - 'tools/dead_colony_smoke.gd'
       - 'tools/ambush_smoke.gd'
+      - 'tools/conductor_smoke.gd'
       - 'tools/crimson_nebula_smoke.gd'
       - 'tools/check_access.py'
       - 'tools/phase_a_trials.gd'
@@ -187,6 +188,19 @@ jobs:
         with:
           name: E01-ambush-${{ github.event.pull_request.head.sha || github.sha }}
           path: ${{ runner.temp }}/e01-profile/Godot/app_userdata/Project Starfall/ambush-*.png
+          if-no-files-found: error
+
+      - name: Verify Conductor sequence and reduced-effects cue
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'f01-profile'
+          & $env:GODOT_EDITOR --path game --audio-driver Dummy --fixed-fps 60 --script (Resolve-Path tools/conductor_smoke.gd).Path -- --capture
+          if ($LASTEXITCODE -ne 0) { throw "Conductor checks failed" }
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: F01-conductor-${{ github.event.pull_request.head.sha || github.sha }}
+          path: ${{ runner.temp }}/f01-profile/Godot/app_userdata/Project Starfall/conductor-reduced.png
           if-no-files-found: error
 
       - name: Verify and render the Crimson campaign and fitted replay

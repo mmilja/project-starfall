@@ -10,6 +10,9 @@ const Drop = preload("res://combat/encounters/timed_drop.gd")
 const Clear = preload("res://combat/encounters/wave_clear.gd")
 const RunState = preload("res://combat/run_state.gd")
 
+signal linked_fired(id: StringName, at: Vector2, time: float)
+signal linked_announced(id: StringName, time: float)
+
 signal enemy_defeated(serial: int)
 signal pickup_spawned(kind: RunState.Pickup, position: Vector2)
 signal recovery_earned(unlock_id: StringName, display_name: String)
@@ -53,6 +56,15 @@ class LiveEnemy:
 		previous_position = position
 
 
+class Sequence:
+	var group: WaveDefinition.Group
+	var index := 0
+	var due: float
+	var pending: LiveEnemy
+	var resolving := false
+
+
+var sequences: Array[Sequence] = []
 var live_enemies: Array[LiveEnemy] = []
 var validation_errors := PackedStringArray()
 var wave_index := 0
@@ -124,6 +136,8 @@ func advance(time: float) -> void:
 		live_enemies.append(entrant)
 		_next_serial += 1
 
+	# Catch up earlier events before removing ships that exit on this tick.
+	_step_groups(false)
 	for index in range(live_enemies.size() - 1, -1, -1):
 		var enemy := live_enemies[index]
 		var age := _time - enemy.started_at
@@ -211,6 +225,12 @@ func resolve_clear(terminal_destroyed := false) -> void:
 
 func _begin_wave() -> void:
 	var wave := _encounter.waves[wave_index]
+	sequences.clear()
+	for group in wave.groups:
+		var sequence := Sequence.new()
+		sequence.group = group
+		sequence.due = _time + group.first_cue
+		sequences.append(sequence)
 	_wave_started_at = _time
 	_next_wave_drop = 0
 	_next_spawn = 0
@@ -233,3 +253,48 @@ func _award_reward(reward_id: StringName, position: Vector2) -> void:
 		pickup_spawned.emit(reward.kind, position)
 	else:
 		recovery_earned.emit(reward.unlock_id, reward.unlock_name)
+
+
+func _member(id: StringName, time: float) -> LiveEnemy:
+	for enemy in live_enemies:
+		if enemy.spawn.id != id or time + RunState.TIME_EPSILON < enemy.started_at:
+			continue
+		if enemy.route.exits_on_completion and time + RunState.TIME_EPSILON >= enemy.started_at + enemy.route.travel_seconds:
+			continue
+		return enemy
+	return null
+
+
+func resolve_groups() -> void:
+	_step_groups(true)
+
+
+func _step_groups(include_boundary: bool) -> void:
+	for sequence in sequences:
+		var group := sequence.group
+		while sequence.due < _time - RunState.TIME_EPSILON or (include_boundary and _due(sequence.due)):
+			if _member(group.coordinator, sequence.due) == null:
+				sequence.pending = null
+				break
+			var id := group.escorts[sequence.index]
+			var escort := _member(id, sequence.due)
+			if sequence.resolving:
+				if escort != null and escort == sequence.pending:
+					var origin := escort.route.position_at(sequence.due - escort.started_at)
+					linked_fired.emit(id, origin + Vector2.DOWN * escort.radius, sequence.due)
+				sequence.pending = null
+				sequence.index = (sequence.index + 1) % group.escorts.size()
+				if sequence.index == 0:
+					sequence.due += group.rest
+			else:
+				sequence.pending = escort
+				if escort != null:
+					linked_announced.emit(id, sequence.due)
+				sequence.due += group.lead
+			sequence.resolving = not sequence.resolving
+
+
+func cued_escort(sequence: Sequence) -> LiveEnemy:
+	if sequence.pending != null and live_enemies.has(sequence.pending) and _member(sequence.group.coordinator, _time) != null:
+		return sequence.pending
+	return null
