@@ -97,7 +97,7 @@ func _check_sector_records(store: Store) -> bool:
 	var fixture := orbital.duplicate()
 	fixture.id = "test_sector"
 	fixture.prerequisites = [orbital.id]
-	var ok := store.catalog.sectors.keys() == [orbital.id, Store.Catalog.DEAD_COLONY.id, Store.Catalog.CRIMSON.id]
+	var ok := store.catalog.sectors.keys() == [orbital.id, Store.Catalog.DEAD_COLONY.id, Store.Catalog.CRIMSON.id, Store.Catalog.HIVE.id]
 	store.catalog = Store.Catalog.new([orbital, fixture])
 	var rewards: Dictionary[StringName, String] = {}
 	ok = store.bank_victory(orbital.id, rewards, 9000) == OK and ok

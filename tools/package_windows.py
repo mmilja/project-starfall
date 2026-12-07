@@ -11,7 +11,7 @@ from pathlib import Path
 GODOT_VERSION = "4.7.2"
 GODOT_SOURCE = f"https://raw.githubusercontent.com/godotengine/godot/{GODOT_VERSION}-stable"
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
-PLAYTEST_README = """Project Starfall | Phase E three-sector Windows x64 candidate
+PLAYTEST_README = """Project Starfall | Phase F four-sector Windows x64 candidate
 
 Extract all files together, then open ProjectStarfall.exe. Choose Combat run to
 launch, Hangar to equip modules, or Settings to remap controls and adjust effects.
@@ -38,13 +38,14 @@ def package(godot: str, output_dir: Path) -> Path:
             check=True,
         )
         pack = executable.with_suffix(".pck")
-        archive = staging / f"ProjectStarfall-Phase-E-{commit}-Windows-x86_64.zip"
+        archive = staging / f"ProjectStarfall-Phase-F-{commit}-Windows-x86_64.zip"
         with zipfile.ZipFile(archive, "w", zipfile.ZIP_DEFLATED) as zipped:
             zipped.write(executable, executable.name)
             zipped.write(pack, pack.name)
             zipped.writestr("Readme.txt", PLAYTEST_README)
-            zipped.writestr("Build.txt", f"{commit}\nPhase E\nGodot {version}\nWindows x86_64 release\n")
-            zipped.write(PROJECT_ROOT / "docs/prototype/Phase-E-run-sheet.md", "Run-sheet.md")
+            zipped.writestr("Build.txt", f"{commit}\nPhase F\nGodot {version}\nWindows x86_64 release\n")
+            zipped.write(PROJECT_ROOT / "docs/prototype/Phase-F-run-sheet.md", "Run-sheet.md")
+            zipped.write(PROJECT_ROOT / "docs/prototype/Phase-E-run-sheet.md", "Phase-E-run-sheet.md")
             for source, name in [("LICENSE.txt", "Godot-LICENSE.txt"), ("COPYRIGHT.txt", "Godot-COPYRIGHT.txt")]:
                 with urllib.request.urlopen(f"{GODOT_SOURCE}/{source}", timeout=30) as response:
                     zipped.writestr(name, response.read())

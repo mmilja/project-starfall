@@ -4,7 +4,7 @@ Project Starfall is a top-down space shooter. Orbital Defense is the first proto
 
 ## Windows candidate
 
-Download the commit-labelled **ProjectStarfall-Phase-E** artifact from the Windows playtest Actions run. Extract both ZIPs and open **ProjectStarfall.exe** with its PCK beside it. The title opens Combat run, Hangar, Settings or the movement drill. The package includes the [Phase-E run sheet](docs/prototype/Phase-E-run-sheet.md) and its full source SHA in Build.txt.
+Download the commit-labelled **ProjectStarfall-Phase-F** artifact from the Windows playtest Actions run. Extract both ZIPs and open **ProjectStarfall.exe** with its PCK beside it. The title opens Combat run, Hangar, Settings or the movement drill. The package includes the [Phase-F run sheet](docs/prototype/Phase-F-run-sheet.md) and its full source SHA in Build.txt.
 
 ## Run the prototype
 
@@ -40,9 +40,9 @@ Edit the encounter resource in the Godot Inspector to change enemies, paths, spa
 
 Press **R** or choose **Retry** after defeat to start a fresh run. **Movement drill** returns to the Phase A arena.
 
-## Internal Hive fixture
+## The Hive
 
-Run `godot --path game res://combat/hive_fixture.tscn` to fly the five Hive waves and face the Brood Regent. Watch the amber pointer move from the outer assembly to the signal organ. The barrels fire in that order, then the core opens. Destroy the outer assembly to remove the first lane, or break the signal organ to stop all upcoming linked fire. A surviving organ offers one Relay Pod on the fixture result screen.
+Bank a Crimson Nebula victory, then select The Hive to fly the five Hive waves and face the Brood Regent. Watch the amber pointer move from the outer assembly to the signal organ. The barrels fire in that order, then the core opens. Destroy the outer assembly to remove the first lane, or break the signal organ to stop all upcoming linked fire. A surviving organ offers one Relay Pod on the results screen. Bank the victory for Heatbloom Titanium. Equip the pod in the Hangar and press X to anchor it ahead of the ship. Its amber ring fills before the three pulses launch.
 
 ## Design and prototype
 

@@ -1,12 +1,14 @@
 extends CenterContainer
 
 const ACQUISITION := {
+	"relay_pod": "Leave the Brood Regent signal organ intact.",
 	"flare_cannon": "Leave the Veil Frigate emitter intact.",
 	"rail_capacitor": "Recover the wave-two carrier in Dead Colony.",
 	"induction_coil": "Salvage the intact Foundry Sentinel coil.",
 }
 
 const EFFECTS := {
+	"relay_pod": "One charge per pod. Anchors ahead, then fires three narrow pulses.",
 	"flare_cannon": "Splits at 224 px. Higher tiers fire faster. Aim off-center at range.",
 	"rail_capacitor": "One charge. Pierces one enemy, stops on a boss.",
 	"induction_coil": "Standard reflect timing. Stronger returns, costlier absorbs.",
@@ -23,6 +25,7 @@ const EFFECTS := {
 
 
 const HINTS := {
+	"heatbloom_titanium": "Bank a Hive victory.",
 	"carbon_circuit": "Bank a Crimson Nebula victory.",
 	"ceramic_patrol": "Bank an Orbital Defense victory.",
 	"foundry_fleet": "Win Orbital Defense with an owned recovered module fitted at launch.",

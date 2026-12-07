@@ -700,7 +700,7 @@ func _verify_colony_modules() -> void:
 			enemy.health = 10
 			enemy.position = Vector2(320, 400 + 50 * i)
 			enemy.previous_position = enemy.position
-		_combat._advance_rail(400, Rect2(0, 0, 720, 960))
+		_combat._advance_contact_shots(400, Rect2(0, 0, 720, 960))
 		for i in enemies.size():
 			_check(enemies[i].health == (7 if i >= enemies.size() - 2 else 10), "Two nearest contacts in travel order")
 	else:
@@ -741,7 +741,7 @@ func _verify_colony_modules() -> void:
 		enemy.previous_position = enemy.position
 		director.live_enemies.assign([enemy])
 		_combat._missiles.append(Sortie.RailShot.new(start, direction))
-		_combat._advance_rail(300, bounds)
+		_combat._advance_contact_shots(300, bounds)
 		_check(boss.hp[1] == 17 and boss.hp[2] == behind_hp and _combat._missiles.is_empty(), "Stop at first exposed boss part")
 		_check(enemy.health == (7 if enemy_first else 10), "Order boss and enemy contacts in the same step")
 	director.live_enemies.clear()

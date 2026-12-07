@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128"><title>Heatbloom Titanium / Warden Shield Core active cue</title><defs>
+<linearGradient id="plate" x1="0" x2="0.35" y1="0" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#C8D6DF"/><stop offset=".45" stop-color="#97A9BB"/><stop offset=".51" stop-color="#625A83"/><stop offset="1" stop-color="#3F3C64"/></linearGradient>
+<linearGradient id="armor" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#8084A5"/><stop offset=".52" stop-color="#3B4765"/><stop offset="1" stop-color="#2A304A"/></linearGradient>
+<radialGradient id="heat"><stop stop-color="#FFF1C8"/><stop offset=".52" stop-color="#E29560"/><stop offset="1" stop-color="#965273"/></radialGradient>
+</defs><path d="M64 8 103 29 118 64 103 99 64 120 25 99 10 64 25 29Z M64 17 97 36 111 64 97 92 64 111 31 92 17 64 31 36Z" fill="none" stroke="#FFC68E" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>

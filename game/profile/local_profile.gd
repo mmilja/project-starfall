@@ -62,6 +62,8 @@ func load_profile() -> Error:
 				saved.equipped_style = STANDARD_STYLE
 			if Catalog.DEFAULT_ID in saved.sector_records and CERAMIC not in saved.owned_styles:
 				saved.owned_styles.append(CERAMIC)
+			if Catalog.HIVE.id in saved.sector_records and "heatbloom_titanium" not in saved.owned_styles:
+				saved.owned_styles.append("heatbloom_titanium")
 			saved.equipment = resolved_equipment(saved)
 			profile = saved
 			return OK
@@ -82,6 +84,8 @@ func victory_styles(sector_id: String, launch_gear: Dictionary) -> Array:
 				break
 	if sector_id == Catalog.CRIMSON.id and "carbon_circuit" not in profile.owned_styles:
 		earned.append("carbon_circuit")
+	if sector_id == Catalog.HIVE.id and "heatbloom_titanium" not in profile.owned_styles:
+		earned.append("heatbloom_titanium")
 	return earned
 
 
