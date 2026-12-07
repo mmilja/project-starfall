@@ -17,7 +17,7 @@ def verify(archive: Path, commit: str) -> None:
         profile = Path(profile_folder)
         with zipfile.ZipFile(archive) as package:
             package.extractall(game)
-        if commit not in (game / "Build.txt").read_text().splitlines():
+        if (game / "Build.txt").read_text().splitlines()[:2] != [commit, "Phase F"]:
             raise ValueError("Candidate build identity mismatch")
         # Keep the test out of the player's normal save directory.
         (game / "override.cfg").write_text(

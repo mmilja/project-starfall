@@ -43,7 +43,7 @@ def package(godot: str, output_dir: Path) -> Path:
             zipped.write(executable, executable.name)
             zipped.write(pack, pack.name)
             zipped.writestr("Readme.txt", PLAYTEST_README)
-            zipped.writestr("Build.txt", f"{commit}\nPhase E\nGodot {version}\nWindows x86_64 release\n")
+            zipped.writestr("Build.txt", f"{commit}\nPhase F\nGodot {version}\nWindows x86_64 release\n")
             zipped.write(PROJECT_ROOT / "docs/prototype/Phase-F-run-sheet.md", "Run-sheet.md")
             zipped.write(PROJECT_ROOT / "docs/prototype/Phase-E-run-sheet.md", "Phase-E-run-sheet.md")
             for source, name in [("LICENSE.txt", "Godot-LICENSE.txt"), ("COPYRIGHT.txt", "Godot-COPYRIGHT.txt")]:
