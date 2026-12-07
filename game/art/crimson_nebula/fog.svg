@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="960" viewBox="0 0 720 960">
+  <defs>
+    <radialGradient id="cloud"><stop stop-color="#54263f"/><stop offset=".52" stop-color="#351e38"/><stop offset="1" stop-color="#171827" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect width="720" height="960" fill="#161725"/>
+  <g fill="url(#cloud)" transform="rotate(-22 360 480)">
+    <ellipse cx="140" cy="170" rx="390" ry="130"/>
+    <ellipse cx="490" cy="450" rx="480" ry="180"/>
+    <ellipse cx="240" cy="740" rx="420" ry="110"/>
+  </g>
+  <g fill="none" stroke="#65364d" opacity=".34">
+    <path d="M-35 440 Q120 445 290 305 T760 120 M-25 451 Q113 453 258 340"/>
+    <path d="M-30 812 Q170 825 357 655 T755 486 M465 588 Q562 512 723 496"/>
+  </g>
+</svg>
