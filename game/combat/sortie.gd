@@ -39,7 +39,12 @@ const HEAVY_SPEED := 480.0
 const INVULNERABLE_TINT := Color("9dc3ff")
 
 
+const GravityCurve = preload("res://combat/encounters/gravity_curve.gd")
+
+
 class HostileBolt:
+	var curve: GravityCurve
+	var age := 0.0
 	var position: Vector2
 	var velocity: Vector2
 	var radius: float
@@ -487,14 +492,23 @@ func _advance_bolts(delta: float, bounds: Rect2, ship_position: Vector2, sector_
 		if travel == 0.0:
 			continue
 		var next_position := bolt.position + bolt.velocity * travel
+		if bolt.curve != null:
+			travel = minf(travel, GravityCurve.DURATION - bolt.age)
+			next_position = bolt.curve.position_at(bolt.age + travel)
 		var from := bolt.position - _previous_ship_position
-		var to := next_position - ship_position
+		var ship_end := _previous_ship_position.lerp(ship_position, travel / delta) if bolt.curve != null else ship_position
+		var to := next_position - ship_end
 		if bolt.shieldable and _shield.mode() != ActiveShield.Mode.OFF:
 			var fraction := _shield_contact_fraction(from, to, ActiveShield.RADIUS + bolt.radius)
 			if fraction >= 0.0:
 				if _shield.intercept() == ActiveShield.Mode.REFLECT:
 					var contact := bolt.position.lerp(next_position, fraction)
-					_reflected.append(ProjectileStream.Shot.new(contact, -bolt.velocity.normalized()))
+					var incoming := bolt.velocity.normalized()
+					if bolt.curve != null:
+						var contact_time := bolt.age + fraction * travel
+						contact = bolt.curve.position_at(contact_time)
+						incoming = bolt.curve.direction_at(contact_time)
+					_reflected.append(ProjectileStream.Shot.new(contact, -incoming))
 				_bolts.remove_at(index)
 				continue
 
@@ -505,10 +519,11 @@ func _advance_bolts(delta: float, bounds: Rect2, ship_position: Vector2, sector_
 			run.try_take_hit(sector_cleared)
 			if run.lives == 0:
 				break
-		elif not bounds.has_point(next_position):
+		elif not bounds.has_point(next_position) or (bolt.curve != null and bolt.age + travel + RunState.TIME_EPSILON >= GravityCurve.DURATION):
 			_bolts.remove_at(index)
 		else:
 			bolt.position = next_position
+			bolt.age += travel
 
 
 func _shield_contact_fraction(from: Vector2, to: Vector2, radius: float) -> float:
