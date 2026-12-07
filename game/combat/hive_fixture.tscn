@@ -1,0 +1,14 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://combat/sortie.tscn" id="sortie"]
+[ext_resource type="Resource" path="res://combat/encounters/hive.tres" id="nebula"]
+[ext_resource type="Texture2D" path="res://art/hive/comb.svg" id="fog"]
+
+[node name="HiveFixture" instance=ExtResource("sortie")]
+encounter = ExtResource("nebula")
+fixture_results = true
+
+[node name="Comb" type="Sprite2D" parent="."]
+z_index = -1
+centered = false
+texture = ExtResource("fog")

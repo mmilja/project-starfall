@@ -1,0 +1,468 @@
+[gd_resource type="Resource" script_class="CombatEncounter" format=3]
+
+[ext_resource type="Script" path="res://combat/encounters/combat_encounter.gd" id="combat_encounter"]
+[ext_resource type="Script" path="res://combat/encounters/wave_definition.gd" id="wave_definition"]
+[ext_resource type="Script" path="res://combat/encounters/wave_clear.gd" id="wave_clear"]
+[ext_resource type="Script" path="res://combat/encounters/enemy_definition.gd" id="enemy_definition"]
+[ext_resource type="Script" path="res://combat/encounters/flight_route.gd" id="flight_route"]
+[ext_resource type="Script" path="res://combat/encounters/spawn_event.gd" id="spawn_event"]
+[ext_resource type="Script" path="res://combat/encounters/conductor_group.gd" id="conductor_group"]
+[ext_resource type="Texture2D" path="res://art/enemies/rook.png" id="rook"]
+[ext_resource type="Texture2D" path="res://art/enemies/wraith.png" id="wraith"]
+
+[ext_resource type="Script" path="res://combat/encounters/encounter_reward.gd" id="encounter_reward"]
+[ext_resource type="Script" path="res://combat/encounters/timed_drop.gd" id="timed_drop"]
+[ext_resource type="Texture2D" path="res://art/enemies/needle.png" id="needle"]
+[ext_resource type="Texture2D" path="res://art/enemies/relay.png" id="relay"]
+[ext_resource type="Texture2D" path="res://art/enemies/bastion.png" id="bastion"]
+
+[sub_resource type="Resource" id="clear"]
+script = ExtResource("wave_clear")
+id = &"clear"
+
+[sub_resource type="Resource" id="signal_def"]
+script = ExtResource("enemy_definition")
+id = &"signal"
+sprite = ExtResource("wraith")
+behavior = 0
+health = 3
+
+[sub_resource type="Resource" id="escort_def"]
+script = ExtResource("enemy_definition")
+id = &"escort"
+sprite = ExtResource("rook")
+behavior = 0
+health = 2
+
+[sub_resource type="Resource" id="rook_def"]
+script = ExtResource("enemy_definition")
+id = &"rook"
+sprite = ExtResource("rook")
+behavior = 2
+health = 3
+
+[sub_resource type="Resource" id="needle_def"]
+script = ExtResource("enemy_definition")
+id = &"needle"
+sprite = ExtResource("needle")
+behavior = 1
+health = 2
+
+[sub_resource type="Resource" id="relay_def"]
+script = ExtResource("enemy_definition")
+id = &"relay"
+sprite = ExtResource("relay")
+behavior = 3
+health = 2
+
+[sub_resource type="Resource" id="bastion_def"]
+script = ExtResource("enemy_definition")
+id = &"bastion"
+sprite = ExtResource("bastion")
+behavior = 4
+health = 4
+
+[sub_resource type="Resource" id="weapon"]
+script = ExtResource("encounter_reward")
+id = &"weapon"
+kind = 0
+
+[sub_resource type="Resource" id="shield"]
+script = ExtResource("encounter_reward")
+id = &"shield"
+kind = 1
+
+[sub_resource type="Resource" id="outer_signal_route"]
+script = ExtResource("flight_route")
+id = &"outer_signal_route"
+points = PackedVector2Array(360, 490)
+travel_seconds = 0
+
+[sub_resource type="Resource" id="outer_signal"]
+script = ExtResource("spawn_event")
+id = &"outer_signal"
+enemy_id = &"signal"
+route_id = &"outer_signal_route"
+at_seconds = 0
+
+[sub_resource type="Resource" id="outer_first_route"]
+script = ExtResource("flight_route")
+id = &"outer_first_route"
+points = PackedVector2Array(272, 575)
+travel_seconds = 0
+
+[sub_resource type="Resource" id="outer_first"]
+script = ExtResource("spawn_event")
+id = &"outer_first"
+enemy_id = &"escort"
+route_id = &"outer_first_route"
+at_seconds = 0
+
+[sub_resource type="Resource" id="outer_second_route"]
+script = ExtResource("flight_route")
+id = &"outer_second_route"
+points = PackedVector2Array(448, 560)
+travel_seconds = 0
+
+[sub_resource type="Resource" id="outer_second"]
+script = ExtResource("spawn_event")
+id = &"outer_second"
+enemy_id = &"escort"
+route_id = &"outer_second_route"
+at_seconds = 0
+
+[sub_resource type="Resource" id="outer_order"]
+script = ExtResource("conductor_group")
+coordinator = &"outer_signal"
+escorts = Array[StringName]([&"outer_first", &"outer_second"])
+first_cue = 1.5
+lead = 1
+rest = 2
+
+[sub_resource type="Resource" id="outer_comb"]
+script = ExtResource("wave_definition")
+id = &"outer_comb"
+clear_id = &"clear"
+spawns = Array[ExtResource("spawn_event")]([SubResource("outer_signal"), SubResource("outer_first"), SubResource("outer_second")])
+groups = Array[ExtResource("conductor_group")]([SubResource("outer_order")])
+
+[sub_resource type="Resource" id="left_signal_route"]
+script = ExtResource("flight_route")
+id = &"left_signal_route"
+points = PackedVector2Array(193, 400, 255, 490)
+travel_seconds = 0.7
+
+[sub_resource type="Resource" id="left_signal"]
+script = ExtResource("spawn_event")
+id = &"left_signal"
+enemy_id = &"signal"
+route_id = &"left_signal_route"
+at_seconds = 0
+
+[sub_resource type="Resource" id="left_first_route"]
+script = ExtResource("flight_route")
+id = &"left_first_route"
+points = PackedVector2Array(139, 485, 200, 575)
+travel_seconds = 0.7
+
+[sub_resource type="Resource" id="left_first"]
+script = ExtResource("spawn_event")
+id = &"left_first"
+enemy_id = &"escort"
+route_id = &"left_first_route"
+at_seconds = 0
+
+[sub_resource type="Resource" id="left_second_route"]
+script = ExtResource("flight_route")
+id = &"left_second_route"
+points = PackedVector2Array(248, 470, 309, 560)
+travel_seconds = 0.7
+
+[sub_resource type="Resource" id="left_second"]
+script = ExtResource("spawn_event")
+id = &"left_second"
+enemy_id = &"escort"
+route_id = &"left_second_route"
+at_seconds = 0
+
+[sub_resource type="Resource" id="left_order"]
+script = ExtResource("conductor_group")
+coordinator = &"left_signal"
+escorts = Array[StringName]([&"left_first", &"left_second"])
+first_cue = 1
+lead = 0.75
+rest = 7
+
+[sub_resource type="Resource" id="right_signal_route"]
+script = ExtResource("flight_route")
+id = &"right_signal_route"
+points = PackedVector2Array(527, 400, 465, 490)
+travel_seconds = 0.7
+
+[sub_resource type="Resource" id="right_signal"]
+script = ExtResource("spawn_event")
+id = &"right_signal"
+enemy_id = &"signal"
+route_id = &"right_signal_route"
+at_seconds = 3
+
+[sub_resource type="Resource" id="right_first_route"]
+script = ExtResource("flight_route")
+id = &"right_first_route"
+points = PackedVector2Array(472, 485, 411, 575)
+travel_seconds = 0.7
+
+[sub_resource type="Resource" id="right_first"]
+script = ExtResource("spawn_event")
+id = &"right_first"
+enemy_id = &"escort"
+route_id = &"right_first_route"
+at_seconds = 3
+
+[sub_resource type="Resource" id="right_second_route"]
+script = ExtResource("flight_route")
+id = &"right_second_route"
+points = PackedVector2Array(581, 470, 520, 560)
+travel_seconds = 0.7
+
+[sub_resource type="Resource" id="right_second"]
+script = ExtResource("spawn_event")
+id = &"right_second"
+enemy_id = &"escort"
+route_id = &"right_second_route"
+at_seconds = 3
+
+[sub_resource type="Resource" id="right_order"]
+script = ExtResource("conductor_group")
+coordinator = &"right_signal"
+escorts = Array[StringName]([&"right_first", &"right_second"])
+first_cue = 4
+lead = 0.75
+rest = 7
+
+[sub_resource type="Resource" id="split_brood"]
+script = ExtResource("wave_definition")
+id = &"split_brood"
+clear_id = &"clear"
+spawns = Array[ExtResource("spawn_event")]([SubResource("left_signal"), SubResource("left_first"), SubResource("left_second"), SubResource("right_signal"), SubResource("right_first"), SubResource("right_second")])
+groups = Array[ExtResource("conductor_group")]([SubResource("left_order"), SubResource("right_order")])
+clear_reward_id = &"weapon"
+clear_reward_position = Vector2(360, 650)
+
+[sub_resource type="Resource" id="feeding_signal_route"]
+script = ExtResource("flight_route")
+id = &"feeding_signal_route"
+points = PackedVector2Array(469, 490)
+travel_seconds = 0
+
+[sub_resource type="Resource" id="feeding_signal"]
+script = ExtResource("spawn_event")
+id = &"feeding_signal"
+enemy_id = &"signal"
+route_id = &"feeding_signal_route"
+at_seconds = 0
+
+[sub_resource type="Resource" id="feeding_first_route"]
+script = ExtResource("flight_route")
+id = &"feeding_first_route"
+points = PackedVector2Array(421, 575)
+travel_seconds = 0
+
+[sub_resource type="Resource" id="feeding_first"]
+script = ExtResource("spawn_event")
+id = &"feeding_first"
+enemy_id = &"escort"
+route_id = &"feeding_first_route"
+at_seconds = 0
+
+[sub_resource type="Resource" id="feeding_second_route"]
+script = ExtResource("flight_route")
+id = &"feeding_second_route"
+points = PackedVector2Array(530, 560)
+travel_seconds = 0
+
+[sub_resource type="Resource" id="feeding_second"]
+script = ExtResource("spawn_event")
+id = &"feeding_second"
+enemy_id = &"escort"
+route_id = &"feeding_second_route"
+at_seconds = 0
+
+[sub_resource type="Resource" id="feeding_order"]
+script = ExtResource("conductor_group")
+coordinator = &"feeding_signal"
+escorts = Array[StringName]([&"feeding_first", &"feeding_second"])
+first_cue = 1.5
+lead = 0.9
+rest = 2
+
+[sub_resource type="Resource" id="center_route"]
+script = ExtResource("flight_route")
+id = &"center_route"
+points = PackedVector2Array(360, 540)
+travel_seconds = 0
+
+[sub_resource type="Resource" id="center"]
+script = ExtResource("spawn_event")
+id = &"center"
+enemy_id = &"rook"
+route_id = &"center_route"
+at_seconds = 0
+attack_at_seconds = 1
+
+[sub_resource type="Resource" id="feeding_lane"]
+script = ExtResource("wave_definition")
+id = &"feeding_lane"
+clear_id = &"clear"
+spawns = Array[ExtResource("spawn_event")]([SubResource("feeding_signal"), SubResource("feeding_first"), SubResource("feeding_second"), SubResource("center")])
+groups = Array[ExtResource("conductor_group")]([SubResource("feeding_order")])
+
+[sub_resource type="Resource" id="shedding_signal_route"]
+script = ExtResource("flight_route")
+id = &"shedding_signal_route"
+points = PackedVector2Array(360, 490)
+travel_seconds = 0
+
+[sub_resource type="Resource" id="shedding_signal"]
+script = ExtResource("spawn_event")
+id = &"shedding_signal"
+enemy_id = &"signal"
+route_id = &"shedding_signal_route"
+at_seconds = 0
+
+[sub_resource type="Resource" id="shedding_first_route"]
+script = ExtResource("flight_route")
+id = &"shedding_first_route"
+points = PackedVector2Array(268, 575)
+travel_seconds = 0
+
+[sub_resource type="Resource" id="shedding_first"]
+script = ExtResource("spawn_event")
+id = &"shedding_first"
+enemy_id = &"escort"
+route_id = &"shedding_first_route"
+at_seconds = 0
+
+[sub_resource type="Resource" id="shedding_second_route"]
+script = ExtResource("flight_route")
+id = &"shedding_second_route"
+points = PackedVector2Array(452, 560)
+travel_seconds = 0
+
+[sub_resource type="Resource" id="shedding_second"]
+script = ExtResource("spawn_event")
+id = &"shedding_second"
+enemy_id = &"escort"
+route_id = &"shedding_second_route"
+at_seconds = 0
+
+[sub_resource type="Resource" id="shedding_order"]
+script = ExtResource("conductor_group")
+coordinator = &"shedding_signal"
+escorts = Array[StringName]([&"shedding_first", &"shedding_second"])
+first_cue = 1
+lead = 0.8
+rest = 5
+
+[sub_resource type="Resource" id="diver_route"]
+script = ExtResource("flight_route")
+id = &"diver_route"
+points = PackedVector2Array(265, 455, 265, 525, 220, 825, 265, 525)
+travel_seconds = 5.4
+
+[sub_resource type="Resource" id="diver"]
+script = ExtResource("spawn_event")
+id = &"diver"
+enemy_id = &"needle"
+route_id = &"diver_route"
+at_seconds = 0
+attack_at_seconds = 2.8
+dive_seconds = 1.9
+
+[sub_resource type="Resource" id="reset_shield"]
+script = ExtResource("timed_drop")
+at_seconds = 5
+reward_id = &"shield"
+position = Vector2(360, 650)
+
+[sub_resource type="Resource" id="shedding_chamber"]
+script = ExtResource("wave_definition")
+id = &"shedding_chamber"
+clear_id = &"clear"
+spawns = Array[ExtResource("spawn_event")]([SubResource("shedding_signal"), SubResource("shedding_first"), SubResource("shedding_second"), SubResource("diver")])
+groups = Array[ExtResource("conductor_group")]([SubResource("shedding_order")])
+drops = Array[ExtResource("timed_drop")]([SubResource("reset_shield")])
+
+[sub_resource type="Resource" id="corridor_signal_route"]
+script = ExtResource("flight_route")
+id = &"corridor_signal_route"
+points = PackedVector2Array(272, 490)
+travel_seconds = 0
+
+[sub_resource type="Resource" id="corridor_signal"]
+script = ExtResource("spawn_event")
+id = &"corridor_signal"
+enemy_id = &"signal"
+route_id = &"corridor_signal_route"
+at_seconds = 0
+
+[sub_resource type="Resource" id="corridor_first_route"]
+script = ExtResource("flight_route")
+id = &"corridor_first_route"
+points = PackedVector2Array(209, 575)
+travel_seconds = 0
+
+[sub_resource type="Resource" id="corridor_first"]
+script = ExtResource("spawn_event")
+id = &"corridor_first"
+enemy_id = &"escort"
+route_id = &"corridor_first_route"
+at_seconds = 0
+
+[sub_resource type="Resource" id="corridor_second_route"]
+script = ExtResource("flight_route")
+id = &"corridor_second_route"
+points = PackedVector2Array(448, 560)
+travel_seconds = 0
+
+[sub_resource type="Resource" id="corridor_second"]
+script = ExtResource("spawn_event")
+id = &"corridor_second"
+enemy_id = &"escort"
+route_id = &"corridor_second_route"
+at_seconds = 0
+
+[sub_resource type="Resource" id="corridor_order"]
+script = ExtResource("conductor_group")
+coordinator = &"corridor_signal"
+escorts = Array[StringName]([&"corridor_first", &"corridor_second"])
+first_cue = 1
+lead = 0.9
+rest = 4.5
+
+[sub_resource type="Resource" id="guard_route"]
+script = ExtResource("flight_route")
+id = &"guard_route"
+points = PackedVector2Array(191, 447)
+travel_seconds = 0
+
+[sub_resource type="Resource" id="guard"]
+script = ExtResource("spawn_event")
+id = &"guard"
+enemy_id = &"relay"
+route_id = &"guard_route"
+at_seconds = 0
+protected_spawn_ids = Array[StringName]([&"corridor_signal"])
+protection_seconds = 3.2
+
+[sub_resource type="Resource" id="heavy_route"]
+script = ExtResource("flight_route")
+id = &"heavy_route"
+points = PackedVector2Array(360, 545)
+travel_seconds = 0
+
+[sub_resource type="Resource" id="heavy"]
+script = ExtResource("spawn_event")
+id = &"heavy"
+enemy_id = &"bastion"
+route_id = &"heavy_route"
+at_seconds = 0
+attack_at_seconds = 2.7
+attack_interval_seconds = 4
+core_open_seconds = 2
+
+[sub_resource type="Resource" id="queens_corridor"]
+script = ExtResource("wave_definition")
+id = &"queens_corridor"
+clear_id = &"clear"
+spawns = Array[ExtResource("spawn_event")]([SubResource("corridor_signal"), SubResource("corridor_first"), SubResource("corridor_second"), SubResource("guard"), SubResource("heavy")])
+groups = Array[ExtResource("conductor_group")]([SubResource("corridor_order")])
+
+[resource]
+script = ExtResource("combat_encounter")
+id = &"hive"
+enemies = Array[ExtResource("enemy_definition")]([SubResource("signal_def"), SubResource("escort_def"), SubResource("rook_def"), SubResource("needle_def"), SubResource("relay_def"), SubResource("bastion_def")])
+routes = Array[ExtResource("flight_route")]([SubResource("outer_signal_route"), SubResource("outer_first_route"), SubResource("outer_second_route"), SubResource("left_signal_route"), SubResource("left_first_route"), SubResource("left_second_route"), SubResource("right_signal_route"), SubResource("right_first_route"), SubResource("right_second_route"), SubResource("feeding_signal_route"), SubResource("feeding_first_route"), SubResource("feeding_second_route"), SubResource("center_route"), SubResource("shedding_signal_route"), SubResource("shedding_first_route"), SubResource("shedding_second_route"), SubResource("diver_route"), SubResource("corridor_signal_route"), SubResource("corridor_first_route"), SubResource("corridor_second_route"), SubResource("guard_route"), SubResource("heavy_route")])
+clear_conditions = Array[ExtResource("wave_clear")]([SubResource("clear")])
+rewards = Array[ExtResource("encounter_reward")]([SubResource("weapon"), SubResource("shield")])
+waves = Array[ExtResource("wave_definition")]([SubResource("outer_comb"), SubResource("split_brood"), SubResource("feeding_lane"), SubResource("shedding_chamber"), SubResource("queens_corridor")])

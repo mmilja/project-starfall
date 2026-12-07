@@ -17,6 +17,7 @@ on:
       - 'tools/dead_colony_smoke.gd'
       - 'tools/ambush_smoke.gd'
       - 'tools/conductor_smoke.gd'
+      - 'tools/hive_smoke.gd'
       - 'tools/crimson_nebula_smoke.gd'
       - 'tools/check_access.py'
       - 'tools/phase_a_trials.gd'
@@ -201,6 +202,19 @@ jobs:
         with:
           name: F01-conductor-${{ github.event.pull_request.head.sha || github.sha }}
           path: ${{ runner.temp }}/f01-profile/Godot/app_userdata/Project Starfall/conductor-reduced.png
+          if-no-files-found: error
+
+      - name: Fly the Hive starter routes and capture the formations
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'f02-profile'
+          & $env:GODOT_EDITOR --path game --audio-driver Dummy --fixed-fps 60 --script (Resolve-Path tools/hive_smoke.gd).Path -- --capture
+          if ($LASTEXITCODE -ne 0) { throw "Hive starter checks failed" }
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: F02-hive-${{ github.event.pull_request.head.sha || github.sha }}
+          path: ${{ runner.temp }}/f02-profile/Godot/app_userdata/Project Starfall/hive-*.png
           if-no-files-found: error
 
       - name: Verify and render the Crimson campaign and fitted replay
