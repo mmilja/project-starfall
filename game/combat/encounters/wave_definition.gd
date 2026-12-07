@@ -10,6 +10,9 @@ const Drop = preload("res://combat/encounters/timed_drop.gd")
 
 const Ambush = preload("res://combat/encounters/ambush_event.gd")
 
+const Group = preload("res://combat/encounters/conductor_group.gd")
+
+@export var groups: Array[Group] = []
 @export var ambushes: Array[Ambush] = []
 @export var drops: Array[Drop] = []
 @export var rails: Array[Rail] = []

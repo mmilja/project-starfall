@@ -84,6 +84,11 @@ func draw(canvas: Node2D) -> void:
 	for enemy in _director.live_enemies:
 		if enemy.visibility > 0.0:
 			_draw_enemy(canvas, enemy)
+	for sequence in _director.sequences:
+		var escort := _director.cued_escort(sequence)
+		if escort != null:
+			var tip := escort.position + Vector2.DOWN * (escort.definition.sprite_size * 0.5 + 18.0)
+			canvas.draw_colored_polygon(PackedVector2Array([tip, tip + Vector2(-10,-13), tip + Vector2(10,-13)]), Color("ffcf81"))
 	for pickup in _pickups:
 		var color: Color = PICKUP_COLORS[pickup.kind]
 		canvas.draw_circle(pickup.position, PICKUP_RADIUS, Color("223141"), true, -1.0, true)

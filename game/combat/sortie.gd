@@ -43,6 +43,7 @@ class HostileBolt:
 	var position: Vector2
 	var velocity: Vector2
 	var radius: float
+	var linked_at := -1.0
 	var shieldable: bool
 
 	func _init(origin: Vector2, motion: Vector2, size: float, can_be_shielded: bool) -> void:
@@ -141,6 +142,7 @@ func _ready() -> void:
 		run.record_wave_clear(index, _terminal != null and _terminal.core_destroyed()))
 	_waves.wave_changed.connect(_show_wave)
 	_waves.recovery_earned.connect(run.record_recovery)
+	_waves.linked_fired.connect(_launch_linked)
 	_threats.lane_fired.connect(_launch_lane)
 	_threats.heavy_fired.connect(_launch_heavy)
 	_threats.dive_contact.connect(run.try_take_hit)
@@ -265,6 +267,7 @@ func _physics_process(delta: float) -> void:
 	else:
 		ProjectileStream.advance(_missiles, MISSILE_SPEED * delta, bounds, _hit_target.bind(MISSILE_DAMAGE))
 	ProjectileStream.advance(_reflected, BOLT_SPEED * delta, bounds, _hit_target.bind(REFLECT_DAMAGE * _shield.return_multiplier))
+	_waves.resolve_groups()
 	if _terminal != null:
 		# Resolve the entire projectile step before freezing salvage eligibility.
 		if _terminal.contacts != previous_contacts:
@@ -430,6 +433,12 @@ func _launch_terminal_bolt(origin: Vector2, direction: Vector2) -> void:
 	_bolts.append(HostileBolt.new(origin, direction * BOLT_SPEED, BOLT_RADIUS, true))
 
 
+func _launch_linked(_id: StringName, at: Vector2, time: float) -> void:
+	var bolt := HostileBolt.new(at, Vector2.DOWN * BOLT_SPEED, BOLT_RADIUS, true)
+	bolt.linked_at = time
+	_bolts.append(bolt)
+
+
 func _launch_lane(at: Vector2) -> void:
 	if run.lives > 0:
 		for offset in BOLT_X_OFFSETS:
@@ -445,7 +454,10 @@ func _launch_heavy(at: Vector2) -> void:
 func _advance_bolts(delta: float, bounds: Rect2, ship_position: Vector2, sector_cleared := false) -> void:
 	for index in range(_bolts.size() - 1, -1, -1):
 		var bolt := _bolts[index]
-		var next_position := bolt.position + bolt.velocity * delta
+		var travel := minf(delta, maxf(0.0, run.elapsed_time - bolt.linked_at)) if bolt.linked_at >= 0.0 else delta
+		if travel == 0.0:
+			continue
+		var next_position := bolt.position + bolt.velocity * travel
 		var from := bolt.position - _previous_ship_position
 		var to := next_position - ship_position
 		if bolt.shieldable and _shield.mode() != ActiveShield.Mode.OFF:
@@ -484,7 +496,7 @@ func _show_lives(remaining: int) -> void:
 
 func _show_wave(index: int, total: int) -> void:
 	if not fixture_hazards:
-		_bolts.clear()
+		_bolts.assign(_bolts.filter(func(bolt: HostileBolt) -> bool: return bolt.linked_at >= 0.0))
 	if _waves.terminal_scene() != null:
 		$Warning.play()
 		_wave_label.text = "Wave %d / %d   Warning: %s inbound" % [index + 1, total, String(encounter.waves[index].id).capitalize()]
