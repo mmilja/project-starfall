@@ -11,13 +11,17 @@ import zipfile
 def verify(archive: Path, commit: str) -> None:
     driver = Path(__file__).with_name("access_smoke.gd").resolve()
     with tempfile.TemporaryDirectory() as folder, tempfile.TemporaryDirectory(
-        prefix="Starfall-Phase-D-", dir=os.environ["APPDATA"]
+        prefix="Starfall-Phase-G-", dir=os.environ["APPDATA"]
     ) as profile_folder:
         game = Path(folder)
         profile = Path(profile_folder)
         with zipfile.ZipFile(archive) as package:
             package.extractall(game)
-        if (game / "Build.txt").read_text().splitlines()[:2] != [commit, "Phase F"]:
+        build = (game / "Build.txt").read_text().splitlines()
+        version = subprocess.check_output([os.environ["GODOT_EDITOR"], "--version"], text=True).strip()
+        if (archive.name != f"ProjectStarfall-Phase-G-{commit}-Windows-x86_64.zip"
+                or not version.startswith("4.7.2.stable.")
+                or build != [commit, "Phase G", f"Godot {version}", "Windows x86_64 release"]):
             raise ValueError("Candidate build identity mismatch")
         # Keep the test out of the player's normal save directory.
         (game / "override.cfg").write_text(
@@ -50,6 +54,10 @@ def verify(archive: Path, commit: str) -> None:
         launch("crimson-campaign", "--script", str(driver.with_name("crimson_nebula_smoke.gd")), "--", "--campaign", scripted=True)
         launch("hive-campaign", "--script", str(driver.with_name("relay_pod_smoke.gd")), scripted=True)
         launch("profile-migration", "--script", str(driver.with_name("local_profile_smoke.gd")), scripted=True)
+        campaign = str(driver.with_name("campaign_smoke.gd"))
+        for label, flags in (("starter", []), ("older", ["--older"])):
+            launch(label, "--script", campaign, "--", *flags, scripted=True)
+            launch(label + "-replay", "--script", campaign, "--", *flags, "--replay", scripted=True)
         # Interrupt the primary after preserving the known remapped settings.
         shutil.copyfile(save, save.with_suffix(".save.bak"))
         save.write_bytes(b"bad")

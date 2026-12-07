@@ -586,56 +586,7 @@ func _verify_colony_progression(store: Node) -> void:
 	await scene_changed
 	_combat = current_scene as Sortie
 	_check(_combat._visual_gear == store.STARTERS and _combat.run.score == 0, "New starter sortie")
-	_combat.set_physics_process(false)
-	_combat._ship.set_physics_process(false)
-	var dt := 1.0 / 60
-	var motion := InputEventMouseMotion.new()
-	motion.screen_relative = Vector2.RIGHT
-	var aim_cache := {}
-	for tick in 24000:
-		var wave := _combat._waves.wave_index
-		var age := _combat.run.elapsed_time - _combat._waves._wave_started_at
-		var aim := 570.0
-		var fire := true
-		match wave:
-			1:
-				if age < 6:
-					aim = 72
-					fire = false
-			3: aim = 360
-			4: aim = 402 if age > 10 else 570
-			5: aim = 648 if age < 24 else 570
-			6: fire = false
-		if _combat._terminal != null:
-			var boss := _combat._terminal
-			if boss.outcome != boss.Outcome.FIGHTING:
-				break
-			var part: int = 1 if boss.hp[1] > 0 else 0
-			var pos := boss.target_center(part)
-			if not aim_cache.has(pos):
-				var miss := INF
-				var path = _combat._ship._flight_path
-				for x in range(72, 649):
-					var origin: Vector2 = path.position_at_distance(path.distance_at_x(x))
-					var error := absf(path.upward_normal_at_x(x).cross(pos - origin))
-					if error < miss:
-						miss = error
-						aim_cache[pos] = float(x)
-			aim = aim_cache[pos]
-			fire = boss.exposed(part) and absf(_combat._ship.position.x - aim) < 7
-			if not boss.exposed(part):
-				aim = 640
-		if _combat.run.lives == 0:
-			break
-		if fire:
-			Input.action_press("primary_fire")
-		else:
-			Input.action_release("primary_fire")
-		motion.position = Vector2(aim, 800)
-		_combat._ship._input(motion)
-		_combat._ship._physics_process(dt)
-		_combat._physics_process(dt)
-	Input.action_release("primary_fire")
+	_fly_colony(false)
 	if _combat._terminal == null or _combat._terminal.outcome != _combat._terminal.Outcome.OFFER:
 		_check(false, "Colony starter route failed at wave %d, lives %d, terminal hp %s" % [_combat._waves.wave_index, _combat.run.lives, str(_combat._terminal.hp) if _combat._terminal else "unreached"])
 		return
@@ -804,3 +755,58 @@ func _finish_progression() -> void:
 	while Time.get_ticks_msec() < deadline:
 		await process_frame
 	quit(int(not _failures.is_empty()))
+
+
+func _fly_colony(destroy_coil: bool) -> void:
+	_combat.set_physics_process(false)
+	_combat._ship.set_physics_process(false)
+	var dt := 1.0 / 60
+	var motion := InputEventMouseMotion.new()
+	motion.screen_relative = Vector2.RIGHT
+	var aim_cache := {}
+	for tick in 24000:
+		var wave := _combat._waves.wave_index
+		var age := _combat.run.elapsed_time - _combat._waves._wave_started_at
+		var aim := 570.0
+		var fire := true
+		match wave:
+			1:
+				if age < 6:
+					aim = 72
+					fire = false
+			3: aim = 360
+			4: aim = 402 if age > 10 else 570
+			5: aim = 648 if age < 24 else 570
+			6: fire = false
+		if _combat._terminal != null:
+			var boss := _combat._terminal
+			if boss.outcome != boss.Outcome.FIGHTING:
+				break
+			var part: int = 1 if boss.hp[1] > 0 else 0
+			if destroy_coil and boss.hp[2] > 0:
+				part = 2
+			var pos := boss.target_center(part)
+			if not aim_cache.has(pos):
+				var miss := INF
+				var path = _combat._ship._flight_path
+				for x in range(72, 649):
+					var origin: Vector2 = path.position_at_distance(path.distance_at_x(x))
+					var error := absf(path.upward_normal_at_x(x).cross(pos - origin))
+					if error < miss:
+						miss = error
+						aim_cache[pos] = float(x)
+			aim = aim_cache[pos]
+			fire = boss.exposed(part) and absf(_combat._ship.position.x - aim) < 7
+			if not boss.exposed(part):
+				aim = 640
+		if _combat.run.lives == 0:
+			break
+		if fire:
+			Input.action_press("primary_fire")
+		else:
+			Input.action_release("primary_fire")
+		motion.position = Vector2(aim, 800)
+		_combat._ship._input(motion)
+		_combat._ship._physics_process(dt)
+		_combat._physics_process(dt)
+	Input.action_release("primary_fire")

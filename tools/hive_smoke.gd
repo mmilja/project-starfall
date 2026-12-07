@@ -1,4 +1,4 @@
-extends "res://../tools/crimson_nebula_smoke.gd"
+extends "crimson_nebula_smoke.gd"
 
 func run_checks() -> void:
 	root.size = Vector2i(720, 960)
@@ -135,7 +135,7 @@ func verify_color(img: Image, point: Vector2i, expected: Color) -> void:
 	check(Vector3(pixel.r, pixel.g, pixel.b).distance_to(Vector3(expected.r, expected.g, expected.b)) < 0.2, "Rendered cue at %s" % point)
 
 
-func fly_regent(scene: Node, target: int, reduced: bool) -> void:
+func fly_regent(scene: Node, target: int, reduced: bool, fixture := true) -> void:
 	for tick in 130:
 		scene._physics_process(STEP)
 		if scene._terminal != null:
@@ -144,7 +144,7 @@ func fly_regent(scene: Node, target: int, reduced: bool) -> void:
 	if boss == null:
 		check(false, "Hive corridor hands off to Regent")
 		return
-	check(boss.name == &"BroodRegent" and scene.fixture_results, "Internal Regent scene")
+	check(boss.name == &"BroodRegent" and scene.fixture_results == fixture, "Expected Regent launch context")
 	var lanes := []
 	for part in 3:
 		lanes.append(firing_x(scene._ship, boss.target_center(part)))

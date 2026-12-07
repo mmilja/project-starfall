@@ -4,7 +4,7 @@ Project Starfall is a top-down space shooter. Orbital Defense is the first proto
 
 ## Windows candidate
 
-Download the commit-labelled **ProjectStarfall-Phase-F** artifact from the Windows playtest Actions run. Extract both ZIPs and open **ProjectStarfall.exe** with its PCK beside it. The title opens Combat run, Hangar, Settings or the movement drill. The package includes the [Phase-F run sheet](docs/prototype/Phase-F-run-sheet.md) and its full source SHA in Build.txt.
+Download the commit-labelled **ProjectStarfall-Phase-G** artifact from the Windows playtest Actions run. Extract both ZIPs and open **ProjectStarfall.exe** with its PCK beside it. The title opens Combat run, Hangar, Settings or the movement drill. The package includes the [Phase-G run sheet](docs/prototype/Phase-G-run-sheet.md) and its full source SHA in Build.txt.
 
 ## Run the prototype
 
