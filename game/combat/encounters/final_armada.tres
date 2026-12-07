@@ -1,0 +1,231 @@
+[gd_resource type="Resource" script_class="CombatEncounter" format=3]
+
+[ext_resource type="Script" path="res://combat/encounters/combat_encounter.gd" id="combat_encounter"]
+[ext_resource type="Script" path="res://combat/encounters/wave_definition.gd" id="wave_definition"]
+[ext_resource type="Script" path="res://combat/encounters/wave_clear.gd" id="wave_clear"]
+[ext_resource type="Script" path="res://combat/encounters/enemy_definition.gd" id="enemy_definition"]
+[ext_resource type="Script" path="res://combat/encounters/flight_route.gd" id="flight_route"]
+[ext_resource type="Script" path="res://combat/encounters/spawn_event.gd" id="spawn_event"]
+[ext_resource type="Script" path="res://combat/encounters/conductor_group.gd" id="conductor_group"]
+[ext_resource type="Texture2D" path="res://art/enemies/rook.png" id="rook"]
+[ext_resource type="Texture2D" path="res://art/enemies/wraith.png" id="wraith"]
+[ext_resource type="Script" path="res://combat/encounters/encounter_reward.gd" id="encounter_reward"]
+[ext_resource type="Texture2D" path="res://art/enemies/bastion.png" id="bastion"]
+[ext_resource type="Script" path="res://combat/encounters/ambush_event.gd" id="ambush_event"]
+[ext_resource type="Script" path="res://combat/encounters/curve_event.gd" id="curve_event"]
+[ext_resource type="Script" path="res://combat/encounters/rail_pulse.gd" id="rail_pulse"]
+[ext_resource type="Texture2D" path="res://art/event_horizon/emitter.svg" id="lens_art"]
+
+[sub_resource type="Resource" id="clear"]
+script = ExtResource("wave_clear")
+id = &"clear"
+
+[sub_resource type="Resource" id="signal_def"]
+script = ExtResource("enemy_definition")
+id = &"signal"
+sprite = ExtResource("wraith")
+behavior = 0
+health = 3
+
+[sub_resource type="Resource" id="escort_def"]
+script = ExtResource("enemy_definition")
+id = &"escort"
+sprite = ExtResource("rook")
+behavior = 0
+health = 2
+
+[sub_resource type="Resource" id="rook_def"]
+script = ExtResource("enemy_definition")
+id = &"rook"
+sprite = ExtResource("rook")
+behavior = 2
+health = 3
+
+[sub_resource type="Resource" id="bastion_def"]
+script = ExtResource("enemy_definition")
+id = &"bastion"
+sprite = ExtResource("bastion")
+behavior = 4
+health = 4
+
+[sub_resource type="Resource" id="outer_signal_route"]
+script = ExtResource("flight_route")
+id = &"outer_signal_route"
+points = PackedVector2Array(210, 490)
+travel_seconds = 0
+
+[sub_resource type="Resource" id="outer_signal"]
+script = ExtResource("spawn_event")
+id = &"outer_signal"
+enemy_id = &"signal"
+route_id = &"outer_signal_route"
+at_seconds = 0
+
+[sub_resource type="Resource" id="outer_first_route"]
+script = ExtResource("flight_route")
+id = &"outer_first_route"
+points = PackedVector2Array(272, 575)
+travel_seconds = 0
+
+[sub_resource type="Resource" id="outer_first"]
+script = ExtResource("spawn_event")
+id = &"outer_first"
+enemy_id = &"escort"
+route_id = &"outer_first_route"
+at_seconds = 0
+
+[sub_resource type="Resource" id="outer_second_route"]
+script = ExtResource("flight_route")
+id = &"outer_second_route"
+points = PackedVector2Array(448, 560)
+travel_seconds = 0
+
+[sub_resource type="Resource" id="outer_second"]
+script = ExtResource("spawn_event")
+id = &"outer_second"
+enemy_id = &"escort"
+route_id = &"outer_second_route"
+at_seconds = 0
+
+[sub_resource type="Resource" id="outer_order"]
+script = ExtResource("conductor_group")
+coordinator = &"outer_signal"
+escorts = Array[StringName]([&"outer_first", &"outer_second"])
+first_cue = 1.5
+lead = 1
+rest = 2
+
+[sub_resource type="Resource" id="missile"]
+script = ExtResource("encounter_reward")
+id = &"missile"
+kind = 2
+
+[sub_resource type="Resource" id="signal_rook_route"]
+script = ExtResource("flight_route")
+id = &"signal_rook"
+points = PackedVector2Array(675, 280, 540, 300, 540, 300, 750, 280)
+travel_seconds = 5
+exits_on_completion = true
+
+[sub_resource type="Resource" id="signal_rook"]
+script = ExtResource("spawn_event")
+id = &"signal_rook"
+enemy_id = &"rook"
+route_id = &"signal_rook"
+at_seconds = 0
+
+[sub_resource type="Resource" id="signal_rook_mark"]
+script = ExtResource("ambush_event")
+spawn_id = &"signal_rook"
+side = 1
+reveal_start = 1
+reveal_end = 2
+first_attack = 3.5
+
+[sub_resource type="Resource" id="signal_wing_route"]
+script = ExtResource("flight_route")
+id = &"signal_wing"
+points = PackedVector2Array(720, 180, 590, 230, 590, 230, 750, 250)
+travel_seconds = 4
+exits_on_completion = true
+
+[sub_resource type="Resource" id="signal_wing"]
+script = ExtResource("spawn_event")
+id = &"signal_wing"
+enemy_id = &"rook"
+route_id = &"signal_wing"
+at_seconds = 1
+attack_at_seconds = 3
+
+[sub_resource type="Resource" id="beacon_bastion_route"]
+script = ExtResource("flight_route")
+id = &"beacon_bastion"
+points = PackedVector2Array(390, -30, 360, 290)
+travel_seconds = 2
+
+[sub_resource type="Resource" id="beacon_bastion"]
+script = ExtResource("spawn_event")
+id = &"beacon_bastion"
+enemy_id = &"bastion"
+route_id = &"beacon_bastion"
+at_seconds = 0
+attack_at_seconds = 3
+attack_interval_seconds = 4
+core_open_seconds = 2.6
+
+[sub_resource type="Resource" id="lens"]
+script = ExtResource("enemy_definition")
+id = &"lens"
+health = 3
+radius = 22
+behavior = 0
+sprite = ExtResource("lens_art")
+sprite_size = 60
+
+[sub_resource type="Resource" id="left"]
+script = ExtResource("flight_route")
+id = &"left"
+points = PackedVector2Array(216, 520)
+travel_seconds = 8
+exits_on_completion = true
+
+[sub_resource type="Resource" id="west_lens"]
+script = ExtResource("spawn_event")
+id = &"west_lens"
+enemy_id = &"lens"
+route_id = &"left"
+at_seconds = 3
+attack_at_seconds = 1.6
+
+[sub_resource type="Resource" id="fly_a"]
+script = ExtResource("curve_event")
+warning_at = 5
+mirrored = false
+emitter = &"west_lens"
+
+[sub_resource type="Resource" id="fly_b"]
+script = ExtResource("curve_event")
+warning_at = 8
+mirrored = true
+emitter = &""
+
+[sub_resource type="Resource" id="rail"]
+script = ExtResource("rail_pulse")
+left = 40
+right = 310
+escape_x = 360
+warning_seconds = 3.4
+active_seconds = 1.0
+
+[sub_resource type="Resource" id="picket_line"]
+script = ExtResource("wave_definition")
+id = &"picket_line"
+clear_id = &"clear"
+spawns = Array[ExtResource("spawn_event")]([SubResource("signal_rook"), SubResource("signal_wing")])
+ambushes = Array[ExtResource("ambush_event")]([SubResource("signal_rook_mark")])
+
+[sub_resource type="Resource" id="relay_wall"]
+script = ExtResource("wave_definition")
+id = &"relay_wall"
+clear_id = &"clear"
+spawns = Array[ExtResource("spawn_event")]([SubResource("outer_signal"), SubResource("outer_first"), SubResource("outer_second"), SubResource("beacon_bastion")])
+groups = Array[ExtResource("conductor_group")]([SubResource("outer_order")])
+clear_reward_id = &"missile"
+clear_reward_position = Vector2(360, 700)
+
+[sub_resource type="Resource" id="fleet_gate"]
+script = ExtResource("wave_definition")
+id = &"fleet_gate"
+clear_id = &"clear"
+spawns = Array[ExtResource("spawn_event")]([SubResource("west_lens")])
+rails = Array[ExtResource("rail_pulse")]([SubResource("rail")])
+curves = Array[ExtResource("curve_event")]([SubResource("fly_a"), SubResource("fly_b")])
+
+[resource]
+script = ExtResource("combat_encounter")
+id = &"final_armada"
+enemies = Array[ExtResource("enemy_definition")]([SubResource("lens"), SubResource("rook_def"), SubResource("signal_def"), SubResource("escort_def"), SubResource("bastion_def")])
+routes = Array[ExtResource("flight_route")]([SubResource("left"), SubResource("signal_rook_route"), SubResource("signal_wing_route"), SubResource("outer_signal_route"), SubResource("outer_first_route"), SubResource("outer_second_route"), SubResource("beacon_bastion_route")])
+rewards = Array[ExtResource("encounter_reward")]([SubResource("missile")])
+clear_conditions = Array[ExtResource("wave_clear")]([SubResource("clear")])
+waves = Array[ExtResource("wave_definition")]([SubResource("picket_line"), SubResource("relay_wall"), SubResource("fleet_gate")])

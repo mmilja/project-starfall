@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="720" height="960">
+  <defs><path id="carrier" d="M0 -50 L9 -24 12 -5 26 14 26 32 11 23 8 42 -8 42 -11 23 -26 32 -26 14 -12 -5 -9 -24Z" fill="#172337" stroke="#233047"/></defs>
+  <use xlink:href="#carrier" transform="translate(94 180) scale(1.2)"/>
+  <use xlink:href="#carrier" transform="translate(150 122) scale(.7)"/>
+  <use xlink:href="#carrier" transform="translate(620 224) scale(1.1)"/>
+  <use xlink:href="#carrier" transform="translate(566 166) scale(.65)"/>
+</svg>

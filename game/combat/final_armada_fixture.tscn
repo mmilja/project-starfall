@@ -1,0 +1,14 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://combat/sortie.tscn" id="sortie"]
+[ext_resource type="Resource" path="res://combat/encounters/final_armada.tres" id="nebula"]
+[ext_resource type="Texture2D" path="res://art/final_armada/fleet.svg" id="fog"]
+
+[node name="FinalArmadaFixture" instance=ExtResource("sortie")]
+encounter = ExtResource("nebula")
+fixture_results = true
+
+[node name="CommandFleet" type="Sprite2D" parent="."]
+z_index = -1
+centered = false
+texture = ExtResource("fog")
