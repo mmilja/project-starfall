@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128"><title>Carbon Circuit / Engine Accelerator active cue</title><defs>
+<linearGradient id="plate" x1="0" x2="0.35" y1="0" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#AABCC3"/><stop offset=".45" stop-color="#6C8589"/><stop offset=".51" stop-color="#344C50"/><stop offset="1" stop-color="#243538"/></linearGradient>
+<linearGradient id="armor" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#788C91"/><stop offset=".52" stop-color="#38474C"/><stop offset="1" stop-color="#263639"/></linearGradient>
+<radialGradient id="heat"><stop stop-color="#FFF1C8"/><stop offset=".52" stop-color="#FFB063"/><stop offset="1" stop-color="#A84A37"/></radialGradient>
+</defs><path d="M45 15 34 30 37 69 45 110 53 69 56 30Z M83 15 72 30 75 69 83 110 91 69 94 30Z" fill="#83E7CD" stroke="#E4F6F5" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/><path d="M45 23V76 M83 23V76" fill="none" stroke="#E4F6F5" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>

@@ -112,6 +112,12 @@ func _ready() -> void:
 		_rail_audio.bus = &"Effects"
 		_rail_audio.stream = preload("res://art/dead_colony/rail_warning.wav")
 		add_child(_rail_audio)
+	if sector_id == SectorCatalog.CRIMSON.id:
+		var fog := Sprite2D.new()
+		fog.texture = preload("res://art/crimson_nebula/fog.svg")
+		fog.centered = false
+		fog.z_index = -1
+		add_child(fog)
 	$Music.play()
 	_waves = WaveDirector.new(encounter)
 	_range = WeaponRange.new(run, _waves)
@@ -144,7 +150,7 @@ func _ready() -> void:
 		get_tree().change_scene_to_file("res://ui/sector_select.tscn"))
 	%NextSector.pressed.connect(func() -> void:
 		var context := get_node("/root/LaunchContext")
-		context.sector_id = SectorCatalog.DEAD_COLONY.id
+		context.sector_id = SectorCatalog.DEAD_COLONY.id if sector_id == SectorCatalog.DEFAULT_ID else SectorCatalog.CRIMSON.id
 		get_tree().change_scene_to_file(context.SELECTOR))
 	%SaveRetry.pressed.connect(_show_victory)
 	_retry_button.pressed.connect(retry)
@@ -322,7 +328,9 @@ func _show_victory() -> void:
 	_final_score.text = "Score %d\n%s\n%s" % [run.score, status, "\n".join(names)]
 	if not owned.is_empty():
 		_final_score.text += "\nAlready owned: " + ", ".join(owned)
-	%NextSector.visible = _victory_saved and not fixture_results and sector_id == SectorCatalog.DEFAULT_ID
+	%NextSector.visible = _victory_saved and not fixture_results and sector_id in [SectorCatalog.DEFAULT_ID, SectorCatalog.DEAD_COLONY.id]
+	if %NextSector.visible:
+		%NextSector.text = "Next: " + (SectorCatalog.DEAD_COLONY.display_name if sector_id == SectorCatalog.DEFAULT_ID else SectorCatalog.CRIMSON.display_name)
 	_recovery_label.hide()
 	if _victory_saved:
 		_retry_button.grab_focus()

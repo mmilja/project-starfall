@@ -654,6 +654,10 @@ func _verify_colony_progression(store: Node) -> void:
 	for id in rewards:
 		_check(store.profile.owned_modules.count(String(id)) == 1, "Bank once: " + String(id))
 	_check(store.profile.sector_records.orbital_defense.best_score == orbital_score and store.profile.sector_records.dead_colony.best_score == _combat.run.score, "Independent sector scores")
+	_combat.get_node("%NextSector").pressed.emit()
+	await scene_changed
+	_check(context.sector_id == "crimson_nebula" and context.available("crimson_nebula"), "Colony Results opens Crimson briefing")
+	current_scene.find_child("DeadColony", true, false).pressed.emit()
 	change_scene_to_file(ProjectSettings.get_setting("application/run/main_scene"))
 	await scene_changed
 	current_scene.find_child("CombatRun", true, false).pressed.emit()

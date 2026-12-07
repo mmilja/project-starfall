@@ -80,6 +80,8 @@ func victory_styles(sector_id: String, launch_gear: Dictionary) -> Array:
 			if id in RECOVERIES and FOUNDRY not in profile.owned_styles:
 				earned.append(FOUNDRY)
 				break
+	if sector_id == Catalog.CRIMSON.id and "carbon_circuit" not in profile.owned_styles:
+		earned.append("carbon_circuit")
 	return earned
 
 
