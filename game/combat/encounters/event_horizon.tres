@@ -1,0 +1,219 @@
+[gd_resource type="Resource" script_class="CombatEncounter" format=3]
+[ext_resource type="Script" path="res://combat/encounters/combat_encounter.gd" id="combat_encounter"]
+[ext_resource type="Script" path="res://combat/encounters/wave_clear.gd" id="wave_clear"]
+[ext_resource type="Script" path="res://combat/encounters/wave_definition.gd" id="wave_definition"]
+[ext_resource type="Script" path="res://combat/encounters/enemy_definition.gd" id="enemy_definition"]
+[ext_resource type="Script" path="res://combat/encounters/encounter_reward.gd" id="encounter_reward"]
+[ext_resource type="Script" path="res://combat/encounters/flight_route.gd" id="flight_route"]
+[ext_resource type="Script" path="res://combat/encounters/curve_event.gd" id="curve_event"]
+[ext_resource type="Script" path="res://combat/encounters/spawn_event.gd" id="spawn_event"]
+[ext_resource type="Script" path="res://combat/encounters/rail_pulse.gd" id="rail_pulse"]
+[ext_resource type="Script" path="res://combat/encounters/timed_drop.gd" id="timed_drop"]
+[ext_resource type="PackedScene" path="res://combat/gravity_custodian.tscn" id="boss"]
+[ext_resource type="Texture2D" path="res://art/enemies/rook.png" id="rook_art"]
+[ext_resource type="Texture2D" path="res://art/event_horizon/emitter.svg" id="lens_art"]
+
+[sub_resource type="Resource" id="clear"]
+script = ExtResource("wave_clear")
+id = &"resolved"
+
+[sub_resource type="Resource" id="weapon"]
+script = ExtResource("encounter_reward")
+id = &"weapon"
+kind = 0
+
+[sub_resource type="Resource" id="shield"]
+script = ExtResource("encounter_reward")
+id = &"shield"
+kind = 1
+
+[sub_resource type="Resource" id="rook"]
+script = ExtResource("enemy_definition")
+id = &"rook"
+health = 3
+radius = 22
+behavior = 2
+sprite = ExtResource("rook_art")
+sprite_size = 60
+
+[sub_resource type="Resource" id="lens"]
+script = ExtResource("enemy_definition")
+id = &"lens"
+health = 3
+radius = 22
+behavior = 0
+sprite = ExtResource("lens_art")
+sprite_size = 60
+
+[sub_resource type="Resource" id="left"]
+script = ExtResource("flight_route")
+id = &"left"
+points = PackedVector2Array(216, 520)
+travel_seconds = 8
+exits_on_completion = true
+
+[sub_resource type="Resource" id="right"]
+script = ExtResource("flight_route")
+id = &"right"
+points = PackedVector2Array(504, 520)
+travel_seconds = 8
+exits_on_completion = true
+
+[sub_resource type="Resource" id="rook_pass"]
+script = ExtResource("flight_route")
+id = &"rook_pass"
+points = PackedVector2Array(275, 340)
+travel_seconds = 6
+exits_on_completion = true
+
+[sub_resource type="Resource" id="flyby_rook"]
+script = ExtResource("spawn_event")
+id = &"flyby_rook"
+enemy_id = &"rook"
+route_id = &"rook_pass"
+at_seconds = 0
+attack_at_seconds = 1.6
+
+[sub_resource type="Resource" id="pocket_rook"]
+script = ExtResource("spawn_event")
+id = &"pocket_rook"
+enemy_id = &"rook"
+route_id = &"rook_pass"
+at_seconds = 0
+attack_at_seconds = 1.6
+
+[sub_resource type="Resource" id="west_lens"]
+script = ExtResource("spawn_event")
+id = &"west_lens"
+enemy_id = &"lens"
+route_id = &"left"
+at_seconds = 0
+attack_at_seconds = 1.6
+
+[sub_resource type="Resource" id="east_lens"]
+script = ExtResource("spawn_event")
+id = &"east_lens"
+enemy_id = &"lens"
+route_id = &"right"
+at_seconds = 4
+attack_at_seconds = 1.6
+
+[sub_resource type="Resource" id="rim_a"]
+script = ExtResource("curve_event")
+warning_at = 0
+mirrored = false
+emitter = &""
+
+[sub_resource type="Resource" id="rim_b"]
+script = ExtResource("curve_event")
+warning_at = 3
+mirrored = true
+emitter = &""
+
+[sub_resource type="Resource" id="fly_a"]
+script = ExtResource("curve_event")
+warning_at = 0
+mirrored = true
+emitter = &""
+
+[sub_resource type="Resource" id="fly_b"]
+script = ExtResource("curve_event")
+warning_at = 3
+mirrored = false
+emitter = &""
+
+[sub_resource type="Resource" id="pocket"]
+script = ExtResource("curve_event")
+warning_at = 1
+mirrored = false
+emitter = &""
+
+[sub_resource type="Resource" id="west"]
+script = ExtResource("curve_event")
+warning_at = 1
+mirrored = false
+emitter = &"west_lens"
+
+[sub_resource type="Resource" id="east"]
+script = ExtResource("curve_event")
+warning_at = 5
+mirrored = true
+emitter = &"east_lens"
+
+[sub_resource type="Resource" id="anchor"]
+script = ExtResource("curve_event")
+warning_at = 1
+mirrored = true
+emitter = &""
+
+[sub_resource type="Resource" id="rail"]
+script = ExtResource("rail_pulse")
+left = 400
+right = 680
+escape_x = 360
+warning_seconds = 3.4
+active_seconds = 1.0
+
+[sub_resource type="Resource" id="tier_drop"]
+script = ExtResource("timed_drop")
+at_seconds = 1
+reward_id = &"weapon"
+position = Vector2(360, 700)
+
+[sub_resource type="Resource" id="shield_drop"]
+script = ExtResource("timed_drop")
+at_seconds = 1
+reward_id = &"shield"
+position = Vector2(360, 700)
+
+[sub_resource type="Resource" id="gate_rim"]
+script = ExtResource("wave_definition")
+id = &"gate_rim"
+clear_id = &"resolved"
+curves = Array[ExtResource("curve_event")]([SubResource("rim_a"), SubResource("rim_b")])
+
+[sub_resource type="Resource" id="flyby"]
+script = ExtResource("wave_definition")
+id = &"flyby"
+clear_id = &"resolved"
+curves = Array[ExtResource("curve_event")]([SubResource("fly_a"), SubResource("fly_b")])
+spawns = Array[ExtResource("spawn_event")]([SubResource("flyby_rook")])
+drops = Array[ExtResource("timed_drop")]([SubResource("tier_drop")])
+
+[sub_resource type="Resource" id="lagrange_pocket"]
+script = ExtResource("wave_definition")
+id = &"lagrange_pocket"
+clear_id = &"resolved"
+curves = Array[ExtResource("curve_event")]([SubResource("pocket")])
+spawns = Array[ExtResource("spawn_event")]([SubResource("pocket_rook")])
+drops = Array[ExtResource("timed_drop")]([SubResource("shield_drop")])
+
+[sub_resource type="Resource" id="lens_array"]
+script = ExtResource("wave_definition")
+id = &"lens_array"
+clear_id = &"resolved"
+curves = Array[ExtResource("curve_event")]([SubResource("west"), SubResource("east")])
+spawns = Array[ExtResource("spawn_event")]([SubResource("west_lens"), SubResource("east_lens")])
+
+[sub_resource type="Resource" id="anchor_bridge"]
+script = ExtResource("wave_definition")
+id = &"anchor_bridge"
+clear_id = &"resolved"
+curves = Array[ExtResource("curve_event")]([SubResource("anchor")])
+rails = Array[ExtResource("rail_pulse")]([SubResource("rail")])
+
+[sub_resource type="Resource" id="gravity_custodian"]
+script = ExtResource("wave_definition")
+id = &"gravity_custodian"
+clear_id = &"resolved"
+terminal_encounter = ExtResource("boss")
+
+[resource]
+script = ExtResource("combat_encounter")
+id = &"event_horizon"
+requires_terminal = true
+waves = Array[ExtResource("wave_definition")]([SubResource("gate_rim"), SubResource("flyby"), SubResource("lagrange_pocket"), SubResource("lens_array"), SubResource("anchor_bridge"), SubResource("gravity_custodian")])
+routes = Array[ExtResource("flight_route")]([SubResource("left"), SubResource("right"), SubResource("rook_pass")])
+rewards = Array[ExtResource("encounter_reward")]([SubResource("weapon"), SubResource("shield")])
+enemies = Array[ExtResource("enemy_definition")]([SubResource("rook"), SubResource("lens")])
+clear_conditions = Array[ExtResource("wave_clear")]([SubResource("clear")])

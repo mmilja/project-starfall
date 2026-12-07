@@ -3,6 +3,8 @@ extends Node2D
 const Vanguard = preload("res://prototype/vanguard.gd")
 const RunState = preload("res://combat/run_state.gd")
 signal bolt_launched(origin: Vector2, direction: Vector2)
+signal curve_launched(curve: SortieCurve)
+const SortieCurve = preload("res://combat/encounters/gravity_curve.gd")
 signal salvage_confirmed
 enum Outcome { FIGHTING, DEFEAT, OFFER, VICTORY }
 

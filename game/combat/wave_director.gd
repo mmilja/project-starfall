@@ -83,6 +83,12 @@ var _ambushes := {}
 var _clear: Clear
 
 
+const GravityCurve = preload("res://combat/encounters/gravity_curve.gd")
+signal curve_launched(curve: GravityCurve)
+var warning_curve: GravityCurve
+var _next_curve := 0
+
+
 func _init(encounter: Encounter) -> void:
 	_encounter = encounter
 	_catalog = EncounterCatalog.new(encounter)
@@ -154,6 +160,29 @@ func advance(time: float) -> void:
 			enemy.position = enemy.route.position_at(age)
 
 
+	_step_curves()
+
+
+func _step_curves() -> void:
+	var curves := _encounter.waves[wave_index].curves
+	while _next_curve < curves.size():
+		var event := curves[_next_curve]
+		if not _due(_wave_started_at + event.warning_at):
+			return
+		var enabled := event.emitter.is_empty() or live_enemies.any(
+				func(enemy: LiveEnemy) -> bool: return enemy.spawn.id == event.emitter)
+		if enabled and warning_curve == null:
+			warning_curve = GravityCurve.new(event.mirrored)
+		if not enabled:
+			warning_curve = null
+		if not _due(_wave_started_at + event.warning_at + event.lead):
+			return
+		if warning_curve != null:
+			curve_launched.emit(warning_curve)
+		warning_curve = null
+		_next_curve += 1
+
+
 func damage(enemy: LiveEnemy, amount: int) -> void:
 	if not live_enemies.has(enemy) or enemy.visibility < 1.0 or amount <= 0:
 		return
@@ -209,6 +238,9 @@ func resolve_clear(terminal_destroyed := false) -> void:
 	if _next_spawn < _spawns.size() or not live_enemies.is_empty():
 		return
 
+	var curves := _encounter.waves[wave_index].curves
+	if not curves.is_empty() and not _due(_wave_started_at + curves[-1].warning_at + curves[-1].lead + GravityCurve.DURATION):
+		return
 	var rails := _encounter.waves[wave_index].rails
 	if not rails.is_empty() and not _due(_wave_started_at + rails[-1].ends_at()):
 		return
@@ -226,6 +258,8 @@ func resolve_clear(terminal_destroyed := false) -> void:
 func _begin_wave() -> void:
 	var wave := _encounter.waves[wave_index]
 	sequences.clear()
+	_next_curve = 0
+	warning_curve = null
 	for group in wave.groups:
 		var sequence := Sequence.new()
 		sequence.group = group

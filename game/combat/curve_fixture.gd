@@ -17,9 +17,7 @@ func retry() -> void:
 func _physics_process(delta: float) -> void:
 	super(delta)
 	if run.lives > 0 and run.elapsed_time + RunState.TIME_EPSILON >= launch_at:
-		var bolt := HostileBolt.new(upcoming.position_at(0), Vector2.ZERO, BOLT_RADIUS, true)
-		bolt.curve = upcoming
-		_bolts.append(bolt)
+		_launch_curve(upcoming)
 		upcoming = GravityCurve.new(not upcoming.mirrored)
 		launch_at += INTERVAL
 
@@ -28,9 +26,4 @@ func _draw() -> void:
 	super()
 	if run.lives <= 0 or launch_at - run.elapsed_time > WARNING:
 		return
-	var points := upcoming.preview()
-	draw_polyline(points, CUE, 2.0, true)
-	var lane := points[-1]
-	draw_line(lane + Vector2(-16, -10), lane, CUE, 4.0, true)
-	draw_line(lane, lane + Vector2(16, -10), CUE, 4.0, true)
-	draw_line(lane + Vector2(-16, 5), lane + Vector2(16, 5), CUE, 4.0, true)
+	upcoming.draw_warning(self)

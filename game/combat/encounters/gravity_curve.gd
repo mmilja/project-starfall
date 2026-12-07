@@ -35,3 +35,13 @@ func preview() -> PackedVector2Array:
 	for i in range(91):
 		points.append(position_at(DURATION * i / 90.0))
 	return points
+
+
+func draw_warning(canvas: Node2D) -> void:
+	const CUE := Color("#ffe3a0")
+	var points := preview()
+	canvas.draw_polyline(points, CUE, 2.0, true)
+	var lane := points[-1]
+	canvas.draw_line(lane + Vector2(-16, -10), lane, CUE, 4.0, true)
+	canvas.draw_line(lane, lane + Vector2(16, -10), CUE, 4.0, true)
+	canvas.draw_line(lane + Vector2(-16, 5), lane + Vector2(16, 5), CUE, 4.0, true)

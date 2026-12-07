@@ -122,6 +122,16 @@ func _validate_wave(wave: Wave) -> void:
 		if not is_finite(rail.escape_x) or rail.escape_x < Arena.LEFT_MARKER.x or rail.escape_x > Arena.RIGHT_MARKER.x or (rail.escape_x >= rail.left - Vanguard.CONTACT_RADIUS and rail.escape_x <= rail.right + Vanguard.CONTACT_RADIUS):
 			errors.append("Wave '%s' needs a reachable escape outside the rail." % wave.id)
 	var spawns := _index(wave.spawns, "Spawn in '%s'" % wave.id)
+	var last_launch := 0.0
+	for event in wave.curves:
+		if event == null:
+			errors.append("Wave '%s' has a missing curve." % wave.id)
+			continue
+		if not _valid_time(event.warning_at) or not _valid_time(event.lead) or event.lead <= 0 or event.warning_at < last_launch:
+			errors.append("Wave '%s' needs sequential curve warnings with positive lead." % wave.id)
+		if not event.emitter.is_empty() and not spawns.has(event.emitter):
+			errors.append("Wave '%s' references an unknown curve emitter." % wave.id)
+		last_launch = event.warning_at + event.lead
 	var marked := {}
 	for event in wave.ambushes:
 		if event == null or not spawns.has(event.spawn_id) or marked.has(event.spawn_id):
