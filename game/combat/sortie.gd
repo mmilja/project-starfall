@@ -82,6 +82,7 @@ const NEXT_SECTOR := {
 	SectorCatalog.ORBITAL.id: SectorCatalog.DEAD_COLONY,
 	SectorCatalog.DEAD_COLONY.id: SectorCatalog.CRIMSON,
 	SectorCatalog.CRIMSON.id: SectorCatalog.HIVE,
+	SectorCatalog.HIVE.id: SectorCatalog.HORIZON,
 }
 
 class RelayPod extends ProjectileStream.Shot:
@@ -596,7 +597,7 @@ func _show_damage_feedback() -> void:
 
 
 func _show_shield_feedback() -> void:
-	_fittings.get_node("Utility/Cue").visible = _shield.mode() != ActiveShield.Mode.OFF
+	_fittings.get_node("Utility/Cue").visible = _shield.refund_cue_active() if _shield.flux_equipped else _shield.mode() != ActiveShield.Mode.OFF
 	match _shield.mode():
 		ActiveShield.Mode.REFLECT:
 			_shield_status.text = "Reflecting"

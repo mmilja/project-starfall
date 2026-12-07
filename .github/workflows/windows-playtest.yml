@@ -25,6 +25,7 @@ on:
       - 'tools/combat_run_smoke.gd'
       - 'tools/combat_weapons_smoke.gd'
       - 'tools/combat_shield_smoke.gd'
+      - 'tools/flux_regulator_smoke.gd'
       - 'tools/event_horizon_smoke.gd'
       - 'tools/curve_smoke.gd'
       - 'tools/combat_wave_smoke.gd'
@@ -313,4 +314,17 @@ jobs:
         with:
           name: G02-event-horizon-${{ github.event.pull_request.head.sha || github.sha }}
           path: ${{ runner.temp }}/g02-profile/Godot/app_userdata/Project Starfall/horizon-*.png
+          if-no-files-found: error
+
+      - name: Verify Event Horizon banking and fitted refund on Windows
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'g03-profile'
+          & $env:GODOT_EDITOR --path game --resolution 720x960 --audio-driver Dummy --fixed-fps 60 --script (Resolve-Path tools/flux_regulator_smoke.gd).Path -- --capture
+          if ($LASTEXITCODE -ne 0) { throw "Flux Regulator checks failed" }
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: G03-flux-regulator-${{ github.event.pull_request.head.sha || github.sha }}
+          path: ${{ runner.temp }}/g03-profile/Godot/app_userdata/Project Starfall/g03-*.png
           if-no-files-found: error

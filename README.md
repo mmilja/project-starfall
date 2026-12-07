@@ -44,6 +44,10 @@ Press **R** or choose **Retry** after defeat to start a fresh run. **Movement dr
 
 Bank a Crimson Nebula victory, then select The Hive to fly the five Hive waves and face the Brood Regent. Watch the amber pointer move from the outer assembly to the signal organ. The barrels fire in that order, then the core opens. Destroy the outer assembly to remove the first lane, or break the signal organ to stop all upcoming linked fire. A surviving organ offers one Relay Pod on the results screen. Bank the victory for Heatbloom Titanium. Equip the pod in the Hangar and press X to anchor it ahead of the ship. Its amber ring fills before the three pulses launch.
 
+## Event Horizon
+
+Bank a Hive victory to open Event Horizon. Leave the Gravity Custodian’s field regulator intact and salvage it to unlock the Flux Regulator utility. A successful reflect while holding the shield earns 8 energy on release, up to maximum. Depletion cancels the refund. Regular recharge begins 1.5 seconds after release. Equip it in the Hangar to replay any available sector.
+
 ## Design and prototype
 
 - [Illustrated game design plan](docs/design/Project_Starfall_Illustrated_Game_Design_Plan.pdf) covers the core loop, controls and visual sketches.

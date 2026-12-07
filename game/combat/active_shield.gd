@@ -15,6 +15,10 @@ const LENS_HOLD_SECONDS := 1.5
 const CORE_HOLD_SECONDS := 3.0
 const CORE_RECHARGE_DELAY := 1.5
 
+const FLUX_REFUND := 8.0
+const FLUX_RECHARGE_DELAY := 1.5
+const FLUX_CUE_SECONDS := 0.28
+
 enum Mode { OFF, REFLECT, ABSORB }
 
 const COIL_ABSORB_DRAIN := 15.0
@@ -25,6 +29,9 @@ var _reflection_seconds := REFLECTION_SECONDS
 var _hold_drain := HOLD_DRAIN_PER_SECOND
 var _recharge_delay := RECHARGE_DELAY
 var _run: RunState
+var flux_equipped := false
+var _refund_earned := false
+var _refund_cue_until := 0.0
 var _held := false
 var _armed := false
 var _reflect_until := 0.0
@@ -36,11 +43,14 @@ func _init(run: RunState) -> void:
 
 
 func equip(utility: String) -> void:
+	flux_equipped = utility == "flux_regulator"
 	return_multiplier = 2 if utility == "induction_coil" else 1
 	_extra_absorb_drain = COIL_ABSORB_DRAIN if utility == "induction_coil" else 0.0
 	absorption_cost = 18.0 if utility == "induction_coil" else ABSORPTION_COST
 	_reflection_seconds = LENS_REFLECTION_SECONDS if utility == "reflection_lens" else REFLECTION_SECONDS
 	_recharge_delay = CORE_RECHARGE_DELAY if utility == "warden_shield_core" else RECHARGE_DELAY
+	if flux_equipped:
+		_recharge_delay = FLUX_RECHARGE_DELAY
 	match utility:
 		"reflection_lens":
 			_hold_drain = RunState.MAX_SHIELD_ENERGY / LENS_HOLD_SECONDS
@@ -51,6 +61,8 @@ func equip(utility: String) -> void:
 
 
 func reset(held: bool) -> void:
+	_refund_earned = false
+	_refund_cue_until = 0.0
 	_held = held
 	_armed = false
 	_reflect_until = 0.0
@@ -62,9 +74,14 @@ func set_held(held: bool) -> void:
 		return
 	_held = held
 	if _held:
+		_refund_earned = false
 		_armed = _run.shield_energy > 0.0
 		_reflect_until = _run.elapsed_time + _reflection_seconds
 	else:
+		if _refund_earned and _armed:
+			_run.set_shield_energy(_run.shield_energy + FLUX_REFUND)
+			_refund_cue_until = _run.elapsed_time + FLUX_CUE_SECONDS
+		_refund_earned = false
 		_recharge_at = _run.elapsed_time + _recharge_delay
 
 
@@ -92,9 +109,15 @@ func mode() -> Mode:
 
 func intercept() -> Mode:
 	var current := mode()
-	if current == Mode.ABSORB:
+	if current == Mode.REFLECT and _held and flux_equipped:
+		_refund_earned = true
+	elif current == Mode.ABSORB:
 		_spend(absorption_cost)
 	return current
+
+
+func refund_cue_active() -> bool:
+	return _run.elapsed_time < _refund_cue_until
 
 
 func needs_release() -> bool:

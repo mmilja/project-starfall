@@ -1,6 +1,7 @@
 extends CenterContainer
 
 const ACQUISITION := {
+	"flux_regulator": "Salvage the Gravity Custodian’s intact field regulator.",
 	"relay_pod": "Leave the Brood Regent signal organ intact.",
 	"flare_cannon": "Leave the Veil Frigate emitter intact.",
 	"rail_capacitor": "Recover the wave-two carrier in Dead Colony.",
@@ -8,6 +9,7 @@ const ACQUISITION := {
 }
 
 const EFFECTS := {
+	"flux_regulator": "Reflect and release for 8 energy. Recharge begins after 1.5 seconds.",
 	"relay_pod": "One charge per pod. Anchors ahead, then fires three narrow pulses.",
 	"flare_cannon": "Splits at 224 px. Higher tiers fire faster. Aim off-center at range.",
 	"rail_capacitor": "One charge. Pierces one enemy, stops on a boss.",
