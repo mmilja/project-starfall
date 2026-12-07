@@ -1,0 +1,15 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://combat/brood_regent.gd" id="regent"]
+
+[node name="BroodRegent" type="Node2D"]
+script = ExtResource("regent")
+
+[node name="Results" type="VBoxContainer" parent="."]
+visible = false
+offset_left = 100.0
+offset_top = 480.0
+offset_right = 620.0
+
+[node name="Title" type="Label" parent="Results"]
+horizontal_alignment = 1

@@ -1,5 +1,6 @@
 [gd_resource type="Resource" script_class="CombatEncounter" format=3]
 
+[ext_resource type="PackedScene" path="res://combat/brood_regent.tscn" id="regent"]
 [ext_resource type="Script" path="res://combat/encounters/combat_encounter.gd" id="combat_encounter"]
 [ext_resource type="Script" path="res://combat/encounters/wave_definition.gd" id="wave_definition"]
 [ext_resource type="Script" path="res://combat/encounters/wave_clear.gd" id="wave_clear"]
@@ -458,11 +459,18 @@ clear_id = &"clear"
 spawns = Array[ExtResource("spawn_event")]([SubResource("corridor_signal"), SubResource("corridor_first"), SubResource("corridor_second"), SubResource("guard"), SubResource("heavy")])
 groups = Array[ExtResource("conductor_group")]([SubResource("corridor_order")])
 
+[sub_resource type="Resource" id="regent_wave"]
+script = ExtResource("wave_definition")
+id = &"brood_regent"
+clear_id = &"clear"
+terminal_encounter = ExtResource("regent")
+
 [resource]
+requires_terminal = true
 script = ExtResource("combat_encounter")
 id = &"hive"
 enemies = Array[ExtResource("enemy_definition")]([SubResource("signal_def"), SubResource("escort_def"), SubResource("rook_def"), SubResource("needle_def"), SubResource("relay_def"), SubResource("bastion_def")])
 routes = Array[ExtResource("flight_route")]([SubResource("outer_signal_route"), SubResource("outer_first_route"), SubResource("outer_second_route"), SubResource("left_signal_route"), SubResource("left_first_route"), SubResource("left_second_route"), SubResource("right_signal_route"), SubResource("right_first_route"), SubResource("right_second_route"), SubResource("feeding_signal_route"), SubResource("feeding_first_route"), SubResource("feeding_second_route"), SubResource("center_route"), SubResource("shedding_signal_route"), SubResource("shedding_first_route"), SubResource("shedding_second_route"), SubResource("diver_route"), SubResource("corridor_signal_route"), SubResource("corridor_first_route"), SubResource("corridor_second_route"), SubResource("guard_route"), SubResource("heavy_route")])
 clear_conditions = Array[ExtResource("wave_clear")]([SubResource("clear")])
 rewards = Array[ExtResource("encounter_reward")]([SubResource("weapon"), SubResource("shield")])
-waves = Array[ExtResource("wave_definition")]([SubResource("outer_comb"), SubResource("split_brood"), SubResource("feeding_lane"), SubResource("shedding_chamber"), SubResource("queens_corridor")])
+waves = Array[ExtResource("wave_definition")]([SubResource("outer_comb"), SubResource("split_brood"), SubResource("feeding_lane"), SubResource("shedding_chamber"), SubResource("queens_corridor"), SubResource("regent_wave")])

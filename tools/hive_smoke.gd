@@ -21,7 +21,11 @@ func run_checks() -> void:
 			var ticks := await pilot(scene, disrupt, reduced, not previous.has(disrupt))
 			if previous.has(disrupt):
 				check(ticks == previous[disrupt], "Retry reproduces all five clear ticks")
+			var target := 0 if not disrupt else (1 if previous.has(disrupt) else 2)
+			await fly_regent(scene, target, reduced)
 			previous[disrupt] = ticks
+		check_regent_resolution(scene)
+		check_links(scene)
 		scene.queue_free()
 		await process_frame
 		var until := Time.get_ticks_msec() + 400
@@ -129,3 +133,102 @@ func pilot(scene: Node, disrupt: bool, reduced: bool, capture: bool) -> Array:
 func verify_color(img: Image, point: Vector2i, expected: Color) -> void:
 	var pixel := img.get_pixelv(point)
 	check(Vector3(pixel.r, pixel.g, pixel.b).distance_to(Vector3(expected.r, expected.g, expected.b)) < 0.2, "Rendered cue at %s" % point)
+
+
+func fly_regent(scene: Node, target: int, reduced: bool) -> void:
+	for tick in 130:
+		scene._physics_process(STEP)
+		if scene._terminal != null:
+			break
+	var boss = scene._terminal
+	if boss == null:
+		check(false, "Hive corridor hands off to Regent")
+		return
+	check(boss.name == &"BroodRegent" and scene.fixture_results, "Internal Regent scene")
+	var lanes := []
+	for part in 3:
+		lanes.append(firing_x(scene._ship, boss.target_center(part)))
+	var lives: int = scene.run.lives
+	var fired := []
+	boss.bolt_launched.connect(func(at, _dir): fired.append(at))
+	var marks := {}
+	for tick in 5400:
+		if boss.beat in [boss.Beat.SHOW_FIRST, boss.Beat.SHOW_SECOND, boss.Beat.OPEN] and not marks.has(boss.beat):
+			marks[boss.beat] = true
+			if target == 0 and "--capture" in OS.get_cmdline_user_args():
+				await RenderingServer.frame_post_draw
+				var img := root.get_texture().get_image()
+				var point: Vector2 = boss.target_center(0)
+				var color: Color = boss.CYAN
+				if boss.beat != boss.Beat.OPEN:
+					point = boss.target_center(1 + boss.beat) + Vector2.DOWN * 35
+					color = boss.AMBER
+				verify_color(img, Vector2i(point), color)
+				check(img.save_png("user://hive-regent-%s-%s.png" % [boss.beat, "reduced" if reduced else "full"]) == OK, "Save Regent cue")
+		var aim := target if boss.hp[target] > 0 else 0
+		if fired.size() < 2:
+			# Enter the first barrel's lane during its demonstration, then cross
+			# to the center gap when the second barrel is announced.
+			var dodge_x: float = boss.target_center(1).x if boss.beat == boss.Beat.SHOW_FIRST else 360.0
+			steer(scene._ship, dodge_x, reduced)
+			Input.action_release("primary_fire")
+		else:
+			steer(scene._ship, lanes[aim], reduced)
+			if absf(scene._ship.position.x - lanes[aim]) < 6:
+				Input.action_press("primary_fire")
+			else:
+				Input.action_release("primary_fire")
+		scene._physics_process(STEP)
+		if boss.outcome != boss.Outcome.FIGHTING:
+			break
+	for action in ["primary_fire", "steer_left", "steer_right"]:
+		Input.action_release(action)
+	check(fired.slice(0, 2) == [boss.target_center(1), boss.target_center(2)], "Demonstrated volley order")
+	check(scene.run.lives == lives and boss.core_destroyed(), "Starter clears Regent without losing a life")
+	if not boss.core_destroyed():
+		return
+	check((boss.final_hp[1] == 0) == (target == 1), "Independent outer assembly")
+	if target == 2:
+		check(boss.survivors.is_empty() and scene.get_node("%ResultTitle").text.contains("no boss salvage"), "Lost organ label")
+	else:
+		check(boss.survivors == [2] and boss.results.get_child_count() == 2, "Only organ offers salvage")
+		if boss.results.get_child_count() == 2:
+			boss.results.get_child(1).pressed.emit()
+		boss.confirm_salvage(2)
+		check(scene.run.pending_unlocks == {&"relay_pod": "Relay Pod"} and scene.get_node("%ResultTitle").text.contains("recovered Relay Pod"), "One confirmed fixture recovery")
+	print("Regent target=", target, " reduced=", reduced, " final hp=", boss.final_hp, " lives=", scene.run.lives)
+
+
+func check_regent_resolution(scene: Node) -> void:
+	for stream in 3:
+		var boss := start_wave_six_terminal(scene)
+		boss.beat = boss.Beat.OPEN
+		boss.hp = [1, 4, 1]
+		scene.run.lives = 1
+		var streams := [scene._cannon.pulses, scene._missiles, scene._reflected]
+		for part in [0, 2]:
+			var start: Vector2 = boss.target_center(part) + Vector2.DOWN * (boss.target_radius(part) + 2)
+			streams[(stream + part) % 3].append(scene.ProjectileStream.Shot.new(start, Vector2.UP))
+		scene._launch_terminal_bolt(scene._ship.position + Vector2.UP * 5, Vector2.DOWN)
+		scene._physics_process(STEP)
+		check(scene.run.lives == 0 and boss.final_hp == [0, 4, 0] and boss.outcome == boss.Outcome.VICTORY, "Final organ/core snapshot and last-life victory")
+	var boss := start_wave_six_terminal(scene)
+	scene.run.lives = 1
+	scene._launch_terminal_bolt(scene._ship.position + Vector2.UP * 5, Vector2.DOWN)
+	scene._physics_process(STEP)
+	check(boss.outcome == boss.Outcome.DEFEAT, "Last life with living core")
+
+
+func check_links(scene: Node) -> void:
+	for part in [1, 2]:
+		var boss := start_wave_six_terminal(scene)
+		boss.advance_pattern(1.71)
+		check(scene._bolts.size() == 1, "One bolt before interruption")
+		if scene._bolts.is_empty():
+			return
+		var first = scene._bolts[0]
+		boss.damage_part(part, boss.hp[part])
+		boss.advance_pattern(5.6)
+		check(scene._bolts[0] == first, "Fired bolt survives interruption")
+		var expected := 3 if part == 1 else 1
+		check(scene._bolts.size() == expected, "Remaining and subsequent linked shots")

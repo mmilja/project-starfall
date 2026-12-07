@@ -211,7 +211,7 @@ func sample_foreground(scene: Node, position: Vector2, expected: Color, label: S
 	check(found, "Rendered " + label)
 	check(frame.save_png("user://crimson-%s-%s.png" % [label, "reduced" if reduced else "full"]) == OK, "Save foreground")
 
-func start_frigate(scene: Node) -> Node:
+func start_wave_six_terminal(scene: Node) -> Node:
 	scene.retry()
 	scene._waves.wave_index = 5
 	scene._waves._begin_wave()
@@ -230,7 +230,7 @@ func check_frigate(scene: Node, mouse: bool, reduced: bool, destroy: bool, campa
 				break
 		boss = scene._terminal
 	else:
-		boss = start_frigate(scene)
+		boss = start_wave_six_terminal(scene)
 	check(boss != null and scene._cannon.module_id == "pulse_cannon", "Starter boss fixture")
 	var marked := {}
 	var lanes := {}
@@ -301,7 +301,7 @@ func capture_beacons(boss: Node, reduced: bool) -> void:
 
 func check_final_step(scene: Node) -> void:
 	for stream in 3:
-		var boss := start_frigate(scene)
+		var boss := start_wave_six_terminal(scene)
 		boss.phase = boss.Phase.OPEN
 		boss.hp = [1, 1]
 		scene.run.lives = 1
