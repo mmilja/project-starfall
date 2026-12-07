@@ -1,5 +1,6 @@
 [gd_resource type="Resource" script_class="CombatEncounter" format=3]
 
+[ext_resource type="PackedScene" path="res://combat/veil_frigate.tscn" id="frigate"]
 [ext_resource type="Script" path="res://combat/encounters/combat_encounter.gd" id="combat_encounter"]
 [ext_resource type="Script" path="res://combat/encounters/wave_definition.gd" id="wave_definition"]
 [ext_resource type="Script" path="res://combat/encounters/wave_clear.gd" id="wave_clear"]
@@ -349,11 +350,18 @@ spawns = Array[ExtResource("spawn_event")]([SubResource("beacon_scout"), SubReso
 ambushes = Array[ExtResource("ambush_event")]([SubResource("beacon_scout_mark")])
 drops = Array[ExtResource("timed_drop")]([SubResource("resupply")])
 
+[sub_resource type="Resource" id="frigate_pass"]
+script = ExtResource("wave_definition")
+id = &"veil_frigate"
+terminal_encounter = ExtResource("frigate")
+clear_id = &"all_clear"
+
 [resource]
+requires_terminal = true
 script = ExtResource("combat_encounter")
 id = &"crimson_nebula"
 enemies = Array[ExtResource("enemy_definition")]([SubResource("needle_enemy"), SubResource("rook_enemy"), SubResource("relay_enemy"), SubResource("bastion_enemy"), SubResource("wraith_enemy")])
 routes = Array[ExtResource("flight_route")]([SubResource("inlet_lead_route"), SubResource("inlet_wing_route"), SubResource("signal_rook_route"), SubResource("signal_wing_route"), SubResource("signal_needle_route"), SubResource("signal_scout_route"), SubResource("escort_relay_route"), SubResource("escort_rook_route"), SubResource("crosswind_wraith_route"), SubResource("crosswind_rook_route"), SubResource("beacon_scout_route"), SubResource("beacon_bastion_route")])
 rewards = Array[ExtResource("encounter_reward")]([SubResource("weapon"), SubResource("shield"), SubResource("missile")])
 clear_conditions = Array[ExtResource("wave_clear")]([SubResource("all_clear")])
-waves = Array[ExtResource("wave_definition")]([SubResource("red_inlet"), SubResource("split_signal"), SubResource("escort_blind"), SubResource("crosswind"), SubResource("beacon_approach")])
+waves = Array[ExtResource("wave_definition")]([SubResource("red_inlet"), SubResource("split_signal"), SubResource("escort_blind"), SubResource("crosswind"), SubResource("beacon_approach"), SubResource("frigate_pass")])
