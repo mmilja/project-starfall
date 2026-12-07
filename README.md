@@ -40,6 +40,10 @@ Edit the encounter resource in the Godot Inspector to change enemies, paths, spa
 
 Press **R** or choose **Retry** after defeat to start a fresh run. **Movement drill** returns to the Phase A arena.
 
+## Internal Hive fixture
+
+Run `godot --path game res://combat/hive_fixture.tscn` to fly the five Hive waves and face the Brood Regent. Watch the amber pointer move from the outer assembly to the signal organ. The barrels fire in that order, then the core opens. Destroy the outer assembly to remove the first lane, or break the signal organ to stop all upcoming linked fire. A surviving organ offers one Relay Pod on the fixture result screen.
+
 ## Design and prototype
 
 - [Illustrated game design plan](docs/design/Project_Starfall_Illustrated_Game_Design_Plan.pdf) covers the core loop, controls and visual sketches.
