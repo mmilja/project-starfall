@@ -8,6 +8,9 @@ const Rail = preload("res://combat/encounters/rail_pulse.gd")
 
 const Drop = preload("res://combat/encounters/timed_drop.gd")
 
+const Ambush = preload("res://combat/encounters/ambush_event.gd")
+
+@export var ambushes: Array[Ambush] = []
 @export var drops: Array[Drop] = []
 @export var rails: Array[Rail] = []
 @export var terminal_encounter: PackedScene

@@ -23,6 +23,16 @@ signal dive_contact
 
 func advance(enemies: Array[WaveDirector.LiveEnemy], time: float, ship_from: Vector2, ship_to: Vector2) -> void:
 	for enemy in enemies:
+		var contact_start := 0.0
+		if enemy.ambush != null:
+			var previous_time := enemy.last_threat_at
+			if time <= previous_time:
+				continue
+			enemy.last_threat_at = time
+			var eligible_at := enemy.started_at + enemy.ambush.first_attack
+			if enemy.visibility < 1.0 or time <= enemy.first_visible_at or time < eligible_at:
+				continue
+			contact_start = clampf(inverse_lerp(previous_time, time, eligible_at), 0.0, 1.0)
 		match enemy.definition.behavior:
 			Enemy.Behavior.ROOK:
 				if time + RunState.TIME_EPSILON >= enemy.next_attack_at:
@@ -34,8 +44,9 @@ func advance(enemies: Array[WaveDirector.LiveEnemy], time: float, ship_from: Vec
 				var diving := time >= enemy.next_attack_at and time <= enemy.next_attack_at + enemy.spawn.dive_seconds
 				if not enemy.dive_contact and (sweeping or diving):
 					var radius := Vanguard.CONTACT_RADIUS + enemy.radius
-					var closest := Geometry2D.get_closest_point_to_segment(Vector2.ZERO,
-							enemy.previous_position - ship_from, enemy.position - ship_to)
+					var end := enemy.position - ship_to
+					var start := (enemy.previous_position - ship_from).lerp(end, contact_start)
+					var closest := Geometry2D.get_closest_point_to_segment(Vector2.ZERO, start, end)
 					if closest.length_squared() <= radius * radius:
 						enemy.dive_contact = true
 						dive_contact.emit()
@@ -52,6 +63,8 @@ func draw(canvas: Node2D, enemies: Array[WaveDirector.LiveEnemy], time: float, f
 		if enemy.definition.behavior == Enemy.Behavior.WRAITH:
 			if sweep_warning_active(enemy):
 				var from_left := enemy.route.points[0].x < 0.0
+				if enemy.ambush != null:
+					from_left = enemy.ambush.side == AmbushEvent.Side.LEFT
 				var direction := Vector2.RIGHT if from_left else Vector2.LEFT
 				var edge := Vector2(0.0 if from_left else Arena.FIELD_SIZE.x, enemy.position.y)
 				var tip := edge + direction * 40.0
@@ -87,6 +100,8 @@ func draw_heavy_warning(canvas: Node2D, origin: Vector2, field_bottom: float) ->
 func _draw_dive_warning(canvas: Node2D, enemy: WaveDirector.LiveEnemy) -> void:
 	const SEGMENTS := 12
 	var attack_start := enemy.spawn.attack_at_seconds
+	if enemy.ambush != null:
+		attack_start = enemy.ambush.first_attack - enemy.ambush.reveal_start
 	var previous := enemy.route.position_at(attack_start)
 	for index in range(1, SEGMENTS + 1):
 		var route_time := attack_start + enemy.spawn.dive_seconds * index / SEGMENTS

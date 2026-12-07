@@ -354,6 +354,8 @@ func _launch_missiles() -> void:
 					missile.part = part
 		else:
 			for enemy in _waves.live_enemies:
+				if enemy.visibility < 1.0:
+					continue
 				var aim := forward.dot(muzzle.origin.direction_to(enemy.position))
 				if aim > alignment:
 					alignment = aim
@@ -372,7 +374,7 @@ func _advance_rail(travel: float, bounds: Rect2) -> void:
 		var boss_hit := _terminal.first_contact(shot.position, end) if _terminal else Vector2(-1, INF)
 		var contacts: Array[Array] = []
 		for enemy in _waves.live_enemies:
-			if enemy.serial == shot.pierced_serial:
+			if enemy.visibility < 1.0 or enemy.serial == shot.pierced_serial:
 				continue
 			var start := shot.position - enemy.previous_position
 			var fraction := 0.0 if start.length_squared() <= enemy.radius ** 2 else Geometry2D.segment_intersects_circle(start, end - enemy.position, Vector2.ZERO, enemy.radius)
@@ -563,7 +565,8 @@ func _draw() -> void:
 		draw_rect(lane.grow(-1.0), BOLT_COLOR, false, 2.0)
 	if run.lives > 0 and fixture_hazards and not _heavy_launched and run.elapsed_time >= HEAVY_LAUNCH_TIME - HEAVY_WARNING_SECONDS:
 		_threats.draw_heavy_warning(self, HEAVY_ORIGIN, get_viewport_rect().end.y)
-	if run.lives > 0 and not fixture_hazards:
+	var draw_threats := run.lives > 0 and not fixture_hazards
+	if draw_threats and not _waves.has_ambushes():
 		_threats.draw(self, _waves.live_enemies, run.elapsed_time, get_viewport_rect().end.y)
 	var shield_mode := _shield.mode()
 	if shield_mode != ActiveShield.Mode.OFF:
@@ -572,6 +575,10 @@ func _draw() -> void:
 		draw_circle(center, ActiveShield.RADIUS, Color(color, 0.14), true, -1.0, true)
 		draw_circle(center, ActiveShield.RADIUS, color, false, 2.5, true)
 	_range.draw(self)
+	if draw_threats and _waves.has_ambushes():
+		_draw_ambush_fog()
+		_threats.draw(self, _waves.live_enemies, run.elapsed_time, get_viewport_rect().end.y)
+		_draw_ambush_markers()
 	_cannon.draw(self)
 	for missile in _missiles:
 		draw_line(missile.position - missile.direction * 16.0, missile.position, MISSILE_COLOR, 4.0, true)
@@ -586,3 +593,20 @@ func _draw() -> void:
 				bolt.position + Vector2.UP * edge, bolt.position + Vector2.RIGHT * edge,
 				bolt.position + Vector2.DOWN * edge, bolt.position + Vector2.LEFT * edge,
 			]), EnemyThreats.HEAVY_COLOR)
+
+
+func _draw_ambush_fog() -> void:
+	for enemy in _waves.live_enemies:
+		if enemy.ambush != null and enemy.visibility < 1.0:
+			draw_circle(enemy.position, maxf(enemy.radius, enemy.definition.sprite_size) + 8.0,
+					Color(Color("432448"), 1.0 - enemy.visibility), true, -1.0, true)
+
+
+func _draw_ambush_markers() -> void:
+	for enemy in _waves.live_enemies:
+		if enemy.ambush == null or enemy.visibility >= 1.0:
+			continue
+		var left := enemy.ambush.side == AmbushEvent.Side.LEFT
+		var edge := Vector2(6 if left else get_viewport_rect().end.x - 6, enemy.position.y)
+		var tip := edge + Vector2(30 if left else -30, 0)
+		draw_polyline(PackedVector2Array([edge + Vector2.UP * 12, tip, edge + Vector2.DOWN * 12]), Color("ffcf81"), 5.0, true)

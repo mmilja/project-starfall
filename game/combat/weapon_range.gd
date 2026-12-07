@@ -42,6 +42,8 @@ func reset() -> void:
 
 func hit_target(from: Vector2, to: Vector2, damage: int) -> bool:
 	for enemy in _director.live_enemies:
+		if enemy.visibility < 1.0:
+			continue
 		var closest := Geometry2D.get_closest_point_to_segment(Vector2.ZERO,
 				from - enemy.previous_position, to - enemy.position)
 		if closest.length_squared() <= enemy.radius * enemy.radius:
@@ -72,13 +74,16 @@ func _add_pickup(kind: RunState.Pickup, position: Vector2) -> void:
 
 func draw(canvas: Node2D) -> void:
 	for enemy in _director.live_enemies:
+		if enemy.visibility < 1.0:
+			continue
 		var relay := _director.protecting_relay(enemy)
 		if relay != null:
 			canvas.draw_line(relay.position, enemy.position, RELAY_COLOR, 2.0, true)
 			var ring := maxf(enemy.radius, enemy.definition.sprite_size * 0.5)
 			canvas.draw_circle(enemy.position, ring, RELAY_COLOR, false, 2.0, true)
 	for enemy in _director.live_enemies:
-		_draw_enemy(canvas, enemy)
+		if enemy.visibility > 0.0:
+			_draw_enemy(canvas, enemy)
 	for pickup in _pickups:
 		var color: Color = PICKUP_COLORS[pickup.kind]
 		canvas.draw_circle(pickup.position, PICKUP_RADIUS, Color("223141"), true, -1.0, true)
