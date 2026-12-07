@@ -1,11 +1,13 @@
 extends CenterContainer
 
 const ACQUISITION := {
+	"flare_cannon": "Leave the Veil Frigate emitter intact.",
 	"rail_capacitor": "Recover the wave-two carrier in Dead Colony.",
 	"induction_coil": "Salvage the intact Foundry Sentinel coil.",
 }
 
 const EFFECTS := {
+	"flare_cannon": "Splits at 224 px. Higher tiers fire faster. Aim off-center at range.",
 	"rail_capacitor": "One charge. Pierces one enemy, stops on a boss.",
 	"induction_coil": "Standard reflect timing. Stronger returns, costlier absorbs.",
 	"pulse_cannon": "Fast, straight pulses. Power-ups add firing lanes.",
@@ -21,14 +23,20 @@ const EFFECTS := {
 
 
 const HINTS := {
+	"carbon_circuit": "Bank a Crimson Nebula victory.",
 	"ceramic_patrol": "Bank an Orbital Defense victory.",
 	"foundry_fleet": "Win Orbital Defense with an owned recovered module fitted at launch.",
 }
+const Cannon := preload("res://shared/pulse_cannon.gd")
+var pattern := Control.new()
 var preview_style := ""
 
 
 func _ready() -> void:
 	preview_style = LocalProfile.profile.equipped_style
+	pattern.custom_minimum_size = Vector2(200, 68)
+	$Content/Preview.add_child(pattern)
+	pattern.draw.connect(_draw_flare_preview)
 	for style: String in LocalProfile.STYLES:
 		var locked := " (locked)" if style not in LocalProfile.profile.owned_styles else ""
 		$Content/Appearance/Styles.add_item(style.capitalize() + locked)
@@ -74,7 +82,26 @@ func _ready() -> void:
 	$Content/TitleButton.pressed.connect(func(): get_tree().change_scene_to_file("res://ui/title.tscn"))
 
 
+func _draw_flare_preview() -> void:
+	var tier: int = $Content/Preview/Tier.selected
+	var origin := Vector2(8, 34)
+	var scale_factor := 0.28
+	var fork := origin + Vector2.RIGHT * Cannon.FLARE_DISTANCE * scale_factor
+	var gap: float = Cannon.SPEED * Cannon.FLARE_INTERVALS[tier] * scale_factor
+	for index in range(ceili(180 / gap)):
+		var distance := (index + 0.5) * gap
+		if distance <= fork.x - origin.x:
+			pattern.draw_line(origin + Vector2.RIGHT * (distance - 4), origin + Vector2.RIGHT * distance, Cannon.COLOR, 3)
+		else:
+			for angle: float in [-Cannon.FLARE_ANGLE, Cannon.FLARE_ANGLE]:
+				var direction := Vector2.RIGHT.rotated(angle)
+				var tip := fork + direction * (distance - (fork.x - origin.x))
+				pattern.draw_line(tip - direction * 4, tip, Cannon.COLOR, 3)
+
+
 func _preview(index: int) -> void:
+	pattern.visible = LocalProfile.profile.equipment.primary == "flare_cannon"
+	pattern.queue_redraw()
 	$Content/Preview/Frame/Fittings.fit(preview_style, LocalProfile.resolved_equipment(LocalProfile.profile), index + 1)
 
 

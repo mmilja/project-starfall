@@ -111,7 +111,7 @@ func _sector_menu() -> void:
 		if id != entry.id:
 			_button(store.catalog.sectors[id].display_name, _select_sector.bind(id))
 	if not available:
-		briefing.text += "\nClear Orbital Defense to unlock."
+		briefing.text += "\nClear %s to unlock." % store.catalog.sectors[entry.prerequisites[0]].display_name
 	var launch := _button("Launch sortie", context.launch.bind(entry.id))
 	launch.disabled = not available
 	var hangar := _button("Hangar", context.open_hangar.bind(context.SELECTOR))

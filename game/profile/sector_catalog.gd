@@ -18,11 +18,19 @@ const DEAD_COLONY := {
 	"prerequisites": [DEFAULT_ID],
 }
 
+const CRIMSON := {
+	"id": "crimson_nebula",
+	"display_name": "Crimson Nebula",
+	"briefing": "Track the marked exits and intercept the Veil Frigate.",
+	"encounter": preload("res://combat/encounters/crimson_nebula.tres"),
+	"prerequisites": ["dead_colony"],
+}
+
 var sectors := {}
 var errors := PackedStringArray()
 
 
-func _init(entries: Array = [ORBITAL, DEAD_COLONY]) -> void:
+func _init(entries: Array = [ORBITAL, DEAD_COLONY, CRIMSON]) -> void:
 	for entry: Dictionary in entries:
 		var id: String = entry.id
 		if id.is_empty() or not id.is_valid_ascii_identifier() or sectors.has(id):

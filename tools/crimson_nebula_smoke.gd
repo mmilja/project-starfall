@@ -43,6 +43,15 @@ func run_checks() -> void:
 	root.size = Vector2i(720, 960)
 	var store := root.get_node("LocalProfile")
 	store.profile = store.fresh_profile()
+	if "--campaign" in OS.get_cmdline_user_args():
+		await check_campaign(store)
+		current_scene.queue_free()
+		await process_frame
+		var drain_until := Time.get_ticks_msec() + 400
+		while Time.get_ticks_msec() < drain_until:
+			await process_frame
+		quit(int(failures > 0))
+		return
 	for reduced in [false, true]:
 		store.profile.settings["Reduced flash"] = reduced
 		store.profile.settings["Reduced shake"] = reduced
@@ -212,8 +221,16 @@ func start_frigate(scene: Node) -> Node:
 			break
 	return scene._terminal
 
-func check_frigate(scene: Node, mouse: bool, reduced: bool, destroy: bool) -> void:
-	var boss := start_frigate(scene)
+func check_frigate(scene: Node, mouse: bool, reduced: bool, destroy: bool, campaign := false) -> void:
+	var boss: Node
+	if campaign:
+		for tick in 130:
+			scene._physics_process(STEP)
+			if scene._terminal != null:
+				break
+		boss = scene._terminal
+	else:
+		boss = start_frigate(scene)
 	check(boss != null and scene._cannon.module_id == "pulse_cannon", "Starter boss fixture")
 	var marked := {}
 	var lanes := {}
@@ -295,3 +312,106 @@ func check_final_step(scene: Node) -> void:
 		scene._launch_terminal_bolt(scene._ship.position + Vector2.UP * 5, Vector2.DOWN)
 		scene._physics_process(STEP)
 		check(scene.run.lives == 0 and boss.final_hp == [0, 0] and boss.outcome == boss.Outcome.VICTORY, "Same-step deaths and last-life victory across streams")
+
+func check_campaign(store: Node) -> void:
+	check_flare_geometry()
+	var context := root.get_node("LaunchContext")
+	store.save_path = "user://e04-%d.save" % OS.get_process_id()
+	var rewards: Dictionary[StringName, String] = {}
+	check(not context.available("crimson_nebula"), "Fresh Crimson lock")
+	check(store.bank_victory("orbital_defense", rewards, 100) == OK and not context.available("crimson_nebula"), "Orbital alone keeps Crimson locked")
+	check(store.bank_victory("dead_colony", rewards, 200) == OK, "Bank predecessor")
+	for destroy in [true, false]:
+		store.profile = store.fresh_profile()
+		check(store.load_profile() == OK and context.available("crimson_nebula"), "Existing Colony record unlocks Crimson")
+		change_scene_to_file(ProjectSettings.get_setting("application/run/main_scene"))
+		await scene_changed
+		current_scene.find_child("CombatRun", true, false).pressed.emit()
+		await scene_changed
+		if context.sector_id != "crimson_nebula":
+			current_scene.find_child("CrimsonNebula", true, false).pressed.emit()
+		current_scene.find_child("LaunchSortie", true, false).pressed.emit()
+		await scene_changed
+		var scene := current_scene
+		check(scene.sector_id == "crimson_nebula" and not scene.fixture_results and scene._visual_gear == store.STARTERS, "Public starter sortie")
+		scene.set_physics_process(false)
+		scene._ship.set_physics_process(false)
+		await fly(scene, destroy, false, false)
+		var path: String = store.save_path
+		if destroy:
+			store.save_path = path + "/missing"
+		await check_frigate(scene, destroy, false, destroy, true)
+		if destroy:
+			check(scene.get_node("%SaveRetry").visible and "carbon_circuit" not in store.profile.owned_styles, "Failed banking preserves pending rewards")
+			store.save_path = path
+			scene.get_node("%SaveRetry").pressed.emit()
+			check("Carbon Circuit" in scene._final_score.text, "First award on Results")
+		if not destroy:
+			check("Carbon Circuit" not in scene._final_score.text, "Repeat clear omits previously awarded style")
+		check(store.load_profile() == OK and store.profile.owned_styles.count("carbon_circuit") == 1, "Single persisted style")
+		check(("flare_cannon" in store.profile.owned_modules) == (not destroy), "Salvage follows emitter")
+		check(store.profile.sector_records.size() == 3, "All three records retained")
+	current_scene.get_node("%SectorSelect").pressed.emit()
+	await scene_changed
+	current_scene.find_child("OrbitalDefense", true, false).pressed.emit()
+	current_scene.find_child("Hangar", true, false).pressed.emit()
+	await scene_changed
+	current_scene.get_node("Content/View").button_pressed = true
+	var styles: ItemList = current_scene.get_node("Content/Appearance/Styles")
+	var carbon: int = store.STYLES.find("carbon_circuit")
+	styles.select(carbon)
+	styles.item_selected.emit(carbon)
+	current_scene.get_node("Content/Appearance/Equip").pressed.emit()
+	current_scene.get_node("Content/View").button_pressed = false
+	var choice := current_scene.find_child("flare_cannon", true, false) as CheckBox
+	choice.button_pressed = true
+	choice.pressed.emit()
+	check(current_scene.pattern.visible, "Fitted flare pattern preview")
+	if "--capture" in OS.get_cmdline_user_args():
+		await RenderingServer.frame_post_draw
+		check(root.get_texture().get_image().save_png("user://e04-preview.png") == OK, "Capture flare preview")
+	current_scene.get_node("Content/Launch").pressed.emit()
+	await scene_changed
+	var earlier := current_scene
+	earlier.set_physics_process(false)
+	Input.action_press("primary_fire")
+	for tick in 25:
+		earlier._physics_process(STEP)
+	Input.action_release("primary_fire")
+	check(earlier.sector_id == "orbital_defense" and earlier._cannon.module_id == "flare_cannon" and earlier._launch_style == "carbon_circuit", "Replay earlier sector")
+	var children := 0
+	for shot in earlier._cannon.pulses:
+		if shot.split_remaining < 0:
+			children += 1
+	check(children == 2, "First volley split in earlier sector")
+	if "--capture" in OS.get_cmdline_user_args():
+		await RenderingServer.frame_post_draw
+		check(root.get_texture().get_image().save_png("user://e04-replay.png") == OK, "Capture flare replay")
+
+func check_flare_geometry() -> void:
+	var cannon := preload("res://shared/pulse_cannon.gd").new()
+	cannon.module_id = "flare_cannon"
+	var boss := preload("res://combat/veil_frigate.gd").new()
+	boss.phase = boss.Phase.OPEN
+	var bounds := Rect2(-1000, -1000, 3000, 3000)
+	for tier in [1, 2, 3, 2, 1]:
+		for part in 2:
+			cannon.reset()
+			boss.hp = [24, 6]
+			var target: Vector2 = boss.target_center(part)
+			var direction := Vector2.UP.rotated(cannon.FLARE_ANGLE)
+			var fork := target - direction * 240
+			var muzzle := Transform2D(0, fork + Vector2.DOWN * cannon.FLARE_DISTANCE)
+			Input.action_press("primary_fire")
+			cannon.advance(0.01, muzzle, bounds, boss.hit_target, tier)
+			Input.action_release("primary_fire")
+			check(cannon.pulses.size() == 1 and is_equal_approx(cannon._cooldown + 0.01, cannon.FLARE_INTERVALS[tier - 1]), "Central bolt and tier cadence")
+			cannon.advance((cannon.FLARE_DISTANCE - 9) / cannon.SPEED, muzzle, bounds, boss.hit_target, tier)
+			check(cannon.pulses.size() == 1 and cannon.pulses[0].position.is_equal_approx(fork + Vector2.DOWN), "One pixel before fork")
+			cannon.advance(11 / cannon.SPEED, muzzle, bounds, boss.hit_target, tier)
+			check(cannon.pulses.size() == 2 and cannon.pulses[1].position.is_equal_approx(fork + direction * 10), "Exact split with overshoot")
+			cannon.advance(250 / cannon.SPEED, muzzle, bounds, boss.hit_target, tier)
+			check(cannon.pulses.size() == 1 and boss.hp == ([23, 6] if part == 0 else [24, 5]), "Only intended boss region hit")
+			cannon.advance(300 / cannon.SPEED, muzzle, bounds, boss.hit_target, tier)
+			check(cannon.pulses.size() == 1, "No recursive split")
+	boss.free()

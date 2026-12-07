@@ -5,6 +5,9 @@ signal fired
 const ProjectileStream = preload("res://shared/projectile_stream.gd")
 const PRIMARY_FIRE := &"primary_fire"
 const INTERVAL := 1.0 / 8.0
+const FLARE_DISTANCE := 224.0
+const FLARE_ANGLE := PI / 12
+const FLARE_INTERVALS := [0.25, 0.20, 0.15]
 const SPEED := 800.0
 const VOLLEY_SPACING := 10.0
 const TRAIL_LENGTH := 12.0
@@ -43,6 +46,8 @@ func _update_fire_input(delta: float, muzzle: Transform2D, tier: int) -> void:
 		if _cooldown <= 0.0:
 			var spread := module_id == "plasma_spreader"
 			var count := tier + 2 if spread else tier
+			if module_id == "flare_cannon":
+				count = 1
 			for index in range(count):
 				var lane := index - (count - 1) * 0.5
 				var offset := lane * VOLLEY_SPACING
@@ -52,9 +57,16 @@ func _update_fire_input(delta: float, muzzle: Transform2D, tier: int) -> void:
 				var direction := -muzzle.y.normalized()
 				if spread:
 					direction = direction.rotated(deg_to_rad(lane * 12.0))
-				pulses.append(ProjectileStream.Shot.new(origin, direction))
+				var shot := ProjectileStream.Shot.new(origin, direction)
+				if module_id == "flare_cannon":
+					shot.split_remaining = FLARE_DISTANCE
+					shot.split_angle = FLARE_ANGLE
+				pulses.append(shot)
 			fired.emit()
-			_cooldown += INTERVAL if module_id == "pulse_cannon" else INTERVAL * 2.0
+			if module_id == "flare_cannon":
+				_cooldown += FLARE_INTERVALS[tier - 1]
+			else:
+				_cooldown += INTERVAL if module_id == "pulse_cannon" else INTERVAL * 2.0
 		_cooldown -= delta
 	else:
 		_cooldown = maxf(_cooldown - delta, 0.0)

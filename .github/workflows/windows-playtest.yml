@@ -5,7 +5,7 @@ on:
     paths:
       - '.github/workflows/windows-playtest.yml'
       - 'game/**'
-      - 'docs/prototype/Phase-D-run-sheet.md'
+      - 'docs/prototype/Phase-E-run-sheet.md'
       - 'tools/check_windows_candidate.py'
       - 'tools/package_windows.py'
       - 'tools/local_profile_smoke.gd'
@@ -69,7 +69,7 @@ jobs:
         shell: pwsh
         run: |
           $commit = git rev-parse HEAD
-          python tools/check_windows_candidate.py "builds/ProjectStarfall-Phase-D-$commit-Windows-x86_64.zip" $commit
+          python tools/check_windows_candidate.py "builds/ProjectStarfall-Phase-E-$commit-Windows-x86_64.zip" $commit
           if ($LASTEXITCODE -ne 0) { throw "Exported candidate verification failed" }
 
       - name: Compare all six movement conditions on Windows
@@ -152,7 +152,7 @@ jobs:
           $frames = Join-Path $env:APPDATA 'Godot/app_userdata/Project Starfall'
           $destination = New-Item -ItemType Directory -Path (Join-Path $env:RUNNER_TEMP 'd04-appearance')
           Copy-Item (Join-Path $frames "warden-warning.png") -Destination $destination -ErrorAction Stop
-          foreach ($style in 'orbital_standard', 'ceramic_patrol', 'foundry_fleet') {
+          foreach ($style in 'orbital_standard', 'ceramic_patrol', 'foundry_fleet', 'carbon_circuit') {
             foreach ($mode in 'full', 'reduced') {
               Copy-Item (Join-Path $frames "wave-nine-$style-$mode.png") -Destination $destination -ErrorAction Stop
             }
@@ -189,6 +189,19 @@ jobs:
           path: ${{ runner.temp }}/e01-profile/Godot/app_userdata/Project Starfall/ambush-*.png
           if-no-files-found: error
 
+      - name: Verify and render the Crimson campaign and fitted replay
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'e04-profile'
+          & $env:GODOT_EDITOR --path game --audio-driver Dummy --fixed-fps 60 --script (Resolve-Path tools/crimson_nebula_smoke.gd).Path -- --campaign --capture
+          if ($LASTEXITCODE -ne 0) { throw "Crimson campaign failed" }
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: E04-flare-${{ github.event.pull_request.head.sha || github.sha }}
+          path: ${{ runner.temp }}/e04-profile/Godot/app_userdata/Project Starfall/e04-*.png
+          if-no-files-found: error
+
       - name: Verify Crimson waves and Veil Frigate outcomes on Windows
         shell: pwsh
         run: |
@@ -216,7 +229,7 @@ jobs:
           path: ${{ runner.temp }}/d05-profile/Godot/app_userdata/Project Starfall/*.png
           if-no-files-found: error
 
-      - name: Upload all six combat-scale appearance captures
+      - name: Upload combat-scale appearance captures
         uses: actions/upload-artifact@v4
         with:
           name: Phase-D-orbital-warnings-and-fittings-${{ github.event.pull_request.head.sha || github.sha }}
@@ -225,6 +238,6 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: ProjectStarfall-Phase-D-${{ github.event.pull_request.head.sha || github.sha }}-Windows-x86_64
-          path: builds/ProjectStarfall-Phase-D-${{ github.event.pull_request.head.sha || github.sha }}-Windows-x86_64.zip
+          name: ProjectStarfall-Phase-E-${{ github.event.pull_request.head.sha || github.sha }}-Windows-x86_64
+          path: builds/ProjectStarfall-Phase-E-${{ github.event.pull_request.head.sha || github.sha }}-Windows-x86_64.zip
           if-no-files-found: error
