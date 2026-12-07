@@ -136,8 +136,12 @@ func _ready() -> void:
 		fog.centered = false
 		fog.z_index = -1
 		add_child(fog)
+	if sector_id == &"event_horizon":
+		$Backdrop/Planet.texture = preload("res://art/event_horizon/field.svg")
+		$Backdrop/Planet.modulate = Color.WHITE
 	$Music.play()
 	_waves = WaveDirector.new(encounter)
+	_waves.curve_launched.connect(_launch_curve)
 	_range = WeaponRange.new(run, _waves)
 	_return_button.pressed.connect(_return_to_drill)
 	if not _waves.validation_errors.is_empty():
@@ -257,6 +261,7 @@ func _physics_process(delta: float) -> void:
 	if _waves.terminal_scene() != null and _terminal == null and run.elapsed_time >= _waves._wave_started_at + TERMINAL_WARNING_SECONDS:
 		_terminal = _waves.terminal_scene().instantiate()
 		_terminal.bolt_launched.connect(_launch_terminal_bolt)
+		_terminal.curve_launched.connect(_launch_curve)
 		_terminal.ship = _ship
 		_terminal.run = run
 		add_child(_terminal)
@@ -463,6 +468,12 @@ func _launch_due_bolts() -> void:
 		_heavy_launched = true
 
 
+func _launch_curve(curve: GravityCurve) -> void:
+	var bolt := HostileBolt.new(curve.position_at(0), Vector2.ZERO, BOLT_RADIUS, true)
+	bolt.curve = curve
+	_bolts.append(bolt)
+
+
 func _launch_terminal_bolt(origin: Vector2, direction: Vector2) -> void:
 	_bolts.append(HostileBolt.new(origin, direction * BOLT_SPEED, BOLT_RADIUS, true))
 
@@ -544,6 +555,8 @@ func _show_wave(index: int, total: int) -> void:
 	if _waves.terminal_scene() != null:
 		$Warning.play()
 		_wave_label.text = "Wave %d / %d   Warning: %s inbound" % [index + 1, total, String(encounter.waves[index].id).capitalize()]
+	elif index < total and sector_id == &"event_horizon":
+		_wave_label.text = "Wave %d / %d   %s" % [index + 1, total, String(encounter.waves[index].id).capitalize()]
 	elif index < total:
 		_wave_label.text = "Wave %d / %d" % [index + 1, total]
 	else:
@@ -627,6 +640,10 @@ func _draw() -> void:
 		var rail := _waves.current_rail()
 		if rail != null:
 			rail.draw(self, get_viewport_rect().end.y, _waves.rail_active(rail))
+			if sector_id == &"event_horizon":
+				draw_texture(preload("res://art/event_horizon/gap.svg"), Vector2(rail.escape_x - 30, 794))
+	if _waves != null and run.lives > 0 and _waves.warning_curve != null:
+		_waves.warning_curve.draw_warning(self)
 	if run.lives > 0 and fixture_hazards and run.elapsed_time >= _next_burst_at - WARNING_SECONDS:
 		var width: float = 2.0 * (BOLT_X_OFFSETS.back() + BOLT_RADIUS)
 		var lane := Rect2(BURST_ORIGIN.x - width * 0.5, BURST_ORIGIN.y,

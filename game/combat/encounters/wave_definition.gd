@@ -12,6 +12,9 @@ const Ambush = preload("res://combat/encounters/ambush_event.gd")
 
 const Group = preload("res://combat/encounters/conductor_group.gd")
 
+const CurveEvent = preload("res://combat/encounters/curve_event.gd")
+@export var curves: Array[CurveEvent] = []
+
 @export var groups: Array[Group] = []
 @export var ambushes: Array[Ambush] = []
 @export var drops: Array[Drop] = []

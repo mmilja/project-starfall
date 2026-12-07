@@ -25,6 +25,7 @@ on:
       - 'tools/combat_run_smoke.gd'
       - 'tools/combat_weapons_smoke.gd'
       - 'tools/combat_shield_smoke.gd'
+      - 'tools/event_horizon_smoke.gd'
       - 'tools/curve_smoke.gd'
       - 'tools/combat_wave_smoke.gd'
       - 'tools/combat_opening_waves_smoke.gd'
@@ -299,4 +300,17 @@ jobs:
         with:
           name: ProjectStarfall-Phase-F-${{ github.event.pull_request.head.sha || github.sha }}-Windows-x86_64
           path: builds/ProjectStarfall-Phase-F-${{ github.event.pull_request.head.sha || github.sha }}-Windows-x86_64.zip
+          if-no-files-found: error
+
+      - name: Fly and capture internal Event Horizon on Windows
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'g02-profile'
+          & $env:GODOT_EDITOR --path game --resolution 720x960 --audio-driver Dummy --fixed-fps 60 --script (Resolve-Path tools/event_horizon_smoke.gd).Path -- --capture
+          if ($LASTEXITCODE -ne 0) { throw "Event Horizon flight failed" }
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: G02-event-horizon-${{ github.event.pull_request.head.sha || github.sha }}
+          path: ${{ runner.temp }}/g02-profile/Godot/app_userdata/Project Starfall/horizon-*.png
           if-no-files-found: error
