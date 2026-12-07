@@ -556,7 +556,10 @@ func _show_wave(index: int, total: int) -> void:
 	if _waves.terminal_scene() != null:
 		$Warning.play()
 		_wave_label.text = "Wave %d / %d   Warning: %s inbound" % [index + 1, total, String(encounter.waves[index].id).capitalize()]
-	elif index < total and sector_id == &"event_horizon":
+	elif fixture_results and encounter.id == &"final_armada" and index == total:
+		$Warning.play()
+		_wave_label.text = "Warning: flagship inbound"
+	elif index < total and (sector_id == &"event_horizon" or encounter.id == &"final_armada"):
 		_wave_label.text = "Wave %d / %d   %s" % [index + 1, total, String(encounter.waves[index].id).capitalize()]
 	elif index < total:
 		_wave_label.text = "Wave %d / %d" % [index + 1, total]
