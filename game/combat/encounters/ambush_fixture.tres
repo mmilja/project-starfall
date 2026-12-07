@@ -1,0 +1,100 @@
+[gd_resource type="Resource" script_class="CombatEncounter" format=3]
+
+[ext_resource type="Script" path="res://combat/encounters/combat_encounter.gd" id="combat_encounter"]
+[ext_resource type="Script" path="res://combat/encounters/wave_definition.gd" id="wave_definition"]
+[ext_resource type="Script" path="res://combat/encounters/wave_clear.gd" id="wave_clear"]
+[ext_resource type="Script" path="res://combat/encounters/enemy_definition.gd" id="enemy_definition"]
+[ext_resource type="Script" path="res://combat/encounters/flight_route.gd" id="flight_route"]
+[ext_resource type="Script" path="res://combat/encounters/spawn_event.gd" id="spawn_event"]
+[ext_resource type="Script" path="res://combat/encounters/ambush_event.gd" id="ambush_event"]
+[ext_resource type="Texture2D" path="res://art/enemies/rook.png" id="rook"]
+[ext_resource type="Texture2D" path="res://art/enemies/wraith.png" id="wraith"]
+
+[sub_resource type="Resource" id="clear"]
+script = ExtResource("wave_clear")
+id = &"clear"
+
+[sub_resource type="Resource" id="rook_enemy"]
+script = ExtResource("enemy_definition")
+id = &"rook"
+behavior = 2
+sprite = ExtResource("rook")
+
+[sub_resource type="Resource" id="wraith_enemy"]
+script = ExtResource("enemy_definition")
+id = &"wraith"
+behavior = 5
+sprite = ExtResource("wraith")
+
+[sub_resource type="Resource" id="left_route"]
+script = ExtResource("flight_route")
+id = &"left"
+points = PackedVector2Array(42, 240, 172, 240)
+travel_seconds = 2.0
+
+[sub_resource type="Resource" id="left"]
+script = ExtResource("spawn_event")
+id = &"left"
+route_id = &"left"
+enemy_id = &"rook"
+at_seconds = 0
+attack_at_seconds = 5.0
+
+[sub_resource type="Resource" id="left_event"]
+script = ExtResource("ambush_event")
+spawn_id = &"left"
+side = 0
+reveal_start = 1.0
+reveal_end = 2.0
+first_attack = 3.0
+
+[sub_resource type="Resource" id="right_route"]
+script = ExtResource("flight_route")
+id = &"right"
+points = PackedVector2Array(678, 355, 535, 355)
+travel_seconds = 2.0
+
+[sub_resource type="Resource" id="right"]
+script = ExtResource("spawn_event")
+id = &"right"
+route_id = &"right"
+enemy_id = &"wraith"
+at_seconds = 3.5
+attack_at_seconds = 5.0
+
+[sub_resource type="Resource" id="right_event"]
+script = ExtResource("ambush_event")
+spawn_id = &"right"
+side = 1
+reveal_start = 1.0
+reveal_end = 2.0
+first_attack = 3.0
+
+[sub_resource type="Resource" id="ordinary_route"]
+script = ExtResource("flight_route")
+id = &"ordinary"
+points = PackedVector2Array(360, 150, 360, 150)
+travel_seconds = 2.0
+
+[sub_resource type="Resource" id="ordinary"]
+script = ExtResource("spawn_event")
+id = &"ordinary"
+route_id = &"ordinary"
+enemy_id = &"rook"
+at_seconds = 0
+attack_at_seconds = 5.0
+
+[sub_resource type="Resource" id="pair"]
+script = ExtResource("wave_definition")
+id = &"pair"
+clear_id = &"clear"
+spawns = Array[ExtResource("spawn_event")]([SubResource("left"), SubResource("right"), SubResource("ordinary")])
+ambushes = Array[ExtResource("ambush_event")]([SubResource("left_event"), SubResource("right_event")])
+
+[resource]
+script = ExtResource("combat_encounter")
+id = &"ambush_fixture"
+enemies = Array[ExtResource("enemy_definition")]([SubResource("rook_enemy"), SubResource("wraith_enemy")])
+routes = Array[ExtResource("flight_route")]([SubResource("left_route"), SubResource("right_route"), SubResource("ordinary_route")])
+clear_conditions = Array[ExtResource("wave_clear")]([SubResource("clear")])
+waves = Array[ExtResource("wave_definition")]([SubResource("pair")])

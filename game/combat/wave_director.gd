@@ -18,6 +18,10 @@ signal wave_changed(index: int, total: int)
 
 
 class LiveEnemy:
+	var ambush: WaveDefinition.Ambush
+	var visibility := 1.0
+	var first_visible_at := -1.0
+	var last_threat_at := -1.0
 	var serial: int
 	var spawn: Spawn
 	var definition: Enemy
@@ -63,6 +67,7 @@ var _next_wave_drop := 0
 var _next_drop := 0
 var _spawns: Array[Spawn] = []
 var _timed_drops: Array[Drop] = []
+var _ambushes := {}
 var _clear: Clear
 
 
@@ -110,13 +115,24 @@ func advance(time: float) -> void:
 		var definition := _catalog.enemies[spawn.enemy_id] as Enemy
 		var route := _catalog.routes[spawn.route_id] as Route
 		var carrier := _clear.required_carriers.has(spawn.id)
-		live_enemies.append(LiveEnemy.new(_next_serial, spawn, definition, route, carrier,
-				_wave_started_at + spawn.at_seconds))
+		var entrant := LiveEnemy.new(_next_serial, spawn, definition, route, carrier,
+				_wave_started_at + spawn.at_seconds)
+		entrant.ambush = _ambushes.get(spawn.id)
+		if entrant.ambush != null:
+			entrant.visibility = 0.0
+			entrant.next_attack_at = entrant.started_at + entrant.ambush.first_attack
+		live_enemies.append(entrant)
 		_next_serial += 1
 
 	for index in range(live_enemies.size() - 1, -1, -1):
 		var enemy := live_enemies[index]
 		var age := _time - enemy.started_at
+		if enemy.ambush != null:
+			var event := enemy.ambush
+			enemy.visibility = maxf(enemy.visibility, clampf(inverse_lerp(event.reveal_start, event.reveal_end, age), 0.0, 1.0))
+			if enemy.visibility == 1.0 and enemy.first_visible_at < 0.0:
+				enemy.first_visible_at = _time
+			age = maxf(0.0, age - event.reveal_start)
 		if enemy.route.exits_on_completion and not enemy.required and age + RunState.TIME_EPSILON >= enemy.route.travel_seconds:
 			live_enemies.remove_at(index)
 		else:
@@ -125,7 +141,7 @@ func advance(time: float) -> void:
 
 
 func damage(enemy: LiveEnemy, amount: int) -> void:
-	if not live_enemies.has(enemy) or amount <= 0:
+	if not live_enemies.has(enemy) or enemy.visibility < 1.0 or amount <= 0:
 		return
 	if protecting_relay(enemy) != null or (enemy.definition.behavior == Enemy.Behavior.BASTION and not core_is_open(enemy)):
 		return
@@ -139,7 +155,7 @@ func damage(enemy: LiveEnemy, amount: int) -> void:
 
 func protecting_relay(enemy: LiveEnemy) -> LiveEnemy:
 	for relay in live_enemies:
-		if relay.definition.behavior != Enemy.Behavior.RELAY or not relay.spawn.protected_spawn_ids.has(enemy.spawn.id):
+		if relay.visibility < 1.0 or relay.definition.behavior != Enemy.Behavior.RELAY or not relay.spawn.protected_spawn_ids.has(enemy.spawn.id):
 			continue
 		var start := relay.started_at + relay.spawn.protection_starts_at_seconds
 		if _due(start) and not _due(start + relay.spawn.protection_seconds):
@@ -195,6 +211,9 @@ func _begin_wave() -> void:
 	_next_wave_drop = 0
 	_next_spawn = 0
 	_clear = _catalog.clears[wave.clear_id] as Clear
+	_ambushes.clear()
+	for event in wave.ambushes:
+		_ambushes[event.spawn_id] = event
 	_spawns = wave.spawns.duplicate()
 	_spawns.sort_custom(func(a: Spawn, b: Spawn) -> bool:
 		return a.at_seconds < b.at_seconds or (a.at_seconds == b.at_seconds and a.id < b.id))

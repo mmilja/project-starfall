@@ -122,6 +122,14 @@ func _validate_wave(wave: Wave) -> void:
 		if not is_finite(rail.escape_x) or rail.escape_x < Arena.LEFT_MARKER.x or rail.escape_x > Arena.RIGHT_MARKER.x or (rail.escape_x >= rail.left - Vanguard.CONTACT_RADIUS and rail.escape_x <= rail.right + Vanguard.CONTACT_RADIUS):
 			errors.append("Wave '%s' needs a reachable escape outside the rail." % wave.id)
 	var spawns := _index(wave.spawns, "Spawn in '%s'" % wave.id)
+	var marked := {}
+	for event in wave.ambushes:
+		if event == null or not spawns.has(event.spawn_id) or marked.has(event.spawn_id):
+			errors.append("Wave '%s' needs a unique existing spawn for each ambush." % wave.id)
+			continue
+		marked[event.spawn_id] = true
+		if not event.Side.values().has(event.side) or not _valid_time(event.reveal_start) or not _valid_time(event.reveal_end) or not _valid_time(event.first_attack) or not (0 < event.reveal_start and event.reveal_start < event.reveal_end and event.reveal_end < event.first_attack):
+			errors.append("Ambush '%s' needs a side and ordered reveal and attack times." % event.spawn_id)
 	for spawn: Spawn in spawns.values():
 		if not _valid_time(spawn.at_seconds):
 			errors.append("Spawn '%s' has an invalid time." % spawn.id)

@@ -23,6 +23,10 @@ signal dive_contact
 
 func advance(enemies: Array[WaveDirector.LiveEnemy], time: float, ship_from: Vector2, ship_to: Vector2) -> void:
 	for enemy in enemies:
+		if enemy.ambush != null:
+			if enemy.visibility < 1.0 or time <= enemy.first_visible_at or time < enemy.started_at + enemy.ambush.first_attack or time <= enemy.last_threat_at:
+				continue
+			enemy.last_threat_at = time
 		match enemy.definition.behavior:
 			Enemy.Behavior.ROOK:
 				if time + RunState.TIME_EPSILON >= enemy.next_attack_at:
