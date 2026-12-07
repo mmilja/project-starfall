@@ -1,0 +1,99 @@
+# Project Starfall — Phases M–O implementation plan
+
+Planning draft · 7 December 2026
+
+Phase M follows the Phase L candidate. It delivers improved Options, Windows display controls, a wider playable field and accessibility settings. The N and O PR sequences are proposals to review against Phase M’s results. Use the actual merged interfaces and save version when implementation starts. The code touchpoints below describe seams verified at the current repository baseline or expected from prior phases. [Repository baseline](https://github.com/mmilja/project-starfall/commit/890eb0684cfbfefe8ca8cf4a01f0acd474d87b68)
+
+## Merge order
+
+| PRs | Sequence | Public result |
+| --- | --- | --- |
+| **M01–M06** | Options and defaults → display → geometry → Wide encounter layouts → accessibility → Windows verification | Expanded display and accessibility settings, with Classic and Wide playable fields |
+| **N01–N05** | Threats → four waves → boss → module and livery → candidate | Derelict Belt as an optional mission |
+| **O01–O04** | Trial launch → three scenarios → Results and records → candidate | Short trials that let players compare loaner and owned builds |
+
+Keep the public launch routes available after each merge. Use internal fixtures for Wide until each layout is verified. Record the source SHA, automated checks, renders and observations as appropriate to the PR. Use isolated profiles for migration, save failure and first-launch tests. Keep rendered checks distinct from measured Windows frame-time and human comfort evidence.
+
+## Phase M — Display, playfield and accessibility
+
+### M01 — Shared Options and preference migration
+
+**Depends on** L04. **Code touchpoints** `game/ui/navigation.gd`, `game/ui/access.gd`, the Title and Pause entry points and LocalProfile.
+
+1. Reuse one Options view with Display, Playfield, Controls, Accessibility and Audio pages. Route keyboard and mouse focus through tabs, scrollable content, actions and Back. Restore focus to the opener.
+2. Introduce validated defaults and per-page resets behind the existing settings save boundary. Preserve old Music and Effects values, input mappings, reduced flash and shake, and unrelated profile data. Keep Classic as the initial preference for both migrated and fresh profiles.
+3. Give immediate changes and changes for the next sortie clear labels. Roll back previews on failed saves. Keep pause state independent from settings navigation.
+
+**Merge checks.** Exercise both entry points and keyboard-only navigation at the current minimum window. Verify exit, focus return, reset scope, pause state, corrupt or missing setting fallbacks, and persistence across relaunch.
+
+### M02 — Resolution, window modes and display recovery
+
+**Depends on** M01. **Code touchpoints** `game/project.godot`, the display runtime controller, Options Display, LocalProfile and the Windows package checks.
+
+1. Populate active displays and viable sizes for Windowed, Borderless and Fullscreen. Filter Windowed sizes against usable work area and Fullscreen choices against modes the selected display can accept. Set Borderless to desktop size. Show current effective mode and resolution. Add frame-cap and VSync controls with clear descriptions.
+2. Apply risky changes as a preview. Show the focused 15-second confirmation with Keep and Revert. Save only on Keep, and safely restore the last valid configuration or a safe window after timeout, save failure, monitor loss or invalid launch data.
+3. Preserve the active sortie and its input mapping through resize, display move and confirmation. Leave combat paused when changed from Pause. Exercise changes at the normal application entry point.
+
+**Merge checks.** Test each window mode, a small portrait size, a common landscape size, one supported higher resolution, unsupported sizes and a foreground change during confirmation. On Windows, test two displays when available, disconnect the active display and verify fallback and relaunch. Check that the selected frame pacing does not change fixed-step combat outcomes.
+
+### M03 — Playfield geometry and input fixture
+
+**Depends on** M01. Integrate with M02 before examining resized or fullscreen behavior. **Code touchpoints** `game/prototype/flight_path.gd`, `game/prototype/vanguard.gd`, sortie bounds, wave bounds validation and the movement drill fixtures.
+
+1. Define measured Classic and Wide field rectangles and their insets. Feed one launch field into flight path, pointer conversion, authored spawn bounds, expiry, threat geometry and render framing. Keep Classic values equivalent to the existing center, flanks and height.
+2. Convert from the aspect-fit window rectangle through a shared coordinate path. Define margin and edge behavior consistently. Keep mouse and keyboard clamping on the same field and the established pointer handoff after keyboard use or pause.
+3. Build fixtures for left and right flank travel, center aim, projectile expiry and equivalent screen-to-world mapping with both presets. Use the existing ship and projectile scales while measuring the added travel distance.
+
+**Merge checks.** Compare Classic reach, timing and contact traces against the previous build. Prove Wide adds the intended side space, collision follows the signal and both input devices can use the full range. Check resizing, fullscreen, focus return and clicks or pointer motion in margins.
+
+### M04 — Wide layouts, briefing choice and field-specific bests
+
+**Depends on** M02 and M03. **Code touchpoints** `game/combat/encounters/`, WaveDirector, terminal encounters, Sector Select, Results and LocalProfile.
+
+1. Author Wide placements for both flanks, spawn approaches, rail, mine and curve boundaries, overlaps and boss openings. Start with one ordinary wave, a heavy overlap and a boss before migrating the remaining campaign and remix routes.
+2. Validate field references, required carriers, overlap escapes and accessible boss and salvage targets. Record actual starter travel time from the worst supported entry. Retest original Classic routes after shared geometry changes.
+3. Capture the selected field with the route and loadout at launch and reuse it for Retry. Expose field selection via briefing and Options for validated routes. Keep unavailable Wide routes labeled in the internal validation list.
+4. Migrate existing personal bests to Classic, add per-route Wide bests and retain a common progression and ownership record. Include the field, score and clear in the existing victory publication so a failed save can retry the same outcome.
+
+**Merge checks.** Complete a representative original route and remix through both fields using starter gear. Test field choice, Retry, migrated Classic best, new Wide best, shared progression, a preserved boss recovery and a failed write retry. Confirm that a field change during Pause is applied only on the next launch.
+
+### M05 — Accessible HUD, cues and primary fire controls
+
+**Depends on** M01 and M03. Verify against the M04 launch layouts before packaging. **Code touchpoints** HUD containers, theme and cue renderers, input capture, primary fire and audio bus setup.
+
+1. Add 100%, 125%, 150% and 175% UI and HUD scaling. Reflow menu and HUD content for smaller windows. Keep keyboard focus, scroll targets, score, life, primary tier, shield and recovery status reachable or readable.
+2. Add larger warning outlines, High Contrast, background dimming and a background-motion toggle. Preserve existing flash and shake preferences. Move selected essential warning audio to the Warning Signals control, keeping shape and position cues visible with audio muted.
+3. Add a Hold or Toggle option to the primary input state while preserving pause, conflict and remap behavior. Clear the toggle on pause, focus loss, restart and leaving the sortie. Retain the normal shield and secondary interactions and preserve existing default Hold behavior.
+
+**Merge checks.** Check all size choices at the smallest window and a common larger display. Run representative threat cues in both fields with full and reduced effects, high contrast and warning audio muted. Test remapping, keyboard navigation, mouse input, Hold and Toggle transitions, and saved preferences on relaunch.
+
+### M06 — Wide rollout and Windows accessibility candidate
+
+**Depends on** M04 and M05. **Code touchpoints** the Windows workflow, candidate packaging and verification helpers, rendered smoke scripts and the release run sheet.
+
+1. Verify starter routes for each published campaign and remix layout in Classic and Wide, including dense warnings, required carriers and boss openings. Publish Wide availability from that verified list and retain earlier campaign regression results.
+2. Exercise the exact packaged build on keyboard and mouse at the smallest supported window and maximum UI scale. Test display reversal, a moved or disconnected monitor, recovery after relaunch and settings from both Title and Pause.
+3. Record presented frame times at 1080p on the reference PC for both playfields plus a higher output sample. Run directional usability sessions covering navigation, readable warnings, aiming and recovery. Attach the settings, traces and candidate SHA.
+
+**Phase exit.** The verified Windows candidate retains prior saves and Classic records, offers usable display recovery and accessibility controls, and exposes Wide on verified routes. Record any missing route coverage and current performance results before planning a content rollout.
+
+## Phase N proposal — Derelict Belt
+
+| PR | Depends on | Implementation and evidence |
+| --- | --- | --- |
+| **N01** | M06 | Define Grappler tether phases and Salvage Barge escort events as authored Resources. Add matched cue and damage geometry for Classic and Wide. Test interrupted and released events, pause and retry, and reachable starter escapes. |
+| **N02** | N01 | Author four ordinary waves as an internal optional route. Use one threat at a time in the first two beats and record the safest route through the final overlap. Verify both fields using keyboard and mouse. |
+| **N03** | N02 | Add Breaker Rig and its exposed winch through the shared terminal encounter contract. Test both salvage outcomes and a same-step winch and core hit on both fields. |
+| **N04** | N03 | Register Anchor Shot and the first-clear livery. Fit the launcher and cue across shipped styles. Test arming, first eligible hit, expiry, charge use, repeated reward, and a failed victory save. Keep bests and unlock hints tied to the optional mission. |
+| **N05** | N04 | Expose the mission after a banked Dead Colony clear. Verify starter clears and recovery on the exact Windows candidate, then test Anchor Shot in an earlier sector and capture the field and warning settings. |
+
+## Phase O proposal — Loadout Trials
+
+| PR | Depends on | Implementation and evidence |
+| --- | --- | --- |
+| **O01** | N05 | Define authored trial IDs and launch snapshots with loaner or owned gear. Scope loaner access to the run, preserve the saved active build, and prove repeatable Retry through a fixture. |
+| **O02** | O01 | Author Hold the Line, Thread the Gap and Return Fire using existing opponents. Specify a winning event and reference input route for each trial, then validate cue visibility and both playable fields. |
+| **O03** | O02 | Add trial-specific Results, bests by trial, field and gear category, a Hangar comparison shortcut and cosmetic awards. Test a failed write and retry, relaunch, and that trial equipment access expires on exit. |
+| **O04** | O03 | Package the Windows candidate. Observe whether players understand the loaner trade-offs and take the build into a later sortie. Verify both trial categories, prior records, display settings and a clean campaign replay. |
+
+Review the N and O scopes after the Phase M candidate. Use the measured cost of authoring both playfields and the way players use the new Options to set mission size, trial count and performance coverage.

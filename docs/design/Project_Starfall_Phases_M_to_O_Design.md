@@ -1,0 +1,76 @@
+# Project Starfall — Phases M–O design
+
+Planning draft · 7 December 2026
+
+**Phase M expands the playable field and improves display, controls and accessibility.** Phase N uses the larger field in an optional mission. Phase O gives players short trials for comparing builds. N and O are proposals to review after Phase M.
+
+The current game uses a 720 × 960 logical canvas, a 540 × 720 initial window, preserved aspect ratio and a fixed steering path. Its Settings already includes input remapping, reduced flash and shake, and Music and Effects volume. Phase M builds on those behaviors and on the campaign, remix and hangar contracts in the earlier plans. [Verified repository baseline](https://github.com/mmilja/project-starfall/commit/890eb0684cfbfefe8ca8cf4a01f0acd474d87b68)
+
+## Phase M — Display, playfield and accessibility
+
+### Options layout
+
+Use the same Options screen from Title and Pause. Organize it as **Display**, **Playfield**, **Controls**, **Accessibility** and **Audio**. Each page has a clear focus order, a per-page Restore Defaults action and a return path that keeps focus on its opener. Show which changes are pending and whether they apply immediately or at the next launch. Use scrollable panels with readable labels at the smallest supported window.
+
+| Area | Choices and behavior |
+| --- | --- |
+| Window mode | **Windowed**, **Borderless**, **Fullscreen**. Borderless fills the selected display at its desktop resolution. |
+| Display and resolution | Pick the display and a supported resolution or window size. Proposed landscape presets are 1280 × 720, 1600 × 900, 1920 × 1080, 2560 × 1440 and 3840 × 2160. Also offer portrait windows such as 540 × 720, 720 × 960 and 900 × 1200 when they fit. Show the effective size after applying. |
+| Frame pacing | VSync toggle and a frame-limit choice of 30, 60, 120 or Unlimited. Preserve the existing default behavior on upgrade. Frame pacing leaves gameplay timing fixed. |
+| Playfield | **Classic** 720 × 960 and **Wide** 864 × 960. Select for the next sortie in Options or at the briefing. Show the selected field on briefing and Results. |
+| Readability | UI and HUD scale at 100%, 125%, 150% and 175%, plus larger warning outlines, a High Contrast palette and a dimmer background. Essential warnings combine shape, position and color. |
+| Motion and comfort | Keep Reduced Flash and Reduced Shake. Add a background-motion toggle. Set a steady fallback for a cue that used flashing. |
+| Controls | Retain keyboard and mouse remapping with visible conflict and reset behavior. Add **Hold** and **Toggle** for primary fire and clear the toggle on pause, focus loss, restart and sortie exit. Retain the active shield and secondary inputs. |
+| Audio | Retain Music and Effects volume and add a separate Warning Signals control for selected rail, ambush and boss cues. Each essential signal has a visual equivalent. |
+
+Preserve the playfield’s proportions as the window changes. Fit the full usable rectangle and use the remaining space as margins. Map mouse input through that same rectangle so aiming remains predictable under resizing, maximization and display moves. Ship only resolutions the selected screen and mode can use. In windowed mode filter against the work area, including room for window controls.
+
+Show **Keep Display Settings** and **Revert** for 15 seconds after a risky display change. Start with Revert focused and support keyboard, mouse and Escape. Persist only after the player keeps the change. On timeout, failed save or monitor disconnect, restore the last valid display mode or a safe window the connected display can fit. Preserve the saved accessibility choices during display recovery. From Pause, changing options leaves the sortie paused until Resume.
+
+### Wider playfield
+
+Resolution is the size of the game window or display mode. **Wide changes the actual space where the Vanguard can move and where encounters take place.** The proposed 864 × 960 field adds 72 logical units per side over Classic and keeps the existing height. Begin with the existing ship and projectile sizes, edge clearance and lateral speed as the reference. Record the resulting time to cross the wider field. Use measured dodge reach and aiming to tune spawn positions and warning windows.
+
+| System | Design rule |
+| --- | --- |
+| World bounds | Use one playfield definition for input mapping, flight path, spawn bounds, projectile expiry, drawing, and edge markers. Keep two explicit presets. Capture the selected preset at launch and keep it through Retry. |
+| Encounter layout | Preserve Classic layouts and timings. Author Wide placements for formations, flanks, rail and mine boundaries, curve landings and boss openings. Keep announced lanes attached to the exact geometry used for damage. |
+| Reachability | Measure time to reach the intended safe area from the worst supported starting position at starter speed. Check aim access to a stationary carrier, every exposed boss part and required salvage. Validate paths and cue lead times for the chosen field. |
+| Campaign and records | Both playfields use normal progression and equipment unlock rules. Preserve existing route scores as Classic records and track Wide personal bests per route. Store the field in the captured result and label it in the briefing and Results. |
+| Rollout | Classic is the initial default and upgrade fallback. Offer Wide on routes with recorded validation. The release target is coverage of the full campaign and all shipped remixes. |
+
+Use a steering and aiming fixture first, then test a representative ordinary wave, a heavy lane overlap and a boss with edge openings. Compare keyboard and mouse at the center and both flanks on each field. In the full validation pass, test both field profiles with starter gear and add rendered checks for the densest wave and terminal warnings.
+
+### Accessibility and release evidence
+
+- Every screen and the display confirmation can be operated with keyboard alone. Show focus clearly and make Apply, Revert, reset and back predictable.
+- At minimum window size and maximum UI scale, settings and the HUD remain readable and actionable. Let settings scroll and keep essential HUD information in view, including warning and recovery state.
+- Compare full and reduced effects and high contrast with warning audio muted. Check representative rail, mine, ambush, linked-fire, curve and boss cues, using whichever of these have shipped by Phase L.
+- Confirm saved preferences, warning volume and control choices on relaunch. Check old saves, a display disconnect, an invalid resolution and a failed settings write. Toggle Fire stays off after pause, focus loss, retry and exit.
+- Run the current Windows reference-PC benchmark at 1080p on both fields and sample a higher supported output resolution. Report active frame times and usability separately. Recheck that the original route progression and old scores survive.
+
+## Phase N proposal — Derelict Belt
+
+Build one optional mission around the wider field. **Derelict Belt** opens from a banked Dead Colony clear and has its own briefing, best and recovery. Starting scope is four waves and one boss. Use Classic and Wide with authored layouts and starter-gear routes on each.
+
+| Beat | Encounter idea |
+| --- | --- |
+| 1 · Graveyard Entry | Teach a marked debris passage with a visible gap and room to reposition. |
+| 2 · Salvage Wake | A **Grappler** sweeps a short tether between two anchored points. An exposed anchor gives players an early way to open the route. |
+| 3 · Broken Escort | A **Salvage Barge** sheds two visible escort pods in timed order. Show each release before the escort can fire. |
+| 4 · Belt Crossing | Combine one tether with one staggered escort entry, with a measured starter escape. |
+| 5 · Breaker Rig | A reclamation boss alternates an announced tether sweep with a core opening. Its exposed winch can be removed or preserved for salvage. |
+
+Propose one **Anchor Shot** secondary earned by preserving the winch. It sets a short marked line ahead of the ship that arms briefly and hits the first eligible enemy or boss part to cross it. Spend one charge even if the line expires unused. This favors predicting an enemy’s route and gives up immediate burst. Use a visible fitted launcher and award one compatible livery on the first banked mission clear. Reuse normal victory, replay and save behavior.
+
+## Phase O proposal — Loadout Trials
+
+Add three short authored scenarios that let players compare equipment through play. Use existing enemies and compact runs with a fixed objective and an immediate retry. Each trial presents its loaner build and an owned-build option. Loaner gear is scoped to the run, with clear labels at briefing and Results. Keep personal bests by trial, playfield and loaner or owned category.
+
+| Trial | What it teaches |
+| --- | --- |
+| **Hold the Line** | Compare sustained primary aim with broader coverage against a Mender and a staggered formation. |
+| **Thread the Gap** | Use an interception or mobility-oriented build while a marked mine and side volley create a timed escape. |
+| **Return Fire** | Compare standard and aimed reflection by returning a marked curved bolt during an exposed target window. |
+
+Show the key outcome at Results and give a direct route to retry or compare the corresponding owned builds in the hangar. Bank cosmetic recognition for trial milestones. Use Phase N feedback to set the final trial set, measure whether players understand each trade-off and observe whether they take the build back into a campaign or remix.
