@@ -171,6 +171,10 @@ func terminal_scene() -> PackedScene:
 	return _encounter.waves[wave_index].terminal_encounter if wave_index < _encounter.waves.size() else null
 
 
+func has_ambushes() -> bool:
+	return not _ambushes.is_empty()
+
+
 func current_rail() -> WaveDefinition.Rail:
 	if wave_index < _encounter.waves.size():
 		for rail in _encounter.waves[wave_index].rails:
