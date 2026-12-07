@@ -28,6 +28,7 @@ on:
       - 'tools/flux_regulator_smoke.gd'
       - 'tools/event_horizon_smoke.gd'
       - 'tools/final_armada_smoke.gd'
+      - 'tools/command_bastion_smoke.gd'
       - 'tools/curve_smoke.gd'
       - 'tools/combat_wave_smoke.gd'
       - 'tools/combat_opening_waves_smoke.gd'
@@ -341,4 +342,17 @@ jobs:
         with:
           name: G04-final-armada-${{ github.event.pull_request.head.sha || github.sha }}
           path: ${{ runner.temp }}/g04-profile/Godot/app_userdata/Project Starfall/armada-*.png
+          if-no-files-found: error
+
+      - name: Verify public Command Bastion and ending on Windows
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'g05-profile'
+          & $env:GODOT_EDITOR --path game --resolution 720x960 --audio-driver Dummy --fixed-fps 60 --script (Resolve-Path tools/command_bastion_smoke.gd).Path -- --capture
+          if ($LASTEXITCODE -ne 0) { throw "Command Bastion and ending smoke failed" }
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: G05-command-bastion-${{ github.event.pull_request.head.sha || github.sha }}
+          path: ${{ runner.temp }}/g05-profile/Godot/app_userdata/Project Starfall/armada-*.png
           if-no-files-found: error

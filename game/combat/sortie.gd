@@ -83,6 +83,7 @@ const NEXT_SECTOR := {
 	SectorCatalog.DEAD_COLONY.id: SectorCatalog.CRIMSON,
 	SectorCatalog.CRIMSON.id: SectorCatalog.HIVE,
 	SectorCatalog.HIVE.id: SectorCatalog.HORIZON,
+	SectorCatalog.HORIZON.id: SectorCatalog.ARMADA,
 }
 
 class RelayPod extends ProjectileStream.Shot:
@@ -139,6 +140,9 @@ func _ready() -> void:
 		add_child(fog)
 	if sector_id == &"event_horizon":
 		$Backdrop/Planet.texture = preload("res://art/event_horizon/field.svg")
+		$Backdrop/Planet.modulate = Color.WHITE
+	if sector_id == SectorCatalog.ARMADA.id:
+		$Backdrop/Planet.texture = preload("res://art/final_armada/fleet.svg")
 		$Backdrop/Planet.modulate = Color.WHITE
 	$Music.play()
 	_waves = WaveDirector.new(encounter)
@@ -355,6 +359,9 @@ func _show_victory() -> void:
 	if fixture_results:
 		status = "Fixture recovery"
 	_final_score.text = "Score %d\n%s\n%s" % [run.score, status, "\n".join(names)]
+	if sector_id == SectorCatalog.ARMADA.id and _victory_saved and not fixture_results and store.campaign_complete():
+		%ResultTitle.text = "Campaign complete — Command Bastion defeated"
+		_final_score.text = "Final Armada   Score %d   Best %d\nGlacier Stencil available in Hangar" % [run.score, store.profile.sector_records[sector_id].best_score]
 	if not owned.is_empty():
 		_final_score.text += "\nAlready owned: " + ", ".join(owned)
 	%NextSector.visible = _victory_saved and not fixture_results and NEXT_SECTOR.has(sector_id)
@@ -595,7 +602,7 @@ func _show_damage_feedback() -> void:
 		for part in _terminal.salvage_names():
 			salvage.append("%s %s" % [_terminal.part_name(part), "intact" if _terminal.hp[part] > 0 else "lost"])
 		%SalvageStatus.text = "Salvage   " + "   /   ".join(salvage)
-	%SalvageStatus.visible = _terminal != null and _terminal.outcome == Terminal.Outcome.FIGHTING
+	%SalvageStatus.visible = _terminal != null and _terminal.outcome == Terminal.Outcome.FIGHTING and not _terminal.salvage_names().is_empty()
 	_invulnerability_label.visible = invulnerable
 
 
@@ -698,6 +705,4 @@ func _draw_ambush_markers() -> void:
 		if enemy.ambush == null or enemy.visibility >= 1.0:
 			continue
 		var left := enemy.ambush.side == AmbushEvent.Side.LEFT
-		var edge := Vector2(6 if left else get_viewport_rect().end.x - 6, enemy.position.y)
-		var tip := edge + Vector2(30 if left else -30, 0)
-		draw_polyline(PackedVector2Array([edge + Vector2.UP * 12, tip, edge + Vector2.DOWN * 12]), Color("ffcf81"), 5.0, true)
+		AmbushEvent.draw_exit(self, enemy.position.y, left)

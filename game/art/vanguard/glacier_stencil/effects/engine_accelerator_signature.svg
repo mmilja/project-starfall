@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128"><title>Glacier Stencil / Engine Accelerator active cue</title><defs>
+<linearGradient id="plate" x1="0" x2="0.35" y1="0" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#F1F7F9"/><stop offset=".45" stop-color="#C6DAE4"/><stop offset=".51" stop-color="#6995AC"/><stop offset="1" stop-color="#3D627A"/></linearGradient>
+<linearGradient id="armor" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#8BAAC0"/><stop offset=".52" stop-color="#385E75"/><stop offset="1" stop-color="#24475E"/></linearGradient>
+<radialGradient id="heat"><stop stop-color="#FFF1C8"/><stop offset=".52" stop-color="#FFB063"/><stop offset="1" stop-color="#A84A37"/></radialGradient>
+</defs><path d="M45 15 34 30 37 69 45 110 53 69 56 30Z M83 15 72 30 75 69 83 110 91 69 94 30Z" fill="#B4E5FF" stroke="#F3FBFF" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/><path d="M45 23V76 M83 23V76" fill="none" stroke="#F3FBFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>

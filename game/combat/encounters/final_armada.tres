@@ -16,6 +16,8 @@
 [ext_resource type="Script" path="res://combat/encounters/rail_pulse.gd" id="rail_pulse"]
 [ext_resource type="Texture2D" path="res://art/event_horizon/emitter.svg" id="lens_art"]
 
+[ext_resource type="PackedScene" path="res://combat/command_bastion.tscn" id="boss"]
+
 [sub_resource type="Resource" id="clear"]
 script = ExtResource("wave_clear")
 id = &"clear"
@@ -221,11 +223,18 @@ spawns = Array[ExtResource("spawn_event")]([SubResource("west_lens")])
 rails = Array[ExtResource("rail_pulse")]([SubResource("rail")])
 curves = Array[ExtResource("curve_event")]([SubResource("fly_a"), SubResource("fly_b")])
 
+[sub_resource type="Resource" id="command_bastion"]
+script = ExtResource("wave_definition")
+id = &"command_bastion"
+clear_id = &"clear"
+terminal_encounter = ExtResource("boss")
+
 [resource]
 script = ExtResource("combat_encounter")
+requires_terminal = true
 id = &"final_armada"
 enemies = Array[ExtResource("enemy_definition")]([SubResource("lens"), SubResource("rook_def"), SubResource("signal_def"), SubResource("escort_def"), SubResource("bastion_def")])
 routes = Array[ExtResource("flight_route")]([SubResource("left"), SubResource("signal_rook_route"), SubResource("signal_wing_route"), SubResource("outer_signal_route"), SubResource("outer_first_route"), SubResource("outer_second_route"), SubResource("beacon_bastion_route")])
 rewards = Array[ExtResource("encounter_reward")]([SubResource("missile")])
 clear_conditions = Array[ExtResource("wave_clear")]([SubResource("clear")])
-waves = Array[ExtResource("wave_definition")]([SubResource("picket_line"), SubResource("relay_wall"), SubResource("fleet_gate")])
+waves = Array[ExtResource("wave_definition")]([SubResource("picket_line"), SubResource("relay_wall"), SubResource("fleet_gate"), SubResource("command_bastion")])
