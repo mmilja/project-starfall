@@ -61,6 +61,10 @@ func run_checks() -> void:
 			check(scene._waves.live_enemies.is_empty() and scene.run.elapsed_time == 0, "Retry state")
 			var second: Array = await fly(scene, mouse, reduced, false)
 			check(first == second, "Retry changed clear ticks")
+			if "--frigate" in OS.get_cmdline_user_args():
+				for destroy in [false, true]:
+					await check_frigate(scene, mouse, reduced, destroy)
+				check_final_step(scene)
 		scene.queue_free()
 		await process_frame
 		await create_timer(0.5).timeout
@@ -197,3 +201,97 @@ func sample_foreground(scene: Node, position: Vector2, expected: Color, label: S
 				found = true
 	check(found, "Rendered " + label)
 	check(frame.save_png("user://crimson-%s-%s.png" % [label, "reduced" if reduced else "full"]) == OK, "Save foreground")
+
+func start_frigate(scene: Node) -> Node:
+	scene.retry()
+	scene._waves.wave_index = 5
+	scene._waves._begin_wave()
+	for tick in 130:
+		scene._physics_process(STEP)
+		if scene._terminal != null:
+			break
+	return scene._terminal
+
+func check_frigate(scene: Node, mouse: bool, reduced: bool, destroy: bool) -> void:
+	var boss := start_frigate(scene)
+	check(boss != null and scene._cannon.module_id == "pulse_cannon", "Starter boss fixture")
+	var marked := {}
+	var lanes := {}
+	var intact_open := 0.0
+	var shortened := false
+	var extended := false
+	var central := false
+	for tick in 7200:
+		if boss.phase == boss.Phase.MARKED and not marked.has(boss.exit_index):
+			marked[boss.exit_index] = true
+			if not mouse and not destroy and "--capture" in OS.get_cmdline_user_args():
+				await capture_beacons(boss, reduced)
+		if boss.phase == boss.Phase.OPEN:
+			if boss.hp[1] > 0:
+				intact_open = boss.duration
+			elif boss.duration > intact_open:
+				extended = true
+		if boss.phase == boss.Phase.COVERED and boss.hp[1] == 0 and boss.duration < 1.5:
+			shortened = true
+		var part := 1 if destroy and boss.hp[1] > 0 else 0
+		var target: Vector2 = boss.target_center(part)
+		if boss.phase == boss.Phase.OPEN:
+			# Lead the passing frigate by the starter pulse's flight time.
+			target.x += (360.0 - boss.BEACONS[boss.exit_index].x) * 0.55 / boss.duration
+		else:
+			target = boss.BEACONS[boss.exit_index] + Vector2(56 * part, 0)
+		var x := roundi(target.x)
+		var key := Vector2i(x, roundi(target.y))
+		if not lanes.has(key):
+			lanes[key] = firing_x(scene._ship, key)
+		steer(scene._ship, lanes[key], mouse)
+		if marked.size() >= 2 and boss.phase == boss.Phase.OPEN:
+			Input.action_press("primary_fire")
+		else:
+			Input.action_release("primary_fire")
+		scene._physics_process(STEP)
+		if not central and not scene._bolts.is_empty():
+			var bolt = scene._bolts[0]
+			central = is_equal_approx(bolt.position.x, 360.0) and bolt.velocity == Vector2.DOWN * scene.BOLT_SPEED and marked.size() == 1
+		if boss.outcome != boss.Outcome.FIGHTING:
+			break
+	for action in ["primary_fire", "steer_left", "steer_right"]:
+		Input.action_release(action)
+	check(central and marked.size() == 2, "First central shot and both active exits")
+	check(scene.run.lives > 0 and boss.core_destroyed(), "Starter clear")
+	if destroy:
+		check(shortened and extended and boss.survivors.is_empty(), "Lost emitter changes subsequent cycles")
+		check(scene.get_node("%ResultTitle").text.contains("no boss salvage"), "Lost-emitter victory label")
+	else:
+		check(boss.outcome == boss.Outcome.OFFER and boss.survivors == [1] and boss.results.get_child_count() == 2, "Exactly one offer")
+		boss.confirm_salvage(1)
+		boss.confirm_salvage(1)
+		check(scene.run.pending_unlocks.size() == 1 and scene.get_node("%ResultTitle").text.contains("Flare Cannon"), "One confirmed Flare Cannon")
+	print("Frigate mouse=", mouse, " reduced=", reduced, " emitter destroyed=", destroy, " final hp=", boss.final_hp)
+
+func capture_beacons(boss: Node, reduced: bool) -> void:
+	boss.queue_redraw()
+	await RenderingServer.frame_post_draw
+	var frame := root.get_texture().get_image()
+	var scale := Vector2(frame.get_size()) / Vector2(720, 960)
+	for index in 2:
+		var center: Vector2 = [Vector2(242, 300), Vector2(478, 300)][index]
+		var ring := frame.get_pixelv(Vector2i((center + Vector2.UP * 24) * scale))
+		var arrow := frame.get_pixelv(Vector2i(center * scale))
+		check(ring.r > 0.8 and ring.g > 0.7, "Both beacon rings visible")
+		check((arrow.r > 0.8 and arrow.g > 0.7) == (index == boss.exit_index), "Only active exit has arrow")
+	check(frame.save_png("user://frigate-%d-%s.png" % [boss.exit_index, "reduced" if reduced else "full"]) == OK, "Save marked exit")
+
+func check_final_step(scene: Node) -> void:
+	for stream in 3:
+		var boss := start_frigate(scene)
+		boss.phase = boss.Phase.OPEN
+		boss.hp = [1, 1]
+		scene.run.lives = 1
+		var streams := [scene._cannon.pulses, scene._missiles, scene._reflected]
+		for part in 2:
+			var start: Vector2 = boss.target_center(part) + Vector2.DOWN * (boss.target_radius(part) + 2)
+			streams[(stream + part) % 3].append(scene.ProjectileStream.Shot.new(start, Vector2.UP))
+		scene._launch_terminal_bolt(scene._ship.position + Vector2.UP * 5, Vector2.DOWN)
+		scene._physics_process(STEP)
+		check(scene.run.lives == 0 and boss.final_hp == [0, 0] and boss.outcome == boss.Outcome.VICTORY, "Same-step deaths and last-life victory across streams")

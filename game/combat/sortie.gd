@@ -299,7 +299,7 @@ func _show_victory() -> void:
 		return
 	_terminal.results.hide()
 	_show_results()
-	%ResultTitle.text = "Victory — no boss salvage" if _terminal.survivors.is_empty() else "Victory"
+	%ResultTitle.text = "Victory — no boss salvage" if _terminal.survivors.is_empty() else "Victory — recovered " + _terminal.confirmed_module
 	var store := get_node("/root/LocalProfile")
 	var names := []
 	var owned := []
