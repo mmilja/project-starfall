@@ -34,11 +34,19 @@ const HIVE := {
 	"prerequisites": ["crimson_nebula"],
 }
 
+const HORIZON := {
+	"id": "event_horizon",
+	"display_name": "Event Horizon",
+	"briefing": "Follow the curved warnings and defeat the Gravity Custodian.",
+	"encounter": preload("res://combat/encounters/event_horizon.tres"),
+	"prerequisites": ["the_hive"],
+}
+
 var sectors := {}
 var errors := PackedStringArray()
 
 
-func _init(entries: Array = [ORBITAL, DEAD_COLONY, CRIMSON, HIVE]) -> void:
+func _init(entries: Array = [ORBITAL, DEAD_COLONY, CRIMSON, HIVE, HORIZON]) -> void:
 	for entry: Dictionary in entries:
 		var id: String = entry.id
 		if id.is_empty() or not id.is_valid_ascii_identifier() or sectors.has(id):
