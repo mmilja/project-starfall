@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="960" viewBox="0 0 720 960">
+  <defs>
+    <pattern id="comb" width="72" height="84" patternUnits="userSpaceOnUse">
+      <path d="M0 0h24l12 21-12 21H0m36-21h24l12 21-12 21H36L24 42m12 21L24 84H0" fill="none" stroke="#6b5347" stroke-width="2"/>
+    </pattern>
+  </defs>
+  <path d="M0 0h720v960H0z" fill="#171720"/>
+  <path d="M0 0h140l-44 215 27 196-71 235 32 314H0zM720 0H590l53 250-37 201 63 198-39 311h90z" fill="url(#comb)" opacity=".45"/>
+</svg>
