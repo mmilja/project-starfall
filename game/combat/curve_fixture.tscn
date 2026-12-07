@@ -1,0 +1,10 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="PackedScene" path="res://combat/sortie.tscn" id="1_sortie"]
+[ext_resource type="Resource" path="res://combat/encounters/fixture.tres" id="2_fixture"]
+
+[ext_resource type="Script" path="res://combat/curve_fixture.gd" id="3_curve"]
+
+[node name="CurveFixture" instance=ExtResource("1_sortie")]
+encounter = ExtResource("2_fixture")
+script = ExtResource("3_curve")

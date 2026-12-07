@@ -25,6 +25,7 @@ on:
       - 'tools/combat_run_smoke.gd'
       - 'tools/combat_weapons_smoke.gd'
       - 'tools/combat_shield_smoke.gd'
+      - 'tools/curve_smoke.gd'
       - 'tools/combat_wave_smoke.gd'
       - 'tools/combat_opening_waves_smoke.gd'
       - 'tools/combat_warden_smoke.gd'
@@ -102,6 +103,22 @@ jobs:
           $shieldScript = (Resolve-Path tools/combat_shield_smoke.gd).Path
           & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $shieldScript
           if ($LASTEXITCODE -ne 0) { throw "The shield and reflection checks failed" }
+          $curveScript = (Resolve-Path tools/curve_smoke.gd).Path
+          & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $curveScript
+          if ($LASTEXITCODE -ne 0) { throw "The G01 curve fixture checks failed" }
+
+      - name: Render both G01 landing lanes with full and reduced effects
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'g01-profile'
+          & $env:GODOT_EDITOR --path game --resolution 720x960 --audio-driver Dummy --fixed-fps 60 --script (Resolve-Path tools/curve_smoke.gd).Path
+          if ($LASTEXITCODE -ne 0) { throw "The G01 rendered checks failed" }
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: G01-curve-${{ github.event.pull_request.head.sha || github.sha }}
+          path: ${{ runner.temp }}/g01-profile/Godot/app_userdata/Project Starfall/curve-*.png
+          if-no-files-found: error
 
       - name: Verify authored waves and carrier clears on Windows
         shell: pwsh
