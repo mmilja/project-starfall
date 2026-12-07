@@ -73,6 +73,10 @@ func load_profile() -> Error:
 	return save_profile(profile)
 
 
+func campaign_complete() -> bool:
+	return Catalog.ARMADA.id in profile.sector_records
+
+
 func victory_styles(sector_id: String, launch_gear: Dictionary) -> Array:
 	var earned := []
 	if sector_id == Catalog.DEFAULT_ID:
@@ -86,6 +90,8 @@ func victory_styles(sector_id: String, launch_gear: Dictionary) -> Array:
 		earned.append("carbon_circuit")
 	if sector_id == Catalog.HIVE.id and "heatbloom_titanium" not in profile.owned_styles:
 		earned.append("heatbloom_titanium")
+	if sector_id == Catalog.ARMADA.id and "glacier_stencil" not in profile.owned_styles:
+		earned.append("glacier_stencil")
 	return earned
 
 

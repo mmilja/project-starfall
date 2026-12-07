@@ -44,7 +44,7 @@ func run_checks() -> void:
 		scene._show_victory()
 		check(store.load_profile() == OK and store.profile.sector_records.event_horizon.best_score == scene.run.score, "Captured best persisted")
 		check(store.profile.owned_modules.count("flux_regulator") == int(intact), "Only surviving regulator banks once")
-		check(not scene.get_node("%NextSector").visible, "Event Horizon ends at replay")
+		check(scene.get_node("%NextSector").visible, "Banked Event Horizon opens Final Armada")
 		scene.get_node("%SectorSelect").pressed.emit()
 		await scene_changed
 	current_scene.find_child("Hangar", true, false).pressed.emit()

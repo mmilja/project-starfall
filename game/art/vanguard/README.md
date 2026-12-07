@@ -4,3 +4,5 @@ The scene reuses the identical existing hull at `game/art/orbital/sprites/ships/
 Ceramic Patrol and Foundry Fleet each use the corresponding hull, 15 fittings and 15 equipment cues copied verbatim from the same verified archive. Runtime paths mirror their archive directories.
 
 D07 derives each Rail Capacitor fitting and launch cue from the corresponding style’s Warden Missile Rack SVGs, and each Induction Coil fitting and signature from its Standard Shield SVGs. The added parallel rails, charge lance, copper winding and segmented ring distinguish them at the existing socket sizes.
+
+Glacier Stencil uses the matching hull, original fittings and cues from the Texture Variations archive. Additional module silhouettes use the Glacier Stencil palette from the style catalog.

@@ -27,6 +27,7 @@ const EFFECTS := {
 
 
 const HINTS := {
+	"glacier_stencil": "Bank a Final Armada victory.",
 	"heatbloom_titanium": "Bank a Hive victory.",
 	"carbon_circuit": "Bank a Crimson Nebula victory.",
 	"ceramic_patrol": "Bank an Orbital Defense victory.",

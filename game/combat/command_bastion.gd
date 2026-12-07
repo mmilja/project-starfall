@@ -1,0 +1,85 @@
+extends "res://combat/terminal_encounter.gd"
+
+enum Cycle { AMBUSH, LINK, CURVE }
+const NAMES := ["Ambush", "Linked fire", "Gravity curve"]
+const CENTERS := [Vector2(360, 338), Vector2(260, 300), Vector2(452, 298), Vector2(322, 278)]
+const LEAD := 1.4
+const SECOND := 1.95
+const OPEN := 3.1
+const PERIOD := 5.5
+var cycle := Cycle.AMBUSH
+var elapsed := 0.0
+var curve := SortieCurve.new(false)
+
+
+func _init() -> void:
+	hp = [24, 3, 3, 3]
+
+
+func target_center(part: int) -> Vector2:
+	return CENTERS[part]
+
+
+func target_radius(part: int) -> float:
+	return 24.0 if part == 0 else 18.0
+
+
+func exposed(part: int) -> bool:
+	return hp[part] > 0 and (part != 0 or elapsed >= OPEN)
+
+
+func advance_pattern(delta: float) -> void:
+	var before := elapsed
+	elapsed += delta
+	if hp[cycle + 1] > 0:
+		if before < LEAD and elapsed >= LEAD:
+			match cycle:
+				Cycle.AMBUSH:
+					bolt_launched.emit(ambush_exit(), Vector2.DOWN)
+				Cycle.LINK:
+					bolt_launched.emit(target_center(2), Vector2.DOWN)
+				Cycle.CURVE:
+					curve_launched.emit(curve)
+		if cycle == Cycle.LINK and before < SECOND and elapsed >= SECOND:
+			bolt_launched.emit(target_center(2) + Vector2.RIGHT * 58, Vector2.DOWN)
+	if elapsed >= PERIOD:
+		elapsed -= PERIOD
+		cycle = (cycle + 1) % NAMES.size()
+	queue_redraw()
+
+
+func ambush_exit() -> Vector2:
+	return Vector2(300, 485)
+
+
+func _draw() -> void:
+	var core := target_center(0)
+	draw_colored_polygon(PackedVector2Array([Vector2(195, 201), Vector2(350, 267),
+		Vector2(515, 234), Vector2(512, 316), Vector2(408, 309), Vector2(360, 377),
+		Vector2(310, 314), Vector2(233, 328)]), Color("#475870"))
+	for part in range(1, 4):
+		var at := target_center(part)
+		var tint := Color("#ffd18a") if part == cycle + 1 else Color("#9bb7ca")
+		draw_circle(at, target_radius(part), tint if hp[part] > 0 else Color("#273241"))
+		draw_string(ThemeDB.fallback_font, at + Vector2(-65, -24), NAMES[part - 1], HORIZONTAL_ALIGNMENT_CENTER, 130, 16)
+	draw_circle(core, target_radius(0), Color("#a1ffe1") if exposed(0) else Color("#273241"))
+	var label := "CORE OPEN" if exposed(0) else "%s · core sealed" % NAMES[cycle]
+	draw_string(ThemeDB.fallback_font, core + Vector2(-95, 66), label, HORIZONTAL_ALIGNMENT_CENTER, 190, 17)
+	if hp[cycle + 1] == 0:
+		return
+	if cycle == Cycle.AMBUSH and elapsed < LEAD + 0.4:
+		var exit := ambush_exit()
+		AmbushEvent.draw_exit(self, exit.y, true)
+		var reveal := smoothstep(0.25, LEAD, elapsed)
+		var scout := Vector2(0, exit.y).lerp(exit, reveal)
+		draw_texture_rect(preload("res://art/enemies/wraith.png"), Rect2(scout - Vector2(22, 22), Vector2(44, 44)), false)
+	if cycle == Cycle.CURVE and elapsed < LEAD:
+		draw_line(target_center(3), curve.position_at(0), Color("#ffe3a0"), 3)
+		curve.draw_warning(self)
+	elif cycle != Cycle.CURVE:
+		for index in (2 if cycle == Cycle.LINK else 1):
+			if elapsed >= (LEAD if index == 0 else SECOND):
+				continue
+			var origin := ambush_exit() if cycle == Cycle.AMBUSH else target_center(2) + Vector2.RIGHT * 58 * index
+			draw_line(origin, Vector2(origin.x, 870), Color("#edbd85"), 2)
+			draw_string(ThemeDB.fallback_font, Vector2(origin.x + 8, 765), str(index + 1) if cycle == Cycle.LINK else "EXIT")

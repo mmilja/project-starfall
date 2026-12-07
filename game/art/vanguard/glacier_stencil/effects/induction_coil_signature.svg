@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128"><title>Glacier Stencil / Induction Coil active cue</title><defs>
+<linearGradient id="plate" x1="0" x2="0.35" y1="0" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#F1F7F9" /><stop offset=".45" stop-color="#C6DAE4" /><stop offset=".51" stop-color="#6995AC" /><stop offset="1" stop-color="#3D627A" /></linearGradient>
+<linearGradient id="armor" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#8BAAC0" /><stop offset=".52" stop-color="#385E75" /><stop offset="1" stop-color="#24475E" /></linearGradient>
+<radialGradient id="heat"><stop stop-color="#FFF1C8" /><stop offset=".52" stop-color="#FFB063" /><stop offset="1" stop-color="#A84A37" /></radialGradient>
+</defs><path d="M18 45A49 49 0 0 1 43 19 M85 19A49 49 0 0 1 110 45 M110 83A49 49 0 0 1 85 109 M43 109A49 49 0 0 1 18 83" fill="none" stroke="#B4E5FF" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round" /><circle cx="64" cy="64" r="48" fill="none" stroke="#8BAFCD" stroke-width="5" stroke-dasharray="23 9" /></svg>

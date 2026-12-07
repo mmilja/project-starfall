@@ -42,11 +42,19 @@ const HORIZON := {
 	"prerequisites": ["the_hive"],
 }
 
+const ARMADA := {
+	"id": "final_armada",
+	"display_name": "Final Armada",
+	"briefing": "Break through the fleet and destroy the Command Bastion’s central core.",
+	"encounter": preload("res://combat/encounters/final_armada.tres"),
+	"prerequisites": ["event_horizon"],
+}
+
 var sectors := {}
 var errors := PackedStringArray()
 
 
-func _init(entries: Array = [ORBITAL, DEAD_COLONY, CRIMSON, HIVE, HORIZON]) -> void:
+func _init(entries: Array = [ORBITAL, DEAD_COLONY, CRIMSON, HIVE, HORIZON, ARMADA]) -> void:
 	for entry: Dictionary in entries:
 		var id: String = entry.id
 		if id.is_empty() or not id.is_valid_ascii_identifier() or sectors.has(id):

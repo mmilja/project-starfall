@@ -9,3 +9,9 @@ enum Side { LEFT, RIGHT }
 @export var reveal_start := 1.0
 @export var reveal_end := 2.0
 @export var first_attack := 3.0
+
+
+static func draw_exit(canvas: Node2D, y: float, left: bool) -> void:
+	var edge := Vector2(6 if left else canvas.get_viewport_rect().end.x - 6, y)
+	var tip := edge + Vector2(30 if left else -30, 0)
+	canvas.draw_polyline(PackedVector2Array([edge + Vector2.UP * 12, tip, edge + Vector2.DOWN * 12]), Color("ffcf81"), 5.0, true)

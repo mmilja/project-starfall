@@ -110,7 +110,7 @@ func flight(scene: Node, mouse: bool, capture: bool) -> Array:
 	waves.curve_launched.disconnect(launched)
 	for action in ["steer_left", "steer_right", "primary_fire", "secondary_fire"]:
 		Input.action_release(action)
-	check(waves.wave_index == 3 and scene._wave_label.text == "Warning: flagship inbound", "Flagship handoff")
+	check(waves.wave_index == 3 and "Command Bastion inbound" in scene._wave_label.text, "Flagship handoff")
 	check(order.slice(0, 2) == [&"outer_first", &"outer_second"], "Announced escort order")
 	check(shots == [false, true], "Both gravity discharges in order: %s" % str(shots))
 	print("lives=", scene.run.lives, " restored=", restored, " labels=", labels)
