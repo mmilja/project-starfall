@@ -5,7 +5,8 @@ on:
     paths:
       - '.github/workflows/windows-playtest.yml'
       - 'game/**'
-      - 'docs/prototype/Phase-G-run-sheet.md'
+      - 'docs/prototype/Phase-*-run-sheet.md'
+      - 'docs/prototype/H04/**'
       - 'tools/campaign_smoke.gd'
       - 'tools/check_windows_candidate.py'
       - 'tools/package_windows.py'
@@ -79,7 +80,7 @@ jobs:
         shell: pwsh
         run: |
           $commit = git rev-parse HEAD
-          python tools/check_windows_candidate.py "builds/ProjectStarfall-Phase-G-$commit-Windows-x86_64.zip" $commit
+          python tools/check_windows_candidate.py "builds/ProjectStarfall-H04-$commit-Windows-x86_64.zip" $commit
           if ($LASTEXITCODE -ne 0) { throw "Exported candidate verification failed" }
 
       - name: Compare all six movement conditions on Windows
@@ -303,8 +304,10 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: ProjectStarfall-Phase-G-${{ github.event.pull_request.head.sha || github.sha }}-Windows-x86_64
-          path: builds/ProjectStarfall-Phase-G-${{ github.event.pull_request.head.sha || github.sha }}-Windows-x86_64.zip
+          name: ProjectStarfall-H04-${{ github.event.pull_request.head.sha || github.sha }}-Windows-x86_64
+          path: |
+            builds/ProjectStarfall-H04-${{ github.event.pull_request.head.sha || github.sha }}-Windows-x86_64.zip
+            builds/ProjectStarfall-H04-${{ github.event.pull_request.head.sha || github.sha }}-Windows-x86_64.zip.sha256
           if-no-files-found: error
 
       - name: Fly and capture internal Event Horizon on Windows

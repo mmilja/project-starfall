@@ -1,6 +1,7 @@
 """Export and archive the Windows x86-64 prototype candidate."""
 
 import argparse
+import hashlib
 import subprocess
 import tempfile
 import urllib.request
@@ -11,7 +12,7 @@ from pathlib import Path
 GODOT_VERSION = "4.7.2"
 GODOT_SOURCE = f"https://raw.githubusercontent.com/godotengine/godot/{GODOT_VERSION}-stable"
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
-PLAYTEST_README = r"""Project Starfall | Phase G six-sector Windows x64 candidate
+PLAYTEST_README = r"""Project Starfall | H04 six-sector Windows x64 candidate
 
 Extract all files together, then open ProjectStarfall.exe. Choose Combat run to
 launch, Hangar to equip modules, or Settings to remap controls and adjust effects.
@@ -40,19 +41,24 @@ def package(godot: str, output_dir: Path) -> Path:
             check=True,
         )
         pack = executable.with_suffix(".pck")
-        archive = staging / f"ProjectStarfall-Phase-G-{commit}-Windows-x86_64.zip"
+        archive = staging / f"ProjectStarfall-H04-{commit}-Windows-x86_64.zip"
         with zipfile.ZipFile(archive, "w", zipfile.ZIP_DEFLATED) as zipped:
             zipped.write(executable, executable.name)
             zipped.write(pack, pack.name)
             zipped.writestr("Readme.txt", PLAYTEST_README)
-            zipped.writestr("Build.txt", f"{commit}\nPhase G\nGodot {version}\nWindows x86_64 release\n")
+            zipped.writestr("Build.txt", f"{commit}\nH04\nGodot {version}\nWindows x86_64 release\n")
             zipped.write(PROJECT_ROOT / "docs/prototype/Phase-G-run-sheet.md", "Run-sheet.md")
             zipped.write(PROJECT_ROOT / "docs/prototype/Phase-F-run-sheet.md", "Phase-F-run-sheet.md")
             zipped.write(PROJECT_ROOT / "docs/prototype/Phase-E-run-sheet.md", "Phase-E-run-sheet.md")
+            for name in ("Credits.txt", "Release-notes.txt", "Performance.md"):
+                zipped.write(PROJECT_ROOT / "docs/prototype/H04" / name, name)
             for source, name in [("LICENSE.txt", "Godot-LICENSE.txt"), ("COPYRIGHT.txt", "Godot-COPYRIGHT.txt")]:
                 with urllib.request.urlopen(f"{GODOT_SOURCE}/{source}", timeout=30) as response:
                     zipped.writestr(name, response.read())
-        return archive.replace(output_dir / archive.name)
+        result = archive.replace(output_dir / archive.name)
+        digest = hashlib.sha256(result.read_bytes()).hexdigest()
+        result.with_suffix(".zip.sha256").write_text(f"{digest}  {result.name}\n", encoding="ascii")
+        return result
 
 
 if __name__ == "__main__":

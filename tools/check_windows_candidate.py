@@ -1,4 +1,5 @@
 """Verify the extracted release and its normal title with an isolated Windows profile."""
+import hashlib
 import os
 from pathlib import Path
 import shutil
@@ -11,17 +12,27 @@ import zipfile
 def verify(archive: Path, commit: str) -> None:
     driver = Path(__file__).with_name("access_smoke.gd").resolve()
     with tempfile.TemporaryDirectory() as folder, tempfile.TemporaryDirectory(
-        prefix="Starfall-Phase-G-", dir=os.environ["APPDATA"]
+        prefix="Starfall-H04-", dir=os.environ["APPDATA"]
     ) as profile_folder:
         game = Path(folder)
         profile = Path(profile_folder)
+        digest = hashlib.sha256(archive.read_bytes()).hexdigest()
+        if archive.with_suffix(".zip.sha256").read_text().strip() != f"{digest}  {archive.name}":
+            raise ValueError("Candidate archive checksum mismatch")
         with zipfile.ZipFile(archive) as package:
+            expected = {"ProjectStarfall.exe", "ProjectStarfall.pck", "Build.txt", "Readme.txt",
+                        "Credits.txt", "Release-notes.txt", "Performance.md", "Godot-LICENSE.txt",
+                        "Godot-COPYRIGHT.txt", "Run-sheet.md", "Phase-F-run-sheet.md", "Phase-E-run-sheet.md"}
+            entries = package.infolist()
+            if (len(entries) != len(expected) or {item.filename for item in entries} != expected
+                    or any(item.file_size == 0 for item in entries)):
+                raise ValueError("Unexpected candidate archive contents")
             package.extractall(game)
         build = (game / "Build.txt").read_text().splitlines()
         version = subprocess.check_output([os.environ["GODOT_EDITOR"], "--version"], text=True).strip()
-        if (archive.name != f"ProjectStarfall-Phase-G-{commit}-Windows-x86_64.zip"
+        if (archive.name != f"ProjectStarfall-H04-{commit}-Windows-x86_64.zip"
                 or not version.startswith("4.7.2.stable.")
-                or build != [commit, "Phase G", f"Godot {version}", "Windows x86_64 release"]):
+                or build != [commit, "H04", f"Godot {version}", "Windows x86_64 release"]):
             raise ValueError("Candidate build identity mismatch")
         # Keep the test out of the player's normal save directory.
         def select_profile(directory: Path) -> None:
@@ -32,14 +43,14 @@ def verify(archive: Path, commit: str) -> None:
 
         select_profile(profile)
 
-        def launch(label: str, *args: str, scripted: bool = False) -> None:
+        def launch(label: str, *args: str, scripted: bool = False, native: bool = False) -> None:
             log = game / f"{label}.log"
             # The release template ignores --script. Load the extracted PCK
             # with the matching standard engine for the instrumented launches.
             command = ([os.environ["GODOT_EDITOR"], "--main-pack", str(game / "ProjectStarfall.pck")]
                        if scripted else [str(game / "ProjectStarfall.exe")])
             subprocess.run(
-                [*command, "--headless", "--fixed-fps", "60",
+                [*command, *(["--audio-driver", "Dummy"] if native else ["--headless"]), "--fixed-fps", "60",
                  "--log-file", str(log), *args], cwd=game, check=True, timeout=60
             )
             result = log.read_text(encoding="utf-8")
@@ -47,10 +58,11 @@ def verify(archive: Path, commit: str) -> None:
                 raise RuntimeError(f"{label}: {result}")
             print(f"Passed {label}", flush=True)
 
-        launch("fresh-title", "--quit-after", "120")
+        launch("fresh-title", "--quit-after", "120", native=True)
         save = profile / "profile.save"
         if not save.is_file():
             raise RuntimeError("Fresh title failed to create the isolated profile")
+        launch("native-logical-size", "--resolution", "720x960", "--quit-after", "120", native=True)
         installed = str(driver.with_name("installed_profile_smoke.gd"))
         for version in ("v1", "v2"):
             with tempfile.TemporaryDirectory(prefix="Starfall-H03-", dir=profile.parent) as isolated:
@@ -74,6 +86,10 @@ def verify(archive: Path, commit: str) -> None:
                 inspect("reopen")
         select_profile(profile)
         launch("sector-launch-and-settings", "--script", str(driver), scripted=True)
+        with tempfile.TemporaryDirectory(prefix="Starfall-Hangar-", dir=profile.parent) as isolated:
+            select_profile(Path(isolated))
+            launch("extracted-hangar", "--script", str(driver.with_name("hangar_smoke.gd")), scripted=True)
+        select_profile(profile)
         progression = str(driver.with_name("combat_opening_waves_smoke.gd"))
         for flag in ("--d07", "--d07-relaunch"):
             launch(flag[2:], "--script", progression, "--", flag, scripted=True)
