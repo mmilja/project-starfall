@@ -384,3 +384,16 @@ jobs:
           name: G06-campaign-frames-${{ github.event.pull_request.head.sha || github.sha }}
           path: ${{ runner.temp }}/g06-frames/*.png
           if-no-files-found: error
+
+      - name: Capture H01 onboarding through Title and Sector Select
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'h01-profile'
+          & $env:GODOT_EDITOR --path game --resolution 720x960 --audio-driver Dummy --fixed-fps 60 --script (Resolve-Path tools/access_smoke.gd).Path -- --onboarding
+          if ($LASTEXITCODE -ne 0) { throw "H01 onboarding failed" }
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: H01-onboarding-${{ github.event.pull_request.head.sha || github.sha }}
+          path: ${{ runner.temp }}/h01-profile/Godot/app_userdata/Project Starfall/h01-*.png
+          if-no-files-found: error

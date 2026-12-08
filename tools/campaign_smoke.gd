@@ -8,11 +8,27 @@ const ORDER := ["orbital_defense", "dead_colony", "crimson_nebula", "the_hive", 
 const CARRIERS := ["plasma_spreader", "engine_accelerator", "reflection_lens", "rail_capacitor"]
 
 
+func _returning_module(sector: String) -> String:
+	return "reflection_lens" if sector in ["orbital_defense", "the_hive"] else "engine_accelerator"
+
+
+func _fit_for_replay(sector: String, store: Node) -> void:
+	var module := _returning_module(sector)
+	if store.profile.equipment.utility == module:
+		return
+	current_scene.find_child("Hangar", true, false).pressed.emit()
+	await scene_changed
+	current_scene.find_child(module, true, false).pressed.emit()
+	current_scene.get_node("Content/Back").pressed.emit()
+	await scene_changed
+
+
 func _verify() -> void:
 	root.size = Vector2i(720, 960)
 	var store := root.get_node("LocalProfile")
 	var context := root.get_node("LaunchContext")
 	var older := "--older" in OS.get_cmdline_user_args()
+	var returning := "--returning" in OS.get_cmdline_user_args()
 	var replay := "--replay" in OS.get_cmdline_user_args()
 	store.save_path = "user://g06-%s.save" % ("older" if older else "starter")
 	if older and not replay:
@@ -29,12 +45,14 @@ func _verify() -> void:
 		_check("ceramic_patrol" in store.profile.owned_styles and "heatbloom_titanium" in store.profile.owned_styles, "Backfilled clear styles")
 		for i in 4:
 			_check(store.profile.sector_records[ORDER[i]].best_score == 120001 + i, "Independent old best " + ORDER[i])
-	elif not replay:
+	elif not replay and not returning:
 		_check(store.profile == store.fresh_profile(), "Start with empty campaign")
 	change_scene_to_file(ProjectSettings.get_setting("application/run/main_scene"))
 	await scene_changed
 	current_scene.find_child("CombatRun", true, false).pressed.emit()
 	await scene_changed
+	if returning:
+		_check(store.campaign_complete(), "Replay the banked starter profile")
 	if replay:
 		_check(store.campaign_complete() and store.profile.owned_styles.count("glacier_stencil") == 1, "Relaunched ending")
 		await _launch(ORDER[0], store)
@@ -42,23 +60,28 @@ func _verify() -> void:
 		for i in range(4 if older else 0, ORDER.size()):
 			if i > (4 if older else 0):
 				_check(context.sector_id == ORDER[i], "Next sector selected in order")
+			if returning:
+				await _fit_for_replay(ORDER[i], store)
 			await _launch(ORDER[i], store)
 			var before: Dictionary = store.profile.duplicate(true)
 			var path: String = store.save_path
 			if older and i == 5:
 				store.save_path += "/missing"
+			var losses := []
+			_combat.run.lives_changed.connect(func(left: int): losses.append([_combat.run.elapsed_time, _combat._waves.wave_index, left]))
 			await _fly_sector(i)
+			print("H01 ", ORDER[i], " fit=", _combat._visual_gear.utility, " active_s=", snappedf(_combat.run.elapsed_time, 0.01), " losses=", losses, " score=", _combat.run.score, " recoveries=", _combat.run.pending_unlocks.keys())
 			if older and i == 5:
 				_check(store.profile == before and not store.campaign_complete() and _combat.get_node("%SaveRetry").visible, "Ending remains pending")
 				store.save_path = path
 				_check(store.load_profile() == OK and store.profile == before, "Failed save preserved disk")
 				_combat.get_node("%SaveRetry").pressed.emit()
 			_check(_combat._victory_saved and store.load_profile() == OK, "Saved " + ORDER[i])
-			_check(store.profile.sector_records.get(ORDER[i], {}).get("best_score") == _combat.run.score, "Sector score " + ORDER[i])
+			_check(store.profile.sector_records.get(ORDER[i], {}).get("best_score") == maxi(before.sector_records.get(ORDER[i], {}).get("best_score", 0), _combat.run.score), "Sector score " + ORDER[i])
 			for id in before.sector_records:
-				_check(store.profile.sector_records[id] == before.sector_records[id], "Preserved " + id)
+				_check(id == ORDER[i] or store.profile.sector_records[id] == before.sector_records[id], "Preserved " + id)
 			if not older:
-				var expected: Array = store.STARTERS.values() + CARRIERS.slice(0, 3 if i == 0 else 4)
+				var expected: Array = store.STARTERS.values() + CARRIERS.slice(0, 3 if i == 0 and not returning else 4)
 				_check(store.profile.owned_modules == expected, "Only banked carrier recoveries in " + ORDER[i])
 			if i < 5:
 				_combat.get_node("%NextSector").pressed.emit()
@@ -67,6 +90,8 @@ func _verify() -> void:
 				_check(store.campaign_complete() and "Campaign complete" in _combat.get_node("%ResultTitle").text, "Ending published")
 				_combat.get_node("%SectorSelect").pressed.emit()
 				await scene_changed
+				if returning:
+					await _fit_for_replay(ORDER[0], store)
 				await _launch(ORDER[0], store)
 	for message in _failures:
 		printerr(message)
@@ -85,6 +110,8 @@ func _launch(id: String, store: Node) -> void:
 	_check(_combat._visual_gear == store.profile.equipment and _combat._launch_style == store.profile.equipped_style, "Persisted launch fittings")
 	if "--older" in OS.get_cmdline_user_args():
 		_check(_combat._visual_gear.utility == "reflection_lens" and _combat._launch_style == "carbon_circuit", "Retained older fitting and style")
+	elif "--returning" in OS.get_cmdline_user_args():
+		_check(_combat._visual_gear.utility == _returning_module(id), "Recovered module fitted")
 	else:
 		_check(_combat._visual_gear == store.STARTERS, "Starter equipment")
 
@@ -118,7 +145,7 @@ func _fly_sector(index: int) -> void:
 			pilot.free()
 		5:
 			var pilot := Armada.new()
-			await pilot.flight(_combat, true, false)
+			await pilot.flight(_combat, "--mixed" not in OS.get_cmdline_user_args(), false)
 			for tick in 180:
 				if _combat._terminal != null:
 					break

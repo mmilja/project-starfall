@@ -56,7 +56,7 @@ size_flags_horizontal = 3
 theme_override_constants/separation = 12
 
 [node name="Status" type="Label" parent="Content"]
-text = "Select a module to equip and save it."
+text = "Select owned gear to equip it for future sorties."
 
 [node name="Launch" type="Button" parent="Content"]
 custom_minimum_size = Vector2(0, 44)
