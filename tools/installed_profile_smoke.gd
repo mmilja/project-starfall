@@ -32,6 +32,7 @@ func _verify() -> void:
 		seed.close()
 		quit(int(not written))
 		return
+	expected.merge({"version": 3, "remix_records": {}, "appearance_choices": {}, "preset_slots": [null, null, null]}, true)
 	var store := root.get_node("LocalProfile")
 	var context := root.get_node("LaunchContext")
 	if args[1] == "reopen":

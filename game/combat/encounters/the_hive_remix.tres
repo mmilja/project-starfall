@@ -1,0 +1,230 @@
+[gd_resource type="Resource" script_class="CombatEncounter" format=3]
+
+[ext_resource type="Script" path="res://combat/encounters/combat_encounter.gd" id="combat_encounter"]
+[ext_resource type="Script" path="res://combat/encounters/wave_definition.gd" id="wave_definition"]
+[ext_resource type="Script" path="res://combat/encounters/enemy_definition.gd" id="enemy_definition"]
+[ext_resource type="Script" path="res://combat/encounters/encounter_reward.gd" id="encounter_reward"]
+[ext_resource type="Script" path="res://combat/encounters/wave_clear.gd" id="wave_clear"]
+[ext_resource type="Script" path="res://combat/encounters/spawn_event.gd" id="spawn_event"]
+[ext_resource type="Script" path="res://combat/encounters/flight_route.gd" id="flight_route"]
+[ext_resource type="Script" path="res://combat/encounters/conductor_group.gd" id="conductor_group"]
+[ext_resource type="PackedScene" path="res://combat/brood_regent.tscn" id="boss"]
+[ext_resource type="Texture2D" path="res://art/enemies/needle.png" id="needle"]
+[ext_resource type="Texture2D" path="res://art/enemies/relay.png" id="relay"]
+[ext_resource type="Texture2D" path="res://art/enemies/rook.png" id="rook"]
+[ext_resource type="Texture2D" path="res://art/enemies/bastion.png" id="bastion"]
+
+[sub_resource type="Resource" id="def_escort"]
+script = ExtResource("enemy_definition")
+behavior = 0
+health = 6
+sprite = ExtResource("needle")
+id = &"escort"
+
+[sub_resource type="Resource" id="def_mender"]
+script = ExtResource("enemy_definition")
+behavior = 6
+health = 5
+sprite = ExtResource("relay")
+id = &"mender"
+
+[sub_resource type="Resource" id="def_broadside"]
+script = ExtResource("enemy_definition")
+behavior = 8
+health = 6
+sprite = ExtResource("rook")
+id = &"broadside"
+
+[sub_resource type="Resource" id="def_layer"]
+script = ExtResource("enemy_definition")
+behavior = 7
+health = 6
+sprite = ExtResource("bastion")
+id = &"layer"
+
+[sub_resource type="Resource" id="weapon"]
+script = ExtResource("encounter_reward")
+id = &"weapon"
+kind = 0
+
+[sub_resource type="Resource" id="shield"]
+script = ExtResource("encounter_reward")
+id = &"shield"
+kind = 1
+
+[sub_resource type="Resource" id="secondary"]
+script = ExtResource("encounter_reward")
+id = &"secondary"
+kind = 2
+
+[sub_resource type="Resource" id="clear"]
+script = ExtResource("wave_clear")
+id = &"clear"
+
+[sub_resource type="Resource" id="carrier_clear"]
+script = ExtResource("wave_clear")
+id = &"carrier_clear"
+required_carriers = Array[StringName]([&"carrier"])
+
+[sub_resource type="Resource" id="spore_route"]
+script = ExtResource("flight_route")
+id = &"spore_route"
+points = PackedVector2Array(360, 260)
+
+[sub_resource type="Resource" id="spore"]
+script = ExtResource("spawn_event")
+id = &"spore"
+enemy_id = &"layer"
+route_id = &"spore_route"
+at_seconds = 0
+attack_at_seconds = 1
+
+[sub_resource type="Resource" id="sporefield"]
+script = ExtResource("wave_definition")
+id = &"sporefield"
+clear_id = &"clear"
+spawns = Array[ExtResource("spawn_event")]([SubResource("spore")])
+clear_reward_id = &"weapon"
+clear_reward_position = Vector2(360, 650)
+
+[sub_resource type="Resource" id="order"]
+script = ExtResource("conductor_group")
+coordinator = &"conductor"
+escorts = Array[StringName]([&"left_escort", &"right_escort"])
+first_cue = 3
+lead = 1
+rest = 3
+
+[sub_resource type="Resource" id="carrier_route"]
+script = ExtResource("flight_route")
+id = &"carrier_route"
+points = PackedVector2Array(420, 220)
+
+[sub_resource type="Resource" id="carrier"]
+script = ExtResource("spawn_event")
+id = &"carrier"
+enemy_id = &"layer"
+route_id = &"carrier_route"
+at_seconds = 0
+attack_at_seconds = 1
+
+[sub_resource type="Resource" id="conductor_route"]
+script = ExtResource("flight_route")
+id = &"conductor_route"
+points = PackedVector2Array(355, 210)
+
+[sub_resource type="Resource" id="conductor"]
+script = ExtResource("spawn_event")
+id = &"conductor"
+enemy_id = &"escort"
+route_id = &"conductor_route"
+at_seconds = 0
+
+[sub_resource type="Resource" id="left_escort_route"]
+script = ExtResource("flight_route")
+id = &"left_escort_route"
+points = PackedVector2Array(312, 390)
+
+[sub_resource type="Resource" id="left_escort"]
+script = ExtResource("spawn_event")
+id = &"left_escort"
+enemy_id = &"escort"
+route_id = &"left_escort_route"
+at_seconds = 0
+
+[sub_resource type="Resource" id="right_escort_route"]
+script = ExtResource("flight_route")
+id = &"right_escort_route"
+points = PackedVector2Array(320, 260)
+
+[sub_resource type="Resource" id="right_escort"]
+script = ExtResource("spawn_event")
+id = &"right_escort"
+enemy_id = &"escort"
+route_id = &"right_escort_route"
+at_seconds = 0
+
+[sub_resource type="Resource" id="cut_the_link"]
+script = ExtResource("wave_definition")
+id = &"cut_the_link"
+clear_id = &"carrier_clear"
+spawns = Array[ExtResource("spawn_event")]([SubResource("carrier"), SubResource("conductor"), SubResource("left_escort"), SubResource("right_escort")])
+groups = Array[ExtResource("conductor_group")]([SubResource("order")])
+
+[sub_resource type="Resource" id="comb_escort_route"]
+script = ExtResource("flight_route")
+id = &"comb_escort_route"
+points = PackedVector2Array(400, 235)
+
+[sub_resource type="Resource" id="comb_escort"]
+script = ExtResource("spawn_event")
+id = &"comb_escort"
+enemy_id = &"escort"
+route_id = &"comb_escort_route"
+at_seconds = 0
+starting_damage = 2
+
+[sub_resource type="Resource" id="comb_mender_route"]
+script = ExtResource("flight_route")
+id = &"comb_mender_route"
+points = PackedVector2Array(320, 220)
+
+[sub_resource type="Resource" id="comb_mender"]
+script = ExtResource("spawn_event")
+id = &"comb_mender"
+enemy_id = &"mender"
+route_id = &"comb_mender_route"
+at_seconds = 0
+attack_at_seconds = 2
+escort_id = &"comb_escort"
+
+[sub_resource type="Resource" id="isolated_route"]
+script = ExtResource("flight_route")
+id = &"isolated_route"
+points = PackedVector2Array(430, 390)
+
+[sub_resource type="Resource" id="isolated"]
+script = ExtResource("spawn_event")
+id = &"isolated"
+enemy_id = &"layer"
+route_id = &"isolated_route"
+at_seconds = 2
+attack_at_seconds = 1
+
+[sub_resource type="Resource" id="late_broadside_route"]
+script = ExtResource("flight_route")
+id = &"late_broadside_route"
+points = PackedVector2Array(320, 220)
+
+[sub_resource type="Resource" id="late_broadside"]
+script = ExtResource("spawn_event")
+id = &"late_broadside"
+enemy_id = &"broadside"
+route_id = &"late_broadside_route"
+at_seconds = 6
+attack_at_seconds = 1.5
+broadside_lanes = PackedVector2Array(-48, 24, 48, 24)
+
+[sub_resource type="Resource" id="broken_comb"]
+script = ExtResource("wave_definition")
+id = &"broken_comb"
+clear_id = &"clear"
+spawns = Array[ExtResource("spawn_event")]([SubResource("comb_escort"), SubResource("comb_mender"), SubResource("isolated"), SubResource("late_broadside")])
+clear_reward_id = &"secondary"
+clear_reward_position = Vector2(360, 650)
+
+[sub_resource type="Resource" id="brood_regent"]
+script = ExtResource("wave_definition")
+id = &"brood_regent"
+clear_id = &"clear"
+terminal_encounter = ExtResource("boss")
+
+[resource]
+script = ExtResource("combat_encounter")
+id = &"the_hive_remix"
+requires_terminal = true
+enemies = Array[ExtResource("enemy_definition")]([SubResource("def_escort"), SubResource("def_mender"), SubResource("def_broadside"), SubResource("def_layer")])
+routes = Array[ExtResource("flight_route")]([SubResource("spore_route"), SubResource("carrier_route"), SubResource("conductor_route"), SubResource("left_escort_route"), SubResource("right_escort_route"), SubResource("comb_escort_route"), SubResource("comb_mender_route"), SubResource("isolated_route"), SubResource("late_broadside_route")])
+clear_conditions = Array[ExtResource("wave_clear")]([SubResource("clear"), SubResource("carrier_clear")])
+rewards = Array[ExtResource("encounter_reward")]([SubResource("weapon"), SubResource("shield"), SubResource("secondary")])
+waves = Array[ExtResource("wave_definition")]([SubResource("sporefield"), SubResource("cut_the_link"), SubResource("broken_comb"), SubResource("brood_regent")])

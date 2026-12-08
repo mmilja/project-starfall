@@ -22,3 +22,5 @@ extends Resource
 @export var mine_width := 60.0
 ## Each pair contains the signed barrel offset and the full projectile lane width.
 @export var broadside_lanes := PackedVector2Array()
+
+@export_range(0, 199) var starting_damage := 0

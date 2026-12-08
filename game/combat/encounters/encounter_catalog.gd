@@ -151,6 +151,8 @@ func _validate_wave(wave: Wave) -> void:
 			errors.append("Spawn '%s' references unknown reward '%s'." % [spawn.id, spawn.reward_id])
 		var enemy := enemies.get(spawn.enemy_id) as Enemy
 		if enemy != null:
+			if spawn.starting_damage < 0 or spawn.starting_damage >= enemy.health:
+				errors.append("Invalid starting damage for %s." % spawn.id)
 			_validate_behavior(spawn, enemy.behavior, spawns)
 
 	_validate_groups(wave, spawns, marked)

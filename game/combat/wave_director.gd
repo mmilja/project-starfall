@@ -51,7 +51,7 @@ class LiveEnemy:
 		definition = enemy
 		route = flight
 		radius = enemy.radius
-		health = enemy.health
+		health = enemy.health - spawn.starting_damage
 		max_health = enemy.health
 		required = carrier
 		started_at = time

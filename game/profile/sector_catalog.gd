@@ -50,11 +50,25 @@ const ARMADA := {
 	"prerequisites": ["event_horizon"],
 }
 
+const CRIMSON_REMIX := {
+	"id": "crimson_nebula_remix",
+	"display_name": "Crimson Nebula Remix",
+	"encounter": preload("res://combat/encounters/crimson_nebula_remix.tres"),
+	"prerequisites": [CRIMSON.id],
+}
+
+const HIVE_REMIX := {
+	"id": "the_hive_remix",
+	"display_name": "The Hive Remix",
+	"encounter": preload("res://combat/encounters/the_hive_remix.tres"),
+	"prerequisites": [HIVE.id],
+}
+
 var sectors := {}
 var errors := PackedStringArray()
 
 
-func _init(entries: Array = [ORBITAL, DEAD_COLONY, CRIMSON, HIVE, HORIZON, ARMADA]) -> void:
+func _init(entries: Array = [ORBITAL, DEAD_COLONY, CRIMSON, HIVE, HORIZON, ARMADA, CRIMSON_REMIX, HIVE_REMIX]) -> void:
 	for entry: Dictionary in entries:
 		var id: String = entry.id
 		if id.is_empty() or not id.is_valid_ascii_identifier() or sectors.has(id):
@@ -83,3 +97,7 @@ func _visit(id: String, visiting: Dictionary, visited: Dictionary) -> void:
 			_visit(prerequisite, visiting, visited)
 	visiting.erase(id)
 	visited[id] = true
+
+
+func is_remix(id: String) -> bool:
+	return id in [CRIMSON_REMIX.id, HIVE_REMIX.id]

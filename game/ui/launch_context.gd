@@ -19,6 +19,11 @@ func available(id: String) -> bool:
 	return true
 
 
+func launch_remix(id: String) -> void:
+	if get_node("/root/LocalProfile").catalog.is_remix(id):
+		launch(id)
+
+
 func launch(id: String) -> void:
 	if not available(id):
 		return

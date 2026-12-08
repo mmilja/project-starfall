@@ -1,0 +1,273 @@
+[gd_resource type="Resource" script_class="CombatEncounter" format=3]
+
+[ext_resource type="Script" path="res://combat/encounters/combat_encounter.gd" id="combat_encounter"]
+[ext_resource type="Script" path="res://combat/encounters/wave_definition.gd" id="wave_definition"]
+[ext_resource type="Script" path="res://combat/encounters/enemy_definition.gd" id="enemy_definition"]
+[ext_resource type="Script" path="res://combat/encounters/encounter_reward.gd" id="encounter_reward"]
+[ext_resource type="Script" path="res://combat/encounters/wave_clear.gd" id="wave_clear"]
+[ext_resource type="Script" path="res://combat/encounters/spawn_event.gd" id="spawn_event"]
+[ext_resource type="Script" path="res://combat/encounters/flight_route.gd" id="flight_route"]
+[ext_resource type="Script" path="res://combat/encounters/ambush_event.gd" id="ambush_event"]
+[ext_resource type="PackedScene" path="res://combat/veil_frigate.tscn" id="boss"]
+[ext_resource type="Texture2D" path="res://art/enemies/needle.png" id="needle"]
+[ext_resource type="Texture2D" path="res://art/enemies/relay.png" id="relay"]
+[ext_resource type="Texture2D" path="res://art/enemies/rook.png" id="rook"]
+
+[sub_resource type="Resource" id="def_escort"]
+script = ExtResource("enemy_definition")
+behavior = 0
+health = 6
+sprite = ExtResource("needle")
+id = &"escort"
+
+[sub_resource type="Resource" id="def_mender"]
+script = ExtResource("enemy_definition")
+behavior = 6
+health = 5
+sprite = ExtResource("relay")
+id = &"mender"
+
+[sub_resource type="Resource" id="def_broadside"]
+script = ExtResource("enemy_definition")
+behavior = 8
+health = 6
+sprite = ExtResource("rook")
+id = &"broadside"
+
+[sub_resource type="Resource" id="def_flanker"]
+script = ExtResource("enemy_definition")
+id = &"flanker"
+behavior = 2
+health = 3
+sprite = ExtResource("rook")
+
+[sub_resource type="Resource" id="def_elite"]
+script = ExtResource("enemy_definition")
+behavior = 2
+health = 10
+sprite = ExtResource("rook")
+id = &"elite"
+
+[sub_resource type="Resource" id="weapon"]
+script = ExtResource("encounter_reward")
+id = &"weapon"
+kind = 0
+
+[sub_resource type="Resource" id="shield"]
+script = ExtResource("encounter_reward")
+id = &"shield"
+kind = 1
+
+[sub_resource type="Resource" id="secondary"]
+script = ExtResource("encounter_reward")
+id = &"secondary"
+kind = 2
+
+[sub_resource type="Resource" id="clear"]
+script = ExtResource("wave_clear")
+id = &"clear"
+
+[sub_resource type="Resource" id="carrier_clear"]
+script = ExtResource("wave_clear")
+id = &"carrier_clear"
+required_carriers = Array[StringName]([&"carrier"])
+
+[sub_resource type="Resource" id="beacon_route"]
+script = ExtResource("flight_route")
+id = &"beacon_route"
+points = PackedVector2Array(35, 250, 220, 320, 225, 325, -30, 350)
+exits_on_completion = true
+travel_seconds = 4
+
+[sub_resource type="Resource" id="beacon"]
+script = ExtResource("spawn_event")
+id = &"beacon"
+enemy_id = &"flanker"
+route_id = &"beacon_route"
+at_seconds = 0
+
+[sub_resource type="Resource" id="beacon_mark"]
+script = ExtResource("ambush_event")
+spawn_id = &"beacon"
+side = 0
+
+[sub_resource type="Resource" id="beacon_escort_route"]
+script = ExtResource("flight_route")
+id = &"beacon_escort_route"
+points = PackedVector2Array(400, 235)
+
+[sub_resource type="Resource" id="beacon_escort"]
+script = ExtResource("spawn_event")
+id = &"beacon_escort"
+enemy_id = &"escort"
+route_id = &"beacon_escort_route"
+at_seconds = 2
+starting_damage = 2
+
+[sub_resource type="Resource" id="beacon_mender_route"]
+script = ExtResource("flight_route")
+id = &"beacon_mender_route"
+points = PackedVector2Array(320, 220)
+
+[sub_resource type="Resource" id="beacon_mender"]
+script = ExtResource("spawn_event")
+id = &"beacon_mender"
+enemy_id = &"mender"
+route_id = &"beacon_mender_route"
+at_seconds = 2
+attack_at_seconds = 2
+escort_id = &"beacon_escort"
+
+[sub_resource type="Resource" id="repair_beacon"]
+script = ExtResource("wave_definition")
+id = &"repair_beacon"
+clear_id = &"clear"
+spawns = Array[ExtResource("spawn_event")]([SubResource("beacon"), SubResource("beacon_escort"), SubResource("beacon_mender")])
+clear_reward_id = &"weapon"
+clear_reward_position = Vector2(360, 650)
+ambushes = Array[ExtResource("ambush_event")]([SubResource("beacon_mark")])
+
+[sub_resource type="Resource" id="carrier_route"]
+script = ExtResource("flight_route")
+id = &"carrier_route"
+points = PackedVector2Array(360, 230)
+
+[sub_resource type="Resource" id="carrier"]
+script = ExtResource("spawn_event")
+id = &"carrier"
+enemy_id = &"broadside"
+route_id = &"carrier_route"
+at_seconds = 0
+attack_at_seconds = 1.5
+broadside_lanes = PackedVector2Array(-48, 24, 48, 24)
+
+[sub_resource type="Resource" id="relay_exit_route"]
+script = ExtResource("flight_route")
+id = &"relay_exit_route"
+points = PackedVector2Array(685, 250, 500, 320, 495, 325, 750, 350)
+exits_on_completion = true
+travel_seconds = 4
+
+[sub_resource type="Resource" id="relay_exit"]
+script = ExtResource("spawn_event")
+id = &"relay_exit"
+enemy_id = &"flanker"
+route_id = &"relay_exit_route"
+at_seconds = 3
+
+[sub_resource type="Resource" id="relay_exit_mark"]
+script = ExtResource("ambush_event")
+spawn_id = &"relay_exit"
+side = 1
+
+[sub_resource type="Resource" id="crossfire_relay"]
+script = ExtResource("wave_definition")
+id = &"crossfire_relay"
+clear_id = &"carrier_clear"
+spawns = Array[ExtResource("spawn_event")]([SubResource("carrier"), SubResource("relay_exit")])
+clear_reward_id = &"shield"
+clear_reward_position = Vector2(360, 650)
+ambushes = Array[ExtResource("ambush_event")]([SubResource("relay_exit_mark")])
+
+[sub_resource type="Resource" id="first_exit_route"]
+script = ExtResource("flight_route")
+id = &"first_exit_route"
+points = PackedVector2Array(35, 250, 220, 320, 225, 325, -30, 350)
+exits_on_completion = true
+travel_seconds = 4
+
+[sub_resource type="Resource" id="first_exit"]
+script = ExtResource("spawn_event")
+id = &"first_exit"
+enemy_id = &"flanker"
+route_id = &"first_exit_route"
+at_seconds = 0
+
+[sub_resource type="Resource" id="first_exit_mark"]
+script = ExtResource("ambush_event")
+spawn_id = &"first_exit"
+side = 0
+
+[sub_resource type="Resource" id="second_exit_route"]
+script = ExtResource("flight_route")
+id = &"second_exit_route"
+points = PackedVector2Array(685, 250, 500, 320, 495, 325, 750, 350)
+exits_on_completion = true
+travel_seconds = 4
+
+[sub_resource type="Resource" id="second_exit"]
+script = ExtResource("spawn_event")
+id = &"second_exit"
+enemy_id = &"flanker"
+route_id = &"second_exit_route"
+at_seconds = 5
+
+[sub_resource type="Resource" id="second_exit_mark"]
+script = ExtResource("ambush_event")
+spawn_id = &"second_exit"
+side = 1
+
+[sub_resource type="Resource" id="double_escort_route"]
+script = ExtResource("flight_route")
+id = &"double_escort_route"
+points = PackedVector2Array(400, 235)
+
+[sub_resource type="Resource" id="double_escort"]
+script = ExtResource("spawn_event")
+id = &"double_escort"
+enemy_id = &"escort"
+route_id = &"double_escort_route"
+at_seconds = 6
+starting_damage = 2
+
+[sub_resource type="Resource" id="double_mender_route"]
+script = ExtResource("flight_route")
+id = &"double_mender_route"
+points = PackedVector2Array(320, 220)
+
+[sub_resource type="Resource" id="double_mender"]
+script = ExtResource("spawn_event")
+id = &"double_mender"
+enemy_id = &"mender"
+route_id = &"double_mender_route"
+at_seconds = 6
+attack_at_seconds = 2
+escort_id = &"double_escort"
+
+[sub_resource type="Resource" id="elite_rook_route"]
+script = ExtResource("flight_route")
+id = &"elite_rook_route"
+points = PackedVector2Array(350, 260)
+
+[sub_resource type="Resource" id="elite_rook"]
+script = ExtResource("spawn_event")
+id = &"elite_rook"
+enemy_id = &"elite"
+route_id = &"elite_rook_route"
+at_seconds = 11
+attack_at_seconds = 1.5
+
+[sub_resource type="Resource" id="double_exit"]
+script = ExtResource("wave_definition")
+id = &"double_exit"
+clear_id = &"clear"
+spawns = Array[ExtResource("spawn_event")]([SubResource("first_exit"), SubResource("second_exit"), SubResource("double_escort"), SubResource("double_mender"), SubResource("elite_rook")])
+clear_reward_id = &"secondary"
+clear_reward_position = Vector2(360, 650)
+ambushes = Array[ExtResource("ambush_event")]([SubResource("first_exit_mark"), SubResource("second_exit_mark")])
+
+[sub_resource type="Resource" id="veil_frigate"]
+script = ExtResource("wave_definition")
+id = &"veil_frigate"
+clear_id = &"clear"
+terminal_encounter = ExtResource("boss")
+
+[resource]
+script = ExtResource("combat_encounter")
+id = &"crimson_nebula_remix"
+requires_terminal = true
+enemies = Array[ExtResource("enemy_definition")]([SubResource("def_escort"), SubResource("def_mender"), SubResource("def_broadside"), SubResource("def_elite"), SubResource("def_flanker")])
+routes = Array[ExtResource("flight_route")]([SubResource("beacon_route"), SubResource("beacon_escort_route"), SubResource("beacon_mender_route"), SubResource("carrier_route"), SubResource("relay_exit_route"), SubResource("first_exit_route"), SubResource("second_exit_route"), SubResource("double_escort_route"), SubResource("double_mender_route"), SubResource("elite_rook_route")])
+clear_conditions = Array[ExtResource("wave_clear")]([SubResource("clear"), SubResource("carrier_clear")])
+rewards = Array[ExtResource("encounter_reward")]([SubResource("weapon"), SubResource("shield"), SubResource("secondary")])
+waves = Array[ExtResource("wave_definition")]([SubResource("repair_beacon"), SubResource("crossfire_relay"), SubResource("double_exit"), SubResource("veil_frigate")])
