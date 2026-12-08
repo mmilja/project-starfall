@@ -24,6 +24,7 @@ func _ready() -> void:
 	options.custom_minimum_size.x = 420
 	options.add_theme_constant_override("separation", 8)
 	if combat:
+		get_window().focus_exited.connect(_focus_lost)
 		opener = Button.new()
 		add_child(opener)
 		opener.position = Vector2(572, 70)
@@ -45,6 +46,12 @@ func _physics_process(_delta: float) -> void:
 func _can_pause() -> bool:
 	var sortie := get_parent()
 	return not sortie._defeat_menu.visible and (sortie._terminal == null or sortie._terminal.outcome == 0)
+
+
+func _focus_lost() -> void:
+	if not panel.visible and _can_pause():
+		get_parent()._ship.clear_mouse_target()
+		_pause()
 
 
 func _pause() -> void:

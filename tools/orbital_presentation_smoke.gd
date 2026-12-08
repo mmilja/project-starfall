@@ -61,6 +61,10 @@ func capture_style(store: Node, style: String) -> void:
 			sweep_found = sortie._threats.sweep_warning_active(enemy)
 	check(sweep_found, "Wave nine right-edge warning")
 	sortie.run.try_take_hit()
+	var indicator_event := InputEventAction.new()
+	indicator_event.action = &"drill_hitboxes"
+	indicator_event.pressed = true
+	sortie._unhandled_input(indicator_event)
 	for reduced in [false, true]:
 		store.profile.settings["Reduced flash"] = reduced
 		store.profile.settings["Reduced shake"] = reduced
@@ -71,6 +75,15 @@ func capture_style(store: Node, style: String) -> void:
 		if DisplayServer.get_name() != "headless":
 			await RenderingServer.frame_post_draw
 			var frame := root.get_texture().get_image()
+			var center := Vector2i(ship.global_position)
+			var ring_pixels := 0
+			for y in range(-14, 15):
+				for x in range(-14, 15):
+					if absf(Vector2(x, y).length() - ship.CONTACT_RADIUS) <= 1:
+						var color := frame.get_pixel(center.x + x, center.y + y)
+						if color.r > 0.55 and color.g > 0.70 and color.b > 0.90:
+							ring_pixels += 1
+			check(ring_pixels >= 35, "Visible contact ring at collision radius")
 			var warning_pixels := 0
 			var lane_pixels := 0
 			for y in range(465, 800):

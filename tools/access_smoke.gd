@@ -60,7 +60,7 @@ func verify() -> void:
 		check(profile.profile.settings.get("Reduced flash", false) and profile.profile.settings.get("Reduced shake", false), "Visual preferences persisted")
 		check(AudioServer.is_bus_mute(AudioServer.get_bus_index("Music")), "Music bus muted after launch")
 		var fx := AudioServer.get_bus_index("Effects")
-		check(not AudioServer.is_bus_mute(fx) and is_equal_approx(db_to_linear(AudioServer.get_bus_volume_db(fx)), 0.99), "Effects gain independently persisted")
+		check(not AudioServer.is_bus_mute(fx) and is_equal_approx(db_to_linear(AudioServer.get_bus_volume_db(fx)), 0.10), "Effects gain independently persisted")
 	else:
 		click("Settings")
 		await process_frame
@@ -71,7 +71,8 @@ func verify() -> void:
 		for i in 100:
 			key(KEY_LEFT)
 		sliders[1].grab_focus()
-		key(KEY_LEFT)
+		for i in 90:
+			key(KEY_LEFT)
 		click("Secondary Fire")
 		key(KEY_J)
 		await process_frame
@@ -113,6 +114,19 @@ func verify() -> void:
 	await physics_frame
 	var sortie := current_scene
 	await capture("sortie")
+	check(not sortie._contact_indicator.visible, "Contact ring starts hidden")
+	key(KEY_H)
+	check(sortie._contact_indicator.is_visible_in_tree(), "Hit-region action reveals contact ring")
+	key(KEY_H)
+	check(not sortie._contact_indicator.visible, "Hit-region action hides contact ring")
+	root.focus_exited.emit()
+	await process_frame
+	check(paused and root.gui_get_focus_owner().text == "Resume", "Focus loss pauses with Resume focused")
+	root.focus_entered.emit()
+	check(paused, "Focus recovery waits for explicit resume")
+	key(KEY_ENTER)
+	await process_frame
+	check(not paused, "Resume restores sortie")
 	key(KEY_X)
 	check(sortie.run.missile_charges == 2, "Previous key no longer fires")
 	key(KEY_J)
@@ -167,7 +181,60 @@ func verify() -> void:
 	key(KEY_ESCAPE)
 	await scene_changed
 	check(current_scene.name == "Title", "Sector back returns to title")
+	await ending_journey(keyboard, profile)
 	var drain_until := Time.get_ticks_msec() + 300
 	while Time.get_ticks_msec() < drain_until:
 		await process_frame
 	quit(1 if failures else 0)
+
+# Use actual menu input. Seed prerequisites and fast-forward only the combat state.
+func activate(label: String, keyboard: bool) -> void:
+	if not keyboard:
+		click(label)
+		return
+	for step in 40:
+		var focus := root.gui_get_focus_owner()
+		if focus is BaseButton and focus.text.begins_with(label):
+			key(KEY_ENTER)
+			return
+		key(KEY_TAB)
+	check(false, "Keyboard focus cannot reach " + label)
+
+
+func ending_journey(keyboard: bool, profile: Node) -> void:
+	var rewards: Dictionary[StringName, String] = {}
+	for id in ["orbital_defense", "dead_colony", "crimson_nebula", "the_hive", "event_horizon"]:
+		check(profile.bank_victory(id, rewards, 100) == OK, "Seed prerequisite " + id)
+	root.size = Vector2i(540, 720)
+	await process_frame
+	activate("Settings", keyboard)
+	await process_frame
+	activate("Back", keyboard)
+	await process_frame
+	activate("Combat run", keyboard)
+	await scene_changed
+	await process_frame
+	activate("Final Armada", keyboard)
+	await process_frame
+	activate("Hangar", keyboard)
+	await scene_changed
+	await process_frame
+	activate("Back to sector select", keyboard)
+	await scene_changed
+	await process_frame
+	activate("Launch sortie", keyboard)
+	await scene_changed
+	var sortie := current_scene
+	sortie.set_physics_process(false)
+	sortie._waves.wave_index = sortie.encounter.waves.size() - 1
+	sortie.run.elapsed_time = sortie._waves._wave_started_at + 3
+	sortie._physics_process(1.0 / 60.0)
+	sortie._terminal.hp.fill(0)
+	sortie._physics_process(1.0 / 60.0)
+	check("Campaign complete" in sortie.get_node("%ResultTitle").text, "Banked campaign ending")
+	activate("Sector select", keyboard)
+	await scene_changed
+	await process_frame
+	activate("Back to title", keyboard)
+	await scene_changed
+	check(current_scene.name == "Title", "Ending returns through selector to Title")
