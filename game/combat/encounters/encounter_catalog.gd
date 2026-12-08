@@ -183,6 +183,23 @@ func _validate_wave(wave: Wave) -> void:
 
 func _validate_behavior(spawn: Spawn, behavior: Enemy.Behavior, spawns: Dictionary[StringName, Resource]) -> void:
 	match behavior:
+		Enemy.Behavior.MENDER:
+			var escort := spawns.get(spawn.escort_id) as Spawn
+			var target := enemies.get(escort.enemy_id) as Enemy if escort else null
+			if not target or target.behavior not in [Enemy.Behavior.TARGET, Enemy.Behavior.NEEDLE, Enemy.Behavior.ROOK]:
+				errors.append("Mender '%s' needs an ordinary escort in its wave." % spawn.id)
+			if not _valid_time(spawn.attack_at_seconds) or spawn.attack_at_seconds < 0.6 or not is_finite(spawn.repair_fraction) or spawn.repair_fraction <= 0 or spawn.repair_fraction > 0.2 or not is_finite(spawn.repair_range) or spawn.repair_range <= 0:
+				errors.append("Invalid repair parameters for '%s'." % spawn.id)
+		Enemy.Behavior.MINE_LAYER:
+			if not _valid_time(spawn.attack_at_seconds) or spawn.attack_at_seconds < 0.6 or not _valid_time(spawn.mine_fuse) or spawn.mine_fuse <= 0 or not _valid_time(spawn.mine_duration) or spawn.mine_duration <= 0 or not _valid_time(spawn.mine_width) or spawn.mine_width <= 0 or spawn.mine_width >= Arena.FIELD_SIZE.x:
+				errors.append("Invalid mine timing or width for '%s'." % spawn.id)
+		Enemy.Behavior.BROADSIDE:
+			if not _valid_time(spawn.attack_at_seconds) or spawn.attack_at_seconds < 0.6 or spawn.broadside_lanes.size() < 2:
+				errors.append("Broadside '%s' needs an opening cue and alternating lanes." % spawn.id)
+			for i in spawn.broadside_lanes.size():
+				var lane := spawn.broadside_lanes[i]
+				if not lane.is_finite() or lane.x * spawn.broadside_lanes[i-1].x >= 0 or lane.y < 10 or lane.y > 30:
+					errors.append("Invalid alternating broadside lane for '%s'." % spawn.id)
 		Enemy.Behavior.NEEDLE:
 			if not _valid_time(spawn.attack_at_seconds) or not _valid_time(spawn.dive_seconds) or spawn.dive_seconds <= 0.0:
 				errors.append("Needle spawn '%s' needs a valid attack time and positive dive duration." % spawn.id)

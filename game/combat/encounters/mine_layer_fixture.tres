@@ -1,0 +1,47 @@
+[gd_resource type="Resource" script_class="CombatEncounter" format=3]
+
+[ext_resource type="Script" path="res://combat/encounters/combat_encounter.gd" id="combat_encounter"]
+[ext_resource type="Script" path="res://combat/encounters/wave_definition.gd" id="wave_definition"]
+[ext_resource type="Script" path="res://combat/encounters/wave_clear.gd" id="wave_clear"]
+[ext_resource type="Script" path="res://combat/encounters/enemy_definition.gd" id="enemy_definition"]
+[ext_resource type="Script" path="res://combat/encounters/flight_route.gd" id="flight_route"]
+[ext_resource type="Script" path="res://combat/encounters/spawn_event.gd" id="spawn_event"]
+[ext_resource type="Texture2D" path="res://art/enemies/bastion.png" id="sprite"]
+
+[sub_resource type="Resource" id="clear"]
+script = ExtResource("wave_clear")
+id = &"clear"
+
+
+[sub_resource type="Resource" id="unit"]
+script = ExtResource("enemy_definition")
+id = &"unit"
+behavior = 7
+health = 12
+sprite = ExtResource("sprite")
+
+[sub_resource type="Resource" id="center"]
+script = ExtResource("flight_route")
+id = &"center"
+points = PackedVector2Array(360, 220)
+
+[sub_resource type="Resource" id="mine_layer"]
+script = ExtResource("spawn_event")
+id = &"mine_layer"
+enemy_id = &"unit"
+route_id = &"center"
+attack_at_seconds = 1.0
+
+[sub_resource type="Resource" id="wave"]
+script = ExtResource("wave_definition")
+id = &"wave"
+clear_id = &"clear"
+spawns = Array[ExtResource("spawn_event")]([SubResource("mine_layer")])
+
+[resource]
+script = ExtResource("combat_encounter")
+id = &"mine_layer_fixture"
+enemies = Array[ExtResource("enemy_definition")]([SubResource("unit")])
+routes = Array[ExtResource("flight_route")]([SubResource("center")])
+clear_conditions = Array[ExtResource("wave_clear")]([SubResource("clear")])
+waves = Array[ExtResource("wave_definition")]([SubResource("wave")])
