@@ -1,0 +1,8 @@
+H04 Windows x86-64 candidate (full revision and editor build in Build.txt)
+
+Includes six sectors through Final Armada, H01 onboarding, H02 accessibility
+settings and H03 profile upgrade and backup recovery. H04 adds archive identity
+and integrity checks, extracted startup and Hangar checks, and a physical
+performance capture procedure. Controls and update instructions are in Readme.txt.
+
+Physical 1080p frame intervals, display fit and human playtest remain open.

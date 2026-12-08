@@ -4,7 +4,7 @@ Project Starfall is a top-down space shooter. Orbital Defense is the first proto
 
 ## Windows candidate
 
-Download the commit-labelled **ProjectStarfall-Phase-G** artifact from the Windows playtest Actions run. Extract both ZIPs and open **ProjectStarfall.exe** with its PCK beside it. The title opens Combat run, Hangar, Settings or the movement drill. The package includes the [Phase-G run sheet](docs/prototype/Phase-G-run-sheet.md) and its full source SHA in Build.txt.
+Download the commit-labelled **ProjectStarfall-H04** artifact from the Windows playtest Actions run. Extract the Actions download, compare the inner ZIP’s SHA-256 (PowerShell `Get-FileHash`) with its .sha256 sidecar, then extract the inner ZIP and open **ProjectStarfall.exe** with its PCK beside it. The title opens Combat run, Hangar, Settings or the movement drill. The package includes the [Phase-G run sheet](docs/prototype/Phase-G-run-sheet.md) and the [physical capture procedure](docs/prototype/H04/Performance.md), with its full source SHA in Build.txt.
 
 Windows stores progress in `%APPDATA%\Godot\app_userdata\Project Starfall`. Extract each update into a fresh folder and launch it under the same Windows account. The game opens the existing profile, including older Orbital Defense saves, and tries `profile.save.bak` if the primary is missing or damaged. A failed victory save stays pending on the results screen. Keep the game open and choose Retry Save after freeing disk space or restoring write access.
 
