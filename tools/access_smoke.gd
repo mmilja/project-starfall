@@ -181,6 +181,7 @@ func verify() -> void:
 	key(KEY_ESCAPE)
 	await scene_changed
 	check(current_scene.name == "Title", "Sector back returns to title")
+	await defeat_journey(keyboard, profile)
 	await ending_journey(keyboard, profile)
 	var drain_until := Time.get_ticks_msec() + 300
 	while Time.get_ticks_msec() < drain_until:
@@ -199,6 +200,36 @@ func activate(label: String, keyboard: bool) -> void:
 			return
 		key(KEY_TAB)
 	check(false, "Keyboard focus cannot reach " + label)
+
+
+func defeat_journey(keyboard: bool, profile: Node) -> void:
+	var banked: Dictionary = profile.profile.duplicate(true)
+	await process_frame
+	activate("Combat run", keyboard)
+	await scene_changed
+	await process_frame
+	activate("Launch sortie", keyboard)
+	await scene_changed
+	var sortie := current_scene
+	# Drive hit acceptance deterministically, preserving the public defeat and retry paths.
+	for remaining in [2, 1, 0]:
+		while sortie.run.invulnerability_remaining > 0.0:
+			await physics_frame
+		check(sortie.run.try_take_hit() and sortie.run.lives == remaining, "Accepted damage during public sortie")
+	await process_frame
+	check(sortie._defeat_menu.is_visible_in_tree(), "Zero lives shows Results")
+	check(profile.load_profile() == OK and profile.profile == banked, "Defeat preserves banked progress")
+	activate("Another sortie", keyboard)
+	await process_frame
+	check(sortie.run.lives == 3 and not sortie._defeat_menu.visible, "Retry starts a fresh sortie")
+	key(KEY_ESCAPE)
+	await process_frame
+	activate("Leave sortie for sector select", keyboard)
+	await scene_changed
+	await process_frame
+	activate("Back to title", keyboard)
+	await scene_changed
+	await process_frame
 
 
 func ending_journey(keyboard: bool, profile: Node) -> void:
