@@ -47,6 +47,12 @@ Use the existing Flat path for live campaign and remix sorties on both fields. T
 
 Use a steering and aiming fixture first, then test a representative ordinary wave, a heavy lane overlap and a boss with edge openings. Compare keyboard and mouse at the center and both flanks on each field. In the full validation pass, test both field profiles with starter gear and add rendered checks for the densest wave and terminal warnings.
 
+### Combat feedback and retry
+
+- **Explain what connected.** Shield absorption, a successful reflect and a lost life get distinct short cues. On life loss, mark where the contact happened and identify the attack when the game can attribute it reliably. The cue remains readable with audio and shake off, and never covers the next live warning.
+- **Retry without friction.** Put Retry in focus on defeat and reuse the captured route, playfield and loadout. Require a fresh press after defeat: a held shot or button repeat must not launch or fire for the player.
+- **Show what changed and what was saved.** Put a short pickup confirmation beside the HUD when it takes effect, such as “Primary Tier 2” or “Shield refilled.” Don't imply an increase when already capped. On Results, label Pending, Saved and Already owned in text, not color alone. A failed write stays Pending and offers Save Retry; only a successful write shows Saved.
+
 ### Accessibility and release evidence
 
 - Every screen and the display confirmation can be operated with keyboard alone. Show focus clearly and make Apply, Revert, reset and back predictable.
