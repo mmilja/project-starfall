@@ -599,8 +599,10 @@ func _verify_colony_progression(store: Node) -> void:
 	_check(store.profile == before and context.sector_id == "dead_colony" and not _combat._victory_saved, "Failed save retains selected run")
 	store.save_path = path
 	_check(store.load_profile() == OK and store.profile == before, "Failed save leaves disk intact")
+	context.sector_id = "orbital_defense"
 	_combat.get_node("%SaveRetry").pressed.emit()
 	_combat.get_node("%SaveRetry").pressed.emit()
+	_check(_combat.sector_id == "dead_colony" and _combat._terminal.outcome == _combat._terminal.Outcome.VICTORY, "Retry retains the victorious sortie")
 	_check(store._read_valid(path + ".bak") == before and store.load_profile() == OK, "One atomic publication")
 	for id in rewards:
 		_check(store.profile.owned_modules.count(String(id)) == 1, "Bank once: " + String(id))

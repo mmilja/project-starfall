@@ -24,10 +24,14 @@ def verify(archive: Path, commit: str) -> None:
                 or build != [commit, "Phase G", f"Godot {version}", "Windows x86_64 release"]):
             raise ValueError("Candidate build identity mismatch")
         # Keep the test out of the player's normal save directory.
-        (game / "override.cfg").write_text(
-            '[application]\nconfig/use_custom_user_dir=true\n'
-            f'config/custom_user_dir_name="{profile.name}"\n'
-        )
+        def select_profile(directory: Path) -> None:
+            (game / "override.cfg").write_text(
+                '[application]\nconfig/use_custom_user_dir=true\n'
+                f'config/custom_user_dir_name="{directory.name}"\n'
+            )
+
+        select_profile(profile)
+
         def launch(label: str, *args: str, scripted: bool = False) -> None:
             log = game / f"{label}.log"
             # The release template ignores --script. Load the extracted PCK
@@ -47,6 +51,28 @@ def verify(archive: Path, commit: str) -> None:
         save = profile / "profile.save"
         if not save.is_file():
             raise RuntimeError("Fresh title failed to create the isolated profile")
+        installed = str(driver.with_name("installed_profile_smoke.gd"))
+        for version in ("v1", "v2"):
+            with tempfile.TemporaryDirectory(prefix="Starfall-H03-", dir=profile.parent) as isolated:
+                previous = Path(isolated)
+                select_profile(previous)
+                (previous / "h03-synthetic").touch()
+                def inspect(mode: str) -> None:
+                    launch(f"{version}-{mode}", "--script", installed, "--", version, mode, scripted=True)
+
+                inspect("seed")
+                primary = previous / "profile.save"
+                (previous / "previous-install.fixture").replace(primary)
+                launch(f"{version}-upgrade-title", "--quit-after", "120")
+                inspect("inventory")
+                backup = primary.with_suffix(".save.bak")
+                primary.replace(backup)
+                primary.write_bytes(b"interrupted")
+                launch(f"{version}-backup-title", "--quit-after", "120")
+                inspect("fly")
+                launch(f"{version}-banked-title", "--quit-after", "120")
+                inspect("reopen")
+        select_profile(profile)
         launch("sector-launch-and-settings", "--script", str(driver), scripted=True)
         progression = str(driver.with_name("combat_opening_waves_smoke.gd"))
         for flag in ("--d07", "--d07-relaunch"):

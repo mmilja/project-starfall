@@ -75,7 +75,9 @@ func _verify() -> void:
 				_check(store.profile == before and not store.campaign_complete() and _combat.get_node("%SaveRetry").visible, "Ending remains pending")
 				store.save_path = path
 				_check(store.load_profile() == OK and store.profile == before, "Failed save preserved disk")
+				context.sector_id = "orbital_defense"
 				_combat.get_node("%SaveRetry").pressed.emit()
+				_check(_combat.sector_id == "final_armada" and _combat._terminal.outcome == _combat._terminal.Outcome.VICTORY, "Retry retains the victorious sortie")
 			_check(_combat._victory_saved and store.load_profile() == OK, "Saved " + ORDER[i])
 			_check(store.profile.sector_records.get(ORDER[i], {}).get("best_score") == maxi(before.sector_records.get(ORDER[i], {}).get("best_score", 0), _combat.run.score), "Sector score " + ORDER[i])
 			for id in before.sector_records:

@@ -117,8 +117,12 @@ func save_profile(candidate: Dictionary) -> Error:
 	var file := FileAccess.open(temporary, FileAccess.WRITE)
 	if file == null:
 		return FileAccess.get_open_error()
-	file.store_var(candidate)
+	var stored := file.store_var(candidate)
+	file.flush()
+	var write_error := file.get_error()
 	file.close()
+	if not stored or write_error != OK:
+		return ERR_FILE_CANT_WRITE
 	if _read_valid(temporary) != candidate:
 		return ERR_FILE_CANT_WRITE
 
@@ -127,6 +131,9 @@ func save_profile(candidate: Dictionary) -> Error:
 		var rotated := DirAccess.rename_absolute(save_path, save_path + ".bak")
 		if rotated != OK:
 			return rotated
+	elif FileAccess.file_exists(save_path) and _read_valid(save_path + ".bak").is_empty():
+		# An unreadable primary may still be the only recoverable copy.
+		return ERR_FILE_CORRUPT
 	var published := DirAccess.rename_absolute(temporary, save_path)
 	if published == OK:
 		profile = candidate.duplicate(true)
