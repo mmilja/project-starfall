@@ -61,11 +61,19 @@ class LiveEnemy:
 
 
 class Mine:
+	const RADIUS := 12.0
 	var origin: Vector2
 	var active_at: float
 	var ends_at: float
 	var spawn: Spawn
 	var active := false
+
+	func contact_fraction(from: Vector2, to: Vector2) -> float:
+		if active:
+			return -1.0
+		if from.distance_squared_to(origin) <= RADIUS * RADIUS:
+			return 0.0
+		return Geometry2D.segment_intersects_circle(from, to, origin, RADIUS)
 
 var mines: Array[Mine] = []
 const SPECIAL_WARNING := 0.6
@@ -237,16 +245,18 @@ func resolve_specials() -> void:
 
 func defuse(from: Vector2, to: Vector2) -> bool:
 	for mine in mines:
-		if not mine.active and Geometry2D.get_closest_point_to_segment(mine.origin, from, to).distance_to(mine.origin) <= 12:
+		if mine.contact_fraction(from, to) >= 0.0:
 			mines.erase(mine)
 			return true
 	return false
 
 
+func can_damage(enemy: LiveEnemy) -> bool:
+	return enemy.visibility >= 1.0 and protecting_relay(enemy) == null and (enemy.definition.behavior != Enemy.Behavior.BASTION or core_is_open(enemy))
+
+
 func damage(enemy: LiveEnemy, amount: int) -> void:
-	if not live_enemies.has(enemy) or enemy.visibility < 1.0 or amount <= 0:
-		return
-	if protecting_relay(enemy) != null or (enemy.definition.behavior == Enemy.Behavior.BASTION and not core_is_open(enemy)):
+	if not live_enemies.has(enemy) or amount <= 0 or not can_damage(enemy):
 		return
 	enemy.health = maxi(0, enemy.health - amount)
 	if enemy.health == 0:

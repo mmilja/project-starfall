@@ -1,6 +1,9 @@
 extends CenterContainer
 
 const ACQUISITION := {
+	"threadbeam": "Recover the marked Crimson Remix Broadside.",
+	"interceptor_pod": "Recover the marked Hive Remix Mine Layer.",
+	"quick_charge_cell": "Bank both remix victories.",
 	"flux_regulator": "Salvage the Gravity Custodian’s intact field regulator.",
 	"relay_pod": "Leave the Brood Regent signal organ intact.",
 	"flare_cannon": "Leave the Veil Frigate emitter intact.",
@@ -9,6 +12,9 @@ const ACQUISITION := {
 }
 
 const EFFECTS := {
+	"threadbeam": "Hold contact with one target to build beam power.",
+	"interceptor_pod": "Clears up to four nearby bolts in a forward cone. Stores one charge.",
+	"quick_charge_cell": "Stores 80 energy. Recharge begins 0.65 seconds after release.",
 	"flux_regulator": "Reflect and release for 8 energy. Recharge begins after 1.5 seconds.",
 	"relay_pod": "One charge per pod. Anchors ahead, then fires three narrow pulses.",
 	"flare_cannon": "Splits at 224 px. Higher tiers fire faster. Aim off-center at range.",

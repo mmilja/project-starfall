@@ -61,6 +61,12 @@ kind = 2
 script = ExtResource("wave_clear")
 id = &"clear"
 
+[sub_resource type="Resource" id="recovery"]
+script = ExtResource("encounter_reward")
+id = &"recovery"
+unlock_id = &"interceptor_pod"
+unlock_name = "Interceptor Pod"
+
 [sub_resource type="Resource" id="carrier_clear"]
 script = ExtResource("wave_clear")
 id = &"carrier_clear"
@@ -103,6 +109,7 @@ points = PackedVector2Array(420, 220)
 [sub_resource type="Resource" id="carrier"]
 script = ExtResource("spawn_event")
 id = &"carrier"
+reward_id = &"recovery"
 enemy_id = &"layer"
 route_id = &"carrier_route"
 at_seconds = 0
@@ -226,5 +233,5 @@ requires_terminal = true
 enemies = Array[ExtResource("enemy_definition")]([SubResource("def_escort"), SubResource("def_mender"), SubResource("def_broadside"), SubResource("def_layer")])
 routes = Array[ExtResource("flight_route")]([SubResource("spore_route"), SubResource("carrier_route"), SubResource("conductor_route"), SubResource("left_escort_route"), SubResource("right_escort_route"), SubResource("comb_escort_route"), SubResource("comb_mender_route"), SubResource("isolated_route"), SubResource("late_broadside_route")])
 clear_conditions = Array[ExtResource("wave_clear")]([SubResource("clear"), SubResource("carrier_clear")])
-rewards = Array[ExtResource("encounter_reward")]([SubResource("weapon"), SubResource("shield"), SubResource("secondary")])
+rewards = Array[ExtResource("encounter_reward")]([SubResource("recovery"), SubResource("weapon"), SubResource("shield"), SubResource("secondary")])
 waves = Array[ExtResource("wave_definition")]([SubResource("sporefield"), SubResource("cut_the_link"), SubResource("broken_comb"), SubResource("brood_regent")])

@@ -10,6 +10,7 @@ on:
       - 'docs/prototype/H05/**'
       - 'tools/campaign_smoke.gd'
       - 'tools/remix_smoke.gd'
+      - 'tools/i03_equipment_smoke.gd'
       - 'tools/check_windows_candidate.py'
       - 'tools/package_windows.py'
       - 'tools/local_profile_smoke.gd'
@@ -254,6 +255,22 @@ jobs:
         with:
           name: I02-remixes-${{ github.event.pull_request.head.sha || github.sha }}
           path: ${{ runner.temp }}/i02-profile/Godot/app_userdata/Project Starfall/*_remix-*.png
+          if-no-files-found: error
+
+      - name: Verify reverse remix banking and fly fitted I03 equipment on Windows
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'i03-profile'
+          $pilot = (Resolve-Path tools/remix_smoke.gd).Path
+          & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot -- --reverse
+          if ($LASTEXITCODE -ne 0) { throw "Reverse remix banking failed" }
+          & $env:GODOT_EDITOR --path game --resolution 720x960 --audio-driver Dummy --fixed-fps 60 --script (Resolve-Path tools/i03_equipment_smoke.gd).Path -- --capture
+          if ($LASTEXITCODE -ne 0) { throw "Fitted I03 sortie failed" }
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: I03-equipped-${{ github.event.pull_request.head.sha || github.sha }}
+          path: ${{ runner.temp }}/i03-profile/Godot/app_userdata/Project Starfall/i03-*.png
           if-no-files-found: error
 
       - name: Verify Conductor sequence and reduced-effects cue

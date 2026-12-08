@@ -195,7 +195,7 @@ func fly_regent(scene: Node, target: int, reduced: bool, fixture := true) -> voi
 		if boss.results.get_child_count() == 2:
 			boss.results.get_child(1).pressed.emit()
 		boss.confirm_salvage(2)
-		check(scene.run.pending_unlocks == {&"relay_pod": "Relay Pod"} and scene.get_node("%ResultTitle").text.contains("recovered Relay Pod"), "One confirmed fixture recovery")
+		check(scene.run.pending_unlocks.has(&"relay_pod") and scene.run.pending_unlocks.size() == (2 if scene.sector_id == "the_hive_remix" else 1) and scene.get_node("%ResultTitle").text.contains("recovered Relay Pod"), "One confirmed fixture recovery")
 	print("Regent target=", target, " reduced=", reduced, " final hp=", boss.final_hp, " lives=", scene.run.lives)
 
 

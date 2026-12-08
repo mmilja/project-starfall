@@ -11,9 +11,14 @@ func run_checks() -> void:
 		check(store.load_profile() == OK, "Cold reopen")
 		for source in ORIGINALS:
 			check(store.profile.sector_records[source].best_score == 123456 and store.profile.remix_records[source + "_remix"].best_score > 0, "Cold records " + source)
+		for id in ["threadbeam", "interceptor_pod", "quick_charge_cell"]:
+			check(store.profile.owned_modules.count(id) == 1, "Cold I03 recovery " + id)
 		check("flare_cannon" in store.profile.owned_modules and "relay_pod" in store.profile.owned_modules, "Cold salvage")
 		quit(int(failures > 0))
 		return
+	var order := ORIGINALS.duplicate()
+	if "--reverse" in OS.get_cmdline_user_args():
+		order.reverse()
 	var legacy: Dictionary = store.fresh_profile()
 	legacy.version = 2
 	for key in ["appearance_choices", "preset_slots", "remix_records"]:
@@ -40,7 +45,7 @@ func run_checks() -> void:
 	damaged.store_8(42)
 	damaged.close()
 	check(store.load_profile() == OK and store.profile.sector_records == legacy.sector_records, "Recover H backup")
-	for source in ORIGINALS:
+	for source in order:
 		var id: String = source + "_remix"
 		for mouse in [false, true]:
 			context.launch_remix(id)
@@ -54,6 +59,8 @@ func run_checks() -> void:
 			if not mouse:
 				store.save_path += "/missing"
 			await fly_route(scene, mouse)
+			var recovery := "threadbeam" if source == "crimson_nebula" else "interceptor_pod"
+			check(scene.run.pending_unlocks.has(recovery) and store.profile == old, "Marked carrier pending until victory")
 			if scene._waves.wave_index != 3:
 				for enemy in scene._waves.live_enemies:
 					print("Remaining ", enemy.spawn.id, " position=", enemy.position, " health=", enemy.health, " ship=", scene._ship.position)
@@ -70,6 +77,8 @@ func run_checks() -> void:
 				scene.get_node("%SaveRetry").pressed.emit()
 			check(scene._victory_saved and store.load_profile() == OK, "Reopen banked victory")
 			check(store.profile.sector_records == legacy.sector_records and store.profile.remix_records[id].best_score == maxi(scene.run.score, old.remix_records.get(id, {}).get("best_score", 0)), "Independent best")
+			check(store.profile.owned_modules.count(recovery) == 1, "Carrier banked once")
+			check(store.profile.owned_modules.count("quick_charge_cell") == int(source == order.back()), "Both remix clears bank the cell once")
 			for other in old.remix_records:
 				if other != id:
 					check(store.profile.remix_records[other] == old.remix_records[other], "Other remix best")
