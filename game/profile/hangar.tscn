@@ -44,7 +44,27 @@ allow_reselect = true
 [node name="Hint" type="Label" parent="Content/Appearance"]
 
 [node name="Equip" type="Button" parent="Content/Appearance"]
-text = "Equip style"
+text = "Apply"
+
+[node name="Cancel" type="Button" parent="Content/Appearance"]
+text = "Cancel"
+
+[node name="Choices" type="HBoxContainer" parent="Content/Appearance"]
+
+[node name="Presets" type="HBoxContainer" parent="Content/Appearance"]
+
+[node name="Slot" type="OptionButton" parent="Content/Appearance/Presets"]
+
+[node name="Name" type="LineEdit" parent="Content/Appearance/Presets"]
+placeholder_text = "Preset name"
+max_length = 32
+size_flags_horizontal = 3
+
+[node name="Save" type="Button" parent="Content/Appearance/Presets"]
+text = "Save Current"
+
+[node name="Preview" type="Button" parent="Content/Appearance/Presets"]
+text = "Preview"
 
 [node name="EquipmentScroll" type="ScrollContainer" parent="Content"]
 custom_minimum_size = Vector2(0, 485)
@@ -56,6 +76,7 @@ size_flags_horizontal = 3
 theme_override_constants/separation = 12
 
 [node name="Status" type="Label" parent="Content"]
+autowrap_mode = 2
 text = "Select owned gear to equip it for future sorties."
 
 [node name="Launch" type="Button" parent="Content"]

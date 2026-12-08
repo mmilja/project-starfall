@@ -10,6 +10,18 @@ script = ExtResource("script")
 texture = ExtResource("hull")
 scale = Vector2(0.25, 0.25)
 
+[node name="Wingtips" type="Sprite2D" parent="."]
+position = Vector2(0, 16)
+scale = Vector2(0.25, 0.25)
+
+[node name="Exhaust" type="Sprite2D" parent="."]
+position = Vector2(0, 16)
+scale = Vector2(0.25, 0.25)
+
+[node name="Livery" type="Sprite2D" parent="."]
+position = Vector2(0, 16)
+scale = Vector2(0.25, 0.25)
+
 [node name="Primary" type="Sprite2D" parent="."]
 position = Vector2(0, -16)
 

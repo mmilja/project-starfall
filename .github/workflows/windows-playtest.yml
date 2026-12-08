@@ -11,6 +11,7 @@ on:
       - 'tools/campaign_smoke.gd'
       - 'tools/remix_smoke.gd'
       - 'tools/i03_equipment_smoke.gd'
+      - 'tools/i04_appearance_smoke.gd'
       - 'tools/check_windows_candidate.py'
       - 'tools/package_windows.py'
       - 'tools/local_profile_smoke.gd'
@@ -271,6 +272,31 @@ jobs:
         with:
           name: I03-equipped-${{ github.event.pull_request.head.sha || github.sha }}
           path: ${{ runner.temp }}/i03-profile/Godot/app_userdata/Project Starfall/i03-*.png
+          if-no-files-found: error
+
+      - name: Fly outfitted I04 ships and reopen their saved presets
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'i04-profile'
+          $pilot = (Resolve-Path tools/i04_appearance_smoke.gd).Path
+          & $env:GODOT_EDITOR --path game --resolution 720x960 --audio-driver Dummy --fixed-fps 60 --script $pilot -- --capture
+          if ($LASTEXITCODE -ne 0) { throw "I04 Hangar or sortie failed" }
+          & $env:GODOT_EDITOR --headless --path game --script $pilot -- --reopen
+          if ($LASTEXITCODE -ne 0) { throw "I04 cold reopen failed" }
+          $frames = Get-ChildItem "$env:APPDATA/Godot/app_userdata/Project Starfall/i04-*.png"
+          if ($frames.Count -ne 18) { throw "Expected eighteen Hangar and sortie frames" }
+          $fixture = Join-Path $env:RUNNER_TEMP 'i04-missing-art'
+          Copy-Item -LiteralPath game -Destination $fixture -Recurse -Force
+          $bell = Join-Path $fixture 'art/vanguard/orbital_standard/exhaust/bell.png'
+          Remove-Item -LiteralPath $bell, "$bell.import"
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'i04-missing-profile'
+          & $env:GODOT_EDITOR --headless --path $fixture --fixed-fps 60 --script $pilot -- --missing-art
+          if ($LASTEXITCODE -ne 0) { throw "Missing overlay fallback failed" }
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: I04-appearance-${{ github.event.pull_request.head.sha || github.sha }}
+          path: ${{ runner.temp }}/i04-profile/Godot/app_userdata/Project Starfall/i04-*.png
           if-no-files-found: error
 
       - name: Verify Conductor sequence and reduced-effects cue

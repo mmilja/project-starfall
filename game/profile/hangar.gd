@@ -33,6 +33,8 @@ const EFFECTS := {
 
 
 const HINTS := {
+	"eclipse_wing": "Own all three Iron Warden rewards.",
+	"prism_veil": "Bank Orbital Defense with Reflection Lens and a successful reflect.",
 	"glacier_stencil": "Bank a Final Armada victory.",
 	"heatbloom_titanium": "Bank a Hive victory.",
 	"carbon_circuit": "Bank a Crimson Nebula victory.",
@@ -41,11 +43,19 @@ const HINTS := {
 }
 const Cannon := preload("res://shared/pulse_cannon.gd")
 var pattern := Control.new()
+const Fittings := preload("res://art/vanguard/fittings.gd")
 var preview_style := ""
+var preview_choices := {}
+var preview_gear := {}
+var selectors := {}
+var unavailable_choices := {}
+var preset_index := 0
+
 
 
 func _ready() -> void:
-	preview_style = LocalProfile.profile.equipped_style
+	_reset_preview()
+	_build_appearance()
 	pattern.custom_minimum_size = Vector2(200, 68)
 	$Content/Preview.add_child(pattern)
 	pattern.draw.connect(_draw_flare_preview)
@@ -112,9 +122,9 @@ func _draw_flare_preview() -> void:
 
 
 func _preview(index: int) -> void:
-	pattern.visible = LocalProfile.profile.equipment.primary == "flare_cannon"
+	pattern.visible = preview_gear.primary == "flare_cannon"
 	pattern.queue_redraw()
-	$Content/Preview/Frame/Fittings.fit(preview_style, LocalProfile.resolved_equipment(LocalProfile.profile), index + 1)
+	$Content/Preview/Frame/Fittings.fit(preview_style, preview_gear, index + 1, preview_choices)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -130,6 +140,7 @@ func _equip(slot: String, id: String, group: ButtonGroup) -> void:
 	var candidate := LocalProfile.profile.duplicate(true)
 	candidate.equipment[slot] = id
 	if LocalProfile.save_profile(candidate) == OK:
+		_reset_preview()
 		_preview($Content/Preview/Tier.selected)
 		$Content/Status.text = "%s equipped for future sorties." % id.capitalize()
 	else:
@@ -143,6 +154,7 @@ func _switch_view(appearance: bool) -> void:
 	$Content/EquipmentScroll.visible = not appearance
 	$Content/Appearance.visible = appearance
 	$Content/Status.text = "Preview a style, then equip it." if appearance else "Select owned gear to equip it for future sorties."
+	_reset_preview()
 	var index := LocalProfile.STYLES.find(LocalProfile.profile.equipped_style)
 	$Content/Appearance/Styles.select(index)
 	_inspect(index)
@@ -151,20 +163,131 @@ func _switch_view(appearance: bool) -> void:
 
 
 func _inspect(index: int) -> void:
+	unavailable_choices.clear()
 	preview_style = LocalProfile.STYLES[index]
-	var owned: bool = preview_style in LocalProfile.profile.owned_styles
-	var equipped: bool = preview_style == LocalProfile.profile.equipped_style
-	$Content/Appearance/Hint.text = ("Equipped" if equipped else "Owned") if owned else HINTS[preview_style]
-	$Content/Appearance/Equip.disabled = not owned or equipped
+	_refresh()
+
+
+func _reset_preview() -> void:
+	unavailable_choices.clear()
+	preview_style = LocalProfile.profile.equipped_style
+	preview_choices = LocalProfile.profile.appearance_choices.duplicate()
+	preview_gear = LocalProfile.resolved_equipment(LocalProfile.profile)
+
+
+func _refresh() -> void:
+	var resolved := Fittings.resolve_choices(preview_style, preview_choices)
+	var messages := PackedStringArray()
+	for slot: String in selectors:
+		var button: Button = selectors[slot]
+		var id: String = resolved.get(slot, "")
+		button.text = "%s: %s" % [slot.capitalize(), "Stock" if id.is_empty() else id.capitalize()]
+		if preview_choices.get(slot, "") != id:
+			unavailable_choices[slot] = preview_choices[slot]
+			messages.append("%s unavailable. Using Stock %s." % [str(preview_choices[slot]).capitalize(), slot])
+	preview_choices = resolved
+	var profile := LocalProfile.profile
+	var owned: bool = preview_style in profile.owned_styles
+	$Content/Appearance/Hint.text = ("Owned" if owned else HINTS[preview_style])
+	$Content/Appearance/Equip.disabled = not owned or (preview_style == profile.equipped_style and preview_choices == profile.appearance_choices and preview_gear == profile.equipment)
+	if not messages.is_empty():
+		$Content/Status.text = " ".join(messages)
 	_preview($Content/Preview/Tier.selected)
 
 
 func _equip_style() -> void:
+	if preview_style not in LocalProfile.profile.owned_styles:
+		return
 	var candidate := LocalProfile.profile.duplicate(true)
 	candidate.equipped_style = preview_style
-	var saved := LocalProfile.save_profile(candidate)
-	var index := LocalProfile.STYLES.find(LocalProfile.profile.equipped_style)
-	$Content/Appearance/Styles.select(index)
-	_inspect(index)
-	$Content/Status.text = "%s equipped and saved." % preview_style.capitalize() if saved == OK else "Could not save. %s is still equipped." % preview_style.capitalize()
+	candidate.appearance_choices = preview_choices.duplicate()
+	candidate.equipment = preview_gear.duplicate()
+	var result := LocalProfile.save_profile(candidate)
+	_cancel()
+	$Content/Status.text = "Selection saved." if result == OK else "Could not save. Saved selection restored."
+	for slot in LocalProfile.STARTERS:
+		var button := find_child(LocalProfile.profile.equipment[slot], true, false) as CheckBox
+		if button:
+			button.button_pressed = true
 	$Content/Appearance/Styles.grab_focus()
+
+
+func _cancel() -> void:
+	_reset_preview()
+	$Content/Appearance/Styles.select(LocalProfile.STYLES.find(preview_style))
+	$Content/Status.text = "Saved selection restored."
+	_refresh()
+
+
+func _build_appearance() -> void:
+	for slot: String in Fittings.OPTIONS:
+		var button := Button.new()
+		button.name = slot.capitalize()
+		$Content/Appearance/Choices.add_child(button)
+		selectors[slot] = button
+		button.pressed.connect(_choose.bind(slot))
+	$Content/Appearance/Cancel.pressed.connect(_cancel)
+	for index in range(3):
+		$Content/Appearance/Presets/Slot.add_item("Slot %d" % (index + 1))
+	$Content/Appearance/Presets/Slot.item_selected.connect(_select_preset)
+	$Content/Appearance/Presets/Save.pressed.connect(_save_preset)
+	$Content/Appearance/Presets/Preview.pressed.connect(_preview_preset)
+	_select_preset(0)
+
+
+func _choose(slot: String) -> void:
+	var options: Array = Fittings.OPTIONS[slot]
+	var next := options.find(unavailable_choices.get(slot, preview_choices.get(slot, ""))) + 1
+	unavailable_choices.erase(slot)
+	if next == options.size():
+		preview_choices.erase(slot)
+	else:
+		preview_choices[slot] = options[next]
+	$Content/Status.text = "Preview changes, then Apply or Cancel."
+	_refresh()
+
+
+func _select_preset(index: int) -> void:
+	preset_index = index
+	var preset: Variant = LocalProfile.profile.preset_slots[index]
+	$Content/Appearance/Presets/Name.text = "" if preset == null else preset.name
+	$Content/Appearance/Presets/Preview.disabled = preset == null
+	$Content/Appearance/Presets/Save.text = "Save Current" if preset == null else "Overwrite"
+
+
+func _save_preset() -> void:
+	var candidate := LocalProfile.profile.duplicate(true)
+	var label: String = $Content/Appearance/Presets/Name.text.strip_edges()
+	candidate.preset_slots[preset_index] = {
+		"name": label if not label.is_empty() else "Preset %d" % (preset_index + 1),
+		"style": candidate.equipped_style, "gear": LocalProfile.resolved_equipment(candidate),
+		"choices": Fittings.resolve_choices(candidate.equipped_style, candidate.appearance_choices),
+	}
+	var saved := LocalProfile.save_profile(candidate)
+	_select_preset(preset_index)
+	$Content/Status.text = "Current loadout saved." if saved == OK else "Could not save preset."
+
+
+func _preview_preset() -> void:
+	unavailable_choices.clear()
+	var preset: Dictionary = LocalProfile.profile.preset_slots[preset_index]
+	var profile := LocalProfile.profile.duplicate(true)
+	profile.equipment = preset.gear
+	preview_gear = LocalProfile.resolved_equipment(profile)
+	preview_style = preset.style if preset.style in profile.owned_styles else LocalProfile.STANDARD_STYLE
+	preview_choices = preset.choices.duplicate()
+	var changes := PackedStringArray()
+	if preset.style != preview_style:
+		changes.append("%s → %s" % [preset.style.capitalize(), preview_style.capitalize()])
+	for slot in preview_gear:
+		if preset.gear[slot] != preview_gear[slot]:
+			changes.append("%s → %s" % [str(preset.gear[slot]).capitalize(), str(preview_gear[slot]).capitalize()])
+	$Content/Appearance/Styles.select(LocalProfile.STYLES.find(preview_style))
+	$Content/Status.text = ""
+	_refresh()
+	if not changes.is_empty():
+		$Content/Status.text += " " + ", ".join(changes)
+	var loadout := PackedStringArray()
+	for slot in LocalProfile.STARTERS:
+		loadout.append(str(preview_gear[slot]).capitalize())
+	$Content/Status.text = "%s • %s. %s" % [preset.name, ", ".join(loadout), $Content/Status.text.strip_edges()]

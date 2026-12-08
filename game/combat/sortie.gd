@@ -103,6 +103,8 @@ class RackMissile extends ProjectileStream.Shot:
 @onready var _fittings := %Vanguard/Fittings
 var _visual_gear := {}
 var _launch_style := ""
+var _launch_choices := {}
+var _successful_reflect := false
 var _secondary := "missile_burst"
 var _victory_saved := false
 var _terminal: Terminal
@@ -234,6 +236,7 @@ func retry() -> void:
 	_missiles.clear()
 	_pods.clear()
 	_reflected.clear()
+	_successful_reflect = false
 	_shield.reset(Input.is_action_pressed(ActiveShield.ACTION))
 	_secondary_held = Input.is_action_pressed(SECONDARY_FIRE)
 	_next_burst_at = FIRST_BURST_TIME
@@ -248,6 +251,7 @@ func retry() -> void:
 	gear.make_read_only()
 	_visual_gear = gear
 	_launch_style = store.profile.equipped_style
+	_launch_choices = store.profile.appearance_choices.duplicate(true)
 	_fittings.clear_cues()
 	_ship.movement_multiplier = ACCELERATOR_MULTIPLIER if gear.utility == "engine_accelerator" else 1.0
 	_shield.equip(gear.utility)
@@ -489,9 +493,9 @@ func _show_victory() -> void:
 			names.append(run.pending_unlocks[id])
 	if store.earns_quick_charge(sector_id):
 		names.append("Quick-Charge Cell")
-	for style in store.victory_styles(sector_id, _visual_gear):
+	for style in store.victory_styles(sector_id, _visual_gear, _successful_reflect, run.pending_unlocks.keys()):
 		names.append(str(style).capitalize())
-	var saved: Error = OK if fixture_results else store.bank_victory(sector_id, run.pending_unlocks, run.score, _visual_gear)
+	var saved: Error = OK if fixture_results else store.bank_victory(sector_id, run.pending_unlocks, run.score, _visual_gear, _successful_reflect)
 	_victory_saved = saved == OK
 	%SaveRetry.visible = not _victory_saved
 	_retry_button.visible = _victory_saved
@@ -676,6 +680,7 @@ func _advance_bolts(delta: float, bounds: Rect2, ship_position: Vector2, sector_
 						var contact_time := bolt.age + fraction * travel
 						contact = bolt.curve.position_at(contact_time)
 						incoming = bolt.curve.direction_at(contact_time)
+					_successful_reflect = true
 					_reflected.append(ProjectileStream.Shot.new(contact, -incoming))
 				_bolts.remove_at(index)
 				continue
@@ -724,7 +729,7 @@ func _show_wave(index: int, total: int) -> void:
 
 
 func _show_loadout() -> void:
-	_fittings.fit(_launch_style, _visual_gear, run.primary_tier)
+	_fittings.fit(_launch_style, _visual_gear, run.primary_tier, _launch_choices)
 	_loadout_label.text = "%s sortie tier %d / %d    %s %d / %d\nShield %d%%    Score %d" % [
 		"Pulse" if _cannon.module_id == "pulse_cannon" else _cannon.module_id.capitalize(),
 		run.primary_tier, RunState.MAX_PRIMARY_TIER,

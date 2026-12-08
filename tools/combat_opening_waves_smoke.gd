@@ -74,7 +74,7 @@ func _verify() -> void:
 		store.profile.settings["Reduced flash"] = not mouse
 		store.profile.settings["Reduced shake"] = not mouse
 		_check(store.save_profile(store.profile) == OK, "Persist visual mode before sortie")
-		await _play_opening(mouse, survivor == Boss.Part.SHIELD)
+		await _play_opening(mouse, survivor in [Boss.Part.SHIELD, -1])
 		await _play_warden(mouse, survivor)
 		var expected: Array = store.STARTERS.values() + [String(PLASMA), String(ACCELERATOR), String(REFLECTION_LENS)]
 		for part in [Boss.Part.PLASMA, Boss.Part.MISSILE, Boss.Part.SHIELD]:
@@ -84,8 +84,10 @@ func _verify() -> void:
 		_check(store.load_profile() == OK and store.profile.owned_modules == expected
 				and store.profile.sector_records.keys() == ["orbital_defense"], "Exactly the confirmed rewards persisted")
 		var styles := [store.STANDARD_STYLE, store.CERAMIC]
+		if survivor in [Boss.Part.SHIELD, -1]:
+			styles.append("eclipse_wing")
 		if survivor == -1:
-			styles.append(store.FOUNDRY)
+			styles.append_array(["prism_veil", store.FOUNDRY])
 		_check(store.profile.owned_styles == styles, "Bank styles from the launch loadout")
 		if survivor == Boss.Part.PLASMA:
 			_check(store.profile.sector_records.orbital_defense.best_score == _combat.run.score, "First clear sets best score")
