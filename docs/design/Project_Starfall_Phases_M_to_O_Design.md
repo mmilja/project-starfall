@@ -2,11 +2,11 @@
 
 Planning draft · 7 December 2026
 
-**Phase M expands the playable field and improves display, controls and accessibility.** Phase N uses the larger field in an optional mission. Phase O gives players short trials for comparing builds. N and O are proposals to review after Phase M.
+**Phase M is an Options and game-feel pass: reliable display modes, tighter straight-line steering and clearer combat.** It also adds a wider playfield where the encounters have been verified. Phase N uses the larger field in an optional mission. Phase O gives players short trials for comparing builds. N and O are proposals to review after Phase M.
 
-The current game uses a 720 × 960 logical canvas, a 540 × 720 initial window, preserved aspect ratio and a fixed steering path. Its Settings already includes input remapping, reduced flash and shake, and Music and Effects volume. Phase M builds on those behaviors and on the campaign, remix and hangar contracts in the earlier plans. [Verified repository baseline](https://github.com/mmilja/project-starfall/commit/890eb0684cfbfefe8ca8cf4a01f0acd474d87b68)
+The current game uses a 720 × 960 logical canvas, a 540 × 720 initial window, preserved aspect ratio and a shallow curved steering path. Its Settings already includes input remapping, reduced flash and shake, and Music and Effects volume. Phase M builds on those behaviors and on the campaign, remix and hangar contracts in the earlier plans. [Verified repository baseline](https://github.com/mmilja/project-starfall/commit/890eb0684cfbfefe8ca8cf4a01f0acd474d87b68)
 
-## Phase M — Display, playfield and accessibility
+## Phase M — Options and game feel
 
 ### Options layout
 
@@ -14,12 +14,12 @@ Use the same Options screen from Title and Pause. Organize it as **Display**, **
 
 | Area | Choices and behavior |
 | --- | --- |
-| Window mode | **Windowed**, **Borderless**, **Fullscreen**. Borderless fills the selected display at its desktop resolution. |
-| Display and resolution | Pick the display and a supported resolution or window size. Proposed landscape presets are 1280 × 720, 1600 × 900, 1920 × 1080, 2560 × 1440 and 3840 × 2160. Also offer portrait windows such as 540 × 720, 720 × 960 and 900 × 1200 when they fit. Show the effective size after applying. |
+| Window mode | **Windowed** supports presets and drag resizing. **Borderless Fullscreen** (windowed fullscreen) fills the selected monitor at its desktop resolution. **Fullscreen** offers only modes the selected display supports. |
+| Display and resolution | Pick the display and a supported resolution or window size. Borderless does not offer a separate resolution selection; show the effective desktop resolution. Proposed landscape presets are 1280 × 720, 1600 × 900, 1920 × 1080, 2560 × 1440 and 3840 × 2160. Also offer portrait windows such as 540 × 720, 720 × 960 and 900 × 1200 when they fit. Show the effective size after applying. |
 | Frame pacing | VSync toggle and a frame-limit choice of 30, 60, 120 or Unlimited. Preserve the existing default behavior on upgrade. Frame pacing leaves gameplay timing fixed. |
 | Playfield | **Classic** 720 × 960 and **Wide** 864 × 960. Select for the next sortie in Options or at the briefing. Show the selected field on briefing and Results. |
-| Readability | UI and HUD scale at 100%, 125%, 150% and 175%, plus larger warning outlines, a High Contrast palette and a dimmer background. Essential warnings combine shape, position and color. |
-| Motion and comfort | Keep Reduced Flash and Reduced Shake. Add a background-motion toggle. Set a steady fallback for a cue that used flashing. |
+| Readability | UI and HUD scale at 100%, 125%, 150% and 175%, plus larger warning outlines, a High Contrast palette and Background Brightness. Brightness dims scenery only, not the ship, HUD, projectiles or warnings. Essential warnings combine shape, position and color. |
+| Motion and comfort | Keep Reduced Flash and Reduced Shake. Add a Background Motion toggle and **Gameplay Effects: Low / Standard** for decorative particles and trails. Standard preserves the existing presentation; Low does not remove essential tells or change gameplay. Reduced Flash and Reduced Shake remain independent, and cues that used flashing keep a steady alternative. |
 | Controls | Retain keyboard and mouse remapping with visible conflict and reset behavior. Add **Hold** and **Toggle** for primary fire and clear the toggle on pause, focus loss, restart and sortie exit. Retain the active shield and secondary inputs. |
 | Audio | Retain Music and Effects volume and add a separate Warning Signals control for selected rail, ambush and boss cues. Each essential signal has a visual equivalent. |
 
@@ -27,14 +27,20 @@ Preserve the playfield’s proportions as the window changes. Fit the full usabl
 
 Show **Keep Display Settings** and **Revert** for 15 seconds after a risky display change. Start with Revert focused and support keyboard, mouse and Escape. Persist only after the player keeps the change. On timeout, failed save or monitor disconnect, restore the last valid display mode or a safe window the connected display can fit. Preserve the saved accessibility choices during display recovery. From Pause, changing options leaves the sortie paused until Resume.
 
-### Wider playfield
+### Visual preview
 
-Resolution is the size of the game window or display mode. **Wide changes the actual space where the Vanguard can move and where encounters take place.** The proposed 864 × 960 field adds 72 logical units per side over Classic and keeps the existing height. Begin with the existing ship and projectile sizes, edge clearance and lateral speed as the reference. Record the resulting time to cross the wider field. Use measured dodge reach and aiming to tune spawn positions and warning windows.
+Use the same rail warning over the same busy scenery to preview brightness, motion, warning outlines, contrast and decorative effects. Show the safe gap and the unchanged gameplay geometry as settings change, without launching a sortie or writing a profile on preview.
+
+### Straight steering and a wider playfield
+
+Resolution is the size of the game window or display mode. **Wide changes the actual space where the Vanguard can move and where encounters take place.** The proposed 864 × 960 field adds 72 logical units per side over Classic and keeps the existing height. Begin with the existing ship and projectile sizes, edge clearance and lateral speed as the reference. Record the resulting time to cross the wider field. Use measured dodge reach and aiming to tune spawn positions and warning windows only where necessary.
+
+Use the existing Flat path for live campaign and remix sorties on both fields. The Vanguard travels horizontally at a fixed height and aims straight up at either flank. Keep Classic's 0.55-second starter center-to-flank time and the Engine Accelerator tradeoff for the first pass. Do not add drift or acceleration. Keyboard movement should start, stop and reverse on the next physics step; mouse tracking should not teleport the ship or reuse a stale target after keyboard steering, pause or focus loss. Retain curved player paths in internal comparison fixtures and leave authored enemy projectile curves intact.
 
 | System | Design rule |
 | --- | --- |
 | World bounds | Use one playfield definition for input mapping, flight path, spawn bounds, projectile expiry, drawing, and edge markers. Keep two explicit presets. Capture the selected preset at launch and keep it through Retry. |
-| Encounter layout | Preserve Classic layouts and timings. Author Wide placements for formations, flanks, rail and mine boundaries, curve landings and boss openings. Keep announced lanes attached to the exact geometry used for damage. |
+| Encounter layout | Keep Classic layouts and timings unless a measured problem from the new ship height or aim requires a targeted correction. Author Wide placements for formations, flanks, rail and mine boundaries, curve landings and boss openings. Keep announced lanes attached to the exact geometry used for damage. |
 | Reachability | Measure time to reach the intended safe area from the worst supported starting position at starter speed. Check aim access to a stationary carrier, every exposed boss part and required salvage. Validate paths and cue lead times for the chosen field. |
 | Campaign and records | Both playfields use normal progression and equipment unlock rules. Preserve existing route scores as Classic records and track Wide personal bests per route. Store the field in the captured result and label it in the briefing and Results. |
 | Rollout | Classic is the initial default and upgrade fallback. Offer Wide on routes with recorded validation. The release target is coverage of the full campaign and all shipped remixes. |
@@ -44,7 +50,7 @@ Use a steering and aiming fixture first, then test a representative ordinary wav
 ### Accessibility and release evidence
 
 - Every screen and the display confirmation can be operated with keyboard alone. Show focus clearly and make Apply, Revert, reset and back predictable.
-- At minimum window size and maximum UI scale, settings and the HUD remain readable and actionable. Let settings scroll and keep essential HUD information in view, including warning and recovery state.
+- At the smallest supported window with 175% UI scale and sound muted, players can navigate Options, read the shield and spot the safe gap in the example rail warning. Settings and the HUD remain readable and actionable. Let settings scroll and keep essential HUD information in view, including warning and recovery state.
 - Compare full and reduced effects and high contrast with warning audio muted. Check representative rail, mine, ambush, linked-fire, curve and boss cues, using whichever of these have shipped by Phase L.
 - Confirm saved preferences, warning volume and control choices on relaunch. Check old saves, a display disconnect, an invalid resolution and a failed settings write. Toggle Fire stays off after pause, focus loss, retry and exit.
 - Run the current Windows reference-PC benchmark at 1080p on both fields and sample a higher supported output resolution. Report active frame times and usability separately. Recheck that the original route progression and old scores survive.
