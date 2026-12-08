@@ -452,6 +452,9 @@ func _advance_contact_shots(travel: float, bounds: Rect2) -> void:
 		var shot := _missiles[index]
 		var rail := shot as RailShot
 		var end := shot.position + shot.direction * travel
+		if _waves.defuse(shot.position, end):
+			_missiles.remove_at(index)
+			continue
 		var boss_hit := _terminal.first_contact(shot.position, end) if _terminal else Vector2(-1, INF)
 		var contacts: Array[Array] = []
 		for enemy in _waves.live_enemies:

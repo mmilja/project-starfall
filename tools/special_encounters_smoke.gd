@@ -1,5 +1,6 @@
 extends SceneTree
 
+const Catalog = preload("res://combat/encounters/encounter_catalog.gd")
 const STEP := 1.0 / 60
 const Shot = preload("res://shared/projectile_stream.gd").Shot
 var failures := 0
@@ -37,6 +38,11 @@ func capture(label: String) -> void:
 		var path := "user://i01-%s-%s.png" % [label, "reduced" if reduced else "normal"]
 		check(root.get_texture().get_image().save_png(path) == OK, path)
 
+func invalid_field(field: StringName, value: Variant) -> void:
+	var invalid = scene.encounter.duplicate_deep(Resource.DEEP_DUPLICATE_ALL)
+	invalid.waves[0].spawns[0].set(field, value)
+	check(not Catalog.new(invalid).errors.is_empty(), "Accepted invalid " + field)
+
 func escort():
 	for e in scene._waves.live_enemies:
 		if e.spawn.id == &"escort":
@@ -45,7 +51,11 @@ func escort():
 
 func mender() -> void:
 	await fixture("mender")
-	for scenario in ["wounded", "full", "clamped", "missing", "lethal", "range"]:
+	invalid_field(&"escort_id", &"mender")
+	invalid_field(&"escort_id", &"absent")
+	invalid_field(&"repair_fraction", 0.21)
+	invalid_field(&"repair_range", NAN)
+	for scenario in ["exited", "wounded", "full", "clamped", "missing", "lethal", "range"]:
 		restart()
 		advance(45)
 		var e = escort()
@@ -58,6 +68,9 @@ func mender() -> void:
 				scene._waves.damage(e, 10)
 		if scenario == "wounded":
 			await capture("repair")
+		if scenario == "exited":
+			e.route.travel_seconds = 0.9
+			e.route.exits_on_completion = true
 		var original_range: float = scene.encounter.waves[0].spawns[0].repair_range
 		if scenario == "range":
 			scene.encounter.waves[0].spawns[0].repair_range = 1
@@ -70,6 +83,10 @@ func mender() -> void:
 		advance(30)
 		scene.encounter.waves[0].spawns[0].repair_range = original_range
 		match scenario:
+			"exited":
+				check(escort() == null and scene.run.score == 0, "Exited escort restored or credited")
+				e.route.exits_on_completion = false
+				e.route.travel_seconds = 0
 			"wounded": check(e.health == 6, "Single bounded repair")
 			"full", "clamped": check(e.health == 10, "Repair clamp")
 			"range": check(e.health == 4, "Repair range")
@@ -78,6 +95,13 @@ func mender() -> void:
 
 func mine_layer() -> void:
 	await fixture("mine_layer")
+	invalid_field(&"mine_fuse", 0.0)
+	invalid_field(&"mine_width", INF)
+	invalid_field(&"mine_duration", -0.1)
+	advance(135)
+	check(scene._waves.mines.size() == 1 and scene._waves.mines[0].active, "Active mine before retry")
+	restart()
+	check(scene._waves.mines.is_empty(), "Mine survived retry")
 	for scenario in ["contact", "defuse", "escape"]:
 		restart()
 		advance(48)
@@ -116,6 +140,15 @@ func mine_layer() -> void:
 
 func broadside() -> void:
 	await fixture("broadside")
+	invalid_field(&"broadside_lanes", PackedVector2Array([Vector2(-48, 24), Vector2(-50, 28)]))
+	invalid_field(&"broadside_lanes", PackedVector2Array([Vector2(-48, -1), Vector2(48, 28)]))
+	advance(60)
+	Input.action_press(scene._ship.STEER_LEFT)
+	for tick in 35:
+		scene._ship._physics_process(STEP)
+		advance(1)
+	Input.action_release(scene._ship.STEER_LEFT)
+	check(scene._ship.position.x < 312 - 24 and not scene._waves.live_enemies[0].lane_locked, "Starter recovery travel")
 	for side in [0, 1]:
 		for mode in ["hit", "reflect", "absorb"]:
 			restart()
