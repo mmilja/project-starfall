@@ -61,6 +61,8 @@ Bank a Hive victory to open Event Horizon. Leave the Gravity Custodian’s field
 - [Build and playtest brief](docs/prototype/Project_Starfall_Prototype_Build_and_Playtest_Brief.pdf) describes the gameplay tests.
 - [Phase D expansion design](docs/design/Project_Starfall_Phase_D_Expansion_Design.md) and [Phase D implementation plan](docs/design/Project_Starfall_Phase_D_Implementation_Plan.md) cover Dead Colony, sector progression and Vanguard customization.
 - [Phases E–H design](docs/design/Project_Starfall_Phases_E_to_H_Design.md) and [Phases D–H implementation plan](docs/design/Project_Starfall_Phases_D_to_H_Implementation_Plan.md) cover the rest of the campaign and the pull request sequence through Windows release.
+- [Phase I design](docs/design/Project_Starfall_Phase_I_Design.md) and [implementation plan](docs/design/Project_Starfall_Phase_I_Implementation_Plan.md) cover new enemies, Crimson Nebula and Hive remixes, equipment, and Vanguard customization.
+- [Phases J–L design roadmap](docs/design/Project_Starfall_Phases_J_to_L_Roadmap.md) and [implementation plan](docs/design/Project_Starfall_Phases_J_to_L_Implementation_Plan.md) cover the remaining campaign remixes, equipment, and optional mastery objectives.
 - [Phases M–O design](docs/design/Project_Starfall_Phases_M_to_O_Design.md) and [implementation plan](docs/design/Project_Starfall_Phases_M_to_O_Implementation_Plan.md) cover display options, the wider playfield, accessibility and two proposed follow-on updates.
 
 ## Art and assets
