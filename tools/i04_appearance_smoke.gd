@@ -8,6 +8,18 @@ func verify() -> void:
 	root.size = Vector2i(720, 960)
 	var store := root.get_node("LocalProfile")
 	store.save_path = "user://i04-synthetic.save"
+	if "--missing-art" in OS.get_cmdline_user_args():
+		check(store.save_profile(store.fresh_profile()) == OK, "Seed missing art pilot")
+		await open_hangar()
+		click(current_scene.get_node("Content/View"))
+		await process_frame
+		click(current_scene.selectors.livery)
+		click(current_scene.selectors.exhaust)
+		check(current_scene.preview_choices == {"livery": "patrol_bars"} and current_scene.get_node("Content/Status").text.contains("Stock exhaust"), "Missing bell falls back alone")
+		click(current_scene.selectors.exhaust)
+		check(current_scene.preview_choices.get("exhaust") == "slot", "Next compatible shroud remains reachable")
+		quit(int(failed))
+		return
 	if "--reopen" in OS.get_cmdline_user_args():
 		check(store.load_profile() == OK, "Cold reopen")
 		check(store.profile.preset_slots[0].name == "Beta" and store.profile.preset_slots[1] == null, "Named and empty slots retained")
@@ -61,7 +73,7 @@ func verify() -> void:
 		var name_field: LineEdit = panel.get_node("Presets/Name")
 		click(name_field)
 		name_field.select_all()
-		name_field.insert_text_at_caret("Alpha" if style == "eclipse_wing" else "Beta")
+		type_name("Alpha" if style == "eclipse_wing" else "Beta")
 		var save: Button = panel.get_node("Presets/Save")
 		if style == "prism_veil":
 			var before: Dictionary = store.profile.duplicate(true)
@@ -135,6 +147,16 @@ func verify() -> void:
 	check(store.profile.preset_slots[0] == candidate.preset_slots[0], "Apply preserves snapshot")
 	print("I04 failures: ", failed)
 	quit(int(failed))
+
+
+func type_name(label: String) -> void:
+	for character in label:
+		for pressed in [true, false]:
+			var event := InputEventKey.new()
+			event.keycode = character.to_upper().unicode_at(0)
+			event.unicode = character.unicode_at(0)
+			event.pressed = pressed
+			root.push_input(event)
 
 
 func signature(fit: Node) -> Array:

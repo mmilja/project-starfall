@@ -48,6 +48,7 @@ var preview_style := ""
 var preview_choices := {}
 var preview_gear := {}
 var selectors := {}
+var unavailable_choices := {}
 var preset_index := 0
 
 
@@ -162,11 +163,13 @@ func _switch_view(appearance: bool) -> void:
 
 
 func _inspect(index: int) -> void:
+	unavailable_choices.clear()
 	preview_style = LocalProfile.STYLES[index]
 	_refresh()
 
 
 func _reset_preview() -> void:
+	unavailable_choices.clear()
 	preview_style = LocalProfile.profile.equipped_style
 	preview_choices = LocalProfile.profile.appearance_choices.duplicate()
 	preview_gear = LocalProfile.resolved_equipment(LocalProfile.profile)
@@ -180,6 +183,7 @@ func _refresh() -> void:
 		var id: String = resolved.get(slot, "")
 		button.text = "%s: %s" % [slot.capitalize(), "Stock" if id.is_empty() else id.capitalize()]
 		if preview_choices.get(slot, "") != id:
+			unavailable_choices[slot] = preview_choices[slot]
 			messages.append("%s unavailable. Using Stock %s." % [str(preview_choices[slot]).capitalize(), slot])
 	preview_choices = resolved
 	var profile := LocalProfile.profile
@@ -233,7 +237,8 @@ func _build_appearance() -> void:
 
 func _choose(slot: String) -> void:
 	var options: Array = Fittings.OPTIONS[slot]
-	var next := options.find(preview_choices.get(slot, "")) + 1
+	var next := options.find(unavailable_choices.get(slot, preview_choices.get(slot, ""))) + 1
+	unavailable_choices.erase(slot)
 	if next == options.size():
 		preview_choices.erase(slot)
 	else:
@@ -264,6 +269,7 @@ func _save_preset() -> void:
 
 
 func _preview_preset() -> void:
+	unavailable_choices.clear()
 	var preset: Dictionary = LocalProfile.profile.preset_slots[preset_index]
 	var profile := LocalProfile.profile.duplicate(true)
 	profile.equipment = preset.gear

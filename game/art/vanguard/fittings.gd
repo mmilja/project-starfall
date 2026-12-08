@@ -16,8 +16,10 @@ static func resolve_choices(style: String, requested: Dictionary) -> Dictionary:
 	var choices := {}
 	for slot: String in OPTIONS:
 		var id: Variant = requested.get(slot, "")
-		if style in STYLES and id in OPTIONS[slot] and ResourceLoader.exists(overlay_path(style, slot, id)):
-			choices[slot] = id
+		if style in STYLES and id in OPTIONS[slot]:
+			var path := overlay_path(style, slot, id)
+			if ResourceLoader.exists(path) and load(path) is Texture2D:
+				choices[slot] = id
 	return choices
 
 

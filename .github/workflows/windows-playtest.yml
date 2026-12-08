@@ -285,6 +285,13 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "I04 cold reopen failed" }
           $frames = Get-ChildItem "$env:APPDATA/Godot/app_userdata/Project Starfall/i04-*.png"
           if ($frames.Count -ne 18) { throw "Expected eighteen Hangar and sortie frames" }
+          $fixture = Join-Path $env:RUNNER_TEMP 'i04-missing-art'
+          Copy-Item -LiteralPath game -Destination $fixture -Recurse -Force
+          $bell = Join-Path $fixture 'art/vanguard/orbital_standard/exhaust/bell.png'
+          Remove-Item -LiteralPath $bell, "$bell.import"
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'i04-missing-profile'
+          & $env:GODOT_EDITOR --headless --path $fixture --fixed-fps 60 --script $pilot -- --missing-art
+          if ($LASTEXITCODE -ne 0) { throw "Missing overlay fallback failed" }
 
       - uses: actions/upload-artifact@v4
         with:
