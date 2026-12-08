@@ -155,7 +155,7 @@ func fly_regent(scene: Node, target: int, reduced: bool, fixture := true) -> voi
 	for tick in 5400:
 		if boss.beat in [boss.Beat.SHOW_FIRST, boss.Beat.SHOW_SECOND, boss.Beat.OPEN] and not marks.has(boss.beat):
 			marks[boss.beat] = true
-			if target == 0 and "--capture" in OS.get_cmdline_user_args():
+			if target == 0 and ("--capture" in OS.get_cmdline_user_args() or "--render-remix" in OS.get_cmdline_user_args()):
 				await RenderingServer.frame_post_draw
 				var img := root.get_texture().get_image()
 				var point: Vector2 = boss.target_center(0)

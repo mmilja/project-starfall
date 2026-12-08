@@ -13,6 +13,25 @@ func run_checks() -> void:
 			check(store.profile.sector_records[source].best_score == 123456 and store.profile.remix_records[source + "_remix"].best_score > 0, "Cold records " + source)
 		for id in ["threadbeam", "interceptor_pod", "quick_charge_cell"]:
 			check(store.profile.owned_modules.count(id) == 1, "Cold I03 recovery " + id)
+		var last_valid: Dictionary = store.profile.duplicate(true)
+		check(store.save_profile(last_valid) == OK, "Rotate last published remix profile")
+		var interrupted := FileAccess.open(store.save_path, FileAccess.WRITE)
+		interrupted.store_8(0)
+		interrupted.close()
+		check(store.load_profile() == OK and store.profile == last_valid, "Interrupted primary recovers exact reward and preset state")
+		var preset: Dictionary = store.profile.preset_slots[0]
+		check(preset.name == "Remix patrol", "Named preset after restart")
+		change_scene_to_file(context.TITLE)
+		await scene_changed
+		current_scene.options.get_node("Hangar").pressed.emit()
+		await scene_changed
+		current_scene.find_child(store.STARTERS.primary, true, false).pressed.emit()
+		current_scene.get_node("Content/View").button_pressed = true
+		current_scene.get_node("Content/Appearance/Presets/Preview").pressed.emit()
+		current_scene.get_node("Content/Appearance/Equip").pressed.emit()
+		current_scene.get_node("Content/Launch").pressed.emit()
+		await scene_changed
+		check(current_scene._visual_gear == preset.gear and store.profile.appearance_choices == preset.choices, "Reapplied look and equipment at launch")
 		check("flare_cannon" in store.profile.owned_modules and "relay_pod" in store.profile.owned_modules, "Cold salvage")
 		quit(int(failures > 0))
 		return
@@ -48,12 +67,28 @@ func run_checks() -> void:
 	for source in order:
 		var id: String = source + "_remix"
 		for mouse in [false, true]:
-			context.launch_remix(id)
+			store.profile.settings["Reduced flash"] = mouse
+			store.profile.settings["Reduced shake"] = mouse
+			store.profile.settings["Effects"] = 0
+			store.profile.settings["Music"] = 0
+			root.get_node("Access").apply()
+			change_scene_to_file(ProjectSettings.get_setting("application/run/main_scene"))
+			await scene_changed
+			current_scene.options.get_node("CombatRun").pressed.emit()
+			await scene_changed
+			if context.sector_id != source:
+				if context.sector_id == id:
+					current_scene.options.get_node("ChooseOriginal").pressed.emit()
+				else:
+					current_scene.options.get_node(store.catalog.sectors[source].display_name.to_pascal_case()).pressed.emit()
+			current_scene.options.get_node("ChooseRemix").pressed.emit()
+			check(current_scene.options.get_node("Briefing").text.contains("Carrier recovery") or current_scene.options.get_node("Briefing").text.contains("Owned"), "Public recovery briefing")
+			current_scene.options.get_node("LaunchSortie").pressed.emit()
 			await scene_changed
 			var scene := current_scene
 			scene.set_physics_process(false)
 			scene._ship.set_physics_process(false)
-			check(scene.sector_id == id and scene._waves.validation_errors.is_empty(), "Internal launch " + id)
+			check(scene.sector_id == id and scene._waves.validation_errors.is_empty(), "Title launch " + id)
 			var old: Dictionary = store.profile.duplicate(true)
 			var path: String = store.save_path
 			if not mouse:
@@ -68,13 +103,18 @@ func run_checks() -> void:
 				quit(1)
 				return
 			if source == ORIGINALS[0]:
-				await check_frigate(scene, mouse, false, false, true)
+				await check_frigate(scene, mouse, mouse, false, true)
 			else:
 				await fly_regent(scene, 0, mouse, false)
 			if not mouse:
 				check(store.profile == old and scene.get_node("%SaveRetry").visible, "Unbanked result on failed write")
 				store.save_path = path
+				var score: int = scene.run.score
+				scene.run.score = 0
+				scene.run.pending_unlocks.clear()
 				scene.get_node("%SaveRetry").pressed.emit()
+				check(store.profile.remix_records[id].best_score >= score, "Retry used captured score")
+				scene.run.score = score
 			check(scene._victory_saved and store.load_profile() == OK, "Reopen banked victory")
 			check(store.profile.sector_records == legacy.sector_records and store.profile.remix_records[id].best_score == maxi(scene.run.score, old.remix_records.get(id, {}).get("best_score", 0)), "Independent best")
 			check(store.profile.owned_modules.count(recovery) == 1, "Carrier banked once")
@@ -90,7 +130,24 @@ func run_checks() -> void:
 				await scene_changed
 				current_scene.get_node("Content/Launch").pressed.emit()
 				await scene_changed
-				check(current_scene.sector_id == id, "Internal Hangar relaunch")
+				check(current_scene.sector_id == id, "Public Hangar relaunch")
+	# Use the final public Retry sortie to verify that defeat discards a pending recovery.
+	var defeated := current_scene
+	var before_defeat: Dictionary = store.profile.duplicate(true)
+	defeated.run.pending_unlocks[&"threadbeam"] = "Threadbeam"
+	while defeated.run.lives > 0:
+		defeated.run.advance(defeated.run.INVULNERABILITY_SECONDS + 0.1)
+		defeated.run.try_take_hit()
+	check(defeated._defeat_menu.visible and store.profile == before_defeat and defeated.run.pending_unlocks.is_empty(), "Defeat discards pending recovery")
+	defeated.get_node("%DefeatReturnButton").pressed.emit()
+	await scene_changed
+	current_scene.find_child("threadbeam", true, false).pressed.emit()
+	current_scene.get_node("Content/View").button_pressed = true
+	current_scene.selectors.wingtips.pressed.emit()
+	current_scene.get_node("Content/Appearance/Equip").pressed.emit()
+	current_scene.get_node("Content/Appearance/Presets/Name").text = "Remix patrol"
+	current_scene.get_node("Content/Appearance/Presets/Save").pressed.emit()
+	check(store.profile.preset_slots[0].gear.primary == "threadbeam" and not store.profile.preset_slots[0].choices.is_empty(), "Save named recovery fitting")
 	current_scene.queue_free()
 	await process_frame
 	var until := Time.get_ticks_msec() + 400
@@ -134,10 +191,15 @@ func fly_route(scene: Node, mouse: bool) -> void:
 		if waves.wave_index != index:
 			print(scene.sector_id, " mouse=", mouse, " wave=", index, " clear_tick=", tick+1, " lives=", scene.run.lives)
 			check(waves.mines.is_empty(), "Outstanding mine resolved at transition")
-		if "--render-remix" in OS.get_cmdline_user_args() and tick == 90:
+		var frame_key := "wave%d" % index
+		if index == 2 and age > 6.9:
+			frame_key += "-late"
+		if "--render-remix" in OS.get_cmdline_user_args() and index < 3 and age >= 1.45 and not observed.has(frame_key):
+			observed[frame_key] = true
+			scene.queue_redraw()
 			await RenderingServer.frame_post_draw
 			var frame := root.get_texture().get_image()
-			check(frame != null and frame.save_png("user://%s-%s.png" % [scene.sector_id, mouse]) == OK, "Rendered remix frame")
+			check(frame != null and frame.save_png("user://%s-%s-%s-muted.png" % [scene.sector_id, frame_key, "reduced" if mouse else "full"]) == OK, "Rendered remix frame")
 	Input.action_release("primary_fire")
 	if scene.sector_id == "the_hive_remix":
 		check(observed.has(0) and observed.has(1), "Witness isolated mine and holding carrier mine")

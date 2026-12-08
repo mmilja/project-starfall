@@ -103,10 +103,10 @@ func _sector_menu() -> void:
 	_clear()
 	_heading("Sector select")
 	var store := get_node("/root/LocalProfile")
-	if store.catalog.is_remix(context.sector_id):
-		context.sector_id = store.catalog.sectors[context.sector_id].prerequisites[0]
 	var entry: Dictionary = store.catalog.sectors[context.sector_id]
-	var records: Dictionary = store.profile.sector_records
+	var remix: bool = store.catalog.is_remix(entry.id)
+	var source: String = entry.prerequisites[0] if remix else entry.id
+	var records: Dictionary = store.profile.remix_records if remix else store.profile.sector_records
 	var available: bool = context.available(entry.id)
 	_heading(entry.display_name)
 	var briefing := Label.new()
@@ -116,8 +116,19 @@ func _sector_menu() -> void:
 			"Completed" if records.has(entry.id) else "Incomplete",
 			str(records[entry.id].best_score) if records.has(entry.id) else "—"]
 	options.add_child(briefing)
+	for route: Dictionary in [store.catalog.CRIMSON_REMIX, store.catalog.HIVE_REMIX]:
+		if source == route.prerequisites[0]:
+			var other: String = source if remix else route.id
+			_button("Choose Original" if remix else "Choose Remix", _select_sector.bind(other))
+			if remix:
+				var reward: String = route.carrier
+				briefing.text += "\n%s • %s   |   Quick-Charge Cell • %s" % [
+						reward.capitalize(), "Owned" if reward in store.profile.owned_modules else "Carrier recovery",
+						"Owned" if "quick_charge_cell" in store.profile.owned_modules else "Clear both remixes"]
+			else:
+				briefing.text += "\nRemix opens with a banked original clear."
 	for id: String in store.catalog.sectors:
-		if id != entry.id and not store.catalog.is_remix(id):
+		if id != source and not store.catalog.is_remix(id):
 			_button(store.catalog.sectors[id].display_name, _select_sector.bind(id))
 	if not available:
 		briefing.text += "\nClear %s to unlock." % store.catalog.sectors[entry.prerequisites[0]].display_name

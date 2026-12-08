@@ -10,9 +10,11 @@ import zipfile
 
 
 def verify(archive: Path, commit: str) -> None:
+    pinned_h05 = commit == "08146507e894302f5eff68a4b84877039940b6fc"
+    label = "H04" if pinned_h05 else "I05"
     driver = Path(__file__).with_name("access_smoke.gd").resolve()
     with tempfile.TemporaryDirectory() as folder, tempfile.TemporaryDirectory(
-        prefix="Starfall-H04-", dir=os.environ["APPDATA"]
+        prefix=f"Starfall-{label}-", dir=os.environ["APPDATA"]
     ) as profile_folder:
         game = Path(folder)
         profile = Path(profile_folder)
@@ -28,11 +30,18 @@ def verify(archive: Path, commit: str) -> None:
                     or any(item.file_size == 0 for item in entries)):
                 raise ValueError("Unexpected candidate archive contents")
             package.extractall(game)
+        if not pinned_h05:
+            source = Path(__file__).resolve().parents[1] / "docs/prototype/I05"
+            for name in ("Run-sheet.md", "Credits.txt", "Release-notes.txt", "Performance.md"):
+                if (game / name).read_bytes() != (source / name).read_bytes():
+                    raise ValueError(f"Stale candidate document {name}")
+            if "I05 Phase I" not in (game / "Readme.txt").read_text():
+                raise ValueError("Stale candidate readme")
         build = (game / "Build.txt").read_text().splitlines()
         version = subprocess.check_output([os.environ["GODOT_EDITOR"], "--version"], text=True).strip()
-        if (archive.name != f"ProjectStarfall-H04-{commit}-Windows-x86_64.zip"
+        if (archive.name != f"ProjectStarfall-{label}-{commit}-Windows-x86_64.zip"
                 or not version.startswith("4.7.2.stable.")
-                or build != [commit, "H04", f"Godot {version}", "Windows x86_64 release"]):
+                or build != [commit, label, f"Godot {version}", "Windows x86_64 release"]):
             raise ValueError("Candidate build identity mismatch")
         # Keep the test out of the player's normal save directory.
         def select_profile(directory: Path) -> None:
@@ -97,11 +106,16 @@ def verify(archive: Path, commit: str) -> None:
         launch("hive-campaign", "--script", str(driver.with_name("relay_pod_smoke.gd")), scripted=True)
         launch("profile-migration", "--script", str(driver.with_name("local_profile_smoke.gd")), scripted=True)
         campaign = str(driver.with_name("campaign_smoke.gd"))
-        for label, flags in (("starter", []), ("older", ["--older"])):
+        for label, flags in (("starter", [] if pinned_h05 else ["--i05"]), ("older", ["--older"])):
             launch(label, "--script", campaign, "--", *flags, scripted=True)
             launch(label + "-replay", "--script", campaign, "--", *flags, "--replay", scripted=True)
         launch("returning", "--script", campaign, "--", "--returning", scripted=True)
         launch("older-mixed-input", "--script", campaign, "--", "--older", "--mixed", scripted=True)
+        if not pinned_h05:
+            for script, reopen in (("remix_smoke.gd", "--reopen-remix"), ("i04_appearance_smoke.gd", "--reopen")):
+                pilot = str(driver.with_name(script))
+                launch(script, "--script", pilot, scripted=True)
+                launch(script + "-reopen", "--script", pilot, "--", reopen, scripted=True)
         # Interrupt the primary after preserving the known remapped settings.
         shutil.copyfile(save, save.with_suffix(".save.bak"))
         save.write_bytes(b"bad")

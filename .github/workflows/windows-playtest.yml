@@ -7,6 +7,7 @@ on:
       - 'game/**'
       - 'docs/prototype/Phase-*-run-sheet.md'
       - 'docs/prototype/H04/**'
+      - 'docs/prototype/I05/**'
       - 'docs/prototype/H05/**'
       - 'tools/campaign_smoke.gd'
       - 'tools/remix_smoke.gd'
@@ -86,7 +87,7 @@ jobs:
         shell: pwsh
         run: |
           $commit = git rev-parse HEAD
-          python tools/check_windows_candidate.py "builds/ProjectStarfall-H04-$commit-Windows-x86_64.zip" $commit
+          python tools/check_windows_candidate.py "builds/ProjectStarfall-I05-$commit-Windows-x86_64.zip" $commit
           if ($LASTEXITCODE -ne 0) { throw "Exported candidate verification failed" }
 
       - name: Download pinned H05 acceptance candidate
@@ -242,7 +243,7 @@ jobs:
           path: ${{ runner.temp }}/e01-profile/Godot/app_userdata/Project Starfall/ambush-*.png
           if-no-files-found: error
 
-      - name: Fly internal remix routes with starter controls and reopen banked profiles
+      - name: Fly public remix routes with starter controls and reopen banked profiles
         shell: pwsh
         run: |
           $env:APPDATA = Join-Path $env:RUNNER_TEMP 'i02-profile'
@@ -254,8 +255,8 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: I02-remixes-${{ github.event.pull_request.head.sha || github.sha }}
-          path: ${{ runner.temp }}/i02-profile/Godot/app_userdata/Project Starfall/*_remix-*.png
+          name: I05-remixes-${{ github.event.pull_request.head.sha || github.sha }}
+          path: ${{ runner.temp }}/i02-profile/Godot/app_userdata/Project Starfall/*.png
           if-no-files-found: error
 
       - name: Verify reverse remix banking and fly fitted I03 equipment on Windows
@@ -387,10 +388,10 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: ProjectStarfall-H04-${{ github.event.pull_request.head.sha || github.sha }}-Windows-x86_64
+          name: ProjectStarfall-I05-${{ github.event.pull_request.head.sha || github.sha }}-Windows-x86_64
           path: |
-            builds/ProjectStarfall-H04-${{ github.event.pull_request.head.sha || github.sha }}-Windows-x86_64.zip
-            builds/ProjectStarfall-H04-${{ github.event.pull_request.head.sha || github.sha }}-Windows-x86_64.zip.sha256
+            builds/ProjectStarfall-I05-${{ github.event.pull_request.head.sha || github.sha }}-Windows-x86_64.zip
+            builds/ProjectStarfall-I05-${{ github.event.pull_request.head.sha || github.sha }}-Windows-x86_64.zip.sha256
           if-no-files-found: error
 
       - name: Fly and capture internal Event Horizon on Windows

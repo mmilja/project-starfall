@@ -13,6 +13,7 @@ const RunState = preload("res://combat/run_state.gd")
 signal linked_fired(id: StringName, at: Vector2, time: float)
 signal linked_announced(id: StringName, time: float)
 
+signal special_warning(behavior: int)
 signal enemy_defeated(serial: int)
 signal pickup_spawned(kind: RunState.Pickup, position: Vector2)
 signal recovery_earned(unlock_id: StringName, display_name: String)
@@ -36,6 +37,7 @@ class LiveEnemy:
 	var started_at: float
 	var previous_position: Vector2
 	var position: Vector2
+	var warned_attack_at := -INF
 	var next_attack_at: float
 	var spent := false
 	var lane_index := 0
@@ -218,6 +220,10 @@ func repair_target(mender: LiveEnemy) -> LiveEnemy:
 
 func resolve_specials() -> void:
 	for enemy in live_enemies:
+		if enemy.definition.behavior in [Enemy.Behavior.MENDER, Enemy.Behavior.MINE_LAYER, Enemy.Behavior.BROADSIDE]:
+			if not enemy.spent and enemy.warned_attack_at != enemy.next_attack_at and _due(enemy.next_attack_at - SPECIAL_WARNING):
+				enemy.warned_attack_at = enemy.next_attack_at
+				special_warning.emit(enemy.definition.behavior)
 		if enemy.spent or not _due(enemy.next_attack_at):
 			continue
 		match enemy.definition.behavior:

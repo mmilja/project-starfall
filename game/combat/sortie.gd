@@ -106,6 +106,7 @@ var _launch_style := ""
 var _launch_choices := {}
 var _successful_reflect := false
 var _secondary := "missile_burst"
+var _victory_snapshot := {}
 var _victory_saved := false
 var _terminal: Terminal
 var _cannon := PulseCannon.new()
@@ -198,6 +199,20 @@ func _ready() -> void:
 	_waves.recovery_earned.connect(run.record_recovery)
 	_waves.linked_fired.connect(_launch_linked)
 	_threats.lane_fired.connect(_launch_lane)
+	if sector_id in [SectorCatalog.CRIMSON_REMIX.id, SectorCatalog.HIVE_REMIX.id]:
+		var cues := {
+			EnemyDefinition.Behavior.MENDER: preload("res://art/remix/mender.wav"),
+			EnemyDefinition.Behavior.MINE_LAYER: preload("res://art/remix/layer.wav"),
+			EnemyDefinition.Behavior.BROADSIDE: preload("res://art/remix/broadside.wav"),
+		}
+		for behavior: int in cues:
+			var player := AudioStreamPlayer.new()
+			player.stream = cues[behavior]
+			player.bus = &"Effects"
+			add_child(player)
+			_waves.special_warning.connect(func(kind: int):
+				if kind == behavior:
+					player.play())
 	_threats.broadside_fired.connect(_launch_lane)
 	_threats.heavy_fired.connect(_launch_heavy)
 	_threats.dive_contact.connect(run.try_take_hit)
@@ -220,6 +235,7 @@ func retry() -> void:
 	if %SaveRetry.visible:
 		return
 	%NextSector.hide()
+	_victory_snapshot.clear()
 	_victory_saved = false
 	if _terminal != null:
 		remove_child(_terminal)
@@ -484,18 +500,21 @@ func _show_victory() -> void:
 	_show_results()
 	%ResultTitle.text = "Victory — no boss salvage" if _terminal.survivors.is_empty() else "Victory — recovered " + _terminal.confirmed_module
 	var store := get_node("/root/LocalProfile")
+	if _victory_snapshot.is_empty():
+		_victory_snapshot = {"route": sector_id, "score": run.score, "rewards": run.pending_unlocks.duplicate(),
+				"gear": _visual_gear.duplicate(), "reflected": _successful_reflect}
 	var names := []
 	var owned := []
-	for id in run.pending_unlocks:
+	for id in _victory_snapshot.rewards:
 		if id in store.profile.owned_modules:
-			owned.append(run.pending_unlocks[id])
+			owned.append(_victory_snapshot.rewards[id])
 		else:
-			names.append(run.pending_unlocks[id])
-	if store.earns_quick_charge(sector_id):
+			names.append(_victory_snapshot.rewards[id])
+	if store.earns_quick_charge(_victory_snapshot.route):
 		names.append("Quick-Charge Cell")
-	for style in store.victory_styles(sector_id, _visual_gear, _successful_reflect, run.pending_unlocks.keys()):
+	for style in store.victory_styles(_victory_snapshot.route, _victory_snapshot.gear, _victory_snapshot.reflected, _victory_snapshot.rewards.keys()):
 		names.append(str(style).capitalize())
-	var saved: Error = OK if fixture_results else store.bank_victory(sector_id, run.pending_unlocks, run.score, _visual_gear, _successful_reflect)
+	var saved: Error = OK if fixture_results else store.bank_victory(_victory_snapshot.route, _victory_snapshot.rewards, _victory_snapshot.score, _victory_snapshot.gear, _victory_snapshot.reflected)
 	_victory_saved = saved == OK
 	%SaveRetry.visible = not _victory_saved
 	_retry_button.visible = _victory_saved
@@ -504,7 +523,7 @@ func _show_victory() -> void:
 	var status := "Victory banked • Recoveries kept in Hangar" if _victory_saved else "Save failed (%s). Pending" % error_string(saved)
 	if fixture_results:
 		status = "Fixture recovery"
-	_final_score.text = "Score %d\n%s\n%s" % [run.score, status, "\n".join(names)]
+	_final_score.text = "Score %d\n%s\n%s" % [_victory_snapshot.score, status, "\n".join(names)]
 	if store.catalog.is_remix(sector_id):
 		_final_score.text = store.catalog.sectors[sector_id].display_name + "\n" + _final_score.text
 		if _victory_saved:

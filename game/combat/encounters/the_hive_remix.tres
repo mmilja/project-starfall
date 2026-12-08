@@ -14,6 +14,12 @@
 [ext_resource type="Texture2D" path="res://art/enemies/rook.png" id="rook"]
 [ext_resource type="Texture2D" path="res://art/enemies/bastion.png" id="bastion"]
 
+[ext_resource type="Texture2D" path="res://art/remix/mender.svg" id="mender"]
+
+[ext_resource type="Texture2D" path="res://art/remix/layer.svg" id="layer"]
+
+[ext_resource type="Texture2D" path="res://art/remix/broadside.svg" id="broadside"]
+
 [sub_resource type="Resource" id="def_escort"]
 script = ExtResource("enemy_definition")
 behavior = 0
@@ -25,21 +31,21 @@ id = &"escort"
 script = ExtResource("enemy_definition")
 behavior = 6
 health = 5
-sprite = ExtResource("relay")
+sprite = ExtResource("mender")
 id = &"mender"
 
 [sub_resource type="Resource" id="def_broadside"]
 script = ExtResource("enemy_definition")
 behavior = 8
 health = 6
-sprite = ExtResource("rook")
+sprite = ExtResource("broadside")
 id = &"broadside"
 
 [sub_resource type="Resource" id="def_layer"]
 script = ExtResource("enemy_definition")
 behavior = 7
 health = 6
-sprite = ExtResource("bastion")
+sprite = ExtResource("layer")
 id = &"layer"
 
 [sub_resource type="Resource" id="weapon"]

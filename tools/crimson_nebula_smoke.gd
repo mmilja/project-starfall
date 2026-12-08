@@ -241,7 +241,7 @@ func check_frigate(scene: Node, mouse: bool, reduced: bool, destroy: bool, campa
 	for tick in 7200:
 		if boss.phase == boss.Phase.MARKED and not marked.has(boss.exit_index):
 			marked[boss.exit_index] = true
-			if not mouse and not destroy and "--capture" in OS.get_cmdline_user_args():
+			if ("--render-remix" in OS.get_cmdline_user_args() or (not mouse and not destroy and "--capture" in OS.get_cmdline_user_args())):
 				await capture_beacons(boss, reduced)
 		if boss.phase == boss.Phase.OPEN:
 			if boss.hp[1] > 0:
