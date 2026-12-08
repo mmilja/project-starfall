@@ -26,7 +26,8 @@ func run_checks() -> void:
 
 func flight(scene: Node, mouse: bool, capture: bool) -> Array:
 	var waves = scene._waves
-	var flank := 648.0 if mouse else 72.0
+	var right_route := mouse or "--mixed" in OS.get_cmdline_user_args()
+	var flank := 648.0 if right_route else 72.0
 	for i in 180:
 		steer(scene._ship, flank, mouse)
 	var first_seen := {}
@@ -58,11 +59,11 @@ func flight(scene: Node, mouse: bool, capture: bool) -> Array:
 			if rook != null and rook.ambush != null and rook.visibility > 0 and rook.visibility < 1:
 				label = "picket"
 		elif wave == 1:
-			aim = 155 if mouse else 570
+			aim = 155 if right_route else 570
 			if waves.cued_escort(waves.sequences[0]) != null:
 				label = "order"
 			if age >= 4.5 and not waves.live_enemies.is_empty():
-				var target = waves.live_enemies.back() if mouse else waves.live_enemies.front()
+				var target = waves.live_enemies.back() if right_route else waves.live_enemies.front()
 				aim = firing_x(scene._ship, target.position)
 				fire = absf(scene._ship.position.x - aim) < 6
 		else:

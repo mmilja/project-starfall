@@ -7,6 +7,7 @@ on:
       - 'game/**'
       - 'docs/prototype/Phase-*-run-sheet.md'
       - 'docs/prototype/H04/**'
+      - 'docs/prototype/H05/**'
       - 'tools/campaign_smoke.gd'
       - 'tools/check_windows_candidate.py'
       - 'tools/package_windows.py'
@@ -40,6 +41,7 @@ on:
 
 permissions:
   contents: read
+  actions: read
 
 jobs:
   windows-playtest:
@@ -82,6 +84,26 @@ jobs:
           $commit = git rev-parse HEAD
           python tools/check_windows_candidate.py "builds/ProjectStarfall-H04-$commit-Windows-x86_64.zip" $commit
           if ($LASTEXITCODE -ne 0) { throw "Exported candidate verification failed" }
+
+      - name: Download pinned H05 acceptance candidate
+        if: github.head_ref == 'h05-candidate-handoff'
+        uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 48002287884
+          artifact-ids: 16141497388
+          path: pinned-candidate
+          merge-multiple: true
+
+      - name: Run H05 acceptance against the pinned distribution
+        if: github.head_ref == 'h05-candidate-handoff'
+        shell: pwsh
+        run: |
+          $revision = '08146507e894302f5eff68a4b84877039940b6fc'
+          $archive = "pinned-candidate/ProjectStarfall-H04-$revision-Windows-x86_64.zip"
+          python tools/check_windows_candidate.py $archive $revision
+          if ($LASTEXITCODE -ne 0) { throw "Pinned candidate acceptance failed" }
+          "H05 artifact 16141497388, source $revision, ZIP SHA-256 $((Get-FileHash $archive).Hash)" >> $env:GITHUB_STEP_SUMMARY
 
       - name: Compare all six movement conditions on Windows
         shell: pwsh

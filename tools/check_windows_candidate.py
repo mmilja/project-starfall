@@ -101,6 +101,7 @@ def verify(archive: Path, commit: str) -> None:
             launch(label, "--script", campaign, "--", *flags, scripted=True)
             launch(label + "-replay", "--script", campaign, "--", *flags, "--replay", scripted=True)
         launch("returning", "--script", campaign, "--", "--returning", scripted=True)
+        launch("older-mixed-input", "--script", campaign, "--", "--older", "--mixed", scripted=True)
         # Interrupt the primary after preserving the known remapped settings.
         shutil.copyfile(save, save.with_suffix(".save.bak"))
         save.write_bytes(b"bad")
