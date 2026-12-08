@@ -24,6 +24,7 @@ var invulnerability_remaining := 0.0
 var primary_tier := 1
 var missile_capacity := MAX_MISSILE_CHARGES
 var missile_charges := MAX_MISSILE_CHARGES
+var shield_capacity := MAX_SHIELD_ENERGY
 var shield_energy := MAX_SHIELD_ENERGY
 var score := 0
 var pending_unlocks: Dictionary[StringName, String] = {}
@@ -37,7 +38,7 @@ func reset() -> void:
 	invulnerability_remaining = 0.0
 	primary_tier = 1
 	missile_charges = missile_capacity
-	shield_energy = MAX_SHIELD_ENERGY
+	shield_energy = shield_capacity
 	score = 0
 	pending_unlocks.clear()
 	_credited_enemies.clear()
@@ -98,7 +99,7 @@ func collect_pickup(kind: Pickup) -> void:
 
 
 func set_shield_energy(energy: float) -> void:
-	var clamped := clampf(energy, 0.0, MAX_SHIELD_ENERGY)
+	var clamped := clampf(energy, 0.0, shield_capacity)
 	if clamped != shield_energy:
 		shield_energy = clamped
 		loadout_changed.emit()

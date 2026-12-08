@@ -67,6 +67,12 @@ kind = 2
 script = ExtResource("wave_clear")
 id = &"clear"
 
+[sub_resource type="Resource" id="recovery"]
+script = ExtResource("encounter_reward")
+id = &"recovery"
+unlock_id = &"threadbeam"
+unlock_name = "Threadbeam"
+
 [sub_resource type="Resource" id="carrier_clear"]
 script = ExtResource("wave_clear")
 id = &"carrier_clear"
@@ -135,6 +141,7 @@ points = PackedVector2Array(360, 230)
 [sub_resource type="Resource" id="carrier"]
 script = ExtResource("spawn_event")
 id = &"carrier"
+reward_id = &"recovery"
 enemy_id = &"broadside"
 route_id = &"carrier_route"
 at_seconds = 0
@@ -269,5 +276,5 @@ requires_terminal = true
 enemies = Array[ExtResource("enemy_definition")]([SubResource("def_escort"), SubResource("def_mender"), SubResource("def_broadside"), SubResource("def_elite"), SubResource("def_flanker")])
 routes = Array[ExtResource("flight_route")]([SubResource("beacon_route"), SubResource("beacon_escort_route"), SubResource("beacon_mender_route"), SubResource("carrier_route"), SubResource("relay_exit_route"), SubResource("first_exit_route"), SubResource("second_exit_route"), SubResource("double_escort_route"), SubResource("double_mender_route"), SubResource("elite_rook_route")])
 clear_conditions = Array[ExtResource("wave_clear")]([SubResource("clear"), SubResource("carrier_clear")])
-rewards = Array[ExtResource("encounter_reward")]([SubResource("weapon"), SubResource("shield"), SubResource("secondary")])
+rewards = Array[ExtResource("encounter_reward")]([SubResource("recovery"), SubResource("weapon"), SubResource("shield"), SubResource("secondary")])
 waves = Array[ExtResource("wave_definition")]([SubResource("repair_beacon"), SubResource("crossfire_relay"), SubResource("double_exit"), SubResource("veil_frigate")])

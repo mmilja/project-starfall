@@ -32,6 +32,13 @@ func require_fresh_fire() -> void:
 	_wait_for_fire_release = Input.is_action_pressed(PRIMARY_FIRE)
 
 
+func fire_held() -> bool:
+	if not Input.is_action_pressed(PRIMARY_FIRE):
+		_wait_for_fire_release = false
+		return false
+	return not _wait_for_fire_release
+
+
 func advance(delta: float, muzzle: Transform2D, bounds: Rect2, hit_test := Callable(), tier := 1) -> void:
 	_update_fire_input(delta, muzzle, tier)
 	var speed := SPEED * 0.6 if module_id == "plasma_spreader" else SPEED
@@ -39,10 +46,7 @@ func advance(delta: float, muzzle: Transform2D, bounds: Rect2, hit_test := Calla
 
 
 func _update_fire_input(delta: float, muzzle: Transform2D, tier: int) -> void:
-	var fire_held := Input.is_action_pressed(PRIMARY_FIRE)
-	if not fire_held:
-		_wait_for_fire_release = false
-	if fire_held and not _wait_for_fire_release:
+	if fire_held():
 		if _cooldown <= 0.0:
 			var spread := module_id == "plasma_spreader"
 			var count := tier + 2 if spread else tier

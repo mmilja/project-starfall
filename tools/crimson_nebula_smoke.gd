@@ -283,7 +283,7 @@ func check_frigate(scene: Node, mouse: bool, reduced: bool, destroy: bool, campa
 		check(boss.outcome == boss.Outcome.OFFER and boss.survivors == [1] and boss.results.get_child_count() == 2, "Exactly one offer")
 		boss.confirm_salvage(1)
 		boss.confirm_salvage(1)
-		check(scene.run.pending_unlocks.size() == 1 and scene.get_node("%ResultTitle").text.contains("Flare Cannon"), "One confirmed Flare Cannon")
+		check(scene.run.pending_unlocks.has(&"flare_cannon") and scene.run.pending_unlocks.size() == (2 if scene.sector_id == "crimson_nebula_remix" else 1) and scene.get_node("%ResultTitle").text.contains("Flare Cannon"), "One confirmed Flare Cannon")
 	print("Frigate mouse=", mouse, " reduced=", reduced, " emitter destroyed=", destroy, " final hp=", boss.final_hp)
 
 func capture_beacons(boss: Node, reduced: bool) -> void:

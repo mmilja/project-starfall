@@ -49,6 +49,10 @@ func equip(utility: String) -> void:
 	absorption_cost = 18.0 if utility == "induction_coil" else ABSORPTION_COST
 	_reflection_seconds = LENS_REFLECTION_SECONDS if utility == "reflection_lens" else REFLECTION_SECONDS
 	_recharge_delay = CORE_RECHARGE_DELAY if utility == "warden_shield_core" else RECHARGE_DELAY
+	_run.shield_capacity = RunState.MAX_SHIELD_ENERGY * (0.8 if utility == "quick_charge_cell" else 1.0)
+	_run.set_shield_energy(_run.shield_energy)
+	if utility == "quick_charge_cell":
+		_recharge_delay = RECHARGE_DELAY * 0.65
 	if flux_equipped:
 		_recharge_delay = FLUX_RECHARGE_DELAY
 	match utility:
@@ -118,6 +122,10 @@ func intercept() -> Mode:
 
 func refund_cue_active() -> bool:
 	return _run.elapsed_time < _refund_cue_until
+
+
+func recharge_ready() -> bool:
+	return not _held and _run.elapsed_time >= _recharge_at
 
 
 func needs_release() -> bool:

@@ -243,10 +243,12 @@ func defuse(from: Vector2, to: Vector2) -> bool:
 	return false
 
 
+func can_damage(enemy: LiveEnemy) -> bool:
+	return enemy.visibility >= 1.0 and protecting_relay(enemy) == null and (enemy.definition.behavior != Enemy.Behavior.BASTION or core_is_open(enemy))
+
+
 func damage(enemy: LiveEnemy, amount: int) -> void:
-	if not live_enemies.has(enemy) or enemy.visibility < 1.0 or amount <= 0:
-		return
-	if protecting_relay(enemy) != null or (enemy.definition.behavior == Enemy.Behavior.BASTION and not core_is_open(enemy)):
+	if not live_enemies.has(enemy) or amount <= 0 or not can_damage(enemy):
 		return
 	enemy.health = maxi(0, enemy.health - amount)
 	if enemy.health == 0:

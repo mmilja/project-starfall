@@ -115,6 +115,20 @@ var _shield := ActiveShield.new(run)
 var _threats := EnemyThreats.new()
 var _missiles: Array[ProjectileStream.Shot] = []
 var _reflected: Array[ProjectileStream.Shot] = []
+const INTERCEPT_RANGE := 160.0
+const INTERCEPT_HALF_ANGLE := PI / 4
+const BEAM_RAMP_SECONDS := 0.6
+var _intercept_requested := false
+var _intercept_until := 0.0
+var _cone_origin := Vector2.ZERO
+var _cone_angle := 0.0
+var _beam_visible := false
+var _beam_start := Vector2.ZERO
+var _beam_end := Vector2.ZERO
+var _beam_enemy: WaveDirector.LiveEnemy
+var _beam_part := -1
+var _beam_time := 0.0
+var _beam_damage := 0.0
 var _secondary_held := false
 var _bolts: Array[HostileBolt] = []
 var _previous_ship_position: Vector2
@@ -211,6 +225,9 @@ func retry() -> void:
 		_terminal = null
 	%ResultTitle.text = "Defeated"
 	_bolts.clear()
+	_reset_beam()
+	_intercept_requested = false
+	_intercept_until = 0.0
 	_cannon.reset()
 	_cannon.require_fresh_fire()
 	_range.reset()
@@ -236,7 +253,7 @@ func retry() -> void:
 	_shield.equip(gear.utility)
 	_cannon.module_id = gear.primary
 	_secondary = gear.secondary
-	run.missile_capacity = 1 if _secondary in ["rail_capacitor", "warden_missile_rack"] else RunState.MAX_MISSILE_CHARGES
+	run.missile_capacity = 1 if _secondary in ["rail_capacitor", "warden_missile_rack", "interceptor_pod"] else RunState.MAX_MISSILE_CHARGES
 	run.reset()
 	_last_rail = null
 	_waves.reset()
@@ -255,11 +272,15 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed(&"drill_hitboxes"):
 		_contact_indicator.visible = not _contact_indicator.visible
 	elif event.is_action_pressed(SECONDARY_FIRE):
-		if not _secondary_held and run.try_spend_missile():
+		if not _secondary_held and _secondary == "interceptor_pod":
+			_intercept_requested = true
+		elif not _secondary_held and run.try_spend_missile():
 			_launch_missiles()
 		_secondary_held = true
 	elif event.is_action_released(SECONDARY_FIRE):
 		_secondary_held = Input.is_action_pressed(SECONDARY_FIRE)
+	elif event.is_action_released(PulseCannon.PRIMARY_FIRE) and _cannon.module_id == "threadbeam":
+		_reset_beam()
 	elif event.is_action(ActiveShield.ACTION):
 		_shield.set_held(Input.is_action_pressed(ActiveShield.ACTION))
 	else:
@@ -304,7 +325,14 @@ func _physics_process(delta: float) -> void:
 	if _terminal != null:
 		previous_contacts = _terminal.contacts
 		_terminal.advance_pattern(delta)
-	_cannon.advance(delta, muzzle, bounds, _hit_target.bind(_cannon.damage), run.primary_tier)
+	if _cannon.module_id == "threadbeam":
+		_advance_beam(delta, muzzle, bounds)
+	else:
+		_cannon.advance(delta, muzzle, bounds, _hit_target.bind(_cannon.damage), run.primary_tier)
+	if _intercept_requested:
+		_intercept_requested = false
+		if run.try_spend_missile():
+			_intercept(ship_position, -muzzle.y.normalized())
 	if _secondary == "warden_missile_rack":
 		_steer_rack_missiles()
 	if _secondary == "relay_pod":
@@ -350,6 +378,84 @@ func _physics_process(delta: float) -> void:
 	queue_redraw()
 
 
+func _reset_beam() -> void:
+	_beam_visible = false
+	if is_instance_valid(_fittings) and _cannon.module_id == "threadbeam":
+		_fittings.get_node("Primary/Cue").hide()
+	_beam_enemy = null
+	_beam_part = -1
+	_beam_time = 0.0
+	_beam_damage = 0.0
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_PAUSED:
+		_reset_beam()
+		_intercept_requested = false
+		queue_redraw()
+
+
+func _advance_beam(delta: float, muzzle: Transform2D, bounds: Rect2) -> void:
+	if not _cannon.fire_held():
+		_reset_beam()
+		return
+	var start := muzzle.origin
+	var end := start - muzzle.y.normalized() * bounds.size.length()
+	var boss := _terminal.first_contact(start, end) if _terminal else Vector2(-1, INF)
+	var nearest := boss.y
+	var part := int(boss.x)
+	var target: WaveDirector.LiveEnemy
+	for enemy in _waves.live_enemies:
+		if not _waves.can_damage(enemy):
+			continue
+		var fraction := 0.0 if start.distance_squared_to(enemy.position) <= enemy.radius ** 2 else Geometry2D.segment_intersects_circle(start, end, enemy.position, enemy.radius)
+		if fraction >= 0 and fraction < nearest:
+			nearest = fraction
+			part = -1
+			target = enemy
+	if target != _beam_enemy or part != _beam_part or nearest == INF:
+		_reset_beam()
+	_fittings.get_node("Primary/Cue").show()
+	_beam_visible = true
+	_beam_start = start
+	_beam_end = start.lerp(end, minf(1.0, nearest))
+	if nearest == INF:
+		return
+	_beam_enemy = target
+	_beam_part = part
+	_beam_time = minf(BEAM_RAMP_SECONDS, _beam_time + delta)
+	_beam_damage += delta * run.primary_tier * lerpf(4.0, 14.0, _beam_time / BEAM_RAMP_SECONDS)
+	var damage := floori(_beam_damage)
+	if damage > 0:
+		_beam_damage -= damage
+		if target != null:
+			_waves.damage(target, damage)
+		else:
+			_terminal.damage_part(part, damage)
+
+
+func _intercept(origin: Vector2, forward: Vector2) -> void:
+	_cone_origin = origin
+	_cone_angle = forward.angle()
+	_intercept_until = run.elapsed_time + 0.18
+	_pulse_fitting("Secondary")
+	$Launch.play()
+	# Iteration order is launch order, retained on equal distances.
+	for shot in 4:
+		var nearest: HostileBolt
+		var best := INF
+		for bolt in _bolts:
+			var offset := bolt.position - origin
+			var distance := offset.length_squared()
+			if bolt.shieldable and distance <= INTERCEPT_RANGE ** 2 and distance < best:
+				if absf(forward.angle_to(offset)) <= INTERCEPT_HALF_ANGLE + 0.000001:
+					best = distance
+					nearest = bolt
+		if nearest == null:
+			break
+		_bolts.erase(nearest)
+
+
 func _hit_target(from: Vector2, to: Vector2, damage: int) -> bool:
 	if _waves.defuse(from, to):
 		return true
@@ -372,6 +478,8 @@ func _show_victory() -> void:
 			owned.append(run.pending_unlocks[id])
 		else:
 			names.append(run.pending_unlocks[id])
+	if store.earns_quick_charge(sector_id):
+		names.append("Quick-Charge Cell")
 	for style in store.victory_styles(sector_id, _visual_gear):
 		names.append(str(style).capitalize())
 	var saved: Error = OK if fixture_results else store.bank_victory(sector_id, run.pending_unlocks, run.score, _visual_gear)
@@ -613,7 +721,7 @@ func _show_loadout() -> void:
 		run.primary_tier, RunState.MAX_PRIMARY_TIER,
 		"Missiles" if _secondary == "missile_burst" else _secondary.capitalize(),
 		run.missile_charges, run.missile_capacity,
-		roundi(run.shield_energy), run.score,
+		roundi(100 * run.shield_energy / run.shield_capacity), run.score,
 	]
 	_recovery_label.visible = not run.pending_unlocks.is_empty()
 	_recovery_label.text = "Pending recovery\n" + "\n".join(run.pending_unlocks.values())
@@ -640,6 +748,8 @@ func _show_damage_feedback() -> void:
 
 func _show_shield_feedback() -> void:
 	_fittings.get_node("Utility/Cue").visible = _shield.refund_cue_active() if _shield.flux_equipped else _shield.mode() != ActiveShield.Mode.OFF
+	if _visual_gear.get("utility") == "quick_charge_cell":
+		_fittings.get_node("Utility/Cue").visible = _shield.recharge_ready()
 	match _shield.mode():
 		ActiveShield.Mode.REFLECT:
 			_shield_status.text = "Reflecting"
@@ -657,6 +767,8 @@ func _show_shield_feedback() -> void:
 
 
 func _show_results() -> void:
+	_reset_beam()
+	_intercept_requested = false
 	_shield.reset(Input.is_action_pressed(ActiveShield.ACTION))
 	_ship.clear_mouse_target()
 	_ship.set_physics_process(false)
@@ -712,6 +824,16 @@ func _draw() -> void:
 		_draw_ambush_fog()
 		_threats.draw(self, _waves.live_enemies, run.elapsed_time, get_viewport_rect().end.y)
 		_draw_ambush_markers()
+	if _beam_visible:
+		var ramp := _beam_time / BEAM_RAMP_SECONDS
+		draw_line(_beam_start, _beam_end, Color("79c8ff"), 1.5 + ramp * 3, true)
+		draw_circle(_beam_end, 2 + ramp * 4, Color("d6ffff"))
+	if run.elapsed_time < _intercept_until:
+		var left := _cone_angle - INTERCEPT_HALF_ANGLE
+		var right := _cone_angle + INTERCEPT_HALF_ANGLE
+		draw_arc(_cone_origin, INTERCEPT_RANGE, left, right, 32, REFLECT_COLOR, 2, true)
+		for angle: float in [left, right]:
+			draw_line(_cone_origin, _cone_origin + Vector2.from_angle(angle) * INTERCEPT_RANGE, REFLECT_COLOR, 1, true)
 	_cannon.draw(self)
 	for missile in _missiles:
 		draw_line(missile.position - missile.direction * 16.0, missile.position, MISSILE_COLOR, 4.0, true)
