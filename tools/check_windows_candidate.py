@@ -50,7 +50,7 @@ def verify(archive: Path, commit: str) -> None:
             command = ([os.environ["GODOT_EDITOR"], "--main-pack", str(game / "ProjectStarfall.pck")]
                        if scripted else [str(game / "ProjectStarfall.exe")])
             subprocess.run(
-                [*command, *([] if native else ["--headless"]), "--fixed-fps", "60",
+                [*command, *(["--audio-driver", "Dummy"] if native else ["--headless"]), "--fixed-fps", "60",
                  "--log-file", str(log), *args], cwd=game, check=True, timeout=60
             )
             result = log.read_text(encoding="utf-8")
