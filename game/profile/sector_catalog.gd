@@ -53,6 +53,8 @@ const ARMADA := {
 const CRIMSON_REMIX := {
 	"id": "crimson_nebula_remix",
 	"display_name": "Crimson Nebula Remix",
+	"briefing": "Break the repair link. Cross outside the marked broadside lane.",
+	"carrier": "threadbeam",
 	"encounter": preload("res://combat/encounters/crimson_nebula_remix.tres"),
 	"prerequisites": [CRIMSON.id],
 }
@@ -60,6 +62,8 @@ const CRIMSON_REMIX := {
 const HIVE_REMIX := {
 	"id": "the_hive_remix",
 	"display_name": "The Hive Remix",
+	"briefing": "Shoot the armed mine or move outside its marked column.",
+	"carrier": "interceptor_pod",
 	"encounter": preload("res://combat/encounters/the_hive_remix.tres"),
 	"prerequisites": [HIVE.id],
 }

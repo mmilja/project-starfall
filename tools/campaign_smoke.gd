@@ -85,6 +85,18 @@ func _verify() -> void:
 			if not older:
 				var expected: Array = store.STARTERS.values() + CARRIERS.slice(0, 3 if i == 0 and not returning else 4)
 				_check(store.profile.owned_modules == expected, "Only banked carrier recoveries in " + ORDER[i])
+			if "--i05" in OS.get_cmdline_user_args() and i in [2, 3]:
+				_combat.get_node("%SectorSelect").pressed.emit()
+				await scene_changed
+				current_scene.options.get_node("ChooseRemix").pressed.emit()
+				_check(not current_scene.options.get_node("LaunchSortie").disabled, "Fresh bank opens remix")
+				current_scene.options.get_node("LaunchSortie").pressed.emit()
+				await scene_changed
+				_check(current_scene.sector_id == ORDER[i] + "_remix", "Fresh public remix launch")
+				change_scene_to_file(context.SELECTOR)
+				await scene_changed
+				current_scene.find_child(ORDER[i + 1].to_pascal_case(), true, false).pressed.emit()
+				continue
 			if i < 5:
 				_combat.get_node("%NextSector").pressed.emit()
 				await scene_changed
@@ -105,6 +117,10 @@ func _launch(id: String, store: Node) -> void:
 	var ctx := root.get_node("LaunchContext")
 	if ctx.sector_id != id:
 		current_scene.find_child(id.to_pascal_case(), true, false).pressed.emit()
+	if "--i05" in OS.get_cmdline_user_args() and id in ["crimson_nebula", "the_hive"]:
+		current_scene.options.get_node("ChooseRemix").pressed.emit()
+		_check(current_scene.options.get_node("LaunchSortie").disabled == not store.profile.sector_records.has(id), "Original clear gates public remix")
+		current_scene.options.get_node("ChooseOriginal").pressed.emit()
 	current_scene.find_child("LaunchSortie", true, false).pressed.emit()
 	await scene_changed
 	_combat = current_scene as Sortie

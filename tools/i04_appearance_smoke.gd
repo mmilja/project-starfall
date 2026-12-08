@@ -145,6 +145,11 @@ func verify() -> void:
 	check(current_scene.preview_choices.get("wingtips") == "fork" and current_scene.preview_choices.get("exhaust") == null, "Only stale layer falls back")
 	click(current_scene.get_node("Content/Appearance/Equip"))
 	check(store.profile.preset_slots[0] == candidate.preset_slots[0], "Apply preserves snapshot")
+	current_scene.queue_free()
+	await process_frame
+	var until := Time.get_ticks_msec() + 400
+	while Time.get_ticks_msec() < until:
+		await process_frame
 	print("I04 failures: ", failed)
 	quit(int(failed))
 

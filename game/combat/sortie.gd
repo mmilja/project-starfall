@@ -106,10 +106,13 @@ var _launch_style := ""
 var _launch_choices := {}
 var _successful_reflect := false
 var _secondary := "missile_burst"
+var _victory_snapshot := {}
 var _victory_saved := false
 var _terminal: Terminal
 var _cannon := PulseCannon.new()
 var _last_rail: Resource
+var _module_audio := AudioStreamPlayer.new()
+var _cell_was_ready := true
 var _rail_audio: AudioStreamPlayer
 var _waves: WaveDirector
 var _range: WeaponRange
@@ -148,6 +151,9 @@ var _contact_indicator := ContactIndicator.new()
 
 
 func _ready() -> void:
+	_module_audio.bus = &"Effects"
+	_module_audio.volume_db = -8
+	add_child(_module_audio)
 	_ship.add_child(_contact_indicator)
 	_contact_indicator.z_index = 5
 	_contact_indicator.hide()
@@ -198,6 +204,20 @@ func _ready() -> void:
 	_waves.recovery_earned.connect(run.record_recovery)
 	_waves.linked_fired.connect(_launch_linked)
 	_threats.lane_fired.connect(_launch_lane)
+	if sector_id in [SectorCatalog.CRIMSON_REMIX.id, SectorCatalog.HIVE_REMIX.id]:
+		var cues := {
+			EnemyDefinition.Behavior.MENDER: preload("res://art/remix/mender.wav"),
+			EnemyDefinition.Behavior.MINE_LAYER: preload("res://art/remix/layer.wav"),
+			EnemyDefinition.Behavior.BROADSIDE: preload("res://art/remix/broadside.wav"),
+		}
+		for behavior: int in cues:
+			var player := AudioStreamPlayer.new()
+			player.stream = cues[behavior]
+			player.bus = &"Effects"
+			add_child(player)
+			_waves.special_warning.connect(func(kind: int):
+				if kind == behavior:
+					player.play())
 	_threats.broadside_fired.connect(_launch_lane)
 	_threats.heavy_fired.connect(_launch_heavy)
 	_threats.dive_contact.connect(run.try_take_hit)
@@ -220,6 +240,9 @@ func retry() -> void:
 	if %SaveRetry.visible:
 		return
 	%NextSector.hide()
+	_module_audio.stop()
+	_cell_was_ready = true
+	_victory_snapshot.clear()
 	_victory_saved = false
 	if _terminal != null:
 		remove_child(_terminal)
@@ -336,6 +359,7 @@ func _physics_process(delta: float) -> void:
 	if _intercept_requested:
 		_intercept_requested = false
 		if run.try_spend_missile():
+			_play_module_cue(preload("res://art/remix/intercept.wav"))
 			_intercept(ship_position, -muzzle.y.normalized())
 	if _secondary == "warden_missile_rack":
 		_steer_rack_missiles()
@@ -403,6 +427,8 @@ func _advance_beam(delta: float, muzzle: Transform2D, bounds: Rect2) -> void:
 	if not _cannon.fire_held():
 		_reset_beam()
 		return
+	if not _beam_visible:
+		_play_module_cue(preload("res://art/remix/beam.wav"))
 	var start := muzzle.origin
 	var end := start - muzzle.y.normalized() * bounds.size.length()
 	var boss := _terminal.first_contact(start, end) if _terminal else Vector2(-1, INF)
@@ -484,18 +510,21 @@ func _show_victory() -> void:
 	_show_results()
 	%ResultTitle.text = "Victory — no boss salvage" if _terminal.survivors.is_empty() else "Victory — recovered " + _terminal.confirmed_module
 	var store := get_node("/root/LocalProfile")
+	if _victory_snapshot.is_empty():
+		_victory_snapshot = {"route": sector_id, "score": run.score, "rewards": run.pending_unlocks.duplicate(),
+				"gear": _visual_gear.duplicate(), "reflected": _successful_reflect}
 	var names := []
 	var owned := []
-	for id in run.pending_unlocks:
+	for id in _victory_snapshot.rewards:
 		if id in store.profile.owned_modules:
-			owned.append(run.pending_unlocks[id])
+			owned.append(_victory_snapshot.rewards[id])
 		else:
-			names.append(run.pending_unlocks[id])
-	if store.earns_quick_charge(sector_id):
+			names.append(_victory_snapshot.rewards[id])
+	if store.earns_quick_charge(_victory_snapshot.route):
 		names.append("Quick-Charge Cell")
-	for style in store.victory_styles(sector_id, _visual_gear, _successful_reflect, run.pending_unlocks.keys()):
+	for style in store.victory_styles(_victory_snapshot.route, _victory_snapshot.gear, _victory_snapshot.reflected, _victory_snapshot.rewards.keys()):
 		names.append(str(style).capitalize())
-	var saved: Error = OK if fixture_results else store.bank_victory(sector_id, run.pending_unlocks, run.score, _visual_gear, _successful_reflect)
+	var saved: Error = OK if fixture_results else store.bank_victory(_victory_snapshot.route, _victory_snapshot.rewards, _victory_snapshot.score, _victory_snapshot.gear, _victory_snapshot.reflected)
 	_victory_saved = saved == OK
 	%SaveRetry.visible = not _victory_saved
 	_retry_button.visible = _victory_saved
@@ -504,7 +533,7 @@ func _show_victory() -> void:
 	var status := "Victory banked • Recoveries kept in Hangar" if _victory_saved else "Save failed (%s). Pending" % error_string(saved)
 	if fixture_results:
 		status = "Fixture recovery"
-	_final_score.text = "Score %d\n%s\n%s" % [run.score, status, "\n".join(names)]
+	_final_score.text = "Score %d\n%s\n%s" % [_victory_snapshot.score, status, "\n".join(names)]
 	if store.catalog.is_remix(sector_id):
 		_final_score.text = store.catalog.sectors[sector_id].display_name + "\n" + _final_score.text
 		if _victory_saved:
@@ -760,10 +789,19 @@ func _show_damage_feedback() -> void:
 	_invulnerability_label.visible = invulnerable
 
 
+func _play_module_cue(stream: AudioStream) -> void:
+	_module_audio.stream = stream
+	_module_audio.play()
+
+
 func _show_shield_feedback() -> void:
 	_fittings.get_node("Utility/Cue").visible = _shield.refund_cue_active() if _shield.flux_equipped else _shield.mode() != ActiveShield.Mode.OFF
 	if _visual_gear.get("utility") == "quick_charge_cell":
-		_fittings.get_node("Utility/Cue").visible = _shield.recharge_ready()
+		var ready := _shield.recharge_ready()
+		_fittings.get_node("Utility/Cue").visible = ready
+		if ready and not _cell_was_ready:
+			_play_module_cue(preload("res://art/remix/cell.wav"))
+		_cell_was_ready = ready
 	match _shield.mode():
 		ActiveShield.Mode.REFLECT:
 			_shield_status.text = "Reflecting"

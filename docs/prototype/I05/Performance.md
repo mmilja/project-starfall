@@ -1,0 +1,3 @@
+# I05 physical Windows reference run pending
+
+Record candidate SHA, artifact ID, CPU, GPU, driver, RAM, Windows build and display mode. At 1920×1080 record frame times and a play-scale clip of the densest mixed remix threat, the Veil Frigate in Crimson Remix and the Regent in Hive Remix. Repeat each with full and reduced flash/shake, then mute audio and check whether the visual warning still shows the safe response. Show the fitted ship and tier parts. Record sample duration, median and 99th percentile frame time and drops against the 60 FPS target. All three sections await physical measurement. Hosted rendered frames and fixed-step pilots document functional behavior only.
