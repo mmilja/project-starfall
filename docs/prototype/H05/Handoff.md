@@ -20,6 +20,12 @@ python tools/check_windows_candidate.py "./ProjectStarfall-H04-$revision-Windows
 | Display and performance | Open. H04 Performance.md defines 24 reference-PC samples: six sectors × wave/boss × full/reduced effects at 1080p. Zero measured. Hosted runs cannot establish a 60 FPS pass or physical display fit. |
 | Player validation | Open. Five sessions pending. No observed durations, replay counts, build changes or usability observations. |
 
+## Known observations and dispositions
+
+- Mixed input: the H01 mouse-to-keyboard pilot took a hit at 14.12 s in Relay Wall. The H05 pilot enters on the right flank and targets the opposite escort first using keyboard steering. The local regression finished Armada in 39.15 simulated seconds with three lives, restored missile charge and all five cues. The archive check repeats this as `older-mixed-input`. Keep authored damage and timing unchanged.
+- Pacing: the H01 scripted starter times in campaign order were 203.45, 236.23, 71.70, 37.80, 59.27 and 39.15 seconds, all below the 300–600 second target. Hold tuning for first-time observations, including Hive and the intentionally short finale.
+- Alternate fitting: the exploratory Accelerator pilot stalled in Hive formation five. The representative returning route clears Hive with Reflection Lens and flies Accelerator in Colony, Crimson, Horizon and Armada. Keep the all-Accelerator Hive route open; no clear time was established for it.
+
 ## Distribution inventory
 
 Readme.txt in this archive covers extraction, updates, remapping, pause and controls (mouse movement or A/D/arrows, left click/Space for primary, middle click/X for missiles, right click/Shift for shield). Credits.txt attributes the project contributors and Godot. Release-notes.txt describes the six-sector campaign, onboarding, accessibility and save recovery. Build.txt supplies the revision for all three documents.
