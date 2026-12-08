@@ -1,21 +1,41 @@
 extends Node2D
 
 const DEFAULT_STYLE := "orbital_standard"
-const STYLES := [DEFAULT_STYLE, "ceramic_patrol", "foundry_fleet", "carbon_circuit", "heatbloom_titanium", "glacier_stencil"]
+const STYLES := [DEFAULT_STYLE, "ceramic_patrol", "foundry_fleet", "carbon_circuit", "heatbloom_titanium", "glacier_stencil", "eclipse_wing", "prism_veil"]
 const STANDARD_HULL := preload("res://art/orbital/sprites/ships/vanguard.png")
 var _style := ""
 const PRIMARY_SIZES := [Vector2(14, 17), Vector2(16, 19), Vector2(18, 21)]
 
+const OPTIONS := {
+	"wingtips": ["bulwark", "scythe", "fork"],
+	"exhaust": ["bell", "slot", "iris"],
+	"livery": ["patrol_bars", "chevron", "roundel"],
+}
+
+static func resolve_choices(style: String, requested: Dictionary) -> Dictionary:
+	var choices := {}
+	for slot: String in OPTIONS:
+		var id: Variant = requested.get(slot, "")
+		if style in STYLES and id in OPTIONS[slot] and ResourceLoader.exists(overlay_path(style, slot, id)):
+			choices[slot] = id
+	return choices
+
+
+static func overlay_path(style: String, slot: String, id: String) -> String:
+	return "res://art/vanguard/%s/%s/%s.png" % [style, slot, id]
+
+
+var _choices := {}
 var _gear := {}
 var _tier := 0
 var _timers := {}
 
 
-func fit(style: String, gear: Dictionary, tier: int) -> void:
+func fit(style: String, gear: Dictionary, tier: int, choices: Dictionary = {}) -> void:
 	if style not in STYLES:
 		style = DEFAULT_STYLE
 	var style_root := "res://art/vanguard/" + style + "/"
-	if _style == style and _gear == gear and _tier == tier:
+	if _style == style and _gear == gear and _tier == tier and _choices == choices:
 		return
 	var hull := STANDARD_HULL if style == DEFAULT_STYLE else _texture(style_root + "hull/vanguard.png")
 	var resolved := {}
@@ -38,6 +58,11 @@ func fit(style: String, gear: Dictionary, tier: int) -> void:
 				fit(DEFAULT_STYLE, gear, tier)
 			return
 		resolved[part] = [texture, size, cue]
+	_choices = choices.duplicate()
+	var overlays := resolve_choices(style, choices)
+	for slot: String in OPTIONS:
+		var layer: Sprite2D = get_node(slot.capitalize())
+		layer.texture = _texture(overlay_path(style, slot, overlays[slot])) if slot in overlays else null
 	_style = style
 	_gear = gear.duplicate()
 	_tier = tier

@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128"><title>Eclipse Wing / Tier down</title><defs>
+<linearGradient id="plate" x1="0" x2="0.35" y1="0" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#B3BAD5"/><stop offset=".45" stop-color="#727A9B"/><stop offset=".51" stop-color="#404A71"/><stop offset="1" stop-color="#222B4A"/></linearGradient>
+<linearGradient id="armor" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#657093"/><stop offset=".52" stop-color="#222C52"/><stop offset="1" stop-color="#17203B"/></linearGradient>
+<radialGradient id="heat"><stop stop-color="#FFF1C8"/><stop offset=".52" stop-color="#FFB063"/><stop offset="1" stop-color="#A84A37"/></radialGradient>
+</defs><path d="M44 43 64 64 84 43 M35 57 64 87 93 57" fill="none" stroke="#FFA17D" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>

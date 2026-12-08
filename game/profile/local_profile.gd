@@ -70,6 +70,8 @@ func load_profile() -> Error:
 				saved.owned_styles.append(CERAMIC)
 			if Catalog.HIVE.id in saved.sector_records and "heatbloom_titanium" not in saved.owned_styles:
 				saved.owned_styles.append("heatbloom_titanium")
+			if has_warden_set(saved.owned_modules) and "eclipse_wing" not in saved.owned_styles:
+				saved.owned_styles.append("eclipse_wing")
 			saved.equipment = resolved_equipment(saved)
 			profile = saved
 			return OK
@@ -83,8 +85,16 @@ func campaign_complete() -> bool:
 	return Catalog.ARMADA.id in profile.sector_records
 
 
-func victory_styles(sector_id: String, launch_gear: Dictionary) -> Array:
+func has_warden_set(owned: Array) -> bool:
+	return "warden_plasma_cannon" in owned and "warden_missile_rack" in owned and "warden_shield_core" in owned
+
+
+func victory_styles(sector_id: String, launch_gear: Dictionary, reflected := false, rewards: Array = []) -> Array:
 	var earned := []
+	if has_warden_set(profile.owned_modules + rewards) and "eclipse_wing" not in profile.owned_styles:
+		earned.append("eclipse_wing")
+	if sector_id == Catalog.DEFAULT_ID and reflected and launch_gear.get("utility") == "reflection_lens" and "prism_veil" not in profile.owned_styles:
+		earned.append("prism_veil")
 	if sector_id == Catalog.DEFAULT_ID:
 		if CERAMIC not in profile.owned_styles:
 			earned.append(CERAMIC)
@@ -113,7 +123,7 @@ func _quick_charge_available(records: Dictionary, owned: Array) -> bool:
 	return "quick_charge_cell" not in owned and records.has(catalog.CRIMSON_REMIX.id) and records.has(catalog.HIVE_REMIX.id)
 
 
-func bank_victory(sector_id: String, rewards: Dictionary[StringName, String], score: int, launch_gear: Dictionary = {}) -> Error:
+func bank_victory(sector_id: String, rewards: Dictionary[StringName, String], score: int, launch_gear: Dictionary = {}, reflected := false) -> Error:
 	if not catalog.sectors.has(sector_id) or score < 0:
 		return ERR_INVALID_DATA
 	var candidate := profile.duplicate(true)
@@ -122,7 +132,7 @@ func bank_victory(sector_id: String, rewards: Dictionary[StringName, String], sc
 			return ERR_INVALID_DATA
 		if String(id) not in candidate.owned_modules:
 			candidate.owned_modules.append(String(id))
-	candidate.owned_styles.append_array(victory_styles(sector_id, launch_gear))
+	candidate.owned_styles.append_array(victory_styles(sector_id, launch_gear, reflected, rewards.keys()))
 	var records: Dictionary = candidate.remix_records if catalog.is_remix(sector_id) else candidate.sector_records
 	var previous: Dictionary = records.get(sector_id, {})
 	records[sector_id] = {"best_score": maxi(previous.get("best_score", 0), score)}
@@ -190,7 +200,7 @@ func _valid(value: Dictionary) -> bool:
 				return false
 		2, VERSION:
 			if value.version == VERSION:
-				if value.get("appearance_choices") is not Dictionary or value.get("preset_slots") != [null, null, null]:
+				if value.get("appearance_choices") is not Dictionary or not _valid_slots(value.get("preset_slots")):
 					return false
 				if value.get("remix_records") is not Dictionary:
 					return false
@@ -236,3 +246,21 @@ func _unique_ids(ids: Variant, allowed: Array) -> bool:
 
 func _valid_best(record: Variant) -> bool:
 	return record is Dictionary and record.size() == 1 and record.get("best_score") is int and record.best_score >= 0
+
+func _valid_slots(slots: Variant) -> bool:
+	if slots is not Array or slots.size() != 3:
+		return false
+	for preset in slots:
+		if preset == null:
+			continue
+		if preset is not Dictionary or preset.size() != 4 or preset.get("name") is not String or preset.get("style") is not String:
+			return false
+		if preset.get("gear") is not Dictionary or preset.gear.size() != STARTERS.size() or preset.get("choices") is not Dictionary:
+			return false
+		for slot in STARTERS:
+			if preset.gear.get(slot) is not String:
+				return false
+		for slot in preset.choices:
+			if preset.choices[slot] is not String:
+				return false
+	return true

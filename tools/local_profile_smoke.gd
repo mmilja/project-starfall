@@ -22,7 +22,7 @@ func run() -> void:
 	saved.settings = {"Reduced flash": true, "Reduced shake": true, "Music": 32, "Effects": 68,
 			"secondary_fire": {"key": KEY_X, "mouse": MOUSE_BUTTON_RIGHT}}
 	ok = store.save_profile(saved) == OK and ok
-	saved.owned_styles.append(Store.CERAMIC)
+	saved.owned_styles.append_array([Store.CERAMIC, "eclipse_wing"])
 	var reopened := Store.new()
 	reopened.save_path = store.save_path
 	ok = reopened.load_profile() == OK and reopened.profile == saved and ok
