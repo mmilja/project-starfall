@@ -2,19 +2,19 @@
 
 Planning draft · 7 December 2026
 
-Phase M follows the Phase L candidate. It delivers improved Options, Windows display controls, a wider playable field and accessibility settings. The N and O PR sequences are proposals to review against Phase M’s results. Use the actual merged interfaces and save version when implementation starts. The code touchpoints below describe seams verified at the current repository baseline or expected from prior phases. [Repository baseline](https://github.com/mmilja/project-starfall/commit/890eb0684cfbfefe8ca8cf4a01f0acd474d87b68)
+Phase M follows the Phase L candidate. It is an Options and game-feel pass: reliable Windows display modes, tighter straight-line steering, clearer combat, accessibility settings and verified Wide routes. The N and O PR sequences are proposals to review against Phase M’s results. Use the actual merged interfaces and save version when implementation starts. The code touchpoints below describe seams verified at the current repository baseline or expected from prior phases. [Repository baseline](https://github.com/mmilja/project-starfall/commit/890eb0684cfbfefe8ca8cf4a01f0acd474d87b68)
 
 ## Merge order
 
 | PRs | Sequence | Public result |
 | --- | --- | --- |
-| **M01–M06** | Options and defaults → display → geometry → Wide encounter layouts → accessibility → Windows verification | Expanded display and accessibility settings, with Classic and Wide playable fields |
+| **M01–M06** | Options and defaults → display → straight steering and geometry → Wide layouts → visual comfort and accessibility → Windows verification | Reliable display options, tighter controls, and readable Classic and Wide playfields |
 | **N01–N05** | Threats → four waves → boss → module and livery → candidate | Derelict Belt as an optional mission |
 | **O01–O04** | Trial launch → three scenarios → Results and records → candidate | Short trials that let players compare loaner and owned builds |
 
 Keep the public launch routes available after each merge. Use internal fixtures for Wide until each layout is verified. Record the source SHA, automated checks, renders and observations as appropriate to the PR. Use isolated profiles for migration, save failure and first-launch tests. Keep rendered checks distinct from measured Windows frame-time and human comfort evidence.
 
-## Phase M — Display, playfield and accessibility
+## Phase M — Options and game feel
 
 ### M01 — Shared Options and preference migration
 
@@ -30,52 +30,53 @@ Keep the public launch routes available after each merge. Use internal fixtures 
 
 **Depends on** M01. **Code touchpoints** `game/project.godot`, the display runtime controller, Options Display, LocalProfile and the Windows package checks.
 
-1. Populate active displays and viable sizes for Windowed, Borderless and Fullscreen. Filter Windowed sizes against usable work area and Fullscreen choices against modes the selected display can accept. Set Borderless to desktop size. Show current effective mode and resolution. Add frame-cap and VSync controls with clear descriptions.
-2. Apply risky changes as a preview. Show the focused 15-second confirmation with Keep and Revert. Save only on Keep, and safely restore the last valid configuration or a safe window after timeout, save failure, monitor loss or invalid launch data.
-3. Preserve the active sortie and its input mapping through resize, display move and confirmation. Leave combat paused when changed from Pause. Exercise changes at the normal application entry point.
+1. Populate active displays and three modes: resizable Windowed with work-area-filtered sizes, Borderless Fullscreen at the selected display's desktop resolution without a separate size choice, and Fullscreen with supported modes only. Show effective mode and resolution after applying. Add frame-cap and VSync controls, retaining existing defaults.
+2. Apply risky changes as a preview. Show a 15-second confirmation with initial focus on Revert; support keyboard, mouse and Escape. Save only on Keep. Restore the last valid configuration or a safe window after timeout, save failure, monitor loss or invalid launch data, preserving other preferences.
+3. Fit the full playfield without cropping or stretching, and preserve the active sortie and mouse mapping through resize, display move and confirmation. Leave combat paused when changed from Pause. Exercise changes at the normal application entry point.
 
 **Merge checks.** Test each window mode, a small portrait size, a common landscape size, one supported higher resolution, unsupported sizes and a foreground change during confirmation. On Windows, test two displays when available, disconnect the active display and verify fallback and relaunch. Check that the selected frame pacing does not change fixed-step combat outcomes.
 
-### M03 — Playfield geometry and input fixture
+### M03 — Straight steering and playfield geometry
 
 **Depends on** M01. Integrate with M02 before examining resized or fullscreen behavior. **Code touchpoints** `game/prototype/flight_path.gd`, `game/prototype/vanguard.gd`, sortie bounds, wave bounds validation and the movement drill fixtures.
 
-1. Define measured Classic and Wide field rectangles and their insets. Feed one launch field into flight path, pointer conversion, authored spawn bounds, expiry, threat geometry and render framing. Keep Classic values equivalent to the existing center, flanks and height.
-2. Convert from the aspect-fit window rectangle through a shared coordinate path. Define margin and edge behavior consistently. Keep mouse and keyboard clamping on the same field and the established pointer handoff after keyboard use or pause.
+1. Define measured Classic and Wide field rectangles and their insets. Feed one launch field into flight path, pointer conversion, authored spawn bounds, expiry, threat geometry and render framing. Keep Classic's field dimensions and lateral endpoints. Use Flat for live campaign and remix ship movement in both fields: fixed height and upright aim. Keep the 0.55-second Classic starter center-to-flank time and Engine Accelerator tradeoff on the first pass. Keep historical curved player fixtures and authored enemy projectile curves.
+2. Convert from the aspect-fit window rectangle through a shared coordinate path. Define margin and edge behavior consistently. Keep both inputs clamped to the same field. Verify movement, stop and reversal on the next physics step, and mouse target handoff without teleporting or following stale input after keyboard steering, pause or focus loss.
 3. Build fixtures for left and right flank travel, center aim, projectile expiry and equivalent screen-to-world mapping with both presets. Use the existing ship and projectile scales while measuring the added travel distance.
 
-**Merge checks.** Compare Classic reach, timing and contact traces against the previous build. Prove Wide adds the intended side space, collision follows the signal and both input devices can use the full range. Check resizing, fullscreen, focus return and clicks or pointer motion in margins.
+**Merge checks.** Compare Classic reach, aim, timing and contact traces against the previous build, including the deliberate change in ship height and firing angle near the flanks. Verify an ordinary wave, a dense overlap and a boss opening with each input. Prove Wide adds the intended side space, collision follows the signal and old enemy curves still land as authored. Check resizing, fullscreen, focus return and clicks or pointer motion in margins.
 
 ### M04 — Wide layouts, briefing choice and field-specific bests
 
 **Depends on** M02 and M03. **Code touchpoints** `game/combat/encounters/`, WaveDirector, terminal encounters, Sector Select, Results and LocalProfile.
 
 1. Author Wide placements for both flanks, spawn approaches, rail, mine and curve boundaries, overlaps and boss openings. Start with one ordinary wave, a heavy overlap and a boss before migrating the remaining campaign and remix routes.
-2. Validate field references, required carriers, overlap escapes and accessible boss and salvage targets. Record actual starter travel time from the worst supported entry. Retest original Classic routes after shared geometry changes.
+2. Validate field references, required carriers, overlap escapes and accessible boss and salvage targets. Record actual starter travel time from the worst supported entry. Retest Classic original and remix routes for carrier, pickup and salvage reach, boss openings and dodge margins after the ship path changes. Adjust only layouts that show a measured issue.
 3. Capture the selected field with the route and loadout at launch and reuse it for Retry. Expose field selection via briefing and Options for validated routes. Keep unavailable Wide routes labeled in the internal validation list.
 4. Migrate existing personal bests to Classic, add per-route Wide bests and retain a common progression and ownership record. Include the field, score and clear in the existing victory publication so a failed save can retry the same outcome.
 
 **Merge checks.** Complete a representative original route and remix through both fields using starter gear. Test field choice, Retry, migrated Classic best, new Wide best, shared progression, a preserved boss recovery and a failed write retry. Confirm that a field change during Pause is applied only on the next launch.
 
-### M05 — Accessible HUD, cues and primary fire controls
+### M05 — Readable visuals, accessible HUD and primary fire controls
 
 **Depends on** M01 and M03. Verify against the M04 launch layouts before packaging. **Code touchpoints** HUD containers, theme and cue renderers, input capture, primary fire and audio bus setup.
 
 1. Add 100%, 125%, 150% and 175% UI and HUD scaling. Reflow menu and HUD content for smaller windows. Keep keyboard focus, scroll targets, score, life, primary tier, shield and recovery status reachable or readable.
-2. Add larger warning outlines, High Contrast, background dimming and a background-motion toggle. Preserve existing flash and shake preferences. Move selected essential warning audio to the Warning Signals control, keeping shape and position cues visible with audio muted.
+2. Add larger warning outlines, High Contrast, scenery-only Background Brightness, a decorative Background Motion toggle, and Gameplay Effects Low / Standard for decorative particles and trails. Preserve independent flash and shake preferences and keep necessary signals visible on Low. Move selected warning audio to Warning Signals, with visible shape and position cues when muted.
 3. Add a Hold or Toggle option to the primary input state while preserving pause, conflict and remap behavior. Clear the toggle on pause, focus loss, restart and leaving the sortie. Retain the normal shield and secondary interactions and preserve existing default Hold behavior.
+4. Add a live preview with a representative busy-background rail warning. Keep its geometry fixed while visual settings change; reuse actual cue styling and do not write preferences or affect a sortie during preview.
 
-**Merge checks.** Check all size choices at the smallest window and a common larger display. Run representative threat cues in both fields with full and reduced effects, high contrast and warning audio muted. Test remapping, keyboard navigation, mouse input, Hold and Toggle transitions, and saved preferences on relaunch.
+**Merge checks.** Check all size choices at the smallest window and a common larger display. At 175% UI scale and with audio muted, verify keyboard navigation, shield and recovery status, and a visible rail escape gap. Compare the preview against the in-game cue. Run representative threat cues in both fields with full and reduced effects, high contrast and warning audio muted. Test remapping, keyboard navigation, mouse input, Hold and Toggle transitions, and saved preferences on relaunch.
 
 ### M06 — Wide rollout and Windows accessibility candidate
 
 **Depends on** M04 and M05. **Code touchpoints** the Windows workflow, candidate packaging and verification helpers, rendered smoke scripts and the release run sheet.
 
-1. Verify starter routes for each published campaign and remix layout in Classic and Wide, including dense warnings, required carriers and boss openings. Publish Wide availability from that verified list and retain earlier campaign regression results.
-2. Exercise the exact packaged build on keyboard and mouse at the smallest supported window and maximum UI scale. Test display reversal, a moved or disconnected monitor, recovery after relaunch and settings from both Title and Pause.
+1. Verify starter routes for each published campaign and remix layout in Classic and Wide, including dense warnings, required carriers and boss openings after the move to straight steering. Publish Wide availability from that verified list and retain earlier campaign regression results.
+2. Exercise the exact packaged build on keyboard and mouse at the smallest supported window and maximum UI scale. Test every display mode, display reversal, a moved or disconnected monitor, recovery after relaunch and settings from both Title and Pause. Verify the smallest-window keyboard and muted-readability checks on the exact build.
 3. Record presented frame times at 1080p on the reference PC for both playfields plus a higher output sample. Run directional usability sessions covering navigation, readable warnings, aiming and recovery. Attach the settings, traces and candidate SHA.
 
-**Phase exit.** The verified Windows candidate retains prior saves and Classic records, offers usable display recovery and accessibility controls, and exposes Wide on verified routes. Record any missing route coverage and current performance results before planning a content rollout.
+**Phase exit.** The verified Windows candidate retains prior saves and Classic records, offers usable display recovery and accessibility controls, proves straight steering and readable warnings, and exposes Wide on verified routes. Record any missing route coverage and current performance results before planning a content rollout.
 
 ## Phase N proposal — Derelict Belt
 
