@@ -10,6 +10,7 @@ on:
       - 'tools/check_windows_candidate.py'
       - 'tools/package_windows.py'
       - 'tools/local_profile_smoke.gd'
+      - 'tools/installed_profile_smoke.gd'
       - 'tools/combat_loadout_smoke.gd'
       - 'tools/hangar_smoke.gd'
       - 'tools/fittings_smoke.gd'

@@ -75,6 +75,16 @@ func run() -> void:
 	partial.close()
 	ok = reopened.load_profile() == OK and reopened.profile == saved and ok
 	ok = reopened.save_profile(first) == OK and reopened._read_valid(store.save_path + ".bak") == saved and ok
+	# A directory at the destination forces publication to fail after staging.
+	ok = DirAccess.remove_absolute(store.save_path) == OK and ok
+	ok = DirAccess.make_dir_absolute(store.save_path) == OK and ok
+	_write(store.save_path + "/occupied", {})
+	ok = reopened.save_profile(first) != OK and ok
+	ok = reopened._read_valid(store.save_path + ".bak") == saved and ok
+	ok = DirAccess.remove_absolute(store.save_path + "/occupied") == OK and ok
+	ok = DirAccess.remove_absolute(store.save_path) == OK and ok
+	ok = reopened.load_profile() == OK and reopened.profile == saved and ok
+	ok = reopened.save_profile(first) == OK and ok
 	ok = _check_sector_records(reopened) and ok
 	for suffix in ["", ".bak", temporary_suffix]:
 		if FileAccess.file_exists(store.save_path + suffix):

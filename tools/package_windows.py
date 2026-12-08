@@ -11,13 +11,15 @@ from pathlib import Path
 GODOT_VERSION = "4.7.2"
 GODOT_SOURCE = f"https://raw.githubusercontent.com/godotengine/godot/{GODOT_VERSION}-stable"
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
-PLAYTEST_README = """Project Starfall | Phase G six-sector Windows x64 candidate
+PLAYTEST_README = r"""Project Starfall | Phase G six-sector Windows x64 candidate
 
 Extract all files together, then open ProjectStarfall.exe. Choose Combat run to
 launch, Hangar to equip modules, or Settings to remap controls and adjust effects.
 Steer with horizontal mouse movement, A/D or arrow keys. Fire with left click or
 Space, launch a missile with middle click or X, and shield with right click or
 Shift. Press Esc to pause. Build.txt identifies the source and engine version.
+
+Windows stores progress in %APPDATA%\Godot\app_userdata\Project Starfall. Extract each update into a fresh folder and launch it under the same Windows account. The game opens the existing profile, including older Orbital Defense saves, and tries profile.save.bak if the primary is missing or damaged. A failed victory save stays pending on the results screen. Keep the game open and choose Retry Save after freeing disk space or restoring write access.
 """
 
 
