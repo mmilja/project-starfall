@@ -24,10 +24,14 @@ Start the wave interval at the first formation spawn and end at the last enemy
 clear. For each boss record its first complete warning through discharge. Record
 the wave name, warning cue and start/end timestamps so the cut can be repeated.
 Exclude menus, loads and pauses. Save the raw PresentMon trace filtered to the
-game process and main swap chain. Use time between consecutive displayed frames
-in milliseconds (record the tool's displayed-frame interval field or difference
-successive display timestamps). Preserve long intervals. If display timestamps
-are unavailable, record the sample as missing.
+game process and main swap chain. Use **Presented Frame Time**, the interval in milliseconds
+between consecutive Present calls, for the 16.67 ms comparison. In a per-frame
+CSV that exposes this metric, use `MsBetweenPresents`. Preserve long intervals.
+If the trace lacks presented intervals or Present-call timestamps from which to
+calculate them, mark the sample missing. Label any optional display measurements
+**Displayed cadence** and report them separately.
+
+[PresentMon capture metrics](https://github.com/GameTechDev/PresentMon/blob/main/README-CaptureApplication.md) · [PresentMon console CSV columns](https://github.com/GameTechDev/PresentMon/blob/main/README-ConsoleApplication.md)
 
 For each of the 24 sector/section/effects combinations record trace filename,
 sample count, median, p95, maximum and count/percentage above 16.67 ms (60 FPS).
@@ -35,4 +39,4 @@ Record each deviation and its disposition. Investigate repeatable spikes on the
 same scene. If a measured bottleneck warrants a change, retain before/after
 traces at both effects settings with identical hardware, scene cuts and controls,
 and rerun affected combat and rendered cue checks. CI screenshots and fixed-step
-runs supply no physical display timings.
+runs supply no physical reference-PC presented frame times.
