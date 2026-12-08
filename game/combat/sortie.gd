@@ -413,12 +413,21 @@ func _advance_beam(delta: float, muzzle: Transform2D, bounds: Rect2) -> void:
 			nearest = fraction
 			part = -1
 			target = enemy
-	if target != _beam_enemy or part != _beam_part or nearest == INF:
+	var first_mine: WaveDirector.Mine
+	for mine in _waves.mines:
+		var fraction := mine.contact_fraction(start, end)
+		if fraction >= 0 and fraction < nearest:
+			nearest = fraction
+			first_mine = mine
+	if first_mine != null or target != _beam_enemy or part != _beam_part or nearest == INF:
 		_reset_beam()
 	_fittings.get_node("Primary/Cue").show()
 	_beam_visible = true
 	_beam_start = start
 	_beam_end = start.lerp(end, minf(1.0, nearest))
+	if first_mine != null:
+		_waves.mines.erase(first_mine)
+		return
 	if nearest == INF:
 		return
 	_beam_enemy = target

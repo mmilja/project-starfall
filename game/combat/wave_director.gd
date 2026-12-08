@@ -61,11 +61,19 @@ class LiveEnemy:
 
 
 class Mine:
+	const RADIUS := 12.0
 	var origin: Vector2
 	var active_at: float
 	var ends_at: float
 	var spawn: Spawn
 	var active := false
+
+	func contact_fraction(from: Vector2, to: Vector2) -> float:
+		if active:
+			return -1.0
+		if from.distance_squared_to(origin) <= RADIUS * RADIUS:
+			return 0.0
+		return Geometry2D.segment_intersects_circle(from, to, origin, RADIUS)
 
 var mines: Array[Mine] = []
 const SPECIAL_WARNING := 0.6
@@ -237,7 +245,7 @@ func resolve_specials() -> void:
 
 func defuse(from: Vector2, to: Vector2) -> bool:
 	for mine in mines:
-		if not mine.active and Geometry2D.get_closest_point_to_segment(mine.origin, from, to).distance_to(mine.origin) <= 12:
+		if mine.contact_fraction(from, to) >= 0.0:
 			mines.erase(mine)
 			return true
 	return false

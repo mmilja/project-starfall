@@ -32,6 +32,8 @@ func run_checks() -> void:
 	scene._ship.set_physics_process(false)
 	check_cell(scene)
 	await check_interceptor(scene)
+	check_beam_mines(scene)
+	scene.retry()
 	await check_beam(scene)
 	scene.retry()
 	check(scene._beam_time == 0 and scene.run.missile_charges == 1 and scene.run.shield_energy == 80, "Fresh fitted retry")
@@ -114,6 +116,48 @@ func check_interceptor(scene: Sortie) -> void:
 	scene._physics_process(STEP)
 	check(scene.run.missile_charges == 1, "Pause discards queued interception")
 	scene._bolts.clear()
+
+
+func check_beam_mines(scene: Sortie) -> void:
+	var waves := scene._waves
+	while waves.live_enemies.is_empty():
+		scene._physics_process(STEP)
+	var target := waves.live_enemies[0]
+	var muzzle := scene._muzzle.global_transform
+	var forward := -muzzle.y.normalized()
+	target.route = target.route.duplicate()
+	target.route.points = PackedVector2Array([muzzle.origin + forward * 130])
+	target.health = 100
+	var mine := Director.Mine.new()
+	mine.spawn = target.spawn
+	mine.origin = muzzle.origin + forward * 190
+	mine.active_at = scene.run.elapsed_time + STEP * 20
+	mine.ends_at = mine.active_at + 1
+	waves.mines.append(mine)
+	var score := scene.run.score
+	Input.action_press("primary_fire")
+	for tick in 19:
+		scene._physics_process(STEP)
+	check(target.health < 100 and mine in waves.mines and scene._beam_enemy == target, "Nearer enemy shields arming mine")
+	var hp := target.health
+	mine.origin = muzzle.origin + forward * 60
+	scene._physics_process(STEP)
+	check(mine not in waves.mines and target.health == hp and scene.run.score == score, "Nearer mine defused without score on final eligible step")
+	check(scene._beam_time == 0 and scene._beam_damage == 0 and scene._beam_enemy == null, "Defuse clears prior lock and damage remainder")
+	scene._physics_process(STEP)
+	check(is_equal_approx(scene._beam_time, STEP), "Target reacquired from cold")
+	mine.origin += Vector2.RIGHT * 200
+	mine.active_at = scene.run.elapsed_time + STEP
+	waves.mines.append(mine)
+	scene._physics_process(STEP)
+	check(mine.active, "Unhit mine arms at boundary")
+	mine.origin -= Vector2.RIGHT * 200
+	var lives := scene.run.lives
+	for tick in 20:
+		scene._physics_process(STEP)
+	check(mine in waves.mines and mine.active and scene.run.lives == lives - 1, "Armed heavy lane survives fire and causes contact damage")
+	check(target.health < hp and scene._beam_enemy == target, "Beam reaches target behind armed lane")
+	Input.action_release("primary_fire")
 
 
 func check_beam(scene: Sortie) -> void:

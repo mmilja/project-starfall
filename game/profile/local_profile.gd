@@ -102,12 +102,15 @@ func victory_styles(sector_id: String, launch_gear: Dictionary) -> Array:
 
 
 func earns_quick_charge(sector_id: String) -> bool:
-	if "quick_charge_cell" in profile.owned_modules or not catalog.is_remix(sector_id):
+	if not catalog.is_remix(sector_id):
 		return false
-	for sector in [catalog.CRIMSON_REMIX, catalog.HIVE_REMIX]:
-		if sector.id != sector_id and not profile.remix_records.has(sector.id):
-			return false
-	return true
+	var records: Dictionary = profile.remix_records.duplicate()
+	records[sector_id] = {}
+	return _quick_charge_available(records, profile.owned_modules)
+
+
+func _quick_charge_available(records: Dictionary, owned: Array) -> bool:
+	return "quick_charge_cell" not in owned and records.has(catalog.CRIMSON_REMIX.id) and records.has(catalog.HIVE_REMIX.id)
 
 
 func bank_victory(sector_id: String, rewards: Dictionary[StringName, String], score: int, launch_gear: Dictionary = {}) -> Error:
@@ -119,12 +122,12 @@ func bank_victory(sector_id: String, rewards: Dictionary[StringName, String], sc
 			return ERR_INVALID_DATA
 		if String(id) not in candidate.owned_modules:
 			candidate.owned_modules.append(String(id))
-	if earns_quick_charge(sector_id):
-		candidate.owned_modules.append("quick_charge_cell")
 	candidate.owned_styles.append_array(victory_styles(sector_id, launch_gear))
 	var records: Dictionary = candidate.remix_records if catalog.is_remix(sector_id) else candidate.sector_records
 	var previous: Dictionary = records.get(sector_id, {})
 	records[sector_id] = {"best_score": maxi(previous.get("best_score", 0), score)}
+	if catalog.is_remix(sector_id) and _quick_charge_available(candidate.remix_records, candidate.owned_modules):
+		candidate.owned_modules.append("quick_charge_cell")
 	return save_profile(candidate)
 
 
