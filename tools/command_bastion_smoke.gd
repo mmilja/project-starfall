@@ -99,8 +99,12 @@ func run_checks() -> void:
 	hangar.get_node("Content/Appearance/Styles").item_selected.emit(index)
 	hangar.get_node("Content/Appearance/Equip").pressed.emit()
 	for id: String in store.catalog.sectors:
+		if store.catalog.is_remix(id):
+			continue
 		change_scene_to_file(context.SELECTOR)
 		await scene_changed
+		for hidden in [store.Catalog.CRIMSON_REMIX, store.Catalog.HIVE_REMIX]:
+			check(current_scene.find_child(String(hidden.display_name).to_pascal_case(), true, false) == null, "Internal remix absent from selector")
 		if context.sector_id != id:
 			current_scene.find_child(id.to_pascal_case(), true, false).pressed.emit()
 		check("Completed" in current_scene.find_child("Briefing", true, false).text, "Cleared briefing " + id)
