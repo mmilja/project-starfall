@@ -182,6 +182,7 @@ func _ready() -> void:
 	_waves.recovery_earned.connect(run.record_recovery)
 	_waves.linked_fired.connect(_launch_linked)
 	_threats.lane_fired.connect(_launch_lane)
+	_threats.broadside_fired.connect(_launch_lane)
 	_threats.heavy_fired.connect(_launch_heavy)
 	_threats.dive_contact.connect(run.try_take_hit)
 	%DefeatReturnButton.pressed.connect(func() -> void:
@@ -311,6 +312,12 @@ func _physics_process(delta: float) -> void:
 	else:
 		ProjectileStream.advance(_missiles, MISSILE_SPEED * delta, bounds, _hit_target.bind(MISSILE_DAMAGE))
 	ProjectileStream.advance(_reflected, BOLT_SPEED * delta, bounds, _hit_target.bind(REFLECT_DAMAGE * _shield.return_multiplier))
+	_waves.resolve_specials()
+	for mine in _waves.mines:
+		if mine.active and maxf(ship_position.y, _previous_ship_position.y) >= mine.origin.y - Vanguard.CONTACT_RADIUS:
+			var extent := mine.spawn.mine_width * 0.5 + Vanguard.CONTACT_RADIUS
+			if minf(ship_position.x, _previous_ship_position.x) <= mine.origin.x + extent and maxf(ship_position.x, _previous_ship_position.x) >= mine.origin.x - extent:
+				run.try_take_hit()
 	_waves.resolve_groups()
 	if _terminal != null:
 		# Resolve the entire projectile step before freezing salvage eligibility.
@@ -342,6 +349,8 @@ func _physics_process(delta: float) -> void:
 
 
 func _hit_target(from: Vector2, to: Vector2, damage: int) -> bool:
+	if _waves.defuse(from, to):
+		return true
 	if _terminal != null:
 		return _terminal.hit_target(from, to, damage)
 	return _range.hit_target(from, to, damage)
@@ -443,6 +452,9 @@ func _advance_contact_shots(travel: float, bounds: Rect2) -> void:
 		var shot := _missiles[index]
 		var rail := shot as RailShot
 		var end := shot.position + shot.direction * travel
+		if _waves.defuse(shot.position, end):
+			_missiles.remove_at(index)
+			continue
 		var boss_hit := _terminal.first_contact(shot.position, end) if _terminal else Vector2(-1, INF)
 		var contacts: Array[Array] = []
 		for enemy in _waves.live_enemies:
@@ -506,9 +518,9 @@ func _launch_linked(_id: StringName, at: Vector2, time: float) -> void:
 	_bolts.append(bolt)
 
 
-func _launch_lane(at: Vector2) -> void:
+func _launch_lane(at: Vector2, half_spread := 9.0) -> void:
 	if run.lives > 0:
-		for offset in BOLT_X_OFFSETS:
+		for offset: float in [-half_spread, half_spread]:
 			var origin := at + Vector2(offset, 0.0)
 			_bolts.append(HostileBolt.new(origin, Vector2.DOWN * BOLT_SPEED, BOLT_RADIUS, true))
 
@@ -705,6 +717,48 @@ func _draw() -> void:
 				bolt.position + Vector2.UP * edge, bolt.position + Vector2.RIGHT * edge,
 				bolt.position + Vector2.DOWN * edge, bolt.position + Vector2.LEFT * edge,
 			]), EnemyThreats.HEAVY_COLOR)
+
+
+	_draw_specials()
+
+
+func _draw_specials() -> void:
+	var bottom := get_viewport_rect().end.y
+	for enemy in _waves.live_enemies:
+		var lead := enemy.next_attack_at - run.elapsed_time
+		if enemy.spent or lead < 0 or lead > WaveDirector.SPECIAL_WARNING:
+			continue
+		var progress := clampf(1.0 - lead / WaveDirector.SPECIAL_WARNING, 0, 1)
+		match enemy.definition.behavior:
+			EnemyDefinition.Behavior.MENDER:
+				draw_arc(enemy.position, enemy.radius + 5, 0, TAU, 32, Color.AQUAMARINE, 2)
+				var escort := _waves.repair_target(enemy)
+				if escort and progress > 0:
+					draw_dashed_line(enemy.position, enemy.position.lerp(escort.position, progress), Color.AQUAMARINE, 3, 8)
+			EnemyDefinition.Behavior.MINE_LAYER:
+				var center := enemy.position + Vector2.DOWN * (enemy.radius + 22)
+				draw_arc(center, 18, 0, TAU, 24, Color.ORANGE, 2)
+				draw_line(enemy.position, center, Color.ORANGE, 2)
+			EnemyDefinition.Behavior.BROADSIDE:
+				if enemy.lane_locked:
+					var origin := enemy.lane_origin
+					var width := enemy.spawn.broadside_lanes[enemy.lane_index].y
+					draw_line(enemy.position, enemy.position.lerp(origin, 0.4 + 0.6 * progress), EnemyThreats.ROOK_COLOR, 6)
+					draw_rect(Rect2(origin - Vector2(width/2, 0), Vector2(width, bottom-origin.y)), EnemyThreats.ROOK_COLOR, false, 2)
+	for mine in _waves.mines:
+		var half_width := mine.spawn.mine_width / 2
+		for side: float in [-1, 1]:
+			var edge := mine.origin + Vector2(side * half_width, 0)
+			draw_line(edge, edge + Vector2(-side * 8, 0), Color.ORANGE, 3)
+			draw_line(edge, edge + Vector2(0, 12), Color.ORANGE, 3)
+			if mine.active:
+				draw_dashed_line(edge, Vector2(edge.x, bottom), Color.ORANGE_RED, 4, 9)
+		if mine.active:
+			draw_rect(Rect2(mine.origin - Vector2(half_width, 0), Vector2(half_width * 2, bottom-mine.origin.y)), Color(1, 0.3, 0.1, 0.24))
+		else:
+			draw_circle(mine.origin, 12, Color.DARK_ORANGE)
+			var fraction := clampf((mine.active_at - run.elapsed_time) / mine.spawn.mine_fuse, 0, 1)
+			draw_arc(mine.origin, 16, -PI/2, -PI/2 + TAU * fraction, 32, Color.WHITE, 2)
 
 
 func _draw_ambush_fog() -> void:

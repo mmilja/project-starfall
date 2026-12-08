@@ -1,7 +1,7 @@
 class_name EnemyDefinition
 extends Resource
 
-enum Behavior { TARGET, NEEDLE, ROOK, RELAY, BASTION, WRAITH }
+enum Behavior { TARGET, NEEDLE, ROOK, RELAY, BASTION, WRAITH, MENDER, MINE_LAYER, BROADSIDE }
 
 @export var id: StringName
 @export_range(1, 200, 1, "or_greater") var health := 3

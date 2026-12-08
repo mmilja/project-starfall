@@ -37,6 +37,10 @@ class LiveEnemy:
 	var previous_position: Vector2
 	var position: Vector2
 	var next_attack_at: float
+	var spent := false
+	var lane_index := 0
+	var lane_locked := false
+	var lane_origin := Vector2.ZERO
 	var dive_contact := false
 	var core_open_until := 0.0
 
@@ -55,6 +59,16 @@ class LiveEnemy:
 		position = flight.points[0]
 		previous_position = position
 
+
+class Mine:
+	var origin: Vector2
+	var active_at: float
+	var ends_at: float
+	var spawn: Spawn
+	var active := false
+
+var mines: Array[Mine] = []
+const SPECIAL_WARNING := 0.6
 
 class Sequence:
 	var group: WaveDefinition.Group
@@ -102,6 +116,7 @@ func _init(encounter: Encounter) -> void:
 func reset() -> void:
 	if not validation_errors.is_empty():
 		return
+	mines.clear()
 	live_enemies.clear()
 	wave_index = 0
 	_time = 0.0
@@ -153,6 +168,9 @@ func advance(time: float) -> void:
 			if enemy.visibility == 1.0 and enemy.first_visible_at < 0.0:
 				enemy.first_visible_at = _time
 			age = maxf(0.0, age - event.reveal_start)
+		if enemy.definition.behavior == Enemy.Behavior.MENDER:
+			# Hold the route clock for the same interval used by the repair cue.
+			age -= clampf(age - enemy.spawn.attack_at_seconds + SPECIAL_WARNING, 0, SPECIAL_WARNING)
 		if enemy.route.exits_on_completion and not enemy.required and age + RunState.TIME_EPSILON >= enemy.route.travel_seconds:
 			live_enemies.remove_at(index)
 		else:
@@ -181,6 +199,48 @@ func _step_curves() -> void:
 			curve_launched.emit(warning_curve)
 		warning_curve = null
 		_next_curve += 1
+
+
+func repair_target(mender: LiveEnemy) -> LiveEnemy:
+	for escort in live_enemies:
+		if escort.spawn.id == mender.spawn.escort_id and escort.visibility >= 1.0 and escort.position.distance_to(mender.position) <= mender.spawn.repair_range:
+			return escort
+	return null
+
+
+func resolve_specials() -> void:
+	for enemy in live_enemies:
+		if enemy.spent or not _due(enemy.next_attack_at):
+			continue
+		match enemy.definition.behavior:
+			Enemy.Behavior.MENDER:
+				enemy.spent = true
+				var escort := repair_target(enemy)
+				if escort:
+					var amount := floori(escort.max_health * enemy.spawn.repair_fraction)
+					escort.health = mini(escort.max_health, escort.health + amount)
+			Enemy.Behavior.MINE_LAYER:
+				enemy.spent = true
+				var mine := Mine.new()
+				mine.spawn = enemy.spawn
+				mine.origin = enemy.position + Vector2.DOWN * (enemy.radius + 22)
+				mine.active_at = enemy.next_attack_at + enemy.spawn.mine_fuse
+				mine.ends_at = mine.active_at + enemy.spawn.mine_duration
+				mines.append(mine)
+	for index in range(mines.size()-1, -1, -1):
+		var mine := mines[index]
+		if _due(mine.ends_at):
+			mines.remove_at(index)
+		else:
+			mine.active = _due(mine.active_at)
+
+
+func defuse(from: Vector2, to: Vector2) -> bool:
+	for mine in mines:
+		if not mine.active and Geometry2D.get_closest_point_to_segment(mine.origin, from, to).distance_to(mine.origin) <= 12:
+			mines.erase(mine)
+			return true
+	return false
 
 
 func damage(enemy: LiveEnemy, amount: int) -> void:
@@ -235,7 +295,7 @@ func resolve_clear(terminal_destroyed := false) -> void:
 		return
 	if terminal_scene() != null and not terminal_destroyed:
 		return
-	if _next_spawn < _spawns.size() or not live_enemies.is_empty():
+	if _next_spawn < _spawns.size() or not live_enemies.is_empty() or not mines.is_empty():
 		return
 
 	var curves := _encounter.waves[wave_index].curves

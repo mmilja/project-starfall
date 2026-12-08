@@ -1,0 +1,64 @@
+[gd_resource type="Resource" script_class="CombatEncounter" format=3]
+
+[ext_resource type="Script" path="res://combat/encounters/combat_encounter.gd" id="combat_encounter"]
+[ext_resource type="Script" path="res://combat/encounters/wave_definition.gd" id="wave_definition"]
+[ext_resource type="Script" path="res://combat/encounters/wave_clear.gd" id="wave_clear"]
+[ext_resource type="Script" path="res://combat/encounters/enemy_definition.gd" id="enemy_definition"]
+[ext_resource type="Script" path="res://combat/encounters/flight_route.gd" id="flight_route"]
+[ext_resource type="Script" path="res://combat/encounters/spawn_event.gd" id="spawn_event"]
+[ext_resource type="Texture2D" path="res://art/enemies/relay.png" id="sprite"]
+
+[sub_resource type="Resource" id="clear"]
+script = ExtResource("wave_clear")
+id = &"clear"
+
+
+[sub_resource type="Resource" id="unit"]
+script = ExtResource("enemy_definition")
+id = &"unit"
+behavior = 6
+health = 12
+sprite = ExtResource("sprite")
+
+[sub_resource type="Resource" id="center"]
+script = ExtResource("flight_route")
+id = &"center"
+points = PackedVector2Array(360, 220)
+
+[sub_resource type="Resource" id="mender"]
+script = ExtResource("spawn_event")
+id = &"mender"
+enemy_id = &"unit"
+route_id = &"center"
+attack_at_seconds = 1.0
+escort_id = &"escort"
+
+[sub_resource type="Resource" id="ordinary"]
+script = ExtResource("enemy_definition")
+id = &"ordinary"
+health = 10
+
+[sub_resource type="Resource" id="side"]
+script = ExtResource("flight_route")
+id = &"side"
+points = PackedVector2Array(470, 230)
+
+[sub_resource type="Resource" id="escort"]
+script = ExtResource("spawn_event")
+id = &"escort"
+enemy_id = &"ordinary"
+route_id = &"side"
+
+[sub_resource type="Resource" id="wave"]
+script = ExtResource("wave_definition")
+id = &"wave"
+clear_id = &"clear"
+spawns = Array[ExtResource("spawn_event")]([SubResource("mender"), SubResource("escort")])
+
+[resource]
+script = ExtResource("combat_encounter")
+id = &"mender_fixture"
+enemies = Array[ExtResource("enemy_definition")]([SubResource("unit"), SubResource("ordinary")])
+routes = Array[ExtResource("flight_route")]([SubResource("center"), SubResource("side")])
+clear_conditions = Array[ExtResource("wave_clear")]([SubResource("clear")])
+waves = Array[ExtResource("wave_definition")]([SubResource("wave")])

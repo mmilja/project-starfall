@@ -17,6 +17,7 @@ const HEAVY_COLOR := Color("ef99fa")
 const BASTION_WARNING := 0.95
 
 signal lane_fired(at: Vector2)
+signal broadside_fired(at: Vector2, half_spread: float)
 signal heavy_fired(at: Vector2)
 signal dive_contact
 
@@ -34,6 +35,16 @@ func advance(enemies: Array[WaveDirector.LiveEnemy], time: float, ship_from: Vec
 				continue
 			contact_start = clampf(inverse_lerp(previous_time, time, eligible_at), 0.0, 1.0)
 		match enemy.definition.behavior:
+			Enemy.Behavior.BROADSIDE:
+				var lane := enemy.spawn.broadside_lanes[enemy.lane_index]
+				if not enemy.lane_locked and time + RunState.TIME_EPSILON >= enemy.next_attack_at - ROOK_WARNING:
+					enemy.lane_locked = true
+					enemy.lane_origin = enemy.position + Vector2(lane.x, enemy.radius)
+				if enemy.lane_locked and time + RunState.TIME_EPSILON >= enemy.next_attack_at:
+					broadside_fired.emit(enemy.lane_origin, lane.y * 0.5 - 5.0)
+					enemy.lane_locked = false
+					enemy.lane_index = (enemy.lane_index + 1) % enemy.spawn.broadside_lanes.size()
+					enemy.next_attack_at += ROOK_INTERVAL
 			Enemy.Behavior.ROOK:
 				if time + RunState.TIME_EPSILON >= enemy.next_attack_at:
 					enemy.next_attack_at += ROOK_INTERVAL

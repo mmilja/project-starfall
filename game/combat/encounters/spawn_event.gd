@@ -13,3 +13,12 @@ extends Resource
 @export var protected_spawn_ids: Array[StringName] = []
 @export_range(0.0, 120.0, 0.05, "or_greater") var attack_interval_seconds := 0.0
 @export_range(0.0, 120.0, 0.05, "or_greater") var core_open_seconds := 0.0
+
+@export var escort_id: StringName
+@export var repair_fraction := 0.2
+@export var repair_range := 150.0
+@export var mine_fuse := 1.2
+@export var mine_duration := 0.35
+@export var mine_width := 60.0
+## Each pair contains the signed barrel offset and the full projectile lane width.
+@export var broadside_lanes := PackedVector2Array()
