@@ -125,7 +125,7 @@ func _equip(slot: String, id: String, group: ButtonGroup) -> void:
 	candidate.equipment[slot] = id
 	if LocalProfile.save_profile(candidate) == OK:
 		_preview($Content/Preview/Tier.selected)
-		$Content/Status.text = "%s equipped and saved." % id.capitalize()
+		$Content/Status.text = "%s equipped for future sorties." % id.capitalize()
 	else:
 		for button in group.get_buttons():
 			button.button_pressed = button.name == previous
@@ -136,7 +136,7 @@ func _switch_view(appearance: bool) -> void:
 	$Content/View.text = "Equipment" if appearance else "Appearance"
 	$Content/EquipmentScroll.visible = not appearance
 	$Content/Appearance.visible = appearance
-	$Content/Status.text = "Preview a style, then equip it." if appearance else "Select a module to equip and save it."
+	$Content/Status.text = "Preview a style, then equip it." if appearance else "Select owned gear to equip it for future sorties."
 	var index := LocalProfile.STYLES.find(LocalProfile.profile.equipped_style)
 	$Content/Appearance/Styles.select(index)
 	_inspect(index)

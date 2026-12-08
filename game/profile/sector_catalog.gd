@@ -5,7 +5,7 @@ const DEFAULT_ID := "orbital_defense"
 const ORBITAL := {
 	"id": DEFAULT_ID,
 	"display_name": "Orbital Defense",
-	"briefing": "Defend the orbital perimeter and defeat the Iron Warden.",
+	"briefing": "Dodge purple dive paths. Shoot marked carriers for gear.\nBeat the boss to open Dead Colony. Spare a subsystem for salvage.",
 	"encounter": preload("res://combat/encounters/opening_waves.tres"),
 	"prerequisites": [],
 }
@@ -13,7 +13,7 @@ const ORBITAL := {
 const DEAD_COLONY := {
 	"id": "dead_colony",
 	"display_name": "Dead Colony",
-	"briefing": "Break the carrier formation and defeat the Foundry Sentinel.",
+	"briefing": "Steer into the gap before the rail fires.\nLeave the Sentinel coil intact for salvage.",
 	"encounter": preload("res://combat/encounters/dead_colony.tres"),
 	"prerequisites": [DEFAULT_ID],
 }
@@ -21,7 +21,7 @@ const DEAD_COLONY := {
 const CRIMSON := {
 	"id": "crimson_nebula",
 	"display_name": "Crimson Nebula",
-	"briefing": "Track the marked exits and intercept the Veil Frigate.",
+	"briefing": "Move off the marked flank before the ambush.\nSpare the Veil Frigate emitter for salvage.",
 	"encounter": preload("res://combat/encounters/crimson_nebula.tres"),
 	"prerequisites": ["dead_colony"],
 }
@@ -29,7 +29,7 @@ const CRIMSON := {
 const HIVE := {
 	"id": "the_hive",
 	"display_name": "The Hive",
-	"briefing": "Follow the linked volleys and defeat the Brood Regent.",
+	"briefing": "Watch the linked barrels. Cross after the first volley.\nSpare the Regent signal organ for salvage.",
 	"encounter": preload("res://combat/encounters/hive.tres"),
 	"prerequisites": ["crimson_nebula"],
 }
@@ -37,7 +37,7 @@ const HIVE := {
 const HORIZON := {
 	"id": "event_horizon",
 	"display_name": "Event Horizon",
-	"briefing": "Follow the curved warnings and defeat the Gravity Custodian.",
+	"briefing": "Find the rail gap, then follow the curved shot preview.\nSpare the Custodian regulator for salvage.",
 	"encounter": preload("res://combat/encounters/event_horizon.tres"),
 	"prerequisites": ["the_hive"],
 }
@@ -45,7 +45,7 @@ const HORIZON := {
 const ARMADA := {
 	"id": "final_armada",
 	"display_name": "Final Armada",
-	"briefing": "Break through the fleet and destroy the Command Bastion’s central core.",
+	"briefing": "Read the escort firing order. At Fleet Gate, cross the rail gap\nthen dodge the curved shot. Fire when the flagship core opens.",
 	"encounter": preload("res://combat/encounters/final_armada.tres"),
 	"prerequisites": ["event_horizon"],
 }

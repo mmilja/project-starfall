@@ -355,7 +355,7 @@ func _show_victory() -> void:
 	_retry_button.visible = _victory_saved
 	%DefeatReturnButton.visible = _victory_saved
 	%SectorSelect.visible = _victory_saved
-	var status := "Banked" if _victory_saved else "Save failed (%s). Pending" % error_string(saved)
+	var status := "Victory banked • Recoveries kept in Hangar" if _victory_saved else "Save failed (%s). Pending" % error_string(saved)
 	if fixture_results:
 		status = "Fixture recovery"
 	_final_score.text = "Score %d\n%s\n%s" % [run.score, status, "\n".join(names)]
@@ -366,7 +366,7 @@ func _show_victory() -> void:
 		_final_score.text += "\nAlready owned: " + ", ".join(owned)
 	%NextSector.visible = _victory_saved and not fixture_results and NEXT_SECTOR.has(sector_id)
 	if %NextSector.visible:
-		%NextSector.text = "Next: " + str(NEXT_SECTOR[sector_id].display_name)
+		%NextSector.text = "Open sector: " + str(NEXT_SECTOR[sector_id].display_name)
 	_recovery_label.hide()
 	if _victory_saved:
 		_retry_button.grab_focus()
@@ -576,7 +576,7 @@ func _show_wave(index: int, total: int) -> void:
 
 func _show_loadout() -> void:
 	_fittings.fit(_launch_style, _visual_gear, run.primary_tier)
-	_loadout_label.text = "%s tier %d / %d    %s %d / %d\nShield %d%%    Score %d" % [
+	_loadout_label.text = "%s sortie tier %d / %d    %s %d / %d\nShield %d%%    Score %d" % [
 		"Pulse" if _cannon.module_id == "pulse_cannon" else _cannon.module_id.capitalize(),
 		run.primary_tier, RunState.MAX_PRIMARY_TIER,
 		"Missiles" if _secondary == "missile_burst" else _secondary.capitalize(),

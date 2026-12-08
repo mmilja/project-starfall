@@ -40,6 +40,14 @@ func click(label: String) -> void:
 	check(false, "Missing visible control " + label)
 
 
+func capture(label: String) -> void:
+	if "--onboarding" in OS.get_cmdline_user_args():
+		await RenderingServer.frame_post_draw
+		var image := root.get_texture().get_image()
+		check(image.get_size() == root.size, "Capture at gameplay scale")
+		check(image.save_png("user://h01-%s.png" % label) == OK, "Save " + label)
+
+
 func verify() -> void:
 	root.size = Vector2i(720, 960)
 	change_scene_to_file(ProjectSettings.get_setting("application/run/main_scene"))
@@ -80,6 +88,7 @@ func verify() -> void:
 	await scene_changed
 	await process_frame
 	check(current_scene.name == "SectorSelect", "Combat run opens sector select")
+	await capture("briefing")
 	if keyboard:
 		key(KEY_TAB)
 		key(KEY_ENTER)
@@ -87,6 +96,7 @@ func verify() -> void:
 		click("Hangar")
 	await scene_changed
 	await process_frame
+	await capture("hangar")
 	if keyboard:
 		key(KEY_ESCAPE)
 	else:
@@ -102,6 +112,7 @@ func verify() -> void:
 	await scene_changed
 	await physics_frame
 	var sortie := current_scene
+	await capture("sortie")
 	key(KEY_X)
 	check(sortie.run.missile_charges == 2, "Previous key no longer fires")
 	key(KEY_J)
