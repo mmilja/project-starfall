@@ -38,6 +38,8 @@ In Wave 6, an inward arrow warns which flank a Wraith will sweep. Steer toward t
 
 Edit the encounter resource in the Godot Inspector to change enemies, paths, spawn times, required carriers, or pickups. Spawn times are relative to the start of their wave. Timed pickups use elapsed run time. A route with multiple points divides its travel time equally between consecutive points. A required carrier's route must end inside the field and hold that position. [Opening wave resource](game/combat/encounters/opening_waves.tres)
 
+During a sortie, **H** toggles a ring around the ship’s contact area. Settings lets you remap this action. Losing window focus pauses the sortie. Choose **Resume** when you are ready to fly again.
+
 Press **R** or choose **Retry** after defeat to start a fresh run. **Movement drill** returns to the Phase A arena.
 
 ## The Hive

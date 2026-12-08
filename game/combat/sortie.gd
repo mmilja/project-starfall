@@ -122,7 +122,19 @@ var _next_burst_at := FIRST_BURST_TIME
 var _heavy_launched := false
 
 
+class ContactIndicator extends Node2D:
+	func _draw() -> void:
+		draw_arc(Vector2.ZERO, Vanguard.CONTACT_RADIUS, 0, TAU, 40, Color.BLACK, 4, true)
+		draw_arc(Vector2.ZERO, Vanguard.CONTACT_RADIUS, 0, TAU, 40, Color.WHITE, 2, true)
+
+
+var _contact_indicator := ContactIndicator.new()
+
+
 func _ready() -> void:
+	_ship.add_child(_contact_indicator)
+	_contact_indicator.z_index = 5
+	_contact_indicator.hide()
 	_ship.get_node("Hull").hide()
 	_ship.get_node("Canopy").hide()
 	if sector_id == &"dead_colony":
@@ -237,6 +249,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		retry()
 	elif _terminal != null and _terminal.outcome != Terminal.Outcome.FIGHTING:
 		return
+	elif event.is_action_pressed(&"drill_hitboxes"):
+		_contact_indicator.visible = not _contact_indicator.visible
 	elif event.is_action_pressed(SECONDARY_FIRE):
 		if not _secondary_held and run.try_spend_missile():
 			_launch_missiles()
