@@ -23,6 +23,10 @@ func run_checks() -> void:
 		check(preset.name == "Remix patrol", "Named preset after restart")
 		change_scene_to_file(context.TITLE)
 		await scene_changed
+		current_scene.options.get_node("CombatRun").pressed.emit()
+		await scene_changed
+		current_scene.options.get_node("CrimsonNebula").pressed.emit()
+		current_scene.options.get_node("ChooseRemix").pressed.emit()
 		current_scene.options.get_node("Hangar").pressed.emit()
 		await scene_changed
 		current_scene.find_child(store.STARTERS.primary, true, false).pressed.emit()
@@ -31,9 +35,9 @@ func run_checks() -> void:
 		current_scene.get_node("Content/Appearance/Equip").pressed.emit()
 		current_scene.get_node("Content/Launch").pressed.emit()
 		await scene_changed
-		check(current_scene._visual_gear == preset.gear and store.profile.appearance_choices == preset.choices, "Reapplied look and equipment at launch")
+		check(current_scene.sector_id == "crimson_nebula_remix" and current_scene._visual_gear == preset.gear and store.profile.appearance_choices == preset.choices, "Reapplied look and equipment at launch")
 		check("flare_cannon" in store.profile.owned_modules and "relay_pod" in store.profile.owned_modules, "Cold salvage")
-		quit(int(failures > 0))
+		await finish_pilot()
 		return
 	var order := ORIGINALS.duplicate()
 	if "--reverse" in OS.get_cmdline_user_args():
@@ -148,6 +152,10 @@ func run_checks() -> void:
 	current_scene.get_node("Content/Appearance/Presets/Name").text = "Remix patrol"
 	current_scene.get_node("Content/Appearance/Presets/Save").pressed.emit()
 	check(store.profile.preset_slots[0].gear.primary == "threadbeam" and not store.profile.preset_slots[0].choices.is_empty(), "Save named recovery fitting")
+	await finish_pilot()
+
+
+func finish_pilot() -> void:
 	current_scene.queue_free()
 	await process_frame
 	var until := Time.get_ticks_msec() + 400

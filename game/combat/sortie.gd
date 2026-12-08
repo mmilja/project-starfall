@@ -111,6 +111,8 @@ var _victory_saved := false
 var _terminal: Terminal
 var _cannon := PulseCannon.new()
 var _last_rail: Resource
+var _module_audio := AudioStreamPlayer.new()
+var _cell_was_ready := true
 var _rail_audio: AudioStreamPlayer
 var _waves: WaveDirector
 var _range: WeaponRange
@@ -149,6 +151,9 @@ var _contact_indicator := ContactIndicator.new()
 
 
 func _ready() -> void:
+	_module_audio.bus = &"Effects"
+	_module_audio.volume_db = -8
+	add_child(_module_audio)
 	_ship.add_child(_contact_indicator)
 	_contact_indicator.z_index = 5
 	_contact_indicator.hide()
@@ -235,6 +240,8 @@ func retry() -> void:
 	if %SaveRetry.visible:
 		return
 	%NextSector.hide()
+	_module_audio.stop()
+	_cell_was_ready = true
 	_victory_snapshot.clear()
 	_victory_saved = false
 	if _terminal != null:
@@ -352,6 +359,7 @@ func _physics_process(delta: float) -> void:
 	if _intercept_requested:
 		_intercept_requested = false
 		if run.try_spend_missile():
+			_play_module_cue(preload("res://art/remix/intercept.wav"))
 			_intercept(ship_position, -muzzle.y.normalized())
 	if _secondary == "warden_missile_rack":
 		_steer_rack_missiles()
@@ -419,6 +427,8 @@ func _advance_beam(delta: float, muzzle: Transform2D, bounds: Rect2) -> void:
 	if not _cannon.fire_held():
 		_reset_beam()
 		return
+	if not _beam_visible:
+		_play_module_cue(preload("res://art/remix/beam.wav"))
 	var start := muzzle.origin
 	var end := start - muzzle.y.normalized() * bounds.size.length()
 	var boss := _terminal.first_contact(start, end) if _terminal else Vector2(-1, INF)
@@ -779,10 +789,19 @@ func _show_damage_feedback() -> void:
 	_invulnerability_label.visible = invulnerable
 
 
+func _play_module_cue(stream: AudioStream) -> void:
+	_module_audio.stream = stream
+	_module_audio.play()
+
+
 func _show_shield_feedback() -> void:
 	_fittings.get_node("Utility/Cue").visible = _shield.refund_cue_active() if _shield.flux_equipped else _shield.mode() != ActiveShield.Mode.OFF
 	if _visual_gear.get("utility") == "quick_charge_cell":
-		_fittings.get_node("Utility/Cue").visible = _shield.recharge_ready()
+		var ready := _shield.recharge_ready()
+		_fittings.get_node("Utility/Cue").visible = ready
+		if ready and not _cell_was_ready:
+			_play_module_cue(preload("res://art/remix/cell.wav"))
+		_cell_was_ready = ready
 	match _shield.mode():
 		ActiveShield.Mode.REFLECT:
 			_shield_status.text = "Reflecting"

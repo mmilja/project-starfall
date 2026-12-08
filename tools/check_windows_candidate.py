@@ -43,6 +43,7 @@ def verify(archive: Path, commit: str) -> None:
                 or not version.startswith("4.7.2.stable.")
                 or build != [commit, label, f"Godot {version}", "Windows x86_64 release"]):
             raise ValueError("Candidate build identity mismatch")
+        print(f"Verified {archive.name} SHA-256 {digest}", flush=True)
         # Keep the test out of the player's normal save directory.
         def select_profile(directory: Path) -> None:
             (game / "override.cfg").write_text(

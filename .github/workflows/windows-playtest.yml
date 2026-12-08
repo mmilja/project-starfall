@@ -89,6 +89,7 @@ jobs:
           $commit = git rev-parse HEAD
           python tools/check_windows_candidate.py "builds/ProjectStarfall-I05-$commit-Windows-x86_64.zip" $commit
           if ($LASTEXITCODE -ne 0) { throw "Exported candidate verification failed" }
+          Get-Content "builds/ProjectStarfall-I05-$commit-Windows-x86_64.zip.sha256" >> $env:GITHUB_STEP_SUMMARY
 
       - name: Download pinned H05 acceptance candidate
         if: github.head_ref == 'h05-candidate-handoff'
