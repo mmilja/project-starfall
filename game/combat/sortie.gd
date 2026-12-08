@@ -144,9 +144,9 @@ func _ready() -> void:
 		_rail_audio.bus = &"Effects"
 		_rail_audio.stream = preload("res://art/dead_colony/rail_warning.wav")
 		add_child(_rail_audio)
-	if sector_id in [SectorCatalog.CRIMSON.id, SectorCatalog.HIVE.id]:
+	if sector_id in [SectorCatalog.CRIMSON.id, SectorCatalog.HIVE.id, SectorCatalog.CRIMSON_REMIX.id, SectorCatalog.HIVE_REMIX.id]:
 		var fog := Sprite2D.new()
-		fog.texture = preload("res://art/hive/comb.svg") if sector_id == SectorCatalog.HIVE.id else preload("res://art/crimson_nebula/fog.svg")
+		fog.texture = preload("res://art/hive/comb.svg") if sector_id in [SectorCatalog.HIVE.id, SectorCatalog.HIVE_REMIX.id] else preload("res://art/crimson_nebula/fog.svg")
 		fog.centered = false
 		fog.z_index = -1
 		add_child(fog)
@@ -186,7 +186,9 @@ func _ready() -> void:
 	_threats.heavy_fired.connect(_launch_heavy)
 	_threats.dive_contact.connect(run.try_take_hit)
 	%DefeatReturnButton.pressed.connect(func() -> void:
-		get_node("/root/LaunchContext").open_hangar("res://ui/sector_select.tscn"))
+		var context := get_node("/root/LaunchContext")
+		context.sector_id = sector_id
+		context.open_hangar(context.SELECTOR))
 	%SectorSelect.pressed.connect(func() -> void:
 		get_tree().change_scene_to_file("res://ui/sector_select.tscn"))
 	%NextSector.pressed.connect(func() -> void:
@@ -382,6 +384,10 @@ func _show_victory() -> void:
 	if fixture_results:
 		status = "Fixture recovery"
 	_final_score.text = "Score %d\n%s\n%s" % [run.score, status, "\n".join(names)]
+	if store.catalog.is_remix(sector_id):
+		_final_score.text = store.catalog.sectors[sector_id].display_name + "\n" + _final_score.text
+		if _victory_saved:
+			_final_score.text += "\nBest %d" % store.profile.remix_records[sector_id].best_score
 	if sector_id == SectorCatalog.ARMADA.id and _victory_saved and not fixture_results and store.campaign_complete():
 		%ResultTitle.text = "Campaign complete — Command Bastion defeated"
 		_final_score.text = "Final Armada   Score %d   Best %d\nGlacier Stencil available in Hangar" % [run.score, store.profile.sector_records[sector_id].best_score]
@@ -657,6 +663,9 @@ func _show_results() -> void:
 	_ship.set_process_input(false)
 	_return_button.hide()
 	_final_score.text = "Score %d" % run.score
+	var catalog = get_node("/root/LocalProfile").catalog
+	if catalog.is_remix(sector_id):
+		_final_score.text = catalog.sectors[sector_id].display_name + "\n" + _final_score.text
 	%SectorSelect.show()
 	_defeat_menu.show()
 	_retry_button.grab_focus()

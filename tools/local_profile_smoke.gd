@@ -14,7 +14,7 @@ func run() -> void:
 	var first := store.fresh_profile()
 	var ok := store.load_profile() == OK and store.profile == first
 	ok = first.equipment == {"primary": "pulse_cannon", "secondary": "missile_burst", "utility": "standard_shield"} and ok
-	ok = first.owned_modules.size() == 3 and first.version == 2 and first.sector_records.is_empty() and first.owned_styles == ["orbital_standard"] and first.equipped_style == "orbital_standard" and ok
+	ok = first.owned_modules.size() == 3 and first.version == 3 and first.sector_records.is_empty() and first.owned_styles == ["orbital_standard"] and first.equipped_style == "orbital_standard" and ok
 	var saved := first.duplicate(true)
 	saved.owned_modules.append_array(Store.RECOVERIES)
 	saved.equipment.primary = "warden_plasma_cannon"
@@ -29,7 +29,9 @@ func run() -> void:
 	for selection in ["unknown", Store.FOUNDRY, ""]:
 		var stale := saved.duplicate(true)
 		if selection.is_empty():
-			stale.erase("equipped_style")
+			stale.version = 2
+			for field in ["equipped_style", "appearance_choices", "preset_slots", "remix_records"]:
+				stale.erase(field)
 		else:
 			stale.equipped_style = selection
 		_write(store.save_path, stale)
@@ -107,7 +109,7 @@ func _check_sector_records(store: Store) -> bool:
 	var fixture := orbital.duplicate()
 	fixture.id = "test_sector"
 	fixture.prerequisites = [orbital.id]
-	var ok := store.catalog.sectors.keys() == [orbital.id, Store.Catalog.DEAD_COLONY.id, Store.Catalog.CRIMSON.id, Store.Catalog.HIVE.id, Store.Catalog.HORIZON.id, Store.Catalog.ARMADA.id]
+	var ok := store.catalog.sectors.keys() == [orbital.id, Store.Catalog.DEAD_COLONY.id, Store.Catalog.CRIMSON.id, Store.Catalog.HIVE.id, Store.Catalog.HORIZON.id, Store.Catalog.ARMADA.id, Store.Catalog.CRIMSON_REMIX.id, Store.Catalog.HIVE_REMIX.id]
 	store.catalog = Store.Catalog.new([orbital, fixture])
 	var rewards: Dictionary[StringName, String] = {}
 	ok = store.bank_victory(orbital.id, rewards, 9000) == OK and ok

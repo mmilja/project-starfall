@@ -103,6 +103,8 @@ func _sector_menu() -> void:
 	_clear()
 	_heading("Sector select")
 	var store := get_node("/root/LocalProfile")
+	if store.catalog.is_remix(context.sector_id):
+		context.sector_id = store.catalog.sectors[context.sector_id].prerequisites[0]
 	var entry: Dictionary = store.catalog.sectors[context.sector_id]
 	var records: Dictionary = store.profile.sector_records
 	var available: bool = context.available(entry.id)
@@ -115,7 +117,7 @@ func _sector_menu() -> void:
 			str(records[entry.id].best_score) if records.has(entry.id) else "—"]
 	options.add_child(briefing)
 	for id: String in store.catalog.sectors:
-		if id != entry.id:
+		if id != entry.id and not store.catalog.is_remix(id):
 			_button(store.catalog.sectors[id].display_name, _select_sector.bind(id))
 	if not available:
 		briefing.text += "\nClear %s to unlock." % store.catalog.sectors[entry.prerequisites[0]].display_name

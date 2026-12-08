@@ -9,6 +9,7 @@ on:
       - 'docs/prototype/H04/**'
       - 'docs/prototype/H05/**'
       - 'tools/campaign_smoke.gd'
+      - 'tools/remix_smoke.gd'
       - 'tools/check_windows_candidate.py'
       - 'tools/package_windows.py'
       - 'tools/local_profile_smoke.gd'
@@ -237,6 +238,22 @@ jobs:
         with:
           name: E01-ambush-${{ github.event.pull_request.head.sha || github.sha }}
           path: ${{ runner.temp }}/e01-profile/Godot/app_userdata/Project Starfall/ambush-*.png
+          if-no-files-found: error
+
+      - name: Fly internal remix routes with starter controls and reopen banked profiles
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'i02-profile'
+          $pilot = (Resolve-Path tools/remix_smoke.gd).Path
+          & $env:GODOT_EDITOR --path game --audio-driver Dummy --fixed-fps 60 --script $pilot -- --render-remix
+          if ($LASTEXITCODE -ne 0) { throw "Remix starter routes failed" }
+          & $env:GODOT_EDITOR --headless --path game --script $pilot -- --reopen-remix
+          if ($LASTEXITCODE -ne 0) { throw "Banked remix reopen failed" }
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: I02-remixes-${{ github.event.pull_request.head.sha || github.sha }}
+          path: ${{ runner.temp }}/i02-profile/Godot/app_userdata/Project Starfall/*_remix-*.png
           if-no-files-found: error
 
       - name: Verify Conductor sequence and reduced-effects cue
