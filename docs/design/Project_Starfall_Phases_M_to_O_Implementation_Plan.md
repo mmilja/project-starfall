@@ -87,10 +87,10 @@ Keep the public launch routes available after each merge. Use internal fixtures 
 | PR | Depends on | Implementation and evidence |
 | --- | --- | --- |
 | **N01** | M06 | Define Grappler tether phases and Salvage Barge escort events as authored Resources. Add matched cue and damage geometry for Classic and Wide. Test interrupted and released events, pause and retry, and reachable starter escapes. |
-| **N02** | N01 | Author four ordinary waves as an internal optional route. Use one threat at a time in the first two beats and record the safest route through the final overlap. Verify both fields using keyboard and mouse. |
+| **N02** | N01 | Author four ordinary waves as an internal optional route. Use one threat at a time in the first two beats and record the safest route through the final overlap. Verify both fields using keyboard and mouse. Pilot repeatable Belt Crossing endings: least-threatening required survivor, main threat removed early, and a survivor with an active committed hazard. Compare starter gear with one existing kill-order-changing loadout; log the final clear blocker, its duration and remaining pressure. |
 | **N03** | N02 | Add Breaker Rig and its exposed winch through the shared terminal encounter contract. Test both salvage outcomes and a same-step winch and core hit on both fields. |
 | **N04** | N03 | Register Anchor Shot and the first-clear livery. Fit the launcher and cue across shipped styles. Test arming, first eligible hit, expiry, charge use, repeated reward, and a failed victory save. Keep bests and unlock hints tied to the optional mission. |
-| **N05** | N04 | Expose the mission after a banked Dead Colony clear. Verify starter clears and recovery on the exact Windows candidate, then test Anchor Shot in an earlier sector and capture the field and warning settings. |
+| **N05** | N04 | Expose the mission after a banked Dead Colony clear. Verify starter clears and recovery on the exact Windows candidate, then test Anchor Shot in an earlier sector and capture the field and warning settings. Carry the pilot cases and findings into the run sheet. Recheck any tuned ending from the same setup and record a few full human runs separately where available. Scripted flags guide review; neither they nor missing human observations block implementation merges. |
 
 ## Phase O proposal — Loadout Trials
 
