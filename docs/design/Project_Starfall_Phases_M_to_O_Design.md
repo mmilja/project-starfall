@@ -2,7 +2,7 @@
 
 Planning draft · 7 December 2026
 
-**Phase M is an Options and game-feel pass: reliable display modes, tighter straight-line steering and clearer combat.** It also adds a wider playfield where the encounters have been verified. Phase N uses the larger field in an optional mission. Phase O gives players short trials for comparing builds. N and O are proposals to review after Phase M.
+**Phase M is an Options and game-feel pass: reliable display modes, tighter straight-line steering and clearer combat.** It also adds a wider playfield where the encounters have been verified. Phase N uses the larger field in an optional mission. Phase O gives players short trials for comparing builds. **Phase O is the end of the current roadmap.** Freeze new feature and phase ideas beyond O. After M, use the candidate evidence to turn the existing N and O proposals into bounded designs, not to add more content. Bug fixes, polish and release verification for the agreed scope can continue.
 
 The current game uses a 720 × 960 logical canvas, a 540 × 720 initial window, preserved aspect ratio and a shallow curved steering path. Its Settings already includes input remapping, reduced flash and shake, and Music and Effects volume. Phase M builds on those behaviors and on the campaign, remix and hangar contracts in the earlier plans. [Verified repository baseline](https://github.com/mmilja/project-starfall/commit/890eb0684cfbfefe8ca8cf4a01f0acd474d87b68)
 
