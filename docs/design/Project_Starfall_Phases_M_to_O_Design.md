@@ -90,6 +90,14 @@ Build one optional mission around the wider field. **Derelict Belt** opens from 
 | 4 · Belt Crossing | Combine one tether with one staggered escort entry, with a measured starter escape. |
 | 5 · Breaker Rig | A reclamation boss alternates an announced tether sweep with a core opening. Its exposed winch can be removed or preserved for salvage. |
 
+### Wave-ending replay pilot
+
+Start with Belt Crossing, where a tether and escort overlap. Use an internal fixture or repeatable scripted inputs to recreate three endings: the least threatening required enemy is last, the main threat dies early, and a required enemy survives with a committed hazard still active. Compare starter gear with one existing loadout that changes kill order. These are test scenarios, not a player-facing mode.
+
+Record which enemy or hazard still blocks the wave clear, how long it has been the only blocker, and whether it or a remaining hazard can still threaten the ship. Flag extended stretches where there is nothing to do but wait or chase. A brief lull is fine; a flag is a prompt to inspect the ending, not an automatic failure or proof that a wave is boring.
+
+Replay flagged endings from the same setup. Look for an actual decision: move, change aim or time an approach, with an escape the player can read. Tune existing encounter placement or timing, then rerun the same case. Use a few full runs to catch endings the fixtures miss; keep human observations separate from scripted evidence.
+
 Propose one **Anchor Shot** secondary earned by preserving the winch. It sets a short marked line ahead of the ship that arms briefly and hits the first eligible enemy or boss part to cross it. Spend one charge even if the line expires unused. This favors predicting an enemy’s route and gives up immediate burst. Use a visible fitted launcher and award one compatible livery on the first banked mission clear. Reuse normal victory, replay and save behavior.
 
 ## Phase O proposal — Loadout Trials
