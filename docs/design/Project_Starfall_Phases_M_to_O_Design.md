@@ -119,3 +119,19 @@ Add three short authored scenarios that let players compare equipment through pl
 | **Return Fire** | Compare standard and aimed reflection by returning a marked curved bolt during an exposed target window. |
 
 Show the key outcome at Results and give a direct route to retry or compare the corresponding owned builds in the hangar. Bank cosmetic recognition for trial milestones. Use Phase N feedback to set the final trial set, measure whether players understand each trade-off and observe whether they take the build back into a campaign or remix.
+
+### Bullet Hell shield comparison
+
+Alongside the three loadout trials, propose an optional, short survival challenge using existing projectile patterns. Start with one authored sequence, roughly a minute: teach the gaps separately, combine two familiar patterns, then give the player a short recovery beat. A starter ship must be able to finish without a shield on keyboard and mouse. Keep the existing warning and reduced-effects rules; dense fire should reward reading gaps, not guessing where a hit came from.
+
+Use a fixed loaner and repeat the same authored pattern, starting position and playfield. Start with Classic; check Wide separately before offering it. Compare three trial-only rules:
+
+| Shield rule | What changes |
+| --- | --- |
+| **Current** | The usual battery, recharge, absorption and timed reflect. |
+| **One hit** | The first valid absorption or reflect spends the charge. The shield visibly breaks and does not recharge during the wave. A successful reflect still returns the shot. |
+| **None** | No shield or reflect. Survive through positioning and dodging. |
+
+Label the rule before launch and on Results. Retry repeats the same setup; a separate comparison choice changes only the shield rule. Keep pattern order fixed and vary which shield rule testers try first so practice does not favor the last one. Compare survival time, contacts, shield saves, deliberate reflects and whether players rely on moving or waiting for the shield. Use scripted runs to verify fairness and consistent behavior; judge fun and dependence in human play.
+
+If no shield feels better but a few moments would benefit from a recovery choice, compare it against one visible shield pickup at a fixed spot and time. Test whether reaching it is an interesting risk before considering random drops. Do not mix the pickup into the first comparison. Do not change the campaign shield or its fittings, progression, or reflect objectives. Decide after the comparison whether a public Bullet Hell trial is worth shipping and which one shield rule it should use.
