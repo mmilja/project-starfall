@@ -22,6 +22,8 @@ The workflow is the source of truth for script paths, flags and which evidence i
 
 The hosted job uses an isolated runner. For a local Windows session that starts the actual game or deliberately exercises saving, use a separate Windows test account or isolate Godot's app-data path before launching. CI sets `APPDATA` to a disposable directory for rendered profile tests. Confirm the selected profile path before running any destructive save test. Keep test profiles separate between runs meant to compare fresh and migrated behavior.
 
+For the current save-recovery, focus and sortie HUD acceptance checks, see the [Current Build Polish checklist](docs/prototype/Current-Build-Polish.md).
+
 ## Report evidence someone else can reproduce
 
 Include the exact source SHA (or [candidate artifact](docs/Windows-Candidates.md)), platform, route and wave, input method, display and effects settings, loadout, and short steps with expected versus actual behavior. For an encounter timing issue, note the entry position and which enemies and hazards were still live. Attach only the relevant screenshot, clip, or log.
