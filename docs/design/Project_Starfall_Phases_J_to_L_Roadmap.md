@@ -36,6 +36,8 @@ Author targets by stable spawn or hazard ID. Each unit can control one source an
 | 3 · Combine | **Double Shift.** Sequence a rail and a Phase I Mine Layer so the mine’s arming lane leaves an escape before the rail locks. Save a secondary pickup near the reset. | **Bend and Brake.** Place a curve beside a marked rail window, then remove the overlap before the second volley. Give the player a shield pickup between beats. |
 | 4 · Boss | **Foundry Sentinel**, with the original coil salvage. | **Gravity Custodian**, with the original regulator salvage. |
 
+For each remix, keep a repeatable starter setup that shows two valid answers to the featured threat. In Dead Colony, stop the Tender or use the gap after it commits. In Event Horizon, dodge the assisted volley or reflect the specific bolt used by mastery. Begin each comparison from the same wave-entry position with the same gear. Neither approach should leave a harmless required enemy to chase.
+
 ### Sidegrades and customization
 
 - **Sweep Disc, secondary.** Spend one charge to send a disc out in a shallow arc and back on an offset route. A normal enemy can take damage once per deployment, and contact with an eligible boss part ends the disc. Use the wider return route to hit moving escorts. The payoff is delayed, with a single stored charge and less immediate burst coverage than the starter. Bank it from the Rail Tender carrier after a Dead Colony Remix victory. Fit an arc launcher and show the outgoing side before discharge.
@@ -63,7 +65,7 @@ Author targets by stable spawn or hazard ID. Each unit can control one source an
 | **Screen Guard** | Angles a front plate to intercept player fire along one announced approach. Opposite and timed side openings expose its own target. It schedules a short open recovery beat after each shift. | The visible plate and opening markers show an available angle. Move to that angle, or wait for the recovery beat and use the starting cannon. |
 | **Reinforcement Courier** | Runs toward a visible signal point. If it reaches the point alive, it calls one pre-authored escort pair on warned routes and exits. | A beacon marker shows where the courier is headed. Intercept it for an easier wave or clear the announced escort routes. The courier can make one call per wave. |
 
-Use the existing target-query order for the physical screen plate. Its pose is part of the damage state and its art follows that state. Enforce at least one reachable opening on the starter route. Represent the courier’s possible reinforcement pair in the wave clear rules so either outcome reaches the same terminal wave. Keep the optional wave-two carrier on its own guaranteed route.
+Use the existing target-query order for the physical screen plate. Its pose is part of the damage state and its art follows that state. Enforce at least one reachable opening on the starter route. Represent the courier’s possible reinforcement pair in the wave clear rules so either outcome reaches the same terminal wave. The marked wave-two carrier is required for the clear and stays reachable on its authored hold whether a call is stopped or completed. The call is optional to trigger; if it occurs, spawned escorts follow their ordinary clear and exit rules. Cancel an uncalled batch so it cannot block the next wave. Where a Courier and Guard appear together, give a starter ship time either to stop the call or to take the Guard’s opening and deal with the warned escorts afterward.
 
 ### Remixes
 
@@ -105,7 +107,7 @@ Add one optional objective per remix. Show it as a briefing choice on the existi
 | Orbital Defense | **Cut the Signal.** Stop the wave-three Courier before it makes its call. | Designated courier stopped before its signal event. |
 | Final Armada | **Clear Passage.** Use two authored Screen Guard openings to land hits, then clear. | Body damage in two distinct opening windows of the designated guard. Verify the guard survives a single starter shot in the first opening. |
 
-Use exact authored targets instead of free-text rules. Document the starter build and route for each objective. Award two new livery options at three and six banked objectives as proposed thresholds. Validate the existing presets, tier previews and cosmetic layering with the new liveries. In the Hangar add a slot comparison showing each owned module’s use case and cost, source hints for missing gear, and preset summaries that show equipped modules and hull before Apply.
+Use exact authored targets instead of free-text rules. Qualify deliberate actions, not nearby outcomes: the Mender’s escort dying does not count as an interruption, a mine expiring is not a defuse, and two hits in one Guard opening are not two openings. Tell the player if the chance is missed without implying the normal run has failed. Document the starter build and route for each objective. Award two new livery options at three and six banked objectives as proposed thresholds. Validate the existing presets, tier previews and cosmetic layering with the new liveries. In the Hangar add a slot comparison showing each owned module’s use case and cost, source hints for missing gear, and preset summaries that show equipped modules and hull before Apply.
 
 ### L implementation PRs
 

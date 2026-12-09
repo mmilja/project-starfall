@@ -34,9 +34,9 @@ Keep unfinished encounter routes available through the team’s internal fixture
 1. Register provisional route IDs `dead_colony_remix` and `event_horizon_remix`, each with the corresponding banked original as its prerequisite and its own clear and score key.
 2. Author Dead Colony’s Switchyard, Crossing Line and Double Shift, and Event Horizon’s Arc Station, Relay Lens and Bend and Brake. Give each wave-two carrier a required, reachable hold. Include explicit wave order, clear condition, pickup timing and expected safe positions.
 3. Wire wave three into the Foundry Sentinel or Gravity Custodian with the existing boss settings and salvage options. Use the Phase I remix Results and Retry path to verify the route context before it is exposed in the public selector.
-4. In the wave sheets, record useful threat timing at starter steering speed and the expected outcome of shooting the controller early. Identify the specific Tender and curved shot that L can later use for its objectives.
+4. In the wave sheets, record useful threat timing at starter steering speed and the expected outcome of shooting the controller early. Identify the specific Tender and curved shot that L can later use for its objectives. Keep the route, wave, authored source or attack ID, and the bolt index when an attack has multiple bolts. Record the qualifying event and step.
 
-**Merge checks.** Clear both remixes with starter gear using keyboard and mouse. Check the mine and rail stagger, the curve and rail overlap, each carrier’s hold, the reused boss outcomes and a lower-scoring replay. Verify remix wins update only their own route records and add any valid existing salvage through the shared save.
+**Merge checks.** Clear both remixes with starter gear using keyboard and mouse. Check the mine and rail stagger, the curve and rail overlap, each carrier’s hold, the reused boss outcomes and a lower-scoring replay. From matched wave-entry positions and starter loadouts on keyboard and mouse, prove a Tender interruption and a post-commit dodge through the announced gap. In the Pylon overlap, prove a safe dodge and an actual standard-shield reflect from the designated bolt. Record the remaining clear blocker and any wait or chase after pressure drops. Verify remix wins update only their own route records and add any valid existing salvage through the shared save.
 
 ### J03 — Sweep Disc and Vector Lens
 
@@ -86,11 +86,11 @@ Keep unfinished encounter routes available through the team’s internal fixture
 **Depends on** K01. **Code touchpoints** encounter Resources, the remix route registry and Iron Warden and Command Bastion terminal definitions.
 
 1. Register `orbital_defense_remix` and `final_armada_remix`. Author Convoy Screen, Signal Intercept and Defense Relay for Orbital, and Running Orders, Split Escort and Command Screen for Final Armada. Use original-sector banked clear prerequisites and independent route records.
-2. Configure required carriers, optional escort calls, warning timing and wave pickups. Give the Final Armada guard a readable recovery with a measured starter shot and a step away from the next threat.
+2. Configure required carriers, optional escort calls, warning timing and wave pickups. List the required carrier, its hold, the conditional escort batch, and what releases the wave in each call branch. A stopped call clears the unused batch; a completed call follows the authored escort defeat or exit rules. Give the Final Armada guard a readable recovery with a measured starter shot and a step away from the next threat.
 3. Reuse the original bosses and preserve their existing hit and salvage state. Keep the final remix result tied to its route. Continue deriving the ending and Glacier Stencil from the original Final Armada record.
 4. Mark the specific wave-three Courier and Final Armada Screen Guard that L will reference. Give the latter enough health for one starter hit in the first opening and a reachable second opening.
 
-**Merge checks.** Use both steering inputs to clear both remixes with and without a reinforcement call. Confirm the slot reward carriers hold in reach, reused boss targets resolve correctly, and the original sector score and clear stay intact after a remix replay. Verify the original ending and final style through the original route.
+**Merge checks.** Use both steering inputs to clear both remixes with and without a reinforcement call. In a mixed Courier and Guard wave, replay the same starter entry by prioritizing the Courier, then by taking the Guard’s opening before handling the called escorts. Check both choices are survivable, remain readable, and reach the next wave without waiting on a canceled spawn or chasing a harmless required survivor. Confirm the slot reward carriers hold in reach, reused boss targets resolve correctly, and the original sector score and clear stay intact after a remix replay. Verify the original ending and final style through the original route.
 
 ### K03 — Crossline Cannon and Signal Dart
 
@@ -136,13 +136,13 @@ Keep unfinished encounter routes available through the team’s internal fixture
 | Route and objective | Event to prove |
 | --- | --- |
 | Dead Colony · Disarmed | The designated Tender’s extra rail pulse was stopped before the locked warning. |
-| Crimson Nebula · Clean Approach | The designated Mender was defeated before applying its first repair. |
-| The Hive · Clear Floor | The player defused the designated mine before it armed. |
+| Crimson Nebula · Clean Approach | The designated Mender was defeated before its first repair resolves. Removing the escort alone, or defeating the Mender after a no-op repair resolution, does not count. |
+| The Hive · Clear Floor | The player defused the designated mine before it armed. Preventing deployment or waiting for the mine to expire does not count. |
 | Event Horizon · Return Path | The player successfully reflected one designated curved shot. |
 | Orbital Defense · Cut the Signal | The wave-three Courier was stopped before the signal resolved. |
 | Final Armada · Clear Passage | The designated guard took player body damage in two separate authored opening windows. |
 
-**Merge checks.** Prove all six event sources through actual simulation. Include same-step cancel and release cases, unrelated targets, duplicate events, two hits in one guard opening, defeat, abandonment and retry. Confirm a missed objective still banks the standard victory, and a failed victory write can publish the original completion once on retry.
+**Merge checks.** Prove all six event sources through actual simulation. Include same-step cancel and release cases, unrelated targets, duplicate events, two hits in one guard opening, defeat, abandonment and retry. Record the route, wave, source and event or opening ID for each qualifying action and a near miss. Start the Phase I checks with Crimson’s Repair Beacon Mender (`beacon_mender`) and the Hive’s Sporefield Mine Layer (`spore`) as candidates; pin the actual sources only after verifying starter access and the exact simulation events. Confirm a missed objective still banks the standard victory, and a failed victory write can publish the original completion once on retry.
 
 ### L02 — Objective selection, visible progress and starter routes
 
@@ -153,7 +153,7 @@ Keep unfinished encounter routes available through the team’s internal fixture
 3. On Results, report the objective attempt separately from the banked clear and score. Keep the intended route and objective on Retry. Allow the player to return to the briefing to change the selection.
 4. Write and run an ordinary starter route for every objective with keyboard and mouse as appropriate. Record expected starting positions, safe openings and the exact signal or hit that satisfies the goal. In Final Armada, prove the guard survives a single starter hit and exposes a second opening.
 
-**Merge checks.** Launch and finish every objective from the public briefing with starter gear. Test a launch without an objective, an attempt that misses, defeat and retry, and changing the choice via the briefing. Verify the HUD and Results on both effects settings and with remapped controls.
+**Merge checks.** Launch and finish every objective from the public briefing with starter gear. Test a launch without an objective, an attempt that misses, defeat and retry, and changing the choice via the briefing. Verify the HUD and Results on both effects settings and with remapped controls. Show what opportunity was missed and when it closed without hiding Retry or making a normal victory look like failure.
 
 ### L03 — Mastery liveries and Hangar comparison
 
