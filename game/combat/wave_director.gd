@@ -111,6 +111,64 @@ const GravityCurve = preload("res://combat/encounters/gravity_curve.gd")
 signal curve_launched(curve: GravityCurve)
 var warning_curve: GravityCurve
 var _next_curve := 0
+signal controller_resolved(controller_id: StringName, attack_id: StringName, committed: bool, at: float)
+
+class Activation:
+	var owner: Spawn
+	var rail: WaveDefinition.Rail
+	var volley: WaveDefinition.CurveEvent
+	var escort_at: float
+	var start: float
+	var boundary: float
+	var charging := false
+	var resolved := false
+	var committed := false
+	var guides: Array[GravityCurve] = []
+
+var activations: Dictionary[StringName, Activation] = {}
+
+
+func resolve_controllers() -> void:
+	for activation: Activation in activations.values():
+		if activation.resolved:
+			continue
+		var owner := activation.owner
+		var present := not _due(_wave_started_at + owner.at_seconds) or _member(owner.id, _time) != null
+		var escort: LiveEnemy
+		if activation.volley != null:
+			escort = _member(owner.escort_id, _time)
+			# A later entrant can still arm the volley.
+			if _due(activation.escort_at):
+				present = present and escort != null
+		if present and not _due(activation.start):
+			continue
+		if present and not activation.charging:
+			activation.charging = true
+			if activation.volley != null:
+				var mirrors: Array[bool] = [activation.volley.mirrored]
+				mirrors.append_array(activation.volley.additional_mirrors)
+				for mirrored in mirrors:
+					var curve := GravityCurve.new(mirrored)
+					curve.origin = escort.position
+					if mirrored:
+						curve.origin.x = GravityCurve.FIELD_WIDTH - curve.origin.x
+					curve.controller_id = owner.id
+					curve.attack_id = owner.controlled_attack_id
+					curve.emitter_id = owner.escort_id
+					curve.bolt_index = activation.guides.size()
+					activation.guides.append(curve)
+		if present and not _due(activation.boundary):
+			continue
+		activation.charging = false
+		activation.resolved = true
+		activation.committed = present
+		controller_resolved.emit(owner.id, owner.controlled_attack_id, present, activation.boundary if present else _time)
+		if present:
+			for curve in activation.guides:
+				curve.launched_at = activation.boundary
+				curve_launched.emit(curve)
+		activation.guides.clear()
+
 
 
 func _init(encounter: Encounter) -> void:
@@ -195,6 +253,9 @@ func _step_curves() -> void:
 	var curves := _encounter.waves[wave_index].curves
 	while _next_curve < curves.size():
 		var event := curves[_next_curve]
+		if activations.has(event.attack_id):
+			_next_curve += 1
+			continue
 		if not _due(_wave_started_at + event.warning_at):
 			return
 		var enabled := event.emitter.is_empty() or live_enemies.any(
@@ -297,6 +358,8 @@ func has_ambushes() -> bool:
 func current_rail() -> WaveDefinition.Rail:
 	if wave_index < _encounter.waves.size():
 		for rail in _encounter.waves[wave_index].rails:
+			if activations.has(rail.attack_id) and not activations[rail.attack_id].committed:
+				continue
 			if _due(_wave_started_at + rail.warning_at) and not _due(_wave_started_at + rail.ends_at()):
 				return rail
 	return null
@@ -314,12 +377,19 @@ func resolve_clear(terminal_destroyed := false) -> void:
 	if _next_spawn < _spawns.size() or not live_enemies.is_empty() or not mines.is_empty():
 		return
 
-	var curves := _encounter.waves[wave_index].curves
-	if not curves.is_empty() and not _due(_wave_started_at + curves[-1].warning_at + curves[-1].lead + GravityCurve.DURATION):
-		return
-	var rails := _encounter.waves[wave_index].rails
-	if not rails.is_empty() and not _due(_wave_started_at + rails[-1].ends_at()):
-		return
+	var wave := _encounter.waves[wave_index]
+	for event in wave.curves:
+		var activation := activations.get(event.attack_id) as Activation
+		if activation != null and activation.resolved and not activation.committed:
+			continue
+		if not _due(_wave_started_at + event.warning_at + event.lead + GravityCurve.DURATION):
+			return
+	for rail in wave.rails:
+		var activation := activations.get(rail.attack_id) as Activation
+		if activation != null and activation.resolved and not activation.committed:
+			continue
+		if not _due(_wave_started_at + rail.ends_at()):
+			return
 	var cleared_index := wave_index
 	var cleared_wave := _encounter.waves[cleared_index]
 	wave_index += 1
@@ -333,6 +403,27 @@ func resolve_clear(terminal_destroyed := false) -> void:
 
 func _begin_wave() -> void:
 	var wave := _encounter.waves[wave_index]
+	activations.clear()
+	for spawn in wave.spawns:
+		if spawn.controlled_attack_id.is_empty():
+			continue
+		var activation := Activation.new()
+		activation.owner = spawn
+		for rail in wave.rails:
+			if rail.attack_id == spawn.controlled_attack_id:
+				activation.rail = rail
+				activation.start = _time + spawn.at_seconds + spawn.attack_at_seconds
+				activation.boundary = _time + rail.warning_at
+		for volley in wave.curves:
+			if volley.attack_id == spawn.controlled_attack_id:
+				activation.volley = volley
+				for escort in wave.spawns:
+					if escort.id == spawn.escort_id:
+						activation.escort_at = _time + escort.at_seconds
+						break
+				activation.start = _time + volley.warning_at
+				activation.boundary = activation.start + volley.lead
+		activations[spawn.controlled_attack_id] = activation
 	sequences.clear()
 	_next_curve = 0
 	warning_curve = null

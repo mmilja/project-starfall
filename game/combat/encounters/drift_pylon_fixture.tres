@@ -1,0 +1,76 @@
+[gd_resource type="Resource" script_class="CombatEncounter" format=3]
+
+[ext_resource type="Script" path="res://combat/encounters/combat_encounter.gd" id="combat_encounter"]
+[ext_resource type="Script" path="res://combat/encounters/wave_definition.gd" id="wave_definition"]
+[ext_resource type="Script" path="res://combat/encounters/wave_clear.gd" id="wave_clear"]
+[ext_resource type="Script" path="res://combat/encounters/enemy_definition.gd" id="enemy_definition"]
+[ext_resource type="Script" path="res://combat/encounters/flight_route.gd" id="flight_route"]
+[ext_resource type="Script" path="res://combat/encounters/spawn_event.gd" id="spawn_event"]
+[ext_resource type="Texture2D" path="res://art/enemies/relay.png" id="sprite"]
+
+[ext_resource type="Script" path="res://combat/encounters/curve_event.gd" id="attack_script"]
+
+[sub_resource type="Resource" id="attack"]
+script = ExtResource("attack_script")
+attack_id = &"drift_pylon_attack"
+warning_at = 0.5
+lead = 1.0
+emitter = &"escort"
+additional_mirrors = Array[bool]([true])
+
+[sub_resource type="Resource" id="clear"]
+script = ExtResource("wave_clear")
+id = &"clear"
+
+
+[sub_resource type="Resource" id="unit"]
+script = ExtResource("enemy_definition")
+id = &"unit"
+behavior = 10
+health = 12
+sprite = ExtResource("sprite")
+
+[sub_resource type="Resource" id="center"]
+script = ExtResource("flight_route")
+id = &"center"
+points = PackedVector2Array(360, 220)
+
+[sub_resource type="Resource" id="drift_pylon"]
+script = ExtResource("spawn_event")
+id = &"drift_pylon"
+enemy_id = &"unit"
+route_id = &"center"
+attack_at_seconds = 0.5
+controlled_attack_id = &"drift_pylon_attack"
+escort_id = &"escort"
+
+[sub_resource type="Resource" id="ordinary"]
+script = ExtResource("enemy_definition")
+id = &"ordinary"
+health = 10
+
+[sub_resource type="Resource" id="side"]
+script = ExtResource("flight_route")
+id = &"side"
+points = PackedVector2Array(216, 220)
+
+[sub_resource type="Resource" id="escort"]
+script = ExtResource("spawn_event")
+id = &"escort"
+enemy_id = &"ordinary"
+route_id = &"side"
+
+[sub_resource type="Resource" id="wave"]
+script = ExtResource("wave_definition")
+id = &"wave"
+curves = Array[ExtResource("attack_script")]([SubResource("attack")])
+clear_id = &"clear"
+spawns = Array[ExtResource("spawn_event")]([SubResource("drift_pylon"), SubResource("escort")])
+
+[resource]
+script = ExtResource("combat_encounter")
+id = &"drift_pylon_fixture"
+enemies = Array[ExtResource("enemy_definition")]([SubResource("unit"), SubResource("ordinary")])
+routes = Array[ExtResource("flight_route")]([SubResource("center"), SubResource("side")])
+clear_conditions = Array[ExtResource("wave_clear")]([SubResource("clear")])
+waves = Array[ExtResource("wave_definition")]([SubResource("wave")])

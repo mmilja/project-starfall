@@ -370,6 +370,7 @@ func _physics_process(delta: float) -> void:
 	else:
 		ProjectileStream.advance(_missiles, MISSILE_SPEED * delta, bounds, _hit_target.bind(MISSILE_DAMAGE))
 	ProjectileStream.advance(_reflected, BOLT_SPEED * delta, bounds, _hit_target.bind(REFLECT_DAMAGE * _shield.return_multiplier))
+	_waves.resolve_controllers()
 	_waves.resolve_specials()
 	for mine in _waves.mines:
 		if mine.active and maxf(ship_position.y, _previous_ship_position.y) >= mine.origin.y - Vanguard.CONTACT_RADIUS:
@@ -658,8 +659,12 @@ func _launch_due_bolts() -> void:
 		_heavy_launched = true
 
 
+signal assisted_curve_reflected(curve: GravityCurve, contact_age: float)
+
+
 func _launch_curve(curve: GravityCurve) -> void:
 	var bolt := HostileBolt.new(curve.position_at(0), Vector2.ZERO, BOLT_RADIUS, true)
+	bolt.linked_at = curve.launched_at
 	bolt.curve = curve
 	_bolts.append(bolt)
 
@@ -690,7 +695,7 @@ func _advance_bolts(delta: float, bounds: Rect2, ship_position: Vector2, sector_
 	for index in range(_bolts.size() - 1, -1, -1):
 		var bolt := _bolts[index]
 		var travel := minf(delta, maxf(0.0, run.elapsed_time - bolt.linked_at)) if bolt.linked_at >= 0.0 else delta
-		if travel == 0.0:
+		if travel == 0.0 or (bolt.curve != null and bolt.linked_at >= 0.0 and travel <= RunState.TIME_EPSILON):
 			continue
 		var next_position := bolt.position + bolt.velocity * travel
 		if bolt.curve != null:
@@ -709,6 +714,8 @@ func _advance_bolts(delta: float, bounds: Rect2, ship_position: Vector2, sector_
 						var contact_time := bolt.age + fraction * travel
 						contact = bolt.curve.position_at(contact_time)
 						incoming = bolt.curve.direction_at(contact_time)
+						if not bolt.curve.attack_id.is_empty():
+							assisted_curve_reflected.emit(bolt.curve, contact_time)
 					_successful_reflect = true
 					_reflected.append(ProjectileStream.Shot.new(contact, -incoming))
 				_bolts.remove_at(index)
@@ -847,6 +854,27 @@ func _draw() -> void:
 			draw_arc(at, 11, -PI / 2, TAU * (1.0 - pod.remaining / POD_DELAY) - PI / 2, 32, Color("#ffd481"), 3, true)
 			draw_line(at, at + pod.direction * 22, Color("#a5f1f1"), 3, true)
 	if _waves != null and run.lives > 0:
+		for activation in _waves.activations.values():
+			if not activation.charging:
+				continue
+			for guide in activation.guides:
+				guide.draw_warning(self)
+			var owner := _waves._member(activation.owner.id, run.elapsed_time)
+			if owner == null:
+				continue
+			var target: Vector2
+			if activation.rail != null:
+				target = Vector2((activation.rail.left + activation.rail.right) / 2, 24)
+			else:
+				var escort := _waves._member(activation.owner.escort_id, run.elapsed_time)
+				if escort == null:
+					continue
+				target = escort.position
+			for center: Vector2 in [owner.position, target]:
+				for side: int in [-1, 1]:
+					draw_line(center + Vector2(26 * side, -14), center + Vector2(26 * side, 14), Color.WHEAT, 3)
+					for y in [-10, 0, 10]:
+						draw_line(center + Vector2(26 * side, y), center + Vector2(32 * side, y - 5), Color.WHEAT, 3)
 		var rail := _waves.current_rail()
 		if rail != null:
 			rail.draw(self, get_viewport_rect().end.y, _waves.rail_active(rail))

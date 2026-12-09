@@ -1,5 +1,8 @@
 extends Resource
 
+## A nonempty ID designates a controller-owned attack.
+@export var attack_id: StringName
+
 @export var left := 0.0
 @export var right := 0.0
 @export var warning_at := 0.0
