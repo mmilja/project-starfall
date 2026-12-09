@@ -84,11 +84,19 @@ Build one optional mission around the wider field. **Derelict Belt** opens from 
 
 | Beat | Encounter idea |
 | --- | --- |
-| 1 · Graveyard Entry | Teach a marked debris passage with a visible gap and room to reposition. |
+| 1 · Graveyard Entry | Teach a marked debris passage with a visible gap and room to reposition. Once the passage clears, teach the jammer with one familiar Rook on its own. |
 | 2 · Salvage Wake | A **Grappler** sweeps a short tether between two anchored points. An exposed anchor gives players an early way to open the route. |
 | 3 · Broken Escort | A **Salvage Barge** sheds two visible escort pods in timed order. Show each release before the escort can fire. |
 | 4 · Belt Crossing | Combine one tether with one staggered escort entry, with a measured starter escape. |
 | 5 · Breaker Rig | A reclamation boss alternates an announced tether sweep with a core opening. Its exposed winch can be removed or preserved for salvage. |
+
+### Signal jamming and enemy intent
+
+Give every enemy that displays attack intent a consistent jammed presentation for later encounters. Teach each behavior with its normal overlay first. A ship with a visible jammer antenna can then suppress its own projected prediction, such as a future firing lane. The antenna silhouette and a small broken-signal icon explain why the overlay is missing; use a steady version with Reduced Flash. Start with one familiar Rook alone after the debris passage is clear. Its barrel charge remains visible before it shoots. The Rook is the teaching example, not the only eligible enemy.
+
+Keep the physical windup or other visible source cue for every jammed attack. Preserve essential danger boundaries, safe gaps, unblockable indicators and cues that explain whether an attack is still interruptible or already committed. This includes rails, mines, tether sweeps and boss attacks where a readable boundary is needed to dodge. If the projection is the only readable tell, keep it until an equivalent tell is verified. For each enemy, name what the jammer hides and what remains. Cues must work with sound off and without relying on color alone.
+
+Enable jamming per authored enemy in later encounters, not globally by level. Normal enemies in the same wave keep their overlays. Jamming changes presentation only: no faster shots, new hitboxes or shortened reaction windows. No targetable antenna or formation-wide jamming in this pass.
 
 ### Wave-ending replay pilot
 
