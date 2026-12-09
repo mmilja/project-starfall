@@ -8,6 +8,12 @@ The current game uses a 720 × 960 logical canvas, a 540 × 720 initial window, 
 
 ## Phase M — Options and game feel
 
+### What the player should experience
+
+- **Steering feels precise at the current speed.** When the player lets go or reverses on keyboard, the ship stops or changes direction without coasting. A small mouse correction near either edge moves the ship predictably, with no sudden jump or sideways aim. Compare the old and new steering in the same scene, on the same field, with the same gear. Keep the existing speed if the new path already feels tighter.
+- **The next safe move is readable in a crowded fight.** With sound muted in the busiest existing overlap, the player should see where the danger is and where the safe gap is while there is still time to move. The warning and gap take priority over particles, damage flashes, pickup notices and wave hints. If the scene is hard to read, quiet the competing visuals before making the warning brighter or louder. Check Standard and Low effects with Reduced Flash and Reduced Shake enabled as well as the default presentation.
+- **Changing an option never leaves the player guessing.** Options shows what is active, what still needs confirmation and what takes effect next sortie. If a display change fails, the player lands in a usable view with their readability settings intact. If they opened Options from Pause, combat stays paused until they choose Resume.
+
 ### Options layout
 
 Use the same Options screen from Title and Pause. Organize it as **Display**, **Playfield**, **Controls**, **Accessibility** and **Audio**. Each page has a clear focus order, a per-page Restore Defaults action and a return path that keeps focus on its opener. Show which changes are pending and whether they apply immediately or at the next launch. Use scrollable panels with readable labels at the smallest supported window.
