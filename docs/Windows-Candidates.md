@@ -12,9 +12,20 @@ Use this page to pick a build and see what it has actually proved. Update it whe
 | Automated | Windows verified the extracted build, original campaign and both shipped remixes, including fresh and migrated profiles, rewards, save recovery and presets. [Rendered remix evidence](https://github.com/mmilja/project-starfall/actions/runs/48165674526/artifacts/16219062935). |
 | Human playtests | Five exploratory sessions still unrecorded in the [I05 run sheet](prototype/I05/Run-sheet.md). Rendered cues do not establish that people noticed or understood them. |
 | Physical display and frame time | No verified reference-PC measurements recorded for this candidate. Follow the [I05 physical capture procedure](prototype/I05/Performance.md). Hosted CI is not evidence of physical display fit or a 60 FPS pass. |
-| Redistribution | Project-asset redistribution rights are still unconfirmed in the [H05 handoff](prototype/H05/Handoff.md#distribution-inventory). Technical verification and attribution do not settle this. |
+| Redistribution | Project-asset redistribution rights are still unconfirmed in the [H05 handoff](prototype/H05/Handoff.md#distribution-inventory). See the [shipped game-pack release check](#release-check-inventory-the-shipped-game-pack). Technical verification and attribution do not settle this. |
 
 GitHub reported the I05 artifact expires on **8 March 2027 at 21:29 UTC**. After expiry, rebuild from the listed source using the matching exporter and run verification again; record the new archive and digest rather than treating it as the original.
+
+## Release check: inventory the shipped game pack
+
+**Open.** Complete this check on the exact candidate proposed for public release. The [Windows export preset](../game/export_presets.cfg#L8-L10) currently selects all project resources. The [archive verifier](../tools/check_windows_candidate.py) checks the files in the outer ZIP; that inventory does not enumerate the resources inside `ProjectStarfall.pck`.
+
+1. Record the candidate source SHA, artifact ID, and inner ZIP SHA-256. Enumerate the contents of the actual `ProjectStarfall.pck` from that artifact, not just files referenced by public scenes. Retain the full list with the candidate evidence.
+2. Map each shipped art, audio, font, or other asset family to its source, creator or provider, redistribution permission or applicable terms, and required notice. Group files only if their source and terms match. Start with the [Orbital manifest](../assets/catalogs/orbital-defense/asset_manifest.json), [Dead Colony provenance](../game/art/dead_colony/PROVENANCE.md), [Crimson provenance](../game/art/crimson_nebula/PROVENANCE.md), [Vanguard kit notes](../game/art/vanguard/README.md), and [I05 credits](prototype/I05/Credits.txt). Prioritize later-sector and remix assets and imported style kits where the packaged credits are collective rather than file-specific.
+3. Reconcile project assets separately from Godot's packaged license and third-party notices. Mark unknown permissions as unresolved. Credits and a recorded source explain where something came from; they do not fill an empty permission entry. Confirm the result with the project owner before public distribution.
+4. Review unused or fixture-only assets exposed by the inventory. If anything is removed, replaced, or excluded from the export, rebuild and verify launch and affected screens, scenes, sounds and fixtures. Capture the new SHA, checksum, complete inventory and notice set. Leave the gate open until missing items are resolved or absent from the candidate.
+
+This check does not change the current playtest, polish PR, or implementation order.
 
 ## Other evidence, not replacements for the I05 candidate
 
