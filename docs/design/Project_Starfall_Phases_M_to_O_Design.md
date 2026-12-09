@@ -59,9 +59,15 @@ Use a steering and aiming fixture first, then test a representative ordinary wav
 - **Retry without friction.** Put Retry in focus on defeat and reuse the captured route, playfield and loadout. Require a fresh press after defeat: a held shot or button repeat must not launch or fire for the player.
 - **Show what changed and what was saved.** Put a short pickup confirmation beside the HUD when it takes effect, such as “Primary Tier 2” or “Shield refilled.” Don't imply an increase when already capped. On Results, label Pending, Saved and Already owned in text, not color alone. A failed write stays Pending and offers Save Retry; only a successful write shows Saved.
 
+### Wave endings
+
+Keep a little pressure on the player while a wave is still live. The last required enemy or hazard should still demand a choice: close in before a carrier fires, cross a lane while the gap is open, or let a committed hazard finish from a safe position. Keep a readable escape and allow brief breathing room once the wave ends. Pressure does not mean constant fire.
+
+When checking existing encounters, play the last few seconds at starter speed with keyboard and mouse. If all that remains is chasing a harmless enemy, use existing placement, movement or attack timing to make the final beat matter, or let the wave end when its existing objective is done. A hint explains a meaningful blocker; it does not fix a dull chase. The hint itself never changes wave-clear logic. Do not add a cleanup timer, new enemy behavior or another wave for this pass.
+
 ### In-context help
 
-- **Explain what is holding up a wave.** When only a required encounter condition remains, show a compact hint from the same state that gates the wave clear, such as “Required carrier still active” or “Mine still active.” Mark the relevant object or hazard only when doing so would not reveal a hidden encounter early. Clear the hint when the condition resolves or the player retries. Keep it subordinate to live warnings.
+- **Explain what is holding up a wave.** When a meaningful required encounter condition remains and the next action is unclear, show a compact hint from the same state that gates the wave clear, such as “Required carrier still active” or “Mine still active.” Mark the relevant object or hazard only when doing so would not reveal a hidden encounter early. Clear the hint when the condition resolves or the player retries. Keep it subordinate to live warnings.
 - **Show the player's bindings.** Briefings, Pause and tutorial prompts use the current keyboard or mouse bindings, not hardcoded defaults. Update the labels after remap, reset and relaunch. If an action is unbound, say so plainly instead of displaying an obsolete key.
 
 ### Accessibility and release evidence
