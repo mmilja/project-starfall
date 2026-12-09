@@ -14,6 +14,8 @@ extends Resource
 @export_range(0.0, 120.0, 0.05, "or_greater") var attack_interval_seconds := 0.0
 @export_range(0.0, 120.0, 0.05, "or_greater") var core_open_seconds := 0.0
 
+## ID of the assisted rail or curve event owned by this controller.
+@export var controlled_attack_id: StringName
 @export var escort_id: StringName
 @export var repair_fraction := 0.2
 @export var repair_range := 150.0

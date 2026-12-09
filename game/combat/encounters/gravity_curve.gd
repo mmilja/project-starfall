@@ -7,6 +7,12 @@ const CONTROL := Vector2(500, 534.8)
 const LANDING := Vector2(504, 849.6)
 const FIELD_WIDTH := 720.0
 
+var controller_id: StringName
+var attack_id: StringName
+var emitter_id: StringName
+var bolt_index := 0
+var launched_at := -1.0
+var origin := ORIGIN
 var mirrored: bool
 
 
@@ -16,7 +22,7 @@ func _init(reverse: bool) -> void:
 
 func position_at(seconds: float) -> Vector2:
 	var t := clampf(seconds / DURATION, 0.0, 1.0)
-	var point := ORIGIN.lerp(CONTROL, t).lerp(CONTROL.lerp(LANDING, t), t)
+	var point := origin.lerp(CONTROL, t).lerp(CONTROL.lerp(LANDING, t), t)
 	if mirrored:
 		point.x = FIELD_WIDTH - point.x
 	return point
@@ -24,7 +30,7 @@ func position_at(seconds: float) -> Vector2:
 
 func direction_at(seconds: float) -> Vector2:
 	var t := clampf(seconds / DURATION, 0.0, 1.0)
-	var direction := (CONTROL - ORIGIN).lerp(LANDING - CONTROL, t).normalized()
+	var direction := (CONTROL - origin).lerp(LANDING - CONTROL, t).normalized()
 	if mirrored:
 		direction.x = -direction.x
 	return direction

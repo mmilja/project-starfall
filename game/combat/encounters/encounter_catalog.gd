@@ -155,6 +155,7 @@ func _validate_wave(wave: Wave) -> void:
 				errors.append("Invalid starting damage for %s." % spawn.id)
 			_validate_behavior(spawn, enemy.behavior, spawns)
 
+	_validate_controllers(wave, spawns)
 	_validate_groups(wave, spawns, marked)
 	var clear := clears.get(wave.clear_id) as Clear
 	if clear == null:
@@ -250,3 +251,40 @@ func _validate_groups(wave: Wave, spawns: Dictionary, ambushes: Dictionary) -> v
 			var route := routes.get(spawn.route_id) as Route
 			if spawn.at_seconds > cue or (route != null and route.exits_on_completion and spawn.at_seconds + route.travel_seconds <= cue + group.lead + RunState.TIME_EPSILON):
 				errors.append("Conductor member '%s' misses its first turn." % id)
+
+
+func _validate_controllers(wave: Wave, spawns: Dictionary) -> void:
+	var attacks := {}
+	for events: Array in [wave.rails, wave.curves]:
+		for event in events:
+			if event == null or event.attack_id.is_empty():
+				continue
+			if attacks.has(event.attack_id):
+				errors.append("Duplicate attack '%s' in wave '%s'." % [event.attack_id, wave.id])
+			attacks[event.attack_id] = event
+	var owners := {}
+	for spawn: Spawn in spawns.values():
+		var definition := enemies.get(spawn.enemy_id) as Enemy
+		if definition == null:
+			continue
+		var id := spawn.controlled_attack_id
+		var attack: Resource = attacks.get(id)
+		match definition.behavior:
+			Enemy.Behavior.RAIL_TENDER:
+				if not attack is Wave.Rail or not _valid_time(spawn.attack_at_seconds) or spawn.at_seconds + spawn.attack_at_seconds >= attack.warning_at:
+					errors.append("Tender '%s' needs a switch and a positive charge window." % spawn.id)
+			Enemy.Behavior.DRIFT_PYLON:
+				var escort := spawns.get(spawn.escort_id) as Spawn
+				var target: Enemy = enemies.get(escort.enemy_id) if escort != null else null
+				if not attack is Wave.CurveEvent or attack.emitter != spawn.escort_id or target == null or target.behavior not in [Enemy.Behavior.ROOK, Enemy.Behavior.TARGET] or maxf(spawn.at_seconds, escort.at_seconds) > attack.warning_at:
+					errors.append("Pylon '%s' needs an assisted curve and its tagged escort." % spawn.id)
+			_:
+				if not id.is_empty():
+					errors.append("Spawn '%s' cannot control an attack." % spawn.id)
+				continue
+		if owners.has(id):
+			errors.append("Duplicate controller for attack '%s'." % id)
+		owners[id] = spawn
+	for id in attacks:
+		if not owners.has(id):
+			errors.append("Attack '%s' needs an owner." % id)
