@@ -51,7 +51,7 @@ Use the existing Flat path for live campaign and remix sorties on both fields. T
 | Campaign and records | Both playfields use normal progression and equipment unlock rules. Preserve existing route scores as Classic records and track Wide personal bests per route. Store the field in the captured result and label it in the briefing and Results. |
 | Rollout | Classic is the initial default and upgrade fallback. Offer Wide on routes with recorded validation. The release target is coverage of the full campaign and all shipped remixes. |
 
-Use a steering and aiming fixture first, then test a representative ordinary wave, a heavy lane overlap and a boss with edge openings. Compare keyboard and mouse at the center and both flanks on each field. In the full validation pass, test both field profiles with starter gear and add rendered checks for the densest wave and terminal warnings.
+Use a steering and aiming fixture first, then test a representative ordinary wave, a heavy lane overlap and a boss with edge openings. Compare keyboard and mouse at the center and both flanks on each field. In the full validation pass, test both field profiles with starter gear and add rendered checks for the densest wave and terminal warnings. Rerun the six Phase L mastery routes on Classic after the steering change; also verify mastery on each Wide remix before offering that layout.
 
 ### Combat feedback and retry
 
@@ -92,7 +92,7 @@ Build one optional mission around the wider field. **Derelict Belt** opens from 
 
 ### Signal jamming and enemy intent
 
-Give every enemy that displays attack intent a consistent jammed presentation for later encounters. Teach each behavior with its normal overlay first. A ship with a visible jammer antenna can then suppress its own projected prediction, such as a future firing lane. The antenna silhouette and a small broken-signal icon explain why the overlay is missing; use a steady version with Reduced Flash. Start with one familiar Rook alone after the debris passage is clear. Its barrel charge remains visible before it shoots. The Rook is the teaching example, not the only eligible enemy.
+Give every enemy that displays attack intent a consistent jammed presentation for later encounters. Teach each behavior with its normal overlay first. A ship with a visible jammer antenna can then suppress its own projected prediction, such as a future firing lane. The antenna silhouette and a small broken-signal icon explain why the overlay is missing; use a steady version with Reduced Flash. Start with one familiar Rook alone after the debris passage is clear. Its barrel charge remains visible before it shoots. The Rook is the teaching example, not the only eligible enemy. Review the cue inventory and the standard-versus-jammed Rook before broadening fixture coverage.
 
 Keep the physical windup or other visible source cue for every jammed attack. Preserve essential danger boundaries, safe gaps, unblockable indicators and cues that explain whether an attack is still interruptible or already committed. This includes rails, mines, tether sweeps and boss attacks where a readable boundary is needed to dodge. If the projection is the only readable tell, keep it until an equivalent tell is verified. For each enemy, name what the jammer hides and what remains. Cues must work with sound off and without relying on color alone.
 
@@ -100,7 +100,7 @@ Enable jamming per authored enemy in later encounters, not globally by level. No
 
 ### Wave-ending replay pilot
 
-Start with Belt Crossing, where a tether and escort overlap. Use an internal fixture or repeatable scripted inputs to recreate three endings: the least threatening required enemy is last, the main threat dies early, and a required enemy survives with a committed hazard still active. Compare starter gear with one existing loadout that changes kill order. These are test scenarios, not a player-facing mode.
+Start with Belt Crossing, where a tether and escort overlap. Use an internal fixture or repeatable scripted inputs to recreate three endings: the least threatening required enemy is last, the main threat dies early, and a required enemy survives with a committed hazard still active. Compare starter gear with one existing loadout that changes kill order. Run the first comparisons without jamming to isolate pacing. Then repeat one matched ending with jamming to see whether the remaining threat is still understood. These are test scenarios, not a player-facing mode.
 
 Record which enemy or hazard still blocks the wave clear, how long it has been the only blocker, and whether it or a remaining hazard can still threaten the ship. Flag extended stretches where there is nothing to do but wait or chase. A brief lull is fine; a flag is a prompt to inspect the ending, not an automatic failure or proof that a wave is boring.
 
@@ -122,7 +122,7 @@ Show the key outcome at Results and give a direct route to retry or compare the 
 
 ### Bullet Hell shield comparison
 
-Alongside the three loadout trials, propose an optional, short survival challenge using existing projectile patterns. Start with one authored sequence, roughly a minute: teach the gaps separately, combine two familiar patterns, then give the player a short recovery beat. A starter ship must be able to finish without a shield on keyboard and mouse. Keep the existing warning and reduced-effects rules; dense fire should reward reading gaps, not guessing where a hit came from.
+Alongside the three loadout trials, propose an optional, short survival challenge using existing projectile patterns. Start with one authored sequence, roughly a minute: teach the gaps separately, combine two familiar patterns with one announced change in the safe gap from left to right, then give the player a short recovery beat. A starter ship must be able to finish without a shield on keyboard and mouse. Keep the existing warning and reduced-effects rules; dense fire should reward reading gaps, not guessing where a hit came from.
 
 Use a fixed loaner and repeat the same authored pattern, starting position and playfield. Start with Classic; check Wide separately before offering it. Compare three trial-only rules:
 
@@ -132,6 +132,6 @@ Use a fixed loaner and repeat the same authored pattern, starting position and p
 | **One hit** | The first valid absorption or reflect spends the charge. The shield visibly breaks and does not recharge during the wave. A successful reflect still returns the shot. |
 | **None** | No shield or reflect. Survive through positioning and dodging. |
 
-Label the rule before launch and on Results. Retry repeats the same setup; a separate comparison choice changes only the shield rule. Keep pattern order fixed and vary which shield rule testers try first so practice does not favor the last one. Compare survival time, contacts, shield saves, deliberate reflects and whether players rely on moving or waiting for the shield. Use scripted runs to verify fairness and consistent behavior; judge fun and dependence in human play.
+Label the rule before launch and on Results. Retry repeats the same setup; a separate comparison choice changes only the shield rule. Keep pattern order fixed and vary which shield rule testers try first so practice does not favor the last one. Keep the emitters on the same schedule even if a shot is reflected; the reflect still resolves, but it does not shorten the comparison barrage. Record survival time, contacts, shield saves and deliberate reflects. At the crossing, distinguish reaching the next gap in time, spending the shield after moving late, and tanking the hit without crossing. Leave optional score pickups and flipped or jammed finales for separate follow-up tests, one at a time. Use scripted runs to verify fairness and consistent behavior; judge fun and dependence in human play.
 
 If no shield feels better but a few moments would benefit from a recovery choice, compare it against one visible shield pickup at a fixed spot and time. Test whether reaching it is an interesting risk before considering random drops. Do not mix the pickup into the first comparison. Do not change the campaign shield or its fittings, progression, or reflect objectives. Decide after the comparison whether a public Bullet Hell trial is worth shipping and which one shield rule it should use.
