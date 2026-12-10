@@ -178,7 +178,7 @@ Use existing PRs and fixtures. In J02 and K02, record each paired answer from th
 3. Package and launch the SHA-stamped Windows build from a clean directory and an earlier profile. Capture the densest new visual combination with full and reduced effects and compare performance with the previous reference-PC baseline.
 4. Review the measured objective completion and replay outcomes. Tune specific windows, wording or visibility if needed. Re-run the affected acceptance routes on any rebuilt candidate and tie the final notes to its SHA.
 
-**Phase exit.** Each remix has one optional, starter-achievable mastery objective. Original progression and bests, all six remix records, liveries and presets survive relaunch and migration on the exact candidate. The existing replay measures show where to focus the next update.
+**Phase exit.** Each remix has one optional, starter-achievable mastery objective. Original progression and bests, all six remix records, liveries and presets survive relaunch and migration on the exact candidate. Use measured replay results to focus the next update when sessions are available. Otherwise record that evidence as open.
 
 ## Integration records to retain
 
