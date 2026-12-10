@@ -14,6 +14,10 @@ This plan expands the fourteen PRs in the Phases J–L roadmap. Phase J follows 
 
 Keep unfinished encounter routes available through the team’s internal fixtures. J05 and K05 open their respective remixes through the normal Sector Select flow. Preserve original-sector clear and best score records. Use the same authored warnings and damage state in fixed-step tests and rendered builds. Test fresh and upgraded profiles in isolated save locations. Attach the exact SHA, focused regression results and suitable rendered captures to each PR. Use live playtests for cue comprehension, build choices and run pacing.
 
+### Choice evidence carried forward
+
+Use existing PRs and fixtures. In J02 and K02, record each paired answer from the same route, wave-entry position, starter loadout and input. Record the decision, the warning and safe response, the exact source and event or opening ID, and what held the wave open at the end and for how long. If the remaining condition is a harmless chase, review the existing placement, movement, timing or clear rule in the same authored scope. Don’t hide the problem behind a hint or add another wave. Carry this evidence to L01 for mastery and M04 for steering and layout comparisons.
+
 ## Phase J — Control the hazard
 
 ### J01 — Rail Tender and Drift Pylon
@@ -135,11 +139,11 @@ Keep unfinished encounter routes available through the team’s internal fixture
 
 | Route and objective | Event to prove |
 | --- | --- |
-| Dead Colony · Disarmed | The designated Tender’s extra rail pulse was stopped before the locked warning. |
+| Dead Colony · Disarmed | The designated Tender’s extra rail pulse was canceled before simulation committed it. A disabling hit resolved before commitment on that same step counts; a hit after commitment does not, even if the warning is not yet visible. |
 | Crimson Nebula · Clean Approach | The designated Mender was defeated before its first repair resolves. Removing the escort alone, or defeating the Mender after a no-op repair resolution, does not count. |
 | The Hive · Clear Floor | The player defused the designated mine before it armed. Preventing deployment or waiting for the mine to expire does not count. |
 | Event Horizon · Return Path | The player successfully reflected one designated curved shot. |
-| Orbital Defense · Cut the Signal | The wave-three Courier was stopped before the signal resolved. |
+| Orbital Defense · Cut the Signal | The designated wave-three Courier was stopped before the call resolved. A lethal hit processed before the signal on the same step counts; one after a completed call does not. |
 | Final Armada · Clear Passage | The designated guard took player body damage in two separate authored opening windows. |
 
 **Merge checks.** Prove all six event sources through actual simulation. Include same-step cancel and release cases, unrelated targets, duplicate events, two hits in one guard opening, defeat, abandonment and retry. Record the route, wave, source and event or opening ID for each qualifying action and a near miss. Start the Phase I checks with Crimson’s Repair Beacon Mender (`beacon_mender`) and the Hive’s Sporefield Mine Layer (`spore`) as candidates; pin the actual sources only after verifying starter access and the exact simulation events. Confirm a missed objective still banks the standard victory, and a failed victory write can publish the original completion once on retry.
@@ -170,7 +174,7 @@ Keep unfinished encounter routes available through the team’s internal fixture
 **Depends on** L03. **Code touchpoints** campaign and remix smoke scripts, the Windows package workflow, exact-build verifier and playtest run sheet.
 
 1. Run a fresh objective attempt after its original clear, a fully unlocked migrated profile, a failed objective-victory write, and a replay through a previously banked objective. Check the original campaign finish and all six independent remix records.
-2. Use the existing five-player exploratory format. Record whether each participant notices the optional goal, understands its threat cue, chooses a different module or preset, and tries another remix. Retain the capture and exact setup when a target is ambiguous.
+2. When human sessions are available, use the existing five-player exploratory format. Keep any missing observations open without blocking implementation merges. Record whether each participant notices the optional goal, understands its threat cue, chooses a different module or preset, and tries another remix. Retain the capture and exact setup when a target is ambiguous.
 3. Package and launch the SHA-stamped Windows build from a clean directory and an earlier profile. Capture the densest new visual combination with full and reduced effects and compare performance with the previous reference-PC baseline.
 4. Review the measured objective completion and replay outcomes. Tune specific windows, wording or visibility if needed. Re-run the affected acceptance routes on any rebuilt candidate and tie the final notes to its SHA.
 
