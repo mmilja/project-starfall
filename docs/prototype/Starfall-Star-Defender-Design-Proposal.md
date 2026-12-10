@@ -210,7 +210,7 @@ Record whether the player crossed early, moved late and used the charge, or did 
 
 - **Sidegrades choose the job. Tiers develop it for the current sortie.** Each selectable primary and secondary would get a real Tier 1–10 behavior profile in regular play. Further author Tier 11–15 only for weapons and challenges actually offered at that power. Every rung should change something visible or felt: projectile shape, count, angle, spacing, cadence, range, guidance, or a timed effect. Damage may change with it, but a damage-only rung does not meet the goal. The best Spreader is still a Spreader, not a beam. Utilities and campaign shield fittings do not get a parallel ladder by default.
 - **Start with one temporary rank for both weapon slots.** A promotion selects each equipped weapon’s own behavior profile; secondary capacity, charge use and refills are separate. A promotion is not a free missile. Try independent ranks only if the shared system makes one slot an afterthought. Rank resets on Retry and a fresh sortie; owned equipment, records, cosmetics and presets persist unchanged. No permanent grind-to-power or credit shop is part of this proposal.
-- **One real damaging hit costs one tier**, clamped at Tier 1, using the existing accepted life-loss event as the first prototype boundary. Blocked, reflected or ignored contacts do not count. A single overlap or invulnerability window cannot charge twice. Shots already emitted retain their original profile. When a hit and a promotion coincide, count base credit once, suppress an optional clean award invalidated by that hit, and resolve the one loss before presenting the final tier. Do not silently reset the weapon, drain its other resources, or restore the lost tier by resetting a checkpoint.
+- **One real damaging hit costs one tier**, clamped at Tier 1 in the base comparison, using the existing accepted life-loss event as the first prototype boundary. The [protected-floor variant](#9-protected-weapon-floor-and-fragile-power) separately tests raising that clamp at earned milestones. Blocked, reflected or ignored contacts do not count. A single overlap or invulnerability window cannot charge twice. Shots already emitted retain their original profile. When a hit and a promotion coincide, count base credit once, suppress an optional clean award invalidated by that hit, and resolve the one loss before presenting the final tier. Do not silently reset the weapon, drain its other resources, or restore the lost tier by resetting a checkpoint.
 - **Show the next change, not a tree to memorize.** Show current tier and one brief message about the new behavior, for example “Tier 9: quicker opening burst.” Downgrades show the actual new tier. Keep it readable without audio or flashes and below essential attack warnings. Compare adjacent rungs using the same weapon and firing input; the effect should not rely on new particle noise.
 
 ### Make regular power attainable and expert power earned
@@ -252,3 +252,66 @@ Each cell describes the behavior added or revised at that rung, not a final DPS 
 3. **Prove the upside before adding expert content.** Human sessions should tell us whether late regular upgrades feel like praise for good play, whether losing one tier is motivating rather than crushing, and what players first notice about their chosen weapon. If the regular ladder is worthwhile, separately decide whether an expert 11–15 challenge should exist. Keep the existing Phase O shield trial on its fixed shared power and patterns so it can still isolate shield differences.
 
 **Review choices:** approve only a comparison, approve a bounded regular pilot, or defer. Tier 15 is a ceiling to explore, not approval of a new mode; Tier 30 is not the plan.
+
+## 9. Protected weapon floor and fragile power
+
+**Decision draft for after the initial designs.** Try this only as a later decision within the weapon-progression proposal. Neither the current three-tier game nor the Phase O shield comparison changes. This is not a permanent progression tree, a checkpoint system, or permission to add a miniboss or start implementation.
+
+### The two kinds of progress
+
+**Clearing a milestone raises what you cannot lose. Strong play builds what you can keep.** A player who struggles still earns a stronger baseline for reaching the next part of the sortie. A player who avoids damage benefits from using better firing profiles earlier and holding them for longer. Neither player receives different enemies, more health, or hidden difficulty scaling as a consequence.
+
+| State | Start | How it changes | What it controls |
+| --- | --- | --- | --- |
+| Protected floor | 1 | Increases to a specific authored value when an eligible required encounter is fully cleared. Does not decrease during the sortie. | Lowest weapon tier after damage. |
+| Effective tier | 1 | Ordinary upgrade credit raises it by one, up to the regular cap. An accepted damaging hit removes one tier if above the floor. If a new floor exceeds current tier, effective tier rises to match it. | Selects the primary and secondary firing profiles for future shots. |
+| Fragile headroom | 0 | Always effective tier minus floor. It is not a second inventory or an extra grant. | Indicates how much power can be lost one step at a time. |
+
+Use **one gameplay tier plus a floor**, not “floor + a second independently earned level.” Raising the floor to 2 while already firing at 4 keeps the weapon at 4: one step that used to be fragile is now protected. Raising it from 1 to 2 while firing at 1 *does* get the player a stronger weapon immediately. This distinction prevents a clean run getting extra power from every floor milestone on top of the conventional upgrade budget.
+
+| Example | Floor | Effective tier | Why |
+| --- | ---: | ---: | --- |
+| Begin the run, then take a hit at starter power | 1 | 1 | The life cost still applies; no rank below starter. |
+| Clear the first required milestone while at starter power | 2 | 2 | Protected progression raises the usable floor. The next wave begins at least at 2. |
+| Take a normal weapon pickup, then take one hit | 2 | 3 → 2 | The one fragile step is what the player risks. |
+| Clean route is already at 4 when the first milestone clears | 1 → 2 | 4 | Same firing profile, now more of it is protected. |
+| Take repeated hits at the protected floor | 2 | 2 | Lives can still run out; protection is not armor or an extra life. |
+| Earn the next protected milestone while firing at 2 | 3 | 3 | The lower-power route keeps evolving by clearing. |
+| Retry or start a new sortie | 1 | 1 | Temporary floor and headroom reset; equipment, records and permanent unlocks retain existing rules. |
+
+### Make the protected upgrade a clear reward
+
+Attach a milestone to an existing required wave or miniboss clear, not a particular kill animation, a random drop, an optional salvage choice, or the pickup itself. The first proposed sample is a visible reward after **Bastion Lane** in Orbital Defense. It can look like a miniboss drop, but is credited on the completed wave rather than requiring the player to chase it during transition. A player must not miss the safety floor because a pickup drifted offscreen. Credit once for the authored route and wave on the current run. If a clear includes an active required hazard or pending enemy, wait for the real clear. A terminal defeat or abandonment does not grant a milestone.
+
+Start with these **candidates for one representative route**, not a blanket map for every sector:
+
+| Point in Orbital Defense | Candidate floor | Purpose |
+| --- | ---: | --- |
+| Fresh launch through the opening lessons | 1 | Let the player learn the starter shot before protecting a higher pattern. |
+| Wave 5, Bastion Lane, after the verified clear; effective by Wave 6 | 2 | First visible example of clearing a threat making some power permanent for the rest of the run. |
+| Wave 7, Center Flanks, after clear | 3 | Keep a player who lost power early from spending the whole middle section at the starter tier. |
+| Wave 9, Offset Passes, after clear and before Iron Warden | 4 | Preserve a modest safety net, not automatic boss-ready power. |
+
+[Orbital Defense wave order and clear conditions](https://github.com/mmilja/project-starfall/blob/bd162ff47951da90cfb6b49a8efae86cb0167e2d/game/combat/encounters/opening_waves.tres)
+
+Use absolute floor targets rather than incrementing whenever an event fires; duplicate events are harmless and later targets can be checked in review. Shorter routes may need fewer milestones. Place them where the player has completed a real lesson or threat, not after a fixed elapsed time. The 1 → 2 → 3 → 4 ladder is intentionally below the **Tier 8 tuning reference and Tier 10 regular cap**. A floor-4 player needs a demonstrated path to regain 6–7 before or during a readable recovery opportunity, or an alternate safe boss clear at lower power. If the example cannot provide that without padding or a grind, move or change a recovery opportunity or retune the boss. Do not silently jump the entire audience to 8. An expert extension above 10 would still be earned separately; the regular floor may not grant Tier 11.
+
+**Keep the opportunity budget honest.** In the first comparison, leave the same ordinary upgrade opportunities at the same places and timings as the no-floor reference. A floor milestone is not another guaranteed +1 for a player already above the new floor. When an ordinary pickup is nearby, distinguish the two rewards and measure whether their timing causes the cap to arrive too soon. Keep the existing cap/score behavior unless separately reviewed. Do not add recovery spawns simply because the new system allows them.
+
+### Ordering, feedback and edge cases
+
+1. **Resolve damage and eligible ordinary credit once** using the shared tier proposal’s order. Loss is at most one for an accepted hit and clamps to the pre-clear floor. Ignore absorbed, reflected or invulnerable contacts for weapon loss. A simultaneous invalidated clean award remains invalidated.
+2. **Finish the clear**, then, if the player is still alive and the milestone is newly eligible, apply the floor: use the maximum of old and authored floor, then the maximum of that floor and the resolved firing tier. If a player at Tier 2 on floor 1 takes a hit and clears the first milestone in that same step, the accepted hit still costs a life, but the next wave begins at floor and tier 2. A fatal hit gets no protected advancement. Do not delete fired player shots, skip an active committed hazard, spend a secondary charge, or cancel an enemy attack to make the achievement look clean.
+3. **Present the result once.** At the clear, show “Weapon floor raised to 2.” If effective tier also changed, identify the new fire behavior, for example “Tier 2: follow-up shot.” If already higher, say “Tier 4 unchanged; 2 protected.” On a hit, show “Tier 4 → 3” or “Tier 2 protected.” Keep the floor and effective tier legible with text or shapes, not color alone. Do not interrupt a new wave, cover the safe edge, or hide incoming warnings even with audio off and low effects.
+4. **Preserve boundaries.** Pause, focus loss and its return, and reopening Options do not change either value. Normal wave and boss handoffs retain floor/tier; a fresh Retry or new sortie does not. Replaying a frame cannot issue a second opportunity. Save retries only bank the existing result and never replay temporary progression. Existing salvage awards, route clears and mastery checks retain their own rules. A floor does not become an accessibility toggle or a difficulty-scaled secret bonus.
+
+### What would justify keeping it
+
+If later approved, compare **the same proposed Tier 1–10 ladder with floor always 1** versus **that ladder with authored floors**, using identical setups and ordinary credits. The current three-tier game remains a separate baseline. Start with two existing primaries, Pulse and Spreader; test a secondary only to verify charge and firing snapshots. Report protected power separately from lives lost and actual recovery.
+
+- **Clean route:** compare rank at the same milestones, time at cap and finale pacing. A clean run should see no bonus tier from a floor below its current tier and should still have a reason to dodge or secure optional safe upgrades.
+- **Struggling but alive:** take one early hit, one after the first milestone, and a late hit. Check the floor grants a visible net improvement, protects the next firing pattern, and leaves a credible regain path. Repeat keyboard and mouse, reduced effects, and at least one route where a normal pickup is missed.
+- **Boundary cases:** duplicate clear, ordinary pickup plus hit plus milestone, fatal hit on milestone, capped tier, hit while already on floor, pause/Retry, ordinary carry through the boss, and shield/reflect contacts. Check that clearing a required carrier or earning existing salvage still behaves the same.
+- **Human review:** ask whether a player can explain the two numbers unaided, whether a hit feels worth avoiding when already at the floor, and whether a late bad stretch feels recoverable. Compare the number of openings needed and the quality of choices at the finale, not just survival. Don't claim a fun or fairness win from scripts alone.
+
+**Keep only if** struggling runs retain more useful forward progress without flattening the benefit of a clean run, and the player understands which upgrades are safe. Prefer the lowest useful floor schedule. If protection makes dodging feel optional, or prompts a useless two-number HUD, trim the milestones or simplify presentation before adding a harder penalty. The later decision is whether to authorize one isolated comparison and which milestones it includes.
