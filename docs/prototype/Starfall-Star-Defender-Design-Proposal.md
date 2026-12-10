@@ -1,8 +1,8 @@
-# Star Defender Lessons for Starfall
+# Shooter Design Lessons for Starfall
 
 **Decision draft · 10 December 2026 · Not approved for implementation**
 
-This proposal compares the four numbered Star Defender games and turns the useful differences into three small Starfall experiments. It does not amend the current implementation plans, add a phase or PR, or authorize a build. Phase O remains the roadmap endpoint. The original campaign shield, authored warning rules, existing rewards, and planned N and O comparisons stay as they are.
+This proposal compares the four numbered Star Defender games, Strayfire on Windows, and Retro Force on PlayStation. It turns their useful differences into three small Starfall experiments. It does not amend the current implementation plans, add a phase or PR, or authorize a build. Phase O remains the roadmap endpoint. The original campaign shield, authored warning rules, existing rewards, and planned N and O comparisons stay as they are.
 
 **Recommendation for the next review:** consider the Dead Colony timing comparison first. Consider escort withdrawal only if the baseline confirms a meaningful cleanup problem. Run the weapon comparison on the current Hive Remix before proposing any tuning.
 
@@ -12,7 +12,7 @@ This proposal compares the four numbered Star Defender games and turns the usefu
 | B. Split Brood | Does stopping a linked volley end the threat, or just start cleanup? | Let the defeated coordinator’s eligible escorts visibly withdraw in this one encounter. |
 | C. Cut the Link | Does a different primary weapon make a different sensible decision attractive? | Compare three existing primary choices on the same wave before changing anything. |
 
-## 1. What changed across Star Defender
+## 1. Shooter comparisons
 
 The best-supported comparison is between Awem’s four numbered games and named editions. PC footage and screenshots show a particular build; later Mac and mobile versions are useful corroboration, not a basis for a universal removal claim. Awem’s [studio retrospective](https://awem.com/en/history) identifies 2 as its breakthrough. It does not say why individual mechanics were added or cut. The judgments below are design readings, not inferred developer testimony or proof that later games were more fun for every player.
 
@@ -49,6 +49,34 @@ Four puts unusual attack behavior up front and advertises a partly refreshed ars
 - **What likely adds value:** a new pattern that changes the safe space or a weapon that changes how the player uses a formation. Recognizable carry-overs reduce how much the player has to relearn.
 - **Where value can be lost:** replacing a distinctive tool with one that does the same job from the same position is novelty without depth. Replacing a broad rescue tool with a more positional one could improve decision-making but also reduce recovery from a bad setup. Do not call either trade good without comparing actual placement, use and counterplay.
 - **Keep for Starfall:** protect the clearest option for each job. Avoid copying an arsenal or assuming a new hazard is valuable because its animation or name is different.
+
+### Strayfire: defense as an active decision
+
+**Reference:** Gradient Studios’ Windows shooter, released in 2002. Kurt Miller’s December 2001 beta announcement is a development reference, not the release build. The contemporary Japanese PC demo report describes the original vertical shooter’s recovery and shield behavior, including the dedicated shield control and score attack. [Developer’s beta note](https://www.flipcode.com/archives/12-14-2001.shtml) · [Contemporary v1.0 hands-on](https://www.4gamer.net/patch/demo/data/strayfire.html) · [Recorded Windows gameplay](https://www.youtube.com/watch?v=Aeyrhr3U5qs)
+
+- **What works:** Shield use trades a reserve that recovers when not in use for an immediate advantage. It deals with incoming fire and can turn dangerous proximity into an offensive opportunity through contact. The player can prepare for a dangerous beat, spend the reserve deliberately, then make room to recover. Some sections demand obstacle navigation, not just better aim. That is meaningful variety using the existing controls. The compact campaign and separate score attack give a player reasons to revisit familiar material without assuming more stages are the only answer. [Contemporary demo report](https://www.4gamer.net/patch/demo/data/strayfire.html) · [Hands-on account of obstacles and campaign size](https://homeoftheunderdogs.net/game.php?id=3483)
+- **What I would not borrow:** The contemporary tester found the ship hard to thread through tight spaces and described situations where timing the shield mattered because dodging alone was not a reliable answer. That can suit a game that teaches shield timing. It would be a bad fit for a Starfall run or comparison that promises a viable no-shield route. A shield that permits contact attacks can also turn a deliberate risk into the fastest routine answer if the reserve is too generous. That second point is a Starfall design risk, not a measured flaw in Strayfire. Preserve readable player contact geometry and avoid letting bright hit or shield effects obscure the next escape. [Contemporary demo report](https://www.4gamer.net/patch/demo/data/strayfire.html)
+- **What to transfer:** Give defense a clear opportunity cost rather than importing shield ramming, regenerating hull health or unavoidable attacks. Starfall already has absorption, timed reflection and deliberate dodge routes. In the existing Phase O comparison, distinguish choosing a gap early, spending the shield to cover a late move, and taking a hit without moving. A deliberate reflect can have value without bypassing the pattern or collapsing the no-shield route. Read Gate Rim and Anchor Bridge as useful navigation-first equivalents; neither needs a new obstacle mechanic. Existing shield rules and the trial variants stay unchanged.
+- **Production lesson:** In his postmortem, Miller credits practical authoring tools and building against representative hardware. He also says hard-coding encounter logic made enemy, weapon and sequence changes harder than they needed to be. Favor Starfall’s existing authored encounter data for one-wave experiments. This is a reason to use the current tools well, not to commission an editor, scripting layer or broad rewrite. [Developer postmortem](https://flipcode.com/archives/Strayfire_Writing_A_Simple_Game.shtml)
+
+### Retro Force: give each stage a different positional problem
+
+**Reference:** Psygnosis’ original European PlayStation release, March 1999. The box advertises four selectable pilots and varied settings. The published review documents vertical sections, camera shifts, switchable laser and bomb options, and altitude changes that let the player attack ground targets in different ways. The November 1998 demo differs in level layout from retail and is not the reference for the shipped routes. [Retail packaging and controls](https://psxdatacenter.com/games/P/R/SLES-01661.html) · [Hands-on PlayStation review](https://www.maniac.de/tests/retro-force-im-klassik-test-ps/) · [Recorded retail campaign](https://www.youtube.com/watch?v=_fTzHpXWFWI) · [Demo build notes](https://hiddenpalace.org/Retro_Force_(Nov_12,_1998_demo))
+
+- **What works:** Air and ground targets make target access part of the decision. At times the player can use altitude or the type of fire to engage a ground target, rather than shooting every enemy from the same comfortable position. Changing terrain, target planes and transforming bosses can make a level feel distinct when they actually change where the player wants to be or which target matters. The useful idea is changing the reach of a shot, not necessarily introducing a third axis. [Hands-on PlayStation review](https://www.maniac.de/tests/retro-force-im-klassik-test-ps/)
+- **What I would not borrow:** Moving or zooming the camera makes the action look different, but may also shift the view right when the player needs to judge a gap. Additional controls for altitude, weapon range and fire type are only valuable if the payoff is visible. Four named pilots establish personality, but the available materials do not settle how large their mechanical differences are. I would not count a choice of ship as gameplay variety unless it changes a sensible response. Those are design judgments for Starfall, not universal claims about Retro Force’s reception. [Retail presentation and controls](https://psxdatacenter.com/games/P/R/SLES-01661.html) · [Hands-on PlayStation review](https://www.maniac.de/tests/retro-force-im-klassik-test-ps/)
+- **What to transfer:** Keep a stable camera, explicit collision lanes and Flat steering. Use existing target placements and opening windows to create the same kind of positional decision. Furnace Approach should move you toward a known gap while the Wraith gives you a reason to pick a side. Cut the Link should give a wide fan and a precise beam different good places to stand, without requiring an altitude control. On bosses, treat the Veil Frigate as the useful analogue: disabling a part can change the next beat, rather than just changing the sprite or making the same clock quieter. Do not copy camera mode shifts, new pilot kits or collectible systems.
+
+### What these references change in the review
+
+| Reference | Ask this about the existing Starfall candidates | Resist this shortcut |
+| --- | --- | --- |
+| Star Defender 2 | Do successive waves ask for different actions even with starter gear? | More waves or bigger formations with the same answer. |
+| Star Defender 3 | Does changing a primary change target order or positioning? | A larger catalog of replacements that all win the same way. |
+| Strayfire | Does defensive timing reward a deliberate choice without making a dodge impossible? | Mandatory shield use, automatic contact damage or effects that hide the route. |
+| Retro Force | Does the next setup change which target is reachable or which position is safe? | Camera movement or a new control layer that only makes the same fight harder to read. |
+
+These references sharpen how to evaluate the three candidates below. They do not add a candidate or change the current Phase N/O scope, the wave-variant parking decision, or implementation order.
 
 ## 2. Starfall baseline and design rules
 
