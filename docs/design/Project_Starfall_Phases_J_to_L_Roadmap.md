@@ -14,6 +14,12 @@ Phase I introduces the Crimson Nebula and Hive remixes, three sidegrades, two Va
 
 Use the Phase I route, profile and fitting contracts. Each remix is unlocked by its original sector’s banked clear. Campaign progression and best scores stay attached to their original routes. Every remix and mastery objective has a documented starter loadout solution. The remixes use three focused waves and a reused boss. Keep module rewards deterministic and bank them through the existing victory transaction. Use J and K playtests to choose objective thresholds for L.
 
+### Variety through player choices
+
+Use the existing teach, recovery and combine beats to change what the player needs to do, not just how many enemies arrive. Teach a cue in isolation, then put it in a formation that makes two responses sensible. The player should be able to read both risks on starter gear. Neither response should leave a harmless cleanup lap. A late beat can be a timed crossing, a reachable carrier that will fire, or holding a safe position until a committed hazard finishes. Give the player a brief pause after the clear rather than filling it with more enemies.
+
+The two starter routes are a minimum for these authored choices, not a balance claim. In J, the choice is stopping the hazard or dealing with it after commitment. In K, it is intercepting the Courier or using the Guard’s opening and handling the warned escorts. Preserve the route’s existing rewards and teach the interaction before combining it with another threat.
+
 ## Phase J — Control the hazard
 
 **Player decision.** Spend a firing window on the enemy driving the next hazard, or save the shot for a formation and dodge the pattern as it was announced.
@@ -100,7 +106,7 @@ Add one optional objective per remix. Show it as a briefing choice on the existi
 
 | Remix | Draft objective | Fact to record from the run |
 | --- | --- | --- |
-| Dead Colony | **Disarmed.** Stop a Rail Tender’s extra pulse before commitment, then clear. | Required tender interruption event tied to its source. |
+| Dead Colony | **Disarmed.** Stop a Rail Tender’s extra pulse before commitment, then clear. | Interruption of the designated rail pulse at its simulation commitment boundary; the warning graphic is not the trigger. |
 | Crimson Nebula | **Clean Approach.** Disable the Mender before its first repair and finish the route. | Mender defeat before the recorded repair event. |
 | The Hive | **Clear Floor.** Defuse the designated mine before it arms and finish the route. | Player-caused defuse for the authored mine. |
 | Event Horizon | **Return Path.** Reflect a tagged curved shot and clear. | Successful reflect from an eligible curved projectile. |
