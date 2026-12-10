@@ -12,7 +12,7 @@ Phase I introduces the Crimson Nebula and Hive remixes, three sidegrades, two Va
 | **K** | Orbital Defense and Final Armada remixes. Two enemies screen or reinforce formations. | Crossline Cannon, Signal Dart, Saffron Guard and Crimson Comet. | K01–K05 |
 | **L** | Six authored mastery objectives layered onto the existing remixes. | Two earned liveries and a better layout for comparing owned modules and presets. | L01–L04 |
 
-Use the Phase I route, profile and fitting contracts. Each remix is unlocked by its original sector’s banked clear. Campaign progression and best scores stay attached to their original routes. Every remix and mastery objective has a documented starter loadout solution. The remixes use three focused waves and a reused boss. Keep module rewards deterministic and bank them through the existing victory transaction. Use J and K playtests to choose objective thresholds for L.
+Use the Phase I route, profile and fitting contracts. Each remix is unlocked by its original sector’s banked clear. Campaign progression and best scores stay attached to their original routes. Every remix and mastery objective has a documented starter loadout solution. The remixes use three focused waves and a reused boss. Keep module rewards deterministic and bank them through the existing victory transaction. Use J and K starter-route evidence to verify the authored L thresholds. Human observations can inform later tuning; missing sessions do not delay implementation.
 
 ### Variety through player choices
 
