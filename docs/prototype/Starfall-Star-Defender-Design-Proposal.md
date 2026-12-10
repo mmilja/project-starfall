@@ -1,0 +1,129 @@
+# Star Defender Lessons for Starfall
+
+**Decision draft · 10 December 2026 · Not approved for implementation**
+
+This proposal compares the four numbered Star Defender games and turns the useful differences into three small Starfall experiments. It does not amend the current implementation plans, add a phase or PR, or authorize a build. Phase O remains the roadmap endpoint. The original campaign shield, authored warning rules, existing rewards, and planned N and O comparisons stay as they are.
+
+**Recommendation for the next review:** consider the Dead Colony timing comparison first. Consider escort withdrawal only if the baseline confirms a meaningful cleanup problem. Run the weapon comparison on the current Hive Remix before proposing any tuning.
+
+| Candidate | Question | Smallest change worth considering |
+| --- | --- | --- |
+| A. Furnace Approach | Does killing the opener quickly earn an advantage or a wait? | Move the existing rail and Wraith beat earlier together in one wave. |
+| B. Split Brood | Does stopping a linked volley end the threat, or just start cleanup? | Let the defeated coordinator’s eligible escorts visibly withdraw in this one encounter. |
+| C. Cut the Link | Does a different primary weapon make a different sensible decision attractive? | Compare three existing primary choices on the same wave before changing anything. |
+
+## 1. What changed across Star Defender
+
+The best-supported comparison is between Awem’s four numbered games and named editions. PC footage and screenshots show a particular build; later Mac and mobile versions are useful corroboration, not a basis for a universal removal claim. Awem’s [studio retrospective](https://awem.com/en/history) identifies 2 as its breakthrough. It does not say why individual mechanics were added or cut. The judgments below are design readings, not inferred developer testimony or proof that later games were more fun for every player.
+
+### Star Defender 1: the foundation
+
+The original uses mouse steering on the bottom line, a primary shot and rockets when stocked. Up to five power levels tie survival and firepower together; a hit removes one level. Enemy waves culminate in bosses. One archived Windows playthrough records passwords between stages. [Original shareware description](https://software.ivertech.com/software/3172/star-defender) · [Recorded PC campaign](https://www.youtube.com/watch?v=S6_2OM2ylGc)
+
+- **What worked:** one steering axis and two fire inputs kept the distinction between movement and firing easy to understand. One pickup could make its value immediately felt, and one meter explained a lot.
+- **What the same simplicity cost:** a damaging mistake also weakened the player’s ability to clear the next wave. Recovery could become harder precisely when the player needed it most. Passwords worked as a return mechanism but put a task outside the moment-to-moment game.
+- **Keep for Starfall:** direct movement, visible reward feedback and a useful starter build. Keep lives, permanent equipment and temporary upgrades distinct rather than importing a single health-and-firepower meter.
+
+### Star Defender 2: the strongest step forward
+
+Two retained bottom-line mouse steering and the primary-plus-secondary split. Its PC materials emphasize enemies with different behaviors, attacks and lifetimes, plus distinct missions and bosses. Screens from the Windows game show a level selector, moving strike formations and hardened stationary turrets. The wider pickup and missile choices give the player additional ways to answer them. [Awem’s PC shareware description](https://software.ivertech.com/software/3175/star-defender-ii) · [Windows screens](https://www.mobygames.com/game/32096/star-defender-ii/screenshots/) · [PC edition listing](https://www.gamefools.com/pc-games/star-defender-2.html)
+
+- **What improved:** learn the controls once, then use them differently. Tracking a formation and finding time to deal with a fixed turret are different problems even if the player only moves left and right.
+- **What it displaced:** the documented selector reduces the need to use the original’s password method to return to a point in the game. That is a useful quality-of-life change. It does not prove that every release removed every password option. The richer pickup set also dilutes the original’s very legible power loop. Bigger saves can sometimes replace an encounter decision rather than make it richer. The materials do not establish that the sequel eliminated hit-related firepower loss.
+- **Why I prefer it to 1:** it gets more distinct decisions out of nearly the same controls. The number of waves is not the reason.
+- **Keep for Starfall:** each formation should ask for a different action; each scheduled enemy should have a purpose, including what happens if the player acts early.
+
+### Star Defender 3: the best reference for sidegrades
+
+Three retained missiles while promoting progressive bonuses and a much wider set of secondary tools: mines, lasers, homing options, the Infector and others. The recorded Windows Infector example shows the useful difference: how enemies are grouped matters, not just how much damage a weapon does. Boss-target markings are another useful example of making the next decision visible amid a busier screen. [Awem’s announcement](https://www.gamespress.com/Awem-studio-launches-Star-Defender-3-HD-App-for-iPad) · [Windows Infector capture](https://www.mobygames.com/game/32824/star-defender-iii/screenshots/windows/282985/) · [Windows boss marking](https://www.mobygames.com/game/32824/star-defender-iii/screenshots/windows/282964/)
+
+- **What improved:** some weapons change target order or the position from which the player wants to shoot. There is a reason to try a different tool on the same formation.
+- **What was de-emphasized:** 2’s simpler missile-centered decision space. Missiles stayed; the added options made it harder to judge how much a good run was skill versus access to a strong pickup. Exact one-for-one removals from the PC sequel are not established here.
+- **What not to borrow:** using a bigger pool of random high-impact pickups to make predictable waves feel different. Keep a deterministic starter solution and use sidegrades to change preferences, not requirements.
+- **Version caveat:** the [documented PC run](https://www.youtube.com/watch?v=1FQXO8rP5gg) shows seven missions, while Awem’s iPad announcement and a [PC distributor listing](https://www.gamefools.com/pc-games/star-defender-3.html) describe eight. The sources differ; they do not justify calling a mission either added or cut without identifying the build.
+
+### Star Defender 4: refinement and replacements
+
+Four puts unusual attack behavior up front and advertises a partly refreshed arsenal, including the saw, flamethrower, acid bomb and cutter. It explicitly retains recognizable options such as the Infector, homing laser and barriers. Three’s Lightning and Nuclear Bomb appear in the earlier materials but not in Four’s advertised carry-over list. Those are sensible replacement candidates to verify, not a confirmed complete list of cuts or proof of the design team’s motive. [Awem’s Star Defender 4 description](https://www.kongregate.com/en/games/awem/star-defender-4) · [Lightning in the Windows version of 3](https://www.mobygames.com/game/32824/star-defender-iii/screenshots/windows/282980/) · [Star Defender 4 PC recording](https://www.youtube.com/watch?v=RtVz7PLW_eA)
+
+- **What likely adds value:** a new pattern that changes the safe space or a weapon that changes how the player uses a formation. Recognizable carry-overs reduce how much the player has to relearn.
+- **Where value can be lost:** replacing a distinctive tool with one that does the same job from the same position is novelty without depth. Replacing a broad rescue tool with a more positional one could improve decision-making but also reduce recovery from a bad setup. Do not call either trade good without comparing actual placement, use and counterplay.
+- **Keep for Starfall:** protect the clearest option for each job. Avoid copying an arsenal or assuming a new hazard is valuable because its animation or name is different.
+
+## 2. Starfall baseline and design rules
+
+The [Starfall Gameplay Audit](https://github.com/mmilja/project-starfall/blob/79de7338fd130c8031ed6a3b6b0c43c417d67bae/docs/prototype/Starfall-Gameplay-Audit.md) traces the existing campaign, two shipped remixes and their bosses. It flags scheduled gaps, surviving formation members and hazard clocks that can outlast an interruption. This proposal starts at that same established baseline: authored behavior, not measured fun or idle time.
+
+1. **Keep the good pause.** Breathing space after a resolved fight is useful. Waiting for an unannounced entry or clearing an inert survivor is a different problem.
+2. **Make early, smart play pay in time or position.** Never add a hidden wait because a player interrupted the encounter well. Never remove an attack already committed simply because its owner died.
+3. **Keep at least two readable answers in the comparison.** Players should be able to describe why either worked; the same answer need not be optimal for every loadout.
+4. **Preserve the learning curve.** Change timing or a formation’s ending before adding behaviors, rewards or effects. Keep warnings reliable and the route solvable with starter gear.
+
+## 3. Candidate A: Furnace Approach timing
+
+**Baseline.** In Dead Colony’s Furnace Approach, the patrol Rook enters at 0 s, the rail warns at 21.5 s, and the Wraith enters at 24.0 s. The rail uses a 4.0 s warning followed by 0.8 s of activity. A fast Rook kill cannot bring those authored entries forward. That establishes a potential gap, not its observed duration. [Encounter resource](https://github.com/mmilja/project-starfall/blob/79de7338fd130c8031ed6a3b6b0c43c417d67bae/game/combat/encounters/dead_colony.tres)
+
+**Proposed player experience.** Kill the Rook early and you have a positional head start for the rail, not a longer quiet wait. Leave the Rook alive and you can still read the warned crossing and survive the Wraith pass. The Wraith remains part of the closing movement problem.
+
+**Future prototype, only if approved:**
+
+| Version | Rail warning starts | Wraith enters | Rail becomes active |
+| --- | ---: | ---: | ---: |
+| Baseline | 21.5 s | 24.0 s | 25.5 s |
+| Earlier candidate | 17.5 s | 20.0 s | 21.5 s |
+| Earlier candidate, only if needed | 13.5 s | 16.0 s | 17.5 s |
+
+These offsets are starting hypotheses, not accepted tuning. Keep the 2.5 s spacing between warning start and Wraith entry. Keep the Rook’s entry and route, rail lead and duration, lane geometry and escape, Wraith path, reward, enemies, and Sentinel handoff. No kill-triggered spawn, new timer, extra enemy, global pacing rule or change to the original clear logic.
+
+**Comparison.** Start each run from the same setup. On keyboard and mouse with starter gear, compare early Rook removal with a later or no early kill. Record Rook defeat/exit, last consequential pressure, rail warning and activation, Wraith entry, chosen safe lane, contact, final blocker and wave transition. Include a slower starter route after an early positioning mistake; an earlier hazard cannot assume a clean opener. Check the warned corridor in normal and low effects. Later preserve the same answer on Flat/Wide if that layout is offered; do not make current controls wait on M to evaluate the baseline.
+
+**Decision.** Prefer the smallest earlier shift that measurably reduces quiet time on a fast kill without collapsing a safe lane or forcing a particular target order. If the Rook already supplies pressure for most of the interval, or shifting the beat makes the slow route unfair, keep the baseline. Do not apply a blanket time cut to the other four late-entry waves without separate comparisons.
+
+## 4. Candidate B: Split Brood withdrawal
+
+**Baseline.** The Hive’s Split Brood brings in one three-ship formation immediately and another at 3 s. The escorts are holding targets, not naturally departing flyers. The existing group resolver stops future linked shots when the coordinator is absent, but surviving enemies can still keep the wave open. One group ending must not cancel the other. [Hive encounter](https://github.com/mmilja/project-starfall/blob/79de7338fd130c8031ed6a3b6b0c43c417d67bae/game/combat/encounters/hive.tres) · [Group and clear rules](https://github.com/mmilja/project-starfall/blob/79de7338fd130c8031ed6a3b6b0c43c417d67bae/game/combat/wave_director.gd)
+
+**Proposed player experience.** Stop a coordinator and see its remaining escorts break away. You can take a parting shot if useful; you never need to pursue them to finish. Leave the coordinator alive and you can dodge the announced fire in order and fight the formation normally.
+
+**Future prototype, only if approved:**
+
+- Author the behavior on the two Split Brood groups only. Trigger at confirmed coordinator defeat, once per group. Do not treat a missing, not-yet-spawned, or unrelated target as a defeat. Ignore already dead or departed escorts; the other formation stays on its existing clock.
+- For eligible live escorts, begin a short visible withdrawal toward their authored side from their current position. Start the prototype around 1–1.5 s as a review window, not a final spec. Release each escort on exit. Do not require chase, fade on top of the player, or let withdrawing escorts shed new hazards. Keep the transition deterministic and pause-safe.
+- Use the existing resolve order as the reference: if the coordinator is already dead when a linked shot’s emission is resolved, cancel that unlaunched shot; a shot already emitted continues independently. Verify earlier, same-step and after-emission cases. Withdrawal must not clear, redirect or hide a bolt already in flight.
+- Do not silently grant a kill, score or drop on exit. Real optional kills use existing accounting. Never withdraw a required carrier, objective target or authored reward dependency. Keep the current wave completion contract for other enemies and hazards; the bounded exit replaces the chase, not the rest of the wave.
+- Keep the fallback small: if the moving exit adds unreadable motion or undesirable score behavior, do not roll this out. Consider a shorter existing exit or overlapping existing pressure before a generic retreat system.
+
+**Comparison.** Match gear and starting position. Try coordinator first, escort first, and surviving a linked volley before a late coordinator kill. Repeat for each side; include one side still active, both coordinators defeated, a projectile that survives the withdrawal, and pause/Retry. Observe whether a player can tell why the escorts are leaving and whether the no-kill exit affects a meaningful scoring choice. Check the actual last blocker and any incoming next-wave overlap.
+
+**Decision.** Keep it only if interruption pays off in both visible behavior and earlier useful progression, without making the alternate route feel pointless. The candidate is not permission to change Relay Wall, Cut the Link, salvage, mastery, other coordinator classes or global scoring.
+
+## 5. Candidate C: Cut the Link loadout comparison
+
+**Baseline.** The Hive Remix’s Cut the Link starts a required Mine Layer carrier, a Conductor and two escorts. The mine deployment is scheduled at 1 s; the group’s first cue is at 3 s with a 1 s lead. The same wave supports carrier-first, coordinator-first and mine avoidance. Ordinary projectiles and Threadbeam can both defuse an eligible mine, so Threadbeam is **not** an exclusive key. Its line aim and reset when a mine intercepts the beam give it a plausible trade-off against the wider, slower Plasma Spreader shots. [Remix encounter](https://github.com/mmilja/project-starfall/blob/79de7338fd130c8031ed6a3b6b0c43c417d67bae/game/combat/encounters/the_hive_remix.tres) · [Beam and mine contact](https://github.com/mmilja/project-starfall/blob/79de7338fd130c8031ed6a3b6b0c43c417d67bae/game/combat/sortie.gd) · [Primary projectile behavior](https://github.com/mmilja/project-starfall/blob/79de7338fd130c8031ed6a3b6b0c43c417d67bae/game/shared/pulse_cannon.gd)
+
+**Compare the unmodified encounter first:**
+
+| Primary | Plausible answer to evaluate | Check for a misleading win |
+| --- | --- | --- |
+| Starter Pulse Cannon | Kill the carrier before deployment, defuse if it deploys, or cross outside the marked column. | Do all recorded starter successes rely on an unrealistic fast kill? Confirm a recoverable dodge route too. |
+| Threadbeam | Line up on the arming mine and return to a single priority target. | Does beam aim or ramp reset make it meaningfully different, or is it simply best at everything? |
+| Plasma Spreader | Cover several targets while choosing a path outside the mine column; defuse if a projectile catches the arming mine. | Does broad coverage erase the whole overlap from one safe position, or is dodging still meaningful? |
+
+Hold primary tier, secondary, utility, wave-entry position and field constant. Record each input separately. Keep secondary use controlled in the initial comparison, then confirm normal unrestricted runs. For each primary, include a real placed-mine run, not only predeployment prevention. Log first target, actual mine result, lane crossing, engagements, hits, clear time and last blocker. Keep the normal carrier reward, route record, save behavior and boss handoff intact. Do not use the Phase L mastery objective as a substitute for this comparison.
+
+**Only if a problem is confirmed:** with a separate approval, try one local spacing or timing adjustment to an existing escort or mine/volley overlap. Leave both weapons’ global damage and behavior intact. Do not bundle the Split Brood withdrawal in this test, so any difference is attributable to loadout and positioning. If the present build already leads to different viable decisions, accept the current encounter with no change. If one primary dominates both answers, tighten the encounter first rather than adding a drop or buffing the other weapon globally.
+
+## 6. Shared evidence and the next review
+
+**Order:** If approved later, capture A’s baseline and one timing candidate first. C can start as a comparison with no source change. B is last because it changes how an encounter resolves and has more opportunities to affect scores, existing shots, and conditional targets. Do not package all three as a single balance change.
+
+Use one record per attempt: build revision; route and wave; baseline or candidate; input, field, primary tier, gear and entry position; order and timestamps of meaningful actions; contacts and outcome; last consequential threat; remaining blocker; time to next wave; score/recovery outcome. Distinguish quiet time before the next threat from brief recovery after the clear. For any proposed change retain isolated source checks and an exact-build normal-entry regression; subjective fun, clarity and replay preference require human observations and should be recorded separately, not inferred from scripts.
+
+At the decision pass, take each candidate independently:
+
+- **A:** approve a timing experiment if the early-kill branch actually goes quiet; otherwise keep the authored wave.
+- **B:** approve an isolated experiment only if cleanup persists and we accept the optional kill/score trade-off. Stop if preserving committed shots or reward rules is unclear.
+- **C:** approve evidence collection before any tuning. Keep the wave unchanged if all three primaries already have distinct, readable roles.
+- **Not part of this proposal:** randomized waves, new weapons and modes, a global formation exit rule, campaign shield changes, or any expansion past Phase O. Any later randomization should start with a small authored variant set and repeatable Retry only if the base encounters already work.
+
+No candidate is on the implementation queue. The next pass decides what, if anything, warrants a prototype.
