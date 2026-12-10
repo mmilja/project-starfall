@@ -310,8 +310,42 @@ Use absolute floor targets rather than incrementing whenever an event fires; dup
 If later approved, compare **the same proposed Tier 1–10 ladder with floor always 1** versus **that ladder with authored floors**, using identical setups and ordinary credits. The current three-tier game remains a separate baseline. Start with two existing primaries, Pulse and Spreader; test a secondary only to verify charge and firing snapshots. Report protected power separately from lives lost and actual recovery.
 
 - **Clean route:** compare rank at the same milestones, time at cap and finale pacing. A clean run should see no bonus tier from a floor below its current tier and should still have a reason to dodge or secure optional safe upgrades.
-- **Struggling but alive:** take one early hit, one after the first milestone, and a late hit. Check the floor grants a visible net improvement, protects the next firing pattern, and leaves a credible regain path. Repeat keyboard and mouse, reduced effects, and at least one route where a normal pickup is missed.
+- **Struggling but alive:** take two accepted hits, one early and one after the first milestone, and deliberately miss a normal pickup. Check the floor grants a visible net improvement, protects the next firing pattern, and leaves a credible regain path. Repeat with keyboard and mouse and reduced effects. The third accepted hit is a separate fatal-boundary case; keep existing same-step core-kill victory and salvage.
 - **Boundary cases:** duplicate clear, ordinary pickup plus hit plus milestone, fatal hit on milestone, capped tier, hit while already on floor, pause/Retry, ordinary carry through the boss, and shield/reflect contacts. Check that clearing a required carrier or earning existing salvage still behaves the same.
 - **Human review:** ask whether a player can explain the two numbers unaided, whether a hit feels worth avoiding when already at the floor, and whether a late bad stretch feels recoverable. Compare the number of openings needed and the quality of choices at the finale, not just survival. Don't claim a fun or fairness win from scripts alone.
 
 **Keep only if** struggling runs retain more useful forward progress without flattening the benefit of a clean run, and the player understands which upgrades are safe. Prefer the lowest useful floor schedule. If protection makes dodging feel optional, or prompts a useless two-number HUD, trim the milestones or simplify presentation before adding a harder penalty. The later decision is whether to authorize one isolated comparison and which milestones it includes.
+
+## 10. Final Armada: earning power before Command Bastion
+
+**Paper design only.** Keep fresh sorties and Retry at Tier 1. In the current route, Picket Line, Relay Wall and Fleet Gate lead into Command Bastion. Relay Wall already awards a missile refill; there is no authored weapon pickup on this route. Orbital Defense's proposed floors cannot carry here. All weapon credits and floors in this section are hypothetical. [Final Armada encounter](https://github.com/mmilja/project-starfall/blob/fc2f81994cda27dc734066d660bedcf278dd5ec3/game/combat/encounters/final_armada.tres#L201-L238) · [Current reset and damage rules](https://github.com/mmilja/project-starfall/blob/fc2f81994cda27dc734066d660bedcf278dd5ec3/game/combat/run_state.gd#L35-L71)
+
+### Candidate credit budget
+
+Start with **two automatic +1 credits and one optional +1 per pre-boss wave**, not nine physical drops. Each credit is earned once per sortie. The first automatic credit belongs to a required beat inside the wave; the second belongs to the actual clear. The optional credit has a visible position and an expiry at the transition. Place it where a player already has a reason to move. A miss cannot delay the next wave. Tie exact event IDs and pickup positions to the encounter only if a later review approves a prototype.
+
+| Wave | In-wave +1, automatic | Optional +1 | Clear +1 and protected floor |
+| --- | --- | --- | --- |
+| Picket Line | Resolve the marked Rook threat. Either existing clear path must be eligible; no bonus for waiting for an attack to fire. | A short lateral pickup line beside the normal approach after the reveal, with a readable return path. | Award on the real wave clear; floor 2. |
+| Relay Wall | Resolve the first formation pressure beat, whether intercepted or survived. Do not require escort cleanup to unlock this credit. | Use the reposition after the formation beat. Keep it separate from the existing missile refill in both position and feedback. | Award on the real wave clear; floor 4. The missile refill still works as it does today. |
+| Fleet Gate | Resolve the first rail/curve pressure beat. Preserve the existing safe gap; never reward walking into a warning lane the player could not have read. | Put the offer near a viable exit from that crossing, not on the only safe path or behind a harmless survivor. | Award at the last true clear before Command Bastion; floor 6. This is the last reliable chance to regain a step. No additional wave or boss delay. |
+
+The beat names are placement cues, not requirements to add an enemy, let a threat fire, wait out a timer or follow a special kill order. If a valid fast clear skips the selected mid-wave event, settle that credit at clear rather than holding the wave open; likewise, if a proposed optional pickup cannot be offered in time on a valid clear route, move it earlier. When both automatic credits settle together, show one combined result. Resolve accepted damage first, then eligible credits, then the absolute floor. No extra tier if already above the floor; no floor advancement after a fatal hit. Shielded and ignored contacts don't count as tier losses. Existing simultaneous core-kill and fatal-contact victory/salvage handling stays intact.
+
+### Three run traces
+
+Each row enters at Tier 1 and follows the same offered schedule. Numbers are **effective firing tiers after each wave's clear**, including its floor. A hit in these examples occurs above the current floor. These are arithmetic examples, not measured player outcomes.
+
+| Run | Picket Line | Relay Wall | Fleet Gate / boss entry | Lives left |
+| --- | ---: | ---: | ---: | ---: |
+| Clean, all three optional credits collected | 4 | 7 | **10** | 3 |
+| One miss (skip Relay Wall's optional credit), no hits | 4 | 6 | **9** | 3 |
+| Same miss, one accepted hit in Relay Wall and one in Fleet Gate | 4 | 5 | **7** | 1 |
+
+In the last row, Relay Wall runs **4 → 5 (beat) → 4 (hit) → 5 (clear)**. Fleet Gate runs **5 → 6 (beat) → 7 (optional) → 6 (hit) → 7 (clear)**. The player regains a tier without turning back for a pickup. These three traces never need a floor boost. To check the insurance separately, skip all three optional credits with one hit each in Relay Wall and Fleet Gate: the same path ends at **3 → 4 → 6 with floors**, versus **3 → 4 → 5 without them**. The protected Tier 6 still costs the player two lives. A third accepted hit is a separate defeat case, outside the existing same-step victory rule.
+
+### Decision before any implementation
+
+- **Tune at Tier 8, check Tier 6–7 recovery, and leave Tier 10 as headroom.** Match gear, lives, missile charge, and shield state across fixed-tier Command Bastion runs. Tier 6–7 must be able to finish through readable openings without requiring a lucky pickup. Tier 10 should feel stronger without erasing the boss's main pattern. Also check the natural Tier 7 entry at one life; a full-health seeded run does not answer whether the battered route feels recoverable.
+- **Measure access separately from feel.** On the actual route, log offers, collections and misses, accepted hits, clear credits, floor boosts, first point at Tier 10, time spent there, boss entry tier, lives and openings needed. With this schedule, Tier 10 is first reached at the last clear on the clean example, and a single miss leaves Tier 9. It is not a predicted typical entry tier or a requirement. If later observations say ordinary players should routinely reach 10, this budget is too strict; change the distribution and recheck the boss, rather than calling a perfect trace typical.
+- **Keep the smallest useful test.** Orbital Defense answers whether the floor helps recovery; fixed-tier Command Bastion answers whether those tiers feel different; normal Final Armada entry answers whether players can earn them. If the route needs filler or a mandatory dangerous pickup to reach a fair fight, adjust encounter tuning or retime an existing guaranteed credit before adding drops. Leave expert tiers, Phase O's fixed-tier shield comparison, and the implementation queue alone.
