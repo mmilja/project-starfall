@@ -4,10 +4,12 @@
 
 ## Sequence and stop points
 
+GF02 is an evidence checkpoint, not a mandatory PR. The sequence has six steps, not necessarily six code branches.
+
 | ID | Depends on | Output and scope | Advance when |
 | --- | --- | --- | --- |
 | GF01 | Existing work + handoff | Furnace Approach timing only | Gap and late-Rook routes remain fair; faster case loses the empty wait. |
-| GF02 | GF01 closed with its outcome | Equal-tier Cut the Link comparison. No balance or production behavior changes. | Pulse remains viable and the other weapons favor meaningfully different decisions, or a specific encounter issue is recorded. |
+| GF02 | GF01 closed with its outcome | Evidence checkpoint: equal-tier Cut the Link comparison; no PR unless a focused fixture is missing. | Pulse remains viable and the other weapons favor meaningfully different decisions, or a specific encounter issue is recorded. |
 | GF03 | GF02 reviewed | Split Brood owning-group retreat, only for authored eligible escorts | Both groups, committed shots and the clear/reward rules pass. |
 | GF04 | GF03 closed with its outcome | Isolated three-tier Orbital protected-floor comparison | Recovery is useful after a miss and two hits, clean play still matters, and the HUD is readable. |
 | GF05 | GF04 outcome reviewed and deeper work agreed | Internal Pulse/Spreader Tier 1–10 profile pilot, no Final Armada economy changes | Adjacent tiers play differently, launch snapshots hold, and both weapons retain their jobs. |
@@ -27,7 +29,7 @@ GF01 and GF02 are the first review slice. If GF01's timing worsens the overlap, 
 
 ## GF02 | Cut the Link sidegrade evidence
 
-**Touch:** existing Hive Remix fixtures and evidence only, if the current reproducible paths do not already cover it. Compare Pulse, Threadbeam, and Plasma Spreader at the same live tier, from the same start, with the same secondary, shield state and input. For both carrier-first and coordinator-first, check arming mine interception or readable avoidance, alive carrier holds, salvage delivery, mine/beam reset, reposition count and first priority-target opening. Repeat the baseline with keyboard and mouse and check cue readability at reduced effects. A short comparison report alone is sufficient if no fixture change is needed. A dominant weapon or a blocked starter route is a finding, not approval to add a new module; propose one local change only after identifying the problem.
+**Default: evidence only, no code PR.** Reuse the Phase L Hangar comparison for equipment jobs and trade-offs, and the Phase O trial launch setup if it is already available. Do not wait for Phase O just to prepare the comparison: the verified existing Hive Remix route and existing fixtures are enough if setup can be matched. Only submit a focused fixture PR if the comparison cannot be made reproducible with what's already there. Compare Pulse, Threadbeam, and Plasma Spreader at the same live tier, from the same start, with the same secondary, shield state and input. For both carrier-first and coordinator-first, check arming mine interception or readable avoidance, alive carrier holds, salvage delivery, mine/beam reset, reposition count and first priority-target opening. Repeat the baseline with keyboard and mouse and check cue readability at reduced effects. A short comparison report alone is sufficient if no fixture change is needed. A dominant weapon or a blocked starter route is a finding, not approval to add a new module; propose one local change only after identifying the problem.
 
 ## GF03 | Split Brood retreat
 
@@ -54,6 +56,6 @@ Separate the evidence:
 
 ## Existing work and unapproved follow-ups
 
-- Phase N's wave-ending and warning/jammer work remain with the existing M–O documents; share findings, but don't duplicate those tasks. Attack tells, dangerous edges and safe gaps stay readable even when optional predictions are hidden.
-- Keep the Phase O shield comparison internal and fixed-power under O01–O04. Use identical input setup, emitter schedule and field for Current / One hit / None. Prove a one-hit absorb or reflect consumes the one charge, normal campaign shield resumes on exit, and Retry restores the fixture. The fixed pickup is a potential later comparison, not another PR in this sequence.
+- Phase N's wave-ending and warning/jammer work remain with the existing M–O documents. GF03 owns the authored Split Brood change; N02 owns the Belt Crossing comparison. Share clear-blocker fields and findings, not fixtures that would modify the other encounter. Attack tells, dangerous edges and safe gaps stay readable even when optional predictions are hidden.
+- Keep the Phase O shield comparison internal and fixed-power under O01–O04. O01 owns the fixed launch/Retry snapshot and rule selector; O02 owns all three shield behaviors. No separate gameplay follow-up shield PR. Use identical input setup, emitter schedule and field for Current / One hit / None. Prove a one-hit absorb or reflect consumes the one charge, normal campaign shield resumes on exit, and Retry restores the fixture. The fixed pickup is a potential later comparison, not another PR in this sequence.
 - Broader weapons, expert 11–15, a changed campaign shield, authored wave variants and any public rollout require their own measured decision. If the early pilots are not worth keeping, stop with the findings and revert the experimental wiring; don't stretch the roadmap to justify it.
