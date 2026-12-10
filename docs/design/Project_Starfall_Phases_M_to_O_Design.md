@@ -16,6 +16,8 @@ The current game uses a 720 × 960 logical canvas, a 540 × 720 initial window, 
 
 ### Options layout
 
+Current Build Polish owns the return-focus and pause fix on the existing Settings screen. The shared Options screen keeps that behavior and reuses the opener/focus path instead of adding a second fix. Reuse the earlier fresh-input Retry behavior when adding a playfield or remapping a binding.
+
 Use the same Options screen from Title and Pause. Organize it as **Display**, **Playfield**, **Controls**, **Accessibility** and **Audio**. Each page has a clear focus order, a per-page Restore Defaults action and a return path that keeps focus on its opener. Show which changes are pending and whether they apply immediately or at the next launch. Use scrollable panels with readable labels at the smallest supported window.
 
 | Area | Choices and behavior |
@@ -54,6 +56,8 @@ Use the existing Flat path for live campaign and remix sorties on both fields. T
 Use a steering and aiming fixture first, then test a representative ordinary wave, a heavy lane overlap and a boss with edge openings. Compare keyboard and mouse at the center and both flanks on each field. In the full validation pass, test both field profiles with starter gear and add rendered checks for the densest wave and terminal warnings. Rerun the six Phase L mastery routes on Classic after the steering change; also verify mastery on each Wide remix before offering that layout.
 
 ### Combat feedback and retry
+
+Treat readability and primary-fire input as separate changes. UI scaling, cue styling, pickup/damage feedback and wave-clear hints must work with the existing Hold default before Toggle is added. Toggle gets its own change so control behavior can be revised independently of the visual work. The packaged candidate checks both together.
 
 - **Explain what connected.** Shield absorption, a successful reflect and a lost life get distinct short cues. On life loss, mark where the contact happened and identify the attack when the game can attribute it reliably. The cue remains readable with audio and shake off, and never covers the next live warning.
 - **Retry without friction.** Put Retry in focus on defeat and reuse the captured route, playfield and loadout. Require a fresh press after defeat: a held shot or button repeat must not launch or fire for the player.
@@ -94,6 +98,8 @@ Build one optional mission around the wider field. **Derelict Belt** opens from 
 
 ### Signal jamming and enemy intent
 
+Keep new encounter behavior and jamming in separate changes. Grappler and Salvage Barge first get their normal readable cues and authored behavior. The jammer then changes only how eligible intent is presented. A player should be able to compare a normal and jammed version of the same pattern without a change in timing or geometry.
+
 Give every enemy that displays attack intent a consistent jammed presentation for later encounters. Teach each behavior with its normal overlay first. A ship with a visible jammer antenna can then suppress its own projected prediction, such as a future firing lane. The antenna silhouette and a small broken-signal icon explain why the overlay is missing; use a steady version with Reduced Flash. Start with one familiar Rook alone after the debris passage is clear. Its barrel charge remains visible before it shoots. The Rook is the teaching example, not the only eligible enemy. Review the cue inventory and the standard-versus-jammed Rook before broadening fixture coverage.
 
 Keep the physical windup or other visible source cue for every jammed attack. Preserve essential danger boundaries, safe gaps, unblockable indicators and cues that explain whether an attack is still interruptible or already committed. This includes rails, mines, tether sweeps and boss attacks where a readable boundary is needed to dodge. If the projection is the only readable tell, keep it until an equivalent tell is verified. For each enemy, name what the jammer hides and what remains. Cues must work with sound off and without relying on color alone.
@@ -101,6 +107,8 @@ Keep the physical windup or other visible source cue for every jammed attack. Pr
 Enable jamming per authored enemy in later encounters, not globally by level. Normal enemies in the same wave keep their overlays. Jamming changes presentation only: no faster shots, new hitboxes or shortened reaction windows. No targetable antenna or formation-wide jamming in this pass.
 
 ### Wave-ending replay pilot
+
+The Belt Crossing replay owns the Derelict Belt pacing comparison. Reuse the same evidence fields for any later Split Brood change (what still holds the clear, for how long, and whether it is still dangerous). Don't couple a new enemy's pacing check to changes in the existing Hive formation.
 
 Start with Belt Crossing, where a tether and escort overlap. Use an internal fixture or repeatable scripted inputs to recreate three endings: the least threatening required enemy is last, the main threat dies early, and a required enemy survives with a committed hazard still active. Compare starter gear with one existing loadout that changes kill order. Run the first comparisons without jamming to isolate pacing. Then repeat one matched ending with jamming to see whether the remaining threat is still understood. These are test scenarios, not a player-facing mode.
 
@@ -123,6 +131,8 @@ Add three short authored scenarios that let players compare equipment through pl
 Show the key outcome at Results and give a direct route to retry or compare the corresponding owned builds in the hangar. Bank cosmetic recognition for trial milestones. Use Phase N feedback to set the final trial set, measure whether players understand each trade-off and observe whether they take the build back into a campaign or remix.
 
 ### Bullet Hell shield comparison
+
+Use the same trial launch and Retry snapshot for the comparison instead of creating a second trial path. The launch work owns the fixed loadout and rule identifier; the fixture work owns the three actual shield behaviors and their shared pattern. The separate gameplay follow-up can refer to this comparison but does not build its own.
 
 Alongside the three loadout trials, propose an optional, short survival challenge using existing projectile patterns. Start with one authored sequence, roughly a minute: teach the gaps separately, combine two familiar patterns with one announced change in the safe gap from left to right, then give the player a short recovery beat. A starter ship must be able to finish without a shield on keyboard and mouse. Keep the existing warning and reduced-effects rules; dense fire should reward reading gaps, not guessing where a hit came from.
 

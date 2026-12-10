@@ -16,6 +16,8 @@ In the current authored wave the Rook arrives at the start; the rail warns at 21
 
 ### Split Brood, The Hive
 
+Keep this authored Hive change separate from Derelict Belt's wave-ending review. Share the clear-blocker evidence fields, not encounter code or release gates.
+
 The player can interrupt either formation by destroying its coordinator, or keep it alive, avoid its order, and dismantle the group. On a confirmed coordinator defeat, only that group's eligible, living escorts enter a brief visible withdrawal. Mark them as disengaging and send them toward an exit rather than dropping them in place. Prototype a short, bounded exit and leave them shootable during it; only a real kill awards kill points. Disengaged escorts no longer gate the wave, but their exit path must not carry contact damage into the player or follow into the next wave. Preserve projectiles already emitted, surviving unrelated groups, required enemies, carrier/salvage rules, and the existing clear reward. An escort that is a required carrier, owned by another group, or already departing is not eligible. Trigger once by group and coordinator source, not a generic enemy death. The defuse-first route pays off without making the dodge-first route a mistake. Check each group independently, both coordinator kill orders, and the case where a late surviving hostile shot is still the next thing to dodge.
 
 ### Cut the Link, Hive Remix
@@ -23,6 +25,8 @@ The player can interrupt either formation by destroying its coordinator, or keep
 Use the current Mine Layer carrier, Conductor, escorts and arming mine. Pulse is the comparison baseline. Threadbeam favors lining up on a priority target and may lose its ramp to a mine interception. Spreader favors formation coverage and lateral movement; its wider, slower volley should have a positioning cost when focusing one target. Ordinary projectiles and the beam can both defuse an eligible mine. Compare carrier-first and coordinator-first at equal tier with matched missile and shield states. Starter gear must support both a mine-intercept route and a readable avoidance route. Keep the carrier reward reachable whichever choice the player makes. Don't give a weapon an exclusive key or change enemy tuning until that comparison shows what's missing.
 
 ## 3. Equipment choices
+
+Cut the Link is an evidence review, not a required code change. Use the existing Hangar descriptions and comparison pane once Phase L supplies them, and reuse the Phase O trial setup if available. The comparison can run on a verified existing build or fixture without new equipment, UI or production wiring. Only add a focused fixture if the existing setup cannot make the comparison reproducible.
 
 The Hangar keeps existing unlocks, IDs, presets and three slots. Showcase one starter plus three useful alternatives per slot as a comparison size, not a cap or a demand for three branches on every weapon. A useful sidegrade changes the player's preferred position, target, or timing, names what it gives up, and leaves at least one setup where the starter is simpler. Start with the existing Pulse/Threadbeam/Spreader example. For a later wider comparison, use starter missiles against an aimed/tracking option, a lane/control option and an interception option; compare standard shield with mobility, reflection timing and sustained shielding. Use already-shipped modules before considering planned ones that have not landed. No catalogue expansion follows from this design.
 
@@ -63,6 +67,8 @@ At successive clears the paper traces are **4/7/10** clean, **4/6/9** with the R
 At clear, show one short “Tier 7 · 6 protected” message or “Tier 4 unchanged · 2 protected.” Show which firing feature changed when relevant. On hit, show the actual new tier or “Tier 6 protected” along with distinct damage feedback; don't hide the life loss. No reliance on audio, flash or color alone. Reuse Phase M conventions, check 175% UI and reduced effects at the smallest supported view, and never bury a live safe gap with reward text.
 
 ## 5. Shield trial and future boundaries
+
+Phase O owns this comparison. O01 provides the fixed launch/Retry snapshot and rule selector; O02 owns the actual shield behavior variants in the fixture. The gameplay pilots reuse the results rather than implementing a second trial or a second set of shield variants.
 
 The rechargeable campaign shield and its gear stay unchanged. Phase O already calls for the same internal Bullet Hell fixture under **current / one-hit / none**. In the one-hit rule, a valid reflect or absorption both spend the charge; reflect still returns the projectile. No passive recharge during the comparison pattern and no second save from same-step contacts. Reset on Retry. Hold loadout, weapon rank, emitter schedule and geometry constant. The same readable left-to-right gap must have a no-shield route on both inputs. Prefer the one-hit comparison before a shield pickup; only consider a visible fixed pickup if no-shield results warrant it. Random drops and changes to the campaign shield aren't included.
 
