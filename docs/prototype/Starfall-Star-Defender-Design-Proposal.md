@@ -12,6 +12,8 @@ This proposal compares the four numbered Star Defender games, Strayfire on Windo
 | B. Split Brood | Does stopping a linked volley end the threat, or just start cleanup? | Let the defeated coordinator’s eligible escorts visibly withdraw in this one encounter. |
 | C. Cut the Link | Does a different primary weapon make a different sensible decision attractive? | Compare three existing primary choices on the same wave before changing anything. |
 
+[Jump to the concrete mechanics and design decisions](#7-mechanics-and-design-decisions-for-review).
+
 ## 1. Shooter comparisons
 
 The best-supported comparison is between Awem’s four numbered games and named editions. PC footage and screenshots show a particular build; later Mac and mobile versions are useful corroboration, not a basis for a universal removal claim. Awem’s [studio retrospective](https://awem.com/en/history) identifies 2 as its breakthrough. It does not say why individual mechanics were added or cut. The judgments below are design readings, not inferred developer testimony or proof that later games were more fun for every player.
@@ -155,3 +157,41 @@ At the decision pass, take each candidate independently:
 - **Not part of this proposal:** randomized waves, new weapons and modes, a global formation exit rule, campaign shield changes, or any expansion past Phase O. Any later randomization should start with a small authored variant set and repeatable Retry only if the base encounters already work.
 
 No candidate is on the implementation queue. The next pass decides what, if anything, warrants a prototype.
+
+## 7. Mechanics and design decisions for review
+
+This is the proposed decision list, not an implementation schedule. A review can approve, narrow or reject each row independently. Numbers are either labeled as the existing baseline or proposed review values.
+
+| Decision | Specific proposal | Recommended disposition |
+| --- | --- | --- |
+| Wave pacing | A: move Furnace Approach’s rail warning and Wraith entrance earlier together by 4 s first. Keep their 2.5 s spacing, the 4 s warning, the 0.8 s active rail and the existing safe lane. Consider 8 s earlier only if the first shift does not address a measured gap. | First timing prototype if the early-kill wait is confirmed. No new spawns or global timer. |
+| Formation endings | B: when a Split Brood coordinator is defeated, its remaining eligible escorts visibly peel away over a proposed 1–1.5 s. Preserve anything already fired, leave the other group’s schedule alone, and never withdraw a required target or grant score for an exit. | Prototype only if the quiet escort tail is observed and the optional-score trade-off is acceptable. |
+| Sidegrades and tiers | One starter plus **three featured alternatives per slot** as the first comparison set, drawn from existing or separately planned gear. Keep **three temporary primary tiers**. No upgrade branches, new currency, or automatic gear creation. | Compare the three existing Cut the Link primaries first. Review the rest as examples become available. |
+| Active defense | Keep the campaign shield unchanged. In the already proposed internal Phase O comparison, test **Current battery / One hit / No shield** on the same pattern and starting state. | Use the existing post-M review; this proposal neither starts nor expands Phase O. |
+| Positional variety | Keep a fixed camera and one lateral movement axis for campaign play. In each target wave, compare a nearby useful shot, an alternate safe lane, and a reason to choose one before the other. Use existing hazard and target positions. | Apply as a check to A and C, not a separate mechanic, camera mode or layout rollout. |
+
+### Sidegrades: a concrete first comparison set
+
+The shipped catalog has **5 primary, 5 secondary and 7 utility modules**, including one starter per slot. The numbers below are a proposal to **feature and compare** three alternatives, not cap or delete the catalog. Owners keep every existing recovery and preset. A selectable alternative must have a distinct job, an explicit cost, and a case where the starter is the easier answer. [Shipped module catalog](https://github.com/mmilja/project-starfall/blob/196308316e215390c139b0b7396f58ecaedd2ea3/game/profile/module_catalog.gd)
+
+| Slot and starter | Three alternatives to compare | Job and cost to demonstrate |
+| --- | --- | --- |
+| Primary · Pulse Cannon | **Plasma Spreader**, **Threadbeam**, **Crossline Cannon** (already planned in K) | Spreader covers offset enemies with a slower, wider fan; Threadbeam rewards staying on a precise target and loses ramp when the target changes; Crossline covers alternating flanks but leaves a weak center. Pulse remains the straightforward answer for a short centered opening. Until Crossline exists, C uses only Pulse, Spreader and Threadbeam. |
+| Secondary · Missile Burst | **Warden Missile Rack**, **Interceptor Pod**, **Sweep Disc** (already planned in J) | Rack commits to one tracking target with one stored charge; Pod trades damage burst for bolt interception; Disc trades immediate impact for a delayed return path. Burst remains useful when the threat needs to die now. |
+| Utility · Standard Shield | **Engine Accelerator**, **Reflection Lens**, **Warden Shield Core** | Accelerator favors reaching the escape sooner; Lens rewards a timed return shot; Warden Core favors a longer hold. Compare repositioning, precision and protection rather than scaling the same shield strength three ways. Keep existing trade-offs and balance values until evidence supports a change. |
+
+For a primary, use **Tier I as the complete role**, Tier II as more capacity or damage in that role, and Tier III as the cap. A tier must not erase the weapon’s cost or unlock its basic usefulness. Examples: Pulse already fires **1 → 2 → 3** shots per volley; Spreader already fires **3 → 4 → 5** while retaining its slower fan. Threadbeam gains damage through the current tier and aim ramp, rather than adding parallel beams or an upgrade tree. Preserve the existing temporary pickup, tier loss, starting-tier and save rules. Secondary charges and shield energy remain their existing resources, not parallel three- or five-tier ladders. [Primary fire implementation](https://github.com/mmilja/project-starfall/blob/196308316e215390c139b0b7396f58ecaedd2ea3/game/shared/pulse_cannon.gd) · [Temporary tier rules](https://github.com/mmilja/project-starfall/blob/196308316e215390c139b0b7396f58ecaedd2ea3/game/combat/run_state.gd) · [Already-planned J and K modules](https://github.com/mmilja/project-starfall/blob/196308316e215390c139b0b7396f58ecaedd2ea3/docs/design/Project_Starfall_Phases_J_to_L_Roadmap.md)
+
+In the existing Hangar comparison, a meaningful option should be describable in one sentence: **use this to do X; give up Y**. Confirm that at equal tier with matched starter secondary and utility. Start with one authored ordinary wave and one contrasting beat, such as a center-only opening versus an offset formation. For each alternative, record at least one setup where it makes a different position or target order preferable, and at least one setup where its drawback matters. If no such pair exists, don't add a fourth showcase option, five tiers or three branches for every gun to disguise it. A deeper permanent progression tree would be a separate proposal after the current roadmap, not a default outcome of this review.
+
+### Shield: a decision with three outcomes
+
+The campaign baseline stays intact, including existing fittings and reflection objectives. The [existing Phase O design](https://github.com/mmilja/project-starfall/blob/196308316e215390c139b0b7396f58ecaedd2ea3/docs/design/Project_Starfall_Phases_M_to_O_Design.md#bullet-hell-shield-comparison) already gives us the controlled test: same Classic starting position, kit, warning, emitter schedule, and announced left-to-right crossing.
+
+- **Current:** the normal shield battery, recharge and timed reflect are available.
+- **One hit:** the first valid block or reflect spends the charge, including a reflect that hits an enemy. It visibly breaks and does not recharge during the comparison wave. A successful reflect still returns the projectile. A second same-step contact does not get a free block.
+- **None:** no block or reflect. Keep the same attack clock and a verified starter dodge on keyboard and mouse. Wide needs its own validation before being offered.
+
+Record whether the player crossed early, moved late and used the charge, or did not cross and took the hit. Label purposeful reflection separately. If a valid reflect can shorten the barrage, the comparison is no longer matched. If no-shield cannot clear, fix the escape and tells before drawing a balance conclusion. Do not mix in random drops, shield ramming, or a stronger campaign shield. Only consider the already parked **one fixed, visible recovery pickup** after the three-way comparison shows a need; no pickup belongs in the first test.
+
+**Recommended review order:** (1) compare the existing C loadouts and confirm A’s baseline, (2) decide whether to test the single-wave A timing shift, (3) consider B only if cleanup is still a measurable problem, and (4) leave the internal shield decision at the existing Phase O checkpoint. The first approval should name the candidate and the evidence to collect, not approve the whole list.
