@@ -128,6 +128,7 @@ func _draw_flare_preview() -> void:
 func _preview(index: int) -> void:
 	pattern.visible = preview_gear.primary == "flare_cannon"
 	pattern.queue_redraw()
+	$Content/Preview/Frame/Fittings.set_reduced_effects(LocalProfile.profile.settings.get("Reduced flash", false))
 	$Content/Preview/Frame/Fittings.fit(preview_style, preview_gear, index + 1, preview_choices)
 
 

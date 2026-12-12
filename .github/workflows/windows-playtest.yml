@@ -15,6 +15,7 @@ on:
       - 'tools/j03_equipment_smoke.gd'
       - 'tools/i03_equipment_smoke.gd'
       - 'tools/i04_appearance_smoke.gd'
+      - 'tools/j04_appearance_smoke.gd'
       - 'tools/check_windows_candidate.py'
       - 'tools/package_windows.py'
       - 'tools/local_profile_smoke.gd'
@@ -305,6 +306,30 @@ jobs:
           $env:APPDATA = Join-Path $env:RUNNER_TEMP 'i04-missing-profile'
           & $env:GODOT_EDITOR --headless --path $fixture --fixed-fps 60 --script $pilot -- --missing-art
           if ($LASTEXITCODE -ne 0) { throw "Missing overlay fallback failed" }
+
+      - name: Apply J04 lights and trails and compare combat intensity
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'j04-profile'
+          $pilot = (Resolve-Path tools/j04_appearance_smoke.gd).Path
+          & $env:GODOT_EDITOR --path game --resolution 720x960 --audio-driver Dummy --fixed-fps 60 --script $pilot -- --capture
+          if ($LASTEXITCODE -ne 0) { throw "J04 appearance failed" }
+          & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot -- --reopen
+          if ($LASTEXITCODE -ne 0) { throw "J04 relaunch failed" }
+          $fixture = Join-Path $env:RUNNER_TEMP 'j04-missing-art'
+          Copy-Item -LiteralPath game -Destination $fixture -Recurse -Force
+          foreach ($file in 'lights/marker.png', 'trail/ion.png') {
+            $path = Join-Path $fixture "art/vanguard/orbital_standard/$file"
+            Remove-Item -LiteralPath $path, "$path.import"
+          }
+          & $env:GODOT_EDITOR --headless --path $fixture --fixed-fps 60 --script $pilot -- --missing-art
+          if ($LASTEXITCODE -ne 0) { throw "J04 optional texture fallback failed" }
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: J04-appearance-${{ github.event.pull_request.head.sha || github.sha }}
+          path: ${{ runner.temp }}/j04-profile/Godot/app_userdata/Project Starfall/j04-*.png
+          if-no-files-found: error
 
       - uses: actions/upload-artifact@v4
         with:

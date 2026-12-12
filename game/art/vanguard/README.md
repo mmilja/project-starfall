@@ -6,3 +6,5 @@ Ceramic Patrol and Foundry Fleet each use the corresponding hull, 15 fittings an
 D07 derives each Rail Capacitor fitting and launch cue from the corresponding style’s Warden Missile Rack SVGs, and each Induction Coil fitting and signature from its Standard Shield SVGs. The added parallel rails, charge lance, copper winding and segmented ring distinguish them at the existing socket sizes.
 
 Glacier Stencil uses the matching hull, original fittings and cues from the Texture Variations archive. Additional module silhouettes use the Glacier Stencil palette from the style catalog.
+
+J04 copies the navigation lights and trails verbatim from the PNG paths in each shipped style’s customization catalog entry, in Project_Starfall_Customization_Pack.zip (SHA-256 9f5968e0ba28218a494ef17f17658563ee0d1f83437299bd9b84d8c433402647). Both use the catalog pivot and quarter scale. Trail displacement follows the resolved exhaust shroud. Absent appearance keys represent Stock in active choices and preset snapshots.

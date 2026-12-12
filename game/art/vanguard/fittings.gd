@@ -10,7 +10,12 @@ const OPTIONS := {
 	"wingtips": ["bulwark", "scythe", "fork"],
 	"exhaust": ["bell", "slot", "iris"],
 	"livery": ["patrol_bars", "chevron", "roundel"],
+	"lights": ["marker", "dock", "escort"],
+	"trail": ["ion", "pulse", "vapor"],
 }
+
+const TRAIL_OFFSET_Y := {"": 0.0, "bell": 2.0, "slot": 3.25, "iris": 1.75}
+
 
 static func resolve_choices(style: String, requested: Dictionary) -> Dictionary:
 	var choices := {}
@@ -65,6 +70,7 @@ func fit(style: String, gear: Dictionary, tier: int, choices: Dictionary = {}) -
 	for slot: String in OPTIONS:
 		var layer: Sprite2D = get_node(slot.capitalize())
 		layer.texture = _texture(overlay_path(style, slot, overlays[slot])) if slot in overlays else null
+	$Trail.position.y = 16.0 + TRAIL_OFFSET_Y[overlays.get("exhaust", "")]
 	_style = style
 	_gear = gear.duplicate()
 	_tier = tier
@@ -77,6 +83,11 @@ func fit(style: String, gear: Dictionary, tier: int, choices: Dictionary = {}) -
 
 func _texture(path: String) -> Texture2D:
 	return load(path) if ResourceLoader.exists(path) else null
+
+
+func set_reduced_effects(reduced: bool) -> void:
+	$Lights.self_modulate.a = 0.32 if reduced else 0.68
+	$Trail.self_modulate.a = 0.20 if reduced else 0.46
 
 
 func pulse(slot: String) -> void:
