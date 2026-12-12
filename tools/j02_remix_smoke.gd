@@ -102,6 +102,8 @@ func verify() -> void:
 				high = maxi(high, scene.run.score)
 				check(store.profile.remix_records[id].best_score == high, "Best retained on replay")
 
+				if mouse and alternate:
+					check(scene.run.score < high, "Lower scoring final replay")
 				scene.get_node("%RetryButton").pressed.emit()
 				check(scene.sector_id == id and scene.run.elapsed_time == 0, "Retry route context")
 	current_scene.queue_free()
@@ -217,6 +219,10 @@ func fly(scene: Node, mouse: bool, alternate: bool, dc: bool) -> Dictionary:
 		Input.action_release(action)
 	w.controller_resolved.disconnect(resolved)
 	scene.assisted_curve_reflected.disconnect(reflected)
+	if "--capture" in OS.get_cmdline_user_args() and not mouse and alternate:
+		var cues := ["switchyard-warning", "switchyard-committed"] if dc else ["bend-and-brake-warning", "bend-and-brake-overlap"]
+		for cue in cues:
+			check(log.has(cue), "Rendered " + cue)
 	check(log.has("hold"), "Required carrier held")
 	if dc:
 		check(log.has("tender_step") and (not alternate or log.has("dodge_step")) and log.has("mine_first") and log.has("stagger"), "Tender and mine/rail sequence")
