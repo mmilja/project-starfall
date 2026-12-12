@@ -18,6 +18,7 @@ const WAVE_CLEAR_POINTS := 250
 const SCORE_PICKUP_POINTS := 50
 const WEAPON_CAP_POINTS := SCORE_PICKUP_POINTS
 
+var lives_lost := 0
 var lives := STARTING_LIVES
 var elapsed_time := 0.0
 var invulnerability_remaining := 0.0
@@ -33,6 +34,7 @@ var _credited_waves: Dictionary[int, bool] = {}
 
 
 func reset() -> void:
+	lives_lost = 0
 	lives = STARTING_LIVES
 	elapsed_time = 0.0
 	invulnerability_remaining = 0.0
@@ -59,6 +61,7 @@ func advance(delta: float) -> void:
 func try_take_hit(sector_cleared := false) -> bool:
 	if lives == 0 or invulnerability_remaining > 0.0:
 		return false
+	lives_lost += 1
 	lives -= 1
 	primary_tier = maxi(1, primary_tier - 1)
 	invulnerability_remaining = INVULNERABILITY_SECONDS if lives > 0 else 0.0

@@ -1,7 +1,7 @@
 extends Node2D
 
 const DEFAULT_STYLE := "orbital_standard"
-const STYLES := [DEFAULT_STYLE, "ceramic_patrol", "foundry_fleet", "carbon_circuit", "heatbloom_titanium", "glacier_stencil", "eclipse_wing", "prism_veil"]
+const STYLES := [DEFAULT_STYLE, "ceramic_patrol", "foundry_fleet", "carbon_circuit", "heatbloom_titanium", "glacier_stencil", "eclipse_wing", "prism_veil", "saffron_guard", "crimson_comet"]
 const STANDARD_HULL := preload("res://art/orbital/sprites/ships/vanguard.png")
 var _style := ""
 const PRIMARY_SIZES := [Vector2(14, 17), Vector2(16, 19), Vector2(18, 21)]

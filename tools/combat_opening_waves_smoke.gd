@@ -83,7 +83,7 @@ func _verify() -> void:
 				break
 		_check(store.load_profile() == OK and store.profile.owned_modules == expected
 				and store.profile.sector_records.keys() == ["orbital_defense"], "Exactly the confirmed rewards persisted")
-		var styles := [store.STANDARD_STYLE, store.CERAMIC]
+		var styles := [store.STANDARD_STYLE, "saffron_guard", store.CERAMIC]
 		if survivor in [Boss.Part.SHIELD, -1]:
 			styles.append("eclipse_wing")
 		if survivor == -1:
