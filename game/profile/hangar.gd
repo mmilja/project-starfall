@@ -1,6 +1,8 @@
 extends CenterContainer
 
 const ACQUISITION := {
+	"vector_lens": "Defeat the marked Drift Pylon and win Event Horizon Remix.",
+	"sweep_disc": "Defeat the marked Rail Tender and win Dead Colony Remix.",
 	"threadbeam": "Recover the marked Crimson Remix Broadside.",
 	"interceptor_pod": "Recover the marked Hive Remix Mine Layer.",
 	"quick_charge_cell": "Bank both remix victories.",
@@ -12,6 +14,8 @@ const ACQUISITION := {
 }
 
 const EFFECTS := {
+	"sweep_disc": "One charge. Sweeps right and returns on a wider arc.",
+	"vector_lens": "Shorter reflect window. Returns shots along your aim.",
 	"threadbeam": "Hold contact with one target to build beam power.",
 	"interceptor_pod": "Clears up to four nearby bolts in a forward cone. Stores one charge.",
 	"quick_charge_cell": "Stores 80 energy. Recharge begins 0.65 seconds after release.",

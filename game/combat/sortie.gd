@@ -87,6 +87,23 @@ const NEXT_SECTOR := {
 class RelayPod extends ProjectileStream.Shot:
 	var remaining := POD_DELAY
 
+class SweepDisc:
+	var route := PackedVector2Array()
+	var position: Vector2
+	var next := 1
+	var damaged := {}
+
+	func _init(origin: Vector2, forward: Vector2) -> void:
+		position = origin
+		var right := Vector2(-forward.y, forward.x)
+		for i in 17:
+			var t := i / 16.0
+			route.append(origin + forward * (510.0 * t) + right * (42.0 * sin(PI * t)))
+		for i in 17:
+			var t := i / 16.0
+			route.append(origin + forward * (510.0 * (1.0 - t)) - right * (36.0 * (1.0 - t) + 100.0 * sin(PI * t)))
+
+var _discs: Array[SweepDisc] = []
 var _pods: Array[RelayPod] = []
 
 class RailShot extends ProjectileStream.Shot:
@@ -256,6 +273,7 @@ func retry() -> void:
 	_range.reset()
 	_missiles.clear()
 	_pods.clear()
+	_discs.clear()
 	_reflected.clear()
 	_successful_reflect = false
 	_shield.reset(Input.is_action_pressed(ActiveShield.ACTION))
@@ -278,7 +296,7 @@ func retry() -> void:
 	_shield.equip(gear.utility)
 	_cannon.module_id = gear.primary
 	_secondary = gear.secondary
-	run.missile_capacity = 1 if _secondary in ["rail_capacitor", "warden_missile_rack", "interceptor_pod"] else RunState.MAX_MISSILE_CHARGES
+	run.missile_capacity = 1 if _secondary in ["rail_capacitor", "warden_missile_rack", "interceptor_pod", "sweep_disc"] else RunState.MAX_MISSILE_CHARGES
 	run.reset()
 	_last_rail = null
 	_waves.reset()
@@ -366,6 +384,7 @@ func _physics_process(delta: float) -> void:
 		_advance_contact_shots(MISSILE_SPEED * delta, bounds)
 	else:
 		ProjectileStream.advance(_missiles, MISSILE_SPEED * delta, bounds, _hit_target.bind(MISSILE_DAMAGE))
+	_advance_discs(delta)
 	ProjectileStream.advance(_reflected, BOLT_SPEED * delta, bounds, _hit_target.bind(REFLECT_DAMAGE * _shield.return_multiplier))
 	_waves.resolve_controllers()
 	_waves.resolve_specials()
@@ -561,6 +580,9 @@ func _launch_missiles() -> void:
 	$Launch.play()
 	var muzzle := global_transform.affine_inverse() * _muzzle.global_transform
 	var forward := -muzzle.y.normalized()
+	if _secondary == "sweep_disc":
+		_discs.append(SweepDisc.new(muzzle.origin, forward))
+		return
 	if _secondary == "relay_pod":
 		_pods.append(RelayPod.new(muzzle.origin + forward * 44.0, forward))
 		return
@@ -589,6 +611,53 @@ func _launch_missiles() -> void:
 	for angle in MISSILE_ANGLES:
 		var direction := forward.rotated(deg_to_rad(angle))
 		_missiles.append(ProjectileStream.Shot.new(muzzle.origin, direction))
+
+
+func _advance_discs(delta: float) -> void:
+	var travel := 740.0 * delta
+	for disc in _discs.duplicate():
+		var remaining := travel
+		while remaining > 0.00001:
+			var target: Vector2 = disc.route[disc.next]
+			var start: Vector2 = disc.position
+			var distance := start.distance_to(target)
+			var step := minf(remaining, distance)
+			var end := start.move_toward(target, step)
+			var t0 := 1.0 - remaining / travel
+			remaining -= step
+			var t1 := 1.0 - remaining / travel
+			if _disc_contact(disc, start, end, t0, t1):
+				_discs.erase(disc)
+				break
+			disc.position = end
+			if step == distance:
+				disc.next += 1
+				if disc.next == disc.route.size():
+					_discs.erase(disc)
+					break
+
+
+func _disc_contact(disc: SweepDisc, start: Vector2, end: Vector2, t0: float, t1: float) -> bool:
+	var boss := _terminal.first_contact(start, end) if _terminal else Vector2(-1, INF)
+	var contacts: Array[Array] = []
+	for enemy in _waves.live_enemies:
+		if enemy.serial in disc.damaged or enemy.visibility < 1.0:
+			continue
+		var a := start - enemy.previous_position.lerp(enemy.position, t0)
+		var b := end - enemy.previous_position.lerp(enemy.position, t1)
+		var fraction := 0.0 if a.length_squared() <= enemy.radius ** 2 else Geometry2D.segment_intersects_circle(a, b, Vector2.ZERO, enemy.radius)
+		if fraction >= 0.0 and fraction < boss.y:
+			contacts.append([fraction, enemy])
+	contacts.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0])
+	for contact in contacts:
+		var enemy := contact[1] as WaveDirector.LiveEnemy
+		if _waves.can_damage(enemy):
+			_waves.damage(enemy, MISSILE_DAMAGE)
+			disc.damaged[enemy.serial] = true
+	if boss.x >= 0:
+		_terminal.damage_part(int(boss.x), MISSILE_DAMAGE)
+		return true
+	return false
 
 
 func _advance_pods(delta: float) -> void:
@@ -714,7 +783,11 @@ func _advance_bolts(delta: float, bounds: Rect2, ship_position: Vector2, sector_
 						if not bolt.curve.attack_id.is_empty():
 							assisted_curve_reflected.emit(bolt.curve, contact_time)
 					_successful_reflect = true
-					_reflected.append(ProjectileStream.Shot.new(contact, -incoming))
+					var direction := -incoming
+					if _shield.aims_returns:
+						direction = -(global_transform.affine_inverse() * _muzzle.global_transform).y.normalized()
+						_pulse_fitting("Utility")
+					_reflected.append(ProjectileStream.Shot.new(contact, direction))
 				_bolts.remove_at(index)
 				continue
 
@@ -909,6 +982,8 @@ func _draw() -> void:
 	_cannon.draw(self)
 	for missile in _missiles:
 		draw_line(missile.position - missile.direction * 16.0, missile.position, MISSILE_COLOR, 4.0, true)
+	for disc in _discs:
+		draw_arc(disc.position, 7.0, 0.0, TAU, 16, Color.GOLD, 3.0)
 	for shot in _reflected:
 		draw_line(shot.position - shot.direction * 11.0, shot.position, REFLECT_COLOR, 4.0, true)
 	for bolt in _bolts:
