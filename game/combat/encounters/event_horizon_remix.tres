@@ -48,10 +48,13 @@ script = ExtResource("encounter_reward")
 id = &"weapon"
 kind = 0
 
-[sub_resource type="Resource" id="score"]
+[sub_resource type="Resource" id="recovery"]
 script = ExtResource("encounter_reward")
-id = &"score"
+id = &"recovery"
 kind = 3
+drops_pickup_with_recovery = true
+unlock_id = &"vector_lens"
+unlock_name = "Vector Lens"
 
 [sub_resource type="Resource" id="shield"]
 script = ExtResource("encounter_reward")
@@ -108,7 +111,7 @@ route_id = &"right"
 attack_at_seconds = 0.5
 controlled_attack_id = &"relay_lens_curve"
 escort_id = &"relay_lens_rook"
-reward_id = &"score"
+reward_id = &"recovery"
 
 [sub_resource type="Resource" id="relay_lens_rook"]
 script = ExtResource("spawn_event")
@@ -211,6 +214,6 @@ id = &"event_horizon_remix"
 requires_terminal = true
 enemies = Array[ExtResource("enemy_definition")]([SubResource("pylon"), SubResource("rook")])
 routes = Array[ExtResource("flight_route")]([SubResource("bend_and_brake_rook_pass"), SubResource("bend_and_brake_pylon_pass"), SubResource("center"), SubResource("left"), SubResource("right")])
-rewards = Array[ExtResource("encounter_reward")]([SubResource("weapon"), SubResource("score"), SubResource("shield")])
+rewards = Array[ExtResource("encounter_reward")]([SubResource("weapon"), SubResource("recovery"), SubResource("shield")])
 clear_conditions = Array[ExtResource("wave_clear")]([SubResource("resolved"), SubResource("held")])
 waves = Array[ExtResource("wave_definition")]([SubResource("arc_station"), SubResource("relay_lens"), SubResource("bend_and_brake"), SubResource("gravity_custodian")])

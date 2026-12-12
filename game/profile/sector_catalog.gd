@@ -70,6 +70,7 @@ const HIVE_REMIX := {
 
 const DEAD_COLONY_REMIX := {
 	"id": "dead_colony_remix",
+	"carrier": "sweep_disc",
 	"display_name": "Dead Colony Remix",
 	"briefing": "Break the switch charge or cross outside the striped rail.",
 	"encounter": preload("res://combat/encounters/dead_colony_remix.tres"),
@@ -78,6 +79,7 @@ const DEAD_COLONY_REMIX := {
 
 const HORIZON_REMIX := {
 	"id": "event_horizon_remix",
+	"carrier": "vector_lens",
 	"display_name": "Event Horizon Remix",
 	"briefing": "Follow the landing marker and clear the striped lane.",
 	"encounter": preload("res://combat/encounters/event_horizon_remix.tres"),

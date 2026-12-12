@@ -54,10 +54,13 @@ script = ExtResource("encounter_reward")
 id = &"weapon"
 kind = 0
 
-[sub_resource type="Resource" id="score"]
+[sub_resource type="Resource" id="recovery"]
 script = ExtResource("encounter_reward")
-id = &"score"
+id = &"recovery"
 kind = 3
+drops_pickup_with_recovery = true
+unlock_id = &"sweep_disc"
+unlock_name = "Sweep Disc"
 
 [sub_resource type="Resource" id="secondary"]
 script = ExtResource("encounter_reward")
@@ -114,7 +117,7 @@ enemy_id = &"tender"
 route_id = &"right"
 attack_at_seconds = 0.5
 controlled_attack_id = &"crossing_line_rail"
-reward_id = &"score"
+reward_id = &"recovery"
 
 [sub_resource type="Resource" id="crossing_line_rook"]
 script = ExtResource("spawn_event")
@@ -185,6 +188,6 @@ id = &"dead_colony_remix"
 requires_terminal = true
 enemies = Array[ExtResource("enemy_definition")]([SubResource("tender"), SubResource("rook"), SubResource("layer")])
 routes = Array[ExtResource("flight_route")]([SubResource("switchyard_tender_pass"), SubResource("center"), SubResource("left"), SubResource("right")])
-rewards = Array[ExtResource("encounter_reward")]([SubResource("weapon"), SubResource("score"), SubResource("secondary")])
+rewards = Array[ExtResource("encounter_reward")]([SubResource("weapon"), SubResource("recovery"), SubResource("secondary")])
 clear_conditions = Array[ExtResource("wave_clear")]([SubResource("resolved"), SubResource("held")])
 waves = Array[ExtResource("wave_definition")]([SubResource("switchyard"), SubResource("crossing_line"), SubResource("double_shift"), SubResource("foundry_sentinel")])

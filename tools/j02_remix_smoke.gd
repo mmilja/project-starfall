@@ -44,7 +44,18 @@ func verify() -> void:
 				var part := 2 if source == "dead_colony" else 1
 				var boss = scene._terminal
 				check(boss.survivors.has(part), "Original boss salvage survives")
+				var carrier: String = store.catalog.sectors[id].carrier
+				check(scene.run.pending_unlocks.has(carrier), "Marked carrier in pending rewards")
+				var path: String = store.save_path
+				if not mouse and not alternate:
+					store.save_path += "/missing"
 				boss.confirm_salvage(part)
+				if not mouse and not alternate:
+					check(scene.get_node("%SaveRetry").visible and carrier not in store.profile.owned_modules, "Failed write leaves recovery pending")
+					store.save_path = path
+					scene.run.pending_unlocks.clear()
+					scene.get_node("%SaveRetry").pressed.emit()
+				check(store.profile.owned_modules.count(carrier) == 1, "Carrier banked once")
 				check(scene._victory_saved and store.load_profile() == OK, "Victory banked")
 				var reward := "induction_coil" if part == 2 else "flux_regulator"
 				check(store.profile.owned_modules.count(reward) == 1, "Salvage retained once")

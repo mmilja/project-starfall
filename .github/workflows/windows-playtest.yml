@@ -12,6 +12,7 @@ on:
       - 'tools/campaign_smoke.gd'
       - 'tools/remix_smoke.gd'
       - 'tools/j02_remix_smoke.gd'
+      - 'tools/j03_equipment_smoke.gd'
       - 'tools/i03_equipment_smoke.gd'
       - 'tools/i04_appearance_smoke.gd'
       - 'tools/check_windows_candidate.py'
@@ -251,6 +252,8 @@ jobs:
           $env:APPDATA = Join-Path $env:RUNNER_TEMP 'j02-profile'
           & $env:GODOT_EDITOR --path game --audio-driver Dummy --fixed-fps 60 --script (Resolve-Path tools/j02_remix_smoke.gd).Path
           if ($LASTEXITCODE -ne 0) { throw "J02 paired starter routes failed" }
+          & $env:GODOT_EDITOR --path game --audio-driver Dummy --fixed-fps 60 --script (Resolve-Path tools/j03_equipment_smoke.gd).Path
+          if ($LASTEXITCODE -ne 0) { throw "J03 fitted original-sector replay failed" }
 
       - name: Fly public remix routes with starter controls and reopen banked profiles
         shell: pwsh

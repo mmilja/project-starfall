@@ -22,6 +22,8 @@ const FLUX_CUE_SECONDS := 0.28
 enum Mode { OFF, REFLECT, ABSORB }
 
 const COIL_ABSORB_DRAIN := 15.0
+var aims_returns := false
+const VECTOR_REFLECTION_SECONDS := 0.080
 var return_multiplier := 1
 var _extra_absorb_drain := 0.0
 var absorption_cost := ABSORPTION_COST
@@ -48,6 +50,9 @@ func equip(utility: String) -> void:
 	_extra_absorb_drain = COIL_ABSORB_DRAIN if utility == "induction_coil" else 0.0
 	absorption_cost = 18.0 if utility == "induction_coil" else ABSORPTION_COST
 	_reflection_seconds = LENS_REFLECTION_SECONDS if utility == "reflection_lens" else REFLECTION_SECONDS
+	aims_returns = utility == "vector_lens"
+	if aims_returns:
+		_reflection_seconds = VECTOR_REFLECTION_SECONDS
 	_recharge_delay = CORE_RECHARGE_DELAY if utility == "warden_shield_core" else RECHARGE_DELAY
 	_run.shield_capacity = RunState.MAX_SHIELD_ENERGY * (0.8 if utility == "quick_charge_cell" else 1.0)
 	_run.set_shield_energy(_run.shield_energy)

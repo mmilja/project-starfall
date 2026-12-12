@@ -450,9 +450,9 @@ func _due(seconds: float) -> bool:
 
 func _award_reward(reward_id: StringName, position: Vector2) -> void:
 	var reward := _catalog.rewards[reward_id] as Reward
-	if reward.unlock_id.is_empty():
+	if reward.unlock_id.is_empty() or reward.drops_pickup_with_recovery:
 		pickup_spawned.emit(reward.kind, position)
-	else:
+	if not reward.unlock_id.is_empty():
 		recovery_earned.emit(reward.unlock_id, reward.unlock_name)
 
 
