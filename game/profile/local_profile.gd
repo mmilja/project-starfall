@@ -18,6 +18,7 @@ const SLOT_MODULES := Modules.SLOT_MODULES
 var catalog := Catalog.new()
 var profile: Dictionary
 var save_path := PROFILE_PATH
+var recovery_required := false
 
 
 func resolved_equipment(value: Dictionary) -> Dictionary:
@@ -50,6 +51,7 @@ func fresh_profile() -> Dictionary:
 
 
 func load_profile() -> Error:
+	recovery_required = false
 	for path in [save_path, save_path + ".bak"]:
 		var saved := _read_valid(path)
 		if not saved.is_empty():
@@ -77,6 +79,7 @@ func load_profile() -> Error:
 			return OK
 	profile = fresh_profile()
 	if FileAccess.file_exists(save_path) or FileAccess.file_exists(save_path + ".bak"):
+		recovery_required = true
 		return ERR_FILE_CORRUPT
 	return save_profile(profile)
 
@@ -142,6 +145,8 @@ func bank_victory(sector_id: String, rewards: Dictionary[StringName, String], sc
 
 
 func save_profile(candidate: Dictionary) -> Error:
+	if recovery_required:
+		return ERR_FILE_CORRUPT
 	if candidate.get("version") != VERSION or not _valid(candidate) or candidate.equipped_style not in candidate.owned_styles or candidate.equipment != resolved_equipment(candidate):
 		return ERR_INVALID_DATA
 	var temporary := "%s.%d.tmp" % [save_path, OS.get_process_id()]

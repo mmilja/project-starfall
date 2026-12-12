@@ -15,12 +15,17 @@ func check(ok: bool, description: String) -> void:
 
 func key(code: Key) -> void:
 	for down in [true, false]:
-		var event := InputEventKey.new()
-		event.physical_keycode = code
-		event.keycode = code
-		event.pressed = down
-		Input.parse_input_event(event)
-		Input.flush_buffered_events()
+		key_event(code, down)
+
+
+func key_event(code: Key, down: bool, echo := false) -> void:
+	var event := InputEventKey.new()
+	event.physical_keycode = code
+	event.keycode = code
+	event.pressed = down
+	event.echo = echo
+	Input.parse_input_event(event)
+	Input.flush_buffered_events()
 
 
 func mouse(position: Vector2, index := MOUSE_BUTTON_LEFT) -> void:
@@ -54,6 +59,18 @@ func verify() -> void:
 	await scene_changed
 	await process_frame
 	var profile := root.get_node("LocalProfile")
+	var notice := current_scene.find_child("RecoveryNotice", true, false) as Label
+	if "--unreadable" in OS.get_cmdline_user_args():
+		check(notice != null and notice.is_visible_in_tree() and "Starter gear" in notice.text, "Visible starter recovery notice")
+		check(profile.resolved_equipment(profile.profile) == profile.STARTERS, "Starter gear active")
+		var rewards: Dictionary[StringName, String] = {}
+		check(profile.bank_victory(profile.catalog.DEFAULT_ID, rewards, 123) != OK, "Bank blocked")
+		activate("Movement drill", true)
+		await scene_changed
+		check(current_scene.scene_file_path == "res://prototype/arena.tscn", "Title keyboard drill access")
+		quit(int(failures > 0))
+		return
+	check(notice == null, "Healthy or recovered profile has no fallback warning")
 	if "--relaunch" in OS.get_cmdline_user_args():
 		check(profile.profile.settings.get("secondary_fire", {}).get("key") == KEY_J, "Key persisted")
 		check(profile.profile.settings.get("active_shield", {}).get("mouse") == MOUSE_BUTTON_XBUTTON1, "Mouse mapping persisted")
@@ -83,9 +100,11 @@ func verify() -> void:
 	await process_frame
 	var keyboard := "--relaunch" not in OS.get_cmdline_user_args()
 	if keyboard:
+		check(root.gui_get_focus_owner().text == "Settings", "Title mouse Back restores Settings focus")
 		key(KEY_ENTER)
-	else:
-		click("Combat run")
+		key(KEY_ESCAPE)
+		check(root.gui_get_focus_owner().text == "Settings", "Title Escape restores Settings focus")
+	activate("Combat run", keyboard)
 	await scene_changed
 	await process_frame
 	check(current_scene.name == "SectorSelect", "Combat run opens sector select")
@@ -113,6 +132,7 @@ func verify() -> void:
 	await scene_changed
 	await physics_frame
 	var sortie := current_scene
+	check(sortie.get_node("%RouteName").text == profile.catalog.sectors[sortie.sector_id].display_name, "Original route HUD")
 	await capture("sortie")
 	check(not sortie._contact_indicator.visible, "Contact ring starts hidden")
 	key(KEY_H)
@@ -159,6 +179,14 @@ func verify() -> void:
 		click("Restore default bindings")
 		await process_frame
 		click("Back")
+	await process_frame
+	if "--relaunch" in OS.get_cmdline_user_args():
+		check(paused and root.gui_get_focus_owner().text == "Settings", "Pause Back restores Settings focus")
+	activate("Settings", keyboard)
+	await process_frame
+	key(KEY_ESCAPE)
+	check(paused and root.gui_get_focus_owner().text == "Settings" and sortie.run.elapsed_time == elapsed, "Pause Escape restores Settings focus and freezes combat")
+	await process_frame
 	await process_frame
 	click("Resume")
 	await process_frame
@@ -211,6 +239,10 @@ func defeat_journey(keyboard: bool, profile: Node) -> void:
 	activate("Launch sortie", keyboard)
 	await scene_changed
 	var sortie := current_scene
+	var confirm := KEY_SPACE if keyboard else KEY_ENTER
+	var route: String = sortie.sector_id
+	var gear: Dictionary = sortie._visual_gear.duplicate()
+	key_event(confirm, true)
 	# Drive hit acceptance deterministically, preserving the public defeat and retry paths.
 	for remaining in [2, 1, 0]:
 		while sortie.run.invulnerability_remaining > 0.0:
@@ -219,9 +251,14 @@ func defeat_journey(keyboard: bool, profile: Node) -> void:
 	await process_frame
 	check(sortie._defeat_menu.is_visible_in_tree(), "Zero lives shows Results")
 	check(profile.load_profile() == OK and profile.profile == banked, "Defeat preserves banked progress")
-	activate("Another sortie", keyboard)
+	key_event(confirm, true, true)
+	key_event(confirm, false)
+	await process_frame
+	check(sortie._defeat_menu.visible, "Held confirm repeat and release keep Results open")
+	key(confirm)
 	await process_frame
 	check(sortie.run.lives == 3 and not sortie._defeat_menu.visible, "Retry starts a fresh sortie")
+	check(sortie.sector_id == route and sortie._visual_gear == gear and sortie._cannon.pulses.is_empty(), "Retry preserves route and gear without a leaked shot")
 	key(KEY_ESCAPE)
 	await process_frame
 	activate("Leave sortie for sector select", keyboard)

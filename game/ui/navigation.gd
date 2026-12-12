@@ -144,17 +144,24 @@ func _select_sector(id: String) -> void:
 	_sector_menu()
 
 
-func _menu() -> void:
+func _menu(focus_settings := false) -> void:
 	_clear()
 	settings_open = false
 	_heading("Sortie paused" if combat else "Project Starfall")
 	if combat:
 		_button("Resume", _resume).grab_focus()
 	else:
+		if get_node("/root/LocalProfile").recovery_required:
+			var notice := Label.new()
+			notice.name = "RecoveryNotice"
+			notice.text = "Save could not be loaded. Starter gear is active.\nProgress cannot be saved this session.\nRestore a readable profile from backup, then restart."
+			options.add_child(notice)
 		_button("Combat run", _go.bind(context.SELECTOR)).grab_focus()
 		_button("Hangar", context.open_hangar.bind(context.TITLE))
 		_button("Movement drill", _go.bind("res://prototype/arena.tscn"))
-	_button("Settings", _settings)
+	var settings := _button("Settings", _settings)
+	if focus_settings:
+		settings.grab_focus()
 	if combat:
 		_button("Leave sortie for sector select", _go.bind(context.SELECTOR))
 		_button("Leave sortie for title", _go.bind("res://ui/title.tscn"))
@@ -189,7 +196,7 @@ func _settings() -> void:
 			names.append(event.as_text().replace(" (Physical)", ""))
 		_button("%s    %s" % [action.capitalize(), " / ".join(names)], _capture.bind(action))
 	_button("Restore default bindings", _restore)
-	_button("Back", _menu)
+	_button("Back", _menu.bind(true))
 	options.add_child(message)
 	(options.get_child(1) as Control).grab_focus()
 
@@ -246,7 +253,7 @@ func _input(event: InputEvent) -> void:
 			_go(context.TITLE)
 			return
 		elif panel.visible and settings_open:
-			_menu()
+			_menu(true)
 		elif combat and panel.visible:
 			_resume()
 		elif combat and _can_pause():

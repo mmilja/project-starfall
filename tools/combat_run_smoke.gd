@@ -57,7 +57,7 @@ func _verify() -> void:
 	_check(life_changes == [2, 1], "A later bolt pair takes one life after protection expires")
 	await _advance(120)
 	_check(life_changes == [2, 1, 0] and defeats.size() == 1, "Zero lives ends the run exactly once")
-	_check(combat._defeat_menu.visible and not combat._return_button.visible, "Zero lives shows defeat and Retry")
+	_check(combat._defeat_menu.visible and combat._retry_button.visible, "Zero lives shows defeat and Retry")
 
 	var stopped_at := combat.run.elapsed_time
 	var stopped_position := combat._ship.position
@@ -94,9 +94,7 @@ func _verify() -> void:
 	await _advance(5)
 	_check(combat._ship.position == CENTER, "R clears the previous mouse destination")
 
-	combat._return_button.pressed.emit()
-	await _advance(4)
-	_check(current_scene != null and current_scene.scene_file_path == DRILL, "Combat returns to the movement drill")
+	_check(combat.get_node_or_null("%ReturnButton") == null, "Live combat has no drill shortcut")
 	for failure in _failures:
 		printerr(failure)
 	if _failures.is_empty():
