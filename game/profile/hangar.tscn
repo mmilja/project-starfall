@@ -49,7 +49,7 @@ text = "Apply"
 [node name="Cancel" type="Button" parent="Content/Appearance"]
 text = "Cancel"
 
-[node name="Choices" type="HBoxContainer" parent="Content/Appearance"]
+[node name="Choices" type="HFlowContainer" parent="Content/Appearance"]
 
 [node name="Presets" type="HBoxContainer" parent="Content/Appearance"]
 

@@ -850,6 +850,7 @@ func _show_loadout() -> void:
 func _show_damage_feedback() -> void:
 	var invulnerable := run.invulnerability_remaining > 0.0
 	var settings: Dictionary = get_node("/root/LocalProfile").profile.settings
+	_fittings.set_reduced_effects(settings.get("Reduced flash", false))
 	_ship.get_node("PortPlume").visible = not settings.get("Reduced flash", false)
 	_ship.get_node("StarboardPlume").visible = not settings.get("Reduced flash", false)
 	_ship.modulate = INVULNERABLE_TINT if invulnerable and not settings.get("Reduced flash", false) else Color.WHITE
