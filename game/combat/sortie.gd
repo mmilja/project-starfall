@@ -159,7 +159,7 @@ func _ready() -> void:
 	_contact_indicator.hide()
 	_ship.get_node("Hull").hide()
 	_ship.get_node("Canopy").hide()
-	if sector_id == &"dead_colony":
+	if sector_id in [SectorCatalog.DEAD_COLONY.id, SectorCatalog.DEAD_COLONY_REMIX.id]:
 		$Backdrop/Planet.texture = preload("res://art/dead_colony/foundry.svg")
 		$Backdrop/Planet.modulate = Color.WHITE
 		_rail_audio = AudioStreamPlayer.new()
@@ -172,7 +172,7 @@ func _ready() -> void:
 		fog.centered = false
 		fog.z_index = -1
 		add_child(fog)
-	if sector_id == &"event_horizon":
+	if sector_id in [SectorCatalog.HORIZON.id, SectorCatalog.HORIZON_REMIX.id]:
 		$Backdrop/Planet.texture = preload("res://art/event_horizon/field.svg")
 		$Backdrop/Planet.modulate = Color.WHITE
 	if sector_id == SectorCatalog.ARMADA.id:
@@ -756,7 +756,7 @@ func _show_wave(index: int, total: int) -> void:
 	elif fixture_results and encounter.id == &"final_armada" and index == total:
 		$Warning.play()
 		_wave_label.text = "Warning: flagship inbound"
-	elif index < total and (sector_id == &"event_horizon" or encounter.id == &"final_armada"):
+	elif index < total and (sector_id in [SectorCatalog.HORIZON.id, SectorCatalog.HORIZON_REMIX.id] or encounter.id == &"final_armada"):
 		_wave_label.text = "Wave %d / %d   %s" % [index + 1, total, String(encounter.waves[index].id).capitalize()]
 	elif index < total:
 		_wave_label.text = "Wave %d / %d" % [index + 1, total]
@@ -878,7 +878,7 @@ func _draw() -> void:
 		var rail := _waves.current_rail()
 		if rail != null:
 			rail.draw(self, get_viewport_rect().end.y, _waves.rail_active(rail))
-			if sector_id == &"event_horizon":
+			if sector_id in [SectorCatalog.HORIZON.id, SectorCatalog.HORIZON_REMIX.id]:
 				draw_texture(preload("res://art/event_horizon/gap.svg"), Vector2(rail.escape_x - 30, 794))
 	if _waves != null and run.lives > 0 and _waves.warning_curve != null:
 		_waves.warning_curve.draw_warning(self)

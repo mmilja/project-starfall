@@ -1,0 +1,166 @@
+extends "dead_colony_smoke.gd"
+
+func verify() -> void:
+	root.size = Vector2i(720, 960)
+	var store := root.get_node("LocalProfile")
+	var ctx := root.get_node("LaunchContext")
+	store.save_path = "user://j02-remixes.save"
+	store.profile = store.fresh_profile()
+	var empty: Dictionary[StringName, String] = {}
+	for source: String in ["dead_colony", "event_horizon"]:
+		var id := source + "_remix"
+		check(not ctx.available(id), "Original clear required")
+		check(store.bank_victory(source, empty, 1200) == OK, "Bank original")
+		change_scene_to_file(ProjectSettings.get_setting("application/run/main_scene"))
+		await scene_changed
+		current_scene.options.get_node("CombatRun").pressed.emit()
+		await scene_changed
+		current_scene.options.get_node(store.catalog.sectors[source].display_name.to_pascal_case()).pressed.emit()
+		check(not current_scene.options.has_node("ChooseRemix"), "Internal route hidden")
+		ctx.launch_remix(id)
+		await scene_changed
+		var scene := current_scene
+		check(scene.sector_id == id and scene._waves.validation_errors.is_empty(), str(scene._waves.validation_errors))
+		if not scene._waves.validation_errors.is_empty():
+			quit(1)
+			return
+		var originals: Dictionary = store.profile.sector_records.duplicate(true)
+		var previous: Dictionary = store.profile.remix_records.duplicate(true)
+		var high := 0
+		for mouse in [false, true]:
+			var entry := {}
+			for alternate in [false, true]:
+				var evidence := fly(scene, mouse, alternate, source == "dead_colony")
+				if evidence.is_empty():
+					quit(1)
+					return
+				print(id, " mouse=", mouse, " alternate=", alternate, " ", evidence)
+				check(scene._ship.used_mouse if mouse else scene._ship.used_keyboard, "Starter steering exercised")
+				check(evidence.entry.gear == store.STARTERS and evidence.entry.tier == 1, "Matched starter loadout")
+				if not alternate:
+					entry = evidence.entry
+				else:
+					check(evidence.entry == entry, "Matched featured wave entry")
+				var part := 2 if source == "dead_colony" else 1
+				var boss = scene._terminal
+				check(boss.survivors.has(part), "Original boss salvage survives")
+				boss.confirm_salvage(part)
+				check(scene._victory_saved and store.load_profile() == OK, "Victory banked")
+				var reward := "induction_coil" if part == 2 else "flux_regulator"
+				check(store.profile.owned_modules.count(reward) == 1, "Salvage retained once")
+				check(store.profile.sector_records == originals, "Original records unchanged")
+				for other in previous:
+					check(previous[other] == store.profile.remix_records[other], "Other remix untouched")
+				check(scene._final_score.text.contains(store.catalog.sectors[id].display_name), "Remix results")
+				high = maxi(high, scene.run.score)
+				check(store.profile.remix_records[id].best_score == high, "Best retained on replay")
+				if mouse and alternate:
+					check(scene.run.score < high, "Lower scoring final replay")
+				scene.get_node("%RetryButton").pressed.emit()
+				check(scene.sector_id == id and scene.run.elapsed_time == 0, "Retry route context")
+	current_scene.queue_free()
+	await process_frame
+	var until := Time.get_ticks_msec() + 400
+	while Time.get_ticks_msec() < until:
+		await process_frame
+	quit(int(failures > 0))
+
+
+func fly(scene: Node, mouse: bool, alternate: bool, dc: bool) -> Dictionary:
+	scene.set_physics_process(false)
+	scene._ship.set_physics_process(false)
+	var w = scene._waves
+	var log := {}
+	var aims := {}
+	var resolved := func(owner, attack, committed, at):
+		if owner == &"switchyard_tender":
+			check(attack == &"switchyard_rail" and committed == alternate, "Tender decision")
+			log.tender_step = roundi((at - w._wave_started_at) / STEP)
+	var reflected := func(curve, contact):
+		if curve.controller_id == &"bend_and_brake_pylon" and curve.emitter_id == &"bend_and_brake_rook" and curve.attack_id == &"bend_and_brake_curve" and curve.bolt_index == 0:
+			log.reflect_seconds = curve.launched_at + contact - w._wave_started_at
+			log.reflect_step = ceili(log.reflect_seconds / STEP)
+	w.controller_resolved.connect(resolved)
+	scene.assisted_curve_reflected.connect(reflected)
+	var previous := -1
+	var entry_lives := 0
+	var featured := 0 if dc else 2
+	for tick in 12000:
+		var i: int = w.wave_index
+		var age: float = scene.run.elapsed_time - w._wave_started_at
+		var step := roundi(age / STEP)
+		var aim := 504.0
+		var target := Vector2.ZERO
+		var boss = scene._terminal
+		if i != previous and i == featured:
+			log.entry = {"position": scene._ship.position, "tier": scene.run.primary_tier, "gear": scene._visual_gear.duplicate()}
+			entry_lives = scene.run.lives
+		previous = i
+		if scene.run.lives == 0 or (boss != null and boss.outcome != boss.Outcome.FIGHTING):
+			break
+		if boss != null:
+			target = boss.target_center(1 if dc and boss.hp[1] > 0 else 0)
+		elif dc and i == 0 and alternate:
+			aim = 360 if age < 3 else 216
+			var rail = w.current_rail()
+			if rail != null and w.rail_active(rail) and absf(scene._ship.position.x - 216) < 6:
+				if not log.has("dodge_step"):
+					log.dodge_step = step
+		elif i == 1 and age < 5.6:
+			for enemy in w.live_enemies:
+				if enemy.required and age > 5 and enemy.position == Vector2(426, 335):
+					log.hold = true
+		elif i == 2 and (not dc or age < 5):
+			aim = 504 if dc or (alternate and age < 3.55) else 575
+			var rail = w.current_rail()
+			if dc and not w.mines.is_empty() and rail == null:
+				log.mine_first = true
+			if rail != null and w.rail_active(rail):
+				if dc and w.mines.is_empty():
+					log.stagger = true
+				for bolt in scene._bolts:
+					if not dc and bolt.curve != null and bolt.curve.attack_id == &"bend_and_brake_curve":
+						log.overlap = true
+			if not dc and age > 4.75 and rail == null:
+				for bolt in scene._bolts:
+					if bolt.curve != null:
+						log.second_clear = true
+			if not dc and alternate and step == 203:
+				Input.action_press("active_shield")
+			if step == 211:
+				Input.action_release("active_shield")
+		elif not w.live_enemies.is_empty():
+			target = w.live_enemies[0].position
+		if target != Vector2.ZERO:
+			if not aims.has(target):
+				aims[target] = firing_x(scene._ship, target)
+			aim = aims[target]
+		for item in scene._range._pickups:
+			if item.kind == scene.run.Pickup.SCORE and (i != 2 or age < 2.7):
+				target = Vector2.ZERO
+				aim = 540.0 if mouse else item.position.x + 20.0
+		if target != Vector2.ZERO and absf(scene._ship.position.x - aim) < 7:
+			Input.action_press("primary_fire")
+		else:
+			Input.action_release("primary_fire")
+		steer(scene._ship, aim, mouse)
+		scene._physics_process(STEP)
+		if i == featured:
+			if w.live_enemies.is_empty() and not log.has("last_enemy_step") and step > 1:
+				log.last_enemy_step = step + 1
+			if i != w.wave_index:
+				log.clear_step = step + 1
+				check(scene.run.lives == entry_lives, "Featured response took no damage")
+	for action in ["primary_fire", "steer_left", "steer_right", "active_shield"]:
+		Input.action_release(action)
+	w.controller_resolved.disconnect(resolved)
+	scene.assisted_curve_reflected.disconnect(reflected)
+	check(log.has("hold"), "Required carrier held")
+	if dc:
+		check(log.has("tender_step") and (not alternate or log.has("dodge_step")) and log.has("mine_first") and log.has("stagger"), "Tender and mine/rail sequence")
+	else:
+		check(log.has("reflect_step") == alternate and log.has("overlap") and log.has("second_clear"), "Paired curve response and clear second volley")
+	if scene._terminal == null or scene._terminal.outcome == scene._terminal.Outcome.FIGHTING:
+		printerr("Pilot stopped at wave ", w.wave_index, " ", log)
+		return {}
+	return log
