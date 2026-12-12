@@ -47,7 +47,7 @@ func verify() -> void:
 				check(store.load_profile() == OK and store.profile.sector_records == originals and store.profile.remix_records[id].best_score == best, "Independent durable best")
 	current_scene.queue_free()
 	await process_frame
-	await process_frame
+	await create_timer(1.0).timeout
 	quit(int(failures > 0))
 
 func fly(scene: Node, mouse: bool, trial: int, final: bool) -> Dictionary:
