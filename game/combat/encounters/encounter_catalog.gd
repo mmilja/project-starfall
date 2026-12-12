@@ -186,6 +186,22 @@ func _validate_wave(wave: Wave) -> void:
 
 func _validate_behavior(spawn: Spawn, behavior: Enemy.Behavior, spawns: Dictionary[StringName, Resource]) -> void:
 	match behavior:
+		Enemy.Behavior.SCREEN_GUARD:
+			if spawn.plate_normals.is_empty() or not _valid_time(spawn.plate_phase_seconds) or not _valid_time(spawn.plate_hold_seconds) or spawn.plate_hold_seconds <= 0 or not _valid_time(spawn.plate_recovery_seconds) or spawn.plate_recovery_seconds <= 0:
+				errors.append("Guard %s needs timed plate poses and recovery." % spawn.id)
+			for normal in spawn.plate_normals:
+				if not normal.is_finite() or normal.is_zero_approx():
+					errors.append("Guard %s has an invalid plate direction." % spawn.id)
+		Enemy.Behavior.REINFORCEMENT_COURIER:
+			var route := routes.get(spawn.route_id) as Route
+			if route == null or not _valid_time(spawn.attack_at_seconds) or spawn.attack_at_seconds <= 0 or spawn.attack_at_seconds >= route.travel_seconds:
+				errors.append("Courier %s needs a signal before route completion." % spawn.id)
+			if spawn.reinforcement_ids.size() != 2 or spawn.reinforcement_ids[0] == spawn.reinforcement_ids[1]:
+				errors.append("Courier %s needs a distinct escort pair." % spawn.id)
+			for id in spawn.reinforcement_ids:
+				var member := spawns.get(id) as Spawn
+				if member == null or member.at_seconds <= spawn.at_seconds + spawn.attack_at_seconds:
+					errors.append("Courier %s needs scheduled escorts after its signal." % spawn.id)
 		Enemy.Behavior.MENDER:
 			var escort := spawns.get(spawn.escort_id) as Spawn
 			var target := enemies.get(escort.enemy_id) as Enemy if escort else null

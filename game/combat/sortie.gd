@@ -513,11 +513,7 @@ func _intercept(origin: Vector2, forward: Vector2) -> void:
 
 
 func _hit_target(from: Vector2, to: Vector2, damage: int) -> bool:
-	if _waves.defuse(from, to):
-		return true
-	if _terminal != null:
-		return _terminal.hit_target(from, to, damage)
-	return _range.hit_target(from, to, damage)
+	return _range.hit_target(from, to, damage, _terminal)
 
 
 func _show_victory() -> void:

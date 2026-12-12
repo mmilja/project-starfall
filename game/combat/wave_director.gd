@@ -44,6 +44,17 @@ class LiveEnemy:
 	var lane_locked := false
 	var lane_origin := Vector2.ZERO
 	var dive_contact := false
+	var plate_normal := Vector2.ZERO
+	var opening_index := -1
+
+	func snapshot_plate(age: float) -> void:
+		var cycle := spawn.plate_hold_seconds + spawn.plate_recovery_seconds
+		var elapsed := age + spawn.plate_phase_seconds
+		opening_index = floori(elapsed / cycle)
+		plate_normal = Vector2.ZERO
+		if fposmod(elapsed, cycle) < spawn.plate_hold_seconds:
+			plate_normal = spawn.plate_normals[opening_index % spawn.plate_normals.size()].normalized()
+
 	var core_open_until := 0.0
 
 	func _init(spawn_serial: int, event: Spawn, enemy: Enemy,
@@ -104,6 +115,7 @@ var _next_drop := 0
 var _spawns: Array[Spawn] = []
 var _timed_drops: Array[Drop] = []
 var _ambushes := {}
+var pending_pairs: Dictionary[StringName, Array] = {}
 var _clear: Clear
 
 
@@ -230,6 +242,8 @@ func advance(time: float) -> void:
 	for index in range(live_enemies.size() - 1, -1, -1):
 		var enemy := live_enemies[index]
 		var age := _time - enemy.started_at
+		if enemy.definition.behavior == Enemy.Behavior.SCREEN_GUARD:
+			enemy.snapshot_plate(age)
 		if enemy.ambush != null:
 			var event := enemy.ambush
 			enemy.visibility = maxf(enemy.visibility, clampf(inverse_lerp(event.reveal_start, event.reveal_end, age), 0.0, 1.0))
@@ -280,6 +294,16 @@ func repair_target(mender: LiveEnemy) -> LiveEnemy:
 
 
 func resolve_specials() -> void:
+	# Projectile damage for this step has already been applied.
+	for enemy in live_enemies:
+		if pending_pairs.has(enemy.spawn.id) and _due(enemy.next_attack_at):
+			enemy.spent = true
+			var upcoming := _spawns.slice(_next_spawn)
+			upcoming.append_array(pending_pairs[enemy.spawn.id])
+			upcoming.sort_custom(_spawn_before)
+			_spawns = upcoming
+			_next_spawn = 0
+			pending_pairs.erase(enemy.spawn.id)
 	for enemy in live_enemies:
 		if enemy.definition.behavior in [Enemy.Behavior.MENDER, Enemy.Behavior.MINE_LAYER, Enemy.Behavior.BROADSIDE]:
 			if not enemy.spent and enemy.warned_attack_at != enemy.next_attack_at and _due(enemy.next_attack_at - SPECIAL_WARNING):
@@ -327,6 +351,7 @@ func damage(enemy: LiveEnemy, amount: int) -> void:
 		return
 	enemy.health = maxi(0, enemy.health - amount)
 	if enemy.health == 0:
+		pending_pairs.erase(enemy.spawn.id)
 		live_enemies.erase(enemy)
 		enemy_defeated.emit(enemy.serial)
 		if not enemy.spawn.reward_id.is_empty():
@@ -374,7 +399,7 @@ func resolve_clear(terminal_destroyed := false) -> void:
 		return
 	if terminal_scene() != null and not terminal_destroyed:
 		return
-	if _next_spawn < _spawns.size() or not live_enemies.is_empty() or not mines.is_empty():
+	if not pending_pairs.is_empty() or _next_spawn < _spawns.size() or not live_enemies.is_empty() or not mines.is_empty():
 		return
 
 	var wave := _encounter.waves[wave_index]
@@ -440,8 +465,21 @@ func _begin_wave() -> void:
 	for event in wave.ambushes:
 		_ambushes[event.spawn_id] = event
 	_spawns = wave.spawns.duplicate()
-	_spawns.sort_custom(func(a: Spawn, b: Spawn) -> bool:
-		return a.at_seconds < b.at_seconds or (a.at_seconds == b.at_seconds and a.id < b.id))
+	pending_pairs.clear()
+	for owner in wave.spawns:
+		if owner.reinforcement_ids.is_empty():
+			continue
+		var pair: Array[Spawn] = []
+		for member in wave.spawns:
+			if member.id in owner.reinforcement_ids:
+				pair.append(member)
+				_spawns.erase(member)
+		pending_pairs[owner.id] = pair
+	_spawns.sort_custom(_spawn_before)
+
+
+func _spawn_before(a: Spawn, b: Spawn) -> bool:
+	return a.at_seconds < b.at_seconds or (a.at_seconds == b.at_seconds and a.id < b.id)
 
 
 func _due(seconds: float) -> bool:
