@@ -40,16 +40,41 @@ func reset() -> void:
 	_pickups.clear()
 
 
-func hit_target(from: Vector2, to: Vector2, damage: int) -> bool:
+func hit_target(from: Vector2, to: Vector2, damage: int, terminal = null) -> bool:
+	var boss: Vector2 = terminal.first_contact(from, to) if terminal != null else Vector2(-1, INF)
+	var first := boss.y
+	var target: WaveDirector.LiveEnemy
 	for enemy in _director.live_enemies:
 		if enemy.visibility < 1.0:
 			continue
-		var closest := Geometry2D.get_closest_point_to_segment(Vector2.ZERO,
-				from - enemy.previous_position, to - enemy.position)
-		if closest.length_squared() <= enemy.radius * enemy.radius:
-			_director.damage(enemy, damage)
-			return true
-	return false
+		var start := from - enemy.previous_position
+		var end := to - enemy.position
+		var body := 0.0 if start.length_squared() <= enemy.radius ** 2 else Geometry2D.segment_intersects_circle(start, end, Vector2.ZERO, enemy.radius)
+		if body >= 0 and body < first:
+			first = body
+			target = enemy
+		if not enemy.plate_normal.is_zero_approx():
+			var center := enemy.plate_normal * (enemy.radius + 6)
+			var edge := enemy.plate_normal.orthogonal() * (enemy.radius + 4)
+			var point = Geometry2D.segment_intersects_segment(start, end, center - edge, center + edge)
+			if point != null:
+				var fraction := start.distance_to(point) / start.distance_to(end)
+				if fraction < first:
+					first = fraction
+					target = null
+	var first_mine: WaveDirector.Mine
+	for mine in _director.mines:
+		var fraction := mine.contact_fraction(from, to)
+		if fraction >= 0 and fraction < first:
+			first_mine = mine
+			first = fraction
+	if first_mine != null:
+		_director.mines.erase(first_mine)
+	elif boss.x >= 0 and first == boss.y:
+		terminal.damage_part(int(boss.x), damage)
+	elif target != null:
+		_director.damage(target, damage)
+	return first < INF
 
 
 func advance_pickups(delta: float, bounds: Rect2, ship_from: Vector2, ship_to: Vector2) -> void:
@@ -84,6 +109,20 @@ func draw(canvas: Node2D) -> void:
 	for enemy in _director.live_enemies:
 		if enemy.visibility > 0.0:
 			_draw_enemy(canvas, enemy)
+			if enemy.definition.behavior == Enemy.Behavior.SCREEN_GUARD:
+				var normal := enemy.plate_normal
+				if normal == Vector2.ZERO:
+					canvas.draw_arc(enemy.position, enemy.radius + 6, 0, TAU, 24, BASTION_OPEN_COLOR, 2)
+				else:
+					var center := enemy.position + normal * (enemy.radius + 6)
+					var edge := normal.orthogonal() * (enemy.radius + 4)
+					canvas.draw_line(center - edge, center + edge, BASTION_ARMOR_COLOR, 4)
+					var opening := Vector2(-normal.x, normal.y).angle()
+					canvas.draw_arc(enemy.position, enemy.radius + 6, opening - 0.35, opening + 0.35, 10, BASTION_OPEN_COLOR, 3)
+			if _director.pending_pairs.has(enemy.spawn.id):
+				var beacon := enemy.route.position_at(enemy.spawn.attack_at_seconds)
+				canvas.draw_arc(beacon, 14, 0, TAU, 24, CARRIER_COLOR, 3)
+				canvas.draw_dashed_line(enemy.position, beacon, CARRIER_COLOR, 2)
 	for sequence in _director.sequences:
 		var escort := _director.cued_escort(sequence)
 		if escort != null:

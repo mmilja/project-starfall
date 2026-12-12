@@ -1,0 +1,103 @@
+[gd_resource type="Resource" script_class="CombatEncounter" format=3]
+
+[ext_resource type="Script" path="res://combat/encounters/combat_encounter.gd" id="combat_encounter"]
+[ext_resource type="Script" path="res://combat/encounters/wave_definition.gd" id="wave_definition"]
+[ext_resource type="Script" path="res://combat/encounters/wave_clear.gd" id="wave_clear"]
+[ext_resource type="Script" path="res://combat/encounters/enemy_definition.gd" id="enemy_definition"]
+[ext_resource type="Script" path="res://combat/encounters/flight_route.gd" id="flight_route"]
+[ext_resource type="Script" path="res://combat/encounters/spawn_event.gd" id="spawn_event"]
+[ext_resource type="Script" path="res://combat/encounters/ambush_event.gd" id="ambush_event"]
+[ext_resource type="Script" path="res://combat/encounters/encounter_reward.gd" id="encounter_reward"]
+[ext_resource type="Texture2D" path="res://art/enemies/relay.png" id="sprite"]
+
+[sub_resource type="Resource" id="clear"]
+script = ExtResource("wave_clear")
+id = &"clear"
+required_carriers = Array[StringName]([&"signal_runner"])
+
+[sub_resource type="Resource" id="reinforcement_courier"]
+script = ExtResource("enemy_definition")
+id = &"reinforcement_courier"
+behavior = 12
+health = 6
+sprite = ExtResource("sprite")
+
+[sub_resource type="Resource" id="approach"]
+script = ExtResource("flight_route")
+id = &"approach"
+points = PackedVector2Array(160, 180, 360, 230, 460, 240)
+travel_seconds = 4.0
+exits_on_completion = false
+
+[sub_resource type="Resource" id="signal_runner"]
+script = ExtResource("spawn_event")
+id = &"signal_runner"
+enemy_id = &"reinforcement_courier"
+route_id = &"approach"
+attack_at_seconds = 2.0
+reinforcement_ids = Array[StringName]([&"port", &"starboard"])
+reward_id = &"cargo"
+
+[sub_resource type="Resource" id="escort"]
+script = ExtResource("enemy_definition")
+id = &"escort"
+behavior = 2
+health = 3
+
+[sub_resource type="Resource" id="port_lane"]
+script = ExtResource("flight_route")
+id = &"port_lane"
+points = PackedVector2Array(20, 150, 270, 180, -40, 210)
+travel_seconds = 5.0
+exits_on_completion = true
+
+[sub_resource type="Resource" id="port"]
+script = ExtResource("spawn_event")
+id = &"port"
+enemy_id = &"escort"
+route_id = &"port_lane"
+at_seconds = 2.5
+
+[sub_resource type="Resource" id="port_cue"]
+script = ExtResource("ambush_event")
+spawn_id = &"port"
+side = 0
+
+[sub_resource type="Resource" id="starboard_lane"]
+script = ExtResource("flight_route")
+id = &"starboard_lane"
+points = PackedVector2Array(700, 330, 460, 360, 760, 390)
+travel_seconds = 5.0
+exits_on_completion = true
+
+[sub_resource type="Resource" id="starboard"]
+script = ExtResource("spawn_event")
+id = &"starboard"
+enemy_id = &"escort"
+route_id = &"starboard_lane"
+at_seconds = 3.0
+
+[sub_resource type="Resource" id="starboard_cue"]
+script = ExtResource("ambush_event")
+spawn_id = &"starboard"
+side = 1
+
+[sub_resource type="Resource" id="cargo"]
+script = ExtResource("encounter_reward")
+id = &"cargo"
+
+[sub_resource type="Resource" id="wave"]
+script = ExtResource("wave_definition")
+id = &"wave"
+clear_id = &"clear"
+spawns = Array[ExtResource("spawn_event")]([SubResource("signal_runner"), SubResource("port"), SubResource("starboard")])
+ambushes = Array[ExtResource("ambush_event")]([SubResource("port_cue"), SubResource("starboard_cue")])
+
+[resource]
+script = ExtResource("combat_encounter")
+id = &"required_courier_fixture"
+enemies = Array[ExtResource("enemy_definition")]([SubResource("reinforcement_courier"), SubResource("escort")])
+routes = Array[ExtResource("flight_route")]([SubResource("approach"), SubResource("port_lane"), SubResource("starboard_lane")])
+clear_conditions = Array[ExtResource("wave_clear")]([SubResource("clear")])
+waves = Array[ExtResource("wave_definition")]([SubResource("wave")])
+rewards = Array[ExtResource("encounter_reward")]([SubResource("cargo")])

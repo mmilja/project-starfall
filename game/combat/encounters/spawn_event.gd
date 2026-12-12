@@ -26,3 +26,11 @@ extends Resource
 @export var broadside_lanes := PackedVector2Array()
 
 @export_range(0, 199) var starting_damage := 0
+
+## Outward normals of successive screen poses, in field coordinates.
+@export var plate_normals := PackedVector2Array()
+@export var plate_hold_seconds := 1.5
+@export var plate_recovery_seconds := 0.6
+@export var plate_phase_seconds := 0.0
+## The courier reaches its signal point on its route at attack_at_seconds.
+@export var reinforcement_ids: Array[StringName] = []
