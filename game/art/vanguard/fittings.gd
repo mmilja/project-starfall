@@ -73,12 +73,20 @@ func fit(style: String, gear: Dictionary, tier: int, choices: Dictionary = {}) -
 	$Trail.position.y = 16.0 + TRAIL_OFFSET_Y[overlays.get("exhaust", "")]
 	_style = style
 	_gear = gear.duplicate()
+	$Primary/Cue.flip_h = false
+	$Primary/Cue.visible = gear.get("primary") == "crossline_cannon"
 	_tier = tier
 	$Hull.texture = hull
 	for part: Sprite2D in resolved:
 		part.texture = resolved[part][0]
 		part.scale = resolved[part][1] / part.texture.get_size()
 		part.get_node("Cue").texture = resolved[part][2]
+
+
+func set_crossline_side(side: int) -> void:
+	_timers.erase("Primary")
+	$Primary/Cue.flip_h = side > 0
+	$Primary/Cue.show()
 
 
 func _texture(path: String) -> Texture2D:

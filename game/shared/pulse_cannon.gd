@@ -19,12 +19,14 @@ var damage: int:
 		return 3 if module_id == "warden_plasma_cannon" else 1
 
 var pulses: Array[ProjectileStream.Shot] = []
+var next_side := -1
 var _cooldown := 0.0
 var _wait_for_fire_release := false
 
 
 func reset() -> void:
 	pulses.clear()
+	next_side = -1
 	_cooldown = 0.0
 
 
@@ -50,7 +52,7 @@ func _update_fire_input(delta: float, muzzle: Transform2D, tier: int) -> void:
 		if _cooldown <= 0.0:
 			var spread := module_id == "plasma_spreader"
 			var count := tier + 2 if spread else tier
-			if module_id == "flare_cannon":
+			if module_id in ["crossline_cannon", "flare_cannon"]:
 				count = 1
 			for index in range(count):
 				var lane := index - (count - 1) * 0.5
@@ -59,6 +61,10 @@ func _update_fire_input(delta: float, muzzle: Transform2D, tier: int) -> void:
 					offset *= 0.5
 				var origin := muzzle * Vector2(offset, 0.0)
 				var direction := -muzzle.y.normalized()
+				if module_id == "crossline_cannon":
+					origin = muzzle * Vector2(next_side * 6, 0)
+					direction = direction.rotated(next_side * deg_to_rad(6.0 + 3.0 * tier))
+					next_side *= -1
 				if spread:
 					direction = direction.rotated(deg_to_rad(lane * 12.0))
 				var shot := ProjectileStream.Shot.new(origin, direction)
@@ -70,7 +76,7 @@ func _update_fire_input(delta: float, muzzle: Transform2D, tier: int) -> void:
 			if module_id == "flare_cannon":
 				_cooldown += FLARE_INTERVALS[tier - 1]
 			else:
-				_cooldown += INTERVAL if module_id == "pulse_cannon" else INTERVAL * 2.0
+				_cooldown += INTERVAL if module_id in ["pulse_cannon", "crossline_cannon"] else INTERVAL * 2.0
 		_cooldown -= delta
 	else:
 		_cooldown = maxf(_cooldown - delta, 0.0)

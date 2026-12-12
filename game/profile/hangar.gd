@@ -1,6 +1,8 @@
 extends CenterContainer
 
 const ACQUISITION := {
+	"signal_dart": "Defeat the marked carrier and win Final Armada Remix.",
+	"crossline_cannon": "Defeat the marked carrier and win Orbital Defense Remix.",
 	"vector_lens": "Defeat the marked Drift Pylon and win Event Horizon Remix.",
 	"sweep_disc": "Defeat the marked Rail Tender and win Dead Colony Remix.",
 	"threadbeam": "Recover the marked Crimson Remix Broadside.",
@@ -14,6 +16,8 @@ const ACQUISITION := {
 }
 
 const EFFECTS := {
+	"crossline_cannon": "Alternates left and right. Higher tiers widen the firing angle.",
+	"signal_dart": "Spend one charge to mark a target for two seconds. Hit it with primary fire for +3 damage.",
 	"sweep_disc": "One charge. Sweeps right and returns on a wider arc.",
 	"vector_lens": "Shorter reflect window. Returns shots along your aim.",
 	"threadbeam": "Hold contact with one target to build beam power.",

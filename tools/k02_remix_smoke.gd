@@ -31,7 +31,17 @@ func verify() -> void:
 				if failures:
 					quit(1)
 					return
+				var save_path: String = store.save_path
+				var carrier: String = store.catalog.sectors[id].carrier
+				var fail_bank: bool = not mouse and trial == 0
+				if fail_bank:
+					store.save_path += "/missing"
 				var entry := fly(scene, mouse, trial, original == "final_armada")
+				if fail_bank:
+					check(scene.get_node("%SaveRetry").visible and carrier not in store.profile.owned_modules, "Failed bank keeps marked recovery pending")
+					store.save_path = save_path
+					scene.get_node("%SaveRetry").pressed.emit()
+				check(store.profile.owned_modules.count(carrier) == 1, "Exactly one marked recovery")
 				if trial == 0:
 					matched_entry = entry
 				elif trial == 2:

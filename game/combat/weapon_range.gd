@@ -36,44 +36,84 @@ func _init(run: RunState, director: WaveDirector) -> void:
 	_director.pickup_spawned.connect(_add_pickup)
 
 
+const MARK_SECONDS := 2.0
+const MARK_BONUS := 3
+var marked_target: Object
+var marked_part := -1
+var mark_until := 0.0
+
+
+func clear_mark() -> void:
+	marked_target = null
+	marked_part = -1
+
+
+func update_mark() -> void:
+	if not is_instance_valid(marked_target) or _run.elapsed_time >= mark_until:
+		clear_mark()
+	elif marked_part < 0 and marked_target not in _director.live_enemies:
+		clear_mark()
+	elif marked_part >= 0 and marked_target.hp[marked_part] <= 0:
+		clear_mark()
+
+
+func resolve_contact(target: Object, part: int, damage: int, primary: bool, dart: bool) -> void:
+	if dart:
+		marked_target = target
+		marked_part = part
+		mark_until = _run.elapsed_time + MARK_SECONDS
+		return
+	if primary and target == marked_target and part == marked_part and _run.elapsed_time < mark_until:
+		if part >= 0 or _director.can_damage(target):
+			clear_mark()
+			damage += MARK_BONUS
+	if part >= 0:
+		target.damage_part(part, damage)
+	else:
+		_director.damage(target, damage)
+	update_mark()
+
+
 func reset() -> void:
 	_pickups.clear()
+	clear_mark()
 
 
-func hit_target(from: Vector2, to: Vector2, damage: int, terminal = null) -> bool:
+func hit_target(from: Vector2, to: Vector2, damage: int, terminal = null, primary := false, dart := false) -> bool:
 	var boss: Vector2 = terminal.first_contact(from, to) if terminal != null else Vector2(-1, INF)
 	var first := boss.y
 	var target: WaveDirector.LiveEnemy
 	for enemy in _director.live_enemies:
-		if enemy.visibility < 1.0:
+		if enemy.visibility < 1.0 or (dart and not _director.can_damage(enemy)):
 			continue
 		var start := from - enemy.previous_position
 		var end := to - enemy.position
 		var body := 0.0 if start.length_squared() <= enemy.radius ** 2 else Geometry2D.segment_intersects_circle(start, end, Vector2.ZERO, enemy.radius)
-		if body >= 0 and body < first:
-			first = body
-			target = enemy
+		var plate := INF
 		if not enemy.plate_normal.is_zero_approx():
 			var center := enemy.plate_normal * (enemy.radius + 6)
 			var edge := enemy.plate_normal.orthogonal() * (enemy.radius + 4)
 			var point = Geometry2D.segment_intersects_segment(start, end, center - edge, center + edge)
 			if point != null:
-				var fraction := start.distance_to(point) / start.distance_to(end)
-				if fraction < first:
-					first = fraction
-					target = null
+				plate = start.distance_to(point) / start.distance_to(end)
+		if body >= 0 and body < first and body <= plate:
+			first = body
+			target = enemy
+		if not dart and plate < first:
+			first = plate
+			target = null
 	var first_mine: WaveDirector.Mine
 	for mine in _director.mines:
 		var fraction := mine.contact_fraction(from, to)
-		if fraction >= 0 and fraction < first:
+		if not dart and fraction >= 0 and fraction < first:
 			first_mine = mine
 			first = fraction
 	if first_mine != null:
 		_director.mines.erase(first_mine)
 	elif boss.x >= 0 and first == boss.y:
-		terminal.damage_part(int(boss.x), damage)
+		resolve_contact(terminal, int(boss.x), damage, primary, dart)
 	elif target != null:
-		_director.damage(target, damage)
+		resolve_contact(target, -1, damage, primary, dart)
 	return first < INF
 
 
@@ -128,6 +168,9 @@ func draw(canvas: Node2D) -> void:
 		if escort != null:
 			var tip := escort.position + Vector2.DOWN * (escort.definition.sprite_size * 0.5 + 18.0)
 			canvas.draw_colored_polygon(PackedVector2Array([tip, tip + Vector2(-10,-13), tip + Vector2(10,-13)]), Color("ffcf81"))
+	if is_instance_valid(marked_target):
+		var point: Vector2 = marked_target.target_center(marked_part) if marked_part >= 0 else marked_target.position
+		canvas.draw_polyline(PackedVector2Array([point + Vector2(-8, -16), point + Vector2(0, -8), point + Vector2(8, -16)]), Color("8ee3ec"), 3, true)
 	for pickup in _pickups:
 		var color: Color = PICKUP_COLORS[pickup.kind]
 		canvas.draw_circle(pickup.position, PICKUP_RADIUS, Color("223141"), true, -1.0, true)

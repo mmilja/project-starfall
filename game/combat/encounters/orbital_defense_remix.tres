@@ -54,6 +54,9 @@ required_carriers = Array[StringName]([&"intercept_courier"])
 [sub_resource type="Resource" id="cargo"]
 script = ExtResource("encounter_reward")
 id = &"cargo"
+unlock_id = &"crossline_cannon"
+unlock_name = "Crossline Cannon"
+drops_pickup_with_recovery = true
 kind = 0
 
 [sub_resource type="Resource" id="shield"]

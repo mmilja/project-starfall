@@ -208,7 +208,7 @@ func _ready() -> void:
 		_ship.set_process_input(false)
 		return
 
-	_cannon.fired.connect(_pulse_fitting.bind("Primary"))
+	_cannon.fired.connect(_primary_fired)
 	run.lives_changed.connect(_show_lives)
 	run.loadout_changed.connect(_show_loadout)
 	run.defeated.connect(_show_results)
@@ -367,10 +367,11 @@ func _physics_process(delta: float) -> void:
 	if _terminal != null:
 		previous_contacts = _terminal.contacts
 		_terminal.advance_pattern(delta)
+	_range.update_mark()
 	if _cannon.module_id == "threadbeam":
 		_advance_beam(delta, muzzle, bounds)
 	else:
-		_cannon.advance(delta, muzzle, bounds, _hit_target.bind(_cannon.damage), run.primary_tier)
+		_cannon.advance(delta, muzzle, bounds, _range.hit_target.bind(_cannon.damage, _terminal, true), run.primary_tier)
 	if _intercept_requested:
 		_intercept_requested = false
 		if run.try_spend_missile():
@@ -380,7 +381,9 @@ func _physics_process(delta: float) -> void:
 		_steer_rack_missiles()
 	if _secondary == "relay_pod":
 		_advance_pods(delta)
-	if _secondary in ["relay_pod", "rail_capacitor"]:
+	if _secondary == "signal_dart":
+		ProjectileStream.advance(_missiles, MISSILE_SPEED * delta, bounds, _range.hit_target.bind(0, _terminal, false, true))
+	elif _secondary in ["relay_pod", "rail_capacitor"]:
 		_advance_contact_shots(MISSILE_SPEED * delta, bounds)
 	else:
 		ProjectileStream.advance(_missiles, MISSILE_SPEED * delta, bounds, _hit_target.bind(MISSILE_DAMAGE))
@@ -485,9 +488,9 @@ func _advance_beam(delta: float, muzzle: Transform2D, bounds: Rect2) -> void:
 	if damage > 0:
 		_beam_damage -= damage
 		if target != null:
-			_waves.damage(target, damage)
+			_range.resolve_contact(target, -1, damage, true, false)
 		else:
-			_terminal.damage_part(part, damage)
+			_range.resolve_contact(_terminal, part, damage, true, false)
 
 
 func _intercept(origin: Vector2, forward: Vector2) -> void:
@@ -566,6 +569,13 @@ func _show_victory() -> void:
 		%SaveRetry.grab_focus()
 
 
+func _primary_fired() -> void:
+	if _cannon.module_id == "crossline_cannon":
+		_fittings.set_crossline_side(_cannon.next_side)
+	else:
+		_pulse_fitting("Primary")
+
+
 func _pulse_fitting(slot: String) -> void:
 	if not get_node("/root/LocalProfile").profile.settings.get("Reduced flash", false):
 		_fittings.pulse(slot)
@@ -576,6 +586,9 @@ func _launch_missiles() -> void:
 	$Launch.play()
 	var muzzle := global_transform.affine_inverse() * _muzzle.global_transform
 	var forward := -muzzle.y.normalized()
+	if _secondary == "signal_dart":
+		_missiles.append(ProjectileStream.Shot.new(muzzle.origin, forward))
+		return
 	if _secondary == "sweep_disc":
 		_discs.append(SweepDisc.new(muzzle.origin, forward))
 		return
@@ -832,6 +845,8 @@ func _show_wave(index: int, total: int) -> void:
 
 func _show_loadout() -> void:
 	_fittings.fit(_launch_style, _visual_gear, run.primary_tier, _launch_choices)
+	if _cannon.module_id == "crossline_cannon":
+		_fittings.set_crossline_side(_cannon.next_side)
 	_loadout_label.text = "%s sortie tier %d / %d    %s %d / %d\nShield %d%%    Score %d" % [
 		"Pulse" if _cannon.module_id == "pulse_cannon" else _cannon.module_id.capitalize(),
 		run.primary_tier, RunState.MAX_PRIMARY_TIER,
@@ -893,6 +908,7 @@ func _show_shield_feedback() -> void:
 
 
 func _show_results() -> void:
+	_range.clear_mark()
 	_reset_beam()
 	_intercept_requested = false
 	_shield.reset(Input.is_action_pressed(ActiveShield.ACTION))
