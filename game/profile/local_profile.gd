@@ -92,13 +92,17 @@ func has_warden_set(owned: Array) -> bool:
 	return "warden_plasma_cannon" in owned and "warden_missile_rack" in owned and "warden_shield_core" in owned
 
 
-func victory_styles(sector_id: String, launch_gear: Dictionary, reflected := false, rewards: Array = []) -> Array:
+func victory_styles(sector_id: String, launch_gear: Dictionary, reflected := false, rewards: Array = [], lives_lost := -1) -> Array:
 	var earned := []
 	if has_warden_set(profile.owned_modules + rewards) and "eclipse_wing" not in profile.owned_styles:
 		earned.append("eclipse_wing")
 	if sector_id == Catalog.DEFAULT_ID and reflected and launch_gear.get("utility") == "reflection_lens" and "prism_veil" not in profile.owned_styles:
 		earned.append("prism_veil")
 	if sector_id == Catalog.DEFAULT_ID:
+		if lives_lost == 0 and "saffron_guard" not in profile.owned_styles:
+			earned.append("saffron_guard")
+		if launch_gear.get("primary") == "warden_plasma_cannon" and launch_gear.get("secondary") == "warden_missile_rack" and "crimson_comet" not in profile.owned_styles:
+			earned.append("crimson_comet")
 		if CERAMIC not in profile.owned_styles:
 			earned.append(CERAMIC)
 		for id in launch_gear.values():
@@ -126,7 +130,7 @@ func _quick_charge_available(records: Dictionary, owned: Array) -> bool:
 	return "quick_charge_cell" not in owned and records.has(catalog.CRIMSON_REMIX.id) and records.has(catalog.HIVE_REMIX.id)
 
 
-func bank_victory(sector_id: String, rewards: Dictionary[StringName, String], score: int, launch_gear: Dictionary = {}, reflected := false) -> Error:
+func bank_victory(sector_id: String, rewards: Dictionary[StringName, String], score: int, launch_gear: Dictionary = {}, reflected := false, lives_lost := -1) -> Error:
 	if not catalog.sectors.has(sector_id) or score < 0:
 		return ERR_INVALID_DATA
 	var candidate := profile.duplicate(true)
@@ -135,7 +139,7 @@ func bank_victory(sector_id: String, rewards: Dictionary[StringName, String], sc
 			return ERR_INVALID_DATA
 		if String(id) not in candidate.owned_modules:
 			candidate.owned_modules.append(String(id))
-	candidate.owned_styles.append_array(victory_styles(sector_id, launch_gear, reflected, rewards.keys()))
+	candidate.owned_styles.append_array(victory_styles(sector_id, launch_gear, reflected, rewards.keys(), lives_lost))
 	var records: Dictionary = candidate.remix_records if catalog.is_remix(sector_id) else candidate.sector_records
 	var previous: Dictionary = records.get(sector_id, {})
 	records[sector_id] = {"best_score": maxi(previous.get("best_score", 0), score)}

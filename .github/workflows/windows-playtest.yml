@@ -31,6 +31,7 @@ on:
       - 'tools/k01_formation_smoke.gd'
       - 'tools/k02_remix_smoke.gd'
       - 'tools/k03_equipment_smoke.gd'
+      - 'tools/k04_styles_smoke.gd'
       - 'tools/special_encounters_smoke.gd'
       - 'tools/conductor_smoke.gd'
       - 'tools/hive_smoke.gd'
@@ -137,6 +138,15 @@ jobs:
         run: |
           & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script (Resolve-Path tools/k03_equipment_smoke.gd).Path
           if ($LASTEXITCODE -ne 0) { throw "K03 equipment checks failed" }
+
+      - name: Bank and reopen K04 styles
+        shell: pwsh
+        run: |
+          $pilot = (Resolve-Path tools/k04_styles_smoke.gd).Path
+          & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot
+          if ($LASTEXITCODE -ne 0) { throw "K04 style trials failed" }
+          & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot -- --reopen
+          if ($LASTEXITCODE -ne 0) { throw "K04 ownership relaunch failed" }
 
       - name: Compare all six movement conditions on Windows
         shell: pwsh

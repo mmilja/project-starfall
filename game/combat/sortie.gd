@@ -528,7 +528,7 @@ func _show_victory() -> void:
 	var store := get_node("/root/LocalProfile")
 	if _victory_snapshot.is_empty():
 		_victory_snapshot = {"route": sector_id, "score": run.score, "rewards": run.pending_unlocks.duplicate(),
-				"gear": _visual_gear.duplicate(), "reflected": _successful_reflect}
+				"lives_lost": run.lives_lost, "gear": _visual_gear.duplicate(), "reflected": _successful_reflect}
 	var names := []
 	var owned := []
 	for id in _victory_snapshot.rewards:
@@ -538,9 +538,9 @@ func _show_victory() -> void:
 			names.append(_victory_snapshot.rewards[id])
 	if store.earns_quick_charge(_victory_snapshot.route):
 		names.append("Quick-Charge Cell")
-	for style in store.victory_styles(_victory_snapshot.route, _victory_snapshot.gear, _victory_snapshot.reflected, _victory_snapshot.rewards.keys()):
+	for style in store.victory_styles(_victory_snapshot.route, _victory_snapshot.gear, _victory_snapshot.reflected, _victory_snapshot.rewards.keys(), _victory_snapshot.lives_lost):
 		names.append(str(style).capitalize())
-	var saved: Error = OK if fixture_results else store.bank_victory(_victory_snapshot.route, _victory_snapshot.rewards, _victory_snapshot.score, _victory_snapshot.gear, _victory_snapshot.reflected)
+	var saved: Error = OK if fixture_results else store.bank_victory(_victory_snapshot.route, _victory_snapshot.rewards, _victory_snapshot.score, _victory_snapshot.gear, _victory_snapshot.reflected, _victory_snapshot.lives_lost)
 	_victory_saved = saved == OK
 	%SaveRetry.visible = not _victory_saved
 	_retry_button.visible = _victory_saved

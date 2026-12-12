@@ -41,6 +41,8 @@ const EFFECTS := {
 
 
 const HINTS := {
+	"saffron_guard": "Bank original Orbital Defense without losing a life.",
+	"crimson_comet": "Bank original Orbital Defense with Warden Plasma Cannon and Warden Missile Rack fitted at launch.",
 	"eclipse_wing": "Own all three Iron Warden rewards.",
 	"prism_veil": "Bank Orbital Defense with Reflection Lens and a successful reflect.",
 	"glacier_stencil": "Bank a Final Armada victory.",
