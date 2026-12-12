@@ -1,0 +1,216 @@
+[gd_resource type="Resource" script_class="CombatEncounter" format=3]
+
+[ext_resource type="Script" path="res://combat/encounters/combat_encounter.gd" id="combat_encounter"]
+[ext_resource type="Script" path="res://combat/encounters/enemy_definition.gd" id="enemy_definition"]
+[ext_resource type="Script" path="res://combat/encounters/spawn_event.gd" id="spawn_event"]
+[ext_resource type="Script" path="res://combat/encounters/wave_definition.gd" id="wave_definition"]
+[ext_resource type="Script" path="res://combat/encounters/encounter_reward.gd" id="encounter_reward"]
+[ext_resource type="Script" path="res://combat/encounters/flight_route.gd" id="flight_route"]
+[ext_resource type="Script" path="res://combat/encounters/wave_clear.gd" id="wave_clear"]
+[ext_resource type="Script" path="res://combat/encounters/rail_pulse.gd" id="rail_pulse"]
+[ext_resource type="Script" path="res://combat/encounters/curve_event.gd" id="curve_event"]
+[ext_resource type="Script" path="res://combat/encounters/timed_drop.gd" id="timed_drop"]
+[ext_resource type="PackedScene" path="res://combat/gravity_custodian.tscn" id="boss"]
+[ext_resource type="Texture2D" path="res://art/enemies/relay.png" id="pylon_art"]
+[ext_resource type="Texture2D" path="res://art/enemies/rook.png" id="rook_art"]
+
+[sub_resource type="Resource" id="pylon"]
+script = ExtResource("enemy_definition")
+id = &"pylon"
+behavior = 10
+health = 5
+sprite = ExtResource("pylon_art")
+
+[sub_resource type="Resource" id="rook"]
+script = ExtResource("enemy_definition")
+id = &"rook"
+behavior = 2
+health = 4
+sprite = ExtResource("rook_art")
+
+[sub_resource type="Resource" id="center"]
+script = ExtResource("flight_route")
+id = &"center"
+points = PackedVector2Array(360, 240)
+
+[sub_resource type="Resource" id="left"]
+script = ExtResource("flight_route")
+id = &"left"
+points = PackedVector2Array(306, 335)
+
+[sub_resource type="Resource" id="right"]
+script = ExtResource("flight_route")
+id = &"right"
+points = PackedVector2Array(426, 335)
+
+[sub_resource type="Resource" id="weapon"]
+script = ExtResource("encounter_reward")
+id = &"weapon"
+kind = 0
+
+[sub_resource type="Resource" id="score"]
+script = ExtResource("encounter_reward")
+id = &"score"
+kind = 3
+
+[sub_resource type="Resource" id="shield"]
+script = ExtResource("encounter_reward")
+id = &"shield"
+kind = 1
+
+[sub_resource type="Resource" id="resolved"]
+script = ExtResource("wave_clear")
+id = &"resolved"
+
+[sub_resource type="Resource" id="held"]
+script = ExtResource("wave_clear")
+id = &"held"
+required_carriers = Array[StringName]([&"carrier"])
+
+[sub_resource type="Resource" id="arc_station_pylon"]
+script = ExtResource("spawn_event")
+id = &"arc_station_pylon"
+enemy_id = &"pylon"
+route_id = &"center"
+attack_at_seconds = 0.5
+controlled_attack_id = &"arc_station_curve"
+escort_id = &"arc_station_rook"
+
+[sub_resource type="Resource" id="arc_station_rook"]
+script = ExtResource("spawn_event")
+id = &"arc_station_rook"
+enemy_id = &"rook"
+route_id = &"left"
+attack_at_seconds = 5
+
+[sub_resource type="Resource" id="arc_station_curve"]
+script = ExtResource("curve_event")
+attack_id = &"arc_station_curve"
+additional_mirrors = Array[bool]([true])
+emitter = &"arc_station_rook"
+warning_at = 0.75
+lead = 1.25
+
+[sub_resource type="Resource" id="arc_station"]
+script = ExtResource("wave_definition")
+id = &"arc_station"
+clear_id = &"resolved"
+spawns = Array[ExtResource("spawn_event")]([SubResource("arc_station_pylon"), SubResource("arc_station_rook")])
+curves = Array[ExtResource("curve_event")]([SubResource("arc_station_curve")])
+clear_reward_id = &"weapon"
+clear_reward_position = Vector2(360, 650)
+
+[sub_resource type="Resource" id="carrier"]
+script = ExtResource("spawn_event")
+id = &"carrier"
+enemy_id = &"pylon"
+route_id = &"right"
+attack_at_seconds = 0.5
+controlled_attack_id = &"relay_lens_curve"
+escort_id = &"relay_lens_rook"
+reward_id = &"score"
+
+[sub_resource type="Resource" id="relay_lens_rook"]
+script = ExtResource("spawn_event")
+id = &"relay_lens_rook"
+enemy_id = &"rook"
+route_id = &"center"
+attack_at_seconds = 5
+
+[sub_resource type="Resource" id="relay_lens_curve"]
+script = ExtResource("curve_event")
+attack_id = &"relay_lens_curve"
+additional_mirrors = Array[bool]([true])
+emitter = &"relay_lens_rook"
+warning_at = 0.75
+lead = 1.25
+
+[sub_resource type="Resource" id="relay_lens"]
+script = ExtResource("wave_definition")
+id = &"relay_lens"
+clear_id = &"held"
+spawns = Array[ExtResource("spawn_event")]([SubResource("carrier"), SubResource("relay_lens_rook")])
+curves = Array[ExtResource("curve_event")]([SubResource("relay_lens_curve")])
+
+[sub_resource type="Resource" id="bend_and_brake_pylon_pass"]
+script = ExtResource("flight_route")
+id = &"bend_and_brake_pylon_pass"
+points = PackedVector2Array(360, 240, 360, 240, 360, 240, 360, 240, -60, 240)
+travel_seconds = 3.5
+exits_on_completion = true
+
+[sub_resource type="Resource" id="bend_and_brake_pylon"]
+script = ExtResource("spawn_event")
+id = &"bend_and_brake_pylon"
+enemy_id = &"pylon"
+route_id = &"bend_and_brake_pylon_pass"
+attack_at_seconds = 0.5
+controlled_attack_id = &"bend_and_brake_curve"
+escort_id = &"bend_and_brake_rook"
+
+[sub_resource type="Resource" id="bend_and_brake_rook_pass"]
+script = ExtResource("flight_route")
+id = &"bend_and_brake_rook_pass"
+points = PackedVector2Array(306, 335, 306, 335, 306, 335, 306, 335, -60, 240)
+travel_seconds = 4
+exits_on_completion = true
+
+[sub_resource type="Resource" id="bend_and_brake_rook"]
+script = ExtResource("spawn_event")
+id = &"bend_and_brake_rook"
+enemy_id = &"rook"
+route_id = &"bend_and_brake_rook_pass"
+attack_at_seconds = 7
+
+[sub_resource type="Resource" id="bend_and_brake_curve"]
+script = ExtResource("curve_event")
+attack_id = &"bend_and_brake_curve"
+additional_mirrors = Array[bool]([true])
+emitter = &"bend_and_brake_rook"
+warning_at = 0.75
+lead = 1.25
+
+[sub_resource type="Resource" id="bend_and_brake_rail"]
+script = ExtResource("rail_pulse")
+warning_at = 1
+warning_seconds = 1
+active_seconds = 0.5
+left = 300
+right = 420
+escape_x = 216
+
+[sub_resource type="Resource" id="second_bend"]
+script = ExtResource("curve_event")
+warning_at = 3.5
+lead = 1.25
+
+[sub_resource type="Resource" id="reset_shield"]
+script = ExtResource("timed_drop")
+reward_id = &"shield"
+at_seconds = 3.25
+position = Vector2(504, 650)
+
+[sub_resource type="Resource" id="bend_and_brake"]
+script = ExtResource("wave_definition")
+id = &"bend_and_brake"
+clear_id = &"resolved"
+spawns = Array[ExtResource("spawn_event")]([SubResource("bend_and_brake_pylon"), SubResource("bend_and_brake_rook")])
+rails = Array[ExtResource("rail_pulse")]([SubResource("bend_and_brake_rail")])
+curves = Array[ExtResource("curve_event")]([SubResource("bend_and_brake_curve"), SubResource("second_bend")])
+drops = Array[ExtResource("timed_drop")]([SubResource("reset_shield")])
+
+[sub_resource type="Resource" id="gravity_custodian"]
+script = ExtResource("wave_definition")
+id = &"gravity_custodian"
+clear_id = &"resolved"
+terminal_encounter = ExtResource("boss")
+
+[resource]
+script = ExtResource("combat_encounter")
+id = &"event_horizon_remix"
+requires_terminal = true
+enemies = Array[ExtResource("enemy_definition")]([SubResource("pylon"), SubResource("rook")])
+routes = Array[ExtResource("flight_route")]([SubResource("bend_and_brake_rook_pass"), SubResource("bend_and_brake_pylon_pass"), SubResource("center"), SubResource("left"), SubResource("right")])
+rewards = Array[ExtResource("encounter_reward")]([SubResource("weapon"), SubResource("score"), SubResource("shield")])
+clear_conditions = Array[ExtResource("wave_clear")]([SubResource("resolved"), SubResource("held")])
+waves = Array[ExtResource("wave_definition")]([SubResource("arc_station"), SubResource("relay_lens"), SubResource("bend_and_brake"), SubResource("gravity_custodian")])

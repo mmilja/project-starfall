@@ -1,0 +1,190 @@
+[gd_resource type="Resource" script_class="CombatEncounter" format=3]
+
+[ext_resource type="Script" path="res://combat/encounters/combat_encounter.gd" id="combat_encounter"]
+[ext_resource type="Script" path="res://combat/encounters/enemy_definition.gd" id="enemy_definition"]
+[ext_resource type="Script" path="res://combat/encounters/spawn_event.gd" id="spawn_event"]
+[ext_resource type="Script" path="res://combat/encounters/wave_definition.gd" id="wave_definition"]
+[ext_resource type="Script" path="res://combat/encounters/encounter_reward.gd" id="encounter_reward"]
+[ext_resource type="Script" path="res://combat/encounters/flight_route.gd" id="flight_route"]
+[ext_resource type="Script" path="res://combat/encounters/wave_clear.gd" id="wave_clear"]
+[ext_resource type="Script" path="res://combat/encounters/rail_pulse.gd" id="rail_pulse"]
+[ext_resource type="PackedScene" path="res://combat/foundry_sentinel.tscn" id="boss"]
+[ext_resource type="Texture2D" path="res://art/enemies/relay.png" id="tender_art"]
+[ext_resource type="Texture2D" path="res://art/enemies/rook.png" id="rook_art"]
+[ext_resource type="Texture2D" path="res://art/remix/layer.svg" id="layer_art"]
+
+[sub_resource type="Resource" id="tender"]
+script = ExtResource("enemy_definition")
+id = &"tender"
+behavior = 9
+health = 5
+sprite = ExtResource("tender_art")
+
+[sub_resource type="Resource" id="rook"]
+script = ExtResource("enemy_definition")
+id = &"rook"
+behavior = 2
+health = 4
+sprite = ExtResource("rook_art")
+
+[sub_resource type="Resource" id="layer"]
+script = ExtResource("enemy_definition")
+id = &"layer"
+behavior = 7
+health = 4
+sprite = ExtResource("layer_art")
+
+[sub_resource type="Resource" id="center"]
+script = ExtResource("flight_route")
+id = &"center"
+points = PackedVector2Array(360, 240)
+
+[sub_resource type="Resource" id="left"]
+script = ExtResource("flight_route")
+id = &"left"
+points = PackedVector2Array(306, 335)
+
+[sub_resource type="Resource" id="right"]
+script = ExtResource("flight_route")
+id = &"right"
+points = PackedVector2Array(426, 335)
+
+[sub_resource type="Resource" id="weapon"]
+script = ExtResource("encounter_reward")
+id = &"weapon"
+kind = 0
+
+[sub_resource type="Resource" id="score"]
+script = ExtResource("encounter_reward")
+id = &"score"
+kind = 3
+
+[sub_resource type="Resource" id="secondary"]
+script = ExtResource("encounter_reward")
+id = &"secondary"
+kind = 2
+
+[sub_resource type="Resource" id="resolved"]
+script = ExtResource("wave_clear")
+id = &"resolved"
+
+[sub_resource type="Resource" id="held"]
+script = ExtResource("wave_clear")
+id = &"held"
+required_carriers = Array[StringName]([&"carrier"])
+
+[sub_resource type="Resource" id="switchyard_tender_pass"]
+script = ExtResource("flight_route")
+id = &"switchyard_tender_pass"
+points = PackedVector2Array(360, 240, 360, 240, 360, 240, 360, 240, -60, 240)
+travel_seconds = 4.5
+exits_on_completion = true
+
+[sub_resource type="Resource" id="switchyard_tender"]
+script = ExtResource("spawn_event")
+id = &"switchyard_tender"
+enemy_id = &"tender"
+route_id = &"switchyard_tender_pass"
+attack_at_seconds = 0.5
+controlled_attack_id = &"switchyard_rail"
+
+[sub_resource type="Resource" id="switchyard_rail"]
+script = ExtResource("rail_pulse")
+attack_id = &"switchyard_rail"
+warning_at = 3
+warning_seconds = 1
+active_seconds = 0.5
+left = 300
+right = 420
+escape_x = 216
+
+[sub_resource type="Resource" id="switchyard"]
+script = ExtResource("wave_definition")
+id = &"switchyard"
+clear_id = &"resolved"
+spawns = Array[ExtResource("spawn_event")]([SubResource("switchyard_tender")])
+rails = Array[ExtResource("rail_pulse")]([SubResource("switchyard_rail")])
+clear_reward_id = &"weapon"
+clear_reward_position = Vector2(360, 650)
+
+[sub_resource type="Resource" id="carrier"]
+script = ExtResource("spawn_event")
+id = &"carrier"
+enemy_id = &"tender"
+route_id = &"right"
+attack_at_seconds = 0.5
+controlled_attack_id = &"crossing_line_rail"
+reward_id = &"score"
+
+[sub_resource type="Resource" id="crossing_line_rook"]
+script = ExtResource("spawn_event")
+id = &"crossing_line_rook"
+enemy_id = &"rook"
+route_id = &"center"
+attack_at_seconds = 5
+
+[sub_resource type="Resource" id="crossing_line_rail"]
+script = ExtResource("rail_pulse")
+attack_id = &"crossing_line_rail"
+warning_at = 3
+warning_seconds = 1
+active_seconds = 0.5
+left = 300
+right = 420
+escape_x = 216
+
+[sub_resource type="Resource" id="crossing_relief_rook"]
+script = ExtResource("spawn_event")
+id = &"crossing_relief_rook"
+enemy_id = &"rook"
+route_id = &"center"
+at_seconds = 1
+attack_at_seconds = 5.5
+
+[sub_resource type="Resource" id="crossing_line"]
+script = ExtResource("wave_definition")
+id = &"crossing_line"
+clear_id = &"held"
+spawns = Array[ExtResource("spawn_event")]([SubResource("carrier"), SubResource("crossing_line_rook"), SubResource("crossing_relief_rook")])
+rails = Array[ExtResource("rail_pulse")]([SubResource("crossing_line_rail")])
+
+[sub_resource type="Resource" id="double_shift_rail"]
+script = ExtResource("rail_pulse")
+warning_at = 3
+warning_seconds = 1
+active_seconds = 0.5
+left = 300
+right = 420
+escape_x = 216
+
+[sub_resource type="Resource" id="shift_layer"]
+script = ExtResource("spawn_event")
+id = &"shift_layer"
+enemy_id = &"layer"
+route_id = &"left"
+attack_at_seconds = 1
+
+[sub_resource type="Resource" id="double_shift"]
+script = ExtResource("wave_definition")
+id = &"double_shift"
+clear_id = &"resolved"
+spawns = Array[ExtResource("spawn_event")]([SubResource("shift_layer")])
+rails = Array[ExtResource("rail_pulse")]([SubResource("double_shift_rail")])
+clear_reward_id = &"secondary"
+clear_reward_position = Vector2(216, 650)
+
+[sub_resource type="Resource" id="foundry_sentinel"]
+script = ExtResource("wave_definition")
+id = &"foundry_sentinel"
+clear_id = &"resolved"
+terminal_encounter = ExtResource("boss")
+
+[resource]
+script = ExtResource("combat_encounter")
+id = &"dead_colony_remix"
+requires_terminal = true
+enemies = Array[ExtResource("enemy_definition")]([SubResource("tender"), SubResource("rook"), SubResource("layer")])
+routes = Array[ExtResource("flight_route")]([SubResource("switchyard_tender_pass"), SubResource("center"), SubResource("left"), SubResource("right")])
+rewards = Array[ExtResource("encounter_reward")]([SubResource("weapon"), SubResource("score"), SubResource("secondary")])
+clear_conditions = Array[ExtResource("wave_clear")]([SubResource("resolved"), SubResource("held")])
+waves = Array[ExtResource("wave_definition")]([SubResource("switchyard"), SubResource("crossing_line"), SubResource("double_shift"), SubResource("foundry_sentinel")])
