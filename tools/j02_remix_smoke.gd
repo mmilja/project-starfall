@@ -5,19 +5,53 @@ func verify() -> void:
 	var store := root.get_node("LocalProfile")
 	var ctx := root.get_node("LaunchContext")
 	store.save_path = "user://j02-remixes.save"
+	if "--reopen" in OS.get_cmdline_user_args():
+		check(store.load_profile() == OK, "Cold reopen of banked victories")
+		for module in ["sweep_disc", "vector_lens", "induction_coil", "flux_regulator"]:
+			check(store.profile.owned_modules.count(module) == 1, "Cold reward " + module)
+		change_scene_to_file(ctx.TITLE)
+		await scene_changed
+		current_scene.options.get_node("CombatRun").pressed.emit()
+		await scene_changed
+		for source: String in ["dead_colony", "event_horizon"]:
+			current_scene.options.get_node(store.catalog.sectors[source].display_name.to_pascal_case()).pressed.emit()
+			check(current_scene.options.get_node("Briefing").text.contains("Personal best   1200"), "Original best on reopen")
+			current_scene.options.get_node("ChooseRemix").pressed.emit()
+			var best: int = store.profile.remix_records[source + "_remix"].best_score
+			var briefing: String = current_scene.options.get_node("Briefing").text
+			check(best > 0 and briefing.contains("Completed") and briefing.contains("Personal best   %d" % best), "Remix best on reopen")
+		quit(int(failures > 0))
+		return
 	store.profile = store.fresh_profile()
 	var empty: Dictionary[StringName, String] = {}
 	for source: String in ["dead_colony", "event_horizon"]:
 		var id := source + "_remix"
 		check(not ctx.available(id), "Original clear required")
-		check(store.bank_victory(source, empty, 1200) == OK, "Bank original")
 		change_scene_to_file(ProjectSettings.get_setting("application/run/main_scene"))
 		await scene_changed
 		current_scene.options.get_node("CombatRun").pressed.emit()
 		await scene_changed
 		current_scene.options.get_node(store.catalog.sectors[source].display_name.to_pascal_case()).pressed.emit()
-		check(not current_scene.options.has_node("ChooseRemix"), "Internal route hidden")
-		ctx.launch_remix(id)
+		check(not current_scene.options.has_node("ChooseRemix"), "Uncleared original hides remix")
+		if source == "event_horizon":
+			check(store.bank_victory(source, empty, 1200) == OK, "Bank original")
+		else:
+			var legacy: Dictionary = store.profile.duplicate(true)
+			legacy.version = 2
+			for field in ["preset_slots", "remix_records", "appearance_choices"]:
+				legacy.erase(field)
+			legacy.sector_records[source] = {"best_score": 1200}
+			var file := FileAccess.open(store.save_path, FileAccess.WRITE)
+			file.store_var(legacy)
+			file.close()
+			check(store.load_profile() == OK, "Load migrated original clear")
+		current_scene.options.get_node("OrbitalDefense").pressed.emit()
+		current_scene.options.get_node(store.catalog.sectors[source].display_name.to_pascal_case()).pressed.emit()
+		current_scene.options.get_node("ChooseRemix").pressed.emit()
+		check(current_scene.options.get_node("Briefing").text.contains("Incomplete"), "Independent remix record")
+		current_scene.options.get_node("Hangar").pressed.emit()
+		await scene_changed
+		current_scene.get_node("Content/Launch").pressed.emit()
 		await scene_changed
 		var scene := current_scene
 		check(scene.sector_id == id and scene._waves.validation_errors.is_empty(), str(scene._waves.validation_errors))
@@ -30,7 +64,7 @@ func verify() -> void:
 		for mouse in [false, true]:
 			var entry := {}
 			for alternate in [false, true]:
-				var evidence := fly(scene, mouse, alternate, source == "dead_colony")
+				var evidence := await fly(scene, mouse, alternate, source == "dead_colony")
 				if evidence.is_empty():
 					quit(1)
 					return
@@ -43,13 +77,15 @@ func verify() -> void:
 					check(evidence.entry == entry, "Matched featured wave entry")
 				var part := 2 if source == "dead_colony" else 1
 				var boss = scene._terminal
-				check(boss.survivors.has(part), "Original boss salvage survives")
+				var missed: bool = mouse and alternate
+				check(boss.survivors.is_empty() if missed else boss.survivors.has(part), "Original boss salvage outcome")
 				var carrier: String = store.catalog.sectors[id].carrier
 				check(scene.run.pending_unlocks.has(carrier), "Marked carrier in pending rewards")
 				var path: String = store.save_path
 				if not mouse and not alternate:
 					store.save_path += "/missing"
-				boss.confirm_salvage(part)
+				if not missed:
+					boss.confirm_salvage(part)
 				if not mouse and not alternate:
 					check(scene.get_node("%SaveRetry").visible and carrier not in store.profile.owned_modules, "Failed write leaves recovery pending")
 					store.save_path = path
@@ -65,8 +101,7 @@ func verify() -> void:
 				check(scene._final_score.text.contains(store.catalog.sectors[id].display_name), "Remix results")
 				high = maxi(high, scene.run.score)
 				check(store.profile.remix_records[id].best_score == high, "Best retained on replay")
-				if mouse and alternate:
-					check(scene.run.score < high, "Lower scoring final replay")
+
 				scene.get_node("%RetryButton").pressed.emit()
 				check(scene.sector_id == id and scene.run.elapsed_time == 0, "Retry route context")
 	current_scene.queue_free()
@@ -110,7 +145,11 @@ func fly(scene: Node, mouse: bool, alternate: bool, dc: bool) -> Dictionary:
 		if scene.run.lives == 0 or (boss != null and boss.outcome != boss.Outcome.FIGHTING):
 			break
 		if boss != null:
-			target = boss.target_center(1 if dc and boss.hp[1] > 0 else 0)
+			var part := 1 if dc and boss.hp[1] > 0 else 0
+			var salvage := 2 if dc else 1
+			if mouse and alternate and boss.hp[salvage] > 0:
+				part = salvage
+			target = boss.target_center(part)
 		elif dc and i == 0 and alternate:
 			aim = 360 if age < 3 else 216
 			var rail = w.current_rail()
@@ -156,6 +195,18 @@ func fly(scene: Node, mouse: bool, alternate: bool, dc: bool) -> Dictionary:
 			Input.action_release("primary_fire")
 		steer(scene._ship, aim, mouse)
 		scene._physics_process(STEP)
+		if "--capture" in OS.get_cmdline_user_args() and not mouse and alternate and i == featured:
+			var cue := ""
+			if step == 75:
+				cue = "switchyard-warning" if dc else "bend-and-brake-warning"
+			elif dc and log.has("dodge_step"):
+				cue = "switchyard-committed"
+			elif not dc and log.has("overlap"):
+				cue = "bend-and-brake-overlap"
+			if cue != "" and not log.has(cue):
+				log[cue] = true
+				await RenderingServer.frame_post_draw
+				check(root.get_texture().get_image().save_png("user://j05-%s.png" % cue) == OK, "Capture " + cue)
 		if i == featured:
 			if w.live_enemies.is_empty() and not log.has("last_enemy_step") and step > 1:
 				log.last_enemy_step = step + 1

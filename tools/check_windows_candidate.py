@@ -11,7 +11,8 @@ import zipfile
 
 def verify(archive: Path, commit: str) -> None:
     pinned_h05 = commit == "08146507e894302f5eff68a4b84877039940b6fc"
-    label = "H04" if pinned_h05 else "I05"
+    label = "H04" if pinned_h05 else ("J05" if archive.name.startswith("ProjectStarfall-J05-") else "I05")
+    phase_j = label == "J05"
     driver = Path(__file__).with_name("access_smoke.gd").resolve()
     with tempfile.TemporaryDirectory() as folder, tempfile.TemporaryDirectory(
         prefix=f"Starfall-{label}-", dir=os.environ["APPDATA"]
@@ -31,11 +32,11 @@ def verify(archive: Path, commit: str) -> None:
                 raise ValueError("Unexpected candidate archive contents")
             package.extractall(game)
         if not pinned_h05:
-            source = Path(__file__).resolve().parents[1] / "docs/prototype/I05"
+            source = Path(__file__).resolve().parents[1] / "docs/prototype" / label
             for name in ("Run-sheet.md", "Credits.txt", "Release-notes.txt", "Performance.md"):
                 if (game / name).read_bytes() != (source / name).read_bytes():
                     raise ValueError(f"Stale candidate document {name}")
-            if "I05 Phase I" not in (game / "Readme.txt").read_text():
+            if f"{label} Phase {label[0]}" not in (game / "Readme.txt").read_text():
                 raise ValueError("Stale candidate readme")
         build = (game / "Build.txt").read_text().splitlines()
         version = subprocess.check_output([os.environ["GODOT_EDITOR"], "--version"], text=True).strip()
@@ -107,9 +108,9 @@ def verify(archive: Path, commit: str) -> None:
         launch("hive-campaign", "--script", str(driver.with_name("relay_pod_smoke.gd")), scripted=True)
         launch("profile-migration", "--script", str(driver.with_name("local_profile_smoke.gd")), scripted=True)
         campaign = str(driver.with_name("campaign_smoke.gd"))
-        for label, flags in (("starter", [] if pinned_h05 else ["--i05"]), ("older", ["--older"])):
-            launch(label, "--script", campaign, "--", *flags, scripted=True)
-            launch(label + "-replay", "--script", campaign, "--", *flags, "--replay", scripted=True)
+        for scenario, flags in (("starter", [] if pinned_h05 else ["--i05"]), ("older", ["--older"])):
+            launch(scenario, "--script", campaign, "--", *flags, scripted=True)
+            launch(scenario + "-replay", "--script", campaign, "--", *flags, "--replay", scripted=True)
         launch("returning", "--script", campaign, "--", "--returning", scripted=True)
         launch("older-mixed-input", "--script", campaign, "--", "--older", "--mixed", scripted=True)
         if not pinned_h05:
@@ -117,6 +118,12 @@ def verify(archive: Path, commit: str) -> None:
                 pilot = str(driver.with_name(script))
                 launch(script, "--script", pilot, scripted=True)
                 launch(script + "-reopen", "--script", pilot, "--", reopen, scripted=True)
+        if phase_j:
+            for script, flags in (("j02_remix_smoke", []), ("j02_remix_smoke", ["--reopen"]),
+                                  ("j03_equipment_smoke", []),
+                                  ("j04_appearance_smoke", []), ("j04_appearance_smoke", ["--reopen"])):
+                launch(script + "".join(flags), "--script", str(driver.with_name(script + ".gd")),
+                       "--", *flags, scripted=True)
         # Interrupt the primary after preserving the known remapped settings.
         shutil.copyfile(save, save.with_suffix(".save.bak"))
         save.write_bytes(b"bad")
