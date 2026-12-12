@@ -7,6 +7,7 @@ on:
       - 'game/**'
       - 'docs/prototype/Phase-*-run-sheet.md'
       - 'docs/prototype/H04/**'
+      - 'docs/prototype/J05/**'
       - 'docs/prototype/I05/**'
       - 'docs/prototype/H05/**'
       - 'tools/campaign_smoke.gd'
@@ -90,9 +91,9 @@ jobs:
         shell: pwsh
         run: |
           $commit = git rev-parse HEAD
-          python tools/check_windows_candidate.py "builds/ProjectStarfall-I05-$commit-Windows-x86_64.zip" $commit
+          python tools/check_windows_candidate.py "builds/ProjectStarfall-J05-$commit-Windows-x86_64.zip" $commit
           if ($LASTEXITCODE -ne 0) { throw "Exported candidate verification failed" }
-          Get-Content "builds/ProjectStarfall-I05-$commit-Windows-x86_64.zip.sha256" >> $env:GITHUB_STEP_SUMMARY
+          Get-Content "builds/ProjectStarfall-J05-$commit-Windows-x86_64.zip.sha256" >> $env:GITHUB_STEP_SUMMARY
 
       - name: Download pinned H05 acceptance candidate
         if: github.head_ref == 'h05-candidate-handoff'
@@ -247,14 +248,20 @@ jobs:
           path: ${{ runner.temp }}/e01-profile/Godot/app_userdata/Project Starfall/ambush-*.png
           if-no-files-found: error
 
-      - name: Fly paired internal J02 routes with keyboard and mouse
+      - name: Fly paired public J02 routes with keyboard and mouse
         shell: pwsh
         run: |
           $env:APPDATA = Join-Path $env:RUNNER_TEMP 'j02-profile'
-          & $env:GODOT_EDITOR --path game --audio-driver Dummy --fixed-fps 60 --script (Resolve-Path tools/j02_remix_smoke.gd).Path
+          & $env:GODOT_EDITOR --path game --audio-driver Dummy --fixed-fps 60 --script (Resolve-Path tools/j02_remix_smoke.gd).Path -- --capture
           if ($LASTEXITCODE -ne 0) { throw "J02 paired starter routes failed" }
           & $env:GODOT_EDITOR --path game --audio-driver Dummy --fixed-fps 60 --script (Resolve-Path tools/j03_equipment_smoke.gd).Path
           if ($LASTEXITCODE -ne 0) { throw "J03 fitted original-sector replay failed" }
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: J05-rendered-warnings-${{ github.event.pull_request.head.sha || github.sha }}
+          path: ${{ runner.temp }}/j02-profile/Godot/app_userdata/Project Starfall/j05-*.png
+          if-no-files-found: error
 
       - name: Fly public remix routes with starter controls and reopen banked profiles
         shell: pwsh
@@ -425,10 +432,10 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: ProjectStarfall-I05-${{ github.event.pull_request.head.sha || github.sha }}-Windows-x86_64
+          name: ProjectStarfall-J05-${{ github.event.pull_request.head.sha || github.sha }}-Windows-x86_64
           path: |
-            builds/ProjectStarfall-I05-${{ github.event.pull_request.head.sha || github.sha }}-Windows-x86_64.zip
-            builds/ProjectStarfall-I05-${{ github.event.pull_request.head.sha || github.sha }}-Windows-x86_64.zip.sha256
+            builds/ProjectStarfall-J05-${{ github.event.pull_request.head.sha || github.sha }}-Windows-x86_64.zip
+            builds/ProjectStarfall-J05-${{ github.event.pull_request.head.sha || github.sha }}-Windows-x86_64.zip.sha256
           if-no-files-found: error
 
       - name: Fly and capture internal Event Horizon on Windows

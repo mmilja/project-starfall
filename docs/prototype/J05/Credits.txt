@@ -1,0 +1,12 @@
+Project Starfall is developed by the contributors to mmilja/project-starfall.
+https://github.com/mmilja/project-starfall
+
+Vanguard hulls, fittings and equipment cues draw on the project's Cosmetic
+Style Kits and Texture Variations packs. Dead Colony uses original vector art
+and synthesized sounds. Crimson Nebula uses original vector fog.
+
+Engine: Godot Engine contributors. See Godot-LICENSE.txt for the engine's MIT
+license and Godot-COPYRIGHT.txt for bundled third-party attribution and terms.
+
+Phase I remix encounters, ship layers, threat silhouettes and sound cues by the Project Starfall contributors.
+Phase J encounters, module fittings, lights and trails by the Project Starfall contributors.

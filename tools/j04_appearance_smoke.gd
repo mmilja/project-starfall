@@ -21,7 +21,7 @@ func verify() -> void:
 		partial.store_string("{")
 		partial.close()
 		check(store.load_profile() == OK and store.profile.appearance_choices == BRIGHT and store.profile.preset_slots[0].choices == BRIGHT, "Recover active and preset layers from backup")
-		quit(int(failed))
+		await finish_appearance()
 		return
 	var candidate: Dictionary = store.fresh_profile()
 	candidate.owned_styles.assign(store.STYLES)
@@ -45,7 +45,7 @@ func verify() -> void:
 		check(current_scene.preview_choices == OLD, "Absent light and trail independently resolve to Stock")
 		click(current_scene.selectors.trail)
 		check(current_scene.preview_choices.get("trail") == "pulse", "Available trail follows missing option")
-		quit(int(failed))
+		await finish_appearance()
 		return
 	var styles: ItemList = panel.get_node("Styles")
 	for index in store.STYLES.size():
@@ -84,7 +84,7 @@ func verify() -> void:
 		if "--capture" in OS.get_cmdline_user_args():
 			await RenderingServer.frame_post_draw
 			check(root.get_texture().get_image().save_png("user://j04-%s.png" % ("reduced" if reduced else "normal")) == OK, "Save combat capture")
-	quit(int(failed))
+	await finish_appearance()
 
 
 func choose(slot: String, id: String) -> void:
@@ -93,3 +93,12 @@ func choose(slot: String, id: String) -> void:
 			return
 		click(current_scene.selectors[slot])
 	check(current_scene.preview_choices.get(slot, "") == id, "Select " + slot + " " + id)
+
+
+func finish_appearance() -> void:
+	current_scene.queue_free()
+	await process_frame
+	var until := Time.get_ticks_msec() + 400
+	while Time.get_ticks_msec() < until:
+		await process_frame
+	quit(int(failed))
