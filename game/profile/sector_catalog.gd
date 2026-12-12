@@ -86,11 +86,29 @@ const HORIZON_REMIX := {
 	"prerequisites": [HORIZON.id],
 }
 
+const ORBITAL_REMIX := {
+	"id": "orbital_defense_remix",
+	"display_name": "Orbital Defense Remix",
+	"briefing": "Intercept the signal or evade its escorts. Fire when the plate shifts.",
+	"carrier": "crossline_cannon",
+	"encounter": preload("res://combat/encounters/orbital_defense_remix.tres"),
+	"prerequisites": [ORBITAL.id],
+}
+
+const ARMADA_REMIX := {
+	"id": "final_armada_remix",
+	"display_name": "Final Armada Remix",
+	"briefing": "Interrupt the signal or dodge the warned pair. Watch the Guard's plate.",
+	"carrier": "signal_dart",
+	"encounter": preload("res://combat/encounters/final_armada_remix.tres"),
+	"prerequisites": [ARMADA.id],
+}
+
 var sectors := {}
 var errors := PackedStringArray()
 
 
-func _init(entries: Array = [ORBITAL, DEAD_COLONY, CRIMSON, HIVE, HORIZON, ARMADA, CRIMSON_REMIX, HIVE_REMIX, DEAD_COLONY_REMIX, HORIZON_REMIX]) -> void:
+func _init(entries: Array = [ORBITAL, DEAD_COLONY, CRIMSON, HIVE, HORIZON, ARMADA, CRIMSON_REMIX, HIVE_REMIX, DEAD_COLONY_REMIX, HORIZON_REMIX, ORBITAL_REMIX, ARMADA_REMIX]) -> void:
 	for entry: Dictionary in entries:
 		var id: String = entry.id
 		if id.is_empty() or not id.is_valid_ascii_identifier() or sectors.has(id):
@@ -122,4 +140,4 @@ func _visit(id: String, visiting: Dictionary, visited: Dictionary) -> void:
 
 
 func is_remix(id: String) -> bool:
-	return id in [CRIMSON_REMIX.id, HIVE_REMIX.id, DEAD_COLONY_REMIX.id, HORIZON_REMIX.id]
+	return id in [CRIMSON_REMIX.id, HIVE_REMIX.id, DEAD_COLONY_REMIX.id, ORBITAL_REMIX.id, ARMADA_REMIX.id, HORIZON_REMIX.id]

@@ -190,7 +190,7 @@ func _ready() -> void:
 	if sector_id in [SectorCatalog.HORIZON.id, SectorCatalog.HORIZON_REMIX.id]:
 		$Backdrop/Planet.texture = preload("res://art/event_horizon/field.svg")
 		$Backdrop/Planet.modulate = Color.WHITE
-	if sector_id == SectorCatalog.ARMADA.id:
+	if sector_id in [SectorCatalog.ARMADA.id, SectorCatalog.ARMADA_REMIX.id]:
 		$Backdrop/Planet.texture = preload("res://art/final_armada/fleet.svg")
 		$Backdrop/Planet.modulate = Color.WHITE
 	$Music.play()
@@ -822,7 +822,7 @@ func _show_wave(index: int, total: int) -> void:
 	elif fixture_results and encounter.id == &"final_armada" and index == total:
 		$Warning.play()
 		_wave_label.text = "Warning: flagship inbound"
-	elif index < total and (sector_id in [SectorCatalog.HORIZON.id, SectorCatalog.HORIZON_REMIX.id] or encounter.id == &"final_armada"):
+	elif index < total and (sector_id in [SectorCatalog.HORIZON.id, SectorCatalog.HORIZON_REMIX.id, SectorCatalog.ORBITAL_REMIX.id, SectorCatalog.ARMADA_REMIX.id] or encounter.id == &"final_armada"):
 		_wave_label.text = "Wave %d / %d   %s" % [index + 1, total, String(encounter.waves[index].id).capitalize()]
 	elif index < total:
 		_wave_label.text = "Wave %d / %d" % [index + 1, total]

@@ -29,6 +29,7 @@ on:
       - 'tools/dead_colony_smoke.gd'
       - 'tools/ambush_smoke.gd'
       - 'tools/k01_formation_smoke.gd'
+      - 'tools/k02_remix_smoke.gd'
       - 'tools/special_encounters_smoke.gd'
       - 'tools/conductor_smoke.gd'
       - 'tools/hive_smoke.gd'
@@ -122,6 +123,13 @@ jobs:
           $script = (Resolve-Path tools/k01_formation_smoke.gd).Path
           & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $script
           if ($LASTEXITCODE -ne 0) { throw "Formation fixture checks failed" }
+
+      - name: Fly the K02 remix branches
+        shell: pwsh
+        run: |
+          $script = (Resolve-Path tools/k02_remix_smoke.gd).Path
+          & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $script
+          if ($LASTEXITCODE -ne 0) { throw "K02 remix flights failed" }
 
       - name: Compare all six movement conditions on Windows
         shell: pwsh
