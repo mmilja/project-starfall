@@ -183,6 +183,12 @@ func fly(scene: Node, mouse: bool, alternate: bool, dc: bool) -> Dictionary:
 				Input.action_release("active_shield")
 		elif not w.live_enemies.is_empty():
 			target = w.live_enemies[0].position
+			# Pick the authored escort before the pylon on both source and exported runs.
+			if not dc and i == 0:
+				for enemy in w.live_enemies:
+					if enemy.spawn.id == &"arc_station_rook":
+						target = enemy.position
+						break
 		if target != Vector2.ZERO:
 			if not aims.has(target):
 				aims[target] = firing_x(scene._ship, target)
