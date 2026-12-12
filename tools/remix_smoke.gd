@@ -93,6 +93,7 @@ func run_checks() -> void:
 			scene.set_physics_process(false)
 			scene._ship.set_physics_process(false)
 			check(scene.sector_id == id and scene._waves.validation_errors.is_empty(), "Title launch " + id)
+			check(scene.get_node("%RouteName").text == store.catalog.sectors[id].display_name, "Remix route HUD " + id)
 			var old: Dictionary = store.profile.duplicate(true)
 			var path: String = store.save_path
 			if not mouse:

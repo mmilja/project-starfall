@@ -122,6 +122,17 @@ def verify(archive: Path, commit: str) -> None:
         save.write_bytes(b"bad")
         launch("recovered-title", "--quit-after", "120")
         launch("recovered-settings-and-input", "--script", str(driver), "--", "--relaunch", scripted=True)
+        if not pinned_h05:
+            backup = save.with_suffix(".save.bak")
+            damaged = {save: b"unreadable primary", backup: b"unreadable backup"}
+            for path, contents in damaged.items():
+                path.write_bytes(contents)
+            launch("unreadable-title", "--quit-after", "120", native=True)
+            if any(path.read_bytes() != contents for path, contents in damaged.items()):
+                raise RuntimeError("Title changed an unreadable save")
+            launch("unreadable-bank-and-drill", "--script", str(driver), "--", "--unreadable", scripted=True)
+            if any(path.read_bytes() != contents for path, contents in damaged.items()):
+                raise RuntimeError("Blocked bank changed an unreadable save")
 
 
 if __name__ == "__main__":
