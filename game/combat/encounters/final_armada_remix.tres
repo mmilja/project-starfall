@@ -47,6 +47,9 @@ required_carriers = Array[StringName]([&"split_guard"])
 [sub_resource type="Resource" id="cargo"]
 script = ExtResource("encounter_reward")
 id = &"cargo"
+unlock_id = &"signal_dart"
+unlock_name = "Signal Dart"
+drops_pickup_with_recovery = true
 kind = 2
 
 [sub_resource type="Resource" id="shield"]
