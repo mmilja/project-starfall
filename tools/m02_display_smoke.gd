@@ -327,7 +327,12 @@ func choose_size(size: Vector2i) -> void:
 
 func apply_preview() -> void:
 	var button: Button = current_scene.find_child("ApplyDisplay", true, false)
-	current_scene.options.get_node("OptionsScroll").ensure_control_visible(button)
+	# In live sorties navigation is a child CanvasLayer, not the scene root.
+	var scroll: ScrollContainer = current_scene.find_child("OptionsScroll", true, false)
+	if button == null or scroll == null:
+		check(false, "Display page could not reach Apply from current entry point")
+		return
+	scroll.ensure_control_visible(button)
 	await process_frame
 	mouse(button.get_global_rect().get_center())
 	await settle()
