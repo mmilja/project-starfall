@@ -99,6 +99,11 @@ var _needle_flash_until := 0.0
 
 
 func _ready() -> void:
+	var access := get_node("/root/Access")
+	$BindingHints.text = "Move: mouse or %s / %s\nFire: %s · Pause: %s\nRestart: %s · Hitboxes: %s" % [
+		access.binding_label(&"steer_left"), access.binding_label(&"steer_right"),
+		access.binding_label(&"primary_fire"), access.binding_label(&"drill_pause"),
+		access.binding_label(&"drill_restart"), access.binding_label(&"drill_hitboxes")]
 	for index in range(33):
 		var time := NEEDLE_LAUNCH + NEEDLE_DURATION * index / 32.0
 		_needle_guide.append(_needle_position_at(time))

@@ -2,7 +2,18 @@
 
 Use this page to pick a build and see what it has actually proved. Update it when a new phase candidate is verified. Record the PR, exact build source SHA, run, artifact, inner ZIP SHA-256 and which validation is still open. Do not equate a green Actions run or an artifact labeled “candidate” with a release.
 
-## Latest verified intermediate build: L03 (before L04 packaging)
+## Current verified named candidate: L04
+
+| Item | Evidence |
+| --- | --- |
+| Candidate | [Windows x86-64 artifact 16672009254](https://github.com/mmilja/project-starfall/actions/runs/49104422701/artifacts/16672009254), [Windows run 49104422701](https://github.com/mmilja/project-starfall/actions/runs/49104422701), [PR #105](https://github.com/mmilja/project-starfall/pull/105). |
+| Tested source | `232513aefea78fbe0d31e399c8f9fc50d604fb24` (tested PR head, not merge commit). |
+| Inner ZIP SHA-256 | `c754acd6e15dd12646330beffc92fccb8ee5c5b208b7f6b40c413dd419c1c4df` |
+| Technical acceptance | Six actual mastery objectives on a single earlier migrated-profile lineage; both livery thresholds, failed bank/Retry Save, independent original/remix records, original finale, recovered fitted modules, saved preset and cold reopen. All applicable exact-head Windows checks passed. |
+| Rendered evidence | [Full and reduced extracted-build mastery visuals](https://github.com/mmilja/project-starfall/actions/runs/49104422701/artifacts/16672495794). |
+| Open | Five exploratory sessions, physical reference-PC measurements and asset redistribution rights. See [L04 run sheet](prototype/L04/Run-sheet.md). |
+
+## Earlier verified intermediate build: L03 (before L04 packaging)
 
 | Item | Evidence |
 | --- | --- |
@@ -13,7 +24,7 @@ Use this page to pick a build and see what it has actually proved. Update it whe
 | Automated | Third/sixth objective on public flights with earlier seeded records, failed bank/Retry Save, cold reopen, fitted launch, all ten hulls, Hangar comparison and presets, Dead Colony and Crimson handoff. [L03 rendered Hangar](https://github.com/mmilja/project-starfall/actions/runs/49100002300/artifacts/16670049138). Same-profile six-objective chain remains for L04. |
 | Open | Human goal/cue recognition, physical reference-PC measurements, asset permissions. |
 
-The next named L04 candidate must record its own exact-head workflow, artifact and checksum after the final gate, not reuse the intermediate build identity. The L04 PR and its run sheet will identify this evidence; do not write an anticipated checksum into source.
+The named L04 candidate above has its own exact-head workflow, artifact and checksum, distinct from this L03 intermediate build.
 
 ## Earlier named K05 six-remix playtest
 

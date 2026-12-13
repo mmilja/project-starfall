@@ -147,6 +147,20 @@ def verify(archive: Path, commit: str) -> None:
                    "--", "--l04-chain", "--capture", scripted=True, native=True)
             launch("phase-l-chain-appearance-reopen", "--resolution", "720x960", "--script", visual,
                    "--", "--l04-chain", "--reopen", scripted=True, native=True)
+            # The named historical L04 archive predates the shared Options view.
+            # All subsequent L04-stamped candidates must exercise the M01 boundary.
+            if commit != "232513aefea78fbe0d31e399c8f9fc50d604fb24":
+                preferences = str(driver.with_name("m01_preferences_smoke.gd"))
+                launch("options-preferences", "--resolution", "540x720", "--script", preferences,
+                       "--", "--capture", scripted=True, native=True)
+                launch("options-preferences-reopen", "--resolution", "540x720", "--script", preferences,
+                       "--", "--reopen", scripted=True, native=True)
+                if os.environ.get("STARFALL_M01_CAPTURES"):
+                    captures = Path(os.environ["STARFALL_M01_CAPTURES"])
+                    captures.mkdir(parents=True, exist_ok=True)
+                    for page in ("display", "playfield", "controls", "accessibility", "audio"):
+                        name = f"m01-{page}.png"
+                        shutil.copyfile(profile / name, captures / name)
             if os.environ.get("STARFALL_L04_CAPTURES"):
                 captures = Path(os.environ["STARFALL_L04_CAPTURES"])
                 captures.mkdir(parents=True, exist_ok=True)
