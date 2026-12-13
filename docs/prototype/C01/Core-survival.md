@@ -1,0 +1,9 @@
+# C01 — isolated CoreV1 survival
+
+[Playability PR plan](../../design/Starfall-Playability-PR-Plan.md) C01 / [Core Rules PR plan](../../design/Starfall-Core-Rules-PR-Plan.md) CR02a. No change to public rules, profiles, score records, or active-shield challenges.
+
+The private sortie fixture opts in to CoreV1. Rank 3 is the entry and rank 1 is the fatal threshold, not an extra reserve. In CoreV1 the lifecycle is independent from Legacy lives; it never consults the old protected floor. Authored ordinary weapon pickups still use actual pickup collision if the ship survives the step. The fixture has no active or passive shield. It has no new public launch, loot algorithm, UI options, or public tuning.
+
+The physics step queues actual hull contacts from hostile projectiles, rails/debris, tethers, mines, dive/contact and terminal attacks. Swept contact candidates with measured entry fractions take priority, earliest first; candidates without an exact fraction then use stable source priority and serial/identity. The step accepts at most one contact, commits the resulting rank or defeat, then handles pickup and terminal consequences. Accepted events report step, stable ID, source, cause, before/after tier and fatal status. One committed activation can debit only once. The short 0.55 s grace and fatal-contact terminal precedence are internal comparison defaults; the alternative terminal tie is selectable only on the guarded fixture. Earlier terminal victory freezes subsequent damage. Passive charge behavior remains C02 and adaptive drop behavior remains C03+.
+
+The joined smoke exercises rank and grace, real rail/bolt/tether/mine/dive paths, an overlapping weapon pickup on the fatal step, actual Warden defeat versus salvage in a simultaneous step, Retry and route guard. Legacy runs separately in the existing Windows workflow. Exact Windows CI, physical evaluation, player playtests and release are separate.

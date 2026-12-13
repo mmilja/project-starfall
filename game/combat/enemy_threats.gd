@@ -21,6 +21,7 @@ signal lane_fired(at: Vector2)
 signal broadside_fired(at: Vector2, half_spread: float)
 signal heavy_fired(at: Vector2)
 signal dive_contact
+signal dive_contact_source(serial: int, fraction: float)
 
 
 func advance(enemies: Array[WaveDirector.LiveEnemy], time: float, ship_from: Vector2, ship_to: Vector2) -> void:
@@ -62,6 +63,7 @@ func advance(enemies: Array[WaveDirector.LiveEnemy], time: float, ship_from: Vec
 					if closest.length_squared() <= radius * radius:
 						enemy.dive_contact = true
 						dive_contact.emit()
+						dive_contact_source.emit(enemy.serial, _dive_fraction(start, end, radius, contact_start))
 			Enemy.Behavior.BASTION:
 				if time + RunState.TIME_EPSILON >= enemy.next_attack_at:
 					enemy.next_attack_at += enemy.spawn.attack_interval_seconds
@@ -136,3 +138,9 @@ func _draw_dive_warning(canvas: Node2D, enemy: WaveDirector.LiveEnemy, visual: D
 
 func sweep_warning_active(enemy: WaveDirector.LiveEnemy) -> bool:
 	return enemy.position == enemy.route.points[0]
+
+
+# Entry in the swept relative segment, expressed in the whole physics step.
+func _dive_fraction(from: Vector2, to: Vector2, radius: float, clipped_start: float) -> float:
+	var local := 0.0 if from.length_squared() <= radius * radius else Geometry2D.segment_intersects_circle(from, to, Vector2.ZERO, radius)
+	return lerpf(clipped_start, 1.0, local) if local >= 0.0 else -1.0
