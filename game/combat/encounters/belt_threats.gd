@@ -4,6 +4,8 @@ const Tether := preload("res://combat/encounters/tether_sweep.gd")
 const EscortRelease := preload("res://combat/encounters/escort_release.gd")
 const RunState := preload("res://combat/run_state.gd")
 const Spawn := preload("res://combat/encounters/spawn_event.gd")
+const Enemy := preload("res://combat/encounters/enemy_definition.gd")
+const Intent := preload("res://combat/intent_presentation.gd")
 
 signal resolved(id: StringName, committed: bool, at: float)
 
@@ -96,10 +98,22 @@ func draw(canvas: CanvasItem, time: float, member: Callable, route_for: Callable
 					canvas.draw_circle(source.position, source.radius + 6, ink, false, 3)
 	for state in releases:
 		var event: EscortRelease = state.event
-		if age < event.warning_at or age >= scene_spawns[event.escort_id].at_seconds or (state.resolved and not state.committed):
+		var escort: Spawn = scene_spawns[event.escort_id]
+		if age >= escort.at_seconds or (state.resolved and not state.committed):
 			continue
 		var owner = member.call(event.owner_id)
-		var origin: Vector2 = state.origin if state.committed else (owner.position if owner != null else Vector2.ZERO)
-		if state.committed or owner != null:
-			var entry: Vector2 = route_for.call(scene_spawns[event.escort_id].route_id).points[0]
-			event.draw(canvas, origin, entry, state.committed, visual)
+		if owner == null and not state.committed:
+			continue
+		var origin: Vector2 = state.origin if state.committed else owner.position
+		var entry: Vector2 = route_for.call(escort.route_id).points[0]
+		var side := -1.0 if entry.x < origin.x else 1.0
+		var socket := origin + Vector2(side * 22, 0)
+		var pod := socket
+		if state.committed:
+			pod = socket.lerp(entry, clampf(inverse_lerp(event.release_at, escort.at_seconds, age), 0.0, 1.0))
+		# Physical mounted/ejected pod is always visible, even with jamming.
+		var ink := Color.WHITE if visual.get("High contrast", false) else Color("83e1df")
+		canvas.draw_colored_polygon(PackedVector2Array([pod + Vector2.UP * 7, pod + Vector2.RIGHT * 7, pod + Vector2.DOWN * 7, pod + Vector2.LEFT * 7]), ink)
+		if age >= event.warning_at:
+			var tagged: bool = scene_spawns[event.owner_id].jammed_intent
+			event.draw(canvas, origin, entry, state.committed, visual, not Intent.hides(Enemy.Behavior.SALVAGE_BARGE, tagged, &"barge_connector"))

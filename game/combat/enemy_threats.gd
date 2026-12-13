@@ -5,6 +5,7 @@ const Vanguard = preload("res://prototype/vanguard.gd")
 const WaveDirector = preload("res://combat/wave_director.gd")
 const Enemy = preload("res://combat/encounters/enemy_definition.gd")
 const RunState = preload("res://combat/run_state.gd")
+const Intent := preload("res://combat/intent_presentation.gd")
 
 const ROOK_INTERVAL := 2.4
 const ROOK_WARNING := 0.6
@@ -95,8 +96,11 @@ func draw(canvas: Node2D, enemies: Array[WaveDirector.LiveEnemy], time: float, f
 				if until_attack <= ROOK_WARNING and enemy.position.y >= 0.0:
 					var start := enemy.position + Vector2(-ROOK_LANE_HALF_WIDTH, enemy.radius)
 					var lane := Rect2(start, Vector2(2.0 * ROOK_LANE_HALF_WIDTH, field_bottom - start.y))
-					canvas.draw_rect(lane, Color(rook, 0.14))
-					canvas.draw_rect(lane.grow(-1.0), rook, false, 2.0 + extra)
+					if not Intent.hides(enemy.definition.behavior, enemy.spawn.jammed_intent, &"rook_lane"):
+						canvas.draw_rect(lane, Color(rook, 0.14))
+						canvas.draw_rect(lane.grow(-1.0), rook, false, 2.0 + extra)
+					if enemy.visibility >= 1.0:
+						Intent.rook_barrels(canvas, enemy.position, enemy.radius, visual)
 			Enemy.Behavior.NEEDLE:
 				if until_attack <= NEEDLE_WARNING:
 					_draw_dive_warning(canvas, enemy, visual)

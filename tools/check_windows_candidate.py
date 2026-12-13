@@ -245,6 +245,20 @@ def verify(archive: Path, commit: str) -> None:
                         for cue in ("tether-warning", "tether-live", "barge-warning", "barge-release"):
                             name = f"n01a-{cue}-{field}.png"
                             shutil.copyfile(profile / name, captures / name)
+        if label == "M06" and commit not in ("ce4e2185c815703ef332d8c00f32ac734eb1370e",
+                                                "4d312429c3c0753b9bb2c55ced47dc450910e830"):
+            launch("n01b-jammer", "--resolution", "540x720", "--script",
+                   str(driver.with_name("n01b_jammer_smoke.gd")), "--", "--capture",
+                   scripted=True, native=True, timeout_seconds=120)
+            if os.environ.get("STARFALL_N01B_CAPTURES"):
+                captures = Path(os.environ["STARFALL_N01B_CAPTURES"])
+                captures.mkdir(parents=True, exist_ok=True)
+                for field in ("classic", "wide"):
+                    for cue in ("rook-normal", "rook-jammed", "mixed", "mixed-high-contrast",
+                                "courier_call-normal", "courier_call-jammed", "grappler-normal",
+                                "grappler-jammed", "salvage_barge-normal", "salvage_barge-jammed"):
+                        name = f"n01b-{cue}-{field}.png"
+                        shutil.copyfile(profile / name, captures / name)
         # Interrupt the primary after preserving the known remapped settings.
         shutil.copyfile(save, save.with_suffix(".save.bak"))
         save.write_bytes(b"bad")

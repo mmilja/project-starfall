@@ -37,6 +37,7 @@ on:
       - 'tools/m06_*_smoke.gd'
       - 'tools/m06_rail_probe.gd'
       - 'tools/n01a_belt_smoke.gd'
+      - 'tools/n01b_jammer_smoke.gd'
       - 'tools/orbital_presentation_smoke.gd'
       - 'tools/dead_colony_smoke.gd'
       - 'tools/ambush_smoke.gd'
@@ -115,6 +116,7 @@ jobs:
           $env:STARFALL_M03_CAPTURES = Join-Path $env:RUNNER_TEMP "m03-field-captures"
           $env:STARFALL_M05A_CAPTURES = Join-Path $env:RUNNER_TEMP "m05a-accessibility-captures"
           $env:STARFALL_N01A_CAPTURES = Join-Path $env:RUNNER_TEMP "n01a-belt-captures"
+          $env:STARFALL_N01B_CAPTURES = Join-Path $env:RUNNER_TEMP "n01b-jammer-captures"
           $commit = git rev-parse HEAD
           python tools/check_windows_candidate.py "builds/ProjectStarfall-M06-$commit-Windows-x86_64.zip" $commit
           if ($LASTEXITCODE -ne 0) { throw "Exported candidate verification failed" }
@@ -153,6 +155,13 @@ jobs:
         with:
           name: N01a-extracted-belt-${{ github.event.pull_request.head.sha || github.sha }}
           path: ${{ runner.temp }}/n01a-belt-captures/*.png
+          if-no-files-found: error
+
+      - name: Upload exact-build normal and jammed intent cues
+        uses: actions/upload-artifact@v4
+        with:
+          name: N01b-extracted-jammer-${{ github.event.pull_request.head.sha || github.sha }}
+          path: ${{ runner.temp }}/n01b-jammer-captures/*.png
           if-no-files-found: error
 
       - name: Download pinned H05 acceptance candidate

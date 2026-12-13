@@ -1,0 +1,77 @@
+[gd_resource type="Resource" script_class="CombatEncounter" format=3]
+
+[ext_resource type="Script" path="res://combat/encounters/combat_encounter.gd" id="enc"]
+[ext_resource type="Script" path="res://combat/encounters/wave_definition.gd" id="wave"]
+[ext_resource type="Script" path="res://combat/encounters/wave_clear.gd" id="clear"]
+[ext_resource type="Script" path="res://combat/encounters/enemy_definition.gd" id="enemy"]
+[ext_resource type="Script" path="res://combat/encounters/flight_route.gd" id="route"]
+[ext_resource type="Script" path="res://combat/encounters/spawn_event.gd" id="spawn"]
+[ext_resource type="Texture2D" path="res://art/enemies/rook.png" id="rook_art"]
+
+[sub_resource type="Resource" id="clear_a"]
+script = ExtResource("clear")
+id = &"resolve"
+
+[sub_resource type="Resource" id="rook"]
+script = ExtResource("enemy")
+id = &"rook"
+behavior = 2
+health = 4
+sprite = ExtResource("rook_art")
+
+[sub_resource type="Resource" id="center"]
+script = ExtResource("route")
+id = &"center"
+points = PackedVector2Array(360, 260)
+
+[sub_resource type="Resource" id="port"]
+script = ExtResource("route")
+id = &"port"
+points = PackedVector2Array(216, 260)
+
+[sub_resource type="Resource" id="starboard"]
+script = ExtResource("route")
+id = &"starboard"
+points = PackedVector2Array(504, 260)
+
+[sub_resource type="Resource" id="first"]
+script = ExtResource("spawn")
+id = &"normal_rook"
+enemy_id = &"rook"
+route_id = &"center"
+attack_at_seconds = 2.0
+
+[sub_resource type="Resource" id="normal"]
+script = ExtResource("spawn")
+id = &"normal_port"
+enemy_id = &"rook"
+route_id = &"port"
+attack_at_seconds = 2.0
+
+[sub_resource type="Resource" id="jammed"]
+script = ExtResource("spawn")
+id = &"jammed_starboard"
+enemy_id = &"rook"
+route_id = &"starboard"
+attack_at_seconds = 2.0
+jammed_intent = true
+
+[sub_resource type="Resource" id="single"]
+script = ExtResource("wave")
+id = &"rook_comparison"
+spawns = Array[ExtResource("spawn")]([SubResource("first")])
+clear_id = &"resolve"
+
+[sub_resource type="Resource" id="mixed"]
+script = ExtResource("wave")
+id = &"mixed_rooks"
+spawns = Array[ExtResource("spawn")]([SubResource("normal"), SubResource("jammed")])
+clear_id = &"resolve"
+
+[resource]
+script = ExtResource("enc")
+id = &"jammer_rook_fixture"
+enemies = Array[ExtResource("enemy")]([SubResource("rook")])
+routes = Array[ExtResource("route")]([SubResource("center"), SubResource("port"), SubResource("starboard")])
+clear_conditions = Array[ExtResource("clear")]([SubResource("clear_a")])
+waves = Array[ExtResource("wave")]([SubResource("single"), SubResource("mixed")])

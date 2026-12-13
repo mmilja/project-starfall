@@ -6,6 +6,8 @@ extends Resource
 @export var enemy_id: StringName
 @export var route_id: StringName
 @export var reward_id: StringName
+## Later authored variant; presentation only. Never changes simulation.
+@export var jammed_intent := false
 @export_range(0.0, 120.0, 0.05, "or_greater") var attack_at_seconds := 0.0
 @export_range(0.0, 120.0, 0.05, "or_greater") var dive_seconds := 0.0
 @export_range(0.0, 120.0, 0.05, "or_greater") var protection_starts_at_seconds := 0.0
