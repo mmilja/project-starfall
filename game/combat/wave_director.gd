@@ -13,6 +13,8 @@ const RunState = preload("res://combat/run_state.gd")
 signal linked_fired(id: StringName, at: Vector2, time: float)
 signal linked_announced(id: StringName, time: float)
 
+signal objective_fact(wave: StringName, source: StringName, event: StringName, serial: int, opening: int, attack: StringName)
+
 signal special_warning(behavior: int)
 signal enemy_defeated(serial: int)
 signal pickup_spawned(kind: RunState.Pickup, position: Vector2)
@@ -135,6 +137,7 @@ class Activation:
 	var charging := false
 	var resolved := false
 	var committed := false
+	var disabled_by_hit := false
 	var guides: Array[GravityCurve] = []
 
 var activations: Dictionary[StringName, Activation] = {}
@@ -174,6 +177,8 @@ func resolve_controllers() -> void:
 		activation.charging = false
 		activation.resolved = true
 		activation.committed = present
+		if not present and activation.rail != null and activation.disabled_by_hit:
+			objective_fact.emit(_encounter.waves[wave_index].id, owner.id, &"rail_cancel", -1, 0, owner.controlled_attack_id)
 		controller_resolved.emit(owner.id, owner.controlled_attack_id, present, activation.boundary if present else _time)
 		if present:
 			for curve in activation.guides:
@@ -337,9 +342,17 @@ func resolve_specials() -> void:
 func defuse(from: Vector2, to: Vector2) -> bool:
 	for mine in mines:
 		if mine.contact_fraction(from, to) >= 0.0:
-			mines.erase(mine)
+			remove_defused_mine(mine)
 			return true
 	return false
+
+
+func remove_defused_mine(mine: Mine) -> void:
+	if mines.has(mine) and not mine.active:
+		mines.erase(mine)
+		if mine.spawn == null:
+			return
+		objective_fact.emit(_encounter.waves[wave_index].id, mine.spawn.id, &"mine_defused", -1, 0, &"")
 
 
 func can_damage(enemy: LiveEnemy) -> bool:
@@ -350,7 +363,16 @@ func damage(enemy: LiveEnemy, amount: int) -> void:
 	if not live_enemies.has(enemy) or amount <= 0 or not can_damage(enemy):
 		return
 	enemy.health = maxi(0, enemy.health - amount)
+	if enemy.definition.behavior == Enemy.Behavior.SCREEN_GUARD and enemy.plate_normal.is_zero_approx() and enemy.opening_index >= 0:
+		objective_fact.emit(_encounter.waves[wave_index].id, enemy.spawn.id, &"opening_damage", enemy.serial, enemy.opening_index, &"")
 	if enemy.health == 0:
+		var activation: Activation = activations.get(enemy.spawn.controlled_attack_id)
+		if activation != null and activation.owner == enemy.spawn:
+			activation.disabled_by_hit = true
+		if enemy.definition.behavior == Enemy.Behavior.MENDER and not enemy.spent:
+			objective_fact.emit(_encounter.waves[wave_index].id, enemy.spawn.id, &"before_repair", enemy.serial, 0, &"")
+		if pending_pairs.has(enemy.spawn.id):
+			objective_fact.emit(_encounter.waves[wave_index].id, enemy.spawn.id, &"before_call", enemy.serial, 0, &"")
 		pending_pairs.erase(enemy.spawn.id)
 		live_enemies.erase(enemy)
 		enemy_defeated.emit(enemy.serial)

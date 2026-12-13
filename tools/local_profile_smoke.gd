@@ -26,11 +26,15 @@ func run() -> void:
 	var reopened := Store.new()
 	reopened.save_path = store.save_path
 	ok = reopened.load_profile() == OK and reopened.profile == saved and ok
+	var previous_schema := saved.duplicate(true)
+	previous_schema.erase("completed_objectives")
+	_write(store.save_path, previous_schema)
+	ok = reopened.load_profile() == OK and reopened.profile == saved and ok
 	for selection in ["unknown", Store.FOUNDRY, ""]:
 		var stale := saved.duplicate(true)
 		if selection.is_empty():
 			stale.version = 2
-			for field in ["equipped_style", "appearance_choices", "preset_slots", "remix_records"]:
+			for field in ["completed_objectives", "equipped_style", "appearance_choices", "preset_slots", "remix_records"]:
 				stale.erase(field)
 		else:
 			stale.equipped_style = selection

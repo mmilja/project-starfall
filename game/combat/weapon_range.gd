@@ -109,7 +109,7 @@ func hit_target(from: Vector2, to: Vector2, damage: int, terminal = null, primar
 			first_mine = mine
 			first = fraction
 	if first_mine != null:
-		_director.mines.erase(first_mine)
+		_director.remove_defused_mine(first_mine)
 	elif boss.x >= 0 and first == boss.y:
 		resolve_contact(terminal, int(boss.x), damage, primary, dart)
 	elif target != null:
