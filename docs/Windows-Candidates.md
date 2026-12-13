@@ -2,7 +2,15 @@
 
 Use this page to pick a build and see what it has actually proved. Update it when a new phase candidate is verified. Record the PR, exact build source SHA, run, artifact, inner ZIP SHA-256 and which validation is still open. Do not equate a green Actions run or an artifact labeled “candidate” with a release.
 
-## Current verified named candidate: L04
+## Phase M candidate: M06
+
+The [M06 run sheet](prototype/M06/Run-sheet.md), [performance checklist](prototype/M06/Performance.md) and [Windows workflow](https://github.com/mmilja/project-starfall/actions/workflows/windows-playtest.yml) define the final Phase M technical candidate and validation. Match the M06 PR's exact successful run, source SHA (not squash merge SHA), artifact and inner ZIP sidecar. M06 acceptance identifiers will be recorded on that PR after exact-head verification; never substitute an older build or infer a passed gate from this index. Physical reference-PC, human sessions and asset-rights gates remain open.
+
+## Verified Phase M intermediate: M05a
+
+[Windows package artifact 16676380056](https://github.com/mmilja/project-starfall/actions/runs/49112195646/artifacts/16676380056) from [PR #110](https://github.com/mmilja/project-starfall/pull/110), exact head `75cdc6d9fba9f11f693f5e1ee20405966da08ae4`. Inner ZIP SHA-256: `e6e09d188c4ec324d48a4423ab5df7c1521f8a930946d0a94a41b918ba605fae`. The archive still bears the earlier L04 label. [Native extracted accessibility captures](https://github.com/mmilja/project-starfall/actions/runs/49112195646/artifacts/16675860559) include 175% Options, Classic/Wide standard and Low overlap, and pending/saved/replayed/destroyed-emitter Results. This is not the final Phase M candidate.
+
+## Earlier verified named candidate: L04
 
 | Item | Evidence |
 | --- | --- |

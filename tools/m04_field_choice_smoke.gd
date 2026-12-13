@@ -41,7 +41,11 @@ func verify() -> void:
 	activate("Combat run", true)
 	await scene_changed
 	await process_frame
-	check(ctx.field_for("orbital_defense") == "Classic" and not Layouts.available("orbital_defense"), "Unverified route falls back")
+	if Layouts.available("orbital_defense"):
+		check(ctx.field_for("orbital_defense") == "Wide", "Verified rollout applies preference")
+	else:
+		check(ctx.field_for("orbital_defense") == "Classic", "Unverified route falls back")
+	check(ctx.field_for("unverified_route") == "Classic" and not Layouts.available("unverified_route"), "Unverified layout never inherits Wide")
 	activate("Dead Colony", true)
 	await process_frame
 	check(ctx.field_for("dead_colony") == "Wide" and "Personal best   —" in current_scene.options.get_node("Briefing").text, "No invented Wide best")

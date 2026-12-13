@@ -1,8 +1,9 @@
 extends RefCounted
 
 const Encounter := preload("res://combat/encounters/combat_encounter.gd")
-# M04 publishes representative starter-verified routes. M06 owns rollout.
-const VERIFIED := ["dead_colony", "dead_colony_remix", "orbital_defense_remix"]
+# Only routes passing the M06 starter and applicable mastery pilots are published.
+const VERIFIED := ["orbital_defense", "dead_colony", "crimson_nebula", "the_hive", "event_horizon", "final_armada",
+	"orbital_defense_remix", "dead_colony_remix", "crimson_nebula_remix", "the_hive_remix", "event_horizon_remix", "final_armada_remix"]
 # Explicit authored approach / departure changes; interior formations and
 # encounter clocks remain unchanged. Candidate routes not on VERIFIED are not
 # offered in the public selector.
