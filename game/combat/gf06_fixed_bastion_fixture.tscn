@@ -1,0 +1,7 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="PackedScene" path="res://combat/gf06_finale_fixture.tscn" id="1_fixture"]
+
+[node name="FixedBastionTierFixture" instance=ExtResource("1_fixture")]
+internal_route_label = "Command Bastion fixed tier pilot"
+finale_fixed_tier = 8

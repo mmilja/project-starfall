@@ -246,6 +246,11 @@ var _field_camera: Camera2D
 ## Internal GF04 comparison only; no public launch config or saved state.
 @export var protected_floor_grants: Dictionary[StringName, int] = {}
 @export var deep_weapon_pilot := false
+@export var finale_progression_pilot := false
+@export var finale_floor_enabled := true
+@export var finale_fixed_tier := 0
+const FinaleProgression = preload("res://combat/finale_progression.gd")
+var _finale := FinaleProgression.new()
 
 @onready var _ship: Vanguard = %Vanguard
 @onready var _muzzle: Marker2D = %Vanguard/Muzzle
@@ -423,7 +428,9 @@ func _ready() -> void:
 		run.record_wave_clear(index, _terminal != null and _terminal.core_destroyed())
 		if _floor_pilot_enabled() and index >= 0 and index < encounter.waves.size():
 			var floor: int = protected_floor_grants.get(encounter.waves[index].id, 1)
-			run.queue_protected_floor(index, floor))
+			run.queue_protected_floor(index, floor)
+		if _finale_earning_enabled():
+			_finale.on_clear(run,index))
 	_waves.wave_changed.connect(_show_wave)
 	_waves.recovery_earned.connect(run.record_recovery)
 	_waves.linked_fired.connect(_launch_linked)
@@ -578,15 +585,22 @@ func retry() -> void:
 	_shield.trial_rule = _trial_snapshot.get("rule", Trials.CURRENT)
 	_shield.equip(gear.utility)
 	_cannon.module_id = gear.primary
-	_cannon.deep_profile_enabled = deep_weapon_pilot and fixture_results and _trial_snapshot.is_empty() and sector_id == &"orbital_defense" and encounter.id == &"orbital_defense" and _cannon.DeepProfiles.supported(gear.primary)
+	_cannon.deep_profile_enabled = deep_weapon_pilot and fixture_results and _trial_snapshot.is_empty() and ((sector_id == &"orbital_defense" and encounter.id == &"orbital_defense") or _finale_fixture_enabled()) and _cannon.DeepProfiles.supported(gear.primary)
 	run.primary_tier_cap = _cannon.DeepProfiles.MAX_TIER if _cannon.deep_profile_enabled else RunState.MAX_PRIMARY_TIER
 	_secondary = gear.secondary
 	run.missile_capacity = 1 if _secondary in ["rail_capacitor", "warden_missile_rack", "interceptor_pod", "sweep_disc"] else RunState.MAX_MISSILE_CHARGES
+	_finale.reset(finale_floor_enabled)
 	run.reset()
 	if _shield.trial_rule == Trials.NONE:
 		run.set_shield_energy(0.0)
 	_last_rail = null
 	_waves.reset()
+	if _finale_fixture_enabled() and finale_fixed_tier > 0 and _cannon.deep_profile_enabled:
+		run.primary_tier = clampi(finale_fixed_tier,1,run.primary_tier_cap)
+		run.loadout_changed.emit()
+		_waves.wave_index = 3
+		_waves._begin_wave()
+		_show_wave(3,encounter.waves.size())
 	_update_objective()
 	_show_damage_feedback()
 	_show_shield_feedback()
@@ -709,6 +723,8 @@ func _physics_process(delta: float) -> void:
 			if minf(ship_position.x, _previous_ship_position.x) <= mine.origin.x + extent and maxf(ship_position.x, _previous_ship_position.x) >= mine.origin.x - extent:
 				run.try_take_hit(false, &"Mine")
 	_waves.resolve_groups()
+	if _finale_earning_enabled():
+		_finale.tick(run,_waves,_previous_ship_position,ship_position)
 	if _terminal != null:
 		# Resolve the entire projectile step before freezing salvage eligibility.
 		if _terminal.contacts != previous_contacts:
@@ -722,7 +738,7 @@ func _physics_process(delta: float) -> void:
 		if _terminal.core_destroyed():
 			_waves.resolve_clear(true)
 			if _terminal.outcome == Terminal.Outcome.VICTORY:
-				run.settle_protected_floor()
+				_settle_tier_progression()
 				_show_victory()
 			queue_redraw()
 			return
@@ -737,7 +753,7 @@ func _physics_process(delta: float) -> void:
 			_threats.advance(_waves.live_enemies, run.elapsed_time, _previous_ship_position, ship_position)
 	# Ordinary clear may precede a hostile bolt or dive contact this step.
 	# Settle only after those and ordinary pickup collection.
-	run.settle_protected_floor()
+	_settle_tier_progression()
 	if not _trial_snapshot.is_empty() and _waves.wave_index >= encounter.waves.size():
 		_trial_finished = true
 		_cannon.require_fresh_fire()
@@ -1284,6 +1300,25 @@ func _show_wave(index: int, total: int) -> void:
 		_wave_label.text = "Fixture cleared" if fixture_hazards else "Sector cleared"
 
 
+func _finale_fixture_enabled() -> bool:
+	return finale_progression_pilot and fixture_results and _trial_snapshot.is_empty() and sector_id == &"final_armada" and encounter.id == &"final_armada"
+
+
+func _finale_earning_enabled() -> bool:
+	return _finale_fixture_enabled() and finale_fixed_tier == 0 and _cannon.deep_profile_enabled
+
+
+func _settle_tier_progression() -> void:
+	var summary := run.settle_protected_floor()
+	if _finale_earning_enabled():
+		if not summary.is_empty():
+			_finale.on_settlement(run,summary,_waves.wave_index)
+			_show_loadout()
+		elif not _finale.notice.is_empty() and run.elapsed_time >= _finale.notice_until:
+			_finale.notice = ""
+			_show_loadout()
+
+
 func _floor_pilot_enabled() -> bool:
 	return fixture_results and sector_id == &"orbital_defense" and encounter.id == &"orbital_defense" and _trial_snapshot.is_empty() and not protected_floor_grants.is_empty()
 
@@ -1301,8 +1336,8 @@ func _show_loadout() -> void:
 	]
 	if _cannon.deep_profile_enabled:
 		_loadout_label.text += "\n" + _cannon.DeepProfiles.feature_label(_cannon.module_id,run.primary_tier)
-	if _floor_pilot_enabled():
-		_loadout_label.text += "\nProtected tier %d" % run.protected_floor
+	if _floor_pilot_enabled() or _finale_earning_enabled():
+		_loadout_label.text += "\n" + (_finale.notice if _finale_earning_enabled() and not _finale.notice.is_empty() else "Protected tier %d" % run.protected_floor)
 	_recovery_label.visible = not run.pending_unlocks.is_empty()
 	_recovery_label.text = "Pending recovery\n" + "\n".join(run.pending_unlocks.values())
 
@@ -1316,6 +1351,9 @@ var _clear_hint := {}
 
 
 func _life_feedback(cause: StringName, remaining: int) -> void:
+	if _finale_earning_enabled():
+		_finale.notice = ""
+		_show_loadout()
 	if not _trial_snapshot.is_empty():
 		if cause not in [&"Curved shot", &"Incoming shot", &"Unblockable shot"]:
 			_trial_contacts += 1
@@ -1628,6 +1666,8 @@ func _draw() -> void:
 		draw_circle(center, ActiveShield.RADIUS, Color(color, 0.14), true, -1.0, true)
 		draw_circle(center, ActiveShield.RADIUS, color, false, 2.5, true)
 	_range.draw(self, visual)
+	if _finale_earning_enabled() and run.lives > 0:
+		_finale.draw(self,visual)
 	if draw_threats and _waves.has_ambushes():
 		_draw_ambush_fog()
 		_threats.draw(self, _waves.live_enemies, run.elapsed_time, field_rect.end.y, field_rect.position.x, field_rect.end.x, visual)

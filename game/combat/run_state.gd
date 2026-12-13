@@ -30,6 +30,8 @@ var primary_tier_cap := MAX_PRIMARY_TIER
 var protected_floor := 1
 var _queued_floor := 1
 var _floor_credits: Dictionary[int, bool] = {}
+var _tier_credits: Dictionary[StringName, bool] = {}
+var _queued_tier_credits: Array[Dictionary] = []
 var missile_capacity := MAX_MISSILE_CHARGES
 var missile_charges := MAX_MISSILE_CHARGES
 var shield_capacity := MAX_SHIELD_ENERGY
@@ -49,6 +51,8 @@ func reset() -> void:
 	protected_floor = 1
 	_queued_floor = 1
 	_floor_credits.clear()
+	_tier_credits.clear()
+	_queued_tier_credits.clear()
 	missile_charges = missile_capacity
 	shield_energy = shield_capacity
 	score = 0
@@ -89,22 +93,44 @@ func try_take_hit(sector_cleared := false, cause := &"") -> bool:
 ## A floor is an absolute sortie-local milestone, not a weapon pickup.
 ## Only an already recorded real clear can queue its authored grant.
 func queue_protected_floor(wave_id: int, floor: int) -> void:
-	if lives == 0 or floor <= 1 or floor > MAX_PRIMARY_TIER or not _credited_waves.has(wave_id) or _floor_credits.has(wave_id):
+	if lives == 0 or floor <= 1 or floor > primary_tier_cap or not _credited_waves.has(wave_id) or _floor_credits.has(wave_id):
 		return
 	_floor_credits[wave_id] = true
 	_queued_floor = maxi(_queued_floor, floor)
 
 
-## Call after the normal damage/pickup step. No fatal-step credit, score,
-## extra charge, heal, or additional rank above the absolute floor.
-func settle_protected_floor() -> void:
+## An authored, once-only internal milestone or optional offer.
+func queue_tier_credit(id: StringName, optional := false) -> bool:
+	if lives == 0 or id.is_empty() or _tier_credits.has(id):
+		return false
+	_tier_credits[id] = true
+	_queued_tier_credits.append({"id":id,"optional":optional})
+	return true
+
+
+## Call after normal damage/pickup processing; fatal steps discard queued grants.
+func settle_protected_floor() -> Dictionary:
 	var floor := _queued_floor
 	_queued_floor = 1
-	if lives == 0 or floor <= protected_floor:
-		return
-	protected_floor = floor
-	primary_tier = maxi(primary_tier, protected_floor)
+	var queued := _queued_tier_credits.duplicate(true)
+	_queued_tier_credits.clear()
+	if queued.is_empty() and floor <= protected_floor:
+		return {}
+	var before := primary_tier
+	var floor_before := protected_floor
+	if lives == 0:
+		return {"credits":queued,"before":before,"after":before,"floor_before":floor_before,"floor_after":protected_floor,"discarded":true}
+	# Actual accepted hits and normal pickups already resolved. Only optional
+	# capped pickups use the existing bonus policy; automatic credits do not.
+	for credit in queued:
+		if primary_tier < primary_tier_cap:
+			primary_tier += 1
+		elif credit.optional:
+			score += WEAPON_CAP_POINTS
+	protected_floor = maxi(protected_floor,floor)
+	primary_tier = maxi(primary_tier,protected_floor)
 	loadout_changed.emit()
+	return {"credits":queued,"before":before,"after":primary_tier,"floor_before":floor_before,"floor_after":protected_floor,"discarded":false}
 
 
 func try_spend_missile() -> bool:
