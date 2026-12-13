@@ -52,8 +52,10 @@ func verify() -> void:
 		current_scene.options.get_node("Hangar").pressed.emit()
 		await scene_changed
 		var objective := "disarmed" if source == "dead_colony" else "return_path"
-		check(ctx.select_objective(id, objective), "Select " + objective)
-		current_scene.get_node("Content/Launch").pressed.emit()
+		current_scene.get_node("Content/Back").pressed.emit()
+		await scene_changed
+		var rule: Dictionary = preload("res://combat/objective_rules.gd").BY_ROUTE[id]
+		current_scene.options.get_node(("Launch with " + str(rule.label)).to_pascal_case()).pressed.emit()
 		await scene_changed
 		var scene := current_scene
 		check(scene.sector_id == id and scene._waves.validation_errors.is_empty(), str(scene._waves.validation_errors))

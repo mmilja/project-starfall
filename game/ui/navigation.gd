@@ -139,8 +139,16 @@ func _sector_menu() -> void:
 		briefing.text += "\nClear %s to unlock." % store.catalog.sectors[entry.prerequisites[0]].display_name
 	var launch := _button("Launch sortie", context.launch.bind(entry.id))
 	launch.disabled = not available
+	if available and remix:
+		var rule: Dictionary = preload("res://combat/objective_rules.gd").BY_ROUTE[entry.id]
+		briefing.text += "\n%s • %s\n%s" % [rule.label,
+				"Completed" if rule.id in store.profile.completed_objectives else "Incomplete", rule.goal]
+		_button("Launch with " + str(rule.label), func():
+			if context.select_objective(entry.id, rule.id):
+				context.launch(entry.id))
 	var hangar := _button("Hangar", context.open_hangar.bind(context.SELECTOR))
 	_button("Back to title", _go.bind(context.TITLE))
+	get_node("/root/Access").require_fresh_confirm()
 	(launch if available else hangar).grab_focus()
 
 
