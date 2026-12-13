@@ -1,4 +1,6 @@
-extends CenterContainer
+extends ScrollContainer
+
+const UIScale := preload("res://ui/ui_scale.gd")
 
 const Modules := preload("res://profile/module_catalog.gd")
 
@@ -26,6 +28,12 @@ var compare_selectors := {}
 
 
 func _ready() -> void:
+	var percent: int = LocalProfile.profile.settings.get("UI scale", 100)
+	UIScale.apply(self, percent)
+	$Content.custom_minimum_size.x = 628
+	if percent > 100:
+		$Content/EquipmentScroll.custom_minimum_size.y = 420
+		$Content/Appearance/Presets/Name.custom_minimum_size.x = 200
 	_reset_preview()
 	_build_appearance()
 	pattern.custom_minimum_size = Vector2(200, 68)
@@ -50,6 +58,7 @@ func _ready() -> void:
 		heading.text = str(slot).capitalize()
 		heading.add_theme_font_size_override("font_size", 22)
 		section.add_child(heading)
+		heading.add_theme_font_size_override("font_size", roundi(22 * percent / 100.0))
 		var group := ButtonGroup.new()
 		for id in LocalProfile.SLOT_MODULES[slot]:
 			if id not in LocalProfile.profile.owned_modules:
@@ -61,6 +70,8 @@ func _ready() -> void:
 					" (starter)" if id == LocalProfile.STARTERS[slot] else "", Modules.EFFECTS[id]]
 			choice.button_pressed = gear[slot] == id
 			section.add_child(choice)
+			if percent > 100:
+				UIScale.wrap_text(choice, 570)
 			choice.pressed.connect(_equip.bind(slot, id, group))
 			if slot == "primary" and gear[slot] == id:
 				choice.grab_focus()

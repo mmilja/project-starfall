@@ -280,7 +280,7 @@ func check_frigate(scene: Node, mouse: bool, reduced: bool, destroy: bool, campa
 	check(scene.run.lives > 0 and boss.core_destroyed(), "Starter clear")
 	if destroy:
 		check(shortened and extended and boss.survivors.is_empty(), "Lost emitter changes subsequent cycles")
-		check(scene.get_node("%ResultTitle").text.contains("no boss salvage"), "Lost-emitter victory label")
+		check(scene.get_node("%ResultTitle").text.contains("emitter destroyed"), "Lost-emitter victory label")
 	else:
 		check(boss.outcome == boss.Outcome.OFFER and boss.survivors == [1] and boss.results.get_child_count() == 2, "Exactly one offer")
 		boss.confirm_salvage(1)

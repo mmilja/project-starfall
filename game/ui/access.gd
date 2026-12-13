@@ -19,7 +19,7 @@ func _ready() -> void:
 func apply() -> void:
 	var settings: Dictionary = Preferences.sanitized(get_node("/root/LocalProfile").profile.settings)
 	for bus in BUSES:
-		var volume := clampf(float(settings.get(bus, Preferences.DEFAULTS[bus])), 0, 100)
+		var volume := clampf(float(Preferences.effective(settings, bus)), 0, 100)
 		var index := AudioServer.get_bus_index(bus)
 		AudioServer.set_bus_mute(index, volume == 0)
 		AudioServer.set_bus_volume_db(index, linear_to_db(maxf(volume, 0.01) / 100))

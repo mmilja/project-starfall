@@ -22,7 +22,7 @@ horizontal_alignment = 1
 
 [node name="RailWarning" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("RailWarning")
-bus = &"Effects"
+bus = &"Warning Signals"
 
 [node name="CoilBolt" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("CoilBolt")

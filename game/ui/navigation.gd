@@ -1,5 +1,8 @@
 extends CanvasLayer
 
+const UIScale := preload("res://ui/ui_scale.gd")
+const Preview := preload("res://ui/rail_visual_preview.gd")
+
 @export var selector := false
 @onready var context := get_node("/root/LaunchContext")
 @export var combat := false
@@ -10,6 +13,9 @@ var capture := ""
 var settings_open := false
 var settings_page := "Display"
 var opener: Button
+var _menu_scroll: ScrollContainer
+var _menu_center: CenterContainer
+var _scale_percent := 100
 @onready var display := get_node("/root/DisplayRuntime")
 var display_draft: Dictionary = {}
 var display_sizes: OptionButton
@@ -24,10 +30,20 @@ func _ready() -> void:
 	add_child(panel)
 	panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	panel.color = Color("131d29")
-	var center := CenterContainer.new()
-	panel.add_child(center)
-	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	center.add_child(options)
+	_menu_center = CenterContainer.new()
+	panel.add_child(_menu_center)
+	_menu_center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_menu_scroll = ScrollContainer.new()
+	_menu_scroll.follow_focus = true
+	_menu_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	panel.add_child(_menu_scroll)
+	_menu_scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_menu_scroll.offset_left = 28
+	_menu_scroll.offset_right = -28
+	_menu_scroll.offset_top = 18
+	_menu_scroll.offset_bottom = -18
+	_menu_scroll.hide()
+	_menu_center.add_child(options)
 	options.custom_minimum_size.x = 420
 	options.add_theme_constant_override("separation", 8)
 	if combat:
@@ -38,11 +54,21 @@ func _ready() -> void:
 		opener.text = "Pause"
 		opener.focus_mode = Control.FOCUS_NONE
 		opener.pressed.connect(_pause)
+		apply_pause_scale()
 		panel.hide()
 	elif selector:
 		_sector_menu()
 	else:
 		_menu()
+
+
+func apply_pause_scale() -> void:
+	if not is_instance_valid(opener):
+		return
+	var percent: int = get_node("/root/LocalProfile").profile.settings.get("UI scale", 100)
+	UIScale.apply(opener, percent)
+	opener.position.x = get_viewport().get_visible_rect().size.x - maxf(148, 105 * percent / 100.0)
+	opener.position.y = 70
 
 
 func _physics_process(_delta: float) -> void:
@@ -88,6 +114,15 @@ func _go(path: String) -> void:
 
 
 func _clear() -> void:
+	_scale_percent = get_node("/root/LocalProfile").profile.settings.get("UI scale", 100)
+	var target: Control = _menu_scroll if _scale_percent > 100 else _menu_center
+	_menu_scroll.visible = _scale_percent > 100
+	_menu_center.visible = _scale_percent == 100
+	if options.get_parent() != target:
+		options.reparent(target)
+	options.size_flags_horizontal = Control.SIZE_EXPAND_FILL if _scale_percent > 100 else Control.SIZE_SHRINK_CENTER
+	options.custom_minimum_size.x = 0 if _scale_percent > 100 else 420
+	UIScale.apply(options, _scale_percent)
 	capture = ""
 	display_countdown = null
 	display_effective = null
@@ -103,6 +138,8 @@ func _button(label: String, callback: Callable, parent: Control = null) -> Butto
 	item.name = label.to_pascal_case().validate_node_name()
 	item.text = label
 	(options if parent == null else parent).add_child(item)
+	if _scale_percent > 100:
+		UIScale.wrap_text(item, 570)
 	item.pressed.connect(callback)
 	return item
 
@@ -110,7 +147,7 @@ func _button(label: String, callback: Callable, parent: Control = null) -> Butto
 func _heading(label: String) -> void:
 	var heading := Label.new()
 	heading.text = label
-	heading.add_theme_font_size_override("font_size", 32)
+	heading.add_theme_font_size_override("font_size", roundi(32 * _scale_percent / 100.0))
 	options.add_child(heading)
 
 
@@ -243,7 +280,7 @@ func _settings(page: String = "", focus_name: String = "") -> void:
 
 	var scroll := ScrollContainer.new()
 	scroll.name = "OptionsScroll"
-	scroll.custom_minimum_size = Vector2(0, 380)
+	scroll.custom_minimum_size = Vector2(0, 380 if _scale_percent == 100 else 520)
 	scroll.follow_focus = true
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	options.add_child(scroll)
@@ -279,7 +316,7 @@ func _settings(page: String = "", focus_name: String = "") -> void:
 				else:
 					choice.select(1 if get_node("/root/LocalProfile").profile.settings.get("Playfield", "Classic") == "Wide" else 0))
 		"Accessibility":
-			for key in ["Reduced flash", "Reduced shake"]:
+			for key in ["Reduced flash", "Reduced shake", "High contrast", "Warning outlines", "Background Motion"]:
 				var toggle := CheckButton.new()
 				toggle.text = key
 				body.add_child(toggle)
@@ -287,17 +324,51 @@ func _settings(page: String = "", focus_name: String = "") -> void:
 				toggle.toggled.connect(func(on: bool):
 					if not _set_value(key, on):
 						toggle.set_pressed_no_signal(not on))
+			var scale_label := Label.new()
+			scale_label.text = "UI and HUD scale"
+			body.add_child(scale_label)
+			var scale_choice := OptionButton.new()
+			scale_choice.name = "UIScale"
+			body.add_child(scale_choice)
+			for percent in [100, 125, 150, 175]:
+				scale_choice.add_item("%d%%" % percent, percent)
+			scale_choice.select([100, 125, 150, 175].find(values.get("UI scale", 100)))
+			scale_choice.item_selected.connect(func(index: int):
+				if _set_value("UI scale", scale_choice.get_item_id(index)):
+					_settings("Accessibility", "UIScale")
+					if combat:
+						get_parent().apply_ui_scale()
+						apply_pause_scale()
+				else:
+					scale_choice.select([100, 125, 150, 175].find(get_node("/root/LocalProfile").profile.settings.get("UI scale", 100))))
+			var brightness := HSlider.new()
+			brightness.name = "BackgroundBrightness"
+			var brightness_label := Label.new()
+			body.add_child(brightness_label)
+			body.add_child(brightness)
+			brightness.min_value = 20
+			brightness.max_value = 100
+			brightness.value = values.get("Background Brightness", 100)
+			brightness_label.text = "Background brightness %d%%" % brightness.value
+			brightness.value_changed.connect(func(level: float):
+				if not _set_value("Background Brightness", level):
+					brightness.set_value_no_signal(get_node("/root/LocalProfile").profile.settings.get("Background Brightness", 100))
+				brightness_label.text = "Background brightness %d%%" % brightness.value)
+			_display_choice(body, "Gameplay effects", "GameplayEffects", ["Standard", "Low"], values.get("Gameplay Effects", "Standard")).item_selected.connect(func(index: int):
+				if not _set_value("Gameplay Effects", ["Standard", "Low"][index]):
+					_settings("Accessibility", "GameplayEffects"))
+			_add_warning_preview(body, values)
 		"Audio":
 			for bus in access.BUSES:
 				var label := Label.new()
 				body.add_child(label)
 				var slider := HSlider.new()
 				body.add_child(slider)
-				slider.value = values.get(bus, access.Preferences.DEFAULTS[bus])
+				slider.value = access.Preferences.effective(values, bus)
 				label.text = "%s volume   %d%%" % [bus, slider.value]
 				slider.value_changed.connect(func(level: float):
 					if not _set_value(bus, level):
-						slider.set_value_no_signal(get_node("/root/LocalProfile").profile.settings.get(bus, access.Preferences.DEFAULTS[bus]))
+						slider.set_value_no_signal(access.Preferences.effective(get_node("/root/LocalProfile").profile.settings, bus))
 					label.text = "%s volume   %d%%" % [bus, slider.value])
 		"Controls":
 			for action in access.ACTIONS:
@@ -312,6 +383,32 @@ func _settings(page: String = "", focus_name: String = "") -> void:
 	if focus == null:
 		focus = tabs.get_node("OptionsPage" + settings_page) as Control
 	focus.grab_focus()
+
+
+func _add_warning_preview(body: Control, values: Dictionary) -> void:
+	_display_label(body, "Rail warning preview · sample only (does not change your settings)")
+	var preview := Preview.new()
+	preview.name = "RailPreview"
+	preview.visual = values.duplicate(true)
+	body.add_child(preview)
+	for key in ["High contrast", "Warning outlines"]:
+		var toggle := CheckButton.new()
+		toggle.text = "Preview " + key.to_lower()
+		toggle.button_pressed = values.get(key, false)
+		body.add_child(toggle)
+		toggle.toggled.connect(func(on: bool):
+			preview.visual[key] = on
+			preview.queue_redraw())
+	var sample := HSlider.new()
+	sample.name = "PreviewBrightness"
+	sample.min_value = 20
+	sample.max_value = 100
+	sample.value = values.get("Background Brightness", 100)
+	body.add_child(sample)
+	sample.value_changed.connect(func(level: float):
+		preview.visual["Background Brightness"] = level
+		preview.queue_redraw())
+
 
 func _display_label(parent: Control, content: String) -> Label:
 	var label := Label.new()
@@ -465,6 +562,9 @@ func _restore() -> void:
 	if get_node("/root/Access").reset_page(settings_page):
 		if settings_page == "Playfield":
 			context.clear_field_choices()
+		if settings_page == "Accessibility" and combat:
+			get_parent().apply_ui_scale()
+			apply_pause_scale()
 		_settings(settings_page)
 	else:
 		message.text = "Save failed. Try again."

@@ -2,14 +2,15 @@ extends RefCounted
 
 const ACTIONS := ["steer_left", "steer_right", "primary_fire", "secondary_fire", "active_shield",
 	"drill_pause", "drill_restart", "drill_hitboxes"]
-const BUSES := ["Music", "Effects"]
+const BUSES := ["Music", "Effects", "Warning Signals"]
 const DisplayPolicy := preload("res://ui/display_policy.gd")
 const PAGES := ["Display", "Playfield", "Controls", "Accessibility", "Audio"]
 
 # Only existing M01 preferences are implemented here. M02/M04/M05 add the
 # preferences they own without changing unrelated values during migration.
 const DEFAULTS := {"Playfield": "Classic", "Reduced flash": false, "Reduced shake": false,
-	"Music": 100, "Effects": 100}
+	"Music": 100, "Effects": 100, "Warning Signals": 100,
+	"UI scale": 100, "High contrast": false, "Warning outlines": false, "Background Brightness": 100, "Background Motion": true, "Gameplay Effects": "Standard"}
 
 
 static func sanitized(raw: Dictionary) -> Dictionary:
@@ -23,9 +24,19 @@ static func sanitized(raw: Dictionary) -> Dictionary:
 				values.erase(bus)
 			elif float(volume) < 0 or float(volume) > 100:
 				values[bus] = clampf(float(volume), 0.0, 100.0)
-	for flag in ["Reduced flash", "Reduced shake"]:
+	for flag in ["Reduced flash", "Reduced shake", "High contrast", "Warning outlines", "Background Motion"]:
 		if values.has(flag) and values[flag] is not bool:
 			values.erase(flag)
+	if values.has("UI scale") and (values["UI scale"] is not int or values["UI scale"] not in [100, 125, 150, 175]):
+		values.erase("UI scale")
+	if values.has("Background Brightness"):
+		var level: Variant = values["Background Brightness"]
+		if not ((level is float or level is int) and is_finite(float(level))):
+			values.erase("Background Brightness")
+		else:
+			values["Background Brightness"] = clampf(float(level), 20.0, 100.0)
+	if values.has("Gameplay Effects") and values["Gameplay Effects"] not in ["Low", "Standard"]:
+		values.erase("Gameplay Effects")
 	if values.has("Playfield") and values["Playfield"] not in ["Classic", "Wide"]:
 		values.erase("Playfield")
 	for action in ACTIONS:
@@ -63,7 +74,10 @@ static func _valid_key(value: Variant) -> bool:
 
 
 static func effective(raw: Dictionary, key: String) -> Variant:
-	return sanitized(raw).get(key, DEFAULTS.get(key))
+	var values := sanitized(raw)
+	if key == "Warning Signals":
+		return values.get(key, values.get("Effects", DEFAULTS["Effects"]))
+	return values.get(key, DEFAULTS.get(key))
 
 
 static func page_reset(raw: Dictionary, page: String) -> Dictionary:
@@ -77,7 +91,7 @@ static func page_reset(raw: Dictionary, page: String) -> Dictionary:
 		"Controls":
 			keys = ACTIONS
 		"Accessibility":
-			keys = ["Reduced flash", "Reduced shake"]
+			keys = ["Reduced flash", "Reduced shake", "UI scale", "High contrast", "Warning outlines", "Background Brightness", "Background Motion", "Gameplay Effects"]
 		"Audio":
 			keys = BUSES
 	for key in keys:

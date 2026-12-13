@@ -1,8 +1,11 @@
 extends Node2D
 
+signal shield_contact_resolved(kind: StringName, at: Vector2)
+
 # Provisional Engine Accelerator tuning for combat playtests.
 const ACCELERATOR_MULTIPLIER := 1.25
 const Vanguard = preload("res://prototype/vanguard.gd")
+const UIScale := preload("res://ui/ui_scale.gd")
 const CombatField := preload("res://combat/combat_field.gd")
 const PulseCannon = preload("res://shared/pulse_cannon.gd")
 const ProjectileStream = preload("res://shared/projectile_stream.gd")
@@ -232,6 +235,7 @@ var _terminal: Terminal
 var _cannon := PulseCannon.new()
 var _last_rail: Resource
 var _module_audio := AudioStreamPlayer.new()
+var _scenery_base := {}
 var _cell_was_ready := true
 var _rail_audio: AudioStreamPlayer
 var _waves: WaveDirector
@@ -284,7 +288,7 @@ func _ready() -> void:
 		$Backdrop/Planet.texture = preload("res://art/dead_colony/foundry.svg")
 		$Backdrop/Planet.modulate = Color.WHITE
 		_rail_audio = AudioStreamPlayer.new()
-		_rail_audio.bus = &"Effects"
+		_rail_audio.bus = &"Warning Signals"
 		_rail_audio.stream = preload("res://art/dead_colony/rail_warning.wav")
 		add_child(_rail_audio)
 	if sector_id in [SectorCatalog.CRIMSON.id, SectorCatalog.HIVE.id, SectorCatalog.CRIMSON_REMIX.id, SectorCatalog.HIVE_REMIX.id]:
@@ -292,6 +296,7 @@ func _ready() -> void:
 		fog.texture = preload("res://art/hive/comb.svg") if sector_id in [SectorCatalog.HIVE.id, SectorCatalog.HIVE_REMIX.id] else preload("res://art/crimson_nebula/fog.svg")
 		fog.centered = false
 		fog.z_index = -1
+		fog.add_to_group("sortie_scenery")
 		if field_rect != CombatField.CLASSIC:
 			fog.position = field_rect.position
 			fog.scale.x *= field_rect.size.x / CombatField.CLASSIC.size.x
@@ -302,6 +307,10 @@ func _ready() -> void:
 	if sector_id in [SectorCatalog.ARMADA.id, SectorCatalog.ARMADA_REMIX.id]:
 		$Backdrop/Planet.texture = preload("res://art/final_armada/fleet.svg")
 		$Backdrop/Planet.modulate = Color.WHITE
+	$Backdrop/Planet.add_to_group("sortie_scenery")
+	for node in get_tree().get_nodes_in_group("sortie_scenery"):
+		_scenery_base[node] = node.modulate
+	apply_ui_scale()
 	$Music.play()
 	_waves = WaveDirector.new(encounter, field_rect)
 	_waves.objective_fact.connect(_record_objective)
@@ -323,6 +332,9 @@ func _ready() -> void:
 	run.lives_changed.connect(_show_lives)
 	run.loadout_changed.connect(_show_loadout)
 	run.defeated.connect(_show_defeat)
+	run.life_lost.connect(_life_feedback)
+	run.pickup_applied.connect(_pickup_feedback)
+	shield_contact_resolved.connect(_shield_contact_feedback)
 	_waves.enemy_defeated.connect(run.record_enemy_kill)
 	_waves.wave_cleared.connect(func(index: int) -> void:
 		run.record_wave_clear(index, _terminal != null and _terminal.core_destroyed()))
@@ -339,14 +351,14 @@ func _ready() -> void:
 		for behavior: int in cues:
 			var player := AudioStreamPlayer.new()
 			player.stream = cues[behavior]
-			player.bus = &"Effects"
+			player.bus = &"Warning Signals"
 			add_child(player)
 			_waves.special_warning.connect(func(kind: int):
 				if kind == behavior:
 					player.play())
 	_threats.broadside_fired.connect(_launch_lane)
 	_threats.heavy_fired.connect(_launch_heavy)
-	_threats.dive_contact.connect(run.try_take_hit)
+	_threats.dive_contact.connect(func(): run.try_take_hit(false, &"Enemy contact"))
 	%DefeatReturnButton.pressed.connect(func() -> void:
 		var context := get_node("/root/LaunchContext")
 		context.sector_id = sector_id
@@ -398,6 +410,7 @@ func retry() -> void:
 	_missed = ""
 	_source_seen = false
 	_victory_snapshot.clear()
+	_clear_feedback()
 	_victory_saved = false
 	if _terminal != null:
 		remove_child(_terminal)
@@ -496,6 +509,7 @@ func _physics_process(delta: float) -> void:
 		_terminal.run = run
 		add_child(_terminal)
 		_terminal.set_physics_process(false)
+		_terminal.apply_ui_scale(get_node("/root/LocalProfile").profile.settings.get("UI scale", 100))
 		_terminal.salvage_confirmed.connect(_show_victory)
 		_wave_label.text = "Wave %d / %d   %s" % [_waves.wave_index + 1, encounter.waves.size(), String(_terminal.name).capitalize()]
 	var rail := _waves.current_rail()
@@ -507,7 +521,7 @@ func _physics_process(delta: float) -> void:
 		var left := minf(ship_position.x, _previous_ship_position.x) - Vanguard.CONTACT_RADIUS
 		var right := maxf(ship_position.x, _previous_ship_position.x) + Vanguard.CONTACT_RADIUS
 		if left <= rail.right and right >= rail.left:
-			run.try_take_hit()
+			run.try_take_hit(false, &"Rail")
 	var previous_contacts := 0
 	if _terminal != null:
 		previous_contacts = _terminal.contacts
@@ -540,12 +554,12 @@ func _physics_process(delta: float) -> void:
 		if mine.active and maxf(ship_position.y, _previous_ship_position.y) >= mine.origin.y - Vanguard.CONTACT_RADIUS:
 			var extent := mine.spawn.mine_width * 0.5 + Vanguard.CONTACT_RADIUS
 			if minf(ship_position.x, _previous_ship_position.x) <= mine.origin.x + extent and maxf(ship_position.x, _previous_ship_position.x) >= mine.origin.x - extent:
-				run.try_take_hit()
+				run.try_take_hit(false, &"Mine")
 	_waves.resolve_groups()
 	if _terminal != null:
 		# Resolve the entire projectile step before freezing salvage eligibility.
 		if _terminal.contacts != previous_contacts:
-			run.try_take_hit(_terminal.core_destroyed())
+			run.try_take_hit(_terminal.core_destroyed(), &"Boss attack")
 		_advance_bolts(delta, bounds, ship_position, _terminal.core_destroyed())
 		_terminal.resolve_step()
 		if _terminal.outcome != Terminal.Outcome.FIGHTING:
@@ -569,6 +583,11 @@ func _physics_process(delta: float) -> void:
 	_show_damage_feedback()
 	_show_shield_feedback()
 	_update_objective()
+	_update_clear_hint()
+	if run.elapsed_time >= _contact_until:
+		%ContactFact.hide()
+	if run.elapsed_time >= _pickup_until:
+		%PickupFact.hide()
 	queue_redraw()
 
 
@@ -670,11 +689,16 @@ func _show_victory() -> void:
 		return
 	_terminal.results.hide()
 	_show_results()
-	%ResultTitle.text = "Victory — no boss salvage" if _terminal.survivors.is_empty() else "Victory — recovered " + _terminal.confirmed_module
 	var store := get_node("/root/LocalProfile")
 	if _victory_snapshot.is_empty():
+		var emitter_destroyed := false
+		for part: int in _terminal.salvage_ids():
+			if _terminal.salvage_ids()[part] == &"flare_cannon" and part < _terminal.final_hp.size():
+				emitter_destroyed = _terminal.final_hp[part] <= 0
 		_victory_snapshot = {"first_clear": not store.profile.sector_records.has(sector_id), "route": sector_id, "field": field_name(), "objective": completed_objective(), "attempt": _objective_status(), "score": run.score, "rewards": run.pending_unlocks.duplicate(),
-				"lives_lost": run.lives_lost, "gear": _visual_gear.duplicate(), "reflected": _successful_reflect}
+				"lives_lost": run.lives_lost, "gear": _visual_gear.duplicate(), "reflected": _successful_reflect,
+				"salvage_id": String(_terminal.confirmed_id), "salvage_name": _terminal.confirmed_module,
+				"salvage_already_owned": String(_terminal.confirmed_id) in store.profile.owned_modules, "emitter_destroyed": emitter_destroyed}
 	var names := []
 	var owned := []
 	for id in _victory_snapshot.rewards:
@@ -691,6 +715,7 @@ func _show_victory() -> void:
 		liveries = store.pending_liveries(_victory_snapshot.route, _victory_snapshot.objective)
 	var saved: Error = OK if fixture_results else store.bank_victory(_victory_snapshot.route, _victory_snapshot.rewards, _victory_snapshot.score, _victory_snapshot.gear, _victory_snapshot.reflected, _victory_snapshot.lives_lost, _victory_snapshot.objective, _victory_snapshot.field)
 	_victory_saved = saved == OK
+	%ResultTitle.text = _victory_title()
 	for livery in liveries:
 		names.append(("Unlocked livery: " if _victory_saved else "Pending livery: ") + livery.capitalize())
 	%SaveRetry.visible = not _victory_saved
@@ -712,6 +737,10 @@ func _show_victory() -> void:
 		_final_score.text = "Final Armada   Score %d   Best %d\nGlacier Stencil available in Hangar" % [run.score, store.route_best(sector_id, _victory_snapshot.field)]
 	if not fixture_results:
 		_final_score.text += "\nPlayfield: " + str(_victory_snapshot.field)
+	if _victory_snapshot.emitter_destroyed:
+		_final_score.text += "\nEmitter destroyed · no Flare Cannon recovery"
+	if is_instance_valid(_terminal.results):
+		_terminal.results.get_node("Title").text = %ResultTitle.text
 	if not owned.is_empty():
 		_final_score.text += "\nAlready owned: " + ", ".join(owned)
 	%NextSector.visible = _victory_saved and not fixture_results and NEXT_SECTOR.has(sector_id)
@@ -724,6 +753,29 @@ func _show_victory() -> void:
 		_retry_button.grab_focus()
 	else:
 		%SaveRetry.grab_focus()
+
+
+func _victory_title() -> String:
+	if fixture_results:
+		if _victory_snapshot.emitter_destroyed:
+			return "Victory — emitter destroyed (fixture)"
+		if not _victory_snapshot.salvage_name.is_empty():
+			return "Victory — fixture recovery: " + str(_victory_snapshot.salvage_name)
+		return "Victory — no boss salvage (fixture)"
+	if not _victory_saved:
+		if _victory_snapshot.emitter_destroyed:
+			return "Victory — save pending: emitter destroyed"
+		if not _victory_snapshot.salvage_id.is_empty():
+			return "Victory — pending: " + str(_victory_snapshot.salvage_name)
+		return "Victory — save pending (no boss salvage)"
+	if _victory_snapshot.emitter_destroyed:
+		return "Victory — emitter destroyed"
+	if not _victory_snapshot.salvage_id.is_empty():
+		var salvage_name: String = _victory_snapshot.salvage_name
+		if _victory_snapshot.salvage_already_owned:
+			return "Victory — %s already owned" % salvage_name
+		return "Victory — recovered " + salvage_name
+	return "Victory — no boss salvage"
 
 
 func _primary_fired() -> void:
@@ -939,8 +991,12 @@ func _advance_bolts(delta: float, bounds: Rect2, ship_position: Vector2, sector_
 		if bolt.shieldable and _shield.mode() != ActiveShield.Mode.OFF:
 			var fraction := _shield_contact_fraction(from, to, ActiveShield.RADIUS + bolt.radius)
 			if fraction >= 0.0:
-				if _shield.intercept() == ActiveShield.Mode.REFLECT:
-					var contact := bolt.position.lerp(next_position, fraction)
+				var impact_mode := _shield.intercept()
+				var contact := bolt.position.lerp(next_position, fraction)
+				if bolt.curve != null:
+					contact = bolt.curve.position_at(bolt.age + fraction * travel)
+				shield_contact_resolved.emit(&"Reflected" if impact_mode == ActiveShield.Mode.REFLECT else &"Absorbed", contact)
+				if impact_mode == ActiveShield.Mode.REFLECT:
 					var incoming := bolt.velocity.normalized()
 					if bolt.curve != null:
 						var contact_time := bolt.age + fraction * travel
@@ -963,7 +1019,8 @@ func _advance_bolts(delta: float, bounds: Rect2, ship_position: Vector2, sector_
 		var closest := Geometry2D.get_closest_point_to_segment(Vector2.ZERO, from, to)
 		if closest.length_squared() <= hit_radius * hit_radius:
 			_bolts.remove_at(index)
-			run.try_take_hit(sector_cleared)
+			var cause := &"Curved shot" if bolt.curve != null else (&"Incoming shot" if bolt.shieldable else &"Unblockable shot")
+			run.try_take_hit(sector_cleared, cause)
 			if run.lives == 0:
 				break
 		elif not bounds.has_point(next_position) or (bolt.curve != null and bolt.age + travel + RunState.TIME_EPSILON >= GravityCurve.DURATION):
@@ -1017,17 +1074,128 @@ func _show_loadout() -> void:
 	_recovery_label.text = "Pending recovery\n" + "\n".join(run.pending_unlocks.values())
 
 
+var _contact_kind := &""
+var _contact_position := Vector2.ZERO
+var _contact_until := 0.0
+var _pickup_until := 0.0
+var _last_loss := ""
+var _clear_hint := {}
+
+
+func _life_feedback(cause: StringName, remaining: int) -> void:
+	_last_loss = String(cause) if not cause.is_empty() else "Contact"
+	_contact_kind = &"Life lost"
+	_contact_position = _ship.position
+	_contact_until = run.elapsed_time + 0.9
+	%ContactFact.text = "Life lost · " + _last_loss
+	%ContactFact.show()
+	if remaining == 0:
+		%ContactFact.hide()
+
+
+func _shield_contact_feedback(kind: StringName, at: Vector2) -> void:
+	if _contact_kind == &"Life lost" and run.elapsed_time < _contact_until:
+		return
+	_contact_kind = kind
+	_contact_position = at
+	_contact_until = run.elapsed_time + 0.45
+	%ContactFact.text = "Shield " + String(kind).to_lower()
+	%ContactFact.show()
+
+
+func _pickup_feedback(kind: int, before: Dictionary, after: Dictionary) -> void:
+	match kind:
+		RunState.Pickup.WEAPON:
+			%PickupFact.text = "Primary tier %d" % after.primary if after.primary > before.primary else "Tier max · +%d score" % (after.score - before.score)
+		RunState.Pickup.SHIELD:
+			%PickupFact.text = "Shield +%d%%" % roundi(100.0 * (after.shield - before.shield) / run.shield_capacity) if after.shield > before.shield else "Shield already full"
+		RunState.Pickup.MISSILE:
+			%PickupFact.text = "Secondary +%d" % (after.missiles - before.missiles) if after.missiles > before.missiles else "Secondary already full"
+		RunState.Pickup.SCORE:
+			%PickupFact.text = "+%d score" % (after.score - before.score)
+	_pickup_until = run.elapsed_time + 1.25
+	%PickupFact.show()
+
+
+func _update_clear_hint() -> void:
+	_clear_hint = _waves.visible_clear_hint()
+	if not _clear_hint.is_empty() and not field_rect.has_point(_clear_hint.position):
+		_clear_hint.clear()
+	%ClearFact.visible = not _clear_hint.is_empty() and run.lives > 0
+	if not _clear_hint.is_empty():
+		match _clear_hint.kind:
+			&"carrier": %ClearFact.text = "Remaining: marked carrier"
+			&"arming_mine": %ClearFact.text = "Remaining: disarm mine"
+			&"active_mine": %ClearFact.text = "Remaining: avoid mine until it expires"
+
+
+func _clear_feedback() -> void:
+	_contact_kind = &""
+	_contact_until = 0.0
+	_pickup_until = 0.0
+	_last_loss = ""
+	_clear_hint.clear()
+	%ContactFact.hide()
+	%PickupFact.hide()
+	%ClearFact.hide()
+
+
+func apply_ui_scale() -> void:
+	var percent: int = get_node("/root/LocalProfile").profile.settings.get("UI scale", 100)
+	var hud := $Overlay/Hud as Control
+	UIScale.apply(hud, percent, 22)
+	var readout := $Overlay/Hud/Readout as Control
+	readout.size.x = field_rect.size.x - 60
+	if percent > 100:
+		readout.size.x = field_rect.size.x - 48
+	var recovery := %Recovery as Label
+	recovery.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	var recovery_parent: Control = readout if percent > 100 else hud
+	if recovery.get_parent() != recovery_parent:
+		recovery.reparent(recovery_parent)
+	if percent == 100:
+		recovery.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+		recovery.offset_left = -212
+		recovery.offset_right = -20
+		recovery.offset_top = 116
+		recovery.offset_bottom = 116
+		recovery.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	else:
+		recovery.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	var panel := $Overlay/Hud/DefeatMenu/Center/Panel as Control
+	panel.custom_minimum_size.x = minf(field_rect.size.x - 64, 480.0 * percent / 100.0)
+	for label in [%ResultTitle, %FinalScore]:
+		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	for control in readout.get_children():
+		if control is Label:
+			control.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	if is_instance_valid(_terminal):
+		_terminal.apply_ui_scale(percent)
+
+
+func _apply_scenery(settings: Dictionary) -> void:
+	var brightness: float = settings.get("Background Brightness", 100.0) / 100.0
+	for node in _scenery_base:
+		if is_instance_valid(node):
+			var base: Color = _scenery_base[node]
+			node.modulate = Color(base.r * brightness, base.g * brightness, base.b * brightness, base.a)
+
+
 func _show_damage_feedback() -> void:
 	var invulnerable := run.invulnerability_remaining > 0.0
 	var settings: Dictionary = get_node("/root/LocalProfile").profile.settings
-	_fittings.set_reduced_effects(settings.get("Reduced flash", false))
-	_ship.get_node("PortPlume").visible = not settings.get("Reduced flash", false)
-	_ship.get_node("StarboardPlume").visible = not settings.get("Reduced flash", false)
+	var low: bool = settings.get("Gameplay Effects", "Standard") == "Low"
+	_fittings.set_reduced_effects(settings.get("Reduced flash", false) or low)
+	_ship.get_node("PortPlume").visible = not settings.get("Reduced flash", false) and not low
+	_ship.get_node("StarboardPlume").visible = not settings.get("Reduced flash", false) and not low
+	_apply_scenery(settings)
 	_ship.modulate = INVULNERABLE_TINT if invulnerable and not settings.get("Reduced flash", false) else Color.WHITE
 	var impact := maxf(0, run.invulnerability_remaining - (RunState.INVULNERABILITY_SECONDS - 0.16))
 	var offset_y := sin(impact * 70) * impact * 16 if not settings.get("Reduced shake", false) else 0.0
 	# Move only the decorative backdrop. Aim, warnings and HUD use stable coordinates.
 	$Backdrop.position.y = offset_y
+	# Background motion is decorative; its setting never changes hit feedback or cues.
+	$Backdrop/Planet.position.y = sin(run.elapsed_time * 0.3) * 2.0 if settings.get("Background Motion", true) else 0.0
 	if _terminal != null and _terminal.outcome == Terminal.Outcome.FIGHTING:
 		var salvage := PackedStringArray()
 		for part in _terminal.salvage_names():
@@ -1071,11 +1239,16 @@ func _show_defeat() -> void:
 	_openings.clear()
 	_objective_serial = -1
 	_show_results()
+	if not _last_loss.is_empty():
+		_final_score.text += "\nLife lost: " + _last_loss
 	if not attempt.is_empty():
 		_final_score.text += "\nAttempt: " + attempt + " • unbanked"
 
 
 func _show_results() -> void:
+	%ContactFact.hide()
+	%PickupFact.hide()
+	%ClearFact.hide()
 	get_node("/root/Access").require_fresh_confirm()
 	_range.clear_mark()
 	_reset_beam()
@@ -1096,6 +1269,7 @@ func _show_results() -> void:
 
 
 func _draw() -> void:
+	var visual: Dictionary = get_node("/root/LocalProfile").profile.settings
 	if run.lives > 0 and not _defeat_menu.visible:
 		for pod in _pods:
 			var at := pod.position
@@ -1107,7 +1281,7 @@ func _draw() -> void:
 			if not activation.charging:
 				continue
 			for guide in activation.guides:
-				guide.draw_warning(self)
+				guide.draw_warning(self, visual)
 			var owner := _waves._member(activation.owner.id, run.elapsed_time)
 			if owner == null:
 				continue
@@ -1126,11 +1300,11 @@ func _draw() -> void:
 						draw_line(center + Vector2(26 * side, y), center + Vector2(32 * side, y - 5), Color.WHEAT, 3)
 		var rail := _waves.current_rail()
 		if rail != null:
-			rail.draw(self, field_rect.end.y, _waves.rail_active(rail))
+			rail.draw(self, field_rect.end.y, _waves.rail_active(rail), visual)
 			if sector_id in [SectorCatalog.HORIZON.id, SectorCatalog.HORIZON_REMIX.id]:
 				draw_texture(preload("res://art/event_horizon/gap.svg"), Vector2(rail.escape_x - 30, 794))
 	if _waves != null and run.lives > 0 and _waves.warning_curve != null:
-		_waves.warning_curve.draw_warning(self)
+		_waves.warning_curve.draw_warning(self, visual)
 	if run.lives > 0 and fixture_hazards and run.elapsed_time >= _next_burst_at - WARNING_SECONDS:
 		var width: float = 2.0 * (BOLT_X_OFFSETS.back() + BOLT_RADIUS)
 		var lane := Rect2(BURST_ORIGIN.x - width * 0.5, BURST_ORIGIN.y,
@@ -1138,10 +1312,10 @@ func _draw() -> void:
 		draw_rect(lane, Color(BOLT_COLOR, 0.16))
 		draw_rect(lane.grow(-1.0), BOLT_COLOR, false, 2.0)
 	if run.lives > 0 and fixture_hazards and not _heavy_launched and run.elapsed_time >= HEAVY_LAUNCH_TIME - HEAVY_WARNING_SECONDS:
-		_threats.draw_heavy_warning(self, HEAVY_ORIGIN, field_rect.end.y)
+		_threats.draw_heavy_warning(self, HEAVY_ORIGIN, field_rect.end.y, visual)
 	var draw_threats := run.lives > 0 and not fixture_hazards
 	if draw_threats and not _waves.has_ambushes():
-		_threats.draw(self, _waves.live_enemies, run.elapsed_time, field_rect.end.y, field_rect.position.x, field_rect.end.x)
+		_threats.draw(self, _waves.live_enemies, run.elapsed_time, field_rect.end.y, field_rect.position.x, field_rect.end.x, visual)
 	var shield_mode := _shield.mode()
 	if shield_mode != ActiveShield.Mode.OFF:
 		var color := REFLECT_COLOR if shield_mode == ActiveShield.Mode.REFLECT else SHIELD_COLOR
@@ -1151,7 +1325,7 @@ func _draw() -> void:
 	_range.draw(self)
 	if draw_threats and _waves.has_ambushes():
 		_draw_ambush_fog()
-		_threats.draw(self, _waves.live_enemies, run.elapsed_time, field_rect.end.y, field_rect.position.x, field_rect.end.x)
+		_threats.draw(self, _waves.live_enemies, run.elapsed_time, field_rect.end.y, field_rect.position.x, field_rect.end.x, visual)
 		_draw_ambush_markers()
 	if _beam_visible:
 		var ramp := _beam_time / BEAM_RAMP_SECONDS
@@ -1182,9 +1356,30 @@ func _draw() -> void:
 
 
 	_draw_specials()
+	if run.lives > 0 and not _defeat_menu.visible:
+		if run.elapsed_time < _contact_until:
+			var at := _contact_position
+			match _contact_kind:
+				&"Life lost":
+					draw_arc(at, 24, 0.25, 2.85, 16, Color.WHITE, 2)
+					draw_arc(at, 24, 3.4, 6.0, 16, Color.WHITE, 2)
+				&"Reflected":
+					draw_polyline(PackedVector2Array([at + Vector2(-9, 5), at + Vector2(0, -6), at + Vector2(9, 5)]), Color.WHITE, 2)
+				&"Absorbed":
+					draw_arc(at, 12, 0, PI, 12, Color.WHITE, 2)
+		if not _clear_hint.is_empty():
+			var at: Vector2 = _clear_hint.position
+			var radius: float = _clear_hint.radius + 6
+			draw_arc(at, radius, 0, TAU, 24, Color.WHITE, 2)
 
 
 func _draw_specials() -> void:
+	var visual: Dictionary = get_node("/root/LocalProfile").profile.settings
+	var high: bool = visual.get("High contrast", false)
+	var extra := 2.0 if visual.get("Warning outlines", false) else 0.0
+	var mine_ink := Color.WHITE if high else Color.ORANGE
+	var hazard_ink := Color.WHITE if high else Color.ORANGE_RED
+	var broadside_ink := Color.WHITE if high else EnemyThreats.ROOK_COLOR
 	var bottom := field_rect.end.y
 	for enemy in _waves.live_enemies:
 		var lead := enemy.next_attack_at - run.elapsed_time
@@ -1199,28 +1394,28 @@ func _draw_specials() -> void:
 					draw_dashed_line(enemy.position, enemy.position.lerp(escort.position, progress), Color.AQUAMARINE, 3, 8)
 			EnemyDefinition.Behavior.MINE_LAYER:
 				var center := enemy.position + Vector2.DOWN * (enemy.radius + 22)
-				draw_arc(center, 18, 0, TAU, 24, Color.ORANGE, 2)
-				draw_line(enemy.position, center, Color.ORANGE, 2)
+				draw_arc(center, 18, 0, TAU, 24, mine_ink, 2 + extra)
+				draw_line(enemy.position, center, mine_ink, 2 + extra)
 			EnemyDefinition.Behavior.BROADSIDE:
 				if enemy.lane_locked:
 					var origin := enemy.lane_origin
 					var width := enemy.spawn.broadside_lanes[enemy.lane_index].y
 					draw_line(enemy.position, enemy.position.lerp(origin, 0.4 + 0.6 * progress), EnemyThreats.ROOK_COLOR, 6)
-					draw_rect(Rect2(origin - Vector2(width/2, 0), Vector2(width, bottom-origin.y)), EnemyThreats.ROOK_COLOR, false, 2)
+					draw_rect(Rect2(origin - Vector2(width/2, 0), Vector2(width, bottom-origin.y)), broadside_ink, false, 2 + extra)
 	for mine in _waves.mines:
 		var half_width := mine.spawn.mine_width / 2
 		for side: float in [-1, 1]:
 			var edge := mine.origin + Vector2(side * half_width, 0)
-			draw_line(edge, edge + Vector2(-side * 8, 0), Color.ORANGE, 3)
-			draw_line(edge, edge + Vector2(0, 12), Color.ORANGE, 3)
+			draw_line(edge, edge + Vector2(-side * 8, 0), mine_ink, 3 + extra)
+			draw_line(edge, edge + Vector2(0, 12), mine_ink, 3 + extra)
 			if mine.active:
-				draw_dashed_line(edge, Vector2(edge.x, bottom), Color.ORANGE_RED, 4, 9)
+				draw_dashed_line(edge, Vector2(edge.x, bottom), hazard_ink, 4 + extra, 9)
 		if mine.active:
 			draw_rect(Rect2(mine.origin - Vector2(half_width, 0), Vector2(half_width * 2, bottom-mine.origin.y)), Color(1, 0.3, 0.1, 0.24))
 		else:
 			draw_circle(mine.origin, 12, Color.DARK_ORANGE)
 			var fraction := clampf((mine.active_at - run.elapsed_time) / mine.spawn.mine_fuse, 0, 1)
-			draw_arc(mine.origin, 16, -PI/2, -PI/2 + TAU * fraction, 32, Color.WHITE, 2)
+			draw_arc(mine.origin, 16, -PI/2, -PI/2 + TAU * fraction, 32, Color.WHITE, 2 + extra)
 
 
 func _draw_ambush_fog() -> void:

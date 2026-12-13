@@ -113,7 +113,9 @@ func mine_layer() -> void:
 		var mine = waves.mines[0]
 		if scenario == "contact":
 			await capture("fuse")
+		check(waves.visible_clear_hint().is_empty(), "Enemy and mine are both blockers")
 		waves.damage(waves.live_enemies[0], 100)
+		check(waves.visible_clear_hint().get("kind") == &"arming_mine", "Last arming mine hint")
 		var lives: int = scene.run.lives
 		if scenario == "escape":
 			Input.action_press(scene._ship.STEER_RIGHT)
@@ -132,6 +134,7 @@ func mine_layer() -> void:
 			check(waves.mines.is_empty() and waves.wave_index == 1, "Last step defuse")
 			check(scene.run.score == scene.run.ENEMY_KILL_POINTS + scene.run.WAVE_CLEAR_POINTS, "Defuse awarded score")
 		else:
+			check(waves.visible_clear_hint().get("kind") == &"active_mine", "Active mine hint is wait/avoid")
 			check(mine.active and (scene.run.lives == lives-1 if scenario == "contact" else scene.run.lives == lives), "Live lane contact or escape")
 			if scenario == "contact":
 				await capture("active")

@@ -425,19 +425,8 @@ func resolve_clear(terminal_destroyed := false) -> void:
 	if not pending_pairs.is_empty() or _next_spawn < _spawns.size() or not live_enemies.is_empty() or not mines.is_empty():
 		return
 
-	var wave := _encounter.waves[wave_index]
-	for event in wave.curves:
-		var activation := activations.get(event.attack_id) as Activation
-		if activation != null and activation.resolved and not activation.committed:
-			continue
-		if not _due(_wave_started_at + event.warning_at + event.lead + GravityCurve.DURATION):
-			return
-	for rail in wave.rails:
-		var activation := activations.get(rail.attack_id) as Activation
-		if activation != null and activation.resolved and not activation.committed:
-			continue
-		if not _due(_wave_started_at + rail.ends_at()):
-			return
+	if _pending_authored_hazard():
+		return
 	var cleared_index := wave_index
 	var cleared_wave := _encounter.waves[cleared_index]
 	wave_index += 1
@@ -447,6 +436,39 @@ func resolve_clear(terminal_destroyed := false) -> void:
 	if not cleared_wave.clear_reward_id.is_empty():
 		_award_reward(cleared_wave.clear_reward_id, cleared_wave.clear_reward_position)
 	wave_changed.emit(wave_index, _encounter.waves.size())
+
+
+# Single source of truth for both clear and the presentation-only hint.
+func _pending_authored_hazard() -> bool:
+	var wave := _encounter.waves[wave_index]
+	for event in wave.curves:
+		var activation := activations.get(event.attack_id) as Activation
+		if activation != null and activation.resolved and not activation.committed:
+			continue
+		if not _due(_wave_started_at + event.warning_at + event.lead + GravityCurve.DURATION):
+			return true
+	for rail in wave.rails:
+		var activation := activations.get(rail.attack_id) as Activation
+		if activation != null and activation.resolved and not activation.committed:
+			continue
+		if not _due(_wave_started_at + rail.ends_at()):
+			return true
+	return false
+
+
+func visible_clear_hint() -> Dictionary:
+	if not validation_errors.is_empty() or wave_index >= _encounter.waves.size() or terminal_scene() != null:
+		return {}
+	if not pending_pairs.is_empty() or _next_spawn < _spawns.size() or _pending_authored_hazard():
+		return {}
+	if live_enemies.size() == 1 and mines.is_empty():
+		var carrier := live_enemies[0]
+		if carrier.required and carrier.visibility >= 1.0:
+			return {"kind": &"carrier", "position": carrier.position, "radius": carrier.radius}
+	if live_enemies.is_empty() and mines.size() == 1:
+		var mine := mines[0]
+		return {"kind": &"active_mine" if mine.active else &"arming_mine", "position": mine.origin, "radius": Mine.RADIUS}
+	return {}
 
 
 func _begin_wave() -> void:

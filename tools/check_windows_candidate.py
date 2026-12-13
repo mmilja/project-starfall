@@ -192,6 +192,23 @@ def verify(archive: Path, commit: str) -> None:
                     launch(pilot, "--script", str(driver.with_name(pilot + ".gd")), scripted=True)
                 launch("m04-field-options-retry", "--resolution", "540x720", "--script",
                        str(driver.with_name("m04_field_choice_smoke.gd")), scripted=True, native=True)
+            # M05a accessibility, actual outcome feedback and matching overlap captures.
+            if commit not in ("232513aefea78fbe0d31e399c8f9fc50d604fb24",
+                              "1e03ce9b2d6e88ed14586fb846d28e3bc4a25c10",
+                              "21d04ff5dddde3dd4426fbfb4d6dbfcedebd389e",
+                              "d4a8bebbc21912d4db7e768da930eef6e6b8f503",
+                              "8fd3a5c50b43ad881e80cb9a7220ef80e88e577c"):
+                for pilot in ("m05a_accessibility_smoke", "m05a_salvage_smoke"):
+                    launch(pilot, "--resolution", "540x720", "--script",
+                           str(driver.with_name(pilot + ".gd")), "--", "--capture",
+                           scripted=True, native=True, timeout_seconds=90)
+                if os.environ.get("STARFALL_M05A_CAPTURES"):
+                    captures = Path(os.environ["STARFALL_M05A_CAPTURES"])
+                    captures.mkdir(parents=True, exist_ok=True)
+                    for name in ("preview", "classic", "wide", "overlap-classic-standard",
+                                 "overlap-classic-low", "overlap-wide-standard", "overlap-wide-low",
+                                 "salvage-0", "salvage-1", "salvage-2", "salvage-pending"):
+                        shutil.copyfile(profile / f"m05a-{name}.png", captures / f"m05a-{name}.png")
             if os.environ.get("STARFALL_L04_CAPTURES"):
                 captures = Path(os.environ["STARFALL_L04_CAPTURES"])
                 captures.mkdir(parents=True, exist_ok=True)
