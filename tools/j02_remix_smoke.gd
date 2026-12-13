@@ -4,9 +4,13 @@ func verify() -> void:
 	root.size = Vector2i(720, 960)
 	var store := root.get_node("LocalProfile")
 	var ctx := root.get_node("LaunchContext")
-	store.save_path = "user://j02-remixes.save"
+	var chain := "--l04-chain" in OS.get_cmdline_user_args()
+	store.save_path = "user://i02-remix-test.save" if chain else "user://j02-remixes.save"
 	if "--reopen" in OS.get_cmdline_user_args():
 		check(store.load_profile() == OK, "Cold reopen of banked victories")
+		if chain:
+			check(store.profile.completed_objectives.size() == 4 and store.profile.remix_records.size() == 4, "Four actual objectives survive restart")
+			check(store.has_livery(store.profile, "mastery_triad") and not store.has_livery(store.profile, "mastery_sixfold"), "Third objective unlock survives restart")
 		for module in ["sweep_disc", "vector_lens", "induction_coil", "flux_regulator"]:
 			check(store.profile.owned_modules.count(module) == 1, "Cold reward " + module)
 		change_scene_to_file(ctx.TITLE)
@@ -15,25 +19,36 @@ func verify() -> void:
 		await scene_changed
 		for source: String in ["dead_colony", "event_horizon"]:
 			current_scene.options.get_node(store.catalog.sectors[source].display_name.to_pascal_case()).pressed.emit()
-			check(current_scene.options.get_node("Briefing").text.contains("Personal best   1200"), "Original best on reopen")
+			var expected := 123456 if chain else 1200
+			check(current_scene.options.get_node("Briefing").text.contains("Personal best   %d" % expected), "Original best on reopen")
 			current_scene.options.get_node("ChooseRemix").pressed.emit()
 			var best: int = store.profile.remix_records[source + "_remix"].best_score
 			var briefing: String = current_scene.options.get_node("Briefing").text
 			check(best > 0 and briefing.contains("Completed") and briefing.contains("Personal best   %d" % best), "Remix best on reopen")
 		quit(int(failures > 0))
 		return
-	store.profile = store.fresh_profile()
+	if chain:
+		check(store.load_profile() == OK and store.profile.completed_objectives.size() == 2, "Open actual banked Phase I objective profile")
+		check(store.profile.sector_records.size() == 6 and store.profile.remix_records.size() == 2, "Preserve earlier originals and remixes")
+		var candidate: Dictionary = store.profile.duplicate(true)
+		candidate.equipment = store.STARTERS.duplicate()
+		check(store.save_profile(candidate) == OK, "Starter gear without changing preset/ownership")
+	else:
+		store.profile = store.fresh_profile()
+	var chain_start: Dictionary = store.profile.duplicate(true)
 	var empty: Dictionary[StringName, String] = {}
 	for source: String in ["dead_colony", "event_horizon"]:
 		var id := source + "_remix"
-		check(not ctx.available(id), "Original clear required")
+		check(ctx.available(id) == chain, "Original clear prerequisite")
 		change_scene_to_file(ProjectSettings.get_setting("application/run/main_scene"))
 		await scene_changed
 		current_scene.options.get_node("CombatRun").pressed.emit()
 		await scene_changed
 		current_scene.options.get_node(store.catalog.sectors[source].display_name.to_pascal_case()).pressed.emit()
-		check(not current_scene.options.has_node("ChooseRemix"), "Uncleared original hides remix")
-		if source == "event_horizon":
+		check(current_scene.options.has_node("ChooseRemix") == chain, "Original clear gates remix")
+		if chain:
+			pass # Earlier migrated profile already cleared originals.
+		elif source == "event_horizon":
 			check(store.bank_victory(source, empty, 1200) == OK, "Bank original")
 		else:
 			var legacy: Dictionary = store.profile.duplicate(true)
@@ -86,6 +101,8 @@ func verify() -> void:
 				check(boss.survivors.is_empty() if missed else boss.survivors.has(part), "Original boss salvage outcome")
 				var carrier: String = store.catalog.sectors[id].carrier
 				check(scene.run.pending_unlocks.has(carrier), "Marked carrier in pending rewards")
+				var prior: Dictionary = store.profile.duplicate(true)
+				var earns_triad: bool = chain and prior.completed_objectives.size() == 2 and scene.completed_objective() == objective
 				var path: String = store.save_path
 				if not mouse and not alternate:
 					store.save_path += "/missing"
@@ -93,11 +110,15 @@ func verify() -> void:
 					boss.confirm_salvage(part)
 				if not mouse and not alternate:
 					check(scene.get_node("%SaveRetry").visible and carrier not in store.profile.owned_modules, "Failed write leaves recovery pending")
+					if earns_triad:
+						check(store.profile == prior and not store.has_livery(store.profile, "mastery_triad") and "Pending livery: Mastery Triad" in scene._final_score.text, "Third objective and livery pending together")
 					store.save_path = path
 					scene.run.pending_unlocks.clear()
 					scene.get_node("%SaveRetry").pressed.emit()
 				check(store.profile.owned_modules.count(carrier) == 1, "Carrier banked once")
 				check(scene._victory_saved and store.load_profile() == OK, "Victory banked")
+				if earns_triad:
+					check(store.has_livery(store.profile, "mastery_triad") and "Unlocked livery: Mastery Triad" in scene._final_score.text, "Third actual objective unlocks Triad after bank")
 				var expected_count := int(source == "dead_colony" or alternate or mouse)
 				check(store.profile.completed_objectives.count(objective) == expected_count, "Unique completion alongside ordinary victory")
 				var reward := "induction_coil" if part == 2 else "flux_regulator"
@@ -113,6 +134,11 @@ func verify() -> void:
 					check(scene.run.score < high, "Lower scoring final replay")
 				scene.get_node("%RetryButton").pressed.emit()
 				check(scene.sector_id == id and scene.run.elapsed_time == 0, "Retry route context")
+	if chain:
+		check(store.profile.sector_records == chain_start.sector_records and store.profile.remix_records.size() == 4 and store.profile.completed_objectives.size() == 4, "Four independent actual objective records")
+		for id in chain_start.remix_records:
+			check(store.profile.remix_records[id] == chain_start.remix_records[id], "Earlier remix best retained " + id)
+		check(store.profile.preset_slots == chain_start.preset_slots, "Prior preset preserved")
 	current_scene.queue_free()
 	await process_frame
 	var until := Time.get_ticks_msec() + 400

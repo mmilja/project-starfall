@@ -12,10 +12,12 @@ from pathlib import Path
 GODOT_VERSION = "4.7.2"
 GODOT_SOURCE = f"https://raw.githubusercontent.com/godotengine/godot/{GODOT_VERSION}-stable"
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
-PLAYTEST_README = r"""Project Starfall | K05 Phase K Windows x64 candidate
+PLAYTEST_README = r"""Project Starfall | L04 Phase L Windows x64 candidate
 
 Extract all files together, then open ProjectStarfall.exe. Choose Combat run to
 launch, Hangar to equip modules, or Settings to remap controls and adjust effects.
+A banked original clear opens its remix. Choose an ordinary launch or optional
+mastery objective on the remix briefing. Missed goals never prevent normal victory.
 Steer with horizontal mouse movement, A/D or arrow keys. Fire with left click or
 Space, launch a missile with middle click or X, and shield with right click or
 Shift. Press Esc to pause. Build.txt identifies the source and engine version.
@@ -41,17 +43,17 @@ def package(godot: str, output_dir: Path) -> Path:
             check=True,
         )
         pack = executable.with_suffix(".pck")
-        archive = staging / f"ProjectStarfall-K05-{commit}-Windows-x86_64.zip"
+        archive = staging / f"ProjectStarfall-L04-{commit}-Windows-x86_64.zip"
         with zipfile.ZipFile(archive, "w", zipfile.ZIP_DEFLATED) as zipped:
             zipped.write(executable, executable.name)
             zipped.write(pack, pack.name)
             zipped.writestr("Readme.txt", PLAYTEST_README)
-            zipped.writestr("Build.txt", f"{commit}\nK05\nGodot {version}\nWindows x86_64 release\n")
-            zipped.write(PROJECT_ROOT / "docs/prototype/K05/Run-sheet.md", "Run-sheet.md")
+            zipped.writestr("Build.txt", f"{commit}\nL04\nGodot {version}\nWindows x86_64 release\n")
+            zipped.write(PROJECT_ROOT / "docs/prototype/L04/Run-sheet.md", "Run-sheet.md")
             zipped.write(PROJECT_ROOT / "docs/prototype/Phase-F-run-sheet.md", "Phase-F-run-sheet.md")
             zipped.write(PROJECT_ROOT / "docs/prototype/Phase-E-run-sheet.md", "Phase-E-run-sheet.md")
             for name in ("Credits.txt", "Release-notes.txt", "Performance.md"):
-                zipped.write(PROJECT_ROOT / "docs/prototype/K05" / name, name)
+                zipped.write(PROJECT_ROOT / "docs/prototype/L04" / name, name)
             for source, name in [("LICENSE.txt", "Godot-LICENSE.txt"), ("COPYRIGHT.txt", "Godot-COPYRIGHT.txt")]:
                 with urllib.request.urlopen(f"{GODOT_SOURCE}/{source}", timeout=30) as response:
                     zipped.writestr(name, response.read())

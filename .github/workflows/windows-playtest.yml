@@ -9,6 +9,7 @@ on:
       - 'docs/prototype/H04/**'
       - 'docs/prototype/J05/**'
       - 'docs/prototype/K05/**'
+      - 'docs/prototype/L04/**'
       - 'docs/prototype/I05/**'
       - 'docs/prototype/H05/**'
       - 'tools/campaign_smoke.gd'
@@ -99,10 +100,18 @@ jobs:
       - name: Verify the extracted candidate through title, settings and sortie
         shell: pwsh
         run: |
+          $env:STARFALL_L04_CAPTURES = Join-Path $env:RUNNER_TEMP "l04-extracted-captures"
           $commit = git rev-parse HEAD
-          python tools/check_windows_candidate.py "builds/ProjectStarfall-K05-$commit-Windows-x86_64.zip" $commit
+          python tools/check_windows_candidate.py "builds/ProjectStarfall-L04-$commit-Windows-x86_64.zip" $commit
           if ($LASTEXITCODE -ne 0) { throw "Exported candidate verification failed" }
-          Get-Content "builds/ProjectStarfall-K05-$commit-Windows-x86_64.zip.sha256" >> $env:GITHUB_STEP_SUMMARY
+          Get-Content "builds/ProjectStarfall-L04-$commit-Windows-x86_64.zip.sha256" >> $env:GITHUB_STEP_SUMMARY
+
+      - name: Upload exact-build mastery appearance captures
+        uses: actions/upload-artifact@v4
+        with:
+          name: L04-extracted-mastery-${{ github.event.pull_request.head.sha || github.sha }}
+          path: ${{ runner.temp }}/l04-extracted-captures/*.png
+          if-no-files-found: error
 
       - name: Download pinned H05 acceptance candidate
         if: github.head_ref == 'h05-candidate-handoff'
@@ -525,10 +534,10 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: ProjectStarfall-K05-${{ github.event.pull_request.head.sha || github.sha }}-Windows-x86_64
+          name: ProjectStarfall-L04-${{ github.event.pull_request.head.sha || github.sha }}-Windows-x86_64
           path: |
-            builds/ProjectStarfall-K05-${{ github.event.pull_request.head.sha || github.sha }}-Windows-x86_64.zip
-            builds/ProjectStarfall-K05-${{ github.event.pull_request.head.sha || github.sha }}-Windows-x86_64.zip.sha256
+            builds/ProjectStarfall-L04-${{ github.event.pull_request.head.sha || github.sha }}-Windows-x86_64.zip
+            builds/ProjectStarfall-L04-${{ github.event.pull_request.head.sha || github.sha }}-Windows-x86_64.zip.sha256
           if-no-files-found: error
 
       - name: Fly and capture internal Event Horizon on Windows
