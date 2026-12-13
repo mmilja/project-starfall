@@ -167,6 +167,8 @@ func field_name() -> String:
 var _old_canvas_size := Vector2i.ZERO
 var _field_camera: Camera2D
 @export var fixture_results := false
+@export var internal_route_label := ""
+@export var internal_backdrop: Texture2D
 @export var encounter: Encounter = SectorCatalog.ORBITAL.encounter
 @export var fixture_hazards := false
 @export var preserve_curved_fixture := false
@@ -307,6 +309,9 @@ func _ready() -> void:
 	if sector_id in [SectorCatalog.ARMADA.id, SectorCatalog.ARMADA_REMIX.id]:
 		$Backdrop/Planet.texture = preload("res://art/final_armada/fleet.svg")
 		$Backdrop/Planet.modulate = Color.WHITE
+	if fixture_results and internal_backdrop != null:
+		$Backdrop/Planet.texture = internal_backdrop
+		$Backdrop/Planet.modulate = Color.WHITE
 	$Backdrop/Planet.add_to_group("sortie_scenery")
 	for node in get_tree().get_nodes_in_group("sortie_scenery"):
 		_scenery_base[node] = node.modulate
@@ -316,7 +321,7 @@ func _ready() -> void:
 	_waves.objective_fact.connect(_record_objective)
 	_waves.curve_launched.connect(_launch_curve)
 	_range = WeaponRange.new(run, _waves)
-	%RouteName.text = get_node("/root/LocalProfile").catalog.sectors[sector_id].display_name
+	%RouteName.text = internal_route_label if fixture_results and not internal_route_label.is_empty() else get_node("/root/LocalProfile").catalog.sectors[sector_id].display_name
 	%WideField.visible = field_rect == CombatField.WIDE
 	if not _waves.validation_errors.is_empty():
 		for error in _waves.validation_errors:
@@ -533,7 +538,7 @@ func _physics_process(delta: float) -> void:
 		var left := minf(ship_position.x, _previous_ship_position.x) - Vanguard.CONTACT_RADIUS
 		var right := maxf(ship_position.x, _previous_ship_position.x) + Vanguard.CONTACT_RADIUS
 		if left <= rail.right and right >= rail.left:
-			run.try_take_hit(false, &"Rail")
+			run.try_take_hit(false, &"Debris passage" if rail.debris_passage else &"Rail")
 	var previous_contacts := 0
 	if _terminal != null:
 		previous_contacts = _terminal.contacts
