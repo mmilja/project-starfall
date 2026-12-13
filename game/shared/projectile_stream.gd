@@ -6,6 +6,15 @@ class Shot:
 	var direction: Vector2
 	var split_remaining := -1.0
 	var split_angle := 0.0
+	# Optional immutable-at-launch game profile. Legacy streams still use
+	# advance() and their original fixed travel/callback.
+	var profile_speed := 0.0
+	var profile_payload := 1
+	var profile_range := 0.0
+	var profile_pierces := 0
+	var pierced_serials: Array[int] = []
+	var launch_tier := 0
+
 
 	func _init(origin: Vector2, heading: Vector2) -> void:
 		position = origin
@@ -39,3 +48,49 @@ static func advance(shots: Array[Shot], travel: float, bounds: Rect2, hit_test: 
 
 static func _stopped(start: Vector2, end: Vector2, bounds: Rect2, hit_test: Callable) -> bool:
 	return (hit_test.is_valid() and hit_test.call(start, end)) or not bounds.has_point(end)
+
+## Internal variable-speed stream: range, payload and pierce budget travel
+## with each shot. A split inherits its parent's remaining range and
+## contact history, but does not split again.
+static func advance_profiled(shots: Array[Shot], delta: float, bounds: Rect2, hit_test: Callable) -> void:
+	for index in range(shots.size()-1,-1,-1):
+		var shot := shots[index]
+		var travel := minf(shot.profile_speed * delta, shot.profile_range)
+		if travel <= 0.0:
+			shots.remove_at(index)
+			continue
+		if shot.split_remaining >= 0.0 and travel >= shot.split_remaining:
+			var fork := shot.position + shot.direction * shot.split_remaining
+			shots.remove_at(index)
+			if _profile_stopped(shot, shot.position, fork, bounds, hit_test):
+				continue
+			var residual := travel - shot.split_remaining
+			var range_left := shot.profile_range - shot.split_remaining
+			for angle: float in [-shot.split_angle,shot.split_angle]:
+				var child := Shot.new(fork,shot.direction.rotated(angle))
+				child.profile_speed = shot.profile_speed
+				child.profile_payload = shot.profile_payload
+				child.profile_range = range_left - residual
+				child.profile_pierces = shot.profile_pierces
+				child.pierced_serials.assign(shot.pierced_serials)
+				child.launch_tier = shot.launch_tier
+				var end := fork + child.direction * residual
+				if (end != fork and _profile_stopped(child,fork,end,bounds,hit_test)) or child.profile_range <= 0.0:
+					continue
+				child.position = end
+				shots.append(child)
+			continue
+		if shot.split_remaining >= 0.0:
+			shot.split_remaining -= travel
+		var end := shot.position + shot.direction * travel
+		if _profile_stopped(shot,shot.position,end,bounds,hit_test):
+			shots.remove_at(index)
+		else:
+			shot.position = end
+			shot.profile_range -= travel
+			if shot.profile_range <= 0.0:
+				shots.remove_at(index)
+
+
+static func _profile_stopped(shot: Shot, start: Vector2, end: Vector2, bounds: Rect2, hit_test: Callable) -> bool:
+	return (hit_test.is_valid() and hit_test.call(shot,start,end)) or not bounds.has_point(end)

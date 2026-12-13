@@ -245,6 +245,7 @@ var _field_camera: Camera2D
 @export var preserve_curved_fixture := false
 ## Internal GF04 comparison only; no public launch config or saved state.
 @export var protected_floor_grants: Dictionary[StringName, int] = {}
+@export var deep_weapon_pilot := false
 
 @onready var _ship: Vanguard = %Vanguard
 @onready var _muzzle: Marker2D = %Vanguard/Muzzle
@@ -577,6 +578,8 @@ func retry() -> void:
 	_shield.trial_rule = _trial_snapshot.get("rule", Trials.CURRENT)
 	_shield.equip(gear.utility)
 	_cannon.module_id = gear.primary
+	_cannon.deep_profile_enabled = deep_weapon_pilot and fixture_results and _trial_snapshot.is_empty() and sector_id == &"orbital_defense" and encounter.id == &"orbital_defense" and _cannon.DeepProfiles.supported(gear.primary)
+	run.primary_tier_cap = _cannon.DeepProfiles.MAX_TIER if _cannon.deep_profile_enabled else RunState.MAX_PRIMARY_TIER
 	_secondary = gear.secondary
 	run.missile_capacity = 1 if _secondary in ["rail_capacitor", "warden_missile_rack", "interceptor_pod", "sweep_disc"] else RunState.MAX_MISSILE_CHARGES
 	run.reset()
@@ -676,7 +679,7 @@ func _physics_process(delta: float) -> void:
 	if _cannon.module_id == "threadbeam":
 		_advance_beam(delta, muzzle, bounds)
 	else:
-		_cannon.advance(delta, muzzle, bounds, _range.hit_target.bind(_cannon.damage, _terminal, true), run.primary_tier)
+		_cannon.advance(delta, muzzle, bounds, _range.hit_target.bind(_cannon.damage, _terminal, true), run.primary_tier, _range.hit_profiled.bind(_terminal) if _cannon.deep_profile_enabled else Callable())
 	if _intercept_requested:
 		_intercept_requested = false
 		if run.try_spend_missile():
@@ -1286,16 +1289,18 @@ func _floor_pilot_enabled() -> bool:
 
 
 func _show_loadout() -> void:
-	_fittings.fit(_launch_style, _visual_gear, run.primary_tier, _launch_choices)
+	_fittings.fit(_launch_style, _visual_gear, mini(run.primary_tier,RunState.MAX_PRIMARY_TIER), _launch_choices)
 	if _cannon.module_id == "crossline_cannon":
 		_fittings.set_crossline_side(_cannon.next_side)
 	_loadout_label.text = "%s sortie tier %d / %d    %s %d / %d\nShield %d%%    Score %d" % [
 		"Pulse" if _cannon.module_id == "pulse_cannon" else _cannon.module_id.capitalize(),
-		run.primary_tier, RunState.MAX_PRIMARY_TIER,
+		run.primary_tier, run.primary_tier_cap,
 		"Missiles" if _secondary == "missile_burst" else _secondary.capitalize(),
 		run.missile_charges, run.missile_capacity,
 		roundi(100 * run.shield_energy / run.shield_capacity), run.score,
 	]
+	if _cannon.deep_profile_enabled:
+		_loadout_label.text += "\n" + _cannon.DeepProfiles.feature_label(_cannon.module_id,run.primary_tier)
 	if _floor_pilot_enabled():
 		_loadout_label.text += "\nProtected tier %d" % run.protected_floor
 	_recovery_label.visible = not run.pending_unlocks.is_empty()

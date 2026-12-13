@@ -1,0 +1,11 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="PackedScene" path="res://combat/sortie.tscn" id="1_sortie"]
+[ext_resource type="Resource" path="res://combat/encounters/opening_waves.tres" id="2_encounter"]
+
+[node name="WeaponProfilesFixture" instance=ExtResource("1_sortie")]
+encounter = ExtResource("2_encounter")
+sector_id = &"orbital_defense"
+fixture_results = true
+internal_route_label = "Weapon tier pilot"
+deep_weapon_pilot = true
