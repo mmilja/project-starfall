@@ -11,6 +11,7 @@ on:
       - 'docs/prototype/K05/**'
       - 'docs/prototype/L04/**'
       - 'docs/prototype/M06/**'
+      - 'docs/prototype/N05/**'
       - 'docs/prototype/I05/**'
       - 'docs/prototype/H05/**'
       - 'tools/campaign_smoke.gd'
@@ -41,6 +42,7 @@ on:
       - 'tools/n02_belt_route_smoke.gd'
       - 'tools/n03_breaker_rig_smoke.gd'
       - 'tools/n04_anchor_shot_smoke.gd'
+      - 'tools/n05_public_belt_smoke.gd'
       - 'tools/orbital_presentation_smoke.gd'
       - 'tools/dead_colony_smoke.gd'
       - 'tools/ambush_smoke.gd'
@@ -123,10 +125,11 @@ jobs:
           $env:STARFALL_N02_CAPTURES = Join-Path $env:RUNNER_TEMP "n02-belt-captures"
           $env:STARFALL_N03_CAPTURES = Join-Path $env:RUNNER_TEMP "n03-breaker-captures"
           $env:STARFALL_N04_CAPTURES = Join-Path $env:RUNNER_TEMP "n04-anchor-captures"
+          $env:STARFALL_N05_CAPTURES = Join-Path $env:RUNNER_TEMP "n05-belt-public-captures"
           $commit = git rev-parse HEAD
-          python tools/check_windows_candidate.py "builds/ProjectStarfall-M06-$commit-Windows-x86_64.zip" $commit
+          python tools/check_windows_candidate.py "builds/ProjectStarfall-N05-$commit-Windows-x86_64.zip" $commit
           if ($LASTEXITCODE -ne 0) { throw "Exported candidate verification failed" }
-          Get-Content "builds/ProjectStarfall-M06-$commit-Windows-x86_64.zip.sha256" >> $env:GITHUB_STEP_SUMMARY
+          Get-Content "builds/ProjectStarfall-N05-$commit-Windows-x86_64.zip.sha256" >> $env:GITHUB_STEP_SUMMARY
 
       - name: Upload exact-build mastery appearance captures
         uses: actions/upload-artifact@v4
@@ -189,6 +192,13 @@ jobs:
         with:
           name: N04-extracted-anchor-shot-${{ github.event.pull_request.head.sha || github.sha }}
           path: ${{ runner.temp }}/n04-anchor-captures/*.png
+          if-no-files-found: error
+
+      - name: Upload exact-build public Derelict Belt route captures
+        uses: actions/upload-artifact@v4
+        with:
+          name: N05-extracted-public-belt-${{ github.event.pull_request.head.sha || github.sha }}
+          path: ${{ runner.temp }}/n05-belt-public-captures/*.png
           if-no-files-found: error
 
       - name: Download pinned H05 acceptance candidate
@@ -612,10 +622,10 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: ProjectStarfall-M06-${{ github.event.pull_request.head.sha || github.sha }}-Windows-x86_64
+          name: ProjectStarfall-N05-${{ github.event.pull_request.head.sha || github.sha }}-Windows-x86_64
           path: |
-            builds/ProjectStarfall-M06-${{ github.event.pull_request.head.sha || github.sha }}-Windows-x86_64.zip
-            builds/ProjectStarfall-M06-${{ github.event.pull_request.head.sha || github.sha }}-Windows-x86_64.zip.sha256
+            builds/ProjectStarfall-N05-${{ github.event.pull_request.head.sha || github.sha }}-Windows-x86_64.zip
+            builds/ProjectStarfall-N05-${{ github.event.pull_request.head.sha || github.sha }}-Windows-x86_64.zip.sha256
           if-no-files-found: error
 
       - name: Fly and capture internal Event Horizon on Windows

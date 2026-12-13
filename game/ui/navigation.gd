@@ -171,6 +171,10 @@ func _sector_menu() -> void:
 		var gear: Dictionary = store.resolved_equipment(store.profile)
 		var state := "fitted" if gear.utility == "engine_accelerator" else "available in Hangar"
 		briefing.text += "\nEngine Accelerator (%s, optional utility):\n%s\nSteer into the gap to avoid the rail." % [state, store.Modules.ACCELERATOR_EFFECT]
+	if entry.id == store.catalog.DEAD_COLONY.id:
+		briefing.text += "\nOptional Derelict Belt: " + ("available" if context.available(store.catalog.BELT.id) else "bank a Dead Colony victory to open.")
+	if entry.id == store.catalog.BELT.id:
+		briefing.text += "\nAnchor Shot • " + ("Owned" if "anchor_shot" in store.profile.owned_modules else "Preserve and confirm the winch") + "\nBelt Salvager livery • " + ("Owned" if store.has_livery(store.profile, store.BELT_LIVERY) else "First banked clear")
 	# Preserve the existing L03 original Dead Colony optional Accelerator line.
 	var access := get_node("/root/Access")
 	briefing.text += "\nFire: %s · Secondary: %s\nShield: %s" % [
@@ -201,7 +205,7 @@ func _sector_menu() -> void:
 			else:
 				briefing.text += "\nRemix opens with a banked original clear."
 	for id: String in store.catalog.sectors:
-		if id != source and not store.catalog.is_remix(id) and not store.catalog.sectors[id].get("internal_only", false):
+		if id != source and not store.catalog.is_remix(id) and not store.catalog.sectors[id].get("internal_only", false) and (id != store.catalog.BELT.id or context.available(id)):
 			_button(store.catalog.sectors[id].display_name, _select_sector.bind(id))
 	if not available:
 		briefing.text += "\nClear %s to unlock." % store.catalog.sectors[entry.prerequisites[0]].display_name

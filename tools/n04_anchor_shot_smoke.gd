@@ -14,7 +14,7 @@ func verify() -> void:
 	seed.sector_records = {"orbital_defense": {"best_score": 321}, "dead_colony": {"best_score": 456}}
 	seed.settings = {"Music": 0, "Effects": 0, "Warning Signals": 0}
 	check(store.save_profile(seed) == OK, "First original records")
-	check(not root.get_node("LaunchContext").available(Sectors.BELT.id), "N04 route remains internal")
+	check(root.get_node("LaunchContext").available(Sectors.BELT.id), "N05 now exposes banked prerequisite")
 	check(not store.has_livery(seed, store.BELT_LIVERY) and not store.available_appearance(seed, store.STANDARD_STYLE, {"livery": store.BELT_LIVERY}).has("livery"), "Unbanked livery cannot be fitted")
 	check(store.pending_liveries(Sectors.BELT.id, "") == [store.BELT_LIVERY], "First clear livery pending")
 	await hangar(false)
@@ -213,7 +213,7 @@ func bank_run(field: Rect2, fail_first: bool) -> void:
 		store.save_path = path
 		scene.get_node("%SaveRetry").pressed.emit()
 	check(scene._victory_saved and scene._final_score.text.contains("Derelict Belt") and store.profile.owned_modules.count("anchor_shot") == 1 and store.has_livery(store.profile, store.BELT_LIVERY), "Normal bank transaction publishes reward and route best")
-	check(not scene.get_node("%NextSector").visible and not root.get_node("LaunchContext").available(Sectors.BELT.id), "Internal optional mission cannot unlock next campaign or public launch")
+	check(not scene.get_node("%NextSector").visible and root.get_node("LaunchContext").available(Sectors.BELT.id), "Optional mission cannot unlock next campaign")
 	check(("Unlocked livery" in scene._final_score.text) == fail_first, "First-clear livery awarded once")
 	check(("Already owned" in scene._final_score.text) != fail_first, "Recovered module is not duplicated on replay")
 

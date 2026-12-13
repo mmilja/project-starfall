@@ -110,7 +110,7 @@ const BELT := {
 	"briefing": "Cross the debris gap, recognise the jammer’s physical tell, and escape the tether. Spare Breaker Rig’s winch to recover Anchor Shot.",
 	"encounter": preload("res://combat/encounters/derelict_belt.tres"),
 	"prerequisites": [DEAD_COLONY.id],
-	"internal_only": true,
+	"internal_only": false,
 }
 
 

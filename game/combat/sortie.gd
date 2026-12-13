@@ -311,6 +311,9 @@ func _ready() -> void:
 	if sector_id in [SectorCatalog.ARMADA.id, SectorCatalog.ARMADA_REMIX.id]:
 		$Backdrop/Planet.texture = preload("res://art/final_armada/fleet.svg")
 		$Backdrop/Planet.modulate = Color.WHITE
+	if sector_id == SectorCatalog.BELT.id:
+		$Backdrop/Planet.texture = preload("res://art/derelict_belt/belt.svg")
+		$Backdrop/Planet.modulate = Color.WHITE
 	if internal_backdrop != null and (fixture_results or sector_id == SectorCatalog.BELT.id):
 		$Backdrop/Planet.texture = internal_backdrop
 		$Backdrop/Planet.modulate = Color.WHITE
@@ -723,13 +726,16 @@ func _show_victory() -> void:
 	var store := get_node("/root/LocalProfile")
 	if _victory_snapshot.is_empty():
 		var emitter_destroyed := false
+		var winch_destroyed := false
 		for part: int in _terminal.salvage_ids():
 			if _terminal.salvage_ids()[part] == &"flare_cannon" and part < _terminal.final_hp.size():
 				emitter_destroyed = _terminal.final_hp[part] <= 0
+			if _terminal.salvage_ids()[part] == &"anchor_shot" and part < _terminal.final_hp.size():
+				winch_destroyed = _terminal.final_hp[part] <= 0
 		_victory_snapshot = {"first_clear": not store.profile.sector_records.has(sector_id), "route": sector_id, "field": field_name(), "objective": completed_objective(), "attempt": _objective_status(), "score": run.score, "rewards": run.pending_unlocks.duplicate(),
 				"lives_lost": run.lives_lost, "gear": _visual_gear.duplicate(), "reflected": _successful_reflect,
 				"salvage_id": String(_terminal.confirmed_id), "salvage_name": _terminal.confirmed_module,
-				"salvage_already_owned": String(_terminal.confirmed_id) in store.profile.owned_modules, "emitter_destroyed": emitter_destroyed}
+				"salvage_already_owned": String(_terminal.confirmed_id) in store.profile.owned_modules, "emitter_destroyed": emitter_destroyed, "winch_destroyed": winch_destroyed}
 	var names := []
 	var owned := []
 	for id in _victory_snapshot.rewards:
@@ -770,6 +776,8 @@ func _show_victory() -> void:
 		_final_score.text += "\nPlayfield: " + str(_victory_snapshot.field)
 	if _victory_snapshot.emitter_destroyed:
 		_final_score.text += "\nEmitter destroyed · no Flare Cannon recovery"
+	if _victory_snapshot.winch_destroyed:
+		_final_score.text += "\nWinch destroyed · no Anchor Shot recovery"
 	if is_instance_valid(_terminal.results):
 		_terminal.results.get_node("Title").text = %ResultTitle.text
 	if not owned.is_empty():
@@ -794,11 +802,15 @@ func _victory_title() -> String:
 			return "Victory — fixture recovery: " + str(_victory_snapshot.salvage_name)
 		return "Victory — no boss salvage (fixture)"
 	if not _victory_saved:
+		if _victory_snapshot.winch_destroyed:
+			return "Victory — save pending: winch destroyed"
 		if _victory_snapshot.emitter_destroyed:
 			return "Victory — save pending: emitter destroyed"
 		if not _victory_snapshot.salvage_id.is_empty():
 			return "Victory — pending: " + str(_victory_snapshot.salvage_name)
 		return "Victory — save pending (no boss salvage)"
+	if _victory_snapshot.winch_destroyed:
+		return "Victory — winch destroyed"
 	if _victory_snapshot.emitter_destroyed:
 		return "Victory — emitter destroyed"
 	if not _victory_snapshot.salvage_id.is_empty():
@@ -1116,7 +1128,7 @@ func _show_wave(index: int, total: int) -> void:
 	elif fixture_results and encounter.id == &"final_armada" and index == total:
 		$Warning.play()
 		_wave_label.text = "Warning: flagship inbound"
-	elif index < total and (sector_id in [SectorCatalog.HORIZON.id, SectorCatalog.HORIZON_REMIX.id, SectorCatalog.ORBITAL_REMIX.id, SectorCatalog.ARMADA_REMIX.id] or encounter.id == &"final_armada"):
+	elif index < total and (sector_id in [SectorCatalog.HORIZON.id, SectorCatalog.HORIZON_REMIX.id, SectorCatalog.ORBITAL_REMIX.id, SectorCatalog.ARMADA_REMIX.id, SectorCatalog.BELT.id] or encounter.id in [&"final_armada", &"derelict_belt"]):
 		_wave_label.text = "Wave %d / %d   %s" % [index + 1, total, String(encounter.waves[index].id).capitalize()]
 	elif index < total:
 		_wave_label.text = "Wave %d / %d" % [index + 1, total]
