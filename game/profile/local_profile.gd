@@ -1,6 +1,7 @@
 extends Node
 
 const PROFILE_PATH := "user://profile.save"
+const Objectives := preload("res://combat/objective_rules.gd")
 const VERSION := 3
 const Catalog := preload("res://profile/sector_catalog.gd")
 const STANDARD_STYLE := "orbital_standard"
@@ -42,6 +43,7 @@ func fresh_profile() -> Dictionary:
 		"owned_modules": STARTERS.values(),
 		"sector_records": {},
 		"remix_records": {},
+		"completed_objectives": [],
 		"appearance_choices": {},
 		"preset_slots": [null, null, null],
 		"owned_styles": [STANDARD_STYLE],
@@ -66,6 +68,8 @@ func load_profile() -> Error:
 			if saved.version == 2:
 				saved.merge({"version": VERSION, "remix_records": {},
 						"appearance_choices": {}, "preset_slots": [null, null, null]}, true)
+			if not saved.has("completed_objectives"):
+				saved.completed_objectives = []
 			if saved.equipped_style not in saved.owned_styles:
 				saved.equipped_style = STANDARD_STYLE
 			if Catalog.DEFAULT_ID in saved.sector_records and CERAMIC not in saved.owned_styles:
@@ -130,10 +134,15 @@ func _quick_charge_available(records: Dictionary, owned: Array) -> bool:
 	return "quick_charge_cell" not in owned and records.has(catalog.CRIMSON_REMIX.id) and records.has(catalog.HIVE_REMIX.id)
 
 
-func bank_victory(sector_id: String, rewards: Dictionary[StringName, String], score: int, launch_gear: Dictionary = {}, reflected := false, lives_lost := -1) -> Error:
+func bank_victory(sector_id: String, rewards: Dictionary[StringName, String], score: int, launch_gear: Dictionary = {}, reflected := false, lives_lost := -1, objective := "") -> Error:
 	if not catalog.sectors.has(sector_id) or score < 0:
 		return ERR_INVALID_DATA
 	var candidate := profile.duplicate(true)
+	if not objective.is_empty():
+		if Objectives.BY_ROUTE.get(sector_id, {}).get("id") != objective:
+			return ERR_INVALID_DATA
+		if objective not in candidate.completed_objectives:
+			candidate.completed_objectives.append(objective)
 	for id in rewards:
 		if id not in RECOVERIES:
 			return ERR_INVALID_DATA
@@ -216,7 +225,15 @@ func _valid(value: Dictionary) -> bool:
 				for id in value.remix_records:
 					if id is not String or not catalog.is_remix(id) or not _valid_best(value.remix_records[id]):
 						return false
-			if value.size() != (7 if value.version == 2 else 10) or value.get("sector_records") is not Dictionary:
+			var extra := 0
+			if value.version == VERSION and value.has("completed_objectives"):
+				var ids := []
+				for rule: Dictionary in Objectives.BY_ROUTE.values():
+					ids.append(rule.id)
+				if not _unique_ids(value.completed_objectives, ids):
+					return false
+				extra = 1
+			if value.size() != (7 if value.version == 2 else 10 + extra) or value.get("sector_records") is not Dictionary:
 				return false
 			if not _unique_ids(value.get("owned_styles"), STYLES) or STANDARD_STYLE not in value.owned_styles or value.get("equipped_style") is not String:
 				return false

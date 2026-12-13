@@ -29,6 +29,7 @@ on:
       - 'tools/orbital_presentation_smoke.gd'
       - 'tools/dead_colony_smoke.gd'
       - 'tools/ambush_smoke.gd'
+      - 'tools/l01_objective_smoke.gd'
       - 'tools/k01_formation_smoke.gd'
       - 'tools/k02_remix_smoke.gd'
       - 'tools/k05_original_smoke.gd'
@@ -120,6 +121,12 @@ jobs:
           python tools/check_windows_candidate.py $archive $revision
           if ($LASTEXITCODE -ne 0) { throw "Pinned candidate acceptance failed" }
           "H05 artifact 16141497388, source $revision, ZIP SHA-256 $((Get-FileHash $archive).Hash)" >> $env:GITHUB_STEP_SUMMARY
+
+      - name: Verify L01 objective boundaries
+        shell: pwsh
+        run: |
+          & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script (Resolve-Path tools/l01_objective_smoke.gd).Path
+          if ($LASTEXITCODE -ne 0) { throw "Objective boundary checks failed" }
 
       - name: Exercise K01 formation fixtures
         shell: pwsh

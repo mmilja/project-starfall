@@ -38,7 +38,7 @@ func verify() -> void:
 		else:
 			var legacy: Dictionary = store.profile.duplicate(true)
 			legacy.version = 2
-			for field in ["preset_slots", "remix_records", "appearance_choices"]:
+			for field in ["completed_objectives", "preset_slots", "remix_records", "appearance_choices"]:
 				legacy.erase(field)
 			legacy.sector_records[source] = {"best_score": 1200}
 			var file := FileAccess.open(store.save_path, FileAccess.WRITE)
@@ -51,6 +51,8 @@ func verify() -> void:
 		check(current_scene.options.get_node("Briefing").text.contains("Incomplete"), "Independent remix record")
 		current_scene.options.get_node("Hangar").pressed.emit()
 		await scene_changed
+		var objective := "disarmed" if source == "dead_colony" else "return_path"
+		check(ctx.select_objective(id, objective), "Select " + objective)
 		current_scene.get_node("Content/Launch").pressed.emit()
 		await scene_changed
 		var scene := current_scene
@@ -65,6 +67,7 @@ func verify() -> void:
 			var entry := {}
 			for alternate in [false, true]:
 				var evidence := await fly(scene, mouse, alternate, source == "dead_colony")
+				check(scene.completed_objective() == (objective if alternate == (source == "event_horizon") else ""), "Matched objective flight " + objective)
 				if evidence.is_empty():
 					quit(1)
 					return
@@ -93,6 +96,8 @@ func verify() -> void:
 					scene.get_node("%SaveRetry").pressed.emit()
 				check(store.profile.owned_modules.count(carrier) == 1, "Carrier banked once")
 				check(scene._victory_saved and store.load_profile() == OK, "Victory banked")
+				var expected_count := int(source == "dead_colony" or alternate or mouse)
+				check(store.profile.completed_objectives.count(objective) == expected_count, "Unique completion alongside ordinary victory")
 				var reward := "induction_coil" if part == 2 else "flux_regulator"
 				check(store.profile.owned_modules.count(reward) == 1, "Salvage retained once")
 				check(store.profile.sector_records == originals, "Original records unchanged")

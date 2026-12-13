@@ -44,7 +44,7 @@ func run_checks() -> void:
 		order.reverse()
 	var legacy: Dictionary = store.fresh_profile()
 	legacy.version = 2
-	for key in ["appearance_choices", "preset_slots", "remix_records"]:
+	for key in ["completed_objectives", "appearance_choices", "preset_slots", "remix_records"]:
 		legacy.erase(key)
 	for completed in [false, true]:
 		if completed:
@@ -87,6 +87,8 @@ func run_checks() -> void:
 					current_scene.options.get_node(store.catalog.sectors[source].display_name.to_pascal_case()).pressed.emit()
 			current_scene.options.get_node("ChooseRemix").pressed.emit()
 			check(current_scene.options.get_node("Briefing").text.contains("Carrier recovery") or current_scene.options.get_node("Briefing").text.contains("Owned"), "Public recovery briefing")
+			var objective := "clean_approach" if source == "crimson_nebula" else "clear_floor"
+			check(context.select_objective(id, objective), "Select " + objective)
 			current_scene.options.get_node("LaunchSortie").pressed.emit()
 			await scene_changed
 			var scene := current_scene
@@ -99,6 +101,7 @@ func run_checks() -> void:
 			if not mouse:
 				store.save_path += "/missing"
 			await fly_route(scene, mouse)
+			check(scene.completed_objective() == ("" if mouse else objective), "Phase I matching and missed " + objective)
 			var recovery := "threadbeam" if source == "crimson_nebula" else "interceptor_pod"
 			check(scene.run.pending_unlocks.has(recovery) and store.profile == old, "Marked carrier pending until victory")
 			if scene._waves.wave_index != 3:
@@ -116,11 +119,13 @@ func run_checks() -> void:
 				store.save_path = path
 				var score: int = scene.run.score
 				scene.run.score = 0
+				scene._openings.clear()
 				scene.run.pending_unlocks.clear()
 				scene.get_node("%SaveRetry").pressed.emit()
 				check(store.profile.remix_records[id].best_score >= score, "Retry used captured score")
 				scene.run.score = score
 			check(scene._victory_saved and store.load_profile() == OK, "Reopen banked victory")
+			check(store.profile.completed_objectives.count(objective) == 1, "Reopened unique objective after retry and missed victory")
 			check(store.profile.sector_records == legacy.sector_records and store.profile.remix_records[id].best_score == maxi(scene.run.score, old.remix_records.get(id, {}).get("best_score", 0)), "Independent best")
 			check(store.profile.owned_modules.count(recovery) == 1, "Carrier banked once")
 			check(store.profile.owned_modules.count("quick_charge_cell") == int(source == order.back()), "Both remix clears bank the cell once")
@@ -191,6 +196,13 @@ func fly_route(scene: Node, mouse: bool) -> void:
 		if scene.sector_id == "the_hive_remix" and age < 3.0:
 			aim = 200
 			fire = false
+		if mouse and index == 0 and scene.sector_id == "crimson_nebula_remix" and age < 4.1:
+			fire = false
+		if not mouse and index == 0:
+			var point := Vector2(320, 220) if scene.sector_id == "crimson_nebula_remix" else Vector2(360, 260)
+			if age < (4.0 if scene.sector_id == "crimson_nebula_remix" else 2.2):
+				aim = firing_x(scene._ship, point)
+				fire = age > (1.9 if scene.sector_id == "crimson_nebula_remix" else 0.85)
 		steer(scene._ship, aim, mouse)
 		if fire and absf(scene._ship.position.x - aim) < 8:
 			Input.action_press("primary_fire")

@@ -23,7 +23,7 @@ func verify() -> void:
 		if "--migrated" in OS.get_cmdline_user_args() and original == "orbital_defense":
 			var legacy: Dictionary = store.profile.duplicate(true)
 			legacy.version = 2
-			for key in ["preset_slots", "remix_records", "appearance_choices"]:
+			for key in ["completed_objectives", "preset_slots", "remix_records", "appearance_choices"]:
 				legacy.erase(key)
 			legacy.sector_records[original] = {"best_score": 1200}
 			var file := FileAccess.open(store.save_path, FileAccess.WRITE)
@@ -46,6 +46,8 @@ func verify() -> void:
 				current_scene.get_node("Content/Back").pressed.emit()
 				await scene_changed
 				check(ctx.sector_id == id and current_scene.options.has_node("ChooseOriginal"), "Hangar returns to selected remix")
+				var objective := "clear_passage" if original == "final_armada" else "cut_the_signal"
+				check(ctx.select_objective(id, objective), "Select " + objective)
 				current_scene.options.get_node("LaunchSortie").pressed.emit()
 				await scene_changed
 				var scene := current_scene
@@ -59,6 +61,8 @@ func verify() -> void:
 				if fail_bank:
 					store.save_path += "/missing"
 				var entry := await fly(scene, mouse, trial, original == "final_armada", late_interrupt)
+				if original == "orbital_defense" or trial == 2:
+					check(scene.completed_objective() == (objective if original == "final_armada" or trial == 0 else ""), "Matched wave-three objective")
 				if fail_bank:
 					check(scene.get_node("%SaveRetry").visible and carrier not in store.profile.owned_modules, "Failed bank keeps marked recovery pending")
 					store.save_path = save_path
@@ -73,6 +77,8 @@ func verify() -> void:
 				if failures:
 					quit(1)
 					return
+				if original == "orbital_defense" or trial == 2:
+					check(store.profile.completed_objectives.count(objective) == 1, "Unique completion in victory candidate")
 				check(scene._victory_saved and scene._final_score.text.contains(store.catalog.sectors[id].display_name), "Banked route result")
 				check(store.profile.owned_styles.count("glacier_stencil") == original_styles.count("glacier_stencil") and not scene.get_node("%ResultTitle").text.contains("Campaign complete"), "Remix result preserves original ending and final style")
 				var best: int = store.profile.remix_records[id].best_score
@@ -113,7 +119,7 @@ func verify_selector(store: Node, ctx: Node, empty: Dictionary[StringName, Strin
 			if migrated:
 				var legacy: Dictionary = store.profile.duplicate(true)
 				legacy.version = 2
-				for key in ["preset_slots", "remix_records", "appearance_choices"]:
+				for key in ["completed_objectives", "preset_slots", "remix_records", "appearance_choices"]:
 					legacy.erase(key)
 				legacy.sector_records[original] = {"best_score": 1200}
 				var file := FileAccess.open(store.save_path, FileAccess.WRITE)

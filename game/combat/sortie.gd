@@ -58,6 +58,34 @@ class HostileBolt:
 
 
 var run := RunState.new()
+const Objectives := preload("res://combat/objective_rules.gd")
+var _objective: Dictionary = {}
+var _openings := {}
+var _objective_serial := -1
+
+
+func select_objective(id: String) -> bool:
+	if is_inside_tree() or encounter == null or encounter.id != StringName(sector_id):
+		return false
+	_objective = Objectives.select(encounter, id)
+	return not _objective.is_empty()
+
+
+func _record_objective(wave: StringName, source: StringName, event: StringName, serial: int, opening: int, attack: StringName) -> void:
+	if run.lives <= 0 or _objective.is_empty() or wave != _objective.wave or source != _objective.source or event != _objective.event:
+		return
+	if attack != _objective.get("attack", &"") or (_objective_serial >= 0 and _objective_serial != serial):
+		return
+	_objective_serial = serial
+	_openings[opening] = true
+
+
+func completed_objective() -> String:
+	if not _objective.is_empty() and _openings.size() >= _objective.threshold:
+		return _objective.id
+	return ""
+
+
 var sector_id := SectorCatalog.DEFAULT_ID
 @export var fixture_results := false
 @export var encounter: Encounter = SectorCatalog.ORBITAL.encounter
@@ -195,6 +223,7 @@ func _ready() -> void:
 		$Backdrop/Planet.modulate = Color.WHITE
 	$Music.play()
 	_waves = WaveDirector.new(encounter)
+	_waves.objective_fact.connect(_record_objective)
 	_waves.curve_launched.connect(_launch_curve)
 	_range = WeaponRange.new(run, _waves)
 	%RouteName.text = get_node("/root/LocalProfile").catalog.sectors[sector_id].display_name
@@ -211,7 +240,7 @@ func _ready() -> void:
 	_cannon.fired.connect(_primary_fired)
 	run.lives_changed.connect(_show_lives)
 	run.loadout_changed.connect(_show_loadout)
-	run.defeated.connect(_show_results)
+	run.defeated.connect(_show_defeat)
 	_waves.enemy_defeated.connect(run.record_enemy_kill)
 	_waves.wave_cleared.connect(func(index: int) -> void:
 		run.record_wave_clear(index, _terminal != null and _terminal.core_destroyed()))
@@ -257,6 +286,8 @@ func retry() -> void:
 	%NextSector.hide()
 	_module_audio.stop()
 	_cell_was_ready = true
+	_openings.clear()
+	_objective_serial = -1
 	_victory_snapshot.clear()
 	_victory_saved = false
 	if _terminal != null:
@@ -476,7 +507,7 @@ func _advance_beam(delta: float, muzzle: Transform2D, bounds: Rect2) -> void:
 	_beam_start = start
 	_beam_end = start.lerp(end, minf(1.0, nearest))
 	if first_mine != null:
-		_waves.mines.erase(first_mine)
+		_waves.remove_defused_mine(first_mine)
 		return
 	if nearest == INF:
 		return
@@ -527,7 +558,7 @@ func _show_victory() -> void:
 	%ResultTitle.text = "Victory — no boss salvage" if _terminal.survivors.is_empty() else "Victory — recovered " + _terminal.confirmed_module
 	var store := get_node("/root/LocalProfile")
 	if _victory_snapshot.is_empty():
-		_victory_snapshot = {"route": sector_id, "score": run.score, "rewards": run.pending_unlocks.duplicate(),
+		_victory_snapshot = {"route": sector_id, "objective": completed_objective(), "score": run.score, "rewards": run.pending_unlocks.duplicate(),
 				"lives_lost": run.lives_lost, "gear": _visual_gear.duplicate(), "reflected": _successful_reflect}
 	var names := []
 	var owned := []
@@ -540,7 +571,7 @@ func _show_victory() -> void:
 		names.append("Quick-Charge Cell")
 	for style in store.victory_styles(_victory_snapshot.route, _victory_snapshot.gear, _victory_snapshot.reflected, _victory_snapshot.rewards.keys(), _victory_snapshot.lives_lost):
 		names.append(str(style).capitalize())
-	var saved: Error = OK if fixture_results else store.bank_victory(_victory_snapshot.route, _victory_snapshot.rewards, _victory_snapshot.score, _victory_snapshot.gear, _victory_snapshot.reflected, _victory_snapshot.lives_lost)
+	var saved: Error = OK if fixture_results else store.bank_victory(_victory_snapshot.route, _victory_snapshot.rewards, _victory_snapshot.score, _victory_snapshot.gear, _victory_snapshot.reflected, _victory_snapshot.lives_lost, _victory_snapshot.objective)
 	_victory_saved = saved == OK
 	%SaveRetry.visible = not _victory_saved
 	_retry_button.visible = _victory_saved
@@ -791,6 +822,8 @@ func _advance_bolts(delta: float, bounds: Rect2, ship_position: Vector2, sector_
 						incoming = bolt.curve.direction_at(contact_time)
 						if not bolt.curve.attack_id.is_empty():
 							assisted_curve_reflected.emit(bolt.curve, contact_time)
+							if bolt.curve.emitter_id == _objective.get("emitter") and bolt.curve.bolt_index == _objective.get("bolt"):
+								_record_objective(encounter.waves[_waves.wave_index].id, bolt.curve.controller_id, &"curve_reflected", -1, 0, bolt.curve.attack_id)
 					_successful_reflect = true
 					var direction := -incoming
 					if _shield.aims_returns:
@@ -905,6 +938,12 @@ func _show_shield_feedback() -> void:
 				_shield_status.text = "Shield depleted" if run.shield_energy <= 0.0 else ""
 			_shield_status.modulate = Color.WHITE
 	_shield_status.visible = run.lives > 0 and not _shield_status.text.is_empty()
+
+
+func _show_defeat() -> void:
+	_openings.clear()
+	_objective_serial = -1
+	_show_results()
 
 
 func _show_results() -> void:
