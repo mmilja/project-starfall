@@ -14,6 +14,8 @@
 [ext_resource type="Texture2D" path="res://art/derelict_belt/anchor.svg" id="anchor_art"]
 [ext_resource type="Texture2D" path="res://art/derelict_belt/salvage_barge.svg" id="barge_art"]
 
+[ext_resource type="PackedScene" path="res://combat/breaker_rig.tscn" id="boss"]
+
 [sub_resource type="Resource" id="resolve"]
 script = ExtResource("clear")
 id = &"resolve"
@@ -292,10 +294,17 @@ spawns = Array[ExtResource("spawn")]([SubResource("cross_grappler"), SubResource
 tethers = Array[ExtResource("tether")]([SubResource("cross_tether")])
 escort_releases = Array[ExtResource("release")]([SubResource("cross_port_release"), SubResource("cross_starboard_release")])
 
+[sub_resource type="Resource" id="breaker_rig"]
+script = ExtResource("wave")
+id = &"breaker_rig"
+clear_id = &"resolve"
+terminal_encounter = ExtResource("boss")
+
 [resource]
 script = ExtResource("enc")
+requires_terminal = true
 id = &"derelict_belt"
 enemies = Array[ExtResource("enemy")]([SubResource("rook"), SubResource("grappler"), SubResource("anchor"), SubResource("barge")])
 routes = Array[ExtResource("route")]([SubResource("teach_rook_route"), SubResource("wake_grappler_route"), SubResource("wake_anchor_route"), SubResource("escort_barge_route"), SubResource("escort_port_route"), SubResource("escort_starboard_route"), SubResource("cross_grappler_route"), SubResource("cross_anchor_route"), SubResource("cross_barge_route"), SubResource("cross_port_route"), SubResource("cross_starboard_route")])
 clear_conditions = Array[ExtResource("clear")]([SubResource("resolve")])
-waves = Array[ExtResource("wave")]([SubResource("graveyard_entry"), SubResource("salvage_wake"), SubResource("broken_escort"), SubResource("belt_crossing")])
+waves = Array[ExtResource("wave")]([SubResource("graveyard_entry"), SubResource("salvage_wake"), SubResource("broken_escort"), SubResource("belt_crossing"), SubResource("breaker_rig")])

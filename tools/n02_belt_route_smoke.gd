@@ -47,6 +47,7 @@ func open_route(field: Rect2, isolated: bool, primary: String, tagged: bool) -> 
 	var copy := Belt.duplicate_deep(Resource.DEEP_DUPLICATE_ALL) as CombatEncounter
 	if isolated:
 		copy.waves = [copy.waves[3]]
+		copy.requires_terminal = false
 	if not tagged or isolated:
 		for wave in copy.waves:
 			for spawn in wave.spawns:
@@ -78,7 +79,7 @@ func fly(mouse: bool) -> void:
 	for tick in 18000:
 		var director = scene._waves
 		var wave: int = director.wave_index
-		if wave >= scene.encounter.waves.size() or scene.run.lives == 0:
+		if wave >= 4 or scene.run.lives == 0:
 			break
 		var age: float = scene.run.elapsed_time - director._wave_started_at
 		if wave != previous:
