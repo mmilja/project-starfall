@@ -20,7 +20,9 @@ def verify(archive: Path, commit: str) -> None:
         label = "M06"
     if archive.name.startswith("ProjectStarfall-N05-"):
         label = "N05"
-    phase_j = label in ("J05", "K05", "L04", "M06", "N05")
+    if archive.name.startswith("ProjectStarfall-O04-"):
+        label = "O04"
+    phase_j = label in ("J05", "K05", "L04", "M06", "N05", "O04")
     driver = Path(__file__).with_name("access_smoke.gd").resolve()
     with tempfile.TemporaryDirectory() as folder, tempfile.TemporaryDirectory(
         prefix=f"Starfall-{label}-", dir=os.environ["APPDATA"]
@@ -132,12 +134,12 @@ def verify(archive: Path, commit: str) -> None:
                                   ("j04_appearance_smoke", []), ("j04_appearance_smoke", ["--reopen"])):
                 launch(script + "".join(flags), "--script", str(driver.with_name(script + ".gd")),
                        "--", *flags, scripted=True)
-        if label in ("K05", "L04", "M06", "N05"):
+        if label in ("K05", "L04", "M06", "N05", "O04"):
             for flags in ([], ["--migrated"]):
                 launch("six-remix-selector" + "".join(flags), "--script", str(driver.with_name("k02_remix_smoke.gd")),
                        "--", *flags, scripted=True)
             launch("original-armada-payoff", "--script", str(driver.with_name("k05_original_smoke.gd")), scripted=True)
-        if label in ("L04", "M06", "N05"):
+        if label in ("L04", "M06", "N05", "O04"):
             # Reuse the two actual Phase I objective flights and cold reopen above.
             launch("phase-l-chain-j02", "--script", str(driver.with_name("j02_remix_smoke.gd")), "--", "--l04-chain", scripted=True)
             launch("phase-l-chain-j02-reopen", "--script", str(driver.with_name("j02_remix_smoke.gd")), "--", "--l04-chain", "--reopen", scripted=True)
@@ -232,7 +234,7 @@ def verify(archive: Path, commit: str) -> None:
                 captures.mkdir(parents=True, exist_ok=True)
                 for name in ("l04-mastery-normal.png", "l04-mastery-reduced.png"):
                     shutil.copyfile(profile / name, captures / name)
-        if label in ("M06", "N05"):
+        if label in ("M06", "N05", "O04"):
             for pilot in ("m06_original_smoke", "m06_remix_smoke", "m06_branch_smoke"):
                 launch(pilot, "--script", str(driver.with_name(pilot + ".gd")), scripted=True, timeout_seconds=180)
             # N01a adds internal Belt threats, not a public route.
@@ -247,7 +249,7 @@ def verify(archive: Path, commit: str) -> None:
                         for cue in ("tether-warning", "tether-live", "barge-warning", "barge-release"):
                             name = f"n01a-{cue}-{field}.png"
                             shutil.copyfile(profile / name, captures / name)
-        if label in ("M06", "N05") and commit not in ("ce4e2185c815703ef332d8c00f32ac734eb1370e",
+        if label in ("M06", "N05", "O04") and commit not in ("ce4e2185c815703ef332d8c00f32ac734eb1370e",
                                                 "4d312429c3c0753b9bb2c55ced47dc450910e830"):
             launch("n01b-jammer", "--resolution", "540x720", "--script",
                    str(driver.with_name("n01b_jammer_smoke.gd")), "--", "--capture",
@@ -261,7 +263,7 @@ def verify(archive: Path, commit: str) -> None:
                                 "grappler-jammed", "salvage_barge-normal", "salvage_barge-jammed"):
                         name = f"n01b-{cue}-{field}.png"
                         shutil.copyfile(profile / name, captures / name)
-        if label in ("M06", "N05") and commit not in ("ce4e2185c815703ef332d8c00f32ac734eb1370e",
+        if label in ("M06", "N05", "O04") and commit not in ("ce4e2185c815703ef332d8c00f32ac734eb1370e",
                                                 "4d312429c3c0753b9bb2c55ced47dc450910e830",
                                                 "495a059b811e0647f55af69c1914ecae4e1419c6"):
             launch("n02-belt-route", "--resolution", "540x720", "--script",
@@ -274,7 +276,7 @@ def verify(archive: Path, commit: str) -> None:
                     for cue in ("debris", "jammer", "overlap"):
                         name = f"n02-{cue}-{field}.png"
                         shutil.copyfile(profile / name, captures / name)
-        if label in ("M06", "N05") and commit not in ("ce4e2185c815703ef332d8c00f32ac734eb1370e",
+        if label in ("M06", "N05", "O04") and commit not in ("ce4e2185c815703ef332d8c00f32ac734eb1370e",
                                                 "4d312429c3c0753b9bb2c55ced47dc450910e830",
                                                 "495a059b811e0647f55af69c1914ecae4e1419c6",
                                                 "bff39d094f30d287a9d6a105d312aa23ca793427"):
@@ -288,7 +290,7 @@ def verify(archive: Path, commit: str) -> None:
                     for cue in ("warning", "sweep", "open"):
                         name = f"n03-{cue}-{field}.png"
                         shutil.copyfile(profile / name, captures / name)
-        if label in ("M06", "N05") and commit not in ("ce4e2185c815703ef332d8c00f32ac734eb1370e",
+        if label in ("M06", "N05", "O04") and commit not in ("ce4e2185c815703ef332d8c00f32ac734eb1370e",
                                                 "4d312429c3c0753b9bb2c55ced47dc450910e830",
                                                 "495a059b811e0647f55af69c1914ecae4e1419c6",
                                                 "bff39d094f30d287a9d6a105d312aa23ca793427",
@@ -303,7 +305,7 @@ def verify(archive: Path, commit: str) -> None:
                     for cue in ("arming", "ready"):
                         name = f"n04-{cue}-{field}.png"
                         shutil.copyfile(profile / name, captures / name)
-        if label == "N05":
+        if label in ("N05", "O04"):
             launch("n05-public-belt", "--resolution", "540x720", "--script",
                    str(driver.with_name("n05_public_belt_smoke.gd")), "--", "--capture",
                    scripted=True, native=True, timeout_seconds=180)
@@ -314,10 +316,10 @@ def verify(archive: Path, commit: str) -> None:
                     for cue in ("briefing", "jammer", "jammer-standard", "overlap", "overlap-standard", "boss-warning", "results", "anchor-arming", "anchor-ready"):
                         name = f"n05-{cue}-{field}.png"
                         shutil.copyfile(profile / name, captures / name)
-        if label == "N05" and commit != "645fb0affa5bedd763a47c6e38b8209456845bf6":
+        if label in ("N05", "O04") and commit != "645fb0affa5bedd763a47c6e38b8209456845bf6":
             launch("o01-trial-snapshots", "--script",
                    str(driver.with_name("o01_trial_snapshot_smoke.gd")), scripted=True, timeout_seconds=90)
-        if label == "N05" and commit not in ("645fb0affa5bedd763a47c6e38b8209456845bf6",
+        if label in ("N05", "O04") and commit not in ("645fb0affa5bedd763a47c6e38b8209456845bf6",
                                                 "ee6f8bd6aee2c7a2c3c6d431e1a1885473a9b38f"):
             launch("o02-authored-trials", "--resolution", "540x720", "--script",
                    str(driver.with_name("o02_trials_smoke.gd")), "--", "--capture",
@@ -330,7 +332,7 @@ def verify(archive: Path, commit: str) -> None:
                         name = f"o02-{cue}-{field}.png"
                         shutil.copyfile(profile / name, captures / name)
                 shutil.copyfile(profile / "o02-crossing-classic.png", captures / "o02-crossing-classic.png")
-        if label == "N05" and commit not in ("645fb0affa5bedd763a47c6e38b8209456845bf6",
+        if label in ("N05", "O04") and commit not in ("645fb0affa5bedd763a47c6e38b8209456845bf6",
                                                 "ee6f8bd6aee2c7a2c3c6d431e1a1885473a9b38f",
                                                 "2aacd332986d6ff0df0613328ed4f59423397b82"):
             launch("o03-trial-results", "--resolution", "540x720", "--script",
@@ -341,6 +343,16 @@ def verify(archive: Path, commit: str) -> None:
                 captures.mkdir(parents=True, exist_ok=True)
                 for cue in ("first", "triad", "comparison-current", "comparison-one-hit", "comparison-none"):
                     name = f"o03-{cue}.png"
+                    shutil.copyfile(profile / name, captures / name)
+        if label == "O04":
+            launch("o04-public-trials", "--resolution", "540x720", "--script",
+                   str(driver.with_name("o04_public_trials_smoke.gd")), "--", "--capture",
+                   scripted=True, native=True, timeout_seconds=180)
+            if os.environ.get("STARFALL_O04_CAPTURES"):
+                captures = Path(os.environ["STARFALL_O04_CAPTURES"])
+                captures.mkdir(parents=True, exist_ok=True)
+                for cue in ("briefing-hold", "briefing-thread", "briefing-return", "results", "hangar"):
+                    name = f"o04-{cue}.png"
                     shutil.copyfile(profile / name, captures / name)
         # Interrupt the primary after preserving the known remapped settings.
         shutil.copyfile(save, save.with_suffix(".save.bak"))

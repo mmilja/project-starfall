@@ -4,6 +4,7 @@ const UIScale := preload("res://ui/ui_scale.gd")
 const Preview := preload("res://ui/rail_visual_preview.gd")
 
 @export var selector := false
+@export var trial_selector := false
 @onready var context := get_node("/root/LaunchContext")
 @export var combat := false
 var panel := ColorRect.new()
@@ -56,6 +57,8 @@ func _ready() -> void:
 		opener.pressed.connect(_pause)
 		apply_pause_scale()
 		panel.hide()
+	elif trial_selector:
+		_trial_menu()
 	elif selector:
 		_sector_menu()
 	else:
@@ -218,10 +221,58 @@ func _sector_menu() -> void:
 		_button("Launch with " + str(rule.label), func():
 			if context.select_objective(entry.id, rule.id):
 				context.launch(entry.id))
+	_button("Loadout Trials", _go.bind(context.TRIAL_SELECTOR))
 	var hangar := _button("Hangar", context.open_hangar.bind(context.SELECTOR))
 	_button("Back to title", _go.bind(context.TITLE))
 	get_node("/root/Access").require_fresh_confirm()
 	(launch if available else hangar).grab_focus()
+
+
+func _trial_menu() -> void:
+	_clear()
+	_heading("Loadout Trials")
+	var store := get_node("/root/LocalProfile")
+	var trials = context.Trials
+	var id: String = context.trial_id
+	var entry: Dictionary = trials.TRIALS[id]
+	_heading(entry.name)
+	var first_choice: Button
+	for other in trials.PUBLIC_IDS:
+		if other != id:
+			var choice := _button(trials.TRIALS[other].name, func():
+				context.trial_id = other
+				_trial_menu())
+			if first_choice == null:
+				first_choice = choice
+	var briefing := Label.new()
+	briefing.name = "TrialBriefing"
+	briefing.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	var field: String = context.trial_field(id)
+	var owned: Dictionary = store.resolved_equipment(store.profile)
+	var loaner: Dictionary = entry.loaner
+	var lines := PackedStringArray([entry.goal, "Playfield: " + field, "Loaner gear is temporary; the saved build never changes."])
+	for category in [trials.LOANER, trials.OWNED]:
+		var gear: Dictionary = loaner if category == trials.LOANER else owned
+		var best: int = store.trial_best(id, field, category)
+		lines.append("%s · Best %s" % [category, str(best) if best >= 0 else "—"])
+		lines.append("%s / %s / %s" % [gear.primary.capitalize(), gear.secondary.capitalize(), gear.utility.capitalize()])
+		if category == trials.LOANER:
+			for slot in ["primary", "secondary", "utility"]:
+				var module: String = gear[slot]
+				if module != owned[slot]:
+					lines.append("%s: %s %s" % [module.capitalize(), store.Modules.EFFECTS[module], store.Modules.TRADE_OFFS[module]])
+	briefing.text = "\n".join(lines)
+	briefing.custom_minimum_size.x = 0 if _scale_percent > 100 else 540
+	options.add_child(briefing)
+	_button("Switch to " + ("Wide" if field == "Classic" else "Classic"), func():
+		context.choose_trial_field(id, "Wide" if field == "Classic" else "Classic")
+		_trial_menu())
+	var launch := _button("Launch loaner", context.launch_trial.bind(id, trials.LOANER, field))
+	_button("Launch owned", context.launch_trial.bind(id, trials.OWNED, field))
+	_button("Compare in Hangar", context.open_trial_hangar.bind(id))
+	_button("Back to sector select", _go.bind(context.SELECTOR))
+	_button("Back to title", _go.bind(context.TITLE))
+	(first_choice if _scale_percent > 100 else launch).grab_focus()
 
 
 func _select_sector(id: String) -> void:
@@ -246,12 +297,16 @@ func _menu(focus_settings := false) -> void:
 			notice.text = "Save could not be loaded. Starter gear is active.\nProgress cannot be saved this session.\nRestore a readable profile from backup, then restart."
 			options.add_child(notice)
 		_button("Combat run", _go.bind(context.SELECTOR)).grab_focus()
+		_button("Loadout Trials", _go.bind(context.TRIAL_SELECTOR))
 		_button("Hangar", context.open_hangar.bind(context.TITLE))
 		_button("Movement drill", _go.bind("res://prototype/arena.tscn"))
 	var settings := _button("Settings", _settings)
 	if focus_settings:
 		settings.grab_focus()
 	if combat:
+		var sortie := get_parent()
+		if sortie.has_method("trial_snapshot") and not sortie.trial_snapshot().is_empty() and sortie.trial_snapshot().id != context.Trials.COMPARISON:
+			_button("Leave trial for Loadout Trials", _go.bind(context.TRIAL_SELECTOR))
 		_button("Leave sortie for sector select", _go.bind(context.SELECTOR))
 		_button("Leave sortie for title", _go.bind("res://ui/title.tscn"))
 
@@ -623,7 +678,7 @@ func _input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		_menu(true)
 	elif event.is_action_pressed("drill_pause"):
-		if selector:
+		if selector or trial_selector:
 			get_viewport().set_input_as_handled()
 			_go(context.TITLE)
 			return
