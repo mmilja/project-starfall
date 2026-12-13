@@ -16,7 +16,9 @@ def verify(archive: Path, commit: str) -> None:
         label = "K05"
     if archive.name.startswith("ProjectStarfall-L04-"):
         label = "L04"
-    phase_j = label in ("J05", "K05", "L04")
+    if archive.name.startswith("ProjectStarfall-M06-"):
+        label = "M06"
+    phase_j = label in ("J05", "K05", "L04", "M06")
     driver = Path(__file__).with_name("access_smoke.gd").resolve()
     with tempfile.TemporaryDirectory() as folder, tempfile.TemporaryDirectory(
         prefix=f"Starfall-{label}-", dir=os.environ["APPDATA"]
@@ -128,12 +130,12 @@ def verify(archive: Path, commit: str) -> None:
                                   ("j04_appearance_smoke", []), ("j04_appearance_smoke", ["--reopen"])):
                 launch(script + "".join(flags), "--script", str(driver.with_name(script + ".gd")),
                        "--", *flags, scripted=True)
-        if label in ("K05", "L04"):
+        if label in ("K05", "L04", "M06"):
             for flags in ([], ["--migrated"]):
                 launch("six-remix-selector" + "".join(flags), "--script", str(driver.with_name("k02_remix_smoke.gd")),
                        "--", *flags, scripted=True)
             launch("original-armada-payoff", "--script", str(driver.with_name("k05_original_smoke.gd")), scripted=True)
-        if label == "L04":
+        if label in ("L04", "M06"):
             # Reuse the two actual Phase I objective flights and cold reopen above.
             launch("phase-l-chain-j02", "--script", str(driver.with_name("j02_remix_smoke.gd")), "--", "--l04-chain", scripted=True)
             launch("phase-l-chain-j02-reopen", "--script", str(driver.with_name("j02_remix_smoke.gd")), "--", "--l04-chain", "--reopen", scripted=True)
@@ -228,6 +230,9 @@ def verify(archive: Path, commit: str) -> None:
                 captures.mkdir(parents=True, exist_ok=True)
                 for name in ("l04-mastery-normal.png", "l04-mastery-reduced.png"):
                     shutil.copyfile(profile / name, captures / name)
+        if label == "M06":
+            for pilot in ("m06_original_smoke", "m06_remix_smoke", "m06_branch_smoke"):
+                launch(pilot, "--script", str(driver.with_name(pilot + ".gd")), scripted=True, timeout_seconds=180)
         # Interrupt the primary after preserving the known remapped settings.
         shutil.copyfile(save, save.with_suffix(".save.bak"))
         save.write_bytes(b"bad")
