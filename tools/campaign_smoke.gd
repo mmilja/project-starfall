@@ -30,6 +30,9 @@ func _verify() -> void:
 	root.size = Vector2i(720, 960)
 	var store := root.get_node("LocalProfile")
 	var context := root.get_node("LaunchContext")
+	if "--l03-colony" in OS.get_cmdline_user_args():
+		await _verify_colony_handoff(store, context)
+		return
 	var older := "--older" in OS.get_cmdline_user_args()
 	var returning := "--returning" in OS.get_cmdline_user_args()
 	var replay := "--replay" in OS.get_cmdline_user_args()
@@ -114,6 +117,48 @@ func _verify() -> void:
 		printerr(message)
 	print("G06 older=", older, " replay=", replay, " records=", store.profile.sector_records)
 	await _finish_progression()
+
+
+func _verify_colony_handoff(store: Node, context: Node) -> void:
+	store.save_path = "user://l03-colony-%d.save" % OS.get_process_id()
+	for trial in range(3):
+		var value: Dictionary = store.fresh_profile()
+		value.sector_records["orbital_defense"] = {"best_score": 100}
+		if trial > 0:
+			value.owned_modules.append("engine_accelerator")
+		if trial == 2:
+			value.equipment.utility = "engine_accelerator"
+		_check(store.save_profile(value) == OK, "Save isolated Colony profile")
+		context.sector_id = "orbital_defense"
+		change_scene_to_file(context.TITLE)
+		await scene_changed
+		current_scene.find_child("CombatRun", true, false).pressed.emit()
+		await scene_changed
+		current_scene.find_child("DeadColony", true, false).pressed.emit()
+		var briefing: String = current_scene.options.get_node("Briefing").text
+		_check("marked gap" in briefing and "take a shot at the Rook" in briefing, "All builds get the starter rail answer")
+		_check(("Engine Accelerator" in briefing) == (trial > 0), "Accelerator note follows ownership")
+		if trial > 0:
+			var state := "fitted" if trial == 2 else "available in Hangar"
+			_check(state in briefing and "optional utility" in briefing and "25% faster steering" in briefing and "avoid the rail" in briefing, "Optional utility text describes " + state)
+		current_scene.options.get_node("Hangar").pressed.emit()
+		await scene_changed
+		current_scene.get_node("Content/Back").pressed.emit()
+		await scene_changed
+		_check(current_scene.options.get_node("Briefing").text == briefing, "Hangar returns to the same briefing")
+		_check(not current_scene.options.get_node("LaunchSortie").disabled and not context.available("crimson_nebula"), "Only the original prerequisite gates launch")
+		current_scene.options.get_node("LaunchSortie").pressed.emit()
+		await scene_changed
+		_combat = current_scene as Sortie
+		_check(_combat._visual_gear == value.equipment, "Public launch keeps saved utility")
+		_fly_colony(true)
+		_check(_combat._victory_saved and context.available("crimson_nebula"), "Colony victory opens Crimson with saved utility")
+		_check(not "induction_coil" in store.profile.owned_modules, "Crimson unlock does not need coil salvage")
+		_combat.get_node("%NextSector").pressed.emit()
+		await scene_changed
+		_check(context.sector_id == "crimson_nebula" and current_scene.selector, "Continue opens Crimson briefing")
+		print("L03 Colony completed with utility state ", trial)
+	quit(int(not _failures.is_empty()))
 
 
 func _launch(id: String, store: Node) -> void:

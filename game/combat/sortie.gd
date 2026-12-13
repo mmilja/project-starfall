@@ -381,7 +381,7 @@ func retry() -> void:
 	gear.make_read_only()
 	_visual_gear = gear
 	_launch_style = store.profile.equipped_style
-	_launch_choices = store.profile.appearance_choices.duplicate(true)
+	_launch_choices = store.available_appearance(store.profile, _launch_style, store.profile.appearance_choices)
 	_fittings.clear_cues()
 	_ship.movement_multiplier = ACCELERATOR_MULTIPLIER if gear.utility == "engine_accelerator" else 1.0
 	_shield.equip(gear.utility)
@@ -633,8 +633,13 @@ func _show_victory() -> void:
 		names.append("Quick-Charge Cell")
 	for style in store.victory_styles(_victory_snapshot.route, _victory_snapshot.gear, _victory_snapshot.reflected, _victory_snapshot.rewards.keys(), _victory_snapshot.lives_lost):
 		names.append(str(style).capitalize())
+	var liveries: Array[String] = []
+	if not fixture_results:
+		liveries = store.pending_liveries(_victory_snapshot.route, _victory_snapshot.objective)
 	var saved: Error = OK if fixture_results else store.bank_victory(_victory_snapshot.route, _victory_snapshot.rewards, _victory_snapshot.score, _victory_snapshot.gear, _victory_snapshot.reflected, _victory_snapshot.lives_lost, _victory_snapshot.objective)
 	_victory_saved = saved == OK
+	for livery in liveries:
+		names.append(("Unlocked livery: " if _victory_saved else "Pending livery: ") + livery.capitalize())
 	%SaveRetry.visible = not _victory_saved
 	_retry_button.visible = _victory_saved
 	%DefeatReturnButton.visible = _victory_saved

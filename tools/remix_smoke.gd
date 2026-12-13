@@ -1,13 +1,20 @@
 extends "hive_smoke.gd"
 
 const ORIGINALS := ["crimson_nebula", "the_hive"]
+const MASTERIES := preload("res://combat/objective_rules.gd")
+const SEED_ROUTES := ["dead_colony_remix", "event_horizon_remix", "orbital_defense_remix", "final_armada_remix"]
+const TRIAD := "mastery_triad"
+const SIXFOLD := "mastery_sixfold"
 
 func run_checks() -> void:
 	root.size = Vector2i(720, 960)
 	var store := root.get_node("LocalProfile")
 	var context := root.get_node("LaunchContext")
-	store.save_path = "user://i02-remix-test.save"
-	if "--reopen-remix" in OS.get_cmdline_user_args():
+	var args := OS.get_cmdline_user_args()
+	var seed: int = 2 if "--mastery-seed-2" in args else (4 if "--mastery-seed-4" in args else 0)
+	var mastery := TRIAD if seed == 2 else SIXFOLD
+	store.save_path = "user://i02-remix-test.save" if seed == 0 else "user://l03-mastery-%d.save" % seed
+	if "--reopen-remix" in args:
 		check(store.load_profile() == OK, "Cold reopen")
 		for source in ORIGINALS:
 			check(store.profile.sector_records[source].best_score == 123456 and store.profile.remix_records[source + "_remix"].best_score > 0, "Cold records " + source)
@@ -21,6 +28,9 @@ func run_checks() -> void:
 		check(store.load_profile() == OK and store.profile == last_valid, "Interrupted primary recovers exact reward and preset state")
 		var preset: Dictionary = store.profile.preset_slots[0]
 		check(preset.name == "Remix patrol", "Named preset after restart")
+		if seed > 0:
+			check(store.profile.completed_objectives.size() == seed + 2, "All banked objectives survive restart")
+			check(store.has_livery(store.profile, mastery) and preset.choices.get("livery") == mastery, "Unlocked mastery preset survives restart")
 		change_scene_to_file(context.TITLE)
 		await scene_changed
 		current_scene.options.get_node("CombatRun").pressed.emit()
@@ -36,6 +46,8 @@ func run_checks() -> void:
 		current_scene.get_node("Content/Launch").pressed.emit()
 		await scene_changed
 		check(current_scene.sector_id == "crimson_nebula_remix" and current_scene._visual_gear == preset.gear and store.profile.appearance_choices == preset.choices, "Reapplied look and equipment at launch")
+		if seed > 0:
+			check(current_scene._launch_choices.get("livery") == mastery and current_scene._fittings.get_node("Livery").texture.resource_path.ends_with(mastery + ".png"), "Mastery livery fitted on cold public launch")
 		check("flare_cannon" in store.profile.owned_modules and "relay_pod" in store.profile.owned_modules, "Cold salvage")
 		await finish_pilot()
 		return
@@ -68,6 +80,16 @@ func run_checks() -> void:
 	damaged.store_8(42)
 	damaged.close()
 	check(store.load_profile() == OK and store.profile.sector_records == legacy.sector_records, "Recover H backup")
+	if seed > 0:
+		# Seed the earlier banked entries outside the two public flights.
+		var candidate: Dictionary = store.profile.duplicate(true)
+		for index in range(seed):
+			var route: String = SEED_ROUTES[index]
+			candidate.completed_objectives.append(MASTERIES.BY_ROUTE[route].id)
+			candidate.remix_records[route] = {"best_score": 54321 + index}
+		check(store.save_profile(candidate) == OK and store.load_profile() == OK, "Reopen pre-livery objective records")
+		check(store.has_livery(store.profile, TRIAD) == (seed >= 3), "Prior banked records backfill Triad")
+		check(not store.has_livery(store.profile, SIXFOLD), "Sixfold stays locked")
 	for source in order:
 		var id: String = source + "_remix"
 		for mouse in [false, true]:
@@ -98,6 +120,10 @@ func run_checks() -> void:
 			check(scene.sector_id == id and scene._waves.validation_errors.is_empty(), "Title launch " + id)
 			check(scene.get_node("%RouteName").text == store.catalog.sectors[id].display_name, "Remix route HUD " + id)
 			var old: Dictionary = store.profile.duplicate(true)
+			var count: int = old.completed_objectives.size()
+			var unlock := ""
+			if not mouse:
+				unlock = {2: TRIAD, 5: SIXFOLD}.get(count, "")
 			var path: String = store.save_path
 			if not mouse:
 				store.save_path += "/missing"
@@ -119,6 +145,9 @@ func run_checks() -> void:
 				await fly_regent(scene, 0, mouse, false)
 			if not mouse:
 				check(store.profile == old and scene.get_node("%SaveRetry").visible, "Unbanked result on failed write")
+				if not unlock.is_empty():
+					check(not store.has_livery(store.profile, unlock), "Failed bank keeps livery locked")
+					check(scene._final_score.text.contains("Pending livery: " + unlock.capitalize()), "Pending threshold shown")
 				store.save_path = path
 				var score: int = scene.run.score
 				scene.run.score = 0
@@ -130,6 +159,15 @@ func run_checks() -> void:
 			check(result_word in scene._final_score.text and "Victory banked" in scene._final_score.text, "Results separate attempt and bank")
 			check(scene._victory_saved and store.load_profile() == OK, "Reopen banked victory")
 			check(store.profile.completed_objectives.count(objective) == 1, "Reopened unique objective after retry and missed victory")
+			check(store.profile.completed_objectives.size() == count + int(not mouse), "Only a new successful attempt adds credit")
+			if unlock.is_empty():
+				check(not scene._final_score.text.contains("Unlocked livery:"), "No extra threshold award")
+			else:
+				check(store.has_livery(store.profile, unlock), "Threshold banked on retry")
+				check(scene._final_score.text.contains("Unlocked livery: " + unlock.capitalize()), "Banked threshold shown")
+				var unchanged: Dictionary = store.profile.duplicate(true)
+				var no_rewards: Dictionary[StringName, String] = {}
+				check(store.pending_liveries(id, objective).is_empty() and store.bank_victory(id, no_rewards, 0, {}, false, -1, objective) == OK and store.profile == unchanged, "Rebanking the same objective grants no extra credit")
 			check(store.profile.sector_records == legacy.sector_records and store.profile.remix_records[id].best_score == maxi(scene.run.score, old.remix_records.get(id, {}).get("best_score", 0)), "Independent best")
 			check(store.profile.owned_modules.count(recovery) == 1, "Carrier banked once")
 			check(store.profile.owned_modules.count("quick_charge_cell") == int(source == order.back()), "Both remix clears bank the cell once")
@@ -175,10 +213,18 @@ func run_checks() -> void:
 	current_scene.find_child("threadbeam", true, false).pressed.emit()
 	current_scene.get_node("Content/View").button_pressed = true
 	current_scene.selectors.wingtips.pressed.emit()
+	if seed > 0:
+		var choices: Array = preload("res://art/vanguard/fittings.gd").OPTIONS.livery
+		for index in range(choices.find(mastery) + 1):
+			current_scene.selectors.livery.pressed.emit()
+		check(current_scene.preview_choices.get("livery") == mastery, "Unlocked livery preview")
 	current_scene.get_node("Content/Appearance/Equip").pressed.emit()
 	current_scene.get_node("Content/Appearance/Presets/Name").text = "Remix patrol"
 	current_scene.get_node("Content/Appearance/Presets/Save").pressed.emit()
 	check(store.profile.preset_slots[0].gear.primary == "threadbeam" and not store.profile.preset_slots[0].choices.is_empty(), "Save named recovery fitting")
+	if seed > 0:
+		check(store.profile.preset_slots[0].choices.get("livery") == mastery, "Mastery livery saved in preset")
+		print("L03 mastery objective bank passed with seed ", seed)
 	await finish_pilot()
 
 

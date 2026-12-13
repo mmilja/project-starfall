@@ -9,7 +9,7 @@ const PRIMARY_SIZES := [Vector2(14, 17), Vector2(16, 19), Vector2(18, 21)]
 const OPTIONS := {
 	"wingtips": ["bulwark", "scythe", "fork"],
 	"exhaust": ["bell", "slot", "iris"],
-	"livery": ["patrol_bars", "chevron", "roundel"],
+	"livery": ["patrol_bars", "chevron", "roundel", "mastery_triad", "mastery_sixfold"],
 	"lights": ["marker", "dock", "escort"],
 	"trail": ["ion", "pulse", "vapor"],
 }

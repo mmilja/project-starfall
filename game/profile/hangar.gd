@@ -1,44 +1,6 @@
 extends CenterContainer
 
-const ACQUISITION := {
-	"signal_dart": "Defeat the marked carrier and win Final Armada Remix.",
-	"crossline_cannon": "Defeat the marked carrier and win Orbital Defense Remix.",
-	"vector_lens": "Defeat the marked Drift Pylon and win Event Horizon Remix.",
-	"sweep_disc": "Defeat the marked Rail Tender and win Dead Colony Remix.",
-	"threadbeam": "Recover the marked Crimson Remix Broadside.",
-	"interceptor_pod": "Recover the marked Hive Remix Mine Layer.",
-	"quick_charge_cell": "Bank both remix victories.",
-	"flux_regulator": "Salvage the Gravity Custodian’s intact field regulator.",
-	"relay_pod": "Leave the Brood Regent signal organ intact.",
-	"flare_cannon": "Leave the Veil Frigate emitter intact.",
-	"rail_capacitor": "Recover the wave-two carrier in Dead Colony.",
-	"induction_coil": "Salvage the intact Foundry Sentinel coil.",
-}
-
-const EFFECTS := {
-	"crossline_cannon": "Alternates left and right. Higher tiers widen the firing angle.",
-	"signal_dart": "Spend one charge to mark a target for two seconds. Hit it with primary fire for +3 damage.",
-	"sweep_disc": "One charge. Sweeps right and returns on a wider arc.",
-	"vector_lens": "Shorter reflect window. Returns shots along your aim.",
-	"threadbeam": "Hold contact with one target to build beam power.",
-	"interceptor_pod": "Clears up to four nearby bolts in a forward cone. Stores one charge.",
-	"quick_charge_cell": "Stores 80 energy. Recharge begins 0.65 seconds after release.",
-	"flux_regulator": "Reflect and release for 8 energy. Recharge begins after 1.5 seconds.",
-	"relay_pod": "One charge per pod. Anchors ahead, then fires three narrow pulses.",
-	"flare_cannon": "Splits at 224 px. Higher tiers fire faster. Aim off-center at range.",
-	"rail_capacitor": "One charge. Pierces one enemy, stops on a boss.",
-	"induction_coil": "Standard reflect timing. Stronger returns, costlier absorbs.",
-	"pulse_cannon": "Fast, straight pulses. Power-ups add firing lanes.",
-	"plasma_spreader": "Wider fan with two extra bolts. Slower bolts and fire rate.",
-	"warden_plasma_cannon": "Harder hits in narrow lanes. Slower fire rate.",
-	"missile_burst": "Three missiles in a fan. Stores two charges.",
-	"warden_missile_rack": "One tracking missile per shot. Stores one charge.",
-	"standard_shield": "Reflect on activation, then hold to absorb.",
-	"engine_accelerator": "25% faster steering with standard shield behavior.",
-	"reflection_lens": "Longer reflection window. Holding drains energy faster.",
-	"warden_shield_core": "Longer absorption. Recharge starts later.",
-}
-
+const Modules := preload("res://profile/module_catalog.gd")
 
 const HINTS := {
 	"saffron_guard": "Bank original Orbital Defense without losing a life.",
@@ -60,7 +22,7 @@ var preview_gear := {}
 var selectors := {}
 var unavailable_choices := {}
 var preset_index := 0
-
+var compare_selectors := {}
 
 
 func _ready() -> void:
@@ -91,27 +53,55 @@ func _ready() -> void:
 		var group := ButtonGroup.new()
 		for id in LocalProfile.SLOT_MODULES[slot]:
 			if id not in LocalProfile.profile.owned_modules:
-				if ACQUISITION.has(id):
-					var hint := Label.new()
-					hint.text = "%s (locked)\n%s" % [str(id).capitalize(), ACQUISITION[id]]
-					section.add_child(hint)
 				continue
 			var choice := CheckBox.new()
 			choice.name = id
 			choice.button_group = group
 			choice.text = "%s%s\n%s" % [str(id).capitalize(),
-					" (starter)" if id == LocalProfile.STARTERS[slot] else "", EFFECTS[id]]
+					" (starter)" if id == LocalProfile.STARTERS[slot] else "", Modules.EFFECTS[id]]
 			choice.button_pressed = gear[slot] == id
 			section.add_child(choice)
 			choice.pressed.connect(_equip.bind(slot, id, group))
 			if slot == "primary" and gear[slot] == id:
 				choice.grab_focus()
+		_add_compare_selector(section, slot, gear[slot])
+	_inspect_module("primary", gear.primary)
 	var context := get_node("/root/LaunchContext")
 	$Content/Launch.pressed.connect(context.launch.bind(context.sector_id))
 	$Content/Back.text = "Back to sector select" if context.hangar_back == context.SELECTOR else "Return to drill"
 	$Content/Back.visible = context.hangar_back != context.TITLE
 	$Content/Back.pressed.connect(func(): get_tree().change_scene_to_file(context.hangar_back))
 	$Content/TitleButton.pressed.connect(func(): get_tree().change_scene_to_file("res://ui/title.tscn"))
+
+
+func _add_compare_selector(section: VBoxContainer, slot: String, equipped: String) -> void:
+	var selector := OptionButton.new()
+	selector.name = "Inspect" + slot.capitalize()
+	selector.allow_reselect = true
+	for id: String in Modules.SLOT_MODULES[slot]:
+		var suffix := " (locked)" if id not in LocalProfile.profile.owned_modules else ""
+		selector.add_item("Inspect " + id.capitalize() + suffix)
+		selector.set_item_metadata(selector.item_count - 1, id)
+		if id == equipped:
+			selector.select(selector.item_count - 1)
+	section.add_child(selector)
+	compare_selectors[slot] = selector
+	selector.item_selected.connect(func(index: int): _inspect_module(slot, selector.get_item_metadata(index)))
+
+
+func _inspect_module(slot: String, id: String) -> void:
+	var equipped := LocalProfile.resolved_equipment(LocalProfile.profile)
+	var current: String = equipped[slot]
+	var ownership := "owned" if id in LocalProfile.profile.owned_modules else "locked"
+	var selector: OptionButton = compare_selectors[slot]
+	selector.select(Modules.SLOT_MODULES[slot].find(id))
+	$Content/Comparison.text = "%s equipped · %s\n%s %s\nInspecting %s (%s)\n%s %s\nSource: %s" % [
+		slot.capitalize(), current.capitalize(), Modules.EFFECTS[current], Modules.TRADE_OFFS[current],
+		id.capitalize(), ownership, Modules.EFFECTS[id], Modules.TRADE_OFFS[id], Modules.ACQUISITION[id],
+	]
+	preview_gear = equipped.duplicate()
+	preview_gear[slot] = id
+	_preview($Content/Preview/Tier.selected)
 
 
 func _draw_flare_preview() -> void:
@@ -147,22 +137,25 @@ func _unhandled_input(event: InputEvent) -> void:
 func _equip(slot: String, id: String, group: ButtonGroup) -> void:
 	var previous: String = LocalProfile.profile.equipment[slot]
 	if previous == id:
+		_inspect_module(slot, id)
 		return
 	var candidate := LocalProfile.profile.duplicate(true)
 	candidate.equipment[slot] = id
 	if LocalProfile.save_profile(candidate) == OK:
 		_reset_preview()
-		_preview($Content/Preview/Tier.selected)
+		_inspect_module(slot, id)
 		$Content/Status.text = "%s equipped for future sorties." % id.capitalize()
 	else:
 		for button in group.get_buttons():
 			button.button_pressed = button.name == previous
+		_inspect_module(slot, previous)
 		$Content/Status.text = "Could not save. %s is still equipped." % previous.capitalize()
 
 
 func _switch_view(appearance: bool) -> void:
 	$Content/View.text = "Equipment" if appearance else "Appearance"
 	$Content/EquipmentScroll.visible = not appearance
+	$Content/Comparison.visible = not appearance
 	$Content/Appearance.visible = appearance
 	$Content/Status.text = "Preview a style, then equip it." if appearance else "Select owned gear to equip it for future sorties."
 	_reset_preview()
@@ -171,6 +164,8 @@ func _switch_view(appearance: bool) -> void:
 	_inspect(index)
 	if appearance:
 		$Content/Appearance/Styles.grab_focus()
+	else:
+		_inspect_module("primary", preview_gear.primary)
 
 
 func _inspect(index: int) -> void:
@@ -182,7 +177,7 @@ func _inspect(index: int) -> void:
 func _reset_preview() -> void:
 	unavailable_choices.clear()
 	preview_style = LocalProfile.profile.equipped_style
-	preview_choices = LocalProfile.profile.appearance_choices.duplicate()
+	preview_choices = LocalProfile.available_appearance(LocalProfile.profile, preview_style, LocalProfile.profile.appearance_choices)
 	preview_gear = LocalProfile.resolved_equipment(LocalProfile.profile)
 
 
@@ -199,15 +194,22 @@ func _refresh() -> void:
 	preview_choices = resolved
 	var profile := LocalProfile.profile
 	var owned: bool = preview_style in profile.owned_styles
-	$Content/Appearance/Hint.text = ("Owned" if owned else HINTS[preview_style])
-	$Content/Appearance/Equip.disabled = not owned or (preview_style == profile.equipped_style and preview_choices == profile.appearance_choices and preview_gear == profile.equipment)
+	var hint: String = "Owned" if owned else HINTS[preview_style]
+	var livery: String = preview_choices.get("livery", "")
+	var livery_locked := not LocalProfile.has_livery(profile, livery)
+	if livery_locked:
+		hint += "  ·  Livery locked: bank %d unique objectives (%d banked)." % [
+			LocalProfile.MASTERY_LIVERIES[livery], profile.completed_objectives.size(),
+		]
+	$Content/Appearance/Hint.text = hint
+	$Content/Appearance/Equip.disabled = not owned or livery_locked or (preview_style == profile.equipped_style and preview_choices == profile.appearance_choices and preview_gear == profile.equipment)
 	if not messages.is_empty():
 		$Content/Status.text = " ".join(messages)
 	_preview($Content/Preview/Tier.selected)
 
 
 func _equip_style() -> void:
-	if preview_style not in LocalProfile.profile.owned_styles:
+	if preview_style not in LocalProfile.profile.owned_styles or not LocalProfile.has_livery(LocalProfile.profile, preview_choices.get("livery", "")):
 		return
 	var candidate := LocalProfile.profile.duplicate(true)
 	candidate.equipped_style = preview_style
@@ -264,6 +266,20 @@ func _select_preset(index: int) -> void:
 	$Content/Appearance/Presets/Name.text = "" if preset == null else preset.name
 	$Content/Appearance/Presets/Preview.disabled = preset == null
 	$Content/Appearance/Presets/Save.text = "Save Current" if preset == null else "Overwrite"
+	$Content/Appearance/PresetSummary.text = _preset_summary(preset)
+
+
+func _preset_summary(preset: Variant) -> String:
+	if preset == null:
+		return "Empty preset."
+	var gear := PackedStringArray()
+	for slot in LocalProfile.STARTERS:
+		gear.append(str(preset.gear[slot]).capitalize())
+	var look := PackedStringArray()
+	for slot in Fittings.OPTIONS:
+		var id: String = preset.choices.get(slot, "")
+		look.append("%s %s" % [slot.capitalize(), "Stock" if id.is_empty() else id.capitalize()])
+	return "%s · %s\n%s\n%s" % [preset.name, str(preset.style).capitalize(), " / ".join(gear), " · ".join(look)]
 
 
 func _save_preset() -> void:
@@ -272,7 +288,7 @@ func _save_preset() -> void:
 	candidate.preset_slots[preset_index] = {
 		"name": label if not label.is_empty() else "Preset %d" % (preset_index + 1),
 		"style": candidate.equipped_style, "gear": LocalProfile.resolved_equipment(candidate),
-		"choices": Fittings.resolve_choices(candidate.equipped_style, candidate.appearance_choices),
+		"choices": LocalProfile.available_appearance(candidate, candidate.equipped_style, candidate.appearance_choices),
 	}
 	var saved := LocalProfile.save_profile(candidate)
 	_select_preset(preset_index)
@@ -281,13 +297,19 @@ func _save_preset() -> void:
 
 func _preview_preset() -> void:
 	unavailable_choices.clear()
-	var preset: Dictionary = LocalProfile.profile.preset_slots[preset_index]
+	var preset: Variant = LocalProfile.profile.preset_slots[preset_index]
+	if preset == null:
+		return
 	var profile := LocalProfile.profile.duplicate(true)
 	profile.equipment = preset.gear
 	preview_gear = LocalProfile.resolved_equipment(profile)
 	preview_style = preset.style if preset.style in profile.owned_styles else LocalProfile.STANDARD_STYLE
 	preview_choices = preset.choices.duplicate()
 	var changes := PackedStringArray()
+	var livery: String = preview_choices.get("livery", "")
+	if not LocalProfile.has_livery(profile, livery):
+		preview_choices.erase("livery")
+		changes.append("%s locked. Using Stock livery." % livery.capitalize())
 	if preset.style != preview_style:
 		changes.append("%s → %s" % [preset.style.capitalize(), preview_style.capitalize()])
 	for slot in preview_gear:

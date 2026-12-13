@@ -76,6 +76,16 @@ func verify() -> void:
 					check(style in fittings.get_node("Hull").texture.resource_path, "Style hull")
 			fittings.fit("unknown", gear, tier)
 			check(fittings._style == store.STANDARD_STYLE, "Invalid style fallback")
+		if i in [0, 3]:
+			for style: String in store.STYLES:
+				for livery: String in store.MASTERY_LIVERIES:
+					var choices := {"livery": livery, "wingtips": "bulwark", "exhaust": "bell", "lights": "marker", "trail": "ion"}
+					fittings.fit(style, gear, 2, choices)
+					for slot in choices:
+						var layer: Sprite2D = fittings.get_node(slot.capitalize())
+						check(layer.texture != null and layer.texture.resource_path.ends_with("/%s/%s/%s.png" % [style, slot, choices[slot]]), "Layer %s / %s / %s" % [style, livery, slot])
+			fittings.fit(store.STANDARD_STYLE, gear, 2)
+			check(fittings.get_node("Livery").texture == null, "Stock has no livery overlay")
 		var previews := []
 		var selector: OptionButton = current_scene.get_node("Content/Preview/Tier")
 		for index in range(3):
