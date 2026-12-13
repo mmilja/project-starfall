@@ -173,6 +173,7 @@ escorts = Array[StringName]([&"left_first", &"left_second"])
 first_cue = 1
 lead = 0.75
 rest = 7
+withdraw_on_coordinator_loss = Array[StringName]([&"left_first", &"left_second"])
 
 [sub_resource type="Resource" id="right_signal_route"]
 script = ExtResource("flight_route")
@@ -220,6 +221,7 @@ escorts = Array[StringName]([&"right_first", &"right_second"])
 first_cue = 4
 lead = 0.75
 rest = 7
+withdraw_on_coordinator_loss = Array[StringName]([&"right_first", &"right_second"])
 
 [sub_resource type="Resource" id="split_brood"]
 script = ExtResource("wave_definition")

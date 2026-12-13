@@ -6,3 +6,6 @@ extends Resource
 @export var first_cue := 0.5
 @export var lead := 0.75
 @export var rest := 1.0
+
+## Opt-in living escorts that disengage after this coordinator is defeated.
+@export var withdraw_on_coordinator_loss: Array[StringName] = []

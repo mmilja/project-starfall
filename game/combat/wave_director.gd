@@ -25,6 +25,11 @@ signal recovery_earned(unlock_id: StringName, display_name: String)
 signal wave_cleared(index: int)
 signal wave_changed(index: int, total: int)
 
+const WITHDRAW_SECONDS := 0.9
+# Presentation-only notices may outlast the cleared wave; never targetable.
+var withdrawal_notices: Array[Dictionary] = []
+var _field: Rect2
+
 
 class LiveEnemy:
 	var ambush: WaveDefinition.Ambush
@@ -51,6 +56,12 @@ class LiveEnemy:
 	var dive_contact := false
 	var plate_normal := Vector2.ZERO
 	var opening_index := -1
+	var withdraw_at := -1.0
+	var withdraw_from := Vector2.ZERO
+	var withdraw_to := Vector2.ZERO
+
+	func withdrawing() -> bool:
+		return withdraw_at >= 0.0
 
 	func snapshot_plate(age: float) -> void:
 		var cycle := spawn.plate_hold_seconds + spawn.plate_recovery_seconds
@@ -192,6 +203,7 @@ func resolve_controllers() -> void:
 
 
 func _init(encounter: Encounter, field: Rect2 = CombatField.CLASSIC) -> void:
+	_field = field
 	_encounter = encounter
 	_catalog = EncounterCatalog.new(encounter, field)
 	validation_errors = _catalog.errors
@@ -207,6 +219,7 @@ func reset() -> void:
 	mines.clear()
 	belt.clear()
 	live_enemies.clear()
+	withdrawal_notices.clear()
 	wave_index = 0
 	_time = 0.0
 	_next_serial = 0
@@ -219,6 +232,9 @@ func advance(time: float) -> void:
 	if not validation_errors.is_empty():
 		return
 	_time = time
+	for index in range(withdrawal_notices.size() - 1, -1, -1):
+		if _due(withdrawal_notices[index].until):
+			withdrawal_notices.remove_at(index)
 	while _next_drop < _timed_drops.size() and _due(_timed_drops[_next_drop].at_seconds):
 		var drop := _timed_drops[_next_drop]
 		_next_drop += 1
@@ -250,6 +266,13 @@ func advance(time: float) -> void:
 	_step_groups(false)
 	for index in range(live_enemies.size() - 1, -1, -1):
 		var enemy := live_enemies[index]
+		if enemy.withdrawing():
+			if _due(enemy.withdraw_at + WITHDRAW_SECONDS):
+				live_enemies.remove_at(index)
+			else:
+				enemy.previous_position = enemy.position
+				enemy.position = enemy.withdraw_from.lerp(enemy.withdraw_to, clampf((_time - enemy.withdraw_at) / WITHDRAW_SECONDS, 0.0, 1.0))
+			continue
 		var age := _time - enemy.started_at
 		if enemy.definition.behavior == Enemy.Behavior.SCREEN_GUARD:
 			enemy.snapshot_plate(age)
@@ -379,9 +402,35 @@ func damage(enemy: LiveEnemy, amount: int) -> void:
 			objective_fact.emit(_encounter.waves[wave_index].id, enemy.spawn.id, &"before_call", enemy.serial, 0, &"")
 		pending_pairs.erase(enemy.spawn.id)
 		live_enemies.erase(enemy)
+		_begin_group_withdrawal(enemy)
 		enemy_defeated.emit(enemy.serial)
 		if not enemy.spawn.reward_id.is_empty():
 			_award_reward(enemy.spawn.reward_id, enemy.position)
+
+
+
+func _begin_group_withdrawal(coordinator: LiveEnemy) -> void:
+	for sequence in sequences:
+		var group := sequence.group
+		if group.coordinator != coordinator.spawn.id or group.withdraw_on_coordinator_loss.is_empty():
+			continue
+		var count := 0
+		for escort in live_enemies:
+			if escort.spawn.id not in group.withdraw_on_coordinator_loss or escort.spawn.id not in group.escorts or escort.required or escort.withdrawing() or escort.route.exits_on_completion or not escort.spawn.reward_id.is_empty() or escort.definition.behavior != Enemy.Behavior.TARGET:
+				continue
+			escort.withdraw_at = _time
+			escort.withdraw_from = escort.position
+			var side := _field.position.x - escort.definition.sprite_size if escort.position.x < _field.get_center().x else _field.end.x + escort.definition.sprite_size
+			escort.withdraw_to = Vector2(side, maxf(0.0, escort.position.y - 100.0))
+			count += 1
+		sequence.pending = null
+		if count > 0:
+			withdrawal_notices.append({"position": coordinator.position, "until": _time + WITHDRAW_SECONDS, "count": count})
+		break
+
+
+func clear_blockers() -> Array[LiveEnemy]:
+	return live_enemies.filter(func(enemy: LiveEnemy) -> bool: return not enemy.withdrawing())
 
 
 func protecting_relay(enemy: LiveEnemy) -> LiveEnemy:
@@ -425,11 +474,14 @@ func resolve_clear(terminal_destroyed := false) -> void:
 		return
 	if terminal_scene() != null and not terminal_destroyed:
 		return
-	if not pending_pairs.is_empty() or _next_spawn < _spawns.size() or not live_enemies.is_empty() or not mines.is_empty():
+	if not pending_pairs.is_empty() or _next_spawn < _spawns.size() or not clear_blockers().is_empty() or not mines.is_empty():
 		return
 
 	if _pending_authored_hazard():
 		return
+	# A cleared wave never carries disengaging actors into the next wave.
+	# Already committed linked bolts are independent of these actors.
+	live_enemies.clear()
 	var cleared_index := wave_index
 	var cleared_wave := _encounter.waves[cleared_index]
 	wave_index += 1
@@ -468,11 +520,12 @@ func visible_clear_hint() -> Dictionary:
 		return {}
 	if not pending_pairs.is_empty() or _next_spawn < _spawns.size() or _pending_authored_hazard():
 		return {}
-	if live_enemies.size() == 1 and mines.is_empty():
-		var carrier := live_enemies[0]
+	var blockers := clear_blockers()
+	if blockers.size() == 1 and mines.is_empty():
+		var carrier := blockers[0]
 		if carrier.required and carrier.visibility >= 1.0:
 			return {"kind": &"carrier", "position": carrier.position, "radius": carrier.radius}
-	if live_enemies.is_empty() and mines.size() == 1:
+	if blockers.is_empty() and mines.size() == 1:
 		var mine := mines[0]
 		return {"kind": &"active_mine" if mine.active else &"arming_mine", "position": mine.origin, "radius": Mine.RADIUS}
 	return {}
@@ -571,7 +624,7 @@ func _award_reward(reward_id: StringName, position: Vector2) -> void:
 
 func _member(id: StringName, time: float) -> LiveEnemy:
 	for enemy in live_enemies:
-		if enemy.spawn.id != id or time + RunState.TIME_EPSILON < enemy.started_at:
+		if enemy.withdrawing() or enemy.spawn.id != id or time + RunState.TIME_EPSILON < enemy.started_at:
 			continue
 		if enemy.route.exits_on_completion and time + RunState.TIME_EPSILON >= enemy.started_at + enemy.route.travel_seconds:
 			continue

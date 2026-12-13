@@ -166,6 +166,20 @@ func _validate_wave(wave: Wave) -> void:
 		errors.append("Wave '%s' references unknown clear condition '%s'." % [wave.id, wave.clear_id])
 		return
 	_validate_belt(wave, spawns, clear)
+	# Withdrawal is an explicit group-member opt-in. Passive, nonreward,
+	# nonrequired escorts only; their existing route cannot already depart.
+	for group in wave.groups:
+		if group == null:
+			continue
+		var marked_withdrawals := {}
+		for id in group.withdraw_on_coordinator_loss:
+			var member := spawns.get(id) as Spawn
+			var definition := enemies.get(member.enemy_id) as Enemy if member != null else null
+			var route := routes.get(member.route_id) as Route if member != null else null
+			if id not in group.escorts or marked_withdrawals.has(id) or member == null or definition == null or definition.behavior != Enemy.Behavior.TARGET or route == null or route.exits_on_completion or clear.required_carriers.has(id) or not member.reward_id.is_empty():
+				errors.append("Invalid disengaging escort '%s' in wave '%s'." % [id, wave.id])
+			marked_withdrawals[id] = true
+
 	for spawn: Spawn in spawns.values():
 		var reward := rewards.get(spawn.reward_id) as Reward
 		if reward != null and not reward.unlock_id.is_empty() and not clear.required_carriers.has(spawn.id):

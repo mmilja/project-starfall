@@ -51,6 +51,7 @@ on:
       - 'tools/orbital_presentation_smoke.gd'
       - 'tools/dead_colony_smoke.gd'
       - 'tools/gf01_furnace_smoke.gd'
+      - 'tools/gf03_split_brood_smoke.gd'
       - 'tools/ambush_smoke.gd'
       - 'tools/l01_objective_smoke.gd'
       - 'tools/l02_handoff_smoke.gd'
@@ -595,6 +596,19 @@ jobs:
         with:
           name: F04-relay-pod-${{ github.event.pull_request.head.sha || github.sha }}
           path: ${{ runner.temp }}/f04-profile/Godot/app_userdata/Project Starfall/f04-*.png
+          if-no-files-found: error
+
+      - name: Verify Split Brood disengagement and capture matched cues
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'gf03-profile'
+          & $env:GODOT_EDITOR --path game --audio-driver Dummy --fixed-fps 60 --script (Resolve-Path tools/gf03_split_brood_smoke.gd).Path -- --capture
+          if ($LASTEXITCODE -ne 0) { throw "GF03 Split Brood checks failed" }
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Starfall-GF03-disengagement-cues
+          path: ${{ runner.temp }}/gf03-profile/Godot/app_userdata/Project Starfall/gf03-*.png
           if-no-files-found: error
 
       - name: Fly the Hive starter routes and capture the formations
