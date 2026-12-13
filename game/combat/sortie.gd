@@ -163,6 +163,24 @@ func capture_launch(store: Node) -> void:
 
 
 var _trial_snapshot: Dictionary = {}
+var _trial_finished := false
+var _trial_marked_return := false
+var _trial_return_damage := false
+signal trial_curve_emitted(at: float, path: PackedVector2Array)
+
+
+func trial_finished() -> bool:
+	return _trial_finished
+
+
+func trial_won() -> bool:
+	if not _trial_finished or run.lives == 0:
+		return false
+	match _trial_snapshot.get("id", ""):
+		Trials.THREAD: return run.lives_lost == 0
+		Trials.RETURN: return _trial_marked_return and _trial_return_damage
+	return true
+
 
 
 func capture_trial(snapshot: Dictionary, authored: Encounter) -> bool:
@@ -445,6 +463,9 @@ func retry() -> void:
 	_victory_snapshot.clear()
 	_clear_feedback()
 	_victory_saved = false
+	_trial_finished = false
+	_trial_marked_return = false
+	_trial_return_damage = false
 	if _terminal != null:
 		remove_child(_terminal)
 		_terminal.queue_free()
@@ -483,11 +504,14 @@ func retry() -> void:
 	_launch_choices = _launch_snapshot.choices.duplicate(true) if not _launch_snapshot.is_empty() else store.available_appearance(store.profile, _launch_style, store.profile.appearance_choices)
 	_fittings.clear_cues()
 	_ship.movement_multiplier = ACCELERATOR_MULTIPLIER if gear.utility == "engine_accelerator" else 1.0
+	_shield.trial_rule = _trial_snapshot.get("rule", Trials.CURRENT)
 	_shield.equip(gear.utility)
 	_cannon.module_id = gear.primary
 	_secondary = gear.secondary
 	run.missile_capacity = 1 if _secondary in ["rail_capacitor", "warden_missile_rack", "interceptor_pod", "sweep_disc"] else RunState.MAX_MISSILE_CHARGES
 	run.reset()
+	if _shield.trial_rule == Trials.NONE:
+		run.set_shield_energy(0.0)
 	_last_rail = null
 	_waves.reset()
 	_update_objective()
@@ -534,7 +558,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _physics_process(delta: float) -> void:
-	if run.lives == 0 or (_terminal != null and _terminal.outcome != Terminal.Outcome.FIGHTING):
+	if _trial_finished or run.lives == 0 or (_terminal != null and _terminal.outcome != Terminal.Outcome.FIGHTING):
 		return
 
 	_shield.set_held(Input.is_action_pressed(ActiveShield.ACTION))
@@ -598,7 +622,7 @@ func _physics_process(delta: float) -> void:
 		ProjectileStream.advance(_missiles, MISSILE_SPEED * delta, bounds, _hit_target.bind(MISSILE_DAMAGE))
 	_advance_discs(delta)
 	_advance_anchors(delta, previous_parts)
-	ProjectileStream.advance(_reflected, BOLT_SPEED * delta, bounds, _hit_target.bind(REFLECT_DAMAGE * _shield.return_multiplier))
+	ProjectileStream.advance(_reflected, BOLT_SPEED * delta, bounds, _returned_target.bind(REFLECT_DAMAGE * _shield.return_multiplier))
 	_waves.resolve_controllers()
 	_waves.resolve_belt()
 	if _waves.belt.contact(_previous_ship_position, ship_position, run.elapsed_time - delta, run.elapsed_time, Vanguard.CONTACT_RADIUS):
@@ -635,6 +659,11 @@ func _physics_process(delta: float) -> void:
 			_launch_due_bolts()
 		else:
 			_threats.advance(_waves.live_enemies, run.elapsed_time, _previous_ship_position, ship_position)
+	if not _trial_snapshot.is_empty() and _waves.wave_index >= encounter.waves.size():
+		_trial_finished = true
+		_cannon.require_fresh_fire()
+		_ship.set_physics_process(false)
+		_ship.set_process_input(false)
 	_previous_ship_position = ship_position
 	_show_damage_feedback()
 	_show_shield_feedback()
@@ -735,6 +764,15 @@ func _intercept(origin: Vector2, forward: Vector2) -> void:
 		if nearest == null:
 			break
 		_bolts.erase(nearest)
+
+
+func _returned_target(from: Vector2, to: Vector2, damage: int) -> bool:
+	var guard = _waves.belt_member(&"return_guard") if _trial_snapshot.get("id") == Trials.RETURN else null
+	var before: int = guard.health if guard != null else 0
+	var hit := _hit_target(from, to, damage)
+	if _trial_marked_return and guard != null and guard.health < before:
+		_trial_return_damage = true
+	return hit
 
 
 func _hit_target(from: Vector2, to: Vector2, damage: int) -> bool:
@@ -1047,6 +1085,8 @@ signal assisted_curve_reflected(curve: GravityCurve, contact_age: float)
 
 
 func _launch_curve(curve: GravityCurve) -> void:
+	if not _trial_snapshot.is_empty():
+		trial_curve_emitted.emit(run.elapsed_time, curve.preview())
 	var bolt := HostileBolt.new(curve.position_at(0), Vector2.ZERO, BOLT_RADIUS, true)
 	bolt.linked_at = curve.launched_at
 	bolt.curve = curve
@@ -1098,6 +1138,9 @@ func _advance_bolts(delta: float, bounds: Rect2, ship_position: Vector2, sector_
 				shield_contact_resolved.emit(&"Reflected" if impact_mode == ActiveShield.Mode.REFLECT else &"Absorbed", contact)
 				if impact_mode == ActiveShield.Mode.REFLECT:
 					var incoming := bolt.velocity.normalized()
+					if _trial_snapshot.get("id") == Trials.RETURN and bolt.curve != null:
+						var guard = _waves.belt_member(&"return_guard")
+						_trial_marked_return = guard != null and guard.plate_normal.is_zero_approx()
 					if bolt.curve != null:
 						var contact_time := bolt.age + fraction * travel
 						contact = bolt.curve.position_at(contact_time)
@@ -1311,6 +1354,12 @@ func _play_module_cue(stream: AudioStream) -> void:
 
 
 func _show_shield_feedback() -> void:
+	if _shield.trial_rule == Trials.NONE or (_shield.trial_rule == Trials.ONE_HIT and run.shield_energy <= 0.0):
+		_fittings.get_node("Utility/Cue").hide()
+		_shield_status.text = "No shield" if _shield.trial_rule == Trials.NONE else "Shield broken"
+		_shield_status.modulate = Color.WHITE
+		_shield_status.visible = run.lives > 0
+		return
 	_fittings.get_node("Utility/Cue").visible = _shield.refund_cue_active() if _shield.flux_equipped else _shield.mode() != ActiveShield.Mode.OFF
 	if _visual_gear.get("utility") == "quick_charge_cell":
 		var ready := _shield.recharge_ready()

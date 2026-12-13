@@ -446,6 +446,8 @@ func _pending_authored_hazard() -> bool:
 	if belt.blocks_clear(_time):
 		return true
 	var wave := _encounter.waves[wave_index]
+	if not _due(_wave_started_at + wave.minimum_survival_seconds):
+		return true
 	for event in wave.curves:
 		var activation := activations.get(event.attack_id) as Activation
 		if activation != null and activation.resolved and not activation.committed:

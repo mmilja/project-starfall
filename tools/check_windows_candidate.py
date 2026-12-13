@@ -317,6 +317,19 @@ def verify(archive: Path, commit: str) -> None:
         if label == "N05" and commit != "645fb0affa5bedd763a47c6e38b8209456845bf6":
             launch("o01-trial-snapshots", "--script",
                    str(driver.with_name("o01_trial_snapshot_smoke.gd")), scripted=True, timeout_seconds=90)
+        if label == "N05" and commit not in ("645fb0affa5bedd763a47c6e38b8209456845bf6",
+                                                "ee6f8bd6aee2c7a2c3c6d431e1a1885473a9b38f"):
+            launch("o02-authored-trials", "--resolution", "540x720", "--script",
+                   str(driver.with_name("o02_trials_smoke.gd")), "--", "--capture",
+                   scripted=True, native=True, timeout_seconds=180)
+            if os.environ.get("STARFALL_O02_CAPTURES"):
+                captures = Path(os.environ["STARFALL_O02_CAPTURES"])
+                captures.mkdir(parents=True, exist_ok=True)
+                for field in ("classic", "wide"):
+                    for cue in ("hold", "thread", "return"):
+                        name = f"o02-{cue}-{field}.png"
+                        shutil.copyfile(profile / name, captures / name)
+                shutil.copyfile(profile / "o02-crossing-classic.png", captures / "o02-crossing-classic.png")
         # Interrupt the primary after preserving the known remapped settings.
         shutil.copyfile(save, save.with_suffix(".save.bak"))
         save.write_bytes(b"bad")

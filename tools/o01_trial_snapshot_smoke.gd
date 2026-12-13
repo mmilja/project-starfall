@@ -21,7 +21,7 @@ func verify() -> void:
 			check(Trials.TRIALS[id].loaner[slot] in store.SLOT_MODULES[slot], "Valid loaner slot")
 	check(not ctx.launch_trial("bad", Trials.LOANER, "Classic") and not ctx.launch_trial(Trials.HOLD, "bad", "Classic"), "Reject invalid trial/category")
 	check(not ctx.launch_trial(Trials.HOLD, Trials.LOANER, "Classic", Trials.ONE_HIT) and not ctx.launch_trial(Trials.COMPARISON, Trials.OWNED, "Classic"), "Rule scoped only to fixed comparison")
-	check(not ctx.launch_trial(Trials.COMPARISON, Trials.LOANER, "Wide") and not ctx.launch_trial(Trials.COMPARISON, Trials.LOANER, "Classic", Trials.NONE), "O01 only runs current baseline; alternatives deferred")
+	check(not ctx.launch_trial(Trials.COMPARISON, Trials.LOANER, "Wide"), "Comparison stays Classic")
 	for field in ["Classic", "Wide"]:
 		for category in [Trials.LOANER, Trials.OWNED]:
 			var before: Dictionary = store.profile.duplicate(true)

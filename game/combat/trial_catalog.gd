@@ -12,13 +12,13 @@ const ONE_HIT := "One hit"
 const NONE := "None"
 const SHIELD_RULES := [CURRENT, ONE_HIT, NONE]
 const TRIALS := {
-	HOLD: {"name": "Hold the Line", "goal": "Compare sustained aim and coverage.", "loaner": {"primary": "threadbeam", "secondary": "missile_burst", "utility": "standard_shield"}},
-	THREAD: {"name": "Thread the Gap", "goal": "Read the marked gap and intercept incoming fire.", "loaner": {"primary": "pulse_cannon", "secondary": "interceptor_pod", "utility": "engine_accelerator"}},
-	RETURN: {"name": "Return Fire", "goal": "Return a marked shot during the opening.", "loaner": {"primary": "pulse_cannon", "secondary": "missile_burst", "utility": "vector_lens"}},
-	COMPARISON: {"name": "Shield comparison (internal)", "goal": "Compare the same pattern and starting setup.", "loaner": {"primary": "pulse_cannon", "secondary": "missile_burst", "utility": "standard_shield"}},
+	HOLD: {"name": "Hold the Line", "goal": "Clear the Mender and staggered formation.", "loaner": {"primary": "threadbeam", "secondary": "missile_burst", "utility": "standard_shield"}},
+	THREAD: {"name": "Thread the Gap", "goal": "Clear the mine and side volley without losing a life.", "loaner": {"primary": "pulse_cannon", "secondary": "interceptor_pod", "utility": "engine_accelerator"}},
+	RETURN: {"name": "Return Fire", "goal": "Return the marked curve into the exposed Guard.", "loaner": {"primary": "pulse_cannon", "secondary": "missile_burst", "utility": "vector_lens"}},
+	COMPARISON: {"name": "Shield comparison (internal)", "goal": "Survive the same 60-second fixed pattern.", "loaner": {"primary": "pulse_cannon", "secondary": "missile_burst", "utility": "standard_shield"}},
 }
 const PUBLIC_IDS := [HOLD, THREAD, RETURN]
-const Fixture := preload("res://combat/encounters/opening_waves.tres")
+const Encounters := preload("res://combat/trial_encounters.gd")
 
 
 static func snapshot(store: Node, id: String, category: String, field: String, rule: String) -> Dictionary:
@@ -38,17 +38,8 @@ static func snapshot(store: Node, id: String, category: String, field: String, r
 
 
 static func rule_available(rule: String) -> bool:
-	# O01 establishes the selector contract only. O02 supplies alternative mechanics.
-	return rule == CURRENT
+	return rule in SHIELD_RULES
 
 
 static func encounter_for(id: String) -> CombatEncounter:
-	# O01 internal structural fixture; O02 authors the real trial schedules.
-	if id not in [HOLD, COMPARISON]:
-		return null
-	var copy := Fixture.duplicate_deep(Resource.DEEP_DUPLICATE_ALL) as CombatEncounter
-	copy.id = StringName(id)
-	copy.waves = [copy.waves[0]]
-	copy.requires_terminal = false
-	copy.timed_drops.clear()
-	return copy
+	return Encounters.build(id)
