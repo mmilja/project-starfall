@@ -67,7 +67,13 @@ func flight(scene: Node, mouse: bool, capture: bool, first_target: StringName = 
 			if waves.cued_escort(waves.sequences[0]) != null:
 				label = "order"
 			if age >= 4.5 and not waves.live_enemies.is_empty():
-				var target = waves.live_enemies.back() if right_route else waves.live_enemies.front()
+				# Same-tick spawns may enter the live list in either order.
+				var target = waves.live_enemies.front()
+				for id: StringName in [&"beacon_bastion", &"outer_signal", &"outer_first", &"outer_second"]:
+					var candidate = waves._member(id, scene.run.elapsed_time)
+					if candidate != null:
+						target = candidate
+						break
 				aim = firing_x(scene._ship, target.position)
 				fire = absf(scene._ship.position.x - aim) < 6
 			if not first_target.is_empty():
