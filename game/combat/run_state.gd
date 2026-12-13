@@ -25,6 +25,8 @@ var lives := STARTING_LIVES
 var elapsed_time := 0.0
 var invulnerability_remaining := 0.0
 var primary_tier := 1
+# Default remains the production cap; only the internal GF05 fixture opts in.
+var primary_tier_cap := MAX_PRIMARY_TIER
 var protected_floor := 1
 var _queued_floor := 1
 var _floor_credits: Dictionary[int, bool] = {}
@@ -125,7 +127,7 @@ func collect_pickup(kind: Pickup) -> void:
 		Pickup.SCORE:
 			score += SCORE_PICKUP_POINTS
 		Pickup.WEAPON:
-			if primary_tier < MAX_PRIMARY_TIER:
+			if primary_tier < primary_tier_cap:
 				primary_tier += 1
 			else:
 				score += WEAPON_CAP_POINTS

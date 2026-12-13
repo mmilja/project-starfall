@@ -3,6 +3,7 @@ extends RefCounted
 signal fired
 
 const ProjectileStream = preload("res://shared/projectile_stream.gd")
+const DeepProfiles = preload("res://shared/deep_weapon_profiles.gd")
 const PRIMARY_FIRE := &"primary_fire"
 const INTERVAL := 1.0 / 8.0
 const FLARE_DISTANCE := 224.0
@@ -25,12 +26,25 @@ var _wait_for_fire_release := false
 var _toggle_mode := false
 var _toggle_active := false
 var _primary_down := false
+var deep_profile_enabled := false
+var _profile_index := 0
+var _profile_tier := 0
+var _profile_pending: Array[Dictionary] = []
+var _profile_idle := 0.0
+var _profile_has_fired := false
+var _profile_reentry_armed := false
 
 
 func reset() -> void:
 	pulses.clear()
 	next_side = -1
 	_cooldown = 0.0
+	_profile_index = 0
+	_profile_tier = 0
+	_profile_pending.clear()
+	_profile_idle = 0.0
+	_profile_has_fired = false
+	_profile_reentry_armed = false
 
 
 func set_fire_mode(mode: String) -> void:
@@ -59,6 +73,9 @@ func _bound_primary_held() -> bool:
 
 
 func require_fresh_fire() -> void:
+	_profile_pending.clear()
+	_profile_reentry_armed = false
+	_profile_idle = 0.0
 	_wait_for_fire_release = _bound_primary_held()
 	_primary_down = _wait_for_fire_release
 	_toggle_active = false
@@ -88,10 +105,73 @@ func fire_held() -> bool:
 	return held and not _wait_for_fire_release
 
 
-func advance(delta: float, muzzle: Transform2D, bounds: Rect2, hit_test := Callable(), tier := 1) -> void:
+func advance(delta: float, muzzle: Transform2D, bounds: Rect2, hit_test := Callable(), tier := 1, profile_hit_test := Callable()) -> void:
+	if deep_profile_enabled and DeepProfiles.supported(module_id):
+		if tier != _profile_tier:
+			# Unlaunched tail events cancel on rank change; cooldown and
+			# already-live shot snapshots survive.
+			_profile_pending.clear()
+			_profile_index = 0
+			_profile_reentry_armed = false
+			_profile_idle = 0.0
+			_profile_has_fired = false
+			_profile_tier = tier
+		if tier <= 3:
+			_update_fire_input(delta, muzzle, tier)
+		else:
+			_update_profile_fire(delta,muzzle,tier)
+		ProjectileStream.advance_profiled(pulses,delta,bounds,profile_hit_test)
+		return
 	_update_fire_input(delta, muzzle, tier)
 	var speed := SPEED * 0.6 if module_id == "plasma_spreader" else SPEED
 	ProjectileStream.advance(pulses, speed * delta, bounds, hit_test)
+
+
+func _update_profile_fire(delta: float, muzzle: Transform2D, tier: int) -> void:
+	if not fire_held():
+		_profile_pending.clear()
+		_profile_idle = minf(1.0,_profile_idle + delta)
+		_cooldown = maxf(0.0,_cooldown - delta)
+		return
+	_profile_reentry_armed = _profile_reentry_armed or (_profile_has_fired and _profile_idle >= DeepProfiles.RELEASE_REARM)
+	_profile_idle = 0.0
+	var emitted := false
+	# Existing scheduled shots are processed first in their authored order.
+	var remaining: Array[Dictionary] = []
+	for event in _profile_pending:
+		event.delay -= delta
+		if event.delay <= .000001:
+			_emit_profile_shot(event,muzzle,tier)
+			emitted = true
+		else:
+			remaining.append(event)
+	_profile_pending = remaining
+	if _cooldown <= 0.0:
+		_profile_index += 1
+		_profile_has_fired = true
+		for event in DeepProfiles.volley(module_id,tier,_profile_index,_profile_reentry_armed):
+			if event.delay <= 0.0:
+				_emit_profile_shot(event,muzzle,tier)
+				emitted = true
+			else:
+				_profile_pending.append(event)
+		_profile_reentry_armed = false
+		_cooldown += DeepProfiles.interval(module_id,tier)
+	if emitted:
+		fired.emit()
+	_cooldown -= delta
+
+
+func _emit_profile_shot(event: Dictionary, muzzle: Transform2D, tier: int) -> void:
+	var pulse := ProjectileStream.Shot.new(muzzle * Vector2(event.offset,0),-muzzle.y.normalized().rotated(event.angle))
+	pulse.profile_speed = event.speed
+	pulse.profile_payload = event.payload
+	pulse.profile_range = event.range
+	pulse.split_remaining = event.split
+	pulse.split_angle = event.split_angle
+	pulse.profile_pierces = event.pierce
+	pulse.launch_tier = tier
+	pulses.append(pulse)
 
 
 func _update_fire_input(delta: float, muzzle: Transform2D, tier: int) -> void:
@@ -118,6 +198,11 @@ func _update_fire_input(delta: float, muzzle: Transform2D, tier: int) -> void:
 				if module_id == "flare_cannon":
 					shot.split_remaining = FLARE_DISTANCE
 					shot.split_angle = FLARE_ANGLE
+				if deep_profile_enabled and DeepProfiles.supported(module_id):
+					shot.profile_speed = SPEED * .6 if spread else SPEED
+					shot.profile_payload = damage
+					shot.profile_range = 1800.0
+					shot.launch_tier = tier
 				pulses.append(shot)
 			fired.emit()
 			if module_id == "flare_cannon":

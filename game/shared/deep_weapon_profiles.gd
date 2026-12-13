@@ -1,0 +1,71 @@
+extends RefCounted
+
+## GF05 experimental game-only profiles. Ranks 1–3 remain the existing
+## live firing paths. Ranks 4–10 are valid only in the internal pilot.
+const RELEASE_REARM := 0.18
+const MAX_TIER := 10
+const PULSE_INTERVALS := {4: .115, 5: .115, 6: .139, 7: .139, 8: .139, 9: .139, 10: .139}
+const SPREADER_INTERVALS := {4: .245, 5: .245, 6: .240, 7: .240, 8: .235, 9: .235, 10: .230}
+
+static func supported(module: String) -> bool:
+	return module in ["pulse_cannon", "plasma_spreader"]
+
+static func interval(module: String, tier: int) -> float:
+	return PULSE_INTERVALS[tier] if module == "pulse_cannon" else SPREADER_INTERVALS[tier]
+
+static func shot(offset: float, angle: float, delay: float, speed: float, distance: float, split := -1.0, split_degrees := 0.0, pierce := 0) -> Dictionary:
+	return {"offset":offset,"angle":deg_to_rad(angle),"delay":delay,"speed":speed,"range":distance,"payload":1,"split":split,"split_angle":deg_to_rad(split_degrees),"pierce":pierce}
+
+static func volley(module: String, tier: int, index: int, returning: bool) -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
+	if tier < 4 or tier > MAX_TIER or not supported(module):
+		return result
+	if module == "pulse_cannon":
+		if tier <= 6:
+			var second := .035 if tier < 6 else .016
+			if tier == 6:
+				# Center joins the compressed inner triplet; the longer
+				# inter-volley pause doesn't make this rank a downgrade.
+				for offset in [-15.0,15.0,-7.0,0.0,7.0]:
+					result.append(shot(offset,0,0.0 if absf(offset) > 10 else second,800,900))
+			else:
+				for i in 4:
+					result.append(shot(-15.0 + 10.0 * i, 0, 0.0 if i in [0,3] else second, 800, 900))
+		else:
+			var pierce: int = 1 if tier >= 8 and index % 4 == 0 else 0
+			if tier >= 9 and returning:
+				result.append(shot(-3,0,0,920,900,-1,0,pierce))
+				result.append(shot(3,0,0,920,900))
+			else:
+				result.append(shot(0,0,0,920,900,-1,0,pierce))
+			for offset in [-15.0,15.0,-7.0,7.0]:
+				result.append(shot(offset,0,.016 if absf(offset) > 10 else .033,800,900))
+		if tier >= 5 and index % 3 == 0:
+			# The short center tail becomes full-field at the final rung.
+			result.append(shot(0,0,.065 if tier < 6 else .050,800,980 if tier == 10 else 460))
+	else:
+		var outer := 24.0
+		var inner := 12.0 if tier < 6 else 7.0
+		var outer_speed := 480.0 if tier < 7 else 400.0
+		if tier == 10:
+			outer = 30.0 if index % 2 == 1 else 24.0
+			inner = 12.0 if index % 2 == 1 else 6.0
+		if tier >= 9 and returning:
+			inner = 4.0
+		result.append(shot(0,0,0,480,900))
+		for sign_value: float in [-1,1]:
+			result.append(shot(10 * sign_value,inner * sign_value,0,480,900))
+			result.append(shot(20 * sign_value,outer * sign_value,0,outer_speed,900,180,6))
+			if tier >= 5 and index % 3 == 0:
+				result.append(shot(24 * sign_value,32 * sign_value,.070,480,900))
+			if tier >= 8 and index % 4 == 0:
+				result.append(shot(8 * sign_value,15 * sign_value,.035,480,900))
+			if tier == 10 and index % 2 == 0:
+				result.append(shot(5 * sign_value,11 * sign_value,0,480,900))
+	return result
+
+static func feature_label(module: String, tier: int) -> String:
+	if tier < 4:
+		return "Standard pattern"
+	var names := ["Grouped cadence","Center tail","Compressed volley","Fast center lead","Periodic pierce","Re-entry pair","Full-field tail"] if module == "pulse_cannon" else ["Forking outer fan","Staggered outer pair","Tighter inner fan","Slow outer coverage","Periodic flank pair","Re-entry fan","Wide / dense alternation"]
+	return names[clampi(tier,4,10)-4]

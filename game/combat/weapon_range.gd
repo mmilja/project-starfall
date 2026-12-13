@@ -1,6 +1,7 @@
 extends RefCounted
 
 const Intent := preload("res://combat/intent_presentation.gd")
+const ProjectileStream := preload("res://shared/projectile_stream.gd")
 
 const RunState = preload("res://combat/run_state.gd")
 const Vanguard = preload("res://prototype/vanguard.gd")
@@ -81,12 +82,16 @@ func reset() -> void:
 	clear_mark()
 
 
-func hit_target(from: Vector2, to: Vector2, damage: int, terminal = null, primary := false, dart := false) -> bool:
+func hit_profiled(shot: ProjectileStream.Shot, from: Vector2, to: Vector2, terminal = null) -> bool:
+	return hit_target(from,to,shot.profile_payload,terminal,true,false,shot)
+
+
+func hit_target(from: Vector2, to: Vector2, damage: int, terminal = null, primary := false, dart := false, shot: ProjectileStream.Shot = null) -> bool:
 	var boss: Vector2 = terminal.first_contact(from, to) if terminal != null else Vector2(-1, INF)
 	var first := boss.y
 	var target: WaveDirector.LiveEnemy
 	for enemy in _director.live_enemies:
-		if enemy.visibility < 1.0 or (dart and not _director.can_damage(enemy)):
+		if enemy.visibility < 1.0 or (dart and not _director.can_damage(enemy)) or (shot != null and enemy.serial in shot.pierced_serials):
 			continue
 		var start := from - enemy.previous_position
 		var end := to - enemy.position
@@ -115,7 +120,17 @@ func hit_target(from: Vector2, to: Vector2, damage: int, terminal = null, primar
 	elif boss.x >= 0 and first == boss.y:
 		resolve_contact(terminal, int(boss.x), damage, primary, dart)
 	elif target != null:
+		# Only a small, exposed, non-carrier ordinary game enemy can
+		# consume a single pierce. Armor, boss parts, mines and required
+		# carriers remain stopping contacts.
+		var pierce := shot != null and shot.profile_pierces > 0 and not target.required and target.radius <= 15.0 and target.plate_normal.is_zero_approx() and target.definition.behavior in [Enemy.Behavior.TARGET,Enemy.Behavior.NEEDLE] and _director.can_damage(target)
 		resolve_contact(target, -1, damage, primary, dart)
+		if pierce:
+			shot.profile_pierces -= 1
+			shot.pierced_serials.append(target.serial)
+			# Re-query the same swept segment excluding the accepted
+			# target, so a second nearby contact is still resolved.
+			return hit_target(from,to,damage,terminal,primary,dart,shot)
 	return first < INF
 
 
