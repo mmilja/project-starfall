@@ -1,5 +1,7 @@
 # Starfall — tier-based survival and adaptive recovery: conditional PR implementation plan
 
+**Consolidated roadmap:** [Playability PR plan](Starfall-Playability-PR-Plan.md) provides the current deduplicated numbered implementation cards and five follow-up designs, while preserving these Core mechanics and acceptance requirements. No additional authorization is implied.
+
 **Status: design proposal and implementation specification only.** Companion to [Core Rules design](Starfall-Core-Rules-Design.md). User agreed to single-ship tier-as-health, passive stackable pickup shields, adaptive weapon drop chance both below and above target, randomized waves/fixed gates, reroll on public Retry, rising pressure with plateaus and separate Expert/Bullet Hell modes. This does not start implementation or authorize unreviewed tuning. Current A–O/GF01–GF06 and #129/#130 docs remain baseline evidence; new design supersedes conflicting planned assumptions, not actual code. Do not execute obsolete hard-floor, timed battery shield, same-seed Retry or two-layout rollout in parallel.
 
 ## 1. Dependency graph and reconciled ownership
