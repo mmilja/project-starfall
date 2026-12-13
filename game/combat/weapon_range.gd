@@ -151,6 +151,13 @@ func draw(canvas: Node2D, visual: Dictionary = {}) -> void:
 	for enemy in _director.live_enemies:
 		if enemy.visibility > 0.0:
 			_draw_enemy(canvas, enemy)
+			if enemy.withdrawing():
+				var direction := enemy.withdraw_from.direction_to(enemy.withdraw_to)
+				var tip := enemy.position + direction * (enemy.radius + 22)
+				var base := tip - direction * 13
+				var ink := Color.WHITE if visual.get("High contrast", false) else Color("8ee3ec")
+				canvas.draw_polyline(PackedVector2Array([base + direction.orthogonal() * 7, tip, base - direction.orthogonal() * 7]), ink, 3.0, true)
+				continue
 			if enemy.spawn.jammed_intent and enemy.visibility >= 1.0:
 				Intent.marker(canvas, enemy.position, maxf(enemy.radius, enemy.definition.sprite_size * 0.5), visual)
 			if enemy.definition.behavior == Enemy.Behavior.SCREEN_GUARD:
@@ -170,12 +177,19 @@ func draw(canvas: Node2D, visual: Dictionary = {}) -> void:
 					canvas.draw_dashed_line(enemy.position, beacon, CARRIER_COLOR, 2)
 				if enemy.visibility >= 1.0:
 					Intent.signal_charge(canvas, enemy.position, enemy.radius, visual)
+	# An informational cue remains for the bounded withdrawal window even
+	# when the last blocking enemy clears. It is not a ship or target.
+	for notice in _director.withdrawal_notices:
+		var pos: Vector2 = notice.position
+		var ink := Color.WHITE if visual.get("High contrast", false) else Color("8ee3ec")
+		canvas.draw_rect(Rect2(pos + Vector2(-86, -49), Vector2(172, 25)), Color("17242f"))
+		canvas.draw_string(ThemeDB.fallback_font, pos + Vector2(-86, -31), "%d disengaging" % notice.count, HORIZONTAL_ALIGNMENT_CENTER, 172, 16, ink)
 	for sequence in _director.sequences:
 		var escort := _director.cued_escort(sequence)
 		if escort != null:
 			var tip := escort.position + Vector2.DOWN * (escort.definition.sprite_size * 0.5 + 18.0)
 			canvas.draw_colored_polygon(PackedVector2Array([tip, tip + Vector2(-10,-13), tip + Vector2(10,-13)]), Color("ffcf81"))
-	if is_instance_valid(marked_target):
+	if is_instance_valid(marked_target) and (marked_part >= 0 or marked_target in _director.live_enemies):
 		var point: Vector2 = marked_target.target_center(marked_part) if marked_part >= 0 else marked_target.position
 		canvas.draw_polyline(PackedVector2Array([point + Vector2(-8, -16), point + Vector2(0, -8), point + Vector2(8, -16)]), Color("8ee3ec"), 3, true)
 	for pickup in _pickups:
