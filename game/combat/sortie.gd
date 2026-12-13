@@ -422,7 +422,7 @@ func retry() -> void:
 	_intercept_requested = false
 	_intercept_until = 0.0
 	_cannon.reset()
-	_cannon.require_fresh_fire()
+	_refresh_fire_mode()
 	_range.reset()
 	_missiles.clear()
 	_pods.clear()
@@ -463,6 +463,11 @@ func retry() -> void:
 	queue_redraw()
 
 
+func _refresh_fire_mode() -> void:
+	var settings: Dictionary = get_node("/root/LocalProfile").profile.settings
+	_cannon.set_fire_mode(str(settings.get("Primary fire mode", "Hold")))
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed(&"drill_restart"):
 		retry()
@@ -478,8 +483,15 @@ func _unhandled_input(event: InputEvent) -> void:
 		_secondary_held = true
 	elif event.is_action_released(SECONDARY_FIRE):
 		_secondary_held = Input.is_action_pressed(SECONDARY_FIRE)
-	elif event.is_action_released(PulseCannon.PRIMARY_FIRE) and _cannon.module_id == "threadbeam":
-		_reset_beam()
+	elif _cannon.toggle_mode_enabled() and event.is_action(PulseCannon.PRIMARY_FIRE) and run.lives > 0 and not _defeat_menu.visible:
+		_cannon.observe_primary_input(event)
+		# A physical release does not break the beam when toggled on.
+		if _cannon.module_id == "threadbeam" and not _cannon.fire_held():
+			_reset_beam()
+	elif event.is_action_released(PulseCannon.PRIMARY_FIRE):
+		_cannon.observe_primary_input(event)
+		if _cannon.module_id == "threadbeam":
+			_reset_beam()
 	elif event.is_action(ActiveShield.ACTION):
 		_shield.set_held(Input.is_action_pressed(ActiveShield.ACTION))
 	else:
@@ -563,6 +575,8 @@ func _physics_process(delta: float) -> void:
 		_advance_bolts(delta, bounds, ship_position, _terminal.core_destroyed())
 		_terminal.resolve_step()
 		if _terminal.outcome != Terminal.Outcome.FIGHTING:
+			_cannon.require_fresh_fire()
+			_reset_beam()
 			%SalvageStatus.hide()
 		if _terminal.core_destroyed():
 			_waves.resolve_clear(true)
@@ -603,6 +617,7 @@ func _reset_beam() -> void:
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_PAUSED:
+		_cannon.require_fresh_fire()
 		_reset_beam()
 		_intercept_requested = false
 		queue_redraw()
@@ -1246,6 +1261,7 @@ func _show_defeat() -> void:
 
 
 func _show_results() -> void:
+	_cannon.require_fresh_fire()
 	%ContactFact.hide()
 	%PickupFact.hide()
 	%ClearFact.hide()

@@ -32,6 +32,7 @@ on:
       - 'tools/m03_field_smoke.gd'
       - 'tools/m04_*_smoke.gd'
       - 'tools/m05a_*_smoke.gd'
+      - 'tools/m05b_fire_smoke.gd'
       - 'tools/orbital_presentation_smoke.gd'
       - 'tools/dead_colony_smoke.gd'
       - 'tools/ambush_smoke.gd'

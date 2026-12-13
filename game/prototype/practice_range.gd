@@ -99,6 +99,7 @@ var _needle_flash_until := 0.0
 
 
 func _ready() -> void:
+	_refresh_fire_mode()
 	var access := get_node("/root/Access")
 	var percent: int = get_node("/root/LocalProfile").profile.settings.get("UI scale", 100)
 	_status.add_theme_font_size_override("font_size", roundi(22 * percent / 100.0))
@@ -124,8 +125,19 @@ func restart(profile: FlightPath.Profile) -> void:
 	_begin_beat(Beat.AIM)
 
 
+func _refresh_fire_mode() -> void:
+	var settings: Dictionary = get_node("/root/LocalProfile").profile.settings
+	_cannon.set_fire_mode(str(settings.get("Primary fire mode", "Hold")))
+
+
 func require_fresh_fire() -> void:
-	_cannon.require_fresh_fire()
+	_refresh_fire_mode()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_released(PulseCannon.PRIMARY_FIRE) or (_cannon.toggle_mode_enabled() and event.is_action(PulseCannon.PRIMARY_FIRE)):
+		_cannon.observe_primary_input(event)
+		get_viewport().set_input_as_handled()
 
 
 func _begin_beat(beat: Beat) -> void:
