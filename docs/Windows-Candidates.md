@@ -2,9 +2,31 @@
 
 Use this page to pick a build and see what it has actually proved. Update it when a new phase candidate is verified. Record the PR, exact build source SHA, run, artifact, inner ZIP SHA-256 and which validation is still open. Do not equate a green Actions run or an artifact labeled “candidate” with a release.
 
-## Phase M candidate: M06
+## Latest verified technical candidate: GF06 (A–O and GF01–GF06)
 
-The [M06 run sheet](prototype/M06/Run-sheet.md), [performance checklist](prototype/M06/Performance.md) and [Windows workflow](https://github.com/mmilja/project-starfall/actions/workflows/windows-playtest.yml) define the final Phase M technical candidate and validation. Match the M06 PR's exact successful run, source SHA (not squash merge SHA), artifact and inner ZIP sidecar. M06 acceptance identifiers will be recorded on that PR after exact-head verification; never substitute an older build or infer a passed gate from this index. Physical reference-PC, human sessions and asset-rights gates remain open.
+| Item | Evidence |
+| --- | --- |
+| Candidate | [Windows x86-64 artifact 16698526414](https://github.com/mmilja/project-starfall/actions/runs/49165606681/artifacts/16698526414), [Windows run 49165606681](https://github.com/mmilja/project-starfall/actions/runs/49165606681), [PR #127](https://github.com/mmilja/project-starfall/pull/127). Sign in to GitHub if required. |
+| Exact source | `44ce6ad00725230f4299546ca7b847591c15c7b0` (tested head, not the squash merge). The archive still bears the O04 packaging label. |
+| Inner ZIP SHA-256 | `f94aed96237592592be2739b11812870d2ef3125c80668300318940534cc5c88` |
+| Technical | All applicable exact-head Windows checks passed, including original/remix progression, public trial and Belt regressions, internal GF04/GF05 probes and GF06 twenty natural/sixteen fixed-tier flights. [GF06 evidence](prototype/GF06/Finale-progression.md) documents the remaining boss-balance issue. |
+| Native cues | [GF06 finale progression](https://github.com/mmilja/project-starfall/actions/runs/49165606681/artifacts/16697239137); [GF05 weapon profiles](https://github.com/mmilja/project-starfall/actions/runs/49158571738/artifacts/16695390924) are from the earlier exact GF05 head, not the same archive. |
+| Still internal | Shield-rule comparison and protected/deeper weapon tiers and Final Armada earning; no public progression rollout. |
+| Open | Five neutral human sessions, physical reference-PC/display measurements and shipped PCK asset-rights inventory. Use [O04 run sheet](prototype/O04/Run-sheet.md), [physical checklist](prototype/O04/Performance.md) and [release inventory](#release-check-inventory-the-shipped-game-pack). |
+
+GitHub reports the GF06 archive is available and expires **13 March 2027 at 21:22 UTC**. After expiry, rebuild from the listed tested source and verify a new checksum; do not identify a different archive as this one. This remains a technical candidate.
+
+## Earlier Phase O candidate: O04
+
+[Windows package artifact 16687762720](https://github.com/mmilja/project-starfall/actions/runs/49141577239/artifacts/16687762720) from [PR #122](https://github.com/mmilja/project-starfall/pull/122), exact tested head `a33a99e04e1c56c9c2ebdc0840fa4d4a6382542d`. Inner ZIP SHA-256: `b3a8c19d34a34b832c6d98d68a9f310b7ffef5644d3c63b3076d6dc7b07fd28f`. Final exact Windows gate passed the three public Trials and prior Belt/original/remix/settings regressions after the keyboard-navigation correction. [Native trial visuals](https://github.com/mmilja/project-starfall/actions/runs/49141577239/artifacts/16688270722). Human, physical and rights gates remain open.
+
+## Earlier Phase N candidate: N05
+
+[Windows package artifact 16682674209](https://github.com/mmilja/project-starfall/actions/runs/49129784213/artifacts/16682674209) from [PR #118](https://github.com/mmilja/project-starfall/pull/118), tested head `645fb0affa5bedd763a47c6e38b8209456845bf6`. Inner ZIP SHA-256 `3e7b31427b55dea5f7622bb0d2d2b6183934d024cde39de332e981da40abe7c8`. All applicable Windows checks passed, including eight public Belt flights and fitted replay. [Native Belt captures](https://github.com/mmilja/project-starfall/actions/runs/49129784213/artifacts/16682687603). Physical reference-PC, human sessions and asset rights remain open.
+
+## Earlier Phase M candidate: M06
+
+[Windows package artifact 16676901092](https://github.com/mmilja/project-starfall/actions/runs/49114413321/artifacts/16676901092) from [PR #112](https://github.com/mmilja/project-starfall/pull/112), tested head `ce4e2185c815703ef332d8c00f32ac734eb1370e`. Inner ZIP SHA-256 `0c3b5632bd96f3a7ff2f177972be429a2ddfd35945c978f362a5e501720e2039`. All applicable Windows checks passed, including 24 original and 24 remix field/input flights and objective coverage. [Native accessibility captures](https://github.com/mmilja/project-starfall/actions/runs/49114413321/artifacts/16676860678). See the [M06 run sheet](prototype/M06/Run-sheet.md) and [performance checklist](prototype/M06/Performance.md); physical reference-PC, human sessions and asset-rights gates remain open.
 
 ## Verified Phase M intermediate: M05a
 

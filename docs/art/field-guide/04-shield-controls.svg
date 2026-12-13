@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="640" viewBox="0 0 1000 640" role="img" aria-labelledby="title description" style="font-family:system-ui,-apple-system,sans-serif">
+<title id="title">Shield choices and mouse controls</title><desc id="description">The current shield is rechargeable. An internal one-hit rule spends its charge on the first valid contact, and None provides no shield. No public winner has been selected. Current right mouse is shield; proposed right mouse is secondary with optional shield on Shift or middle mouse.</desc>
+<rect width="1000" height="640" fill="#0b1624"/>
+<g fill="#eaf3ff"><text x="32" y="32" fill="#82eaf4" font-size="15" font-weight="700">PROJECT STARFALL / FIELD GUIDE 04</text><text x="32" y="78" font-size="36" font-weight="700">Defense choices and controls</text><text x="32" y="109" fill="#b9c9d9" font-size="19">Same internal attack pattern; no campaign rule selected</text></g>
+<path d="M32 126H968" stroke="#38516a"/>
+<g fill="#142538" stroke="#30485d"><rect x="32" y="152" width="300" height="180" rx="12"/><rect x="350" y="152" width="300" height="180" rx="12"/><rect x="668" y="152" width="300" height="180" rx="12"/></g>
+<g fill="#eaf3ff" font-size="20" font-weight="700"><text x="50" y="187">CURRENT</text><text x="368" y="187">ONE HIT</text><text x="686" y="187">NONE</text></g>
+<g stroke="#82eaf4" fill="none" stroke-width="3"><path d="M83 253a30 30 0 1 1 0-60a30 30 0 1 1 0 60"/><path d="M66 227l14 11 19-24"/><path d="M402 253a30 30 0 1 1 0-60a30 30 0 1 1 0 60"/><path d="M386 223h32"/><path d="M720 253a30 30 0 1 1 0-60a30 30 0 1 1 0 60" stroke="#b9c9d9" stroke-dasharray="5 6"/><path d="M700 243l40-40" stroke="#b9c9d9"/></g>
+<g fill="#b9c9d9" font-size="17"><text x="50" y="287">Rechargeable battery</text><text x="50" y="311">Tap reflect, hold absorb</text><text x="368" y="287">First valid contact spends it</text><text x="368" y="311">No passive recharge</text><text x="686" y="287">No activation or reflection</text><text x="686" y="311">Use the readable safe route</text></g>
+<g fill="#142538" stroke="#30485d"><rect x="32" y="354" width="457" height="190" rx="12"/><rect x="511" y="354" width="457" height="190" rx="12"/></g>
+<g fill="#eaf3ff" font-size="19" font-weight="700"><text x="50" y="388" fill="#82eaf4">SHIPPED DEFAULT</text><text x="529" y="388" fill="#ffc878">PROPOSED IF MINIMAL / NONE</text></g>
+<g font-size="18" fill="#eaf3ff"><text x="50" y="430">Left click — Primary</text><text x="50" y="463">Middle click — Secondary</text><text x="50" y="496">Right click — Shield</text><text x="529" y="430">Left click — Primary</text><text x="529" y="463">Right click — Secondary</text><text x="529" y="496">Shift / middle — Optional shield</text></g>
+<rect x="32" y="562" width="936" height="50" rx="10" fill="#142538" stroke="#30485d"/><text x="50" y="594" fill="#ffc878" font-weight="700" font-size="18">Keep existing remaps and reflection goals. Compare first, select a rule separately.</text>
+<text x="32" y="633" fill="#b9c9d9" font-size="13" font-weight="700">SYSTEMS SCHEMATIC / PROPOSAL, NOT A LIVE CONTROL CHANGE</text>
+</svg>

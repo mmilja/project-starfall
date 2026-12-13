@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="660" viewBox="0 0 1000 660" role="img" aria-labelledby="title description" style="font-family:system-ui,-apple-system,sans-serif">
+<title id="title">Finale balance evidence</title><desc id="description">In GF06 fixed-tier tests the original Command Bastion is cleared by Pulse in approximately 4.3 seconds and one opening at tiers 6, 7, 8 and 10; Spreader takes approximately 21.1 to 21.8 seconds and four openings. These are scripted internal results rather than human fun or release evidence.</desc>
+<rect width="1000" height="660" fill="#0b1624"/>
+<text x="32" y="32" fill="#82eaf4" font-size="15" font-weight="700">PROJECT STARFALL / FIELD GUIDE 05</text>
+<text x="32" y="78" fill="#eaf3ff" font-size="36" font-weight="700">Where the finale needs balance</text>
+<text x="32" y="109" fill="#b9c9d9" font-size="19">GF06 fixed-tier comparison · original Command Bastion · seconds</text>
+<path d="M32 126H968" stroke="#38516a"/>
+<g fill="#142538" stroke="#30485d"><rect x="32" y="151" width="936" height="368" rx="12"/></g>
+<g font-size="17" font-weight="700"><text x="52" y="185" fill="#82eaf4">PULSE · 1 OPENING</text><text x="300" y="185" fill="#ffc878">SPREADER · 4 OPENINGS</text></g>
+
+<g fill="#eaf3ff" font-size="18"><text x="52" y="234" font-weight="700">Tier 6</text><rect x="150" y="205" width="133.3" height="22" rx="4" fill="#82eaf4"/><text x="293.3" y="222">4.30s</text><rect x="150" y="233" width="676.3" height="22" rx="4" fill="#ffc878"/><text x="836.3" y="250">21.82s</text></g>
+<g fill="#eaf3ff" font-size="18"><text x="52" y="309" font-weight="700">Tier 7</text><rect x="150" y="280" width="133.8" height="22" rx="4" fill="#82eaf4"/><text x="293.8" y="297">4.32s</text><rect x="150" y="308" width="676.3" height="22" rx="4" fill="#ffc878"/><text x="836.3" y="325">21.82s</text></g>
+<g fill="#eaf3ff" font-size="18"><text x="52" y="384" font-weight="700">Tier 8</text><rect x="150" y="355" width="133.8" height="22" rx="4" fill="#82eaf4"/><text x="293.8" y="372">4.32s</text><rect x="150" y="383" width="675.3" height="22" rx="4" fill="#ffc878"/><text x="835.3" y="400">21.78s</text></g>
+<g fill="#eaf3ff" font-size="18"><text x="52" y="459" font-weight="700">Tier 10</text><rect x="150" y="430" width="133.3" height="22" rx="4" fill="#82eaf4"/><text x="293.3" y="447">4.30s</text><rect x="150" y="458" width="653.1" height="22" rx="4" fill="#ffc878"/><text x="813.1" y="475">21.07s</text></g>
+<rect x="32" y="537" width="936" height="82" rx="12" fill="#142538" stroke="#30485d"/>
+<text x="50" y="567" fill="#ffc878" font-weight="700" font-size="19">All matched boss flights survived; rank alone did not resolve the disparity.</text>
+<text x="50" y="595" fill="#b9c9d9" font-size="17">Tune the internal boss comparison before a public progression rollout.</text>
+<text x="32" y="647" fill="#b9c9d9" font-size="13" font-weight="700">SCRIPTED EVIDENCE / NOT HUMAN PREFERENCE OR RELEASE ACCEPTANCE</text>
+</svg>
