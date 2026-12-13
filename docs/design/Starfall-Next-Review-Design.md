@@ -1,5 +1,7 @@
 # Starfall — next design review
 
+**Supersession notice (Dec 13, after #130):** [Core Rules redesign](Starfall-Core-Rules-Design.md) is the current design direction for health, shields, rank earning, public layout, controls and Retry. The sections proposing active/one-hit timed shield, a hard protected floor, three lives with tier loss, or dual-layout public balance are historical candidate alternatives, not instructions for the new rule. Existing-playable status and B01 boss/Q01 pacing evidence remain valid historical context. New passive automatic shield stacks and tier-as-health replace those designs; old fixtures remain Legacy. See [revised PR sequence](Starfall-Core-Rules-PR-Plan.md).
+
 **Status: proposal for discussion, not an active implementation queue.** The planned A–O features and GF01–GF06 gameplay comparisons are the baseline. This document distinguishes what is playable, what was implemented as an internal experiment, and what is deliberately unfinished. A proposed change needs separate approval before implementation or public exposure. The technical candidate is not a release.
 
 ## 1. What we have today
