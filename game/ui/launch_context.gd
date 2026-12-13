@@ -12,6 +12,7 @@ var sector_id := Catalog.DEFAULT_ID
 var _selection := {}
 var hangar_back := TITLE
 var _field_choices := {}
+var _trial_comparison := {}
 
 
 func field_for(id: String) -> String:
@@ -80,9 +81,21 @@ func launch(id: String) -> void:
 func launch_trial(id: String, category: String, field: String, rule := Trials.CURRENT) -> bool:
 	var store := get_node("/root/LocalProfile")
 	var snapshot := Trials.snapshot(store, id, category, field, rule)
-	if snapshot.is_empty() or not Trials.rule_available(rule):
+	return _launch_trial_snapshot(snapshot)
+
+
+func switch_trial_rule(previous: Dictionary, rule: String) -> bool:
+	if previous.get("id") != Trials.COMPARISON or previous.get("category") != Trials.LOANER or previous.get("field") != "Classic" or previous.get("gear") != Trials.TRIALS[Trials.COMPARISON].loaner:
 		return false
-	var trial := Trials.encounter_for(id)
+	var snapshot := previous.duplicate(true)
+	snapshot.rule = rule
+	return _launch_trial_snapshot(snapshot)
+
+
+func _launch_trial_snapshot(snapshot: Dictionary) -> bool:
+	if snapshot.is_empty() or not Trials.rule_available(snapshot.rule):
+		return false
+	var trial := Trials.encounter_for(snapshot.id)
 	if trial == null:
 		return false
 	var sortie := (load("res://combat/sortie.tscn") as PackedScene).instantiate()
@@ -92,6 +105,21 @@ func launch_trial(id: String, category: String, field: String, rule := Trials.CU
 	_selection.clear()
 	get_tree().change_scene_to_node(sortie)
 	return true
+
+
+func open_trial_hangar(id: String) -> void:
+	_trial_comparison = {
+		Trials.HOLD: {"slot": "primary", "id": "threadbeam"},
+		Trials.THREAD: {"slot": "secondary", "id": "interceptor_pod"},
+		Trials.RETURN: {"slot": "utility", "id": "vector_lens"}
+	}.get(id, {})
+	open_hangar(SELECTOR)
+
+
+func take_trial_comparison() -> Dictionary:
+	var selected := _trial_comparison.duplicate(true)
+	_trial_comparison.clear()
+	return selected
 
 
 func open_hangar(origin: String) -> void:

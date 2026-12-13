@@ -8,6 +8,8 @@ const Catalog := preload("res://profile/sector_catalog.gd")
 const STANDARD_STYLE := "orbital_standard"
 const Fittings := preload("res://art/vanguard/fittings.gd")
 const STYLES := Fittings.STYLES
+const Trials := preload("res://combat/trial_catalog.gd")
+const TRIAL_LIVERIES := {"trial_first": 1, "trial_triad": 3}
 const BELT_LIVERY := "belt_salvager"
 const MASTERY_LIVERIES := {"mastery_triad": 3, "mastery_sixfold": 6}
 const CERAMIC := "ceramic_patrol"
@@ -38,6 +40,8 @@ func resolved_equipment(value: Dictionary) -> Dictionary:
 # The validated ledger is published atomically with the victory. Using it
 # directly also recognizes qualifying saves made before liveries were added.
 func has_livery(value: Dictionary, id: String) -> bool:
+	if id in TRIAL_LIVERIES:
+		return value.get("trial_records", {}).size() >= TRIAL_LIVERIES[id]
 	if id == BELT_LIVERY:
 		return Catalog.BELT.id in value.get("sector_records", {})
 	return value.get("completed_objectives", []).size() >= MASTERY_LIVERIES.get(id, 0)
@@ -173,6 +177,35 @@ func route_best(sector_id: String, field := "Classic") -> int:
 	return records.get(sector_id, {}).get("wide_best_score" if field == "Wide" else "best_score", -1)
 
 
+func trial_best(id: String, field: String, category: String) -> int:
+	return profile.get("trial_records", {}).get(id, {}).get(field, {}).get(category, -1)
+
+
+func pending_trial_liveries(id: String) -> Array[String]:
+	var earned: Array[String] = []
+	if id not in Trials.PUBLIC_IDS or profile.get("trial_records", {}).has(id):
+		return earned
+	var count: int = profile.get("trial_records", {}).size() + 1
+	for livery: String in TRIAL_LIVERIES:
+		if TRIAL_LIVERIES[livery] == count:
+			earned.append(livery)
+	return earned
+
+
+func bank_trial(id: String, field: String, category: String, score: int) -> Error:
+	if id not in Trials.PUBLIC_IDS or field not in ["Classic", "Wide"] or category not in [Trials.LOANER, Trials.OWNED] or score < 0:
+		return ERR_INVALID_DATA
+	var candidate := profile.duplicate(true)
+	var records: Dictionary = candidate.get("trial_records", {})
+	var fields: Dictionary = records.get(id, {})
+	var categories: Dictionary = fields.get(field, {})
+	categories[category] = maxi(categories.get(category, 0), score)
+	fields[field] = categories
+	records[id] = fields
+	candidate.trial_records = records
+	return save_profile(candidate)
+
+
 func bank_victory(sector_id: String, rewards: Dictionary[StringName, String], score: int, launch_gear: Dictionary = {}, reflected := false, lives_lost := -1, objective := "", field := "Classic") -> Error:
 	if not catalog.sectors.has(sector_id) or score < 0 or field not in ["Classic", "Wide"]:
 		return ERR_INVALID_DATA
@@ -279,6 +312,10 @@ func _valid(value: Dictionary) -> bool:
 				if not _unique_ids(value.completed_objectives, ids):
 					return false
 				extra = 1
+			if value.version == VERSION and value.has("trial_records"):
+				if not _valid_trial_records(value.trial_records):
+					return false
+				extra += 1
 			if value.size() != (7 if value.version == 2 else 10 + extra) or value.get("sector_records") is not Dictionary:
 				return false
 			if not _unique_ids(value.get("owned_styles"), STYLES) or STANDARD_STYLE not in value.owned_styles or value.get("equipped_style") is not String:
@@ -313,6 +350,22 @@ func _unique_ids(ids: Variant, allowed: Array) -> bool:
 		if id not in allowed or seen.has(id):
 			return false
 		seen[id] = true
+	return true
+
+
+func _valid_trial_records(records: Variant) -> bool:
+	if records is not Dictionary:
+		return false
+	for id in records:
+		if id not in Trials.PUBLIC_IDS or records[id] is not Dictionary or records[id].is_empty():
+			return false
+		for field in records[id]:
+			var categories = records[id][field]
+			if field not in ["Classic", "Wide"] or categories is not Dictionary or categories.is_empty():
+				return false
+			for category in categories:
+				if category not in [Trials.LOANER, Trials.OWNED] or categories[category] is not int or categories[category] < 0:
+					return false
 	return true
 
 

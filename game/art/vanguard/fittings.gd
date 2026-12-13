@@ -9,7 +9,7 @@ const PRIMARY_SIZES := [Vector2(14, 17), Vector2(16, 19), Vector2(18, 21)]
 const OPTIONS := {
 	"wingtips": ["bulwark", "scythe", "fork"],
 	"exhaust": ["bell", "slot", "iris"],
-	"livery": ["patrol_bars", "chevron", "roundel", "mastery_triad", "mastery_sixfold", "belt_salvager"],
+	"livery": ["patrol_bars", "chevron", "roundel", "mastery_triad", "mastery_sixfold", "belt_salvager", "trial_first", "trial_triad"],
 	"lights": ["marker", "dock", "escort"],
 	"trail": ["ion", "pulse", "vapor"],
 }
@@ -29,7 +29,7 @@ static func resolve_choices(style: String, requested: Dictionary) -> Dictionary:
 
 
 static func overlay_path(style: String, slot: String, id: String) -> String:
-	return "res://art/vanguard/%s/%s/%s.%s" % [style, slot, id, "svg" if slot == "livery" and id == "belt_salvager" else "png"]
+	return "res://art/vanguard/%s/%s/%s.%s" % [style, slot, id, "svg" if slot == "livery" and id in ["belt_salvager", "trial_first", "trial_triad"] else "png"]
 
 
 var _choices := {}

@@ -22,6 +22,7 @@ func verify() -> void:
 				await clear_formation(true, mouse)
 				await open(Trials.RETURN, category, field)
 				await return_curve(mouse)
+	var banked: Dictionary = store.profile.duplicate(true)
 	var pattern: Array = []
 	for rule in Trials.SHIELD_RULES:
 		for mouse in [false, true]:
@@ -63,7 +64,7 @@ func verify() -> void:
 	scene = current_scene
 	await quiet()
 	check(scene._shield.trial_rule == Trials.CURRENT and scene.run.shield_energy == 100 and scene.trial_snapshot().is_empty(), "Campaign shield unchanged")
-	check(store.profile == profile, "No trial record, rule or loaner ownership persisted")
+	check(store.profile == banked and store.profile.owned_modules == profile.owned_modules and store.profile.sector_records.is_empty(), "Internal comparison adds no record, rule, ownership or campaign progress")
 	if current_scene:
 		current_scene.queue_free()
 	await process_frame
