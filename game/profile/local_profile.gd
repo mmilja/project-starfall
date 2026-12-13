@@ -8,6 +8,7 @@ const Catalog := preload("res://profile/sector_catalog.gd")
 const STANDARD_STYLE := "orbital_standard"
 const Fittings := preload("res://art/vanguard/fittings.gd")
 const STYLES := Fittings.STYLES
+const BELT_LIVERY := "belt_salvager"
 const MASTERY_LIVERIES := {"mastery_triad": 3, "mastery_sixfold": 6}
 const CERAMIC := "ceramic_patrol"
 const FOUNDRY := "foundry_fleet"
@@ -37,6 +38,8 @@ func resolved_equipment(value: Dictionary) -> Dictionary:
 # The validated ledger is published atomically with the victory. Using it
 # directly also recognizes qualifying saves made before liveries were added.
 func has_livery(value: Dictionary, id: String) -> bool:
+	if id == BELT_LIVERY:
+		return Catalog.BELT.id in value.get("sector_records", {})
 	return value.get("completed_objectives", []).size() >= MASTERY_LIVERIES.get(id, 0)
 
 
@@ -49,6 +52,8 @@ func available_appearance(value: Dictionary, style: String, requested: Dictionar
 
 func pending_liveries(route: String, objective: String) -> Array[String]:
 	var earned: Array[String] = []
+	if route == Catalog.BELT.id and not has_livery(profile, BELT_LIVERY):
+		earned.append(BELT_LIVERY)
 	if objective.is_empty() or Objectives.BY_ROUTE.get(route, {}).get("id") != objective or objective in profile.completed_objectives:
 		return earned
 	var next_count: int = profile.completed_objectives.size() + 1

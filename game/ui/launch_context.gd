@@ -31,7 +31,7 @@ func clear_field_choices() -> void:
 
 func available(id: String) -> bool:
 	var store := get_node("/root/LocalProfile")
-	if not store.catalog.sectors.has(id):
+	if not store.catalog.sectors.has(id) or store.catalog.sectors[id].get("internal_only", false):
 		return false
 	for prerequisite in store.catalog.sectors[id].prerequisites:
 		if not store.profile.sector_records.has(prerequisite):

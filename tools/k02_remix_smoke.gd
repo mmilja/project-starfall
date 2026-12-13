@@ -130,7 +130,7 @@ func verify_selector(store: Node, ctx: Node, empty: Dictionary[StringName, Strin
 	for migrated in [false, true]:
 		store.profile = store.fresh_profile()
 		for original: String in store.catalog.sectors:
-			if store.catalog.is_remix(original):
+			if not store.catalog.is_campaign(original):
 				continue
 			var remix := original + "_remix"
 			check(not ctx.available(remix), "Requires banked clear: " + remix)

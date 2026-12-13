@@ -17,7 +17,7 @@ func verify() -> void:
 			store.profile.sector_records.clear()
 		if finale:
 			for id in store.catalog.sectors:
-				if not store.catalog.is_remix(id) and id != "final_armada":
+				if store.catalog.is_campaign(id) and id != "final_armada":
 					store.profile.sector_records[id] = {"best_score": 1}
 		ctx.sector_id = "final_armada" if finale else "orbital_defense"
 		change_scene_to_file(ctx.SELECTOR)

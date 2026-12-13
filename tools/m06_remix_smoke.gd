@@ -17,7 +17,7 @@ func verify() -> void:
 		store.save_path = "user://m06-remix-%s.save" % field
 		var profile: Dictionary = store.fresh_profile()
 		for id in store.catalog.sectors:
-			if not store.catalog.is_remix(id):
+			if store.catalog.is_campaign(id):
 				profile.sector_records[id] = {"best_score": 123456}
 		profile.settings["Music"] = 0
 		profile.settings["primary_fire"] = {"key": KEY_V}

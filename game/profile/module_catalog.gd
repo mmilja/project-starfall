@@ -1,6 +1,7 @@
 extends RefCounted
 
 const RECOVERIES := [
+	"anchor_shot",
 	"crossline_cannon", "signal_dart",
 	"sweep_disc", "vector_lens", "threadbeam", "interceptor_pod", "quick_charge_cell",
 	"flux_regulator", "flare_cannon", "relay_pod", "rail_capacitor", "induction_coil",
@@ -10,7 +11,7 @@ const RECOVERIES := [
 
 const SLOT_MODULES := {
 	"primary": ["pulse_cannon", "plasma_spreader", "warden_plasma_cannon", "flare_cannon", "threadbeam", "crossline_cannon"],
-	"secondary": ["missile_burst", "sweep_disc", "warden_missile_rack", "relay_pod", "rail_capacitor", "interceptor_pod", "signal_dart"],
+	"secondary": ["missile_burst", "sweep_disc", "warden_missile_rack", "relay_pod", "rail_capacitor", "interceptor_pod", "signal_dart", "anchor_shot"],
 	"utility": ["standard_shield", "vector_lens", "engine_accelerator", "reflection_lens", "warden_shield_core", "induction_coil", "flux_regulator", "quick_charge_cell"],
 }
 
@@ -18,6 +19,7 @@ const SLOT_MODULES := {
 const ACCELERATOR_EFFECT := "25% faster steering with standard shield behavior."
 
 const ACQUISITION := {
+	"anchor_shot": "Win Derelict Belt and confirm Breaker Rig’s intact winch.",
 	"pulse_cannon": "Starter equipment.",
 	"missile_burst": "Starter equipment.",
 	"standard_shield": "Starter equipment.",
@@ -42,6 +44,7 @@ const ACQUISITION := {
 }
 
 const TRADE_OFFS := {
+	"anchor_shot": "Delayed stationary line: spends a charge even if no target crosses. Two charges.",
 	"pulse_cannon": "Narrow firing lanes leave the flanks open.",
 	"plasma_spreader": "Bolts travel slower and volleys fire half as often as Pulse.",
 	"warden_plasma_cannon": "Harder hits come at half the Pulse volley rate.",
@@ -66,6 +69,7 @@ const TRADE_OFFS := {
 }
 
 const EFFECTS := {
+	"anchor_shot": "Places a short line ahead. Arms after 0.3 s; damages the first eligible crossing for 4.",
 	"crossline_cannon": "Alternates left and right. Higher tiers widen the firing angle.",
 	"signal_dart": "Spend one charge to mark a target for two seconds. Hit it with primary fire for +3 damage.",
 	"sweep_disc": "One charge. Sweeps right and returns on a wider arc.",

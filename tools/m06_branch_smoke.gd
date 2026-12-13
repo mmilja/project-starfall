@@ -11,7 +11,7 @@ func verify() -> void:
 	store.save_path = "user://m06-branches.save"
 	var profile: Dictionary = store.fresh_profile()
 	for id in store.catalog.sectors:
-		if not store.catalog.is_remix(id):
+		if store.catalog.is_campaign(id):
 			profile.sector_records[id] = {"best_score": 100}
 	check(store.save_profile(profile) == OK, "Isolated starters")
 	for field in ["Classic", "Wide"]:

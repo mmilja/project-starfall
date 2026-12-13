@@ -201,7 +201,7 @@ func _sector_menu() -> void:
 			else:
 				briefing.text += "\nRemix opens with a banked original clear."
 	for id: String in store.catalog.sectors:
-		if id != source and not store.catalog.is_remix(id):
+		if id != source and not store.catalog.is_remix(id) and not store.catalog.sectors[id].get("internal_only", false):
 			_button(store.catalog.sectors[id].display_name, _select_sector.bind(id))
 	if not available:
 		briefing.text += "\nClear %s to unlock." % store.catalog.sectors[entry.prerequisites[0]].display_name

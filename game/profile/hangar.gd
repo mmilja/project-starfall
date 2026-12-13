@@ -208,7 +208,9 @@ func _refresh() -> void:
 	var hint: String = "Owned" if owned else HINTS[preview_style]
 	var livery: String = preview_choices.get("livery", "")
 	var livery_locked := not LocalProfile.has_livery(profile, livery)
-	if livery_locked:
+	if livery_locked and livery == LocalProfile.BELT_LIVERY:
+		hint += "  ·  Livery locked: bank a Derelict Belt victory."
+	elif livery_locked:
 		hint += "  ·  Livery locked: bank %d unique objectives (%d banked)." % [
 			LocalProfile.MASTERY_LIVERIES[livery], profile.completed_objectives.size(),
 		]

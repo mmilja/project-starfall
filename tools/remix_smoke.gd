@@ -61,7 +61,7 @@ func run_checks() -> void:
 	for completed in [false, true]:
 		if completed:
 			for id in store.catalog.sectors:
-				if not store.catalog.is_remix(id):
+				if store.catalog.is_campaign(id):
 					legacy.sector_records[id] = {"best_score": 123456}
 			legacy.owned_styles.append_array(["ceramic_patrol", "heatbloom_titanium"])
 			legacy.equipped_style = "ceramic_patrol"
