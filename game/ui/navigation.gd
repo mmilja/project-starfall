@@ -105,7 +105,7 @@ func _resume() -> void:
 	get_parent()._ship.clear_mouse_target()
 	panel.hide()
 	get_tree().paused = false
-	get_parent()._cannon.require_fresh_fire()
+	get_parent()._refresh_fire_mode()
 
 
 func _go(path: String) -> void:
@@ -174,7 +174,7 @@ func _sector_menu() -> void:
 	# Preserve the existing L03 original Dead Colony optional Accelerator line.
 	var access := get_node("/root/Access")
 	briefing.text += "\nFire: %s · Secondary: %s\nShield: %s" % [
-		access.binding_label(&"primary_fire"), access.binding_label(&"secondary_fire"), access.binding_label(&"active_shield")]
+		access.binding_label(&"primary_fire") + (" (Toggle)" if store.profile.settings.get("Primary fire mode", "Hold") == "Toggle" else ""), access.binding_label(&"secondary_fire"), access.binding_label(&"active_shield")]
 	briefing.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	options.add_child(briefing)
 	briefing.text += "\nPlayfield: " + context.field_for(entry.id)
@@ -371,6 +371,11 @@ func _settings(page: String = "", focus_name: String = "") -> void:
 						slider.set_value_no_signal(access.Preferences.effective(get_node("/root/LocalProfile").profile.settings, bus))
 					label.text = "%s volume   %d%%" % [bus, slider.value])
 		"Controls":
+			var mode := _display_choice(body, "Primary fire mode", "PrimaryFireMode", ["Hold", "Toggle"], values.get("Primary fire mode", "Hold"))
+			mode.item_selected.connect(func(index: int):
+				if not _set_value("Primary fire mode", mode.get_item_text(index)):
+					mode.select(1 if get_node("/root/LocalProfile").profile.settings.get("Primary fire mode", "Hold") == "Toggle" else 0))
+			_display_label(body, "Hold: fire while pressed. Toggle: press once to fire, again to stop. Pause and Retry always stop firing.")
 			for action in access.ACTIONS:
 				var binding := _button("%s    %s" % [action.capitalize(), access.binding_label(action)], _capture.bind(action), body)
 				binding.name = "Binding" + action.to_pascal_case()

@@ -1,0 +1,11 @@
+# M05b Hold and Toggle primary fire
+
+Controls adds Hold (fresh and migrated default) and Toggle, using the existing primary action and persisted settings transaction. Keyboard and mouse share one mapped press edge. Toggle starts on a fresh press and stops on a second; physical release does not stop it. Echo, simultaneous mapped buttons and a GUI-consumed confirm do not toggle. Pause/focus loss, settings application/Resume, retry, defeat, terminal offer/results, leaving a sortie and new launch clear fire. If a button is still physically held after the control mapping is rebuilt, fire waits for release. No change to projectile profiles, cooldown, shield, secondary, visuals or wave timing. The movement drill shares the same fire helper, with Hold unchanged in all historical fixtures.
+
+The Threadbeam uses the same intentional fire state as ordinary fire: releasing the held button in Toggle retains the live beam and its lock; toggling off or pausing clears it, and a fresh press begins cold. Hold retains ordinary release-to-stop. The Controls reset restores Hold and remaps without changing other pages.
+
+Local Godot 4.7.2 verification:
+- Actual mapped V and side mouse button fire/release; quick tap between physics updates; two overlapping bindings and echo count once; keyboard/mouse Toggle; actual failed persistence rolls back the mode.
+- Pause while held, mapping rebuild, fresh release/repress, genuine focus-loss callback, fully accepted defeat, held remapped Enter confirm/fire and echo, separate fresh Retry with identical Wide/loadout and no leaked fire. Secondary and shield remain independent. Cold preference reload, new launch off, Controls reset.
+- Actual Threadbeam lock ramps to 0.6s after physical release in Toggle, second press immediately stops/reset, new press cold. Actual terminal offer/victory clears latch without altering recovery bank; Victory Retry retains equipped beam. Movement drill pause, resume, restart stop firing. Existing I03 Hold fixture now explicitly releases and represses after pause and continues testing actual damage, defuse, targeting, cadence and kill credit.
+- Exact extracted Windows gate required prior to merge. No physical input comfort or human accessibility claim.

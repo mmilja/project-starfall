@@ -206,7 +206,12 @@ func check_beam(scene: Sortie) -> void:
 	first.position = Vector2.ZERO
 	second.position = Vector2.ZERO
 	scene._advance_beam(STEP, muzzle, bounds)
-	check(scene._beam_visible and scene._beam_time == 0, "Broken contact")
+	check(not scene._beam_visible and scene._beam_time == 0, "Held fire after pause does not resume beam")
+	Input.action_release("primary_fire")
+	scene._advance_beam(STEP, muzzle, bounds)
+	Input.action_press("primary_fire")
+	scene._advance_beam(STEP, muzzle, bounds)
+	check(scene._beam_visible and scene._beam_time == 0, "Fresh press with broken contact")
 	scene._terminal = preload("res://combat/iron_warden.tscn").instantiate()
 	var boss = scene._terminal
 	boss.beat = boss.Beat.OPEN

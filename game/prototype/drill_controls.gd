@@ -107,6 +107,7 @@ func _pause_trial() -> void:
 
 
 func _open_menu() -> void:
+	drill.require_fresh_fire()
 	ship.clear_mouse_target()
 	_owns_pause = true
 	get_tree().paused = true

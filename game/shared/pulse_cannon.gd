@@ -22,6 +22,9 @@ var pulses: Array[ProjectileStream.Shot] = []
 var next_side := -1
 var _cooldown := 0.0
 var _wait_for_fire_release := false
+var _toggle_mode := false
+var _toggle_active := false
+var _primary_down := false
 
 
 func reset() -> void:
@@ -30,15 +33,59 @@ func reset() -> void:
 	_cooldown = 0.0
 
 
+func set_fire_mode(mode: String) -> void:
+	_toggle_mode = mode == "Toggle"
+	require_fresh_fire()
+
+
+func toggle_mode_enabled() -> bool:
+	return _toggle_mode
+
+
+# Settings rebuild logical action state; the physically held button may
+# not have been released. Consult both before accepting a new edge.
+func _bound_primary_held() -> bool:
+	if Input.is_action_pressed(PRIMARY_FIRE):
+		return true
+	for event in InputMap.action_get_events(PRIMARY_FIRE):
+		if event is InputEventKey:
+			if event.physical_keycode != 0 and Input.is_physical_key_pressed(event.physical_keycode):
+				return true
+			if event.physical_keycode == 0 and event.keycode != 0 and Input.is_key_pressed(event.keycode):
+				return true
+		elif event is InputEventMouseButton and Input.is_mouse_button_pressed(event.button_index):
+			return true
+	return false
+
+
 func require_fresh_fire() -> void:
-	_wait_for_fire_release = Input.is_action_pressed(PRIMARY_FIRE)
+	_wait_for_fire_release = _bound_primary_held()
+	_primary_down = _wait_for_fire_release
+	_toggle_active = false
+
+
+# Only an unhandled real press toggles. Release/echo never toggle; overlapping
+# bindings are one gesture. Quick down/up between physics ticks still counts.
+func observe_primary_input(event: InputEvent) -> void:
+	if event.is_action_released(PRIMARY_FIRE):
+		if not _bound_primary_held():
+			_primary_down = false
+			_wait_for_fire_release = false
+		return
+	if _toggle_mode and event.is_action_pressed(PRIMARY_FIRE) and not event.is_echo():
+		if not _wait_for_fire_release and not _primary_down:
+			_toggle_active = not _toggle_active
+		_primary_down = true
 
 
 func fire_held() -> bool:
-	if not Input.is_action_pressed(PRIMARY_FIRE):
+	var held := Input.is_action_pressed(PRIMARY_FIRE)
+	if (_wait_for_fire_release or _toggle_mode) and not _bound_primary_held():
 		_wait_for_fire_release = false
-		return false
-	return not _wait_for_fire_release
+		_primary_down = false
+	if _toggle_mode:
+		return _toggle_active and not _wait_for_fire_release
+	return held and not _wait_for_fire_release
 
 
 func advance(delta: float, muzzle: Transform2D, bounds: Rect2, hit_test := Callable(), tier := 1) -> void:

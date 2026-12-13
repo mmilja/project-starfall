@@ -209,6 +209,20 @@ def verify(archive: Path, commit: str) -> None:
                                  "overlap-classic-low", "overlap-wide-standard", "overlap-wide-low",
                                  "salvage-0", "salvage-1", "salvage-2", "salvage-pending"):
                         shutil.copyfile(profile / f"m05a-{name}.png", captures / f"m05a-{name}.png")
+            # M05b actual unhandled keyboard/mouse edges, remap and Retry.
+            if commit not in ("232513aefea78fbe0d31e399c8f9fc50d604fb24",
+                              "1e03ce9b2d6e88ed14586fb846d28e3bc4a25c10",
+                              "21d04ff5dddde3dd4426fbfb4d6dbfcedebd389e",
+                              "d4a8bebbc21912d4db7e768da930eef6e6b8f503",
+                              "8fd3a5c50b43ad881e80cb9a7220ef80e88e577c",
+                              "3cf27a1821bf3668aef0c73c9022d1c5a44e9e65",
+                              "867bdf09a56c464aa3e6dd476cf8a0a3d34e1e21",
+                              "75cdc6d9fba9f11f693f5e1ee20405966da08ae4"):
+                launch("m05b-hold-toggle", "--resolution", "540x720", "--script",
+                       str(driver.with_name("m05b_fire_smoke.gd")), scripted=True, native=True)
+                launch("m05b-cold-toggle", "--resolution", "540x720", "--script",
+                       str(driver.with_name("m05b_fire_smoke.gd")), "--", "--reopen",
+                       scripted=True, native=True)
             if os.environ.get("STARFALL_L04_CAPTURES"):
                 captures = Path(os.environ["STARFALL_L04_CAPTURES"])
                 captures.mkdir(parents=True, exist_ok=True)

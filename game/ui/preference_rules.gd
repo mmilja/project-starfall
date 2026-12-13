@@ -10,7 +10,7 @@ const PAGES := ["Display", "Playfield", "Controls", "Accessibility", "Audio"]
 # preferences they own without changing unrelated values during migration.
 const DEFAULTS := {"Playfield": "Classic", "Reduced flash": false, "Reduced shake": false,
 	"Music": 100, "Effects": 100, "Warning Signals": 100,
-	"UI scale": 100, "High contrast": false, "Warning outlines": false, "Background Brightness": 100, "Background Motion": true, "Gameplay Effects": "Standard"}
+	"UI scale": 100, "High contrast": false, "Warning outlines": false, "Background Brightness": 100, "Background Motion": true, "Gameplay Effects": "Standard", "Primary fire mode": "Hold"}
 
 
 static func sanitized(raw: Dictionary) -> Dictionary:
@@ -35,6 +35,8 @@ static func sanitized(raw: Dictionary) -> Dictionary:
 			values.erase("Background Brightness")
 		else:
 			values["Background Brightness"] = clampf(float(level), 20.0, 100.0)
+	if values.has("Primary fire mode") and values["Primary fire mode"] not in ["Hold", "Toggle"]:
+		values.erase("Primary fire mode")
 	if values.has("Gameplay Effects") and values["Gameplay Effects"] not in ["Low", "Standard"]:
 		values.erase("Gameplay Effects")
 	if values.has("Playfield") and values["Playfield"] not in ["Classic", "Wide"]:
@@ -89,7 +91,7 @@ static func page_reset(raw: Dictionary, page: String) -> Dictionary:
 		"Playfield":
 			keys = ["Playfield"]
 		"Controls":
-			keys = ACTIONS
+			keys = ACTIONS + ["Primary fire mode"]
 		"Accessibility":
 			keys = ["Reduced flash", "Reduced shake", "UI scale", "High contrast", "Warning outlines", "Background Brightness", "Background Motion", "Gameplay Effects"]
 		"Audio":
