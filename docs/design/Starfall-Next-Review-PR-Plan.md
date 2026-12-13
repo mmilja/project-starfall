@@ -1,5 +1,7 @@
 # Starfall — proposed next PR plan
 
+**Supersession notice:** [Core Rules PR plan](Starfall-Core-Rules-PR-Plan.md) owns the revised survival, adaptive drops, passive shields, controls/layout, utility/goal compatibility and public rollout. Do not execute obsolete S01 timed shield, hard-floor P01 earning, or dual-layout rollout cards. B01, P01b behavior profiles and Q01 are reused with new rule acceptance, not duplicated. Legacy candidate/test evidence remains intact. No new gameplay is authorized by this notice.
+
 **Status: design proposal, not approved gameplay work.** R01 is the documentation handoff. The earlier implementation pipeline ends with GF06. Do not start the conditional PRs below until their named decision is approved; no public release, no global retune, and no new roadmap feature by default. See [next design review](Starfall-Next-Review-Design.md).
 
 | ID | Owner / dependency | Scope | Output / advance rule |

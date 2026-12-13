@@ -1,5 +1,7 @@
 # Starfall — randomized director, expert progression and equipment ladders: conditional PR plan
 
+**Supersession notice:** [Core Rules PR plan](Starfall-Core-Rules-PR-Plan.md) is the controlling execution crosswalk. X03 budget/planner and safety, X04 explicit expert profiles, X01/X02 Bullet Hell and X05 specialization remain conditional, but public randomized Retry now always rerolls, shield pickups are passive, no lives/hard-floor clamp, adaptive loot by rank, single public layout (Classic recommended), and all high-power records/mode tests must use selected new rules. Do not implement contradictory legacy cards or duplicate CR02–CR07. Legacy fixtures are retained as regression evidence, not the current release plan.
+
 **Status: design only.** Companion to [randomized and Bullet Hell design](Starfall-Systems-Expansion-Design.md), [expert and equipment design](Starfall-Equipment-Expansion-Design.md) and [next-review PR plan](Starfall-Next-Review-PR-Plan.md). This expands deferred X03/X04 and additional equipment ideas for review; no automatic implementation, tests, release, or change to the completed roadmap. The user must approve a scoped development sequence. V01 human evidence, R02 rights, B01/B02 boss, S01–S03 shield and P01 progression decisions remain separate; this plan reuses them rather than creates duplicated work. No current gameplay rule is changed by the documents.
 
 ## 1. Dependency graph

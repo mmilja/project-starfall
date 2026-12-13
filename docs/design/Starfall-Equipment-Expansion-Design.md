@@ -1,5 +1,7 @@
 # Starfall — Expert ranks and equipment specialization
 
+**Supersession notice:** [Core Rules redesign](Starfall-Core-Rules-Design.md) now defines primary tier as recoverable single-ship survivability, no separate lives, passive collectible shield and adaptive loot curve. Protected Expert floor 10, fixed direct mastery grants, old life-loss references and timed Minimal normal utility ladders here are historical candidate assumptions to revise before implementation. Ranks 11–15 and 1–5 behavioral profile tables remain paper candidates; separate Expert/Bullet Hell modes and independent secondary/utility mastery paths remain. No additional health/automatic charge or hidden passive recharge. See [Core Rules revised sequencing](Starfall-Core-Rules-PR-Plan.md).
+
 **Status: detailed design proposal, not implementation authorization.** Companion to [randomized budget and Bullet Hell design](Starfall-Systems-Expansion-Design.md) (sections 1–2 and 5) and [PR plan](Starfall-Systems-Expansion-PR-Plan.md). Existing public cap/rules and saved ownership unchanged. All new values are proposals for later controlled evaluation.
 
 ## 3. Expert ranks 11–15 — a genuine mastery reward
