@@ -15,6 +15,11 @@ const Group = preload("res://combat/encounters/conductor_group.gd")
 const CurveEvent = preload("res://combat/encounters/curve_event.gd")
 @export var curves: Array[CurveEvent] = []
 
+const Tether := preload("res://combat/encounters/tether_sweep.gd")
+const EscortRelease := preload("res://combat/encounters/escort_release.gd")
+@export var tethers: Array[Tether] = []
+@export var escort_releases: Array[EscortRelease] = []
+
 @export var groups: Array[Group] = []
 @export var ambushes: Array[Ambush] = []
 @export var drops: Array[Drop] = []

@@ -233,6 +233,18 @@ def verify(archive: Path, commit: str) -> None:
         if label == "M06":
             for pilot in ("m06_original_smoke", "m06_remix_smoke", "m06_branch_smoke"):
                 launch(pilot, "--script", str(driver.with_name(pilot + ".gd")), scripted=True, timeout_seconds=180)
+            # N01a adds internal Belt threats, not a public route.
+            if commit != "ce4e2185c815703ef332d8c00f32ac734eb1370e":
+                launch("n01a-belt-threats", "--resolution", "540x720", "--script",
+                       str(driver.with_name("n01a_belt_smoke.gd")), "--", "--capture",
+                       scripted=True, native=True, timeout_seconds=90)
+                if os.environ.get("STARFALL_N01A_CAPTURES"):
+                    captures = Path(os.environ["STARFALL_N01A_CAPTURES"])
+                    captures.mkdir(parents=True, exist_ok=True)
+                    for field in ("classic", "wide"):
+                        for cue in ("tether-warning", "tether-live", "barge-warning", "barge-release"):
+                            name = f"n01a-{cue}-{field}.png"
+                            shutil.copyfile(profile / name, captures / name)
         # Interrupt the primary after preserving the known remapped settings.
         shutil.copyfile(save, save.with_suffix(".save.bak"))
         save.write_bytes(b"bad")

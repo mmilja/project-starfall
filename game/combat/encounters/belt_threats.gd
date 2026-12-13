@@ -1,0 +1,105 @@
+extends RefCounted
+
+const Tether := preload("res://combat/encounters/tether_sweep.gd")
+const EscortRelease := preload("res://combat/encounters/escort_release.gd")
+const RunState := preload("res://combat/run_state.gd")
+const Spawn := preload("res://combat/encounters/spawn_event.gd")
+
+signal resolved(id: StringName, committed: bool, at: float)
+
+var tethers: Array[Dictionary] = []
+var releases: Array[Dictionary] = []
+var wave_started := 0.0
+var scene_spawns := {}
+
+
+func begin(wave: Resource, at: float) -> void:
+	wave_started = at
+	tethers.clear()
+	releases.clear()
+	scene_spawns.clear()
+	for spawn in wave.spawns:
+		scene_spawns[spawn.id] = spawn
+	for event in wave.tethers:
+		tethers.append({"event": event, "resolved": false, "committed": false})
+	for event in wave.escort_releases:
+		releases.append({"event": event, "resolved": false, "committed": false, "origin": Vector2.ZERO})
+
+
+func clear() -> void:
+	tethers.clear()
+	releases.clear()
+	scene_spawns.clear()
+
+
+func _missing(id: StringName, age: float, member: Callable) -> bool:
+	return age + RunState.TIME_EPSILON >= scene_spawns[id].at_seconds and member.call(id) == null
+
+
+func resolve(time: float, member: Callable, release: Callable) -> void:
+	var age := time - wave_started
+	for state in tethers:
+		if state.resolved:
+			continue
+		var event: Tether = state.event
+		var canceled := _missing(event.owner_id, age, member) or _missing(event.anchor_id, age, member)
+		if not canceled and age + RunState.TIME_EPSILON < event.active_at():
+			continue
+		state.resolved = true
+		state.committed = not canceled
+		resolved.emit(event.id, state.committed, time if canceled else wave_started + event.active_at())
+	for state in releases:
+		if state.resolved:
+			continue
+		var event: EscortRelease = state.event
+		var canceled := _missing(event.owner_id, age, member)
+		if not canceled and age + RunState.TIME_EPSILON < event.release_at:
+			continue
+		state.resolved = true
+		state.committed = not canceled
+		if state.committed:
+			state.origin = member.call(event.owner_id).position
+			release.call(scene_spawns[event.escort_id])
+		resolved.emit(event.id, state.committed, time if canceled else wave_started + event.release_at)
+
+
+func blocks_clear(time: float) -> bool:
+	var age := time - wave_started
+	for state in tethers:
+		if not state.resolved or (state.committed and age + RunState.TIME_EPSILON < state.event.ends_at()):
+			return true
+	for state in releases:
+		if not state.resolved:
+			return true
+	return false
+
+
+func contact(from: Vector2, to: Vector2, earlier: float, now: float, radius: float) -> bool:
+	for state in tethers:
+		if state.committed and state.event.contact(from, to, earlier - wave_started, now - wave_started, radius):
+			return true
+	return false
+
+
+func draw(canvas: CanvasItem, time: float, member: Callable, route_for: Callable, visual: Dictionary) -> void:
+	var age := time - wave_started
+	for state in tethers:
+		var event: Tether = state.event
+		if age < event.warning_at or age >= event.ends_at() or (state.resolved and not state.committed):
+			continue
+		event.draw(canvas, age, state.committed, visual)
+		if not state.committed:
+			for id in [event.owner_id, event.anchor_id]:
+				var source = member.call(id)
+				if source != null:
+					var ink := Color.WHITE if visual.get("High contrast", false) else Color("f6c56e")
+					canvas.draw_circle(source.position, source.radius + 6, ink, false, 3)
+	for state in releases:
+		var event: EscortRelease = state.event
+		if age < event.warning_at or age >= scene_spawns[event.escort_id].at_seconds or (state.resolved and not state.committed):
+			continue
+		var owner = member.call(event.owner_id)
+		var origin: Vector2 = state.origin if state.committed else (owner.position if owner != null else Vector2.ZERO)
+		if state.committed or owner != null:
+			var entry: Vector2 = route_for.call(scene_spawns[event.escort_id].route_id).points[0]
+			event.draw(canvas, origin, entry, state.committed, visual)
