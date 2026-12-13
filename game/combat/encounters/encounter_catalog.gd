@@ -98,6 +98,8 @@ func _validate_route(route: Route) -> void:
 
 
 func _validate_wave(wave: Wave) -> void:
+	if not _valid_time(wave.minimum_survival_seconds):
+		errors.append("Wave needs a finite nonnegative survival duration.")
 	if not wave.clear_reward_id.is_empty():
 		var reward := rewards.get(wave.clear_reward_id) as Reward
 		if reward == null or not reward.unlock_id.is_empty() or not wave.clear_reward_position.is_finite() or not _field.has_point(wave.clear_reward_position):

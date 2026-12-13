@@ -38,6 +38,7 @@ var _held := false
 var _armed := false
 var _reflect_until := 0.0
 var _recharge_at := 0.0
+var trial_rule := "Current"
 
 
 func _init(run: RunState) -> void:
@@ -95,6 +96,8 @@ func set_held(held: bool) -> void:
 
 
 func advance(delta: float) -> void:
+	if trial_rule != "Current":
+		return
 	if _armed:
 		var step_start := _run.elapsed_time - delta
 		var active_time := delta if _held else clampf(_reflect_until - step_start, 0.0, delta)
@@ -109,7 +112,7 @@ func advance(delta: float) -> void:
 
 
 func mode() -> Mode:
-	if _run.lives == 0 or not _armed or _run.shield_energy <= 0.0:
+	if trial_rule == "None" or _run.lives == 0 or not _armed or _run.shield_energy <= 0.0:
 		return Mode.OFF
 	if _run.elapsed_time + RunState.TIME_EPSILON < _reflect_until:
 		return Mode.REFLECT
@@ -118,6 +121,9 @@ func mode() -> Mode:
 
 func intercept() -> Mode:
 	var current := mode()
+	if trial_rule == "One hit" and current != Mode.OFF:
+		_spend(_run.shield_energy)
+		return current
 	if current == Mode.REFLECT and _held and flux_equipped:
 		_refund_earned = true
 	elif current == Mode.ABSORB:
@@ -130,7 +136,7 @@ func refund_cue_active() -> bool:
 
 
 func recharge_ready() -> bool:
-	return not _held and _run.elapsed_time >= _recharge_at
+	return trial_rule == "Current" and not _held and _run.elapsed_time >= _recharge_at
 
 
 func needs_release() -> bool:

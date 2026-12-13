@@ -26,6 +26,8 @@ const EscortRelease := preload("res://combat/encounters/escort_release.gd")
 @export var rails: Array[Rail] = []
 @export var terminal_encounter: PackedScene
 @export var spawns: Array[Spawn] = []
+## Trial-only fixed survival duration; ordinary waves default to zero.
+@export var minimum_survival_seconds := 0.0
 @export var clear_id: StringName
 @export var clear_reward_id: StringName
 @export var clear_reward_position := Vector2.ZERO
