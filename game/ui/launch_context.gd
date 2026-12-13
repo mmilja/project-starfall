@@ -1,5 +1,7 @@
 extends Node
 
+const WideLayouts := preload("res://combat/encounters/wide_layouts.gd")
+const Field := preload("res://combat/combat_field.gd")
 const Catalog := preload("res://profile/sector_catalog.gd")
 const SELECTOR := "res://ui/sector_select.tscn"
 const TITLE := "res://ui/title.tscn"
@@ -8,6 +10,23 @@ const DRILL := "res://prototype/arena.tscn"
 var sector_id := Catalog.DEFAULT_ID
 var _selection := {}
 var hangar_back := TITLE
+var _field_choices := {}
+
+
+func field_for(id: String) -> String:
+	var preference: String = get_node("/root/LocalProfile").profile.settings.get("Playfield", "Classic")
+	return _field_choices.get(id, preference) if WideLayouts.available(id) else "Classic"
+
+
+func choose_field(id: String, field: String) -> bool:
+	if field not in ["Classic", "Wide"] or (field == "Wide" and not WideLayouts.available(id)):
+		return false
+	_field_choices[id] = field
+	return true
+
+
+func clear_field_choices() -> void:
+	_field_choices.clear()
 
 
 func available(id: String) -> bool:
@@ -45,7 +64,12 @@ func launch(id: String) -> void:
 	_selection.clear()
 	var sortie := (load("res://combat/sortie.tscn") as PackedScene).instantiate()
 	sortie.sector_id = id
-	sortie.encounter = get_node("/root/LocalProfile").catalog.sectors[id].encounter
+	var store := get_node("/root/LocalProfile")
+	sortie.encounter = store.catalog.sectors[id].encounter
+	if field_for(id) == "Wide":
+		sortie.field_rect = Field.WIDE
+		sortie.encounter = WideLayouts.authored(id, sortie.encounter)
+	sortie.capture_launch(store)
 	if not objective.is_empty() and not sortie.select_objective(objective):
 		sortie.free()
 		return

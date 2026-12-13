@@ -26,7 +26,7 @@ static func sanitized(raw: Dictionary) -> Dictionary:
 	for flag in ["Reduced flash", "Reduced shake"]:
 		if values.has(flag) and values[flag] is not bool:
 			values.erase(flag)
-	if values.has("Playfield") and values["Playfield"] != "Classic":
+	if values.has("Playfield") and values["Playfield"] not in ["Classic", "Wide"]:
 		values.erase("Playfield")
 	for action in ACTIONS:
 		if not values.has(action):

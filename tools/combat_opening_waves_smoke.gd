@@ -801,7 +801,7 @@ func _finish_progression() -> void:
 	quit(int(not _failures.is_empty()))
 
 
-func _fly_colony(destroy_coil: bool) -> void:
+func _fly_colony(destroy_coil: bool, mouse := true, far_flank := 648.0) -> void:
 	_combat.set_physics_process(false)
 	_combat._ship.set_physics_process(false)
 	var dt := 1.0 / 60
@@ -830,7 +830,7 @@ func _fly_colony(destroy_coil: bool) -> void:
 			4:
 				var relay := _enemy(&"gantry_relay")
 				aim = _aim_at(relay.position) if age > 10 and relay != null else 570
-			5: aim = 648 if age < 24 else 570
+			5: aim = far_flank if age < 24 else 570
 			6: fire = false
 		if _combat._terminal != null:
 			var boss := _combat._terminal
@@ -861,8 +861,17 @@ func _fly_colony(destroy_coil: bool) -> void:
 			Input.action_press("primary_fire")
 		else:
 			Input.action_release("primary_fire")
-		motion.position = _combat.get_global_transform_with_canvas() * Vector2(aim, 800)
-		_combat._ship._input(motion)
+		if mouse:
+			motion.position = _combat.get_global_transform_with_canvas() * Vector2(aim, 800)
+			_combat._ship._input(motion)
+		else:
+			Input.action_release("steer_left")
+			Input.action_release("steer_right")
+			var delta := aim - _combat._ship.position.x
+			if absf(delta) > 4.6:
+				Input.action_press("steer_right" if delta > 0 else "steer_left")
 		_combat._ship._physics_process(dt)
 		_combat._physics_process(dt)
 	Input.action_release("primary_fire")
+	Input.action_release("steer_left")
+	Input.action_release("steer_right")

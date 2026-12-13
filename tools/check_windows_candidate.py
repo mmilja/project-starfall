@@ -182,6 +182,16 @@ def verify(archive: Path, commit: str) -> None:
                     captures.mkdir(parents=True, exist_ok=True)
                     for name in ("m03-field-classic.png", "m03-field-wide.png"):
                         shutil.copyfile(profile / name, captures / name)
+            # M04: representative public Wide routes, field-specific records
+            # and actual Options/Retry in the packaged candidate.
+            if commit not in ("232513aefea78fbe0d31e399c8f9fc50d604fb24",
+                              "1e03ce9b2d6e88ed14586fb846d28e3bc4a25c10",
+                              "21d04ff5dddde3dd4426fbfb4d6dbfcedebd389e",
+                              "d4a8bebbc21912d4db7e768da930eef6e6b8f503"):
+                for pilot in ("m04_colony_smoke", "m04_remix_smoke", "m04_formation_smoke"):
+                    launch(pilot, "--script", str(driver.with_name(pilot + ".gd")), scripted=True)
+                launch("m04-field-options-retry", "--resolution", "540x720", "--script",
+                       str(driver.with_name("m04_field_choice_smoke.gd")), scripted=True, native=True)
             if os.environ.get("STARFALL_L04_CAPTURES"):
                 captures = Path(os.environ["STARFALL_L04_CAPTURES"])
                 captures.mkdir(parents=True, exist_ok=True)
