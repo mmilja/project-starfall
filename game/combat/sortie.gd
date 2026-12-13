@@ -243,6 +243,8 @@ var _field_camera: Camera2D
 @export var encounter: Encounter = SectorCatalog.ORBITAL.encounter
 @export var fixture_hazards := false
 @export var preserve_curved_fixture := false
+## Internal GF04 comparison only; no public launch config or saved state.
+@export var protected_floor_grants: Dictionary[StringName, int] = {}
 
 @onready var _ship: Vanguard = %Vanguard
 @onready var _muzzle: Marker2D = %Vanguard/Muzzle
@@ -417,7 +419,10 @@ func _ready() -> void:
 	shield_contact_resolved.connect(_shield_contact_feedback)
 	_waves.enemy_defeated.connect(run.record_enemy_kill)
 	_waves.wave_cleared.connect(func(index: int) -> void:
-		run.record_wave_clear(index, _terminal != null and _terminal.core_destroyed()))
+		run.record_wave_clear(index, _terminal != null and _terminal.core_destroyed())
+		if _floor_pilot_enabled() and index >= 0 and index < encounter.waves.size():
+			var floor: int = protected_floor_grants.get(encounter.waves[index].id, 1)
+			run.queue_protected_floor(index, floor))
 	_waves.wave_changed.connect(_show_wave)
 	_waves.recovery_earned.connect(run.record_recovery)
 	_waves.linked_fired.connect(_launch_linked)
@@ -714,6 +719,7 @@ func _physics_process(delta: float) -> void:
 		if _terminal.core_destroyed():
 			_waves.resolve_clear(true)
 			if _terminal.outcome == Terminal.Outcome.VICTORY:
+				run.settle_protected_floor()
 				_show_victory()
 			queue_redraw()
 			return
@@ -726,6 +732,9 @@ func _physics_process(delta: float) -> void:
 			_launch_due_bolts()
 		else:
 			_threats.advance(_waves.live_enemies, run.elapsed_time, _previous_ship_position, ship_position)
+	# Ordinary clear may precede a hostile bolt or dive contact this step.
+	# Settle only after those and ordinary pickup collection.
+	run.settle_protected_floor()
 	if not _trial_snapshot.is_empty() and _waves.wave_index >= encounter.waves.size():
 		_trial_finished = true
 		_cannon.require_fresh_fire()
@@ -1272,6 +1281,10 @@ func _show_wave(index: int, total: int) -> void:
 		_wave_label.text = "Fixture cleared" if fixture_hazards else "Sector cleared"
 
 
+func _floor_pilot_enabled() -> bool:
+	return fixture_results and sector_id == &"orbital_defense" and encounter.id == &"orbital_defense" and _trial_snapshot.is_empty() and not protected_floor_grants.is_empty()
+
+
 func _show_loadout() -> void:
 	_fittings.fit(_launch_style, _visual_gear, run.primary_tier, _launch_choices)
 	if _cannon.module_id == "crossline_cannon":
@@ -1283,6 +1296,8 @@ func _show_loadout() -> void:
 		run.missile_charges, run.missile_capacity,
 		roundi(100 * run.shield_energy / run.shield_capacity), run.score,
 	]
+	if _floor_pilot_enabled():
+		_loadout_label.text += "\nProtected tier %d" % run.protected_floor
 	_recovery_label.visible = not run.pending_unlocks.is_empty()
 	_recovery_label.text = "Pending recovery\n" + "\n".join(run.pending_unlocks.values())
 

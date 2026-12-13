@@ -52,6 +52,7 @@ on:
       - 'tools/dead_colony_smoke.gd'
       - 'tools/gf01_furnace_smoke.gd'
       - 'tools/gf03_split_brood_smoke.gd'
+      - 'tools/gf04_protected_floor_smoke.gd'
       - 'tools/ambush_smoke.gd'
       - 'tools/l01_objective_smoke.gd'
       - 'tools/l02_handoff_smoke.gd'
@@ -334,6 +335,21 @@ jobs:
           $weaponsScript = (Resolve-Path tools/combat_weapons_smoke.gd).Path
           & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $weaponsScript
           if ($LASTEXITCODE -ne 0) { throw "The weapon and pickup checks failed" }
+
+      - name: Compare live Orbital protected-tier pilot and capture warning
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'gf04-profile'
+          & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script (Resolve-Path tools/gf04_protected_floor_smoke.gd).Path
+          if ($LASTEXITCODE -ne 0) { throw "GF04 protected floor checks failed" }
+          & $env:GODOT_EDITOR --path game --audio-driver Dummy --fixed-fps 60 --script (Resolve-Path tools/gf04_protected_floor_smoke.gd).Path -- --capture --capture-only
+          if ($LASTEXITCODE -ne 0) { throw "GF04 protected floor warning capture failed" }
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Starfall-GF04-protected-tier-cue
+          path: ${{ runner.temp }}/gf04-profile/Godot/app_userdata/Project Starfall/gf04-protected-warning.png
+          if-no-files-found: error
 
       - name: Verify the active shield and reflected shots on Windows
         shell: pwsh

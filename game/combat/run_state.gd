@@ -25,6 +25,9 @@ var lives := STARTING_LIVES
 var elapsed_time := 0.0
 var invulnerability_remaining := 0.0
 var primary_tier := 1
+var protected_floor := 1
+var _queued_floor := 1
+var _floor_credits: Dictionary[int, bool] = {}
 var missile_capacity := MAX_MISSILE_CHARGES
 var missile_charges := MAX_MISSILE_CHARGES
 var shield_capacity := MAX_SHIELD_ENERGY
@@ -41,6 +44,9 @@ func reset() -> void:
 	elapsed_time = 0.0
 	invulnerability_remaining = 0.0
 	primary_tier = 1
+	protected_floor = 1
+	_queued_floor = 1
+	_floor_credits.clear()
 	missile_charges = missile_capacity
 	shield_energy = shield_capacity
 	score = 0
@@ -65,7 +71,7 @@ func try_take_hit(sector_cleared := false, cause := &"") -> bool:
 		return false
 	lives_lost += 1
 	lives -= 1
-	primary_tier = maxi(1, primary_tier - 1)
+	primary_tier = maxi(protected_floor, primary_tier - 1)
 	invulnerability_remaining = INVULNERABILITY_SECONDS if lives > 0 else 0.0
 	if lives == 0 and not sector_cleared:
 		pending_unlocks.clear()
@@ -75,6 +81,28 @@ func try_take_hit(sector_cleared := false, cause := &"") -> bool:
 	if lives == 0 and not sector_cleared:
 		defeated.emit()
 	return true
+
+
+
+## A floor is an absolute sortie-local milestone, not a weapon pickup.
+## Only an already recorded real clear can queue its authored grant.
+func queue_protected_floor(wave_id: int, floor: int) -> void:
+	if lives == 0 or floor <= 1 or floor > MAX_PRIMARY_TIER or not _credited_waves.has(wave_id) or _floor_credits.has(wave_id):
+		return
+	_floor_credits[wave_id] = true
+	_queued_floor = maxi(_queued_floor, floor)
+
+
+## Call after the normal damage/pickup step. No fatal-step credit, score,
+## extra charge, heal, or additional rank above the absolute floor.
+func settle_protected_floor() -> void:
+	var floor := _queued_floor
+	_queued_floor = 1
+	if lives == 0 or floor <= protected_floor:
+		return
+	protected_floor = floor
+	primary_tier = maxi(primary_tier, protected_floor)
+	loadout_changed.emit()
 
 
 func try_spend_missile() -> bool:
