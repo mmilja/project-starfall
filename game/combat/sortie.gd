@@ -447,7 +447,7 @@ func _ready() -> void:
 			context.sector_id = sector_id
 			context.open_hangar(context.SELECTOR))
 	%SectorSelect.pressed.connect(func() -> void:
-		get_tree().change_scene_to_file("res://ui/sector_select.tscn"))
+		get_tree().change_scene_to_file("res://ui/trial_select.tscn" if not _trial_snapshot.is_empty() and _trial_snapshot.id in Trials.PUBLIC_IDS else "res://ui/sector_select.tscn"))
 	%NextSector.pressed.connect(func() -> void:
 		var context := get_node("/root/LaunchContext")
 		context.sector_id = NEXT_SECTOR[sector_id].id
@@ -1514,6 +1514,7 @@ func _show_trial_result() -> void:
 		for livery in result.liveries:
 			_final_score.text += "\n%s: %s" % ["Unlocked livery" if _trial_saved else "Pending livery", String(livery).capitalize()]
 		%DefeatReturnButton.text = "Compare in Hangar"
+		%SectorSelect.text = "Loadout Trials"
 	%NextSector.hide()
 	%SaveRetry.visible = not _trial_saved
 	_retry_button.text = "Retry same setup"

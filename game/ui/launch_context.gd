@@ -5,6 +5,7 @@ const Field := preload("res://combat/combat_field.gd")
 const Trials := preload("res://combat/trial_catalog.gd")
 const Catalog := preload("res://profile/sector_catalog.gd")
 const SELECTOR := "res://ui/sector_select.tscn"
+const TRIAL_SELECTOR := "res://ui/trial_select.tscn"
 const TITLE := "res://ui/title.tscn"
 const DRILL := "res://prototype/arena.tscn"
 
@@ -13,6 +14,8 @@ var _selection := {}
 var hangar_back := TITLE
 var _field_choices := {}
 var _trial_comparison := {}
+var trial_id := Trials.HOLD
+var _trial_fields := {}
 
 
 func field_for(id: String) -> String:
@@ -78,10 +81,25 @@ func launch(id: String) -> void:
 	get_tree().change_scene_to_node(sortie)
 
 
+func trial_field(id: String) -> String:
+	return _trial_fields.get(id, get_node("/root/LocalProfile").profile.settings.get("Playfield", "Classic"))
+
+
+func choose_trial_field(id: String, field: String) -> bool:
+	if id not in Trials.PUBLIC_IDS or field not in ["Classic", "Wide"]:
+		return false
+	_trial_fields[id] = field
+	return true
+
+
 func launch_trial(id: String, category: String, field: String, rule := Trials.CURRENT) -> bool:
 	var store := get_node("/root/LocalProfile")
 	var snapshot := Trials.snapshot(store, id, category, field, rule)
-	return _launch_trial_snapshot(snapshot)
+	var launched := _launch_trial_snapshot(snapshot)
+	if launched and id in Trials.PUBLIC_IDS:
+		trial_id = id
+		_trial_fields[id] = field
+	return launched
 
 
 func switch_trial_rule(previous: Dictionary, rule: String) -> bool:
@@ -113,7 +131,8 @@ func open_trial_hangar(id: String) -> void:
 		Trials.THREAD: {"slot": "secondary", "id": "interceptor_pod"},
 		Trials.RETURN: {"slot": "utility", "id": "vector_lens"}
 	}.get(id, {})
-	open_hangar(SELECTOR)
+	trial_id = id
+	open_hangar(TRIAL_SELECTOR)
 
 
 func take_trial_comparison() -> Dictionary:
@@ -124,6 +143,6 @@ func take_trial_comparison() -> Dictionary:
 
 func open_hangar(origin: String) -> void:
 	hangar_back = origin
-	if origin != SELECTOR:
+	if origin not in [SELECTOR, TRIAL_SELECTOR]:
 		sector_id = Catalog.DEFAULT_ID
 	get_tree().change_scene_to_file("res://profile/hangar.tscn")

@@ -1,0 +1,14 @@
+# Phase O technical candidate
+
+Extract all files together, match Build.txt source and Godot 4.7.2 stable, and check the archive sidecar SHA-256. Open ProjectStarfall.exe. This is a technical candidate, not an authorized release.
+
+## Public loadout trials and profile gate
+Title and Sector Select open Loadout Trials, with three authored entries, temporary loaner and owned gear, actual goals and acquisition/trade-off hints. Check both categories and fields, briefings, field switch, actual launch, Retry preserving captured setup, goal missed versus banked, separate bests, failed write and Retry Save, two cosmetic milestones and Hangar comparison without auto-equip. Compare earlier campaign gear and shield unchanged. Check scaled UI, reduced/contrast cues, remapping and display choices. Repeat prior exact N05 Derelict Belt and original/remix route gates, saves and profile migrations in the candidate.
+
+The internal shield comparison repeats the fixed 60-second sequence and its three rules, actual no-shield safe path on both inputs, first-hit consumption and real reflect, identical emission times and geometry, matched purposeful crossing and metrics. It is not a public mode or record. Human comparison may rotate rule order; do not infer fun from scripts or expose any experimental rule to campaign.
+
+## Human and release gates — pending
+Five neutral exploratory sessions on the exact candidate: record whether each loaner trade-off is understood, whether the same build is voluntarily replayed or taken into an earlier sortie, if the Return Fire goal is understood. Record field, settings, input, and actual player observations, including the Phase N jammer and pacing. Physical reference PC 1080p benchmarks and display recovery remain unmeasured; see Performance.md. Verify actual packed asset inventory, source and redistribution permission with applicable notices; engine notices are separate. No release/tag or gameplay follow-up implementation authorization.
+
+## Local combined-source results pending the exact Windows gate
+All twelve public trial field/category combinations completed with three lives using actual Title → Loadout Trials → selected briefing → Launch. Classic keyboard and Wide mouse; the earlier O02 pilot separately covers both inputs in every combination. The Wide briefing, results and comparison shortcut ran through saved 175% UI scale, High Contrast, Low effects and Reduced Flash; the normal Classic pass used 100%. The actual Results returned to the trial selector; the Hangar comparison shortcut then launched a real owned Return Fire trial, and a subsequent original Orbital Defense entry flew normally with the usual shield and owned starter gear. Cold reopen preserved all three trial ledgers and both cosmetics, original records and owned inventory unchanged. Internal shield comparison is absent from both public entry points. No human, physical display or asset-rights claims.
