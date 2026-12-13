@@ -763,7 +763,11 @@ func _victory_title() -> String:
 			return "Victory — fixture recovery: " + str(_victory_snapshot.salvage_name)
 		return "Victory — no boss salvage (fixture)"
 	if not _victory_saved:
-		return "Victory — pending: " + str(_victory_snapshot.salvage_name) if not _victory_snapshot.salvage_id.is_empty() else "Victory — save pending"
+		if _victory_snapshot.emitter_destroyed:
+			return "Victory — save pending: emitter destroyed"
+		if not _victory_snapshot.salvage_id.is_empty():
+			return "Victory — pending: " + str(_victory_snapshot.salvage_name)
+		return "Victory — save pending (no boss salvage)"
 	if _victory_snapshot.emitter_destroyed:
 		return "Victory — emitter destroyed"
 	if not _victory_snapshot.salvage_id.is_empty():
