@@ -4,7 +4,7 @@ Project Starfall is a top-down space shooter with a six-sector campaign, equipme
 
 ## Play on Windows
 
-1. Download the [verified Phase I Windows candidate](https://github.com/mmilja/project-starfall/actions/runs/48165674526/artifacts/16220452807). Sign in to GitHub if prompted. This is a playtest build, not a public release.
+1. Download the [latest verified Windows technical candidate](https://github.com/mmilja/project-starfall/actions/runs/49165606681/artifacts/16698526414). Sign in to GitHub if prompted. This is a playtest build, not a public release.
 2. Extract the Actions download. Compare the inner ZIP's SHA-256 with its adjacent `.sha256` file using `Get-FileHash -Algorithm SHA256`. Extract the inner ZIP into a fresh folder and keep the EXE and PCK together.
 3. Open **ProjectStarfall.exe**. From **Title**, choose **Combat run**, select a sector, and launch from its briefing. Use **Hangar** to change equipment and **Settings** to remap controls or reduce flash and shake.
 
@@ -42,7 +42,9 @@ See the [contributor test guide](CONTRIBUTING.md) for focused checks. The old mo
 - [Phases E–H design](docs/design/Project_Starfall_Phases_E_to_H_Design.md) and [Phases D–H implementation plan](docs/design/Project_Starfall_Phases_D_to_H_Implementation_Plan.md) cover the rest of the campaign and the pull request sequence through Windows release.
 - [Phase I design](docs/design/Project_Starfall_Phase_I_Design.md) and [implementation plan](docs/design/Project_Starfall_Phase_I_Implementation_Plan.md) cover new enemies, Crimson Nebula and Hive remixes, equipment, and Vanguard customization.
 - [Phases J–L design roadmap](docs/design/Project_Starfall_Phases_J_to_L_Roadmap.md) and [implementation plan](docs/design/Project_Starfall_Phases_J_to_L_Implementation_Plan.md) cover the remaining campaign remixes, equipment, and optional mastery objectives.
-- [Phases M–O design](docs/design/Project_Starfall_Phases_M_to_O_Design.md) and [implementation plan](docs/design/Project_Starfall_Phases_M_to_O_Implementation_Plan.md) cover display options, the wider playfield, accessibility and two proposed follow-on updates.
+- [Phases M–O design](docs/design/Project_Starfall_Phases_M_to_O_Design.md) and [implementation plan](docs/design/Project_Starfall_Phases_M_to_O_Implementation_Plan.md) cover display options, the wider playfield, accessibility, optional Derelict Belt and Loadout Trials.
+- [Gameplay follow-up design](docs/prototype/Starfall-Gameplay-Follow-Up-Design.md) and [PR plan](docs/prototype/Starfall-Gameplay-Follow-Up-PR-Plan.md) describe the completed GF01–GF06 gameplay comparisons; shield variants and expanded progression remain internal.
+- [Next design review](docs/design/Starfall-Next-Review-Design.md) and [proposed PR sequence](docs/design/Starfall-Next-Review-PR-Plan.md) distinguish completed features, remaining evidence and conditional changes; they are not an active implementation queue.
 
 ## Art and assets
 
@@ -51,6 +53,7 @@ See the [contributor test guide](CONTRIBUTING.md) for focused checks. The old mo
 | [Orbital Defense asset pack](assets/packs/Project_Starfall_Orbital_Defense_Asset_Pack.zip) | Prototype sprites, audio, effects and a phase-mapped manifest |
 | [All Vanguard variants](assets/packs/Project_Starfall_All_Variants.zip.parts/) | Ten hull styles, fitted parts, effects and reference art |
 | [Vanguard customization pack](assets/packs/Project_Starfall_Customization_Pack.zip) | 150 overlays, editable SVGs, a catalog and an offline customizer |
+| [Current visual field guide](docs/art/Starfall-Field-Guide.md) | Campaign routes, equipment, warnings, shield choices and finale evidence |
 | [Art studies and atlases](docs/art/) | Visual direction, part schematics, material studies and customization |
 | [Concept images](art/concepts/) | Original standalone ship, material and environment studies |
 
