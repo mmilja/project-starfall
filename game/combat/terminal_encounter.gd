@@ -1,5 +1,6 @@
 extends Node2D
 
+const UIScale := preload("res://ui/ui_scale.gd")
 var field_rect := preload("res://combat/combat_field.gd").CLASSIC
 
 const Vanguard = preload("res://prototype/vanguard.gd")
@@ -15,6 +16,7 @@ var outcome := Outcome.FIGHTING
 var final_hp: Array
 var survivors: Array[int] = []
 var confirmed_module := ""
+var confirmed_id: StringName = &""
 @onready var results: VBoxContainer = get_node_or_null("Results")
 
 
@@ -115,13 +117,23 @@ func resolve_step() -> void:
 		(results.get_child(1) as Button).grab_focus()
 
 
+func apply_ui_scale(percent: int) -> void:
+	if not is_instance_valid(results):
+		return
+	UIScale.apply(results, percent, 22)
+	var label := results.get_node_or_null("Title") as Label
+	if label:
+		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+
+
 func confirm_salvage(part: int) -> void:
 	if outcome != Outcome.OFFER or not survivors.has(part):
 		return
 	outcome = Outcome.VICTORY
 	confirmed_module = salvage_names()[part]
-	run.record_recovery(salvage_ids()[part], confirmed_module, true)
-	$Results/Title.text = "Victory — recovered " + confirmed_module
+	confirmed_id = salvage_ids()[part]
+	run.record_recovery(confirmed_id, confirmed_module, true)
+	$Results/Title.text = "Victory — salvage selected: " + confirmed_module
 	for child in results.get_children():
 		if child is Button:
 			child.hide()

@@ -43,11 +43,12 @@ func preview() -> PackedVector2Array:
 	return points
 
 
-func draw_warning(canvas: Node2D) -> void:
-	const CUE := Color("#ffe3a0")
+func draw_warning(canvas: Node2D, visual: Dictionary = {}) -> void:
+	var cue := Color.WHITE if visual.get("High contrast", false) else Color("#ffe3a0")
+	var extra := 2.0 if visual.get("Warning outlines", false) else 0.0
 	var points := preview()
-	canvas.draw_polyline(points, CUE, 2.0, true)
+	canvas.draw_polyline(points, cue, 2.0 + extra, true)
 	var lane := points[-1]
-	canvas.draw_line(lane + Vector2(-16, -10), lane, CUE, 4.0, true)
-	canvas.draw_line(lane, lane + Vector2(16, -10), CUE, 4.0, true)
-	canvas.draw_line(lane + Vector2(-16, 5), lane + Vector2(16, 5), CUE, 4.0, true)
+	canvas.draw_line(lane + Vector2(-16, -10), lane, cue, 4.0 + extra, true)
+	canvas.draw_line(lane, lane + Vector2(16, -10), cue, 4.0 + extra, true)
+	canvas.draw_line(lane + Vector2(-16, 5), lane + Vector2(16, 5), cue, 4.0 + extra, true)

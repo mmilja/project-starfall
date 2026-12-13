@@ -69,7 +69,11 @@ func advance(enemies: Array[WaveDirector.LiveEnemy], time: float, ship_from: Vec
 						heavy_fired.emit(enemy.position + Vector2(0, enemy.radius))
 
 
-func draw(canvas: Node2D, enemies: Array[WaveDirector.LiveEnemy], time: float, field_bottom: float, field_left := 0.0, field_right := float(Arena.FIELD_SIZE.x)) -> void:
+func draw(canvas: Node2D, enemies: Array[WaveDirector.LiveEnemy], time: float, field_bottom: float, field_left := 0.0, field_right := float(Arena.FIELD_SIZE.x), visual: Dictionary = {}) -> void:
+	var high: bool = visual.get("High contrast", false)
+	var extra := 2.0 if visual.get("Warning outlines", false) else 0.0
+	var needle := Color.WHITE if high else NEEDLE_COLOR
+	var rook := Color.WHITE if high else ROOK_COLOR
 	for enemy in enemies:
 		if enemy.definition.behavior == Enemy.Behavior.WRAITH:
 			if sweep_warning_active(enemy):
@@ -79,9 +83,9 @@ func draw(canvas: Node2D, enemies: Array[WaveDirector.LiveEnemy], time: float, f
 				var direction := Vector2.RIGHT if from_left else Vector2.LEFT
 				var edge := Vector2(field_left if from_left else field_right, enemy.position.y)
 				var tip := edge + direction * 40.0
-				canvas.draw_line(edge, tip, NEEDLE_COLOR, 4.0, true)
+				canvas.draw_line(edge, tip, needle, 4.0 + extra, true)
 				for dy in [-12.0, 12.0]:
-					canvas.draw_line(tip, tip - direction * 16.0 + Vector2(0, dy), NEEDLE_COLOR, 4.0, true)
+					canvas.draw_line(tip, tip - direction * 16.0 + Vector2(0, dy), needle, 4.0 + extra, true)
 			continue
 		var until_attack := enemy.next_attack_at - time
 		if until_attack <= 0.0:
@@ -91,24 +95,28 @@ func draw(canvas: Node2D, enemies: Array[WaveDirector.LiveEnemy], time: float, f
 				if until_attack <= ROOK_WARNING and enemy.position.y >= 0.0:
 					var start := enemy.position + Vector2(-ROOK_LANE_HALF_WIDTH, enemy.radius)
 					var lane := Rect2(start, Vector2(2.0 * ROOK_LANE_HALF_WIDTH, field_bottom - start.y))
-					canvas.draw_rect(lane, Color(ROOK_COLOR, 0.14))
-					canvas.draw_rect(lane.grow(-1.0), ROOK_COLOR, false, 2.0)
+					canvas.draw_rect(lane, Color(rook, 0.14))
+					canvas.draw_rect(lane.grow(-1.0), rook, false, 2.0 + extra)
 			Enemy.Behavior.NEEDLE:
 				if until_attack <= NEEDLE_WARNING:
-					_draw_dive_warning(canvas, enemy)
+					_draw_dive_warning(canvas, enemy, visual)
 			Enemy.Behavior.BASTION:
 				if until_attack <= BASTION_WARNING and enemy.position.y >= 0.0:
-					draw_heavy_warning(canvas, enemy.position + Vector2(0, enemy.radius), field_bottom)
+					draw_heavy_warning(canvas, enemy.position + Vector2(0, enemy.radius), field_bottom, visual)
 
 
-func draw_heavy_warning(canvas: Node2D, origin: Vector2, field_bottom: float) -> void:
+func draw_heavy_warning(canvas: Node2D, origin: Vector2, field_bottom: float, visual: Dictionary = {}) -> void:
+	var heavy := Color.WHITE if visual.get("High contrast", false) else HEAVY_COLOR
+	var extra := 2.0 if visual.get("Warning outlines", false) else 0.0
 	for x in [origin.x - HEAVY_RADIUS, origin.x + HEAVY_RADIUS]:
-		canvas.draw_dashed_line(Vector2(x, origin.y), Vector2(x, field_bottom), HEAVY_COLOR, 2.0, 9.0, true, true)
+		canvas.draw_dashed_line(Vector2(x, origin.y), Vector2(x, field_bottom), heavy, 2.0 + extra, 9.0, true, true)
 	canvas.draw_string(ThemeDB.fallback_font, origin + Vector2(-85, 55), "Unblockable",
-			HORIZONTAL_ALIGNMENT_CENTER, 170, 20, HEAVY_COLOR)
+			HORIZONTAL_ALIGNMENT_CENTER, 170, 20, heavy)
 
 
-func _draw_dive_warning(canvas: Node2D, enemy: WaveDirector.LiveEnemy) -> void:
+func _draw_dive_warning(canvas: Node2D, enemy: WaveDirector.LiveEnemy, visual: Dictionary = {}) -> void:
+	var needle := Color.WHITE if visual.get("High contrast", false) else NEEDLE_COLOR
+	var extra := 2.0 if visual.get("Warning outlines", false) else 0.0
 	const SEGMENTS := 12
 	var attack_start := enemy.spawn.attack_at_seconds
 	if enemy.ambush != null:
@@ -118,7 +126,7 @@ func _draw_dive_warning(canvas: Node2D, enemy: WaveDirector.LiveEnemy) -> void:
 		var route_time := attack_start + enemy.spawn.dive_seconds * index / SEGMENTS
 		var next := enemy.route.position_at(route_time)
 		if previous != next:
-			canvas.draw_dashed_line(previous, next, NEEDLE_COLOR, 2.0, 9.0, true, true)
+			canvas.draw_dashed_line(previous, next, needle, 2.0 + extra, 9.0, true, true)
 		previous = next
 
 

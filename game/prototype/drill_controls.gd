@@ -1,5 +1,7 @@
 extends CanvasLayer
 
+const UIScale := preload("res://ui/ui_scale.gd")
+
 const FlightPath = preload("res://prototype/flight_path.gd")
 const PracticeRange = preload("res://prototype/practice_range.gd")
 const Vanguard = preload("res://prototype/vanguard.gd")
@@ -26,6 +28,14 @@ var _window_focused := false
 
 
 func _ready() -> void:
+	var percent: int = get_node("/root/LocalProfile").profile.settings.get("UI scale", 100)
+	UIScale.apply($Hud, percent, 21)
+	if percent > 100:
+		_summary.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		_results.add_theme_font_size_override("normal_font_size", roundi(18 * percent / 100.0))
+		_results.add_theme_font_size_override("bold_font_size", roundi(18 * percent / 100.0))
+		_results.add_theme_constant_override("table_h_separation", 6)
+		_results.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	for name_text in PROFILE_NAMES:
 		_profile.add_item(name_text)
 	_profile.select(ship.flight_profile)
@@ -138,6 +148,7 @@ func _set_hitboxes(enabled: bool) -> void:
 func _show_results() -> void:
 	_completed = true
 	_title.text = "Drill results"
+	var large: bool = get_node("/root/LocalProfile").profile.settings.get("UI scale", 100) > 125
 	var table := PackedStringArray(["[table=5]"])
 	for heading in RESULT_HEADERS:
 		table.append("[cell][b]%s[/b][/cell]" % heading)
@@ -160,7 +171,17 @@ func _show_results() -> void:
 		PROFILE_NAMES[ship.flight_profile], _steering_summary(), drill.elapsed_time,
 		hits, target_count, contacts,
 	]
-	_results.text = "".join(table)
+	if large:
+		var lines := PackedStringArray()
+		for index in drill.beat_results.size():
+			var result := drill.beat_results[index]
+			var values := PackedStringArray()
+			for target in PracticeRange.TARGET_CENTERS.size():
+				values.append(RESULT_HEADERS[target + 1] + " " + _target_outcome(result, target))
+			lines.append("%s: %s · Contacts %d" % [PracticeRange.BEAT_NAMES[index], ", ".join(values), result.contact_count()])
+		_results.text = "\n".join(lines)
+	else:
+		_results.text = "".join(table)
 	_summary.show()
 	_results.show()
 	_resume_button.hide()

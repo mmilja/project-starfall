@@ -100,6 +100,12 @@ var _needle_flash_until := 0.0
 
 func _ready() -> void:
 	var access := get_node("/root/Access")
+	var percent: int = get_node("/root/LocalProfile").profile.settings.get("UI scale", 100)
+	_status.add_theme_font_size_override("font_size", roundi(22 * percent / 100.0))
+	$BindingHints.add_theme_font_size_override("font_size", roundi(18 * percent / 100.0))
+	if percent > 100:
+		$BindingHints.position.y = 150
+		$BindingHints.size.x = 660
 	$BindingHints.text = "Move: mouse or %s / %s\nFire: %s · Pause: %s\nRestart: %s · Hitboxes: %s" % [
 		access.binding_label(&"steer_left"), access.binding_label(&"steer_right"),
 		access.binding_label(&"primary_fire"), access.binding_label(&"drill_pause"),

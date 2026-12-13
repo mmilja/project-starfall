@@ -89,7 +89,7 @@ func _verify() -> void:
 	await _until(1.0)
 	_check(_combat.run.score == RunState.ENEMY_KILL_POINTS, "Retry restores targets and resets the kill ledger")
 	await _until(7.0)
-	_check(_combat._defeat_menu.visible and _combat._final_score.text == "Score 100", "Defeat shows the score from the current run")
+	_check(_combat._defeat_menu.visible and _combat._final_score.text.get_slice("\n", 0) == "Score 100" and "Life lost: " in _combat._final_score.text, "Defeat shows exact current-run score and resolved loss reason")
 
 	for failure in _failures:
 		printerr(failure)

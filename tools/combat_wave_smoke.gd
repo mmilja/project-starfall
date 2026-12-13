@@ -53,6 +53,7 @@ func _verify_fixture() -> void:
 	_check(clears == [0] and director.wave_index == 1, "A resolved wave advances exactly once")
 
 	director.advance(0.1)
+	_check(director.visible_clear_hint().is_empty(), "Future carrier must not be revealed")
 	_check(director.live_enemies.size() == 1 and not director.live_enemies[0].required, "The flyby spawns first in wave two")
 	director.advance(0.4)
 	_check(director.live_enemies.size() == 2, "The carrier joins on its own schedule")
@@ -63,11 +64,13 @@ func _verify_fixture() -> void:
 	if director.live_enemies.size() != 1:
 		return
 	var carrier := director.live_enemies[0]
+	_check(director.visible_clear_hint().get("kind") == &"carrier" and director.visible_clear_hint().get("position") == carrier.position, "Visible required last carrier only")
 	_check(carrier.required and carrier.position == Vector2(290, 310), "The carrier holds its authored endpoint")
 	director.damage(carrier, 3)
 	director.damage(carrier, 3)
 	director.resolve_clear()
 	director.resolve_clear()
+	_check(director.visible_clear_hint().is_empty(), "Resolved hint dismissed")
 	_check(kills == [0, 1, 3] and clears == [0, 1] and director.wave_index == 2,
 			"Destroying the carrier clears wave two exactly once")
 	_check(pickups == [Vector2(130, 570), Vector2(290, 310)], "The schedule and carrier each emit one pickup")

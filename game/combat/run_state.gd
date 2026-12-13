@@ -3,6 +3,8 @@ extends RefCounted
 signal lives_changed(remaining_lives: int)
 signal loadout_changed
 signal defeated
+signal life_lost(cause: StringName, remaining_lives: int)
+signal pickup_applied(kind: int, before: Dictionary, after: Dictionary)
 
 enum Pickup { WEAPON, SHIELD, MISSILE, SCORE }
 
@@ -58,7 +60,7 @@ func advance(delta: float) -> void:
 		invulnerability_remaining = 0.0
 
 
-func try_take_hit(sector_cleared := false) -> bool:
+func try_take_hit(sector_cleared := false, cause := &"") -> bool:
 	if lives == 0 or invulnerability_remaining > 0.0:
 		return false
 	lives_lost += 1
@@ -69,6 +71,7 @@ func try_take_hit(sector_cleared := false) -> bool:
 		pending_unlocks.clear()
 	lives_changed.emit(lives)
 	loadout_changed.emit()
+	life_lost.emit(cause, lives)
 	if lives == 0 and not sector_cleared:
 		defeated.emit()
 	return true
@@ -82,9 +85,14 @@ func try_spend_missile() -> bool:
 	return true
 
 
+func pickup_values() -> Dictionary:
+	return {"primary": primary_tier, "shield": shield_energy, "missiles": missile_charges, "score": score}
+
+
 func collect_pickup(kind: Pickup) -> void:
 	if lives == 0:
 		return
+	var before := pickup_values()
 	match kind:
 		Pickup.SCORE:
 			score += SCORE_PICKUP_POINTS
@@ -95,10 +103,12 @@ func collect_pickup(kind: Pickup) -> void:
 				score += WEAPON_CAP_POINTS
 		Pickup.SHIELD:
 			set_shield_energy(shield_energy + SHIELD_PICKUP_ENERGY)
+			pickup_applied.emit(kind, before, pickup_values())
 			return
 		Pickup.MISSILE:
 			missile_charges = mini(missile_capacity, missile_charges + 1)
 	loadout_changed.emit()
+	pickup_applied.emit(kind, before, pickup_values())
 
 
 func set_shield_energy(energy: float) -> void:

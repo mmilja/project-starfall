@@ -31,6 +31,7 @@ on:
       - 'tools/m02_display_smoke.gd'
       - 'tools/m03_field_smoke.gd'
       - 'tools/m04_*_smoke.gd'
+      - 'tools/m05a_*_smoke.gd'
       - 'tools/orbital_presentation_smoke.gd'
       - 'tools/dead_colony_smoke.gd'
       - 'tools/ambush_smoke.gd'
@@ -107,6 +108,7 @@ jobs:
           $env:STARFALL_L04_CAPTURES = Join-Path $env:RUNNER_TEMP "l04-extracted-captures"
           $env:STARFALL_M01_CAPTURES = Join-Path $env:RUNNER_TEMP "m01-extracted-captures"
           $env:STARFALL_M03_CAPTURES = Join-Path $env:RUNNER_TEMP "m03-field-captures"
+          $env:STARFALL_M05A_CAPTURES = Join-Path $env:RUNNER_TEMP "m05a-accessibility-captures"
           $commit = git rev-parse HEAD
           python tools/check_windows_candidate.py "builds/ProjectStarfall-L04-$commit-Windows-x86_64.zip" $commit
           if ($LASTEXITCODE -ne 0) { throw "Exported candidate verification failed" }
@@ -131,6 +133,13 @@ jobs:
         with:
           name: M03-extracted-field-${{ github.event.pull_request.head.sha || github.sha }}
           path: ${{ runner.temp }}/m03-field-captures/*.png
+          if-no-files-found: error
+
+      - name: Upload exact-build accessible cue and feedback captures
+        uses: actions/upload-artifact@v4
+        with:
+          name: M05a-extracted-accessibility-${{ github.event.pull_request.head.sha || github.sha }}
+          path: ${{ runner.temp }}/m05a-accessibility-captures/*.png
           if-no-files-found: error
 
       - name: Download pinned H05 acceptance candidate
