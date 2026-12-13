@@ -69,15 +69,15 @@ func advance(enemies: Array[WaveDirector.LiveEnemy], time: float, ship_from: Vec
 						heavy_fired.emit(enemy.position + Vector2(0, enemy.radius))
 
 
-func draw(canvas: Node2D, enemies: Array[WaveDirector.LiveEnemy], time: float, field_bottom: float) -> void:
+func draw(canvas: Node2D, enemies: Array[WaveDirector.LiveEnemy], time: float, field_bottom: float, field_left := 0.0, field_right := float(Arena.FIELD_SIZE.x)) -> void:
 	for enemy in enemies:
 		if enemy.definition.behavior == Enemy.Behavior.WRAITH:
 			if sweep_warning_active(enemy):
-				var from_left := enemy.route.points[0].x < 0.0
+				var from_left := enemy.route.points[0].x < (field_left + field_right) * 0.5
 				if enemy.ambush != null:
 					from_left = enemy.ambush.side == AmbushEvent.Side.LEFT
 				var direction := Vector2.RIGHT if from_left else Vector2.LEFT
-				var edge := Vector2(0.0 if from_left else Arena.FIELD_SIZE.x, enemy.position.y)
+				var edge := Vector2(field_left if from_left else field_right, enemy.position.y)
 				var tip := edge + direction * 40.0
 				canvas.draw_line(edge, tip, NEEDLE_COLOR, 4.0, true)
 				for dy in [-12.0, 12.0]:

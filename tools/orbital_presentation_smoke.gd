@@ -48,6 +48,7 @@ func capture_style(store: Node, style: String) -> void:
 	ship.set_physics_process(false)
 	ship.rotation = 0.3
 	check(ship.get_node("Fittings/Primary").global_position.is_equal_approx(ship.to_global(Vector2(0, -16))), "Banked primary socket")
+	ship._update_pose() # Capture the actual live steering orientation after the socket check.
 
 	# Wave nine overlaps the right-edge Wraith with the Bastion lane at 7.8 seconds.
 	sortie._waves.wave_index = 8

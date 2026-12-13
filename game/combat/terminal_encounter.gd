@@ -1,5 +1,7 @@
 extends Node2D
 
+var field_rect := preload("res://combat/combat_field.gd").CLASSIC
+
 const Vanguard = preload("res://prototype/vanguard.gd")
 const RunState = preload("res://combat/run_state.gd")
 signal bolt_launched(origin: Vector2, direction: Vector2)

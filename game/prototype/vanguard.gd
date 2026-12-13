@@ -1,6 +1,7 @@
 extends Node2D
 
 const FlightPath = preload("res://prototype/flight_path.gd")
+const CombatField := preload("res://combat/combat_field.gd")
 const CENTER_TO_FLANK_SECONDS := 0.55
 const CONTACT_RADIUS := 12.0
 const STEER_LEFT := &"steer_left"
@@ -31,6 +32,17 @@ func prepare_trial(profile: FlightPath.Profile) -> void:
 	_wait_for_keyboard_release = _steering_keys_held()
 
 
+func prepare_sortie(field: Rect2) -> void:
+	flight_profile = FlightPath.Profile.FLAT
+	_flight_path = FlightPath.new(flight_profile, CombatField.center(field), CombatField.half_travel(field))
+	# Classic starter keeps its 0.55 s center-to-flank. Wide adds distance,
+	# not velocity. Preserve the drill's separate curved-arc calibration.
+	_speed = FlightPath.HALF_WIDTH / CENTER_TO_FLANK_SECONDS
+	used_keyboard = false
+	used_mouse = false
+	_wait_for_keyboard_release = _steering_keys_held()
+
+
 func _set_flight_profile(profile: FlightPath.Profile) -> void:
 	flight_profile = profile
 	_flight_path = FlightPath.new(flight_profile)
@@ -52,8 +64,11 @@ func _input(event: InputEvent) -> void:
 		clear_mouse_target()
 	elif event is InputEventMouseMotion and event.screen_relative.x != 0.0:
 		if not _steering_keys_held():
-			# The viewport supplies logical coordinates after window scaling and centering.
-			_mouse_target = _flight_path.distance_at_x(event.position.x)
+			# The viewport supplies logical coordinates after window scaling.
+			# Undo only the parent's canvas/world mapping, never content scale twice.
+			var parent := get_parent() as CanvasItem
+			var world := CombatField.pointer_world(parent, event.position)
+			_mouse_target = _flight_path.distance_at_x(world.x)
 
 
 func _physics_process(delta: float) -> void:

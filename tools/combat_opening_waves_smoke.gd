@@ -132,7 +132,7 @@ func _verify() -> void:
 		printerr(failure)
 	if _failures.is_empty():
 		print("Ten waves, three salvage routes, both steering inputs, authored attacks, required carriers, pickups, and pending recovery passed.")
-	quit(int(not _failures.is_empty()))
+	await _finish_progression()
 
 
 func _play_opening(mouse: bool, reflect_carrier: bool) -> void:
@@ -166,8 +166,12 @@ func _play_opening(mouse: bool, reflect_carrier: bool) -> void:
 		_check(_enemy(&"rook_carrier") == null and _combat.run.score == 350,
 				"Returned bolts alone credit one carrier kill and trigger its recovery")
 	else:
+		# Flat aim enters the carrier's firing lane; wait for its volley to pass the ship.
+		await _until(wave_two + 8.9)
+		await _steer_to(_aim_at(Vector2(438, 335)), mouse)
+		await _hold_fire(0.80, mouse)
 		await _steer_to(590.0, mouse)
-		await _hold_fire(1.5, mouse)
+		await _until(wave_two + 10.85)
 	_check(_combat.run.pending_unlocks.keys() == [PLASMA] and _combat._waves.wave_index == 1,
 			input + " can defeat the Rook carrier while the remaining enemies gate the clear")
 	await _wait_for_wave(2)
@@ -179,8 +183,10 @@ func _play_opening(mouse: bool, reflect_carrier: bool) -> void:
 	if _combat._waves.live_enemies.size() == 1:
 		var carrier := _combat._waves.live_enemies[0]
 		_check(carrier.required and carrier.position == Vector2(290, 310), "The Needle carrier holds a reachable endpoint")
-	await _steer_to(116.0, mouse)
-	await _hold_fire(1.0, mouse)
+	await _steer_to(_aim_at(Vector2(290, 310)), mouse)
+	# Two pulses kill the Needle without flooding the next formation's lane.
+	await _hold_fire(0.20, mouse)
+	await _until(_combat.run.elapsed_time + 0.80)
 	_check(_combat._waves.wave_index == 3 and _combat._wave_label.text == "Wave 4 / 10",
 			input + " can defeat the Needle carrier and advance to wave four")
 	_check(_combat.run.pending_unlocks.keys() == [PLASMA, ACCELERATOR] and _combat.run.score == 950,
@@ -211,10 +217,10 @@ func _play_relay_wave(mouse: bool) -> void:
 	_check(_combat._waves.protecting_relay(left_rook) == relay and
 			_combat._waves.protecting_relay(right_rook) == relay and _combat._waves.protecting_relay(relay) == null,
 			"The Relay protects both authored escorts while remaining exposed")
-	await _steer_to(165.0, mouse)
-	await _hold_fire(1.0, mouse)
+	await _steer_to(_aim_at(left_rook.position), mouse)
+	await _hold_fire(0.55, mouse)
+	await _steer_to(_aim_at(relay.position), mouse)
 	_check(left_rook.health == left_rook.max_health, "Primary pulses cannot damage an actively protected escort")
-	await _steer_to(575.0, mouse)
 	if not mouse:
 		await _until(wave_start + 12.35)
 		_check(_combat._waves.protecting_relay(left_rook) == null and _combat._waves.live_enemies.has(relay),
@@ -309,7 +315,8 @@ func _play_mixed_waves(mouse: bool) -> void:
 	await _until(start + 5.4)
 	_check(_enemy(&"left_sweep") != null and not _combat._bolts.is_empty(),
 			"Rook fire overlaps the first warned flank")
-	await _hold_fire(1.7, mouse)
+	await _steer_to(_aim_at(Vector2(438, 335)), mouse)
+	await _hold_fire(0.80, mouse)
 	await _steer_to(145.0, mouse)
 	await _wait_for_wave(7)
 	_check(_combat._range._pickups.any(func(p) -> bool: return p.kind == RunState.Pickup.WEAPON),
@@ -320,6 +327,11 @@ func _play_mixed_waves(mouse: bool) -> void:
 	var bastion := _enemy(&"bastion")
 	_check(bastion != null and _combat._waves.protecting_relay(bastion) == _enemy(&"bastion_support")
 			and _enemy(&"cross_right") != null, "Relay guards the Bastion during the Needle formation")
+	var support := _enemy(&"bastion_support")
+	if support == null:
+		_check(false, "Missing guarded-dives support at the expected decision")
+		return
+	await _steer_to(_aim_at(support.position), mouse)
 	await _hold_fire(1.5, mouse)
 	await _steer_to(426.0, mouse)
 	await _until(start + 9.58)
@@ -347,8 +359,10 @@ func _play_mixed_waves(mouse: bool) -> void:
 	await _until(start + 9.58)
 	await _steer_to(360.0, mouse)
 	await _hold_fire(1.4, mouse)
-	await _steer_to(115.0, mouse)
-	await _hold_fire(1.8, mouse)
+	await _steer_to(_aim_at(Vector2(275, 345)), mouse)
+	await _hold_fire(0.80, mouse)
+	await _steer_to(410.0, mouse)
+	await _until(_combat.run.elapsed_time + 0.70)
 	_check(_combat._range._pickups.any(func(p) -> bool: return p.kind == RunState.Pickup.SHIELD),
 			"The wave nine Rook releases shield energy")
 	await _wait_for_wave(9)
@@ -359,7 +373,7 @@ func _play_mixed_waves(mouse: bool) -> void:
 
 
 func _play_warden(mouse: bool, survivor: int) -> void:
-	# Use the shallow path's inward aim and leave each marked lane before it fires.
+	# Aim using the actual live path; leave each marked lane before it fires.
 	await _steer_to(640.0, mouse)
 	await _until(_combat._waves._wave_started_at + 2.1)
 	var boss := _combat._terminal as Boss
@@ -369,7 +383,15 @@ func _play_warden(mouse: bool, survivor: int) -> void:
 	var status := _combat.get_node("%SalvageStatus") as Label
 	_check(status.is_visible_in_tree() and status.text.count("intact") == 3,
 			"All live salvage options are identified on deployment")
-	var aims := [360.0, 144.0, 550.0, 640.0]
+	var aims := []
+	for part in boss.hp.size():
+		var point := boss.target_center(part)
+		# Flat fire through the inner edge of the missile mount can hit
+		# the valuable shield behind it after the rack is destroyed.
+		# Use the exposed outer edge when preserving that shield.
+		if survivor == Boss.Part.SHIELD and part == Boss.Part.MISSILE:
+			point.x += 12.0
+		aims.append(_aim_at(point))
 	for target in [Boss.Part.PLASMA, Boss.Part.MISSILE, Boss.Part.SHIELD, Boss.Part.CORE]:
 		if target == survivor:
 			continue
@@ -480,12 +502,28 @@ func _verify_recovery_lifecycle() -> void:
 	_check(run.lives == 0 and run.pending_unlocks.is_empty(), "Defeat discards the pending recovery ledger")
 
 
+func _aim_at(target: Vector2) -> float:
+	var path = _combat._ship._flight_path
+	var left := ceili(path.position_at_distance(-path.half_length).x)
+	var right := floori(path.position_at_distance(path.half_length).x)
+	var best := INF
+	var aim: float = path.position_at_distance(0.0).x
+	for x in range(left, right + 1):
+		var origin: Vector2 = path.position_at_distance(path.distance_at_x(x))
+		var direction: Vector2 = path.upward_normal_at_x(x)
+		var miss := absf((target - origin).cross(direction))
+		if miss < best:
+			best = miss
+			aim = x
+	return aim
+
+
 func _steer_to(x: float, mouse: bool) -> void:
 	if absf(_combat._ship.position.x - x) <= 0.02:
 		return
 	if mouse:
 		var event := InputEventMouseMotion.new()
-		event.position = Vector2(x, 500.0)
+		event.position = root.get_final_transform() * (_combat.get_global_transform_with_canvas() * Vector2(x, 500.0))
 		event.global_position = event.position
 		event.relative = Vector2.RIGHT
 		event.screen_relative = Vector2.RIGHT
@@ -530,6 +568,8 @@ func _wait_for_wave(index: int) -> void:
 		if _combat._waves.wave_index >= index or _combat.run.lives == 0:
 			break
 		await _tick()
+	if _combat._waves.wave_index != index:
+		print("Expected wave ", index, " actual ", _combat._waves.wave_index, " live=", _combat._waves.live_enemies.map(func(e): return [e.spawn.id, e.health, e.position]), " lives=", _combat.run.lives)
 	_check(_combat._waves.wave_index == index, "The encounter did not advance to wave %d" % (index + 1))
 
 
@@ -778,8 +818,18 @@ func _fly_colony(destroy_coil: bool) -> void:
 				if age < 6:
 					aim = 72
 					fire = false
+				else:
+					var carrier := _enemy(&"rook_carrier")
+					if carrier != null:
+						aim = _aim_at(carrier.position)
+						for bolt in _combat._bolts:
+							if absf(bolt.position.x - aim) < 30 and bolt.position.y > _combat._ship.position.y - 145 and bolt.position.y < _combat._ship.position.y + 20:
+								aim = 570
+								fire = false
 			3: aim = 360
-			4: aim = 402 if age > 10 else 570
+			4:
+				var relay := _enemy(&"gantry_relay")
+				aim = _aim_at(relay.position) if age > 10 and relay != null else 570
 			5: aim = 648 if age < 24 else 570
 			6: fire = false
 		if _combat._terminal != null:
@@ -793,7 +843,9 @@ func _fly_colony(destroy_coil: bool) -> void:
 			if not aim_cache.has(pos):
 				var miss := INF
 				var path = _combat._ship._flight_path
-				for x in range(72, 649):
+				var left := ceili(path.position_at_distance(-path.half_length).x)
+				var right := floori(path.position_at_distance(path.half_length).x)
+				for x in range(left, right + 1):
 					var origin: Vector2 = path.position_at_distance(path.distance_at_x(x))
 					var error := absf(path.upward_normal_at_x(x).cross(pos - origin))
 					if error < miss:
@@ -809,7 +861,7 @@ func _fly_colony(destroy_coil: bool) -> void:
 			Input.action_press("primary_fire")
 		else:
 			Input.action_release("primary_fire")
-		motion.position = Vector2(aim, 800)
+		motion.position = _combat.get_global_transform_with_canvas() * Vector2(aim, 800)
 		_combat._ship._input(motion)
 		_combat._ship._physics_process(dt)
 		_combat._physics_process(dt)

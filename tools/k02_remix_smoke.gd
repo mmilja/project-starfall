@@ -165,6 +165,8 @@ func verify_selector(store: Node, ctx: Node, empty: Dictionary[StringName, Strin
 
 
 func fly(scene: Node, mouse: bool, trial: int, final: bool, late_interrupt: bool) -> Dictionary:
+	aim_cache.clear()
+	var flat: bool = scene._ship.flight_profile == preload("res://prototype/flight_path.gd").Profile.FLAT
 	var w = scene._waves
 	scene.set_physics_process(false)
 	scene._ship.set_physics_process(false)
@@ -172,6 +174,7 @@ func fly(scene: Node, mouse: bool, trial: int, final: bool, late_interrupt: bool
 	var holds := {}
 	var last := {}
 	var guard_hits := {}
+	var accepted_openings := {}
 	var second_hit := false
 	var courier_boundary := false
 	var late_cancel := false
@@ -197,8 +200,8 @@ func fly(scene: Node, mouse: bool, trial: int, final: bool, late_interrupt: bool
 			target = boss.target_center(0)
 			if not final:
 				var part := 1 if boss.hp[1] > 0 else (2 if boss.hp[2] > 0 and not late_interrupt else 0)
-				aim = [360.0, 144.0, 550.0][part]
 				target = boss.target_center(part)
+				aim = lane(scene._ship, target)
 				if boss.hp[1] > 0 and boss.beat in [boss.Beat.PLASMA_WARNING, boss.Beat.SWEEP]:
 					target = Vector2.ZERO
 					aim = 640
@@ -234,7 +237,24 @@ func fly(scene: Node, mouse: bool, trial: int, final: bool, late_interrupt: bool
 					target = e.route.position_at(age - e.spawn.at_seconds + 0.35)
 		if target != Vector2.ZERO and (boss == null or final):
 			aim = lane(scene._ship, target)
-		var hold_fire := late_interrupt and index == 2 and age < (3.55 if final else 3.67)
+		# The earlier carrier's optional weapon drop can cross our straight
+		# path into the first Guard opening. Avoid it rather than changing tier.
+		if flat and index == 2 and called and not final and age < 1.5:
+			for pickup in scene._range._pickups:
+				if pickup.kind != scene.run.Pickup.WEAPON:
+					continue
+				var x: float = scene._ship.position.x
+				if (x - pickup.position.x) * (aim - pickup.position.x) > 0:
+					continue
+				var crossing := absf(x - pickup.position.x) / (288.0 / 0.55)
+				var at_y: float = pickup.position.y + scene.WeaponRange.PICKUP_SPEED * crossing
+				if absf(at_y - scene._ship.position.y) <= 33:
+					aim = x
+					target = Vector2.ZERO
+		# Measured Flat muzzle travel: both input paths cancel at step 239
+		# before the unchanged step-240 call.
+		var start_fire := (3.51 if final else 3.64) if flat else (3.55 if final else 3.67)
+		var hold_fire := late_interrupt and index == 2 and age < start_fire
 		if not hold_fire and target != Vector2.ZERO and absf(aim - scene._ship.position.x) < 8:
 			Input.action_press("primary_fire")
 		else:
@@ -248,7 +268,7 @@ func fly(scene: Node, mouse: bool, trial: int, final: bool, late_interrupt: bool
 		var courier
 		if index == 2:
 			for enemy in w.live_enemies:
-				if enemy.spawn.id == &"command_screen_guard":
+				if enemy.spawn.id in [&"command_screen_guard", &"defense_relay_guard"]:
 					guard = enemy
 					guard_hp = enemy.health
 				if enemy.spawn.id in [&"command_screen_courier", &"defense_relay_courier"]:
@@ -259,11 +279,16 @@ func fly(scene: Node, mouse: bool, trial: int, final: bool, late_interrupt: bool
 				await cue_frame(scene, String(courier.spawn.id) + "-last-interrupt")
 
 		scene._physics_process(STEP)
-		if guard != null and guard_hp == 5 and guard.health == 4 and guard.opening_index == 1 and guard.plate_normal == Vector2.ZERO and guard_hits[0][0] == guard.serial and guard_hits[0][1] == 5:
-			second_hit = true
-			print("Second body damage tick=", tick + 1, " wave_s=", age + STEP, " serial=", guard.serial, " hp=5->4")
-			if trial == 2 and not mouse:
-				await cue_frame(scene, "command_screen_guard-second-hit")
+		if guard != null and guard.health < guard_hp and guard.plate_normal == Vector2.ZERO:
+			var opening: int = guard.opening_index
+			var hits: Array = accepted_openings.get(opening, [])
+			hits.append([guard.serial, guard_hp, guard.health, scene.run.primary_tier])
+			accepted_openings[opening] = hits
+			if not second_hit and opening == 1 and accepted_openings.has(0) and accepted_openings[0][0][0] == guard.serial:
+				second_hit = true
+				print("Second body damage tick=", tick + 1, " wave_s=", age + STEP, " serial=", guard.serial, " hp=", guard_hp, "->", guard.health)
+				if final and trial == 2 and not mouse:
+					await cue_frame(scene, "command_screen_guard-second-hit")
 		if courier != null and courier.health <= 0 and not courier.spent:
 			if late_interrupt and is_equal_approx(age + STEP, 4.0 - STEP):
 				late_cancel = not w.pending_pairs.has(courier.spawn.id)
@@ -276,7 +301,7 @@ func fly(scene: Node, mouse: bool, trial: int, final: bool, late_interrupt: bool
 			last[index] = [snappedf(age + STEP, 0.01), blockers,scene.run.lives]
 	for action in ["steer_left","steer_right","primary_fire"]:
 		Input.action_release(action)
-	print(scene.sector_id, " mouse=", mouse, " trial=", trial, " mixed_entry=", entry, " clear_time/blockers/lives=", last, " escorts=", escorts.keys(), " holds=", holds.keys(), " openings=", guard_hits, " escape_x=", escape_x, " final_enemy_s=", last_enemy_at)
+	print(scene.sector_id, " mouse=", mouse, " trial=", trial, " mixed_entry=", entry, " clear_time/blockers/lives=", last, " escorts=", escorts.keys(), " holds=", holds.keys(), " openings=", guard_hits, " accepted_openings=", accepted_openings, " escape_x=", escape_x, " final_enemy_s=", last_enemy_at)
 	if late_interrupt:
 		check(late_cancel, "Starter shot canceled the pair one frame before call")
 	check(scene._ship.used_mouse if mouse else scene._ship.used_keyboard, "Steering exercised")
@@ -291,7 +316,12 @@ func fly(scene: Node, mouse: bool, trial: int, final: bool, late_interrupt: bool
 		check(courier_boundary, "Reached last pre-call frame")
 		check(not final or second_hit, "Second accepted body damage in second Guard recovery")
 		check(escape_x > 425, "Starter stepped away after first opening")
-		check(guard_hits.has(0) and guard_hits.has(1) and guard_hits[0][0] == guard_hits[1][0] and guard_hits[0][1] == 5, "One starter hit and same surviving Guard")
+		# Require an actual single starter hit in the first opening and
+		# the second opening's 5→4 accepted hit on that same surviving body.
+		check(accepted_openings.has(0) and accepted_openings[0].size() == 1 and accepted_openings[0][0].slice(1) == [6, 5, 1]
+				and accepted_openings.has(1) and accepted_openings[1][0].slice(1) == [5, 4, 1]
+				and accepted_openings[0][0][0] == accepted_openings[1][0][0] and second_hit,
+				"One starter hit in first opening and actual second on same surviving Guard")
 	return entry
 
 func cue_frame(scene: Node, label: String) -> void:
