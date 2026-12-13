@@ -80,6 +80,8 @@ func verify() -> void:
 		check(word in summary.text, "Preset summary includes " + word)
 	activate_control(hangar.get_node("Content/Appearance/Presets/Preview"))
 	await process_frame
+	var title: Button = hangar.get_node("Content/TitleButton")
+	check(root.get_visible_rect().encloses(title.get_global_rect()), "Preset fallback keeps all navigation buttons in view")
 	var status: String = hangar.get_node("Content/Status").text
 	for word in ["Mastery Sixfold", "Retired Light", "Eclipse Wing", "Signal Dart", "Vector Lens"]:
 		check(word in status, "Preset fallback reports " + word)

@@ -12,7 +12,7 @@ script = ExtResource("1")
 
 [node name="Content" type="VBoxContainer" parent="."]
 custom_minimum_size = Vector2(628, 0)
-theme_override_constants/separation = 10
+theme_override_constants/separation = 8
 
 [node name="Title" type="Label" parent="Content"]
 theme_override_font_sizes/font_size = 32
@@ -37,11 +37,11 @@ toggle_mode = true
 visible = false
 
 [node name="Styles" type="ItemList" parent="Content/Appearance"]
-
 auto_height = true
 allow_reselect = true
 
 [node name="Hint" type="Label" parent="Content/Appearance"]
+autowrap_mode = 2
 
 [node name="Equip" type="Button" parent="Content/Appearance"]
 text = "Apply"

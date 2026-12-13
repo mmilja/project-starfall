@@ -309,7 +309,7 @@ func _preview_preset() -> void:
 	var livery: String = preview_choices.get("livery", "")
 	if not LocalProfile.has_livery(profile, livery):
 		preview_choices.erase("livery")
-		changes.append("%s locked. Using Stock livery." % livery.capitalize())
+		changes.append("%s → Stock livery" % livery.capitalize())
 	if preset.style != preview_style:
 		changes.append("%s → %s" % [preset.style.capitalize(), preview_style.capitalize()])
 	for slot in preview_gear:
@@ -319,8 +319,7 @@ func _preview_preset() -> void:
 	$Content/Status.text = ""
 	_refresh()
 	if not changes.is_empty():
-		$Content/Status.text += " " + ", ".join(changes)
-	var loadout := PackedStringArray()
-	for slot in LocalProfile.STARTERS:
-		loadout.append(str(preview_gear[slot]).capitalize())
-	$Content/Status.text = "%s • %s. %s" % [preset.name, ", ".join(loadout), $Content/Status.text.strip_edges()]
+		var fallbacks := "Substitutions: " + " · ".join(changes) + "."
+		$Content/Status.text = ($Content/Status.text + " " + fallbacks).strip_edges()
+	if $Content/Status.text.is_empty():
+		$Content/Status.text = "Previewing %s. Apply to use this build." % preset.name
