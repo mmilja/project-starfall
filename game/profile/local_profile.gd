@@ -5,7 +5,9 @@ const Objectives := preload("res://combat/objective_rules.gd")
 const VERSION := 3
 const Catalog := preload("res://profile/sector_catalog.gd")
 const STANDARD_STYLE := "orbital_standard"
-const STYLES := preload("res://art/vanguard/fittings.gd").STYLES
+const Fittings := preload("res://art/vanguard/fittings.gd")
+const STYLES := Fittings.STYLES
+const MASTERY_LIVERIES := {"mastery_triad": 3, "mastery_sixfold": 6}
 const CERAMIC := "ceramic_patrol"
 const FOUNDRY := "foundry_fleet"
 const STARTERS := {
@@ -29,6 +31,30 @@ func resolved_equipment(value: Dictionary) -> Dictionary:
 		if id in SLOT_MODULES[slot] and id in value.owned_modules:
 			gear[slot] = id
 	return gear
+
+
+# The validated ledger is published atomically with the victory. Using it
+# directly also recognizes qualifying saves made before liveries were added.
+func has_livery(value: Dictionary, id: String) -> bool:
+	return value.get("completed_objectives", []).size() >= MASTERY_LIVERIES.get(id, 0)
+
+
+func available_appearance(value: Dictionary, style: String, requested: Dictionary) -> Dictionary:
+	var choices := Fittings.resolve_choices(style, requested)
+	if not has_livery(value, choices.get("livery", "")):
+		choices.erase("livery")
+	return choices
+
+
+func pending_liveries(route: String, objective: String) -> Array[String]:
+	var earned: Array[String] = []
+	if objective.is_empty() or Objectives.BY_ROUTE.get(route, {}).get("id") != objective or objective in profile.completed_objectives:
+		return earned
+	var next_count: int = profile.completed_objectives.size() + 1
+	for id: String in MASTERY_LIVERIES:
+		if MASTERY_LIVERIES[id] == next_count:
+			earned.append(id)
+	return earned
 
 
 func _ready() -> void:

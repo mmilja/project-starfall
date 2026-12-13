@@ -13,7 +13,7 @@ const ORBITAL := {
 const DEAD_COLONY := {
 	"id": "dead_colony",
 	"display_name": "Dead Colony",
-	"briefing": "Steer into the gap before the rail fires.\nLeave the Sentinel coil intact for salvage.",
+	"briefing": "Steer into the marked gap before the rail fires.\nUse the opening to take a shot at the Rook.\nLeave the Sentinel coil intact for salvage.",
 	"encounter": preload("res://combat/encounters/dead_colony.tres"),
 	"prerequisites": [DEFAULT_ID],
 }
@@ -21,7 +21,7 @@ const DEAD_COLONY := {
 const CRIMSON := {
 	"id": "crimson_nebula",
 	"display_name": "Crimson Nebula",
-	"briefing": "Move off the marked flank before the ambush.\nSpare the Veil Frigate emitter for salvage.",
+	"briefing": "Move off the marked flank before the ambush.\nBreak the Veil Frigate emitter for a longer core opening,\nor keep it intact to recover Flare Cannon.",
 	"encounter": preload("res://combat/encounters/crimson_nebula.tres"),
 	"prerequisites": ["dead_colony"],
 }

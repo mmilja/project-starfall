@@ -115,6 +115,10 @@ func _sector_menu() -> void:
 			"Available" if available else "Locked",
 			"Completed" if records.has(entry.id) else "Incomplete",
 			str(records[entry.id].best_score) if records.has(entry.id) else "—"]
+	if entry.id == store.catalog.DEAD_COLONY.id and "engine_accelerator" in store.profile.owned_modules:
+		var gear: Dictionary = store.resolved_equipment(store.profile)
+		var state := "fitted" if gear.utility == "engine_accelerator" else "available in Hangar"
+		briefing.text += "\nEngine Accelerator (%s, optional utility):\n%s\nSteer into the gap to avoid the rail." % [state, store.Modules.ACCELERATOR_EFFECT]
 	options.add_child(briefing)
 	for route: Dictionary in [store.catalog.CRIMSON_REMIX, store.catalog.HIVE_REMIX, store.catalog.DEAD_COLONY_REMIX, store.catalog.HORIZON_REMIX, store.catalog.ORBITAL_REMIX, store.catalog.ARMADA_REMIX]:
 		if source == route.prerequisites[0]:

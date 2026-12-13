@@ -330,6 +330,8 @@ func check_campaign(store: Node) -> void:
 		await scene_changed
 		if context.sector_id != "crimson_nebula":
 			current_scene.find_child("CrimsonNebula", true, false).pressed.emit()
+		var briefing: String = current_scene.options.get_node("Briefing").text
+		check("Break the Veil Frigate emitter for a longer core opening," in briefing and "or keep it intact to recover Flare Cannon." in briefing, "Briefing states both emitter choices")
 		current_scene.find_child("LaunchSortie", true, false).pressed.emit()
 		await scene_changed
 		var scene := current_scene
@@ -351,6 +353,7 @@ func check_campaign(store: Node) -> void:
 		check(store.load_profile() == OK and store.profile.owned_styles.count("carbon_circuit") == 1, "Single persisted style")
 		check(("flare_cannon" in store.profile.owned_modules) == (not destroy), "Salvage follows emitter")
 		check(store.profile.sector_records.size() == 3, "All three records retained")
+		check(context.available("the_hive"), "Either emitter choice unlocks The Hive")
 	current_scene.get_node("%SectorSelect").pressed.emit()
 	await scene_changed
 	current_scene.find_child("OrbitalDefense", true, false).pressed.emit()
