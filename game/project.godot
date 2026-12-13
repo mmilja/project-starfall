@@ -12,6 +12,7 @@ LaunchContext="*res://ui/launch_context.gd"
 
 LocalProfile="*res://profile/local_profile.gd"
 Access="*res://ui/access.gd"
+DisplayRuntime="*res://ui/display_runtime.gd"
 
 [display]
 
