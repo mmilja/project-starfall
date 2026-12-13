@@ -8,6 +8,7 @@ var options := VBoxContainer.new()
 var message := Label.new()
 var capture := ""
 var settings_open := false
+var settings_page := "Display"
 var opener: Button
 
 
@@ -83,11 +84,11 @@ func _clear() -> void:
 	message.text = ""
 
 
-func _button(label: String, callback: Callable) -> Button:
+func _button(label: String, callback: Callable, parent: Control = null) -> Button:
 	var item := Button.new()
 	item.name = label.to_pascal_case().validate_node_name()
 	item.text = label
-	options.add_child(item)
+	(options if parent == null else parent).add_child(item)
 	item.pressed.connect(callback)
 	return item
 
@@ -119,6 +120,11 @@ func _sector_menu() -> void:
 		var gear: Dictionary = store.resolved_equipment(store.profile)
 		var state := "fitted" if gear.utility == "engine_accelerator" else "available in Hangar"
 		briefing.text += "\nEngine Accelerator (%s, optional utility):\n%s\nSteer into the gap to avoid the rail." % [state, store.Modules.ACCELERATOR_EFFECT]
+	# Preserve the existing L03 original Dead Colony optional Accelerator line.
+	var access := get_node("/root/Access")
+	briefing.text += "\nFire: %s · Secondary: %s\nShield: %s" % [
+		access.binding_label(&"primary_fire"), access.binding_label(&"secondary_fire"), access.binding_label(&"active_shield")]
+	briefing.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	options.add_child(briefing)
 	for route: Dictionary in [store.catalog.CRIMSON_REMIX, store.catalog.HIVE_REMIX, store.catalog.DEAD_COLONY_REMIX, store.catalog.HORIZON_REMIX, store.catalog.ORBITAL_REMIX, store.catalog.ARMADA_REMIX]:
 		if source == route.prerequisites[0]:
@@ -167,6 +173,10 @@ func _menu(focus_settings := false) -> void:
 	_heading("Sortie paused" if combat else "Project Starfall")
 	if combat:
 		_button("Resume", _resume).grab_focus()
+		var access := get_node("/root/Access")
+		var resume_hint := Label.new()
+		resume_hint.text = "Resume / pause: " + access.binding_label(&"drill_pause")
+		options.add_child(resume_hint)
 	else:
 		if get_node("/root/LocalProfile").recovery_required:
 			var notice := Label.new()
@@ -184,39 +194,84 @@ func _menu(focus_settings := false) -> void:
 		_button("Leave sortie for title", _go.bind("res://ui/title.tscn"))
 
 
-func _settings() -> void:
+func _settings(page: String = "", focus_name: String = "") -> void:
 	_clear()
 	settings_open = true
-	_heading("Settings")
-	for key in ["Reduced flash", "Reduced shake"]:
-		var toggle := CheckButton.new()
-		toggle.text = key
-		options.add_child(toggle)
-		toggle.button_pressed = get_node("/root/LocalProfile").profile.settings.get(key, false)
-		toggle.toggled.connect(func(on: bool):
-			if not _set_value(key, on):
-				toggle.set_pressed_no_signal(not on))
-	for bus in get_node("/root/Access").BUSES:
-		var label := Label.new()
-		options.add_child(label)
-		var slider := HSlider.new()
-		options.add_child(slider)
-		slider.value = get_node("/root/LocalProfile").profile.settings.get(bus, 100)
-		label.text = "%s volume   %d%%" % [bus, slider.value]
-		slider.value_changed.connect(func(level: float):
-			if not _set_value(bus, level):
-				slider.set_value_no_signal(get_node("/root/LocalProfile").profile.settings.get(bus, 100))
-			label.text = "%s volume   %d%%" % [bus, slider.value])
-	for action in get_node("/root/Access").ACTIONS:
-		var names := PackedStringArray()
-		for event in InputMap.action_get_events(action):
-			names.append(event.as_text().replace(" (Physical)", ""))
-		_button("%s    %s" % [action.capitalize(), " / ".join(names)], _capture.bind(action))
-	_button("Restore default bindings", _restore)
+	if page != "":
+		settings_page = page
+	_heading("Options")
+	var access := get_node("/root/Access")
+	access.require_fresh_confirm()
+	var values: Dictionary = access.Preferences.sanitized(get_node("/root/LocalProfile").profile.settings)
+	var tabs := HFlowContainer.new()
+	tabs.name = "OptionsPages"
+	options.add_child(tabs)
+	for name_text: String in access.Preferences.PAGES:
+		var tab := _button(name_text, _settings.bind(name_text), tabs)
+		tab.name = "OptionsPage" + name_text
+		tab.toggle_mode = true
+		tab.button_pressed = name_text == settings_page
+
+	var scroll := ScrollContainer.new()
+	scroll.name = "OptionsScroll"
+	scroll.custom_minimum_size = Vector2(0, 380)
+	scroll.follow_focus = true
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	options.add_child(scroll)
+	var body := VBoxContainer.new()
+	body.name = "PageContent"
+	body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(body)
+	if settings_page in ["Controls", "Accessibility", "Audio"]:
+		var apply_note := Label.new()
+		apply_note.text = "Changes apply immediately after saving."
+		apply_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		body.add_child(apply_note)
+
+	match settings_page:
+		"Display":
+			var size_info := Label.new()
+			size_info.text = "Current window: %d × %d\nResize using the window border." % [get_window().size.x, get_window().size.y]
+			body.add_child(size_info)
+		"Playfield":
+			var field := Label.new()
+			field.text = "%s playfield · applies on next sortie." % values.get("Playfield", access.Preferences.DEFAULTS["Playfield"])
+			body.add_child(field)
+		"Accessibility":
+			for key in ["Reduced flash", "Reduced shake"]:
+				var toggle := CheckButton.new()
+				toggle.text = key
+				body.add_child(toggle)
+				toggle.button_pressed = values.get(key, access.Preferences.DEFAULTS[key])
+				toggle.toggled.connect(func(on: bool):
+					if not _set_value(key, on):
+						toggle.set_pressed_no_signal(not on))
+		"Audio":
+			for bus in access.BUSES:
+				var label := Label.new()
+				body.add_child(label)
+				var slider := HSlider.new()
+				body.add_child(slider)
+				slider.value = values.get(bus, access.Preferences.DEFAULTS[bus])
+				label.text = "%s volume   %d%%" % [bus, slider.value]
+				slider.value_changed.connect(func(level: float):
+					if not _set_value(bus, level):
+						slider.set_value_no_signal(get_node("/root/LocalProfile").profile.settings.get(bus, access.Preferences.DEFAULTS[bus]))
+					label.text = "%s volume   %d%%" % [bus, slider.value])
+		"Controls":
+			for action in access.ACTIONS:
+				var binding := _button("%s    %s" % [action.capitalize(), access.binding_label(action)], _capture.bind(action), body)
+				binding.name = "Binding" + action.to_pascal_case()
+	var reset_label := "Restore default bindings" if settings_page == "Controls" else "Restore %s defaults" % settings_page
+	var reset := _button(reset_label, _restore)
+	# M02 supplies the actual Display settings; this page is informational now.
+	reset.disabled = settings_page == "Display"
 	_button("Back", _menu.bind(true))
 	options.add_child(message)
-	(options.get_child(1) as Control).grab_focus()
-
+	var focus := body.find_child(focus_name, true, false) as Control if not focus_name.is_empty() else null
+	if focus == null:
+		focus = tabs.get_node("OptionsPage" + settings_page) as Control
+	focus.grab_focus()
 
 func _capture(action: String) -> void:
 	capture = action
@@ -224,14 +279,10 @@ func _capture(action: String) -> void:
 
 
 func _restore() -> void:
-	var values: Dictionary = get_node("/root/LocalProfile").profile.settings.duplicate()
-	for action in get_node("/root/Access").ACTIONS:
-		values.erase(action)
-	if get_node("/root/Access").save(values):
-		_settings()
+	if get_node("/root/Access").reset_page(settings_page):
+		_settings(settings_page)
 	else:
 		message.text = "Save failed. Try again."
-
 
 func _set_value(key: String, value: Variant) -> bool:
 	var values: Dictionary = get_node("/root/LocalProfile").profile.settings.duplicate()
@@ -249,7 +300,7 @@ func _input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		if not event.is_pressed() or event.is_echo():
 			return
-		if event is InputEventKey and event.keycode == KEY_ESCAPE:
+		if event is InputEventKey and (event.keycode == KEY_ESCAPE or event.physical_keycode == KEY_ESCAPE):
 			capture = ""
 			message.text = ""
 			return
@@ -257,13 +308,18 @@ func _input(event: InputEvent) -> void:
 			if action != capture and event.is_action(action):
 				message.text = "Already used by %s. Choose another input." % action.capitalize()
 				return
-		var bindings: Dictionary = get_node("/root/LocalProfile").profile.settings.get(capture, {}).duplicate()
+		var settings: Dictionary = get_node("/root/Access").Preferences.sanitized(get_node("/root/LocalProfile").profile.settings)
+		var bindings: Dictionary = settings.get(capture, {}).duplicate()
 		if event is InputEventKey:
 			bindings["key"] = event.physical_keycode if event.physical_keycode else event.keycode
 		else:
 			bindings["mouse"] = event.button_index
 		if _set_value(capture, bindings):
-			_settings()
+			get_node("/root/Access").require_fresh_confirm()
+			_settings("Controls", "Binding" + capture.to_pascal_case())
+	elif settings_open and panel.visible and event is InputEventKey and event.pressed and not event.is_echo() and (event.keycode == KEY_ESCAPE or event.physical_keycode == KEY_ESCAPE):
+		get_viewport().set_input_as_handled()
+		_menu(true)
 	elif event.is_action_pressed("drill_pause"):
 		if selector:
 			get_viewport().set_input_as_handled()

@@ -59,6 +59,8 @@ func verify() -> void:
 	await scene_changed
 	await process_frame
 	var profile := root.get_node("LocalProfile")
+	# Older pinned candidates retain their original single Settings screen.
+	var shared_options := root.get_node("Access").has_method("binding_label")
 	var notice := current_scene.find_child("RecoveryNotice", true, false) as Label
 	if "--unreadable" in OS.get_cmdline_user_args():
 		check(notice != null and notice.is_visible_in_tree() and "Starter gear" in notice.text, "Visible starter recovery notice")
@@ -81,8 +83,16 @@ func verify() -> void:
 	else:
 		click("Settings")
 		await process_frame
-		key(KEY_SPACE)
-		click("Reduced shake")
+		if shared_options:
+			activate("Accessibility", true)
+			await process_frame
+			activate("Reduced flash", true)
+			click("Reduced shake")
+			click("Audio")
+			await process_frame
+		else:
+			key(KEY_SPACE)
+			click("Reduced shake")
 		var sliders := current_scene.find_children("*", "HSlider", true, false)
 		sliders[0].grab_focus()
 		for i in 100:
@@ -90,6 +100,9 @@ func verify() -> void:
 		sliders[1].grab_focus()
 		for i in 90:
 			key(KEY_LEFT)
+		if shared_options:
+			activate("Controls", true)
+			await process_frame
 		click("Secondary Fire")
 		key(KEY_J)
 		await process_frame
@@ -108,6 +121,11 @@ func verify() -> void:
 	await scene_changed
 	await process_frame
 	check(current_scene.name == "SectorSelect", "Combat run opens sector select")
+	if shared_options:
+		var briefing: String = current_scene.options.get_node("Briefing").text
+		var access := root.get_node("Access")
+		var secondary_label: String = access.binding_label(&"secondary_fire")
+		check("J" in secondary_label and ("Secondary: " + secondary_label) in briefing and "Mouse side button 1" in briefing, "Briefing uses remapped secondary and shield")
 	await capture("briefing")
 	if keyboard:
 		key(KEY_TAB)
@@ -176,8 +194,16 @@ func verify() -> void:
 	if "--relaunch" in OS.get_cmdline_user_args():
 		click("Settings")
 		await process_frame
+		if shared_options:
+			activate("Controls", true)
+			await process_frame
+		var before_reset: Dictionary = profile.profile.settings.duplicate(true)
 		click("Restore default bindings")
 		await process_frame
+		check(profile.profile.settings.get("Reduced flash") == before_reset.get("Reduced flash")
+				and profile.profile.settings.get("Reduced shake") == before_reset.get("Reduced shake")
+				and profile.profile.settings.get("Music") == before_reset.get("Music")
+				and profile.profile.settings.get("Effects") == before_reset.get("Effects"), "Controls reset preserves other pages")
 		click("Back")
 	await process_frame
 	if "--relaunch" in OS.get_cmdline_user_args():

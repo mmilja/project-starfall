@@ -2,6 +2,7 @@ extends Node
 
 const PROFILE_PATH := "user://profile.save"
 const Objectives := preload("res://combat/objective_rules.gd")
+const Preferences := preload("res://ui/preference_rules.gd")
 const VERSION := 3
 const Catalog := preload("res://profile/sector_catalog.gd")
 const STANDARD_STYLE := "orbital_standard"
@@ -105,6 +106,7 @@ func load_profile() -> Error:
 			if has_warden_set(saved.owned_modules) and "eclipse_wing" not in saved.owned_styles:
 				saved.owned_styles.append("eclipse_wing")
 			saved.equipment = resolved_equipment(saved)
+			saved.settings = Preferences.sanitized(saved.settings)
 			profile = saved
 			return OK
 	profile = fresh_profile()
@@ -226,8 +228,13 @@ func _read_valid(path: String) -> Dictionary:
 		return {}
 	file.seek(0)
 	var value: Variant = file.get_var(false)
-	if value is Dictionary and value.get("version") == 2 and not value.has("equipped_style"):
-		value.equipped_style = STANDARD_STYLE
+	if value is Dictionary:
+		if value.get("version") == 2 and not value.has("equipped_style"):
+			value.equipped_style = STANDARD_STYLE
+		# Settings are independently recoverable only when the rest of the
+		# profile passes the existing strict inventory and record validation.
+		if value.get("settings") is not Dictionary:
+			value.settings = {}
 	if value is Dictionary and _valid(value):
 		return value
 	return {}

@@ -22,6 +22,15 @@ theme_override_colors/font_color = Color(0.82, 0.87, 0.91, 1)
 theme_override_font_sizes/font_size = 22
 text = "Aim"
 
+[node name="BindingHints" type="Label" parent="PracticeRange"]
+offset_left = 20.0
+offset_top = 102.0
+offset_right = 560.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.82, 0.87, 0.91, 1)
+theme_override_font_sizes/font_size = 18
+autowrap_mode = 2
+
 [node name="DrillControls" parent="." node_paths=PackedStringArray("drill", "ship") instance=ExtResource("4_controls")]
 drill = NodePath("../PracticeRange")
 ship = NodePath("../Vanguard")

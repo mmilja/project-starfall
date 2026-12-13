@@ -1,8 +1,8 @@
 extends Node
 
-const ACTIONS := ["steer_left", "steer_right", "primary_fire", "secondary_fire", "active_shield",
-	"drill_pause", "drill_restart", "drill_hitboxes"]
-const BUSES := ["Music", "Effects"]
+const Preferences := preload("res://ui/preference_rules.gd")
+const ACTIONS := Preferences.ACTIONS
+const BUSES := Preferences.BUSES
 var defaults := {}
 
 
@@ -17,9 +17,9 @@ func _ready() -> void:
 
 
 func apply() -> void:
-	var settings: Dictionary = get_node("/root/LocalProfile").profile.settings
+	var settings: Dictionary = Preferences.sanitized(get_node("/root/LocalProfile").profile.settings)
 	for bus in BUSES:
-		var volume := clampf(float(settings.get(bus, 100)), 0, 100)
+		var volume := clampf(float(settings.get(bus, Preferences.DEFAULTS[bus])), 0, 100)
 		var index := AudioServer.get_bus_index(bus)
 		AudioServer.set_bus_mute(index, volume == 0)
 		AudioServer.set_bus_volume_db(index, linear_to_db(maxf(volume, 0.01) / 100))
@@ -47,11 +47,32 @@ func apply() -> void:
 
 func save(settings: Dictionary) -> bool:
 	var candidate: Dictionary = get_node("/root/LocalProfile").profile.duplicate(true)
-	candidate.settings = settings
+	candidate.settings = Preferences.sanitized(settings)
 	if get_node("/root/LocalProfile").save_profile(candidate) != OK:
 		return false
 	apply()
 	return true
+
+
+func binding_label(action: StringName) -> String:
+	var labels := PackedStringArray()
+	for event: InputEvent in InputMap.action_get_events(action):
+		var label := event.as_text().replace(" (Physical)", "")
+		if event is InputEventMouseButton:
+			match event.button_index:
+				MOUSE_BUTTON_LEFT: label = "Left mouse"
+				MOUSE_BUTTON_RIGHT: label = "Right mouse"
+				MOUSE_BUTTON_MIDDLE: label = "Middle mouse"
+				MOUSE_BUTTON_XBUTTON1: label = "Mouse side button 1"
+				MOUSE_BUTTON_XBUTTON2: label = "Mouse side button 2"
+		if label not in labels:
+			labels.append(label)
+	return "Unbound" if labels.is_empty() else " / ".join(labels)
+
+
+func reset_page(page: String) -> bool:
+	var settings: Dictionary = get_node("/root/LocalProfile").profile.settings
+	return save(Preferences.page_reset(settings, page))
 
 
 var _confirm_held := false
