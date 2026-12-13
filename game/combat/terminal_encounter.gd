@@ -109,6 +109,7 @@ func resolve_step() -> void:
 			choice.text = salvage_names()[part]
 			choice.pressed.connect(confirm_salvage.bind(part))
 			results.add_child(choice)
+		get_node("/root/Access").require_fresh_confirm()
 		(results.get_child(1) as Button).grab_focus()
 
 

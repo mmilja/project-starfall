@@ -47,8 +47,8 @@ func verify() -> void:
 				await scene_changed
 				check(ctx.sector_id == id and current_scene.options.has_node("ChooseOriginal"), "Hangar returns to selected remix")
 				var objective := "clear_passage" if original == "final_armada" else "cut_the_signal"
-				check(ctx.select_objective(id, objective), "Select " + objective)
-				current_scene.options.get_node("LaunchSortie").pressed.emit()
+				var rule: Dictionary = preload("res://combat/objective_rules.gd").BY_ROUTE[id]
+				current_scene.options.get_node(("Launch with " + str(rule.label)).to_pascal_case()).pressed.emit()
 				await scene_changed
 				var scene := current_scene
 				check(scene.sector_id == id and scene._waves.validation_errors.is_empty(), str(scene._waves.validation_errors))

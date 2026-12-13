@@ -52,3 +52,17 @@ func save(settings: Dictionary) -> bool:
 		return false
 	apply()
 	return true
+
+
+var _confirm_held := false
+
+
+func require_fresh_confirm() -> void:
+	_confirm_held = Input.is_action_pressed("ui_accept")
+
+
+func _input(event: InputEvent) -> void:
+	if _confirm_held and event.is_action("ui_accept"):
+		if not event.is_pressed():
+			_confirm_held = false
+		get_viewport().set_input_as_handled()

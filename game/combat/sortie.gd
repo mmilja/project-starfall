@@ -62,13 +62,71 @@ const Objectives := preload("res://combat/objective_rules.gd")
 var _objective: Dictionary = {}
 var _openings := {}
 var _objective_serial := -1
+var _missed := ""
+var _objective_wave := -1
+var _source_seen := false
+
+
+func _objective_status() -> String:
+	if _objective.is_empty():
+		return ""
+	if not completed_objective().is_empty():
+		return "%s • goal met" % _objective.label
+	if not _missed.is_empty():
+		return "%s • missed: %s" % [_objective.label, _missed]
+	return "%s • %d/%d" % [_objective.label, _openings.size(), _objective.threshold]
+
+
+func _update_objective() -> void:
+	%ObjectiveStatus.visible = not _objective.is_empty()
+	if _objective.is_empty():
+		return
+	if _missed.is_empty() and completed_objective().is_empty():
+		if _waves.wave_index > _objective_wave:
+			_missed = "wave ended"
+		var present := false
+		for enemy in _waves.live_enemies:
+			if enemy.spawn.id != _objective.source or _waves.wave_index != _objective_wave:
+				continue
+			present = true
+			_source_seen = true
+			if enemy.spent:
+				if _objective.event == &"before_call":
+					_missed = "Courier called"
+				elif _objective.event == &"before_repair":
+					_missed = "repair window closed"
+		if _source_seen and not present and _objective.event == &"opening_damage":
+			_missed = "Guard gone"
+		if _source_seen and _objective.event == &"mine_defused":
+			var can_defuse := false
+			for mine in _waves.mines:
+				if mine.spawn and mine.spawn.id == _objective.source and not mine.active:
+					can_defuse = true
+			if not can_defuse and (not present or not _waves.mines.is_empty()):
+				_missed = "mine window closed"
+		var activation = _waves.activations.get(_objective.get("attack", &""))
+		if activation and activation.resolved:
+			if _objective.event == &"rail_cancel" and activation.committed:
+				_missed = "rail locked"
+			elif _objective.event == &"curve_reflected":
+				if not activation.committed:
+					_missed = "volley canceled"
+				elif not _bolts.any(func(bolt: HostileBolt) -> bool:
+					return bolt.curve != null and bolt.curve.attack_id == _objective.attack and bolt.curve.bolt_index == _objective.bolt):
+					_missed = "curve gone"
+	%ObjectiveStatus.text = _objective_status()
 
 
 func select_objective(id: String) -> bool:
 	if is_inside_tree() or encounter == null or encounter.id != StringName(sector_id):
 		return false
 	_objective = Objectives.select(encounter, id)
-	return not _objective.is_empty()
+	if _objective.is_empty():
+		return false
+	for index in encounter.waves.size():
+		if encounter.waves[index].id == _objective.wave:
+			_objective_wave = index
+	return true
 
 
 func _record_objective(wave: StringName, source: StringName, event: StringName, serial: int, opening: int, attack: StringName) -> void:
@@ -288,6 +346,8 @@ func retry() -> void:
 	_cell_was_ready = true
 	_openings.clear()
 	_objective_serial = -1
+	_missed = ""
+	_source_seen = false
 	_victory_snapshot.clear()
 	_victory_saved = false
 	if _terminal != null:
@@ -331,6 +391,7 @@ func retry() -> void:
 	run.reset()
 	_last_rail = null
 	_waves.reset()
+	_update_objective()
 	_show_damage_feedback()
 	_show_shield_feedback()
 	_defeat_menu.hide()
@@ -454,6 +515,7 @@ func _physics_process(delta: float) -> void:
 	_previous_ship_position = ship_position
 	_show_damage_feedback()
 	_show_shield_feedback()
+	_update_objective()
 	queue_redraw()
 
 
@@ -558,7 +620,7 @@ func _show_victory() -> void:
 	%ResultTitle.text = "Victory — no boss salvage" if _terminal.survivors.is_empty() else "Victory — recovered " + _terminal.confirmed_module
 	var store := get_node("/root/LocalProfile")
 	if _victory_snapshot.is_empty():
-		_victory_snapshot = {"route": sector_id, "objective": completed_objective(), "score": run.score, "rewards": run.pending_unlocks.duplicate(),
+		_victory_snapshot = {"first_clear": not store.profile.sector_records.has(sector_id), "route": sector_id, "objective": completed_objective(), "attempt": _objective_status(), "score": run.score, "rewards": run.pending_unlocks.duplicate(),
 				"lives_lost": run.lives_lost, "gear": _visual_gear.duplicate(), "reflected": _successful_reflect}
 	var names := []
 	var owned := []
@@ -583,8 +645,10 @@ func _show_victory() -> void:
 	_final_score.text = "Score %d\n%s\n%s" % [_victory_snapshot.score, status, "\n".join(names)]
 	if store.catalog.is_remix(sector_id):
 		_final_score.text = store.catalog.sectors[sector_id].display_name + "\n" + _final_score.text
-		if _victory_saved:
+		if _victory_saved and store.profile.remix_records.has(sector_id):
 			_final_score.text += "\nBest %d" % store.profile.remix_records[sector_id].best_score
+	if not _objective.is_empty():
+		_final_score.text += "\nAttempt: " + str(_victory_snapshot.attempt)
 	if sector_id == SectorCatalog.ARMADA.id and _victory_saved and not fixture_results and store.campaign_complete():
 		%ResultTitle.text = "Campaign complete — Command Bastion defeated"
 		_final_score.text = "Final Armada   Score %d   Best %d\nGlacier Stencil available in Hangar" % [run.score, store.profile.sector_records[sector_id].best_score]
@@ -592,9 +656,11 @@ func _show_victory() -> void:
 		_final_score.text += "\nAlready owned: " + ", ".join(owned)
 	%NextSector.visible = _victory_saved and not fixture_results and NEXT_SECTOR.has(sector_id)
 	if %NextSector.visible:
-		%NextSector.text = "Open sector: " + str(NEXT_SECTOR[sector_id].display_name)
+		%NextSector.text = ("Continue to " if _victory_snapshot.first_clear else "Open sector: ") + str(NEXT_SECTOR[sector_id].display_name)
 	_recovery_label.hide()
-	if _victory_saved:
+	if %NextSector.visible and _victory_snapshot.first_clear:
+		%NextSector.grab_focus()
+	elif _victory_saved:
 		_retry_button.grab_focus()
 	else:
 		%SaveRetry.grab_focus()
@@ -941,12 +1007,16 @@ func _show_shield_feedback() -> void:
 
 
 func _show_defeat() -> void:
+	var attempt := _objective_status()
 	_openings.clear()
 	_objective_serial = -1
 	_show_results()
+	if not attempt.is_empty():
+		_final_score.text += "\nAttempt: " + attempt + " • unbanked"
 
 
 func _show_results() -> void:
+	get_node("/root/Access").require_fresh_confirm()
 	_range.clear_mark()
 	_reset_beam()
 	_intercept_requested = false

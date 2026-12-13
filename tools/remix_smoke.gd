@@ -71,6 +71,7 @@ func run_checks() -> void:
 	for source in order:
 		var id: String = source + "_remix"
 		for mouse in [false, true]:
+			store.profile.settings.primary_fire = {"key": KEY_V}
 			store.profile.settings["Reduced flash"] = mouse
 			store.profile.settings["Reduced shake"] = mouse
 			store.profile.settings["Effects"] = 0
@@ -88,8 +89,8 @@ func run_checks() -> void:
 			current_scene.options.get_node("ChooseRemix").pressed.emit()
 			check(current_scene.options.get_node("Briefing").text.contains("Carrier recovery") or current_scene.options.get_node("Briefing").text.contains("Owned"), "Public recovery briefing")
 			var objective := "clean_approach" if source == "crimson_nebula" else "clear_floor"
-			check(context.select_objective(id, objective), "Select " + objective)
-			current_scene.options.get_node("LaunchSortie").pressed.emit()
+			var rule: Dictionary = preload("res://combat/objective_rules.gd").BY_ROUTE[id]
+			current_scene.options.get_node(("Launch with " + str(rule.label)).to_pascal_case()).pressed.emit()
 			await scene_changed
 			var scene := current_scene
 			scene.set_physics_process(false)
@@ -101,6 +102,8 @@ func run_checks() -> void:
 			if not mouse:
 				store.save_path += "/missing"
 			await fly_route(scene, mouse)
+			var result_word := "missed" if mouse else "goal met"
+			check(scene.get_node("%ObjectiveStatus").visible and result_word in scene.get_node("%ObjectiveStatus").text, "HUD reports attempt with current effects")
 			check(scene.completed_objective() == ("" if mouse else objective), "Phase I matching and missed " + objective)
 			var recovery := "threadbeam" if source == "crimson_nebula" else "interceptor_pod"
 			check(scene.run.pending_unlocks.has(recovery) and store.profile == old, "Marked carrier pending until victory")
@@ -124,6 +127,7 @@ func run_checks() -> void:
 				scene.get_node("%SaveRetry").pressed.emit()
 				check(store.profile.remix_records[id].best_score >= score, "Retry used captured score")
 				scene.run.score = score
+			check(result_word in scene._final_score.text and "Victory banked" in scene._final_score.text, "Results separate attempt and bank")
 			check(scene._victory_saved and store.load_profile() == OK, "Reopen banked victory")
 			check(store.profile.completed_objectives.count(objective) == 1, "Reopened unique objective after retry and missed victory")
 			check(store.profile.sector_records == legacy.sector_records and store.profile.remix_records[id].best_score == maxi(scene.run.score, old.remix_records.get(id, {}).get("best_score", 0)), "Independent best")
@@ -134,6 +138,7 @@ func run_checks() -> void:
 					check(store.profile.remix_records[other] == old.remix_records[other], "Other remix best")
 			if mouse:
 				scene.get_node("%RetryButton").pressed.emit()
+				check("0/1" in scene.get_node("%ObjectiveStatus").text, "Retry resets selected goal")
 				check(scene.sector_id == id and scene.run.elapsed_time == 0, "Same route Retry")
 			else:
 				scene.get_node("%DefeatReturnButton").pressed.emit()
@@ -149,6 +154,22 @@ func run_checks() -> void:
 		defeated.run.advance(defeated.run.INVULNERABILITY_SECONDS + 0.1)
 		defeated.run.try_take_hit()
 	check(defeated._defeat_menu.visible and store.profile == before_defeat and defeated.run.pending_unlocks.is_empty(), "Defeat discards pending recovery")
+	check("Attempt:" in defeated._final_score.text and "unbanked" in defeated._final_score.text, "Defeat reports unbanked attempt")
+	defeated.get_node("%RetryButton").pressed.emit()
+	check(defeated._objective.id == ("clear_floor" if order.back() == "the_hive" else "clean_approach") and "0/1" in defeated.get_node("%ObjectiveStatus").text, "Defeat Retry keeps selection with fresh facts")
+	while defeated.run.lives > 0:
+		defeated.run.advance(defeated.run.INVULNERABILITY_SECONDS + 0.1)
+		defeated.run.try_take_hit()
+	defeated.get_node("%SectorSelect").pressed.emit()
+	await scene_changed
+	check(context.sector_id == order.back() + "_remix", "Results returns to selected briefing")
+	current_scene.options.get_node("LaunchSortie").pressed.emit()
+	await scene_changed
+	defeated = current_scene
+	check(defeated._objective.is_empty() and not defeated.get_node("%ObjectiveStatus").visible, "Ordinary launch clears objective")
+	while defeated.run.lives > 0:
+		defeated.run.advance(defeated.run.INVULNERABILITY_SECONDS + 0.1)
+		defeated.run.try_take_hit()
 	defeated.get_node("%DefeatReturnButton").pressed.emit()
 	await scene_changed
 	current_scene.find_child("threadbeam", true, false).pressed.emit()
@@ -204,10 +225,7 @@ func fly_route(scene: Node, mouse: bool) -> void:
 				aim = firing_x(scene._ship, point)
 				fire = age > (1.9 if scene.sector_id == "crimson_nebula_remix" else 0.85)
 		steer(scene._ship, aim, mouse)
-		if fire and absf(scene._ship.position.x - aim) < 8:
-			Input.action_press("primary_fire")
-		else:
-			Input.action_release("primary_fire")
+		set_remapped_fire(fire and absf(scene._ship.position.x - aim) < 8)
 		scene._physics_process(STEP)
 		if waves.wave_index != index:
 			print(scene.sector_id, " mouse=", mouse, " wave=", index, " clear_tick=", tick+1, " lives=", scene.run.lives)
@@ -221,6 +239,15 @@ func fly_route(scene: Node, mouse: bool) -> void:
 			await RenderingServer.frame_post_draw
 			var frame := root.get_texture().get_image()
 			check(frame != null and frame.save_png("user://%s-%s-%s-muted.png" % [scene.sector_id, frame_key, "reduced" if mouse else "full"]) == OK, "Rendered remix frame")
-	Input.action_release("primary_fire")
+	set_remapped_fire(false)
 	if scene.sector_id == "the_hive_remix":
 		check(observed.has(0) and observed.has(1), "Witness isolated mine and holding carrier mine")
+
+
+func set_remapped_fire(down: bool) -> void:
+	if Input.is_action_pressed("primary_fire") != down:
+		var event := InputEventKey.new()
+		event.physical_keycode = KEY_V
+		event.pressed = down
+		Input.parse_input_event(event)
+		Input.flush_buffered_events()
