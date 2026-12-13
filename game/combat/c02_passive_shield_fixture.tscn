@@ -1,0 +1,7 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="PackedScene" path="res://combat/c01_survival_fixture.tscn" id="1_core"]
+
+[node name="PassiveShieldFixture" instance=ExtResource("1_core")]
+internal_route_label = "CoreV1 passive shield pilot"
+core_passive_shield_cap = 3

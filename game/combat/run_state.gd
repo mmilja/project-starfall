@@ -30,6 +30,11 @@ const WEAPON_CAP_POINTS := SCORE_PICKUP_POINTS
 
 var _rules := Rules.LEGACY
 var _terminal_tie := TerminalTie.FATAL_CONTACT
+var _core_shield_cap := 0
+var _core_grace := CORE_GRACE_SECONDS
+var passive_shields := 0
+var passive_shield_cap: int:
+	get: return _core_shield_cap
 var _core_alive := true
 var _core_victory := false
 var _core_step := 0
@@ -59,9 +64,11 @@ var _credited_waves: Dictionary[int, bool] = {}
 
 
 ## Opt-in supplied by the non-public fixture at the start of an attempt.
-func configure_rules(rule: Rules, tie := TerminalTie.FATAL_CONTACT) -> void:
+func configure_rules(rule: Rules, tie := TerminalTie.FATAL_CONTACT, shield_cap := 0, contact_grace := CORE_GRACE_SECONDS) -> void:
 	_rules = rule
 	_terminal_tie = tie
+	_core_shield_cap = clampi(shield_cap, 0, 3) if uses_core_rules() else 0
+	_core_grace = clampf(contact_grace, 0.35, 0.85)
 
 
 func uses_core_rules() -> bool:
@@ -102,13 +109,18 @@ func settle_core_contacts(core_destroyed := false) -> void:
 		var event := _core_contacts[0].duplicate()
 		_accepted_sources[event.id] = true
 		var before := primary_tier
-		primary_tier = maxi(1, before - 1)
-		_core_alive = before > 1
+		var shield_before := passive_shields
+		if passive_shields > 0:
+			passive_shields -= 1
+		else:
+			primary_tier = maxi(1, before - 1)
+			_core_alive = before > 1
 		_core_victory = core_destroyed and (_core_alive or _terminal_tie == TerminalTie.CORE_DESTRUCTION)
-		invulnerability_remaining = CORE_GRACE_SECONDS if _core_alive and not _core_victory else 0.0
+		invulnerability_remaining = _core_grace if _core_alive and not _core_victory else 0.0
 		if not _core_alive and not _core_victory:
 			pending_unlocks.clear()
-		event.merge({"step": _core_step, "before": before, "after": primary_tier, "fatal": not _core_alive})
+		event.merge({"step": _core_step, "before": before, "after": primary_tier, "fatal": not _core_alive,
+			"shield_before": shield_before, "shield_after": passive_shields, "absorbed": shield_before > 0})
 		event.make_read_only()
 		core_damage_accepted.emit(event)
 		loadout_changed.emit()
@@ -138,6 +150,7 @@ func reset() -> void:
 	_queued_tier_credits.clear()
 	missile_charges = missile_capacity
 	shield_energy = 0.0 if uses_core_rules() else shield_capacity
+	passive_shields = 0
 	score = 0
 	pending_unlocks.clear()
 	_credited_enemies.clear()
@@ -228,13 +241,21 @@ func try_spend_missile() -> bool:
 
 
 func pickup_values() -> Dictionary:
-	return {"primary": primary_tier, "shield": shield_energy, "missiles": missile_charges, "score": score}
+	return {"primary": primary_tier, "shield": passive_shields if uses_core_rules() else shield_energy, "missiles": missile_charges, "score": score}
 
 
-func collect_pickup(kind: Pickup) -> void:
-	if not is_alive() or (uses_core_rules() and kind == Pickup.SHIELD):
-		return
+## False keeps an over-cap passive shield item in its ordinary falling path.
+func collect_pickup(kind: Pickup) -> bool:
+	if not is_alive():
+		return false
 	var before := pickup_values()
+	if uses_core_rules() and kind == Pickup.SHIELD:
+		if passive_shields >= _core_shield_cap:
+			return false
+		passive_shields += 1
+		loadout_changed.emit()
+		pickup_applied.emit(kind, before, pickup_values())
+		return true
 	match kind:
 		Pickup.SCORE:
 			score += SCORE_PICKUP_POINTS
@@ -246,14 +267,17 @@ func collect_pickup(kind: Pickup) -> void:
 		Pickup.SHIELD:
 			set_shield_energy(shield_energy + SHIELD_PICKUP_ENERGY)
 			pickup_applied.emit(kind, before, pickup_values())
-			return
+			return true
 		Pickup.MISSILE:
 			missile_charges = mini(missile_capacity, missile_charges + 1)
 	loadout_changed.emit()
 	pickup_applied.emit(kind, before, pickup_values())
+	return true
 
 
 func set_shield_energy(energy: float) -> void:
+	if uses_core_rules():
+		return
 	var clamped := clampf(energy, 0.0, shield_capacity)
 	if clamped != shield_energy:
 		shield_energy = clamped

@@ -242,6 +242,8 @@ var _field_camera: Camera2D
 @export var fixture_results := false
 @export var core_survival_fixture := false
 @export var core_terminal_tie := RunState.TerminalTie.FATAL_CONTACT
+@export_range(0, 3) var core_passive_shield_cap := 0
+@export_range(0.35, 0.85, 0.05) var core_contact_grace := RunState.CORE_GRACE_SECONDS
 @export var internal_route_label := ""
 @export var internal_backdrop: Texture2D
 @export var encounter: Encounter = SectorCatalog.ORBITAL.encounter
@@ -424,6 +426,7 @@ func _ready() -> void:
 	run.lives_changed.connect(_show_lives)
 	run.loadout_changed.connect(_show_loadout)
 	run.defeated.connect(_show_defeat)
+	run.core_damage_accepted.connect(_core_contact_feedback)
 	run.life_lost.connect(_life_feedback)
 	run.pickup_applied.connect(_pickup_feedback)
 	shield_contact_resolved.connect(_shield_contact_feedback)
@@ -598,7 +601,7 @@ func retry() -> void:
 	run.missile_capacity = 1 if _secondary in ["rail_capacitor", "warden_missile_rack", "interceptor_pod", "sweep_disc"] else RunState.MAX_MISSILE_CHARGES
 	_finale.reset(finale_floor_enabled)
 	var core := core_survival_fixture and fixture_results and _trial_snapshot.is_empty() and _launch_snapshot.is_empty()
-	run.configure_rules(RunState.Rules.CORE_V1 if core else RunState.Rules.LEGACY, core_terminal_tie)
+	run.configure_rules(RunState.Rules.CORE_V1 if core else RunState.Rules.LEGACY, core_terminal_tie, core_passive_shield_cap, core_contact_grace)
 	_lives_label.visible = not core
 	run.reset()
 	if _shield.trial_rule == Trials.NONE:
@@ -1381,12 +1384,14 @@ func _show_loadout() -> void:
 	_fittings.fit(_launch_style, _visual_gear, mini(run.primary_tier,RunState.MAX_PRIMARY_TIER), _launch_choices)
 	if _cannon.module_id == "crossline_cannon":
 		_fittings.set_crossline_side(_cannon.next_side)
-	_loadout_label.text = "%s sortie tier %d / %d    %s %d / %d\nShield %d%%    Score %d" % [
+	var shield := "Shield %d%%" % roundi(100 * run.shield_energy / run.shield_capacity)
+	if run.uses_core_rules():
+		shield = "Shield %d / %d" % [run.passive_shields, run.passive_shield_cap] if run.passive_shield_cap > 0 else "Shield off"
+	_loadout_label.text = "%s sortie tier %d / %d    %s %d / %d\n%s    Score %d" % [
 		"Pulse" if _cannon.module_id == "pulse_cannon" else _cannon.module_id.capitalize(),
 		run.primary_tier, run.primary_tier_cap,
 		"Missiles" if _secondary == "missile_burst" else _secondary.capitalize(),
-		run.missile_charges, run.missile_capacity,
-		roundi(100 * run.shield_energy / run.shield_capacity), run.score,
+		run.missile_charges, run.missile_capacity, shield, run.score,
 	]
 	if _cannon.deep_profile_enabled:
 		_loadout_label.text += "\n" + _cannon.DeepProfiles.feature_label(_cannon.module_id,run.primary_tier)
@@ -1423,6 +1428,16 @@ func _life_feedback(cause: StringName, remaining: int) -> void:
 		%ContactFact.hide()
 
 
+func _core_contact_feedback(event: Dictionary) -> void:
+	if not run.uses_core_rules() or run.passive_shield_cap == 0:
+		return
+	_contact_kind = &"Absorbed" if event.absorbed else &"Core contact"
+	_contact_until = run.elapsed_time + 0.9
+	%ContactFact.text = "%s · %s" % [event.cause, "Shield spent" if event.absorbed else
+		("Ship destroyed" if event.fatal else "Tier %d → %d" % [event.before, event.after])]
+	%ContactFact.visible = not event.fatal
+
+
 func _shield_contact_feedback(kind: StringName, at: Vector2) -> void:
 	if not _trial_snapshot.is_empty():
 		_trial_contacts += 1
@@ -1445,7 +1460,10 @@ func _pickup_feedback(kind: int, before: Dictionary, after: Dictionary) -> void:
 		RunState.Pickup.WEAPON:
 			%PickupFact.text = "Primary tier %d" % after.primary if after.primary > before.primary else "Tier max · +%d score" % (after.score - before.score)
 		RunState.Pickup.SHIELD:
-			%PickupFact.text = "Shield +%d%%" % roundi(100.0 * (after.shield - before.shield) / run.shield_capacity) if after.shield > before.shield else "Shield already full"
+			if run.uses_core_rules():
+				%PickupFact.text = "Shield +1 · %d / %d" % [after.shield, run.passive_shield_cap]
+			else:
+				%PickupFact.text = "Shield +%d%%" % roundi(100.0 * (after.shield - before.shield) / run.shield_capacity) if after.shield > before.shield else "Shield already full"
 		RunState.Pickup.MISSILE:
 			%PickupFact.text = "Secondary +%d" % (after.missiles - before.missiles) if after.missiles > before.missiles else "Secondary already full"
 		RunState.Pickup.SCORE:
@@ -1548,6 +1566,10 @@ func _play_module_cue(stream: AudioStream) -> void:
 
 
 func _show_shield_feedback() -> void:
+	if run.uses_core_rules():
+		_fittings.get_node("Utility/Cue").hide()
+		_shield_status.hide()
+		return
 	if _shield.trial_rule == Trials.NONE or (_shield.trial_rule == Trials.ONE_HIT and run.shield_energy <= 0.0):
 		_fittings.get_node("Utility/Cue").hide()
 		_shield_status.text = "No shield" if _shield.trial_rule == Trials.NONE else "Shield broken"
@@ -1714,7 +1736,14 @@ func _draw() -> void:
 	if draw_threats and not _waves.has_ambushes():
 		_threats.draw(self, _waves.live_enemies, run.elapsed_time, field_rect.end.y, field_rect.position.x, field_rect.end.x, visual)
 	var shield_mode := _shield.mode()
-	if shield_mode != ActiveShield.Mode.OFF:
+	if run.uses_core_rules() and run.passive_shields > 0 and run.is_alive():
+		var ink := Color.WHITE if visual.get("High contrast", false) else SHIELD_COLOR
+		var ship_center := to_local(_ship.global_position)
+		draw_arc(ship_center, Vanguard.CONTACT_RADIUS, 0, TAU, 28, ink, 2.0, true)
+		for pip in run.passive_shields:
+			var at := ship_center + Vector2(6.0 * pip - 3.0 * (run.passive_shields - 1), Vanguard.CONTACT_RADIUS + 5.0)
+			draw_rect(Rect2(at - Vector2(2, 1), Vector2(4, 3)), ink)
+	elif not run.uses_core_rules() and shield_mode != ActiveShield.Mode.OFF:
 		var color := REFLECT_COLOR if shield_mode == ActiveShield.Mode.REFLECT else SHIELD_COLOR
 		var center := to_local(_ship.global_position)
 		draw_circle(center, ActiveShield.RADIUS, Color(color, 0.14), true, -1.0, true)

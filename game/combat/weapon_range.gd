@@ -141,10 +141,8 @@ func advance_pickups(delta: float, bounds: Rect2, ship_from: Vector2, ship_to: V
 		var next_position := pickup.position + Vector2.DOWN * (PICKUP_SPEED * delta)
 		var closest := Geometry2D.get_closest_point_to_segment(Vector2.ZERO,
 				pickup.position - ship_from, next_position - ship_to)
-		if closest.length_squared() <= collect_radius * collect_radius:
-			_run.collect_pickup(pickup.kind)
-			_pickups.remove_at(index)
-		elif not bounds.has_point(next_position):
+		var collected := closest.length_squared() <= collect_radius * collect_radius and _run.collect_pickup(pickup.kind)
+		if collected or not bounds.has_point(next_position):
 			_pickups.remove_at(index)
 		else:
 			pickup.position = next_position
