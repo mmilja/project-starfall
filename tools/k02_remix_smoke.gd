@@ -15,16 +15,38 @@ func verify() -> void:
 	store.save_path = "user://k02-remixes.save"
 	store.profile = store.fresh_profile()
 	var empty: Dictionary[StringName, String] = {}
+	await verify_selector(store, ctx, empty)
+	store.profile = store.fresh_profile()
 	for original: String in ["orbital_defense", "final_armada"]:
 		var id := original + "_remix"
 		check(not ctx.available(id), "Fresh profile gates " + id)
-		check(store.bank_victory(original, empty, 1200) == OK, "Bank prerequisite")
+		if "--migrated" in OS.get_cmdline_user_args() and original == "orbital_defense":
+			var legacy: Dictionary = store.profile.duplicate(true)
+			legacy.version = 2
+			for key in ["preset_slots", "remix_records", "appearance_choices"]:
+				legacy.erase(key)
+			legacy.sector_records[original] = {"best_score": 1200}
+			var file := FileAccess.open(store.save_path, FileAccess.WRITE)
+			file.store_var(legacy)
+			file.close()
+			check(store.load_profile() == OK, "Migrate original before recovering carriers")
+		else:
+			check(store.bank_victory(original, empty, 1200) == OK, "Bank prerequisite")
 		var original_styles: Array = store.profile.owned_styles.duplicate()
 		var originals: Dictionary = store.profile.sector_records.duplicate(true)
 		for mouse in [false, true]:
 			var matched_entry := {}
-			for trial in 3:
-				ctx.launch_remix(id)
+			for attempt in (3 if mouse else 4):
+				var late_interrupt: bool = attempt == 3
+				var trial: int = 0 if late_interrupt else attempt
+				await select_original(ctx, original)
+				current_scene.options.get_node("ChooseRemix").pressed.emit()
+				current_scene.options.get_node("Hangar").pressed.emit()
+				await scene_changed
+				current_scene.get_node("Content/Back").pressed.emit()
+				await scene_changed
+				check(ctx.sector_id == id and current_scene.options.has_node("ChooseOriginal"), "Hangar returns to selected remix")
+				current_scene.options.get_node("LaunchSortie").pressed.emit()
 				await scene_changed
 				var scene := current_scene
 				check(scene.sector_id == id and scene._waves.validation_errors.is_empty(), str(scene._waves.validation_errors))
@@ -33,18 +55,20 @@ func verify() -> void:
 					return
 				var save_path: String = store.save_path
 				var carrier: String = store.catalog.sectors[id].carrier
-				var fail_bank: bool = not mouse and trial == 0
+				var fail_bank: bool = not mouse and attempt == 0
 				if fail_bank:
 					store.save_path += "/missing"
-				var entry := fly(scene, mouse, trial, original == "final_armada")
+				var entry := await fly(scene, mouse, trial, original == "final_armada", late_interrupt)
 				if fail_bank:
 					check(scene.get_node("%SaveRetry").visible and carrier not in store.profile.owned_modules, "Failed bank keeps marked recovery pending")
 					store.save_path = save_path
 					scene.get_node("%SaveRetry").pressed.emit()
 				check(store.profile.owned_modules.count(carrier) == 1, "Exactly one marked recovery")
-				if trial == 0:
+				if original == "orbital_defense" and late_interrupt:
+					check(store.profile.owned_modules.count("warden_missile_rack") == 1, "Spared Warden missile rack banked once")
+				if attempt == 0:
 					matched_entry = entry
-				elif trial == 2:
+				elif trial == 2 or late_interrupt:
 					check(entry == matched_entry, "Matched mixed-wave entry")
 				if failures:
 					quit(1)
@@ -57,10 +81,61 @@ func verify() -> void:
 				check(store.load_profile() == OK and store.profile.sector_records == originals and store.profile.remix_records[id].best_score == best, "Independent durable best")
 	current_scene.queue_free()
 	await process_frame
-	await create_timer(1.0).timeout
+	var drain_until := Time.get_ticks_msec() + 400
+	while Time.get_ticks_msec() < drain_until:
+		await process_frame
 	quit(int(failures > 0))
 
-func fly(scene: Node, mouse: bool, trial: int, final: bool) -> Dictionary:
+func select_original(ctx: Node, original: String) -> void:
+	change_scene_to_file(ctx.TITLE)
+	await scene_changed
+	current_scene.options.get_node("CombatRun").pressed.emit()
+	await scene_changed
+	if ctx.sector_id == original + "_remix":
+		current_scene.options.get_node("ChooseOriginal").pressed.emit()
+	elif ctx.sector_id != original:
+		current_scene.options.get_node(original.to_pascal_case()).pressed.emit()
+
+
+func verify_selector(store: Node, ctx: Node, empty: Dictionary[StringName, String]) -> void:
+	for migrated in [false, true]:
+		store.profile = store.fresh_profile()
+		for original: String in store.catalog.sectors:
+			if store.catalog.is_remix(original):
+				continue
+			var remix := original + "_remix"
+			check(not ctx.available(remix), "Requires banked clear: " + remix)
+			await select_original(ctx, original)
+			if current_scene.options.has_node("ChooseRemix"):
+				current_scene.options.get_node("ChooseRemix").pressed.emit()
+				check(current_scene.options.get_node("LaunchSortie").disabled, "Locked briefing")
+				current_scene.options.get_node("ChooseOriginal").pressed.emit()
+			if migrated:
+				var legacy: Dictionary = store.profile.duplicate(true)
+				legacy.version = 2
+				for key in ["preset_slots", "remix_records", "appearance_choices"]:
+					legacy.erase(key)
+				legacy.sector_records[original] = {"best_score": 1200}
+				var file := FileAccess.open(store.save_path, FileAccess.WRITE)
+				file.store_var(legacy)
+				file.close()
+				check(store.load_profile() == OK, "Load earlier profile")
+			else:
+				check(store.bank_victory(original, empty, 1200) == OK, "Bank original clear")
+			await select_original(ctx, original)
+			current_scene.options.get_node("ChooseRemix").pressed.emit()
+			check(not current_scene.options.get_node("LaunchSortie").disabled, "Remix available")
+			current_scene.options.get_node("LaunchSortie").pressed.emit()
+			await scene_changed
+			check(current_scene.sector_id == remix, "Launch " + remix)
+			await select_original(ctx, original)
+			current_scene.options.get_node("LaunchSortie").pressed.emit()
+			await scene_changed
+			check(current_scene.sector_id == original, "Replay " + original)
+		check(store.profile.sector_records.size() == 6 and store.profile.remix_records.is_empty(), "Six independent original records")
+
+
+func fly(scene: Node, mouse: bool, trial: int, final: bool, late_interrupt: bool) -> Dictionary:
 	var w = scene._waves
 	scene.set_physics_process(false)
 	scene._ship.set_physics_process(false)
@@ -68,6 +143,9 @@ func fly(scene: Node, mouse: bool, trial: int, final: bool) -> Dictionary:
 	var holds := {}
 	var last := {}
 	var guard_hits := {}
+	var second_hit := false
+	var courier_boundary := false
+	var late_cancel := false
 	var entry := {}
 	var last_enemy_at := 0.0
 	var escape_x := 0.0
@@ -89,7 +167,7 @@ func fly(scene: Node, mouse: bool, trial: int, final: bool) -> Dictionary:
 		if boss != null:
 			target = boss.target_center(0)
 			if not final:
-				var part := 1 if boss.hp[1] > 0 else (2 if boss.hp[2] > 0 else 0)
+				var part := 1 if boss.hp[1] > 0 else (2 if boss.hp[2] > 0 and not late_interrupt else 0)
 				aim = [360.0, 144.0, 550.0][part]
 				target = boss.target_center(part)
 				if boss.hp[1] > 0 and boss.beat in [boss.Beat.PLASMA_WARNING, boss.Beat.SWEEP]:
@@ -123,9 +201,12 @@ func fly(scene: Node, mouse: bool, trial: int, final: bool) -> Dictionary:
 			if rank > priority:
 				priority = rank
 				target = e.position
+				if late_interrupt and index == 2 and e.definition.behavior == 12:
+					target = e.route.position_at(age - e.spawn.at_seconds + 0.35)
 		if target != Vector2.ZERO and (boss == null or final):
 			aim = lane(scene._ship, target)
-		if target != Vector2.ZERO and absf(aim - scene._ship.position.x) < 8:
+		var hold_fire := late_interrupt and index == 2 and age < (3.55 if final else 3.67)
+		if not hold_fire and target != Vector2.ZERO and absf(aim - scene._ship.position.x) < 8:
 			Input.action_press("primary_fire")
 		else:
 			Input.action_release("primary_fire")
@@ -133,7 +214,33 @@ func fly(scene: Node, mouse: bool, trial: int, final: bool) -> Dictionary:
 		var blockers := []
 		for e in w.live_enemies:
 			blockers.append(e.spawn.id)
+		var guard
+		var guard_hp := 0
+		var courier
+		if index == 2:
+			for enemy in w.live_enemies:
+				if enemy.spawn.id == &"command_screen_guard":
+					guard = enemy
+					guard_hp = enemy.health
+				if enemy.spawn.id in [&"command_screen_courier", &"defense_relay_courier"]:
+					courier = enemy
+		if courier != null and not courier.spent and called and is_equal_approx(age + STEP, 4.0):
+			courier_boundary = true
+			if trial == 2 and not mouse:
+				await cue_frame(scene, String(courier.spawn.id) + "-last-interrupt")
+
 		scene._physics_process(STEP)
+		if guard != null and guard_hp == 5 and guard.health == 4 and guard.opening_index == 1 and guard.plate_normal == Vector2.ZERO and guard_hits[0][0] == guard.serial and guard_hits[0][1] == 5:
+			second_hit = true
+			print("Second body damage tick=", tick + 1, " wave_s=", age + STEP, " serial=", guard.serial, " hp=5->4")
+			if trial == 2 and not mouse:
+				await cue_frame(scene, "command_screen_guard-second-hit")
+		if courier != null and courier.health <= 0 and not courier.spent:
+			if late_interrupt and is_equal_approx(age + STEP, 4.0 - STEP):
+				late_cancel = not w.pending_pairs.has(courier.spawn.id)
+				await cue_frame(scene, String(courier.spawn.id) + "-interrupted")
+			print("Interrupted late=", late_interrupt, " ", courier.spawn.id, " wave_s=", age + STEP, " tick=", tick + 1)
+
 		if index == 2 and not blockers.is_empty():
 			last_enemy_at = age + STEP
 		if index != w.wave_index:
@@ -141,15 +248,25 @@ func fly(scene: Node, mouse: bool, trial: int, final: bool) -> Dictionary:
 	for action in ["steer_left","steer_right","primary_fire"]:
 		Input.action_release(action)
 	print(scene.sector_id, " mouse=", mouse, " trial=", trial, " mixed_entry=", entry, " clear_time/blockers/lives=", last, " escorts=", escorts.keys(), " holds=", holds.keys(), " openings=", guard_hits, " escape_x=", escape_x, " final_enemy_s=", last_enemy_at)
+	if late_interrupt:
+		check(late_cancel, "Starter shot canceled the pair one frame before call")
 	check(scene._ship.used_mouse if mouse else scene._ship.used_keyboard, "Steering exercised")
 	check(escorts.size() == ([0, 6 if final else 4, 2][trial]), "Warned pairs follow actual decision")
 	check(trial != 1 or not holds.is_empty(), "Carrier held inside playfield")
 	check(boss != null and boss.core_destroyed(), "Starter clear through boss, last wave " + str(w.wave_index))
 	if boss != null and boss.outcome == boss.Outcome.OFFER:
 		check(not final and not boss.survivors.is_empty(), "Original Warden salvage")
-		boss.confirm_salvage(boss.survivors[0])
+		boss.results.get_child(1).pressed.emit()
 	check(last[2][2] == entry.lives, "Mixed-wave branch preserved entry lives")
 	if trial != 0:
+		check(courier_boundary, "Reached last pre-call frame")
+		check(not final or second_hit, "Second accepted body damage in second Guard recovery")
 		check(escape_x > 425, "Starter stepped away after first opening")
 		check(guard_hits.has(0) and guard_hits.has(1) and guard_hits[0][0] == guard_hits[1][0] and guard_hits[0][1] == 5, "One starter hit and same surviving Guard")
 	return entry
+
+func cue_frame(scene: Node, label: String) -> void:
+	if "--capture" in OS.get_cmdline_user_args():
+		scene.queue_redraw()
+		await RenderingServer.frame_post_draw
+		check(root.get_texture().get_image().save_png("user://k05-%s.png" % label) == OK, label)

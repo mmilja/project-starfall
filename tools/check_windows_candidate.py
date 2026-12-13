@@ -127,7 +127,10 @@ def verify(archive: Path, commit: str) -> None:
                 launch(script + "".join(flags), "--script", str(driver.with_name(script + ".gd")),
                        "--", *flags, scripted=True)
         if label == "K05":
-            launch("six-remix-selector", "--script", str(driver.with_name("k02_remix_smoke.gd")), scripted=True)
+            for flags in ([], ["--migrated"]):
+                launch("six-remix-selector" + "".join(flags), "--script", str(driver.with_name("k02_remix_smoke.gd")),
+                       "--", *flags, scripted=True)
+            launch("original-armada-payoff", "--script", str(driver.with_name("k05_original_smoke.gd")), scripted=True)
         # Interrupt the primary after preserving the known remapped settings.
         shutil.copyfile(save, save.with_suffix(".save.bak"))
         save.write_bytes(b"bad")

@@ -2,6 +2,10 @@
 
 Use this page to pick a build and see what it has actually proved. Update it when a new phase candidate is verified. Record the PR, exact build source SHA, run, artifact, inner ZIP SHA-256 and which validation is still open. Do not equate a green Actions run or an artifact labeled “candidate” with a release.
 
+## Phase K05 six-remix playtest
+
+The [K05 run sheet](prototype/K05/Run-sheet.md) records both remix cue branches and the separate original Final Armada starter payoff. The K05 pull request records its exact build source, Windows run, artifact and inner ZIP checksum after packaging. The same source is embedded in Build.txt and the archive filename. Human cue review, physical reference-PC measurements and redistribution review remain open.
+
 ## Current recommended playtest build: Phase I05
 
 | Item | Evidence |

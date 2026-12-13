@@ -31,6 +31,7 @@ on:
       - 'tools/ambush_smoke.gd'
       - 'tools/k01_formation_smoke.gd'
       - 'tools/k02_remix_smoke.gd'
+      - 'tools/k05_original_smoke.gd'
       - 'tools/k03_equipment_smoke.gd'
       - 'tools/k04_styles_smoke.gd'
       - 'tools/special_encounters_smoke.gd'
@@ -131,8 +132,32 @@ jobs:
         shell: pwsh
         run: |
           $script = (Resolve-Path tools/k02_remix_smoke.gd).Path
-          & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $script
-          if ($LASTEXITCODE -ne 0) { throw "K02 remix flights failed" }
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'k05-profile'
+          & $env:GODOT_EDITOR --path game --resolution 720x960 --audio-driver Dummy --fixed-fps 60 --script $script -- --capture
+          if ($LASTEXITCODE -ne 0) { throw "K05 remix flights failed" }
+          $frames = Get-ChildItem "$env:APPDATA/Godot/app_userdata/Project Starfall/k05-*.png"
+          if ($frames.Count -ne 5) { throw "Expected two Courier before/after pairs and the second Guard hit" }
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: K05-remix-cues-${{ github.event.pull_request.head.sha || github.sha }}
+          path: ${{ runner.temp }}/k05-profile/Godot/app_userdata/Project Starfall/k05-*.png
+          if-no-files-found: error
+
+      - name: Capture original Final Armada target choices and ending
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'k05-original'
+          & $env:GODOT_EDITOR --path game --resolution 720x960 --audio-driver Dummy --fixed-fps 60 --script (Resolve-Path tools/k05_original_smoke.gd).Path -- --capture
+          if ($LASTEXITCODE -ne 0) { throw "Original starter finale failed" }
+          $frames = Get-ChildItem "$env:APPDATA/Godot/app_userdata/Project Starfall/k05-original-*.png"
+          if ($frames.Count -ne 2) { throw "Expected both original Relay Wall choices" }
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: K05-original-finale-${{ github.event.pull_request.head.sha || github.sha }}
+          path: ${{ runner.temp }}/k05-original/Godot/app_userdata/Project Starfall/k05-original-*.png
+          if-no-files-found: error
 
       - name: Equip the banked K03 modules and replay Orbital Defense
         shell: pwsh
