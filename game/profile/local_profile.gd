@@ -162,8 +162,14 @@ func _quick_charge_available(records: Dictionary, owned: Array) -> bool:
 	return "quick_charge_cell" not in owned and records.has(catalog.CRIMSON_REMIX.id) and records.has(catalog.HIVE_REMIX.id)
 
 
-func bank_victory(sector_id: String, rewards: Dictionary[StringName, String], score: int, launch_gear: Dictionary = {}, reflected := false, lives_lost := -1, objective := "") -> Error:
-	if not catalog.sectors.has(sector_id) or score < 0:
+# A Wide-only clear unlocks progression without manufacturing a Classic best.
+func route_best(sector_id: String, field := "Classic") -> int:
+	var records: Dictionary = profile.remix_records if catalog.is_remix(sector_id) else profile.sector_records
+	return records.get(sector_id, {}).get("wide_best_score" if field == "Wide" else "best_score", -1)
+
+
+func bank_victory(sector_id: String, rewards: Dictionary[StringName, String], score: int, launch_gear: Dictionary = {}, reflected := false, lives_lost := -1, objective := "", field := "Classic") -> Error:
+	if not catalog.sectors.has(sector_id) or score < 0 or field not in ["Classic", "Wide"]:
 		return ERR_INVALID_DATA
 	var candidate := profile.duplicate(true)
 	if not objective.is_empty():
@@ -179,7 +185,9 @@ func bank_victory(sector_id: String, rewards: Dictionary[StringName, String], sc
 	candidate.owned_styles.append_array(victory_styles(sector_id, launch_gear, reflected, rewards.keys(), lives_lost))
 	var records: Dictionary = candidate.remix_records if catalog.is_remix(sector_id) else candidate.sector_records
 	var previous: Dictionary = records.get(sector_id, {})
-	records[sector_id] = {"best_score": maxi(previous.get("best_score", 0), score)}
+	var key := "wide_best_score" if field == "Wide" else "best_score"
+	previous[key] = maxi(previous.get(key, 0), score)
+	records[sector_id] = previous
 	if catalog.is_remix(sector_id) and _quick_charge_available(candidate.remix_records, candidate.owned_modules):
 		candidate.owned_modules.append("quick_charge_cell")
 	return save_profile(candidate)
@@ -304,7 +312,12 @@ func _unique_ids(ids: Variant, allowed: Array) -> bool:
 
 
 func _valid_best(record: Variant) -> bool:
-	return record is Dictionary and record.size() == 1 and record.get("best_score") is int and record.best_score >= 0
+	if record is not Dictionary or record.is_empty():
+		return false
+	for key in record:
+		if key not in ["best_score", "wide_best_score"] or record[key] is not int or record[key] < 0:
+			return false
+	return true
 
 func _valid_slots(slots: Variant) -> bool:
 	if slots is not Array or slots.size() != 3:

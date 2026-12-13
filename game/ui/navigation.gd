@@ -129,7 +129,7 @@ func _sector_menu() -> void:
 	briefing.text = "%s\n%s  ·  %s\nPersonal best   %s" % [entry.briefing,
 			"Available" if available else "Locked",
 			"Completed" if records.has(entry.id) else "Incomplete",
-			str(records[entry.id].best_score) if records.has(entry.id) else "—"]
+			str(store.route_best(entry.id, context.field_for(entry.id))) if store.route_best(entry.id, context.field_for(entry.id)) >= 0 else "—"]
 	if entry.id == store.catalog.DEAD_COLONY.id and "engine_accelerator" in store.profile.owned_modules:
 		var gear: Dictionary = store.resolved_equipment(store.profile)
 		var state := "fitted" if gear.utility == "engine_accelerator" else "available in Hangar"
@@ -140,6 +140,13 @@ func _sector_menu() -> void:
 		access.binding_label(&"primary_fire"), access.binding_label(&"secondary_fire"), access.binding_label(&"active_shield")]
 	briefing.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	options.add_child(briefing)
+	briefing.text += "\nPlayfield: " + context.field_for(entry.id)
+	if context.WideLayouts.available(entry.id):
+		_button("Switch to " + ("Classic" if context.field_for(entry.id) == "Wide" else "Wide"), func():
+			context.choose_field(entry.id, "Classic" if context.field_for(entry.id) == "Wide" else "Wide")
+			_sector_menu())
+	else:
+		briefing.text += " (Wide not verified for this route)"
 	for route: Dictionary in [store.catalog.CRIMSON_REMIX, store.catalog.HIVE_REMIX, store.catalog.DEAD_COLONY_REMIX, store.catalog.HORIZON_REMIX, store.catalog.ORBITAL_REMIX, store.catalog.ARMADA_REMIX]:
 		if source == route.prerequisites[0]:
 			var quick_charge_pair: bool = route.id in [store.catalog.CRIMSON_REMIX.id, store.catalog.HIVE_REMIX.id]
@@ -256,7 +263,21 @@ func _settings(page: String = "", focus_name: String = "") -> void:
 		"Playfield":
 			var field := Label.new()
 			field.text = "%s playfield · applies on next sortie." % values.get("Playfield", access.Preferences.DEFAULTS["Playfield"])
+			field.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			field.text += " Wide is offered only on verified routes; other routes use Classic."
 			body.add_child(field)
+			var choice := OptionButton.new()
+			choice.name = "PlayfieldChoice"
+			body.add_child(choice)
+			choice.add_item("Classic")
+			choice.add_item("Wide")
+			choice.select(1 if values.get("Playfield", "Classic") == "Wide" else 0)
+			choice.item_selected.connect(func(index: int):
+				if _set_value("Playfield", choice.get_item_text(index)):
+					context.clear_field_choices()
+					field.text = choice.get_item_text(index) + " playfield · applies on next sortie. Wide is offered only on verified routes; other routes use Classic."
+				else:
+					choice.select(1 if get_node("/root/LocalProfile").profile.settings.get("Playfield", "Classic") == "Wide" else 0))
 		"Accessibility":
 			for key in ["Reduced flash", "Reduced shake"]:
 				var toggle := CheckButton.new()
@@ -442,6 +463,8 @@ func _restore() -> void:
 		_apply_display(display.default_config())
 		return
 	if get_node("/root/Access").reset_page(settings_page):
+		if settings_page == "Playfield":
+			context.clear_field_choices()
 		_settings(settings_page)
 	else:
 		message.text = "Save failed. Try again."

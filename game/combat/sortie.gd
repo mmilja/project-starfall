@@ -146,9 +146,21 @@ func completed_objective() -> String:
 
 
 var sector_id := SectorCatalog.DEFAULT_ID
-# Default is public Classic. Only an internal M03 fixture may select Wide;
-# M04 owns verified public field selection and immutable launch snapshot.
+# Classic remains the default. Public Wide uses a route-authored layout.
 @export var field_rect := CombatField.CLASSIC
+var _launch_snapshot: Dictionary = {}
+
+
+func capture_launch(store: Node) -> void:
+	var style: String = store.profile.equipped_style
+	_launch_snapshot = {"gear": store.resolved_equipment(store.profile).duplicate(true),
+		"style": style, "choices": store.available_appearance(store.profile, style, store.profile.appearance_choices).duplicate(true)}
+
+
+func field_name() -> String:
+	return "Wide" if field_rect == CombatField.WIDE else "Classic"
+
+
 var _old_canvas_size := Vector2i.ZERO
 var _field_camera: Camera2D
 @export var fixture_results := false
@@ -296,6 +308,7 @@ func _ready() -> void:
 	_waves.curve_launched.connect(_launch_curve)
 	_range = WeaponRange.new(run, _waves)
 	%RouteName.text = get_node("/root/LocalProfile").catalog.sectors[sector_id].display_name
+	%WideField.visible = field_rect == CombatField.WIDE
 	if not _waves.validation_errors.is_empty():
 		for error in _waves.validation_errors:
 			push_error(error)
@@ -416,11 +429,11 @@ func retry() -> void:
 	_ship.set_process_input(true)
 	_previous_ship_position = to_local(_ship.global_position)
 	var store := get_node("/root/LocalProfile")
-	var gear: Dictionary = store.resolved_equipment(store.profile)
+	var gear: Dictionary = _launch_snapshot.gear.duplicate(true) if not _launch_snapshot.is_empty() else store.resolved_equipment(store.profile)
 	gear.make_read_only()
 	_visual_gear = gear
-	_launch_style = store.profile.equipped_style
-	_launch_choices = store.available_appearance(store.profile, _launch_style, store.profile.appearance_choices)
+	_launch_style = _launch_snapshot.style if not _launch_snapshot.is_empty() else store.profile.equipped_style
+	_launch_choices = _launch_snapshot.choices.duplicate(true) if not _launch_snapshot.is_empty() else store.available_appearance(store.profile, _launch_style, store.profile.appearance_choices)
 	_fittings.clear_cues()
 	_ship.movement_multiplier = ACCELERATOR_MULTIPLIER if gear.utility == "engine_accelerator" else 1.0
 	_shield.equip(gear.utility)
@@ -660,7 +673,7 @@ func _show_victory() -> void:
 	%ResultTitle.text = "Victory — no boss salvage" if _terminal.survivors.is_empty() else "Victory — recovered " + _terminal.confirmed_module
 	var store := get_node("/root/LocalProfile")
 	if _victory_snapshot.is_empty():
-		_victory_snapshot = {"first_clear": not store.profile.sector_records.has(sector_id), "route": sector_id, "objective": completed_objective(), "attempt": _objective_status(), "score": run.score, "rewards": run.pending_unlocks.duplicate(),
+		_victory_snapshot = {"first_clear": not store.profile.sector_records.has(sector_id), "route": sector_id, "field": field_name(), "objective": completed_objective(), "attempt": _objective_status(), "score": run.score, "rewards": run.pending_unlocks.duplicate(),
 				"lives_lost": run.lives_lost, "gear": _visual_gear.duplicate(), "reflected": _successful_reflect}
 	var names := []
 	var owned := []
@@ -676,7 +689,7 @@ func _show_victory() -> void:
 	var liveries: Array[String] = []
 	if not fixture_results:
 		liveries = store.pending_liveries(_victory_snapshot.route, _victory_snapshot.objective)
-	var saved: Error = OK if fixture_results else store.bank_victory(_victory_snapshot.route, _victory_snapshot.rewards, _victory_snapshot.score, _victory_snapshot.gear, _victory_snapshot.reflected, _victory_snapshot.lives_lost, _victory_snapshot.objective)
+	var saved: Error = OK if fixture_results else store.bank_victory(_victory_snapshot.route, _victory_snapshot.rewards, _victory_snapshot.score, _victory_snapshot.gear, _victory_snapshot.reflected, _victory_snapshot.lives_lost, _victory_snapshot.objective, _victory_snapshot.field)
 	_victory_saved = saved == OK
 	for livery in liveries:
 		names.append(("Unlocked livery: " if _victory_saved else "Pending livery: ") + livery.capitalize())
@@ -691,12 +704,14 @@ func _show_victory() -> void:
 	if store.catalog.is_remix(sector_id):
 		_final_score.text = store.catalog.sectors[sector_id].display_name + "\n" + _final_score.text
 		if _victory_saved and store.profile.remix_records.has(sector_id):
-			_final_score.text += "\nBest %d" % store.profile.remix_records[sector_id].best_score
+			_final_score.text += "\nBest %d" % store.route_best(sector_id, _victory_snapshot.field)
 	if not _objective.is_empty():
 		_final_score.text += "\nAttempt: " + str(_victory_snapshot.attempt)
 	if sector_id == SectorCatalog.ARMADA.id and _victory_saved and not fixture_results and store.campaign_complete():
 		%ResultTitle.text = "Campaign complete — Command Bastion defeated"
-		_final_score.text = "Final Armada   Score %d   Best %d\nGlacier Stencil available in Hangar" % [run.score, store.profile.sector_records[sector_id].best_score]
+		_final_score.text = "Final Armada   Score %d   Best %d\nGlacier Stencil available in Hangar" % [run.score, store.route_best(sector_id, _victory_snapshot.field)]
+	if not fixture_results:
+		_final_score.text += "\nPlayfield: " + str(_victory_snapshot.field)
 	if not owned.is_empty():
 		_final_score.text += "\nAlready owned: " + ", ".join(owned)
 	%NextSector.visible = _victory_saved and not fixture_results and NEXT_SECTOR.has(sector_id)
@@ -1070,6 +1085,8 @@ func _show_results() -> void:
 	_ship.set_physics_process(false)
 	_ship.set_process_input(false)
 	_final_score.text = "Score %d" % run.score
+	if field_rect == CombatField.WIDE:
+		_final_score.text += "\nPlayfield: Wide"
 	var catalog = get_node("/root/LocalProfile").catalog
 	if catalog.is_remix(sector_id):
 		_final_score.text = catalog.sectors[sector_id].display_name + "\n" + _final_score.text

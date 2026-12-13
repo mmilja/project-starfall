@@ -55,13 +55,18 @@ func verify() -> void:
 	check(combat.run.missile_charges == 1, "Rack pickups respect the reduced cap")
 	store.profile.equipment.primary = "warden_plasma_cannon"
 	combat.retry()
+	check(combat._cannon.module_id == "plasma_spreader", "Retry preserves launch equipment")
+	root.get_node("LaunchContext").launch("orbital_defense")
+	await scene_changed
+	combat = current_scene as Sortie
+	combat.set_physics_process(false)
 	Input.action_press("primary_fire")
 	combat._cannon.advance(0.01, Transform2D.IDENTITY, field, Callable(), 3)
 	shots = combat._cannon.pulses
 	check(shots.size() == 3 and shots.front().direction == Vector2.UP and shots.back().position.x <= 5, "Cannon tier three keeps a narrow profile")
 	check(combat._cannon.damage > 1 and combat._cannon._cooldown > 0.125, "Cannon bolts hit harder at a slower cadence")
 	Input.action_release("primary_fire")
-	verify_utilities(combat, store)
+	await verify_utilities(combat, store)
 	quit(1 if failed else 0)
 
 
@@ -85,7 +90,10 @@ func verify_utilities(combat: Sortie, store: Node) -> void:
 	check(is_equal_approx(starter_speed, travel(combat, false)), "Starter steering caps must match")
 	for utility in ["engine_accelerator", "reflection_lens", "warden_shield_core", "standard_shield"]:
 		store.profile.equipment.utility = utility
-		combat.retry()
+		root.get_node("LaunchContext").launch("orbital_defense")
+		await scene_changed
+		combat = current_scene as Sortie
+		combat.set_physics_process(false)
 		var distance := travel(combat, true)
 		check(is_equal_approx(distance, travel(combat, false)), "%s steering caps differ" % utility)
 		var expected := starter_speed * (1.25 if utility == "engine_accelerator" else 1.0)
