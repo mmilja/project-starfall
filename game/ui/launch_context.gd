@@ -2,6 +2,7 @@ extends Node
 
 const WideLayouts := preload("res://combat/encounters/wide_layouts.gd")
 const Field := preload("res://combat/combat_field.gd")
+const Trials := preload("res://combat/trial_catalog.gd")
 const Catalog := preload("res://profile/sector_catalog.gd")
 const SELECTOR := "res://ui/sector_select.tscn"
 const TITLE := "res://ui/title.tscn"
@@ -74,6 +75,23 @@ func launch(id: String) -> void:
 		sortie.free()
 		return
 	get_tree().change_scene_to_node(sortie)
+
+
+func launch_trial(id: String, category: String, field: String, rule := Trials.CURRENT) -> bool:
+	var store := get_node("/root/LocalProfile")
+	var snapshot := Trials.snapshot(store, id, category, field, rule)
+	if snapshot.is_empty() or not Trials.rule_available(rule):
+		return false
+	var trial := Trials.encounter_for(id)
+	if trial == null:
+		return false
+	var sortie := (load("res://combat/sortie.tscn") as PackedScene).instantiate()
+	if not sortie.capture_trial(snapshot, trial):
+		sortie.free()
+		return false
+	_selection.clear()
+	get_tree().change_scene_to_node(sortie)
+	return true
 
 
 func open_hangar(origin: String) -> void:
