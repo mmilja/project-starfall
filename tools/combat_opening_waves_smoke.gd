@@ -830,7 +830,7 @@ func _fly_colony(destroy_coil: bool, mouse := true, far_flank := 648.0) -> void:
 			4:
 				var relay := _enemy(&"gantry_relay")
 				aim = _aim_at(relay.position) if age > 10 and relay != null else 570
-			5: aim = far_flank if age < 24 else 570
+			5: aim = far_flank if age < 20 else 570
 			6: fire = false
 		if _combat._terminal != null:
 			var boss := _combat._terminal

@@ -74,16 +74,16 @@ func verify() -> void:
 				4:
 					target = 402 if age > 10 else 570
 				5:
-					target = from_x if age < 24.0 else 570.0
-			if wave == 5 and age >= 24.0 and overlap_lives == 0:
+					target = from_x if age < 20.0 else 570.0
+			if wave == 5 and age >= 20.0 and overlap_lives == 0:
 				check(absf(ship.position.x - from_x) < 1, "Overlap starts at the flank")
 				overlap_lives = scene.run.lives
 			steer(ship, target, mouse)
 			scene._physics_process(STEP)
-			if wave == 5 and age >= 24.0 and arrival < 0 and absf(ship.position.x - 570) < 5:
-				arrival = age + STEP - 24.0
+			if wave == 5 and age >= 20.0 and arrival < 0 and absf(ship.position.x - 570) < 5:
+				arrival = age + STEP - 20.0
 				print("Wave six from x=%.0f to x=%.1f: %.3fs, margin %.3fs" % [from_x, ship.position.x, arrival, 1.5 - arrival])
-			if wave == 5 and age > 24.2 and not captured:
+			if wave == 5 and age > 20.2 and not captured:
 				captured = true
 				var tell := false
 				for enemy in scene._waves.live_enemies:

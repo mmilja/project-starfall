@@ -167,7 +167,7 @@ func verify() -> void:
 			scene.retry()
 			scene._waves.wave_index = 5
 			scene._waves._begin_wave()
-			scene.run.elapsed_time = scene._waves._wave_started_at + 24.2
+			scene.run.elapsed_time = scene._waves._wave_started_at + 20.2
 			scene._physics_process(STEP)
 			var rail = scene._waves.current_rail()
 			check(rail != null and not scene._waves.rail_active(rail), "Actual overlap rail warning")
