@@ -1341,7 +1341,7 @@ func _draw() -> void:
 		var center := to_local(_ship.global_position)
 		draw_circle(center, ActiveShield.RADIUS, Color(color, 0.14), true, -1.0, true)
 		draw_circle(center, ActiveShield.RADIUS, color, false, 2.5, true)
-	_range.draw(self)
+	_range.draw(self, visual)
 	if draw_threats and _waves.has_ambushes():
 		_draw_ambush_fog()
 		_threats.draw(self, _waves.live_enemies, run.elapsed_time, field_rect.end.y, field_rect.position.x, field_rect.end.x, visual)

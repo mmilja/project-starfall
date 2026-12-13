@@ -1,5 +1,7 @@
 extends RefCounted
 
+const Intent := preload("res://combat/intent_presentation.gd")
+
 const RunState = preload("res://combat/run_state.gd")
 const Vanguard = preload("res://prototype/vanguard.gd")
 const WaveDirector = preload("res://combat/wave_director.gd")
@@ -137,7 +139,7 @@ func _add_pickup(kind: RunState.Pickup, position: Vector2) -> void:
 	_pickups.append(FallingPickup.new(kind, position))
 
 
-func draw(canvas: Node2D) -> void:
+func draw(canvas: Node2D, visual: Dictionary = {}) -> void:
 	for enemy in _director.live_enemies:
 		if enemy.visibility < 1.0:
 			continue
@@ -149,6 +151,8 @@ func draw(canvas: Node2D) -> void:
 	for enemy in _director.live_enemies:
 		if enemy.visibility > 0.0:
 			_draw_enemy(canvas, enemy)
+			if enemy.spawn.jammed_intent and enemy.visibility >= 1.0:
+				Intent.marker(canvas, enemy.position, maxf(enemy.radius, enemy.definition.sprite_size * 0.5), visual)
 			if enemy.definition.behavior == Enemy.Behavior.SCREEN_GUARD:
 				var normal := enemy.plate_normal
 				if normal == Vector2.ZERO:
@@ -162,7 +166,10 @@ func draw(canvas: Node2D) -> void:
 			if _director.pending_pairs.has(enemy.spawn.id):
 				var beacon := enemy.route.position_at(enemy.spawn.attack_at_seconds)
 				canvas.draw_arc(beacon, 14, 0, TAU, 24, CARRIER_COLOR, 3)
-				canvas.draw_dashed_line(enemy.position, beacon, CARRIER_COLOR, 2)
+				if not Intent.hides(enemy.definition.behavior, enemy.spawn.jammed_intent, &"courier_connector"):
+					canvas.draw_dashed_line(enemy.position, beacon, CARRIER_COLOR, 2)
+				if enemy.visibility >= 1.0:
+					Intent.signal_charge(canvas, enemy.position, enemy.radius, visual)
 	for sequence in _director.sequences:
 		var escort := _director.cued_escort(sequence)
 		if escort != null:
