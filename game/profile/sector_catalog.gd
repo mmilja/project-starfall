@@ -104,11 +104,21 @@ const ARMADA_REMIX := {
 	"prerequisites": [ARMADA.id],
 }
 
+const BELT := {
+	"id": "derelict_belt",
+	"display_name": "Derelict Belt",
+	"briefing": "Cross the debris gap, recognise the jammer’s physical tell, and escape the tether. Spare Breaker Rig’s winch to recover Anchor Shot.",
+	"encounter": preload("res://combat/encounters/derelict_belt.tres"),
+	"prerequisites": [DEAD_COLONY.id],
+	"internal_only": true,
+}
+
+
 var sectors := {}
 var errors := PackedStringArray()
 
 
-func _init(entries: Array = [ORBITAL, DEAD_COLONY, CRIMSON, HIVE, HORIZON, ARMADA, CRIMSON_REMIX, HIVE_REMIX, DEAD_COLONY_REMIX, HORIZON_REMIX, ORBITAL_REMIX, ARMADA_REMIX]) -> void:
+func _init(entries: Array = [ORBITAL, DEAD_COLONY, CRIMSON, HIVE, HORIZON, ARMADA, CRIMSON_REMIX, HIVE_REMIX, DEAD_COLONY_REMIX, HORIZON_REMIX, ORBITAL_REMIX, ARMADA_REMIX, BELT]) -> void:
 	for entry: Dictionary in entries:
 		var id: String = entry.id
 		if id.is_empty() or not id.is_valid_ascii_identifier() or sectors.has(id):
@@ -141,3 +151,7 @@ func _visit(id: String, visiting: Dictionary, visited: Dictionary) -> void:
 
 func is_remix(id: String) -> bool:
 	return id in [CRIMSON_REMIX.id, HIVE_REMIX.id, DEAD_COLONY_REMIX.id, ORBITAL_REMIX.id, ARMADA_REMIX.id, HORIZON_REMIX.id]
+
+
+func is_campaign(id: String) -> bool:
+	return id in [ORBITAL.id, DEAD_COLONY.id, CRIMSON.id, HIVE.id, HORIZON.id, ARMADA.id]

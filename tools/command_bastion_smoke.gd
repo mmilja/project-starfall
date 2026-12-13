@@ -99,7 +99,7 @@ func run_checks() -> void:
 	hangar.get_node("Content/Appearance/Styles").item_selected.emit(index)
 	hangar.get_node("Content/Appearance/Equip").pressed.emit()
 	for id: String in store.catalog.sectors:
-		if store.catalog.is_remix(id):
+		if not store.catalog.is_campaign(id):
 			continue
 		change_scene_to_file(context.SELECTOR)
 		await scene_changed

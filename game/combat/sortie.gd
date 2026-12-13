@@ -17,6 +17,7 @@ const SectorCatalog := preload("res://profile/sector_catalog.gd")
 const Encounter = preload("res://combat/encounters/combat_encounter.gd")
 const EnemyThreats = preload("res://combat/enemy_threats.gd")
 const Terminal = preload("res://combat/terminal_encounter.gd")
+const AnchorLine := preload("res://combat/anchor_line.gd")
 const TERMINAL_WARNING_SECONDS := 2.0
 const SECONDARY_FIRE := &"secondary_fire"
 const MISSILE_ANGLES := [-6.0, 0.0, 6.0]
@@ -214,6 +215,7 @@ class SweepDisc:
 			route.append(origin + forward * (510.0 * (1.0 - t)) - right * (36.0 * (1.0 - t) + 100.0 * sin(PI * t)))
 
 var _discs: Array[SweepDisc] = []
+var _anchors: Array[AnchorLine] = []
 var _pods: Array[RelayPod] = []
 
 class RailShot extends ProjectileStream.Shot:
@@ -309,7 +311,7 @@ func _ready() -> void:
 	if sector_id in [SectorCatalog.ARMADA.id, SectorCatalog.ARMADA_REMIX.id]:
 		$Backdrop/Planet.texture = preload("res://art/final_armada/fleet.svg")
 		$Backdrop/Planet.modulate = Color.WHITE
-	if fixture_results and internal_backdrop != null:
+	if internal_backdrop != null and (fixture_results or sector_id == SectorCatalog.BELT.id):
 		$Backdrop/Planet.texture = internal_backdrop
 		$Backdrop/Planet.modulate = Color.WHITE
 	$Backdrop/Planet.add_to_group("sortie_scenery")
@@ -432,6 +434,7 @@ func retry() -> void:
 	_missiles.clear()
 	_pods.clear()
 	_discs.clear()
+	_anchors.clear()
 	_reflected.clear()
 	_successful_reflect = false
 	_shield.reset(Input.is_action_pressed(ActiveShield.ACTION))
@@ -540,7 +543,11 @@ func _physics_process(delta: float) -> void:
 		if left <= rail.right and right >= rail.left:
 			run.try_take_hit(false, &"Debris passage" if rail.debris_passage else &"Rail")
 	var previous_contacts := 0
+	var previous_parts: Array[Vector2] = []
 	if _terminal != null:
+		if not _anchors.is_empty():
+			for part in _terminal.hp.size():
+				previous_parts.append(_terminal.target_center(part))
 		previous_contacts = _terminal.contacts
 		_terminal.advance_pattern(delta)
 	_range.update_mark()
@@ -564,6 +571,7 @@ func _physics_process(delta: float) -> void:
 	else:
 		ProjectileStream.advance(_missiles, MISSILE_SPEED * delta, bounds, _hit_target.bind(MISSILE_DAMAGE))
 	_advance_discs(delta)
+	_advance_anchors(delta, previous_parts)
 	ProjectileStream.advance(_reflected, BOLT_SPEED * delta, bounds, _hit_target.bind(REFLECT_DAMAGE * _shield.return_multiplier))
 	_waves.resolve_controllers()
 	_waves.resolve_belt()
@@ -749,9 +757,9 @@ func _show_victory() -> void:
 	if fixture_results:
 		status = "Fixture recovery"
 	_final_score.text = "Score %d\n%s\n%s" % [_victory_snapshot.score, status, "\n".join(names)]
-	if store.catalog.is_remix(sector_id):
+	if store.catalog.is_remix(sector_id) or sector_id == SectorCatalog.BELT.id:
 		_final_score.text = store.catalog.sectors[sector_id].display_name + "\n" + _final_score.text
-		if _victory_saved and store.profile.remix_records.has(sector_id):
+		if _victory_saved and store.route_best(sector_id, _victory_snapshot.field) >= 0:
 			_final_score.text += "\nBest %d" % store.route_best(sector_id, _victory_snapshot.field)
 	if not _objective.is_empty():
 		_final_score.text += "\nAttempt: " + str(_victory_snapshot.attempt)
@@ -818,6 +826,9 @@ func _launch_missiles() -> void:
 	$Launch.play()
 	var muzzle := global_transform.affine_inverse() * _muzzle.global_transform
 	var forward := -muzzle.y.normalized()
+	if _secondary == "anchor_shot":
+		_anchors.append(AnchorLine.new(muzzle.origin, forward, run.elapsed_time))
+		return
 	if _secondary == "signal_dart":
 		_missiles.append(ProjectileStream.Shot.new(muzzle.origin, forward))
 		return
@@ -852,6 +863,37 @@ func _launch_missiles() -> void:
 	for angle in MISSILE_ANGLES:
 		var direction := forward.rotated(deg_to_rad(angle))
 		_missiles.append(ProjectileStream.Shot.new(muzzle.origin, direction))
+
+
+func _advance_anchors(delta: float, previous_parts: Array[Vector2]) -> void:
+	for anchor in _anchors.duplicate():
+		var first := INF
+		var target: WaveDirector.LiveEnemy
+		var boss_part := -1
+		var now := run.elapsed_time
+		var earlier := now - delta
+		if _terminal != null:
+			for part in previous_parts.size():
+				if not _terminal.exposed(part):
+					continue
+				var fraction: float = anchor.entry_fraction(previous_parts[part], _terminal.target_center(part), _terminal.target_radius(part), earlier, now)
+				if fraction >= 0 and fraction < first:
+					first = fraction
+					boss_part = part
+		for enemy in _waves.live_enemies:
+			if not _waves.can_damage(enemy) or (enemy.definition.behavior == EnemyDefinition.Behavior.SCREEN_GUARD and not enemy.plate_normal.is_zero_approx()):
+				continue
+			var fraction: float = anchor.entry_fraction(enemy.previous_position, enemy.position, enemy.radius, earlier, now)
+			if fraction >= 0 and fraction < first:
+				first = fraction
+				target = enemy
+				boss_part = -1
+		if boss_part >= 0:
+			_range.resolve_contact(_terminal, boss_part, AnchorLine.DAMAGE, false, false)
+		elif target != null:
+			_range.resolve_contact(target, -1, AnchorLine.DAMAGE, false, false)
+		if first < INF or now >= anchor.expires_at:
+			_anchors.erase(anchor)
 
 
 func _advance_discs(delta: float) -> void:
@@ -1295,6 +1337,8 @@ func _show_results() -> void:
 func _draw() -> void:
 	var visual: Dictionary = get_node("/root/LocalProfile").profile.settings
 	if run.lives > 0 and not _defeat_menu.visible:
+		for anchor in _anchors:
+			anchor.draw(self, run.elapsed_time, visual)
 		for pod in _pods:
 			var at := pod.position
 			draw_circle(at, 8, Color("#283344"))
