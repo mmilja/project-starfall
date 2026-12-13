@@ -78,6 +78,9 @@ func _ready() -> void:
 		_add_compare_selector(section, slot, gear[slot])
 	_inspect_module("primary", gear.primary)
 	var context := get_node("/root/LaunchContext")
+	var comparison: Dictionary = context.take_trial_comparison()
+	if not comparison.is_empty():
+		_inspect_module(comparison.slot, comparison.id)
 	$Content/Launch.pressed.connect(context.launch.bind(context.sector_id))
 	$Content/Back.text = "Back to sector select" if context.hangar_back == context.SELECTOR else "Return to drill"
 	$Content/Back.visible = context.hangar_back != context.TITLE
@@ -208,7 +211,9 @@ func _refresh() -> void:
 	var hint: String = "Owned" if owned else HINTS[preview_style]
 	var livery: String = preview_choices.get("livery", "")
 	var livery_locked := not LocalProfile.has_livery(profile, livery)
-	if livery_locked and livery == LocalProfile.BELT_LIVERY:
+	if livery_locked and livery in LocalProfile.TRIAL_LIVERIES:
+		hint += "  ·  Livery locked: bank %d distinct loadout trials (%d banked)." % [LocalProfile.TRIAL_LIVERIES[livery], profile.get("trial_records", {}).size()]
+	elif livery_locked and livery == LocalProfile.BELT_LIVERY:
 		hint += "  ·  Livery locked: bank a Derelict Belt victory."
 	elif livery_locked:
 		hint += "  ·  Livery locked: bank %d unique objectives (%d banked)." % [

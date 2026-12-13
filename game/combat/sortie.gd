@@ -167,6 +167,35 @@ var _trial_finished := false
 var _trial_marked_return := false
 var _trial_return_damage := false
 signal trial_curve_emitted(at: float, path: PackedVector2Array)
+var _trial_result_snapshot: Dictionary = {}
+var _trial_saved := false
+var _trial_contacts := 0
+var _trial_saves := 0
+var _trial_reflects := 0
+var _trial_crossing_reached := false
+var _trial_crossing_saved := false
+var _trial_crossing_hit := false
+var _trial_rule_picker: OptionButton
+var _trial_rule_apply: Button
+
+
+func trial_results() -> Dictionary:
+	return _trial_result_snapshot.duplicate(true)
+
+
+func _during_crossing() -> bool:
+	return _trial_snapshot.get("id") == Trials.COMPARISON and run.elapsed_time >= 28.0 and run.elapsed_time <= 31.8
+
+
+func _crossing_outcome() -> String:
+	if _trial_crossing_hit:
+		return "Took hit without crossing"
+	if _trial_crossing_saved:
+		return "Moved late and used shield"
+	if _trial_crossing_reached:
+		return "Reached the gap"
+	return "Crossing not reached"
+
 
 
 func trial_finished() -> bool:
@@ -412,15 +441,37 @@ func _ready() -> void:
 	_threats.dive_contact.connect(func(): run.try_take_hit(false, &"Enemy contact"))
 	%DefeatReturnButton.pressed.connect(func() -> void:
 		var context := get_node("/root/LaunchContext")
-		context.sector_id = sector_id
-		context.open_hangar(context.SELECTOR))
+		if not _trial_snapshot.is_empty():
+			context.open_trial_hangar(_trial_snapshot.id)
+		else:
+			context.sector_id = sector_id
+			context.open_hangar(context.SELECTOR))
 	%SectorSelect.pressed.connect(func() -> void:
 		get_tree().change_scene_to_file("res://ui/sector_select.tscn"))
 	%NextSector.pressed.connect(func() -> void:
 		var context := get_node("/root/LaunchContext")
 		context.sector_id = NEXT_SECTOR[sector_id].id
 		get_tree().change_scene_to_file(context.SELECTOR))
-	%SaveRetry.pressed.connect(_show_victory)
+	%SaveRetry.pressed.connect(func():
+		if _trial_snapshot.is_empty():
+			_show_victory()
+		else:
+			_show_trial_result())
+	if not _trial_snapshot.is_empty() and _trial_snapshot.id == Trials.COMPARISON:
+		var actions := %RetryButton.get_parent()
+		_trial_rule_picker = OptionButton.new()
+		_trial_rule_picker.name = "TrialRule"
+		for rule in Trials.SHIELD_RULES:
+			_trial_rule_picker.add_item(rule)
+		actions.add_child(_trial_rule_picker)
+		_trial_rule_apply = Button.new()
+		_trial_rule_apply.name = "SwitchRule"
+		_trial_rule_apply.text = "Try selected rule"
+		actions.add_child(_trial_rule_apply)
+		_trial_rule_apply.pressed.connect(func():
+			get_node("/root/LaunchContext").switch_trial_rule(trial_snapshot(), _trial_rule_picker.get_item_text(_trial_rule_picker.selected)))
+		_trial_rule_picker.hide()
+		_trial_rule_apply.hide()
 	_retry_button.pressed.connect(retry)
 	retry()
 
@@ -466,6 +517,20 @@ func retry() -> void:
 	_trial_finished = false
 	_trial_marked_return = false
 	_trial_return_damage = false
+	_trial_result_snapshot.clear()
+	_trial_saved = false
+	_trial_contacts = 0
+	_trial_saves = 0
+	_trial_reflects = 0
+	_trial_crossing_reached = false
+	_trial_crossing_saved = false
+	_trial_crossing_hit = false
+	if is_instance_valid(_trial_rule_picker):
+		_trial_rule_picker.hide()
+		_trial_rule_apply.hide()
+	_retry_button.show()
+	%DefeatReturnButton.show()
+	%SectorSelect.show()
 	if _terminal != null:
 		remove_child(_terminal)
 		_terminal.queue_free()
@@ -569,6 +634,8 @@ func _physics_process(delta: float) -> void:
 		_secondary_held = false
 	var bounds := field_rect.grow(WeaponRange.PICKUP_RADIUS)
 	var ship_position := to_local(_ship.global_position)
+	if _during_crossing() and run.elapsed_time <= 31.0 and ship_position.x > 420.0 + Vanguard.CONTACT_RADIUS:
+		_trial_crossing_reached = true
 	var muzzle := global_transform.affine_inverse() * _muzzle.global_transform
 	if _waves.terminal_scene() != null and _terminal == null and run.elapsed_time >= _waves._wave_started_at + TERMINAL_WARNING_SECONDS:
 		_terminal = _waves.terminal_scene().instantiate()
@@ -664,6 +731,7 @@ func _physics_process(delta: float) -> void:
 		_cannon.require_fresh_fire()
 		_ship.set_physics_process(false)
 		_ship.set_process_input(false)
+		_show_trial_result()
 	_previous_ship_position = ship_position
 	_show_damage_feedback()
 	_show_shield_feedback()
@@ -1161,6 +1229,8 @@ func _advance_bolts(delta: float, bounds: Rect2, ship_position: Vector2, sector_
 		var hit_radius := Vanguard.CONTACT_RADIUS + bolt.radius
 		var closest := Geometry2D.get_closest_point_to_segment(Vector2.ZERO, from, to)
 		if closest.length_squared() <= hit_radius * hit_radius:
+			if not _trial_snapshot.is_empty():
+				_trial_contacts += 1
 			_bolts.remove_at(index)
 			var cause := &"Curved shot" if bolt.curve != null else (&"Incoming shot" if bolt.shieldable else &"Unblockable shot")
 			run.try_take_hit(sector_cleared, cause)
@@ -1226,6 +1296,11 @@ var _clear_hint := {}
 
 
 func _life_feedback(cause: StringName, remaining: int) -> void:
+	if not _trial_snapshot.is_empty():
+		if cause not in [&"Curved shot", &"Incoming shot", &"Unblockable shot"]:
+			_trial_contacts += 1
+		if _during_crossing() and _ship.position.x <= 420.0 + Vanguard.CONTACT_RADIUS:
+			_trial_crossing_hit = true
 	_last_loss = String(cause) if not cause.is_empty() else "Contact"
 	_contact_kind = &"Life lost"
 	_contact_position = _ship.position
@@ -1237,6 +1312,13 @@ func _life_feedback(cause: StringName, remaining: int) -> void:
 
 
 func _shield_contact_feedback(kind: StringName, at: Vector2) -> void:
+	if not _trial_snapshot.is_empty():
+		_trial_contacts += 1
+		_trial_saves += 1
+		if kind == &"Reflected":
+			_trial_reflects += 1
+		if _during_crossing() and _ship.position.x <= 420.0 + Vanguard.CONTACT_RADIUS:
+			_trial_crossing_saved = true
 	if _contact_kind == &"Life lost" and run.elapsed_time < _contact_until:
 		return
 	_contact_kind = kind
@@ -1384,6 +1466,10 @@ func _show_shield_feedback() -> void:
 
 
 func _show_defeat() -> void:
+	if not _trial_snapshot.is_empty():
+		_trial_finished = true
+		_show_trial_result()
+		return
 	var attempt := _objective_status()
 	_openings.clear()
 	_objective_serial = -1
@@ -1392,6 +1478,52 @@ func _show_defeat() -> void:
 		_final_score.text += "\nLife lost: " + _last_loss
 	if not attempt.is_empty():
 		_final_score.text += "\nAttempt: " + attempt + " • unbanked"
+
+
+func _show_trial_result() -> void:
+	if _trial_snapshot.is_empty() or not _trial_finished or _trial_saved:
+		return
+	var store := get_node("/root/LocalProfile")
+	var id: String = _trial_snapshot.id
+	var internal := id == Trials.COMPARISON
+	if _trial_result_snapshot.is_empty():
+		_trial_result_snapshot = {"id": id, "field": _trial_snapshot.field, "category": _trial_snapshot.category,
+			"rule": _trial_snapshot.rule, "won": trial_won(), "score": run.score,
+			"seconds": run.elapsed_time, "lives": run.lives, "contacts": _trial_contacts,
+			"saves": _trial_saves, "reflects": _trial_reflects, "crossing": _crossing_outcome(),
+			"liveries": store.pending_trial_liveries(id) if trial_won() and not internal else []}
+		_show_results()
+	var result := _trial_result_snapshot
+	var saved: Error = OK
+	if result.won and not internal:
+		saved = store.bank_trial(id, result.field, result.category, result.score)
+	_trial_saved = saved == OK
+	%ResultTitle.text = "Trial complete" if result.won else "Trial goal missed"
+	_final_score.text = "%s · %s · %s\nScore %d · Lives %d\n%s" % [
+		Trials.TRIALS[id].name, result.category, result.field, result.score, result.lives, Trials.TRIALS[id].goal]
+	if internal:
+		_final_score.text += "\nRule: %s · %.2f s\nContacts %d · Shield saves %d · Reflects %d\n%s\nInternal comparison · not banked" % [
+			result.rule, result.seconds, result.contacts, result.saves, result.reflects, result.crossing]
+		%DefeatReturnButton.hide()
+		_trial_rule_picker.select(Trials.SHIELD_RULES.find(result.rule))
+		_trial_rule_picker.show()
+		_trial_rule_apply.show()
+	else:
+		var best: int = store.trial_best(id, result.field, result.category)
+		_final_score.text += "\nBest %s · %s" % [str(best) if best >= 0 else "—", "Banked" if result.won and _trial_saved else ("Save pending" if result.won else "Goal missed · not banked")]
+		for livery in result.liveries:
+			_final_score.text += "\n%s: %s" % ["Unlocked livery" if _trial_saved else "Pending livery", String(livery).capitalize()]
+		%DefeatReturnButton.text = "Compare in Hangar"
+	%NextSector.hide()
+	%SaveRetry.visible = not _trial_saved
+	_retry_button.text = "Retry same setup"
+	_retry_button.visible = _trial_saved
+	%DefeatReturnButton.visible = _trial_saved and not internal
+	%SectorSelect.visible = _trial_saved
+	if _trial_saved:
+		_retry_button.grab_focus()
+	else:
+		%SaveRetry.grab_focus()
 
 
 func _show_results() -> void:

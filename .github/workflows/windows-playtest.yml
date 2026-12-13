@@ -45,6 +45,7 @@ on:
       - 'tools/n05_public_belt_smoke.gd'
       - 'tools/o01_trial_snapshot_smoke.gd'
       - 'tools/o02_trials_smoke.gd'
+      - 'tools/o03_trial_results_smoke.gd'
       - 'tools/orbital_presentation_smoke.gd'
       - 'tools/dead_colony_smoke.gd'
       - 'tools/ambush_smoke.gd'
@@ -129,6 +130,7 @@ jobs:
           $env:STARFALL_N04_CAPTURES = Join-Path $env:RUNNER_TEMP "n04-anchor-captures"
           $env:STARFALL_N05_CAPTURES = Join-Path $env:RUNNER_TEMP "n05-belt-public-captures"
           $env:STARFALL_O02_CAPTURES = Join-Path $env:RUNNER_TEMP "o02-trial-captures"
+          $env:STARFALL_O03_CAPTURES = Join-Path $env:RUNNER_TEMP "o03-results-captures"
           $commit = git rev-parse HEAD
           python tools/check_windows_candidate.py "builds/ProjectStarfall-N05-$commit-Windows-x86_64.zip" $commit
           if ($LASTEXITCODE -ne 0) { throw "Exported candidate verification failed" }
@@ -209,6 +211,13 @@ jobs:
         with:
           name: O02-extracted-trials-${{ github.event.pull_request.head.sha || github.sha }}
           path: ${{ runner.temp }}/o02-trial-captures/*.png
+          if-no-files-found: error
+
+      - name: Upload exact-build trial Results and three shield rules
+        uses: actions/upload-artifact@v4
+        with:
+          name: O03-extracted-results-${{ github.event.pull_request.head.sha || github.sha }}
+          path: ${{ runner.temp }}/o03-results-captures/*.png
           if-no-files-found: error
 
       - name: Download pinned H05 acceptance candidate
