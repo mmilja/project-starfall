@@ -50,6 +50,7 @@ on:
       - 'tools/o04_public_trials_smoke.gd'
       - 'tools/orbital_presentation_smoke.gd'
       - 'tools/dead_colony_smoke.gd'
+      - 'tools/gf01_furnace_smoke.gd'
       - 'tools/ambush_smoke.gd'
       - 'tools/l01_objective_smoke.gd'
       - 'tools/l02_handoff_smoke.gd'
@@ -429,6 +430,13 @@ jobs:
           $env:APPDATA = Join-Path $env:RUNNER_TEMP 'd05-profile'
           & $env:GODOT_EDITOR --path game --audio-driver Dummy --fixed-fps 60 --script (Resolve-Path tools/dead_colony_smoke.gd).Path -- --capture
           if ($LASTEXITCODE -ne 0) { throw "Dead Colony fixture checks failed" }
+
+      - name: Compare live Furnace timing and escape
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'gf01-profile'
+          & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script (Resolve-Path tools/gf01_furnace_smoke.gd).Path
+          if ($LASTEXITCODE -ne 0) { throw "GF01 Furnace timing checks failed" }
 
       - name: Verify and render the E01 ambush fixture
         shell: pwsh

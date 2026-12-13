@@ -403,13 +403,13 @@ attack_at_seconds = 3.5
 [sub_resource type="Resource" id="Spawn_furnace_pass"]
 script = ExtResource("10_a6da7")
 id = &"furnace_pass"
-at_seconds = 24
+at_seconds = 20
 enemy_id = &"wraith"
 route_id = &"left_sweep"
 
 [sub_resource type="Resource" id="FurnaceRail"]
 script = ExtResource("rail")
-warning_at = 21.5
+warning_at = 17.5
 warning_seconds = 4
 active_seconds = 0.8
 left = 110
