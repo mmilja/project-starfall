@@ -116,10 +116,10 @@ func _sector_menu() -> void:
 			"Completed" if records.has(entry.id) else "Incomplete",
 			str(records[entry.id].best_score) if records.has(entry.id) else "—"]
 	options.add_child(briefing)
-	for route: Dictionary in [store.catalog.CRIMSON_REMIX, store.catalog.HIVE_REMIX, store.catalog.DEAD_COLONY_REMIX, store.catalog.HORIZON_REMIX]:
+	for route: Dictionary in [store.catalog.CRIMSON_REMIX, store.catalog.HIVE_REMIX, store.catalog.DEAD_COLONY_REMIX, store.catalog.HORIZON_REMIX, store.catalog.ORBITAL_REMIX, store.catalog.ARMADA_REMIX]:
 		if source == route.prerequisites[0]:
-			var phase_j: bool = route.id in [store.catalog.DEAD_COLONY_REMIX.id, store.catalog.HORIZON_REMIX.id]
-			if phase_j and not context.available(route.id):
+			var quick_charge_pair: bool = route.id in [store.catalog.CRIMSON_REMIX.id, store.catalog.HIVE_REMIX.id]
+			if not quick_charge_pair and not context.available(route.id):
 				briefing.text += "\nRemix opens with a banked original clear."
 				continue
 			var other: String = source if remix else route.id
@@ -128,7 +128,7 @@ func _sector_menu() -> void:
 				var reward: String = route.carrier
 				briefing.text += "\n%s • %s" % [
 						reward.capitalize(), "Owned" if reward in store.profile.owned_modules else "Carrier recovery"]
-				if not phase_j:
+				if quick_charge_pair:
 					briefing.text += "   |   Quick-Charge Cell • %s" % ("Owned" if "quick_charge_cell" in store.profile.owned_modules else "Clear both remixes")
 			else:
 				briefing.text += "\nRemix opens with a banked original clear."

@@ -12,7 +12,9 @@ import zipfile
 def verify(archive: Path, commit: str) -> None:
     pinned_h05 = commit == "08146507e894302f5eff68a4b84877039940b6fc"
     label = "H04" if pinned_h05 else ("J05" if archive.name.startswith("ProjectStarfall-J05-") else "I05")
-    phase_j = label == "J05"
+    if archive.name.startswith("ProjectStarfall-K05-"):
+        label = "K05"
+    phase_j = label in ("J05", "K05")
     driver = Path(__file__).with_name("access_smoke.gd").resolve()
     with tempfile.TemporaryDirectory() as folder, tempfile.TemporaryDirectory(
         prefix=f"Starfall-{label}-", dir=os.environ["APPDATA"]
@@ -124,6 +126,8 @@ def verify(archive: Path, commit: str) -> None:
                                   ("j04_appearance_smoke", []), ("j04_appearance_smoke", ["--reopen"])):
                 launch(script + "".join(flags), "--script", str(driver.with_name(script + ".gd")),
                        "--", *flags, scripted=True)
+        if label == "K05":
+            launch("six-remix-selector", "--script", str(driver.with_name("k02_remix_smoke.gd")), scripted=True)
         # Interrupt the primary after preserving the known remapped settings.
         shutil.copyfile(save, save.with_suffix(".save.bak"))
         save.write_bytes(b"bad")

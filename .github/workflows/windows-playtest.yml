@@ -8,6 +8,7 @@ on:
       - 'docs/prototype/Phase-*-run-sheet.md'
       - 'docs/prototype/H04/**'
       - 'docs/prototype/J05/**'
+      - 'docs/prototype/K05/**'
       - 'docs/prototype/I05/**'
       - 'docs/prototype/H05/**'
       - 'tools/campaign_smoke.gd'
@@ -95,9 +96,9 @@ jobs:
         shell: pwsh
         run: |
           $commit = git rev-parse HEAD
-          python tools/check_windows_candidate.py "builds/ProjectStarfall-J05-$commit-Windows-x86_64.zip" $commit
+          python tools/check_windows_candidate.py "builds/ProjectStarfall-K05-$commit-Windows-x86_64.zip" $commit
           if ($LASTEXITCODE -ne 0) { throw "Exported candidate verification failed" }
-          Get-Content "builds/ProjectStarfall-J05-$commit-Windows-x86_64.zip.sha256" >> $env:GITHUB_STEP_SUMMARY
+          Get-Content "builds/ProjectStarfall-K05-$commit-Windows-x86_64.zip.sha256" >> $env:GITHUB_STEP_SUMMARY
 
       - name: Download pinned H05 acceptance candidate
         if: github.head_ref == 'h05-candidate-handoff'
@@ -465,10 +466,10 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: ProjectStarfall-J05-${{ github.event.pull_request.head.sha || github.sha }}-Windows-x86_64
+          name: ProjectStarfall-K05-${{ github.event.pull_request.head.sha || github.sha }}-Windows-x86_64
           path: |
-            builds/ProjectStarfall-J05-${{ github.event.pull_request.head.sha || github.sha }}-Windows-x86_64.zip
-            builds/ProjectStarfall-J05-${{ github.event.pull_request.head.sha || github.sha }}-Windows-x86_64.zip.sha256
+            builds/ProjectStarfall-K05-${{ github.event.pull_request.head.sha || github.sha }}-Windows-x86_64.zip
+            builds/ProjectStarfall-K05-${{ github.event.pull_request.head.sha || github.sha }}-Windows-x86_64.zip.sha256
           if-no-files-found: error
 
       - name: Fly and capture internal Event Horizon on Windows
