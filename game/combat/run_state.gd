@@ -3,8 +3,16 @@ extends RefCounted
 signal lives_changed(remaining_lives: int)
 signal loadout_changed
 signal defeated
+signal core_damage_accepted(event: Dictionary)
 signal life_lost(cause: StringName, remaining_lives: int)
 signal pickup_applied(kind: int, before: Dictionary, after: Dictionary)
+
+enum Rules { LEGACY, CORE_V1 }
+enum TerminalTie { FATAL_CONTACT, CORE_DESTRUCTION }
+enum ContactSource { RAIL, BOSS, BOLT, TETHER, MINE, DIVE }
+
+const CORE_ENTRY_TIER := 3
+const CORE_GRACE_SECONDS := 0.55
 
 enum Pickup { WEAPON, SHIELD, MISSILE, SCORE }
 
@@ -20,6 +28,14 @@ const WAVE_CLEAR_POINTS := 250
 const SCORE_PICKUP_POINTS := 50
 const WEAPON_CAP_POINTS := SCORE_PICKUP_POINTS
 
+var _rules := Rules.LEGACY
+var _terminal_tie := TerminalTie.FATAL_CONTACT
+var _core_alive := true
+var _core_victory := false
+var _core_step := 0
+var _settled_step := -1
+var _core_contacts: Array[Dictionary] = []
+var _accepted_sources: Dictionary[StringName, bool] = {}
 var lives_lost := 0
 var lives := STARTING_LIVES
 var elapsed_time := 0.0
@@ -42,19 +58,86 @@ var _credited_enemies: Dictionary[int, bool] = {}
 var _credited_waves: Dictionary[int, bool] = {}
 
 
+## Opt-in supplied by the non-public fixture at the start of an attempt.
+func configure_rules(rule: Rules, tie := TerminalTie.FATAL_CONTACT) -> void:
+	_rules = rule
+	_terminal_tie = tie
+
+
+func uses_core_rules() -> bool:
+	return _rules == Rules.CORE_V1
+
+
+func is_alive() -> bool:
+	return _core_alive if uses_core_rules() else lives > 0
+
+
+func allows_terminal_victory(core_destroyed: bool) -> bool:
+	return core_destroyed and (not uses_core_rules() or _core_victory)
+
+
+func queue_core_contact(source: ContactSource, serial: int, id: StringName, cause: StringName, fraction := -1.0) -> void:
+	if not uses_core_rules() or not is_alive() or _core_victory or _settled_step == _core_step or id.is_empty() or _accepted_sources.has(id):
+		return
+	_core_contacts.append({"source": source, "serial": serial, "id": id, "cause": cause, "fraction": fraction})
+
+
+## Exact swept contacts can be ordered by entry fraction. Other detectors
+## use the enumerated source order, then stable source serial and identity.
+func settle_core_contacts(core_destroyed := false) -> void:
+	if not uses_core_rules() or not is_alive() or _core_victory or _settled_step == _core_step:
+		return
+	_settled_step = _core_step
+	if invulnerability_remaining == 0.0 and not _core_contacts.is_empty():
+		_core_contacts.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+			if a.fraction >= 0.0 and b.fraction >= 0.0 and a.fraction != b.fraction:
+				return a.fraction < b.fraction
+			if (a.fraction >= 0.0) != (b.fraction >= 0.0):
+				return a.fraction >= 0.0
+			if a.source != b.source:
+				return a.source < b.source
+			if a.serial != b.serial:
+				return a.serial < b.serial
+			return String(a.id) < String(b.id))
+		var event := _core_contacts[0].duplicate()
+		_accepted_sources[event.id] = true
+		var before := primary_tier
+		primary_tier = maxi(1, before - 1)
+		_core_alive = before > 1
+		_core_victory = core_destroyed and (_core_alive or _terminal_tie == TerminalTie.CORE_DESTRUCTION)
+		invulnerability_remaining = CORE_GRACE_SECONDS if _core_alive and not _core_victory else 0.0
+		if not _core_alive and not _core_victory:
+			pending_unlocks.clear()
+		event.merge({"step": _core_step, "before": before, "after": primary_tier, "fatal": not _core_alive})
+		event.make_read_only()
+		core_damage_accepted.emit(event)
+		loadout_changed.emit()
+		if not _core_alive and not _core_victory:
+			defeated.emit()
+	elif core_destroyed:
+		_core_victory = true
+	_core_contacts.clear()
+
+
 func reset() -> void:
 	lives_lost = 0
-	lives = STARTING_LIVES
+	lives = 0 if uses_core_rules() else STARTING_LIVES
+	_core_alive = true
+	_core_victory = false
+	_core_step = 0
+	_settled_step = -1
+	_core_contacts.clear()
+	_accepted_sources.clear()
 	elapsed_time = 0.0
 	invulnerability_remaining = 0.0
-	primary_tier = 1
+	primary_tier = mini(CORE_ENTRY_TIER, primary_tier_cap) if uses_core_rules() else 1
 	protected_floor = 1
 	_queued_floor = 1
 	_floor_credits.clear()
 	_tier_credits.clear()
 	_queued_tier_credits.clear()
 	missile_charges = missile_capacity
-	shield_energy = shield_capacity
+	shield_energy = 0.0 if uses_core_rules() else shield_capacity
 	score = 0
 	pending_unlocks.clear()
 	_credited_enemies.clear()
@@ -64,8 +147,11 @@ func reset() -> void:
 
 
 func advance(delta: float) -> void:
-	if lives == 0:
+	if not is_alive() or (uses_core_rules() and _core_victory):
 		return
+	if uses_core_rules():
+		_core_step += 1
+		_core_contacts.clear()
 	elapsed_time += delta
 	invulnerability_remaining = maxf(invulnerability_remaining - delta, 0.0)
 	if invulnerability_remaining < TIME_EPSILON:
@@ -73,7 +159,7 @@ func advance(delta: float) -> void:
 
 
 func try_take_hit(sector_cleared := false, cause := &"") -> bool:
-	if lives == 0 or invulnerability_remaining > 0.0:
+	if uses_core_rules() or lives == 0 or invulnerability_remaining > 0.0:
 		return false
 	lives_lost += 1
 	lives -= 1
@@ -134,7 +220,7 @@ func settle_protected_floor() -> Dictionary:
 
 
 func try_spend_missile() -> bool:
-	if lives == 0 or missile_charges == 0:
+	if not is_alive() or missile_charges == 0:
 		return false
 	missile_charges -= 1
 	loadout_changed.emit()
@@ -146,7 +232,7 @@ func pickup_values() -> Dictionary:
 
 
 func collect_pickup(kind: Pickup) -> void:
-	if lives == 0:
+	if not is_alive() or (uses_core_rules() and kind == Pickup.SHIELD):
 		return
 	var before := pickup_values()
 	match kind:
@@ -175,20 +261,20 @@ func set_shield_energy(energy: float) -> void:
 
 
 func record_enemy_kill(enemy_id: int) -> void:
-	if lives > 0 and not _credited_enemies.has(enemy_id):
+	if is_alive() and not _credited_enemies.has(enemy_id):
 		_credited_enemies[enemy_id] = true
 		score += ENEMY_KILL_POINTS
 		loadout_changed.emit()
 
 
 func record_wave_clear(wave_id: int, sector_cleared := false) -> void:
-	if (lives > 0 or sector_cleared) and not _credited_waves.has(wave_id):
+	if (is_alive() or allows_terminal_victory(sector_cleared)) and not _credited_waves.has(wave_id):
 		_credited_waves[wave_id] = true
 		score += WAVE_CLEAR_POINTS
 		loadout_changed.emit()
 
 
 func record_recovery(unlock_id: StringName, display_name: String, sector_cleared := false) -> void:
-	if (lives > 0 or sector_cleared) and not pending_unlocks.has(unlock_id):
+	if (is_alive() or allows_terminal_victory(sector_cleared)) and not pending_unlocks.has(unlock_id):
 		pending_unlocks[unlock_id] = display_name
 		loadout_changed.emit()

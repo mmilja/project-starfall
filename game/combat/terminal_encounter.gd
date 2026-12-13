@@ -85,7 +85,7 @@ func damage_part(target: int, damage: int) -> void:
 func resolve_step() -> void:
 	if outcome != Outcome.FIGHTING:
 		return
-	if core_destroyed():
+	if run.allows_terminal_victory(core_destroyed()):
 		final_hp = hp.duplicate()
 		final_hp.make_read_only()
 		for part: int in salvage_names():
@@ -93,7 +93,7 @@ func resolve_step() -> void:
 				survivors.append(part)
 		survivors.make_read_only()
 		outcome = Outcome.VICTORY if survivors.is_empty() else Outcome.OFFER
-	elif run.lives == 0:
+	elif not run.is_alive():
 		outcome = Outcome.DEFEAT
 	else:
 		return

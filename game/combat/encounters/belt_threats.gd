@@ -83,6 +83,14 @@ func contact(from: Vector2, to: Vector2, earlier: float, now: float, radius: flo
 	return false
 
 
+func contact_sources(from: Vector2, to: Vector2, earlier: float, now: float, radius: float) -> Array[StringName]:
+	var ids: Array[StringName] = []
+	for state in tethers:
+		if state.committed and state.event.contact(from, to, earlier - wave_started, now - wave_started, radius):
+			ids.append(state.event.id)
+	return ids
+
+
 func draw(canvas: CanvasItem, time: float, member: Callable, route_for: Callable, visual: Dictionary) -> void:
 	var age := time - wave_started
 	for state in tethers:
