@@ -69,9 +69,9 @@ func _draw() -> void:
 		return
 	if cycle == Cycle.AMBUSH and elapsed < LEAD + 0.4:
 		var exit := ambush_exit()
-		AmbushEvent.draw_exit(self, exit.y, true)
+		AmbushEvent.draw_exit(self, exit.y, true, field_rect)
 		var reveal := smoothstep(0.25, LEAD, elapsed)
-		var scout := Vector2(0, exit.y).lerp(exit, reveal)
+		var scout := Vector2(field_rect.position.x, exit.y).lerp(exit, reveal)
 		draw_texture_rect(preload("res://art/enemies/wraith.png"), Rect2(scout - Vector2(22, 22), Vector2(44, 44)), false)
 	if cycle == Cycle.CURVE and elapsed < LEAD:
 		draw_line(target_center(3), curve.position_at(0), Color("#ffe3a0"), 3)

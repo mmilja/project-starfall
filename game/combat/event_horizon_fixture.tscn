@@ -7,3 +7,4 @@
 encounter = ExtResource("2_fixture")
 sector_id = &"event_horizon"
 fixture_results = true
+preserve_curved_fixture = true

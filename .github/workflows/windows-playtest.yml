@@ -29,6 +29,7 @@ on:
       - 'tools/access_smoke.gd'
       - 'tools/m01_preferences_smoke.gd'
       - 'tools/m02_display_smoke.gd'
+      - 'tools/m03_field_smoke.gd'
       - 'tools/orbital_presentation_smoke.gd'
       - 'tools/dead_colony_smoke.gd'
       - 'tools/ambush_smoke.gd'
@@ -104,6 +105,7 @@ jobs:
         run: |
           $env:STARFALL_L04_CAPTURES = Join-Path $env:RUNNER_TEMP "l04-extracted-captures"
           $env:STARFALL_M01_CAPTURES = Join-Path $env:RUNNER_TEMP "m01-extracted-captures"
+          $env:STARFALL_M03_CAPTURES = Join-Path $env:RUNNER_TEMP "m03-field-captures"
           $commit = git rev-parse HEAD
           python tools/check_windows_candidate.py "builds/ProjectStarfall-L04-$commit-Windows-x86_64.zip" $commit
           if ($LASTEXITCODE -ne 0) { throw "Exported candidate verification failed" }
@@ -121,6 +123,13 @@ jobs:
         with:
           name: M01-extracted-options-${{ github.event.pull_request.head.sha || github.sha }}
           path: ${{ runner.temp }}/m01-extracted-captures/*.png
+          if-no-files-found: error
+
+      - name: Upload exact-build field geometry captures
+        uses: actions/upload-artifact@v4
+        with:
+          name: M03-extracted-field-${{ github.event.pull_request.head.sha || github.sha }}
+          path: ${{ runner.temp }}/m03-field-captures/*.png
           if-no-files-found: error
 
       - name: Download pinned H05 acceptance candidate

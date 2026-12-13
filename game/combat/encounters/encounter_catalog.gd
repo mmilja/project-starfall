@@ -1,8 +1,8 @@
 extends RefCounted
 
 const Modules := preload("res://profile/module_catalog.gd")
+const CombatField := preload("res://combat/combat_field.gd")
 const Vanguard = preload("res://prototype/vanguard.gd")
-const Arena = preload("res://prototype/arena.gd")
 const Encounter = preload("res://combat/encounters/combat_encounter.gd")
 const Enemy = preload("res://combat/encounters/enemy_definition.gd")
 const Route = preload("res://combat/encounters/flight_route.gd")
@@ -17,9 +17,11 @@ var enemies: Dictionary[StringName, Resource]
 var routes: Dictionary[StringName, Resource]
 var rewards: Dictionary[StringName, Resource]
 var clears: Dictionary[StringName, Resource]
+var _field: Rect2
 
 
-func _init(encounter: Encounter) -> void:
+func _init(encounter: Encounter, field: Rect2 = CombatField.CLASSIC) -> void:
+	_field = field
 	if encounter == null:
 		errors.append("An encounter resource is required.")
 		return
@@ -61,7 +63,7 @@ func _init(encounter: Encounter) -> void:
 		if drop == null:
 			errors.append("A timed drop is missing its resource.")
 			continue
-		if not _valid_time(drop.at_seconds) or not drop.position.is_finite():
+		if not _valid_time(drop.at_seconds) or not drop.position.is_finite() or not _field.has_point(drop.position):
 			errors.append("Timed drop '%s' has invalid time or position." % drop.reward_id)
 		if not rewards.has(drop.reward_id):
 			errors.append("Timed drop references unknown reward '%s'." % drop.reward_id)
@@ -98,7 +100,7 @@ func _validate_route(route: Route) -> void:
 func _validate_wave(wave: Wave) -> void:
 	if not wave.clear_reward_id.is_empty():
 		var reward := rewards.get(wave.clear_reward_id) as Reward
-		if reward == null or not reward.unlock_id.is_empty() or not wave.clear_reward_position.is_finite():
+		if reward == null or not reward.unlock_id.is_empty() or not wave.clear_reward_position.is_finite() or not _field.has_point(wave.clear_reward_position):
 			errors.append("Wave '%s' needs a valid clear pickup and position." % wave.id)
 	var last_drop_time := 0.0
 	for drop in wave.drops:
@@ -106,7 +108,7 @@ func _validate_wave(wave: Wave) -> void:
 			errors.append("Wave '%s' has a missing pickup." % wave.id)
 			continue
 		var reward := rewards.get(drop.reward_id) as Reward
-		if reward == null or not reward.unlock_id.is_empty() or not _valid_time(drop.at_seconds) or drop.at_seconds < last_drop_time or not Rect2(Vector2.ZERO, Arena.FIELD_SIZE).has_point(drop.position):
+		if reward == null or not reward.unlock_id.is_empty() or not _valid_time(drop.at_seconds) or drop.at_seconds < last_drop_time or not _field.has_point(drop.position):
 			errors.append("Wave '%s' needs ordered pickups inside the field." % wave.id)
 		last_drop_time = drop.at_seconds
 	var previous_end := 0.0
@@ -117,9 +119,9 @@ func _validate_wave(wave: Wave) -> void:
 		if not _valid_time(rail.warning_at) or not _valid_time(rail.warning_seconds) or rail.warning_seconds <= 0.0 or not _valid_time(rail.active_seconds) or rail.active_seconds <= 0.0 or rail.warning_at < previous_end:
 			errors.append("Wave '%s' needs ordered, separate rail intervals with positive durations." % wave.id)
 		previous_end = rail.ends_at()
-		if not is_finite(rail.left) or not is_finite(rail.right) or rail.left < 0 or rail.right > Arena.FIELD_SIZE.x or rail.right <= rail.left:
+		if not is_finite(rail.left) or not is_finite(rail.right) or rail.left < _field.position.x or rail.right > _field.end.x or rail.right <= rail.left:
 			errors.append("Wave '%s' has an invalid rail lane." % wave.id)
-		if not is_finite(rail.escape_x) or rail.escape_x < Arena.LEFT_MARKER.x or rail.escape_x > Arena.RIGHT_MARKER.x or (rail.escape_x >= rail.left - Vanguard.CONTACT_RADIUS and rail.escape_x <= rail.right + Vanguard.CONTACT_RADIUS):
+		if not is_finite(rail.escape_x) or rail.escape_x < _field.position.x + CombatField.EDGE_INSET or rail.escape_x > _field.end.x - CombatField.EDGE_INSET or (rail.escape_x >= rail.left - Vanguard.CONTACT_RADIUS and rail.escape_x <= rail.right + Vanguard.CONTACT_RADIUS):
 			errors.append("Wave '%s' needs a reachable escape outside the rail." % wave.id)
 	var spawns := _index(wave.spawns, "Spawn in '%s'" % wave.id)
 	var last_launch := 0.0
@@ -180,7 +182,7 @@ func _validate_wave(wave: Wave) -> void:
 			continue
 		if route.exits_on_completion:
 			errors.append("Required carrier '%s' cannot use an exiting route." % carrier_id)
-		elif not Rect2(Vector2.ZERO, Arena.FIELD_SIZE).has_point(route.points[-1]):
+		elif not _field.has_point(route.points[-1]):
 			errors.append("Required carrier '%s' needs to finish inside the playfield." % carrier_id)
 
 
@@ -210,7 +212,7 @@ func _validate_behavior(spawn: Spawn, behavior: Enemy.Behavior, spawns: Dictiona
 			if not _valid_time(spawn.attack_at_seconds) or spawn.attack_at_seconds < 0.6 or not is_finite(spawn.repair_fraction) or spawn.repair_fraction <= 0 or spawn.repair_fraction > 0.2 or not is_finite(spawn.repair_range) or spawn.repair_range <= 0:
 				errors.append("Invalid repair parameters for '%s'." % spawn.id)
 		Enemy.Behavior.MINE_LAYER:
-			if not _valid_time(spawn.attack_at_seconds) or spawn.attack_at_seconds < 0.6 or not _valid_time(spawn.mine_fuse) or spawn.mine_fuse <= 0 or not _valid_time(spawn.mine_duration) or spawn.mine_duration <= 0 or not _valid_time(spawn.mine_width) or spawn.mine_width <= 0 or spawn.mine_width >= Arena.FIELD_SIZE.x:
+			if not _valid_time(spawn.attack_at_seconds) or spawn.attack_at_seconds < 0.6 or not _valid_time(spawn.mine_fuse) or spawn.mine_fuse <= 0 or not _valid_time(spawn.mine_duration) or spawn.mine_duration <= 0 or not _valid_time(spawn.mine_width) or spawn.mine_width <= 0 or spawn.mine_width >= _field.size.x:
 				errors.append("Invalid mine timing or width for '%s'." % spawn.id)
 		Enemy.Behavior.BROADSIDE:
 			if not _valid_time(spawn.attack_at_seconds) or spawn.attack_at_seconds < 0.6 or spawn.broadside_lanes.size() < 2:

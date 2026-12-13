@@ -7,6 +7,7 @@
 [node name="HiveFixture" instance=ExtResource("sortie")]
 encounter = ExtResource("nebula")
 fixture_results = true
+preserve_curved_fixture = true
 
 [node name="Comb" type="Sprite2D" parent="."]
 z_index = -1

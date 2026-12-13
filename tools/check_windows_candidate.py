@@ -169,6 +169,19 @@ def verify(archive: Path, commit: str) -> None:
                        scripted=True, native=True, timeout_seconds=110)
                 launch("display-relaunch", "--resolution", "540x720", "--script", display_pilot,
                        "--", "--reopen", scripted=True, native=True)
+            # M03 adds the live Flat/centered-field contract. Older exact
+            # named/intermediate L04 builds intentionally retain Shallow.
+            if commit not in ("232513aefea78fbe0d31e399c8f9fc50d604fb24",
+                              "1e03ce9b2d6e88ed14586fb846d28e3bc4a25c10",
+                              "21d04ff5dddde3dd4426fbfb4d6dbfcedebd389e"):
+                field_pilot = str(driver.with_name("m03_field_smoke.gd"))
+                launch("flat-and-wide-field", "--script", field_pilot, "--", "--capture",
+                       scripted=True, native=True)
+                if os.environ.get("STARFALL_M03_CAPTURES"):
+                    captures = Path(os.environ["STARFALL_M03_CAPTURES"])
+                    captures.mkdir(parents=True, exist_ok=True)
+                    for name in ("m03-field-classic.png", "m03-field-wide.png"):
+                        shutil.copyfile(profile / name, captures / name)
             if os.environ.get("STARFALL_L04_CAPTURES"):
                 captures = Path(os.environ["STARFALL_L04_CAPTURES"])
                 captures.mkdir(parents=True, exist_ok=True)

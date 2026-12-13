@@ -68,6 +68,7 @@ func _focus_lost() -> void:
 func _pause() -> void:
 	if not _can_pause():
 		return
+	get_parent()._ship.clear_mouse_target()
 	get_tree().paused = true
 	panel.show()
 	opener.hide()
@@ -75,6 +76,7 @@ func _pause() -> void:
 
 
 func _resume() -> void:
+	get_parent()._ship.clear_mouse_target()
 	panel.hide()
 	get_tree().paused = false
 	get_parent()._cannon.require_fresh_fire()

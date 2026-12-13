@@ -1,6 +1,7 @@
 extends RefCounted
 
 const EncounterCatalog = preload("res://combat/encounters/encounter_catalog.gd")
+const CombatField := preload("res://combat/combat_field.gd")
 const Encounter = preload("res://combat/encounters/combat_encounter.gd")
 const Enemy = preload("res://combat/encounters/enemy_definition.gd")
 const Route = preload("res://combat/encounters/flight_route.gd")
@@ -188,9 +189,9 @@ func resolve_controllers() -> void:
 
 
 
-func _init(encounter: Encounter) -> void:
+func _init(encounter: Encounter, field: Rect2 = CombatField.CLASSIC) -> void:
 	_encounter = encounter
-	_catalog = EncounterCatalog.new(encounter)
+	_catalog = EncounterCatalog.new(encounter, field)
 	validation_errors = _catalog.errors
 	if validation_errors.is_empty():
 		_timed_drops = encounter.timed_drops.duplicate()

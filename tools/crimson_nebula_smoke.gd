@@ -17,7 +17,7 @@ func steer(ship: Node2D, target: float, mouse: bool) -> void:
 	if mouse:
 		var event := InputEventMouseMotion.new()
 		event.screen_relative = Vector2(1, 0)
-		event.position = Vector2(target, ship.position.y)
+		event.position = ship.get_parent().get_global_transform_with_canvas() * Vector2(target, ship.position.y)
 		ship._input(event)
 	else:
 		Input.action_release("steer_left")
@@ -28,9 +28,11 @@ func steer(ship: Node2D, target: float, mouse: bool) -> void:
 
 func firing_x(ship: Node2D, target: Vector2) -> float:
 	var best := INF
-	var aim := 360.0
-	for x in range(72, 649):
-		var path = ship._flight_path
+	var path = ship._flight_path
+	var aim: float = path.position_at_distance(0.0).x
+	var left := ceili(path.position_at_distance(-path.half_length).x)
+	var right := floori(path.position_at_distance(path.half_length).x)
+	for x in range(left, right + 1):
 		var origin: Vector2 = path.position_at_distance(path.distance_at_x(x))
 		var forward: Vector2 = path.upward_normal_at_x(x)
 		var miss := absf(forward.cross(target - origin))

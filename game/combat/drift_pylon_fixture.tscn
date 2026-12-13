@@ -6,3 +6,4 @@
 [node name="DriftPylonFixture" instance=ExtResource("1_sortie")]
 encounter = ExtResource("2_fixture")
 fixture_results = true
+preserve_curved_fixture = true

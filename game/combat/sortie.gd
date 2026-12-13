@@ -3,6 +3,7 @@ extends Node2D
 # Provisional Engine Accelerator tuning for combat playtests.
 const ACCELERATOR_MULTIPLIER := 1.25
 const Vanguard = preload("res://prototype/vanguard.gd")
+const CombatField := preload("res://combat/combat_field.gd")
 const PulseCannon = preload("res://shared/pulse_cannon.gd")
 const ProjectileStream = preload("res://shared/projectile_stream.gd")
 const RunState = preload("res://combat/run_state.gd")
@@ -145,9 +146,15 @@ func completed_objective() -> String:
 
 
 var sector_id := SectorCatalog.DEFAULT_ID
+# Default is public Classic. Only an internal M03 fixture may select Wide;
+# M04 owns verified public field selection and immutable launch snapshot.
+@export var field_rect := CombatField.CLASSIC
+var _old_canvas_size := Vector2i.ZERO
+var _field_camera: Camera2D
 @export var fixture_results := false
 @export var encounter: Encounter = SectorCatalog.ORBITAL.encounter
 @export var fixture_hazards := false
+@export var preserve_curved_fixture := false
 
 @onready var _ship: Vanguard = %Vanguard
 @onready var _muzzle: Marker2D = %Vanguard/Muzzle
@@ -252,6 +259,7 @@ var _contact_indicator := ContactIndicator.new()
 
 
 func _ready() -> void:
+	_frame_field()
 	_module_audio.bus = &"Effects"
 	_module_audio.volume_db = -8
 	add_child(_module_audio)
@@ -272,6 +280,9 @@ func _ready() -> void:
 		fog.texture = preload("res://art/hive/comb.svg") if sector_id in [SectorCatalog.HIVE.id, SectorCatalog.HIVE_REMIX.id] else preload("res://art/crimson_nebula/fog.svg")
 		fog.centered = false
 		fog.z_index = -1
+		if field_rect != CombatField.CLASSIC:
+			fog.position = field_rect.position
+			fog.scale.x *= field_rect.size.x / CombatField.CLASSIC.size.x
 		add_child(fog)
 	if sector_id in [SectorCatalog.HORIZON.id, SectorCatalog.HORIZON_REMIX.id]:
 		$Backdrop/Planet.texture = preload("res://art/event_horizon/field.svg")
@@ -280,7 +291,7 @@ func _ready() -> void:
 		$Backdrop/Planet.texture = preload("res://art/final_armada/fleet.svg")
 		$Backdrop/Planet.modulate = Color.WHITE
 	$Music.play()
-	_waves = WaveDirector.new(encounter)
+	_waves = WaveDirector.new(encounter, field_rect)
 	_waves.objective_fact.connect(_record_objective)
 	_waves.curve_launched.connect(_launch_curve)
 	_range = WeaponRange.new(run, _waves)
@@ -338,6 +349,31 @@ func _ready() -> void:
 	retry()
 
 
+# Both presets share the original world center and authored threat coordinates.
+# Wider viewport frames the added space without rescaling projectile geometry.
+func _frame_field() -> void:
+	if field_rect not in [CombatField.CLASSIC, CombatField.WIDE]:
+		field_rect = CombatField.CLASSIC
+	if field_rect == CombatField.CLASSIC:
+		return
+	var window := get_window()
+	_old_canvas_size = window.content_scale_size
+	window.content_scale_size = Vector2i(field_rect.size)
+	_field_camera = Camera2D.new()
+	_field_camera.position = field_rect.get_center()
+	add_child(_field_camera)
+	_field_camera.make_current()
+	_field_camera.force_update_scroll()
+	$Backdrop/Planet.position = field_rect.position
+	$Backdrop/Planet.size = field_rect.size
+
+
+func _exit_tree() -> void:
+	if _old_canvas_size != Vector2i.ZERO:
+		get_window().content_scale_size = _old_canvas_size
+		get_viewport().canvas_transform = Transform2D.IDENTITY
+
+
 func retry() -> void:
 	if %SaveRetry.visible:
 		return
@@ -371,7 +407,10 @@ func retry() -> void:
 	_secondary_held = Input.is_action_pressed(SECONDARY_FIRE)
 	_next_burst_at = FIRST_BURST_TIME
 	_heavy_launched = false
-	_ship.prepare_trial(_ship.flight_profile)
+	if preserve_curved_fixture:
+		_ship.prepare_trial(_ship.flight_profile)
+	else:
+		_ship.prepare_sortie(field_rect)
 	_ship.reset_to_center()
 	_ship.set_physics_process(true)
 	_ship.set_process_input(true)
@@ -432,11 +471,12 @@ func _physics_process(delta: float) -> void:
 	_waves.advance(run.elapsed_time)
 	if not Input.is_action_pressed(SECONDARY_FIRE):
 		_secondary_held = false
-	var bounds := get_viewport_rect().grow(WeaponRange.PICKUP_RADIUS)
+	var bounds := field_rect.grow(WeaponRange.PICKUP_RADIUS)
 	var ship_position := to_local(_ship.global_position)
 	var muzzle := global_transform.affine_inverse() * _muzzle.global_transform
 	if _waves.terminal_scene() != null and _terminal == null and run.elapsed_time >= _waves._wave_started_at + TERMINAL_WARNING_SECONDS:
 		_terminal = _waves.terminal_scene().instantiate()
+		_terminal.field_rect = field_rect
 		_terminal.bolt_launched.connect(_launch_terminal_bolt)
 		_terminal.curve_launched.connect(_launch_curve)
 		_terminal.ship = _ship
@@ -1069,7 +1109,7 @@ func _draw() -> void:
 						draw_line(center + Vector2(26 * side, y), center + Vector2(32 * side, y - 5), Color.WHEAT, 3)
 		var rail := _waves.current_rail()
 		if rail != null:
-			rail.draw(self, get_viewport_rect().end.y, _waves.rail_active(rail))
+			rail.draw(self, field_rect.end.y, _waves.rail_active(rail))
 			if sector_id in [SectorCatalog.HORIZON.id, SectorCatalog.HORIZON_REMIX.id]:
 				draw_texture(preload("res://art/event_horizon/gap.svg"), Vector2(rail.escape_x - 30, 794))
 	if _waves != null and run.lives > 0 and _waves.warning_curve != null:
@@ -1077,14 +1117,14 @@ func _draw() -> void:
 	if run.lives > 0 and fixture_hazards and run.elapsed_time >= _next_burst_at - WARNING_SECONDS:
 		var width: float = 2.0 * (BOLT_X_OFFSETS.back() + BOLT_RADIUS)
 		var lane := Rect2(BURST_ORIGIN.x - width * 0.5, BURST_ORIGIN.y,
-				width, get_viewport_rect().size.y - BURST_ORIGIN.y)
+				width, field_rect.size.y - BURST_ORIGIN.y)
 		draw_rect(lane, Color(BOLT_COLOR, 0.16))
 		draw_rect(lane.grow(-1.0), BOLT_COLOR, false, 2.0)
 	if run.lives > 0 and fixture_hazards and not _heavy_launched and run.elapsed_time >= HEAVY_LAUNCH_TIME - HEAVY_WARNING_SECONDS:
-		_threats.draw_heavy_warning(self, HEAVY_ORIGIN, get_viewport_rect().end.y)
+		_threats.draw_heavy_warning(self, HEAVY_ORIGIN, field_rect.end.y)
 	var draw_threats := run.lives > 0 and not fixture_hazards
 	if draw_threats and not _waves.has_ambushes():
-		_threats.draw(self, _waves.live_enemies, run.elapsed_time, get_viewport_rect().end.y)
+		_threats.draw(self, _waves.live_enemies, run.elapsed_time, field_rect.end.y, field_rect.position.x, field_rect.end.x)
 	var shield_mode := _shield.mode()
 	if shield_mode != ActiveShield.Mode.OFF:
 		var color := REFLECT_COLOR if shield_mode == ActiveShield.Mode.REFLECT else SHIELD_COLOR
@@ -1094,7 +1134,7 @@ func _draw() -> void:
 	_range.draw(self)
 	if draw_threats and _waves.has_ambushes():
 		_draw_ambush_fog()
-		_threats.draw(self, _waves.live_enemies, run.elapsed_time, get_viewport_rect().end.y)
+		_threats.draw(self, _waves.live_enemies, run.elapsed_time, field_rect.end.y, field_rect.position.x, field_rect.end.x)
 		_draw_ambush_markers()
 	if _beam_visible:
 		var ramp := _beam_time / BEAM_RAMP_SECONDS
@@ -1128,7 +1168,7 @@ func _draw() -> void:
 
 
 func _draw_specials() -> void:
-	var bottom := get_viewport_rect().end.y
+	var bottom := field_rect.end.y
 	for enemy in _waves.live_enemies:
 		var lead := enemy.next_attack_at - run.elapsed_time
 		if enemy.spent or lead < 0 or lead > WaveDirector.SPECIAL_WARNING:
@@ -1178,4 +1218,4 @@ func _draw_ambush_markers() -> void:
 		if enemy.ambush == null or enemy.visibility >= 1.0:
 			continue
 		var left := enemy.ambush.side == AmbushEvent.Side.LEFT
-		AmbushEvent.draw_exit(self, enemy.position.y, left)
+		AmbushEvent.draw_exit(self, enemy.position.y, left, field_rect)

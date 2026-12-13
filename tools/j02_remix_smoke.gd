@@ -147,10 +147,38 @@ func verify() -> void:
 	quit(int(failures > 0))
 
 
+func dodge_aim(scene: Node, desired: float) -> float:
+	var ship: Vector2 = scene._ship.position
+	var lanes: Array[float] = []
+	for bolt in scene._bolts:
+		if bolt.position.y > ship.y - 180 and bolt.position.y < ship.y + 24:
+			if bolt.curve != null:
+				var at: Vector2 = bolt.curve.position_at(minf(bolt.age + 0.2, 1.5))
+				lanes.append(at.x)
+			else:
+				lanes.append(bolt.position.x)
+	if lanes.is_empty():
+		return desired
+	var best := INF
+	var answer := desired
+	for x in [desired, ship.x, ship.x - 75, ship.x + 75, desired - 75, desired + 75, 72.0, 648.0]:
+		var candidate: float = clampf(x, 72, 648)
+		var clear := true
+		for lane in lanes:
+			if absf(candidate - lane) < 42 or ((ship.x - lane) * (candidate - lane) < 0 and absf(ship.x - lane) > 42):
+				clear = false
+				break
+		if clear and absf(candidate - desired) < best:
+			best = absf(candidate - desired)
+			answer = candidate
+	return answer
+
+
 func fly(scene: Node, mouse: bool, alternate: bool, dc: bool) -> Dictionary:
 	scene.set_physics_process(false)
 	scene._ship.set_physics_process(false)
 	var w = scene._waves
+	var flat: bool = scene._ship.flight_profile == preload("res://prototype/flight_path.gd").Profile.FLAT
 	var log := {}
 	var aims := {}
 	var resolved := func(owner, attack, committed, at):
@@ -184,7 +212,10 @@ func fly(scene: Node, mouse: bool, alternate: bool, dc: bool) -> Dictionary:
 			var salvage := 2 if dc else 1
 			if mouse and alternate and boss.hp[salvage] > 0:
 				part = salvage
-			target = boss.target_center(part)
+			if not flat or boss.exposed(part):
+				target = boss.target_center(part)
+			else:
+				aim = 640
 		elif dc and i == 0 and alternate:
 			aim = 360 if age < 3 else 216
 			var rail = w.current_rail()
@@ -230,6 +261,13 @@ func fly(scene: Node, mouse: bool, alternate: bool, dc: bool) -> Dictionary:
 			if item.kind == scene.run.Pickup.SCORE and (i != 2 or age < 2.7):
 				target = Vector2.ZERO
 				aim = 540.0 if mouse else item.position.x + 20.0
+		# Flat aim enters the target's lane; leave approaching projectiles
+		# before contact outside the matched featured response.
+		if flat and (i != featured or boss != null):
+			var safe := dodge_aim(scene, aim)
+			if not is_equal_approx(safe, aim):
+				target = Vector2.ZERO
+				aim = safe
 		if target != Vector2.ZERO and absf(scene._ship.position.x - aim) < 7:
 			Input.action_press("primary_fire")
 		else:
