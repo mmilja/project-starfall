@@ -272,6 +272,20 @@ def verify(archive: Path, commit: str) -> None:
                     for cue in ("debris", "jammer", "overlap"):
                         name = f"n02-{cue}-{field}.png"
                         shutil.copyfile(profile / name, captures / name)
+        if label == "M06" and commit not in ("ce4e2185c815703ef332d8c00f32ac734eb1370e",
+                                                "4d312429c3c0753b9bb2c55ced47dc450910e830",
+                                                "495a059b811e0647f55af69c1914ecae4e1419c6",
+                                                "bff39d094f30d287a9d6a105d312aa23ca793427"):
+            launch("n03-breaker-rig", "--resolution", "540x720", "--script",
+                   str(driver.with_name("n03_breaker_rig_smoke.gd")), "--", "--capture",
+                   scripted=True, native=True, timeout_seconds=180)
+            if os.environ.get("STARFALL_N03_CAPTURES"):
+                captures = Path(os.environ["STARFALL_N03_CAPTURES"])
+                captures.mkdir(parents=True, exist_ok=True)
+                for field in ("classic", "wide"):
+                    for cue in ("warning", "sweep", "open"):
+                        name = f"n03-{cue}-{field}.png"
+                        shutil.copyfile(profile / name, captures / name)
         # Interrupt the primary after preserving the known remapped settings.
         shutil.copyfile(save, save.with_suffix(".save.bak"))
         save.write_bytes(b"bad")
