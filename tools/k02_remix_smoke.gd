@@ -12,15 +12,23 @@ func verify() -> void:
 	root.size = Vector2i(720, 960)
 	var store := root.get_node("LocalProfile")
 	var ctx := root.get_node("LaunchContext")
-	store.save_path = "user://k02-remixes.save"
-	store.profile = store.fresh_profile()
+	var chain := "--l04-chain" in OS.get_cmdline_user_args()
+	store.save_path = "user://i02-remix-test.save" if chain else "user://k02-remixes.save"
 	var empty: Dictionary[StringName, String] = {}
-	await verify_selector(store, ctx, empty)
-	store.profile = store.fresh_profile()
+	if chain:
+		check(store.load_profile() == OK and store.profile.completed_objectives.size() == 4 and store.profile.remix_records.size() == 4, "Open actual Phase I/J chain")
+		check(store.profile.sector_records.size() == 6 and store.resolved_equipment(store.profile) == store.STARTERS, "All originals and starter gear")
+	else:
+		store.profile = store.fresh_profile()
+		await verify_selector(store, ctx, empty)
+		store.profile = store.fresh_profile()
+	var chain_start: Dictionary = store.profile.duplicate(true)
 	for original: String in ["orbital_defense", "final_armada"]:
 		var id := original + "_remix"
-		check(not ctx.available(id), "Fresh profile gates " + id)
-		if "--migrated" in OS.get_cmdline_user_args() and original == "orbital_defense":
+		check(ctx.available(id) == chain, "Banked original gates " + id)
+		if chain:
+			pass # The earlier migrated profile already cleared originals.
+		elif "--migrated" in OS.get_cmdline_user_args() and original == "orbital_defense":
 			var legacy: Dictionary = store.profile.duplicate(true)
 			legacy.version = 2
 			for key in ["completed_objectives", "preset_slots", "remix_records", "appearance_choices"]:
@@ -57,17 +65,26 @@ func verify() -> void:
 					return
 				var save_path: String = store.save_path
 				var carrier: String = store.catalog.sectors[id].carrier
-				var fail_bank: bool = not mouse and attempt == 0
+				var prior: Dictionary = store.profile.duplicate(true)
+				# Fail each final-remix write until the sixth actual goal is banked.
+				# This avoids assuming which flight gets the first qualifying hit pair.
+				var threshold_pending: bool = chain and original == "final_armada" and prior.completed_objectives.size() == 5
+				var fail_bank: bool = (not mouse and attempt == 0) or threshold_pending
 				if fail_bank:
 					store.save_path += "/missing"
 				var entry := await fly(scene, mouse, trial, original == "final_armada", late_interrupt)
 				if original == "orbital_defense" or trial == 2:
 					check(scene.completed_objective() == (objective if original == "final_armada" or trial == 0 else ""), "Matched wave-three objective")
 				if fail_bank:
-					check(scene.get_node("%SaveRetry").visible and carrier not in store.profile.owned_modules, "Failed bank keeps marked recovery pending")
+					check(scene.get_node("%SaveRetry").visible and store.profile == prior, "Failed bank keeps exact prior profile")
+					check((carrier in store.profile.owned_modules) == (carrier in prior.owned_modules), "No extra carrier recovery")
+					if threshold_pending and scene.completed_objective() == objective:
+						check(not store.has_livery(store.profile, "mastery_sixfold") and "Pending livery: Mastery Sixfold" in scene._final_score.text, "Sixth objective and livery pending together")
 					store.save_path = save_path
 					scene.get_node("%SaveRetry").pressed.emit()
 				check(store.profile.owned_modules.count(carrier) == 1, "Exactly one marked recovery")
+				if threshold_pending and scene.completed_objective() == objective:
+					check(store.has_livery(store.profile, "mastery_sixfold") and "Unlocked livery: Mastery Sixfold" in scene._final_score.text, "Sixth actual goal unlocks Sixfold after bank")
 				if original == "orbital_defense" and late_interrupt:
 					check(store.profile.owned_modules.count("warden_missile_rack") == 1, "Spared Warden missile rack banked once")
 				if attempt == 0:
@@ -85,6 +102,12 @@ func verify() -> void:
 				for score: int in [best, best - 1]:
 					check(store.bank_victory(id, empty, score) == OK, "Duplicate/lower replay")
 				check(store.load_profile() == OK and store.profile.sector_records == originals and store.profile.remix_records[id].best_score == best, "Independent durable best")
+	if chain:
+		check(store.profile.sector_records == chain_start.sector_records and store.profile.remix_records.size() == 6 and store.profile.completed_objectives.size() == 6, "Six independent actual objective records")
+		for id in chain_start.remix_records:
+			check(store.profile.remix_records[id] == chain_start.remix_records[id], "Earlier remix best unchanged " + id)
+		check(store.profile.preset_slots == chain_start.preset_slots, "Earlier preset unchanged")
+		check(store.has_livery(store.profile, "mastery_triad") and store.has_livery(store.profile, "mastery_sixfold"), "Both actual threshold liveries available")
 	current_scene.queue_free()
 	await process_frame
 	var drain_until := Time.get_ticks_msec() + 400

@@ -100,6 +100,9 @@ func verify() -> void:
 		await render_mastery(store)
 	current_scene.queue_free()
 	await process_frame
+	var drain_until := Time.get_ticks_msec() + 400
+	while Time.get_ticks_msec() < drain_until:
+		await process_frame
 	print("L03 Hangar comparison, preset fallback, and public launch passed" if not failed else "L03 Hangar checks failed")
 	quit(int(failed))
 

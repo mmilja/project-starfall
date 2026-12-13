@@ -2,11 +2,24 @@
 
 Use this page to pick a build and see what it has actually proved. Update it when a new phase candidate is verified. Record the PR, exact build source SHA, run, artifact, inner ZIP SHA-256 and which validation is still open. Do not equate a green Actions run or an artifact labeled “candidate” with a release.
 
-## Phase K05 six-remix playtest
+## Latest verified intermediate build: L03 (before L04 packaging)
+
+| Item | Evidence |
+| --- | --- |
+| Candidate | [Windows artifact 16670692039](https://github.com/mmilja/project-starfall/actions/runs/49100002300/artifacts/16670692039), [Windows run 49100002300](https://github.com/mmilja/project-starfall/actions/runs/49100002300), [PR #104](https://github.com/mmilja/project-starfall/pull/104). |
+| Exact build source | `e2548ec1f03cc9dddbbd71f0d01a5a051f7a19cf` (tested PR head, not merge commit). |
+| Inner ZIP SHA-256 | `71cbad23f6176dda6e06315ccc8f7c6b765a46df6caa6dc37e1653ad9fd5be2a` |
+| Label caveat | The archive still bears the K05 packaging label; its exact source includes L01–L03. Do not confuse it with the original K05 candidate. |
+| Automated | Third/sixth objective on public flights with earlier seeded records, failed bank/Retry Save, cold reopen, fitted launch, all ten hulls, Hangar comparison and presets, Dead Colony and Crimson handoff. [L03 rendered Hangar](https://github.com/mmilja/project-starfall/actions/runs/49100002300/artifacts/16670049138). Same-profile six-objective chain remains for L04. |
+| Open | Human goal/cue recognition, physical reference-PC measurements, asset permissions. |
+
+The next named L04 candidate must record its own exact-head workflow, artifact and checksum after the final gate, not reuse the intermediate build identity. The L04 PR and its run sheet will identify this evidence; do not write an anticipated checksum into source.
+
+## Earlier named K05 six-remix playtest
 
 The [K05 run sheet](prototype/K05/Run-sheet.md) records both remix cue branches and the separate original Final Armada starter payoff. [PR #101](https://github.com/mmilja/project-starfall/pull/101) records its exact build source, Windows run, artifact and inner ZIP checksum after packaging. The same source is embedded in Build.txt and the archive filename. Human cue review, physical reference-PC measurements and redistribution review remain open.
 
-## Current recommended playtest build: Phase I05
+## Earlier named I05 playtest build
 
 | Item | Evidence |
 | --- | --- |
@@ -31,7 +44,7 @@ GitHub reported the I05 artifact expires on **8 March 2027 at 21:29 UTC**. After
 
 This check does not change the current playtest, polish PR, or implementation order.
 
-## Other evidence, not replacements for the I05 candidate
+## Other historical evidence, not replacements for the latest candidate
 
 - **J01:** [PR #66](https://github.com/mmilja/project-starfall/pull/66) passed [Windows CI](https://github.com/mmilja/project-starfall/actions/runs/48212775331) on `1c91a8d8abc673a55d72c99f122ad942f5cc6a6a`. Its [renders](https://github.com/mmilja/project-starfall/actions/runs/48212775331/artifacts/16241067390) show the internal Rail Tender and Drift Pylon fixtures. This did not open the Phase J remix routes or replace the I05 handoff.
 - **H05:** The [historical handoff](prototype/H05/Handoff.md) tested a separately pinned H04 archive from `08146507e894302f5eff68a4b84877039940b6fc`. Keep that evidence with that build. Do not reuse its observations, artifacts or checksum as I05 evidence.

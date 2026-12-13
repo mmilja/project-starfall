@@ -14,7 +14,9 @@ def verify(archive: Path, commit: str) -> None:
     label = "H04" if pinned_h05 else ("J05" if archive.name.startswith("ProjectStarfall-J05-") else "I05")
     if archive.name.startswith("ProjectStarfall-K05-"):
         label = "K05"
-    phase_j = label in ("J05", "K05")
+    if archive.name.startswith("ProjectStarfall-L04-"):
+        label = "L04"
+    phase_j = label in ("J05", "K05", "L04")
     driver = Path(__file__).with_name("access_smoke.gd").resolve()
     with tempfile.TemporaryDirectory() as folder, tempfile.TemporaryDirectory(
         prefix=f"Starfall-{label}-", dir=os.environ["APPDATA"]
@@ -126,11 +128,30 @@ def verify(archive: Path, commit: str) -> None:
                                   ("j04_appearance_smoke", []), ("j04_appearance_smoke", ["--reopen"])):
                 launch(script + "".join(flags), "--script", str(driver.with_name(script + ".gd")),
                        "--", *flags, scripted=True)
-        if label == "K05":
+        if label in ("K05", "L04"):
             for flags in ([], ["--migrated"]):
                 launch("six-remix-selector" + "".join(flags), "--script", str(driver.with_name("k02_remix_smoke.gd")),
                        "--", *flags, scripted=True)
             launch("original-armada-payoff", "--script", str(driver.with_name("k05_original_smoke.gd")), scripted=True)
+        if label == "L04":
+            # Reuse the two actual Phase I objective flights and cold reopen above.
+            launch("phase-l-chain-j02", "--script", str(driver.with_name("j02_remix_smoke.gd")), "--", "--l04-chain", scripted=True)
+            launch("phase-l-chain-j02-reopen", "--script", str(driver.with_name("j02_remix_smoke.gd")), "--", "--l04-chain", "--reopen", scripted=True)
+            launch("phase-l-chain-k02", "--script", str(driver.with_name("k02_remix_smoke.gd")), "--", "--l04-chain", scripted=True)
+            launch("phase-l-chain-ending", "--script", str(driver.with_name("k05_original_smoke.gd")), "--", "--l04-chain", scripted=True)
+            launch("objective-boundaries", "--script", str(driver.with_name("l01_objective_smoke.gd")), scripted=True)
+            launch("campaign-handoff", "--script", str(driver.with_name("l02_handoff_smoke.gd")), scripted=True)
+            launch("mastery-hangar", "--resolution", "720x960", "--script", str(driver.with_name("l03_hangar_smoke.gd")), scripted=True, native=True)
+            visual = str(driver.with_name("j04_appearance_smoke.gd"))
+            launch("phase-l-chain-appearance", "--resolution", "720x960", "--script", visual,
+                   "--", "--l04-chain", "--capture", scripted=True, native=True)
+            launch("phase-l-chain-appearance-reopen", "--resolution", "720x960", "--script", visual,
+                   "--", "--l04-chain", "--reopen", scripted=True, native=True)
+            if os.environ.get("STARFALL_L04_CAPTURES"):
+                captures = Path(os.environ["STARFALL_L04_CAPTURES"])
+                captures.mkdir(parents=True, exist_ok=True)
+                for name in ("l04-mastery-normal.png", "l04-mastery-reduced.png"):
+                    shutil.copyfile(profile / name, captures / name)
         # Interrupt the primary after preserving the known remapped settings.
         shutil.copyfile(save, save.with_suffix(".save.bak"))
         save.write_bytes(b"bad")
