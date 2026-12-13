@@ -221,9 +221,10 @@ func _sector_menu() -> void:
 		_button("Launch with " + str(rule.label), func():
 			if context.select_objective(entry.id, rule.id):
 				context.launch(entry.id))
-	_button("Loadout Trials", _go.bind(context.TRIAL_SELECTOR))
 	var hangar := _button("Hangar", context.open_hangar.bind(context.SELECTOR))
 	_button("Back to title", _go.bind(context.TITLE))
+	# Append the new route without changing the existing Launch → Hangar keyboard path.
+	_button("Loadout Trials", _go.bind(context.TRIAL_SELECTOR))
 	get_node("/root/Access").require_fresh_confirm()
 	(launch if available else hangar).grab_focus()
 
@@ -297,10 +298,11 @@ func _menu(focus_settings := false) -> void:
 			notice.text = "Save could not be loaded. Starter gear is active.\nProgress cannot be saved this session.\nRestore a readable profile from backup, then restart."
 			options.add_child(notice)
 		_button("Combat run", _go.bind(context.SELECTOR)).grab_focus()
-		_button("Loadout Trials", _go.bind(context.TRIAL_SELECTOR))
 		_button("Hangar", context.open_hangar.bind(context.TITLE))
 		_button("Movement drill", _go.bind("res://prototype/arena.tscn"))
 	var settings := _button("Settings", _settings)
+	if not combat:
+		_button("Loadout Trials", _go.bind(context.TRIAL_SELECTOR))
 	if focus_settings:
 		settings.grab_focus()
 	if combat:
