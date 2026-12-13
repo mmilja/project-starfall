@@ -43,6 +43,7 @@ on:
       - 'tools/n03_breaker_rig_smoke.gd'
       - 'tools/n04_anchor_shot_smoke.gd'
       - 'tools/n05_public_belt_smoke.gd'
+      - 'tools/o01_trial_snapshot_smoke.gd'
       - 'tools/orbital_presentation_smoke.gd'
       - 'tools/dead_colony_smoke.gd'
       - 'tools/ambush_smoke.gd'

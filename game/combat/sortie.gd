@@ -17,6 +17,7 @@ const SectorCatalog := preload("res://profile/sector_catalog.gd")
 const Encounter = preload("res://combat/encounters/combat_encounter.gd")
 const EnemyThreats = preload("res://combat/enemy_threats.gd")
 const Terminal = preload("res://combat/terminal_encounter.gd")
+const Trials := preload("res://combat/trial_catalog.gd")
 const AnchorLine := preload("res://combat/anchor_line.gd")
 const TERMINAL_WARNING_SECONDS := 2.0
 const SECONDARY_FIRE := &"secondary_fire"
@@ -159,6 +160,28 @@ func capture_launch(store: Node) -> void:
 	var style: String = store.profile.equipped_style
 	_launch_snapshot = {"gear": store.resolved_equipment(store.profile).duplicate(true),
 		"style": style, "choices": store.available_appearance(store.profile, style, store.profile.appearance_choices).duplicate(true)}
+
+
+var _trial_snapshot: Dictionary = {}
+
+
+func capture_trial(snapshot: Dictionary, authored: Encounter) -> bool:
+	if is_inside_tree() or not _trial_snapshot.is_empty() or snapshot.is_empty() or authored == null:
+		return false
+	_trial_snapshot = snapshot.duplicate(true)
+	for key in ["gear", "choices"]:
+		_trial_snapshot[key].make_read_only()
+	_trial_snapshot.make_read_only()
+	_launch_snapshot = {"gear": _trial_snapshot.gear, "style": _trial_snapshot.style, "choices": _trial_snapshot.choices}
+	field_rect = CombatField.WIDE if _trial_snapshot.field == "Wide" else CombatField.CLASSIC
+	encounter = authored
+	fixture_results = true
+	internal_route_label = "%s · %s · %s" % [Trials.TRIALS[_trial_snapshot.id].name, _trial_snapshot.category, _trial_snapshot.rule]
+	return true
+
+
+func trial_snapshot() -> Dictionary:
+	return _trial_snapshot.duplicate(true)
 
 
 func field_name() -> String:

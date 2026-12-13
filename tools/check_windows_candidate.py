@@ -314,6 +314,9 @@ def verify(archive: Path, commit: str) -> None:
                     for cue in ("briefing", "jammer", "jammer-standard", "overlap", "overlap-standard", "boss-warning", "results", "anchor-arming", "anchor-ready"):
                         name = f"n05-{cue}-{field}.png"
                         shutil.copyfile(profile / name, captures / name)
+        if label == "N05" and commit != "645fb0affa5bedd763a47c6e38b8209456845bf6":
+            launch("o01-trial-snapshots", "--script",
+                   str(driver.with_name("o01_trial_snapshot_smoke.gd")), scripted=True, timeout_seconds=90)
         # Interrupt the primary after preserving the known remapped settings.
         shutil.copyfile(save, save.with_suffix(".save.bak"))
         save.write_bytes(b"bad")
