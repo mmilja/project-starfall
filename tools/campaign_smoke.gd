@@ -8,6 +8,9 @@ const ORDER := ["orbital_defense", "dead_colony", "crimson_nebula", "the_hive", 
 const CARRIERS := ["plasma_spreader", "engine_accelerator", "reflection_lens", "rail_capacitor"]
 
 
+var matched_relay := []
+
+
 func _returning_module(sector: String) -> String:
 	return "reflection_lens" if sector in ["orbital_defense", "the_hive"] else "engine_accelerator"
 
@@ -134,7 +137,7 @@ func _launch(id: String, store: Node) -> void:
 		_check(_combat._visual_gear == store.STARTERS, "Starter equipment")
 
 
-func _fly_sector(index: int) -> void:
+func _fly_sector(index: int, first_target: StringName = &"") -> void:
 	if index == 0:
 		await _play_opening(true, false)
 		await _play_warden(true, -1)
@@ -163,7 +166,14 @@ func _fly_sector(index: int) -> void:
 			pilot.free()
 		5:
 			var pilot := Armada.new()
-			await pilot.flight(_combat, "--mixed" not in OS.get_cmdline_user_args(), false)
+			if first_target.is_empty():
+				await pilot.flight(_combat, "--mixed" not in OS.get_cmdline_user_args(), false)
+			else:
+				var entry := await pilot.flight(_combat, false, false, first_target)
+				if matched_relay.is_empty():
+					matched_relay = entry
+				else:
+					_check(entry == matched_relay, "Matched original Relay Wall entries")
 			for tick in 180:
 				if _combat._terminal != null:
 					break
