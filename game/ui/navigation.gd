@@ -10,10 +10,16 @@ var capture := ""
 var settings_open := false
 var settings_page := "Display"
 var opener: Button
+@onready var display := get_node("/root/DisplayRuntime")
+var display_draft: Dictionary = {}
+var display_sizes: OptionButton
+var display_countdown: Label
+var display_effective: Label
 
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	display.preview_finished.connect(_display_finished)
 	layer = 5
 	add_child(panel)
 	panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -40,6 +46,10 @@ func _ready() -> void:
 
 
 func _physics_process(_delta: float) -> void:
+	if is_instance_valid(display_countdown) and display.previewing:
+		display_countdown.text = "Revert in %d seconds" % display.remaining_seconds()
+	if is_instance_valid(display_effective) and settings_open and settings_page == "Display":
+		display_effective.text = display.effective_label()
 	if combat:
 		opener.visible = not panel.visible and _can_pause()
 
@@ -77,6 +87,8 @@ func _go(path: String) -> void:
 
 func _clear() -> void:
 	capture = ""
+	display_countdown = null
+	display_effective = null
 	for child in options.get_children():
 		options.remove_child(child)
 		if child != message:
@@ -202,6 +214,14 @@ func _settings(page: String = "", focus_name: String = "") -> void:
 	_heading("Options")
 	var access := get_node("/root/Access")
 	access.require_fresh_confirm()
+	if display.previewing:
+		_display_confirmation()
+		return
+	if display.busy and settings_page == "Display":
+		var waiting := Label.new()
+		waiting.text = "Applying display settings…"
+		options.add_child(waiting)
+		return
 	var values: Dictionary = access.Preferences.sanitized(get_node("/root/LocalProfile").profile.settings)
 	var tabs := HFlowContainer.new()
 	tabs.name = "OptionsPages"
@@ -230,9 +250,7 @@ func _settings(page: String = "", focus_name: String = "") -> void:
 
 	match settings_page:
 		"Display":
-			var size_info := Label.new()
-			size_info.text = "Current window: %d × %d\nResize using the window border." % [get_window().size.x, get_window().size.y]
-			body.add_child(size_info)
+			_display_page(body)
 		"Playfield":
 			var field := Label.new()
 			field.text = "%s playfield · applies on next sortie." % values.get("Playfield", access.Preferences.DEFAULTS["Playfield"])
@@ -264,8 +282,7 @@ func _settings(page: String = "", focus_name: String = "") -> void:
 				binding.name = "Binding" + action.to_pascal_case()
 	var reset_label := "Restore default bindings" if settings_page == "Controls" else "Restore %s defaults" % settings_page
 	var reset := _button(reset_label, _restore)
-	# M02 supplies the actual Display settings; this page is informational now.
-	reset.disabled = settings_page == "Display"
+	reset.disabled = settings_page == "Display" and not display.available()
 	_button("Back", _menu.bind(true))
 	options.add_child(message)
 	var focus := body.find_child(focus_name, true, false) as Control if not focus_name.is_empty() else null
@@ -273,12 +290,155 @@ func _settings(page: String = "", focus_name: String = "") -> void:
 		focus = tabs.get_node("OptionsPage" + settings_page) as Control
 	focus.grab_focus()
 
+func _display_label(parent: Control, content: String) -> Label:
+	var label := Label.new()
+	label.text = content
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	parent.add_child(label)
+	return label
+
+
+func _display_choice(parent: Control, title: String, node_name: String, choices: Array, selected: Variant) -> OptionButton:
+	_display_label(parent, title)
+	var item := OptionButton.new()
+	item.name = node_name
+	for value in choices:
+		var caption := str(value)
+		if value is Vector2i:
+			caption = "%d × %d" % [value.x, value.y]
+		if node_name == "DisplayFrameCap" and value == 0:
+			caption = "Unlimited"
+		item.add_item(caption)
+		item.set_item_metadata(item.item_count - 1, value)
+		if value == selected:
+			item.select(item.item_count - 1)
+	parent.add_child(item)
+	return item
+
+
+func _display_page(body: Control) -> void:
+	display_effective = _display_label(body, display.effective_label())
+	display_effective.name = "DisplayEffective"
+	if not display.message.is_empty():
+		_display_label(body, display.message)
+	if not display.available():
+		return
+	display_draft = display.effective()
+	var mode := _display_choice(body, "Window mode", "DisplayMode", display.Policy.MODES, display_draft.mode)
+	var screens := OptionButton.new()
+	screens.name = "DisplayScreen"
+	_display_label(body, "Display")
+	for entry in display.displays():
+		screens.add_item("Display %d · %d × %d" % [entry.index + 1, entry.rect.size.x, entry.rect.size.y])
+		screens.set_item_metadata(screens.item_count - 1, entry)
+		if entry.index == display_draft.screen:
+			screens.select(screens.item_count - 1)
+	body.add_child(screens)
+	_display_label(body, "Window size / supported fullscreen resolution")
+	display_sizes = OptionButton.new()
+	display_sizes.name = "DisplaySize"
+	body.add_child(display_sizes)
+	mode.item_selected.connect(func(index: int):
+		display_draft.mode = mode.get_item_metadata(index)
+		display_draft.has_position = false
+		_refresh_display_sizes())
+	screens.item_selected.connect(func(index: int):
+		var entry: Dictionary = screens.get_item_metadata(index)
+		display_draft.screen = entry.index
+		display_draft.screen_rect = entry.rect
+		display_draft.has_position = false
+		_refresh_display_sizes())
+	display_sizes.item_selected.connect(func(index: int):
+		if display_draft.mode == "Windowed":
+			display_draft.window_size = display_sizes.get_item_metadata(index)
+			display_draft.has_position = false)
+	_refresh_display_sizes()
+	var sync := CheckButton.new()
+	sync.name = "DisplayVSync"
+	sync.text = "VSync"
+	sync.button_pressed = display_draft.vsync
+	sync.toggled.connect(func(on: bool): display_draft.vsync = on)
+	body.add_child(sync)
+	var cap := _display_choice(body, "Frame limit", "DisplayFrameCap", display.Policy.CAPS, display_draft.frame_cap)
+	cap.item_selected.connect(func(index: int): display_draft.frame_cap = cap.get_item_metadata(index))
+	_display_label(body, "Windowed can be resized. Fullscreen uses the selected display's current desktop resolution. Apply to preview; only Keep saves.")
+	var apply_button := _button("Apply display settings", func(): _apply_display(display_draft.duplicate(true)), body)
+	apply_button.name = "ApplyDisplay"
+
+
+func _refresh_display_sizes() -> void:
+	display_sizes.clear()
+	var entry: Dictionary = {}
+	for screen in display.displays():
+		if screen.index == display_draft.screen:
+			entry = screen
+			break
+	if entry.is_empty():
+		display_sizes.disabled = true
+		return
+	if display_draft.mode != "Windowed":
+		display_sizes.add_item("%d × %d (desktop)" % [entry.rect.size.x, entry.rect.size.y])
+		display_sizes.select(0)
+		display_sizes.disabled = true
+		return
+	display_sizes.disabled = false
+	var choices: Array = display.presets(display_draft.screen)
+	# Retain a dragged custom window size if it still fits this display.
+	var actual: Vector2i = display_draft.window_size
+	if display.Policy.fits(entry.work, actual, display._chrome) and actual not in choices:
+		choices.push_front(actual)
+	if choices.is_empty():
+		var safe: Vector2i = display.Policy.safe_client_size(entry.work, display._chrome)
+		if safe != Vector2i.ZERO:
+			choices.append(safe)
+	for value: Vector2i in choices:
+		display_sizes.add_item("%d × %d" % [value.x, value.y])
+		display_sizes.set_item_metadata(display_sizes.item_count - 1, value)
+	if not choices.is_empty():
+		var selected: int = choices.find(actual)
+		if selected < 0:
+			selected = 0
+		display_sizes.select(selected)
+		display_draft.window_size = choices[selected]
+	else:
+		display_sizes.disabled = true
+
+
+func _apply_display(candidate: Dictionary) -> void:
+	if not display.available() or display.busy or display.previewing:
+		return
+	# Disable old controls immediately; the asynchronous OS transition may
+	# take several frames and must not let the player leave the paused menu.
+	_clear()
+	_heading("Options")
+	_display_label(options, "Applying display settings…")
+	await display.begin(candidate)
+	_settings("Display")
+
+
+func _display_confirmation() -> void:
+	_display_label(options, display.effective_label())
+	_display_label(options, "Keep these display settings?")
+	display_countdown = _display_label(options, "Revert in %d seconds" % display.remaining_seconds())
+	display_countdown.name = "DisplayCountdown"
+	_button("Keep Display Settings", display.keep)
+	_button("Revert", display.revert).grab_focus()
+
+
+func _display_finished() -> void:
+	if settings_open and settings_page == "Display":
+		_settings("Display")
+
+
 func _capture(action: String) -> void:
 	capture = action
 	message.text = "Press a key or mouse button. Escape cancels."
 
 
 func _restore() -> void:
+	if settings_page == "Display":
+		_apply_display(display.default_config())
+		return
 	if get_node("/root/Access").reset_page(settings_page):
 		_settings(settings_page)
 	else:
@@ -294,6 +454,14 @@ func _set_value(key: String, value: Variant) -> bool:
 
 
 func _input(event: InputEvent) -> void:
+	if settings_open and (display.previewing or display.busy):
+		if event is InputEventKey and event.pressed and not event.is_echo() and (event.keycode == KEY_ESCAPE or event.physical_keycode == KEY_ESCAPE):
+			get_viewport().set_input_as_handled()
+			if display.previewing:
+				display.revert()
+		elif event.is_action("drill_pause"):
+			get_viewport().set_input_as_handled()
+		return
 	if capture != "":
 		if not (event is InputEventKey or event is InputEventMouseButton):
 			return

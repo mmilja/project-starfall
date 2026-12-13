@@ -3,6 +3,7 @@ extends RefCounted
 const ACTIONS := ["steer_left", "steer_right", "primary_fire", "secondary_fire", "active_shield",
 	"drill_pause", "drill_restart", "drill_hitboxes"]
 const BUSES := ["Music", "Effects"]
+const DisplayPolicy := preload("res://ui/display_policy.gd")
 const PAGES := ["Display", "Playfield", "Controls", "Accessibility", "Audio"]
 
 # Only existing M01 preferences are implemented here. M02/M04/M05 add the
@@ -13,6 +14,8 @@ const DEFAULTS := {"Playfield": "Classic", "Reduced flash": false, "Reduced shak
 
 static func sanitized(raw: Dictionary) -> Dictionary:
 	var values := raw.duplicate(true)
+	if values.has("display"):
+		values.display = DisplayPolicy.sanitized(values.display)
 	for bus in BUSES:
 		if values.has(bus):
 			var volume: Variant = values[bus]

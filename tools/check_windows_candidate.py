@@ -58,7 +58,7 @@ def verify(archive: Path, commit: str) -> None:
 
         select_profile(profile)
 
-        def launch(label: str, *args: str, scripted: bool = False, native: bool = False) -> None:
+        def launch(label: str, *args: str, scripted: bool = False, native: bool = False, timeout_seconds: int = 60) -> None:
             log = game / f"{label}.log"
             # The release template ignores --script. Load the extracted PCK
             # with the matching standard engine for the instrumented launches.
@@ -66,7 +66,7 @@ def verify(archive: Path, commit: str) -> None:
                        if scripted else [str(game / "ProjectStarfall.exe")])
             subprocess.run(
                 [*command, *(["--audio-driver", "Dummy"] if native else ["--headless"]), "--fixed-fps", "60",
-                 "--log-file", str(log), *args], cwd=game, check=True, timeout=60
+                 "--log-file", str(log), *args], cwd=game, check=True, timeout=timeout_seconds
             )
             result = log.read_text(encoding="utf-8")
             if "Godot Engine" not in result or "ERROR:" in result:
@@ -161,6 +161,14 @@ def verify(archive: Path, commit: str) -> None:
                     for page in ("display", "playfield", "controls", "accessibility", "audio"):
                         name = f"m01-{page}.png"
                         shutil.copyfile(profile / name, captures / name)
+            # M02 comes after the named L04 and the M01 intermediate package.
+            if commit not in ("232513aefea78fbe0d31e399c8f9fc50d604fb24",
+                              "1e03ce9b2d6e88ed14586fb846d28e3bc4a25c10"):
+                display_pilot = str(driver.with_name("m02_display_smoke.gd"))
+                launch("display-modes-and-recovery", "--resolution", "540x720", "--script", display_pilot,
+                       scripted=True, native=True, timeout_seconds=110)
+                launch("display-relaunch", "--resolution", "540x720", "--script", display_pilot,
+                       "--", "--reopen", scripted=True, native=True)
             if os.environ.get("STARFALL_L04_CAPTURES"):
                 captures = Path(os.environ["STARFALL_L04_CAPTURES"])
                 captures.mkdir(parents=True, exist_ok=True)

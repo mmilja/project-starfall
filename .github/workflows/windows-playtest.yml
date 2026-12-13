@@ -28,6 +28,7 @@ on:
       - 'tools/fittings_smoke.gd'
       - 'tools/access_smoke.gd'
       - 'tools/m01_preferences_smoke.gd'
+      - 'tools/m02_display_smoke.gd'
       - 'tools/orbital_presentation_smoke.gd'
       - 'tools/dead_colony_smoke.gd'
       - 'tools/ambush_smoke.gd'
