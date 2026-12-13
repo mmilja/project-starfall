@@ -561,6 +561,9 @@ func _physics_process(delta: float) -> void:
 	_advance_discs(delta)
 	ProjectileStream.advance(_reflected, BOLT_SPEED * delta, bounds, _hit_target.bind(REFLECT_DAMAGE * _shield.return_multiplier))
 	_waves.resolve_controllers()
+	_waves.resolve_belt()
+	if _waves.belt.contact(_previous_ship_position, ship_position, run.elapsed_time - delta, run.elapsed_time, Vanguard.CONTACT_RADIUS):
+		run.try_take_hit(false, &"Tether sweep")
 	_waves.resolve_specials()
 	for mine in _waves.mines:
 		if mine.active and maxf(ship_position.y, _previous_ship_position.y) >= mine.origin.y - Vanguard.CONTACT_RADIUS:
@@ -1372,6 +1375,8 @@ func _draw() -> void:
 
 
 	_draw_specials()
+	if _waves != null and run.lives > 0:
+		_waves.belt.draw(self, run.elapsed_time, _waves.belt_member, _waves.belt_route, visual)
 	if run.lives > 0 and not _defeat_menu.visible:
 		if run.elapsed_time < _contact_until:
 			var at := _contact_position

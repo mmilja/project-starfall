@@ -10,6 +10,8 @@ const Spawn = preload("res://combat/encounters/spawn_event.gd")
 const Drop = preload("res://combat/encounters/timed_drop.gd")
 const Clear = preload("res://combat/encounters/wave_clear.gd")
 const RunState = preload("res://combat/run_state.gd")
+const BeltThreats := preload("res://combat/encounters/belt_threats.gd")
+var belt := BeltThreats.new()
 
 signal linked_fired(id: StringName, at: Vector2, time: float)
 signal linked_announced(id: StringName, time: float)
@@ -203,6 +205,7 @@ func reset() -> void:
 	if not validation_errors.is_empty():
 		return
 	mines.clear()
+	belt.clear()
 	live_enemies.clear()
 	wave_index = 0
 	_time = 0.0
@@ -440,6 +443,8 @@ func resolve_clear(terminal_destroyed := false) -> void:
 
 # Single source of truth for both clear and the presentation-only hint.
 func _pending_authored_hazard() -> bool:
+	if belt.blocks_clear(_time):
+		return true
 	var wave := _encounter.waves[wave_index]
 	for event in wave.curves:
 		var activation := activations.get(event.attack_id) as Activation
@@ -510,6 +515,9 @@ func _begin_wave() -> void:
 	for event in wave.ambushes:
 		_ambushes[event.spawn_id] = event
 	_spawns = wave.spawns.duplicate()
+	belt.begin(wave, _time)
+	for event in wave.escort_releases:
+		_spawns.erase(belt.scene_spawns[event.escort_id])
 	pending_pairs.clear()
 	for owner in wave.spawns:
 		if owner.reinforcement_ids.is_empty():
@@ -521,6 +529,26 @@ func _begin_wave() -> void:
 				_spawns.erase(member)
 		pending_pairs[owner.id] = pair
 	_spawns.sort_custom(_spawn_before)
+
+
+func belt_member(id: StringName):
+	return _member(id, _time)
+
+
+func belt_route(id: StringName):
+	return _catalog.routes[id]
+
+
+func _release_belt_escort(spawn: Spawn) -> void:
+	var upcoming := _spawns.slice(_next_spawn)
+	upcoming.append(spawn)
+	upcoming.sort_custom(_spawn_before)
+	_spawns = upcoming
+	_next_spawn = 0
+
+
+func resolve_belt() -> void:
+	belt.resolve(_time, belt_member, _release_belt_escort)
 
 
 func _spawn_before(a: Spawn, b: Spawn) -> bool:

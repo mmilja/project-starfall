@@ -163,6 +163,7 @@ func _validate_wave(wave: Wave) -> void:
 	if clear == null:
 		errors.append("Wave '%s' references unknown clear condition '%s'." % [wave.id, wave.clear_id])
 		return
+	_validate_belt(wave, spawns, clear)
 	for spawn: Spawn in spawns.values():
 		var reward := rewards.get(spawn.reward_id) as Reward
 		if reward != null and not reward.unlock_id.is_empty() and not clear.required_carriers.has(spawn.id):
@@ -184,6 +185,79 @@ func _validate_wave(wave: Wave) -> void:
 			errors.append("Required carrier '%s' cannot use an exiting route." % carrier_id)
 		elif not _field.has_point(route.points[-1]):
 			errors.append("Required carrier '%s' needs to finish inside the playfield." % carrier_id)
+
+
+func _validate_belt(wave: Wave, spawns: Dictionary, clear: Clear) -> void:
+	var ids := {}
+	var controlled := {}
+	var barge_counts := {}
+	var barge_last_release := {}
+	for event in wave.tethers:
+		if event == null or event.id.is_empty() or ids.has(event.id):
+			errors.append("Tether needs a unique authored ID.")
+			continue
+		ids[event.id] = true
+		var owner := spawns.get(event.owner_id) as Spawn
+		var anchor := spawns.get(event.anchor_id) as Spawn
+		var owner_def := enemies.get(owner.enemy_id) as Enemy if owner else null
+		var anchor_def := enemies.get(anchor.enemy_id) as Enemy if anchor else null
+		if owner_def == null or owner_def.behavior != Enemy.Behavior.GRAPPLER or anchor_def == null or anchor_def.behavior != Enemy.Behavior.TARGET or owner == anchor or controlled.has(event.owner_id):
+			errors.append("Tether '%s' needs a Grappler and a separate visible anchor." % event.id)
+		else:
+			controlled[event.owner_id] = true
+			if not _belt_source_visible(wave, owner, event.warning_at, event.active_at()) or not _belt_source_visible(wave, anchor, event.warning_at, event.active_at()):
+				errors.append("Tether '%s' must have visible sources through commitment." % event.id)
+		var values := [event.warning_at, event.warning_seconds, event.active_seconds, event.from_x, event.to_x, event.top, event.bottom, event.width, event.escape_x]
+		if values.any(func(value): return not is_finite(value)) or event.warning_at < 0 or event.warning_seconds <= 0 or event.active_seconds <= 0 or event.width <= 0 or event.width > 40 or is_equal_approx(event.from_x, event.to_x) or event.top < _field.position.y or event.bottom > _field.end.y or event.bottom <= event.top:
+			errors.append("Tether '%s' has invalid timing or dimensions." % event.id)
+			continue
+		var area: Rect2 = event.warning_rect()
+		if area.position.x < _field.position.x or area.end.x > _field.end.x or event.escape_x < _field.position.x + CombatField.EDGE_INSET or event.escape_x > _field.end.x - CombatField.EDGE_INSET or (event.escape_x >= area.position.x - Vanguard.CONTACT_RADIUS and event.escape_x <= area.end.x + Vanguard.CONTACT_RADIUS):
+			errors.append("Tether '%s' needs a reachable escape outside the sweep." % event.id)
+	for event in wave.escort_releases:
+		if event == null or event.id.is_empty() or ids.has(event.id):
+			errors.append("Escort release needs a unique authored ID.")
+			continue
+		ids[event.id] = true
+		var owner := spawns.get(event.owner_id) as Spawn
+		var escort := spawns.get(event.escort_id) as Spawn
+		var owner_def := enemies.get(owner.enemy_id) as Enemy if owner else null
+		var escort_def := enemies.get(escort.enemy_id) as Enemy if escort else null
+		if owner_def == null or owner_def.behavior != Enemy.Behavior.SALVAGE_BARGE or escort_def == null or escort_def.behavior != Enemy.Behavior.ROOK or owner == escort or controlled.has(event.escort_id):
+			errors.append("Escort release '%s' needs a Barge and unique ordinary escort." % event.id)
+			continue
+		controlled[event.escort_id] = true
+		barge_counts[event.owner_id] = barge_counts.get(event.owner_id, 0) + 1
+		var previous: float = barge_last_release.get(event.owner_id, -1.0)
+		barge_last_release[event.owner_id] = event.release_at
+		if not _valid_time(event.warning_at) or not _valid_time(event.release_at) or not _belt_source_visible(wave, owner, event.warning_at, event.release_at) or event.warning_at < previous or event.release_at <= event.warning_at or event.release_at <= previous or escort.at_seconds <= event.release_at or escort.attack_at_seconds < 0.6:
+			errors.append("Escort release '%s' needs ordered warning, release, entry and attack times." % event.id)
+		if clear.required_carriers.has(event.escort_id) or not escort.reward_id.is_empty() or not escort.reinforcement_ids.is_empty():
+			errors.append("Interruptible escort release '%s' cannot be a required recovery." % event.id)
+		for spawn in wave.spawns:
+			if event.escort_id in spawn.reinforcement_ids:
+				errors.append("Escort release '%s' cannot belong to another call." % event.id)
+		for ambush in wave.ambushes:
+			if ambush != null and ambush.spawn_id == event.escort_id:
+				errors.append("Escort release '%s' already has its own entry cue." % event.id)
+	for spawn in wave.spawns:
+		var definition := enemies.get(spawn.enemy_id) as Enemy
+		if definition == null:
+			continue
+		if definition.behavior == Enemy.Behavior.GRAPPLER and not controlled.has(spawn.id):
+			errors.append("Grappler '%s' needs an authored tether." % spawn.id)
+		if definition.behavior == Enemy.Behavior.SALVAGE_BARGE and barge_counts.get(spawn.id, 0) != 2:
+			errors.append("Barge '%s' needs two staggered releases." % spawn.id)
+
+
+func _belt_source_visible(wave: Wave, source: Spawn, warning: float, boundary: float) -> bool:
+	var route := routes.get(source.route_id) as Route
+	if route == null or source.at_seconds > warning or (route.exits_on_completion and source.at_seconds + route.travel_seconds <= boundary + RunState.TIME_EPSILON):
+		return false
+	for ambush in wave.ambushes:
+		if ambush != null and ambush.spawn_id == source.id:
+			return false
+	return true
 
 
 func _validate_behavior(spawn: Spawn, behavior: Enemy.Behavior, spawns: Dictionary[StringName, Resource]) -> void:

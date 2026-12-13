@@ -1,0 +1,103 @@
+[gd_resource type="Resource" script_class="CombatEncounter" format=3]
+
+[ext_resource type="Script" path="res://combat/encounters/combat_encounter.gd" id="enc"]
+[ext_resource type="Script" path="res://combat/encounters/wave_definition.gd" id="wave"]
+[ext_resource type="Script" path="res://combat/encounters/wave_clear.gd" id="clear"]
+[ext_resource type="Script" path="res://combat/encounters/enemy_definition.gd" id="enemy"]
+[ext_resource type="Script" path="res://combat/encounters/flight_route.gd" id="route"]
+[ext_resource type="Script" path="res://combat/encounters/spawn_event.gd" id="spawn"]
+[ext_resource type="Script" path="res://combat/encounters/escort_release.gd" id="release"]
+[ext_resource type="Texture2D" path="res://art/derelict_belt/salvage_barge.svg" id="barge_art"]
+[ext_resource type="Texture2D" path="res://art/enemies/rook.png" id="rook_art"]
+
+[sub_resource type="Resource" id="clear_a"]
+script = ExtResource("clear")
+id = &"resolve"
+
+[sub_resource type="Resource" id="barge"]
+script = ExtResource("enemy")
+id = &"barge"
+behavior = 14
+health = 8
+radius = 26.0
+sprite = ExtResource("barge_art")
+sprite_size = 76.0
+
+[sub_resource type="Resource" id="rook"]
+script = ExtResource("enemy")
+id = &"rook"
+behavior = 2
+health = 3
+sprite = ExtResource("rook_art")
+
+[sub_resource type="Resource" id="barge_route"]
+script = ExtResource("route")
+id = &"barge_route"
+points = PackedVector2Array(360, 210)
+
+[sub_resource type="Resource" id="port_route"]
+script = ExtResource("route")
+id = &"port_route"
+points = PackedVector2Array(144, 280, 228, 340)
+travel_seconds = 0.6
+
+[sub_resource type="Resource" id="starboard_route"]
+script = ExtResource("route")
+id = &"starboard_route"
+points = PackedVector2Array(576, 280, 492, 340)
+travel_seconds = 0.6
+
+[sub_resource type="Resource" id="barge_spawn"]
+script = ExtResource("spawn")
+id = &"salvage_barge"
+enemy_id = &"barge"
+route_id = &"barge_route"
+
+[sub_resource type="Resource" id="port_spawn"]
+script = ExtResource("spawn")
+id = &"port_pod"
+enemy_id = &"rook"
+route_id = &"port_route"
+at_seconds = 2.25
+attack_at_seconds = 1.4
+attack_interval_seconds = 2.0
+
+[sub_resource type="Resource" id="starboard_spawn"]
+script = ExtResource("spawn")
+id = &"starboard_pod"
+enemy_id = &"rook"
+route_id = &"starboard_route"
+at_seconds = 4.25
+attack_at_seconds = 1.4
+attack_interval_seconds = 2.0
+
+[sub_resource type="Resource" id="port_release"]
+script = ExtResource("release")
+id = &"port_release"
+owner_id = &"salvage_barge"
+escort_id = &"port_pod"
+warning_at = 1.0
+release_at = 2.0
+
+[sub_resource type="Resource" id="starboard_release"]
+script = ExtResource("release")
+id = &"starboard_release"
+owner_id = &"salvage_barge"
+escort_id = &"starboard_pod"
+warning_at = 3.0
+release_at = 4.0
+
+[sub_resource type="Resource" id="wave_a"]
+script = ExtResource("wave")
+id = &"broken_escort"
+spawns = Array[ExtResource("spawn")]([SubResource("barge_spawn"), SubResource("port_spawn"), SubResource("starboard_spawn")])
+escort_releases = Array[ExtResource("release")]([SubResource("port_release"), SubResource("starboard_release")])
+clear_id = &"resolve"
+
+[resource]
+script = ExtResource("enc")
+id = &"salvage_barge_fixture"
+enemies = Array[ExtResource("enemy")]([SubResource("barge"), SubResource("rook")])
+routes = Array[ExtResource("route")]([SubResource("barge_route"), SubResource("port_route"), SubResource("starboard_route")])
+clear_conditions = Array[ExtResource("clear")]([SubResource("clear_a")])
+waves = Array[ExtResource("wave")]([SubResource("wave_a")])
