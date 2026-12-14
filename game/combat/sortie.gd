@@ -652,7 +652,9 @@ func _restart_attempt(reproduced: Dictionary) -> void:
 	_secondary = gear.secondary
 	run.missile_capacity = 1 if _secondary in ["rail_capacitor", "warden_missile_rack", "interceptor_pod", "sweep_disc"] else RunState.MAX_MISSILE_CHARGES
 	_finale.reset(finale_floor_enabled)
-	var core := core_survival_fixture and fixture_results and _trial_snapshot.is_empty() and _launch_snapshot.is_empty()
+	# Core calibration is authored for Classic. Keep a Wide fixture's field
+	# and its Legacy rules rather than stretching the new hazard assumptions.
+	var core := core_survival_fixture and fixture_results and field_rect == CombatField.CLASSIC and _trial_snapshot.is_empty() and _launch_snapshot.is_empty()
 	run.configure_rules(RunState.Rules.CORE_V1 if core else RunState.Rules.LEGACY, core_terminal_tie, core_passive_shield_cap, core_contact_grace)
 	_lives_label.visible = not core
 	var adaptive := core and core_adaptive_pickup_fixture and sector_id == &"orbital_defense" and encounter == SectorCatalog.ORBITAL.encounter and field_rect == CombatField.CLASSIC and run.primary_tier_cap == 10 and AdaptivePickupPilot.supports(encounter)
