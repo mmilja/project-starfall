@@ -245,6 +245,13 @@ var _adaptive_pickup: AdaptivePickupPilot
 @export var core_survival_fixture := false
 @export var core_adaptive_pickup_fixture := false
 @export var core_attempt_seed_fixture := false
+@export var core_control_hud_fixture := false
+const CoreBindings := preload("res://combat/core_fire_bindings.gd")
+var _core_bindings: CoreBindings
+var _core_peak := 0
+var _core_absorbed := 0
+var _core_tier_hits := 0
+var _core_end_cause := ""
 const AttemptSeed := preload("res://combat/core_attempt_seed.gd")
 var _attempt_allocator := AttemptSeed.new()
 var _attempt_seed: Dictionary = {}
@@ -541,6 +548,8 @@ func _frame_field() -> void:
 
 
 func _exit_tree() -> void:
+	if _core_bindings != null:
+		_core_bindings.release()
 	if _old_canvas_size != Vector2i.ZERO:
 		get_window().content_scale_size = _old_canvas_size
 		get_viewport().canvas_transform = Transform2D.IDENTITY
@@ -609,7 +618,10 @@ func _restart_attempt(reproduced: Dictionary) -> void:
 	_intercept_requested = false
 	_intercept_until = 0.0
 	_cannon.reset()
-	_refresh_fire_mode()
+	_core_peak = 0
+	_core_absorbed = 0
+	_core_tier_hits = 0
+	_core_end_cause = ""
 	_range.reset()
 	_missiles.clear()
 	_pods.clear()
@@ -657,6 +669,17 @@ func _restart_attempt(reproduced: Dictionary) -> void:
 	var core := core_survival_fixture and fixture_results and field_rect == CombatField.CLASSIC and _trial_snapshot.is_empty() and _launch_snapshot.is_empty()
 	run.configure_rules(RunState.Rules.CORE_V1 if core else RunState.Rules.LEGACY, core_terminal_tie, core_passive_shield_cap, core_contact_grace)
 	_lives_label.visible = not core
+	if core and core_control_hud_fixture:
+		if _core_bindings == null:
+			_core_bindings = CoreBindings.new(get_instance_id())
+	elif _core_bindings != null:
+		_core_bindings.release()
+		_core_bindings = null
+	_cannon.fire_action = control_action(PulseCannon.PRIMARY_FIRE)
+	_refresh_fire_mode()
+	if _core_bindings != null and core_attempt_seed_fixture:
+		_retry_button.text = "New variation"
+		_retry_button.tooltip_text = "New loot roll. The authored waves stay the same."
 	var adaptive := core and core_adaptive_pickup_fixture and sector_id == &"orbital_defense" and encounter == SectorCatalog.ORBITAL.encounter and field_rect == CombatField.CLASSIC and run.primary_tier_cap == 10 and AdaptivePickupPilot.supports(encounter)
 	if adaptive and core_attempt_seed_fixture:
 		if _attempt_fittings.is_empty():
@@ -692,8 +715,31 @@ func _restart_attempt(reproduced: Dictionary) -> void:
 	queue_redraw()
 
 
+func control_action(action: StringName) -> StringName:
+	return _core_bindings.action_for(action) if _core_bindings != null else action
+
+
+func core_control_hint() -> String:
+	if _core_bindings == null:
+		return ""
+	var access := get_node("/root/Access")
+	var primary: String = access.binding_label(_core_bindings.primary)
+	var secondary: String = access.binding_label(_core_bindings.secondary)
+	return "Primary: %s · Secondary: %s\nShield pickups absorb one hit each." % [primary, secondary] + (
+		"\nShared input assigned to one weapon. Change bindings to use both." if _core_bindings.conflict else "")
+
+
+func _secondary_is_held() -> bool:
+	return PulseCannon.action_physically_held(_core_bindings.secondary) if _core_bindings != null else Input.is_action_pressed(SECONDARY_FIRE)
+
+
 func _refresh_fire_mode() -> void:
+	var access := get_node("/root/Access")
 	var settings: Dictionary = get_node("/root/LocalProfile").profile.settings
+	if _core_bindings != null:
+		_core_bindings.refresh(access.Preferences.sanitized(settings))
+		_intercept_requested = false
+		_secondary_held = _secondary_is_held()
 	_cannon.set_fire_mode(str(settings.get("Primary fire mode", "Hold")))
 
 
@@ -704,20 +750,20 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	elif event.is_action_pressed(&"drill_hitboxes"):
 		_contact_indicator.visible = not _contact_indicator.visible
-	elif event.is_action_pressed(SECONDARY_FIRE):
+	elif event.is_action_pressed(control_action(SECONDARY_FIRE)):
 		if not _secondary_held and _secondary == "interceptor_pod":
 			_intercept_requested = true
 		elif not _secondary_held and run.try_spend_missile():
 			_launch_missiles()
 		_secondary_held = true
-	elif event.is_action_released(SECONDARY_FIRE):
-		_secondary_held = Input.is_action_pressed(SECONDARY_FIRE)
-	elif _cannon.toggle_mode_enabled() and event.is_action(PulseCannon.PRIMARY_FIRE) and run.is_alive() and not _defeat_menu.visible:
+	elif event.is_action_released(control_action(SECONDARY_FIRE)):
+		_secondary_held = _secondary_is_held()
+	elif _cannon.toggle_mode_enabled() and event.is_action(_cannon.fire_action) and run.is_alive() and not _defeat_menu.visible:
 		_cannon.observe_primary_input(event)
 		# A physical release does not break the beam when toggled on.
 		if _cannon.module_id == "threadbeam" and not _cannon.fire_held():
 			_reset_beam()
-	elif event.is_action_released(PulseCannon.PRIMARY_FIRE):
+	elif event.is_action_released(_cannon.fire_action):
 		_cannon.observe_primary_input(event)
 		if _cannon.module_id == "threadbeam":
 			_reset_beam()
@@ -738,7 +784,7 @@ func _physics_process(delta: float) -> void:
 	if not run.uses_core_rules():
 		_shield.advance(delta)
 	_waves.advance(run.elapsed_time)
-	if not Input.is_action_pressed(SECONDARY_FIRE):
+	if not _secondary_is_held():
 		_secondary_held = false
 	var bounds := field_rect.grow(WeaponRange.PICKUP_RADIUS)
 	var ship_position := to_local(_ship.global_position)
@@ -905,6 +951,8 @@ func _reset_beam() -> void:
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_PAUSED:
 		_cannon.require_fresh_fire()
+		if _core_bindings != null:
+			_secondary_held = _secondary_is_held()
 		_reset_beam()
 		_intercept_requested = false
 		queue_redraw()
@@ -1080,7 +1128,12 @@ func _show_victory() -> void:
 	var status := "Victory banked • Recoveries kept in Hangar" if _victory_saved else "Save failed (%s). Pending" % error_string(saved)
 	if fixture_results:
 		status = "Fixture recovery"
-	_final_score.text = "Score %d\n%s\n%s" % [_victory_snapshot.score, status, "\n".join(names)]
+	if _core_bindings != null:
+		_final_score.text = _core_result_summary() + "\nFixture recovery · not banked"
+		if not names.is_empty():
+			_final_score.text += "\n" + "\n".join(names)
+	else:
+		_final_score.text = "Score %d\n%s\n%s" % [_victory_snapshot.score, status, "\n".join(names)]
 	if store.catalog.is_remix(sector_id) or sector_id == SectorCatalog.BELT.id:
 		_final_score.text = store.catalog.sectors[sector_id].display_name + "\n" + _final_score.text
 		if _victory_saved and store.route_best(sector_id, _victory_snapshot.field) >= 0:
@@ -1503,15 +1556,25 @@ func _show_loadout() -> void:
 	_fittings.fit(_launch_style, _visual_gear, mini(run.primary_tier,RunState.MAX_PRIMARY_TIER), _launch_choices)
 	if _cannon.module_id == "crossline_cannon":
 		_fittings.set_crossline_side(_cannon.next_side)
-	var shield := "Shield %d%%" % roundi(100 * run.shield_energy / run.shield_capacity)
-	if run.uses_core_rules():
-		shield = "Shield %d / %d" % [run.passive_shields, run.passive_shield_cap] if run.passive_shield_cap > 0 else "Shield off"
-	_loadout_label.text = "%s sortie tier %d / %d    %s %d / %d\n%s    Score %d" % [
-		"Pulse" if _cannon.module_id == "pulse_cannon" else _cannon.module_id.capitalize(),
-		run.primary_tier, run.primary_tier_cap,
-		"Missiles" if _secondary == "missile_burst" else _secondary.capitalize(),
-		run.missile_charges, run.missile_capacity, shield, run.score,
-	]
+	if _core_bindings != null:
+		_core_peak = maxi(_core_peak, run.primary_tier)
+		var shield := "Shield %d / %d" % [run.passive_shields, run.passive_shield_cap]
+		if run.passive_shield_cap > 0:
+			shield += "  " + "●".repeat(run.passive_shields) + "○".repeat(run.passive_shield_cap - run.passive_shields)
+		_loadout_label.text = "Tier %d / %d · Secondary %d / %d\n%s" % [
+			run.primary_tier, run.primary_tier_cap, run.missile_charges, run.missile_capacity, shield]
+		if run.primary_tier == 1 and run.passive_shields == 0 and run.is_alive():
+			_loadout_label.text += "\nCritical · next unshielded hit ends the sortie"
+	else:
+		var shield := "Shield %d%%" % roundi(100 * run.shield_energy / run.shield_capacity)
+		if run.uses_core_rules():
+			shield = "Shield %d / %d" % [run.passive_shields, run.passive_shield_cap] if run.passive_shield_cap > 0 else "Shield off"
+		_loadout_label.text = "%s sortie tier %d / %d    %s %d / %d\n%s    Score %d" % [
+			"Pulse" if _cannon.module_id == "pulse_cannon" else _cannon.module_id.capitalize(),
+			run.primary_tier, run.primary_tier_cap,
+			"Missiles" if _secondary == "missile_burst" else _secondary.capitalize(),
+			run.missile_charges, run.missile_capacity, shield, run.score,
+		]
 	if _cannon.deep_profile_enabled:
 		_loadout_label.text += "\n" + _cannon.DeepProfiles.feature_label(_cannon.module_id,run.primary_tier)
 	elif _threadbeam_profile_enabled and run.primary_tier > 3:
@@ -1550,8 +1613,13 @@ func _life_feedback(cause: StringName, remaining: int) -> void:
 
 
 func _core_contact_feedback(event: Dictionary) -> void:
-	if not run.uses_core_rules() or run.passive_shield_cap == 0:
+	if not run.uses_core_rules() or (run.passive_shield_cap == 0 and _core_bindings == null):
 		return
+	if _core_bindings != null:
+		_core_absorbed += int(event.absorbed)
+		_core_tier_hits += int(event.after < event.before)
+		if event.fatal:
+			_core_end_cause = String(event.cause)
 	_contact_kind = &"Absorbed" if event.absorbed else &"Core contact"
 	_contact_until = run.elapsed_time + 0.9
 	%ContactFact.text = "%s · %s" % [event.cause, "Shield spent" if event.absorbed else
@@ -1579,7 +1647,10 @@ func _shield_contact_feedback(kind: StringName, at: Vector2) -> void:
 func _pickup_feedback(kind: int, before: Dictionary, after: Dictionary) -> void:
 	match kind:
 		RunState.Pickup.WEAPON:
-			%PickupFact.text = "Primary tier %d" % after.primary if after.primary > before.primary else "Tier max · +%d score" % (after.score - before.score)
+			if _core_bindings != null:
+				%PickupFact.text = "Primary +1 · Tier %d" % after.primary if after.primary > before.primary else "Primary at max tier"
+			else:
+				%PickupFact.text = "Primary tier %d" % after.primary if after.primary > before.primary else "Tier max · +%d score" % (after.score - before.score)
 		RunState.Pickup.SHIELD:
 			if run.uses_core_rules():
 				%PickupFact.text = "Shield +1 · %d / %d" % [after.shield, run.passive_shield_cap]
@@ -1795,7 +1866,7 @@ func _show_results() -> void:
 	_ship.clear_mouse_target()
 	_ship.set_physics_process(false)
 	_ship.set_process_input(false)
-	_final_score.text = "Score %d" % run.score
+	_final_score.text = _core_result_summary() if _core_bindings != null else "Score %d" % run.score
 	if field_rect == CombatField.WIDE:
 		_final_score.text += "\nPlayfield: Wide"
 	var catalog = get_node("/root/LocalProfile").catalog
@@ -1804,6 +1875,16 @@ func _show_results() -> void:
 	%SectorSelect.show()
 	_defeat_menu.show()
 	_retry_button.grab_focus()
+
+
+func _core_result_summary() -> String:
+	var summary := "Tier %d peak · %d at end\nShields spent %d · Tier losses %d" % [
+		_core_peak, run.primary_tier, _core_absorbed, _core_tier_hits]
+	if not _core_end_cause.is_empty():
+		summary += "\nShip lost: " + _core_end_cause
+	if core_attempt_seed_fixture:
+		summary += "\nNew variation rerolls loot, not waves."
+	return summary
 
 
 func _draw() -> void:

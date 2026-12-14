@@ -15,6 +15,7 @@ const TRAIL_LENGTH := 12.0
 const COLOR := Color("8ee3ec")
 
 var module_id := "pulse_cannon"
+var fire_action := PRIMARY_FIRE
 var damage: int:
 	get:
 		return 3 if module_id == "warden_plasma_cannon" else 1
@@ -63,10 +64,10 @@ func toggle_mode_enabled() -> bool:
 
 # Settings rebuild logical action state; the physically held button may
 # not have been released. Consult both before accepting a new edge.
-func _bound_primary_held() -> bool:
-	if Input.is_action_pressed(PRIMARY_FIRE):
+static func action_physically_held(action: StringName) -> bool:
+	if Input.is_action_pressed(action):
 		return true
-	for event in InputMap.action_get_events(PRIMARY_FIRE):
+	for event in InputMap.action_get_events(action):
 		if event is InputEventKey:
 			if event.physical_keycode != 0 and Input.is_physical_key_pressed(event.physical_keycode):
 				return true
@@ -75,6 +76,10 @@ func _bound_primary_held() -> bool:
 		elif event is InputEventMouseButton and Input.is_mouse_button_pressed(event.button_index):
 			return true
 	return false
+
+
+func _bound_primary_held() -> bool:
+	return action_physically_held(fire_action)
 
 
 func require_fresh_fire() -> void:
@@ -89,19 +94,19 @@ func require_fresh_fire() -> void:
 # Only an unhandled real press toggles. Release/echo never toggle; overlapping
 # bindings are one gesture. Quick down/up between physics ticks still counts.
 func observe_primary_input(event: InputEvent) -> void:
-	if event.is_action_released(PRIMARY_FIRE):
+	if event.is_action_released(fire_action):
 		if not _bound_primary_held():
 			_primary_down = false
 			_wait_for_fire_release = false
 		return
-	if _toggle_mode and event.is_action_pressed(PRIMARY_FIRE) and not event.is_echo():
+	if _toggle_mode and event.is_action_pressed(fire_action) and not event.is_echo():
 		if not _wait_for_fire_release and not _primary_down:
 			_toggle_active = not _toggle_active
 		_primary_down = true
 
 
 func fire_held() -> bool:
-	var held := Input.is_action_pressed(PRIMARY_FIRE)
+	var held := Input.is_action_pressed(fire_action)
 	if (_wait_for_fire_release or _toggle_mode) and not _bound_primary_held():
 		_wait_for_fire_release = false
 		_primary_down = false

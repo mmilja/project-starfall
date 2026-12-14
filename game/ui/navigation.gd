@@ -281,6 +281,14 @@ func _select_sector(id: String) -> void:
 	_sector_menu()
 
 
+func _core_controls_active() -> bool:
+	return combat and not get_parent().core_control_hint().is_empty()
+
+
+func _controls_action(action: StringName) -> StringName:
+	return get_parent().control_action(action) if _core_controls_active() else action
+
+
 func _menu(focus_settings := false) -> void:
 	_clear()
 	settings_open = false
@@ -290,6 +298,9 @@ func _menu(focus_settings := false) -> void:
 		var access := get_node("/root/Access")
 		var resume_hint := Label.new()
 		resume_hint.text = "Resume / pause: " + access.binding_label(&"drill_pause")
+		if _core_controls_active():
+			resume_hint.text += "\n" + get_parent().core_control_hint()
+			resume_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		options.add_child(resume_hint)
 	else:
 		if get_node("/root/LocalProfile").recovery_required:
@@ -437,8 +448,13 @@ func _settings(page: String = "", focus_name: String = "") -> void:
 				if not _set_value("Primary fire mode", mode.get_item_text(index)):
 					mode.select(1 if get_node("/root/LocalProfile").profile.settings.get("Primary fire mode", "Hold") == "Toggle" else 0))
 			_display_label(body, "Hold: fire while pressed. Toggle: press once to fire, again to stop. Pause and Retry always stop firing.")
+			var core_controls := _core_controls_active()
+			if core_controls:
+				_display_label(body, get_parent().core_control_hint())
 			for action in access.ACTIONS:
-				var binding := _button("%s    %s" % [action.capitalize(), access.binding_label(action)], _capture.bind(action), body)
+				if core_controls and action == "active_shield":
+					continue
+				var binding := _button("%s    %s" % [action.capitalize(), access.binding_label(_controls_action(action))], _capture.bind(action), body)
 				binding.name = "Binding" + action.to_pascal_case()
 	var reset_label := "Restore default bindings" if settings_page == "Controls" else "Restore %s defaults" % settings_page
 	var reset := _button(reset_label, _restore)
@@ -628,6 +644,8 @@ func _restore() -> void:
 	if get_node("/root/Access").reset_page(settings_page):
 		if settings_page == "Playfield":
 			context.clear_field_choices()
+		if settings_page == "Controls" and _core_controls_active():
+			get_parent()._refresh_fire_mode()
 		if settings_page == "Accessibility" and combat:
 			get_parent().apply_ui_scale()
 			apply_pause_scale()
@@ -663,8 +681,9 @@ func _input(event: InputEvent) -> void:
 			capture = ""
 			message.text = ""
 			return
+		var core_controls := _core_controls_active()
 		for action in get_node("/root/Access").ACTIONS:
-			if action != capture and event.is_action(action):
+			if action != capture and (not core_controls or action != "active_shield") and event.is_action(_controls_action(action)):
 				message.text = "Already used by %s. Choose another input." % action.capitalize()
 				return
 		var settings: Dictionary = get_node("/root/Access").Preferences.sanitized(get_node("/root/LocalProfile").profile.settings)
@@ -674,6 +693,8 @@ func _input(event: InputEvent) -> void:
 		else:
 			bindings["mouse"] = event.button_index
 		if _set_value(capture, bindings):
+			if core_controls:
+				get_parent()._refresh_fire_mode()
 			get_node("/root/Access").require_fresh_confirm()
 			_settings("Controls", "Binding" + capture.to_pascal_case())
 	elif settings_open and panel.visible and event is InputEventKey and event.pressed and not event.is_echo() and (event.keycode == KEY_ESCAPE or event.physical_keycode == KEY_ESCAPE):
