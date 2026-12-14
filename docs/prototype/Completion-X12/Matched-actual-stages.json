@@ -1,0 +1,3179 @@
+[
+  {
+    "accepted": true,
+    "actual_curve_hit": false,
+    "bad_tail": false,
+    "banked": false,
+    "base_shape": "original",
+    "boss": {
+      "early_interrupts": 1,
+      "hp": [
+        0,
+        0,
+        0
+      ],
+      "independent_curves": 2,
+      "late_interrupts": 0,
+      "openings": 2,
+      "regulator_destroyed": true,
+      "support_curves": 0
+    },
+    "boss_emissions": [
+      [
+        "warden_independent_lens",
+        true,
+        "(504.0, 220.0)"
+      ],
+      [
+        "warden_independent_lens",
+        false,
+        "(216.0, 220.0)"
+      ]
+    ],
+    "boss_persist": false,
+    "boss_samples": {
+      "7:false:30": true,
+      "7:false:60": true,
+      "7:false:89": true,
+      "7:true:30": true,
+      "7:true:60": true,
+      "7:true:89": true
+    },
+    "broad_comparison_hold": false,
+    "choice": "interrupt",
+    "collected": 4,
+    "complete": true,
+    "contacts": 0,
+    "emissions": [
+      [
+        0,
+        false,
+        1.25
+      ],
+      [
+        0,
+        true,
+        4.25
+      ],
+      [
+        1,
+        true,
+        1.25
+      ],
+      [
+        1,
+        false,
+        4.25
+      ],
+      [
+        2,
+        false,
+        2.25
+      ],
+      [
+        4,
+        true,
+        2.25
+      ],
+      [
+        5,
+        true,
+        4.45
+      ],
+      [
+        6,
+        true,
+        3.45
+      ]
+    ],
+    "entry": 1,
+    "exits": {
+      "x12_shift_lens": 5.2
+    },
+    "extra_events": [
+      {
+        "chance": 8500,
+        "dry_after": 0,
+        "dry_before": 0,
+        "effective_rank": 4,
+        "expected_rank_centi": 1478,
+        "forced": false,
+        "id": "expert.horizon.support.lens",
+        "offer_wave": 5,
+        "outcome": 7,
+        "position": "(216.0, 635.0)",
+        "proof": "kill",
+        "sample": 571247683,
+        "source_wave": 5
+      },
+      {
+        "id": "expert.horizon.support.lens",
+        "removed": "collected"
+      },
+      {
+        "chance": 0,
+        "dry_after": 0,
+        "dry_before": 0,
+        "effective_rank": 5,
+        "expected_rank_centi": 1494,
+        "forced": false,
+        "id": "expert.horizon.shift.lens",
+        "offer_wave": 7,
+        "outcome": 5,
+        "position": "(365.0, 635.0)",
+        "proof": "exit",
+        "sample": -1,
+        "source_wave": 6
+      }
+    ],
+    "extra_quiet_seconds": 0.267,
+    "finish": 5,
+    "gates": {
+      "0": 0.0,
+      "1": 5.75,
+      "2": 11.5,
+      "3": 15.25,
+      "4": 23.0,
+      "5": 27.4,
+      "6": 33.35,
+      "7": 38.55
+    },
+    "hit_rank": [
+      -1,
+      -1
+    ],
+    "intentional_curve": false,
+    "kills": {
+      "x12_flank_rook": 3.35,
+      "x12_support_lens": 1.067
+    },
+    "mouse": false,
+    "offered": 4,
+    "peak_tier": 5,
+    "primary": "pulse_cannon",
+    "quiet_seconds": 3.333,
+    "rail_ticks": {
+      "4": {
+        "active": 60,
+        "safe": 60
+      },
+      "6": {
+        "active": 48,
+        "safe": 48
+      }
+    },
+    "reached_shift": true,
+    "resolved_q": 174,
+    "samples": {
+      "5:true:30": true,
+      "5:true:60": true,
+      "5:true:89": true,
+      "6:true:30": true,
+      "6:true:60": true,
+      "6:true:89": true
+    },
+    "seconds": 52.333,
+    "seed_root": "00000000000000000000000000000fa2",
+    "shape": "left_first",
+    "shift_tick": 3.2,
+    "support_persist": false,
+    "timed_offer": 1
+  },
+  {
+    "accepted": true,
+    "actual_curve_hit": false,
+    "bad_tail": false,
+    "banked": false,
+    "base_shape": "original",
+    "boss": {
+      "early_interrupts": 0,
+      "hp": [
+        0,
+        0,
+        8
+      ],
+      "independent_curves": 2,
+      "late_interrupts": 1,
+      "openings": 2,
+      "regulator_destroyed": false,
+      "support_curves": 1
+    },
+    "boss_emissions": [
+      [
+        "warden_support",
+        false,
+        "(250.0, 245.0)"
+      ],
+      [
+        "warden_independent_lens",
+        true,
+        "(504.0, 220.0)"
+      ],
+      [
+        "warden_independent_lens",
+        false,
+        "(216.0, 220.0)"
+      ]
+    ],
+    "boss_persist": true,
+    "boss_samples": {
+      "7:false:30": true,
+      "7:false:60": true,
+      "7:false:89": true,
+      "7:true:30": true,
+      "7:true:60": true,
+      "7:true:89": true
+    },
+    "broad_comparison_hold": false,
+    "choice": "cross",
+    "collected": 4,
+    "complete": true,
+    "contacts": 0,
+    "emissions": [
+      [
+        0,
+        false,
+        1.25
+      ],
+      [
+        0,
+        true,
+        4.25
+      ],
+      [
+        1,
+        true,
+        1.25
+      ],
+      [
+        1,
+        false,
+        4.25
+      ],
+      [
+        2,
+        false,
+        2.25
+      ],
+      [
+        4,
+        true,
+        2.25
+      ],
+      [
+        5,
+        false,
+        2.85
+      ],
+      [
+        5,
+        true,
+        4.45
+      ],
+      [
+        6,
+        true,
+        3.45
+      ]
+    ],
+    "entry": 1,
+    "exits": {
+      "x12_flank_rook": 5.7,
+      "x12_shift_lens": 5.2
+    },
+    "extra_events": [
+      {
+        "chance": 8500,
+        "dry_after": 0,
+        "dry_before": 0,
+        "effective_rank": 4,
+        "expected_rank_centi": 1478,
+        "forced": false,
+        "id": "expert.horizon.support.lens",
+        "offer_wave": 5,
+        "outcome": 7,
+        "position": "(216.0, 635.0)",
+        "proof": "kill",
+        "sample": 571247683,
+        "source_wave": 5
+      },
+      {
+        "id": "expert.horizon.support.lens",
+        "removed": "collected"
+      },
+      {
+        "chance": 0,
+        "dry_after": 0,
+        "dry_before": 0,
+        "effective_rank": 5,
+        "expected_rank_centi": 1494,
+        "forced": false,
+        "id": "expert.horizon.shift.lens",
+        "offer_wave": 7,
+        "outcome": 5,
+        "position": "(365.0, 635.0)",
+        "proof": "exit",
+        "sample": -1,
+        "source_wave": 6
+      }
+    ],
+    "extra_quiet_seconds": 0.267,
+    "finish": 5,
+    "gates": {
+      "0": 0.0,
+      "1": 5.75,
+      "2": 11.5,
+      "3": 15.25,
+      "4": 23.0,
+      "5": 27.4,
+      "6": 33.35,
+      "7": 38.55
+    },
+    "hit_rank": [
+      -1,
+      -1
+    ],
+    "intentional_curve": false,
+    "kills": {
+      "x12_support_lens": 3.617
+    },
+    "mouse": false,
+    "offered": 4,
+    "peak_tier": 5,
+    "primary": "pulse_cannon",
+    "quiet_seconds": 3.333,
+    "rail_ticks": {
+      "4": {
+        "active": 60,
+        "safe": 60
+      },
+      "6": {
+        "active": 48,
+        "safe": 48
+      }
+    },
+    "reached_shift": true,
+    "resolved_q": 174,
+    "samples": {
+      "5:false:30": true,
+      "5:false:60": true,
+      "5:false:89": true,
+      "5:true:30": true,
+      "5:true:60": true,
+      "5:true:89": true,
+      "6:true:30": true,
+      "6:true:60": true,
+      "6:true:89": true
+    },
+    "seconds": 51.1,
+    "seed_root": "00000000000000000000000000000fa2",
+    "shape": "left_first",
+    "shift_tick": 3.2,
+    "support_persist": true,
+    "timed_offer": 1
+  },
+  {
+    "accepted": true,
+    "actual_curve_hit": false,
+    "bad_tail": false,
+    "banked": false,
+    "base_shape": "mirror",
+    "boss": {
+      "early_interrupts": 1,
+      "hp": [
+        0,
+        0,
+        0
+      ],
+      "independent_curves": 3,
+      "late_interrupts": 0,
+      "openings": 3,
+      "regulator_destroyed": true,
+      "support_curves": 0
+    },
+    "boss_emissions": [
+      [
+        "warden_independent_lens",
+        true,
+        "(504.0, 220.0)"
+      ],
+      [
+        "warden_independent_lens",
+        false,
+        "(216.0, 220.0)"
+      ],
+      [
+        "warden_independent_lens",
+        true,
+        "(504.0, 220.0)"
+      ]
+    ],
+    "boss_persist": false,
+    "boss_samples": {
+      "7:false:30": true,
+      "7:false:60": true,
+      "7:false:89": true,
+      "7:true:30": true,
+      "7:true:60": true,
+      "7:true:89": true
+    },
+    "broad_comparison_hold": false,
+    "choice": "interrupt",
+    "collected": 3,
+    "complete": true,
+    "contacts": 0,
+    "emissions": [
+      [
+        0,
+        false,
+        1.25
+      ],
+      [
+        0,
+        true,
+        4.25
+      ],
+      [
+        1,
+        false,
+        1.25
+      ],
+      [
+        1,
+        true,
+        4.25
+      ],
+      [
+        2,
+        false,
+        2.25
+      ],
+      [
+        4,
+        true,
+        2.25
+      ],
+      [
+        5,
+        false,
+        4.45
+      ],
+      [
+        6,
+        false,
+        3.45
+      ]
+    ],
+    "entry": 1,
+    "exits": {
+      "x12_shift_lens": 5.2
+    },
+    "extra_events": [
+      {
+        "chance": 8500,
+        "dry_after": 0,
+        "dry_before": 0,
+        "effective_rank": 3,
+        "expected_rank_centi": 1478,
+        "forced": false,
+        "id": "expert.horizon.support.lens",
+        "offer_wave": 5,
+        "outcome": 7,
+        "position": "(504.0, 635.0)",
+        "proof": "kill",
+        "sample": 1023567647,
+        "source_wave": 5
+      },
+      {
+        "id": "expert.horizon.support.lens",
+        "removed": "collected"
+      },
+      {
+        "chance": 0,
+        "dry_after": 0,
+        "dry_before": 0,
+        "effective_rank": 4,
+        "expected_rank_centi": 1494,
+        "forced": false,
+        "id": "expert.horizon.shift.lens",
+        "offer_wave": 7,
+        "outcome": 5,
+        "position": "(355.0, 635.0)",
+        "proof": "exit",
+        "sample": -1,
+        "source_wave": 6
+      }
+    ],
+    "extra_quiet_seconds": 0.267,
+    "finish": 4,
+    "gates": {
+      "0": 0.0,
+      "1": 5.75,
+      "2": 11.5,
+      "3": 15.25,
+      "4": 23.0,
+      "5": 27.4,
+      "6": 33.35,
+      "7": 38.55
+    },
+    "hit_rank": [
+      -1,
+      -1
+    ],
+    "intentional_curve": false,
+    "kills": {
+      "x12_flank_rook": 3.283,
+      "x12_support_lens": 1.033
+    },
+    "mouse": true,
+    "offered": 3,
+    "peak_tier": 4,
+    "primary": "pulse_cannon",
+    "quiet_seconds": 3.217,
+    "rail_ticks": {
+      "4": {
+        "active": 60,
+        "safe": 60
+      },
+      "6": {
+        "active": 48,
+        "safe": 48
+      }
+    },
+    "reached_shift": true,
+    "resolved_q": 174,
+    "samples": {
+      "5:false:30": true,
+      "5:false:60": true,
+      "5:false:89": true,
+      "6:false:30": true,
+      "6:false:60": true,
+      "6:false:89": true
+    },
+    "seconds": 57.55,
+    "seed_root": "00000000000000000000000000000fa3",
+    "shape": "right_first",
+    "shift_tick": 3.2,
+    "support_persist": false,
+    "timed_offer": 1
+  },
+  {
+    "accepted": true,
+    "actual_curve_hit": false,
+    "bad_tail": false,
+    "banked": false,
+    "base_shape": "mirror",
+    "boss": {
+      "early_interrupts": 0,
+      "hp": [
+        0,
+        0,
+        8
+      ],
+      "independent_curves": 2,
+      "late_interrupts": 1,
+      "openings": 2,
+      "regulator_destroyed": false,
+      "support_curves": 1
+    },
+    "boss_emissions": [
+      [
+        "warden_support",
+        false,
+        "(250.0, 245.0)"
+      ],
+      [
+        "warden_independent_lens",
+        true,
+        "(504.0, 220.0)"
+      ],
+      [
+        "warden_independent_lens",
+        false,
+        "(216.0, 220.0)"
+      ]
+    ],
+    "boss_persist": true,
+    "boss_samples": {
+      "7:false:30": true,
+      "7:false:60": true,
+      "7:false:89": true,
+      "7:true:30": true,
+      "7:true:60": true,
+      "7:true:89": true
+    },
+    "broad_comparison_hold": false,
+    "choice": "cross",
+    "collected": 3,
+    "complete": true,
+    "contacts": 0,
+    "emissions": [
+      [
+        0,
+        false,
+        1.25
+      ],
+      [
+        0,
+        true,
+        4.25
+      ],
+      [
+        1,
+        false,
+        1.25
+      ],
+      [
+        1,
+        true,
+        4.25
+      ],
+      [
+        2,
+        false,
+        2.25
+      ],
+      [
+        4,
+        true,
+        2.25
+      ],
+      [
+        5,
+        true,
+        2.85
+      ],
+      [
+        5,
+        false,
+        4.45
+      ],
+      [
+        6,
+        false,
+        3.45
+      ]
+    ],
+    "entry": 1,
+    "exits": {
+      "x12_flank_rook": 5.7,
+      "x12_shift_lens": 5.2
+    },
+    "extra_events": [
+      {
+        "chance": 8500,
+        "dry_after": 0,
+        "dry_before": 0,
+        "effective_rank": 3,
+        "expected_rank_centi": 1478,
+        "forced": false,
+        "id": "expert.horizon.support.lens",
+        "offer_wave": 5,
+        "outcome": 7,
+        "position": "(504.0, 635.0)",
+        "proof": "kill",
+        "sample": 1023567647,
+        "source_wave": 5
+      },
+      {
+        "id": "expert.horizon.support.lens",
+        "removed": "collected"
+      },
+      {
+        "chance": 0,
+        "dry_after": 0,
+        "dry_before": 0,
+        "effective_rank": 4,
+        "expected_rank_centi": 1494,
+        "forced": false,
+        "id": "expert.horizon.shift.lens",
+        "offer_wave": 7,
+        "outcome": 5,
+        "position": "(355.0, 635.0)",
+        "proof": "exit",
+        "sample": -1,
+        "source_wave": 6
+      }
+    ],
+    "extra_quiet_seconds": 0.267,
+    "finish": 4,
+    "gates": {
+      "0": 0.0,
+      "1": 5.75,
+      "2": 11.5,
+      "3": 15.25,
+      "4": 23.0,
+      "5": 27.4,
+      "6": 33.35,
+      "7": 38.55
+    },
+    "hit_rank": [
+      -1,
+      -1
+    ],
+    "intentional_curve": false,
+    "kills": {
+      "x12_support_lens": 3.583
+    },
+    "mouse": true,
+    "offered": 3,
+    "peak_tier": 4,
+    "primary": "pulse_cannon",
+    "quiet_seconds": 3.217,
+    "rail_ticks": {
+      "4": {
+        "active": 60,
+        "safe": 60
+      },
+      "6": {
+        "active": 48,
+        "safe": 48
+      }
+    },
+    "reached_shift": true,
+    "resolved_q": 174,
+    "samples": {
+      "5:false:30": true,
+      "5:false:60": true,
+      "5:false:89": true,
+      "5:true:30": true,
+      "5:true:60": true,
+      "5:true:89": true,
+      "6:false:30": true,
+      "6:false:60": true,
+      "6:false:89": true
+    },
+    "seconds": 51.117,
+    "seed_root": "00000000000000000000000000000fa3",
+    "shape": "right_first",
+    "shift_tick": 3.2,
+    "support_persist": true,
+    "timed_offer": 1
+  },
+  {
+    "accepted": true,
+    "actual_curve_hit": false,
+    "bad_tail": false,
+    "banked": false,
+    "base_shape": "original",
+    "boss": {
+      "early_interrupts": 1,
+      "hp": [
+        0,
+        0,
+        0
+      ],
+      "independent_curves": 2,
+      "late_interrupts": 0,
+      "openings": 2,
+      "regulator_destroyed": true,
+      "support_curves": 0
+    },
+    "boss_emissions": [
+      [
+        "warden_independent_lens",
+        true,
+        "(504.0, 220.0)"
+      ],
+      [
+        "warden_independent_lens",
+        false,
+        "(216.0, 220.0)"
+      ]
+    ],
+    "boss_persist": false,
+    "boss_samples": {
+      "7:false:30": true,
+      "7:false:60": true,
+      "7:false:89": true,
+      "7:true:30": true,
+      "7:true:60": true,
+      "7:true:89": true
+    },
+    "broad_comparison_hold": false,
+    "choice": "interrupt",
+    "collected": 1,
+    "complete": true,
+    "contacts": 0,
+    "emissions": [
+      [
+        0,
+        false,
+        1.25
+      ],
+      [
+        0,
+        true,
+        4.25
+      ],
+      [
+        1,
+        true,
+        1.25
+      ],
+      [
+        1,
+        false,
+        4.25
+      ],
+      [
+        2,
+        false,
+        2.25
+      ],
+      [
+        4,
+        true,
+        2.25
+      ],
+      [
+        5,
+        true,
+        4.45
+      ],
+      [
+        6,
+        true,
+        3.45
+      ]
+    ],
+    "entry": 14,
+    "exits": {
+      "x12_shift_lens": 5.2
+    },
+    "extra_events": [
+      {
+        "chance": 3430,
+        "dry_after": 0,
+        "dry_before": 0,
+        "effective_rank": 14,
+        "expected_rank_centi": 1478,
+        "forced": false,
+        "id": "expert.horizon.support.lens",
+        "offer_wave": 5,
+        "outcome": 7,
+        "position": "(216.0, 635.0)",
+        "proof": "kill",
+        "sample": 571247683,
+        "source_wave": 5
+      },
+      {
+        "id": "expert.horizon.support.lens",
+        "removed": "collected"
+      },
+      {
+        "chance": 0,
+        "dry_after": 0,
+        "dry_before": 0,
+        "effective_rank": 15,
+        "expected_rank_centi": 1494,
+        "forced": false,
+        "id": "expert.horizon.shift.lens",
+        "offer_wave": 7,
+        "outcome": 3,
+        "position": "(365.0, 635.0)",
+        "proof": "exit",
+        "sample": -1,
+        "source_wave": 6
+      }
+    ],
+    "extra_quiet_seconds": 0.267,
+    "finish": 15,
+    "gates": {
+      "0": 0.0,
+      "1": 5.75,
+      "2": 11.5,
+      "3": 15.25,
+      "4": 23.0,
+      "5": 27.4,
+      "6": 33.35,
+      "7": 38.55
+    },
+    "hit_rank": [
+      -1,
+      -1
+    ],
+    "intentional_curve": false,
+    "kills": {
+      "x12_flank_rook": 3.267,
+      "x12_support_lens": 1.017
+    },
+    "mouse": false,
+    "offered": 1,
+    "peak_tier": 15,
+    "primary": "pulse_cannon",
+    "quiet_seconds": 3.3,
+    "rail_ticks": {
+      "4": {
+        "active": 60,
+        "safe": 60
+      },
+      "6": {
+        "active": 48,
+        "safe": 48
+      }
+    },
+    "reached_shift": true,
+    "resolved_q": 174,
+    "samples": {
+      "5:true:30": true,
+      "5:true:60": true,
+      "5:true:89": true,
+      "6:true:30": true,
+      "6:true:60": true,
+      "6:true:89": true
+    },
+    "seconds": 51.983,
+    "seed_root": "00000000000000000000000000000fa2",
+    "shape": "left_first",
+    "shift_tick": 3.2,
+    "support_persist": false,
+    "timed_offer": 1
+  },
+  {
+    "accepted": true,
+    "actual_curve_hit": false,
+    "bad_tail": false,
+    "banked": false,
+    "base_shape": "original",
+    "boss": {
+      "early_interrupts": 0,
+      "hp": [
+        0,
+        0,
+        8
+      ],
+      "independent_curves": 1,
+      "late_interrupts": 1,
+      "openings": 1,
+      "regulator_destroyed": false,
+      "support_curves": 1
+    },
+    "boss_emissions": [
+      [
+        "warden_support",
+        false,
+        "(250.0, 245.0)"
+      ],
+      [
+        "warden_independent_lens",
+        true,
+        "(504.0, 220.0)"
+      ]
+    ],
+    "boss_persist": true,
+    "boss_samples": {
+      "7:false:30": true,
+      "7:false:60": true,
+      "7:false:89": true,
+      "7:true:30": true,
+      "7:true:60": true,
+      "7:true:89": true
+    },
+    "broad_comparison_hold": false,
+    "choice": "cross",
+    "collected": 1,
+    "complete": true,
+    "contacts": 0,
+    "emissions": [
+      [
+        0,
+        false,
+        1.25
+      ],
+      [
+        0,
+        true,
+        4.25
+      ],
+      [
+        1,
+        true,
+        1.25
+      ],
+      [
+        1,
+        false,
+        4.25
+      ],
+      [
+        2,
+        false,
+        2.25
+      ],
+      [
+        4,
+        true,
+        2.25
+      ],
+      [
+        5,
+        false,
+        2.85
+      ],
+      [
+        5,
+        true,
+        4.45
+      ],
+      [
+        6,
+        true,
+        3.45
+      ]
+    ],
+    "entry": 14,
+    "exits": {
+      "x12_flank_rook": 5.7,
+      "x12_shift_lens": 5.2
+    },
+    "extra_events": [
+      {
+        "chance": 3430,
+        "dry_after": 0,
+        "dry_before": 0,
+        "effective_rank": 14,
+        "expected_rank_centi": 1478,
+        "forced": false,
+        "id": "expert.horizon.support.lens",
+        "offer_wave": 5,
+        "outcome": 7,
+        "position": "(216.0, 635.0)",
+        "proof": "kill",
+        "sample": 571247683,
+        "source_wave": 5
+      },
+      {
+        "id": "expert.horizon.support.lens",
+        "removed": "collected"
+      },
+      {
+        "chance": 0,
+        "dry_after": 0,
+        "dry_before": 0,
+        "effective_rank": 15,
+        "expected_rank_centi": 1494,
+        "forced": false,
+        "id": "expert.horizon.shift.lens",
+        "offer_wave": 7,
+        "outcome": 3,
+        "position": "(365.0, 635.0)",
+        "proof": "exit",
+        "sample": -1,
+        "source_wave": 6
+      }
+    ],
+    "extra_quiet_seconds": 0.267,
+    "finish": 15,
+    "gates": {
+      "0": 0.0,
+      "1": 5.75,
+      "2": 11.5,
+      "3": 15.25,
+      "4": 23.0,
+      "5": 27.4,
+      "6": 33.35,
+      "7": 38.55
+    },
+    "hit_rank": [
+      -1,
+      -1
+    ],
+    "intentional_curve": false,
+    "kills": {
+      "x12_support_lens": 3.567
+    },
+    "mouse": false,
+    "offered": 1,
+    "peak_tier": 15,
+    "primary": "pulse_cannon",
+    "quiet_seconds": 3.3,
+    "rail_ticks": {
+      "4": {
+        "active": 60,
+        "safe": 60
+      },
+      "6": {
+        "active": 48,
+        "safe": 48
+      }
+    },
+    "reached_shift": true,
+    "resolved_q": 174,
+    "samples": {
+      "5:false:30": true,
+      "5:false:60": true,
+      "5:false:89": true,
+      "5:true:30": true,
+      "5:true:60": true,
+      "5:true:89": true,
+      "6:true:30": true,
+      "6:true:60": true,
+      "6:true:89": true
+    },
+    "seconds": 46.117,
+    "seed_root": "00000000000000000000000000000fa2",
+    "shape": "left_first",
+    "shift_tick": 3.2,
+    "support_persist": true,
+    "timed_offer": 1
+  },
+  {
+    "accepted": true,
+    "actual_curve_hit": false,
+    "bad_tail": false,
+    "banked": false,
+    "base_shape": "mirror",
+    "boss": {
+      "early_interrupts": 1,
+      "hp": [
+        0,
+        0,
+        0
+      ],
+      "independent_curves": 2,
+      "late_interrupts": 0,
+      "openings": 2,
+      "regulator_destroyed": true,
+      "support_curves": 0
+    },
+    "boss_emissions": [
+      [
+        "warden_independent_lens",
+        true,
+        "(504.0, 220.0)"
+      ],
+      [
+        "warden_independent_lens",
+        false,
+        "(216.0, 220.0)"
+      ]
+    ],
+    "boss_persist": false,
+    "boss_samples": {
+      "7:false:30": true,
+      "7:false:60": true,
+      "7:false:89": true,
+      "7:true:30": true,
+      "7:true:60": true,
+      "7:true:89": true
+    },
+    "broad_comparison_hold": false,
+    "choice": "interrupt",
+    "collected": 1,
+    "complete": true,
+    "contacts": 0,
+    "emissions": [
+      [
+        0,
+        false,
+        1.25
+      ],
+      [
+        0,
+        true,
+        4.25
+      ],
+      [
+        1,
+        false,
+        1.25
+      ],
+      [
+        1,
+        true,
+        4.25
+      ],
+      [
+        2,
+        false,
+        2.25
+      ],
+      [
+        4,
+        true,
+        2.25
+      ],
+      [
+        5,
+        false,
+        4.45
+      ],
+      [
+        6,
+        false,
+        3.45
+      ]
+    ],
+    "entry": 14,
+    "exits": {
+      "x12_shift_lens": 5.2
+    },
+    "extra_events": [
+      {
+        "chance": 3430,
+        "dry_after": 0,
+        "dry_before": 0,
+        "effective_rank": 14,
+        "expected_rank_centi": 1478,
+        "forced": false,
+        "id": "expert.horizon.support.lens",
+        "offer_wave": 5,
+        "outcome": 7,
+        "position": "(504.0, 635.0)",
+        "proof": "kill",
+        "sample": 1023567647,
+        "source_wave": 5
+      },
+      {
+        "id": "expert.horizon.support.lens",
+        "removed": "collected"
+      },
+      {
+        "chance": 0,
+        "dry_after": 0,
+        "dry_before": 0,
+        "effective_rank": 15,
+        "expected_rank_centi": 1494,
+        "forced": false,
+        "id": "expert.horizon.shift.lens",
+        "offer_wave": 7,
+        "outcome": 3,
+        "position": "(355.0, 635.0)",
+        "proof": "exit",
+        "sample": -1,
+        "source_wave": 6
+      }
+    ],
+    "extra_quiet_seconds": 0.267,
+    "finish": 15,
+    "gates": {
+      "0": 0.0,
+      "1": 5.75,
+      "2": 11.5,
+      "3": 15.25,
+      "4": 23.0,
+      "5": 27.4,
+      "6": 33.35,
+      "7": 38.55
+    },
+    "hit_rank": [
+      -1,
+      -1
+    ],
+    "intentional_curve": false,
+    "kills": {
+      "x12_flank_rook": 3.283,
+      "x12_support_lens": 1.017
+    },
+    "mouse": true,
+    "offered": 1,
+    "peak_tier": 15,
+    "primary": "pulse_cannon",
+    "quiet_seconds": 3.3,
+    "rail_ticks": {
+      "4": {
+        "active": 60,
+        "safe": 60
+      },
+      "6": {
+        "active": 48,
+        "safe": 48
+      }
+    },
+    "reached_shift": true,
+    "resolved_q": 174,
+    "samples": {
+      "5:false:30": true,
+      "5:false:60": true,
+      "5:false:89": true,
+      "6:false:30": true,
+      "6:false:60": true,
+      "6:false:89": true
+    },
+    "seconds": 51.983,
+    "seed_root": "00000000000000000000000000000fa3",
+    "shape": "right_first",
+    "shift_tick": 3.2,
+    "support_persist": false,
+    "timed_offer": 1
+  },
+  {
+    "accepted": true,
+    "actual_curve_hit": false,
+    "bad_tail": false,
+    "banked": false,
+    "base_shape": "mirror",
+    "boss": {
+      "early_interrupts": 0,
+      "hp": [
+        0,
+        0,
+        8
+      ],
+      "independent_curves": 1,
+      "late_interrupts": 1,
+      "openings": 1,
+      "regulator_destroyed": false,
+      "support_curves": 1
+    },
+    "boss_emissions": [
+      [
+        "warden_support",
+        false,
+        "(250.0, 245.0)"
+      ],
+      [
+        "warden_independent_lens",
+        true,
+        "(504.0, 220.0)"
+      ]
+    ],
+    "boss_persist": true,
+    "boss_samples": {
+      "7:false:30": true,
+      "7:false:60": true,
+      "7:false:89": true,
+      "7:true:30": true,
+      "7:true:60": true,
+      "7:true:89": true
+    },
+    "broad_comparison_hold": false,
+    "choice": "cross",
+    "collected": 1,
+    "complete": true,
+    "contacts": 0,
+    "emissions": [
+      [
+        0,
+        false,
+        1.25
+      ],
+      [
+        0,
+        true,
+        4.25
+      ],
+      [
+        1,
+        false,
+        1.25
+      ],
+      [
+        1,
+        true,
+        4.25
+      ],
+      [
+        2,
+        false,
+        2.25
+      ],
+      [
+        4,
+        true,
+        2.25
+      ],
+      [
+        5,
+        true,
+        2.85
+      ],
+      [
+        5,
+        false,
+        4.45
+      ],
+      [
+        6,
+        false,
+        3.45
+      ]
+    ],
+    "entry": 14,
+    "exits": {
+      "x12_flank_rook": 5.7,
+      "x12_shift_lens": 5.2
+    },
+    "extra_events": [
+      {
+        "chance": 3430,
+        "dry_after": 0,
+        "dry_before": 0,
+        "effective_rank": 14,
+        "expected_rank_centi": 1478,
+        "forced": false,
+        "id": "expert.horizon.support.lens",
+        "offer_wave": 5,
+        "outcome": 7,
+        "position": "(504.0, 635.0)",
+        "proof": "kill",
+        "sample": 1023567647,
+        "source_wave": 5
+      },
+      {
+        "id": "expert.horizon.support.lens",
+        "removed": "collected"
+      },
+      {
+        "chance": 0,
+        "dry_after": 0,
+        "dry_before": 0,
+        "effective_rank": 15,
+        "expected_rank_centi": 1494,
+        "forced": false,
+        "id": "expert.horizon.shift.lens",
+        "offer_wave": 7,
+        "outcome": 3,
+        "position": "(355.0, 635.0)",
+        "proof": "exit",
+        "sample": -1,
+        "source_wave": 6
+      }
+    ],
+    "extra_quiet_seconds": 0.267,
+    "finish": 15,
+    "gates": {
+      "0": 0.0,
+      "1": 5.75,
+      "2": 11.5,
+      "3": 15.25,
+      "4": 23.0,
+      "5": 27.4,
+      "6": 33.35,
+      "7": 38.55
+    },
+    "hit_rank": [
+      -1,
+      -1
+    ],
+    "intentional_curve": false,
+    "kills": {
+      "x12_support_lens": 3.567
+    },
+    "mouse": true,
+    "offered": 1,
+    "peak_tier": 15,
+    "primary": "pulse_cannon",
+    "quiet_seconds": 3.3,
+    "rail_ticks": {
+      "4": {
+        "active": 60,
+        "safe": 60
+      },
+      "6": {
+        "active": 48,
+        "safe": 48
+      }
+    },
+    "reached_shift": true,
+    "resolved_q": 174,
+    "samples": {
+      "5:false:30": true,
+      "5:false:60": true,
+      "5:false:89": true,
+      "5:true:30": true,
+      "5:true:60": true,
+      "5:true:89": true,
+      "6:false:30": true,
+      "6:false:60": true,
+      "6:false:89": true
+    },
+    "seconds": 46.117,
+    "seed_root": "00000000000000000000000000000fa3",
+    "shape": "right_first",
+    "shift_tick": 3.2,
+    "support_persist": true,
+    "timed_offer": 1
+  },
+  {
+    "accepted": true,
+    "actual_curve_hit": false,
+    "bad_tail": false,
+    "banked": false,
+    "base_shape": "original",
+    "boss": {
+      "early_interrupts": 1,
+      "hp": [
+        0,
+        0,
+        0
+      ],
+      "independent_curves": 2,
+      "late_interrupts": 0,
+      "openings": 2,
+      "regulator_destroyed": true,
+      "support_curves": 0
+    },
+    "boss_emissions": [
+      [
+        "warden_independent_lens",
+        true,
+        "(504.0, 220.0)"
+      ],
+      [
+        "warden_independent_lens",
+        false,
+        "(216.0, 220.0)"
+      ]
+    ],
+    "boss_persist": false,
+    "boss_samples": {
+      "7:false:30": true,
+      "7:false:60": true,
+      "7:false:89": true,
+      "7:true:30": true,
+      "7:true:60": true,
+      "7:true:89": true
+    },
+    "broad_comparison_hold": false,
+    "choice": "interrupt",
+    "collected": 0,
+    "complete": true,
+    "contacts": 0,
+    "emissions": [
+      [
+        0,
+        false,
+        1.25
+      ],
+      [
+        0,
+        true,
+        4.25
+      ],
+      [
+        1,
+        true,
+        1.25
+      ],
+      [
+        1,
+        false,
+        4.25
+      ],
+      [
+        2,
+        false,
+        2.25
+      ],
+      [
+        4,
+        true,
+        2.25
+      ],
+      [
+        5,
+        true,
+        4.45
+      ],
+      [
+        6,
+        true,
+        3.45
+      ]
+    ],
+    "entry": 15,
+    "exits": {
+      "x12_shift_lens": 5.2
+    },
+    "extra_events": [
+      {
+        "chance": 0,
+        "dry_after": 0,
+        "dry_before": 0,
+        "effective_rank": 15,
+        "expected_rank_centi": 1478,
+        "forced": false,
+        "id": "expert.horizon.support.lens",
+        "offer_wave": 5,
+        "outcome": 3,
+        "position": "(216.0, 635.0)",
+        "proof": "kill",
+        "sample": -1,
+        "source_wave": 5
+      },
+      {
+        "chance": 0,
+        "dry_after": 0,
+        "dry_before": 0,
+        "effective_rank": 15,
+        "expected_rank_centi": 1494,
+        "forced": false,
+        "id": "expert.horizon.shift.lens",
+        "offer_wave": 7,
+        "outcome": 3,
+        "position": "(365.0, 635.0)",
+        "proof": "exit",
+        "sample": -1,
+        "source_wave": 6
+      }
+    ],
+    "extra_quiet_seconds": 0.85,
+    "finish": 15,
+    "gates": {
+      "0": 0.0,
+      "1": 5.75,
+      "2": 11.5,
+      "3": 15.25,
+      "4": 23.0,
+      "5": 27.4,
+      "6": 33.35,
+      "7": 38.55
+    },
+    "hit_rank": [
+      -1,
+      -1
+    ],
+    "intentional_curve": false,
+    "kills": {
+      "x12_flank_rook": 2.3,
+      "x12_support_lens": 1.017
+    },
+    "mouse": false,
+    "offered": 0,
+    "peak_tier": 15,
+    "primary": "pulse_cannon",
+    "quiet_seconds": 3.3,
+    "rail_ticks": {
+      "4": {
+        "active": 60,
+        "safe": 60
+      },
+      "6": {
+        "active": 48,
+        "safe": 48
+      }
+    },
+    "reached_shift": true,
+    "resolved_q": 174,
+    "samples": {
+      "5:true:30": true,
+      "5:true:60": true,
+      "5:true:89": true,
+      "6:true:30": true,
+      "6:true:60": true,
+      "6:true:89": true
+    },
+    "seconds": 52.117,
+    "seed_root": "00000000000000000000000000000fa2",
+    "shape": "left_first",
+    "shift_tick": 3.2,
+    "support_persist": false,
+    "timed_offer": 1
+  },
+  {
+    "accepted": true,
+    "actual_curve_hit": false,
+    "bad_tail": false,
+    "banked": false,
+    "base_shape": "original",
+    "boss": {
+      "early_interrupts": 0,
+      "hp": [
+        0,
+        0,
+        8
+      ],
+      "independent_curves": 1,
+      "late_interrupts": 1,
+      "openings": 1,
+      "regulator_destroyed": false,
+      "support_curves": 1
+    },
+    "boss_emissions": [
+      [
+        "warden_support",
+        false,
+        "(250.0, 245.0)"
+      ],
+      [
+        "warden_independent_lens",
+        true,
+        "(504.0, 220.0)"
+      ]
+    ],
+    "boss_persist": true,
+    "boss_samples": {
+      "7:false:30": true,
+      "7:false:60": true,
+      "7:false:89": true,
+      "7:true:30": true,
+      "7:true:60": true,
+      "7:true:89": true
+    },
+    "broad_comparison_hold": false,
+    "choice": "cross",
+    "collected": 0,
+    "complete": true,
+    "contacts": 0,
+    "emissions": [
+      [
+        0,
+        false,
+        1.25
+      ],
+      [
+        0,
+        true,
+        4.25
+      ],
+      [
+        1,
+        true,
+        1.25
+      ],
+      [
+        1,
+        false,
+        4.25
+      ],
+      [
+        2,
+        false,
+        2.25
+      ],
+      [
+        4,
+        true,
+        2.25
+      ],
+      [
+        5,
+        false,
+        2.85
+      ],
+      [
+        5,
+        true,
+        4.45
+      ],
+      [
+        6,
+        true,
+        3.45
+      ]
+    ],
+    "entry": 15,
+    "exits": {
+      "x12_shift_lens": 5.2
+    },
+    "extra_events": [
+      {
+        "chance": 0,
+        "dry_after": 0,
+        "dry_before": 0,
+        "effective_rank": 15,
+        "expected_rank_centi": 1478,
+        "forced": false,
+        "id": "expert.horizon.support.lens",
+        "offer_wave": 5,
+        "outcome": 3,
+        "position": "(216.0, 635.0)",
+        "proof": "kill",
+        "sample": -1,
+        "source_wave": 5
+      },
+      {
+        "chance": 0,
+        "dry_after": 0,
+        "dry_before": 0,
+        "effective_rank": 15,
+        "expected_rank_centi": 1494,
+        "forced": false,
+        "id": "expert.horizon.shift.lens",
+        "offer_wave": 7,
+        "outcome": 3,
+        "position": "(365.0, 635.0)",
+        "proof": "exit",
+        "sample": -1,
+        "source_wave": 6
+      }
+    ],
+    "extra_quiet_seconds": 0.267,
+    "finish": 15,
+    "gates": {
+      "0": 0.0,
+      "1": 5.75,
+      "2": 11.5,
+      "3": 15.25,
+      "4": 23.0,
+      "5": 27.4,
+      "6": 33.35,
+      "7": 38.55
+    },
+    "hit_rank": [
+      -1,
+      -1
+    ],
+    "intentional_curve": false,
+    "kills": {
+      "x12_flank_rook": 4.85,
+      "x12_support_lens": 3.567
+    },
+    "mouse": false,
+    "offered": 0,
+    "peak_tier": 15,
+    "primary": "pulse_cannon",
+    "quiet_seconds": 3.3,
+    "rail_ticks": {
+      "4": {
+        "active": 60,
+        "safe": 60
+      },
+      "6": {
+        "active": 48,
+        "safe": 48
+      }
+    },
+    "reached_shift": true,
+    "resolved_q": 174,
+    "samples": {
+      "5:false:30": true,
+      "5:false:60": true,
+      "5:false:89": true,
+      "5:true:30": true,
+      "5:true:60": true,
+      "5:true:89": true,
+      "6:true:30": true,
+      "6:true:60": true,
+      "6:true:89": true
+    },
+    "seconds": 46.117,
+    "seed_root": "00000000000000000000000000000fa2",
+    "shape": "left_first",
+    "shift_tick": 3.2,
+    "support_persist": true,
+    "timed_offer": 1
+  },
+  {
+    "accepted": true,
+    "actual_curve_hit": false,
+    "bad_tail": false,
+    "banked": false,
+    "base_shape": "mirror",
+    "boss": {
+      "early_interrupts": 1,
+      "hp": [
+        0,
+        0,
+        0
+      ],
+      "independent_curves": 2,
+      "late_interrupts": 0,
+      "openings": 2,
+      "regulator_destroyed": true,
+      "support_curves": 0
+    },
+    "boss_emissions": [
+      [
+        "warden_independent_lens",
+        true,
+        "(504.0, 220.0)"
+      ],
+      [
+        "warden_independent_lens",
+        false,
+        "(216.0, 220.0)"
+      ]
+    ],
+    "boss_persist": false,
+    "boss_samples": {
+      "7:false:30": true,
+      "7:false:60": true,
+      "7:false:89": true,
+      "7:true:30": true,
+      "7:true:60": true,
+      "7:true:89": true
+    },
+    "broad_comparison_hold": false,
+    "choice": "interrupt",
+    "collected": 0,
+    "complete": true,
+    "contacts": 0,
+    "emissions": [
+      [
+        0,
+        false,
+        1.25
+      ],
+      [
+        0,
+        true,
+        4.25
+      ],
+      [
+        1,
+        false,
+        1.25
+      ],
+      [
+        1,
+        true,
+        4.25
+      ],
+      [
+        2,
+        false,
+        2.25
+      ],
+      [
+        4,
+        true,
+        2.25
+      ],
+      [
+        5,
+        false,
+        4.45
+      ],
+      [
+        6,
+        false,
+        3.45
+      ]
+    ],
+    "entry": 15,
+    "exits": {
+      "x12_shift_lens": 5.2
+    },
+    "extra_events": [
+      {
+        "chance": 0,
+        "dry_after": 0,
+        "dry_before": 0,
+        "effective_rank": 15,
+        "expected_rank_centi": 1478,
+        "forced": false,
+        "id": "expert.horizon.support.lens",
+        "offer_wave": 5,
+        "outcome": 3,
+        "position": "(504.0, 635.0)",
+        "proof": "kill",
+        "sample": -1,
+        "source_wave": 5
+      },
+      {
+        "chance": 0,
+        "dry_after": 0,
+        "dry_before": 0,
+        "effective_rank": 15,
+        "expected_rank_centi": 1494,
+        "forced": false,
+        "id": "expert.horizon.shift.lens",
+        "offer_wave": 7,
+        "outcome": 3,
+        "position": "(355.0, 635.0)",
+        "proof": "exit",
+        "sample": -1,
+        "source_wave": 6
+      }
+    ],
+    "extra_quiet_seconds": 0.85,
+    "finish": 15,
+    "gates": {
+      "0": 0.0,
+      "1": 5.75,
+      "2": 11.5,
+      "3": 15.25,
+      "4": 23.0,
+      "5": 27.4,
+      "6": 33.35,
+      "7": 38.55
+    },
+    "hit_rank": [
+      -1,
+      -1
+    ],
+    "intentional_curve": false,
+    "kills": {
+      "x12_flank_rook": 2.3,
+      "x12_support_lens": 1.017
+    },
+    "mouse": true,
+    "offered": 0,
+    "peak_tier": 15,
+    "primary": "pulse_cannon",
+    "quiet_seconds": 3.3,
+    "rail_ticks": {
+      "4": {
+        "active": 60,
+        "safe": 60
+      },
+      "6": {
+        "active": 48,
+        "safe": 48
+      }
+    },
+    "reached_shift": true,
+    "resolved_q": 174,
+    "samples": {
+      "5:false:30": true,
+      "5:false:60": true,
+      "5:false:89": true,
+      "6:false:30": true,
+      "6:false:60": true,
+      "6:false:89": true
+    },
+    "seconds": 51.983,
+    "seed_root": "00000000000000000000000000000fa3",
+    "shape": "right_first",
+    "shift_tick": 3.2,
+    "support_persist": false,
+    "timed_offer": 1
+  },
+  {
+    "accepted": true,
+    "actual_curve_hit": false,
+    "bad_tail": false,
+    "banked": false,
+    "base_shape": "mirror",
+    "boss": {
+      "early_interrupts": 0,
+      "hp": [
+        0,
+        0,
+        8
+      ],
+      "independent_curves": 1,
+      "late_interrupts": 1,
+      "openings": 1,
+      "regulator_destroyed": false,
+      "support_curves": 1
+    },
+    "boss_emissions": [
+      [
+        "warden_support",
+        false,
+        "(250.0, 245.0)"
+      ],
+      [
+        "warden_independent_lens",
+        true,
+        "(504.0, 220.0)"
+      ]
+    ],
+    "boss_persist": true,
+    "boss_samples": {
+      "7:false:30": true,
+      "7:false:60": true,
+      "7:false:89": true,
+      "7:true:30": true,
+      "7:true:60": true,
+      "7:true:89": true
+    },
+    "broad_comparison_hold": false,
+    "choice": "cross",
+    "collected": 0,
+    "complete": true,
+    "contacts": 0,
+    "emissions": [
+      [
+        0,
+        false,
+        1.25
+      ],
+      [
+        0,
+        true,
+        4.25
+      ],
+      [
+        1,
+        false,
+        1.25
+      ],
+      [
+        1,
+        true,
+        4.25
+      ],
+      [
+        2,
+        false,
+        2.25
+      ],
+      [
+        4,
+        true,
+        2.25
+      ],
+      [
+        5,
+        true,
+        2.85
+      ],
+      [
+        5,
+        false,
+        4.45
+      ],
+      [
+        6,
+        false,
+        3.45
+      ]
+    ],
+    "entry": 15,
+    "exits": {
+      "x12_shift_lens": 5.2
+    },
+    "extra_events": [
+      {
+        "chance": 0,
+        "dry_after": 0,
+        "dry_before": 0,
+        "effective_rank": 15,
+        "expected_rank_centi": 1478,
+        "forced": false,
+        "id": "expert.horizon.support.lens",
+        "offer_wave": 5,
+        "outcome": 3,
+        "position": "(504.0, 635.0)",
+        "proof": "kill",
+        "sample": -1,
+        "source_wave": 5
+      },
+      {
+        "chance": 0,
+        "dry_after": 0,
+        "dry_before": 0,
+        "effective_rank": 15,
+        "expected_rank_centi": 1494,
+        "forced": false,
+        "id": "expert.horizon.shift.lens",
+        "offer_wave": 7,
+        "outcome": 3,
+        "position": "(355.0, 635.0)",
+        "proof": "exit",
+        "sample": -1,
+        "source_wave": 6
+      }
+    ],
+    "extra_quiet_seconds": 0.267,
+    "finish": 15,
+    "gates": {
+      "0": 0.0,
+      "1": 5.75,
+      "2": 11.5,
+      "3": 15.25,
+      "4": 23.0,
+      "5": 27.4,
+      "6": 33.35,
+      "7": 38.55
+    },
+    "hit_rank": [
+      -1,
+      -1
+    ],
+    "intentional_curve": false,
+    "kills": {
+      "x12_flank_rook": 4.85,
+      "x12_support_lens": 3.567
+    },
+    "mouse": true,
+    "offered": 0,
+    "peak_tier": 15,
+    "primary": "pulse_cannon",
+    "quiet_seconds": 3.3,
+    "rail_ticks": {
+      "4": {
+        "active": 60,
+        "safe": 60
+      },
+      "6": {
+        "active": 48,
+        "safe": 48
+      }
+    },
+    "reached_shift": true,
+    "resolved_q": 174,
+    "samples": {
+      "5:false:30": true,
+      "5:false:60": true,
+      "5:false:89": true,
+      "5:true:30": true,
+      "5:true:60": true,
+      "5:true:89": true,
+      "6:false:30": true,
+      "6:false:60": true,
+      "6:false:89": true
+    },
+    "seconds": 46.117,
+    "seed_root": "00000000000000000000000000000fa3",
+    "shape": "right_first",
+    "shift_tick": 3.2,
+    "support_persist": true,
+    "timed_offer": 1
+  },
+  {
+    "accepted": true,
+    "actual_curve_hit": false,
+    "bad_tail": false,
+    "banked": false,
+    "base_shape": "original",
+    "boss": {
+      "early_interrupts": 0,
+      "hp": [
+        0,
+        0,
+        8
+      ],
+      "independent_curves": 1,
+      "late_interrupts": 1,
+      "openings": 1,
+      "regulator_destroyed": false,
+      "support_curves": 1
+    },
+    "boss_emissions": [
+      [
+        "warden_support",
+        false,
+        "(250.0, 245.0)"
+      ],
+      [
+        "warden_independent_lens",
+        true,
+        "(504.0, 220.0)"
+      ]
+    ],
+    "boss_persist": true,
+    "boss_samples": {
+      "7:false:30": true,
+      "7:false:60": true,
+      "7:false:89": true,
+      "7:true:30": true,
+      "7:true:60": true,
+      "7:true:89": true
+    },
+    "broad_comparison_hold": false,
+    "choice": "cross",
+    "collected": 0,
+    "complete": true,
+    "contacts": 0,
+    "emissions": [
+      [
+        0,
+        false,
+        1.25
+      ],
+      [
+        0,
+        true,
+        4.25
+      ],
+      [
+        1,
+        true,
+        1.25
+      ],
+      [
+        1,
+        false,
+        4.25
+      ],
+      [
+        2,
+        false,
+        2.25
+      ],
+      [
+        4,
+        true,
+        2.25
+      ],
+      [
+        5,
+        false,
+        2.85
+      ],
+      [
+        5,
+        true,
+        4.45
+      ],
+      [
+        6,
+        true,
+        3.45
+      ]
+    ],
+    "entry": 15,
+    "exits": {
+      "x12_shift_lens": 5.2
+    },
+    "extra_events": [
+      {
+        "chance": 0,
+        "dry_after": 0,
+        "dry_before": 0,
+        "effective_rank": 15,
+        "expected_rank_centi": 1478,
+        "forced": false,
+        "id": "expert.horizon.support.lens",
+        "offer_wave": 5,
+        "outcome": 3,
+        "position": "(216.0, 635.0)",
+        "proof": "kill",
+        "sample": -1,
+        "source_wave": 5
+      },
+      {
+        "chance": 0,
+        "dry_after": 0,
+        "dry_before": 0,
+        "effective_rank": 15,
+        "expected_rank_centi": 1494,
+        "forced": false,
+        "id": "expert.horizon.shift.lens",
+        "offer_wave": 7,
+        "outcome": 3,
+        "position": "(365.0, 635.0)",
+        "proof": "exit",
+        "sample": -1,
+        "source_wave": 6
+      }
+    ],
+    "extra_quiet_seconds": 0.267,
+    "finish": 15,
+    "gates": {
+      "0": 0.0,
+      "1": 5.75,
+      "2": 11.5,
+      "3": 15.25,
+      "4": 23.0,
+      "5": 27.4,
+      "6": 33.35,
+      "7": 38.55
+    },
+    "hit_rank": [
+      -1,
+      -1
+    ],
+    "intentional_curve": false,
+    "kills": {
+      "x12_flank_rook": 4.717,
+      "x12_support_lens": 3.567
+    },
+    "mouse": false,
+    "offered": 0,
+    "peak_tier": 15,
+    "primary": "warden_plasma_cannon",
+    "quiet_seconds": 3.383,
+    "rail_ticks": {
+      "4": {
+        "active": 60,
+        "safe": 60
+      },
+      "6": {
+        "active": 48,
+        "safe": 48
+      }
+    },
+    "reached_shift": true,
+    "resolved_q": 174,
+    "samples": {
+      "5:false:30": true,
+      "5:false:60": true,
+      "5:false:89": true,
+      "5:true:30": true,
+      "5:true:60": true,
+      "5:true:89": true,
+      "6:true:30": true,
+      "6:true:60": true,
+      "6:true:89": true
+    },
+    "seconds": 46.017,
+    "seed_root": "00000000000000000000000000000fa2",
+    "shape": "left_first",
+    "shift_tick": 3.05,
+    "support_persist": true,
+    "timed_offer": 1
+  },
+  {
+    "accepted": true,
+    "actual_curve_hit": false,
+    "bad_tail": false,
+    "banked": false,
+    "base_shape": "mirror",
+    "boss": {
+      "early_interrupts": 0,
+      "hp": [
+        0,
+        0,
+        8
+      ],
+      "independent_curves": 1,
+      "late_interrupts": 1,
+      "openings": 1,
+      "regulator_destroyed": false,
+      "support_curves": 1
+    },
+    "boss_emissions": [
+      [
+        "warden_support",
+        false,
+        "(250.0, 245.0)"
+      ],
+      [
+        "warden_independent_lens",
+        true,
+        "(504.0, 220.0)"
+      ]
+    ],
+    "boss_persist": true,
+    "boss_samples": {
+      "7:false:30": true,
+      "7:false:60": true,
+      "7:false:89": true,
+      "7:true:30": true,
+      "7:true:60": true,
+      "7:true:89": true
+    },
+    "broad_comparison_hold": false,
+    "choice": "cross",
+    "collected": 0,
+    "complete": true,
+    "contacts": 0,
+    "emissions": [
+      [
+        0,
+        false,
+        1.25
+      ],
+      [
+        0,
+        true,
+        4.25
+      ],
+      [
+        1,
+        false,
+        1.25
+      ],
+      [
+        1,
+        true,
+        4.25
+      ],
+      [
+        2,
+        false,
+        2.25
+      ],
+      [
+        4,
+        true,
+        2.25
+      ],
+      [
+        5,
+        true,
+        2.85
+      ],
+      [
+        5,
+        false,
+        4.45
+      ],
+      [
+        6,
+        false,
+        3.45
+      ]
+    ],
+    "entry": 15,
+    "exits": {
+      "x12_shift_lens": 5.2
+    },
+    "extra_events": [
+      {
+        "chance": 0,
+        "dry_after": 0,
+        "dry_before": 0,
+        "effective_rank": 15,
+        "expected_rank_centi": 1478,
+        "forced": false,
+        "id": "expert.horizon.support.lens",
+        "offer_wave": 5,
+        "outcome": 3,
+        "position": "(504.0, 635.0)",
+        "proof": "kill",
+        "sample": -1,
+        "source_wave": 5
+      },
+      {
+        "chance": 0,
+        "dry_after": 0,
+        "dry_before": 0,
+        "effective_rank": 15,
+        "expected_rank_centi": 1494,
+        "forced": false,
+        "id": "expert.horizon.shift.lens",
+        "offer_wave": 7,
+        "outcome": 3,
+        "position": "(355.0, 635.0)",
+        "proof": "exit",
+        "sample": -1,
+        "source_wave": 6
+      }
+    ],
+    "extra_quiet_seconds": 0.267,
+    "finish": 15,
+    "gates": {
+      "0": 0.0,
+      "1": 5.75,
+      "2": 11.5,
+      "3": 15.25,
+      "4": 23.0,
+      "5": 27.4,
+      "6": 33.35,
+      "7": 38.55
+    },
+    "hit_rank": [
+      -1,
+      -1
+    ],
+    "intentional_curve": false,
+    "kills": {
+      "x12_flank_rook": 4.717,
+      "x12_support_lens": 3.567
+    },
+    "mouse": true,
+    "offered": 0,
+    "peak_tier": 15,
+    "primary": "warden_plasma_cannon",
+    "quiet_seconds": 3.383,
+    "rail_ticks": {
+      "4": {
+        "active": 60,
+        "safe": 60
+      },
+      "6": {
+        "active": 48,
+        "safe": 48
+      }
+    },
+    "reached_shift": true,
+    "resolved_q": 174,
+    "samples": {
+      "5:false:30": true,
+      "5:false:60": true,
+      "5:false:89": true,
+      "5:true:30": true,
+      "5:true:60": true,
+      "5:true:89": true,
+      "6:false:30": true,
+      "6:false:60": true,
+      "6:false:89": true
+    },
+    "seconds": 46.017,
+    "seed_root": "00000000000000000000000000000fa3",
+    "shape": "right_first",
+    "shift_tick": 3.067,
+    "support_persist": true,
+    "timed_offer": 1
+  },
+  {
+    "accepted": true,
+    "actual_curve_hit": false,
+    "bad_tail": false,
+    "banked": false,
+    "base_shape": "original",
+    "boss": {
+      "early_interrupts": 0,
+      "hp": [
+        0,
+        0,
+        0
+      ],
+      "independent_curves": 6,
+      "late_interrupts": 1,
+      "openings": 6,
+      "regulator_destroyed": true,
+      "support_curves": 1
+    },
+    "boss_emissions": [
+      [
+        "warden_support",
+        false,
+        "(250.0, 245.0)"
+      ],
+      [
+        "warden_independent_lens",
+        true,
+        "(504.0, 220.0)"
+      ],
+      [
+        "warden_independent_lens",
+        false,
+        "(216.0, 220.0)"
+      ],
+      [
+        "warden_independent_lens",
+        true,
+        "(504.0, 220.0)"
+      ],
+      [
+        "warden_independent_lens",
+        false,
+        "(216.0, 220.0)"
+      ],
+      [
+        "warden_independent_lens",
+        true,
+        "(504.0, 220.0)"
+      ],
+      [
+        "warden_independent_lens",
+        false,
+        "(216.0, 220.0)"
+      ]
+    ],
+    "boss_persist": false,
+    "boss_samples": {
+      "7:false:30": true,
+      "7:false:60": true,
+      "7:false:89": true,
+      "7:true:30": true,
+      "7:true:60": true,
+      "7:true:89": true
+    },
+    "broad_comparison_hold": true,
+    "choice": "cross",
+    "collected": 0,
+    "complete": true,
+    "contacts": 0,
+    "emissions": [
+      [
+        0,
+        false,
+        1.25
+      ],
+      [
+        0,
+        true,
+        4.25
+      ],
+      [
+        1,
+        true,
+        1.25
+      ],
+      [
+        1,
+        false,
+        4.25
+      ],
+      [
+        2,
+        false,
+        2.25
+      ],
+      [
+        4,
+        true,
+        2.25
+      ],
+      [
+        5,
+        false,
+        2.85
+      ],
+      [
+        5,
+        true,
+        4.45
+      ],
+      [
+        6,
+        true,
+        3.45
+      ]
+    ],
+    "entry": 15,
+    "exits": {
+      "x12_shift_lens": 5.2
+    },
+    "extra_events": [
+      {
+        "chance": 0,
+        "dry_after": 0,
+        "dry_before": 0,
+        "effective_rank": 15,
+        "expected_rank_centi": 1478,
+        "forced": false,
+        "id": "expert.horizon.support.lens",
+        "offer_wave": 5,
+        "outcome": 3,
+        "position": "(216.0, 635.0)",
+        "proof": "kill",
+        "sample": -1,
+        "source_wave": 5
+      },
+      {
+        "chance": 0,
+        "dry_after": 0,
+        "dry_before": 0,
+        "effective_rank": 15,
+        "expected_rank_centi": 1494,
+        "forced": false,
+        "id": "expert.horizon.shift.lens",
+        "offer_wave": 7,
+        "outcome": 3,
+        "position": "(365.0, 635.0)",
+        "proof": "exit",
+        "sample": -1,
+        "source_wave": 6
+      }
+    ],
+    "extra_quiet_seconds": 0.267,
+    "finish": 15,
+    "gates": {
+      "0": 0.0,
+      "1": 5.75,
+      "2": 11.5,
+      "3": 15.25,
+      "4": 23.0,
+      "5": 27.4,
+      "6": 33.35,
+      "7": 38.55
+    },
+    "hit_rank": [
+      -1,
+      -1
+    ],
+    "intentional_curve": false,
+    "kills": {
+      "x12_flank_rook": 4.333,
+      "x12_support_lens": 3.833
+    },
+    "mouse": false,
+    "offered": 0,
+    "peak_tier": 15,
+    "primary": "plasma_spreader",
+    "quiet_seconds": 2.633,
+    "rail_ticks": {
+      "4": {
+        "active": 60,
+        "safe": 60
+      },
+      "6": {
+        "active": 48,
+        "safe": 48
+      }
+    },
+    "reached_shift": true,
+    "resolved_q": 174,
+    "samples": {
+      "5:false:30": true,
+      "5:false:60": true,
+      "5:false:89": true,
+      "5:true:30": true,
+      "5:true:60": true,
+      "5:true:89": true,
+      "6:true:30": true,
+      "6:true:60": true,
+      "6:true:89": true
+    },
+    "seconds": 75.217,
+    "seed_root": "00000000000000000000000000000fa2",
+    "shape": "left_first",
+    "shift_tick": 3.083,
+    "support_persist": true,
+    "timed_offer": 1
+  },
+  {
+    "accepted": true,
+    "actual_curve_hit": false,
+    "bad_tail": false,
+    "banked": false,
+    "base_shape": "mirror",
+    "boss": {
+      "early_interrupts": 0,
+      "hp": [
+        0,
+        0,
+        0
+      ],
+      "independent_curves": 6,
+      "late_interrupts": 1,
+      "openings": 6,
+      "regulator_destroyed": true,
+      "support_curves": 1
+    },
+    "boss_emissions": [
+      [
+        "warden_support",
+        false,
+        "(250.0, 245.0)"
+      ],
+      [
+        "warden_independent_lens",
+        true,
+        "(504.0, 220.0)"
+      ],
+      [
+        "warden_independent_lens",
+        false,
+        "(216.0, 220.0)"
+      ],
+      [
+        "warden_independent_lens",
+        true,
+        "(504.0, 220.0)"
+      ],
+      [
+        "warden_independent_lens",
+        false,
+        "(216.0, 220.0)"
+      ],
+      [
+        "warden_independent_lens",
+        true,
+        "(504.0, 220.0)"
+      ],
+      [
+        "warden_independent_lens",
+        false,
+        "(216.0, 220.0)"
+      ]
+    ],
+    "boss_persist": false,
+    "boss_samples": {
+      "7:false:30": true,
+      "7:false:60": true,
+      "7:false:89": true,
+      "7:true:30": true,
+      "7:true:60": true,
+      "7:true:89": true
+    },
+    "broad_comparison_hold": true,
+    "choice": "cross",
+    "collected": 0,
+    "complete": true,
+    "contacts": 0,
+    "emissions": [
+      [
+        0,
+        false,
+        1.25
+      ],
+      [
+        0,
+        true,
+        4.25
+      ],
+      [
+        1,
+        false,
+        1.25
+      ],
+      [
+        1,
+        true,
+        4.25
+      ],
+      [
+        2,
+        false,
+        2.25
+      ],
+      [
+        4,
+        true,
+        2.25
+      ],
+      [
+        5,
+        true,
+        2.85
+      ],
+      [
+        5,
+        false,
+        4.45
+      ],
+      [
+        6,
+        false,
+        3.45
+      ]
+    ],
+    "entry": 15,
+    "exits": {
+      "x12_shift_lens": 5.2
+    },
+    "extra_events": [
+      {
+        "chance": 0,
+        "dry_after": 0,
+        "dry_before": 0,
+        "effective_rank": 15,
+        "expected_rank_centi": 1478,
+        "forced": false,
+        "id": "expert.horizon.support.lens",
+        "offer_wave": 5,
+        "outcome": 3,
+        "position": "(504.0, 635.0)",
+        "proof": "kill",
+        "sample": -1,
+        "source_wave": 5
+      },
+      {
+        "chance": 0,
+        "dry_after": 0,
+        "dry_before": 0,
+        "effective_rank": 15,
+        "expected_rank_centi": 1494,
+        "forced": false,
+        "id": "expert.horizon.shift.lens",
+        "offer_wave": 7,
+        "outcome": 3,
+        "position": "(355.0, 635.0)",
+        "proof": "exit",
+        "sample": -1,
+        "source_wave": 6
+      }
+    ],
+    "extra_quiet_seconds": 0.267,
+    "finish": 15,
+    "gates": {
+      "0": 0.0,
+      "1": 5.75,
+      "2": 11.5,
+      "3": 15.25,
+      "4": 23.0,
+      "5": 27.4,
+      "6": 33.35,
+      "7": 38.55
+    },
+    "hit_rank": [
+      -1,
+      -1
+    ],
+    "intentional_curve": false,
+    "kills": {
+      "x12_flank_rook": 4.333,
+      "x12_support_lens": 3.833
+    },
+    "mouse": true,
+    "offered": 0,
+    "peak_tier": 15,
+    "primary": "plasma_spreader",
+    "quiet_seconds": 2.633,
+    "rail_ticks": {
+      "4": {
+        "active": 60,
+        "safe": 60
+      },
+      "6": {
+        "active": 48,
+        "safe": 48
+      }
+    },
+    "reached_shift": true,
+    "resolved_q": 174,
+    "samples": {
+      "5:false:30": true,
+      "5:false:60": true,
+      "5:false:89": true,
+      "5:true:30": true,
+      "5:true:60": true,
+      "5:true:89": true,
+      "6:false:30": true,
+      "6:false:60": true,
+      "6:false:89": true
+    },
+    "seconds": 75.217,
+    "seed_root": "00000000000000000000000000000fa3",
+    "shape": "right_first",
+    "shift_tick": 3.083,
+    "support_persist": true,
+    "timed_offer": 1
+  },
+  {
+    "accepted": true,
+    "actual_curve_hit": true,
+    "bad_tail": false,
+    "banked": false,
+    "base_shape": "original",
+    "boss": {
+      "early_interrupts": 0,
+      "hp": [
+        0,
+        0,
+        8
+      ],
+      "independent_curves": 1,
+      "late_interrupts": 1,
+      "openings": 1,
+      "regulator_destroyed": false,
+      "support_curves": 1
+    },
+    "boss_emissions": [
+      [
+        "warden_support",
+        false,
+        "(250.0, 245.0)"
+      ],
+      [
+        "warden_independent_lens",
+        true,
+        "(504.0, 220.0)"
+      ]
+    ],
+    "boss_persist": true,
+    "boss_samples": {
+      "7:false:30": true,
+      "7:false:60": true,
+      "7:false:89": true,
+      "7:true:30": true,
+      "7:true:60": true,
+      "7:true:89": true
+    },
+    "broad_comparison_hold": false,
+    "choice": "cross",
+    "collected": 0,
+    "complete": true,
+    "contacts": 1,
+    "emissions": [
+      [
+        0,
+        false,
+        1.25
+      ],
+      [
+        0,
+        true,
+        4.25
+      ],
+      [
+        1,
+        true,
+        1.25
+      ],
+      [
+        1,
+        false,
+        4.25
+      ],
+      [
+        2,
+        false,
+        2.25
+      ],
+      [
+        4,
+        true,
+        2.25
+      ],
+      [
+        5,
+        false,
+        2.85
+      ],
+      [
+        5,
+        true,
+        4.45
+      ],
+      [
+        6,
+        true,
+        3.45
+      ]
+    ],
+    "entry": 15,
+    "exits": {
+      "x12_shift_lens": 5.2
+    },
+    "extra_events": [
+      {
+        "chance": 0,
+        "dry_after": 0,
+        "dry_before": 0,
+        "effective_rank": 15,
+        "expected_rank_centi": 1478,
+        "forced": false,
+        "id": "expert.horizon.support.lens",
+        "offer_wave": 5,
+        "outcome": 3,
+        "position": "(216.0, 635.0)",
+        "proof": "kill",
+        "sample": -1,
+        "source_wave": 5
+      },
+      {
+        "chance": 0,
+        "dry_after": 0,
+        "dry_before": 0,
+        "effective_rank": 14,
+        "expected_rank_centi": 1494,
+        "forced": false,
+        "id": "expert.horizon.shift.lens",
+        "offer_wave": 7,
+        "outcome": 5,
+        "position": "(365.0, 635.0)",
+        "proof": "exit",
+        "sample": -1,
+        "source_wave": 6
+      }
+    ],
+    "extra_quiet_seconds": 0.267,
+    "finish": 14,
+    "gates": {
+      "0": 0.0,
+      "1": 5.75,
+      "2": 11.5,
+      "3": 15.25,
+      "4": 23.0,
+      "5": 27.4,
+      "6": 33.35,
+      "7": 38.55
+    },
+    "hit_rank": [
+      15,
+      14
+    ],
+    "intentional_curve": true,
+    "kills": {
+      "x12_flank_rook": 4.85,
+      "x12_support_lens": 3.567
+    },
+    "mouse": false,
+    "offered": 0,
+    "peak_tier": 15,
+    "primary": "pulse_cannon",
+    "quiet_seconds": 3.3,
+    "rail_ticks": {
+      "4": {
+        "active": 60,
+        "safe": 60
+      },
+      "6": {
+        "active": 48,
+        "safe": 48
+      }
+    },
+    "reached_shift": false,
+    "resolved_q": 174,
+    "samples": {
+      "5:false:30": true,
+      "5:false:60": true,
+      "5:false:89": true,
+      "5:true:30": true,
+      "5:true:60": true,
+      "5:true:89": true,
+      "6:true:30": true,
+      "6:true:60": true,
+      "6:true:89": true
+    },
+    "seconds": 46.117,
+    "seed_root": "00000000000000000000000000000fa2",
+    "shape": "left_first",
+    "shift_tick": -1.0,
+    "support_persist": true,
+    "timed_offer": 1
+  }
+]
