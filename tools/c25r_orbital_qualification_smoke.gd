@@ -110,7 +110,7 @@ func safe_target(scene: Sortie, desired: float) -> float:
 	return selected
 
 
-func guide(scene: Sortie, mouse: bool, tier: int, fail_save := false, diagnostic := true, use_secondary := false) -> Dictionary:
+func guide(scene: Sortie, mouse: bool, tier: int, fail_save := false, diagnostic := true, use_secondary := false, unbanked := false) -> Dictionary:
 	var waves := scene._waves
 	var ship := scene._ship
 	var primary := scene.control_action(&"primary_fire")
@@ -165,7 +165,7 @@ func guide(scene: Sortie, mouse: bool, tier: int, fail_save := false, diagnostic
 			var nearest := INF
 			for item in scene._range._pickups:
 				if item.position.y < ship.position.y - 235.0 or item.position.y > ship.position.y + 30.0: continue
-				var useful := (item.kind == Run.Pickup.WEAPON and scene.run.primary_tier < 10) or (item.kind == Run.Pickup.SHIELD and scene.run.passive_shields < 3) or (item.kind == Run.Pickup.MISSILE and scene.run.missile_charges < scene.run.missile_capacity)
+				var useful := (item.kind == Run.Pickup.WEAPON and scene.run.primary_tier < scene.run.primary_tier_cap) or (item.kind == Run.Pickup.SHIELD and scene.run.passive_shields < 3) or (item.kind == Run.Pickup.MISSILE and scene.run.missile_charges < scene.run.missile_capacity)
 				if useful and absf(ship.position.x - item.position.x) < nearest:
 					nearest = absf(ship.position.x - item.position.x)
 					target = item.position.x
@@ -287,7 +287,7 @@ func guide(scene: Sortie, mouse: bool, tier: int, fail_save := false, diagnostic
 		"quiet_begin": snappedf(max_quiet_start, 0.001), "quiet_end": snappedf(max_quiet_end, 0.001), "quiet_source_ticks": max_quiet_counts,
 		"forced": trace.filter(func(x): return x.get("forced", false)).size(), "samples": trace.filter(func(x): return x.get("sample", -1) >= 0).size()}
 	if complete:
-		check(banked and waves.budget.events().size() == 20 and waves.budget.resolved_q == 358 and waves.budget.ended and not waves.budget.failed and carriers.has("plasma_spreader") and carriers.has("engine_accelerator") and carriers.has("reflection_lens"), "Actual complete priced route and all required carriers bank successfully")
+		check((scene.expert_diagnostic_completed() if unbanked else banked) and waves.budget.events().size() == 20 and waves.budget.resolved_q == 358 and waves.budget.ended and not waves.budget.failed and carriers.has("plasma_spreader") and carriers.has("engine_accelerator") and carriers.has("reflection_lens"), "Actual complete priced route and all required carriers bank successfully")
 		var debit := waves.budget.events()
 		check(debit[6].resolved_q == 102 and debit[12].resolved_q == 170 and debit[18].resolved_q == 358 and debit[19].kind == "terminal", "Actual X/Y/terminal membership/debit receipts")
 		check(wraiths.get("left_sweep") == ("right_sweep" if shape == "right_first" else "left_sweep") and wraiths.get("right_sweep") == ("left_sweep" if shape == "right_first" else "right_sweep"), "Actual live ordered Wraith path witness")

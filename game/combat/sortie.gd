@@ -453,6 +453,8 @@ var _crimson_manifest := {}
 var _normal_campaign: NormalCampaign
 const ExpertFoundationSession := preload("res://profile/expert_foundation_session.gd")
 var _expert_foundation:ExpertFoundationSession
+var _expert_diagnostic_finished:=false
+var _expert_diagnostic_complete:=false
 var _qualified_attempt := {}
 var _orbital_qualification := false
 var _orbital_manifest := {}
@@ -508,6 +510,10 @@ func qualification_attempt() -> Dictionary:
 	return _qualified_attempt
 
 
+func expert_diagnostic_completed()->bool:
+	return _expert_diagnostic_complete
+
+
 ## This is an explicitly controlled existing Orbital route, effective cap10.
 ## It cannot be launched through a public or ordinary Normal menu.
 func configure_expert_foundation_control(store:Node,session:ExpertFoundationSession,fit:Dictionary)->bool:
@@ -518,7 +524,7 @@ func configure_expert_foundation_control(store:Node,session:ExpertFoundationSess
 	_orbital_qualification=true
 	core_control_hud_fixture=true
 	_core_campaign_handoff=true
-	internal_route_label="Expert foundation · Orbital existing-route control"
+	internal_route_label="Expert Pulse 11–15 · unbanked existing-route diagnostic" if session.pulse_armed() else "Expert foundation · Orbital existing-route control"
 	set("comparison_path",CoreFit.secondary_enum(fit.secondary_path))
 	return true
 
@@ -894,6 +900,8 @@ func is_core_cohesive_pilot() -> bool:
 func _restart_attempt(reproduced: Dictionary) -> void:
 	if %SaveRetry.visible:
 		return
+	_expert_diagnostic_finished=false
+	_expert_diagnostic_complete=false
 	if _normal_campaign != null or _expert_foundation!=null:
 		if not reproduced.is_empty():
 			return
@@ -1027,7 +1035,9 @@ func _restart_attempt(reproduced: Dictionary) -> void:
 		_cannon.crossline_profile_enabled = gear.primary == _cannon.DeepProfiles.Crossline.MODULE
 		_cannon.deep_profile_enabled = _cannon.deep_profile_enabled or _cannon.flare_profile_enabled or _cannon.warden_profile_enabled or _cannon.crossline_profile_enabled
 	run.primary_tier_cap = _cannon.DeepProfiles.MAX_TIER if _cannon.deep_profile_enabled or ((cohesive or not selected_fit.is_empty()) and _threadbeam_profile_enabled) else RunState.MAX_PRIMARY_TIER
-	if _expert_foundation!=null:assert(run.primary_tier_cap==ExpertFoundationSession.EFFECTIVE_CAP,"Existing-route Expert control never fires unsupported tiers")
+	_cannon.expert_pulse_enabled=_expert_foundation!=null and _expert_foundation.pulse_armed() and gear.primary=="pulse_cannon"
+	if _cannon.expert_pulse_enabled:run.primary_tier_cap=ExpertFoundationSession.PROSPECTIVE_CAP
+	elif _expert_foundation!=null:assert(run.primary_tier_cap==ExpertFoundationSession.EFFECTIVE_CAP,"Existing-route Expert control never fires unsupported tiers")
 	_secondary = gear.secondary
 	run.missile_capacity = 1 if _secondary in ["rail_capacitor", "warden_missile_rack", "interceptor_pod", "sweep_disc"] else RunState.MAX_MISSILE_CHARGES
 	if not _qualified_attempt.is_empty():
@@ -1070,7 +1080,7 @@ func _restart_attempt(reproduced: Dictionary) -> void:
 	if _normal_campaign != null or _expert_foundation!=null:
 		_retry_button.text = "New Expert control attempt" if _expert_foundation!=null else "New attempt"
 		_retry_button.tooltip_text = "Fresh layout and loot draws; fixed gates stay." if (_orbital_qualification or _colony_qualification or _crimson_qualification or _hive_qualification or _horizon_qualification or _armada_qualification) else "Fresh attempt and loot seed; current qualification route uses authored waves."
-	var adaptive := core and core_adaptive_pickup_fixture and sector_id == &"orbital_defense" and (_orbital_qualification or encounter == SectorCatalog.ORBITAL.encounter) and field_rect == CombatField.CLASSIC and run.primary_tier_cap == 10 and AdaptivePickupPilot.supports(encounter)
+	var adaptive := core and core_adaptive_pickup_fixture and sector_id == &"orbital_defense" and (_orbital_qualification or encounter == SectorCatalog.ORBITAL.encounter) and field_rect == CombatField.CLASSIC and (run.primary_tier_cap == 10 or _cannon.expert_pulse_enabled) and AdaptivePickupPilot.supports(encounter)
 	if (adaptive and core_attempt_seed_fixture) or varied:
 		if _attempt_fittings.is_empty():
 			# The exact authored route, Classic field and CoreV1 rules are fixed by
@@ -1100,7 +1110,7 @@ func _restart_attempt(reproduced: Dictionary) -> void:
 			return
 		encounter = _orbital_manifest.encounter
 	var recovery_base: int = _qualified_attempt.entry.recovery.get("base_chance", AdaptivePickupPilot.Drop.BASE) if _orbital_qualification else AdaptivePickupPilot.Drop.BASE
-	_adaptive_pickup = AdaptivePickupPilot.new(_attempt_seed.get("loot", AdaptivePickupPilot.FIXED_SEED), _orbital_qualification and _orbital_manifest.get("choice") == "right_first", recovery_base) if adaptive else null
+	_adaptive_pickup = AdaptivePickupPilot.new(_attempt_seed.get("loot", AdaptivePickupPilot.FIXED_SEED), _orbital_qualification and _orbital_manifest.get("choice") == "right_first", recovery_base,run.primary_tier_cap) if adaptive else null
 	if _manifest_tactics != null:
 		_manifest_tactics.finish(false)
 	_manifest_tactics = null
@@ -1642,7 +1652,7 @@ func _hit_target(from: Vector2, to: Vector2, damage: int) -> bool:
 
 
 func _show_victory() -> void:
-	if is_core_practice() or _victory_saved or _terminal == null or _terminal.outcome != Terminal.Outcome.VICTORY:
+	if is_core_practice() or _victory_saved or _expert_diagnostic_finished or _terminal == null or _terminal.outcome != Terminal.Outcome.VICTORY:
 		return
 	if run.uses_core_rules() and not _core_record_probe_context.is_empty():
 		_show_core_record_probe_result()
@@ -1738,6 +1748,19 @@ func _manifest_grade() -> String:
 func _show_core_record_probe_result() -> void:
 	_terminal.results.hide()
 	_show_results()
+	if _expert_foundation!=null and _expert_foundation.pulse_armed():
+		_expert_diagnostic_finished=true
+		_expert_diagnostic_complete=_expert_foundation.diagnostic_completed(self,_terminal,_core_record_probe_context)
+		%ResultTitle.text="Expert Pulse diagnostic complete" if _expert_diagnostic_complete else "Expert Pulse diagnostic invalid"
+		_final_score.text="Actual existing-route control · Unbanked · No Expert stage unlock"
+		%SaveRetry.hide()
+		%NextSector.hide()
+		_recovery_label.hide()
+		_retry_button.show()
+		%DefeatReturnButton.show()
+		%SectorSelect.show()
+		_retry_button.grab_focus()
+		return
 	if _core_record_probe_snapshot.is_empty():
 		var goal := {}
 		var proof := completed_objective()
@@ -2310,7 +2333,7 @@ func _show_loadout() -> void:
 		elif candidate.id == UtilityProgression.SUPPLY:
 			_loadout_label.text += " · new ammo pickups %d px/s" % int(_utility.fall_speed(RunState.Pickup.MISSILE, WeaponRange.PICKUP_SPEED))
 	if _cannon.deep_profile_enabled:
-		_loadout_label.text += "\n" + _cannon.DeepProfiles.feature_label(_cannon.module_id,run.primary_tier)
+		_loadout_label.text += "\n" + _cannon.feature_label(run.primary_tier)
 	elif _threadbeam_profile_enabled and run.primary_tier > 3:
 		_loadout_label.text += "\n" + String(ThreadbeamProfile.rank(run.primary_tier).get("label", "Precision comparison"))
 	if _floor_pilot_enabled() or _finale_earning_enabled():

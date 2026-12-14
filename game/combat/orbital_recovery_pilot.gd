@@ -61,12 +61,13 @@ static func supports(encounter: Encounter) -> bool:
 	return true
 
 
-func _init(loot_seed := FIXED_SEED, right_first := false, base := Drop.BASE) -> void:
+func _init(loot_seed := FIXED_SEED, right_first := false, base := Drop.BASE, rank_cap := 10) -> void:
+	assert(rank_cap in [10,15],"Only the guarded Expert control may pair cap15 with its recovery profile")
 	_right_first = right_first
 	var opportunities: Array[Dictionary] = []
 	for slot: Array in SLOTS:
 		opportunities.append({"id": slot[0], "source": slot[2], "branch": &"orbital_fixed", "progress_quarters": slot[3]})
-	var profile := Profile.create(Profile.VERSION, 10,
+	var profile := Profile.create(Profile.VERSION, rank_cap,
 			ANCHORS, opportunities) as Profile
 	assert(profile != null, "C04 authored recovery profile")
 	_evaluator = Drop.new(profile, loot_seed, base)

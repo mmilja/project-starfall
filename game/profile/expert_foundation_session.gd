@@ -13,6 +13,7 @@ const Terminal := preload("res://combat/terminal_encounter.gd")
 const VERSION := 1
 const MODE := "expert"
 const QUALIFICATION := "expert_foundation_orbital_control_v1"
+const PULSE_DIAGNOSTIC := "expert_pulse_x02_unbanked_control_v1"
 const EFFECTIVE_CAP := 10
 const PROSPECTIVE_CAP := 15
 const CONTROL_ENTRY := 8
@@ -40,19 +41,32 @@ var _attempt:Dictionary
 var _snapshot:Dictionary
 var _banked_receipt:=""
 var _allocator:=Seed.new()
+var _armed_pulse:=false
+var _diagnostic_seed:Dictionary={}
 
-static func from_completed_normal(store:Node,normal:Normal,fit:Dictionary)->RefCounted:
+static func from_completed_normal(store:Node,normal:Normal,fit:Dictionary,armed_pulse:=false,diagnostic_root:="")->RefCounted:
 	if normal==null or not Normal.isolated(store) or not Fit.verify(store,Fit.ROUTE,fit,true):return null
 	var witness:=normal.attest_live_completion(store)
 	if witness.is_empty():return null
+	if armed_pulse and fit.gear.primary!="pulse_cannon":return null
+	if not diagnostic_root.is_empty() and not armed_pulse:return null
+	var diagnostic:=Seed.derive(diagnostic_root,Seed.EXPERT) if not diagnostic_root.is_empty() else {}
+	if not diagnostic_root.is_empty() and diagnostic.is_empty():return null
 	var session:=new()
+	session._armed_pulse=armed_pulse
+	session._diagnostic_seed=diagnostic
 	session._store=store
 	session._normal_witness=witness
-	session._origin={"version":VERSION,"id":Crypto.new().generate_random_bytes(16).hex_encode(),"mode":MODE,"kind":"campaign","qualification":QUALIFICATION,"public_eligible":false,"normal_origin":witness.origin_id,"normal_final_receipt":witness.ordered_receipts.back().receipt}
+	session._origin={"version":VERSION,"id":Crypto.new().generate_random_bytes(16).hex_encode(),"mode":MODE,"kind":"campaign","qualification":PULSE_DIAGNOSTIC if armed_pulse else QUALIFICATION,"public_eligible":false,"normal_origin":witness.origin_id,"normal_final_receipt":witness.ordered_receipts.back().receipt}
 	session._origin.make_read_only()
 	var owned:Array=store.profile.owned_modules.duplicate()
 	owned.make_read_only()
 	var recovery:Dictionary={"version":VERSION,"id":QUALIFICATION,"entry_tier":CONTROL_ENTRY,"expected_finish_tier":Recovery.EXPECTED_FINISH_TIER,"adaptive_drop_profile":Recovery.PROFILE_ID,"base_chance":Recovery.Drop.BASE,"shield_start":0,"shield_cap":3,"effective_cap":EFFECTIVE_CAP,"prospective_cap":PROSPECTIVE_CAP,"prospective_profile":PROSPECTIVE_PROFILE_ID,"secondary_stock":1 if fit.gear.secondary in ["rail_capacitor","warden_missile_rack","interceptor_pod","sweep_disc"] else 2}
+	if armed_pulse:
+		recovery.id=PULSE_DIAGNOSTIC
+		recovery.entry_tier=10
+		recovery.effective_cap=PROSPECTIVE_CAP
+		recovery.adaptive_drop_profile=PROSPECTIVE_PROFILE_ID
 	recovery.make_read_only()
 	session._entry={"route":Fit.ROUTE,"gear":fit.gear,"owned":owned,"style":fit.style,"choices":fit.choices,"recovery":recovery,"fitting":fit}
 	session._entry.make_read_only()
@@ -60,6 +74,7 @@ static func from_completed_normal(store:Node,normal:Normal,fit:Dictionary)->RefC
 
 func origin()->Dictionary:return _origin
 func attempt()->Dictionary:return _attempt
+func pulse_armed()->bool:return _armed_pulse
 
 func bind_control(store:Node,scene:Node,fit:Dictionary)->bool:
 	if not _active or store!=_store or not Normal.isolated(store) or _issued_scene!=0 or not is_instance_valid(scene) or scene.is_inside_tree() or fit!=_entry.fitting or not Fit.verify(store,Fit.ROUTE,fit,true):return false
@@ -68,7 +83,8 @@ func bind_control(store:Node,scene:Node,fit:Dictionary)->bool:
 
 func begin_attempt(store:Node,scene:Node)->Dictionary:
 	if not _active or store!=_store or not Normal.isolated(store) or not is_instance_valid(scene) or scene.get_instance_id()!=_issued_scene:return {}
-	var seed:=_allocator.allocate(Seed.EXPERT)
+	var seed:=_allocator.allocate(Seed.EXPERT) if _diagnostic_seed.is_empty() else _diagnostic_seed
+	_diagnostic_seed={}
 	var old:String=_attempt.get("receipt","")
 	while seed.root==old:seed=_allocator.allocate(Seed.EXPERT)
 	_attempt={"origin":_origin,"route":Fit.ROUTE,"entry":_entry,"seed":seed,"receipt":seed.root,"revision":int(store.profile.get(KEY,{}).get("revision",0))}
@@ -80,12 +96,19 @@ func begin_attempt(store:Node,scene:Node)->Dictionary:
 func abandon()->void:
 	_active=false
 
-func capture_terminal(scene:Node,terminal:Terminal,context:Dictionary)->Dictionary:
-	if not _active or _attempt.is_empty() or not Normal.isolated(_store) or not is_instance_valid(scene) or scene.get_instance_id()!=_issued_scene or scene._terminal!=terminal or context.get("receipt")!=_attempt.receipt or context.get("revision")!=_attempt.revision or context.get("route")!=Fit.ROUTE or context.get("gear")!=_entry.gear or context.get("field")!="Classic":return {}
-	if terminal.scene_file_path!=Orbital.Source.waves[-1].terminal_encounter.resource_path or scene.run.primary_tier_cap!=EFFECTIVE_CAP or scene.run.passive_shield_cap!=3:return {}
+func _actual_complete(scene:Node,terminal:Terminal,context:Dictionary,cap:int)->bool:
+	if not _active or _attempt.is_empty() or not Normal.isolated(_store) or not is_instance_valid(scene) or scene.get_instance_id()!=_issued_scene or scene._terminal!=terminal or context.get("receipt")!=_attempt.receipt or context.get("revision")!=_attempt.revision or context.get("route")!=Fit.ROUTE or context.get("gear")!=_entry.gear or context.get("field")!="Classic":return false
+	if terminal.scene_file_path!=Orbital.Source.waves[-1].terminal_encounter.resource_path or scene.run.primary_tier_cap!=cap or scene.run.passive_shield_cap!=3:return false
 	var budget=scene._waves.budget
 	var manifest:Dictionary=scene.orbital_qualification_manifest()
-	if budget==null or not budget.ended or budget.failed or budget.resolved_q!=Orbital.TOTAL or scene._waves.wave_index!=Orbital.Source.waves.size() or manifest.get("seed")!="%016x"%_attempt.seed.enemy or not Orbital.verify(manifest):return {}
+	return budget!=null and budget.ended and not budget.failed and budget.resolved_q==Orbital.TOTAL and scene._waves.wave_index==Orbital.Source.waves.size() and manifest.get("seed")=="%016x"%_attempt.seed.enemy and Orbital.verify(manifest) and not CoreOutcome.capture(terminal,context,{}).is_empty()
+
+func diagnostic_completed(scene:Node,terminal:Terminal,context:Dictionary)->bool:
+	return _armed_pulse and scene._cannon.module_id=="pulse_cannon" and scene._cannon.expert_pulse_enabled and _actual_complete(scene,terminal,context,PROSPECTIVE_CAP)
+
+func capture_terminal(scene:Node,terminal:Terminal,context:Dictionary)->Dictionary:
+	# X02's higher-rank matched firing control is explicitly unbanked.
+	if _armed_pulse or not _actual_complete(scene,terminal,context,EFFECTIVE_CAP):return {}
 	if _snapshot.is_empty():
 		var outcome:=CoreOutcome.capture(terminal,context,{})
 		if outcome.is_empty():return {}
@@ -94,7 +117,7 @@ func capture_terminal(scene:Node,terminal:Terminal,context:Dictionary)->Dictiona
 	return _snapshot
 
 func authorized(store:Node,snapshot:Dictionary)->bool:
-	return _active and Normal.isolated(store) and store==_store and not _snapshot.is_empty() and is_same(snapshot,_snapshot) and snapshot.core.receipt==_attempt.receipt and snapshot.core.revision==_attempt.revision and snapshot.origin==_origin and snapshot.seed==_attempt.seed
+	return not _armed_pulse and _active and Normal.isolated(store) and store==_store and not _snapshot.is_empty() and is_same(snapshot,_snapshot) and snapshot.core.receipt==_attempt.receipt and snapshot.core.revision==_attempt.revision and snapshot.origin==_origin and snapshot.seed==_attempt.seed
 
 func accepted(store:Node,snapshot:Dictionary)->bool:
 	if not authorized(store,snapshot):return false
