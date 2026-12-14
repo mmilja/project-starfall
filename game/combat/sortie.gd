@@ -406,10 +406,11 @@ var _utility := UtilityProgression.new()
 var _utility_comparison_module := ""
 var _utility_comparison_path := ""
 var _utility_comparison_primary := ""
+var _utility_comparison_secondary := ""
 
 
 ## Named non-banking Orbital candidate only; never remaps owned profile gear.
-func configure_utility_comparison(module: String, path: String, primary := "") -> bool:
+func configure_utility_comparison(module: String, path: String, primary := "", secondary := "") -> bool:
 	if is_inside_tree() or not fixture_results or not core_survival_fixture or preserve_curved_fixture or field_rect != CombatField.CLASSIC or encounter != SectorCatalog.ORBITAL.encounter:
 		return false
 	if not UtilityProgression.LABELS.has(module) or path not in ["A", "B"]:
@@ -421,6 +422,11 @@ func configure_utility_comparison(module: String, path: String, primary := "") -
 		return false
 	if not primary.is_empty() and primary not in SectorModules.SLOT_MODULES.primary:
 		return false
+	if module == UtilityProgression.Induction.ID and not UtilityProgression.Induction.supports(secondary):
+		return false
+	if not secondary.is_empty() and secondary not in SectorModules.SLOT_MODULES.secondary:
+		return false
+	_utility_comparison_secondary = secondary
 	_utility_comparison_module = module
 	_utility_comparison_path = path
 	_utility_comparison_primary = primary
@@ -843,6 +849,8 @@ func _restart_attempt(reproduced: Dictionary) -> void:
 		gear.utility = _utility_comparison_module
 		if not _utility_comparison_primary.is_empty():
 			gear.primary = _utility_comparison_primary
+		if not _utility_comparison_secondary.is_empty():
+			gear.secondary = _utility_comparison_secondary
 	gear.make_read_only()
 	_visual_gear = gear
 	_launch_style = _launch_snapshot.style if not _launch_snapshot.is_empty() else store.profile.equipped_style
@@ -1095,16 +1103,7 @@ func _physics_process(delta: float) -> void:
 		_steer_rack_missiles()
 	if _secondary == "relay_pod":
 		_advance_pods(delta)
-	if _secondary == "signal_dart":
-		_advance_signal_darts(delta, bounds)
-	elif _secondary in ["relay_pod", "rail_capacitor"]:
-		_advance_contact_shots(MISSILE_SPEED * delta, bounds)
-	elif _uses_profiled_warden_rack():
-		_advance_profiled_warden_rack(delta, bounds)
-	elif _uses_profiled_missile_burst():
-		ProjectileStream.advance_profiled(_missiles, delta, bounds, _hit_profiled_burst)
-	else:
-		ProjectileStream.advance(_missiles, MISSILE_SPEED * delta, bounds, _hit_target.bind(MISSILE_DAMAGE))
+	_advance_secondary_projectiles(delta, bounds)
 	_advance_discs(delta)
 	_advance_anchors(delta, previous_parts)
 	ProjectileStream.advance(_reflected, BOLT_SPEED * delta, bounds, _returned_target.bind(REFLECT_DAMAGE * _shield.return_multiplier))
@@ -1595,7 +1594,7 @@ func _launch_missiles() -> void:
 		_anchors.append(AnchorLine.new(muzzle.origin, forward, run.elapsed_time))
 		return
 	if _secondary == "signal_dart":
-		_missiles.append(ProjectileStream.Shot.new(muzzle.origin, forward))
+		_append_secondary_shot(ProjectileStream.Shot.new(muzzle.origin, forward))
 		return
 	if _secondary == "sweep_disc":
 		_discs.append(SweepDisc.new(muzzle.origin, forward))
@@ -1604,7 +1603,7 @@ func _launch_missiles() -> void:
 		_pods.append(RelayPod.new(muzzle.origin + forward * 44.0, forward))
 		return
 	if _secondary == "rail_capacitor":
-		_missiles.append(RailShot.new(muzzle.origin, forward))
+		_append_secondary_shot(RailShot.new(muzzle.origin, forward))
 		return
 	if _secondary == "warden_missile_rack":
 		var missile := RackMissile.new(muzzle.origin, forward)
@@ -1623,11 +1622,51 @@ func _launch_missiles() -> void:
 				if aim > alignment:
 					alignment = aim
 					missile.enemy = enemy
-		_missiles.append(missile)
+		_append_secondary_shot(missile)
 		return
 	for angle in MISSILE_ANGLES:
 		var direction := forward.rotated(deg_to_rad(angle))
-		_missiles.append(ProjectileStream.Shot.new(muzzle.origin, direction))
+		_append_secondary_shot(ProjectileStream.Shot.new(muzzle.origin, direction))
+
+
+func _append_secondary_shot(shot: ProjectileStream.Shot) -> void:
+	var profile := _utility.secondary_travel(_secondary) if run.uses_core_rules() else {}
+	if not profile.is_empty():
+		shot.induction_profiled = true
+		shot.profile_speed = profile.speed
+		shot.profile_range = profile.range
+		shot.profile_payload = 0 if _secondary == "signal_dart" else MISSILE_DAMAGE
+	_missiles.append(shot)
+
+
+func _advance_secondary_projectiles(delta: float, bounds: Rect2) -> void:
+	if _secondary == "signal_dart":
+		_advance_signal_darts(delta, bounds)
+	elif _secondary in ["relay_pod", "rail_capacitor"]:
+		_advance_contact_shots(MISSILE_SPEED * delta, bounds, delta)
+	elif _uses_profiled_warden_rack():
+		_advance_profiled_warden_rack(delta, bounds)
+	elif _uses_profiled_missile_burst():
+		ProjectileStream.advance_profiled(_missiles, delta, bounds, _hit_profiled_burst)
+	elif run.uses_core_rules() and not _missiles.is_empty() and _missiles.front().induction_profiled:
+		_advance_induction_direct(delta)
+	else:
+		ProjectileStream.advance(_missiles, MISSILE_SPEED * delta, bounds, _hit_target.bind(MISSILE_DAMAGE))
+
+
+func _advance_induction_direct(delta: float) -> void:
+	for index in range(_missiles.size() - 1, -1, -1):
+		var shot := _missiles[index]
+		var planned := minf(shot.profile_range, shot.profile_speed * delta)
+		var travel := UtilityProgression.Induction.inside_step(shot.position, shot.direction, planned, field_rect)
+		var end := shot.position + shot.direction * travel
+		if travel <= 0.000001 or _range.hit_target(shot.position, end, shot.profile_payload, _terminal, false, _secondary == "signal_dart"):
+			_missiles.remove_at(index)
+			continue
+		shot.position = end
+		shot.profile_range -= travel
+		if travel < planned or shot.profile_range <= 0.000001:
+			_missiles.remove_at(index)
 
 
 func _advance_anchors(delta: float, previous_parts: Array[Vector2]) -> void:
@@ -1714,7 +1753,10 @@ func _disc_contact(disc: SweepDisc, start: Vector2, end: Vector2, t0: float, t1:
 
 
 func _advance_signal_darts(delta: float, bounds: Rect2) -> void:
-	ProjectileStream.advance(_missiles, MISSILE_SPEED * delta, bounds, _range.hit_target.bind(0, _terminal, false, true))
+	if run.uses_core_rules() and not _missiles.is_empty() and _missiles.front().induction_profiled:
+		_advance_induction_direct(delta)
+	else:
+		ProjectileStream.advance(_missiles, MISSILE_SPEED * delta, bounds, _range.hit_target.bind(0, _terminal, false, true))
 
 
 func _advance_pods(delta: float) -> void:
@@ -1727,7 +1769,7 @@ func _advance_pods(delta: float) -> void:
 			_pods.remove_at(i)
 
 
-func _advance_contact_shots(travel: float, bounds: Rect2) -> void:
+func _advance_contact_shots(travel: float, bounds: Rect2, delta := 0.0) -> void:
 	for index in range(_missiles.size() - 1, -1, -1):
 		var shot := _missiles[index]
 		var rail := shot as RailShot
@@ -1735,7 +1777,13 @@ func _advance_contact_shots(travel: float, bounds: Rect2) -> void:
 			if RankedRailContact.advance(rail, travel / MISSILE_SPEED, field_rect, _waves, _terminal):
 				_missiles.remove_at(index)
 			continue
-		var end := shot.position + shot.direction * travel
+		var tuned := run.uses_core_rules() and shot.induction_profiled
+		var planned := minf(shot.profile_range, shot.profile_speed * delta) if tuned else travel
+		var step := UtilityProgression.Induction.inside_step(shot.position, shot.direction, planned, field_rect) if tuned else planned
+		if tuned and step <= 0.000001:
+			_missiles.remove_at(index)
+			continue
+		var end := shot.position + shot.direction * step
 		if _waves.defuse(shot.position, end):
 			_missiles.remove_at(index)
 			continue
@@ -1765,6 +1813,10 @@ func _advance_contact_shots(travel: float, bounds: Rect2) -> void:
 			_missiles.remove_at(index)
 		else:
 			shot.position = end
+			if tuned:
+				shot.profile_range -= step
+				if step < planned or shot.profile_range <= 0.000001:
+					_missiles.remove_at(index)
 
 
 func _steer_rack_missiles() -> void:
