@@ -1,0 +1,8 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="PackedScene" path="res://combat/c23_colony_recovery_fixture.tscn" id="1_base"]
+
+[node name="CohesiveCorePilot" instance=ExtResource("1_base")]
+internal_route_label = "C24 Core qualification · Dead Colony"
+core_cohesive_fixture = true
+core_control_hud_fixture = true
