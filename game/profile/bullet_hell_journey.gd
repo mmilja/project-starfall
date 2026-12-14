@@ -15,6 +15,7 @@ var _closed:=false
 var _settled:=false
 var _frozen:Dictionary={}
 var _panel:CanvasLayer
+var _scale_override:=0
 
 static func start(store:Node,normal:RefCounted,fit:Dictionary,root_id:="")->RefCounted:
 	if normal==null or not Normal.isolated(store):return null
@@ -65,7 +66,7 @@ func retry_save(scene:Node)->void:
 	scene.get_node("%NextSector").hide();scene.get_node("%RetryButton").hide()
 	scene.get_node("%DefeatReturnButton").visible=scene._victory_saved
 	scene.get_node("%SectorSelect").visible=scene._victory_saved
-	scene._final_score.text="Private Bullet Hell · Exact record banked" if scene._victory_saved else "Exact result pending · Retry Save only"
+	scene._final_score.text=("Private Bullet Hell · Exact record banked" if scene._victory_saved else "Exact result pending · Retry Save only")+"\n196q settled · %.1fs · Tier %d · %d unshielded contacts"%[scene.run.elapsed_time,scene.run.primary_tier,scene.run.core_unshielded_contacts]
 	if scene._victory_saved:_offer_replay(scene)
 	else:scene.get_node("%SaveRetry").grab_focus()
 
@@ -78,30 +79,31 @@ func accepted(store:Node,snapshot:Dictionary)->bool:
 	if not authorized(store,snapshot) or not store.profile.get(Records.KEY,{}).get("runs",[]).has(snapshot):return false
 	_settled=true;return true
 
-static func offer_from_normal(scene:Node,store:Node,normal:RefCounted,root_id:="")->Button:
+static func offer_from_normal(scene:Node,store:Node,normal:RefCounted,root_id:="",scale:=0)->Button:
 	if not Normal.isolated(store) or scene==null or normal==null or scene._normal_campaign!=normal or scene._core_record_probe_store!=store or not scene._victory_saved or normal.attest_live_completion(store).is_empty():return null
 	var parent:=scene.get_node("%RetryButton").get_parent()
 	if parent.has_node("StartBulletHellBriefing"):return parent.get_node("StartBulletHellBriefing")
-	var holder:=new();holder._store=store
+	var holder:=new();holder._store=store;holder._scale_override=scale
 	var button:=Button.new();button.name="StartBulletHellBriefing";button.text="Start Bullet Hell briefing (internal)";parent.add_child(button)
-	button.pressed.connect(func():holder._briefing(scene,Fit.current_draft(store),func(fit:Dictionary):return start(store,normal,fit,root_id)))
+	button.pressed.connect(func():holder._briefing(scene,Fit.current_draft(store),func(fit:Dictionary):return start(store,normal,fit,root_id),button))
 	return button
 
 func _offer_replay(scene:Node)->void:
 	var parent:=scene.get_node("%RetryButton").get_parent()
 	if parent.has_node("BulletHellReplay"):return
 	var button:=Button.new();button.name="BulletHellReplay";button.text="Replay Bullet Hell (internal)";parent.add_child(button);button.grab_focus()
-	button.pressed.connect(func():_briefing(scene,Fit.current_draft(_store),func(fit:Dictionary):return replay(_store,fit)))
+	button.pressed.connect(func():_briefing(scene,Fit.current_draft(_store),func(fit:Dictionary):return replay(_store,fit),button))
 
-func _briefing(scene:Node,draft:Dictionary,admit:Callable)->void:
+func _briefing(scene:Node,draft:Dictionary,admit:Callable,opener:Button)->void:
 	if not Normal.isolated(_store) or is_instance_valid(_panel):return
 	_panel=CanvasLayer.new();_panel.name="BulletHellBriefing";_panel.layer=20;scene.add_child(_panel)
 	var frame:=PanelContainer.new();frame.position=Vector2(36,80);frame.size=Vector2(648,800);_panel.add_child(frame)
-	var scroll:=ScrollContainer.new();scroll.custom_minimum_size=Vector2(620,740);frame.add_child(scroll)
-	var box:=VBoxContainer.new();scroll.add_child(box);box.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	var scroll:=ScrollContainer.new();scroll.name="BulletHellScroll";scroll.custom_minimum_size=Vector2(620,740);scroll.follow_focus=true;frame.add_child(scroll)
+	var box:=VBoxContainer.new();scroll.add_child(box);box.size_flags_horizontal=Control.SIZE_EXPAND_FILL;box.add_theme_constant_override("separation",14)
 	var info:=Label.new();info.text="Private Bullet Hell · Final Armada · 196q · Entry 9 · Cap 10";info.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;box.add_child(info)
 	var pickers:={}
 	for slot in ["primary","secondary","utility","secondary_path","utility_path"]:
+		var caption:=Label.new();caption.text=slot.replace("_"," ").capitalize();box.add_child(caption)
 		var p:=OptionButton.new();p.name="BulletFit"+slot.capitalize().replace(" ","");box.add_child(p);pickers[slot]=p
 		var ids:Array=Fit.PATHS if slot=="secondary_path" else (Fit.PATHS if slot=="utility_path" else Fit.Modules.SLOT_MODULES[slot].filter(func(id):return id in _store.profile.owned_modules))
 		var selected:String=draft.get(slot,"") if slot.ends_with("_path") else draft.gear[slot]
@@ -109,7 +111,7 @@ func _briefing(scene:Node,draft:Dictionary,admit:Callable)->void:
 			p.add_item(String(id).replace("_"," ").capitalize());p.set_item_metadata(p.item_count-1,id)
 			if id==selected:p.select(p.item_count-1)
 	var launch:=Button.new();launch.name="LaunchBulletHell";launch.text="Launch Bullet Hell (internal)";box.add_child(launch)
-	var back:=Button.new();back.text="Back";box.add_child(back)
+	var back:=Button.new();back.name="BulletHellBack";back.text="Back";box.add_child(back)
 	var validate:=func():
 		var next:=draft.duplicate(true)
 		for slot in pickers:
@@ -121,6 +123,10 @@ func _briefing(scene:Node,draft:Dictionary,admit:Callable)->void:
 		info.text="Private Bullet Hell · Final Armada · 196q · Entry 9 · Cap 10" if proof.ok else proof.reason
 		return proof
 	for p in pickers.values():p.item_selected.connect(func(_i):validate.call())
+	var scale:=_scale_override if _scale_override in [100,125,150,175] else int(scene.get_node("/root/LocalProfile").profile.settings.get("UI scale",100))
+	for item in box.get_children():
+		if item is Label or item is Button:item.add_theme_font_size_override("font_size",int(18*scale/100.0))
+		if item is OptionButton:item.get_popup().add_theme_font_size_override("font_size",int(18*scale/100.0))
 	launch.pressed.connect(func():
 		var proof:Dictionary=validate.call()
 		if not proof.get("ok",false):return
@@ -128,5 +134,5 @@ func _briefing(scene:Node,draft:Dictionary,admit:Callable)->void:
 		var next:Node=null if journey==null else journey.first_scene()
 		if next==null:return
 		scene._normal_transition=true;scene.get_tree().change_scene_to_node(next))
-	back.pressed.connect(func():_panel.queue_free();_panel=null;scene.get_node("%RetryButton").grab_focus())
+	back.pressed.connect(func():_panel.queue_free();_panel=null;opener.grab_focus())
 	validate.call();pickers.primary.grab_focus()

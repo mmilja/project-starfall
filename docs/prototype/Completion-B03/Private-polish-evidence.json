@@ -1,0 +1,34 @@
+[
+  {
+    "contacts": 0,
+    "exact": true,
+    "mouse": false,
+    "pressure": 196,
+    "seconds": 27.3,
+    "shape": "original"
+  },
+  {
+    "contacts": 0,
+    "exact": true,
+    "mouse": true,
+    "pressure": 196,
+    "seconds": 27.3,
+    "shape": "original"
+  },
+  {
+    "contacts": 0,
+    "exact": true,
+    "mouse": false,
+    "pressure": 196,
+    "seconds": 27.4,
+    "shape": "mirror"
+  },
+  {
+    "contacts": 0,
+    "exact": true,
+    "mouse": true,
+    "pressure": 196,
+    "seconds": 27.4,
+    "shape": "mirror"
+  }
+]
