@@ -1,0 +1,14 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="PackedScene" path="res://combat/c13_core_hud_fixture.tscn" id="1_hud"]
+[ext_resource type="Resource" path="res://combat/encounters/c14_practice.tres" id="2_training"]
+[ext_resource type="Script" path="res://combat/core_practice_coach.gd" id="3_coach"]
+
+[node name="CorePracticeFixture" instance=ExtResource("1_hud")]
+encounter = ExtResource("2_training")
+core_attempt_seed_fixture = false
+core_adaptive_pickup_fixture = false
+internal_route_label = "Learn to fly · unbanked practice"
+
+[node name="PracticeCoach" type="Node" parent="."]
+script = ExtResource("3_coach")

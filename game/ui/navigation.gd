@@ -7,6 +7,7 @@ const Preview := preload("res://ui/rail_visual_preview.gd")
 @export var trial_selector := false
 @onready var context := get_node("/root/LaunchContext")
 @export var combat := false
+@export var internal_practice_briefing := false
 var panel := ColorRect.new()
 var options := VBoxContainer.new()
 var message := Label.new()
@@ -109,6 +110,8 @@ func _resume() -> void:
 	panel.hide()
 	get_tree().paused = false
 	get_parent()._refresh_fire_mode()
+	if get_parent().is_core_practice():
+		get_parent().get_node("PracticeCoach").refresh_presentation()
 
 
 func _go(path: String) -> void:
@@ -289,9 +292,29 @@ func _controls_action(action: StringName) -> StringName:
 	return get_parent().control_action(action) if _core_controls_active() else action
 
 
+func _practice_briefing(focus_settings: bool) -> void:
+	_heading("Learn to fly · internal")
+	_display_label(options, "Optional. Practise with loaner Pulse Cannon and Missile Burst. No gear, score, or progress carries out of practice.")
+	_display_label(options, "Shield pickups absorb hits automatically. Unshielded hits reduce weapon tier. At Tier 1, the next unshielded hit ends the sortie.")
+	var learn := _button("Learn rules in practice", func():
+		get_node("/root/Access").require_fresh_confirm()
+		_go("res://combat/c14_practice_fixture.tscn"))
+	_button("Skip practice", func():
+		var seen: Dictionary = context.get_meta(&"core_practice_seen", {})
+		if seen.get("status") != "completed":
+			context.set_meta(&"core_practice_seen", {"version": 1, "status": "skipped"})
+		_go(context.TITLE))
+	var settings := _button("Settings", _settings)
+	_button("Back", _go.bind(context.TITLE))
+	(settings if focus_settings else learn).grab_focus()
+
+
 func _menu(focus_settings := false) -> void:
 	_clear()
 	settings_open = false
+	if internal_practice_briefing:
+		_practice_briefing(focus_settings)
+		return
 	_heading("Sortie paused" if combat else "Project Starfall")
 	if combat:
 		_button("Resume", _resume).grab_focus()
@@ -320,8 +343,11 @@ func _menu(focus_settings := false) -> void:
 		var sortie := get_parent()
 		if sortie.has_method("trial_snapshot") and not sortie.trial_snapshot().is_empty() and sortie.trial_snapshot().id != context.Trials.COMPARISON:
 			_button("Leave trial for Loadout Trials", _go.bind(context.TRIAL_SELECTOR))
-		_button("Leave sortie for sector select", _go.bind(context.SELECTOR))
-		_button("Leave sortie for title", _go.bind("res://ui/title.tscn"))
+		if sortie.is_core_practice():
+			_button("Back to practice briefing", _go.bind("res://ui/c14_practice_briefing.tscn"))
+		else:
+			_button("Leave sortie for sector select", _go.bind(context.SELECTOR))
+			_button("Leave sortie for title", _go.bind("res://ui/title.tscn"))
 
 
 func _settings(page: String = "", focus_name: String = "") -> void:

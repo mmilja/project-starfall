@@ -1,0 +1,72 @@
+[gd_resource type="Resource" script_class="CombatEncounter" format=3]
+
+[ext_resource type="Script" path="res://combat/encounters/combat_encounter.gd" id="enc"]
+[ext_resource type="Script" path="res://combat/encounters/wave_definition.gd" id="wave"]
+[ext_resource type="Script" path="res://combat/encounters/wave_clear.gd" id="clear"]
+[ext_resource type="Script" path="res://combat/encounters/enemy_definition.gd" id="enemy"]
+[ext_resource type="Script" path="res://combat/encounters/flight_route.gd" id="route"]
+[ext_resource type="Script" path="res://combat/encounters/spawn_event.gd" id="spawn"]
+[ext_resource type="Script" path="res://combat/encounters/rail_pulse.gd" id="rail"]
+[ext_resource type="Texture2D" path="res://art/enemies/needle.png" id="sprite"]
+
+[sub_resource type="Resource" id="clear_rules"]
+script = ExtResource("clear")
+id = &"practice_clear"
+
+[sub_resource type="Resource" id="drone"]
+script = ExtResource("enemy")
+id = &"training_drone"
+health = 2
+sprite = ExtResource("sprite")
+
+[sub_resource type="Resource" id="still_path"]
+script = ExtResource("route")
+id = &"still"
+points = PackedVector2Array(360, 395)
+
+[sub_resource type="Resource" id="move_path"]
+script = ExtResource("route")
+id = &"moving"
+points = PackedVector2Array(520, 325, 210, 325, 520, 325)
+travel_seconds = 22.0
+
+[sub_resource type="Resource" id="still_drone"]
+script = ExtResource("spawn")
+id = &"still_drone"
+enemy_id = &"training_drone"
+route_id = &"still"
+
+[sub_resource type="Resource" id="moving_drone"]
+script = ExtResource("spawn")
+id = &"moving_drone"
+at_seconds = 1.0
+enemy_id = &"training_drone"
+route_id = &"moving"
+
+[sub_resource type="Resource" id="practice_rail"]
+resource_local_to_scene = true
+script = ExtResource("rail")
+left = 238.0
+right = 720.0
+warning_at = 100000.0
+warning_seconds = 2.0
+active_seconds = 0.6
+escape_x = 155.0
+
+[sub_resource type="Resource" id="practice_wave"]
+resource_local_to_scene = true
+script = ExtResource("wave")
+id = &"practice"
+clear_id = &"practice_clear"
+minimum_survival_seconds = 100000.0
+spawns = Array[ExtResource("spawn")]([SubResource("still_drone"), SubResource("moving_drone")])
+rails = Array[ExtResource("rail")]([SubResource("practice_rail")])
+
+[resource]
+resource_local_to_scene = true
+script = ExtResource("enc")
+id = &"core_practice_v1"
+enemies = Array[ExtResource("enemy")]([SubResource("drone")])
+routes = Array[ExtResource("route")]([SubResource("still_path"), SubResource("move_path")])
+clear_conditions = Array[ExtResource("clear")]([SubResource("clear_rules")])
+waves = Array[ExtResource("wave")]([SubResource("practice_wave")])
