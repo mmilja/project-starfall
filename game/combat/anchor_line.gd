@@ -13,15 +13,28 @@ var a: Vector2
 var b: Vector2
 var arms_at: float
 var expires_at: float
+var _firing: Dictionary
 
 
-func _init(origin: Vector2, forward: Vector2, time: float) -> void:
+func _init(origin: Vector2, forward: Vector2, time: float, captured: Dictionary = {}, endpoints := PackedVector2Array()) -> void:
+	_firing = captured.duplicate()
+	_firing.make_read_only()
+	if endpoints.size() == 2:
+		a = endpoints[0]
+		b = endpoints[1]
+		arms_at = time + float(_firing.arm)
+		expires_at = arms_at + float(_firing.active)
+		return
 	var center := origin + forward * DISTANCE
 	var side := forward.orthogonal() * HALF_LENGTH
 	a = center - side
 	b = center + side
 	arms_at = time + ARM_SECONDS
 	expires_at = arms_at + ACTIVE_SECONDS
+
+
+func firing() -> Dictionary:
+	return _firing
 
 
 func _local(point: Vector2) -> Vector2:
@@ -70,7 +83,12 @@ func entry_fraction(previous: Vector2, current: Vector2, radius: float, earlier:
 		var fraction := Geometry2D.segment_intersects_circle(p, q, end, extent)
 		if fraction >= 0.0:
 			result = minf(result, fraction)
-	return lerpf(lo, hi, result) if result < INF else -1.0
+	if result >= INF:
+		return -1.0
+	var fraction := lerpf(lo, hi, result)
+	if _firing.get("bounded", false) and not _firing.field.has_point(previous.lerp(current, fraction)):
+		return -1.0
+	return fraction
 
 
 func draw(canvas: CanvasItem, time: float, visual: Dictionary) -> void:
