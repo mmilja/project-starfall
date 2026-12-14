@@ -1046,7 +1046,8 @@ func _restart_attempt(reproduced: Dictionary) -> void:
 	_cannon.expert_warden_enabled=_expert_foundation!=null and _expert_foundation.warden_armed() and gear.primary=="warden_plasma_cannon"
 	_cannon.expert_flare_enabled=_expert_foundation!=null and _expert_foundation.flare_armed() and gear.primary=="flare_cannon"
 	_expert_threadbeam_enabled=_expert_foundation!=null and _expert_foundation.threadbeam_armed() and gear.primary==ExpertThreadbeam.MODULE and _threadbeam_profile_enabled
-	if _cannon.expert_pulse_enabled or _cannon.expert_spreader_enabled or _cannon.expert_warden_enabled or _cannon.expert_flare_enabled or _expert_threadbeam_enabled:run.primary_tier_cap=ExpertFoundationSession.PROSPECTIVE_CAP
+	_cannon.expert_crossline_enabled=_expert_foundation!=null and _expert_foundation.crossline_armed() and gear.primary=="crossline_cannon"
+	if _cannon.expert_pulse_enabled or _cannon.expert_spreader_enabled or _cannon.expert_warden_enabled or _cannon.expert_flare_enabled or _expert_threadbeam_enabled or _cannon.expert_crossline_enabled:run.primary_tier_cap=ExpertFoundationSession.PROSPECTIVE_CAP
 	elif _expert_foundation!=null:assert(run.primary_tier_cap==ExpertFoundationSession.EFFECTIVE_CAP,"Existing-route Expert control never fires unsupported tiers")
 	_secondary = gear.secondary
 	run.missile_capacity = 1 if _secondary in ["rail_capacitor", "warden_missile_rack", "interceptor_pod", "sweep_disc"] else RunState.MAX_MISSILE_CHARGES
@@ -1090,7 +1091,7 @@ func _restart_attempt(reproduced: Dictionary) -> void:
 	if _normal_campaign != null or _expert_foundation!=null:
 		_retry_button.text = "New Expert control attempt" if _expert_foundation!=null else "New attempt"
 		_retry_button.tooltip_text = "Fresh layout and loot draws; fixed gates stay." if (_orbital_qualification or _colony_qualification or _crimson_qualification or _hive_qualification or _horizon_qualification or _armada_qualification) else "Fresh attempt and loot seed; current qualification route uses authored waves."
-	var adaptive := core and core_adaptive_pickup_fixture and sector_id == &"orbital_defense" and (_orbital_qualification or encounter == SectorCatalog.ORBITAL.encounter) and field_rect == CombatField.CLASSIC and (run.primary_tier_cap == 10 or _cannon.expert_pulse_enabled or _cannon.expert_spreader_enabled or _cannon.expert_warden_enabled or _cannon.expert_flare_enabled or _expert_threadbeam_enabled) and AdaptivePickupPilot.supports(encounter)
+	var adaptive := core and core_adaptive_pickup_fixture and sector_id == &"orbital_defense" and (_orbital_qualification or encounter == SectorCatalog.ORBITAL.encounter) and field_rect == CombatField.CLASSIC and (run.primary_tier_cap == 10 or _cannon.expert_pulse_enabled or _cannon.expert_spreader_enabled or _cannon.expert_warden_enabled or _cannon.expert_flare_enabled or _expert_threadbeam_enabled or _cannon.expert_crossline_enabled) and AdaptivePickupPilot.supports(encounter)
 	if (adaptive and core_attempt_seed_fixture) or varied:
 		if _attempt_fittings.is_empty():
 			# The exact authored route, Classic field and CoreV1 rules are fixed by
@@ -2771,11 +2772,13 @@ func _draw() -> void:
 		_draw_ambush_fog()
 		_threats.draw(self, _waves.live_enemies, run.elapsed_time, field_rect.end.y, field_rect.position.x, field_rect.end.x, visual)
 		_draw_ambush_markers()
-	if _cannon.own_motion_heading.is_valid() and run.is_alive() and not _defeat_menu.visible:
+	var expert_lane:=_cannon.expert_crossline_preview(run.primary_tier)
+	if (_cannon.own_motion_heading.is_valid() or not expert_lane.is_empty()) and run.is_alive() and not _defeat_menu.visible:
 		var muzzle := global_transform.affine_inverse() * _muzzle.global_transform
 		var axis := -muzzle.y.normalized().rotated(_cannon.next_motion_axis(run.primary_tier))
 		var ink := Color.WHITE if visual.get("High contrast", false) else Color("8ee3ec")
-		draw_line(muzzle.origin + axis * 7.0, muzzle.origin + axis * 25.0, ink, 2.0, true)
+		var lane_origin:=muzzle.origin if expert_lane.is_empty() else muzzle * Vector2(float(expert_lane.offset),0)
+		draw_line(lane_origin + axis * 7.0, lane_origin + axis * (25.0 if expert_lane.is_empty() else 35.0), ink, 2.0, true)
 	if _beam_visible:
 		var ramp := 0.0 if _beam_expert_gap>0.0 else _beam_time / _beam_ramp_seconds
 		draw_line(_beam_start, _beam_end, Color("79c8ff"), 1.5 + ramp * 3, true)

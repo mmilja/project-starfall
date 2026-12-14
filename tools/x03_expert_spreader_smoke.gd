@@ -34,7 +34,7 @@ func fan_shot(sample:Dictionary,index:int,x:float,heading:float)->Dictionary:
 ## Actual emitted immutable launch attributes are replayed against a
 ## source-sized, live Needle crossing a matched authored path. The path
 ## is controlled micro geometry, not an ordinary encounter replacement.
-func fan_contact(row:Dictionary,point:Vector2,velocity:=Vector2.ZERO)->Dictionary:
+func fan_contact(row:Dictionary,point:Vector2,velocity:=Vector2.ZERO,end_tick:=150)->Dictionary:
 	if row.is_empty():return {}
 	var source:=CombatEncounter.new()
 	source.id=&"x03_fan_contact"
@@ -86,7 +86,7 @@ func fan_contact(row:Dictionary,point:Vector2,velocity:=Vector2.ZERO)->Dictionar
 	var callback:=func(current:Stream.Shot,from:Vector2,to:Vector2):
 		hit_child[0]=current!=shot
 		return range_node.hit_profiled(current,from,to)
-	for tick in range(row.tick,150):
+	for tick in range(row.tick,end_tick):
 		tick_ref[0]=tick
 		director.advance(float(tick)*STEP)
 		Stream.advance_profiled(shots,STEP,BOUNDS,callback)
