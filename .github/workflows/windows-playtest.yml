@@ -85,6 +85,7 @@ on:
       - 'tools/e03_warden_rack_smoke.gd'
       - 'tools/e04_relay_pod_smoke.gd'
       - 'tools/e05_rail_specialization_smoke.gd'
+      - 'tools/e06_interceptor_rank_smoke.gd'
       - 'tools/ambush_smoke.gd'
       - 'tools/l01_objective_smoke.gd'
       - 'tools/l02_handoff_smoke.gd'
@@ -759,6 +760,16 @@ jobs:
           $code = $LASTEXITCODE
           $log | Write-Output
           if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^E05 live rail:.*failures=0$')) { throw "E05 Rail Capacitor timing checks failed" }
+
+      - name: Verify E06 paid Interceptor geometry on Windows
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'e06_interceptor_rank_smoke'
+          $pilot = (Resolve-Path tools/e06_interceptor_rank_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^E06 Interceptor verified:')) { throw "E06 paid Interceptor geometry checks failed" }
 
       - name: Compare live Orbital protected-tier pilot and capture warning
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.historical_pilots }}
