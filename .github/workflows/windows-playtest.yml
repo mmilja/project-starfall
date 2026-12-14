@@ -67,6 +67,7 @@ on:
       - 'tools/c10_crossline_profile_smoke.gd'
       - 'tools/c11_bastion_core_smoke.gd'
       - 'tools/c12_classic_field_smoke.gd'
+      - 'tools/c13_core_hud_smoke.gd'
       - 'tools/ambush_smoke.gd'
       - 'tools/l01_objective_smoke.gd'
       - 'tools/l02_handoff_smoke.gd'
@@ -479,6 +480,16 @@ jobs:
           $code = $LASTEXITCODE
           $log | Write-Output
           if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^C12 internal Classic layout, display framing and Legacy preservation passed \(native=true\)$')) { throw "C12 native scripted display checks failed" }
+
+      - name: Verify C13 guarded Core controls and truthful feedback on Windows
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'c13-profile'
+          $pilot = (Resolve-Path tools/c13_core_hud_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^C13 Core HUD, real controls, capture, focus, Toggle and Results passed$')) { throw "C13 guarded Core controls and truthful feedback checks failed" }
 
       - name: Compare live Orbital protected-tier pilot and capture warning
         shell: pwsh

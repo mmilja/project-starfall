@@ -1,0 +1,8 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="PackedScene" path="res://combat/c12_classic_field_fixture.tscn" id="1_profiles"]
+
+[node name="CoreHudFixture" instance=ExtResource("1_profiles")]
+core_attempt_seed_fixture = true
+core_control_hud_fixture = true
+internal_route_label = "CoreV1 Orbital controls"

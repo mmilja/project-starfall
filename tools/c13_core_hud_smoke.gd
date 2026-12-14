@@ -1,0 +1,142 @@
+extends "access_smoke.gd"
+const Fixture := preload("res://combat/c13_core_hud_fixture.tscn")
+const Sortie := preload("res://combat/sortie.gd")
+const State := preload("res://combat/run_state.gd")
+var scene: Sortie
+var nav: Node
+var store: Node
+
+func verify() -> void:
+	root.size = Vector2i(540, 720)
+	store = root.get_node("LocalProfile")
+	store.save_path = "user://c13-remap-%d.save" % OS.get_process_id()
+	var profile: Dictionary = store.fresh_profile()
+	profile.settings = {"UI scale": 175, "High contrast": true, "Reduced flash": true,
+		"Reduced shake": true, "Music": 0, "Effects": 0, "Warning Signals": 0}
+	check(store.save_profile(profile) == OK, "Isolated muted 175% profile")
+	root.get_node("Access").apply()
+	var fixture := Fixture.instantiate() as Sortie
+	for player in fixture.find_children("*", "AudioStreamPlayer", true, false):
+		player.stream = null
+	change_scene_to_node(fixture)
+	await scene_changed
+	scene = fixture
+	scene.set_physics_process(false)
+	scene._ship.set_physics_process(false)
+	nav = scene.get_node("Navigation")
+	var hint := scene.core_control_hint()
+	check(scene.run.uses_core_rules() and "Left mouse" in hint and "Right mouse" in hint and "Space" in hint and "X" in hint,
+		"Core control labels tell actual mouse and keyboard bindings")
+	check(not scene._lives_label.visible and not scene._shield_status.visible and not "%" in scene._loadout_label.text and "○○○" in scene._loadout_label.text,
+		"Core shows passive pips, not battery or lives")
+	check(Rect2(Vector2.ZERO, root.get_visible_rect().size).encloses(scene._loadout_label.get_global_rect()), "Large HUD fits logical viewport")
+	edge(MOUSE_BUTTON_LEFT, true)
+	step()
+	check(not scene._cannon.pulses.is_empty(), "Real LMB fires primary")
+	edge(MOUSE_BUTTON_LEFT, false)
+	var ammo := scene.run.missile_charges
+	tap(MOUSE_BUTTON_RIGHT)
+	check(scene.run.missile_charges == ammo - 1, "Real RMB fires only secondary")
+	tap(MOUSE_BUTTON_MIDDLE)
+	check(scene.run.missile_charges == ammo - 1 and scene._reflected.is_empty(), "Middle mouse and active shield do not fire in Core")
+	key_event(KEY_SPACE, true)
+	step(8)
+	key_event(KEY_SPACE, false)
+	check(scene._cannon.pulses.size() >= 3, "Space is a real primary alternate")
+	key(KEY_X)
+	check(scene.run.missile_charges == 0, "X is a real secondary alternate")
+
+	var before := scene.internal_attempt_seed()
+	scene.retry()
+	scene._ship.set_physics_process(false)
+	check(scene.internal_attempt_seed() != before, "Fresh gameplay Retry allocates a new loot seed")
+	edge(MOUSE_BUTTON_RIGHT, true)
+	var held_ammo := scene.run.missile_charges
+	root.focus_exited.emit()
+	root.focus_entered.emit()
+	check(paused, "Focus loss pauses; focus gain does not resume or fire")
+	nav._resume()
+	edge(MOUSE_BUTTON_RIGHT, true)
+	check(scene.run.missile_charges == held_ammo, "Held secondary cannot leak through focus/resume")
+	edge(MOUSE_BUTTON_RIGHT, false)
+	tap(MOUSE_BUTTON_RIGHT)
+	check(scene.run.missile_charges == held_ammo - 1, "Fresh right press spends exactly one charge")
+
+	nav._pause()
+	nav._settings("Controls")
+	await process_frame
+	check(nav.find_child("BindingActiveShield", true, false) == null, "Core Controls has no active shield default")
+	var secondary := nav.find_child("BindingSecondaryFire", true, false) as Button
+	check(secondary != null and "Right mouse" in secondary.text, "Settings show effective Core control")
+	nav._capture("primary_fire")
+	tap(MOUSE_BUTTON_RIGHT)
+	check("Already used by" in nav.message.text and not store.profile.settings.has("primary_fire"), "Real capture refuses Core right-click conflict without saving")
+	nav._capture("secondary_fire")
+	tap(MOUSE_BUTTON_XBUTTON1)
+	check(store.profile.settings.get("secondary_fire", {}).get("mouse") == MOUSE_BUTTON_XBUTTON1 and "Mouse side button 1" in scene.core_control_hint(),
+		"Captured remap persists and refreshes effective Core label")
+	nav._set_value("Primary fire mode", "Toggle")
+	nav._resume()
+	scene.retry()
+	scene._ship.set_physics_process(false)
+	tap(MOUSE_BUTTON_LEFT)
+	step()
+	check(scene._cannon.fire_held(), "Quick real tap toggles primary on")
+	root.focus_exited.emit()
+	nav._resume()
+	step()
+	check(not scene._cannon.fire_held(), "Toggle never survives focus pause")
+	var before_remap := scene.run.missile_charges
+	tap(MOUSE_BUTTON_RIGHT)
+	check(scene.run.missile_charges == before_remap, "Old default does not fire after explicit remap")
+	tap(MOUSE_BUTTON_XBUTTON1)
+	check(scene.run.missile_charges == before_remap - 1, "New side button fires secondary exactly once")
+
+	scene._range._add_pickup(State.Pickup.SHIELD, scene._ship.position)
+	step()
+	check("●○○" in scene._loadout_label.text and "Shield +1" in scene.get_node("%PickupFact").text, "Physical pickup lights a visible passive pip")
+	hit()
+	check(scene.run.passive_shields == 0 and "Shield spent" in scene.get_node("%ContactFact").text, "First real hull contact absorbs and explains")
+	step(34)
+	hit()
+	step(34)
+	hit()
+	check("Critical" in scene._loadout_label.text and "Tier 2 → 1" in scene.get_node("%ContactFact").text, "Visible critical message and accepted cause")
+	step(34)
+	hit()
+	check(not scene.run.is_alive() and scene._defeat_menu.visible and scene.get_node("%RetryButton").text == "New variation"
+		and scene.get_node("%RetryButton").has_focus() and not scene.get_node("%SaveRetry").visible, "Real fatal Results focus New variation, not Retry Save")
+	check("Tier 3 peak · 1 at end" in scene._final_score.text and "Tier losses 2" in scene._final_score.text
+		and "Shields spent 1" in scene._final_score.text and "Ship lost:" in scene._final_score.text and not "Score" in scene._final_score.text,
+		"Results use real end/peak/absorption/contact data and no unimplemented grade")
+	var id_primary := scene.control_action(&"primary_fire")
+	var id_secondary := scene.control_action(&"secondary_fire")
+	scene.queue_free()
+	var deadline := Time.get_ticks_msec() + 350
+	while Time.get_ticks_msec() < deadline:
+		await process_frame
+	check(not InputMap.has_action(id_primary) and not InputMap.has_action(id_secondary)
+		and InputMap.action_get_events(&"active_shield").size() == 2, "Fixture action teardown leaves unchanged Legacy active shield bindings")
+	if failures == 0:
+		print("C13 Core HUD, real controls, capture, focus, Toggle and Results passed")
+	quit(int(failures != 0))
+
+func edge(button: MouseButton, down: bool) -> void:
+	var event := InputEventMouseButton.new()
+	event.button_index = button
+	event.position = root.get_final_transform() * Vector2(30, 600)
+	event.pressed = down
+	Input.parse_input_event(event)
+	Input.flush_buffered_events()
+
+func tap(button: MouseButton) -> void:
+	edge(button, true)
+	edge(button, false)
+
+func step(count := 1) -> void:
+	for _index in range(count):
+		scene._physics_process(1.0 / 60.0)
+
+func hit() -> void:
+	scene._launch_terminal_bolt(scene._ship.position, Vector2.DOWN)
+	step()
