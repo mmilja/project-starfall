@@ -1,0 +1,7 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="PackedScene" path="res://combat/c21_manifest_fixture.tscn" id="1_control"]
+
+[node name="ColonyQualificationFixture" instance=ExtResource("1_control")]
+internal_route_label = "C22 Dead Colony qualification"
+core_manifest_trial_seed = "0000000000000000"
