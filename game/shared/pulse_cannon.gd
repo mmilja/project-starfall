@@ -30,6 +30,7 @@ var deep_profile_enabled := false
 # Existing GF05/GF06 support is intentionally unchanged. Flare needs its
 # own explicit fixture opt-in in addition to the snapshot stream flag.
 var flare_profile_enabled := false
+var warden_profile_enabled := false
 var _profile_index := 0
 var _profile_tier := 0
 var _profile_pending: Array[Dictionary] = []
@@ -109,7 +110,10 @@ func fire_held() -> bool:
 
 
 func _uses_profile_stream() -> bool:
-	return deep_profile_enabled and (DeepProfiles.supported(module_id) or (module_id == DeepProfiles.Flare.MODULE and flare_profile_enabled))
+	return deep_profile_enabled and (
+		DeepProfiles.supported(module_id)
+		or (module_id == DeepProfiles.Flare.MODULE and flare_profile_enabled)
+		or (module_id == DeepProfiles.Warden.MODULE and warden_profile_enabled))
 
 
 func advance(delta: float, muzzle: Transform2D, bounds: Rect2, hit_test := Callable(), tier := 1, profile_hit_test := Callable()) -> void:
@@ -137,16 +141,16 @@ func advance(delta: float, muzzle: Transform2D, bounds: Rect2, hit_test := Calla
 func _update_profile_fire(delta: float, muzzle: Transform2D, tier: int) -> void:
 	if not fire_held():
 		_profile_pending.clear()
-		# A Toggle-off press is not a physical release. Only Flare uses
-		# this stricter re-entry condition; earlier pilot rules stay exact.
-		if module_id == DeepProfiles.Flare.MODULE and _bound_primary_held():
+		# A held Toggle-off press is not a physical release for these
+		# explicitly authored ladders. GF05/GF06 rules remain exact.
+		if DeepProfiles.needs_physical_release(module_id) and _bound_primary_held():
 			_profile_idle = 0.0
 		else:
 			_profile_idle = minf(1.0,_profile_idle + delta)
 		_cooldown = maxf(0.0,_cooldown - delta)
 		return
 	var rearm := DeepProfiles.release_rearm(module_id)
-	var idle := _profile_idle + (0.000001 if module_id == DeepProfiles.Flare.MODULE else 0.0)
+	var idle := _profile_idle + (0.000001 if DeepProfiles.needs_physical_release(module_id) else 0.0)
 	_profile_reentry_armed = _profile_reentry_armed or (_profile_has_fired and idle >= rearm)
 	_profile_idle = 0.0
 	var emitted := false
