@@ -8,9 +8,12 @@ const VERSION := 1
 const RIG := "standard_shield"
 const ENGINE := "engine_accelerator"
 const SHIELD := "warden_shield_core"
+const FLUX := "flux_regulator"
+const FLUX_A := [190.0, 180.0, 170.0, 155.0, 140.0]
+const FLUX_B := [190.0, 180.0, 215.0, 230.0, 245.0]
 const SHIELD_REACH_A := [0, 2, 0, 1, 2]
 const SHIELD_REACH_B := [0, 2, 4, 6, 8]
-const LABELS := {RIG: "Standard Rig", ENGINE: "Engine Accelerator", Focus.ID: "Focus Lens", Vector.ID: "Vector Lens", SHIELD: "Shield Carrier Core", Induction.ID: "Induction Coil"}
+const LABELS := {RIG: "Standard Rig", ENGINE: "Engine Accelerator", Focus.ID: "Focus Lens", Vector.ID: "Vector Lens", SHIELD: "Shield Carrier Core", Induction.ID: "Induction Coil", FLUX: "Flux Regulator"}
 const WAVE_PROOFS := [&"scout_entries", &"bastion_lane"]
 const PRIORITY_PROOFS := {&"center_flanks": &"center_right", &"offset_passes": &"shield_rook"}
 const ENGINE_A := [1.25, 1.27, 1.30, 1.32, 1.35]
@@ -93,6 +96,12 @@ func label() -> String:
 
 func secondary_travel(id: String) -> Dictionary:
 	return Induction.snapshot(id, rank, _path) if _id == Induction.ID else {}
+
+
+func fall_speed(kind: int, stock: float) -> float:
+	if _id != FLUX or kind != State.Pickup.WEAPON:
+		return stock
+	return (FLUX_B if _path == "B" else FLUX_A)[rank - 1]
 
 
 func snapshot() -> Dictionary:

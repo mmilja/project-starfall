@@ -1,0 +1,7 @@
+# E14: Flux Regulator weapon pickup travel comparison
+
+Only the named Core Classic Orbital loaner uses the timing candidate under stable ID `flux_regulator`. Actual physical weapon pickup descent is A 190/180/170/155/140 px/s, B 190/180/215/230/245 px/s. Every item snapshots speed once, upright and with the original radius. Other item kinds remain 200, no magnetism or collection through the field boundary. HUD states the speed of new weapon pickups, not a time-to-collect guarantee.
+
+C04 real reward tokens, RNG, rank deficit, pity, one-pending limit and safe placement are unchanged. Only the two actual `WeaponRange` creation paths supply the optional timing when a weapon item exists. C04 settles before utility proof updates in the same step, so an already created item keeps the prior rank's speed. Clear/fatal/expiry priorities stay unchanged. No token, bonus roll, reserve, heal, extra charge or delayed clear is added. A deliberately slower item can still miss a gate and B can outrun the player; neither lengthens a gate or grants duplicate drops. Legacy timed return refund remains the existing role and is never applied in normal Core.
+
+Test base combines actual C03/C04 gameplay source with preceding internal utility cards. Publication must apply only E14 changes to then-current sources and preserve the exact C04/C05 one-pending/source/RNG logic. The one route timing proof is not a public balance decision or generated-seed reachability guarantee.
