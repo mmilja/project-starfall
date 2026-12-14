@@ -1,5 +1,7 @@
 extends RefCounted
 
+signal adaptive_offer_removed(id: StringName, reason: StringName)
+
 const Intent := preload("res://combat/intent_presentation.gd")
 const ProjectileStream := preload("res://shared/projectile_stream.gd")
 
@@ -22,6 +24,8 @@ const PICKUP_MARKS := ["W", "S", "M", "+"]
 class FallingPickup:
 	var kind: RunState.Pickup
 	var position: Vector2
+	var adaptive_id: StringName
+	var expires_after_wave := -1
 
 	func _init(type: RunState.Pickup, origin: Vector2) -> void:
 		kind = type
@@ -31,6 +35,7 @@ class FallingPickup:
 var _run: RunState
 var _director: WaveDirector
 var _pickups: Array[FallingPickup] = []
+var suppress_authored_weapon_pickups := false
 
 
 func _init(run: RunState, director: WaveDirector) -> void:
@@ -144,12 +149,35 @@ func advance_pickups(delta: float, bounds: Rect2, ship_from: Vector2, ship_to: V
 		var collected := closest.length_squared() <= collect_radius * collect_radius and _run.collect_pickup(pickup.kind)
 		if collected or not bounds.has_point(next_position):
 			_pickups.remove_at(index)
+			if not pickup.adaptive_id.is_empty():
+				adaptive_offer_removed.emit(pickup.adaptive_id, &"collected" if collected else &"missed")
 		else:
 			pickup.position = next_position
 
 
 func _add_pickup(kind: RunState.Pickup, position: Vector2) -> void:
-	_pickups.append(FallingPickup.new(kind, position))
+	if not suppress_authored_weapon_pickups or kind != RunState.Pickup.WEAPON:
+		_pickups.append(FallingPickup.new(kind, position))
+
+
+func has_adaptive_offer() -> bool:
+	return _pickups.any(func(item: FallingPickup) -> bool: return not item.adaptive_id.is_empty())
+
+
+func add_adaptive_offer(id: StringName, position: Vector2, wave: int) -> void:
+	assert(not id.is_empty() and not has_adaptive_offer(), "One adaptive offer at a time")
+	var pickup := FallingPickup.new(RunState.Pickup.WEAPON, position)
+	pickup.adaptive_id = id
+	pickup.expires_after_wave = wave
+	_pickups.append(pickup)
+
+
+func expire_adaptive_offers(cleared_wave: int, reason: StringName) -> void:
+	for index in range(_pickups.size() - 1, -1, -1):
+		var pickup := _pickups[index]
+		if not pickup.adaptive_id.is_empty() and pickup.expires_after_wave <= cleared_wave:
+			_pickups.remove_at(index)
+			adaptive_offer_removed.emit(pickup.adaptive_id, reason)
 
 
 func draw(canvas: Node2D, visual: Dictionary = {}) -> void:

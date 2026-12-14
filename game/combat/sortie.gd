@@ -240,7 +240,10 @@ func field_name() -> String:
 var _old_canvas_size := Vector2i.ZERO
 var _field_camera: Camera2D
 @export var fixture_results := false
+const AdaptivePickupPilot := preload("res://combat/orbital_recovery_pilot.gd")
+var _adaptive_pickup: AdaptivePickupPilot
 @export var core_survival_fixture := false
+@export var core_adaptive_pickup_fixture := false
 @export var core_terminal_tie := RunState.TerminalTie.FATAL_CONTACT
 @export_range(0, 3) var core_passive_shield_cap := 0
 @export_range(0.35, 0.85, 0.05) var core_contact_grace := RunState.CORE_GRACE_SECONDS
@@ -431,8 +434,16 @@ func _ready() -> void:
 	run.pickup_applied.connect(_pickup_feedback)
 	shield_contact_resolved.connect(_shield_contact_feedback)
 	_waves.enemy_defeated.connect(run.record_enemy_kill)
+	_waves.authored_enemy_defeated.connect(func(wave: int, source: StringName, position: Vector2) -> void:
+		if _adaptive_pickup != null:
+			_adaptive_pickup.enemy_killed(wave, source, position))
+	_range.adaptive_offer_removed.connect(func(id: StringName, reason: StringName) -> void:
+		if _adaptive_pickup != null:
+			_adaptive_pickup.offer_removed(id, reason))
 	_waves.wave_cleared.connect(func(index: int) -> void:
 		run.record_wave_clear(index, _terminal != null and _terminal.core_destroyed())
+		if _adaptive_pickup != null:
+			_adaptive_pickup.wave_cleared(index, _range)
 		if _floor_pilot_enabled() and index >= 0 and index < encounter.waves.size():
 			var floor: int = protected_floor_grants.get(encounter.waves[index].id, 1)
 			run.queue_protected_floor(index, floor)
@@ -603,6 +614,9 @@ func retry() -> void:
 	var core := core_survival_fixture and fixture_results and _trial_snapshot.is_empty() and _launch_snapshot.is_empty()
 	run.configure_rules(RunState.Rules.CORE_V1 if core else RunState.Rules.LEGACY, core_terminal_tie, core_passive_shield_cap, core_contact_grace)
 	_lives_label.visible = not core
+	var adaptive := core and core_adaptive_pickup_fixture and sector_id == &"orbital_defense" and encounter == SectorCatalog.ORBITAL.encounter and field_rect == CombatField.CLASSIC and run.primary_tier_cap == 10 and AdaptivePickupPilot.supports(encounter)
+	_adaptive_pickup = AdaptivePickupPilot.new() if adaptive else null
+	_range.suppress_authored_weapon_pickups = adaptive
 	run.reset()
 	if _shield.trial_rule == Trials.NONE:
 		run.set_shield_energy(0.0)
@@ -759,6 +773,8 @@ func _physics_process(delta: float) -> void:
 			_reset_beam()
 			%SalvageStatus.hide()
 		if _terminal.core_destroyed():
+			if _adaptive_pickup != null:
+				_adaptive_pickup.settle(run, _range, _waves.wave_index)
 			if run.allows_terminal_victory(true):
 				_waves.resolve_clear(true)
 			if _terminal.outcome == Terminal.Outcome.VICTORY:
@@ -781,6 +797,8 @@ func _physics_process(delta: float) -> void:
 			_launch_due_bolts()
 		elif not run.uses_core_rules():
 			_threats.advance(_waves.live_enemies, run.elapsed_time, _previous_ship_position, ship_position)
+	if _adaptive_pickup != null:
+		_adaptive_pickup.settle(run, _range, _waves.wave_index)
 	# Ordinary clear may precede a hostile bolt or dive contact this step.
 	# Settle only after those and ordinary pickup collection.
 	_settle_tier_progression()
