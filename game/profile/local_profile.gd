@@ -5,6 +5,7 @@ const Objectives := preload("res://combat/objective_rules.gd")
 const Preferences := preload("res://ui/preference_rules.gd")
 const VERSION := 3
 const CoreOutcome := preload("res://profile/core_outcome.gd")
+const NormalCampaign := preload("res://profile/normal_campaign_session.gd")
 const CoreCompatibility := preload("res://combat/core_compatibility.gd")
 const Catalog := preload("res://profile/sector_catalog.gd")
 const STANDARD_STYLE := "orbital_standard"
@@ -238,15 +239,20 @@ func core_revision() -> int:
 
 
 ## Separate Core record space; C18 alone decides route progression visibility.
-func bank_core_outcome(snapshot: Dictionary) -> Error:
+func bank_core_outcome(snapshot: Dictionary, session: NormalCampaign = null) -> Error:
 	if not snapshot.is_read_only() or not _valid_core_summary(snapshot):
 		return ERR_INVALID_DATA
+	var entitlement := 0
+	if session != null:
+		entitlement = session.entitlement_for(self, snapshot)
+		if entitlement < 0:
+			return ERR_INVALID_DATA
 	var candidate := profile.duplicate(true)
 	var records: Dictionary = candidate.get("core_records", {"version": CoreOutcome.VERSION,
 		"revision": 0, "routes": {}, "goals": {}, "recent": []})
 	for recent: Dictionary in records.recent:
 		if recent.receipt == snapshot.receipt:
-			return OK if recent == snapshot else ERR_INVALID_DATA
+			return OK if recent == snapshot and (session == null or session.accepted(self, snapshot)) else ERR_INVALID_DATA
 	if snapshot.revision != records.revision:
 		return ERR_INVALID_DATA
 	for id in snapshot.rewards:
@@ -262,7 +268,13 @@ func bank_core_outcome(snapshot: Dictionary) -> Error:
 		records.recent.pop_front()
 	records.revision += 1
 	candidate.core_records = records
-	return save_profile(candidate)
+	if session != null and session.origin().kind == "campaign":
+		candidate[NormalCampaign.PROGRESS_KEY] = {"version": NormalCampaign.VERSION, "cleared_prefix": entitlement}
+	var saved := save_profile(candidate)
+	if saved == OK and session != null:
+		var advanced := session.accepted(self, snapshot)
+		assert(advanced, "Committed campaign receipt must advance once")
+	return saved
 
 
 func _valid_core_goal(route: String, goal: Variant) -> bool:
@@ -405,6 +417,14 @@ func _valid(value: Dictionary) -> bool:
 			if value.version == VERSION and value.has("core_records"):
 				if not _valid_core_records(value.core_records):
 					return false
+				extra += 1
+			if value.version == VERSION and value.has(NormalCampaign.PROGRESS_KEY):
+				var progress: Variant = value[NormalCampaign.PROGRESS_KEY]
+				if progress is not Dictionary or progress.size() != 2 or progress.get("version") != NormalCampaign.VERSION or progress.get("cleared_prefix") is not int or progress.cleared_prefix < 1 or progress.cleared_prefix > NormalCampaign.CHAIN.size():
+					return false
+				for index in progress.cleared_prefix:
+					if not value.get("core_records", {}).get("routes", {}).has(NormalCampaign.CHAIN[index]):
+						return false
 				extra += 1
 			if value.size() != (7 if value.version == 2 else 10 + extra) or value.get("sector_records") is not Dictionary:
 				return false

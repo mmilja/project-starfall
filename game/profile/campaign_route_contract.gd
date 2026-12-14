@@ -1,5 +1,6 @@
 extends RefCounted
 
+const Session := preload("res://profile/normal_campaign_session.gd")
 const Catalog := preload("res://profile/sector_catalog.gd")
 const Terminal := preload("res://combat/terminal_encounter.gd")
 const Modules := preload("res://profile/module_catalog.gd")
@@ -79,7 +80,17 @@ static func target_fact(id: String, opportunity: Dictionary, snapshot: Dictionar
 	return name + " · recovery missed"
 
 
-static func open_briefing(tree: SceneTree, store: Node, route: String) -> void:
+static func open_normal_title(tree: SceneTree, store: Node) -> void:
+	if not Session.isolated(store):
+		return
+	var title := (load("res://ui/title.tscn") as PackedScene).instantiate()
+	title.configure_normal_campaign_title(store)
+	tree.change_scene_to_node(title)
+
+
+static func open_briefing(tree: SceneTree, store: Node, route: String, session: Session = null) -> void:
+	if session != null and not session.can_brief(store, route):
+		return
 	var briefing := (load(SELECTOR) as PackedScene).instantiate()
-	briefing.configure_core_campaign_probe(store, route)
+	briefing.configure_core_campaign_probe(store, route, session)
 	tree.change_scene_to_node(briefing)
