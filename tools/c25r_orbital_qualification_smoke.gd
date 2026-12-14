@@ -110,7 +110,7 @@ func safe_target(scene: Sortie, desired: float) -> float:
 	return selected
 
 
-func guide(scene: Sortie, mouse: bool, tier: int, fail_save := false, diagnostic := true, use_secondary := false, unbanked := false) -> Dictionary:
+func guide(scene: Sortie, mouse: bool, tier: int, fail_save := false, diagnostic := true, use_secondary := false, unbanked := false, preserve_plasma := false) -> Dictionary:
 	var waves := scene._waves
 	var ship := scene._ship
 	var primary := scene.control_action(&"primary_fire")
@@ -201,7 +201,7 @@ func guide(scene: Sortie, mouse: bool, tier: int, fail_save := false, diagnostic
 				quiet = 0
 		elif scene._terminal != null:
 			var boss := scene._terminal as Warden
-			var part := Warden.Part.PLASMA if boss.hp[Warden.Part.PLASMA] > 0 else Warden.Part.CORE
+			var part := Warden.Part.PLASMA if boss.hp[Warden.Part.PLASMA] > 0 and not preserve_plasma else Warden.Part.CORE
 			target = boss.target_center(part).x
 			fire = boss.exposed(part)
 			if boss.hp[Warden.Part.PLASMA] > 0 and boss.beat in [Warden.Beat.PLASMA_WARNING, Warden.Beat.SWEEP]:
@@ -239,7 +239,8 @@ func guide(scene: Sortie, mouse: bool, tier: int, fail_save := false, diagnostic
 	var salvage := ""
 	if complete and boss.outcome == Terminal.Outcome.OFFER:
 		var desired := boss.survivors[0]
-		if Warden.Part.MISSILE in boss.survivors: desired = Warden.Part.MISSILE
+		if preserve_plasma and Warden.Part.PLASMA in boss.survivors: desired = Warden.Part.PLASMA
+		elif Warden.Part.MISSILE in boss.survivors: desired = Warden.Part.MISSILE
 		var store: Node = scene._core_record_probe_store
 		var save_path: String = store.save_path
 		var before: Dictionary = store.profile.duplicate(true)

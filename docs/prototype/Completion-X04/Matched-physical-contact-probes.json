@@ -1,0 +1,616 @@
+{
+  "compact": {
+    "earlier": {
+      "age_ticks": 256,
+      "hits": [
+        [
+          0,
+          73
+        ]
+      ],
+      "hp": [
+        21,
+        3,
+        3,
+        3
+      ],
+      "launch": 41,
+      "payload": 3,
+      "tier": 11,
+      "x": 357.0
+    },
+    "later": {
+      "age_ticks": 256,
+      "hits": [],
+      "hp": [
+        24,
+        3,
+        3,
+        3
+      ],
+      "launch": 42,
+      "payload": 3,
+      "tier": 10,
+      "x": 357.0
+    },
+    "open_control": {
+      "age_ticks": 200,
+      "hits": [
+        [
+          0,
+          73
+        ]
+      ],
+      "hp": [
+        21,
+        3,
+        3,
+        3
+      ],
+      "launch": 41,
+      "payload": 3,
+      "tier": 11,
+      "x": 357.0
+    }
+  },
+  "edge13": {
+    "heading": 0.0,
+    "hits": [],
+    "split": -1.0,
+    "target": [
+      375.5,
+      500.0
+    ],
+    "tick": 39,
+    "tier": 13,
+    "velocity": [
+      0.0,
+      0.0
+    ]
+  },
+  "edge14": {
+    "heading": 0.0,
+    "hits": [
+      [
+        "target",
+        63,
+        false
+      ]
+    ],
+    "split": -1.0,
+    "target": [
+      375.5,
+      500.0
+    ],
+    "tick": 41,
+    "tier": 14,
+    "velocity": [
+      0.0,
+      0.0
+    ]
+  },
+  "flanks": [
+    {
+      "miss": [],
+      "part": {
+        "age_ticks": 0,
+        "hits": [
+          [
+            2,
+            36
+          ]
+        ],
+        "hp": [
+          24,
+          3,
+          0,
+          3
+        ],
+        "launch": 0,
+        "payload": 3,
+        "tier": 10,
+        "x": 454.5
+      },
+      "steered": [
+        [
+          "target",
+          15,
+          false
+        ]
+      ],
+      "tier": 10
+    },
+    {
+      "miss": [],
+      "part": {
+        "age_ticks": 0,
+        "hits": [
+          [
+            2,
+            36
+          ]
+        ],
+        "hp": [
+          24,
+          3,
+          0,
+          3
+        ],
+        "launch": 0,
+        "payload": 3,
+        "tier": 11,
+        "x": 454.5
+      },
+      "steered": [
+        [
+          "target",
+          15,
+          false
+        ]
+      ],
+      "tier": 11
+    },
+    {
+      "miss": [],
+      "part": {
+        "age_ticks": 0,
+        "hits": [
+          [
+            2,
+            36
+          ]
+        ],
+        "hp": [
+          24,
+          3,
+          0,
+          3
+        ],
+        "launch": 0,
+        "payload": 3,
+        "tier": 12,
+        "x": 454.5
+      },
+      "steered": [
+        [
+          "target",
+          15,
+          false
+        ]
+      ],
+      "tier": 12
+    },
+    {
+      "miss": [],
+      "part": {
+        "age_ticks": 0,
+        "hits": [
+          [
+            2,
+            36
+          ]
+        ],
+        "hp": [
+          24,
+          3,
+          0,
+          3
+        ],
+        "launch": 0,
+        "payload": 3,
+        "tier": 13,
+        "x": 454.5
+      },
+      "steered": [
+        [
+          "target",
+          15,
+          false
+        ]
+      ],
+      "tier": 13
+    },
+    {
+      "miss": [],
+      "part": {
+        "age_ticks": 0,
+        "hits": [
+          [
+            2,
+            36
+          ]
+        ],
+        "hp": [
+          24,
+          3,
+          0,
+          3
+        ],
+        "launch": 0,
+        "payload": 3,
+        "tier": 14,
+        "x": 454.5
+      },
+      "steered": [
+        [
+          "target",
+          15,
+          false
+        ]
+      ],
+      "tier": 14
+    },
+    {
+      "miss": [],
+      "part": {
+        "age_ticks": 0,
+        "hits": [
+          [
+            2,
+            36
+          ]
+        ],
+        "hp": [
+          24,
+          3,
+          0,
+          3
+        ],
+        "launch": 0,
+        "payload": 3,
+        "tier": 15,
+        "x": 454.5
+      },
+      "steered": [
+        [
+          "target",
+          15,
+          false
+        ]
+      ],
+      "tier": 15
+    }
+  ],
+  "next14": 104,
+  "next15": 106,
+  "ordinary": {
+    "earlier": {
+      "age_ticks": 269,
+      "hits": [
+        [
+          0,
+          60
+        ]
+      ],
+      "hp": [
+        21,
+        3,
+        3,
+        3
+      ],
+      "launch": 28,
+      "payload": 3,
+      "tier": 12,
+      "x": 365.0
+    },
+    "later": {
+      "age_ticks": 269,
+      "hits": [],
+      "hp": [
+        24,
+        3,
+        3,
+        3
+      ],
+      "launch": 29,
+      "payload": 3,
+      "tier": 11,
+      "x": 365.0
+    },
+    "open_control": {
+      "age_ticks": 200,
+      "hits": [
+        [
+          0,
+          60
+        ]
+      ],
+      "hp": [
+        21,
+        3,
+        3,
+        3
+      ],
+      "launch": 28,
+      "payload": 3,
+      "tier": 12,
+      "x": 365.0
+    }
+  },
+  "reentry": {
+    "earlier": {
+      "age_ticks": 284,
+      "hits": [
+        [
+          0,
+          45
+        ]
+      ],
+      "hp": [
+        21,
+        3,
+        3,
+        3
+      ],
+      "launch": 13,
+      "payload": 3,
+      "tier": 13,
+      "x": 355.0
+    },
+    "later": {
+      "age_ticks": 284,
+      "hits": [],
+      "hp": [
+        24,
+        3,
+        3,
+        3
+      ],
+      "launch": 14,
+      "payload": 3,
+      "tier": 12,
+      "x": 355.0
+    },
+    "open_control": {
+      "age_ticks": 200,
+      "hits": [
+        [
+          0,
+          45
+        ]
+      ],
+      "hp": [
+        21,
+        3,
+        3,
+        3
+      ],
+      "launch": 13,
+      "payload": 3,
+      "tier": 13,
+      "x": 355.0
+    }
+  },
+  "sealed": {
+    "age_ticks": 0,
+    "hits": [],
+    "hp": [
+      24,
+      3,
+      3,
+      3
+    ],
+    "launch": 39,
+    "payload": 3,
+    "tier": 14,
+    "x": 360.0
+  },
+  "single_contact_stop": {
+    "broad": false,
+    "hit": [
+      [
+        "near",
+        21
+      ]
+    ],
+    "remaining_pierce": 0,
+    "required": false,
+    "tier": 15
+  },
+  "stream": [
+    {
+      "launches": 71,
+      "peak": 33,
+      "tier": 10,
+      "volleys": 24
+    },
+    {
+      "launches": 72,
+      "peak": 33,
+      "tier": 11,
+      "volleys": 24
+    },
+    {
+      "launches": 72,
+      "peak": 33,
+      "tier": 12,
+      "volleys": 24
+    },
+    {
+      "launches": 72,
+      "peak": 33,
+      "tier": 13,
+      "volleys": 24
+    },
+    {
+      "launches": 72,
+      "peak": 33,
+      "tier": 14,
+      "volleys": 24
+    },
+    {
+      "launches": 69,
+      "peak": 33,
+      "tier": 15,
+      "volleys": 23
+    }
+  ],
+  "sustained": {
+    "earlier": {
+      "age_ticks": 206,
+      "hits": [
+        [
+          0,
+          123
+        ]
+      ],
+      "hp": [
+        21,
+        3,
+        3,
+        3
+      ],
+      "launch": 91,
+      "payload": 3,
+      "tier": 15,
+      "x": 363.0
+    },
+    "later": {
+      "age_ticks": 206,
+      "hits": [],
+      "hp": [
+        24,
+        3,
+        3,
+        3
+      ],
+      "launch": 93,
+      "payload": 3,
+      "tier": 14,
+      "x": 363.0
+    },
+    "open_control": {
+      "age_ticks": 200,
+      "hits": [
+        [
+          0,
+          123
+        ]
+      ],
+      "hp": [
+        21,
+        3,
+        3,
+        3
+      ],
+      "launch": 91,
+      "payload": 3,
+      "tier": 15,
+      "x": 363.0
+    }
+  },
+  "sustained_comparison": [
+    {
+      "attacks": 1,
+      "complete_tick": 213,
+      "first_open": 186,
+      "hp": [
+        0,
+        3,
+        3,
+        3
+      ],
+      "module": "warden_plasma_cannon",
+      "openings": 1,
+      "tier": 10
+    },
+    {
+      "attacks": 1,
+      "complete_tick": 213,
+      "first_open": 186,
+      "hp": [
+        0,
+        3,
+        3,
+        3
+      ],
+      "module": "warden_plasma_cannon",
+      "openings": 1,
+      "tier": 11
+    },
+    {
+      "attacks": 1,
+      "complete_tick": 213,
+      "first_open": 186,
+      "hp": [
+        0,
+        3,
+        3,
+        3
+      ],
+      "module": "warden_plasma_cannon",
+      "openings": 1,
+      "tier": 12
+    },
+    {
+      "attacks": 1,
+      "complete_tick": 213,
+      "first_open": 186,
+      "hp": [
+        0,
+        3,
+        3,
+        3
+      ],
+      "module": "warden_plasma_cannon",
+      "openings": 1,
+      "tier": 13
+    },
+    {
+      "attacks": 1,
+      "complete_tick": 213,
+      "first_open": 186,
+      "hp": [
+        0,
+        3,
+        3,
+        3
+      ],
+      "module": "warden_plasma_cannon",
+      "openings": 1,
+      "tier": 14
+    },
+    {
+      "attacks": 1,
+      "complete_tick": 215,
+      "first_open": 186,
+      "hp": [
+        0,
+        3,
+        3,
+        3
+      ],
+      "module": "warden_plasma_cannon",
+      "openings": 1,
+      "tier": 15
+    },
+    {
+      "attacks": 1,
+      "complete_tick": 218,
+      "first_open": 186,
+      "hp": [
+        0,
+        3,
+        3,
+        3
+      ],
+      "module": "pulse_cannon",
+      "openings": 1,
+      "tier": 10
+    },
+    {
+      "attacks": 2,
+      "complete_tick": 869,
+      "first_open": 186,
+      "hp": [
+        0,
+        0,
+        0,
+        3
+      ],
+      "module": "plasma_spreader",
+      "openings": 3,
+      "tier": 10
+    }
+  ]
+}
