@@ -1,0 +1,61 @@
+primary,start,pair,schedule,initial_secondary_charges,intercepted,intercept_far,intercept_wing,heavy_retained,collected,absorbed,end,alive,enemy_seed,loot_seed
+pulse_cannon,1,Stock,early_far,1,1,0,0,True,0,0,1,False,514000985222118955,515667797748817079
+pulse_cannon,1,Stock,late_reserve,1,1,0,0,True,3,3,1,False,514000985222118955,515667797748817079
+pulse_cannon,1,Reach A / reserve A,early_far,1,3,2,0,True,0,0,1,False,514000985222118955,515667797748817079
+pulse_cannon,1,Reach A / reserve A,late_reserve,1,3,2,0,True,4,4,1,True,514000985222118955,515667797748817079
+pulse_cannon,1,Reach A / retrieval B,early_far,1,3,2,0,True,1,1,1,True,514000985222118955,515667797748817079
+pulse_cannon,1,Reach A / retrieval B,late_reserve,1,3,2,0,True,3,3,1,False,514000985222118955,515667797748817079
+pulse_cannon,1,Wide B / reserve A,early_far,1,3,0,2,True,0,0,1,False,514000985222118955,515667797748817079
+pulse_cannon,1,Wide B / reserve A,late_reserve,1,3,0,2,True,4,4,1,True,514000985222118955,515667797748817079
+pulse_cannon,1,Wide B / retrieval B,early_far,1,3,0,2,True,1,1,1,True,514000985222118955,515667797748817079
+pulse_cannon,1,Wide B / retrieval B,late_reserve,1,3,0,2,True,3,3,1,False,514000985222118955,515667797748817079
+pulse_cannon,8,Stock,early_far,1,1,0,0,True,0,0,7,True,514000985222118955,515667797748817079
+pulse_cannon,8,Stock,late_reserve,1,1,0,0,True,3,3,7,True,514000985222118955,515667797748817079
+pulse_cannon,8,Reach A / reserve A,early_far,1,3,2,0,True,0,0,7,True,514000985222118955,515667797748817079
+pulse_cannon,8,Reach A / reserve A,late_reserve,1,3,2,0,True,4,4,8,True,514000985222118955,515667797748817079
+pulse_cannon,8,Reach A / retrieval B,early_far,1,3,2,0,True,1,1,8,True,514000985222118955,515667797748817079
+pulse_cannon,8,Reach A / retrieval B,late_reserve,1,3,2,0,True,3,3,7,True,514000985222118955,515667797748817079
+pulse_cannon,8,Wide B / reserve A,early_far,1,3,0,2,True,0,0,7,True,514000985222118955,515667797748817079
+pulse_cannon,8,Wide B / reserve A,late_reserve,1,3,0,2,True,4,4,8,True,514000985222118955,515667797748817079
+pulse_cannon,8,Wide B / retrieval B,early_far,1,3,0,2,True,1,1,8,True,514000985222118955,515667797748817079
+pulse_cannon,8,Wide B / retrieval B,late_reserve,1,3,0,2,True,3,3,7,True,514000985222118955,515667797748817079
+pulse_cannon,10,Stock,early_far,1,1,0,0,True,0,0,9,True,514000985222118955,515667797748817079
+pulse_cannon,10,Stock,late_reserve,1,1,0,0,True,3,3,9,True,514000985222118955,515667797748817079
+pulse_cannon,10,Reach A / reserve A,early_far,1,3,2,0,True,0,0,9,True,514000985222118955,515667797748817079
+pulse_cannon,10,Reach A / reserve A,late_reserve,1,3,2,0,True,4,4,10,True,514000985222118955,515667797748817079
+pulse_cannon,10,Reach A / retrieval B,early_far,1,3,2,0,True,1,1,10,True,514000985222118955,515667797748817079
+pulse_cannon,10,Reach A / retrieval B,late_reserve,1,3,2,0,True,3,3,9,True,514000985222118955,515667797748817079
+pulse_cannon,10,Wide B / reserve A,early_far,1,3,0,2,True,0,0,9,True,514000985222118955,515667797748817079
+pulse_cannon,10,Wide B / reserve A,late_reserve,1,3,0,2,True,4,4,10,True,514000985222118955,515667797748817079
+pulse_cannon,10,Wide B / retrieval B,early_far,1,3,0,2,True,1,1,10,True,514000985222118955,515667797748817079
+pulse_cannon,10,Wide B / retrieval B,late_reserve,1,3,0,2,True,3,3,9,True,514000985222118955,515667797748817079
+plasma_spreader,1,Stock,early_far,1,1,0,0,True,0,0,1,False,514000985222118955,515667797748817079
+plasma_spreader,1,Stock,late_reserve,1,1,0,0,True,3,3,1,False,514000985222118955,515667797748817079
+plasma_spreader,1,Reach A / reserve A,early_far,1,3,2,0,True,0,0,1,False,514000985222118955,515667797748817079
+plasma_spreader,1,Reach A / reserve A,late_reserve,1,3,2,0,True,4,4,1,True,514000985222118955,515667797748817079
+plasma_spreader,1,Reach A / retrieval B,early_far,1,3,2,0,True,1,1,1,True,514000985222118955,515667797748817079
+plasma_spreader,1,Reach A / retrieval B,late_reserve,1,3,2,0,True,3,3,1,False,514000985222118955,515667797748817079
+plasma_spreader,1,Wide B / reserve A,early_far,1,3,0,2,True,0,0,1,False,514000985222118955,515667797748817079
+plasma_spreader,1,Wide B / reserve A,late_reserve,1,3,0,2,True,4,4,1,True,514000985222118955,515667797748817079
+plasma_spreader,1,Wide B / retrieval B,early_far,1,3,0,2,True,1,1,1,True,514000985222118955,515667797748817079
+plasma_spreader,1,Wide B / retrieval B,late_reserve,1,3,0,2,True,3,3,1,False,514000985222118955,515667797748817079
+plasma_spreader,8,Stock,early_far,1,1,0,0,True,0,0,7,True,514000985222118955,515667797748817079
+plasma_spreader,8,Stock,late_reserve,1,1,0,0,True,3,3,7,True,514000985222118955,515667797748817079
+plasma_spreader,8,Reach A / reserve A,early_far,1,3,2,0,True,0,0,7,True,514000985222118955,515667797748817079
+plasma_spreader,8,Reach A / reserve A,late_reserve,1,3,2,0,True,4,4,8,True,514000985222118955,515667797748817079
+plasma_spreader,8,Reach A / retrieval B,early_far,1,3,2,0,True,1,1,8,True,514000985222118955,515667797748817079
+plasma_spreader,8,Reach A / retrieval B,late_reserve,1,3,2,0,True,3,3,7,True,514000985222118955,515667797748817079
+plasma_spreader,8,Wide B / reserve A,early_far,1,3,0,2,True,0,0,7,True,514000985222118955,515667797748817079
+plasma_spreader,8,Wide B / reserve A,late_reserve,1,3,0,2,True,4,4,8,True,514000985222118955,515667797748817079
+plasma_spreader,8,Wide B / retrieval B,early_far,1,3,0,2,True,1,1,8,True,514000985222118955,515667797748817079
+plasma_spreader,8,Wide B / retrieval B,late_reserve,1,3,0,2,True,3,3,7,True,514000985222118955,515667797748817079
+plasma_spreader,10,Stock,early_far,1,1,0,0,True,0,0,9,True,514000985222118955,515667797748817079
+plasma_spreader,10,Stock,late_reserve,1,1,0,0,True,3,3,9,True,514000985222118955,515667797748817079
+plasma_spreader,10,Reach A / reserve A,early_far,1,3,2,0,True,0,0,9,True,514000985222118955,515667797748817079
+plasma_spreader,10,Reach A / reserve A,late_reserve,1,3,2,0,True,4,4,10,True,514000985222118955,515667797748817079
+plasma_spreader,10,Reach A / retrieval B,early_far,1,3,2,0,True,1,1,10,True,514000985222118955,515667797748817079
+plasma_spreader,10,Reach A / retrieval B,late_reserve,1,3,2,0,True,3,3,9,True,514000985222118955,515667797748817079
+plasma_spreader,10,Wide B / reserve A,early_far,1,3,0,2,True,0,0,9,True,514000985222118955,515667797748817079
+plasma_spreader,10,Wide B / reserve A,late_reserve,1,3,0,2,True,4,4,10,True,514000985222118955,515667797748817079
+plasma_spreader,10,Wide B / retrieval B,early_far,1,3,0,2,True,1,1,10,True,514000985222118955,515667797748817079
+plasma_spreader,10,Wide B / retrieval B,late_reserve,1,3,0,2,True,3,3,9,True,514000985222118955,515667797748817079
