@@ -5,6 +5,7 @@ const VERSION := 1
 const DIRECTOR := &"orbital_fixed_v1"
 const COLONY := &"colony_qualification_v1"
 const NORMAL := &"normal_campaign_contract_v1"
+const EXPERT := &"expert_foundation_contract_v1"
 var _last_root := ""
 
 func allocate(director := DIRECTOR) -> Dictionary:
@@ -15,13 +16,14 @@ func allocate(director := DIRECTOR) -> Dictionary:
 	return derive(root, director)
 
 static func derive(root: String, director := DIRECTOR) -> Dictionary:
-	if root.length() != 32 or director not in [DIRECTOR, COLONY, NORMAL]:
+	if root.length() != 32 or director not in [DIRECTOR, COLONY, NORMAL, EXPERT]:
 		return {}
 	for digit in root:
 		if not digit in "0123456789abcdef":
 			return {}
 	var record := {"version": VERSION, "root": root, "director": director,
-		"enemy": _stream(root, "attack"), "loot": _stream(root, "recovery")}
+		"enemy": _stream(root, "expert:attack" if director == EXPERT else "attack"),
+		"loot": _stream(root, "expert:recovery" if director == EXPERT else "recovery")}
 	record.make_read_only()
 	return record
 

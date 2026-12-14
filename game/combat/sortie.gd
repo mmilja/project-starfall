@@ -451,7 +451,9 @@ const CrimsonLibrary := preload("res://combat/pressure/crimson_trial_library.gd"
 var _crimson_qualification := false
 var _crimson_manifest := {}
 var _normal_campaign: NormalCampaign
-var _normal_attempt := {}
+const ExpertFoundationSession := preload("res://profile/expert_foundation_session.gd")
+var _expert_foundation:ExpertFoundationSession
+var _qualified_attempt := {}
 var _orbital_qualification := false
 var _orbital_manifest := {}
 var _colony_qualification := false
@@ -495,11 +497,34 @@ func configure_core_campaign_sortie(store: Node, target: String, opportunities: 
 
 
 func normal_campaign_attempt() -> Dictionary:
-	return _normal_attempt
+	return _qualified_attempt if _normal_campaign!=null else {}
+
+
+func expert_foundation_attempt() -> Dictionary:
+	return _qualified_attempt if _expert_foundation!=null else {}
+
+
+func qualification_attempt() -> Dictionary:
+	return _qualified_attempt
+
+
+## This is an explicitly controlled existing Orbital route, effective cap10.
+## It cannot be launched through a public or ordinary Normal menu.
+func configure_expert_foundation_control(store:Node,session:ExpertFoundationSession,fit:Dictionary)->bool:
+	configure_core_record_probe(store)
+	if _core_record_probe_store!=store or session==null or sector_id!=CoreFit.ROUTE or field_rect!=CombatField.CLASSIC or encounter!=OrbitalLibrary.Source or not _launch_snapshot.is_empty() or not _trial_snapshot.is_empty() or not CoreFit.verify(store,sector_id,fit,true) or scene_file_path!=CoreFit.SCENES[fit.gear.secondary] or not has_method("_specialization_module") or call("_specialization_module")!=fit.gear.secondary:return false
+	if not session.bind_control(store,self,fit):return false
+	_expert_foundation=session
+	_orbital_qualification=true
+	core_control_hud_fixture=true
+	_core_campaign_handoff=true
+	internal_route_label="Expert foundation · Orbital existing-route control"
+	set("comparison_path",CoreFit.secondary_enum(fit.secondary_path))
+	return true
 
 
 func selected_core_fit() -> Dictionary:
-	return _normal_attempt.get("entry", {}).get("fitting", {})
+	return _qualified_attempt.get("entry", {}).get("fitting", {})
 
 
 func orbital_qualification_manifest() -> Dictionary:
@@ -527,6 +552,12 @@ func armada_qualification_manifest() -> Dictionary:
 
 
 func leave_normal_campaign() -> bool:
+	if _expert_foundation!=null:
+		if %SaveRetry.visible:return true
+		_expert_foundation.abandon()
+		_normal_transition=true
+		CoreCampaign.open_normal_title(get_tree(),_core_record_probe_store)
+		return true
 	if _normal_campaign == null:
 		return false
 	if %SaveRetry.visible:
@@ -760,6 +791,7 @@ func _ready() -> void:
 			return
 		get_tree().change_scene_to_file("res://ui/trial_select.tscn" if not _trial_snapshot.is_empty() and _trial_snapshot.id in Trials.PUBLIC_IDS else "res://ui/sector_select.tscn"))
 	%NextSector.pressed.connect(func() -> void:
+		if _expert_foundation!=null:return
 		if _normal_campaign != null:
 			var next := _normal_campaign.next_route(_core_record_probe_store)
 			if _victory_saved and _normal_campaign.continue_to(_core_record_probe_store, next):
@@ -823,6 +855,7 @@ func _frame_field() -> void:
 
 
 func _exit_tree() -> void:
+	if _expert_foundation!=null and not _normal_transition:_expert_foundation.abandon()
 	if _normal_campaign != null and not _normal_transition:
 		_normal_campaign.abandon()
 	if _core_bindings != null:
@@ -841,7 +874,7 @@ func internal_attempt_seed() -> Dictionary:
 
 
 func reproduce_internal_attempt(record: Dictionary) -> bool:
-	if _normal_campaign != null or _attempt_seed.is_empty() or %SaveRetry.visible or (core_manifest_adaptive_fixture and _core_record_probe_store != null):
+	if _normal_campaign != null or _expert_foundation!=null or _attempt_seed.is_empty() or %SaveRetry.visible or (core_manifest_adaptive_fixture and _core_record_probe_store != null):
 		return false
 	if record.get("launch") != _attempt_fittings:
 		return false
@@ -861,11 +894,11 @@ func is_core_cohesive_pilot() -> bool:
 func _restart_attempt(reproduced: Dictionary) -> void:
 	if %SaveRetry.visible:
 		return
-	if _normal_campaign != null:
+	if _normal_campaign != null or _expert_foundation!=null:
 		if not reproduced.is_empty():
 			return
-		_normal_attempt = _normal_campaign.begin_attempt(_core_record_probe_store, sector_id, self)
-		if _normal_attempt.is_empty():
+		_qualified_attempt = _normal_campaign.begin_attempt(_core_record_probe_store, sector_id, self) if _normal_campaign!=null else _expert_foundation.begin_attempt(_core_record_probe_store,self)
+		if _qualified_attempt.is_empty():
 			set_physics_process(false)
 			_ship.set_physics_process(false)
 			_ship.set_process_input(false)
@@ -946,8 +979,8 @@ func _restart_attempt(reproduced: Dictionary) -> void:
 		if fixture_results and _launch_snapshot.is_empty() and _trial_snapshot.is_empty():
 			gear = _internal_comparison_gear(gear)
 	if _core_campaign_handoff:
-		gear = _core_record_probe_store.resolved_equipment(_core_record_probe_store.profile) if _normal_attempt.is_empty() else _normal_attempt.entry.gear.duplicate()
-		_core_campaign_owned = _core_record_probe_store.profile.owned_modules.duplicate() if _normal_attempt.is_empty() else _normal_attempt.entry.owned.duplicate()
+		gear = _core_record_probe_store.resolved_equipment(_core_record_probe_store.profile) if _qualified_attempt.is_empty() else _qualified_attempt.entry.gear.duplicate()
+		_core_campaign_owned = _core_record_probe_store.profile.owned_modules.duplicate() if _qualified_attempt.is_empty() else _qualified_attempt.entry.owned.duplicate()
 		_core_campaign_first_clear = not CoreCampaign.banked(_core_record_probe_store.profile, sector_id)
 	var cohesive := is_core_cohesive_pilot()
 	var selected_fit := selected_core_fit()
@@ -969,9 +1002,9 @@ func _restart_attempt(reproduced: Dictionary) -> void:
 	_visual_gear = gear
 	_launch_style = _launch_snapshot.style if not _launch_snapshot.is_empty() else store.profile.equipped_style
 	_launch_choices = _launch_snapshot.choices.duplicate(true) if not _launch_snapshot.is_empty() else store.available_appearance(store.profile, _launch_style, store.profile.appearance_choices)
-	if not _normal_attempt.is_empty():
-		_launch_style = _normal_attempt.entry.style
-		_launch_choices = _normal_attempt.entry.choices.duplicate(true)
+	if not _qualified_attempt.is_empty():
+		_launch_style = _qualified_attempt.entry.style
+		_launch_choices = _qualified_attempt.entry.choices.duplicate(true)
 	if not _attempt_fittings.is_empty():
 		_launch_style = _attempt_fittings.style
 		_launch_choices = _attempt_fittings.choices.duplicate(true)
@@ -994,17 +1027,18 @@ func _restart_attempt(reproduced: Dictionary) -> void:
 		_cannon.crossline_profile_enabled = gear.primary == _cannon.DeepProfiles.Crossline.MODULE
 		_cannon.deep_profile_enabled = _cannon.deep_profile_enabled or _cannon.flare_profile_enabled or _cannon.warden_profile_enabled or _cannon.crossline_profile_enabled
 	run.primary_tier_cap = _cannon.DeepProfiles.MAX_TIER if _cannon.deep_profile_enabled or ((cohesive or not selected_fit.is_empty()) and _threadbeam_profile_enabled) else RunState.MAX_PRIMARY_TIER
+	if _expert_foundation!=null:assert(run.primary_tier_cap==ExpertFoundationSession.EFFECTIVE_CAP,"Existing-route Expert control never fires unsupported tiers")
 	_secondary = gear.secondary
 	run.missile_capacity = 1 if _secondary in ["rail_capacitor", "warden_missile_rack", "interceptor_pod", "sweep_disc"] else RunState.MAX_MISSILE_CHARGES
-	if not _normal_attempt.is_empty():
-		run.missile_capacity = _normal_attempt.entry.recovery.secondary_stock
+	if not _qualified_attempt.is_empty():
+		run.missile_capacity = _qualified_attempt.entry.recovery.secondary_stock
 	_finale.reset(finale_floor_enabled)
 	# Core calibration is authored for Classic. Keep a Wide fixture's field
 	# and its Legacy rules rather than stretching the new hazard assumptions.
 	var core := fixture_results and field_rect == CombatField.CLASSIC and (_core_thread_probe or (core_survival_fixture and _trial_snapshot.is_empty() and _launch_snapshot.is_empty()))
 	var shield_cap: int = 3 if _core_thread_probe else core_passive_shield_cap
-	if not _normal_attempt.is_empty():
-		shield_cap = _normal_attempt.entry.recovery.shield_cap
+	if not _qualified_attempt.is_empty():
+		shield_cap = _qualified_attempt.entry.recovery.shield_cap
 	var historical_reserve := core and not _core_campaign_handoff and not cohesive and selected_fit.is_empty() and _utility_comparison_module == UtilityProgression.SHIELD and _utility_comparison_path == "A"
 	run.configure_rules(RunState.Rules.CORE_V1 if core else RunState.Rules.LEGACY, core_terminal_tie, shield_cap, core_contact_grace, historical_reserve)
 	_lives_label.visible = not core
@@ -1033,8 +1067,8 @@ func _restart_attempt(reproduced: Dictionary) -> void:
 	if _core_bindings != null and (core_attempt_seed_fixture or cohesive):
 		_retry_button.text = "New variation"
 		_retry_button.tooltip_text = "Fresh layout and loot draws; the fixed gates stay." if cohesive else "New loot roll. The authored waves stay the same."
-	if _normal_campaign != null:
-		_retry_button.text = "New attempt"
+	if _normal_campaign != null or _expert_foundation!=null:
+		_retry_button.text = "New Expert control attempt" if _expert_foundation!=null else "New attempt"
 		_retry_button.tooltip_text = "Fresh layout and loot draws; fixed gates stay." if (_orbital_qualification or _colony_qualification or _crimson_qualification or _hive_qualification or _horizon_qualification or _armada_qualification) else "Fresh attempt and loot seed; current qualification route uses authored waves."
 	var adaptive := core and core_adaptive_pickup_fixture and sector_id == &"orbital_defense" and (_orbital_qualification or encounter == SectorCatalog.ORBITAL.encounter) and field_rect == CombatField.CLASSIC and run.primary_tier_cap == 10 and AdaptivePickupPilot.supports(encounter)
 	if (adaptive and core_attempt_seed_fixture) or varied:
@@ -1051,9 +1085,9 @@ func _restart_attempt(reproduced: Dictionary) -> void:
 		_attempt_seed.make_read_only()
 	else:
 		_attempt_seed = {}
-	if not _normal_attempt.is_empty():
-		_attempt_seed = _normal_attempt.seed.duplicate()
-		_attempt_seed["launch"] = _normal_attempt.entry
+	if not _qualified_attempt.is_empty():
+		_attempt_seed = _qualified_attempt.seed.duplicate()
+		_attempt_seed["launch"] = _qualified_attempt.entry
 		_attempt_seed.make_read_only()
 	if _orbital_qualification:
 		_orbital_manifest = OrbitalLibrary.compile("%016x" % _attempt_seed.enemy)
@@ -1065,7 +1099,7 @@ func _restart_attempt(reproduced: Dictionary) -> void:
 			_ship.set_process_input(false)
 			return
 		encounter = _orbital_manifest.encounter
-	var recovery_base: int = _normal_attempt.entry.recovery.get("base_chance", AdaptivePickupPilot.Drop.BASE) if _orbital_qualification else AdaptivePickupPilot.Drop.BASE
+	var recovery_base: int = _qualified_attempt.entry.recovery.get("base_chance", AdaptivePickupPilot.Drop.BASE) if _orbital_qualification else AdaptivePickupPilot.Drop.BASE
 	_adaptive_pickup = AdaptivePickupPilot.new(_attempt_seed.get("loot", AdaptivePickupPilot.FIXED_SEED), _orbital_qualification and _orbital_manifest.get("choice") == "right_first", recovery_base) if adaptive else null
 	if _manifest_tactics != null:
 		_manifest_tactics.finish(false)
@@ -1075,7 +1109,7 @@ func _restart_attempt(reproduced: Dictionary) -> void:
 	var selected: Dictionary = {}
 	if varied:
 		if _colony_qualification:
-			var entry: Dictionary = _normal_attempt.entry.recovery
+			var entry: Dictionary = _qualified_attempt.entry.recovery
 			selected = DeadColonyTrialLibrary.compile_live("%016x" % _attempt_seed.enemy, entry.pace)
 			_colony_manifest = selected
 			var proof := CoreFit.colony_proofs(selected)
@@ -1150,19 +1184,19 @@ func _restart_attempt(reproduced: Dictionary) -> void:
 		_core_record_probe_context = {"receipt": Crypto.new().generate_random_bytes(16).hex_encode(),
 			"revision": _core_record_probe_store.core_revision(), "route": sector_id, "field": field_name(),
 			"gear": _visual_gear}
-		if not _normal_attempt.is_empty():
-			_core_record_probe_context.receipt = _normal_attempt.receipt
-			_core_record_probe_context.revision = _normal_attempt.revision
-	if _normal_attempt.is_empty():
+		if not _qualified_attempt.is_empty():
+			_core_record_probe_context.receipt = _qualified_attempt.receipt
+			_core_record_probe_context.revision = _qualified_attempt.revision
+	if _qualified_attempt.is_empty():
 		run.reset()
 	else:
-		var recovery: Dictionary = _normal_attempt.entry.recovery
+		var recovery: Dictionary = _qualified_attempt.entry.recovery
 		run.reset(recovery.entry_tier)
 		assert(run.primary_tier == recovery.entry_tier and run.passive_shields == recovery.shield_start and run.passive_shield_cap == recovery.shield_cap and run.missile_charges == recovery.secondary_stock, "N04 entry reset must match the frozen candidate profile")
 	if varied:
 		var score_cohort := {}
 		if _colony_qualification:
-			score_cohort = {"pace": _normal_attempt.entry.recovery.pace, "profile": _normal_attempt.entry.recovery.adaptive_drop_profile,
+			score_cohort = {"pace": _qualified_attempt.entry.recovery.pace, "profile": _qualified_attempt.entry.recovery.adaptive_drop_profile,
 				"secondary_path": selected_core_fit().secondary_path, "utility_path": selected_core_fit().utility_path}
 		_manifest_tactics = ColonyTactics.new(run, selected.receipts, gear, score_cohort)
 	if _shield.trial_rule == Trials.NONE:
@@ -1711,10 +1745,13 @@ func _show_core_record_probe_result() -> void:
 			var rule: Dictionary = Objectives.BY_ROUTE.get(sector_id, {})
 			if rule.get("id") == proof:
 				goal = {"id": proof, "version": rule.version}
-		_core_record_probe_snapshot = CoreOutcome.capture(_terminal, _core_record_probe_context, goal, _manifest_score) if _normal_campaign == null else _normal_campaign.capture_terminal(self, _terminal, _core_record_probe_context, goal, _manifest_score)
+		if _expert_foundation!=null:
+			_core_record_probe_snapshot=_expert_foundation.capture_terminal(self,_terminal,_core_record_probe_context)
+		else:
+			_core_record_probe_snapshot = CoreOutcome.capture(_terminal, _core_record_probe_context, goal, _manifest_score) if _normal_campaign == null else _normal_campaign.capture_terminal(self, _terminal, _core_record_probe_context, goal, _manifest_score)
 	var saved := ERR_INVALID_DATA
 	if not _core_record_probe_snapshot.is_empty():
-		saved = _core_record_probe_store.bank_core_outcome(_core_record_probe_snapshot, _normal_campaign)
+		saved = _core_record_probe_store.bank_expert_foundation(_core_record_probe_snapshot,_expert_foundation) if _expert_foundation!=null else _core_record_probe_store.bank_core_outcome(_core_record_probe_snapshot, _normal_campaign)
 	_victory_saved = saved == OK
 	%ResultTitle.text = "Core fixture victory"
 	_final_score.text = _manifest_grade() + " · " + ("Probe snapshot saved" if _victory_saved else "Pending · " + error_string(saved))
@@ -1724,6 +1761,11 @@ func _show_core_record_probe_result() -> void:
 	%SectorSelect.visible = _victory_saved
 	%NextSector.hide()
 	_recovery_label.hide()
+	if _expert_foundation!=null:
+		%ResultTitle.text="Expert foundation existing-route control"
+		_final_score.text=("Control result banked" if _victory_saved else "Pending · "+error_string(saved))+"\nEffective cap10 · cap15 mechanism separate · No Expert stage unlock"
+		(_retry_button if _victory_saved else %SaveRetry).grab_focus()
+		return
 	if _core_campaign_handoff:
 		_finish_core_campaign_handoff()
 		return

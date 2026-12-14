@@ -46,6 +46,16 @@ static func live_candidate_completed(profile:Dictionary)->bool:
 	return records is Dictionary and not records.is_empty() and valid(records,profile) and records.internal_completion.get("qualification")==Session.LIVE_RECORD_CLASS and records.internal_completion.get("public_eligible")==false
 
 
+## Validate historical technical witness structure even if a later actual
+## Normal run replaces today's latest witness. This is not authorization:
+## Expert admission separately requires an in-process accepted Normal origin.
+static func valid_live_witness(profile:Dictionary,witness:Variant)->bool:
+	if witness is not Dictionary or witness.size()!=7 or witness.get("version")!=VERSION or witness.get("mode")!="normal" or witness.get("rule")!="CoreV1" or witness.get("qualification")!=Session.LIVE_RECORD_CLASS or (witness.get("public_eligible") is not bool or witness.public_eligible) or not _hex_id(witness.get("origin_id")):return false
+	var chain:Variant=witness.get("ordered_receipts")
+	var core:Dictionary=profile.get("core_records",{})
+	return not core.is_empty() and _valid_chain(chain,core,{},{}) and chain.size()==Session.CHAIN.size() and chain[0].origin_id==witness.origin_id and chain[0].qualification==Session.LIVE_RECORD_CLASS
+
+
 static func _hex_id(value: Variant) -> bool:
 	if value is not String or value.length() != 32:
 		return false

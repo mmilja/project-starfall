@@ -1,0 +1,338 @@
+{
+  "campaign": [
+    {
+      "core": {
+        "field": "Classic",
+        "gear": {
+          "primary": "pulse_cannon",
+          "secondary": "missile_burst",
+          "utility": "engine_accelerator"
+        },
+        "goal": {},
+        "receipt": "d9b32dbed7f3f56bc8e51c925b7d3d69",
+        "revision": 0,
+        "rewards": [
+          "engine_accelerator",
+          "plasma_spreader",
+          "reflection_lens",
+          "warden_missile_rack"
+        ],
+        "route": "orbital_defense",
+        "salvage": "warden_missile_rack",
+        "score": null,
+        "version": 1
+      },
+      "entry": {
+        "adaptive_drop_profile": "orbital_c04_candidate_v1",
+        "base_chance": 2500,
+        "effective_cap": 10,
+        "entry_tier": 8,
+        "expected_finish_tier": 8,
+        "id": "expert_foundation_orbital_control_v1",
+        "prospective_cap": 15,
+        "prospective_profile": "expert_unselected_equal_deficit_v1",
+        "secondary_stock": 2,
+        "shield_cap": 3,
+        "shield_start": 0,
+        "version": 1
+      },
+      "fit": {
+        "choices": {},
+        "gear": {
+          "primary": "pulse_cannon",
+          "secondary": "missile_burst",
+          "utility": "engine_accelerator"
+        },
+        "route": "orbital_defense",
+        "secondary_path": "A",
+        "status": "guarded_orbital_candidate",
+        "style": "orbital_standard",
+        "utility_path": "A",
+        "version": 1
+      },
+      "normal_witness": {
+        "mode": "normal",
+        "ordered_receipts": [
+          {
+            "entry_profile": "orbital_defense:normal_live_candidate_v1",
+            "field": "Classic",
+            "mode": "normal",
+            "origin_id": "5191a9bae49f97e9353ad91c051ae710",
+            "origin_kind": "campaign",
+            "qualification": "guarded_normal_live_candidate_v1",
+            "receipt": "703402f63c1c42371a5d736447bf5119",
+            "revision": 0,
+            "route": "orbital_defense",
+            "rule": "CoreV1",
+            "score": null,
+            "version": 1
+          },
+          {
+            "entry_profile": "dead_colony:normal_live_candidate_v1",
+            "field": "Classic",
+            "mode": "normal",
+            "origin_id": "5191a9bae49f97e9353ad91c051ae710",
+            "origin_kind": "campaign",
+            "qualification": "guarded_normal_live_candidate_v1",
+            "receipt": "42dd48cf1465fe2b6b9e134a77b76910",
+            "revision": 1,
+            "route": "dead_colony",
+            "rule": "CoreV1",
+            "score": null,
+            "version": 1
+          },
+          {
+            "entry_profile": "crimson_nebula:normal_live_candidate_v1",
+            "field": "Classic",
+            "mode": "normal",
+            "origin_id": "5191a9bae49f97e9353ad91c051ae710",
+            "origin_kind": "campaign",
+            "qualification": "guarded_normal_live_candidate_v1",
+            "receipt": "684b0b95de2193cb0106ba45c17a44a1",
+            "revision": 2,
+            "route": "crimson_nebula",
+            "rule": "CoreV1",
+            "score": null,
+            "version": 1
+          },
+          {
+            "entry_profile": "the_hive:normal_live_candidate_v1",
+            "field": "Classic",
+            "mode": "normal",
+            "origin_id": "5191a9bae49f97e9353ad91c051ae710",
+            "origin_kind": "campaign",
+            "qualification": "guarded_normal_live_candidate_v1",
+            "receipt": "c6047175357e72d8811a0547653fd73c",
+            "revision": 3,
+            "route": "the_hive",
+            "rule": "CoreV1",
+            "score": null,
+            "version": 1
+          },
+          {
+            "entry_profile": "event_horizon:normal_live_candidate_v1",
+            "field": "Classic",
+            "mode": "normal",
+            "origin_id": "5191a9bae49f97e9353ad91c051ae710",
+            "origin_kind": "campaign",
+            "qualification": "guarded_normal_live_candidate_v1",
+            "receipt": "3ec0bcc5ac6cc91ab8fc3dd12b1ad585",
+            "revision": 4,
+            "route": "event_horizon",
+            "rule": "CoreV1",
+            "score": null,
+            "version": 1
+          },
+          {
+            "entry_profile": "final_armada:normal_live_candidate_v1",
+            "field": "Classic",
+            "mode": "normal",
+            "origin_id": "5191a9bae49f97e9353ad91c051ae710",
+            "origin_kind": "campaign",
+            "qualification": "guarded_normal_live_candidate_v1",
+            "receipt": "3af366ed56154661c58db9ab9dcbfee0",
+            "revision": 5,
+            "route": "final_armada",
+            "rule": "CoreV1",
+            "score": null,
+            "version": 1
+          }
+        ],
+        "origin_id": "5191a9bae49f97e9353ad91c051ae710",
+        "public_eligible": false,
+        "qualification": "guarded_normal_live_candidate_v1",
+        "rule": "CoreV1",
+        "version": 1
+      },
+      "origin": {
+        "id": "9e53cba2abcc5ec41be543034339c7b8",
+        "kind": "campaign",
+        "mode": "expert",
+        "normal_final_receipt": "3af366ed56154661c58db9ab9dcbfee0",
+        "normal_origin": "5191a9bae49f97e9353ad91c051ae710",
+        "public_eligible": false,
+        "qualification": "expert_foundation_orbital_control_v1",
+        "version": 1
+      },
+      "public_eligible": false,
+      "seed": {
+        "director": "expert_foundation_contract_v1",
+        "enemy": 689807490068334663,
+        "loot": 85003279165092249,
+        "root": "d9b32dbed7f3f56bc8e51c925b7d3d69",
+        "version": 1
+      },
+      "version": 1
+    },
+    {
+      "core": {
+        "field": "Classic",
+        "gear": {
+          "primary": "pulse_cannon",
+          "secondary": "missile_burst",
+          "utility": "engine_accelerator"
+        },
+        "goal": {
+          "id": "saffron_guard",
+          "version": 2
+        },
+        "receipt": "d1ea119fe293467fbc2d43d3454ea0a0",
+        "revision": 1,
+        "rewards": [
+          "engine_accelerator",
+          "plasma_spreader",
+          "reflection_lens",
+          "warden_missile_rack"
+        ],
+        "route": "orbital_defense",
+        "salvage": "warden_missile_rack",
+        "score": null,
+        "version": 1
+      },
+      "entry": {
+        "adaptive_drop_profile": "orbital_c04_candidate_v1",
+        "base_chance": 2500,
+        "effective_cap": 10,
+        "entry_tier": 8,
+        "expected_finish_tier": 8,
+        "id": "expert_foundation_orbital_control_v1",
+        "prospective_cap": 15,
+        "prospective_profile": "expert_unselected_equal_deficit_v1",
+        "secondary_stock": 2,
+        "shield_cap": 3,
+        "shield_start": 0,
+        "version": 1
+      },
+      "fit": {
+        "choices": {},
+        "gear": {
+          "primary": "pulse_cannon",
+          "secondary": "missile_burst",
+          "utility": "engine_accelerator"
+        },
+        "route": "orbital_defense",
+        "secondary_path": "A",
+        "status": "guarded_orbital_candidate",
+        "style": "orbital_standard",
+        "utility_path": "A",
+        "version": 1
+      },
+      "normal_witness": {
+        "mode": "normal",
+        "ordered_receipts": [
+          {
+            "entry_profile": "orbital_defense:normal_live_candidate_v1",
+            "field": "Classic",
+            "mode": "normal",
+            "origin_id": "5191a9bae49f97e9353ad91c051ae710",
+            "origin_kind": "campaign",
+            "qualification": "guarded_normal_live_candidate_v1",
+            "receipt": "703402f63c1c42371a5d736447bf5119",
+            "revision": 0,
+            "route": "orbital_defense",
+            "rule": "CoreV1",
+            "score": null,
+            "version": 1
+          },
+          {
+            "entry_profile": "dead_colony:normal_live_candidate_v1",
+            "field": "Classic",
+            "mode": "normal",
+            "origin_id": "5191a9bae49f97e9353ad91c051ae710",
+            "origin_kind": "campaign",
+            "qualification": "guarded_normal_live_candidate_v1",
+            "receipt": "42dd48cf1465fe2b6b9e134a77b76910",
+            "revision": 1,
+            "route": "dead_colony",
+            "rule": "CoreV1",
+            "score": null,
+            "version": 1
+          },
+          {
+            "entry_profile": "crimson_nebula:normal_live_candidate_v1",
+            "field": "Classic",
+            "mode": "normal",
+            "origin_id": "5191a9bae49f97e9353ad91c051ae710",
+            "origin_kind": "campaign",
+            "qualification": "guarded_normal_live_candidate_v1",
+            "receipt": "684b0b95de2193cb0106ba45c17a44a1",
+            "revision": 2,
+            "route": "crimson_nebula",
+            "rule": "CoreV1",
+            "score": null,
+            "version": 1
+          },
+          {
+            "entry_profile": "the_hive:normal_live_candidate_v1",
+            "field": "Classic",
+            "mode": "normal",
+            "origin_id": "5191a9bae49f97e9353ad91c051ae710",
+            "origin_kind": "campaign",
+            "qualification": "guarded_normal_live_candidate_v1",
+            "receipt": "c6047175357e72d8811a0547653fd73c",
+            "revision": 3,
+            "route": "the_hive",
+            "rule": "CoreV1",
+            "score": null,
+            "version": 1
+          },
+          {
+            "entry_profile": "event_horizon:normal_live_candidate_v1",
+            "field": "Classic",
+            "mode": "normal",
+            "origin_id": "5191a9bae49f97e9353ad91c051ae710",
+            "origin_kind": "campaign",
+            "qualification": "guarded_normal_live_candidate_v1",
+            "receipt": "3ec0bcc5ac6cc91ab8fc3dd12b1ad585",
+            "revision": 4,
+            "route": "event_horizon",
+            "rule": "CoreV1",
+            "score": null,
+            "version": 1
+          },
+          {
+            "entry_profile": "final_armada:normal_live_candidate_v1",
+            "field": "Classic",
+            "mode": "normal",
+            "origin_id": "5191a9bae49f97e9353ad91c051ae710",
+            "origin_kind": "campaign",
+            "qualification": "guarded_normal_live_candidate_v1",
+            "receipt": "3af366ed56154661c58db9ab9dcbfee0",
+            "revision": 5,
+            "route": "final_armada",
+            "rule": "CoreV1",
+            "score": null,
+            "version": 1
+          }
+        ],
+        "origin_id": "5191a9bae49f97e9353ad91c051ae710",
+        "public_eligible": false,
+        "qualification": "guarded_normal_live_candidate_v1",
+        "rule": "CoreV1",
+        "version": 1
+      },
+      "origin": {
+        "id": "9e53cba2abcc5ec41be543034339c7b8",
+        "kind": "campaign",
+        "mode": "expert",
+        "normal_final_receipt": "3af366ed56154661c58db9ab9dcbfee0",
+        "normal_origin": "5191a9bae49f97e9353ad91c051ae710",
+        "public_eligible": false,
+        "qualification": "expert_foundation_orbital_control_v1",
+        "version": 1
+      },
+      "public_eligible": false,
+      "seed": {
+        "director": "expert_foundation_contract_v1",
+        "enemy": 917840686544527091,
+        "loot": 106653027978001067,
+        "root": "d1ea119fe293467fbc2d43d3454ea0a0",
+        "version": 1
+      },
+      "version": 1
+    }
+  ],
+  "revision": 2,
+  "standalone": [],
+  "version": 1
+}

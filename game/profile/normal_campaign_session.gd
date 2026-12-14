@@ -302,6 +302,23 @@ func accepted(store: Node, snapshot: Dictionary) -> bool:
 	return true
 
 
+## Internal X01 handoff: a saved JSON witness alone is not authority.
+## Require the actual same-store, fully banked live Normal session.
+func attest_live_completion(store:Node)->Dictionary:
+	if not isolated(store) or not active_for(store,CHAIN[-1]) or not _live_qualification or _origin.kind!="campaign" or _cleared_prefix!=CHAIN.size() or _accepted_chain.size()!=CHAIN.size() or _attempt.is_empty() or _banked_receipt!=_attempt.receipt or _accepted_chain.back().receipt!=_banked_receipt:return {}
+	var records:=load("res://profile/core_mode_records.gd")
+	if not records.live_candidate_completed(store.profile):return {}
+	var witness:Dictionary=store.profile[records.KEY].internal_completion
+	if witness.origin_id!=_origin.id or witness.ordered_receipts!=_accepted_chain:return {}
+	# Existing accepted chain rows and origin are frozen; duplicate the
+	# complete witness for the next private control without exposing access.
+	var frozen:=witness.duplicate(true)
+	for row in frozen.ordered_receipts:row.make_read_only()
+	frozen.ordered_receipts.make_read_only()
+	frozen.make_read_only()
+	return frozen
+
+
 func carried_fit_draft() -> Dictionary:
 	return _carried_fit.duplicate(true)
 

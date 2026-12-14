@@ -7,6 +7,8 @@ const VERSION := 3
 const CoreOutcome := preload("res://profile/core_outcome.gd")
 const NormalCampaign := preload("res://profile/normal_campaign_session.gd")
 const ModeRecords := preload("res://profile/core_mode_records.gd")
+const ExpertFoundation := preload("res://profile/expert_foundation_session.gd")
+const ExpertRecords := preload("res://profile/expert_foundation_records.gd")
 const CoreCompatibility := preload("res://combat/core_compatibility.gd")
 const Catalog := preload("res://profile/sector_catalog.gd")
 const STANDARD_STYLE := "orbital_standard"
@@ -283,6 +285,26 @@ func bank_core_outcome(snapshot: Dictionary, session: NormalCampaign = null) -> 
 	return saved
 
 
+## Bank the isolated Expert control result in its own bounded sidecar.
+## Do not write Normal progression, shared records, permanent rewards or
+## public entitlement. One authoritative atomic write and exact replay.
+func bank_expert_foundation(snapshot:Dictionary,session:ExpertFoundation)->Error:
+	if session==null or not snapshot.is_read_only() or not session.authorized(self,snapshot):return ERR_INVALID_DATA
+	var candidate:=profile.duplicate(true)
+	var records:Dictionary=candidate.get(ExpertFoundation.KEY,ExpertRecords.fresh())
+	for row in records.campaign:
+		if row.core.receipt==snapshot.core.receipt:
+			return OK if row==snapshot and session.accepted(self,snapshot) else ERR_INVALID_DATA
+	if snapshot.core.revision!=records.revision:return ERR_INVALID_DATA
+	records.campaign.append(snapshot.duplicate(true))
+	if records.campaign.size()>ExpertFoundation.RECENT_LIMIT:records.campaign.pop_front()
+	records.revision+=1
+	candidate[ExpertFoundation.KEY]=records
+	var saved:=save_profile(candidate)
+	if saved==OK:assert(session.accepted(self,snapshot),"Actual Expert foundation bank must settle exact receipt")
+	return saved
+
+
 func _valid_core_goal(route: String, goal: Variant) -> bool:
 	if goal is not Dictionary:
 		return false
@@ -436,6 +458,9 @@ func _valid(value: Dictionary) -> bool:
 				if not ModeRecords.valid(value[ModeRecords.KEY], value):
 					return false
 				extra += 1
+			if value.version==VERSION and value.has(ExpertFoundation.KEY):
+				if not ExpertRecords.valid(value[ExpertFoundation.KEY],value,self):return false
+				extra+=1
 			if value.size() != (7 if value.version == 2 else 10 + extra) or value.get("sector_records") is not Dictionary:
 				return false
 			if not _unique_ids(value.get("owned_styles"), STYLES) or STANDARD_STYLE not in value.owned_styles or value.get("equipped_style") is not String:
