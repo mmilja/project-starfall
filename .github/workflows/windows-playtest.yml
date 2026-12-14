@@ -105,6 +105,7 @@ on:
       - 'tools/c30r_armada_qualification_smoke.gd'
       - 'tools/x01_expert_foundation_smoke.gd'
       - 'tools/x02_expert_pulse_smoke.gd'
+      - 'tools/x03_expert_spreader_smoke.gd'
       - 'tools/n01_bastion_flank_smoke.gd'
       - 'tools/n02_colony_quiet_smoke.gd'
       - 'tools/n03_normal_qualification_smoke.gd'
@@ -1011,6 +1012,16 @@ jobs:
           $code = $LASTEXITCODE
           $log | Write-Output
           if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^X02 Expert Pulse ranks=5 controls=12 failures=0$')) { throw "X02 Expert Pulse verification failed" }
+
+      - name: Verify X03 private Expert Spreader 11–15 actual firing and contacts on Windows
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'x03-expert-spreader-profile'
+          $pilot = (Resolve-Path tools/x03_expert_spreader_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^X03 Expert Spreader ranks=5 controls=12 failures=0$')) { throw "X03 Expert Spreader verification failed" }
 
       - name: Verify N01 matched Bastion flank comparison on Windows
         shell: pwsh

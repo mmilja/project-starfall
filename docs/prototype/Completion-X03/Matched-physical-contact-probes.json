@@ -1,0 +1,236 @@
+{
+  "delay13": {
+    "heading": 14.0,
+    "hits": [],
+    "split": -1.0,
+    "target": [
+      295.0,
+      460.0
+    ],
+    "tick": 14,
+    "tier": 13,
+    "velocity": [
+      145.0,
+      0.0
+    ]
+  },
+  "delay14": {
+    "heading": 14.0,
+    "hits": [
+      [
+        "target",
+        59,
+        false
+      ]
+    ],
+    "split": -1.0,
+    "target": [
+      295.0,
+      460.0
+    ],
+    "tick": 16,
+    "tier": 14,
+    "velocity": [
+      145.0,
+      0.0
+    ]
+  },
+  "dense11": {
+    "heading": 11.0,
+    "hits": [],
+    "split": -1.0,
+    "target": [
+      458.0,
+      463.0
+    ],
+    "tick": 14,
+    "tier": 11,
+    "velocity": [
+      0.0,
+      0.0
+    ]
+  },
+  "dense12": {
+    "heading": 14.0,
+    "hits": [
+      [
+        "target",
+        56,
+        false
+      ]
+    ],
+    "split": -1.0,
+    "target": [
+      458.0,
+      463.0
+    ],
+    "tick": 14,
+    "tier": 12,
+    "velocity": [
+      0.0,
+      0.0
+    ]
+  },
+  "far14": {
+    "heading": 30.0,
+    "hits": [],
+    "split": 195.0,
+    "target": [
+      620.0,
+      490.0
+    ],
+    "tick": 28,
+    "tier": 14,
+    "velocity": [
+      0.0,
+      0.0
+    ]
+  },
+  "far15": {
+    "heading": 33.0,
+    "hits": [
+      [
+        "target",
+        86,
+        true
+      ]
+    ],
+    "split": 195.0,
+    "target": [
+      620.0,
+      490.0
+    ],
+    "tick": 28,
+    "tier": 15,
+    "velocity": [
+      0.0,
+      0.0
+    ]
+  },
+  "formation10": {
+    "center": [
+      36
+    ]
+  },
+  "formation11": {
+    "center": [
+      36
+    ],
+    "left": [
+      56
+    ],
+    "right": [
+      56
+    ]
+  },
+  "late12": {
+    "heading": 30.0,
+    "hits": [],
+    "split": 165.0,
+    "target": [
+      564.0,
+      467.0
+    ],
+    "tick": 28,
+    "tier": 12,
+    "velocity": [
+      0.0,
+      0.0
+    ]
+  },
+  "late13": {
+    "heading": 30.0,
+    "hits": [
+      [
+        "target",
+        84,
+        true
+      ]
+    ],
+    "split": 195.0,
+    "target": [
+      564.0,
+      467.0
+    ],
+    "tick": 28,
+    "tier": 13,
+    "velocity": [
+      0.0,
+      0.0
+    ]
+  },
+  "near10": {
+    "heading": 30.0,
+    "hits": [],
+    "split": 180.0,
+    "target": [
+      599.0,
+      491.0
+    ],
+    "tick": 0,
+    "tier": 10,
+    "velocity": [
+      0.0,
+      0.0
+    ]
+  },
+  "near11": {
+    "heading": 30.0,
+    "hits": [
+      [
+        "target",
+        56,
+        true
+      ]
+    ],
+    "split": 165.0,
+    "target": [
+      599.0,
+      491.0
+    ],
+    "tick": 0,
+    "tier": 11,
+    "velocity": [
+      0.0,
+      0.0
+    ]
+  },
+  "stream": [
+    {
+      "launches": 236,
+      "peak": 83,
+      "tier": 10,
+      "volleys": 22
+    },
+    {
+      "launches": 236,
+      "peak": 83,
+      "tier": 11,
+      "volleys": 22
+    },
+    {
+      "launches": 236,
+      "peak": 83,
+      "tier": 12,
+      "volleys": 22
+    },
+    {
+      "launches": 236,
+      "peak": 83,
+      "tier": 13,
+      "volleys": 22
+    },
+    {
+      "launches": 236,
+      "peak": 81,
+      "tier": 14,
+      "volleys": 22
+    },
+    {
+      "launches": 236,
+      "peak": 81,
+      "tier": 15,
+      "volleys": 22
+    }
+  ]
+}
