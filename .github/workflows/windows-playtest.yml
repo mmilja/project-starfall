@@ -66,6 +66,7 @@ on:
       - 'tools/c09_threadbeam_profile_smoke.gd'
       - 'tools/c10_crossline_profile_smoke.gd'
       - 'tools/c11_bastion_core_smoke.gd'
+      - 'tools/c12_classic_field_smoke.gd'
       - 'tools/ambush_smoke.gd'
       - 'tools/l01_objective_smoke.gd'
       - 'tools/l02_handoff_smoke.gd'
@@ -458,6 +459,26 @@ jobs:
           $code = $LASTEXITCODE
           $log | Write-Output
           if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^C11 matched Bastion comparison failures: 0$')) { throw "C11 matched internal Bastion comparison checks failed" }
+
+      - name: Verify C12 guarded Classic layout on Windows
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'c12-profile'
+          $pilot = (Resolve-Path tools/c12_classic_field_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^C12 internal Classic layout, display framing and Legacy preservation passed')) { throw "C12 guarded Classic layout checks failed" }
+
+      - name: Script C12 on the native Windows display backend
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'c12-native'
+          $pilot = (Resolve-Path tools/c12_classic_field_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --path game --audio-driver Dummy --fixed-fps 60 --script $pilot -- --require-native 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^C12 internal Classic layout, display framing and Legacy preservation passed \(native=true\)$')) { throw "C12 native scripted display checks failed" }
 
       - name: Compare live Orbital protected-tier pilot and capture warning
         shell: pwsh

@@ -1,0 +1,7 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="PackedScene" path="res://combat/c06_core_profiles_fixture.tscn" id="1_profiles"]
+
+[node name="ClassicCoreFieldFixture" instance=ExtResource("1_profiles")]
+field_rect = Rect2(0, 0, 720, 960)
+internal_route_label = "CoreV1 Orbital: Classic field calibration"
