@@ -118,9 +118,9 @@ permissions:
   actions: read
 
 jobs:
-  windows-playtest:
+  windows-package:
     runs-on: windows-2022
-    timeout-minutes: 20
+    timeout-minutes: 30
     env:
       GODOT_VERSION: '4.7.2'
     steps:
@@ -284,6 +284,46 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "Pinned candidate acceptance failed" }
           "H05 artifact 16141497388, source $revision, ZIP SHA-256 $((Get-FileHash $archive).Hash)" >> $env:GITHUB_STEP_SUMMARY
 
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ProjectStarfall-O04-${{ github.event.pull_request.head.sha || github.sha }}-Windows-x86_64
+          path: |
+            builds/ProjectStarfall-O04-${{ github.event.pull_request.head.sha || github.sha }}-Windows-x86_64.zip
+            builds/ProjectStarfall-O04-${{ github.event.pull_request.head.sha || github.sha }}-Windows-x86_64.zip.sha256
+          if-no-files-found: error
+
+  windows-legacy:
+    runs-on: windows-2022
+    timeout-minutes: 30
+    env:
+      GODOT_VERSION: '4.7.2'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+
+      - name: Install matching Godot editor
+        shell: pwsh
+        run: |
+          $version = $env:GODOT_VERSION
+          $release = "https://github.com/godotengine/godot-builds/releases/download/$version-stable"
+          $editorZip = Join-Path $env:RUNNER_TEMP "godot-editor.zip"
+          curl.exe --fail --silent --show-error --location --retry 2 "$release/Godot_v$version-stable_win64.exe.zip" --output $editorZip
+          if ($LASTEXITCODE -ne 0) { throw "Godot editor download failed" }
+          $editorDir = Join-Path $env:RUNNER_TEMP "godot-editor"
+          Expand-Archive -LiteralPath $editorZip -DestinationPath $editorDir
+          $editor = Get-ChildItem -Path $editorDir -Filter '*_console.exe' -File -Recurse | Select-Object -First 1
+          if (-not $editor) { throw "Godot console editor was not found" }
+          "GODOT_EDITOR=$($editor.FullName)" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+
+      - name: Import source project on this runner
+        shell: pwsh
+        run: |
+          $log = & $env:GODOT_EDITOR --headless --path game --editor --import --quit 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:')) { throw "Godot source import failed" }
+
       - name: Verify L01 objective boundaries and L02 campaign handoff
         shell: pwsh
         run: |
@@ -366,6 +406,38 @@ jobs:
           $weaponsScript = (Resolve-Path tools/combat_weapons_smoke.gd).Path
           & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $weaponsScript
           if ($LASTEXITCODE -ne 0) { throw "The weapon and pickup checks failed" }
+
+  windows-core:
+    runs-on: windows-2022
+    timeout-minutes: 30
+    env:
+      GODOT_VERSION: '4.7.2'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+
+      - name: Install matching Godot editor
+        shell: pwsh
+        run: |
+          $version = $env:GODOT_VERSION
+          $release = "https://github.com/godotengine/godot-builds/releases/download/$version-stable"
+          $editorZip = Join-Path $env:RUNNER_TEMP "godot-editor.zip"
+          curl.exe --fail --silent --show-error --location --retry 2 "$release/Godot_v$version-stable_win64.exe.zip" --output $editorZip
+          if ($LASTEXITCODE -ne 0) { throw "Godot editor download failed" }
+          $editorDir = Join-Path $env:RUNNER_TEMP "godot-editor"
+          Expand-Archive -LiteralPath $editorZip -DestinationPath $editorDir
+          $editor = Get-ChildItem -Path $editorDir -Filter '*_console.exe' -File -Recurse | Select-Object -First 1
+          if (-not $editor) { throw "Godot console editor was not found" }
+          "GODOT_EDITOR=$($editor.FullName)" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+
+      - name: Import source project on this runner
+        shell: pwsh
+        run: |
+          $log = & $env:GODOT_EDITOR --headless --path game --editor --import --quit 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:')) { throw "Godot source import failed" }
 
       - name: Verify C01 internal tier survival and terminal settlement on Windows
         shell: pwsh
@@ -716,6 +788,38 @@ jobs:
           path: ${{ runner.temp }}/gf06-profile/Godot/app_userdata/Project Starfall/gf06-*.png
           if-no-files-found: error
 
+  windows-campaign:
+    runs-on: windows-2022
+    timeout-minutes: 30
+    env:
+      GODOT_VERSION: '4.7.2'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+
+      - name: Install matching Godot editor
+        shell: pwsh
+        run: |
+          $version = $env:GODOT_VERSION
+          $release = "https://github.com/godotengine/godot-builds/releases/download/$version-stable"
+          $editorZip = Join-Path $env:RUNNER_TEMP "godot-editor.zip"
+          curl.exe --fail --silent --show-error --location --retry 2 "$release/Godot_v$version-stable_win64.exe.zip" --output $editorZip
+          if ($LASTEXITCODE -ne 0) { throw "Godot editor download failed" }
+          $editorDir = Join-Path $env:RUNNER_TEMP "godot-editor"
+          Expand-Archive -LiteralPath $editorZip -DestinationPath $editorDir
+          $editor = Get-ChildItem -Path $editorDir -Filter '*_console.exe' -File -Recurse | Select-Object -First 1
+          if (-not $editor) { throw "Godot console editor was not found" }
+          "GODOT_EDITOR=$($editor.FullName)" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+
+      - name: Import source project on this runner
+        shell: pwsh
+        run: |
+          $log = & $env:GODOT_EDITOR --headless --path game --editor --import --quit 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:')) { throw "Godot source import failed" }
+
       - name: Verify the active shield and reflected shots on Windows
         shell: pwsh
         run: |
@@ -1052,14 +1156,6 @@ jobs:
           path: ${{ runner.temp }}/d04-appearance/*.png
           if-no-files-found: error
 
-      - uses: actions/upload-artifact@v4
-        with:
-          name: ProjectStarfall-O04-${{ github.event.pull_request.head.sha || github.sha }}-Windows-x86_64
-          path: |
-            builds/ProjectStarfall-O04-${{ github.event.pull_request.head.sha || github.sha }}-Windows-x86_64.zip
-            builds/ProjectStarfall-O04-${{ github.event.pull_request.head.sha || github.sha }}-Windows-x86_64.zip.sha256
-          if-no-files-found: error
-
       - name: Fly and capture internal Event Horizon on Windows
         shell: pwsh
         run: |
@@ -1166,3 +1262,20 @@ jobs:
           name: I01-encounter-cues-${{ github.event.pull_request.head.sha || github.sha }}
           path: ${{ runner.temp }}/i01-profile/Godot/app_userdata/Project Starfall/i01-*.png
           if-no-files-found: error
+
+  windows-playtest:
+    # Keep the existing required check name and fail closed on every job.
+    if: ${{ always() }}
+    needs: [windows-package, windows-legacy, windows-core, windows-campaign]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require every Windows job to pass
+        env:
+          PACKAGE: ${{ needs.windows-package.result }}
+          LEGACY: ${{ needs.windows-legacy.result }}
+          CORE: ${{ needs.windows-core.result }}
+          CAMPAIGN: ${{ needs.windows-campaign.result }}
+        run: |
+          for result in "$PACKAGE" "$LEGACY" "$CORE" "$CAMPAIGN"; do
+            test "$result" = success || exit 1
+          done
