@@ -20,6 +20,7 @@ signal objective_fact(wave: StringName, source: StringName, event: StringName, s
 
 signal special_warning(behavior: int)
 signal enemy_defeated(serial: int)
+signal authored_enemy_defeated(wave: int, source: StringName, position: Vector2)
 signal pickup_spawned(kind: RunState.Pickup, position: Vector2)
 signal recovery_earned(unlock_id: StringName, display_name: String)
 signal wave_cleared(index: int)
@@ -404,6 +405,7 @@ func damage(enemy: LiveEnemy, amount: int) -> void:
 		live_enemies.erase(enemy)
 		_begin_group_withdrawal(enemy)
 		enemy_defeated.emit(enemy.serial)
+		authored_enemy_defeated.emit(wave_index, enemy.spawn.id, enemy.position)
 		if not enemy.spawn.reward_id.is_empty():
 			_award_reward(enemy.spawn.reward_id, enemy.position)
 

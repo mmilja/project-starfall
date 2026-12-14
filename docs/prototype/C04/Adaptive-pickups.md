@@ -1,0 +1,13 @@
+# C04 — internal Orbital adaptive pickup pilot
+
+Internal CoreV1 Classic fixture only. No public ship, attempt seeding, director, data migration, balance decision, or save change. The normal Orbital scene, C01/C02 fixtures and Legacy GF fixtures keep their original pickups and policies. In the guarded fixture only, old unconditional ordinary weapon pickups are replaced by the adaptive opportunity ledger; shields, missiles, score pickups and real carrier recovery are separate and unchanged.
+
+The prototype lists fourteen stable opportunities attached to real Orbital spawn IDs (validated against the exact authored wave names and positions in the wave sequence). Fixed seed 706 was chosen only to make the smoke's different outcomes reproducible, not as evidence of typical play. Budget anchors 0/25.5/42.5/89.5 BP and rank targets 3/5/6.5/8 are paper calibration, not runtime budget progression. Tokens have fixed planned quarter-BP positions. Two tokens can use a real clear fallback if their nominated scouts or sweepers are evaded; the same resolved ID cannot roll again. The rest are optional kill proofs. No ordinary non-nominated kill or spawned reinforcement generates a roll.
+
+A qualifying kill queues proof, not health. Settle after contacts and existing pickup collection, in lexical token order. One actual falling adaptive item maximum; later simultaneous opportunities are consumed as suppressed, not delayed. Its x stays within 30 logical pixels of its authored reachable lane, its y starts at 610. At Classic starter speed a pilot can cross the field before it reaches the hull. The item expires when it leaves bounds or its offer wave actually clears, never holding the wave. On the boundary step the old item expires and a newly accepted proof, including a real clear fallback, can create an item for the new ordinary wave, not for the terminal. Fatal damage discards pending items and suppresses queued offers; recovery requires actual collection. This is not a guarantee of safe retrieval during every attack or a completed calibration.
+
+Local Godot 4.7.2 focused smoke: actual mouse/keyboard primary kills and steering to collect, actual scout exits/fallback, single pending sorted priority and no duplicate clear reroll, missed/clear expiry, real post-contact effective rank and fatal order, actual Tier 1 pity after two roster misses, separate real marked Rook salvage, no save mutation. Run after game import:
+
+    godot --headless --path game --fixed-fps 60 --script "$PWD/tools/c04_adaptive_pickup_smoke.gd"
+
+Scripted control and route evidence only, not a human playtest, performance or release finding. Public fresh-attempt seeds are deferred to C05.
