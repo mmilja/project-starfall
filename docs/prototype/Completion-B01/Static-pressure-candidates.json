@@ -1,0 +1,92 @@
+[
+  {
+    "actual_q": 93,
+    "inflight_upper": 8,
+    "nominal": 1,
+    "ok": true,
+    "reason": "",
+    "shape": "original",
+    "target_q": 93
+  },
+  {
+    "actual_q": 196,
+    "inflight_upper": 16,
+    "nominal": 2,
+    "ok": true,
+    "reason": "",
+    "shape": "original",
+    "target_q": 186
+  },
+  {
+    "actual_q": 304,
+    "inflight_upper": 0,
+    "nominal": 4,
+    "ok": false,
+    "reason": "picket_line: Unsafe concurrent pressure at tick 120",
+    "shape": "original",
+    "target_q": 372
+  },
+  {
+    "actual_q": 444,
+    "inflight_upper": 0,
+    "nominal": 6,
+    "ok": false,
+    "reason": "picket_line: Unsafe concurrent pressure at tick 120",
+    "shape": "original",
+    "target_q": 558
+  },
+  {
+    "actual_q": 820,
+    "inflight_upper": 0,
+    "nominal": 10,
+    "ok": false,
+    "reason": "picket_line: Unsafe concurrent pressure at tick 69",
+    "shape": "original",
+    "target_q": 930
+  },
+  {
+    "actual_q": 93,
+    "inflight_upper": 8,
+    "nominal": 1,
+    "ok": true,
+    "reason": "",
+    "shape": "mirror",
+    "target_q": 93
+  },
+  {
+    "actual_q": 196,
+    "inflight_upper": 16,
+    "nominal": 2,
+    "ok": true,
+    "reason": "",
+    "shape": "mirror",
+    "target_q": 186
+  },
+  {
+    "actual_q": 304,
+    "inflight_upper": 0,
+    "nominal": 4,
+    "ok": false,
+    "reason": "picket_line: Unsafe concurrent pressure at tick 120",
+    "shape": "mirror",
+    "target_q": 372
+  },
+  {
+    "actual_q": 444,
+    "inflight_upper": 0,
+    "nominal": 6,
+    "ok": false,
+    "reason": "picket_line: Unsafe concurrent pressure at tick 120",
+    "shape": "mirror",
+    "target_q": 558
+  },
+  {
+    "actual_q": 820,
+    "inflight_upper": 0,
+    "nominal": 10,
+    "ok": false,
+    "reason": "picket_line: Unsafe concurrent pressure at tick 69",
+    "shape": "mirror",
+    "target_q": 930
+  }
+]

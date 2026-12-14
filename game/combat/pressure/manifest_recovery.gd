@@ -391,6 +391,23 @@ static func create_armada(candidate:Dictionary,loot_seed:int)->RefCounted:
 	return pilot
 
 
+## B01 controlled pressure uses exactly the original finite Armada token
+## source and chance anchors. Added actual actors never add rewards.
+static func create_bullet_armada(candidate:Dictionary,loot_seed:int)->RefCounted:
+	var lib:=preload("res://combat/pressure/bullet_hell_pressure_library.gd")
+	if not lib.verify(candidate):return null
+	var pilot:=create_armada(candidate.base,loot_seed)
+	if pilot==null:return null
+	var enc:CombatEncounter=candidate.encounter
+	for row in ARMADA_SLOTS:
+		if not enc.waves[row[1]].spawns.any(func(actor):return actor.id==row[2]):return null
+	for wave in enc.waves:
+		for actor in wave.spawns:
+			if String(actor.id).begins_with("bh_") and not actor.reward_id.is_empty():return null
+	pilot._encounter=enc
+	return pilot
+
+
 func timed_weapon(wave: int) -> void:
 	if not _horizon_timed or wave!=1:return
 	_offer(HORIZON_SLOTS[1], &"timed")

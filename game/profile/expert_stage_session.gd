@@ -27,6 +27,7 @@ static func start_orbital(store:Node,normal:Normal,fit:Dictionary,diagnostic_roo
 
 
 func is_expanded_stage()->bool:return true
+func stage_cap()->int:return PROSPECTIVE_CAP
 func diagnostic_label()->String:return "Orbital expanded stage"
 func stage_label()->String:return "Expert Orbital · Dual-flank command · Internal stage"
 func stage_route()->String:return Fit.ROUTE
