@@ -19,6 +19,7 @@ const CrimsonLibrary := preload("res://combat/pressure/crimson_trial_library.gd"
 const VERSION := 1
 const RECORD_CLASS := "guarded_terminal_probe_v1"
 const LIVE_RECORD_CLASS := "guarded_normal_live_candidate_v1"
+const HARDENED_RECORD_CLASS := "guarded_normal_live_candidate_v2"
 const CHAIN := [Catalog.ORBITAL.id, Catalog.DEAD_COLONY.id, Catalog.CRIMSON.id, Catalog.HIVE.id, Catalog.HORIZON.id, Catalog.ARMADA.id]
 const PROGRESS_KEY := "normal_campaign_unlocks"
 
@@ -35,6 +36,7 @@ var _terminal_snapshot := {}
 var _active := false
 var _fit_only := false
 var _live_qualification := false
+var _hardening_pacing:=false
 var _diagnostic_seed := {}
 var _recovery_comparison := false
 var _colony_options := {}
@@ -57,9 +59,10 @@ static func unlocked(store: Node, route: String) -> bool:
 	return int(store.profile.get(PROGRESS_KEY, {}).get("cleared_prefix", 0)) >= index or store.profile.sector_records.has(CHAIN[index - 1])
 
 
-static func from_title(store: Node, route: String, campaign: bool, fitting_only := false, live_qualification := false, diagnostic_root := "", recovery_comparison := false, colony_options: Dictionary = {}) -> RefCounted:
+static func from_title(store: Node, route: String, campaign: bool, fitting_only := false, live_qualification := false, diagnostic_root := "", recovery_comparison := false, colony_options: Dictionary = {}, hardened:=false) -> RefCounted:
 	if not isolated(store) or not unlocked(store, route) or (campaign and route != CHAIN[0]) or (fitting_only and (campaign or route != Fit.ROUTE or live_qualification)) or (live_qualification and route not in [Fit.ROUTE, Fit.COLONY, Fit.CRIMSON, Fit.HIVE, Fit.HORIZON, Fit.ARMADA]):
 		return null
+	if hardened and (not live_qualification or fitting_only or recovery_comparison or not colony_options.is_empty()):return null
 	var diagnostic := {}
 	if recovery_comparison and (diagnostic_root.is_empty() or route != Fit.ROUTE): return null
 	if not colony_options.is_empty():
@@ -79,6 +82,7 @@ static func from_title(store: Node, route: String, campaign: bool, fitting_only 
 	session._active = true
 	session._fit_only = fitting_only
 	session._live_qualification = live_qualification
+	session._hardening_pacing=hardened
 	session._diagnostic_seed = diagnostic
 	session._recovery_comparison = recovery_comparison
 	session._colony_options = colony_options.duplicate()
@@ -134,7 +138,8 @@ func bind_sortie(store: Node, route: String, scene: Node, fit: Dictionary = {}) 
 		"expected_finish_tier": null, "adaptive_drop_profile": null, "shield_start": 0, "shield_cap": 3,
 		"secondary_stock": 1 if gear.secondary in ["rail_capacitor", "warden_missile_rack", "interceptor_pod", "sweep_disc"] else Run.MAX_MISSILE_CHARGES}
 	if _live_qualification:
-		recovery.id = route + ":normal_live_candidate_v1"
+		recovery.id = route + (":normal_live_candidate_v2" if _hardening_pacing else ":normal_live_candidate_v1")
+		if _hardening_pacing:recovery.pacing_version=1
 		if route == Fit.ROUTE:
 			# Existing C04 paper candidate, not final balance.
 			recovery.entry_tier = OrbitalRecovery.ENTRY_TIER
@@ -219,13 +224,13 @@ func capture_terminal(scene: Node, terminal: Terminal, context: Dictionary, goal
 		if not live_route_supported(_route) or budget == null or not budget.ended or budget.failed or scene._waves.wave_index != source.waves.size(): return {}
 		if _route == Fit.ROUTE:
 			var manifest: Dictionary = scene.orbital_qualification_manifest()
-			if budget.resolved_q != OrbitalLibrary.TOTAL or manifest.get("seed") != "%016x" % _attempt.seed.enemy or not OrbitalLibrary.verify(manifest): return {}
+			if budget.resolved_q != (365 if _hardening_pacing else OrbitalLibrary.TOTAL) or manifest.has("pacing_version")!=_hardening_pacing or manifest.get("seed") != "%016x" % _attempt.seed.enemy or not OrbitalLibrary.verify(manifest): return {}
 		elif _route == Fit.COLONY:
 			var manifest: Dictionary = scene.colony_qualification_manifest()
-			if budget.resolved_q != 266 or manifest.get("qualification_seed") != "%016x" % _attempt.seed.enemy or manifest.get("pace") != _entry.recovery.pace or not ColonyLibrary.verify_live(manifest): return {}
+			if budget.resolved_q != (291 if _hardening_pacing else 266) or manifest.has("pacing_version")!=_hardening_pacing or manifest.get("qualification_seed") != "%016x" % _attempt.seed.enemy or manifest.get("pace") != _entry.recovery.pace or not ColonyLibrary.verify_live(manifest): return {}
 		elif _route == Fit.CRIMSON:
 			var manifest: Dictionary = scene.crimson_qualification_manifest()
-			if budget.resolved_q != CrimsonLibrary.TOTAL or manifest.get("seed") != "%016x" % _attempt.seed.enemy or not CrimsonLibrary.verify(manifest): return {}
+			if budget.resolved_q != CrimsonLibrary.TOTAL or manifest.has("pacing_version")!=_hardening_pacing or manifest.get("seed") != "%016x" % _attempt.seed.enemy or not CrimsonLibrary.verify(manifest): return {}
 		elif _route == Fit.HIVE:
 			var manifest: Dictionary = scene.hive_qualification_manifest()
 			if budget.resolved_q != HiveLibrary.TOTAL or manifest.get("seed") != "%016x" % _attempt.seed.enemy or not HiveLibrary.verify(manifest): return {}
@@ -261,7 +266,7 @@ func record_evidence(store: Node, snapshot: Dictionary) -> Dictionary:
 	if entitlement_for(store, snapshot) < 0:
 		return {}
 	var row := {"version": VERSION, "mode": _origin.mode, "origin_kind": _origin.kind,
-		"rule": _origin.rule, "field": _origin.field, "qualification": LIVE_RECORD_CLASS if _live_qualification else RECORD_CLASS,
+		"rule": _origin.rule, "field": _origin.field, "qualification": (HARDENED_RECORD_CLASS if _hardening_pacing else LIVE_RECORD_CLASS) if _live_qualification else RECORD_CLASS,
 		"origin_id": _origin.id, "route": _route, "receipt": snapshot.receipt,
 		"revision": snapshot.revision, "score": snapshot.score, "entry_profile": _entry.recovery.id}
 	row.make_read_only()

@@ -71,7 +71,14 @@ static func compile(seed: String) -> Dictionary:
 	compiled.make_read_only()
 	return compiled
 
+static func compile_paced(seed:String)->Dictionary:
+	return preload("res://combat/pressure/hardening_pacing.gd").apply(compile(seed),"crimson_nebula")
+
+
 static func verify(candidate: Dictionary) -> bool:
+	if candidate.has("pacing_version"):
+		if candidate.get("seed") is not String:return false
+		return preload("res://combat/pressure/hardening_pacing.gd").verify(candidate,compile_paced(candidate.seed))
 	if candidate.get("choice") is not String or candidate.get("resource_signature") is not String:return false
 	if not candidate.is_read_only() or not candidate.get("ok", false) or candidate.get("version") != VERSION or candidate.get("seed") is not String or candidate.get("encounter") is not CombatEncounter or candidate.get("receipts") is not Array or not candidate.receipts.is_read_only() or candidate.get("total_q") != TOTAL: return false
 	for row in candidate.receipts:

@@ -86,7 +86,14 @@ static func _same_except(actual: Resource, source: Resource, exceptions: Array) 
 
 ## Narrow, repeatable real-resource validation at the live budget boundary.
 ## Merely naming an encounter C25 is not evidence that it is this candidate.
+static func compile_paced(seed:String)->Dictionary:
+	return preload("res://combat/pressure/hardening_pacing.gd").apply(compile(seed),"orbital_defense")
+
+
 static func verify(candidate: Dictionary) -> bool:
+	if candidate.has("pacing_version"):
+		if candidate.get("seed") is not String:return false
+		return preload("res://combat/pressure/hardening_pacing.gd").verify(candidate,compile_paced(candidate.seed))
 	if not candidate.is_read_only() or not candidate.get("ok", false) or candidate.get("version") != VERSION or candidate.get("seed") is not String or candidate.get("encounter") is not CombatEncounter or candidate.get("receipts") is not Array or not candidate.receipts.is_read_only() or candidate.get("total_q") != TOTAL:
 		return false
 	for row in candidate.receipts:

@@ -68,13 +68,13 @@ func _normal_title() -> void:
 		if session != null:
 			CoreCampaign.open_briefing(get_tree(), store, NormalCampaign.CHAIN[0], session))
 	_button("Start Normal route qualification", func():
-		var session := NormalCampaign.from_title(store, CoreFit.ROUTE, true, false, true)
+		var session := NormalCampaign.from_title(store, CoreFit.ROUTE, true, false, true,"",false,{},bool(store.get_meta("starfall_hardened_pacing",false)))
 		if session != null:
 			CoreCampaign.open_briefing(get_tree(), store, CoreFit.ROUTE, session))
 	for candidate: String in [CoreFit.ROUTE, CoreFit.COLONY, CoreFit.CRIMSON, CoreFit.HIVE, CoreFit.HORIZON, CoreFit.ARMADA]:
 		var route := candidate
 		var named := _button("Standalone " + store.catalog.sectors[route].display_name + " route qualification", func():
-			var session := NormalCampaign.from_title(store, route, false, false, true)
+			var session := NormalCampaign.from_title(store, route, false, false, true,"",false,{},bool(store.get_meta("starfall_hardened_pacing",false)))
 			if session != null: CoreCampaign.open_briefing(get_tree(), store, route, session))
 		named.disabled = not NormalCampaign.unlocked(store, route)
 	_button("Optional Core practice", func():

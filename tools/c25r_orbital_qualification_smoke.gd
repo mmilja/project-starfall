@@ -288,9 +288,9 @@ func guide(scene: Sortie, mouse: bool, tier: int, fail_save := false, diagnostic
 		"quiet_begin": snappedf(max_quiet_start, 0.001), "quiet_end": snappedf(max_quiet_end, 0.001), "quiet_source_ticks": max_quiet_counts,
 		"forced": trace.filter(func(x): return x.get("forced", false)).size(), "samples": trace.filter(func(x): return x.get("sample", -1) >= 0).size()}
 	if complete:
-		check((scene.expert_diagnostic_completed() if unbanked else banked) and waves.budget.events().size() == 20 and waves.budget.resolved_q == 358 and waves.budget.ended and not waves.budget.failed and carriers.has("plasma_spreader") and carriers.has("engine_accelerator") and carriers.has("reflection_lens"), "Actual complete priced route and all required carriers bank successfully")
+		check((scene.expert_diagnostic_completed() if unbanked else banked) and waves.budget.events().size() == 20 and waves.budget.resolved_q == (365 if scene.orbital_qualification_manifest().has("pacing_version") else 358) and waves.budget.ended and not waves.budget.failed and carriers.has("plasma_spreader") and carriers.has("engine_accelerator") and carriers.has("reflection_lens"), "Actual complete priced route and all required carriers bank successfully")
 		var debit := waves.budget.events()
-		check(debit[6].resolved_q == 102 and debit[12].resolved_q == 170 and debit[18].resolved_q == 358 and debit[19].kind == "terminal", "Actual X/Y/terminal membership/debit receipts")
+		check(debit[6].resolved_q == (109 if scene.orbital_qualification_manifest().has("pacing_version") else 102) and debit[12].resolved_q == (177 if scene.orbital_qualification_manifest().has("pacing_version") else 170) and debit[18].resolved_q == (365 if scene.orbital_qualification_manifest().has("pacing_version") else 358) and debit[19].kind == "terminal", "Actual X/Y/terminal membership/debit receipts")
 		check(wraiths.get("left_sweep") == ("right_sweep" if shape == "right_first" else "left_sweep") and wraiths.get("right_sweep") == ("left_sweep" if shape == "right_first" else "right_sweep"), "Actual live ordered Wraith path witness")
 	elif not survived:
 		check(waves.budget.failed and not banked, "Actual fatal route does not bank or fabricate complete debit")

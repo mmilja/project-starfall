@@ -1136,7 +1136,7 @@ func _restart_attempt(reproduced: Dictionary) -> void:
 		_attempt_seed["launch"] = _qualified_attempt.entry
 		_attempt_seed.make_read_only()
 	if _orbital_qualification:
-		_orbital_manifest = OrbitalLibrary.compile("%016x" % _attempt_seed.enemy)
+		_orbital_manifest = OrbitalLibrary.compile_paced("%016x" % _attempt_seed.enemy) if _qualified_attempt.entry.recovery.has("pacing_version") else OrbitalLibrary.compile("%016x" % _attempt_seed.enemy)
 		if not adaptive or not _waves.install_orbital_budget(_orbital_manifest, _manifest_safe_boundary):
 			_wave_label.text = "Orbital qualification unavailable; return to the guarded title"
 			set_physics_process(false)
@@ -1146,7 +1146,7 @@ func _restart_attempt(reproduced: Dictionary) -> void:
 			return
 		encounter = _orbital_manifest.encounter
 	var recovery_base: int = _qualified_attempt.entry.recovery.get("base_chance", AdaptivePickupPilot.Drop.BASE) if _orbital_qualification else AdaptivePickupPilot.Drop.BASE
-	_adaptive_pickup = AdaptivePickupPilot.new(_attempt_seed.get("loot", AdaptivePickupPilot.FIXED_SEED), _orbital_qualification and _orbital_manifest.get("choice") == "right_first", recovery_base,run.primary_tier_cap) if adaptive else null
+	_adaptive_pickup = AdaptivePickupPilot.new(_attempt_seed.get("loot", AdaptivePickupPilot.FIXED_SEED), _orbital_qualification and _orbital_manifest.get("choice") == "right_first", recovery_base,run.primary_tier_cap,_orbital_manifest if _orbital_qualification and _orbital_manifest.has("pacing_version") else {}) if adaptive else null
 	if _manifest_tactics != null:
 		_manifest_tactics.finish(false)
 	_manifest_tactics = null
@@ -1164,11 +1164,11 @@ func _restart_attempt(reproduced: Dictionary) -> void:
 	if varied:
 		if _colony_qualification:
 			var entry: Dictionary = _qualified_attempt.entry.recovery
-			selected = DeadColonyTrialLibrary.compile_live("%016x" % _attempt_seed.enemy, entry.pace)
+			selected = DeadColonyTrialLibrary.compile_paced("%016x" % _attempt_seed.enemy) if entry.has("pacing_version") else DeadColonyTrialLibrary.compile_live("%016x" % _attempt_seed.enemy, entry.pace)
 			_colony_manifest = selected
 			var proof := CoreFit.colony_proofs(selected)
 			if proof.get("ok", false) and _utility.configure_route_proofs(proof.wing, proof.priority) and run.primary_tier_cap == 10:
-				_manifest_recovery = ManifestRecovery.create(selected.encounter, selected.receipts, _attempt_seed.loot, entry.adaptive_drop_profile)
+				_manifest_recovery = ManifestRecovery.create(selected.encounter, selected.receipts, _attempt_seed.loot, entry.adaptive_drop_profile,selected if selected.has("pacing_version") else {})
 		else:
 			selected = DeadColonyTrialLibrary.compile("%016x" % _attempt_seed.enemy)
 			if selected.get("ok", false) and run.primary_tier_cap == 10:
@@ -1182,7 +1182,7 @@ func _restart_attempt(reproduced: Dictionary) -> void:
 			return
 		encounter = selected.encounter
 	if _crimson_qualification:
-		_crimson_manifest = CrimsonLibrary.compile("%016x" % _attempt_seed.enemy)
+		_crimson_manifest = CrimsonLibrary.compile_paced("%016x" % _attempt_seed.enemy) if _qualified_attempt.entry.recovery.has("pacing_version") else CrimsonLibrary.compile("%016x" % _attempt_seed.enemy)
 		var proof := CoreFit.crimson_proofs(_crimson_manifest)
 		if proof.get("ok", false) and _utility.configure_route_proofs(proof.wing, proof.priority) and run.primary_tier_cap == 10:
 			_manifest_recovery = ManifestRecovery.create_crimson(_crimson_manifest, _attempt_seed.loot)

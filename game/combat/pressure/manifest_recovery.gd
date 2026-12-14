@@ -127,17 +127,23 @@ var _encounter: CombatEncounter
 var trace: Array[Dictionary] = []
 
 
-static func create(encounter: CombatEncounter, receipts: Array[Dictionary], loot_seed: int, profile_mode := BASELINE_PROFILE) -> RefCounted:
-	if receipts.size() != 7 or encounter.waves.size() != 7 or receipts[2].start_q != 98 or receipts[4].start_q != 156 or receipts[-1].start_q != 266:
+static func create(encounter: CombatEncounter, receipts: Array[Dictionary], loot_seed: int, profile_mode := BASELINE_PROFILE, paced:Dictionary={}) -> RefCounted:
+	var revised:=not paced.is_empty()
+	if revised and (not preload("res://combat/pressure/dead_colony_trial_library.gd").verify_live(paced) or paced.get("pacing_version")!=1 or paced.encounter!=encounter or paced.receipts!=receipts):return null
+	if receipts.size() != 7 or encounter.waves.size() != 7 or receipts[2].start_q != (116 if revised else 98) or receipts[4].start_q != (174 if revised else 156) or receipts[-1].start_q != (291 if revised else 266):
 		return null
 	var opportunities: Array[Dictionary] = []
 	for row: Array in SLOTS:
-		if row[3] < receipts[row[1]].start_q or row[3] >= receipts[row[1]].end_q:
+		var q:int=preload("res://combat/pressure/hardening_pacing.gd").map_progress(row[3],paced.base_receipts,receipts) if revised else row[3]
+		if q < receipts[row[1]].start_q or q >= receipts[row[1]].end_q:
 			return null
 		if not encounter.waves[row[1]].spawns.any(func(spawn) -> bool: return spawn.id == row[2]):
 			return null
 		opportunities.append({"id": row[0], "source": row[2], "branch": &"colony_equivalent_v1", "progress_quarters": row[3]})
 	if profile_mode not in [BASELINE_PROFILE, CARRYOVER_PROFILE]: return null
+	# The repriced receipt validates the actual actor/packet position;
+	# the recovery curve stays in the original authored coordinates so
+	# the expected target and chance for each named token remain exact.
 	var profile := Profile.create(Profile.VERSION, 10, CARRYOVER_ANCHORS if profile_mode == CARRYOVER_PROFILE else ANCHORS, opportunities) as Profile
 	if profile == null:
 		return null
