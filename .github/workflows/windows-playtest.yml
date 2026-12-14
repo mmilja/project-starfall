@@ -83,6 +83,7 @@ on:
       - 'tools/e02_sweep_disc_profile_smoke.gd'
       - 'tools/e02_sweep_disc_live_smoke.gd'
       - 'tools/e03_warden_rack_smoke.gd'
+      - 'tools/e04_relay_pod_smoke.gd'
       - 'tools/ambush_smoke.gd'
       - 'tools/l01_objective_smoke.gd'
       - 'tools/l02_handoff_smoke.gd'
@@ -659,6 +660,16 @@ jobs:
           $code = $LASTEXITCODE
           $log | Write-Output
           if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^E03 Warden Rack verified:')) { throw "E03 Warden Rack guidance checks failed" }
+
+      - name: Verify E04 Relay Pod timing on Windows
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'e04_relay_pod_smoke'
+          $pilot = (Resolve-Path tools/e04_relay_pod_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^E04 Relay Pod verified:')) { throw "E04 Relay Pod timing checks failed" }
 
       - name: Compare live Orbital protected-tier pilot and capture warning
         shell: pwsh
