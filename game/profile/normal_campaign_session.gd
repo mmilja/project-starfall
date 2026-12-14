@@ -12,6 +12,7 @@ const OrbitalLibrary := preload("res://combat/pressure/orbital_trial_library.gd"
 const OrbitalRecovery := preload("res://combat/orbital_recovery_pilot.gd")
 const ColonyLibrary := preload("res://combat/pressure/dead_colony_trial_library.gd")
 const ColonyRecovery := preload("res://combat/pressure/manifest_recovery.gd")
+const ArmadaLibrary := preload("res://combat/pressure/armada_trial_library.gd")
 const HorizonLibrary := preload("res://combat/pressure/horizon_trial_library.gd")
 const HiveLibrary := preload("res://combat/pressure/hive_trial_library.gd")
 const CrimsonLibrary := preload("res://combat/pressure/crimson_trial_library.gd")
@@ -57,7 +58,7 @@ static func unlocked(store: Node, route: String) -> bool:
 
 
 static func from_title(store: Node, route: String, campaign: bool, fitting_only := false, live_qualification := false, diagnostic_root := "", recovery_comparison := false, colony_options: Dictionary = {}) -> RefCounted:
-	if not isolated(store) or not unlocked(store, route) or (campaign and route != CHAIN[0]) or (fitting_only and (campaign or route != Fit.ROUTE or live_qualification)) or (live_qualification and route not in [Fit.ROUTE, Fit.COLONY, Fit.CRIMSON, Fit.HIVE, Fit.HORIZON]):
+	if not isolated(store) or not unlocked(store, route) or (campaign and route != CHAIN[0]) or (fitting_only and (campaign or route != Fit.ROUTE or live_qualification)) or (live_qualification and route not in [Fit.ROUTE, Fit.COLONY, Fit.CRIMSON, Fit.HIVE, Fit.HORIZON, Fit.ARMADA]):
 		return null
 	var diagnostic := {}
 	if recovery_comparison and (diagnostic_root.is_empty() or route != Fit.ROUTE): return null
@@ -94,7 +95,7 @@ func is_live_qualification() -> bool:
 
 
 func live_route_supported(route: String) -> bool:
-	return _live_qualification and route in [Fit.ROUTE, Fit.COLONY, Fit.CRIMSON, Fit.HIVE, Fit.HORIZON]
+	return _live_qualification and route in [Fit.ROUTE, Fit.COLONY, Fit.CRIMSON, Fit.HIVE, Fit.HORIZON, Fit.ARMADA]
 
 
 func origin() -> Dictionary:
@@ -163,11 +164,18 @@ func bind_sortie(store: Node, route: String, scene: Node, fit: Dictionary = {}) 
 			recovery.expected_finish_tier = 9
 			recovery.adaptive_drop_profile = ColonyRecovery.HIVE_PROFILE
 			recovery.base_chance = OrbitalRecovery.Drop.BASE
-		else:
+		elif route == Fit.HORIZON:
 			# Actual C28 median T9; retain headroom to T10, not protected power.
 			recovery.entry_tier = 9
 			recovery.expected_finish_tier = 10
 			recovery.adaptive_drop_profile = ColonyRecovery.HORIZON_PROFILE
+			recovery.base_chance = OrbitalRecovery.Drop.BASE
+		else:
+			# Actual C29 ordinary median T9; final T10 expectation remains
+			# provisional and is not a guaranteed floor or free boss power.
+			recovery.entry_tier = 9
+			recovery.expected_finish_tier = 10
+			recovery.adaptive_drop_profile = ColonyRecovery.ARMADA_PROFILE
 			recovery.base_chance = OrbitalRecovery.Drop.BASE
 	recovery.make_read_only()
 	_entry = {"route": route, "gear": gear, "owned": owned, "style": style, "choices": choices, "recovery": recovery}
@@ -221,9 +229,12 @@ func capture_terminal(scene: Node, terminal: Terminal, context: Dictionary, goal
 		elif _route == Fit.HIVE:
 			var manifest: Dictionary = scene.hive_qualification_manifest()
 			if budget.resolved_q != HiveLibrary.TOTAL or manifest.get("seed") != "%016x" % _attempt.seed.enemy or not HiveLibrary.verify(manifest): return {}
-		else:
+		elif _route == Fit.HORIZON:
 			var manifest: Dictionary = scene.horizon_qualification_manifest()
 			if budget.resolved_q != HorizonLibrary.TOTAL or manifest.get("seed") != "%016x" % _attempt.seed.enemy or not HorizonLibrary.verify(manifest): return {}
+		else:
+			var manifest: Dictionary = scene.armada_qualification_manifest()
+			if budget.resolved_q != ArmadaLibrary.TOTAL or manifest.get("seed") != "%016x" % _attempt.seed.enemy or not ArmadaLibrary.verify(manifest): return {}
 	if _terminal_snapshot.is_empty():
 		_terminal_snapshot = CoreOutcome.capture(terminal, context, goal, score)
 	return _terminal_snapshot

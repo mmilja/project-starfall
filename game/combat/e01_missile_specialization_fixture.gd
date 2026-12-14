@@ -57,6 +57,10 @@ func _restart_attempt(reproduced: Dictionary) -> void:
 		var proof := CoreFit.horizon_proofs(horizon_qualification_manifest())
 		if not proof.get("ok", false): return
 		marks = proof.secondary
+	if not fit.is_empty() and fit.route == CoreFit.ARMADA:
+		var proof := CoreFit.armada_proofs(armada_qualification_manifest())
+		if not proof.get("ok", false): return
+		marks = proof.secondary
 	if candidate.configure(selected, marks, internal_attempt_seed()):
 		_ledger = candidate
 		_show_loadout()

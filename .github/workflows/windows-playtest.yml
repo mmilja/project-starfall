@@ -102,6 +102,7 @@ on:
       - 'tools/c27r_crimson_qualification_smoke.gd'
       - 'tools/c28r_hive_qualification_smoke.gd'
       - 'tools/c29r_horizon_qualification_smoke.gd'
+      - 'tools/c30r_armada_qualification_smoke.gd'
       - 'tools/n01_bastion_flank_smoke.gd'
       - 'tools/n02_colony_quiet_smoke.gd'
       - 'tools/n03_normal_qualification_smoke.gd'
@@ -978,6 +979,16 @@ jobs:
           $code = $LASTEXITCODE
           $log | Write-Output
           if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^C29r Horizon qualification rows=56 failures=0$')) { throw "C29r actual Horizon qualification failed" }
+
+      - name: Verify C30r actual Armada Core candidate and six-route technical completion on Windows
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'c30r-armada-qualification-profile'
+          $pilot = (Resolve-Path tools/c30r_armada_qualification_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^C30r Armada qualification rows=56 failures=0$')) { throw "C30r actual Armada qualification failed" }
 
       - name: Verify N01 matched Bastion flank comparison on Windows
         shell: pwsh

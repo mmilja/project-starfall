@@ -1,0 +1,131 @@
+{
+  "absorbed": 0,
+  "adverse_x": 128.727,
+  "alive": true,
+  "bad_tail": false,
+  "banked": true,
+  "boss_bolts": [
+    300.0
+  ],
+  "boss_curves": [],
+  "boss_cycles": 0,
+  "boss_entry": 9,
+  "boss_hp": [
+    0,
+    3,
+    3,
+    3
+  ],
+  "boss_mode": "natural",
+  "collected": 1,
+  "collected_ammo": true,
+  "complete": true,
+  "contact_causes": {
+    "Unblockable shot": 1
+  },
+  "contacts": 1,
+  "defeats": [
+    [
+      0,
+      "signal_wing"
+    ],
+    [
+      0,
+      "signal_rook"
+    ],
+    [
+      1,
+      "outer_signal"
+    ],
+    [
+      1,
+      "beacon_bastion"
+    ],
+    [
+      1,
+      "outer_first"
+    ],
+    [
+      1,
+      "outer_second"
+    ],
+    [
+      2,
+      "west_lens"
+    ]
+  ],
+  "diagnostic": false,
+  "finish_tier": 9,
+  "first_opening_hp": [
+    24,
+    3,
+    3,
+    3
+  ],
+  "gap_margin": 1.283,
+  "gates": {
+    "0": 0.0,
+    "1": 5.017,
+    "2": 9.717,
+    "3": 20.467
+  },
+  "launched": [
+    [
+      2,
+      true
+    ]
+  ],
+  "ledger": 8,
+  "lens_kill": [
+    {
+      "age": 5.05,
+      "tail": false
+    }
+  ],
+  "lens_mode": "interrupt",
+  "linked": [],
+  "missile_seen": true,
+  "mouse": true,
+  "offered": 1,
+  "openings": 1,
+  "paid": 1,
+  "paid_rank": 3,
+  "part_damage": [
+    0
+  ],
+  "peak": 4,
+  "peak_tier": 9,
+  "picket": {
+    "end": -30.0,
+    "side": 0,
+    "start": 45.0,
+    "visibility": 0.0
+  },
+  "preboss_seconds": 20.467,
+  "primary": "pulse_cannon",
+  "quiet": 2.933,
+  "quiet_sources": {
+    "fleet_gate:boundary_or_pending_hazard": 176
+  },
+  "rail_contacts": 0,
+  "raw_rewards": {
+    "2": 1
+  },
+  "reduced": false,
+  "relay_mode": "signal",
+  "resolved_q": 93,
+  "salvage": "",
+  "samples": [
+    "2:true:30",
+    "2:true:60",
+    "2:true:89"
+  ],
+  "save_retry": true,
+  "secondary_rank": 5,
+  "seconds": 26.8,
+  "seed_root": "e280225e6638f863114aab2a4b7c0986",
+  "shape": "mirror",
+  "tail_samples": 0,
+  "tier": 9,
+  "utility_rank": 4
+}
