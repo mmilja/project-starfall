@@ -27,6 +27,9 @@ var _toggle_mode := false
 var _toggle_active := false
 var _primary_down := false
 var deep_profile_enabled := false
+# Existing GF05/GF06 support is intentionally unchanged. Flare needs its
+# own explicit fixture opt-in in addition to the snapshot stream flag.
+var flare_profile_enabled := false
 var _profile_index := 0
 var _profile_tier := 0
 var _profile_pending: Array[Dictionary] = []
@@ -105,8 +108,12 @@ func fire_held() -> bool:
 	return held and not _wait_for_fire_release
 
 
+func _uses_profile_stream() -> bool:
+	return deep_profile_enabled and (DeepProfiles.supported(module_id) or (module_id == DeepProfiles.Flare.MODULE and flare_profile_enabled))
+
+
 func advance(delta: float, muzzle: Transform2D, bounds: Rect2, hit_test := Callable(), tier := 1, profile_hit_test := Callable()) -> void:
-	if deep_profile_enabled and DeepProfiles.supported(module_id):
+	if _uses_profile_stream():
 		if tier != _profile_tier:
 			# Unlaunched tail events cancel on rank change; cooldown and
 			# already-live shot snapshots survive.
@@ -130,10 +137,17 @@ func advance(delta: float, muzzle: Transform2D, bounds: Rect2, hit_test := Calla
 func _update_profile_fire(delta: float, muzzle: Transform2D, tier: int) -> void:
 	if not fire_held():
 		_profile_pending.clear()
-		_profile_idle = minf(1.0,_profile_idle + delta)
+		# A Toggle-off press is not a physical release. Only Flare uses
+		# this stricter re-entry condition; earlier pilot rules stay exact.
+		if module_id == DeepProfiles.Flare.MODULE and _bound_primary_held():
+			_profile_idle = 0.0
+		else:
+			_profile_idle = minf(1.0,_profile_idle + delta)
 		_cooldown = maxf(0.0,_cooldown - delta)
 		return
-	_profile_reentry_armed = _profile_reentry_armed or (_profile_has_fired and _profile_idle >= DeepProfiles.RELEASE_REARM)
+	var rearm := DeepProfiles.release_rearm(module_id)
+	var idle := _profile_idle + (0.000001 if module_id == DeepProfiles.Flare.MODULE else 0.0)
+	_profile_reentry_armed = _profile_reentry_armed or (_profile_has_fired and idle >= rearm)
 	_profile_idle = 0.0
 	var emitted := false
 	# Existing scheduled shots are processed first in their authored order.
@@ -198,7 +212,7 @@ func _update_fire_input(delta: float, muzzle: Transform2D, tier: int) -> void:
 				if module_id == "flare_cannon":
 					shot.split_remaining = FLARE_DISTANCE
 					shot.split_angle = FLARE_ANGLE
-				if deep_profile_enabled and DeepProfiles.supported(module_id):
+				if _uses_profile_stream():
 					shot.profile_speed = SPEED * .6 if spread else SPEED
 					shot.profile_payload = damage
 					shot.profile_range = 1800.0
@@ -206,7 +220,7 @@ func _update_fire_input(delta: float, muzzle: Transform2D, tier: int) -> void:
 				pulses.append(shot)
 			fired.emit()
 			if module_id == "flare_cannon":
-				_cooldown += FLARE_INTERVALS[tier - 1]
+				_cooldown += FLARE_INTERVALS[clampi(tier, 1, 3) - 1]
 			else:
 				_cooldown += INTERVAL if module_id in ["pulse_cannon", "crossline_cannon"] else INTERVAL * 2.0
 		_cooldown -= delta
