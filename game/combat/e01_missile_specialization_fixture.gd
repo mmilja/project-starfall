@@ -49,6 +49,10 @@ func _restart_attempt(reproduced: Dictionary) -> void:
 		var proof := CoreFit.crimson_proofs(crimson_qualification_manifest())
 		if not proof.get("ok", false): return
 		marks = proof.secondary
+	if not fit.is_empty() and fit.route == CoreFit.HIVE:
+		var proof := CoreFit.hive_proofs(hive_qualification_manifest())
+		if not proof.get("ok", false): return
+		marks = proof.secondary
 	if candidate.configure(selected, marks, internal_attempt_seed()):
 		_ledger = candidate
 		_show_loadout()

@@ -10,6 +10,8 @@ const VERSION := 1
 const ROUTE := Catalog.ORBITAL.id
 const COLONY := Catalog.DEAD_COLONY.id
 const CRIMSON := Catalog.CRIMSON.id
+const HIVE := Catalog.HIVE.id
+const HiveLibrary := preload("res://combat/pressure/hive_trial_library.gd")
 const CrimsonLibrary := preload("res://combat/pressure/crimson_trial_library.gd")
 const ColonyLibrary := preload("res://combat/pressure/dead_colony_trial_library.gd")
 const PATHS := ["Stock", "A", "B"]
@@ -57,7 +59,7 @@ static func preset_draft(store: Node, index: int) -> Dictionary:
 static func inspect(store: Node, route: String, draft: Dictionary, live_route := false) -> Dictionary:
 	if not is_instance_valid(store) or store.is_inside_tree() or not store.save_path.begins_with("user://c16-probe/"):
 		return _deny("Only the isolated internal fitting store is supported")
-	if route != ROUTE and not (live_route and route in [COLONY, CRIMSON]):
+	if route != ROUTE and not (live_route and route in [COLONY, CRIMSON, HIVE]):
 		return _deny("This authored rank-proof library is only admitted for the named internal route")
 	if draft.size() != 5 or draft.get("gear") is not Dictionary or draft.gear.size() != Modules.SLOT_MODULES.size() or draft.get("choices") is not Dictionary:
 		return _deny("Select all three owned equipment IDs and appearance")
@@ -137,6 +139,7 @@ static func colony_proofs(manifest: Dictionary) -> Dictionary:
 
 
 static func _fit_status(route: String) -> String:
+	if route == HIVE: return "guarded_hive_candidate"
 	return "guarded_crimson_candidate" if route == CRIMSON else ("guarded_colony_candidate" if route == COLONY else "guarded_orbital_candidate")
 
 ## Actual independent source marks for the original Crimson route. Priority
@@ -153,6 +156,24 @@ static func crimson_proofs(manifest: Dictionary) -> Dictionary:
 		{"id": &"crimson_beacon_bastion", "wave": &"beacon_approach", "kind": &"priority", "source": &"beacon_bastion"}]
 	var wing := [&"escort_blind", &"beacon_approach"]
 	var priority := {&"red_inlet": &"inlet_lead", &"split_signal": &"signal_needle"}
+	secondary.make_read_only()
+	wing.make_read_only()
+	priority.make_read_only()
+	return {"ok": true, "secondary": secondary, "wing": wing, "priority": priority}
+
+
+static func hive_proofs(manifest: Dictionary) -> Dictionary:
+	if not HiveLibrary.verify(manifest): return _deny("Unverified Hive proof manifest")
+	var encounter: CombatEncounter = manifest.encounter
+	for fact in [[1, &"left_signal", false], [4, &"corridor_signal", false], [2, &"center", true], [3, &"diver", true]]:
+		if not encounter.waves[fact[0]].spawns.any(func(actor) -> bool: return actor.id == fact[1] and (not fact[2] or actor.attack_at_seconds > 0.0)): return _deny("Missing Hive proof actor")
+	var secondary: Array[Dictionary] = [
+		{"id": &"hive_outer_clear", "wave": &"outer_comb", "kind": &"clear"},
+		{"id": &"hive_split_signal", "wave": &"split_brood", "kind": &"priority", "source": &"left_signal"},
+		{"id": &"hive_shedding_clear", "wave": &"shedding_chamber", "kind": &"clear"},
+		{"id": &"hive_corridor_signal", "wave": &"queens_corridor", "kind": &"priority", "source": &"corridor_signal"}]
+	var wing := [&"outer_comb", &"queens_corridor"]
+	var priority := {&"feeding_lane": &"center", &"shedding_chamber": &"diver"}
 	secondary.make_read_only()
 	wing.make_read_only()
 	priority.make_read_only()

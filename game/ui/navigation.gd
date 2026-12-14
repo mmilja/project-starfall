@@ -71,7 +71,7 @@ func _normal_title() -> void:
 		var session := NormalCampaign.from_title(store, CoreFit.ROUTE, true, false, true)
 		if session != null:
 			CoreCampaign.open_briefing(get_tree(), store, CoreFit.ROUTE, session))
-	for candidate: String in [CoreFit.ROUTE, CoreFit.COLONY, CoreFit.CRIMSON]:
+	for candidate: String in [CoreFit.ROUTE, CoreFit.COLONY, CoreFit.CRIMSON, CoreFit.HIVE]:
 		var route := candidate
 		var named := _button("Standalone " + store.catalog.sectors[route].display_name + " route qualification", func():
 			var session := NormalCampaign.from_title(store, route, false, false, true)
