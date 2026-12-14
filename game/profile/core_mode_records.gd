@@ -1,7 +1,7 @@
 extends RefCounted
 
 ## N05 versioned sidecar. C16's historical shape and Legacy maps stay intact.
-## Only the guarded Normal terminal-probe writer is admitted in version 1.
+## Guarded terminal probes and fully live route witnesses remain distinct in v1.
 const Session := preload("res://profile/normal_campaign_session.gd")
 const KEY := "core_mode_records"
 const VERSION := 1
@@ -26,11 +26,11 @@ static func project(store: Node, candidate: Dictionary, snapshot: Dictionary, se
 			return {}
 		# Retain the longest actually observed contiguous access evidence, not
 		# weaker later runs or disconnected historical clear flags.
-		if chain.size() > records.access_prefix_evidence.size():
+		if chain.size() > records.access_prefix_evidence.size() or (chain.size()==records.access_prefix_evidence.size() and row.qualification==Session.LIVE_RECORD_CLASS and records.access_prefix_evidence[0].qualification!=Session.LIVE_RECORD_CLASS):
 			records.access_prefix_evidence = chain
-		if chain.size() == Session.CHAIN.size() and chain.back().receipt == row.receipt and row.qualification == Session.RECORD_CLASS:
+		if chain.size() == Session.CHAIN.size() and chain.back().receipt == row.receipt and (row.qualification == Session.LIVE_RECORD_CLASS or records.internal_completion.get("qualification") != Session.LIVE_RECORD_CLASS):
 			records.internal_completion = {"version": VERSION, "mode": row.mode, "rule": row.rule,
-				"qualification": Session.RECORD_CLASS, "public_eligible": false, "origin_id": row.origin_id,
+				"qualification": row.qualification, "public_eligible": false, "origin_id": row.origin_id,
 				"ordered_receipts": chain}
 	return records
 
@@ -39,6 +39,11 @@ static func project(store: Node, candidate: Dictionary, snapshot: Dictionary, se
 ## The qualified public Normal completion writer/consumer belongs to C30r/N06.
 static func publicly_eligible(_profile: Dictionary) -> bool:
 	return false
+
+
+static func live_candidate_completed(profile:Dictionary)->bool:
+	var records:Variant=profile.get(KEY,{})
+	return records is Dictionary and not records.is_empty() and valid(records,profile) and records.internal_completion.get("qualification")==Session.LIVE_RECORD_CLASS and records.internal_completion.get("public_eligible")==false
 
 
 static func _hex_id(value: Variant) -> bool:
@@ -57,7 +62,7 @@ static func _valid_row(row: Variant, route: String, kind: String, core: Dictiona
 		return false
 	var entry: Variant = row.get("entry_profile")
 	if row.qualification == Session.LIVE_RECORD_CLASS:
-		if route not in [Session.CHAIN[0], Session.CHAIN[1], Session.CHAIN[2], Session.CHAIN[3], Session.CHAIN[4]] or entry != route + ":normal_live_candidate_v1": return false
+		if route not in Session.CHAIN or entry != route + ":normal_live_candidate_v1": return false
 	elif entry != route + ":normal_entry_candidate_v1" and not (kind == "standalone" and route == Session.CHAIN[0] and entry == route + ":normal_fit_candidate_v1"):
 		return false
 	var revision: Variant = row.get("revision")
@@ -122,7 +127,7 @@ static func valid(value: Variant, profile: Dictionary) -> bool:
 		return false
 	if witness.is_empty():
 		return true
-	if witness.size() != 7 or witness.get("version") is not int or witness.version != VERSION or witness.get("mode") != "normal" or witness.get("rule") != "CoreV1" or witness.get("qualification") != Session.RECORD_CLASS or witness.get("public_eligible") is not bool or witness.public_eligible or not _hex_id(witness.get("origin_id")):
+	if witness.size() != 7 or witness.get("version") is not int or witness.version != VERSION or witness.get("mode") != "normal" or witness.get("rule") != "CoreV1" or witness.get("qualification") not in [Session.RECORD_CLASS,Session.LIVE_RECORD_CLASS] or witness.get("public_eligible") is not bool or witness.public_eligible or not _hex_id(witness.get("origin_id")):
 		return false
 	var completed: Variant = witness.get("ordered_receipts")
-	return _valid_chain(completed, core, seen, revisions) and completed.size() == Session.CHAIN.size() and completed[0].origin_id == witness.origin_id and completed[0].qualification == Session.RECORD_CLASS and chain.size() == Session.CHAIN.size()
+	return _valid_chain(completed, core, seen, revisions) and completed.size() == Session.CHAIN.size() and completed[0].origin_id == witness.origin_id and completed[0].qualification == witness.qualification and chain.size() == Session.CHAIN.size()

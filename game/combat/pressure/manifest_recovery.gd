@@ -62,9 +62,19 @@ const HORIZON_SLOTS := [
 	[&"horizon.lens.west", 3, &"west_lens", 70, 216.0, &"exit"],
 ]
 const HORIZON_ANCHORS := [Vector2i(0,900), Vector2i(39,930), Vector2i(89,970), Vector2i(106,1000)]
+const ARMADA_PROFILE := "armada_c30r_carryover_candidate_v1"
+# C29 ordinary median T9; the final source has three ordinary packets,
+# with no authored weapon reward. No GF06 floor or automatic credit.
+const ARMADA_SLOTS := [
+	[&"armada.picket.rook",0,&"signal_rook",12,540.0,&"exit"],
+	[&"armada.relay.signal",1,&"outer_signal",31,360.0,&""],
+	[&"armada.fleet.lens",2,&"west_lens",77,216.0,&"exit"],
+]
+const ARMADA_ANCHORS := [Vector2i(0,900),Vector2i(19,930),Vector2i(62,970),Vector2i(93,1000)]
 var _slots: Array = SLOTS
 var _terminal_index := 6
 var _horizon_timed := false
+var _armada_mirror_picket := false
 var _mirror_packet_three := false
 var _drop: Drop
 var _queue := {}
@@ -176,6 +186,32 @@ static func create_horizon(candidate: Dictionary, loot_seed: int) -> RefCounted:
 	return pilot
 
 
+static func create_armada(candidate:Dictionary,loot_seed:int)->RefCounted:
+	var lib:=preload("res://combat/pressure/armada_trial_library.gd")
+	if not lib.verify(candidate):return null
+	var encounter:CombatEncounter=candidate.encounter
+	var opportunities:Array[Dictionary]=[]
+	for row in ARMADA_SLOTS:
+		if row[3]<candidate.receipts[row[1]].start_q or row[3]>=candidate.receipts[row[1]].end_q or not encounter.waves[row[1]].spawns.any(func(actor)->bool:return actor.id==row[2]):return null
+		opportunities.append({"id":row[0],"source":row[2],"branch":&"armada_equivalent_v1","progress_quarters":row[3]})
+	if encounter.waves[1].clear_reward_id!=&"missile" or encounter.waves[1].clear_reward_position!=Vector2(360,700):return null
+	for wave in encounter.waves:
+		if wave.clear_reward_id==&"weapon":return null
+		for timed in wave.drops:
+			if timed.reward_id==&"weapon":return null
+		for actor in wave.spawns:
+			if actor.reward_id==&"weapon":return null
+	var profile:=Profile.create(Profile.VERSION,10,ARMADA_ANCHORS,opportunities) as Profile
+	if profile==null:return null
+	var pilot:=new()
+	pilot._slots=ARMADA_SLOTS
+	pilot._terminal_index=3
+	pilot._armada_mirror_picket=candidate.choice=="mirror"
+	pilot._drop=Drop.new(profile,loot_seed)
+	pilot._encounter=encounter
+	return pilot
+
+
 func timed_weapon(wave: int) -> void:
 	if not _horizon_timed or wave!=1:return
 	_offer(HORIZON_SLOTS[1], &"timed")
@@ -211,7 +247,7 @@ func settle(run: State, pickup_range: PickupRange, current_wave: int, rail: Reso
 		if answer.outcome == Drop.Outcome.DUPLICATE:
 			continue
 		var lane: float = row[4]
-		if _mirror_packet_three and row[1] == 3: lane = 720.0 - lane
+		if (_mirror_packet_three and row[1] == 3) or (_armada_mirror_picket and row[1]==0): lane = 720.0 - lane
 		var position := Vector2(lane, 700.0 if _horizon_timed and row[5] == &"timed" else TOP)
 		if rail != null:
 			position.x = rail.escape_x

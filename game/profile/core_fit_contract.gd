@@ -12,6 +12,8 @@ const COLONY := Catalog.DEAD_COLONY.id
 const CRIMSON := Catalog.CRIMSON.id
 const HIVE := Catalog.HIVE.id
 const HORIZON := Catalog.HORIZON.id
+const ARMADA := Catalog.ARMADA.id
+const ArmadaLibrary := preload("res://combat/pressure/armada_trial_library.gd")
 const HorizonLibrary := preload("res://combat/pressure/horizon_trial_library.gd")
 const HiveLibrary := preload("res://combat/pressure/hive_trial_library.gd")
 const CrimsonLibrary := preload("res://combat/pressure/crimson_trial_library.gd")
@@ -61,7 +63,7 @@ static func preset_draft(store: Node, index: int) -> Dictionary:
 static func inspect(store: Node, route: String, draft: Dictionary, live_route := false) -> Dictionary:
 	if not is_instance_valid(store) or store.is_inside_tree() or not store.save_path.begins_with("user://c16-probe/"):
 		return _deny("Only the isolated internal fitting store is supported")
-	if route != ROUTE and not (live_route and route in [COLONY, CRIMSON, HIVE, HORIZON]):
+	if route != ROUTE and not (live_route and route in [COLONY, CRIMSON, HIVE, HORIZON, ARMADA]):
 		return _deny("This authored rank-proof library is only admitted for the named internal route")
 	if draft.size() != 5 or draft.get("gear") is not Dictionary or draft.gear.size() != Modules.SLOT_MODULES.size() or draft.get("choices") is not Dictionary:
 		return _deny("Select all three owned equipment IDs and appearance")
@@ -141,6 +143,7 @@ static func colony_proofs(manifest: Dictionary) -> Dictionary:
 
 
 static func _fit_status(route: String) -> String:
+	if route == ARMADA: return "guarded_armada_candidate"
 	if route == HORIZON: return "guarded_horizon_candidate"
 	if route == HIVE: return "guarded_hive_candidate"
 	return "guarded_crimson_candidate" if route == CRIMSON else ("guarded_colony_candidate" if route == COLONY else "guarded_orbital_candidate")
@@ -195,6 +198,24 @@ static func horizon_proofs(manifest:Dictionary)->Dictionary:
 		{"id":&"horizon_anchor_clear","wave":&"anchor_bridge","kind":&"clear"}]
 	var wing:=[&"lagrange_pocket",&"lens_array"]
 	var priority:={&"flyby":&"flyby_rook",&"lagrange_pocket":&"pocket_rook"}
+	secondary.make_read_only()
+	wing.make_read_only()
+	priority.make_read_only()
+	return {"ok":true,"secondary":secondary,"wing":wing,"priority":priority}
+
+
+static func armada_proofs(manifest:Dictionary)->Dictionary:
+	if not ArmadaLibrary.verify(manifest):return _deny("Unverified Armada proof manifest")
+	var encounter:CombatEncounter=manifest.encounter
+	for fact in [[1,&"outer_signal",false],[1,&"beacon_bastion",true],[0,&"signal_wing",true]]:
+		if not encounter.waves[fact[0]].spawns.any(func(actor)->bool:return actor.id==fact[1] and (not fact[2] or actor.attack_at_seconds>0.0)):return _deny("Missing Armada proof actor")
+	var secondary:Array[Dictionary]=[
+		{"id":&"armada_picket_clear","wave":&"picket_line","kind":&"clear"},
+		{"id":&"armada_relay_signal","wave":&"relay_wall","kind":&"priority","source":&"outer_signal"},
+		{"id":&"armada_relay_bastion","wave":&"relay_wall","kind":&"priority","source":&"beacon_bastion"},
+		{"id":&"armada_fleet_clear","wave":&"fleet_gate","kind":&"clear"}]
+	var wing:=[&"picket_line",&"fleet_gate"]
+	var priority:={&"picket_line":&"signal_wing",&"relay_wall":&"beacon_bastion"}
 	secondary.make_read_only()
 	wing.make_read_only()
 	priority.make_read_only()

@@ -31,7 +31,7 @@ func verify() -> void:
 	old.settings = {"Reduced flash": true, "UI scale": 100}
 	write_raw(OLD, old)
 	check(migrated.load_profile() == OK and migrated.profile.version == migrated.VERSION and migrated.campaign_complete() and migrated.profile.equipment.utility == "reflection_lens" and migrated.profile.settings.get("Reduced flash", false), "Actual v2 cold migration retains Legacy completes, gear and accessibility")
-	check(not migrated.profile.has(Records.KEY) and not migrated.profile.has(Session.PROGRESS_KEY) and not Records.publicly_eligible(migrated.profile), "Legacy complete cannot infer Normal witness or public mode access")
+	check(not migrated.profile.has(Records.KEY) and not migrated.profile.has(Session.PROGRESS_KEY) and not Records.publicly_eligible(migrated.profile) and not Records.live_candidate_completed(migrated.profile), "Legacy complete cannot infer Normal witness or public mode access")
 	var old_bests: Dictionary = migrated.profile.sector_records.duplicate(true)
 	# Six *separate* standalone origins with actual terminal victories. They
 	# remain standalone even though all historical original routes are open.
@@ -57,7 +57,7 @@ func verify() -> void:
 		check(part.modes.normal.campaign.is_empty() and part.access_prefix_evidence.is_empty() and part.internal_completion.is_empty() and part.modes.expert.is_empty() and part.modes.bullet_hell.is_empty() and not migrated.profile.has(Session.PROGRESS_KEY), "No campaign entitlement, witness or future mode after standalone clear")
 		scene.get_node("%SectorSelect").pressed.emit()
 		await scene_changed
-	check(distinct.size() == 6 and migrated.profile[Records.KEY].modes.normal.standalone.size() == 6 and migrated.profile.sector_records == old_bests and not Records.publicly_eligible(migrated.profile), "Six disconnected real clears cannot produce Normal completion")
+	check(distinct.size() == 6 and migrated.profile[Records.KEY].modes.normal.standalone.size() == 6 and migrated.profile.sector_records == old_bests and not Records.publicly_eligible(migrated.profile) and not Records.live_candidate_completed(migrated.profile), "Six disconnected real clears cannot produce Normal completion")
 	var cold := Store.new()
 	cold.save_path = OLD
 	check(cold.load_profile() == OK and cold.profile[Records.KEY] == migrated.profile[Records.KEY] and cold.profile.sector_records == old_bests and cold.profile.settings.get("Reduced flash", false), "Migrated standalone and Legacy maps reopen without cross-over or setting loss")
@@ -118,7 +118,7 @@ func verify() -> void:
 			scene.get_node("%NextSector").pressed.emit()
 			await scene_changed
 	var witness: Dictionary = store.profile[Records.KEY].internal_completion
-	check(witness.public_eligible == false and witness.qualification == Session.RECORD_CLASS and witness.origin_id == origin.id and witness.ordered_receipts.size() == 6 and not Records.publicly_eligible(store.profile), "Exactly one internal full-origin witness, never eligible for public Expert or Bullet Hell")
+	check(witness.public_eligible == false and witness.qualification == Session.RECORD_CLASS and witness.origin_id == origin.id and witness.ordered_receipts.size() == 6 and not Records.publicly_eligible(store.profile) and not Records.live_candidate_completed(store.profile), "Exactly one internal full-origin witness, never eligible for public Expert or Bullet Hell")
 	for i in receipts.size():
 		check(witness.ordered_receipts[i].receipt == receipts[i] and witness.ordered_receipts[i].route == Session.CHAIN[i] and witness.ordered_receipts[i].origin_id == origin.id, "Exact ordered real receipt " + str(i))
 	check(store.profile.core_records.size() == 5 and store.profile.core_records.recent[-1].size() == 10 and not store.profile.has("normal_completion_certificate"), "No C16 schema mutation or publicly eligible completion certificate")

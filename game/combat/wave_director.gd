@@ -290,6 +290,21 @@ func install_horizon_budget(candidate: Dictionary, safe_boundary: Callable) -> b
 	return true
 
 
+## C30r admits only a verified exact original Picket mirror/Armada manifest.
+func install_armada_budget(candidate: Dictionary, safe_boundary: Callable) -> bool:
+	var library := preload("res://combat/pressure/armada_trial_library.gd")
+	if not validation_errors.is_empty() or _field != preload("res://combat/combat_field.gd").CLASSIC or (_encounter != library.Source and _encounter.id != library.ID) or not safe_boundary.is_valid() or not library.verify(candidate):
+		return false
+	var next_encounter: Encounter = candidate.encounter
+	var next_catalog := EncounterCatalog.new(next_encounter, _field)
+	if not next_catalog.errors.is_empty(): return false
+	_encounter = next_encounter
+	_catalog = next_catalog
+	budget = BudgetRun.new(candidate.receipts, candidate.total_q)
+	_safe_boundary = safe_boundary
+	return true
+
+
 ## Retry replaces immutable generated resources while retaining signal wiring
 ## and the existing WeaponRange's reference to this director.
 func replace_internal_budget(candidate: Dictionary, safe_boundary: Callable) -> bool:

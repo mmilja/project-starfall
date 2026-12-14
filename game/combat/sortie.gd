@@ -438,6 +438,9 @@ const CoreCampaign := preload("res://profile/campaign_route_contract.gd")
 const NormalCampaign := preload("res://profile/normal_campaign_session.gd")
 const CoreFit := preload("res://profile/core_fit_contract.gd")
 const OrbitalLibrary := preload("res://combat/pressure/orbital_trial_library.gd")
+const ArmadaLibrary := preload("res://combat/pressure/armada_trial_library.gd")
+var _armada_qualification := false
+var _armada_manifest := {}
 const HorizonLibrary := preload("res://combat/pressure/horizon_trial_library.gd")
 var _horizon_qualification := false
 var _horizon_manifest := {}
@@ -479,6 +482,7 @@ func configure_core_campaign_sortie(store: Node, target: String, opportunities: 
 		_crimson_qualification = session.is_live_qualification() and sector_id == CoreFit.CRIMSON
 		_hive_qualification = session.is_live_qualification() and sector_id == CoreFit.HIVE
 		_horizon_qualification = session.is_live_qualification() and sector_id == CoreFit.HORIZON
+		_armada_qualification = session.is_live_qualification() and sector_id == CoreFit.ARMADA
 		if _colony_qualification:
 			core_manifest_fixture = true
 			core_manifest_adaptive_fixture = true
@@ -516,6 +520,10 @@ func hive_qualification_manifest() -> Dictionary:
 
 func horizon_qualification_manifest() -> Dictionary:
 	return _horizon_manifest
+
+
+func armada_qualification_manifest() -> Dictionary:
+	return _armada_manifest
 
 
 func leave_normal_campaign() -> bool:
@@ -1027,7 +1035,7 @@ func _restart_attempt(reproduced: Dictionary) -> void:
 		_retry_button.tooltip_text = "Fresh layout and loot draws; the fixed gates stay." if cohesive else "New loot roll. The authored waves stay the same."
 	if _normal_campaign != null:
 		_retry_button.text = "New attempt"
-		_retry_button.tooltip_text = "Fresh layout and loot draws; fixed gates stay." if (_orbital_qualification or _colony_qualification or _crimson_qualification or _hive_qualification or _horizon_qualification) else "Fresh attempt and loot seed; current qualification route uses authored waves."
+		_retry_button.tooltip_text = "Fresh layout and loot draws; fixed gates stay." if (_orbital_qualification or _colony_qualification or _crimson_qualification or _hive_qualification or _horizon_qualification or _armada_qualification) else "Fresh attempt and loot seed; current qualification route uses authored waves."
 	var adaptive := core and core_adaptive_pickup_fixture and sector_id == &"orbital_defense" and (_orbital_qualification or encounter == SectorCatalog.ORBITAL.encounter) and field_rect == CombatField.CLASSIC and run.primary_tier_cap == 10 and AdaptivePickupPilot.supports(encounter)
 	if (adaptive and core_attempt_seed_fixture) or varied:
 		if _attempt_fittings.is_empty():
@@ -1124,7 +1132,20 @@ func _restart_attempt(reproduced: Dictionary) -> void:
 			_ship.set_process_input(false)
 			return
 		encounter = _horizon_manifest.encounter
-	_range.suppress_authored_weapon_pickups = adaptive or varied or _crimson_qualification or _hive_qualification or _horizon_qualification
+	if _armada_qualification:
+		_armada_manifest = ArmadaLibrary.compile("%016x" % _attempt_seed.enemy)
+		var proof := CoreFit.armada_proofs(_armada_manifest)
+		if proof.get("ok", false) and _utility.configure_route_proofs(proof.wing, proof.priority) and run.primary_tier_cap == 10:
+			_manifest_recovery = ManifestRecovery.create_armada(_armada_manifest, _attempt_seed.loot)
+		if _manifest_recovery == null or not _waves.install_armada_budget(_armada_manifest, _manifest_safe_boundary):
+			_wave_label.text = "Armada qualification unavailable; return to the guarded title"
+			set_physics_process(false)
+			set_process_unhandled_input(false)
+			_ship.set_physics_process(false)
+			_ship.set_process_input(false)
+			return
+		encounter = _armada_manifest.encounter
+	_range.suppress_authored_weapon_pickups = adaptive or varied or _crimson_qualification or _hive_qualification or _horizon_qualification or _armada_qualification
 	if core and _core_record_probe_store != null and reproduced.is_empty() and not is_core_practice():
 		_core_record_probe_context = {"receipt": Crypto.new().generate_random_bytes(16).hex_encode(),
 			"revision": _core_record_probe_store.core_revision(), "route": sector_id, "field": field_name(),
@@ -1720,6 +1741,11 @@ func _finish_core_campaign_handoff() -> void:
 				_final_score.text += "\n%s · %s" % [id.capitalize(), "already owned" if id in _core_campaign_owned else ("recovered" if _victory_saved else "pending")]
 		if not _victory_saved and not _core_campaign_target.is_empty():
 			_final_score.text = _final_score.text.replace(" · recovered", " · pending")
+	if _armada_qualification and _victory_saved and _normal_campaign.origin().kind == "campaign":
+		var records := load("res://profile/core_mode_records.gd")
+		if records.live_candidate_completed(_core_record_probe_store.profile):
+			%ResultTitle.text = "Internal Normal route complete — Command Bastion defeated"
+			_final_score.text += "\nSix actual route receipts banked · Public qualification pending"
 	var next := CoreCampaign.next_original(sector_id) if _normal_campaign == null else _normal_campaign.next_route(_core_record_probe_store)
 	var can_continue := _victory_saved and not next.is_empty() and (_normal_campaign != null or CoreCampaign.available(_core_record_probe_store, next))
 	%NextSector.visible = can_continue
