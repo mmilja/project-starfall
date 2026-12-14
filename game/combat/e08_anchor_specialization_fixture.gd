@@ -13,7 +13,7 @@ func _specialization_paths() -> PackedStringArray:
 	return ["Stock", "Close reaction line", "Planned interception"]
 
 func _unhandled_input(event: InputEvent) -> void:
-	if _ledger != null and not _secondary_held and event.is_action_pressed(SECONDARY_FIRE) and not get_tree().paused:
+	if _ledger != null and not _secondary_held and event.is_action_pressed(control_action(SECONDARY_FIRE)) and not get_tree().paused:
 		var row := AnchorProfiles.profile(ANCHOR_PATHS[_ledger.path()], _ledger.rank())
 		var muzzle := global_transform.affine_inverse() * _muzzle.global_transform
 		if AnchorProfiles.placement(muzzle.origin, -muzzle.y.normalized(), row, field_rect, AnchorLine.STROKE_RADIUS).is_empty():

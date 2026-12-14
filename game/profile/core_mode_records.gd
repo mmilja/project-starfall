@@ -53,7 +53,10 @@ static func _hex_id(value: Variant) -> bool:
 static func _valid_row(row: Variant, route: String, kind: String, core: Dictionary, seen: Dictionary, revisions: Dictionary) -> bool:
 	if row is not Dictionary or row.size() != 12 or row.get("version") is not int or row.version != VERSION or row.get("mode") != "normal" or row.get("origin_kind") != kind or row.get("rule") != "CoreV1" or row.get("field") != "Classic" or row.get("qualification") != Session.RECORD_CLASS:
 		return false
-	if route not in Session.CHAIN or row.get("route") != route or row.get("entry_profile") != route + ":normal_entry_candidate_v1" or not _hex_id(row.get("origin_id")) or not _hex_id(row.get("receipt")):
+	if route not in Session.CHAIN or row.get("route") != route or not _hex_id(row.get("origin_id")) or not _hex_id(row.get("receipt")):
+		return false
+	var entry: Variant = row.get("entry_profile")
+	if entry != route + ":normal_entry_candidate_v1" and not (kind == "standalone" and route == Session.CHAIN[0] and entry == route + ":normal_fit_candidate_v1"):
 		return false
 	var revision: Variant = row.get("revision")
 	if revision is not int or revision < 0 or revision >= core.get("revision", 0) or not core.get("routes", {}).has(route) or not row.has("score"):

@@ -7,6 +7,7 @@ const Seed := preload("res://combat/core_attempt_seed.gd")
 const Run := preload("res://combat/run_state.gd")
 const CoreOutcome := preload("res://profile/core_outcome.gd")
 const Terminal := preload("res://combat/terminal_encounter.gd")
+const Fit := preload("res://profile/core_fit_contract.gd")
 const VERSION := 1
 const RECORD_CLASS := "guarded_terminal_probe_v1"
 const CHAIN := [Catalog.ORBITAL.id, Catalog.DEAD_COLONY.id, Catalog.CRIMSON.id, Catalog.HIVE.id, Catalog.HORIZON.id, Catalog.ARMADA.id]
@@ -23,6 +24,7 @@ var _attempt := {}
 var _banked_receipt := ""
 var _terminal_snapshot := {}
 var _active := false
+var _fit_only := false
 var _allocator := Seed.new()
 
 
@@ -41,8 +43,8 @@ static func unlocked(store: Node, route: String) -> bool:
 	return int(store.profile.get(PROGRESS_KEY, {}).get("cleared_prefix", 0)) >= index or store.profile.sector_records.has(CHAIN[index - 1])
 
 
-static func from_title(store: Node, route: String, campaign: bool) -> RefCounted:
-	if not isolated(store) or not unlocked(store, route) or (campaign and route != CHAIN[0]):
+static func from_title(store: Node, route: String, campaign: bool, fitting_only := false) -> RefCounted:
+	if not isolated(store) or not unlocked(store, route) or (campaign and route != CHAIN[0]) or (fitting_only and (campaign or route != Fit.ROUTE)):
 		return null
 	var session := new()
 	session._store = store
@@ -51,7 +53,12 @@ static func from_title(store: Node, route: String, campaign: bool) -> RefCounted
 		"kind": "campaign" if campaign else "standalone", "mode": "normal", "rule": "CoreV1", "field": "Classic", "start_route": route}
 	session._origin.make_read_only()
 	session._active = true
+	session._fit_only = fitting_only
 	return session
+
+
+func is_fit_qualification() -> bool:
+	return _fit_only
 
 
 func origin() -> Dictionary:
@@ -70,24 +77,28 @@ func can_brief(store: Node, route: String) -> bool:
 	return active_for(store, route) and _issued_scene == 0
 
 
-func bind_sortie(store: Node, route: String, scene: Node) -> bool:
+func bind_sortie(store: Node, route: String, scene: Node, fit: Dictionary = {}) -> bool:
 	if not can_brief(store, route) or not is_instance_valid(scene) or scene.is_inside_tree():
 		return false
-	var gear: Dictionary = store.resolved_equipment(store.profile)
+	if _fit_only != (not fit.is_empty()) or (_fit_only and not Fit.verify(store, route, fit)):
+		return false
+	var gear: Dictionary = store.resolved_equipment(store.profile) if not _fit_only else fit.gear.duplicate()
 	gear.make_read_only()
 	var owned: Array = store.profile.owned_modules.duplicate()
 	owned.make_read_only()
-	var style: String = store.profile.equipped_style
-	var choices: Dictionary = store.available_appearance(store.profile, style, store.profile.appearance_choices)
+	var style: String = store.profile.equipped_style if not _fit_only else fit.style
+	var choices: Dictionary = store.available_appearance(store.profile, style, store.profile.appearance_choices) if not _fit_only else fit.choices.duplicate()
 	choices.make_read_only()
 	# Each route has a separate profile identity; the C18 baseline starts at
 	# the existing Core candidate until C25r–C30r qualify live numeric profiles.
 	# No selected finish or drop value is implied by this entry contract.
-	var recovery := {"version": VERSION, "id": route + ":normal_entry_candidate_v1", "entry_tier": Run.CORE_ENTRY_TIER,
+	var recovery := {"version": VERSION, "id": route + (":normal_fit_candidate_v1" if _fit_only else ":normal_entry_candidate_v1"), "entry_tier": Run.CORE_ENTRY_TIER,
 		"expected_finish_tier": null, "adaptive_drop_profile": null, "shield_start": 0, "shield_cap": 3,
 		"secondary_stock": 1 if gear.secondary in ["rail_capacitor", "warden_missile_rack", "interceptor_pod", "sweep_disc"] else Run.MAX_MISSILE_CHARGES}
 	recovery.make_read_only()
 	_entry = {"route": route, "gear": gear, "owned": owned, "style": style, "choices": choices, "recovery": recovery}
+	if _fit_only:
+		_entry["fitting"] = fit
 	_entry.make_read_only()
 	_issued_scene = scene.get_instance_id()
 	return true
@@ -188,7 +199,7 @@ func has_banked_attempt(store: Node, route: String) -> bool:
 
 func next_route(store: Node) -> String:
 	var index := CHAIN.find(_route)
-	if not has_banked_attempt(store, _route) or index < 0 or index + 1 >= CHAIN.size():
+	if _fit_only or not has_banked_attempt(store, _route) or index < 0 or index + 1 >= CHAIN.size():
 		return ""
 	var next: String = CHAIN[index + 1]
 	return next if unlocked(store, next) else ""

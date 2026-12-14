@@ -32,6 +32,7 @@ var _rules := Rules.LEGACY
 var _terminal_tie := TerminalTie.FATAL_CONTACT
 var _core_shield_cap := 0
 var _internal_shield_reserve := false
+var _allow_internal_shield_reserve := false
 var _core_grace := CORE_GRACE_SECONDS
 var passive_shields := 0
 var passive_shield_cap: int:
@@ -68,17 +69,18 @@ var _credited_waves: Dictionary[int, bool] = {}
 
 
 ## Opt-in supplied by the non-public fixture at the start of an attempt.
-func configure_rules(rule: Rules, tie := TerminalTie.FATAL_CONTACT, shield_cap := 0, contact_grace := CORE_GRACE_SECONDS) -> void:
+func configure_rules(rule: Rules, tie := TerminalTie.FATAL_CONTACT, shield_cap := 0, contact_grace := CORE_GRACE_SECONDS, allow_internal_reserve := false) -> void:
 	_rules = rule
 	_terminal_tie = tie
 	_core_shield_cap = clampi(shield_cap, 0, 3) if uses_core_rules() else 0
 	_internal_shield_reserve = false
+	_allow_internal_shield_reserve = allow_internal_reserve and uses_core_rules()
 	_core_grace = clampf(contact_grace, 0.35, 0.85)
 
 
 ## Internal E12 reserve opens one empty slot. No public cap or charge grant.
 func enable_internal_shield_reserve() -> void:
-	if uses_core_rules() and _core_shield_cap == 3 and is_alive():
+	if _allow_internal_shield_reserve and uses_core_rules() and _core_shield_cap == 3 and is_alive():
 		_internal_shield_reserve = true
 
 
