@@ -72,6 +72,7 @@ on:
       - 'tools/c15_score_contract_smoke.gd'
       - 'tools/c16_core_outcome_smoke.gd'
       - 'tools/c17_core_compatibility_smoke.gd'
+      - 'tools/c18_campaign_handoff_smoke.gd'
       - 'tools/ambush_smoke.gd'
       - 'tools/l01_objective_smoke.gd'
       - 'tools/l02_handoff_smoke.gd'
@@ -537,6 +538,17 @@ jobs:
           $code = $LASTEXITCODE
           $log | Write-Output
           if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^C17 compatibility verified: Core Saffron and actual Thread v2, Legacy reflect separation, authored finite shield pickup$')) { throw "C17 verification failed" }
+
+
+      - name: Verify C18 internal campaign recovery handoff on Windows
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'c18-profile'
+          $pilot = (Resolve-Path tools/c18_campaign_handoff_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^C18 campaign handoff verified: authored targets, actual pilot briefing/defeat/Retry/Retry Save, compare and next briefing$')) { throw "C18 verification failed" }
 
       - name: Compare live Orbital protected-tier pilot and capture warning
         shell: pwsh

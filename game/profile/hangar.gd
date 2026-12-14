@@ -27,7 +27,42 @@ var preset_index := 0
 var compare_selectors := {}
 
 
+const CoreCampaign := preload("res://profile/campaign_route_contract.gd")
+var _core_compare_store: Node
+var _core_compare_route := ""
+var _core_compare_id := ""
+
+
+func configure_core_recovery_comparison(store: Node, route: String, id: String) -> void:
+	if not is_inside_tree() and store != null and not store.is_inside_tree() and store.save_path.begins_with("user://c16-probe/") and id in store.profile.owned_modules and id in Modules.RECOVERIES and route in CoreCampaign.CHAIN:
+		_core_compare_store = store
+		_core_compare_route = route
+		_core_compare_id = id
+
+
+func _show_core_recovery_comparison() -> void:
+	pattern.free() # The normal interactive preview is not mounted here.
+	var percent: int = _core_compare_store.profile.settings.get("UI scale", 100)
+	UIScale.apply(self, percent)
+	var id := _core_compare_id
+	for slot in Modules.SLOT_MODULES:
+		if id in Modules.SLOT_MODULES[slot]:
+			var equipped: String = _core_compare_store.resolved_equipment(_core_compare_store.profile)[slot]
+			$Content/Comparison.text = "%s equipped · %s\nRecovered %s (owned)%s\n%s" % [
+				String(slot).capitalize(), equipped.capitalize(), id.capitalize(), CoreCampaign.role_note(id), Modules.ACQUISITION[id]]
+	$Content/Title.text = "Hangar · recovery comparison"
+	for child in [$Content/View, $Content/Appearance, $Content/EquipmentScroll, $Content/Preview, $Content/Launch, $Content/TitleButton]:
+		child.hide()
+	$Content/Back.show()
+	$Content/Back.text = "Back to sector briefing"
+	$Content/Back.pressed.connect(func(): CoreCampaign.open_briefing(get_tree(), _core_compare_store, _core_compare_route))
+	$Content/Back.grab_focus()
+
+
 func _ready() -> void:
+	if _core_compare_store != null:
+		_show_core_recovery_comparison()
+		return
 	var percent: int = LocalProfile.profile.settings.get("UI scale", 100)
 	UIScale.apply(self, percent)
 	$Content.custom_minimum_size.x = 628
@@ -150,6 +185,9 @@ func _preview(index: int) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("drill_pause"):
 		get_viewport().set_input_as_handled()
+		if _core_compare_store != null:
+			CoreCampaign.open_briefing(get_tree(), _core_compare_store, _core_compare_route)
+			return
 		get_tree().change_scene_to_file(get_node("/root/LaunchContext").hangar_back)
 
 

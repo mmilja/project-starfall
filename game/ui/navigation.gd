@@ -25,6 +25,19 @@ var display_countdown: Label
 var display_effective: Label
 
 
+const CoreCampaign := preload("res://profile/campaign_route_contract.gd")
+var _core_campaign_store: Node
+var _core_campaign_route := ""
+var _core_campaign_target := ""
+
+
+## Explicit off-tree fixture injection; no title navigation enables this.
+func configure_core_campaign_probe(store: Node, route: String) -> void:
+	if not is_inside_tree() and selector and store != null and not store.is_inside_tree() and store.save_path.begins_with("user://c16-probe/") and route in CoreCampaign.CHAIN:
+		_core_campaign_store = store
+		_core_campaign_route = route
+
+
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	display.preview_finished.connect(_display_finished)
@@ -158,6 +171,9 @@ func _heading(label: String) -> void:
 
 
 func _sector_menu() -> void:
+	if _core_campaign_store != null:
+		_core_campaign_briefing()
+		return
 	_clear()
 	_heading("Sector select")
 	var store := get_node("/root/LocalProfile")
@@ -230,6 +246,54 @@ func _sector_menu() -> void:
 	_button("Loadout Trials", _go.bind(context.TRIAL_SELECTOR))
 	get_node("/root/Access").require_fresh_confirm()
 	(launch if available else hangar).grab_focus()
+
+
+func _core_campaign_briefing() -> void:
+	_clear()
+	var store := _core_campaign_store
+	var route := _core_campaign_route
+	var entry: Dictionary = store.catalog.sectors[route]
+	var available := CoreCampaign.available(store, route)
+	_heading(entry.display_name + " · Core campaign fixture")
+	message.text = entry.briefing + "\n" + ("Available" if available else "Locked")
+	message.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	options.add_child(message)
+	if route == "dead_colony" and "engine_accelerator" in store.profile.owned_modules:
+		message.text += "\nOptional Engine Accelerator: more steering speed, still use the rail gap."
+	if route == "dead_colony" and CoreCampaign.available(store, store.catalog.BELT.id):
+		message.text += "\nDerelict Belt available in Legacy; no clear required here."
+	for id in store.catalog.sectors:
+		if store.catalog.is_remix(id) and store.catalog.sectors[id].prerequisites == [route] and CoreCampaign.available(store, id):
+			message.text += "\nOriginal clear enables the optional Legacy Remix in this comparison."
+	var targets := CoreCampaign.opportunities(entry)
+	var choices := OptionButton.new()
+	choices.name = "RecoveryTarget"
+	choices.add_item("No recovery target")
+	choices.set_item_metadata(0, "")
+	for id: String in targets:
+		if id not in store.profile.owned_modules:
+			choices.add_item(id.capitalize() + CoreCampaign.role_note(id))
+			choices.set_item_metadata(choices.item_count - 1, id)
+	options.add_child(choices)
+	var detail := Label.new()
+	detail.name = "RecoveryCondition"
+	detail.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	options.add_child(detail)
+	choices.item_selected.connect(func(index: int):
+		_core_campaign_target = choices.get_item_metadata(index)
+		detail.text = targets.get(_core_campaign_target, {}).get("condition", "") + "\nOptional; not a guaranteed recovery."
+	)
+	var launch := _button("Launch Core fixture", func():
+		var fixture := (load(CoreCampaign.BASE_SORTIE) as PackedScene).instantiate()
+		fixture.sector_id = route
+		fixture.encounter = entry.encounter
+		fixture.internal_route_label = entry.display_name + " · Core campaign fixture"
+		fixture.configure_core_campaign_sortie(store, _core_campaign_target, targets)
+		get_tree().change_scene_to_node(fixture))
+	launch.disabled = not available
+	var back := _button("Back to title", _go.bind(context.TITLE))
+	get_node("/root/Access").require_fresh_confirm()
+	(launch if available else back).grab_focus()
 
 
 func _trial_menu() -> void:

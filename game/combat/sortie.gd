@@ -356,6 +356,25 @@ var _core_record_probe_context := {}
 var _core_record_probe_snapshot := {}
 
 
+const CoreCampaign := preload("res://profile/campaign_route_contract.gd")
+var _core_campaign_handoff := false
+var _core_campaign_target := ""
+var _core_campaign_opportunity := {}
+var _core_campaign_owned := []
+var _core_campaign_first_clear := false
+var _core_compare_button: Button
+
+
+func configure_core_campaign_sortie(store: Node, target: String, opportunities: Dictionary) -> void:
+	configure_core_record_probe(store)
+	if _core_record_probe_store != store or store == null or sector_id not in CoreCampaign.CHAIN:
+		return
+	_core_campaign_handoff = true
+	if opportunities.has(target) and target not in store.profile.owned_modules:
+		_core_campaign_target = target
+		_core_campaign_opportunity = opportunities[target]
+
+
 ## Only an injected off-tree persistence probe, never the default profile.
 func configure_core_record_probe(store: Node) -> void:
 	if not is_inside_tree() and core_survival_fixture and fixture_results and store != null and not store.is_inside_tree() and store.save_path.begins_with("user://c16-probe/"):
@@ -519,6 +538,9 @@ func _ready() -> void:
 	_threats.dive_contact_source.connect(func(serial: int, fraction: float):
 		run.queue_core_contact(RunState.ContactSource.DIVE, serial, StringName("dive:%d" % serial), &"Enemy contact", fraction))
 	%DefeatReturnButton.pressed.connect(func() -> void:
+		if _core_campaign_handoff:
+			CoreCampaign.open_briefing(get_tree(), _core_record_probe_store, sector_id)
+			return
 		var context := get_node("/root/LaunchContext")
 		if not _trial_snapshot.is_empty():
 			context.open_trial_hangar(_trial_snapshot.id)
@@ -526,11 +548,24 @@ func _ready() -> void:
 			context.sector_id = sector_id
 			context.open_hangar(context.SELECTOR))
 	%SectorSelect.pressed.connect(func() -> void:
+		if _core_campaign_handoff:
+			CoreCampaign.open_briefing(get_tree(), _core_record_probe_store, sector_id)
+			return
 		get_tree().change_scene_to_file("res://ui/trial_select.tscn" if not _trial_snapshot.is_empty() and _trial_snapshot.id in Trials.PUBLIC_IDS else "res://ui/sector_select.tscn"))
 	%NextSector.pressed.connect(func() -> void:
+		if _core_campaign_handoff:
+			CoreCampaign.open_briefing(get_tree(), _core_record_probe_store, CoreCampaign.next_original(sector_id))
+			return
 		var context := get_node("/root/LaunchContext")
 		context.sector_id = NEXT_SECTOR[sector_id].id
 		get_tree().change_scene_to_file(context.SELECTOR))
+	if _core_campaign_handoff:
+		_core_compare_button = Button.new()
+		_core_compare_button.name = "CoreCompareRecovered"
+		_core_compare_button.text = "Compare recovered gear"
+		_retry_button.get_parent().add_child(_core_compare_button)
+		_core_compare_button.hide()
+		_core_compare_button.pressed.connect(_open_core_compare)
 	%SaveRetry.pressed.connect(func():
 		if _trial_snapshot.is_empty():
 			_show_victory()
@@ -608,6 +643,8 @@ func _restart_attempt(reproduced: Dictionary) -> void:
 	if %SaveRetry.visible:
 		return
 	%NextSector.hide()
+	if is_instance_valid(_core_compare_button):
+		_core_compare_button.hide()
 	_module_audio.stop()
 	_cell_was_ready = true
 	_openings.clear()
@@ -678,6 +715,10 @@ func _restart_attempt(reproduced: Dictionary) -> void:
 		gear = _attempt_fittings.gear.duplicate(true)
 	else:
 		gear = _launch_snapshot.gear.duplicate(true) if not _launch_snapshot.is_empty() else store.resolved_equipment(store.profile)
+	if _core_campaign_handoff:
+		gear = _core_record_probe_store.resolved_equipment(_core_record_probe_store.profile)
+		_core_campaign_owned = _core_record_probe_store.profile.owned_modules.duplicate()
+		_core_campaign_first_clear = not CoreCampaign.banked(_core_record_probe_store.profile, sector_id)
 	gear.make_read_only()
 	_visual_gear = gear
 	_launch_style = _launch_snapshot.style if not _launch_snapshot.is_empty() else store.profile.equipped_style
@@ -1234,7 +1275,44 @@ func _show_core_record_probe_result() -> void:
 	%SectorSelect.visible = _victory_saved
 	%NextSector.hide()
 	_recovery_label.hide()
+	if _core_campaign_handoff:
+		_finish_core_campaign_handoff()
+		return
 	(_retry_button if _victory_saved else %SaveRetry).grab_focus()
+
+
+func _finish_core_campaign_handoff() -> void:
+	var snapshot := _core_record_probe_snapshot
+	if not snapshot.is_empty():
+		var target_fact := CoreCampaign.target_fact(_core_campaign_target, _core_campaign_opportunity, snapshot, _terminal, _core_campaign_owned)
+		if not target_fact.is_empty():
+			_final_score.text += "\n" + target_fact
+		for id: String in snapshot.rewards:
+			if id != _core_campaign_target:
+				_final_score.text += "\n%s · %s" % [id.capitalize(), "already owned" if id in _core_campaign_owned else ("recovered" if _victory_saved else "pending")]
+		if not _victory_saved and not _core_campaign_target.is_empty():
+			_final_score.text = _final_score.text.replace(" · recovered", " · pending")
+	var next := CoreCampaign.next_original(sector_id)
+	var can_continue := _victory_saved and not next.is_empty() and CoreCampaign.available(_core_record_probe_store, next)
+	%NextSector.visible = can_continue
+	if can_continue:
+		%NextSector.text = ("Continue to " if _core_campaign_first_clear else "Open briefing: ") + _core_record_probe_store.catalog.sectors[next].display_name
+	_core_compare_button.visible = _victory_saved and not snapshot.is_empty() and not snapshot.rewards.is_empty()
+	if can_continue and _core_campaign_first_clear:
+		%NextSector.grab_focus()
+	else:
+		(_retry_button if _victory_saved else %SaveRetry).grab_focus()
+
+
+func _open_core_compare() -> void:
+	if not _victory_saved or _core_record_probe_snapshot.rewards.is_empty():
+		return
+	var id: String = _core_record_probe_snapshot.salvage
+	if id.is_empty():
+		id = _core_record_probe_snapshot.rewards[0]
+	var hangar := (load("res://profile/hangar.tscn") as PackedScene).instantiate()
+	hangar.configure_core_recovery_comparison(_core_record_probe_store, sector_id, id)
+	get_tree().change_scene_to_node(hangar)
 
 
 func _victory_title() -> String:
