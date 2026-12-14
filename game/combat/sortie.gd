@@ -333,9 +333,25 @@ class SweepDisc:
 	var position: Vector2
 	var next := 1
 	var damaged := {}
+	var _firing: Dictionary
 
-	func _init(origin: Vector2, forward: Vector2) -> void:
+	func firing() -> Dictionary:
+		return _firing
+
+	func travel_speed() -> float:
+		return _firing.get("speed", 740.0)
+
+	func bounded_ranked_contact() -> bool:
+		return not _firing.is_empty() and _firing.rank > 1 and _firing.path != &"stock"
+
+
+	func _init(origin: Vector2, forward: Vector2, captured_route := PackedVector2Array(), captured: Dictionary = {}) -> void:
 		position = origin
+		_firing = captured.duplicate()
+		_firing.make_read_only()
+		if not captured_route.is_empty():
+			route = captured_route.duplicate()
+			return
 		var right := Vector2(-forward.y, forward.x)
 		for i in 17:
 			var t := i / 16.0
@@ -1552,8 +1568,8 @@ func _advance_anchors(delta: float, previous_parts: Array[Vector2]) -> void:
 
 
 func _advance_discs(delta: float) -> void:
-	var travel := 740.0 * delta
 	for disc in _discs.duplicate():
+		var travel: float = disc.travel_speed() * delta
 		var remaining := travel
 		while remaining > 0.00001:
 			var target: Vector2 = disc.route[disc.next]
@@ -1577,6 +1593,9 @@ func _advance_discs(delta: float) -> void:
 
 func _disc_contact(disc: SweepDisc, start: Vector2, end: Vector2, t0: float, t1: float) -> bool:
 	var boss := _terminal.first_contact(start, end) if _terminal else Vector2(-1, INF)
+	var bounded := disc.bounded_ranked_contact()
+	if bounded and boss.x >= 0 and not field_rect.has_point(start.lerp(end, boss.y)):
+		boss = Vector2(-1, INF)
 	var contacts: Array[Array] = []
 	for enemy in _waves.live_enemies:
 		if enemy.serial in disc.damaged or enemy.visibility < 1.0:
@@ -1585,7 +1604,9 @@ func _disc_contact(disc: SweepDisc, start: Vector2, end: Vector2, t0: float, t1:
 		var b := end - enemy.previous_position.lerp(enemy.position, t1)
 		var fraction := 0.0 if a.length_squared() <= enemy.radius ** 2 else Geometry2D.segment_intersects_circle(a, b, Vector2.ZERO, enemy.radius)
 		if fraction >= 0.0 and fraction < boss.y:
-			contacts.append([fraction, enemy])
+			var actor_at := enemy.previous_position.lerp(enemy.position, lerpf(t0, t1, fraction))
+			if not bounded or (field_rect.has_point(start.lerp(end, fraction)) and field_rect.has_point(actor_at)):
+				contacts.append([fraction, enemy])
 	contacts.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0])
 	for contact in contacts:
 		var enemy := contact[1] as WaveDirector.LiveEnemy
