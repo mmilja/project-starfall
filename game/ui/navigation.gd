@@ -7,6 +7,11 @@ const Preview := preload("res://ui/rail_visual_preview.gd")
 @export var trial_selector := false
 @onready var context := get_node("/root/LaunchContext")
 @export var combat := false
+@export var internal_cohesive_briefing := false
+var _cohesive_loaner := "pulse_cannon"
+var _cohesive_probe_store: Node
+const COHESIVE_BRIEFING := "res://ui/c24_cohesive_briefing.tscn"
+const COHESIVE_SORTIE := "res://combat/c24_cohesive_fixture.tscn"
 @export var internal_practice_briefing := false
 var panel := ColorRect.new()
 var options := VBoxContainer.new()
@@ -356,6 +361,46 @@ func _controls_action(action: StringName) -> StringName:
 	return get_parent().control_action(action) if _core_controls_active() else action
 
 
+func configure_cohesive_probe(store: Node) -> void:
+	if not is_inside_tree() and internal_cohesive_briefing and store != null and not store.is_inside_tree() and store.save_path.begins_with("user://c16-probe/"):
+		_cohesive_probe_store = store
+
+
+func _cohesive_briefing(focus_settings: bool) -> void:
+	_heading("Dead Colony · Core qualification")
+	_display_label(options, "Classic field. Shield pickups are passive. At Tier 1, an unshielded hit ends the sortie. Each retry draws the flanks and loot again; fixed gates stay.")
+	_display_label(options, "Temporary primary loaners. No ownership changes. Rail Capacitor: defeat the marked carrier. Induction Coil: leave the Foundry coil intact and select it.")
+	var choices := OptionButton.new()
+	choices.name = "CorePrimaryLoaner"
+	for id: String in (load("res://combat/sortie.gd") as GDScript).CORE_PILOT_PRIMARIES:
+		choices.add_item(id.capitalize())
+		choices.set_item_metadata(choices.item_count - 1, id)
+		if id == _cohesive_loaner:
+			choices.select(choices.item_count - 1)
+	options.add_child(choices)
+	choices.item_selected.connect(func(index: int): _cohesive_loaner = choices.get_item_metadata(index))
+	var launch := _button("Launch Core pilot", func():
+		var fixture := (load(COHESIVE_SORTIE) as PackedScene).instantiate()
+		fixture.core_cohesive_loaner = _cohesive_loaner
+		if _cohesive_probe_store != null:
+			fixture.configure_core_record_probe(_cohesive_probe_store)
+		get_node("/root/Access").require_fresh_confirm()
+		get_tree().change_scene_to_node(fixture))
+	_button("Optional flight practice", func():
+		context.set_meta(&"c24_practice_return", true)
+		_go("res://ui/c14_practice_briefing.tscn"))
+	var settings := _button("Settings", _settings)
+	_button("Back to title", _go.bind(context.TITLE))
+	(settings if focus_settings else launch).grab_focus()
+
+
+func _leave_practice() -> void:
+	var pilot: bool = bool(context.get_meta(&"c24_practice_return", false))
+	if pilot:
+		context.remove_meta(&"c24_practice_return")
+	_go(COHESIVE_BRIEFING if pilot else context.TITLE)
+
+
 func _practice_briefing(focus_settings: bool) -> void:
 	_heading("Learn to fly · internal")
 	_display_label(options, "Optional. Practise with loaner Pulse Cannon and Missile Burst. No gear, score, or progress carries out of practice.")
@@ -367,9 +412,9 @@ func _practice_briefing(focus_settings: bool) -> void:
 		var seen: Dictionary = context.get_meta(&"core_practice_seen", {})
 		if seen.get("status") != "completed":
 			context.set_meta(&"core_practice_seen", {"version": 1, "status": "skipped"})
-		_go(context.TITLE))
+		_leave_practice())
 	var settings := _button("Settings", _settings)
-	_button("Back", _go.bind(context.TITLE))
+	_button("Back", _leave_practice)
 	(settings if focus_settings else learn).grab_focus()
 
 
@@ -378,6 +423,9 @@ func _menu(focus_settings := false) -> void:
 	settings_open = false
 	if internal_practice_briefing:
 		_practice_briefing(focus_settings)
+		return
+	if internal_cohesive_briefing:
+		_cohesive_briefing(focus_settings)
 		return
 	_heading("Sortie paused" if combat else "Project Starfall")
 	if combat:
@@ -409,6 +457,8 @@ func _menu(focus_settings := false) -> void:
 			_button("Leave trial for Loadout Trials", _go.bind(context.TRIAL_SELECTOR))
 		if sortie.is_core_practice():
 			_button("Back to practice briefing", _go.bind("res://ui/c14_practice_briefing.tscn"))
+		elif sortie.is_core_cohesive_pilot():
+			_button("Back to Core briefing", _go.bind(COHESIVE_BRIEFING))
 		else:
 			_button("Leave sortie for sector select", _go.bind(context.SELECTOR))
 			_button("Leave sortie for title", _go.bind("res://ui/title.tscn"))

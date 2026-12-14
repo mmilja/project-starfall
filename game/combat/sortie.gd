@@ -265,6 +265,10 @@ const ColonyTactics := preload("res://combat/pressure/colony_tactics.gd")
 var _manifest_recovery: ManifestRecovery
 var _manifest_tactics: ColonyTactics
 var _manifest_score: Dictionary = {}
+const CORE_PILOT_PRIMARIES := ["pulse_cannon", "plasma_spreader", "flare_cannon",
+	"warden_plasma_cannon", "threadbeam", "crossline_cannon"]
+@export var core_cohesive_fixture := false
+var core_cohesive_loaner := "pulse_cannon"
 @export var core_manifest_adaptive_fixture := false
 @export var core_manifest_fixture := false
 @export var core_manifest_trial_seed := ""
@@ -678,6 +682,10 @@ func reproduce_internal_attempt(record: Dictionary) -> bool:
 	return true
 
 
+func is_core_cohesive_pilot() -> bool:
+	return core_cohesive_fixture and core_manifest_adaptive_fixture and fixture_results and _waves != null and _waves.budget != null and field_rect == CombatField.CLASSIC and core_manifest_trial_seed.is_empty() and _trial_snapshot.is_empty() and _launch_snapshot.is_empty()
+
+
 func _restart_attempt(reproduced: Dictionary) -> void:
 	if %SaveRetry.visible:
 		return
@@ -758,6 +766,15 @@ func _restart_attempt(reproduced: Dictionary) -> void:
 		gear = _core_record_probe_store.resolved_equipment(_core_record_probe_store.profile)
 		_core_campaign_owned = _core_record_probe_store.profile.owned_modules.duplicate()
 		_core_campaign_first_clear = not CoreCampaign.banked(_core_record_probe_store.profile, sector_id)
+	var cohesive := is_core_cohesive_pilot()
+	if cohesive and _attempt_fittings.is_empty():
+		if core_cohesive_loaner not in CORE_PILOT_PRIMARIES:
+			_wave_label.text = "Unknown Core pilot loaner"
+			set_physics_process(false)
+			_ship.set_physics_process(false)
+			_ship.set_process_input(false)
+			return
+		gear = {"primary": core_cohesive_loaner, "secondary": "missile_burst", "utility": "standard_shield"}
 	gear.make_read_only()
 	_visual_gear = gear
 	_launch_style = _launch_snapshot.style if not _launch_snapshot.is_empty() else store.profile.equipped_style
@@ -772,7 +789,13 @@ func _restart_attempt(reproduced: Dictionary) -> void:
 	_cannon.module_id = gear.primary
 	var varied := core_manifest_adaptive_fixture and _waves.budget != null and core_manifest_trial_seed.is_empty()
 	_cannon.deep_profile_enabled = deep_weapon_pilot and fixture_results and _trial_snapshot.is_empty() and ((sector_id == &"orbital_defense" and encounter.id == &"orbital_defense") or _finale_fixture_enabled() or varied or is_core_practice()) and _cannon.DeepProfiles.supported(gear.primary)
-	run.primary_tier_cap = _cannon.DeepProfiles.MAX_TIER if _cannon.deep_profile_enabled else RunState.MAX_PRIMARY_TIER
+	if cohesive:
+		_cannon.flare_profile_enabled = gear.primary == _cannon.DeepProfiles.Flare.MODULE
+		_cannon.warden_profile_enabled = gear.primary == _cannon.DeepProfiles.Warden.MODULE
+		_cannon.crossline_profile_enabled = gear.primary == _cannon.DeepProfiles.Crossline.MODULE
+		_threadbeam_profile_enabled = gear.primary == ThreadbeamProfile.MODULE
+		_cannon.deep_profile_enabled = not _threadbeam_profile_enabled
+	run.primary_tier_cap = _cannon.DeepProfiles.MAX_TIER if _cannon.deep_profile_enabled or (cohesive and _threadbeam_profile_enabled) else RunState.MAX_PRIMARY_TIER
 	_secondary = gear.secondary
 	run.missile_capacity = 1 if _secondary in ["rail_capacitor", "warden_missile_rack", "interceptor_pod", "sweep_disc"] else RunState.MAX_MISSILE_CHARGES
 	_finale.reset(finale_floor_enabled)
@@ -789,9 +812,9 @@ func _restart_attempt(reproduced: Dictionary) -> void:
 		_core_bindings = null
 	_cannon.fire_action = control_action(PulseCannon.PRIMARY_FIRE)
 	_refresh_fire_mode()
-	if _core_bindings != null and core_attempt_seed_fixture:
+	if _core_bindings != null and (core_attempt_seed_fixture or cohesive):
 		_retry_button.text = "New variation"
-		_retry_button.tooltip_text = "New loot roll. The authored waves stay the same."
+		_retry_button.tooltip_text = "Fresh layout and loot draws; the fixed gates stay." if cohesive else "New loot roll. The authored waves stay the same."
 	var adaptive := core and core_adaptive_pickup_fixture and sector_id == &"orbital_defense" and encounter == SectorCatalog.ORBITAL.encounter and field_rect == CombatField.CLASSIC and run.primary_tier_cap == 10 and AdaptivePickupPilot.supports(encounter)
 	if (adaptive and core_attempt_seed_fixture) or varied:
 		if _attempt_fittings.is_empty():
@@ -1293,7 +1316,7 @@ func _show_victory() -> void:
 	if fixture_results:
 		status = "Fixture recovery"
 	if _manifest_tactics != null:
-		_final_score.text = _manifest_grade() + "\nInternal qualification · not banked"
+		_final_score.text = _manifest_grade() + ("\n" + _core_result_summary() if _core_bindings != null else "") + "\nInternal qualification · not banked"
 		if not names.is_empty():
 			_final_score.text += "\n" + "\n".join(names)
 	elif _core_bindings != null:
@@ -2135,7 +2158,9 @@ func _core_result_summary() -> String:
 		_core_peak, run.primary_tier, _core_absorbed, _core_tier_hits]
 	if not _core_end_cause.is_empty():
 		summary += "\nShip lost: " + _core_end_cause
-	if core_attempt_seed_fixture:
+	if is_core_cohesive_pilot():
+		summary += "\nNew variation draws layout and loot again."
+	elif core_attempt_seed_fixture:
 		summary += "\nNew variation rerolls loot, not waves."
 	return summary
 
