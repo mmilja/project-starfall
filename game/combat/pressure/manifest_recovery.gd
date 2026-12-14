@@ -95,6 +95,15 @@ const EXPERT_HIVE_EXTRA := [
 	[&"expert.hive.required.brood",5,&"x11_required_brood",254,295.0,&""],
 	[&"expert.hive.stagger.signal",6,&"x11_stagger_signal",294,360.0,&""],
 ]
+const EXPERT_HORIZON_PROFILE := "expert_horizon_x12_recovery_v1"
+const EXPERT_HORIZON_ENTRY := 14
+const EXPERT_HORIZON_EXPECTED := 15
+const EXPERT_HORIZON_ANCHORS := [Vector2i(0,1400),Vector2i(39,1430),Vector2i(89,1460),Vector2i(106,1470),Vector2i(174,1500)]
+const EXPERT_HORIZON_EXTRA := [
+	[&"expert.horizon.support.lens",5,&"x12_support_lens",125,216.0,&"exit"],
+	[&"expert.horizon.shift.lens",6,&"x12_shift_lens",160,365.0,&"exit"],
+]
+var _expert_horizon_mirror:=false
 var _expert_hive_mirror:=false
 var _expert_crimson_mirror:=false
 var _expert_colony_mirror:=false
@@ -259,6 +268,37 @@ static func create_hive(candidate: Dictionary, loot_seed: int) -> RefCounted:
 	return pilot
 
 
+static func create_expert_horizon(candidate:Dictionary,loot_seed:int)->RefCounted:
+	var lib:=preload("res://combat/pressure/expert_horizon_library.gd")
+	if not lib.verify(candidate) or candidate.total_q!=174 or candidate.receipts[5].start_q!=106 or candidate.receipts[6].start_q!=149 or candidate.receipts[-1].start_q!=174:return null
+	var opportunities:Array[Dictionary]=[]
+	for row in HORIZON_SLOTS+EXPERT_HORIZON_EXTRA:
+		if row[3]<candidate.receipts[row[1]].start_q or row[3]>=candidate.receipts[row[1]].end_q:return null
+		var wave:WaveDefinition=candidate.encounter.waves[row[1]]
+		if row[5] in [&"clear",&"timed"]:
+			if wave.id!=row[2]:return null
+		elif not wave.spawns.any(func(spawn):return spawn.id==row[2]):return null
+		opportunities.append({"id":row[0],"source":row[2],"branch":&"expert_horizon_fixed","progress_quarters":row[3]})
+	var encounter:CombatEncounter=candidate.encounter
+	if not encounter.waves[0].spawns.is_empty() or encounter.waves[0].curves.size()!=2 or encounter.waves[1].drops.size()!=1 or encounter.waves[1].drops[0].reward_id!=&"weapon" or encounter.waves[1].drops[0].at_seconds!=1.0 or encounter.waves[1].drops[0].position!=Vector2(360,700):return null
+	for i in encounter.waves.size():
+		if encounter.waves[i].clear_reward_id==&"weapon":return null
+		for timed in encounter.waves[i].drops:
+			if i!=1 and timed.reward_id==&"weapon":return null
+		for actor in encounter.waves[i].spawns:
+			if actor.reward_id==&"weapon":return null
+	var profile:=Profile.create(Profile.VERSION,15,EXPERT_HORIZON_ANCHORS,opportunities) as Profile
+	if profile==null:return null
+	var pilot:=new()
+	pilot._slots=HORIZON_SLOTS+EXPERT_HORIZON_EXTRA
+	pilot._terminal_index=7
+	pilot._horizon_timed=true
+	pilot._expert_horizon_mirror=candidate.choice=="right_first"
+	pilot._drop=Drop.new(profile,loot_seed,Drop.BASE)
+	pilot._encounter=encounter
+	return pilot
+
+
 static func create_horizon(candidate: Dictionary, loot_seed: int) -> RefCounted:
 	var lib := preload("res://combat/pressure/horizon_trial_library.gd")
 	if not lib.verify(candidate): return null
@@ -350,7 +390,7 @@ func settle(run: State, pickup_range: PickupRange, current_wave: int, rail: Reso
 		if answer.outcome == Drop.Outcome.DUPLICATE:
 			continue
 		var lane: float = row[4]
-		if (_mirror_packet_three and row[1] == 3) or (_armada_mirror_picket and row[1]==0) or (_expert_colony_mirror and row[1]>=6) or (_expert_crimson_mirror and row[1]>=5) or (_expert_hive_mirror and row[1]>=5): lane = 720.0 - lane
+		if (_mirror_packet_three and row[1] == 3) or (_armada_mirror_picket and row[1]==0) or (_expert_colony_mirror and row[1]>=6) or (_expert_crimson_mirror and row[1]>=5) or (_expert_hive_mirror and row[1]>=5) or (_expert_horizon_mirror and row[1]>=5): lane = 720.0 - lane
 		var position := Vector2(lane, 700.0 if _horizon_timed and row[5] == &"timed" else TOP)
 		if rail != null:
 			position.x = rail.escape_x

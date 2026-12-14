@@ -114,6 +114,7 @@ on:
       - 'tools/x09_expert_colony_stage_smoke.gd'
       - 'tools/x10_expert_crimson_stage_smoke.gd'
       - 'tools/x11_expert_hive_stage_smoke.gd'
+      - 'tools/x12_expert_horizon_stage_smoke.gd'
       - 'tools/n01_bastion_flank_smoke.gd'
       - 'tools/n02_colony_quiet_smoke.gd'
       - 'tools/n03_normal_qualification_smoke.gd'
@@ -1110,6 +1111,16 @@ jobs:
           $code = $LASTEXITCODE
           $log | Write-Output
           if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^X11 Expert Hive stage rows=17 failures=0$')) { throw "X11 Expert Hive stage verification failed" }
+
+      - name: Verify X12 actual expanded Expert Horizon stage and Horizon Warden on Windows
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'x12-expert-horizon-stage'
+          $pilot = (Resolve-Path tools/x12_expert_horizon_stage_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^X12 Expert Horizon stage rows=17 failures=0$')) { throw "X12 Expert Horizon stage verification failed" }
 
       - name: Verify N01 matched Bastion flank comparison on Windows
         shell: pwsh

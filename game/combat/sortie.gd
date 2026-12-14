@@ -751,7 +751,7 @@ func _ready() -> void:
 		if _manifest_tactics != null:
 			_manifest_tactics.defeated(wave, source))
 	_waves.pickup_spawned.connect(func(kind: int, _at: Vector2):
-		if _horizon_qualification and _manifest_recovery != null and kind == RunState.Pickup.WEAPON:
+		if _manifest_recovery != null and kind == RunState.Pickup.WEAPON:
 			_manifest_recovery.timed_weapon(_waves.wave_index))
 	_waves.authored_enemy_exited.connect(func(wave: int, source: StringName, _position: Vector2) -> void:
 		if _manifest_recovery != null:
