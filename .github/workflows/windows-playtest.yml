@@ -74,6 +74,7 @@ on:
       - 'tools/c17_core_compatibility_smoke.gd'
       - 'tools/c18_campaign_handoff_smoke.gd'
       - 'tools/c19_static_pressure_smoke.gd'
+      - 'tools/c20_manifest_planner_smoke.gd'
       - 'tools/ambush_smoke.gd'
       - 'tools/l01_objective_smoke.gd'
       - 'tools/l02_handoff_smoke.gd'
@@ -560,6 +561,16 @@ jobs:
           $code = $LASTEXITCODE
           $log | Write-Output
           if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:')) { throw "C19 source-priced quarter pressure and geometry failed" }
+
+      - name: Verify C20 deterministic exact manifest planner on Windows
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'c20-profile'
+          $pilot = (Resolve-Path tools/c20_manifest_planner_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:')) { throw "C20 deterministic exact manifest planner failed" }
 
       - name: Compare live Orbital protected-tier pilot and capture warning
         shell: pwsh
