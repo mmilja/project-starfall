@@ -11,6 +11,9 @@ const Drop = preload("res://combat/encounters/timed_drop.gd")
 const Clear = preload("res://combat/encounters/wave_clear.gd")
 const RunState = preload("res://combat/run_state.gd")
 const BeltThreats := preload("res://combat/encounters/belt_threats.gd")
+const BudgetRun := preload("res://combat/pressure/budget_run.gd")
+var budget: BudgetRun
+var _safe_boundary: Callable
 var belt := BeltThreats.new()
 
 signal linked_fired(id: StringName, at: Vector2, time: float)
@@ -214,6 +217,14 @@ func _init(encounter: Encounter, field: Rect2 = CombatField.CLASSIC) -> void:
 			return a.at_seconds < b.at_seconds or (a.at_seconds == b.at_seconds and a.reward_id < b.reward_id))
 
 
+func bind_internal_budget(receipts: Array[Dictionary], total: int, safe_boundary: Callable) -> void:
+	if not validation_errors.is_empty() or _encounter.id != &"c21_internal_manifest" or receipts.size() != _encounter.waves.size() or not safe_boundary.is_valid():
+		validation_errors.append("C21 budget requires a validated internal manifest")
+		return
+	budget = BudgetRun.new(receipts, total)
+	_safe_boundary = safe_boundary
+
+
 func reset() -> void:
 	if not validation_errors.is_empty():
 		return
@@ -225,6 +236,8 @@ func reset() -> void:
 	_time = 0.0
 	_next_serial = 0
 	_next_drop = 0
+	if budget != null:
+		budget.reset()
 	_begin_wave()
 	wave_changed.emit(wave_index, _encounter.waves.size())
 
@@ -481,6 +494,11 @@ func resolve_clear(terminal_destroyed := false) -> void:
 
 	if _pending_authored_hazard():
 		return
+	if budget != null:
+		if not terminal_destroyed and not _safe_boundary.call():
+			return
+		if not budget.settle(wave_index, terminal_destroyed):
+			return
 	# A cleared wave never carries disengaging actors into the next wave.
 	# Already committed linked bolts are independent of these actors.
 	live_enemies.clear()
@@ -535,6 +553,9 @@ func visible_clear_hint() -> Dictionary:
 
 func _begin_wave() -> void:
 	var wave := _encounter.waves[wave_index]
+	if budget != null and not budget.commit(wave_index, wave.id):
+		validation_errors.append("C21 packet commit disagrees with settled budget")
+		return
 	activations.clear()
 	for spawn in wave.spawns:
 		if spawn.controlled_attack_id.is_empty():

@@ -258,6 +258,8 @@ var _field_camera: Camera2D
 @export var fixture_results := false
 const AdaptivePickupPilot := preload("res://combat/orbital_recovery_pilot.gd")
 var _adaptive_pickup: AdaptivePickupPilot
+const ManifestEncounter := preload("res://combat/pressure/manifest_encounter.gd")
+@export var core_manifest_fixture := false
 @export var core_survival_fixture := false
 @export var core_adaptive_pickup_fixture := false
 @export var core_attempt_seed_fixture := false
@@ -431,6 +433,9 @@ var _contact_indicator := ContactIndicator.new()
 
 
 func _ready() -> void:
+	var manifest_control := core_manifest_fixture and core_survival_fixture and fixture_results and _trial_snapshot.is_empty() and _launch_snapshot.is_empty() and encounter == SectorCatalog.DEAD_COLONY.encounter and field_rect == CombatField.CLASSIC
+	if manifest_control:
+		sector_id = SectorCatalog.DEAD_COLONY.id
 	_frame_field()
 	_module_audio.bus = &"Effects"
 	_module_audio.volume_db = -8
@@ -474,7 +479,17 @@ func _ready() -> void:
 		_scenery_base[node] = node.modulate
 	apply_ui_scale()
 	$Music.play()
+	var manifest: Dictionary = {}
+	if manifest_control:
+		manifest = ManifestEncounter.authored_colony()
+		if manifest.ok:
+			encounter = manifest.encounter
 	_waves = WaveDirector.new(encounter, field_rect)
+	if not manifest.is_empty():
+		if manifest.ok:
+			_waves.bind_internal_budget(manifest.receipts, manifest.total_q, _manifest_safe_boundary)
+		else:
+			_waves.validation_errors.append(manifest.reason)
 	_waves.objective_fact.connect(_record_objective)
 	_waves.curve_launched.connect(_launch_curve)
 	_range = WeaponRange.new(run, _waves)
@@ -1662,12 +1677,16 @@ func _show_lives(remaining: int) -> void:
 	_lives_label.text = "Lives %d / %d" % [remaining, RunState.STARTING_LIVES]
 
 
+func _manifest_safe_boundary() -> bool:
+	return _bolts.is_empty()
+
+
 func _show_wave(index: int, total: int) -> void:
-	if not fixture_hazards:
+	if not fixture_hazards and _waves.budget == null:
 		_bolts.assign(_bolts.filter(func(bolt: HostileBolt) -> bool: return bolt.linked_at >= 0.0))
 	if _waves.terminal_scene() != null:
 		$Warning.play()
-		_wave_label.text = "Wave %d / %d   Warning: %s inbound" % [index + 1, total, String(encounter.waves[index].id).capitalize()]
+		_wave_label.text = "Wave %d / %d   Warning: %s inbound" % [index + 1, total, String(encounter.waves[index].id).trim_prefix("p%02d_" % index).capitalize()]
 	elif fixture_results and encounter.id == &"final_armada" and index == total:
 		$Warning.play()
 		_wave_label.text = "Warning: flagship inbound"
@@ -1942,6 +1961,8 @@ func _show_shield_feedback() -> void:
 
 
 func _show_defeat() -> void:
+	if _waves.budget != null:
+		_waves.budget.stop()
 	if not _trial_snapshot.is_empty():
 		_trial_finished = true
 		_show_trial_result()

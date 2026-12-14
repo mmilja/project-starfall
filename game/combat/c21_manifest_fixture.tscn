@@ -1,0 +1,9 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="PackedScene" path="res://combat/c02_passive_shield_fixture.tscn" id="1_core"]
+[ext_resource type="Resource" path="res://combat/encounters/dead_colony.tres" id="2_colony"]
+
+[node name="ManifestFixture" instance=ExtResource("1_core")]
+core_manifest_fixture = true
+encounter = ExtResource("2_colony")
+internal_route_label = "C21 authored budget control"
