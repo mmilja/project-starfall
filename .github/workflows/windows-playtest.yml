@@ -742,6 +742,17 @@ jobs:
           $log | Write-Output
           if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String 'Hardening actual paced Normal campaign stages=6 failures=0')) { throw "Actual hardened campaign regression" }
 
+      - name: Verify AH09 isolated hardened private human playtest
+        shell: pwsh
+        run: |
+          & ./tools/start_private_playtest.ps1 -Godot $env:GODOT_EDITOR -Session ci-ah09 -VerifyLaunchOnly
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'ah09-entry-profile'
+          $pilot = (Resolve-Path tools/hardening_private_playtest_entry_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:') -or -not ($log | Select-String 'AH09 private manual entry actual Normal witness and two mode offers failures=0')) { throw "AH09 private playtest entry regression" }
+
       - name: Verify C21 guarded live WaveDirector debit and settlement on Windows
         shell: pwsh
         run: |
