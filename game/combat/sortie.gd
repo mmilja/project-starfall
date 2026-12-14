@@ -436,6 +436,7 @@ func configure_utility_comparison(module: String, path: String, primary := "", s
 
 const CoreCampaign := preload("res://profile/campaign_route_contract.gd")
 const NormalCampaign := preload("res://profile/normal_campaign_session.gd")
+const CoreFit := preload("res://profile/core_fit_contract.gd")
 var _normal_campaign: NormalCampaign
 var _normal_attempt := {}
 var _normal_transition := false
@@ -447,12 +448,16 @@ var _core_campaign_first_clear := false
 var _core_compare_button: Button
 
 
-func configure_core_campaign_sortie(store: Node, target: String, opportunities: Dictionary, session: NormalCampaign = null) -> bool:
+func configure_core_campaign_sortie(store: Node, target: String, opportunities: Dictionary, session: NormalCampaign = null, fit: Dictionary = {}) -> bool:
 	configure_core_record_probe(store)
 	if _core_record_probe_store != store or store == null or sector_id not in CoreCampaign.CHAIN:
 		return false
+	if not fit.is_empty():
+		if session == null or not session.is_fit_qualification() or not CoreFit.verify(store, sector_id, fit) or scene_file_path != CoreFit.SCENES[fit.gear.secondary] or not has_method("_specialization_module") or call("_specialization_module") != fit.gear.secondary:
+			return false
+		set("comparison_path", CoreFit.secondary_enum(fit.secondary_path))
 	if session != null:
-		if field_rect != CombatField.CLASSIC or encounter != store.catalog.sectors[sector_id].encounter or not _launch_snapshot.is_empty() or not _trial_snapshot.is_empty() or not session.bind_sortie(store, sector_id, self):
+		if field_rect != CombatField.CLASSIC or encounter != store.catalog.sectors[sector_id].encounter or not _launch_snapshot.is_empty() or not _trial_snapshot.is_empty() or not session.bind_sortie(store, sector_id, self, fit):
 			return false
 		_normal_campaign = session
 		core_control_hud_fixture = true
@@ -465,6 +470,10 @@ func configure_core_campaign_sortie(store: Node, target: String, opportunities: 
 
 func normal_campaign_attempt() -> Dictionary:
 	return _normal_attempt
+
+
+func selected_core_fit() -> Dictionary:
+	return _normal_attempt.get("entry", {}).get("fitting", {})
 
 
 func leave_normal_campaign() -> bool:
@@ -888,6 +897,7 @@ func _restart_attempt(reproduced: Dictionary) -> void:
 		_core_campaign_owned = _core_record_probe_store.profile.owned_modules.duplicate() if _normal_attempt.is_empty() else _normal_attempt.entry.owned.duplicate()
 		_core_campaign_first_clear = not CoreCampaign.banked(_core_record_probe_store.profile, sector_id)
 	var cohesive := is_core_cohesive_pilot()
+	var selected_fit := selected_core_fit()
 	if cohesive and _attempt_fittings.is_empty():
 		if core_cohesive_loaner not in CORE_PILOT_PRIMARIES:
 			_wave_label.text = "Unknown Core pilot loaner"
@@ -919,7 +929,7 @@ func _restart_attempt(reproduced: Dictionary) -> void:
 	_cannon.module_id = gear.primary
 	var varied := core_manifest_adaptive_fixture and _waves.budget != null and core_manifest_trial_seed.is_empty()
 	_cannon.deep_profile_enabled = deep_weapon_pilot and fixture_results and _trial_snapshot.is_empty() and ((sector_id == &"orbital_defense" and encounter.id == &"orbital_defense") or _finale_fixture_enabled() or varied or is_core_practice()) and _cannon.DeepProfiles.supported(gear.primary)
-	if cohesive:
+	if cohesive or not selected_fit.is_empty():
 		_cannon.flare_profile_enabled = gear.primary == _cannon.DeepProfiles.Flare.MODULE
 		_cannon.warden_profile_enabled = gear.primary == _cannon.DeepProfiles.Warden.MODULE
 		_cannon.crossline_profile_enabled = gear.primary == _cannon.DeepProfiles.Crossline.MODULE
@@ -930,7 +940,7 @@ func _restart_attempt(reproduced: Dictionary) -> void:
 		_cannon.warden_profile_enabled = gear.primary == _cannon.DeepProfiles.Warden.MODULE
 		_cannon.crossline_profile_enabled = gear.primary == _cannon.DeepProfiles.Crossline.MODULE
 		_cannon.deep_profile_enabled = _cannon.deep_profile_enabled or _cannon.flare_profile_enabled or _cannon.warden_profile_enabled or _cannon.crossline_profile_enabled
-	run.primary_tier_cap = _cannon.DeepProfiles.MAX_TIER if _cannon.deep_profile_enabled or (cohesive and _threadbeam_profile_enabled) else RunState.MAX_PRIMARY_TIER
+	run.primary_tier_cap = _cannon.DeepProfiles.MAX_TIER if _cannon.deep_profile_enabled or ((cohesive or not selected_fit.is_empty()) and _threadbeam_profile_enabled) else RunState.MAX_PRIMARY_TIER
 	_secondary = gear.secondary
 	run.missile_capacity = 1 if _secondary in ["rail_capacitor", "warden_missile_rack", "interceptor_pod", "sweep_disc"] else RunState.MAX_MISSILE_CHARGES
 	if not _normal_attempt.is_empty():
@@ -942,9 +952,14 @@ func _restart_attempt(reproduced: Dictionary) -> void:
 	var shield_cap: int = 3 if _core_thread_probe else core_passive_shield_cap
 	if not _normal_attempt.is_empty():
 		shield_cap = _normal_attempt.entry.recovery.shield_cap
-	run.configure_rules(RunState.Rules.CORE_V1 if core else RunState.Rules.LEGACY, core_terminal_tie, shield_cap, core_contact_grace)
+	var historical_reserve := core and not _core_campaign_handoff and not cohesive and selected_fit.is_empty() and _utility_comparison_module == UtilityProgression.SHIELD and _utility_comparison_path == "A"
+	run.configure_rules(RunState.Rules.CORE_V1 if core else RunState.Rules.LEGACY, core_terminal_tie, shield_cap, core_contact_grace, historical_reserve)
 	_lives_label.visible = not core
-	var utility_enabled := _utility.configure(_utility_comparison_module if core and not _core_campaign_handoff and not cohesive and gear.utility == _utility_comparison_module else "", _utility_comparison_path)
+	var utility_enabled := false
+	if core and not selected_fit.is_empty():
+		utility_enabled = _utility.configure(gear.utility if selected_fit.utility_path != "Stock" else "", selected_fit.utility_path)
+	else:
+		utility_enabled = _utility.configure(_utility_comparison_module if core and not _core_campaign_handoff and not cohesive and gear.utility == _utility_comparison_module else "", _utility_comparison_path)
 	_range.utility_pickup_candidate = _utility if utility_enabled else null
 	_range.utility_playfield = field_rect
 	_ship.straight_movement_modifier = Callable()
@@ -2070,7 +2085,7 @@ func _finale_earning_enabled() -> bool:
 
 func _settle_tier_progression() -> void:
 	if _utility.settle(run):
-		if _utility.reserves_empty_shield_slot():
+		if _utility.reserves_empty_shield_slot() and selected_core_fit().is_empty():
 			run.enable_internal_shield_reserve()
 		_show_loadout()
 	var summary := run.settle_protected_floor()

@@ -30,14 +30,17 @@ func _ready() -> void:
 func _restart_attempt(reproduced: Dictionary) -> void:
 	if %SaveRetry.visible:
 		return
+	var held_before := _physical_secondary_held() or _secondary_held
 	_ledger = null
 	_burst_sequence = 0
 	super._restart_attempt(reproduced)
-	_require_secondary_release = _physical_secondary_held()
+	_require_secondary_release = held_before or _physical_secondary_held()
 	if not fixture_results or not run.uses_core_rules() or _secondary != _specialization_module() or not _launch_snapshot.is_empty() or not _trial_snapshot.is_empty():
 		return
 	var candidate := Ledger.new()
-	if candidate.configure(comparison_path, MARKS, internal_attempt_seed()):
+	var fit := selected_core_fit()
+	var selected := comparison_path if fit.is_empty() else CoreFit.secondary_enum(fit.secondary_path)
+	if candidate.configure(selected, MARKS, internal_attempt_seed()):
 		_ledger = candidate
 		_show_loadout()
 
@@ -68,9 +71,10 @@ func _notification(what: int) -> void:
 
 
 func _physical_secondary_held() -> bool:
-	if Input.is_action_pressed(SECONDARY_FIRE):
+	var action := control_action(SECONDARY_FIRE)
+	if Input.is_action_pressed(action):
 		return true
-	for event in InputMap.action_get_events(SECONDARY_FIRE):
+	for event in InputMap.action_get_events(action):
 		if event is InputEventKey:
 			if event.physical_keycode != 0 and Input.is_physical_key_pressed(event.physical_keycode):
 				return true
@@ -82,10 +86,11 @@ func _physical_secondary_held() -> bool:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if _ledger != null and event.is_action(SECONDARY_FIRE):
-		if event.is_action_released(SECONDARY_FIRE) and not _physical_secondary_held():
+	var action := control_action(SECONDARY_FIRE)
+	if _ledger != null and event.is_action(action):
+		if event.is_action_released(action) and not _physical_secondary_held():
 			_require_secondary_release = false
-		elif event.is_action_pressed(SECONDARY_FIRE, true) and (event.is_echo() or _require_secondary_release or get_tree().paused):
+		elif event.is_action_pressed(action, true) and (event.is_echo() or _require_secondary_release or get_tree().paused):
 			return
 	super._unhandled_input(event)
 

@@ -1,0 +1,109 @@
+extends RefCounted
+
+## E17r private selected-fit admission. Meaningful, previously exercised
+## component behaviors are candidates; this is not Cartesian balance proof.
+const Catalog := preload("res://profile/sector_catalog.gd")
+const Modules := preload("res://profile/module_catalog.gd")
+const Utility := preload("res://combat/utility_progression.gd")
+const Ledger := preload("res://combat/secondary_specialization.gd")
+const VERSION := 1
+const ROUTE := Catalog.ORBITAL.id
+const PATHS := ["Stock", "A", "B"]
+const SCENES := {
+	"missile_burst": "res://combat/e01_missile_specialization_fixture.tscn",
+	"sweep_disc": "res://combat/e02_sweep_specialization_fixture.tscn",
+	"warden_missile_rack": "res://combat/e03_rack_specialization_fixture.tscn",
+	"relay_pod": "res://combat/e04_relay_specialization_fixture.tscn",
+	"rail_capacitor": "res://combat/e05_rail_specialization_fixture.tscn",
+	"interceptor_pod": "res://combat/e06_interceptor_specialization_fixture.tscn",
+	"signal_dart": "res://combat/e07_signal_specialization_fixture.tscn",
+	"anchor_shot": "res://combat/e08_anchor_specialization_fixture.tscn"}
+const SECONDARY_LABELS := {
+	"missile_burst": ["Precision fan", "Coverage fan"], "sweep_disc": ["Close arc", "Coverage return"],
+	"warden_missile_rack": ["Fast narrow lock", "Patient guidance"], "relay_pod": ["Quick near pulse", "Delayed forward cover"],
+	"rail_capacitor": ["Rapid line", "Deliberate alignment"], "interceptor_pod": ["Reach zone", "Wide cone"],
+	"signal_dart": ["Snap mark", "Patient mark"], "anchor_shot": ["Close reaction line", "Planned interception"]}
+const UTILITY_PATHS := {
+	Utility.RIG: ["Stock", "A", "B"], Utility.ENGINE: ["Stock", "A", "B"],
+	Utility.Focus.ID: ["A", "B"], Utility.Vector.ID: ["A", "B"], Utility.SHIELD: ["B"],
+	Utility.Induction.ID: ["A", "B"], Utility.FLUX: ["A", "B"], Utility.SUPPLY: ["A", "B"]}
+const UTILITY_LABELS := {
+	Utility.RIG: ["Weapon pickup reach", "Other pickup reach"], Utility.ENGINE: ["Steering precision", "Transit vs firing"],
+	Utility.Focus.ID: ["Narrow pattern", "Wide pattern"], Utility.Vector.ID: ["With motion", "Counter motion"],
+	Utility.SHIELD: ["Unavailable: fourth slot", "Shield retrieval (cap 3)"], Utility.Induction.ID: ["Fast short travel", "Slow extended travel"],
+	Utility.FLUX: ["Slower weapon item", "Faster weapon item"], Utility.SUPPLY: ["Slower ammo item", "Faster ammo item + reach"]}
+
+
+static func current_draft(store: Node) -> Dictionary:
+	return {"gear": store.profile.equipment.duplicate(true), "style": store.profile.equipped_style,
+		"choices": store.available_appearance(store.profile, store.profile.equipped_style, store.profile.appearance_choices),
+		"secondary_path": "Stock", "utility_path": "Stock"}
+
+
+static func preset_draft(store: Node, index: int) -> Dictionary:
+	if index < 0 or index >= store.profile.preset_slots.size() or store.profile.preset_slots[index] == null:
+		return {}
+	var preset: Dictionary = store.profile.preset_slots[index]
+	# Intentionally raw: do not call the Legacy preset's starter-substitution
+	# resolution. A stale/locked ID remains visible and explicitly unavailable.
+	return {"gear": preset.gear.duplicate(true), "style": preset.style, "choices": preset.choices.duplicate(true),
+		"secondary_path": "Stock", "utility_path": "Stock"}
+
+
+static func inspect(store: Node, route: String, draft: Dictionary) -> Dictionary:
+	if not is_instance_valid(store) or store.is_inside_tree() or not store.save_path.begins_with("user://c16-probe/"):
+		return _deny("Only the isolated internal fitting store is supported")
+	if route != ROUTE:
+		return _deny("This authored rank-proof library is only qualified for Orbital Defense")
+	if draft.size() != 5 or draft.get("gear") is not Dictionary or draft.gear.size() != Modules.SLOT_MODULES.size() or draft.get("choices") is not Dictionary:
+		return _deny("Select all three owned equipment IDs and appearance")
+	for slot in Modules.SLOT_MODULES:
+		var id: Variant = draft.gear.get(slot)
+		if id is not String or id not in Modules.SLOT_MODULES[slot] or id not in store.profile.owned_modules:
+			return _deny("Unavailable or unowned %s: %s. Select explicitly." % [slot, str(id)])
+	if draft.get("style") is not String or draft.style not in store.profile.owned_styles or store.available_appearance(store.profile, draft.style, draft.choices) != draft.choices:
+		return _deny("Unavailable saved appearance. Select a current compatible fit.")
+	var gear: Dictionary = draft.gear
+	var secondary_path: Variant = draft.get("secondary_path")
+	var utility_path: Variant = draft.get("utility_path")
+	if secondary_path not in PATHS or not SCENES.has(gear.secondary):
+		return _deny("Select an admitted secondary path")
+	if not UTILITY_PATHS.has(gear.utility) or utility_path not in UTILITY_PATHS[gear.utility]:
+		if gear.utility == Utility.SHIELD and utility_path == "A":
+			return _deny("Shield Carrier A opens a fourth slot; rejected. Retrieval B retains the cap of three.")
+		return _deny("This utility has no admitted Core role for that path. Select its candidate A/B or a compatible stock utility.")
+	if gear.utility == Utility.Focus.ID and not Utility.Focus.supports(gear.primary):
+		return _deny("Focus Lens cannot alter Threadbeam's actual ray")
+	if gear.utility == Utility.Vector.ID and not Utility.Vector.supports(gear.primary):
+		return _deny("Vector Lens cannot steer Threadbeam's actual ray")
+	if gear.utility == Utility.Induction.ID and (secondary_path != "Stock" or not Utility.Induction.supports(gear.secondary)):
+		return _deny("Induction admits only stock Burst, Rack, Rail or Signal Dart, never their ranked streams")
+	var frozen: Dictionary = draft.duplicate(true)
+	frozen.gear.make_read_only()
+	frozen.choices.make_read_only()
+	frozen["version"] = VERSION
+	frozen["route"] = route
+	frozen["status"] = "guarded_orbital_candidate"
+	frozen.make_read_only()
+	return {"ok": true, "fit": frozen, "reason": "Internal candidate; no public balance or universal pair approval"}
+
+
+static func verify(store: Node, route: String, fit: Dictionary) -> bool:
+	if not fit.is_read_only() or fit.size() != 8 or fit.get("gear") is not Dictionary or not fit.gear.is_read_only() or fit.get("choices") is not Dictionary or not fit.choices.is_read_only() or fit.get("version") != VERSION or fit.get("route") != route or fit.get("status") != "guarded_orbital_candidate":
+		return false
+	var draft := fit.duplicate()
+	for key in ["version", "route", "status"]: draft.erase(key)
+	var actual := inspect(store, route, draft)
+	return actual.ok and actual.fit == fit
+
+
+static func scene_for(fit: Dictionary) -> PackedScene:
+	return load(SCENES[fit.gear.secondary]) as PackedScene if SCENES.has(fit.get("gear", {}).get("secondary", "")) else null
+
+
+static func secondary_enum(path: String) -> Ledger.Path:
+	return Ledger.Path.A if path == "A" else (Ledger.Path.B if path == "B" else Ledger.Path.STOCK)
+
+
+static func _deny(reason: String) -> Dictionary:
+	return {"ok": false, "reason": reason}

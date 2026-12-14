@@ -32,11 +32,18 @@ var display_effective: Label
 
 const CoreCampaign := preload("res://profile/campaign_route_contract.gd")
 const NormalCampaign := preload("res://profile/normal_campaign_session.gd")
+const CoreFit := preload("res://profile/core_fit_contract.gd")
 var _normal_title_store: Node
 var _normal_campaign: NormalCampaign
 var _core_campaign_store: Node
 var _core_campaign_route := ""
 var _core_campaign_target := ""
+var _fit_draft := {}
+var _fit_source := -1
+var _fit_secondary_path: OptionButton
+var _fit_utility_path: OptionButton
+var _fit_status: Label
+var _fit_launch: Button
 
 
 ## Explicit off-tree fixture injection; no title navigation enables this.
@@ -60,6 +67,10 @@ func _normal_title() -> void:
 		var session := NormalCampaign.from_title(store, NormalCampaign.CHAIN[0], true)
 		if session != null:
 			CoreCampaign.open_briefing(get_tree(), store, NormalCampaign.CHAIN[0], session))
+	_button("Orbital equipment qualification", func():
+		var session := NormalCampaign.from_title(store, CoreFit.ROUTE, false, true)
+		if session != null:
+			CoreCampaign.open_briefing(get_tree(), store, CoreFit.ROUTE, session))
 	for route: String in NormalCampaign.CHAIN:
 		var entry: Dictionary = store.catalog.sectors[route]
 		var standalone := _button("Standalone " + entry.display_name, func():
@@ -289,6 +300,9 @@ func _sector_menu() -> void:
 
 
 func _core_campaign_briefing() -> void:
+	if _normal_campaign != null and _normal_campaign.is_fit_qualification():
+		_normal_fit_briefing()
+		return
 	_clear()
 	var store := _core_campaign_store
 	var route := _core_campaign_route
@@ -342,6 +356,107 @@ func _core_campaign_briefing() -> void:
 	var back := _button("Back to title", _go.bind(context.TITLE))
 	get_node("/root/Access").require_fresh_confirm()
 	(launch if available else back).grab_focus()
+
+
+func _normal_fit_briefing() -> void:
+	_clear()
+	var store := _core_campaign_store
+	_heading("Orbital · selected Core fitting qualification")
+	message.text = "Use owned equipment or a saved preset. Select each path explicitly. The current authored proof library is Orbital only; no public mode or automatic fit substitution."
+	message.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	options.add_child(message)
+	if _fit_draft.is_empty():
+		_fit_draft = CoreFit.current_draft(store)
+	var source := OptionButton.new()
+	source.name = "FitSource"
+	source.add_item("Current equipped gear")
+	source.set_item_metadata(0, -1)
+	for index in store.profile.preset_slots.size():
+		var preset: Variant = store.profile.preset_slots[index]
+		if preset == null: continue
+		source.add_item("Preset: " + preset.name)
+		source.set_item_metadata(source.item_count - 1, index)
+		if index == _fit_source: source.select(source.item_count - 1)
+	options.add_child(source)
+	source.item_selected.connect(func(index: int):
+		_fit_source = source.get_item_metadata(index)
+		_fit_draft = CoreFit.current_draft(store) if _fit_source < 0 else CoreFit.preset_draft(store, _fit_source)
+		_normal_fit_briefing.call_deferred())
+	for key: String in ["primary", "secondary", "utility"]:
+		var slot := key
+		_heading(slot.capitalize())
+		var picker := OptionButton.new()
+		picker.name = "Fit" + slot.capitalize()
+		for id in CoreFit.Modules.SLOT_MODULES[slot]:
+			if id not in store.profile.owned_modules: continue
+			picker.add_item(String(id).capitalize())
+			picker.set_item_metadata(picker.item_count - 1, id)
+			if id == _fit_draft.gear[slot]: picker.select(picker.item_count - 1)
+		var current: String = _fit_draft.gear[slot]
+		if current not in CoreFit.Modules.SLOT_MODULES[slot] or current not in store.profile.owned_modules:
+			picker.add_item(current.capitalize() + " (unavailable)")
+			picker.set_item_metadata(picker.item_count - 1, current)
+			picker.select(picker.item_count - 1)
+		options.add_child(picker)
+		picker.item_selected.connect(func(index: int):
+			_fit_draft.gear[slot] = picker.get_item_metadata(index)
+			_refresh_fit())
+	_heading("Secondary path")
+	_fit_secondary_path = OptionButton.new()
+	_fit_secondary_path.name = "FitSecondaryPath"
+	options.add_child(_fit_secondary_path)
+	_heading("Utility path")
+	_fit_utility_path = OptionButton.new()
+	_fit_utility_path.name = "FitUtilityPath"
+	options.add_child(_fit_utility_path)
+	for path in CoreFit.PATHS:
+		for picker in [_fit_secondary_path, _fit_utility_path]:
+			picker.add_item(path)
+			picker.set_item_metadata(picker.item_count - 1, path)
+	_fit_secondary_path.select(CoreFit.PATHS.find(_fit_draft.secondary_path))
+	_fit_utility_path.select(CoreFit.PATHS.find(_fit_draft.utility_path))
+	_fit_secondary_path.item_selected.connect(func(index: int):
+		_fit_draft.secondary_path = _fit_secondary_path.get_item_metadata(index)
+		_refresh_fit())
+	_fit_utility_path.item_selected.connect(func(index: int):
+		_fit_draft.utility_path = _fit_utility_path.get_item_metadata(index)
+		_refresh_fit())
+	_fit_status = Label.new()
+	_fit_status.name = "FitStatus"
+	_fit_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	options.add_child(_fit_status)
+	_fit_launch = _button("Launch selected fit", func():
+		if not _normal_campaign.can_brief(store, _core_campaign_route): return
+		var selected := CoreFit.inspect(store, _core_campaign_route, _fit_draft)
+		if not selected.ok:
+			_refresh_fit()
+			return
+		var packed := CoreFit.scene_for(selected.fit)
+		if packed == null: return
+		var fixture := packed.instantiate()
+		fixture.sector_id = _core_campaign_route
+		fixture.encounter = store.catalog.sectors[_core_campaign_route].encounter
+		fixture.internal_route_label = "Orbital · selected Core fitting qualification"
+		if not fixture.configure_core_campaign_sortie(store, "", {}, _normal_campaign, selected.fit):
+			fixture.free()
+			return
+		get_tree().change_scene_to_node(fixture))
+	_button("Back to title", _go.bind(context.TITLE))
+	_refresh_fit()
+	get_node("/root/Access").require_fresh_confirm()
+	source.grab_focus()
+
+
+func _refresh_fit() -> void:
+	if not is_instance_valid(_fit_status) or not is_instance_valid(_fit_launch): return
+	var secondary_labels: Array = CoreFit.SECONDARY_LABELS.get(_fit_draft.gear.secondary, ["Unavailable", "Unavailable"])
+	var utility_labels: Array = CoreFit.UTILITY_LABELS.get(_fit_draft.gear.utility, ["Unavailable", "Unavailable"])
+	for i in [1, 2]:
+		_fit_secondary_path.set_item_text(i, CoreFit.PATHS[i] + " · " + secondary_labels[i - 1])
+		_fit_utility_path.set_item_text(i, CoreFit.PATHS[i] + " · " + utility_labels[i - 1])
+	var selected := CoreFit.inspect(_core_campaign_store, _core_campaign_route, _fit_draft)
+	_fit_status.text = selected.reason + "\nAppearance: " + String(_fit_draft.style).capitalize()
+	_fit_launch.disabled = not selected.ok or not _normal_campaign.can_brief(_core_campaign_store, _core_campaign_route)
 
 
 func _trial_menu() -> void:

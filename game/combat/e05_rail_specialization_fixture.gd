@@ -22,7 +22,7 @@ func _restart_attempt(reproduced: Dictionary) -> void:
 	super._restart_attempt(reproduced)
 
 func _unhandled_input(event: InputEvent) -> void:
-	if _pending_rail != null and event.is_action_pressed(SECONDARY_FIRE, true):
+	if _pending_rail != null and event.is_action_pressed(control_action(SECONDARY_FIRE), true):
 		_require_secondary_release = true
 		_secondary_held = true
 		return
