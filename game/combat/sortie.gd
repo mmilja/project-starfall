@@ -448,6 +448,8 @@ var _intercept_requested := false
 var _intercept_until := 0.0
 var _cone_origin := Vector2.ZERO
 var _cone_angle := 0.0
+var _cone_reach := INTERCEPT_RANGE
+var _cone_half_angle := INTERCEPT_HALF_ANGLE
 var _beam_visible := false
 var _beam_start := Vector2.ZERO
 var _beam_end := Vector2.ZERO
@@ -1270,9 +1272,19 @@ func _threadbeam_boss_contact(start: Vector2, end: Vector2, forward: Vector2, ai
 
 
 func _intercept(origin: Vector2, forward: Vector2) -> void:
+	_resolve_intercept(origin, forward, INTERCEPT_RANGE, INTERCEPT_HALF_ANGLE)
+
+
+## The paid activation selects only this step's bolts. The visual preview
+## persists; neither this function nor the cue establishes an ongoing shield.
+func _resolve_intercept(origin: Vector2, forward: Vector2, reach: float, half_angle: float,
+		eligible := Callable()) -> Array[int]:
 	_cone_origin = origin
 	_cone_angle = forward.angle()
+	_cone_reach = reach
+	_cone_half_angle = half_angle
 	_intercept_until = run.elapsed_time + 0.18
+	var removed: Array[int] = []
 	_pulse_fitting("Secondary")
 	$Launch.play()
 	# Iteration order is launch order, retained on equal distances.
@@ -1282,13 +1294,15 @@ func _intercept(origin: Vector2, forward: Vector2) -> void:
 		for bolt in _bolts:
 			var offset := bolt.position - origin
 			var distance := offset.length_squared()
-			if bolt.shieldable and distance <= INTERCEPT_RANGE ** 2 and distance < best:
-				if absf(forward.angle_to(offset)) <= INTERCEPT_HALF_ANGLE + 0.000001:
+			if bolt.shieldable and distance <= reach ** 2 and distance < best:
+				if absf(forward.angle_to(offset)) <= half_angle + 0.000001 and (not eligible.is_valid() or eligible.call(bolt)):
 					best = distance
 					nearest = bolt
 		if nearest == null:
 			break
+		removed.append(nearest.serial)
 		_bolts.erase(nearest)
+	return removed
 
 
 func _returned_target(from: Vector2, to: Vector2, damage: int) -> bool:
@@ -2309,11 +2323,11 @@ func _draw() -> void:
 		draw_line(_beam_start, _beam_end, Color("79c8ff"), 1.5 + ramp * 3, true)
 		draw_circle(_beam_end, 2 + ramp * 4, Color("d6ffff"))
 	if run.elapsed_time < _intercept_until:
-		var left := _cone_angle - INTERCEPT_HALF_ANGLE
-		var right := _cone_angle + INTERCEPT_HALF_ANGLE
-		draw_arc(_cone_origin, INTERCEPT_RANGE, left, right, 32, REFLECT_COLOR, 2, true)
+		var left := _cone_angle - _cone_half_angle
+		var right := _cone_angle + _cone_half_angle
+		draw_arc(_cone_origin, _cone_reach, left, right, 32, REFLECT_COLOR, 2, true)
 		for angle: float in [left, right]:
-			draw_line(_cone_origin, _cone_origin + Vector2.from_angle(angle) * INTERCEPT_RANGE, REFLECT_COLOR, 1, true)
+			draw_line(_cone_origin, _cone_origin + Vector2.from_angle(angle) * _cone_reach, REFLECT_COLOR, 1, true)
 	_cannon.draw(self)
 	for missile in _missiles:
 		draw_line(missile.position - missile.direction * 16.0, missile.position, MISSILE_COLOR, 4.0, true)
