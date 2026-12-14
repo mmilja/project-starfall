@@ -778,6 +778,8 @@ func _restart_attempt(reproduced: Dictionary) -> void:
 		gear = _attempt_fittings.gear.duplicate(true)
 	else:
 		gear = _launch_snapshot.gear.duplicate(true) if not _launch_snapshot.is_empty() else store.resolved_equipment(store.profile)
+		if fixture_results and _launch_snapshot.is_empty() and _trial_snapshot.is_empty():
+			gear = _internal_comparison_gear(gear)
 	if _core_campaign_handoff:
 		gear = _core_record_probe_store.resolved_equipment(_core_record_probe_store.profile)
 		_core_campaign_owned = _core_record_probe_store.profile.owned_modules.duplicate()
@@ -1025,7 +1027,7 @@ func _physics_process(delta: float) -> void:
 		if run.try_spend_missile():
 			_play_module_cue(preload("res://art/remix/intercept.wav"))
 			_intercept(ship_position, -muzzle.y.normalized())
-	if _secondary == "warden_missile_rack":
+	if _secondary == "warden_missile_rack" and not _uses_profiled_warden_rack():
 		_steer_rack_missiles()
 	if _secondary == "relay_pod":
 		_advance_pods(delta)
@@ -1033,6 +1035,8 @@ func _physics_process(delta: float) -> void:
 		ProjectileStream.advance(_missiles, MISSILE_SPEED * delta, bounds, _range.hit_target.bind(0, _terminal, false, true))
 	elif _secondary in ["relay_pod", "rail_capacitor"]:
 		_advance_contact_shots(MISSILE_SPEED * delta, bounds)
+	elif _uses_profiled_warden_rack():
+		_advance_profiled_warden_rack(delta, bounds)
 	elif _uses_profiled_missile_burst():
 		ProjectileStream.advance_profiled(_missiles, delta, bounds, _hit_profiled_burst)
 	else:
@@ -1280,6 +1284,20 @@ func _returned_target(from: Vector2, to: Vector2, damage: int) -> bool:
 	if _trial_marked_return and guard != null and guard.health < before:
 		_trial_return_damage = true
 	return hit
+
+
+## Named fixtures may supply a fixed loaner before the existing Core
+## attempt captures its immutable equipment. Public fits never call this.
+func _internal_comparison_gear(gear: Dictionary) -> Dictionary:
+	return gear
+
+
+func _uses_profiled_warden_rack() -> bool:
+	return false
+
+
+func _advance_profiled_warden_rack(_delta: float, _bounds: Rect2) -> void:
+	pass
 
 
 ## Only the dedicated E01 fixture can opt in. Production modules keep
