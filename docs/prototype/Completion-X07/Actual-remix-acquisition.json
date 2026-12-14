@@ -1,0 +1,15 @@
+{
+  "banked": true,
+  "carrier": true,
+  "lives": 3,
+  "original": {
+    "banked": true,
+    "lives": 3,
+    "route": "orbital_defense",
+    "score": 5450
+  },
+  "owned": 1,
+  "remix": "orbital_defense_remix",
+  "save_retry": true,
+  "score": 1600
+}

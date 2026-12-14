@@ -1,0 +1,324 @@
+{
+  "center_hits": 0,
+  "close12": {
+    "heading": 17.0,
+    "hits": [],
+    "split": -1.0,
+    "target": [
+      389.0,
+      600.0
+    ],
+    "tick": 13,
+    "tier": 12,
+    "velocity": [
+      0.0,
+      0.0
+    ]
+  },
+  "close13": {
+    "heading": 6.0,
+    "hits": [
+      [
+        "target",
+        27,
+        false
+      ]
+    ],
+    "split": -1.0,
+    "target": [
+      389.0,
+      600.0
+    ],
+    "tick": 13,
+    "tier": 13,
+    "velocity": [
+      0.0,
+      0.0
+    ]
+  },
+  "focused_previews": 25,
+  "left10": {
+    "heading": -12.0,
+    "hits": [],
+    "split": -1.0,
+    "target": [
+      327.0,
+      600.0
+    ],
+    "tick": 40,
+    "tier": 10,
+    "velocity": [
+      0.0,
+      0.0
+    ]
+  },
+  "left11": {
+    "heading": -10.0,
+    "hits": [
+      [
+        "target",
+        54,
+        false
+      ]
+    ],
+    "split": -1.0,
+    "target": [
+      327.0,
+      600.0
+    ],
+    "tick": 40,
+    "tier": 11,
+    "velocity": [
+      0.0,
+      0.0
+    ]
+  },
+  "opposite12": {
+    "heading": -12.0,
+    "hits": [],
+    "split": -1.0,
+    "target": [
+      284.0,
+      600.0
+    ],
+    "tick": 20,
+    "tier": 12,
+    "velocity": [
+      0.0,
+      0.0
+    ]
+  },
+  "opposite13": {
+    "heading": -18.0,
+    "hits": [
+      [
+        "target",
+        34,
+        false
+      ]
+    ],
+    "split": -1.0,
+    "target": [
+      284.0,
+      600.0
+    ],
+    "tick": 20,
+    "tier": 13,
+    "velocity": [
+      0.0,
+      0.0
+    ]
+  },
+  "ordered11": {
+    "heading": 10.0,
+    "hits": [],
+    "split": -1.0,
+    "target": [
+      518.0,
+      600.0
+    ],
+    "tick": 47,
+    "tier": 11,
+    "velocity": [
+      -100.0,
+      0.0
+    ]
+  },
+  "ordered12": {
+    "heading": 10.0,
+    "hits": [
+      [
+        "target",
+        63,
+        false
+      ]
+    ],
+    "split": -1.0,
+    "target": [
+      518.0,
+      600.0
+    ],
+    "tick": 48,
+    "tier": 12,
+    "velocity": [
+      -100.0,
+      0.0
+    ]
+  },
+  "right10": {
+    "heading": 12.0,
+    "hits": [],
+    "split": -1.0,
+    "target": [
+      393.0,
+      600.0
+    ],
+    "tick": 47,
+    "tier": 10,
+    "velocity": [
+      0.0,
+      0.0
+    ]
+  },
+  "right11": {
+    "heading": 10.0,
+    "hits": [
+      [
+        "target",
+        61,
+        false
+      ]
+    ],
+    "split": -1.0,
+    "target": [
+      393.0,
+      600.0
+    ],
+    "tick": 47,
+    "tier": 11,
+    "velocity": [
+      0.0,
+      0.0
+    ]
+  },
+  "stream": [
+    {
+      "launches": 46,
+      "peak": 21,
+      "previews": 0,
+      "tier": 10,
+      "volleys": 46
+    },
+    {
+      "launches": 46,
+      "peak": 21,
+      "previews": 46,
+      "tier": 11,
+      "volleys": 46
+    },
+    {
+      "launches": 46,
+      "peak": 21,
+      "previews": 46,
+      "tier": 12,
+      "volleys": 46
+    },
+    {
+      "launches": 46,
+      "peak": 21,
+      "previews": 46,
+      "tier": 13,
+      "volleys": 46
+    },
+    {
+      "launches": 46,
+      "peak": 21,
+      "previews": 46,
+      "tier": 14,
+      "volleys": 46
+    },
+    {
+      "launches": 46,
+      "peak": 21,
+      "previews": 46,
+      "tier": 15,
+      "volleys": 46
+    }
+  ],
+  "trained14": {
+    "heading": -17.0,
+    "hits": [],
+    "split": -1.0,
+    "target": [
+      327.0,
+      600.0
+    ],
+    "tick": 53,
+    "tier": 14,
+    "velocity": [
+      0.0,
+      0.0
+    ]
+  },
+  "trained15": {
+    "heading": -10.0,
+    "hits": [
+      [
+        "target",
+        67,
+        false
+      ]
+    ],
+    "split": -1.0,
+    "target": [
+      327.0,
+      600.0
+    ],
+    "tick": 53,
+    "tier": 15,
+    "velocity": [
+      0.0,
+      0.0
+    ]
+  },
+  "trained_fast": 6,
+  "trained_slow": 8,
+  "vectored_previews": 25,
+  "wide13": {
+    "heading": -17.0,
+    "hits": [],
+    "split": -1.0,
+    "target": [
+      327.0,
+      600.0
+    ],
+    "tick": 133,
+    "tier": 13,
+    "velocity": [
+      0.0,
+      0.0
+    ]
+  },
+  "wide14": {
+    "heading": -9.0,
+    "hits": [
+      [
+        "target",
+        147,
+        false
+      ]
+    ],
+    "split": -1.0,
+    "target": [
+      327.0,
+      600.0
+    ],
+    "tick": 133,
+    "tier": 14,
+    "velocity": [
+      0.0,
+      0.0
+    ]
+  },
+  "wide_right14": {
+    "heading": 9.0,
+    "hits": [
+      [
+        "target",
+        153,
+        false
+      ]
+    ],
+    "split": -1.0,
+    "target": [
+      393.0,
+      600.0
+    ],
+    "tick": 139,
+    "tier": 14,
+    "velocity": [
+      0.0,
+      0.0
+    ]
+  }
+}

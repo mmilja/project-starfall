@@ -8,6 +8,7 @@ const ExpertPulse := preload("res://shared/expert_pulse_profile.gd")
 const ExpertSpreader := preload("res://shared/expert_spreader_profile.gd")
 const ExpertWarden := preload("res://shared/expert_warden_profile.gd")
 const ExpertFlare := preload("res://shared/expert_flare_profile.gd")
+const ExpertCrossline := preload("res://shared/expert_crossline_profile.gd")
 const Focus := preload("res://shared/focus_lens_profile.gd")
 const Vector := preload("res://shared/vector_lens_profile.gd")
 const PRIMARY_FIRE := &"primary_fire"
@@ -45,6 +46,9 @@ var expert_pulse_enabled := false
 var expert_spreader_enabled := false
 var expert_warden_enabled := false
 var expert_flare_enabled := false
+var expert_crossline_enabled := false
+var _crossline_streak := 0
+var _crossline_followup := ""
 var _flare_streak := 0
 var _warden_streak := 0
 var _wide_reentry_pending := false
@@ -66,6 +70,8 @@ func reset() -> void:
 	_expert_streak = 0
 	_warden_streak = 0
 	_flare_streak = 0
+	_crossline_streak = 0
+	_crossline_followup = ""
 	_wide_reentry_pending = false
 	_wide_reentry_last = -4
 	_profile_tier = 0
@@ -108,8 +114,10 @@ func require_fresh_fire() -> void:
 	_expert_streak = 0
 	_warden_streak = 0
 	_flare_streak = 0
+	_crossline_streak = 0
+	_crossline_followup = ""
 	_wide_reentry_pending = false
-	if (expert_pulse_enabled and module_id == ExpertPulse.MODULE) or (expert_spreader_enabled and module_id == ExpertSpreader.MODULE) or (expert_warden_enabled and module_id == ExpertWarden.MODULE) or (expert_flare_enabled and module_id == ExpertFlare.MODULE):
+	if (expert_pulse_enabled and module_id == ExpertPulse.MODULE) or (expert_spreader_enabled and module_id == ExpertSpreader.MODULE) or (expert_warden_enabled and module_id == ExpertWarden.MODULE) or (expert_flare_enabled and module_id == ExpertFlare.MODULE) or (expert_crossline_enabled and module_id == ExpertCrossline.MODULE):
 		_profile_has_fired = false
 	_profile_pending.clear()
 	_profile_reentry_armed = false
@@ -148,6 +156,7 @@ func feature_label(tier:int)->String:
 	if _expert_spreader(tier):return ExpertSpreader.LABELS[tier]
 	if _expert_warden(tier):return ExpertWarden.LABELS[tier]
 	if _expert_flare(tier):return ExpertFlare.LABELS[tier]
+	if _expert_crossline(tier):return ExpertCrossline.LABELS[tier]
 	return DeepProfiles.feature_label(module_id,tier)
 
 
@@ -161,6 +170,10 @@ func _expert_warden(tier:int)->bool:
 
 func _expert_flare(tier:int)->bool:
 	return expert_flare_enabled and module_id==ExpertFlare.MODULE and ExpertFlare.supported(tier)
+
+
+func _expert_crossline(tier:int)->bool:
+	return expert_crossline_enabled and module_id==ExpertCrossline.MODULE and ExpertCrossline.supported(tier)
 
 
 func _uses_profile_stream() -> bool:
@@ -181,6 +194,8 @@ func advance(delta: float, muzzle: Transform2D, bounds: Rect2, hit_test := Calla
 			_expert_streak = 0
 			_warden_streak = 0
 			_flare_streak = 0
+			_crossline_streak = 0
+			_crossline_followup = ""
 			_wide_reentry_pending = false
 			_wide_reentry_last = -4
 			_profile_reentry_armed = false
@@ -189,7 +204,7 @@ func advance(delta: float, muzzle: Transform2D, bounds: Rect2, hit_test := Calla
 			_profile_tier = tier
 		if tier <= 3:
 			_update_fire_input(delta, muzzle, tier)
-		elif tier<=DeepProfiles.MAX_TIER or (expert_pulse_enabled and module_id==ExpertPulse.MODULE and ExpertPulse.supported(tier)) or _expert_spreader(tier) or _expert_warden(tier) or _expert_flare(tier):
+		elif tier<=DeepProfiles.MAX_TIER or (expert_pulse_enabled and module_id==ExpertPulse.MODULE and ExpertPulse.supported(tier)) or _expert_spreader(tier) or _expert_warden(tier) or _expert_flare(tier) or _expert_crossline(tier):
 			_update_profile_fire(delta,muzzle,tier)
 		else:
 			# Unsupported upper ranks fail closed, never silently emit a
@@ -207,14 +222,17 @@ func _update_profile_fire(delta: float, muzzle: Transform2D, tier: int) -> void:
 	var expert_spreader := _expert_spreader(tier)
 	var expert_warden := _expert_warden(tier)
 	var expert_flare := _expert_flare(tier)
-	var physical_release := expert or expert_spreader or expert_warden or expert_flare or DeepProfiles.needs_physical_release(module_id)
+	var expert_crossline := _expert_crossline(tier)
+	var physical_release := expert or expert_spreader or expert_warden or expert_flare or expert_crossline or DeepProfiles.needs_physical_release(module_id)
 	if not fire_held():
 		_profile_pending.clear()
 		_expert_streak = 0
 		_warden_streak = 0
 		_flare_streak = 0
+		_crossline_streak = 0
+		_crossline_followup = ""
 		_wide_reentry_pending = false
-		if expert_spreader or expert_warden or expert_flare:_profile_reentry_armed=false
+		if expert_spreader or expert_warden or expert_flare or expert_crossline:_profile_reentry_armed=false
 		# A held Toggle-off press is not a physical release for these
 		# explicitly authored ladders. GF05/GF06 rules remain exact.
 		if physical_release and _bound_primary_held():
@@ -244,6 +262,7 @@ func _update_profile_fire(delta: float, muzzle: Transform2D, tier: int) -> void:
 		if expert:_expert_streak += 1
 		var volley:Array[Dictionary]
 		var committed_warden:=false
+		var crossline_interval:=ExpertCrossline.INTERVAL
 		if expert:volley=ExpertPulse.volley(tier,_profile_index,_profile_reentry_armed,_expert_streak)
 		elif expert_spreader:
 			# Only a genuine released-and-resumed stream can reserve one
@@ -263,6 +282,13 @@ func _update_profile_fire(delta: float, muzzle: Transform2D, tier: int) -> void:
 			_flare_streak+=1
 			volley=ExpertFlare.volley(tier,_profile_index,_profile_reentry_armed,_flare_streak)
 			if ExpertFlare.wide_commitment(tier,_profile_index,_profile_reentry_armed,_flare_streak):_flare_streak=0
+		elif expert_crossline:
+			_crossline_streak+=1
+			var row:=ExpertCrossline.row(tier,_profile_index,next_side,_profile_reentry_armed,_crossline_streak,_crossline_followup)
+			volley=[row.event]
+			crossline_interval=row.interval
+			_crossline_followup=row.followup
+			if row.consumed:_crossline_streak=0
 		else:volley=DeepProfiles.volley(module_id,tier,_profile_index,_profile_reentry_armed,next_side)
 		if expert and ExpertPulse.trained_tail(tier,_profile_index,_expert_streak):_expert_streak=0
 		for event in volley:
@@ -272,7 +298,7 @@ func _update_profile_fire(delta: float, muzzle: Transform2D, tier: int) -> void:
 			else:
 				_profile_pending.append(event)
 		_profile_reentry_armed = false
-		_cooldown += ExpertPulse.INTERVAL if expert else (ExpertSpreader.INTERVAL if expert_spreader else ((ExpertWarden.COMMITTED_INTERVAL if committed_warden else ExpertWarden.INTERVAL) if expert_warden else (ExpertFlare.INTERVAL if expert_flare else DeepProfiles.interval(module_id,tier))))
+		_cooldown += ExpertPulse.INTERVAL if expert else (ExpertSpreader.INTERVAL if expert_spreader else ((ExpertWarden.COMMITTED_INTERVAL if committed_warden else ExpertWarden.INTERVAL) if expert_warden else (ExpertFlare.INTERVAL if expert_flare else (crossline_interval if expert_crossline else DeepProfiles.interval(module_id,tier)))))
 	if emitted:
 		fired.emit()
 	_cooldown -= delta
@@ -288,7 +314,25 @@ func motion_heading() -> float:
 
 ## The bias indicator points along the actual next single-lane heading;
 ## other guns show the centre of their existing shot pattern.
+func expert_crossline_preview(tier:int)->Dictionary:
+	if not _expert_crossline(tier) or not _uses_profile_stream():return {}
+	var same_rank:=_profile_tier==tier
+	var index:=_profile_index+1 if same_rank else 1
+	var reentry:=same_rank and (_profile_reentry_armed or (_profile_has_fired and _profile_idle+0.000001>=ExpertCrossline.REENTRY_SECONDS))
+	var row:=ExpertCrossline.row(tier,index,next_side,reentry,_crossline_streak+1 if same_rank else 1,_crossline_followup if same_rank else "")
+	var event:Dictionary=row.event
+	var factor:=_width()
+	var offset:float=event.offset
+	var angle:float=event.angle
+	if factor!=1.0:
+		offset=Focus.offset(module_id,offset,factor)
+		angle=Focus.heading(module_id,angle,factor,true)
+	return {"side":next_side,"offset":offset,"angle":angle+motion_heading(),"interval":row.interval}
+
+
 func next_motion_axis(tier: int) -> float:
+	var preview:=expert_crossline_preview(tier)
+	if not preview.is_empty():return preview.angle
 	var bias := motion_heading()
 	if module_id != DeepProfiles.Crossline.MODULE:
 		return bias
