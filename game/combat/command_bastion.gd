@@ -9,6 +9,8 @@ const OPEN := 3.1
 const PERIOD := 5.5
 var cycle := Cycle.AMBUSH
 var elapsed := 0.0
+var _completed_cycles := 0
+var _first_window_end := INF
 var curve := SortieCurve.new(false)
 
 
@@ -25,7 +27,14 @@ func target_radius(part: int) -> float:
 
 
 func exposed(part: int) -> bool:
-	return hp[part] > 0 and (part != 0 or elapsed >= OPEN)
+	return hp[part] > 0 and (part != 0 or (elapsed >= OPEN and (_completed_cycles > 0 or elapsed < _first_window_end)))
+
+
+## One isolated C11 comparison; nothing calls this in an ordinary run.
+## Attack schedules and subsequent windows are deliberately unchanged.
+func compare_short_first_opening(until: float) -> void:
+	if run.uses_core_rules() and _completed_cycles == 0 and elapsed < LEAD:
+		_first_window_end = clampf(until, OPEN, PERIOD)
 
 
 func advance_pattern(delta: float) -> void:
@@ -44,6 +53,7 @@ func advance_pattern(delta: float) -> void:
 			bolt_launched.emit(target_center(2) + Vector2.RIGHT * 58, Vector2.DOWN)
 	if elapsed >= PERIOD:
 		elapsed -= PERIOD
+		_completed_cycles += 1
 		cycle = (cycle + 1) % NAMES.size()
 	queue_redraw()
 

@@ -1,0 +1,14 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="PackedScene" path="res://combat/sortie.tscn" id="1_sortie"]
+[ext_resource type="Resource" path="res://combat/encounters/final_armada.tres" id="2_encounter"]
+[ext_resource type="Script" path="res://combat/c11_bastion_fixture.gd" id="3_script"]
+
+[node name="BastionCoreComparison" instance=ExtResource("1_sortie")]
+encounter = ExtResource("2_encounter")
+script = ExtResource("3_script")
+sector_id = &"final_armada"
+fixture_results = true
+core_survival_fixture = true
+core_passive_shield_cap = 3
+internal_route_label = "C11 Bastion rules comparison"

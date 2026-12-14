@@ -65,6 +65,7 @@ on:
       - 'tools/c08_warden_profile_smoke.gd'
       - 'tools/c09_threadbeam_profile_smoke.gd'
       - 'tools/c10_crossline_profile_smoke.gd'
+      - 'tools/c11_bastion_core_smoke.gd'
       - 'tools/ambush_smoke.gd'
       - 'tools/l01_objective_smoke.gd'
       - 'tools/l02_handoff_smoke.gd'
@@ -447,6 +448,16 @@ jobs:
           $code = $LASTEXITCODE
           $log | Write-Output
           if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^C10 Crossline verified:')) { throw "C10 Crossline alternation and fitting cue checks failed" }
+
+      - name: Verify C11 matched internal Bastion comparison on Windows
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'c11-profile'
+          $pilot = (Resolve-Path tools/c11_bastion_core_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^C11 matched Bastion comparison failures: 0$')) { throw "C11 matched internal Bastion comparison checks failed" }
 
       - name: Compare live Orbital protected-tier pilot and capture warning
         shell: pwsh
