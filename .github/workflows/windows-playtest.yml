@@ -80,6 +80,8 @@ on:
       - 'tools/c23_manifest_recovery_smoke.gd'
       - 'tools/c24_cohesive_pilot_smoke.gd'
       - 'tools/e01_missile_specialization_smoke.gd'
+      - 'tools/e02_sweep_disc_profile_smoke.gd'
+      - 'tools/e02_sweep_disc_live_smoke.gd'
       - 'tools/ambush_smoke.gd'
       - 'tools/l01_objective_smoke.gd'
       - 'tools/l02_handoff_smoke.gd'
@@ -626,6 +628,26 @@ jobs:
           $code = $LASTEXITCODE
           $log | Write-Output
           if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^E01 Missile Burst verified:')) { throw "E01 independent Missile Burst rank ledger checks failed" }
+
+      - name: Verify E02 Sweep Disc specialization profile table on Windows
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'e02_sweep_disc_profile_smoke'
+          $pilot = (Resolve-Path tools/e02_sweep_disc_profile_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^E02 candidate geometry:.*failures=0$')) { throw "E02 Sweep Disc specialization checks failed" }
+
+      - name: Verify E02 Sweep Disc specialization on Windows
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'e02_sweep_disc_live_smoke'
+          $pilot = (Resolve-Path tools/e02_sweep_disc_live_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^E02 real launch/contacts:.*failures=0$')) { throw "E02 Sweep Disc specialization checks failed" }
 
       - name: Compare live Orbital protected-tier pilot and capture warning
         shell: pwsh

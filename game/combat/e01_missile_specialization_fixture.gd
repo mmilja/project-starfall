@@ -34,7 +34,7 @@ func _restart_attempt(reproduced: Dictionary) -> void:
 	_burst_sequence = 0
 	super._restart_attempt(reproduced)
 	_require_secondary_release = _physical_secondary_held()
-	if not fixture_results or not run.uses_core_rules() or _secondary != "missile_burst" or not _launch_snapshot.is_empty() or not _trial_snapshot.is_empty():
+	if not fixture_results or not run.uses_core_rules() or _secondary != _specialization_module() or not _launch_snapshot.is_empty() or not _trial_snapshot.is_empty():
 		return
 	var candidate := Ledger.new()
 	if candidate.configure(comparison_path, MARKS, internal_attempt_seed()):
@@ -111,8 +111,20 @@ func _launch_missiles() -> void:
 		_missiles.append(Burst.ProfileShot.new(muzzle.origin, forward.rotated(deg_to_rad(row.angle)), snapshot))
 
 
+func _specialization_module() -> String:
+	return "missile_burst"
+
+
+func _specialization_title() -> String:
+	return "Missile Burst"
+
+
+func _specialization_paths() -> PackedStringArray:
+	return ["Stock", "Precision fan", "Coverage fan"]
+
+
 func _show_loadout() -> void:
 	super._show_loadout()
 	if _ledger != null:
-		_loadout_label.text += "\nMissile Burst specialization %d / %d · %s" % [
-			_ledger.rank(), Ledger.MAX_RANK, ["Stock", "Precision fan", "Coverage fan"][_ledger.path()]]
+		_loadout_label.text += "\n%s specialization %d / %d · %s" % [
+			_specialization_title(), _ledger.rank(), Ledger.MAX_RANK, _specialization_paths()[_ledger.path()]]
