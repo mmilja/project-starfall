@@ -11,6 +11,9 @@ const STEER_RIGHT := &"steer_right"
 
 var movement_multiplier := 1.0
 var straight_movement_modifier := Callable()
+var _straight_lateral_ratio := 0.0
+var straight_lateral_ratio: float:
+	get: return _straight_lateral_ratio
 var used_keyboard := false
 var used_mouse := false
 
@@ -51,6 +54,7 @@ func _set_flight_profile(profile: FlightPath.Profile) -> void:
 
 
 func reset_to_center() -> void:
+	_straight_lateral_ratio = 0.0
 	_distance = 0.0
 	clear_mouse_target()
 	_update_pose()
@@ -73,6 +77,7 @@ func _input(event: InputEvent) -> void:
 
 
 func _physics_process(delta: float) -> void:
+	_straight_lateral_ratio = 0.0
 	var keyboard_active := _steering_keys_held()
 	if _wait_for_keyboard_release:
 		if keyboard_active:
@@ -91,12 +96,19 @@ func _physics_process(delta: float) -> void:
 	if keyboard_active:
 		_mouse_target = next_distance
 	if next_distance != _distance:
+		if flight_profile == FlightPath.Profile.FLAT and delta > 0.0 and _speed > 0.0:
+			_straight_lateral_ratio = (next_distance - _distance) / (_speed * delta)
 		_distance = next_distance
 		if keyboard_active:
 			used_keyboard = true
 		else:
 			used_mouse = true
 		_update_pose()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_PAUSED:
+		_straight_lateral_ratio = 0.0
 
 
 func _steering_keys_held() -> bool:

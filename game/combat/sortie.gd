@@ -412,10 +412,14 @@ var _utility_comparison_primary := ""
 func configure_utility_comparison(module: String, path: String, primary := "") -> bool:
 	if is_inside_tree() or not fixture_results or not core_survival_fixture or preserve_curved_fixture or field_rect != CombatField.CLASSIC or encounter != SectorCatalog.ORBITAL.encounter:
 		return false
-	if module not in [UtilityProgression.RIG, UtilityProgression.ENGINE, UtilityProgression.Focus.ID] or path not in ["A", "B"]:
+	if module not in [UtilityProgression.RIG, UtilityProgression.ENGINE, UtilityProgression.Focus.ID, UtilityProgression.Vector.ID] or path not in ["A", "B"]:
 		return false
 	# Existing Threadbeam is a real ray, not a configurable target cone.
-	if (module == UtilityProgression.Focus.ID and not UtilityProgression.Focus.supports(primary)) or (not primary.is_empty() and primary not in SectorModules.SLOT_MODULES.primary):
+	if module == UtilityProgression.Focus.ID and not UtilityProgression.Focus.supports(primary):
+		return false
+	if module == UtilityProgression.Vector.ID and not UtilityProgression.Vector.supports(primary):
+		return false
+	if not primary.is_empty() and primary not in SectorModules.SLOT_MODULES.primary:
 		return false
 	_utility_comparison_module = module
 	_utility_comparison_path = path
@@ -877,6 +881,9 @@ func _restart_attempt(reproduced: Dictionary) -> void:
 	_range.utility_pickup_candidate = _utility if utility_enabled else null
 	_ship.straight_movement_modifier = Callable()
 	_cannon.own_pattern_width = _utility.primary_width if utility_enabled and gear.utility == UtilityProgression.Focus.ID else Callable()
+	_cannon.own_motion_heading = Callable()
+	if utility_enabled and gear.utility == UtilityProgression.Vector.ID:
+		_cannon.own_motion_heading = func() -> float: return _utility.moving_heading(_ship.straight_lateral_ratio)
 	if utility_enabled and gear.utility == UtilityProgression.ENGINE:
 		_ship.straight_movement_modifier = func() -> float: return _utility.steering(_cannon.fire_held())
 	if core and core_control_hud_fixture:
@@ -1972,7 +1979,7 @@ func _show_loadout() -> void:
 	if _range.utility_pickup_candidate != null:
 		var candidate := _utility.snapshot()
 		_loadout_label.text += "\n%s · R%d · Path %s%s" % [
-			"Standard Rig" if candidate.id == UtilityProgression.RIG else ("Focus Lens" if candidate.id == UtilityProgression.Focus.ID else "Engine Accelerator"), candidate.rank, candidate.path,
+			"Standard Rig" if candidate.id == UtilityProgression.RIG else ("Focus Lens" if candidate.id == UtilityProgression.Focus.ID else ("Vector Lens" if candidate.id == UtilityProgression.Vector.ID else "Engine Accelerator")), candidate.rank, candidate.path,
 			" · slower while firing" if candidate.id == UtilityProgression.ENGINE and candidate.path == "B" and candidate.rank >= 3 else ""]
 	if _cannon.deep_profile_enabled:
 		_loadout_label.text += "\n" + _cannon.DeepProfiles.feature_label(_cannon.module_id,run.primary_tier)
@@ -2370,6 +2377,11 @@ func _draw() -> void:
 		_draw_ambush_fog()
 		_threats.draw(self, _waves.live_enemies, run.elapsed_time, field_rect.end.y, field_rect.position.x, field_rect.end.x, visual)
 		_draw_ambush_markers()
+	if _cannon.own_motion_heading.is_valid() and run.is_alive() and not _defeat_menu.visible:
+		var muzzle := global_transform.affine_inverse() * _muzzle.global_transform
+		var axis := -muzzle.y.normalized().rotated(_cannon.next_motion_axis(run.primary_tier))
+		var ink := Color.WHITE if visual.get("High contrast", false) else Color("8ee3ec")
+		draw_line(muzzle.origin + axis * 7.0, muzzle.origin + axis * 25.0, ink, 2.0, true)
 	if _beam_visible:
 		var ramp := _beam_time / _beam_ramp_seconds
 		draw_line(_beam_start, _beam_end, Color("79c8ff"), 1.5 + ramp * 3, true)
