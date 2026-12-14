@@ -87,6 +87,15 @@ func first_contact(start: Vector2, end: Vector2) -> Vector2:
 	return Vector2(target, nearest)
 
 
+## Projectiles may override relative swept contact for a moving terminal.
+func first_moving_contact(start:Vector2,end:Vector2,_t0:=0.0,_t1:=1.0)->Vector2:
+	return first_contact(start,end)
+
+
+func previous_contact_center(_part:int,prior:Vector2)->Vector2:
+	return prior
+
+
 signal actual_part_damage(part: int, destroyed: bool)
 
 

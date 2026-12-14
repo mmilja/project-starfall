@@ -132,6 +132,7 @@ static func _copy_packet(source: WaveDefinition, prefix: String, catalog: Catalo
 		spawn.controlled_attack_id = _id(prefix, spawn.controlled_attack_id)
 		spawn.escort_id = _id(prefix, spawn.escort_id)
 		spawn.protected_spawn_ids = _ids(prefix, spawn.protected_spawn_ids)
+		if not spawn.jammer_source_id.is_empty(): spawn.jammer_source_id = _id(prefix, spawn.jammer_source_id)
 		spawn.reinforcement_ids = _ids(prefix, spawn.reinforcement_ids)
 		spawn.reward_id = _reward(spawn.reward_id, prefix, rewards, catalog, encounter)
 	for rail in wave.rails:

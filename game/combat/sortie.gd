@@ -2052,7 +2052,7 @@ func _advance_anchors(delta: float, previous_parts: Array[Vector2]) -> void:
 			for part in previous_parts.size():
 				if not _terminal.exposed(part):
 					continue
-				var fraction: float = anchor.entry_fraction(previous_parts[part], _terminal.target_center(part), _terminal.target_radius(part), earlier, now)
+				var fraction: float = anchor.entry_fraction(_terminal.previous_contact_center(part,previous_parts[part]), _terminal.target_center(part), _terminal.target_radius(part), earlier, now)
 				if fraction >= 0 and fraction < first:
 					first = fraction
 					boss_part = part
@@ -2097,7 +2097,7 @@ func _advance_discs(delta: float) -> void:
 
 
 func _disc_contact(disc: SweepDisc, start: Vector2, end: Vector2, t0: float, t1: float) -> bool:
-	var boss := _terminal.first_contact(start, end) if _terminal else Vector2(-1, INF)
+	var boss := _terminal.first_moving_contact(start, end, t0, t1) if _terminal else Vector2(-1, INF)
 	var bounded := disc.bounded_ranked_contact()
 	if bounded and boss.x >= 0 and not field_rect.has_point(start.lerp(end, boss.y)):
 		boss = Vector2(-1, INF)
@@ -2159,7 +2159,7 @@ func _advance_contact_shots(travel: float, bounds: Rect2, delta := 0.0) -> void:
 		if _waves.defuse(shot.position, end):
 			_missiles.remove_at(index)
 			continue
-		var boss_hit := _terminal.first_contact(shot.position, end) if _terminal else Vector2(-1, INF)
+		var boss_hit := _terminal.first_moving_contact(shot.position, end) if _terminal else Vector2(-1, INF)
 		var contacts: Array[Array] = []
 		for enemy in _waves.live_enemies:
 			if enemy.visibility < 1.0 or (rail != null and enemy.serial == rail.pierced_serial):

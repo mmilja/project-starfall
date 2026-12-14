@@ -8,6 +8,8 @@ extends Resource
 @export var reward_id: StringName
 ## Later authored variant; presentation only. Never changes simulation.
 @export var jammed_intent := false
+## Optional prediction is suppressed only while this same-wave Relay remains visible.
+@export var jammer_source_id: StringName
 @export_range(0.0, 120.0, 0.05, "or_greater") var attack_at_seconds := 0.0
 @export_range(0.0, 120.0, 0.05, "or_greater") var dive_seconds := 0.0
 @export_range(0.0, 120.0, 0.05, "or_greater") var protection_starts_at_seconds := 0.0

@@ -15,7 +15,7 @@ static func advance(shot, delta: float, field: Rect2, director: Director, termin
 		return requested > 0.0
 	var t1 := t0 + (1.0 - t0) * distance / requested
 	var end: Vector2 = start + shot.direction * distance
-	var boss := terminal.first_contact(start, end) as Vector2 if terminal != null else Vector2(-1, INF)
+	var boss := terminal.first_moving_contact(start, end,t0,t1) as Vector2 if terminal != null else Vector2(-1, INF)
 	var contacts: Array[Dictionary] = []
 	for mine: Director.Mine in director.mines:
 		var fraction := _circle_fraction(start - mine.origin, end - mine.origin, Director.Mine.RADIUS)
