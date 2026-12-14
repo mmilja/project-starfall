@@ -11,6 +11,8 @@ const ROUTE := Catalog.ORBITAL.id
 const COLONY := Catalog.DEAD_COLONY.id
 const CRIMSON := Catalog.CRIMSON.id
 const HIVE := Catalog.HIVE.id
+const HORIZON := Catalog.HORIZON.id
+const HorizonLibrary := preload("res://combat/pressure/horizon_trial_library.gd")
 const HiveLibrary := preload("res://combat/pressure/hive_trial_library.gd")
 const CrimsonLibrary := preload("res://combat/pressure/crimson_trial_library.gd")
 const ColonyLibrary := preload("res://combat/pressure/dead_colony_trial_library.gd")
@@ -59,7 +61,7 @@ static func preset_draft(store: Node, index: int) -> Dictionary:
 static func inspect(store: Node, route: String, draft: Dictionary, live_route := false) -> Dictionary:
 	if not is_instance_valid(store) or store.is_inside_tree() or not store.save_path.begins_with("user://c16-probe/"):
 		return _deny("Only the isolated internal fitting store is supported")
-	if route != ROUTE and not (live_route and route in [COLONY, CRIMSON, HIVE]):
+	if route != ROUTE and not (live_route and route in [COLONY, CRIMSON, HIVE, HORIZON]):
 		return _deny("This authored rank-proof library is only admitted for the named internal route")
 	if draft.size() != 5 or draft.get("gear") is not Dictionary or draft.gear.size() != Modules.SLOT_MODULES.size() or draft.get("choices") is not Dictionary:
 		return _deny("Select all three owned equipment IDs and appearance")
@@ -139,6 +141,7 @@ static func colony_proofs(manifest: Dictionary) -> Dictionary:
 
 
 static func _fit_status(route: String) -> String:
+	if route == HORIZON: return "guarded_horizon_candidate"
 	if route == HIVE: return "guarded_hive_candidate"
 	return "guarded_crimson_candidate" if route == CRIMSON else ("guarded_colony_candidate" if route == COLONY else "guarded_orbital_candidate")
 
@@ -178,6 +181,24 @@ static func hive_proofs(manifest: Dictionary) -> Dictionary:
 	wing.make_read_only()
 	priority.make_read_only()
 	return {"ok": true, "secondary": secondary, "wing": wing, "priority": priority}
+
+
+static func horizon_proofs(manifest:Dictionary)->Dictionary:
+	if not HorizonLibrary.verify(manifest):return _deny("Unverified Horizon proof manifest")
+	var encounter:CombatEncounter=manifest.encounter
+	for fact in [[1,&"flyby_rook",true],[2,&"pocket_rook",true],[3,&"east_lens",false]]:
+		if not encounter.waves[fact[0]].spawns.any(func(actor)->bool:return actor.id==fact[1] and (not fact[2] or actor.attack_at_seconds>0.0)):return _deny("Missing Horizon proof actor")
+	var secondary:Array[Dictionary]=[
+		{"id":&"horizon_rim_clear","wave":&"gate_rim","kind":&"clear"},
+		{"id":&"horizon_flyby_rook","wave":&"flyby","kind":&"priority","source":&"flyby_rook"},
+		{"id":&"horizon_east_lens","wave":&"lens_array","kind":&"priority","source":&"east_lens"},
+		{"id":&"horizon_anchor_clear","wave":&"anchor_bridge","kind":&"clear"}]
+	var wing:=[&"lagrange_pocket",&"lens_array"]
+	var priority:={&"flyby":&"flyby_rook",&"lagrange_pocket":&"pocket_rook"}
+	secondary.make_read_only()
+	wing.make_read_only()
+	priority.make_read_only()
+	return {"ok":true,"secondary":secondary,"wing":wing,"priority":priority}
 
 
 static func _deny(reason: String) -> Dictionary:
