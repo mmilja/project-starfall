@@ -124,8 +124,9 @@ static func compile(seed:String)->Dictionary:
 
 
 static func verify(candidate:Dictionary)->bool:
+	if candidate.get("total_q") is not int or candidate.get("choice") is not String or candidate.get("legality") is not Dictionary or candidate.get("resource_signature") is not String or candidate.get("base") is not Dictionary:return false
 	if not candidate.is_read_only() or not candidate.get("ok",false) or candidate.get("version")!=VERSION or candidate.get("seed") is not String or candidate.get("encounter") is not CombatEncounter or candidate.get("receipts") is not Array or not candidate.receipts.is_read_only() or not Base.verify_live(candidate.get("base",{})):return false
 	for row in candidate.receipts:
-		if not row.is_read_only():return false
+		if row is not Dictionary or not row.is_read_only():return false
 	var expected:=compile(candidate.seed)
 	return expected.ok and candidate.total_q==expected.total_q and candidate.choice==expected.choice and candidate.receipts==expected.receipts and candidate.base.receipts==expected.base.receipts and candidate.legality==expected.legality and candidate.resource_signature==expected.resource_signature and JSON.stringify(Base._resource_facts(candidate.encounter),"",true).sha256_text()==candidate.resource_signature
