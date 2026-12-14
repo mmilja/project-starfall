@@ -87,6 +87,7 @@ on:
       - 'tools/e05_rail_specialization_smoke.gd'
       - 'tools/e06_interceptor_rank_smoke.gd'
       - 'tools/e07_signal_dart_rank_smoke.gd'
+      - 'tools/e08_anchor_specialization_smoke.gd'
       - 'tools/ambush_smoke.gd'
       - 'tools/l01_objective_smoke.gd'
       - 'tools/l02_handoff_smoke.gd'
@@ -781,6 +782,16 @@ jobs:
           $code = $LASTEXITCODE
           $log | Write-Output
           if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^E07 Signal Dart verified:')) { throw "E07 Signal Dart eligible mark checks failed" }
+
+      - name: Verify E08 Anchor Shot placement on Windows
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'e08_anchor_specialization_smoke'
+          $pilot = (Resolve-Path tools/e08_anchor_specialization_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^E08 live Anchor .*failures=0$')) { throw "E08 Anchor Shot placement checks failed" }
 
       - name: Compare live Orbital protected-tier pilot and capture warning
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.historical_pilots }}
