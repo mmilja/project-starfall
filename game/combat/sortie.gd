@@ -259,7 +259,9 @@ var _field_camera: Camera2D
 const AdaptivePickupPilot := preload("res://combat/orbital_recovery_pilot.gd")
 var _adaptive_pickup: AdaptivePickupPilot
 const ManifestEncounter := preload("res://combat/pressure/manifest_encounter.gd")
+const DeadColonyTrialLibrary := preload("res://combat/pressure/dead_colony_trial_library.gd")
 @export var core_manifest_fixture := false
+@export var core_manifest_trial_seed := ""
 @export var core_survival_fixture := false
 @export var core_adaptive_pickup_fixture := false
 @export var core_attempt_seed_fixture := false
@@ -481,7 +483,7 @@ func _ready() -> void:
 	$Music.play()
 	var manifest: Dictionary = {}
 	if manifest_control:
-		manifest = ManifestEncounter.authored_colony()
+		manifest = ManifestEncounter.authored_colony() if core_manifest_trial_seed.is_empty() else DeadColonyTrialLibrary.compile(core_manifest_trial_seed)
 		if manifest.ok:
 			encounter = manifest.encounter
 	_waves = WaveDirector.new(encounter, field_rect)
