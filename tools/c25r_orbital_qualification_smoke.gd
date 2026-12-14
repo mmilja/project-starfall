@@ -110,7 +110,7 @@ func safe_target(scene: Sortie, desired: float) -> float:
 	return selected
 
 
-func guide(scene: Sortie, mouse: bool, tier: int, fail_save := false, diagnostic := true, use_secondary := false, unbanked := false, preserve_plasma := false) -> Dictionary:
+func guide(scene: Sortie, mouse: bool, tier: int, fail_save := false, diagnostic := true, use_secondary := false, unbanked := false, preserve_plasma := false, primary_aim := Callable()) -> Dictionary:
 	var waves := scene._waves
 	var ship := scene._ship
 	var primary := scene.control_action(&"primary_fire")
@@ -159,7 +159,7 @@ func guide(scene: Sortie, mouse: bool, tier: int, fail_save := false, diagnostic
 				var distance := absf(ship.position.x - future.x) - (720.0 if enemy.required else 0.0)
 				if distance < cost:
 					cost = distance
-					target = clampf(future.x, LEFT, RIGHT)
+					target = clampf(float(primary_aim.call(scene,future)) if primary_aim.is_valid() else future.x, LEFT, RIGHT)
 			# Recover actual falling items while in reach, rather than granting
 			# a tier directly. Near-field pickups take precedence over aim.
 			var nearest := INF
@@ -202,7 +202,7 @@ func guide(scene: Sortie, mouse: bool, tier: int, fail_save := false, diagnostic
 		elif scene._terminal != null:
 			var boss := scene._terminal as Warden
 			var part := Warden.Part.PLASMA if boss.hp[Warden.Part.PLASMA] > 0 and not preserve_plasma else Warden.Part.CORE
-			target = boss.target_center(part).x
+			target = float(primary_aim.call(scene,boss.target_center(part))) if primary_aim.is_valid() else boss.target_center(part).x
 			fire = boss.exposed(part)
 			if boss.hp[Warden.Part.PLASMA] > 0 and boss.beat in [Warden.Beat.PLASMA_WARNING, Warden.Beat.SWEEP]:
 				target = 640.0

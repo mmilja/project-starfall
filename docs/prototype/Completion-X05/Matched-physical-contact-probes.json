@@ -1,0 +1,261 @@
+{
+  "blocked": {
+    "angle": 12.0,
+    "blocker": true,
+    "hits": [
+      [
+        "blocker",
+        3,
+        false
+      ]
+    ],
+    "peak_live": 1,
+    "split": 160.0,
+    "tier": 11
+  },
+  "far11": {
+    "heading": 0.0,
+    "hits": [],
+    "split": 240.0,
+    "target": [
+      460.0,
+      320.0
+    ],
+    "tick": 9,
+    "tier": 11,
+    "velocity": [
+      0.0,
+      0.0
+    ]
+  },
+  "far12": {
+    "heading": 0.0,
+    "hits": [
+      [
+        "target",
+        46,
+        true
+      ]
+    ],
+    "split": 240.0,
+    "target": [
+      460.0,
+      320.0
+    ],
+    "tick": 9,
+    "tier": 12,
+    "velocity": [
+      0.0,
+      0.0
+    ]
+  },
+  "narrow13": {
+    "heading": 0.0,
+    "hits": [],
+    "split": 240.0,
+    "target": [
+      397.0,
+      400.0
+    ],
+    "tick": 25,
+    "tier": 13,
+    "velocity": [
+      0.0,
+      0.0
+    ]
+  },
+  "narrow14": {
+    "heading": 0.0,
+    "hits": [
+      [
+        "target",
+        54,
+        true
+      ]
+    ],
+    "split": 256.0,
+    "target": [
+      397.0,
+      400.0
+    ],
+    "tick": 25,
+    "tier": 14,
+    "velocity": [
+      0.0,
+      0.0
+    ]
+  },
+  "open": {
+    "age_ticks": 200,
+    "hits": [
+      [
+        0,
+        33,
+        true
+      ]
+    ],
+    "hp": [
+      23,
+      3,
+      3,
+      3
+    ],
+    "tier": 11,
+    "x": 300.0
+  },
+  "pair10": {
+    "angle": 12.0,
+    "blocker": false,
+    "hits": [],
+    "peak_live": 2,
+    "split": 176.0,
+    "tier": 10
+  },
+  "pair11": {
+    "angle": 12.0,
+    "blocker": false,
+    "hits": [
+      [
+        "right",
+        17,
+        true
+      ],
+      [
+        "left",
+        17,
+        true
+      ]
+    ],
+    "peak_live": 2,
+    "split": 160.0,
+    "tier": 11
+  },
+  "reentry12": {
+    "heading": 0.0,
+    "hits": [],
+    "split": 240.0,
+    "target": [
+      383.0,
+      600.0
+    ],
+    "tick": 13,
+    "tier": 12,
+    "velocity": [
+      0.0,
+      0.0
+    ]
+  },
+  "reentry13": {
+    "heading": 0.0,
+    "hits": [
+      [
+        "target",
+        27,
+        true
+      ]
+    ],
+    "split": 144.0,
+    "target": [
+      383.0,
+      600.0
+    ],
+    "tick": 13,
+    "tier": 13,
+    "velocity": [
+      0.0,
+      0.0
+    ]
+  },
+  "sealed": {
+    "age_ticks": 0,
+    "hits": [],
+    "hp": [
+      24,
+      3,
+      3,
+      3
+    ],
+    "tier": 11,
+    "x": 300.0
+  },
+  "stream": [
+    {
+      "launches": 107,
+      "parents": 37,
+      "peak": 33,
+      "tier": 10,
+      "volleys": 37
+    },
+    {
+      "launches": 107,
+      "parents": 37,
+      "peak": 33,
+      "tier": 11,
+      "volleys": 37
+    },
+    {
+      "launches": 107,
+      "parents": 37,
+      "peak": 33,
+      "tier": 12,
+      "volleys": 37
+    },
+    {
+      "launches": 107,
+      "parents": 37,
+      "peak": 33,
+      "tier": 13,
+      "volleys": 37
+    },
+    {
+      "launches": 107,
+      "parents": 37,
+      "peak": 33,
+      "tier": 14,
+      "volleys": 37
+    },
+    {
+      "launches": 107,
+      "parents": 37,
+      "peak": 33,
+      "tier": 15,
+      "volleys": 37
+    }
+  ],
+  "wide14": {
+    "heading": 0.0,
+    "hits": [],
+    "split": 160.0,
+    "target": [
+      405.0,
+      540.0
+    ],
+    "tick": 65,
+    "tier": 14,
+    "velocity": [
+      0.0,
+      0.0
+    ]
+  },
+  "wide15": {
+    "heading": 0.0,
+    "hits": [
+      [
+        "target",
+        84,
+        true
+      ]
+    ],
+    "split": 160.0,
+    "target": [
+      405.0,
+      540.0
+    ],
+    "tick": 65,
+    "tier": 15,
+    "velocity": [
+      0.0,
+      0.0
+    ]
+  }
+}

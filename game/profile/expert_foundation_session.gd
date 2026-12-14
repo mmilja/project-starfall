@@ -16,8 +16,9 @@ const QUALIFICATION := "expert_foundation_orbital_control_v1"
 const PULSE_DIAGNOSTIC := "expert_pulse_x02_unbanked_control_v1"
 const SPREADER_DIAGNOSTIC := "expert_spreader_x03_unbanked_control_v1"
 const WARDEN_DIAGNOSTIC := "expert_warden_x04_unbanked_control_v1"
-const DIAGNOSTICS := {"pulse_cannon":PULSE_DIAGNOSTIC,"plasma_spreader":SPREADER_DIAGNOSTIC,"warden_plasma_cannon":WARDEN_DIAGNOSTIC}
-const DIAGNOSTIC_LABELS := {"pulse_cannon":"Pulse","plasma_spreader":"Spreader","warden_plasma_cannon":"Warden"}
+const FLARE_DIAGNOSTIC := "expert_flare_x05_unbanked_control_v1"
+const DIAGNOSTICS := {"pulse_cannon":PULSE_DIAGNOSTIC,"plasma_spreader":SPREADER_DIAGNOSTIC,"warden_plasma_cannon":WARDEN_DIAGNOSTIC,"flare_cannon":FLARE_DIAGNOSTIC}
+const DIAGNOSTIC_LABELS := {"pulse_cannon":"Pulse","plasma_spreader":"Spreader","warden_plasma_cannon":"Warden","flare_cannon":"Flare"}
 const EFFECTIVE_CAP := 10
 const PROSPECTIVE_CAP := 15
 const CONTROL_ENTRY := 8
@@ -87,6 +88,7 @@ func attempt()->Dictionary:return _attempt
 func pulse_armed()->bool:return _armed_module=="pulse_cannon"
 func spreader_armed()->bool:return _armed_module=="plasma_spreader"
 func warden_armed()->bool:return _armed_module=="warden_plasma_cannon"
+func flare_armed()->bool:return _armed_module=="flare_cannon"
 func armed_diagnostic()->bool:return not _armed_module.is_empty()
 func diagnostic_label()->String:return DIAGNOSTIC_LABELS.get(_armed_module,"")
 
@@ -118,7 +120,7 @@ func _actual_complete(scene:Node,terminal:Terminal,context:Dictionary,cap:int)->
 	return budget!=null and budget.ended and not budget.failed and budget.resolved_q==Orbital.TOTAL and scene._waves.wave_index==Orbital.Source.waves.size() and manifest.get("seed")=="%016x"%_attempt.seed.enemy and Orbital.verify(manifest) and not CoreOutcome.capture(terminal,context,{}).is_empty()
 
 func diagnostic_completed(scene:Node,terminal:Terminal,context:Dictionary)->bool:
-	var armed:bool=(pulse_armed() and scene._cannon.expert_pulse_enabled) or (spreader_armed() and scene._cannon.expert_spreader_enabled) or (warden_armed() and scene._cannon.expert_warden_enabled)
+	var armed:bool=(pulse_armed() and scene._cannon.expert_pulse_enabled) or (spreader_armed() and scene._cannon.expert_spreader_enabled) or (warden_armed() and scene._cannon.expert_warden_enabled) or (flare_armed() and scene._cannon.expert_flare_enabled)
 	return armed and scene._cannon.module_id==_armed_module and _actual_complete(scene,terminal,context,PROSPECTIVE_CAP)
 
 func capture_terminal(scene:Node,terminal:Terminal,context:Dictionary)->Dictionary:
