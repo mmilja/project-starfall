@@ -328,6 +328,9 @@ const NEXT_SECTOR := {
 class RelayPod extends ProjectileStream.Shot:
 	var remaining := POD_DELAY
 
+	func cue_fraction() -> float:
+		return 1.0 - remaining / POD_DELAY
+
 class SweepDisc:
 	var route := PackedVector2Array()
 	var position: Vector2
@@ -2224,7 +2227,7 @@ func _draw() -> void:
 		for pod in _pods:
 			var at := pod.position
 			draw_circle(at, 8, Color("#283344"))
-			draw_arc(at, 11, -PI / 2, TAU * (1.0 - pod.remaining / POD_DELAY) - PI / 2, 32, Color("#ffd481"), 3, true)
+			draw_arc(at, 11, -PI / 2, TAU * pod.cue_fraction() - PI / 2, 32, Color("#ffd481"), 3, true)
 			draw_line(at, at + pod.direction * 22, Color("#a5f1f1"), 3, true)
 	if _waves != null and run.is_alive():
 		for activation in _waves.activations.values():
