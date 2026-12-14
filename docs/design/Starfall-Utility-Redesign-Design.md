@@ -1,5 +1,7 @@
 # Starfall — eight utility redesigns for the passive-shield game
 
+**Dec 14 locked decision:** [Completion design](Starfall-Completion-Design.md) hard shield cap3 applies to every public utility/mode; cap4 experimental reserve remains only rejected comparison evidence (E12/E16), not a public role. Maximize genuinely distinct compatible equipment; stable ownership/IDs and explicitly announced legacy reflection challenges preserved. E17r in [completion PR plan](Starfall-Completion-PR-Plan.md) selects proven cap3-compatible roles.
+
 **Design proposal, not implementation authorization.** Companion to [Core Rules](Starfall-Core-Rules-Design.md) and [Playability PR plan](Starfall-Playability-PR-Plan.md). No active shield in ordinary CoreV1, no recharge, no lives; passive stack picked up and consumed before tier loss. Former rechargeable equipment needs useful horizontal roles, not renamed auto-defense. Keep all eight stable utility IDs/acquisition, old functions available only in explicitly announced compatible legacy reflection challenges. This replaces obsolete timed Minimal Normal utility ladders in [equipment expansion](Starfall-Equipment-Expansion-Design.md). Parameters are paper candidates, subject to paired balance evidence.
 
 ## 1. Distinct tool roles without a third combat button

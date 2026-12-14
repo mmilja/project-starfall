@@ -1,5 +1,7 @@
 # Starfall — fair run rewards and scoring
 
+**Dec 14 record/authorization update:** [Completion design](Starfall-Completion-Design.md) controls authentic campaign-origin progression and full Normal completion unlocks, with separate Normal/Expert/Bullet Hell and standalone/campaign records. Preserve old records without inferring authentic new completion. The existing technical score rubric and frozen settlement remain; public parity is still measured. See [completion PR plan](Starfall-Completion-PR-Plan.md).
+
 **Status: design proposal, not implementation authorization.** Companion to [Core Rules](Starfall-Core-Rules-Design.md) and [Playability PR plan](Starfall-Playability-PR-Plan.md). Core means tier-as-health, no lives, stackable passive shield pickups, adaptive tier drops and a fresh randomized attempt on Retry. Preserve current Legacy behavior, records and banked awards. All scores, medals and mechanics below are starting proposals pending internal evidence. No code or gameplay testing was performed for this design.
 
 ## 1. Separate what the player did from what they keep

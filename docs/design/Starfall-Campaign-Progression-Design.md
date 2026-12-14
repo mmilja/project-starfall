@@ -1,5 +1,7 @@
 # Starfall — campaign progression and post-sortie rewards
 
+**Dec 14 owner decision:** [Completion design](Starfall-Completion-Design.md) supersedes banked-prerequisite-only new unlock assumptions. Only a genuine campaign from Sector 1 unlocks formerly locked next routes; standalone replay may continue into already unlocked sectors only. Defeat Retry keeps origin/new attempt seed; Retry Save is frozen. Every sector resets temporary rank, shields and charges using its entry profile, owned gear persists. Full contiguous Normal clear unlocks Expert NG+ and Bullet Hell independently. Follow the [completion PR plan](Starfall-Completion-PR-Plan.md).
+
 **Design proposal, not implementation authorization.** Companion to [Core Rules](Starfall-Core-Rules-Design.md), [enemy/boss rebalance](Starfall-Enemy-Boss-Balance-Design.md), [fair rewards/scoring](Starfall-Run-Reward-Design.md), [utility redesign](Starfall-Utility-Redesign-Design.md), [first-run teaching](Starfall-First-Run-Design.md) and [PR plan](Starfall-Playability-PR-Plan.md). No code/testing/implementation queue changes. Core rules no lives, rank-as-health, adaptive pickup probability, passive shield stack, hybrid fixed gates, reroll and separate modes remain controlling.
 
 ## 1. Earn new ways to fight, not mandatory permanent strength

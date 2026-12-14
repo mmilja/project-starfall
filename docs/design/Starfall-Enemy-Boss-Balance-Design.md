@@ -1,5 +1,7 @@
 # Starfall — enemy and boss rebalance under tier-based survival
 
+**Dec 14 evidence:** C11's first-window shortening is a measured hold (disproportionate Spreader cost, negligible T8–10 Pulse contrast); C22 shows unexplained quiet up to 17.983 seconds. [Completion design](Starfall-Completion-Design.md) and [completion PR plan](Starfall-Completion-PR-Plan.md) require actual local one-knob comparison and paced qualification before general rollout. No global HP or arbitrary difficulty budget change is approved.
+
 **Status:** Design only. Companion to [Core Rules](Starfall-Core-Rules-Design.md) and [Playability PR plan](Starfall-Playability-PR-Plan.md). No gameplay, numeric tuning, public rollout, release, or testing authorized. Current boss data below was checked against the seven implementations in `game/combat/`, sector design documents, and the GF06 finding. Legacy remains unchanged; numbers labeled candidate are comparison hypotheses.
 
 ## Survival and calibration
