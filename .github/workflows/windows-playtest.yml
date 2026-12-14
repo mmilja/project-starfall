@@ -69,6 +69,7 @@ on:
       - 'tools/c12_classic_field_smoke.gd'
       - 'tools/c13_core_hud_smoke.gd'
       - 'tools/c14_core_practice_smoke.gd'
+      - 'tools/c15_score_contract_smoke.gd'
       - 'tools/ambush_smoke.gd'
       - 'tools/l01_objective_smoke.gd'
       - 'tools/l02_handoff_smoke.gd'
@@ -501,6 +502,17 @@ jobs:
           $code = $LASTEXITCODE
           $log | Write-Output
           if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^C14 optional briefing, all live Core practice beats, skip and no bank passed$')) { throw "C14 optional internal Core practice checks failed" }
+
+
+      - name: Verify C15 immutable score and Core terminal evidence on Windows
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'c15-profile'
+          $pilot = (Resolve-Path tools/c15_score_contract_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^C15 score contract verified: immutable metadata, real Core contacts and Warden terminal, proof-only normalized scoring$')) { throw "C15 verification failed" }
 
       - name: Compare live Orbital protected-tier pilot and capture warning
         shell: pwsh
