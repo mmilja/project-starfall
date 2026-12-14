@@ -28,7 +28,7 @@ static func select(seed: String) -> Array[String]:
 	return result
 
 
-static func compile(seed: String) -> Dictionary:
+static func compile(seed: String, early_furnace := false) -> Dictionary:
 	var choices := select(seed)
 	if choices.size() != VARIANTS.size():
 		return _error("Invalid C22 qualification seed")
@@ -56,12 +56,49 @@ static func compile(seed: String) -> Dictionary:
 		# C21 reprices the modified real resource; mapping the old claim is
 		# necessary but insufficient to pass if a mirror changes a cost input.
 		reference.waves[variant.id] = reference.waves[base_id]
+	if early_furnace:
+		# N02 private comparison: translate only the paired Furnace hazard
+		# and Wraith pass. Keep relative lead, lane, tail and source price.
+		var slot := _wave_index(catalog, &"furnace_approach" if choices[2] == "original" else StringName("furnace_approach_%s" % choices[2]))
+		if slot < 0:
+			return _error("N02 Furnace source absent")
+		var baseline := catalog.waves[slot]
+		var candidate := _early_furnace(baseline)
+		if candidate == null:
+			return _error("N02 Furnace source changed")
+		catalog.waves[slot] = candidate
+		# Repricing by Binding is required; any changed packet cost is rejected.
+		reference.waves[candidate.id] = reference.waves[baseline.id]
 	var compiled := Binding.authored_control(catalog, reference)
 	if compiled.ok:
 		choices.make_read_only()
 		compiled["trial_variants"] = choices
 		compiled["qualification_seed"] = seed
 	return compiled
+
+
+## Fixed comparison offset only, no arbitrary public timing input.
+static func _early_furnace(base: WaveDefinition) -> WaveDefinition:
+	if base.rails.size() != 1 or not is_equal_approx(base.rails[0].warning_at, 17.5):
+		return null
+	var variant := base.duplicate(false) as WaveDefinition
+	variant.id = StringName("%s_n02_early" % base.id)
+	variant.spawns = base.spawns.duplicate()
+	variant.rails = base.rails.duplicate()
+	var changed := 0
+	for i in variant.spawns.size():
+		var old := variant.spawns[i]
+		if old.id == &"furnace_pass" and is_equal_approx(old.at_seconds, 20.0):
+			var spawn := old.duplicate(false) as SpawnEvent
+			spawn.at_seconds = 8.0
+			variant.spawns[i] = spawn
+			changed += 1
+	if changed != 1:
+		return null
+	var rail = base.rails[0].duplicate(false)
+	rail.warning_at = 5.5
+	variant.rails[0] = rail
+	return variant
 
 
 static func _author_variant(catalog: CombatEncounter, base: WaveDefinition, option: String) -> WaveDefinition:

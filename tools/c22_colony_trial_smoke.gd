@@ -81,8 +81,16 @@ func inspect_library(seeds: Dictionary) -> void:
 		"Original wave and rail data remain unchanged")
 
 
+func make_trial(seed: String):
+	return (Fixed if seed.is_empty() else Fixture).instantiate()
+
+
+func observe_pressure(_scene, _wave: int, _age: float, _threat_count: int, _tick: int) -> void:
+	pass
+
+
 func fly(seed: String, mouse: bool, controlled: bool) -> Dictionary:
-	var scene = (Fixed if seed.is_empty() else Fixture).instantiate()
+	var scene = make_trial(seed)
 	if not seed.is_empty():
 		scene.core_manifest_trial_seed = seed
 	# Compare the routes with no safety from shield pickups.
@@ -162,6 +170,7 @@ func fly(seed: String, mouse: bool, controlled: bool) -> Dictionary:
 		peak = maxi(peak, threat_count)
 		quiet = quiet + 1 if threat_count == 0 else 0
 		max_quiet = maxi(max_quiet, quiet)
+		observe_pressure(scene, wave, age, threat_count, tick)
 		var crossing_key := "%d:%d" % [wave, rail_id]
 		if rail != null:
 			var key := crossing_key
