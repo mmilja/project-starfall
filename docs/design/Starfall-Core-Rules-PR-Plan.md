@@ -1,5 +1,7 @@
 # Starfall — tier-based survival and adaptive recovery: conditional PR implementation plan
 
+**Dec 14 sequencing update:** [Completion PR plan](Starfall-Completion-PR-Plan.md) supersedes pending rollout/Expert ordering; original completed work and technical comparisons remain historical evidence. The [completion design](Starfall-Completion-Design.md) locks Core default, Classic-only, hard cap3, per-sector recovery and authentic campaign provenance.
+
 **Consolidated roadmap:** [Playability PR plan](Starfall-Playability-PR-Plan.md) provides the current deduplicated numbered implementation cards and five follow-up designs, while preserving these Core mechanics and acceptance requirements. No additional authorization is implied.
 
 **Status: design proposal and implementation specification only.** Companion to [Core Rules design](Starfall-Core-Rules-Design.md). User agreed to single-ship tier-as-health, passive stackable pickup shields, adaptive weapon drop chance both below and above target, randomized waves/fixed gates, reroll on public Retry, rising pressure with plateaus and separate Expert/Bullet Hell modes. This does not start implementation or authorize unreviewed tuning. Current A–O/GF01–GF06 and #129/#130 docs remain baseline evidence; new design supersedes conflicting planned assumptions, not actual code. Do not execute obsolete hard-floor, timed battery shield, same-seed Retry or two-layout rollout in parallel.

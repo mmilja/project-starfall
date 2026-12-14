@@ -1,5 +1,7 @@
 # Starfall — tier-based survival, recovery drops and core rules redesign
 
+**Final owner decisions, Dec 14:** [Completion design](Starfall-Completion-Design.md) is authoritative where this design differs: eventual Core default replaces old ordinary rules; Classic only, hard shield cap three, no protected floor, calibrated entry and expected finish per sector; authentic campaign origin from Sector 1 controls future unlock; Expert six-sector NG+ and separate Bullet Hell unlock after full Normal completion. Public activation still requires technical and separate readiness evidence. Follow the [completion PR plan](Starfall-Completion-PR-Plan.md).
+
 **Status: latest agreed design direction, not implementation authorization.** This document records the decisions discussed December 13 after #130 and supersedes the earlier *proposed* three-life/protected hard-floor, active/timed shield, same-seed Retry and two-layout public rollout models wherever they conflict. The shipping game and prior internal comparisons are unchanged. Earlier A–O/GF evidence remains historical evidence of those rules, not proof of the new ones. See the [companion implementation plan](Starfall-Core-Rules-PR-Plan.md). No gameplay work, automation or release started by these docs.
 
 ## 1. Decision register and player promise

@@ -1,5 +1,7 @@
 # Starfall — first-run experience and accessible teaching
 
+**Dec 14 completion direction:** Follow the [completion design](Starfall-Completion-Design.md) and [completion PR plan](Starfall-Completion-PR-Plan.md) for eventual Core default, Classic-only, no lives, cap3 passive shield, campaign origin and true Retry reroll. Preserve optional teaching, accessible bindings, no forced grind and independent readiness gates.
+
 **Design proposal, not implementation authorization.** Companion to [Core Rules](Starfall-Core-Rules-Design.md) and [Playability PR plan](Starfall-Playability-PR-Plan.md). No gameplay or profile changes.
 
 ## First-run experience: teach the new rules through play
