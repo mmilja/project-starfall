@@ -3,13 +3,14 @@ extends RefCounted
 const State := preload("res://combat/run_state.gd")
 const Focus := preload("res://shared/focus_lens_profile.gd")
 const Vector := preload("res://shared/vector_lens_profile.gd")
+const Induction := preload("res://shared/induction_travel_profile.gd")
 const VERSION := 1
 const RIG := "standard_shield"
 const ENGINE := "engine_accelerator"
 const SHIELD := "warden_shield_core"
 const SHIELD_REACH_A := [0, 2, 0, 1, 2]
 const SHIELD_REACH_B := [0, 2, 4, 6, 8]
-const LABELS := {RIG: "Standard Rig", ENGINE: "Engine Accelerator", Focus.ID: "Focus Lens", Vector.ID: "Vector Lens", SHIELD: "Shield Carrier Core"}
+const LABELS := {RIG: "Standard Rig", ENGINE: "Engine Accelerator", Focus.ID: "Focus Lens", Vector.ID: "Vector Lens", SHIELD: "Shield Carrier Core", Induction.ID: "Induction Coil"}
 const WAVE_PROOFS := [&"scout_entries", &"bastion_lane"]
 const PRIORITY_PROOFS := {&"center_flanks": &"center_right", &"offset_passes": &"shield_rook"}
 const ENGINE_A := [1.25, 1.27, 1.30, 1.32, 1.35]
@@ -88,6 +89,10 @@ func reserves_empty_shield_slot() -> bool:
 
 func label() -> String:
 	return LABELS.get(_id, "")
+
+
+func secondary_travel(id: String) -> Dictionary:
+	return Induction.snapshot(id, rank, _path) if _id == Induction.ID else {}
 
 
 func snapshot() -> Dictionary:

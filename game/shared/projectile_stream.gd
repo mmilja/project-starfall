@@ -9,6 +9,7 @@ class Shot:
 	# Optional immutable-at-launch game profile. Legacy streams still use
 	# advance() and their original fixed travel/callback.
 	var profile_speed := 0.0
+	var induction_profiled := false
 	var profile_payload := 1
 	var profile_range := 0.0
 	var profile_pierces := 0

@@ -47,17 +47,20 @@ func _launch_missiles() -> void:
 		_pending_rail = shot
 		_rail_fire_at = run.elapsed_time + info.lead
 	else:
-		_missiles.append(shot)
+		if _ledger.path() == Ledger.Path.STOCK:
+			_append_secondary_shot(shot)
+		else:
+			_missiles.append(shot)
 		$Launch.play()
 
-func _advance_contact_shots(travel: float, bounds: Rect2) -> void:
+func _advance_contact_shots(travel: float, bounds: Rect2, delta := 0.0) -> void:
 	if _pending_rail != null and run.is_alive() and run.elapsed_time >= _rail_fire_at:
-		var delta := travel / MISSILE_SPEED
-		_pending_rail.first_step_fraction = clampf((run.elapsed_time - _rail_fire_at) / delta, 0.0, 1.0) if delta > 0.0 else 0.0
+		var step_seconds := travel / MISSILE_SPEED
+		_pending_rail.first_step_fraction = clampf((run.elapsed_time - _rail_fire_at) / step_seconds, 0.0, 1.0) if step_seconds > 0.0 else 0.0
 		_missiles.append(_pending_rail)
 		_pending_rail = null
 		$Launch.play()
-	super._advance_contact_shots(travel, bounds)
+	super._advance_contact_shots(travel, bounds, delta)
 
 func _physics_process(delta: float) -> void:
 	super._physics_process(delta)
