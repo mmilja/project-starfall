@@ -5,6 +5,7 @@ const Objectives := preload("res://combat/objective_rules.gd")
 const Preferences := preload("res://ui/preference_rules.gd")
 const VERSION := 3
 const CoreOutcome := preload("res://profile/core_outcome.gd")
+const CoreCompatibility := preload("res://combat/core_compatibility.gd")
 const Catalog := preload("res://profile/sector_catalog.gd")
 const STANDARD_STYLE := "orbital_standard"
 const Fittings := preload("res://art/vanguard/fittings.gd")
@@ -254,6 +255,8 @@ func bank_core_outcome(snapshot: Dictionary) -> Error:
 	records.routes[snapshot.route] = true
 	if not snapshot.goal.is_empty():
 		records.goals[snapshot.route] = snapshot.goal.duplicate()
+		if snapshot.goal.id == CoreCompatibility.SAFFRON and CoreCompatibility.SAFFRON not in candidate.owned_styles:
+			candidate.owned_styles.append(CoreCompatibility.SAFFRON)
 	records.recent.append(snapshot.duplicate(true))
 	if records.recent.size() > CoreOutcome.RECENT_LIMIT:
 		records.recent.pop_front()
@@ -267,9 +270,11 @@ func _valid_core_goal(route: String, goal: Variant) -> bool:
 		return false
 	if goal.is_empty():
 		return true
+	if goal.size() == 2 and route == CoreCompatibility.ORBITAL and goal.get("id") == CoreCompatibility.SAFFRON:
+		return goal.get("version") == CoreCompatibility.NO_UNSHIELDED_VERSION
 	var actual: Dictionary = Objectives.BY_ROUTE.get(route, {})
 	# Reflect objectives stay Legacy until the reviewed C17 rules migration.
-	return goal.size() == 2 and not actual.is_empty() and actual.event != &"curve_reflected" and goal.get("id") == actual.id and goal.get("version") == actual.version
+	return goal.size() == 2 and not actual.is_empty() and not CoreCompatibility.requires_legacy_reflect(actual.id) and goal.get("id") == actual.id and goal.get("version") == actual.version
 
 
 func _valid_core_summary(entry: Variant) -> bool:
