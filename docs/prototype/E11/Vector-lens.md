@@ -1,0 +1,7 @@
+# E11: Vector Lens internal heading comparison
+
+Core candidate only for the existing stable `vector_lens` ID. It uses the most recent completed straight-steering step's actual lateral travel relative to stock speed. Movement under 10% stock, no displacement at a boundary, and pause/Retry produce no bias. It does not sample enemy position, warning geometry, aim assist, reload or hardware input speed. Candidate path A leads 2/3/4/5/6 degrees; B leads at R1/R2 and trails 4/5/6 degrees at R3–R5. No steering curve, tighter collision hull, utility stack, extra shot, faster cadence, or payload change.
+
+At actual projectile emission the bounded bias is added to the weapon's existing heading. Pulse/Warden, Spreader, Crossline and Flare are compatible on the known baseline. The dedicated cue shows the player's own next pattern axis and the actual Crossline next side; it is not an enemy indicator. Flare children derive heading from their immutable launch parent. Threadbeam remains its exact Legacy/normal ray and is explicitly not supported in this kit. Actual C07/C08/C10 moving-shot rungs use the same emission hook; the deep Crossline preview consults the authored next volley and same re-entry threshold.
+
+Legacy Vector Lens still reflects through normal active timing in its explicit compatibility rule, notably Return Fire. No new public preset, role selection, acquisition, hit, cooldown, pickup, rank-health or profile changes.

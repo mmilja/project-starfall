@@ -5,6 +5,7 @@ signal fired
 const ProjectileStream = preload("res://shared/projectile_stream.gd")
 const DeepProfiles = preload("res://shared/deep_weapon_profiles.gd")
 const Focus := preload("res://shared/focus_lens_profile.gd")
+const Vector := preload("res://shared/vector_lens_profile.gd")
 const PRIMARY_FIRE := &"primary_fire"
 const INTERVAL := 1.0 / 8.0
 const FLARE_DISTANCE := 224.0
@@ -35,6 +36,7 @@ var flare_profile_enabled := false
 var warden_profile_enabled := false
 var crossline_profile_enabled := false
 var own_pattern_width := Callable()
+var own_motion_heading := Callable()
 var _profile_index := 0
 var _profile_tier := 0
 var _profile_pending: Array[Dictionary] = []
@@ -193,6 +195,26 @@ func _width() -> float:
 	return float(own_pattern_width.call()) if own_pattern_width.is_valid() and Focus.supports(module_id) else 1.0
 
 
+func motion_heading() -> float:
+	return float(own_motion_heading.call()) if own_motion_heading.is_valid() and Vector.supports(module_id) else 0.0
+
+
+## The bias indicator points along the actual next single-lane heading;
+## other guns show the centre of their existing shot pattern.
+func next_motion_axis(tier: int) -> float:
+	var bias := motion_heading()
+	if module_id != DeepProfiles.Crossline.MODULE:
+		return bias
+	if tier > 3 and _uses_profile_stream():
+		var same_rank := _profile_tier == tier
+		var index := _profile_index + 1 if same_rank else 1
+		var reentry := same_rank and (_profile_reentry_armed or (_profile_has_fired and _profile_idle + 0.000001 >= DeepProfiles.Crossline.REENTRY_SECONDS))
+		var events := DeepProfiles.Crossline.volley(tier, index, reentry, next_side)
+		if not events.is_empty():
+			return bias + float(events[0].angle)
+	return bias + next_side * deg_to_rad(6.0 + 3.0 * clampi(tier, 1, 3))
+
+
 func _emit_profile_shot(event: Dictionary, muzzle: Transform2D, tier: int) -> void:
 	var factor := _width()
 	var offset: float = event.offset
@@ -200,7 +222,7 @@ func _emit_profile_shot(event: Dictionary, muzzle: Transform2D, tier: int) -> vo
 	if factor != 1.0:
 		offset = Focus.offset(module_id, offset, factor)
 		angle = Focus.heading(module_id, angle, factor, true)
-	var pulse := ProjectileStream.Shot.new(muzzle * Vector2(offset,0),-muzzle.y.normalized().rotated(angle))
+	var pulse := ProjectileStream.Shot.new(muzzle * Vector2(offset,0),-muzzle.y.normalized().rotated(angle + motion_heading()))
 	pulse.profile_speed = event.speed
 	pulse.profile_payload = event.payload
 	pulse.profile_range = event.range
@@ -220,6 +242,7 @@ func _update_fire_input(delta: float, muzzle: Transform2D, tier: int) -> void:
 		if _cooldown <= 0.0:
 			var spread := module_id == "plasma_spreader"
 			var factor := _width()
+			var motion := motion_heading()
 			var count := tier + 2 if spread else tier
 			if module_id in ["crossline_cannon", "flare_cannon"]:
 				count = 1
@@ -240,6 +263,8 @@ func _update_fire_input(delta: float, muzzle: Transform2D, tier: int) -> void:
 				if spread:
 					var angle := deg_to_rad(lane * 12.0)
 					direction = direction.rotated(Focus.heading(module_id, angle, factor) if factor != 1.0 else angle)
+				if motion != 0.0:
+					direction = direction.rotated(motion)
 				var shot := ProjectileStream.Shot.new(origin, direction)
 				if module_id == "flare_cannon":
 					shot.split_remaining = FLARE_DISTANCE
