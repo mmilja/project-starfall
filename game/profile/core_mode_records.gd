@@ -57,7 +57,7 @@ static func _valid_row(row: Variant, route: String, kind: String, core: Dictiona
 		return false
 	var entry: Variant = row.get("entry_profile")
 	if row.qualification == Session.LIVE_RECORD_CLASS:
-		if route != Session.CHAIN[0] or entry != route + ":normal_live_candidate_v1": return false
+		if route not in [Session.CHAIN[0], Session.CHAIN[1]] or entry != route + ":normal_live_candidate_v1": return false
 	elif entry != route + ":normal_entry_candidate_v1" and not (kind == "standalone" and route == Session.CHAIN[0] and entry == route + ":normal_fit_candidate_v1"):
 		return false
 	var revision: Variant = row.get("revision")

@@ -32,9 +32,13 @@ var _boss_pulse := false
 var _boss_inside := false
 
 
-func _init(run: State, receipts: Array[Dictionary], gear: Dictionary) -> void:
+func _init(run: State, receipts: Array[Dictionary], gear: Dictionary, qualification: Dictionary = {}) -> void:
 	var cohort := {"route": &"dead_colony", "mode": &"internal_qualification", "rules": &"core_v1",
 		"layout": &"classic", "pressure": &"c22_v0", "gear": "%s/%s/%s" % [gear.primary, gear.secondary, gear.utility]}
+	if not qualification.is_empty():
+		cohort.mode = &"guarded_normal_live_candidate_v1"
+		cohort.pressure = StringName("c26r/%s/%s" % [qualification.pace, qualification.profile])
+		cohort.gear = "%s/%s/%s/%s/%s" % [gear.primary, gear.secondary, gear.utility, qualification.secondary_path, qualification.utility_path]
 	var contract := {}
 	if receipts.size() == 7 and receipts[2].wave == X and receipts[4].wave == Y and receipts[6].wave == BOSS:
 		contract = Score.build(cohort, {"x": X, "y": Y, "boss": BOSS}, [

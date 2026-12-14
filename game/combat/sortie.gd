@@ -442,6 +442,8 @@ var _normal_campaign: NormalCampaign
 var _normal_attempt := {}
 var _orbital_qualification := false
 var _orbital_manifest := {}
+var _colony_qualification := false
+var _colony_manifest := {}
 var _normal_transition := false
 var _core_campaign_handoff := false
 var _core_campaign_target := ""
@@ -456,14 +458,18 @@ func configure_core_campaign_sortie(store: Node, target: String, opportunities: 
 	if _core_record_probe_store != store or store == null or sector_id not in CoreCampaign.CHAIN:
 		return false
 	if not fit.is_empty():
-		if session == null or (not session.is_fit_qualification() and not session.is_live_qualification()) or not CoreFit.verify(store, sector_id, fit) or scene_file_path != CoreFit.SCENES[fit.gear.secondary] or not has_method("_specialization_module") or call("_specialization_module") != fit.gear.secondary:
+		if session == null or (not session.is_fit_qualification() and not session.is_live_qualification()) or not CoreFit.verify(store, sector_id, fit, session.is_live_qualification()) or scene_file_path != CoreFit.SCENES[fit.gear.secondary] or not has_method("_specialization_module") or call("_specialization_module") != fit.gear.secondary:
 			return false
 		set("comparison_path", CoreFit.secondary_enum(fit.secondary_path))
 	if session != null:
 		if field_rect != CombatField.CLASSIC or encounter != store.catalog.sectors[sector_id].encounter or not _launch_snapshot.is_empty() or not _trial_snapshot.is_empty() or not session.bind_sortie(store, sector_id, self, fit):
 			return false
 		_normal_campaign = session
-		_orbital_qualification = session.is_live_qualification()
+		_orbital_qualification = session.is_live_qualification() and sector_id == CoreFit.ROUTE
+		_colony_qualification = session.is_live_qualification() and sector_id == CoreFit.COLONY
+		if _colony_qualification:
+			core_manifest_fixture = true
+			core_manifest_adaptive_fixture = true
 		core_control_hud_fixture = true
 	_core_campaign_handoff = true
 	if opportunities.has(target) and target not in store.profile.owned_modules:
@@ -482,6 +488,10 @@ func selected_core_fit() -> Dictionary:
 
 func orbital_qualification_manifest() -> Dictionary:
 	return _orbital_manifest
+
+
+func colony_qualification_manifest() -> Dictionary:
+	return _colony_manifest
 
 
 func leave_normal_campaign() -> bool:
@@ -990,7 +1000,7 @@ func _restart_attempt(reproduced: Dictionary) -> void:
 		_retry_button.tooltip_text = "Fresh layout and loot draws; the fixed gates stay." if cohesive else "New loot roll. The authored waves stay the same."
 	if _normal_campaign != null:
 		_retry_button.text = "New attempt"
-		_retry_button.tooltip_text = "Fresh layout and loot draws; fixed gates stay." if _orbital_qualification else "Fresh attempt and loot seed; current qualification route uses authored waves."
+		_retry_button.tooltip_text = "Fresh layout and loot draws; fixed gates stay." if (_orbital_qualification or _colony_qualification) else "Fresh attempt and loot seed; current qualification route uses authored waves."
 	var adaptive := core and core_adaptive_pickup_fixture and sector_id == &"orbital_defense" and (_orbital_qualification or encounter == SectorCatalog.ORBITAL.encounter) and field_rect == CombatField.CLASSIC and run.primary_tier_cap == 10 and AdaptivePickupPilot.supports(encounter)
 	if (adaptive and core_attempt_seed_fixture) or varied:
 		if _attempt_fittings.is_empty():
@@ -1029,9 +1039,17 @@ func _restart_attempt(reproduced: Dictionary) -> void:
 	_manifest_score = {}
 	var selected: Dictionary = {}
 	if varied:
-		selected = DeadColonyTrialLibrary.compile("%016x" % _attempt_seed.enemy)
-		if selected.get("ok", false) and run.primary_tier_cap == 10:
-			_manifest_recovery = ManifestRecovery.create(selected.encounter, selected.receipts, _attempt_seed.loot)
+		if _colony_qualification:
+			var entry: Dictionary = _normal_attempt.entry.recovery
+			selected = DeadColonyTrialLibrary.compile_live("%016x" % _attempt_seed.enemy, entry.pace)
+			_colony_manifest = selected
+			var proof := CoreFit.colony_proofs(selected)
+			if proof.get("ok", false) and _utility.configure_route_proofs(proof.wing, proof.priority) and run.primary_tier_cap == 10:
+				_manifest_recovery = ManifestRecovery.create(selected.encounter, selected.receipts, _attempt_seed.loot, entry.adaptive_drop_profile)
+		else:
+			selected = DeadColonyTrialLibrary.compile("%016x" % _attempt_seed.enemy)
+			if selected.get("ok", false) and run.primary_tier_cap == 10:
+				_manifest_recovery = ManifestRecovery.create(selected.encounter, selected.receipts, _attempt_seed.loot)
 		if _manifest_recovery == null or not _waves.replace_internal_budget(selected, _manifest_safe_boundary):
 			_wave_label.text = "Internal attempt unavailable; use the authored control"
 			set_physics_process(false)
@@ -1055,7 +1073,11 @@ func _restart_attempt(reproduced: Dictionary) -> void:
 		run.reset(recovery.entry_tier)
 		assert(run.primary_tier == recovery.entry_tier and run.passive_shields == recovery.shield_start and run.passive_shield_cap == recovery.shield_cap and run.missile_charges == recovery.secondary_stock, "N04 entry reset must match the frozen candidate profile")
 	if varied:
-		_manifest_tactics = ColonyTactics.new(run, selected.receipts, gear)
+		var score_cohort := {}
+		if _colony_qualification:
+			score_cohort = {"pace": _normal_attempt.entry.recovery.pace, "profile": _normal_attempt.entry.recovery.adaptive_drop_profile,
+				"secondary_path": selected_core_fit().secondary_path, "utility_path": selected_core_fit().utility_path}
+		_manifest_tactics = ColonyTactics.new(run, selected.receipts, gear, score_cohort)
 	if _shield.trial_rule == Trials.NONE:
 		run.set_shield_energy(0.0)
 	_last_rail = null
