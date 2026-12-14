@@ -24,6 +24,8 @@ signal objective_fact(wave: StringName, source: StringName, event: StringName, s
 signal special_warning(behavior: int)
 signal enemy_defeated(serial: int)
 signal authored_enemy_defeated(wave: int, source: StringName, position: Vector2)
+signal authored_enemy_exited(wave: int, source: StringName, position: Vector2)
+signal authored_enemy_hit(wave: int, source: StringName, serial: int)
 signal pickup_spawned(kind: RunState.Pickup, position: Vector2)
 signal recovery_earned(unlock_id: StringName, display_name: String)
 signal wave_cleared(index: int)
@@ -225,6 +227,23 @@ func bind_internal_budget(receipts: Array[Dictionary], total: int, safe_boundary
 	_safe_boundary = safe_boundary
 
 
+## Retry replaces immutable generated resources while retaining signal wiring
+## and the existing WeaponRange's reference to this director.
+func replace_internal_budget(candidate: Dictionary, safe_boundary: Callable) -> bool:
+	if budget == null or not candidate.get("ok", false):
+		return false
+	var next_encounter: Encounter = candidate.encounter
+	if next_encounter.id != &"c21_internal_manifest":
+		return false
+	var next_catalog := EncounterCatalog.new(next_encounter, _field)
+	if not next_catalog.errors.is_empty():
+		return false
+	_encounter = next_encounter
+	_catalog = next_catalog
+	bind_internal_budget(candidate.receipts, candidate.total_q, safe_boundary)
+	return validation_errors.is_empty()
+
+
 func reset() -> void:
 	if not validation_errors.is_empty():
 		return
@@ -300,6 +319,7 @@ func advance(time: float) -> void:
 			# Hold the route clock for the same interval used by the repair cue.
 			age -= clampf(age - enemy.spawn.attack_at_seconds + SPECIAL_WARNING, 0, SPECIAL_WARNING)
 		if enemy.route.exits_on_completion and not enemy.required and age + RunState.TIME_EPSILON >= enemy.route.travel_seconds:
+			authored_enemy_exited.emit(wave_index, enemy.spawn.id, enemy.position)
 			live_enemies.remove_at(index)
 		else:
 			enemy.previous_position = enemy.position
@@ -404,6 +424,7 @@ func damage(enemy: LiveEnemy, amount: int) -> void:
 	if not live_enemies.has(enemy) or amount <= 0 or not can_damage(enemy):
 		return
 	enemy.health = maxi(0, enemy.health - amount)
+	authored_enemy_hit.emit(wave_index, enemy.spawn.id, enemy.serial)
 	if enemy.definition.behavior == Enemy.Behavior.SCREEN_GUARD and enemy.plate_normal.is_zero_approx() and enemy.opening_index >= 0:
 		objective_fact.emit(_encounter.waves[wave_index].id, enemy.spawn.id, &"opening_damage", enemy.serial, enemy.opening_index, &"")
 	if enemy.health == 0:

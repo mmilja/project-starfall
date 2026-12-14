@@ -260,6 +260,12 @@ const AdaptivePickupPilot := preload("res://combat/orbital_recovery_pilot.gd")
 var _adaptive_pickup: AdaptivePickupPilot
 const ManifestEncounter := preload("res://combat/pressure/manifest_encounter.gd")
 const DeadColonyTrialLibrary := preload("res://combat/pressure/dead_colony_trial_library.gd")
+const ManifestRecovery := preload("res://combat/pressure/manifest_recovery.gd")
+const ColonyTactics := preload("res://combat/pressure/colony_tactics.gd")
+var _manifest_recovery: ManifestRecovery
+var _manifest_tactics: ColonyTactics
+var _manifest_score: Dictionary = {}
+@export var core_manifest_adaptive_fixture := false
 @export var core_manifest_fixture := false
 @export var core_manifest_trial_seed := ""
 @export var core_survival_fixture := false
@@ -518,14 +524,30 @@ func _ready() -> void:
 	_waves.enemy_defeated.connect(run.record_enemy_kill)
 	_waves.authored_enemy_defeated.connect(func(wave: int, source: StringName, position: Vector2) -> void:
 		if _adaptive_pickup != null:
-			_adaptive_pickup.enemy_killed(wave, source, position))
+			_adaptive_pickup.enemy_killed(wave, source, position)
+		if _manifest_recovery != null:
+			_manifest_recovery.actor(wave, source, &"kill")
+		if _manifest_tactics != null:
+			_manifest_tactics.defeated(wave, source))
+	_waves.authored_enemy_exited.connect(func(wave: int, source: StringName, _position: Vector2) -> void:
+		if _manifest_recovery != null:
+			_manifest_recovery.actor(wave, source, &"exit"))
+	_waves.authored_enemy_hit.connect(func(wave: int, source: StringName, serial: int) -> void:
+		if _manifest_tactics != null:
+			_manifest_tactics.enemy_hit(wave, source, serial))
 	_range.adaptive_offer_removed.connect(func(id: StringName, reason: StringName) -> void:
 		if _adaptive_pickup != null:
-			_adaptive_pickup.offer_removed(id, reason))
+			_adaptive_pickup.offer_removed(id, reason)
+		if _manifest_recovery != null:
+			_manifest_recovery.removed(id, reason))
 	_waves.wave_cleared.connect(func(index: int) -> void:
 		run.record_wave_clear(index, _terminal != null and _terminal.core_destroyed())
 		if _adaptive_pickup != null:
 			_adaptive_pickup.wave_cleared(index, _range)
+		if _manifest_recovery != null:
+			_manifest_recovery.clear(index, _range)
+		if _manifest_tactics != null:
+			_manifest_tactics.flush_rail()
 		if _floor_pilot_enabled() and index >= 0 and index < encounter.waves.size():
 			var floor: int = protected_floor_grants.get(encounter.waves[index].id, 1)
 			run.queue_protected_floor(index, floor)
@@ -643,14 +665,14 @@ func internal_attempt_seed() -> Dictionary:
 
 
 func reproduce_internal_attempt(record: Dictionary) -> bool:
-	if _attempt_seed.is_empty() or %SaveRetry.visible:
+	if _attempt_seed.is_empty() or %SaveRetry.visible or (core_manifest_adaptive_fixture and _core_record_probe_store != null):
 		return false
 	if record.get("launch") != _attempt_fittings:
 		return false
 	var seed_fields := record.duplicate()
 	seed_fields.erase("launch")
 	var reproduced := AttemptSeed.reproduce(seed_fields)
-	if reproduced.is_empty():
+	if reproduced.is_empty() or reproduced.director != _attempt_seed.director:
 		return false
 	_restart_attempt(reproduced)
 	return true
@@ -748,7 +770,8 @@ func _restart_attempt(reproduced: Dictionary) -> void:
 	_shield.trial_rule = _trial_snapshot.get("rule", Trials.CURRENT)
 	_shield.equip(gear.utility)
 	_cannon.module_id = gear.primary
-	_cannon.deep_profile_enabled = deep_weapon_pilot and fixture_results and _trial_snapshot.is_empty() and ((sector_id == &"orbital_defense" and encounter.id == &"orbital_defense") or _finale_fixture_enabled() or is_core_practice()) and _cannon.DeepProfiles.supported(gear.primary)
+	var varied := core_manifest_adaptive_fixture and _waves.budget != null and core_manifest_trial_seed.is_empty()
+	_cannon.deep_profile_enabled = deep_weapon_pilot and fixture_results and _trial_snapshot.is_empty() and ((sector_id == &"orbital_defense" and encounter.id == &"orbital_defense") or _finale_fixture_enabled() or varied or is_core_practice()) and _cannon.DeepProfiles.supported(gear.primary)
 	run.primary_tier_cap = _cannon.DeepProfiles.MAX_TIER if _cannon.deep_profile_enabled else RunState.MAX_PRIMARY_TIER
 	_secondary = gear.secondary
 	run.missile_capacity = 1 if _secondary in ["rail_capacitor", "warden_missile_rack", "interceptor_pod", "sweep_disc"] else RunState.MAX_MISSILE_CHARGES
@@ -770,27 +793,47 @@ func _restart_attempt(reproduced: Dictionary) -> void:
 		_retry_button.text = "New variation"
 		_retry_button.tooltip_text = "New loot roll. The authored waves stay the same."
 	var adaptive := core and core_adaptive_pickup_fixture and sector_id == &"orbital_defense" and encounter == SectorCatalog.ORBITAL.encounter and field_rect == CombatField.CLASSIC and run.primary_tier_cap == 10 and AdaptivePickupPilot.supports(encounter)
-	if adaptive and core_attempt_seed_fixture:
+	if (adaptive and core_attempt_seed_fixture) or varied:
 		if _attempt_fittings.is_empty():
 			# The exact authored route, Classic field and CoreV1 rules are fixed by
 			# the fixture guards above. Preserve the editable profile choices too.
-			_attempt_fittings = {"route": sector_id, "mode": &"fixed_orbital_pilot", "rules": RunState.Rules.CORE_V1,
+			_attempt_fittings = {"route": sector_id, "mode": &"varied_colony_pilot" if varied else &"fixed_orbital_pilot", "rules": RunState.Rules.CORE_V1,
 				"field": field_rect, "tie": core_terminal_tie, "shield_cap": core_passive_shield_cap,
 				"grace": core_contact_grace, "gear": gear, "style": _launch_style, "choices": _launch_choices.duplicate(true)}
 			_attempt_fittings.choices.make_read_only()
 			_attempt_fittings.make_read_only()
-		_attempt_seed = (reproduced if not reproduced.is_empty() else _attempt_allocator.allocate()).duplicate()
+		_attempt_seed = (reproduced if not reproduced.is_empty() else _attempt_allocator.allocate(AttemptSeed.COLONY if varied else AttemptSeed.DIRECTOR)).duplicate()
 		_attempt_seed["launch"] = _attempt_fittings
 		_attempt_seed.make_read_only()
 	else:
 		_attempt_seed = {}
 	_adaptive_pickup = AdaptivePickupPilot.new(_attempt_seed.get("loot", AdaptivePickupPilot.FIXED_SEED)) if adaptive else null
-	_range.suppress_authored_weapon_pickups = adaptive
+	if _manifest_tactics != null:
+		_manifest_tactics.finish(false)
+	_manifest_tactics = null
+	_manifest_recovery = null
+	_manifest_score = {}
+	var selected: Dictionary = {}
+	if varied:
+		selected = DeadColonyTrialLibrary.compile("%016x" % _attempt_seed.enemy)
+		if selected.get("ok", false) and run.primary_tier_cap == 10:
+			_manifest_recovery = ManifestRecovery.create(selected.encounter, selected.receipts, _attempt_seed.loot)
+		if _manifest_recovery == null or not _waves.replace_internal_budget(selected, _manifest_safe_boundary):
+			_wave_label.text = "Internal attempt unavailable; use the authored control"
+			set_physics_process(false)
+			set_process_unhandled_input(false)
+			_ship.set_physics_process(false)
+			_ship.set_process_input(false)
+			return
+		encounter = selected.encounter
+	_range.suppress_authored_weapon_pickups = adaptive or varied
 	if core and _core_record_probe_store != null and reproduced.is_empty() and not is_core_practice():
 		_core_record_probe_context = {"receipt": Crypto.new().generate_random_bytes(16).hex_encode(),
 			"revision": _core_record_probe_store.core_revision(), "route": sector_id, "field": field_name(),
 			"gear": _visual_gear}
 	run.reset()
+	if varied:
+		_manifest_tactics = ColonyTactics.new(run, selected.receipts, gear)
 	if _shield.trial_rule == Trials.NONE:
 		run.set_shield_energy(0.0)
 	_last_rail = null
@@ -901,19 +944,28 @@ func _physics_process(delta: float) -> void:
 		_terminal.set_physics_process(false)
 		_terminal.apply_ui_scale(get_node("/root/LocalProfile").profile.settings.get("UI scale", 100))
 		_terminal.salvage_confirmed.connect(_show_victory)
+		if _manifest_tactics != null and _terminal is ColonyTactics.Sentinel:
+			_terminal.actual_part_damage.connect(func(part: int, destroyed: bool) -> void:
+				_manifest_tactics.boss_hit(_terminal, part, destroyed))
 		_wave_label.text = "Wave %d / %d   %s" % [_waves.wave_index + 1, encounter.waves.size(), String(_terminal.name).capitalize()]
 	var rail := _waves.current_rail()
 	if rail != _last_rail:
 		_last_rail = rail
 		if rail != null and is_instance_valid(_rail_audio):
 			_rail_audio.play()
-	if rail != null and _waves.rail_active(rail):
+	var rail_active := rail != null and _waves.rail_active(rail)
+	var rail_slot: int = encounter.waves[_waves.wave_index].rails.find(rail) if rail != null else -1
+	var rail_inside := false
+	if rail_active:
 		var left := minf(ship_position.x, _previous_ship_position.x) - Vanguard.CONTACT_RADIUS
 		var right := maxf(ship_position.x, _previous_ship_position.x) + Vanguard.CONTACT_RADIUS
-		if left <= rail.right and right >= rail.left:
+		rail_inside = left <= rail.right and right >= rail.left
+		if rail_inside:
 			var cause := &"Debris passage" if rail.debris_passage else &"Rail"
-			var slot: int = encounter.waves[_waves.wave_index].rails.find(rail)
-			_ship_contact(RunState.ContactSource.RAIL, slot, StringName("rail:%d:%d" % [_waves.wave_index, slot]), cause)
+			_ship_contact(RunState.ContactSource.RAIL, rail_slot, StringName("rail:%d:%d" % [_waves.wave_index, rail_slot]), cause)
+	if _manifest_tactics != null:
+		_manifest_tactics.rail_step(_waves.wave_index, rail_slot, rail_active, rail_inside)
+		_manifest_tactics.gantry_step(_waves)
 	var previous_contacts := 0
 	var previous_parts: Array[Vector2] = []
 	if _terminal != null:
@@ -922,6 +974,8 @@ func _physics_process(delta: float) -> void:
 				previous_parts.append(_terminal.target_center(part))
 		previous_contacts = _terminal.contacts
 		_terminal.advance_pattern(delta)
+		if _manifest_tactics != null and _terminal is ColonyTactics.Sentinel:
+			_manifest_tactics.boss_step(_terminal, _previous_ship_position, ship_position)
 	_range.update_mark()
 	if _cannon.module_id == "threadbeam":
 		_advance_beam(delta, muzzle, bounds)
@@ -977,6 +1031,10 @@ func _physics_process(delta: float) -> void:
 		if _terminal.core_destroyed():
 			if _adaptive_pickup != null:
 				_adaptive_pickup.settle(run, _range, _waves.wave_index)
+			if _manifest_recovery != null:
+				_manifest_recovery.settle(run, _range, _waves.wave_index, _waves.current_rail())
+			if _manifest_tactics != null:
+				_manifest_score = _manifest_tactics.finish(run.allows_terminal_victory(true))
 			if run.allows_terminal_victory(true):
 				_waves.resolve_clear(true)
 			if _terminal.outcome == Terminal.Outcome.VICTORY:
@@ -1001,6 +1059,8 @@ func _physics_process(delta: float) -> void:
 			_threats.advance(_waves.live_enemies, run.elapsed_time, _previous_ship_position, ship_position)
 	if _adaptive_pickup != null:
 		_adaptive_pickup.settle(run, _range, _waves.wave_index)
+	if _manifest_recovery != null:
+		_manifest_recovery.settle(run, _range, _waves.wave_index, _waves.current_rail())
 	# Ordinary clear may precede a hostile bolt or dive contact this step.
 	# Settle only after those and ordinary pickup collection.
 	_settle_tier_progression()
@@ -1232,7 +1292,11 @@ func _show_victory() -> void:
 	var status := "Victory banked • Recoveries kept in Hangar" if _victory_saved else "Save failed (%s). Pending" % error_string(saved)
 	if fixture_results:
 		status = "Fixture recovery"
-	if _core_bindings != null:
+	if _manifest_tactics != null:
+		_final_score.text = _manifest_grade() + "\nInternal qualification · not banked"
+		if not names.is_empty():
+			_final_score.text += "\n" + "\n".join(names)
+	elif _core_bindings != null:
 		_final_score.text = _core_result_summary() + "\nFixture recovery · not banked"
 		if not names.is_empty():
 			_final_score.text += "\n" + "\n".join(names)
@@ -1269,6 +1333,12 @@ func _show_victory() -> void:
 		%SaveRetry.grab_focus()
 
 
+func _manifest_grade() -> String:
+	if _manifest_score.get("evaluated", false):
+		return "%s %d/1000" % [String(_manifest_score.grade).capitalize(), _manifest_score.score]
+	return "Unscored"
+
+
 func _show_core_record_probe_result() -> void:
 	_terminal.results.hide()
 	_show_results()
@@ -1279,13 +1349,13 @@ func _show_core_record_probe_result() -> void:
 			var rule: Dictionary = Objectives.BY_ROUTE.get(sector_id, {})
 			if rule.get("id") == proof:
 				goal = {"id": proof, "version": rule.version}
-		_core_record_probe_snapshot = CoreOutcome.capture(_terminal, _core_record_probe_context, goal)
+		_core_record_probe_snapshot = CoreOutcome.capture(_terminal, _core_record_probe_context, goal, _manifest_score)
 	var saved := ERR_INVALID_DATA
 	if not _core_record_probe_snapshot.is_empty():
 		saved = _core_record_probe_store.bank_core_outcome(_core_record_probe_snapshot)
 	_victory_saved = saved == OK
 	%ResultTitle.text = "Core fixture victory"
-	_final_score.text = "Unscored · " + ("Probe snapshot saved" if _victory_saved else "Pending · " + error_string(saved))
+	_final_score.text = _manifest_grade() + " · " + ("Probe snapshot saved" if _victory_saved else "Pending · " + error_string(saved))
 	%SaveRetry.visible = not _victory_saved
 	_retry_button.visible = _victory_saved
 	%DefeatReturnButton.visible = _victory_saved
@@ -1965,6 +2035,8 @@ func _show_shield_feedback() -> void:
 func _show_defeat() -> void:
 	if _waves.budget != null:
 		_waves.budget.stop()
+	if _manifest_tactics != null:
+		_manifest_score = _manifest_tactics.finish(false)
 	if not _trial_snapshot.is_empty():
 		_trial_finished = true
 		_show_trial_result()

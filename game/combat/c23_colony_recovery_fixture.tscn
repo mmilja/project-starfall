@@ -1,0 +1,8 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="PackedScene" path="res://combat/c21_manifest_fixture.tscn" id="1_control"]
+
+[node name="ColonyRecoveryFixture" instance=ExtResource("1_control")]
+internal_route_label = "C23 Dead Colony adaptive qualification"
+core_manifest_adaptive_fixture = true
+deep_weapon_pilot = true
