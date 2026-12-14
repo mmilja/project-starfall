@@ -1,0 +1,101 @@
+gear,rank,mouse,mode,lane,won,at_tick,first_open_tick,opening_count,core_damage,parts,attack_families,contact_count,contacts_absorbed,contact_causes,entry_tier,end_tier,shield_start,shield_end,crossing_distance,crossed_after_bolt
+pulse_cannon,1,False,baseline,360.0,True,612,186,2,"[15,9]","[3,3,3]","[""Ambush"",""Linked fire"",""Linked fire""]",0,0,[],1,1,0,0,0.0,False
+pulse_cannon,1,False,short_rejected,360.0,True,912,186,3,"[4,15,5]","[3,3,3]","[""Ambush"",""Linked fire"",""Linked fire"",""Gravity curve""]",0,0,[],1,1,0,0,0.0,False
+pulse_cannon,1,False,center,360.0,True,942,186,3,"{""1"":15,""2"":9}","[3,3,3]","[""Ambush"",""Linked fire"",""Linked fire"",""Gravity curve""]",0,0,[],1,1,0,0,0.0,False
+pulse_cannon,1,False,follow,360.0,True,612,186,2,"{""0"":15,""1"":9}","[3,3,3]","[""Ambush"",""Linked fire"",""Linked fire""]",0,0,[],1,1,0,0,122.2,True
+pulse_cannon,1,False,edge_prefire,276.0,False,2699,186,8,{},"[0,3,3]","[""Linked fire"",""Linked fire"",""Gravity curve"",""Linked fire"",""Linked fire"",""Gravity curve"",""Linked fire"",""Linked fire""]",0,0,[],1,1,0,0,87.3,False
+pulse_cannon,1,False,edge_prefire,300.0,False,131,-1,0,{},"[3,3,3]","[""Ambush""]",1,0,"[""Incoming shot""]",1,1,0,0,61.1,False
+pulse_cannon,1,False,edge_prefire,324.0,False,2699,186,8,{},"[3,3,0]","[""Ambush"",""Linked fire"",""Linked fire"",""Ambush"",""Linked fire"",""Linked fire"",""Ambush"",""Linked fire"",""Linked fire""]",0,0,[],1,1,0,0,34.9,False
+pulse_cannon,1,False,edge_prefire,360.0,True,868,186,3,"{""1"":20,""2"":4}","[3,3,3]","[""Ambush"",""Linked fire"",""Linked fire"",""Gravity curve""]",0,0,[],1,1,0,0,0.0,False
+pulse_cannon,8,False,baseline,360.0,True,258,186,1,[24],"[3,3,3]","[""Ambush""]",0,0,[],8,8,0,0,0.0,False
+pulse_cannon,8,False,short_rejected,360.0,True,562,186,2,"[16,8]","[3,3,3]","[""Ambush"",""Linked fire"",""Linked fire""]",0,0,[],8,8,0,0,0.0,False
+pulse_cannon,8,False,center,360.0,True,588,186,2,"{""1"":24}","[3,3,3]","[""Ambush"",""Linked fire"",""Linked fire""]",0,0,[],8,8,0,0,0.0,False
+pulse_cannon,8,False,follow,360.0,True,257,186,1,"{""0"":24}","[3,3,3]","[""Ambush""]",0,0,[],8,8,0,0,61.1,True
+pulse_cannon,8,False,edge_prefire,276.0,True,280,186,1,"{""0"":24}","[0,3,3]",[],0,0,[],8,8,0,0,87.3,False
+pulse_cannon,8,False,edge_prefire,300.0,True,220,186,1,"{""0"":24}","[3,3,0]","[""Ambush""]",1,0,"[""Incoming shot""]",8,7,0,0,61.1,False
+pulse_cannon,8,False,edge_prefire,324.0,True,275,186,1,"{""0"":24}","[3,3,0]","[""Ambush""]",0,0,[],8,8,0,0,34.9,False
+pulse_cannon,8,False,edge_prefire,360.0,True,547,186,2,"{""1"":24}","[3,3,3]","[""Ambush"",""Linked fire"",""Linked fire""]",0,0,[],8,8,0,0,0.0,False
+pulse_cannon,10,False,baseline,360.0,True,257,186,1,[24],"[3,3,3]","[""Ambush""]",0,0,[],10,10,0,0,0.0,False
+pulse_cannon,10,False,short_rejected,360.0,True,554,186,2,"[17,7]","[3,3,3]","[""Ambush"",""Linked fire"",""Linked fire""]",0,0,[],10,10,0,0,0.0,False
+pulse_cannon,10,False,center,360.0,True,587,186,2,"{""1"":24}","[3,3,3]","[""Ambush"",""Linked fire"",""Linked fire""]",0,0,[],10,10,0,0,0.0,False
+pulse_cannon,10,False,follow,360.0,True,257,186,1,"{""0"":24}","[3,3,3]","[""Ambush""]",0,0,[],10,10,0,0,61.1,True
+pulse_cannon,10,False,edge_prefire,276.0,True,280,186,1,"{""0"":24}","[0,3,3]",[],0,0,[],10,10,0,0,87.3,False
+pulse_cannon,10,False,edge_prefire,300.0,True,220,186,1,"{""0"":24}","[3,3,0]","[""Ambush""]",1,0,"[""Incoming shot""]",10,9,0,0,61.1,False
+pulse_cannon,10,False,edge_prefire,324.0,True,275,186,1,"{""0"":24}","[3,3,0]","[""Ambush""]",0,0,[],10,10,0,0,34.9,False
+pulse_cannon,10,False,edge_prefire,360.0,True,547,186,2,"{""1"":24}","[3,3,3]","[""Ambush"",""Linked fire"",""Linked fire""]",0,0,[],10,10,0,0,0.0,False
+pulse_cannon,8,False,S2_commit,300.0,True,257,186,1,"{""0"":24}","[3,3,3]","[""Ambush""]",1,1,"[""Incoming shot""]",8,8,2,1,61.1,False
+pulse_cannon,1,True,baseline,360.0,True,612,186,2,"[15,9]","[3,3,3]","[""Ambush"",""Linked fire"",""Linked fire""]",0,0,[],1,1,0,0,0.0,False
+pulse_cannon,1,True,short_rejected,360.0,True,912,186,3,"[4,15,5]","[3,3,3]","[""Ambush"",""Linked fire"",""Linked fire"",""Gravity curve""]",0,0,[],1,1,0,0,0.0,False
+pulse_cannon,1,True,center,360.0,True,942,186,3,"{""1"":15,""2"":9}","[3,3,3]","[""Ambush"",""Linked fire"",""Linked fire"",""Gravity curve""]",0,0,[],1,1,0,0,0.0,False
+pulse_cannon,1,True,follow,360.0,True,612,186,2,"{""0"":15,""1"":9}","[3,3,3]","[""Ambush"",""Linked fire"",""Linked fire""]",0,0,[],1,1,0,0,120.0,True
+pulse_cannon,1,True,edge_prefire,276.0,False,2699,186,8,"{""0"":19}","[0,3,3]","[""Linked fire"",""Linked fire"",""Gravity curve"",""Linked fire"",""Linked fire"",""Gravity curve"",""Linked fire"",""Linked fire""]",0,0,[],1,1,0,0,84.0,False
+pulse_cannon,1,True,edge_prefire,300.0,False,131,-1,0,{},"[3,3,3]","[""Ambush""]",1,0,"[""Incoming shot""]",1,1,0,0,60.0,False
+pulse_cannon,1,True,edge_prefire,324.0,False,2699,186,8,"{""0"":19}","[3,3,0]","[""Ambush"",""Linked fire"",""Linked fire"",""Ambush"",""Linked fire"",""Linked fire"",""Ambush"",""Linked fire"",""Linked fire""]",0,0,[],1,1,0,0,36.0,False
+pulse_cannon,1,True,edge_prefire,360.0,True,868,186,3,"{""1"":20,""2"":4}","[3,3,3]","[""Ambush"",""Linked fire"",""Linked fire"",""Gravity curve""]",0,0,[],1,1,0,0,0.0,False
+pulse_cannon,8,True,baseline,360.0,True,258,186,1,[24],"[3,3,3]","[""Ambush""]",0,0,[],8,8,0,0,0.0,False
+pulse_cannon,8,True,short_rejected,360.0,True,562,186,2,"[16,8]","[3,3,3]","[""Ambush"",""Linked fire"",""Linked fire""]",0,0,[],8,8,0,0,0.0,False
+pulse_cannon,8,True,center,360.0,True,588,186,2,"{""1"":24}","[3,3,3]","[""Ambush"",""Linked fire"",""Linked fire""]",0,0,[],8,8,0,0,0.0,False
+pulse_cannon,8,True,follow,360.0,True,258,186,1,"{""0"":24}","[3,3,3]","[""Ambush""]",0,0,[],8,8,0,0,60.0,True
+pulse_cannon,8,True,edge_prefire,276.0,True,249,186,1,"{""0"":24}","[0,3,3]",[],0,0,[],8,8,0,0,84.0,False
+pulse_cannon,8,True,edge_prefire,300.0,True,220,186,1,"{""0"":24}","[3,3,0]","[""Ambush""]",1,0,"[""Incoming shot""]",8,7,0,0,60.0,False
+pulse_cannon,8,True,edge_prefire,324.0,True,244,186,1,"{""0"":24}","[3,3,0]","[""Ambush""]",0,0,[],8,8,0,0,36.0,False
+pulse_cannon,8,True,edge_prefire,360.0,True,547,186,2,"{""1"":24}","[3,3,3]","[""Ambush"",""Linked fire"",""Linked fire""]",0,0,[],8,8,0,0,0.0,False
+pulse_cannon,10,True,baseline,360.0,True,257,186,1,[24],"[3,3,3]","[""Ambush""]",0,0,[],10,10,0,0,0.0,False
+pulse_cannon,10,True,short_rejected,360.0,True,554,186,2,"[17,7]","[3,3,3]","[""Ambush"",""Linked fire"",""Linked fire""]",0,0,[],10,10,0,0,0.0,False
+pulse_cannon,10,True,center,360.0,True,587,186,2,"{""1"":24}","[3,3,3]","[""Ambush"",""Linked fire"",""Linked fire""]",0,0,[],10,10,0,0,0.0,False
+pulse_cannon,10,True,follow,360.0,True,257,186,1,"{""0"":24}","[3,3,3]","[""Ambush""]",0,0,[],10,10,0,0,60.0,True
+pulse_cannon,10,True,edge_prefire,276.0,True,241,186,1,"{""0"":24}","[0,3,3]",[],0,0,[],10,10,0,0,84.0,False
+pulse_cannon,10,True,edge_prefire,300.0,True,220,186,1,"{""0"":24}","[3,3,0]","[""Ambush""]",1,0,"[""Incoming shot""]",10,9,0,0,60.0,False
+pulse_cannon,10,True,edge_prefire,324.0,True,236,186,1,"{""0"":24}","[3,3,0]","[""Ambush""]",0,0,[],10,10,0,0,36.0,False
+pulse_cannon,10,True,edge_prefire,360.0,True,547,186,2,"{""1"":24}","[3,3,3]","[""Ambush"",""Linked fire"",""Linked fire""]",0,0,[],10,10,0,0,0.0,False
+pulse_cannon,8,True,S2_commit,300.0,True,258,186,1,"{""0"":24}","[3,3,3]","[""Ambush""]",1,1,"[""Incoming shot""]",8,8,2,1,60.0,False
+plasma_spreader,1,False,baseline,360.0,True,1311,186,4,"[6,6,6,6]","[3,3,3]","[""Ambush"",""Linked fire"",""Linked fire"",""Gravity curve"",""Ambush""]",0,0,[],1,1,0,0,0.0,False
+plasma_spreader,1,False,short_rejected,360.0,True,1626,186,5,"[1,6,6,6,5]","[3,3,3]","[""Ambush"",""Linked fire"",""Linked fire"",""Gravity curve"",""Ambush"",""Linked fire"",""Linked fire""]",0,0,[],1,1,0,0,0.0,False
+plasma_spreader,1,False,center,360.0,True,1641,186,5,"{""1"":6,""2"":6,""3"":6,""4"":6}","[3,3,3]","[""Ambush"",""Linked fire"",""Linked fire"",""Gravity curve"",""Ambush"",""Linked fire"",""Linked fire""]",0,0,[],1,1,0,0,0.0,False
+plasma_spreader,1,False,follow,360.0,True,1311,186,4,"{""0"":6,""1"":6,""2"":6,""3"":6}","[3,3,3]","[""Ambush"",""Linked fire"",""Linked fire"",""Gravity curve"",""Ambush""]",0,0,[],1,1,0,0,122.2,True
+plasma_spreader,1,False,edge_prefire,276.0,False,2699,186,8,{},"[0,3,3]","[""Ambush"",""Linked fire"",""Linked fire"",""Gravity curve"",""Linked fire"",""Linked fire"",""Gravity curve"",""Linked fire"",""Linked fire""]",0,0,[],1,1,0,0,87.3,False
+plasma_spreader,1,False,edge_prefire,300.0,False,131,-1,0,{},"[3,3,3]","[""Ambush""]",1,0,"[""Incoming shot""]",1,1,0,0,61.1,False
+plasma_spreader,1,False,edge_prefire,324.0,False,2699,186,8,{},"[3,0,0]","[""Ambush"",""Ambush"",""Ambush""]",0,0,[],1,1,0,0,34.9,False
+plasma_spreader,1,False,edge_prefire,360.0,True,1215,186,4,"{""1"":10,""2"":10,""3"":4}","[3,3,3]","[""Ambush"",""Linked fire"",""Linked fire"",""Gravity curve"",""Ambush""]",0,0,[],1,1,0,0,0.0,False
+plasma_spreader,8,False,baseline,360.0,True,1306,186,4,"[6,6,6,6]","[3,0,3]","[""Ambush"",""Gravity curve"",""Ambush""]",0,0,[],8,8,0,0,0.0,False
+plasma_spreader,8,False,short_rejected,360.0,True,1622,186,5,"[1,6,6,6,5]","[3,0,3]","[""Ambush"",""Gravity curve"",""Ambush""]",0,0,[],8,8,0,0,0.0,False
+plasma_spreader,8,False,center,360.0,True,1306,186,4,"{""0"":6,""1"":6,""2"":6,""3"":6}","[3,0,3]","[""Ambush"",""Gravity curve"",""Ambush""]",0,0,[],8,8,0,0,0.0,False
+plasma_spreader,8,False,follow,360.0,True,1306,186,4,"{""0"":6,""1"":6,""2"":6,""3"":6}","[3,0,3]","[""Ambush"",""Linked fire"",""Linked fire"",""Gravity curve"",""Ambush""]",0,0,[],8,8,0,0,122.2,True
+plasma_spreader,8,False,edge_prefire,276.0,True,1212,186,4,"{""1"":10,""2"":11,""3"":3}","[0,3,3]","[""Ambush"",""Linked fire"",""Linked fire"",""Gravity curve""]",0,0,[],8,8,0,0,87.3,False
+plasma_spreader,8,False,edge_prefire,300.0,True,870,186,3,"{""0"":10,""1"":11,""2"":3}","[3,1,3]","[""Ambush"",""Linked fire"",""Linked fire"",""Gravity curve""]",1,0,"[""Incoming shot""]",8,7,0,0,61.1,False
+plasma_spreader,8,False,edge_prefire,324.0,False,2699,186,8,{},"[0,3,0]","[""Ambush"",""Linked fire"",""Linked fire"",""Linked fire"",""Linked fire"",""Linked fire"",""Linked fire""]",0,0,[],8,8,0,0,34.9,False
+plasma_spreader,8,False,edge_prefire,360.0,True,863,186,3,"{""0"":11,""1"":11,""2"":2}","[3,0,3]","[""Ambush"",""Gravity curve""]",0,0,[],8,8,0,0,0.0,False
+plasma_spreader,10,False,baseline,360.0,True,1263,186,4,"[7,7,7,3]","[0,3,0]","[""Ambush"",""Linked fire"",""Linked fire"",""Gravity curve""]",0,0,[],10,10,0,0,0.0,False
+plasma_spreader,10,False,short_rejected,360.0,True,1579,186,5,"[1,7,7,7,2]","[0,3,0]","[""Ambush"",""Linked fire"",""Linked fire"",""Gravity curve"",""Linked fire"",""Linked fire""]",0,0,[],10,10,0,0,0.0,False
+plasma_spreader,10,False,center,360.0,True,1318,186,4,"{""0"":3,""1"":7,""2"":7,""3"":7}","[0,3,0]","[""Ambush"",""Linked fire"",""Linked fire"",""Gravity curve""]",0,0,[],10,10,0,0,0.0,False
+plasma_spreader,10,False,follow,360.0,True,1263,186,4,"{""0"":7,""1"":7,""2"":7,""3"":3}","[0,1,0]","[""Ambush"",""Linked fire"",""Linked fire"",""Gravity curve""]",0,0,[],10,10,0,0,122.2,True
+plasma_spreader,10,False,edge_prefire,276.0,True,1933,186,6,"{""1"":5,""2"":5,""3"":5,""4"":5,""5"":4}","[0,3,3]","[""Ambush"",""Linked fire"",""Linked fire"",""Gravity curve"",""Linked fire"",""Linked fire"",""Gravity curve""]",0,0,[],10,10,0,0,87.3,False
+plasma_spreader,10,False,edge_prefire,300.0,True,881,186,3,"{""0"":10,""1"":11,""2"":3}","[3,0,3]","[""Ambush"",""Gravity curve""]",1,0,"[""Incoming shot""]",10,9,0,0,61.1,False
+plasma_spreader,10,False,edge_prefire,324.0,False,2699,186,8,{},"[0,0,0]","[""Ambush""]",0,0,[],10,10,0,0,34.9,False
+plasma_spreader,10,False,edge_prefire,360.0,True,929,186,3,"{""0"":6,""1"":11,""2"":7}","[0,3,3]","[""Ambush"",""Linked fire"",""Linked fire"",""Gravity curve""]",0,0,[],10,10,0,0,0.0,False
+plasma_spreader,8,False,S2_commit,300.0,True,1306,186,4,"{""0"":6,""1"":6,""2"":6,""3"":6}","[3,0,3]","[""Ambush"",""Linked fire"",""Linked fire"",""Gravity curve"",""Ambush""]",1,1,"[""Incoming shot""]",8,8,2,1,122.2,False
+plasma_spreader,1,True,baseline,360.0,True,1311,186,4,"[6,6,6,6]","[3,3,3]","[""Ambush"",""Linked fire"",""Linked fire"",""Gravity curve"",""Ambush""]",0,0,[],1,1,0,0,0.0,False
+plasma_spreader,1,True,short_rejected,360.0,True,1626,186,5,"[1,6,6,6,5]","[3,3,3]","[""Ambush"",""Linked fire"",""Linked fire"",""Gravity curve"",""Ambush"",""Linked fire"",""Linked fire""]",0,0,[],1,1,0,0,0.0,False
+plasma_spreader,1,True,center,360.0,True,1641,186,5,"{""1"":6,""2"":6,""3"":6,""4"":6}","[3,3,3]","[""Ambush"",""Linked fire"",""Linked fire"",""Gravity curve"",""Ambush"",""Linked fire"",""Linked fire""]",0,0,[],1,1,0,0,0.0,False
+plasma_spreader,1,True,follow,360.0,True,1311,186,4,"{""0"":6,""1"":6,""2"":6,""3"":6}","[3,3,3]","[""Ambush"",""Linked fire"",""Linked fire"",""Gravity curve"",""Ambush""]",0,0,[],1,1,0,0,120.0,True
+plasma_spreader,1,True,edge_prefire,276.0,False,2699,186,8,"{""0"":10}","[0,3,3]","[""Ambush"",""Linked fire"",""Linked fire"",""Gravity curve"",""Linked fire"",""Linked fire"",""Gravity curve"",""Linked fire"",""Linked fire""]",0,0,[],1,1,0,0,84.0,False
+plasma_spreader,1,True,edge_prefire,300.0,False,131,-1,0,{},"[3,3,3]","[""Ambush""]",1,0,"[""Incoming shot""]",1,1,0,0,60.0,False
+plasma_spreader,1,True,edge_prefire,324.0,False,2699,186,8,"{""0"":10}","[3,0,0]","[""Ambush"",""Ambush"",""Ambush""]",0,0,[],1,1,0,0,36.0,False
+plasma_spreader,1,True,edge_prefire,360.0,True,1215,186,4,"{""1"":10,""2"":10,""3"":4}","[3,3,3]","[""Ambush"",""Linked fire"",""Linked fire"",""Gravity curve"",""Ambush""]",0,0,[],1,1,0,0,0.0,False
+plasma_spreader,8,True,baseline,360.0,True,1306,186,4,"[6,6,6,6]","[3,0,3]","[""Ambush"",""Gravity curve"",""Ambush""]",0,0,[],8,8,0,0,0.0,False
+plasma_spreader,8,True,short_rejected,360.0,True,1622,186,5,"[1,6,6,6,5]","[3,0,3]","[""Ambush"",""Gravity curve"",""Ambush""]",0,0,[],8,8,0,0,0.0,False
+plasma_spreader,8,True,center,360.0,True,1306,186,4,"{""0"":6,""1"":6,""2"":6,""3"":6}","[3,0,3]","[""Ambush"",""Gravity curve"",""Ambush""]",0,0,[],8,8,0,0,0.0,False
+plasma_spreader,8,True,follow,360.0,True,1306,186,4,"{""0"":6,""1"":6,""2"":6,""3"":6}","[3,0,3]","[""Ambush"",""Linked fire"",""Linked fire"",""Gravity curve"",""Ambush""]",0,0,[],8,8,0,0,120.0,True
+plasma_spreader,8,True,edge_prefire,276.0,True,886,186,3,"{""0"":10,""1"":10,""2"":4}","[0,3,3]","[""Ambush"",""Linked fire"",""Linked fire"",""Gravity curve""]",0,0,[],8,8,0,0,84.0,False
+plasma_spreader,8,True,edge_prefire,300.0,True,870,186,3,"{""0"":10,""1"":11,""2"":3}","[3,1,3]","[""Ambush"",""Linked fire"",""Linked fire"",""Gravity curve""]",1,0,"[""Incoming shot""]",8,7,0,0,60.0,False
+plasma_spreader,8,True,edge_prefire,324.0,False,2699,186,8,"{""0"":10}","[0,3,0]","[""Ambush"",""Linked fire"",""Linked fire"",""Linked fire"",""Linked fire"",""Linked fire"",""Linked fire""]",0,0,[],8,8,0,0,36.0,False
+plasma_spreader,8,True,edge_prefire,360.0,True,863,186,3,"{""0"":11,""1"":11,""2"":2}","[3,0,3]","[""Ambush"",""Gravity curve""]",0,0,[],8,8,0,0,0.0,False
+plasma_spreader,10,True,baseline,360.0,True,1263,186,4,"[7,7,7,3]","[0,3,0]","[""Ambush"",""Linked fire"",""Linked fire"",""Gravity curve""]",0,0,[],10,10,0,0,0.0,False
+plasma_spreader,10,True,short_rejected,360.0,True,1579,186,5,"[1,7,7,7,2]","[0,3,0]","[""Ambush"",""Linked fire"",""Linked fire"",""Gravity curve"",""Linked fire"",""Linked fire""]",0,0,[],10,10,0,0,0.0,False
+plasma_spreader,10,True,center,360.0,True,1318,186,4,"{""0"":3,""1"":7,""2"":7,""3"":7}","[0,3,0]","[""Ambush"",""Linked fire"",""Linked fire"",""Gravity curve""]",0,0,[],10,10,0,0,0.0,False
+plasma_spreader,10,True,follow,360.0,True,1263,186,4,"{""0"":7,""1"":7,""2"":7,""3"":3}","[0,1,0]","[""Ambush"",""Linked fire"",""Linked fire"",""Gravity curve""]",0,0,[],10,10,0,0,120.0,True
+plasma_spreader,10,True,edge_prefire,276.0,True,885,186,3,"{""0"":10,""1"":10,""2"":4}","[0,3,3]","[""Ambush"",""Linked fire"",""Linked fire"",""Gravity curve""]",0,0,[],10,10,0,0,84.0,False
+plasma_spreader,10,True,edge_prefire,300.0,True,881,186,3,"{""0"":10,""1"":11,""2"":3}","[3,0,3]","[""Ambush"",""Gravity curve""]",1,0,"[""Incoming shot""]",10,9,0,0,60.0,False
+plasma_spreader,10,True,edge_prefire,324.0,False,2699,186,8,"{""0"":11}","[0,0,0]","[""Ambush""]",0,0,[],10,10,0,0,36.0,False
+plasma_spreader,10,True,edge_prefire,360.0,True,929,186,3,"{""0"":6,""1"":11,""2"":7}","[0,3,3]","[""Ambush"",""Linked fire"",""Linked fire"",""Gravity curve""]",0,0,[],10,10,0,0,0.0,False
+plasma_spreader,8,True,S2_commit,300.0,True,1306,186,4,"{""0"":6,""1"":6,""2"":6,""3"":6}","[3,0,3]","[""Ambush"",""Linked fire"",""Linked fire"",""Gravity curve"",""Ambush""]",1,1,"[""Incoming shot""]",8,8,2,1,120.0,False

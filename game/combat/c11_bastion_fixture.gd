@@ -5,6 +5,7 @@ const FIRST_WINDOW_CANDIDATE_END := 4.15
 
 var comparison_primary := "pulse_cannon"
 var short_first_window := false
+var first_flank_window := false
 
 
 func retry() -> void:
@@ -26,5 +27,8 @@ func retry() -> void:
 func _physics_process(delta: float) -> void:
 	var previous := _terminal
 	super._physics_process(delta)
-	if fixture_results and short_first_window and _terminal != previous and _terminal is Bastion:
-		_terminal.compare_short_first_opening(FIRST_WINDOW_CANDIDATE_END)
+	if fixture_results and _terminal != previous and _terminal is Bastion:
+		if short_first_window:
+			_terminal.compare_short_first_opening(FIRST_WINDOW_CANDIDATE_END)
+		elif first_flank_window and comparison_primary in ["pulse_cannon", "plasma_spreader"] and run.missile_charges == 0:
+			_terminal.compare_first_flank_opening()

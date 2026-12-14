@@ -11,6 +11,7 @@ var cycle := Cycle.AMBUSH
 var elapsed := 0.0
 var _completed_cycles := 0
 var _first_window_end := INF
+var _first_flank_comparison := false
 var curve := SortieCurve.new(false)
 
 
@@ -19,6 +20,8 @@ func _init() -> void:
 
 
 func target_center(part: int) -> Vector2:
+	if part == 0 and _first_flank_comparison and _completed_cycles == 0 and exposed(0):
+		return CENTERS[0] + Vector2(-60, 0)
 	return CENTERS[part]
 
 
@@ -35,6 +38,13 @@ func exposed(part: int) -> bool:
 func compare_short_first_opening(until: float) -> void:
 	if run.uses_core_rules() and _completed_cycles == 0 and elapsed < LEAD:
 		_first_window_end = clampf(until, OPEN, PERIOD)
+
+
+## N01 fixture-only comparison; no change to the opening duration or attacks.
+## A sealed preview has no target contact. Later windows use the stock center.
+func compare_first_flank_opening() -> void:
+	if run.uses_core_rules() and _completed_cycles == 0 and elapsed < LEAD and is_inf(_first_window_end):
+		_first_flank_comparison = true
 
 
 func advance_pattern(delta: float) -> void:
@@ -72,6 +82,13 @@ func _draw() -> void:
 		var tint := Color("#ffd18a") if part == cycle + 1 else Color("#9bb7ca")
 		draw_circle(at, target_radius(part), tint if hp[part] > 0 else Color("#273241"))
 		draw_string(ThemeDB.fallback_font, at + Vector2(-65, -24), NAMES[part - 1], HORIZONTAL_ALIGNMENT_CENTER, 130, 16)
+	if _first_flank_comparison and _completed_cycles == 0:
+		var flank := CENTERS[0] + Vector2(-60, 0)
+		draw_line(CENTERS[0], flank, Color("#9bb7ca"), 6.0)
+		draw_circle(flank, target_radius(0), Color("#475870"), true)
+		draw_arc(flank, target_radius(0), 0.0, TAU, 40, Color("#ffd18a"), 2.0)
+		if not exposed(0):
+			draw_string(ThemeDB.fallback_font, flank + Vector2(-60, 43), "NEXT CORE", HORIZONTAL_ALIGNMENT_CENTER, 120, 15)
 	draw_circle(core, target_radius(0), Color("#a1ffe1") if exposed(0) else Color("#273241"))
 	var label := "CORE OPEN" if exposed(0) else "%s · core sealed" % NAMES[cycle]
 	draw_string(ThemeDB.fallback_font, core + Vector2(-95, 66), label, HORIZONTAL_ALIGNMENT_CENTER, 190, 17)
