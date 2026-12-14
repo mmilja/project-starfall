@@ -1,0 +1,64 @@
+[
+  {
+    "absorbs": 0,
+    "alive": true,
+    "banked": true,
+    "boss_entry_tier": 5,
+    "carriers": [
+      "plasma_spreader",
+      "engine_accelerator",
+      "reflection_lens"
+    ],
+    "collected": 2,
+    "complete": true,
+    "contacts": 0,
+    "diagnostic": false,
+    "finish_tier": 5,
+    "forced": 0,
+    "gates": {
+      "0": 0.0,
+      "1": 13.283,
+      "2": 21.367,
+      "3": 31.467,
+      "4": 34.95,
+      "5": 40.183,
+      "6": 50.55,
+      "7": 60.9,
+      "8": 67.35,
+      "9": 77.683
+    },
+    "initial_tier": 3,
+    "ledger": 20,
+    "mouse": false,
+    "movement": true,
+    "offered": 3,
+    "paid_rank": 0,
+    "paid_secondary": 0,
+    "peak": 4,
+    "peak_tier": 5,
+    "preboss_seconds": 77.683,
+    "primary": "pulse_cannon",
+    "quiet": 8.967,
+    "quiet_begin": 2.533,
+    "quiet_end": 11.5,
+    "quiet_source_ticks": {
+      "scout_entries:offscreen_or_boundary": 9,
+      "scout_entries:pending:second_left": 21,
+      "scout_entries:pending:second_right": 508
+    },
+    "recovery_base": 2500,
+    "resolved_q": 358,
+    "salvage": "warden_missile_rack",
+    "samples": 13,
+    "save_retry_exercised": true,
+    "seconds": 87.983,
+    "seed_root": "62424225bf6b85501277173f969ebb86",
+    "selected_paid_probe": false,
+    "shape": "right_first",
+    "wave": 10,
+    "wraiths": {
+      "left_sweep": "right_sweep",
+      "right_sweep": "left_sweep"
+    }
+  }
+]

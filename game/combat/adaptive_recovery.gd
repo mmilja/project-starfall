@@ -21,27 +21,29 @@ const FRACTION_FACTORS := [1000000, 1004063, 1008142, 1012238, 1016351, 1020480,
 
 var _profile: Profile
 var _attempt_seed := 0
+var _base := BASE
 var _seen: Dictionary = {}
 var _dry := 0
 
 
-func _init(profile: Profile, attempt_seed: int) -> void:
+func _init(profile: Profile, attempt_seed: int, base := BASE) -> void:
 	_profile = profile
 	_attempt_seed = attempt_seed
+	_base = clampi(base, MINIMUM, MAXIMUM)
 
 
 func dry_count() -> int:
 	return _dry
 
 
-static func base_chance(expected_centi: int, effective_rank: int, cap: int) -> int:
+static func base_chance(expected_centi: int, effective_rank: int, cap: int, base := BASE) -> int:
 	if cap < 1 or cap > Profile.MAX_RANK or expected_centi < Profile.RANK_SCALE or expected_centi > cap * Profile.RANK_SCALE or effective_rank < 1 or effective_rank >= cap:
 		return 0
 	var deficit := expected_centi - effective_rank * Profile.RANK_SCALE
 	var remainder := posmod(deficit, Profile.RANK_SCALE)
 	@warning_ignore("integer_division")
 	var whole := (deficit - remainder) / Profile.RANK_SCALE
-	var numerator: int = BASE * FRACTION_FACTORS[remainder]
+	var numerator: int = clampi(base, MINIMUM, MAXIMUM) * FRACTION_FACTORS[remainder]
 	var denominator := FACTOR_SCALE
 	for _i in range(abs(whole)):
 		numerator *= 3 if whole > 0 else 2
@@ -57,8 +59,8 @@ static func sample_uint32(attempt_seed: int, id: StringName) -> int:
 	return key.sha256_text().substr(0, 8).hex_to_int()
 
 
-static func threshold(expected_centi: int, effective_rank: int, cap: int, dry: int) -> int:
-	var chance := base_chance(expected_centi, effective_rank, cap)
+static func threshold(expected_centi: int, effective_rank: int, cap: int, dry: int, base := BASE) -> int:
+	var chance := base_chance(expected_centi, effective_rank, cap, base)
 	if chance > 0 and expected_centi - effective_rank * Profile.RANK_SCALE >= PITY_DEFICIT and dry >= PITY_MISSES:
 		return SCALE
 	return chance
@@ -94,7 +96,7 @@ func evaluate(id: StringName, rank: int, pending: int, alive := true, eligible :
 	elif not eligible:
 		result.outcome = Outcome.INELIGIBLE
 	else:
-		result.chance = threshold(expected, effective, cap, _dry)
+		result.chance = threshold(expected, effective, cap, _dry, _base)
 		result.sample = sample_uint32(_attempt_seed, id)
 		result.forced = result.chance == SCALE
 		if result.sample * SCALE < result.chance * UINT32_RANGE:

@@ -97,6 +97,7 @@ on:
       - 'tools/e15_supply_cell_smoke.gd'
       - 'tools/e16_paired_equipment_smoke.gd'
       - 'tools/e17r_selected_fit_smoke.gd'
+      - 'tools/c25r_orbital_qualification_smoke.gd'
       - 'tools/n01_bastion_flank_smoke.gd'
       - 'tools/n02_colony_quiet_smoke.gd'
       - 'tools/n03_normal_qualification_smoke.gd'
@@ -923,6 +924,16 @@ jobs:
           $code = $LASTEXITCODE
           $log | Write-Output
           if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^E17r selected-fit matrix primary=18 secondary=16 induction=8 pairs=36 admitted=2112 rejected=1344 failures=0$')) { throw "E17r selected fitting verification failed" }
+
+      - name: Verify C25r actual Orbital Core candidate and measured recovery on Windows
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'c25r-orbital-qualification-profile'
+          $pilot = (Resolve-Path tools/c25r_orbital_qualification_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^C25r Orbital qualification rows=64 paid_fits=2 failures=0$')) { throw "C25r actual Orbital qualification failed" }
 
       - name: Verify N01 matched Bastion flank comparison on Windows
         shell: pwsh
