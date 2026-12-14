@@ -6,6 +6,7 @@ const Preferences := preload("res://ui/preference_rules.gd")
 const VERSION := 3
 const CoreOutcome := preload("res://profile/core_outcome.gd")
 const NormalCampaign := preload("res://profile/normal_campaign_session.gd")
+const ModeRecords := preload("res://profile/core_mode_records.gd")
 const CoreCompatibility := preload("res://combat/core_compatibility.gd")
 const Catalog := preload("res://profile/sector_catalog.gd")
 const STANDARD_STYLE := "orbital_standard"
@@ -270,6 +271,11 @@ func bank_core_outcome(snapshot: Dictionary, session: NormalCampaign = null) -> 
 	candidate.core_records = records
 	if session != null and session.origin().kind == "campaign":
 		candidate[NormalCampaign.PROGRESS_KEY] = {"version": NormalCampaign.VERSION, "cleared_prefix": entitlement}
+	if session != null:
+		var projected := ModeRecords.project(self, candidate, snapshot, session)
+		if projected.is_empty():
+			return ERR_INVALID_DATA
+		candidate[ModeRecords.KEY] = projected
 	var saved := save_profile(candidate)
 	if saved == OK and session != null:
 		var advanced := session.accepted(self, snapshot)
@@ -425,6 +431,10 @@ func _valid(value: Dictionary) -> bool:
 				for index in progress.cleared_prefix:
 					if not value.get("core_records", {}).get("routes", {}).has(NormalCampaign.CHAIN[index]):
 						return false
+				extra += 1
+			if value.version == VERSION and value.has(ModeRecords.KEY):
+				if not ModeRecords.valid(value[ModeRecords.KEY], value):
+					return false
 				extra += 1
 			if value.size() != (7 if value.version == 2 else 10 + extra) or value.get("sector_records") is not Dictionary:
 				return false

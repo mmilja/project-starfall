@@ -8,6 +8,7 @@ const Run := preload("res://combat/run_state.gd")
 const CoreOutcome := preload("res://profile/core_outcome.gd")
 const Terminal := preload("res://combat/terminal_encounter.gd")
 const VERSION := 1
+const RECORD_CLASS := "guarded_terminal_probe_v1"
 const CHAIN := [Catalog.ORBITAL.id, Catalog.DEAD_COLONY.id, Catalog.CRIMSON.id, Catalog.HIVE.id, Catalog.HORIZON.id, Catalog.ARMADA.id]
 const PROGRESS_KEY := "normal_campaign_unlocks"
 
@@ -15,6 +16,7 @@ var _store: Node
 var _origin := {}
 var _route := ""
 var _cleared_prefix := 0
+var _accepted_chain: Array = []
 var _issued_scene := 0
 var _entry := {}
 var _attempt := {}
@@ -132,6 +134,34 @@ func entitlement_for(store: Node, snapshot: Dictionary) -> int:
 	return maxi(existing, index + 1)
 
 
+## N05 projection reads the exact current frozen terminal receipt. Latest
+## partition rows and ordered chain facts are source-derived, never caller
+## supplied, and are not changed until the atomic save has succeeded.
+func record_evidence(store: Node, snapshot: Dictionary) -> Dictionary:
+	if entitlement_for(store, snapshot) < 0:
+		return {}
+	var row := {"version": VERSION, "mode": _origin.mode, "origin_kind": _origin.kind,
+		"rule": _origin.rule, "field": _origin.field, "qualification": RECORD_CLASS,
+		"origin_id": _origin.id, "route": _route, "receipt": snapshot.receipt,
+		"revision": snapshot.revision, "score": snapshot.score, "entry_profile": _entry.recovery.id}
+	row.make_read_only()
+	return row
+
+
+func projected_chain(store: Node, snapshot: Dictionary) -> Array:
+	var row := record_evidence(store, snapshot)
+	if row.is_empty() or _origin.kind != "campaign" or _cleared_prefix != _accepted_chain.size():
+		return []
+	var chain := _accepted_chain.duplicate()
+	var index := CHAIN.find(_route)
+	if index == chain.size():
+		chain.append(row)
+	elif index < 0 or index >= chain.size():
+		return []
+	chain.make_read_only()
+	return chain
+
+
 func accepted(store: Node, snapshot: Dictionary) -> bool:
 	if entitlement_for(store, snapshot) < 0:
 		return false
@@ -143,9 +173,11 @@ func accepted(store: Node, snapshot: Dictionary) -> bool:
 	if not last:
 		return false
 	if _origin.kind == "campaign":
-		if int(store.profile.get(PROGRESS_KEY, {}).get("cleared_prefix", 0)) < CHAIN.find(_route) + 1:
+		var chain := projected_chain(store, snapshot)
+		if chain.is_empty() or int(store.profile.get(PROGRESS_KEY, {}).get("cleared_prefix", 0)) < CHAIN.find(_route) + 1:
 			return false
-		_cleared_prefix = maxi(_cleared_prefix, CHAIN.find(_route) + 1)
+		_accepted_chain = chain
+		_cleared_prefix = chain.size()
 	_banked_receipt = snapshot.receipt
 	return true
 
