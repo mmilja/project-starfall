@@ -1,0 +1,7 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="PackedScene" path="res://combat/c04_adaptive_pickup_fixture.tscn" id="1_pilot"]
+
+[node name="CoreProfilesFixture" instance=ExtResource("1_pilot")]
+core_passive_shield_cap = 3
+internal_route_label = "CoreV1 Orbital: Pulse and Spreader calibration"
