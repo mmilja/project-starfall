@@ -334,6 +334,17 @@ var _launch_choices := {}
 var _successful_reflect := false
 var _secondary := "missile_burst"
 var _victory_snapshot := {}
+const CoreOutcome := preload("res://profile/core_outcome.gd")
+var _core_record_probe_store: Node
+var _core_record_probe_context := {}
+var _core_record_probe_snapshot := {}
+
+
+## Only an injected off-tree persistence probe, never the default profile.
+func configure_core_record_probe(store: Node) -> void:
+	if not is_inside_tree() and core_survival_fixture and fixture_results and store != null and not store.is_inside_tree() and store.save_path.begins_with("user://c16-probe/"):
+		_core_record_probe_store = store
+
 var _victory_saved := false
 var _terminal: Terminal
 var _cannon := PulseCannon.new()
@@ -588,6 +599,8 @@ func _restart_attempt(reproduced: Dictionary) -> void:
 	_missed = ""
 	_source_seen = false
 	_victory_snapshot.clear()
+	_core_record_probe_snapshot = {}
+	_core_record_probe_context = {}
 	_clear_feedback()
 	_victory_saved = false
 	_trial_finished = false
@@ -699,6 +712,10 @@ func _restart_attempt(reproduced: Dictionary) -> void:
 		_attempt_seed = {}
 	_adaptive_pickup = AdaptivePickupPilot.new(_attempt_seed.get("loot", AdaptivePickupPilot.FIXED_SEED)) if adaptive else null
 	_range.suppress_authored_weapon_pickups = adaptive
+	if core and _core_record_probe_store != null and reproduced.is_empty() and not is_core_practice():
+		_core_record_probe_context = {"receipt": Crypto.new().generate_random_bytes(16).hex_encode(),
+			"revision": _core_record_probe_store.core_revision(), "route": sector_id, "field": field_name(),
+			"gear": _visual_gear}
 	run.reset()
 	if _shield.trial_rule == Trials.NONE:
 		run.set_shield_energy(0.0)
@@ -1097,6 +1114,9 @@ func _hit_target(from: Vector2, to: Vector2, damage: int) -> bool:
 func _show_victory() -> void:
 	if is_core_practice() or _victory_saved or _terminal == null or _terminal.outcome != Terminal.Outcome.VICTORY:
 		return
+	if run.uses_core_rules() and not _core_record_probe_context.is_empty():
+		_show_core_record_probe_result()
+		return
 	_terminal.results.hide()
 	_show_results()
 	var store := get_node("/root/LocalProfile")
@@ -1173,6 +1193,32 @@ func _show_victory() -> void:
 		_retry_button.grab_focus()
 	else:
 		%SaveRetry.grab_focus()
+
+
+func _show_core_record_probe_result() -> void:
+	_terminal.results.hide()
+	_show_results()
+	if _core_record_probe_snapshot.is_empty():
+		var goal := {}
+		var proof := completed_objective()
+		if not proof.is_empty():
+			var rule: Dictionary = Objectives.BY_ROUTE.get(sector_id, {})
+			if rule.get("id") == proof:
+				goal = {"id": proof, "version": rule.version}
+		_core_record_probe_snapshot = CoreOutcome.capture(_terminal, _core_record_probe_context, goal)
+	var saved := ERR_INVALID_DATA
+	if not _core_record_probe_snapshot.is_empty():
+		saved = _core_record_probe_store.bank_core_outcome(_core_record_probe_snapshot)
+	_victory_saved = saved == OK
+	%ResultTitle.text = "Core fixture victory"
+	_final_score.text = "Unscored · " + ("Probe snapshot saved" if _victory_saved else "Pending · " + error_string(saved))
+	%SaveRetry.visible = not _victory_saved
+	_retry_button.visible = _victory_saved
+	%DefeatReturnButton.visible = _victory_saved
+	%SectorSelect.visible = _victory_saved
+	%NextSector.hide()
+	_recovery_label.hide()
+	(_retry_button if _victory_saved else %SaveRetry).grab_focus()
 
 
 func _victory_title() -> String:

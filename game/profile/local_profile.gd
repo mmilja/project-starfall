@@ -4,6 +4,7 @@ const PROFILE_PATH := "user://profile.save"
 const Objectives := preload("res://combat/objective_rules.gd")
 const Preferences := preload("res://ui/preference_rules.gd")
 const VERSION := 3
+const CoreOutcome := preload("res://profile/core_outcome.gd")
 const Catalog := preload("res://profile/sector_catalog.gd")
 const STANDARD_STYLE := "orbital_standard"
 const Fittings := preload("res://art/vanguard/fittings.gd")
@@ -231,6 +232,86 @@ func bank_victory(sector_id: String, rewards: Dictionary[StringName, String], sc
 	return save_profile(candidate)
 
 
+func core_revision() -> int:
+	return profile.get("core_records", {}).get("revision", 0)
+
+
+## Separate Core record space; C18 alone decides route progression visibility.
+func bank_core_outcome(snapshot: Dictionary) -> Error:
+	if not snapshot.is_read_only() or not _valid_core_summary(snapshot):
+		return ERR_INVALID_DATA
+	var candidate := profile.duplicate(true)
+	var records: Dictionary = candidate.get("core_records", {"version": CoreOutcome.VERSION,
+		"revision": 0, "routes": {}, "goals": {}, "recent": []})
+	for recent: Dictionary in records.recent:
+		if recent.receipt == snapshot.receipt:
+			return OK if recent == snapshot else ERR_INVALID_DATA
+	if snapshot.revision != records.revision:
+		return ERR_INVALID_DATA
+	for id in snapshot.rewards:
+		if id not in candidate.owned_modules:
+			candidate.owned_modules.append(id)
+	records.routes[snapshot.route] = true
+	if not snapshot.goal.is_empty():
+		records.goals[snapshot.route] = snapshot.goal.duplicate()
+	records.recent.append(snapshot.duplicate(true))
+	if records.recent.size() > CoreOutcome.RECENT_LIMIT:
+		records.recent.pop_front()
+	records.revision += 1
+	candidate.core_records = records
+	return save_profile(candidate)
+
+
+func _valid_core_goal(route: String, goal: Variant) -> bool:
+	if goal is not Dictionary:
+		return false
+	if goal.is_empty():
+		return true
+	var actual: Dictionary = Objectives.BY_ROUTE.get(route, {})
+	# Reflect objectives stay Legacy until the reviewed C17 rules migration.
+	return goal.size() == 2 and not actual.is_empty() and actual.event != &"curve_reflected" and goal.get("id") == actual.id and goal.get("version") == actual.version
+
+
+func _valid_core_summary(entry: Variant) -> bool:
+	if entry is not Dictionary or entry.size() != 10 or entry.get("version") != CoreOutcome.VERSION:
+		return false
+	if entry.get("receipt") is not String or entry.receipt.length() != 32 or not entry.receipt.is_valid_hex_number(false):
+		return false
+	if entry.get("revision") is not int or entry.revision < 0 or entry.get("route") is not String or not catalog.sectors.has(entry.route) or entry.get("field") not in ["Classic", "Wide"]:
+		return false
+	if entry.get("gear") is not Dictionary or entry.gear.size() != SLOT_MODULES.size():
+		return false
+	for slot in SLOT_MODULES:
+		if entry.gear.get(slot) not in SLOT_MODULES[slot]:
+			return false
+	if not _unique_ids(entry.get("rewards"), RECOVERIES) or entry.get("salvage") is not String or (not entry.salvage.is_empty() and entry.salvage not in entry.rewards):
+		return false
+	if not _valid_core_goal(entry.route, entry.get("goal")) or not entry.has("score"):
+		return false
+	return entry.score == null or (entry.score is int and entry.score >= 500 and entry.score <= 1000)
+
+
+func _valid_core_records(value: Variant) -> bool:
+	if value is not Dictionary or value.size() != 5 or value.get("version") != CoreOutcome.VERSION or value.get("revision") is not int or value.revision < 0:
+		return false
+	if value.get("routes") is not Dictionary or value.get("goals") is not Dictionary or value.get("recent") is not Array or value.recent.size() != mini(value.revision, CoreOutcome.RECENT_LIMIT):
+		return false
+	for route in value.routes:
+		if route is not String or not catalog.sectors.has(route) or value.routes[route] is not bool or not value.routes[route]:
+			return false
+	for route in value.goals:
+		if not value.routes.has(route) or not _valid_core_goal(route, value.goals[route]) or value.goals[route].is_empty():
+			return false
+	var seen := {}
+	var expected: int = value.revision - value.recent.size()
+	for entry in value.recent:
+		if not _valid_core_summary(entry) or not value.routes.has(entry.route) or entry.revision != expected or seen.has(entry.receipt):
+			return false
+		seen[entry.receipt] = true
+		expected += 1
+	return true
+
+
 func save_profile(candidate: Dictionary) -> Error:
 	if recovery_required:
 		return ERR_FILE_CORRUPT
@@ -314,6 +395,10 @@ func _valid(value: Dictionary) -> bool:
 				extra = 1
 			if value.version == VERSION and value.has("trial_records"):
 				if not _valid_trial_records(value.trial_records):
+					return false
+				extra += 1
+			if value.version == VERSION and value.has("core_records"):
+				if not _valid_core_records(value.core_records):
 					return false
 				extra += 1
 			if value.size() != (7 if value.version == 2 else 10 + extra) or value.get("sector_records") is not Dictionary:
