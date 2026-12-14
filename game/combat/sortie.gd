@@ -1155,7 +1155,7 @@ func _restart_attempt(reproduced: Dictionary) -> void:
 	if expanded_expert:
 		var stage:=_expert_foundation as ExpertStage
 		_expert_stage_manifest=stage.stage_compile("%016x"%_attempt_seed.enemy)
-		if not core or run.primary_tier_cap!=15 or not _expert_stage_manifest.get("ok",false) or not stage.stage_install(self,_expert_stage_manifest):
+		if not core or run.primary_tier_cap!=stage.stage_cap() or not _expert_stage_manifest.get("ok",false) or not stage.stage_install(self,_expert_stage_manifest):
 			_wave_label.text="Expert stage qualification unavailable; return to guarded title"
 			set_physics_process(false);set_process_unhandled_input(false);_ship.set_physics_process(false);_ship.set_process_input(false)
 			return
