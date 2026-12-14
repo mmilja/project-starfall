@@ -1,0 +1,72 @@
+extends RefCounted
+## E09 internal fixed-authored proof ledger. Never linked to primary rank.
+const State := preload("res://combat/run_state.gd")
+const VERSION := 1
+const RIG := "standard_shield"
+const ENGINE := "engine_accelerator"
+const WAVE_PROOFS := [&"scout_entries", &"bastion_lane"]
+const PRIORITY_PROOFS := {&"center_flanks": &"center_right", &"offset_passes": &"shield_rook"}
+const ENGINE_A := [1.25, 1.27, 1.30, 1.32, 1.35]
+const ENGINE_B := [1.25, 1.27, 1.28, 1.30, 1.32]
+const ENGINE_B_FIRING := [1.25, 1.27, 1.20, 1.15, 1.10]
+const REACH := [0, 2, 4, 6, 8]
+
+var _id := ""
+var _path := ""
+var _accepted := {}
+var _pending := {}
+var rank: int:
+	get: return 1 + _accepted.size()
+
+
+func configure(id: String, path: String) -> bool:
+	_id = id if id in [RIG, ENGINE] and path in ["A", "B"] else ""
+	_path = path if not _id.is_empty() else ""
+	_accepted.clear()
+	_pending.clear()
+	return not _id.is_empty()
+
+
+func wing_clear(wave: StringName) -> void:
+	if wave in WAVE_PROOFS:
+		_queue(StringName("clear:%s" % wave))
+
+
+func priority_defeat(wave: StringName, source: StringName, before_first_attack: bool) -> void:
+	if before_first_attack and PRIORITY_PROOFS.get(wave) == source:
+		_queue(StringName("priority:%s" % wave))
+
+
+func _queue(token: StringName) -> void:
+	if not _id.is_empty() and not _accepted.has(token):
+		_pending[token] = true
+
+
+func settle(state: State) -> bool:
+	var changed := not _pending.is_empty() and state.uses_core_rules() and state.is_alive()
+	if changed:
+		_accepted.merge(_pending)
+	_pending.clear()
+	return changed
+
+
+func reach_bonus(kind: int) -> float:
+	if _id != RIG or kind not in [State.Pickup.WEAPON, State.Pickup.MISSILE, State.Pickup.SCORE]:
+		return 0.0
+	if rank <= 2 or (kind == State.Pickup.WEAPON) == (_path == "A"):
+		return REACH[rank - 1]
+	return 2.0
+
+
+func steering(firing: bool) -> float:
+	if _id != ENGINE:
+		return 1.0
+	if _path == "A":
+		return ENGINE_A[rank - 1]
+	return (ENGINE_B_FIRING if firing else ENGINE_B)[rank - 1]
+
+
+func snapshot() -> Dictionary:
+	var value := {"version": VERSION, "id": _id, "path": _path, "rank": rank}
+	value.make_read_only()
+	return value

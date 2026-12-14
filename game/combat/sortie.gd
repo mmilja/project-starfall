@@ -400,6 +400,23 @@ var _core_record_probe_context := {}
 var _core_record_probe_snapshot := {}
 
 
+const UtilityProgression := preload("res://combat/utility_progression.gd")
+var _utility := UtilityProgression.new()
+var _utility_comparison_module := ""
+var _utility_comparison_path := ""
+
+
+## Named non-banking Orbital candidate only; never remaps owned profile gear.
+func configure_utility_comparison(module: String, path: String) -> bool:
+	if is_inside_tree() or not fixture_results or not core_survival_fixture or preserve_curved_fixture or field_rect != CombatField.CLASSIC or encounter != SectorCatalog.ORBITAL.encounter:
+		return false
+	if module not in [UtilityProgression.RIG, UtilityProgression.ENGINE] or path not in ["A", "B"]:
+		return false
+	_utility_comparison_module = module
+	_utility_comparison_path = path
+	return true
+
+
 const CoreCampaign := preload("res://profile/campaign_route_contract.gd")
 var _core_campaign_handoff := false
 var _core_campaign_target := ""
@@ -558,6 +575,7 @@ func _ready() -> void:
 	run.pickup_applied.connect(_pickup_feedback)
 	shield_contact_resolved.connect(_shield_contact_feedback)
 	_waves.enemy_defeated.connect(run.record_enemy_kill)
+	_waves.priority_defeated.connect(_utility.priority_defeat)
 	_waves.authored_enemy_defeated.connect(func(wave: int, source: StringName, position: Vector2) -> void:
 		if _adaptive_pickup != null:
 			_adaptive_pickup.enemy_killed(wave, source, position)
@@ -578,6 +596,8 @@ func _ready() -> void:
 			_manifest_recovery.removed(id, reason))
 	_waves.wave_cleared.connect(func(index: int) -> void:
 		run.record_wave_clear(index, _terminal != null and _terminal.core_destroyed())
+		if index >= 0 and index < encounter.waves.size():
+			_utility.wing_clear(encounter.waves[index].id)
 		if _adaptive_pickup != null:
 			_adaptive_pickup.wave_cleared(index, _range)
 		if _manifest_recovery != null:
@@ -809,6 +829,8 @@ func _restart_attempt(reproduced: Dictionary) -> void:
 			_ship.set_process_input(false)
 			return
 		gear = {"primary": core_cohesive_loaner, "secondary": "missile_burst", "utility": "standard_shield"}
+	if not _utility_comparison_module.is_empty() and not _core_campaign_handoff and not cohesive and _attempt_fittings.is_empty():
+		gear.utility = _utility_comparison_module
 	gear.make_read_only()
 	_visual_gear = gear
 	_launch_style = _launch_snapshot.style if not _launch_snapshot.is_empty() else store.profile.equipped_style
@@ -838,6 +860,11 @@ func _restart_attempt(reproduced: Dictionary) -> void:
 	var core := fixture_results and field_rect == CombatField.CLASSIC and (_core_thread_probe or (core_survival_fixture and _trial_snapshot.is_empty() and _launch_snapshot.is_empty()))
 	run.configure_rules(RunState.Rules.CORE_V1 if core else RunState.Rules.LEGACY, core_terminal_tie, 3 if _core_thread_probe else core_passive_shield_cap, core_contact_grace)
 	_lives_label.visible = not core
+	var utility_enabled := _utility.configure(_utility_comparison_module if core and not _core_campaign_handoff and not cohesive and gear.utility == _utility_comparison_module else "", _utility_comparison_path)
+	_range.utility_pickup_candidate = _utility if utility_enabled else null
+	_ship.straight_movement_modifier = Callable()
+	if utility_enabled and gear.utility == UtilityProgression.ENGINE:
+		_ship.straight_movement_modifier = func() -> float: return _utility.steering(_cannon.fire_held())
 	if core and core_control_hud_fixture:
 		if _core_bindings == null:
 			_core_bindings = CoreBindings.new(get_instance_id())
@@ -1889,6 +1916,8 @@ func _finale_earning_enabled() -> bool:
 
 
 func _settle_tier_progression() -> void:
+	if _utility.settle(run):
+		_show_loadout()
 	var summary := run.settle_protected_floor()
 	if _finale_earning_enabled():
 		if not summary.is_empty():
@@ -1926,6 +1955,11 @@ func _show_loadout() -> void:
 			"Missiles" if _secondary == "missile_burst" else _secondary.capitalize(),
 			run.missile_charges, run.missile_capacity, shield, run.score,
 		]
+	if _range.utility_pickup_candidate != null:
+		var candidate := _utility.snapshot()
+		_loadout_label.text += "\n%s · R%d · Path %s%s" % [
+			"Standard Rig" if candidate.id == UtilityProgression.RIG else "Engine Accelerator", candidate.rank, candidate.path,
+			" · slower while firing" if candidate.id == UtilityProgression.ENGINE and candidate.path == "B" and candidate.rank >= 3 else ""]
 	if _cannon.deep_profile_enabled:
 		_loadout_label.text += "\n" + _cannon.DeepProfiles.feature_label(_cannon.module_id,run.primary_tier)
 	elif _threadbeam_profile_enabled and run.primary_tier > 3:

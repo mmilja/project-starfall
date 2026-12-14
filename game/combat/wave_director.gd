@@ -26,6 +26,7 @@ signal enemy_defeated(serial: int)
 signal authored_enemy_defeated(wave: int, source: StringName, position: Vector2)
 signal authored_enemy_exited(wave: int, source: StringName, position: Vector2)
 signal authored_enemy_hit(wave: int, source: StringName, serial: int)
+signal priority_defeated(wave: StringName, source: StringName, before_first_attack: bool)
 signal pickup_spawned(kind: RunState.Pickup, position: Vector2)
 signal recovery_earned(unlock_id: StringName, display_name: String)
 signal wave_cleared(index: int)
@@ -440,6 +441,11 @@ func damage(enemy: LiveEnemy, amount: int) -> void:
 		_begin_group_withdrawal(enemy)
 		enemy_defeated.emit(enemy.serial)
 		authored_enemy_defeated.emit(wave_index, enemy.spawn.id, enemy.position)
+		# Compare the actual lethal hit against the authored first attack
+		# boundary, not the next volley after a prior attack has fired.
+		priority_defeated.emit(_encounter.waves[wave_index].id, enemy.spawn.id,
+			not _due(enemy.started_at + enemy.spawn.attack_at_seconds))
+
 		if not enemy.spawn.reward_id.is_empty():
 			_award_reward(enemy.spawn.reward_id, enemy.position)
 
