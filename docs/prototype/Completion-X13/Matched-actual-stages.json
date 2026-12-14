@@ -1,0 +1,2701 @@
+[
+  {
+    "accepted": true,
+    "actual_heavy_hit": false,
+    "bad_tail": false,
+    "banked": false,
+    "base_shape": "original",
+    "boss": {
+      "command_volleys": 0,
+      "cycles": 0,
+      "early_interrupts": 1,
+      "flank_openings": 1,
+      "hp": [
+        0,
+        0,
+        8
+      ],
+      "hull_volleys": 0,
+      "late_interrupts": 0,
+      "openings": 1,
+      "relay_volleys": 1
+    },
+    "boss_bolts": 2,
+    "boss_persist": false,
+    "broad_comparison_hold": false,
+    "choice": "interrupt",
+    "collected": 5,
+    "complete": true,
+    "contacts": 0,
+    "courier_before": true,
+    "entry": 1,
+    "exits": {},
+    "extra_events": [
+      {
+        "chance": 8500,
+        "dry_after": 0,
+        "dry_before": 0,
+        "effective_rank": 4,
+        "expected_rank_centi": 1471,
+        "forced": false,
+        "id": "expert.armada.guard.cargo",
+        "offer_wave": 4,
+        "outcome": 7,
+        "position": "(360.0, 635.0)",
+        "proof": "kill",
+        "sample": 505420981,
+        "source_wave": 3
+      },
+      {
+        "id": "expert.armada.guard.cargo",
+        "removed": "collected"
+      },
+      {
+        "chance": 8500,
+        "dry_after": 0,
+        "dry_before": 0,
+        "effective_rank": 5,
+        "expected_rank_centi": 1491,
+        "forced": false,
+        "id": "expert.armada.pivot.first",
+        "offer_wave": 4,
+        "outcome": 7,
+        "position": "(600.0, 635.0)",
+        "proof": "kill",
+        "sample": 2964276651,
+        "source_wave": 4
+      },
+      {
+        "id": "expert.armada.pivot.first",
+        "removed": "collected"
+      }
+    ],
+    "extra_quiet_seconds": 0.017,
+    "finish": 6,
+    "flank_hits": 12,
+    "gates": {
+      "0": 0.0,
+      "1": 7.45,
+      "2": 12.25,
+      "3": 23.0,
+      "4": 24.75,
+      "5": 31.217
+    },
+    "guard_hits": [
+      {
+        "age": 1.467,
+        "open": false,
+        "ship_x": 377.455
+      },
+      {
+        "age": 1.517,
+        "open": true,
+        "ship_x": 377.455
+      },
+      {
+        "age": 1.583,
+        "open": true,
+        "ship_x": 360.0
+      },
+      {
+        "age": 1.633,
+        "open": true,
+        "ship_x": 360.0
+      },
+      {
+        "age": 1.7,
+        "open": true,
+        "ship_x": 360.0
+      },
+      {
+        "age": 1.75,
+        "open": true,
+        "ship_x": 360.0
+      }
+    ],
+    "hit_rank": [
+      -1,
+      -1
+    ],
+    "intentional_heavy": false,
+    "kills": {
+      "x13_guard_cargo": 1.75,
+      "x13_pivot_first": 2.467,
+      "x13_pivot_second": 5.817,
+      "x13_priority_courier": 0.817
+    },
+    "mouse": false,
+    "offered": 5,
+    "original_curve_samples": {
+      "2:30": true,
+      "2:60": true,
+      "2:89": true
+    },
+    "pair_bolts": 0,
+    "pair_seen": {},
+    "peak_tier": 6,
+    "pivot_heavy_bolts": 2,
+    "pivot_lanes": {
+      "x13_pivot_first": true,
+      "x13_pivot_second": true
+    },
+    "plate_open_ticks": 14,
+    "primary": "pulse_cannon",
+    "quiet_seconds": 2.833,
+    "rail_entry": {
+      "2": 447.273,
+      "4": 264.0
+    },
+    "rail_ticks": {
+      "2": {
+        "active": 60,
+        "safe": 60
+      },
+      "4": {
+        "active": 45,
+        "safe": 45
+      }
+    },
+    "required_seen": true,
+    "resolved_q": 180,
+    "seconds": 37.917,
+    "seed_root": "00000000000000000000000000001388",
+    "shape": "left_first"
+  },
+  {
+    "accepted": true,
+    "actual_heavy_hit": false,
+    "bad_tail": false,
+    "banked": false,
+    "base_shape": "original",
+    "boss": {
+      "command_volleys": 1,
+      "cycles": 0,
+      "early_interrupts": 0,
+      "flank_openings": 0,
+      "hp": [
+        0,
+        0,
+        0
+      ],
+      "hull_volleys": 0,
+      "late_interrupts": 2,
+      "openings": 1,
+      "relay_volleys": 1
+    },
+    "boss_bolts": 4,
+    "boss_persist": true,
+    "broad_comparison_hold": false,
+    "choice": "cross",
+    "collected": 5,
+    "complete": true,
+    "contacts": 0,
+    "courier_before": false,
+    "entry": 1,
+    "exits": {
+      "x13_priority_courier": 5.7,
+      "x13_reinforcement_second": 11.1
+    },
+    "extra_events": [
+      {
+        "chance": 8500,
+        "dry_after": 0,
+        "dry_before": 0,
+        "effective_rank": 4,
+        "expected_rank_centi": 1471,
+        "forced": false,
+        "id": "expert.armada.guard.cargo",
+        "offer_wave": 3,
+        "outcome": 7,
+        "position": "(360.0, 635.0)",
+        "proof": "kill",
+        "sample": 505420981,
+        "source_wave": 3
+      },
+      {
+        "id": "expert.armada.guard.cargo",
+        "removed": "collected"
+      },
+      {
+        "chance": 8500,
+        "dry_after": 0,
+        "dry_before": 0,
+        "effective_rank": 5,
+        "expected_rank_centi": 1491,
+        "forced": false,
+        "id": "expert.armada.pivot.first",
+        "offer_wave": 4,
+        "outcome": 7,
+        "position": "(600.0, 635.0)",
+        "proof": "kill",
+        "sample": 2964276651,
+        "source_wave": 4
+      },
+      {
+        "id": "expert.armada.pivot.first",
+        "removed": "collected"
+      }
+    ],
+    "extra_quiet_seconds": 0.017,
+    "finish": 6,
+    "flank_hits": 0,
+    "gates": {
+      "0": 0.0,
+      "1": 7.45,
+      "2": 12.25,
+      "3": 23.0,
+      "4": 34.367,
+      "5": 40.833
+    },
+    "guard_hits": [
+      {
+        "age": 0.5,
+        "open": false,
+        "ship_x": 377.455
+      },
+      {
+        "age": 0.567,
+        "open": false,
+        "ship_x": 377.455
+      },
+      {
+        "age": 0.617,
+        "open": false,
+        "ship_x": 377.455
+      },
+      {
+        "age": 0.683,
+        "open": false,
+        "ship_x": 377.455
+      },
+      {
+        "age": 0.733,
+        "open": false,
+        "ship_x": 377.455
+      },
+      {
+        "age": 0.8,
+        "open": false,
+        "ship_x": 377.455
+      }
+    ],
+    "hit_rank": [
+      -1,
+      -1
+    ],
+    "intentional_heavy": false,
+    "kills": {
+      "x13_guard_cargo": 0.8,
+      "x13_pivot_first": 2.467,
+      "x13_pivot_second": 5.817,
+      "x13_reinforcement_first": 8.933
+    },
+    "mouse": false,
+    "offered": 5,
+    "original_curve_samples": {
+      "2:30": true,
+      "2:60": true,
+      "2:89": true
+    },
+    "pair_bolts": 6,
+    "pair_seen": {
+      "x13_reinforcement_first": 0,
+      "x13_reinforcement_second": 1
+    },
+    "peak_tier": 6,
+    "pivot_heavy_bolts": 2,
+    "pivot_lanes": {
+      "x13_pivot_first": true,
+      "x13_pivot_second": true
+    },
+    "plate_open_ticks": 0,
+    "primary": "pulse_cannon",
+    "quiet_seconds": 2.833,
+    "rail_entry": {
+      "2": 447.273,
+      "4": 264.0
+    },
+    "rail_ticks": {
+      "2": {
+        "active": 60,
+        "safe": 60
+      },
+      "4": {
+        "active": 45,
+        "safe": 45
+      }
+    },
+    "required_seen": true,
+    "resolved_q": 180,
+    "seconds": 47.817,
+    "seed_root": "00000000000000000000000000001388",
+    "shape": "left_first"
+  },
+  {
+    "accepted": true,
+    "actual_heavy_hit": false,
+    "bad_tail": false,
+    "banked": false,
+    "base_shape": "mirror",
+    "boss": {
+      "command_volleys": 0,
+      "cycles": 0,
+      "early_interrupts": 1,
+      "flank_openings": 1,
+      "hp": [
+        0,
+        0,
+        8
+      ],
+      "hull_volleys": 0,
+      "late_interrupts": 0,
+      "openings": 1,
+      "relay_volleys": 1
+    },
+    "boss_bolts": 2,
+    "boss_persist": false,
+    "broad_comparison_hold": false,
+    "choice": "interrupt",
+    "collected": 5,
+    "complete": true,
+    "contacts": 0,
+    "courier_before": true,
+    "entry": 1,
+    "exits": {},
+    "extra_events": [
+      {
+        "chance": 8500,
+        "dry_after": 0,
+        "dry_before": 0,
+        "effective_rank": 4,
+        "expected_rank_centi": 1471,
+        "forced": false,
+        "id": "expert.armada.guard.cargo",
+        "offer_wave": 4,
+        "outcome": 7,
+        "position": "(360.0, 635.0)",
+        "proof": "kill",
+        "sample": 3601603042,
+        "source_wave": 3
+      },
+      {
+        "id": "expert.armada.guard.cargo",
+        "removed": "collected"
+      },
+      {
+        "chance": 8500,
+        "dry_after": 0,
+        "dry_before": 0,
+        "effective_rank": 5,
+        "expected_rank_centi": 1491,
+        "forced": false,
+        "id": "expert.armada.pivot.first",
+        "offer_wave": 4,
+        "outcome": 7,
+        "position": "(120.0, 635.0)",
+        "proof": "kill",
+        "sample": 1893231797,
+        "source_wave": 4
+      },
+      {
+        "id": "expert.armada.pivot.first",
+        "removed": "collected"
+      }
+    ],
+    "extra_quiet_seconds": 0.017,
+    "finish": 6,
+    "flank_hits": 12,
+    "gates": {
+      "0": 0.0,
+      "1": 7.45,
+      "2": 12.25,
+      "3": 23.0,
+      "4": 24.75,
+      "5": 31.217
+    },
+    "guard_hits": [
+      {
+        "age": 1.467,
+        "open": false,
+        "ship_x": 345.0
+      },
+      {
+        "age": 1.517,
+        "open": true,
+        "ship_x": 345.0
+      },
+      {
+        "age": 1.583,
+        "open": true,
+        "ship_x": 360.0
+      },
+      {
+        "age": 1.633,
+        "open": true,
+        "ship_x": 360.0
+      },
+      {
+        "age": 1.7,
+        "open": true,
+        "ship_x": 360.0
+      },
+      {
+        "age": 1.75,
+        "open": true,
+        "ship_x": 360.0
+      }
+    ],
+    "hit_rank": [
+      -1,
+      -1
+    ],
+    "intentional_heavy": false,
+    "kills": {
+      "x13_guard_cargo": 1.75,
+      "x13_pivot_first": 2.4,
+      "x13_pivot_second": 5.817,
+      "x13_priority_courier": 0.817
+    },
+    "mouse": true,
+    "offered": 5,
+    "original_curve_samples": {
+      "2:30": true,
+      "2:60": true,
+      "2:89": true
+    },
+    "pair_bolts": 0,
+    "pair_seen": {},
+    "peak_tier": 6,
+    "pivot_heavy_bolts": 2,
+    "pivot_lanes": {
+      "x13_pivot_first": true,
+      "x13_pivot_second": true
+    },
+    "plate_open_ticks": 14,
+    "primary": "pulse_cannon",
+    "quiet_seconds": 2.833,
+    "rail_entry": {
+      "2": 448.0,
+      "4": 456.0
+    },
+    "rail_ticks": {
+      "2": {
+        "active": 60,
+        "safe": 60
+      },
+      "4": {
+        "active": 45,
+        "safe": 45
+      }
+    },
+    "required_seen": true,
+    "resolved_q": 180,
+    "seconds": 37.917,
+    "seed_root": "0000000000000000000000000000138a",
+    "shape": "right_first"
+  },
+  {
+    "accepted": true,
+    "actual_heavy_hit": false,
+    "bad_tail": false,
+    "banked": false,
+    "base_shape": "mirror",
+    "boss": {
+      "command_volleys": 1,
+      "cycles": 0,
+      "early_interrupts": 0,
+      "flank_openings": 0,
+      "hp": [
+        0,
+        0,
+        0
+      ],
+      "hull_volleys": 0,
+      "late_interrupts": 2,
+      "openings": 1,
+      "relay_volleys": 1
+    },
+    "boss_bolts": 4,
+    "boss_persist": true,
+    "broad_comparison_hold": false,
+    "choice": "cross",
+    "collected": 5,
+    "complete": true,
+    "contacts": 0,
+    "courier_before": false,
+    "entry": 1,
+    "exits": {
+      "x13_priority_courier": 5.7,
+      "x13_reinforcement_second": 11.1
+    },
+    "extra_events": [
+      {
+        "chance": 8500,
+        "dry_after": 0,
+        "dry_before": 0,
+        "effective_rank": 4,
+        "expected_rank_centi": 1471,
+        "forced": false,
+        "id": "expert.armada.guard.cargo",
+        "offer_wave": 3,
+        "outcome": 7,
+        "position": "(360.0, 635.0)",
+        "proof": "kill",
+        "sample": 3601603042,
+        "source_wave": 3
+      },
+      {
+        "id": "expert.armada.guard.cargo",
+        "removed": "collected"
+      },
+      {
+        "chance": 8500,
+        "dry_after": 0,
+        "dry_before": 0,
+        "effective_rank": 5,
+        "expected_rank_centi": 1491,
+        "forced": false,
+        "id": "expert.armada.pivot.first",
+        "offer_wave": 4,
+        "outcome": 7,
+        "position": "(120.0, 635.0)",
+        "proof": "kill",
+        "sample": 1893231797,
+        "source_wave": 4
+      },
+      {
+        "id": "expert.armada.pivot.first",
+        "removed": "collected"
+      }
+    ],
+    "extra_quiet_seconds": 0.017,
+    "finish": 6,
+    "flank_hits": 0,
+    "gates": {
+      "0": 0.0,
+      "1": 7.45,
+      "2": 12.25,
+      "3": 23.0,
+      "4": 34.367,
+      "5": 40.833
+    },
+    "guard_hits": [
+      {
+        "age": 0.5,
+        "open": false,
+        "ship_x": 345.0
+      },
+      {
+        "age": 0.617,
+        "open": false,
+        "ship_x": 345.0
+      },
+      {
+        "age": 0.733,
+        "open": false,
+        "ship_x": 345.0
+      },
+      {
+        "age": 0.85,
+        "open": false,
+        "ship_x": 345.0
+      },
+      {
+        "age": 0.967,
+        "open": false,
+        "ship_x": 345.0
+      },
+      {
+        "age": 1.083,
+        "open": false,
+        "ship_x": 345.0
+      }
+    ],
+    "hit_rank": [
+      -1,
+      -1
+    ],
+    "intentional_heavy": false,
+    "kills": {
+      "x13_guard_cargo": 1.083,
+      "x13_pivot_first": 2.4,
+      "x13_pivot_second": 5.817,
+      "x13_reinforcement_first": 8.933
+    },
+    "mouse": true,
+    "offered": 5,
+    "original_curve_samples": {
+      "2:30": true,
+      "2:60": true,
+      "2:89": true
+    },
+    "pair_bolts": 6,
+    "pair_seen": {
+      "x13_reinforcement_first": 1,
+      "x13_reinforcement_second": 0
+    },
+    "peak_tier": 6,
+    "pivot_heavy_bolts": 2,
+    "pivot_lanes": {
+      "x13_pivot_first": true,
+      "x13_pivot_second": true
+    },
+    "plate_open_ticks": 0,
+    "primary": "pulse_cannon",
+    "quiet_seconds": 2.833,
+    "rail_entry": {
+      "2": 448.0,
+      "4": 456.0
+    },
+    "rail_ticks": {
+      "2": {
+        "active": 60,
+        "safe": 60
+      },
+      "4": {
+        "active": 45,
+        "safe": 45
+      }
+    },
+    "required_seen": true,
+    "resolved_q": 180,
+    "seconds": 47.817,
+    "seed_root": "0000000000000000000000000000138a",
+    "shape": "right_first"
+  },
+  {
+    "accepted": true,
+    "actual_heavy_hit": false,
+    "bad_tail": false,
+    "banked": false,
+    "base_shape": "original",
+    "boss": {
+      "command_volleys": 0,
+      "cycles": 0,
+      "early_interrupts": 1,
+      "flank_openings": 1,
+      "hp": [
+        0,
+        0,
+        8
+      ],
+      "hull_volleys": 0,
+      "late_interrupts": 0,
+      "openings": 1,
+      "relay_volleys": 1
+    },
+    "boss_bolts": 2,
+    "boss_persist": false,
+    "broad_comparison_hold": false,
+    "choice": "interrupt",
+    "collected": 1,
+    "complete": true,
+    "contacts": 0,
+    "courier_before": true,
+    "entry": 14,
+    "exits": {},
+    "extra_events": [
+      {
+        "chance": 3334,
+        "dry_after": 0,
+        "dry_before": 0,
+        "effective_rank": 14,
+        "expected_rank_centi": 1471,
+        "forced": false,
+        "id": "expert.armada.guard.cargo",
+        "offer_wave": 4,
+        "outcome": 7,
+        "position": "(360.0, 635.0)",
+        "proof": "kill",
+        "sample": 505420981,
+        "source_wave": 3
+      },
+      {
+        "id": "expert.armada.guard.cargo",
+        "removed": "collected"
+      },
+      {
+        "chance": 0,
+        "dry_after": 0,
+        "dry_before": 0,
+        "effective_rank": 15,
+        "expected_rank_centi": 1491,
+        "forced": false,
+        "id": "expert.armada.pivot.first",
+        "offer_wave": 4,
+        "outcome": 3,
+        "position": "(225.0, 635.0)",
+        "proof": "kill",
+        "sample": -1,
+        "source_wave": 4
+      }
+    ],
+    "extra_quiet_seconds": 0.017,
+    "finish": 15,
+    "flank_hits": 12,
+    "gates": {
+      "0": 0.0,
+      "1": 3.367,
+      "2": 8.067,
+      "3": 18.817,
+      "4": 20.5,
+      "5": 26.967
+    },
+    "guard_hits": [
+      {
+        "age": 1.467,
+        "open": false,
+        "ship_x": 377.455
+      },
+      {
+        "age": 1.483,
+        "open": false,
+        "ship_x": 377.455
+      },
+      {
+        "age": 1.533,
+        "open": true,
+        "ship_x": 368.727
+      },
+      {
+        "age": 1.617,
+        "open": true,
+        "ship_x": 360.0
+      },
+      {
+        "age": 1.633,
+        "open": true,
+        "ship_x": 360.0
+      },
+      {
+        "age": 1.683,
+        "open": true,
+        "ship_x": 360.0
+      }
+    ],
+    "hit_rank": [
+      -1,
+      -1
+    ],
+    "intentional_heavy": false,
+    "kills": {
+      "x13_guard_cargo": 1.683,
+      "x13_pivot_first": 2.383,
+      "x13_pivot_second": 5.833,
+      "x13_priority_courier": 0.8
+    },
+    "mouse": false,
+    "offered": 2,
+    "original_curve_samples": {
+      "2:30": true,
+      "2:60": true,
+      "2:89": true
+    },
+    "pair_bolts": 0,
+    "pair_seen": {},
+    "peak_tier": 15,
+    "pivot_heavy_bolts": 2,
+    "pivot_lanes": {
+      "x13_pivot_first": true,
+      "x13_pivot_second": true
+    },
+    "plate_open_ticks": 10,
+    "primary": "pulse_cannon",
+    "quiet_seconds": 2.95,
+    "rail_entry": {
+      "2": 447.273,
+      "4": 272.727
+    },
+    "rail_ticks": {
+      "2": {
+        "active": 60,
+        "safe": 60
+      },
+      "4": {
+        "active": 45,
+        "safe": 45
+      }
+    },
+    "required_seen": true,
+    "resolved_q": 180,
+    "seconds": 33.567,
+    "seed_root": "00000000000000000000000000001388",
+    "shape": "left_first"
+  },
+  {
+    "accepted": true,
+    "actual_heavy_hit": false,
+    "bad_tail": false,
+    "banked": false,
+    "base_shape": "original",
+    "boss": {
+      "command_volleys": 1,
+      "cycles": 0,
+      "early_interrupts": 0,
+      "flank_openings": 0,
+      "hp": [
+        0,
+        0,
+        0
+      ],
+      "hull_volleys": 0,
+      "late_interrupts": 2,
+      "openings": 1,
+      "relay_volleys": 1
+    },
+    "boss_bolts": 4,
+    "boss_persist": true,
+    "broad_comparison_hold": false,
+    "choice": "cross",
+    "collected": 1,
+    "complete": true,
+    "contacts": 0,
+    "courier_before": false,
+    "entry": 14,
+    "exits": {
+      "x13_priority_courier": 5.7,
+      "x13_reinforcement_second": 11.1
+    },
+    "extra_events": [
+      {
+        "chance": 3334,
+        "dry_after": 0,
+        "dry_before": 0,
+        "effective_rank": 14,
+        "expected_rank_centi": 1471,
+        "forced": false,
+        "id": "expert.armada.guard.cargo",
+        "offer_wave": 3,
+        "outcome": 7,
+        "position": "(360.0, 635.0)",
+        "proof": "kill",
+        "sample": 505420981,
+        "source_wave": 3
+      },
+      {
+        "id": "expert.armada.guard.cargo",
+        "removed": "collected"
+      },
+      {
+        "chance": 0,
+        "dry_after": 0,
+        "dry_before": 0,
+        "effective_rank": 15,
+        "expected_rank_centi": 1491,
+        "forced": false,
+        "id": "expert.armada.pivot.first",
+        "offer_wave": 4,
+        "outcome": 3,
+        "position": "(225.0, 635.0)",
+        "proof": "kill",
+        "sample": -1,
+        "source_wave": 4
+      }
+    ],
+    "extra_quiet_seconds": 0.017,
+    "finish": 15,
+    "flank_hits": 0,
+    "gates": {
+      "0": 0.0,
+      "1": 3.367,
+      "2": 8.067,
+      "3": 18.817,
+      "4": 30.183,
+      "5": 36.65
+    },
+    "guard_hits": [
+      {
+        "age": 0.367,
+        "open": false,
+        "ship_x": 377.455
+      },
+      {
+        "age": 0.467,
+        "open": false,
+        "ship_x": 377.455
+      },
+      {
+        "age": 0.483,
+        "open": false,
+        "ship_x": 377.455
+      },
+      {
+        "age": 0.55,
+        "open": false,
+        "ship_x": 377.455
+      },
+      {
+        "age": 0.617,
+        "open": false,
+        "ship_x": 377.455
+      },
+      {
+        "age": 0.633,
+        "open": false,
+        "ship_x": 377.455
+      }
+    ],
+    "hit_rank": [
+      -1,
+      -1
+    ],
+    "intentional_heavy": false,
+    "kills": {
+      "x13_guard_cargo": 0.633,
+      "x13_pivot_first": 2.367,
+      "x13_pivot_second": 5.817,
+      "x13_reinforcement_first": 8.9
+    },
+    "mouse": false,
+    "offered": 2,
+    "original_curve_samples": {
+      "2:30": true,
+      "2:60": true,
+      "2:89": true
+    },
+    "pair_bolts": 6,
+    "pair_seen": {
+      "x13_reinforcement_first": 0,
+      "x13_reinforcement_second": 1
+    },
+    "peak_tier": 15,
+    "pivot_heavy_bolts": 2,
+    "pivot_lanes": {
+      "x13_pivot_first": true,
+      "x13_pivot_second": true
+    },
+    "plate_open_ticks": 0,
+    "primary": "pulse_cannon",
+    "quiet_seconds": 2.95,
+    "rail_entry": {
+      "2": 447.273,
+      "4": 281.455
+    },
+    "rail_ticks": {
+      "2": {
+        "active": 60,
+        "safe": 60
+      },
+      "4": {
+        "active": 45,
+        "safe": 45
+      }
+    },
+    "required_seen": true,
+    "resolved_q": 180,
+    "seconds": 43.633,
+    "seed_root": "00000000000000000000000000001388",
+    "shape": "left_first"
+  },
+  {
+    "accepted": true,
+    "actual_heavy_hit": false,
+    "bad_tail": false,
+    "banked": false,
+    "base_shape": "mirror",
+    "boss": {
+      "command_volleys": 0,
+      "cycles": 0,
+      "early_interrupts": 1,
+      "flank_openings": 1,
+      "hp": [
+        0,
+        0,
+        8
+      ],
+      "hull_volleys": 0,
+      "late_interrupts": 0,
+      "openings": 1,
+      "relay_volleys": 1
+    },
+    "boss_bolts": 2,
+    "boss_persist": false,
+    "broad_comparison_hold": false,
+    "choice": "interrupt",
+    "collected": 1,
+    "complete": true,
+    "contacts": 0,
+    "courier_before": true,
+    "entry": 14,
+    "exits": {},
+    "extra_events": [
+      {
+        "chance": 0,
+        "dry_after": 0,
+        "dry_before": 0,
+        "effective_rank": 15,
+        "expected_rank_centi": 1471,
+        "forced": false,
+        "id": "expert.armada.guard.cargo",
+        "offer_wave": 4,
+        "outcome": 3,
+        "position": "(360.0, 635.0)",
+        "proof": "kill",
+        "sample": -1,
+        "source_wave": 3
+      },
+      {
+        "chance": 0,
+        "dry_after": 0,
+        "dry_before": 0,
+        "effective_rank": 15,
+        "expected_rank_centi": 1491,
+        "forced": false,
+        "id": "expert.armada.pivot.first",
+        "offer_wave": 4,
+        "outcome": 3,
+        "position": "(495.0, 635.0)",
+        "proof": "kill",
+        "sample": -1,
+        "source_wave": 4
+      }
+    ],
+    "extra_quiet_seconds": 0.017,
+    "finish": 15,
+    "flank_hits": 12,
+    "gates": {
+      "0": 0.0,
+      "1": 3.367,
+      "2": 8.083,
+      "3": 18.833,
+      "4": 20.517,
+      "5": 26.983
+    },
+    "guard_hits": [
+      {
+        "age": 1.433,
+        "open": false,
+        "ship_x": 345.0
+      },
+      {
+        "age": 1.483,
+        "open": false,
+        "ship_x": 345.0
+      },
+      {
+        "age": 1.55,
+        "open": true,
+        "ship_x": 360.0
+      },
+      {
+        "age": 1.617,
+        "open": true,
+        "ship_x": 360.0
+      },
+      {
+        "age": 1.617,
+        "open": true,
+        "ship_x": 360.0
+      },
+      {
+        "age": 1.683,
+        "open": true,
+        "ship_x": 360.0
+      }
+    ],
+    "hit_rank": [
+      -1,
+      -1
+    ],
+    "intentional_heavy": false,
+    "kills": {
+      "x13_guard_cargo": 1.683,
+      "x13_pivot_first": 2.383,
+      "x13_pivot_second": 5.833,
+      "x13_priority_courier": 0.8
+    },
+    "mouse": true,
+    "offered": 1,
+    "original_curve_samples": {
+      "2:30": true,
+      "2:60": true,
+      "2:89": true
+    },
+    "pair_bolts": 0,
+    "pair_seen": {},
+    "peak_tier": 15,
+    "pivot_heavy_bolts": 2,
+    "pivot_lanes": {
+      "x13_pivot_first": true,
+      "x13_pivot_second": true
+    },
+    "plate_open_ticks": 10,
+    "primary": "pulse_cannon",
+    "quiet_seconds": 2.95,
+    "rail_entry": {
+      "2": 448.0,
+      "4": 447.273
+    },
+    "rail_ticks": {
+      "2": {
+        "active": 60,
+        "safe": 60
+      },
+      "4": {
+        "active": 45,
+        "safe": 45
+      }
+    },
+    "required_seen": true,
+    "resolved_q": 180,
+    "seconds": 33.583,
+    "seed_root": "0000000000000000000000000000138a",
+    "shape": "right_first"
+  },
+  {
+    "accepted": true,
+    "actual_heavy_hit": false,
+    "bad_tail": false,
+    "banked": false,
+    "base_shape": "mirror",
+    "boss": {
+      "command_volleys": 1,
+      "cycles": 0,
+      "early_interrupts": 0,
+      "flank_openings": 0,
+      "hp": [
+        0,
+        0,
+        0
+      ],
+      "hull_volleys": 0,
+      "late_interrupts": 2,
+      "openings": 1,
+      "relay_volleys": 1
+    },
+    "boss_bolts": 4,
+    "boss_persist": true,
+    "broad_comparison_hold": false,
+    "choice": "cross",
+    "collected": 1,
+    "complete": true,
+    "contacts": 0,
+    "courier_before": false,
+    "entry": 14,
+    "exits": {
+      "x13_priority_courier": 5.7,
+      "x13_reinforcement_second": 11.1
+    },
+    "extra_events": [
+      {
+        "chance": 0,
+        "dry_after": 0,
+        "dry_before": 0,
+        "effective_rank": 15,
+        "expected_rank_centi": 1471,
+        "forced": false,
+        "id": "expert.armada.guard.cargo",
+        "offer_wave": 3,
+        "outcome": 3,
+        "position": "(360.0, 635.0)",
+        "proof": "kill",
+        "sample": -1,
+        "source_wave": 3
+      },
+      {
+        "chance": 0,
+        "dry_after": 0,
+        "dry_before": 0,
+        "effective_rank": 15,
+        "expected_rank_centi": 1491,
+        "forced": false,
+        "id": "expert.armada.pivot.first",
+        "offer_wave": 4,
+        "outcome": 3,
+        "position": "(495.0, 635.0)",
+        "proof": "kill",
+        "sample": -1,
+        "source_wave": 4
+      }
+    ],
+    "extra_quiet_seconds": 0.017,
+    "finish": 15,
+    "flank_hits": 0,
+    "gates": {
+      "0": 0.0,
+      "1": 3.367,
+      "2": 8.083,
+      "3": 18.833,
+      "4": 30.2,
+      "5": 36.667
+    },
+    "guard_hits": [
+      {
+        "age": 0.4,
+        "open": false,
+        "ship_x": 345.0
+      },
+      {
+        "age": 0.433,
+        "open": false,
+        "ship_x": 345.0
+      },
+      {
+        "age": 0.483,
+        "open": false,
+        "ship_x": 345.0
+      },
+      {
+        "age": 0.55,
+        "open": false,
+        "ship_x": 345.0
+      },
+      {
+        "age": 0.617,
+        "open": false,
+        "ship_x": 345.0
+      },
+      {
+        "age": 0.633,
+        "open": false,
+        "ship_x": 345.0
+      }
+    ],
+    "hit_rank": [
+      -1,
+      -1
+    ],
+    "intentional_heavy": false,
+    "kills": {
+      "x13_guard_cargo": 0.633,
+      "x13_pivot_first": 2.383,
+      "x13_pivot_second": 5.833,
+      "x13_reinforcement_first": 8.883
+    },
+    "mouse": true,
+    "offered": 1,
+    "original_curve_samples": {
+      "2:30": true,
+      "2:60": true,
+      "2:89": true
+    },
+    "pair_bolts": 6,
+    "pair_seen": {
+      "x13_reinforcement_first": 1,
+      "x13_reinforcement_second": 0
+    },
+    "peak_tier": 15,
+    "pivot_heavy_bolts": 2,
+    "pivot_lanes": {
+      "x13_pivot_first": true,
+      "x13_pivot_second": true
+    },
+    "plate_open_ticks": 0,
+    "primary": "pulse_cannon",
+    "quiet_seconds": 2.95,
+    "rail_entry": {
+      "2": 448.0,
+      "4": 447.273
+    },
+    "rail_ticks": {
+      "2": {
+        "active": 60,
+        "safe": 60
+      },
+      "4": {
+        "active": 45,
+        "safe": 45
+      }
+    },
+    "required_seen": true,
+    "resolved_q": 180,
+    "seconds": 43.65,
+    "seed_root": "0000000000000000000000000000138a",
+    "shape": "right_first"
+  },
+  {
+    "accepted": true,
+    "actual_heavy_hit": false,
+    "bad_tail": false,
+    "banked": false,
+    "base_shape": "original",
+    "boss": {
+      "command_volleys": 0,
+      "cycles": 0,
+      "early_interrupts": 1,
+      "flank_openings": 1,
+      "hp": [
+        0,
+        0,
+        8
+      ],
+      "hull_volleys": 0,
+      "late_interrupts": 0,
+      "openings": 1,
+      "relay_volleys": 1
+    },
+    "boss_bolts": 2,
+    "boss_persist": false,
+    "broad_comparison_hold": false,
+    "choice": "interrupt",
+    "collected": 0,
+    "complete": true,
+    "contacts": 0,
+    "courier_before": true,
+    "entry": 15,
+    "exits": {},
+    "extra_events": [
+      {
+        "chance": 0,
+        "dry_after": 0,
+        "dry_before": 0,
+        "effective_rank": 15,
+        "expected_rank_centi": 1471,
+        "forced": false,
+        "id": "expert.armada.guard.cargo",
+        "offer_wave": 4,
+        "outcome": 3,
+        "position": "(360.0, 635.0)",
+        "proof": "kill",
+        "sample": -1,
+        "source_wave": 3
+      },
+      {
+        "chance": 0,
+        "dry_after": 0,
+        "dry_before": 0,
+        "effective_rank": 15,
+        "expected_rank_centi": 1491,
+        "forced": false,
+        "id": "expert.armada.pivot.first",
+        "offer_wave": 4,
+        "outcome": 3,
+        "position": "(225.0, 635.0)",
+        "proof": "kill",
+        "sample": -1,
+        "source_wave": 4
+      }
+    ],
+    "extra_quiet_seconds": 0.017,
+    "finish": 15,
+    "flank_hits": 13,
+    "gates": {
+      "0": 0.0,
+      "1": 3.367,
+      "2": 8.067,
+      "3": 18.817,
+      "4": 20.5,
+      "5": 26.967
+    },
+    "guard_hits": [
+      {
+        "age": 1.467,
+        "open": false,
+        "ship_x": 377.455
+      },
+      {
+        "age": 1.483,
+        "open": false,
+        "ship_x": 377.455
+      },
+      {
+        "age": 1.533,
+        "open": true,
+        "ship_x": 368.727
+      },
+      {
+        "age": 1.617,
+        "open": true,
+        "ship_x": 360.0
+      },
+      {
+        "age": 1.633,
+        "open": true,
+        "ship_x": 360.0
+      },
+      {
+        "age": 1.683,
+        "open": true,
+        "ship_x": 360.0
+      }
+    ],
+    "hit_rank": [
+      -1,
+      -1
+    ],
+    "intentional_heavy": false,
+    "kills": {
+      "x13_guard_cargo": 1.683,
+      "x13_pivot_first": 2.367,
+      "x13_pivot_second": 5.817,
+      "x13_priority_courier": 0.8
+    },
+    "mouse": false,
+    "offered": 0,
+    "original_curve_samples": {
+      "2:30": true,
+      "2:60": true,
+      "2:89": true
+    },
+    "pair_bolts": 0,
+    "pair_seen": {},
+    "peak_tier": 15,
+    "pivot_heavy_bolts": 2,
+    "pivot_lanes": {
+      "x13_pivot_first": true,
+      "x13_pivot_second": true
+    },
+    "plate_open_ticks": 10,
+    "primary": "pulse_cannon",
+    "quiet_seconds": 2.95,
+    "rail_entry": {
+      "2": 447.273,
+      "4": 281.455
+    },
+    "rail_ticks": {
+      "2": {
+        "active": 60,
+        "safe": 60
+      },
+      "4": {
+        "active": 45,
+        "safe": 45
+      }
+    },
+    "required_seen": true,
+    "resolved_q": 180,
+    "seconds": 33.533,
+    "seed_root": "00000000000000000000000000001388",
+    "shape": "left_first"
+  },
+  {
+    "accepted": true,
+    "actual_heavy_hit": false,
+    "bad_tail": false,
+    "banked": false,
+    "base_shape": "original",
+    "boss": {
+      "command_volleys": 1,
+      "cycles": 0,
+      "early_interrupts": 0,
+      "flank_openings": 0,
+      "hp": [
+        0,
+        0,
+        0
+      ],
+      "hull_volleys": 0,
+      "late_interrupts": 2,
+      "openings": 1,
+      "relay_volleys": 1
+    },
+    "boss_bolts": 4,
+    "boss_persist": true,
+    "broad_comparison_hold": false,
+    "choice": "cross",
+    "collected": 0,
+    "complete": true,
+    "contacts": 0,
+    "courier_before": false,
+    "entry": 15,
+    "exits": {
+      "x13_priority_courier": 5.7,
+      "x13_reinforcement_second": 11.1
+    },
+    "extra_events": [
+      {
+        "chance": 0,
+        "dry_after": 0,
+        "dry_before": 0,
+        "effective_rank": 15,
+        "expected_rank_centi": 1471,
+        "forced": false,
+        "id": "expert.armada.guard.cargo",
+        "offer_wave": 3,
+        "outcome": 3,
+        "position": "(360.0, 635.0)",
+        "proof": "kill",
+        "sample": -1,
+        "source_wave": 3
+      },
+      {
+        "chance": 0,
+        "dry_after": 0,
+        "dry_before": 0,
+        "effective_rank": 15,
+        "expected_rank_centi": 1491,
+        "forced": false,
+        "id": "expert.armada.pivot.first",
+        "offer_wave": 4,
+        "outcome": 3,
+        "position": "(225.0, 635.0)",
+        "proof": "kill",
+        "sample": -1,
+        "source_wave": 4
+      }
+    ],
+    "extra_quiet_seconds": 0.017,
+    "finish": 15,
+    "flank_hits": 0,
+    "gates": {
+      "0": 0.0,
+      "1": 3.367,
+      "2": 8.067,
+      "3": 18.817,
+      "4": 30.183,
+      "5": 36.65
+    },
+    "guard_hits": [
+      {
+        "age": 0.367,
+        "open": false,
+        "ship_x": 377.455
+      },
+      {
+        "age": 0.467,
+        "open": false,
+        "ship_x": 377.455
+      },
+      {
+        "age": 0.483,
+        "open": false,
+        "ship_x": 377.455
+      },
+      {
+        "age": 0.55,
+        "open": false,
+        "ship_x": 377.455
+      },
+      {
+        "age": 0.617,
+        "open": false,
+        "ship_x": 377.455
+      },
+      {
+        "age": 0.633,
+        "open": false,
+        "ship_x": 377.455
+      }
+    ],
+    "hit_rank": [
+      -1,
+      -1
+    ],
+    "intentional_heavy": false,
+    "kills": {
+      "x13_guard_cargo": 0.633,
+      "x13_pivot_first": 2.383,
+      "x13_pivot_second": 5.833,
+      "x13_reinforcement_first": 8.9
+    },
+    "mouse": false,
+    "offered": 0,
+    "original_curve_samples": {
+      "2:30": true,
+      "2:60": true,
+      "2:89": true
+    },
+    "pair_bolts": 6,
+    "pair_seen": {
+      "x13_reinforcement_first": 0,
+      "x13_reinforcement_second": 1
+    },
+    "peak_tier": 15,
+    "pivot_heavy_bolts": 2,
+    "pivot_lanes": {
+      "x13_pivot_first": true,
+      "x13_pivot_second": true
+    },
+    "plate_open_ticks": 0,
+    "primary": "pulse_cannon",
+    "quiet_seconds": 2.95,
+    "rail_entry": {
+      "2": 447.273,
+      "4": 272.727
+    },
+    "rail_ticks": {
+      "2": {
+        "active": 60,
+        "safe": 60
+      },
+      "4": {
+        "active": 45,
+        "safe": 45
+      }
+    },
+    "required_seen": true,
+    "resolved_q": 180,
+    "seconds": 43.533,
+    "seed_root": "00000000000000000000000000001388",
+    "shape": "left_first"
+  },
+  {
+    "accepted": true,
+    "actual_heavy_hit": false,
+    "bad_tail": false,
+    "banked": false,
+    "base_shape": "mirror",
+    "boss": {
+      "command_volleys": 0,
+      "cycles": 0,
+      "early_interrupts": 1,
+      "flank_openings": 1,
+      "hp": [
+        0,
+        0,
+        8
+      ],
+      "hull_volleys": 0,
+      "late_interrupts": 0,
+      "openings": 1,
+      "relay_volleys": 1
+    },
+    "boss_bolts": 2,
+    "boss_persist": false,
+    "broad_comparison_hold": false,
+    "choice": "interrupt",
+    "collected": 0,
+    "complete": true,
+    "contacts": 0,
+    "courier_before": true,
+    "entry": 15,
+    "exits": {},
+    "extra_events": [
+      {
+        "chance": 0,
+        "dry_after": 0,
+        "dry_before": 0,
+        "effective_rank": 15,
+        "expected_rank_centi": 1471,
+        "forced": false,
+        "id": "expert.armada.guard.cargo",
+        "offer_wave": 4,
+        "outcome": 3,
+        "position": "(360.0, 635.0)",
+        "proof": "kill",
+        "sample": -1,
+        "source_wave": 3
+      },
+      {
+        "chance": 0,
+        "dry_after": 0,
+        "dry_before": 0,
+        "effective_rank": 15,
+        "expected_rank_centi": 1491,
+        "forced": false,
+        "id": "expert.armada.pivot.first",
+        "offer_wave": 4,
+        "outcome": 3,
+        "position": "(495.0, 635.0)",
+        "proof": "kill",
+        "sample": -1,
+        "source_wave": 4
+      }
+    ],
+    "extra_quiet_seconds": 0.017,
+    "finish": 15,
+    "flank_hits": 13,
+    "gates": {
+      "0": 0.0,
+      "1": 3.367,
+      "2": 8.067,
+      "3": 18.817,
+      "4": 20.5,
+      "5": 26.967
+    },
+    "guard_hits": [
+      {
+        "age": 1.433,
+        "open": false,
+        "ship_x": 345.0
+      },
+      {
+        "age": 1.483,
+        "open": false,
+        "ship_x": 345.0
+      },
+      {
+        "age": 1.517,
+        "open": true,
+        "ship_x": 345.0
+      },
+      {
+        "age": 1.617,
+        "open": true,
+        "ship_x": 360.0
+      },
+      {
+        "age": 1.633,
+        "open": true,
+        "ship_x": 360.0
+      },
+      {
+        "age": 1.683,
+        "open": true,
+        "ship_x": 360.0
+      }
+    ],
+    "hit_rank": [
+      -1,
+      -1
+    ],
+    "intentional_heavy": false,
+    "kills": {
+      "x13_guard_cargo": 1.683,
+      "x13_pivot_first": 2.383,
+      "x13_pivot_second": 5.833,
+      "x13_priority_courier": 0.8
+    },
+    "mouse": true,
+    "offered": 0,
+    "original_curve_samples": {
+      "2:30": true,
+      "2:60": true,
+      "2:89": true
+    },
+    "pair_bolts": 0,
+    "pair_seen": {},
+    "peak_tier": 15,
+    "pivot_heavy_bolts": 2,
+    "pivot_lanes": {
+      "x13_pivot_first": true,
+      "x13_pivot_second": true
+    },
+    "plate_open_ticks": 10,
+    "primary": "pulse_cannon",
+    "quiet_seconds": 2.95,
+    "rail_entry": {
+      "2": 448.0,
+      "4": 447.273
+    },
+    "rail_ticks": {
+      "2": {
+        "active": 60,
+        "safe": 60
+      },
+      "4": {
+        "active": 45,
+        "safe": 45
+      }
+    },
+    "required_seen": true,
+    "resolved_q": 180,
+    "seconds": 33.533,
+    "seed_root": "0000000000000000000000000000138a",
+    "shape": "right_first"
+  },
+  {
+    "accepted": true,
+    "actual_heavy_hit": false,
+    "bad_tail": false,
+    "banked": false,
+    "base_shape": "mirror",
+    "boss": {
+      "command_volleys": 1,
+      "cycles": 0,
+      "early_interrupts": 0,
+      "flank_openings": 0,
+      "hp": [
+        0,
+        0,
+        0
+      ],
+      "hull_volleys": 0,
+      "late_interrupts": 2,
+      "openings": 1,
+      "relay_volleys": 1
+    },
+    "boss_bolts": 4,
+    "boss_persist": true,
+    "broad_comparison_hold": false,
+    "choice": "cross",
+    "collected": 0,
+    "complete": true,
+    "contacts": 0,
+    "courier_before": false,
+    "entry": 15,
+    "exits": {
+      "x13_priority_courier": 5.7,
+      "x13_reinforcement_second": 11.1
+    },
+    "extra_events": [
+      {
+        "chance": 0,
+        "dry_after": 0,
+        "dry_before": 0,
+        "effective_rank": 15,
+        "expected_rank_centi": 1471,
+        "forced": false,
+        "id": "expert.armada.guard.cargo",
+        "offer_wave": 3,
+        "outcome": 3,
+        "position": "(360.0, 635.0)",
+        "proof": "kill",
+        "sample": -1,
+        "source_wave": 3
+      },
+      {
+        "chance": 0,
+        "dry_after": 0,
+        "dry_before": 0,
+        "effective_rank": 15,
+        "expected_rank_centi": 1491,
+        "forced": false,
+        "id": "expert.armada.pivot.first",
+        "offer_wave": 4,
+        "outcome": 3,
+        "position": "(495.0, 635.0)",
+        "proof": "kill",
+        "sample": -1,
+        "source_wave": 4
+      }
+    ],
+    "extra_quiet_seconds": 0.017,
+    "finish": 15,
+    "flank_hits": 0,
+    "gates": {
+      "0": 0.0,
+      "1": 3.367,
+      "2": 8.067,
+      "3": 18.817,
+      "4": 30.183,
+      "5": 36.65
+    },
+    "guard_hits": [
+      {
+        "age": 0.367,
+        "open": false,
+        "ship_x": 345.0
+      },
+      {
+        "age": 0.433,
+        "open": false,
+        "ship_x": 345.0
+      },
+      {
+        "age": 0.483,
+        "open": false,
+        "ship_x": 345.0
+      },
+      {
+        "age": 0.55,
+        "open": false,
+        "ship_x": 345.0
+      },
+      {
+        "age": 0.633,
+        "open": false,
+        "ship_x": 345.0
+      },
+      {
+        "age": 0.683,
+        "open": false,
+        "ship_x": 345.0
+      }
+    ],
+    "hit_rank": [
+      -1,
+      -1
+    ],
+    "intentional_heavy": false,
+    "kills": {
+      "x13_guard_cargo": 0.683,
+      "x13_pivot_first": 2.383,
+      "x13_pivot_second": 5.833,
+      "x13_reinforcement_first": 8.9
+    },
+    "mouse": true,
+    "offered": 0,
+    "original_curve_samples": {
+      "2:30": true,
+      "2:60": true,
+      "2:89": true
+    },
+    "pair_bolts": 6,
+    "pair_seen": {
+      "x13_reinforcement_first": 1,
+      "x13_reinforcement_second": 0
+    },
+    "peak_tier": 15,
+    "pivot_heavy_bolts": 2,
+    "pivot_lanes": {
+      "x13_pivot_first": true,
+      "x13_pivot_second": true
+    },
+    "plate_open_ticks": 0,
+    "primary": "pulse_cannon",
+    "quiet_seconds": 2.95,
+    "rail_entry": {
+      "2": 448.0,
+      "4": 447.273
+    },
+    "rail_ticks": {
+      "2": {
+        "active": 60,
+        "safe": 60
+      },
+      "4": {
+        "active": 45,
+        "safe": 45
+      }
+    },
+    "required_seen": true,
+    "resolved_q": 180,
+    "seconds": 43.533,
+    "seed_root": "0000000000000000000000000000138a",
+    "shape": "right_first"
+  },
+  {
+    "accepted": true,
+    "actual_heavy_hit": false,
+    "bad_tail": false,
+    "banked": false,
+    "base_shape": "original",
+    "boss": {
+      "command_volleys": 1,
+      "cycles": 0,
+      "early_interrupts": 0,
+      "flank_openings": 0,
+      "hp": [
+        0,
+        0,
+        0
+      ],
+      "hull_volleys": 0,
+      "late_interrupts": 2,
+      "openings": 1,
+      "relay_volleys": 1
+    },
+    "boss_bolts": 4,
+    "boss_persist": true,
+    "broad_comparison_hold": false,
+    "choice": "cross",
+    "collected": 1,
+    "complete": true,
+    "contacts": 1,
+    "courier_before": false,
+    "entry": 15,
+    "exits": {
+      "x13_priority_courier": 5.7,
+      "x13_reinforcement_second": 11.1
+    },
+    "extra_events": [
+      {
+        "chance": 3334,
+        "dry_after": 0,
+        "dry_before": 0,
+        "effective_rank": 14,
+        "expected_rank_centi": 1471,
+        "forced": false,
+        "id": "expert.armada.guard.cargo",
+        "offer_wave": 3,
+        "outcome": 7,
+        "position": "(360.0, 635.0)",
+        "proof": "kill",
+        "sample": 505420981,
+        "source_wave": 3
+      },
+      {
+        "id": "expert.armada.guard.cargo",
+        "removed": "collected"
+      },
+      {
+        "chance": 0,
+        "dry_after": 0,
+        "dry_before": 0,
+        "effective_rank": 15,
+        "expected_rank_centi": 1491,
+        "forced": false,
+        "id": "expert.armada.pivot.first",
+        "offer_wave": 4,
+        "outcome": 3,
+        "position": "(225.0, 635.0)",
+        "proof": "kill",
+        "sample": -1,
+        "source_wave": 4
+      }
+    ],
+    "extra_quiet_seconds": 0.05,
+    "finish": 15,
+    "flank_hits": 0,
+    "gates": {
+      "0": 0.0,
+      "1": 5.017,
+      "2": 9.667,
+      "3": 20.417,
+      "4": 31.783,
+      "5": 38.25
+    },
+    "guard_hits": [
+      {
+        "age": 0.45,
+        "open": false,
+        "ship_x": 381.207
+      },
+      {
+        "age": 0.45,
+        "open": false,
+        "ship_x": 381.207
+      }
+    ],
+    "hit_rank": [
+      -1,
+      -1
+    ],
+    "intentional_heavy": false,
+    "kills": {
+      "x13_guard_cargo": 0.45,
+      "x13_pivot_first": 2.35,
+      "x13_pivot_second": 5.8,
+      "x13_reinforcement_first": 8.95
+    },
+    "mouse": false,
+    "offered": 1,
+    "original_curve_samples": {
+      "2:30": true,
+      "2:60": true,
+      "2:89": true
+    },
+    "pair_bolts": 6,
+    "pair_seen": {
+      "x13_reinforcement_first": 0,
+      "x13_reinforcement_second": 1
+    },
+    "peak_tier": 15,
+    "pivot_heavy_bolts": 2,
+    "pivot_lanes": {
+      "x13_pivot_first": true,
+      "x13_pivot_second": true
+    },
+    "plate_open_ticks": 0,
+    "primary": "warden_plasma_cannon",
+    "quiet_seconds": 3.033,
+    "rail_entry": {
+      "2": 448.931,
+      "4": 300.567
+    },
+    "rail_ticks": {
+      "2": {
+        "active": 60,
+        "safe": 60
+      },
+      "4": {
+        "active": 45,
+        "safe": 45
+      }
+    },
+    "required_seen": true,
+    "resolved_q": 180,
+    "seconds": 45.1,
+    "seed_root": "00000000000000000000000000001388",
+    "shape": "left_first"
+  },
+  {
+    "accepted": true,
+    "actual_heavy_hit": false,
+    "bad_tail": false,
+    "banked": false,
+    "base_shape": "mirror",
+    "boss": {
+      "command_volleys": 1,
+      "cycles": 0,
+      "early_interrupts": 0,
+      "flank_openings": 0,
+      "hp": [
+        0,
+        0,
+        0
+      ],
+      "hull_volleys": 0,
+      "late_interrupts": 2,
+      "openings": 1,
+      "relay_volleys": 1
+    },
+    "boss_bolts": 4,
+    "boss_persist": true,
+    "broad_comparison_hold": false,
+    "choice": "cross",
+    "collected": 0,
+    "complete": true,
+    "contacts": 1,
+    "courier_before": false,
+    "entry": 15,
+    "exits": {
+      "x13_priority_courier": 5.7,
+      "x13_reinforcement_second": 11.1
+    },
+    "extra_events": [
+      {
+        "chance": 3334,
+        "dry_after": 0,
+        "dry_before": 0,
+        "effective_rank": 14,
+        "expected_rank_centi": 1471,
+        "forced": false,
+        "id": "expert.armada.guard.cargo",
+        "offer_wave": 3,
+        "outcome": 6,
+        "position": "(360.0, 635.0)",
+        "proof": "kill",
+        "sample": 3601603042,
+        "source_wave": 3
+      },
+      {
+        "chance": 3616,
+        "dry_after": 0,
+        "dry_before": 0,
+        "effective_rank": 14,
+        "expected_rank_centi": 1491,
+        "forced": false,
+        "id": "expert.armada.pivot.first",
+        "offer_wave": 4,
+        "outcome": 6,
+        "position": "(495.0, 635.0)",
+        "proof": "kill",
+        "sample": 1893231797,
+        "source_wave": 4
+      }
+    ],
+    "extra_quiet_seconds": 0.05,
+    "finish": 14,
+    "flank_hits": 0,
+    "gates": {
+      "0": 0.0,
+      "1": 5.017,
+      "2": 9.667,
+      "3": 20.417,
+      "4": 31.783,
+      "5": 38.25
+    },
+    "guard_hits": [
+      {
+        "age": 0.45,
+        "open": false,
+        "ship_x": 345.0
+      },
+      {
+        "age": 0.45,
+        "open": false,
+        "ship_x": 345.0
+      }
+    ],
+    "hit_rank": [
+      -1,
+      -1
+    ],
+    "intentional_heavy": false,
+    "kills": {
+      "x13_guard_cargo": 0.45,
+      "x13_pivot_first": 2.35,
+      "x13_pivot_second": 5.8,
+      "x13_reinforcement_first": 8.95
+    },
+    "mouse": true,
+    "offered": 0,
+    "original_curve_samples": {
+      "2:30": true,
+      "2:60": true,
+      "2:89": true
+    },
+    "pair_bolts": 6,
+    "pair_seen": {
+      "x13_reinforcement_first": 1,
+      "x13_reinforcement_second": 0
+    },
+    "peak_tier": 15,
+    "pivot_heavy_bolts": 2,
+    "pivot_lanes": {
+      "x13_pivot_first": true,
+      "x13_pivot_second": true
+    },
+    "plate_open_ticks": 0,
+    "primary": "warden_plasma_cannon",
+    "quiet_seconds": 3.033,
+    "rail_entry": {
+      "2": 448.0,
+      "4": 421.44
+    },
+    "rail_ticks": {
+      "2": {
+        "active": 60,
+        "safe": 60
+      },
+      "4": {
+        "active": 45,
+        "safe": 45
+      }
+    },
+    "required_seen": true,
+    "resolved_q": 180,
+    "seconds": 45.1,
+    "seed_root": "0000000000000000000000000000138a",
+    "shape": "right_first"
+  },
+  {
+    "accepted": true,
+    "actual_heavy_hit": false,
+    "bad_tail": false,
+    "banked": false,
+    "base_shape": "original",
+    "boss": {
+      "command_volleys": 2,
+      "cycles": 8,
+      "early_interrupts": 0,
+      "flank_openings": 7,
+      "hp": [
+        0,
+        0,
+        0
+      ],
+      "hull_volleys": 7,
+      "late_interrupts": 2,
+      "openings": 9,
+      "relay_volleys": 2
+    },
+    "boss_bolts": 15,
+    "boss_persist": true,
+    "broad_comparison_hold": true,
+    "choice": "cross",
+    "collected": 1,
+    "complete": true,
+    "contacts": 2,
+    "courier_before": true,
+    "entry": 15,
+    "exits": {
+      "x13_pivot_first": 5.8,
+      "x13_pivot_second": 7.9
+    },
+    "extra_events": [
+      {
+        "chance": 3334,
+        "dry_after": 0,
+        "dry_before": 0,
+        "effective_rank": 14,
+        "expected_rank_centi": 1471,
+        "forced": false,
+        "id": "expert.armada.guard.cargo",
+        "offer_wave": 4,
+        "outcome": 7,
+        "position": "(360.0, 635.0)",
+        "proof": "kill",
+        "sample": 505420981,
+        "source_wave": 3
+      },
+      {
+        "id": "expert.armada.guard.cargo",
+        "removed": "collected"
+      },
+      {
+        "chance": 0,
+        "dry_after": 0,
+        "dry_before": 0,
+        "effective_rank": 15,
+        "expected_rank_centi": 1491,
+        "forced": false,
+        "id": "expert.armada.pivot.first",
+        "offer_wave": 4,
+        "outcome": 3,
+        "position": "(225.0, 635.0)",
+        "proof": "exit",
+        "sample": -1,
+        "source_wave": 4
+      }
+    ],
+    "extra_quiet_seconds": 0.017,
+    "finish": 14,
+    "flank_hits": 0,
+    "gates": {
+      "0": 0.0,
+      "1": 5.65,
+      "2": 10.967,
+      "3": 21.717,
+      "4": 23.617,
+      "5": 31.517
+    },
+    "guard_hits": [
+      {
+        "age": 0.733,
+        "open": false,
+        "ship_x": 372.567
+      },
+      {
+        "age": 0.967,
+        "open": false,
+        "ship_x": 372.567
+      },
+      {
+        "age": 1.2,
+        "open": false,
+        "ship_x": 372.567
+      },
+      {
+        "age": 1.433,
+        "open": false,
+        "ship_x": 372.567
+      },
+      {
+        "age": 1.667,
+        "open": true,
+        "ship_x": 361.222
+      },
+      {
+        "age": 1.9,
+        "open": true,
+        "ship_x": 361.222
+      }
+    ],
+    "hit_rank": [
+      -1,
+      -1
+    ],
+    "intentional_heavy": false,
+    "kills": {
+      "x13_guard_cargo": 1.9,
+      "x13_priority_courier": 0.9
+    },
+    "mouse": false,
+    "offered": 1,
+    "original_curve_samples": {
+      "2:30": true,
+      "2:60": true,
+      "2:89": true
+    },
+    "pair_bolts": 0,
+    "pair_seen": {},
+    "peak_tier": 15,
+    "pivot_heavy_bolts": 3,
+    "pivot_lanes": {
+      "x13_pivot_first": true,
+      "x13_pivot_second": true
+    },
+    "plate_open_ticks": 23,
+    "primary": "plasma_spreader",
+    "quiet_seconds": 2.533,
+    "rail_entry": {
+      "2": 361.222,
+      "4": 259.113
+    },
+    "rail_ticks": {
+      "2": {
+        "active": 60,
+        "safe": 60
+      },
+      "4": {
+        "active": 45,
+        "safe": 45
+      }
+    },
+    "required_seen": true,
+    "resolved_q": 180,
+    "seconds": 77.4,
+    "seed_root": "00000000000000000000000000001388",
+    "shape": "left_first"
+  },
+  {
+    "accepted": true,
+    "actual_heavy_hit": false,
+    "bad_tail": false,
+    "banked": false,
+    "base_shape": "mirror",
+    "boss": {
+      "command_volleys": 2,
+      "cycles": 9,
+      "early_interrupts": 0,
+      "flank_openings": 8,
+      "hp": [
+        0,
+        0,
+        0
+      ],
+      "hull_volleys": 8,
+      "late_interrupts": 2,
+      "openings": 10,
+      "relay_volleys": 2
+    },
+    "boss_bolts": 16,
+    "boss_persist": true,
+    "broad_comparison_hold": true,
+    "choice": "cross",
+    "collected": 0,
+    "complete": true,
+    "contacts": 2,
+    "courier_before": true,
+    "entry": 15,
+    "exits": {
+      "x13_pivot_first": 5.8,
+      "x13_pivot_second": 7.9
+    },
+    "extra_events": [
+      {
+        "chance": 3334,
+        "dry_after": 0,
+        "dry_before": 0,
+        "effective_rank": 14,
+        "expected_rank_centi": 1471,
+        "forced": false,
+        "id": "expert.armada.guard.cargo",
+        "offer_wave": 4,
+        "outcome": 6,
+        "position": "(360.0, 635.0)",
+        "proof": "kill",
+        "sample": 3601603042,
+        "source_wave": 3
+      },
+      {
+        "chance": 3616,
+        "dry_after": 0,
+        "dry_before": 0,
+        "effective_rank": 14,
+        "expected_rank_centi": 1491,
+        "forced": false,
+        "id": "expert.armada.pivot.first",
+        "offer_wave": 4,
+        "outcome": 6,
+        "position": "(495.0, 635.0)",
+        "proof": "exit",
+        "sample": 1893231797,
+        "source_wave": 4
+      }
+    ],
+    "extra_quiet_seconds": 0.017,
+    "finish": 13,
+    "flank_hits": 0,
+    "gates": {
+      "0": 0.0,
+      "1": 5.65,
+      "2": 10.967,
+      "3": 21.717,
+      "4": 23.633,
+      "5": 31.533
+    },
+    "guard_hits": [
+      {
+        "age": 0.733,
+        "open": false,
+        "ship_x": 345.0
+      },
+      {
+        "age": 0.983,
+        "open": false,
+        "ship_x": 345.0
+      },
+      {
+        "age": 1.217,
+        "open": false,
+        "ship_x": 345.0
+      },
+      {
+        "age": 1.45,
+        "open": false,
+        "ship_x": 345.0
+      },
+      {
+        "age": 1.683,
+        "open": true,
+        "ship_x": 360.0
+      },
+      {
+        "age": 1.917,
+        "open": true,
+        "ship_x": 360.0
+      }
+    ],
+    "hit_rank": [
+      -1,
+      -1
+    ],
+    "intentional_heavy": false,
+    "kills": {
+      "x13_guard_cargo": 1.917,
+      "x13_priority_courier": 0.9
+    },
+    "mouse": true,
+    "offered": 0,
+    "original_curve_samples": {
+      "2:30": true,
+      "2:60": true,
+      "2:89": true
+    },
+    "pair_bolts": 0,
+    "pair_seen": {},
+    "peak_tier": 15,
+    "pivot_heavy_bolts": 3,
+    "pivot_lanes": {
+      "x13_pivot_first": true,
+      "x13_pivot_second": true
+    },
+    "plate_open_ticks": 24,
+    "primary": "plasma_spreader",
+    "quiet_seconds": 2.533,
+    "rail_entry": {
+      "2": 360.0,
+      "4": 456.0
+    },
+    "rail_ticks": {
+      "2": {
+        "active": 60,
+        "safe": 60
+      },
+      "4": {
+        "active": 45,
+        "safe": 45
+      }
+    },
+    "required_seen": true,
+    "resolved_q": 180,
+    "seconds": 82.45,
+    "seed_root": "0000000000000000000000000000138a",
+    "shape": "right_first"
+  },
+  {
+    "accepted": true,
+    "actual_heavy_hit": true,
+    "bad_tail": false,
+    "banked": false,
+    "base_shape": "original",
+    "boss": {
+      "command_volleys": 1,
+      "cycles": 0,
+      "early_interrupts": 0,
+      "flank_openings": 0,
+      "hp": [
+        0,
+        0,
+        0
+      ],
+      "hull_volleys": 0,
+      "late_interrupts": 2,
+      "openings": 1,
+      "relay_volleys": 1
+    },
+    "boss_bolts": 4,
+    "boss_persist": true,
+    "broad_comparison_hold": false,
+    "choice": "cross",
+    "collected": 0,
+    "complete": true,
+    "contacts": 1,
+    "courier_before": false,
+    "entry": 15,
+    "exits": {
+      "x13_pivot_second": 7.9,
+      "x13_priority_courier": 5.7,
+      "x13_reinforcement_second": 11.1
+    },
+    "extra_events": [
+      {
+        "chance": 0,
+        "dry_after": 0,
+        "dry_before": 0,
+        "effective_rank": 15,
+        "expected_rank_centi": 1471,
+        "forced": false,
+        "id": "expert.armada.guard.cargo",
+        "offer_wave": 3,
+        "outcome": 3,
+        "position": "(360.0, 635.0)",
+        "proof": "kill",
+        "sample": -1,
+        "source_wave": 3
+      },
+      {
+        "chance": 0,
+        "dry_after": 0,
+        "dry_before": 0,
+        "effective_rank": 15,
+        "expected_rank_centi": 1491,
+        "forced": false,
+        "id": "expert.armada.pivot.first",
+        "offer_wave": 4,
+        "outcome": 3,
+        "position": "(225.0, 635.0)",
+        "proof": "kill",
+        "sample": -1,
+        "source_wave": 4
+      }
+    ],
+    "extra_quiet_seconds": 0.017,
+    "finish": 14,
+    "flank_hits": 0,
+    "gates": {
+      "0": 0.0,
+      "1": 3.367,
+      "2": 8.067,
+      "3": 18.817,
+      "4": 30.183,
+      "5": 38.083
+    },
+    "guard_hits": [
+      {
+        "age": 0.367,
+        "open": false,
+        "ship_x": 377.455
+      },
+      {
+        "age": 0.467,
+        "open": false,
+        "ship_x": 377.455
+      },
+      {
+        "age": 0.483,
+        "open": false,
+        "ship_x": 377.455
+      },
+      {
+        "age": 0.55,
+        "open": false,
+        "ship_x": 377.455
+      },
+      {
+        "age": 0.617,
+        "open": false,
+        "ship_x": 377.455
+      },
+      {
+        "age": 0.633,
+        "open": false,
+        "ship_x": 377.455
+      }
+    ],
+    "hit_rank": [
+      15,
+      14
+    ],
+    "intentional_heavy": true,
+    "kills": {
+      "x13_guard_cargo": 0.633,
+      "x13_pivot_first": 2.383,
+      "x13_reinforcement_first": 8.9
+    },
+    "mouse": false,
+    "offered": 0,
+    "original_curve_samples": {
+      "2:30": true,
+      "2:60": true,
+      "2:89": true
+    },
+    "pair_bolts": 6,
+    "pair_seen": {
+      "x13_reinforcement_first": 0,
+      "x13_reinforcement_second": 1
+    },
+    "peak_tier": 15,
+    "pivot_heavy_bolts": 2,
+    "pivot_lanes": {
+      "x13_pivot_first": true,
+      "x13_pivot_second": true
+    },
+    "plate_open_ticks": 0,
+    "primary": "pulse_cannon",
+    "quiet_seconds": 2.95,
+    "rail_entry": {
+      "2": 447.273,
+      "4": 272.727
+    },
+    "rail_ticks": {
+      "2": {
+        "active": 60,
+        "safe": 60
+      },
+      "4": {
+        "active": 45,
+        "safe": 45
+      }
+    },
+    "required_seen": true,
+    "resolved_q": 180,
+    "seconds": 44.95,
+    "seed_root": "00000000000000000000000000001388",
+    "shape": "left_first"
+  }
+]
