@@ -1,0 +1,29 @@
+{
+  "banked": true,
+  "carrier": true,
+  "lives": 3,
+  "originals": [
+    {
+      "banked": true,
+      "lives": 3,
+      "route": "orbital_defense",
+      "score": 5450
+    },
+    {
+      "banked": true,
+      "lives": 1,
+      "route": "dead_colony",
+      "score": 2050
+    },
+    {
+      "banked": true,
+      "lives": 3,
+      "route": "crimson_nebula",
+      "score": 2300
+    }
+  ],
+  "owned": 1,
+  "remix": "crimson_nebula_remix",
+  "save_retry": true,
+  "score": 1600
+}

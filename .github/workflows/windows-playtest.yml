@@ -108,6 +108,7 @@ on:
       - 'tools/x03_expert_spreader_smoke.gd'
       - 'tools/x04_expert_warden_smoke.gd'
       - 'tools/x05_expert_flare_smoke.gd'
+      - 'tools/x06_expert_threadbeam_smoke.gd'
       - 'tools/n01_bastion_flank_smoke.gd'
       - 'tools/n02_colony_quiet_smoke.gd'
       - 'tools/n03_normal_qualification_smoke.gd'
@@ -1044,6 +1045,16 @@ jobs:
           $code = $LASTEXITCODE
           $log | Write-Output
           if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^X05 Expert Flare ranks=5 controls=12 failures=0$')) { throw "X05 Expert Flare verification failed" }
+
+      - name: Verify X06 private Expert Threadbeam 11–15 actual ray, acquisition and contacts on Windows
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'x06-expert-threadbeam-profile'
+          $pilot = (Resolve-Path tools/x06_expert_threadbeam_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^X06 Expert Threadbeam ranks=5 controls=12 failures=0$')) { throw "X06 Expert Threadbeam verification failed" }
 
       - name: Verify N01 matched Bastion flank comparison on Windows
         shell: pwsh
