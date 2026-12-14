@@ -1,0 +1,8 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="PackedScene" path="res://combat/e01_missile_specialization_fixture.tscn" id="1_base"]
+[ext_resource type="Script" path="res://combat/e07_signal_specialization_fixture.gd" id="2_script"]
+
+[node name="SignalSpecializationFixture" instance=ExtResource("1_base")]
+script = ExtResource("2_script")
+internal_route_label = "E07 Signal Dart specialization pilot"

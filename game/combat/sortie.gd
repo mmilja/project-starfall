@@ -1048,7 +1048,7 @@ func _physics_process(delta: float) -> void:
 	if _secondary == "relay_pod":
 		_advance_pods(delta)
 	if _secondary == "signal_dart":
-		ProjectileStream.advance(_missiles, MISSILE_SPEED * delta, bounds, _range.hit_target.bind(0, _terminal, false, true))
+		_advance_signal_darts(delta, bounds)
 	elif _secondary in ["relay_pod", "rail_capacitor"]:
 		_advance_contact_shots(MISSILE_SPEED * delta, bounds)
 	elif _uses_profiled_warden_rack():
@@ -1663,6 +1663,10 @@ func _disc_contact(disc: SweepDisc, start: Vector2, end: Vector2, t0: float, t1:
 		_terminal.damage_part(int(boss.x), MISSILE_DAMAGE)
 		return true
 	return false
+
+
+func _advance_signal_darts(delta: float, bounds: Rect2) -> void:
+	ProjectileStream.advance(_missiles, MISSILE_SPEED * delta, bounds, _range.hit_target.bind(0, _terminal, false, true))
 
 
 func _advance_pods(delta: float) -> void:

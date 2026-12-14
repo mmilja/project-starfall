@@ -50,6 +50,7 @@ const MARK_BONUS := 3
 var marked_target: Object
 var marked_part := -1
 var mark_until := 0.0
+var mark_duration := MARK_SECONDS
 
 
 func clear_mark() -> void:
@@ -66,11 +67,12 @@ func update_mark() -> void:
 		clear_mark()
 
 
-func resolve_contact(target: Object, part: int, damage: int, primary: bool, dart: bool) -> void:
+func resolve_contact(target: Object, part: int, damage: int, primary: bool, dart: bool, duration := MARK_SECONDS) -> void:
 	if dart:
 		marked_target = target
 		marked_part = part
-		mark_until = _run.elapsed_time + MARK_SECONDS
+		mark_duration = clampf(duration, 1.6, 2.8)
+		mark_until = _run.elapsed_time + mark_duration
 		return
 	if primary and target == marked_target and part == marked_part and _run.elapsed_time < mark_until:
 		if part >= 0 or _director.can_damage(target):
@@ -92,7 +94,8 @@ func hit_profiled(shot: ProjectileStream.Shot, from: Vector2, to: Vector2, termi
 	return hit_target(from,to,shot.profile_payload,terminal,true,false,shot)
 
 
-func hit_target(from: Vector2, to: Vector2, damage: int, terminal = null, primary := false, dart := false, shot: ProjectileStream.Shot = null) -> bool:
+func hit_target(from: Vector2, to: Vector2, damage: int, terminal = null, primary := false, dart := false,
+		shot: ProjectileStream.Shot = null, duration := MARK_SECONDS) -> bool:
 	var boss: Vector2 = terminal.first_contact(from, to) if terminal != null else Vector2(-1, INF)
 	var first := boss.y
 	var target: WaveDirector.LiveEnemy
@@ -124,14 +127,14 @@ func hit_target(from: Vector2, to: Vector2, damage: int, terminal = null, primar
 	if first_mine != null:
 		_director.remove_defused_mine(first_mine)
 	elif boss.x >= 0 and first == boss.y:
-		resolve_contact(terminal, int(boss.x), damage, primary, dart)
+		resolve_contact(terminal, int(boss.x), damage, primary, dart, duration)
 	elif target != null:
 		# Only a small, exposed, non-carrier ordinary game enemy can
 		# consume a single pierce. Armor, boss parts, mines and required
 		# carriers remain stopping contacts.
 		var pierce := shot != null and shot.profile_pierces > 0 and not target.required and target.radius <= 15.0 and target.plate_normal.is_zero_approx() and target.definition.behavior in [Enemy.Behavior.TARGET,Enemy.Behavior.NEEDLE] and _director.can_damage(target)
 		var health_before: int = target.health
-		resolve_contact(target, -1, damage, primary, dart)
+		resolve_contact(target, -1, damage, primary, dart, duration)
 		if primary and target.health < health_before:
 			primary_enemy_damage.emit(target.spawn.id)
 		if pierce:
@@ -139,7 +142,7 @@ func hit_target(from: Vector2, to: Vector2, damage: int, terminal = null, primar
 			shot.pierced_serials.append(target.serial)
 			# Re-query the same swept segment excluding the accepted
 			# target, so a second nearby contact is still resolved.
-			return hit_target(from,to,damage,terminal,primary,dart,shot)
+			return hit_target(from,to,damage,terminal,primary,dart,shot,duration)
 	return first < INF
 
 
