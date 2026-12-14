@@ -1038,7 +1038,8 @@ func _restart_attempt(reproduced: Dictionary) -> void:
 	_cannon.expert_pulse_enabled=_expert_foundation!=null and _expert_foundation.pulse_armed() and gear.primary=="pulse_cannon"
 	_cannon.expert_spreader_enabled=_expert_foundation!=null and _expert_foundation.spreader_armed() and gear.primary=="plasma_spreader"
 	_cannon.expert_warden_enabled=_expert_foundation!=null and _expert_foundation.warden_armed() and gear.primary=="warden_plasma_cannon"
-	if _cannon.expert_pulse_enabled or _cannon.expert_spreader_enabled or _cannon.expert_warden_enabled:run.primary_tier_cap=ExpertFoundationSession.PROSPECTIVE_CAP
+	_cannon.expert_flare_enabled=_expert_foundation!=null and _expert_foundation.flare_armed() and gear.primary=="flare_cannon"
+	if _cannon.expert_pulse_enabled or _cannon.expert_spreader_enabled or _cannon.expert_warden_enabled or _cannon.expert_flare_enabled:run.primary_tier_cap=ExpertFoundationSession.PROSPECTIVE_CAP
 	elif _expert_foundation!=null:assert(run.primary_tier_cap==ExpertFoundationSession.EFFECTIVE_CAP,"Existing-route Expert control never fires unsupported tiers")
 	_secondary = gear.secondary
 	run.missile_capacity = 1 if _secondary in ["rail_capacitor", "warden_missile_rack", "interceptor_pod", "sweep_disc"] else RunState.MAX_MISSILE_CHARGES
@@ -1082,7 +1083,7 @@ func _restart_attempt(reproduced: Dictionary) -> void:
 	if _normal_campaign != null or _expert_foundation!=null:
 		_retry_button.text = "New Expert control attempt" if _expert_foundation!=null else "New attempt"
 		_retry_button.tooltip_text = "Fresh layout and loot draws; fixed gates stay." if (_orbital_qualification or _colony_qualification or _crimson_qualification or _hive_qualification or _horizon_qualification or _armada_qualification) else "Fresh attempt and loot seed; current qualification route uses authored waves."
-	var adaptive := core and core_adaptive_pickup_fixture and sector_id == &"orbital_defense" and (_orbital_qualification or encounter == SectorCatalog.ORBITAL.encounter) and field_rect == CombatField.CLASSIC and (run.primary_tier_cap == 10 or _cannon.expert_pulse_enabled or _cannon.expert_spreader_enabled or _cannon.expert_warden_enabled) and AdaptivePickupPilot.supports(encounter)
+	var adaptive := core and core_adaptive_pickup_fixture and sector_id == &"orbital_defense" and (_orbital_qualification or encounter == SectorCatalog.ORBITAL.encounter) and field_rect == CombatField.CLASSIC and (run.primary_tier_cap == 10 or _cannon.expert_pulse_enabled or _cannon.expert_spreader_enabled or _cannon.expert_warden_enabled or _cannon.expert_flare_enabled) and AdaptivePickupPilot.supports(encounter)
 	if (adaptive and core_attempt_seed_fixture) or varied:
 		if _attempt_fittings.is_empty():
 			# The exact authored route, Classic field and CoreV1 rules are fixed by

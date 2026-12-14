@@ -107,6 +107,7 @@ on:
       - 'tools/x02_expert_pulse_smoke.gd'
       - 'tools/x03_expert_spreader_smoke.gd'
       - 'tools/x04_expert_warden_smoke.gd'
+      - 'tools/x05_expert_flare_smoke.gd'
       - 'tools/n01_bastion_flank_smoke.gd'
       - 'tools/n02_colony_quiet_smoke.gd'
       - 'tools/n03_normal_qualification_smoke.gd'
@@ -1033,6 +1034,16 @@ jobs:
           $code = $LASTEXITCODE
           $log | Write-Output
           if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^X04 Expert Warden ranks=5 controls=12 failures=0$')) { throw "X04 Expert Warden verification failed" }
+
+      - name: Verify X05 private Expert Flare 11–15 actual firing and contacts on Windows
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'x05-expert-flare-profile'
+          $pilot = (Resolve-Path tools/x05_expert_flare_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^X05 Expert Flare ranks=5 controls=12 failures=0$')) { throw "X05 Expert Flare verification failed" }
 
       - name: Verify N01 matched Bastion flank comparison on Windows
         shell: pwsh
