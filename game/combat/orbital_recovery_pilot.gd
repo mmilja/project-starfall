@@ -1,5 +1,5 @@
 extends RefCounted
-## C04 internal authored pilot only. C05 owns public attempt seed allocation.
+## C04 internal authored pilot only. C05 may supply its isolated attempt loot seed.
 
 const Profile := preload("res://combat/recovery_profile.gd")
 const Drop := preload("res://combat/adaptive_recovery.gd")
@@ -51,14 +51,14 @@ static func supports(encounter: Encounter) -> bool:
 	return true
 
 
-func _init() -> void:
+func _init(loot_seed := FIXED_SEED) -> void:
 	var opportunities: Array[Dictionary] = []
 	for slot: Array in SLOTS:
 		opportunities.append({"id": slot[0], "source": slot[2], "branch": &"orbital_fixed", "progress_quarters": slot[3]})
 	var profile := Profile.create(Profile.VERSION, 10,
 			[Vector2i(0, 300), Vector2i(102, 500), Vector2i(170, 650), Vector2i(358, 800)], opportunities) as Profile
 	assert(profile != null, "C04 authored recovery profile")
-	_evaluator = Drop.new(profile, FIXED_SEED)
+	_evaluator = Drop.new(profile, loot_seed)
 
 
 func enemy_killed(wave: int, source: StringName, position: Vector2) -> void:

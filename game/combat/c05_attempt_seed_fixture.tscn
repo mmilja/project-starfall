@@ -1,0 +1,14 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="PackedScene" path="res://combat/sortie.tscn" id="1_sortie"]
+[ext_resource type="Resource" path="res://combat/encounters/opening_waves.tres" id="2_encounter"]
+
+[node name="AttemptSeedFixture" instance=ExtResource("1_sortie")]
+encounter = ExtResource("2_encounter")
+sector_id = &"orbital_defense"
+fixture_results = true
+core_survival_fixture = true
+core_adaptive_pickup_fixture = true
+deep_weapon_pilot = true
+core_attempt_seed_fixture = true
+internal_route_label = "CoreV1 Orbital: fixed waves, fresh loot"

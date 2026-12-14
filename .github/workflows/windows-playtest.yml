@@ -59,6 +59,7 @@ on:
       - 'tools/c02_passive_shield_smoke.gd'
       - 'tools/c03_adaptive_recovery_smoke.gd'
       - 'tools/c04_adaptive_pickup_smoke.gd'
+      - 'tools/c05_attempt_seed_smoke.gd'
       - 'tools/ambush_smoke.gd'
       - 'tools/l01_objective_smoke.gd'
       - 'tools/l02_handoff_smoke.gd'
@@ -381,6 +382,16 @@ jobs:
           $code = $LASTEXITCODE
           $log | Write-Output
           if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:')) { throw "C04 adaptive pickup checks failed" }
+
+      - name: Verify C05 internal fresh attempt seeds and Retry on Windows
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'c05-profile'
+          $pilot = (Resolve-Path tools/c05_attempt_seed_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:')) { throw "C05 attempt seed checks failed" }
 
       - name: Compare live Orbital protected-tier pilot and capture warning
         shell: pwsh
