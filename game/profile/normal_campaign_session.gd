@@ -12,6 +12,7 @@ const OrbitalLibrary := preload("res://combat/pressure/orbital_trial_library.gd"
 const OrbitalRecovery := preload("res://combat/orbital_recovery_pilot.gd")
 const ColonyLibrary := preload("res://combat/pressure/dead_colony_trial_library.gd")
 const ColonyRecovery := preload("res://combat/pressure/manifest_recovery.gd")
+const HiveLibrary := preload("res://combat/pressure/hive_trial_library.gd")
 const CrimsonLibrary := preload("res://combat/pressure/crimson_trial_library.gd")
 const VERSION := 1
 const RECORD_CLASS := "guarded_terminal_probe_v1"
@@ -55,7 +56,7 @@ static func unlocked(store: Node, route: String) -> bool:
 
 
 static func from_title(store: Node, route: String, campaign: bool, fitting_only := false, live_qualification := false, diagnostic_root := "", recovery_comparison := false, colony_options: Dictionary = {}) -> RefCounted:
-	if not isolated(store) or not unlocked(store, route) or (campaign and route != CHAIN[0]) or (fitting_only and (campaign or route != Fit.ROUTE or live_qualification)) or (live_qualification and route not in [Fit.ROUTE, Fit.COLONY, Fit.CRIMSON]):
+	if not isolated(store) or not unlocked(store, route) or (campaign and route != CHAIN[0]) or (fitting_only and (campaign or route != Fit.ROUTE or live_qualification)) or (live_qualification and route not in [Fit.ROUTE, Fit.COLONY, Fit.CRIMSON, Fit.HIVE]):
 		return null
 	var diagnostic := {}
 	if recovery_comparison and (diagnostic_root.is_empty() or route != Fit.ROUTE): return null
@@ -92,7 +93,7 @@ func is_live_qualification() -> bool:
 
 
 func live_route_supported(route: String) -> bool:
-	return _live_qualification and route in [Fit.ROUTE, Fit.COLONY, Fit.CRIMSON]
+	return _live_qualification and route in [Fit.ROUTE, Fit.COLONY, Fit.CRIMSON, Fit.HIVE]
 
 
 func origin() -> Dictionary:
@@ -147,12 +148,19 @@ func bind_sortie(store: Node, route: String, scene: Node, fit: Dictionary = {}) 
 			recovery.adaptive_drop_profile = ColonyRecovery.BASELINE_PROFILE if entry_mode == "baseline" else ColonyRecovery.CARRYOVER_PROFILE
 			recovery.pace = _colony_options.get("pace", "combined")
 			recovery.base_chance = OrbitalRecovery.Drop.BASE
-		else:
+		elif route == Fit.CRIMSON:
 			# C26 measured 24 T6 entries finish median T8.5; round down
 			# to retain ordinary headroom rather than promise permanent power.
 			recovery.entry_tier = 8
 			recovery.expected_finish_tier = 9
 			recovery.adaptive_drop_profile = ColonyRecovery.CRIMSON_PROFILE
+			recovery.base_chance = OrbitalRecovery.Drop.BASE
+		else:
+			# C27's ordinary paired median was T8, not the paper T9.
+			# Keep that actual entry plateau while the pressure ramp is held.
+			recovery.entry_tier = 8
+			recovery.expected_finish_tier = 9
+			recovery.adaptive_drop_profile = ColonyRecovery.HIVE_PROFILE
 			recovery.base_chance = OrbitalRecovery.Drop.BASE
 	recovery.make_read_only()
 	_entry = {"route": route, "gear": gear, "owned": owned, "style": style, "choices": choices, "recovery": recovery}
@@ -200,9 +208,12 @@ func capture_terminal(scene: Node, terminal: Terminal, context: Dictionary, goal
 		elif _route == Fit.COLONY:
 			var manifest: Dictionary = scene.colony_qualification_manifest()
 			if budget.resolved_q != 266 or manifest.get("qualification_seed") != "%016x" % _attempt.seed.enemy or manifest.get("pace") != _entry.recovery.pace or not ColonyLibrary.verify_live(manifest): return {}
-		else:
+		elif _route == Fit.CRIMSON:
 			var manifest: Dictionary = scene.crimson_qualification_manifest()
 			if budget.resolved_q != CrimsonLibrary.TOTAL or manifest.get("seed") != "%016x" % _attempt.seed.enemy or not CrimsonLibrary.verify(manifest): return {}
+		else:
+			var manifest: Dictionary = scene.hive_qualification_manifest()
+			if budget.resolved_q != HiveLibrary.TOTAL or manifest.get("seed") != "%016x" % _attempt.seed.enemy or not HiveLibrary.verify(manifest): return {}
 	if _terminal_snapshot.is_empty():
 		_terminal_snapshot = CoreOutcome.capture(terminal, context, goal, score)
 	return _terminal_snapshot

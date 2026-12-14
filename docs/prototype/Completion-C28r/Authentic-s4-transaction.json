@@ -1,0 +1,177 @@
+{
+  "absorbed": 0,
+  "active_diver": false,
+  "alive": true,
+  "alternate": false,
+  "announcements": [],
+  "bad_tail": false,
+  "banked": true,
+  "boss_entry": 9,
+  "boss_fired": [
+    258.0,
+    462.0
+  ],
+  "boss_hp": [
+    0,
+    4,
+    5
+  ],
+  "boss_marks": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "boss_target": 0,
+  "collected": 2,
+  "complete": true,
+  "contacts": 1,
+  "defeated": [
+    [
+      0,
+      "outer_signal"
+    ],
+    [
+      0,
+      "outer_second"
+    ],
+    [
+      0,
+      "outer_first"
+    ],
+    [
+      1,
+      "left_second"
+    ],
+    [
+      1,
+      "left_signal"
+    ],
+    [
+      1,
+      "right_first"
+    ],
+    [
+      1,
+      "right_signal"
+    ],
+    [
+      2,
+      "feeding_signal"
+    ],
+    [
+      2,
+      "center"
+    ],
+    [
+      2,
+      "feeding_first"
+    ],
+    [
+      2,
+      "feeding_second"
+    ],
+    [
+      3,
+      "shedding_first"
+    ],
+    [
+      3,
+      "shedding_signal"
+    ],
+    [
+      3,
+      "shedding_second"
+    ],
+    [
+      3,
+      "diver"
+    ],
+    [
+      4,
+      "corridor_second"
+    ],
+    [
+      4,
+      "corridor_first"
+    ],
+    [
+      4,
+      "guard"
+    ],
+    [
+      4,
+      "corridor_signal"
+    ],
+    [
+      4,
+      "heavy"
+    ]
+  ],
+  "diagnostic": false,
+  "dodge_first": false,
+  "finish_tier": 9,
+  "firings": [],
+  "gates": {
+    "0": 0.0,
+    "1": 1.483,
+    "2": 5.083,
+    "3": 7.183,
+    "4": 8.967,
+    "5": 12.333
+  },
+  "ledger": 12,
+  "mouse": true,
+  "offered": 2,
+  "paid": 0,
+  "paid_rank": 0,
+  "peak": 5,
+  "peak_tier": 10,
+  "preboss_seconds": 12.333,
+  "primary": "pulse_cannon",
+  "quiet": 2.467,
+  "quiet_sources": {
+    "split_brood:pending:right_signal": 148
+  },
+  "raw_rewards": {
+    "0": 1
+  },
+  "reduced": false,
+  "resolved_q": 235,
+  "salvage": "relay_pod",
+  "save_retry": true,
+  "secondary_rank": 5,
+  "seconds": 17.967,
+  "seed_root": "492d7ac4f13151770a7fafcbb5a208e9",
+  "shape": "mirror",
+  "shed_contacts": 0,
+  "shed_overlap": false,
+  "starts": {
+    "diver": 455.0,
+    "shedding_first": 452.0,
+    "shedding_second": 268.0
+  },
+  "tier": 8,
+  "utility_rank": 5,
+  "withdrawals": [
+    {
+      "foreign_active": [],
+      "own": [
+        "left_first"
+      ],
+      "pending_bolts": 0,
+      "prior_foreign": [],
+      "source": "left_signal"
+    },
+    {
+      "foreign_active": [],
+      "own": [
+        "right_second"
+      ],
+      "pending_bolts": 0,
+      "prior_foreign": [],
+      "source": "right_signal"
+    }
+  ]
+}

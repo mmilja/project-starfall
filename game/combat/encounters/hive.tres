@@ -468,8 +468,8 @@ clear_id = &"clear"
 terminal_encounter = ExtResource("regent")
 
 [resource]
-requires_terminal = true
 script = ExtResource("combat_encounter")
+requires_terminal = true
 id = &"hive"
 enemies = Array[ExtResource("enemy_definition")]([SubResource("signal_def"), SubResource("escort_def"), SubResource("rook_def"), SubResource("needle_def"), SubResource("relay_def"), SubResource("bastion_def")])
 routes = Array[ExtResource("flight_route")]([SubResource("outer_signal_route"), SubResource("outer_first_route"), SubResource("outer_second_route"), SubResource("left_signal_route"), SubResource("left_first_route"), SubResource("left_second_route"), SubResource("right_signal_route"), SubResource("right_first_route"), SubResource("right_second_route"), SubResource("feeding_signal_route"), SubResource("feeding_first_route"), SubResource("feeding_second_route"), SubResource("center_route"), SubResource("shedding_signal_route"), SubResource("shedding_first_route"), SubResource("shedding_second_route"), SubResource("diver_route"), SubResource("corridor_signal_route"), SubResource("corridor_first_route"), SubResource("corridor_second_route"), SubResource("guard_route"), SubResource("heavy_route")])

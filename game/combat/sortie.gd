@@ -438,6 +438,9 @@ const CoreCampaign := preload("res://profile/campaign_route_contract.gd")
 const NormalCampaign := preload("res://profile/normal_campaign_session.gd")
 const CoreFit := preload("res://profile/core_fit_contract.gd")
 const OrbitalLibrary := preload("res://combat/pressure/orbital_trial_library.gd")
+const HiveLibrary := preload("res://combat/pressure/hive_trial_library.gd")
+var _hive_qualification := false
+var _hive_manifest := {}
 const CrimsonLibrary := preload("res://combat/pressure/crimson_trial_library.gd")
 var _crimson_qualification := false
 var _crimson_manifest := {}
@@ -471,6 +474,7 @@ func configure_core_campaign_sortie(store: Node, target: String, opportunities: 
 		_orbital_qualification = session.is_live_qualification() and sector_id == CoreFit.ROUTE
 		_colony_qualification = session.is_live_qualification() and sector_id == CoreFit.COLONY
 		_crimson_qualification = session.is_live_qualification() and sector_id == CoreFit.CRIMSON
+		_hive_qualification = session.is_live_qualification() and sector_id == CoreFit.HIVE
 		if _colony_qualification:
 			core_manifest_fixture = true
 			core_manifest_adaptive_fixture = true
@@ -500,6 +504,10 @@ func colony_qualification_manifest() -> Dictionary:
 
 func crimson_qualification_manifest() -> Dictionary:
 	return _crimson_manifest
+
+
+func hive_qualification_manifest() -> Dictionary:
+	return _hive_manifest
 
 
 func leave_normal_campaign() -> bool:
@@ -1008,7 +1016,7 @@ func _restart_attempt(reproduced: Dictionary) -> void:
 		_retry_button.tooltip_text = "Fresh layout and loot draws; the fixed gates stay." if cohesive else "New loot roll. The authored waves stay the same."
 	if _normal_campaign != null:
 		_retry_button.text = "New attempt"
-		_retry_button.tooltip_text = "Fresh layout and loot draws; fixed gates stay." if (_orbital_qualification or _colony_qualification or _crimson_qualification) else "Fresh attempt and loot seed; current qualification route uses authored waves."
+		_retry_button.tooltip_text = "Fresh layout and loot draws; fixed gates stay." if (_orbital_qualification or _colony_qualification or _crimson_qualification or _hive_qualification) else "Fresh attempt and loot seed; current qualification route uses authored waves."
 	var adaptive := core and core_adaptive_pickup_fixture and sector_id == &"orbital_defense" and (_orbital_qualification or encounter == SectorCatalog.ORBITAL.encounter) and field_rect == CombatField.CLASSIC and run.primary_tier_cap == 10 and AdaptivePickupPilot.supports(encounter)
 	if (adaptive and core_attempt_seed_fixture) or varied:
 		if _attempt_fittings.is_empty():
@@ -1079,7 +1087,20 @@ func _restart_attempt(reproduced: Dictionary) -> void:
 			_ship.set_process_input(false)
 			return
 		encounter = _crimson_manifest.encounter
-	_range.suppress_authored_weapon_pickups = adaptive or varied or _crimson_qualification
+	if _hive_qualification:
+		_hive_manifest = HiveLibrary.compile("%016x" % _attempt_seed.enemy)
+		var proof := CoreFit.hive_proofs(_hive_manifest)
+		if proof.get("ok", false) and _utility.configure_route_proofs(proof.wing, proof.priority) and run.primary_tier_cap == 10:
+			_manifest_recovery = ManifestRecovery.create_hive(_hive_manifest, _attempt_seed.loot)
+		if _manifest_recovery == null or not _waves.install_hive_budget(_hive_manifest, _manifest_safe_boundary):
+			_wave_label.text = "Hive qualification unavailable; return to the guarded title"
+			set_physics_process(false)
+			set_process_unhandled_input(false)
+			_ship.set_physics_process(false)
+			_ship.set_process_input(false)
+			return
+		encounter = _hive_manifest.encounter
+	_range.suppress_authored_weapon_pickups = adaptive or varied or _crimson_qualification or _hive_qualification
 	if core and _core_record_probe_store != null and reproduced.is_empty() and not is_core_practice():
 		_core_record_probe_context = {"receipt": Crypto.new().generate_random_bytes(16).hex_encode(),
 			"revision": _core_record_probe_store.core_revision(), "route": sector_id, "field": field_name(),

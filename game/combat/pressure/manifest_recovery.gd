@@ -39,9 +39,22 @@ const CRIMSON_SLOTS := [
 	[&"crimson.beacon.bastion", 4, &"beacon_bastion", 100, 398.0, &""],
 ]
 const CRIMSON_ANCHORS := [Vector2i(0,800), Vector2i(51,840), Vector2i(90,880), Vector2i(106,900)]
+const HIVE_PROFILE := "hive_c28r_carryover_candidate_v1"
+# C27 ordinary matched median T8; no arbitrary carryover gain. The six
+# distinct named source targets, with only Split Brood's mapped clear
+# fallback, never award an additional token for withdrawn escorts.
+const HIVE_SLOTS := [
+	[&"hive.outer.signal", 0, &"outer_signal", 12, 360.0, &""],
+	[&"hive.split.signal", 1, &"left_signal", 45, 212.0, &"clear"],
+	[&"hive.feeding.signal", 2, &"feeding_signal", 108, 360.0, &""],
+	[&"hive.shedding.diver", 3, &"diver", 151, 265.0, &""],
+	[&"hive.corridor.guard", 4, &"guard", 190, 272.0, &""],
+	[&"hive.corridor.heavy", 4, &"heavy", 224, 360.0, &""],
+]
+const HIVE_ANCHORS := [Vector2i(0,800), Vector2i(89,840), Vector2i(170,880), Vector2i(235,900)]
 var _slots: Array = SLOTS
 var _terminal_index := 6
-var _mirror_crosswind := false
+var _mirror_packet_three := false
 var _drop: Drop
 var _queue := {}
 var _encounter: CombatEncounter
@@ -90,7 +103,33 @@ static func create_crimson(candidate: Dictionary, loot_seed: int) -> RefCounted:
 	var pilot := new()
 	pilot._slots = CRIMSON_SLOTS
 	pilot._terminal_index = 5
-	pilot._mirror_crosswind = candidate.choice == "mirror"
+	pilot._mirror_packet_three = candidate.choice == "mirror"
+	pilot._drop = Drop.new(profile, loot_seed)
+	pilot._encounter = encounter
+	return pilot
+
+
+static func create_hive(candidate: Dictionary, loot_seed: int) -> RefCounted:
+	var lib := preload("res://combat/pressure/hive_trial_library.gd")
+	if not lib.verify(candidate): return null
+	var encounter: CombatEncounter = candidate.encounter
+	var opportunities: Array[Dictionary] = []
+	for row in HIVE_SLOTS:
+		if row[3] < candidate.receipts[row[1]].start_q or row[3] >= candidate.receipts[row[1]].end_q or not encounter.waves[row[1]].spawns.any(func(spawn) -> bool: return spawn.id == row[2]): return null
+		opportunities.append({"id": row[0], "source": row[2], "branch": &"hive_equivalent_v1", "progress_quarters": row[3]})
+	if encounter.waves[1].clear_reward_id != &"weapon": return null
+	for i in encounter.waves.size():
+		if i != 1 and encounter.waves[i].clear_reward_id == &"weapon": return null
+		for timed in encounter.waves[i].drops:
+			if timed.reward_id == &"weapon": return null
+		for actor in encounter.waves[i].spawns:
+			if actor.reward_id == &"weapon": return null
+	var profile := Profile.create(Profile.VERSION, 10, HIVE_ANCHORS, opportunities) as Profile
+	if profile == null: return null
+	var pilot := new()
+	pilot._slots = HIVE_SLOTS
+	pilot._terminal_index = 5
+	pilot._mirror_packet_three = candidate.choice == "mirror"
 	pilot._drop = Drop.new(profile, loot_seed)
 	pilot._encounter = encounter
 	return pilot
@@ -126,7 +165,7 @@ func settle(run: State, pickup_range: PickupRange, current_wave: int, rail: Reso
 		if answer.outcome == Drop.Outcome.DUPLICATE:
 			continue
 		var lane: float = row[4]
-		if _mirror_crosswind and row[1] == 3: lane = 720.0 - lane
+		if _mirror_packet_three and row[1] == 3: lane = 720.0 - lane
 		var position := Vector2(lane, TOP)
 		if rail != null:
 			position.x = rail.escape_x
