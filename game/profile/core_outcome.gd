@@ -1,6 +1,7 @@
 extends RefCounted
 ## Internal immutable capture after real terminal arbitration.
 const Terminal := preload("res://combat/terminal_encounter.gd")
+const Compatibility := preload("res://combat/core_compatibility.gd")
 const VERSION := 1
 const RECENT_LIMIT := 8
 
@@ -21,7 +22,11 @@ static func capture(terminal: Terminal, context: Dictionary, goal: Dictionary, s
 		rewards.append(String(id))
 	rewards.sort()
 	rewards.make_read_only()
-	var frozen_goal := goal.duplicate()
+	var actual_saffron := Compatibility.saffron(terminal, context.route)
+	# Saffron cannot be injected by a caller or inferred from legacy lives_lost.
+	if goal.get("id") == Compatibility.SAFFRON and actual_saffron.is_empty():
+		return {}
+	var frozen_goal := actual_saffron if not actual_saffron.is_empty() else goal.duplicate()
 	frozen_goal.make_read_only()
 	var frozen := {"version": VERSION, "receipt": context.receipt, "revision": context.revision,
 		"route": context.route, "field": context.field, "gear": gear, "rewards": rewards,

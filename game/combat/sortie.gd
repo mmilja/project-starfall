@@ -67,6 +67,7 @@ class HostileBolt:
 var run := RunState.new()
 var _next_bolt_serial := 0
 const Objectives := preload("res://combat/objective_rules.gd")
+const CoreCompatibility := preload("res://combat/core_compatibility.gd")
 var _objective: Dictionary = {}
 var _openings := {}
 var _objective_serial := -1
@@ -129,7 +130,8 @@ func select_objective(id: String) -> bool:
 	if is_inside_tree() or encounter == null or encounter.id != StringName(sector_id):
 		return false
 	_objective = Objectives.select(encounter, id)
-	if _objective.is_empty():
+	if _objective.is_empty() or (core_survival_fixture and fixture_results and CoreCompatibility.requires_legacy_reflect(id)):
+		_objective = {}
 		return false
 	for index in encounter.waves.size():
 		if encounter.waves[index].id == _objective.wave:
@@ -166,6 +168,7 @@ func capture_launch(store: Node) -> void:
 
 var _trial_snapshot: Dictionary = {}
 var _trial_finished := false
+var _core_thread_probe := false
 var _trial_marked_return := false
 var _trial_return_damage := false
 signal trial_curve_emitted(at: float, path: PackedVector2Array)
@@ -208,7 +211,7 @@ func trial_won() -> bool:
 	if not _trial_finished or not run.is_alive():
 		return false
 	match _trial_snapshot.get("id", ""):
-		Trials.THREAD: return run.lives_lost == 0
+		Trials.THREAD: return CoreCompatibility.thread_met(run, _trial_finished) if _core_thread_probe else run.lives_lost == 0
 		Trials.RETURN: return _trial_marked_return and _trial_return_damage
 	return true
 
@@ -226,6 +229,19 @@ func capture_trial(snapshot: Dictionary, authored: Encounter) -> bool:
 	encounter = authored
 	fixture_results = true
 	internal_route_label = "%s · %s · %s" % [Trials.TRIALS[_trial_snapshot.id].name, _trial_snapshot.category, _trial_snapshot.rule]
+	return true
+
+
+## Named, non-banking comparison. Normal/public Trial snapshots stay Legacy.
+func capture_core_thread_probe(snapshot: Dictionary, authored: Encounter) -> bool:
+	if snapshot.get("id") != Trials.THREAD or snapshot.get("field") != "Classic" or snapshot.get("category") != Trials.LOANER or authored == null or authored.id != StringName(Trials.THREAD):
+		return false
+	if CoreCompatibility.utility_role(String(snapshot.get("gear", {}).get("utility", ""))) != &"movement_only":
+		return false
+	if not capture_trial(snapshot, authored):
+		return false
+	_core_thread_probe = true
+	internal_route_label = "Thread the Gap · Core v2 comparison"
 	return true
 
 
@@ -681,8 +697,8 @@ func _restart_attempt(reproduced: Dictionary) -> void:
 	_finale.reset(finale_floor_enabled)
 	# Core calibration is authored for Classic. Keep a Wide fixture's field
 	# and its Legacy rules rather than stretching the new hazard assumptions.
-	var core := core_survival_fixture and fixture_results and field_rect == CombatField.CLASSIC and _trial_snapshot.is_empty() and _launch_snapshot.is_empty()
-	run.configure_rules(RunState.Rules.CORE_V1 if core else RunState.Rules.LEGACY, core_terminal_tie, core_passive_shield_cap, core_contact_grace)
+	var core := fixture_results and field_rect == CombatField.CLASSIC and (_core_thread_probe or (core_survival_fixture and _trial_snapshot.is_empty() and _launch_snapshot.is_empty()))
+	run.configure_rules(RunState.Rules.CORE_V1 if core else RunState.Rules.LEGACY, core_terminal_tie, 3 if _core_thread_probe else core_passive_shield_cap, core_contact_grace)
 	_lives_label.visible = not core
 	if core and core_control_hud_fixture:
 		if _core_bindings == null:
@@ -1864,6 +1880,14 @@ func _show_defeat() -> void:
 
 func _show_trial_result() -> void:
 	if _trial_snapshot.is_empty() or not _trial_finished or _trial_saved:
+		return
+	if _core_thread_probe:
+		_show_results()
+		_trial_saved = true
+		%ResultTitle.text = "Core comparison complete" if trial_won() else "Core comparison goal missed"
+		_final_score.text = "Thread the Gap · v2 · unshielded contacts %d\nInternal comparison · not banked" % run.core_unshielded_contacts
+		%SaveRetry.hide()
+		%NextSector.hide()
 		return
 	var store := get_node("/root/LocalProfile")
 	var id: String = _trial_snapshot.id

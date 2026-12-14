@@ -35,6 +35,9 @@ var _core_grace := CORE_GRACE_SECONDS
 var passive_shields := 0
 var passive_shield_cap: int:
 	get: return _core_shield_cap
+var _core_unshielded_contacts := 0
+var core_unshielded_contacts: int:
+	get: return _core_unshielded_contacts
 var _core_alive := true
 var _core_victory := false
 var _core_step := 0
@@ -113,6 +116,7 @@ func settle_core_contacts(core_destroyed := false) -> void:
 		if passive_shields > 0:
 			passive_shields -= 1
 		else:
+			_core_unshielded_contacts += 1
 			primary_tier = maxi(1, before - 1)
 			_core_alive = before > 1
 		_core_victory = core_destroyed and (_core_alive or _terminal_tie == TerminalTie.CORE_DESTRUCTION)
@@ -135,6 +139,7 @@ func reset() -> void:
 	lives_lost = 0
 	lives = 0 if uses_core_rules() else STARTING_LIVES
 	_core_alive = true
+	_core_unshielded_contacts = 0
 	_core_victory = false
 	_core_step = 0
 	_settled_step = -1

@@ -1,0 +1,7 @@
+# C17: guarded Core goal and utility compatibility
+
+The internal Core criterion for Saffron Guard and Thread the Gap is version 2: clear the real encounter with no accepted unshielded damage. A passive shield spending a charge is allowed. Rejected contact, grace overlap, Legacy lives counters and raw score are not inputs. Real settled original Orbital Warden victory can bank Saffron through C16 after selection; no remix, failed goal or death awards it. Existing earned Saffron and all Legacy records are left in place. The named Classic Thread comparison uses the original authored mine and side volley, starts at zero shields, and never writes a Legacy Trial record or the profile.
+
+Prism Veil, Return Fire and Return Path remain explicitly Legacy reflection goals. Absorption, a carried Lens ID or pressing the old shield input cannot satisfy them in Core. Incompatible utility IDs remain owned and stable; proposed neutral Standard and existing movement-only Engine are distinct internal dispositions. Other shield-dependent roles and any old preset choice, substitution or public equipment selector behavior remain pending E09–17/C25 policy, not silently mapped.
+
+The actual authored shield reward remains the same pickup ID and geometry. Its Core application is finite collection of one charge through the existing C02 handler, not a battery or timer refill; Old Orbital uses the original battery behavior. This card does not spawn duplicates or change cap, timing, rarity, acquisition or reward IDs. No public activation or human-evidence claim.
