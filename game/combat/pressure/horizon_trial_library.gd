@@ -76,6 +76,7 @@ static func compile(seed:String)->Dictionary:
 	return compiled
 
 static func verify(candidate:Dictionary)->bool:
+	if candidate.get("choice") is not String or candidate.get("resource_signature") is not String:return false
 	if not candidate.is_read_only() or not candidate.get("ok",false) or candidate.get("version")!=VERSION or candidate.get("seed") is not String or candidate.get("encounter") is not CombatEncounter or candidate.get("receipts") is not Array or not candidate.receipts.is_read_only() or candidate.get("total_q")!=TOTAL:return false
 	for row in candidate.receipts:
 		if row is not Dictionary or not row.is_read_only():return false

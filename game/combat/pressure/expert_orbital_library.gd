@@ -197,8 +197,9 @@ static func _same(a:Variant,b:Variant)->bool:
 
 
 static func verify(candidate:Dictionary)->bool:
+	if candidate.get("total_q") is not int or candidate.get("choice") is not String or candidate.get("normal_choice") is not String or candidate.get("legality") is not Dictionary:return false
 	if not candidate.is_read_only() or not candidate.get("ok",false) or candidate.get("version")!=VERSION or candidate.get("seed") is not String or candidate.get("encounter") is not CombatEncounter or candidate.get("receipts") is not Array or not candidate.receipts.is_read_only():return false
 	for row in candidate.receipts:
-		if not row.is_read_only():return false
+		if row is not Dictionary or not row.is_read_only():return false
 	var expected:=compile(candidate.seed)
 	return expected.ok and candidate.total_q==expected.total_q and candidate.choice==expected.choice and candidate.normal_choice==expected.normal_choice and candidate.receipts==expected.receipts and candidate.legality==expected.legality and _same(candidate.encounter,expected.encounter)

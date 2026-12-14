@@ -161,6 +161,7 @@ static func compile(seed:String,nominal:int)->Dictionary:
 
 
 static func verify(candidate:Dictionary)->bool:
+	if candidate.get("total_q") is not int or candidate.get("legality") is not Dictionary or candidate.get("resource_signature") is not String:return false
 	if not candidate.is_read_only() or not candidate.get("ok",false) or candidate.get("version")!=VERSION or candidate.get("seed") is not String or candidate.get("nominal") not in [1,2] or candidate.get("base") is not Dictionary or candidate.get("encounter") is not CombatEncounter or candidate.get("receipts") is not Array or not candidate.receipts.is_read_only() or not Base.verify(candidate.base):return false
 	for row in candidate.receipts:
 		if row is not Dictionary or not row.is_read_only():return false

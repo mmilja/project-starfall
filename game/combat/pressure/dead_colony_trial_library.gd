@@ -205,6 +205,7 @@ static func compile_live(seed: String, pace: String) -> Dictionary:
 
 
 static func verify_live(candidate: Dictionary) -> bool:
+	if candidate.get("total_q") is not int or candidate.get("trial_variants") is not Array or candidate.get("resource_signature") is not String:return false
 	if not candidate.is_read_only() or not candidate.get("ok", false) or candidate.get("live_version") != 1 or candidate.get("qualification_seed") is not String or candidate.get("pace") is not String or candidate.get("encounter") is not CombatEncounter or candidate.get("receipts") is not Array or not candidate.receipts.is_read_only():
 		return false
 	for receipt in candidate.receipts:
