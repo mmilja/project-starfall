@@ -272,6 +272,7 @@ var core_cohesive_loaner := "pulse_cannon"
 @export var core_manifest_adaptive_fixture := false
 @export var core_manifest_fixture := false
 @export var core_manifest_trial_seed := ""
+@export var core_manifest_trial_early_furnace := false
 @export var core_survival_fixture := false
 @export var core_adaptive_pickup_fixture := false
 @export var core_attempt_seed_fixture := false
@@ -562,7 +563,7 @@ func _ready() -> void:
 	$Music.play()
 	var manifest: Dictionary = {}
 	if manifest_control:
-		manifest = ManifestEncounter.authored_colony() if core_manifest_trial_seed.is_empty() else DeadColonyTrialLibrary.compile(core_manifest_trial_seed)
+		manifest = ManifestEncounter.authored_colony() if core_manifest_trial_seed.is_empty() else DeadColonyTrialLibrary.compile(core_manifest_trial_seed, core_manifest_trial_early_furnace and not core_manifest_adaptive_fixture and not core_cohesive_fixture)
 		if manifest.ok:
 			encounter = manifest.encounter
 	_waves = WaveDirector.new(encounter, field_rect)
