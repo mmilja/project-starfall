@@ -1,0 +1,120 @@
+extends RefCounted
+
+## N05 versioned sidecar. C16's historical shape and Legacy maps stay intact.
+## Only the guarded Normal terminal-probe writer is admitted in version 1.
+const Session := preload("res://profile/normal_campaign_session.gd")
+const KEY := "core_mode_records"
+const VERSION := 1
+
+
+static func fresh() -> Dictionary:
+	return {"version": VERSION, "modes": {"normal": {"campaign": {}, "standalone": {}},
+		"expert": {}, "bullet_hell": {}}, "access_prefix_evidence": [], "internal_completion": {}}
+
+
+## Build the sidecar inside the *same* candidate write as C16 outcomes,
+## recovery, and N04 entitlement. No second persistence or live mutation.
+static func project(store: Node, candidate: Dictionary, snapshot: Dictionary, session: Session) -> Dictionary:
+	var row := session.record_evidence(store, snapshot)
+	if row.is_empty():
+		return {}
+	var records: Dictionary = candidate.get(KEY, fresh()).duplicate(true)
+	records.modes.normal[row.origin_kind][row.route] = row
+	if row.origin_kind == "campaign":
+		var chain := session.projected_chain(store, snapshot)
+		if chain.is_empty():
+			return {}
+		# Retain the longest actually observed contiguous access evidence, not
+		# weaker later runs or disconnected historical clear flags.
+		if chain.size() > records.access_prefix_evidence.size():
+			records.access_prefix_evidence = chain
+		if chain.size() == Session.CHAIN.size() and chain.back().receipt == row.receipt:
+			records.internal_completion = {"version": VERSION, "mode": row.mode, "rule": row.rule,
+				"qualification": Session.RECORD_CLASS, "public_eligible": false, "origin_id": row.origin_id,
+				"ordered_receipts": chain}
+	return records
+
+
+## There is deliberately no public eligibility in the v1 guarded proof.
+## The qualified public Normal completion writer/consumer belongs to C30r/N06.
+static func publicly_eligible(_profile: Dictionary) -> bool:
+	return false
+
+
+static func _hex_id(value: Variant) -> bool:
+	if value is not String or value.length() != 32:
+		return false
+	for digit in value:
+		if digit not in "0123456789abcdef":
+			return false
+	return true
+
+
+static func _valid_row(row: Variant, route: String, kind: String, core: Dictionary, seen: Dictionary, revisions: Dictionary) -> bool:
+	if row is not Dictionary or row.size() != 12 or row.get("version") is not int or row.version != VERSION or row.get("mode") != "normal" or row.get("origin_kind") != kind or row.get("rule") != "CoreV1" or row.get("field") != "Classic" or row.get("qualification") != Session.RECORD_CLASS:
+		return false
+	if route not in Session.CHAIN or row.get("route") != route or row.get("entry_profile") != route + ":normal_entry_candidate_v1" or not _hex_id(row.get("origin_id")) or not _hex_id(row.get("receipt")):
+		return false
+	var revision: Variant = row.get("revision")
+	if revision is not int or revision < 0 or revision >= core.get("revision", 0) or not core.get("routes", {}).has(route) or not row.has("score"):
+		return false
+	if row.score != null and (row.score is not int or row.score < 500 or row.score > 1000):
+		return false
+	# While the C16 receipt is available, all comparable actual facts must
+	# match exactly. Older read-only chain witnesses outlive bounded recent.
+	for actual in core.get("recent", []):
+		if actual.receipt == row.receipt or actual.revision == revision:
+			if actual.receipt != row.receipt or actual.revision != revision or actual.route != route or actual.field != row.field or actual.score != row.score:
+				return false
+	if (seen.has(row.receipt) and seen[row.receipt] != row) or (revisions.has(revision) and revisions[revision] != row.receipt):
+		return false
+	seen[row.receipt] = row
+	revisions[revision] = row.receipt
+	return true
+
+
+static func _valid_chain(chain: Variant, core: Dictionary, seen: Dictionary, revisions: Dictionary) -> bool:
+	if chain is not Array or chain.size() > Session.CHAIN.size():
+		return false
+	var origin := ""
+	var previous_revision := -1
+	for i in chain.size():
+		var row: Variant = chain[i]
+		if not _valid_row(row, Session.CHAIN[i], "campaign", core, seen, revisions):
+			return false
+		if i == 0: origin = row.origin_id
+		if row.origin_id != origin or row.revision <= previous_revision:
+			return false
+		previous_revision = row.revision
+	return true
+
+
+static func valid(value: Variant, profile: Dictionary) -> bool:
+	if value is not Dictionary or value.size() != 4 or value.get("version") is not int or value.version != VERSION or value.get("modes") is not Dictionary or value.modes.size() != 3:
+		return false
+	if value.modes.get("normal") is not Dictionary or value.modes.normal.size() != 2 or value.modes.get("expert") != {} or value.modes.get("bullet_hell") != {}:
+		return false
+	var core: Dictionary = profile.get("core_records", {})
+	if core.is_empty():
+		return false
+	var seen := {}
+	var revisions := {}
+	for kind in ["campaign", "standalone"]:
+		var routes: Variant = value.modes.normal.get(kind)
+		if routes is not Dictionary or routes.size() > Session.CHAIN.size():
+			return false
+		for route in routes:
+			if route is not String or not _valid_row(routes[route], route, kind, core, seen, revisions):
+				return false
+	var chain: Variant = value.get("access_prefix_evidence")
+	if not _valid_chain(chain, core, seen, revisions) or chain.size() > profile.get(Session.PROGRESS_KEY, {}).get("cleared_prefix", 0):
+		return false
+	var witness: Variant = value.get("internal_completion")
+	if witness is not Dictionary:
+		return false
+	if witness.is_empty():
+		return true
+	if witness.size() != 7 or witness.get("version") is not int or witness.version != VERSION or witness.get("mode") != "normal" or witness.get("rule") != "CoreV1" or witness.get("qualification") != Session.RECORD_CLASS or witness.get("public_eligible") is not bool or witness.public_eligible or not _hex_id(witness.get("origin_id")):
+		return false
+	var completed: Variant = witness.get("ordered_receipts")
+	return _valid_chain(completed, core, seen, revisions) and completed.size() == Session.CHAIN.size() and completed[0].origin_id == witness.origin_id and chain.size() == Session.CHAIN.size()

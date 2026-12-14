@@ -100,6 +100,7 @@ on:
       - 'tools/n02_colony_quiet_smoke.gd'
       - 'tools/n03_normal_qualification_smoke.gd'
       - 'tools/n04_normal_campaign_smoke.gd'
+      - 'tools/n05_core_mode_records_smoke.gd'
       - 'tools/ambush_smoke.gd'
       - 'tools/l01_objective_smoke.gd'
       - 'tools/l02_handoff_smoke.gd'
@@ -664,6 +665,16 @@ jobs:
           $code = $LASTEXITCODE
           $log | Write-Output
           if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^N04 authentic campaign origin verified: title, six contiguous terminals, actual Retry/Retry Save, standalone continuation and frozen entry$')) { throw "N04 campaign origin verification failed" }
+
+      - name: Verify N05 versioned Core mode records and save migration on Windows
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'n05-core-mode-records-profile'
+          $pilot = (Resolve-Path tools/n05_core_mode_records_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^N05 records verified: six ordered actual terminals, six disconnected standalone, atomic final Retry Save, migration and corrupt recovery; public eligibility false$')) { throw "N05 records and migration verification failed" }
 
       - name: Verify C19 source-priced quarter pressure and geometry on Windows
         shell: pwsh
