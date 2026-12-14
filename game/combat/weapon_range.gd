@@ -29,6 +29,7 @@ class FallingPickup:
 	var adaptive_id: StringName
 	var expires_after_wave := -1
 	var fall_speed := PICKUP_SPEED
+	var reach_at_spawn := -1.0
 
 	func _init(type: RunState.Pickup, origin: Vector2) -> void:
 		kind = type
@@ -38,6 +39,7 @@ class FallingPickup:
 var _run: RunState
 var _director: WaveDirector
 var _pickups: Array[FallingPickup] = []
+var utility_playfield := Rect2()
 var suppress_authored_weapon_pickups := false
 var utility_pickup_candidate: Utility
 
@@ -156,7 +158,7 @@ func advance_pickups(delta: float, bounds: Rect2, ship_from: Vector2, ship_to: V
 		var next_position := pickup.position + Vector2.DOWN * (pickup.fall_speed * delta)
 		var closest := Geometry2D.get_closest_point_to_segment(Vector2.ZERO,
 				pickup.position - ship_from, next_position - ship_to)
-		var bonus := utility_pickup_candidate.reach_bonus(pickup.kind) if _run.uses_core_rules() and utility_pickup_candidate != null and bounds.has_point(pickup.position) else 0.0
+		var bonus := _pickup_bonus(pickup) if bounds.has_point(pickup.position) else 0.0
 		var collect_radius := stock_radius + bonus
 		var collected := closest.length_squared() <= collect_radius * collect_radius and _run.collect_pickup(pickup.kind)
 		if collected or not bounds.has_point(next_position):
@@ -177,7 +179,17 @@ func _pickup_at(kind: RunState.Pickup, at: Vector2) -> FallingPickup:
 	var pickup := FallingPickup.new(kind, at)
 	if _run.uses_core_rules() and utility_pickup_candidate != null:
 		pickup.fall_speed = utility_pickup_candidate.fall_speed(kind, PICKUP_SPEED)
+		if utility_pickup_candidate.freeze_missile_reach(kind):
+			pickup.reach_at_spawn = utility_pickup_candidate.reach_bonus(kind)
 	return pickup
+
+
+func _pickup_bonus(pickup: FallingPickup) -> float:
+	if not _run.uses_core_rules() or utility_pickup_candidate == null:
+		return 0.0
+	if pickup.reach_at_spawn >= 0.0:
+		return pickup.reach_at_spawn if utility_playfield.has_point(pickup.position) else 0.0
+	return utility_pickup_candidate.reach_bonus(pickup.kind)
 
 
 func has_adaptive_offer() -> bool:
@@ -258,7 +270,7 @@ func draw(canvas: Node2D, visual: Dictionary = {}) -> void:
 		canvas.draw_circle(pickup.position, PICKUP_RADIUS, Color("223141"), true, -1.0, true)
 		canvas.draw_circle(pickup.position, PICKUP_RADIUS, color, false, 2.0, true)
 		if _run.uses_core_rules() and utility_pickup_candidate != null:
-			var bonus := utility_pickup_candidate.reach_bonus(pickup.kind)
+			var bonus := _pickup_bonus(pickup)
 			if bonus > 0.0:
 				canvas.draw_arc(pickup.position, PICKUP_RADIUS + bonus, 0.0, TAU, 28,
 					Color.WHITE if visual.get("High contrast", false) else Color(color, 0.5), 1.0, true)

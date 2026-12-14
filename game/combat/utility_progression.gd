@@ -9,11 +9,15 @@ const RIG := "standard_shield"
 const ENGINE := "engine_accelerator"
 const SHIELD := "warden_shield_core"
 const FLUX := "flux_regulator"
+const SUPPLY := "quick_charge_cell"
+const SUPPLY_A := [190.0, 180.0, 165.0, 150.0, 135.0]
+const SUPPLY_B := [190.0, 180.0, 215.0, 230.0, 245.0]
+const SUPPLY_REACH_B := [0, 0, 2, 3, 4]
 const FLUX_A := [190.0, 180.0, 170.0, 155.0, 140.0]
 const FLUX_B := [190.0, 180.0, 215.0, 230.0, 245.0]
 const SHIELD_REACH_A := [0, 2, 0, 1, 2]
 const SHIELD_REACH_B := [0, 2, 4, 6, 8]
-const LABELS := {RIG: "Standard Rig", ENGINE: "Engine Accelerator", Focus.ID: "Focus Lens", Vector.ID: "Vector Lens", SHIELD: "Shield Carrier Core", Induction.ID: "Induction Coil", FLUX: "Flux Regulator"}
+const LABELS := {RIG: "Standard Rig", ENGINE: "Engine Accelerator", Focus.ID: "Focus Lens", Vector.ID: "Vector Lens", SHIELD: "Shield Carrier Core", Induction.ID: "Induction Coil", FLUX: "Flux Regulator", SUPPLY: "Supply Cell"}
 const WAVE_PROOFS := [&"scout_entries", &"bastion_lane"]
 const PRIORITY_PROOFS := {&"center_flanks": &"center_right", &"offset_passes": &"shield_rook"}
 const ENGINE_A := [1.25, 1.27, 1.30, 1.32, 1.35]
@@ -61,6 +65,8 @@ func settle(state: State) -> bool:
 
 
 func reach_bonus(kind: int) -> float:
+	if _id == SUPPLY:
+		return float(SUPPLY_REACH_B[rank - 1]) if kind == State.Pickup.MISSILE and _path == "B" else 0.0
 	if _id == SHIELD:
 		return float((SHIELD_REACH_A if _path == "A" else SHIELD_REACH_B)[rank - 1]) if kind == State.Pickup.SHIELD else 0.0
 	if _id != RIG or kind not in [State.Pickup.WEAPON, State.Pickup.MISSILE, State.Pickup.SCORE]:
@@ -99,9 +105,15 @@ func secondary_travel(id: String) -> Dictionary:
 
 
 func fall_speed(kind: int, stock: float) -> float:
+	if _id == SUPPLY and kind == State.Pickup.MISSILE:
+		return (SUPPLY_B if _path == "B" else SUPPLY_A)[rank - 1]
 	if _id != FLUX or kind != State.Pickup.WEAPON:
 		return stock
 	return (FLUX_B if _path == "B" else FLUX_A)[rank - 1]
+
+
+func freeze_missile_reach(kind: int) -> bool:
+	return _id == SUPPLY and kind == State.Pickup.MISSILE
 
 
 func snapshot() -> Dictionary:

@@ -887,6 +887,7 @@ func _restart_attempt(reproduced: Dictionary) -> void:
 	_lives_label.visible = not core
 	var utility_enabled := _utility.configure(_utility_comparison_module if core and not _core_campaign_handoff and not cohesive and gear.utility == _utility_comparison_module else "", _utility_comparison_path)
 	_range.utility_pickup_candidate = _utility if utility_enabled else null
+	_range.utility_playfield = field_rect
 	_ship.straight_movement_modifier = Callable()
 	_cannon.own_pattern_width = _utility.primary_width if utility_enabled and gear.utility == UtilityProgression.Focus.ID else Callable()
 	_cannon.own_motion_heading = Callable()
@@ -2037,6 +2038,8 @@ func _show_loadout() -> void:
 			" · slower while firing" if candidate.id == UtilityProgression.ENGINE and candidate.path == "B" and candidate.rank >= 3 else (" · experimental reserve" if _utility.reserves_empty_shield_slot() else "")]
 		if candidate.id == UtilityProgression.FLUX:
 			_loadout_label.text += " · new weapon pickup fall %d px/s" % int(_utility.fall_speed(RunState.Pickup.WEAPON, WeaponRange.PICKUP_SPEED))
+		elif candidate.id == UtilityProgression.SUPPLY:
+			_loadout_label.text += " · new ammo pickups %d px/s" % int(_utility.fall_speed(RunState.Pickup.MISSILE, WeaponRange.PICKUP_SPEED))
 	if _cannon.deep_profile_enabled:
 		_loadout_label.text += "\n" + _cannon.DeepProfiles.feature_label(_cannon.module_id,run.primary_tier)
 	elif _threadbeam_profile_enabled and run.primary_tier > 3:
