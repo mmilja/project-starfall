@@ -103,6 +103,15 @@ const EXPERT_HORIZON_EXTRA := [
 	[&"expert.horizon.support.lens",5,&"x12_support_lens",125,216.0,&"exit"],
 	[&"expert.horizon.shift.lens",6,&"x12_shift_lens",160,365.0,&"exit"],
 ]
+const EXPERT_ARMADA_PROFILE := "expert_armada_x13_recovery_v1"
+const EXPERT_ARMADA_ENTRY := 14
+const EXPERT_ARMADA_EXPECTED := 15
+const EXPERT_ARMADA_ANCHORS := [Vector2i(0,1400),Vector2i(19,1410),Vector2i(62,1440),Vector2i(93,1460),Vector2i(180,1500)]
+const EXPERT_ARMADA_EXTRA := [
+	[&"expert.armada.guard.cargo",3,&"x13_guard_cargo",118,360.0,&""],
+	[&"expert.armada.pivot.first",4,&"x13_pivot_first",160,225.0,&"exit"],
+]
+var _expert_armada_mirror:=false
 var _expert_horizon_mirror:=false
 var _expert_hive_mirror:=false
 var _expert_crimson_mirror:=false
@@ -329,6 +338,33 @@ static func create_horizon(candidate: Dictionary, loot_seed: int) -> RefCounted:
 	return pilot
 
 
+static func create_expert_armada(candidate:Dictionary,loot_seed:int)->RefCounted:
+	var lib:=preload("res://combat/pressure/expert_armada_library.gd")
+	if not lib.verify(candidate) or candidate.total_q!=180 or candidate.receipts[3].start_q!=93 or candidate.receipts[4].start_q!=145 or candidate.receipts[-1].start_q!=180:return null
+	var opportunities:Array[Dictionary]=[]
+	for row in ARMADA_SLOTS+EXPERT_ARMADA_EXTRA:
+		if row[3]<candidate.receipts[row[1]].start_q or row[3]>=candidate.receipts[row[1]].end_q or not candidate.encounter.waves[row[1]].spawns.any(func(spawn):return spawn.id==row[2]):return null
+		opportunities.append({"id":row[0],"source":row[2],"branch":&"expert_armada_fixed","progress_quarters":row[3]})
+	var encounter:CombatEncounter=candidate.encounter
+	if encounter.waves[1].clear_reward_id!=&"missile" or encounter.waves[1].clear_reward_position!=Vector2(360,700):return null
+	for wave in encounter.waves:
+		if wave.clear_reward_id==&"weapon":return null
+		for timed in wave.drops:
+			if timed.reward_id==&"weapon":return null
+		for actor in wave.spawns:
+			if actor.reward_id==&"weapon":return null
+	var profile:=Profile.create(Profile.VERSION,15,EXPERT_ARMADA_ANCHORS,opportunities) as Profile
+	if profile==null:return null
+	var pilot:=new()
+	pilot._slots=ARMADA_SLOTS+EXPERT_ARMADA_EXTRA
+	pilot._terminal_index=5
+	pilot._armada_mirror_picket=candidate.base.choice=="mirror"
+	pilot._expert_armada_mirror=candidate.choice=="right_first"
+	pilot._drop=Drop.new(profile,loot_seed,Drop.BASE)
+	pilot._encounter=encounter
+	return pilot
+
+
 static func create_armada(candidate:Dictionary,loot_seed:int)->RefCounted:
 	var lib:=preload("res://combat/pressure/armada_trial_library.gd")
 	if not lib.verify(candidate):return null
@@ -390,7 +426,7 @@ func settle(run: State, pickup_range: PickupRange, current_wave: int, rail: Reso
 		if answer.outcome == Drop.Outcome.DUPLICATE:
 			continue
 		var lane: float = row[4]
-		if (_mirror_packet_three and row[1] == 3) or (_armada_mirror_picket and row[1]==0) or (_expert_colony_mirror and row[1]>=6) or (_expert_crimson_mirror and row[1]>=5) or (_expert_hive_mirror and row[1]>=5) or (_expert_horizon_mirror and row[1]>=5): lane = 720.0 - lane
+		if (_mirror_packet_three and row[1] == 3) or (_armada_mirror_picket and row[1]==0) or (_expert_colony_mirror and row[1]>=6) or (_expert_crimson_mirror and row[1]>=5) or (_expert_hive_mirror and row[1]>=5) or (_expert_horizon_mirror and row[1]>=5) or (_expert_armada_mirror and row[1]>=3): lane = 720.0 - lane
 		var position := Vector2(lane, 700.0 if _horizon_timed and row[5] == &"timed" else TOP)
 		if rail != null:
 			position.x = rail.escape_x

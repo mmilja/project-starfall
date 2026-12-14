@@ -65,6 +65,15 @@ func fly_hive(scene:Sortie,mouse:bool,tier:int,boss_target:int,dodge_first:=fals
 	var firings:=[]
 	var defeated:=[]
 	var withdrawals:=[]
+	# Withdrawal is not a phantom kill; an optional physical shot before
+	# a withdrawing actor exits is still a real kill (GF03's contract).
+	var withdrawn_hit_ids:={}
+	var on_withdrawn_hit:=func(wave:int,id:StringName,serial:int):
+		if wave!=1:return
+		for enemy in waves.live_enemies:
+			if enemy.serial==serial and enemy.spawn.id==id and enemy.withdrawing():
+				withdrawn_hit_ids[String(id)]=true
+	waves.authored_enemy_hit.connect(on_withdrawn_hit)
 	var raw_rewards:={}
 	var boss_fired:=[]
 	var wraith_start:={}
@@ -260,11 +269,12 @@ func fly_hive(scene:Sortie,mouse:bool,tier:int,boss_target:int,dodge_first:=fals
 	waves.linked_fired.disconnect(on_fired)
 	waves.pickup_spawned.disconnect(on_pickup)
 	waves.authored_enemy_defeated.disconnect(on_defeat)
+	waves.authored_enemy_hit.disconnect(on_withdrawn_hit)
 	var row:={"diagnostic":diagnostic,"seed_root":scene.normal_campaign_attempt().seed.root,"shape":shape,"mouse":mouse,"reduced":reduced,"primary":scene._cannon.module_id,"tier":tier,"finish_tier":scene.run.primary_tier,"boss_entry":boss_entry,"peak_tier":peak_tier,"boss_target":boss_target,"dodge_first":dodge_first,"alternate":alternate,"complete":complete,"banked":saved,"alive":scene.run.is_alive(),"salvage":salvage,"save_retry":save_retry,"boss_hp":[] if boss==null else boss.final_hp,"boss_fired":boss_fired,"boss_marks":marks.keys(),"contacts":contacts[0],"absorbed":contacts[1],"shed_contacts":shed_contacts,"shed_overlap":shed_overlap,"active_diver":active_diver,"starts":wraith_start,"withdrawals":withdrawals,"defeated":defeated,"firings":firings,"announcements":announcements,"raw_rewards":raw_rewards,"offered":trace.filter(func(r):return r.get("outcome")==Drop.Outcome.OFFERED).size(),"collected":trace.filter(func(r):return r.get("removed")==&"collected").size(),"ledger":waves.budget.events().size(),"resolved_q":waves.budget.resolved_q,"seconds":snappedf(scene.run.elapsed_time,0.001),"preboss_seconds":snappedf(preboss,0.001),"quiet":snappedf(max_quiet*STEP,0.001),"quiet_sources":worst,"peak":peak,"gates":gates,"paid":paid,"paid_rank":paid_rank,"secondary_rank":scene._ledger.rank(),"utility_rank":scene._utility.rank,"bad_tail":bad_tail}
 	if complete:
 		for withdrawal in withdrawals:
 			for id in withdrawal.own:
-				check(not defeated.has([1,id]) and id.begins_with(String(withdrawal.source).trim_suffix("signal")),"Withdrawn actual escort is neither a kill nor another group's reward")
+				check(id.begins_with(String(withdrawal.source).trim_suffix("signal")) and (not defeated.has([1,id]) or withdrawn_hit_ids.has(id)),"Withdrawal is not a phantom kill: any optional kill requires actual later physical contact from its own group")
 		check(scene.run.pending_unlocks.is_empty() if salvage.is_empty() else scene.run.pending_unlocks.keys()==[StringName("relay_pod")],"Original Hive has no fabricated required module carrier; only actual Regent salvage")
 		check(saved and waves.budget.resolved_q==235 and waves.budget.events().size()==12 and not raw_weapon and raw_rewards.get(Run.Pickup.WEAPON,0)==1,"Actual 235q all packets and one adaptive-owned clear payout")
 		check(wraith_start.get(&"shedding_first")== (452.0 if shape=="mirror" else 268.0) and wraith_start.get(&"shedding_second")== (268.0 if shape=="mirror" else 452.0) and wraith_start.get(&"diver")== (455.0 if shape=="mirror" else 265.0),"Actual mirrored group geometry")

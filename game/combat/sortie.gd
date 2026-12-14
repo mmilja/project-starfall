@@ -1830,8 +1830,8 @@ func _show_core_record_probe_result() -> void:
 	if _expert_foundation!=null and _expert_foundation.armed_diagnostic():
 		_expert_diagnostic_finished=true
 		_expert_diagnostic_complete=_expert_foundation.diagnostic_completed(self,_terminal,_core_record_probe_context)
-		%ResultTitle.text="Expert %s diagnostic %s"%[_expert_foundation.diagnostic_label(),"complete" if _expert_diagnostic_complete else "invalid"]
-		_final_score.text="Expanded Expert stage · Unbanked · No public or successor access" if _expert_foundation.is_expanded_stage() else "Actual existing-route control · Unbanked · No Expert stage unlock"
+		%ResultTitle.text=_expert_foundation.diagnostic_title(_expert_diagnostic_complete)
+		_final_score.text=_expert_foundation.diagnostic_result_label(_expert_diagnostic_complete)
 		%SaveRetry.hide()
 		%NextSector.hide()
 		_recovery_label.hide()

@@ -95,6 +95,14 @@ func threadbeam_armed()->bool:return _armed_module=="threadbeam"
 func crossline_armed()->bool:return _armed_module=="crossline_cannon"
 func armed_diagnostic()->bool:return not _armed_module.is_empty()
 func diagnostic_label()->String:return DIAGNOSTIC_LABELS.get(_armed_module,"")
+func diagnostic_title(valid:bool)->String:
+	return "Expert %s diagnostic %s"%[diagnostic_label(),"complete" if valid else "invalid"]
+
+
+func diagnostic_result_label(_valid:bool)->String:
+	return "Expanded Expert stage · Unbanked · No public or successor access" if is_expanded_stage() else "Actual existing-route control · Unbanked · No Expert stage unlock"
+
+
 func is_expanded_stage()->bool:return false
 
 func bind_control(store:Node,scene:Node,fit:Dictionary)->bool:
