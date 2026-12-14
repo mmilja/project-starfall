@@ -7,22 +7,26 @@ const RecoveryB:=preload("res://combat/pressure/manifest_recovery.gd")
 const NormalRecords:=preload("res://profile/core_mode_records.gd")
 const QUAL_B:="bullet_armada_pressure_comparison_v1"
 var _multiple:=1
+const QUALIFIED:="bullet_armada_qualified_internal_v1"
 
 
 static func start(store:Node,normal:Normal,fit:Dictionary,multiple:int,root_id:String)->RefCounted:
 	if normal==null or not Normal.isolated(store) or not Fit.verify(store,Fit.ARMADA,fit,true):return null
 	var witness:=normal.attest_live_completion(store)
-	if witness.is_empty():return null
-	var seed:=Seed.derive(root_id,Seed.BULLET)
+	return from_witness(store,witness,fit,multiple,root_id,false)
+
+static func from_witness(store:Node,witness:Dictionary,fit:Dictionary,multiple:int,root_id:String,qualified:bool)->RefCounted:
+	if not Normal.isolated(store) or not NormalRecords.valid_live_witness(store.profile,witness) or not Fit.verify(store,Fit.ARMADA,fit,true) or (qualified and multiple!=2):return null
+	var seed:=Seed.derive(root_id,Seed.BULLET) if not root_id.is_empty() else Seed.derive(Crypto.new().generate_random_bytes(16).hex_encode(),Seed.BULLET)
 	if seed.is_empty():return null
 	var manifest:=Pressure.compile("%016x"%seed.enemy,multiple)
 	if not Pressure.verify(manifest):return null
 	var session:=new()
 	session._store=store;session._normal_witness=witness;session._diagnostic_seed=seed;session._multiple=multiple
-	session._origin={"version":1,"id":Crypto.new().generate_random_bytes(16).hex_encode(),"mode":"bullet_hell","kind":"comparison","qualification":QUAL_B,"public_eligible":false,"normal_origin":witness.origin_id,"normal_final_receipt":witness.ordered_receipts.back().receipt}
+	session._origin={"version":1,"id":Crypto.new().generate_random_bytes(16).hex_encode(),"mode":"bullet_hell","kind":"qualified" if qualified else "comparison","qualification":QUALIFIED if qualified else QUAL_B,"public_eligible":false,"normal_origin":witness.origin_id,"normal_final_receipt":witness.ordered_receipts.back().receipt}
 	session._origin.make_read_only()
 	var owned:Array=store.profile.owned_modules.duplicate();owned.make_read_only()
-	var entry:Dictionary={"version":1,"id":QUAL_B,"entry_tier":9,"expected_finish_tier":10,"adaptive_drop_profile":RecoveryB.ARMADA_PROFILE,"base_chance":RecoveryB.Drop.BASE,"shield_start":0,"shield_cap":3,"effective_cap":10,"prospective_cap":10,"secondary_stock":1 if fit.gear.secondary in ["rail_capacitor","warden_missile_rack","interceptor_pod","sweep_disc"] else 2}
+	var entry:Dictionary={"version":1,"id":QUALIFIED if qualified else QUAL_B,"entry_tier":9,"expected_finish_tier":10,"adaptive_drop_profile":RecoveryB.ARMADA_PROFILE,"base_chance":RecoveryB.Drop.BASE,"shield_start":0,"shield_cap":3,"effective_cap":10,"prospective_cap":10,"secondary_stock":1 if fit.gear.secondary in ["rail_capacitor","warden_missile_rack","interceptor_pod","sweep_disc"] else 2}
 	entry.make_read_only()
 	session._entry={"route":Fit.ARMADA,"gear":fit.gear,"owned":owned,"style":fit.style,"choices":fit.choices,"recovery":entry,"fitting":fit}
 	session._entry.make_read_only()
@@ -32,7 +36,7 @@ static func start(store:Node,normal:Normal,fit:Dictionary,multiple:int,root_id:S
 func armed_diagnostic()->bool:return true
 func diagnostic_label()->String:return "Bullet Hell pressure"
 func diagnostic_title(valid:bool)->String:return "Bullet Hell pressure comparison "+("complete" if valid else "invalid")
-func diagnostic_result_label(_valid:bool)->String:return "Internal pressure comparison · Normal cap10 · Unbanked"
+func diagnostic_result_label(_valid:bool)->String:return "Private qualified Bullet Hell · Normal cap10" if _origin.get("kind")=="qualified" else "Internal pressure comparison · Normal cap10 · Unbanked"
 func stage_label()->String:return "Bullet Hell comparison ×%d · Final Armada · Internal"%_multiple
 func stage_cap()->int:return 10
 func stage_route()->String:return Fit.ARMADA

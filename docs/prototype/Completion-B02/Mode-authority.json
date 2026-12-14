@@ -1,0 +1,8 @@
+{
+  "actual_replay": true,
+  "backup": true,
+  "frozen_bank": true,
+  "records": 2,
+  "retry_fresh": true,
+  "separate": true
+}
