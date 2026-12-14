@@ -726,6 +726,22 @@ jobs:
           $log | Write-Output
           if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:') -or -not ($log | Select-String 'AH08 manifest mutations=264 failures=0')) { throw "AH08 malformed manifest fail-closed regression" }
 
+      - name: Verify hardened paced source and actual complete private campaign on Windows
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'ah-pace-source'
+          $pilot = (Resolve-Path tools/hardening_pacing_source_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:') -or -not ($log | Select-String 'Hardening pacing source candidate failures=0')) { throw "Measured source pacing regression" }
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'ah-pace-campaign'
+          $pilot = (Resolve-Path tools/hardening_pacing_campaign_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String 'Hardening actual paced Normal campaign stages=6 failures=0')) { throw "Actual hardened campaign regression" }
+
       - name: Verify C21 guarded live WaveDirector debit and settlement on Windows
         shell: pwsh
         run: |

@@ -61,9 +61,13 @@ static func supports(encounter: Encounter) -> bool:
 	return true
 
 
-func _init(loot_seed := FIXED_SEED, right_first := false, base := Drop.BASE, rank_cap := 10) -> void:
+func _init(loot_seed := FIXED_SEED, right_first := false, base := Drop.BASE, rank_cap := 10, paced:Dictionary={}) -> void:
 	assert(rank_cap in [10,15],"Only the guarded Expert control may pair cap15 with its recovery profile")
 	_right_first = right_first
+	# Pacing changes actual budget receipt coordinates, not the intended
+	# expected rank at a finite named reward opportunity. Preserve the
+	# exact original recovery profile and keyed chance for each token.
+	assert(paced.is_empty() or paced.get("pacing_version")==1,"Named hardened source only")
 	var opportunities: Array[Dictionary] = []
 	for slot: Array in SLOTS:
 		opportunities.append({"id": slot[0], "source": slot[2], "branch": &"orbital_fixed", "progress_quarters": slot[3]})
