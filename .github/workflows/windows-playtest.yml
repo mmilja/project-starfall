@@ -68,6 +68,7 @@ on:
       - 'tools/c11_bastion_core_smoke.gd'
       - 'tools/c12_classic_field_smoke.gd'
       - 'tools/c13_core_hud_smoke.gd'
+      - 'tools/c14_core_practice_smoke.gd'
       - 'tools/ambush_smoke.gd'
       - 'tools/l01_objective_smoke.gd'
       - 'tools/l02_handoff_smoke.gd'
@@ -490,6 +491,16 @@ jobs:
           $code = $LASTEXITCODE
           $log | Write-Output
           if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^C13 Core HUD, real controls, capture, focus, Toggle and Results passed$')) { throw "C13 guarded Core controls and truthful feedback checks failed" }
+
+      - name: Verify C14 optional internal Core practice on Windows
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'c14-profile'
+          $pilot = (Resolve-Path tools/c14_core_practice_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^C14 optional briefing, all live Core practice beats, skip and no bank passed$')) { throw "C14 optional internal Core practice checks failed" }
 
       - name: Compare live Orbital protected-tier pilot and capture warning
         shell: pwsh

@@ -1,5 +1,6 @@
 extends RefCounted
 
+signal primary_enemy_damage(id: StringName)
 signal adaptive_offer_removed(id: StringName, reason: StringName)
 
 const Intent := preload("res://combat/intent_presentation.gd")
@@ -129,7 +130,10 @@ func hit_target(from: Vector2, to: Vector2, damage: int, terminal = null, primar
 		# consume a single pierce. Armor, boss parts, mines and required
 		# carriers remain stopping contacts.
 		var pierce := shot != null and shot.profile_pierces > 0 and not target.required and target.radius <= 15.0 and target.plate_normal.is_zero_approx() and target.definition.behavior in [Enemy.Behavior.TARGET,Enemy.Behavior.NEEDLE] and _director.can_damage(target)
+		var health_before: int = target.health
 		resolve_contact(target, -1, damage, primary, dart)
+		if primary and target.health < health_before:
+			primary_enemy_damage.emit(target.spawn.id)
 		if pierce:
 			shot.profile_pierces -= 1
 			shot.pierced_serials.append(target.serial)

@@ -643,7 +643,9 @@ func _restart_attempt(reproduced: Dictionary) -> void:
 	_previous_ship_position = to_local(_ship.global_position)
 	var store := get_node("/root/LocalProfile")
 	var gear: Dictionary
-	if not _attempt_fittings.is_empty():
+	if is_core_practice():
+		gear = store.STARTERS.duplicate(true)
+	elif not _attempt_fittings.is_empty():
 		gear = _attempt_fittings.gear.duplicate(true)
 	else:
 		gear = _launch_snapshot.gear.duplicate(true) if not _launch_snapshot.is_empty() else store.resolved_equipment(store.profile)
@@ -659,7 +661,7 @@ func _restart_attempt(reproduced: Dictionary) -> void:
 	_shield.trial_rule = _trial_snapshot.get("rule", Trials.CURRENT)
 	_shield.equip(gear.utility)
 	_cannon.module_id = gear.primary
-	_cannon.deep_profile_enabled = deep_weapon_pilot and fixture_results and _trial_snapshot.is_empty() and ((sector_id == &"orbital_defense" and encounter.id == &"orbital_defense") or _finale_fixture_enabled()) and _cannon.DeepProfiles.supported(gear.primary)
+	_cannon.deep_profile_enabled = deep_weapon_pilot and fixture_results and _trial_snapshot.is_empty() and ((sector_id == &"orbital_defense" and encounter.id == &"orbital_defense") or _finale_fixture_enabled() or is_core_practice()) and _cannon.DeepProfiles.supported(gear.primary)
 	run.primary_tier_cap = _cannon.DeepProfiles.MAX_TIER if _cannon.deep_profile_enabled else RunState.MAX_PRIMARY_TIER
 	_secondary = gear.secondary
 	run.missile_capacity = 1 if _secondary in ["rail_capacitor", "warden_missile_rack", "interceptor_pod", "sweep_disc"] else RunState.MAX_MISSILE_CHARGES
@@ -711,8 +713,14 @@ func _restart_attempt(reproduced: Dictionary) -> void:
 	_update_objective()
 	_show_damage_feedback()
 	_show_shield_feedback()
+	if is_core_practice():
+		get_node("PracticeCoach").restart()
 	_defeat_menu.hide()
 	queue_redraw()
+
+
+func is_core_practice() -> bool:
+	return fixture_results and _launch_snapshot.is_empty() and _trial_snapshot.is_empty() and encounter != null and encounter.id == &"core_practice_v1" and has_node("PracticeCoach")
 
 
 func control_action(action: StringName) -> StringName:
@@ -920,6 +928,8 @@ func _physics_process(delta: float) -> void:
 		%ContactFact.hide()
 	if run.elapsed_time >= _pickup_until:
 		%PickupFact.hide()
+	if is_core_practice():
+		get_node("PracticeCoach").observe_step()
 	queue_redraw()
 
 
@@ -1085,7 +1095,7 @@ func _hit_target(from: Vector2, to: Vector2, damage: int) -> bool:
 
 
 func _show_victory() -> void:
-	if _victory_saved or _terminal == null or _terminal.outcome != Terminal.Outcome.VICTORY:
+	if is_core_practice() or _victory_saved or _terminal == null or _terminal.outcome != Terminal.Outcome.VICTORY:
 		return
 	_terminal.results.hide()
 	_show_results()
