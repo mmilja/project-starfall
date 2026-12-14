@@ -1,0 +1,15 @@
+{
+  "effective_control_cap": 10,
+  "expert_enemy": 389166090241007643,
+  "expert_loot": 647791435098828591,
+  "fatal_at_1": true,
+  "normal_enemy": 932564301587768849,
+  "normal_loot": 903537127964835495,
+  "post_hit": 14,
+  "prospective_cap": 15,
+  "recovered": 15,
+  "same_deficit": true,
+  "shield_cap": 3,
+  "upper_rank_pickup": 15,
+  "weapon_fired_above10": false
+}

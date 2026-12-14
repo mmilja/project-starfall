@@ -260,7 +260,7 @@ func guide(scene: Sortie, mouse: bool, tier: int, fail_save := false, diagnostic
 		banked = scene._victory_saved
 	var trace: Array = scene._adaptive_pickup.trace
 	var tokens := {}
-	var loot: int = scene.normal_campaign_attempt().seed.loot
+	var loot: int = scene.qualification_attempt().seed.loot
 	for slot in Recovery.SLOTS: tokens[slot[0]] = slot
 	var unique := {}
 	for event in trace:
@@ -282,8 +282,8 @@ func guide(scene: Sortie, mouse: bool, tier: int, fail_save := false, diagnostic
 		"collected": trace.filter(func(x): return x.get("removed") == &"collected").size(),
 		"movement": ship.used_mouse if mouse else ship.used_keyboard, "gates": gates, "wraiths": wraiths,
 		"ledger": waves.budget.events().size(), "resolved_q": waves.budget.resolved_q,
-		"seed_root": scene.normal_campaign_attempt().seed.root, "diagnostic": diagnostic, "selected_paid_probe": use_secondary, "paid_secondary": paid_count, "paid_rank": paid_rank,
-		"recovery_base": scene.normal_campaign_attempt().entry.recovery.base_chance,
+		"seed_root": scene.qualification_attempt().seed.root, "diagnostic": diagnostic, "selected_paid_probe": use_secondary, "paid_secondary": paid_count, "paid_rank": paid_rank,
+		"recovery_base": scene.qualification_attempt().entry.recovery.base_chance,
 		"quiet_begin": snappedf(max_quiet_start, 0.001), "quiet_end": snappedf(max_quiet_end, 0.001), "quiet_source_ticks": max_quiet_counts,
 		"forced": trace.filter(func(x): return x.get("forced", false)).size(), "samples": trace.filter(func(x): return x.get("sample", -1) >= 0).size()}
 	if complete:

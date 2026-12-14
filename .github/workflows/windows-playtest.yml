@@ -103,6 +103,7 @@ on:
       - 'tools/c28r_hive_qualification_smoke.gd'
       - 'tools/c29r_horizon_qualification_smoke.gd'
       - 'tools/c30r_armada_qualification_smoke.gd'
+      - 'tools/x01_expert_foundation_smoke.gd'
       - 'tools/n01_bastion_flank_smoke.gd'
       - 'tools/n02_colony_quiet_smoke.gd'
       - 'tools/n03_normal_qualification_smoke.gd'
@@ -989,6 +990,16 @@ jobs:
           $code = $LASTEXITCODE
           $log | Write-Output
           if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^C30r Armada qualification rows=56 failures=0$')) { throw "C30r actual Armada qualification failed" }
+
+      - name: Verify X01 private Expert foundation control and cap mechanism on Windows
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'x01-expert-foundation-profile'
+          $pilot = (Resolve-Path tools/x01_expert_foundation_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^X01 Expert foundation controls=2 prospective_cap=15 effective_cap=10 failures=0$')) { throw "X01 Expert foundation verification failed" }
 
       - name: Verify N01 matched Bastion flank comparison on Windows
         shell: pwsh

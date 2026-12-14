@@ -118,6 +118,11 @@ func verify() -> void:
 			scene.get_node("%NextSector").pressed.emit()
 			await scene_changed
 	var witness: Dictionary = store.profile[Records.KEY].internal_completion
+	var expert:=preload("res://profile/expert_foundation_session.gd")
+	var fit_contract:=preload("res://profile/core_fit_contract.gd")
+	var expert_fit:=fit_contract.inspect(store,fit_contract.ROUTE,fit_contract.current_draft(store),true)
+	check(expert_fit.ok and expert.from_completed_normal(store,auth,expert_fit.fit)==null,"Actual six terminal probes cannot authorize the private Expert foundation")
+
 	check(witness.public_eligible == false and witness.qualification == Session.RECORD_CLASS and witness.origin_id == origin.id and witness.ordered_receipts.size() == 6 and not Records.publicly_eligible(store.profile) and not Records.live_candidate_completed(store.profile), "Exactly one internal full-origin witness, never eligible for public Expert or Bullet Hell")
 	for i in receipts.size():
 		check(witness.ordered_receipts[i].receipt == receipts[i] and witness.ordered_receipts[i].route == Session.CHAIN[i] and witness.ordered_receipts[i].origin_id == origin.id, "Exact ordered real receipt " + str(i))
