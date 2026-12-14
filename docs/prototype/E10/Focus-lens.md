@@ -1,0 +1,7 @@
+# E10: Focus Lens, internal only
+
+The existing `reflection_lens` ID is unchanged. Only the explicitly selected Core Orbital loaner uses the Focus candidate; Legacy Reflection Lens retains its current timing, feedback, actual reflect proof, reward ID and fit. No public catalog or preset conversion.
+
+The shared E09 utility ledger resolves the authored rank before each actual shot launch. Path A width is 95/93/90/85/80%; path B is 95/93/105/110/115%. Pulse and Warden scale muzzle spacing only (bounded to 18/12 logical pixel offsets); Spreader and Crossline scale heading only (37°/18° absolute bounds); Flare scales only its later fork angle (18° bound for the currently supported baseline). The array index, launch cadence, speed, lifetime, payload, beam behavior, movement, health and recoil are not changed. The true Crossline next-side alternation remains; re-aiming shots cannot retroactively steer them. The live fork uses the parent's frozen angle even after rank changes.
+
+Pulse/Spreader GF05 plus actual C07 Flare, C08 Warden and C10 Crossline shot snapshots receive the same geometric transformation at emission. C07's actual 19° split and C10's 17° heading at their broadest use bounded 22°/20° candidate caps, not the stock caps. Existing Threadbeam is a real ray, not a configurable target cone; this pairing is intentionally unavailable rather than inventing cone targeting or changing mine priority. Real pair viability and any public role await review.

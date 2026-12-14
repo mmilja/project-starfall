@@ -401,19 +401,25 @@ var _core_record_probe_snapshot := {}
 
 
 const UtilityProgression := preload("res://combat/utility_progression.gd")
+const SectorModules := preload("res://profile/module_catalog.gd")
 var _utility := UtilityProgression.new()
 var _utility_comparison_module := ""
 var _utility_comparison_path := ""
+var _utility_comparison_primary := ""
 
 
 ## Named non-banking Orbital candidate only; never remaps owned profile gear.
-func configure_utility_comparison(module: String, path: String) -> bool:
+func configure_utility_comparison(module: String, path: String, primary := "") -> bool:
 	if is_inside_tree() or not fixture_results or not core_survival_fixture or preserve_curved_fixture or field_rect != CombatField.CLASSIC or encounter != SectorCatalog.ORBITAL.encounter:
 		return false
-	if module not in [UtilityProgression.RIG, UtilityProgression.ENGINE] or path not in ["A", "B"]:
+	if module not in [UtilityProgression.RIG, UtilityProgression.ENGINE, UtilityProgression.Focus.ID] or path not in ["A", "B"]:
+		return false
+	# Existing Threadbeam is a real ray, not a configurable target cone.
+	if (module == UtilityProgression.Focus.ID and not UtilityProgression.Focus.supports(primary)) or (not primary.is_empty() and primary not in SectorModules.SLOT_MODULES.primary):
 		return false
 	_utility_comparison_module = module
 	_utility_comparison_path = path
+	_utility_comparison_primary = primary
 	return true
 
 
@@ -831,6 +837,8 @@ func _restart_attempt(reproduced: Dictionary) -> void:
 		gear = {"primary": core_cohesive_loaner, "secondary": "missile_burst", "utility": "standard_shield"}
 	if not _utility_comparison_module.is_empty() and not _core_campaign_handoff and not cohesive and _attempt_fittings.is_empty():
 		gear.utility = _utility_comparison_module
+		if not _utility_comparison_primary.is_empty():
+			gear.primary = _utility_comparison_primary
 	gear.make_read_only()
 	_visual_gear = gear
 	_launch_style = _launch_snapshot.style if not _launch_snapshot.is_empty() else store.profile.equipped_style
@@ -851,6 +859,11 @@ func _restart_attempt(reproduced: Dictionary) -> void:
 		_cannon.crossline_profile_enabled = gear.primary == _cannon.DeepProfiles.Crossline.MODULE
 		_threadbeam_profile_enabled = gear.primary == ThreadbeamProfile.MODULE
 		_cannon.deep_profile_enabled = not _threadbeam_profile_enabled
+	elif deep_weapon_pilot and not _utility_comparison_primary.is_empty() and _utility_comparison_primary == gear.primary and gear.utility == _utility_comparison_module:
+		_cannon.flare_profile_enabled = gear.primary == _cannon.DeepProfiles.Flare.MODULE
+		_cannon.warden_profile_enabled = gear.primary == _cannon.DeepProfiles.Warden.MODULE
+		_cannon.crossline_profile_enabled = gear.primary == _cannon.DeepProfiles.Crossline.MODULE
+		_cannon.deep_profile_enabled = _cannon.deep_profile_enabled or _cannon.flare_profile_enabled or _cannon.warden_profile_enabled or _cannon.crossline_profile_enabled
 	run.primary_tier_cap = _cannon.DeepProfiles.MAX_TIER if _cannon.deep_profile_enabled or (cohesive and _threadbeam_profile_enabled) else RunState.MAX_PRIMARY_TIER
 	_secondary = gear.secondary
 	run.missile_capacity = 1 if _secondary in ["rail_capacitor", "warden_missile_rack", "interceptor_pod", "sweep_disc"] else RunState.MAX_MISSILE_CHARGES
@@ -863,6 +876,7 @@ func _restart_attempt(reproduced: Dictionary) -> void:
 	var utility_enabled := _utility.configure(_utility_comparison_module if core and not _core_campaign_handoff and not cohesive and gear.utility == _utility_comparison_module else "", _utility_comparison_path)
 	_range.utility_pickup_candidate = _utility if utility_enabled else null
 	_ship.straight_movement_modifier = Callable()
+	_cannon.own_pattern_width = _utility.primary_width if utility_enabled and gear.utility == UtilityProgression.Focus.ID else Callable()
 	if utility_enabled and gear.utility == UtilityProgression.ENGINE:
 		_ship.straight_movement_modifier = func() -> float: return _utility.steering(_cannon.fire_held())
 	if core and core_control_hud_fixture:
@@ -1958,7 +1972,7 @@ func _show_loadout() -> void:
 	if _range.utility_pickup_candidate != null:
 		var candidate := _utility.snapshot()
 		_loadout_label.text += "\n%s · R%d · Path %s%s" % [
-			"Standard Rig" if candidate.id == UtilityProgression.RIG else "Engine Accelerator", candidate.rank, candidate.path,
+			"Standard Rig" if candidate.id == UtilityProgression.RIG else ("Focus Lens" if candidate.id == UtilityProgression.Focus.ID else "Engine Accelerator"), candidate.rank, candidate.path,
 			" · slower while firing" if candidate.id == UtilityProgression.ENGINE and candidate.path == "B" and candidate.rank >= 3 else ""]
 	if _cannon.deep_profile_enabled:
 		_loadout_label.text += "\n" + _cannon.DeepProfiles.feature_label(_cannon.module_id,run.primary_tier)

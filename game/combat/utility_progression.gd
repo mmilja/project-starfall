@@ -1,6 +1,7 @@
 extends RefCounted
 ## E09 internal fixed-authored proof ledger. Never linked to primary rank.
 const State := preload("res://combat/run_state.gd")
+const Focus := preload("res://shared/focus_lens_profile.gd")
 const VERSION := 1
 const RIG := "standard_shield"
 const ENGINE := "engine_accelerator"
@@ -20,7 +21,7 @@ var rank: int:
 
 
 func configure(id: String, path: String) -> bool:
-	_id = id if id in [RIG, ENGINE] and path in ["A", "B"] else ""
+	_id = id if id in [RIG, ENGINE, Focus.ID] and path in ["A", "B"] else ""
 	_path = path if not _id.is_empty() else ""
 	_accepted.clear()
 	_pending.clear()
@@ -64,6 +65,10 @@ func steering(firing: bool) -> float:
 	if _path == "A":
 		return ENGINE_A[rank - 1]
 	return (ENGINE_B_FIRING if firing else ENGINE_B)[rank - 1]
+
+
+func primary_width() -> float:
+	return Focus.width(rank, _path) if _id == Focus.ID else 1.0
 
 
 func snapshot() -> Dictionary:
