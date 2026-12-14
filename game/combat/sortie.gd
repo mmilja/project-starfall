@@ -1017,6 +1017,8 @@ func _physics_process(delta: float) -> void:
 		ProjectileStream.advance(_missiles, MISSILE_SPEED * delta, bounds, _range.hit_target.bind(0, _terminal, false, true))
 	elif _secondary in ["relay_pod", "rail_capacitor"]:
 		_advance_contact_shots(MISSILE_SPEED * delta, bounds)
+	elif _uses_profiled_missile_burst():
+		ProjectileStream.advance_profiled(_missiles, delta, bounds, _hit_profiled_burst)
 	else:
 		ProjectileStream.advance(_missiles, MISSILE_SPEED * delta, bounds, _hit_target.bind(MISSILE_DAMAGE))
 	_advance_discs(delta)
@@ -1262,6 +1264,16 @@ func _returned_target(from: Vector2, to: Vector2, damage: int) -> bool:
 	if _trial_marked_return and guard != null and guard.health < before:
 		_trial_return_damage = true
 	return hit
+
+
+## Only the dedicated E01 fixture can opt in. Production modules keep
+## their exact original paths and never consume primary-only mark bonuses.
+func _uses_profiled_missile_burst() -> bool:
+	return false
+
+
+func _hit_profiled_burst(shot: ProjectileStream.Shot, from: Vector2, to: Vector2) -> bool:
+	return _hit_target(from, to, shot.profile_payload)
 
 
 func _hit_target(from: Vector2, to: Vector2, damage: int) -> bool:
