@@ -51,6 +51,7 @@ func verify()->void:
 	scene.get_node("%SaveRetry").pressed.emit()
 	var bank:bool=journey.settled() and scene._victory_saved and store.profile.get(BR.KEY,{}).get("runs",[])==[frozen]
 	check(bank,"Exact bank")
+	check("196q settled" in scene._final_score.text and "unshielded contacts" in scene._final_score.text,"Actual banked result telemetry visible")
 	check(store.bank_bullet_hell(frozen,journey)==OK and store.profile[BR.KEY].runs.size()==1,"Exact bank idempotent")
 	if not bank:quit(1);return
 	var draft:=Fit.current_draft(store);draft.gear.primary="warden_plasma_cannon";draft.gear.utility="engine_accelerator";draft.secondary_path="A";draft.utility_path="A"
