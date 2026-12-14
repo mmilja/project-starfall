@@ -83,7 +83,7 @@ func _initialize() -> void:
 			and row.entry_profile.adaptive_drop_profile == null, "No fabricated final entry, rank or loot values")
 		check(row.packets[-1].kind == "terminal" and row.packets[-1].q == 0 and row.packets[-1].start_q == row.total_q,
 			"Terminal separate from actual pre-boss debit")
-		check(row.offline_assembly.ok == (route not in [&"crimson_nebula", &"the_hive"]), "Current exact offline acceptance/rejection baseline")
+		check(row.offline_assembly.ok == (route != &"the_hive"), "Current exact offline acceptance/rejection baseline")
 		if row.offline_assembly.ok:
 			assembled += 1
 			check(row.offline_assembly.receipt_count == row.packets.size() and row.offline_assembly.signature.length() == 64,
@@ -100,7 +100,7 @@ func _initialize() -> void:
 			check(row.observation_status == "UNMEASURED" and row.observation.is_empty(), "No borrowed live Core evidence")
 		print("N03 route ", JSON.stringify(row))
 		tested += 1
-	check(tested == 6 and assembled == 4 and not Contract.inspect(&"derelict_belt").ok, "Six original Normal routes; optional Belt not a campaign sector")
+	check(tested == 6 and assembled == 5 and not Contract.inspect(&"derelict_belt").ok, "Six original Normal routes; optional Belt not a campaign sector")
 	check(not Contract.inspect(&"orbital_defense", colony).ok, "Wrong-route observation rejected")
 	var layouts := {}
 	for i in 1024:

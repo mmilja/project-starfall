@@ -1,0 +1,95 @@
+{
+  "absorbed": 0,
+  "alive": true,
+  "alternate": false,
+  "banked": true,
+  "boss_entry": 8,
+  "boss_hp": [
+    0,
+    6
+  ],
+  "collected": 0,
+  "complete": true,
+  "contacts": 0,
+  "crosswind_contacts": 0,
+  "cues": {
+    "beacon_scout": {
+      "initial_visibility": 0.0,
+      "side": 1
+    },
+    "crosswind_rook": {
+      "initial_visibility": 0.0,
+      "side": 1
+    },
+    "crosswind_wraith": {
+      "initial_visibility": 0.0,
+      "side": 0
+    },
+    "escort_relay": {
+      "initial_visibility": 0.0,
+      "side": 1
+    },
+    "inlet_lead": {
+      "initial_visibility": 0.0,
+      "side": 0
+    },
+    "signal_needle": {
+      "initial_visibility": 0.0,
+      "side": 0
+    },
+    "signal_rook": {
+      "initial_visibility": 0.0,
+      "side": 1
+    }
+  },
+  "destroy_requested": false,
+  "diagnostic": false,
+  "extended": false,
+  "finish_tier": 8,
+  "gates": {
+    "0": 0.0,
+    "1": 3.1,
+    "2": 13.183,
+    "3": 15.9,
+    "4": 27.683,
+    "5": 39.083
+  },
+  "initial_tier": 8,
+  "ledger": 12,
+  "marked": [
+    0,
+    1
+  ],
+  "mouse": true,
+  "offered": 0,
+  "paid": 0,
+  "paid_rank": 0,
+  "peak": 2,
+  "peak_tier": 8,
+  "preboss_seconds": 39.083,
+  "primary": "pulse_cannon",
+  "quiet": 6.717,
+  "quiet_sources": {
+    "split_signal:pending:signal_needle": 343,
+    "split_signal:pending:signal_scout": 60
+  },
+  "raw_rewards": {
+    "0": 1,
+    "1": 1,
+    "2": 1
+  },
+  "reduced": false,
+  "resolved_q": 106,
+  "salvage": "flare_cannon",
+  "save_retry": true,
+  "secondary_rank": 5,
+  "seconds": 49.75,
+  "seed_root": "f0714a54c2ca1d5eb2aec43a379a7109",
+  "shape": "original",
+  "shortened": false,
+  "utility_rank": 5,
+  "wraith_progress": true,
+  "wraith_start": 32.0,
+  "wraith_threat": true,
+  "wraith_visible": true
+}

@@ -27,6 +27,21 @@ const CARRYOVER_PROFILE := "colony_c26r_carryover_candidate_v1"
 # yield median T6. Preserve C23's relative 0/30/60/100% rise to T8.
 const CARRYOVER_ANCHORS := [Vector2i(0, 600), Vector2i(98, 660), Vector2i(156, 720), Vector2i(266, 800)]
 
+const CRIMSON_PROFILE := "crimson_c27r_carryover_candidate_v1"
+# Source intervals: [0,16), [16,51), [51,74), [74,90), [90,106).
+# One actual named opportunity per distinct packet. The Red Inlet existing
+# weapon clear reward is the only authored weapon pickup replaced.
+const CRIMSON_SLOTS := [
+	[&"crimson.inlet.lead", 0, &"inlet_lead", 8, 320.0, &"clear"],
+	[&"crimson.signal.needle", 1, &"signal_needle", 40, 325.0, &""],
+	[&"crimson.escort.relay", 2, &"escort_relay", 58, 390.0, &""],
+	[&"crimson.crosswind.rook", 3, &"crosswind_rook", 84, 410.0, &""],
+	[&"crimson.beacon.bastion", 4, &"beacon_bastion", 100, 398.0, &""],
+]
+const CRIMSON_ANCHORS := [Vector2i(0,800), Vector2i(51,840), Vector2i(90,880), Vector2i(106,900)]
+var _slots: Array = SLOTS
+var _terminal_index := 6
+var _mirror_crosswind := false
 var _drop: Drop
 var _queue := {}
 var _encounter: CombatEncounter
@@ -53,15 +68,43 @@ static func create(encounter: CombatEncounter, receipts: Array[Dictionary], loot
 	return pilot
 
 
+static func create_crimson(candidate: Dictionary, loot_seed: int) -> RefCounted:
+	var lib := preload("res://combat/pressure/crimson_trial_library.gd")
+	if not lib.verify(candidate): return null
+	var encounter: CombatEncounter = candidate.encounter
+	var opportunities: Array[Dictionary] = []
+	for row in CRIMSON_SLOTS:
+		if row[3] < candidate.receipts[row[1]].start_q or row[3] >= candidate.receipts[row[1]].end_q or not encounter.waves[row[1]].spawns.any(func(spawn) -> bool: return spawn.id == row[2]): return null
+		opportunities.append({"id": row[0], "source": row[2], "branch": &"crimson_equivalent_v1", "progress_quarters": row[3]})
+	if encounter.waves[0].clear_reward_id != &"weapon": return null
+	# Suppression is admitted only when it replaces the one mapped
+	# authored weapon payout. Other actual finite rewards remain unchanged.
+	for i in encounter.waves.size():
+		if i != 0 and encounter.waves[i].clear_reward_id == &"weapon": return null
+		for timed in encounter.waves[i].drops:
+			if timed.reward_id == &"weapon": return null
+		for actor in encounter.waves[i].spawns:
+			if actor.reward_id == &"weapon": return null
+	var profile := Profile.create(Profile.VERSION, 10, CRIMSON_ANCHORS, opportunities) as Profile
+	if profile == null: return null
+	var pilot := new()
+	pilot._slots = CRIMSON_SLOTS
+	pilot._terminal_index = 5
+	pilot._mirror_crosswind = candidate.choice == "mirror"
+	pilot._drop = Drop.new(profile, loot_seed)
+	pilot._encounter = encounter
+	return pilot
+
+
 func actor(wave: int, source: StringName, proof: StringName) -> void:
-	for row: Array in SLOTS:
+	for row: Array in _slots:
 		if row[1] == wave and row[2] == source and (proof == &"kill" or proof == row[5]):
 			_offer(row, proof)
 
 
 func clear(wave: int, pickup_range: PickupRange) -> void:
 	pickup_range.expire_adaptive_offers(wave, &"wave_clear")
-	for row: Array in SLOTS:
+	for row: Array in _slots:
 		if row[1] == wave and row[5] == &"clear":
 			_offer(row, &"clear")
 
@@ -73,16 +116,17 @@ func _offer(row: Array, proof: StringName) -> void:
 
 func settle(run: State, pickup_range: PickupRange, current_wave: int, rail: Resource) -> void:
 	if not run.is_alive():
-		pickup_range.expire_adaptive_offers(6, &"fatal")
+		pickup_range.expire_adaptive_offers(_terminal_index, &"fatal")
 	var ids := _queue.keys()
 	ids.sort_custom(func(a: StringName, b: StringName) -> bool: return String(a) < String(b))
 	for id: StringName in ids:
 		var candidate: Dictionary = _queue[id]
 		var row: Array = candidate.row
-		var answer := _drop.evaluate(id, run.primary_tier, int(pickup_range.has_adaptive_offer()), run.is_alive(), current_wave < 6)
+		var answer := _drop.evaluate(id, run.primary_tier, int(pickup_range.has_adaptive_offer()), run.is_alive(), current_wave < _terminal_index)
 		if answer.outcome == Drop.Outcome.DUPLICATE:
 			continue
 		var lane: float = row[4]
+		if _mirror_crosswind and row[1] == 3: lane = 720.0 - lane
 		var position := Vector2(lane, TOP)
 		if rail != null:
 			position.x = rail.escape_x

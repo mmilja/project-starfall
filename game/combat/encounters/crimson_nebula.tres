@@ -357,8 +357,8 @@ terminal_encounter = ExtResource("frigate")
 clear_id = &"all_clear"
 
 [resource]
-requires_terminal = true
 script = ExtResource("combat_encounter")
+requires_terminal = true
 id = &"crimson_nebula"
 enemies = Array[ExtResource("enemy_definition")]([SubResource("needle_enemy"), SubResource("rook_enemy"), SubResource("relay_enemy"), SubResource("bastion_enemy"), SubResource("wraith_enemy")])
 routes = Array[ExtResource("flight_route")]([SubResource("inlet_lead_route"), SubResource("inlet_wing_route"), SubResource("signal_rook_route"), SubResource("signal_wing_route"), SubResource("signal_needle_route"), SubResource("signal_scout_route"), SubResource("escort_relay_route"), SubResource("escort_rook_route"), SubResource("crosswind_wraith_route"), SubResource("crosswind_rook_route"), SubResource("beacon_scout_route"), SubResource("beacon_bastion_route")])
