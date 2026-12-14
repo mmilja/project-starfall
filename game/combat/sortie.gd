@@ -412,7 +412,7 @@ var _utility_comparison_primary := ""
 func configure_utility_comparison(module: String, path: String, primary := "") -> bool:
 	if is_inside_tree() or not fixture_results or not core_survival_fixture or preserve_curved_fixture or field_rect != CombatField.CLASSIC or encounter != SectorCatalog.ORBITAL.encounter:
 		return false
-	if module not in [UtilityProgression.RIG, UtilityProgression.ENGINE, UtilityProgression.Focus.ID, UtilityProgression.Vector.ID] or path not in ["A", "B"]:
+	if not UtilityProgression.LABELS.has(module) or path not in ["A", "B"]:
 		return false
 	# Existing Threadbeam is a real ray, not a configurable target cone.
 	if module == UtilityProgression.Focus.ID and not UtilityProgression.Focus.supports(primary):
@@ -1938,6 +1938,8 @@ func _finale_earning_enabled() -> bool:
 
 func _settle_tier_progression() -> void:
 	if _utility.settle(run):
+		if _utility.reserves_empty_shield_slot():
+			run.enable_internal_shield_reserve()
 		_show_loadout()
 	var summary := run.settle_protected_floor()
 	if _finale_earning_enabled():
@@ -1979,8 +1981,8 @@ func _show_loadout() -> void:
 	if _range.utility_pickup_candidate != null:
 		var candidate := _utility.snapshot()
 		_loadout_label.text += "\n%s · R%d · Path %s%s" % [
-			"Standard Rig" if candidate.id == UtilityProgression.RIG else ("Focus Lens" if candidate.id == UtilityProgression.Focus.ID else ("Vector Lens" if candidate.id == UtilityProgression.Vector.ID else "Engine Accelerator")), candidate.rank, candidate.path,
-			" · slower while firing" if candidate.id == UtilityProgression.ENGINE and candidate.path == "B" and candidate.rank >= 3 else ""]
+			_utility.label(), candidate.rank, candidate.path,
+			" · slower while firing" if candidate.id == UtilityProgression.ENGINE and candidate.path == "B" and candidate.rank >= 3 else (" · experimental reserve" if _utility.reserves_empty_shield_slot() else "")]
 	if _cannon.deep_profile_enabled:
 		_loadout_label.text += "\n" + _cannon.DeepProfiles.feature_label(_cannon.module_id,run.primary_tier)
 	elif _threadbeam_profile_enabled and run.primary_tier > 3:

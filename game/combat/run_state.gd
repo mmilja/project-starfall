@@ -31,10 +31,11 @@ const WEAPON_CAP_POINTS := SCORE_PICKUP_POINTS
 var _rules := Rules.LEGACY
 var _terminal_tie := TerminalTie.FATAL_CONTACT
 var _core_shield_cap := 0
+var _internal_shield_reserve := false
 var _core_grace := CORE_GRACE_SECONDS
 var passive_shields := 0
 var passive_shield_cap: int:
-	get: return _core_shield_cap
+	get: return _core_shield_cap + (1 if _internal_shield_reserve else 0)
 var _core_unshielded_contacts := 0
 var core_unshielded_contacts: int:
 	get: return _core_unshielded_contacts
@@ -71,7 +72,14 @@ func configure_rules(rule: Rules, tie := TerminalTie.FATAL_CONTACT, shield_cap :
 	_rules = rule
 	_terminal_tie = tie
 	_core_shield_cap = clampi(shield_cap, 0, 3) if uses_core_rules() else 0
+	_internal_shield_reserve = false
 	_core_grace = clampf(contact_grace, 0.35, 0.85)
+
+
+## Internal E12 reserve opens one empty slot. No public cap or charge grant.
+func enable_internal_shield_reserve() -> void:
+	if uses_core_rules() and _core_shield_cap == 3 and is_alive():
+		_internal_shield_reserve = true
 
 
 func uses_core_rules() -> bool:
@@ -156,6 +164,7 @@ func reset() -> void:
 	missile_charges = missile_capacity
 	shield_energy = 0.0 if uses_core_rules() else shield_capacity
 	passive_shields = 0
+	_internal_shield_reserve = false
 	score = 0
 	pending_unlocks.clear()
 	_credited_enemies.clear()
@@ -255,7 +264,7 @@ func collect_pickup(kind: Pickup) -> bool:
 		return false
 	var before := pickup_values()
 	if uses_core_rules() and kind == Pickup.SHIELD:
-		if passive_shields >= _core_shield_cap:
+		if passive_shields >= passive_shield_cap:
 			return false
 		passive_shields += 1
 		loadout_changed.emit()
