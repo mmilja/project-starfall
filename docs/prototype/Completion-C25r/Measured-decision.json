@@ -1,0 +1,36 @@
+{
+  "baseline_standard_collected": 23,
+  "clears": 32,
+  "comparison_base": 4348,
+  "comparison_clears": 32,
+  "comparison_finish_tiers": [
+    7,
+    7,
+    7,
+    7,
+    6,
+    6,
+    6,
+    6
+  ],
+  "comparison_standard_collected": 28,
+  "high_clears": 16,
+  "low_clears": 8,
+  "paid_fits": 2,
+  "peak": 5,
+  "public_hold": true,
+  "rows": 64,
+  "standard_clears": 8,
+  "standard_finish_tiers": [
+    7,
+    7,
+    6,
+    6,
+    5,
+    6,
+    5,
+    5
+  ],
+  "starter_baseline_clears": 4,
+  "worst_success_quiet": 8.967
+}

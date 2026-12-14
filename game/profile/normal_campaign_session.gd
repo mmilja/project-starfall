@@ -8,8 +8,11 @@ const Run := preload("res://combat/run_state.gd")
 const CoreOutcome := preload("res://profile/core_outcome.gd")
 const Terminal := preload("res://combat/terminal_encounter.gd")
 const Fit := preload("res://profile/core_fit_contract.gd")
+const OrbitalLibrary := preload("res://combat/pressure/orbital_trial_library.gd")
+const OrbitalRecovery := preload("res://combat/orbital_recovery_pilot.gd")
 const VERSION := 1
 const RECORD_CLASS := "guarded_terminal_probe_v1"
+const LIVE_RECORD_CLASS := "guarded_normal_live_candidate_v1"
 const CHAIN := [Catalog.ORBITAL.id, Catalog.DEAD_COLONY.id, Catalog.CRIMSON.id, Catalog.HIVE.id, Catalog.HORIZON.id, Catalog.ARMADA.id]
 const PROGRESS_KEY := "normal_campaign_unlocks"
 
@@ -25,6 +28,9 @@ var _banked_receipt := ""
 var _terminal_snapshot := {}
 var _active := false
 var _fit_only := false
+var _live_qualification := false
+var _diagnostic_seed := {}
+var _recovery_comparison := false
 var _allocator := Seed.new()
 
 
@@ -43,9 +49,17 @@ static func unlocked(store: Node, route: String) -> bool:
 	return int(store.profile.get(PROGRESS_KEY, {}).get("cleared_prefix", 0)) >= index or store.profile.sector_records.has(CHAIN[index - 1])
 
 
-static func from_title(store: Node, route: String, campaign: bool, fitting_only := false) -> RefCounted:
-	if not isolated(store) or not unlocked(store, route) or (campaign and route != CHAIN[0]) or (fitting_only and (campaign or route != Fit.ROUTE)):
+static func from_title(store: Node, route: String, campaign: bool, fitting_only := false, live_qualification := false, diagnostic_root := "", recovery_comparison := false) -> RefCounted:
+	if not isolated(store) or not unlocked(store, route) or (campaign and route != CHAIN[0]) or (fitting_only and (campaign or route != Fit.ROUTE or live_qualification)) or (live_qualification and route != Fit.ROUTE):
 		return null
+	var diagnostic := {}
+	if recovery_comparison and diagnostic_root.is_empty(): return null
+	if not diagnostic_root.is_empty():
+		# An exact private replay starts an explicitly isolated standalone
+		# candidate, never an authentic campaign nor a public Retry.
+		if campaign or fitting_only or not live_qualification or not store.profile.get("core_records", {}).is_empty(): return null
+		diagnostic = Seed.derive(diagnostic_root, Seed.NORMAL)
+		if diagnostic.is_empty(): return null
 	var session := new()
 	session._store = store
 	session._route = route
@@ -54,11 +68,22 @@ static func from_title(store: Node, route: String, campaign: bool, fitting_only 
 	session._origin.make_read_only()
 	session._active = true
 	session._fit_only = fitting_only
+	session._live_qualification = live_qualification
+	session._diagnostic_seed = diagnostic
+	session._recovery_comparison = recovery_comparison
 	return session
 
 
 func is_fit_qualification() -> bool:
 	return _fit_only
+
+
+func is_live_qualification() -> bool:
+	return _live_qualification
+
+
+func live_route_supported(route: String) -> bool:
+	return _live_qualification and route == Fit.ROUTE
 
 
 func origin() -> Dictionary:
@@ -80,14 +105,15 @@ func can_brief(store: Node, route: String) -> bool:
 func bind_sortie(store: Node, route: String, scene: Node, fit: Dictionary = {}) -> bool:
 	if not can_brief(store, route) or not is_instance_valid(scene) or scene.is_inside_tree():
 		return false
-	if _fit_only != (not fit.is_empty()) or (_fit_only and not Fit.verify(store, route, fit)):
+	var selected_mode := _fit_only or _live_qualification
+	if selected_mode != (not fit.is_empty()) or (selected_mode and not Fit.verify(store, route, fit)) or (_live_qualification and not live_route_supported(route)):
 		return false
-	var gear: Dictionary = store.resolved_equipment(store.profile) if not _fit_only else fit.gear.duplicate()
+	var gear: Dictionary = store.resolved_equipment(store.profile) if not selected_mode else fit.gear.duplicate()
 	gear.make_read_only()
 	var owned: Array = store.profile.owned_modules.duplicate()
 	owned.make_read_only()
-	var style: String = store.profile.equipped_style if not _fit_only else fit.style
-	var choices: Dictionary = store.available_appearance(store.profile, style, store.profile.appearance_choices) if not _fit_only else fit.choices.duplicate()
+	var style: String = store.profile.equipped_style if not selected_mode else fit.style
+	var choices: Dictionary = store.available_appearance(store.profile, style, store.profile.appearance_choices) if not selected_mode else fit.choices.duplicate()
 	choices.make_read_only()
 	# Each route has a separate profile identity; the C18 baseline starts at
 	# the existing Core candidate until C25r–C30r qualify live numeric profiles.
@@ -95,9 +121,16 @@ func bind_sortie(store: Node, route: String, scene: Node, fit: Dictionary = {}) 
 	var recovery := {"version": VERSION, "id": route + (":normal_fit_candidate_v1" if _fit_only else ":normal_entry_candidate_v1"), "entry_tier": Run.CORE_ENTRY_TIER,
 		"expected_finish_tier": null, "adaptive_drop_profile": null, "shield_start": 0, "shield_cap": 3,
 		"secondary_stock": 1 if gear.secondary in ["rail_capacitor", "warden_missile_rack", "interceptor_pod", "sweep_disc"] else Run.MAX_MISSILE_CHARGES}
+	if _live_qualification:
+		# Explicit existing C04 paper candidate; not a measured final target.
+		recovery.id = route + ":normal_live_candidate_v1"
+		recovery.entry_tier = OrbitalRecovery.ENTRY_TIER
+		recovery.expected_finish_tier = OrbitalRecovery.EXPECTED_FINISH_TIER
+		recovery.adaptive_drop_profile = OrbitalRecovery.CALIBRATION_PROFILE_ID if _recovery_comparison else OrbitalRecovery.PROFILE_ID
+		recovery.base_chance = OrbitalRecovery.CALIBRATION_BASE if _recovery_comparison else OrbitalRecovery.Drop.BASE
 	recovery.make_read_only()
 	_entry = {"route": route, "gear": gear, "owned": owned, "style": style, "choices": choices, "recovery": recovery}
-	if _fit_only:
+	if selected_mode:
 		_entry["fitting"] = fit
 	_entry.make_read_only()
 	_issued_scene = scene.get_instance_id()
@@ -107,7 +140,11 @@ func bind_sortie(store: Node, route: String, scene: Node, fit: Dictionary = {}) 
 func begin_attempt(store: Node, route: String, scene: Node) -> Dictionary:
 	if not active_for(store, route) or not is_instance_valid(scene) or scene.get_instance_id() != _issued_scene or _entry.is_empty():
 		return {}
-	var seed := _allocator.allocate(Seed.NORMAL)
+	var previous_root: String = _attempt.get("receipt", "")
+	var seed := _allocator.allocate(Seed.NORMAL) if _diagnostic_seed.is_empty() else _diagnostic_seed
+	_diagnostic_seed = {}
+	while seed.root == previous_root:
+		seed = _allocator.allocate(Seed.NORMAL)
 	_attempt = {"origin": _origin, "route": route, "entry": _entry, "seed": seed,
 		"receipt": seed.root, "revision": store.core_revision()}
 	_attempt.make_read_only()
@@ -126,6 +163,13 @@ func capture_terminal(scene: Node, terminal: Terminal, context: Dictionary, goal
 	var source: CombatEncounter = _store.catalog.sectors[_route].encounter
 	if source.waves.is_empty() or source.waves[-1].terminal_encounter == null or terminal.scene_file_path != source.waves[-1].terminal_encounter.resource_path:
 		return {}
+	if _live_qualification:
+		# A real C25 route receipt requires the actual complete live debit,
+		# not an injected terminal probe or a disconnected historical clear.
+		var budget = scene._waves.budget
+		var manifest: Dictionary = scene.orbital_qualification_manifest()
+		if not live_route_supported(_route) or budget == null or not budget.ended or budget.failed or budget.resolved_q != OrbitalLibrary.TOTAL or scene._waves.wave_index != source.waves.size() or manifest.get("seed") != "%016x" % _attempt.seed.enemy or not OrbitalLibrary.verify(manifest):
+			return {}
 	if _terminal_snapshot.is_empty():
 		_terminal_snapshot = CoreOutcome.capture(terminal, context, goal, score)
 	return _terminal_snapshot
@@ -152,7 +196,7 @@ func record_evidence(store: Node, snapshot: Dictionary) -> Dictionary:
 	if entitlement_for(store, snapshot) < 0:
 		return {}
 	var row := {"version": VERSION, "mode": _origin.mode, "origin_kind": _origin.kind,
-		"rule": _origin.rule, "field": _origin.field, "qualification": RECORD_CLASS,
+		"rule": _origin.rule, "field": _origin.field, "qualification": LIVE_RECORD_CLASS if _live_qualification else RECORD_CLASS,
 		"origin_id": _origin.id, "route": _route, "receipt": snapshot.receipt,
 		"revision": snapshot.revision, "score": snapshot.score, "entry_profile": _entry.recovery.id}
 	row.make_read_only()

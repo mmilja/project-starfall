@@ -28,7 +28,7 @@ static func project(store: Node, candidate: Dictionary, snapshot: Dictionary, se
 		# weaker later runs or disconnected historical clear flags.
 		if chain.size() > records.access_prefix_evidence.size():
 			records.access_prefix_evidence = chain
-		if chain.size() == Session.CHAIN.size() and chain.back().receipt == row.receipt:
+		if chain.size() == Session.CHAIN.size() and chain.back().receipt == row.receipt and row.qualification == Session.RECORD_CLASS:
 			records.internal_completion = {"version": VERSION, "mode": row.mode, "rule": row.rule,
 				"qualification": Session.RECORD_CLASS, "public_eligible": false, "origin_id": row.origin_id,
 				"ordered_receipts": chain}
@@ -51,12 +51,14 @@ static func _hex_id(value: Variant) -> bool:
 
 
 static func _valid_row(row: Variant, route: String, kind: String, core: Dictionary, seen: Dictionary, revisions: Dictionary) -> bool:
-	if row is not Dictionary or row.size() != 12 or row.get("version") is not int or row.version != VERSION or row.get("mode") != "normal" or row.get("origin_kind") != kind or row.get("rule") != "CoreV1" or row.get("field") != "Classic" or row.get("qualification") != Session.RECORD_CLASS:
+	if row is not Dictionary or row.size() != 12 or row.get("version") is not int or row.version != VERSION or row.get("mode") != "normal" or row.get("origin_kind") != kind or row.get("rule") != "CoreV1" or row.get("field") != "Classic" or row.get("qualification") not in [Session.RECORD_CLASS, Session.LIVE_RECORD_CLASS]:
 		return false
 	if route not in Session.CHAIN or row.get("route") != route or not _hex_id(row.get("origin_id")) or not _hex_id(row.get("receipt")):
 		return false
 	var entry: Variant = row.get("entry_profile")
-	if entry != route + ":normal_entry_candidate_v1" and not (kind == "standalone" and route == Session.CHAIN[0] and entry == route + ":normal_fit_candidate_v1"):
+	if row.qualification == Session.LIVE_RECORD_CLASS:
+		if route != Session.CHAIN[0] or entry != route + ":normal_live_candidate_v1": return false
+	elif entry != route + ":normal_entry_candidate_v1" and not (kind == "standalone" and route == Session.CHAIN[0] and entry == route + ":normal_fit_candidate_v1"):
 		return false
 	var revision: Variant = row.get("revision")
 	if revision is not int or revision < 0 or revision >= core.get("revision", 0) or not core.get("routes", {}).has(route) or not row.has("score"):
@@ -80,13 +82,16 @@ static func _valid_chain(chain: Variant, core: Dictionary, seen: Dictionary, rev
 	if chain is not Array or chain.size() > Session.CHAIN.size():
 		return false
 	var origin := ""
+	var qualification := ""
 	var previous_revision := -1
 	for i in chain.size():
 		var row: Variant = chain[i]
 		if not _valid_row(row, Session.CHAIN[i], "campaign", core, seen, revisions):
 			return false
-		if i == 0: origin = row.origin_id
-		if row.origin_id != origin or row.revision <= previous_revision:
+		if i == 0:
+			origin = row.origin_id
+			qualification = row.qualification
+		if row.origin_id != origin or row.qualification != qualification or row.revision <= previous_revision:
 			return false
 		previous_revision = row.revision
 	return true
@@ -120,4 +125,4 @@ static func valid(value: Variant, profile: Dictionary) -> bool:
 	if witness.size() != 7 or witness.get("version") is not int or witness.version != VERSION or witness.get("mode") != "normal" or witness.get("rule") != "CoreV1" or witness.get("qualification") != Session.RECORD_CLASS or witness.get("public_eligible") is not bool or witness.public_eligible or not _hex_id(witness.get("origin_id")):
 		return false
 	var completed: Variant = witness.get("ordered_receipts")
-	return _valid_chain(completed, core, seen, revisions) and completed.size() == Session.CHAIN.size() and completed[0].origin_id == witness.origin_id and chain.size() == Session.CHAIN.size()
+	return _valid_chain(completed, core, seen, revisions) and completed.size() == Session.CHAIN.size() and completed[0].origin_id == witness.origin_id and completed[0].qualification == Session.RECORD_CLASS and chain.size() == Session.CHAIN.size()

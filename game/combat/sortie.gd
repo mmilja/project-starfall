@@ -437,8 +437,11 @@ func configure_utility_comparison(module: String, path: String, primary := "", s
 const CoreCampaign := preload("res://profile/campaign_route_contract.gd")
 const NormalCampaign := preload("res://profile/normal_campaign_session.gd")
 const CoreFit := preload("res://profile/core_fit_contract.gd")
+const OrbitalLibrary := preload("res://combat/pressure/orbital_trial_library.gd")
 var _normal_campaign: NormalCampaign
 var _normal_attempt := {}
+var _orbital_qualification := false
+var _orbital_manifest := {}
 var _normal_transition := false
 var _core_campaign_handoff := false
 var _core_campaign_target := ""
@@ -453,13 +456,14 @@ func configure_core_campaign_sortie(store: Node, target: String, opportunities: 
 	if _core_record_probe_store != store or store == null or sector_id not in CoreCampaign.CHAIN:
 		return false
 	if not fit.is_empty():
-		if session == null or not session.is_fit_qualification() or not CoreFit.verify(store, sector_id, fit) or scene_file_path != CoreFit.SCENES[fit.gear.secondary] or not has_method("_specialization_module") or call("_specialization_module") != fit.gear.secondary:
+		if session == null or (not session.is_fit_qualification() and not session.is_live_qualification()) or not CoreFit.verify(store, sector_id, fit) or scene_file_path != CoreFit.SCENES[fit.gear.secondary] or not has_method("_specialization_module") or call("_specialization_module") != fit.gear.secondary:
 			return false
 		set("comparison_path", CoreFit.secondary_enum(fit.secondary_path))
 	if session != null:
 		if field_rect != CombatField.CLASSIC or encounter != store.catalog.sectors[sector_id].encounter or not _launch_snapshot.is_empty() or not _trial_snapshot.is_empty() or not session.bind_sortie(store, sector_id, self, fit):
 			return false
 		_normal_campaign = session
+		_orbital_qualification = session.is_live_qualification()
 		core_control_hud_fixture = true
 	_core_campaign_handoff = true
 	if opportunities.has(target) and target not in store.profile.owned_modules:
@@ -474,6 +478,10 @@ func normal_campaign_attempt() -> Dictionary:
 
 func selected_core_fit() -> Dictionary:
 	return _normal_attempt.get("entry", {}).get("fitting", {})
+
+
+func orbital_qualification_manifest() -> Dictionary:
+	return _orbital_manifest
 
 
 func leave_normal_campaign() -> bool:
@@ -982,13 +990,13 @@ func _restart_attempt(reproduced: Dictionary) -> void:
 		_retry_button.tooltip_text = "Fresh layout and loot draws; the fixed gates stay." if cohesive else "New loot roll. The authored waves stay the same."
 	if _normal_campaign != null:
 		_retry_button.text = "New attempt"
-		_retry_button.tooltip_text = "Fresh attempt and loot seed; current qualification route uses authored waves."
-	var adaptive := core and core_adaptive_pickup_fixture and sector_id == &"orbital_defense" and encounter == SectorCatalog.ORBITAL.encounter and field_rect == CombatField.CLASSIC and run.primary_tier_cap == 10 and AdaptivePickupPilot.supports(encounter)
+		_retry_button.tooltip_text = "Fresh layout and loot draws; fixed gates stay." if _orbital_qualification else "Fresh attempt and loot seed; current qualification route uses authored waves."
+	var adaptive := core and core_adaptive_pickup_fixture and sector_id == &"orbital_defense" and (_orbital_qualification or encounter == SectorCatalog.ORBITAL.encounter) and field_rect == CombatField.CLASSIC and run.primary_tier_cap == 10 and AdaptivePickupPilot.supports(encounter)
 	if (adaptive and core_attempt_seed_fixture) or varied:
 		if _attempt_fittings.is_empty():
 			# The exact authored route, Classic field and CoreV1 rules are fixed by
 			# the fixture guards above. Preserve the editable profile choices too.
-			_attempt_fittings = {"route": sector_id, "mode": &"varied_colony_pilot" if varied else &"fixed_orbital_pilot", "rules": RunState.Rules.CORE_V1,
+			_attempt_fittings = {"route": sector_id, "mode": &"varied_colony_pilot" if varied else (&"live_orbital_candidate_v1" if _orbital_qualification else &"fixed_orbital_pilot"), "rules": RunState.Rules.CORE_V1,
 				"field": field_rect, "tie": core_terminal_tie, "shield_cap": core_passive_shield_cap,
 				"grace": core_contact_grace, "gear": gear, "style": _launch_style, "choices": _launch_choices.duplicate(true)}
 			_attempt_fittings.choices.make_read_only()
@@ -1002,7 +1010,18 @@ func _restart_attempt(reproduced: Dictionary) -> void:
 		_attempt_seed = _normal_attempt.seed.duplicate()
 		_attempt_seed["launch"] = _normal_attempt.entry
 		_attempt_seed.make_read_only()
-	_adaptive_pickup = AdaptivePickupPilot.new(_attempt_seed.get("loot", AdaptivePickupPilot.FIXED_SEED)) if adaptive else null
+	if _orbital_qualification:
+		_orbital_manifest = OrbitalLibrary.compile("%016x" % _attempt_seed.enemy)
+		if not adaptive or not _waves.install_orbital_budget(_orbital_manifest, _manifest_safe_boundary):
+			_wave_label.text = "Orbital qualification unavailable; return to the guarded title"
+			set_physics_process(false)
+			set_process_unhandled_input(false)
+			_ship.set_physics_process(false)
+			_ship.set_process_input(false)
+			return
+		encounter = _orbital_manifest.encounter
+	var recovery_base: int = _normal_attempt.entry.recovery.get("base_chance", AdaptivePickupPilot.Drop.BASE) if _orbital_qualification else AdaptivePickupPilot.Drop.BASE
+	_adaptive_pickup = AdaptivePickupPilot.new(_attempt_seed.get("loot", AdaptivePickupPilot.FIXED_SEED), _orbital_qualification and _orbital_manifest.get("choice") == "right_first", recovery_base) if adaptive else null
 	if _manifest_tactics != null:
 		_manifest_tactics.finish(false)
 	_manifest_tactics = null

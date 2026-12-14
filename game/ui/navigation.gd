@@ -67,6 +67,18 @@ func _normal_title() -> void:
 		var session := NormalCampaign.from_title(store, NormalCampaign.CHAIN[0], true)
 		if session != null:
 			CoreCampaign.open_briefing(get_tree(), store, NormalCampaign.CHAIN[0], session))
+	_button("Start Normal route qualification", func():
+		var session := NormalCampaign.from_title(store, CoreFit.ROUTE, true, false, true)
+		if session != null:
+			CoreCampaign.open_briefing(get_tree(), store, CoreFit.ROUTE, session))
+	_button("Standalone Orbital route qualification", func():
+		var session := NormalCampaign.from_title(store, CoreFit.ROUTE, false, false, true)
+		if session != null:
+			CoreCampaign.open_briefing(get_tree(), store, CoreFit.ROUTE, session))
+	_button("Optional Core practice", func():
+		if NormalCampaign.isolated(store):
+			context.set_meta(&"c25r_practice_return_store", store)
+			_go("res://ui/c14_practice_briefing.tscn"))
 	_button("Orbital equipment qualification", func():
 		var session := NormalCampaign.from_title(store, CoreFit.ROUTE, false, true)
 		if session != null:
@@ -300,8 +312,16 @@ func _sector_menu() -> void:
 
 
 func _core_campaign_briefing() -> void:
-	if _normal_campaign != null and _normal_campaign.is_fit_qualification():
-		_normal_fit_briefing()
+	if _normal_campaign != null and (_normal_campaign.is_fit_qualification() or _normal_campaign.is_live_qualification()):
+		if _normal_campaign.is_live_qualification() and not _normal_campaign.live_route_supported(_core_campaign_route):
+			_clear()
+			_heading(_core_campaign_store.catalog.sectors[_core_campaign_route].display_name + " · live qualification pending")
+			message.text = "The previous actual candidate clear has been banked. This next route's live director and entry profile must be qualified before launch. No mixed authored-terminal workaround."
+			message.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			options.add_child(message)
+			_button("Back to title", _go.bind(context.TITLE)).grab_focus()
+		else:
+			_normal_fit_briefing()
 		return
 	_clear()
 	var store := _core_campaign_store
@@ -361,8 +381,11 @@ func _core_campaign_briefing() -> void:
 func _normal_fit_briefing() -> void:
 	_clear()
 	var store := _core_campaign_store
-	_heading("Orbital · selected Core fitting qualification")
+	var live_route := _normal_campaign.is_live_qualification()
+	_heading("Orbital · live Normal route candidate" if live_route else "Orbital · selected Core fitting qualification")
 	message.text = "Use owned equipment or a saved preset. Select each path explicitly. The current authored proof library is Orbital only; no public mode or automatic fit substitution."
+	if live_route:
+		message.text += "\nSeeded Wraith approach, fixed Relay Formation and Center Flanks gates, actual adaptive recovery. Entry/finish candidate T3/T8, not final balance."
 	message.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	options.add_child(message)
 	if _fit_draft.is_empty():
@@ -425,7 +448,7 @@ func _normal_fit_briefing() -> void:
 	_fit_status.name = "FitStatus"
 	_fit_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	options.add_child(_fit_status)
-	_fit_launch = _button("Launch selected fit", func():
+	_fit_launch = _button("Launch live route" if live_route else "Launch selected fit", func():
 		if not _normal_campaign.can_brief(store, _core_campaign_route): return
 		var selected := CoreFit.inspect(store, _core_campaign_route, _fit_draft)
 		if not selected.ok:
@@ -436,7 +459,7 @@ func _normal_fit_briefing() -> void:
 		var fixture := packed.instantiate()
 		fixture.sector_id = _core_campaign_route
 		fixture.encounter = store.catalog.sectors[_core_campaign_route].encounter
-		fixture.internal_route_label = "Orbital · selected Core fitting qualification"
+		fixture.internal_route_label = "Orbital · live Normal route candidate" if live_route else "Orbital · selected Core fitting qualification"
 		if not fixture.configure_core_campaign_sortie(store, "", {}, _normal_campaign, selected.fit):
 			fixture.free()
 			return
@@ -553,6 +576,12 @@ func _cohesive_briefing(focus_settings: bool) -> void:
 
 
 func _leave_practice() -> void:
+	if context.has_meta(&"c25r_practice_return_store"):
+		var store: Variant = context.get_meta(&"c25r_practice_return_store")
+		context.remove_meta(&"c25r_practice_return_store")
+		if is_instance_valid(store) and NormalCampaign.isolated(store):
+			CoreCampaign.open_normal_title(get_tree(), store)
+			return
 	var pilot: bool = bool(context.get_meta(&"c24_practice_return", false))
 	if pilot:
 		context.remove_meta(&"c24_practice_return")

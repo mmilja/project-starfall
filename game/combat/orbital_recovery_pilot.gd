@@ -11,6 +11,15 @@ const FIXED_SEED := 706
 const FALL_Y := 610.0
 const LANE_DRIFT := 30.0
 const LAST_ORDINARY_WAVE := 8
+const ENTRY_TIER := 3
+const EXPECTED_FINISH_TIER := 8
+const PROFILE_ID := "orbital_c04_candidate_v1"
+const CALIBRATION_PROFILE_ID := "orbital_c25r_offer_candidate_v1"
+# Matched baseline 8 T3 trials collect 23 total upgrades (2.875/trial),
+# versus 5 needed for T8. Round(2500 * 5 / 2.875) = 4348. Only the
+# named diagnostic comparison uses this candidate; no final balance claim.
+const CALIBRATION_BASE := 4348
+const ANCHORS := [Vector2i(0, 300), Vector2i(102, 500), Vector2i(170, 650), Vector2i(358, 800)]
 const WAVE_IDS := [&"scout_entries", &"rook_lanes", &"staggered_dives", &"relay_formation",
 	&"bastion_lane", &"wraith_sweeps", &"center_flanks", &"guarded_dives", &"offset_passes"]
 
@@ -35,6 +44,7 @@ const SLOTS := [
 ]
 
 var _evaluator: Drop
+var _right_first := false
 var _queued: Dictionary = {}
 var trace: Array[Dictionary] = []
 
@@ -51,20 +61,21 @@ static func supports(encounter: Encounter) -> bool:
 	return true
 
 
-func _init(loot_seed := FIXED_SEED) -> void:
+func _init(loot_seed := FIXED_SEED, right_first := false, base := Drop.BASE) -> void:
+	_right_first = right_first
 	var opportunities: Array[Dictionary] = []
 	for slot: Array in SLOTS:
 		opportunities.append({"id": slot[0], "source": slot[2], "branch": &"orbital_fixed", "progress_quarters": slot[3]})
 	var profile := Profile.create(Profile.VERSION, 10,
-			[Vector2i(0, 300), Vector2i(102, 500), Vector2i(170, 650), Vector2i(358, 800)], opportunities) as Profile
+			ANCHORS, opportunities) as Profile
 	assert(profile != null, "C04 authored recovery profile")
-	_evaluator = Drop.new(profile, loot_seed)
+	_evaluator = Drop.new(profile, loot_seed, base)
 
 
 func enemy_killed(wave: int, source: StringName, position: Vector2) -> void:
 	for slot: Array in SLOTS:
 		if slot[1] == wave and slot[2] == source:
-			var lane: float = slot[4]
+			var lane: float = _lane(slot)
 			_queue(slot, &"kill", Vector2(clampf(position.x, lane - LANE_DRIFT, lane + LANE_DRIFT), FALL_Y))
 
 
@@ -72,7 +83,13 @@ func wave_cleared(wave: int, pickup_range: PickupRange) -> void:
 	pickup_range.expire_adaptive_offers(wave, &"wave_clear")
 	for slot: Array in SLOTS:
 		if slot[1] == wave and slot[5]:
-			_queue(slot, &"clear", Vector2(slot[4], FALL_Y))
+			_queue(slot, &"clear", Vector2(_lane(slot), FALL_Y))
+
+
+func _lane(slot: Array) -> float:
+	# Only the two actual source roles in wraith_sweeps switch flanks;
+	# canonical opportunity ID, progress and independent loot draw do not.
+	return 720.0 - float(slot[4]) if _right_first and slot[1] == 5 else float(slot[4])
 
 
 func _queue(slot: Array, proof: StringName, position: Vector2) -> void:
