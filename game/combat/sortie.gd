@@ -461,7 +461,7 @@ var _victory_saved := false
 var _terminal: Terminal
 var _cannon := PulseCannon.new()
 var _last_rail: Resource
-var _module_audio := AudioStreamPlayer.new()
+var _module_audio: AudioStreamPlayer
 var _scenery_base := {}
 var _cell_was_ready := true
 var _rail_audio: AudioStreamPlayer
@@ -506,7 +506,7 @@ class ContactIndicator extends Node2D:
 		draw_arc(Vector2.ZERO, Vanguard.CONTACT_RADIUS, 0, TAU, 40, Color.WHITE, 2, true)
 
 
-var _contact_indicator := ContactIndicator.new()
+var _contact_indicator: ContactIndicator
 
 
 func _ready() -> void:
@@ -514,6 +514,10 @@ func _ready() -> void:
 	if manifest_control:
 		sector_id = SectorCatalog.DEAD_COLONY.id
 	_frame_field()
+	# Inherited internal fixtures replace a script before entering the tree.
+	# Allocate owned children here so earlier initializers cannot orphan them.
+	_module_audio = AudioStreamPlayer.new()
+	_contact_indicator = ContactIndicator.new()
 	_module_audio.bus = &"Effects"
 	_module_audio.volume_db = -8
 	add_child(_module_audio)
