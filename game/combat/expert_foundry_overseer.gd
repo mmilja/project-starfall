@@ -1,0 +1,145 @@
+extends "res://combat/terminal_encounter.gd"
+
+## X09 distinct rotating foundry geometry. The side emitter's announced
+## immutable rail either commits or is actually interrupted. The
+## independent narrow heat-discharge lane is not that canceled rail.
+const Rail:=preload("res://combat/encounters/rail_pulse.gd")
+enum Phase { WARNING, COMMITTED, HEAT_WARNING, HEAT_PULSE, COOLDOWN, OPEN }
+const EMITTERS:=[Vector2(218,310),Vector2(502,310)]
+const VENTS:=[Vector2(230,370),Vector2(490,370)]
+const WARNING_SECONDS:=1.65
+const RAIL_SECONDS:=0.80
+const HEAT_WARNING_SECONDS:=0.85
+const HEAT_SECONDS:=0.45
+const COOLDOWN_SECONDS:=0.30
+const WINDOW:=1.12
+var phase:=Phase.WARNING
+var elapsed:=0.0
+var side:=0
+var vent_side:=1
+var cycles:=0
+var early_interrupts:=0
+var committed_rails:=0
+var late_interrupts:=0
+var early_heat_rails:=0
+var openings:=0
+var _rail:Resource
+var _committed:Resource
+var _cancelled:Resource
+var _serial:=0
+
+
+func _init()->void:
+	hp=[30,7,7]
+	_new_warning()
+
+
+func _new_warning()->void:
+	phase=Phase.WARNING;elapsed=0.0
+	vent_side=1-side
+	_rail=Rail.new()
+	_rail.attack_id=StringName("foundry_emitter_%d"%cycles)
+	_rail.left=0.0 if side==0 else 300.0
+	_rail.right=420.0 if side==0 else 720.0
+	_rail.escape_x=600.0 if side==0 else 120.0
+	_rail.warning_seconds=WARNING_SECONDS;_rail.active_seconds=RAIL_SECONDS
+	_committed=null
+
+
+func _begin_heat()->void:
+	_cancelled=_rail
+	vent_side=side
+	phase=Phase.HEAT_WARNING;elapsed=0.0
+	# Independent vent discharge threatens the opposite outer flank,
+	# leaving the disabled-emitter vent approach open.
+	_rail=Rail.new();_rail.attack_id=StringName("foundry_heat_%d"%cycles)
+	_rail.left=520.0 if side==0 else 0.0
+	_rail.right=720.0 if side==0 else 200.0
+	_rail.escape_x=120.0 if side==0 else 600.0
+	_rail.warning_seconds=HEAT_WARNING_SECONDS;_rail.active_seconds=HEAT_SECONDS
+
+
+func target_center(part:int)->Vector2:return VENTS[vent_side] if part==0 else EMITTERS[part-1]
+func target_radius(part:int)->float:return 24.0 if part==0 else 20.0
+
+
+func exposed(part:int)->bool:
+	return hp[part]>0 and (phase==Phase.OPEN if part==0 else phase in [Phase.WARNING,Phase.COMMITTED] and part==side+1)
+
+
+func damage_part(target:int,damage:int)->void:
+	var prior:int=hp[target]
+	super.damage_part(target,damage)
+	if target==side+1 and prior>0 and hp[target]==0:
+		if phase==Phase.WARNING:
+			early_interrupts+=1;_begin_heat()
+		elif phase==Phase.COMMITTED:
+			late_interrupts+=1
+
+
+func active_pressure_rail()->Resource:
+	return _committed if phase in [Phase.COMMITTED,Phase.HEAT_PULSE] else null
+
+
+func pressure_rail_serial()->int:return _serial
+
+
+func advance_pattern(delta:float)->void:
+	elapsed+=delta
+	match phase:
+		Phase.WARNING:
+			if hp[side+1]<=0:_begin_heat()
+			elif elapsed+0.000001>=WARNING_SECONDS:
+				phase=Phase.COMMITTED;elapsed=0.0
+				_committed=_rail;_serial+=1;committed_rails+=1
+		Phase.COMMITTED:
+			if elapsed+0.000001>=RAIL_SECONDS:
+				phase=Phase.COOLDOWN;elapsed=0.0
+		Phase.HEAT_WARNING:
+			if elapsed+0.000001>=HEAT_WARNING_SECONDS:
+				phase=Phase.HEAT_PULSE;elapsed=0.0
+				_committed=_rail;_serial+=1;early_heat_rails+=1
+		Phase.HEAT_PULSE:
+			if elapsed+0.000001>=HEAT_SECONDS:
+				phase=Phase.COOLDOWN;elapsed=0.0
+		Phase.COOLDOWN:
+			if elapsed+0.000001>=COOLDOWN_SECONDS:
+				phase=Phase.OPEN;elapsed=0.0;openings+=1
+		Phase.OPEN:
+			if elapsed+0.000001>=WINDOW:
+				cycles+=1;side=1-side;_new_warning()
+	queue_redraw()
+
+
+func proof()->Dictionary:
+	return {"early_interrupts":early_interrupts,"committed_rails":committed_rails,"late_interrupts":late_interrupts,"early_heat_rails":early_heat_rails,"openings":openings,"cycles":cycles,"hp":hp.duplicate()}
+
+
+func seconds_until_vent()->float:
+	match phase:
+		Phase.WARNING:return maxf(0.0,WARNING_SECONDS-elapsed)+RAIL_SECONDS+COOLDOWN_SECONDS
+		Phase.COMMITTED:return maxf(0.0,RAIL_SECONDS-elapsed)+COOLDOWN_SECONDS
+		Phase.HEAT_WARNING:return maxf(0.0,HEAT_WARNING_SECONDS-elapsed)+HEAT_SECONDS+COOLDOWN_SECONDS
+		Phase.HEAT_PULSE:return maxf(0.0,HEAT_SECONDS-elapsed)+COOLDOWN_SECONDS
+		Phase.COOLDOWN:return maxf(0.0,COOLDOWN_SECONDS-elapsed)
+	return 0.0
+
+
+func _draw()->void:
+	var visual:Dictionary=get_node("/root/LocalProfile").profile.settings if is_inside_tree() else {}
+	if phase in [Phase.WARNING,Phase.COMMITTED,Phase.HEAT_WARNING,Phase.HEAT_PULSE]:
+		_rail.draw(self,field_rect.end.y,active_pressure_rail()!=null,visual)
+	draw_colored_polygon(PackedVector2Array([Vector2(145,250),Vector2(575,250),Vector2(590,350),Vector2(535,415),Vector2(185,415),Vector2(130,350)]),Color("735143"))
+	for i in 2:
+		var at:Vector2=EMITTERS[i]
+		draw_rect(Rect2(at-Vector2(24,18),Vector2(48,36)),Color("edb07b") if exposed(i+1) else Color("42332c"))
+		draw_string(ThemeDB.fallback_font,at+Vector2(-60,35),"EMITTER" if hp[i+1]>0 else "OFFLINE",HORIZONTAL_ALIGNMENT_CENTER,120,15)
+	for i in 2:
+		var at:Vector2=VENTS[i]
+		draw_circle(at,24,Color("99f0ce") if i==vent_side and exposed(0) else Color("292729"))
+		if i==vent_side:draw_arc(at,30,0,TAU,32,Color.WHITE,2,true)
+	var label:="VENT OPEN" if exposed(0) else "VENT OPENS %.1fs"%seconds_until_vent()
+	if phase==Phase.WARNING:label+=" · INTERRUPT OR CROSS"
+	elif phase in [Phase.HEAT_WARNING,Phase.HEAT_PULSE]:label+=" · HEAT DISCHARGE"
+	elif phase==Phase.COMMITTED:label+=" · LOCKED RAIL"
+	draw_string(ThemeDB.fallback_font,VENTS[vent_side]+Vector2(-150,70),label,HORIZONTAL_ALIGNMENT_CENTER,300,16)

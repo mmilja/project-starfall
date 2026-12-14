@@ -28,21 +28,71 @@ static func start_orbital(store:Node,normal:Normal,fit:Dictionary,diagnostic_roo
 
 func is_expanded_stage()->bool:return true
 func diagnostic_label()->String:return "Orbital expanded stage"
+func stage_label()->String:return "Expert Orbital · Dual-flank command · Internal stage"
+func stage_route()->String:return Fit.ROUTE
+func stage_source()->CombatEncounter:return StageLibrary.Source
 func stage_receipt()->Dictionary:return _snapshot
+func stage_terminal_path()->String:return StageLibrary.Terminal.resource_path
+func stage_compile(seed:String)->Dictionary:return StageLibrary.compile(seed)
+func stage_verify(manifest:Dictionary)->bool:return StageLibrary.verify(manifest)
+
+
+func stage_install(scene:Node,manifest:Dictionary)->bool:
+	if StageRecovery.validated_profile(manifest)==null or not scene._waves.install_expert_orbital_budget(manifest,scene._manifest_safe_boundary):return false
+	scene._adaptive_pickup=StageRecovery.new(manifest,scene._attempt_seed.loot)
+	return true
+
+
+func bind_control(store:Node,scene:Node,fit:Dictionary)->bool:
+	if not _active or store!=_store or not Normal.isolated(store) or _issued_scene!=0 or not is_instance_valid(scene) or scene.is_inside_tree() or fit!=_entry.fitting or not Fit.verify(store,stage_route(),fit,true):return false
+	_issued_scene=scene.get_instance_id()
+	return true
+
+
+func begin_attempt(store:Node,scene:Node)->Dictionary:
+	if not _active or store!=_store or not Normal.isolated(store) or not is_instance_valid(scene) or scene.get_instance_id()!=_issued_scene:return {}
+	var seed:=_allocator.allocate(Seed.EXPERT) if _diagnostic_seed.is_empty() else _diagnostic_seed
+	_diagnostic_seed={}
+	var old:String=_attempt.get("receipt","")
+	while seed.root==old or _prior_stages.any(func(row):return row.core.receipt==seed.root):seed=_allocator.allocate(Seed.EXPERT)
+	_attempt={"origin":_origin,"route":stage_route(),"entry":_entry,"seed":seed,"receipt":seed.root,"revision":_prior_stages.size()}
+	_attempt.make_read_only();_snapshot={};_banked_receipt=""
+	return _attempt
+
+
+var _prior_stages:Array[Dictionary]=[]
+
+
+## Consume only the exact actually completed live preceding stage
+## issued to this same session and store. A copied result, defeat,
+## Normal witness alone or abandoned stage cannot advance the origin.
+func consume_stage(store:Node,scene:Node,next_route:String)->Dictionary:
+	var current:=Normal.CHAIN.find(stage_route())
+	if current<0 or current+1>=Normal.CHAIN.size() or next_route!=Normal.CHAIN[current+1] or not _active or store!=_store or not Normal.isolated(store) or not is_instance_valid(scene) or scene.get_instance_id()!=_issued_scene or scene._expert_foundation!=self or not scene.expert_diagnostic_completed() or _snapshot.is_empty() or not _snapshot.is_read_only() or _snapshot.core.receipt!=_attempt.receipt or _snapshot.origin!=_origin:return {}
+	if not diagnostic_completed(scene,scene._terminal,scene._core_record_probe_context):return {}
+	var chain:=_prior_stages.duplicate()
+	chain.append(_snapshot);chain.make_read_only()
+	_active=false
+	return {"origin":_origin,"normal_witness":_normal_witness,"stages":chain}
+
 
 
 func diagnostic_completed(scene:Node,terminal:Terminal,context:Dictionary)->bool:
-	if not _active or _attempt.is_empty() or not Normal.isolated(_store) or not is_instance_valid(scene) or scene.get_instance_id()!=_issued_scene or scene._terminal!=terminal or context.get("receipt")!=_attempt.receipt or context.get("revision")!=_attempt.revision or context.get("route")!=Fit.ROUTE or context.get("gear")!=_entry.gear or context.get("field")!="Classic":return false
-	if terminal.scene_file_path!=StageLibrary.Terminal.resource_path or scene.run.primary_tier_cap!=PROSPECTIVE_CAP or scene.run.passive_shield_cap!=3 or scene._cannon.module_id!=_armed_module:return false
+	if not _active or _attempt.is_empty() or not Normal.isolated(_store) or not is_instance_valid(scene) or scene.get_instance_id()!=_issued_scene or scene._terminal!=terminal or context.get("receipt")!=_attempt.receipt or context.get("revision")!=_attempt.revision or context.get("route")!=stage_route() or context.get("gear")!=_entry.gear or context.get("field")!="Classic":return false
+	if terminal.scene_file_path!=stage_terminal_path() or scene.run.primary_tier_cap!=PROSPECTIVE_CAP or scene.run.passive_shield_cap!=3 or scene._cannon.module_id!=_armed_module:return false
 	var budget=scene._waves.budget
 	var manifest:Dictionary=scene.expert_stage_manifest()
-	if budget==null or not budget.ended or budget.failed or budget.resolved_q!=manifest.get("total_q") or scene._waves.wave_index!=manifest.encounter.waves.size() or manifest.get("seed")!="%016x"%_attempt.seed.enemy or not StageLibrary.verify(manifest):return false
+	if budget==null or not budget.ended or budget.failed or budget.resolved_q!=manifest.get("total_q") or scene._waves.wave_index!=manifest.encounter.waves.size() or manifest.get("seed")!="%016x"%_attempt.seed.enemy or not stage_verify(manifest):return false
 	var outcome:=CoreOutcome.capture(terminal,context,{})
 	if outcome.is_empty() or not terminal.has_method("proof"):return false
 	var proof:Dictionary=terminal.proof()
-	if proof.openings<1 or proof.early_volleys+proof.committed_volleys<1:return false
+	if not stage_boss_proof(proof):return false
 	proof.hp.make_read_only();proof.make_read_only()
 	if _snapshot.is_empty():
 		_snapshot={"version":VERSION,"origin":_origin,"normal_witness":_normal_witness,"seed":_attempt.seed,"entry":_entry.recovery,"fit":_entry.fitting,"core":outcome,"boss":proof,"resolved_q":budget.resolved_q,"public_eligible":false}
 		_snapshot.make_read_only()
 	return true
+
+
+func stage_boss_proof(proof:Dictionary)->bool:
+	return proof.openings>=1 and proof.early_volleys+proof.committed_volleys>=1

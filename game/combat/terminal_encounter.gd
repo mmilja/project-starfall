@@ -33,6 +33,15 @@ func advance_pattern(_delta: float) -> void:
 	pass
 
 
+## Only explicit terminal pressure candidates expose a real active rail.
+func active_pressure_rail()->Resource:
+	return null
+
+
+func pressure_rail_serial()->int:
+	return 0
+
+
 func target_center(_part: int) -> Vector2:
 	return Vector2.ZERO
 
