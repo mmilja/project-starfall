@@ -28,16 +28,20 @@ var compare_selectors := {}
 
 
 const CoreCampaign := preload("res://profile/campaign_route_contract.gd")
+const NormalCampaign := preload("res://profile/normal_campaign_session.gd")
+var _normal_campaign: NormalCampaign
+var _normal_compare_return := false
 var _core_compare_store: Node
 var _core_compare_route := ""
 var _core_compare_id := ""
 
 
-func configure_core_recovery_comparison(store: Node, route: String, id: String) -> void:
-	if not is_inside_tree() and store != null and not store.is_inside_tree() and store.save_path.begins_with("user://c16-probe/") and id in store.profile.owned_modules and id in Modules.RECOVERIES and route in CoreCampaign.CHAIN:
+func configure_core_recovery_comparison(store: Node, route: String, id: String, session: NormalCampaign = null) -> void:
+	if not is_inside_tree() and store != null and not store.is_inside_tree() and store.save_path.begins_with("user://c16-probe/") and id in store.profile.owned_modules and id in Modules.RECOVERIES and route in CoreCampaign.CHAIN and (session == null or session.has_banked_attempt(store, route)):
 		_core_compare_store = store
 		_core_compare_route = route
 		_core_compare_id = id
+		_normal_campaign = session
 
 
 func _show_core_recovery_comparison() -> void:
@@ -55,8 +59,31 @@ func _show_core_recovery_comparison() -> void:
 		child.hide()
 	$Content/Back.show()
 	$Content/Back.text = "Back to sector briefing"
-	$Content/Back.pressed.connect(func(): CoreCampaign.open_briefing(get_tree(), _core_compare_store, _core_compare_route))
+	$Content/Back.pressed.connect(_return_core_compare)
+	if _normal_campaign != null:
+		var next := _normal_campaign.next_route(_core_compare_store)
+		if not next.is_empty():
+			var onward := Button.new()
+			onward.name = "ContinueNormalCampaign"
+			onward.text = "Continue to " + _core_compare_store.catalog.sectors[next].display_name + " briefing"
+			$Content.add_child(onward)
+			onward.pressed.connect(func():
+				if _normal_campaign.continue_to(_core_compare_store, next):
+					_normal_compare_return = true
+					CoreCampaign.open_briefing(get_tree(), _core_compare_store, next, _normal_campaign))
 	$Content/Back.grab_focus()
+
+
+func _return_core_compare() -> void:
+	if _normal_campaign != null and not _normal_campaign.revisit_after_bank(_core_compare_store, _core_compare_route):
+		return
+	_normal_compare_return = true
+	CoreCampaign.open_briefing(get_tree(), _core_compare_store, _core_compare_route, _normal_campaign)
+
+
+func _exit_tree() -> void:
+	if _normal_campaign != null and not _normal_compare_return:
+		_normal_campaign.abandon()
 
 
 func _ready() -> void:
@@ -186,7 +213,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("drill_pause"):
 		get_viewport().set_input_as_handled()
 		if _core_compare_store != null:
-			CoreCampaign.open_briefing(get_tree(), _core_compare_store, _core_compare_route)
+			_return_core_compare()
 			return
 		get_tree().change_scene_to_file(get_node("/root/LaunchContext").hangar_back)
 

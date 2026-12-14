@@ -435,6 +435,10 @@ func configure_utility_comparison(module: String, path: String, primary := "", s
 
 
 const CoreCampaign := preload("res://profile/campaign_route_contract.gd")
+const NormalCampaign := preload("res://profile/normal_campaign_session.gd")
+var _normal_campaign: NormalCampaign
+var _normal_attempt := {}
+var _normal_transition := false
 var _core_campaign_handoff := false
 var _core_campaign_target := ""
 var _core_campaign_opportunity := {}
@@ -443,14 +447,35 @@ var _core_campaign_first_clear := false
 var _core_compare_button: Button
 
 
-func configure_core_campaign_sortie(store: Node, target: String, opportunities: Dictionary) -> void:
+func configure_core_campaign_sortie(store: Node, target: String, opportunities: Dictionary, session: NormalCampaign = null) -> bool:
 	configure_core_record_probe(store)
 	if _core_record_probe_store != store or store == null or sector_id not in CoreCampaign.CHAIN:
-		return
+		return false
+	if session != null:
+		if field_rect != CombatField.CLASSIC or encounter != store.catalog.sectors[sector_id].encounter or not _launch_snapshot.is_empty() or not _trial_snapshot.is_empty() or not session.bind_sortie(store, sector_id, self):
+			return false
+		_normal_campaign = session
+		core_control_hud_fixture = true
 	_core_campaign_handoff = true
 	if opportunities.has(target) and target not in store.profile.owned_modules:
 		_core_campaign_target = target
 		_core_campaign_opportunity = opportunities[target]
+	return true
+
+
+func normal_campaign_attempt() -> Dictionary:
+	return _normal_attempt
+
+
+func leave_normal_campaign() -> bool:
+	if _normal_campaign == null:
+		return false
+	if %SaveRetry.visible:
+		return true
+	_normal_campaign.abandon()
+	_normal_transition = true
+	CoreCampaign.open_normal_title(get_tree(), _core_record_probe_store)
+	return true
 
 
 ## Only an injected off-tree persistence probe, never the default profile.
@@ -654,6 +679,8 @@ func _ready() -> void:
 	_threats.dive_contact_source.connect(func(serial: int, fraction: float):
 		run.queue_core_contact(RunState.ContactSource.DIVE, serial, StringName("dive:%d" % serial), &"Enemy contact", fraction))
 	%DefeatReturnButton.pressed.connect(func() -> void:
+		if leave_normal_campaign():
+			return
 		if _core_campaign_handoff:
 			CoreCampaign.open_briefing(get_tree(), _core_record_probe_store, sector_id)
 			return
@@ -664,11 +691,19 @@ func _ready() -> void:
 			context.sector_id = sector_id
 			context.open_hangar(context.SELECTOR))
 	%SectorSelect.pressed.connect(func() -> void:
+		if leave_normal_campaign():
+			return
 		if _core_campaign_handoff:
 			CoreCampaign.open_briefing(get_tree(), _core_record_probe_store, sector_id)
 			return
 		get_tree().change_scene_to_file("res://ui/trial_select.tscn" if not _trial_snapshot.is_empty() and _trial_snapshot.id in Trials.PUBLIC_IDS else "res://ui/sector_select.tscn"))
 	%NextSector.pressed.connect(func() -> void:
+		if _normal_campaign != null:
+			var next := _normal_campaign.next_route(_core_record_probe_store)
+			if _victory_saved and _normal_campaign.continue_to(_core_record_probe_store, next):
+				_normal_transition = true
+				CoreCampaign.open_briefing(get_tree(), _core_record_probe_store, next, _normal_campaign)
+			return
 		if _core_campaign_handoff:
 			CoreCampaign.open_briefing(get_tree(), _core_record_probe_store, CoreCampaign.next_original(sector_id))
 			return
@@ -726,6 +761,8 @@ func _frame_field() -> void:
 
 
 func _exit_tree() -> void:
+	if _normal_campaign != null and not _normal_transition:
+		_normal_campaign.abandon()
 	if _core_bindings != null:
 		_core_bindings.release()
 	if _old_canvas_size != Vector2i.ZERO:
@@ -742,7 +779,7 @@ func internal_attempt_seed() -> Dictionary:
 
 
 func reproduce_internal_attempt(record: Dictionary) -> bool:
-	if _attempt_seed.is_empty() or %SaveRetry.visible or (core_manifest_adaptive_fixture and _core_record_probe_store != null):
+	if _normal_campaign != null or _attempt_seed.is_empty() or %SaveRetry.visible or (core_manifest_adaptive_fixture and _core_record_probe_store != null):
 		return false
 	if record.get("launch") != _attempt_fittings:
 		return false
@@ -762,6 +799,15 @@ func is_core_cohesive_pilot() -> bool:
 func _restart_attempt(reproduced: Dictionary) -> void:
 	if %SaveRetry.visible:
 		return
+	if _normal_campaign != null:
+		if not reproduced.is_empty():
+			return
+		_normal_attempt = _normal_campaign.begin_attempt(_core_record_probe_store, sector_id, self)
+		if _normal_attempt.is_empty():
+			set_physics_process(false)
+			_ship.set_physics_process(false)
+			_ship.set_process_input(false)
+			return
 	%NextSector.hide()
 	if is_instance_valid(_core_compare_button):
 		_core_compare_button.hide()
@@ -838,8 +884,8 @@ func _restart_attempt(reproduced: Dictionary) -> void:
 		if fixture_results and _launch_snapshot.is_empty() and _trial_snapshot.is_empty():
 			gear = _internal_comparison_gear(gear)
 	if _core_campaign_handoff:
-		gear = _core_record_probe_store.resolved_equipment(_core_record_probe_store.profile)
-		_core_campaign_owned = _core_record_probe_store.profile.owned_modules.duplicate()
+		gear = _core_record_probe_store.resolved_equipment(_core_record_probe_store.profile) if _normal_attempt.is_empty() else _normal_attempt.entry.gear.duplicate()
+		_core_campaign_owned = _core_record_probe_store.profile.owned_modules.duplicate() if _normal_attempt.is_empty() else _normal_attempt.entry.owned.duplicate()
 		_core_campaign_first_clear = not CoreCampaign.banked(_core_record_probe_store.profile, sector_id)
 	var cohesive := is_core_cohesive_pilot()
 	if cohesive and _attempt_fittings.is_empty():
@@ -860,6 +906,9 @@ func _restart_attempt(reproduced: Dictionary) -> void:
 	_visual_gear = gear
 	_launch_style = _launch_snapshot.style if not _launch_snapshot.is_empty() else store.profile.equipped_style
 	_launch_choices = _launch_snapshot.choices.duplicate(true) if not _launch_snapshot.is_empty() else store.available_appearance(store.profile, _launch_style, store.profile.appearance_choices)
+	if not _normal_attempt.is_empty():
+		_launch_style = _normal_attempt.entry.style
+		_launch_choices = _normal_attempt.entry.choices.duplicate(true)
 	if not _attempt_fittings.is_empty():
 		_launch_style = _attempt_fittings.style
 		_launch_choices = _attempt_fittings.choices.duplicate(true)
@@ -884,11 +933,16 @@ func _restart_attempt(reproduced: Dictionary) -> void:
 	run.primary_tier_cap = _cannon.DeepProfiles.MAX_TIER if _cannon.deep_profile_enabled or (cohesive and _threadbeam_profile_enabled) else RunState.MAX_PRIMARY_TIER
 	_secondary = gear.secondary
 	run.missile_capacity = 1 if _secondary in ["rail_capacitor", "warden_missile_rack", "interceptor_pod", "sweep_disc"] else RunState.MAX_MISSILE_CHARGES
+	if not _normal_attempt.is_empty():
+		run.missile_capacity = _normal_attempt.entry.recovery.secondary_stock
 	_finale.reset(finale_floor_enabled)
 	# Core calibration is authored for Classic. Keep a Wide fixture's field
 	# and its Legacy rules rather than stretching the new hazard assumptions.
 	var core := fixture_results and field_rect == CombatField.CLASSIC and (_core_thread_probe or (core_survival_fixture and _trial_snapshot.is_empty() and _launch_snapshot.is_empty()))
-	run.configure_rules(RunState.Rules.CORE_V1 if core else RunState.Rules.LEGACY, core_terminal_tie, 3 if _core_thread_probe else core_passive_shield_cap, core_contact_grace)
+	var shield_cap: int = 3 if _core_thread_probe else core_passive_shield_cap
+	if not _normal_attempt.is_empty():
+		shield_cap = _normal_attempt.entry.recovery.shield_cap
+	run.configure_rules(RunState.Rules.CORE_V1 if core else RunState.Rules.LEGACY, core_terminal_tie, shield_cap, core_contact_grace)
 	_lives_label.visible = not core
 	var utility_enabled := _utility.configure(_utility_comparison_module if core and not _core_campaign_handoff and not cohesive and gear.utility == _utility_comparison_module else "", _utility_comparison_path)
 	_range.utility_pickup_candidate = _utility if utility_enabled else null
@@ -911,6 +965,9 @@ func _restart_attempt(reproduced: Dictionary) -> void:
 	if _core_bindings != null and (core_attempt_seed_fixture or cohesive):
 		_retry_button.text = "New variation"
 		_retry_button.tooltip_text = "Fresh layout and loot draws; the fixed gates stay." if cohesive else "New loot roll. The authored waves stay the same."
+	if _normal_campaign != null:
+		_retry_button.text = "New attempt"
+		_retry_button.tooltip_text = "Fresh attempt and loot seed; current qualification route uses authored waves."
 	var adaptive := core and core_adaptive_pickup_fixture and sector_id == &"orbital_defense" and encounter == SectorCatalog.ORBITAL.encounter and field_rect == CombatField.CLASSIC and run.primary_tier_cap == 10 and AdaptivePickupPilot.supports(encounter)
 	if (adaptive and core_attempt_seed_fixture) or varied:
 		if _attempt_fittings.is_empty():
@@ -926,6 +983,10 @@ func _restart_attempt(reproduced: Dictionary) -> void:
 		_attempt_seed.make_read_only()
 	else:
 		_attempt_seed = {}
+	if not _normal_attempt.is_empty():
+		_attempt_seed = _normal_attempt.seed.duplicate()
+		_attempt_seed["launch"] = _normal_attempt.entry
+		_attempt_seed.make_read_only()
 	_adaptive_pickup = AdaptivePickupPilot.new(_attempt_seed.get("loot", AdaptivePickupPilot.FIXED_SEED)) if adaptive else null
 	if _manifest_tactics != null:
 		_manifest_tactics.finish(false)
@@ -950,7 +1011,15 @@ func _restart_attempt(reproduced: Dictionary) -> void:
 		_core_record_probe_context = {"receipt": Crypto.new().generate_random_bytes(16).hex_encode(),
 			"revision": _core_record_probe_store.core_revision(), "route": sector_id, "field": field_name(),
 			"gear": _visual_gear}
-	run.reset()
+		if not _normal_attempt.is_empty():
+			_core_record_probe_context.receipt = _normal_attempt.receipt
+			_core_record_probe_context.revision = _normal_attempt.revision
+	if _normal_attempt.is_empty():
+		run.reset()
+	else:
+		var recovery: Dictionary = _normal_attempt.entry.recovery
+		run.reset(recovery.entry_tier)
+		assert(run.primary_tier == recovery.entry_tier and run.passive_shields == recovery.shield_start and run.passive_shield_cap == recovery.shield_cap and run.missile_charges == recovery.secondary_stock, "N04 entry reset must match the frozen candidate profile")
 	if varied:
 		_manifest_tactics = ColonyTactics.new(run, selected.receipts, gear)
 	if _shield.trial_rule == Trials.NONE:
@@ -1499,10 +1568,10 @@ func _show_core_record_probe_result() -> void:
 			var rule: Dictionary = Objectives.BY_ROUTE.get(sector_id, {})
 			if rule.get("id") == proof:
 				goal = {"id": proof, "version": rule.version}
-		_core_record_probe_snapshot = CoreOutcome.capture(_terminal, _core_record_probe_context, goal, _manifest_score)
+		_core_record_probe_snapshot = CoreOutcome.capture(_terminal, _core_record_probe_context, goal, _manifest_score) if _normal_campaign == null else _normal_campaign.capture_terminal(self, _terminal, _core_record_probe_context, goal, _manifest_score)
 	var saved := ERR_INVALID_DATA
 	if not _core_record_probe_snapshot.is_empty():
-		saved = _core_record_probe_store.bank_core_outcome(_core_record_probe_snapshot)
+		saved = _core_record_probe_store.bank_core_outcome(_core_record_probe_snapshot, _normal_campaign)
 	_victory_saved = saved == OK
 	%ResultTitle.text = "Core fixture victory"
 	_final_score.text = _manifest_grade() + " · " + ("Probe snapshot saved" if _victory_saved else "Pending · " + error_string(saved))
@@ -1529,8 +1598,8 @@ func _finish_core_campaign_handoff() -> void:
 				_final_score.text += "\n%s · %s" % [id.capitalize(), "already owned" if id in _core_campaign_owned else ("recovered" if _victory_saved else "pending")]
 		if not _victory_saved and not _core_campaign_target.is_empty():
 			_final_score.text = _final_score.text.replace(" · recovered", " · pending")
-	var next := CoreCampaign.next_original(sector_id)
-	var can_continue := _victory_saved and not next.is_empty() and CoreCampaign.available(_core_record_probe_store, next)
+	var next := CoreCampaign.next_original(sector_id) if _normal_campaign == null else _normal_campaign.next_route(_core_record_probe_store)
+	var can_continue := _victory_saved and not next.is_empty() and (_normal_campaign != null or CoreCampaign.available(_core_record_probe_store, next))
 	%NextSector.visible = can_continue
 	if can_continue:
 		%NextSector.text = ("Continue to " if _core_campaign_first_clear else "Open briefing: ") + _core_record_probe_store.catalog.sectors[next].display_name
@@ -1548,7 +1617,12 @@ func _open_core_compare() -> void:
 	if id.is_empty():
 		id = _core_record_probe_snapshot.rewards[0]
 	var hangar := (load("res://profile/hangar.tscn") as PackedScene).instantiate()
-	hangar.configure_core_recovery_comparison(_core_record_probe_store, sector_id, id)
+	if _normal_campaign != null:
+		if not _normal_campaign.has_banked_attempt(_core_record_probe_store, sector_id):
+			hangar.free()
+			return
+		_normal_transition = true
+	hangar.configure_core_recovery_comparison(_core_record_probe_store, sector_id, id, _normal_campaign)
 	get_tree().change_scene_to_node(hangar)
 
 

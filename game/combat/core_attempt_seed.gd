@@ -4,6 +4,7 @@ extends RefCounted
 const VERSION := 1
 const DIRECTOR := &"orbital_fixed_v1"
 const COLONY := &"colony_qualification_v1"
+const NORMAL := &"normal_campaign_contract_v1"
 var _last_root := ""
 
 func allocate(director := DIRECTOR) -> Dictionary:
@@ -14,7 +15,7 @@ func allocate(director := DIRECTOR) -> Dictionary:
 	return derive(root, director)
 
 static func derive(root: String, director := DIRECTOR) -> Dictionary:
-	if root.length() != 32 or director not in [DIRECTOR, COLONY]:
+	if root.length() != 32 or director not in [DIRECTOR, COLONY, NORMAL]:
 		return {}
 	for digit in root:
 		if not digit in "0123456789abcdef":

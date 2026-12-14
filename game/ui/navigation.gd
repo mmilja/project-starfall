@@ -31,16 +31,45 @@ var display_effective: Label
 
 
 const CoreCampaign := preload("res://profile/campaign_route_contract.gd")
+const NormalCampaign := preload("res://profile/normal_campaign_session.gd")
+var _normal_title_store: Node
+var _normal_campaign: NormalCampaign
 var _core_campaign_store: Node
 var _core_campaign_route := ""
 var _core_campaign_target := ""
 
 
 ## Explicit off-tree fixture injection; no title navigation enables this.
-func configure_core_campaign_probe(store: Node, route: String) -> void:
-	if not is_inside_tree() and selector and store != null and not store.is_inside_tree() and store.save_path.begins_with("user://c16-probe/") and route in CoreCampaign.CHAIN:
+func configure_core_campaign_probe(store: Node, route: String, session: NormalCampaign = null) -> void:
+	if not is_inside_tree() and selector and NormalCampaign.isolated(store) and route in CoreCampaign.CHAIN and (session == null or session.can_brief(store, route)):
 		_core_campaign_store = store
 		_core_campaign_route = route
+		_normal_campaign = session
+
+
+func configure_normal_campaign_title(store: Node) -> void:
+	if not is_inside_tree() and not selector and not trial_selector and not combat and NormalCampaign.isolated(store):
+		_normal_title_store = store
+
+
+func _normal_title() -> void:
+	_clear()
+	_heading("Normal campaign · internal qualification")
+	var store := _normal_title_store
+	var start := _button("Start Normal campaign", func():
+		var session := NormalCampaign.from_title(store, NormalCampaign.CHAIN[0], true)
+		if session != null:
+			CoreCampaign.open_briefing(get_tree(), store, NormalCampaign.CHAIN[0], session))
+	for route: String in NormalCampaign.CHAIN:
+		var entry: Dictionary = store.catalog.sectors[route]
+		var standalone := _button("Standalone " + entry.display_name, func():
+			var session := NormalCampaign.from_title(store, route, false)
+			if session != null:
+				CoreCampaign.open_briefing(get_tree(), store, route, session))
+		standalone.disabled = not NormalCampaign.unlocked(store, route)
+	_button("Back to public title", _go.bind(context.TITLE))
+	get_node("/root/Access").require_fresh_confirm()
+	start.grab_focus()
 
 
 func _ready() -> void:
@@ -134,6 +163,12 @@ func _resume() -> void:
 
 func _go(path: String) -> void:
 	get_tree().paused = false
+	if _normal_campaign != null:
+		_normal_campaign.abandon()
+		CoreCampaign.open_normal_title(get_tree(), _core_campaign_store)
+		return
+	if combat and get_parent().has_method("leave_normal_campaign") and get_parent().leave_normal_campaign():
+		return
 	get_tree().change_scene_to_file(path)
 
 
@@ -258,17 +293,19 @@ func _core_campaign_briefing() -> void:
 	var store := _core_campaign_store
 	var route := _core_campaign_route
 	var entry: Dictionary = store.catalog.sectors[route]
-	var available := CoreCampaign.available(store, route)
+	var available := CoreCampaign.available(store, route) if _normal_campaign == null else _normal_campaign.can_brief(store, route)
 	_heading(entry.display_name + " · Core campaign fixture")
 	message.text = entry.briefing + "\n" + ("Available" if available else "Locked")
+	if _normal_campaign != null:
+		message.text += "\n" + ("Normal campaign · contiguous origin" if _normal_campaign.origin().kind == "campaign" else "Standalone · cannot unlock new sectors")
 	message.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	options.add_child(message)
 	if route == "dead_colony" and "engine_accelerator" in store.profile.owned_modules:
 		message.text += "\nOptional Engine Accelerator: more steering speed, still use the rail gap."
-	if route == "dead_colony" and CoreCampaign.available(store, store.catalog.BELT.id):
+	if _normal_campaign == null and route == "dead_colony" and CoreCampaign.available(store, store.catalog.BELT.id):
 		message.text += "\nDerelict Belt available in Legacy; no clear required here."
 	for id in store.catalog.sectors:
-		if store.catalog.is_remix(id) and store.catalog.sectors[id].prerequisites == [route] and CoreCampaign.available(store, id):
+		if _normal_campaign == null and store.catalog.is_remix(id) and store.catalog.sectors[id].prerequisites == [route] and CoreCampaign.available(store, id):
 			message.text += "\nOriginal clear enables the optional Legacy Remix in this comparison."
 	var targets := CoreCampaign.opportunities(entry)
 	var choices := OptionButton.new()
@@ -289,11 +326,17 @@ func _core_campaign_briefing() -> void:
 		detail.text = targets.get(_core_campaign_target, {}).get("condition", "") + "\nOptional; not a guaranteed recovery."
 	)
 	var launch := _button("Launch Core fixture", func():
+		if _normal_campaign != null and not _normal_campaign.can_brief(store, route):
+			return
+		if _normal_campaign == null and not CoreCampaign.available(store, route):
+			return
 		var fixture := (load(CoreCampaign.BASE_SORTIE) as PackedScene).instantiate()
 		fixture.sector_id = route
 		fixture.encounter = entry.encounter
 		fixture.internal_route_label = entry.display_name + " · Core campaign fixture"
-		fixture.configure_core_campaign_sortie(store, _core_campaign_target, targets)
+		if not fixture.configure_core_campaign_sortie(store, _core_campaign_target, targets, _normal_campaign):
+			fixture.free()
+			return
 		get_tree().change_scene_to_node(fixture))
 	launch.disabled = not available
 	var back := _button("Back to title", _go.bind(context.TITLE))
@@ -421,6 +464,9 @@ func _practice_briefing(focus_settings: bool) -> void:
 func _menu(focus_settings := false) -> void:
 	_clear()
 	settings_open = false
+	if _normal_title_store != null:
+		_normal_title()
+		return
 	if internal_practice_briefing:
 		_practice_briefing(focus_settings)
 		return
@@ -857,6 +903,8 @@ func _input(event: InputEvent) -> void:
 
 
 func _exit_tree() -> void:
+	if _normal_campaign != null and _normal_campaign.can_brief(_core_campaign_store, _core_campaign_route):
+		_normal_campaign.abandon()
 	if combat and panel.visible:
 		get_tree().paused = false
 	if not message.is_inside_tree():

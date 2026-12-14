@@ -143,7 +143,7 @@ func settle_core_contacts(core_destroyed := false) -> void:
 	_core_contacts.clear()
 
 
-func reset() -> void:
+func reset(core_entry_tier := CORE_ENTRY_TIER) -> void:
 	lives_lost = 0
 	lives = 0 if uses_core_rules() else STARTING_LIVES
 	_core_alive = true
@@ -155,7 +155,7 @@ func reset() -> void:
 	_accepted_sources.clear()
 	elapsed_time = 0.0
 	invulnerability_remaining = 0.0
-	primary_tier = mini(CORE_ENTRY_TIER, primary_tier_cap) if uses_core_rules() else 1
+	primary_tier = clampi(core_entry_tier, 1, primary_tier_cap) if uses_core_rules() else 1
 	protected_floor = 1
 	_queued_floor = 1
 	_floor_credits.clear()
