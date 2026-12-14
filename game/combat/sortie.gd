@@ -244,6 +244,12 @@ const AdaptivePickupPilot := preload("res://combat/orbital_recovery_pilot.gd")
 var _adaptive_pickup: AdaptivePickupPilot
 @export var core_survival_fixture := false
 @export var core_adaptive_pickup_fixture := false
+@export var core_attempt_seed_fixture := false
+const AttemptSeed := preload("res://combat/core_attempt_seed.gd")
+var _attempt_allocator := AttemptSeed.new()
+var _attempt_seed: Dictionary = {}
+var _attempt_fittings: Dictionary = {}
+
 @export var core_terminal_tie := RunState.TerminalTie.FATAL_CONTACT
 @export_range(0, 3) var core_passive_shield_cap := 0
 @export_range(0.35, 0.85, 0.05) var core_contact_grace := RunState.CORE_GRACE_SECONDS
@@ -535,6 +541,28 @@ func _exit_tree() -> void:
 
 
 func retry() -> void:
+	_restart_attempt({})
+
+
+func internal_attempt_seed() -> Dictionary:
+	return {} if _attempt_seed.is_empty() else _attempt_seed
+
+
+func reproduce_internal_attempt(record: Dictionary) -> bool:
+	if _attempt_seed.is_empty() or %SaveRetry.visible:
+		return false
+	if record.get("launch") != _attempt_fittings:
+		return false
+	var seed_fields := record.duplicate()
+	seed_fields.erase("launch")
+	var reproduced := AttemptSeed.reproduce(seed_fields)
+	if reproduced.is_empty():
+		return false
+	_restart_attempt(reproduced)
+	return true
+
+
+func _restart_attempt(reproduced: Dictionary) -> void:
 	if %SaveRetry.visible:
 		return
 	%NextSector.hide()
@@ -596,11 +624,18 @@ func retry() -> void:
 	_ship.set_process_input(true)
 	_previous_ship_position = to_local(_ship.global_position)
 	var store := get_node("/root/LocalProfile")
-	var gear: Dictionary = _launch_snapshot.gear.duplicate(true) if not _launch_snapshot.is_empty() else store.resolved_equipment(store.profile)
+	var gear: Dictionary
+	if not _attempt_fittings.is_empty():
+		gear = _attempt_fittings.gear.duplicate(true)
+	else:
+		gear = _launch_snapshot.gear.duplicate(true) if not _launch_snapshot.is_empty() else store.resolved_equipment(store.profile)
 	gear.make_read_only()
 	_visual_gear = gear
 	_launch_style = _launch_snapshot.style if not _launch_snapshot.is_empty() else store.profile.equipped_style
 	_launch_choices = _launch_snapshot.choices.duplicate(true) if not _launch_snapshot.is_empty() else store.available_appearance(store.profile, _launch_style, store.profile.appearance_choices)
+	if not _attempt_fittings.is_empty():
+		_launch_style = _attempt_fittings.style
+		_launch_choices = _attempt_fittings.choices.duplicate(true)
 	_fittings.clear_cues()
 	_ship.movement_multiplier = ACCELERATOR_MULTIPLIER if gear.utility == "engine_accelerator" else 1.0
 	_shield.trial_rule = _trial_snapshot.get("rule", Trials.CURRENT)
@@ -615,7 +650,21 @@ func retry() -> void:
 	run.configure_rules(RunState.Rules.CORE_V1 if core else RunState.Rules.LEGACY, core_terminal_tie, core_passive_shield_cap, core_contact_grace)
 	_lives_label.visible = not core
 	var adaptive := core and core_adaptive_pickup_fixture and sector_id == &"orbital_defense" and encounter == SectorCatalog.ORBITAL.encounter and field_rect == CombatField.CLASSIC and run.primary_tier_cap == 10 and AdaptivePickupPilot.supports(encounter)
-	_adaptive_pickup = AdaptivePickupPilot.new() if adaptive else null
+	if adaptive and core_attempt_seed_fixture:
+		if _attempt_fittings.is_empty():
+			# The exact authored route, Classic field and CoreV1 rules are fixed by
+			# the fixture guards above. Preserve the editable profile choices too.
+			_attempt_fittings = {"route": sector_id, "mode": &"fixed_orbital_pilot", "rules": RunState.Rules.CORE_V1,
+				"field": field_rect, "tie": core_terminal_tie, "shield_cap": core_passive_shield_cap,
+				"grace": core_contact_grace, "gear": gear, "style": _launch_style, "choices": _launch_choices.duplicate(true)}
+			_attempt_fittings.choices.make_read_only()
+			_attempt_fittings.make_read_only()
+		_attempt_seed = (reproduced if not reproduced.is_empty() else _attempt_allocator.allocate()).duplicate()
+		_attempt_seed["launch"] = _attempt_fittings
+		_attempt_seed.make_read_only()
+	else:
+		_attempt_seed = {}
+	_adaptive_pickup = AdaptivePickupPilot.new(_attempt_seed.get("loot", AdaptivePickupPilot.FIXED_SEED)) if adaptive else null
 	_range.suppress_authored_weapon_pickups = adaptive
 	run.reset()
 	if _shield.trial_rule == Trials.NONE:
