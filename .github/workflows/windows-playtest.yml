@@ -63,6 +63,7 @@ on:
       - 'tools/c06_core_profiles_smoke.gd'
       - 'tools/c07_flare_profile_smoke.gd'
       - 'tools/c08_warden_profile_smoke.gd'
+      - 'tools/c09_threadbeam_profile_smoke.gd'
       - 'tools/ambush_smoke.gd'
       - 'tools/l01_objective_smoke.gd'
       - 'tools/l02_handoff_smoke.gd'
@@ -425,6 +426,16 @@ jobs:
           $code = $LASTEXITCODE
           $log | Write-Output
           if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^C08 Warden profiles verified')) { throw "C08 Warden profile and centered balance hold checks failed" }
+
+      - name: Verify C09 internal Threadbeam precision and eligible mines on Windows
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'c09-profile'
+          $pilot = (Resolve-Path tools/c09_threadbeam_profile_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^C09 Threadbeam verified:')) { throw "C09 Threadbeam precision and eligible mines checks failed" }
 
       - name: Compare live Orbital protected-tier pilot and capture warning
         shell: pwsh
