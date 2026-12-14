@@ -10,6 +10,7 @@ const STEER_RIGHT := &"steer_right"
 @export var flight_profile: FlightPath.Profile = FlightPath.Profile.SHALLOW
 
 var movement_multiplier := 1.0
+var straight_movement_modifier := Callable()
 var used_keyboard := false
 var used_mouse := false
 
@@ -83,7 +84,10 @@ func _physics_process(delta: float) -> void:
 		var direction := Input.get_axis(STEER_LEFT, STEER_RIGHT)
 		target = _distance if direction == 0.0 else direction * _flight_path.half_length
 
-	var next_distance := move_toward(_distance, target, _speed * movement_multiplier * delta)
+	var multiplier := movement_multiplier
+	if flight_profile == FlightPath.Profile.FLAT and straight_movement_modifier.is_valid():
+		multiplier = straight_movement_modifier.call()
+	var next_distance := move_toward(_distance, target, _speed * multiplier * delta)
 	if keyboard_active:
 		_mouse_target = next_distance
 	if next_distance != _distance:

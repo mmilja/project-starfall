@@ -8,6 +8,7 @@ const ProjectileStream := preload("res://shared/projectile_stream.gd")
 
 const RunState = preload("res://combat/run_state.gd")
 const Vanguard = preload("res://prototype/vanguard.gd")
+const Utility := preload("res://combat/utility_progression.gd")
 const WaveDirector = preload("res://combat/wave_director.gd")
 const Enemy = preload("res://combat/encounters/enemy_definition.gd")
 
@@ -37,6 +38,7 @@ var _run: RunState
 var _director: WaveDirector
 var _pickups: Array[FallingPickup] = []
 var suppress_authored_weapon_pickups := false
+var utility_pickup_candidate: Utility
 
 
 func _init(run: RunState, director: WaveDirector) -> void:
@@ -147,12 +149,14 @@ func hit_target(from: Vector2, to: Vector2, damage: int, terminal = null, primar
 
 
 func advance_pickups(delta: float, bounds: Rect2, ship_from: Vector2, ship_to: Vector2) -> void:
-	var collect_radius := Vanguard.CONTACT_RADIUS + PICKUP_RADIUS
+	var stock_radius := Vanguard.CONTACT_RADIUS + PICKUP_RADIUS
 	for index in range(_pickups.size() - 1, -1, -1):
 		var pickup := _pickups[index]
 		var next_position := pickup.position + Vector2.DOWN * (PICKUP_SPEED * delta)
 		var closest := Geometry2D.get_closest_point_to_segment(Vector2.ZERO,
 				pickup.position - ship_from, next_position - ship_to)
+		var bonus := utility_pickup_candidate.reach_bonus(pickup.kind) if _run.uses_core_rules() and utility_pickup_candidate != null and bounds.has_point(pickup.position) else 0.0
+		var collect_radius := stock_radius + bonus
 		var collected := closest.length_squared() <= collect_radius * collect_radius and _run.collect_pickup(pickup.kind)
 		if collected or not bounds.has_point(next_position):
 			_pickups.remove_at(index)
@@ -244,6 +248,12 @@ func draw(canvas: Node2D, visual: Dictionary = {}) -> void:
 		var color: Color = PICKUP_COLORS[pickup.kind]
 		canvas.draw_circle(pickup.position, PICKUP_RADIUS, Color("223141"), true, -1.0, true)
 		canvas.draw_circle(pickup.position, PICKUP_RADIUS, color, false, 2.0, true)
+		if _run.uses_core_rules() and utility_pickup_candidate != null:
+			var bonus := utility_pickup_candidate.reach_bonus(pickup.kind)
+			if bonus > 0.0:
+				canvas.draw_arc(pickup.position, PICKUP_RADIUS + bonus, 0.0, TAU, 28,
+					Color.WHITE if visual.get("High contrast", false) else Color(color, 0.5), 1.0, true)
+
 		canvas.draw_string(ThemeDB.fallback_font, pickup.position + Vector2(-12, 6),
 				PICKUP_MARKS[pickup.kind], HORIZONTAL_ALIGNMENT_CENTER, 24, 17, color)
 
