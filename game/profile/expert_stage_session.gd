@@ -68,7 +68,7 @@ var _prior_stages:Array[Dictionary]=[]
 ## Normal witness alone or abandoned stage cannot advance the origin.
 func consume_stage(store:Node,scene:Node,next_route:String)->Dictionary:
 	var current:=Normal.CHAIN.find(stage_route())
-	if current<0 or current+1>=Normal.CHAIN.size() or next_route!=Normal.CHAIN[current+1] or not _active or store!=_store or not Normal.isolated(store) or not is_instance_valid(scene) or scene.get_instance_id()!=_issued_scene or scene._expert_foundation!=self or not scene.expert_diagnostic_completed() or _snapshot.is_empty() or not _snapshot.is_read_only() or _snapshot.core.receipt!=_attempt.receipt or _snapshot.origin!=_origin:return {}
+	if _origin.get("kind")!="campaign" or current<0 or current+1>=Normal.CHAIN.size() or next_route!=Normal.CHAIN[current+1] or not _active or store!=_store or not Normal.isolated(store) or not is_instance_valid(scene) or scene.get_instance_id()!=_issued_scene or scene._expert_foundation!=self or not scene.expert_diagnostic_completed() or _snapshot.is_empty() or not _snapshot.is_read_only() or _snapshot.core.receipt!=_attempt.receipt or _snapshot.origin!=_origin:return {}
 	if not diagnostic_completed(scene,scene._terminal,scene._core_record_probe_context):return {}
 	var chain:=_prior_stages.duplicate()
 	chain.append(_snapshot);chain.make_read_only()

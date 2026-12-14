@@ -1133,6 +1133,16 @@ jobs:
           $log | Write-Output
           if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^X13 Expert Armada stage rows=17 failures=0$')) { throw "X13 Expert Armada stage verification failed" }
 
+      - name: Verify X14 actual expanded Expert campaign and separate replay on Windows
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'x14-expert-campaign'
+          $pilot = (Resolve-Path tools/x14_expert_campaign_cohesion_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^X14 expanded Expert campaign stages=6 standalone=1 failures=0$')) { throw "X14 expanded Expert campaign verification failed" }
+
       - name: Verify N01 matched Bastion flank comparison on Windows
         shell: pwsh
         run: |

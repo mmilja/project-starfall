@@ -1,0 +1,113 @@
+extends RefCounted
+
+## Private expanded Expert records; isolated from existing-route X01,
+## Normal, Legacy and public entitlement. Historical rows are evidence,
+## never an in-process session capability.
+const KEY := "core_expert_expanded_records"
+const VERSION := 1
+const CLASS := "expert_expanded_campaign_internal_v1"
+const LIMIT := 8
+const Normal := preload("res://profile/normal_campaign_session.gd")
+const NormalRecords := preload("res://profile/core_mode_records.gd")
+const Seed := preload("res://combat/core_attempt_seed.gd")
+const Fit := preload("res://profile/core_fit_contract.gd")
+const Stage := preload("res://profile/expert_stage_session.gd")
+const Recovery := preload("res://combat/pressure/manifest_recovery.gd")
+const OrbitalRecovery := preload("res://combat/expert_orbital_recovery.gd")
+const ENTRIES := [8,11,13,14,14,14]
+const EXPECTED := [11,12,14,15,15,15]
+const QUALIFICATIONS := ["expert_x08_orbital_stage_internal_v1","expert_x09_colony_stage_internal_v1","expert_x10_crimson_stage_internal_v1","expert_x11_hive_stage_internal_v1","expert_x12_horizon_stage_internal_v1","expert_x13_armada_stage_internal_v1"]
+const PROFILES := [OrbitalRecovery.ID,Recovery.EXPERT_COLONY_PROFILE,Recovery.EXPERT_CRIMSON_PROFILE,Recovery.EXPERT_HIVE_PROFILE,Recovery.EXPERT_HORIZON_PROFILE,Recovery.EXPERT_ARMADA_PROFILE]
+const QUARTERS := [419,324,160,315,174,180]
+const STAGES := [Stage,preload("res://profile/expert_colony_session.gd"),preload("res://profile/expert_crimson_session.gd"),preload("res://profile/expert_hive_session.gd"),preload("res://profile/expert_horizon_session.gd"),preload("res://profile/expert_armada_session.gd")]
+
+static func fresh()->Dictionary:
+	return {"version":VERSION,"revision":0,"campaigns":[],"standalone":[]}
+
+static func deep_freeze(value:Variant)->Variant:
+	if value is Dictionary:
+		var result:Dictionary={}
+		for key in value:result[key]=deep_freeze(value[key])
+		result.make_read_only()
+		return result
+	if value is Array:
+		var result:Array=[]
+		for row in value:result.append(deep_freeze(row))
+		result.make_read_only()
+		return result
+	return value
+
+static func unlocked(store:Node,route:String)->bool:
+	return Normal.isolated(store) and route in Normal.CHAIN and not store.profile.get(KEY,{}).get("campaigns",[]).is_empty() and valid(store.profile[KEY],store.profile,store)
+
+static func entry(index:int,fit:Dictionary)->Dictionary:
+	return deep_freeze({"version":VERSION,"id":QUALIFICATIONS[index],"entry_tier":ENTRIES[index],"expected_finish_tier":EXPECTED[index],"adaptive_drop_profile":PROFILES[index],"base_chance":Recovery.Drop.BASE,"shield_start":0,"shield_cap":3,"effective_cap":15,"prospective_cap":15,"secondary_stock":1 if fit.gear.secondary in ["rail_capacitor","warden_missile_rack","interceptor_pod","sweep_disc"] else 2})
+
+static func valid(value:Variant,profile:Dictionary,store:Node)->bool:
+	if value is not Dictionary or value.size()!=4 or value.get("version")!=VERSION or value.get("revision") is not int or value.revision<1 or value.get("campaigns") is not Array or value.campaigns.is_empty() or value.campaigns.size()>LIMIT or value.get("standalone") is not Array or value.standalone.size()>LIMIT or value.revision<value.campaigns.size()+value.standalone.size():return false
+	var used:={};var parents:={};var revisions:={};var origins:={}
+	for row in value.campaigns:
+		if not _record(row,profile,store,"campaign",used,origins,revisions,value.revision):return false
+		parents[row.origin.id]=row
+	for row in value.standalone:
+		if not _record(row,profile,store,"standalone",used,origins,revisions,value.revision):return false
+		var parent=parents.get(row.get("parent"),{})
+		if parent.is_empty() or parent.normal_witness!=row.normal_witness or parent.revision>=row.revision:return false
+	return true
+
+static func _record(row:Variant,profile:Dictionary,store:Node,kind:String,used:Dictionary,origins:Dictionary,revisions:Dictionary,revision:int)->bool:
+	if row is not Dictionary or row.size()!=8 or row.get("version")!=VERSION or row.get("revision") is not int or row.revision<0 or row.revision>=revision or revisions.has(row.revision) or (row.get("public_eligible") is not bool or row.public_eligible) or row.get("origin") is not Dictionary or row.get("stages") is not Array or row.get("qualification")!=CLASS:return false
+	revisions[row.revision]=true
+	var origin:Dictionary=row.origin
+	var witness:Variant=row.get("normal_witness")
+	if origin.size()!=8 or origin.get("version")!=VERSION or origin.get("mode")!="expert" or origin.get("kind")!=kind or origin.get("qualification") not in [Stage.QUAL_STAGE,CLASS] or (origin.get("public_eligible") is not bool or origin.public_eligible) or not NormalRecords._hex_id(origin.get("id")) or origins.has(origin.id):return false
+	origins[origin.id]=true
+	if not NormalRecords.valid_live_witness(profile,witness) or origin.get("normal_origin")!=witness.origin_id or origin.get("normal_final_receipt")!=witness.ordered_receipts.back().receipt:return false
+	if kind=="campaign":
+		if row.get("parent")!="" or row.stages.size()!=6 or origin.qualification!=Stage.QUAL_STAGE:return false
+	else:
+		if not NormalRecords._hex_id(row.get("parent")) or row.stages.size()!=1 or origin.qualification!=CLASS:return false
+	for i in row.stages.size():
+		var s:Variant=row.stages[i]
+		var index:int=i
+		if kind=="standalone":
+			if s is not Dictionary or s.get("core") is not Dictionary:return false
+			index=Normal.CHAIN.find(s.core.get("route"))
+			if index<0:return false
+		if not _stage(s,origin,witness,index,0 if kind=="standalone" else i,profile,store,used):return false
+	return true
+
+static func _stage(s:Variant,origin:Dictionary,witness:Dictionary,index:int,stage_revision:int,profile:Dictionary,store:Node,used:Dictionary)->bool:
+	if s is not Dictionary or s.size()!=10 or s.get("version")!=VERSION or s.get("origin")!=origin or s.get("normal_witness")!=witness or (s.get("public_eligible") is not bool or s.public_eligible) or s.get("seed") is not Dictionary or s.get("fit") is not Dictionary or s.get("entry") is not Dictionary or s.get("boss") is not Dictionary or s.get("resolved_q")!=QUARTERS[index]:return false
+	if s.seed.get("director")!=Seed.EXPERT or Seed.reproduce(s.seed).is_empty() or used.has(s.seed.root):return false
+	used[s.seed.root]=true
+	var core:Variant=s.get("core")
+	if not store._valid_core_summary(core) or core.receipt!=s.seed.root or core.revision!=stage_revision or core.field!="Classic" or core.route!=Normal.CHAIN[index]:return false
+	var fit:=deep_freeze(s.fit) as Dictionary
+	if fit.size()!=8 or fit.get("version")!=Fit.VERSION or fit.get("route")!=core.route or fit.get("status")!=Fit._fit_status(core.route) or fit.get("gear")!=core.gear or fit.get("secondary_path") not in Fit.PATHS or fit.get("utility_path") not in Fit.UTILITY_PATHS.get(core.gear.utility,[]) or fit.get("style") not in profile.owned_styles or fit.get("choices") is not Dictionary or s.entry!=entry(index,fit):return false
+	if fit.gear.utility==Fit.Utility.Focus.ID and not Fit.Utility.Focus.supports(fit.gear.primary):return false
+	if fit.gear.utility==Fit.Utility.Vector.ID and not Fit.Utility.Vector.supports(fit.gear.primary):return false
+	if fit.gear.utility==Fit.Utility.Induction.ID and (fit.secondary_path!="Stock" or not Fit.Utility.Induction.supports(fit.gear.secondary)):return false
+	if store.available_appearance(profile,fit.style,fit.choices)!=fit.choices:return false
+	for id in fit.gear.values():
+		if id not in profile.owned_modules:return false
+	# Source stage proof and exact budget/terminal were checked by the live
+	# session before banking. Check persisted boss proof shape and result too.
+	if s.boss.get("hp") is not Array or s.boss.hp.is_empty() or s.boss.hp[0]!=0 or s.boss.hp.any(func(v):return v is not int or v<0):return false
+	for k in s.boss:
+		if k=="regulator_destroyed":
+			if s.boss[k] is not bool:return false
+		elif k!="hp" and (s.boss[k] is not int or s.boss[k]<0):return false
+	# Each stage-specific checker has the exact required proof fields.
+	var stage=STAGES[index].new()
+	var expected_keys:Array
+	match index:
+		0:expected_keys=["openings","early_volleys","committed_volleys"]
+		1:expected_keys=["openings","early_heat_rails","committed_rails","early_interrupts"]
+		2:expected_keys=["openings","committed_volleys","early_interrupts"]
+		3:expected_keys=["openings","committed_volleys","early_interrupts","fallback_volleys"]
+		4:expected_keys=["openings","independent_curves","support_curves","regulator_destroyed"]
+		5:expected_keys=["openings","flank_openings","command_volleys","relay_volleys","hull_volleys","early_interrupts"]
+	for k in expected_keys:
+		if not s.boss.has(k):return false
+	return stage.stage_boss_proof(s.boss)

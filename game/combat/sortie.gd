@@ -465,6 +465,7 @@ var _orbital_manifest := {}
 var _colony_qualification := false
 var _colony_manifest := {}
 var _normal_transition := false
+var _expert_journey:RefCounted
 var _core_campaign_handoff := false
 var _core_campaign_target := ""
 var _core_campaign_opportunity := {}
@@ -579,6 +580,7 @@ func armada_qualification_manifest() -> Dictionary:
 func leave_normal_campaign() -> bool:
 	if _expert_foundation!=null:
 		if %SaveRetry.visible:return true
+		if _expert_journey!=null:_expert_journey.abandon(self)
 		_expert_foundation.abandon()
 		_normal_transition=true
 		CoreCampaign.open_normal_title(get_tree(),_core_record_probe_store)
@@ -822,6 +824,7 @@ func _ready() -> void:
 			return
 		get_tree().change_scene_to_file("res://ui/trial_select.tscn" if not _trial_snapshot.is_empty() and _trial_snapshot.id in Trials.PUBLIC_IDS else "res://ui/sector_select.tscn"))
 	%NextSector.pressed.connect(func() -> void:
+		if _expert_journey!=null:_expert_journey.show_next_briefing(self);return
 		if _expert_foundation!=null:return
 		if _normal_campaign != null:
 			var next := _normal_campaign.next_route(_core_record_probe_store)
@@ -843,6 +846,7 @@ func _ready() -> void:
 		_core_compare_button.hide()
 		_core_compare_button.pressed.connect(_open_core_compare)
 	%SaveRetry.pressed.connect(func():
+		if _expert_journey!=null and not _expert_journey.frozen_record().is_empty():_expert_journey.retry_save(self);return
 		if _trial_snapshot.is_empty():
 			_show_victory()
 		else:
@@ -923,6 +927,7 @@ func is_core_cohesive_pilot() -> bool:
 
 
 func _restart_attempt(reproduced: Dictionary) -> void:
+	if _expert_journey!=null and not _expert_journey.can_retry_combat(self):return
 	if %SaveRetry.visible:
 		return
 	_expert_diagnostic_finished=false
@@ -1839,6 +1844,7 @@ func _show_core_record_probe_result() -> void:
 		%DefeatReturnButton.show()
 		%SectorSelect.show()
 		_retry_button.grab_focus()
+		if _expert_journey!=null:_expert_journey.on_stage_result(self,_expert_diagnostic_complete)
 		return
 	if _core_record_probe_snapshot.is_empty():
 		var goal := {}
