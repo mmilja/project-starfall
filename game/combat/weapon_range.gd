@@ -28,6 +28,7 @@ class FallingPickup:
 	var position: Vector2
 	var adaptive_id: StringName
 	var expires_after_wave := -1
+	var fall_speed := PICKUP_SPEED
 
 	func _init(type: RunState.Pickup, origin: Vector2) -> void:
 		kind = type
@@ -152,7 +153,7 @@ func advance_pickups(delta: float, bounds: Rect2, ship_from: Vector2, ship_to: V
 	var stock_radius := Vanguard.CONTACT_RADIUS + PICKUP_RADIUS
 	for index in range(_pickups.size() - 1, -1, -1):
 		var pickup := _pickups[index]
-		var next_position := pickup.position + Vector2.DOWN * (PICKUP_SPEED * delta)
+		var next_position := pickup.position + Vector2.DOWN * (pickup.fall_speed * delta)
 		var closest := Geometry2D.get_closest_point_to_segment(Vector2.ZERO,
 				pickup.position - ship_from, next_position - ship_to)
 		var bonus := utility_pickup_candidate.reach_bonus(pickup.kind) if _run.uses_core_rules() and utility_pickup_candidate != null and bounds.has_point(pickup.position) else 0.0
@@ -168,7 +169,15 @@ func advance_pickups(delta: float, bounds: Rect2, ship_from: Vector2, ship_to: V
 
 func _add_pickup(kind: RunState.Pickup, position: Vector2) -> void:
 	if not suppress_authored_weapon_pickups or kind != RunState.Pickup.WEAPON:
-		_pickups.append(FallingPickup.new(kind, position))
+		_pickups.append(_pickup_at(kind, position))
+
+
+## Snapshot travel at physical creation, never in the C04 reward evaluator.
+func _pickup_at(kind: RunState.Pickup, at: Vector2) -> FallingPickup:
+	var pickup := FallingPickup.new(kind, at)
+	if _run.uses_core_rules() and utility_pickup_candidate != null:
+		pickup.fall_speed = utility_pickup_candidate.fall_speed(kind, PICKUP_SPEED)
+	return pickup
 
 
 func has_adaptive_offer() -> bool:
@@ -177,7 +186,7 @@ func has_adaptive_offer() -> bool:
 
 func add_adaptive_offer(id: StringName, position: Vector2, wave: int) -> void:
 	assert(not id.is_empty() and not has_adaptive_offer(), "One adaptive offer at a time")
-	var pickup := FallingPickup.new(RunState.Pickup.WEAPON, position)
+	var pickup := _pickup_at(RunState.Pickup.WEAPON, position)
 	pickup.adaptive_id = id
 	pickup.expires_after_wave = wave
 	_pickups.append(pickup)

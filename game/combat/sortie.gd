@@ -2035,6 +2035,8 @@ func _show_loadout() -> void:
 		_loadout_label.text += "\n%s · R%d · Path %s%s" % [
 			_utility.label(), candidate.rank, candidate.path,
 			" · slower while firing" if candidate.id == UtilityProgression.ENGINE and candidate.path == "B" and candidate.rank >= 3 else (" · experimental reserve" if _utility.reserves_empty_shield_slot() else "")]
+		if candidate.id == UtilityProgression.FLUX:
+			_loadout_label.text += " · new weapon pickup fall %d px/s" % int(_utility.fall_speed(RunState.Pickup.WEAPON, WeaponRange.PICKUP_SPEED))
 	if _cannon.deep_profile_enabled:
 		_loadout_label.text += "\n" + _cannon.DeepProfiles.feature_label(_cannon.module_id,run.primary_tier)
 	elif _threadbeam_profile_enabled and run.primary_tier > 3:

@@ -93,6 +93,7 @@ on:
       - 'tools/e11_vector_lens_smoke.gd'
       - 'tools/e12_shield_carrier_smoke.gd'
       - 'tools/e13_induction_coil_smoke.gd'
+      - 'tools/e14_flux_regulator_smoke.gd'
       - 'tools/ambush_smoke.gd'
       - 'tools/l01_objective_smoke.gd'
       - 'tools/l02_handoff_smoke.gd'
@@ -852,6 +853,17 @@ jobs:
           $code = $LASTEXITCODE
           $log | Write-Output
           if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^E13 induction verified: actual paid travel snapshots, A/B ranged mark, bounded clip and Rail contact limit$')) { throw "E13 verification failed" }
+
+
+      - name: Verify E14 Flux physical adaptive pickup timing on Windows
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'e14-profile'
+          $pilot = (Resolve-Path tools/e14_flux_regulator_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^E14 Flux verified: actual same C04 tokens/rolls, immutable physical timing, both inputs, clear/miss/fatal/Retry$')) { throw "E14 verification failed" }
 
       - name: Compare live Orbital protected-tier pilot and capture warning
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.historical_pilots }}
