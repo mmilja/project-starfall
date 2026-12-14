@@ -1,0 +1,966 @@
+[
+  {
+    "actor_roles": {
+      "BASTION": {
+        "actors": 3,
+        "solo_q": 33
+      },
+      "NEEDLE": {
+        "actors": 10,
+        "solo_q": 61
+      },
+      "RELAY": {
+        "actors": 2,
+        "solo_q": 18
+      },
+      "ROOK": {
+        "actors": 8,
+        "solo_q": 74
+      },
+      "WRAITH": {
+        "actors": 6,
+        "solo_q": 30
+      }
+    },
+    "entry_profile": {
+      "adaptive_drop_profile": null,
+      "entry_tier": null,
+      "expected_finish_tier": null,
+      "status": "UNSELECTED_MEASUREMENT_REQUIRED"
+    },
+    "field": "Classic",
+    "generator_admission": "NO_COMPLETE_APPROVED_LIBRARY",
+    "geometry_proven": false,
+    "global_timed_drops": 0,
+    "observation": {},
+    "observation_status": "UNMEASURED",
+    "offline_assembly": {
+      "ok": true,
+      "reason": "",
+      "receipt_count": 10,
+      "runtime_role_parity_proven": false,
+      "signature": "b5eb3d8d6a28f3f42ff7691a950cf00eb1b9c6d99932631c98655ddb2fc85153"
+    },
+    "ok": true,
+    "packets": [
+      {
+        "actors": 4,
+        "curve": 0,
+        "end_q": 36,
+        "id": "scout_entries",
+        "kind": "intro",
+        "pair_q": 11,
+        "q": 36,
+        "rail": 0,
+        "solo_q": 24,
+        "start_q": 0,
+        "synergy_q": 0,
+        "tether": 0,
+        "triple_q": 1
+      },
+      {
+        "actors": 3,
+        "curve": 0,
+        "end_q": 74,
+        "id": "rook_lanes",
+        "kind": "packet",
+        "pair_q": 12,
+        "q": 38,
+        "rail": 0,
+        "solo_q": 25,
+        "start_q": 36,
+        "synergy_q": 0,
+        "tether": 0,
+        "triple_q": 1
+      },
+      {
+        "actors": 3,
+        "curve": 0,
+        "end_q": 102,
+        "id": "staggered_dives",
+        "kind": "packet",
+        "pair_q": 8,
+        "q": 28,
+        "rail": 0,
+        "solo_q": 19,
+        "start_q": 74,
+        "synergy_q": 0,
+        "tether": 0,
+        "triple_q": 1
+      },
+      {
+        "actors": 3,
+        "curve": 0,
+        "end_q": 149,
+        "id": "relay_formation",
+        "kind": "gate",
+        "pair_q": 15,
+        "q": 47,
+        "rail": 0,
+        "solo_q": 27,
+        "start_q": 102,
+        "synergy_q": 4,
+        "tether": 0,
+        "triple_q": 1
+      },
+      {
+        "actors": 1,
+        "curve": 0,
+        "end_q": 160,
+        "id": "bastion_lane",
+        "kind": "packet",
+        "pair_q": 0,
+        "q": 11,
+        "rail": 0,
+        "solo_q": 11,
+        "start_q": 149,
+        "synergy_q": 0,
+        "tether": 0,
+        "triple_q": 0
+      },
+      {
+        "actors": 2,
+        "curve": 0,
+        "end_q": 170,
+        "id": "wraith_sweeps",
+        "kind": "packet",
+        "pair_q": 0,
+        "q": 10,
+        "rail": 0,
+        "solo_q": 10,
+        "start_q": 160,
+        "synergy_q": 0,
+        "tether": 0,
+        "triple_q": 0
+      },
+      {
+        "actors": 4,
+        "curve": 0,
+        "end_q": 221,
+        "id": "center_flanks",
+        "kind": "gate",
+        "pair_q": 21,
+        "q": 51,
+        "rail": 0,
+        "solo_q": 28,
+        "start_q": 170,
+        "synergy_q": 0,
+        "tether": 0,
+        "triple_q": 2
+      },
+      {
+        "actors": 4,
+        "curve": 0,
+        "end_q": 277,
+        "id": "guarded_dives",
+        "kind": "packet",
+        "pair_q": 21,
+        "q": 56,
+        "rail": 0,
+        "solo_q": 32,
+        "start_q": 221,
+        "synergy_q": 2,
+        "tether": 0,
+        "triple_q": 1
+      },
+      {
+        "actors": 5,
+        "curve": 0,
+        "end_q": 358,
+        "id": "offset_passes",
+        "kind": "packet",
+        "pair_q": 40,
+        "q": 81,
+        "rail": 0,
+        "solo_q": 40,
+        "start_q": 277,
+        "synergy_q": 0,
+        "tether": 0,
+        "triple_q": 1
+      },
+      {
+        "end_q": 358,
+        "id": "iron_warden",
+        "kind": "terminal",
+        "q": 0,
+        "start_q": 358
+      }
+    ],
+    "pricing_version": "quarter_pressure_v0",
+    "public_balance_selected": false,
+    "public_ready": false,
+    "reserves": {
+      "intro_q": 36,
+      "pre_x_free_after_intro_q": 66,
+      "pre_x_q": 102,
+      "x_q": 47,
+      "x_to_y_free_after_gate_q": 21,
+      "y_q": 51,
+      "y_to_boss_free_after_gate_q": 137
+    },
+    "route": "orbital_defense",
+    "source": "opening_waves",
+    "source_requires_terminal": true,
+    "terminal": "iron_warden",
+    "total_q": 358,
+    "version": 1,
+    "x": 102,
+    "x_id": "relay_formation",
+    "y": 170,
+    "y_id": "center_flanks"
+  },
+  {
+    "actor_roles": {
+      "BASTION": {
+        "actors": 1,
+        "solo_q": 11
+      },
+      "NEEDLE": {
+        "actors": 3,
+        "solo_q": 18
+      },
+      "RELAY": {
+        "actors": 2,
+        "solo_q": 18
+      },
+      "ROOK": {
+        "actors": 10,
+        "solo_q": 94
+      },
+      "WRAITH": {
+        "actors": 2,
+        "solo_q": 10
+      }
+    },
+    "entry_profile": {
+      "adaptive_drop_profile": null,
+      "entry_tier": null,
+      "expected_finish_tier": null,
+      "status": "UNSELECTED_MEASUREMENT_REQUIRED"
+    },
+    "field": "Classic",
+    "generator_admission": "NO_COMPLETE_APPROVED_LIBRARY",
+    "geometry_proven": false,
+    "global_timed_drops": 0,
+    "observation": {
+      "evidence_file": "docs/prototype/Completion-N02/Matched-pacing-traces.csv",
+      "human_evidence": false,
+      "layout_ids": [
+        "mirror/eastbound_pass/mirror",
+        "original/eastbound_pass/rook_east",
+        "original/original/rook_east",
+        "mirror/original/mirror",
+        "mirror/original/rook_east",
+        "mirror/eastbound_pass/rook_east",
+        "original/eastbound_pass/original",
+        "mirror/eastbound_pass/original",
+        "original/original/mirror",
+        "original/eastbound_pass/mirror",
+        "mirror/original/original",
+        "original/original/original"
+      ],
+      "layouts": 12,
+      "route": "dead_colony",
+      "rows": 96,
+      "scope": "internal_measured_hold",
+      "stats": {
+        "baseline": {
+          "clears_with_salvage": 48,
+          "max_quiet": 17.983,
+          "max_seconds": 147.767,
+          "min_margin": 2.567,
+          "min_seconds": 134.333,
+          "rows": 48
+        },
+        "early_furnace": {
+          "clears_with_salvage": 48,
+          "max_quiet": 17.983,
+          "max_seconds": 135.767,
+          "min_margin": 2.567,
+          "min_seconds": 122.333,
+          "rows": 48
+        }
+      }
+    },
+    "observation_status": "INTERNAL_MEASURED_HOLD",
+    "offline_assembly": {
+      "ok": true,
+      "reason": "",
+      "receipt_count": 7,
+      "runtime_role_parity_proven": false,
+      "signature": "b2be0b9c837340bda98b9af81d3b38b8ae586e961e044b65414b5ebdf4d5d04c"
+    },
+    "ok": true,
+    "packets": [
+      {
+        "actors": 3,
+        "curve": 0,
+        "end_q": 45,
+        "id": "approach",
+        "kind": "intro",
+        "pair_q": 9,
+        "q": 45,
+        "rail": 1,
+        "solo_q": 35,
+        "start_q": 0,
+        "synergy_q": 0,
+        "tether": 0,
+        "triple_q": 1
+      },
+      {
+        "actors": 4,
+        "curve": 0,
+        "end_q": 98,
+        "id": "salvage_line",
+        "kind": "packet",
+        "pair_q": 13,
+        "q": 53,
+        "rail": 0,
+        "solo_q": 37,
+        "start_q": 45,
+        "synergy_q": 2,
+        "tether": 0,
+        "triple_q": 1
+      },
+      {
+        "actors": 3,
+        "curve": 0,
+        "end_q": 140,
+        "id": "broken_conveyor",
+        "kind": "gate",
+        "pair_q": 10,
+        "q": 42,
+        "rail": 2,
+        "solo_q": 32,
+        "start_q": 98,
+        "synergy_q": 0,
+        "tether": 0,
+        "triple_q": 0
+      },
+      {
+        "actors": 2,
+        "curve": 0,
+        "end_q": 156,
+        "id": "loading_bay",
+        "kind": "packet",
+        "pair_q": 0,
+        "q": 16,
+        "rail": 0,
+        "solo_q": 16,
+        "start_q": 140,
+        "synergy_q": 0,
+        "tether": 0,
+        "triple_q": 0
+      },
+      {
+        "actors": 4,
+        "curve": 0,
+        "end_q": 232,
+        "id": "relay_gantry",
+        "kind": "gate",
+        "pair_q": 27,
+        "q": 76,
+        "rail": 1,
+        "solo_q": 44,
+        "start_q": 156,
+        "synergy_q": 4,
+        "tether": 0,
+        "triple_q": 1
+      },
+      {
+        "actors": 2,
+        "curve": 0,
+        "end_q": 266,
+        "id": "furnace_approach",
+        "kind": "packet",
+        "pair_q": 11,
+        "q": 34,
+        "rail": 1,
+        "solo_q": 22,
+        "start_q": 232,
+        "synergy_q": 0,
+        "tether": 0,
+        "triple_q": 1
+      },
+      {
+        "end_q": 266,
+        "id": "foundry_sentinel",
+        "kind": "terminal",
+        "q": 0,
+        "start_q": 266
+      }
+    ],
+    "pricing_version": "quarter_pressure_v0",
+    "public_balance_selected": false,
+    "public_ready": false,
+    "reserves": {
+      "intro_q": 45,
+      "pre_x_free_after_intro_q": 53,
+      "pre_x_q": 98,
+      "x_q": 42,
+      "x_to_y_free_after_gate_q": 16,
+      "y_q": 76,
+      "y_to_boss_free_after_gate_q": 34
+    },
+    "route": "dead_colony",
+    "source": "dead_colony",
+    "source_requires_terminal": true,
+    "terminal": "foundry_sentinel",
+    "total_q": 266,
+    "version": 1,
+    "x": 98,
+    "x_id": "broken_conveyor",
+    "y": 156,
+    "y_id": "relay_gantry"
+  },
+  {
+    "actor_roles": {
+      "BASTION": {
+        "actors": 1,
+        "solo_q": 10
+      },
+      "NEEDLE": {
+        "actors": 5,
+        "solo_q": 32
+      },
+      "RELAY": {
+        "actors": 1,
+        "solo_q": 9
+      },
+      "ROOK": {
+        "actors": 4,
+        "solo_q": 32
+      },
+      "WRAITH": {
+        "actors": 1,
+        "solo_q": 7
+      }
+    },
+    "entry_profile": {
+      "adaptive_drop_profile": null,
+      "entry_tier": null,
+      "expected_finish_tier": null,
+      "status": "UNSELECTED_MEASUREMENT_REQUIRED"
+    },
+    "field": "Classic",
+    "generator_admission": "NO_COMPLETE_APPROVED_LIBRARY",
+    "geometry_proven": false,
+    "global_timed_drops": 0,
+    "observation": {},
+    "observation_status": "UNMEASURED",
+    "offline_assembly": {
+      "ok": false,
+      "reason": "Source needs terminal and packet-local reward timing",
+      "receipt_count": 0,
+      "runtime_role_parity_proven": false,
+      "signature": ""
+    },
+    "ok": true,
+    "packets": [
+      {
+        "actors": 2,
+        "curve": 0,
+        "end_q": 16,
+        "id": "red_inlet",
+        "kind": "intro",
+        "pair_q": 3,
+        "q": 16,
+        "rail": 0,
+        "solo_q": 13,
+        "start_q": 0,
+        "synergy_q": 0,
+        "tether": 0,
+        "triple_q": 0
+      },
+      {
+        "actors": 4,
+        "curve": 0,
+        "end_q": 51,
+        "id": "split_signal",
+        "kind": "packet",
+        "pair_q": 7,
+        "q": 35,
+        "rail": 0,
+        "solo_q": 28,
+        "start_q": 16,
+        "synergy_q": 0,
+        "tether": 0,
+        "triple_q": 0
+      },
+      {
+        "actors": 2,
+        "curve": 0,
+        "end_q": 74,
+        "id": "escort_blind",
+        "kind": "gate",
+        "pair_q": 4,
+        "q": 23,
+        "rail": 0,
+        "solo_q": 17,
+        "start_q": 51,
+        "synergy_q": 2,
+        "tether": 0,
+        "triple_q": 0
+      },
+      {
+        "actors": 2,
+        "curve": 0,
+        "end_q": 90,
+        "id": "crosswind",
+        "kind": "packet",
+        "pair_q": 0,
+        "q": 16,
+        "rail": 0,
+        "solo_q": 16,
+        "start_q": 74,
+        "synergy_q": 0,
+        "tether": 0,
+        "triple_q": 0
+      },
+      {
+        "actors": 2,
+        "curve": 0,
+        "end_q": 106,
+        "id": "beacon_approach",
+        "kind": "gate",
+        "pair_q": 0,
+        "q": 16,
+        "rail": 0,
+        "solo_q": 16,
+        "start_q": 90,
+        "synergy_q": 0,
+        "tether": 0,
+        "triple_q": 0
+      },
+      {
+        "end_q": 106,
+        "id": "veil_frigate",
+        "kind": "terminal",
+        "q": 0,
+        "start_q": 106
+      }
+    ],
+    "pricing_version": "quarter_pressure_v0",
+    "public_balance_selected": false,
+    "public_ready": false,
+    "reserves": {
+      "intro_q": 16,
+      "pre_x_free_after_intro_q": 35,
+      "pre_x_q": 51,
+      "x_q": 23,
+      "x_to_y_free_after_gate_q": 16,
+      "y_q": 16,
+      "y_to_boss_free_after_gate_q": 0
+    },
+    "route": "crimson_nebula",
+    "source": "crimson_nebula",
+    "source_requires_terminal": false,
+    "terminal": "veil_frigate",
+    "total_q": 106,
+    "version": 1,
+    "x": 51,
+    "x_id": "escort_blind",
+    "y": 90,
+    "y_id": "beacon_approach"
+  },
+  {
+    "actor_roles": {
+      "BASTION": {
+        "actors": 1,
+        "solo_q": 9
+      },
+      "NEEDLE": {
+        "actors": 1,
+        "solo_q": 6
+      },
+      "RELAY": {
+        "actors": 1,
+        "solo_q": 7
+      },
+      "ROOK": {
+        "actors": 1,
+        "solo_q": 8
+      },
+      "TARGET": {
+        "actors": 18,
+        "solo_q": 78
+      }
+    },
+    "entry_profile": {
+      "adaptive_drop_profile": null,
+      "entry_tier": null,
+      "expected_finish_tier": null,
+      "status": "UNSELECTED_MEASUREMENT_REQUIRED"
+    },
+    "field": "Classic",
+    "generator_admission": "NO_COMPLETE_APPROVED_LIBRARY",
+    "geometry_proven": false,
+    "global_timed_drops": 0,
+    "observation": {},
+    "observation_status": "UNMEASURED",
+    "offline_assembly": {
+      "ok": false,
+      "reason": "Source needs terminal and packet-local reward timing",
+      "receipt_count": 0,
+      "runtime_role_parity_proven": false,
+      "signature": ""
+    },
+    "ok": true,
+    "packets": [
+      {
+        "actors": 3,
+        "curve": 0,
+        "end_q": 24,
+        "id": "outer_comb",
+        "kind": "intro",
+        "pair_q": 8,
+        "q": 24,
+        "rail": 0,
+        "solo_q": 13,
+        "start_q": 0,
+        "synergy_q": 2,
+        "tether": 0,
+        "triple_q": 1
+      },
+      {
+        "actors": 6,
+        "curve": 0,
+        "end_q": 89,
+        "id": "split_brood",
+        "kind": "packet",
+        "pair_q": 34,
+        "q": 65,
+        "rail": 0,
+        "solo_q": 26,
+        "start_q": 24,
+        "synergy_q": 4,
+        "tether": 0,
+        "triple_q": 1
+      },
+      {
+        "actors": 4,
+        "curve": 0,
+        "end_q": 131,
+        "id": "feeding_lane",
+        "kind": "gate",
+        "pair_q": 18,
+        "q": 42,
+        "rail": 0,
+        "solo_q": 21,
+        "start_q": 89,
+        "synergy_q": 2,
+        "tether": 0,
+        "triple_q": 1
+      },
+      {
+        "actors": 4,
+        "curve": 0,
+        "end_q": 170,
+        "id": "shedding_chamber",
+        "kind": "packet",
+        "pair_q": 17,
+        "q": 39,
+        "rail": 0,
+        "solo_q": 19,
+        "start_q": 131,
+        "synergy_q": 2,
+        "tether": 0,
+        "triple_q": 1
+      },
+      {
+        "actors": 5,
+        "curve": 0,
+        "end_q": 235,
+        "id": "queens_corridor",
+        "kind": "gate",
+        "pair_q": 31,
+        "q": 65,
+        "rail": 0,
+        "solo_q": 29,
+        "start_q": 170,
+        "synergy_q": 4,
+        "tether": 0,
+        "triple_q": 1
+      },
+      {
+        "end_q": 235,
+        "id": "brood_regent",
+        "kind": "terminal",
+        "q": 0,
+        "start_q": 235
+      }
+    ],
+    "pricing_version": "quarter_pressure_v0",
+    "public_balance_selected": false,
+    "public_ready": false,
+    "reserves": {
+      "intro_q": 24,
+      "pre_x_free_after_intro_q": 65,
+      "pre_x_q": 89,
+      "x_q": 42,
+      "x_to_y_free_after_gate_q": 39,
+      "y_q": 65,
+      "y_to_boss_free_after_gate_q": 0
+    },
+    "route": "the_hive",
+    "source": "hive",
+    "source_requires_terminal": false,
+    "terminal": "brood_regent",
+    "total_q": 235,
+    "version": 1,
+    "x": 89,
+    "x_id": "feeding_lane",
+    "y": 170,
+    "y_id": "queens_corridor"
+  },
+  {
+    "actor_roles": {
+      "ROOK": {
+        "actors": 2,
+        "solo_q": 14
+      },
+      "TARGET": {
+        "actors": 2,
+        "solo_q": 8
+      }
+    },
+    "entry_profile": {
+      "adaptive_drop_profile": null,
+      "entry_tier": null,
+      "expected_finish_tier": null,
+      "status": "UNSELECTED_MEASUREMENT_REQUIRED"
+    },
+    "field": "Classic",
+    "generator_admission": "NO_COMPLETE_APPROVED_LIBRARY",
+    "geometry_proven": false,
+    "global_timed_drops": 0,
+    "observation": {},
+    "observation_status": "UNMEASURED",
+    "offline_assembly": {
+      "ok": true,
+      "reason": "",
+      "receipt_count": 6,
+      "runtime_role_parity_proven": false,
+      "signature": "200424c7bf0459cf8cb42cd38f04bf8bde36597863b663da93c8749c214a6add"
+    },
+    "ok": true,
+    "packets": [
+      {
+        "actors": 0,
+        "curve": 2,
+        "end_q": 12,
+        "id": "gate_rim",
+        "kind": "intro",
+        "pair_q": 0,
+        "q": 12,
+        "rail": 0,
+        "solo_q": 12,
+        "start_q": 0,
+        "synergy_q": 0,
+        "tether": 0,
+        "triple_q": 0
+      },
+      {
+        "actors": 1,
+        "curve": 2,
+        "end_q": 39,
+        "id": "flyby",
+        "kind": "packet",
+        "pair_q": 8,
+        "q": 27,
+        "rail": 0,
+        "solo_q": 19,
+        "start_q": 12,
+        "synergy_q": 0,
+        "tether": 0,
+        "triple_q": 0
+      },
+      {
+        "actors": 1,
+        "curve": 1,
+        "end_q": 56,
+        "id": "lagrange_pocket",
+        "kind": "gate",
+        "pair_q": 4,
+        "q": 17,
+        "rail": 0,
+        "solo_q": 13,
+        "start_q": 39,
+        "synergy_q": 0,
+        "tether": 0,
+        "triple_q": 0
+      },
+      {
+        "actors": 2,
+        "curve": 2,
+        "end_q": 89,
+        "id": "lens_array",
+        "kind": "packet",
+        "pair_q": 10,
+        "q": 33,
+        "rail": 0,
+        "solo_q": 20,
+        "start_q": 56,
+        "synergy_q": 2,
+        "tether": 0,
+        "triple_q": 1
+      },
+      {
+        "actors": 0,
+        "curve": 1,
+        "end_q": 106,
+        "id": "anchor_bridge",
+        "kind": "gate",
+        "pair_q": 4,
+        "q": 17,
+        "rail": 1,
+        "solo_q": 13,
+        "start_q": 89,
+        "synergy_q": 0,
+        "tether": 0,
+        "triple_q": 0
+      },
+      {
+        "end_q": 106,
+        "id": "gravity_custodian",
+        "kind": "terminal",
+        "q": 0,
+        "start_q": 106
+      }
+    ],
+    "pricing_version": "quarter_pressure_v0",
+    "public_balance_selected": false,
+    "public_ready": false,
+    "reserves": {
+      "intro_q": 12,
+      "pre_x_free_after_intro_q": 27,
+      "pre_x_q": 39,
+      "x_q": 17,
+      "x_to_y_free_after_gate_q": 33,
+      "y_q": 17,
+      "y_to_boss_free_after_gate_q": 0
+    },
+    "route": "event_horizon",
+    "source": "event_horizon",
+    "source_requires_terminal": true,
+    "terminal": "gravity_custodian",
+    "total_q": 106,
+    "version": 1,
+    "x": 39,
+    "x_id": "lagrange_pocket",
+    "y": 89,
+    "y_id": "anchor_bridge"
+  },
+  {
+    "actor_roles": {
+      "BASTION": {
+        "actors": 1,
+        "solo_q": 9
+      },
+      "ROOK": {
+        "actors": 2,
+        "solo_q": 15
+      },
+      "TARGET": {
+        "actors": 4,
+        "solo_q": 17
+      }
+    },
+    "entry_profile": {
+      "adaptive_drop_profile": null,
+      "entry_tier": null,
+      "expected_finish_tier": null,
+      "status": "UNSELECTED_MEASUREMENT_REQUIRED"
+    },
+    "field": "Classic",
+    "generator_admission": "NO_COMPLETE_APPROVED_LIBRARY",
+    "geometry_proven": false,
+    "global_timed_drops": 0,
+    "observation": {},
+    "observation_status": "UNMEASURED",
+    "offline_assembly": {
+      "ok": true,
+      "reason": "",
+      "receipt_count": 4,
+      "runtime_role_parity_proven": false,
+      "signature": "05caec73107874bc25a0fcebd20f4f505c9832dcb47086e9f65980786187289d"
+    },
+    "ok": true,
+    "packets": [
+      {
+        "actors": 2,
+        "curve": 0,
+        "end_q": 19,
+        "id": "picket_line",
+        "kind": "intro",
+        "pair_q": 4,
+        "q": 19,
+        "rail": 0,
+        "solo_q": 15,
+        "start_q": 0,
+        "synergy_q": 0,
+        "tether": 0,
+        "triple_q": 0
+      },
+      {
+        "actors": 4,
+        "curve": 0,
+        "end_q": 62,
+        "id": "relay_wall",
+        "kind": "gate",
+        "pair_q": 18,
+        "q": 43,
+        "rail": 0,
+        "solo_q": 22,
+        "start_q": 19,
+        "synergy_q": 2,
+        "tether": 0,
+        "triple_q": 1
+      },
+      {
+        "actors": 1,
+        "curve": 2,
+        "end_q": 93,
+        "id": "fleet_gate",
+        "kind": "gate",
+        "pair_q": 7,
+        "q": 31,
+        "rail": 1,
+        "solo_q": 23,
+        "start_q": 62,
+        "synergy_q": 1,
+        "tether": 0,
+        "triple_q": 0
+      },
+      {
+        "end_q": 93,
+        "id": "command_bastion",
+        "kind": "terminal",
+        "q": 0,
+        "start_q": 93
+      }
+    ],
+    "pricing_version": "quarter_pressure_v0",
+    "public_balance_selected": false,
+    "public_ready": false,
+    "reserves": {
+      "intro_q": 19,
+      "pre_x_free_after_intro_q": 0,
+      "pre_x_q": 19,
+      "x_q": 43,
+      "x_to_y_free_after_gate_q": 0,
+      "y_q": 31,
+      "y_to_boss_free_after_gate_q": 0
+    },
+    "route": "final_armada",
+    "source": "final_armada",
+    "source_requires_terminal": true,
+    "terminal": "command_bastion",
+    "total_q": 93,
+    "version": 1,
+    "x": 19,
+    "x_id": "relay_wall",
+    "y": 62,
+    "y_id": "fleet_gate"
+  }
+]
