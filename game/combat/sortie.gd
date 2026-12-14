@@ -452,6 +452,10 @@ var _crimson_qualification := false
 var _crimson_manifest := {}
 var _normal_campaign: NormalCampaign
 const ExpertFoundationSession := preload("res://profile/expert_foundation_session.gd")
+const ExpertStage := preload("res://profile/expert_stage_session.gd")
+const ExpertOrbitalLibrary := preload("res://combat/pressure/expert_orbital_library.gd")
+const ExpertOrbitalRecovery := preload("res://combat/expert_orbital_recovery.gd")
+var _expert_stage_manifest:Dictionary={}
 var _expert_foundation:ExpertFoundationSession
 var _expert_diagnostic_finished:=false
 var _expert_diagnostic_complete:=false
@@ -518,7 +522,7 @@ func expert_diagnostic_completed()->bool:
 ## It cannot be launched through a public or ordinary Normal menu.
 func configure_expert_foundation_control(store:Node,session:ExpertFoundationSession,fit:Dictionary)->bool:
 	configure_core_record_probe(store)
-	if _core_record_probe_store!=store or session==null or sector_id!=CoreFit.ROUTE or field_rect!=CombatField.CLASSIC or encounter!=OrbitalLibrary.Source or not _launch_snapshot.is_empty() or not _trial_snapshot.is_empty() or not CoreFit.verify(store,sector_id,fit,true) or scene_file_path!=CoreFit.SCENES[fit.gear.secondary] or not has_method("_specialization_module") or call("_specialization_module")!=fit.gear.secondary:return false
+	if _core_record_probe_store!=store or session==null or session.is_expanded_stage() or sector_id!=CoreFit.ROUTE or field_rect!=CombatField.CLASSIC or encounter!=OrbitalLibrary.Source or not _launch_snapshot.is_empty() or not _trial_snapshot.is_empty() or not CoreFit.verify(store,sector_id,fit,true) or scene_file_path!=CoreFit.SCENES[fit.gear.secondary] or not has_method("_specialization_module") or call("_specialization_module")!=fit.gear.secondary:return false
 	if not session.bind_control(store,self,fit):return false
 	_expert_foundation=session
 	_orbital_qualification=true
@@ -527,6 +531,21 @@ func configure_expert_foundation_control(store:Node,session:ExpertFoundationSess
 	internal_route_label="Expert %s 11–15 · unbanked existing-route diagnostic"%session.diagnostic_label() if session.armed_diagnostic() else "Expert foundation · Orbital existing-route control"
 	set("comparison_path",CoreFit.secondary_enum(fit.secondary_path))
 	return true
+
+
+func configure_expert_stage_control(store:Node,session:ExpertStage,fit:Dictionary)->bool:
+	configure_core_record_probe(store)
+	if _core_record_probe_store!=store or session==null or not session.is_expanded_stage() or sector_id!=CoreFit.ROUTE or field_rect!=CombatField.CLASSIC or encounter!=OrbitalLibrary.Source or not _launch_snapshot.is_empty() or not _trial_snapshot.is_empty() or not CoreFit.verify(store,sector_id,fit,true) or scene_file_path!=CoreFit.SCENES[fit.gear.secondary] or not has_method("_specialization_module") or call("_specialization_module")!=fit.gear.secondary:return false
+	if not session.bind_control(store,self,fit):return false
+	_expert_foundation=session
+	core_control_hud_fixture=true
+	_core_campaign_handoff=true
+	internal_route_label="Expert Orbital · Dual-flank command · Internal stage"
+	set("comparison_path",CoreFit.secondary_enum(fit.secondary_path))
+	return true
+
+
+func expert_stage_manifest()->Dictionary:return _expert_stage_manifest
 
 
 func selected_core_fit() -> Dictionary:
@@ -1091,7 +1110,8 @@ func _restart_attempt(reproduced: Dictionary) -> void:
 	if _normal_campaign != null or _expert_foundation!=null:
 		_retry_button.text = "New Expert control attempt" if _expert_foundation!=null else "New attempt"
 		_retry_button.tooltip_text = "Fresh layout and loot draws; fixed gates stay." if (_orbital_qualification or _colony_qualification or _crimson_qualification or _hive_qualification or _horizon_qualification or _armada_qualification) else "Fresh attempt and loot seed; current qualification route uses authored waves."
-	var adaptive := core and core_adaptive_pickup_fixture and sector_id == &"orbital_defense" and (_orbital_qualification or encounter == SectorCatalog.ORBITAL.encounter) and field_rect == CombatField.CLASSIC and (run.primary_tier_cap == 10 or _cannon.expert_pulse_enabled or _cannon.expert_spreader_enabled or _cannon.expert_warden_enabled or _cannon.expert_flare_enabled or _expert_threadbeam_enabled or _cannon.expert_crossline_enabled) and AdaptivePickupPilot.supports(encounter)
+	var expanded_expert:=_expert_foundation!=null and _expert_foundation.is_expanded_stage()
+	var adaptive := not expanded_expert and core and core_adaptive_pickup_fixture and sector_id == &"orbital_defense" and (_orbital_qualification or encounter == SectorCatalog.ORBITAL.encounter) and field_rect == CombatField.CLASSIC and (run.primary_tier_cap == 10 or _cannon.expert_pulse_enabled or _cannon.expert_spreader_enabled or _cannon.expert_warden_enabled or _cannon.expert_flare_enabled or _expert_threadbeam_enabled or _cannon.expert_crossline_enabled) and AdaptivePickupPilot.supports(encounter)
 	if (adaptive and core_attempt_seed_fixture) or varied:
 		if _attempt_fittings.is_empty():
 			# The exact authored route, Classic field and CoreV1 rules are fixed by
@@ -1122,6 +1142,14 @@ func _restart_attempt(reproduced: Dictionary) -> void:
 		encounter = _orbital_manifest.encounter
 	var recovery_base: int = _qualified_attempt.entry.recovery.get("base_chance", AdaptivePickupPilot.Drop.BASE) if _orbital_qualification else AdaptivePickupPilot.Drop.BASE
 	_adaptive_pickup = AdaptivePickupPilot.new(_attempt_seed.get("loot", AdaptivePickupPilot.FIXED_SEED), _orbital_qualification and _orbital_manifest.get("choice") == "right_first", recovery_base,run.primary_tier_cap) if adaptive else null
+	if expanded_expert:
+		_expert_stage_manifest=ExpertOrbitalLibrary.compile("%016x"%_attempt_seed.enemy)
+		if not core or run.primary_tier_cap!=15 or ExpertOrbitalRecovery.validated_profile(_expert_stage_manifest)==null or not _waves.install_expert_orbital_budget(_expert_stage_manifest,_manifest_safe_boundary):
+			_wave_label.text="Expert stage qualification unavailable; return to guarded title"
+			set_physics_process(false);set_process_unhandled_input(false);_ship.set_physics_process(false);_ship.set_process_input(false)
+			return
+		encounter=_expert_stage_manifest.encounter
+		_adaptive_pickup=ExpertOrbitalRecovery.new(_expert_stage_manifest,_attempt_seed.loot)
 	if _manifest_tactics != null:
 		_manifest_tactics.finish(false)
 	_manifest_tactics = null
@@ -1200,7 +1228,7 @@ func _restart_attempt(reproduced: Dictionary) -> void:
 			_ship.set_process_input(false)
 			return
 		encounter = _armada_manifest.encounter
-	_range.suppress_authored_weapon_pickups = adaptive or varied or _crimson_qualification or _hive_qualification or _horizon_qualification or _armada_qualification
+	_range.suppress_authored_weapon_pickups = adaptive or expanded_expert or varied or _crimson_qualification or _hive_qualification or _horizon_qualification or _armada_qualification
 	if core and _core_record_probe_store != null and reproduced.is_empty() and not is_core_practice():
 		_core_record_probe_context = {"receipt": Crypto.new().generate_random_bytes(16).hex_encode(),
 			"revision": _core_record_probe_store.core_revision(), "route": sector_id, "field": field_name(),
@@ -1796,7 +1824,7 @@ func _show_core_record_probe_result() -> void:
 		_expert_diagnostic_finished=true
 		_expert_diagnostic_complete=_expert_foundation.diagnostic_completed(self,_terminal,_core_record_probe_context)
 		%ResultTitle.text="Expert %s diagnostic %s"%[_expert_foundation.diagnostic_label(),"complete" if _expert_diagnostic_complete else "invalid"]
-		_final_score.text="Actual existing-route control · Unbanked · No Expert stage unlock"
+		_final_score.text="Expanded Expert stage · Unbanked · No public or successor access" if _expert_foundation.is_expanded_stage() else "Actual existing-route control · Unbanked · No Expert stage unlock"
 		%SaveRetry.hide()
 		%NextSector.hide()
 		_recovery_label.hide()
