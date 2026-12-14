@@ -1,0 +1,2716 @@
+[
+  {
+    "accepted": true,
+    "active_low_ticks": 75,
+    "actual_low_hit": false,
+    "announcements": [
+      [
+        6,
+        "x11_stagger_first",
+        1.35
+      ],
+      [
+        6,
+        "x11_stagger_second",
+        2.45
+      ]
+    ],
+    "bad_tail": false,
+    "banked": false,
+    "base_shape": "original",
+    "boss": {
+      "committed_volleys": 1,
+      "cycles": 0,
+      "early_interrupts": 1,
+      "fallback_volleys": 0,
+      "hp": [
+        0,
+        0,
+        0
+      ],
+      "late_interrupts": 1,
+      "openings": 1
+    },
+    "boss_bolts": 2,
+    "boss_persist": true,
+    "broad_comparison_hold": false,
+    "choice": "interrupt",
+    "collected": 7,
+    "complete": true,
+    "contacts": 0,
+    "entry": 1,
+    "exits": {
+      "x11_stagger_dive": 7.0
+    },
+    "extra_events": [
+      {
+        "chance": 8500,
+        "dry_after": 0,
+        "dry_before": 0,
+        "effective_rank": 7,
+        "expected_rank_centi": 1477,
+        "forced": false,
+        "id": "expert.hive.required.brood",
+        "offer_wave": 6,
+        "outcome": 7,
+        "position": "(295.0, 635.0)",
+        "proof": "kill",
+        "sample": 2311007965,
+        "source_wave": 5
+      },
+      {
+        "id": "expert.hive.required.brood",
+        "removed": "missed"
+      },
+      {
+        "chance": 8500,
+        "dry_after": 0,
+        "dry_before": 0,
+        "effective_rank": 7,
+        "expected_rank_centi": 1492,
+        "forced": false,
+        "id": "expert.hive.stagger.signal",
+        "offer_wave": 6,
+        "outcome": 7,
+        "position": "(360.0, 635.0)",
+        "proof": "kill",
+        "sample": 646069236,
+        "source_wave": 6
+      },
+      {
+        "id": "expert.hive.stagger.signal",
+        "removed": "collected"
+      }
+    ],
+    "extra_quiet_seconds": 0.35,
+    "finish": 8,
+    "gates": {
+      "0": 0.0,
+      "1": 2.85,
+      "2": 6.55,
+      "3": 8.367,
+      "4": 9.817,
+      "5": 15.183,
+      "6": 17.3,
+      "7": 24.3
+    },
+    "hit_rank": [
+      -1,
+      -1
+    ],
+    "intentional_low": false,
+    "kills": {
+      "x11_required_brood": 2.117,
+      "x11_stagger_signal": 4.4,
+      "x11_withdraw_signal": 1.15
+    },
+    "linked": [
+      [
+        6,
+        "x11_stagger_first",
+        2.45,
+        210.0
+      ],
+      [
+        6,
+        "x11_stagger_second",
+        3.55,
+        510.0
+      ]
+    ],
+    "mouse": false,
+    "offered": 8,
+    "peak_tier": 8,
+    "persisted": false,
+    "primary": "pulse_cannon",
+    "quiet_seconds": 2.283,
+    "required_retained": true,
+    "resolved_q": 315,
+    "seconds": 31.0,
+    "seed_root": "00000000000000000000000000000bb9",
+    "shape": "left_first",
+    "withdrawals": [
+      {
+        "live_linked": [],
+        "required_retained": true,
+        "source": "x11_withdraw_signal",
+        "withdrawing": [
+          "x11_withdraw_right",
+          "x11_withdraw_left"
+        ]
+      },
+      {
+        "live_linked": [
+          2
+        ],
+        "required_retained": false,
+        "source": "x11_stagger_signal",
+        "withdrawing": [
+          "x11_stagger_first",
+          "x11_stagger_second"
+        ]
+      }
+    ]
+  },
+  {
+    "accepted": true,
+    "active_low_ticks": 75,
+    "actual_low_hit": false,
+    "announcements": [
+      [
+        5,
+        "x11_withdraw_left",
+        1.3
+      ],
+      [
+        5,
+        "x11_withdraw_right",
+        2.4
+      ],
+      [
+        6,
+        "x11_stagger_first",
+        1.35
+      ],
+      [
+        6,
+        "x11_stagger_second",
+        2.45
+      ]
+    ],
+    "bad_tail": false,
+    "banked": false,
+    "base_shape": "original",
+    "boss": {
+      "committed_volleys": 2,
+      "cycles": 0,
+      "early_interrupts": 0,
+      "fallback_volleys": 0,
+      "hp": [
+        0,
+        0,
+        0
+      ],
+      "late_interrupts": 2,
+      "openings": 1
+    },
+    "boss_bolts": 4,
+    "boss_persist": true,
+    "broad_comparison_hold": false,
+    "choice": "cross",
+    "collected": 7,
+    "complete": true,
+    "contacts": 0,
+    "entry": 1,
+    "exits": {
+      "x11_stagger_dive": 7.0
+    },
+    "extra_events": [
+      {
+        "chance": 8500,
+        "dry_after": 0,
+        "dry_before": 0,
+        "effective_rank": 7,
+        "expected_rank_centi": 1477,
+        "forced": false,
+        "id": "expert.hive.required.brood",
+        "offer_wave": 6,
+        "outcome": 7,
+        "position": "(295.0, 635.0)",
+        "proof": "kill",
+        "sample": 2311007965,
+        "source_wave": 5
+      },
+      {
+        "id": "expert.hive.required.brood",
+        "removed": "missed"
+      },
+      {
+        "chance": 8500,
+        "dry_after": 0,
+        "dry_before": 0,
+        "effective_rank": 7,
+        "expected_rank_centi": 1492,
+        "forced": false,
+        "id": "expert.hive.stagger.signal",
+        "offer_wave": 6,
+        "outcome": 7,
+        "position": "(360.0, 635.0)",
+        "proof": "kill",
+        "sample": 646069236,
+        "source_wave": 6
+      },
+      {
+        "id": "expert.hive.stagger.signal",
+        "removed": "collected"
+      }
+    ],
+    "extra_quiet_seconds": 0.05,
+    "finish": 8,
+    "gates": {
+      "0": 0.0,
+      "1": 2.85,
+      "2": 6.55,
+      "3": 8.367,
+      "4": 9.817,
+      "5": 15.183,
+      "6": 20.0,
+      "7": 27.0
+    },
+    "hit_rank": [
+      -1,
+      -1
+    ],
+    "intentional_low": false,
+    "kills": {
+      "x11_required_brood": 4.817,
+      "x11_stagger_signal": 4.4,
+      "x11_withdraw_signal": 4.05
+    },
+    "linked": [
+      [
+        5,
+        "x11_withdraw_left",
+        2.4,
+        180.0
+      ],
+      [
+        5,
+        "x11_withdraw_right",
+        3.5,
+        540.0
+      ],
+      [
+        6,
+        "x11_stagger_first",
+        2.45,
+        210.0
+      ],
+      [
+        6,
+        "x11_stagger_second",
+        3.55,
+        510.0
+      ]
+    ],
+    "mouse": false,
+    "offered": 8,
+    "peak_tier": 8,
+    "persisted": true,
+    "primary": "pulse_cannon",
+    "quiet_seconds": 2.283,
+    "required_retained": true,
+    "resolved_q": 315,
+    "seconds": 33.7,
+    "seed_root": "00000000000000000000000000000bb9",
+    "shape": "left_first",
+    "withdrawals": [
+      {
+        "live_linked": [
+          4
+        ],
+        "required_retained": true,
+        "source": "x11_withdraw_signal",
+        "withdrawing": [
+          "x11_withdraw_right",
+          "x11_withdraw_left"
+        ]
+      },
+      {
+        "live_linked": [
+          6
+        ],
+        "required_retained": false,
+        "source": "x11_stagger_signal",
+        "withdrawing": [
+          "x11_stagger_first",
+          "x11_stagger_second"
+        ]
+      }
+    ]
+  },
+  {
+    "accepted": true,
+    "active_low_ticks": 75,
+    "actual_low_hit": false,
+    "announcements": [
+      [
+        6,
+        "x11_stagger_first",
+        1.35
+      ],
+      [
+        6,
+        "x11_stagger_second",
+        2.45
+      ]
+    ],
+    "bad_tail": false,
+    "banked": false,
+    "base_shape": "mirror",
+    "boss": {
+      "committed_volleys": 1,
+      "cycles": 0,
+      "early_interrupts": 1,
+      "fallback_volleys": 0,
+      "hp": [
+        0,
+        0,
+        0
+      ],
+      "late_interrupts": 1,
+      "openings": 1
+    },
+    "boss_bolts": 2,
+    "boss_persist": true,
+    "broad_comparison_hold": false,
+    "choice": "interrupt",
+    "collected": 5,
+    "complete": true,
+    "contacts": 0,
+    "entry": 1,
+    "exits": {
+      "x11_stagger_dive": 7.0
+    },
+    "extra_events": [
+      {
+        "chance": 8500,
+        "dry_after": 0,
+        "dry_before": 0,
+        "effective_rank": 5,
+        "expected_rank_centi": 1477,
+        "forced": false,
+        "id": "expert.hive.required.brood",
+        "offer_wave": 6,
+        "outcome": 7,
+        "position": "(425.0, 635.0)",
+        "proof": "kill",
+        "sample": 1069889698,
+        "source_wave": 5
+      },
+      {
+        "id": "expert.hive.required.brood",
+        "removed": "missed"
+      },
+      {
+        "chance": 8500,
+        "dry_after": 0,
+        "dry_before": 0,
+        "effective_rank": 5,
+        "expected_rank_centi": 1492,
+        "forced": false,
+        "id": "expert.hive.stagger.signal",
+        "offer_wave": 6,
+        "outcome": 7,
+        "position": "(360.0, 635.0)",
+        "proof": "kill",
+        "sample": 844835704,
+        "source_wave": 6
+      },
+      {
+        "id": "expert.hive.stagger.signal",
+        "removed": "collected"
+      }
+    ],
+    "extra_quiet_seconds": 0.317,
+    "finish": 6,
+    "gates": {
+      "0": 0.0,
+      "1": 2.85,
+      "2": 6.55,
+      "3": 8.5,
+      "4": 10.483,
+      "5": 14.233,
+      "6": 16.4,
+      "7": 23.4
+    },
+    "hit_rank": [
+      -1,
+      -1
+    ],
+    "intentional_low": false,
+    "kills": {
+      "x11_required_brood": 2.167,
+      "x11_stagger_signal": 4.433,
+      "x11_withdraw_signal": 1.183
+    },
+    "linked": [
+      [
+        6,
+        "x11_stagger_first",
+        2.45,
+        510.0
+      ],
+      [
+        6,
+        "x11_stagger_second",
+        3.55,
+        210.0
+      ]
+    ],
+    "mouse": true,
+    "offered": 7,
+    "peak_tier": 6,
+    "persisted": false,
+    "primary": "pulse_cannon",
+    "quiet_seconds": 2.283,
+    "required_retained": true,
+    "resolved_q": 315,
+    "seconds": 30.083,
+    "seed_root": "00000000000000000000000000000bc9",
+    "shape": "right_first",
+    "withdrawals": [
+      {
+        "live_linked": [],
+        "required_retained": true,
+        "source": "x11_withdraw_signal",
+        "withdrawing": [
+          "x11_withdraw_right",
+          "x11_withdraw_left"
+        ]
+      },
+      {
+        "live_linked": [
+          4
+        ],
+        "required_retained": false,
+        "source": "x11_stagger_signal",
+        "withdrawing": [
+          "x11_stagger_first",
+          "x11_stagger_second"
+        ]
+      }
+    ]
+  },
+  {
+    "accepted": true,
+    "active_low_ticks": 75,
+    "actual_low_hit": false,
+    "announcements": [
+      [
+        5,
+        "x11_withdraw_left",
+        1.3
+      ],
+      [
+        5,
+        "x11_withdraw_right",
+        2.4
+      ],
+      [
+        6,
+        "x11_stagger_first",
+        1.35
+      ],
+      [
+        6,
+        "x11_stagger_second",
+        2.45
+      ]
+    ],
+    "bad_tail": false,
+    "banked": false,
+    "base_shape": "mirror",
+    "boss": {
+      "committed_volleys": 2,
+      "cycles": 0,
+      "early_interrupts": 0,
+      "fallback_volleys": 0,
+      "hp": [
+        0,
+        0,
+        0
+      ],
+      "late_interrupts": 2,
+      "openings": 1
+    },
+    "boss_bolts": 4,
+    "boss_persist": true,
+    "broad_comparison_hold": false,
+    "choice": "cross",
+    "collected": 5,
+    "complete": true,
+    "contacts": 0,
+    "entry": 1,
+    "exits": {
+      "x11_stagger_dive": 7.0
+    },
+    "extra_events": [
+      {
+        "chance": 8500,
+        "dry_after": 0,
+        "dry_before": 0,
+        "effective_rank": 5,
+        "expected_rank_centi": 1477,
+        "forced": false,
+        "id": "expert.hive.required.brood",
+        "offer_wave": 6,
+        "outcome": 7,
+        "position": "(425.0, 635.0)",
+        "proof": "kill",
+        "sample": 1069889698,
+        "source_wave": 5
+      },
+      {
+        "id": "expert.hive.required.brood",
+        "removed": "missed"
+      },
+      {
+        "chance": 8500,
+        "dry_after": 0,
+        "dry_before": 0,
+        "effective_rank": 5,
+        "expected_rank_centi": 1492,
+        "forced": false,
+        "id": "expert.hive.stagger.signal",
+        "offer_wave": 6,
+        "outcome": 7,
+        "position": "(360.0, 635.0)",
+        "proof": "kill",
+        "sample": 844835704,
+        "source_wave": 6
+      },
+      {
+        "id": "expert.hive.stagger.signal",
+        "removed": "collected"
+      }
+    ],
+    "extra_quiet_seconds": 0.05,
+    "finish": 6,
+    "gates": {
+      "0": 0.0,
+      "1": 2.85,
+      "2": 6.55,
+      "3": 8.5,
+      "4": 10.483,
+      "5": 14.233,
+      "6": 19.1,
+      "7": 26.1
+    },
+    "hit_rank": [
+      -1,
+      -1
+    ],
+    "intentional_low": false,
+    "kills": {
+      "x11_required_brood": 4.867,
+      "x11_stagger_signal": 4.433,
+      "x11_withdraw_signal": 4.067
+    },
+    "linked": [
+      [
+        5,
+        "x11_withdraw_left",
+        2.4,
+        540.0
+      ],
+      [
+        5,
+        "x11_withdraw_right",
+        3.5,
+        180.0
+      ],
+      [
+        6,
+        "x11_stagger_first",
+        2.45,
+        510.0
+      ],
+      [
+        6,
+        "x11_stagger_second",
+        3.55,
+        210.0
+      ]
+    ],
+    "mouse": true,
+    "offered": 7,
+    "peak_tier": 6,
+    "persisted": true,
+    "primary": "pulse_cannon",
+    "quiet_seconds": 2.283,
+    "required_retained": true,
+    "resolved_q": 315,
+    "seconds": 32.783,
+    "seed_root": "00000000000000000000000000000bc9",
+    "shape": "right_first",
+    "withdrawals": [
+      {
+        "live_linked": [
+          6
+        ],
+        "required_retained": true,
+        "source": "x11_withdraw_signal",
+        "withdrawing": [
+          "x11_withdraw_right",
+          "x11_withdraw_left"
+        ]
+      },
+      {
+        "live_linked": [
+          8
+        ],
+        "required_retained": false,
+        "source": "x11_stagger_signal",
+        "withdrawing": [
+          "x11_stagger_first",
+          "x11_stagger_second"
+        ]
+      }
+    ]
+  },
+  {
+    "accepted": true,
+    "active_low_ticks": 75,
+    "actual_low_hit": false,
+    "announcements": [
+      [
+        6,
+        "x11_stagger_first",
+        1.35
+      ],
+      [
+        6,
+        "x11_stagger_second",
+        2.45
+      ]
+    ],
+    "bad_tail": false,
+    "banked": false,
+    "base_shape": "original",
+    "boss": {
+      "committed_volleys": 1,
+      "cycles": 0,
+      "early_interrupts": 1,
+      "fallback_volleys": 0,
+      "hp": [
+        0,
+        0,
+        0
+      ],
+      "late_interrupts": 1,
+      "openings": 1
+    },
+    "boss_bolts": 2,
+    "boss_persist": true,
+    "broad_comparison_hold": false,
+    "choice": "interrupt",
+    "collected": 1,
+    "complete": true,
+    "contacts": 0,
+    "entry": 14,
+    "exits": {
+      "x11_stagger_dive": 7.0
+    },
+    "extra_events": [
+      {
+        "chance": 0,
+        "dry_after": 0,
+        "dry_before": 0,
+        "effective_rank": 15,
+        "expected_rank_centi": 1477,
+        "forced": false,
+        "id": "expert.hive.required.brood",
+        "offer_wave": 6,
+        "outcome": 3,
+        "position": "(295.0, 635.0)",
+        "proof": "kill",
+        "sample": -1,
+        "source_wave": 5
+      },
+      {
+        "chance": 0,
+        "dry_after": 0,
+        "dry_before": 0,
+        "effective_rank": 15,
+        "expected_rank_centi": 1492,
+        "forced": false,
+        "id": "expert.hive.stagger.signal",
+        "offer_wave": 6,
+        "outcome": 3,
+        "position": "(360.0, 635.0)",
+        "proof": "kill",
+        "sample": -1,
+        "source_wave": 6
+      }
+    ],
+    "extra_quiet_seconds": 0.317,
+    "finish": 15,
+    "gates": {
+      "0": 0.0,
+      "1": 2.717,
+      "2": 6.367,
+      "3": 8.0,
+      "4": 9.383,
+      "5": 12.95,
+      "6": 15.083,
+      "7": 22.083
+    },
+    "hit_rank": [
+      -1,
+      -1
+    ],
+    "intentional_low": false,
+    "kills": {
+      "x11_required_brood": 2.133,
+      "x11_stagger_signal": 4.4,
+      "x11_withdraw_signal": 1.183
+    },
+    "linked": [
+      [
+        6,
+        "x11_stagger_first",
+        2.45,
+        210.0
+      ],
+      [
+        6,
+        "x11_stagger_second",
+        3.55,
+        510.0
+      ]
+    ],
+    "mouse": false,
+    "offered": 1,
+    "peak_tier": 15,
+    "persisted": false,
+    "primary": "pulse_cannon",
+    "quiet_seconds": 2.45,
+    "required_retained": true,
+    "resolved_q": 315,
+    "seconds": 28.683,
+    "seed_root": "00000000000000000000000000000bb9",
+    "shape": "left_first",
+    "withdrawals": [
+      {
+        "live_linked": [],
+        "required_retained": true,
+        "source": "x11_withdraw_signal",
+        "withdrawing": [
+          "x11_withdraw_right",
+          "x11_withdraw_left"
+        ]
+      },
+      {
+        "live_linked": [
+          2
+        ],
+        "required_retained": false,
+        "source": "x11_stagger_signal",
+        "withdrawing": [
+          "x11_stagger_first",
+          "x11_stagger_second"
+        ]
+      }
+    ]
+  },
+  {
+    "accepted": true,
+    "active_low_ticks": 75,
+    "actual_low_hit": false,
+    "announcements": [
+      [
+        5,
+        "x11_withdraw_left",
+        1.3
+      ],
+      [
+        5,
+        "x11_withdraw_right",
+        2.4
+      ],
+      [
+        6,
+        "x11_stagger_first",
+        1.35
+      ],
+      [
+        6,
+        "x11_stagger_second",
+        2.45
+      ]
+    ],
+    "bad_tail": false,
+    "banked": false,
+    "base_shape": "original",
+    "boss": {
+      "committed_volleys": 2,
+      "cycles": 0,
+      "early_interrupts": 0,
+      "fallback_volleys": 0,
+      "hp": [
+        0,
+        0,
+        0
+      ],
+      "late_interrupts": 2,
+      "openings": 1
+    },
+    "boss_bolts": 4,
+    "boss_persist": true,
+    "broad_comparison_hold": false,
+    "choice": "cross",
+    "collected": 1,
+    "complete": true,
+    "contacts": 0,
+    "entry": 14,
+    "exits": {
+      "x11_stagger_dive": 7.0
+    },
+    "extra_events": [
+      {
+        "chance": 0,
+        "dry_after": 0,
+        "dry_before": 0,
+        "effective_rank": 15,
+        "expected_rank_centi": 1477,
+        "forced": false,
+        "id": "expert.hive.required.brood",
+        "offer_wave": 6,
+        "outcome": 3,
+        "position": "(295.0, 635.0)",
+        "proof": "kill",
+        "sample": -1,
+        "source_wave": 5
+      },
+      {
+        "chance": 0,
+        "dry_after": 0,
+        "dry_before": 0,
+        "effective_rank": 15,
+        "expected_rank_centi": 1492,
+        "forced": false,
+        "id": "expert.hive.stagger.signal",
+        "offer_wave": 6,
+        "outcome": 3,
+        "position": "(360.0, 635.0)",
+        "proof": "kill",
+        "sample": -1,
+        "source_wave": 6
+      }
+    ],
+    "extra_quiet_seconds": 0.05,
+    "finish": 15,
+    "gates": {
+      "0": 0.0,
+      "1": 2.717,
+      "2": 6.367,
+      "3": 8.0,
+      "4": 9.383,
+      "5": 12.95,
+      "6": 17.733,
+      "7": 24.733
+    },
+    "hit_rank": [
+      -1,
+      -1
+    ],
+    "intentional_low": false,
+    "kills": {
+      "x11_required_brood": 4.783,
+      "x11_stagger_signal": 4.4,
+      "x11_withdraw_signal": 4.017
+    },
+    "linked": [
+      [
+        5,
+        "x11_withdraw_left",
+        2.4,
+        180.0
+      ],
+      [
+        5,
+        "x11_withdraw_right",
+        3.5,
+        540.0
+      ],
+      [
+        6,
+        "x11_stagger_first",
+        2.45,
+        210.0
+      ],
+      [
+        6,
+        "x11_stagger_second",
+        3.55,
+        510.0
+      ]
+    ],
+    "mouse": false,
+    "offered": 1,
+    "peak_tier": 15,
+    "persisted": true,
+    "primary": "pulse_cannon",
+    "quiet_seconds": 2.45,
+    "required_retained": true,
+    "resolved_q": 315,
+    "seconds": 31.333,
+    "seed_root": "00000000000000000000000000000bb9",
+    "shape": "left_first",
+    "withdrawals": [
+      {
+        "live_linked": [
+          4
+        ],
+        "required_retained": true,
+        "source": "x11_withdraw_signal",
+        "withdrawing": [
+          "x11_withdraw_right",
+          "x11_withdraw_left"
+        ]
+      },
+      {
+        "live_linked": [
+          6
+        ],
+        "required_retained": false,
+        "source": "x11_stagger_signal",
+        "withdrawing": [
+          "x11_stagger_first",
+          "x11_stagger_second"
+        ]
+      }
+    ]
+  },
+  {
+    "accepted": true,
+    "active_low_ticks": 75,
+    "actual_low_hit": false,
+    "announcements": [
+      [
+        6,
+        "x11_stagger_first",
+        1.35
+      ],
+      [
+        6,
+        "x11_stagger_second",
+        2.45
+      ]
+    ],
+    "bad_tail": false,
+    "banked": false,
+    "base_shape": "mirror",
+    "boss": {
+      "committed_volleys": 1,
+      "cycles": 0,
+      "early_interrupts": 1,
+      "fallback_volleys": 0,
+      "hp": [
+        0,
+        0,
+        0
+      ],
+      "late_interrupts": 1,
+      "openings": 1
+    },
+    "boss_bolts": 2,
+    "boss_persist": true,
+    "broad_comparison_hold": false,
+    "choice": "interrupt",
+    "collected": 1,
+    "complete": true,
+    "contacts": 0,
+    "entry": 14,
+    "exits": {
+      "x11_stagger_dive": 7.0
+    },
+    "extra_events": [
+      {
+        "chance": 0,
+        "dry_after": 0,
+        "dry_before": 0,
+        "effective_rank": 15,
+        "expected_rank_centi": 1477,
+        "forced": false,
+        "id": "expert.hive.required.brood",
+        "offer_wave": 6,
+        "outcome": 3,
+        "position": "(425.0, 635.0)",
+        "proof": "kill",
+        "sample": -1,
+        "source_wave": 5
+      },
+      {
+        "chance": 0,
+        "dry_after": 0,
+        "dry_before": 0,
+        "effective_rank": 15,
+        "expected_rank_centi": 1492,
+        "forced": false,
+        "id": "expert.hive.stagger.signal",
+        "offer_wave": 6,
+        "outcome": 3,
+        "position": "(360.0, 635.0)",
+        "proof": "kill",
+        "sample": -1,
+        "source_wave": 6
+      }
+    ],
+    "extra_quiet_seconds": 0.333,
+    "finish": 15,
+    "gates": {
+      "0": 0.0,
+      "1": 1.617,
+      "2": 5.317,
+      "3": 6.883,
+      "4": 8.15,
+      "5": 11.717,
+      "6": 13.85,
+      "7": 20.85
+    },
+    "hit_rank": [
+      -1,
+      -1
+    ],
+    "intentional_low": false,
+    "kills": {
+      "x11_required_brood": 2.133,
+      "x11_stagger_signal": 4.383,
+      "x11_withdraw_signal": 1.167
+    },
+    "linked": [
+      [
+        6,
+        "x11_stagger_first",
+        2.45,
+        510.0
+      ],
+      [
+        6,
+        "x11_stagger_second",
+        3.55,
+        210.0
+      ]
+    ],
+    "mouse": true,
+    "offered": 1,
+    "peak_tier": 15,
+    "persisted": false,
+    "primary": "pulse_cannon",
+    "quiet_seconds": 2.45,
+    "required_retained": true,
+    "resolved_q": 315,
+    "seconds": 27.45,
+    "seed_root": "00000000000000000000000000000bc9",
+    "shape": "right_first",
+    "withdrawals": [
+      {
+        "live_linked": [],
+        "required_retained": true,
+        "source": "x11_withdraw_signal",
+        "withdrawing": [
+          "x11_withdraw_right",
+          "x11_withdraw_left"
+        ]
+      },
+      {
+        "live_linked": [
+          2
+        ],
+        "required_retained": false,
+        "source": "x11_stagger_signal",
+        "withdrawing": [
+          "x11_stagger_first",
+          "x11_stagger_second"
+        ]
+      }
+    ]
+  },
+  {
+    "accepted": true,
+    "active_low_ticks": 75,
+    "actual_low_hit": false,
+    "announcements": [
+      [
+        5,
+        "x11_withdraw_left",
+        1.3
+      ],
+      [
+        5,
+        "x11_withdraw_right",
+        2.4
+      ],
+      [
+        6,
+        "x11_stagger_first",
+        1.35
+      ],
+      [
+        6,
+        "x11_stagger_second",
+        2.45
+      ]
+    ],
+    "bad_tail": false,
+    "banked": false,
+    "base_shape": "mirror",
+    "boss": {
+      "committed_volleys": 2,
+      "cycles": 0,
+      "early_interrupts": 0,
+      "fallback_volleys": 0,
+      "hp": [
+        0,
+        0,
+        0
+      ],
+      "late_interrupts": 2,
+      "openings": 1
+    },
+    "boss_bolts": 4,
+    "boss_persist": true,
+    "broad_comparison_hold": false,
+    "choice": "cross",
+    "collected": 1,
+    "complete": true,
+    "contacts": 0,
+    "entry": 14,
+    "exits": {
+      "x11_stagger_dive": 7.0
+    },
+    "extra_events": [
+      {
+        "chance": 0,
+        "dry_after": 0,
+        "dry_before": 0,
+        "effective_rank": 15,
+        "expected_rank_centi": 1477,
+        "forced": false,
+        "id": "expert.hive.required.brood",
+        "offer_wave": 6,
+        "outcome": 3,
+        "position": "(425.0, 635.0)",
+        "proof": "kill",
+        "sample": -1,
+        "source_wave": 5
+      },
+      {
+        "chance": 0,
+        "dry_after": 0,
+        "dry_before": 0,
+        "effective_rank": 15,
+        "expected_rank_centi": 1492,
+        "forced": false,
+        "id": "expert.hive.stagger.signal",
+        "offer_wave": 6,
+        "outcome": 3,
+        "position": "(360.0, 635.0)",
+        "proof": "kill",
+        "sample": -1,
+        "source_wave": 6
+      }
+    ],
+    "extra_quiet_seconds": 0.05,
+    "finish": 15,
+    "gates": {
+      "0": 0.0,
+      "1": 1.617,
+      "2": 5.317,
+      "3": 6.883,
+      "4": 8.15,
+      "5": 11.717,
+      "6": 16.517,
+      "7": 23.517
+    },
+    "hit_rank": [
+      -1,
+      -1
+    ],
+    "intentional_low": false,
+    "kills": {
+      "x11_required_brood": 4.8,
+      "x11_stagger_signal": 4.4,
+      "x11_withdraw_signal": 4.017
+    },
+    "linked": [
+      [
+        5,
+        "x11_withdraw_left",
+        2.4,
+        540.0
+      ],
+      [
+        5,
+        "x11_withdraw_right",
+        3.5,
+        180.0
+      ],
+      [
+        6,
+        "x11_stagger_first",
+        2.45,
+        510.0
+      ],
+      [
+        6,
+        "x11_stagger_second",
+        3.55,
+        210.0
+      ]
+    ],
+    "mouse": true,
+    "offered": 1,
+    "peak_tier": 15,
+    "persisted": true,
+    "primary": "pulse_cannon",
+    "quiet_seconds": 2.45,
+    "required_retained": true,
+    "resolved_q": 315,
+    "seconds": 30.067,
+    "seed_root": "00000000000000000000000000000bc9",
+    "shape": "right_first",
+    "withdrawals": [
+      {
+        "live_linked": [
+          4
+        ],
+        "required_retained": true,
+        "source": "x11_withdraw_signal",
+        "withdrawing": [
+          "x11_withdraw_right",
+          "x11_withdraw_left"
+        ]
+      },
+      {
+        "live_linked": [
+          6
+        ],
+        "required_retained": false,
+        "source": "x11_stagger_signal",
+        "withdrawing": [
+          "x11_stagger_first",
+          "x11_stagger_second"
+        ]
+      }
+    ]
+  },
+  {
+    "accepted": true,
+    "active_low_ticks": 75,
+    "actual_low_hit": false,
+    "announcements": [
+      [
+        6,
+        "x11_stagger_first",
+        1.35
+      ],
+      [
+        6,
+        "x11_stagger_second",
+        2.45
+      ]
+    ],
+    "bad_tail": false,
+    "banked": false,
+    "base_shape": "original",
+    "boss": {
+      "committed_volleys": 1,
+      "cycles": 0,
+      "early_interrupts": 1,
+      "fallback_volleys": 0,
+      "hp": [
+        0,
+        0,
+        0
+      ],
+      "late_interrupts": 1,
+      "openings": 1
+    },
+    "boss_bolts": 2,
+    "boss_persist": true,
+    "broad_comparison_hold": false,
+    "choice": "interrupt",
+    "collected": 0,
+    "complete": true,
+    "contacts": 0,
+    "entry": 15,
+    "exits": {
+      "x11_stagger_dive": 7.0
+    },
+    "extra_events": [
+      {
+        "chance": 0,
+        "dry_after": 0,
+        "dry_before": 0,
+        "effective_rank": 15,
+        "expected_rank_centi": 1477,
+        "forced": false,
+        "id": "expert.hive.required.brood",
+        "offer_wave": 6,
+        "outcome": 3,
+        "position": "(295.0, 635.0)",
+        "proof": "kill",
+        "sample": -1,
+        "source_wave": 5
+      },
+      {
+        "chance": 0,
+        "dry_after": 0,
+        "dry_before": 0,
+        "effective_rank": 15,
+        "expected_rank_centi": 1492,
+        "forced": false,
+        "id": "expert.hive.stagger.signal",
+        "offer_wave": 6,
+        "outcome": 3,
+        "position": "(360.0, 635.0)",
+        "proof": "kill",
+        "sample": -1,
+        "source_wave": 6
+      }
+    ],
+    "extra_quiet_seconds": 0.317,
+    "finish": 15,
+    "gates": {
+      "0": 0.0,
+      "1": 1.617,
+      "2": 5.317,
+      "3": 6.867,
+      "4": 8.233,
+      "5": 11.8,
+      "6": 13.933,
+      "7": 20.933
+    },
+    "hit_rank": [
+      -1,
+      -1
+    ],
+    "intentional_low": false,
+    "kills": {
+      "x11_required_brood": 2.133,
+      "x11_stagger_signal": 4.383,
+      "x11_withdraw_signal": 1.183
+    },
+    "linked": [
+      [
+        6,
+        "x11_stagger_first",
+        2.45,
+        210.0
+      ],
+      [
+        6,
+        "x11_stagger_second",
+        3.55,
+        510.0
+      ]
+    ],
+    "mouse": false,
+    "offered": 0,
+    "peak_tier": 15,
+    "persisted": false,
+    "primary": "pulse_cannon",
+    "quiet_seconds": 2.45,
+    "required_retained": true,
+    "resolved_q": 315,
+    "seconds": 27.483,
+    "seed_root": "00000000000000000000000000000bb9",
+    "shape": "left_first",
+    "withdrawals": [
+      {
+        "live_linked": [],
+        "required_retained": true,
+        "source": "x11_withdraw_signal",
+        "withdrawing": [
+          "x11_withdraw_right",
+          "x11_withdraw_left"
+        ]
+      },
+      {
+        "live_linked": [
+          2
+        ],
+        "required_retained": false,
+        "source": "x11_stagger_signal",
+        "withdrawing": [
+          "x11_stagger_first",
+          "x11_stagger_second"
+        ]
+      }
+    ]
+  },
+  {
+    "accepted": true,
+    "active_low_ticks": 75,
+    "actual_low_hit": false,
+    "announcements": [
+      [
+        5,
+        "x11_withdraw_left",
+        1.3
+      ],
+      [
+        5,
+        "x11_withdraw_right",
+        2.4
+      ],
+      [
+        6,
+        "x11_stagger_first",
+        1.35
+      ],
+      [
+        6,
+        "x11_stagger_second",
+        2.45
+      ]
+    ],
+    "bad_tail": false,
+    "banked": false,
+    "base_shape": "original",
+    "boss": {
+      "committed_volleys": 2,
+      "cycles": 0,
+      "early_interrupts": 0,
+      "fallback_volleys": 0,
+      "hp": [
+        0,
+        0,
+        0
+      ],
+      "late_interrupts": 2,
+      "openings": 1
+    },
+    "boss_bolts": 4,
+    "boss_persist": true,
+    "broad_comparison_hold": false,
+    "choice": "cross",
+    "collected": 0,
+    "complete": true,
+    "contacts": 0,
+    "entry": 15,
+    "exits": {
+      "x11_stagger_dive": 7.0
+    },
+    "extra_events": [
+      {
+        "chance": 0,
+        "dry_after": 0,
+        "dry_before": 0,
+        "effective_rank": 15,
+        "expected_rank_centi": 1477,
+        "forced": false,
+        "id": "expert.hive.required.brood",
+        "offer_wave": 6,
+        "outcome": 3,
+        "position": "(295.0, 635.0)",
+        "proof": "kill",
+        "sample": -1,
+        "source_wave": 5
+      },
+      {
+        "chance": 0,
+        "dry_after": 0,
+        "dry_before": 0,
+        "effective_rank": 15,
+        "expected_rank_centi": 1492,
+        "forced": false,
+        "id": "expert.hive.stagger.signal",
+        "offer_wave": 6,
+        "outcome": 3,
+        "position": "(360.0, 635.0)",
+        "proof": "kill",
+        "sample": -1,
+        "source_wave": 6
+      }
+    ],
+    "extra_quiet_seconds": 0.05,
+    "finish": 15,
+    "gates": {
+      "0": 0.0,
+      "1": 1.617,
+      "2": 5.317,
+      "3": 6.867,
+      "4": 8.233,
+      "5": 11.8,
+      "6": 16.567,
+      "7": 23.567
+    },
+    "hit_rank": [
+      -1,
+      -1
+    ],
+    "intentional_low": false,
+    "kills": {
+      "x11_required_brood": 4.767,
+      "x11_stagger_signal": 4.4,
+      "x11_withdraw_signal": 4.033
+    },
+    "linked": [
+      [
+        5,
+        "x11_withdraw_left",
+        2.4,
+        180.0
+      ],
+      [
+        5,
+        "x11_withdraw_right",
+        3.5,
+        540.0
+      ],
+      [
+        6,
+        "x11_stagger_first",
+        2.45,
+        210.0
+      ],
+      [
+        6,
+        "x11_stagger_second",
+        3.55,
+        510.0
+      ]
+    ],
+    "mouse": false,
+    "offered": 0,
+    "peak_tier": 15,
+    "persisted": true,
+    "primary": "pulse_cannon",
+    "quiet_seconds": 2.45,
+    "required_retained": true,
+    "resolved_q": 315,
+    "seconds": 30.167,
+    "seed_root": "00000000000000000000000000000bb9",
+    "shape": "left_first",
+    "withdrawals": [
+      {
+        "live_linked": [
+          4
+        ],
+        "required_retained": true,
+        "source": "x11_withdraw_signal",
+        "withdrawing": [
+          "x11_withdraw_right",
+          "x11_withdraw_left"
+        ]
+      },
+      {
+        "live_linked": [
+          6
+        ],
+        "required_retained": false,
+        "source": "x11_stagger_signal",
+        "withdrawing": [
+          "x11_stagger_first",
+          "x11_stagger_second"
+        ]
+      }
+    ]
+  },
+  {
+    "accepted": true,
+    "active_low_ticks": 75,
+    "actual_low_hit": false,
+    "announcements": [
+      [
+        6,
+        "x11_stagger_first",
+        1.35
+      ],
+      [
+        6,
+        "x11_stagger_second",
+        2.45
+      ]
+    ],
+    "bad_tail": false,
+    "banked": false,
+    "base_shape": "mirror",
+    "boss": {
+      "committed_volleys": 1,
+      "cycles": 0,
+      "early_interrupts": 1,
+      "fallback_volleys": 0,
+      "hp": [
+        0,
+        0,
+        0
+      ],
+      "late_interrupts": 1,
+      "openings": 1
+    },
+    "boss_bolts": 2,
+    "boss_persist": true,
+    "broad_comparison_hold": false,
+    "choice": "interrupt",
+    "collected": 0,
+    "complete": true,
+    "contacts": 0,
+    "entry": 15,
+    "exits": {
+      "x11_stagger_dive": 7.0
+    },
+    "extra_events": [
+      {
+        "chance": 0,
+        "dry_after": 0,
+        "dry_before": 0,
+        "effective_rank": 15,
+        "expected_rank_centi": 1477,
+        "forced": false,
+        "id": "expert.hive.required.brood",
+        "offer_wave": 6,
+        "outcome": 3,
+        "position": "(425.0, 635.0)",
+        "proof": "kill",
+        "sample": -1,
+        "source_wave": 5
+      },
+      {
+        "chance": 0,
+        "dry_after": 0,
+        "dry_before": 0,
+        "effective_rank": 15,
+        "expected_rank_centi": 1492,
+        "forced": false,
+        "id": "expert.hive.stagger.signal",
+        "offer_wave": 6,
+        "outcome": 3,
+        "position": "(360.0, 635.0)",
+        "proof": "kill",
+        "sample": -1,
+        "source_wave": 6
+      }
+    ],
+    "extra_quiet_seconds": 0.317,
+    "finish": 15,
+    "gates": {
+      "0": 0.0,
+      "1": 1.617,
+      "2": 5.317,
+      "3": 6.867,
+      "4": 8.15,
+      "5": 11.717,
+      "6": 13.867,
+      "7": 20.867
+    },
+    "hit_rank": [
+      -1,
+      -1
+    ],
+    "intentional_low": false,
+    "kills": {
+      "x11_required_brood": 2.15,
+      "x11_stagger_signal": 4.383,
+      "x11_withdraw_signal": 1.183
+    },
+    "linked": [
+      [
+        6,
+        "x11_stagger_first",
+        2.45,
+        510.0
+      ],
+      [
+        6,
+        "x11_stagger_second",
+        3.55,
+        210.0
+      ]
+    ],
+    "mouse": true,
+    "offered": 0,
+    "peak_tier": 15,
+    "persisted": false,
+    "primary": "pulse_cannon",
+    "quiet_seconds": 2.45,
+    "required_retained": true,
+    "resolved_q": 315,
+    "seconds": 27.417,
+    "seed_root": "00000000000000000000000000000bc9",
+    "shape": "right_first",
+    "withdrawals": [
+      {
+        "live_linked": [],
+        "required_retained": true,
+        "source": "x11_withdraw_signal",
+        "withdrawing": [
+          "x11_withdraw_right",
+          "x11_withdraw_left"
+        ]
+      },
+      {
+        "live_linked": [
+          2
+        ],
+        "required_retained": false,
+        "source": "x11_stagger_signal",
+        "withdrawing": [
+          "x11_stagger_first",
+          "x11_stagger_second"
+        ]
+      }
+    ]
+  },
+  {
+    "accepted": true,
+    "active_low_ticks": 75,
+    "actual_low_hit": false,
+    "announcements": [
+      [
+        5,
+        "x11_withdraw_left",
+        1.3
+      ],
+      [
+        5,
+        "x11_withdraw_right",
+        2.4
+      ],
+      [
+        6,
+        "x11_stagger_first",
+        1.35
+      ],
+      [
+        6,
+        "x11_stagger_second",
+        2.45
+      ]
+    ],
+    "bad_tail": false,
+    "banked": false,
+    "base_shape": "mirror",
+    "boss": {
+      "committed_volleys": 2,
+      "cycles": 0,
+      "early_interrupts": 0,
+      "fallback_volleys": 0,
+      "hp": [
+        0,
+        0,
+        0
+      ],
+      "late_interrupts": 2,
+      "openings": 1
+    },
+    "boss_bolts": 4,
+    "boss_persist": true,
+    "broad_comparison_hold": false,
+    "choice": "cross",
+    "collected": 0,
+    "complete": true,
+    "contacts": 0,
+    "entry": 15,
+    "exits": {
+      "x11_stagger_dive": 7.0
+    },
+    "extra_events": [
+      {
+        "chance": 0,
+        "dry_after": 0,
+        "dry_before": 0,
+        "effective_rank": 15,
+        "expected_rank_centi": 1477,
+        "forced": false,
+        "id": "expert.hive.required.brood",
+        "offer_wave": 6,
+        "outcome": 3,
+        "position": "(425.0, 635.0)",
+        "proof": "kill",
+        "sample": -1,
+        "source_wave": 5
+      },
+      {
+        "chance": 0,
+        "dry_after": 0,
+        "dry_before": 0,
+        "effective_rank": 15,
+        "expected_rank_centi": 1492,
+        "forced": false,
+        "id": "expert.hive.stagger.signal",
+        "offer_wave": 6,
+        "outcome": 3,
+        "position": "(360.0, 635.0)",
+        "proof": "kill",
+        "sample": -1,
+        "source_wave": 6
+      }
+    ],
+    "extra_quiet_seconds": 0.05,
+    "finish": 15,
+    "gates": {
+      "0": 0.0,
+      "1": 1.617,
+      "2": 5.317,
+      "3": 6.867,
+      "4": 8.15,
+      "5": 11.717,
+      "6": 16.5,
+      "7": 23.5
+    },
+    "hit_rank": [
+      -1,
+      -1
+    ],
+    "intentional_low": false,
+    "kills": {
+      "x11_required_brood": 4.783,
+      "x11_stagger_signal": 4.4,
+      "x11_withdraw_signal": 4.033
+    },
+    "linked": [
+      [
+        5,
+        "x11_withdraw_left",
+        2.4,
+        540.0
+      ],
+      [
+        5,
+        "x11_withdraw_right",
+        3.5,
+        180.0
+      ],
+      [
+        6,
+        "x11_stagger_first",
+        2.45,
+        510.0
+      ],
+      [
+        6,
+        "x11_stagger_second",
+        3.55,
+        210.0
+      ]
+    ],
+    "mouse": true,
+    "offered": 0,
+    "peak_tier": 15,
+    "persisted": true,
+    "primary": "pulse_cannon",
+    "quiet_seconds": 2.45,
+    "required_retained": true,
+    "resolved_q": 315,
+    "seconds": 30.1,
+    "seed_root": "00000000000000000000000000000bc9",
+    "shape": "right_first",
+    "withdrawals": [
+      {
+        "live_linked": [
+          4
+        ],
+        "required_retained": true,
+        "source": "x11_withdraw_signal",
+        "withdrawing": [
+          "x11_withdraw_right",
+          "x11_withdraw_left"
+        ]
+      },
+      {
+        "live_linked": [
+          6
+        ],
+        "required_retained": false,
+        "source": "x11_stagger_signal",
+        "withdrawing": [
+          "x11_stagger_first",
+          "x11_stagger_second"
+        ]
+      }
+    ]
+  },
+  {
+    "accepted": true,
+    "active_low_ticks": 75,
+    "actual_low_hit": false,
+    "announcements": [
+      [
+        5,
+        "x11_withdraw_left",
+        1.3
+      ],
+      [
+        5,
+        "x11_withdraw_right",
+        2.4
+      ],
+      [
+        6,
+        "x11_stagger_first",
+        1.35
+      ],
+      [
+        6,
+        "x11_stagger_second",
+        2.45
+      ]
+    ],
+    "bad_tail": false,
+    "banked": false,
+    "base_shape": "original",
+    "boss": {
+      "committed_volleys": 2,
+      "cycles": 0,
+      "early_interrupts": 0,
+      "fallback_volleys": 0,
+      "hp": [
+        0,
+        0,
+        0
+      ],
+      "late_interrupts": 2,
+      "openings": 1
+    },
+    "boss_bolts": 4,
+    "boss_persist": true,
+    "broad_comparison_hold": false,
+    "choice": "cross",
+    "collected": 1,
+    "complete": true,
+    "contacts": 1,
+    "entry": 15,
+    "exits": {
+      "x11_stagger_dive": 7.0
+    },
+    "extra_events": [
+      {
+        "chance": 3416,
+        "dry_after": 0,
+        "dry_before": 0,
+        "effective_rank": 14,
+        "expected_rank_centi": 1477,
+        "forced": false,
+        "id": "expert.hive.required.brood",
+        "offer_wave": 6,
+        "outcome": 6,
+        "position": "(295.0, 635.0)",
+        "proof": "kill",
+        "sample": 2311007965,
+        "source_wave": 5
+      },
+      {
+        "chance": 3630,
+        "dry_after": 0,
+        "dry_before": 0,
+        "effective_rank": 14,
+        "expected_rank_centi": 1492,
+        "forced": false,
+        "id": "expert.hive.stagger.signal",
+        "offer_wave": 6,
+        "outcome": 7,
+        "position": "(360.0, 635.0)",
+        "proof": "kill",
+        "sample": 646069236,
+        "source_wave": 6
+      },
+      {
+        "id": "expert.hive.stagger.signal",
+        "removed": "collected"
+      }
+    ],
+    "extra_quiet_seconds": 0.05,
+    "finish": 15,
+    "gates": {
+      "0": 0.0,
+      "1": 1.617,
+      "2": 5.25,
+      "3": 6.683,
+      "4": 8.1,
+      "5": 11.467,
+      "6": 16.15,
+      "7": 23.15
+    },
+    "hit_rank": [
+      -1,
+      -1
+    ],
+    "intentional_low": false,
+    "kills": {
+      "x11_required_brood": 4.683,
+      "x11_stagger_signal": 4.333,
+      "x11_withdraw_signal": 4.0
+    },
+    "linked": [
+      [
+        5,
+        "x11_withdraw_left",
+        2.4,
+        180.0
+      ],
+      [
+        5,
+        "x11_withdraw_right",
+        3.5,
+        540.0
+      ],
+      [
+        6,
+        "x11_stagger_first",
+        2.45,
+        210.0
+      ],
+      [
+        6,
+        "x11_stagger_second",
+        3.55,
+        510.0
+      ]
+    ],
+    "mouse": false,
+    "offered": 1,
+    "peak_tier": 15,
+    "persisted": true,
+    "primary": "warden_plasma_cannon",
+    "quiet_seconds": 2.4,
+    "required_retained": true,
+    "resolved_q": 315,
+    "seconds": 29.65,
+    "seed_root": "00000000000000000000000000000bb9",
+    "shape": "left_first",
+    "withdrawals": [
+      {
+        "live_linked": [
+          4
+        ],
+        "required_retained": true,
+        "source": "x11_withdraw_signal",
+        "withdrawing": [
+          "x11_withdraw_right",
+          "x11_withdraw_left"
+        ]
+      },
+      {
+        "live_linked": [
+          6
+        ],
+        "required_retained": false,
+        "source": "x11_stagger_signal",
+        "withdrawing": [
+          "x11_stagger_first",
+          "x11_stagger_second"
+        ]
+      }
+    ]
+  },
+  {
+    "accepted": true,
+    "active_low_ticks": 75,
+    "actual_low_hit": false,
+    "announcements": [
+      [
+        5,
+        "x11_withdraw_left",
+        1.3
+      ],
+      [
+        5,
+        "x11_withdraw_right",
+        2.4
+      ],
+      [
+        6,
+        "x11_stagger_first",
+        1.35
+      ],
+      [
+        6,
+        "x11_stagger_second",
+        2.45
+      ]
+    ],
+    "bad_tail": false,
+    "banked": false,
+    "base_shape": "mirror",
+    "boss": {
+      "committed_volleys": 2,
+      "cycles": 0,
+      "early_interrupts": 0,
+      "fallback_volleys": 0,
+      "hp": [
+        0,
+        0,
+        0
+      ],
+      "late_interrupts": 2,
+      "openings": 1
+    },
+    "boss_bolts": 4,
+    "boss_persist": true,
+    "broad_comparison_hold": false,
+    "choice": "cross",
+    "collected": 1,
+    "complete": true,
+    "contacts": 1,
+    "entry": 15,
+    "exits": {
+      "x11_stagger_dive": 7.0
+    },
+    "extra_events": [
+      {
+        "chance": 3416,
+        "dry_after": 0,
+        "dry_before": 0,
+        "effective_rank": 14,
+        "expected_rank_centi": 1477,
+        "forced": false,
+        "id": "expert.hive.required.brood",
+        "offer_wave": 6,
+        "outcome": 7,
+        "position": "(425.0, 635.0)",
+        "proof": "kill",
+        "sample": 1069889698,
+        "source_wave": 5
+      },
+      {
+        "id": "expert.hive.required.brood",
+        "removed": "missed"
+      },
+      {
+        "chance": 3630,
+        "dry_after": 0,
+        "dry_before": 0,
+        "effective_rank": 14,
+        "expected_rank_centi": 1492,
+        "forced": false,
+        "id": "expert.hive.stagger.signal",
+        "offer_wave": 6,
+        "outcome": 7,
+        "position": "(360.0, 635.0)",
+        "proof": "kill",
+        "sample": 844835704,
+        "source_wave": 6
+      },
+      {
+        "id": "expert.hive.stagger.signal",
+        "removed": "collected"
+      }
+    ],
+    "extra_quiet_seconds": 0.05,
+    "finish": 15,
+    "gates": {
+      "0": 0.0,
+      "1": 1.617,
+      "2": 5.25,
+      "3": 6.683,
+      "4": 8.0,
+      "5": 11.367,
+      "6": 16.067,
+      "7": 23.067
+    },
+    "hit_rank": [
+      -1,
+      -1
+    ],
+    "intentional_low": false,
+    "kills": {
+      "x11_required_brood": 4.7,
+      "x11_stagger_signal": 4.333,
+      "x11_withdraw_signal": 4.0
+    },
+    "linked": [
+      [
+        5,
+        "x11_withdraw_left",
+        2.4,
+        540.0
+      ],
+      [
+        5,
+        "x11_withdraw_right",
+        3.5,
+        180.0
+      ],
+      [
+        6,
+        "x11_stagger_first",
+        2.45,
+        510.0
+      ],
+      [
+        6,
+        "x11_stagger_second",
+        3.55,
+        210.0
+      ]
+    ],
+    "mouse": true,
+    "offered": 2,
+    "peak_tier": 15,
+    "persisted": true,
+    "primary": "warden_plasma_cannon",
+    "quiet_seconds": 2.4,
+    "required_retained": true,
+    "resolved_q": 315,
+    "seconds": 29.567,
+    "seed_root": "00000000000000000000000000000bc9",
+    "shape": "right_first",
+    "withdrawals": [
+      {
+        "live_linked": [
+          4
+        ],
+        "required_retained": true,
+        "source": "x11_withdraw_signal",
+        "withdrawing": [
+          "x11_withdraw_right",
+          "x11_withdraw_left"
+        ]
+      },
+      {
+        "live_linked": [
+          6
+        ],
+        "required_retained": false,
+        "source": "x11_stagger_signal",
+        "withdrawing": [
+          "x11_stagger_first",
+          "x11_stagger_second"
+        ]
+      }
+    ]
+  },
+  {
+    "accepted": true,
+    "active_low_ticks": 75,
+    "actual_low_hit": false,
+    "announcements": [
+      [
+        6,
+        "x11_stagger_second",
+        2.45
+      ]
+    ],
+    "bad_tail": false,
+    "banked": false,
+    "base_shape": "original",
+    "boss": {
+      "committed_volleys": 0,
+      "cycles": 11,
+      "early_interrupts": 2,
+      "fallback_volleys": 12,
+      "hp": [
+        0,
+        0,
+        0
+      ],
+      "late_interrupts": 0,
+      "openings": 12
+    },
+    "boss_bolts": 12,
+    "boss_persist": false,
+    "broad_comparison_hold": true,
+    "choice": "cross",
+    "collected": 1,
+    "complete": true,
+    "contacts": 12,
+    "entry": 15,
+    "exits": {
+      "x11_stagger_dive": 7.0
+    },
+    "extra_events": [
+      {
+        "chance": 3416,
+        "dry_after": 0,
+        "dry_before": 0,
+        "effective_rank": 14,
+        "expected_rank_centi": 1477,
+        "forced": false,
+        "id": "expert.hive.required.brood",
+        "offer_wave": 6,
+        "outcome": 6,
+        "position": "(295.0, 635.0)",
+        "proof": "kill",
+        "sample": 2311007965,
+        "source_wave": 5
+      },
+      {
+        "chance": 3630,
+        "dry_after": 0,
+        "dry_before": 0,
+        "effective_rank": 14,
+        "expected_rank_centi": 1492,
+        "forced": false,
+        "id": "expert.hive.stagger.signal",
+        "offer_wave": 6,
+        "outcome": 7,
+        "position": "(360.0, 635.0)",
+        "proof": "kill",
+        "sample": 646069236,
+        "source_wave": 6
+      },
+      {
+        "id": "expert.hive.stagger.signal",
+        "removed": "collected"
+      }
+    ],
+    "extra_quiet_seconds": 0.783,
+    "finish": 4,
+    "gates": {
+      "0": 0.0,
+      "1": 1.3,
+      "2": 5.533,
+      "3": 7.483,
+      "4": 8.3,
+      "5": 12.317,
+      "6": 16.7,
+      "7": 23.7
+    },
+    "hit_rank": [
+      -1,
+      -1
+    ],
+    "intentional_low": false,
+    "kills": {
+      "x11_required_brood": 4.383,
+      "x11_stagger_first": 0.217,
+      "x11_stagger_second": 5.0,
+      "x11_stagger_signal": 5.117,
+      "x11_withdraw_left": 0.15,
+      "x11_withdraw_right": 0.533,
+      "x11_withdraw_signal": 4.25
+    },
+    "linked": [
+      [
+        6,
+        "x11_stagger_second",
+        3.55,
+        510.0
+      ]
+    ],
+    "mouse": false,
+    "offered": 2,
+    "peak_tier": 15,
+    "persisted": false,
+    "primary": "plasma_spreader",
+    "quiet_seconds": 1.983,
+    "required_retained": true,
+    "resolved_q": 315,
+    "seconds": 81.5,
+    "seed_root": "00000000000000000000000000000bb9",
+    "shape": "left_first",
+    "withdrawals": [
+      {
+        "live_linked": [],
+        "required_retained": true,
+        "source": "x11_withdraw_signal",
+        "withdrawing": []
+      },
+      {
+        "live_linked": [],
+        "required_retained": false,
+        "source": "x11_stagger_signal",
+        "withdrawing": []
+      }
+    ]
+  },
+  {
+    "accepted": true,
+    "active_low_ticks": 75,
+    "actual_low_hit": false,
+    "announcements": [
+      [
+        6,
+        "x11_stagger_second",
+        2.45
+      ]
+    ],
+    "bad_tail": false,
+    "banked": false,
+    "base_shape": "mirror",
+    "boss": {
+      "committed_volleys": 0,
+      "cycles": 11,
+      "early_interrupts": 2,
+      "fallback_volleys": 12,
+      "hp": [
+        0,
+        0,
+        0
+      ],
+      "late_interrupts": 0,
+      "openings": 12
+    },
+    "boss_bolts": 12,
+    "boss_persist": false,
+    "broad_comparison_hold": true,
+    "choice": "cross",
+    "collected": 1,
+    "complete": true,
+    "contacts": 1,
+    "entry": 15,
+    "exits": {
+      "x11_stagger_dive": 7.0
+    },
+    "extra_events": [
+      {
+        "chance": 3416,
+        "dry_after": 0,
+        "dry_before": 0,
+        "effective_rank": 14,
+        "expected_rank_centi": 1477,
+        "forced": false,
+        "id": "expert.hive.required.brood",
+        "offer_wave": 6,
+        "outcome": 7,
+        "position": "(425.0, 635.0)",
+        "proof": "kill",
+        "sample": 1069889698,
+        "source_wave": 5
+      },
+      {
+        "id": "expert.hive.required.brood",
+        "removed": "missed"
+      },
+      {
+        "chance": 3630,
+        "dry_after": 0,
+        "dry_before": 0,
+        "effective_rank": 14,
+        "expected_rank_centi": 1492,
+        "forced": false,
+        "id": "expert.hive.stagger.signal",
+        "offer_wave": 6,
+        "outcome": 7,
+        "position": "(360.0, 635.0)",
+        "proof": "kill",
+        "sample": 844835704,
+        "source_wave": 6
+      },
+      {
+        "id": "expert.hive.stagger.signal",
+        "removed": "collected"
+      }
+    ],
+    "extra_quiet_seconds": 0.683,
+    "finish": 15,
+    "gates": {
+      "0": 0.0,
+      "1": 1.3,
+      "2": 5.533,
+      "3": 7.483,
+      "4": 8.367,
+      "5": 11.883,
+      "6": 16.267,
+      "7": 23.267
+    },
+    "hit_rank": [
+      -1,
+      -1
+    ],
+    "intentional_low": false,
+    "kills": {
+      "x11_required_brood": 4.383,
+      "x11_stagger_first": 0.5,
+      "x11_stagger_second": 5.017,
+      "x11_stagger_signal": 5.133,
+      "x11_withdraw_left": 0.5,
+      "x11_withdraw_right": 0.25,
+      "x11_withdraw_signal": 4.25
+    },
+    "linked": [
+      [
+        6,
+        "x11_stagger_second",
+        3.55,
+        210.0
+      ]
+    ],
+    "mouse": true,
+    "offered": 3,
+    "peak_tier": 15,
+    "persisted": false,
+    "primary": "plasma_spreader",
+    "quiet_seconds": 1.983,
+    "required_retained": true,
+    "resolved_q": 315,
+    "seconds": 81.067,
+    "seed_root": "00000000000000000000000000000bc9",
+    "shape": "right_first",
+    "withdrawals": [
+      {
+        "live_linked": [],
+        "required_retained": true,
+        "source": "x11_withdraw_signal",
+        "withdrawing": []
+      },
+      {
+        "live_linked": [],
+        "required_retained": false,
+        "source": "x11_stagger_signal",
+        "withdrawing": []
+      }
+    ]
+  },
+  {
+    "accepted": true,
+    "active_low_ticks": 75,
+    "actual_low_hit": true,
+    "announcements": [
+      [
+        5,
+        "x11_withdraw_left",
+        1.3
+      ],
+      [
+        5,
+        "x11_withdraw_right",
+        2.4
+      ],
+      [
+        6,
+        "x11_stagger_first",
+        1.35
+      ],
+      [
+        6,
+        "x11_stagger_second",
+        2.45
+      ],
+      [
+        6,
+        "x11_stagger_first",
+        6.05
+      ]
+    ],
+    "bad_tail": false,
+    "banked": false,
+    "base_shape": "original",
+    "boss": {
+      "committed_volleys": 2,
+      "cycles": 0,
+      "early_interrupts": 0,
+      "fallback_volleys": 0,
+      "hp": [
+        0,
+        0,
+        0
+      ],
+      "late_interrupts": 2,
+      "openings": 1
+    },
+    "boss_bolts": 4,
+    "boss_persist": true,
+    "broad_comparison_hold": false,
+    "choice": "cross",
+    "collected": 0,
+    "complete": true,
+    "contacts": 1,
+    "entry": 15,
+    "exits": {
+      "x11_stagger_dive": 7.0
+    },
+    "extra_events": [
+      {
+        "chance": 0,
+        "dry_after": 0,
+        "dry_before": 0,
+        "effective_rank": 15,
+        "expected_rank_centi": 1477,
+        "forced": false,
+        "id": "expert.hive.required.brood",
+        "offer_wave": 6,
+        "outcome": 3,
+        "position": "(295.0, 635.0)",
+        "proof": "kill",
+        "sample": -1,
+        "source_wave": 5
+      },
+      {
+        "chance": 3630,
+        "dry_after": 0,
+        "dry_before": 0,
+        "effective_rank": 14,
+        "expected_rank_centi": 1492,
+        "forced": false,
+        "id": "expert.hive.stagger.signal",
+        "offer_wave": 6,
+        "outcome": 7,
+        "position": "(360.0, 635.0)",
+        "proof": "kill",
+        "sample": 646069236,
+        "source_wave": 6
+      },
+      {
+        "id": "expert.hive.stagger.signal",
+        "removed": "wave_clear"
+      }
+    ],
+    "extra_quiet_seconds": 0.05,
+    "finish": 14,
+    "gates": {
+      "0": 0.0,
+      "1": 1.617,
+      "2": 5.317,
+      "3": 6.867,
+      "4": 8.233,
+      "5": 11.8,
+      "6": 16.567,
+      "7": 23.567
+    },
+    "hit_rank": [
+      15,
+      14
+    ],
+    "intentional_low": true,
+    "kills": {
+      "x11_required_brood": 4.767,
+      "x11_stagger_signal": 6.567,
+      "x11_withdraw_signal": 4.033
+    },
+    "linked": [
+      [
+        5,
+        "x11_withdraw_left",
+        2.4,
+        180.0
+      ],
+      [
+        5,
+        "x11_withdraw_right",
+        3.5,
+        540.0
+      ],
+      [
+        6,
+        "x11_stagger_first",
+        2.45,
+        210.0
+      ],
+      [
+        6,
+        "x11_stagger_second",
+        3.55,
+        510.0
+      ]
+    ],
+    "mouse": false,
+    "offered": 1,
+    "peak_tier": 15,
+    "persisted": true,
+    "primary": "pulse_cannon",
+    "quiet_seconds": 2.45,
+    "required_retained": true,
+    "resolved_q": 315,
+    "seconds": 30.167,
+    "seed_root": "00000000000000000000000000000bb9",
+    "shape": "left_first",
+    "withdrawals": [
+      {
+        "live_linked": [
+          4
+        ],
+        "required_retained": true,
+        "source": "x11_withdraw_signal",
+        "withdrawing": [
+          "x11_withdraw_right",
+          "x11_withdraw_left"
+        ]
+      },
+      {
+        "live_linked": [],
+        "required_retained": false,
+        "source": "x11_stagger_signal",
+        "withdrawing": [
+          "x11_stagger_first",
+          "x11_stagger_second"
+        ]
+      }
+    ]
+  }
+]
