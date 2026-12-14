@@ -78,8 +78,14 @@ func first_contact(start: Vector2, end: Vector2) -> Vector2:
 	return Vector2(target, nearest)
 
 
+signal actual_part_damage(part: int, destroyed: bool)
+
+
 func damage_part(target: int, damage: int) -> void:
-	hp[target] = maxi(0, hp[target] - damage)
+	var prior: int = hp[target]
+	hp[target] = maxi(0, prior - damage)
+	if hp[target] < prior:
+		actual_part_damage.emit(target, hp[target] == 0)
 
 
 func resolve_step() -> void:
