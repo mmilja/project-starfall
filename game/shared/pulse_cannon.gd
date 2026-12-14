@@ -4,6 +4,7 @@ signal fired
 
 const ProjectileStream = preload("res://shared/projectile_stream.gd")
 const DeepProfiles = preload("res://shared/deep_weapon_profiles.gd")
+const ExpertPulse := preload("res://shared/expert_pulse_profile.gd")
 const Focus := preload("res://shared/focus_lens_profile.gd")
 const Vector := preload("res://shared/vector_lens_profile.gd")
 const PRIMARY_FIRE := &"primary_fire"
@@ -37,6 +38,8 @@ var warden_profile_enabled := false
 var crossline_profile_enabled := false
 var own_pattern_width := Callable()
 var own_motion_heading := Callable()
+var expert_pulse_enabled := false
+var _expert_streak := 0
 var _profile_index := 0
 var _profile_tier := 0
 var _profile_pending: Array[Dictionary] = []
@@ -50,6 +53,7 @@ func reset() -> void:
 	next_side = -1
 	_cooldown = 0.0
 	_profile_index = 0
+	_expert_streak = 0
 	_profile_tier = 0
 	_profile_pending.clear()
 	_profile_idle = 0.0
@@ -87,6 +91,9 @@ func _bound_primary_held() -> bool:
 
 
 func require_fresh_fire() -> void:
+	_expert_streak = 0
+	if expert_pulse_enabled and module_id == ExpertPulse.MODULE:
+		_profile_has_fired = false
 	_profile_pending.clear()
 	_profile_reentry_armed = false
 	_profile_idle = 0.0
@@ -119,6 +126,11 @@ func fire_held() -> bool:
 	return held and not _wait_for_fire_release
 
 
+func feature_label(tier:int)->String:
+	if expert_pulse_enabled and module_id==ExpertPulse.MODULE and ExpertPulse.supported(tier):return ExpertPulse.LABELS[tier]
+	return DeepProfiles.feature_label(module_id,tier)
+
+
 func _uses_profile_stream() -> bool:
 	return deep_profile_enabled and (
 		DeepProfiles.supported(module_id)
@@ -134,14 +146,19 @@ func advance(delta: float, muzzle: Transform2D, bounds: Rect2, hit_test := Calla
 			# already-live shot snapshots survive.
 			_profile_pending.clear()
 			_profile_index = 0
+			_expert_streak = 0
 			_profile_reentry_armed = false
 			_profile_idle = 0.0
 			_profile_has_fired = false
 			_profile_tier = tier
 		if tier <= 3:
 			_update_fire_input(delta, muzzle, tier)
-		else:
+		elif tier<=DeepProfiles.MAX_TIER or (expert_pulse_enabled and module_id==ExpertPulse.MODULE and ExpertPulse.supported(tier)):
 			_update_profile_fire(delta,muzzle,tier)
+		else:
+			# Unsupported upper ranks fail closed, never silently emit a
+			# legacy volley or read a nonexistent interval row.
+			_profile_pending.clear()
 		ProjectileStream.advance_profiled(pulses,delta,bounds,profile_hit_test)
 		return
 	_update_fire_input(delta, muzzle, tier)
@@ -150,18 +167,21 @@ func advance(delta: float, muzzle: Transform2D, bounds: Rect2, hit_test := Calla
 
 
 func _update_profile_fire(delta: float, muzzle: Transform2D, tier: int) -> void:
+	var expert := expert_pulse_enabled and module_id == ExpertPulse.MODULE and ExpertPulse.supported(tier)
+	var physical_release := expert or DeepProfiles.needs_physical_release(module_id)
 	if not fire_held():
 		_profile_pending.clear()
+		_expert_streak = 0
 		# A held Toggle-off press is not a physical release for these
 		# explicitly authored ladders. GF05/GF06 rules remain exact.
-		if DeepProfiles.needs_physical_release(module_id) and _bound_primary_held():
+		if physical_release and _bound_primary_held():
 			_profile_idle = 0.0
 		else:
 			_profile_idle = minf(1.0,_profile_idle + delta)
 		_cooldown = maxf(0.0,_cooldown - delta)
 		return
-	var rearm := DeepProfiles.release_rearm(module_id)
-	var idle := _profile_idle + (0.000001 if DeepProfiles.needs_physical_release(module_id) else 0.0)
+	var rearm := ExpertPulse.REENTRY_SECONDS if expert else DeepProfiles.release_rearm(module_id)
+	var idle := _profile_idle + (0.000001 if physical_release else 0.0)
 	_profile_reentry_armed = _profile_reentry_armed or (_profile_has_fired and idle >= rearm)
 	_profile_idle = 0.0
 	var emitted := false
@@ -178,14 +198,17 @@ func _update_profile_fire(delta: float, muzzle: Transform2D, tier: int) -> void:
 	if _cooldown <= 0.0:
 		_profile_index += 1
 		_profile_has_fired = true
-		for event in DeepProfiles.volley(module_id,tier,_profile_index,_profile_reentry_armed,next_side):
+		if expert:_expert_streak += 1
+		var volley:=ExpertPulse.volley(tier,_profile_index,_profile_reentry_armed,_expert_streak) if expert else DeepProfiles.volley(module_id,tier,_profile_index,_profile_reentry_armed,next_side)
+		if expert and ExpertPulse.trained_tail(tier,_profile_index,_expert_streak):_expert_streak=0
+		for event in volley:
 			if event.delay <= 0.0:
 				_emit_profile_shot(event,muzzle,tier)
 				emitted = true
 			else:
 				_profile_pending.append(event)
 		_profile_reentry_armed = false
-		_cooldown += DeepProfiles.interval(module_id,tier)
+		_cooldown += ExpertPulse.INTERVAL if expert else DeepProfiles.interval(module_id,tier)
 	if emitted:
 		fired.emit()
 	_cooldown -= delta

@@ -1,0 +1,192 @@
+{
+  "broad": {
+    "broad": true,
+    "hit": [
+      [
+        "near",
+        42
+      ]
+    ],
+    "remaining_pierce": 1,
+    "required": false,
+    "tier": 12
+  },
+  "follow13": {
+    "broad": false,
+    "hit": [
+      [
+        "near",
+        65
+      ]
+    ],
+    "remaining_pierce": 0,
+    "required": false,
+    "tier": 13
+  },
+  "follow14": {
+    "broad": false,
+    "hit": [
+      [
+        "near",
+        68
+      ]
+    ],
+    "remaining_pierce": 0,
+    "required": false,
+    "tier": 14
+  },
+  "lead11": {
+    "broad": false,
+    "hit": [
+      [
+        "near",
+        44
+      ],
+      [
+        "far",
+        52
+      ]
+    ],
+    "remaining_pierce": 0,
+    "required": false,
+    "tier": 11
+  },
+  "lead12": {
+    "broad": false,
+    "hit": [
+      [
+        "near",
+        43
+      ],
+      [
+        "far",
+        50
+      ]
+    ],
+    "remaining_pierce": 0,
+    "required": false,
+    "tier": 12
+  },
+  "pair12": {
+    "broad": false,
+    "hit": [
+      [
+        "near",
+        32
+      ]
+    ],
+    "remaining_pierce": 0,
+    "required": false,
+    "tier": 12
+  },
+  "pair13": {
+    "broad": false,
+    "hit": [
+      [
+        "near",
+        34
+      ]
+    ],
+    "remaining_pierce": 0,
+    "required": false,
+    "tier": 13
+  },
+  "required": {
+    "broad": false,
+    "hit": [
+      [
+        "near",
+        43
+      ]
+    ],
+    "remaining_pierce": 1,
+    "required": true,
+    "tier": 12
+  },
+  "stream": [
+    {
+      "launches": 192,
+      "peak": 43,
+      "tier": 10,
+      "volleys": 36
+    },
+    {
+      "launches": 192,
+      "peak": 43,
+      "tier": 11,
+      "volleys": 36
+    },
+    {
+      "launches": 192,
+      "peak": 43,
+      "tier": 12,
+      "volleys": 36
+    },
+    {
+      "launches": 192,
+      "peak": 43,
+      "tier": 13,
+      "volleys": 36
+    },
+    {
+      "launches": 192,
+      "peak": 43,
+      "tier": 14,
+      "volleys": 36
+    },
+    {
+      "launches": 192,
+      "peak": 43,
+      "tier": 15,
+      "volleys": 36
+    }
+  ],
+  "tail10": {
+    "broad": false,
+    "hit": [
+      [
+        "near",
+        41
+      ]
+    ],
+    "remaining_pierce": 0,
+    "required": false,
+    "tier": 10
+  },
+  "tail11": {
+    "broad": false,
+    "hit": [
+      [
+        "near",
+        39
+      ]
+    ],
+    "remaining_pierce": 0,
+    "required": false,
+    "tier": 11
+  },
+  "tail14": {
+    "broad": false,
+    "hit": [
+      [
+        "near",
+        64
+      ]
+    ],
+    "remaining_pierce": 0,
+    "required": false,
+    "tier": 14
+  },
+  "tail15": {
+    "broad": false,
+    "hit": [
+      [
+        "near",
+        63
+      ]
+    ],
+    "remaining_pierce": 0,
+    "required": false,
+    "tier": 15
+  }
+}

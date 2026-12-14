@@ -104,6 +104,7 @@ on:
       - 'tools/c29r_horizon_qualification_smoke.gd'
       - 'tools/c30r_armada_qualification_smoke.gd'
       - 'tools/x01_expert_foundation_smoke.gd'
+      - 'tools/x02_expert_pulse_smoke.gd'
       - 'tools/n01_bastion_flank_smoke.gd'
       - 'tools/n02_colony_quiet_smoke.gd'
       - 'tools/n03_normal_qualification_smoke.gd'
@@ -1000,6 +1001,16 @@ jobs:
           $code = $LASTEXITCODE
           $log | Write-Output
           if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^X01 Expert foundation controls=2 prospective_cap=15 effective_cap=10 failures=0$')) { throw "X01 Expert foundation verification failed" }
+
+      - name: Verify X02 private Expert Pulse 11–15 actual firing and contacts on Windows
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'x02-expert-pulse-profile'
+          $pilot = (Resolve-Path tools/x02_expert_pulse_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^X02 Expert Pulse ranks=5 controls=12 failures=0$')) { throw "X02 Expert Pulse verification failed" }
 
       - name: Verify N01 matched Bastion flank comparison on Windows
         shell: pwsh
