@@ -4,6 +4,7 @@ signal fired
 
 const ProjectileStream = preload("res://shared/projectile_stream.gd")
 const DeepProfiles = preload("res://shared/deep_weapon_profiles.gd")
+const Focus := preload("res://shared/focus_lens_profile.gd")
 const PRIMARY_FIRE := &"primary_fire"
 const INTERVAL := 1.0 / 8.0
 const FLARE_DISTANCE := 224.0
@@ -33,6 +34,7 @@ var deep_profile_enabled := false
 var flare_profile_enabled := false
 var warden_profile_enabled := false
 var crossline_profile_enabled := false
+var own_pattern_width := Callable()
 var _profile_index := 0
 var _profile_tier := 0
 var _profile_pending: Array[Dictionary] = []
@@ -187,13 +189,23 @@ func _update_profile_fire(delta: float, muzzle: Transform2D, tier: int) -> void:
 	_cooldown -= delta
 
 
+func _width() -> float:
+	return float(own_pattern_width.call()) if own_pattern_width.is_valid() and Focus.supports(module_id) else 1.0
+
+
 func _emit_profile_shot(event: Dictionary, muzzle: Transform2D, tier: int) -> void:
-	var pulse := ProjectileStream.Shot.new(muzzle * Vector2(event.offset,0),-muzzle.y.normalized().rotated(event.angle))
+	var factor := _width()
+	var offset: float = event.offset
+	var angle: float = event.angle
+	if factor != 1.0:
+		offset = Focus.offset(module_id, offset, factor)
+		angle = Focus.heading(module_id, angle, factor, true)
+	var pulse := ProjectileStream.Shot.new(muzzle * Vector2(offset,0),-muzzle.y.normalized().rotated(angle))
 	pulse.profile_speed = event.speed
 	pulse.profile_payload = event.payload
 	pulse.profile_range = event.range
 	pulse.split_remaining = event.split
-	pulse.split_angle = event.split_angle
+	pulse.split_angle = Focus.split(module_id, event.split_angle, factor, true) if factor != 1.0 else float(event.split_angle)
 	pulse.profile_pierces = event.pierce
 	pulse.launch_tier = tier
 	pulses.append(pulse)
@@ -207,6 +219,7 @@ func _update_fire_input(delta: float, muzzle: Transform2D, tier: int) -> void:
 	if fire_held():
 		if _cooldown <= 0.0:
 			var spread := module_id == "plasma_spreader"
+			var factor := _width()
 			var count := tier + 2 if spread else tier
 			if module_id in ["crossline_cannon", "flare_cannon"]:
 				count = 1
@@ -215,18 +228,22 @@ func _update_fire_input(delta: float, muzzle: Transform2D, tier: int) -> void:
 				var offset := lane * VOLLEY_SPACING
 				if module_id == "warden_plasma_cannon":
 					offset *= 0.5
+				if factor != 1.0:
+					offset = Focus.offset(module_id, offset, factor)
 				var origin := muzzle * Vector2(offset, 0.0)
 				var direction := -muzzle.y.normalized()
 				if module_id == "crossline_cannon":
 					origin = muzzle * Vector2(next_side * 6, 0)
-					direction = direction.rotated(next_side * deg_to_rad(6.0 + 3.0 * clampi(tier, 1, 3)))
+					var angle := next_side * deg_to_rad(6.0 + 3.0 * clampi(tier, 1, 3))
+					direction = direction.rotated(Focus.heading(module_id, angle, factor) if factor != 1.0 else angle)
 					next_side *= -1
 				if spread:
-					direction = direction.rotated(deg_to_rad(lane * 12.0))
+					var angle := deg_to_rad(lane * 12.0)
+					direction = direction.rotated(Focus.heading(module_id, angle, factor) if factor != 1.0 else angle)
 				var shot := ProjectileStream.Shot.new(origin, direction)
 				if module_id == "flare_cannon":
 					shot.split_remaining = FLARE_DISTANCE
-					shot.split_angle = FLARE_ANGLE
+					shot.split_angle = Focus.split(module_id, FLARE_ANGLE, factor) if factor != 1.0 else FLARE_ANGLE
 				if _uses_profile_stream():
 					shot.profile_speed = SPEED * .6 if spread else SPEED
 					shot.profile_payload = damage
