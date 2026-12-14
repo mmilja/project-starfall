@@ -98,6 +98,7 @@ on:
       - 'tools/e16_paired_equipment_smoke.gd'
       - 'tools/n01_bastion_flank_smoke.gd'
       - 'tools/n02_colony_quiet_smoke.gd'
+      - 'tools/n03_normal_qualification_smoke.gd'
       - 'tools/ambush_smoke.gd'
       - 'tools/l01_objective_smoke.gd'
       - 'tools/l02_handoff_smoke.gd'
@@ -909,6 +910,16 @@ jobs:
           $code = $LASTEXITCODE
           $log | Write-Output
           if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^N02 measured pacing rows=96 failures=0$')) { throw "N02 measured Colony pacing evidence failed" }
+
+      - name: Verify N03 Normal director qualification contract on Windows
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'n03-normal-qualification-profile'
+          $pilot = (Resolve-Path tools/n03_normal_qualification_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:') -or -not ($log | Select-String '^N03 qualification rows=6 offline assemblies=4 observed Colony=96, named layouts=12 failures=0$')) { throw "N03 qualification contract failed" }
 
       - name: Compare live Orbital protected-tier pilot and capture warning
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.historical_pilots }}
