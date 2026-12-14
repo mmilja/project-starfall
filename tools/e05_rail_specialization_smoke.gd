@@ -1,0 +1,216 @@
+extends "e01_missile_specialization_smoke.gd"
+const RailFixture := preload("res://combat/e05_rail_specialization_fixture.tscn")
+const RailCase := preload("res://combat/e05_rail_specialization_fixture.gd")
+const RailProfiles := preload("res://shared/rail_capacitor_profile.gd")
+const Sortie := preload("res://combat/sortie.gd")
+var rail: RailCase
+
+class ExposedBoss extends Sortie.Terminal:
+	var at := Vector2.ZERO
+	func exposed(_part: int) -> bool:
+		return true
+	func target_center(part: int) -> Vector2:
+		return at + Vector2.UP * (part * 60)
+	func target_radius(_part: int) -> float:
+		return 8.0
+
+func verify() -> void:
+	root.size = Vector2i(720, 960)
+	var store := root.get_node("LocalProfile")
+	store.profile = store.fresh_profile()
+	store.profile.owned_modules.append("rail_capacitor")
+	store.profile.equipment.secondary = "rail_capacitor"
+	var banked: Dictionary = store.profile.duplicate(true)
+	rail = RailFixture.instantiate() as RailCase
+	for player in rail.find_children("*", "AudioStreamPlayer", true, false):
+		player.stream = null
+	change_scene_to_node(rail)
+	await scene_changed
+	scene = rail
+	tables_and_paid_launches()
+	delayed_launch()
+	contact_cases()
+	var early_a := timing_case(Ledger.Path.A, 500.0 / 960.0)
+	var early_b := timing_case(Ledger.Path.B, 500.0 / 960.0)
+	var late_a := timing_case(Ledger.Path.A, 0.12 + 500.0 / 1080.0)
+	var late_b := timing_case(Ledger.Path.B, 0.12 + 500.0 / 1080.0)
+	check(early_a and not early_b and not late_a and late_b, "Early response and preplanned late alignment are distinct real collision cases")
+	rail.fixture_results = false
+	rail.retry()
+	check(rail._ledger == null and rail._pending_rail == null and store.profile == banked, "Opt-out preserves Legacy and profile state")
+	print("E05 live rail: early A/B=", [early_a, early_b], " later A/B=", [late_a, late_b], " failures=", failures)
+	current_scene.queue_free()
+	var cutoff := Time.get_ticks_msec() + 350
+	while Time.get_ticks_msec() < cutoff:
+		await process_frame
+	quit(int(failures != 0))
+
+func prepare_rail(path: Ledger.Path) -> void:
+	command_action(false)
+	rail.comparison_path = path
+	rail.retry()
+	rail.set_physics_process(false)
+	rail._ship.set_physics_process(false)
+	check(rail._ledger != null and rail._ledger.rank() == 1 and rail._ledger.path() == path
+		and rail.run.missile_capacity == 1 and rail.run.missile_charges == 1 and rail.run.primary_tier == 3,
+		"Guarded actual one-charge Rail starts independently at rank 1")
+
+func tables_and_paid_launches() -> void:
+	for path: Ledger.Path in [Ledger.Path.STOCK, Ledger.Path.A, Ledger.Path.B]:
+		prepare_rail(path)
+		for rank in range(1, 6):
+			match rank:
+				2: proof(1, &"rook_lanes")
+				3: proof(2, &"staggered_dives", &"cross_right")
+				4: proof(6, &"center_flanks")
+				5: proof(8, &"offset_passes", &"shield_rook")
+			if rank > 1:
+				check(rail.run.missile_charges == 0, "Paid launch and rank gain do not refill ammo")
+				var at := rail._ship.position
+				rail._range._add_pickup(State.Pickup.MISSILE, at)
+				rail._range.advance_pickups(STEP, rail.field_rect, at, at)
+			var key: StringName = RailCase.RAIL_PATHS[path]
+			var expected := RailProfiles.profile(key, rank)
+			command_action(true)
+			command_action(false)
+			var shot: Sortie.RailShot = rail._pending_rail if expected.lead > 0 else rail._missiles.back()
+			var capture := shot.firing()
+			check(capture.is_read_only() and capture.path == key and capture.rank == rank and capture.speed == expected.speed
+				and capture.lead == expected.lead and capture.payload == 3 and capture.charge_cost == 1
+				and capture.seed_root == rail.secondary_context().attempt.root and rail.run.missile_charges == 0
+				and (rail._pending_rail != null) == (expected.lead > 0), "All exact authored ranks capture real paid launch parameters")
+			for _tick in 13:
+				rail_step()
+
+func delayed_launch() -> void:
+	prepare_rail(Ledger.Path.B)
+	earn_all()
+	var prior_seed: String = rail.secondary_context().attempt.root
+	command_action(true)
+	var shot := rail._pending_rail
+	var line := rail.pending_line()
+	check(shot != null and line.size() == 2 and rail._missiles.is_empty() and rail.run.missile_charges == 0,
+		"Paid delayed shot shows projected line before firing")
+	if shot == null:
+		return
+	var initial := shot.firing()
+	rail._ship.position.x += 120.0
+	rail.comparison_path = Ledger.Path.A
+	for _tick in 7:
+		rail_step()
+	check(rail._pending_rail == shot and rail.pending_line() == line and rail._missiles.is_empty(), "Movement and path selector do not move the paid projected line or advance the lead")
+	rail_step()
+	check(rail._pending_rail == null and rail._missiles.has(shot) and shot.position.x == initial.origin.x
+		and shot.position.y < initial.origin.y and shot.position.y > initial.origin.y - initial.speed * STEP,
+		"Delay releases exactly once from captured origin with fractional first step")
+	rail.notification(Node.NOTIFICATION_PAUSED)
+	rail.retry()
+	command_action(true)
+	check(rail.run.missile_charges == 1 and rail._pending_rail == null and rail._missiles.is_empty()
+		and rail.secondary_context().attempt.root != prior_seed, "Retry cancels queued/old shots, rerolls seed and ignores held press")
+	command_action(false)
+
+	prepare_rail(Ledger.Path.B)
+	earn_all()
+	command_action(true)
+	check(rail._pending_rail != null, "A rank-five lead is genuinely pending before Retry")
+	rail.retry()
+	command_action(true)
+	check(rail.run.missile_charges == 1 and rail._pending_rail == null and rail._missiles.is_empty(), "Retry discards a still-pending paid launch without firing or leaking held input")
+	command_action(false)
+
+	prepare_rail(Ledger.Path.B)
+	earn_all()
+	command_action(true)
+	command_action(false)
+	rail.run.primary_tier = 1
+	rail._launch_heavy(rail._ship.position)
+	rail._physics_process(STEP)
+	check(not rail.run.is_alive() and rail._pending_rail == null and rail._missiles.is_empty() and rail.run.missile_charges == 0,
+		"Fatal ground truth before lead release cancels pending shot without refund")
+
+func contact_cases() -> void:
+	var start := armed_position()
+	var one := actor(start + Vector2.UP * 65, 701)
+	var two := actor(start + Vector2.UP * 116, 702)
+	var three := actor(start + Vector2.UP * 185, 703)
+	for tick in 17:
+		one.previous_position = one.position
+		one.position.x = start.x + sin(tick * 0.6) * 5.0
+		rail_step()
+	check(one.health == 97 and two.health == 97 and three.health == 100 and rail._missiles.is_empty(), "Moving ordinary target hit once, second stops, third never hit")
+
+	start = armed_position()
+	var plate := actor(start + Vector2.UP * 65, 704)
+	plate.plate_normal = Vector2.DOWN
+	var behind := actor(start + Vector2.UP * 105, 705)
+	run_frames(13)
+	check(plate.health == 100 and behind.health == 100 and rail._missiles.is_empty(), "At actual armor boundary plate stops before either body")
+
+	start = armed_position()
+	var carrier := actor(start + Vector2.UP * 70, 706)
+	carrier.required = true
+	behind = actor(start + Vector2.UP * 110, 707)
+	run_frames(13)
+	check(carrier.health == 97 and behind.health == 100 and rail._missiles.is_empty(), "Carrier takes one stock hit but cannot be pierced")
+
+	start = armed_position()
+	var protected_target := actor(start + Vector2.UP * 70, 708)
+	protected_target.definition.behavior = EnemyDefinition.Behavior.BASTION
+	behind = actor(start + Vector2.UP * 110, 709)
+	run_frames(13)
+	check(protected_target.health == 100 and behind.health == 100 and rail._missiles.is_empty(), "Closed core stops without penetrating")
+
+	start = armed_position()
+	var mine := Director.Mine.new()
+	mine.origin = start + Vector2.UP * 65
+	rail._waves.mines.append(mine)
+	behind = actor(start + Vector2.UP * 105, 710)
+	run_frames(13)
+	check(rail._waves.mines.is_empty() and behind.health == 100 and rail._missiles.is_empty(), "Arming mine defuses and blocks the rail")
+
+	start = armed_position()
+	var boss := ExposedBoss.new()
+	boss.at = start + Vector2.UP * 70
+	boss.hp = [10, 10]
+	rail._terminal = boss
+	behind = actor(start + Vector2.UP * 110, 711)
+	run_frames(13)
+	check(boss.hp == [7, 10] and behind.health == 100 and rail._missiles.is_empty(), "First exposed boss part stops without far target penetration")
+	rail._terminal = null
+	boss.free()
+
+	start = armed_position()
+	var outside := actor(Vector2(start.x, -27), 712)
+	run_frames(72)
+	check(outside.health == 100 and rail._missiles.is_empty(), "Exits at the unchanged Classic arena edge without hitting off-field")
+
+func timing_case(path: Ledger.Path, crossing: float) -> bool:
+	prepare_rail(path)
+	earn_all()
+	var muzzle := rail.global_transform.affine_inverse() * rail._muzzle.global_transform
+	var center := muzzle.origin + Vector2.UP * 500.0
+	var moving := actor(center + Vector2.LEFT * (crossing * 420.0), 720)
+	moving.radius = 6.0
+	command_action(true)
+	command_action(false)
+	for tick in range(1, 52):
+		moving.previous_position = moving.position
+		moving.position.x = center.x + 420.0 * (tick * STEP - crossing)
+		rail_step()
+	return moving.health == 97
+
+func armed_position() -> Vector2:
+	prepare_rail(Ledger.Path.A)
+	earn_all()
+	command_action(true)
+	command_action(false)
+	return rail._missiles[0].position
+
+func run_frames(count: int) -> void:
+	for _index in count:
+		rail_step()
+
+func rail_step() -> void:
+	rail.run.advance(STEP)
+	rail._advance_contact_shots(rail.MISSILE_SPEED * STEP, rail.field_rect)

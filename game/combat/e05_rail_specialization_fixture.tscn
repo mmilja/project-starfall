@@ -1,0 +1,8 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="PackedScene" path="res://combat/c05_attempt_seed_fixture.tscn" id="1_base"]
+[ext_resource type="Script" path="res://combat/e05_rail_specialization_fixture.gd" id="2_script"]
+
+[node name="RailCapacitorSpecializationFixture" instance=ExtResource("1_base")]
+script = ExtResource("2_script")
+internal_route_label = "E05 Rail Capacitor specialization pilot"

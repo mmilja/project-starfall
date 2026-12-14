@@ -367,8 +367,19 @@ var _discs: Array[SweepDisc] = []
 var _anchors: Array[AnchorLine] = []
 var _pods: Array[RelayPod] = []
 
+const RankedRailContact := preload("res://combat/ranked_rail_contact.gd")
 class RailShot extends ProjectileStream.Shot:
 	var pierced_serial := -1
+	var first_step_fraction := 1.0
+	var _firing: Dictionary
+
+	func _init(origin: Vector2, forward: Vector2, captured: Dictionary = {}) -> void:
+		super(origin, forward)
+		_firing = captured.duplicate()
+		_firing.make_read_only()
+
+	func firing() -> Dictionary:
+		return _firing
 
 
 class RackMissile extends ProjectileStream.Shot:
@@ -1654,6 +1665,10 @@ func _advance_contact_shots(travel: float, bounds: Rect2) -> void:
 	for index in range(_missiles.size() - 1, -1, -1):
 		var shot := _missiles[index]
 		var rail := shot as RailShot
+		if rail != null and rail.firing().get("ranked_contact", false):
+			if RankedRailContact.advance(rail, travel / MISSILE_SPEED, field_rect, _waves, _terminal):
+				_missiles.remove_at(index)
+			continue
 		var end := shot.position + shot.direction * travel
 		if _waves.defuse(shot.position, end):
 			_missiles.remove_at(index)
