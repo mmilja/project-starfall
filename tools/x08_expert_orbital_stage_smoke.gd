@@ -44,7 +44,7 @@ func aimed(scene:Sortie,point:Vector2)->float:
 	return clampf(point.x,LEFT,RIGHT)
 
 
-func guide_stage(scene:Sortie,mouse:bool,start_tier:int,choice:String,focus_escape_rook:=false)->Dictionary:
+func guide_stage(scene:Sortie,mouse:bool,start_tier:int,choice:String,focus_escape_rook:=false,journey_flow:=false)->Dictionary:
 	var waves:=scene._waves;var ship:=scene._ship
 	var manifest:=scene.expert_stage_manifest()
 	var right:bool=manifest.choice=="right_first"
@@ -197,7 +197,7 @@ func guide_stage(scene:Sortie,mouse:bool,start_tier:int,choice:String,focus_esca
 	var row:={"choice":choice,"shape":manifest.choice,"normal_shape":manifest.normal_choice,"mouse":mouse,"primary":scene._cannon.module_id,"entry":start_tier,"finish":scene.run.primary_tier,"peak_tier":peak_tier,"actual_seconds":snappedf(scene.run.elapsed_time,0.001),"preboss_seconds":snappedf(before_boss,0.001),"gates":gates,"quiet_seconds":snappedf(worst_quiet*STEP,0.001),"extra_quiet_seconds":snappedf(worst_new_quiet*STEP,0.001),"kills":kills,"support_bolts":support_shots,"rail_active_ticks":rail_active_ticks,"rail_safe_ticks":rail_safe_ticks,"rail_margin":snappedf(rail_gap_margin,0.001) if rail_active_ticks>0 else null,"contacts":contact_rows.size(),"absorbed":contact_rows.filter(func(r):return r.absorbed).size(),"rail_contacts":contact_rows.filter(func(r):return "rail" in String(r.get("cause","")).to_lower()).size(),"commit_crosses":commit_crosses,"boss_bolts":actual_boss_bolts,"late_persist":late_persist,"prefire_frames":prefire_frames,"focus_escape_rook":focus_escape_rook,"boss":boss.proof() if boss!=null else {},"offered":trace.filter(func(r):return r.get("outcome")==Drop.Outcome.OFFERED).size(),"collected":trace.filter(func(r):return r.get("removed")==&"collected").size(),"extra_offered":trace.filter(func(r):return String(r.id).begins_with("expert.") and r.get("outcome")==Drop.Outcome.OFFERED).size(),"extra_events":trace.filter(func(r):return String(r.id).begins_with("expert.")),"complete":complete,"accepted":accepted,"banked":scene._victory_saved,"resolved_q":waves.budget.resolved_q,"seed_root":scene.expert_foundation_attempt().seed.root}
 	print("X08 trace ",JSON.stringify(row))
 	if complete:
-		check(accepted and stage_session.stage_receipt().resolved_q==419 and not stage_session.stage_receipt().public_eligible and not scene._victory_saved and scene._core_record_probe_store.profile==old_profile and not scene.get_node("%SaveRetry").visible and not scene.get_node("%NextSector").visible,"Actual stage receipt only, no persistent bank or successor")
+		check(accepted and stage_session.stage_receipt().resolved_q==419 and not stage_session.stage_receipt().public_eligible and not scene._victory_saved and scene._core_record_probe_store.profile==old_profile and (scene.get_node("%SaveRetry").visible==journey_flow and scene.get_node("%NextSector").visible==false if journey_flow and scene._expert_journey.origin().kind=="standalone" else not scene.get_node("%SaveRetry").visible and scene.get_node("%NextSector").visible==journey_flow),"Actual stage receipt only, no persistent bank or successor")
 		check(row.rail_active_ticks>0 and row.rail_active_ticks==row.rail_safe_ticks and row.rail_contacts==0,"Actual preboss rail safe corridor all active ticks")
 		check(row.boss_bolts>0 and row.boss.openings>0 and row.boss.hp[0]==0,"Actual new boss emitted real attacks and reached actual core opening/victory")
 		check(row.extra_quiet_seconds<=3.0,"Actual extra packet quiet interval stays within three seconds")

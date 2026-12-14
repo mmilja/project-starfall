@@ -58,7 +58,7 @@ func mount_foundry(store:Node,auth:Session,prior_fit:Dictionary,fit:Dictionary,p
 	return scene
 
 
-func guide_foundry(scene:Sortie,mouse:bool,tier:int,choice:String,intentional_rail_hit:=false)->Dictionary:
+func guide_foundry(scene:Sortie,mouse:bool,tier:int,choice:String,intentional_rail_hit:=false,journey_flow:=false)->Dictionary:
 	var waves:=scene._waves;var ship:=scene._ship
 	var manifest:=scene.expert_stage_manifest()
 	var mirror:bool=manifest.choice=="right_first"
@@ -215,7 +215,7 @@ func guide_foundry(scene:Sortie,mouse:bool,tier:int,choice:String,intentional_ra
 	var row:={"choice":choice,"shape":manifest.choice,"base_shape":"/".join(manifest.base.trial_variants),"entry":tier,"mouse":mouse,"primary":scene._cannon.module_id,"finish":scene.run.primary_tier,"peak_tier":max_rank,"actual_seconds":snappedf(scene.run.elapsed_time,0.001),"preboss_seconds":snappedf(before_boss,0.001),"gates":gates,"quiet_seconds":snappedf(worst_quiet*STEP,0.001),"extra_quiet_seconds":snappedf(worst_extra*STEP,0.001),"kills":kills,"exits":exits,"carrier":carrier,"crossings":crossings,"boss_rail_ticks":boss_rail_ticks,"boss_rail_safe":boss_rail_safe,"boss_commits":boss_commits,"late_persist":late_persist,"early_cancel":actual_early_cancel,"boss_prefire":boss_prefire,"intentional_rail_hit":intentional_rail_hit,"actual_hit":real_hit,"hit_rank":hit_rank,"contacts":contacts.size(),"absorbed":contacts.filter(func(r):return r.absorbed).size(),"rail_contacts":contacts.filter(func(r):return r.source==Run.ContactSource.RAIL).size(),"boss":boss.proof() if boss!=null else {},"offered":trace.filter(func(r):return r.get("outcome")==Drop.Outcome.OFFERED).size(),"collected":trace.filter(func(r):return r.get("removed")==&"collected").size(),"extra_events":trace.filter(func(r):return String(r.id).begins_with("expert.")),"complete":complete,"accepted":scene.expert_diagnostic_completed(),"banked":scene._victory_saved,"resolved_q":waves.budget.resolved_q,"seed_root":scene.expert_foundation_attempt().seed.root}
 	print("X09 trace ",JSON.stringify(row))
 	if complete:
-		check(row.accepted and receipt.core.route==Fit.COLONY and receipt.resolved_q==324 and not receipt.public_eligible and row.carrier and row.kills.has("x09_forge_carrier") and not row.banked and scene._core_record_probe_store.profile==old_profile and not scene.get_node("%SaveRetry").visible and not scene.get_node("%NextSector").visible,"Actual X09 complete requires original marked carrier and logistics role, local receipt only")
+		check(row.accepted and receipt.core.route==Fit.COLONY and receipt.resolved_q==324 and not receipt.public_eligible and row.carrier and row.kills.has("x09_forge_carrier") and not row.banked and scene._core_record_probe_store.profile==old_profile and not scene.get_node("%SaveRetry").visible and scene.get_node("%NextSector").visible==journey_flow,"Actual X09 complete requires original marked carrier and logistics role, local receipt only")
 		check(crossings.size()==7 and crossings.values().all(func(c):return c.active>0 and c.active==c.safe),"Actual seven preboss safe rail passages")
 		if intentional_rail_hit:
 			check(real_hit and hit_rank[0]==15 and hit_rank[1]==14 and row.rail_contacts>=1 and boss_rail_ticks>boss_rail_safe,"Actual deliberate locked boss rail accepts physical unshielded one-rank contact, then clear")

@@ -1,0 +1,8 @@
+{
+  "all_accepted": true,
+  "frozen_bank": true,
+  "retry_fresh": true,
+  "separate_records": true,
+  "stages": 6,
+  "standalone": 1
+}

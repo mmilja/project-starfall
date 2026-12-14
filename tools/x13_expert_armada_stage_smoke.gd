@@ -52,7 +52,7 @@ func mount_admiral(store:Node,auth:Session,prior_fit:Dictionary,colony_fit:Dicti
 	return scene
 
 
-func guide_admiral(scene:Sortie,mouse:bool,tier:int,choice:String,intentional_heavy:=false)->Dictionary:
+func guide_admiral(scene:Sortie,mouse:bool,tier:int,choice:String,intentional_heavy:=false,journey_flow:=false)->Dictionary:
 	var waves:=scene._waves;var ship:=scene._ship;var manifest:=scene.expert_stage_manifest()
 	var primary:=scene.control_action(&"primary_fire");var untouched:Dictionary=scene._core_record_probe_store.profile.duplicate(true)
 	scene.run.primary_tier=tier
@@ -240,7 +240,7 @@ func guide_admiral(scene:Sortie,mouse:bool,tier:int,choice:String,intentional_he
 	if intentional_heavy:check(row.actual_heavy_hit and row.hit_rank==[15,14],"Actual physical heavy bolt accepted one rank loss")
 	if complete:
 		check(scene._core_record_probe_store.bank_expert_foundation(receipt,scene._expert_foundation)==ERR_INVALID_DATA,"No persistent final stage-local bank")
-		check(scene.get_node("%ResultTitle").text=="Armada Admiral defeated · Expert ending" and "Six-stage Expert campaign clear candidate" in scene._final_score.text and not scene.get_node("%NextSector").visible and not scene.get_node("%SaveRetry").visible,"Distinct actual final ending only after exact authenticated clear")
+		check(scene.get_node("%ResultTitle").text=="Armada Admiral defeated · Expert ending" and ("Exact result pending" in scene._final_score.text if journey_flow else "Six-stage Expert campaign clear candidate" in scene._final_score.text) and not scene.get_node("%NextSector").visible and scene.get_node("%SaveRetry").visible==journey_flow,"Distinct actual final ending only after exact authenticated clear")
 	return row
 
 

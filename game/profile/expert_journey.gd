@@ -1,0 +1,230 @@
+extends RefCounted
+
+## Explicit private Expanded Expert campaign and replay authority. No
+## public title links; actual same-store completed Normal is required.
+const Normal := preload("res://profile/normal_campaign_session.gd")
+const NormalRecords := preload("res://profile/core_mode_records.gd")
+const Fit := preload("res://profile/core_fit_contract.gd")
+const Seed := preload("res://combat/core_attempt_seed.gd")
+const Records := preload("res://profile/expert_campaign_records.gd")
+const Stage := preload("res://profile/expert_stage_session.gd")
+
+var _store:Node
+var _stage:Stage
+var _scene_id:=0
+var _roots:Dictionary={}
+var _record_revision:=0
+var _parent:=""
+var _frozen:Dictionary={}
+var _settled:=false
+var _closed:=false
+var _panel:CanvasLayer
+var _briefing_scale_override:=0
+
+static func campaign(store:Node,normal:RefCounted,fit:Dictionary,diagnostic_roots:Dictionary={})->RefCounted:
+	if normal==null or not Normal.isolated(store) or not Fit.verify(store,Fit.ROUTE,fit,true):return null
+	for route in diagnostic_roots:
+		if route not in Normal.CHAIN or diagnostic_roots[route] is not String or Seed.derive(diagnostic_roots[route],Seed.EXPERT).is_empty():return null
+	var next:=Stage.start_orbital(store,normal,fit,diagnostic_roots.get(Fit.ROUTE,"")) as Stage
+	if next==null:return null
+	var journey:=new()
+	journey._store=store;journey._stage=next;journey._roots=diagnostic_roots.duplicate();journey._record_revision=int(store.profile.get(Records.KEY,{}).get("revision",0))
+	return journey
+
+static func standalone(store:Node,route:String,fit:Dictionary,root_id:="")->RefCounted:
+	if not Records.unlocked(store,route) or not Fit.verify(store,route,fit,true):return null
+	var source:Dictionary=store.profile[Records.KEY].campaigns.back()
+	var index:=Normal.CHAIN.find(route)
+	var seed:=Seed.derive(root_id,Seed.EXPERT) if not root_id.is_empty() else {}
+	if not root_id.is_empty() and seed.is_empty():return null
+	var stage:=Records.STAGES[index].new() as Stage
+	stage._store=store;stage._normal_witness=Records.deep_freeze(source.normal_witness);stage._armed_module=fit.gear.primary;stage._diagnostic_seed=seed
+	var witness:=stage._normal_witness
+	stage._origin=Records.deep_freeze({"version":Records.VERSION,"id":Crypto.new().generate_random_bytes(16).hex_encode(),"mode":"expert","kind":"standalone","qualification":Records.CLASS,"public_eligible":false,"normal_origin":witness.origin_id,"normal_final_receipt":witness.ordered_receipts.back().receipt})
+	stage._entry=Records.deep_freeze({"route":route,"gear":fit.gear,"owned":store.profile.owned_modules.duplicate(),"style":fit.style,"choices":fit.choices,"recovery":Records.entry(index,fit),"fitting":fit})
+	var journey:=new()
+	journey._store=store;journey._stage=stage;journey._record_revision=store.profile[Records.KEY].revision;journey._parent=source.origin.id
+	return journey
+
+func origin()->Dictionary:return _stage.origin() if _stage!=null else {}
+func frozen_record()->Dictionary:return _frozen
+func settled()->bool:return _settled
+func completed_rows()->Array:return _stage._prior_stages.duplicate() if _stage!=null else []
+
+func _matches(scene:Node)->bool:
+	return not _closed and Normal.isolated(_store) and is_instance_valid(scene) and scene.get_instance_id()==_scene_id and scene._expert_journey==self and scene._expert_foundation==_stage
+
+func _mount(stage:Stage)->Node:
+	var fit:Dictionary=stage._entry.fitting
+	var scene:=Fit.scene_for(fit).instantiate()
+	scene.sector_id=stage.stage_route();scene.encounter=stage.stage_source()
+	if not scene.configure_expert_stage_control(_store,stage,fit):
+		scene.free();return null
+	scene._expert_journey=self
+	_scene_id=scene.get_instance_id();_stage=stage
+	return scene
+
+func first_scene()->Node:
+	if _closed or _scene_id!=0 or _stage==null:return null
+	return _mount(_stage)
+
+func next_route(scene:Node)->String:
+	if not _matches(scene) or not scene.expert_diagnostic_completed() or _stage.stage_receipt().is_empty() or origin().kind!="campaign" or not _frozen.is_empty():return ""
+	var i:=Normal.CHAIN.find(_stage.stage_route())
+	return Normal.CHAIN[i+1] if i>=0 and i+1<Normal.CHAIN.size() else ""
+
+func next_scene(scene:Node,fit:Dictionary)->Node:
+	var route:=next_route(scene)
+	if route.is_empty() or not Fit.verify(_store,route,fit,true):return null
+	var index:=Normal.CHAIN.find(route)
+	var next=Records.STAGES[index].from_previous(_store,_stage,scene,fit,_roots.get(route,""))
+	if next==null:return null
+	return _mount(next)
+
+func can_retry_combat(scene:Node)->bool:
+	return _matches(scene) and _frozen.is_empty()
+
+func abandon(scene:Node)->void:
+	if not _matches(scene) or (not _frozen.is_empty() and not _settled):return
+	_closed=true;_stage.abandon()
+
+func on_stage_result(scene:Node,valid:bool)->void:
+	if not _matches(scene) or not valid:return
+	var route:=next_route(scene)
+	if not route.is_empty():
+		scene.get_node("%NextSector").text="Continue to Expert %s briefing"%_store.catalog.sectors[route].display_name
+		scene.get_node("%NextSector").show();scene.get_node("%NextSector").grab_focus()
+		scene._final_score.text="Actual stage complete · same campaign origin · No bank until final stage"
+		return
+	var current:=_stage.stage_receipt()
+	if current.is_empty() or not _stage.diagnostic_completed(scene,scene._terminal,scene._core_record_probe_context):return
+	if _frozen.is_empty():
+		var rows:=_stage._prior_stages.duplicate();rows.append(current)
+		if rows.size()!=(6 if origin().kind=="campaign" else 1):return
+		_frozen=Records.deep_freeze({"version":Records.VERSION,"revision":_record_revision,"origin":origin(),"normal_witness":_stage._normal_witness,"qualification":Records.CLASS,"parent":_parent,"stages":rows,"public_eligible":false})
+	retry_save(scene)
+
+func retry_save(scene:Node)->void:
+	if not _matches(scene) or _frozen.is_empty():return
+	var result:Error=_store.bank_expert_expanded(_frozen,self)
+	scene._victory_saved=result==OK and _settled
+	scene.get_node("%SaveRetry").visible=not scene._victory_saved
+	scene.get_node("%NextSector").hide()
+	scene.get_node("%RetryButton").hide()
+	scene.get_node("%DefeatReturnButton").visible=scene._victory_saved
+	scene.get_node("%SectorSelect").visible=scene._victory_saved
+	scene._final_score.text="Private %s · Exact record banked"%origin().kind if scene._victory_saved else "Exact result pending · Retry Save only"
+	if scene._victory_saved:_offer_standalone(scene)
+	else:scene.get_node("%SaveRetry").grab_focus()
+
+func authorized(store:Node,snapshot:Dictionary)->bool:
+	return store==_store and Normal.isolated(store) and not _closed and not _frozen.is_empty() and is_same(snapshot,_frozen) and snapshot.origin==origin() and _stage.stage_receipt()==snapshot.stages.back() and _stage._active
+
+func accepted(store:Node,snapshot:Dictionary)->bool:
+	if not authorized(store,snapshot):return false
+	var rows:Array=store.profile.get(Records.KEY,{}).get("campaigns" if origin().kind=="campaign" else "standalone",[])
+	if not rows.has(snapshot):return false
+	_settled=true
+	return true
+
+func show_next_briefing(scene:Node)->bool:
+	var route:=next_route(scene)
+	if route.is_empty():return false
+	return _build_briefing(scene,route,_draft_from_fit(_stage._entry.fitting),func(fit:Dictionary):return next_scene(scene,fit))
+
+static func offer_campaign(candidate:Node,store:Node,normal:RefCounted,diagnostic_roots:Dictionary={},diagnostic_scale:=0)->Button:
+	if not Normal.isolated(store) or normal==null or not is_instance_valid(candidate) or candidate._core_record_probe_store!=store or candidate._normal_campaign!=normal or not candidate._victory_saved or normal.attest_live_completion(store).is_empty() or diagnostic_scale not in [0,100,125,150,175]:return null
+	var parent:=candidate.get_node("%RetryButton").get_parent()
+	if parent.has_node("StartExpertBriefing"):return parent.get_node("StartExpertBriefing")
+	var holder:=new();holder._store=store;holder._briefing_scale_override=diagnostic_scale
+	var button:=Button.new();button.name="StartExpertBriefing";button.text="Start Expert briefing (internal)";parent.add_child(button)
+	button.pressed.connect(func():
+		if normal.attest_live_completion(store).is_empty():return
+		holder._build_briefing(candidate,Fit.ROUTE,Fit.current_draft(store),func(fit:Dictionary):
+			var journey:=campaign(store,normal,fit,diagnostic_roots)
+			if journey==null:return null
+			journey._briefing_scale_override=diagnostic_scale
+			return journey.first_scene()))
+	return button
+
+func _offer_standalone(scene:Node)->void:
+	var parent:=scene.get_node("%RetryButton").get_parent()
+	if parent.has_node("ExpertReplay"):return
+	var button:=Button.new();button.name="ExpertReplay";button.text="Replay Expert sector (internal)";parent.add_child(button);button.grab_focus()
+	button.pressed.connect(func():
+		if not _matches(scene) or not settled() or is_instance_valid(_panel):return
+		_panel=CanvasLayer.new();_panel.name="ExpertReplayPicker";_panel.layer=20;scene.add_child(_panel)
+		var frame:=PanelContainer.new();frame.position=Vector2(50,200);frame.size=Vector2(620,300);_panel.add_child(frame)
+		var box:=VBoxContainer.new();frame.add_child(box)
+		var picker:=OptionButton.new();picker.name="ExpertReplayRoute";box.add_child(picker)
+		for route in Normal.CHAIN:
+			if Records.unlocked(_store,route):picker.add_item(_store.catalog.sectors[route].display_name);picker.set_item_metadata(picker.item_count-1,route)
+		var launch:=Button.new();launch.text="Open replay briefing";box.add_child(launch)
+		launch.pressed.connect(func():
+			if picker.selected<0:return
+			var route:String=picker.get_item_metadata(picker.selected)
+			_panel.queue_free();_panel=null
+			_build_briefing(scene,route,_draft_from_fit(_stage._entry.fitting),func(fit:Dictionary):
+				var journey:=standalone(_store,route,fit)
+				return null if journey==null else journey.first_scene()))
+		var back:=Button.new();back.text="Back";box.add_child(back);back.pressed.connect(func():_panel.queue_free();_panel=null;button.grab_focus())
+		picker.grab_focus())
+
+static func _draft_from_fit(fit:Dictionary)->Dictionary:
+	return {"gear":fit.gear.duplicate(true),"style":fit.style,"choices":fit.choices.duplicate(true),"secondary_path":fit.secondary_path,"utility_path":fit.utility_path}
+
+func _picker(box:VBoxContainer,name:String,label:String,ids:Array,selected:String)->OptionButton:
+	var caption:=Label.new();caption.text=label;box.add_child(caption)
+	var p:=OptionButton.new();p.name=name;box.add_child(p)
+	p.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	for id in ids:
+		p.add_item(String(id).replace("_"," ").capitalize());p.set_item_metadata(p.item_count-1,id)
+		if id==selected:p.select(p.item_count-1)
+	return p
+
+func _build_briefing(scene:Node,route:String,draft:Dictionary,admit:Callable)->bool:
+	if not Normal.isolated(_store) or is_instance_valid(_panel) or route not in Normal.CHAIN:return false
+	_panel=CanvasLayer.new();_panel.name="ExpertJourneyBriefing";_panel.layer=20;scene.add_child(_panel)
+	var frame:=PanelContainer.new();frame.position=Vector2(36,80);frame.size=Vector2(648,800);_panel.add_child(frame)
+	var scroll:=ScrollContainer.new();scroll.custom_minimum_size=Vector2(620,740);frame.add_child(scroll)
+	var box:=VBoxContainer.new();box.size_flags_horizontal=Control.SIZE_EXPAND_FILL;box.add_theme_constant_override("separation",10);scroll.add_child(box)
+	var title:=Label.new();title.text="Private Expert briefing · %s"%_store.catalog.sectors[route].display_name;title.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;box.add_child(title)
+	var pickers:={}
+	for slot in ["primary","secondary","utility"]:
+		var ids:Array=Fit.Modules.SLOT_MODULES[slot].filter(func(id):return id in _store.profile.owned_modules)
+		pickers[slot]=_picker(box,"ExpertFit"+slot.capitalize(),slot.capitalize(),ids,draft.gear[slot])
+	var secondary:=_picker(box,"ExpertSecondaryPath","Secondary path",Fit.PATHS,draft.secondary_path)
+	var utility:=_picker(box,"ExpertUtilityPath","Utility path",Fit.PATHS,draft.utility_path)
+	var info:=Label.new();info.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;box.add_child(info)
+	var launch:=Button.new();launch.name="LaunchExpertStage";launch.text="Launch Expert stage (internal)";box.add_child(launch)
+	var back:=Button.new();back.text="Back";box.add_child(back)
+	var validate:=func():
+		var next:=draft.duplicate(true)
+		for slot in pickers:
+			var p:OptionButton=pickers[slot]
+			if p.selected<0:launch.disabled=true;return {}
+			next.gear[slot]=p.get_item_metadata(p.selected)
+		next.secondary_path=secondary.get_item_metadata(secondary.selected)
+		next.utility_path=utility.get_item_metadata(utility.selected)
+		var proof:=Fit.inspect(_store,route,next,true)
+		launch.disabled=not proof.ok
+		info.text="Entry tier %d · cap15 · zero shields · selected owned fitting"%Records.ENTRIES[Normal.CHAIN.find(route)] if proof.ok else proof.reason
+		return proof
+	for p in pickers.values():p.item_selected.connect(func(_i):validate.call())
+	secondary.item_selected.connect(func(_i):validate.call());utility.item_selected.connect(func(_i):validate.call())
+	var scale:=_briefing_scale_override if _briefing_scale_override>0 else int(scene.get_node("/root/LocalProfile").profile.settings.get("UI scale",100))
+	for child in box.get_children():
+		if child is Label or child is Button:
+			child.add_theme_font_size_override("font_size",int(18*scale/100.0))
+		if child is OptionButton:
+			child.get_popup().add_theme_font_size_override("font_size",int(18*scale/100.0))
+	launch.pressed.connect(func():
+		var proof:Dictionary=validate.call()
+		if not proof.get("ok",false):return
+		var next:Node=admit.call(proof.fit)
+		if next==null:info.text="Exact private authority unavailable.";return
+		scene._normal_transition=true
+		scene.get_tree().change_scene_to_node(next))
+	back.pressed.connect(func():_panel.queue_free();_panel=null;scene.get_node("%RetryButton").grab_focus())
+	validate.call();pickers.primary.grab_focus()
+	return true
