@@ -597,8 +597,14 @@ const INTERCEPT_RANGE := 160.0
 const INTERCEPT_HALF_ANGLE := PI / 4
 const BEAM_RAMP_SECONDS := 0.6
 const ThreadbeamProfile := preload("res://shared/threadbeam_rank_profile.gd")
+const ExpertThreadbeam := preload("res://shared/expert_threadbeam_profile.gd")
 # Set only by the dedicated C09 comparison scene, after normal launch reset.
 var _threadbeam_profile_enabled := false
+var _expert_threadbeam_enabled := false
+var _beam_expert_gap := 0.0
+var _beam_expert_grip := 0.0
+var _beam_expert_continuous := 0.0
+var _beam_expert_focus_blocked := false
 var _intercept_requested := false
 var _intercept_until := 0.0
 var _cone_origin := Vector2.ZERO
@@ -1039,7 +1045,8 @@ func _restart_attempt(reproduced: Dictionary) -> void:
 	_cannon.expert_spreader_enabled=_expert_foundation!=null and _expert_foundation.spreader_armed() and gear.primary=="plasma_spreader"
 	_cannon.expert_warden_enabled=_expert_foundation!=null and _expert_foundation.warden_armed() and gear.primary=="warden_plasma_cannon"
 	_cannon.expert_flare_enabled=_expert_foundation!=null and _expert_foundation.flare_armed() and gear.primary=="flare_cannon"
-	if _cannon.expert_pulse_enabled or _cannon.expert_spreader_enabled or _cannon.expert_warden_enabled or _cannon.expert_flare_enabled:run.primary_tier_cap=ExpertFoundationSession.PROSPECTIVE_CAP
+	_expert_threadbeam_enabled=_expert_foundation!=null and _expert_foundation.threadbeam_armed() and gear.primary==ExpertThreadbeam.MODULE and _threadbeam_profile_enabled
+	if _cannon.expert_pulse_enabled or _cannon.expert_spreader_enabled or _cannon.expert_warden_enabled or _cannon.expert_flare_enabled or _expert_threadbeam_enabled:run.primary_tier_cap=ExpertFoundationSession.PROSPECTIVE_CAP
 	elif _expert_foundation!=null:assert(run.primary_tier_cap==ExpertFoundationSession.EFFECTIVE_CAP,"Existing-route Expert control never fires unsupported tiers")
 	_secondary = gear.secondary
 	run.missile_capacity = 1 if _secondary in ["rail_capacitor", "warden_missile_rack", "interceptor_pod", "sweep_disc"] else RunState.MAX_MISSILE_CHARGES
@@ -1083,7 +1090,7 @@ func _restart_attempt(reproduced: Dictionary) -> void:
 	if _normal_campaign != null or _expert_foundation!=null:
 		_retry_button.text = "New Expert control attempt" if _expert_foundation!=null else "New attempt"
 		_retry_button.tooltip_text = "Fresh layout and loot draws; fixed gates stay." if (_orbital_qualification or _colony_qualification or _crimson_qualification or _hive_qualification or _horizon_qualification or _armada_qualification) else "Fresh attempt and loot seed; current qualification route uses authored waves."
-	var adaptive := core and core_adaptive_pickup_fixture and sector_id == &"orbital_defense" and (_orbital_qualification or encounter == SectorCatalog.ORBITAL.encounter) and field_rect == CombatField.CLASSIC and (run.primary_tier_cap == 10 or _cannon.expert_pulse_enabled or _cannon.expert_spreader_enabled or _cannon.expert_warden_enabled or _cannon.expert_flare_enabled) and AdaptivePickupPilot.supports(encounter)
+	var adaptive := core and core_adaptive_pickup_fixture and sector_id == &"orbital_defense" and (_orbital_qualification or encounter == SectorCatalog.ORBITAL.encounter) and field_rect == CombatField.CLASSIC and (run.primary_tier_cap == 10 or _cannon.expert_pulse_enabled or _cannon.expert_spreader_enabled or _cannon.expert_warden_enabled or _cannon.expert_flare_enabled or _expert_threadbeam_enabled) and AdaptivePickupPilot.supports(encounter)
 	if (adaptive and core_attempt_seed_fixture) or varied:
 		if _attempt_fittings.is_empty():
 			# The exact authored route, Classic field and CoreV1 rules are fixed by
@@ -1480,6 +1487,10 @@ func _reset_beam() -> void:
 	_beam_ramp_seconds = BEAM_RAMP_SECONDS
 	_beam_time = 0.0
 	_beam_damage = 0.0
+	_beam_expert_gap = 0.0
+	_beam_expert_grip = 0.0
+	_beam_expert_continuous = 0.0
+	_beam_expert_focus_blocked = false
 
 
 func _notification(what: int) -> void:
@@ -1492,14 +1503,24 @@ func _notification(what: int) -> void:
 		queue_redraw()
 
 
+func _beam_grace_identity_valid() -> bool:
+	if _beam_enemy != null:
+		return _beam_enemy in _waves.live_enemies and _beam_enemy.health>0 and _waves.can_damage(_beam_enemy)
+	return is_instance_valid(_beam_terminal) and _beam_terminal==_terminal and _beam_part>=0 and _beam_part<_terminal.hp.size() and _terminal.exposed(_beam_part)
+
+
 func _advance_beam(delta: float, muzzle: Transform2D, bounds: Rect2) -> void:
 	if not _cannon.fire_held():
 		_reset_beam()
 		return
 	if not _beam_visible:
 		_play_module_cue(preload("res://art/remix/beam.wav"))
-	var advanced_rank := clampi(run.primary_tier, 4, ThreadbeamProfile.MAX_TIER) if _threadbeam_profile_enabled and run.primary_tier > 3 else 0
-	var profile := ThreadbeamProfile.rank(advanced_rank)
+	var expert:=_expert_threadbeam_enabled and _threadbeam_profile_enabled and _cannon.module_id==ExpertThreadbeam.MODULE and ExpertThreadbeam.supported(run.primary_tier)
+	if run.primary_tier>ThreadbeamProfile.MAX_TIER and not expert:
+		_reset_beam()
+		return
+	var advanced_rank := run.primary_tier if expert else (clampi(run.primary_tier, 4, ThreadbeamProfile.MAX_TIER) if _threadbeam_profile_enabled and run.primary_tier > 3 else 0)
+	var profile := ExpertThreadbeam.rank(advanced_rank) if expert else ThreadbeamProfile.rank(advanced_rank)
 	var start := muzzle.origin
 	var forward := -muzzle.y.normalized()
 	var reach := bounds.size.length()
@@ -1531,7 +1552,19 @@ func _advance_beam(delta: float, muzzle: Transform2D, bounds: Rect2) -> void:
 	var terminal_target := _terminal if part >= 0 else null
 	var crossover := advanced_rank != _beam_profile_rank
 	var changed_terminal := advanced_rank != 0 and terminal_target != _beam_terminal
-	if first_mine != null or target != _beam_enemy or part != _beam_part or nearest == INF or crossover or changed_terminal:
+	var grace:=false
+	if expert and first_mine==null and nearest==INF and not crossover and _beam_grace_identity_valid():
+		# No damage or fractional bank while the exact live/exposed
+		# identity is briefly off the ray. Re-lock needs a real contact
+		# grip before another gap; grace can never refill terminal focus.
+		grace=(_beam_expert_gap>0.0 or _beam_expert_grip+0.000001>=ExpertThreadbeam.GRIP_SECONDS) and _beam_expert_gap+delta<=float(profile.grace)+0.000001
+	if grace:
+		_beam_expert_gap+=delta
+		_beam_expert_grip=0.0
+		_beam_expert_continuous=0.0
+		_beam_expert_focus_blocked=true
+		_beam_damage=0.0
+	elif first_mine != null or target != _beam_enemy or part != _beam_part or nearest == INF or crossover or changed_terminal:
 		_reset_beam()
 	_fittings.get_node("Primary/Cue").show()
 	_beam_visible = true
@@ -1558,6 +1591,13 @@ func _advance_beam(delta: float, muzzle: Transform2D, bounds: Rect2) -> void:
 		if already_ramped:
 			rate = ThreadbeamProfile.MAX_BASE_RATE * float(profile.hold_bonus)
 		_beam_damage += delta * rate
+		if expert:
+			_beam_expert_gap=0.0
+			_beam_expert_grip=minf(ExpertThreadbeam.GRIP_SECONDS,_beam_expert_grip+delta)
+			var before:=_beam_expert_continuous
+			_beam_expert_continuous=minf(1.05,_beam_expert_continuous+delta)
+			if terminal_target!=null and already_ramped and not _beam_expert_focus_blocked:
+				_beam_damage+=rate*ExpertThreadbeam.extra_seconds(advanced_rank,before,_beam_expert_continuous)
 	var damage := floori(_beam_damage)
 	if damage > 0:
 		_beam_damage -= damage
@@ -2338,7 +2378,7 @@ func _show_loadout() -> void:
 	if _cannon.deep_profile_enabled:
 		_loadout_label.text += "\n" + _cannon.feature_label(run.primary_tier)
 	elif _threadbeam_profile_enabled and run.primary_tier > 3:
-		_loadout_label.text += "\n" + String(ThreadbeamProfile.rank(run.primary_tier).get("label", "Precision comparison"))
+		_loadout_label.text += "\n" + String((ExpertThreadbeam.rank(run.primary_tier) if _expert_threadbeam_enabled else ThreadbeamProfile.rank(run.primary_tier)).get("label", "Precision comparison"))
 	if _floor_pilot_enabled() or _finale_earning_enabled():
 		_loadout_label.text += "\n" + (_finale.notice if _finale_earning_enabled() and not _finale.notice.is_empty() else "Protected tier %d" % run.protected_floor)
 	_recovery_label.visible = not run.pending_unlocks.is_empty()
@@ -2737,7 +2777,7 @@ func _draw() -> void:
 		var ink := Color.WHITE if visual.get("High contrast", false) else Color("8ee3ec")
 		draw_line(muzzle.origin + axis * 7.0, muzzle.origin + axis * 25.0, ink, 2.0, true)
 	if _beam_visible:
-		var ramp := _beam_time / _beam_ramp_seconds
+		var ramp := 0.0 if _beam_expert_gap>0.0 else _beam_time / _beam_ramp_seconds
 		draw_line(_beam_start, _beam_end, Color("79c8ff"), 1.5 + ramp * 3, true)
 		draw_circle(_beam_end, 2 + ramp * 4, Color("d6ffff"))
 	if run.elapsed_time < _intercept_until:

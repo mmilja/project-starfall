@@ -154,7 +154,7 @@ func guide(scene: Sortie, mouse: bool, tier: int, fail_save := false, diagnostic
 			var cost := INF
 			for enemy in waves.live_enemies:
 				if not waves.can_damage(enemy): continue
-				var travel := maxf(0.0, ship.position.y - enemy.position.y) / (465.0 if scene._cannon.module_id == "plasma_spreader" else 800.0)
+				var travel := 0.0 if scene._cannon.module_id=="threadbeam" else maxf(0.0, ship.position.y - enemy.position.y) / (465.0 if scene._cannon.module_id == "plasma_spreader" else 800.0)
 				var future: Vector2 = enemy.route.position_at(scene.run.elapsed_time - enemy.started_at + travel)
 				var distance := absf(ship.position.x - future.x) - (720.0 if enemy.required else 0.0)
 				if distance < cost:
