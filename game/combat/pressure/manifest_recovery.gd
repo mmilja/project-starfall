@@ -87,6 +87,15 @@ const EXPERT_CRIMSON_EXTRA := [
 	[&"expert.crimson.jammer",5,&"x10_jammer",118,120.0,&"exit"],
 	[&"expert.crimson.split",6,&"x10_split_second",145,500.0,&"exit"],
 ]
+const EXPERT_HIVE_PROFILE := "expert_hive_x11_recovery_v1"
+const EXPERT_HIVE_ENTRY := 14
+const EXPERT_HIVE_EXPECTED := 15
+const EXPERT_HIVE_ANCHORS := [Vector2i(0,1400),Vector2i(89,1420),Vector2i(170,1450),Vector2i(235,1470),Vector2i(315,1500)]
+const EXPERT_HIVE_EXTRA := [
+	[&"expert.hive.required.brood",5,&"x11_required_brood",254,295.0,&""],
+	[&"expert.hive.stagger.signal",6,&"x11_stagger_signal",294,360.0,&""],
+]
+var _expert_hive_mirror:=false
 var _expert_crimson_mirror:=false
 var _expert_colony_mirror:=false
 var _slots: Array = SLOTS
@@ -194,6 +203,33 @@ static func create_crimson(candidate: Dictionary, loot_seed: int) -> RefCounted:
 	pilot._mirror_packet_three = candidate.choice == "mirror"
 	pilot._drop = Drop.new(profile, loot_seed)
 	pilot._encounter = encounter
+	return pilot
+
+
+static func create_expert_hive(candidate:Dictionary,loot_seed:int)->RefCounted:
+	var lib:=preload("res://combat/pressure/expert_hive_library.gd")
+	if not lib.verify(candidate) or candidate.total_q!=315 or candidate.receipts[5].start_q!=235 or candidate.receipts[6].start_q!=277 or candidate.receipts[-1].start_q!=315:return null
+	var opportunities:Array[Dictionary]=[]
+	for row in HIVE_SLOTS+EXPERT_HIVE_EXTRA:
+		if row[3]<candidate.receipts[row[1]].start_q or row[3]>=candidate.receipts[row[1]].end_q or not candidate.encounter.waves[row[1]].spawns.any(func(spawn):return spawn.id==row[2]):return null
+		opportunities.append({"id":row[0],"source":row[2],"branch":&"expert_hive_fixed","progress_quarters":row[3]})
+	if candidate.encounter.waves[1].clear_reward_id!=&"weapon":return null
+	for i in candidate.encounter.waves.size():
+		var wave:WaveDefinition=candidate.encounter.waves[i]
+		if i!=1 and wave.clear_reward_id==&"weapon":return null
+		for timed in wave.drops:
+			if timed.reward_id==&"weapon":return null
+		for actor in wave.spawns:
+			if actor.reward_id==&"weapon":return null
+	var profile:=Profile.create(Profile.VERSION,15,EXPERT_HIVE_ANCHORS,opportunities) as Profile
+	if profile==null:return null
+	var pilot:=new()
+	pilot._slots=HIVE_SLOTS+EXPERT_HIVE_EXTRA
+	pilot._terminal_index=7
+	pilot._mirror_packet_three=candidate.base.choice=="mirror"
+	pilot._expert_hive_mirror=candidate.choice=="right_first"
+	pilot._drop=Drop.new(profile,loot_seed,Drop.BASE)
+	pilot._encounter=candidate.encounter
 	return pilot
 
 
@@ -314,7 +350,7 @@ func settle(run: State, pickup_range: PickupRange, current_wave: int, rail: Reso
 		if answer.outcome == Drop.Outcome.DUPLICATE:
 			continue
 		var lane: float = row[4]
-		if (_mirror_packet_three and row[1] == 3) or (_armada_mirror_picket and row[1]==0) or (_expert_colony_mirror and row[1]>=6) or (_expert_crimson_mirror and row[1]>=5): lane = 720.0 - lane
+		if (_mirror_packet_three and row[1] == 3) or (_armada_mirror_picket and row[1]==0) or (_expert_colony_mirror and row[1]>=6) or (_expert_crimson_mirror and row[1]>=5) or (_expert_hive_mirror and row[1]>=5): lane = 720.0 - lane
 		var position := Vector2(lane, 700.0 if _horizon_timed and row[5] == &"timed" else TOP)
 		if rail != null:
 			position.x = rail.escape_x
