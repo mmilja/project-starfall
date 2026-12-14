@@ -1,0 +1,136 @@
+{
+  "absorbed": 0,
+  "actual_flyby_x": 445.0,
+  "alive": true,
+  "alternate": false,
+  "bad_tail": false,
+  "banked": true,
+  "boss_entry": 10,
+  "boss_hp": [
+    0,
+    5
+  ],
+  "boss_shots": [
+    false,
+    true,
+    false
+  ],
+  "bridge_margin": 3.0,
+  "bridge_overlap": true,
+  "bridge_start": 648.0,
+  "collected": 1,
+  "complete": true,
+  "contact_causes": {},
+  "contacts": 0,
+  "destroy": false,
+  "diagnostic": false,
+  "finish_tier": 10,
+  "gates": {
+    "0": 0.0,
+    "1": 5.75,
+    "2": 11.5,
+    "3": 15.25,
+    "4": 27.25,
+    "5": 31.65
+  },
+  "launched": [
+    [
+      0,
+      false
+    ],
+    [
+      0,
+      true
+    ],
+    [
+      1,
+      false
+    ],
+    [
+      1,
+      true
+    ],
+    [
+      2,
+      false
+    ],
+    [
+      3,
+      true
+    ],
+    [
+      4,
+      true
+    ]
+  ],
+  "ledger": 12,
+  "lens_kill": [
+    {
+      "age": 0.617,
+      "tail": false
+    }
+  ],
+  "lens_mode": "interrupt",
+  "mouse": true,
+  "offered": 1,
+  "paid": 0,
+  "paid_rank": 0,
+  "peak": 2,
+  "peak_tier": 10,
+  "preboss_seconds": 31.65,
+  "primary": "pulse_cannon",
+  "probe": "",
+  "probe_x": -1.0,
+  "probe_y": -1.0,
+  "quiet": 3.383,
+  "quiet_sources": {
+    "lens_array:pending:east_lens": 203
+  },
+  "rail_contacts": 0,
+  "raw_rewards": {
+    "0": 1,
+    "1": 1
+  },
+  "reduced": false,
+  "regulator_destroyed": {},
+  "resolved_q": 106,
+  "rim_contacts": 0,
+  "salvage": "flux_regulator",
+  "samples": [
+    "0:false:30",
+    "0:false:60",
+    "0:false:89",
+    "0:true:30",
+    "0:true:60",
+    "0:true:89",
+    "1:false:30",
+    "1:false:60",
+    "1:false:89",
+    "1:true:30",
+    "1:true:60",
+    "1:true:89",
+    "2:false:30",
+    "2:false:60",
+    "2:false:89",
+    "3:true:30",
+    "3:true:60",
+    "3:true:89",
+    "4:true:30",
+    "4:true:60",
+    "4:true:89",
+    "5:false:30",
+    "5:false:60",
+    "5:false:89",
+    "5:true:30",
+    "5:true:60",
+    "5:true:89"
+  ],
+  "save_retry": true,
+  "secondary_rank": 4,
+  "seconds": 47.1,
+  "seed_root": "eede827df0fdd5754557ebf55af0bbec",
+  "shape": "mirror",
+  "tail_samples": 0,
+  "tier": 9,
+  "utility_rank": 4
+}

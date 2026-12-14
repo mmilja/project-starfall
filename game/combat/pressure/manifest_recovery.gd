@@ -52,8 +52,19 @@ const HIVE_SLOTS := [
 	[&"hive.corridor.heavy", 4, &"heavy", 224, 360.0, &""],
 ]
 const HIVE_ANCHORS := [Vector2i(0,800), Vector2i(89,840), Vector2i(170,880), Vector2i(235,900)]
+const HORIZON_PROFILE := "horizon_c29r_carryover_candidate_v1"
+# C28 ordinary measured median T9. One timed Flyby replacement uses
+# the actual original packet reward signal, not a fictional Rook kill.
+const HORIZON_SLOTS := [
+	[&"horizon.rim.clear", 0, &"gate_rim", 11, 360.0, &"clear"],
+	[&"horizon.flyby.timed", 1, &"flyby", 15, 360.0, &"timed"],
+	[&"horizon.pocket.rook", 2, &"pocket_rook", 48, 275.0, &"exit"],
+	[&"horizon.lens.west", 3, &"west_lens", 70, 216.0, &"exit"],
+]
+const HORIZON_ANCHORS := [Vector2i(0,900), Vector2i(39,930), Vector2i(89,970), Vector2i(106,1000)]
 var _slots: Array = SLOTS
 var _terminal_index := 6
+var _horizon_timed := false
 var _mirror_packet_three := false
 var _drop: Drop
 var _queue := {}
@@ -135,6 +146,41 @@ static func create_hive(candidate: Dictionary, loot_seed: int) -> RefCounted:
 	return pilot
 
 
+static func create_horizon(candidate: Dictionary, loot_seed: int) -> RefCounted:
+	var lib := preload("res://combat/pressure/horizon_trial_library.gd")
+	if not lib.verify(candidate): return null
+	var encounter: CombatEncounter = candidate.encounter
+	var opportunities: Array[Dictionary] = []
+	for row in HORIZON_SLOTS:
+		if row[3] < candidate.receipts[row[1]].start_q or row[3] >= candidate.receipts[row[1]].end_q: return null
+		var wave := encounter.waves[row[1]]
+		if row[5] in [&"clear",&"timed"]:
+			if wave.id != row[2]: return null
+		elif not wave.spawns.any(func(spawn) -> bool: return spawn.id == row[2]): return null
+		opportunities.append({"id": row[0], "source": row[2], "branch": &"horizon_equivalent_v1", "progress_quarters": row[3]})
+	if not encounter.waves[0].spawns.is_empty() or encounter.waves[0].curves.size()!=2 or encounter.waves[1].drops.size()!=1 or encounter.waves[1].drops[0].reward_id!=&"weapon" or encounter.waves[1].drops[0].at_seconds!=1.0 or encounter.waves[1].drops[0].position!=Vector2(360,700):return null
+	for i in encounter.waves.size():
+		if encounter.waves[i].clear_reward_id==&"weapon":return null
+		for timed in encounter.waves[i].drops:
+			if i!=1 and timed.reward_id==&"weapon":return null
+		for actor in encounter.waves[i].spawns:
+			if actor.reward_id==&"weapon":return null
+	var profile := Profile.create(Profile.VERSION, 10, HORIZON_ANCHORS, opportunities) as Profile
+	if profile==null:return null
+	var pilot:=new()
+	pilot._slots=HORIZON_SLOTS
+	pilot._terminal_index=5
+	pilot._horizon_timed=true
+	pilot._drop=Drop.new(profile,loot_seed)
+	pilot._encounter=encounter
+	return pilot
+
+
+func timed_weapon(wave: int) -> void:
+	if not _horizon_timed or wave!=1:return
+	_offer(HORIZON_SLOTS[1], &"timed")
+
+
 func actor(wave: int, source: StringName, proof: StringName) -> void:
 	for row: Array in _slots:
 		if row[1] == wave and row[2] == source and (proof == &"kill" or proof == row[5]):
@@ -166,7 +212,7 @@ func settle(run: State, pickup_range: PickupRange, current_wave: int, rail: Reso
 			continue
 		var lane: float = row[4]
 		if _mirror_packet_three and row[1] == 3: lane = 720.0 - lane
-		var position := Vector2(lane, TOP)
+		var position := Vector2(lane, 700.0 if _horizon_timed and row[5] == &"timed" else TOP)
 		if rail != null:
 			position.x = rail.escape_x
 		elif current_wave == 5 and not _encounter.waves[5].rails.is_empty():
