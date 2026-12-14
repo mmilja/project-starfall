@@ -71,10 +71,12 @@ func _normal_title() -> void:
 		var session := NormalCampaign.from_title(store, CoreFit.ROUTE, true, false, true)
 		if session != null:
 			CoreCampaign.open_briefing(get_tree(), store, CoreFit.ROUTE, session))
-	_button("Standalone Orbital route qualification", func():
-		var session := NormalCampaign.from_title(store, CoreFit.ROUTE, false, false, true)
-		if session != null:
-			CoreCampaign.open_briefing(get_tree(), store, CoreFit.ROUTE, session))
+	for candidate: String in [CoreFit.ROUTE, CoreFit.COLONY]:
+		var route := candidate
+		var named := _button("Standalone " + store.catalog.sectors[route].display_name + " route qualification", func():
+			var session := NormalCampaign.from_title(store, route, false, false, true)
+			if session != null: CoreCampaign.open_briefing(get_tree(), store, route, session))
+		named.disabled = not NormalCampaign.unlocked(store, route)
 	_button("Optional Core practice", func():
 		if NormalCampaign.isolated(store):
 			context.set_meta(&"c25r_practice_return_store", store)
@@ -382,18 +384,30 @@ func _normal_fit_briefing() -> void:
 	_clear()
 	var store := _core_campaign_store
 	var live_route := _normal_campaign.is_live_qualification()
-	_heading("Orbital · live Normal route candidate" if live_route else "Orbital · selected Core fitting qualification")
-	message.text = "Use owned equipment or a saved preset. Select each path explicitly. The current authored proof library is Orbital only; no public mode or automatic fit substitution."
+	_heading(store.catalog.sectors[_core_campaign_route].display_name + " · live Normal route candidate" if live_route else "Orbital · selected Core fitting qualification")
+	message.text = "Use owned equipment or a saved preset. Select each path explicitly. Only this named authored proof library is admitted; no public mode or automatic fit substitution."
 	if live_route:
-		message.text += "\nSeeded Wraith approach, fixed Relay Formation and Center Flanks gates, actual adaptive recovery. Entry/finish candidate T3/T8, not final balance."
+		if _core_campaign_route == CoreFit.ROUTE:
+			message.text += "\nSeeded Wraith approach, fixed Relay Formation and Center Flanks gates, actual adaptive recovery. Entry/finish candidate T3/T8, not final balance."
+		else:
+			message.text += "\nSeeded Salvage, Loading and Furnace composition; fixed Broken Conveyor and Relay Gantry gates. Derived entry/finish candidate T6/T8 and paired pacing candidate; not final balance."
 	message.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	options.add_child(message)
+	var carried := _normal_campaign.carried_fit_draft()
 	if _fit_draft.is_empty():
-		_fit_draft = CoreFit.current_draft(store)
+		if not carried.is_empty():
+			_fit_source = -2
+			_fit_draft = carried.duplicate(true)
+		else:
+			_fit_draft = CoreFit.current_draft(store)
 	var source := OptionButton.new()
 	source.name = "FitSource"
 	source.add_item("Current equipped gear")
 	source.set_item_metadata(0, -1)
+	if not carried.is_empty():
+		source.add_item("Previous selected owned fit")
+		source.set_item_metadata(1, -2)
+		if _fit_source == -2: source.select(1)
 	for index in store.profile.preset_slots.size():
 		var preset: Variant = store.profile.preset_slots[index]
 		if preset == null: continue
@@ -403,7 +417,7 @@ func _normal_fit_briefing() -> void:
 	options.add_child(source)
 	source.item_selected.connect(func(index: int):
 		_fit_source = source.get_item_metadata(index)
-		_fit_draft = CoreFit.current_draft(store) if _fit_source < 0 else CoreFit.preset_draft(store, _fit_source)
+		_fit_draft = _normal_campaign.carried_fit_draft() if _fit_source == -2 else (CoreFit.current_draft(store) if _fit_source == -1 else CoreFit.preset_draft(store, _fit_source))
 		_normal_fit_briefing.call_deferred())
 	for key: String in ["primary", "secondary", "utility"]:
 		var slot := key
@@ -450,7 +464,7 @@ func _normal_fit_briefing() -> void:
 	options.add_child(_fit_status)
 	_fit_launch = _button("Launch live route" if live_route else "Launch selected fit", func():
 		if not _normal_campaign.can_brief(store, _core_campaign_route): return
-		var selected := CoreFit.inspect(store, _core_campaign_route, _fit_draft)
+		var selected := CoreFit.inspect(store, _core_campaign_route, _fit_draft, live_route)
 		if not selected.ok:
 			_refresh_fit()
 			return
@@ -459,7 +473,7 @@ func _normal_fit_briefing() -> void:
 		var fixture := packed.instantiate()
 		fixture.sector_id = _core_campaign_route
 		fixture.encounter = store.catalog.sectors[_core_campaign_route].encounter
-		fixture.internal_route_label = "Orbital · live Normal route candidate" if live_route else "Orbital · selected Core fitting qualification"
+		fixture.internal_route_label = store.catalog.sectors[_core_campaign_route].display_name + " · live Normal route candidate" if live_route else "Orbital · selected Core fitting qualification"
 		if not fixture.configure_core_campaign_sortie(store, "", {}, _normal_campaign, selected.fit):
 			fixture.free()
 			return
@@ -477,7 +491,7 @@ func _refresh_fit() -> void:
 	for i in [1, 2]:
 		_fit_secondary_path.set_item_text(i, CoreFit.PATHS[i] + " · " + secondary_labels[i - 1])
 		_fit_utility_path.set_item_text(i, CoreFit.PATHS[i] + " · " + utility_labels[i - 1])
-	var selected := CoreFit.inspect(_core_campaign_store, _core_campaign_route, _fit_draft)
+	var selected := CoreFit.inspect(_core_campaign_store, _core_campaign_route, _fit_draft, _normal_campaign.is_live_qualification())
 	_fit_status.text = selected.reason + "\nAppearance: " + String(_fit_draft.style).capitalize()
 	_fit_launch.disabled = not selected.ok or not _normal_campaign.can_brief(_core_campaign_store, _core_campaign_route)
 

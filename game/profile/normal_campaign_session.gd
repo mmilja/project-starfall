@@ -10,6 +10,8 @@ const Terminal := preload("res://combat/terminal_encounter.gd")
 const Fit := preload("res://profile/core_fit_contract.gd")
 const OrbitalLibrary := preload("res://combat/pressure/orbital_trial_library.gd")
 const OrbitalRecovery := preload("res://combat/orbital_recovery_pilot.gd")
+const ColonyLibrary := preload("res://combat/pressure/dead_colony_trial_library.gd")
+const ColonyRecovery := preload("res://combat/pressure/manifest_recovery.gd")
 const VERSION := 1
 const RECORD_CLASS := "guarded_terminal_probe_v1"
 const LIVE_RECORD_CLASS := "guarded_normal_live_candidate_v1"
@@ -31,6 +33,8 @@ var _fit_only := false
 var _live_qualification := false
 var _diagnostic_seed := {}
 var _recovery_comparison := false
+var _colony_options := {}
+var _carried_fit := {}
 var _allocator := Seed.new()
 
 
@@ -49,11 +53,13 @@ static func unlocked(store: Node, route: String) -> bool:
 	return int(store.profile.get(PROGRESS_KEY, {}).get("cleared_prefix", 0)) >= index or store.profile.sector_records.has(CHAIN[index - 1])
 
 
-static func from_title(store: Node, route: String, campaign: bool, fitting_only := false, live_qualification := false, diagnostic_root := "", recovery_comparison := false) -> RefCounted:
-	if not isolated(store) or not unlocked(store, route) or (campaign and route != CHAIN[0]) or (fitting_only and (campaign or route != Fit.ROUTE or live_qualification)) or (live_qualification and route != Fit.ROUTE):
+static func from_title(store: Node, route: String, campaign: bool, fitting_only := false, live_qualification := false, diagnostic_root := "", recovery_comparison := false, colony_options: Dictionary = {}) -> RefCounted:
+	if not isolated(store) or not unlocked(store, route) or (campaign and route != CHAIN[0]) or (fitting_only and (campaign or route != Fit.ROUTE or live_qualification)) or (live_qualification and route not in [Fit.ROUTE, Fit.COLONY]):
 		return null
 	var diagnostic := {}
-	if recovery_comparison and diagnostic_root.is_empty(): return null
+	if recovery_comparison and (diagnostic_root.is_empty() or route != Fit.ROUTE): return null
+	if not colony_options.is_empty():
+		if route != Fit.COLONY or diagnostic_root.is_empty() or colony_options.size() != 2 or colony_options.get("entry") not in ["baseline", "carryover"] or colony_options.get("pace") not in ["baseline", "early_furnace", "tail_only", "combined"]: return null
 	if not diagnostic_root.is_empty():
 		# An exact private replay starts an explicitly isolated standalone
 		# candidate, never an authentic campaign nor a public Retry.
@@ -71,6 +77,8 @@ static func from_title(store: Node, route: String, campaign: bool, fitting_only 
 	session._live_qualification = live_qualification
 	session._diagnostic_seed = diagnostic
 	session._recovery_comparison = recovery_comparison
+	session._colony_options = colony_options.duplicate()
+	session._colony_options.make_read_only()
 	return session
 
 
@@ -83,7 +91,7 @@ func is_live_qualification() -> bool:
 
 
 func live_route_supported(route: String) -> bool:
-	return _live_qualification and route == Fit.ROUTE
+	return _live_qualification and route in [Fit.ROUTE, Fit.COLONY]
 
 
 func origin() -> Dictionary:
@@ -106,7 +114,7 @@ func bind_sortie(store: Node, route: String, scene: Node, fit: Dictionary = {}) 
 	if not can_brief(store, route) or not is_instance_valid(scene) or scene.is_inside_tree():
 		return false
 	var selected_mode := _fit_only or _live_qualification
-	if selected_mode != (not fit.is_empty()) or (selected_mode and not Fit.verify(store, route, fit)) or (_live_qualification and not live_route_supported(route)):
+	if selected_mode != (not fit.is_empty()) or (selected_mode and not Fit.verify(store, route, fit, _live_qualification)) or (_live_qualification and not live_route_supported(route)):
 		return false
 	var gear: Dictionary = store.resolved_equipment(store.profile) if not selected_mode else fit.gear.duplicate()
 	gear.make_read_only()
@@ -122,12 +130,22 @@ func bind_sortie(store: Node, route: String, scene: Node, fit: Dictionary = {}) 
 		"expected_finish_tier": null, "adaptive_drop_profile": null, "shield_start": 0, "shield_cap": 3,
 		"secondary_stock": 1 if gear.secondary in ["rail_capacitor", "warden_missile_rack", "interceptor_pod", "sweep_disc"] else Run.MAX_MISSILE_CHARGES}
 	if _live_qualification:
-		# Explicit existing C04 paper candidate; not a measured final target.
 		recovery.id = route + ":normal_live_candidate_v1"
-		recovery.entry_tier = OrbitalRecovery.ENTRY_TIER
-		recovery.expected_finish_tier = OrbitalRecovery.EXPECTED_FINISH_TIER
-		recovery.adaptive_drop_profile = OrbitalRecovery.CALIBRATION_PROFILE_ID if _recovery_comparison else OrbitalRecovery.PROFILE_ID
-		recovery.base_chance = OrbitalRecovery.CALIBRATION_BASE if _recovery_comparison else OrbitalRecovery.Drop.BASE
+		if route == Fit.ROUTE:
+			# Existing C04 paper candidate, not final balance.
+			recovery.entry_tier = OrbitalRecovery.ENTRY_TIER
+			recovery.expected_finish_tier = OrbitalRecovery.EXPECTED_FINISH_TIER
+			recovery.adaptive_drop_profile = OrbitalRecovery.CALIBRATION_PROFILE_ID if _recovery_comparison else OrbitalRecovery.PROFILE_ID
+			recovery.base_chance = OrbitalRecovery.CALIBRATION_BASE if _recovery_comparison else OrbitalRecovery.Drop.BASE
+		else:
+			# Candidate uses measured preceding T6 median and the existing
+			# C23 relative progression curve. Only private comparisons vary it.
+			var entry_mode: String = _colony_options.get("entry", "carryover")
+			recovery.entry_tier = 3 if entry_mode == "baseline" else 6
+			recovery.expected_finish_tier = 8
+			recovery.adaptive_drop_profile = ColonyRecovery.BASELINE_PROFILE if entry_mode == "baseline" else ColonyRecovery.CARRYOVER_PROFILE
+			recovery.pace = _colony_options.get("pace", "combined")
+			recovery.base_chance = OrbitalRecovery.Drop.BASE
 	recovery.make_read_only()
 	_entry = {"route": route, "gear": gear, "owned": owned, "style": style, "choices": choices, "recovery": recovery}
 	if selected_mode:
@@ -167,9 +185,13 @@ func capture_terminal(scene: Node, terminal: Terminal, context: Dictionary, goal
 		# A real C25 route receipt requires the actual complete live debit,
 		# not an injected terminal probe or a disconnected historical clear.
 		var budget = scene._waves.budget
-		var manifest: Dictionary = scene.orbital_qualification_manifest()
-		if not live_route_supported(_route) or budget == null or not budget.ended or budget.failed or budget.resolved_q != OrbitalLibrary.TOTAL or scene._waves.wave_index != source.waves.size() or manifest.get("seed") != "%016x" % _attempt.seed.enemy or not OrbitalLibrary.verify(manifest):
-			return {}
+		if not live_route_supported(_route) or budget == null or not budget.ended or budget.failed or scene._waves.wave_index != source.waves.size(): return {}
+		if _route == Fit.ROUTE:
+			var manifest: Dictionary = scene.orbital_qualification_manifest()
+			if budget.resolved_q != OrbitalLibrary.TOTAL or manifest.get("seed") != "%016x" % _attempt.seed.enemy or not OrbitalLibrary.verify(manifest): return {}
+		else:
+			var manifest: Dictionary = scene.colony_qualification_manifest()
+			if budget.resolved_q != 266 or manifest.get("qualification_seed") != "%016x" % _attempt.seed.enemy or manifest.get("pace") != _entry.recovery.pace or not ColonyLibrary.verify_live(manifest): return {}
 	if _terminal_snapshot.is_empty():
 		_terminal_snapshot = CoreOutcome.capture(terminal, context, goal, score)
 	return _terminal_snapshot
@@ -237,6 +259,10 @@ func accepted(store: Node, snapshot: Dictionary) -> bool:
 	return true
 
 
+func carried_fit_draft() -> Dictionary:
+	return _carried_fit.duplicate(true)
+
+
 func has_banked_attempt(store: Node, route: String) -> bool:
 	return active_for(store, route) and not _attempt.is_empty() and _banked_receipt == _attempt.receipt
 
@@ -252,6 +278,9 @@ func next_route(store: Node) -> String:
 func continue_to(store: Node, route: String) -> bool:
 	if route.is_empty() or next_route(store) != route:
 		return false
+	if _live_qualification and _entry.has("fitting"):
+		_carried_fit = _entry.fitting.duplicate(true)
+		for key in ["version", "route", "status"]: _carried_fit.erase(key)
 	_route = route
 	_clear_launch()
 	return true
@@ -274,4 +303,5 @@ func _clear_launch() -> void:
 
 func abandon() -> void:
 	_active = false
+	_carried_fit = {}
 	_clear_launch()

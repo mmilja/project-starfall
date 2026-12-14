@@ -28,7 +28,7 @@ static func select(seed: String) -> Array[String]:
 	return result
 
 
-static func compile(seed: String, early_furnace := false) -> Dictionary:
+static func compile(seed: String, early_furnace := false, early_tail := false) -> Dictionary:
 	var choices := select(seed)
 	if choices.size() != VARIANTS.size():
 		return _error("Invalid C22 qualification seed")
@@ -56,6 +56,17 @@ static func compile(seed: String, early_furnace := false) -> Dictionary:
 		# C21 reprices the modified real resource; mapping the old claim is
 		# necessary but insufficient to pass if a mirror changes a cost input.
 		reference.waves[variant.id] = reference.waves[base_id]
+	if early_tail:
+		# C26r matched, earliest theoretical zero-overlap-preserving tail
+		# arrival according to existing C19 half-open source spans (through
+		# 20s). Actual repricing is mandatory, slow actors may still overlap.
+		var slot := _wave_index(catalog, &"salvage_line" if choices[0] == "original" else &"salvage_line_mirror")
+		if slot < 0: return _error("C26 Salvage Line source absent")
+		var baseline := catalog.waves[slot]
+		var candidate := _early_tail(baseline)
+		if candidate == null: return _error("C26 tail source changed")
+		catalog.waves[slot] = candidate
+		reference.waves[candidate.id] = reference.waves[baseline.id]
 	if early_furnace:
 		# N02 private comparison: translate only the paired Furnace hazard
 		# and Wraith pass. Keep relative lead, lane, tail and source price.
@@ -78,6 +89,21 @@ static func compile(seed: String, early_furnace := false) -> Dictionary:
 
 
 ## Fixed comparison offset only, no arbitrary public timing input.
+static func _early_tail(base: WaveDefinition) -> WaveDefinition:
+	var variant := base.duplicate(false) as WaveDefinition
+	variant.id = StringName("%s_c26_tail" % base.id)
+	variant.spawns = base.spawns.duplicate()
+	var changed := 0
+	for i in variant.spawns.size():
+		var old := variant.spawns[i]
+		if old.id == &"tail_escort" and old.at_seconds == 22.0:
+			var spawn := old.duplicate(false) as SpawnEvent
+			spawn.at_seconds = 20.0
+			variant.spawns[i] = spawn
+			changed += 1
+	return variant if changed == 1 else null
+
+
 static func _early_furnace(base: WaveDefinition) -> WaveDefinition:
 	if base.rails.size() != 1 or not is_equal_approx(base.rails[0].warning_at, 17.5):
 		return null
@@ -162,3 +188,46 @@ static func _mirror(point: Vector2) -> Vector2:
 
 static func _error(reason: String) -> Dictionary:
 	return {"ok": false, "reason": reason, "offer_authored": true}
+
+
+## Explicit C26 guarded live route candidate; old C21/C22/N02 callers and
+## their proof receipts retain their original contract.
+static func compile_live(seed: String, pace: String) -> Dictionary:
+	if pace not in ["baseline", "early_furnace", "tail_only", "combined"]:
+		return _error("Unknown C26 measured pacing candidate")
+	var candidate := compile(seed, pace in ["early_furnace", "combined"], pace in ["tail_only", "combined"])
+	if not candidate.get("ok", false): return candidate
+	candidate["live_version"] = 1
+	candidate["pace"] = pace
+	candidate["resource_signature"] = JSON.stringify(_resource_facts(candidate.encounter), "", true).sha256_text()
+	candidate.make_read_only()
+	return candidate
+
+
+static func verify_live(candidate: Dictionary) -> bool:
+	if not candidate.is_read_only() or not candidate.get("ok", false) or candidate.get("live_version") != 1 or candidate.get("qualification_seed") is not String or candidate.get("pace") is not String or candidate.get("encounter") is not CombatEncounter or candidate.get("receipts") is not Array or not candidate.receipts.is_read_only():
+		return false
+	for receipt in candidate.receipts:
+		if receipt is not Dictionary or not receipt.is_read_only(): return false
+	var expected := compile_live(candidate.qualification_seed, candidate.pace)
+	return expected.get("ok", false) and expected.total_q == candidate.total_q and expected.trial_variants == candidate.trial_variants and expected.receipts == candidate.receipts and expected.resource_signature == candidate.resource_signature and JSON.stringify(_resource_facts(candidate.encounter), "", true).sha256_text() == candidate.resource_signature
+
+
+static func _resource_facts(value: Variant) -> Variant:
+	if value is Resource:
+		if value.get_script() == null:
+			return {"resource_path": value.resource_path, "class": value.get_class()}
+		var facts := {"script": value.get_script().resource_path}
+		for property in value.get_property_list():
+			if (int(property.usage) & PROPERTY_USAGE_SCRIPT_VARIABLE) != 0:
+				facts[property.name] = _resource_facts(value.get(property.name))
+		return facts
+	if value is Array:
+		var result := []
+		for element in value: result.append(_resource_facts(element))
+		return result
+	if value is Dictionary:
+		var result := {}
+		for key in value: result[key] = _resource_facts(value[key])
+		return result
+	return value

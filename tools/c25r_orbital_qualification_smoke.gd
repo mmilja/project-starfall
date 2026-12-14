@@ -406,7 +406,7 @@ func verify() -> void:
 	if auth_row.banked:
 		actual.get_node("%NextSector").pressed.emit()
 		await scene_changed
-		check(current_scene._core_campaign_route == Session.CHAIN[1] and current_scene._normal_campaign == auth and current_scene.options.get_node_or_null("LaunchCoreFixture") == null and current_scene.options.get_node_or_null("LaunchLiveRoute") == null, "Actual Continue enters next briefing but refuses unqualified C26 route launch")
+		check(current_scene._core_campaign_route == Session.CHAIN[1] and current_scene._normal_campaign == auth and current_scene.options.get_node_or_null("LaunchCoreFixture") == null and ((current_scene.options.get_node_or_null("LaunchLiveRoute") != null) == auth.live_route_supported(Session.CHAIN[1])), "Actual Continue enters the same-origin next live briefing, never a mixed fixture or auto-launch")
 	var worst_quiet := 0.0
 	var max_peak := 0
 	var finished := []

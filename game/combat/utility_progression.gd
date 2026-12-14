@@ -29,6 +29,8 @@ var _id := ""
 var _path := ""
 var _accepted := {}
 var _pending := {}
+var _wave_proofs: Array = WAVE_PROOFS
+var _priority_proofs: Dictionary = PRIORITY_PROOFS
 var rank: int:
 	get: return 1 + _accepted.size()
 
@@ -38,16 +40,34 @@ func configure(id: String, path: String) -> bool:
 	_path = path if not _id.is_empty() else ""
 	_accepted.clear()
 	_pending.clear()
+	_wave_proofs = WAVE_PROOFS
+	_priority_proofs = PRIORITY_PROOFS
 	return not _id.is_empty()
 
 
+## Only the verified route adapter configures these two distinct real
+## wing clears and two before-first-attack actor proofs. Old E09 remains
+## the default for every other fixture.
+func configure_route_proofs(wing: Array, priority: Dictionary) -> bool:
+	if wing.size() != 2 or wing[0] == wing[1] or priority.size() != 2 or not _accepted.is_empty() or not _pending.is_empty(): return false
+	for id in wing:
+		if id is not StringName or id.is_empty(): return false
+	for id in priority:
+		if id is not StringName or id.is_empty() or priority[id] is not StringName or priority[id].is_empty(): return false
+	_wave_proofs = wing.duplicate()
+	_wave_proofs.make_read_only()
+	_priority_proofs = priority.duplicate()
+	_priority_proofs.make_read_only()
+	return true
+
+
 func wing_clear(wave: StringName) -> void:
-	if wave in WAVE_PROOFS:
+	if wave in _wave_proofs:
 		_queue(StringName("clear:%s" % wave))
 
 
 func priority_defeat(wave: StringName, source: StringName, before_first_attack: bool) -> void:
-	if before_first_attack and PRIORITY_PROOFS.get(wave) == source:
+	if before_first_attack and _priority_proofs.get(wave) == source:
 		_queue(StringName("priority:%s" % wave))
 
 

@@ -40,7 +40,12 @@ func _restart_attempt(reproduced: Dictionary) -> void:
 	var candidate := Ledger.new()
 	var fit := selected_core_fit()
 	var selected := comparison_path if fit.is_empty() else CoreFit.secondary_enum(fit.secondary_path)
-	if candidate.configure(selected, MARKS, internal_attempt_seed()):
+	var marks: Array[Dictionary] = MARKS
+	if not fit.is_empty() and fit.route == CoreFit.COLONY:
+		var proof := CoreFit.colony_proofs(colony_qualification_manifest())
+		if not proof.get("ok", false): return
+		marks = proof.secondary
+	if candidate.configure(selected, marks, internal_attempt_seed()):
 		_ledger = candidate
 		_show_loadout()
 

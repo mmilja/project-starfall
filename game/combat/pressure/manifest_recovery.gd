@@ -21,6 +21,11 @@ const SLOTS := [
 	[&"colony.furnace.pass", 5, &"p05_furnace_pass", 255, 570.0, &"exit"],
 ]
 const ANCHORS := [Vector2i(0, 300), Vector2i(98, 450), Vector2i(156, 600), Vector2i(266, 800)]
+const BASELINE_PROFILE := "colony_c23_candidate_v1"
+const CARRYOVER_PROFILE := "colony_c26r_carryover_candidate_v1"
+# C25 actual eight ordinary-entry guided finish ranks 5,5,5,6,6,6,7,7
+# yield median T6. Preserve C23's relative 0/30/60/100% rise to T8.
+const CARRYOVER_ANCHORS := [Vector2i(0, 600), Vector2i(98, 660), Vector2i(156, 720), Vector2i(266, 800)]
 
 var _drop: Drop
 var _queue := {}
@@ -28,7 +33,7 @@ var _encounter: CombatEncounter
 var trace: Array[Dictionary] = []
 
 
-static func create(encounter: CombatEncounter, receipts: Array[Dictionary], loot_seed: int) -> RefCounted:
+static func create(encounter: CombatEncounter, receipts: Array[Dictionary], loot_seed: int, profile_mode := BASELINE_PROFILE) -> RefCounted:
 	if receipts.size() != 7 or encounter.waves.size() != 7 or receipts[2].start_q != 98 or receipts[4].start_q != 156 or receipts[-1].start_q != 266:
 		return null
 	var opportunities: Array[Dictionary] = []
@@ -38,7 +43,8 @@ static func create(encounter: CombatEncounter, receipts: Array[Dictionary], loot
 		if not encounter.waves[row[1]].spawns.any(func(spawn) -> bool: return spawn.id == row[2]):
 			return null
 		opportunities.append({"id": row[0], "source": row[2], "branch": &"colony_equivalent_v1", "progress_quarters": row[3]})
-	var profile := Profile.create(Profile.VERSION, 10, ANCHORS, opportunities) as Profile
+	if profile_mode not in [BASELINE_PROFILE, CARRYOVER_PROFILE]: return null
+	var profile := Profile.create(Profile.VERSION, 10, CARRYOVER_ANCHORS if profile_mode == CARRYOVER_PROFILE else ANCHORS, opportunities) as Profile
 	if profile == null:
 		return null
 	var pilot := new()

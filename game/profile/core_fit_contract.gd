@@ -8,6 +8,8 @@ const Utility := preload("res://combat/utility_progression.gd")
 const Ledger := preload("res://combat/secondary_specialization.gd")
 const VERSION := 1
 const ROUTE := Catalog.ORBITAL.id
+const COLONY := Catalog.DEAD_COLONY.id
+const ColonyLibrary := preload("res://combat/pressure/dead_colony_trial_library.gd")
 const PATHS := ["Stock", "A", "B"]
 const SCENES := {
 	"missile_burst": "res://combat/e01_missile_specialization_fixture.tscn",
@@ -50,11 +52,11 @@ static func preset_draft(store: Node, index: int) -> Dictionary:
 		"secondary_path": "Stock", "utility_path": "Stock"}
 
 
-static func inspect(store: Node, route: String, draft: Dictionary) -> Dictionary:
+static func inspect(store: Node, route: String, draft: Dictionary, live_route := false) -> Dictionary:
 	if not is_instance_valid(store) or store.is_inside_tree() or not store.save_path.begins_with("user://c16-probe/"):
 		return _deny("Only the isolated internal fitting store is supported")
-	if route != ROUTE:
-		return _deny("This authored rank-proof library is only qualified for Orbital Defense")
+	if route != ROUTE and not (live_route and route == COLONY):
+		return _deny("This authored rank-proof library is only admitted for the named internal route")
 	if draft.size() != 5 or draft.get("gear") is not Dictionary or draft.gear.size() != Modules.SLOT_MODULES.size() or draft.get("choices") is not Dictionary:
 		return _deny("Select all three owned equipment IDs and appearance")
 	for slot in Modules.SLOT_MODULES:
@@ -83,17 +85,17 @@ static func inspect(store: Node, route: String, draft: Dictionary) -> Dictionary
 	frozen.choices.make_read_only()
 	frozen["version"] = VERSION
 	frozen["route"] = route
-	frozen["status"] = "guarded_orbital_candidate"
+	frozen["status"] = "guarded_colony_candidate" if route == COLONY else "guarded_orbital_candidate"
 	frozen.make_read_only()
 	return {"ok": true, "fit": frozen, "reason": "Internal candidate; no public balance or universal pair approval"}
 
 
-static func verify(store: Node, route: String, fit: Dictionary) -> bool:
-	if not fit.is_read_only() or fit.size() != 8 or fit.get("gear") is not Dictionary or not fit.gear.is_read_only() or fit.get("choices") is not Dictionary or not fit.choices.is_read_only() or fit.get("version") != VERSION or fit.get("route") != route or fit.get("status") != "guarded_orbital_candidate":
+static func verify(store: Node, route: String, fit: Dictionary, live_route := false) -> bool:
+	if not fit.is_read_only() or fit.size() != 8 or fit.get("gear") is not Dictionary or not fit.gear.is_read_only() or fit.get("choices") is not Dictionary or not fit.choices.is_read_only() or fit.get("version") != VERSION or fit.get("route") != route or fit.get("status") != ("guarded_colony_candidate" if route == COLONY else "guarded_orbital_candidate"):
 		return false
 	var draft := fit.duplicate()
 	for key in ["version", "route", "status"]: draft.erase(key)
-	var actual := inspect(store, route, draft)
+	var actual := inspect(store, route, draft, live_route)
 	return actual.ok and actual.fit == fit
 
 
@@ -103,6 +105,33 @@ static func scene_for(fit: Dictionary) -> PackedScene:
 
 static func secondary_enum(path: String) -> Ledger.Path:
 	return Ledger.Path.A if path == "A" else (Ledger.Path.B if path == "B" else Ledger.Path.STOCK)
+
+
+## C26 actual authored fitting proof mapping. Only a verified named
+## Colony manifest can supply these distinct source roles. No prefix stripping
+## or copying the Orbital marks to a different encounter.
+static func colony_proofs(manifest: Dictionary) -> Dictionary:
+	if not ColonyLibrary.verify_live(manifest): return _deny("Unverified Colony proof manifest")
+	var encounter: CombatEncounter = manifest.encounter
+	if encounter.waves.size() != 7: return _deny("Colony proof wave count")
+	for i in [0, 1, 2, 3, 4, 5]:
+		if manifest.receipts[i].wave != encounter.waves[i].id: return _deny("Colony proof receipt differs")
+	for fact in [[1, &"p01_rook_carrier", false], [4, &"p04_gantry_relay", false], [1, &"p01_salvage_escort", true], [4, &"p04_gantry_left", true]]:
+		var present := false
+		for actor in encounter.waves[fact[0]].spawns:
+			if actor.id == fact[1] and (not fact[2] or actor.attack_at_seconds > 0.0): present = true
+		if not present: return _deny("Colony exact actor proof missing: " + String(fact[1]))
+	var secondary: Array[Dictionary] = [
+		{"id": &"colony_approach_clear", "wave": encounter.waves[0].id, "kind": &"clear"},
+		{"id": &"colony_carrier", "wave": encounter.waves[1].id, "kind": &"priority", "source": &"p01_rook_carrier"},
+		{"id": &"colony_loading_clear", "wave": encounter.waves[3].id, "kind": &"clear"},
+		{"id": &"colony_gantry_relay", "wave": encounter.waves[4].id, "kind": &"priority", "source": &"p04_gantry_relay"}]
+	var wing := [encounter.waves[2].id, encounter.waves[5].id]
+	var priority := {encounter.waves[1].id: &"p01_salvage_escort", encounter.waves[4].id: &"p04_gantry_left"}
+	secondary.make_read_only()
+	wing.make_read_only()
+	priority.make_read_only()
+	return {"ok": true, "secondary": secondary, "wing": wing, "priority": priority}
 
 
 static func _deny(reason: String) -> Dictionary:
