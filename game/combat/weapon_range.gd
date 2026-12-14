@@ -101,7 +101,7 @@ func hit_profiled(shot: ProjectileStream.Shot, from: Vector2, to: Vector2, termi
 
 func hit_target(from: Vector2, to: Vector2, damage: int, terminal = null, primary := false, dart := false,
 		shot: ProjectileStream.Shot = null, duration := MARK_SECONDS) -> bool:
-	var boss: Vector2 = terminal.first_contact(from, to) if terminal != null else Vector2(-1, INF)
+	var boss: Vector2 = terminal.first_moving_contact(from, to) if terminal != null else Vector2(-1, INF)
 	var first := boss.y
 	var target: WaveDirector.LiveEnemy
 	for enemy in _director.live_enemies:
@@ -231,7 +231,11 @@ func draw(canvas: Node2D, visual: Dictionary = {}) -> void:
 				var ink := Color.WHITE if visual.get("High contrast", false) else Color("8ee3ec")
 				canvas.draw_polyline(PackedVector2Array([base + direction.orthogonal() * 7, tip, base - direction.orthogonal() * 7]), ink, 3.0, true)
 				continue
-			if enemy.spawn.jammed_intent and enemy.visibility >= 1.0:
+			if WaveDirector.active_jammer(enemy, _director.live_enemies):
+				Intent.marker(canvas, enemy.position, maxf(enemy.radius, enemy.definition.sprite_size * 0.5), visual)
+				var mark_ink := Color.WHITE if visual.get("High contrast", false) else Color("ffcf81")
+				canvas.draw_string(ThemeDB.fallback_font, enemy.position+Vector2(-70,-34), "JAMMER", HORIZONTAL_ALIGNMENT_CENTER, 140, 15, mark_ink)
+			if WaveDirector.intent_jammed(enemy, _director.live_enemies) and enemy.visibility >= 1.0:
 				Intent.marker(canvas, enemy.position, maxf(enemy.radius, enemy.definition.sprite_size * 0.5), visual)
 			if enemy.definition.behavior == Enemy.Behavior.SCREEN_GUARD:
 				var normal := enemy.plate_normal
@@ -246,7 +250,7 @@ func draw(canvas: Node2D, visual: Dictionary = {}) -> void:
 			if _director.pending_pairs.has(enemy.spawn.id):
 				var beacon := enemy.route.position_at(enemy.spawn.attack_at_seconds)
 				canvas.draw_arc(beacon, 14, 0, TAU, 24, CARRIER_COLOR, 3)
-				if not Intent.hides(enemy.definition.behavior, enemy.spawn.jammed_intent, &"courier_connector"):
+				if not Intent.hides(enemy.definition.behavior, WaveDirector.intent_jammed(enemy, _director.live_enemies), &"courier_connector"):
 					canvas.draw_dashed_line(enemy.position, beacon, CARRIER_COLOR, 2)
 				if enemy.visibility >= 1.0:
 					Intent.signal_charge(canvas, enemy.position, enemy.radius, visual)

@@ -159,6 +159,13 @@ func _validate_wave(wave: Wave) -> void:
 				errors.append("Invalid starting damage for %s." % spawn.id)
 			_validate_behavior(spawn, enemy.behavior, spawns)
 
+	for spawn: Spawn in spawns.values():
+		if spawn.jammer_source_id.is_empty(): continue
+		var owner := spawns.get(spawn.jammer_source_id) as Spawn
+		var owner_def := enemies.get(owner.enemy_id) as Enemy if owner else null
+		var target_def := enemies.get(spawn.enemy_id) as Enemy
+		if not spawn.jammed_intent or owner_def == null or owner_def.behavior != Enemy.Behavior.RELAY or target_def == null or target_def.behavior != Enemy.Behavior.ROOK or not owner.protected_spawn_ids.has(spawn.id) or owner.at_seconds > spawn.at_seconds:
+			errors.append("Jammer '%s' needs an earlier same-wave Relay and an explicit Rook prediction target." % spawn.id)
 	_validate_controllers(wave, spawns)
 	_validate_groups(wave, spawns, marked)
 	var clear := clears.get(wave.clear_id) as Clear

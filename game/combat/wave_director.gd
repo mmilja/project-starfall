@@ -270,6 +270,18 @@ func install_expert_colony_budget(candidate:Dictionary,safe_boundary:Callable)->
 	return true
 
 
+func install_expert_crimson_budget(candidate:Dictionary,safe_boundary:Callable)->bool:
+	var library:=preload("res://combat/pressure/expert_crimson_library.gd")
+	if not validation_errors.is_empty() or _field!=preload("res://combat/combat_field.gd").CLASSIC or (_encounter!=library.Source and _encounter.id!=library.ID) or not safe_boundary.is_valid() or not library.verify(candidate):return false
+	var next_encounter:Encounter=candidate.encounter
+	var next_catalog:=EncounterCatalog.new(next_encounter,_field)
+	if not next_catalog.errors.is_empty():return false
+	_encounter=next_encounter;_catalog=next_catalog
+	budget=BudgetRun.new(candidate.receipts,candidate.total_q)
+	_safe_boundary=safe_boundary
+	return true
+
+
 ## C27r admits only a verified canonical Crimson source with mirrored ambush cues.
 func install_crimson_budget(candidate: Dictionary, safe_boundary: Callable) -> bool:
 	var library := preload("res://combat/pressure/crimson_trial_library.gd")
@@ -575,6 +587,18 @@ func _begin_group_withdrawal(coordinator: LiveEnemy) -> void:
 
 func clear_blockers() -> Array[LiveEnemy]:
 	return live_enemies.filter(func(enemy: LiveEnemy) -> bool: return not enemy.withdrawing())
+
+
+## Only controls optional presentation. Never mutates the authored attack
+## clock, geometry, or any previously emitted projectile.
+static func intent_jammed(enemy: LiveEnemy, enemies: Array[LiveEnemy]) -> bool:
+	if not enemy.spawn.jammed_intent: return false
+	if enemy.spawn.jammer_source_id.is_empty(): return true
+	return enemies.any(func(owner: LiveEnemy): return owner.spawn.id == enemy.spawn.jammer_source_id and owner.visibility >= 1.0 and not owner.withdrawing() and owner.health > 0)
+
+
+static func active_jammer(owner: LiveEnemy, enemies: Array[LiveEnemy]) -> bool:
+	return owner.visibility >= 1.0 and owner.health > 0 and enemies.any(func(enemy: LiveEnemy): return enemy.spawn.jammer_source_id == owner.spawn.id and enemy.spawn.jammed_intent)
 
 
 func protecting_relay(enemy: LiveEnemy) -> LiveEnemy:

@@ -220,6 +220,7 @@ static func _resource_facts(value: Variant) -> Variant:
 		var facts := {"script": value.get_script().resource_path}
 		for property in value.get_property_list():
 			if (int(property.usage) & PROPERTY_USAGE_SCRIPT_VARIABLE) != 0:
+				if property.name == "jammer_source_id" and String(value.get(property.name)).is_empty(): continue
 				facts[property.name] = _resource_facts(value.get(property.name))
 		return facts
 	if value is Array:

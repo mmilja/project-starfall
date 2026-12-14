@@ -84,6 +84,8 @@ static func wave_facts(wave: WaveDefinition, catalog: Catalog) -> Dictionary:
 		var q := actor_q(enemy.behavior, enemy.health, flight.travel_seconds, flight.exits_on_completion,
 			spawn.jammed_intent or ambushes.has(spawn.id))
 		rows.append({"id": spawn.id, "q": q, "spans": [seconds(start, end)]})
+		if not spawn.jammer_source_id.is_empty():
+			links.append({"a": spawn.jammer_source_id, "b": spawn.id, "kind": &"jammed_intent"})
 		for ally in spawn.protected_spawn_ids:
 			links.append({"a": spawn.id, "b": ally, "kind": &"protection"})
 	for group in wave.groups:
