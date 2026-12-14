@@ -1,0 +1,3270 @@
+[
+  {
+    "absorbed": 0,
+    "accepted": true,
+    "actual_hit": false,
+    "actual_seconds": 144.367,
+    "banked": false,
+    "base_shape": "original/original/original",
+    "boss": {
+      "committed_rails": 0,
+      "cycles": 1,
+      "early_heat_rails": 2,
+      "early_interrupts": 2,
+      "hp": [
+        0,
+        0,
+        0
+      ],
+      "late_interrupts": 0,
+      "openings": 2
+    },
+    "boss_commits": {
+      "1": {
+        "id": "foundry_heat_0",
+        "left": 520.0,
+        "right": 720.0,
+        "safe_ticks": 27,
+        "ticks": 27
+      },
+      "2": {
+        "id": "foundry_heat_1",
+        "left": 0.0,
+        "right": 200.0,
+        "safe_ticks": 27,
+        "ticks": 27
+      }
+    },
+    "boss_prefire": 0,
+    "boss_rail_safe": 54,
+    "boss_rail_ticks": 54,
+    "carrier": true,
+    "choice": "interrupt",
+    "collected": 8,
+    "complete": true,
+    "contacts": 0,
+    "crossings": {
+      "0:0": {
+        "active": 48,
+        "entry": 569.455,
+        "safe": 48
+      },
+      "2:0": {
+        "active": 48,
+        "entry": 569.455,
+        "safe": 48
+      },
+      "2:1": {
+        "active": 48,
+        "entry": 569.455,
+        "safe": 48
+      },
+      "4:0": {
+        "active": 48,
+        "entry": 569.455,
+        "safe": 48
+      },
+      "5:0": {
+        "active": 48,
+        "entry": 569.455,
+        "safe": 48
+      },
+      "6:0": {
+        "active": 48,
+        "entry": 569.455,
+        "safe": 48
+      },
+      "7:0": {
+        "active": 48,
+        "entry": 595.636,
+        "safe": 48
+      }
+    },
+    "early_cancel": true,
+    "entry": 1,
+    "exits": {},
+    "extra_events": [
+      {
+        "chance": 8201,
+        "dry_after": 0,
+        "dry_before": 0,
+        "effective_rank": 9,
+        "expected_rank_centi": 1193,
+        "forced": false,
+        "id": "expert.colony.forge.carrier",
+        "offer_wave": 7,
+        "outcome": 7,
+        "position": "(600.0, 635.0)",
+        "proof": "kill",
+        "sample": 2759791203,
+        "source_wave": 6
+      },
+      {
+        "id": "expert.colony.forge.carrier",
+        "removed": "missed"
+      },
+      {
+        "chance": 0,
+        "dry_after": 0,
+        "dry_before": 0,
+        "effective_rank": 9,
+        "expected_rank_centi": 1199,
+        "forced": false,
+        "id": "expert.colony.forge.pass",
+        "offer_wave": 8,
+        "outcome": 5,
+        "position": "(120.0, 635.0)",
+        "proof": "kill",
+        "sample": -1,
+        "source_wave": 7
+      }
+    ],
+    "extra_quiet_seconds": 0.35,
+    "finish": 9,
+    "gates": {
+      "0": 0.0,
+      "1": 24.7,
+      "2": 46.3,
+      "3": 72.533,
+      "4": 85.317,
+      "5": 108.9,
+      "6": 120.3,
+      "7": 125.683,
+      "8": 135.467
+    },
+    "hit_rank": [
+      -1,
+      -1
+    ],
+    "intentional_rail_hit": false,
+    "kills": {
+      "x09_forge_carrier": 5.383,
+      "x09_forge_support": 4.35,
+      "x09_forge_sweep_far": 9.783,
+      "x09_forge_sweep_near": 6.317
+    },
+    "late_persist": false,
+    "mouse": false,
+    "offered": 9,
+    "peak_tier": 9,
+    "preboss_seconds": 135.467,
+    "primary": "pulse_cannon",
+    "quiet_seconds": 15.3,
+    "rail_contacts": 0,
+    "resolved_q": 324,
+    "seed_root": "00000000000000000000000000000433",
+    "shape": "left_first"
+  },
+  {
+    "absorbed": 0,
+    "accepted": true,
+    "actual_hit": false,
+    "actual_seconds": 143.967,
+    "banked": false,
+    "base_shape": "original/original/original",
+    "boss": {
+      "committed_rails": 1,
+      "cycles": 1,
+      "early_heat_rails": 1,
+      "early_interrupts": 1,
+      "hp": [
+        0,
+        2,
+        0
+      ],
+      "late_interrupts": 0,
+      "openings": 2
+    },
+    "boss_commits": {
+      "1": {
+        "id": "foundry_emitter_0",
+        "left": 0.0,
+        "right": 420.0,
+        "safe_ticks": 48,
+        "ticks": 48
+      },
+      "2": {
+        "id": "foundry_heat_1",
+        "left": 0.0,
+        "right": 200.0,
+        "safe_ticks": 27,
+        "ticks": 27
+      }
+    },
+    "boss_prefire": 0,
+    "boss_rail_safe": 75,
+    "boss_rail_ticks": 75,
+    "carrier": true,
+    "choice": "cross",
+    "collected": 7,
+    "complete": true,
+    "contacts": 0,
+    "crossings": {
+      "0:0": {
+        "active": 48,
+        "entry": 569.455,
+        "safe": 48
+      },
+      "2:0": {
+        "active": 48,
+        "entry": 569.455,
+        "safe": 48
+      },
+      "2:1": {
+        "active": 48,
+        "entry": 569.455,
+        "safe": 48
+      },
+      "4:0": {
+        "active": 48,
+        "entry": 569.455,
+        "safe": 48
+      },
+      "5:0": {
+        "active": 48,
+        "entry": 569.455,
+        "safe": 48
+      },
+      "6:0": {
+        "active": 48,
+        "entry": 604.364,
+        "safe": 48
+      },
+      "7:0": {
+        "active": 48,
+        "entry": 595.636,
+        "safe": 48
+      }
+    },
+    "early_cancel": true,
+    "entry": 1,
+    "exits": {},
+    "extra_events": [
+      {
+        "chance": 8500,
+        "dry_after": 0,
+        "dry_before": 0,
+        "effective_rank": 8,
+        "expected_rank_centi": 1193,
+        "forced": false,
+        "id": "expert.colony.forge.carrier",
+        "offer_wave": 7,
+        "outcome": 7,
+        "position": "(600.0, 635.0)",
+        "proof": "kill",
+        "sample": 2759791203,
+        "source_wave": 6
+      },
+      {
+        "id": "expert.colony.forge.carrier",
+        "removed": "missed"
+      },
+      {
+        "chance": 0,
+        "dry_after": 0,
+        "dry_before": 0,
+        "effective_rank": 8,
+        "expected_rank_centi": 1199,
+        "forced": false,
+        "id": "expert.colony.forge.pass",
+        "offer_wave": 8,
+        "outcome": 5,
+        "position": "(120.0, 635.0)",
+        "proof": "kill",
+        "sample": -1,
+        "source_wave": 7
+      }
+    ],
+    "extra_quiet_seconds": 0.35,
+    "finish": 8,
+    "gates": {
+      "0": 0.0,
+      "1": 24.7,
+      "2": 46.3,
+      "3": 72.533,
+      "4": 85.317,
+      "5": 108.9,
+      "6": 120.3,
+      "7": 125.717,
+      "8": 135.5
+    },
+    "hit_rank": [
+      -1,
+      -1
+    ],
+    "intentional_rail_hit": false,
+    "kills": {
+      "x09_forge_carrier": 5.417,
+      "x09_forge_support": 4.367,
+      "x09_forge_sweep_far": 9.783,
+      "x09_forge_sweep_near": 6.317
+    },
+    "late_persist": false,
+    "mouse": false,
+    "offered": 9,
+    "peak_tier": 8,
+    "preboss_seconds": 135.5,
+    "primary": "pulse_cannon",
+    "quiet_seconds": 15.3,
+    "rail_contacts": 0,
+    "resolved_q": 324,
+    "seed_root": "00000000000000000000000000000433",
+    "shape": "left_first"
+  },
+  {
+    "absorbed": 0,
+    "accepted": true,
+    "actual_hit": false,
+    "actual_seconds": 144.4,
+    "banked": false,
+    "base_shape": "mirror/eastbound_pass/mirror",
+    "boss": {
+      "committed_rails": 0,
+      "cycles": 1,
+      "early_heat_rails": 2,
+      "early_interrupts": 2,
+      "hp": [
+        0,
+        0,
+        0
+      ],
+      "late_interrupts": 0,
+      "openings": 2
+    },
+    "boss_commits": {
+      "1": {
+        "id": "foundry_heat_0",
+        "left": 520.0,
+        "right": 720.0,
+        "safe_ticks": 27,
+        "ticks": 27
+      },
+      "2": {
+        "id": "foundry_heat_1",
+        "left": 0.0,
+        "right": 200.0,
+        "safe_ticks": 27,
+        "ticks": 27
+      }
+    },
+    "boss_prefire": 0,
+    "boss_rail_safe": 54,
+    "boss_rail_ticks": 54,
+    "carrier": true,
+    "choice": "interrupt",
+    "collected": 7,
+    "complete": true,
+    "contacts": 0,
+    "crossings": {
+      "0:0": {
+        "active": 48,
+        "entry": 570.0,
+        "safe": 48
+      },
+      "2:0": {
+        "active": 48,
+        "entry": 570.0,
+        "safe": 48
+      },
+      "2:1": {
+        "active": 48,
+        "entry": 570.0,
+        "safe": 48
+      },
+      "4:0": {
+        "active": 48,
+        "entry": 508.0,
+        "safe": 48
+      },
+      "5:0": {
+        "active": 48,
+        "entry": 570.0,
+        "safe": 48
+      },
+      "6:0": {
+        "active": 48,
+        "entry": 390.682,
+        "safe": 48
+      },
+      "7:0": {
+        "active": 48,
+        "entry": 120.0,
+        "safe": 48
+      }
+    },
+    "early_cancel": true,
+    "entry": 1,
+    "exits": {},
+    "extra_events": [
+      {
+        "chance": 8500,
+        "dry_after": 0,
+        "dry_before": 0,
+        "effective_rank": 8,
+        "expected_rank_centi": 1193,
+        "forced": false,
+        "id": "expert.colony.forge.carrier",
+        "offer_wave": 7,
+        "outcome": 7,
+        "position": "(120.0, 635.0)",
+        "proof": "kill",
+        "sample": 1252260633,
+        "source_wave": 6
+      },
+      {
+        "id": "expert.colony.forge.carrier",
+        "removed": "missed"
+      },
+      {
+        "chance": 0,
+        "dry_after": 0,
+        "dry_before": 0,
+        "effective_rank": 8,
+        "expected_rank_centi": 1199,
+        "forced": false,
+        "id": "expert.colony.forge.pass",
+        "offer_wave": 8,
+        "outcome": 5,
+        "position": "(600.0, 635.0)",
+        "proof": "kill",
+        "sample": -1,
+        "source_wave": 7
+      }
+    ],
+    "extra_quiet_seconds": 0.35,
+    "finish": 8,
+    "gates": {
+      "0": 0.0,
+      "1": 24.7,
+      "2": 46.1,
+      "3": 72.317,
+      "4": 85.083,
+      "5": 108.733,
+      "6": 120.117,
+      "7": 125.533,
+      "8": 135.3
+    },
+    "hit_rank": [
+      -1,
+      -1
+    ],
+    "intentional_rail_hit": false,
+    "kills": {
+      "x09_forge_carrier": 5.417,
+      "x09_forge_support": 4.383,
+      "x09_forge_sweep_far": 9.767,
+      "x09_forge_sweep_near": 6.317
+    },
+    "late_persist": false,
+    "mouse": true,
+    "offered": 10,
+    "peak_tier": 8,
+    "preboss_seconds": 135.3,
+    "primary": "pulse_cannon",
+    "quiet_seconds": 15.85,
+    "rail_contacts": 0,
+    "resolved_q": 324,
+    "seed_root": "000000000000000000000000000003f2",
+    "shape": "right_first"
+  },
+  {
+    "absorbed": 0,
+    "accepted": true,
+    "actual_hit": false,
+    "actual_seconds": 143.65,
+    "banked": false,
+    "base_shape": "mirror/eastbound_pass/mirror",
+    "boss": {
+      "committed_rails": 1,
+      "cycles": 1,
+      "early_heat_rails": 1,
+      "early_interrupts": 1,
+      "hp": [
+        0,
+        2,
+        0
+      ],
+      "late_interrupts": 0,
+      "openings": 2
+    },
+    "boss_commits": {
+      "1": {
+        "id": "foundry_emitter_0",
+        "left": 0.0,
+        "right": 420.0,
+        "safe_ticks": 48,
+        "ticks": 48
+      },
+      "2": {
+        "id": "foundry_heat_1",
+        "left": 0.0,
+        "right": 200.0,
+        "safe_ticks": 27,
+        "ticks": 27
+      }
+    },
+    "boss_prefire": 0,
+    "boss_rail_safe": 75,
+    "boss_rail_ticks": 75,
+    "carrier": true,
+    "choice": "cross",
+    "collected": 7,
+    "complete": true,
+    "contacts": 0,
+    "crossings": {
+      "0:0": {
+        "active": 48,
+        "entry": 570.0,
+        "safe": 48
+      },
+      "2:0": {
+        "active": 48,
+        "entry": 570.0,
+        "safe": 48
+      },
+      "2:1": {
+        "active": 48,
+        "entry": 570.0,
+        "safe": 48
+      },
+      "4:0": {
+        "active": 48,
+        "entry": 508.0,
+        "safe": 48
+      },
+      "5:0": {
+        "active": 48,
+        "entry": 570.0,
+        "safe": 48
+      },
+      "6:0": {
+        "active": 48,
+        "entry": 120.0,
+        "safe": 48
+      },
+      "7:0": {
+        "active": 48,
+        "entry": 120.0,
+        "safe": 48
+      }
+    },
+    "early_cancel": true,
+    "entry": 1,
+    "exits": {},
+    "extra_events": [
+      {
+        "chance": 8500,
+        "dry_after": 0,
+        "dry_before": 0,
+        "effective_rank": 8,
+        "expected_rank_centi": 1193,
+        "forced": false,
+        "id": "expert.colony.forge.carrier",
+        "offer_wave": 7,
+        "outcome": 7,
+        "position": "(120.0, 635.0)",
+        "proof": "kill",
+        "sample": 1252260633,
+        "source_wave": 6
+      },
+      {
+        "id": "expert.colony.forge.carrier",
+        "removed": "missed"
+      },
+      {
+        "chance": 0,
+        "dry_after": 0,
+        "dry_before": 0,
+        "effective_rank": 8,
+        "expected_rank_centi": 1199,
+        "forced": false,
+        "id": "expert.colony.forge.pass",
+        "offer_wave": 8,
+        "outcome": 5,
+        "position": "(600.0, 635.0)",
+        "proof": "kill",
+        "sample": -1,
+        "source_wave": 7
+      }
+    ],
+    "extra_quiet_seconds": 0.35,
+    "finish": 8,
+    "gates": {
+      "0": 0.0,
+      "1": 24.7,
+      "2": 46.1,
+      "3": 72.317,
+      "4": 85.083,
+      "5": 108.733,
+      "6": 120.117,
+      "7": 125.5,
+      "8": 135.267
+    },
+    "hit_rank": [
+      -1,
+      -1
+    ],
+    "intentional_rail_hit": false,
+    "kills": {
+      "x09_forge_carrier": 5.383,
+      "x09_forge_support": 4.367,
+      "x09_forge_sweep_far": 9.767,
+      "x09_forge_sweep_near": 6.317
+    },
+    "late_persist": false,
+    "mouse": true,
+    "offered": 10,
+    "peak_tier": 8,
+    "preboss_seconds": 135.267,
+    "primary": "pulse_cannon",
+    "quiet_seconds": 15.85,
+    "rail_contacts": 0,
+    "resolved_q": 324,
+    "seed_root": "000000000000000000000000000003f2",
+    "shape": "right_first"
+  },
+  {
+    "absorbed": 0,
+    "accepted": true,
+    "actual_hit": false,
+    "actual_seconds": 143.883,
+    "banked": false,
+    "base_shape": "original/original/original",
+    "boss": {
+      "committed_rails": 0,
+      "cycles": 1,
+      "early_heat_rails": 2,
+      "early_interrupts": 2,
+      "hp": [
+        0,
+        0,
+        0
+      ],
+      "late_interrupts": 0,
+      "openings": 2
+    },
+    "boss_commits": {
+      "1": {
+        "id": "foundry_heat_0",
+        "left": 520.0,
+        "right": 720.0,
+        "safe_ticks": 27,
+        "ticks": 27
+      },
+      "2": {
+        "id": "foundry_heat_1",
+        "left": 0.0,
+        "right": 200.0,
+        "safe_ticks": 27,
+        "ticks": 27
+      }
+    },
+    "boss_prefire": 0,
+    "boss_rail_safe": 54,
+    "boss_rail_ticks": 54,
+    "carrier": true,
+    "choice": "interrupt",
+    "collected": 2,
+    "complete": true,
+    "contacts": 0,
+    "crossings": {
+      "0:0": {
+        "active": 48,
+        "entry": 569.455,
+        "safe": 48
+      },
+      "2:0": {
+        "active": 48,
+        "entry": 569.455,
+        "safe": 48
+      },
+      "2:1": {
+        "active": 48,
+        "entry": 569.455,
+        "safe": 48
+      },
+      "4:0": {
+        "active": 48,
+        "entry": 569.455,
+        "safe": 48
+      },
+      "5:0": {
+        "active": 48,
+        "entry": 569.455,
+        "safe": 48
+      },
+      "6:0": {
+        "active": 48,
+        "entry": 316.364,
+        "safe": 48
+      },
+      "7:0": {
+        "active": 48,
+        "entry": 569.455,
+        "safe": 48
+      }
+    },
+    "early_cancel": true,
+    "entry": 11,
+    "exits": {},
+    "extra_events": [
+      {
+        "chance": 1620,
+        "dry_after": 0,
+        "dry_before": 0,
+        "effective_rank": 13,
+        "expected_rank_centi": 1193,
+        "forced": false,
+        "id": "expert.colony.forge.carrier",
+        "offer_wave": 7,
+        "outcome": 6,
+        "position": "(600.0, 635.0)",
+        "proof": "kill",
+        "sample": 2759791203,
+        "source_wave": 6
+      },
+      {
+        "chance": 0,
+        "dry_after": 0,
+        "dry_before": 0,
+        "effective_rank": 13,
+        "expected_rank_centi": 1199,
+        "forced": false,
+        "id": "expert.colony.forge.pass",
+        "offer_wave": 8,
+        "outcome": 5,
+        "position": "(120.0, 635.0)",
+        "proof": "kill",
+        "sample": -1,
+        "source_wave": 7
+      }
+    ],
+    "extra_quiet_seconds": 0.35,
+    "finish": 13,
+    "gates": {
+      "0": 0.0,
+      "1": 24.55,
+      "2": 46.033,
+      "3": 72.25,
+      "4": 84.983,
+      "5": 108.567,
+      "6": 119.917,
+      "7": 125.183,
+      "8": 134.983
+    },
+    "hit_rank": [
+      -1,
+      -1
+    ],
+    "intentional_rail_hit": false,
+    "kills": {
+      "x09_forge_carrier": 5.267,
+      "x09_forge_support": 4.25,
+      "x09_forge_sweep_far": 9.8,
+      "x09_forge_sweep_near": 6.333
+    },
+    "late_persist": false,
+    "mouse": false,
+    "offered": 2,
+    "peak_tier": 13,
+    "preboss_seconds": 134.983,
+    "primary": "pulse_cannon",
+    "quiet_seconds": 15.933,
+    "rail_contacts": 0,
+    "resolved_q": 324,
+    "seed_root": "00000000000000000000000000000433",
+    "shape": "left_first"
+  },
+  {
+    "absorbed": 0,
+    "accepted": true,
+    "actual_hit": false,
+    "actual_seconds": 143.45,
+    "banked": false,
+    "base_shape": "original/original/original",
+    "boss": {
+      "committed_rails": 1,
+      "cycles": 1,
+      "early_heat_rails": 1,
+      "early_interrupts": 1,
+      "hp": [
+        0,
+        1,
+        0
+      ],
+      "late_interrupts": 0,
+      "openings": 2
+    },
+    "boss_commits": {
+      "1": {
+        "id": "foundry_emitter_0",
+        "left": 0.0,
+        "right": 420.0,
+        "safe_ticks": 48,
+        "ticks": 48
+      },
+      "2": {
+        "id": "foundry_heat_1",
+        "left": 0.0,
+        "right": 200.0,
+        "safe_ticks": 27,
+        "ticks": 27
+      }
+    },
+    "boss_prefire": 0,
+    "boss_rail_safe": 75,
+    "boss_rail_ticks": 75,
+    "carrier": true,
+    "choice": "cross",
+    "collected": 2,
+    "complete": true,
+    "contacts": 0,
+    "crossings": {
+      "0:0": {
+        "active": 48,
+        "entry": 569.455,
+        "safe": 48
+      },
+      "2:0": {
+        "active": 48,
+        "entry": 569.455,
+        "safe": 48
+      },
+      "2:1": {
+        "active": 48,
+        "entry": 569.455,
+        "safe": 48
+      },
+      "4:0": {
+        "active": 48,
+        "entry": 569.455,
+        "safe": 48
+      },
+      "5:0": {
+        "active": 48,
+        "entry": 569.455,
+        "safe": 48
+      },
+      "6:0": {
+        "active": 48,
+        "entry": 604.364,
+        "safe": 48
+      },
+      "7:0": {
+        "active": 48,
+        "entry": 569.455,
+        "safe": 48
+      }
+    },
+    "early_cancel": true,
+    "entry": 11,
+    "exits": {},
+    "extra_events": [
+      {
+        "chance": 1620,
+        "dry_after": 0,
+        "dry_before": 0,
+        "effective_rank": 13,
+        "expected_rank_centi": 1193,
+        "forced": false,
+        "id": "expert.colony.forge.carrier",
+        "offer_wave": 7,
+        "outcome": 6,
+        "position": "(600.0, 635.0)",
+        "proof": "kill",
+        "sample": 2759791203,
+        "source_wave": 6
+      },
+      {
+        "chance": 0,
+        "dry_after": 0,
+        "dry_before": 0,
+        "effective_rank": 13,
+        "expected_rank_centi": 1199,
+        "forced": false,
+        "id": "expert.colony.forge.pass",
+        "offer_wave": 8,
+        "outcome": 5,
+        "position": "(120.0, 635.0)",
+        "proof": "kill",
+        "sample": -1,
+        "source_wave": 7
+      }
+    ],
+    "extra_quiet_seconds": 0.35,
+    "finish": 13,
+    "gates": {
+      "0": 0.0,
+      "1": 24.55,
+      "2": 46.033,
+      "3": 72.25,
+      "4": 84.983,
+      "5": 108.567,
+      "6": 119.917,
+      "7": 125.3,
+      "8": 135.083
+    },
+    "hit_rank": [
+      -1,
+      -1
+    ],
+    "intentional_rail_hit": false,
+    "kills": {
+      "x09_forge_carrier": 5.383,
+      "x09_forge_support": 4.35,
+      "x09_forge_sweep_far": 9.783,
+      "x09_forge_sweep_near": 6.317
+    },
+    "late_persist": false,
+    "mouse": false,
+    "offered": 2,
+    "peak_tier": 13,
+    "preboss_seconds": 135.083,
+    "primary": "pulse_cannon",
+    "quiet_seconds": 15.933,
+    "rail_contacts": 0,
+    "resolved_q": 324,
+    "seed_root": "00000000000000000000000000000433",
+    "shape": "left_first"
+  },
+  {
+    "absorbed": 0,
+    "accepted": true,
+    "actual_hit": false,
+    "actual_seconds": 143.867,
+    "banked": false,
+    "base_shape": "mirror/eastbound_pass/mirror",
+    "boss": {
+      "committed_rails": 0,
+      "cycles": 1,
+      "early_heat_rails": 2,
+      "early_interrupts": 2,
+      "hp": [
+        0,
+        0,
+        0
+      ],
+      "late_interrupts": 0,
+      "openings": 2
+    },
+    "boss_commits": {
+      "1": {
+        "id": "foundry_heat_0",
+        "left": 520.0,
+        "right": 720.0,
+        "safe_ticks": 27,
+        "ticks": 27
+      },
+      "2": {
+        "id": "foundry_heat_1",
+        "left": 0.0,
+        "right": 200.0,
+        "safe_ticks": 27,
+        "ticks": 27
+      }
+    },
+    "boss_prefire": 0,
+    "boss_rail_safe": 54,
+    "boss_rail_ticks": 54,
+    "carrier": true,
+    "choice": "interrupt",
+    "collected": 3,
+    "complete": true,
+    "contacts": 0,
+    "crossings": {
+      "0:0": {
+        "active": 48,
+        "entry": 570.0,
+        "safe": 48
+      },
+      "2:0": {
+        "active": 48,
+        "entry": 570.0,
+        "safe": 48
+      },
+      "2:1": {
+        "active": 48,
+        "entry": 570.0,
+        "safe": 48
+      },
+      "4:0": {
+        "active": 48,
+        "entry": 570.0,
+        "safe": 48
+      },
+      "5:0": {
+        "active": 48,
+        "entry": 570.0,
+        "safe": 48
+      },
+      "6:0": {
+        "active": 48,
+        "entry": 390.682,
+        "safe": 48
+      },
+      "7:0": {
+        "active": 48,
+        "entry": 360.909,
+        "safe": 48
+      }
+    },
+    "early_cancel": true,
+    "entry": 11,
+    "exits": {},
+    "extra_events": [
+      {
+        "chance": 1080,
+        "dry_after": 0,
+        "dry_before": 0,
+        "effective_rank": 14,
+        "expected_rank_centi": 1193,
+        "forced": false,
+        "id": "expert.colony.forge.carrier",
+        "offer_wave": 7,
+        "outcome": 6,
+        "position": "(120.0, 635.0)",
+        "proof": "kill",
+        "sample": 1252260633,
+        "source_wave": 6
+      },
+      {
+        "chance": 0,
+        "dry_after": 0,
+        "dry_before": 0,
+        "effective_rank": 14,
+        "expected_rank_centi": 1199,
+        "forced": false,
+        "id": "expert.colony.forge.pass",
+        "offer_wave": 8,
+        "outcome": 5,
+        "position": "(600.0, 635.0)",
+        "proof": "kill",
+        "sample": -1,
+        "source_wave": 7
+      }
+    ],
+    "extra_quiet_seconds": 0.35,
+    "finish": 14,
+    "gates": {
+      "0": 0.0,
+      "1": 24.533,
+      "2": 45.767,
+      "3": 72.017,
+      "4": 84.817,
+      "5": 108.417,
+      "6": 119.8,
+      "7": 125.183,
+      "8": 134.967
+    },
+    "hit_rank": [
+      -1,
+      -1
+    ],
+    "intentional_rail_hit": false,
+    "kills": {
+      "x09_forge_carrier": 5.383,
+      "x09_forge_support": 4.35,
+      "x09_forge_sweep_far": 9.783,
+      "x09_forge_sweep_near": 6.317
+    },
+    "late_persist": false,
+    "mouse": true,
+    "offered": 4,
+    "peak_tier": 14,
+    "preboss_seconds": 134.967,
+    "primary": "pulse_cannon",
+    "quiet_seconds": 16.033,
+    "rail_contacts": 0,
+    "resolved_q": 324,
+    "seed_root": "000000000000000000000000000003f2",
+    "shape": "right_first"
+  },
+  {
+    "absorbed": 0,
+    "accepted": true,
+    "actual_hit": false,
+    "actual_seconds": 143.333,
+    "banked": false,
+    "base_shape": "mirror/eastbound_pass/mirror",
+    "boss": {
+      "committed_rails": 1,
+      "cycles": 1,
+      "early_heat_rails": 1,
+      "early_interrupts": 1,
+      "hp": [
+        0,
+        1,
+        0
+      ],
+      "late_interrupts": 0,
+      "openings": 2
+    },
+    "boss_commits": {
+      "1": {
+        "id": "foundry_emitter_0",
+        "left": 0.0,
+        "right": 420.0,
+        "safe_ticks": 48,
+        "ticks": 48
+      },
+      "2": {
+        "id": "foundry_heat_1",
+        "left": 0.0,
+        "right": 200.0,
+        "safe_ticks": 27,
+        "ticks": 27
+      }
+    },
+    "boss_prefire": 0,
+    "boss_rail_safe": 75,
+    "boss_rail_ticks": 75,
+    "carrier": true,
+    "choice": "cross",
+    "collected": 3,
+    "complete": true,
+    "contacts": 0,
+    "crossings": {
+      "0:0": {
+        "active": 48,
+        "entry": 570.0,
+        "safe": 48
+      },
+      "2:0": {
+        "active": 48,
+        "entry": 570.0,
+        "safe": 48
+      },
+      "2:1": {
+        "active": 48,
+        "entry": 570.0,
+        "safe": 48
+      },
+      "4:0": {
+        "active": 48,
+        "entry": 570.0,
+        "safe": 48
+      },
+      "5:0": {
+        "active": 48,
+        "entry": 570.0,
+        "safe": 48
+      },
+      "6:0": {
+        "active": 48,
+        "entry": 120.0,
+        "safe": 48
+      },
+      "7:0": {
+        "active": 48,
+        "entry": 360.909,
+        "safe": 48
+      }
+    },
+    "early_cancel": true,
+    "entry": 11,
+    "exits": {},
+    "extra_events": [
+      {
+        "chance": 1080,
+        "dry_after": 0,
+        "dry_before": 0,
+        "effective_rank": 14,
+        "expected_rank_centi": 1193,
+        "forced": false,
+        "id": "expert.colony.forge.carrier",
+        "offer_wave": 7,
+        "outcome": 6,
+        "position": "(120.0, 635.0)",
+        "proof": "kill",
+        "sample": 1252260633,
+        "source_wave": 6
+      },
+      {
+        "chance": 0,
+        "dry_after": 0,
+        "dry_before": 0,
+        "effective_rank": 14,
+        "expected_rank_centi": 1199,
+        "forced": false,
+        "id": "expert.colony.forge.pass",
+        "offer_wave": 8,
+        "outcome": 5,
+        "position": "(600.0, 635.0)",
+        "proof": "kill",
+        "sample": -1,
+        "source_wave": 7
+      }
+    ],
+    "extra_quiet_seconds": 0.35,
+    "finish": 14,
+    "gates": {
+      "0": 0.0,
+      "1": 24.533,
+      "2": 45.767,
+      "3": 72.017,
+      "4": 84.817,
+      "5": 108.417,
+      "6": 119.8,
+      "7": 125.183,
+      "8": 134.967
+    },
+    "hit_rank": [
+      -1,
+      -1
+    ],
+    "intentional_rail_hit": false,
+    "kills": {
+      "x09_forge_carrier": 5.383,
+      "x09_forge_support": 4.367,
+      "x09_forge_sweep_far": 9.783,
+      "x09_forge_sweep_near": 6.333
+    },
+    "late_persist": false,
+    "mouse": true,
+    "offered": 4,
+    "peak_tier": 14,
+    "preboss_seconds": 134.967,
+    "primary": "pulse_cannon",
+    "quiet_seconds": 16.033,
+    "rail_contacts": 0,
+    "resolved_q": 324,
+    "seed_root": "000000000000000000000000000003f2",
+    "shape": "right_first"
+  },
+  {
+    "absorbed": 0,
+    "accepted": true,
+    "actual_hit": false,
+    "actual_seconds": 143.717,
+    "banked": false,
+    "base_shape": "original/original/original",
+    "boss": {
+      "committed_rails": 0,
+      "cycles": 1,
+      "early_heat_rails": 2,
+      "early_interrupts": 2,
+      "hp": [
+        0,
+        0,
+        0
+      ],
+      "late_interrupts": 0,
+      "openings": 2
+    },
+    "boss_commits": {
+      "1": {
+        "id": "foundry_heat_0",
+        "left": 520.0,
+        "right": 720.0,
+        "safe_ticks": 27,
+        "ticks": 27
+      },
+      "2": {
+        "id": "foundry_heat_1",
+        "left": 0.0,
+        "right": 200.0,
+        "safe_ticks": 27,
+        "ticks": 27
+      }
+    },
+    "boss_prefire": 0,
+    "boss_rail_safe": 54,
+    "boss_rail_ticks": 54,
+    "carrier": true,
+    "choice": "interrupt",
+    "collected": 0,
+    "complete": true,
+    "contacts": 0,
+    "crossings": {
+      "0:0": {
+        "active": 48,
+        "entry": 569.455,
+        "safe": 48
+      },
+      "2:0": {
+        "active": 48,
+        "entry": 569.455,
+        "safe": 48
+      },
+      "2:1": {
+        "active": 48,
+        "entry": 569.455,
+        "safe": 48
+      },
+      "4:0": {
+        "active": 48,
+        "entry": 569.455,
+        "safe": 48
+      },
+      "5:0": {
+        "active": 48,
+        "entry": 569.455,
+        "safe": 48
+      },
+      "6:0": {
+        "active": 48,
+        "entry": 307.636,
+        "safe": 48
+      },
+      "7:0": {
+        "active": 48,
+        "entry": 569.455,
+        "safe": 48
+      }
+    },
+    "early_cancel": true,
+    "entry": 15,
+    "exits": {},
+    "extra_events": [
+      {
+        "chance": 0,
+        "dry_after": 0,
+        "dry_before": 0,
+        "effective_rank": 15,
+        "expected_rank_centi": 1193,
+        "forced": false,
+        "id": "expert.colony.forge.carrier",
+        "offer_wave": 7,
+        "outcome": 3,
+        "position": "(600.0, 635.0)",
+        "proof": "kill",
+        "sample": -1,
+        "source_wave": 6
+      },
+      {
+        "chance": 0,
+        "dry_after": 0,
+        "dry_before": 0,
+        "effective_rank": 15,
+        "expected_rank_centi": 1199,
+        "forced": false,
+        "id": "expert.colony.forge.pass",
+        "offer_wave": 8,
+        "outcome": 3,
+        "position": "(120.0, 635.0)",
+        "proof": "kill",
+        "sample": -1,
+        "source_wave": 7
+      }
+    ],
+    "extra_quiet_seconds": 0.35,
+    "finish": 15,
+    "gates": {
+      "0": 0.0,
+      "1": 24.533,
+      "2": 46.033,
+      "3": 72.3,
+      "4": 85.083,
+      "5": 108.583,
+      "6": 119.917,
+      "7": 125.083,
+      "8": 134.883
+    },
+    "hit_rank": [
+      -1,
+      -1
+    ],
+    "intentional_rail_hit": false,
+    "kills": {
+      "x09_forge_carrier": 5.167,
+      "x09_forge_support": 4.2,
+      "x09_forge_sweep_far": 9.8,
+      "x09_forge_sweep_near": 6.333
+    },
+    "late_persist": false,
+    "mouse": false,
+    "offered": 0,
+    "peak_tier": 15,
+    "preboss_seconds": 134.883,
+    "primary": "pulse_cannon",
+    "quiet_seconds": 15.8,
+    "rail_contacts": 0,
+    "resolved_q": 324,
+    "seed_root": "00000000000000000000000000000433",
+    "shape": "left_first"
+  },
+  {
+    "absorbed": 0,
+    "accepted": true,
+    "actual_hit": false,
+    "actual_seconds": 143.417,
+    "banked": false,
+    "base_shape": "original/original/original",
+    "boss": {
+      "committed_rails": 1,
+      "cycles": 1,
+      "early_heat_rails": 1,
+      "early_interrupts": 1,
+      "hp": [
+        0,
+        1,
+        0
+      ],
+      "late_interrupts": 0,
+      "openings": 2
+    },
+    "boss_commits": {
+      "1": {
+        "id": "foundry_emitter_0",
+        "left": 0.0,
+        "right": 420.0,
+        "safe_ticks": 48,
+        "ticks": 48
+      },
+      "2": {
+        "id": "foundry_heat_1",
+        "left": 0.0,
+        "right": 200.0,
+        "safe_ticks": 27,
+        "ticks": 27
+      }
+    },
+    "boss_prefire": 0,
+    "boss_rail_safe": 75,
+    "boss_rail_ticks": 75,
+    "carrier": true,
+    "choice": "cross",
+    "collected": 0,
+    "complete": true,
+    "contacts": 0,
+    "crossings": {
+      "0:0": {
+        "active": 48,
+        "entry": 569.455,
+        "safe": 48
+      },
+      "2:0": {
+        "active": 48,
+        "entry": 569.455,
+        "safe": 48
+      },
+      "2:1": {
+        "active": 48,
+        "entry": 569.455,
+        "safe": 48
+      },
+      "4:0": {
+        "active": 48,
+        "entry": 569.455,
+        "safe": 48
+      },
+      "5:0": {
+        "active": 48,
+        "entry": 569.455,
+        "safe": 48
+      },
+      "6:0": {
+        "active": 48,
+        "entry": 604.364,
+        "safe": 48
+      },
+      "7:0": {
+        "active": 48,
+        "entry": 569.455,
+        "safe": 48
+      }
+    },
+    "early_cancel": true,
+    "entry": 15,
+    "exits": {},
+    "extra_events": [
+      {
+        "chance": 0,
+        "dry_after": 0,
+        "dry_before": 0,
+        "effective_rank": 15,
+        "expected_rank_centi": 1193,
+        "forced": false,
+        "id": "expert.colony.forge.carrier",
+        "offer_wave": 7,
+        "outcome": 3,
+        "position": "(600.0, 635.0)",
+        "proof": "kill",
+        "sample": -1,
+        "source_wave": 6
+      },
+      {
+        "chance": 0,
+        "dry_after": 0,
+        "dry_before": 0,
+        "effective_rank": 15,
+        "expected_rank_centi": 1199,
+        "forced": false,
+        "id": "expert.colony.forge.pass",
+        "offer_wave": 8,
+        "outcome": 3,
+        "position": "(120.0, 635.0)",
+        "proof": "kill",
+        "sample": -1,
+        "source_wave": 7
+      }
+    ],
+    "extra_quiet_seconds": 0.35,
+    "finish": 15,
+    "gates": {
+      "0": 0.0,
+      "1": 24.533,
+      "2": 46.033,
+      "3": 72.3,
+      "4": 85.083,
+      "5": 108.583,
+      "6": 119.917,
+      "7": 125.333,
+      "8": 135.117
+    },
+    "hit_rank": [
+      -1,
+      -1
+    ],
+    "intentional_rail_hit": false,
+    "kills": {
+      "x09_forge_carrier": 5.417,
+      "x09_forge_support": 4.367,
+      "x09_forge_sweep_far": 9.783,
+      "x09_forge_sweep_near": 6.317
+    },
+    "late_persist": false,
+    "mouse": false,
+    "offered": 0,
+    "peak_tier": 15,
+    "preboss_seconds": 135.117,
+    "primary": "pulse_cannon",
+    "quiet_seconds": 15.8,
+    "rail_contacts": 0,
+    "resolved_q": 324,
+    "seed_root": "00000000000000000000000000000433",
+    "shape": "left_first"
+  },
+  {
+    "absorbed": 0,
+    "accepted": true,
+    "actual_hit": false,
+    "actual_seconds": 143.633,
+    "banked": false,
+    "base_shape": "mirror/eastbound_pass/mirror",
+    "boss": {
+      "committed_rails": 0,
+      "cycles": 1,
+      "early_heat_rails": 2,
+      "early_interrupts": 2,
+      "hp": [
+        0,
+        0,
+        0
+      ],
+      "late_interrupts": 0,
+      "openings": 2
+    },
+    "boss_commits": {
+      "1": {
+        "id": "foundry_heat_0",
+        "left": 520.0,
+        "right": 720.0,
+        "safe_ticks": 27,
+        "ticks": 27
+      },
+      "2": {
+        "id": "foundry_heat_1",
+        "left": 0.0,
+        "right": 200.0,
+        "safe_ticks": 27,
+        "ticks": 27
+      }
+    },
+    "boss_prefire": 0,
+    "boss_rail_safe": 54,
+    "boss_rail_ticks": 54,
+    "carrier": true,
+    "choice": "interrupt",
+    "collected": 0,
+    "complete": true,
+    "contacts": 0,
+    "crossings": {
+      "0:0": {
+        "active": 48,
+        "entry": 570.0,
+        "safe": 48
+      },
+      "2:0": {
+        "active": 48,
+        "entry": 570.0,
+        "safe": 48
+      },
+      "2:1": {
+        "active": 48,
+        "entry": 570.0,
+        "safe": 48
+      },
+      "4:0": {
+        "active": 48,
+        "entry": 570.0,
+        "safe": 48
+      },
+      "5:0": {
+        "active": 48,
+        "entry": 570.0,
+        "safe": 48
+      },
+      "6:0": {
+        "active": 48,
+        "entry": 397.282,
+        "safe": 48
+      },
+      "7:0": {
+        "active": 48,
+        "entry": 360.909,
+        "safe": 48
+      }
+    },
+    "early_cancel": true,
+    "entry": 15,
+    "exits": {},
+    "extra_events": [
+      {
+        "chance": 0,
+        "dry_after": 0,
+        "dry_before": 0,
+        "effective_rank": 15,
+        "expected_rank_centi": 1193,
+        "forced": false,
+        "id": "expert.colony.forge.carrier",
+        "offer_wave": 7,
+        "outcome": 3,
+        "position": "(120.0, 635.0)",
+        "proof": "kill",
+        "sample": -1,
+        "source_wave": 6
+      },
+      {
+        "chance": 0,
+        "dry_after": 0,
+        "dry_before": 0,
+        "effective_rank": 15,
+        "expected_rank_centi": 1199,
+        "forced": false,
+        "id": "expert.colony.forge.pass",
+        "offer_wave": 8,
+        "outcome": 3,
+        "position": "(600.0, 635.0)",
+        "proof": "kill",
+        "sample": -1,
+        "source_wave": 7
+      }
+    ],
+    "extra_quiet_seconds": 0.35,
+    "finish": 15,
+    "gates": {
+      "0": 0.0,
+      "1": 24.533,
+      "2": 45.767,
+      "3": 72.017,
+      "4": 84.767,
+      "5": 108.3,
+      "6": 119.667,
+      "7": 125.05,
+      "8": 134.8
+    },
+    "hit_rank": [
+      -1,
+      -1
+    ],
+    "intentional_rail_hit": false,
+    "kills": {
+      "x09_forge_carrier": 5.383,
+      "x09_forge_support": 4.35,
+      "x09_forge_sweep_far": 9.75,
+      "x09_forge_sweep_near": 6.317
+    },
+    "late_persist": false,
+    "mouse": true,
+    "offered": 0,
+    "peak_tier": 15,
+    "preboss_seconds": 134.8,
+    "primary": "pulse_cannon",
+    "quiet_seconds": 16.05,
+    "rail_contacts": 0,
+    "resolved_q": 324,
+    "seed_root": "000000000000000000000000000003f2",
+    "shape": "right_first"
+  },
+  {
+    "absorbed": 0,
+    "accepted": true,
+    "actual_hit": false,
+    "actual_seconds": 143.167,
+    "banked": false,
+    "base_shape": "mirror/eastbound_pass/mirror",
+    "boss": {
+      "committed_rails": 1,
+      "cycles": 1,
+      "early_heat_rails": 1,
+      "early_interrupts": 1,
+      "hp": [
+        0,
+        1,
+        0
+      ],
+      "late_interrupts": 0,
+      "openings": 2
+    },
+    "boss_commits": {
+      "1": {
+        "id": "foundry_emitter_0",
+        "left": 0.0,
+        "right": 420.0,
+        "safe_ticks": 48,
+        "ticks": 48
+      },
+      "2": {
+        "id": "foundry_heat_1",
+        "left": 0.0,
+        "right": 200.0,
+        "safe_ticks": 27,
+        "ticks": 27
+      }
+    },
+    "boss_prefire": 0,
+    "boss_rail_safe": 75,
+    "boss_rail_ticks": 75,
+    "carrier": true,
+    "choice": "cross",
+    "collected": 0,
+    "complete": true,
+    "contacts": 0,
+    "crossings": {
+      "0:0": {
+        "active": 48,
+        "entry": 570.0,
+        "safe": 48
+      },
+      "2:0": {
+        "active": 48,
+        "entry": 570.0,
+        "safe": 48
+      },
+      "2:1": {
+        "active": 48,
+        "entry": 570.0,
+        "safe": 48
+      },
+      "4:0": {
+        "active": 48,
+        "entry": 570.0,
+        "safe": 48
+      },
+      "5:0": {
+        "active": 48,
+        "entry": 570.0,
+        "safe": 48
+      },
+      "6:0": {
+        "active": 48,
+        "entry": 120.0,
+        "safe": 48
+      },
+      "7:0": {
+        "active": 48,
+        "entry": 360.909,
+        "safe": 48
+      }
+    },
+    "early_cancel": true,
+    "entry": 15,
+    "exits": {},
+    "extra_events": [
+      {
+        "chance": 0,
+        "dry_after": 0,
+        "dry_before": 0,
+        "effective_rank": 15,
+        "expected_rank_centi": 1193,
+        "forced": false,
+        "id": "expert.colony.forge.carrier",
+        "offer_wave": 7,
+        "outcome": 3,
+        "position": "(120.0, 635.0)",
+        "proof": "kill",
+        "sample": -1,
+        "source_wave": 6
+      },
+      {
+        "chance": 0,
+        "dry_after": 0,
+        "dry_before": 0,
+        "effective_rank": 15,
+        "expected_rank_centi": 1199,
+        "forced": false,
+        "id": "expert.colony.forge.pass",
+        "offer_wave": 8,
+        "outcome": 3,
+        "position": "(600.0, 635.0)",
+        "proof": "kill",
+        "sample": -1,
+        "source_wave": 7
+      }
+    ],
+    "extra_quiet_seconds": 0.35,
+    "finish": 15,
+    "gates": {
+      "0": 0.0,
+      "1": 24.533,
+      "2": 45.767,
+      "3": 72.017,
+      "4": 84.767,
+      "5": 108.3,
+      "6": 119.667,
+      "7": 125.05,
+      "8": 134.833
+    },
+    "hit_rank": [
+      -1,
+      -1
+    ],
+    "intentional_rail_hit": false,
+    "kills": {
+      "x09_forge_carrier": 5.383,
+      "x09_forge_support": 4.367,
+      "x09_forge_sweep_far": 9.783,
+      "x09_forge_sweep_near": 6.333
+    },
+    "late_persist": false,
+    "mouse": true,
+    "offered": 0,
+    "peak_tier": 15,
+    "preboss_seconds": 134.833,
+    "primary": "pulse_cannon",
+    "quiet_seconds": 16.05,
+    "rail_contacts": 0,
+    "resolved_q": 324,
+    "seed_root": "000000000000000000000000000003f2",
+    "shape": "right_first"
+  },
+  {
+    "absorbed": 0,
+    "accepted": true,
+    "actual_hit": false,
+    "actual_seconds": 143.75,
+    "banked": false,
+    "base_shape": "mirror/eastbound_pass/mirror",
+    "boss": {
+      "committed_rails": 0,
+      "cycles": 1,
+      "early_heat_rails": 2,
+      "early_interrupts": 2,
+      "hp": [
+        0,
+        0,
+        0
+      ],
+      "late_interrupts": 0,
+      "openings": 2
+    },
+    "boss_commits": {
+      "1": {
+        "id": "foundry_heat_0",
+        "left": 520.0,
+        "right": 720.0,
+        "safe_ticks": 27,
+        "ticks": 27
+      },
+      "2": {
+        "id": "foundry_heat_1",
+        "left": 0.0,
+        "right": 200.0,
+        "safe_ticks": 27,
+        "ticks": 27
+      }
+    },
+    "boss_prefire": 0,
+    "boss_rail_safe": 54,
+    "boss_rail_ticks": 54,
+    "carrier": true,
+    "choice": "interrupt",
+    "collected": 3,
+    "complete": true,
+    "contacts": 0,
+    "crossings": {
+      "0:0": {
+        "active": 48,
+        "entry": 569.455,
+        "safe": 48
+      },
+      "2:0": {
+        "active": 48,
+        "entry": 569.455,
+        "safe": 48
+      },
+      "2:1": {
+        "active": 48,
+        "entry": 569.455,
+        "safe": 48
+      },
+      "4:0": {
+        "active": 48,
+        "entry": 569.455,
+        "safe": 48
+      },
+      "5:0": {
+        "active": 48,
+        "entry": 569.455,
+        "safe": 48
+      },
+      "6:0": {
+        "active": 48,
+        "entry": 386.182,
+        "safe": 48
+      },
+      "7:0": {
+        "active": 48,
+        "entry": 360.0,
+        "safe": 48
+      }
+    },
+    "early_cancel": true,
+    "entry": 11,
+    "exits": {},
+    "extra_events": [
+      {
+        "chance": 1080,
+        "dry_after": 0,
+        "dry_before": 0,
+        "effective_rank": 14,
+        "expected_rank_centi": 1193,
+        "forced": false,
+        "id": "expert.colony.forge.carrier",
+        "offer_wave": 7,
+        "outcome": 6,
+        "position": "(120.0, 635.0)",
+        "proof": "kill",
+        "sample": 1252260633,
+        "source_wave": 6
+      },
+      {
+        "chance": 0,
+        "dry_after": 0,
+        "dry_before": 0,
+        "effective_rank": 14,
+        "expected_rank_centi": 1199,
+        "forced": false,
+        "id": "expert.colony.forge.pass",
+        "offer_wave": 8,
+        "outcome": 5,
+        "position": "(600.0, 635.0)",
+        "proof": "kill",
+        "sample": -1,
+        "source_wave": 7
+      }
+    ],
+    "extra_quiet_seconds": 0.35,
+    "finish": 14,
+    "gates": {
+      "0": 0.0,
+      "1": 24.533,
+      "2": 45.783,
+      "3": 71.967,
+      "4": 84.7,
+      "5": 108.267,
+      "6": 119.667,
+      "7": 125.05,
+      "8": 134.85
+    },
+    "hit_rank": [
+      -1,
+      -1
+    ],
+    "intentional_rail_hit": false,
+    "kills": {
+      "x09_forge_carrier": 5.383,
+      "x09_forge_support": 4.35,
+      "x09_forge_sweep_far": 9.8,
+      "x09_forge_sweep_near": 6.333
+    },
+    "late_persist": false,
+    "mouse": false,
+    "offered": 4,
+    "peak_tier": 14,
+    "preboss_seconds": 134.85,
+    "primary": "pulse_cannon",
+    "quiet_seconds": 16.033,
+    "rail_contacts": 0,
+    "resolved_q": 324,
+    "seed_root": "000000000000000000000000000003f2",
+    "shape": "right_first"
+  },
+  {
+    "absorbed": 0,
+    "accepted": true,
+    "actual_hit": false,
+    "actual_seconds": 143.25,
+    "banked": false,
+    "base_shape": "mirror/eastbound_pass/mirror",
+    "boss": {
+      "committed_rails": 1,
+      "cycles": 1,
+      "early_heat_rails": 1,
+      "early_interrupts": 1,
+      "hp": [
+        0,
+        1,
+        0
+      ],
+      "late_interrupts": 0,
+      "openings": 2
+    },
+    "boss_commits": {
+      "1": {
+        "id": "foundry_emitter_0",
+        "left": 0.0,
+        "right": 420.0,
+        "safe_ticks": 48,
+        "ticks": 48
+      },
+      "2": {
+        "id": "foundry_heat_1",
+        "left": 0.0,
+        "right": 200.0,
+        "safe_ticks": 27,
+        "ticks": 27
+      }
+    },
+    "boss_prefire": 0,
+    "boss_rail_safe": 75,
+    "boss_rail_ticks": 75,
+    "carrier": true,
+    "choice": "cross",
+    "collected": 3,
+    "complete": true,
+    "contacts": 0,
+    "crossings": {
+      "0:0": {
+        "active": 48,
+        "entry": 569.455,
+        "safe": 48
+      },
+      "2:0": {
+        "active": 48,
+        "entry": 569.455,
+        "safe": 48
+      },
+      "2:1": {
+        "active": 48,
+        "entry": 569.455,
+        "safe": 48
+      },
+      "4:0": {
+        "active": 48,
+        "entry": 569.455,
+        "safe": 48
+      },
+      "5:0": {
+        "active": 48,
+        "entry": 569.455,
+        "safe": 48
+      },
+      "6:0": {
+        "active": 48,
+        "entry": 115.636,
+        "safe": 48
+      },
+      "7:0": {
+        "active": 48,
+        "entry": 360.0,
+        "safe": 48
+      }
+    },
+    "early_cancel": true,
+    "entry": 11,
+    "exits": {},
+    "extra_events": [
+      {
+        "chance": 1080,
+        "dry_after": 0,
+        "dry_before": 0,
+        "effective_rank": 14,
+        "expected_rank_centi": 1193,
+        "forced": false,
+        "id": "expert.colony.forge.carrier",
+        "offer_wave": 7,
+        "outcome": 6,
+        "position": "(120.0, 635.0)",
+        "proof": "kill",
+        "sample": 1252260633,
+        "source_wave": 6
+      },
+      {
+        "chance": 0,
+        "dry_after": 0,
+        "dry_before": 0,
+        "effective_rank": 14,
+        "expected_rank_centi": 1199,
+        "forced": false,
+        "id": "expert.colony.forge.pass",
+        "offer_wave": 8,
+        "outcome": 5,
+        "position": "(600.0, 635.0)",
+        "proof": "kill",
+        "sample": -1,
+        "source_wave": 7
+      }
+    ],
+    "extra_quiet_seconds": 0.35,
+    "finish": 14,
+    "gates": {
+      "0": 0.0,
+      "1": 24.533,
+      "2": 45.783,
+      "3": 71.967,
+      "4": 84.7,
+      "5": 108.267,
+      "6": 119.667,
+      "7": 125.083,
+      "8": 134.883
+    },
+    "hit_rank": [
+      -1,
+      -1
+    ],
+    "intentional_rail_hit": false,
+    "kills": {
+      "x09_forge_carrier": 5.417,
+      "x09_forge_support": 4.367,
+      "x09_forge_sweep_far": 9.8,
+      "x09_forge_sweep_near": 6.333
+    },
+    "late_persist": false,
+    "mouse": false,
+    "offered": 4,
+    "peak_tier": 14,
+    "preboss_seconds": 134.883,
+    "primary": "pulse_cannon",
+    "quiet_seconds": 16.033,
+    "rail_contacts": 0,
+    "resolved_q": 324,
+    "seed_root": "000000000000000000000000000003f2",
+    "shape": "right_first"
+  },
+  {
+    "absorbed": 0,
+    "accepted": true,
+    "actual_hit": false,
+    "actual_seconds": 143.867,
+    "banked": false,
+    "base_shape": "original/original/original",
+    "boss": {
+      "committed_rails": 0,
+      "cycles": 1,
+      "early_heat_rails": 2,
+      "early_interrupts": 2,
+      "hp": [
+        0,
+        0,
+        0
+      ],
+      "late_interrupts": 0,
+      "openings": 2
+    },
+    "boss_commits": {
+      "1": {
+        "id": "foundry_heat_0",
+        "left": 520.0,
+        "right": 720.0,
+        "safe_ticks": 27,
+        "ticks": 27
+      },
+      "2": {
+        "id": "foundry_heat_1",
+        "left": 0.0,
+        "right": 200.0,
+        "safe_ticks": 27,
+        "ticks": 27
+      }
+    },
+    "boss_prefire": 0,
+    "boss_rail_safe": 54,
+    "boss_rail_ticks": 54,
+    "carrier": true,
+    "choice": "interrupt",
+    "collected": 2,
+    "complete": true,
+    "contacts": 0,
+    "crossings": {
+      "0:0": {
+        "active": 48,
+        "entry": 570.0,
+        "safe": 48
+      },
+      "2:0": {
+        "active": 48,
+        "entry": 570.0,
+        "safe": 48
+      },
+      "2:1": {
+        "active": 48,
+        "entry": 570.0,
+        "safe": 48
+      },
+      "4:0": {
+        "active": 48,
+        "entry": 570.0,
+        "safe": 48
+      },
+      "5:0": {
+        "active": 48,
+        "entry": 570.0,
+        "safe": 48
+      },
+      "6:0": {
+        "active": 48,
+        "entry": 316.118,
+        "safe": 48
+      },
+      "7:0": {
+        "active": 48,
+        "entry": 570.0,
+        "safe": 48
+      }
+    },
+    "early_cancel": true,
+    "entry": 11,
+    "exits": {},
+    "extra_events": [
+      {
+        "chance": 1620,
+        "dry_after": 0,
+        "dry_before": 0,
+        "effective_rank": 13,
+        "expected_rank_centi": 1193,
+        "forced": false,
+        "id": "expert.colony.forge.carrier",
+        "offer_wave": 7,
+        "outcome": 6,
+        "position": "(600.0, 635.0)",
+        "proof": "kill",
+        "sample": 2759791203,
+        "source_wave": 6
+      },
+      {
+        "chance": 0,
+        "dry_after": 0,
+        "dry_before": 0,
+        "effective_rank": 13,
+        "expected_rank_centi": 1199,
+        "forced": false,
+        "id": "expert.colony.forge.pass",
+        "offer_wave": 8,
+        "outcome": 5,
+        "position": "(120.0, 635.0)",
+        "proof": "kill",
+        "sample": -1,
+        "source_wave": 7
+      }
+    ],
+    "extra_quiet_seconds": 0.35,
+    "finish": 13,
+    "gates": {
+      "0": 0.0,
+      "1": 24.55,
+      "2": 46.033,
+      "3": 72.25,
+      "4": 84.983,
+      "5": 108.567,
+      "6": 119.917,
+      "7": 125.183,
+      "8": 134.967
+    },
+    "hit_rank": [
+      -1,
+      -1
+    ],
+    "intentional_rail_hit": false,
+    "kills": {
+      "x09_forge_carrier": 5.267,
+      "x09_forge_support": 4.25,
+      "x09_forge_sweep_far": 9.783,
+      "x09_forge_sweep_near": 6.317
+    },
+    "late_persist": false,
+    "mouse": true,
+    "offered": 2,
+    "peak_tier": 13,
+    "preboss_seconds": 134.967,
+    "primary": "pulse_cannon",
+    "quiet_seconds": 15.933,
+    "rail_contacts": 0,
+    "resolved_q": 324,
+    "seed_root": "00000000000000000000000000000433",
+    "shape": "left_first"
+  },
+  {
+    "absorbed": 0,
+    "accepted": true,
+    "actual_hit": false,
+    "actual_seconds": 143.433,
+    "banked": false,
+    "base_shape": "original/original/original",
+    "boss": {
+      "committed_rails": 1,
+      "cycles": 1,
+      "early_heat_rails": 1,
+      "early_interrupts": 1,
+      "hp": [
+        0,
+        1,
+        0
+      ],
+      "late_interrupts": 0,
+      "openings": 2
+    },
+    "boss_commits": {
+      "1": {
+        "id": "foundry_emitter_0",
+        "left": 0.0,
+        "right": 420.0,
+        "safe_ticks": 48,
+        "ticks": 48
+      },
+      "2": {
+        "id": "foundry_heat_1",
+        "left": 0.0,
+        "right": 200.0,
+        "safe_ticks": 27,
+        "ticks": 27
+      }
+    },
+    "boss_prefire": 0,
+    "boss_rail_safe": 75,
+    "boss_rail_ticks": 75,
+    "carrier": true,
+    "choice": "cross",
+    "collected": 2,
+    "complete": true,
+    "contacts": 0,
+    "crossings": {
+      "0:0": {
+        "active": 48,
+        "entry": 570.0,
+        "safe": 48
+      },
+      "2:0": {
+        "active": 48,
+        "entry": 570.0,
+        "safe": 48
+      },
+      "2:1": {
+        "active": 48,
+        "entry": 570.0,
+        "safe": 48
+      },
+      "4:0": {
+        "active": 48,
+        "entry": 570.0,
+        "safe": 48
+      },
+      "5:0": {
+        "active": 48,
+        "entry": 570.0,
+        "safe": 48
+      },
+      "6:0": {
+        "active": 48,
+        "entry": 600.0,
+        "safe": 48
+      },
+      "7:0": {
+        "active": 48,
+        "entry": 570.0,
+        "safe": 48
+      }
+    },
+    "early_cancel": true,
+    "entry": 11,
+    "exits": {},
+    "extra_events": [
+      {
+        "chance": 1620,
+        "dry_after": 0,
+        "dry_before": 0,
+        "effective_rank": 13,
+        "expected_rank_centi": 1193,
+        "forced": false,
+        "id": "expert.colony.forge.carrier",
+        "offer_wave": 7,
+        "outcome": 6,
+        "position": "(600.0, 635.0)",
+        "proof": "kill",
+        "sample": 2759791203,
+        "source_wave": 6
+      },
+      {
+        "chance": 0,
+        "dry_after": 0,
+        "dry_before": 0,
+        "effective_rank": 13,
+        "expected_rank_centi": 1199,
+        "forced": false,
+        "id": "expert.colony.forge.pass",
+        "offer_wave": 8,
+        "outcome": 5,
+        "position": "(120.0, 635.0)",
+        "proof": "kill",
+        "sample": -1,
+        "source_wave": 7
+      }
+    ],
+    "extra_quiet_seconds": 0.35,
+    "finish": 13,
+    "gates": {
+      "0": 0.0,
+      "1": 24.55,
+      "2": 46.033,
+      "3": 72.25,
+      "4": 84.983,
+      "5": 108.567,
+      "6": 119.917,
+      "7": 125.3,
+      "8": 135.067
+    },
+    "hit_rank": [
+      -1,
+      -1
+    ],
+    "intentional_rail_hit": false,
+    "kills": {
+      "x09_forge_carrier": 5.383,
+      "x09_forge_support": 4.367,
+      "x09_forge_sweep_far": 9.767,
+      "x09_forge_sweep_near": 6.317
+    },
+    "late_persist": false,
+    "mouse": true,
+    "offered": 2,
+    "peak_tier": 13,
+    "preboss_seconds": 135.067,
+    "primary": "pulse_cannon",
+    "quiet_seconds": 15.933,
+    "rail_contacts": 0,
+    "resolved_q": 324,
+    "seed_root": "00000000000000000000000000000433",
+    "shape": "left_first"
+  },
+  {
+    "absorbed": 0,
+    "accepted": true,
+    "actual_hit": false,
+    "actual_seconds": 142.317,
+    "banked": false,
+    "base_shape": "original/original/original",
+    "boss": {
+      "committed_rails": 1,
+      "cycles": 1,
+      "early_heat_rails": 1,
+      "early_interrupts": 1,
+      "hp": [
+        0,
+        0,
+        0
+      ],
+      "late_interrupts": 1,
+      "openings": 2
+    },
+    "boss_commits": {
+      "1": {
+        "id": "foundry_emitter_0",
+        "left": 0.0,
+        "right": 420.0,
+        "safe_ticks": 48,
+        "ticks": 48
+      },
+      "2": {
+        "id": "foundry_heat_1",
+        "left": 0.0,
+        "right": 200.0,
+        "safe_ticks": 27,
+        "ticks": 27
+      }
+    },
+    "boss_prefire": 0,
+    "boss_rail_safe": 75,
+    "boss_rail_ticks": 75,
+    "carrier": true,
+    "choice": "cross",
+    "collected": 0,
+    "complete": true,
+    "contacts": 0,
+    "crossings": {
+      "0:0": {
+        "active": 48,
+        "entry": 567.273,
+        "safe": 48
+      },
+      "2:0": {
+        "active": 48,
+        "entry": 571.636,
+        "safe": 48
+      },
+      "2:1": {
+        "active": 48,
+        "entry": 571.636,
+        "safe": 48
+      },
+      "4:0": {
+        "active": 48,
+        "entry": 567.622,
+        "safe": 48
+      },
+      "5:0": {
+        "active": 48,
+        "entry": 567.622,
+        "safe": 48
+      },
+      "6:0": {
+        "active": 48,
+        "entry": 601.658,
+        "safe": 48
+      },
+      "7:0": {
+        "active": 48,
+        "entry": 566.313,
+        "safe": 48
+      }
+    },
+    "early_cancel": true,
+    "entry": 15,
+    "exits": {},
+    "extra_events": [
+      {
+        "chance": 0,
+        "dry_after": 0,
+        "dry_before": 0,
+        "effective_rank": 15,
+        "expected_rank_centi": 1193,
+        "forced": false,
+        "id": "expert.colony.forge.carrier",
+        "offer_wave": 7,
+        "outcome": 3,
+        "position": "(600.0, 635.0)",
+        "proof": "kill",
+        "sample": -1,
+        "source_wave": 6
+      },
+      {
+        "chance": 0,
+        "dry_after": 0,
+        "dry_before": 0,
+        "effective_rank": 15,
+        "expected_rank_centi": 1199,
+        "forced": false,
+        "id": "expert.colony.forge.pass",
+        "offer_wave": 8,
+        "outcome": 3,
+        "position": "(120.0, 635.0)",
+        "proof": "kill",
+        "sample": -1,
+        "source_wave": 7
+      }
+    ],
+    "extra_quiet_seconds": 0.35,
+    "finish": 15,
+    "gates": {
+      "0": 0.0,
+      "1": 24.45,
+      "2": 45.917,
+      "3": 72.083,
+      "4": 84.317,
+      "5": 107.767,
+      "6": 119.1,
+      "7": 124.083,
+      "8": 133.9
+    },
+    "hit_rank": [
+      -1,
+      -1
+    ],
+    "intentional_rail_hit": false,
+    "kills": {
+      "x09_forge_carrier": 4.983,
+      "x09_forge_support": 4.15,
+      "x09_forge_sweep_far": 9.817,
+      "x09_forge_sweep_near": 6.267
+    },
+    "late_persist": true,
+    "mouse": false,
+    "offered": 0,
+    "peak_tier": 15,
+    "preboss_seconds": 133.9,
+    "primary": "warden_plasma_cannon",
+    "quiet_seconds": 17.183,
+    "rail_contacts": 0,
+    "resolved_q": 324,
+    "seed_root": "00000000000000000000000000000433",
+    "selected_fit": true,
+    "shape": "left_first"
+  },
+  {
+    "absorbed": 0,
+    "accepted": true,
+    "actual_hit": false,
+    "actual_seconds": 141.783,
+    "banked": false,
+    "base_shape": "mirror/eastbound_pass/mirror",
+    "boss": {
+      "committed_rails": 1,
+      "cycles": 1,
+      "early_heat_rails": 1,
+      "early_interrupts": 1,
+      "hp": [
+        0,
+        0,
+        0
+      ],
+      "late_interrupts": 1,
+      "openings": 2
+    },
+    "boss_commits": {
+      "1": {
+        "id": "foundry_emitter_0",
+        "left": 0.0,
+        "right": 420.0,
+        "safe_ticks": 48,
+        "ticks": 48
+      },
+      "2": {
+        "id": "foundry_heat_1",
+        "left": 0.0,
+        "right": 200.0,
+        "safe_ticks": 27,
+        "ticks": 27
+      }
+    },
+    "boss_prefire": 0,
+    "boss_rail_safe": 75,
+    "boss_rail_ticks": 75,
+    "carrier": true,
+    "choice": "cross",
+    "collected": 0,
+    "complete": true,
+    "contacts": 1,
+    "crossings": {
+      "0:0": {
+        "active": 48,
+        "entry": 570.0,
+        "safe": 48
+      },
+      "2:0": {
+        "active": 48,
+        "entry": 570.0,
+        "safe": 48
+      },
+      "2:1": {
+        "active": 48,
+        "entry": 570.0,
+        "safe": 48
+      },
+      "4:0": {
+        "active": 48,
+        "entry": 570.0,
+        "safe": 48
+      },
+      "5:0": {
+        "active": 48,
+        "entry": 570.0,
+        "safe": 48
+      },
+      "6:0": {
+        "active": 48,
+        "entry": 120.0,
+        "safe": 48
+      },
+      "7:0": {
+        "active": 48,
+        "entry": 406.727,
+        "safe": 48
+      }
+    },
+    "early_cancel": true,
+    "entry": 15,
+    "exits": {},
+    "extra_events": [
+      {
+        "chance": 1080,
+        "dry_after": 0,
+        "dry_before": 0,
+        "effective_rank": 14,
+        "expected_rank_centi": 1193,
+        "forced": false,
+        "id": "expert.colony.forge.carrier",
+        "offer_wave": 7,
+        "outcome": 6,
+        "position": "(120.0, 635.0)",
+        "proof": "kill",
+        "sample": 1252260633,
+        "source_wave": 6
+      },
+      {
+        "chance": 0,
+        "dry_after": 0,
+        "dry_before": 0,
+        "effective_rank": 14,
+        "expected_rank_centi": 1199,
+        "forced": false,
+        "id": "expert.colony.forge.pass",
+        "offer_wave": 8,
+        "outcome": 5,
+        "position": "(600.0, 635.0)",
+        "proof": "kill",
+        "sample": -1,
+        "source_wave": 7
+      }
+    ],
+    "extra_quiet_seconds": 0.35,
+    "finish": 14,
+    "gates": {
+      "0": 0.0,
+      "1": 24.45,
+      "2": 45.717,
+      "3": 71.867,
+      "4": 84.1,
+      "5": 107.55,
+      "6": 118.883,
+      "7": 123.85,
+      "8": 133.55
+    },
+    "hit_rank": [
+      -1,
+      -1
+    ],
+    "intentional_rail_hit": false,
+    "kills": {
+      "x09_forge_carrier": 4.967,
+      "x09_forge_support": 4.133,
+      "x09_forge_sweep_far": 9.7,
+      "x09_forge_sweep_near": 6.267
+    },
+    "late_persist": true,
+    "mouse": true,
+    "offered": 0,
+    "peak_tier": 15,
+    "preboss_seconds": 133.55,
+    "primary": "warden_plasma_cannon",
+    "quiet_seconds": 16.117,
+    "rail_contacts": 0,
+    "resolved_q": 324,
+    "seed_root": "000000000000000000000000000003f2",
+    "selected_fit": true,
+    "shape": "right_first"
+  },
+  {
+    "absorbed": 0,
+    "accepted": true,
+    "actual_hit": false,
+    "actual_seconds": 161.1,
+    "banked": false,
+    "base_shape": "original/original/original",
+    "boss": {
+      "committed_rails": 3,
+      "cycles": 5,
+      "early_heat_rails": 3,
+      "early_interrupts": 1,
+      "hp": [
+        0,
+        0,
+        0
+      ],
+      "late_interrupts": 1,
+      "openings": 6
+    },
+    "boss_commits": {
+      "1": {
+        "id": "foundry_emitter_0",
+        "left": 0.0,
+        "right": 420.0,
+        "safe_ticks": 48,
+        "ticks": 48
+      },
+      "2": {
+        "id": "foundry_emitter_1",
+        "left": 300.0,
+        "right": 720.0,
+        "safe_ticks": 48,
+        "ticks": 48
+      },
+      "3": {
+        "id": "foundry_emitter_2",
+        "left": 0.0,
+        "right": 420.0,
+        "safe_ticks": 48,
+        "ticks": 48
+      },
+      "4": {
+        "id": "foundry_heat_3",
+        "left": 0.0,
+        "right": 200.0,
+        "safe_ticks": 27,
+        "ticks": 27
+      },
+      "5": {
+        "id": "foundry_heat_4",
+        "left": 520.0,
+        "right": 720.0,
+        "safe_ticks": 27,
+        "ticks": 27
+      },
+      "6": {
+        "id": "foundry_heat_5",
+        "left": 0.0,
+        "right": 200.0,
+        "safe_ticks": 27,
+        "ticks": 27
+      }
+    },
+    "boss_prefire": 369,
+    "boss_rail_safe": 225,
+    "boss_rail_ticks": 225,
+    "carrier": true,
+    "choice": "cross",
+    "collected": 1,
+    "complete": true,
+    "contacts": 1,
+    "crossings": {
+      "0:0": {
+        "active": 48,
+        "entry": 567.273,
+        "safe": 48
+      },
+      "2:0": {
+        "active": 48,
+        "entry": 571.636,
+        "safe": 48
+      },
+      "2:1": {
+        "active": 48,
+        "entry": 571.636,
+        "safe": 48
+      },
+      "4:0": {
+        "active": 48,
+        "entry": 567.622,
+        "safe": 48
+      },
+      "5:0": {
+        "active": 48,
+        "entry": 567.622,
+        "safe": 48
+      },
+      "6:0": {
+        "active": 48,
+        "entry": 600.873,
+        "safe": 48
+      },
+      "7:0": {
+        "active": 48,
+        "entry": 565.527,
+        "safe": 48
+      }
+    },
+    "early_cancel": true,
+    "entry": 15,
+    "exits": {},
+    "extra_events": [
+      {
+        "chance": 0,
+        "dry_after": 0,
+        "dry_before": 0,
+        "effective_rank": 15,
+        "expected_rank_centi": 1193,
+        "forced": false,
+        "id": "expert.colony.forge.carrier",
+        "offer_wave": 6,
+        "outcome": 3,
+        "position": "(600.0, 635.0)",
+        "proof": "kill",
+        "sample": -1,
+        "source_wave": 6
+      },
+      {
+        "chance": 0,
+        "dry_after": 0,
+        "dry_before": 0,
+        "effective_rank": 15,
+        "expected_rank_centi": 1199,
+        "forced": false,
+        "id": "expert.colony.forge.pass",
+        "offer_wave": 8,
+        "outcome": 3,
+        "position": "(120.0, 635.0)",
+        "proof": "kill",
+        "sample": -1,
+        "source_wave": 7
+      }
+    ],
+    "extra_quiet_seconds": 0.35,
+    "finish": 15,
+    "gates": {
+      "0": 0.0,
+      "1": 25.167,
+      "2": 47.467,
+      "3": 74.4,
+      "4": 87.433,
+      "5": 111.45,
+      "6": 122.767,
+      "7": 129.767,
+      "8": 139.867
+    },
+    "hit_rank": [
+      -1,
+      -1
+    ],
+    "intentional_rail_hit": false,
+    "kills": {
+      "x09_forge_carrier": 6.15,
+      "x09_forge_support": 4.883,
+      "x09_forge_sweep_far": 10.1,
+      "x09_forge_sweep_near": 6.633
+    },
+    "late_persist": true,
+    "mouse": false,
+    "offered": 1,
+    "peak_tier": 15,
+    "preboss_seconds": 139.867,
+    "primary": "plasma_spreader",
+    "quiet_seconds": 14.667,
+    "rail_contacts": 0,
+    "resolved_q": 324,
+    "seed_root": "00000000000000000000000000000433",
+    "selected_fit": true,
+    "shape": "left_first"
+  },
+  {
+    "absorbed": 0,
+    "accepted": true,
+    "actual_hit": false,
+    "actual_seconds": 161.717,
+    "banked": false,
+    "base_shape": "mirror/eastbound_pass/mirror",
+    "boss": {
+      "committed_rails": 3,
+      "cycles": 5,
+      "early_heat_rails": 3,
+      "early_interrupts": 1,
+      "hp": [
+        0,
+        0,
+        0
+      ],
+      "late_interrupts": 1,
+      "openings": 6
+    },
+    "boss_commits": {
+      "1": {
+        "id": "foundry_emitter_0",
+        "left": 0.0,
+        "right": 420.0,
+        "safe_ticks": 48,
+        "ticks": 48
+      },
+      "2": {
+        "id": "foundry_emitter_1",
+        "left": 300.0,
+        "right": 720.0,
+        "safe_ticks": 48,
+        "ticks": 48
+      },
+      "3": {
+        "id": "foundry_emitter_2",
+        "left": 0.0,
+        "right": 420.0,
+        "safe_ticks": 48,
+        "ticks": 48
+      },
+      "4": {
+        "id": "foundry_heat_3",
+        "left": 0.0,
+        "right": 200.0,
+        "safe_ticks": 27,
+        "ticks": 27
+      },
+      "5": {
+        "id": "foundry_heat_4",
+        "left": 520.0,
+        "right": 720.0,
+        "safe_ticks": 27,
+        "ticks": 27
+      },
+      "6": {
+        "id": "foundry_heat_5",
+        "left": 0.0,
+        "right": 200.0,
+        "safe_ticks": 27,
+        "ticks": 27
+      }
+    },
+    "boss_prefire": 369,
+    "boss_rail_safe": 225,
+    "boss_rail_ticks": 225,
+    "carrier": true,
+    "choice": "cross",
+    "collected": 0,
+    "complete": true,
+    "contacts": 0,
+    "crossings": {
+      "0:0": {
+        "active": 48,
+        "entry": 570.0,
+        "safe": 48
+      },
+      "2:0": {
+        "active": 48,
+        "entry": 570.0,
+        "safe": 48
+      },
+      "2:1": {
+        "active": 48,
+        "entry": 570.0,
+        "safe": 48
+      },
+      "4:0": {
+        "active": 48,
+        "entry": 570.0,
+        "safe": 48
+      },
+      "5:0": {
+        "active": 48,
+        "entry": 570.0,
+        "safe": 48
+      },
+      "6:0": {
+        "active": 48,
+        "entry": 120.0,
+        "safe": 48
+      },
+      "7:0": {
+        "active": 48,
+        "entry": 570.0,
+        "safe": 48
+      }
+    },
+    "early_cancel": true,
+    "entry": 15,
+    "exits": {},
+    "extra_events": [
+      {
+        "chance": 0,
+        "dry_after": 0,
+        "dry_before": 0,
+        "effective_rank": 15,
+        "expected_rank_centi": 1193,
+        "forced": false,
+        "id": "expert.colony.forge.carrier",
+        "offer_wave": 6,
+        "outcome": 3,
+        "position": "(120.0, 635.0)",
+        "proof": "kill",
+        "sample": -1,
+        "source_wave": 6
+      },
+      {
+        "chance": 0,
+        "dry_after": 0,
+        "dry_before": 0,
+        "effective_rank": 15,
+        "expected_rank_centi": 1199,
+        "forced": false,
+        "id": "expert.colony.forge.pass",
+        "offer_wave": 8,
+        "outcome": 3,
+        "position": "(600.0, 635.0)",
+        "proof": "kill",
+        "sample": -1,
+        "source_wave": 7
+      }
+    ],
+    "extra_quiet_seconds": 0.35,
+    "finish": 15,
+    "gates": {
+      "0": 0.0,
+      "1": 25.167,
+      "2": 47.85,
+      "3": 74.667,
+      "4": 88.367,
+      "5": 112.367,
+      "6": 123.65,
+      "7": 130.65,
+      "8": 140.467
+    },
+    "hit_rank": [
+      -1,
+      -1
+    ],
+    "intentional_rail_hit": false,
+    "kills": {
+      "x09_forge_carrier": 6.45,
+      "x09_forge_support": 6.0,
+      "x09_forge_sweep_far": 9.817,
+      "x09_forge_sweep_near": 6.367
+    },
+    "late_persist": true,
+    "mouse": true,
+    "offered": 0,
+    "peak_tier": 15,
+    "preboss_seconds": 140.467,
+    "primary": "plasma_spreader",
+    "quiet_seconds": 15.933,
+    "rail_contacts": 0,
+    "resolved_q": 324,
+    "seed_root": "000000000000000000000000000003f2",
+    "selected_fit": true,
+    "shape": "right_first"
+  },
+  {
+    "absorbed": 0,
+    "accepted": true,
+    "actual_hit": true,
+    "actual_seconds": 143.583,
+    "banked": false,
+    "base_shape": "original/original/original",
+    "boss": {
+      "committed_rails": 1,
+      "cycles": 1,
+      "early_heat_rails": 1,
+      "early_interrupts": 1,
+      "hp": [
+        0,
+        7,
+        0
+      ],
+      "late_interrupts": 0,
+      "openings": 2
+    },
+    "boss_commits": {
+      "1": {
+        "id": "foundry_emitter_0",
+        "left": 0.0,
+        "right": 420.0,
+        "safe_ticks": 23,
+        "ticks": 48
+      },
+      "2": {
+        "id": "foundry_heat_1",
+        "left": 0.0,
+        "right": 200.0,
+        "safe_ticks": 27,
+        "ticks": 27
+      }
+    },
+    "boss_prefire": 0,
+    "boss_rail_safe": 50,
+    "boss_rail_ticks": 75,
+    "carrier": true,
+    "choice": "cross",
+    "collected": 0,
+    "complete": true,
+    "contacts": 1,
+    "crossings": {
+      "0:0": {
+        "active": 48,
+        "entry": 569.455,
+        "safe": 48
+      },
+      "2:0": {
+        "active": 48,
+        "entry": 569.455,
+        "safe": 48
+      },
+      "2:1": {
+        "active": 48,
+        "entry": 569.455,
+        "safe": 48
+      },
+      "4:0": {
+        "active": 48,
+        "entry": 569.455,
+        "safe": 48
+      },
+      "5:0": {
+        "active": 48,
+        "entry": 569.455,
+        "safe": 48
+      },
+      "6:0": {
+        "active": 48,
+        "entry": 604.364,
+        "safe": 48
+      },
+      "7:0": {
+        "active": 48,
+        "entry": 569.455,
+        "safe": 48
+      }
+    },
+    "early_cancel": true,
+    "entry": 15,
+    "exits": {},
+    "extra_events": [
+      {
+        "chance": 0,
+        "dry_after": 0,
+        "dry_before": 0,
+        "effective_rank": 15,
+        "expected_rank_centi": 1193,
+        "forced": false,
+        "id": "expert.colony.forge.carrier",
+        "offer_wave": 7,
+        "outcome": 3,
+        "position": "(600.0, 635.0)",
+        "proof": "kill",
+        "sample": -1,
+        "source_wave": 6
+      },
+      {
+        "chance": 0,
+        "dry_after": 0,
+        "dry_before": 0,
+        "effective_rank": 15,
+        "expected_rank_centi": 1199,
+        "forced": false,
+        "id": "expert.colony.forge.pass",
+        "offer_wave": 8,
+        "outcome": 3,
+        "position": "(120.0, 635.0)",
+        "proof": "kill",
+        "sample": -1,
+        "source_wave": 7
+      }
+    ],
+    "extra_quiet_seconds": 0.35,
+    "finish": 14,
+    "gates": {
+      "0": 0.0,
+      "1": 24.533,
+      "2": 46.033,
+      "3": 72.3,
+      "4": 85.083,
+      "5": 108.583,
+      "6": 119.917,
+      "7": 125.333,
+      "8": 135.117
+    },
+    "hit_rank": [
+      15,
+      14
+    ],
+    "intentional_rail_hit": true,
+    "kills": {
+      "x09_forge_carrier": 5.417,
+      "x09_forge_support": 4.367,
+      "x09_forge_sweep_far": 9.783,
+      "x09_forge_sweep_near": 6.317
+    },
+    "late_persist": false,
+    "mouse": false,
+    "offered": 0,
+    "peak_tier": 15,
+    "preboss_seconds": 135.117,
+    "primary": "pulse_cannon",
+    "quiet_seconds": 15.8,
+    "rail_contacts": 1,
+    "resolved_q": 324,
+    "seed_root": "00000000000000000000000000000433",
+    "shape": "left_first"
+  }
+]

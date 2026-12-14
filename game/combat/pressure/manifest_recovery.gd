@@ -71,6 +71,15 @@ const ARMADA_SLOTS := [
 	[&"armada.fleet.lens",2,&"west_lens",77,216.0,&"exit"],
 ]
 const ARMADA_ANCHORS := [Vector2i(0,900),Vector2i(19,930),Vector2i(62,970),Vector2i(93,1000)]
+const EXPERT_COLONY_PROFILE := "expert_colony_x09_recovery_v1"
+const EXPERT_COLONY_ENTRY := 11
+const EXPERT_COLONY_EXPECTED := 12
+const EXPERT_COLONY_ANCHORS := [Vector2i(0,1100),Vector2i(98,1140),Vector2i(156,1170),Vector2i(266,1190),Vector2i(324,1200)]
+const EXPERT_COLONY_EXTRA := [
+	[&"expert.colony.forge.carrier",6,&"x09_forge_carrier",286,600.0,&""],
+	[&"expert.colony.forge.pass",7,&"x09_forge_sweep_far",318,120.0,&"exit"],
+]
+var _expert_colony_mirror:=false
 var _slots: Array = SLOTS
 var _terminal_index := 6
 var _horizon_timed := false
@@ -99,6 +108,28 @@ static func create(encounter: CombatEncounter, receipts: Array[Dictionary], loot
 	var pilot := new()
 	pilot._drop = Drop.new(profile, loot_seed)
 	pilot._encounter = encounter
+	return pilot
+
+
+static func expert_colony_profile(candidate:Dictionary)->RefCounted:
+	var lib:=preload("res://combat/pressure/expert_colony_library.gd")
+	if not lib.verify(candidate) or candidate.total_q!=324 or candidate.receipts[6].start_q!=266 or candidate.receipts[7].start_q!=306 or candidate.receipts[-1].start_q!=324:return null
+	var opportunities:Array[Dictionary]=[]
+	for row in SLOTS+EXPERT_COLONY_EXTRA:
+		if row[3]<candidate.receipts[row[1]].start_q or row[3]>=candidate.receipts[row[1]].end_q or not candidate.encounter.waves[row[1]].spawns.any(func(spawn):return spawn.id==row[2]):return null
+		opportunities.append({"id":row[0],"source":row[2],"branch":&"expert_colony_fixed","progress_quarters":row[3]})
+	return Profile.create(Profile.VERSION,15,EXPERT_COLONY_ANCHORS,opportunities)
+
+
+static func create_expert_colony(candidate:Dictionary,loot_seed:int)->RefCounted:
+	var profile:=expert_colony_profile(candidate) as Profile
+	if profile==null:return null
+	var pilot:=new()
+	pilot._slots=SLOTS+EXPERT_COLONY_EXTRA
+	pilot._terminal_index=8
+	pilot._expert_colony_mirror=candidate.choice=="right_first"
+	pilot._drop=Drop.new(profile,loot_seed,Drop.BASE)
+	pilot._encounter=candidate.encounter
 	return pilot
 
 
@@ -247,7 +278,7 @@ func settle(run: State, pickup_range: PickupRange, current_wave: int, rail: Reso
 		if answer.outcome == Drop.Outcome.DUPLICATE:
 			continue
 		var lane: float = row[4]
-		if (_mirror_packet_three and row[1] == 3) or (_armada_mirror_picket and row[1]==0): lane = 720.0 - lane
+		if (_mirror_packet_three and row[1] == 3) or (_armada_mirror_picket and row[1]==0) or (_expert_colony_mirror and row[1]>=6): lane = 720.0 - lane
 		var position := Vector2(lane, 700.0 if _horizon_timed and row[5] == &"timed" else TOP)
 		if rail != null:
 			position.x = rail.escape_x

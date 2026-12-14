@@ -535,12 +535,12 @@ func configure_expert_foundation_control(store:Node,session:ExpertFoundationSess
 
 func configure_expert_stage_control(store:Node,session:ExpertStage,fit:Dictionary)->bool:
 	configure_core_record_probe(store)
-	if _core_record_probe_store!=store or session==null or not session.is_expanded_stage() or sector_id!=CoreFit.ROUTE or field_rect!=CombatField.CLASSIC or encounter!=OrbitalLibrary.Source or not _launch_snapshot.is_empty() or not _trial_snapshot.is_empty() or not CoreFit.verify(store,sector_id,fit,true) or scene_file_path!=CoreFit.SCENES[fit.gear.secondary] or not has_method("_specialization_module") or call("_specialization_module")!=fit.gear.secondary:return false
+	if _core_record_probe_store!=store or session==null or not session.is_expanded_stage() or sector_id!=session.stage_route() or field_rect!=CombatField.CLASSIC or encounter!=session.stage_source() or not _launch_snapshot.is_empty() or not _trial_snapshot.is_empty() or not CoreFit.verify(store,sector_id,fit,true) or scene_file_path!=CoreFit.SCENES[fit.gear.secondary] or not has_method("_specialization_module") or call("_specialization_module")!=fit.gear.secondary:return false
 	if not session.bind_control(store,self,fit):return false
 	_expert_foundation=session
 	core_control_hud_fixture=true
 	_core_campaign_handoff=true
-	internal_route_label="Expert Orbital · Dual-flank command · Internal stage"
+	internal_route_label=session.stage_label()
 	set("comparison_path",CoreFit.secondary_enum(fit.secondary_path))
 	return true
 
@@ -1142,19 +1142,19 @@ func _restart_attempt(reproduced: Dictionary) -> void:
 		encounter = _orbital_manifest.encounter
 	var recovery_base: int = _qualified_attempt.entry.recovery.get("base_chance", AdaptivePickupPilot.Drop.BASE) if _orbital_qualification else AdaptivePickupPilot.Drop.BASE
 	_adaptive_pickup = AdaptivePickupPilot.new(_attempt_seed.get("loot", AdaptivePickupPilot.FIXED_SEED), _orbital_qualification and _orbital_manifest.get("choice") == "right_first", recovery_base,run.primary_tier_cap) if adaptive else null
-	if expanded_expert:
-		_expert_stage_manifest=ExpertOrbitalLibrary.compile("%016x"%_attempt_seed.enemy)
-		if not core or run.primary_tier_cap!=15 or ExpertOrbitalRecovery.validated_profile(_expert_stage_manifest)==null or not _waves.install_expert_orbital_budget(_expert_stage_manifest,_manifest_safe_boundary):
-			_wave_label.text="Expert stage qualification unavailable; return to guarded title"
-			set_physics_process(false);set_process_unhandled_input(false);_ship.set_physics_process(false);_ship.set_process_input(false)
-			return
-		encounter=_expert_stage_manifest.encounter
-		_adaptive_pickup=ExpertOrbitalRecovery.new(_expert_stage_manifest,_attempt_seed.loot)
 	if _manifest_tactics != null:
 		_manifest_tactics.finish(false)
 	_manifest_tactics = null
 	_manifest_recovery = null
 	_manifest_score = {}
+	if expanded_expert:
+		var stage:=_expert_foundation as ExpertStage
+		_expert_stage_manifest=stage.stage_compile("%016x"%_attempt_seed.enemy)
+		if not core or run.primary_tier_cap!=15 or not _expert_stage_manifest.get("ok",false) or not stage.stage_install(self,_expert_stage_manifest):
+			_wave_label.text="Expert stage qualification unavailable; return to guarded title"
+			set_physics_process(false);set_process_unhandled_input(false);_ship.set_physics_process(false);_ship.set_process_input(false)
+			return
+		encounter=_expert_stage_manifest.encounter
 	var selected: Dictionary = {}
 	if varied:
 		if _colony_qualification:
@@ -1388,6 +1388,13 @@ func _physics_process(delta: float) -> void:
 				previous_parts.append(_terminal.target_center(part))
 		previous_contacts = _terminal.contacts
 		_terminal.advance_pattern(delta)
+		var boss_rail:=_terminal.active_pressure_rail()
+		if boss_rail!=null:
+			var left:=minf(ship_position.x,_previous_ship_position.x)-Vanguard.CONTACT_RADIUS
+			var right:=maxf(ship_position.x,_previous_ship_position.x)+Vanguard.CONTACT_RADIUS
+			if left<=boss_rail.right and right>=boss_rail.left:
+				var serial:=_terminal.pressure_rail_serial()
+				_ship_contact(RunState.ContactSource.RAIL,serial,StringName("expert-forge-rail:%d"%serial),&"Forge rail")
 		if _manifest_tactics != null and _terminal is ColonyTactics.Sentinel:
 			_manifest_tactics.boss_step(_terminal, _previous_ship_position, ship_position)
 	_range.update_mark()

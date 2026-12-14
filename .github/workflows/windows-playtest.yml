@@ -111,6 +111,7 @@ on:
       - 'tools/x06_expert_threadbeam_smoke.gd'
       - 'tools/x07_expert_crossline_smoke.gd'
       - 'tools/x08_expert_orbital_stage_smoke.gd'
+      - 'tools/x09_expert_colony_stage_smoke.gd'
       - 'tools/n01_bastion_flank_smoke.gd'
       - 'tools/n02_colony_quiet_smoke.gd'
       - 'tools/n03_normal_qualification_smoke.gd'
@@ -1077,6 +1078,16 @@ jobs:
           $code = $LASTEXITCODE
           $log | Write-Output
           if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^X08 Expert Orbital stage rows=28 failures=0$')) { throw "X08 Expert Orbital stage verification failed" }
+
+      - name: Verify X09 actual expanded Expert Colony stage and Foundry Overseer on Windows
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'x09-expert-colony-stage'
+          $pilot = (Resolve-Path tools/x09_expert_colony_stage_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^X09 Expert Colony stage rows=21 failures=0$')) { throw "X09 Expert Colony stage verification failed" }
 
       - name: Verify N01 matched Bastion flank comparison on Windows
         shell: pwsh
