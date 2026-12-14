@@ -95,6 +95,7 @@ func threadbeam_armed()->bool:return _armed_module=="threadbeam"
 func crossline_armed()->bool:return _armed_module=="crossline_cannon"
 func armed_diagnostic()->bool:return not _armed_module.is_empty()
 func diagnostic_label()->String:return DIAGNOSTIC_LABELS.get(_armed_module,"")
+func is_expanded_stage()->bool:return false
 
 func bind_control(store:Node,scene:Node,fit:Dictionary)->bool:
 	if not _active or store!=_store or not Normal.isolated(store) or _issued_scene!=0 or not is_instance_valid(scene) or scene.is_inside_tree() or fit!=_entry.fitting or not Fit.verify(store,Fit.ROUTE,fit,true):return false

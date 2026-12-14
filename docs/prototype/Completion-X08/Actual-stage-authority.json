@@ -1,0 +1,45 @@
+{
+  "legacy_originals": [
+    "orbital_defense",
+    "dead_colony",
+    "crimson_nebula"
+  ],
+  "legacy_remixes": [
+    "crimson_nebula_remix",
+    "orbital_defense_remix"
+  ],
+  "normal_revisions": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "normal_routes": [
+    "orbital_defense",
+    "dead_colony",
+    "crimson_nebula",
+    "the_hive",
+    "event_horizon",
+    "final_armada"
+  ],
+  "owned": [
+    "crossline_cannon",
+    "engine_accelerator",
+    "flare_cannon",
+    "flux_regulator",
+    "induction_coil",
+    "missile_burst",
+    "plasma_spreader",
+    "pulse_cannon",
+    "rail_capacitor",
+    "reflection_lens",
+    "relay_pod",
+    "standard_shield",
+    "threadbeam",
+    "warden_missile_rack",
+    "warden_plasma_cannon"
+  ],
+  "public_eligible": false
+}
