@@ -1,0 +1,7 @@
+# C15 — internal normalized score contract
+
+[Playability PR plan](../../design/Starfall-Playability-PR-Plan.md) C15 / [run reward design](../../design/Starfall-Run-Reward-Design.md) RS01. No HUD, save, competitive comparison or public mode changes.
+
+The versioned contract copies and locks a route/mode/rule/layout/pressure/gear cohort and three exact anchor IDs. Six unique proof keys reserve 45+45, 50+60 and 70+80 points. Alternatives declare exact source/branch IDs; a repeated key or event, a mismatched anchor or source, a canceled-only warning, and a grace-ignored hit are not proof. A valid available opportunity that the player missed earns zero, while a missing or mismatched score binding makes the clear unscored without invalidating the combat victory. A fresh attempt adapter must attach directly after Core reset and freeze once after terminal arbitration; it counts only Core's accepted-contact signal, including absorbed hits. Raw kills, pickups, rank, time and other loot are not normalized inputs.
+
+The live director must supply actual resolved eligible opportunity/proof events and validate windows, safe geometry and legal rapid-clear alternatives. C21/C23 need to bind those concrete source instances; pretending the existing warning/clear callbacks attest dodge would be incorrect. The internal fixture deliberately tests exact candidate gate IDs and proof-ledger inputs, not verified per-route tactical calibration. C13 consumes the finished output later and C16 owns banking. No claim of generated parity, human evidence or public exposure.
