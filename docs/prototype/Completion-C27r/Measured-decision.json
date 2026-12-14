@@ -1,0 +1,30 @@
+{
+  "alternate_preserve": 3,
+  "clears": 32,
+  "ordinary": 16,
+  "ordinary_finish": [
+    8,
+    8,
+    5,
+    6,
+    8,
+    8,
+    7,
+    7,
+    9,
+    9,
+    7,
+    9,
+    10,
+    10,
+    9,
+    9
+  ],
+  "public_hold": true,
+  "rows": 32,
+  "selected_paid_rank5": 4,
+  "selected_preserve": 0,
+  "stock_destroy": 4,
+  "stock_preserve": 4,
+  "worst_quiet": 6.733
+}

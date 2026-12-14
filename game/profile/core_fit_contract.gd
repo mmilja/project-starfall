@@ -9,6 +9,8 @@ const Ledger := preload("res://combat/secondary_specialization.gd")
 const VERSION := 1
 const ROUTE := Catalog.ORBITAL.id
 const COLONY := Catalog.DEAD_COLONY.id
+const CRIMSON := Catalog.CRIMSON.id
+const CrimsonLibrary := preload("res://combat/pressure/crimson_trial_library.gd")
 const ColonyLibrary := preload("res://combat/pressure/dead_colony_trial_library.gd")
 const PATHS := ["Stock", "A", "B"]
 const SCENES := {
@@ -55,7 +57,7 @@ static func preset_draft(store: Node, index: int) -> Dictionary:
 static func inspect(store: Node, route: String, draft: Dictionary, live_route := false) -> Dictionary:
 	if not is_instance_valid(store) or store.is_inside_tree() or not store.save_path.begins_with("user://c16-probe/"):
 		return _deny("Only the isolated internal fitting store is supported")
-	if route != ROUTE and not (live_route and route == COLONY):
+	if route != ROUTE and not (live_route and route in [COLONY, CRIMSON]):
 		return _deny("This authored rank-proof library is only admitted for the named internal route")
 	if draft.size() != 5 or draft.get("gear") is not Dictionary or draft.gear.size() != Modules.SLOT_MODULES.size() or draft.get("choices") is not Dictionary:
 		return _deny("Select all three owned equipment IDs and appearance")
@@ -85,13 +87,13 @@ static func inspect(store: Node, route: String, draft: Dictionary, live_route :=
 	frozen.choices.make_read_only()
 	frozen["version"] = VERSION
 	frozen["route"] = route
-	frozen["status"] = "guarded_colony_candidate" if route == COLONY else "guarded_orbital_candidate"
+	frozen["status"] = _fit_status(route)
 	frozen.make_read_only()
 	return {"ok": true, "fit": frozen, "reason": "Internal candidate; no public balance or universal pair approval"}
 
 
 static func verify(store: Node, route: String, fit: Dictionary, live_route := false) -> bool:
-	if not fit.is_read_only() or fit.size() != 8 or fit.get("gear") is not Dictionary or not fit.gear.is_read_only() or fit.get("choices") is not Dictionary or not fit.choices.is_read_only() or fit.get("version") != VERSION or fit.get("route") != route or fit.get("status") != ("guarded_colony_candidate" if route == COLONY else "guarded_orbital_candidate"):
+	if not fit.is_read_only() or fit.size() != 8 or fit.get("gear") is not Dictionary or not fit.gear.is_read_only() or fit.get("choices") is not Dictionary or not fit.choices.is_read_only() or fit.get("version") != VERSION or fit.get("route") != route or fit.get("status") != (_fit_status(route)):
 		return false
 	var draft := fit.duplicate()
 	for key in ["version", "route", "status"]: draft.erase(key)
@@ -128,6 +130,29 @@ static func colony_proofs(manifest: Dictionary) -> Dictionary:
 		{"id": &"colony_gantry_relay", "wave": encounter.waves[4].id, "kind": &"priority", "source": &"p04_gantry_relay"}]
 	var wing := [encounter.waves[2].id, encounter.waves[5].id]
 	var priority := {encounter.waves[1].id: &"p01_salvage_escort", encounter.waves[4].id: &"p04_gantry_left"}
+	secondary.make_read_only()
+	wing.make_read_only()
+	priority.make_read_only()
+	return {"ok": true, "secondary": secondary, "wing": wing, "priority": priority}
+
+
+static func _fit_status(route: String) -> String:
+	return "guarded_crimson_candidate" if route == CRIMSON else ("guarded_colony_candidate" if route == COLONY else "guarded_orbital_candidate")
+
+## Actual independent source marks for the original Crimson route. Priority
+## marks are named actors, never an arbitrary kill count or reused Orbital IDs.
+static func crimson_proofs(manifest: Dictionary) -> Dictionary:
+	if not CrimsonLibrary.verify(manifest): return _deny("Unverified Crimson proof manifest")
+	var encounter: CombatEncounter = manifest.encounter
+	for fact in [[2, &"escort_relay", false], [4, &"beacon_bastion", false], [0, &"inlet_lead", true], [1, &"signal_needle", true]]:
+		if not encounter.waves[fact[0]].spawns.any(func(actor) -> bool: return actor.id == fact[1] and (not fact[2] or actor.attack_at_seconds > 0.0)): return _deny("Missing Crimson proof actor")
+	var secondary: Array[Dictionary] = [
+		{"id": &"crimson_inlet_clear", "wave": &"red_inlet", "kind": &"clear"},
+		{"id": &"crimson_escort_relay", "wave": &"escort_blind", "kind": &"priority", "source": &"escort_relay"},
+		{"id": &"crimson_crosswind_clear", "wave": &"crosswind", "kind": &"clear"},
+		{"id": &"crimson_beacon_bastion", "wave": &"beacon_approach", "kind": &"priority", "source": &"beacon_bastion"}]
+	var wing := [&"escort_blind", &"beacon_approach"]
+	var priority := {&"red_inlet": &"inlet_lead", &"split_signal": &"signal_needle"}
 	secondary.make_read_only()
 	wing.make_read_only()
 	priority.make_read_only()
