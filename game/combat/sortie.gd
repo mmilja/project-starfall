@@ -344,6 +344,9 @@ var _reflected: Array[ProjectileStream.Shot] = []
 const INTERCEPT_RANGE := 160.0
 const INTERCEPT_HALF_ANGLE := PI / 4
 const BEAM_RAMP_SECONDS := 0.6
+const ThreadbeamProfile := preload("res://shared/threadbeam_rank_profile.gd")
+# Set only by the dedicated C09 comparison scene, after normal launch reset.
+var _threadbeam_profile_enabled := false
 var _intercept_requested := false
 var _intercept_until := 0.0
 var _cone_origin := Vector2.ZERO
@@ -353,6 +356,9 @@ var _beam_start := Vector2.ZERO
 var _beam_end := Vector2.ZERO
 var _beam_enemy: WaveDirector.LiveEnemy
 var _beam_part := -1
+var _beam_terminal: Terminal
+var _beam_profile_rank := 0
+var _beam_ramp_seconds := BEAM_RAMP_SECONDS
 var _beam_time := 0.0
 var _beam_damage := 0.0
 var _secondary_held := false
@@ -887,6 +893,9 @@ func _reset_beam() -> void:
 		_fittings.get_node("Primary/Cue").hide()
 	_beam_enemy = null
 	_beam_part = -1
+	_beam_terminal = null
+	_beam_profile_rank = 0
+	_beam_ramp_seconds = BEAM_RAMP_SECONDS
 	_beam_time = 0.0
 	_beam_damage = 0.0
 
@@ -905,14 +914,24 @@ func _advance_beam(delta: float, muzzle: Transform2D, bounds: Rect2) -> void:
 		return
 	if not _beam_visible:
 		_play_module_cue(preload("res://art/remix/beam.wav"))
+	var advanced_rank := clampi(run.primary_tier, 4, ThreadbeamProfile.MAX_TIER) if _threadbeam_profile_enabled and run.primary_tier > 3 else 0
+	var profile := ThreadbeamProfile.rank(advanced_rank)
 	var start := muzzle.origin
-	var end := start - muzzle.y.normalized() * bounds.size.length()
-	var boss := _terminal.first_contact(start, end) if _terminal else Vector2(-1, INF)
+	var forward := -muzzle.y.normalized()
+	var reach := bounds.size.length()
+	if advanced_rank != 0:
+		reach = minf(reach, field_rect.size.y * ThreadbeamProfile.HEIGHT_RATIO + float(profile.reach_delta))
+	var end := start + forward * reach
+	var boss := Vector2(-1, INF)
+	if _terminal:
+		boss = _terminal.first_contact(start, end) if advanced_rank == 0 else _threadbeam_boss_contact(start, end, forward, profile.aim_cos)
 	var nearest := boss.y
 	var part := int(boss.x)
 	var target: WaveDirector.LiveEnemy
 	for enemy in _waves.live_enemies:
 		if not _waves.can_damage(enemy):
+			continue
+		if advanced_rank != 0 and not ThreadbeamProfile.aimed_at(start, forward, enemy.position, profile.aim_cos):
 			continue
 		var fraction := 0.0 if start.distance_squared_to(enemy.position) <= enemy.radius ** 2 else Geometry2D.segment_intersects_circle(start, end, enemy.position, enemy.radius)
 		if fraction >= 0 and fraction < nearest:
@@ -925,7 +944,10 @@ func _advance_beam(delta: float, muzzle: Transform2D, bounds: Rect2) -> void:
 		if fraction >= 0 and fraction < nearest:
 			nearest = fraction
 			first_mine = mine
-	if first_mine != null or target != _beam_enemy or part != _beam_part or nearest == INF:
+	var terminal_target := _terminal if part >= 0 else null
+	var crossover := advanced_rank != _beam_profile_rank
+	var changed_terminal := advanced_rank != 0 and terminal_target != _beam_terminal
+	if first_mine != null or target != _beam_enemy or part != _beam_part or nearest == INF or crossover or changed_terminal:
 		_reset_beam()
 	_fittings.get_node("Primary/Cue").show()
 	_beam_visible = true
@@ -938,8 +960,20 @@ func _advance_beam(delta: float, muzzle: Transform2D, bounds: Rect2) -> void:
 		return
 	_beam_enemy = target
 	_beam_part = part
-	_beam_time = minf(BEAM_RAMP_SECONDS, _beam_time + delta)
-	_beam_damage += delta * run.primary_tier * lerpf(4.0, 14.0, _beam_time / BEAM_RAMP_SECONDS)
+	_beam_terminal = terminal_target
+	_beam_profile_rank = advanced_rank
+	if advanced_rank == 0:
+		# Retain the Legacy ramp and accumulation order exactly at ranks 1–3.
+		_beam_time = minf(BEAM_RAMP_SECONDS, _beam_time + delta)
+		_beam_damage += delta * clampi(run.primary_tier, 1, 3) * lerpf(4.0, 14.0, _beam_time / BEAM_RAMP_SECONDS)
+	else:
+		_beam_ramp_seconds = profile.ramp
+		var already_ramped := _beam_time >= _beam_ramp_seconds - 0.000001
+		_beam_time = minf(_beam_ramp_seconds, _beam_time + delta)
+		var rate := lerpf(4.0, 14.0, _beam_time / _beam_ramp_seconds) * ThreadbeamProfile.BASE_RANK
+		if already_ramped:
+			rate = ThreadbeamProfile.MAX_BASE_RATE * float(profile.hold_bonus)
+		_beam_damage += delta * rate
 	var damage := floori(_beam_damage)
 	if damage > 0:
 		_beam_damage -= damage
@@ -947,6 +981,22 @@ func _advance_beam(delta: float, muzzle: Transform2D, bounds: Rect2) -> void:
 			_range.resolve_contact(target, -1, damage, true, false)
 		else:
 			_range.resolve_contact(_terminal, part, damage, true, false)
+
+
+func _threadbeam_boss_contact(start: Vector2, end: Vector2, forward: Vector2, aim_cos: float) -> Vector2:
+	var nearest := INF
+	var target := -1
+	for part in _terminal.hp.size():
+		if not _terminal.exposed(part):
+			continue
+		var center := _terminal.target_center(part)
+		if not ThreadbeamProfile.aimed_at(start, forward, center, aim_cos):
+			continue
+		var fraction := Geometry2D.segment_intersects_circle(start, end, center, _terminal.target_radius(part))
+		if fraction >= 0.0 and fraction < nearest:
+			nearest = fraction
+			target = part
+	return Vector2(target, nearest)
 
 
 func _intercept(origin: Vector2, forward: Vector2) -> void:
@@ -1462,6 +1512,8 @@ func _show_loadout() -> void:
 	]
 	if _cannon.deep_profile_enabled:
 		_loadout_label.text += "\n" + _cannon.DeepProfiles.feature_label(_cannon.module_id,run.primary_tier)
+	elif _threadbeam_profile_enabled and run.primary_tier > 3:
+		_loadout_label.text += "\n" + String(ThreadbeamProfile.rank(run.primary_tier).get("label", "Precision comparison"))
 	if _floor_pilot_enabled() or _finale_earning_enabled():
 		_loadout_label.text += "\n" + (_finale.notice if _finale_earning_enabled() and not _finale.notice.is_empty() else "Protected tier %d" % run.protected_floor)
 	_recovery_label.visible = not run.pending_unlocks.is_empty()
@@ -1823,7 +1875,7 @@ func _draw() -> void:
 		_threats.draw(self, _waves.live_enemies, run.elapsed_time, field_rect.end.y, field_rect.position.x, field_rect.end.x, visual)
 		_draw_ambush_markers()
 	if _beam_visible:
-		var ramp := _beam_time / BEAM_RAMP_SECONDS
+		var ramp := _beam_time / _beam_ramp_seconds
 		draw_line(_beam_start, _beam_end, Color("79c8ff"), 1.5 + ramp * 3, true)
 		draw_circle(_beam_end, 2 + ramp * 4, Color("d6ffff"))
 	if run.elapsed_time < _intercept_until:
