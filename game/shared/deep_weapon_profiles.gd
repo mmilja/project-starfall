@@ -4,6 +4,7 @@ extends RefCounted
 ## live firing paths. Ranks 4–10 are valid only in the internal pilot.
 const Flare := preload("res://shared/flare_rank_profile.gd")
 const Warden := preload("res://shared/warden_rank_profile.gd")
+const Crossline := preload("res://shared/crossline_rank_profile.gd")
 const RELEASE_REARM := 0.18
 const MAX_TIER := 10
 const PULSE_INTERVALS := {4: .115, 5: .115, 6: .139, 7: .139, 8: .139, 9: .139, 10: .139}
@@ -17,27 +18,33 @@ static func interval(module: String, tier: int) -> float:
 		return Flare.INTERVALS[tier]
 	if module == Warden.MODULE:
 		return Warden.INTERVALS[tier]
+	if module == Crossline.MODULE:
+		return Crossline.INTERVALS[tier]
 	return PULSE_INTERVALS[tier] if module == "pulse_cannon" else SPREADER_INTERVALS[tier]
 
 
 static func needs_physical_release(module: String) -> bool:
-	return module in [Flare.MODULE, Warden.MODULE]
+	return module in [Flare.MODULE, Warden.MODULE, Crossline.MODULE]
 
 
 static func release_rearm(module: String) -> float:
 	if module == Warden.MODULE:
 		return Warden.REENTRY_SECONDS
+	if module == Crossline.MODULE:
+		return Crossline.REENTRY_SECONDS
 	return Flare.REENTRY_SECONDS if module == Flare.MODULE else RELEASE_REARM
 
 static func shot(offset: float, angle: float, delay: float, speed: float, distance: float, split := -1.0, split_degrees := 0.0, pierce := 0) -> Dictionary:
 	return {"offset":offset,"angle":deg_to_rad(angle),"delay":delay,"speed":speed,"range":distance,"payload":1,"split":split,"split_angle":deg_to_rad(split_degrees),"pierce":pierce}
 
-static func volley(module: String, tier: int, index: int, returning: bool) -> Array[Dictionary]:
+static func volley(module: String, tier: int, index: int, returning: bool, side := -1) -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
 	if module == Flare.MODULE:
 		return Flare.volley(tier, index, returning)
 	if module == Warden.MODULE:
 		return Warden.volley(tier, index, returning)
+	if module == Crossline.MODULE:
+		return Crossline.volley(tier, index, returning, side)
 	if tier < 4 or tier > MAX_TIER or not supported(module):
 		return result
 	if module == "pulse_cannon":
@@ -91,5 +98,7 @@ static func feature_label(module: String, tier: int) -> String:
 		return Flare.LABELS.get(tier, "Standard pattern")
 	if module == Warden.MODULE:
 		return Warden.LABELS.get(tier, "Standard pattern")
+	if module == Crossline.MODULE:
+		return Crossline.LABELS.get(tier, "Standard pattern")
 	var names := ["Grouped cadence","Center tail","Compressed volley","Fast center lead","Periodic pierce","Re-entry pair","Full-field tail"] if module == "pulse_cannon" else ["Forking outer fan","Staggered outer pair","Tighter inner fan","Slow outer coverage","Periodic flank pair","Re-entry fan","Wide / dense alternation"]
 	return names[clampi(tier,4,10)-4]

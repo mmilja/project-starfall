@@ -31,6 +31,7 @@ var deep_profile_enabled := false
 # own explicit fixture opt-in in addition to the snapshot stream flag.
 var flare_profile_enabled := false
 var warden_profile_enabled := false
+var crossline_profile_enabled := false
 var _profile_index := 0
 var _profile_tier := 0
 var _profile_pending: Array[Dictionary] = []
@@ -113,7 +114,8 @@ func _uses_profile_stream() -> bool:
 	return deep_profile_enabled and (
 		DeepProfiles.supported(module_id)
 		or (module_id == DeepProfiles.Flare.MODULE and flare_profile_enabled)
-		or (module_id == DeepProfiles.Warden.MODULE and warden_profile_enabled))
+		or (module_id == DeepProfiles.Warden.MODULE and warden_profile_enabled)
+		or (module_id == DeepProfiles.Crossline.MODULE and crossline_profile_enabled))
 
 
 func advance(delta: float, muzzle: Transform2D, bounds: Rect2, hit_test := Callable(), tier := 1, profile_hit_test := Callable()) -> void:
@@ -167,7 +169,7 @@ func _update_profile_fire(delta: float, muzzle: Transform2D, tier: int) -> void:
 	if _cooldown <= 0.0:
 		_profile_index += 1
 		_profile_has_fired = true
-		for event in DeepProfiles.volley(module_id,tier,_profile_index,_profile_reentry_armed):
+		for event in DeepProfiles.volley(module_id,tier,_profile_index,_profile_reentry_armed,next_side):
 			if event.delay <= 0.0:
 				_emit_profile_shot(event,muzzle,tier)
 				emitted = true
@@ -190,6 +192,10 @@ func _emit_profile_shot(event: Dictionary, muzzle: Transform2D, tier: int) -> vo
 	pulse.profile_pierces = event.pierce
 	pulse.launch_tier = tier
 	pulses.append(pulse)
+	# The fitting listens to fired, after emission: it must indicate the
+	# next actual projectile side, not a pending/rejected input or old lane.
+	if module_id == DeepProfiles.Crossline.MODULE:
+		next_side *= -1
 
 
 func _update_fire_input(delta: float, muzzle: Transform2D, tier: int) -> void:
@@ -208,7 +214,7 @@ func _update_fire_input(delta: float, muzzle: Transform2D, tier: int) -> void:
 				var direction := -muzzle.y.normalized()
 				if module_id == "crossline_cannon":
 					origin = muzzle * Vector2(next_side * 6, 0)
-					direction = direction.rotated(next_side * deg_to_rad(6.0 + 3.0 * tier))
+					direction = direction.rotated(next_side * deg_to_rad(6.0 + 3.0 * clampi(tier, 1, 3)))
 					next_side *= -1
 				if spread:
 					direction = direction.rotated(deg_to_rad(lane * 12.0))
