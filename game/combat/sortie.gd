@@ -612,6 +612,8 @@ var _terminal: Terminal
 var _cannon := PulseCannon.new()
 var _last_rail: Resource
 var _module_audio: AudioStreamPlayer
+const CoreSfx := preload("res://rc/core_sfx.gd")
+var _core_sfx: CoreSfx
 var _scenery_base := {}
 const SectorBackdrop := preload("res://rc/sector_backdrop.gd")
 var _core_backdrop: SectorBackdrop
@@ -679,6 +681,12 @@ func _ready() -> void:
 	_module_audio.bus = &"Effects"
 	_module_audio.volume_db = -8
 	add_child(_module_audio)
+	if private_core_ui():
+		_core_sfx=CoreSfx.new()
+		_core_sfx.name="CoreFeedbackAudio"
+		add_child(_core_sfx)
+		_module_audio.volume_db=-22
+		$Launch.volume_db=-19
 	_ship.add_child(_contact_indicator)
 	_contact_indicator.z_index = 5
 	_contact_indicator.hide()
@@ -781,9 +789,11 @@ func _ready() -> void:
 		if _manifest_recovery != null:
 			_manifest_recovery.actor(wave, source, &"exit",_position))
 	_waves.authored_enemy_hit.connect(func(wave: int, source: StringName, serial: int) -> void:
+		if _core_sfx!=null:_core_sfx.play(&"enemy_hit",run.elapsed_time)
 		if _manifest_tactics != null:
 			_manifest_tactics.enemy_hit(wave, source, serial))
 	_range.equipment_collected.connect(func(_id:StringName,label:String):
+		if _core_sfx!=null:_core_sfx.play(&"capsule",run.elapsed_time)
 		%PickupFact.text="Recovered "+label+" · bank on victory"
 		_pickup_until=run.elapsed_time+1.25
 		%PickupFact.show())
@@ -971,6 +981,7 @@ func _restart_attempt(reproduced: Dictionary) -> void:
 	if is_instance_valid(_core_compare_button):
 		_core_compare_button.hide()
 	_module_audio.stop()
+	if _core_sfx!=null:_core_sfx.reset()
 	_cell_was_ready = true
 	_openings.clear()
 	_objective_serial = -1
@@ -1402,6 +1413,8 @@ func _physics_process(delta: float) -> void:
 		add_child(_terminal)
 		_terminal.set_physics_process(false)
 		_terminal.core_threat_sources = private_core_ui()
+		if _core_sfx!=null:
+			_terminal.actual_part_damage.connect(func(_part:int,_destroyed:bool):_core_sfx.play(&"enemy_hit",run.elapsed_time))
 		_terminal.apply_ui_scale(get_node("/root/LocalProfile").profile.settings.get("UI scale", 100))
 		_terminal.salvage_confirmed.connect(_show_victory)
 		if _manifest_tactics != null and _terminal is ColonyTactics.Sentinel:
@@ -1600,7 +1613,8 @@ func _advance_beam(delta: float, muzzle: Transform2D, bounds: Rect2) -> void:
 		_reset_beam()
 		return
 	if not _beam_visible:
-		_play_module_cue(preload("res://art/remix/beam.wav"))
+		if _core_sfx!=null:_core_sfx.play(&"beam",run.elapsed_time)
+		else:_play_module_cue(preload("res://art/remix/beam.wav"))
 	var expert:=_expert_threadbeam_enabled and _threadbeam_profile_enabled and _cannon.module_id==ExpertThreadbeam.MODULE and ExpertThreadbeam.supported(run.primary_tier)
 	if run.primary_tier>ThreadbeamProfile.MAX_TIER and not expert:
 		_reset_beam()
@@ -2016,6 +2030,7 @@ func _victory_title() -> String:
 
 
 func _primary_fired() -> void:
+	if _core_sfx!=null:_core_sfx.play(&"primary",run.elapsed_time)
 	if _cannon.module_id == "crossline_cannon":
 		_fittings.set_crossline_side(_cannon.next_side)
 	else:
@@ -2552,6 +2567,8 @@ func _core_contact_feedback(event: Dictionary) -> void:
 		_core_tier_hits += int(event.after < event.before)
 		if event.fatal:
 			_core_end_cause = String(event.cause)
+	if _core_sfx!=null:
+		_core_sfx.play(&"shield" if event.absorbed else (&"fatal" if event.fatal else &"rank_loss"),run.elapsed_time)
 	_contact_kind = &"Absorbed" if event.absorbed else &"Core contact"
 	_contact_until = run.elapsed_time + 0.9
 	%ContactFact.text = "%s · %s" % [event.cause, "Shield spent" if event.absorbed else
@@ -2577,6 +2594,8 @@ func _shield_contact_feedback(kind: StringName, at: Vector2) -> void:
 
 
 func _pickup_feedback(kind: int, before: Dictionary, after: Dictionary) -> void:
+	if _core_sfx!=null and (after.primary>before.primary or after.shield>before.shield or after.missiles>before.missiles or (kind==RunState.Pickup.SCORE and after.score>before.score)):
+		_core_sfx.play(&"pickup",run.elapsed_time)
 	match kind:
 		RunState.Pickup.WEAPON:
 			if _core_bindings != null:
