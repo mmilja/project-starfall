@@ -35,11 +35,11 @@ static func replay(store:Node,fit:Dictionary,root_id:="")->RefCounted:
 
 
 static func from_saved_normal(store:Node,fit:Dictionary)->RefCounted:
-	if not preload("res://rc/private_scope.gd").campaign_store(store) or not Mode.live_candidate_completed(store.profile):return null
+	if not preload("res://rc/private_scope.gd").campaign_store(store) or not Mode.private_live_candidate_completed(store):return null
 	return _from_witness(store,Frozen.deep_freeze(store.profile[Mode.KEY].internal_completion),fit,"")
 
 static func open_saved_campaign(scene:Node,store:Node,opener:Button)->bool:
-	if not preload("res://rc/private_scope.gd").campaign_store(store) or not Mode.live_candidate_completed(store.profile):return false
+	if not preload("res://rc/private_scope.gd").campaign_store(store) or not Mode.private_live_candidate_completed(store):return false
 	var holder:=new();holder._store=store
 	holder._briefing(scene,Fit.current_draft(store),func(fit:Dictionary):
 		var journey:=from_saved_normal(store,fit)

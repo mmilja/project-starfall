@@ -178,7 +178,7 @@ func _private_rc_title(store: Node) -> void:
 					CoreCampaign.open_briefing(get_tree(), store, route, session), "Replay" + route.to_pascal_case())
 			button.disabled = not available
 		var mode_records := preload("res://profile/core_mode_records.gd")
-		var qualified: bool = mode_records.live_candidate_completed(store.profile)
+		var qualified: bool = mode_records.private_live_candidate_completed(store)
 		_private_text("Expert and Bullet Hell", 22, RCConsole.TEXT)
 		_private_text("Unlocked by your complete Normal campaign." if qualified else "Locked until a full Normal campaign clear.", 16, RCConsole.MUTED)
 		var expert:=_private_action("Start Expert campaign", "Six expanded sectors, higher temporary ranks and new bosses.", func():

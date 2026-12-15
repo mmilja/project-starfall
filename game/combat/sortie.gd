@@ -474,6 +474,8 @@ var _core_campaign_first_clear := false
 var _core_compare_button: Button
 var _private_lab_boss_only := false
 var _private_rc2_recipe := ""
+var _rc2_integrated_recovery:=false
+var _rc2_boss_practice:=false
 var _private_rc2_manifest: Dictionary = {}
 const RC2Dynamic:=preload("res://combat/pressure/rc2_dynamic_library.gd")
 
@@ -490,6 +492,9 @@ func configure_core_campaign_sortie(store: Node, target: String, opportunities: 
 		if field_rect != CombatField.CLASSIC or encounter != store.catalog.sectors[sector_id].encounter or not _launch_snapshot.is_empty() or not _trial_snapshot.is_empty() or not session.bind_sortie(store, sector_id, self, fit):
 			return false
 		_normal_campaign = session
+		if session.is_rc2_candidate():
+			_private_rc2_recipe=RC2Dynamic.NormalRecipes.get(sector_id,"")
+			_rc2_integrated_recovery=true
 		_orbital_qualification = session.is_live_qualification() and sector_id == CoreFit.ROUTE
 		_colony_qualification = session.is_live_qualification() and sector_id == CoreFit.COLONY
 		_crimson_qualification = session.is_live_qualification() and sector_id == CoreFit.CRIMSON
@@ -543,6 +548,9 @@ func configure_expert_stage_control(store:Node,session:ExpertStage,fit:Dictionar
 	if _core_record_probe_store!=store or session==null or not session.is_expanded_stage() or sector_id!=session.stage_route() or field_rect!=CombatField.CLASSIC or encounter!=session.stage_source() or not _launch_snapshot.is_empty() or not _trial_snapshot.is_empty() or not CoreFit.verify(store,sector_id,fit,true) or scene_file_path!=CoreFit.SCENES[fit.gear.secondary] or not has_method("_specialization_module") or call("_specialization_module")!=fit.gear.secondary:return false
 	if not session.bind_control(store,self,fit):return false
 	_expert_foundation=session
+	if session.is_rc2_candidate():
+		_private_rc2_recipe=session.rc2_recipe()
+		_rc2_integrated_recovery=true
 	core_control_hud_fixture=true
 	_core_campaign_handoff=true
 	internal_route_label=session.stage_label()
@@ -1278,15 +1286,23 @@ func _restart_attempt(reproduced: Dictionary) -> void:
 			return
 		encounter = _armada_manifest.encounter
 	if not _private_rc2_recipe.is_empty():
-		if not is_private_lab() or (_normal_campaign==null and _expert_foundation==null) or _private_lab_boss_only:
-			_wave_label.text="Dynamic candidate requires nonbanking private Lab"
+		if (_normal_campaign==null and _expert_foundation==null) or _private_lab_boss_only:
+			_wave_label.text="Dynamic candidate requires private source authority"
 			set_physics_process(false);_ship.set_physics_process(false);return
 		var candidate:=RC2Dynamic.compile(sector_id,"%016x"%_attempt_seed.enemy,_private_rc2_recipe)
-		if not _waves.install_private_rc2(candidate,_manifest_safe_boundary,_core_record_probe_store):
+		var authority:RefCounted=_normal_campaign if _normal_campaign!=null else _expert_foundation
+		if not _waves.install_private_rc2(candidate,_manifest_safe_boundary,_core_record_probe_store,authority,self):
 			_wave_label.text="Dynamic candidate unavailable: "+String(candidate.get("reason","source mismatch"))
 			set_physics_process(false);_ship.set_physics_process(false);return
 		_private_rc2_manifest=candidate
 		encounter=candidate.encounter
+		if _rc2_integrated_recovery:
+			var recovery:=preload("res://combat/pressure/rc2_integrated_recovery.gd").from_source(candidate,_adaptive_pickup,_manifest_recovery,_attempt_seed.loot) as ManifestRecovery
+			if recovery==null:
+				_wave_label.text="Integrated recovery source unavailable"
+				set_physics_process(false);_ship.set_physics_process(false);return
+			_adaptive_pickup=null
+			_manifest_recovery=recovery
 	_range.suppress_authored_weapon_pickups = adaptive or expanded_expert or varied or _crimson_qualification or _hive_qualification or _horizon_qualification or _armada_qualification
 	# Private RC2 placement v2: isolated real campaign or no-bank Lab,
 	# never historical C04/C23/qualification fixtures or public Legacy.
@@ -1430,7 +1446,7 @@ func _physics_process(delta: float) -> void:
 		add_child(_terminal)
 		_terminal.set_physics_process(false)
 		_terminal.core_threat_sources = private_core_ui()
-		_terminal.rc2_redesign = not _private_rc2_manifest.is_empty() and (_private_rc2_recipe in ["r18_orbital","r19_colony","r20_crimson","r21_hive","r22_horizon","r23_armada"] or _private_rc2_recipe.begins_with("r30_bullet"))
+		_terminal.rc2_redesign = _rc2_boss_practice or (not _private_rc2_manifest.is_empty() and (_private_rc2_recipe in ["r18_orbital","r19_colony","r20_crimson","r21_hive","r22_horizon","r23_armada"] or _private_rc2_recipe.begins_with("r30_bullet")))
 		_terminal.capture_rc2_pose()
 		if _core_sfx!=null:
 			_terminal.actual_part_damage.connect(func(_part:int,_destroyed:bool):_core_sfx.play(&"enemy_hit",run.elapsed_time))
@@ -2441,7 +2457,7 @@ func _manifest_safe_boundary() -> bool:
 
 
 func _rc2_source_wave(index:int)->int:
-	return index if _private_rc2_manifest.is_empty() else int(_private_rc2_manifest.wave_map.get(index,-1))
+	return index if _private_rc2_manifest.is_empty() or _rc2_integrated_recovery else int(_private_rc2_manifest.wave_map.get(index,-1))
 
 func private_rc2_manifest()->Dictionary:
 	return _private_rc2_manifest

@@ -33,3 +33,12 @@ static func lab_store(store: Node) -> bool:
 
 static func campaign_store(store: Node) -> bool:
 	return valid() and is_instance_valid(store) and not store.is_inside_tree() and bool(store.get_meta("starfall_private_rc", false)) and not bool(store.get_meta("starfall_lab", false)) and store.save_path == campaign_path()
+
+# Explicit integrated private launcher, separate from historical RC1/R08 stores.
+static func integrated_store(store:Node)->bool:
+	return campaign_store(store) and bool(store.get_meta("starfall_rc2_integrated",false))
+
+# A temporary failed atomic save must not revoke the already admitted
+# in-process source witness. Initial launch still requires exact path.
+static func integrated_identity(store:Node)->bool:
+	return valid() and is_instance_valid(store) and not store.is_inside_tree() and bool(store.get_meta("starfall_private_rc",false)) and bool(store.get_meta("starfall_rc2_integrated",false)) and not bool(store.get_meta("starfall_lab",false)) and store.save_path.begins_with("user://c16-probe/")

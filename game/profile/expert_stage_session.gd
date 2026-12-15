@@ -18,7 +18,7 @@ static func start_orbital(store:Node,normal:Normal,fit:Dictionary,diagnostic_roo
 static func start_saved_normal(store:Node,fit:Dictionary)->RefCounted:
 	var scope:=preload("res://rc/private_scope.gd")
 	var records:=preload("res://profile/core_mode_records.gd")
-	if not scope.campaign_store(store) or not records.live_candidate_completed(store.profile) or not Fit.verify(store,Fit.ROUTE,fit,true) or not DIAGNOSTICS.has(fit.gear.primary):return null
+	if not scope.campaign_store(store) or not records.private_live_candidate_completed(store) or not Fit.verify(store,Fit.ROUTE,fit,true) or not DIAGNOSTICS.has(fit.gear.primary):return null
 	var witness:Dictionary=store.profile[records.KEY].internal_completion
 	if not records.valid_live_witness(store.profile,witness):return null
 	var frozen:=witness.duplicate(true)
@@ -52,6 +52,24 @@ func stage_receipt()->Dictionary:return _snapshot
 func stage_terminal_path()->String:return StageLibrary.Terminal.resource_path
 func stage_compile(seed:String)->Dictionary:return StageLibrary.compile(seed)
 func stage_verify(manifest:Dictionary)->bool:return StageLibrary.verify(manifest)
+
+
+func rc2_recipe()->String:return "r30_expert"
+
+func is_rc2_candidate()->bool:
+	return preload("res://rc/private_scope.gd").integrated_store(_store) and _normal_witness.get("qualification")==Normal.RC2_RECORD_CLASS and _origin.get("kind") in ["campaign","standalone","qualified"]
+
+func authorizes_rc2(candidate:Dictionary,scene:Node)->bool:
+	return preload("res://rc/private_scope.gd").integrated_identity(_store) and _normal_witness.get("qualification")==Normal.RC2_RECORD_CLASS and _origin.get("kind") in ["campaign","standalone","qualified"] and _active and not _attempt.is_empty() and is_instance_valid(scene) and scene.get_instance_id()==_issued_scene and scene._expert_foundation==self and candidate.get("route")==stage_route() and candidate.get("recipe")==rc2_recipe() and candidate.get("seed")=="%016x"%_attempt.seed.enemy
+
+func actual_stage_ledger(scene:Node,manifest:Dictionary)->bool:
+	var budget=scene._waves.budget
+	if budget==null or not budget.ended or budget.failed or manifest.get("seed")!="%016x"%_attempt.seed.enemy or not stage_verify(manifest):return false
+	if _normal_witness.get("qualification")==Normal.RC2_RECORD_CLASS:
+		var candidate:Dictionary=scene.private_rc2_manifest()
+		var lib:=preload("res://combat/pressure/rc2_dynamic_library.gd")
+		return authorizes_rc2(candidate,scene) and lib.verify(candidate) and candidate.base.receipts==manifest.receipts and budget.resolved_q==candidate.total_q and budget._receipts==candidate.receipts and scene._waves.wave_index==candidate.encounter.waves.size() and scene.encounter==candidate.encounter and scene._waves._encounter==candidate.encounter
+	return budget.resolved_q==manifest.get("total_q") and scene._waves.wave_index==manifest.encounter.waves.size()
 
 
 func stage_install(scene:Node,manifest:Dictionary)->bool:
@@ -99,7 +117,7 @@ func diagnostic_completed(scene:Node,terminal:Terminal,context:Dictionary)->bool
 	if terminal.scene_file_path!=stage_terminal_path() or scene.run.primary_tier_cap!=PROSPECTIVE_CAP or scene.run.passive_shield_cap!=3 or scene._cannon.module_id!=_armed_module:return false
 	var budget=scene._waves.budget
 	var manifest:Dictionary=scene.expert_stage_manifest()
-	if budget==null or not budget.ended or budget.failed or budget.resolved_q!=manifest.get("total_q") or scene._waves.wave_index!=manifest.encounter.waves.size() or manifest.get("seed")!="%016x"%_attempt.seed.enemy or not stage_verify(manifest):return false
+	if not actual_stage_ledger(scene,manifest):return false
 	var outcome:=CoreOutcome.capture(terminal,context,{})
 	if outcome.is_empty() or not terminal.has_method("proof"):return false
 	var proof:Dictionary=terminal.proof()
