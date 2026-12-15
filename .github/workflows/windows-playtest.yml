@@ -500,6 +500,16 @@ jobs:
           $log | Write-Output
           if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^R20 Crimson actual rows=12 high=4 min_high=[0-9.]+ pre=[0-9.]+\.\.[0-9.]+ quiet=[0-9.]+ intermediate=.* failures=0$')) { throw "R20 Crimson duration or marked source failed" }
 
+      - name: Verify R21 actual Hive duration and coordinated formation pressure on Windows
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'r21-hive-redesign'
+          $pilot = (Resolve-Path tools/r21_hive_redesign_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot res://rc/private_core_entry.tscn 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^R21 Hive actual rows=8 high=4 min_high=[0-9.]+ quiet=[0-9.]+ failures=0$')) { throw "R21 Hive duration or formation failed" }
+
       - name: Verify N02 measured Dead Colony pacing on Windows
         shell: pwsh
         run: |

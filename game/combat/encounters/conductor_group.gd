@@ -9,3 +9,6 @@ extends Resource
 
 ## Opt-in living escorts that disengage after this coordinator is defeated.
 @export var withdraw_on_coordinator_loss: Array[StringName] = []
+
+## Explicit new finite moving group contract; old groups remain unchanged.
+@export var finite_exit_withdrawal := false

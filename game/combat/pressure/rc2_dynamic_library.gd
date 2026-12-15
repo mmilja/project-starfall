@@ -19,8 +19,8 @@ const Field:=preload("res://combat/combat_field.gd")
 const Enemy:=preload("res://combat/encounters/enemy_definition.gd")
 const Threat:=preload("res://combat/enemy_threats.gd")
 const VARIANTS:=["base","light_shape","light_health","fast_path","light","heavy_shape","heavy_health","slow_path","heavy"]
-const TEMPLATES:=["patrol_pair","pincer_dive","relay_choice","relay_tight","side_pressure","gantry_rail","nebula_reentry","nebula_cross"]
-const ROLES:=[&"rook",&"needle",&"relay",&"wraith"]
+const TEMPLATES:=["patrol_pair","pincer_dive","relay_choice","relay_tight","side_pressure","gantry_rail","nebula_reentry","nebula_cross","hive_assembly","hive_cross"]
+const ROLES:=[&"rook",&"needle",&"relay",&"wraith",&"signal",&"escort"]
 const MOTION_SPEED:=400.0
 
 static func _bad(reason:String)->Dictionary:return {"ok":false,"reason":reason}
@@ -58,7 +58,7 @@ static func _actor(enc:CombatEncounter,wave:WaveDefinition,prefix:String,role:St
 	var spec:=variant_spec(variant)
 	if spec.is_empty() or role not in ROLES:return null
 	var original:EnemyDefinition
-	for definition in Orbital.Source.enemies:
+	for definition in (Hive.Source.enemies if role in [&"signal",&"escort"] else Orbital.Source.enemies):
 		if definition.id==role:original=definition;break
 	if original==null:return null
 	var def:=original.duplicate(false) as EnemyDefinition
@@ -100,6 +100,18 @@ static func _ambush_rook(enc:CombatEncounter,wave:WaveDefinition,prefix:String,a
 	wave.ambushes.append(mark)
 	return actor
 
+static func _hive_group(enc:CombatEncounter,wave:WaveDefinition,id:String,variant:String,right:bool,cross:bool)->void:
+	var leader:=_actor(enc,wave,id+"_leader",&"signal",variant,PackedVector2Array([Vector2(360,-45),Vector2(360,270),Vector2(360,330),Vector2(360,330),Vector2(360,-45)]),7.8,.9,0,right)
+	var points:=PackedVector2Array([Vector2(-45,230),Vector2(180,300),Vector2(220,350),Vector2(220,350),Vector2(-45,230)])
+	var left:=_actor(enc,wave,id+"_left",&"escort","base",points,7.2,0.0,0,right)
+	var second:=_actor(enc,wave,id+"_right",&"escort","base",points,7.2,.3,0,not right)
+	var group:=ConductorGroup.new()
+	group.coordinator=leader.id;group.escorts=[left.id,second.id];group.withdraw_on_coordinator_loss=[left.id,second.id]
+	group.first_cue=1.8;group.lead=.8;group.rest=4.8 if cross else 1.4;group.finite_exit_withdrawal=true
+	wave.groups=[group]
+	if cross:_wraith_cross(enc,wave,id+"_sweep",3.9,right)
+	else:_rook(enc,wave,id+"_relief","base",4.4,right,true)
+
 ## New templates own only finite named, no-reward entrants. No copied
 ## carrier, no free budget, no minimum_survival_seconds, no hidden actor.
 static func add_packet(enc:CombatEncounter,id:String,template:String,variant:String,right:bool)->WaveDefinition:
@@ -107,6 +119,9 @@ static func add_packet(enc:CombatEncounter,id:String,template:String,variant:Str
 	if enc.waves.any(func(w):return w.id==id):return null
 	var wave:=WaveDefinition.new();wave.id=StringName(id)
 	var clear:=WaveClear.new();clear.id=StringName(id+"_clear");enc.clear_conditions.append(clear);wave.clear_id=clear.id
+	if template in ["hive_assembly","hive_cross"]:
+		_hive_group(enc,wave,id,variant,right,template=="hive_cross")
+		return wave
 	if _rook(enc,wave,id+"_lead",variant,0.0,right)==null:return null
 	match template:
 		"patrol_pair":
@@ -156,7 +171,7 @@ static func _sweep(spawn:SpawnEvent,route:FlightRoute,enemy:EnemyDefinition)->Di
 ## real projectile travel through the field; no synthetic safe bands.
 static func legality(wave:WaveDefinition,catalog:Catalog)->Dictionary:
 	var hazards:Array[Dictionary]=[];var meaningful:Array[Vector2i]=[];var duration:=0
-	var group_count:=0
+	var group_count:=wave.groups.size()
 	var safe_x:=360.0
 	var ambushes:={}
 	for a in wave.ambushes:ambushes[a.spawn_id]=a
@@ -201,10 +216,41 @@ static func legality(wave:WaveDefinition,catalog:Catalog)->Dictionary:
 				if sweep.is_empty():return _bad("Missing actual Wraith crossing")
 				hazards.append(sweep)
 				safe_x=610.0 if route.points[0].x<360 else 110.0
+			Enemy.Behavior.TARGET:
+				if not wave.groups.any(func(g):return g.coordinator==spawn.id or spawn.id in g.escorts):return _bad("Passive unpriced free target")
 			Enemy.Behavior.RELAY:
 				group_count+=1
 				if spawn.protected_spawn_ids.size()!=1:return _bad("Missing priced group target")
 			_:return _bad("No verified role envelope")
+	for group in wave.groups:
+		var members:={}
+		for spawn in wave.spawns:members[spawn.id]=spawn
+		if not group.finite_exit_withdrawal or not members.has(group.coordinator):return _bad("Unverified finite conductor")
+		var leader:SpawnEvent=members[group.coordinator]
+		var leader_route:FlightRoute=catalog.routes[leader.route_id]
+		var end_at:=leader.at_seconds+leader_route.travel_seconds
+		var cue:=group.first_cue;var count:=0
+		while cue<end_at:
+			for id in group.escorts:
+				var escort:SpawnEvent=members.get(id)
+				if escort==null:return _bad("Missing conductor escort")
+				var route:FlightRoute=catalog.routes[escort.route_id]
+				var def:EnemyDefinition=catalog.enemies[escort.enemy_id]
+				var fire:=cue+group.lead
+				if fire<end_at and fire<escort.at_seconds+route.travel_seconds and cue>=escort.at_seconds:
+					var f:=roundi(fire*60);var c:=roundi(cue*60)
+					var muzzle:=route.position_at(fire-escort.at_seconds)+Vector2(0,def.radius)
+					if route.position_at(cue-escort.at_seconds).y<0:return _bad("Conductor warning hidden")
+					var low:=INF;var high:=-INF
+					for i in range(c,f+1):
+						var point:=route.position_at(float(i)/60-escort.at_seconds)
+						low=minf(low,point.x);high=maxf(high,point.x)
+					var e:=f+ceili(maxf(0.0,960-muzzle.y)/440.0*60)+1
+					hazards.append({"id":StringName("%s:group%d"%[id,count]),"kind":&"projectile","span":Vector2i(f,e),"band":Vector2(low-5,high+5),"cue":c,"independent":true,"closure":false})
+					meaningful.append(Vector2i(c,e));duration=maxi(duration,e);count+=1
+				cue+=group.lead
+			cue+=group.rest
+		if count<2:return _bad("Conductor lacks two real ordered opportunities")
 	for i in wave.rails.size():
 		var rail:=wave.rails[i]
 		var f:=roundi(rail.active_at()*60);var e:=roundi(rail.ends_at()*60);var cue:=roundi(rail.warning_at*60)
@@ -231,6 +277,12 @@ static func new_price(wave:WaveDefinition,catalog:Catalog)->Dictionary:
 				if actor.id!=mark.spawn_id:continue
 				var route:FlightRoute=catalog.routes[actor.route_id]
 				row.spans=[Reference.seconds(actor.at_seconds,actor.at_seconds+route.travel_seconds+mark.reveal_start)]
+	# TARGET role itself owns no contact channel. A real linked escort fires
+	# one bolt versus a Rook's pair; reserve ceil(3q/2) for that actual
+	# firing role on its existing actor row, without a duplicate channel.
+	for group in wave.groups:
+		for row in facts.rows:
+			if row.id in group.escorts:row.q+=ceili(float(Reference.QUARTERS[Enemy.Behavior.ROOK])*.5)
 	return Price.price(facts.rows,facts.links)
 
 ## Source-defined recipe registry. R17's explicit test expansion is not the
@@ -297,6 +349,23 @@ static func recipe_for(route:String,recipe:String)->Array[Dictionary]:
 				result.append(item)
 		if recipe=="r20_crimson":result.append({"before":5,"id":"r20_final_cross","template":"nebula_cross","variant":"heavy"})
 		return result
+	if route=="the_hive" and recipe=="r21_hive":
+		var standard:=["base","light_shape","heavy_shape"]
+		var patterns:=[
+			["hive_assembly","hive_cross","pincer_dive","hive_assembly"],
+			["hive_cross","relay_tight","hive_assembly","hive_cross"],
+			["hive_assembly","hive_cross","side_pressure","hive_assembly"],
+			["hive_cross","hive_assembly","relay_tight","hive_cross","hive_assembly"],
+			["hive_assembly","hive_cross","patrol_pair","hive_assembly","hive_cross"]
+		]
+		var result:Array[Dictionary]=[]
+		for i in patterns.size():
+			for j in patterns[i].size():
+				var item:={"before":i+1,"id":"r21_%d_%d"%[i+1,j+1],"template":patterns[i][j]}
+				if i>=3 and j==4:item.variant="heavy"
+				else:item.variants=standard
+				result.append(item)
+		return result
 	return []
 
 ## Each randomized slot's alternatives have the same proven source debit.
@@ -335,7 +404,7 @@ static func compile(route:String,seed:String,recipe:String)->Dictionary:
 	for i in base.encounter.waves.size():
 		var arrivals:=specs.filter(func(spec):return int(spec.before)==i)
 		# Independent deterministic order within the same source boundary.
-		if recipe in ["r18_orbital","r19_colony"] or recipe.begins_with("r20_crimson"):
+		if recipe in ["r18_orbital","r19_colony"] or recipe.begins_with("r20_crimson") or recipe=="r21_hive":
 			arrivals.sort_custom(func(a,b):return ("starfall:rc2:order:"+seed+":"+String(a.id)).sha256_text()<("starfall:rc2:order:"+seed+":"+String(b.id)).sha256_text())
 		for spec in arrivals:
 			var right:=("starfall:rc2:packet:v1:"+seed+":"+String(spec.id)).sha256_text().left(1).hex_to_int()%2==1
