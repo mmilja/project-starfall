@@ -306,6 +306,11 @@ func draw(canvas: Node2D, visual: Dictionary = {}) -> void:
 	for enemy in _director.live_enemies:
 		if enemy.visibility > 0.0:
 			_draw_enemy(canvas, enemy, visual)
+			if visual.get("Core threat sources",false) and _director.field_shield_active(enemy):
+				var ink:=Color.WHITE if visual.get("High contrast",false) else Color("addfff")
+				var edge:=maxf(enemy.radius,enemy.definition.sprite_size*.5)+5.0
+				canvas.draw_arc(enemy.position,edge,0,TAU,32,ink,3,true)
+				canvas.draw_string(ThemeDB.fallback_font,enemy.position+Vector2(-55,-edge-6),"SHIELD %.1fs"%maxf(0.0,enemy.started_at+enemy.spawn.field_shield_seconds-_director._time),HORIZONTAL_ALIGNMENT_CENTER,110,14,ink)
 			if enemy.withdrawing():
 				var direction := enemy.withdraw_from.direction_to(enemy.withdraw_to)
 				var tip := enemy.position + direction * (enemy.radius + 22)

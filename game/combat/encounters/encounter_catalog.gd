@@ -135,6 +135,14 @@ func _validate_wave(wave: Wave) -> void:
 			errors.append("Wave '%s' needs sequential curve warnings with positive lead." % wave.id)
 		if not event.emitter.is_empty() and not spawns.has(event.emitter):
 			errors.append("Wave '%s' references an unknown curve emitter." % wave.id)
+		if event.physical_origin:
+			var owner:=spawns.get(event.emitter) as Spawn
+			var route:=routes.get(owner.route_id) as Route if owner!=null else null
+			var def:=enemies.get(owner.enemy_id) as Enemy if owner!=null else null
+			if owner==null or route==null or def==null or def.behavior!=Enemy.Behavior.TARGET or not route.exits_on_completion or owner.field_shield_seconds<=0.0 or owner.at_seconds+owner.field_shield_seconds>=event.warning_at+event.lead or event.warning_at<owner.at_seconds or event.warning_at+event.lead>=owner.at_seconds+route.travel_seconds:
+				errors.append("Physical emitter needs a finite visible target with interrupt window.")
+			elif route.position_at(event.warning_at-owner.at_seconds).distance_to(route.position_at(event.warning_at+event.lead-owner.at_seconds))>0.001:
+				errors.append("Physical emitter must hold its actual origin through commitment.")
 		last_launch = event.warning_at + event.lead
 	var marked := {}
 	for event in wave.ambushes:
@@ -155,6 +163,8 @@ func _validate_wave(wave: Wave) -> void:
 			errors.append("Spawn '%s' references unknown reward '%s'." % [spawn.id, spawn.reward_id])
 		var enemy := enemies.get(spawn.enemy_id) as Enemy
 		if enemy != null:
+			if not is_finite(spawn.field_shield_seconds) or spawn.field_shield_seconds<0 or (spawn.field_shield_seconds>0 and (enemy.behavior!=Enemy.Behavior.TARGET or not spawn.reward_id.is_empty() or not wave.curves.any(func(event):return event.physical_origin and event.emitter==spawn.id))):
+				errors.append("Invalid temporary field shield for %s." % spawn.id)
 			if spawn.starting_damage < 0 or spawn.starting_damage >= enemy.health:
 				errors.append("Invalid starting damage for %s." % spawn.id)
 			_validate_behavior(spawn, enemy.behavior, spawns)
