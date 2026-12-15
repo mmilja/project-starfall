@@ -1378,6 +1378,7 @@ func _physics_process(delta: float) -> void:
 		_terminal.run = run
 		add_child(_terminal)
 		_terminal.set_physics_process(false)
+		_terminal.core_threat_sources = private_core_ui()
 		_terminal.apply_ui_scale(get_node("/root/LocalProfile").profile.settings.get("UI scale", 100))
 		_terminal.salvage_confirmed.connect(_show_victory)
 		if _manifest_tactics != null and _terminal is ColonyTactics.Sentinel:
@@ -2837,6 +2838,9 @@ func _core_result_summary() -> String:
 
 func _draw() -> void:
 	var visual: Dictionary = get_node("/root/LocalProfile").profile.settings
+	if private_core_ui():
+		visual = visual.duplicate()
+		visual["Core threat sources"] = true
 	if run.is_alive() and not _defeat_menu.visible:
 		for anchor in _anchors:
 			anchor.draw(self, run.elapsed_time, visual)
@@ -2870,10 +2874,15 @@ func _draw() -> void:
 		var rail := _waves.current_rail()
 		if rail != null:
 			rail.draw(self, field_rect.end.y, _waves.rail_active(rail), visual)
-			if sector_id in [SectorCatalog.HORIZON.id, SectorCatalog.HORIZON_REMIX.id]:
+			if sector_id in [SectorCatalog.HORIZON.id, SectorCatalog.HORIZON_REMIX.id] and not visual.get("Core threat sources", false):
 				draw_texture(preload("res://art/event_horizon/gap.svg"), Vector2(rail.escape_x - 30, 794))
 	if _waves != null and run.is_alive() and _waves.warning_curve != null:
-		_waves.warning_curve.draw_warning(self, visual)
+		var cue := _waves.warning_curve
+		if visual.get("Core threat sources", false) and not cue.visual_source_owner.is_empty():
+			var source := _waves._member(cue.visual_source_owner, run.elapsed_time)
+			if source != null:
+				draw_dashed_line(source.position, cue.position_at(0.0), Color.WHITE if visual.get("High contrast", false) else Color("ffe3a0"), 2, 8)
+		cue.draw_warning(self, visual)
 	if run.is_alive() and fixture_hazards and run.elapsed_time >= _next_burst_at - WARNING_SECONDS:
 		var width: float = 2.0 * (BOLT_X_OFFSETS.back() + BOLT_RADIUS)
 		var lane := Rect2(BURST_ORIGIN.x - width * 0.5, BURST_ORIGIN.y,
@@ -2930,6 +2939,8 @@ func _draw() -> void:
 	for shot in _reflected:
 		draw_line(shot.position - shot.direction * 11.0, shot.position, REFLECT_COLOR, 4.0, true)
 	for bolt in _bolts:
+		if bolt.curve != null and visual.get("Core threat sources", false) and bolt.age <= 0.18:
+			bolt.curve.draw_source(self, visual, true)
 		if bolt.shieldable:
 			draw_circle(bolt.position, bolt.radius, BOLT_COLOR, true, -1.0, true)
 		else:

@@ -48,7 +48,9 @@ func advance_pattern(delta: float) -> void:
 
 func _draw() -> void:
 	if preview != null:
-		preview.draw_warning(self)
+		if core_threat_sources and hp[1] > 0:
+			draw_dashed_line(target_center(1), preview.position_at(0), Color.WHITE if threat_visual().get("High contrast", false) else Color("ffe3a0"), 2, 8)
+		preview.draw_warning(self, threat_visual() if core_threat_sources else {})
 	var core := target_center(0)
 	draw_line(core, target_center(1), Color("#716281"), 12)
 	draw_circle(core, 31, Color("#39304b"))

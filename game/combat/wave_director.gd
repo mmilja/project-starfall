@@ -511,6 +511,7 @@ func _step_curves() -> void:
 				func(enemy: LiveEnemy) -> bool: return enemy.spawn.id == event.emitter)
 		if enabled and warning_curve == null:
 			warning_curve = GravityCurve.new(event.mirrored)
+			warning_curve.visual_source_owner = event.emitter
 		if not enabled:
 			warning_curve = null
 		if not _due(_wave_started_at + event.warning_at + event.lead):

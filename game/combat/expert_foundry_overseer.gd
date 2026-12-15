@@ -126,7 +126,7 @@ func seconds_until_vent()->float:
 
 
 func _draw()->void:
-	var visual:Dictionary=get_node("/root/LocalProfile").profile.settings if is_inside_tree() else {}
+	var visual:Dictionary=threat_visual()
 	if phase in [Phase.WARNING,Phase.COMMITTED,Phase.HEAT_WARNING,Phase.HEAT_PULSE]:
 		_rail.draw(self,field_rect.end.y,active_pressure_rail()!=null,visual)
 	draw_colored_polygon(PackedVector2Array([Vector2(145,250),Vector2(575,250),Vector2(590,350),Vector2(535,415),Vector2(185,415),Vector2(130,350)]),Color("735143"))
