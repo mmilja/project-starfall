@@ -947,6 +947,8 @@ func _menu(focus_settings := false) -> void:
 			_button("Back to practice briefing", _go.bind("res://ui/c14_practice_briefing.tscn"))
 		elif sortie.is_core_cohesive_pilot():
 			_button("Back to Core briefing", _go.bind(COHESIVE_BRIEFING))
+		elif preload("res://rc/private_scope.gd").valid() and sortie.private_core_ui():
+			_button("Return to Campaign", _go.bind(context.TITLE))
 		else:
 			_button("Leave sortie for sector select", _go.bind(context.SELECTOR))
 			_button("Leave sortie for title", _go.bind("res://ui/title.tscn"))

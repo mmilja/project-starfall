@@ -724,6 +724,10 @@ func _ready() -> void:
 	_waves.curve_launched.connect(_launch_curve)
 	_range = WeaponRange.new(run, _waves)
 	%RouteName.text = internal_route_label if fixture_results and not internal_route_label.is_empty() else get_node("/root/LocalProfile").catalog.sectors[sector_id].display_name
+	if private_core_ui():
+		var entry = get_node("/root/LocalProfile").catalog.sectors.get(sector_id,{})
+		%RouteName.text = "Flight practice" if is_core_practice() else entry.get("display_name", "Core sortie")
+		if _expert_foundation != null: %RouteName.text = ("Bullet Hell · " if _expert_foundation.origin().get("mode") == "bullet_hell" else "Expert · ") + %RouteName.text
 	%WideField.visible = field_rect == CombatField.WIDE
 	if not _waves.validation_errors.is_empty():
 		for error in _waves.validation_errors:
@@ -1500,6 +1504,9 @@ func _physics_process(delta: float) -> void:
 		%ContactFact.hide()
 	if run.elapsed_time >= _pickup_until:
 		%PickupFact.hide()
+	if private_core_ui():
+		%PickupFact.visible = not %ContactFact.visible and run.elapsed_time < _pickup_until
+		%ClearFact.visible = %ClearFact.visible and not %ContactFact.visible and not %PickupFact.visible
 	if is_core_practice():
 		get_node("PracticeCoach").observe_step()
 	queue_redraw()
@@ -1901,7 +1908,17 @@ func _finish_core_campaign_handoff() -> void:
 	%NextSector.visible = can_continue
 	if can_continue:
 		%NextSector.text = ("Continue to " if _core_campaign_first_clear else "Open briefing: ") + _core_record_probe_store.catalog.sectors[next].display_name
-	_core_compare_button.visible = _victory_saved and not snapshot.is_empty() and not snapshot.rewards.is_empty()
+	_core_compare_button.visible = _victory_saved and not snapshot.is_empty() and not snapshot.rewards.is_empty() and not private_core_ui()
+	if private_core_ui():
+		%ResultTitle.text = "Campaign complete" if _armada_qualification and _victory_saved and _normal_campaign.origin().kind == "campaign" else "Sector cleared"
+		%ResultTitle.add_theme_color_override("font_color", Color("9be7e2"))
+		_final_score.text = private_result_summary() + ("\nProgress saved" if _victory_saved else "\nSave pending · Retry Save")
+		if not snapshot.is_empty():
+			for id: String in snapshot.rewards:
+				_final_score.text += "\n%s · %s" % [id.capitalize(), "already owned" if id in _core_campaign_owned else ("recovered" if _victory_saved else "pending")]
+		%DefeatReturnButton.text = "Return to Campaign"
+		%SectorSelect.hide()
+		_retry_button.text = "Retry · new variation"
 	if can_continue and _core_campaign_first_clear:
 		%NextSector.grab_focus()
 	else:
@@ -2341,9 +2358,20 @@ func _manifest_safe_boundary() -> bool:
 	return _bolts.is_empty()
 
 
+func private_core_ui() -> bool:
+	return preload("res://rc/private_scope.gd").valid() and (core_control_hud_fixture or _normal_campaign != null or _expert_foundation != null or is_core_practice())
+
+
 func _show_wave(index: int, total: int) -> void:
 	if not fixture_hazards and _waves.budget == null:
 		_bolts.assign(_bolts.filter(func(bolt: HostileBolt) -> bool: return bolt.linked_at >= 0.0))
+	if private_core_ui():
+		if _waves.terminal_scene() != null:
+			$Warning.play()
+			_wave_label.text = "Boss approaching"
+		elif index < total: _wave_label.text = "Wave %d / %d" % [index + 1, total]
+		else: _wave_label.text = "Sector cleared"
+		return
 	if _waves.terminal_scene() != null:
 		$Warning.play()
 		_wave_label.text = "Wave %d / %d   Warning: %s inbound" % [index + 1, total, String(encounter.waves[index].id).trim_prefix("p%02d_" % index).capitalize()]
@@ -2391,6 +2419,14 @@ func _show_loadout() -> void:
 		_fittings.set_crossline_side(_cannon.next_side)
 	if _core_bindings != null:
 		_core_peak = maxi(_core_peak, run.primary_tier)
+		if private_core_ui():
+			_lives_label.hide()
+			_loadout_label.text = "Tier %d/%d  ·  Secondary %d/%d\nShield %d/%d  %s%s" % [run.primary_tier, run.primary_tier_cap, run.missile_charges, run.missile_capacity, run.passive_shields, run.passive_shield_cap, "●".repeat(run.passive_shields), "○".repeat(run.passive_shield_cap-run.passive_shields)]
+			if run.primary_tier == 1 and run.passive_shields == 0 and run.is_alive():
+				_loadout_label.text += "\nCritical · next hit ends sortie"
+			_recovery_label.visible = not run.pending_unlocks.is_empty()
+			_recovery_label.text = "Recovery pending: %d" % run.pending_unlocks.size()
+			return
 		var shield := "Shield %d / %d" % [run.passive_shields, run.passive_shield_cap]
 		if run.passive_shield_cap > 0:
 			shield += "  " + "●".repeat(run.passive_shields) + "○".repeat(run.passive_shield_cap - run.passive_shields)
@@ -2558,6 +2594,23 @@ func apply_ui_scale() -> void:
 	for control in readout.get_children():
 		if control is Label:
 			control.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	if private_core_ui():
+		readout.size.x = field_rect.size.x - maxf(180, 122 * percent / 100.0)
+		readout.add_theme_constant_override("separation", 3)
+		if recovery.get_parent() != readout: recovery.reparent(readout)
+		recovery.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+		var content := get_node_or_null("%FinalScore").get_parent() as VBoxContainer
+		var scroll := panel.get_node_or_null("PrivateResultScroll") as ScrollContainer
+		if scroll == null:
+			scroll = ScrollContainer.new()
+			scroll.name = "PrivateResultScroll"
+			scroll.follow_focus = true
+			scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+			panel.add_child(scroll)
+			content.reparent(scroll)
+			content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		scroll.custom_minimum_size = Vector2(0, minf(700, 360 * percent / 100.0))
+		preload("res://rc/console_theme.gd").apply(panel, percent)
 	if is_instance_valid(_terminal):
 		_terminal.apply_ui_scale(percent)
 
@@ -2721,14 +2774,27 @@ func _show_results() -> void:
 	_ship.set_physics_process(false)
 	_ship.set_process_input(false)
 	_final_score.text = _core_result_summary() if _core_bindings != null else "Score %d" % run.score
+	if private_core_ui():
+		_final_score.text = private_result_summary()
+		if not run.is_alive():
+			%ResultTitle.text = "Sortie lost"
+			%ResultTitle.add_theme_color_override("font_color", Color("ffb3aa"))
+			%DefeatReturnButton.text = "Return to Campaign"
+			_retry_button.text = "Retry · new variation"
 	if field_rect == CombatField.WIDE:
 		_final_score.text += "\nPlayfield: Wide"
 	var catalog = get_node("/root/LocalProfile").catalog
 	if catalog.is_remix(sector_id):
 		_final_score.text = catalog.sectors[sector_id].display_name + "\n" + _final_score.text
-	%SectorSelect.show()
+	%SectorSelect.visible = not private_core_ui()
 	_defeat_menu.show()
 	_retry_button.grab_focus()
+
+
+func private_result_summary() -> String:
+	var summary := "Time %.1fs · Tier %d at end (peak %d)\nUnshielded contacts %d · Shields spent %d" % [run.elapsed_time, run.primary_tier, _core_peak, run.core_unshielded_contacts, _core_absorbed]
+	if not _core_end_cause.is_empty(): summary += "\nShip lost: " + _core_end_cause
+	return summary
 
 
 func _core_result_summary() -> String:

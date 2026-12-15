@@ -95,6 +95,10 @@ func on_stage_result(scene:Node,valid:bool)->void:
 		scene.get_node("%NextSector").text="Continue to Expert %s briefing"%_store.catalog.sectors[route].display_name
 		scene.get_node("%NextSector").show();scene.get_node("%NextSector").grab_focus()
 		scene._final_score.text="Actual stage complete · same campaign origin · No bank until final stage"
+		if scene.private_core_ui():
+			scene.get_node("%ResultTitle").text = "Expert sector cleared"
+			scene.get_node("%ResultTitle").add_theme_color_override("font_color", Color("9be7e2"))
+			scene._final_score.text = scene.private_result_summary() + "\nContinue the campaign to save the full run."
 		return
 	var current:=_stage.stage_receipt()
 	if current.is_empty() or not _stage.diagnostic_completed(scene,scene._terminal,scene._core_record_probe_context):return
@@ -114,6 +118,12 @@ func retry_save(scene:Node)->void:
 	scene.get_node("%DefeatReturnButton").visible=scene._victory_saved
 	scene.get_node("%SectorSelect").visible=scene._victory_saved
 	scene._final_score.text="Private %s · Exact record banked"%origin().kind if scene._victory_saved else "Exact result pending · Retry Save only"
+	if scene.private_core_ui():
+		scene.get_node("%ResultTitle").text = "Expert complete"
+		scene.get_node("%ResultTitle").add_theme_color_override("font_color", Color("9be7e2"))
+		scene._final_score.text = scene.private_result_summary() + ("\nProgress saved" if scene._victory_saved else "\nSave pending · Retry Save")
+		scene.get_node("%SectorSelect").hide()
+		scene.get_node("%DefeatReturnButton").text = "Return to Campaign"
 	if scene._victory_saved:_offer_standalone(scene)
 	else:scene.get_node("%SaveRetry").grab_focus()
 

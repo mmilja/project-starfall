@@ -229,6 +229,41 @@ func _verify(title: Node) -> void:
 	if sortie == null or sortie._normal_campaign == null or not sortie._normal_campaign._hardening_pacing or sortie.run.primary_tier != 3 or sortie.run.primary_tier_cap != 10 or sortie.run.passive_shields != 0 or sortie.run.passive_shield_cap != 3 or sortie.field_name() != "Classic":
 		_fail("Actual first sortie rules mismatch")
 		return
+	var State := preload("res://combat/run_state.gd")
+	var before_run: Dictionary = _store.profile.duplicate(true)
+	sortie.set_physics_process(false)
+	sortie._ship.set_physics_process(false)
+	var ship_at: Vector2 = sortie._ship.position
+	sortie._range.add_adaptive_offer(&"r05_verify_weapon",ship_at,0)
+	sortie._range._add_pickup(State.Pickup.SHIELD,ship_at)
+	sortie._range.advance_pickups(0.01,sortie.field_rect,ship_at,ship_at)
+	if sortie.run.primary_tier != 4 or sortie.run.passive_shields != 1 or not ("Tier 4/10" in sortie._loadout_label.text) or not ("Shield 1/3" in sortie._loadout_label.text) or sortie._lives_label.visible:
+		_fail("Private HUD physical pickup fact mismatch")
+		return
+	for serial in range(1,6):
+		sortie.run.advance(3.0)
+		sortie.run.queue_core_contact(State.ContactSource.BOLT,serial,StringName("r05:%d"%serial),&"Test contact")
+		sortie.run.settle_core_contacts()
+		if serial == 1 and (sortie.run.passive_shields != 0 or sortie.run.primary_tier != 4):
+			_fail("Private HUD shield absorb mismatch")
+			return
+		if serial == 2 and (sortie.run.primary_tier != 3 or not ("Tier 3/10" in sortie._loadout_label.text)):
+			_fail("Private HUD tier loss fact mismatch")
+			return
+		if serial == 4 and not ("Critical" in sortie._loadout_label.text):
+			_fail("Private HUD critical warning missing")
+			return
+	if sortie.run.is_alive() or not sortie._defeat_menu.visible or not ("Ship lost" in sortie._final_score.text) or _store.profile != before_run:
+		_fail("Private defeat HUD or unbanked progress mismatch")
+		return
+	live.profile.settings["UI scale"] = 175
+	sortie.apply_ui_scale()
+	var scroll := sortie.get_node("Overlay/Hud/DefeatMenu/Center/Panel/PrivateResultScroll") as ScrollContainer
+	if not scroll.follow_focus or sortie._lives_label.visible:
+		_fail("Private results scale/recovery scroll mismatch")
+		return
+	live.profile.settings = initial
+	print("R05 actual collected pickups, shield absorb, tier loss, fatal and compact HUD passed")
 	if not sortie.leave_normal_campaign():
 		_fail("Private return failed")
 		return

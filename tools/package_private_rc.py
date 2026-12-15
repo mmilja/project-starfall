@@ -19,6 +19,7 @@ PAGE_MARKER = 'R02 console pages and scale/focus 100-175 passed'
 FIT_MARKER = 'R03 actual fitting preview six primaries and all secondary/utility art plus preserved draft passed'
 SETTINGS_MARKER = 'R04 settings four pages, private rebind, audio persistence, scale focus passed'
 DISPLAY_MARKER = 'R04 native display preview and revert passed'
+HUD_MARKER = 'R05 actual collected pickups, shield absorb, tier loss, fatal and compact HUD passed'
 SENTINEL = b'ordinary-profile-do-not-change'
 
 
@@ -58,11 +59,12 @@ def verify_entry(command, profile_root, log, cwd, editor, verify_mode, headless=
     result = run([*command, *(['--headless'] if headless else []), '--log-file', log, *(['--', '--verify-private-rc'] if verify_mode else [])], cwd=cwd, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
     report = log.read_text(encoding='utf-8', errors='replace') if log.exists() else result.stdout
     if verify_mode:
-        assert MARKER in report and PAGE_MARKER in report and FIT_MARKER in report and SETTINGS_MARKER in report, report[-4000:]
+        assert MARKER in report and PAGE_MARKER in report and FIT_MARKER in report and SETTINGS_MARKER in report and HUD_MARKER in report, report[-4000:]
         if not headless:
             assert DISPLAY_MARKER in report, report[-4000:]
             print(DISPLAY_MARKER)
         print(SETTINGS_MARKER)
+        print(HUD_MARKER)
         print(PAGE_MARKER)
         print(FIT_MARKER)
         if 'SCRIPT ERROR:' in report:
