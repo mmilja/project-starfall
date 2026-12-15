@@ -19,7 +19,7 @@ const Field:=preload("res://combat/combat_field.gd")
 const Enemy:=preload("res://combat/encounters/enemy_definition.gd")
 const Threat:=preload("res://combat/enemy_threats.gd")
 const VARIANTS:=["base","light_shape","light_health","fast_path","light","heavy_shape","heavy_health","slow_path","heavy"]
-const TEMPLATES:=["patrol_pair","pincer_dive","relay_choice","relay_tight","side_pressure"]
+const TEMPLATES:=["patrol_pair","pincer_dive","relay_choice","relay_tight","side_pressure","gantry_rail"]
 const ROLES:=[&"rook",&"needle",&"relay",&"wraith"]
 const MOTION_SPEED:=400.0
 
@@ -105,9 +105,15 @@ static func add_packet(enc:CombatEncounter,id:String,template:String,variant:Str
 		"pincer_dive":
 			_needle(enc,wave,id+"_needle","light",1.15,right)
 			_rook(enc,wave,id+"_relief","base",4.2,right,true)
-		"side_pressure":
+		"side_pressure","gantry_rail":
 			_wraith_cross(enc,wave,id+"_sweep",1.3,right)
 			_rook(enc,wave,id+"_relief","base",4.1,right,true)
+			if template=="gantry_rail":
+				var rail:=preload("res://combat/encounters/rail_pulse.gd").new()
+				rail.left=290.0 if right else 0.0;rail.right=720.0 if right else 430.0
+				rail.warning_at=.8;rail.warning_seconds=1.5;rail.active_seconds=.65
+				rail.escape_x=110.0 if right else 610.0
+				wave.rails=[rail]
 		"relay_choice","relay_tight":
 			var relay:=_actor(enc,wave,id+"_relay",&"relay","base",PackedVector2Array([Vector2(300,-45),Vector2(300,238),Vector2(300,238),Vector2(300,-45)]),4.8,0.75,0.0,right)
 			relay.protected_spawn_ids=[StringName(id+"_lead")]
@@ -176,6 +182,13 @@ static func legality(wave:WaveDefinition,catalog:Catalog)->Dictionary:
 				group_count+=1
 				if spawn.protected_spawn_ids.size()!=1:return _bad("Missing priced group target")
 			_:return _bad("No verified role envelope")
+	for i in wave.rails.size():
+		var rail:=wave.rails[i]
+		var f:=roundi(rail.active_at()*60);var e:=roundi(rail.ends_at()*60);var cue:=roundi(rail.warning_at*60)
+		hazards.append({"id":StringName("rail:%d"%i),"kind":&"rail","span":Vector2i(f,e),"band":Vector2(rail.left,rail.right),"cue":cue,"independent":true,"closure":true})
+		meaningful.append(Vector2i(cue,e));duration=maxi(duration,e)
+		if rail.escape_x>=rail.left-20.0 and rail.escape_x<=rail.right+20.0:return _bad("Rail safe gap is physically blocked")
+		safe_x=rail.escape_x
 	var witnesses:Array[Dictionary]=[]
 	for ingress in [72.0,648.0]:
 		var move_ticks:=ceili(absf(safe_x-ingress)/MOTION_SPEED*60.0)
@@ -209,6 +222,23 @@ static func recipe_for(route:String,recipe:String)->Array[Dictionary]:
 			{"before":7,"id":"r18_protected_flank","template":"relay_tight","variant":"heavy"},
 			{"before":8,"id":"r18_patrol_relief","template":"patrol_pair","variant":"heavy"},
 			{"before":9,"id":"r18_last_sweep","template":"side_pressure","variant":"heavy"}
+		]
+	if route=="dead_colony" and recipe=="r19_colony":
+		var standard:=["base","light_shape","light_health","heavy_shape"]
+		var quick:=["fast_path","light"]
+		return [
+			{"before":1,"id":"r19_approach_rail","template":"gantry_rail","variants":standard},
+			{"before":1,"id":"r19_approach_patrol","template":"patrol_pair","variants":quick},
+			{"before":2,"id":"r19_salvage_rail","template":"gantry_rail","variants":standard},
+			{"before":2,"id":"r19_salvage_dive","template":"pincer_dive","variants":standard},
+			{"before":2,"id":"r19_salvage_link","template":"relay_tight","variants":standard},
+			{"before":3,"id":"r19_conveyor_rail","template":"gantry_rail","variants":quick},
+			{"before":3,"id":"r19_conveyor_flank","template":"side_pressure","variants":standard},
+			{"before":4,"id":"r19_loading_rail","template":"gantry_rail","variant":"heavy"},
+			{"before":5,"id":"r19_gantry_rail","template":"gantry_rail","variants":standard},
+			{"before":5,"id":"r19_gantry_dive","template":"pincer_dive","variant":"heavy"},
+			{"before":6,"id":"r19_furnace_rail","template":"gantry_rail","variant":"heavy"},
+			{"before":6,"id":"r19_furnace_flank","template":"side_pressure","variant":"heavy"}
 		]
 	return []
 
@@ -249,7 +279,7 @@ static func compile(route:String,seed:String,recipe:String)->Dictionary:
 	for i in base.encounter.waves.size():
 		var arrivals:=specs.filter(func(spec):return int(spec.before)==i)
 		# Independent deterministic order within the same source boundary.
-		if recipe=="r18_orbital":
+		if recipe in ["r18_orbital","r19_colony"]:
 			arrivals.sort_custom(func(a,b):return ("starfall:rc2:order:"+seed+":"+String(a.id)).sha256_text()<("starfall:rc2:order:"+seed+":"+String(b.id)).sha256_text())
 		for spec in arrivals:
 			var right:=("starfall:rc2:packet:v1:"+seed+":"+String(spec.id)).sha256_text().left(1).hex_to_int()%2==1
@@ -279,6 +309,43 @@ static func compile(route:String,seed:String,recipe:String)->Dictionary:
 					copy.spawns[j]=changed;found=true
 			if not found:return _bad("Missing actual Rook-Lane diver")
 			tuned[copy.id]={"actor":"center_diver","from":7.0,"to":6.5}
+		if recipe=="r19_colony" and String(original.id).begins_with("p02_broken_conveyor"):
+			copy=original.duplicate(false) as WaveDefinition;copy.spawns=original.spawns.duplicate();copy.rails=original.rails.duplicate()
+			if copy.rails.size()!=2 or not is_equal_approx(copy.rails[1].warning_at,16.0):return _bad("Exact second conveyor rail clock mismatch")
+			var rail:=copy.rails[1].duplicate(false) as WaveDefinition.Rail;rail.warning_at=14.0;copy.rails[1]=rail
+			var found:=0
+			for j in copy.spawns.size():
+				var actor:=copy.spawns[j]
+				if actor.id in [&"p02_right_needle",&"p02_last_needle"]:
+					var last:=actor.id==&"p02_last_needle"
+					if not is_equal_approx(actor.at_seconds,25.0 if last else 12.0):return _bad("Exact conveyor needle clock mismatch")
+					var changed:=actor.duplicate(false) as SpawnEvent;changed.at_seconds=20.0 if last else 10.5
+					if (copy.rails[1] if last else copy.rails[0]).ends_at()>changed.at_seconds:return _bad("Conveyor rail must settle before new entry")
+					copy.spawns[j]=changed;found+=1
+			if found!=2:return _bad("Missing conveyor needles")
+			tuned[copy.id]={"actor":"p02_last_needle","from":25.0,"to":20.0,"right_from":12.0,"right_to":10.5,"rail_from":16.0,"rail_to":14.0}
+		if recipe=="r19_colony" and String(original.id).begins_with("p03_loading_bay"):
+			copy=original.duplicate(false) as WaveDefinition;copy.spawns=original.spawns.duplicate()
+			var found:=false
+			for j in copy.spawns.size():
+				var actor:=copy.spawns[j]
+				if actor.id==&"p03_loading_bastion":
+					if not is_equal_approx(actor.at_seconds,8.0):return _bad("Exact loading bay Bastion clock mismatch")
+					var changed:=actor.duplicate(false) as SpawnEvent;changed.at_seconds=6.5;copy.spawns[j]=changed;found=true
+			if not found:return _bad("Missing loading bay Bastion")
+			tuned[copy.id]={"actor":"p03_loading_bastion","from":8.0,"to":6.5}
+		if recipe=="r19_colony" and String(original.id).begins_with("p05_furnace_approach"):
+			if original.rails.size()!=1 or not is_equal_approx(original.rails[0].warning_at,5.5):return _bad("Exact Furnace rail clock mismatch")
+			copy=original.duplicate(false) as WaveDefinition;copy.spawns=original.spawns.duplicate();copy.rails=original.rails.duplicate()
+			var found:=false
+			for j in copy.spawns.size():
+				var actor:=copy.spawns[j]
+				if actor.id==&"p05_furnace_pass":
+					if not is_equal_approx(actor.at_seconds,8.0):return _bad("Exact Furnace pass clock mismatch")
+					var changed:=actor.duplicate(false) as SpawnEvent;changed.at_seconds=6.0;copy.spawns[j]=changed;found=true
+			if not found:return _bad("Missing Furnace pass")
+			var rail:=original.rails[0].duplicate(false) as WaveDefinition.Rail;rail.warning_at=3.5;copy.rails[0]=rail
+			tuned[copy.id]={"actor":"p05_furnace_pass","from":8.0,"to":6.0,"rail_from":5.5,"rail_to":3.5}
 		enc.waves.append(copy)
 	if added.size()!=specs.size():return _bad("Missing recipe insertion")
 	var catalog:=Catalog.new(enc,Field.CLASSIC)

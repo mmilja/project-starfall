@@ -13,7 +13,7 @@ func seeded_shapes(route:String)->Dictionary:
 		Fit.HORIZON:return horizon_roots()
 		_:return armada_roots()
 
-func play_row(scene:Sortie,mouse:bool,rank:int,style:String)->Dictionary:
+func play_row(scene:Sortie,mouse:bool,rank:int,style:String,ceiling_ticks:=MAX_TICKS)->Dictionary:
 	var waves:=scene._waves
 	var ship:=scene._ship
 	var action:=scene.control_action(&"primary_fire")
@@ -44,7 +44,8 @@ func play_row(scene:Sortie,mouse:bool,rank:int,style:String)->Dictionary:
 	var peak_tier:=rank
 	var peak_bolts:=0
 	var seen_boss:=false
-	for tick in MAX_TICKS:
+	var rail_witness:={}
+	for tick in ceiling_ticks:
 		if not scene.run.is_alive() or (scene._terminal!=null and scene._terminal.outcome!=Terminal.Outcome.FIGHTING):break
 		if not gates.has(str(waves.wave_index)):gates[str(waves.wave_index)]=snappedf(scene.run.elapsed_time,.001)
 		var target:=360.0
@@ -106,8 +107,17 @@ func play_row(scene:Sortie,mouse:bool,rank:int,style:String)->Dictionary:
 		if style=="delayed" and tick%120>=80:fire=false
 		if fire:Input.action_press(action)
 		else:Input.action_release(action)
+		var ship_before:=ship.position
 		steer(scene,target,mouse)
 		scene._physics_process(STEP)
+		var active_rail:=waves.current_rail()
+		if active_rail!=null and waves.rail_active(active_rail):
+			var wave:=scene.encounter.waves[waves.wave_index]
+			var key:="%s:%d"%[wave.id,wave.rails.find(active_rail)]
+			if not rail_witness.has(key):rail_witness[key]={"ticks":0,"inside":0,"escape_x":active_rail.escape_x}
+			rail_witness[key].ticks+=1
+			var inside:=maxf(ship_before.x,ship.position.x)+12.0>=active_rail.left and minf(ship_before.x,ship.position.x)-12.0<=active_rail.right
+			rail_witness[key].inside+=int(inside)
 		peak_tier=maxi(peak_tier,scene.run.primary_tier)
 	for key in [action,&"steer_left",&"steer_right"]:Input.action_release(key)
 	waves.authored_enemy_hit.disconnect(hit);waves.authored_enemy_defeated.disconnect(killed);scene.run.core_damage_accepted.disconnect(contact)
@@ -118,7 +128,7 @@ func play_row(scene:Sortie,mouse:bool,rank:int,style:String)->Dictionary:
 	kill_delays.sort()
 	var row:={"route":scene.sector_id,"rank":rank,"mouse":mouse,"style":style,"primary":scene._cannon.module_id,"seed":scene.qualification_attempt().seed.root,"source_q":waves.budget._total_q,"settled_q":waves.budget.resolved_q,"clear":clear,"alive":scene.run.is_alive(),"timeout":scene.run.is_alive() and not clear,
 		"seconds":snappedf(scene.run.elapsed_time,.001),"preboss":snappedf(preboss,.001),"boss_seconds":snappedf(scene.run.elapsed_time-preboss,.001) if seen_boss else -1.0,"quiet":snappedf(longest_quiet*STEP,.001),"quiet_wave":quiet_wave,"occupied":snappedf(occupied*STEP,.001),"open_seconds":snappedf(opening_ticks*STEP,.001),"peak_threats":peak,"peak_bolts":peak_bolts,
-		"hits":accepted[0],"contact_waves":contact_waves,"shields_spent":accepted[1],"end_tier":scene.run.primary_tier,"peak_tier":peak_tier,"kill_count":kill_delays.size(),"median_kill_after_first_damage":snappedf(kill_delays[kill_delays.size()/2],.001) if not kill_delays.is_empty() else -1.0,
+		"hits":accepted[0],"contact_waves":contact_waves,"rail_witness":rail_witness,"shields_spent":accepted[1],"end_tier":scene.run.primary_tier,"peak_tier":peak_tier,"kill_count":kill_delays.size(),"median_kill_after_first_damage":snappedf(kill_delays[kill_delays.size()/2],.001) if not kill_delays.is_empty() else -1.0,
 		"offers":recovery.trace.filter(func(r):return r.get("outcome")==Drop.Outcome.OFFERED).size(),"collected":recovery.trace.filter(func(r):return r.get("removed")==&"collected").size(),"capsules":scene._range.capsule_trace.filter(func(r):return r.get("outcome")=="collected").size(),"gates":gates}
 	check(waves.validation_errors.is_empty() and (not clear or row.source_q==row.settled_q) and not scene._victory_saved,"Actual Lab ledger, no bank")
 	print("R16 row ",JSON.stringify(row))

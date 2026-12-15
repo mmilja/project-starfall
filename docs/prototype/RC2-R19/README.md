@@ -1,0 +1,11 @@
+# R19 — Dead Colony: working gantry pressure and active duration
+
+Private nonbanking `r19_colony` recipe extends the exact hardened source with twelve finite paid packets, including six dedicated independent rail/Wraith/Rook gantry sequences. Each rail uses a real warning, actual column contact and far safe gap; Wraith crossing occupies the same unsafe side during compatible pressure, so the player must reposition while choosing the next ship target. Independent channels and reachable egress are validated from the actual source geometry. Seeded order and equal-price variants preserve the original Broken Conveyor and Relay Gantry gate identities and fixed thresholds. No new required reward carriers; original Rail Capacitor capsule and Coil salvage remain.
+
+Original Broken Conveyor right Needle 12→10.5s, second rail warning16→14s (lead/active unchanged), last Needle25→20s, each arrival after preceding rail settles; actual source debit 42→47q. Loading Bastion8→6.5s after the finite Wraith pass. Furnace's paired rail warning5.5→3.5 and Wraith8→6s, preserving lead/active/relative pairing. Earlier timing removes the observed gaps, not fake survival time. Actual source cost **755q (188.75 BP), X301q, Y483q**, versus original291q and redesigned Orbital656q. All checked seeds match. New recipe is a real rising paid-pressure step, not an arbitrary difficulty multiplier.
+
+All ten actual T1/T3/T5/T8/T10 keyboard/mouse private runs settled the full debit and collected the original carrier capsule. All eleven authored rails per run (five original, six new) had safe swept crossings: 110/110 with no inside ticks. Actual fast high-tier minimum 144.833s and measured quiet maximum 2.867s (baseline 86.43–86.45s and 5.2s, zero contacts). Real side pressure yielded accepted contacts even with informed guides, and lower-tier recovery remains viable in these cases. No changes to boss HP/collision or original equipment source. Actual dynamic candidate is not yet a genuine private campaign authority; revalidate after boss changes and integrated RC2 source switch. Human enjoyment and actual physical machine input still require playtesting.
+
+```
+godot --headless --path game --fixed-fps 60 --script tools/r19_colony_redesign_smoke.gd res://rc/private_core_entry.tscn
+```
