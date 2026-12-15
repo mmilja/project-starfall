@@ -21,7 +21,11 @@ static func fresh() -> Node:
 	return store
 
 static func mount(store: Node, mode: String, route: String, rank: int, draft: Dictionary, boss_only := false, candidate_recipe := "") -> Node:
-	if not candidate_recipe.is_empty() and (mode!="Normal" or boss_only):return null
+	if not candidate_recipe.is_empty():
+		if boss_only:return null
+		if mode=="Expert" and candidate_recipe!="r30_expert":return null
+		if mode=="Bullet Hell" and not candidate_recipe.begins_with("r30_bullet"):return null
+		if mode=="Normal" and candidate_recipe.begins_with("r30_"):return null
 	if not Scope.lab_store(store) or mode not in MODES or route not in Normal.CHAIN or (mode == "Bullet Hell" and route != Fit.ARMADA) or rank < 1 or rank > (15 if mode == "Expert" else 10): return null
 	var info := Fit.inspect(store,route,draft,true)
 	if not info.ok: return null

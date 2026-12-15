@@ -1278,8 +1278,8 @@ func _restart_attempt(reproduced: Dictionary) -> void:
 			return
 		encounter = _armada_manifest.encounter
 	if not _private_rc2_recipe.is_empty():
-		if not is_private_lab() or _normal_campaign==null or _private_lab_boss_only:
-			_wave_label.text="Dynamic candidate requires nonbanking Normal Lab"
+		if not is_private_lab() or (_normal_campaign==null and _expert_foundation==null) or _private_lab_boss_only:
+			_wave_label.text="Dynamic candidate requires nonbanking private Lab"
 			set_physics_process(false);_ship.set_physics_process(false);return
 		var candidate:=RC2Dynamic.compile(sector_id,"%016x"%_attempt_seed.enemy,_private_rc2_recipe)
 		if not _waves.install_private_rc2(candidate,_manifest_safe_boundary,_core_record_probe_store):
@@ -1430,7 +1430,7 @@ func _physics_process(delta: float) -> void:
 		add_child(_terminal)
 		_terminal.set_physics_process(false)
 		_terminal.core_threat_sources = private_core_ui()
-		_terminal.rc2_redesign = not _private_rc2_manifest.is_empty() and _private_rc2_recipe in ["r18_orbital","r19_colony","r20_crimson","r21_hive","r22_horizon","r23_armada"]
+		_terminal.rc2_redesign = not _private_rc2_manifest.is_empty() and (_private_rc2_recipe in ["r18_orbital","r19_colony","r20_crimson","r21_hive","r22_horizon","r23_armada"] or _private_rc2_recipe.begins_with("r30_bullet"))
 		_terminal.capture_rc2_pose()
 		if _core_sfx!=null:
 			_terminal.actual_part_damage.connect(func(_part:int,_destroyed:bool):_core_sfx.play(&"enemy_hit",run.elapsed_time))

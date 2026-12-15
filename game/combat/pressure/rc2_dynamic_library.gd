@@ -11,6 +11,15 @@ const Hive:=preload("res://combat/pressure/hive_trial_library.gd")
 const Horizon:=preload("res://combat/pressure/horizon_trial_library.gd")
 const Armada:=preload("res://combat/pressure/armada_trial_library.gd")
 const ArmadaRemix:=preload("res://combat/encounters/final_armada_remix.tres")
+const ExpertSources:={
+	"orbital_defense":preload("res://combat/pressure/expert_orbital_library.gd"),
+	"dead_colony":preload("res://combat/pressure/expert_colony_library.gd"),
+	"crimson_nebula":preload("res://combat/pressure/expert_crimson_library.gd"),
+	"the_hive":preload("res://combat/pressure/expert_hive_library.gd"),
+	"event_horizon":preload("res://combat/pressure/expert_horizon_library.gd"),
+	"final_armada":preload("res://combat/pressure/expert_armada_library.gd")}
+const BulletSource:=preload("res://combat/pressure/bullet_hell_pressure_library.gd")
+const NormalRecipes:={"orbital_defense":"r18_orbital","dead_colony":"r19_colony","crimson_nebula":"r20_crimson","the_hive":"r21_hive","event_horizon":"r22_horizon","final_armada":"r23_armada"}
 const Reference:=preload("res://combat/pressure/authored_reference.gd")
 const Price:=preload("res://combat/pressure/quarter_pricing.gd")
 const Pacing:=preload("res://combat/pressure/hardening_pacing.gd")
@@ -20,13 +29,19 @@ const Field:=preload("res://combat/combat_field.gd")
 const Enemy:=preload("res://combat/encounters/enemy_definition.gd")
 const Threat:=preload("res://combat/enemy_threats.gd")
 const VARIANTS:=["base","light_shape","light_health","fast_path","light","heavy_shape","heavy_health","slow_path","heavy"]
-const TEMPLATES:=["patrol_pair","pincer_dive","relay_choice","relay_tight","side_pressure","gantry_rail","nebula_reentry","nebula_cross","hive_assembly","hive_cross","lens_escort","lens_cross","fleet_orders","fleet_screen"]
+const TEMPLATES:=["patrol_pair","pincer_dive","relay_choice","relay_tight","side_pressure","gantry_rail","nebula_reentry","nebula_cross","hive_assembly","hive_cross","lens_escort","lens_cross","fleet_orders","fleet_screen","bullet_wings","bullet_curve"]
 const ROLES:=[&"rook",&"needle",&"relay",&"wraith",&"signal",&"escort",&"lens",&"guard",&"courier"]
 const MOTION_SPEED:=400.0
 
 static func _bad(reason:String)->Dictionary:return {"ok":false,"reason":reason}
 
-static func base_for(route:String,seed:String)->Dictionary:
+static func base_for(route:String,seed:String,recipe:="")->Dictionary:
+	if recipe=="r30_expert":
+		if not ExpertSources.has(route):return _bad("Unknown Expert route")
+		return ExpertSources[route].compile(seed)
+	if recipe.begins_with("r30_bullet"):
+		if route!="final_armada":return _bad("Unknown Bullet route")
+		return BulletSource.compile(seed,2)
 	match route:
 		"orbital_defense":return Orbital.compile_paced(seed)
 		"dead_colony":return Colony.compile_paced(seed)
@@ -36,7 +51,9 @@ static func base_for(route:String,seed:String)->Dictionary:
 		"final_armada":return Armada.compile(seed)
 	return _bad("Unknown Normal route")
 
-static func base_valid(route:String,value:Dictionary)->bool:
+static func base_valid(route:String,value:Dictionary,recipe:="")->bool:
+	if recipe=="r30_expert":return ExpertSources.has(route) and ExpertSources[route].verify(value)
+	if recipe.begins_with("r30_bullet"):return route=="final_armada" and value.get("nominal")==2 and BulletSource.verify(value)
 	match route:
 		"orbital_defense":return Orbital.verify(value)
 		"dead_colony":return Colony.verify_live(value)
@@ -140,6 +157,13 @@ static func _fleet_orders(enc:CombatEncounter,wave:WaveDefinition,id:String,vari
 	if screen:_wraith_cross(enc,wave,id+"_relief",1.25,not right)
 	else:_rook(enc,wave,id+"_relief","base",.55,right,true)
 
+static func _bullet_wings(enc:CombatEncounter,wave:WaveDefinition,id:String,right:bool)->void:
+	var left:=PackedVector2Array([Vector2(105,-40),Vector2(105,330),Vector2(105,330),Vector2(140,365),Vector2(-45,260)])
+	var outer:=PackedVector2Array([Vector2(225,-40),Vector2(225,300),Vector2(225,300),Vector2(195,330),Vector2(-45,240)])
+	_actor(enc,wave,id+"_left",&"rook","base",left,5.6,0.0,2.1,right)
+	_actor(enc,wave,id+"_opposed",&"rook","base",left,5.6,.2,2.1,not right)
+	_actor(enc,wave,id+"_inner",&"rook","base",outer,5.6,.5,2.4,right)
+
 ## New templates own only finite named, no-reward entrants. No copied
 ## carrier, no free budget, no minimum_survival_seconds, no hidden actor.
 static func add_packet(enc:CombatEncounter,id:String,template:String,variant:String,right:bool)->WaveDefinition:
@@ -147,6 +171,12 @@ static func add_packet(enc:CombatEncounter,id:String,template:String,variant:Str
 	if enc.waves.any(func(w):return w.id==id):return null
 	var wave:=WaveDefinition.new();wave.id=StringName(id)
 	var clear:=WaveClear.new();clear.id=StringName(id+"_clear");enc.clear_conditions.append(clear);wave.clear_id=clear.id
+	if template=="bullet_wings":
+		_bullet_wings(enc,wave,id,right)
+		return wave
+	if template=="bullet_curve":
+		_lens_pair(enc,wave,id,"base",right,true)
+		return wave
 	if template in ["fleet_orders","fleet_screen"]:
 		_fleet_orders(enc,wave,id,variant,right,template=="fleet_screen")
 		return wave
@@ -364,6 +394,21 @@ static func new_price(wave:WaveDefinition,catalog:Catalog)->Dictionary:
 ## Source-defined recipe registry. R17's explicit test expansion is not the
 ## full sector redesign; later cards add separate finite sector recipes.
 static func recipe_for(route:String,recipe:String)->Array[Dictionary]:
+	if recipe=="r30_expert":
+		if not NormalRecipes.has(route):return []
+		# Existing exact Expert base owns the two added waves/new boss.
+		# Insert the redesigned Normal packet recipe before identical source
+		# boundaries, without changing Expert's original roles or recovery IDs.
+		return recipe_for(route,NormalRecipes[route])
+	if recipe in ["r30_bullet_45","r30_bullet_90","r30_bullet_full"]:
+		if route!="final_armada":return []
+		var result:Array[Dictionary]=[]
+		var n:=2 if recipe=="r30_bullet_45" else (3 if recipe=="r30_bullet_90" else 10)
+		var pattern:=["bullet_wings","bullet_curve","fleet_screen","hive_cross","bullet_wings","gantry_rail","fleet_orders","bullet_curve","bullet_wings","fleet_screen"]
+		for boundary in [1,2,3]:
+			for i in (n-1 if recipe=="r30_bullet_45" and boundary==3 else n):
+				result.append({"before":boundary,"id":"r30_bullet_%d_%d"%[boundary,i+1],"template":pattern[(i+boundary-1)%pattern.size()],"variant":"base"})
+		return result
 	if route=="orbital_defense" and recipe.begins_with("r17_probe:"):
 		var variant:=recipe.trim_prefix("r17_probe:")
 		if variant in VARIANTS:
@@ -502,8 +547,8 @@ static func _pool(template:String,variants:Array)->Dictionary:
 static func compile(route:String,seed:String,recipe:String)->Dictionary:
 	var specs:=recipe_for(route,recipe)
 	if specs.is_empty():return _bad("Unknown finite RC2 recipe")
-	var base:=base_for(route,seed)
-	if not base_valid(route,base):return _bad("Unverified exact baseline")
+	var base:=base_for(route,seed,recipe)
+	if not base_valid(route,base,recipe):return _bad("Unverified exact baseline")
 	var enc:=base.encounter.duplicate(false) as CombatEncounter
 	enc.id=ID;enc.enemies=base.encounter.enemies.duplicate();enc.routes=base.encounter.routes.duplicate();enc.clear_conditions=base.encounter.clear_conditions.duplicate()
 	enc.waves=[]
@@ -511,7 +556,7 @@ static func compile(route:String,seed:String,recipe:String)->Dictionary:
 	for i in base.encounter.waves.size():
 		var arrivals:=specs.filter(func(spec):return int(spec.before)==i)
 		# Independent deterministic order within the same source boundary.
-		if recipe in ["r18_orbital","r19_colony"] or recipe.begins_with("r20_crimson") or recipe in ["r21_hive","r22_horizon","r23_armada"]:
+		if recipe in ["r18_orbital","r19_colony"] or recipe.begins_with("r20_crimson") or recipe in ["r21_hive","r22_horizon","r23_armada","r30_expert"] or recipe.begins_with("r30_bullet"):
 			arrivals.sort_custom(func(a,b):return ("starfall:rc2:order:"+seed+":"+String(a.id)).sha256_text()<("starfall:rc2:order:"+seed+":"+String(b.id)).sha256_text())
 		for spec in arrivals:
 			var right:=("starfall:rc2:packet:v1:"+seed+":"+String(spec.id)).sha256_text().left(1).hex_to_int()%2==1
@@ -643,4 +688,4 @@ static func verify(candidate:Dictionary)->bool:
 	if not expected.ok or candidate.size()!=expected.size():return false
 	for key in expected:
 		if key not in ["encounter","base"] and candidate.get(key)!=expected[key]:return false
-	return base_valid(candidate.route,candidate.base) and Pacing.signature(candidate.base.encounter)==expected.base_signature and Pacing.signature(candidate.encounter)==expected.source_signature
+	return base_valid(candidate.route,candidate.base,candidate.recipe) and Pacing.signature(candidate.base.encounter)==expected.base_signature and Pacing.signature(candidate.encounter)==expected.source_signature

@@ -1999,6 +1999,16 @@ jobs:
           $log | Write-Output
           if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^R29 Bastion actual rows=4 high_min=[0-9.]+ stationary_pairs=1 link_witness=1 failures=0$')) { throw "R29 Bastion actual flank or physical sources failed" }
 
+      - name: Verify R30 actual full Expert and Bullet Hell duration and danger on Windows
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'r30-modes-redesign'
+          $pilot = (Resolve-Path tools/r30_mode_redesign_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot res://rc/private_core_entry.tscn 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^R30 actual Expert rows=12 min=[0-9.]+ expected=6 Bullet rows=2 min=[0-9.]+ reckless_hits=[0-9]+ failures=0$')) { throw "R30 Expert/Bullet actual sustained candidate failed" }
+
   windows-private-package:
     runs-on: windows-2022
     timeout-minutes: 30
