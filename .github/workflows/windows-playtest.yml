@@ -5,6 +5,7 @@ on:
     paths:
       - '.github/workflows/windows-playtest.yml'
       - 'game/**'
+      - 'tools/r40a_core_migration_smoke.gd'
       - 'docs/prototype/Phase-*-run-sheet.md'
       - 'docs/design/Starfall-RC2-Core-Retirement-PR-Plan.md'
       - 'docs/design/Starfall-RC2-Core-Only-Retirement.md'
@@ -574,6 +575,19 @@ jobs:
           $code = $LASTEXITCODE
           $log | Write-Output
           if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:')) { throw "Godot source import failed" }
+
+      - name: Verify R40a isolated legacy migration and original preservation
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'r40a-migration-profile'
+          $profile = Join-Path $env:APPDATA 'Godot/app_userdata/Project Starfall'
+          New-Item -ItemType Directory -Force -Path $profile | Out-Null
+          New-Item -ItemType File -Force -Path (Join-Path $profile 'r40a-migration-synthetic') | Out-Null
+          $pilot = (Resolve-Path tools/r40a_core_migration_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:') -or -not ($log | Select-String '^R40a legacy migration v1/v2/v3, backup, cold reopen, corruption and original byte preservation failures=0$')) { throw "R40a migration checks failed" }
 
       - name: Verify C01 internal tier survival and terminal settlement on Windows
         shell: pwsh

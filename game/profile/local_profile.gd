@@ -143,6 +143,50 @@ func load_profile() -> Error:
 	return save_profile(profile)
 
 
+# Core default migration is a one-time copy into the versioned new profile.
+# The original validated v1/v2/v3 save and backup are never written or rotated.
+const CORE_DEFAULT_SETTINGS := "user://core/settings.save"
+const CORE_DEFAULT_CAMPAIGN := "user://core/campaign.save"
+
+
+func load_core_default(settings_only: bool) -> Error:
+	var destination := CORE_DEFAULT_SETTINGS if settings_only else CORE_DEFAULT_CAMPAIGN
+	if save_path != destination or bool(get_meta("starfall_lab", false)):
+		return ERR_UNAUTHORIZED
+	# Never remigrate when the new profile or backup already exists.
+	if FileAccess.file_exists(destination) or FileAccess.file_exists(destination + ".bak"):
+		return load_profile()
+	if not FileAccess.file_exists(PROFILE_PATH) and not FileAccess.file_exists(PROFILE_PATH + ".bak"):
+		return load_profile()
+	var old: Node = get_script().new()
+	old.save_path = PROFILE_PATH
+	var error: Error = old.load_profile()
+	if error != OK:
+		old.free()
+		profile = fresh_profile()
+		recovery_required = true
+		return error
+	var candidate := fresh_profile()
+	if not settings_only:
+		# Copy only the original profile schema. Core origin receipts and mode
+		# certificates never become authentic through legacy profile migration.
+		for key: String in candidate.keys():
+			candidate[key] = old.profile[key]
+		if old.profile.has("trial_records"):
+			candidate.trial_records = old.profile.trial_records
+	candidate.settings = Preferences.sanitized(old.profile.settings)
+	candidate.settings.erase("Playfield")
+	candidate.settings.erase("active_shield")
+	if candidate.settings.get("secondary_fire", {}).get("mouse", 0) == MOUSE_BUTTON_MIDDLE:
+		candidate.settings.secondary_fire.erase("mouse")
+		if candidate.settings.secondary_fire.is_empty():
+			candidate.settings.erase("secondary_fire")
+	old.free()
+	# save_profile validates and atomically publishes the new file; the old
+	# path was read only and never used as a save destination.
+	return save_profile(candidate)
+
+
 func campaign_complete() -> bool:
 	return Catalog.ARMADA.id in profile.sector_records
 
