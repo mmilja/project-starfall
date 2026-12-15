@@ -1,0 +1,156 @@
+extends "c30r_armada_qualification_smoke.gd"
+const Lab:=preload("res://rc/test_lab.gd")
+const Scope:=preload("res://rc/private_scope.gd")
+const MAX_TICKS:=9600 # 160s diagnostic ceiling; never changes the game
+const RANKS:=[1,3,5,8,10]
+
+func seeded_shapes(route:String)->Dictionary:
+	match route:
+		Fit.ROUTE:return roots()
+		Fit.COLONY:return colony_roots()
+		Fit.CRIMSON:return crimson_roots()
+		Fit.HIVE:return hive_roots()
+		Fit.HORIZON:return horizon_roots()
+		_:return armada_roots()
+
+func play_row(scene:Sortie,mouse:bool,rank:int,style:String)->Dictionary:
+	var waves:=scene._waves
+	var ship:=scene._ship
+	var action:=scene.control_action(&"primary_fire")
+	var gates:={}
+	var damage_times:={}
+	var kill_delays:Array[float]=[]
+	var accepted:=[0,0]
+	var hit:=func(wave:int,id:StringName,_serial:int):
+		var key:="%d:%s"%[wave,id]
+		if not damage_times.has(key):damage_times[key]=scene.run.elapsed_time
+	var killed:=func(wave:int,id:StringName,_pos:Vector2):
+		var key:="%d:%s"%[wave,id]
+		if damage_times.has(key):kill_delays.append(scene.run.elapsed_time-damage_times[key])
+	var contact:=func(row:Dictionary):
+		accepted[0]+=1
+		accepted[1]+=int(row.absorbed)
+	waves.authored_enemy_hit.connect(hit);waves.authored_enemy_defeated.connect(killed);scene.run.core_damage_accepted.connect(contact)
+	var preboss:=0.0
+	var opening_ticks:=0
+	var occupied:=0
+	var longest_quiet:=0
+	var quiet:=0
+	var quiet_wave:=""
+	var peak:=0
+	var peak_tier:=rank
+	var peak_bolts:=0
+	var seen_boss:=false
+	for tick in MAX_TICKS:
+		if not scene.run.is_alive() or (scene._terminal!=null and scene._terminal.outcome!=Terminal.Outcome.FIGHTING):break
+		if not gates.has(str(waves.wave_index)):gates[str(waves.wave_index)]=snappedf(scene.run.elapsed_time,.001)
+		var target:=360.0
+		var fire:=true
+		var boss:=scene._terminal
+		if boss==null:
+			var cost:=INF
+			var threats:=int(not scene._bolts.is_empty())+int(waves.warning_curve!=null)+int(waves.current_rail()!=null)+int(not waves.mines.is_empty())
+			for enemy in waves.live_enemies:
+				if enemy.position.y>=0 and enemy.position.y<=ship.position.y and enemy.visibility>=1.0:threats+=1
+				if not waves.can_damage(enemy):continue
+				var travel:=maxf(0.0,ship.position.y-enemy.position.y)/(480.0 if scene._cannon.module_id=="plasma_spreader" else 800.0)
+				var age:=scene.run.elapsed_time-enemy.started_at+travel
+				if enemy.ambush!=null:age-=enemy.ambush.reveal_start
+				var future:=enemy.route.position_at(age)
+				var distance:=absf(ship.position.x-future.x)-(720.0 if enemy.required else 0.0)
+				if distance<cost:cost=distance;target=future.x
+			peak=maxi(peak,threats)
+			peak_bolts=maxi(peak_bolts,scene._bolts.size())
+			if threats>0:occupied+=1;quiet=0
+			else:
+				quiet+=1
+				if quiet>longest_quiet:
+					longest_quiet=quiet
+					quiet_wave=String(scene.encounter.waves[waves.wave_index].id)
+			for pickup in scene._range._pickups:
+				if pickup.position.y>ship.position.y-200 and pickup.position.y<ship.position.y+26:
+					target=pickup.position.x;break
+			for capsule in scene._range._capsules:
+				if capsule.position.y>ship.position.y-210 and capsule.position.y<ship.position.y+26:
+					target=capsule.position.x;break
+			for enemy in waves.live_enemies:
+				if enemy.definition.behavior==EnemyDefinition.Behavior.WRAITH and scene.run.elapsed_time-enemy.started_at<3.0 and enemy.position.y>690:
+					target=575.0 if enemy.route.points[0].x<360 else 145.0;break
+			var rail:=waves.current_rail()
+			if rail!=null:target=rail.escape_x
+		else:
+			if not seen_boss:preboss=scene.run.elapsed_time;seen_boss=true
+			var part:=0
+			if boss.exposed(0):opening_ticks+=1
+			elif style=="selected":
+				for p in range(1,boss.hp.size()):
+					if boss.exposed(p):part=p;break
+			target=boss.target_center(part).x
+			fire=boss.exposed(part)
+			if boss is Warden:
+				if boss.hp[Warden.Part.PLASMA]>0 and boss.beat in [Warden.Beat.PLASMA_WARNING,Warden.Beat.SWEEP]:
+					target=640;fire=false
+				elif boss.hp[Warden.Part.MISSILE]>0 and boss.beat in [Warden.Beat.MISSILE_WARNING,Warden.Beat.VOLLEY] and absf(target-boss.missile_lane)<70:
+					target=clampf(boss.missile_lane+(110.0 if boss.missile_lane<360 else -110.0),LEFT,RIGHT);fire=false
+			elif boss is Sentinel and boss.hp[Sentinel.Part.CONTROLLER]>0 and boss.phase in [Sentinel.Phase.WARNING,Sentinel.Phase.PULSE]:
+				if absf(target-boss.target_center(0).x)<60:target=boss.target_center(0).x+110;fire=false
+			if absf(ship.position.x-target)>20.0:fire=false
+		target=curve_safe_target(scene,target)
+		if style=="delayed" and tick%120>=80:fire=false
+		if fire:Input.action_press(action)
+		else:Input.action_release(action)
+		steer(scene,target,mouse)
+		scene._physics_process(STEP)
+		peak_tier=maxi(peak_tier,scene.run.primary_tier)
+	for key in [action,&"steer_left",&"steer_right"]:Input.action_release(key)
+	waves.authored_enemy_hit.disconnect(hit);waves.authored_enemy_defeated.disconnect(killed);scene.run.core_damage_accepted.disconnect(contact)
+	var terminal:=scene._terminal
+	var clear:=terminal!=null and terminal.outcome in [Terminal.Outcome.OFFER,Terminal.Outcome.VICTORY] and waves.budget.ended
+	if clear and terminal.outcome==Terminal.Outcome.OFFER:terminal.confirm_salvage(terminal.survivors[0])
+	var recovery=scene._adaptive_pickup if scene._adaptive_pickup!=null else scene._manifest_recovery
+	kill_delays.sort()
+	var row:={"route":scene.sector_id,"rank":rank,"mouse":mouse,"style":style,"primary":scene._cannon.module_id,"seed":scene.qualification_attempt().seed.root,"source_q":waves.budget._total_q,"settled_q":waves.budget.resolved_q,"clear":clear,"alive":scene.run.is_alive(),"timeout":scene.run.is_alive() and not clear,
+		"seconds":snappedf(scene.run.elapsed_time,.001),"preboss":snappedf(preboss,.001),"boss_seconds":snappedf(scene.run.elapsed_time-preboss,.001) if seen_boss else -1.0,"quiet":snappedf(longest_quiet*STEP,.001),"quiet_wave":quiet_wave,"occupied":snappedf(occupied*STEP,.001),"open_seconds":snappedf(opening_ticks*STEP,.001),"peak_threats":peak,"peak_bolts":peak_bolts,
+		"hits":accepted[0],"shields_spent":accepted[1],"end_tier":scene.run.primary_tier,"peak_tier":peak_tier,"kill_count":kill_delays.size(),"median_kill_after_first_damage":snappedf(kill_delays[kill_delays.size()/2],.001) if not kill_delays.is_empty() else -1.0,
+		"offers":recovery.trace.filter(func(r):return r.get("outcome")==Drop.Outcome.OFFERED).size(),"collected":recovery.trace.filter(func(r):return r.get("removed")==&"collected").size(),"capsules":scene._range.capsule_trace.filter(func(r):return r.get("outcome")=="collected").size(),"gates":gates}
+	check(waves.validation_errors.is_empty() and (not clear or row.source_q==row.settled_q) and not scene._victory_saved,"Actual Lab ledger, no bank")
+	print("R16 row ",JSON.stringify(row))
+	return row
+
+func verify()->void:
+	root.size=Vector2i(720,960)
+	check(Scope.editor_requested(),"Private source scope")
+	var live:=root.get_node("LocalProfile")
+	var untouched:Dictionary=live.profile.duplicate(true)
+	var lab:=Lab.fresh()
+	if lab==null:quit(1);return
+	var before:Dictionary=lab.profile.duplicate(true)
+	var rows:=0
+	var fast_high:=0
+	var fast_under:=0
+	for route in Session.CHAIN:
+		var shapes:=seeded_shapes(route)
+		var keys:=shapes.keys();keys.sort()
+		for rank in RANKS:
+			for mouse in [false,true]:
+				var draft:=Fit.current_draft(lab)
+				var scene:=Lab.mount(lab,"Normal",route,rank,draft) as Sortie
+				var key=keys[0 if RANKS.find(rank)%2==0 else keys.size()-1]
+				scene._normal_campaign._diagnostic_seed=Seed.derive(shapes[key],Seed.NORMAL)
+				root.add_child(scene);scene.set_physics_process(false);scene._ship.set_physics_process(false)
+				var row:=play_row(scene,mouse,rank,"fast")
+				if rank>=8 and row.clear:
+					fast_high+=1;fast_under+=int(row.seconds<120.0)
+				rows+=1
+				scene.queue_free();await process_frame
+		for style in ["selected","delayed"]:
+			var draft:=Fit.current_draft(lab)
+			if style=="selected":draft.gear.primary="plasma_spreader"
+			var scene:=Lab.mount(lab,"Normal",route,8,draft) as Sortie
+			scene._normal_campaign._diagnostic_seed=Seed.derive(shapes[keys.back()],Seed.NORMAL)
+			root.add_child(scene);scene.set_physics_process(false);scene._ship.set_physics_process(false)
+			play_row(scene,true,8,style);rows+=1
+			scene.queue_free();await process_frame
+	check(lab.profile==before and live.profile==untouched and rows==72 and fast_high>0,"72 actual baseline cases, zero banking")
+	print("R16 actual Core baseline rows=%d high_clears=%d under_120=%d failures=%d"%[rows,fast_high,fast_under,failures])
+	lab.free();quit(int(failures>0))
