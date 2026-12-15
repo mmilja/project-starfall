@@ -309,7 +309,7 @@ func _go(path: String) -> void:
 
 func _clear() -> void:
 	_scale_percent = get_node("/root/LocalProfile").profile.settings.get("UI scale", 100)
-	var private := _is_private_title() or _is_private_fit()
+	var private := _is_private_title() or _is_private_fit() or preload("res://rc/private_scope.gd").valid()
 	var scroll := _scale_percent > 100 or private
 	var target: Control = _menu_scroll if scroll else _menu_center
 	_menu_scroll.visible = scroll
@@ -953,6 +953,9 @@ func _menu(focus_settings := false) -> void:
 
 
 func _settings(page: String = "", focus_name: String = "") -> void:
+	if preload("res://rc/private_scope.gd").valid():
+		_private_settings(page, focus_name)
+		return
 	_clear()
 	settings_open = true
 	if page != "":
@@ -1095,6 +1098,141 @@ func _settings(page: String = "", focus_name: String = "") -> void:
 	focus.grab_focus()
 
 
+func _setting_row(parent: Control, title: String, help: String, widget: Control) -> void:
+	var card := PanelContainer.new()
+	parent.add_child(card)
+	var row: BoxContainer = HBoxContainer.new() if _scale_percent <= 125 else VBoxContainer.new()
+	row.add_theme_constant_override("separation", 14)
+	card.add_child(row)
+	var label_box := VBoxContainer.new()
+	label_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	if _scale_percent <= 125: label_box.custom_minimum_size.x = 230
+	row.add_child(label_box)
+	var label := _display_label(label_box, title)
+	label.add_theme_color_override("font_color", RCConsole.TEXT)
+	if not help.is_empty():
+		var hint := _display_label(label_box, help)
+		hint.add_theme_font_size_override("font_size", roundi(14 * _scale_percent / 100.0))
+		hint.add_theme_color_override("font_color", RCConsole.MUTED)
+	widget.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	widget.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	if widget is OptionButton: widget.fit_to_longest_item = false
+	if widget is Button: widget.custom_minimum_size.y = roundi(40 * _scale_percent / 100.0)
+	row.add_child(widget)
+
+
+func _setting_toggle(parent: Control, key: String, help: String, values: Dictionary) -> void:
+	var toggle := CheckButton.new()
+	toggle.name = key.to_pascal_case()
+	toggle.button_pressed = values.get(key, false)
+	toggle.text = "On" if toggle.button_pressed else "Off"
+	_setting_row(parent, key, help, toggle)
+	toggle.toggled.connect(func(on: bool):
+		if not _set_value(key, on): toggle.set_pressed_no_signal(not on)
+		toggle.text = "On" if toggle.button_pressed else "Off")
+
+
+func _setting_slider(parent: Control, key: String, help: String, value: float, minimum := 0.0) -> void:
+	var controls := VBoxContainer.new()
+	var readout := Label.new()
+	readout.text = "%d%%" % roundi(value)
+	controls.add_child(readout)
+	var slider := HSlider.new()
+	slider.name = key.to_pascal_case()
+	slider.min_value = minimum
+	slider.max_value = 100.0
+	slider.value = value
+	slider.custom_minimum_size = Vector2(120, 30)
+	controls.add_child(slider)
+	_setting_row(parent, key, help, controls)
+	slider.value_changed.connect(func(level: float):
+		if not _set_value(key, level):
+			var preferences = get_node("/root/Access").Preferences
+			slider.set_value_no_signal(preferences.effective(get_node("/root/LocalProfile").profile.settings,key))
+		readout.text = "%d%%" % roundi(slider.value))
+
+
+func _private_settings(page: String, focus_name: String) -> void:
+	_clear()
+	settings_open = true
+	var pages := ["Display", "Controls", "Accessibility", "Audio"]
+	if page in pages: settings_page = page
+	if settings_page not in pages: settings_page = "Display"
+	_heading("Settings")
+	var access := get_node("/root/Access")
+	access.require_fresh_confirm()
+	if display.previewing:
+		_display_confirmation()
+		return
+	if display.busy and settings_page == "Display":
+		_private_text("Applying display settings…", 17, RCConsole.MUTED)
+		return
+	var values: Dictionary = access.Preferences.sanitized(get_node("/root/LocalProfile").profile.settings)
+	var tabs := HFlowContainer.new()
+	tabs.name = "OptionsPages"
+	tabs.add_theme_constant_override("h_separation", 8)
+	options.add_child(tabs)
+	for name_text: String in pages:
+		var tab := _button(name_text, _settings.bind(name_text), tabs)
+		tab.name = "OptionsPage" + name_text
+		tab.toggle_mode = true
+		tab.button_pressed = name_text == settings_page
+	var body := VBoxContainer.new()
+	body.name = "PageContent"
+	body.add_theme_constant_override("separation", 9)
+	options.add_child(body)
+	match settings_page:
+		"Display":
+			_display_page(body)
+		"Controls":
+			var mode := _display_choice(body, "Primary firing", "PrimaryFireMode", ["Hold", "Toggle"], values.get("Primary fire mode", "Hold"))
+			mode.item_selected.connect(func(index: int):
+				if not _set_value("Primary fire mode", mode.get_item_text(index)):
+					mode.select(1 if get_node("/root/LocalProfile").profile.settings.get("Primary fire mode", "Hold") == "Toggle" else 0))
+			_display_label(body, "Hold to fire, or press once to toggle. Pause and Retry stop firing. Shields absorb hits automatically.")
+			var names := {"steer_left":"Move left", "steer_right":"Move right", "primary_fire":"Primary weapon", "secondary_fire":"Secondary weapon", "drill_pause":"Pause / Resume"}
+			for action: String in names:
+				var binding := Button.new()
+				binding.name = "Binding" + action.to_pascal_case()
+				binding.text = access.binding_label(_controls_action(action))
+				binding.pressed.connect(_capture.bind(action))
+				_setting_row(body, names[action], "Click to rebind.", binding)
+		"Accessibility":
+			var descriptions := {"Reduced flash":"Reduce impact and weapon flashes.", "Reduced shake":"Reduce combat camera movement.", "High contrast":"Emphasize enemy and hazard boundaries.", "Warning outlines":"Show extra attack boundary lines.", "Background Motion":"Allow background scrolling and movement."}
+			for key: String in descriptions:
+				var flags := values.duplicate()
+				flags[key] = values.get(key, access.Preferences.DEFAULTS[key])
+				_setting_toggle(body, key, descriptions[key], flags)
+			var scale := _display_choice(body, "UI and HUD scale", "UIScale", ["100%", "125%", "150%", "175%"], "%d%%" % values.get("UI scale",100))
+			scale.item_selected.connect(func(index: int):
+				if _set_value("UI scale", [100,125,150,175][index]):
+					_settings("Accessibility", "UIScale")
+					if combat:
+						get_parent().apply_ui_scale()
+						apply_pause_scale()
+				else: _settings("Accessibility", "UIScale"))
+			_setting_slider(body,"Background Brightness","Dim scenery without hiding threats.",values.get("Background Brightness",100),20.0)
+			_display_choice(body,"Gameplay effects","GameplayEffects",["Standard","Low"],values.get("Gameplay Effects","Standard")).item_selected.connect(func(index: int):
+				if not _set_value("Gameplay Effects",["Standard","Low"][index]): _settings("Accessibility","GameplayEffects"))
+			var sample := VBoxContainer.new()
+			var preview := _button("Preview warning appearance", func(): sample.visible = not sample.visible, body)
+			preview.name = "WarningSampleToggle"
+			body.add_child(sample)
+			_add_warning_preview(sample,values)
+			sample.hide()
+		"Audio":
+			var help := {"Music":"Soundtrack volume.","Effects":"Weapons, hits and pickups.","Warning Signals":"Attack and danger cues; independent of effects."}
+			for bus: String in access.BUSES:
+				_setting_slider(body,bus,help.get(bus,""),access.Preferences.effective(values,bus))
+	var reset := _button("Restore " + settings_page + " defaults",_restore)
+	reset.disabled = settings_page == "Display" and not display.available()
+	_button("Back",_menu.bind(true))
+	options.add_child(message)
+	var focus := body.find_child(focus_name,true,false) as Control if not focus_name.is_empty() else null
+	if focus == null: focus = tabs.get_node("OptionsPage" + settings_page) as Control
+	focus.grab_focus()
+
+
 func _add_warning_preview(body: Control, values: Dictionary) -> void:
 	_display_label(body, "Rail warning preview · sample only (does not change your settings)")
 	var preview := Preview.new()
@@ -1129,7 +1267,8 @@ func _display_label(parent: Control, content: String) -> Label:
 
 
 func _display_choice(parent: Control, title: String, node_name: String, choices: Array, selected: Variant) -> OptionButton:
-	_display_label(parent, title)
+	var private := preload("res://rc/private_scope.gd").valid() and settings_open
+	if not private: _display_label(parent, title)
 	var item := OptionButton.new()
 	item.name = node_name
 	for value in choices:
@@ -1142,7 +1281,8 @@ func _display_choice(parent: Control, title: String, node_name: String, choices:
 		item.set_item_metadata(item.item_count - 1, value)
 		if value == selected:
 			item.select(item.item_count - 1)
-	parent.add_child(item)
+	if private: _setting_row(parent, title, "", item)
+	else: parent.add_child(item)
 	return item
 
 
@@ -1157,17 +1297,20 @@ func _display_page(body: Control) -> void:
 	var mode := _display_choice(body, "Window mode", "DisplayMode", display.Policy.MODES, display_draft.mode)
 	var screens := OptionButton.new()
 	screens.name = "DisplayScreen"
-	_display_label(body, "Display")
+	var private := preload("res://rc/private_scope.gd").valid()
+	if not private: _display_label(body, "Display")
 	for entry in display.displays():
 		screens.add_item("Display %d · %d × %d" % [entry.index + 1, entry.rect.size.x, entry.rect.size.y])
 		screens.set_item_metadata(screens.item_count - 1, entry)
 		if entry.index == display_draft.screen:
 			screens.select(screens.item_count - 1)
-	body.add_child(screens)
-	_display_label(body, "Window size / supported fullscreen resolution")
+	if private: _setting_row(body, "Monitor", "Choose attached display.", screens)
+	else: body.add_child(screens)
+	if not private: _display_label(body, "Window size / supported fullscreen resolution")
 	display_sizes = OptionButton.new()
 	display_sizes.name = "DisplaySize"
-	body.add_child(display_sizes)
+	if private: _setting_row(body, "Window size", "Fullscreen uses desktop resolution.", display_sizes)
+	else: body.add_child(display_sizes)
 	mode.item_selected.connect(func(index: int):
 		display_draft.mode = mode.get_item_metadata(index)
 		display_draft.has_position = false
@@ -1188,7 +1331,8 @@ func _display_page(body: Control) -> void:
 	sync.text = "VSync"
 	sync.button_pressed = display_draft.vsync
 	sync.toggled.connect(func(on: bool): display_draft.vsync = on)
-	body.add_child(sync)
+	if private: _setting_row(body, "Vertical sync", "Reduce screen tearing.", sync)
+	else: body.add_child(sync)
 	var cap := _display_choice(body, "Frame limit", "DisplayFrameCap", display.Policy.CAPS, display_draft.frame_cap)
 	cap.item_selected.connect(func(index: int): display_draft.frame_cap = cap.get_item_metadata(index))
 	_display_label(body, "Windowed can be resized. Fullscreen uses the selected display's current desktop resolution. Apply to preview; only Keep saves.")
