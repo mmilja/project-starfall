@@ -5,6 +5,7 @@ on:
     paths:
       - '.github/workflows/windows-playtest.yml'
       - 'game/**'
+      - 'tools/r40a_core_migration_smoke.gd'
       - 'docs/prototype/Phase-*-run-sheet.md'
       - 'docs/design/Starfall-RC2-Core-Retirement-PR-Plan.md'
       - 'docs/design/Starfall-RC2-Core-Only-Retirement.md'
@@ -574,6 +575,1863 @@ jobs:
           $code = $LASTEXITCODE
           $log | Write-Output
           if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:')) { throw "Godot source import failed" }
+
+      - name: Verify R40a isolated legacy migration and original preservation
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'r40a-migration-profile'
+          $profile = Join-Path $env:APPDATA 'Godot/app_userdata/Project Starfall'
+          New-Item -ItemType Directory -Force -Path $profile | Out-Null
+          New-Item -ItemType File -Force -Path (Join-Path $profile 'r40a-migration-synthetic') | Out-Null
+          $pilot = (Resolve-Path tools/r40a_core_migration_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:') -or -not ($log | Select-String '^R40a legacy migration v1/v2/v3, backup, cold reopen, corruption and original byte preservation failures=0        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'c01-profile'
+          $pilot = (Resolve-Path tools/c01_core_survival_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)')) { throw "C01 core survival checks failed" }
+
+      - name: Verify C02 internal passive shield and collision order on Windows
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'c02-profile'
+          $pilot = (Resolve-Path tools/c02_passive_shield_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)')) { throw "C02 passive shield checks failed" }
+
+      - name: Verify C03 deterministic adaptive recovery policy on Windows
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'c03-profile'
+          $pilot = (Resolve-Path tools/c03_adaptive_recovery_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:')) { throw "C03 adaptive recovery checks failed" }
+
+      - name: Verify C04 internal Orbital adaptive pickups on Windows
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'c04-profile'
+          $pilot = (Resolve-Path tools/c04_adaptive_pickup_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:')) { throw "C04 adaptive pickup checks failed" }
+
+      - name: Verify C05 internal fresh attempt seeds and Retry on Windows
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'c05-profile'
+          $pilot = (Resolve-Path tools/c05_attempt_seed_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:')) { throw "C05 attempt seed checks failed" }
+
+      - name: Verify C06 internal Core Pulse and Spreader profiles on Windows
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'c06-profile'
+          $pilot = (Resolve-Path tools/c06_core_profiles_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:')) { throw "C06 Core profile checks failed" }
+
+      - name: Verify C07 internal Flare Cannon profile and launch snapshots on Windows
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'c07-profile'
+          $pilot = (Resolve-Path tools/c07_flare_profile_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^C07 Flare verified:')) { throw "C07 Flare Cannon profile and launch snapshots checks failed" }
+
+      - name: Verify C08 internal Warden profile and centered balance hold on Windows
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'c08-profile'
+          $pilot = (Resolve-Path tools/c08_warden_profile_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^C08 Warden profiles verified')) { throw "C08 Warden profile and centered balance hold checks failed" }
+
+      - name: Verify C09 internal Threadbeam precision and eligible mines on Windows
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'c09-profile'
+          $pilot = (Resolve-Path tools/c09_threadbeam_profile_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^C09 Threadbeam verified:')) { throw "C09 Threadbeam precision and eligible mines checks failed" }
+
+      - name: Verify C10 internal Crossline alternation and fitting cue on Windows
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'c10-profile'
+          $pilot = (Resolve-Path tools/c10_crossline_profile_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^C10 Crossline verified:')) { throw "C10 Crossline alternation and fitting cue checks failed" }
+
+      - name: Verify C11 matched internal Bastion comparison on Windows
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'c11-profile'
+          $pilot = (Resolve-Path tools/c11_bastion_core_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^C11 matched Bastion comparison failures: 0$')) { throw "C11 matched internal Bastion comparison checks failed" }
+
+      - name: Verify C12 guarded Classic layout on Windows
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'c12-profile'
+          $pilot = (Resolve-Path tools/c12_classic_field_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^C12 internal Classic layout, display framing and Legacy preservation passed')) { throw "C12 guarded Classic layout checks failed" }
+
+      - name: Script C12 on the native Windows display backend
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'c12-native'
+          $pilot = (Resolve-Path tools/c12_classic_field_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --path game --audio-driver Dummy --fixed-fps 60 --script $pilot -- --require-native 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^C12 internal Classic layout, display framing and Legacy preservation passed \(native=true\)$')) { throw "C12 native scripted display checks failed" }
+
+      - name: Verify C13 guarded Core controls and truthful feedback on Windows
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'c13-profile'
+          $pilot = (Resolve-Path tools/c13_core_hud_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^C13 Core HUD, real controls, capture, focus, Toggle and Results passed$')) { throw "C13 guarded Core controls and truthful feedback checks failed" }
+
+      - name: Verify C14 optional internal Core practice on Windows
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'c14-profile'
+          $pilot = (Resolve-Path tools/c14_core_practice_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^C14 optional briefing, all live Core practice beats, skip and no bank passed$')) { throw "C14 optional internal Core practice checks failed" }
+
+      - name: Verify C15 immutable score and Core terminal evidence on Windows
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'c15-profile'
+          $pilot = (Resolve-Path tools/c15_score_contract_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^C15 score contract verified: immutable metadata, real Core contacts and Warden terminal, proof-only normalized scoring$')) { throw "C15 verification failed" }
+
+      - name: Verify C16 frozen Core profile transaction on Windows
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'c16-profile'
+          $pilot = (Resolve-Path tools/c16_core_outcome_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^C16 Core outcome verified: actual carrier, Warden selection, atomic Retry Save, bounded receipt and cold Legacy compatibility$')) { throw "C16 verification failed" }
+
+      - name: Verify C17 Core goal and Legacy reflect compatibility on Windows
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'c17-profile'
+          $pilot = (Resolve-Path tools/c17_core_compatibility_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^C17 compatibility verified: Core Saffron and actual Thread v2, Legacy reflect separation, authored finite shield pickup$')) { throw "C17 verification failed" }
+
+      - name: Verify C18 internal campaign recovery handoff on Windows
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'c18-profile'
+          $pilot = (Resolve-Path tools/c18_campaign_handoff_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^C18 campaign handoff verified: authored targets, actual pilot briefing/defeat/Retry/Retry Save, compare and next briefing$')) { throw "C18 verification failed" }
+
+      - name: Verify N04 authenticated Normal campaign handoff on Windows
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'n04-normal-campaign-profile'
+          $pilot = (Resolve-Path tools/n04_normal_campaign_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^N04 authentic campaign origin verified: title, six contiguous terminals, actual Retry/Retry Save, standalone continuation and frozen entry$')) { throw "N04 campaign origin verification failed" }
+
+      - name: Verify N05 versioned Core mode records and save migration on Windows
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'n05-core-mode-records-profile'
+          $pilot = (Resolve-Path tools/n05_core_mode_records_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^N05 records verified: six ordered actual terminals, six disconnected standalone, atomic final Retry Save, migration and corrupt recovery; public eligibility false$')) { throw "N05 records and migration verification failed" }
+
+      - name: Verify C19 source-priced quarter pressure and geometry on Windows
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'c19-profile'
+          $pilot = (Resolve-Path tools/c19_static_pressure_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:')) { throw "C19 source-priced quarter pressure and geometry failed" }
+
+      - name: Verify C20 deterministic exact manifest planner on Windows
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'c20-profile'
+          $pilot = (Resolve-Path tools/c20_manifest_planner_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:')) { throw "C20 deterministic exact manifest planner failed" }
+
+      - name: Verify AH08 malformed private pressure manifests fail closed
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'ah08-profile'
+          $pilot = (Resolve-Path tools/hardening_manifest_mutations.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:') -or -not ($log | Select-String 'AH08 manifest mutations=264 failures=0')) { throw "AH08 malformed manifest fail-closed regression" }
+
+      - name: Verify hardened paced source and actual complete private campaign on Windows
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'ah-pace-source'
+          $pilot = (Resolve-Path tools/hardening_pacing_source_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:') -or -not ($log | Select-String 'Hardening pacing source candidate failures=0')) { throw "Measured source pacing regression" }
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'ah-pace-campaign'
+          $pilot = (Resolve-Path tools/hardening_pacing_campaign_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String 'Hardening actual paced Normal campaign stages=6 failures=0')) { throw "Actual hardened campaign regression" }
+
+      - name: Verify AH09 isolated hardened private human playtest
+        shell: pwsh
+        run: |
+          & ./tools/start_private_playtest.ps1 -Godot $env:GODOT_EDITOR -Session ci-ah09 -VerifyLaunchOnly
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'ah09-entry-profile'
+          $pilot = (Resolve-Path tools/hardening_private_playtest_entry_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:') -or -not ($log | Select-String 'AH09 private manual entry actual Normal witness and two mode offers failures=0')) { throw "AH09 private playtest entry regression" }
+
+      - name: Verify C21 guarded live WaveDirector debit and settlement on Windows
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'c21-profile'
+          $pilot = (Resolve-Path tools/c21_manifest_runtime_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:')) { throw "C21 guarded live WaveDirector debit and settlement failed" }
+
+      - name: Verify C22 internal Dead Colony qualification matrix on Windows
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'c22-profile'
+          $pilot = (Resolve-Path tools/c22_colony_trial_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:')) { throw "C22 internal Dead Colony qualification matrix failed" }
+
+      - name: Verify C23 live recovery and actual tactical proof binding on Windows
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'c23-profile'
+          $pilot = (Resolve-Path tools/c23_manifest_recovery_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:')) { throw "C23 live recovery and actual tactical proof binding failed" }
+
+      - name: Verify C24 cohesive internal Core briefing and loaner matrix on Windows
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'c24-profile'
+          $pilot = (Resolve-Path tools/c24_cohesive_pilot_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:')) { throw "C24 cohesive internal Core briefing and loaner matrix failed" }
+
+      - name: Verify E01 independent Missile Burst rank ledger on Windows
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'e01_missile_specialization_smoke'
+          $pilot = (Resolve-Path tools/e01_missile_specialization_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^E01 Missile Burst verified:')) { throw "E01 independent Missile Burst rank ledger checks failed" }
+
+      - name: Verify E02 Sweep Disc specialization profile table on Windows
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'e02_sweep_disc_profile_smoke'
+          $pilot = (Resolve-Path tools/e02_sweep_disc_profile_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^E02 candidate geometry:.*failures=0$')) { throw "E02 Sweep Disc specialization checks failed" }
+
+      - name: Verify E02 Sweep Disc specialization on Windows
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'e02_sweep_disc_live_smoke'
+          $pilot = (Resolve-Path tools/e02_sweep_disc_live_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^E02 real launch/contacts:.*failures=0$')) { throw "E02 Sweep Disc specialization checks failed" }
+
+      - name: Verify E03 Warden Rack guidance on Windows
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'e03_warden_rack_smoke'
+          $pilot = (Resolve-Path tools/e03_warden_rack_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^E03 Warden Rack verified:')) { throw "E03 Warden Rack guidance checks failed" }
+
+      - name: Verify E04 Relay Pod timing on Windows
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'e04_relay_pod_smoke'
+          $pilot = (Resolve-Path tools/e04_relay_pod_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^E04 Relay Pod verified:')) { throw "E04 Relay Pod timing checks failed" }
+
+      - name: Verify E05 Rail Capacitor timing on Windows
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'e05_rail_specialization_smoke'
+          $pilot = (Resolve-Path tools/e05_rail_specialization_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^E05 live rail:.*failures=0$')) { throw "E05 Rail Capacitor timing checks failed" }
+
+      - name: Verify E06 paid Interceptor geometry on Windows
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'e06_interceptor_rank_smoke'
+          $pilot = (Resolve-Path tools/e06_interceptor_rank_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^E06 Interceptor verified:')) { throw "E06 paid Interceptor geometry checks failed" }
+
+      - name: Verify E07 Signal Dart eligible mark on Windows
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'e07_signal_dart_rank_smoke'
+          $pilot = (Resolve-Path tools/e07_signal_dart_rank_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^E07 Signal Dart verified:')) { throw "E07 Signal Dart eligible mark checks failed" }
+
+      - name: Verify E08 Anchor Shot placement on Windows
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'e08_anchor_specialization_smoke'
+          $pilot = (Resolve-Path tools/e08_anchor_specialization_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^E08 live Anchor .*failures=0$')) { throw "E08 Anchor Shot placement checks failed" }
+
+      - name: Verify E09 utility proof ledger and actual pickup/steering on Windows
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'e09-profile'
+          $pilot = (Resolve-Path tools/e09_utility_progression_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^E09 utility verified: actual authored rank proofs, physical pickup radii, straight keyboard/mouse Hold/Toggle and Legacy separation$')) { throw "E09 verification failed" }
+
+      - name: Verify E10 Focus Lens projectile snapshots on Windows
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'e10-profile'
+          $pilot = (Resolve-Path tools/e10_focus_lens_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^E10 Focus Lens verified: bounded real launch geometry on five primaries, GF05 snapshots, immutable Flare fork, same cadence and payload$')) { throw "E10 verification failed" }
+
+      - name: Verify E11 Vector Lens actual movement snapshots on Windows
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'e11-profile'
+          $pilot = (Resolve-Path tools/e11_vector_lens_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^E11 Vector Lens verified: actual keyboard/mouse direction, bounded lead/trail snapshots, cue and unchanged payload$')) { throw "E11 verification failed" }
+
+      - name: Verify E12 finite shield carrier pickup and reserve on Windows
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'e12-profile'
+          $pilot = (Resolve-Path tools/e12_shield_carrier_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^E12 finite shield verified: empty reserve versus reach, both inputs, cap/same-step pickup, T10/T1/fatal and Retry$')) { throw "E12 verification failed" }
+
+      - name: Verify E13 Induction paid projectile travel on Windows
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'e13-profile'
+          $pilot = (Resolve-Path tools/e13_induction_coil_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^E13 induction verified: actual paid travel snapshots, A/B ranged mark, bounded clip and Rail contact limit$')) { throw "E13 verification failed" }
+
+      - name: Verify E14 Flux physical adaptive pickup timing on Windows
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'e14-profile'
+          $pilot = (Resolve-Path tools/e14_flux_regulator_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^E14 Flux verified: actual same C04 tokens/rolls, immutable physical timing, both inputs, clear/miss/fatal/Retry$')) { throw "E14 verification failed" }
+
+      - name: Verify E15 Supply Cell finite ammo pickup on Windows
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'e15-profile'
+          $pilot = (Resolve-Path tools/e15_supply_cell_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^E15 Supply verified: actual authored ammo, frozen fall/reach, both inputs and cap classes, expiry, fatal and Retry$')) { throw "E15 verification failed" }
+
+      - name: Verify E16 matched Interceptor and shield pairs on Windows
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'e16-pair-profile'
+          $pilot = (Resolve-Path tools/e16_paired_equipment_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:') -or -not ($log | Select-String '^E16 paired evidence rows=60 failures=0$')) { throw "E16 paired equipment evidence failed" }
+
+      - name: Verify E17r selected cap-three Core fitting on Windows
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'e17r-selected-fitting-profile'
+          $pilot = (Resolve-Path tools/e17r_selected_fit_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^E17r selected-fit matrix primary=18 secondary=16 induction=8 pairs=36 admitted=2112 rejected=1344 failures=0$')) { throw "E17r selected fitting verification failed" }
+
+      - name: Verify B01 actual matched-duration Bullet Hell private pressure on Windows
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'b01-pressure'
+          $pilot = (Resolve-Path tools/b01_bullet_pressure_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^B01 matched pressure pairs=24 failures=0$')) { throw "B01 matched pressure verification failed" }
+
+      - name: Verify B02 independent qualified Bullet Hell and separate records on Windows
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'b02-bullet-mode'
+          $pilot = (Resolve-Path tools/b02_bullet_hell_mode_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^B02 qualified Bullet Hell records=2 failures=0$')) { throw "B02 qualified Bullet Hell failed" }
+
+      - name: Verify R08 cold authentic Normal mode access on Windows
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'r08-private-mode'
+          $pilot = (Resolve-Path tools/r08_persistent_mode_access.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot res://rc/private_core_entry.tscn 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^R08 actual Normal cold independent Bullet bank and Expert entry failures=0$')) { throw "R08 persistent modes failed" }
+
+      - name: Verify R09 actual private threat provenance and effect parity on Windows
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'r09-threat-source'
+          $pilot = (Resolve-Path tools/r09_threat_source_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot res://rc/private_core_entry.tscn 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^R09 actual source provenance, rail escape and effect parity rows=4 failures=0$')) { throw "R09 threat provenance failed" }
+
+      - name: Verify R10 actual private role art and authored arrivals on Windows
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'r10-enemy-presentation'
+          $pilot = (Resolve-Path tools/r10_enemy_presentation_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot res://rc/private_core_entry.tscn 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^R10 actual Core role art, arrivals and ambush rows=13 cues=[0-9]+ arrivals=[0-9]+ hidden=[0-9]+ roles=[0-9]+ failures=0$')) { throw "R10 role art / arrivals failed" }
+
+      - name: Verify R11 actual six private sector backgrounds on Windows
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'r11-sector-background'
+          $pilot = (Resolve-Path tools/r11_sector_backdrops_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot res://rc/private_core_entry.tscn 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^R11 actual six sector backdrops and static/moving parity rows=12 peak=[0-9.]+ failures=0$')) { throw "R11 backdrop parity failed" }
+
+      - name: Verify R12 actual six weapon tier art and firing on Windows
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'r12-tier-art'
+          $pilot = (Resolve-Path tools/r12_tier_art_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot res://rc/private_core_entry.tscn 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^R12 actual six weapon tier fittings and preview rows=90 fired=90 failures=0$')) { throw "R12 tier fitting parity failed" }
+
+      - name: Verify R13 actual physical recovery position and collection on Windows
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'r13-physical-recovery'
+          $pilot = (Resolve-Path tools/r13_physical_recovery_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot res://rc/private_core_entry.tscn 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^R13 actual physical recovery placement rows=18 kills=[0-9]+ offered=[0-9]+ collected=[0-9]+ timed=[0-9]+ clears=[0-9]+ exits=[0-9]+ failures=0$')) { throw "R13 physical collection failed" }
+
+      - name: Verify R14 actual physical carrier capsule and cold bank on Windows
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'r14-equipment-capsules'
+          $pilot = (Resolve-Path tools/r14_equipment_capsule_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot res://rc/private_core_entry.tscn 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^R14 actual carrier capsules, miss/fatal, cold bank and retry-save failures=0$')) { throw "R14 physical equipment recovery failed" }
+
+      - name: Verify R15 actual private audio feedback and mute parity on Windows
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'r15-core-audio'
+          $pilot = (Resolve-Path tools/r15_core_audio_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot res://rc/private_core_entry.tscn 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^R15 actual accepted audio cues, mute parity and rate limit primary=[0-9]+ failures=0$')) { throw "R15 sound feedback failed" }
+
+      - name: Verify B03 private visual controls and mode parity on Windows
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'b03-bullet-polish'
+          $pilot = (Resolve-Path tools/b03_bullet_hell_polish_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^B03 private mode visual pairs=4 failures=0$')) { throw "B03 private mode visual checks failed" }
+
+      - name: Verify N01 matched Bastion flank comparison on Windows
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'n01-flank-profile'
+          $pilot = (Resolve-Path tools/n01_bastion_flank_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^N01 matched flank experiment rows=100 failures=0$')) { throw "N01 matched Bastion flank evidence failed" }
+
+      - name: Verify N03 Normal director qualification contract on Windows
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'n03-normal-qualification-profile'
+          $pilot = (Resolve-Path tools/n03_normal_qualification_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:') -or -not ($log | Select-String '^N03 qualification rows=6 offline assemblies=6 observed Colony=96, named layouts=12 failures=0$')) { throw "N03 qualification contract failed" }
+
+      - name: Compare live Orbital protected-tier pilot and capture warning
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.historical_pilots }}
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'gf04-profile'
+          & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script (Resolve-Path tools/gf04_protected_floor_smoke.gd).Path
+          if ($LASTEXITCODE -ne 0) { throw "GF04 protected floor checks failed" }
+          & $env:GODOT_EDITOR --path game --audio-driver Dummy --fixed-fps 60 --script (Resolve-Path tools/gf04_protected_floor_smoke.gd).Path -- --capture --capture-only
+          if ($LASTEXITCODE -ne 0) { throw "GF04 protected floor warning capture failed" }
+
+      - uses: actions/upload-artifact@v4
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.historical_pilots }}
+        with:
+          name: Starfall-GF04-protected-tier-cue
+          path: ${{ runner.temp }}/gf04-profile/Godot/app_userdata/Project Starfall/gf04-protected-warning.png
+          if-no-files-found: error
+
+      - name: Verify internal GF05 ten-tier weapon behavior and visuals
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'gf05-profile'
+          & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script (Resolve-Path tools/gf05_profiles_smoke.gd).Path
+          if ($LASTEXITCODE -ne 0) { throw "GF05 profile checks failed" }
+          & $env:GODOT_EDITOR --path game --audio-driver Dummy --fixed-fps 60 --script (Resolve-Path tools/gf05_profiles_smoke.gd).Path -- --capture
+          if ($LASTEXITCODE -ne 0) { throw "GF05 profile captures failed" }
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Starfall-GF05-weapon-profile-cues
+          path: ${{ runner.temp }}/gf05-profile/Godot/app_userdata/Project Starfall/gf05-*.png
+          if-no-files-found: error
+
+      - name: Verify internal GF06 Final Armada earning and fixed-tier boss
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.historical_pilots }}
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'gf06-profile'
+          & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script (Resolve-Path tools/gf06_finale_smoke.gd).Path
+          if ($LASTEXITCODE -ne 0) { throw "GF06 natural and fixed-tier checks failed" }
+          & $env:GODOT_EDITOR --path game --audio-driver Dummy --fixed-fps 60 --script (Resolve-Path tools/gf06_finale_smoke.gd).Path -- --capture --capture-only
+          if ($LASTEXITCODE -ne 0) { throw "GF06 finale cue captures failed" }
+
+      - uses: actions/upload-artifact@v4
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.historical_pilots }}
+        with:
+          name: Starfall-GF06-finale-progression-cues
+          path: ${{ runner.temp }}/gf06-profile/Godot/app_userdata/Project Starfall/gf06-*.png
+          if-no-files-found: error
+
+  windows-normal-core:
+    runs-on: windows-2022
+    timeout-minutes: 30
+    env:
+      GODOT_VERSION: '4.7.2'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+
+      - name: Install matching Godot editor
+        shell: pwsh
+        run: |
+          $version = $env:GODOT_VERSION
+          $release = "https://github.com/godotengine/godot-builds/releases/download/$version-stable"
+          $editorZip = Join-Path $env:RUNNER_TEMP "godot-editor.zip"
+          curl.exe --fail --silent --show-error --location --retry 2 "$release/Godot_v$version-stable_win64.exe.zip" --output $editorZip
+          if ($LASTEXITCODE -ne 0) { throw "Godot editor download failed" }
+          $editorDir = Join-Path $env:RUNNER_TEMP "godot-editor"
+          Expand-Archive -LiteralPath $editorZip -DestinationPath $editorDir
+          $editor = Get-ChildItem -Path $editorDir -Filter '*_console.exe' -File -Recurse | Select-Object -First 1
+          if (-not $editor) { throw "Godot console editor was not found" }
+          "GODOT_EDITOR=$($editor.FullName)" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+
+      - name: Import source project on this runner
+        shell: pwsh
+        run: |
+          $log = & $env:GODOT_EDITOR --headless --path game --editor --import --quit 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:')) { throw "Godot source import failed" }
+
+      - name: Verify C25r actual Orbital Core candidate and measured recovery on Windows
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'c25r-orbital-qualification-profile'
+          $pilot = (Resolve-Path tools/c25r_orbital_qualification_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^C25r Orbital qualification rows=64 paid_fits=2 failures=0$')) { throw "C25r actual Orbital qualification failed" }
+
+      - name: Verify C26r actual Colony Core candidate and measured recovery on Windows
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'c26r-colony-qualification-profile'
+          $pilot = (Resolve-Path tools/c26r_colony_qualification_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^C26r Colony qualification rows=44 slow=8 alternate=2 failures=0$')) { throw "C26r actual Colony qualification failed" }
+
+      - name: Verify C27r actual Crimson Core candidate and measured recovery on Windows
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'c27r-crimson-qualification-profile'
+          $pilot = (Resolve-Path tools/c27r_crimson_qualification_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^C27r Crimson qualification rows=32 failures=0$')) { throw "C27r actual Crimson qualification failed" }
+
+      - name: Verify C28r actual Hive Core candidate and measured recovery on Windows
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'c28r-hive-qualification-profile'
+          $pilot = (Resolve-Path tools/c28r_hive_qualification_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^C28r Hive qualification rows=40 failures=0$')) { throw "C28r actual Hive qualification failed" }
+
+      - name: Verify C29r actual Horizon Core candidate and measured recovery on Windows
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'c29r-horizon-qualification-profile'
+          $pilot = (Resolve-Path tools/c29r_horizon_qualification_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^C29r Horizon qualification rows=56 failures=0$')) { throw "C29r actual Horizon qualification failed" }
+
+      - name: Verify C30r actual Armada Core candidate and six-route technical completion on Windows
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'c30r-armada-qualification-profile'
+          $pilot = (Resolve-Path tools/c30r_armada_qualification_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^C30r Armada qualification rows=56 failures=0$')) { throw "C30r actual Armada qualification failed" }
+
+  windows-expert-early:
+    runs-on: windows-2022
+    timeout-minutes: 30
+    env:
+      GODOT_VERSION: '4.7.2'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+
+      - name: Install matching Godot editor
+        shell: pwsh
+        run: |
+          $version = $env:GODOT_VERSION
+          $release = "https://github.com/godotengine/godot-builds/releases/download/$version-stable"
+          $editorZip = Join-Path $env:RUNNER_TEMP "godot-editor.zip"
+          curl.exe --fail --silent --show-error --location --retry 2 "$release/Godot_v$version-stable_win64.exe.zip" --output $editorZip
+          if ($LASTEXITCODE -ne 0) { throw "Godot editor download failed" }
+          $editorDir = Join-Path $env:RUNNER_TEMP "godot-editor"
+          Expand-Archive -LiteralPath $editorZip -DestinationPath $editorDir
+          $editor = Get-ChildItem -Path $editorDir -Filter '*_console.exe' -File -Recurse | Select-Object -First 1
+          if (-not $editor) { throw "Godot console editor was not found" }
+          "GODOT_EDITOR=$($editor.FullName)" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+
+      - name: Import source project on this runner
+        shell: pwsh
+        run: |
+          $log = & $env:GODOT_EDITOR --headless --path game --editor --import --quit 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:')) { throw "Godot source import failed" }
+
+      - name: Verify X08 actual expanded Expert Orbital stage and dual-flank boss on Windows
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'x08-expert-orbital-stage'
+          $pilot = (Resolve-Path tools/x08_expert_orbital_stage_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^X08 Expert Orbital stage rows=28 failures=0$')) { throw "X08 Expert Orbital stage verification failed" }
+
+      - name: Verify X09 actual expanded Expert Colony stage and Foundry Overseer on Windows
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'x09-expert-colony-stage'
+          $pilot = (Resolve-Path tools/x09_expert_colony_stage_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^X09 Expert Colony stage rows=21 failures=0$')) { throw "X09 Expert Colony stage verification failed" }
+
+      - name: Verify X10 actual expanded Expert Crimson stage and Veil Marshal on Windows
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'x10-expert-crimson-stage'
+          $pilot = (Resolve-Path tools/x10_expert_crimson_stage_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^X10 Expert Crimson stage rows=17 failures=0$')) { throw "X10 Expert Crimson stage verification failed" }
+
+      - name: Verify X14 actual expanded Expert campaign and separate replay on Windows
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'x14-expert-campaign'
+          $pilot = (Resolve-Path tools/x14_expert_campaign_cohesion_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^X14 expanded Expert campaign stages=6 standalone=1 failures=0$')) { throw "X14 expanded Expert campaign verification failed" }
+
+      - name: Verify X11 actual expanded Expert Hive stage and Hive Sovereign on Windows
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'x11-expert-hive-stage'
+          $pilot = (Resolve-Path tools/x11_expert_hive_stage_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^X11 Expert Hive stage rows=17 failures=0$')) { throw "X11 Expert Hive stage verification failed" }
+
+  windows-expert-late:
+    runs-on: windows-2022
+    timeout-minutes: 30
+    env:
+      GODOT_VERSION: '4.7.2'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+
+      - name: Install matching Godot editor
+        shell: pwsh
+        run: |
+          $version = $env:GODOT_VERSION
+          $release = "https://github.com/godotengine/godot-builds/releases/download/$version-stable"
+          $editorZip = Join-Path $env:RUNNER_TEMP "godot-editor.zip"
+          curl.exe --fail --silent --show-error --location --retry 2 "$release/Godot_v$version-stable_win64.exe.zip" --output $editorZip
+          if ($LASTEXITCODE -ne 0) { throw "Godot editor download failed" }
+          $editorDir = Join-Path $env:RUNNER_TEMP "godot-editor"
+          Expand-Archive -LiteralPath $editorZip -DestinationPath $editorDir
+          $editor = Get-ChildItem -Path $editorDir -Filter '*_console.exe' -File -Recurse | Select-Object -First 1
+          if (-not $editor) { throw "Godot console editor was not found" }
+          "GODOT_EDITOR=$($editor.FullName)" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+
+      - name: Import source project on this runner
+        shell: pwsh
+        run: |
+          $log = & $env:GODOT_EDITOR --headless --path game --editor --import --quit 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:')) { throw "Godot source import failed" }
+
+      - name: Verify X12 actual expanded Expert Horizon stage and Horizon Warden on Windows
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'x12-expert-horizon-stage'
+          $pilot = (Resolve-Path tools/x12_expert_horizon_stage_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^X12 Expert Horizon stage rows=17 failures=0$')) { throw "X12 Expert Horizon stage verification failed" }
+
+      - name: Verify X13 actual expanded Expert Armada stage and Armada Admiral on Windows
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'x13-expert-armada-stage'
+          $pilot = (Resolve-Path tools/x13_expert_armada_stage_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^X13 Expert Armada stage rows=17 failures=0$')) { throw "X13 Expert Armada stage verification failed" }
+
+  windows-campaign:
+    runs-on: windows-2022
+    timeout-minutes: 45
+    env:
+      GODOT_VERSION: '4.7.2'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+
+      - name: Install matching Godot editor
+        shell: pwsh
+        run: |
+          $version = $env:GODOT_VERSION
+          $release = "https://github.com/godotengine/godot-builds/releases/download/$version-stable"
+          $editorZip = Join-Path $env:RUNNER_TEMP "godot-editor.zip"
+          curl.exe --fail --silent --show-error --location --retry 2 "$release/Godot_v$version-stable_win64.exe.zip" --output $editorZip
+          if ($LASTEXITCODE -ne 0) { throw "Godot editor download failed" }
+          $editorDir = Join-Path $env:RUNNER_TEMP "godot-editor"
+          Expand-Archive -LiteralPath $editorZip -DestinationPath $editorDir
+          $editor = Get-ChildItem -Path $editorDir -Filter '*_console.exe' -File -Recurse | Select-Object -First 1
+          if (-not $editor) { throw "Godot console editor was not found" }
+          "GODOT_EDITOR=$($editor.FullName)" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+
+      - name: Import source project on this runner
+        shell: pwsh
+        run: |
+          $log = & $env:GODOT_EDITOR --headless --path game --editor --import --quit 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:')) { throw "Godot source import failed" }
+
+      - name: Verify the active shield and reflected shots on Windows
+        shell: pwsh
+        run: |
+          $shieldScript = (Resolve-Path tools/combat_shield_smoke.gd).Path
+          & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $shieldScript
+          if ($LASTEXITCODE -ne 0) { throw "The shield and reflection checks failed" }
+          $curveScript = (Resolve-Path tools/curve_smoke.gd).Path
+          & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $curveScript
+          if ($LASTEXITCODE -ne 0) { throw "The G01 curve fixture checks failed" }
+
+      - name: Render both G01 landing lanes with full and reduced effects
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'g01-profile'
+          & $env:GODOT_EDITOR --path game --resolution 720x960 --audio-driver Dummy --fixed-fps 60 --script (Resolve-Path tools/curve_smoke.gd).Path
+          if ($LASTEXITCODE -ne 0) { throw "The G01 rendered checks failed" }
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: G01-curve-${{ github.event.pull_request.head.sha || github.sha }}
+          path: ${{ runner.temp }}/g01-profile/Godot/app_userdata/Project Starfall/curve-*.png
+          if-no-files-found: error
+
+      - name: Verify authored waves and carrier clears on Windows
+        shell: pwsh
+        run: |
+          $waveScript = (Resolve-Path tools/combat_wave_smoke.gd).Path
+          & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $waveScript
+          if ($LASTEXITCODE -ne 0) { throw "The wave director checks failed" }
+
+      - name: Clear all ten waves and confirm three salvage routes on Windows
+        shell: pwsh
+        run: |
+          $openingScript = (Resolve-Path tools/combat_opening_waves_smoke.gd).Path
+          & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $openingScript
+          if ($LASTEXITCODE -ne 0) { throw "The opening wave checks failed" }
+
+      - name: Verify Iron Warden targeting, dodges and salvage
+        shell: pwsh
+        run: |
+          $bossScript = (Resolve-Path tools/combat_warden_smoke.gd).Path
+          & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $bossScript
+          if ($LASTEXITCODE -ne 0) { throw "Iron Warden checks failed" }
+
+      - name: Verify local profile persistence and recovery on Windows
+        shell: pwsh
+        run: |
+          & $env:GODOT_EDITOR --headless --path game --script (Resolve-Path tools/local_profile_smoke.gd).Path
+          if ($LASTEXITCODE -ne 0) { throw "Local profile checks failed" }
+
+      - name: Verify combat loadouts through the game entry point
+        shell: pwsh
+        run: |
+          & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script (Resolve-Path tools/combat_loadout_smoke.gd).Path
+          if ($LASTEXITCODE -ne 0) { throw "Combat loadout checks failed" }
+
+      - name: Equip, reload and launch through the hangar on Windows
+        shell: pwsh
+        run: |
+          & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script (Resolve-Path tools/fittings_smoke.gd).Path
+          if ($LASTEXITCODE -ne 0) { throw "Fitting smoke failed" }
+          & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script (Resolve-Path tools/hangar_smoke.gd).Path
+          if ($LASTEXITCODE -ne 0) { throw "Hangar checks failed" }
+
+      - name: Verify menus, remapping and settings across game launches
+        run: python tools/check_access.py "$env:GODOT_EDITOR"
+
+      - name: Render wave nine with full and reduced effects
+        shell: pwsh
+        run: |
+          & $env:GODOT_EDITOR --path game --audio-driver Dummy --fixed-fps 60 --script (Resolve-Path tools/orbital_presentation_smoke.gd).Path -- --capture
+          if ($LASTEXITCODE -ne 0) { throw "Orbital presentation checks failed" }
+          $frames = Join-Path $env:APPDATA 'Godot/app_userdata/Project Starfall'
+          $destination = New-Item -ItemType Directory -Path (Join-Path $env:RUNNER_TEMP 'd04-appearance')
+          Copy-Item (Join-Path $frames "warden-warning.png") -Destination $destination -ErrorAction Stop
+          foreach ($style in 'orbital_standard', 'ceramic_patrol', 'foundry_fleet', 'carbon_circuit') {
+            foreach ($mode in 'full', 'reduced') {
+              Copy-Item (Join-Path $frames "wave-nine-$style-$mode.png") -Destination $destination -ErrorAction Stop
+            }
+          }
+
+      - name: Verify D07 progression through title and both sector launches
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'd07-profile'
+          & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script (Resolve-Path tools/combat_opening_waves_smoke.gd).Path -- --d07
+          if ($LASTEXITCODE -ne 0) { throw "D07 progression failed" }
+          & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script (Resolve-Path tools/combat_opening_waves_smoke.gd).Path -- --d07-relaunch
+          if ($LASTEXITCODE -ne 0) { throw "D07 relaunch failed" }
+
+      - name: Exercise Dead Colony and render its reduced-effects overlap
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'd05-profile'
+          & $env:GODOT_EDITOR --path game --audio-driver Dummy --fixed-fps 60 --script (Resolve-Path tools/dead_colony_smoke.gd).Path -- --capture
+          if ($LASTEXITCODE -ne 0) { throw "Dead Colony fixture checks failed" }
+
+      - name: Compare live Furnace timing and escape
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'gf01-profile'
+          & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script (Resolve-Path tools/gf01_furnace_smoke.gd).Path
+          if ($LASTEXITCODE -ne 0) { throw "GF01 Furnace timing checks failed" }
+
+      - name: Verify and render the E01 ambush fixture
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'e01-profile'
+          & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script (Resolve-Path tools/ambush_smoke.gd).Path
+          if ($LASTEXITCODE -ne 0) { throw "Ambush fixed-step checks failed" }
+          & $env:GODOT_EDITOR --path game --audio-driver Dummy --fixed-fps 60 --script (Resolve-Path tools/ambush_smoke.gd).Path -- --capture
+          if ($LASTEXITCODE -ne 0) { throw "Ambush rendered checks failed" }
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: E01-ambush-${{ github.event.pull_request.head.sha || github.sha }}
+          path: ${{ runner.temp }}/e01-profile/Godot/app_userdata/Project Starfall/ambush-*.png
+          if-no-files-found: error
+
+      - name: Fly paired public J02 routes with keyboard and mouse
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'j02-profile'
+          & $env:GODOT_EDITOR --path game --audio-driver Dummy --fixed-fps 60 --script (Resolve-Path tools/j02_remix_smoke.gd).Path -- --capture
+          if ($LASTEXITCODE -ne 0) { throw "J02 paired starter routes failed" }
+          & $env:GODOT_EDITOR --path game --audio-driver Dummy --fixed-fps 60 --script (Resolve-Path tools/j03_equipment_smoke.gd).Path
+          if ($LASTEXITCODE -ne 0) { throw "J03 fitted original-sector replay failed" }
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: J05-rendered-warnings-${{ github.event.pull_request.head.sha || github.sha }}
+          path: ${{ runner.temp }}/j02-profile/Godot/app_userdata/Project Starfall/j05-*.png
+          if-no-files-found: error
+
+      - name: Fly public remix routes with starter controls and reopen banked profiles
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'i02-profile'
+          $pilot = (Resolve-Path tools/remix_smoke.gd).Path
+          & $env:GODOT_EDITOR --path game --audio-driver Dummy --fixed-fps 60 --script $pilot -- --render-remix
+          if ($LASTEXITCODE -ne 0) { throw "Remix starter routes failed" }
+          & $env:GODOT_EDITOR --headless --path game --script $pilot -- --reopen-remix
+          if ($LASTEXITCODE -ne 0) { throw "Banked remix reopen failed" }
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: I05-remixes-${{ github.event.pull_request.head.sha || github.sha }}
+          path: ${{ runner.temp }}/i02-profile/Godot/app_userdata/Project Starfall/*.png
+          if-no-files-found: error
+
+      - name: Verify L03 mastery banking, Hangar comparison, and original Colony progression
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'l03-profile'
+          $pilot = (Resolve-Path tools/remix_smoke.gd).Path
+          foreach ($seed in @('--mastery-seed-2', '--mastery-seed-4')) {
+            & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot -- $seed
+            if ($LASTEXITCODE -ne 0) { throw "Mastery threshold bank failed: $seed" }
+            & $env:GODOT_EDITOR --headless --path game --script $pilot -- $seed --reopen-remix
+            if ($LASTEXITCODE -ne 0) { throw "Mastery threshold reopen failed: $seed" }
+          }
+          & $env:GODOT_EDITOR --path game --resolution 720x960 --audio-driver Dummy --fixed-fps 60 --script (Resolve-Path tools/l03_hangar_smoke.gd).Path -- --capture
+          if ($LASTEXITCODE -ne 0) { throw "L03 Hangar checks failed" }
+          & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script (Resolve-Path tools/campaign_smoke.gd).Path -- --l03-colony
+          if ($LASTEXITCODE -ne 0) { throw "L03 Dead Colony handoff checks failed" }
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: L03-hangar-${{ github.event.pull_request.head.sha || github.sha }}
+          path: ${{ runner.temp }}/l03-profile/Godot/app_userdata/Project Starfall/l03-*.png
+          if-no-files-found: error
+
+      - name: Verify reverse remix banking and fly fitted I03 equipment on Windows
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'i03-profile'
+          $pilot = (Resolve-Path tools/remix_smoke.gd).Path
+          & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot -- --reverse
+          if ($LASTEXITCODE -ne 0) { throw "Reverse remix banking failed" }
+          & $env:GODOT_EDITOR --path game --resolution 720x960 --audio-driver Dummy --fixed-fps 60 --script (Resolve-Path tools/i03_equipment_smoke.gd).Path -- --capture
+          if ($LASTEXITCODE -ne 0) { throw "Fitted I03 sortie failed" }
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: I03-equipped-${{ github.event.pull_request.head.sha || github.sha }}
+          path: ${{ runner.temp }}/i03-profile/Godot/app_userdata/Project Starfall/i03-*.png
+          if-no-files-found: error
+
+      - name: Fly outfitted I04 ships and reopen their saved presets
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'i04-profile'
+          $pilot = (Resolve-Path tools/i04_appearance_smoke.gd).Path
+          & $env:GODOT_EDITOR --path game --resolution 720x960 --audio-driver Dummy --fixed-fps 60 --script $pilot -- --capture
+          if ($LASTEXITCODE -ne 0) { throw "I04 Hangar or sortie failed" }
+          & $env:GODOT_EDITOR --headless --path game --script $pilot -- --reopen
+          if ($LASTEXITCODE -ne 0) { throw "I04 cold reopen failed" }
+          $frames = Get-ChildItem "$env:APPDATA/Godot/app_userdata/Project Starfall/i04-*.png"
+          if ($frames.Count -ne 18) { throw "Expected eighteen Hangar and sortie frames" }
+          $fixture = Join-Path $env:RUNNER_TEMP 'i04-missing-art'
+          Copy-Item -LiteralPath game -Destination $fixture -Recurse -Force
+          $bell = Join-Path $fixture 'art/vanguard/orbital_standard/exhaust/bell.png'
+          Remove-Item -LiteralPath $bell, "$bell.import"
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'i04-missing-profile'
+          & $env:GODOT_EDITOR --headless --path $fixture --fixed-fps 60 --script $pilot -- --missing-art
+          if ($LASTEXITCODE -ne 0) { throw "Missing overlay fallback failed" }
+
+      - name: Apply J04 lights and trails and compare combat intensity
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'j04-profile'
+          $pilot = (Resolve-Path tools/j04_appearance_smoke.gd).Path
+          & $env:GODOT_EDITOR --path game --resolution 720x960 --audio-driver Dummy --fixed-fps 60 --script $pilot -- --capture
+          if ($LASTEXITCODE -ne 0) { throw "J04 appearance failed" }
+          & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot -- --reopen
+          if ($LASTEXITCODE -ne 0) { throw "J04 relaunch failed" }
+          $fixture = Join-Path $env:RUNNER_TEMP 'j04-missing-art'
+          Copy-Item -LiteralPath game -Destination $fixture -Recurse -Force
+          foreach ($file in 'lights/marker.png', 'trail/ion.png') {
+            $path = Join-Path $fixture "art/vanguard/orbital_standard/$file"
+            Remove-Item -LiteralPath $path, "$path.import"
+          }
+          & $env:GODOT_EDITOR --headless --path $fixture --fixed-fps 60 --script $pilot -- --missing-art
+          if ($LASTEXITCODE -ne 0) { throw "J04 optional texture fallback failed" }
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: J04-appearance-${{ github.event.pull_request.head.sha || github.sha }}
+          path: ${{ runner.temp }}/j04-profile/Godot/app_userdata/Project Starfall/j04-*.png
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: I04-appearance-${{ github.event.pull_request.head.sha || github.sha }}
+          path: ${{ runner.temp }}/i04-profile/Godot/app_userdata/Project Starfall/i04-*.png
+          if-no-files-found: error
+
+      - name: Verify Conductor sequence and reduced-effects cue
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'f01-profile'
+          & $env:GODOT_EDITOR --path game --audio-driver Dummy --fixed-fps 60 --script (Resolve-Path tools/conductor_smoke.gd).Path -- --capture
+          if ($LASTEXITCODE -ne 0) { throw "Conductor checks failed" }
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: F01-conductor-${{ github.event.pull_request.head.sha || github.sha }}
+          path: ${{ runner.temp }}/f01-profile/Godot/app_userdata/Project Starfall/conductor-reduced.png
+          if-no-files-found: error
+
+      - name: Verify Hive banking and render the fitted Relay Pod
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'f04-profile'
+          & $env:GODOT_EDITOR --path game --audio-driver Dummy --fixed-fps 60 --script (Resolve-Path tools/relay_pod_smoke.gd).Path -- --capture
+          if ($LASTEXITCODE -ne 0) { throw "Relay Pod campaign failed" }
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: F04-relay-pod-${{ github.event.pull_request.head.sha || github.sha }}
+          path: ${{ runner.temp }}/f04-profile/Godot/app_userdata/Project Starfall/f04-*.png
+          if-no-files-found: error
+
+      - name: Verify Split Brood disengagement and capture matched cues
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'gf03-profile'
+          & $env:GODOT_EDITOR --path game --audio-driver Dummy --fixed-fps 60 --script (Resolve-Path tools/gf03_split_brood_smoke.gd).Path -- --capture
+          if ($LASTEXITCODE -ne 0) { throw "GF03 Split Brood checks failed" }
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Starfall-GF03-disengagement-cues
+          path: ${{ runner.temp }}/gf03-profile/Godot/app_userdata/Project Starfall/gf03-*.png
+          if-no-files-found: error
+
+      - name: Fly the Hive starter routes and capture the formations
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'f02-profile'
+          & $env:GODOT_EDITOR --path game --audio-driver Dummy --fixed-fps 60 --script (Resolve-Path tools/hive_smoke.gd).Path -- --capture
+          if ($LASTEXITCODE -ne 0) { throw "Hive starter checks failed" }
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: F02-hive-${{ github.event.pull_request.head.sha || github.sha }}
+          path: ${{ runner.temp }}/f02-profile/Godot/app_userdata/Project Starfall/hive-*.png
+          if-no-files-found: error
+
+      - name: Verify and render the Crimson campaign and fitted replay
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'e04-profile'
+          & $env:GODOT_EDITOR --path game --audio-driver Dummy --fixed-fps 60 --script (Resolve-Path tools/crimson_nebula_smoke.gd).Path -- --campaign --capture
+          if ($LASTEXITCODE -ne 0) { throw "Crimson campaign failed" }
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: E04-flare-${{ github.event.pull_request.head.sha || github.sha }}
+          path: ${{ runner.temp }}/e04-profile/Godot/app_userdata/Project Starfall/e04-*.png
+          if-no-files-found: error
+
+      - name: Verify Crimson waves and Veil Frigate outcomes on Windows
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'e02-profile'
+          & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script (Resolve-Path tools/crimson_nebula_smoke.gd).Path -- --frigate
+          if ($LASTEXITCODE -ne 0) { throw "Ambush fixed-step checks failed" }
+          & $env:GODOT_EDITOR --path game --audio-driver Dummy --fixed-fps 60 --script (Resolve-Path tools/crimson_nebula_smoke.gd).Path -- --capture --frigate
+          if ($LASTEXITCODE -ne 0) { throw "Ambush rendered checks failed" }
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: E03-frigate-${{ github.event.pull_request.head.sha || github.sha }}
+          path: ${{ runner.temp }}/e02-profile/Godot/app_userdata/Project Starfall/frigate-*.png
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: E02-crimson-${{ github.event.pull_request.head.sha || github.sha }}
+          path: ${{ runner.temp }}/e02-profile/Godot/app_userdata/Project Starfall/crimson-*.png
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Phase-D-colony-warnings-${{ github.event.pull_request.head.sha || github.sha }}
+          path: ${{ runner.temp }}/d05-profile/Godot/app_userdata/Project Starfall/*.png
+          if-no-files-found: error
+
+      - name: Upload combat-scale appearance captures
+        uses: actions/upload-artifact@v4
+        with:
+          name: Phase-D-orbital-warnings-and-fittings-${{ github.event.pull_request.head.sha || github.sha }}
+          path: ${{ runner.temp }}/d04-appearance/*.png
+          if-no-files-found: error
+
+      - name: Fly and capture internal Event Horizon on Windows
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'g02-profile'
+          & $env:GODOT_EDITOR --path game --resolution 720x960 --audio-driver Dummy --fixed-fps 60 --script (Resolve-Path tools/event_horizon_smoke.gd).Path -- --capture
+          if ($LASTEXITCODE -ne 0) { throw "Event Horizon flight failed" }
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: G02-event-horizon-${{ github.event.pull_request.head.sha || github.sha }}
+          path: ${{ runner.temp }}/g02-profile/Godot/app_userdata/Project Starfall/horizon-*.png
+          if-no-files-found: error
+
+      - name: Verify Event Horizon banking and fitted refund on Windows
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'g03-profile'
+          & $env:GODOT_EDITOR --path game --resolution 720x960 --audio-driver Dummy --fixed-fps 60 --script (Resolve-Path tools/flux_regulator_smoke.gd).Path -- --capture
+          if ($LASTEXITCODE -ne 0) { throw "Flux Regulator checks failed" }
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: G03-flux-regulator-${{ github.event.pull_request.head.sha || github.sha }}
+          path: ${{ runner.temp }}/g03-profile/Godot/app_userdata/Project Starfall/g03-*.png
+          if-no-files-found: error
+
+      - name: Fly and capture internal Final Armada on Windows
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'g04-profile'
+          & $env:GODOT_EDITOR --path game --resolution 720x960 --audio-driver Dummy --fixed-fps 60 --script (Resolve-Path tools/final_armada_smoke.gd).Path -- --capture
+          if ($LASTEXITCODE -ne 0) { throw "Final Armada flight failed" }
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: G04-final-armada-${{ github.event.pull_request.head.sha || github.sha }}
+          path: ${{ runner.temp }}/g04-profile/Godot/app_userdata/Project Starfall/armada-*.png
+          if-no-files-found: error
+
+      - name: Verify public Command Bastion and ending on Windows
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'g05-profile'
+          & $env:GODOT_EDITOR --path game --resolution 720x960 --audio-driver Dummy --fixed-fps 60 --script (Resolve-Path tools/command_bastion_smoke.gd).Path -- --capture
+          if ($LASTEXITCODE -ne 0) { throw "Command Bastion and ending smoke failed" }
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: G05-command-bastion-${{ github.event.pull_request.head.sha || github.sha }}
+          path: ${{ runner.temp }}/g05-profile/Godot/app_userdata/Project Starfall/armada-*.png
+          if-no-files-found: error
+
+      - name: Collect six-sector combat-scale campaign frames
+        shell: pwsh
+        run: |
+          $frames = New-Item -ItemType Directory -Path (Join-Path $env:RUNNER_TEMP 'g06-frames')
+          $groups = @{
+            'd04-appearance' = @('wave-nine-orbital_standard-reduced.png', 'warden-warning.png')
+            'd05-profile' = @('dead-colony-overlap.png', 'sentinel-warning.png')
+            'e02-profile' = @('crimson-fire-reduced.png', 'frigate-0-reduced.png', 'frigate-1-reduced.png')
+            'f02-profile' = @('hive-5-reduced.png', 'hive-regent-0-reduced.png', 'hive-regent-1-reduced.png')
+            'g02-profile' = @('horizon-bridge-overlap-reduced.png', 'horizon-custodian-preview-reduced.png')
+            'g05-profile' = @('armada-command-0-reduced.png', 'armada-command-1-reduced.png', 'armada-command-2-reduced.png')
+            'g04-profile' = @('armada-rail-reduced.png', 'armada-gravity-east-reduced.png')
+          }
+          foreach ($group in $groups.Keys) {
+            $source = Join-Path $env:RUNNER_TEMP $group
+            if ($group -ne 'd04-appearance') { $source = Join-Path $source 'Godot/app_userdata/Project Starfall' }
+            foreach ($file in $groups[$group]) {
+              Copy-Item -LiteralPath (Join-Path $source $file) -Destination $frames -ErrorAction Stop
+            }
+          }
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: G06-campaign-frames-${{ github.event.pull_request.head.sha || github.sha }}
+          path: ${{ runner.temp }}/g06-frames/*.png
+          if-no-files-found: error
+
+      - name: Capture H01 onboarding through Title and Sector Select
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'h01-profile'
+          & $env:GODOT_EDITOR --path game --resolution 720x960 --audio-driver Dummy --fixed-fps 60 --script (Resolve-Path tools/access_smoke.gd).Path -- --onboarding
+          if ($LASTEXITCODE -ne 0) { throw "H01 onboarding failed" }
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: H01-onboarding-${{ github.event.pull_request.head.sha || github.sha }}
+          path: ${{ runner.temp }}/h01-profile/Godot/app_userdata/Project Starfall/h01-*.png
+          if-no-files-found: error
+
+      - name: Verify internal I01 encounters and capture normal and reduced cues
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'i01-profile'
+          & $env:GODOT_EDITOR --path game --resolution 720x960 --audio-driver Dummy --fixed-fps 60 --script (Resolve-Path tools/special_encounters_smoke.gd).Path -- --capture
+          if ($LASTEXITCODE -ne 0) { throw "I01 encounter checks failed" }
+          $frames = Get-ChildItem "$env:APPDATA/Godot/app_userdata/Project Starfall/i01-*.png"
+          if ($frames.Count -ne 12) { throw "Expected twelve I01 cue captures" }
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: I01-encounter-cues-${{ github.event.pull_request.head.sha || github.sha }}
+          path: ${{ runner.temp }}/i01-profile/Godot/app_userdata/Project Starfall/i01-*.png
+          if-no-files-found: error
+
+      - name: Verify R24 real moving Iron Warden and shared collision geometry on Windows
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'r24-warden-redesign'
+          $pilot = (Resolve-Path tools/r24_warden_redesign_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot res://rc/private_core_entry.tscn 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^R24 Warden actual rows=4 high_min=[0-9.]+ movement_witnesses=2 failures=0$')) { throw "R24 Warden movement or physical target failed" }
+
+      - name: Verify R25 actual Sentinel gantry and physical core/rail on Windows
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'r25-sentinel-redesign'
+          $pilot = (Resolve-Path tools/r25_sentinel_redesign_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot res://rc/private_core_entry.tscn 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^R25 Sentinel actual rows=4 high_min=[0-9.]+ movement_witnesses=2 failures=0$')) { throw "R25 Sentinel gantry or physical rail failed" }
+
+      - name: Verify R26 actual Frigate continuous reveal and moving core on Windows
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'r26-frigate-redesign'
+          $pilot = (Resolve-Path tools/r26_frigate_redesign_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot res://rc/private_core_entry.tscn 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^R26 Frigate actual rows=4 high_min=[0-9.]+ reveal_witnesses=2 failures=0$')) { throw "R26 Frigate actual reveal or moving contact failed" }
+
+      - name: Verify R27 real moving Regent and physical ordered links on Windows
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'r27-regent-redesign'
+          $pilot = (Resolve-Path tools/r27_regent_redesign_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot res://rc/private_core_entry.tscn 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^R27 Regent actual rows=4 high_min=[0-9.]+ link_witnesses=2 failures=0$')) { throw "R27 Regent physical link or moving contact failed" }
+
+      - name: Verify R28 actual Custodian source and frozen curve with moving chassis on Windows
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'r28-custodian-redesign'
+          $pilot = (Resolve-Path tools/r28_custodian_redesign_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot res://rc/private_core_entry.tscn 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^R28 Custodian actual rows=4 high_min=[0-9.]+ source_witnesses=2 failures=0$')) { throw "R28 Custodian actual source or moving contact failed" }
+
+      - name: Verify R29 actual Bastion flank choice and immutable physical attacks on Windows
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'r29-bastion-redesign'
+          $pilot = (Resolve-Path tools/r29_bastion_redesign_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot res://rc/private_core_entry.tscn 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^R29 Bastion actual rows=4 high_min=[0-9.]+ stationary_pairs=1 link_witness=1 failures=0$')) { throw "R29 Bastion actual flank or physical sources failed" }
+
+      - name: Verify R30 actual full Expert and Bullet Hell duration and danger on Windows
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'r30-modes-redesign'
+          $pilot = (Resolve-Path tools/r30_mode_redesign_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot res://rc/private_core_entry.tscn 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^R30 actual Expert rows=12 min=[0-9.]+ expected=6 Bullet rows=2 min=[0-9.]+ reckless_hits=[0-9]+ failures=0$')) { throw "R30 Expert/Bullet actual sustained candidate failed" }
+
+      - name: Verify R31 exact concept duplicate consolidation on Windows
+        shell: pwsh
+        run: |
+          $log = python tools/r31_repo_footprint_smoke.py 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or -not ($log | Select-String '^R31 exact duplicate consolidation and retained source provenance failures=0$')) { throw "R31 source provenance failed" }
+
+  windows-private-package:
+    runs-on: windows-2022
+    timeout-minutes: 45
+    env:
+      GODOT_VERSION: '4.7.2'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+
+      - name: Install matching Godot editor and Windows export template
+        shell: pwsh
+        run: |
+          $version = $env:GODOT_VERSION
+          $release = "https://github.com/godotengine/godot-builds/releases/download/$version-stable"
+          $editorZip = Join-Path $env:RUNNER_TEMP "godot-editor.zip"
+          $templates = Join-Path $env:RUNNER_TEMP "godot-templates.tpz"
+          curl.exe --fail --silent --show-error --location --retry 2 "$release/Godot_v$version-stable_win64.exe.zip" --output $editorZip
+          if ($LASTEXITCODE -ne 0) { throw "Godot editor download failed" }
+          curl.exe --fail --silent --show-error --location --retry 2 "$release/Godot_v$version-stable_export_templates.tpz" --output $templates
+          if ($LASTEXITCODE -ne 0) { throw "Godot export template download failed" }
+          $editorDir = Join-Path $env:RUNNER_TEMP "godot-editor"
+          Expand-Archive -LiteralPath $editorZip -DestinationPath $editorDir
+          $editor = Get-ChildItem -Path $editorDir -Filter '*_console.exe' -File -Recurse | Select-Object -First 1
+          if (-not $editor) { throw "Godot console editor was not found" }
+          "GODOT_EDITOR=$($editor.FullName)" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          $templateDir = Join-Path $env:APPDATA "Godot/export_templates/$version.stable"
+          New-Item -ItemType Directory -Force $templateDir | Out-Null
+          python -c "import shutil, sys, zipfile; from pathlib import Path; z = zipfile.ZipFile(sys.argv[1]); name = 'windows_release_x86_64.exe'; shutil.copyfileobj(z.open('templates/' + name), (Path(sys.argv[2]) / name).open('wb'))" $templates $templateDir
+          if ($LASTEXITCODE -ne 0) { throw "Windows export template was not extracted" }
+
+      - name: Verify native extracted private Core RC and editor entry (no private artifact upload)
+        shell: pwsh
+        run: |
+          python tools/package_private_rc.py --godot "$env:GODOT_EDITOR" --output-dir "$env:RUNNER_TEMP/private-core-rc" --verify
+          if ($LASTEXITCODE -ne 0) { throw "Private Core RC verification failed" }
+
+  windows-expert-profiles:
+    runs-on: windows-2022
+    timeout-minutes: 30
+    env:
+      GODOT_VERSION: '4.7.2'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+
+      - name: Install matching Godot editor
+        shell: pwsh
+        run: |
+          $version = $env:GODOT_VERSION
+          $release = "https://github.com/godotengine/godot-builds/releases/download/$version-stable"
+          $editorZip = Join-Path $env:RUNNER_TEMP "godot-editor.zip"
+          curl.exe --fail --silent --show-error --location --retry 2 "$release/Godot_v$version-stable_win64.exe.zip" --output $editorZip
+          if ($LASTEXITCODE -ne 0) { throw "Godot editor download failed" }
+          $editorDir = Join-Path $env:RUNNER_TEMP "godot-editor"
+          Expand-Archive -LiteralPath $editorZip -DestinationPath $editorDir
+          $editor = Get-ChildItem -Path $editorDir -Filter '*_console.exe' -File -Recurse | Select-Object -First 1
+          if (-not $editor) { throw "Godot console editor was not found" }
+          "GODOT_EDITOR=$($editor.FullName)" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+
+      - name: Import source project on this runner
+        shell: pwsh
+        run: |
+          $log = & $env:GODOT_EDITOR --headless --path game --editor --import --quit 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:')) { throw "Godot source import failed" }
+
+      - name: Verify X01 private Expert foundation control and cap mechanism on Windows
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'x01-expert-foundation-profile'
+          $pilot = (Resolve-Path tools/x01_expert_foundation_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^X01 Expert foundation controls=2 prospective_cap=15 effective_cap=10 failures=0$')) { throw "X01 Expert foundation verification failed" }
+
+      - name: Verify X02 private Expert Pulse 11–15 actual firing and contacts on Windows
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'x02-expert-pulse-profile'
+          $pilot = (Resolve-Path tools/x02_expert_pulse_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^X02 Expert Pulse ranks=5 controls=12 failures=0$')) { throw "X02 Expert Pulse verification failed" }
+
+      - name: Verify X03 private Expert Spreader 11–15 actual firing and contacts on Windows
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'x03-expert-spreader-profile'
+          $pilot = (Resolve-Path tools/x03_expert_spreader_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^X03 Expert Spreader ranks=5 controls=12 failures=0$')) { throw "X03 Expert Spreader verification failed" }
+
+      - name: Verify X04 private Expert Warden 11–15 actual firing and contacts on Windows
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'x04-expert-warden-profile'
+          $pilot = (Resolve-Path tools/x04_expert_warden_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^X04 Expert Warden ranks=5 controls=12 failures=0$')) { throw "X04 Expert Warden verification failed" }
+
+      - name: Verify X05 private Expert Flare 11–15 actual firing and contacts on Windows
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'x05-expert-flare-profile'
+          $pilot = (Resolve-Path tools/x05_expert_flare_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^X05 Expert Flare ranks=5 controls=12 failures=0$')) { throw "X05 Expert Flare verification failed" }
+
+      - name: Verify X06 private Expert Threadbeam 11–15 actual ray, acquisition and contacts on Windows
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'x06-expert-threadbeam-profile'
+          $pilot = (Resolve-Path tools/x06_expert_threadbeam_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^X06 Expert Threadbeam ranks=5 controls=12 failures=0$')) { throw "X06 Expert Threadbeam verification failed" }
+
+      - name: Verify X07 private Expert Crossline 11–15 actual alternating lanes and contacts on Windows
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'x07-expert-crossline-profile'
+          $pilot = (Resolve-Path tools/x07_expert_crossline_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^X07 Expert Crossline ranks=5 controls=12 failures=0$')) { throw "X07 Expert Crossline verification failed" }
+
+  windows-rc2-integration:
+    runs-on: windows-2022
+    timeout-minutes: 45
+    env:
+      GODOT_VERSION: '4.7.2'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+
+      - name: Install matching Godot editor
+        shell: pwsh
+        run: |
+          $version = $env:GODOT_VERSION
+          $release = "https://github.com/godotengine/godot-builds/releases/download/$version-stable"
+          $editorZip = Join-Path $env:RUNNER_TEMP "godot-editor.zip"
+          curl.exe --fail --silent --show-error --location --retry 2 "$release/Godot_v$version-stable_win64.exe.zip" --output $editorZip
+          if ($LASTEXITCODE -ne 0) { throw "Godot editor download failed" }
+          $editorDir = Join-Path $env:RUNNER_TEMP "godot-editor"
+          Expand-Archive -LiteralPath $editorZip -DestinationPath $editorDir
+          $editor = Get-ChildItem -Path $editorDir -Filter '*_console.exe' -File -Recurse | Select-Object -First 1
+          if (-not $editor) { throw "Godot console editor was not found" }
+          "GODOT_EDITOR=$($editor.FullName)" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+
+      - name: Import source project on this runner
+        shell: pwsh
+        run: |
+          $log = & $env:GODOT_EDITOR --headless --path game --editor --import --quit 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:')) { throw "Godot source import failed" }
+
+      - name: Verify R32 genuine integrated Normal Expert Bullet and cold records on Windows
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'r32-integrated-candidate'
+          $pilot = (Resolve-Path tools/r32_integrated_candidate_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot res://rc/private_core_entry.tscn 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^R32 actual Normal=6 min=[0-9.]+ Expert=6 min=[0-9.]+ Bullet=[0-9.]+ physical_offers=[0-9]+ failures=0$')) { throw "R32 integrated source or actual mode persistence failed" }
+      - name: Verify R36 actual full Bullet campaign authority and independent cold records on Windows
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'r32-integrated-candidate'
+          $pilot = (Resolve-Path tools/r36_full_bullet_authority_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot res://rc/private_core_entry.tscn 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^R36 actual full Bullet stages=12 min=[0-9.]+ replays=2 failures=0$')) { throw "R36 actual full Bullet authority failed" }
+
+      - name: Verify R37 actual four mode title, briefing, retry and replay on Windows
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'r32-integrated-candidate'
+          $pilot = (Resolve-Path tools/r37_full_mode_ui_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot res://rc/private_core_entry.tscn 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^R37 actual four mode menu starts=2 replay=2 failures=0$')) { throw "R37 actual private four-mode menu failed" }
+
+
+  windows-bullet-normal:
+    runs-on: windows-2022
+    timeout-minutes: 45
+    env:
+      GODOT_VERSION: '4.7.2'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+
+      - name: Install matching Godot editor
+        shell: pwsh
+        run: |
+          $version = $env:GODOT_VERSION
+          $release = "https://github.com/godotengine/godot-builds/releases/download/$version-stable"
+          $editorZip = Join-Path $env:RUNNER_TEMP "godot-editor.zip"
+          curl.exe --fail --silent --show-error --location --retry 2 "$release/Godot_v$version-stable_win64.exe.zip" --output $editorZip
+          if ($LASTEXITCODE -ne 0) { throw "Godot editor download failed" }
+          $editorDir = Join-Path $env:RUNNER_TEMP "godot-editor"
+          Expand-Archive -LiteralPath $editorZip -DestinationPath $editorDir
+          $editor = Get-ChildItem -Path $editorDir -Filter '*_console.exe' -File -Recurse | Select-Object -First 1
+          if (-not $editor) { throw "Godot console editor was not found" }
+          "GODOT_EDITOR=$($editor.FullName)" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+
+      - name: Import source project on this runner
+        shell: pwsh
+        run: |
+          $log = & $env:GODOT_EDITOR --headless --path game --editor --import --quit 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:')) { throw "Godot source import failed" }
+
+      - name: Verify R34 actual six matched Normal Bullet sectors and pressure on Windows
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'r34-full-bullet-campaign'
+          $pilot = (Resolve-Path tools/r34_bullet_campaign_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot res://rc/private_core_entry.tscn 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^R34 full Bullet actual pairs=12 min=[0-9.]+ max_delta=[0-9.]+ entry=6 pressure_hits=[0-9]+ failures=0$')) { throw "R34 full matched Normal Bullet source failed" }
+
+
+  windows-bullet-expert:
+    runs-on: windows-2022
+    timeout-minutes: 45
+    env:
+      GODOT_VERSION: '4.7.2'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+
+      - name: Install matching Godot editor
+        shell: pwsh
+        run: |
+          $version = $env:GODOT_VERSION
+          $release = "https://github.com/godotengine/godot-builds/releases/download/$version-stable"
+          $editorZip = Join-Path $env:RUNNER_TEMP "godot-editor.zip"
+          curl.exe --fail --silent --show-error --location --retry 2 "$release/Godot_v$version-stable_win64.exe.zip" --output $editorZip
+          if ($LASTEXITCODE -ne 0) { throw "Godot editor download failed" }
+          $editorDir = Join-Path $env:RUNNER_TEMP "godot-editor"
+          Expand-Archive -LiteralPath $editorZip -DestinationPath $editorDir
+          $editor = Get-ChildItem -Path $editorDir -Filter '*_console.exe' -File -Recurse | Select-Object -First 1
+          if (-not $editor) { throw "Godot console editor was not found" }
+          "GODOT_EDITOR=$($editor.FullName)" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+
+      - name: Import source project on this runner
+        shell: pwsh
+        run: |
+          $log = & $env:GODOT_EDITOR --headless --path game --editor --import --quit 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:')) { throw "Godot source import failed" }
+
+      - name: Verify R35 actual six matched Expert Bullet sectors and pressure on Windows
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'r35-full-expert-bullet-campaign'
+          $pilot = (Resolve-Path tools/r35_expert_bullet_campaign_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot res://rc/private_core_entry.tscn 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^R35 full Expert Bullet actual pairs=12 min=[0-9.]+ max_delta=[0-9.]+ entry=6 pressure_hits=[0-9]+ failures=0$')) { throw "R35 full matched Expert Bullet source failed" }
+
+
+  windows-paced-expert:
+    runs-on: windows-2022
+    timeout-minutes: 45
+    env:
+      GODOT_VERSION: '4.7.2'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+
+      - name: Install matching Godot editor
+        shell: pwsh
+        run: |
+          $version = $env:GODOT_VERSION
+          $release = "https://github.com/godotengine/godot-builds/releases/download/$version-stable"
+          $editorZip = Join-Path $env:RUNNER_TEMP "godot-editor.zip"
+          curl.exe --fail --silent --show-error --location --retry 2 "$release/Godot_v$version-stable_win64.exe.zip" --output $editorZip
+          if ($LASTEXITCODE -ne 0) { throw "Godot editor download failed" }
+          $editorDir = Join-Path $env:RUNNER_TEMP "godot-editor"
+          Expand-Archive -LiteralPath $editorZip -DestinationPath $editorDir
+          $editor = Get-ChildItem -Path $editorDir -Filter '*_console.exe' -File -Recurse | Select-Object -First 1
+          if (-not $editor) { throw "Godot console editor was not found" }
+          "GODOT_EDITOR=$($editor.FullName)" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+
+      - name: Import source project on this runner
+        shell: pwsh
+        run: |
+          $log = & $env:GODOT_EDITOR --headless --path game --editor --import --quit 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:')) { throw "Godot source import failed" }
+
+      - name: Verify R38 paced Expert and Expert Bullet actual matched duration on Windows
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'r38-paced-expert'
+          $pilot = (Resolve-Path tools/r38_expert_pacing_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot res://rc/private_core_entry.tscn 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^R38 paced full Expert Bullet actual pairs=12 min=[0-9.]+ max_delta=[0-9.]+ entry=6 pressure_hits=[0-9]+ failures=0$')) { throw "R38 paced actual matched Expert Bullet failed" }
+
+
+  windows-full-campaign:
+    runs-on: windows-2022
+    timeout-minutes: 45
+    env:
+      GODOT_VERSION: '4.7.2'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+
+      - name: Install matching Godot editor
+        shell: pwsh
+        run: |
+          $version = $env:GODOT_VERSION
+          $release = "https://github.com/godotengine/godot-builds/releases/download/$version-stable"
+          $editorZip = Join-Path $env:RUNNER_TEMP "godot-editor.zip"
+          curl.exe --fail --silent --show-error --location --retry 2 "$release/Godot_v$version-stable_win64.exe.zip" --output $editorZip
+          if ($LASTEXITCODE -ne 0) { throw "Godot editor download failed" }
+          $editorDir = Join-Path $env:RUNNER_TEMP "godot-editor"
+          Expand-Archive -LiteralPath $editorZip -DestinationPath $editorDir
+          $editor = Get-ChildItem -Path $editorDir -Filter '*_console.exe' -File -Recurse | Select-Object -First 1
+          if (-not $editor) { throw "Godot console editor was not found" }
+          "GODOT_EDITOR=$($editor.FullName)" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+
+      - name: Import source project on this runner
+        shell: pwsh
+        run: |
+          $log = & $env:GODOT_EDITOR --headless --path game --editor --import --quit 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:')) { throw "Godot source import failed" }
+
+      - name: Verify R38 actual four complete private campaign modes on Windows
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'r38-final-four-modes'
+          $pilot = (Resolve-Path tools/r38_integrated_four_modes_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot res://rc/private_core_entry.tscn 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^R38 actual four mode clears=24 max_delta=[0-9.]+ worst_quiet=[0-9.]+ failures=0$')) { throw "R38 complete four campaign modes failed" }
+
+
+
+  windows-playtest:
+    # Keep the existing required check name and fail closed on every job.
+    if: ${{ always() }}
+    needs: [windows-package, windows-legacy, windows-core, windows-normal-core, windows-expert-early, windows-expert-late, windows-campaign, windows-private-package, windows-expert-profiles, windows-rc2-integration, windows-bullet-normal, windows-bullet-expert, windows-paced-expert, windows-full-campaign]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require every Windows job to pass
+        env:
+          PACKAGE: ${{ needs.windows-package.result }}
+          LEGACY: ${{ needs.windows-legacy.result }}
+          CORE: ${{ needs.windows-core.result }}
+          CAMPAIGN: ${{ needs.windows-campaign.result }}
+          NORMAL_CORE: ${{ needs.windows-normal-core.result }}
+          EXPERT_EARLY: ${{ needs.windows-expert-early.result }}
+          EXPERT_LATE: ${{ needs.windows-expert-late.result }}
+          PRIVATE_PACKAGE: ${{ needs.windows-private-package.result }}
+          EXPERT_PROFILES: ${{ needs.windows-expert-profiles.result }}
+          RC2_INTEGRATION: ${{ needs.windows-rc2-integration.result }}
+          BULLET_NORMAL: ${{ needs.windows-bullet-normal.result }}
+          BULLET_EXPERT: ${{ needs.windows-bullet-expert.result }}
+          PACED_EXPERT: ${{ needs.windows-paced-expert.result }}
+          FULL_CAMPAIGN: ${{ needs.windows-full-campaign.result }}
+        run: |
+          for result in "$PACKAGE" "$LEGACY" "$CORE" "$CAMPAIGN" "$NORMAL_CORE" "$EXPERT_EARLY" "$EXPERT_LATE" "$PRIVATE_PACKAGE" "$EXPERT_PROFILES" "$RC2_INTEGRATION" "$BULLET_NORMAL" "$BULLET_EXPERT" "$PACED_EXPERT" "$FULL_CAMPAIGN"; do
+            test "$result" = success || exit 1
+          done
+)) { throw "R40a migration checks failed" }
 
       - name: Verify C01 internal tier survival and terminal settlement on Windows
         shell: pwsh
