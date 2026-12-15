@@ -76,6 +76,14 @@ func pending_liveries(route: String, objective: String) -> Array[String]:
 
 
 func _ready() -> void:
+	var scope := preload("res://rc/private_scope.gd")
+	if scope.requested():
+		if not scope.valid():
+			profile = fresh_profile()
+			recovery_required = true
+			return
+		save_path = scope.settings_path()
+		DirAccess.make_dir_recursive_absolute(save_path.get_base_dir())
 	if load_profile() != OK:
 		push_warning("Local profile unavailable. Using starter gear for this session.")
 

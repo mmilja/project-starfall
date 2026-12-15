@@ -61,8 +61,11 @@ func configure_normal_campaign_title(store: Node) -> void:
 
 func _normal_title() -> void:
 	_clear()
-	_heading("Normal campaign · internal qualification")
 	var store := _normal_title_store
+	if bool(store.get_meta("starfall_private_rc", false)):
+		_private_rc_title(store)
+		return
+	_heading("Normal campaign · internal qualification")
 	var start := _button("Start Normal campaign", func():
 		var session := NormalCampaign.from_title(store, NormalCampaign.CHAIN[0], true)
 		if session != null:
@@ -93,6 +96,28 @@ func _normal_title() -> void:
 				CoreCampaign.open_briefing(get_tree(), store, route, session))
 		standalone.disabled = not NormalCampaign.unlocked(store, route)
 	_button("Back to public title", _go.bind(context.TITLE))
+	get_node("/root/Access").require_fresh_confirm()
+	start.grab_focus()
+
+
+func _private_rc_title(store: Node) -> void:
+	_heading("Project Starfall · RC2")
+	_display_label(options, "Private Core playtest · Classic · Separate saves · " + String(ProjectSettings.get_setting("application/config/version", "Editor")))
+	var start := _button("Start Normal route qualification", func():
+		var session := NormalCampaign.from_title(store, CoreFit.ROUTE, true, false, true, "", false, {}, true)
+		if session != null: CoreCampaign.open_briefing(get_tree(), store, CoreFit.ROUTE, session))
+	start.text = "Start Normal campaign"
+	for candidate: String in NormalCampaign.CHAIN:
+		var route := candidate
+		var button := _button("Replay " + store.catalog.sectors[route].display_name, func():
+			var session := NormalCampaign.from_title(store, route, false, false, true, "", false, {}, true)
+			if session != null: CoreCampaign.open_briefing(get_tree(), store, route, session))
+		button.disabled = not NormalCampaign.unlocked(store, route)
+	_button("Optional Core practice", func():
+		context.set_meta(&"c25r_practice_return_store", store)
+		_go("res://ui/c14_practice_briefing.tscn"))
+	_button("Settings", _settings)
+	_button("Exit game", func(): get_tree().quit())
 	get_node("/root/Access").require_fresh_confirm()
 	start.grab_focus()
 
@@ -796,7 +821,7 @@ func _settings(page: String = "", focus_name: String = "") -> void:
 			if core_controls:
 				_display_label(body, get_parent().core_control_hint())
 			for action in access.ACTIONS:
-				if core_controls and action == "active_shield":
+				if (core_controls or preload("res://rc/private_scope.gd").valid()) and action == "active_shield":
 					continue
 				var binding := _button("%s    %s" % [action.capitalize(), access.binding_label(_controls_action(action))], _capture.bind(action), body)
 				binding.name = "Binding" + action.to_pascal_case()

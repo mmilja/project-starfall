@@ -7,6 +7,14 @@ var defaults := {}
 
 
 func _ready() -> void:
+	if preload("res://rc/private_scope.gd").valid():
+		for event in InputMap.action_get_events(&"secondary_fire"):
+			if event is InputEventMouseButton:
+				var right := event.duplicate() as InputEventMouseButton
+				right.button_index = MOUSE_BUTTON_RIGHT
+				InputMap.action_erase_event(&"secondary_fire", event)
+				InputMap.action_add_event(&"secondary_fire", right)
+		InputMap.action_erase_events(&"active_shield")
 	for action in ACTIONS:
 		defaults[action] = InputMap.action_get_events(action)
 	for bus in BUSES:
