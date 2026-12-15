@@ -101,6 +101,58 @@ func _verify(title: Node) -> void:
 	if brief == null or brief._normal_campaign == null or not brief._normal_campaign.is_live_qualification() or not brief._normal_campaign._hardening_pacing:
 		_fail("Incorrect private briefing")
 		return
+	var fit_contract := preload("res://profile/core_fit_contract.gd")
+	var before: Dictionary = _store.profile.duplicate(true)
+	var original: Dictionary = brief._fit_draft.duplicate(true)
+	var preview: Control = brief._private_fit_preview
+	var primary := brief.options.find_child("FitPrimary", true, false) as OptionButton
+	if preview == null or primary == null or primary.item_count != 6:
+		_fail("Private fit preview or catalog unavailable")
+		return
+	for i in primary.item_count:
+		if primary.is_item_disabled(i) != (primary.get_item_metadata(i) not in _store.profile.owned_modules):
+			_fail("Locked fitting choice mismatch")
+			return
+	brief._fit_secondary_path.select(1)
+	brief._fit_secondary_path.item_selected.emit(1)
+	brief._fit_utility_path.select(2)
+	brief._fit_utility_path.item_selected.emit(2)
+	if brief._fit_draft.secondary_path != "A" or brief._fit_draft.utility_path != "B" or not fit_contract.inspect(_store, Session.CHAIN[0], brief._fit_draft, true).ok:
+		_fail("Selected owned paths not admitted")
+		return
+	brief._fit_secondary_path.select(0)
+	brief._fit_secondary_path.item_selected.emit(0)
+	brief._fit_utility_path.select(0)
+	brief._fit_utility_path.item_selected.emit(0)
+	for id in fit_contract.Modules.SLOT_MODULES.primary:
+		var sample := original.duplicate(true)
+		sample.gear.primary = id
+		preview.set_draft(sample)
+		if not preview._valid or preview._fittings._gear.primary != id:
+			_fail("Fitted primary art mismatch " + id)
+			return
+	for slot in ["secondary", "utility"]:
+		for id in fit_contract.Modules.SLOT_MODULES[slot]:
+			var sample := original.duplicate(true)
+			sample.gear[slot] = id
+			preview.set_draft(sample)
+			if not preview._valid or preview._fittings._gear[slot] != id:
+				_fail("Fitted slot art mismatch " + id)
+				return
+	preview.set_draft(original)
+	var compare := brief.options.get_node("CompareEquippedFit") as Button
+	compare.pressed.emit()
+	if not brief._private_fit_compare.visible or _store.profile != before:
+		_fail("Fit comparison changed profile or did not display")
+		return
+	brief.options.get_node("Settings").pressed.emit()
+	await get_tree().process_frame
+	brief._menu(true)
+	await get_tree().process_frame
+	if brief._fit_draft != original or not brief.options.get_node("Settings").has_focus() or _store.profile != before:
+		_fail("Fit settings return lost draft or changed profile")
+		return
+	print("R03 actual fitting preview six primaries and all secondary/utility art plus preserved draft passed")
 	brief._fit_launch.pressed.emit()
 	await get_tree().scene_changed
 	var sortie := get_tree().current_scene

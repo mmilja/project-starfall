@@ -47,6 +47,11 @@ var _fit_secondary_path: OptionButton
 var _fit_utility_path: OptionButton
 var _fit_status: Label
 var _fit_launch: Button
+var _private_fit_preview: Control
+var _private_fit_detail: Label
+var _private_fit_compare: Label
+var _compare_open := false
+const RCFitPreview := preload("res://rc/fit_preview.gd")
 
 
 ## Explicit off-tree fixture injection; no title navigation enables this.
@@ -113,6 +118,10 @@ func _normal_title(focus_settings := false) -> void:
 
 func _is_private_title() -> bool:
 	return _normal_title_store != null and bool(_normal_title_store.get_meta("starfall_private_rc", false))
+
+
+func _is_private_fit() -> bool:
+	return selector and _core_campaign_store != null and _normal_campaign != null and _normal_campaign.is_live_qualification() and bool(_core_campaign_store.get_meta("starfall_private_rc", false))
 
 
 func _private_open(page: String, focus := "") -> void:
@@ -204,7 +213,7 @@ func _ready() -> void:
 	add_child(panel)
 	panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	panel.color = Color("131d29")
-	if _is_private_title(): RCConsole.backdrop(panel)
+	if _is_private_title() or _is_private_fit(): RCConsole.backdrop(panel)
 	_menu_center = CenterContainer.new()
 	panel.add_child(_menu_center)
 	_menu_center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -300,7 +309,7 @@ func _go(path: String) -> void:
 
 func _clear() -> void:
 	_scale_percent = get_node("/root/LocalProfile").profile.settings.get("UI scale", 100)
-	var private := _is_private_title()
+	var private := _is_private_title() or _is_private_fit()
 	var scroll := _scale_percent > 100 or private
 	var target: Control = _menu_scroll if scroll else _menu_center
 	_menu_scroll.visible = scroll
@@ -487,6 +496,9 @@ func _core_campaign_briefing() -> void:
 
 
 func _normal_fit_briefing() -> void:
+	if _is_private_fit():
+		_private_fit_briefing()
+		return
 	_clear()
 	var store := _core_campaign_store
 	var live_route := _normal_campaign.is_live_qualification()
@@ -590,6 +602,165 @@ func _normal_fit_briefing() -> void:
 	source.grab_focus()
 
 
+func _private_fit_heading(parent: Control, text: String) -> void:
+	var label := Label.new()
+	label.text = text
+	label.add_theme_font_size_override("font_size", roundi(20 * _scale_percent / 100.0))
+	label.add_theme_color_override("font_color", RCConsole.CYAN)
+	parent.add_child(label)
+
+
+func _private_fit_briefing() -> void:
+	_clear()
+	settings_open = false
+	var store := _core_campaign_store
+	_private_text(store.catalog.sectors[_core_campaign_route].display_name, 32, RCConsole.TEXT)
+	_private_text("NORMAL  /  SHIP FITTING  /  CLASSIC", 17, RCConsole.CYAN)
+	_private_text(store.catalog.sectors[_core_campaign_route].briefing, 16, RCConsole.MUTED)
+	if _normal_campaign.origin().kind == "standalone":
+		_private_text("Standalone replay · no new sector unlocks", 16, RCConsole.AMBER)
+	var carried := _normal_campaign.carried_fit_draft()
+	if _fit_draft.is_empty():
+		if not carried.is_empty():
+			_fit_source = -2
+			_fit_draft = carried.duplicate(true)
+		else: _fit_draft = CoreFit.current_draft(store)
+	var arrangement: BoxContainer = HBoxContainer.new() if _scale_percent == 100 else VBoxContainer.new()
+	arrangement.add_theme_constant_override("separation", 14)
+	options.add_child(arrangement)
+	var visual := VBoxContainer.new()
+	visual.custom_minimum_size.x = 240 if _scale_percent == 100 else 0
+	visual.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	arrangement.add_child(visual)
+	_private_fit_heading(visual, "Fitted ship")
+	_private_fit_preview = RCFitPreview.new()
+	_private_fit_preview.name = "FitPreview"
+	visual.add_child(_private_fit_preview)
+	_display_label(visual, "Installed art · firing pattern schematic, not to scale")
+	var rows := VBoxContainer.new()
+	rows.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	arrangement.add_child(rows)
+	_private_fit_heading(rows, "Equipment")
+	var source := OptionButton.new()
+	source.name = "FitSource"
+	source.fit_to_longest_item = false
+	source.add_item("Current equipped gear")
+	source.set_item_metadata(0,-1)
+	if not carried.is_empty():
+		source.add_item("Previous selected fit")
+		source.set_item_metadata(1,-2)
+		if _fit_source == -2: source.select(1)
+	for index in store.profile.preset_slots.size():
+		var preset: Variant = store.profile.preset_slots[index]
+		if preset == null: continue
+		source.add_item("Preset: " + preset.name)
+		source.set_item_metadata(source.item_count - 1,index)
+		if index == _fit_source: source.select(source.item_count - 1)
+	rows.add_child(source)
+	source.item_selected.connect(func(index: int):
+		_fit_source = source.get_item_metadata(index)
+		_fit_draft = _normal_campaign.carried_fit_draft() if _fit_source == -2 else (CoreFit.current_draft(store) if _fit_source == -1 else CoreFit.preset_draft(store, _fit_source))
+		_private_fit_briefing.call_deferred())
+	for key: String in ["primary", "secondary", "utility"]:
+		var slot := key
+		_private_fit_heading(rows, slot.capitalize())
+		var picker := OptionButton.new()
+		picker.name = "Fit" + slot.capitalize()
+		picker.fit_to_longest_item = false
+		for id in CoreFit.Modules.SLOT_MODULES[slot]:
+			var owned: bool = id in store.profile.owned_modules
+			picker.add_item(String(id).capitalize() + ("" if owned else " · locked"))
+			picker.set_item_metadata(picker.item_count - 1,id)
+			picker.set_item_disabled(picker.item_count - 1,not owned)
+			if id == _fit_draft.gear[slot]: picker.select(picker.item_count - 1)
+		if _fit_draft.gear[slot] not in CoreFit.Modules.SLOT_MODULES[slot]:
+			picker.add_item("Unavailable saved module")
+			picker.set_item_metadata(picker.item_count - 1, _fit_draft.gear[slot])
+			picker.set_item_disabled(picker.item_count - 1,true)
+			picker.select(picker.item_count - 1)
+		rows.add_child(picker)
+		picker.item_selected.connect(func(index: int):
+			if picker.is_item_disabled(index): return
+			_fit_draft.gear[slot] = picker.get_item_metadata(index)
+			_refresh_fit())
+	_private_fit_heading(rows, "Secondary path")
+	_fit_secondary_path = OptionButton.new()
+	_fit_secondary_path.name = "FitSecondaryPath"
+	_fit_secondary_path.fit_to_longest_item = false
+	rows.add_child(_fit_secondary_path)
+	_private_fit_heading(rows, "Utility path")
+	_fit_utility_path = OptionButton.new()
+	_fit_utility_path.name = "FitUtilityPath"
+	_fit_utility_path.fit_to_longest_item = false
+	rows.add_child(_fit_utility_path)
+	for path in CoreFit.PATHS:
+		for picker in [_fit_secondary_path,_fit_utility_path]:
+			picker.add_item(path)
+			picker.set_item_metadata(picker.item_count-1,path)
+	_fit_secondary_path.select(CoreFit.PATHS.find(_fit_draft.secondary_path))
+	_fit_utility_path.select(CoreFit.PATHS.find(_fit_draft.utility_path))
+	_fit_secondary_path.item_selected.connect(func(index: int):
+		_fit_draft.secondary_path = _fit_secondary_path.get_item_metadata(index)
+		_refresh_fit())
+	_fit_utility_path.item_selected.connect(func(index: int):
+		_fit_draft.utility_path = _fit_utility_path.get_item_metadata(index)
+		_refresh_fit())
+	_private_fit_detail = _private_text("", 17, RCConsole.TEXT)
+	_private_fit_detail.name = "FitDetails"
+	_button("Compare equipped fit", func():
+		_compare_open = not _compare_open
+		_refresh_fit())
+	_private_fit_compare = _private_text("", 16, RCConsole.MUTED)
+	_private_fit_compare.name = "FitComparison"
+	_fit_status = _private_text("", 17, RCConsole.AMBER)
+	_fit_status.name = "FitStatus"
+	_fit_launch = _private_action("Launch sortie", "", func():
+		if not _normal_campaign.can_brief(store, _core_campaign_route): return
+		var selected := CoreFit.inspect(store, _core_campaign_route, _fit_draft, true)
+		if not selected.ok:
+			_refresh_fit()
+			return
+		var packed := CoreFit.scene_for(selected.fit)
+		if packed == null: return
+		var fixture := packed.instantiate()
+		fixture.sector_id = _core_campaign_route
+		fixture.encounter = store.catalog.sectors[_core_campaign_route].encounter
+		fixture.internal_route_label = store.catalog.sectors[_core_campaign_route].display_name
+		if not fixture.configure_core_campaign_sortie(store, "", {}, _normal_campaign, selected.fit):
+			fixture.free()
+			return
+		get_tree().change_scene_to_node(fixture), "LaunchLiveRoute")
+	_button("Settings", _settings)
+	_button("Back to Campaign", _go.bind(context.TITLE))
+	_refresh_fit()
+	get_node("/root/Access").require_fresh_confirm()
+	source.grab_focus()
+
+
+func _private_fit_details() -> void:
+	if not is_instance_valid(_private_fit_preview) or not is_instance_valid(_private_fit_detail): return
+	var gear: Dictionary = _fit_draft.gear
+	_private_fit_preview.set_draft(_fit_draft)
+	var module := CoreFit.Modules
+	var lines: PackedStringArray = []
+	for slot in ["primary", "secondary"]:
+		var id: String = gear[slot]
+		lines.append(id.capitalize() + ": " + module.EFFECTS.get(id, "Unavailable") + " " + module.TRADE_OFFS.get(id, ""))
+	var utility: String = gear.utility
+	var ul: Array = CoreFit.UTILITY_LABELS.get(utility, ["Unavailable", "Unavailable"])
+	var path: String = _fit_draft.utility_path
+	lines.append("Utility · " + utility.capitalize() + ": " + (("Faster steering; passive shield pickups only." if utility == "engine_accelerator" else "Baseline rig; passive shield pickups only.") if path == "Stock" else String(ul[0 if path == "A" else 1])))
+	lines.append("Paths · Secondary " + _fit_draft.secondary_path + " / Utility " + path)
+	_private_fit_detail.text = "\n".join(lines)
+	_private_fit_compare.visible = _compare_open
+	if _compare_open:
+		var old: Dictionary = CoreFit.current_draft(_core_campaign_store)
+		var changes: PackedStringArray = []
+		for slot in ["primary", "secondary", "utility"]:
+			changes.append(slot.capitalize() + ": " + String(old.gear[slot]).capitalize() + " → " + String(gear[slot]).capitalize())
+		_private_fit_compare.text = "\n".join(changes)
+
+
 func _refresh_fit() -> void:
 	if not is_instance_valid(_fit_status) or not is_instance_valid(_fit_launch): return
 	var secondary_labels: Array = CoreFit.SECONDARY_LABELS.get(_fit_draft.gear.secondary, ["Unavailable", "Unavailable"])
@@ -599,6 +770,9 @@ func _refresh_fit() -> void:
 		_fit_utility_path.set_item_text(i, CoreFit.PATHS[i] + " · " + utility_labels[i - 1])
 	var selected := CoreFit.inspect(_core_campaign_store, _core_campaign_route, _fit_draft, _normal_campaign.is_live_qualification())
 	_fit_status.text = selected.reason + "\nAppearance: " + String(_fit_draft.style).capitalize()
+	if _is_private_fit():
+		_fit_status.text = "Ready to launch · " + String(_fit_draft.style).capitalize() if selected.ok else selected.reason
+		_private_fit_details()
 	_fit_launch.disabled = not selected.ok or not _normal_campaign.can_brief(_core_campaign_store, _core_campaign_route)
 
 
@@ -730,6 +904,10 @@ func _menu(focus_settings := false) -> void:
 	settings_open = false
 	if _normal_title_store != null:
 		_normal_title(focus_settings)
+		return
+	if _is_private_fit():
+		_private_fit_briefing()
+		if focus_settings: options.get_node("Settings").grab_focus()
 		return
 	if internal_practice_briefing:
 		_practice_briefing(focus_settings)
