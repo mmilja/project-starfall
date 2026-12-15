@@ -216,12 +216,6 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "Exported candidate verification failed" }
           Get-Content "builds/ProjectStarfall-O04-$commit-Windows-x86_64.zip.sha256" >> $env:GITHUB_STEP_SUMMARY
 
-      - name: Verify native extracted private Core RC and editor entry (no private artifact upload)
-        shell: pwsh
-        run: |
-          python tools/package_private_rc.py --godot "$env:GODOT_EDITOR" --output-dir "$env:RUNNER_TEMP/private-core-rc" --verify
-          if ($LASTEXITCODE -ne 0) { throw "Private Core RC verification failed" }
-
       - name: Upload exact-build mastery appearance captures
         uses: actions/upload-artifact@v4
         with:
@@ -476,6 +470,16 @@ jobs:
           $log | Write-Output
           if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^R17 named dynamic source variants=18 actual_routes=4 failures=0$')) { throw "R17 finite physical source failed" }
 
+      - name: Verify N02 measured Dead Colony pacing on Windows
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'n02-pacing-profile'
+          $pilot = (Resolve-Path tools/n02_colony_quiet_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^N02 measured pacing rows=96 failures=0$')) { throw "N02 measured Colony pacing evidence failed" }
+
   windows-core:
     runs-on: windows-2022
     timeout-minutes: 30
@@ -658,7 +662,6 @@ jobs:
           $log | Write-Output
           if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^C14 optional briefing, all live Core practice beats, skip and no bank passed$')) { throw "C14 optional internal Core practice checks failed" }
 
-
       - name: Verify C15 immutable score and Core terminal evidence on Windows
         shell: pwsh
         run: |
@@ -668,7 +671,6 @@ jobs:
           $code = $LASTEXITCODE
           $log | Write-Output
           if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^C15 score contract verified: immutable metadata, real Core contacts and Warden terminal, proof-only normalized scoring$')) { throw "C15 verification failed" }
-
 
       - name: Verify C16 frozen Core profile transaction on Windows
         shell: pwsh
@@ -680,7 +682,6 @@ jobs:
           $log | Write-Output
           if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^C16 Core outcome verified: actual carrier, Warden selection, atomic Retry Save, bounded receipt and cold Legacy compatibility$')) { throw "C16 verification failed" }
 
-
       - name: Verify C17 Core goal and Legacy reflect compatibility on Windows
         shell: pwsh
         run: |
@@ -690,7 +691,6 @@ jobs:
           $code = $LASTEXITCODE
           $log | Write-Output
           if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^C17 compatibility verified: Core Saffron and actual Thread v2, Legacy reflect separation, authored finite shield pickup$')) { throw "C17 verification failed" }
-
 
       - name: Verify C18 internal campaign recovery handoff on Windows
         shell: pwsh
@@ -909,7 +909,6 @@ jobs:
           $log | Write-Output
           if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^E08 live Anchor .*failures=0$')) { throw "E08 Anchor Shot placement checks failed" }
 
-
       - name: Verify E09 utility proof ledger and actual pickup/steering on Windows
         shell: pwsh
         run: |
@@ -919,7 +918,6 @@ jobs:
           $code = $LASTEXITCODE
           $log | Write-Output
           if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^E09 utility verified: actual authored rank proofs, physical pickup radii, straight keyboard/mouse Hold/Toggle and Legacy separation$')) { throw "E09 verification failed" }
-
 
       - name: Verify E10 Focus Lens projectile snapshots on Windows
         shell: pwsh
@@ -931,7 +929,6 @@ jobs:
           $log | Write-Output
           if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^E10 Focus Lens verified: bounded real launch geometry on five primaries, GF05 snapshots, immutable Flare fork, same cadence and payload$')) { throw "E10 verification failed" }
 
-
       - name: Verify E11 Vector Lens actual movement snapshots on Windows
         shell: pwsh
         run: |
@@ -941,7 +938,6 @@ jobs:
           $code = $LASTEXITCODE
           $log | Write-Output
           if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^E11 Vector Lens verified: actual keyboard/mouse direction, bounded lead/trail snapshots, cue and unchanged payload$')) { throw "E11 verification failed" }
-
 
       - name: Verify E12 finite shield carrier pickup and reserve on Windows
         shell: pwsh
@@ -953,7 +949,6 @@ jobs:
           $log | Write-Output
           if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^E12 finite shield verified: empty reserve versus reach, both inputs, cap/same-step pickup, T10/T1/fatal and Retry$')) { throw "E12 verification failed" }
 
-
       - name: Verify E13 Induction paid projectile travel on Windows
         shell: pwsh
         run: |
@@ -964,7 +959,6 @@ jobs:
           $log | Write-Output
           if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^E13 induction verified: actual paid travel snapshots, A/B ranged mark, bounded clip and Rail contact limit$')) { throw "E13 verification failed" }
 
-
       - name: Verify E14 Flux physical adaptive pickup timing on Windows
         shell: pwsh
         run: |
@@ -974,7 +968,6 @@ jobs:
           $code = $LASTEXITCODE
           $log | Write-Output
           if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^E14 Flux verified: actual same C04 tokens/rolls, immutable physical timing, both inputs, clear/miss/fatal/Retry$')) { throw "E14 verification failed" }
-
 
       - name: Verify E15 Supply Cell finite ammo pickup on Windows
         shell: pwsh
@@ -1005,76 +998,6 @@ jobs:
           $code = $LASTEXITCODE
           $log | Write-Output
           if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^E17r selected-fit matrix primary=18 secondary=16 induction=8 pairs=36 admitted=2112 rejected=1344 failures=0$')) { throw "E17r selected fitting verification failed" }
-
-      - name: Verify X01 private Expert foundation control and cap mechanism on Windows
-        shell: pwsh
-        run: |
-          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'x01-expert-foundation-profile'
-          $pilot = (Resolve-Path tools/x01_expert_foundation_smoke.gd).Path
-          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot 2>&1
-          $code = $LASTEXITCODE
-          $log | Write-Output
-          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^X01 Expert foundation controls=2 prospective_cap=15 effective_cap=10 failures=0$')) { throw "X01 Expert foundation verification failed" }
-
-      - name: Verify X02 private Expert Pulse 11–15 actual firing and contacts on Windows
-        shell: pwsh
-        run: |
-          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'x02-expert-pulse-profile'
-          $pilot = (Resolve-Path tools/x02_expert_pulse_smoke.gd).Path
-          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot 2>&1
-          $code = $LASTEXITCODE
-          $log | Write-Output
-          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^X02 Expert Pulse ranks=5 controls=12 failures=0$')) { throw "X02 Expert Pulse verification failed" }
-
-      - name: Verify X03 private Expert Spreader 11–15 actual firing and contacts on Windows
-        shell: pwsh
-        run: |
-          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'x03-expert-spreader-profile'
-          $pilot = (Resolve-Path tools/x03_expert_spreader_smoke.gd).Path
-          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot 2>&1
-          $code = $LASTEXITCODE
-          $log | Write-Output
-          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^X03 Expert Spreader ranks=5 controls=12 failures=0$')) { throw "X03 Expert Spreader verification failed" }
-
-      - name: Verify X04 private Expert Warden 11–15 actual firing and contacts on Windows
-        shell: pwsh
-        run: |
-          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'x04-expert-warden-profile'
-          $pilot = (Resolve-Path tools/x04_expert_warden_smoke.gd).Path
-          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot 2>&1
-          $code = $LASTEXITCODE
-          $log | Write-Output
-          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^X04 Expert Warden ranks=5 controls=12 failures=0$')) { throw "X04 Expert Warden verification failed" }
-
-      - name: Verify X05 private Expert Flare 11–15 actual firing and contacts on Windows
-        shell: pwsh
-        run: |
-          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'x05-expert-flare-profile'
-          $pilot = (Resolve-Path tools/x05_expert_flare_smoke.gd).Path
-          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot 2>&1
-          $code = $LASTEXITCODE
-          $log | Write-Output
-          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^X05 Expert Flare ranks=5 controls=12 failures=0$')) { throw "X05 Expert Flare verification failed" }
-
-      - name: Verify X06 private Expert Threadbeam 11–15 actual ray, acquisition and contacts on Windows
-        shell: pwsh
-        run: |
-          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'x06-expert-threadbeam-profile'
-          $pilot = (Resolve-Path tools/x06_expert_threadbeam_smoke.gd).Path
-          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot 2>&1
-          $code = $LASTEXITCODE
-          $log | Write-Output
-          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^X06 Expert Threadbeam ranks=5 controls=12 failures=0$')) { throw "X06 Expert Threadbeam verification failed" }
-
-      - name: Verify X07 private Expert Crossline 11–15 actual alternating lanes and contacts on Windows
-        shell: pwsh
-        run: |
-          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'x07-expert-crossline-profile'
-          $pilot = (Resolve-Path tools/x07_expert_crossline_smoke.gd).Path
-          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot 2>&1
-          $code = $LASTEXITCODE
-          $log | Write-Output
-          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^X07 Expert Crossline ranks=5 controls=12 failures=0$')) { throw "X07 Expert Crossline verification failed" }
 
       - name: Verify B01 actual matched-duration Bullet Hell private pressure on Windows
         shell: pwsh
@@ -1347,16 +1270,6 @@ jobs:
           $log | Write-Output
           if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^C30r Armada qualification rows=56 failures=0$')) { throw "C30r actual Armada qualification failed" }
 
-      - name: Verify N02 measured Dead Colony pacing on Windows
-        shell: pwsh
-        run: |
-          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'n02-pacing-profile'
-          $pilot = (Resolve-Path tools/n02_colony_quiet_smoke.gd).Path
-          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot 2>&1
-          $code = $LASTEXITCODE
-          $log | Write-Output
-          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^N02 measured pacing rows=96 failures=0$')) { throw "N02 measured Colony pacing evidence failed" }
-
   windows-expert-early:
     runs-on: windows-2022
     timeout-minutes: 30
@@ -1429,6 +1342,16 @@ jobs:
           $log | Write-Output
           if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^X14 expanded Expert campaign stages=6 standalone=1 failures=0$')) { throw "X14 expanded Expert campaign verification failed" }
 
+      - name: Verify X11 actual expanded Expert Hive stage and Hive Sovereign on Windows
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'x11-expert-hive-stage'
+          $pilot = (Resolve-Path tools/x11_expert_hive_stage_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^X11 Expert Hive stage rows=17 failures=0$')) { throw "X11 Expert Hive stage verification failed" }
+
   windows-expert-late:
     runs-on: windows-2022
     timeout-minutes: 30
@@ -1460,16 +1383,6 @@ jobs:
           $code = $LASTEXITCODE
           $log | Write-Output
           if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:')) { throw "Godot source import failed" }
-
-      - name: Verify X11 actual expanded Expert Hive stage and Hive Sovereign on Windows
-        shell: pwsh
-        run: |
-          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'x11-expert-hive-stage'
-          $pilot = (Resolve-Path tools/x11_expert_hive_stage_smoke.gd).Path
-          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot 2>&1
-          $code = $LASTEXITCODE
-          $log | Write-Output
-          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^X11 Expert Hive stage rows=17 failures=0$')) { throw "X11 Expert Hive stage verification failed" }
 
       - name: Verify X12 actual expanded Expert Horizon stage and Horizon Warden on Windows
         shell: pwsh
@@ -1966,10 +1879,149 @@ jobs:
           path: ${{ runner.temp }}/i01-profile/Godot/app_userdata/Project Starfall/i01-*.png
           if-no-files-found: error
 
+  windows-private-package:
+    runs-on: windows-2022
+    timeout-minutes: 30
+    env:
+      GODOT_VERSION: '4.7.2'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+
+      - name: Install matching Godot editor and Windows export template
+        shell: pwsh
+        run: |
+          $version = $env:GODOT_VERSION
+          $release = "https://github.com/godotengine/godot-builds/releases/download/$version-stable"
+          $editorZip = Join-Path $env:RUNNER_TEMP "godot-editor.zip"
+          $templates = Join-Path $env:RUNNER_TEMP "godot-templates.tpz"
+          curl.exe --fail --silent --show-error --location --retry 2 "$release/Godot_v$version-stable_win64.exe.zip" --output $editorZip
+          if ($LASTEXITCODE -ne 0) { throw "Godot editor download failed" }
+          curl.exe --fail --silent --show-error --location --retry 2 "$release/Godot_v$version-stable_export_templates.tpz" --output $templates
+          if ($LASTEXITCODE -ne 0) { throw "Godot export template download failed" }
+          $editorDir = Join-Path $env:RUNNER_TEMP "godot-editor"
+          Expand-Archive -LiteralPath $editorZip -DestinationPath $editorDir
+          $editor = Get-ChildItem -Path $editorDir -Filter '*_console.exe' -File -Recurse | Select-Object -First 1
+          if (-not $editor) { throw "Godot console editor was not found" }
+          "GODOT_EDITOR=$($editor.FullName)" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          $templateDir = Join-Path $env:APPDATA "Godot/export_templates/$version.stable"
+          New-Item -ItemType Directory -Force $templateDir | Out-Null
+          python -c "import shutil, sys, zipfile; from pathlib import Path; z = zipfile.ZipFile(sys.argv[1]); name = 'windows_release_x86_64.exe'; shutil.copyfileobj(z.open('templates/' + name), (Path(sys.argv[2]) / name).open('wb'))" $templates $templateDir
+          if ($LASTEXITCODE -ne 0) { throw "Windows export template was not extracted" }
+
+      - name: Verify native extracted private Core RC and editor entry (no private artifact upload)
+        shell: pwsh
+        run: |
+          python tools/package_private_rc.py --godot "$env:GODOT_EDITOR" --output-dir "$env:RUNNER_TEMP/private-core-rc" --verify
+          if ($LASTEXITCODE -ne 0) { throw "Private Core RC verification failed" }
+
+  windows-expert-profiles:
+    runs-on: windows-2022
+    timeout-minutes: 30
+    env:
+      GODOT_VERSION: '4.7.2'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+
+      - name: Install matching Godot editor
+        shell: pwsh
+        run: |
+          $version = $env:GODOT_VERSION
+          $release = "https://github.com/godotengine/godot-builds/releases/download/$version-stable"
+          $editorZip = Join-Path $env:RUNNER_TEMP "godot-editor.zip"
+          curl.exe --fail --silent --show-error --location --retry 2 "$release/Godot_v$version-stable_win64.exe.zip" --output $editorZip
+          if ($LASTEXITCODE -ne 0) { throw "Godot editor download failed" }
+          $editorDir = Join-Path $env:RUNNER_TEMP "godot-editor"
+          Expand-Archive -LiteralPath $editorZip -DestinationPath $editorDir
+          $editor = Get-ChildItem -Path $editorDir -Filter '*_console.exe' -File -Recurse | Select-Object -First 1
+          if (-not $editor) { throw "Godot console editor was not found" }
+          "GODOT_EDITOR=$($editor.FullName)" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+
+      - name: Import source project on this runner
+        shell: pwsh
+        run: |
+          $log = & $env:GODOT_EDITOR --headless --path game --editor --import --quit 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:')) { throw "Godot source import failed" }
+
+      - name: Verify X01 private Expert foundation control and cap mechanism on Windows
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'x01-expert-foundation-profile'
+          $pilot = (Resolve-Path tools/x01_expert_foundation_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^X01 Expert foundation controls=2 prospective_cap=15 effective_cap=10 failures=0$')) { throw "X01 Expert foundation verification failed" }
+
+      - name: Verify X02 private Expert Pulse 11–15 actual firing and contacts on Windows
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'x02-expert-pulse-profile'
+          $pilot = (Resolve-Path tools/x02_expert_pulse_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^X02 Expert Pulse ranks=5 controls=12 failures=0$')) { throw "X02 Expert Pulse verification failed" }
+
+      - name: Verify X03 private Expert Spreader 11–15 actual firing and contacts on Windows
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'x03-expert-spreader-profile'
+          $pilot = (Resolve-Path tools/x03_expert_spreader_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^X03 Expert Spreader ranks=5 controls=12 failures=0$')) { throw "X03 Expert Spreader verification failed" }
+
+      - name: Verify X04 private Expert Warden 11–15 actual firing and contacts on Windows
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'x04-expert-warden-profile'
+          $pilot = (Resolve-Path tools/x04_expert_warden_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^X04 Expert Warden ranks=5 controls=12 failures=0$')) { throw "X04 Expert Warden verification failed" }
+
+      - name: Verify X05 private Expert Flare 11–15 actual firing and contacts on Windows
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'x05-expert-flare-profile'
+          $pilot = (Resolve-Path tools/x05_expert_flare_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^X05 Expert Flare ranks=5 controls=12 failures=0$')) { throw "X05 Expert Flare verification failed" }
+
+      - name: Verify X06 private Expert Threadbeam 11–15 actual ray, acquisition and contacts on Windows
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'x06-expert-threadbeam-profile'
+          $pilot = (Resolve-Path tools/x06_expert_threadbeam_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^X06 Expert Threadbeam ranks=5 controls=12 failures=0$')) { throw "X06 Expert Threadbeam verification failed" }
+
+      - name: Verify X07 private Expert Crossline 11–15 actual alternating lanes and contacts on Windows
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'x07-expert-crossline-profile'
+          $pilot = (Resolve-Path tools/x07_expert_crossline_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^X07 Expert Crossline ranks=5 controls=12 failures=0$')) { throw "X07 Expert Crossline verification failed" }
+
   windows-playtest:
     # Keep the existing required check name and fail closed on every job.
     if: ${{ always() }}
-    needs: [windows-package, windows-legacy, windows-core, windows-normal-core, windows-expert-early, windows-expert-late, windows-campaign]
+    needs: [windows-package, windows-legacy, windows-core, windows-normal-core, windows-expert-early, windows-expert-late, windows-campaign, windows-private-package, windows-expert-profiles]
     runs-on: ubuntu-latest
     steps:
       - name: Require every Windows job to pass
@@ -1981,7 +2033,9 @@ jobs:
           NORMAL_CORE: ${{ needs.windows-normal-core.result }}
           EXPERT_EARLY: ${{ needs.windows-expert-early.result }}
           EXPERT_LATE: ${{ needs.windows-expert-late.result }}
+          PRIVATE_PACKAGE: ${{ needs.windows-private-package.result }}
+          EXPERT_PROFILES: ${{ needs.windows-expert-profiles.result }}
         run: |
-          for result in "$PACKAGE" "$LEGACY" "$CORE" "$CAMPAIGN" "$NORMAL_CORE" "$EXPERT_EARLY" "$EXPERT_LATE"; do
+          for result in "$PACKAGE" "$LEGACY" "$CORE" "$CAMPAIGN" "$NORMAL_CORE" "$EXPERT_EARLY" "$EXPERT_LATE" "$PRIVATE_PACKAGE" "$EXPERT_PROFILES"; do
             test "$result" = success || exit 1
           done
