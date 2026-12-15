@@ -13,6 +13,10 @@ var _completed_cycles := 0
 var _first_window_end := INF
 var _first_flank_comparison := false
 var curve := SortieCurve.new(false)
+const RC2_SHIFT:=100.0
+const RC2_SPEED:=180.0
+var rc2_offset:=0.0
+var rc2_destination:=-RC2_SHIFT
 
 
 func _init() -> void:
@@ -20,6 +24,7 @@ func _init() -> void:
 
 
 func target_center(part: int) -> Vector2:
+	if rc2_redesign:return CENTERS[part]+Vector2(rc2_offset,0.0)
 	if part == 0 and _first_flank_comparison and _completed_cycles == 0 and exposed(0):
 		return CENTERS[0] + Vector2(-60, 0)
 	return CENTERS[part]
@@ -47,7 +52,20 @@ func compare_first_flank_opening() -> void:
 		_first_flank_comparison = true
 
 
+func _rc2_curve_source()->void:
+	var reverse:=_completed_cycles%2==1
+	curve=SortieCurve.new(reverse)
+	var source:=target_center(3)
+	curve.origin=Vector2(720.0-source.x if reverse else source.x,source.y)
+	curve.emitter_id=&"bastion_gravity_mount"
+	curve.visual_source_owner=curve.emitter_id
+
 func advance_pattern(delta: float) -> void:
+	# Relocate the actual fitted hull after both existing committing
+	# boundaries, before exposing the next flank. Live projectiles stay
+	# immutable and warning/attack clocks retain the historical duration.
+	if rc2_redesign and elapsed>=SECOND and elapsed<OPEN:
+		rc2_offset=move_toward(rc2_offset,rc2_destination,RC2_SPEED*minf(delta,OPEN-elapsed))
 	var before := elapsed
 	elapsed += delta
 	if hp[cycle + 1] > 0:
@@ -58,6 +76,7 @@ func advance_pattern(delta: float) -> void:
 				Cycle.LINK:
 					bolt_launched.emit(target_center(2), Vector2.DOWN)
 				Cycle.CURVE:
+					if rc2_redesign:curve.launched_at=run.elapsed_time
 					curve_launched.emit(curve)
 		if cycle == Cycle.LINK and before < SECOND and elapsed >= SECOND:
 			bolt_launched.emit(target_center(2) + Vector2.RIGHT * 58, Vector2.DOWN)
@@ -65,6 +84,9 @@ func advance_pattern(delta: float) -> void:
 		elapsed -= PERIOD
 		_completed_cycles += 1
 		cycle = (cycle + 1) % NAMES.size()
+		if rc2_redesign:
+			rc2_destination=-rc2_destination
+			if cycle==Cycle.CURVE:_rc2_curve_source()
 	queue_redraw()
 
 
@@ -74,9 +96,11 @@ func ambush_exit() -> Vector2:
 
 func _draw() -> void:
 	var core := target_center(0)
-	draw_colored_polygon(PackedVector2Array([Vector2(195, 201), Vector2(350, 267),
-		Vector2(515, 234), Vector2(512, 316), Vector2(408, 309), Vector2(360, 377),
-		Vector2(310, 314), Vector2(233, 328)]), Color("#475870"))
+	if rc2_redesign:_draw_rc2_flagship()
+	else:
+		draw_colored_polygon(PackedVector2Array([Vector2(195, 201), Vector2(350, 267),
+			Vector2(515, 234), Vector2(512, 316), Vector2(408, 309), Vector2(360, 377),
+			Vector2(310, 314), Vector2(233, 328)]), Color("#475870"))
 	for part in range(1, 4):
 		var at := target_center(part)
 		var tint := Color("#ffd18a") if part == cycle + 1 else Color("#9bb7ca")
@@ -110,3 +134,23 @@ func _draw() -> void:
 			var origin := ambush_exit() if cycle == Cycle.AMBUSH else target_center(2) + Vector2.RIGHT * 58 * index
 			draw_line(origin, Vector2(origin.x, 870), Color("#edbd85"), 2)
 			draw_string(ThemeDB.fallback_font, Vector2(origin.x + 8, 765), str(index + 1) if cycle == Cycle.LINK else "EXIT")
+
+
+func _draw_rc2_flagship()->void:
+	var o:=Vector2(rc2_offset,0.0)
+	var hull:=PackedVector2Array([o+Vector2(360,174),o+Vector2(420,215),o+Vector2(493,185),o+Vector2(515,244),o+Vector2(498,326),o+Vector2(424,345),o+Vector2(360,400),o+Vector2(296,345),o+Vector2(222,326),o+Vector2(205,244),o+Vector2(227,185),o+Vector2(300,215)])
+	draw_colored_polygon(hull,Color("26384f"))
+	var edge:=hull.duplicate();edge.append(hull[0]);draw_polyline(edge,Color("a7c3d6"),4,true)
+	for side in [-1,1]:
+		var yoke:=PackedVector2Array([o+Vector2(360+side*25,235),o+Vector2(360+side*132,215),o+Vector2(360+side*140,278),o+Vector2(360+side*80,323)])
+		draw_colored_polygon(yoke,Color("536980"))
+		draw_line(yoke[0],yoke[1],Color("c9d5db"),3,true)
+		draw_line(o+Vector2(360+side*91,311),o+Vector2(360+side*94,351),Color("8cf0dc"),5,true)
+	for p in range(1,4):
+		var at:=target_center(p)
+		draw_line(at,target_center(0),Color("8aa3bd"),5,true)
+		draw_arc(at,target_radius(p)+7,0,TAU,32,Color("f7c78c") if cycle+1==p and hp[p]>0 else Color("697e91"),3,true)
+	var link:=target_center(2)+Vector2.RIGHT*58
+	draw_rect(Rect2(link-Vector2(8,12),Vector2(16,24)),Color("aabcce") if hp[2]>0 else Color("28323b"))
+	draw_line(target_center(2),link,Color("b8ceda"),4,true)
+	draw_arc(target_center(0),target_radius(0)+9,0,TAU,40,Color("a1ffe1") if exposed(0) else Color("8291ad"),4,true)
