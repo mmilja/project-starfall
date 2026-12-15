@@ -188,6 +188,8 @@ func _private_rc_title(store: Node) -> void:
 			store.set_meta("rc2_return_page", "extras")
 			store.set_meta("rc2_return_focus", "OptionalCorePractice")
 			_go("res://ui/c14_practice_briefing.tscn"), "OptionalCorePractice")
+		_private_action("Test Lab", "Try any Normal or Expert sector, Bullet Hell, or a boss with temporary equipment. No unlocks.", func():
+			get_node("/root/PrivateCoreBoot").open_test_lab(), "TestLab")
 		_private_action("Back", "", _private_open.bind("title", "Extras"), "Back")
 	else:
 		_private_text("STARFALL", 52, RCConsole.TEXT)

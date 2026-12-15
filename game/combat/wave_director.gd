@@ -13,6 +13,7 @@ const RunState = preload("res://combat/run_state.gd")
 const BeltThreats := preload("res://combat/encounters/belt_threats.gd")
 const BudgetRun := preload("res://combat/pressure/budget_run.gd")
 var budget: BudgetRun
+var private_lab_terminal_only := false
 var _safe_boundary: Callable
 var belt := BeltThreats.new()
 
@@ -420,7 +421,10 @@ func reset() -> void:
 	_time = 0.0
 	_next_serial = 0
 	_next_drop = 0
-	if budget != null:
+	if private_lab_terminal_only:
+		wave_index = _encounter.waves.size() - 1
+		_next_drop = _timed_drops.size()
+	elif budget != null:
 		budget.reset()
 	_begin_wave()
 	wave_changed.emit(wave_index, _encounter.waves.size())
@@ -697,7 +701,7 @@ func resolve_clear(terminal_destroyed := false) -> void:
 
 	if _pending_authored_hazard():
 		return
-	if budget != null:
+	if budget != null and not private_lab_terminal_only:
 		if not terminal_destroyed and not _safe_boundary.call():
 			return
 		if not budget.settle(wave_index, terminal_destroyed):
@@ -756,7 +760,7 @@ func visible_clear_hint() -> Dictionary:
 
 func _begin_wave() -> void:
 	var wave := _encounter.waves[wave_index]
-	if budget != null and not budget.commit(wave_index, wave.id):
+	if budget != null and not private_lab_terminal_only and not budget.commit(wave_index, wave.id):
 		validation_errors.append("C21 packet commit disagrees with settled budget")
 		return
 	activations.clear()
