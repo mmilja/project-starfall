@@ -83,7 +83,7 @@ func play_row(scene:Sortie,mouse:bool,rank:int,style:String,ceiling_ticks:=MAX_T
 			for enemy in waves.live_enemies:
 				# Actual new cross-lane route stays dangerous through the
 				# later physical sweep, not just its first three seconds.
-				var careful:=style=="careful" or String(enemy.spawn.id).begins_with("r20_") or String(enemy.spawn.id).begins_with("r22_") or String(enemy.spawn.id).begins_with("r23_")
+				var careful:=style=="careful" or String(enemy.spawn.id).begins_with("r20_") or String(enemy.spawn.id).begins_with("r22_") or String(enemy.spawn.id).begins_with("r23_") or (style!="reckless" and String(enemy.spawn.id).begins_with("r30_bullet_"))
 				if enemy.definition.behavior==EnemyDefinition.Behavior.WRAITH and scene.run.elapsed_time-enemy.started_at<(4.4 if careful else 3.0) and enemy.position.y>690:
 					target=(610.0 if careful else 575.0) if enemy.route.points[0].x<360 else (110.0 if careful else 145.0);break
 			var rail:=waves.current_rail()
