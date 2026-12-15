@@ -783,6 +783,10 @@ func _ready() -> void:
 	_waves.authored_enemy_hit.connect(func(wave: int, source: StringName, serial: int) -> void:
 		if _manifest_tactics != null:
 			_manifest_tactics.enemy_hit(wave, source, serial))
+	_range.equipment_collected.connect(func(_id:StringName,label:String):
+		%PickupFact.text="Recovered "+label+" · bank on victory"
+		_pickup_until=run.elapsed_time+1.25
+		%PickupFact.show())
 	_range.adaptive_offer_removed.connect(func(id: StringName, reason: StringName) -> void:
 		if _adaptive_pickup != null:
 			_adaptive_pickup.offer_removed(id, reason)
@@ -1259,6 +1263,10 @@ func _restart_attempt(reproduced: Dictionary) -> void:
 	# Private RC2 placement v2: isolated real campaign or no-bank Lab,
 	# never historical C04/C23/qualification fixtures or public Legacy.
 	_range.physical_drop_origins=core and (preload("res://rc/private_scope.gd").campaign_store(_core_record_probe_store) or is_private_lab())
+	_waves.physical_equipment_recovery=_range.physical_drop_origins
+	# Lab modules are loaners rather than real ownership; all capsules
+	# remain testable without banking. Genuine owned items are skipped.
+	_range.owned_recovery=[] if is_private_lab() or _qualified_attempt.is_empty() else _qualified_attempt.entry.owned.duplicate()
 	if _adaptive_pickup!=null:_adaptive_pickup.physical_drop_origins=_range.physical_drop_origins
 	if _manifest_recovery!=null:_manifest_recovery.physical_drop_origins=_range.physical_drop_origins
 	if core and _core_record_probe_store != null and reproduced.is_empty() and not is_core_practice():
@@ -1483,6 +1491,7 @@ func _physics_process(delta: float) -> void:
 			_reset_beam()
 			%SalvageStatus.hide()
 		if _terminal.core_destroyed():
+			_range.expire_capsules(&"victory")
 			if _adaptive_pickup != null:
 				_adaptive_pickup.settle(run, _range, _waves.wave_index)
 			if _manifest_recovery != null:
@@ -2736,6 +2745,7 @@ func _show_shield_feedback() -> void:
 
 
 func _show_defeat() -> void:
+	_range.expire_capsules(&"fatal")
 	if _waves.budget != null:
 		_waves.budget.stop()
 	if _manifest_tactics != null:

@@ -31,6 +31,8 @@ signal priority_defeated(wave: StringName, source: StringName, before_first_atta
 signal pickup_spawned(kind: RunState.Pickup, position: Vector2)
 var pickup_origin_context: Dictionary = {}
 signal recovery_earned(unlock_id: StringName, display_name: String)
+signal recovery_capsule_spawned(unlock_id: StringName, display_name: String, position: Vector2, proof: StringName)
+var physical_equipment_recovery := false
 signal wave_cleared(index: int)
 signal wave_changed(index: int, total: int)
 
@@ -853,7 +855,10 @@ func _award_reward(reward_id: StringName, position: Vector2, proof := &"timed", 
 		pickup_spawned.emit(reward.kind, position)
 		pickup_origin_context={}
 	if not reward.unlock_id.is_empty():
-		recovery_earned.emit(reward.unlock_id, reward.unlock_name)
+		if physical_equipment_recovery:
+			recovery_capsule_spawned.emit(reward.unlock_id,reward.unlock_name,position,proof)
+		else:
+			recovery_earned.emit(reward.unlock_id, reward.unlock_name)
 
 
 func _member(id: StringName, time: float) -> LiveEnemy:

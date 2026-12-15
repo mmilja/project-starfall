@@ -169,6 +169,10 @@ func guide(scene: Sortie, mouse: bool, tier: int, fail_save := false, diagnostic
 				if useful and absf(ship.position.x - item.position.x) < nearest:
 					nearest = absf(ship.position.x - item.position.x)
 					target = item.position.x
+			for capsule in scene._range._capsules:
+				if capsule.position.y>=ship.position.y-260.0 and capsule.position.y<=ship.position.y+26:
+					target=capsule.position.x
+					break
 			for enemy in waves.live_enemies:
 				if enemy.definition.behavior != EnemyDefinition.Behavior.WRAITH: continue
 				if wave == 5:
@@ -273,7 +277,10 @@ func guide(scene: Sortie, mouse: bool, tier: int, fail_save := false, diagnostic
 				check(event.sample == Drop.sample_uint32(loot, event.id), "Actual loot sample uses independent immutable attempt seed")
 			var slot: Array = tokens[event.id]
 			var lane: float = 720.0 - float(slot[4]) if shape == "right_first" and slot[1] == 5 else float(slot[4])
-			check(absf(event.position.x - lane) <= Recovery.LANE_DRIFT + 0.01, "Actual mirror opportunity lane remains bounded")
+			if scene._range.physical_drop_origins:
+				check(event.get("placement_policy")=="physical_origin_v2" and event.position==event.source_position,"Actual physical opportunity retains exact source")
+			else:
+				check(absf(event.position.x - lane) <= Recovery.LANE_DRIFT + 0.01, "Actual mirror opportunity lane remains bounded")
 	var row := {"shape": shape, "mouse": mouse, "primary": scene._visual_gear.primary, "initial_tier": entry_rank,
 		"finish_tier": scene.run.primary_tier, "boss_entry_tier": highest_boss_rank, "peak_tier": max_rank,
 		"preboss_seconds": snappedf(before_boss, 0.001), "seconds": snappedf(scene.run.elapsed_time, 0.001), "quiet": snappedf(max_quiet * STEP, 0.001), "peak": peak,

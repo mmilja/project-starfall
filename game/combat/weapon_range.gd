@@ -2,6 +2,8 @@ extends RefCounted
 
 signal primary_enemy_damage(id: StringName)
 signal adaptive_offer_removed(id: StringName, reason: StringName)
+signal equipment_collected(id: StringName, display_name: String)
+const PickupArt := preload("res://combat/pickup_presentation.gd")
 
 const Intent := preload("res://combat/intent_presentation.gd")
 const Presentation := preload("res://combat/enemy_presentation.gd")
@@ -44,6 +46,21 @@ class FallingPickup:
 		position = origin
 		birth_position=origin
 
+class RecoveryCapsule:
+	var id: StringName
+	var display_name: String
+	var birth_position: Vector2
+	var position: Vector2
+	var birth_time: float
+	var proof: StringName
+
+	func _init(key: StringName, label: String, at: Vector2, time: float, source: StringName)->void:
+		id=key;display_name=label;position=at;birth_position=at;birth_time=time;proof=source
+
+var _capsules: Array[RecoveryCapsule] = []
+var capsule_trace: Array[Dictionary] = []
+var owned_recovery: Array = []
+
 
 var _run: RunState
 var _director: WaveDirector
@@ -58,6 +75,7 @@ func _init(run: RunState, director: WaveDirector) -> void:
 	_run = run
 	_director = director
 	_director.pickup_spawned.connect(_add_pickup)
+	_director.recovery_capsule_spawned.connect(_spawn_capsule)
 
 
 const MARK_SECONDS := 2.0
@@ -102,6 +120,8 @@ func resolve_contact(target: Object, part: int, damage: int, primary: bool, dart
 
 func reset() -> void:
 	_pickups.clear()
+	_capsules.clear()
+	capsule_trace.clear()
 	clear_mark()
 
 
@@ -182,6 +202,42 @@ func advance_pickups(delta: float, bounds: Rect2, ship_from: Vector2, ship_to: V
 				adaptive_offer_removed.emit(pickup.adaptive_id, &"collected" if collected else &"missed")
 		else:
 			pickup.position = next_position
+	_advance_capsules(delta,bounds,ship_from,ship_to)
+
+
+func _spawn_capsule(id: StringName,label: String,at: Vector2,proof: StringName)->void:
+	if not physical_drop_origins or not _run.is_alive():return
+	if id in owned_recovery or _run.pending_unlocks.has(id) or _capsules.any(func(c):return c.id==id):
+		capsule_trace.append({"id":id,"outcome":"already_owned_or_pending","position":at,"proof":proof})
+		return
+	_capsules.append(RecoveryCapsule.new(id,label,at,_run.elapsed_time,proof))
+	capsule_trace.append({"id":id,"outcome":"spawned","position":at,"proof":proof})
+
+
+func _advance_capsules(delta: float,bounds: Rect2,ship_from: Vector2,ship_to: Vector2)->void:
+	if not _run.is_alive():
+		expire_capsules(&"fatal")
+		return
+	for index in range(_capsules.size()-1,-1,-1):
+		var capsule:=_capsules[index]
+		var next:=capsule.position+Vector2.DOWN*PICKUP_SPEED*delta
+		var reachable:=clampf(capsule.position.x,bounds.position.x+Field.EDGE_INSET,bounds.end.x-Field.EDGE_INSET)
+		next.x=move_toward(capsule.position.x,reachable,PICKUP_EDGE_DRIFT*delta)
+		var closest:=Geometry2D.get_closest_point_to_segment(Vector2.ZERO,capsule.position-ship_from,next-ship_to)
+		if closest.length_squared()<=(Vanguard.CONTACT_RADIUS+PICKUP_RADIUS)**2:
+			_run.record_recovery(capsule.id,capsule.display_name)
+			capsule_trace.append({"id":capsule.id,"outcome":"collected","position":capsule.position})
+			_capsules.remove_at(index)
+			equipment_collected.emit(capsule.id,capsule.display_name)
+		elif next.y>bounds.end.y:
+			capsule_trace.append({"id":capsule.id,"outcome":"missed","position":capsule.position})
+			_capsules.remove_at(index)
+		else:capsule.position=next
+
+
+func expire_capsules(reason: StringName)->void:
+	for item in _capsules:capsule_trace.append({"id":item.id,"outcome":String(reason),"position":item.position})
+	_capsules.clear()
 
 
 func _add_pickup(kind: RunState.Pickup, position: Vector2) -> void:
@@ -303,16 +359,24 @@ func draw(canvas: Node2D, visual: Dictionary = {}) -> void:
 			if pickup.provenance!=&"kill":
 				var label:="SUPPLY CACHE" if pickup.provenance==&"timed" else ("EXIT CACHE" if pickup.provenance==&"exit" else "WAVE CACHE")
 				canvas.draw_string(ThemeDB.fallback_font,pickup.birth_position+Vector2(-55,-24),label,HORIZONTAL_ALIGNMENT_CENTER,110,13,ink)
-		canvas.draw_circle(pickup.position, PICKUP_RADIUS, Color("223141"), true, -1.0, true)
-		canvas.draw_circle(pickup.position, PICKUP_RADIUS, color, false, 2.0, true)
+		if visual.get("Core threat sources",false):
+			PickupArt.icon(canvas,pickup.position,pickup.kind,color,visual.get("High contrast",false))
+		else:
+			canvas.draw_circle(pickup.position, PICKUP_RADIUS, Color("223141"), true, -1.0, true)
+			canvas.draw_circle(pickup.position, PICKUP_RADIUS, color, false, 2.0, true)
 		if _run.uses_core_rules() and utility_pickup_candidate != null:
 			var bonus := _pickup_bonus(pickup)
 			if bonus > 0.0:
 				canvas.draw_arc(pickup.position, PICKUP_RADIUS + bonus, 0.0, TAU, 28,
 					Color.WHITE if visual.get("High contrast", false) else Color(color, 0.5), 1.0, true)
 
-		canvas.draw_string(ThemeDB.fallback_font, pickup.position + Vector2(-12, 6),
-				PICKUP_MARKS[pickup.kind], HORIZONTAL_ALIGNMENT_CENTER, 24, 17, color)
+		if not visual.get("Core threat sources",false):
+			canvas.draw_string(ThemeDB.fallback_font, pickup.position + Vector2(-12, 6),
+					PICKUP_MARKS[pickup.kind], HORIZONTAL_ALIGNMENT_CENTER, 24, 17, color)
+	for capsule in _capsules:
+		var ink:=Color.WHITE if visual.get("High contrast",false) else CARRIER_COLOR
+		PickupArt.capsule(canvas,capsule.position,ink,_run.elapsed_time-capsule.birth_time,visual.get("Reduced flash",false))
+		canvas.draw_string(ThemeDB.fallback_font,capsule.position+Vector2(-80,-21),capsule.display_name,HORIZONTAL_ALIGNMENT_CENTER,160,14,ink)
 
 
 func _draw_enemy(canvas: Node2D, enemy: WaveDirector.LiveEnemy, visual: Dictionary = {}) -> void:
