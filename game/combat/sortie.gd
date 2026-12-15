@@ -476,6 +476,8 @@ var _private_lab_boss_only := false
 var _private_rc2_recipe := ""
 var _rc2_integrated_recovery:=false
 var _rc2_boss_practice:=false
+var _full_bullet_lab:=false
+var _full_bullet_manifest:Dictionary={}
 var _private_rc2_manifest: Dictionary = {}
 const RC2Dynamic:=preload("res://combat/pressure/rc2_dynamic_library.gd")
 
@@ -981,6 +983,7 @@ func _restart_attempt(reproduced: Dictionary) -> void:
 		encounter=_private_rc2_manifest.base.encounter
 		_waves.detach_private_rc2()
 		_private_rc2_manifest={}
+		_full_bullet_manifest={}
 	_expert_diagnostic_finished=false
 	_expert_diagnostic_complete=false
 	if _normal_campaign != null or _expert_foundation!=null:
@@ -1303,6 +1306,13 @@ func _restart_attempt(reproduced: Dictionary) -> void:
 				set_physics_process(false);_ship.set_physics_process(false);return
 			_adaptive_pickup=null
 			_manifest_recovery=recovery
+		if _full_bullet_lab:
+			var pressure:=preload("res://combat/pressure/bullet_campaign_library.gd").compile(sector_id,"%016x"%_attempt_seed.enemy)
+			if not _waves.install_bullet_campaign_lab(pressure,_manifest_safe_boundary,_core_record_probe_store):
+				_wave_label.text="Full Bullet Lab source unavailable"
+				set_physics_process(false);_ship.set_physics_process(false);return
+			_full_bullet_manifest=pressure
+			encounter=pressure.encounter
 	_range.suppress_authored_weapon_pickups = adaptive or expanded_expert or varied or _crimson_qualification or _hive_qualification or _horizon_qualification or _armada_qualification
 	# Private RC2 placement v2: isolated real campaign or no-bank Lab,
 	# never historical C04/C23/qualification fixtures or public Legacy.
@@ -2461,6 +2471,8 @@ func _rc2_source_wave(index:int)->int:
 
 func private_rc2_manifest()->Dictionary:
 	return _private_rc2_manifest
+
+func full_bullet_manifest()->Dictionary:return _full_bullet_manifest
 
 
 func is_private_lab() -> bool:

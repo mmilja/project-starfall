@@ -1,0 +1,167 @@
+extends RefCounted
+
+## Candidate modes expand the already verified full R32 source, keeping
+## all wave identities and temporal boundaries. The density profile is
+## chosen by offline source calibration, not live player performance.
+const Dynamic:=preload("res://combat/pressure/rc2_dynamic_library.gd")
+const Catalog:=preload("res://combat/encounters/encounter_catalog.gd")
+const Signature:=preload("res://combat/pressure/hardening_pacing.gd")
+const VERSION:=1
+const ID:=&"rc2_full_bullet_campaign_v1"
+# Offline verified against both mirrors and every allowed shape/path variant.
+const NORMAL_PROFILES:={
+	"fleet_orders:base,heavy_shape,light_shape":{"delta":82,"q":96,"wings":[[140.0,1.2,2.1,4.3]]},
+	"fleet_screen:base,heavy_shape,light_shape":{"delta":88,"q":91,"wings":[[580.0,1.2,2.1,4.3]]},
+	"gantry_rail:base,heavy_shape,light_health,light_shape":{"delta":88,"q":63,"wings":[[140.0,0.6,2.1,4.3]]},
+	"gantry_rail:base,heavy_shape,light_shape":{"delta":88,"q":63,"wings":[[140.0,0.6,2.1,4.3]]},
+	"gantry_rail:fast_path,light":{"delta":88,"q":62,"wings":[[140.0,0.6,2.1,4.3]]},
+	"gantry_rail:heavy":{"delta":88,"q":69,"wings":[[140.0,1.2,2.1,4.3]]},
+	"hive_assembly:base,heavy_shape,light_shape":{"delta":88,"q":60,"wings":[[140.0,0.6,2.1,4.3]]},
+	"hive_assembly:heavy":{"delta":88,"q":60,"wings":[[140.0,0.6,2.1,4.3]]},
+	"hive_cross:base,heavy_shape,light_shape":{"delta":88,"q":57,"wings":[[140.0,0.6,2.1,4.3]]},
+	"hive_cross:heavy":{"delta":88,"q":57,"wings":[[140.0,0.6,2.1,4.3]]},
+	"lens_cross:base,heavy_shape,light_shape":{"delta":88,"q":72,"wings":[[140.0,3.6,2.55,4.0]]},
+	"lens_cross:heavy":{"delta":88,"q":74,"wings":[[140.0,3.6,2.55,4.0]]},
+	"lens_escort:base,heavy_shape,light_shape":{"delta":70,"q":77,"wings":[[140.0,3.6,2.55,4.0]]},
+	"lens_escort:heavy":{"delta":38,"q":81,"wings":[[140.0,3.6,2.55,4.0]]},
+	"nebula_cross:base,heavy_shape,light_health,light_shape":{"delta":84,"q":52,"wings":[[140.0,0.6,2.1,4.3]]},
+	"nebula_cross:fast_path,light":{"delta":87,"q":49,"wings":[[140.0,0.0,2.1,4.3]]},
+	"nebula_cross:heavy":{"delta":88,"q":56,"wings":[[140.0,1.2,2.1,4.3]]},
+	"nebula_reentry:base,heavy_shape,light_health,light_shape":{"delta":84,"q":49,"wings":[[140.0,0.6,2.1,4.3]]},
+	"nebula_reentry:fast_path,light":{"delta":87,"q":48,"wings":[[140.0,0.0,2.1,4.3]]},
+	"patrol_pair:base,heavy_shape,light_health,light_shape":{"delta":88,"q":51,"wings":[[140.0,0.6,2.1,4.3]]},
+	"patrol_pair:base,heavy_shape,light_shape":{"delta":88,"q":51,"wings":[[140.0,0.6,2.1,4.3]]},
+	"patrol_pair:fast_path,light":{"delta":87,"q":48,"wings":[[140.0,0.0,2.1,4.3]]},
+	"patrol_pair:heavy":{"delta":88,"q":56,"wings":[[140.0,1.2,2.1,4.3]]},
+	"pincer_dive:base,heavy_shape,light_health,light_shape":{"delta":84,"q":46,"wings":[[140.0,0.6,2.1,4.3]]},
+	"pincer_dive:base,heavy_shape,light_shape":{"delta":84,"q":46,"wings":[[140.0,0.6,2.1,4.3]]},
+	"pincer_dive:fast_path,light":{"delta":87,"q":44,"wings":[[140.0,0.0,2.1,4.3]]},
+	"pincer_dive:heavy":{"delta":80,"q":51,"wings":[[140.0,1.2,2.1,4.3]]},
+	"relay_choice:base,heavy_shape,light_shape":{"delta":84,"q":52,"wings":[[140.0,0.6,2.1,4.3]]},
+	"relay_tight:base,heavy_shape,light_health,light_shape":{"delta":84,"q":53,"wings":[[140.0,0.6,2.1,4.3]]},
+	"relay_tight:base,heavy_shape,light_shape":{"delta":84,"q":53,"wings":[[140.0,0.6,2.1,4.3]]},
+	"relay_tight:heavy":{"delta":80,"q":57,"wings":[[140.0,1.2,2.1,4.3]]},
+	"side_pressure:base,heavy_shape,light_health,light_shape":{"delta":88,"q":45,"wings":[[140.0,0.6,2.1,4.3]]},
+	"side_pressure:base,heavy_shape,light_shape":{"delta":88,"q":45,"wings":[[140.0,0.6,2.1,4.3]]},
+	"side_pressure:fast_path,light":{"delta":88,"q":44,"wings":[[140.0,0.6,2.1,4.3]]},
+	"side_pressure:heavy":{"delta":88,"q":51,"wings":[[140.0,1.2,2.1,4.3]]}
+}
+
+static func _bad(reason:String)->Dictionary:return {"ok":false,"reason":reason}
+
+# A short finite wing with a physical visible entrance and one real firing
+# beat. All parameters are independently tested against actual packet source.
+static func add_wing(enc:CombatEncounter,wave:WaveDefinition,prefix:String,right:bool,layout:Array)->void:
+	var x:float=layout[0]
+	var points:=PackedVector2Array([Vector2(x,-45),Vector2(x,300),Vector2(x,300),Vector2(x,300),Vector2(x,-45)])
+	Dynamic._actor(enc,wave,prefix,&"rook","base",points,float(layout[3]),float(layout[1]),float(layout[2]),right)
+
+static func overlap_ticks(proof:Dictionary)->int:
+	var count:={}
+	for h in proof.geometry.hazards:
+		for t in range(h.span.x,h.span.y):
+			count[t]=int(count.get(t,0))+1
+	var total:=0
+	for tick in count:
+		total+=maxi(0,count[tick]-1)
+	return total
+
+static func compare_packet(template:String,variant:String,right:bool,wings:Array)->Dictionary:
+	var enc:=CombatEncounter.new();enc.id=&"rc2_bullet_density_probe"
+	var wave:=Dynamic.add_packet(enc,"density_probe",template,variant,right)
+	if wave==null:return _bad("Unknown packet")
+	enc.waves.append(wave)
+	var cat:=Catalog.new(enc,Dynamic.Field.CLASSIC)
+	if not cat.errors.is_empty():return _bad(str(cat.errors))
+	var old:=Dynamic.legality(wave,cat);var old_price:=Dynamic.new_price(wave,cat)
+	if not old.ok or not old_price.ok:return _bad("Baseline not admissible")
+	for i in wings.size():add_wing(enc,wave,"density_probe_bullet_"+str(i),right,wings[i])
+	cat=Catalog.new(enc,Dynamic.Field.CLASSIC)
+	if not cat.errors.is_empty():return _bad(str(cat.errors))
+	var new:=Dynamic.legality(wave,cat);var price:=Dynamic.new_price(wave,cat)
+	if not new.ok or not price.ok:return _bad(new.get("reason",price.get("reason","density rejected")))
+	var delta:=overlap_ticks(new)-overlap_ticks(old)
+	if new.geometry.duration>old.geometry.duration or price.total<=old_price.total or delta<=0:return _bad("No same-time concurrent pressure gain")
+	return {"ok":true,"price":price.total,"base_price":old_price.total,"overlap_delta":delta,"duration":new.geometry.duration}
+
+static func group_key(template:String,variants:Array)->String:
+	var names:=variants.duplicate();names.sort()
+	return template+":"+",".join(names)
+
+static func verify_profile(template:String,variants:Array,wings:Array)->Dictionary:
+	if wings.is_empty():return _bad("No density wings")
+	var total:=-1;var delta:=999999
+	for variant in variants:
+		for right in [false,true]:
+			var result:=compare_packet(template,variant,right,wings)
+			if not result.ok:return result
+			if total<0:total=result.price
+			if total!=result.price:return _bad("Different reserve cost inside pool")
+			delta=mini(delta,result.overlap_delta)
+	return {"ok":true,"total":total,"overlap_delta":delta}
+
+static func compile(route:String,seed:String)->Dictionary:
+	if not Dynamic.NormalRecipes.has(route):return _bad("Unknown full Bullet route")
+	var base:=Dynamic.compile(route,seed,Dynamic.NormalRecipes[route])
+	if not Dynamic.verify(base):return _bad("Exact matched Normal source missing")
+	var encounter:=base.encounter.duplicate(false) as CombatEncounter
+	encounter.id=ID
+	encounter.enemies=base.encounter.enemies.duplicate()
+	encounter.routes=base.encounter.routes.duplicate()
+	encounter.clear_conditions=base.encounter.clear_conditions.duplicate()
+	encounter.waves=base.encounter.waves.duplicate()
+	var profiles:={}
+	var base_catalog:=Catalog.new(base.encounter,Dynamic.Field.CLASSIC)
+	for index in encounter.waves.size():
+		var original:WaveDefinition=base.encounter.waves[index]
+		if not base.added.has(original.id):continue
+		var metadata:Dictionary=base.added[original.id]
+		# Matched actual Armada runs exposed the time cost of always
+		# distracting from the Courier. Preserve alternate original
+		# orders packets, while densifying the other 19 of 23.
+		if route=="final_armada" and metadata.template=="fleet_orders" and String(original.id).get_slice("_",2).to_int()%2==1:continue
+		var variants:Array=base.pools[original.id].prices.keys() if base.pools.has(original.id) else [metadata.variant]
+		var key:=group_key(metadata.template,variants)
+		if not NORMAL_PROFILES.has(key):return _bad("Uncalibrated actual packet pool "+key)
+		var density:Dictionary=NORMAL_PROFILES[key]
+		var wave:=original.duplicate(false) as WaveDefinition
+		wave.spawns=original.spawns.duplicate()
+		encounter.waves[index]=wave
+		for i in density.wings.size():
+			add_wing(encounter,wave,String(wave.id)+"_bh_"+str(i),metadata.right,density.wings[i])
+		profiles[wave.id]=density
+	var catalog:=Catalog.new(encounter,Dynamic.Field.CLASSIC)
+	if not catalog.errors.is_empty():return _bad(str(catalog.errors))
+	var total:=0;var overlap:=0;var gates:={};var receipts:Array[Dictionary]=[]
+	var evidence:={}
+	for index in encounter.waves.size():
+		var wave:=encounter.waves[index]
+		var row:Dictionary=base.receipts[index].duplicate()
+		var cost:int=row.debit_q
+		if profiles.has(wave.id):
+			var old:=Dynamic.legality(base.encounter.waves[index],base_catalog)
+			var new:=Dynamic.legality(wave,catalog)
+			var price:=Dynamic.new_price(wave,catalog)
+			if not old.ok or not new.ok or not price.ok:return _bad("Actual invalid matched density "+String(wave.id))
+			var delta:=overlap_ticks(new)-overlap_ticks(old)
+			if price.total!=profiles[wave.id].q or price.total<=cost or delta<profiles[wave.id].delta or new.geometry.duration>old.geometry.duration:return _bad("Actual same-time density mismatch "+String(wave.id))
+			evidence[wave.id]={"base_q":cost,"density_q":price.total,"overlap_delta":delta,"base_ticks":old.geometry.duration,"density_ticks":new.geometry.duration,"proof":new}
+			cost=price.total;overlap+=delta
+		row.start_q=total;total+=cost;row.end_q=total;row.debit_q=cost
+		if row.kind=="gate":gates[wave.id]=row.start_q
+		row.make_read_only();receipts.append(row)
+	if gates.size()!=2 or receipts.back().kind!="terminal" or total<=base.total_q or total>4096 or overlap<=0 or evidence.size()!=profiles.size() or evidence.size()<ceili(float(base.added.size())*.65):return _bad("Incomplete actual density ledger")
+	receipts.make_read_only()
+	var manifest:={"ok":true,"version":VERSION,"mode":"bullet_campaign","route":route,"seed":seed,"base":base,"encounter":encounter,"base_signature":base.source_signature,"source_signature":Signature.signature(encounter),"receipts":receipts,"total_q":total,"gates":gates,"overlap_ticks":overlap,"evidence":evidence}
+	manifest.make_read_only()
+	return manifest
+
+static func verify(candidate:Dictionary)->bool:
+	if not candidate.is_read_only() or not candidate.get("ok",false) or candidate.get("version")!=VERSION or candidate.get("mode")!="bullet_campaign" or candidate.get("route") is not String or candidate.get("seed") is not String or candidate.get("base") is not Dictionary or candidate.get("encounter") is not CombatEncounter or candidate.get("receipts") is not Array or not candidate.receipts.is_read_only():return false
+	for row in candidate.receipts:
+		if row is not Dictionary or not row.is_read_only():return false
+	var expected:=compile(candidate.route,candidate.seed)
+	if not expected.ok or expected.size()!=candidate.size():return false
+	for key in expected:
+		if key not in ["base","encounter"] and expected[key]!=candidate.get(key):return false
+	return Dynamic.verify(candidate.base) and candidate.base.source_signature==expected.base_signature and Signature.signature(candidate.encounter)==expected.source_signature
