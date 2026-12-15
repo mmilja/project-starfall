@@ -466,6 +466,16 @@ jobs:
           $log | Write-Output
           if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^R16 actual Core baseline rows=72 high_clears=[0-9]+ under_120=[0-9]+ failures=0$')) { throw "R16 actual balance baseline failed" }
 
+      - name: Verify R17 actual finite dynamic templates and real priced route on Windows
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'r17-dynamic-templates'
+          $pilot = (Resolve-Path tools/r17_dynamic_templates_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot res://rc/private_core_entry.tscn 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^R17 named dynamic source variants=18 actual_routes=4 failures=0$')) { throw "R17 finite physical source failed" }
+
   windows-core:
     runs-on: windows-2022
     timeout-minutes: 30

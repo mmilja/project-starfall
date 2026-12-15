@@ -14,6 +14,7 @@ const BeltThreats := preload("res://combat/encounters/belt_threats.gd")
 const BudgetRun := preload("res://combat/pressure/budget_run.gd")
 var budget: BudgetRun
 var private_lab_terminal_only := false
+var _rc2_base: Dictionary = {}
 var _safe_boundary: Callable
 var belt := BeltThreats.new()
 
@@ -231,6 +232,30 @@ func bind_internal_budget(receipts: Array[Dictionary], total: int, safe_boundary
 	budget = BudgetRun.new(receipts, total)
 	_safe_boundary = safe_boundary
 
+
+## A separate exact, nonbanking Lab candidate. Existing verified install
+## methods are unchanged. Retry detaches the prior expansion first.
+func install_private_rc2(candidate:Dictionary,safe_boundary:Callable,store:Node)->bool:
+	var scope:=preload("res://rc/private_scope.gd")
+	var library:=preload("res://combat/pressure/rc2_dynamic_library.gd")
+	var sig:=preload("res://combat/pressure/hardening_pacing.gd")
+	if not scope.lab_store(store) or not validation_errors.is_empty() or _field!=preload("res://combat/combat_field.gd").CLASSIC or not safe_boundary.is_valid() or not library.verify(candidate):return false
+	if budget==null or budget._receipts!=candidate.base.receipts or sig.signature(_encounter)!=candidate.base_signature:return false
+	var next_catalog:=EncounterCatalog.new(candidate.encounter,_field)
+	if not next_catalog.errors.is_empty():return false
+	_rc2_base=candidate.base
+	_encounter=candidate.encounter;_catalog=next_catalog
+	budget=BudgetRun.new(candidate.receipts,candidate.total_q)
+	_safe_boundary=safe_boundary
+	return true
+
+func detach_private_rc2()->void:
+	if _rc2_base.is_empty():return
+	_encounter=_rc2_base.encounter
+	_catalog=EncounterCatalog.new(_encounter,_field)
+	validation_errors=_catalog.errors
+	budget=null
+	_rc2_base={}
 
 ## C25r admits only the independently validated source-fixed Orbital
 ## library, with its exact canonical receipts; not a generalized manifest

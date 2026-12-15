@@ -1,0 +1,276 @@
+extends RefCounted
+
+## Finite, versioned, source-derived private RC2 packet composition. The
+## ordinary/historical candidate libraries are not widened by this layer.
+const VERSION:=1
+const ID:=&"rc2_dynamic_normal_v1"
+const Orbital:=preload("res://combat/pressure/orbital_trial_library.gd")
+const Colony:=preload("res://combat/pressure/dead_colony_trial_library.gd")
+const Crimson:=preload("res://combat/pressure/crimson_trial_library.gd")
+const Hive:=preload("res://combat/pressure/hive_trial_library.gd")
+const Horizon:=preload("res://combat/pressure/horizon_trial_library.gd")
+const Armada:=preload("res://combat/pressure/armada_trial_library.gd")
+const Reference:=preload("res://combat/pressure/authored_reference.gd")
+const Price:=preload("res://combat/pressure/quarter_pricing.gd")
+const Pacing:=preload("res://combat/pressure/hardening_pacing.gd")
+const Catalog:=preload("res://combat/encounters/encounter_catalog.gd")
+const Legality:=preload("res://combat/pressure/static_legality.gd")
+const Field:=preload("res://combat/combat_field.gd")
+const Enemy:=preload("res://combat/encounters/enemy_definition.gd")
+const Threat:=preload("res://combat/enemy_threats.gd")
+const VARIANTS:=["base","light_shape","light_health","fast_path","light","heavy_shape","heavy_health","slow_path","heavy"]
+const TEMPLATES:=["patrol_pair","pincer_dive","relay_choice"]
+const ROLES:=[&"rook",&"needle",&"relay"]
+const MOTION_SPEED:=400.0
+
+static func _bad(reason:String)->Dictionary:return {"ok":false,"reason":reason}
+
+static func base_for(route:String,seed:String)->Dictionary:
+	match route:
+		"orbital_defense":return Orbital.compile_paced(seed)
+		"dead_colony":return Colony.compile_paced(seed)
+		"crimson_nebula":return Crimson.compile_paced(seed)
+		"the_hive":return Hive.compile(seed)
+		"event_horizon":return Horizon.compile(seed)
+		"final_armada":return Armada.compile(seed)
+	return _bad("Unknown Normal route")
+
+static func base_valid(route:String,value:Dictionary)->bool:
+	match route:
+		"orbital_defense":return Orbital.verify(value)
+		"dead_colony":return Colony.verify_live(value)
+		"crimson_nebula":return Crimson.verify(value)
+		"the_hive":return Hive.verify(value)
+		"event_horizon":return Horizon.verify(value)
+		"final_armada":return Armada.verify(value)
+	return false
+
+## One-knob candidates as well as composed light/heavy endpoints. Visual
+## footprint and collision radius share the actual explicit resource scale.
+static func variant_spec(variant:String)->Dictionary:
+	if variant not in VARIANTS:return {}
+	var shape:=0.8 if variant in ["light_shape","light"] else (1.15 if variant in ["heavy_shape","heavy"] else 1.0)
+	var health:=-1 if variant in ["light_health","light"] else (1 if variant in ["heavy_health","heavy"] else 0)
+	var travel:=0.8 if variant in ["fast_path","light"] else (1.2 if variant in ["slow_path","heavy"] else 1.0)
+	return {"shape":shape,"health":health,"travel":travel}
+
+static func _actor(enc:CombatEncounter,wave:WaveDefinition,prefix:String,role:StringName,variant:String,points:PackedVector2Array,duration:float,at:float,attack:float,right:bool,dive:=0.0)->SpawnEvent:
+	var spec:=variant_spec(variant)
+	if spec.is_empty() or role not in ROLES:return null
+	var original:EnemyDefinition
+	for definition in Orbital.Source.enemies:
+		if definition.id==role:original=definition;break
+	if original==null:return null
+	var def:=original.duplicate(false) as EnemyDefinition
+	def.id=StringName(prefix+"_"+String(role)+"_"+variant)
+	def.health=maxi(1,original.health+int(spec.health))
+	def.radius=original.radius*float(spec.shape);def.sprite_size=original.sprite_size*float(spec.shape)
+	enc.enemies.append(def)
+	var route:=FlightRoute.new();route.id=StringName(prefix+"_path")
+	for point in points:route.points.append(Vector2(720.0-point.x if right else point.x,point.y))
+	route.travel_seconds=duration*float(spec.travel);route.exits_on_completion=true
+	enc.routes.append(route)
+	var actor:=SpawnEvent.new();actor.id=StringName(prefix);actor.enemy_id=def.id;actor.route_id=route.id
+	actor.at_seconds=at;actor.attack_at_seconds=attack*float(spec.travel);actor.dive_seconds=dive*float(spec.travel)
+	wave.spawns.append(actor)
+	return actor
+
+static func _rook(enc:CombatEncounter,wave:WaveDefinition,prefix:String,variant:String,at:float,right:bool,opposite:=false)->SpawnEvent:
+	var points:=PackedVector2Array([Vector2(184,-50),Vector2(184,250),Vector2(254,320),Vector2(254,320),Vector2(184,-50)])
+	if opposite:
+		for i in points.size():points[i]=Vector2(720.0-points[i].x,points[i].y)
+	return _actor(enc,wave,prefix,&"rook",variant,points,6.0,at,2.65,right)
+
+static func _needle(enc:CombatEncounter,wave:WaveDefinition,prefix:String,variant:String,at:float,right:bool)->SpawnEvent:
+	return _actor(enc,wave,prefix,&"needle",variant,PackedVector2Array([Vector2(540,-45),Vector2(540,230),Vector2(550,250),Vector2(620,880),Vector2(760,1010)]),5.6,at,2.8,right,2.8)
+
+## New templates own only finite named, no-reward entrants. No copied
+## carrier, no free budget, no minimum_survival_seconds, no hidden actor.
+static func add_packet(enc:CombatEncounter,id:String,template:String,variant:String,right:bool)->WaveDefinition:
+	if id.is_empty() or template not in TEMPLATES or variant not in VARIANTS:return null
+	if enc.waves.any(func(w):return w.id==id):return null
+	var wave:=WaveDefinition.new();wave.id=StringName(id)
+	var clear:=WaveClear.new();clear.id=StringName(id+"_clear");enc.clear_conditions.append(clear);wave.clear_id=clear.id
+	if _rook(enc,wave,id+"_lead",variant,0.0,right)==null:return null
+	match template:
+		"patrol_pair":
+			_rook(enc,wave,id+"_flank","base",1.3,right,true)
+			_rook(enc,wave,id+"_relief","base",4.1,right)
+		"pincer_dive":
+			_needle(enc,wave,id+"_needle","light",1.15,right)
+			_rook(enc,wave,id+"_relief","base",4.2,right,true)
+		"relay_choice":
+			var relay:=_actor(enc,wave,id+"_relay",&"relay","base",PackedVector2Array([Vector2(300,-45),Vector2(300,238),Vector2(300,238),Vector2(300,-45)]),4.8,0.75,0.0,right)
+			relay.protected_spawn_ids=[StringName(id+"_lead")]
+			relay.protection_starts_at_seconds=1.6;relay.protection_seconds=2.2
+			_rook(enc,wave,id+"_relief","base",4.0,right,true)
+	return wave
+
+static func _sweep(spawn:SpawnEvent,route:FlightRoute,enemy:EnemyDefinition)->Dictionary:
+	var start:=99999;var finish:=-1;var band:=Vector2(INF,-INF)
+	var from_tick:=floori(spawn.attack_at_seconds*60.0);var to_tick:=ceili((spawn.attack_at_seconds+spawn.dive_seconds)*60.0)
+	for tick in range(from_tick,maxi(from_tick,to_tick)):
+		var a:=route.position_at(float(tick)/60.0);var b:=route.position_at(float(tick+1)/60.0)
+		if minf(a.y,b.y)>864.0+enemy.radius+12.0 or maxf(a.y,b.y)<864.0-enemy.radius-12.0:continue
+		if maxf(a.x,b.x)<72.0-enemy.radius-12.0 or minf(a.x,b.x)>648.0+enemy.radius+12.0:continue
+		start=mini(start,roundi(spawn.at_seconds*60)+tick);finish=maxi(finish,roundi(spawn.at_seconds*60)+tick+1)
+		band.x=minf(band.x,minf(a.x,b.x)-enemy.radius);band.y=maxf(band.y,maxf(a.x,b.x)+enemy.radius)
+	if finish<0:return {}
+	return {"id":spawn.id,"kind":&"dive","span":Vector2i(start,finish),"band":band,"cue":roundi((spawn.at_seconds+spawn.attack_at_seconds-Threat.NEEDLE_WARNING)*60),"independent":true,"closure":false}
+
+## Conservative envelopes from the actual source path and attack clock.
+## A Rook's moving barrel reserves its entire telegraph-width sweep, and
+## real projectile travel through the field; no synthetic safe bands.
+static func legality(wave:WaveDefinition,catalog:Catalog)->Dictionary:
+	var hazards:Array[Dictionary]=[];var meaningful:Array[Vector2i]=[];var duration:=0
+	var group_count:=0
+	for spawn in wave.spawns:
+		var route:FlightRoute=catalog.routes.get(spawn.route_id)
+		var enemy:EnemyDefinition=catalog.enemies.get(spawn.enemy_id)
+		if route==null or enemy==null or not route.exits_on_completion or not spawn.reward_id.is_empty() or spawn.jammed_intent:return _bad("Unpriced, hidden, infinite or reward-bearing dynamic entrant")
+		if route.points.size()<2 or route.travel_seconds<=0.0:return _bad("No finite real route")
+		var start:=roundi(spawn.at_seconds*60);var finish:=ceili((spawn.at_seconds+route.travel_seconds)*60)
+		duration=maxi(duration,finish)
+		meaningful.append(Vector2i(start,finish))
+		match enemy.behavior:
+			Enemy.Behavior.ROOK:
+				var fire:=spawn.attack_at_seconds;var count:=0
+				while fire<route.travel_seconds-0.000001:
+					var f:=roundi((spawn.at_seconds+fire)*60.0)
+					var cue:=roundi((spawn.at_seconds+fire-Threat.ROOK_WARNING)*60.0)
+					var muzzle:=route.position_at(fire)+Vector2(0,enemy.radius)
+					if route.position_at(fire-Threat.ROOK_WARNING).y<0.0:return _bad("Hidden Rook warning")
+					var low:=INF;var high:=-INF
+					for i in range(cue,f+1):
+						var pos:=route.position_at(float(i)/60-spawn.at_seconds)
+						low=minf(low,pos.x);high=maxf(high,pos.x)
+					var e:=f+ceili(maxf(0.0,960-muzzle.y)/440.0*60)+1
+					hazards.append({"id":StringName("%s:%d"%[spawn.id,count]),"kind":&"projectile","span":Vector2i(f,e),"band":Vector2(low-14,high+14),"cue":cue,"independent":true,"closure":false})
+					meaningful.append(Vector2i(cue,e));duration=maxi(duration,e)
+					count+=1;fire+=Threat.ROOK_INTERVAL
+				if count==0:return _bad("Rook never presents a real threat")
+			Enemy.Behavior.NEEDLE:
+				if route.position_at(spawn.attack_at_seconds-Threat.NEEDLE_WARNING).y<0.0:return _bad("Hidden Needle cue")
+				var sweep:=_sweep(spawn,route,enemy)
+				if sweep.is_empty():return _bad("Needle path never threatens player line")
+				hazards.append(sweep)
+			Enemy.Behavior.RELAY:
+				group_count+=1
+				if spawn.protected_spawn_ids.size()!=1:return _bad("Missing priced group target")
+			_:return _bad("No verified role envelope")
+	var witnesses:Array[Dictionary]=[]
+	for ingress in [72.0,648.0]:
+		var move_ticks:=ceili(absf(360.0-ingress)/MOTION_SPEED*60.0)
+		var points:Array[Vector2]=[Vector2(0,ingress),Vector2(15,ingress),Vector2(15+move_ticks,360),Vector2(duration,360)]
+		witnesses.append({"ingress":&"left" if ingress==72 else &"right","start_band":Vector2(ingress,ingress),"end_band":Vector2(360,360),"points":points})
+	var data:={"duration":duration,"envelopes_complete":true,"introduces":[],"carriers":0,"groups":group_count,"meaningful":meaningful,"hazards":hazards,"witnesses":witnesses,"ingress":[&"left",&"right"]}
+	var check:=Legality.validate(data,Vector2(72,648),MOTION_SPEED,12)
+	if not check.ok:return check
+	return {"ok":true,"geometry":data}
+
+## Source-defined recipe registry. R17's explicit test expansion is not the
+## full sector redesign; later cards add separate finite sector recipes.
+static func recipe_for(route:String,recipe:String)->Array[Dictionary]:
+	if route=="orbital_defense" and recipe.begins_with("r17_probe:"):
+		var variant:=recipe.trim_prefix("r17_probe:")
+		if variant in VARIANTS:
+			return [{"before":1,"id":"r17_patrol","template":"patrol_pair","variant":variant},{"before":3,"id":"r17_dive","template":"pincer_dive","variant":variant},{"before":9,"id":"r17_relay","template":"relay_choice","variant":variant}]
+	if route=="orbital_defense" and recipe=="r17_seeded":
+		var pool:=["base","light_shape","light_health","heavy_shape"]
+		return [{"before":1,"id":"r17_patrol","template":"patrol_pair","variants":pool},{"before":3,"id":"r17_dive","template":"pincer_dive","variants":pool},{"before":9,"id":"r17_relay","template":"relay_choice","variants":pool}]
+	return []
+
+## Each randomized slot's alternatives have the same proven source debit.
+## This preserves fixed tranche thresholds across seeds; selection never
+## consults rank, pickups, score or player performance.
+static func _pool(template:String,variants:Array)->Dictionary:
+	if variants.is_empty() or variants.size()>8:return _bad("Invalid variant pool")
+	var prices:={};var total:=-1
+	for variant in variants:
+		if variant not in VARIANTS or prices.has(variant):return _bad("Unknown or repeated pool variant")
+		for right in [false,true]:
+			var enc:=CombatEncounter.new();enc.id=&"rc2_pool_proof"
+			var wave:=add_packet(enc,"pool",template,variant,right)
+			if wave==null:return _bad("Invalid pool template")
+			enc.waves.append(wave)
+			var catalog:=Catalog.new(enc,Field.CLASSIC)
+			if not catalog.errors.is_empty():return _bad(str(catalog.errors))
+			var facts:=Reference.wave_facts(wave,catalog)
+			var price:=Price.price(facts.rows,facts.links)
+			var proof:=legality(wave,catalog)
+			if not price.ok or not proof.ok:return _bad("Unsafe pool alternative")
+			if total<0:total=price.total
+			if price.total!=total:return _bad("Pool alternatives have unequal source debit")
+		prices[variant]=total
+	return {"ok":true,"total":total,"prices":prices}
+
+
+static func compile(route:String,seed:String,recipe:String)->Dictionary:
+	var specs:=recipe_for(route,recipe)
+	if specs.is_empty():return _bad("Unknown finite RC2 recipe")
+	var base:=base_for(route,seed)
+	if not base_valid(route,base):return _bad("Unverified exact baseline")
+	var enc:=base.encounter.duplicate(false) as CombatEncounter
+	enc.id=ID;enc.enemies=base.encounter.enemies.duplicate();enc.routes=base.encounter.routes.duplicate();enc.clear_conditions=base.encounter.clear_conditions.duplicate()
+	enc.waves=[]
+	var wave_map:={};var added:={};var mapping:={};var pools:={}
+	for i in base.encounter.waves.size():
+		for spec in specs:
+			if int(spec.before)!=i:continue
+			var right:=("starfall:rc2:packet:v1:"+seed+":"+String(spec.id)).sha256_text().left(1).hex_to_int()%2==1
+			var variant:String=spec.get("variant","")
+			if spec.has("variants"):
+				var pool:=_pool(spec.template,spec.variants)
+				if not pool.ok:return pool
+				pools[StringName(spec.id)]=pool
+				var choice:int=("starfall:rc2:variant:v1:"+seed+":"+String(spec.id)).sha256_text().left(8).hex_to_int()%spec.variants.size()
+				variant=spec.variants[choice]
+			var wave:=add_packet(enc,spec.id,spec.template,variant,right)
+			if wave==null:return _bad("Invalid named packet")
+			added[wave.id]={"template":spec.template,"variant":variant,"right":right}
+			enc.waves.append(wave)
+		wave_map[enc.waves.size()]=i
+		mapping[i]=enc.waves.size()
+		enc.waves.append(base.encounter.waves[i])
+	if added.size()!=specs.size():return _bad("Missing recipe insertion")
+	var catalog:=Catalog.new(enc,Field.CLASSIC)
+	if not catalog.errors.is_empty():return _bad(str(catalog.errors))
+	var total:=0
+	var receipts:Array[Dictionary]=[]
+	var proofs:={};var gates:={}
+	for i in enc.waves.size():
+		var wave:=enc.waves[i]
+		var cost:=0
+		if wave.terminal_encounter==null:
+			var facts:=Reference.wave_facts(wave,catalog)
+			var price:=Price.price(facts.rows,facts.links)
+			if not price.ok or price.total<=0:return _bad("Missing source debit")
+			cost=price.total
+		var row:Dictionary
+		if wave_map.has(i):
+			row=base.receipts[wave_map[i]].duplicate()
+			if row.debit_q!=cost or row.wave!=wave.id:return _bad("Original source/receipt changed")
+		else:
+			var proof:=legality(wave,catalog)
+			if not proof.ok:return _bad(String(wave.id)+": "+proof.reason)
+			proofs[wave.id]=proof
+			if pools.has(wave.id) and cost!=pools[wave.id].total:return _bad("Selected pool debit changed")
+			row={"id":"rc2/"+String(wave.id),"variant":String(wave.id),"wave":wave.id,"kind":"packet","tags":[]}
+		row.start_q=total;total+=cost;row.end_q=total;row.debit_q=cost
+		if row.kind=="gate":gates[wave.id]=row.start_q
+		row.make_read_only();receipts.append(row)
+	if gates.size()!=2 or receipts.back().kind!="terminal" or total>4096:return _bad("Bad gates or finite total")
+	receipts.make_read_only()
+	var manifest:={"ok":true,"version":VERSION,"route":route,"seed":seed,"recipe":recipe,"encounter":enc,"base":base,"base_signature":Pacing.signature(base.encounter),"source_signature":Pacing.signature(enc),"receipts":receipts,"total_q":total,"gates":gates,"wave_map":wave_map,"old_to_new":mapping,"added":added,"pools":pools,"proofs":proofs}
+	manifest.make_read_only();return manifest
+
+static func verify(candidate:Dictionary)->bool:
+	if not candidate.is_read_only() or not candidate.get("ok",false) or candidate.get("version")!=VERSION or candidate.get("encounter") is not CombatEncounter or candidate.get("base") is not Dictionary:return false
+	if candidate.get("route") is not String or candidate.get("seed") is not String or candidate.get("recipe") is not String or candidate.get("receipts") is not Array or not candidate.receipts.is_read_only():return false
+	for row in candidate.receipts:
+		if row is not Dictionary or not row.is_read_only():return false
+	var expected:=compile(candidate.route,candidate.seed,candidate.recipe)
+	if not expected.ok or candidate.size()!=expected.size():return false
+	for key in expected:
+		if key not in ["encounter","base"] and candidate.get(key)!=expected[key]:return false
+	return base_valid(candidate.route,candidate.base) and Pacing.signature(candidate.base.encounter)==expected.base_signature and Pacing.signature(candidate.encounter)==expected.source_signature
