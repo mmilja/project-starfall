@@ -29,6 +29,7 @@ signal authored_enemy_exited(wave: int, source: StringName, position: Vector2)
 signal authored_enemy_hit(wave: int, source: StringName, serial: int)
 signal priority_defeated(wave: StringName, source: StringName, before_first_attack: bool)
 signal pickup_spawned(kind: RunState.Pickup, position: Vector2)
+var pickup_origin_context: Dictionary = {}
 signal recovery_earned(unlock_id: StringName, display_name: String)
 signal wave_cleared(index: int)
 signal wave_changed(index: int, total: int)
@@ -440,7 +441,7 @@ func advance(time: float) -> void:
 	while _next_drop < _timed_drops.size() and _due(_timed_drops[_next_drop].at_seconds):
 		var drop := _timed_drops[_next_drop]
 		_next_drop += 1
-		_award_reward(drop.reward_id, drop.position)
+		_award_reward(drop.reward_id, drop.position, &"timed")
 
 	if wave_index == _encounter.waves.size():
 		return
@@ -448,7 +449,7 @@ func advance(time: float) -> void:
 	while _next_wave_drop < drops.size() and _due(_wave_started_at + drops[_next_wave_drop].at_seconds):
 		var drop := drops[_next_wave_drop]
 		_next_wave_drop += 1
-		_award_reward(drop.reward_id, drop.position)
+		_award_reward(drop.reward_id, drop.position, &"timed")
 	while _next_spawn < _spawns.size() and _due(_wave_started_at + _spawns[_next_spawn].at_seconds):
 		var spawn := _spawns[_next_spawn]
 		_next_spawn += 1
@@ -616,7 +617,7 @@ func damage(enemy: LiveEnemy, amount: int) -> void:
 			not _due(enemy.started_at + enemy.spawn.attack_at_seconds))
 
 		if not enemy.spawn.reward_id.is_empty():
-			_award_reward(enemy.spawn.reward_id, enemy.position)
+			_award_reward(enemy.spawn.reward_id, enemy.position, &"kill", enemy.spawn.id)
 
 
 
@@ -717,7 +718,7 @@ func resolve_clear(terminal_destroyed := false) -> void:
 		_begin_wave()
 	wave_cleared.emit(cleared_index)
 	if not cleared_wave.clear_reward_id.is_empty():
-		_award_reward(cleared_wave.clear_reward_id, cleared_wave.clear_reward_position)
+		_award_reward(cleared_wave.clear_reward_id, cleared_wave.clear_reward_position, &"clear", cleared_wave.id)
 	wave_changed.emit(wave_index, _encounter.waves.size())
 
 
@@ -845,10 +846,12 @@ func _due(seconds: float) -> bool:
 	return _time + RunState.TIME_EPSILON >= seconds
 
 
-func _award_reward(reward_id: StringName, position: Vector2) -> void:
+func _award_reward(reward_id: StringName, position: Vector2, proof := &"timed", source := &"") -> void:
 	var reward := _catalog.rewards[reward_id] as Reward
 	if reward.unlock_id.is_empty() or reward.drops_pickup_with_recovery:
+		pickup_origin_context={"proof":proof,"source":source,"position":position}
 		pickup_spawned.emit(reward.kind, position)
+		pickup_origin_context={}
 	if not reward.unlock_id.is_empty():
 		recovery_earned.emit(reward.unlock_id, reward.unlock_name)
 

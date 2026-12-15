@@ -46,6 +46,7 @@ const SLOTS := [
 var _evaluator: Drop
 var _right_first := false
 var _queued: Dictionary = {}
+var physical_drop_origins := false
 var trace: Array[Dictionary] = []
 
 
@@ -81,7 +82,7 @@ func enemy_killed(wave: int, source: StringName, position: Vector2) -> void:
 	for slot: Array in SLOTS:
 		if slot[1] == wave and slot[2] == source:
 			var lane: float = _lane(slot)
-			_queue(slot, &"kill", Vector2(clampf(position.x, lane - LANE_DRIFT, lane + LANE_DRIFT), FALL_Y))
+			_queue(slot, &"kill", position if physical_drop_origins else Vector2(clampf(position.x, lane - LANE_DRIFT, lane + LANE_DRIFT), FALL_Y))
 
 
 func wave_cleared(wave: int, pickup_range: PickupRange) -> void:
@@ -111,15 +112,16 @@ func settle(run: State, pickup_range: PickupRange, current_wave: int) -> void:
 	for id: StringName in ids:
 		var candidate: Dictionary = _queued[id]
 		var result := _evaluator.evaluate(id, run.primary_tier, int(pickup_range.has_adaptive_offer()), run.is_alive(),
-				current_wave <= LAST_ORDINARY_WAVE)
+				candidate.wave <= LAST_ORDINARY_WAVE if physical_drop_origins else current_wave <= LAST_ORDINARY_WAVE)
 		if result.outcome == Drop.Outcome.DUPLICATE:
 			continue
 		var event := result.duplicate()
 		event.merge({"id": id, "proof": candidate.proof, "position": candidate.position,
 			"source_wave": candidate.wave, "offer_wave": current_wave})
+		if physical_drop_origins:event.merge({"placement_policy":"physical_origin_v2","source_position":candidate.position})
 		trace.append(event)
 		if result.outcome == Drop.Outcome.OFFERED:
-			pickup_range.add_adaptive_offer(id, candidate.position, current_wave)
+			pickup_range.add_adaptive_offer(id, candidate.position, current_wave,candidate.proof if physical_drop_origins else &"")
 	_queued.clear()
 
 

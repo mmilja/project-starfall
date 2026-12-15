@@ -123,6 +123,7 @@ var _armada_mirror_picket := false
 var _mirror_packet_three := false
 var _drop: Drop
 var _queue := {}
+var physical_drop_origins := false
 var _encounter: CombatEncounter
 var trace: Array[Dictionary] = []
 
@@ -414,15 +415,15 @@ static func create_bullet_armada(candidate:Dictionary,loot_seed:int)->RefCounted
 	return pilot
 
 
-func timed_weapon(wave: int) -> void:
+func timed_weapon(wave: int, source_position := Vector2.ZERO) -> void:
 	if not _horizon_timed or wave!=1:return
-	_offer(HORIZON_SLOTS[1], &"timed")
+	_offer(HORIZON_SLOTS[1], &"timed", source_position)
 
 
-func actor(wave: int, source: StringName, proof: StringName) -> void:
+func actor(wave: int, source: StringName, proof: StringName, source_position := Vector2.ZERO) -> void:
 	for row: Array in _slots:
 		if row[1] == wave and row[2] == source and (proof == &"kill" or proof == row[5]):
-			_offer(row, proof)
+			_offer(row, proof, source_position)
 
 
 func clear(wave: int, pickup_range: PickupRange) -> void:
@@ -432,9 +433,9 @@ func clear(wave: int, pickup_range: PickupRange) -> void:
 			_offer(row, &"clear")
 
 
-func _offer(row: Array, proof: StringName) -> void:
+func _offer(row: Array, proof: StringName, source_position := Vector2.ZERO) -> void:
 	if not _queue.has(row[0]):
-		_queue[row[0]] = {"row": row, "proof": proof}
+		_queue[row[0]] = {"row": row, "proof": proof, "source_position":source_position}
 
 
 func settle(run: State, pickup_range: PickupRange, current_wave: int, rail: Resource) -> void:
@@ -445,23 +446,30 @@ func settle(run: State, pickup_range: PickupRange, current_wave: int, rail: Reso
 	for id: StringName in ids:
 		var candidate: Dictionary = _queue[id]
 		var row: Array = candidate.row
-		var answer := _drop.evaluate(id, run.primary_tier, int(pickup_range.has_adaptive_offer()), run.is_alive(), current_wave < _terminal_index)
+		var answer := _drop.evaluate(id, run.primary_tier, int(pickup_range.has_adaptive_offer()), run.is_alive(), row[1] < _terminal_index if physical_drop_origins else current_wave < _terminal_index)
 		if answer.outcome == Drop.Outcome.DUPLICATE:
 			continue
 		var lane: float = row[4]
 		if (_mirror_packet_three and row[1] == 3) or (_armada_mirror_picket and row[1]==0) or (_expert_colony_mirror and row[1]>=6) or (_expert_crimson_mirror and row[1]>=5) or (_expert_hive_mirror and row[1]>=5) or (_expert_horizon_mirror and row[1]>=5) or (_expert_armada_mirror and row[1]>=3): lane = 720.0 - lane
 		var position := Vector2(lane, 700.0 if _horizon_timed and row[5] == &"timed" else TOP)
-		if rail != null:
-			position.x = rail.escape_x
-		elif current_wave == 5 and not _encounter.waves[5].rails.is_empty():
-			position.x = _encounter.waves[5].rails[0].escape_x
+		if physical_drop_origins and candidate.proof in [&"kill",&"timed"]:
+			# Actual authored source, never a rail-safe lane teleport.
+			position=candidate.source_position
+		elif physical_drop_origins and candidate.proof==&"clear" and _encounter.waves[row[1]].clear_reward_id==&"weapon":
+			position=_encounter.waves[row[1]].clear_reward_position
+		elif not physical_drop_origins:
+			if rail != null:
+				position.x = rail.escape_x
+			elif current_wave == 5 and not _encounter.waves[5].rails.is_empty():
+				position.x = _encounter.waves[5].rails[0].escape_x
 		var event := answer.duplicate()
 		event.merge({"id": id, "proof": candidate.proof, "source_wave": row[1],
 			"offer_wave": current_wave, "position": position})
+		if physical_drop_origins:event.merge({"placement_policy":"physical_origin_v2","source_position":position if candidate.proof==&"clear" else candidate.source_position})
 		event.make_read_only()
 		trace.append(event)
 		if answer.outcome == Drop.Outcome.OFFERED:
-			pickup_range.add_adaptive_offer(id, position, current_wave)
+			pickup_range.add_adaptive_offer(id, position, current_wave, candidate.proof if physical_drop_origins else &"")
 	_queue.clear()
 
 
