@@ -40,7 +40,7 @@ static func from_saved_normal(store:Node,fit:Dictionary)->RefCounted:
 	return journey
 
 static func open_saved_campaign(scene:Node,store:Node,opener:Button)->bool:
-	if not preload("res://rc/private_scope.gd").campaign_store(store) or not NormalRecords.live_candidate_completed(store.profile):return false
+	if not preload("res://rc/private_scope.gd").campaign_store(store) or not NormalRecords.private_live_candidate_completed(store):return false
 	var holder:=new();holder._store=store
 	return holder._build_briefing(scene,Fit.ROUTE,Fit.current_draft(store),func(fit:Dictionary):
 		var journey:=from_saved_normal(store,fit)

@@ -75,7 +75,14 @@ func _refresh() -> void:
 	launch.disabled=not info.ok
 
 func _launch() -> void:
-	var scene:=Lab.mount(store,mode.get_selected_metadata(),sector.get_selected_metadata(),int(rank.value),draft(),boss.button_pressed)
+	var chosen:String=mode.get_selected_metadata()
+	var route:String=sector.get_selected_metadata()
+	var recipe:=""
+	if not boss.button_pressed:
+		recipe="r30_expert" if chosen=="Expert" else ("r30_bullet_full" if chosen=="Bullet Hell" else preload("res://combat/pressure/rc2_dynamic_library.gd").NormalRecipes[route])
+	var scene:=Lab.mount(store,chosen,route,int(rank.value),draft(),boss.button_pressed,recipe)
 	if scene==null:
 		status.text="Unavailable test fitting or source";return
+	scene._rc2_integrated_recovery=not boss.button_pressed
+	scene._rc2_boss_practice=boss.button_pressed and chosen!="Expert"
 	get_tree().change_scene_to_node(scene)

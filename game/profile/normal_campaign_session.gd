@@ -20,6 +20,8 @@ const VERSION := 1
 const RECORD_CLASS := "guarded_terminal_probe_v1"
 const LIVE_RECORD_CLASS := "guarded_normal_live_candidate_v1"
 const HARDENED_RECORD_CLASS := "guarded_normal_live_candidate_v2"
+const RC2_RECORD_CLASS := "guarded_normal_live_candidate_v3"
+const RC2Source:=preload("res://combat/pressure/rc2_dynamic_library.gd")
 const CHAIN := [Catalog.ORBITAL.id, Catalog.DEAD_COLONY.id, Catalog.CRIMSON.id, Catalog.HIVE.id, Catalog.HORIZON.id, Catalog.ARMADA.id]
 const PROGRESS_KEY := "normal_campaign_unlocks"
 
@@ -37,6 +39,7 @@ var _active := false
 var _fit_only := false
 var _live_qualification := false
 var _hardening_pacing:=false
+var _rc2_candidate:=false
 var _lab_rank := 0
 var _diagnostic_seed := {}
 var _recovery_comparison := false
@@ -84,6 +87,7 @@ static func from_title(store: Node, route: String, campaign: bool, fitting_only 
 	session._fit_only = fitting_only
 	session._live_qualification = live_qualification
 	session._hardening_pacing=hardened
+	session._rc2_candidate=hardened and preload("res://rc/private_scope.gd").integrated_store(store)
 	session._diagnostic_seed = diagnostic
 	session._recovery_comparison = recovery_comparison
 	session._colony_options = colony_options.duplicate()
@@ -112,6 +116,17 @@ func is_fit_qualification() -> bool:
 
 func is_live_qualification() -> bool:
 	return _live_qualification
+
+func is_rc2_candidate()->bool:
+	return _rc2_candidate and _live_qualification and _hardening_pacing and preload("res://rc/private_scope.gd").integrated_store(_store)
+
+# Save Retry can temporarily target a blocked path. The source identity is
+# frozen on admission; record validation never changes it during retry.
+func rc2_source_admitted()->bool:return _rc2_candidate
+
+func authorizes_rc2(source:Dictionary,scene:Node)->bool:
+	return _rc2_candidate and preload("res://rc/private_scope.gd").integrated_identity(_store) and _active and is_instance_valid(scene) and scene.get_instance_id()==_issued_scene and scene._normal_campaign==self and not _attempt.is_empty() and source.get("route")==_route and source.get("recipe")==RC2Source.NormalRecipes.get(_route) and source.get("seed")=="%016x"%_attempt.seed.enemy
+
 
 
 func live_route_supported(route: String) -> bool:
@@ -154,7 +169,7 @@ func bind_sortie(store: Node, route: String, scene: Node, fit: Dictionary = {}) 
 		"expected_finish_tier": null, "adaptive_drop_profile": null, "shield_start": 0, "shield_cap": 3,
 		"secondary_stock": 1 if gear.secondary in ["rail_capacitor", "warden_missile_rack", "interceptor_pod", "sweep_disc"] else Run.MAX_MISSILE_CHARGES}
 	if _live_qualification:
-		recovery.id = route + (":normal_live_candidate_v2" if _hardening_pacing else ":normal_live_candidate_v1")
+		recovery.id = route + (":normal_live_candidate_v3" if _rc2_candidate else (":normal_live_candidate_v2" if _hardening_pacing else ":normal_live_candidate_v1"))
 		if _hardening_pacing:recovery.pacing_version=1
 		if route == Fit.ROUTE:
 			# Existing C04 paper candidate, not final balance.
@@ -234,7 +249,13 @@ func capture_terminal(scene: Node, terminal: Terminal, context: Dictionary, goal
 	var source: CombatEncounter = _store.catalog.sectors[_route].encounter
 	if source.waves.is_empty() or source.waves[-1].terminal_encounter == null or terminal.scene_file_path != source.waves[-1].terminal_encounter.resource_path:
 		return {}
-	if _live_qualification:
+	if _rc2_candidate:
+		# Authentic new source version: never accept a historical or Lab
+		# terminal, disconnected source, partial budget or fabricated seed.
+		var expanded:Dictionary=scene.private_rc2_manifest()
+		var budget=scene._waves.budget
+		if not authorizes_rc2(expanded,scene) or not RC2Source.verify(expanded) or budget==null or budget.failed or not budget.ended or budget.resolved_q!=expanded.total_q or budget._receipts!=expanded.receipts or scene._waves.wave_index!=expanded.encounter.waves.size() or scene.encounter!=expanded.encounter or scene._waves._encounter!=expanded.encounter:return {}
+	elif _live_qualification:
 		# A real C25 route receipt requires the actual complete live debit,
 		# not an injected terminal probe or a disconnected historical clear.
 		var budget = scene._waves.budget
@@ -283,7 +304,7 @@ func record_evidence(store: Node, snapshot: Dictionary) -> Dictionary:
 	if entitlement_for(store, snapshot) < 0:
 		return {}
 	var row := {"version": VERSION, "mode": _origin.mode, "origin_kind": _origin.kind,
-		"rule": _origin.rule, "field": _origin.field, "qualification": (HARDENED_RECORD_CLASS if _hardening_pacing else LIVE_RECORD_CLASS) if _live_qualification else RECORD_CLASS,
+		"rule": _origin.rule, "field": _origin.field, "qualification": (RC2_RECORD_CLASS if _rc2_candidate else (HARDENED_RECORD_CLASS if _hardening_pacing else LIVE_RECORD_CLASS)) if _live_qualification else RECORD_CLASS,
 		"origin_id": _origin.id, "route": _route, "receipt": snapshot.receipt,
 		"revision": snapshot.revision, "score": snapshot.score, "entry_profile": _entry.recovery.id}
 	row.make_read_only()

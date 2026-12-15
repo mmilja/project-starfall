@@ -26,6 +26,7 @@ func _start() -> void:
 	_store.save_path = Scope.campaign_path()
 	_store.set_meta("starfall_hardened_pacing", true)
 	_store.set_meta("starfall_private_rc", true)
+	_store.set_meta("starfall_rc2_integrated",true)
 	if _store.load_profile() != OK or not Session.isolated(_store):
 		printerr("Private campaign profile unavailable. No progress overwritten.")
 		get_tree().quit(1)
@@ -253,7 +254,7 @@ func _verify(title: Node) -> void:
 	brief._fit_launch.pressed.emit()
 	await get_tree().scene_changed
 	var sortie := get_tree().current_scene
-	if sortie == null or sortie._normal_campaign == null or not sortie._normal_campaign._hardening_pacing or sortie.run.primary_tier != 3 or sortie.run.primary_tier_cap != 10 or sortie.run.passive_shields != 0 or sortie.run.passive_shield_cap != 3 or sortie.field_name() != "Classic":
+	if sortie == null or sortie._normal_campaign == null or not sortie._normal_campaign._hardening_pacing or not sortie._normal_campaign.is_rc2_candidate() or sortie.private_rc2_manifest().get("total_q")!=656 or sortie.run.primary_tier != 3 or sortie.run.primary_tier_cap != 10 or sortie.run.passive_shields != 0 or sortie.run.passive_shield_cap != 3 or sortie.field_name() != "Classic":
 		_fail("Actual first sortie rules mismatch")
 		return
 	var State := preload("res://combat/run_state.gd")
@@ -390,7 +391,7 @@ func _verify(title: Node) -> void:
 			menu.launch.pressed.emit()
 			await get_tree().scene_changed
 			var test_scene := get_tree().current_scene
-			if not test_scene.is_private_lab() or test_scene.sector_id != Session.CHAIN[route_index] or test_scene.run.primary_tier != rank or test_scene.run.primary_tier_cap != (15 if mode_index==1 else 10) or test_scene._waves.budget==null or not test_scene._waves.validation_errors.is_empty():
+			if not test_scene.is_private_lab() or test_scene.private_rc2_manifest().is_empty() or test_scene.sector_id != Session.CHAIN[route_index] or test_scene.run.primary_tier != rank or test_scene.run.primary_tier_cap != (15 if mode_index==1 else 10) or test_scene._waves.budget==null or not test_scene._waves.validation_errors.is_empty():
 				_fail("Actual Test Lab entry mismatch mode/route %d/%d" % [mode_index,route_index])
 				return
 			test_scene.set_physics_process(false);test_scene._ship.set_physics_process(false)
@@ -416,7 +417,7 @@ func _verify(title: Node) -> void:
 			for i in 180:
 				test_scene._physics_process(1.0/60.0)
 				if test_scene._terminal != null: break
-			if not test_scene.is_private_lab() or test_scene._terminal==null or not test_scene._waves.private_lab_terminal_only or not test_scene.leave_normal_campaign():
+			if not test_scene.is_private_lab() or test_scene._terminal==null or (mode_index!=1 and not test_scene._terminal.rc2_redesign) or not test_scene._waves.private_lab_terminal_only or not test_scene.leave_normal_campaign():
 				_fail("Actual boss-only Lab entry missing %d/%d" % [mode_index,route_index])
 				return
 			await get_tree().scene_changed
@@ -434,12 +435,23 @@ func _verify(title: Node) -> void:
 		return
 	var fire: StringName = boss_scene.control_action(&"primary_fire")
 	Input.action_press(fire)
+	var Warden:=preload("res://combat/iron_warden.gd")
 	for i in 2100:
+		var goal:=360.0
+		var terminal= boss_scene._terminal
+		if terminal!=null:
+			goal=terminal.target_center(0).x
+			if terminal.beat in [Warden.Beat.PLASMA_WARNING,Warden.Beat.SWEEP] and terminal.hp[Warden.Part.PLASMA]>0:goal=640.0
+			elif terminal.beat in [Warden.Beat.MISSILE_WARNING,Warden.Beat.VOLLEY] and absf(goal-terminal.missile_lane)<70:goal=clampf(terminal.missile_lane+110.0,72.0,648.0)
+		Input.action_release(&"steer_left");Input.action_release(&"steer_right")
+		if boss_scene._ship.position.x<goal-4:Input.action_press(&"steer_right")
+		elif boss_scene._ship.position.x>goal+4:Input.action_press(&"steer_left")
+		boss_scene._ship._physics_process(1.0/60.0)
 		boss_scene._physics_process(1.0/60.0)
 		if boss_scene._terminal != null and boss_scene._terminal.outcome == 2:
 			boss_scene._terminal.confirm_salvage(boss_scene._terminal.survivors[0])
 		if boss_scene._defeat_menu.visible: break
-	Input.action_release(fire)
+	Input.action_release(fire);Input.action_release(&"steer_left");Input.action_release(&"steer_right")
 	if boss_scene._terminal==null or not boss_scene._terminal.core_destroyed() or not ("Test clear" in boss_scene.get_node("%ResultTitle").text) or boss_scene._victory_saved or boss_scene.get_node("%SaveRetry").visible or _store.profile != real_before or lab_store().profile != lab_before or not boss_scene.leave_normal_campaign():
 		_fail("Actual Test Lab boss clear or nonbanking guard failed")
 		return
@@ -460,6 +472,7 @@ func _verify(title: Node) -> void:
 	returned=get_tree().current_scene
 	print("R07 boss-only actual 13 terminal entries and fatal no bank passed")
 	print("R07 Test Lab actual 13 routes, fresh retry, boss clear and zero bank passed")
+	print("R32 actual integrated private entry and thirteen expanded Lab routes passed")
 	returned.queue_free()
 	await get_tree().process_frame
 	get_tree().quit(0)

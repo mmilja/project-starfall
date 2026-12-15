@@ -18,9 +18,9 @@ static func valid(value:Variant,profile:Dictionary,store:Node)->bool:
 	var seen:={};var origins:={}
 	var revision:int=value.revision-value.runs.size()
 	for row in value.runs:
-		if row is not Dictionary or row.size()!=12 or row.get("version")!=VERSION or row.get("revision")!=revision or row.get("mode")!="bullet_hell" or row.get("public_eligible")!=false or row.get("nominal")!=2 or row.get("resolved_q")!=196:return false
+		if row is not Dictionary or row.size()!=12 or row.get("version")!=VERSION or row.get("revision")!=revision or row.get("mode")!="bullet_hell" or row.get("public_eligible")!=false or row.get("nominal")!=2:return false
 		var witness:Variant=row.get("normal_witness");var origin:Variant=row.get("origin");var seed:Variant=row.get("seed");var core:Variant=row.get("core");var entry:Variant=row.get("entry");var fit:Variant=row.get("fit")
-		if not Mode.valid_live_witness(profile,witness) or origin is not Dictionary or origin.size()!=8 or origin.get("version")!=VERSION or origin.get("mode")!="bullet_hell" or origin.get("kind")!="qualified" or origin.get("qualification")!=Probe.QUALIFIED or origin.get("public_eligible")!=false or not Mode._hex_id(origin.get("id")) or origins.has(origin.id):return false
+		if not Mode.valid_live_witness(profile,witness) or row.get("resolved_q")!=(1696 if witness.get("qualification")==Normal.RC2_RECORD_CLASS else 196) or origin is not Dictionary or origin.size()!=8 or origin.get("version")!=VERSION or origin.get("mode")!="bullet_hell" or origin.get("kind")!="qualified" or origin.get("qualification")!=Probe.QUALIFIED or origin.get("public_eligible")!=false or not Mode._hex_id(origin.get("id")) or origins.has(origin.id):return false
 		if origin.get("normal_origin")!=witness.origin_id or origin.get("normal_final_receipt")!=witness.ordered_receipts.back().receipt:return false
 		if seed is not Dictionary or seed.get("director")!=Seed.BULLET or Seed.reproduce(seed).is_empty() or seen.has(seed.root):return false
 		if not store._valid_core_summary(core) or core.receipt!=seed.root or core.route!=Fit.ARMADA or core.revision!=0 or core.field!="Classic":return false

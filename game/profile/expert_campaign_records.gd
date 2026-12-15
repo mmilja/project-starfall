@@ -38,7 +38,7 @@ static func deep_freeze(value:Variant)->Variant:
 	return value
 
 static func unlocked(store:Node,route:String)->bool:
-	return Normal.isolated(store) and route in Normal.CHAIN and not store.profile.get(KEY,{}).get("campaigns",[]).is_empty() and valid(store.profile[KEY],store.profile,store)
+	return Normal.isolated(store) and route in Normal.CHAIN and not store.profile.get(KEY,{}).get("campaigns",[]).is_empty() and valid(store.profile[KEY],store.profile,store) and (not preload("res://rc/private_scope.gd").integrated_store(store) or store.profile[KEY].campaigns.back().normal_witness.qualification==Normal.RC2_RECORD_CLASS)
 
 static func entry(index:int,fit:Dictionary)->Dictionary:
 	return deep_freeze({"version":VERSION,"id":QUALIFICATIONS[index],"entry_tier":ENTRIES[index],"expected_finish_tier":EXPECTED[index],"adaptive_drop_profile":PROFILES[index],"base_chance":Recovery.Drop.BASE,"shield_start":0,"shield_cap":3,"effective_cap":15,"prospective_cap":15,"secondary_stock":1 if fit.gear.secondary in ["rail_capacitor","warden_missile_rack","interceptor_pod","sweep_disc"] else 2})
@@ -78,7 +78,7 @@ static func _record(row:Variant,profile:Dictionary,store:Node,kind:String,used:D
 	return true
 
 static func _stage(s:Variant,origin:Dictionary,witness:Dictionary,index:int,stage_revision:int,profile:Dictionary,store:Node,used:Dictionary)->bool:
-	if s is not Dictionary or s.size()!=10 or s.get("version")!=VERSION or s.get("origin")!=origin or s.get("normal_witness")!=witness or (s.get("public_eligible") is not bool or s.public_eligible) or s.get("seed") is not Dictionary or s.get("fit") is not Dictionary or s.get("entry") is not Dictionary or s.get("boss") is not Dictionary or s.get("resolved_q")!=QUARTERS[index]:return false
+	if s is not Dictionary or s.size()!=10 or s.get("version")!=VERSION or s.get("origin")!=origin or s.get("normal_witness")!=witness or (s.get("public_eligible") is not bool or s.public_eligible) or s.get("seed") is not Dictionary or s.get("fit") is not Dictionary or s.get("entry") is not Dictionary or s.get("boss") is not Dictionary or s.get("resolved_q")!=([710,783,818,1134,1392,1517][index] if witness.get("qualification")==Normal.RC2_RECORD_CLASS else QUARTERS[index]):return false
 	if s.seed.get("director")!=Seed.EXPERT or Seed.reproduce(s.seed).is_empty() or used.has(s.seed.root):return false
 	used[s.seed.root]=true
 	var core:Variant=s.get("core")

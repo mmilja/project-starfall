@@ -235,11 +235,12 @@ func bind_internal_budget(receipts: Array[Dictionary], total: int, safe_boundary
 
 ## A separate exact, nonbanking Lab candidate. Existing verified install
 ## methods are unchanged. Retry detaches the prior expansion first.
-func install_private_rc2(candidate:Dictionary,safe_boundary:Callable,store:Node)->bool:
+func install_private_rc2(candidate:Dictionary,safe_boundary:Callable,store:Node,authority:RefCounted=null,scene:Node=null)->bool:
 	var scope:=preload("res://rc/private_scope.gd")
 	var library:=preload("res://combat/pressure/rc2_dynamic_library.gd")
 	var sig:=preload("res://combat/pressure/hardening_pacing.gd")
-	if not scope.lab_store(store) or not validation_errors.is_empty() or _field!=preload("res://combat/combat_field.gd").CLASSIC or not safe_boundary.is_valid() or not library.verify(candidate):return false
+	var admitted:bool=scope.lab_store(store) or (scope.integrated_store(store) and authority!=null and is_instance_valid(scene) and authority.has_method("authorizes_rc2") and authority.authorizes_rc2(candidate,scene))
+	if not admitted or not validation_errors.is_empty() or _field!=preload("res://combat/combat_field.gd").CLASSIC or not safe_boundary.is_valid() or not library.verify(candidate):return false
 	if budget==null or budget._receipts!=candidate.base.receipts or sig.signature(_encounter)!=candidate.base_signature:return false
 	var next_catalog:=EncounterCatalog.new(candidate.encounter,_field)
 	if not next_catalog.errors.is_empty():return false

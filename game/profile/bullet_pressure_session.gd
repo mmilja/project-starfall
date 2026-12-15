@@ -38,6 +38,7 @@ func diagnostic_label()->String:return "Bullet Hell pressure"
 func diagnostic_title(valid:bool)->String:return "Bullet Hell pressure comparison "+("complete" if valid else "invalid")
 func diagnostic_result_label(_valid:bool)->String:return "Private qualified Bullet Hell · Normal cap10" if _origin.get("kind")=="qualified" else "Internal pressure comparison · Normal cap10 · Unbanked"
 func stage_label()->String:return "Bullet Hell comparison ×%d · Final Armada · Internal"%_multiple
+func rc2_recipe()->String:return "r30_bullet_full"
 func stage_cap()->int:return 10
 func stage_route()->String:return Fit.ARMADA
 func stage_source()->CombatEncounter:return Pressure.Source
@@ -70,7 +71,7 @@ func diagnostic_completed(scene:Node,terminal:Terminal,context:Dictionary)->bool
 	if not _active or _attempt.is_empty() or not Normal.isolated(_store) or not is_instance_valid(scene) or scene.get_instance_id()!=_issued_scene or scene._terminal!=terminal or context.get("receipt")!=_attempt.receipt or context.get("revision")!=0 or context.get("route")!=stage_route() or context.get("gear")!=_entry.gear or context.get("field")!="Classic":return false
 	if terminal.scene_file_path!=stage_terminal_path() or scene.run.primary_tier_cap!=10 or scene.run.passive_shield_cap!=3 or scene._cannon.module_id!=_entry.gear.primary:return false
 	var budget=scene._waves.budget;var manifest:Dictionary=scene.expert_stage_manifest()
-	if budget==null or not budget.ended or budget.failed or budget.resolved_q!=manifest.get("total_q") or scene._waves.wave_index!=manifest.encounter.waves.size() or manifest.get("seed")!="%016x"%_attempt.seed.enemy or not stage_verify(manifest):return false
+	if not actual_stage_ledger(scene,manifest):return false
 	var outcome:=CoreOutcome.capture(terminal,context,{})
 	if outcome.is_empty():return false
 	if _snapshot.is_empty():
