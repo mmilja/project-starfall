@@ -63,3 +63,7 @@ Owner reports ~150 MB Git folder/repository and wants unused material removed. I
 
 ## 6. Completion bar and work plan
 [RC2 implementation plan](Starfall-RC2-Playtest-PR-Plan.md) is authoritative. Build identity/direct entry first, deliver private interim playable candidate when actual entry and test shortcuts are ready; then clarity, pickup/feedback, live campaign pressure, bosses and final. Standard source exact-head Windows gate, dedicated actual comparisons separately, no blanket test inflation. Final candidate source/pack/executable hashes, no private upload on public workflow, owner-only download. Actual physical Windows playtest/reference-PC and five neutral human sessions still required; Marko's first actual playtest is real qualitative evidence but not completion of release gates. Asset rights still separate; no public N06 activation or tag.
+
+## Subsequent owner direction: complete Bullet campaigns
+
+The initial R30/R32 Final Armada Bullet Hell was a single-sector pressure experiment. The final private RC2 will instead contain the full six-sector Bullet Hell and Expert Bullet Hell campaigns with corresponding Normal/Expert length and stronger concurrent pressure, separated authentic progression and records. See [the full matched-duration design](Starfall-Bullet-Hell-Campaign-Design.md) and R33–R38 in the implementation plan. The historical single-sector mode remains technical evidence.

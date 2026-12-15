@@ -62,3 +62,16 @@
 | R32 | R01–R31 | Final private RC2 integration, full genuine Normal and mode admission, Lab/persistence, all settings and actual source/pack proof, matched dedicated hardening sweep with source versions preserved. | Exact gate and extracted Windows-target entry, native Windows execution where available, private ZIP + source editor instructions, archive hash/manifest and real data isolation. No public release; human/physical/rights gates remain, communicate holds. |
 
 All design/implementation findings ride in scoped source/test/docs PRs, no partial public rollout. If an experiment fails, preserve historical baseline and report precise hold; alternatives only with real evidence. The owner wants *all* feedback investigated and implemented where justified, not a series of untested speculative changes. Continue independent cards if dependency blocked. Deliver one correct private interim build after R07/R08 when practical and a final second playable candidate after the whole scoped pass.
+
+## F. Owner follow-up: full matched-duration Bullet campaigns (R33–R38)
+
+The owner explicitly requested both Bullet Hell and Expert Bullet Hell complete six-sector campaigns, each roughly matched to its corresponding Normal or Expert active duration and with increased concurrent difficulty. This extends RC2 before final private delivery, not a public release or replacement of historical technical R30/R32 records. See [Bullet campaign design](Starfall-Bullet-Hell-Campaign-Design.md).
+
+| Card | Depends | Scope | Acceptance |
+|---|---|---|---|
+| R33 | R32 | Full mode design, exact duration/pressure criteria, four-mode progression and records decision. | Owner-requested same-duration six-sector contracts, explicit separate unlocks and historical preservation. Docs only. |
+| R34 | R33 | Normal Bullet Hell exact six matched source programs, real finite paid overlapping actors inside existing windows. | All six real matched high/entry guide and two controls, ≥120s per high clear and approx ±10% corresponding Normal duration, genuine pressure and reachable safe corridor. |
+| R35 | R34 | Expert Bullet Hell exact six Expert matched sources, distinct Expert bosses, denser legal overlap and cap15. | Same paired source/time criteria and actual safe/ignored-cue consequence; preserve Expert additional waves and new boss. |
+| R36 | R34,R35 | Separate versioned campaign origin, six contiguous stage boundaries, per-mode records and cold atomic bank/Retry Save, authentic Normal and Expert unlocks. | Actual no forged witness, no cross-mode bank; historic B02/R32 single-sector records remain valid and separate; standalone cannot unlock next. |
+| R37 | R36 | Four-mode private title/briefing/results/Extras Test Lab, actual route and fitting/recovery wiring, same adaptive coefficients. | Four real sources launch correctly, all six sectors per mode, proper entry/cap, fresh retry, boss-only lab, no bank, no legacy/public UI leak. |
+| R38 | R37 | Final integrated owner candidate, matched actual full Normal/Expert/Bullet/Expert Bullet chains, full native package and owner-only delivery. | Exact gate, 24 actual mode-sector receipts, same-time pressure and min duration, independent cold records and actual failed Save Retry, correct private artifact; no public activation. |
