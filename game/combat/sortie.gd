@@ -1430,6 +1430,8 @@ func _physics_process(delta: float) -> void:
 		add_child(_terminal)
 		_terminal.set_physics_process(false)
 		_terminal.core_threat_sources = private_core_ui()
+		_terminal.rc2_redesign = not _private_rc2_manifest.is_empty() and _private_rc2_recipe=="r18_orbital"
+		_terminal.capture_rc2_pose()
 		if _core_sfx!=null:
 			_terminal.actual_part_damage.connect(func(_part:int,_destroyed:bool):_core_sfx.play(&"enemy_hit",run.elapsed_time))
 		_terminal.apply_ui_scale(get_node("/root/LocalProfile").profile.settings.get("UI scale", 100))
@@ -1463,6 +1465,7 @@ func _physics_process(delta: float) -> void:
 			for part in _terminal.hp.size():
 				previous_parts.append(_terminal.target_center(part))
 		previous_contacts = _terminal.contacts
+		_terminal.capture_rc2_pose()
 		_terminal.advance_pattern(delta)
 		var boss_rail:=_terminal.active_pressure_rail()
 		if boss_rail!=null:

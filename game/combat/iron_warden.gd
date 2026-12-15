@@ -24,6 +24,9 @@ var beat := Beat.PLASMA_WARNING
 var elapsed := 0.0
 var missile_lane := 360.0
 var contacted := false
+const RC2_REST_SHIFT:=84.0
+const RC2_REST_SPEED:=180.0
+var rc2_offset:=0.0
 
 
 func _ready() -> void:
@@ -66,7 +69,7 @@ func protected_pods() -> bool:
 
 
 func target_center(part: int) -> Vector2:
-	return CENTERS[part]
+	return CENTERS[part]+Vector2(rc2_offset,0.0) if rc2_redesign else CENTERS[part]
 
 
 func target_radius(part: int) -> float:
@@ -92,6 +95,11 @@ func advance_combat(delta: float) -> void:
 
 
 func advance_pattern(delta: float) -> void:
+	# Bounded real relocation only in existing rest windows. Never move the
+	# committed hazard or change original HP, opening, or beat duration.
+	if rc2_redesign and beat in [Beat.REST_ONE,Beat.REST_TWO]:
+		var target:=-RC2_REST_SHIFT if beat==Beat.REST_ONE else RC2_REST_SHIFT
+		rc2_offset=move_toward(rc2_offset,target,RC2_REST_SPEED*minf(delta,maxf(0.0,duration()-elapsed)))
 	elapsed += delta
 	if elapsed >= duration():
 		elapsed -= duration()
@@ -140,10 +148,18 @@ func _draw() -> void:
 		message = "Outer pods shielded"
 	elif beat == Beat.OPEN:
 		message = "Core open"
-	draw_colored_polygon(PackedVector2Array([Vector2(260, 282), Vector2(360, 210),
+	if rc2_redesign:
+		_draw_rc2_flagship()
+		if beat in [Beat.PLASMA_WARNING,Beat.SWEEP] and hp[Part.PLASMA]>0:
+			var lane:=72.0 if beat==Beat.PLASMA_WARNING else sweep_x()
+			draw_line(target_center(Part.PLASMA),Vector2(lane,400),WARN if beat==Beat.PLASMA_WARNING else LIVE,3,true)
+		elif beat in [Beat.MISSILE_WARNING,Beat.VOLLEY] and hp[Part.MISSILE]>0:
+			draw_line(target_center(Part.MISSILE),Vector2(missile_lane,400),WARN if beat==Beat.MISSILE_WARNING else LIVE,3,true)
+	else:
+		draw_colored_polygon(PackedVector2Array([Vector2(260, 282), Vector2(360, 210),
 			Vector2(460, 282), Vector2(446, 326), Vector2(360, 392), Vector2(274, 326)]), Color("#405165"))
 	for part in NAMES.size():
-		var center: Vector2 = CENTERS[part]
+		var center: Vector2 = target_center(part)
 		var radius: float = RADII[part]
 		var color := EXPOSED if exposed(part) else Color("#99a4b3")
 		if hp[part] == 0:
@@ -167,6 +183,23 @@ func _draw() -> void:
 		return
 	draw_string(ThemeDB.fallback_font, Vector2(20, 68), "Contacts %d   •   R to restart" % contacts)
 	cannon.draw(self)
+
+
+func _draw_rc2_flagship()->void:
+	var o:=Vector2(rc2_offset,0)
+	var hull:=PackedVector2Array([Vector2(360,192),Vector2(409,219),Vector2(432,256),Vector2(490,279),Vector2(476,348),Vector2(411,368),Vector2(360,405),Vector2(309,368),Vector2(244,348),Vector2(230,279),Vector2(288,256),Vector2(311,219)])
+	for i in hull.size():hull[i]+=o
+	draw_colored_polygon(hull,Color("26384b"))
+	var border:=hull.duplicate();border.append(hull[0]);draw_polyline(border,Color("a7cdd3"),3,true)
+	for side in [-1,1]:
+		var wing:=PackedVector2Array([Vector2(360+side*35,237),Vector2(360+side*110,291),Vector2(360+side*94,338),Vector2(360+side*42,350)])
+		for i in wing.size():wing[i]+=o
+		draw_colored_polygon(wing,Color("536a80"))
+		draw_line(o+Vector2(360+side*59,270),o+Vector2(360+side*99,299),Color("8da5b3"),3,true)
+		draw_line(o+Vector2(360+side*18,215),o+Vector2(360+side*24,323),Color("7ed2dc"),4,true)
+	var nose:=PackedVector2Array([o+Vector2(360,220),o+Vector2(390,258),o+Vector2(360,337),o+Vector2(330,258)])
+	draw_colored_polygon(nose,Color("354d64"))
+	draw_arc(target_center(Part.CORE),target_radius(Part.CORE)+8,0,TAU,32,WARN if exposed(Part.CORE) else Color("60798c"),3,true)
 
 
 func _draw_band(left: float, right: float, color: Color) -> void:

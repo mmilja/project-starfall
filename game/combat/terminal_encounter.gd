@@ -24,6 +24,15 @@ var ship: Vanguard
 var hp: Array
 var contacts := 0
 var core_threat_sources := false
+# Explicit private RC2 redesign only. Historic source, public and standalone
+# fixtures keep their original art, target centers and collision behavior.
+var rc2_redesign := false
+var rc2_old_centers:Array[Vector2]=[]
+
+func capture_rc2_pose()->void:
+	if not rc2_redesign:return
+	rc2_old_centers.clear()
+	for part in hp.size():rc2_old_centers.append(target_center(part))
 
 func threat_visual() -> Dictionary:
 	var visual: Dictionary = get_node("/root/LocalProfile").profile.settings.duplicate() if is_inside_tree() else {}
@@ -94,12 +103,23 @@ func first_contact(start: Vector2, end: Vector2) -> Vector2:
 
 
 ## Projectiles may override relative swept contact for a moving terminal.
-func first_moving_contact(start:Vector2,end:Vector2,_t0:=0.0,_t1:=1.0)->Vector2:
-	return first_contact(start,end)
+func first_moving_contact(start:Vector2,end:Vector2,t0:=0.0,t1:=1.0)->Vector2:
+	if not rc2_redesign or rc2_old_centers.size()!=hp.size():return first_contact(start,end)
+	var nearest:=INF;var target:=-1
+	for part in hp.size():
+		if not exposed(part):continue
+		var center:=target_center(part)
+		var old:=rc2_old_centers[part].lerp(center,t0)
+		var current:=rc2_old_centers[part].lerp(center,t1)
+		var a:=start-old;var b:=end-current
+		var radius:=target_radius(part)
+		var fraction:=0.0 if a.length_squared()<=radius*radius else Geometry2D.segment_intersects_circle(a,b,Vector2.ZERO,radius)
+		if fraction>=0 and fraction<nearest:nearest=fraction;target=part
+	return Vector2(target,nearest)
 
 
-func previous_contact_center(_part:int,prior:Vector2)->Vector2:
-	return prior
+func previous_contact_center(part:int,prior:Vector2)->Vector2:
+	return rc2_old_centers[part] if rc2_redesign and part<rc2_old_centers.size() else prior
 
 
 signal actual_part_damage(part: int, destroyed: bool)
