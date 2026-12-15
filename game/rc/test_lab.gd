@@ -7,7 +7,8 @@ const Fit := preload("res://profile/core_fit_contract.gd")
 const Records := preload("res://profile/expert_campaign_records.gd")
 const Bullet := preload("res://profile/bullet_pressure_session.gd")
 const Recovery := preload("res://combat/pressure/manifest_recovery.gd")
-const MODES := ["Normal","Expert","Bullet Hell"]
+const MODES := ["Normal","Expert","Bullet Hell"] # historical source fixture
+const DISPLAY_MODES := ["Normal","Expert","Bullet Hell","Expert Bullet Hell"]
 
 static func fresh() -> Node:
 	if not Scope.valid(): return null
@@ -61,4 +62,20 @@ static func mount(store: Node, mode: String, route: String, rank: int, draft: Di
 		return null
 	scene._private_lab_boss_only = boss_only
 	scene._private_rc2_recipe=candidate_recipe
+	return scene
+
+# Full modes select the corresponding actual Normal/Expert base and overlay
+# the exact densified source. The historical 1-sector fixture remains callable
+# by previous source tests, never by the private RC menu.
+static func mount_current(store:Node,mode:String,route:String,rank:int,draft:Dictionary,boss_only:=false)->Node:
+	if mode not in DISPLAY_MODES:return null
+	var expert:=mode in ["Expert","Expert Bullet Hell"]
+	var dense:=mode in ["Bullet Hell","Expert Bullet Hell"]
+	var recipe:String="" if boss_only else ("r30_expert" if expert else preload("res://combat/pressure/rc2_dynamic_library.gd").NormalRecipes.get(route,""))
+	var scene:=mount(store,"Expert" if expert else "Normal",route,rank,draft,boss_only,recipe)
+	if scene==null:return null
+	scene._full_bullet_lab=dense and not boss_only
+	scene._rc2_integrated_recovery=not boss_only
+	scene._rc2_boss_practice=boss_only and not expert
+	scene._private_lab_mode_label=mode
 	return scene

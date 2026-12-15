@@ -13,5 +13,7 @@ static func attach(candidate:Node,store:Node)->bool:
 	if parent.has_node("StartExpertBriefing") and parent.has_node("StartBulletHellBriefing"):return true
 	if normal.attest_live_completion(store).is_empty():return false
 	if not parent.has_node("StartExpertBriefing"):Expert.offer_campaign(scene,store,normal)
-	if not parent.has_node("StartBulletHellBriefing"):Bullet.offer_from_normal(scene,store,normal)
+	if not parent.has_node("StartBulletHellBriefing"):
+		if preload("res://rc/private_scope.gd").integrated_store(store):load("res://profile/full_bullet_journey.gd").offer_after_parent(scene,store,"bullet_campaign")
+		else:Bullet.offer_from_normal(scene,store,normal)
 	return parent.has_node("StartExpertBriefing") and parent.has_node("StartBulletHellBriefing")

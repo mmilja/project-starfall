@@ -184,9 +184,27 @@ func _private_rc_title(store: Node) -> void:
 		var expert:=_private_action("Start Expert campaign", "Six expanded sectors, higher temporary ranks and new bosses.", func():
 			preload("res://profile/expert_journey.gd").open_saved_campaign(self,store,options.get_node("ExpertCampaign")), "ExpertCampaign")
 		expert.disabled=not qualified
-		var bullet:=_private_action("Start Bullet Hell", "Separate high-pressure Final Armada candidate.", func():
-			preload("res://profile/bullet_hell_journey.gd").open_saved_campaign(self,store,options.get_node("BulletHellCampaign")), "BulletHellCampaign")
+		var full:=preload("res://rc/private_scope.gd").integrated_store(store)
+		var full_records:=preload("res://profile/full_bullet_records.gd")
+		var bullet:=_private_action("Start Bullet Hell", "Six Normal-length sectors with denser concurrent threats." if full else "Separate high-pressure Final Armada candidate.", func():
+			if full:preload("res://profile/full_bullet_journey.gd").open_saved_campaign(self,store,"bullet_campaign",options.get_node("BulletHellCampaign"))
+			else:preload("res://profile/bullet_hell_journey.gd").open_saved_campaign(self,store,options.get_node("BulletHellCampaign")), "BulletHellCampaign")
 		bullet.disabled=not qualified
+		if full:
+			var eb_ready:bool=not full_records.parent_witness(store,"expert_bullet_campaign").is_empty()
+			var expert_bullet:=_private_action("Start Expert Bullet Hell", "Expert-length sectors and bosses; unlock after a full Expert clear.", func():
+				preload("res://profile/full_bullet_journey.gd").open_saved_campaign(self,store,"expert_bullet_campaign",options.get_node("ExpertBulletHellCampaign")), "ExpertBulletHellCampaign")
+			expert_bullet.disabled=not eb_ready
+			for mode_id in full_records.MODES:
+				var replay_mode:String=mode_id
+				if not full_records.unlocked(store,replay_mode,NormalCampaign.CHAIN[0]):continue
+				var mode_label:="Expert Bullet Hell" if replay_mode=="expert_bullet_campaign" else "Bullet Hell"
+				_private_text(mode_label+" replay",20,RCConsole.TEXT)
+				for route_id: String in NormalCampaign.CHAIN:
+					var replay_route:=route_id
+					var name: String = replay_mode.to_pascal_case()+"Replay"+replay_route.to_pascal_case()
+					_private_action("Replay "+mode_label+" "+store.catalog.sectors[replay_route].display_name,"",func():
+						preload("res://profile/full_bullet_journey.gd").open_saved_replay(self,store,replay_mode,replay_route,options.get_node(name)),name)
 		var expert_records:=preload("res://profile/expert_campaign_records.gd")
 		if qualified and expert_records.unlocked(store,NormalCampaign.CHAIN[0]):
 			_private_text("Expert replay", 20, RCConsole.TEXT)
@@ -203,7 +221,7 @@ func _private_rc_title(store: Node) -> void:
 			store.set_meta("rc2_return_page", "extras")
 			store.set_meta("rc2_return_focus", "OptionalCorePractice")
 			_go("res://ui/c14_practice_briefing.tscn"), "OptionalCorePractice")
-		_private_action("Test Lab", "Try any Normal or Expert sector, Bullet Hell, or a boss with temporary equipment. No unlocks.", func():
+		_private_action("Test Lab", "Try any sector or boss in all four modes with temporary equipment. No unlocks.", func():
 			get_node("/root/PrivateCoreBoot").open_test_lab(), "TestLab")
 		_private_action("Back", "", _private_open.bind("title", "Extras"), "Back")
 	else:

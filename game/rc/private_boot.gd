@@ -380,18 +380,20 @@ func _verify(title: Node) -> void:
 		_fail("Lab save or entitlement guard unavailable")
 		return
 	var tested := 0
-	for mode_index in range(3):
-		for route_index in (range(6) if mode_index < 2 else [5]):
+	for mode_index in range(4):
+		for route_index in range(6):
 			var menu := get_tree().current_scene
 			menu.mode.select(mode_index);menu.mode.item_selected.emit(mode_index)
 			menu.sector.select(route_index);menu.sector.item_selected.emit(route_index)
-			var rank := 13 if mode_index == 1 else (9 if mode_index == 2 else 5)
+			var rank := 13 if mode_index in [1,3] else (9 if mode_index == 2 else 5)
 			menu.rank.value=rank
 			menu.boss.button_pressed=false
 			menu.launch.pressed.emit()
+			if menu.status.text.begins_with("Unavailable"):
+				_fail("Lab mount rejected %d/%d"%[mode_index,route_index]);return
 			await get_tree().scene_changed
 			var test_scene := get_tree().current_scene
-			if not test_scene.is_private_lab() or test_scene.private_rc2_manifest().is_empty() or test_scene.sector_id != Session.CHAIN[route_index] or test_scene.run.primary_tier != rank or test_scene.run.primary_tier_cap != (15 if mode_index==1 else 10) or test_scene._waves.budget==null or not test_scene._waves.validation_errors.is_empty():
+			if not test_scene.is_private_lab() or test_scene.private_rc2_manifest().is_empty() or test_scene.sector_id != Session.CHAIN[route_index] or test_scene.run.primary_tier != rank or test_scene.run.primary_tier_cap != (15 if mode_index in [1,3] else 10) or (mode_index>=2 and test_scene.full_bullet_manifest().is_empty()) or test_scene._waves.budget==null or not test_scene._waves.validation_errors.is_empty():
 				_fail("Actual Test Lab entry mismatch mode/route %d/%d" % [mode_index,route_index])
 				return
 			test_scene.set_physics_process(false);test_scene._ship.set_physics_process(false)
@@ -404,20 +406,23 @@ func _verify(title: Node) -> void:
 				return
 			await get_tree().scene_changed
 			tested += 1
-	for mode_index in range(3):
-		for route_index in (range(6) if mode_index < 2 else [5]):
+			print("R37 full Lab entry ",mode_index,"/",route_index)
+	for mode_index in range(4):
+		for route_index in range(6):
 			var menu := get_tree().current_scene
 			menu.mode.select(mode_index);menu.mode.item_selected.emit(mode_index)
 			menu.sector.select(route_index);menu.sector.item_selected.emit(route_index)
 			menu.rank.value=10;menu.boss.button_pressed=true
 			menu.launch.pressed.emit()
+			if menu.status.text.begins_with("Unavailable"):
+				_fail("Lab mount rejected %d/%d"%[mode_index,route_index]);return
 			await get_tree().scene_changed
 			var test_scene:=get_tree().current_scene
 			test_scene.set_physics_process(false);test_scene._ship.set_physics_process(false)
 			for i in 180:
 				test_scene._physics_process(1.0/60.0)
 				if test_scene._terminal != null: break
-			if not test_scene.is_private_lab() or test_scene._terminal==null or (mode_index!=1 and not test_scene._terminal.rc2_redesign) or not test_scene._waves.private_lab_terminal_only or not test_scene.leave_normal_campaign():
+			if not test_scene.is_private_lab() or test_scene._terminal==null or (mode_index in [0,2] and not test_scene._terminal.rc2_redesign) or not test_scene._waves.private_lab_terminal_only or not test_scene.leave_normal_campaign():
 				_fail("Actual boss-only Lab entry missing %d/%d" % [mode_index,route_index])
 				return
 			await get_tree().scene_changed
@@ -470,9 +475,13 @@ func _verify(title: Node) -> void:
 		return
 	await get_tree().scene_changed
 	returned=get_tree().current_scene
+	if tested!=24:
+		_fail("Four-mode full Lab matrix incomplete");return
+	# All 13 historical route selections are a subset of the 24 current ones.
 	print("R07 boss-only actual 13 terminal entries and fatal no bank passed")
 	print("R07 Test Lab actual 13 routes, fresh retry, boss clear and zero bank passed")
 	print("R32 actual integrated private entry and thirteen expanded Lab routes passed")
+	print("R37 actual four modes 24 full routes and 24 bosses zero bank passed")
 	returned.queue_free()
 	await get_tree().process_frame
 	get_tree().quit(0)
