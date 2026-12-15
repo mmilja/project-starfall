@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="960" viewBox="0 0 720 960">
+<defs><radialGradient id="space"><stop stop-color="#192d40"/><stop offset="1" stop-color="#0a1120"/></radialGradient>
+<linearGradient id="fade" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#070b16" stop-opacity="0"/><stop offset=".62" stop-color="#070b16" stop-opacity=".18"/><stop offset="1" stop-color="#070b16" stop-opacity=".88"/></linearGradient></defs>
+<rect width="720" height="960" fill="url(#space)"/>
+
+<g fill="#1e2d40" stroke="#2d4054" stroke-width="2">
+<path d="M-38 27L78 9 145 38 169 99 129 181 94 197 80 255 40 242 0 171Z"/>
+<path d="M758 27L642 9 575 38 551 99 591 181 626 197 640 255 680 242 720 171Z"/>
+<path d="M122 1L196 26 220 65 212 99 195 126 165 111 157 70Z"/>
+<path d="M598 1L524 26 500 65 508 99 525 126 555 111 563 70Z"/>
+<path d="M10 321L54 270 87 289 99 363 75 408 41 415 23 389Z"/>
+<path d="M710 321L666 270 633 289 621 363 645 408 679 415 697 389Z"/>
+</g>
+<g fill="none" stroke="#354d55" stroke-width="3"><path d="M26 50L94 70 127 111 89 175"/><path d="M694 50L626 70 593 111 631 175"/><path d="M0 214L173 121M720 214L547 121" opacity=".65"/></g>
+
+<rect width="720" height="960" fill="url(#fade)"/>
+</svg>
