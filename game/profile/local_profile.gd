@@ -10,6 +10,7 @@ const ModeRecords := preload("res://profile/core_mode_records.gd")
 const ExpertFoundation := preload("res://profile/expert_foundation_session.gd")
 const ExpertRecords := preload("res://profile/expert_foundation_records.gd")
 const BulletRecords := preload("res://profile/bullet_hell_records.gd")
+const FullBulletRecords := preload("res://profile/full_bullet_records.gd")
 const ExpandedExpertRecords := preload("res://profile/expert_campaign_records.gd")
 const CoreCompatibility := preload("res://combat/core_compatibility.gd")
 const Catalog := preload("res://profile/sector_catalog.gd")
@@ -352,6 +353,25 @@ func bank_bullet_hell(snapshot:Dictionary,journey:RefCounted)->Error:
 	return saved
 
 
+func bank_full_bullet(snapshot:Dictionary,journey:RefCounted)->Error:
+	if journey==null or not snapshot.is_read_only() or not journey.authorized(self,snapshot) or snapshot.origin.mode not in FullBulletRecords.MODES:return ERR_INVALID_DATA
+	var candidate:=profile.duplicate(true)
+	var records:Dictionary=candidate.get(FullBulletRecords.KEY,FullBulletRecords.fresh())
+	var bucket:Dictionary=records[snapshot.origin.mode]
+	var key:="campaigns" if snapshot.origin.kind=="campaign" else "standalone"
+	for row in bucket[key]:
+		if row.origin.id==snapshot.origin.id:return OK if row==snapshot and journey.accepted(self,snapshot) else ERR_INVALID_DATA
+	if snapshot.revision!=bucket.revision:return ERR_INVALID_DATA
+	bucket[key].append(snapshot.duplicate(true))
+	if bucket[key].size()>FullBulletRecords.LIMIT:
+		var removed:Dictionary=bucket[key].pop_front()
+		if key=="campaigns":bucket.standalone=bucket.standalone.filter(func(row):return row.replay_of!=removed.origin.id)
+	bucket.revision+=1;candidate[FullBulletRecords.KEY]=records
+	var saved:=save_profile(candidate)
+	if saved==OK:assert(journey.accepted(self,snapshot),"Exact full private Bullet record must settle")
+	return saved
+
+
 func _valid_core_goal(route: String, goal: Variant) -> bool:
 	if goal is not Dictionary:
 		return false
@@ -514,6 +534,9 @@ func _valid(value: Dictionary) -> bool:
 				extra+=1
 			if value.version==VERSION and value.has(BulletRecords.KEY):
 				if not BulletRecords.valid(value[BulletRecords.KEY],value,self):return false
+				extra+=1
+			if value.version==VERSION and value.has(FullBulletRecords.KEY):
+				if not FullBulletRecords.valid(value[FullBulletRecords.KEY],value,self):return false
 				extra+=1
 			if value.size() != (7 if value.version == 2 else 10 + extra) or value.get("sector_records") is not Dictionary:
 				return false
