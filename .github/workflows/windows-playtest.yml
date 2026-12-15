@@ -164,7 +164,7 @@ permissions:
 jobs:
   windows-package:
     runs-on: windows-2022
-    timeout-minutes: 30
+    timeout-minutes: 45
     env:
       GODOT_VERSION: '4.7.2'
     steps:
@@ -335,6 +335,16 @@ jobs:
             builds/ProjectStarfall-O04-${{ github.event.pull_request.head.sha || github.sha }}-Windows-x86_64.zip
             builds/ProjectStarfall-O04-${{ github.event.pull_request.head.sha || github.sha }}-Windows-x86_64.zip.sha256
           if-no-files-found: error
+
+      - name: Verify R34 actual six matched Normal Bullet sectors and pressure on Windows
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'r34-full-bullet-campaign'
+          $pilot = (Resolve-Path tools/r34_bullet_campaign_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot res://rc/private_core_entry.tscn 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^R34 full Bullet actual pairs=12 min=[0-9.]+ max_delta=[0-9.]+ entry=6 pressure_hits=[0-9]+ failures=0$')) { throw "R34 full matched Normal Bullet source failed" }
 
   windows-legacy:
     runs-on: windows-2022
@@ -2030,7 +2040,7 @@ jobs:
 
   windows-private-package:
     runs-on: windows-2022
-    timeout-minutes: 30
+    timeout-minutes: 45
     env:
       GODOT_VERSION: '4.7.2'
     steps:

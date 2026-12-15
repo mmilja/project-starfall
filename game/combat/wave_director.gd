@@ -250,6 +250,22 @@ func install_private_rc2(candidate:Dictionary,safe_boundary:Callable,store:Node,
 	_safe_boundary=safe_boundary
 	return true
 
+# This matched-density seam is deliberately Lab-only until the separately
+# authenticated full Bullet campaign authority is implemented.
+func install_bullet_campaign_lab(candidate:Dictionary,safe_boundary:Callable,store:Node)->bool:
+	var scope:=preload("res://rc/private_scope.gd")
+	var library:=preload("res://combat/pressure/bullet_campaign_library.gd")
+	var sig:=preload("res://combat/pressure/hardening_pacing.gd")
+	if not scope.lab_store(store) or _rc2_base.is_empty() or not safe_boundary.is_valid() or not library.verify(candidate):return false
+	if budget==null or budget._receipts!=candidate.base.receipts or sig.signature(_encounter)!=candidate.base_signature:return false
+	var next_catalog:=EncounterCatalog.new(candidate.encounter,_field)
+	if not next_catalog.errors.is_empty():return false
+	_encounter=candidate.encounter;_catalog=next_catalog
+	budget=BudgetRun.new(candidate.receipts,candidate.total_q)
+	_safe_boundary=safe_boundary
+	return true
+
+
 func detach_private_rc2()->void:
 	if _rc2_base.is_empty():return
 	_encounter=_rc2_base.encounter
