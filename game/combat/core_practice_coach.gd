@@ -26,6 +26,13 @@ var _stationary_hit := false
 var _moving_hit := false
 var _ammo_before := 0
 var _connected := false
+const PrivateScope := preload("res://rc/private_scope.gd")
+const Emitter := preload("res://rc/practice_emitter.gd")
+var _emitter: Node2D
+var _shot_at := -1.0
+var _shot_origin := Vector2.ZERO
+var _shot_lesson := -1
+var _emitter_until := -1.0
 
 func _ready() -> void:
 	_sortie = get_parent()
@@ -40,9 +47,18 @@ func _ready() -> void:
 	_label = Label.new()
 	_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	column.add_child(_label)
-	_action = _button(column, "", _demonstrate)
-	_skip = _button(column, "Skip this lesson", skip_lesson)
-	_button(column, "Back to briefing", back)
+	var actions: Control = column
+	if PrivateScope.valid():
+		var flow := HFlowContainer.new()
+		flow.add_theme_constant_override("h_separation", 10)
+		column.add_child(flow)
+		actions = flow
+		_emitter = Emitter.new()
+		_emitter.name = "PrivatePracticeEmitter"
+		_sortie.add_child.call_deferred(_emitter)
+	_action = _button(actions, "", _demonstrate)
+	_skip = _button(actions, "Skip this lesson", skip_lesson)
+	_button(actions, "Back to briefing", back)
 	_markers = Label.new()
 	_markers.position = Vector2(105, 894)
 	_markers.text = "Lane marker                                    Lane marker"
@@ -64,10 +80,16 @@ func _apply_scale() -> void:
 	var scale: int = get_node("/root/LocalProfile").profile.settings.get("UI scale", 100)
 	UI.apply(_panel, scale, 18)
 	UI.apply(_markers, scale, 16)
+	if PrivateScope.valid():
+		preload("res://rc/console_theme.gd").apply(_panel,scale)
+		_panel.position = Vector2(26, 570 if scale >= 150 else 620)
 
 func _process(_delta: float) -> void:
 	_panel.visible = not get_tree().paused and not _sortie._defeat_menu.visible
-	_markers.visible = _panel.visible and lesson == Lesson.STEER
+	_markers.visible = not PrivateScope.valid() and _panel.visible and lesson == Lesson.STEER
+	if is_instance_valid(_emitter):
+		_emitter.lane_markers = _panel.visible and lesson == Lesson.STEER
+		_emitter.update_visual()
 
 func restart() -> void:
 	if not _connected:
@@ -82,6 +104,7 @@ func restart() -> void:
 	_stationary_hit = false
 	_moving_hit = false
 	_shot_next = 0.0
+	_clear_emitter()
 	_rail_seen = false
 	_rail_clear = true
 	_rail_failed = false
@@ -94,6 +117,15 @@ func _rail():
 func observe_step() -> void:
 	if not _sortie.run.is_alive():
 		return
+	if PrivateScope.valid() and is_instance_valid(_emitter):
+		if _shot_at >= 0.0 and _sortie.run.elapsed_time >= _shot_at:
+			if lesson == _shot_lesson:
+				_sortie._launch_terminal_bolt(_shot_origin, Vector2.DOWN)
+				_emitter.charging = false
+				_emitter_until = _sortie.run.elapsed_time + 0.7
+			_shot_at = -1.0
+		if _shot_at < 0 and _emitter_until >= 0.0 and _sortie.run.elapsed_time >= _emitter_until:
+			_clear_emitter()
 	match lesson:
 		Lesson.STEER:
 			for x: float in MARKERS:
@@ -146,6 +178,7 @@ func _advance(fact: StringName) -> void:
 	if not fact.is_empty():
 		proof[fact] = true
 	lesson = (lesson + 1) as Lesson
+	_clear_emitter()
 	match lesson:
 		Lesson.SECONDARY:
 			_ammo_before = _sortie.run.missile_charges
@@ -184,12 +217,21 @@ func _demonstrate() -> void:
 				_offer(State.Pickup.SHIELD)
 				return
 			# One deliberate, dodgeable live shot; cannot make T1 failure mandatory.
-			if _sortie.run.elapsed_time < _shot_next or not _sortie._bolts.is_empty():
+			if _sortie.run.elapsed_time < _shot_next or not _sortie._bolts.is_empty() or _shot_at >= 0.0:
 				return
 			if _sortie.run.primary_tier == 1 and _sortie.run.passive_shields == 0:
 				return
 			_shot_next = _sortie.run.elapsed_time + 1.0
-			_sortie._launch_terminal_bolt(_sortie._ship.position - Vector2(0, 145), Vector2.DOWN)
+			if PrivateScope.valid() and is_instance_valid(_emitter):
+				_shot_origin = Vector2(_sortie._ship.position.x, 460)
+				_shot_at = _sortie.run.elapsed_time + 0.6
+				_shot_lesson = lesson
+				_emitter.origin = _shot_origin
+				_emitter.active = true
+				_emitter.charging = true
+				_emitter.update_visual()
+			else:
+				_sortie._launch_terminal_bolt(_sortie._ship.position - Vector2(0, 145), Vector2.DOWN)
 		Lesson.RAIL:
 			if _rail().warning_at == RAIL_IDLE:
 				_rail().warning_at = _sortie.run.elapsed_time + 0.05
@@ -198,9 +240,20 @@ func _demonstrate() -> void:
 				_sortie.retry()
 		Lesson.COMPLETE: _sortie.retry()
 
+func _clear_emitter() -> void:
+	_shot_at = -1.0
+	_shot_lesson = -1
+	_emitter_until = -1.0
+	if is_instance_valid(_emitter):
+		_emitter.active = false
+		_emitter.charging = false
+		_emitter.update_visual()
+
+
 func skip_lesson() -> void:
 	if lesson == Lesson.COMPLETE or get_tree().paused:
 		return
+	_clear_emitter()
 	if lesson in [Lesson.ABSORB, Lesson.RANK_LOSS]:
 		_sortie._bolts.clear()
 	if lesson in [Lesson.SECONDARY, Lesson.SHIELD, Lesson.ABSORB, Lesson.RECOVER]:
@@ -236,11 +289,11 @@ func _show() -> void:
 			_action.text = "Offer shield again"
 			_action.show()
 		Lesson.ABSORB:
-			_label.text = "Optional: let one marked practice shot spend your shield, or dodge and skip."
+			_label.text = "Optional: let the shielded training emitter's marked shot spend your shield, or dodge." if PrivateScope.valid() else "Optional: let one marked practice shot spend your shield, or dodge and skip."
 			_action.text = "Offer practice shield" if _sortie.run.passive_shields == 0 else "Send one practice shot"
 			_action.show()
 		Lesson.RANK_LOSS:
-			_label.text = "Optional: without a shield, a hit drops a tier. At Tier 1, the next unshielded hit ends a sortie."
+			_label.text = "Unshielded contact loses one tier. At Tier 1 the next hit ends the sortie. Try one marked shot or skip." if PrivateScope.valid() else "Optional: without a shield, a hit drops a tier. At Tier 1, the next unshielded hit ends a sortie."
 			_action.text = "Send one practice shot"
 			_action.show()
 		Lesson.RECOVER:
