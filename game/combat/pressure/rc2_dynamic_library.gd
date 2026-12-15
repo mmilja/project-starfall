@@ -19,7 +19,7 @@ const Field:=preload("res://combat/combat_field.gd")
 const Enemy:=preload("res://combat/encounters/enemy_definition.gd")
 const Threat:=preload("res://combat/enemy_threats.gd")
 const VARIANTS:=["base","light_shape","light_health","fast_path","light","heavy_shape","heavy_health","slow_path","heavy"]
-const TEMPLATES:=["patrol_pair","pincer_dive","relay_choice","relay_tight","side_pressure","gantry_rail"]
+const TEMPLATES:=["patrol_pair","pincer_dive","relay_choice","relay_tight","side_pressure","gantry_rail","nebula_reentry","nebula_cross"]
 const ROLES:=[&"rook",&"needle",&"relay",&"wraith"]
 const MOTION_SPEED:=400.0
 
@@ -84,11 +84,21 @@ static func _rook(enc:CombatEncounter,wave:WaveDefinition,prefix:String,variant:
 static func _needle(enc:CombatEncounter,wave:WaveDefinition,prefix:String,variant:String,at:float,right:bool)->SpawnEvent:
 	return _actor(enc,wave,prefix,&"needle",variant,PackedVector2Array([Vector2(540,-45),Vector2(540,230),Vector2(550,250),Vector2(620,880),Vector2(760,1010)]),5.6,at,2.8,right,2.8)
 
-static func _wraith_cross(enc:CombatEncounter,wave:WaveDefinition,prefix:String,at:float,right:bool)->SpawnEvent:
+static func _wraith_cross(enc:CombatEncounter,wave:WaveDefinition,prefix:String,at:float,right:bool,variant:="base")->SpawnEvent:
 	# A visible offscreen lead, followed by a real sweep through center
 	# at the ship line and a retreat upward. The projectile cannot simply
 	# erase the contact geometry from an unmoving center gun.
-	return _actor(enc,wave,prefix,&"wraith","base",PackedVector2Array([Vector2(-60,835),Vector2(-60,835),Vector2(270,864),Vector2(450,864),Vector2(780,610)]),5.2,at,0.0,right)
+	return _actor(enc,wave,prefix,&"wraith",variant,PackedVector2Array([Vector2(-60,835),Vector2(-60,835),Vector2(270,864),Vector2(450,864),Vector2(780,610)]),5.2,at,0.0,right)
+
+static func _ambush_rook(enc:CombatEncounter,wave:WaveDefinition,prefix:String,at:float,right:bool)->SpawnEvent:
+	# Two identical entrance points keep the hull stationary through its
+	# reveal clock; after full reveal the existing route advances from
+	# that same position, without a visible position snap.
+	var actor:=_actor(enc,wave,prefix,&"rook","base",PackedVector2Array([Vector2(64,238),Vector2(64,238),Vector2(218,285),Vector2(265,310),Vector2(-45,245)]),6.4,at,3.4,right)
+	var mark:=AmbushEvent.new();mark.spawn_id=actor.id;mark.set("side",1 if right else 0)
+	mark.reveal_start=.55;mark.reveal_end=1.25;mark.first_attack=3.4
+	wave.ambushes.append(mark)
+	return actor
 
 ## New templates own only finite named, no-reward entrants. No copied
 ## carrier, no free budget, no minimum_survival_seconds, no hidden actor.
@@ -114,6 +124,12 @@ static func add_packet(enc:CombatEncounter,id:String,template:String,variant:Str
 				rail.warning_at=.8;rail.warning_seconds=1.5;rail.active_seconds=.65
 				rail.escape_x=110.0 if right else 610.0
 				wave.rails=[rail]
+		"nebula_reentry":
+			_ambush_rook(enc,wave,id+"_ambush",2.0,not right)
+			_needle(enc,wave,id+"_needle","light",3.3,right)
+		"nebula_cross":
+			_ambush_rook(enc,wave,id+"_ambush",1.3,right)
+			_wraith_cross(enc,wave,id+"_sweep",3.0,right,"fast_path")
 		"relay_choice","relay_tight":
 			var relay:=_actor(enc,wave,id+"_relay",&"relay","base",PackedVector2Array([Vector2(300,-45),Vector2(300,238),Vector2(300,238),Vector2(300,-45)]),4.8,0.75,0.0,right)
 			relay.protected_spawn_ids=[StringName(id+"_lead")]
@@ -142,25 +158,32 @@ static func legality(wave:WaveDefinition,catalog:Catalog)->Dictionary:
 	var hazards:Array[Dictionary]=[];var meaningful:Array[Vector2i]=[];var duration:=0
 	var group_count:=0
 	var safe_x:=360.0
+	var ambushes:={}
+	for a in wave.ambushes:ambushes[a.spawn_id]=a
 	for spawn in wave.spawns:
 		var route:FlightRoute=catalog.routes.get(spawn.route_id)
 		var enemy:EnemyDefinition=catalog.enemies.get(spawn.enemy_id)
 		if route==null or enemy==null or not route.exits_on_completion or not spawn.reward_id.is_empty() or spawn.jammed_intent:return _bad("Unpriced, hidden, infinite or reward-bearing dynamic entrant")
 		if route.points.size()<2 or route.travel_seconds<=0.0:return _bad("No finite real route")
-		var start:=roundi(spawn.at_seconds*60);var finish:=ceili((spawn.at_seconds+route.travel_seconds)*60)
+		var ambush:AmbushEvent=ambushes.get(spawn.id)
+		var reveal_shift:=0.0 if ambush==null else ambush.reveal_start
+		if ambush!=null:
+			if enemy.behavior!=Enemy.Behavior.ROOK or ambush.first_attack-ambush.reveal_end<Threat.ROOK_WARNING or route.points[0]!=route.points[1]:return _bad("Actual marked actor requires full reaction and fixed entry pose")
+		var start:=roundi(spawn.at_seconds*60);var finish:=ceili((spawn.at_seconds+route.travel_seconds+reveal_shift)*60)
 		duration=maxi(duration,finish)
 		meaningful.append(Vector2i(start,finish))
 		match enemy.behavior:
 			Enemy.Behavior.ROOK:
-				var fire:=spawn.attack_at_seconds;var count:=0
-				while fire<route.travel_seconds-0.000001:
+				var fire:=spawn.attack_at_seconds if ambush==null else ambush.first_attack
+				var count:=0
+				while fire<route.travel_seconds+reveal_shift-0.000001:
 					var f:=roundi((spawn.at_seconds+fire)*60.0)
 					var cue:=roundi((spawn.at_seconds+fire-Threat.ROOK_WARNING)*60.0)
-					var muzzle:=route.position_at(fire)+Vector2(0,enemy.radius)
-					if route.position_at(fire-Threat.ROOK_WARNING).y<0.0:return _bad("Hidden Rook warning")
+					var muzzle:=route.position_at(fire-reveal_shift)+Vector2(0,enemy.radius)
+					if route.position_at(fire-Threat.ROOK_WARNING-reveal_shift).y<0.0:return _bad("Hidden Rook warning")
 					var low:=INF;var high:=-INF
 					for i in range(cue,f+1):
-						var pos:=route.position_at(float(i)/60-spawn.at_seconds)
+						var pos:=route.position_at(float(i)/60-spawn.at_seconds-reveal_shift)
 						low=minf(low,pos.x);high=maxf(high,pos.x)
 					var e:=f+ceili(maxf(0.0,960-muzzle.y)/440.0*60)+1
 					hazards.append({"id":StringName("%s:%d"%[spawn.id,count]),"kind":&"projectile","span":Vector2i(f,e),"band":Vector2(low-14,high+14),"cue":cue,"independent":true,"closure":false})
@@ -198,6 +221,17 @@ static func legality(wave:WaveDefinition,catalog:Catalog)->Dictionary:
 	var check:=Legality.validate(data,Vector2(72,648),MOTION_SPEED,12)
 	if not check.ok:return check
 	return {"ok":true,"geometry":data}
+
+static func new_price(wave:WaveDefinition,catalog:Catalog)->Dictionary:
+	var facts:=Reference.wave_facts(wave,catalog)
+	for mark in wave.ambushes:
+		for row in facts.rows:
+			if row.id!=mark.spawn_id:continue
+			for actor in wave.spawns:
+				if actor.id!=mark.spawn_id:continue
+				var route:FlightRoute=catalog.routes[actor.route_id]
+				row.spans=[Reference.seconds(actor.at_seconds,actor.at_seconds+route.travel_seconds+mark.reveal_start)]
+	return Price.price(facts.rows,facts.links)
 
 ## Source-defined recipe registry. R17's explicit test expansion is not the
 ## full sector redesign; later cards add separate finite sector recipes.
@@ -240,6 +274,29 @@ static func recipe_for(route:String,recipe:String)->Array[Dictionary]:
 			{"before":6,"id":"r19_furnace_rail","template":"gantry_rail","variant":"heavy"},
 			{"before":6,"id":"r19_furnace_flank","template":"side_pressure","variant":"heavy"}
 		]
+	if route=="crimson_nebula" and recipe in ["r20_crimson_2x","r20_crimson_3x","r20_crimson"]:
+		var standard:=["base","light_shape","light_health","heavy_shape"]
+		var quick:=["fast_path","light"]
+		# Distinct source roles in each stratum, with actual authored mark
+		# and crosswind mix. No gate-free bonus budget or survival timer.
+		var patterns:=[
+			["nebula_reentry","pincer_dive","nebula_cross","patrol_pair"],
+			["nebula_cross","nebula_reentry","relay_tight","pincer_dive"],
+			["nebula_reentry","side_pressure","pincer_dive","nebula_cross"],
+			["nebula_cross","relay_tight","nebula_reentry","side_pressure"],
+			["nebula_reentry","nebula_cross","patrol_pair","relay_tight"]
+		]
+		var limits:=[2,1,2,1,2] if recipe=="r20_crimson_2x" else ([3,3,3,3,3] if recipe=="r20_crimson_3x" else [4,4,4,4,4])
+		var result:Array[Dictionary]=[]
+		for i in patterns.size():
+			for j in limits[i]:
+				if recipe=="r20_crimson" and i==4 and j==2:continue
+				var item:={"before":i+1,"id":"r20_%d_%d"%[i+1,j+1],"template":patterns[i][j]}
+				if (i>=3 and j==3) or (recipe=="r20_crimson" and i==3 and j==1):item.variant="heavy"
+				else:item.variants=quick if j==1 else standard
+				result.append(item)
+		if recipe=="r20_crimson":result.append({"before":5,"id":"r20_final_cross","template":"nebula_cross","variant":"heavy"})
+		return result
 	return []
 
 ## Each randomized slot's alternatives have the same proven source debit.
@@ -257,8 +314,7 @@ static func _pool(template:String,variants:Array)->Dictionary:
 			enc.waves.append(wave)
 			var catalog:=Catalog.new(enc,Field.CLASSIC)
 			if not catalog.errors.is_empty():return _bad(str(catalog.errors))
-			var facts:=Reference.wave_facts(wave,catalog)
-			var price:=Price.price(facts.rows,facts.links)
+			var price:=new_price(wave,catalog)
 			var proof:=legality(wave,catalog)
 			if not price.ok or not proof.ok:return _bad("Unsafe pool alternative")
 			if total<0:total=price.total
@@ -279,7 +335,7 @@ static func compile(route:String,seed:String,recipe:String)->Dictionary:
 	for i in base.encounter.waves.size():
 		var arrivals:=specs.filter(func(spec):return int(spec.before)==i)
 		# Independent deterministic order within the same source boundary.
-		if recipe in ["r18_orbital","r19_colony"]:
+		if recipe in ["r18_orbital","r19_colony"] or recipe.begins_with("r20_crimson"):
 			arrivals.sort_custom(func(a,b):return ("starfall:rc2:order:"+seed+":"+String(a.id)).sha256_text()<("starfall:rc2:order:"+seed+":"+String(b.id)).sha256_text())
 		for spec in arrivals:
 			var right:=("starfall:rc2:packet:v1:"+seed+":"+String(spec.id)).sha256_text().left(1).hex_to_int()%2==1
@@ -346,6 +402,28 @@ static func compile(route:String,seed:String,recipe:String)->Dictionary:
 			if not found:return _bad("Missing Furnace pass")
 			var rail:=original.rails[0].duplicate(false) as WaveDefinition.Rail;rail.warning_at=3.5;copy.rails[0]=rail
 			tuned[copy.id]={"actor":"p05_furnace_pass","from":8.0,"to":6.0,"rail_from":5.5,"rail_to":3.5}
+		if recipe.begins_with("r20_crimson") and original.id==&"crosswind":
+			copy=original.duplicate(false) as WaveDefinition;copy.spawns=original.spawns.duplicate()
+			var found:=0
+			for j in copy.spawns.size():
+				var actor:=copy.spawns[j]
+				if actor.id in [&"crosswind_rook",&"crosswind_wraith"]:
+					var rook:=actor.id==&"crosswind_rook"
+					if not is_equal_approx(actor.at_seconds,9.0 if rook else 2.0):return _bad("Exact crosswind actor mismatch")
+					var changed:=actor.duplicate(false) as SpawnEvent;changed.at_seconds=4.5 if rook else .5;copy.spawns[j]=changed;found+=1
+			if found!=2:return _bad("Missing crosswind actors")
+			tuned[copy.id]={"actor":"crosswind_rook","from":9.0,"to":4.5,"wraith_from":2.0,"wraith_to":.5}
+		if recipe.begins_with("r20_crimson") and original.id==&"beacon_approach":
+			copy=original.duplicate(false) as WaveDefinition;copy.spawns=original.spawns.duplicate();copy.drops=original.drops.duplicate()
+			var found:=false
+			for j in copy.spawns.size():
+				var actor:=copy.spawns[j]
+				if actor.id==&"beacon_bastion":
+					if not is_equal_approx(actor.at_seconds,7.0):return _bad("Exact Beacon Bastion clock mismatch")
+					var changed:=actor.duplicate(false) as SpawnEvent;changed.at_seconds=5.4;copy.spawns[j]=changed;found=true
+			if not found or copy.drops.size()!=1 or not is_equal_approx(copy.drops[0].at_seconds,6.0):return _bad("Missing exact Beacon supply")
+			var supply:=copy.drops[0].duplicate(false) as WaveDefinition.Drop;supply.at_seconds=4.8;copy.drops[0]=supply
+			tuned[copy.id]={"actor":"beacon_bastion","from":7.0,"to":5.4,"cache_from":6.0,"cache_to":4.8}
 		enc.waves.append(copy)
 	if added.size()!=specs.size():return _bad("Missing recipe insertion")
 	var catalog:=Catalog.new(enc,Field.CLASSIC)
@@ -358,7 +436,7 @@ static func compile(route:String,seed:String,recipe:String)->Dictionary:
 		var cost:=0
 		if wave.terminal_encounter==null:
 			var facts:=Reference.wave_facts(wave,catalog)
-			var price:=Price.price(facts.rows,facts.links)
+			var price:=Price.price(facts.rows,facts.links) if wave_map.has(i) else new_price(wave,catalog)
 			if not price.ok or price.total<=0:return _bad("Missing source debit")
 			cost=price.total
 		var row:Dictionary

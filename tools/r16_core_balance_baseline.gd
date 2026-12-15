@@ -78,8 +78,11 @@ func play_row(scene:Sortie,mouse:bool,rank:int,style:String,ceiling_ticks:=MAX_T
 				if capsule.position.y>ship.position.y-210 and capsule.position.y<ship.position.y+26:
 					target=capsule.position.x;break
 			for enemy in waves.live_enemies:
-				if enemy.definition.behavior==EnemyDefinition.Behavior.WRAITH and scene.run.elapsed_time-enemy.started_at<3.0 and enemy.position.y>690:
-					target=575.0 if enemy.route.points[0].x<360 else 145.0;break
+				# Actual new cross-lane route stays dangerous through the
+				# later physical sweep, not just its first three seconds.
+				var careful:=style=="careful" or String(enemy.spawn.id).begins_with("r20_")
+				if enemy.definition.behavior==EnemyDefinition.Behavior.WRAITH and scene.run.elapsed_time-enemy.started_at<(4.4 if careful else 3.0) and enemy.position.y>690:
+					target=(610.0 if careful else 575.0) if enemy.route.points[0].x<360 else (110.0 if careful else 145.0);break
 			var rail:=waves.current_rail()
 			if rail!=null:target=rail.escape_x
 		else:
@@ -96,11 +99,16 @@ func play_row(scene:Sortie,mouse:bool,rank:int,style:String,ceiling_ticks:=MAX_T
 					target=640;fire=false
 				elif boss.hp[Warden.Part.MISSILE]>0 and boss.beat in [Warden.Beat.MISSILE_WARNING,Warden.Beat.VOLLEY] and absf(target-boss.missile_lane)<70:
 					target=clampf(boss.missile_lane+(110.0 if boss.missile_lane<360 else -110.0),LEFT,RIGHT);fire=false
+			elif boss is Frigate and not scene.private_rc2_manifest().is_empty():
+				var lead:=maxf(0.0,ship.position.y-boss.target_center(part).y)/(480.0 if scene._cannon.module_id=="plasma_spreader" else 800.0)
+				var future:Vector2=Frigate.BEACONS[boss.exit_index].lerp(Frigate.CENTER,clampf((boss.elapsed+lead)/boss.duration,0,1))
+				target=future.x+(56.0 if part==1 else -8.0)
+				fire=boss.phase==Frigate.Phase.OPEN and boss.elapsed+lead<boss.duration
 			elif boss is Sentinel and boss.hp[Sentinel.Part.CONTROLLER]>0 and boss.phase in [Sentinel.Phase.WARNING,Sentinel.Phase.PULSE]:
 				if absf(target-boss.target_center(0).x)<60:target=boss.target_center(0).x+110;fire=false
 			if absf(ship.position.x-target)>20.0:fire=false
 		target=curve_safe_target(scene,target)
-		if style=="stationary" and boss==null and scene.encounter.waves[waves.wave_index].id==&"r18_entry_sweep":
+		if style=="stationary" and boss==null and scene.encounter.waves[waves.wave_index].id in [&"r18_entry_sweep",&"r20_final_cross"]:
 			# Deliberate diagnostic: keep firing straight down center
 			# through the actual visible side-crossing attack.
 			target=360.0;fire=true
