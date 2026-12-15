@@ -1989,6 +1989,16 @@ jobs:
           $log | Write-Output
           if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^R28 Custodian actual rows=4 high_min=[0-9.]+ source_witnesses=2 failures=0$')) { throw "R28 Custodian actual source or moving contact failed" }
 
+      - name: Verify R29 actual Bastion flank choice and immutable physical attacks on Windows
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'r29-bastion-redesign'
+          $pilot = (Resolve-Path tools/r29_bastion_redesign_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot res://rc/private_core_entry.tscn 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^R29 Bastion actual rows=4 high_min=[0-9.]+ stationary_pairs=1 link_witness=1 failures=0$')) { throw "R29 Bastion actual flank or physical sources failed" }
+
   windows-private-package:
     runs-on: windows-2022
     timeout-minutes: 30
