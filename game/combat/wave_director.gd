@@ -655,7 +655,7 @@ func _begin_group_withdrawal(coordinator: LiveEnemy) -> void:
 			continue
 		var count := 0
 		for escort in live_enemies:
-			if escort.spawn.id not in group.withdraw_on_coordinator_loss or escort.spawn.id not in group.escorts or escort.required or escort.withdrawing() or escort.route.exits_on_completion or not escort.spawn.reward_id.is_empty() or escort.definition.behavior != Enemy.Behavior.TARGET:
+			if escort.spawn.id not in group.withdraw_on_coordinator_loss or escort.spawn.id not in group.escorts or escort.required or escort.withdrawing() or (escort.route.exits_on_completion and not group.finite_exit_withdrawal) or not escort.spawn.reward_id.is_empty() or escort.definition.behavior != Enemy.Behavior.TARGET:
 				continue
 			escort.withdraw_at = _time
 			escort.withdraw_from = escort.position

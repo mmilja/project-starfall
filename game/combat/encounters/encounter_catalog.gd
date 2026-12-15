@@ -179,11 +179,16 @@ func _validate_wave(wave: Wave) -> void:
 		if group == null:
 			continue
 		var marked_withdrawals := {}
+		if group.finite_exit_withdrawal:
+			var leader:=spawns.get(group.coordinator) as Spawn
+			var leader_route:=routes.get(leader.route_id) as Route if leader!=null else null
+			if leader_route==null or not leader_route.exits_on_completion or not leader.reward_id.is_empty() or clear.required_carriers.has(leader.id):
+				errors.append("Finite moving conductor needs an unrewarded exiting leader.")
 		for id in group.withdraw_on_coordinator_loss:
 			var member := spawns.get(id) as Spawn
 			var definition := enemies.get(member.enemy_id) as Enemy if member != null else null
 			var route := routes.get(member.route_id) as Route if member != null else null
-			if id not in group.escorts or marked_withdrawals.has(id) or member == null or definition == null or definition.behavior != Enemy.Behavior.TARGET or route == null or route.exits_on_completion or clear.required_carriers.has(id) or not member.reward_id.is_empty():
+			if id not in group.escorts or marked_withdrawals.has(id) or member == null or definition == null or definition.behavior != Enemy.Behavior.TARGET or route == null or (route.exits_on_completion and not group.finite_exit_withdrawal) or clear.required_carriers.has(id) or not member.reward_id.is_empty():
 				errors.append("Invalid disengaging escort '%s' in wave '%s'." % [id, wave.id])
 			marked_withdrawals[id] = true
 
