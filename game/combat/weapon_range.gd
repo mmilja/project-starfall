@@ -4,6 +4,7 @@ signal primary_enemy_damage(id: StringName)
 signal adaptive_offer_removed(id: StringName, reason: StringName)
 
 const Intent := preload("res://combat/intent_presentation.gd")
+const Presentation := preload("res://combat/enemy_presentation.gd")
 const ProjectileStream := preload("res://shared/projectile_stream.gd")
 
 const RunState = preload("res://combat/run_state.gd")
@@ -213,6 +214,8 @@ func expire_adaptive_offers(cleared_wave: int, reason: StringName) -> void:
 
 
 func draw(canvas: Node2D, visual: Dictionary = {}) -> void:
+	if visual.get("Core threat sources", false) and _run.is_alive():
+		Presentation.draw_arrivals(canvas, _director, visual)
 	for enemy in _director.live_enemies:
 		if enemy.visibility < 1.0:
 			continue
@@ -223,7 +226,7 @@ func draw(canvas: Node2D, visual: Dictionary = {}) -> void:
 			canvas.draw_circle(enemy.position, ring, RELAY_COLOR, false, 2.0, true)
 	for enemy in _director.live_enemies:
 		if enemy.visibility > 0.0:
-			_draw_enemy(canvas, enemy)
+			_draw_enemy(canvas, enemy, visual)
 			if enemy.withdrawing():
 				var direction := enemy.withdraw_from.direction_to(enemy.withdraw_to)
 				var tip := enemy.position + direction * (enemy.radius + 22)
@@ -283,7 +286,7 @@ func draw(canvas: Node2D, visual: Dictionary = {}) -> void:
 				PICKUP_MARKS[pickup.kind], HORIZONTAL_ALIGNMENT_CENTER, 24, 17, color)
 
 
-func _draw_enemy(canvas: Node2D, enemy: WaveDirector.LiveEnemy) -> void:
+func _draw_enemy(canvas: Node2D, enemy: WaveDirector.LiveEnemy, visual: Dictionary = {}) -> void:
 	var color := CARRIER_COLOR if enemy.required else TARGET_COLOR
 	var edge := enemy.radius
 	var bar_offset := 0.0
@@ -300,11 +303,18 @@ func _draw_enemy(canvas: Node2D, enemy: WaveDirector.LiveEnemy) -> void:
 			for side in [-1, 1]:
 				var root := Vector2(side * size.x * 0.12, size.y * 0.09)
 				canvas.draw_line(root, root + Vector2(side * size.x * 0.13, -size.y * 0.12), Color("#ffa474"), 2, true)
+		if visual.get("Core threat sources", false) and enemy.visibility >= 1.0:
+			Presentation.draw_fitting(canvas, enemy, size.x, visual)
 		canvas.draw_set_transform(Vector2.ZERO)
 		edge = size.y * 0.5
 		bar_offset = edge + 4.0
 	else:
-		canvas.draw_circle(enemy.position, enemy.radius, color, false, 2.0, true)
+		if visual.get("Core threat sources", false) and enemy.visibility >= 1.0:
+			canvas.draw_set_transform(enemy.position)
+			Presentation.draw_fitting(canvas, enemy, enemy.radius*2.0, visual)
+			canvas.draw_set_transform(Vector2.ZERO)
+		else:
+			canvas.draw_circle(enemy.position, enemy.radius, color, false, 2.0, true)
 	if enemy.required or enemy.health < enemy.max_health or enemy.definition.sprite == null:
 		var fraction := float(enemy.health) / enemy.max_health
 		var left := enemy.position + Vector2(-enemy.radius * 0.5, bar_offset)
