@@ -1,0 +1,137 @@
+{
+  "candidate_commit": "c867ff5a501167763449c1be84207ac3960a73f8",
+  "source_tree": "c6484c466e1e0c6721e9e171490a76e72671ee68",
+  "archive_sha256": "9fc570a940397653f25395203dcbcbb7bf34ee23ee2628f85d3336dbfbd161a9",
+  "pck_sha256": "a34e57b8cfd6e87dd41f36eea370538f568cefae5e6dc565b26d7b8e5a8b820a",
+  "pck_entries": 2425,
+  "validated_imports": 949,
+  "mapped_payloads": 949,
+  "families": {
+    "crimson_nebula": {
+      "count": 1,
+      "exact_archive_match": 0,
+      "no_exact_archive_match": 1
+    },
+    "dead_colony": {
+      "count": 10,
+      "exact_archive_match": 0,
+      "no_exact_archive_match": 10
+    },
+    "derelict_belt": {
+      "count": 4,
+      "exact_archive_match": 0,
+      "no_exact_archive_match": 4
+    },
+    "enemies": {
+      "count": 5,
+      "exact_archive_match": 5,
+      "no_exact_archive_match": 0
+    },
+    "event_horizon": {
+      "count": 3,
+      "exact_archive_match": 0,
+      "no_exact_archive_match": 3
+    },
+    "final_armada": {
+      "count": 1,
+      "exact_archive_match": 0,
+      "no_exact_archive_match": 1
+    },
+    "hive": {
+      "count": 1,
+      "exact_archive_match": 0,
+      "no_exact_archive_match": 1
+    },
+    "orbital": {
+      "count": 18,
+      "exact_archive_match": 18,
+      "no_exact_archive_match": 0
+    },
+    "remix": {
+      "count": 9,
+      "exact_archive_match": 0,
+      "no_exact_archive_match": 9
+    },
+    "vanguard": {
+      "count": 897,
+      "exact_archive_match": 467,
+      "no_exact_archive_match": 430
+    }
+  },
+  "source_archives": {
+    "Project_Starfall_All_Variants.zip": {
+      "sha256": "2f50c5885d540d8e699ea378ee54a9869f0b27e39c1aefd4a435aebd946f9204",
+      "entries": 398,
+      "terms_like_paths": [],
+      "readme_paths": [
+        "Project_Starfall_All_Variants/README.md",
+        "Project_Starfall_All_Variants/reference/art_direction_studies/README.md",
+        "Project_Starfall_All_Variants/reference/four_style_kits/README.md",
+        "Project_Starfall_All_Variants/reference/material_finishes/README.md",
+        "Project_Starfall_All_Variants/reference/style_expansion/README.md"
+      ]
+    },
+    "Project_Starfall_Art_Variants.zip": {
+      "sha256": "b2ed46822d393c9b3f0d9b0e8b56628abc958d32a01843555d4d71427c634b86",
+      "entries": 33,
+      "terms_like_paths": [],
+      "readme_paths": [
+        "Project_Starfall_Art_Directions/README.md"
+      ]
+    },
+    "Project_Starfall_Cosmetic_Style_Kits.zip": {
+      "sha256": "0b9cce1567ac97d9b8744f4850dbc58d6190f227176f6a3e177e22ab88b73163",
+      "entries": 135,
+      "terms_like_paths": [],
+      "readme_paths": [
+        "Project_Starfall_Cosmetic_Style_Kits/README.md"
+      ]
+    },
+    "Project_Starfall_Customization_Pack.zip": {
+      "sha256": "9f5968e0ba28218a494ef17f17658563ee0d1f83437299bd9b84d8c433402647",
+      "entries": 335,
+      "terms_like_paths": [],
+      "readme_paths": [
+        "Project_Starfall_Customization_Pack/README.md"
+      ]
+    },
+    "Project_Starfall_Orbital_Defense_Asset_Pack.zip": {
+      "sha256": "2cfca820cb28eedbd75e2013ed56f57adb5de053f9edd766946f7ba5f74880a5",
+      "entries": 109,
+      "terms_like_paths": [],
+      "readme_paths": [
+        "Project_Starfall_Orbital_Defense_Assets/README.md"
+      ]
+    },
+    "Project_Starfall_Style_Expansion_Assets.zip": {
+      "sha256": "16dd1a59f4bf28fbd098120647482f8564a69bdf07b72b6fc91bff55156bbdf2",
+      "entries": 124,
+      "terms_like_paths": [],
+      "readme_paths": [
+        "Project_Starfall_Style_Expansion_Assets/README.md"
+      ]
+    },
+    "Project_Starfall_Texture_Variations.zip": {
+      "sha256": "8fe243622ec2f47c8e22bcd8826c7c2cb058f8cc08d19ba630967bace594064f",
+      "entries": 112,
+      "terms_like_paths": [],
+      "readme_paths": [
+        "Project_Starfall_Texture_Variations/README.md"
+      ]
+    },
+    "Project_Starfall_Upgrade_Visuals.zip": {
+      "sha256": "7f345bd9e5de3dc039d287c17ad4df936a71a07d32e920b40461a15b762a5dcf",
+      "entries": 35,
+      "terms_like_paths": [],
+      "readme_paths": [
+        "Project_Starfall_Upgrade_Visuals/README.md"
+      ]
+    }
+  },
+  "notice_file_sha256": {
+    "Godot-LICENSE.txt": "b0435e3b3e4e55238f05f4b306f30524a1b2e20147810d436eaa554fa6855c80",
+    "Godot-COPYRIGHT.txt": "cb1980c88089573bcacd7221d777c689bb8bbd778799f24c27fca0fe5f774d6d",
+    "Credits.txt": "1eecc7c58240b2c7fe527601862e07914e1f9f388862dd71855f98d5e788a463"
+  },
+  "permission_clearance": false
+}
