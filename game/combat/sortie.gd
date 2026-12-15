@@ -613,6 +613,8 @@ var _cannon := PulseCannon.new()
 var _last_rail: Resource
 var _module_audio: AudioStreamPlayer
 var _scenery_base := {}
+const SectorBackdrop := preload("res://rc/sector_backdrop.gd")
+var _core_backdrop: SectorBackdrop
 var _cell_was_ready := true
 var _rail_audio: AudioStreamPlayer
 var _waves: WaveDirector
@@ -689,7 +691,7 @@ func _ready() -> void:
 		_rail_audio.bus = &"Warning Signals"
 		_rail_audio.stream = preload("res://art/dead_colony/rail_warning.wav")
 		add_child(_rail_audio)
-	if sector_id in [SectorCatalog.CRIMSON.id, SectorCatalog.HIVE.id, SectorCatalog.CRIMSON_REMIX.id, SectorCatalog.HIVE_REMIX.id]:
+	if sector_id in [SectorCatalog.CRIMSON.id, SectorCatalog.HIVE.id, SectorCatalog.CRIMSON_REMIX.id, SectorCatalog.HIVE_REMIX.id] and not private_core_ui():
 		var fog := Sprite2D.new()
 		fog.texture = preload("res://art/hive/comb.svg") if sector_id in [SectorCatalog.HIVE.id, SectorCatalog.HIVE_REMIX.id] else preload("res://art/crimson_nebula/fog.svg")
 		fog.centered = false
@@ -711,6 +713,14 @@ func _ready() -> void:
 	if internal_backdrop != null and (fixture_results or sector_id == SectorCatalog.BELT.id):
 		$Backdrop/Planet.texture = internal_backdrop
 		$Backdrop/Planet.modulate = Color.WHITE
+	if private_core_ui():
+		$Backdrop/Planet.texture=SectorBackdrop.texture_for(sector_id)
+		$Backdrop/Planet.modulate=Color.WHITE
+		_core_backdrop=SectorBackdrop.new()
+		_core_backdrop.name="CoreDepth"
+		_core_backdrop.configure(sector_id,field_rect.size)
+		_core_backdrop.add_to_group("sortie_scenery")
+		$Backdrop.add_child(_core_backdrop)
 	$Backdrop/Planet.add_to_group("sortie_scenery")
 	for node in get_tree().get_nodes_in_group("sortie_scenery"):
 		_scenery_base[node] = node.modulate
@@ -2665,6 +2675,10 @@ func _show_damage_feedback() -> void:
 	$Backdrop.position.y = offset_y
 	# Background motion is decorative; its setting never changes hit feedback or cues.
 	$Backdrop/Planet.position.y = sin(run.elapsed_time * 0.3) * 2.0 if settings.get("Background Motion", true) else 0.0
+	if _core_backdrop != null:
+		# Base art fills the field; only the separate dim depth layer moves.
+		$Backdrop/Planet.position.y = 0.0
+		_core_backdrop.compose(run.elapsed_time, settings)
 	if _terminal != null and _terminal.outcome == Terminal.Outcome.FIGHTING:
 		var salvage := PackedStringArray()
 		for part in _terminal.salvage_names():

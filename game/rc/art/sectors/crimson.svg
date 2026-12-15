@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="960" viewBox="0 0 720 960">
+<defs><radialGradient id="space"><stop stop-color="#332136"/><stop offset="1" stop-color="#100e1d"/></radialGradient>
+<linearGradient id="fade" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#070b16" stop-opacity="0"/><stop offset=".62" stop-color="#070b16" stop-opacity=".18"/><stop offset="1" stop-color="#070b16" stop-opacity=".88"/></linearGradient></defs>
+<rect width="720" height="960" fill="url(#space)"/>
+
+<g fill="#342039" opacity=".8"><ellipse cx="110" cy="180" rx="350" ry="100" transform="rotate(-28 110 180)"/><ellipse cx="650" cy="420" rx="330" ry="126" transform="rotate(-28 650 420)"/><ellipse cx="180" cy="780" rx="300" ry="110" transform="rotate(-28 180 780)"/></g>
+<g fill="none" stroke="#482b42" stroke-width="8" opacity=".6"><path d="M-50 386Q115 343 258 214T800 -16"/><path d="M-70 654Q222 543 350 478T780 255"/><path d="M-40 910Q194 813 371 651T784 498"/></g>
+<g fill="#302b3e" stroke="#433348" stroke-width="2"><path d="M13 85L46 73 79 100 48 137 14 122Z"/><path d="M627 212L656 195 688 227 675 253 633 243Z"/><path d="M40 488L78 471 91 509 61 532 25 509Z"/></g>
+
+<rect width="720" height="960" fill="url(#fade)"/>
+</svg>
