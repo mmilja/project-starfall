@@ -2451,7 +2451,10 @@ func _floor_pilot_enabled() -> bool:
 
 
 func _show_loadout() -> void:
-	_fittings.fit(_launch_style, _visual_gear, mini(run.primary_tier,RunState.MAX_PRIMARY_TIER), _launch_choices)
+	if private_core_ui():
+		_fittings.fit_core(_launch_style,_visual_gear,run.primary_tier,_launch_choices)
+	else:
+		_fittings.fit(_launch_style, _visual_gear, mini(run.primary_tier,RunState.MAX_PRIMARY_TIER), _launch_choices)
 	if _cannon.module_id == "crossline_cannon":
 		_fittings.set_crossline_side(_cannon.next_side)
 	if _core_bindings != null:

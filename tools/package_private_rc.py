@@ -23,6 +23,7 @@ HUD_MARKER = 'R05 actual collected pickups, shield absorb, tier loss, fatal and 
 PRACTICE_MARKER = 'R06 flat keyboard and mouse practice, visible emitter actual shield shot and Extras return passed'
 LAB_MARKER = 'R07 Test Lab actual 13 routes, fresh retry, boss clear and zero bank passed'
 LAB_BOSS_MARKER = 'R07 boss-only actual 13 terminal entries and fatal no bank passed'
+TIER_MARKER = 'R12 actual fitting tier control and preview-only authority passed'
 SENTINEL = b'ordinary-profile-do-not-change'
 
 
@@ -62,7 +63,7 @@ def verify_entry(command, profile_root, log, cwd, editor, verify_mode, headless=
     result = run([*command, *(['--headless'] if headless else []), '--log-file', log, *(['--', '--verify-private-rc'] if verify_mode else [])], cwd=cwd, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
     report = log.read_text(encoding='utf-8', errors='replace') if log.exists() else result.stdout
     if verify_mode:
-        assert MARKER in report and PAGE_MARKER in report and FIT_MARKER in report and SETTINGS_MARKER in report and HUD_MARKER in report and PRACTICE_MARKER in report and LAB_MARKER in report and LAB_BOSS_MARKER in report, report[-4000:]
+        assert MARKER in report and PAGE_MARKER in report and FIT_MARKER in report and SETTINGS_MARKER in report and HUD_MARKER in report and PRACTICE_MARKER in report and LAB_MARKER in report and LAB_BOSS_MARKER in report and TIER_MARKER in report, report[-4000:]
         if not headless:
             assert DISPLAY_MARKER in report, report[-4000:]
             print(DISPLAY_MARKER)
@@ -73,6 +74,7 @@ def verify_entry(command, profile_root, log, cwd, editor, verify_mode, headless=
         print(LAB_BOSS_MARKER)
         print(PAGE_MARKER)
         print(FIT_MARKER)
+        print(TIER_MARKER)
         if 'SCRIPT ERROR:' in report:
             raise RuntimeError(report[-4000:])
     assert ordinary.read_bytes() == SENTINEL, 'Ordinary profile changed'
