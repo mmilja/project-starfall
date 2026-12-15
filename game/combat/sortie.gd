@@ -771,15 +771,15 @@ func _ready() -> void:
 		if _adaptive_pickup != null:
 			_adaptive_pickup.enemy_killed(wave, source, position)
 		if _manifest_recovery != null:
-			_manifest_recovery.actor(wave, source, &"kill")
+			_manifest_recovery.actor(wave, source, &"kill",position)
 		if _manifest_tactics != null:
 			_manifest_tactics.defeated(wave, source))
 	_waves.pickup_spawned.connect(func(kind: int, _at: Vector2):
 		if _manifest_recovery != null and kind == RunState.Pickup.WEAPON:
-			_manifest_recovery.timed_weapon(_waves.wave_index))
+			_manifest_recovery.timed_weapon(_waves.wave_index,_at))
 	_waves.authored_enemy_exited.connect(func(wave: int, source: StringName, _position: Vector2) -> void:
 		if _manifest_recovery != null:
-			_manifest_recovery.actor(wave, source, &"exit"))
+			_manifest_recovery.actor(wave, source, &"exit",_position))
 	_waves.authored_enemy_hit.connect(func(wave: int, source: StringName, serial: int) -> void:
 		if _manifest_tactics != null:
 			_manifest_tactics.enemy_hit(wave, source, serial))
@@ -1256,6 +1256,11 @@ func _restart_attempt(reproduced: Dictionary) -> void:
 			return
 		encounter = _armada_manifest.encounter
 	_range.suppress_authored_weapon_pickups = adaptive or expanded_expert or varied or _crimson_qualification or _hive_qualification or _horizon_qualification or _armada_qualification
+	# Private RC2 placement v2: isolated real campaign or no-bank Lab,
+	# never historical C04/C23/qualification fixtures or public Legacy.
+	_range.physical_drop_origins=core and (preload("res://rc/private_scope.gd").campaign_store(_core_record_probe_store) or is_private_lab())
+	if _adaptive_pickup!=null:_adaptive_pickup.physical_drop_origins=_range.physical_drop_origins
+	if _manifest_recovery!=null:_manifest_recovery.physical_drop_origins=_range.physical_drop_origins
 	if core and _core_record_probe_store != null and reproduced.is_empty() and not is_core_practice():
 		_core_record_probe_context = {"receipt": Crypto.new().generate_random_bytes(16).hex_encode(),
 			"revision": _core_record_probe_store.core_revision(), "route": sector_id, "field": field_name(),

@@ -19,6 +19,8 @@ const RELAY_COLOR := Color("81c7ff")
 const BASTION_ARMOR_COLOR := Color("b4bacc")
 const BASTION_OPEN_COLOR := Color("b1fab6")
 const PICKUP_SPEED := 200.0
+const PICKUP_EDGE_DRIFT := 96.0
+const Field := preload("res://combat/combat_field.gd")
 const PICKUP_RADIUS := 14.0
 const PICKUP_COLORS := [Color("97e9ba"), Color("8ee3ec"), Color("f6d489"), Color("edafff")]
 const PICKUP_MARKS := ["W", "S", "M", "+"]
@@ -31,10 +33,16 @@ class FallingPickup:
 	var expires_after_wave := -1
 	var fall_speed := PICKUP_SPEED
 	var reach_at_spawn := -1.0
+	var birth_position: Vector2
+	var birth_time := 0.0
+	var provenance: StringName
+	var origin_id: StringName
+	var physical := false
 
 	func _init(type: RunState.Pickup, origin: Vector2) -> void:
 		kind = type
 		position = origin
+		birth_position=origin
 
 
 var _run: RunState
@@ -42,6 +50,7 @@ var _director: WaveDirector
 var _pickups: Array[FallingPickup] = []
 var utility_playfield := Rect2()
 var suppress_authored_weapon_pickups := false
+var physical_drop_origins := false
 var utility_pickup_candidate: Utility
 
 
@@ -157,12 +166,17 @@ func advance_pickups(delta: float, bounds: Rect2, ship_from: Vector2, ship_to: V
 	for index in range(_pickups.size() - 1, -1, -1):
 		var pickup := _pickups[index]
 		var next_position := pickup.position + Vector2.DOWN * (pickup.fall_speed * delta)
+		if pickup.physical:
+			# Born at the exact location even when a lethal hit clips
+			# an edge entrant. Drift gradually into the reachable strip.
+			var reachable:=clampf(pickup.position.x,bounds.position.x+Field.EDGE_INSET,bounds.end.x-Field.EDGE_INSET)
+			next_position.x=move_toward(pickup.position.x,reachable,PICKUP_EDGE_DRIFT*delta)
 		var closest := Geometry2D.get_closest_point_to_segment(Vector2.ZERO,
 				pickup.position - ship_from, next_position - ship_to)
 		var bonus := _pickup_bonus(pickup) if bounds.has_point(pickup.position) else 0.0
 		var collect_radius := stock_radius + bonus
 		var collected := closest.length_squared() <= collect_radius * collect_radius and _run.collect_pickup(pickup.kind)
-		if collected or not bounds.has_point(next_position):
+		if collected or (next_position.y>bounds.end.y if pickup.physical else not bounds.has_point(next_position)):
 			_pickups.remove_at(index)
 			if not pickup.adaptive_id.is_empty():
 				adaptive_offer_removed.emit(pickup.adaptive_id, &"collected" if collected else &"missed")
@@ -172,12 +186,18 @@ func advance_pickups(delta: float, bounds: Rect2, ship_from: Vector2, ship_to: V
 
 func _add_pickup(kind: RunState.Pickup, position: Vector2) -> void:
 	if not suppress_authored_weapon_pickups or kind != RunState.Pickup.WEAPON:
-		_pickups.append(_pickup_at(kind, position))
+		var pickup:=_pickup_at(kind,position)
+		if physical_drop_origins and not _director.pickup_origin_context.is_empty():
+			pickup.provenance=_director.pickup_origin_context.proof
+			pickup.origin_id=_director.pickup_origin_context.source
+		_pickups.append(pickup)
 
 
 ## Snapshot travel at physical creation, never in the C04 reward evaluator.
 func _pickup_at(kind: RunState.Pickup, at: Vector2) -> FallingPickup:
 	var pickup := FallingPickup.new(kind, at)
+	pickup.physical=physical_drop_origins
+	pickup.birth_time=_run.elapsed_time
 	if _run.uses_core_rules() and utility_pickup_candidate != null:
 		pickup.fall_speed = utility_pickup_candidate.fall_speed(kind, PICKUP_SPEED)
 		if utility_pickup_candidate.freeze_missile_reach(kind):
@@ -197,10 +217,12 @@ func has_adaptive_offer() -> bool:
 	return _pickups.any(func(item: FallingPickup) -> bool: return not item.adaptive_id.is_empty())
 
 
-func add_adaptive_offer(id: StringName, position: Vector2, wave: int) -> void:
+func add_adaptive_offer(id: StringName, position: Vector2, wave: int, proof := &"") -> void:
 	assert(not id.is_empty() and not has_adaptive_offer(), "One adaptive offer at a time")
 	var pickup := _pickup_at(RunState.Pickup.WEAPON, position)
 	pickup.adaptive_id = id
+	pickup.origin_id=id
+	pickup.provenance=proof
 	pickup.expires_after_wave = wave
 	_pickups.append(pickup)
 
@@ -209,6 +231,7 @@ func expire_adaptive_offers(cleared_wave: int, reason: StringName) -> void:
 	for index in range(_pickups.size() - 1, -1, -1):
 		var pickup := _pickups[index]
 		if not pickup.adaptive_id.is_empty() and pickup.expires_after_wave <= cleared_wave:
+			if pickup.physical and reason==&"wave_clear":continue
 			_pickups.remove_at(index)
 			adaptive_offer_removed.emit(pickup.adaptive_id, reason)
 
@@ -274,6 +297,12 @@ func draw(canvas: Node2D, visual: Dictionary = {}) -> void:
 		canvas.draw_polyline(PackedVector2Array([point + Vector2(-8, -16), point + Vector2(0, -8), point + Vector2(8, -16)]), Color("8ee3ec"), 3, true)
 	for pickup in _pickups:
 		var color: Color = PICKUP_COLORS[pickup.kind]
+		if pickup.physical and not pickup.provenance.is_empty() and _run.elapsed_time-pickup.birth_time<0.7:
+			var ink:=Color.WHITE if visual.get("High contrast",false) else color
+			canvas.draw_arc(pickup.birth_position,20.0,0,TAU,24,ink,1.5,true)
+			if pickup.provenance!=&"kill":
+				var label:="SUPPLY CACHE" if pickup.provenance==&"timed" else ("EXIT CACHE" if pickup.provenance==&"exit" else "WAVE CACHE")
+				canvas.draw_string(ThemeDB.fallback_font,pickup.birth_position+Vector2(-55,-24),label,HORIZONTAL_ALIGNMENT_CENTER,110,13,ink)
 		canvas.draw_circle(pickup.position, PICKUP_RADIUS, Color("223141"), true, -1.0, true)
 		canvas.draw_circle(pickup.position, PICKUP_RADIUS, color, false, 2.0, true)
 		if _run.uses_core_rules() and utility_pickup_candidate != null:
