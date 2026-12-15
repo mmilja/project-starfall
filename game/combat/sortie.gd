@@ -473,6 +473,9 @@ var _core_campaign_owned := []
 var _core_campaign_first_clear := false
 var _core_compare_button: Button
 var _private_lab_boss_only := false
+var _private_rc2_recipe := ""
+var _private_rc2_manifest: Dictionary = {}
+const RC2Dynamic:=preload("res://combat/pressure/rc2_dynamic_library.gd")
 
 
 func configure_core_campaign_sortie(store: Node, target: String, opportunities: Dictionary, session: NormalCampaign = null, fit: Dictionary = {}) -> bool:
@@ -777,17 +780,17 @@ func _ready() -> void:
 	_waves.priority_defeated.connect(_utility.priority_defeat)
 	_waves.authored_enemy_defeated.connect(func(wave: int, source: StringName, position: Vector2) -> void:
 		if _adaptive_pickup != null:
-			_adaptive_pickup.enemy_killed(wave, source, position)
+			_adaptive_pickup.enemy_killed(_rc2_source_wave(wave), source, position)
 		if _manifest_recovery != null:
-			_manifest_recovery.actor(wave, source, &"kill",position)
+			_manifest_recovery.actor(_rc2_source_wave(wave), source, &"kill",position)
 		if _manifest_tactics != null:
 			_manifest_tactics.defeated(wave, source))
 	_waves.pickup_spawned.connect(func(kind: int, _at: Vector2):
 		if _manifest_recovery != null and kind == RunState.Pickup.WEAPON:
-			_manifest_recovery.timed_weapon(_waves.wave_index,_at))
+			_manifest_recovery.timed_weapon(_rc2_source_wave(_waves.wave_index),_at))
 	_waves.authored_enemy_exited.connect(func(wave: int, source: StringName, _position: Vector2) -> void:
 		if _manifest_recovery != null:
-			_manifest_recovery.actor(wave, source, &"exit",_position))
+			_manifest_recovery.actor(_rc2_source_wave(wave), source, &"exit",_position))
 	_waves.authored_enemy_hit.connect(func(wave: int, source: StringName, serial: int) -> void:
 		if _core_sfx!=null:_core_sfx.play(&"enemy_hit",run.elapsed_time)
 		if _manifest_tactics != null:
@@ -807,9 +810,9 @@ func _ready() -> void:
 		if index >= 0 and index < encounter.waves.size():
 			_utility.wing_clear(encounter.waves[index].id)
 		if _adaptive_pickup != null:
-			_adaptive_pickup.wave_cleared(index, _range)
+			_adaptive_pickup.wave_cleared(_rc2_source_wave(index), _range)
 		if _manifest_recovery != null:
-			_manifest_recovery.clear(index, _range)
+			_manifest_recovery.clear(_rc2_source_wave(index), _range)
 		if _manifest_tactics != null:
 			_manifest_tactics.flush_rail()
 		if _floor_pilot_enabled() and index >= 0 and index < encounter.waves.size():
@@ -966,6 +969,10 @@ func _restart_attempt(reproduced: Dictionary) -> void:
 	if _expert_journey!=null and not _expert_journey.can_retry_combat(self):return
 	if %SaveRetry.visible:
 		return
+	if not _private_rc2_manifest.is_empty():
+		encounter=_private_rc2_manifest.base.encounter
+		_waves.detach_private_rc2()
+		_private_rc2_manifest={}
 	_expert_diagnostic_finished=false
 	_expert_diagnostic_complete=false
 	if _normal_campaign != null or _expert_foundation!=null:
@@ -1270,6 +1277,16 @@ func _restart_attempt(reproduced: Dictionary) -> void:
 			_ship.set_process_input(false)
 			return
 		encounter = _armada_manifest.encounter
+	if not _private_rc2_recipe.is_empty():
+		if not is_private_lab() or _normal_campaign==null or _private_lab_boss_only:
+			_wave_label.text="Dynamic candidate requires nonbanking Normal Lab"
+			set_physics_process(false);_ship.set_physics_process(false);return
+		var candidate:=RC2Dynamic.compile(sector_id,"%016x"%_attempt_seed.enemy,_private_rc2_recipe)
+		if not _waves.install_private_rc2(candidate,_manifest_safe_boundary,_core_record_probe_store):
+			_wave_label.text="Dynamic candidate unavailable: "+String(candidate.get("reason","source mismatch"))
+			set_physics_process(false);_ship.set_physics_process(false);return
+		_private_rc2_manifest=candidate
+		encounter=candidate.encounter
 	_range.suppress_authored_weapon_pickups = adaptive or expanded_expert or varied or _crimson_qualification or _hive_qualification or _horizon_qualification or _armada_qualification
 	# Private RC2 placement v2: isolated real campaign or no-bank Lab,
 	# never historical C04/C23/qualification fixtures or public Legacy.
@@ -1293,7 +1310,7 @@ func _restart_attempt(reproduced: Dictionary) -> void:
 		var recovery: Dictionary = _qualified_attempt.entry.recovery
 		run.reset(recovery.entry_tier)
 		assert(run.primary_tier == recovery.entry_tier and run.passive_shields == recovery.shield_start and run.passive_shield_cap == recovery.shield_cap and run.missile_charges == recovery.secondary_stock, "N04 entry reset must match the frozen candidate profile")
-	if varied:
+	if varied and _private_rc2_manifest.is_empty():
 		var score_cohort := {}
 		if _colony_qualification:
 			score_cohort = {"pace": _qualified_attempt.entry.recovery.pace, "profile": _qualified_attempt.entry.recovery.adaptive_drop_profile,
@@ -2418,6 +2435,13 @@ func _show_lives(remaining: int) -> void:
 
 func _manifest_safe_boundary() -> bool:
 	return _bolts.is_empty()
+
+
+func _rc2_source_wave(index:int)->int:
+	return index if _private_rc2_manifest.is_empty() else int(_private_rc2_manifest.wave_map.get(index,-1))
+
+func private_rc2_manifest()->Dictionary:
+	return _private_rc2_manifest
 
 
 func is_private_lab() -> bool:

@@ -20,7 +20,8 @@ static func fresh() -> Node:
 			if id not in store.profile.owned_modules: store.profile.owned_modules.append(id)
 	return store
 
-static func mount(store: Node, mode: String, route: String, rank: int, draft: Dictionary, boss_only := false) -> Node:
+static func mount(store: Node, mode: String, route: String, rank: int, draft: Dictionary, boss_only := false, candidate_recipe := "") -> Node:
+	if not candidate_recipe.is_empty() and (mode!="Normal" or boss_only):return null
 	if not Scope.lab_store(store) or mode not in MODES or route not in Normal.CHAIN or (mode == "Bullet Hell" and route != Fit.ARMADA) or rank < 1 or rank > (15 if mode == "Expert" else 10): return null
 	var info := Fit.inspect(store,route,draft,true)
 	if not info.ok: return null
@@ -55,4 +56,5 @@ static func mount(store: Node, mode: String, route: String, rank: int, draft: Di
 		scene.free()
 		return null
 	scene._private_lab_boss_only = boss_only
+	scene._private_rc2_recipe=candidate_recipe
 	return scene

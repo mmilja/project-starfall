@@ -286,7 +286,7 @@ func add_adaptive_offer(id: StringName, position: Vector2, wave: int, proof := &
 func expire_adaptive_offers(cleared_wave: int, reason: StringName) -> void:
 	for index in range(_pickups.size() - 1, -1, -1):
 		var pickup := _pickups[index]
-		if not pickup.adaptive_id.is_empty() and pickup.expires_after_wave <= cleared_wave:
+		if not pickup.adaptive_id.is_empty() and (pickup.expires_after_wave <= cleared_wave or (pickup.physical and reason==&"fatal")):
 			if pickup.physical and reason==&"wave_clear":continue
 			_pickups.remove_at(index)
 			adaptive_offer_removed.emit(pickup.adaptive_id, reason)

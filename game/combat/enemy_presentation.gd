@@ -55,6 +55,14 @@ static func draw_fitting(canvas: Node2D, enemy: Wave.LiveEnemy, size: float, vis
 	canvas.draw_colored_polygon(outline, Color(Color("202a38"), 1.0 if enemy.definition.sprite==null else 0.48))
 	outline.append(outline[0])
 	canvas.draw_polyline(outline, ink, 2.0, true)
+	# Size profiles retain the existing hull and role but have clearly
+	# different fitting marks in addition to the actual scaled silhouette.
+	var id:=String(enemy.definition.id)
+	if id.ends_with("_light") or id.ends_with("_light_shape"):
+		canvas.draw_polyline(PackedVector2Array([Vector2(-size*.08,-size*.22),Vector2(0,-size*.32),Vector2(size*.08,-size*.22)]),ink,2,true)
+	elif id.ends_with("_heavy") or id.ends_with("_heavy_shape"):
+		for side in [-1,1]:
+			canvas.draw_line(Vector2(side*size*.24,-size*.17),Vector2(side*size*.24,size*.18),ink,3,true)
 	# Keep the existing artwork's visible outer wings, and use a contrasting
 	# hull inset / physical fittings to distinguish otherwise shared sprites.
 	if key in ["rook","broadside"]:
