@@ -17,6 +17,8 @@ ENTRY = 'res://rc/private_core_entry.tscn'
 MARKER = 'R01 actual private Core entry Tier3 cap10 shield3 Classic return failures=0'
 PAGE_MARKER = 'R02 console pages and scale/focus 100-175 passed'
 FIT_MARKER = 'R03 actual fitting preview six primaries and all secondary/utility art plus preserved draft passed'
+SETTINGS_MARKER = 'R04 settings four pages, private rebind, audio persistence, scale focus passed'
+DISPLAY_MARKER = 'R04 native display preview and revert passed'
 SENTINEL = b'ordinary-profile-do-not-change'
 
 
@@ -45,7 +47,7 @@ def overlay(stage, commit):
     presets.write_text(text.replace('custom_features=""', 'custom_features="starfall_private_rc"'), encoding='utf-8')
 
 
-def verify_entry(command, profile_root, log, cwd, editor, verify_mode):
+def verify_entry(command, profile_root, log, cwd, editor, verify_mode, headless=True):
     profile_root.mkdir(parents=True, exist_ok=True)
     env = os.environ.copy()
     env.update(APPDATA=str(profile_root), XDG_DATA_HOME=str(profile_root))
@@ -53,10 +55,14 @@ def verify_entry(command, profile_root, log, cwd, editor, verify_mode):
     ordinary = godot / 'Project Starfall' / 'profile.save'
     ordinary.parent.mkdir(parents=True, exist_ok=True)
     ordinary.write_bytes(SENTINEL)
-    result = run([*command, '--headless', '--log-file', log, *(['--', '--verify-private-rc'] if verify_mode else [])], cwd=cwd, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+    result = run([*command, *(['--headless'] if headless else []), '--log-file', log, *(['--', '--verify-private-rc'] if verify_mode else [])], cwd=cwd, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
     report = log.read_text(encoding='utf-8', errors='replace') if log.exists() else result.stdout
     if verify_mode:
-        assert MARKER in report and PAGE_MARKER in report and FIT_MARKER in report, report[-4000:]
+        assert MARKER in report and PAGE_MARKER in report and FIT_MARKER in report and SETTINGS_MARKER in report, report[-4000:]
+        if not headless:
+            assert DISPLAY_MARKER in report, report[-4000:]
+            print(DISPLAY_MARKER)
+        print(SETTINGS_MARKER)
         print(PAGE_MARKER)
         print(FIT_MARKER)
         if 'SCRIPT ERROR:' in report:
@@ -126,7 +132,7 @@ def package(godot, output, pack_only, verify):
             if not pack_only and os.name != 'nt':
                 raise RuntimeError('Native Windows verification requires Windows; use pack-only for local pack proof')
             command = [godot,'--main-pack',extracted / pack.name] if pack_only else [extracted / exe.name]
-            report = verify_entry(command, work / 'packed-data', work / 'packed.log', extracted, False, True)
+            report = verify_entry(command, work / 'packed-data', work / 'packed.log', extracted, False, True, headless=pack_only)
             print(MARKER)
             print('R01 extracted private pack and ordinary save isolation passed')
             if not pack_only:

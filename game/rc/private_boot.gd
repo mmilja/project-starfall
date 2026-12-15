@@ -80,10 +80,80 @@ func _verify(title: Node) -> void:
 	live.profile.settings = initial
 	title._private_open("title", "Settings")
 	title.options.get_node("Settings").pressed.emit()
+	var tabs := title.options.get_node("OptionsPages") as Control
+	if tabs.get_child_count() != 4 or tabs.has_node("OptionsPagePlayfield"):
+		_fail("Private settings page list mismatch")
+		return
+	if title.display.available():
+		var pre_display: Dictionary = live.profile.settings.duplicate(true)
+		var cap := title.options.find_child("DisplayFrameCap",true,false) as OptionButton
+		if cap == null:
+			_fail("Native display controls missing")
+			return
+		var choice := (cap.selected + 1) % cap.item_count
+		cap.select(choice)
+		cap.item_selected.emit(choice)
+		title.options.find_child("ApplyDisplay",true,false).pressed.emit()
+		var until := Time.get_ticks_msec() + 7000
+		while not title.display.previewing and Time.get_ticks_msec() < until: await get_tree().process_frame
+		if not title.display.previewing:
+			_fail("Private native display preview failed")
+			return
+		await get_tree().process_frame
+		title.options.get_node("Revert").pressed.emit()
+		until = Time.get_ticks_msec() + 7000
+		while (title.display.previewing or title.display.busy) and Time.get_ticks_msec() < until: await get_tree().process_frame
+		if title.display.previewing or title.display.busy or live.profile.settings != pre_display:
+			_fail("Private native display revert persisted a change")
+			return
+		print("R04 native display preview and revert passed")
+	else:
+		print("R04 headless display unavailable, native verification separate")
+	title._settings("Audio")
+	var effects := title.options.find_child("Effects",true,false) as HSlider
+	var warning := title.options.find_child("WarningSignals",true,false) as HSlider
+	if effects == null or warning == null:
+		_fail("Private audio sliders missing")
+		return
+	effects.value = 40
+	warning.value = 75
+	if live.profile.settings.get("Effects") != 40 or live.profile.settings.get("Warning Signals") != 75 or live.load_profile() != OK or live.profile.settings.get("Warning Signals") != 75:
+		_fail("Private audio settings persistence/independence")
+		return
+	title._settings("Accessibility")
+	var ui_scale := title.options.find_child("UIScale",true,false) as OptionButton
+	ui_scale.select(3);ui_scale.item_selected.emit(3)
+	await get_tree().process_frame
+	if not title.options.find_child("UIScale",true,false).has_focus() or live.profile.settings.get("UI scale") != 175:
+		_fail("Private UI scale focus or save")
+		return
+	if not get_node("/root/Access").save(initial):
+		_fail("Restore private verification settings failed")
+		return
 	title._settings("Controls")
 	if title.options.find_child("BindingActiveShield", true, false) != null or not InputMap.action_get_events(&"secondary_fire").any(func(event): return event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_RIGHT):
 		_fail("Incorrect private controls")
 		return
+	var binding := title.options.find_child("BindingSecondaryFire",true,false) as Button
+	if binding == null or not ("Right mouse" in binding.text):
+		_fail("Private secondary binding label")
+		return
+	binding.pressed.emit()
+	var rebind := InputEventKey.new()
+	rebind.physical_keycode = KEY_Z
+	rebind.pressed = true
+	Input.parse_input_event(rebind)
+	await get_tree().process_frame
+	if live.profile.settings.get("secondary_fire",{}).get("key") != KEY_Z:
+		_fail("Private secondary rebound key not saved")
+		return
+	rebind.pressed = false
+	Input.parse_input_event(rebind)
+	await get_tree().process_frame
+	if not get_node("/root/Access").save(initial):
+		_fail("Restore control settings failed")
+		return
+	print("R04 settings four pages, private rebind, audio persistence, scale focus passed")
 	title._menu(true)
 	await get_tree().process_frame
 	if not title.options.get_node("Settings").has_focus():
