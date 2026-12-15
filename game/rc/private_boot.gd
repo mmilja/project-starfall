@@ -26,9 +26,11 @@ func _start() -> void:
 	_store.save_path = Scope.campaign_path()
 	_store.set_meta("starfall_hardened_pacing", true)
 	_store.set_meta("starfall_private_rc", true)
+	if Scope.default_requested(): _store.set_meta("starfall_core_default",true)
 	_store.set_meta("starfall_rc2_integrated",true)
 	_store.set_meta("starfall_rc2_paced_expert",true)
-	if _store.load_profile() != OK or not Session.isolated(_store):
+	var result: Error = _store.load_core_default(false) if Scope.default_requested() else _store.load_profile()
+	if result != OK or not Session.isolated(_store):
 		printerr("Private campaign profile unavailable. No progress overwritten.")
 		get_tree().quit(1)
 		return
@@ -40,6 +42,7 @@ func _start() -> void:
 		get_tree().quit(1)
 		return
 	print("R01 PRIVATE CORE READY: isolated settings and campaign; live Core entry")
+	if Scope.default_requested(): print("R40b CORE DEFAULT READY: production settings and campaign; no Legacy entry")
 	if "--verify-private-rc" in OS.get_cmdline_user_args():
 		await _verify(title)
 		return

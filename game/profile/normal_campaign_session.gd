@@ -49,7 +49,7 @@ var _allocator := Seed.new()
 
 
 static func isolated(store: Node) -> bool:
-	return is_instance_valid(store) and not store.is_inside_tree() and store.save_path.begins_with("user://c16-probe/")
+	return is_instance_valid(store) and not store.is_inside_tree() and (store.save_path.begins_with("user://c16-probe/") or preload("res://rc/private_scope.gd").default_store(store))
 
 
 static func unlocked(store: Node, route: String) -> bool:
