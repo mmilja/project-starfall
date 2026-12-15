@@ -1969,6 +1969,16 @@ jobs:
           $log | Write-Output
           if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^R26 Frigate actual rows=4 high_min=[0-9.]+ reveal_witnesses=2 failures=0$')) { throw "R26 Frigate actual reveal or moving contact failed" }
 
+      - name: Verify R27 real moving Regent and physical ordered links on Windows
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'r27-regent-redesign'
+          $pilot = (Resolve-Path tools/r27_regent_redesign_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot res://rc/private_core_entry.tscn 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^R27 Regent actual rows=4 high_min=[0-9.]+ link_witnesses=2 failures=0$')) { throw "R27 Regent physical link or moving contact failed" }
+
   windows-private-package:
     runs-on: windows-2022
     timeout-minutes: 30
