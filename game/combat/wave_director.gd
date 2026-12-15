@@ -252,11 +252,12 @@ func install_private_rc2(candidate:Dictionary,safe_boundary:Callable,store:Node,
 
 # This matched-density seam is deliberately Lab-only until the separately
 # authenticated full Bullet campaign authority is implemented.
-func install_bullet_campaign_lab(candidate:Dictionary,safe_boundary:Callable,store:Node)->bool:
+func install_bullet_campaign_lab(candidate:Dictionary,safe_boundary:Callable,store:Node,authority:RefCounted=null,scene:Node=null)->bool:
 	var scope:=preload("res://rc/private_scope.gd")
 	var library:=preload("res://combat/pressure/bullet_campaign_library.gd")
 	var sig:=preload("res://combat/pressure/hardening_pacing.gd")
-	if not scope.lab_store(store) or _rc2_base.is_empty() or not safe_boundary.is_valid() or not library.verify(candidate):return false
+	var admitted:bool=scope.lab_store(store) or (scope.integrated_store(store) and authority!=null and is_instance_valid(scene) and authority.has_method("authorizes_bullet_campaign") and authority.authorizes_bullet_campaign(candidate,scene))
+	if not admitted or _rc2_base.is_empty() or not safe_boundary.is_valid() or not library.verify(candidate):return false
 	if budget==null or budget._receipts!=candidate.base.receipts or sig.signature(_encounter)!=candidate.base_signature:return false
 	var next_catalog:=EncounterCatalog.new(candidate.encounter,_field)
 	if not next_catalog.errors.is_empty():return false
@@ -277,6 +278,16 @@ func detach_private_rc2()->void:
 ## C25r admits only the independently validated source-fixed Orbital
 ## library, with its exact canonical receipts; not a generalized manifest
 ## guard. Retry replaces its resources on the same live director.
+func install_full_bullet_colony_base(candidate:Dictionary,safe_boundary:Callable,store:Node,authority:RefCounted,scene:Node)->bool:
+	var lib:=preload("res://combat/pressure/dead_colony_trial_library.gd")
+	if not preload("res://rc/private_scope.gd").integrated_store(store) or authority==null or not authority.has_method("authorizes_colony_base") or not authority.authorizes_colony_base(candidate,scene) or not validation_errors.is_empty() or _field!=preload("res://combat/combat_field.gd").CLASSIC or (_encounter!=lib.Binding.COLONY and _encounter.id!=&"c21_internal_manifest") or not safe_boundary.is_valid() or not lib.verify_live(candidate) or candidate.get("pacing_version")!=1:return false
+	var next_catalog:=EncounterCatalog.new(candidate.encounter,_field)
+	if not next_catalog.errors.is_empty():return false
+	_encounter=candidate.encounter;_catalog=next_catalog
+	bind_internal_budget(candidate.receipts,candidate.total_q,safe_boundary)
+	return validation_errors.is_empty()
+
+
 func install_orbital_budget(candidate: Dictionary, safe_boundary: Callable) -> bool:
 	var library := preload("res://combat/pressure/orbital_trial_library.gd")
 	if not validation_errors.is_empty() or _field != preload("res://combat/combat_field.gd").CLASSIC or (_encounter != library.Source and _encounter.id != library.ID) or not safe_boundary.is_valid() or not library.verify(candidate):

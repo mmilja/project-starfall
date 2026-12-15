@@ -7,6 +7,8 @@ const COLONY := &"colony_qualification_v1"
 const NORMAL := &"normal_campaign_contract_v1"
 const EXPERT := &"expert_foundation_contract_v1"
 const BULLET := &"bullet_hell_pressure_contract_v1"
+const BULLET_CAMPAIGN := &"bullet_campaign_contract_v1"
+const EXPERT_BULLET_CAMPAIGN := &"expert_bullet_campaign_contract_v1"
 var _last_root := ""
 
 func allocate(director := DIRECTOR) -> Dictionary:
@@ -17,14 +19,15 @@ func allocate(director := DIRECTOR) -> Dictionary:
 	return derive(root, director)
 
 static func derive(root: String, director := DIRECTOR) -> Dictionary:
-	if root.length() != 32 or director not in [DIRECTOR, COLONY, NORMAL, EXPERT, BULLET]:
+	if root.length() != 32 or director not in [DIRECTOR, COLONY, NORMAL, EXPERT, BULLET, BULLET_CAMPAIGN, EXPERT_BULLET_CAMPAIGN]:
 		return {}
 	for digit in root:
 		if not digit in "0123456789abcdef":
 			return {}
+	var prefix := "expert_bullet_campaign:" if director == EXPERT_BULLET_CAMPAIGN else ("bullet_campaign:" if director == BULLET_CAMPAIGN else ("bullet:" if director == BULLET else ("expert:" if director == EXPERT else "")))
 	var record := {"version": VERSION, "root": root, "director": director,
-		"enemy": _stream(root, "bullet:attack" if director == BULLET else ("expert:attack" if director == EXPERT else "attack")),
-		"loot": _stream(root, "bullet:recovery" if director == BULLET else ("expert:recovery" if director == EXPERT else "recovery"))}
+		"enemy": _stream(root, prefix + "attack"),
+		"loot": _stream(root, prefix + "recovery")}
 	record.make_read_only()
 	return record
 

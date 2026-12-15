@@ -1306,9 +1306,9 @@ func _restart_attempt(reproduced: Dictionary) -> void:
 				set_physics_process(false);_ship.set_physics_process(false);return
 			_adaptive_pickup=null
 			_manifest_recovery=recovery
-		if _full_bullet_lab:
+		if _full_bullet_lab or (authority!=null and authority.has_method("authorizes_bullet_campaign")):
 			var pressure:=preload("res://combat/pressure/bullet_campaign_library.gd").compile(sector_id,"%016x"%_attempt_seed.enemy,_private_rc2_recipe=="r30_expert")
-			if not _waves.install_bullet_campaign_lab(pressure,_manifest_safe_boundary,_core_record_probe_store):
+			if not _waves.install_bullet_campaign_lab(pressure,_manifest_safe_boundary,_core_record_probe_store,authority,self):
 				_wave_label.text="Full Bullet Lab source unavailable"
 				set_physics_process(false);_ship.set_physics_process(false);return
 			_full_bullet_manifest=pressure
