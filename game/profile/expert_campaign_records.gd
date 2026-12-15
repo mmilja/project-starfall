@@ -19,6 +19,7 @@ const EXPECTED := [11,12,14,15,15,15]
 const QUALIFICATIONS := ["expert_x08_orbital_stage_internal_v1","expert_x09_colony_stage_internal_v1","expert_x10_crimson_stage_internal_v1","expert_x11_hive_stage_internal_v1","expert_x12_horizon_stage_internal_v1","expert_x13_armada_stage_internal_v1"]
 const PROFILES := [OrbitalRecovery.ID,Recovery.EXPERT_COLONY_PROFILE,Recovery.EXPERT_CRIMSON_PROFILE,Recovery.EXPERT_HIVE_PROFILE,Recovery.EXPERT_HORIZON_PROFILE,Recovery.EXPERT_ARMADA_PROFILE]
 const QUARTERS := [419,324,160,315,174,180]
+const PACED_QUARTERS := [717,813,820,1134,1392,1517]
 const STAGES := [Stage,preload("res://profile/expert_colony_session.gd"),preload("res://profile/expert_crimson_session.gd"),preload("res://profile/expert_hive_session.gd"),preload("res://profile/expert_horizon_session.gd"),preload("res://profile/expert_armada_session.gd")]
 
 static func fresh()->Dictionary:
@@ -78,7 +79,10 @@ static func _record(row:Variant,profile:Dictionary,store:Node,kind:String,used:D
 	return true
 
 static func _stage(s:Variant,origin:Dictionary,witness:Dictionary,index:int,stage_revision:int,profile:Dictionary,store:Node,used:Dictionary)->bool:
-	if s is not Dictionary or s.size()!=10 or s.get("version")!=VERSION or s.get("origin")!=origin or s.get("normal_witness")!=witness or (s.get("public_eligible") is not bool or s.public_eligible) or s.get("seed") is not Dictionary or s.get("fit") is not Dictionary or s.get("entry") is not Dictionary or s.get("boss") is not Dictionary or s.get("resolved_q")!=([710,783,818,1134,1392,1517][index] if witness.get("qualification")==Normal.RC2_RECORD_CLASS else QUARTERS[index]):return false
+	if s is not Dictionary:return false
+	var paced:bool=s.get("source_profile")=="r38_expert"
+	if (paced and witness.get("qualification")!=Normal.RC2_RECORD_CLASS) or (not paced and s.has("source_profile")):return false
+	if s.size()!=(11 if paced else 10) or s.get("version")!=VERSION or s.get("origin")!=origin or s.get("normal_witness")!=witness or (s.get("public_eligible") is not bool or s.public_eligible) or s.get("seed") is not Dictionary or s.get("fit") is not Dictionary or s.get("entry") is not Dictionary or s.get("boss") is not Dictionary or s.get("resolved_q")!=(PACED_QUARTERS[index] if paced else ([710,783,818,1134,1392,1517][index] if witness.get("qualification")==Normal.RC2_RECORD_CLASS else QUARTERS[index])):return false
 	if s.seed.get("director")!=Seed.EXPERT or Seed.reproduce(s.seed).is_empty() or used.has(s.seed.root):return false
 	used[s.seed.root]=true
 	var core:Variant=s.get("core")

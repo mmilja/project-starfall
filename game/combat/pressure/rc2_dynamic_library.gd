@@ -36,7 +36,7 @@ const MOTION_SPEED:=400.0
 static func _bad(reason:String)->Dictionary:return {"ok":false,"reason":reason}
 
 static func base_for(route:String,seed:String,recipe:="")->Dictionary:
-	if recipe=="r30_expert":
+	if recipe in ["r30_expert","r38_expert"]:
 		if not ExpertSources.has(route):return _bad("Unknown Expert route")
 		return ExpertSources[route].compile(seed)
 	if recipe.begins_with("r30_bullet"):
@@ -52,7 +52,7 @@ static func base_for(route:String,seed:String,recipe:="")->Dictionary:
 	return _bad("Unknown Normal route")
 
 static func base_valid(route:String,value:Dictionary,recipe:="")->bool:
-	if recipe=="r30_expert":return ExpertSources.has(route) and ExpertSources[route].verify(value)
+	if recipe in ["r30_expert","r38_expert"]:return ExpertSources.has(route) and ExpertSources[route].verify(value)
 	if recipe.begins_with("r30_bullet"):return route=="final_armada" and value.get("nominal")==2 and BulletSource.verify(value)
 	match route:
 		"orbital_defense":return Orbital.verify(value)
@@ -394,7 +394,7 @@ static func new_price(wave:WaveDefinition,catalog:Catalog)->Dictionary:
 ## Source-defined recipe registry. R17's explicit test expansion is not the
 ## full sector redesign; later cards add separate finite sector recipes.
 static func recipe_for(route:String,recipe:String)->Array[Dictionary]:
-	if recipe=="r30_expert":
+	if recipe in ["r30_expert","r38_expert"]:
 		if not NormalRecipes.has(route):return []
 		# Existing exact Expert base owns the two added waves/new boss.
 		# Insert the redesigned Normal packet recipe before identical source
@@ -553,10 +553,17 @@ static func compile(route:String,seed:String,recipe:String)->Dictionary:
 	enc.id=ID;enc.enemies=base.encounter.enemies.duplicate();enc.routes=base.encounter.routes.duplicate();enc.clear_conditions=base.encounter.clear_conditions.duplicate()
 	enc.waves=[]
 	var wave_map:={};var added:={};var mapping:={};var pools:={};var tuned:={}
+	# Reuse the already verified real revised Normal prefix, rather than
+	# make an expert player wait through the obsolete original arrival clocks.
+	# The two new Expert waves and terminal remain exact original Expert source.
+	var paced_prefix:Dictionary={}
+	if recipe=="r38_expert":
+		paced_prefix=compile(route,seed,NormalRecipes[route])
+		if not paced_prefix.ok:return _bad("Exact revised Normal prefix unavailable")
 	for i in base.encounter.waves.size():
 		var arrivals:=specs.filter(func(spec):return int(spec.before)==i)
 		# Independent deterministic order within the same source boundary.
-		if recipe in ["r18_orbital","r19_colony"] or recipe.begins_with("r20_crimson") or recipe in ["r21_hive","r22_horizon","r23_armada","r30_expert"] or recipe.begins_with("r30_bullet"):
+		if recipe in ["r18_orbital","r19_colony"] or recipe.begins_with("r20_crimson") or recipe in ["r21_hive","r22_horizon","r23_armada","r30_expert","r38_expert"] or recipe.begins_with("r30_bullet"):
 			arrivals.sort_custom(func(a,b):return ("starfall:rc2:order:"+seed+":"+String(a.id)).sha256_text()<("starfall:rc2:order:"+seed+":"+String(b.id)).sha256_text())
 		for spec in arrivals:
 			var right:=("starfall:rc2:packet:v1:"+seed+":"+String(spec.id)).sha256_text().left(1).hex_to_int()%2==1
@@ -575,6 +582,15 @@ static func compile(route:String,seed:String,recipe:String)->Dictionary:
 		mapping[i]=enc.waves.size()
 		var original:WaveDefinition=base.encounter.waves[i]
 		var copy:=original
+		if not paced_prefix.is_empty() and i<paced_prefix.base.encounter.waves.size()-1:
+			var revised:WaveDefinition=paced_prefix.encounter.waves[paced_prefix.old_to_new[i]]
+			if revised.id!=original.id or revised.terminal_encounter!=null or original.terminal_encounter!=null:return _bad("Expert prefix identity mismatch")
+			if Pacing.signature(revised)!=Pacing.signature(original):
+				var old_ids:Array=original.spawns.map(func(a):return a.id)
+				var new_ids:Array=revised.spawns.map(func(a):return a.id)
+				if old_ids!=new_ids or original.clear_id!=revised.clear_id:return _bad("Expert prefix actor or clear identity changed")
+				copy=revised
+				tuned[copy.id]={"paced_normal_prefix":true,"old_signature":Pacing.signature(original),"new_signature":Pacing.signature(revised)}
 		if recipe=="r18_orbital" and original.id==&"rook_lanes":
 			copy=original.duplicate(false) as WaveDefinition;copy.spawns=original.spawns.duplicate()
 			var found:=false

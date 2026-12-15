@@ -27,6 +27,7 @@ func _start() -> void:
 	_store.set_meta("starfall_hardened_pacing", true)
 	_store.set_meta("starfall_private_rc", true)
 	_store.set_meta("starfall_rc2_integrated",true)
+	_store.set_meta("starfall_rc2_paced_expert",true)
 	if _store.load_profile() != OK or not Session.isolated(_store):
 		printerr("Private campaign profile unavailable. No progress overwritten.")
 		get_tree().quit(1)
@@ -393,7 +394,7 @@ func _verify(title: Node) -> void:
 				_fail("Lab mount rejected %d/%d"%[mode_index,route_index]);return
 			await get_tree().scene_changed
 			var test_scene := get_tree().current_scene
-			if not test_scene.is_private_lab() or test_scene.private_rc2_manifest().is_empty() or test_scene.sector_id != Session.CHAIN[route_index] or test_scene.run.primary_tier != rank or test_scene.run.primary_tier_cap != (15 if mode_index in [1,3] else 10) or (mode_index>=2 and test_scene.full_bullet_manifest().is_empty()) or test_scene._waves.budget==null or not test_scene._waves.validation_errors.is_empty():
+			if not test_scene.is_private_lab() or test_scene.private_rc2_manifest().is_empty() or test_scene.sector_id != Session.CHAIN[route_index] or test_scene.run.primary_tier != rank or test_scene.run.primary_tier_cap != (15 if mode_index in [1,3] else 10) or (mode_index>=2 and test_scene.full_bullet_manifest().is_empty()) or (mode_index in [1,3] and test_scene.private_rc2_manifest().recipe!="r38_expert") or (mode_index==3 and test_scene.full_bullet_manifest().version!=2) or test_scene._waves.budget==null or not test_scene._waves.validation_errors.is_empty():
 				_fail("Actual Test Lab entry mismatch mode/route %d/%d" % [mode_index,route_index])
 				return
 			test_scene.set_physics_process(false);test_scene._ship.set_physics_process(false)
@@ -482,6 +483,7 @@ func _verify(title: Node) -> void:
 	print("R07 Test Lab actual 13 routes, fresh retry, boss clear and zero bank passed")
 	print("R32 actual integrated private entry and thirteen expanded Lab routes passed")
 	print("R37 actual four modes 24 full routes and 24 bosses zero bank passed")
+	print("R38 actual final paced Expert and Expert Bullet Lab source verified")
 	returned.queue_free()
 	await get_tree().process_frame
 	get_tree().quit(0)

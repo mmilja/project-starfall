@@ -54,7 +54,7 @@ func stage_compile(seed:String)->Dictionary:return StageLibrary.compile(seed)
 func stage_verify(manifest:Dictionary)->bool:return StageLibrary.verify(manifest)
 
 
-func rc2_recipe()->String:return "r30_expert"
+func rc2_recipe()->String:return "r38_expert" if is_instance_valid(_store) and bool(_store.get_meta("starfall_rc2_paced_expert",false)) else "r30_expert"
 
 func is_rc2_candidate()->bool:
 	return preload("res://rc/private_scope.gd").integrated_store(_store) and _normal_witness.get("qualification")==Normal.RC2_RECORD_CLASS and _origin.get("kind") in ["campaign","standalone","qualified"]
@@ -125,6 +125,7 @@ func diagnostic_completed(scene:Node,terminal:Terminal,context:Dictionary)->bool
 	proof.hp.make_read_only();proof.make_read_only()
 	if _snapshot.is_empty():
 		_snapshot={"version":VERSION,"origin":_origin,"normal_witness":_normal_witness,"seed":_attempt.seed,"entry":_entry.recovery,"fit":_entry.fitting,"core":outcome,"boss":proof,"resolved_q":budget.resolved_q,"public_eligible":false}
+		if rc2_recipe()=="r38_expert":_snapshot.source_profile="r38_expert"
 		_snapshot.make_read_only()
 	return true
 
