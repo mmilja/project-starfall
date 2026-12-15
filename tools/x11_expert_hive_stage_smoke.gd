@@ -56,7 +56,7 @@ func mount_sovereign(store:Node,auth:Session,prior_fit:Dictionary,colony_fit:Dic
 	return scene
 
 
-func guide_sovereign(scene:Sortie,mouse:bool,tier:int,choice:String,intentional_low:=false)->Dictionary:
+func guide_sovereign(scene:Sortie,mouse:bool,tier:int,choice:String,intentional_low:=false,flank_strategy:=false,prefire_strategy:=false,flank_offset:=50.0,allow_timeout:=false)->Dictionary:
 	var waves:=scene._waves;var ship:=scene._ship;var manifest:=scene.expert_stage_manifest()
 	var primary:=scene.control_action(&"primary_fire");var untouched:Dictionary=scene._core_record_probe_store.profile.duplicate(true)
 	scene.run.primary_tier=tier
@@ -65,7 +65,9 @@ func guide_sovereign(scene:Sortie,mouse:bool,tier:int,choice:String,intentional_
 	var linked:Array[Array]=[];var announcements:Array[Array]=[];var withdrawals:Array[Dictionary]=[];var committed:Array[int]=[]
 	var carrier_safe:=false;var persisted:=false;var low_active:=0;var boss_persist:=false;var boss_late:=0;var boss_bolts:={}
 	var bad_tail:=false;var deliberate_started:=false;var deliberate_hit:=false;var hit_rank:=[-1,-1]
-	var on_damage:=func(row:Dictionary):contacts.append(row.duplicate(true))
+	var phase_contacts:Array[Dictionary]=[]
+	var on_damage:=func(row:Dictionary):
+		contacts.append(row.duplicate(true));phase_contacts.append({"wave":waves.wave_index,"cause":row.cause})
 	var on_announce:=func(id:StringName,time:float):
 		if waves.wave_index>=5:announcements.append([waves.wave_index,String(id),snappedf(time-waves._wave_started_at,0.001)])
 	var on_fired:=func(id:StringName,at:Vector2,time:float):
@@ -167,7 +169,13 @@ func guide_sovereign(scene:Sortie,mouse:bool,tier:int,choice:String,intentional_
 					fire=scene._cannon.module_id in ["plasma_spreader","flare_cannon","crossline_cannon"] and boss.seconds_until_core()<=travel+0.05 and absf(target-ship.position.x)<24.0
 				Sovereign.Phase.OPEN:
 					target=aimed(scene,core);fire=absf(target-ship.position.x)<24.0
-			target=safe_target(scene,target)
+				# Dedicated broad-role diagnostic, not source balance. After
+			# nodes are destroyed, avoid repeated marked center fallback and
+			# deliberately use the broad gun's off-axis landing geometry.
+			if flank_strategy and scene._cannon.module_id=="plasma_spreader" and boss.hp[1]==0 and boss.hp[2]==0:
+				target=core.x-flank_offset
+				fire=(boss.phase==Sovereign.Phase.OPEN or (boss.phase==Sovereign.Phase.TRANSIT and boss.seconds_until_core()<=travel+0.05) or (prefire_strategy and boss.seconds_until_core()<=travel+0.05)) and absf(target-ship.position.x)<24.0
+		target=safe_target(scene,target)
 		if fire:Input.action_press(primary)
 		else:Input.action_release(primary)
 		steer(scene,target,mouse);scene._physics_process(STEP);peak=maxi(peak,scene.run.primary_tier)
@@ -184,8 +192,12 @@ func guide_sovereign(scene:Sortie,mouse:bool,tier:int,choice:String,intentional_
 			check(not unique.has(item.id),"No duplicate slot");unique[item.id]=true
 			if item.sample>=0:check(item.sample==Drop.sample_uint32(scene.expert_foundation_attempt().seed.loot,item.id),"Actual independent keyed adaptive rate")
 	var row:={"choice":choice,"shape":manifest.choice,"base_shape":manifest.base.choice,"entry":tier,"mouse":mouse,"primary":scene._cannon.module_id,"broad_comparison_hold":scene._cannon.module_id=="plasma_spreader","finish":scene.run.primary_tier,"peak_tier":peak,"seconds":snappedf(scene.run.elapsed_time,0.001),"gates":gates,"quiet_seconds":snappedf(max_quiet*STEP,0.001),"extra_quiet_seconds":snappedf(max_extra*STEP,0.001),"kills":kills,"exits":exits,"announcements":announcements,"linked":linked,"withdrawals":withdrawals,"required_retained":carrier_safe,"persisted":persisted,"active_low_ticks":low_active,"intentional_low":intentional_low,"actual_low_hit":deliberate_hit,"hit_rank":hit_rank,"boss_bolts":boss_bolts.size(),"boss_persist":boss_persist,"bad_tail":bad_tail,"contacts":contacts.size(),"boss":boss.proof() if boss else {},"offered":trace.filter(func(r):return r.get("outcome")==Drop.Outcome.OFFERED).size(),"collected":trace.filter(func(r):return r.get("removed")==&"collected").size(),"extra_events":trace.filter(func(r):return String(r.id).begins_with("expert.")),"complete":complete,"accepted":scene.expert_diagnostic_completed(),"banked":scene._victory_saved,"resolved_q":waves.budget.resolved_q,"seed_root":scene.expert_foundation_attempt().seed.root}
+	if flank_strategy:row["phase_contacts"]=phase_contacts
 	print("X11 trace ",JSON.stringify(row))
-	check(complete and row.accepted and not row.banked and row.resolved_q==315 and receipt.core.route==Fit.HIVE and not receipt.public_eligible and scene._core_record_probe_store.profile==untouched and not row.bad_tail,"Actual local X11 complete without public bank or skipped committed tail")
+	if allow_timeout and not complete:
+		check(scene.run.is_alive() and not row.accepted and not row.banked and receipt.is_empty() and row.seconds>=749.0 and scene._core_record_probe_store.profile==untouched,"Rejected bounded strategy has no terminal authority")
+	else:
+		check(complete and row.accepted and not row.banked and row.resolved_q==315 and receipt.core.route==Fit.HIVE and not receipt.public_eligible and scene._core_record_probe_store.profile==untouched and not row.bad_tail,"Actual local X11 complete without public bank or skipped committed tail")
 	check(row.required_retained and row.kills.has("x11_required_brood") and row.withdrawals.size()==2 and row.withdrawals[0].required_retained,"Independent required carrier remains active until actual defeat")
 	if not row.broad_comparison_hold:check(row.withdrawals[0].withdrawing.size()==2,"Actual living eligible escorts disengage")
 	check(row.active_low_ticks>0 and row.extra_quiet_seconds<=3.0,"Actual independent reachable low dive and new packet pacing")

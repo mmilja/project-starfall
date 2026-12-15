@@ -1,0 +1,22 @@
+[
+  {"accepted":true,"complete":true,"contacts":12,"finish":4,"mouse":false,"openings":12,"phase_contacts":[],"seconds":81.5,"shape":"left_first","strategy":0},
+  {"accepted":true,"complete":true,"contacts":1,"finish":15,"mouse":false,"openings":12,"phase_contacts":[{"cause":"Unblockable shot","wave":4}],"seconds":81.5,"shape":"left_first","strategy":1},
+  {"accepted":true,"complete":true,"contacts":1,"finish":15,"mouse":false,"openings":12,"phase_contacts":[{"cause":"Unblockable shot","wave":4}],"seconds":81.55,"shape":"left_first","strategy":2},
+  {"accepted":true,"complete":true,"contacts":1,"finish":15,"mouse":false,"openings":34,"phase_contacts":[{"cause":"Unblockable shot","wave":4}],"seconds":186.0,"shape":"left_first","strategy":3},
+  {"accepted":false,"complete":false,"contacts":1,"finish":15,"mouse":false,"openings":152,"phase_contacts":[{"cause":"Unblockable shot","wave":4}],"seconds":750.0,"shape":"left_first","strategy":4},
+  {"accepted":true,"complete":true,"contacts":1,"finish":15,"mouse":true,"openings":12,"phase_contacts":[],"seconds":81.517,"shape":"left_first","strategy":0},
+  {"accepted":true,"complete":true,"contacts":1,"finish":15,"mouse":true,"openings":12,"phase_contacts":[{"cause":"Unblockable shot","wave":4}],"seconds":81.517,"shape":"left_first","strategy":1},
+  {"accepted":true,"complete":true,"contacts":1,"finish":15,"mouse":true,"openings":12,"phase_contacts":[{"cause":"Unblockable shot","wave":4}],"seconds":81.55,"shape":"left_first","strategy":2},
+  {"accepted":true,"complete":true,"contacts":1,"finish":15,"mouse":true,"openings":12,"phase_contacts":[{"cause":"Unblockable shot","wave":4}],"seconds":81.517,"shape":"left_first","strategy":3},
+  {"accepted":true,"complete":true,"contacts":1,"finish":15,"mouse":true,"openings":17,"phase_contacts":[{"cause":"Unblockable shot","wave":4}],"seconds":106.233,"shape":"left_first","strategy":4},
+  {"accepted":true,"complete":true,"contacts":12,"finish":4,"mouse":false,"openings":12,"phase_contacts":[],"seconds":81.533,"shape":"right_first","strategy":0},
+  {"accepted":true,"complete":true,"contacts":1,"finish":15,"mouse":false,"openings":12,"phase_contacts":[{"cause":"Unblockable shot","wave":4}],"seconds":81.533,"shape":"right_first","strategy":1},
+  {"accepted":true,"complete":true,"contacts":1,"finish":15,"mouse":false,"openings":12,"phase_contacts":[{"cause":"Unblockable shot","wave":4}],"seconds":81.567,"shape":"right_first","strategy":2},
+  {"accepted":true,"complete":true,"contacts":1,"finish":15,"mouse":false,"openings":34,"phase_contacts":[{"cause":"Unblockable shot","wave":4}],"seconds":186.033,"shape":"right_first","strategy":3},
+  {"accepted":false,"complete":false,"contacts":1,"finish":15,"mouse":false,"openings":152,"phase_contacts":[{"cause":"Unblockable shot","wave":4}],"seconds":750.0,"shape":"right_first","strategy":4},
+  {"accepted":true,"complete":true,"contacts":1,"finish":15,"mouse":true,"openings":12,"phase_contacts":[],"seconds":81.067,"shape":"right_first","strategy":0},
+  {"accepted":true,"complete":true,"contacts":1,"finish":15,"mouse":true,"openings":12,"phase_contacts":[{"cause":"Unblockable shot","wave":4}],"seconds":81.067,"shape":"right_first","strategy":1},
+  {"accepted":true,"complete":true,"contacts":1,"finish":15,"mouse":true,"openings":12,"phase_contacts":[{"cause":"Unblockable shot","wave":4}],"seconds":81.1,"shape":"right_first","strategy":2},
+  {"accepted":true,"complete":true,"contacts":1,"finish":15,"mouse":true,"openings":12,"phase_contacts":[{"cause":"Unblockable shot","wave":4}],"seconds":81.067,"shape":"right_first","strategy":3},
+  {"accepted":true,"complete":true,"contacts":1,"finish":15,"mouse":true,"openings":17,"phase_contacts":[{"cause":"Unblockable shot","wave":4}],"seconds":105.783,"shape":"right_first","strategy":4}
+]
