@@ -6,6 +6,8 @@ on:
       - '.github/workflows/windows-playtest.yml'
       - 'game/**'
       - 'docs/prototype/Phase-*-run-sheet.md'
+      - 'docs/design/Starfall-RC2-Core-Retirement-PR-Plan.md'
+      - 'docs/design/Starfall-RC2-Core-Only-Retirement.md'
       - 'docs/design/Starfall-Bullet-Hell-Campaign-Design.md'
       - 'docs/prototype/H04/**'
       - 'docs/prototype/J05/**'
