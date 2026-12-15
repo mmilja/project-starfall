@@ -67,6 +67,12 @@ func retry_save(scene:Node)->void:
 	scene.get_node("%DefeatReturnButton").visible=scene._victory_saved
 	scene.get_node("%SectorSelect").visible=scene._victory_saved
 	scene._final_score.text=("Private Bullet Hell · Exact record banked" if scene._victory_saved else "Exact result pending · Retry Save only")+"\n196q settled · %.1fs · Tier %d · %d unshielded contacts"%[scene.run.elapsed_time,scene.run.primary_tier,scene.run.core_unshielded_contacts]
+	if scene.private_core_ui():
+		scene.get_node("%ResultTitle").text = "Bullet Hell cleared"
+		scene.get_node("%ResultTitle").add_theme_color_override("font_color", Color("9be7e2"))
+		scene._final_score.text = scene.private_result_summary() + ("\nProgress saved" if scene._victory_saved else "\nSave pending · Retry Save")
+		scene.get_node("%SectorSelect").hide()
+		scene.get_node("%DefeatReturnButton").text = "Return to Campaign"
 	if scene._victory_saved:_offer_replay(scene)
 	else:scene.get_node("%SaveRetry").grab_focus()
 
