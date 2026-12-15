@@ -25,6 +25,7 @@ LAB_MARKER = 'R07 Test Lab actual 13 routes, fresh retry, boss clear and zero ba
 LAB_BOSS_MARKER = 'R07 boss-only actual 13 terminal entries and fatal no bank passed'
 TIER_MARKER = 'R12 actual fitting tier control and preview-only authority passed'
 INTEGRATED_MARKER = 'R32 actual integrated private entry and thirteen expanded Lab routes passed'
+FULL_MODES_MARKER = 'R37 actual four modes 24 full routes and 24 bosses zero bank passed'
 SENTINEL = b'ordinary-profile-do-not-change'
 
 
@@ -64,7 +65,7 @@ def verify_entry(command, profile_root, log, cwd, editor, verify_mode, headless=
     result = run([*command, *(['--headless'] if headless else []), '--log-file', log, *(['--', '--verify-private-rc'] if verify_mode else [])], cwd=cwd, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
     report = log.read_text(encoding='utf-8', errors='replace') if log.exists() else result.stdout
     if verify_mode:
-        assert MARKER in report and PAGE_MARKER in report and FIT_MARKER in report and SETTINGS_MARKER in report and HUD_MARKER in report and PRACTICE_MARKER in report and LAB_MARKER in report and LAB_BOSS_MARKER in report and TIER_MARKER in report and INTEGRATED_MARKER in report, report[-4000:]
+        assert MARKER in report and PAGE_MARKER in report and FIT_MARKER in report and SETTINGS_MARKER in report and HUD_MARKER in report and PRACTICE_MARKER in report and LAB_MARKER in report and LAB_BOSS_MARKER in report and TIER_MARKER in report and INTEGRATED_MARKER in report and FULL_MODES_MARKER in report, report[-4000:]
         if not headless:
             assert DISPLAY_MARKER in report, report[-4000:]
             print(DISPLAY_MARKER)
@@ -77,6 +78,7 @@ def verify_entry(command, profile_root, log, cwd, editor, verify_mode, headless=
         print(FIT_MARKER)
         print(TIER_MARKER)
         print(INTEGRATED_MARKER)
+        print(FULL_MODES_MARKER)
         if 'SCRIPT ERROR:' in report:
             raise RuntimeError(report[-4000:])
     assert ordinary.read_bytes() == SENTINEL, 'Ordinary profile changed'
@@ -122,7 +124,7 @@ def package(godot, output, pack_only, verify):
             for source, filename in [('LICENSE.txt', 'Godot-LICENSE.txt'),('COPYRIGHT.txt','Godot-COPYRIGHT.txt')]:
                 with urllib.request.urlopen(f'https://raw.githubusercontent.com/godotengine/godot/{VERSION}-stable/{source}',timeout=30) as response:
                     (dist / filename).write_bytes(response.read())
-            (dist / 'Readme.txt').write_text('Private Starfall RC2 development candidate. Extract everything, open ProjectStarfall.exe, choose Start Normal campaign. Core rules only. Separate saves. Extras > Test Lab allows all six sectors, Expert and Bullet Hell, with temporary gear and boss-only practice; nothing banks there. Campaign unlocks the real Expert and Bullet Hell modes after a complete Normal clear. No public release or redistribution. This is not a claim of human balance or rights clearance.\n', encoding='utf-8')
+            (dist / 'Readme.txt').write_text('Private Starfall RC2 development candidate. Extract everything, open ProjectStarfall.exe, choose Start Normal campaign. Core rules only. Separate saves. Extras > Test Lab allows all six sectors in Normal, Expert, Bullet Hell and Expert Bullet Hell, with temporary gear and boss-only practice; nothing banks there. Campaign unlocks full Expert and full Bullet Hell after a complete Normal clear, and Expert Bullet Hell after a complete Expert clear. No public release or redistribution. This is not a claim of human balance or rights clearance.\n', encoding='utf-8')
         proof = {'commit':commit,'tree':tree,'version':version,'pack_sha256':digest(pack),'private':True,'source_qualification':'guarded_normal_live_candidate_v3','native_windows_verified':False}
         if not pack_only:
             proof['exe_sha256'] = digest(exe)

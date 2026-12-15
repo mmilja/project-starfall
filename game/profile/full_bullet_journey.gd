@@ -102,6 +102,11 @@ func retry_save(scene:Node)->void:
 	scene.get_node("%ResultTitle").text=_stage.diagnostic_label()+" complete"
 	scene._final_score.text=scene.private_result_summary()+("\nProgress saved" if scene._victory_saved else "\nSave pending · Retry Save")
 	if not scene._victory_saved:scene.get_node("%SaveRetry").grab_focus()
+	elif origin().kind=="standalone":
+		var i:=Normal.CHAIN.find(_stage.stage_route())+1
+		if i<Normal.CHAIN.size() and Records.unlocked(_store,origin().mode,Normal.CHAIN[i]):
+			scene.get_node("%NextSector").text="Replay next unlocked sector"
+			scene.get_node("%NextSector").show()
 
 func authorized(store:Node,snapshot:Dictionary)->bool:
 	return store==_store and Scope.integrated_identity(store) and not _closed and not _frozen.is_empty() and is_same(snapshot,_frozen) and snapshot.origin==origin() and _stage.stage_receipt()==snapshot.stages.back() and _stage._active
@@ -112,6 +117,49 @@ func accepted(store:Node,snapshot:Dictionary)->bool:
 	if not rows.has(snapshot):return false
 	_settled=true;return true
 
-# R37 supplies the shared four-mode briefing and menu. R36 has a complete
-# callable actual scene seam for the authority smoke; no old button changes.
-func show_next_briefing(_scene:Node)->bool:return false
+static func _label(mode:String)->String:return "Expert Bullet Hell" if mode==Records.MODES[1] else "Bullet Hell"
+
+static func _briefing(scene:Node,store:Node,mode:String,route:String,draft:Dictionary,admit:Callable,opener:Button=null)->bool:
+	var holder=load("res://profile/expert_journey.gd").new();holder._store=store
+	var index:=Normal.CHAIN.find(route)
+	var entry:int=Frozen.ENTRIES[index] if mode==Records.MODES[1] else Records.NORMAL_ENTRY[index]
+	return holder._build_briefing(scene,route,draft,admit,opener,{"panel":"FullBulletBriefing","label":_label(mode)+" briefing","launch_name":"LaunchFullBulletStage","launch_label":"Launch "+_label(mode)+" sector","entry":entry,"cap":15 if mode==Records.MODES[1] else 10})
+
+static func open_saved_campaign(scene:Node,store:Node,mode:String,opener:Button)->bool:
+	if Records.parent_witness(store,mode).is_empty():return false
+	return _briefing(scene,store,mode,Fit.ROUTE,Fit.current_draft(store),func(fit:Dictionary):
+		var j:=campaign(store,mode,fit)
+		if j==null:return null
+		store.set_meta("rc2_return_page","campaign");store.set_meta("rc2_return_focus",String(opener.name))
+		return j.first_scene(),opener)
+
+static func open_saved_replay(scene:Node,store:Node,mode:String,route:String,opener:Button)->bool:
+	if not Records.unlocked(store,mode,route):return false
+	return _briefing(scene,store,mode,route,Fit.current_draft(store),func(fit:Dictionary):
+		var j:=standalone(store,mode,route,fit)
+		if j==null:return null
+		store.set_meta("rc2_return_page","campaign");store.set_meta("rc2_return_focus",String(opener.name))
+		return j.first_scene(),opener)
+
+static func offer_after_parent(scene:Node,store:Node,mode:String)->Button:
+	if not Scope.integrated_store(store) or not scene._victory_saved or Records.parent_witness(store,mode).is_empty():return null
+	var parent:=scene.get_node("%RetryButton").get_parent()
+	var name:="StartExpertBulletBriefing" if mode==Records.MODES[1] else "StartBulletHellBriefing"
+	if parent.has_node(name):return parent.get_node(name)
+	var button:=Button.new();button.name=name;button.text="Start "+_label(mode)+" campaign";parent.add_child(button)
+	button.pressed.connect(func():open_saved_campaign(scene,store,mode,button))
+	return button
+
+func show_next_briefing(scene:Node)->bool:
+	var route:=next_route(scene)
+	var replay:bool=_matches(scene) and _settled and origin().kind=="standalone"
+	if replay:
+		var i:=Normal.CHAIN.find(_stage.stage_route())+1
+		if i<Normal.CHAIN.size() and Records.unlocked(_store,origin().mode,Normal.CHAIN[i]):route=Normal.CHAIN[i]
+	if route.is_empty():return false
+	var fit:Dictionary=_stage._entry.fitting
+	var draft:Dictionary={"gear":fit.gear.duplicate(true),"style":fit.style,"choices":fit.choices.duplicate(true),"secondary_path":fit.secondary_path,"utility_path":fit.utility_path}
+	return _briefing(scene,_store,origin().mode,route,draft,func(next_fit:Dictionary):
+		if not replay:return next_scene(scene,next_fit)
+		var j:=standalone(_store,origin().mode,route,next_fit)
+		return null if j==null else j.first_scene(),scene.get_node("%NextSector"))

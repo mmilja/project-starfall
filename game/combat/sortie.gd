@@ -476,6 +476,7 @@ var _private_lab_boss_only := false
 var _private_rc2_recipe := ""
 var _rc2_integrated_recovery:=false
 var _rc2_boss_practice:=false
+var _private_lab_mode_label:=""
 var _full_bullet_lab:=false
 var _full_bullet_manifest:Dictionary={}
 var _private_rc2_manifest: Dictionary = {}
@@ -765,8 +766,11 @@ func _ready() -> void:
 	if private_core_ui():
 		var entry = get_node("/root/LocalProfile").catalog.sectors.get(sector_id,{})
 		%RouteName.text = "Flight practice" if is_core_practice() else entry.get("display_name", "Core sortie")
-		if _expert_foundation != null: %RouteName.text = ("Bullet Hell · " if _expert_foundation.origin().get("mode") == "bullet_hell" else "Expert · ") + %RouteName.text
-		if is_private_lab(): %RouteName.text = "TEST LAB · " + %RouteName.text
+		if _expert_foundation != null:
+			var mode:String=_expert_foundation.origin().get("mode","")
+			var label:="Expert Bullet Hell" if mode=="expert_bullet_campaign" else ("Bullet Hell" if mode in ["bullet_hell","bullet_campaign"] else "Expert")
+			%RouteName.text = label+" · "+%RouteName.text
+		if is_private_lab(): %RouteName.text = "TEST LAB · " + (_private_lab_mode_label+" · "+String(entry.get("display_name","Core sortie")) if not _private_lab_mode_label.is_empty() else %RouteName.text)
 	%WideField.visible = field_rect == CombatField.WIDE
 	if not _waves.validation_errors.is_empty():
 		for error in _waves.validation_errors:

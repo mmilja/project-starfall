@@ -150,7 +150,10 @@ func retry_save(scene:Node)->void:
 		scene._final_score.text = scene.private_result_summary() + ("\nProgress saved" if scene._victory_saved else "\nSave pending · Retry Save")
 		scene.get_node("%SectorSelect").hide()
 		scene.get_node("%DefeatReturnButton").text = "Return to Campaign"
-	if scene._victory_saved:_offer_standalone(scene)
+	if scene._victory_saved:
+		_offer_standalone(scene)
+		if origin().kind=="campaign" and preload("res://rc/private_scope.gd").integrated_store(_store):
+			load("res://profile/full_bullet_journey.gd").offer_after_parent(scene,_store,"expert_bullet_campaign")
 	else:scene.get_node("%SaveRetry").grab_focus()
 
 func authorized(store:Node,snapshot:Dictionary)->bool:
@@ -218,13 +221,13 @@ func _picker(box:VBoxContainer,name:String,label:String,ids:Array,selected:Strin
 		if id==selected:p.select(p.item_count-1)
 	return p
 
-func _build_briefing(scene:Node,route:String,draft:Dictionary,admit:Callable,opener:Button=null)->bool:
+func _build_briefing(scene:Node,route:String,draft:Dictionary,admit:Callable,opener:Button=null,descriptor:Dictionary={})->bool:
 	if not Normal.isolated(_store) or is_instance_valid(_panel) or route not in Normal.CHAIN:return false
-	_panel=CanvasLayer.new();_panel.name="ExpertJourneyBriefing";_panel.layer=20;scene.add_child(_panel)
+	_panel=CanvasLayer.new();_panel.name=descriptor.get("panel","ExpertJourneyBriefing");_panel.layer=20;scene.add_child(_panel)
 	var frame:=PanelContainer.new();frame.position=Vector2(36,80);frame.size=Vector2(648,800);_panel.add_child(frame)
 	var scroll:=ScrollContainer.new();scroll.custom_minimum_size=Vector2(620,740);scroll.follow_focus=true;frame.add_child(scroll)
 	var box:=VBoxContainer.new();box.size_flags_horizontal=Control.SIZE_EXPAND_FILL;box.add_theme_constant_override("separation",10);scroll.add_child(box)
-	var title:=Label.new();title.text="Private Expert briefing · %s"%_store.catalog.sectors[route].display_name;title.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;box.add_child(title)
+	var title:=Label.new();title.text="%s · %s"%[descriptor.get("label","Private Expert briefing"),_store.catalog.sectors[route].display_name];title.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;box.add_child(title)
 	var pickers:={}
 	for slot in ["primary","secondary","utility"]:
 		var ids:Array=Fit.Modules.SLOT_MODULES[slot].filter(func(id):return id in _store.profile.owned_modules)
@@ -232,7 +235,7 @@ func _build_briefing(scene:Node,route:String,draft:Dictionary,admit:Callable,ope
 	var secondary:=_picker(box,"ExpertSecondaryPath","Secondary path",Fit.PATHS,draft.secondary_path)
 	var utility:=_picker(box,"ExpertUtilityPath","Utility path",Fit.PATHS,draft.utility_path)
 	var info:=Label.new();info.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;box.add_child(info)
-	var launch:=Button.new();launch.name="LaunchExpertStage";launch.text="Launch Expert stage (internal)";box.add_child(launch)
+	var launch:=Button.new();launch.name=descriptor.get("launch_name","LaunchExpertStage");launch.text=descriptor.get("launch_label","Launch Expert stage (internal)");box.add_child(launch)
 	var back:=Button.new();back.text="Back";box.add_child(back)
 	var validate:=func():
 		var next:=draft.duplicate(true)
@@ -244,7 +247,7 @@ func _build_briefing(scene:Node,route:String,draft:Dictionary,admit:Callable,ope
 		next.utility_path=utility.get_item_metadata(utility.selected)
 		var proof:=Fit.inspect(_store,route,next,true)
 		launch.disabled=not proof.ok
-		info.text="Entry tier %d · cap15 · zero shields · selected owned fitting"%Records.ENTRIES[Normal.CHAIN.find(route)] if proof.ok else proof.reason
+		info.text="Entry tier %d · cap %d · zero shields · selected owned fitting"%[descriptor.get("entry",Records.ENTRIES[Normal.CHAIN.find(route)]),descriptor.get("cap",15)] if proof.ok else proof.reason
 		return proof
 	for p in pickers.values():p.item_selected.connect(func(_i):validate.call())
 	secondary.item_selected.connect(func(_i):validate.call());utility.item_selected.connect(func(_i):validate.call())

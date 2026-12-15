@@ -27,7 +27,7 @@ func _ready() -> void:
 	ThemeRC.apply(page,scale)
 	_label("TEST LAB · No progress or records")
 	_label("Choose real candidate combat or a boss-only practice. All fittings are temporary loaners. Nothing unlocks in your campaign.")
-	mode = _choice("Mode",Lab.MODES)
+	mode = _choice("Mode",Lab.DISPLAY_MODES)
 	sector = _choice("Sector",Normal.CHAIN)
 	boss = CheckButton.new();boss.text="Boss-only practice (no full-route budget)";page.add_child(boss)
 	_label("Entry weapon tier")
@@ -57,9 +57,8 @@ func _choice(title:String, ids:Array) -> OptionButton:
 
 func _mode_changed() -> void:
 	var selected:String=mode.get_selected_metadata()
-	rank.max_value=15 if selected=="Expert" else 10
-	if selected=="Bullet Hell": sector.select(Normal.CHAIN.size()-1)
-	sector.disabled=selected=="Bullet Hell"
+	rank.max_value=15 if selected in ["Expert","Expert Bullet Hell"] else 10
+	sector.disabled=false
 	_refresh()
 
 func draft() -> Dictionary:
@@ -77,12 +76,7 @@ func _refresh() -> void:
 func _launch() -> void:
 	var chosen:String=mode.get_selected_metadata()
 	var route:String=sector.get_selected_metadata()
-	var recipe:=""
-	if not boss.button_pressed:
-		recipe="r30_expert" if chosen=="Expert" else ("r30_bullet_full" if chosen=="Bullet Hell" else preload("res://combat/pressure/rc2_dynamic_library.gd").NormalRecipes[route])
-	var scene:=Lab.mount(store,chosen,route,int(rank.value),draft(),boss.button_pressed,recipe)
+	var scene:=Lab.mount_current(store,chosen,route,int(rank.value),draft(),boss.button_pressed)
 	if scene==null:
 		status.text="Unavailable test fitting or source";return
-	scene._rc2_integrated_recovery=not boss.button_pressed
-	scene._rc2_boss_practice=boss.button_pressed and chosen!="Expert"
 	get_tree().change_scene_to_node(scene)

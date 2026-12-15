@@ -118,11 +118,15 @@ func verify()->void:
 	current_scene.options.get_node("Campaign").pressed.emit();await process_frame
 	var menu:=current_scene
 	check(not menu.options.get_node("ExpertCampaign").disabled and not menu.options.get_node("BulletHellCampaign").disabled,"Actual both mode offers independently enabled")
-	menu.options.get_node("BulletHellCampaign").pressed.emit();await process_frame
-	var panel:=menu.get_node_or_null("BulletHellBriefing")
-	if panel==null:check(false,"Actual Bullet briefing missing");quit(1);return
-	panel.find_child("LaunchBulletHell",true,false).pressed.emit();await scene_changed
+	# Prior one-sector B02/R32 source is retained as a historical actual
+	# callable proof. The private title now launches full Bullet, tested in R37.
+	var historical:=BJ.from_saved_normal(store,choose(store,Fit.ARMADA)) as BJ
+	if historical==null:check(false,"Historical actual Bullet authority missing");quit(1);return
+	var prior_scene:=historical.first_scene()
+	if prior_scene==null:check(false,"Historical actual Bullet mount missing");quit(1);return
+	change_scene_to_node(prior_scene);await scene_changed
 	scene=current_scene as Sortie;await quiet(scene)
+	var panel:Node
 	var bullet:=scene._expert_journey as BJ
 	check(proof(scene,"r30_bullet_full") and bullet!=null and scene.run.primary_tier==9,"Actual saved Bullet full source")
 	scene._expert_foundation._diagnostic_seed=Seed.derive("%032x"%301,Seed.BULLET)
