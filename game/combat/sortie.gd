@@ -1430,7 +1430,7 @@ func _physics_process(delta: float) -> void:
 		add_child(_terminal)
 		_terminal.set_physics_process(false)
 		_terminal.core_threat_sources = private_core_ui()
-		_terminal.rc2_redesign = not _private_rc2_manifest.is_empty() and _private_rc2_recipe in ["r18_orbital","r19_colony","r20_crimson","r21_hive"]
+		_terminal.rc2_redesign = not _private_rc2_manifest.is_empty() and _private_rc2_recipe in ["r18_orbital","r19_colony","r20_crimson","r21_hive","r22_horizon"]
 		_terminal.capture_rc2_pose()
 		if _core_sfx!=null:
 			_terminal.actual_part_damage.connect(func(_part:int,_destroyed:bool):_core_sfx.play(&"enemy_hit",run.elapsed_time))

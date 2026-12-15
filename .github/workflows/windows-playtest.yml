@@ -1979,6 +1979,16 @@ jobs:
           $log | Write-Output
           if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^R27 Regent actual rows=4 high_min=[0-9.]+ link_witnesses=2 failures=0$')) { throw "R27 Regent physical link or moving contact failed" }
 
+      - name: Verify R28 actual Custodian source and frozen curve with moving chassis on Windows
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'r28-custodian-redesign'
+          $pilot = (Resolve-Path tools/r28_custodian_redesign_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot res://rc/private_core_entry.tscn 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^R28 Custodian actual rows=4 high_min=[0-9.]+ source_witnesses=2 failures=0$')) { throw "R28 Custodian actual source or moving contact failed" }
+
   windows-private-package:
     runs-on: windows-2022
     timeout-minutes: 30

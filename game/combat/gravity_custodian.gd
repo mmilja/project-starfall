@@ -6,6 +6,9 @@ const CYCLE := OPEN_AT + 2.0
 var cycle := 0
 var elapsed := 0.0
 var preview := SortieCurve.new(false)
+const RC2_SHIFT:=86.0
+const RC2_SPEED:=110.0
+var rc2_offset:=0.0
 
 
 func _init() -> void:
@@ -13,7 +16,8 @@ func _init() -> void:
 
 
 func target_center(part: int) -> Vector2:
-	return Vector2(360, 355) if part == 0 else Vector2(460, 285)
+	var center:=Vector2(360,355) if part==0 else Vector2(460,285)
+	return center+Vector2(rc2_offset,0) if rc2_redesign else center
 
 
 func target_radius(part: int) -> float:
@@ -32,10 +36,28 @@ func salvage_ids() -> Dictionary:
 	return {1: &"flux_regulator"}
 
 
+func _rc2_prepare_source()->void:
+	if preview==null:return
+	if hp[1]<=0:
+		preview=null
+		return
+	var actual:=target_center(1)
+	preview.origin=Vector2(720.0-actual.x if preview.mirrored else actual.x,actual.y)
+	preview.emitter_id=&"custodian_regulator"
+	preview.visual_source_owner=preview.emitter_id
+
 func advance_pattern(delta: float) -> void:
+	if rc2_redesign:
+		# The actual regulator remains fixed throughout warning/commit.
+		# A physical destruction can interrupt the pending warning only.
+		if elapsed<LEAD:_rc2_prepare_source()
+		if elapsed>=OPEN_AT:
+			var target:=RC2_SHIFT if cycle%2==0 else -RC2_SHIFT
+			rc2_offset=move_toward(rc2_offset,target,RC2_SPEED*minf(delta,maxf(0.0,CYCLE-elapsed)))
 	var before := elapsed
 	elapsed += delta
 	if before < LEAD and elapsed >= LEAD and preview != null:
+		if rc2_redesign:preview.launched_at=run.elapsed_time
 		curve_launched.emit(preview)
 		preview = null
 	if elapsed >= CYCLE:
@@ -43,17 +65,36 @@ func advance_pattern(delta: float) -> void:
 		cycle += 1
 		if hp[1] > 0:
 			preview = SortieCurve.new(cycle % 2 == 1)
+			if rc2_redesign:_rc2_prepare_source()
 	queue_redraw()
 
 
 func _draw() -> void:
 	if preview != null:
-		if core_threat_sources and hp[1] > 0:
+		if core_threat_sources and hp[1] > 0 and not rc2_redesign:
 			draw_dashed_line(target_center(1), preview.position_at(0), Color.WHITE if threat_visual().get("High contrast", false) else Color("ffe3a0"), 2, 8)
 		preview.draw_warning(self, threat_visual() if core_threat_sources else {})
 	var core := target_center(0)
+	if rc2_redesign:_draw_rc2_chassis()
 	draw_line(core, target_center(1), Color("#716281"), 12)
 	draw_circle(core, 31, Color("#39304b"))
 	draw_circle(core, target_radius(0), Color("#afffeb") if exposed(0) else Color("#786484"))
 	draw_string(ThemeDB.fallback_font, core + Vector2(-40, 48), "Core open" if exposed(0) else "Core sealed")
 	draw_texture_rect(preload("res://art/event_horizon/emitter.svg"), Rect2(target_center(1) - Vector2(32, 24), Vector2(64, 48)), false, Color.WHITE if hp[1] > 0 else Color.DIM_GRAY)
+
+
+func _draw_rc2_chassis()->void:
+	var core:=target_center(0)
+	var relay:=target_center(1)
+	var hull:=PackedVector2Array([core+Vector2(-78,-55),core+Vector2(-36,-104),core+Vector2(28,-98),relay+Vector2(42,-30),relay+Vector2(48,22),core+Vector2(64,43),core+Vector2(0,65),core+Vector2(-72,35)])
+	draw_colored_polygon(hull,Color("302c48"))
+	var edge:=hull.duplicate();edge.append(hull[0]);draw_polyline(edge,Color("9ba6d8"),3,true)
+	for i in 3:
+		var r:=38.0+i*10
+		draw_arc(core,r,-PI*.85,PI*.55,48,Color("74699b") if i!=1 else Color("85b6c4"),4,true)
+	for side in [-1,1]:
+		var at:=core+Vector2(side*65,-35)
+		draw_arc(at,25,0,TAU,32,Color("b8a7e8"),3,true)
+		draw_circle(at,10,Color("505677"))
+	draw_line(core+Vector2(18,-45),relay,Color("9da9e7"),7,true)
+	draw_arc(relay,36,0,TAU,40,Color("e4c690") if hp[1]>0 else Color.DIM_GRAY,3,true)
