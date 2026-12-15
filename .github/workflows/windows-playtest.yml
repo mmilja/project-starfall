@@ -1959,6 +1959,16 @@ jobs:
           $log | Write-Output
           if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^R25 Sentinel actual rows=4 high_min=[0-9.]+ movement_witnesses=2 failures=0$')) { throw "R25 Sentinel gantry or physical rail failed" }
 
+      - name: Verify R26 actual Frigate continuous reveal and moving core on Windows
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'r26-frigate-redesign'
+          $pilot = (Resolve-Path tools/r26_frigate_redesign_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot res://rc/private_core_entry.tscn 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^R26 Frigate actual rows=4 high_min=[0-9.]+ reveal_witnesses=2 failures=0$')) { throw "R26 Frigate actual reveal or moving contact failed" }
+
   windows-private-package:
     runs-on: windows-2022
     timeout-minutes: 30
