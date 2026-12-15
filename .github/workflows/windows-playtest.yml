@@ -986,66 +986,6 @@ jobs:
           $log | Write-Output
           if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^E17r selected-fit matrix primary=18 secondary=16 induction=8 pairs=36 admitted=2112 rejected=1344 failures=0$')) { throw "E17r selected fitting verification failed" }
 
-      - name: Verify C25r actual Orbital Core candidate and measured recovery on Windows
-        shell: pwsh
-        run: |
-          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'c25r-orbital-qualification-profile'
-          $pilot = (Resolve-Path tools/c25r_orbital_qualification_smoke.gd).Path
-          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot 2>&1
-          $code = $LASTEXITCODE
-          $log | Write-Output
-          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^C25r Orbital qualification rows=64 paid_fits=2 failures=0$')) { throw "C25r actual Orbital qualification failed" }
-
-      - name: Verify C26r actual Colony Core candidate and measured recovery on Windows
-        shell: pwsh
-        run: |
-          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'c26r-colony-qualification-profile'
-          $pilot = (Resolve-Path tools/c26r_colony_qualification_smoke.gd).Path
-          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot 2>&1
-          $code = $LASTEXITCODE
-          $log | Write-Output
-          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^C26r Colony qualification rows=44 slow=8 alternate=2 failures=0$')) { throw "C26r actual Colony qualification failed" }
-
-      - name: Verify C27r actual Crimson Core candidate and measured recovery on Windows
-        shell: pwsh
-        run: |
-          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'c27r-crimson-qualification-profile'
-          $pilot = (Resolve-Path tools/c27r_crimson_qualification_smoke.gd).Path
-          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot 2>&1
-          $code = $LASTEXITCODE
-          $log | Write-Output
-          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^C27r Crimson qualification rows=32 failures=0$')) { throw "C27r actual Crimson qualification failed" }
-
-      - name: Verify C28r actual Hive Core candidate and measured recovery on Windows
-        shell: pwsh
-        run: |
-          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'c28r-hive-qualification-profile'
-          $pilot = (Resolve-Path tools/c28r_hive_qualification_smoke.gd).Path
-          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot 2>&1
-          $code = $LASTEXITCODE
-          $log | Write-Output
-          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^C28r Hive qualification rows=40 failures=0$')) { throw "C28r actual Hive qualification failed" }
-
-      - name: Verify C29r actual Horizon Core candidate and measured recovery on Windows
-        shell: pwsh
-        run: |
-          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'c29r-horizon-qualification-profile'
-          $pilot = (Resolve-Path tools/c29r_horizon_qualification_smoke.gd).Path
-          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot 2>&1
-          $code = $LASTEXITCODE
-          $log | Write-Output
-          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^C29r Horizon qualification rows=56 failures=0$')) { throw "C29r actual Horizon qualification failed" }
-
-      - name: Verify C30r actual Armada Core candidate and six-route technical completion on Windows
-        shell: pwsh
-        run: |
-          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'c30r-armada-qualification-profile'
-          $pilot = (Resolve-Path tools/c30r_armada_qualification_smoke.gd).Path
-          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot 2>&1
-          $code = $LASTEXITCODE
-          $log | Write-Output
-          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^C30r Armada qualification rows=56 failures=0$')) { throw "C30r actual Armada qualification failed" }
-
       - name: Verify X01 private Expert foundation control and cap mechanism on Windows
         shell: pwsh
         run: |
@@ -1115,76 +1055,6 @@ jobs:
           $code = $LASTEXITCODE
           $log | Write-Output
           if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^X07 Expert Crossline ranks=5 controls=12 failures=0$')) { throw "X07 Expert Crossline verification failed" }
-
-      - name: Verify X08 actual expanded Expert Orbital stage and dual-flank boss on Windows
-        shell: pwsh
-        run: |
-          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'x08-expert-orbital-stage'
-          $pilot = (Resolve-Path tools/x08_expert_orbital_stage_smoke.gd).Path
-          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot 2>&1
-          $code = $LASTEXITCODE
-          $log | Write-Output
-          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^X08 Expert Orbital stage rows=28 failures=0$')) { throw "X08 Expert Orbital stage verification failed" }
-
-      - name: Verify X09 actual expanded Expert Colony stage and Foundry Overseer on Windows
-        shell: pwsh
-        run: |
-          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'x09-expert-colony-stage'
-          $pilot = (Resolve-Path tools/x09_expert_colony_stage_smoke.gd).Path
-          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot 2>&1
-          $code = $LASTEXITCODE
-          $log | Write-Output
-          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^X09 Expert Colony stage rows=21 failures=0$')) { throw "X09 Expert Colony stage verification failed" }
-
-      - name: Verify X10 actual expanded Expert Crimson stage and Veil Marshal on Windows
-        shell: pwsh
-        run: |
-          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'x10-expert-crimson-stage'
-          $pilot = (Resolve-Path tools/x10_expert_crimson_stage_smoke.gd).Path
-          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot 2>&1
-          $code = $LASTEXITCODE
-          $log | Write-Output
-          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^X10 Expert Crimson stage rows=17 failures=0$')) { throw "X10 Expert Crimson stage verification failed" }
-
-      - name: Verify X11 actual expanded Expert Hive stage and Hive Sovereign on Windows
-        shell: pwsh
-        run: |
-          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'x11-expert-hive-stage'
-          $pilot = (Resolve-Path tools/x11_expert_hive_stage_smoke.gd).Path
-          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot 2>&1
-          $code = $LASTEXITCODE
-          $log | Write-Output
-          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^X11 Expert Hive stage rows=17 failures=0$')) { throw "X11 Expert Hive stage verification failed" }
-
-      - name: Verify X12 actual expanded Expert Horizon stage and Horizon Warden on Windows
-        shell: pwsh
-        run: |
-          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'x12-expert-horizon-stage'
-          $pilot = (Resolve-Path tools/x12_expert_horizon_stage_smoke.gd).Path
-          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot 2>&1
-          $code = $LASTEXITCODE
-          $log | Write-Output
-          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^X12 Expert Horizon stage rows=17 failures=0$')) { throw "X12 Expert Horizon stage verification failed" }
-
-      - name: Verify X13 actual expanded Expert Armada stage and Armada Admiral on Windows
-        shell: pwsh
-        run: |
-          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'x13-expert-armada-stage'
-          $pilot = (Resolve-Path tools/x13_expert_armada_stage_smoke.gd).Path
-          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot 2>&1
-          $code = $LASTEXITCODE
-          $log | Write-Output
-          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^X13 Expert Armada stage rows=17 failures=0$')) { throw "X13 Expert Armada stage verification failed" }
-
-      - name: Verify X14 actual expanded Expert campaign and separate replay on Windows
-        shell: pwsh
-        run: |
-          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'x14-expert-campaign'
-          $pilot = (Resolve-Path tools/x14_expert_campaign_cohesion_smoke.gd).Path
-          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot 2>&1
-          $code = $LASTEXITCODE
-          $log | Write-Output
-          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^X14 expanded Expert campaign stages=6 standalone=1 failures=0$')) { throw "X14 expanded Expert campaign verification failed" }
 
       - name: Verify B01 actual matched-duration Bullet Hell private pressure on Windows
         shell: pwsh
@@ -1296,16 +1166,6 @@ jobs:
           $log | Write-Output
           if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^N01 matched flank experiment rows=100 failures=0$')) { throw "N01 matched Bastion flank evidence failed" }
 
-      - name: Verify N02 measured Dead Colony pacing on Windows
-        shell: pwsh
-        run: |
-          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'n02-pacing-profile'
-          $pilot = (Resolve-Path tools/n02_colony_quiet_smoke.gd).Path
-          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot 2>&1
-          $code = $LASTEXITCODE
-          $log | Write-Output
-          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^N02 measured pacing rows=96 failures=0$')) { throw "N02 measured Colony pacing evidence failed" }
-
       - name: Verify N03 Normal director qualification contract on Windows
         shell: pwsh
         run: |
@@ -1364,6 +1224,242 @@ jobs:
           name: Starfall-GF06-finale-progression-cues
           path: ${{ runner.temp }}/gf06-profile/Godot/app_userdata/Project Starfall/gf06-*.png
           if-no-files-found: error
+
+  windows-normal-core:
+    runs-on: windows-2022
+    timeout-minutes: 30
+    env:
+      GODOT_VERSION: '4.7.2'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+
+      - name: Install matching Godot editor
+        shell: pwsh
+        run: |
+          $version = $env:GODOT_VERSION
+          $release = "https://github.com/godotengine/godot-builds/releases/download/$version-stable"
+          $editorZip = Join-Path $env:RUNNER_TEMP "godot-editor.zip"
+          curl.exe --fail --silent --show-error --location --retry 2 "$release/Godot_v$version-stable_win64.exe.zip" --output $editorZip
+          if ($LASTEXITCODE -ne 0) { throw "Godot editor download failed" }
+          $editorDir = Join-Path $env:RUNNER_TEMP "godot-editor"
+          Expand-Archive -LiteralPath $editorZip -DestinationPath $editorDir
+          $editor = Get-ChildItem -Path $editorDir -Filter '*_console.exe' -File -Recurse | Select-Object -First 1
+          if (-not $editor) { throw "Godot console editor was not found" }
+          "GODOT_EDITOR=$($editor.FullName)" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+
+      - name: Import source project on this runner
+        shell: pwsh
+        run: |
+          $log = & $env:GODOT_EDITOR --headless --path game --editor --import --quit 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:')) { throw "Godot source import failed" }
+
+      - name: Verify C25r actual Orbital Core candidate and measured recovery on Windows
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'c25r-orbital-qualification-profile'
+          $pilot = (Resolve-Path tools/c25r_orbital_qualification_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^C25r Orbital qualification rows=64 paid_fits=2 failures=0$')) { throw "C25r actual Orbital qualification failed" }
+
+      - name: Verify C26r actual Colony Core candidate and measured recovery on Windows
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'c26r-colony-qualification-profile'
+          $pilot = (Resolve-Path tools/c26r_colony_qualification_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^C26r Colony qualification rows=44 slow=8 alternate=2 failures=0$')) { throw "C26r actual Colony qualification failed" }
+
+      - name: Verify C27r actual Crimson Core candidate and measured recovery on Windows
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'c27r-crimson-qualification-profile'
+          $pilot = (Resolve-Path tools/c27r_crimson_qualification_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^C27r Crimson qualification rows=32 failures=0$')) { throw "C27r actual Crimson qualification failed" }
+
+      - name: Verify C28r actual Hive Core candidate and measured recovery on Windows
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'c28r-hive-qualification-profile'
+          $pilot = (Resolve-Path tools/c28r_hive_qualification_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^C28r Hive qualification rows=40 failures=0$')) { throw "C28r actual Hive qualification failed" }
+
+      - name: Verify C29r actual Horizon Core candidate and measured recovery on Windows
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'c29r-horizon-qualification-profile'
+          $pilot = (Resolve-Path tools/c29r_horizon_qualification_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^C29r Horizon qualification rows=56 failures=0$')) { throw "C29r actual Horizon qualification failed" }
+
+      - name: Verify C30r actual Armada Core candidate and six-route technical completion on Windows
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'c30r-armada-qualification-profile'
+          $pilot = (Resolve-Path tools/c30r_armada_qualification_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^C30r Armada qualification rows=56 failures=0$')) { throw "C30r actual Armada qualification failed" }
+
+      - name: Verify N02 measured Dead Colony pacing on Windows
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'n02-pacing-profile'
+          $pilot = (Resolve-Path tools/n02_colony_quiet_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^N02 measured pacing rows=96 failures=0$')) { throw "N02 measured Colony pacing evidence failed" }
+
+  windows-expert-early:
+    runs-on: windows-2022
+    timeout-minutes: 30
+    env:
+      GODOT_VERSION: '4.7.2'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+
+      - name: Install matching Godot editor
+        shell: pwsh
+        run: |
+          $version = $env:GODOT_VERSION
+          $release = "https://github.com/godotengine/godot-builds/releases/download/$version-stable"
+          $editorZip = Join-Path $env:RUNNER_TEMP "godot-editor.zip"
+          curl.exe --fail --silent --show-error --location --retry 2 "$release/Godot_v$version-stable_win64.exe.zip" --output $editorZip
+          if ($LASTEXITCODE -ne 0) { throw "Godot editor download failed" }
+          $editorDir = Join-Path $env:RUNNER_TEMP "godot-editor"
+          Expand-Archive -LiteralPath $editorZip -DestinationPath $editorDir
+          $editor = Get-ChildItem -Path $editorDir -Filter '*_console.exe' -File -Recurse | Select-Object -First 1
+          if (-not $editor) { throw "Godot console editor was not found" }
+          "GODOT_EDITOR=$($editor.FullName)" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+
+      - name: Import source project on this runner
+        shell: pwsh
+        run: |
+          $log = & $env:GODOT_EDITOR --headless --path game --editor --import --quit 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:')) { throw "Godot source import failed" }
+
+      - name: Verify X08 actual expanded Expert Orbital stage and dual-flank boss on Windows
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'x08-expert-orbital-stage'
+          $pilot = (Resolve-Path tools/x08_expert_orbital_stage_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^X08 Expert Orbital stage rows=28 failures=0$')) { throw "X08 Expert Orbital stage verification failed" }
+
+      - name: Verify X09 actual expanded Expert Colony stage and Foundry Overseer on Windows
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'x09-expert-colony-stage'
+          $pilot = (Resolve-Path tools/x09_expert_colony_stage_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^X09 Expert Colony stage rows=21 failures=0$')) { throw "X09 Expert Colony stage verification failed" }
+
+      - name: Verify X10 actual expanded Expert Crimson stage and Veil Marshal on Windows
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'x10-expert-crimson-stage'
+          $pilot = (Resolve-Path tools/x10_expert_crimson_stage_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^X10 Expert Crimson stage rows=17 failures=0$')) { throw "X10 Expert Crimson stage verification failed" }
+
+      - name: Verify X14 actual expanded Expert campaign and separate replay on Windows
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'x14-expert-campaign'
+          $pilot = (Resolve-Path tools/x14_expert_campaign_cohesion_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^X14 expanded Expert campaign stages=6 standalone=1 failures=0$')) { throw "X14 expanded Expert campaign verification failed" }
+
+  windows-expert-late:
+    runs-on: windows-2022
+    timeout-minutes: 30
+    env:
+      GODOT_VERSION: '4.7.2'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+
+      - name: Install matching Godot editor
+        shell: pwsh
+        run: |
+          $version = $env:GODOT_VERSION
+          $release = "https://github.com/godotengine/godot-builds/releases/download/$version-stable"
+          $editorZip = Join-Path $env:RUNNER_TEMP "godot-editor.zip"
+          curl.exe --fail --silent --show-error --location --retry 2 "$release/Godot_v$version-stable_win64.exe.zip" --output $editorZip
+          if ($LASTEXITCODE -ne 0) { throw "Godot editor download failed" }
+          $editorDir = Join-Path $env:RUNNER_TEMP "godot-editor"
+          Expand-Archive -LiteralPath $editorZip -DestinationPath $editorDir
+          $editor = Get-ChildItem -Path $editorDir -Filter '*_console.exe' -File -Recurse | Select-Object -First 1
+          if (-not $editor) { throw "Godot console editor was not found" }
+          "GODOT_EDITOR=$($editor.FullName)" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+
+      - name: Import source project on this runner
+        shell: pwsh
+        run: |
+          $log = & $env:GODOT_EDITOR --headless --path game --editor --import --quit 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:')) { throw "Godot source import failed" }
+
+      - name: Verify X11 actual expanded Expert Hive stage and Hive Sovereign on Windows
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'x11-expert-hive-stage'
+          $pilot = (Resolve-Path tools/x11_expert_hive_stage_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^X11 Expert Hive stage rows=17 failures=0$')) { throw "X11 Expert Hive stage verification failed" }
+
+      - name: Verify X12 actual expanded Expert Horizon stage and Horizon Warden on Windows
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'x12-expert-horizon-stage'
+          $pilot = (Resolve-Path tools/x12_expert_horizon_stage_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^X12 Expert Horizon stage rows=17 failures=0$')) { throw "X12 Expert Horizon stage verification failed" }
+
+      - name: Verify X13 actual expanded Expert Armada stage and Armada Admiral on Windows
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'x13-expert-armada-stage'
+          $pilot = (Resolve-Path tools/x13_expert_armada_stage_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^X13 Expert Armada stage rows=17 failures=0$')) { throw "X13 Expert Armada stage verification failed" }
 
   windows-campaign:
     runs-on: windows-2022
@@ -1843,7 +1939,7 @@ jobs:
   windows-playtest:
     # Keep the existing required check name and fail closed on every job.
     if: ${{ always() }}
-    needs: [windows-package, windows-legacy, windows-core, windows-campaign]
+    needs: [windows-package, windows-legacy, windows-core, windows-normal-core, windows-expert-early, windows-expert-late, windows-campaign]
     runs-on: ubuntu-latest
     steps:
       - name: Require every Windows job to pass
@@ -1852,7 +1948,10 @@ jobs:
           LEGACY: ${{ needs.windows-legacy.result }}
           CORE: ${{ needs.windows-core.result }}
           CAMPAIGN: ${{ needs.windows-campaign.result }}
+          NORMAL_CORE: ${{ needs.windows-normal-core.result }}
+          EXPERT_EARLY: ${{ needs.windows-expert-early.result }}
+          EXPERT_LATE: ${{ needs.windows-expert-late.result }}
         run: |
-          for result in "$PACKAGE" "$LEGACY" "$CORE" "$CAMPAIGN"; do
+          for result in "$PACKAGE" "$LEGACY" "$CORE" "$CAMPAIGN" "$NORMAL_CORE" "$EXPERT_EARLY" "$EXPERT_LATE"; do
             test "$result" = success || exit 1
           done
