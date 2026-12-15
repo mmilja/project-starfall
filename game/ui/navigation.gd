@@ -34,6 +34,9 @@ const CoreCampaign := preload("res://profile/campaign_route_contract.gd")
 const NormalCampaign := preload("res://profile/normal_campaign_session.gd")
 const CoreFit := preload("res://profile/core_fit_contract.gd")
 var _normal_title_store: Node
+const RCConsole := preload("res://rc/console_theme.gd")
+var _private_page := "title"
+var _private_focus := "Campaign"
 var _normal_campaign: NormalCampaign
 var _core_campaign_store: Node
 var _core_campaign_route := ""
@@ -57,12 +60,20 @@ func configure_core_campaign_probe(store: Node, route: String, session: NormalCa
 func configure_normal_campaign_title(store: Node) -> void:
 	if not is_inside_tree() and not selector and not trial_selector and not combat and NormalCampaign.isolated(store):
 		_normal_title_store = store
+		if bool(store.get_meta("starfall_private_rc", false)) and store.has_meta("rc2_return_page"):
+			_private_page = String(store.get_meta("rc2_return_page"))
+			_private_focus = String(store.get_meta("rc2_return_focus", ""))
+			store.remove_meta("rc2_return_page")
+			store.remove_meta("rc2_return_focus")
 
 
-func _normal_title() -> void:
+func _normal_title(focus_settings := false) -> void:
 	_clear()
 	var store := _normal_title_store
 	if bool(store.get_meta("starfall_private_rc", false)):
+		if focus_settings:
+			_private_page = "title"
+			_private_focus = "Settings"
 		_private_rc_title(store)
 		return
 	_heading("Normal campaign · internal qualification")
@@ -100,26 +111,90 @@ func _normal_title() -> void:
 	start.grab_focus()
 
 
+func _is_private_title() -> bool:
+	return _normal_title_store != null and bool(_normal_title_store.get_meta("starfall_private_rc", false))
+
+
+func _private_open(page: String, focus := "") -> void:
+	_private_page = page
+	_private_focus = focus
+	_normal_title()
+
+
+func _private_text(text: String, size: int, color: Color) -> Label:
+	var label := Label.new()
+	label.text = text
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	label.add_theme_font_size_override("font_size", roundi(size * _scale_percent / 100.0))
+	label.add_theme_color_override("font_color", color)
+	options.add_child(label)
+	return label
+
+
+func _private_action(label: String, detail: String, callback: Callable, name_override := "") -> Button:
+	var button := _button(label, callback)
+	button.custom_minimum_size.y = roundi(48 * _scale_percent / 100.0)
+	button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	if not name_override.is_empty(): button.name = name_override
+	if not detail.is_empty(): _private_text(detail, 16, RCConsole.MUTED)
+	return button
+
+
 func _private_rc_title(store: Node) -> void:
-	_heading("Project Starfall · RC2")
-	_display_label(options, "Private Core playtest · Classic · Separate saves · " + String(ProjectSettings.get_setting("application/config/version", "Editor")))
-	var start := _button("Start Normal route qualification", func():
-		var session := NormalCampaign.from_title(store, CoreFit.ROUTE, true, false, true, "", false, {}, true)
-		if session != null: CoreCampaign.open_briefing(get_tree(), store, CoreFit.ROUTE, session))
-	start.text = "Start Normal campaign"
-	for candidate: String in NormalCampaign.CHAIN:
-		var route := candidate
-		var button := _button("Replay " + store.catalog.sectors[route].display_name, func():
-			var session := NormalCampaign.from_title(store, route, false, false, true, "", false, {}, true)
-			if session != null: CoreCampaign.open_briefing(get_tree(), store, route, session))
-		button.disabled = not NormalCampaign.unlocked(store, route)
-	_button("Optional Core practice", func():
-		context.set_meta(&"c25r_practice_return_store", store)
-		_go("res://ui/c14_practice_briefing.tscn"))
-	_button("Settings", _settings)
-	_button("Exit game", func(): get_tree().quit())
+	var first: Button
+	if _private_page == "campaign":
+		_private_text("CAMPAIGN", 32, RCConsole.CYAN)
+		_private_text("Normal · Flight route", 20, RCConsole.TEXT)
+		first = _private_action("Start Normal campaign", "Start at Orbital Defense. Clear sectors in order to unlock the next.", func():
+			var session := NormalCampaign.from_title(store, CoreFit.ROUTE, true, false, true, "", false, {}, true)
+			if session != null:
+				store.set_meta("rc2_return_page", "campaign")
+				store.set_meta("rc2_return_focus", "StartNormalRouteQualification")
+				CoreCampaign.open_briefing(get_tree(), store, CoreFit.ROUTE, session), "StartNormalRouteQualification")
+		_private_text("Sector replay", 22, RCConsole.TEXT)
+		_private_text("Replay unlocked sectors; a standalone run cannot unlock a new sector.", 16, RCConsole.MUTED)
+		var index := 0
+		for candidate: String in NormalCampaign.CHAIN:
+			var route := candidate
+			index += 1
+			var available := NormalCampaign.unlocked(store, route)
+			var cleared: bool = int(store.profile.get(NormalCampaign.PROGRESS_KEY, {}).get("cleared_prefix", 0)) >= index
+			var status := "Cleared · Replay" if cleared else ("Unlocked · Replay" if available else "Locked")
+			var button := _private_action("%02d  %s  ·  %s" % [index, store.catalog.sectors[route].display_name, status], "", func():
+				var session := NormalCampaign.from_title(store, route, false, false, true, "", false, {}, true)
+				if session != null:
+					store.set_meta("rc2_return_page", "campaign")
+					store.set_meta("rc2_return_focus", "Replay" + route.to_pascal_case())
+					CoreCampaign.open_briefing(get_tree(), store, route, session), "Replay" + route.to_pascal_case())
+			button.disabled = not available
+		var mode_records := preload("res://profile/core_mode_records.gd")
+		var qualified: bool = mode_records.live_candidate_completed(store.profile)
+		_private_text("Expert and Bullet Hell", 22, RCConsole.TEXT)
+		_private_text("Available on the authentic Normal campaign results screen." if qualified else "Locked until a full Normal campaign clear.", 16, RCConsole.MUTED)
+		_private_action("Back", "", _private_open.bind("title", "Campaign"), "Back")
+	elif _private_page == "extras":
+		_private_text("EXTRAS", 32, RCConsole.CYAN)
+		first = _private_action("Learn to Fly", "Practise steering, firing, passive shields and tier recovery. No campaign progress changes.", func():
+			context.set_meta(&"c25r_practice_return_store", store)
+			store.set_meta("rc2_return_page", "extras")
+			store.set_meta("rc2_return_focus", "OptionalCorePractice")
+			_go("res://ui/c14_practice_briefing.tscn"), "OptionalCorePractice")
+		_private_action("Back", "", _private_open.bind("title", "Extras"), "Back")
+	else:
+		_private_text("STARFALL", 52, RCConsole.TEXT)
+		_private_text("FLIGHT CONTROL  /  CORE", 19, RCConsole.CYAN)
+		_private_text("Private playtest · Classic · " + String(ProjectSettings.get_setting("application/config/version", "Editor")), 16, RCConsole.MUTED)
+		var space := Control.new()
+		space.custom_minimum_size.y = roundi(28 * _scale_percent / 100.0)
+		options.add_child(space)
+		first = _private_action("Campaign", "Fly the six-sector campaign, unlock routes and fit your ship.", _private_open.bind("campaign"), "Campaign")
+		first.add_theme_stylebox_override("normal", RCConsole.box(Color("1c5260"), RCConsole.CYAN, 2))
+		_private_action("Settings", "Display, controls, accessibility and audio.", _settings, "Settings")
+		_private_action("Extras", "Practise your flight skills away from campaign progress.", _private_open.bind("extras"), "Extras")
+		_private_action("Exit", "", func(): get_tree().quit(), "ExitGame")
 	get_node("/root/Access").require_fresh_confirm()
-	start.grab_focus()
+	var requested := options.get_node_or_null(_private_focus) as Button
+	(requested if requested != null and not requested.disabled else first).grab_focus()
 
 
 func _ready() -> void:
@@ -129,6 +204,7 @@ func _ready() -> void:
 	add_child(panel)
 	panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	panel.color = Color("131d29")
+	if _is_private_title(): RCConsole.backdrop(panel)
 	_menu_center = CenterContainer.new()
 	panel.add_child(_menu_center)
 	_menu_center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -224,14 +300,19 @@ func _go(path: String) -> void:
 
 func _clear() -> void:
 	_scale_percent = get_node("/root/LocalProfile").profile.settings.get("UI scale", 100)
-	var target: Control = _menu_scroll if _scale_percent > 100 else _menu_center
-	_menu_scroll.visible = _scale_percent > 100
-	_menu_center.visible = _scale_percent == 100
+	var private := _is_private_title()
+	var scroll := _scale_percent > 100 or private
+	var target: Control = _menu_scroll if scroll else _menu_center
+	_menu_scroll.visible = scroll
+	_menu_center.visible = not scroll
 	if options.get_parent() != target:
 		options.reparent(target)
-	options.size_flags_horizontal = Control.SIZE_EXPAND_FILL if _scale_percent > 100 else Control.SIZE_SHRINK_CENTER
-	options.custom_minimum_size.x = 0 if _scale_percent > 100 else 420
+	options.size_flags_horizontal = Control.SIZE_EXPAND_FILL if scroll else Control.SIZE_SHRINK_CENTER
+	options.custom_minimum_size.x = 0 if scroll else 420
 	UIScale.apply(options, _scale_percent)
+	if private:
+		RCConsole.apply(options, _scale_percent)
+		options.add_theme_constant_override("separation", 12)
 	capture = ""
 	display_countdown = null
 	display_effective = null
@@ -648,7 +729,7 @@ func _menu(focus_settings := false) -> void:
 	_clear()
 	settings_open = false
 	if _normal_title_store != null:
-		_normal_title()
+		_normal_title(focus_settings)
 		return
 	if internal_practice_briefing:
 		_practice_briefing(focus_settings)
@@ -1070,6 +1151,10 @@ func _input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		_menu(true)
 	elif event.is_action_pressed("drill_pause"):
+		if _is_private_title() and not settings_open and _private_page != "title":
+			get_viewport().set_input_as_handled()
+			_private_open("title", "Campaign" if _private_page == "campaign" else "Extras")
+			return
 		if selector or trial_selector:
 			get_viewport().set_input_as_handled()
 			_go(context.TITLE)
