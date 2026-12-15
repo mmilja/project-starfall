@@ -47,6 +47,45 @@ const NORMAL_PROFILES:={
 	"side_pressure:heavy":{"delta":88,"q":51,"wings":[[140.0,1.2,2.1,4.3]]}
 }
 
+const EXPERT_PROFILES:={
+	"fleet_orders:base,heavy_shape,light_shape":{"delta":170,"q":122,"wings":[[140.0,1.2,2.1,4.3],[220.0,1.2,2.1,4.0]]},
+	"fleet_screen:base,heavy_shape,light_shape":{"delta":176,"q":117,"wings":[[580.0,1.2,2.1,4.3],[220.0,1.2,2.1,4.0]]},
+	"gantry_rail:base,heavy_shape,light_health,light_shape":{"delta":176,"q":86,"wings":[[140.0,0.6,2.1,4.3],[220.0,2.4,2.1,4.0]]},
+	"gantry_rail:base,heavy_shape,light_shape":{"delta":176,"q":86,"wings":[[140.0,0.6,2.1,4.3],[220.0,2.4,2.1,4.0]]},
+	"gantry_rail:fast_path,light":{"delta":176,"q":84,"wings":[[140.0,0.6,2.1,4.3],[220.0,2.4,2.1,4.0]]},
+	"gantry_rail:heavy":{"delta":176,"q":90,"wings":[[140.0,1.2,2.1,4.3],[220.0,3.6,2.1,4.0]]},
+	"hive_assembly:base,heavy_shape,light_shape":{"delta":176,"q":84,"wings":[[140.0,0.6,2.1,4.3],[220.0,3.6,2.1,4.0]]},
+	"hive_assembly:heavy":{"delta":176,"q":84,"wings":[[140.0,0.6,2.1,4.3],[220.0,3.6,2.1,4.0]]},
+	"hive_cross:base,heavy_shape,light_shape":{"delta":176,"q":80,"wings":[[140.0,0.6,2.1,4.3],[220.0,3.6,2.1,4.0]]},
+	"hive_cross:heavy":{"delta":176,"q":80,"wings":[[140.0,0.6,2.1,4.3],[220.0,3.6,2.1,4.0]]},
+	"lens_cross:base,heavy_shape,light_shape":{"delta":170,"q":97,"wings":[[140.0,3.6,2.55,4.0],[220.0,3.6,2.1,4.0]]},
+	"lens_cross:heavy":{"delta":170,"q":100,"wings":[[140.0,3.6,2.55,4.0],[220.0,3.6,2.1,4.0]]},
+	"lens_escort:base,heavy_shape,light_shape":{"delta":132,"q":103,"wings":[[140.0,3.6,2.55,4.0],[220.0,3.6,2.1,4.0]]},
+	"lens_escort:heavy":{"delta":100,"q":109,"wings":[[140.0,3.6,2.55,4.0],[220.0,3.6,2.1,4.0]]},
+	"nebula_cross:base,heavy_shape,light_health,light_shape":{"delta":160,"q":75,"wings":[[140.0,0.6,2.1,4.3],[220.0,1.2,2.1,4.0]]},
+	"nebula_cross:fast_path,light":{"delta":175,"q":69,"wings":[[140.0,0.0,2.1,4.3],[220.0,0.0,2.1,4.0]]},
+	"nebula_cross:heavy":{"delta":111,"q":76,"wings":[[140.0,1.2,2.1,4.3],[220.0,0.0,2.1,4.0]]},
+	"nebula_reentry:base,heavy_shape,light_health,light_shape":{"delta":139,"q":69,"wings":[[140.0,0.6,2.1,4.3],[220.0,0.0,2.1,4.0]]},
+	"nebula_reentry:fast_path,light":{"delta":175,"q":68,"wings":[[140.0,0.0,2.1,4.3],[220.0,0.0,2.1,4.0]]},
+	"patrol_pair:base,heavy_shape,light_health,light_shape":{"delta":176,"q":73,"wings":[[140.0,0.6,2.1,4.3],[220.0,2.4,2.1,4.0]]},
+	"patrol_pair:base,heavy_shape,light_shape":{"delta":176,"q":73,"wings":[[140.0,0.6,2.1,4.3],[220.0,2.4,2.1,4.0]]},
+	"patrol_pair:fast_path,light":{"delta":175,"q":67,"wings":[[140.0,0.0,2.1,4.3],[220.0,0.0,2.1,4.0]]},
+	"patrol_pair:heavy":{"delta":111,"q":75,"wings":[[140.0,1.2,2.1,4.3],[220.0,0.0,2.1,4.0]]},
+	"pincer_dive:base,heavy_shape,light_health,light_shape":{"delta":167,"q":65,"wings":[[140.0,0.6,2.1,4.3],[220.0,3.6,2.1,4.0]]},
+	"pincer_dive:base,heavy_shape,light_shape":{"delta":167,"q":65,"wings":[[140.0,0.6,2.1,4.3],[220.0,3.6,2.1,4.0]]},
+	"pincer_dive:fast_path,light":{"delta":175,"q":63,"wings":[[140.0,0.0,2.1,4.3],[220.0,0.0,2.1,4.0]]},
+	"pincer_dive:heavy":{"delta":168,"q":71,"wings":[[140.0,1.2,2.1,4.3],[220.0,3.6,2.1,4.0]]},
+	"relay_choice:base,heavy_shape,light_shape":{"delta":172,"q":71,"wings":[[140.0,0.6,2.1,4.3],[220.0,3.6,2.1,4.0]]},
+	"relay_tight:base,heavy_shape,light_health,light_shape":{"delta":172,"q":72,"wings":[[140.0,0.6,2.1,4.3],[220.0,3.6,2.1,4.0]]},
+	"relay_tight:base,heavy_shape,light_shape":{"delta":172,"q":72,"wings":[[140.0,0.6,2.1,4.3],[220.0,3.6,2.1,4.0]]},
+	"relay_tight:heavy":{"delta":168,"q":80,"wings":[[140.0,1.2,2.1,4.3],[220.0,1.2,2.1,4.0]]},
+	"side_pressure:base,heavy_shape,light_health,light_shape":{"delta":176,"q":67,"wings":[[140.0,0.6,2.1,4.3],[220.0,2.4,2.1,4.0]]},
+	"side_pressure:base,heavy_shape,light_shape":{"delta":176,"q":67,"wings":[[140.0,0.6,2.1,4.3],[220.0,2.4,2.1,4.0]]},
+	"side_pressure:fast_path,light":{"delta":176,"q":65,"wings":[[140.0,0.6,2.1,4.3],[220.0,2.4,2.1,4.0]]},
+	"side_pressure:heavy":{"delta":176,"q":72,"wings":[[140.0,1.2,2.1,4.3],[220.0,3.6,2.1,4.0]]}
+}
+const EXPERT_ID:=&"rc2_full_expert_bullet_campaign_v1"
+
 static func _bad(reason:String)->Dictionary:return {"ok":false,"reason":reason}
 
 # A short finite wing with a physical visible entrance and one real firing
@@ -100,12 +139,12 @@ static func verify_profile(template:String,variants:Array,wings:Array)->Dictiona
 			delta=mini(delta,result.overlap_delta)
 	return {"ok":true,"total":total,"overlap_delta":delta}
 
-static func compile(route:String,seed:String)->Dictionary:
+static func compile(route:String,seed:String,expert:=false)->Dictionary:
 	if not Dynamic.NormalRecipes.has(route):return _bad("Unknown full Bullet route")
-	var base:=Dynamic.compile(route,seed,Dynamic.NormalRecipes[route])
+	var base:=Dynamic.compile(route,seed,"r30_expert" if expert else Dynamic.NormalRecipes[route])
 	if not Dynamic.verify(base):return _bad("Exact matched Normal source missing")
 	var encounter:=base.encounter.duplicate(false) as CombatEncounter
-	encounter.id=ID
+	encounter.id=EXPERT_ID if expert else ID
 	encounter.enemies=base.encounter.enemies.duplicate()
 	encounter.routes=base.encounter.routes.duplicate()
 	encounter.clear_conditions=base.encounter.clear_conditions.duplicate()
@@ -122,8 +161,9 @@ static func compile(route:String,seed:String)->Dictionary:
 		if route=="final_armada" and metadata.template=="fleet_orders" and String(original.id).get_slice("_",2).to_int()%2==1:continue
 		var variants:Array=base.pools[original.id].prices.keys() if base.pools.has(original.id) else [metadata.variant]
 		var key:=group_key(metadata.template,variants)
-		if not NORMAL_PROFILES.has(key):return _bad("Uncalibrated actual packet pool "+key)
-		var density:Dictionary=NORMAL_PROFILES[key]
+		var source_profiles:Dictionary=EXPERT_PROFILES if expert else NORMAL_PROFILES
+		if not source_profiles.has(key):return _bad("Uncalibrated actual packet pool "+key)
+		var density:Dictionary=source_profiles[key]
 		var wave:=original.duplicate(false) as WaveDefinition
 		wave.spawns=original.spawns.duplicate()
 		encounter.waves[index]=wave
@@ -152,15 +192,15 @@ static func compile(route:String,seed:String)->Dictionary:
 		row.make_read_only();receipts.append(row)
 	if gates.size()!=2 or receipts.back().kind!="terminal" or total<=base.total_q or total>4096 or overlap<=0 or evidence.size()!=profiles.size() or evidence.size()<ceili(float(base.added.size())*.65):return _bad("Incomplete actual density ledger")
 	receipts.make_read_only()
-	var manifest:={"ok":true,"version":VERSION,"mode":"bullet_campaign","route":route,"seed":seed,"base":base,"encounter":encounter,"base_signature":base.source_signature,"source_signature":Signature.signature(encounter),"receipts":receipts,"total_q":total,"gates":gates,"overlap_ticks":overlap,"evidence":evidence}
+	var manifest:={"ok":true,"version":VERSION,"mode":"expert_bullet_campaign" if expert else "bullet_campaign","route":route,"seed":seed,"base":base,"encounter":encounter,"base_signature":base.source_signature,"source_signature":Signature.signature(encounter),"receipts":receipts,"total_q":total,"gates":gates,"overlap_ticks":overlap,"evidence":evidence}
 	manifest.make_read_only()
 	return manifest
 
 static func verify(candidate:Dictionary)->bool:
-	if not candidate.is_read_only() or not candidate.get("ok",false) or candidate.get("version")!=VERSION or candidate.get("mode")!="bullet_campaign" or candidate.get("route") is not String or candidate.get("seed") is not String or candidate.get("base") is not Dictionary or candidate.get("encounter") is not CombatEncounter or candidate.get("receipts") is not Array or not candidate.receipts.is_read_only():return false
+	if not candidate.is_read_only() or not candidate.get("ok",false) or candidate.get("version")!=VERSION or candidate.get("mode") not in ["bullet_campaign","expert_bullet_campaign"] or candidate.get("route") is not String or candidate.get("seed") is not String or candidate.get("base") is not Dictionary or candidate.get("encounter") is not CombatEncounter or candidate.get("receipts") is not Array or not candidate.receipts.is_read_only():return false
 	for row in candidate.receipts:
 		if row is not Dictionary or not row.is_read_only():return false
-	var expected:=compile(candidate.route,candidate.seed)
+	var expected:=compile(candidate.route,candidate.seed,candidate.mode=="expert_bullet_campaign")
 	if not expected.ok or expected.size()!=candidate.size():return false
 	for key in expected:
 		if key not in ["base","encounter"] and expected[key]!=candidate.get(key):return false
