@@ -32,3 +32,7 @@ two scenes × full/reduced effects) remain required; source-only private
 performance is not a packaged public candidate benchmark. Resolve asset
 rights/permissions or replace/exclude and reverify. N06 and public Expert/
 Bullet exposure, release or tag remain held until separately justified.
+
+## Follow-up after owner playtest, 15 December
+
+The owner requested a separate player-experience iteration and an easier private testing build. See [RC2 playtest design](Starfall-RC2-Playtest-Design.md) and [13-card RC2 plan](Starfall-RC2-Playtest-PR-Plan.md). N06 remains held. This does not reinterpret Legacy playtest results as new Core balance evidence or discard the completed hardening checks.
