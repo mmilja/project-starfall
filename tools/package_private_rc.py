@@ -15,6 +15,7 @@ ROOT = Path(__file__).resolve().parents[1]
 VERSION = '4.7.2'
 ENTRY = 'res://rc/private_core_entry.tscn'
 MARKER = 'R01 actual private Core entry Tier3 cap10 shield3 Classic return failures=0'
+PAGE_MARKER = 'R02 console pages and scale/focus 100-175 passed'
 SENTINEL = b'ordinary-profile-do-not-change'
 
 
@@ -54,7 +55,8 @@ def verify_entry(command, profile_root, log, cwd, editor, verify_mode):
     result = run([*command, '--headless', '--log-file', log, *(['--', '--verify-private-rc'] if verify_mode else [])], cwd=cwd, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
     report = log.read_text(encoding='utf-8', errors='replace') if log.exists() else result.stdout
     if verify_mode:
-        assert MARKER in report, report[-4000:]
+        assert MARKER in report and PAGE_MARKER in report, report[-4000:]
+        print(PAGE_MARKER)
         if 'SCRIPT ERROR:' in report:
             raise RuntimeError(report[-4000:])
     assert ordinary.read_bytes() == SENTINEL, 'Ordinary profile changed'

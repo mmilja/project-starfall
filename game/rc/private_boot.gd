@@ -31,7 +31,7 @@ func _start() -> void:
 	Route.open_normal_title(get_tree(), _store)
 	await get_tree().scene_changed
 	var title := get_tree().current_scene
-	if title == null or not title.options.has_node("StartNormalRouteQualification"):
+	if title == null or not title.options.has_node("Campaign"):
 		printerr("Private RC title not available.")
 		get_tree().quit(1)
 		return
@@ -48,13 +48,53 @@ func _verify(title: Node) -> void:
 	if title.options.has_node("StartNormalCampaign") or title.options.has_node("BackToPublicTitle") or not title.options.has_node("Settings"):
 		_fail("Incorrect private title entries")
 		return
+	var live := get_node("/root/LocalProfile")
+	var initial: Dictionary = live.profile.settings.duplicate(true)
+	for scale in [100, 125, 150, 175]:
+		live.profile.settings["UI scale"] = scale
+		title._private_open("title", "Campaign")
+		await get_tree().process_frame
+		if not title.options.get_node("Campaign").has_focus() or not title._menu_scroll.follow_focus:
+			_fail("Private title focus/scroll failed")
+			return
+		title.options.get_node("Extras").pressed.emit()
+		await get_tree().process_frame
+		if not title.options.has_node("OptionalCorePractice"):
+			_fail("Extras routes missing")
+			return
+		title.options.get_node("Back").pressed.emit()
+		await get_tree().process_frame
+		if not title.options.get_node("Extras").has_focus():
+			_fail("Extras Back focus failed")
+			return
+		title.options.get_node("Campaign").pressed.emit()
+		await get_tree().process_frame
+		if not title.options.get_node("StartNormalRouteQualification").has_focus() or title.options.get_node("ReplayDeadColony").disabled != (not Session.unlocked(_store, Session.CHAIN[1])):
+			_fail("Campaign focus or unlock mismatch")
+			return
+		title.options.get_node("Back").pressed.emit()
+		await get_tree().process_frame
+		if not title.options.get_node("Campaign").has_focus():
+			_fail("Campaign Back focus failed")
+			return
+	live.profile.settings = initial
+	title._private_open("title", "Settings")
 	title.options.get_node("Settings").pressed.emit()
 	title._settings("Controls")
 	if title.options.find_child("BindingActiveShield", true, false) != null or not InputMap.action_get_events(&"secondary_fire").any(func(event): return event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_RIGHT):
 		_fail("Incorrect private controls")
 		return
-	title._menu()
+	title._menu(true)
 	await get_tree().process_frame
+	if not title.options.get_node("Settings").has_focus():
+		_fail("Settings Back focus failed")
+		return
+	title.options.get_node("Campaign").pressed.emit()
+	await get_tree().process_frame
+	if title.options.get_node("ReplayDeadColony").disabled != (not Session.unlocked(_store, Session.CHAIN[1])):
+		_fail("Campaign replay availability mismatch")
+		return
+	print("R02 console pages and scale/focus 100-175 passed")
 	title.options.get_node("StartNormalRouteQualification").pressed.emit()
 	await get_tree().scene_changed
 	var brief := get_tree().current_scene
@@ -72,8 +112,13 @@ func _verify(title: Node) -> void:
 		return
 	await get_tree().scene_changed
 	var returned := get_tree().current_scene
-	if returned == null or not returned.options.has_node("StartNormalRouteQualification"):
-		_fail("Did not return to private title")
+	if returned == null or not returned.options.has_node("StartNormalRouteQualification") or not returned.options.get_node("StartNormalRouteQualification").has_focus():
+		_fail("Did not return to private Campaign page and opener")
+		return
+	returned.options.get_node("Back").pressed.emit()
+	await get_tree().process_frame
+	if not returned.options.get_node("Campaign").has_focus():
+		_fail("Campaign title return failed")
 		return
 	print("R01 actual private Core entry Tier3 cap10 shield3 Classic return failures=0")
 	returned.queue_free()
