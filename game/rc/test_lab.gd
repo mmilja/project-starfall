@@ -24,7 +24,7 @@ static func fresh() -> Node:
 static func mount(store: Node, mode: String, route: String, rank: int, draft: Dictionary, boss_only := false, candidate_recipe := "") -> Node:
 	if not candidate_recipe.is_empty():
 		if boss_only:return null
-		if mode=="Expert" and candidate_recipe!="r30_expert":return null
+		if mode=="Expert" and candidate_recipe not in ["r30_expert","r38_expert"]:return null
 		if mode=="Bullet Hell" and not candidate_recipe.begins_with("r30_bullet"):return null
 		if mode=="Normal" and candidate_recipe.begins_with("r30_"):return null
 	if not Scope.lab_store(store) or mode not in MODES or route not in Normal.CHAIN or (mode == "Bullet Hell" and route != Fit.ARMADA) or rank < 1 or rank > (15 if mode == "Expert" else 10): return null
@@ -71,7 +71,7 @@ static func mount_current(store:Node,mode:String,route:String,rank:int,draft:Dic
 	if mode not in DISPLAY_MODES:return null
 	var expert:=mode in ["Expert","Expert Bullet Hell"]
 	var dense:=mode in ["Bullet Hell","Expert Bullet Hell"]
-	var recipe:String="" if boss_only else ("r30_expert" if expert else preload("res://combat/pressure/rc2_dynamic_library.gd").NormalRecipes.get(route,""))
+	var recipe:String="" if boss_only else ("r38_expert" if expert else preload("res://combat/pressure/rc2_dynamic_library.gd").NormalRecipes.get(route,""))
 	var scene:=mount(store,"Expert" if expert else "Normal",route,rank,draft,boss_only,recipe)
 	if scene==null:return null
 	scene._full_bullet_lab=dense and not boss_only

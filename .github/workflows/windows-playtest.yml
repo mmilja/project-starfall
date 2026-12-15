@@ -2219,7 +2219,6 @@ jobs:
           if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^R37 actual four mode menu starts=2 replay=2 failures=0$')) { throw "R37 actual private four-mode menu failed" }
 
 
-
   windows-bullet-normal:
     runs-on: windows-2022
     timeout-minutes: 45
@@ -2306,10 +2305,97 @@ jobs:
           if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^R35 full Expert Bullet actual pairs=12 min=[0-9.]+ max_delta=[0-9.]+ entry=6 pressure_hits=[0-9]+ failures=0$')) { throw "R35 full matched Expert Bullet source failed" }
 
 
+  windows-paced-expert:
+    runs-on: windows-2022
+    timeout-minutes: 45
+    env:
+      GODOT_VERSION: '4.7.2'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+
+      - name: Install matching Godot editor
+        shell: pwsh
+        run: |
+          $version = $env:GODOT_VERSION
+          $release = "https://github.com/godotengine/godot-builds/releases/download/$version-stable"
+          $editorZip = Join-Path $env:RUNNER_TEMP "godot-editor.zip"
+          curl.exe --fail --silent --show-error --location --retry 2 "$release/Godot_v$version-stable_win64.exe.zip" --output $editorZip
+          if ($LASTEXITCODE -ne 0) { throw "Godot editor download failed" }
+          $editorDir = Join-Path $env:RUNNER_TEMP "godot-editor"
+          Expand-Archive -LiteralPath $editorZip -DestinationPath $editorDir
+          $editor = Get-ChildItem -Path $editorDir -Filter '*_console.exe' -File -Recurse | Select-Object -First 1
+          if (-not $editor) { throw "Godot console editor was not found" }
+          "GODOT_EDITOR=$($editor.FullName)" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+
+      - name: Import source project on this runner
+        shell: pwsh
+        run: |
+          $log = & $env:GODOT_EDITOR --headless --path game --editor --import --quit 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:')) { throw "Godot source import failed" }
+
+      - name: Verify R38 paced Expert and Expert Bullet actual matched duration on Windows
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'r38-paced-expert'
+          $pilot = (Resolve-Path tools/r38_expert_pacing_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot res://rc/private_core_entry.tscn 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^R38 paced full Expert Bullet actual pairs=12 min=[0-9.]+ max_delta=[0-9.]+ entry=6 pressure_hits=[0-9]+ failures=0$')) { throw "R38 paced actual matched Expert Bullet failed" }
+
+
+  windows-full-campaign:
+    runs-on: windows-2022
+    timeout-minutes: 45
+    env:
+      GODOT_VERSION: '4.7.2'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+
+      - name: Install matching Godot editor
+        shell: pwsh
+        run: |
+          $version = $env:GODOT_VERSION
+          $release = "https://github.com/godotengine/godot-builds/releases/download/$version-stable"
+          $editorZip = Join-Path $env:RUNNER_TEMP "godot-editor.zip"
+          curl.exe --fail --silent --show-error --location --retry 2 "$release/Godot_v$version-stable_win64.exe.zip" --output $editorZip
+          if ($LASTEXITCODE -ne 0) { throw "Godot editor download failed" }
+          $editorDir = Join-Path $env:RUNNER_TEMP "godot-editor"
+          Expand-Archive -LiteralPath $editorZip -DestinationPath $editorDir
+          $editor = Get-ChildItem -Path $editorDir -Filter '*_console.exe' -File -Recurse | Select-Object -First 1
+          if (-not $editor) { throw "Godot console editor was not found" }
+          "GODOT_EDITOR=$($editor.FullName)" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+
+      - name: Import source project on this runner
+        shell: pwsh
+        run: |
+          $log = & $env:GODOT_EDITOR --headless --path game --editor --import --quit 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:')) { throw "Godot source import failed" }
+
+      - name: Verify R38 actual four complete private campaign modes on Windows
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'r38-final-four-modes'
+          $pilot = (Resolve-Path tools/r38_integrated_four_modes_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot res://rc/private_core_entry.tscn 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^R38 actual four mode clears=24 max_delta=[0-9.]+ worst_quiet=[0-9.]+ failures=0$')) { throw "R38 complete four campaign modes failed" }
+
+
+
   windows-playtest:
     # Keep the existing required check name and fail closed on every job.
     if: ${{ always() }}
-    needs: [windows-package, windows-legacy, windows-core, windows-normal-core, windows-expert-early, windows-expert-late, windows-campaign, windows-private-package, windows-expert-profiles, windows-rc2-integration, windows-bullet-normal, windows-bullet-expert]
+    needs: [windows-package, windows-legacy, windows-core, windows-normal-core, windows-expert-early, windows-expert-late, windows-campaign, windows-private-package, windows-expert-profiles, windows-rc2-integration, windows-bullet-normal, windows-bullet-expert, windows-paced-expert, windows-full-campaign]
     runs-on: ubuntu-latest
     steps:
       - name: Require every Windows job to pass
@@ -2326,7 +2412,9 @@ jobs:
           RC2_INTEGRATION: ${{ needs.windows-rc2-integration.result }}
           BULLET_NORMAL: ${{ needs.windows-bullet-normal.result }}
           BULLET_EXPERT: ${{ needs.windows-bullet-expert.result }}
+          PACED_EXPERT: ${{ needs.windows-paced-expert.result }}
+          FULL_CAMPAIGN: ${{ needs.windows-full-campaign.result }}
         run: |
-          for result in "$PACKAGE" "$LEGACY" "$CORE" "$CAMPAIGN" "$NORMAL_CORE" "$EXPERT_EARLY" "$EXPERT_LATE" "$PRIVATE_PACKAGE" "$EXPERT_PROFILES" "$RC2_INTEGRATION" "$BULLET_NORMAL" "$BULLET_EXPERT"; do
+          for result in "$PACKAGE" "$LEGACY" "$CORE" "$CAMPAIGN" "$NORMAL_CORE" "$EXPERT_EARLY" "$EXPERT_LATE" "$PRIVATE_PACKAGE" "$EXPERT_PROFILES" "$RC2_INTEGRATION" "$BULLET_NORMAL" "$BULLET_EXPERT" "$PACED_EXPERT" "$FULL_CAMPAIGN"; do
             test "$result" = success || exit 1
           done

@@ -37,7 +37,7 @@ func stage_source()->CombatEncounter:
 	return Expanded.STAGES[_index].new().stage_source() if stage_cap()==15 else (Dynamic.Colony.Binding.COLONY if _index==1 else NormalSources[_index].Source)
 func stage_terminal_path()->String:
 	return Expanded.STAGES[_index].new().stage_terminal_path() if stage_cap()==15 else stage_source().waves.back().terminal_encounter.resource_path
-func rc2_recipe()->String:return "r30_expert" if stage_cap()==15 else Dynamic.NormalRecipes[stage_route()]
+func rc2_recipe()->String:return ("r38_expert" if bool(_store.get_meta("starfall_rc2_paced_expert",false)) else "r30_expert") if stage_cap()==15 else Dynamic.NormalRecipes[stage_route()]
 func stage_compile(seed:String)->Dictionary:return Dynamic.base_for(stage_route(),seed,rc2_recipe())
 func stage_verify(manifest:Dictionary)->bool:return Dynamic.base_valid(stage_route(),manifest,rc2_recipe())
 func is_rc2_candidate()->bool:return Scope.integrated_store(_store) and _origin.get("mode")==_mode
@@ -58,7 +58,7 @@ func authorizes_rc2(candidate:Dictionary,scene:Node)->bool:
 	return _bound(scene) and candidate.get("route")==stage_route() and candidate.get("recipe")==rc2_recipe() and candidate.get("seed")=="%016x"%_attempt.seed.enemy
 
 func authorizes_bullet_campaign(candidate:Dictionary,scene:Node)->bool:
-	return _bound(scene) and candidate.get("mode")==_mode and candidate.get("route")==stage_route() and candidate.get("seed")=="%016x"%_attempt.seed.enemy and candidate.get("base",{}).get("receipts")==scene.private_rc2_manifest().get("receipts")
+	return _bound(scene) and candidate.get("mode")==_mode and candidate.get("version")== (2 if rc2_recipe()=="r38_expert" else Density.VERSION) and candidate.get("route")==stage_route() and candidate.get("seed")=="%016x"%_attempt.seed.enemy and candidate.get("base",{}).get("receipts")==scene.private_rc2_manifest().get("receipts")
 
 func authorizes_colony_base(candidate:Dictionary,scene:Node)->bool:
 	return _bound(scene) and _index==1 and stage_cap()==10 and candidate.get("qualification_seed")=="%016x"%_attempt.seed.enemy and stage_verify(candidate)
@@ -116,5 +116,7 @@ func diagnostic_completed(scene:Node,terminal:Terminal,context:Dictionary)->bool
 		proof=terminal.proof()
 		if not Expanded.STAGES[_index].new().stage_boss_proof(proof):return false
 	if _snapshot.is_empty():
-		_snapshot=Expanded.deep_freeze({"version":VERSION,"origin":_origin,"seed":_attempt.seed,"entry":_entry.recovery,"fit":_entry.fitting,"core":outcome,"boss":proof,"resolved_q":scene._waves.budget.resolved_q})
+		var row:Dictionary={"version":VERSION,"origin":_origin,"seed":_attempt.seed,"entry":_entry.recovery,"fit":_entry.fitting,"core":outcome,"boss":proof,"resolved_q":scene._waves.budget.resolved_q}
+		if rc2_recipe()=="r38_expert":row.source_profile="r38_expert_bullet"
+		_snapshot=Expanded.deep_freeze(row)
 	return true
