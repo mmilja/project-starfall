@@ -13,7 +13,7 @@ func seeded_shapes(route:String)->Dictionary:
 		Fit.HORIZON:return horizon_roots()
 		_:return armada_roots()
 
-func play_row(scene:Sortie,mouse:bool,rank:int,style:String,ceiling_ticks:=MAX_TICKS,stop_on_physical:=false,stop_on_fleet:=false)->Dictionary:
+func play_row(scene:Sortie,mouse:bool,rank:int,style:String,ceiling_ticks:=MAX_TICKS,stop_on_physical:=false,stop_on_fleet:=false,stop_on_terminal:=false)->Dictionary:
 	var waves:=scene._waves
 	var ship:=scene._ship
 	var action:=scene.control_action(&"primary_fire")
@@ -49,6 +49,7 @@ func play_row(scene:Sortie,mouse:bool,rank:int,style:String,ceiling_ticks:=MAX_T
 		if not scene.run.is_alive() or (scene._terminal!=null and scene._terminal.outcome!=Terminal.Outcome.FIGHTING):break
 		if stop_on_physical and scene.encounter.waves[waves.wave_index].curves.any(func(c):return c.physical_origin):break
 		if stop_on_fleet and not waves.pending_pairs.is_empty():break
+		if stop_on_terminal and scene._terminal!=null:break
 		if not gates.has(str(waves.wave_index)):gates[str(waves.wave_index)]=snappedf(scene.run.elapsed_time,.001)
 		var target:=360.0
 		var fire:=true
