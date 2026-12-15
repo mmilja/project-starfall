@@ -9,3 +9,6 @@ extends Resource
 @export var additional_mirrors: Array[bool] = []
 @export var mirrored := false
 @export var emitter: StringName
+
+## New explicit physical origin; historical static curves retain false.
+@export var physical_origin := false

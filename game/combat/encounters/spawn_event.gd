@@ -38,3 +38,6 @@ extends Resource
 @export var plate_phase_seconds := 0.0
 ## The courier reaches its signal point on its route at attack_at_seconds.
 @export var reinforcement_ids: Array[StringName] = []
+
+## Temporary actual field shield for a visible finite curve-emitter source.
+@export var field_shield_seconds := 0.0

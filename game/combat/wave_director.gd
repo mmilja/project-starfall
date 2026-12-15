@@ -540,12 +540,23 @@ func _step_curves() -> void:
 		if enabled and warning_curve == null:
 			warning_curve = GravityCurve.new(event.mirrored)
 			warning_curve.visual_source_owner = event.emitter
+			if event.physical_origin:
+				var owner:=_member(event.emitter,_time)
+				if owner!=null:
+					warning_curve.origin=owner.position
+					if event.mirrored:warning_curve.origin.x=GravityCurve.FIELD_WIDTH-warning_curve.origin.x
+					warning_curve.emitter_id=event.emitter
 		if not enabled:
 			warning_curve = null
 		if not _due(_wave_started_at + event.warning_at + event.lead):
 			return
 		if warning_curve != null:
-			curve_launched.emit(warning_curve)
+			if event.physical_origin:
+				var owner:=_member(event.emitter,_time)
+				if owner==null or owner.position.distance_to(warning_curve.position_at(0))>0.001:
+					warning_curve=null
+				else:warning_curve.launched_at=_wave_started_at+event.warning_at+event.lead
+			if warning_curve!=null:curve_launched.emit(warning_curve)
 		warning_curve = null
 		_next_curve += 1
 
@@ -614,8 +625,11 @@ func remove_defused_mine(mine: Mine) -> void:
 		objective_fact.emit(_encounter.waves[wave_index].id, mine.spawn.id, &"mine_defused", -1, 0, &"")
 
 
+func field_shield_active(enemy:LiveEnemy)->bool:
+	return enemy.spawn.field_shield_seconds>0.0 and _time<enemy.started_at+enemy.spawn.field_shield_seconds
+
 func can_damage(enemy: LiveEnemy) -> bool:
-	return enemy.visibility >= 1.0 and protecting_relay(enemy) == null and (enemy.definition.behavior != Enemy.Behavior.BASTION or core_is_open(enemy))
+	return not field_shield_active(enemy) and enemy.visibility >= 1.0 and protecting_relay(enemy) == null and (enemy.definition.behavior != Enemy.Behavior.BASTION or core_is_open(enemy))
 
 
 func damage(enemy: LiveEnemy, amount: int) -> void:

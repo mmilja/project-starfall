@@ -19,8 +19,8 @@ const Field:=preload("res://combat/combat_field.gd")
 const Enemy:=preload("res://combat/encounters/enemy_definition.gd")
 const Threat:=preload("res://combat/enemy_threats.gd")
 const VARIANTS:=["base","light_shape","light_health","fast_path","light","heavy_shape","heavy_health","slow_path","heavy"]
-const TEMPLATES:=["patrol_pair","pincer_dive","relay_choice","relay_tight","side_pressure","gantry_rail","nebula_reentry","nebula_cross","hive_assembly","hive_cross"]
-const ROLES:=[&"rook",&"needle",&"relay",&"wraith",&"signal",&"escort"]
+const TEMPLATES:=["patrol_pair","pincer_dive","relay_choice","relay_tight","side_pressure","gantry_rail","nebula_reentry","nebula_cross","hive_assembly","hive_cross","lens_escort","lens_cross"]
+const ROLES:=[&"rook",&"needle",&"relay",&"wraith",&"signal",&"escort",&"lens"]
 const MOTION_SPEED:=400.0
 
 static func _bad(reason:String)->Dictionary:return {"ok":false,"reason":reason}
@@ -58,7 +58,7 @@ static func _actor(enc:CombatEncounter,wave:WaveDefinition,prefix:String,role:St
 	var spec:=variant_spec(variant)
 	if spec.is_empty() or role not in ROLES:return null
 	var original:EnemyDefinition
-	for definition in (Hive.Source.enemies if role in [&"signal",&"escort"] else Orbital.Source.enemies):
+	for definition in (Hive.Source.enemies if role in [&"signal",&"escort"] else (Horizon.Source.enemies if role==&"lens" else Orbital.Source.enemies)):
 		if definition.id==role:original=definition;break
 	if original==null:return null
 	var def:=original.duplicate(false) as EnemyDefinition
@@ -112,6 +112,19 @@ static func _hive_group(enc:CombatEncounter,wave:WaveDefinition,id:String,varian
 	if cross:_wraith_cross(enc,wave,id+"_sweep",3.9,right)
 	else:_rook(enc,wave,id+"_relief","base",4.4,right,true)
 
+static func _lens_pair(enc:CombatEncounter,wave:WaveDefinition,id:String,variant:String,right:bool,cross:bool)->void:
+	var points:=PackedVector2Array([Vector2(216,220),Vector2(216,220),Vector2(216,220),Vector2(260,345),Vector2(-55,245)])
+	for i in [0,1]:
+		var mirror:=right if i==0 else not right
+		var at:=2.0*float(i)
+		var actor:=_actor(enc,wave,id+"_lens"+str(i),&"lens",variant if i==0 else "base",points,6.4,at,0,mirror)
+		actor.field_shield_seconds=1.35
+		var event:=preload("res://combat/encounters/curve_event.gd").new();event.emitter=actor.id;event.physical_origin=true
+		event.warning_at=.8 if i==0 else 3.0;event.lead=1.25;event.mirrored=mirror
+		wave.curves.append(event)
+	if cross:_wraith_cross(enc,wave,id+"_sweep",4.1,right)
+	else:_rook(enc,wave,id+"_relief",variant,3.8,right,true)
+
 ## New templates own only finite named, no-reward entrants. No copied
 ## carrier, no free budget, no minimum_survival_seconds, no hidden actor.
 static func add_packet(enc:CombatEncounter,id:String,template:String,variant:String,right:bool)->WaveDefinition:
@@ -119,6 +132,9 @@ static func add_packet(enc:CombatEncounter,id:String,template:String,variant:Str
 	if enc.waves.any(func(w):return w.id==id):return null
 	var wave:=WaveDefinition.new();wave.id=StringName(id)
 	var clear:=WaveClear.new();clear.id=StringName(id+"_clear");enc.clear_conditions.append(clear);wave.clear_id=clear.id
+	if template in ["lens_escort","lens_cross"]:
+		_lens_pair(enc,wave,id,variant,right,template=="lens_cross")
+		return wave
 	if template in ["hive_assembly","hive_cross"]:
 		_hive_group(enc,wave,id,variant,right,template=="hive_cross")
 		return wave
@@ -217,11 +233,32 @@ static func legality(wave:WaveDefinition,catalog:Catalog)->Dictionary:
 				hazards.append(sweep)
 				safe_x=610.0 if route.points[0].x<360 else 110.0
 			Enemy.Behavior.TARGET:
-				if not wave.groups.any(func(g):return g.coordinator==spawn.id or spawn.id in g.escorts):return _bad("Passive unpriced free target")
+				if not wave.groups.any(func(g):return g.coordinator==spawn.id or spawn.id in g.escorts) and not wave.curves.any(func(ev):return ev.physical_origin and ev.emitter==spawn.id):return _bad("Passive unpriced free target")
 			Enemy.Behavior.RELAY:
 				group_count+=1
 				if spawn.protected_spawn_ids.size()!=1:return _bad("Missing priced group target")
 			_:return _bad("No verified role envelope")
+	for index in wave.curves.size():
+		var event:=wave.curves[index]
+		if not event.physical_origin:return _bad("Unowned dynamic curve")
+		var owner:SpawnEvent
+		for spawn in wave.spawns:
+			if spawn.id==event.emitter:owner=spawn;break
+		if owner==null:return _bad("Missing real curve source")
+		var route:FlightRoute=catalog.routes[owner.route_id]
+		var at:=route.position_at(event.warning_at-owner.at_seconds)
+		var curve:=preload("res://combat/encounters/gravity_curve.gd").new(event.mirrored)
+		curve.origin=Vector2(720.0-at.x if event.mirrored else at.x,at.y)
+		var f:=roundi((event.warning_at+event.lead)*60);var c:=roundi(event.warning_at*60)
+		var start:=99999;var finish:=-1;var band:=Vector2(INF,-INF)
+		for tick in range(1,91):
+			var a:=curve.position_at(float(tick-1)/60);var b:=curve.position_at(float(tick)/60)
+			if minf(a.y,b.y)>881 or maxf(a.y,b.y)<847:continue
+			start=mini(start,f+tick-1);finish=maxi(finish,f+tick)
+			band.x=minf(band.x,minf(a.x,b.x)-5);band.y=maxf(band.y,maxf(a.x,b.x)+5)
+		if finish<0:return _bad("Missing actual curve contact geometry")
+		hazards.append({"id":StringName("curve:%d"%index),"kind":&"curve","span":Vector2i(start,finish),"band":band,"cue":c,"independent":true,"closure":false})
+		meaningful.append(Vector2i(c,f+90));duration=maxi(duration,f+90)
 	for group in wave.groups:
 		var members:={}
 		for spawn in wave.spawns:members[spawn.id]=spawn
@@ -277,6 +314,13 @@ static func new_price(wave:WaveDefinition,catalog:Catalog)->Dictionary:
 				if actor.id!=mark.spawn_id:continue
 				var route:FlightRoute=catalog.routes[actor.route_id]
 				row.spans=[Reference.seconds(actor.at_seconds,actor.at_seconds+route.travel_seconds+mark.reveal_start)]
+	# Time-limited self-shield premium derived from the existing protective
+	# Relay role weight, proportional to its actual finite shield fraction.
+	for actor in wave.spawns:
+		if actor.field_shield_seconds<=0:continue
+		var route:FlightRoute=catalog.routes[actor.route_id]
+		for row in facts.rows:
+			if row.id==actor.id:row.q+=ceili(float(Reference.QUARTERS[Enemy.Behavior.RELAY])*actor.field_shield_seconds/route.travel_seconds)
 	# TARGET role itself owns no contact channel. A real linked escort fires
 	# one bolt versus a Rook's pair; reserve ceil(3q/2) for that actual
 	# firing role on its existing actor row, without a duplicate channel.
@@ -366,6 +410,23 @@ static func recipe_for(route:String,recipe:String)->Array[Dictionary]:
 				else:item.variants=standard
 				result.append(item)
 		return result
+	if route=="event_horizon" and recipe=="r22_horizon":
+		var standard:=["base","light_shape","heavy_shape"]
+		var patterns:=[
+			["lens_escort","lens_cross","pincer_dive","lens_escort","side_pressure"],
+			["lens_cross","lens_escort","gantry_rail","lens_cross","lens_escort"],
+			["lens_escort","lens_cross","pincer_dive","lens_escort","lens_cross"],
+			["lens_cross","lens_escort","gantry_rail","lens_cross","lens_escort"],
+			["lens_escort","lens_cross","side_pressure","lens_escort","lens_cross"]
+		]
+		var result:Array[Dictionary]=[]
+		for i in patterns.size():
+			for j in patterns[i].size():
+				var item:={"before":i+1,"id":"r22_%d_%d"%[i+1,j+1],"template":patterns[i][j]}
+				if i>=3 and j==4:item.variant="heavy"
+				else:item.variants=standard
+				result.append(item)
+		return result
 	return []
 
 ## Each randomized slot's alternatives have the same proven source debit.
@@ -404,7 +465,7 @@ static func compile(route:String,seed:String,recipe:String)->Dictionary:
 	for i in base.encounter.waves.size():
 		var arrivals:=specs.filter(func(spec):return int(spec.before)==i)
 		# Independent deterministic order within the same source boundary.
-		if recipe in ["r18_orbital","r19_colony"] or recipe.begins_with("r20_crimson") or recipe=="r21_hive":
+		if recipe in ["r18_orbital","r19_colony"] or recipe.begins_with("r20_crimson") or recipe in ["r21_hive","r22_horizon"]:
 			arrivals.sort_custom(func(a,b):return ("starfall:rc2:order:"+seed+":"+String(a.id)).sha256_text()<("starfall:rc2:order:"+seed+":"+String(b.id)).sha256_text())
 		for spec in arrivals:
 			var right:=("starfall:rc2:packet:v1:"+seed+":"+String(spec.id)).sha256_text().left(1).hex_to_int()%2==1
