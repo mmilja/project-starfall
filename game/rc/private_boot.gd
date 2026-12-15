@@ -278,6 +278,72 @@ func _verify(title: Node) -> void:
 		_fail("Campaign title return failed")
 		return
 	print("R01 actual private Core entry Tier3 cap10 shield3 Classic return failures=0")
+	var practice_before: Dictionary = _store.profile.duplicate(true)
+	returned.options.get_node("Extras").pressed.emit()
+	await get_tree().process_frame
+	returned.options.get_node("OptionalCorePractice").pressed.emit()
+	await get_tree().scene_changed
+	var practice_brief := get_tree().current_scene
+	practice_brief.options.get_node("LearnRulesInPractice").pressed.emit()
+	await get_tree().scene_changed
+	var practice := get_tree().current_scene
+	await get_tree().process_frame
+	var coach := practice.get_node("PracticeCoach")
+	practice.set_physics_process(false)
+	practice._ship.set_physics_process(false)
+	var straight_y: float = practice._ship.position.y
+	var center_x: float = practice._ship.position.x
+	Input.action_press(&"steer_left")
+	for i in 30:
+		practice._ship._physics_process(1.0/60.0)
+		practice._physics_process(1.0/60.0)
+	Input.action_release(&"steer_left")
+	var flank_x: float = practice._ship.position.x
+	for i in 4: practice._ship._physics_process(1.0/60.0)
+	if flank_x >= center_x - 100 or practice._ship.position.x != flank_x or practice._ship.position.y != straight_y or not coach.proof.has(&"moved"):
+		_fail("Practice keyboard movement not flat or release drift")
+		return
+	var motion := InputEventMouseMotion.new()
+	motion.position = get_tree().root.get_final_transform() * Vector2(360,500)
+	motion.relative = Vector2.RIGHT
+	motion.screen_relative = Vector2.RIGHT
+	get_tree().root.push_input(motion)
+	for i in 50:
+		practice._ship._physics_process(1.0/60.0)
+		practice._physics_process(1.0/60.0)
+	if absf(practice._ship.position.x-360)>2 or practice._ship.position.y != straight_y:
+		_fail("Practice mouse movement not flat")
+		return
+	# Advance optional lessons to the actual shield collection; no fake tier or shield state.
+	coach.skip_lesson();coach.skip_lesson()
+	for i in 60: practice._physics_process(1.0/60.0)
+	var Coach := preload("res://combat/core_practice_coach.gd")
+	if coach.lesson != Coach.Lesson.ABSORB or practice.run.passive_shields != 1:
+		_fail("Actual practice shield not collected")
+		return
+	coach._action.pressed.emit()
+	if not coach._emitter.active or not coach._emitter.charging or not practice._bolts.is_empty():
+		_fail("Training emitter did not visibly announce before launch")
+		return
+	var emission: Vector2 = coach._shot_origin
+	var witnessed := false
+	for i in 160:
+		practice._physics_process(1.0/60.0)
+		if not practice._bolts.is_empty() and not witnessed:
+			witnessed = practice._bolts[0].position.distance_to(emission) < 20.0
+		if coach.lesson == Coach.Lesson.RANK_LOSS: break
+	if not witnessed or coach.lesson != Coach.Lesson.RANK_LOSS or practice.run.passive_shields != 0 or practice.run.primary_tier != 3 or _store.profile != practice_before:
+		_fail("Visible training emitter actual origin/shield/no-bank mismatch")
+		return
+	coach.back()
+	await get_tree().scene_changed
+	get_tree().current_scene.options.get_node("SkipPractice").pressed.emit()
+	await get_tree().scene_changed
+	returned = get_tree().current_scene
+	if not returned.options.has_node("OptionalCorePractice") or not returned.options.get_node("OptionalCorePractice").has_focus() or _store.profile != practice_before:
+		_fail("Practice did not return to Extras without bank")
+		return
+	print("R06 flat keyboard and mouse practice, visible emitter actual shield shot and Extras return passed")
 	returned.queue_free()
 	await get_tree().process_frame
 	get_tree().quit(0)

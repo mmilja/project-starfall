@@ -883,7 +883,7 @@ func _leave_practice() -> void:
 
 
 func _practice_briefing(focus_settings: bool) -> void:
-	_heading("Learn to fly · internal")
+	_heading("Learn to Fly" if preload("res://rc/private_scope.gd").valid() else "Learn to fly · internal")
 	_display_label(options, "Optional. Practise with loaner Pulse Cannon and Missile Burst. No gear, score, or progress carries out of practice.")
 	_display_label(options, "Shield pickups absorb hits automatically. Unshielded hits reduce weapon tier. At Tier 1, the next unshielded hit ends the sortie.")
 	var learn := _button("Learn rules in practice", func():
