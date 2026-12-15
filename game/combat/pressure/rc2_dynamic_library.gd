@@ -19,8 +19,8 @@ const Field:=preload("res://combat/combat_field.gd")
 const Enemy:=preload("res://combat/encounters/enemy_definition.gd")
 const Threat:=preload("res://combat/enemy_threats.gd")
 const VARIANTS:=["base","light_shape","light_health","fast_path","light","heavy_shape","heavy_health","slow_path","heavy"]
-const TEMPLATES:=["patrol_pair","pincer_dive","relay_choice"]
-const ROLES:=[&"rook",&"needle",&"relay"]
+const TEMPLATES:=["patrol_pair","pincer_dive","relay_choice","relay_tight","side_pressure"]
+const ROLES:=[&"rook",&"needle",&"relay",&"wraith"]
 const MOTION_SPEED:=400.0
 
 static func _bad(reason:String)->Dictionary:return {"ok":false,"reason":reason}
@@ -84,6 +84,12 @@ static func _rook(enc:CombatEncounter,wave:WaveDefinition,prefix:String,variant:
 static func _needle(enc:CombatEncounter,wave:WaveDefinition,prefix:String,variant:String,at:float,right:bool)->SpawnEvent:
 	return _actor(enc,wave,prefix,&"needle",variant,PackedVector2Array([Vector2(540,-45),Vector2(540,230),Vector2(550,250),Vector2(620,880),Vector2(760,1010)]),5.6,at,2.8,right,2.8)
 
+static func _wraith_cross(enc:CombatEncounter,wave:WaveDefinition,prefix:String,at:float,right:bool)->SpawnEvent:
+	# A visible offscreen lead, followed by a real sweep through center
+	# at the ship line and a retreat upward. The projectile cannot simply
+	# erase the contact geometry from an unmoving center gun.
+	return _actor(enc,wave,prefix,&"wraith","base",PackedVector2Array([Vector2(-60,835),Vector2(-60,835),Vector2(270,864),Vector2(450,864),Vector2(780,610)]),5.2,at,0.0,right)
+
 ## New templates own only finite named, no-reward entrants. No copied
 ## carrier, no free budget, no minimum_survival_seconds, no hidden actor.
 static func add_packet(enc:CombatEncounter,id:String,template:String,variant:String,right:bool)->WaveDefinition:
@@ -99,16 +105,21 @@ static func add_packet(enc:CombatEncounter,id:String,template:String,variant:Str
 		"pincer_dive":
 			_needle(enc,wave,id+"_needle","light",1.15,right)
 			_rook(enc,wave,id+"_relief","base",4.2,right,true)
-		"relay_choice":
+		"side_pressure":
+			_wraith_cross(enc,wave,id+"_sweep",1.3,right)
+			_rook(enc,wave,id+"_relief","base",4.1,right,true)
+		"relay_choice","relay_tight":
 			var relay:=_actor(enc,wave,id+"_relay",&"relay","base",PackedVector2Array([Vector2(300,-45),Vector2(300,238),Vector2(300,238),Vector2(300,-45)]),4.8,0.75,0.0,right)
 			relay.protected_spawn_ids=[StringName(id+"_lead")]
 			relay.protection_starts_at_seconds=1.6;relay.protection_seconds=2.2
-			_rook(enc,wave,id+"_relief","base",4.0,right,true)
+			_rook(enc,wave,id+"_relief","base",3.55 if template=="relay_tight" else 4.0,right,true)
 	return wave
 
 static func _sweep(spawn:SpawnEvent,route:FlightRoute,enemy:EnemyDefinition)->Dictionary:
 	var start:=99999;var finish:=-1;var band:=Vector2(INF,-INF)
-	var from_tick:=floori(spawn.attack_at_seconds*60.0);var to_tick:=ceili((spawn.attack_at_seconds+spawn.dive_seconds)*60.0)
+	var is_wraith:=enemy.behavior==Enemy.Behavior.WRAITH
+	var from_tick:=0 if is_wraith else floori(spawn.attack_at_seconds*60.0)
+	var to_tick:=ceili(route.travel_seconds*60.0) if is_wraith else ceili((spawn.attack_at_seconds+spawn.dive_seconds)*60.0)
 	for tick in range(from_tick,maxi(from_tick,to_tick)):
 		var a:=route.position_at(float(tick)/60.0);var b:=route.position_at(float(tick+1)/60.0)
 		if minf(a.y,b.y)>864.0+enemy.radius+12.0 or maxf(a.y,b.y)<864.0-enemy.radius-12.0:continue
@@ -116,7 +127,7 @@ static func _sweep(spawn:SpawnEvent,route:FlightRoute,enemy:EnemyDefinition)->Di
 		start=mini(start,roundi(spawn.at_seconds*60)+tick);finish=maxi(finish,roundi(spawn.at_seconds*60)+tick+1)
 		band.x=minf(band.x,minf(a.x,b.x)-enemy.radius);band.y=maxf(band.y,maxf(a.x,b.x)+enemy.radius)
 	if finish<0:return {}
-	return {"id":spawn.id,"kind":&"dive","span":Vector2i(start,finish),"band":band,"cue":roundi((spawn.at_seconds+spawn.attack_at_seconds-Threat.NEEDLE_WARNING)*60),"independent":true,"closure":false}
+	return {"id":spawn.id,"kind":&"dive","span":Vector2i(start,finish),"band":band,"cue":roundi(spawn.at_seconds*60) if is_wraith else roundi((spawn.at_seconds+spawn.attack_at_seconds-Threat.NEEDLE_WARNING)*60),"independent":true,"closure":false}
 
 ## Conservative envelopes from the actual source path and attack clock.
 ## A Rook's moving barrel reserves its entire telegraph-width sweep, and
@@ -124,6 +135,7 @@ static func _sweep(spawn:SpawnEvent,route:FlightRoute,enemy:EnemyDefinition)->Di
 static func legality(wave:WaveDefinition,catalog:Catalog)->Dictionary:
 	var hazards:Array[Dictionary]=[];var meaningful:Array[Vector2i]=[];var duration:=0
 	var group_count:=0
+	var safe_x:=360.0
 	for spawn in wave.spawns:
 		var route:FlightRoute=catalog.routes.get(spawn.route_id)
 		var enemy:EnemyDefinition=catalog.enemies.get(spawn.enemy_id)
@@ -154,15 +166,21 @@ static func legality(wave:WaveDefinition,catalog:Catalog)->Dictionary:
 				var sweep:=_sweep(spawn,route,enemy)
 				if sweep.is_empty():return _bad("Needle path never threatens player line")
 				hazards.append(sweep)
+			Enemy.Behavior.WRAITH:
+				if route.points[0]!=route.points[1]:return _bad("Wraith needs visible side entry lead")
+				var sweep:=_sweep(spawn,route,enemy)
+				if sweep.is_empty():return _bad("Missing actual Wraith crossing")
+				hazards.append(sweep)
+				safe_x=610.0 if route.points[0].x<360 else 110.0
 			Enemy.Behavior.RELAY:
 				group_count+=1
 				if spawn.protected_spawn_ids.size()!=1:return _bad("Missing priced group target")
 			_:return _bad("No verified role envelope")
 	var witnesses:Array[Dictionary]=[]
 	for ingress in [72.0,648.0]:
-		var move_ticks:=ceili(absf(360.0-ingress)/MOTION_SPEED*60.0)
-		var points:Array[Vector2]=[Vector2(0,ingress),Vector2(15,ingress),Vector2(15+move_ticks,360),Vector2(duration,360)]
-		witnesses.append({"ingress":&"left" if ingress==72 else &"right","start_band":Vector2(ingress,ingress),"end_band":Vector2(360,360),"points":points})
+		var move_ticks:=ceili(absf(safe_x-ingress)/MOTION_SPEED*60.0)
+		var points:Array[Vector2]=[Vector2(0,ingress),Vector2(15,ingress),Vector2(15+move_ticks,safe_x),Vector2(duration,safe_x)]
+		witnesses.append({"ingress":&"left" if ingress==72 else &"right","start_band":Vector2(ingress,ingress),"end_band":Vector2(safe_x,safe_x),"points":points})
 	var data:={"duration":duration,"envelopes_complete":true,"introduces":[],"carriers":0,"groups":group_count,"meaningful":meaningful,"hazards":hazards,"witnesses":witnesses,"ingress":[&"left",&"right"]}
 	var check:=Legality.validate(data,Vector2(72,648),MOTION_SPEED,12)
 	if not check.ok:return check
@@ -178,6 +196,20 @@ static func recipe_for(route:String,recipe:String)->Array[Dictionary]:
 	if route=="orbital_defense" and recipe=="r17_seeded":
 		var pool:=["base","light_shape","light_health","heavy_shape"]
 		return [{"before":1,"id":"r17_patrol","template":"patrol_pair","variants":pool},{"before":3,"id":"r17_dive","template":"pincer_dive","variants":pool},{"before":9,"id":"r17_relay","template":"relay_choice","variants":pool}]
+	if route=="orbital_defense" and recipe=="r18_orbital":
+		var standard:=["base","light_shape","light_health","heavy_shape"]
+		var quick:=["fast_path","light"]
+		return [
+			{"before":1,"id":"r18_entry_patrol","template":"patrol_pair","variants":standard},
+			{"before":1,"id":"r18_entry_sweep","template":"side_pressure","variants":quick},
+			{"before":3,"id":"r18_dive_screen","template":"pincer_dive","variants":standard},
+			{"before":4,"id":"r18_relay_patrol","template":"relay_tight","variants":standard},
+			{"before":5,"id":"r18_crossfire","template":"pincer_dive","variants":quick},
+			{"before":5,"id":"r18_escort_sweep","template":"side_pressure","variants":standard},
+			{"before":7,"id":"r18_protected_flank","template":"relay_tight","variant":"heavy"},
+			{"before":8,"id":"r18_patrol_relief","template":"patrol_pair","variant":"heavy"},
+			{"before":9,"id":"r18_last_sweep","template":"side_pressure","variant":"heavy"}
+		]
 	return []
 
 ## Each randomized slot's alternatives have the same proven source debit.
@@ -213,10 +245,13 @@ static func compile(route:String,seed:String,recipe:String)->Dictionary:
 	var enc:=base.encounter.duplicate(false) as CombatEncounter
 	enc.id=ID;enc.enemies=base.encounter.enemies.duplicate();enc.routes=base.encounter.routes.duplicate();enc.clear_conditions=base.encounter.clear_conditions.duplicate()
 	enc.waves=[]
-	var wave_map:={};var added:={};var mapping:={};var pools:={}
+	var wave_map:={};var added:={};var mapping:={};var pools:={};var tuned:={}
 	for i in base.encounter.waves.size():
-		for spec in specs:
-			if int(spec.before)!=i:continue
+		var arrivals:=specs.filter(func(spec):return int(spec.before)==i)
+		# Independent deterministic order within the same source boundary.
+		if recipe=="r18_orbital":
+			arrivals.sort_custom(func(a,b):return ("starfall:rc2:order:"+seed+":"+String(a.id)).sha256_text()<("starfall:rc2:order:"+seed+":"+String(b.id)).sha256_text())
+		for spec in arrivals:
 			var right:=("starfall:rc2:packet:v1:"+seed+":"+String(spec.id)).sha256_text().left(1).hex_to_int()%2==1
 			var variant:String=spec.get("variant","")
 			if spec.has("variants"):
@@ -231,7 +266,20 @@ static func compile(route:String,seed:String,recipe:String)->Dictionary:
 			enc.waves.append(wave)
 		wave_map[enc.waves.size()]=i
 		mapping[i]=enc.waves.size()
-		enc.waves.append(base.encounter.waves[i])
+		var original:WaveDefinition=base.encounter.waves[i]
+		var copy:=original
+		if recipe=="r18_orbital" and original.id==&"rook_lanes":
+			copy=original.duplicate(false) as WaveDefinition;copy.spawns=original.spawns.duplicate()
+			var found:=false
+			for j in copy.spawns.size():
+				var actor:=copy.spawns[j]
+				if actor.id==&"center_diver":
+					if not is_equal_approx(actor.at_seconds,7.0):return _bad("Exact Rook-Lane actor timing mismatch")
+					var changed:=actor.duplicate(false) as SpawnEvent;changed.at_seconds=6.5
+					copy.spawns[j]=changed;found=true
+			if not found:return _bad("Missing actual Rook-Lane diver")
+			tuned[copy.id]={"actor":"center_diver","from":7.0,"to":6.5}
+		enc.waves.append(copy)
 	if added.size()!=specs.size():return _bad("Missing recipe insertion")
 	var catalog:=Catalog.new(enc,Field.CLASSIC)
 	if not catalog.errors.is_empty():return _bad(str(catalog.errors))
@@ -249,7 +297,8 @@ static func compile(route:String,seed:String,recipe:String)->Dictionary:
 		var row:Dictionary
 		if wave_map.has(i):
 			row=base.receipts[wave_map[i]].duplicate()
-			if row.debit_q!=cost or row.wave!=wave.id:return _bad("Original source/receipt changed")
+			if (row.debit_q!=cost and not tuned.has(wave.id)) or row.wave!=wave.id:return _bad("Original source/receipt changed")
+			if tuned.has(wave.id):tuned[wave.id].merge({"before_q":row.debit_q,"after_q":cost})
 		else:
 			var proof:=legality(wave,catalog)
 			if not proof.ok:return _bad(String(wave.id)+": "+proof.reason)
@@ -261,7 +310,7 @@ static func compile(route:String,seed:String,recipe:String)->Dictionary:
 		row.make_read_only();receipts.append(row)
 	if gates.size()!=2 or receipts.back().kind!="terminal" or total>4096:return _bad("Bad gates or finite total")
 	receipts.make_read_only()
-	var manifest:={"ok":true,"version":VERSION,"route":route,"seed":seed,"recipe":recipe,"encounter":enc,"base":base,"base_signature":Pacing.signature(base.encounter),"source_signature":Pacing.signature(enc),"receipts":receipts,"total_q":total,"gates":gates,"wave_map":wave_map,"old_to_new":mapping,"added":added,"pools":pools,"proofs":proofs}
+	var manifest:={"ok":true,"version":VERSION,"route":route,"seed":seed,"recipe":recipe,"encounter":enc,"base":base,"base_signature":Pacing.signature(base.encounter),"source_signature":Pacing.signature(enc),"receipts":receipts,"total_q":total,"gates":gates,"wave_map":wave_map,"old_to_new":mapping,"added":added,"pools":pools,"tuned":tuned,"proofs":proofs}
 	manifest.make_read_only();return manifest
 
 static func verify(candidate:Dictionary)->bool:

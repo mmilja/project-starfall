@@ -21,6 +21,7 @@ func play_row(scene:Sortie,mouse:bool,rank:int,style:String)->Dictionary:
 	var damage_times:={}
 	var kill_delays:Array[float]=[]
 	var accepted:=[0,0]
+	var contact_waves:={}
 	var hit:=func(wave:int,id:StringName,_serial:int):
 		var key:="%d:%s"%[wave,id]
 		if not damage_times.has(key):damage_times[key]=scene.run.elapsed_time
@@ -30,6 +31,8 @@ func play_row(scene:Sortie,mouse:bool,rank:int,style:String)->Dictionary:
 	var contact:=func(row:Dictionary):
 		accepted[0]+=1
 		accepted[1]+=int(row.absorbed)
+		var wave_id:=String(scene.encounter.waves[mini(waves.wave_index,scene.encounter.waves.size()-1)].id)
+		contact_waves[wave_id]=int(contact_waves.get(wave_id,0))+1
 	waves.authored_enemy_hit.connect(hit);waves.authored_enemy_defeated.connect(killed);scene.run.core_damage_accepted.connect(contact)
 	var preboss:=0.0
 	var opening_ticks:=0
@@ -96,6 +99,10 @@ func play_row(scene:Sortie,mouse:bool,rank:int,style:String)->Dictionary:
 				if absf(target-boss.target_center(0).x)<60:target=boss.target_center(0).x+110;fire=false
 			if absf(ship.position.x-target)>20.0:fire=false
 		target=curve_safe_target(scene,target)
+		if style=="stationary" and boss==null and scene.encounter.waves[waves.wave_index].id==&"r18_entry_sweep":
+			# Deliberate diagnostic: keep firing straight down center
+			# through the actual visible side-crossing attack.
+			target=360.0;fire=true
 		if style=="delayed" and tick%120>=80:fire=false
 		if fire:Input.action_press(action)
 		else:Input.action_release(action)
@@ -111,7 +118,7 @@ func play_row(scene:Sortie,mouse:bool,rank:int,style:String)->Dictionary:
 	kill_delays.sort()
 	var row:={"route":scene.sector_id,"rank":rank,"mouse":mouse,"style":style,"primary":scene._cannon.module_id,"seed":scene.qualification_attempt().seed.root,"source_q":waves.budget._total_q,"settled_q":waves.budget.resolved_q,"clear":clear,"alive":scene.run.is_alive(),"timeout":scene.run.is_alive() and not clear,
 		"seconds":snappedf(scene.run.elapsed_time,.001),"preboss":snappedf(preboss,.001),"boss_seconds":snappedf(scene.run.elapsed_time-preboss,.001) if seen_boss else -1.0,"quiet":snappedf(longest_quiet*STEP,.001),"quiet_wave":quiet_wave,"occupied":snappedf(occupied*STEP,.001),"open_seconds":snappedf(opening_ticks*STEP,.001),"peak_threats":peak,"peak_bolts":peak_bolts,
-		"hits":accepted[0],"shields_spent":accepted[1],"end_tier":scene.run.primary_tier,"peak_tier":peak_tier,"kill_count":kill_delays.size(),"median_kill_after_first_damage":snappedf(kill_delays[kill_delays.size()/2],.001) if not kill_delays.is_empty() else -1.0,
+		"hits":accepted[0],"contact_waves":contact_waves,"shields_spent":accepted[1],"end_tier":scene.run.primary_tier,"peak_tier":peak_tier,"kill_count":kill_delays.size(),"median_kill_after_first_damage":snappedf(kill_delays[kill_delays.size()/2],.001) if not kill_delays.is_empty() else -1.0,
 		"offers":recovery.trace.filter(func(r):return r.get("outcome")==Drop.Outcome.OFFERED).size(),"collected":recovery.trace.filter(func(r):return r.get("removed")==&"collected").size(),"capsules":scene._range.capsule_trace.filter(func(r):return r.get("outcome")=="collected").size(),"gates":gates}
 	check(waves.validation_errors.is_empty() and (not clear or row.source_q==row.settled_q) and not scene._victory_saved,"Actual Lab ledger, no bank")
 	print("R16 row ",JSON.stringify(row))
