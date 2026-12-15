@@ -33,6 +33,21 @@ static func replay(store:Node,fit:Dictionary,root_id:="")->RefCounted:
 	if not Records.valid(records,store.profile,store):return null
 	return _from_witness(store,records.runs.back().normal_witness,fit,root_id)
 
+
+static func from_saved_normal(store:Node,fit:Dictionary)->RefCounted:
+	if not preload("res://rc/private_scope.gd").campaign_store(store) or not Mode.live_candidate_completed(store.profile):return null
+	return _from_witness(store,Frozen.deep_freeze(store.profile[Mode.KEY].internal_completion),fit,"")
+
+static func open_saved_campaign(scene:Node,store:Node,opener:Button)->bool:
+	if not preload("res://rc/private_scope.gd").campaign_store(store) or not Mode.live_candidate_completed(store.profile):return false
+	var holder:=new();holder._store=store
+	holder._briefing(scene,Fit.current_draft(store),func(fit:Dictionary):
+		var journey:=from_saved_normal(store,fit)
+		if journey!=null:
+			store.set_meta("rc2_return_page","campaign");store.set_meta("rc2_return_focus",String(opener.name))
+		return journey,opener)
+	return true
+
 func first_scene()->Node:
 	if _closed or _scene_id!=0 or _stage==null:return null
 	var fit:Dictionary=_stage._entry.fitting
@@ -139,6 +154,7 @@ func _briefing(scene:Node,draft:Dictionary,admit:Callable,opener:Button)->void:
 		var journey=admit.call(proof.fit)
 		var next:Node=null if journey==null else journey.first_scene()
 		if next==null:return
-		scene._normal_transition=true;scene.get_tree().change_scene_to_node(next))
+		if scene.has_method("leave_normal_campaign"):scene._normal_transition=true
+		scene.get_tree().change_scene_to_node(next))
 	back.pressed.connect(func():_panel.queue_free();_panel=null;opener.grab_focus())
 	validate.call();pickers.primary.grab_focus()

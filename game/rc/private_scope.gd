@@ -30,3 +30,6 @@ static func campaign_path() -> String:
 
 static func lab_store(store: Node) -> bool:
 	return valid() and is_instance_valid(store) and not store.is_inside_tree() and bool(store.get_meta("starfall_lab", false)) and store.save_path == "user://c16-probe/rc2-lab/never-save.save"
+
+static func campaign_store(store: Node) -> bool:
+	return valid() and is_instance_valid(store) and not store.is_inside_tree() and bool(store.get_meta("starfall_private_rc", false)) and not bool(store.get_meta("starfall_lab", false)) and store.save_path == campaign_path()

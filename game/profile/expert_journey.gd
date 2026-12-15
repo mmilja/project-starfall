@@ -31,6 +31,32 @@ static func campaign(store:Node,normal:RefCounted,fit:Dictionary,diagnostic_root
 	journey._store=store;journey._stage=next;journey._roots=diagnostic_roots.duplicate();journey._record_revision=int(store.profile.get(Records.KEY,{}).get("revision",0))
 	return journey
 
+
+static func from_saved_normal(store:Node,fit:Dictionary)->RefCounted:
+	var next:=Stage.start_saved_normal(store,fit) as Stage
+	if next==null:return null
+	var journey:=new()
+	journey._store=store;journey._stage=next;journey._record_revision=int(store.profile.get(Records.KEY,{}).get("revision",0))
+	return journey
+
+static func open_saved_campaign(scene:Node,store:Node,opener:Button)->bool:
+	if not preload("res://rc/private_scope.gd").campaign_store(store) or not NormalRecords.live_candidate_completed(store.profile):return false
+	var holder:=new();holder._store=store
+	return holder._build_briefing(scene,Fit.ROUTE,Fit.current_draft(store),func(fit:Dictionary):
+		var journey:=from_saved_normal(store,fit)
+		if journey==null:return null
+		store.set_meta("rc2_return_page","campaign");store.set_meta("rc2_return_focus",String(opener.name))
+		return journey.first_scene(),opener)
+
+static func open_saved_replay(scene:Node,store:Node,route:String,opener:Button)->bool:
+	if not preload("res://rc/private_scope.gd").campaign_store(store) or not Records.unlocked(store,route):return false
+	var holder:=new();holder._store=store
+	return holder._build_briefing(scene,route,Fit.current_draft(store),func(fit:Dictionary):
+		var journey:=standalone(store,route,fit)
+		if journey==null:return null
+		store.set_meta("rc2_return_page","campaign");store.set_meta("rc2_return_focus",String(opener.name))
+		return journey.first_scene(),opener)
+
 static func standalone(store:Node,route:String,fit:Dictionary,root_id:="")->RefCounted:
 	if not Records.unlocked(store,route) or not Fit.verify(store,route,fit,true):return null
 	var source:Dictionary=store.profile[Records.KEY].campaigns.back()
@@ -192,11 +218,11 @@ func _picker(box:VBoxContainer,name:String,label:String,ids:Array,selected:Strin
 		if id==selected:p.select(p.item_count-1)
 	return p
 
-func _build_briefing(scene:Node,route:String,draft:Dictionary,admit:Callable)->bool:
+func _build_briefing(scene:Node,route:String,draft:Dictionary,admit:Callable,opener:Button=null)->bool:
 	if not Normal.isolated(_store) or is_instance_valid(_panel) or route not in Normal.CHAIN:return false
 	_panel=CanvasLayer.new();_panel.name="ExpertJourneyBriefing";_panel.layer=20;scene.add_child(_panel)
 	var frame:=PanelContainer.new();frame.position=Vector2(36,80);frame.size=Vector2(648,800);_panel.add_child(frame)
-	var scroll:=ScrollContainer.new();scroll.custom_minimum_size=Vector2(620,740);frame.add_child(scroll)
+	var scroll:=ScrollContainer.new();scroll.custom_minimum_size=Vector2(620,740);scroll.follow_focus=true;frame.add_child(scroll)
 	var box:=VBoxContainer.new();box.size_flags_horizontal=Control.SIZE_EXPAND_FILL;box.add_theme_constant_override("separation",10);scroll.add_child(box)
 	var title:=Label.new();title.text="Private Expert briefing · %s"%_store.catalog.sectors[route].display_name;title.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;box.add_child(title)
 	var pickers:={}
@@ -233,8 +259,11 @@ func _build_briefing(scene:Node,route:String,draft:Dictionary,admit:Callable)->b
 		if not proof.get("ok",false):return
 		var next:Node=admit.call(proof.fit)
 		if next==null:info.text="Exact private authority unavailable.";return
-		scene._normal_transition=true
+		if scene.has_method("leave_normal_campaign"):scene._normal_transition=true
 		scene.get_tree().change_scene_to_node(next))
-	back.pressed.connect(func():_panel.queue_free();_panel=null;scene.get_node("%RetryButton").grab_focus())
+	back.pressed.connect(func():
+		_panel.queue_free();_panel=null
+		if is_instance_valid(opener):opener.grab_focus()
+		else:scene.get_node("%RetryButton").grab_focus())
 	validate.call();pickers.primary.grab_focus()
 	return true

@@ -12,6 +12,22 @@ static func start_orbital(store:Node,normal:Normal,fit:Dictionary,diagnostic_roo
 	if normal==null or not Normal.isolated(store) or not Fit.verify(store,Fit.ROUTE,fit,true) or not DIAGNOSTICS.has(fit.gear.primary):return null
 	var witness:=normal.attest_live_completion(store)
 	if witness.is_empty():return null
+	return _start_admitted(store,witness,fit,diagnostic_root)
+
+
+static func start_saved_normal(store:Node,fit:Dictionary)->RefCounted:
+	var scope:=preload("res://rc/private_scope.gd")
+	var records:=preload("res://profile/core_mode_records.gd")
+	if not scope.campaign_store(store) or not records.live_candidate_completed(store.profile) or not Fit.verify(store,Fit.ROUTE,fit,true) or not DIAGNOSTICS.has(fit.gear.primary):return null
+	var witness:Dictionary=store.profile[records.KEY].internal_completion
+	if not records.valid_live_witness(store.profile,witness):return null
+	var frozen:=witness.duplicate(true)
+	for row in frozen.ordered_receipts:row.make_read_only()
+	frozen.ordered_receipts.make_read_only();frozen.make_read_only()
+	return _start_admitted(store,frozen,fit,"")
+
+
+static func _start_admitted(store:Node,witness:Dictionary,fit:Dictionary,diagnostic_root:String)->RefCounted:
 	var diagnostic:=Seed.derive(diagnostic_root,Seed.EXPERT) if not diagnostic_root.is_empty() else {}
 	if not diagnostic_root.is_empty() and diagnostic.is_empty():return null
 	var session:=new()

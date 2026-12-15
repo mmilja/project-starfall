@@ -179,7 +179,21 @@ func _private_rc_title(store: Node) -> void:
 		var mode_records := preload("res://profile/core_mode_records.gd")
 		var qualified: bool = mode_records.live_candidate_completed(store.profile)
 		_private_text("Expert and Bullet Hell", 22, RCConsole.TEXT)
-		_private_text("Available on the authentic Normal campaign results screen." if qualified else "Locked until a full Normal campaign clear.", 16, RCConsole.MUTED)
+		_private_text("Unlocked by your complete Normal campaign." if qualified else "Locked until a full Normal campaign clear.", 16, RCConsole.MUTED)
+		var expert:=_private_action("Start Expert campaign", "Six expanded sectors, higher temporary ranks and new bosses.", func():
+			preload("res://profile/expert_journey.gd").open_saved_campaign(self,store,options.get_node("ExpertCampaign")), "ExpertCampaign")
+		expert.disabled=not qualified
+		var bullet:=_private_action("Start Bullet Hell", "Separate high-pressure Final Armada candidate.", func():
+			preload("res://profile/bullet_hell_journey.gd").open_saved_campaign(self,store,options.get_node("BulletHellCampaign")), "BulletHellCampaign")
+		bullet.disabled=not qualified
+		var expert_records:=preload("res://profile/expert_campaign_records.gd")
+		if qualified and expert_records.unlocked(store,NormalCampaign.CHAIN[0]):
+			_private_text("Expert replay", 20, RCConsole.TEXT)
+			for route_id: String in NormalCampaign.CHAIN:
+				var replay_route:=route_id
+				var label: String = "ExpertReplay" + replay_route.to_pascal_case()
+				_private_action("Replay Expert " + store.catalog.sectors[replay_route].display_name, "", func():
+					preload("res://profile/expert_journey.gd").open_saved_replay(self,store,replay_route,options.get_node(label)), label)
 		_private_action("Back", "", _private_open.bind("title", "Campaign"), "Back")
 	elif _private_page == "extras":
 		_private_text("EXTRAS", 32, RCConsole.CYAN)
