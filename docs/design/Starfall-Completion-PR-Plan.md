@@ -65,3 +65,11 @@ Old M01–10 are superseded, their source designs useful only where compatible. 
 ## 6. Work and verification contract
 
 One source/test PR per scoped card by default, combine shared atomic migration only where it reduces duplicate work. Build actual Godot 4.7.2 fixtures using existing stable resources and tests, exact-head full parallel Windows gate for each source change; same five required jobs, no applicable failure/skip. Only explicitly opted-out GF04/GF06 historical pilots and the pinned-only H05 branch condition are routine skips. Record actual commit, tree, Windows run, artifact checksum, scoped assertions and technical limits. Preserve public gameplay until coherent readiness; do not claim human/physical/rights outcomes from scripts or expose unapproved cap4. Separate technical, human, physical, asset-rights findings; continue independent technical work when other gates are pending. Revised readiness and design should be reviewed against actual outcomes, not assumed solely from count or passing CI.
+
+## 7. Automated hardening and private playtest
+
+The owner subsequently approved automated hardening and merging its
+validated functionality changes before human playtest. Follow the
+[measured hardening plan](Starfall-Automated-Hardening-PR-Plan.md).
+This is additional scoped verification and correction work; it neither
+reopens the superseded 60-card sequence nor bypasses N06/readiness.

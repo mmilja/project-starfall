@@ -1,0 +1,153 @@
+{
+  "domain_checks": 1536,
+  "evaluations": 201216,
+  "profiles": 4096,
+  "roots": 256,
+  "sources": [
+    {
+      "high_offers": 269,
+      "low_offers": 2915,
+      "roots": 256,
+      "slots_max": 14,
+      "slots_min": 14,
+      "total_max": 358,
+      "total_min": 358
+    },
+    {
+      "high_offers": 301,
+      "low_offers": 2374,
+      "roots": 256,
+      "slots_max": 11,
+      "slots_min": 11,
+      "total_max": 266,
+      "total_min": 266
+    },
+    {
+      "high_offers": 274,
+      "low_offers": 1093,
+      "roots": 256,
+      "slots_max": 5,
+      "slots_min": 5,
+      "total_max": 106,
+      "total_min": 106
+    },
+    {
+      "high_offers": 333,
+      "low_offers": 1312,
+      "roots": 256,
+      "slots_max": 6,
+      "slots_min": 6,
+      "total_max": 235,
+      "total_min": 235
+    },
+    {
+      "high_offers": 285,
+      "low_offers": 857,
+      "roots": 256,
+      "slots_max": 4,
+      "slots_min": 4,
+      "total_max": 106,
+      "total_min": 106
+    },
+    {
+      "high_offers": 212,
+      "low_offers": 646,
+      "roots": 256,
+      "slots_max": 3,
+      "slots_min": 3,
+      "total_max": 93,
+      "total_min": 93
+    },
+    {
+      "high_offers": 145,
+      "low_offers": 3501,
+      "roots": 256,
+      "slots_max": 16,
+      "slots_min": 16,
+      "total_max": 419,
+      "total_min": 419
+    },
+    {
+      "high_offers": 296,
+      "low_offers": 2815,
+      "roots": 256,
+      "slots_max": 13,
+      "slots_min": 13,
+      "total_max": 324,
+      "total_min": 324
+    },
+    {
+      "high_offers": 347,
+      "low_offers": 1490,
+      "roots": 256,
+      "slots_max": 7,
+      "slots_min": 7,
+      "total_max": 160,
+      "total_min": 160
+    },
+    {
+      "high_offers": 612,
+      "low_offers": 1723,
+      "roots": 256,
+      "slots_max": 8,
+      "slots_min": 8,
+      "total_max": 315,
+      "total_min": 315
+    },
+    {
+      "high_offers": 454,
+      "low_offers": 1312,
+      "roots": 256,
+      "slots_max": 6,
+      "slots_min": 6,
+      "total_max": 174,
+      "total_min": 174
+    },
+    {
+      "high_offers": 387,
+      "low_offers": 1085,
+      "roots": 256,
+      "slots_max": 5,
+      "slots_min": 5,
+      "total_max": 180,
+      "total_min": 180
+    },
+    {
+      "high_offers": 260,
+      "low_offers": 658,
+      "roots": 256,
+      "slots_max": 3,
+      "slots_min": 3,
+      "total_max": 196,
+      "total_min": 196
+    },
+    {
+      "high_offers": 269,
+      "low_offers": 2915,
+      "roots": 256,
+      "slots_max": 14,
+      "slots_min": 14,
+      "total_max": 365,
+      "total_min": 365
+    },
+    {
+      "high_offers": 301,
+      "low_offers": 2374,
+      "roots": 256,
+      "slots_max": 11,
+      "slots_min": 11,
+      "total_max": 291,
+      "total_min": 291
+    },
+    {
+      "high_offers": 274,
+      "low_offers": 1093,
+      "roots": 256,
+      "slots_max": 5,
+      "slots_min": 5,
+      "total_max": 106,
+      "total_min": 106
+    }
+  ],
+  "unsafe_rejected": 48
+}
