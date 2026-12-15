@@ -27,3 +27,6 @@ static func settings_path() -> String:
 
 static func campaign_path() -> String:
 	return "user://c16-probe/rc2-editor/human-session.save" if editor_requested() and not OS.has_feature(FEATURE) else "user://c16-probe/rc2/human-session.save"
+
+static func lab_store(store: Node) -> bool:
+	return valid() and is_instance_valid(store) and not store.is_inside_tree() and bool(store.get_meta("starfall_lab", false)) and store.save_path == "user://c16-probe/rc2-lab/never-save.save"

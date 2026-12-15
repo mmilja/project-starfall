@@ -5,6 +5,8 @@ const Route := preload("res://profile/campaign_route_contract.gd")
 const Session := preload("res://profile/normal_campaign_session.gd")
 const Offer := preload("res://rc/mode_offer.gd")
 var _store: Node
+var _lab: Node
+const Lab := preload("res://rc/test_lab.gd")
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -40,6 +42,21 @@ func _start() -> void:
 		await _verify(title)
 		return
 	get_tree().process_frame.connect(_offer_modes)
+
+func lab_store() -> Node:
+	if not is_instance_valid(_lab): _lab = Lab.fresh()
+	return _lab
+
+func open_test_lab() -> void:
+	if not Scope.valid(): return
+	get_tree().paused = false
+	get_tree().change_scene_to_file("res://rc/test_lab_menu.tscn")
+
+func return_to_extras() -> void:
+	_store.set_meta("rc2_return_page","extras")
+	_store.set_meta("rc2_return_focus","TestLab")
+	Route.open_normal_title(get_tree(),_store)
+
 
 func _offer_modes() -> void:
 	Offer.attach(get_tree().current_scene, _store)
@@ -344,6 +361,95 @@ func _verify(title: Node) -> void:
 		_fail("Practice did not return to Extras without bank")
 		return
 	print("R06 flat keyboard and mouse practice, visible emitter actual shield shot and Extras return passed")
+	returned.options.get_node("TestLab").pressed.emit()
+	await get_tree().scene_changed
+	var lab_before: Dictionary = lab_store().profile.duplicate(true)
+	var real_before: Dictionary = _store.profile.duplicate(true)
+	if lab_store().save_profile(lab_before) != ERR_UNAUTHORIZED or FileAccess.file_exists(lab_store().save_path) or Session.from_title(lab_store(),Session.CHAIN[0],true) != null or not lab_store().profile.get("normal_campaign_unlocks",{}).is_empty():
+		_fail("Lab save or entitlement guard unavailable")
+		return
+	var tested := 0
+	for mode_index in range(3):
+		for route_index in (range(6) if mode_index < 2 else [5]):
+			var menu := get_tree().current_scene
+			menu.mode.select(mode_index);menu.mode.item_selected.emit(mode_index)
+			menu.sector.select(route_index);menu.sector.item_selected.emit(route_index)
+			var rank := 13 if mode_index == 1 else (9 if mode_index == 2 else 5)
+			menu.rank.value=rank
+			menu.boss.button_pressed=false
+			menu.launch.pressed.emit()
+			await get_tree().scene_changed
+			var test_scene := get_tree().current_scene
+			if not test_scene.is_private_lab() or test_scene.sector_id != Session.CHAIN[route_index] or test_scene.run.primary_tier != rank or test_scene.run.primary_tier_cap != (15 if mode_index==1 else 10) or test_scene._waves.budget==null or not test_scene._waves.validation_errors.is_empty():
+				_fail("Actual Test Lab entry mismatch mode/route %d/%d" % [mode_index,route_index])
+				return
+			test_scene.set_physics_process(false);test_scene._ship.set_physics_process(false)
+			for i in 12: test_scene._physics_process(1.0/60.0)
+			var receipt: String = test_scene.qualification_attempt().receipt
+			test_scene.retry()
+			test_scene.set_physics_process(false);test_scene._ship.set_physics_process(false)
+			if test_scene.qualification_attempt().receipt == receipt or test_scene.run.primary_tier != rank or not test_scene.leave_normal_campaign():
+				_fail("Lab fresh retry or return mismatch")
+				return
+			await get_tree().scene_changed
+			tested += 1
+	for mode_index in range(3):
+		for route_index in (range(6) if mode_index < 2 else [5]):
+			var menu := get_tree().current_scene
+			menu.mode.select(mode_index);menu.mode.item_selected.emit(mode_index)
+			menu.sector.select(route_index);menu.sector.item_selected.emit(route_index)
+			menu.rank.value=10;menu.boss.button_pressed=true
+			menu.launch.pressed.emit()
+			await get_tree().scene_changed
+			var test_scene:=get_tree().current_scene
+			test_scene.set_physics_process(false);test_scene._ship.set_physics_process(false)
+			for i in 180:
+				test_scene._physics_process(1.0/60.0)
+				if test_scene._terminal != null: break
+			if not test_scene.is_private_lab() or test_scene._terminal==null or not test_scene._waves.private_lab_terminal_only or not test_scene.leave_normal_campaign():
+				_fail("Actual boss-only Lab entry missing %d/%d" % [mode_index,route_index])
+				return
+			await get_tree().scene_changed
+	# Actual boss-only Warden, genuine primary fire and real terminal result.
+	var menu := get_tree().current_scene
+	menu.mode.select(0);menu.mode.item_selected.emit(0)
+	menu.sector.select(0);menu.sector.item_selected.emit(0)
+	menu.rank.value=10;menu.boss.button_pressed=true
+	menu.launch.pressed.emit()
+	await get_tree().scene_changed
+	var boss_scene := get_tree().current_scene
+	boss_scene.set_physics_process(false);boss_scene._ship.set_physics_process(false)
+	if not boss_scene._waves.private_lab_terminal_only:
+		_fail("Boss-only private mode not active")
+		return
+	var fire: StringName = boss_scene.control_action(&"primary_fire")
+	Input.action_press(fire)
+	for i in 2100:
+		boss_scene._physics_process(1.0/60.0)
+		if boss_scene._terminal != null and boss_scene._terminal.outcome == 2:
+			boss_scene._terminal.confirm_salvage(boss_scene._terminal.survivors[0])
+		if boss_scene._defeat_menu.visible: break
+	Input.action_release(fire)
+	if boss_scene._terminal==null or not boss_scene._terminal.core_destroyed() or not ("Test clear" in boss_scene.get_node("%ResultTitle").text) or boss_scene._victory_saved or boss_scene.get_node("%SaveRetry").visible or _store.profile != real_before or lab_store().profile != lab_before or not boss_scene.leave_normal_campaign():
+		_fail("Actual Test Lab boss clear or nonbanking guard failed")
+		return
+	await get_tree().scene_changed
+	menu = get_tree().current_scene
+	menu.rank.value=1;menu.boss.button_pressed=false
+	menu.launch.pressed.emit()
+	await get_tree().scene_changed
+	var fatal_scene := get_tree().current_scene
+	fatal_scene.set_physics_process(false);fatal_scene._ship.set_physics_process(false)
+	fatal_scene.run.advance(0.1)
+	fatal_scene.run.queue_core_contact(State.ContactSource.BOLT,1,&"lab-fatal",&"Lab test contact")
+	fatal_scene.run.settle_core_contacts()
+	if fatal_scene.run.is_alive() or fatal_scene._victory_saved or _store.profile != real_before or lab_store().profile != lab_before or not fatal_scene.leave_normal_campaign():
+		_fail("Lab fatal boundary mutated progress")
+		return
+	await get_tree().scene_changed
+	returned=get_tree().current_scene
+	print("R07 boss-only actual 13 terminal entries and fatal no bank passed")
+	print("R07 Test Lab actual 13 routes, fresh retry, boss clear and zero bank passed")
 	returned.queue_free()
 	await get_tree().process_frame
 	get_tree().quit(0)
@@ -353,5 +459,6 @@ func _fail(reason: String) -> void:
 	get_tree().quit(1)
 
 func _exit_tree() -> void:
+	if is_instance_valid(_lab): _lab.free()
 	if is_instance_valid(_store):
 		_store.free()

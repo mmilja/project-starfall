@@ -1,0 +1,58 @@
+extends RefCounted
+## Non-banking authority. Does not fabricate or consume a Normal witness.
+const Scope := preload("res://rc/private_scope.gd")
+const Store := preload("res://profile/local_profile.gd")
+const Normal := preload("res://profile/normal_campaign_session.gd")
+const Fit := preload("res://profile/core_fit_contract.gd")
+const Records := preload("res://profile/expert_campaign_records.gd")
+const Bullet := preload("res://profile/bullet_pressure_session.gd")
+const Recovery := preload("res://combat/pressure/manifest_recovery.gd")
+const MODES := ["Normal","Expert","Bullet Hell"]
+
+static func fresh() -> Node:
+	if not Scope.valid(): return null
+	var store := Store.new()
+	store.save_path = "user://c16-probe/rc2-lab/never-save.save"
+	store.set_meta("starfall_lab",true)
+	store.profile = store.fresh_profile()
+	for slot in Fit.Modules.SLOT_MODULES:
+		for id in Fit.Modules.SLOT_MODULES[slot]:
+			if id not in store.profile.owned_modules: store.profile.owned_modules.append(id)
+	return store
+
+static func mount(store: Node, mode: String, route: String, rank: int, draft: Dictionary, boss_only := false) -> Node:
+	if not Scope.lab_store(store) or mode not in MODES or route not in Normal.CHAIN or (mode == "Bullet Hell" and route != Fit.ARMADA) or rank < 1 or rank > (15 if mode == "Expert" else 10): return null
+	var info := Fit.inspect(store,route,draft,true)
+	if not info.ok: return null
+	var fit: Dictionary = info.fit
+	var packed := Fit.scene_for(fit)
+	if packed == null: return null
+	var scene := packed.instantiate()
+	scene.sector_id = route
+	var ok := false
+	if mode == "Normal":
+		var session := Normal.from_lab(store,route,rank) as Normal
+		scene.encounter = store.catalog.sectors[route].encounter
+		ok = session != null and scene.configure_core_campaign_sortie(store,"",{},session,fit)
+	else:
+		var index := Normal.CHAIN.find(route)
+		var stage = Bullet.new() if mode == "Bullet Hell" else Records.STAGES[index].new()
+		stage._store = store
+		stage._normal_witness = {} # intentionally absent; never grants qualification
+		stage._armed_module = fit.gear.primary if mode == "Expert" else ""
+		stage._origin = Records.deep_freeze({"version":1,"id":Crypto.new().generate_random_bytes(16).hex_encode(),"mode":"bullet_hell" if mode == "Bullet Hell" else "expert","kind":"lab","qualification":"private_test_lab","public_eligible":false})
+		var recovery: Dictionary
+		if mode == "Expert":
+			recovery = Records.entry(index,fit).duplicate()
+			recovery.entry_tier = rank
+		else:
+			stage._multiple = 2
+			recovery = {"version":1,"id":Bullet.QUAL_B,"entry_tier":rank,"expected_finish_tier":10,"adaptive_drop_profile":Recovery.ARMADA_PROFILE,"base_chance":Recovery.Drop.BASE,"shield_start":0,"shield_cap":3,"effective_cap":10,"prospective_cap":10,"secondary_stock":1 if fit.gear.secondary in ["rail_capacitor","warden_missile_rack","interceptor_pod","sweep_disc"] else 2}
+		stage._entry = Records.deep_freeze({"route":route,"gear":fit.gear,"owned":store.profile.owned_modules.duplicate(),"style":fit.style,"choices":fit.choices,"recovery":recovery,"fitting":fit})
+		scene.encounter = stage.stage_source()
+		ok = scene.configure_expert_stage_control(store,stage,fit)
+	if not ok:
+		scene.free()
+		return null
+	scene._private_lab_boss_only = boss_only
+	return scene

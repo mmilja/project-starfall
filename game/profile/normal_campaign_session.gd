@@ -37,6 +37,7 @@ var _active := false
 var _fit_only := false
 var _live_qualification := false
 var _hardening_pacing:=false
+var _lab_rank := 0
 var _diagnostic_seed := {}
 var _recovery_comparison := false
 var _colony_options := {}
@@ -60,7 +61,7 @@ static func unlocked(store: Node, route: String) -> bool:
 
 
 static func from_title(store: Node, route: String, campaign: bool, fitting_only := false, live_qualification := false, diagnostic_root := "", recovery_comparison := false, colony_options: Dictionary = {}, hardened:=false) -> RefCounted:
-	if not isolated(store) or not unlocked(store, route) or (campaign and route != CHAIN[0]) or (fitting_only and (campaign or route != Fit.ROUTE or live_qualification)) or (live_qualification and route not in [Fit.ROUTE, Fit.COLONY, Fit.CRIMSON, Fit.HIVE, Fit.HORIZON, Fit.ARMADA]):
+	if not isolated(store) or bool(store.get_meta("starfall_lab", false)) or not unlocked(store, route) or (campaign and route != CHAIN[0]) or (fitting_only and (campaign or route != Fit.ROUTE or live_qualification)) or (live_qualification and route not in [Fit.ROUTE, Fit.COLONY, Fit.CRIMSON, Fit.HIVE, Fit.HORIZON, Fit.ARMADA]):
 		return null
 	if hardened and (not live_qualification or fitting_only or recovery_comparison or not colony_options.is_empty()):return null
 	var diagnostic := {}
@@ -90,6 +91,21 @@ static func from_title(store: Node, route: String, campaign: bool, fitting_only 
 	return session
 
 
+static func from_lab(store: Node, route: String, rank: int) -> RefCounted:
+	if not preload("res://rc/private_scope.gd").lab_store(store) or route not in CHAIN or rank < 1 or rank > 10:
+		return null
+	var session := new()
+	session._store = store
+	session._route = route
+	session._lab_rank = rank
+	session._origin = {"version":VERSION,"id":Crypto.new().generate_random_bytes(16).hex_encode(),"kind":"lab","mode":"normal","rule":"CoreV1","field":"Classic","start_route":route}
+	session._origin.make_read_only()
+	session._active = true
+	session._live_qualification = true
+	session._hardening_pacing = true
+	return session
+
+
 func is_fit_qualification() -> bool:
 	return _fit_only
 
@@ -111,7 +127,7 @@ func attempt() -> Dictionary:
 
 
 func active_for(store: Node, route: String) -> bool:
-	return _active and store == _store and route == _route and unlocked(store, route)
+	return _active and store == _store and route == _route and (unlocked(store, route) or (_lab_rank > 0 and preload("res://rc/private_scope.gd").lab_store(store)))
 
 
 func can_brief(store: Node, route: String) -> bool:
@@ -182,6 +198,7 @@ func bind_sortie(store: Node, route: String, scene: Node, fit: Dictionary = {}) 
 			recovery.expected_finish_tier = 10
 			recovery.adaptive_drop_profile = ColonyRecovery.ARMADA_PROFILE
 			recovery.base_chance = OrbitalRecovery.Drop.BASE
+	if _lab_rank > 0: recovery.entry_tier = _lab_rank
 	recovery.make_read_only()
 	_entry = {"route": route, "gear": gear, "owned": owned, "style": style, "choices": choices, "recovery": recovery}
 	if selected_mode:

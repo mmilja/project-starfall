@@ -472,6 +472,7 @@ var _core_campaign_opportunity := {}
 var _core_campaign_owned := []
 var _core_campaign_first_clear := false
 var _core_compare_button: Button
+var _private_lab_boss_only := false
 
 
 func configure_core_campaign_sortie(store: Node, target: String, opportunities: Dictionary, session: NormalCampaign = null, fit: Dictionary = {}) -> bool:
@@ -578,6 +579,12 @@ func armada_qualification_manifest() -> Dictionary:
 
 
 func leave_normal_campaign() -> bool:
+	if is_private_lab():
+		if _normal_campaign != null: _normal_campaign.abandon()
+		if _expert_foundation != null: _expert_foundation.abandon()
+		_normal_transition = true
+		get_node("/root/PrivateCoreBoot").open_test_lab()
+		return true
 	if _expert_foundation!=null:
 		if %SaveRetry.visible:return true
 		if _expert_journey!=null:_expert_journey.abandon(self)
@@ -728,6 +735,7 @@ func _ready() -> void:
 		var entry = get_node("/root/LocalProfile").catalog.sectors.get(sector_id,{})
 		%RouteName.text = "Flight practice" if is_core_practice() else entry.get("display_name", "Core sortie")
 		if _expert_foundation != null: %RouteName.text = ("Bullet Hell · " if _expert_foundation.origin().get("mode") == "bullet_hell" else "Expert · ") + %RouteName.text
+		if is_private_lab(): %RouteName.text = "TEST LAB · " + %RouteName.text
 	%WideField.visible = field_rect == CombatField.WIDE
 	if not _waves.validation_errors.is_empty():
 		for error in _waves.validation_errors:
@@ -1260,6 +1268,11 @@ func _restart_attempt(reproduced: Dictionary) -> void:
 	if _shield.trial_rule == Trials.NONE:
 		run.set_shield_energy(0.0)
 	_last_rail = null
+	_waves.private_lab_terminal_only = is_private_lab() and _private_lab_boss_only
+	if _waves.private_lab_terminal_only:
+		_adaptive_pickup = null
+		_manifest_recovery = null
+		_manifest_tactics = null
 	_waves.reset()
 	if _finale_fixture_enabled() and finale_fixed_tier > 0 and _cannon.deep_profile_enabled:
 		run.primary_tier = clampi(finale_fixed_tier,1,run.primary_tier_cap)
@@ -1839,6 +1852,15 @@ func _manifest_grade() -> String:
 func _show_core_record_probe_result() -> void:
 	_terminal.results.hide()
 	_show_results()
+	if is_private_lab():
+		_expert_diagnostic_finished = true
+		%ResultTitle.text = "Test clear"
+		_final_score.text = private_result_summary() + "\nTest Lab · No progression or rewards"
+		%SaveRetry.hide(); %NextSector.hide(); %SectorSelect.hide()
+		%DefeatReturnButton.text = "Return to Test Lab"
+		%DefeatReturnButton.show(); _retry_button.show(); _retry_button.grab_focus()
+		_recovery_label.hide()
+		return
 	if _expert_foundation!=null and _expert_foundation.armed_diagnostic():
 		_expert_diagnostic_finished=true
 		_expert_diagnostic_complete=_expert_foundation.diagnostic_completed(self,_terminal,_core_record_probe_context)
@@ -2358,6 +2380,10 @@ func _manifest_safe_boundary() -> bool:
 	return _bolts.is_empty()
 
 
+func is_private_lab() -> bool:
+	return preload("res://rc/private_scope.gd").lab_store(_core_record_probe_store)
+
+
 func private_core_ui() -> bool:
 	return preload("res://rc/private_scope.gd").valid() and (core_control_hud_fixture or _normal_campaign != null or _expert_foundation != null or is_core_practice())
 
@@ -2779,7 +2805,7 @@ func _show_results() -> void:
 		if not run.is_alive():
 			%ResultTitle.text = "Sortie lost"
 			%ResultTitle.add_theme_color_override("font_color", Color("ffb3aa"))
-			%DefeatReturnButton.text = "Return to Campaign"
+			%DefeatReturnButton.text = "Return to Test Lab" if is_private_lab() else "Return to Campaign"
 			_retry_button.text = "Retry · new variation"
 	if field_rect == CombatField.WIDE:
 		_final_score.text += "\nPlayfield: Wide"

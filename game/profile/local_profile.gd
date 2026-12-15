@@ -105,6 +105,7 @@ func fresh_profile() -> Dictionary:
 
 
 func load_profile() -> Error:
+	if bool(get_meta("starfall_lab", false)): return ERR_UNAUTHORIZED
 	recovery_required = false
 	for path in [save_path, save_path + ".bak"]:
 		var saved := _read_valid(path)
@@ -404,6 +405,7 @@ func _valid_core_records(value: Variant) -> bool:
 
 
 func save_profile(candidate: Dictionary) -> Error:
+	if bool(get_meta("starfall_lab", false)): return ERR_UNAUTHORIZED
 	if recovery_required:
 		return ERR_FILE_CORRUPT
 	if candidate.get("version") != VERSION or not _valid(candidate) or candidate.equipped_style not in candidate.owned_styles or candidate.equipment != resolved_equipment(candidate):
