@@ -1,0 +1,29 @@
+extends RefCounted
+## Explicit private entry only. Ordinary F5 and ordinary exports stay Legacy.
+const ENTRY := "res://rc/private_core_entry.tscn"
+const FEATURE := "starfall_private_rc"
+const NAME := "Project Starfall RC2"
+
+static func editor_requested() -> bool:
+	if not OS.has_feature("editor"):
+		return false
+	var absolute := ProjectSettings.globalize_path(ENTRY).replace("\\", "/")
+	for arg in OS.get_cmdline_args():
+		var path := String(arg).replace("\\", "/")
+		if path == ENTRY or path == absolute or path == "rc/private_core_entry.tscn":
+			return true
+	return false
+
+static func requested() -> bool:
+	return OS.has_feature(FEATURE) or editor_requested()
+
+static func valid() -> bool:
+	if OS.has_feature(FEATURE):
+		return ProjectSettings.get_setting("application/config/name") == NAME and OS.get_user_data_dir().replace("\\", "/").to_lower().ends_with("/project starfall rc2")
+	return editor_requested()
+
+static func settings_path() -> String:
+	return "user://private_core_editor/settings.save" if editor_requested() and not OS.has_feature(FEATURE) else "user://private_core/settings.save"
+
+static func campaign_path() -> String:
+	return "user://c16-probe/rc2-editor/human-session.save" if editor_requested() and not OS.has_feature(FEATURE) else "user://c16-probe/rc2/human-session.save"

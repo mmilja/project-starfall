@@ -1,0 +1,144 @@
+"""Build/verify the private Core candidate without altering the public project."""
+import argparse
+import hashlib
+import io
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import tempfile
+import urllib.request
+import zipfile
+
+ROOT = Path(__file__).resolve().parents[1]
+VERSION = '4.7.2'
+ENTRY = 'res://rc/private_core_entry.tscn'
+MARKER = 'R01 actual private Core entry Tier3 cap10 shield3 Classic return failures=0'
+SENTINEL = b'ordinary-profile-do-not-change'
+
+
+def digest(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def git(*args):
+    return subprocess.check_output(['git', *args], cwd=ROOT, text=True).strip()
+
+
+def run(cmd, **kwargs):
+    return subprocess.run([str(x) for x in cmd], check=True, timeout=180, **kwargs)
+
+
+def overlay(stage, commit):
+    path = stage / 'project.godot'
+    text = path.read_text(encoding='utf-8')
+    old = 'config/name="Project Starfall"\nrun/main_scene="res://ui/title.tscn"'
+    assert text.count(old) == 1, 'Unexpected ordinary project entry'
+    text = text.replace(old, f'config/name="Project Starfall RC2"\nconfig/version="RC2-{commit[:7]}"\nrun/main_scene="{ENTRY}"')
+    path.write_text(text, encoding='utf-8')
+    presets = stage / 'export_presets.cfg'
+    text = presets.read_text(encoding='utf-8')
+    assert text.count('custom_features=""') == 1
+    presets.write_text(text.replace('custom_features=""', 'custom_features="starfall_private_rc"'), encoding='utf-8')
+
+
+def verify_entry(command, profile_root, log, cwd, editor, verify_mode):
+    profile_root.mkdir(parents=True, exist_ok=True)
+    env = os.environ.copy()
+    env.update(APPDATA=str(profile_root), XDG_DATA_HOME=str(profile_root))
+    godot = profile_root / ('Godot' if os.name == 'nt' else 'godot') / 'app_userdata'
+    ordinary = godot / 'Project Starfall' / 'profile.save'
+    ordinary.parent.mkdir(parents=True, exist_ok=True)
+    ordinary.write_bytes(SENTINEL)
+    result = run([*command, '--headless', '--log-file', log, *(['--', '--verify-private-rc'] if verify_mode else [])], cwd=cwd, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+    report = log.read_text(encoding='utf-8', errors='replace') if log.exists() else result.stdout
+    if verify_mode:
+        assert MARKER in report, report[-4000:]
+        if 'SCRIPT ERROR:' in report:
+            raise RuntimeError(report[-4000:])
+    assert ordinary.read_bytes() == SENTINEL, 'Ordinary profile changed'
+    if editor:
+        assert (ordinary.parent / 'private_core_editor/settings.save').is_file()
+        assert (ordinary.parent / 'c16-probe/rc2-editor/human-session.save').is_file()
+    else:
+        private = godot / 'Project Starfall RC2'
+        assert (private / 'private_core/settings.save').is_file()
+        assert (private / 'c16-probe/rc2/human-session.save').is_file()
+    return report
+
+
+def package(godot, output, pack_only, verify):
+    version = subprocess.check_output([godot, '--version'], text=True).strip()
+    if not version.startswith(f'{VERSION}.stable'):
+        raise ValueError(f'Use Godot {VERSION} stable, found {version}')
+    commit, tree = git('rev-parse', 'HEAD'), git('rev-parse', 'HEAD^{tree}')
+    output.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(prefix='starfall-private-rc-') as name:
+        work = Path(name)
+        with zipfile.ZipFile(io.BytesIO(subprocess.check_output(['git','archive','--format=zip','HEAD','game'],cwd=ROOT))) as z:
+            z.extractall(work)
+        stage = work / 'game'
+        args = [godot, '--headless', '--path', stage]
+        # Import exact committed project before the source/editor entry test.
+        run([*args, '--editor','--import','--quit'])
+        if verify:
+            report = verify_entry([godot, '--path', stage, ENTRY], work / 'editor-data', work / 'editor.log', work, True, True)
+            print('R01 source editor entry and ordinary save isolation passed')
+        overlay(stage, commit)
+        run([*args, '--editor','--import','--quit'])
+        dist = work / 'dist'; dist.mkdir()
+        exe = dist / 'ProjectStarfall.exe'; pack = exe.with_suffix('.pck')
+        run([*args, '--export-pack' if pack_only else '--export-release', 'Windows Desktop', pack if pack_only else exe])
+        if not pack.is_file() or (not pack_only and not exe.is_file()):
+            raise RuntimeError('Private export missing required files')
+        if pack_only:
+            shutil.copyfile(pack, output / pack.name)
+        else:
+            for filename in ('Credits.txt',):
+                shutil.copyfile(ROOT / 'docs/prototype/O04' / filename, dist / filename)
+            for source, filename in [('LICENSE.txt', 'Godot-LICENSE.txt'),('COPYRIGHT.txt','Godot-COPYRIGHT.txt')]:
+                with urllib.request.urlopen(f'https://raw.githubusercontent.com/godotengine/godot/{VERSION}-stable/{source}',timeout=30) as response:
+                    (dist / filename).write_bytes(response.read())
+            (dist / 'Readme.txt').write_text('Private Starfall RC2 development candidate. Extract everything, open ProjectStarfall.exe, choose Start Normal campaign. Core rules only. Separate saves. No public release or redistribution. This is not a claim of human balance or rights clearance.\n', encoding='utf-8')
+        proof = {'commit':commit,'tree':tree,'version':version,'pack_sha256':digest(pack),'private':True,'native_windows_verified':False}
+        if not pack_only:
+            proof['exe_sha256'] = digest(exe)
+        # Verify the exact extracted ZIP rather than the source or a staged loose pack.
+        archive = output / f'ProjectStarfall-RC2-{commit}-Windows-x86_64.zip'
+        if not pack_only:
+            (dist / 'Build.json').write_text(json.dumps(proof,indent=2)+'\n',encoding='utf-8')
+            with zipfile.ZipFile(archive,'w',zipfile.ZIP_DEFLATED) as z:
+                for path in sorted(dist.iterdir()): z.write(path,path.name)
+            extracted = work / 'extracted'; extracted.mkdir()
+            with zipfile.ZipFile(archive) as z:
+                assert z.testzip() is None
+                z.extractall(extracted)
+            assert digest(extracted / pack.name) == proof['pack_sha256']
+            assert digest(extracted / exe.name) == proof['exe_sha256']
+        else:
+            extracted = output
+        if verify:
+            if not pack_only and os.name != 'nt':
+                raise RuntimeError('Native Windows verification requires Windows; use pack-only for local pack proof')
+            command = [godot,'--main-pack',extracted / pack.name] if pack_only else [extracted / exe.name]
+            report = verify_entry(command, work / 'packed-data', work / 'packed.log', extracted, False, True)
+            print(MARKER)
+            print('R01 extracted private pack and ordinary save isolation passed')
+            if not pack_only:
+                print('R01 native Windows private candidate verified')
+        if not pack_only:
+            archive.with_suffix('.zip.sha256').write_text(f'{digest(archive)}  {archive.name}\n',encoding='ascii')
+            print(archive)
+        else:
+            print(output/pack.name)
+
+
+if __name__ == '__main__':
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--godot',default='godot')
+    parser.add_argument('--output-dir',type=Path,required=True)
+    parser.add_argument('--pack-only',action='store_true',help='Only export pack for matching editor verification')
+    parser.add_argument('--verify',action='store_true',help='Verify both source/editor and exact extracted entry with isolated data')
+    a=parser.parse_args()
+    package(a.godot,a.output_dir.resolve(),a.pack_only,a.verify)

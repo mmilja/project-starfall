@@ -216,6 +216,12 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "Exported candidate verification failed" }
           Get-Content "builds/ProjectStarfall-O04-$commit-Windows-x86_64.zip.sha256" >> $env:GITHUB_STEP_SUMMARY
 
+      - name: Verify native extracted private Core RC and editor entry (no private artifact upload)
+        shell: pwsh
+        run: |
+          python tools/package_private_rc.py --godot "$env:GODOT_EDITOR" --output-dir "$env:RUNNER_TEMP/private-core-rc" --verify
+          if ($LASTEXITCODE -ne 0) { throw "Private Core RC verification failed" }
+
       - name: Upload exact-build mastery appearance captures
         uses: actions/upload-artifact@v4
         with:
