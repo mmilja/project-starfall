@@ -227,6 +227,16 @@ func _verify(title: Node) -> void:
 				_fail("Fitted slot art mismatch " + id)
 				return
 	preview.set_draft(original)
+	var rank_preview := brief.options.find_child("PreviewWeaponTier",true,false) as SpinBox
+	if rank_preview==null:
+		_fail("R12 preview rank control missing")
+		return
+	rank_preview.value=15
+	if preview.preview_tier!=15 or preview._fittings._core_rank_visual.model.tier!=15 or not preview._fittings._core_rank_visual.visible or brief._fit_draft!=original or _store.profile!=before:
+		_fail("R12 actual T15 visual preview mutated equipment")
+		return
+	rank_preview.value=3
+	print("R12 actual fitting tier control and preview-only authority passed")
 	var compare := brief.options.get_node("CompareEquippedFit") as Button
 	compare.pressed.emit()
 	if not brief._private_fit_compare.visible or _store.profile != before:

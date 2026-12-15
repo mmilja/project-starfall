@@ -48,6 +48,7 @@ var _fit_utility_path: OptionButton
 var _fit_status: Label
 var _fit_launch: Button
 var _private_fit_preview: Control
+var _private_preview_tier := 3
 var _private_fit_detail: Label
 var _private_fit_compare: Label
 var _compare_open := false
@@ -652,7 +653,22 @@ func _private_fit_briefing() -> void:
 	_private_fit_preview = RCFitPreview.new()
 	_private_fit_preview.name = "FitPreview"
 	visual.add_child(_private_fit_preview)
-	_display_label(visual, "Installed art · firing pattern schematic, not to scale")
+	var preview_rank := SpinBox.new()
+	preview_rank.name="PreviewWeaponTier"
+	preview_rank.min_value=1
+	preview_rank.max_value=15
+	preview_rank.step=1
+	preview_rank.value=_private_preview_tier
+	visual.add_child(preview_rank)
+	_display_label(visual,"Preview only · T11–15 Expert")
+	var preview_feature:=_display_label(visual,"")
+	_private_fit_preview.tier_preview_changed.connect(func(feature:String):preview_feature.text=feature)
+	# Show the same installed rank art used by the live Core sortie.
+	_private_fit_preview.set_preview_tier(_private_preview_tier)
+	preview_rank.value_changed.connect(func(value:float):
+		_private_preview_tier=int(value)
+		_private_fit_preview.set_preview_tier(_private_preview_tier))
+	_display_label(visual, "Representative firing pattern · dashed = delayed · not to scale")
 	var rows := VBoxContainer.new()
 	rows.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	arrangement.add_child(rows)

@@ -36,9 +36,12 @@ var _choices := {}
 var _gear := {}
 var _tier := 0
 var _timers := {}
+const TierVisual := preload("res://art/vanguard/tier_visual.gd")
+var _core_rank_visual: TierVisual
 
 
 func fit(style: String, gear: Dictionary, tier: int, choices: Dictionary = {}) -> void:
+	if is_instance_valid(_core_rank_visual):_core_rank_visual.hide()
 	if style not in STYLES:
 		style = DEFAULT_STYLE
 	var style_root := "res://art/vanguard/" + style + "/"
@@ -83,6 +86,16 @@ func fit(style: String, gear: Dictionary, tier: int, choices: Dictionary = {}) -
 		part.get_node("Cue").texture = resolved[part][2]
 
 
+func fit_core(style: String, gear: Dictionary, tier: int, choices: Dictionary = {}) -> void:
+	fit(style, gear, clampi(tier,1,3), choices)
+	if not is_instance_valid(_core_rank_visual):
+		_core_rank_visual=TierVisual.new()
+		_core_rank_visual.name="CoreRankVisual"
+		add_child(_core_rank_visual)
+	_core_rank_visual.configure(gear.get("primary","pulse_cannon"),tier)
+	_core_rank_visual.show()
+
+
 func set_crossline_side(side: int) -> void:
 	_timers.erase("Primary")
 	$Primary/Cue.flip_h = side > 0
@@ -94,6 +107,9 @@ func _texture(path: String) -> Texture2D:
 
 
 func set_reduced_effects(reduced: bool) -> void:
+	if is_instance_valid(_core_rank_visual) and _core_rank_visual.reduced!=reduced:
+		_core_rank_visual.reduced=reduced
+		_core_rank_visual.queue_redraw()
 	$Lights.self_modulate.a = 0.32 if reduced else 0.68
 	$Trail.self_modulate.a = 0.20 if reduced else 0.46
 

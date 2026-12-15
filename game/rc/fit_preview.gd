@@ -3,9 +3,13 @@ extends Control
 ## simulation, ownership mutation, hidden fit substitution or rank promise.
 const Hull := preload("res://art/vanguard/fittings.tscn")
 const Fit := preload("res://profile/core_fit_contract.gd")
+signal tier_preview_changed(feature: String)
 var _fittings: Node2D
 var _draft: Dictionary = {}
 var _valid := false
+var preview_tier := 3
+var tier_model: Dictionary = {}
+const TierVisual := preload("res://art/vanguard/tier_visual.gd")
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -32,12 +36,19 @@ func set_draft(draft: Dictionary) -> void:
 		if draft.get("gear", {}).get(slot, "") not in Fit.Modules.SLOT_MODULES[slot]:
 			_valid = false
 	if _valid:
-		# Existing visual art only defines T1–3. R12 extends the actual ladder;
-		# this preview depicts the installed fitting, not a chosen combat tier.
-		_fittings.fit(draft.style, draft.gear, 3, draft.choices)
+		# Preview only: no changes to equipped draft or starting tier.
+		_fittings.fit_core(draft.style, draft.gear, preview_tier, draft.choices)
+		_fittings.set_reduced_effects(true)
+		tier_model=TierVisual.describe(draft.gear.primary,preview_tier)
 		_valid = _fittings._gear == draft.gear
 	_fittings.visible = _valid
+	tier_preview_changed.emit(String(tier_model.get("label","Unavailable")) if _valid else "Unavailable")
 	queue_redraw()
+
+func set_preview_tier(tier: int) -> void:
+	preview_tier=clampi(tier,1,15)
+	if not _draft.is_empty():set_draft(_draft)
+
 
 func _draw() -> void:
 	var c := Color("70b2c5")
@@ -48,20 +59,24 @@ func _draw() -> void:
 	if not _valid: return
 	var from := Vector2(size.x * 0.5, size.y * 0.49)
 	var top := size.y * 0.10
-	var left := size.x * 0.25
-	var right := size.x * 0.75
-	match _draft.gear.primary:
-		"pulse_cannon":
-			for x in [-12.0, 0.0, 12.0]: draw_line(from + Vector2(x,0), Vector2(from.x+x,top), c, 2.0, true)
-		"plasma_spreader":
-			for end in [left, from.x, right]: draw_line(from, Vector2(end,top), c, 2.0, true)
-		"warden_plasma_cannon": draw_line(from, Vector2(from.x,top), Color("ffcf88"), 5.0, true)
-		"flare_cannon":
-			var split := from.lerp(Vector2(from.x,top),0.50)
-			draw_line(from,split,c,3.0,true)
-			for end in [left, right]: draw_line(split,Vector2(end,top),c,2.0,true)
-		"threadbeam":
-			draw_line(from, Vector2(from.x,top), Color("7fe9e2"), 6.0,true)
-		"crossline_cannon":
-			draw_line(from,Vector2(left,top),c,2.0,true)
-			draw_line(from,Vector2(right,top),Color("416e86"),2.0,true)
+	if _draft.gear.primary=="threadbeam":
+		draw_line(from,Vector2(from.x,top),Color("7fe9e2"),4.0,true)
+		return
+	# A representative real canonical volley, not a simultaneous promise
+	# or literal trajectory after optional utility modifiers. Delayed
+	# rows are dashed; a real fork branches at its compressed split range.
+	for event in tier_model.get("events",[]):
+		var origin:=from+Vector2(float(event.offset)*.65,0)
+		var direction:=Vector2.UP.rotated(float(event.angle))
+		var travel:=maxf(18.0,from.y-top)
+		var end:=origin+direction*travel
+		var ink:=Color("eac9ff") if preview_tier>10 else c
+		if float(event.split)>=0.0:
+			var split:=origin+direction*travel*clampf(float(event.split)/360.0,.22,.78)
+			draw_line(origin,split,ink,2,true)
+			for side in [-1,1]:
+				draw_line(split,split+direction.rotated(float(event.split_angle)*side)*travel*.33,ink,2,true)
+		elif float(event.delay)>0.0:
+			draw_dashed_line(origin,end,ink,2,7,true)
+		else:
+			draw_line(origin,end,ink,2,true)
