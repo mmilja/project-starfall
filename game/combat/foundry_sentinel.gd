@@ -14,6 +14,8 @@ var bay := 0
 var elapsed := 0.0
 var contacted := false
 var bolts_fired := 0
+var rc2_gantry_x:=360.0
+const RC2_GANTRY_SPEED:=90.0
 
 
 const PART_ART := [preload("res://art/dead_colony/closed.svg"), preload("res://art/dead_colony/controller.svg"), preload("res://art/dead_colony/coil.svg")]
@@ -28,6 +30,11 @@ func _init() -> void:
 
 
 func target_center(part: int) -> Vector2:
+	if rc2_redesign:
+		var x:=rc2_gantry_x-360.0
+		if part==Part.CONTROLLER:return CONTROLLER+Vector2(x,0)
+		if part==Part.COIL:return COIL+Vector2(x,0)
+		return Vector2(rc2_gantry_x,365)
 	match part:
 		Part.CONTROLLER:
 			return CONTROLLER
@@ -53,6 +60,11 @@ func salvage_ids() -> Dictionary:
 
 
 func advance_pattern(delta: float) -> void:
+	# Open vent/gantry transit is the actual moving vulnerability. The
+	# next bay is reached before warning starts, with no teleport.
+	if rc2_redesign and phase==Phase.OPEN:
+		var next:float=BAYS[(bay+1)%BAYS.size()]
+		rc2_gantry_x=move_toward(rc2_gantry_x,next,RC2_GANTRY_SPEED*minf(delta,maxf(0.0,TIMES[phase]-elapsed)))
 	elapsed += delta
 	if elapsed >= TIMES[phase]:
 		elapsed -= TIMES[phase]
@@ -72,7 +84,8 @@ func advance_pattern(delta: float) -> void:
 	if phase == Phase.BOLTS and hp[Part.COIL] > 0 and bolts_fired < 2 and elapsed >= bolts_fired * 0.4:
 		$CoilBolt.play()
 		bolts_fired += 1
-		bolt_launched.emit(COIL, COIL.direction_to(ship.position))
+		var origin:=target_center(Part.COIL)
+		bolt_launched.emit(origin,origin.direction_to(ship.position))
 	queue_redraw()
 
 
@@ -80,12 +93,16 @@ func _draw() -> void:
 	var core := target_center(Part.CORE)
 	var warning := phase == Phase.WARNING
 	if hp[Part.CONTROLLER] > 0 and (warning or phase == Phase.PULSE):
-		var lane := Rect2(core.x - HALF_LANE, 390, 2 * HALF_LANE, 550)
+		var lane := Rect2(BAYS[bay] - HALF_LANE if rc2_redesign else core.x - HALF_LANE, 390, 2 * HALF_LANE, 550)
 		draw_rect(lane, Color("#ffcf6740") if warning else Color("#ff9867aa"))
 		draw_rect(lane, Color.WHEAT, false, 2)
 		for y in range(400, 914, 24):
 			draw_line(Vector2(lane.position.x, y + 18), Vector2(lane.end.x, y), Color.WHEAT, 2)
-	draw_texture(preload("res://art/dead_colony/chassis.svg"), Vector2(260, 245))
+	if rc2_redesign:
+		_draw_rc2_rig()
+		if hp[Part.CONTROLLER]>0 and phase in [Phase.WARNING,Phase.PULSE]:
+			draw_line(target_center(Part.CONTROLLER),Vector2(BAYS[bay],390),Color.WHEAT,3,true)
+	else:draw_texture(preload("res://art/dead_colony/chassis.svg"), Vector2(260, 245))
 	for part in hp.size():
 		var center := target_center(part)
 		var radius := Vector2.ONE * target_radius(part)
@@ -100,3 +117,24 @@ func _draw() -> void:
 	if (phase in [Phase.WARNING, Phase.PULSE] and hp[Part.CONTROLLER] == 0) or (phase == Phase.BOLTS and hp[Part.COIL] == 0):
 		cue = "Lane clear"
 	draw_string(ThemeDB.fallback_font, Vector2(20, 425), "%s   •   Core bay: %s" % [cue, BAY_NAMES[bay]])
+
+
+func _draw_rc2_rig()->void:
+	var o:=Vector2(rc2_gantry_x-360,0)
+	# Fixed frame plus a moving armored gantry; the open vent and part
+	# fittings share the very same pose used for live damage.
+	draw_rect(Rect2(210,205,300,18),Color("3b4149"))
+	draw_rect(Rect2(210,208,300,5),Color("b49e7c"))
+	for x in [220,500]:draw_rect(Rect2(x-8,207,16,185),Color("414a52"))
+	var hull:=PackedVector2Array([o+Vector2(280,235),o+Vector2(440,235),o+Vector2(473,279),o+Vector2(452,357),o+Vector2(395,397),o+Vector2(325,397),o+Vector2(268,357),o+Vector2(247,279)])
+	draw_colored_polygon(hull,Color("3d4851"))
+	var border:=hull.duplicate();border.append(hull[0]);draw_polyline(border,Color("d4c3a0"),3,true)
+	for side in [-1,1]:
+		var inner:=Rect2(o+Vector2(360+side*64-19,297),Vector2(38,42))
+		draw_rect(inner,Color("272d35"))
+		for i in 4:
+			var y:=inner.position.y+7+i*9
+			draw_line(Vector2(inner.position.x+5,y),Vector2(inner.end.x-5,y),Color("ffc073") if phase==Phase.OPEN else Color("8c7762"),3,true)
+		draw_line(o+Vector2(360+side*26,235),o+Vector2(360+side*26,212),Color("c7a77b"),6,true)
+	var core:=target_center(Part.CORE)
+	draw_arc(core,target_radius(Part.CORE)+8,0,TAU,32,Color("ffb065") if phase==Phase.OPEN else Color("65747c"),4,true)

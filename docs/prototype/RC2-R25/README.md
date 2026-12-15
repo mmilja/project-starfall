@@ -1,0 +1,7 @@
+# RC2 R25 — Foundry Sentinel gantry and vent identity
+
+Private expanded Colony Lab only. The original controller, coil and core retain HP 6/6/24 and original warning, pulse, volley and open durations. The industrial silhouette has a fixed outer rail frame, moving armored gantry, glowing open vent rows and separate coil/controller fittings. The rail warning links the physical living controller to the locked bay; the two actual coil bolts launch from its fitted current center. Original public/legacy scenes and assets remain intact.
+
+The gantry translates to the next existing bay during the actual open vulnerability, bounded at 90px/s. All fitted parts and core follow the same live pose. It arrives before the next warning, where the actual lane is fixed; there is no teleport or sweeping the active rail. Previous and current contact centers feed actual swept collision. The change is only motion and presentation, not an arbitrary health or opening adjustment.
+
+Four complete real Lab low/high input routes cleared the 755q ledger and retained one carrier each, with high minimum 144.467s. Two more actual route-to-boss comparisons witness real rail safe/accepted contact, actual two coil origins, bounded motion only during open, old core position rejection and actual open moved core damage, eventual genuine victory and unchanged Induction Coil salvage. The R19 prior 10 complete route matrix remains green, including all 110 actual rail crossings. The large human readability and difficulty questions remain for the integrated native candidate.
