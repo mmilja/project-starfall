@@ -102,7 +102,7 @@ func _draw() -> void:
 		draw_texture_rect(preload("res://art/enemies/wraith.png"), Rect2(scout - Vector2(22, 22), Vector2(44, 44)), false)
 	if cycle == Cycle.CURVE and elapsed < LEAD:
 		draw_line(target_center(3), curve.position_at(0), Color("#ffe3a0"), 3)
-		curve.draw_warning(self)
+		curve.draw_warning(self, threat_visual() if core_threat_sources else {})
 	elif cycle != Cycle.CURVE:
 		for index in (2 if cycle == Cycle.LINK else 1):
 			if elapsed >= (LEAD if index == 0 else SECOND):

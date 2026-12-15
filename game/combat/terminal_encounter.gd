@@ -23,6 +23,12 @@ var confirmed_id: StringName = &""
 var ship: Vanguard
 var hp: Array
 var contacts := 0
+var core_threat_sources := false
+
+func threat_visual() -> Dictionary:
+	var visual: Dictionary = get_node("/root/LocalProfile").profile.settings.duplicate() if is_inside_tree() else {}
+	visual["Core threat sources"] = core_threat_sources
+	return visual
 
 
 func core_destroyed() -> bool:

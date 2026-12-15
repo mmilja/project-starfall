@@ -23,6 +23,9 @@ func ends_at() -> float:
 
 func draw(canvas: CanvasItem, height: float, active: bool, visual: Dictionary = {}) -> void:
 	var lane := Rect2(left, 0.0, right - left, height)
+	if visual.get("Core threat sources", false):
+		_draw_core_lane(canvas, lane, active, visual)
+		return
 	if debris_passage:
 		_draw_debris(canvas, lane, active, visual)
 		return
@@ -58,3 +61,28 @@ func _draw_debris(canvas: CanvasItem, lane: Rect2, active: bool, visual: Diction
 	var gap := Vector2(escape_x, lane.end.y - 135)
 	canvas.draw_polyline(PackedVector2Array([gap + Vector2(-18,-12), gap, gap + Vector2(18,-12)]), ink, outline, true)
 	canvas.draw_string(ThemeDB.fallback_font, gap + Vector2(-55, -22), "SAFE GAP", HORIZONTAL_ALIGNMENT_CENTER, 110, 18, ink)
+
+
+func _draw_core_lane(canvas: CanvasItem, lane: Rect2, active: bool, visual: Dictionary) -> void:
+	var high: bool = visual.get("High contrast", false)
+	var outline := 5.0 if visual.get("Warning outlines", false) else 3.0
+	var ink := Color.WHITE if high else (Color("ff956f") if active else Color("ffe399"))
+	# Actual collision column, not a wider decorative glow. Transparent so
+	# projectiles and enemies remain readable inside the dangerous region.
+	canvas.draw_rect(lane, Color(ink, 0.27 if active else 0.09))
+	for x: float in [lane.position.x, lane.end.x]:
+		var a := Vector2(x, lane.position.y)
+		var b := Vector2(x, lane.end.y)
+		if active:
+			canvas.draw_line(a, b, ink, outline, true)
+		else:
+			canvas.draw_dashed_line(a, b, ink, outline, 14.0, true)
+	var center := Vector2(lane.get_center().x, 18)
+	if not debris_passage:
+		canvas.draw_texture_rect(preload("res://art/dead_colony/emitter.svg"), Rect2(center - Vector2(32, 14), Vector2(64, 28)), false)
+	var label := ("DEBRIS" if debris_passage else "RAIL") + (" ACTIVE" if active else " CHARGING")
+	canvas.draw_string(ThemeDB.fallback_font, Vector2(lane.position.x, 62), label, HORIZONTAL_ALIGNMENT_CENTER, lane.size.x, 16, ink)
+	var gap := Vector2(escape_x, lane.end.y - 115)
+	var safe := Color.WHITE if high else Color("a8f3d9")
+	canvas.draw_polyline(PackedVector2Array([gap + Vector2(-12,-10), gap, gap + Vector2(12,-10)]), safe, 3.0, true)
+	canvas.draw_string(ThemeDB.fallback_font, gap + Vector2(-48,-17), "SAFE GAP", HORIZONTAL_ALIGNMENT_CENTER, 96, 13, safe)

@@ -127,7 +127,7 @@ func proof()->Dictionary:
 
 
 func _draw()->void:
-	var visual:Dictionary=get_node("/root/LocalProfile").profile.settings if is_inside_tree() else {}
+	var visual:Dictionary=threat_visual()
 	var ink:=Color.WHITE if visual.get("High contrast",false) else Color("ffe3a0")
 	if preview!=null:preview.draw_warning(self,visual)
 	var core:=target_center(0);var support:=target_center(1);var regulator:=target_center(2)
