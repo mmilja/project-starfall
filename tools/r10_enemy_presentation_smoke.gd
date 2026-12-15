@@ -1,0 +1,71 @@
+extends "c29r_horizon_qualification_smoke.gd"
+const Present := preload("res://combat/enemy_presentation.gd")
+const Lab := preload("res://rc/test_lab.gd")
+const Scope := preload("res://rc/private_scope.gd")
+
+func verify() -> void:
+	root.size=Vector2i(720,960)
+	node_added.connect(func(node:Node):
+		if node is AudioStreamPlayer:node.stream=null)
+	check(Scope.editor_requested(),"Private editor scope")
+	var live:=root.get_node("LocalProfile")
+	var untouched:Dictionary=live.profile.duplicate(true)
+	var store:=Lab.fresh()
+	if store==null:quit(1);return
+	var before:Dictionary=store.profile.duplicate(true)
+	var signatures:={}
+	for key in Present.ROLE_KEYS+["coordinator","escort","lens"]:
+		var shape:=Present.fitting(key)
+		check(shape.size()>=3 and not signatures.has(str(shape)),"Distinct role fitting "+key)
+		for point in shape:check(absf(point.x)<=0.5 and absf(point.y)<=0.5,"Role art inside authored footprint")
+		signatures[str(shape)]=true
+	var total_cues:=0
+	var actual_arrivals:=0
+	var hidden:=0
+	var observed:={}
+	var rows:=0
+	for mode in ["Normal","Expert","Bullet Hell"]:
+		for route in (Session.CHAIN if mode!="Bullet Hell" else [Fit.ARMADA]):
+			var scene:=Lab.mount(store,mode,route,9,Fit.current_draft(store)) as Sortie
+			if scene==null:check(false,"Actual route mount");quit(1);return
+			root.add_child(scene)
+			scene.set_physics_process(false);scene._ship.set_physics_process(false)
+			var director:=scene._waves
+			var pending:={}
+			var witnessed:={}
+			var fire:=scene.control_action(&"primary_fire")
+			for tick in 960:
+				if not scene.run.is_alive() or scene._terminal!=null:break
+				var wave:=director.wave_index
+				var cues:=Present.arrivals(director)
+				for cue in cues:
+					check(cue.lead>0.0 and cue.lead<=Present.ARRIVAL_LEAD and not director._ambushes.has(cue.id),"Only actual nonambush scheduled arrival")
+					var key:="%d:%s"%[wave,cue.id]
+					if not pending.has(key):
+						pending[key]=cue;total_cues+=1
+				for enemy in director.live_enemies:
+					var key:="%d:%s"%[wave,enemy.spawn.id]
+					var art:=Present.role_key(enemy.definition)
+					observed[art]=true
+					check(enemy.radius==enemy.definition.radius and enemy.position.is_finite(),"Actual body unchanged")
+					if enemy.ambush!=null and enemy.visibility<1.0:
+						hidden+=1
+						check(not cues.any(func(c):return c.id==enemy.spawn.id),"Hidden ambush still hidden")
+					if pending.has(key) and not witnessed.has(key):
+						check(pending[key].origin==enemy.route.points[0],"Cue at exact real mirrored route origin")
+						witnessed[key]=true;actual_arrivals+=1
+				var target:=360.0
+				for enemy in director.live_enemies:
+					if director.can_damage(enemy) and enemy.visibility>=1.0:target=enemy.position.x;break
+				target=curve_safe_target(scene,target)
+				steer(scene,target,false)
+				Input.action_press(fire)
+				scene._physics_process(STEP)
+			for action in [fire,&"steer_left",&"steer_right"]:Input.action_release(action)
+			check(director.validation_errors.is_empty() and not director.budget.failed,"Actual route budget unchanged")
+			rows+=1
+			scene.queue_free();await process_frame
+	check(total_cues>0 and actual_arrivals>0 and hidden>0 and observed.size()>=5,"Actual arrivals and hidden ambush witnessed")
+	check(store.profile==before and live.profile==untouched and not FileAccess.file_exists(store.save_path),"No lab or real profile banking")
+	print("R10 actual Core role art, arrivals and ambush rows=%d cues=%d arrivals=%d hidden=%d roles=%d failures=%d"%[rows,total_cues,actual_arrivals,hidden,observed.size(),failures])
+	store.free();quit(int(failures>0))
