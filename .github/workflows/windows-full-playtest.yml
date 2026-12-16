@@ -1829,15 +1829,6 @@ jobs:
           $profile = Join-Path $env:APPDATA 'Godot/app_userdata/Project Starfall'
           if (Test-Path (Join-Path $profile 'profile.save')) { throw "R40b created a legacy save" }
 
-      - name: Verify R32 genuine integrated Normal Expert Bullet and cold records on Windows
-        shell: pwsh
-        run: |
-          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'r32-integrated-candidate'
-          $pilot = (Resolve-Path tools/r32_integrated_candidate_smoke.gd).Path
-          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot res://rc/private_core_entry.tscn 2>&1
-          $code = $LASTEXITCODE
-          $log | Write-Output
-          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^R32 actual Normal=6 min=[0-9.]+ Expert=6 min=[0-9.]+ Bullet=[0-9.]+ physical_offers=[0-9]+ failures=0$')) { throw "R32 integrated source or actual mode persistence failed" }
       - name: Verify S09d1 actual Normal rank carry and atomic retry on Windows
         shell: pwsh
         run: |
@@ -1847,17 +1838,6 @@ jobs:
           $code = $LASTEXITCODE
           $log | Write-Output
           if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^S09d1 actual Normal rank carry stages=2 retry_save=1 standalone=1 failures=0$')) { throw "S09d1 actual carry authority failed" }
-      - name: Verify R37 actual four mode title, briefing, retry and replay on Windows
-        shell: pwsh
-        run: |
-          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'r32-integrated-candidate'
-          $pilot = (Resolve-Path tools/r37_full_mode_ui_smoke.gd).Path
-          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot res://rc/private_core_entry.tscn 2>&1
-          $code = $LASTEXITCODE
-          $log | Write-Output
-          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^R37 actual four mode menu starts=2 replay=2 failures=0$')) { throw "R37 actual private four-mode menu failed" }
-
-
 
   windows-rc3-orbital:
     if: ${{ github.event_name == 'workflow_dispatch' || contains(github.event.pull_request.labels.*.name, 'full-checkpoint') }}
@@ -2119,6 +2099,15 @@ jobs:
           $log | Write-Output
           if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:')) { throw "Godot source import failed" }
 
+      - name: Verify R32 genuine integrated Normal Expert Bullet and cold records on Windows
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'r32-integrated-candidate'
+          $pilot = (Resolve-Path tools/r32_integrated_candidate_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot res://rc/private_core_entry.tscn 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^R32 actual Normal=6 min=[0-9.]+ Expert=6 min=[0-9.]+ Bullet=[0-9.]+ physical_offers=[0-9]+ failures=0$')) { throw "R32 integrated source or actual mode persistence failed" }
       - name: Verify R36 actual full Bullet campaign authority and independent cold records on Windows
         shell: pwsh
         run: |
@@ -2128,6 +2117,17 @@ jobs:
           $code = $LASTEXITCODE
           $log | Write-Output
           if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^R36 actual full Bullet stages=12 min=[0-9.]+ replays=2 failures=0$')) { throw "R36 actual full Bullet authority failed" }
+
+      - name: Verify R37 actual four mode title, briefing, retry and replay on Windows
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'r32-integrated-candidate'
+          $pilot = (Resolve-Path tools/r37_full_mode_ui_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot res://rc/private_core_entry.tscn 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^R37 actual four mode menu starts=2 replay=2 failures=0$')) { throw "R37 actual private four-mode menu failed" }
+
 
 
   windows-bullet-normal:
