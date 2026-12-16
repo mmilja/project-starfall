@@ -88,12 +88,16 @@ func verify() -> void:
 	scene._ship.set_physics_process(false)
 	scene._physics_process(0.6)
 	var waves = scene._waves
-	check(waves.cued_escort(waves.sequences[0]).spawn.id == &"west", "first cue")
+	var cued = waves.cued_escort(waves.sequences[0])
+	check(cued.spawn.id == &"west", "first cue")
+	var cue_muzzle: Vector2 = cued.position + Vector2.DOWN * cued.radius
 	if "--capture" in OS.get_cmdline_user_args():
 		scene.queue_redraw()
 		await RenderingServer.frame_post_draw
 		var img := root.get_texture().get_image()
-		for sample in [[Vector2(180,335),Color("ffcf81")],[Vector2(210,500),Color("81c7ff")]]:
+		# The amber intent is now at the real gunner muzzle, not the
+		# removed arrow tip. Keep the second blue visual sample unchanged.
+		for sample in [[cue_muzzle,Color("ffcf81")],[Vector2(210,500),Color("81c7ff")]]:
 			var pixel := img.get_pixelv(Vector2i(sample[0] * Vector2(img.get_size()) / Vector2(720,960)))
 			var expected_color: Color = sample[1]
 			check(Vector3(pixel.r,pixel.g,pixel.b).distance_to(Vector3(expected_color.r,expected_color.g,expected_color.b)) < 0.2, "rendered cue at %s" % sample[0])
@@ -111,6 +115,8 @@ func verify() -> void:
 	check(scene._bolts.size() == 1, "first actual bolt")
 	var bolt = scene._bolts[0]
 	var start: Vector2 = bolt.position
+	check(bolt.threat_source != null and bolt.threat_source.authored_id == &"west" and bolt.threat_source.launch_anchor == cue_muzzle,
+		"actual committed gunner source matches the rendered muzzle")
 	waves.damage(waves._member(&"queen",1.25), 100)
 	scene._physics_process(0.25)
 	check(scene._bolts.has(bolt) and bolt.position.is_equal_approx(start + Vector2.DOWN * scene.BOLT_SPEED * 0.25), "pending bolt trajectory")
