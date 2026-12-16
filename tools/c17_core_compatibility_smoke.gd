@@ -1,4 +1,9 @@
-extends "o01_trial_snapshot_smoke.gd"
+extends SceneTree
+
+const STEP := 1.0 / 60.0
+const Trials := preload("res://combat/trial_catalog.gd")
+var scene: Node
+var failures := 0
 
 const Sortie := preload("res://combat/sortie.gd")
 const CoreScene := preload("res://combat/c02_passive_shield_fixture.tscn")
@@ -10,6 +15,31 @@ const Warden := preload("res://combat/warden_encounter.tscn")
 const SavedStore := preload("res://profile/local_profile.gd")
 const HorizonSource := preload("res://combat/encounters/event_horizon.tres")
 const ProbePath := "user://c16-probe/c17.save"
+
+
+func _initialize() -> void:
+	verify.call_deferred()
+
+
+func check(ok: bool, message: String) -> void:
+	if not ok:
+		failures += 1
+		printerr(message)
+
+
+func steer(ship: Node2D, target: float, mouse: bool) -> void:
+	var delta := target - ship.position.x
+	if mouse:
+		var event := InputEventMouseMotion.new()
+		event.screen_relative = Vector2(1, 0)
+		event.position = ship.get_parent().get_global_transform_with_canvas() * Vector2(target, ship.position.y)
+		ship._input(event)
+	else:
+		Input.action_release("steer_left")
+		Input.action_release("steer_right")
+		if absf(delta) > 4.6:
+			Input.action_press("steer_right" if delta > 0 else "steer_left")
+	ship._physics_process(STEP)
 
 
 func mount(next: Sortie) -> void:
