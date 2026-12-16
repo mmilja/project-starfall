@@ -45,7 +45,7 @@ func mount_armada(store:Node,seed_root:String,selected:=false)->Sortie:
 	root.add_child(scene)
 	scene.set_physics_process(false)
 	scene._ship.set_physics_process(false)
-	check(scene._waves.budget!=null and ArmadaLibrary.verify(scene.armada_qualification_manifest()) and scene._manifest_recovery!=null and scene._ledger!=null and scene.run.primary_tier==9 and scene.run.passive_shields==0 and scene.run.primary_tier_cap==10 and not scene._finale_fixture_enabled(),"Actual Armada T9 entry without GF06 scripted floor/credits")
+	check(scene._waves.budget!=null and ArmadaLibrary.verify(scene.armada_qualification_manifest()) and scene._manifest_recovery!=null and scene._ledger!=null and scene.run.primary_tier==9 and scene.run.passive_shields==0 and scene.run.primary_tier_cap==10 and not scene.has_method("_finale_fixture_enabled"),"Actual Armada T9 entry without GF06 scripted floor/credits")
 	return scene
 
 func fly_armada(scene:Sortie,mouse:bool,tier:int,relay_mode:String,lens_mode:String,boss_mode:String,fail_save:=false,diagnostic:=true)->Dictionary:
