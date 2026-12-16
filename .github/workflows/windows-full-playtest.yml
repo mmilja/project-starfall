@@ -1883,6 +1883,15 @@ jobs:
           $code = $LASTEXITCODE
           $log | Write-Output
           if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^S11c actual Colony demo clears=2 collected=3 failures=0$')) { throw "S11c actual Colony equipment demonstration failed" }
+      - name: Verify S12a actual Crimson strategic campaign authority on Windows
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 's12a-crimson-strategy'
+          $pilot = (Resolve-Path tools/s12a_crimson_strategy_campaign_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot res://rc/private_core_entry.tscn 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^S12a actual Crimson strategic clears=2 failures=0$')) { throw "S11c actual Colony equipment demonstration failed" }
       - name: Verify S10b actual Orbital return campaign branches on Windows
         shell: pwsh
         run: |
