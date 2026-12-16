@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://2u7mgq5iwyvq"
-path="res://.godot/imported/crimson.svg-7a10e4159c660f7baf1c3f7b34e13057.ctex"
+uid="uid://dcpj4g0ufyg3l"
+path="res://.godot/imported/crimson.webp-ed5fa7dbb31beac40d2dd563bcde1b29.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://rc/art/sectors/crimson.svg"
-dest_files=["res://.godot/imported/crimson.svg-7a10e4159c660f7baf1c3f7b34e13057.ctex"]
+source_file="res://rc/art/sectors/crimson.webp"
+dest_files=["res://.godot/imported/crimson.webp-ed5fa7dbb31beac40d2dd563bcde1b29.ctex"]
 
 [params]
 
@@ -38,6 +38,3 @@ process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
 detect_3d/compress_to=1
-svg/scale=1.0
-editor/scale_with_editor_scale=false
-editor/convert_colors_with_editor_theme=false
