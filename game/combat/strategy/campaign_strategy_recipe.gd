@@ -33,6 +33,8 @@ static func demo_rules(route:String,mode:StringName)->Array:
 	return [
 		{"wave":&"r18_entry_patrol","owner":&"r18_entry_patrol_lead","module":&"plasma_spreader","early":true},
 		{"wave":&"r18_relay_patrol","owner":&"r18_relay_patrol_relief","module":&"crossline_cannon","early":true},
+		{"wave":&"r18_dive_screen","owner":&"r18_dive_screen_relief","module":&"warden_missile_rack","early":true},
+		{"wave":&"r18_last_sweep","owner":&"r18_last_sweep_lead","module":&"warden_plasma_cannon","early":false},
 	]
 
 static func compile(base:Dictionary,seed:Dictionary)->Dictionary:

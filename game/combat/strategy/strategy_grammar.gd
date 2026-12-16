@@ -221,22 +221,61 @@ static func _demo_proof(enc:CombatEncounter,wave_id:StringName,result:Dictionary
 	var proof:=Dynamic.legality(enc.waves[index],catalog,options)
 	return proof.ok
 
-static func _demo_pool(root:Dictionary,rule:Dictionary)->Dictionary:
+# A Warden Cannon introduction needs its actual armored hull. Replace
+# one eligible finite anonymous Rook slot by the existing authored
+# Bastion asset, with the original slot ID, ingress and clock preserved.
+static func _warden_demo_role(enc:CombatEncounter,id:StringName,owner:StringName)->CombatEncounter:
+	var out:=_copy(enc)
+	var index:=_wave_index(out,id)
+	if index<0:return null
+	var w:=out.waves[index].duplicate(false) as WaveDefinition
+	w.spawns=out.waves[index].spawns.duplicate();out.waves[index]=w
+	var original:=_source_actor(w,owner)
+	var catalog:=Catalog.new(enc)
+	if original==null or not catalog.errors.is_empty() or catalog.enemies[original.enemy_id].behavior!=Enemy.Behavior.ROOK or not original.reward_id.is_empty() or original.id in (catalog.clears[w.clear_id] as WaveClear).required_carriers or not original.demonstration_module.is_empty():return null
+	var stock:EnemyDefinition=preload("res://combat/encounters/opening_waves.tres").enemies.filter(func(e):return e.id==&"bastion")[0]
+	var definition:=stock.duplicate(false) as EnemyDefinition
+	definition.id=StringName(String(owner)+"_demo_bastion")
+	if out.enemies.any(func(e):return e.id==definition.id):return null
+	out.enemies.append(definition)
+	var actor:=original.duplicate(false) as SpawnEvent
+	actor.enemy_id=definition.id;actor.attack_interval_seconds=4.5;actor.core_open_seconds=2.8
+	w.spawns[w.spawns.find(original)]=actor
+	return out
+
+static func _demo_pool(root:Dictionary,rule:Dictionary,strategic:Dictionary)->Dictionary:
 	var meta:Dictionary=root.added.get(rule.wave,{})
 	if meta.is_empty():return _bad("Demo requires an exact dynamic packet")
 	var variants:Array=root.pools[rule.wave].prices.keys() if root.pools.has(rule.wave) else [meta.variant]
 	var maximum:=0;var evidence:Array[Dictionary]=[]
 	var physical:=preload("res://combat/strategy/physical_source_variants.gd")
+	var evasion:=preload("res://combat/strategy/evasive_family.gd")
 	for v in variants:
 		for right in [false,true]:
 			var enc:=CombatEncounter.new();enc.id=&"rc3_demo_pool"
 			var w:=Dynamic.add_packet(enc,String(rule.wave),meta.template,v,right)
 			if w==null:return _bad("Missing actual demo pool source")
 			enc.waves.append(w)
-			var result:=physical.equipment_demo(enc,rule.wave,rule.owner,rule.module,Price.MAX_Q)
-			if not result.ok or not _demo_proof(result.encounter,rule.wave,result,rule.early):return _bad("Unpaid or unsafe actual demo pool branch "+String(rule.wave))
-			maximum=maxi(maximum,result.debit_q)
-			evidence.append({"variant":v,"right":right,"debit":result.debit_q,"duration":result.proof.duration})
+			var options:Array=[enc]
+			if strategic.get("kind")==&"evasive":
+				var actor:=_source_actor(w,StringName(String(w.id)+"_needle"))
+				if actor==null or actor.id==rule.owner:return _bad("Conflicting demo evasion")
+				var original:FlightRoute=enc.routes.filter(func(r):return r.id==actor.route_id)[0]
+				var routes:=evasion.options(original)
+				if routes.size()!=3:return _bad("Missing complete evasive branch set")
+				options.clear()
+				for route in routes:
+					var branch:=_copy(enc)
+					branch.routes[branch.routes.find(original)]=route
+					options.append(branch)
+			for branch in options:
+				if rule.module==&"warden_plasma_cannon":
+					branch=_warden_demo_role(branch,rule.wave,rule.owner)
+					if branch==null:return _bad("Missing actual armored demo role")
+				var result:=physical.equipment_demo(branch,rule.wave,rule.owner,rule.module,Price.MAX_Q)
+				if not result.ok or not _demo_proof(result.encounter,rule.wave,result,rule.early):return _bad("Unpaid or unsafe actual demo pool branch "+String(rule.wave))
+				maximum=maxi(maximum,result.debit_q)
+				evidence.append({"variant":v,"right":right,"debit":result.debit_q,"duration":result.proof.duration,"alternative":Pacing.signature(branch.routes)})
 	return {"ok":true,"maximum":maximum,"evidence":evidence}
 
 static func compile(base:Dictionary,seed:Dictionary,rules:Dictionary,lab_seed:=false,return_rules:Array=[],demo_rules:Array=[])->Dictionary:
@@ -299,16 +338,22 @@ static func compile(base:Dictionary,seed:Dictionary,rules:Dictionary,lab_seed:=f
 	var demo_specs:Array[Dictionary]=[]
 	if not demo_rules.is_empty():
 		if mode!=&"normal" or demo_rules.size()>4:return _bad("Unadmitted equipment demo route")
+		# Establish the actual armored source role before reconstructing
+		# the ordered independent signature substitutions.
+		for rule in demo_rules:
+			if rule is Dictionary and rule.get("module")==&"warden_plasma_cannon":
+				runtime=_warden_demo_role(runtime,rule.wave,rule.owner)
+				if runtime==null:return _bad("Missing exact armored demo slot")
 		demo_base=runtime
 		var physical:=preload("res://combat/strategy/physical_source_variants.gd")
 		var seen_waves:={}
 		var seen_modules:={}
 		for rule in demo_rules:
 			if rule is not Dictionary or rule.size()!=4 or not rule.has_all(["wave","owner","module","early"]) or rule.wave is not StringName or rule.owner is not StringName or rule.module is not StringName or rule.early is not bool or seen_waves.has(rule.wave) or seen_modules.has(rule.module):return _bad("Invalid distinct demo rule")
-			if rules.has(rule.wave) and rules[rule.wave].kind!=&"support_control":return _bad("Conflicting demo role plan")
+			if rules.has(rule.wave) and rules[rule.wave].kind not in [&"support_control",&"evasive"]:return _bad("Conflicting demo role plan")
 			for reserve in return_rules:
 				if rule.wave in [reserve.from_wave,reserve.to_wave]:return _bad("Conflicting demo reserve")
-			var pool:=_demo_pool(root,rule)
+			var pool:=_demo_pool(root,rule,rules.get(rule.wave,{}))
 			if not pool.ok:return pool
 			var result:=physical.equipment_demo(runtime,rule.wave,rule.owner,rule.module,pool.maximum)
 			if not result.ok or not _demo_proof(result.encounter,rule.wave,result,rule.early):return _bad("Actual selected demo outside legal pool")

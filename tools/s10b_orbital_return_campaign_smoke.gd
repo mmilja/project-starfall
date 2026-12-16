@@ -51,7 +51,7 @@ func verify()->void:
 				steer(scene,360.0,true)
 				scene._physics_process(STEP)
 			check(scene.run.is_alive() and scene.encounter.waves[scene._waves.wave_index].id==rule.to_wave,"Real earlier wave resolved through physical exits, not injected return")
-		var row:=await actual(scene,escape)
+		var row:=await actual(scene,escape) if escape else play_row(scene,false,scene.run.primary_tier,"careful",26000,false,false,false,false,&"",Callable(),&"",rule.from_wave,rule.actor)
 		check(row.clear and row.seconds>=120 and scene._victory_saved and row.source_q==source.total_q and row.source_q==row.settled_q and scene._waves.return_reserve_completed(cert),"Actual full banked Orbital with settled paid reserve")
 		if not scene._victory_saved:quit(1);return
 		var events:=scene._waves.return_events()

@@ -14,7 +14,7 @@ func seeded_shapes(route:String)->Dictionary:
 		Fit.HORIZON:return horizon_roots()
 		_:return armada_roots()
 
-func play_row(scene:Sortie,mouse:bool,rank:int,style:String,ceiling_ticks:=MAX_TICKS,stop_on_physical:=false,stop_on_fleet:=false,stop_on_terminal:=false,require_no_bank:=true,stop_at_wave: StringName=&"", observer: Callable=Callable())->Dictionary:
+func play_row(scene:Sortie,mouse:bool,rank:int,style:String,ceiling_ticks:=MAX_TICKS,stop_on_physical:=false,stop_on_fleet:=false,stop_on_terminal:=false,require_no_bank:=true,stop_at_wave: StringName=&"", observer: Callable=Callable(),salvage_target:StringName=&"",priority_wave:StringName=&"",priority_actor:StringName=&"")->Dictionary:
 	var waves:=scene._waves
 	var ship:=scene._ship
 	var action:=scene.control_action(&"primary_fire")
@@ -120,6 +120,13 @@ func play_row(scene:Sortie,mouse:bool,rank:int,style:String,ceiling_ticks:=MAX_T
 				if capsule.id in [&"crossline_cannon",&"sweep_disc",&"anchor_shot",&"threadbeam",&"interceptor_pod",&"quick_charge_cell",&"vector_lens",&"signal_dart"]:
 					target=capsule.position.x
 					break
+		if boss==null and not priority_actor.is_empty() and scene.encounter.waves[waves.wave_index].id==priority_wave:
+			for enemy in waves.live_enemies:
+				if enemy.spawn.id!=priority_actor or not waves.can_damage(enemy) or enemy.position.y<0:continue
+				var travel:=maxf(0.0,ship.position.y-enemy.position.y)/(480.0 if scene._cannon.module_id=="plasma_spreader" else 800.0)
+				target=enemy.route.position_at(scene.run.elapsed_time-enemy.started_at+travel).x
+				fire=true
+				break
 		target=curve_safe_target(scene,target)
 		if style=="stationary" and boss==null and scene.encounter.waves[waves.wave_index].id in [&"r18_entry_sweep",&"r20_final_cross"]:
 			# Deliberate diagnostic: keep firing straight down center
@@ -144,7 +151,10 @@ func play_row(scene:Sortie,mouse:bool,rank:int,style:String,ceiling_ticks:=MAX_T
 	waves.authored_enemy_hit.disconnect(hit);waves.authored_enemy_defeated.disconnect(killed);scene.run.core_damage_accepted.disconnect(contact)
 	var terminal:=scene._terminal
 	var clear:=terminal!=null and terminal.outcome in [Terminal.Outcome.OFFER,Terminal.Outcome.VICTORY] and waves.budget.ended
-	if clear and terminal.outcome==Terminal.Outcome.OFFER:terminal.confirm_salvage(terminal.survivors[0])
+	if clear and terminal.outcome==Terminal.Outcome.OFFER:
+		var eligible:Array[int]=terminal._offered_salvage if terminal.has_demo_salvage_gate() else terminal.survivors
+		var preferred:=eligible.filter(func(part):return terminal.salvage_ids().get(part)==salvage_target)
+		terminal.confirm_salvage(preferred[0] if not preferred.is_empty() else eligible[0])
 	var recovery=scene._adaptive_pickup if scene._adaptive_pickup!=null else scene._manifest_recovery
 	kill_delays.sort()
 	var row:={"route":scene.sector_id,"rank":rank,"mouse":mouse,"style":style,"primary":scene._cannon.module_id,"seed":scene.qualification_attempt().seed.root,"source_q":waves.budget._total_q,"settled_q":waves.budget.resolved_q,"clear":clear,"alive":scene.run.is_alive(),"timeout":scene.run.is_alive() and not clear,

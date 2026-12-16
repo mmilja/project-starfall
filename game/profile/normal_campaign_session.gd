@@ -157,6 +157,25 @@ func authorizes_demo(base:CombatEncounter,specs:Array,scene:Node)->bool:
 	return authorizes_strategy(strategy,scene) and is_same(strategy,scene._waves._strategy_manifest) and is_same(base,strategy.get("demo_base")) and specs==strategy.get("demo_specs",[]) and not specs.is_empty()
 
 
+func authorizes_terminal_demo(scene:Node,terminal:Node)->bool:
+	if not is_instance_valid(scene) or not is_instance_valid(terminal) or scene._terminal!=terminal or terminal.run!=scene.run:return false
+	var strategy:Dictionary=scene.private_strategy_manifest()
+	return authorizes_strategy(strategy,scene) and is_same(strategy,scene._waves._strategy_manifest) and strategy.has("demo_specs") and strategy.encounter.waves.back().terminal_encounter!=null and terminal.scene_file_path==strategy.encounter.waves.back().terminal_encounter.resource_path and scene._waves._equipment_demo_gates.values().any(func(g):return g.terminal_scene_path==terminal.scene_file_path)
+
+
+func authorizes_terminal_demo_bank(terminal:Node,context:Dictionary)->bool:
+	var scene:=instance_from_id(_issued_scene) as Node
+	if not authorizes_terminal_demo(scene,terminal) or terminal._demo_salvage_director!=scene._waves or not terminal._offered_salvage.is_read_only() or not terminal.survivors.is_read_only() or not terminal.final_hp.is_read_only():return false
+	if context.get("receipt")!=_attempt.receipt or context.get("revision")!=_attempt.revision or context.get("route")!=_route or context.get("gear")!=_entry.gear or context.get("field")!=_origin.field:return false
+	var strategy:Dictionary=scene.private_strategy_manifest()
+	var budget=scene._waves.budget
+	if budget==null or budget.failed or not budget.ended or budget.resolved_q!=strategy.total_q or budget._receipts!=strategy.receipts or scene.encounter!=strategy.encounter or scene._waves._encounter!=strategy.encounter:return false
+	if not scene._waves.equipment_demo_bank_valid(strategy.demo_specs,terminal.run.pending_unlocks,scene._range.capsule_trace,terminal):return false
+	for id in terminal.salvage_ids().values():
+		if terminal.run.pending_unlocks.has(id) and terminal.confirmed_id!=id:return false
+	return true
+
+
 func live_route_supported(route: String) -> bool:
 	return _live_qualification and route in [Fit.ROUTE, Fit.COLONY, Fit.CRIMSON, Fit.HIVE, Fit.HORIZON, Fit.ARMADA]
 
@@ -304,7 +323,7 @@ func capture_terminal(scene: Node, terminal: Terminal, context: Dictionary, goal
 			if not authorizes_strategy(strategy,scene) or not is_same(strategy,scene._waves._strategy_manifest):return {}
 			admitted=strategy
 			if strategy.has("return_certificate") and not scene._waves.return_reserve_completed(strategy.return_certificate):return {}
-			if strategy.has("demo_specs") and not scene._waves.equipment_demo_bank_valid(strategy.demo_specs,terminal.run.pending_unlocks,scene._range.capsule_trace):return {}
+			if strategy.has("demo_specs") and not scene._waves.equipment_demo_bank_valid(strategy.demo_specs,terminal.run.pending_unlocks,scene._range.capsule_trace,terminal):return {}
 		elif not strategy.is_empty() or not scene._waves._strategy_manifest.is_empty():return {}
 		if budget==null or budget.failed or not budget.ended or budget.resolved_q!=admitted.total_q or budget._receipts!=admitted.receipts or scene._waves.wave_index!=admitted.encounter.waves.size() or scene.encounter!=admitted.encounter or scene._waves._encounter!=admitted.encounter:return {}
 		if not strategy.is_empty() and _terminal_snapshot.is_empty():
@@ -334,7 +353,7 @@ func capture_terminal(scene: Node, terminal: Terminal, context: Dictionary, goal
 			var manifest: Dictionary = scene.armada_qualification_manifest()
 			if budget.resolved_q != ArmadaLibrary.TOTAL or manifest.get("seed") != "%016x" % _attempt.seed.enemy or not ArmadaLibrary.verify(manifest): return {}
 	if _terminal_snapshot.is_empty():
-		var captured:=CoreOutcome.capture(terminal, context, goal, score)
+		var captured:=CoreOutcome.capture(terminal, context, goal, score,self)
 		if captured.is_empty():return {}
 		if _rank_carry_enabled():
 			var index:=CHAIN.find(_route)
