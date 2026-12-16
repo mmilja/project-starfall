@@ -1,6 +1,9 @@
 extends RefCounted
 ## Explicit private entry only. Ordinary F5 and ordinary exports stay Legacy.
 const ENTRY := "res://rc/private_core_entry.tscn"
+const DEFAULT_ENTRY := "res://rc/core_entry.tscn"
+const DEFAULT_SETTINGS := "user://core/settings.save"
+const DEFAULT_CAMPAIGN := "user://core/campaign.save"
 const FEATURE := "starfall_private_rc"
 const NAME := "Project Starfall RC2"
 
@@ -14,24 +17,49 @@ static func editor_requested() -> bool:
 			return true
 	return false
 
+# The explicit production Core entry can be tested beside the old title
+# until its complete replacement is ready. Scripted regression fixtures
+# and explicitly selected other scenes never accidentally use the new save.
+static func default_requested() -> bool:
+	if OS.has_feature(FEATURE) or ProjectSettings.get_setting("application/config/name") != "Project Starfall":
+		return false
+	var absolute := ProjectSettings.globalize_path(DEFAULT_ENTRY).replace("\\", "/")
+	var explicit := false
+	for raw in OS.get_cmdline_args():
+		var arg := String(raw).replace("\\", "/")
+		if arg in ["--script", "-s", "--editor", "-e", "--import"]:
+			return false
+		if arg == DEFAULT_ENTRY or arg == absolute or arg == "rc/core_entry.tscn":
+			explicit = true
+		elif arg.ends_with(".tscn") or arg.ends_with(".scn"):
+			return false
+	return explicit or ProjectSettings.get_setting("application/run/main_scene") == DEFAULT_ENTRY
+
+
 static func requested() -> bool:
-	return OS.has_feature(FEATURE) or editor_requested()
+	return OS.has_feature(FEATURE) or editor_requested() or default_requested()
 
 static func valid() -> bool:
 	if OS.has_feature(FEATURE):
 		return ProjectSettings.get_setting("application/config/name") == NAME and OS.get_user_data_dir().replace("\\", "/").to_lower().ends_with("/project starfall rc2")
-	return editor_requested()
+	return editor_requested() or default_requested()
 
 static func settings_path() -> String:
+	if default_requested(): return DEFAULT_SETTINGS
 	return "user://private_core_editor/settings.save" if editor_requested() and not OS.has_feature(FEATURE) else "user://private_core/settings.save"
 
 static func campaign_path() -> String:
+	if default_requested(): return DEFAULT_CAMPAIGN
 	return "user://c16-probe/rc2-editor/human-session.save" if editor_requested() and not OS.has_feature(FEATURE) else "user://c16-probe/rc2/human-session.save"
 
 static func lab_store(store: Node) -> bool:
 	return valid() and is_instance_valid(store) and not store.is_inside_tree() and bool(store.get_meta("starfall_lab", false)) and store.save_path == "user://c16-probe/rc2-lab/never-save.save"
 
+static func default_store(store: Node) -> bool:
+	return default_requested() and is_instance_valid(store) and not store.is_inside_tree() and bool(store.get_meta("starfall_core_default", false)) and not bool(store.get_meta("starfall_lab", false)) and store.save_path == DEFAULT_CAMPAIGN
+
 static func campaign_store(store: Node) -> bool:
+	if default_requested(): return default_store(store) and bool(store.get_meta("starfall_private_rc",false))
 	return valid() and is_instance_valid(store) and not store.is_inside_tree() and bool(store.get_meta("starfall_private_rc", false)) and not bool(store.get_meta("starfall_lab", false)) and store.save_path == campaign_path()
 
 # Explicit integrated private launcher, separate from historical RC1/R08 stores.
@@ -41,4 +69,4 @@ static func integrated_store(store:Node)->bool:
 # A temporary failed atomic save must not revoke the already admitted
 # in-process source witness. Initial launch still requires exact path.
 static func integrated_identity(store:Node)->bool:
-	return valid() and is_instance_valid(store) and not store.is_inside_tree() and bool(store.get_meta("starfall_private_rc",false)) and bool(store.get_meta("starfall_rc2_integrated",false)) and not bool(store.get_meta("starfall_lab",false)) and store.save_path.begins_with("user://c16-probe/")
+	return valid() and is_instance_valid(store) and not store.is_inside_tree() and bool(store.get_meta("starfall_private_rc",false)) and bool(store.get_meta("starfall_rc2_integrated",false)) and not bool(store.get_meta("starfall_lab",false)) and ((not default_requested() and store.save_path.begins_with("user://c16-probe/")) or (default_requested() and bool(store.get_meta("starfall_core_default",false)) and store.save_path.begins_with("user://core/")))

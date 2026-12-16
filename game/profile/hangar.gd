@@ -37,7 +37,7 @@ var _core_compare_id := ""
 
 
 func configure_core_recovery_comparison(store: Node, route: String, id: String, session: NormalCampaign = null) -> void:
-	if not is_inside_tree() and store != null and not store.is_inside_tree() and store.save_path.begins_with("user://c16-probe/") and id in store.profile.owned_modules and id in Modules.RECOVERIES and route in CoreCampaign.CHAIN and (session == null or session.has_banked_attempt(store, route)):
+	if not is_inside_tree() and store != null and not store.is_inside_tree() and (store.save_path.begins_with("user://c16-probe/") or preload("res://rc/private_scope.gd").default_store(store)) and id in store.profile.owned_modules and id in Modules.RECOVERIES and route in CoreCampaign.CHAIN and (session == null or session.has_banked_attempt(store, route)):
 		_core_compare_store = store
 		_core_compare_route = route
 		_core_compare_id = id

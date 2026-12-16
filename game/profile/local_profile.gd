@@ -85,6 +85,10 @@ func _ready() -> void:
 			return
 		save_path = scope.settings_path()
 		DirAccess.make_dir_recursive_absolute(save_path.get_base_dir())
+	if scope.default_requested():
+		if load_core_default(true) != OK:
+			push_warning("Core settings migration failed; original profile preserved.")
+		return
 	if load_profile() != OK:
 		push_warning("Local profile unavailable. Using starter gear for this session.")
 

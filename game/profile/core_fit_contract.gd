@@ -61,7 +61,7 @@ static func preset_draft(store: Node, index: int) -> Dictionary:
 
 
 static func inspect(store: Node, route: String, draft: Dictionary, live_route := false) -> Dictionary:
-	if not is_instance_valid(store) or store.is_inside_tree() or not store.save_path.begins_with("user://c16-probe/"):
+	if not is_instance_valid(store) or store.is_inside_tree() or (not store.save_path.begins_with("user://c16-probe/") and not preload("res://rc/private_scope.gd").default_store(store)):
 		return _deny("Only the isolated internal fitting store is supported")
 	if route != ROUTE and not (live_route and route in [COLONY, CRIMSON, HIVE, HORIZON, ARMADA]):
 		return _deny("This authored rank-proof library is only admitted for the named internal route")

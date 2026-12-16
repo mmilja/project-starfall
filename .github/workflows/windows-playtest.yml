@@ -2205,6 +2205,30 @@ jobs:
           $log | Write-Output
           if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:')) { throw "Godot source import failed" }
 
+      - name: Verify explicit production Core source entry and no legacy write
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'r40b-core-entry'
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 res://rc/core_entry.tscn -- --verify-private-rc 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)')) { throw "R40b source entry failed" }
+          foreach ($marker in @(
+            '^R40b CORE DEFAULT READY: production settings and campaign; no Legacy entry$',
+            '^R04 settings four pages, private rebind, audio persistence, scale focus passed$',
+            '^R05 actual collected pickups, shield absorb, tier loss, fatal and compact HUD passed$',
+            '^R06 flat keyboard and mouse practice, visible emitter actual shield shot and Extras return passed$',
+            '^R02 console pages and scale/focus 100-175 passed$',
+            '^R03 actual fitting preview six primaries and all secondary/utility art plus preserved draft passed$',
+            '^R12 actual fitting tier control and preview-only authority passed$',
+            '^R37 actual four modes 24 full routes and 24 bosses zero bank passed$',
+            '^R38 actual final paced Expert and Expert Bullet Lab source verified$'
+          )) {
+            if (-not ($log | Select-String $marker)) { throw "Missing Core source witness: $marker" }
+          }
+          $profile = Join-Path $env:APPDATA 'Godot/app_userdata/Project Starfall'
+          if (Test-Path (Join-Path $profile 'profile.save')) { throw "R40b created a legacy save" }
+
       - name: Verify R32 genuine integrated Normal Expert Bullet and cold records on Windows
         shell: pwsh
         run: |

@@ -618,7 +618,7 @@ func leave_normal_campaign() -> bool:
 
 ## Only an injected off-tree persistence probe, never the default profile.
 func configure_core_record_probe(store: Node) -> void:
-	if not is_inside_tree() and core_survival_fixture and fixture_results and store != null and not store.is_inside_tree() and store.save_path.begins_with("user://c16-probe/"):
+	if not is_inside_tree() and core_survival_fixture and fixture_results and store != null and not store.is_inside_tree() and (store.save_path.begins_with("user://c16-probe/") or preload("res://rc/private_scope.gd").default_store(store)):
 		_core_record_probe_store = store
 
 var _victory_saved := false
