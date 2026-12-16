@@ -3,6 +3,36 @@ const FullJ:=preload("res://profile/full_bullet_journey.gd")
 const FR:=preload("res://profile/full_bullet_records.gd")
 const Density:=preload("res://combat/pressure/bullet_campaign_library.gd")
 
+const Source := preload("res://combat/threat_source.gd")
+var source_bolts := 0
+var source_stages := 0
+var source_kinds := {}
+
+func actual(scene:Sortie, mouse:bool)->Dictionary:
+	await quiet(scene)
+	var before := source_bolts
+	var on_commit := func(bolt):
+		var source: Source = bolt.threat_source
+		check(source != null and source.is_valid(), "Every actual campaign bolt has physical provenance")
+		if source == null:
+			return
+		check(source.launch_anchor.is_equal_approx(bolt.position), "Immutable source anchor is launch position")
+		if source.kind == Source.Kind.ENEMY_MUZZLE:
+			var actors := scene._waves.live_enemies.filter(func(e): return e.serial == source.instance_serial and e.spawn.id == source.authored_id)
+			check(actors.size() == 1, "Muzzle belongs to actual named live actor")
+		elif source.kind == Source.Kind.TERMINAL_HARDPOINT:
+			check(scene._terminal != null, "Terminal hardpoint has live terminal")
+		elif source.kind == Source.Kind.WORLD_FIXTURE and scene._terminal == null:
+			check(scene._waves.world_projectors.any(func(projector): return projector.id == source.authored_id and projector.muzzle.is_equal_approx(source.launch_anchor)), "Source curve begins at its visible world fixture")
+		source_kinds[source.kind] = int(source_kinds.get(source.kind, 0)) + 1
+		source_bolts += 1
+	scene.hostile_bolt_committed.connect(on_commit)
+	var row := play_row(scene,mouse,scene.run.primary_tier,"careful",26000,false,false,false,false)
+	scene.hostile_bolt_committed.disconnect(on_commit)
+	check(source_bolts > before, "Stage exercised real sourced projectile emission")
+	source_stages += 1
+	return row
+
 func title_for(store:Node)->Node:
 	Route.open_normal_title(self,store);await scene_changed
 	var title:=current_scene
@@ -103,5 +133,7 @@ func verify()->void:
 	check(max_delta<=.15,"Configured entry four-mode durations broadly matched")
 	check(FR.valid(store.profile[FR.KEY],store.profile,store) and ER.valid(store.profile[ER.KEY],store.profile,store) and live.profile==untouched and not Records.publicly_eligible(store.profile),"Actual four cold records and no ordinary mutation")
 	check(clears==24 and worst_quiet<=4.0,"Complete four-mode gameplay and bounded measured quiet")
+	check(source_stages == 24 and source_bolts > 0 and source_kinds.size() >= 3, "All actual modes have attributable projectile sources")
+	print("R48b actual four mode source stages=%d bolts=%d kinds=%d failures=%d" % [source_stages, source_bolts, source_kinds.size(), failures])
 	print("R38 actual four mode clears=%d max_delta=%.3f worst_quiet=%.3f failures=%d"%[clears,max_delta,worst_quiet,failures])
 	await close_scene(current_scene);store.free();await process_frame;await process_frame;quit(int(failures>0))

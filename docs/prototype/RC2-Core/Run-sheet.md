@@ -7,6 +7,9 @@ engineering entry; do not confuse its saves with the ordinary Core profile.
 
 ## What to test
 
+This is the polished RC2 baseline, before the planned RC3 strategic enemy
+action changes. Feedback on remaining tactical repetition is welcome.
+
 1. Title → Campaign/Hangar/Settings/Extras: readability, obvious choices,
    visual ship and gear changes, previewed weapon behavior, comfortable
    display/windowed/borderless modes and input/audio/accessibility settings.
@@ -19,8 +22,15 @@ engineering entry; do not confuse its saves with the ordinary Core profile.
    Nebula → The Hive → Event Horizon → Final Armada. Look for engaging waves,
    smooth arrivals, differentiated enemy roles and moving bosses, clear attack
    sources and dodge lanes, useful pressure between waves, physical pickups
-   at enemy kills, visible weapon-rank changes, optional gear capsules and
-   actual boss salvage. No mid-wave shield battery or old lives display.
+   that appear where the enemy actually dies (not on a timer or at the end of
+   a wave), visible weapon-rank changes, optional gear capsules and actual
+   boss salvage. No mid-wave shield battery or old lives display.
+   Check the six different scenic backdrops and the Normal/Expert flagship
+   hulls, exposed mounts, shield/rail/curve tells and visible physical sources.
+   Inspect the world installations before hazards activate, and make sure
+   the source and required safe path stay understandable at reduced effects.
+   The compact boss salvage count gives surviving parts; actual part markers
+   and the result choices indicate which parts remain.
 4. Verify actual contiguous unlock, standalone replay of unlocked sectors,
    pause/resume, fresh variation on Retry, frozen Retry Save on a failed write,
    cold save reopen, no progress from Test Lab, no new unlocks from standalone.
