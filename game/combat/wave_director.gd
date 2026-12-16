@@ -647,7 +647,7 @@ func install_equipment_demo_gates(base:CombatEncounter,specs:Array,store:Node,au
 	var adapter=load("res://combat/strategy/equipment_demo_receipt.gd")
 	var moved:=core_sector_rewards
 	if not lab:
-		var canonical:=preload("res://combat/core_sector_rewards.gd").bind(scene.sector_id,_encounter,[])
+		var canonical:=preload("res://combat/core_sector_rewards.gd").bind(scene.sector_id,_encounter,[],specs.any(func(spec):return spec.get("module")==&"sweep_disc"))
 		if not canonical.ok:return false
 		moved=canonical.rows
 	for spec in specs:
