@@ -5,10 +5,10 @@ const UIScale := preload("res://ui/ui_scale.gd")
 const Modules := preload("res://profile/module_catalog.gd")
 
 const HINTS := {
-	"saffron_guard": "Bank original Orbital Defense without losing a life.",
+	"saffron_guard": "Clear Orbital Defense without an unshielded contact.",
 	"crimson_comet": "Bank original Orbital Defense with Warden Plasma Cannon and Warden Missile Rack fitted at launch.",
 	"eclipse_wing": "Own all three Iron Warden rewards.",
-	"prism_veil": "Bank Orbital Defense with Reflection Lens and a successful reflect.",
+	"prism_veil": "Historical reflection reward (existing owners only).",
 	"glacier_stencil": "Bank a Final Armada victory.",
 	"heatbloom_titanium": "Bank a Hive victory.",
 	"carbon_circuit": "Bank a Crimson Nebula victory.",
@@ -276,9 +276,9 @@ func _refresh() -> void:
 	if livery_locked and livery in LocalProfile.TRIAL_LIVERIES:
 		hint += "  ·  Historical livery: %d old trial clears required (%d recorded)." % [LocalProfile.TRIAL_LIVERIES[livery], profile.get("trial_records", {}).size()]
 	elif livery_locked and livery == LocalProfile.BELT_LIVERY:
-		hint += "  ·  Livery locked: bank a Derelict Belt victory."
+		hint += "  ·  Livery locked: recover Anchor Shot and clear Dead Colony in Core."
 	elif livery_locked:
-		hint += "  ·  Livery locked: bank %d unique objectives (%d banked)." % [
+		hint += "  ·  Historical objective livery: %d old objective records required (%d recorded)." % [
 			LocalProfile.MASTERY_LIVERIES[livery], profile.completed_objectives.size(),
 		]
 	$Content/Appearance/Hint.text = hint
