@@ -30,19 +30,20 @@ func accepted_hit(scene: Sortie) -> void:
 	scene._physics_process(STEP)
 
 func verify() -> void:
-	for path in ["A", "B"]:
+	check(not Utility.new().configure(Utility.SHIELD,"A"),"Obsolete fourth slot path rejected")
+	for path in ["B"]:
 		for mouse in [false, true]:
 			var scene := carrier(path)
-			var cap := 4 if path == "A" else 3
+			var cap := 3
 			check(scene.run.passive_shields == 0 and scene.run.passive_shield_cap == 3 and scene.run.shield_energy == 0.0, "Stock cap, zero shield and no battery at R1")
 			for i in 2:
 				collect(scene, State.Pickup.SHIELD, 20.0)
 			check(scene.run.passive_shields == 2, "Two actual physical pickup contacts")
 			earn(scene)
-			check(scene.run.passive_shields == 2 and scene.run.passive_shield_cap == cap, "Proof unlock opens empty reserve, no free charge")
+			check(scene.run.passive_shields == 2 and scene.run.passive_shield_cap == cap, "Shield reach proof never adds a charge or a fourth slot")
 			move_input(scene, mouse)
 			collect(scene, State.Pickup.SHIELD, 33.0)
-			check(scene.run.passive_shields == (2 if path == "A" else 3), "Only B reaches one farther physical shield")
+			check(scene.run.passive_shields == 3, "B reaches one farther physical shield")
 			while scene.run.passive_shields < cap:
 				collect(scene, State.Pickup.SHIELD, 20.0)
 			var score_before: int = scene.run.score
@@ -77,9 +78,9 @@ func verify() -> void:
 			scene._ship.set_physics_process(false)
 			check(scene.run.primary_tier == 3 and scene.run.passive_shields == 0 and scene.run.passive_shield_cap == 3
 				and scene._utility.rank == 1 and scene.run.shield_energy == 0.0,
-				"Actual Retry clears empty/filled reserve and restarts at stock")
+				"Actual Retry clears charges and restarts at stock")
 			scene.queue_free()
 			await process_frame
 	if failures == 0:
-		print("E12 finite shield verified: empty reserve versus reach, both inputs, cap/same-step pickup, T10/T1/fatal and Retry")
+		print("E12 finite shield verified: cap three and reach, both inputs, cap/same-step pickup, T10/T1/fatal and Retry")
 	quit(int(failures > 0))
