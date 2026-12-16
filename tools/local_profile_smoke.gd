@@ -58,7 +58,7 @@ func run() -> void:
 	var autoload := root.get_node("LocalProfile")
 	var previous: Dictionary = autoload.profile
 	autoload.profile = reopened.profile
-	ok = root.get_node("LaunchContext").available("dead_colony") and ok
+	ok = autoload.route_best("orbital_defense") == 12500 and not root.get_node("LaunchContext").has_method("launch") and ok
 	autoload.profile = previous
 	ok = reopened.save_profile(reopened.profile) == OK and ok
 	ok = reopened._read_valid(store.save_path + ".bak") == legacy and ok
@@ -116,12 +116,13 @@ func _check_sector_records(store: Store) -> bool:
 	var ok := store.catalog.sectors.keys() == [orbital.id, Store.Catalog.DEAD_COLONY.id, Store.Catalog.CRIMSON.id, Store.Catalog.HIVE.id, Store.Catalog.HORIZON.id, Store.Catalog.ARMADA.id]
 	store.catalog = Store.Catalog.new([orbital, fixture])
 	var rewards: Dictionary[StringName, String] = {}
-	ok = store.bank_victory(orbital.id, rewards, 9000) == OK and ok
-	ok = store.bank_victory(fixture.id, rewards, 3000) == OK and ok
-	ok = store.bank_victory(orbital.id, rewards, 100) == OK and ok
+	# A serialized historical ledger remains readable without invoking the
+	# obsolete writer. Current real bank semantics have their own C16 gate.
 	var saved := store.profile.duplicate(true)
-	ok = saved.sector_records == {"orbital_defense": {"best_score": 9000}, "test_sector": {"best_score": 3000}} and ok
-	ok = store.bank_victory("missing", rewards, 10) == ERR_INVALID_DATA and ok
+	saved.sector_records = {"orbital_defense": {"best_score": 9000}, "test_sector": {"best_score": 3000}}
+	if Store.CERAMIC not in saved.owned_styles:saved.owned_styles.append(Store.CERAMIC)
+	ok = store.save_profile(saved) == OK and store.load_profile() == OK and store.profile == saved and ok
+	ok = store.bank_victory(orbital.id, rewards, 9000) == ERR_INVALID_DATA and store.bank_victory(fixture.id, rewards, 3000) == ERR_INVALID_DATA and store.bank_victory("missing", rewards, 10) == ERR_INVALID_DATA and store.profile==saved and ok
 	for old_id in ["orbital_defense_remix", "derelict_belt"]:
 		ok = not store.catalog.sectors.has(old_id) and store.catalog.is_historical_route(old_id) and store.bank_victory(old_id, rewards, 8000) == ERR_INVALID_DATA and ok
 	var historical := saved.duplicate(true)

@@ -58,6 +58,9 @@ func verify()->void:
 		if not scene._victory_saved:quit(1);return
 		if i<Session.CHAIN.size()-1:
 			scene.get_node("%NextSector").pressed.emit();await scene_changed
+	for style in ["ceramic_patrol", "carbon_circuit", "heatbloom_titanium", "glacier_stencil"]:
+		check(store.profile.owned_styles.count(style)==1,"Compatible style from actual authorized Core clear "+style)
+	check(store.has_livery(store.profile,store.BELT_LIVERY) and not store.has_livery(store.profile,"trial_first"),"Moved Anchor livery is earnable, retired trial reward never fabricated")
 	check(count==8 and banked==8,"All eight actual migrated drops collected and banked")
 	check(upgrade_offers>=12 and live.profile==untouched,"Adaptive tier rolls remain numerous, ordinary profile isolated")
 	await close_scene(current_scene)

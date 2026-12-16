@@ -31,7 +31,7 @@ func verify() -> void:
 	var context := root.get_node("LaunchContext")
 	check(context.field_for("orbital_defense") == "Classic" and not context.has_method("launch_trial") and not context.choose_field("orbital_defense","Wide") and not context.has_method("choose_trial_field") and not store.profile.settings.has("Playfield"), "Historical preference cannot enable removed Wide gameplay")
 	var no_rewards: Dictionary[StringName, String] = {}
-	check(store.bank_trial(Trials.HOLD,"Wide",Trials.LOANER,9999)==ERR_INVALID_DATA and store.bank_trial(Trials.HOLD,"Classic",Trials.LOANER,9999)==ERR_INVALID_DATA and store.bank_victory("orbital_defense",no_rewards,9999,{},false,-1,"","Wide")==ERR_INVALID_DATA and Trials.snapshot(store,Trials.HOLD,Trials.LOANER,"Wide",Trials.CURRENT).is_empty(),"Removed Wide cannot create new records or launch snapshots")
+	check(store.bank_trial(Trials.HOLD,"Wide",Trials.LOANER,9999)==ERR_INVALID_DATA and store.bank_trial(Trials.HOLD,"Classic",Trials.LOANER,9999)==ERR_INVALID_DATA and store.bank_victory("orbital_defense",no_rewards,9999,{},false,-1,"","Wide")==ERR_INVALID_DATA and store.bank_victory("orbital_defense",no_rewards,9999)==ERR_INVALID_DATA and Trials.snapshot(store,Trials.HOLD,Trials.LOANER,"Wide",Trials.CURRENT).is_empty(),"Removed Wide cannot create new records or launch snapshots")
 	check(store.route_best("orbital_defense", "Classic") == 1200 and store.route_best("orbital_defense", "Wide") == 4300
 		and store.trial_best(Trials.HOLD, "Wide", Trials.LOANER) == 1490, "Historic Classic/Wide and trial bests remain readable and distinct")
 	if native:

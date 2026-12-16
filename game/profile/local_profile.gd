@@ -52,7 +52,18 @@ func has_livery(value: Dictionary, id: String) -> bool:
 	if id in TRIAL_LIVERIES:
 		return value.get("trial_records", {}).size() >= TRIAL_LIVERIES[id]
 	if id == BELT_LIVERY:
-		return Catalog.BELT.id in value.get("sector_records", {})
+		if Catalog.BELT.id in value.get("sector_records", {}):return true
+		if "anchor_shot" not in value.get("owned_modules", []):return false
+		# Its physical recovery moved to Dead Colony. Historical livery
+		# ownership still works; a real current clear with the recovered
+		# module provides the equivalent new eligibility.
+		var modes: Dictionary = value.get(ModeRecords.KEY, {})
+		var normal: Dictionary = modes.get("modes", {}).get("normal", {})
+		for kind in ["campaign", "standalone"]:
+			if normal.get(kind, {}).get(Catalog.DEAD_COLONY.id, {}).get("qualification") == NormalCampaign.RC2_RECORD_CLASS:return true
+		for row in modes.get("access_prefix_evidence", []):
+			if row.get("route")==Catalog.DEAD_COLONY.id and row.get("qualification")==NormalCampaign.RC2_RECORD_CLASS:return true
+		return false
 	return value.get("completed_objectives", []).size() >= MASTERY_LIVERIES.get(id, 0)
 
 
@@ -61,19 +72,6 @@ func available_appearance(value: Dictionary, style: String, requested: Dictionar
 	if not has_livery(value, choices.get("livery", "")):
 		choices.erase("livery")
 	return choices
-
-
-func pending_liveries(route: String, objective: String) -> Array[String]:
-	var earned: Array[String] = []
-	if route == Catalog.BELT.id and not has_livery(profile, BELT_LIVERY):
-		earned.append(BELT_LIVERY)
-	if objective.is_empty() or Objectives.BY_ROUTE.get(route, {}).get("id") != objective or objective in profile.completed_objectives:
-		return earned
-	var next_count: int = profile.completed_objectives.size() + 1
-	for id: String in MASTERY_LIVERIES:
-		if MASTERY_LIVERIES[id] == next_count:
-			earned.append(id)
-	return earned
 
 
 func _ready() -> void:
@@ -199,42 +197,24 @@ func has_warden_set(owned: Array) -> bool:
 	return "warden_plasma_cannon" in owned and "warden_missile_rack" in owned and "warden_shield_core" in owned
 
 
-func victory_styles(sector_id: String, launch_gear: Dictionary, reflected := false, rewards: Array = [], lives_lost := -1) -> Array:
-	var earned := []
-	if has_warden_set(profile.owned_modules + rewards) and "eclipse_wing" not in profile.owned_styles:
-		earned.append("eclipse_wing")
-	if sector_id == Catalog.DEFAULT_ID and reflected and launch_gear.get("utility") == "reflection_lens" and "prism_veil" not in profile.owned_styles:
-		earned.append("prism_veil")
-	if sector_id == Catalog.DEFAULT_ID:
-		if lives_lost == 0 and "saffron_guard" not in profile.owned_styles:
-			earned.append("saffron_guard")
-		if launch_gear.get("primary") == "warden_plasma_cannon" and launch_gear.get("secondary") == "warden_missile_rack" and "crimson_comet" not in profile.owned_styles:
-			earned.append("crimson_comet")
-		if CERAMIC not in profile.owned_styles:
+## Compatible former appearance rewards retain their original conditions,
+## but only a real, admitted current Core bank may award them. Reflection
+## and the deleted trial/objective modes remain historical-only.
+func _core_appearance_rewards(candidate: Dictionary, snapshot: Dictionary) -> void:
+	var earned: Array[String] = []
+	if has_warden_set(candidate.owned_modules):earned.append("eclipse_wing")
+	match snapshot.route:
+		Catalog.DEFAULT_ID:
 			earned.append(CERAMIC)
-		for id in launch_gear.values():
-			if id in RECOVERIES and FOUNDRY not in profile.owned_styles:
-				earned.append(FOUNDRY)
-				break
-	if sector_id == Catalog.CRIMSON.id and "carbon_circuit" not in profile.owned_styles:
-		earned.append("carbon_circuit")
-	if sector_id == Catalog.HIVE.id and "heatbloom_titanium" not in profile.owned_styles:
-		earned.append("heatbloom_titanium")
-	if sector_id == Catalog.ARMADA.id and "glacier_stencil" not in profile.owned_styles:
-		earned.append("glacier_stencil")
-	return earned
-
-
-func earns_quick_charge(sector_id: String) -> bool:
-	if not catalog.is_remix(sector_id):
-		return false
-	var records: Dictionary = profile.remix_records.duplicate()
-	records[sector_id] = {}
-	return _quick_charge_available(records, profile.owned_modules)
-
-
-func _quick_charge_available(records: Dictionary, owned: Array) -> bool:
-	return "quick_charge_cell" not in owned and records.has(catalog.CRIMSON_REMIX.id) and records.has(catalog.HIVE_REMIX.id)
+			if snapshot.gear.get("primary")=="warden_plasma_cannon" and snapshot.gear.get("secondary")=="warden_missile_rack":earned.append("crimson_comet")
+			for id in snapshot.gear.values():
+				if id in RECOVERIES:
+					earned.append(FOUNDRY);break
+		Catalog.CRIMSON.id:earned.append("carbon_circuit")
+		Catalog.HIVE.id:earned.append("heatbloom_titanium")
+		Catalog.ARMADA.id:earned.append("glacier_stencil")
+	for style in earned:
+		if style not in candidate.owned_styles:candidate.owned_styles.append(style)
 
 
 # A Wide-only clear unlocks progression without manufacturing a Classic best.
@@ -252,29 +232,10 @@ func bank_trial(_id: String, _field: String, _category: String, _score: int) -> 
 	return ERR_INVALID_DATA
 
 
-func bank_victory(sector_id: String, rewards: Dictionary[StringName, String], score: int, launch_gear: Dictionary = {}, reflected := false, lives_lost := -1, objective := "", field := "Classic") -> Error:
-	if not catalog.sectors.has(sector_id) or score < 0 or field != "Classic":
-		return ERR_INVALID_DATA
-	var candidate := profile.duplicate(true)
-	if not objective.is_empty():
-		if Objectives.BY_ROUTE.get(sector_id, {}).get("id") != objective:
-			return ERR_INVALID_DATA
-		if objective not in candidate.completed_objectives:
-			candidate.completed_objectives.append(objective)
-	for id in rewards:
-		if id not in RECOVERIES:
-			return ERR_INVALID_DATA
-		if String(id) not in candidate.owned_modules:
-			candidate.owned_modules.append(String(id))
-	candidate.owned_styles.append_array(victory_styles(sector_id, launch_gear, reflected, rewards.keys(), lives_lost))
-	var records: Dictionary = candidate.remix_records if catalog.is_remix(sector_id) else candidate.sector_records
-	var previous: Dictionary = records.get(sector_id, {})
-	var key := "best_score"
-	previous[key] = maxi(previous.get(key, 0), score)
-	records[sector_id] = previous
-	if catalog.is_remix(sector_id) and _quick_charge_available(candidate.remix_records, candidate.owned_modules):
-		candidate.owned_modules.append("quick_charge_cell")
-	return save_profile(candidate)
+## Compatibility denial only: historical score/gear writers no longer
+## have an authorized launch. The validated reader and migration remain.
+func bank_victory(_sector_id: String, _rewards: Dictionary[StringName, String], _score: int, _launch_gear: Dictionary = {}, _reflected := false, _lives_lost := -1, _objective := "", _field := "Classic") -> Error:
+	return ERR_INVALID_DATA
 
 
 func core_revision() -> int:
@@ -318,6 +279,8 @@ func bank_core_outcome(snapshot: Dictionary, session: NormalCampaign = null) -> 
 		if projected.is_empty():
 			return ERR_INVALID_DATA
 		candidate[ModeRecords.KEY] = projected
+		if session.rc2_source_admitted() and preload("res://rc/private_scope.gd").integrated_identity(self):
+			_core_appearance_rewards(candidate, snapshot)
 	var saved := save_profile(candidate)
 	if saved == OK and session != null:
 		var advanced := session.accepted(self, snapshot)
