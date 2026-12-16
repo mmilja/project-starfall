@@ -14,6 +14,7 @@ const WaveDirector = preload("res://combat/wave_director.gd")
 const SectorCatalog := preload("res://profile/sector_catalog.gd")
 const Encounter = preload("res://combat/encounters/combat_encounter.gd")
 const EnemyThreats = preload("res://combat/enemy_threats.gd")
+const VolatileIntent := preload("res://combat/intent_presentation.gd")
 const Terminal = preload("res://combat/terminal_encounter.gd")
 const Trials := preload("res://combat/trial_catalog.gd")
 const AnchorLine := preload("res://combat/anchor_line.gd")
@@ -690,6 +691,8 @@ func _ready() -> void:
 			_waves.validation_errors.append(manifest.reason)
 	_waves.objective_fact.connect(_record_objective)
 	_waves.curve_launched.connect(_launch_curve)
+	_waves.volatile_discharged.connect(_launch_volatile_burst)
+	_waves.volatile_armed.connect(func(_record):if _core_sfx!=null:_core_sfx.play(&"volatile_fuse",run.elapsed_time))
 	_range = WeaponRange.new(run, _waves)
 	%RouteName.text = internal_route_label if fixture_results and not internal_route_label.is_empty() else get_node("/root/LocalProfile").catalog.sectors[sector_id].display_name
 	if private_core_ui():
@@ -2147,6 +2150,20 @@ func _launch_curve(curve: GravityCurve) -> void:
 	_append_bolt(bolt)
 
 
+# Only an explicitly admitted actual source can arm the registry. This
+# candidate API provides no menu or campaign/record authority.
+func _volatile_tail_active()->bool:
+	return _bolts.any(func(b):return b.threat_source!=null and b.threat_source.kind==ThreatSource.Kind.VOLATILE_DEATH)
+
+func _launch_volatile_burst(record:Dictionary)->void:
+	if not run.is_alive():return
+	var pattern=load("res://combat/strategy/volatile_death.gd")
+	for direction:Vector2 in pattern.directions():
+		var bolt:=HostileBolt.new(record.origin,direction*BOLT_SPEED,BOLT_RADIUS,true)
+		bolt.linked_at=record.commit_at
+		bolt.threat_source=ThreatSource.new(ThreatSource.Kind.VOLATILE_DEATH,record.source,record.serial,record.origin,record.commit_at)
+		_append_bolt(bolt)
+
 func _launch_owned_terminal_bolt(origin: Vector2, direction: Vector2) -> void:
 	var bolt := HostileBolt.new(origin, direction * BOLT_SPEED, BOLT_RADIUS, true)
 	bolt.threat_source = _terminal.emitting_bolt_source
@@ -2608,6 +2625,12 @@ func _draw() -> void:
 					draw_line(center + Vector2(26 * side, -14), center + Vector2(26 * side, 14), Color.WHEAT, 3)
 					for y in [-10, 0, 10]:
 						draw_line(center + Vector2(26 * side, y), center + Vector2(32 * side, y - 5), Color.WHEAT, 3)
+		for fuse in _waves.volatile_fuses():
+			var progress:=clampf(inverse_lerp(float(fuse.armed_at),float(fuse.commit_at),run.elapsed_time),0.0,1.0)
+			var ink:=Color.WHITE if visual.get("High contrast",false) else (Color("ffd28b") if visual.get("Reduced flash",false) else Color("d98b6f").lerp(Color("fff0d6"),progress))
+			# Physical detached cells retain the actual death anchor. The
+			# steady bright charge is not a full-screen danger overlay.
+			draw_texture_rect(VolatileIntent.volatile_cell_texture(),Rect2(fuse.origin-Vector2(22,16),Vector2(44,32)),false,ink)
 		var rail := _waves.current_rail()
 		if rail != null:
 			rail.draw(self, field_rect.end.y, _waves.rail_active(rail), visual)

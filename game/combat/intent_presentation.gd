@@ -73,3 +73,11 @@ static func evasive_turn(canvas:CanvasItem, at:Vector2, radius:float, direction:
 		var origin:Vector2=at-along*(radius*.68)+across*radius*.32*side
 		canvas.draw_line(origin,origin-along*12.0,Color("22172a"),thickness+2.0,true)
 		canvas.draw_line(origin,origin-along*12.0,ink,thickness,true)
+
+
+# Shared original physical cargo art only loads for explicitly opted-in
+# arcade source variants, never per actor or frame on ordinary routes.
+static var _volatile_texture:Texture2D
+static func volatile_cell_texture()->Texture2D:
+	if _volatile_texture==null:_volatile_texture=load("res://art/enemies/volatile_cell.svg")
+	return _volatile_texture

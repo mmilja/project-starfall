@@ -306,6 +306,9 @@ func draw(canvas: Node2D, visual: Dictionary = {}) -> void:
 	for enemy in _director.live_enemies:
 		if enemy.visibility > 0.0:
 			_draw_enemy(canvas, enemy, visual)
+			if enemy.volatile_selected and enemy.visibility>=1.0:
+				var ink:=Color.WHITE if visual.get("High contrast",false) else Color("fff0d6")
+				canvas.draw_texture_rect(Intent.volatile_cell_texture(),Rect2(enemy.position+Vector2(-16,-9),Vector2(32,24)),false,ink)
 			if visual.get("Core threat sources",false) and _director.field_shield_active(enemy):
 				var ink:=Color.WHITE if visual.get("High contrast",false) else Color("addfff")
 				var edge:=maxf(enemy.radius,enemy.definition.sprite_size*.5)+5.0
