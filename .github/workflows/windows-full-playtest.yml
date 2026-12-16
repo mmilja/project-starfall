@@ -177,6 +177,16 @@ jobs:
           $log | Write-Output
           if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^S09 actual mode sources=4 scenes=4 failures=0$')) { throw "S09 actual source and recovery checks failed" }
 
+      - name: Verify S09a actual finite escaped reinforcement reserve
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 's09a-escape-reserve'
+          $pilot = (Resolve-Path tools/s09a_return_reserve_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot res://rc/private_core_entry.tscn 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^S09a actual return cases=8 partial=1 failures=0$')) { throw "S09a actual escape reserve checks failed" }
+
       - name: Verify R48b source-derived physical world fixtures
         shell: pwsh
         run: |

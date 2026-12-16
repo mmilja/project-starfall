@@ -306,6 +306,8 @@ func draw(canvas: Node2D, visual: Dictionary = {}) -> void:
 	for enemy in _director.live_enemies:
 		if enemy.visibility > 0.0:
 			_draw_enemy(canvas, enemy, visual)
+			if enemy.return_source_serial>=0 and enemy.visibility>=1.0 and _director._time-enemy.started_at<1.0:
+				Intent.reinforcement_lights(canvas,enemy.position,enemy.radius,visual)
 			if enemy.commander_tell and enemy.visibility>=1.0:
 				Intent.command_lights(canvas,enemy.position,enemy.radius,visual)
 			if enemy.volatile_selected and enemy.visibility>=1.0:
