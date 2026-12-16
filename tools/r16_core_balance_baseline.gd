@@ -5,6 +5,7 @@ const MAX_TICKS:=9600 # 160s diagnostic ceiling; never changes the game
 const RANKS:=[1,3,5,8,10]
 var prefer_moved_recovery:=false
 var safe_rail_pickup_focus:=false
+var protected_priority_focus:=false
 
 func seeded_shapes(route:String)->Dictionary:
 	match route:
@@ -125,7 +126,7 @@ func play_row(scene:Sortie,mouse:bool,rank:int,style:String,ceiling_ticks:=MAX_T
 					break
 		if boss==null and not priority_actor.is_empty() and scene.encounter.waves[waves.wave_index].id==priority_wave:
 			for enemy in waves.live_enemies:
-				if enemy.spawn.id!=priority_actor or not waves.can_damage(enemy) or enemy.position.y<0:continue
+				if enemy.spawn.id!=priority_actor or (not waves.can_damage(enemy) and not (protected_priority_focus and waves.field_shield_active(enemy))) or enemy.position.y<0:continue
 				var travel:=maxf(0.0,ship.position.y-enemy.position.y)/(480.0 if scene._cannon.module_id=="plasma_spreader" else 800.0)
 				target=enemy.route.position_at(scene.run.elapsed_time-enemy.started_at+travel).x
 				fire=true
