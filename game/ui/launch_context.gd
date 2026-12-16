@@ -3,9 +3,8 @@ extends Node
 const Trials := preload("res://combat/trial_catalog.gd")
 const Catalog := preload("res://profile/sector_catalog.gd")
 const SELECTOR := "res://ui/sector_select.tscn"
-const TRIAL_SELECTOR := "res://ui/trial_select.tscn"
+const TRIAL_SELECTOR := "res://ui/title.tscn"
 const TITLE := "res://ui/title.tscn"
-const DRILL := "res://prototype/arena.tscn"
 
 var sector_id := Catalog.DEFAULT_ID
 var _selection := {}

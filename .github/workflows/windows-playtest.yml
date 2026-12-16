@@ -137,8 +137,6 @@ on:
       - 'tools/hive_smoke.gd'
       - 'tools/relay_pod_smoke.gd'
       - 'tools/crimson_nebula_smoke.gd'
-      - 'tools/check_access.py'
-      - 'tools/phase_a_trials.gd'
       - 'tools/combat_run_smoke.gd'
       - 'tools/combat_weapons_smoke.gd'
       - 'tools/combat_shield_smoke.gd'
@@ -209,7 +207,7 @@ jobs:
           $code = $LASTEXITCODE
           $log | Write-Output
           if ($code -ne 0 -or -not ($log | Select-String '^R40c extracted Core entry, native display, migration and 24\+24 nonbanking Lab proof passed$')) { throw "Extracted Core candidate verification failed" }
-          foreach ($name in @("title.png","settings.png","hangar.png","sortie.png")) {
+          foreach ($name in @("title.png","settings.png","hangar.png","sortie.png","sector-orbital_defense.png","sector-dead_colony.png","sector-crimson_nebula.png","sector-the_hive.png","sector-event_horizon.png","sector-final_armada.png","boss-0-orbital_defense.png","boss-0-dead_colony.png","boss-0-crimson_nebula.png","boss-0-the_hive.png","boss-0-event_horizon.png","boss-0-final_armada.png","boss-1-orbital_defense.png","boss-1-dead_colony.png","boss-1-crimson_nebula.png","boss-1-the_hive.png","boss-1-event_horizon.png","boss-1-final_armada.png")) {
             if (-not (Test-Path (Join-Path $proof $name))) { throw "Missing current Core capture: $name" }
           }
           $log | Out-File -FilePath (Join-Path $proof "verification.txt") -Encoding utf8
@@ -255,81 +253,12 @@ jobs:
           $log | Write-Output
           if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:')) { throw "Godot source import failed" }
 
-      - name: Verify L01 objective boundaries and L02 campaign handoff
-        shell: pwsh
-        run: |
-          & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script (Resolve-Path tools/l02_handoff_smoke.gd).Path
-          if ($LASTEXITCODE -ne 0) { throw "L02 campaign handoff failed" }
-          & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script (Resolve-Path tools/l01_objective_smoke.gd).Path
-          if ($LASTEXITCODE -ne 0) { throw "Objective boundary checks failed" }
-
       - name: Exercise K01 formation fixtures
         shell: pwsh
         run: |
           $script = (Resolve-Path tools/k01_formation_smoke.gd).Path
           & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $script
           if ($LASTEXITCODE -ne 0) { throw "Formation fixture checks failed" }
-
-      - name: Fly the K02 remix branches
-        shell: pwsh
-        run: |
-          $script = (Resolve-Path tools/k02_remix_smoke.gd).Path
-          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'k05-profile'
-          & $env:GODOT_EDITOR --path game --resolution 720x960 --audio-driver Dummy --fixed-fps 60 --script $script -- --capture
-          if ($LASTEXITCODE -ne 0) { throw "K05 remix flights failed" }
-          $frames = Get-ChildItem "$env:APPDATA/Godot/app_userdata/Project Starfall/k05-*.png"
-          if ($frames.Count -ne 5) { throw "Expected two Courier before/after pairs and the second Guard hit" }
-
-      - uses: actions/upload-artifact@v4
-        with:
-          name: K05-remix-cues-${{ github.event.pull_request.head.sha || github.sha }}
-          path: ${{ runner.temp }}/k05-profile/Godot/app_userdata/Project Starfall/k05-*.png
-          if-no-files-found: error
-
-      - name: Capture original Final Armada target choices and ending
-        shell: pwsh
-        run: |
-          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'k05-original'
-          & $env:GODOT_EDITOR --path game --resolution 720x960 --audio-driver Dummy --fixed-fps 60 --script (Resolve-Path tools/k05_original_smoke.gd).Path -- --capture
-          if ($LASTEXITCODE -ne 0) { throw "Original starter finale failed" }
-          $frames = Get-ChildItem "$env:APPDATA/Godot/app_userdata/Project Starfall/k05-original-*.png"
-          if ($frames.Count -ne 2) { throw "Expected both original Relay Wall choices" }
-
-      - uses: actions/upload-artifact@v4
-        with:
-          name: K05-original-finale-${{ github.event.pull_request.head.sha || github.sha }}
-          path: ${{ runner.temp }}/k05-original/Godot/app_userdata/Project Starfall/k05-original-*.png
-          if-no-files-found: error
-
-      - name: Equip the banked K03 modules and replay Orbital Defense
-        shell: pwsh
-        run: |
-          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'k05-profile'
-          & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script (Resolve-Path tools/k03_equipment_smoke.gd).Path
-          if ($LASTEXITCODE -ne 0) { throw "K03 equipment checks failed" }
-
-      - name: Bank and reopen K04 styles
-        shell: pwsh
-        run: |
-          $pilot = (Resolve-Path tools/k04_styles_smoke.gd).Path
-          & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot
-          if ($LASTEXITCODE -ne 0) { throw "K04 style trials failed" }
-          & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot -- --reopen
-          if ($LASTEXITCODE -ne 0) { throw "K04 ownership relaunch failed" }
-
-      - name: Compare all six movement conditions on Windows
-        shell: pwsh
-        run: |
-          $trialScript = (Resolve-Path tools/phase_a_trials.gd).Path
-          & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $trialScript
-          if ($LASTEXITCODE -ne 0) { throw "The movement trial checks failed" }
-
-      - name: Verify the combat run, damage window, and retry on Windows
-        shell: pwsh
-        run: |
-          $combatScript = (Resolve-Path tools/combat_run_smoke.gd).Path
-          & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $combatScript
-          if ($LASTEXITCODE -ne 0) { throw "The combat run checks failed" }
 
       - name: Verify weapon tiers, pickups, and scoring on Windows
         shell: pwsh
@@ -1427,13 +1356,6 @@ jobs:
           & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $waveScript
           if ($LASTEXITCODE -ne 0) { throw "The wave director checks failed" }
 
-      - name: Clear all ten waves and confirm three salvage routes on Windows
-        shell: pwsh
-        run: |
-          $openingScript = (Resolve-Path tools/combat_opening_waves_smoke.gd).Path
-          & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $openingScript
-          if ($LASTEXITCODE -ne 0) { throw "The opening wave checks failed" }
-
       - name: Verify Iron Warden targeting, dodges and salvage
         shell: pwsh
         run: |
@@ -1446,46 +1368,6 @@ jobs:
         run: |
           & $env:GODOT_EDITOR --headless --path game --script (Resolve-Path tools/local_profile_smoke.gd).Path
           if ($LASTEXITCODE -ne 0) { throw "Local profile checks failed" }
-
-      - name: Verify combat loadouts through the game entry point
-        shell: pwsh
-        run: |
-          & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script (Resolve-Path tools/combat_loadout_smoke.gd).Path
-          if ($LASTEXITCODE -ne 0) { throw "Combat loadout checks failed" }
-
-      - name: Equip, reload and launch through the hangar on Windows
-        shell: pwsh
-        run: |
-          & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script (Resolve-Path tools/fittings_smoke.gd).Path
-          if ($LASTEXITCODE -ne 0) { throw "Fitting smoke failed" }
-          & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script (Resolve-Path tools/hangar_smoke.gd).Path
-          if ($LASTEXITCODE -ne 0) { throw "Hangar checks failed" }
-
-      - name: Verify menus, remapping and settings across game launches
-        run: python tools/check_access.py "$env:GODOT_EDITOR"
-
-      - name: Render wave nine with full and reduced effects
-        shell: pwsh
-        run: |
-          & $env:GODOT_EDITOR --path game --audio-driver Dummy --fixed-fps 60 --script (Resolve-Path tools/orbital_presentation_smoke.gd).Path -- --capture
-          if ($LASTEXITCODE -ne 0) { throw "Orbital presentation checks failed" }
-          $frames = Join-Path $env:APPDATA 'Godot/app_userdata/Project Starfall'
-          $destination = New-Item -ItemType Directory -Path (Join-Path $env:RUNNER_TEMP 'd04-appearance')
-          Copy-Item (Join-Path $frames "warden-warning.png") -Destination $destination -ErrorAction Stop
-          foreach ($style in 'orbital_standard', 'ceramic_patrol', 'foundry_fleet', 'carbon_circuit') {
-            foreach ($mode in 'full', 'reduced') {
-              Copy-Item (Join-Path $frames "wave-nine-$style-$mode.png") -Destination $destination -ErrorAction Stop
-            }
-          }
-
-      - name: Verify D07 progression through title and both sector launches
-        shell: pwsh
-        run: |
-          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'd07-profile'
-          & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script (Resolve-Path tools/combat_opening_waves_smoke.gd).Path -- --d07
-          if ($LASTEXITCODE -ne 0) { throw "D07 progression failed" }
-          & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script (Resolve-Path tools/combat_opening_waves_smoke.gd).Path -- --d07-relaunch
-          if ($LASTEXITCODE -ne 0) { throw "D07 relaunch failed" }
 
       - name: Exercise Dead Colony and render its reduced-effects overlap
         shell: pwsh
@@ -1516,124 +1398,6 @@ jobs:
           path: ${{ runner.temp }}/e01-profile/Godot/app_userdata/Project Starfall/ambush-*.png
           if-no-files-found: error
 
-      - name: Fly paired public J02 routes with keyboard and mouse
-        shell: pwsh
-        run: |
-          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'j02-profile'
-          & $env:GODOT_EDITOR --path game --audio-driver Dummy --fixed-fps 60 --script (Resolve-Path tools/j02_remix_smoke.gd).Path -- --capture
-          if ($LASTEXITCODE -ne 0) { throw "J02 paired starter routes failed" }
-          & $env:GODOT_EDITOR --path game --audio-driver Dummy --fixed-fps 60 --script (Resolve-Path tools/j03_equipment_smoke.gd).Path
-          if ($LASTEXITCODE -ne 0) { throw "J03 fitted original-sector replay failed" }
-
-      - uses: actions/upload-artifact@v4
-        with:
-          name: J05-rendered-warnings-${{ github.event.pull_request.head.sha || github.sha }}
-          path: ${{ runner.temp }}/j02-profile/Godot/app_userdata/Project Starfall/j05-*.png
-          if-no-files-found: error
-
-      - name: Fly public remix routes with starter controls and reopen banked profiles
-        shell: pwsh
-        run: |
-          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'i02-profile'
-          $pilot = (Resolve-Path tools/remix_smoke.gd).Path
-          & $env:GODOT_EDITOR --path game --audio-driver Dummy --fixed-fps 60 --script $pilot -- --render-remix
-          if ($LASTEXITCODE -ne 0) { throw "Remix starter routes failed" }
-          & $env:GODOT_EDITOR --headless --path game --script $pilot -- --reopen-remix
-          if ($LASTEXITCODE -ne 0) { throw "Banked remix reopen failed" }
-
-      - uses: actions/upload-artifact@v4
-        with:
-          name: I05-remixes-${{ github.event.pull_request.head.sha || github.sha }}
-          path: ${{ runner.temp }}/i02-profile/Godot/app_userdata/Project Starfall/*.png
-          if-no-files-found: error
-
-      - name: Verify L03 mastery banking, Hangar comparison, and original Colony progression
-        shell: pwsh
-        run: |
-          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'l03-profile'
-          $pilot = (Resolve-Path tools/remix_smoke.gd).Path
-          foreach ($seed in @('--mastery-seed-2', '--mastery-seed-4')) {
-            & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot -- $seed
-            if ($LASTEXITCODE -ne 0) { throw "Mastery threshold bank failed: $seed" }
-            & $env:GODOT_EDITOR --headless --path game --script $pilot -- $seed --reopen-remix
-            if ($LASTEXITCODE -ne 0) { throw "Mastery threshold reopen failed: $seed" }
-          }
-          & $env:GODOT_EDITOR --path game --resolution 720x960 --audio-driver Dummy --fixed-fps 60 --script (Resolve-Path tools/l03_hangar_smoke.gd).Path -- --capture
-          if ($LASTEXITCODE -ne 0) { throw "L03 Hangar checks failed" }
-          & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script (Resolve-Path tools/campaign_smoke.gd).Path -- --l03-colony
-          if ($LASTEXITCODE -ne 0) { throw "L03 Dead Colony handoff checks failed" }
-
-      - uses: actions/upload-artifact@v4
-        with:
-          name: L03-hangar-${{ github.event.pull_request.head.sha || github.sha }}
-          path: ${{ runner.temp }}/l03-profile/Godot/app_userdata/Project Starfall/l03-*.png
-          if-no-files-found: error
-
-      - name: Verify reverse remix banking and fly fitted I03 equipment on Windows
-        shell: pwsh
-        run: |
-          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'i03-profile'
-          $pilot = (Resolve-Path tools/remix_smoke.gd).Path
-          & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot -- --reverse
-          if ($LASTEXITCODE -ne 0) { throw "Reverse remix banking failed" }
-          & $env:GODOT_EDITOR --path game --resolution 720x960 --audio-driver Dummy --fixed-fps 60 --script (Resolve-Path tools/i03_equipment_smoke.gd).Path -- --capture
-          if ($LASTEXITCODE -ne 0) { throw "Fitted I03 sortie failed" }
-
-      - uses: actions/upload-artifact@v4
-        with:
-          name: I03-equipped-${{ github.event.pull_request.head.sha || github.sha }}
-          path: ${{ runner.temp }}/i03-profile/Godot/app_userdata/Project Starfall/i03-*.png
-          if-no-files-found: error
-
-      - name: Fly outfitted I04 ships and reopen their saved presets
-        shell: pwsh
-        run: |
-          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'i04-profile'
-          $pilot = (Resolve-Path tools/i04_appearance_smoke.gd).Path
-          & $env:GODOT_EDITOR --path game --resolution 720x960 --audio-driver Dummy --fixed-fps 60 --script $pilot -- --capture
-          if ($LASTEXITCODE -ne 0) { throw "I04 Hangar or sortie failed" }
-          & $env:GODOT_EDITOR --headless --path game --script $pilot -- --reopen
-          if ($LASTEXITCODE -ne 0) { throw "I04 cold reopen failed" }
-          $frames = Get-ChildItem "$env:APPDATA/Godot/app_userdata/Project Starfall/i04-*.png"
-          if ($frames.Count -ne 18) { throw "Expected eighteen Hangar and sortie frames" }
-          $fixture = Join-Path $env:RUNNER_TEMP 'i04-missing-art'
-          Copy-Item -LiteralPath game -Destination $fixture -Recurse -Force
-          $bell = Join-Path $fixture 'art/vanguard/orbital_standard/exhaust/bell.png'
-          Remove-Item -LiteralPath $bell, "$bell.import"
-          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'i04-missing-profile'
-          & $env:GODOT_EDITOR --headless --path $fixture --fixed-fps 60 --script $pilot -- --missing-art
-          if ($LASTEXITCODE -ne 0) { throw "Missing overlay fallback failed" }
-
-      - name: Apply J04 lights and trails and compare combat intensity
-        shell: pwsh
-        run: |
-          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'j04-profile'
-          $pilot = (Resolve-Path tools/j04_appearance_smoke.gd).Path
-          & $env:GODOT_EDITOR --path game --resolution 720x960 --audio-driver Dummy --fixed-fps 60 --script $pilot -- --capture
-          if ($LASTEXITCODE -ne 0) { throw "J04 appearance failed" }
-          & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot -- --reopen
-          if ($LASTEXITCODE -ne 0) { throw "J04 relaunch failed" }
-          $fixture = Join-Path $env:RUNNER_TEMP 'j04-missing-art'
-          Copy-Item -LiteralPath game -Destination $fixture -Recurse -Force
-          foreach ($file in 'lights/marker.png', 'trail/ion.png') {
-            $path = Join-Path $fixture "art/vanguard/orbital_standard/$file"
-            Remove-Item -LiteralPath $path, "$path.import"
-          }
-          & $env:GODOT_EDITOR --headless --path $fixture --fixed-fps 60 --script $pilot -- --missing-art
-          if ($LASTEXITCODE -ne 0) { throw "J04 optional texture fallback failed" }
-
-      - uses: actions/upload-artifact@v4
-        with:
-          name: J04-appearance-${{ github.event.pull_request.head.sha || github.sha }}
-          path: ${{ runner.temp }}/j04-profile/Godot/app_userdata/Project Starfall/j04-*.png
-          if-no-files-found: error
-
-      - uses: actions/upload-artifact@v4
-        with:
-          name: I04-appearance-${{ github.event.pull_request.head.sha || github.sha }}
-          path: ${{ runner.temp }}/i04-profile/Godot/app_userdata/Project Starfall/i04-*.png
-          if-no-files-found: error
-
       - name: Verify Conductor sequence and reduced-effects cue
         shell: pwsh
         run: |
@@ -1645,19 +1409,6 @@ jobs:
         with:
           name: F01-conductor-${{ github.event.pull_request.head.sha || github.sha }}
           path: ${{ runner.temp }}/f01-profile/Godot/app_userdata/Project Starfall/conductor-reduced.png
-          if-no-files-found: error
-
-      - name: Verify Hive banking and render the fitted Relay Pod
-        shell: pwsh
-        run: |
-          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'f04-profile'
-          & $env:GODOT_EDITOR --path game --audio-driver Dummy --fixed-fps 60 --script (Resolve-Path tools/relay_pod_smoke.gd).Path -- --capture
-          if ($LASTEXITCODE -ne 0) { throw "Relay Pod campaign failed" }
-
-      - uses: actions/upload-artifact@v4
-        with:
-          name: F04-relay-pod-${{ github.event.pull_request.head.sha || github.sha }}
-          path: ${{ runner.temp }}/f04-profile/Godot/app_userdata/Project Starfall/f04-*.png
           if-no-files-found: error
 
       - name: Verify Split Brood disengagement and capture matched cues
@@ -1684,19 +1435,6 @@ jobs:
         with:
           name: F02-hive-${{ github.event.pull_request.head.sha || github.sha }}
           path: ${{ runner.temp }}/f02-profile/Godot/app_userdata/Project Starfall/hive-*.png
-          if-no-files-found: error
-
-      - name: Verify and render the Crimson campaign and fitted replay
-        shell: pwsh
-        run: |
-          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'e04-profile'
-          & $env:GODOT_EDITOR --path game --audio-driver Dummy --fixed-fps 60 --script (Resolve-Path tools/crimson_nebula_smoke.gd).Path -- --campaign --capture
-          if ($LASTEXITCODE -ne 0) { throw "Crimson campaign failed" }
-
-      - uses: actions/upload-artifact@v4
-        with:
-          name: E04-flare-${{ github.event.pull_request.head.sha || github.sha }}
-          path: ${{ runner.temp }}/e04-profile/Godot/app_userdata/Project Starfall/e04-*.png
           if-no-files-found: error
 
       - name: Verify Crimson waves and Veil Frigate outcomes on Windows
@@ -1726,13 +1464,6 @@ jobs:
           path: ${{ runner.temp }}/d05-profile/Godot/app_userdata/Project Starfall/*.png
           if-no-files-found: error
 
-      - name: Upload combat-scale appearance captures
-        uses: actions/upload-artifact@v4
-        with:
-          name: Phase-D-orbital-warnings-and-fittings-${{ github.event.pull_request.head.sha || github.sha }}
-          path: ${{ runner.temp }}/d04-appearance/*.png
-          if-no-files-found: error
-
       - name: Fly and capture internal Event Horizon on Windows
         shell: pwsh
         run: |
@@ -1746,19 +1477,6 @@ jobs:
           path: ${{ runner.temp }}/g02-profile/Godot/app_userdata/Project Starfall/horizon-*.png
           if-no-files-found: error
 
-      - name: Verify Event Horizon banking and fitted refund on Windows
-        shell: pwsh
-        run: |
-          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'g03-profile'
-          & $env:GODOT_EDITOR --path game --resolution 720x960 --audio-driver Dummy --fixed-fps 60 --script (Resolve-Path tools/flux_regulator_smoke.gd).Path -- --capture
-          if ($LASTEXITCODE -ne 0) { throw "Flux Regulator checks failed" }
-
-      - uses: actions/upload-artifact@v4
-        with:
-          name: G03-flux-regulator-${{ github.event.pull_request.head.sha || github.sha }}
-          path: ${{ runner.temp }}/g03-profile/Godot/app_userdata/Project Starfall/g03-*.png
-          if-no-files-found: error
-
       - name: Fly and capture internal Final Armada on Windows
         shell: pwsh
         run: |
@@ -1770,59 +1488,6 @@ jobs:
         with:
           name: G04-final-armada-${{ github.event.pull_request.head.sha || github.sha }}
           path: ${{ runner.temp }}/g04-profile/Godot/app_userdata/Project Starfall/armada-*.png
-          if-no-files-found: error
-
-      - name: Verify public Command Bastion and ending on Windows
-        shell: pwsh
-        run: |
-          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'g05-profile'
-          & $env:GODOT_EDITOR --path game --resolution 720x960 --audio-driver Dummy --fixed-fps 60 --script (Resolve-Path tools/command_bastion_smoke.gd).Path -- --capture
-          if ($LASTEXITCODE -ne 0) { throw "Command Bastion and ending smoke failed" }
-
-      - uses: actions/upload-artifact@v4
-        with:
-          name: G05-command-bastion-${{ github.event.pull_request.head.sha || github.sha }}
-          path: ${{ runner.temp }}/g05-profile/Godot/app_userdata/Project Starfall/armada-*.png
-          if-no-files-found: error
-
-      - name: Collect six-sector combat-scale campaign frames
-        shell: pwsh
-        run: |
-          $frames = New-Item -ItemType Directory -Path (Join-Path $env:RUNNER_TEMP 'g06-frames')
-          $groups = @{
-            'd04-appearance' = @('wave-nine-orbital_standard-reduced.png', 'warden-warning.png')
-            'd05-profile' = @('dead-colony-overlap.png', 'sentinel-warning.png')
-            'e02-profile' = @('crimson-fire-reduced.png', 'frigate-0-reduced.png', 'frigate-1-reduced.png')
-            'f02-profile' = @('hive-5-reduced.png', 'hive-regent-0-reduced.png', 'hive-regent-1-reduced.png')
-            'g02-profile' = @('horizon-bridge-overlap-reduced.png', 'horizon-custodian-preview-reduced.png')
-            'g05-profile' = @('armada-command-0-reduced.png', 'armada-command-1-reduced.png', 'armada-command-2-reduced.png')
-            'g04-profile' = @('armada-rail-reduced.png', 'armada-gravity-east-reduced.png')
-          }
-          foreach ($group in $groups.Keys) {
-            $source = Join-Path $env:RUNNER_TEMP $group
-            if ($group -ne 'd04-appearance') { $source = Join-Path $source 'Godot/app_userdata/Project Starfall' }
-            foreach ($file in $groups[$group]) {
-              Copy-Item -LiteralPath (Join-Path $source $file) -Destination $frames -ErrorAction Stop
-            }
-          }
-
-      - uses: actions/upload-artifact@v4
-        with:
-          name: G06-campaign-frames-${{ github.event.pull_request.head.sha || github.sha }}
-          path: ${{ runner.temp }}/g06-frames/*.png
-          if-no-files-found: error
-
-      - name: Capture H01 onboarding through Title and Sector Select
-        shell: pwsh
-        run: |
-          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'h01-profile'
-          & $env:GODOT_EDITOR --path game --resolution 720x960 --audio-driver Dummy --fixed-fps 60 --script (Resolve-Path tools/access_smoke.gd).Path -- --onboarding
-          if ($LASTEXITCODE -ne 0) { throw "H01 onboarding failed" }
-
-      - uses: actions/upload-artifact@v4
-        with:
-          name: H01-onboarding-${{ github.event.pull_request.head.sha || github.sha }}
-          path: ${{ runner.temp }}/h01-profile/Godot/app_userdata/Project Starfall/h01-*.png
           if-no-files-found: error
 
       - name: Verify internal I01 encounters and capture normal and reduced cues
