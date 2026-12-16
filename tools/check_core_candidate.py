@@ -63,7 +63,8 @@ def verify(archive: Path, commit: str, source_pack: bool = False) -> None:
                    private.TIER_MARKER, private.INTEGRATED_MARKER, private.FULL_MODES_MARKER,
                    private.FINAL_PACING_MARKER, "R40b CORE DEFAULT READY",
                    "R45 primary action, fixed Lab footer and four mode IDs passed",
-                   "R45 actual menu horizontal layout and fixed footer bounds passed"]
+                   "R45 actual menu horizontal layout and fixed footer bounds passed",
+                   "R46c actual 24 boss routes compact salvage and secondary readout passed"]
         if not source_pack:
             markers.append(private.DISPLAY_MARKER)
         if not all(x in log for x in markers) or "SCRIPT ERROR:" in log or re.search(r"^ERROR:(?! [0-9]+ resources still in use at exit)", log, re.MULTILINE):
@@ -80,6 +81,7 @@ def verify(archive: Path, commit: str, source_pack: bool = False) -> None:
         print("R44 exact RC2 package readme and source identity verified", flush=True)
         print("R45 primary action, fixed Lab footer and four mode IDs passed", flush=True)
         print("R45 actual menu horizontal layout and fixed footer bounds passed", flush=True)
+        print("R46c actual 24 boss routes compact salvage and secondary readout passed", flush=True)
 
 
 if __name__ == "__main__":

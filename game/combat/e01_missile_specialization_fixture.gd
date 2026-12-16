@@ -152,5 +152,11 @@ func _specialization_paths() -> PackedStringArray:
 func _show_loadout() -> void:
 	super._show_loadout()
 	if _ledger != null:
-		_loadout_label.text += "\n%s specialization %d / %d · %s" % [
+		var detail := "%s specialization %d / %d · %s" % [
 			_specialization_title(), _ledger.rank(), Ledger.MAX_RANK, _specialization_paths()[_ledger.path()]]
+		_loadout_label.tooltip_text = detail
+		if private_core_ui():
+			_loadout_label.text += "\n%s %d/%d · %s" % [
+				_specialization_title(), _ledger.rank(), Ledger.MAX_RANK, _specialization_paths()[_ledger.path()]]
+		else:
+			_loadout_label.text += "\n" + detail

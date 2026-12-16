@@ -109,10 +109,10 @@ func _draw()->void:
 	var decoy:=decoy_center()
 	draw_polyline(PackedVector2Array([decoy+Vector2(-50,15),decoy+Vector2(0,-30),decoy+Vector2(50,15),decoy+Vector2(-50,15)]),Color("a8b1ca"),2.0)
 	draw_string(ThemeDB.fallback_font,decoy+Vector2(-50,35),"DECOY",HORIZONTAL_ALIGNMENT_CENTER,100,14)
-	draw_colored_polygon(PackedVector2Array([body+Vector2(-84,-20),body+Vector2(-55,-62),body+Vector2(55,-62),body+Vector2(84,-20),body+Vector2(0,45)]),Color("4e496d"))
+	draw_texture_rect(preload("res://rc/art/flagships/expert_veil_marshal.webp"),Rect2(body+Vector2(-84,-62),Vector2(168,107)),false)
 	for part in [1,2]:
 		var at:=target_center(part)
-		draw_circle(at,18,Color("e2b0ff") if hp[part]>0 else Color("37343c"))
+		draw_texture_rect(preload("res://rc/art/flagships/part_barrels.webp"),Rect2(at-Vector2.ONE*(target_radius(part)),Vector2.ONE*2.0*(target_radius(part))),false,Color.WHITE if hp[part]>0 else Color("646465"))
 		if phase==Phase.REVEAL and hp[part]>0:
 			draw_line(at+Vector2(-8,12),at+Vector2(-8,29),ink,3)
 			draw_line(at+Vector2(8,12),at+Vector2(8,29),ink,3)

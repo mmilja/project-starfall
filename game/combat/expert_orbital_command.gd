@@ -97,14 +97,14 @@ func proof()->Dictionary:
 
 
 func _draw()->void:
-	draw_colored_polygon(PackedVector2Array([Vector2(130,245),Vector2(268,225),Vector2(360,258),Vector2(452,225),Vector2(590,245),Vector2(550,350),Vector2(410,370),Vector2(360,402),Vector2(310,370),Vector2(170,350)]),Color("46596b"))
-	draw_polyline(PackedVector2Array([Vector2(130,245),Vector2(268,225),Vector2(360,258),Vector2(452,225),Vector2(590,245),Vector2(550,350),Vector2(410,370),Vector2(360,402),Vector2(310,370),Vector2(170,350),Vector2(130,245)]),Color("a8bac7"),3,true)
+	draw_texture_rect(preload("res://rc/art/flagships/expert_orbital_command.webp"),Rect2(Vector2(130,225),Vector2(460,177)),false)
 	for i in 2:
 		var at:Vector2=SUPPORTS[i]
 		var ink:=Color("f7c77d") if exposed(i+1) else Color("273241")
 		draw_circle(at,20,ink);draw_arc(at,25,0,TAU,32,Color.WHITE if exposed(i+1) else Color("8ba1af"),2,true)
+		draw_texture_rect(preload("res://rc/art/flagships/part_barrels.webp"),Rect2(at-Vector2.ONE*(target_radius(i+1)),Vector2.ONE*2.0*(target_radius(i+1))),false,Color.WHITE if hp[i+1]>0 else Color("646465"))
 		draw_string(ThemeDB.fallback_font,at+Vector2(-55,45),("SUPPORT" if hp[i+1]>0 else "DISABLED"),HORIZONTAL_ALIGNMENT_CENTER,110,15)
-	draw_circle(CORE_CENTER,24,Color("98f3cb") if exposed(0) else Color("273241"))
+	draw_texture_rect(preload("res://rc/art/flagships/part_reactor.webp"),Rect2(CORE_CENTER-Vector2.ONE*(target_radius(0)),Vector2.ONE*2.0*(target_radius(0))),false,Color.WHITE if exposed(0) else Color("63717d"))
 	var core_label:="CORE OPEN" if exposed(0) else "CORE SEALED"
 	# Actual center exposure timing is visible before it begins; slower
 	# firing patterns can commit a ray while crossing instead of waiting

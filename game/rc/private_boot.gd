@@ -472,6 +472,20 @@ func _verify(title: Node) -> void:
 			for i in 180:
 				test_scene._physics_process(1.0/60.0)
 				if test_scene._terminal != null: break
+			if test_scene._terminal != null:
+				test_scene._show_damage_feedback()
+				var salvage_parts: Dictionary = test_scene._terminal.salvage_names()
+				if not salvage_parts.is_empty():
+					var intact := 0
+					for part in salvage_parts:
+						intact += int(test_scene._terminal.hp[part] > 0)
+					var status := test_scene.get_node("%SalvageStatus") as Label
+					if status.text != "Salvage %d/%d intact" % [intact, salvage_parts.size()] or status.tooltip_text.is_empty():
+						_fail("Compact boss salvage HUD lost actual part state")
+						return
+				if " specialization " in test_scene._loadout_label.text:
+					_fail("Core combat HUD must use concise secondary path text")
+					return
 			if mode_index in [0,1] and test_scene._terminal!=null:
 				await _capture_core_default("boss-%d-%s"%[mode_index,Session.CHAIN[route_index]])
 			if not test_scene.is_private_lab() or test_scene._terminal==null or (mode_index in [0,2] and not test_scene._terminal.rc2_redesign) or not test_scene._waves.private_lab_terminal_only or not test_scene.leave_normal_campaign():
@@ -533,6 +547,7 @@ func _verify(title: Node) -> void:
 	print("R07 boss-only actual 13 terminal entries and fatal no bank passed")
 	print("R07 Test Lab actual 13 routes, fresh retry, boss clear and zero bank passed")
 	print("R32 actual integrated private entry and thirteen expanded Lab routes passed")
+	print("R46c actual 24 boss routes compact salvage and secondary readout passed")
 	print("R37 actual four modes 24 full routes and 24 bosses zero bank passed")
 	print("R38 actual final paced Expert and Expert Bullet Lab source verified")
 	returned.queue_free()
