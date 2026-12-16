@@ -78,11 +78,11 @@ func advance_pattern(delta:float)->void:
 				phase=Phase.COMMITTED;elapsed=0.0;_early_path=false
 				committed_volleys+=1
 				for offset in SIDE_OFFSETS:
-					bolt_launched.emit(SUPPORTS[active_side]+Vector2(offset,20),Vector2.DOWN)
+					emit_sourced_bolt(SUPPORTS[active_side]+Vector2(offset,20),Vector2.DOWN, StringName("support_%d" % active_side))
 		Phase.EARLY_APPROACH:
 			if not _early_fired and before<EARLY_FIRE and elapsed+0.000001>=EARLY_FIRE:
 				_early_fired=true;early_volleys+=1
-				bolt_launched.emit(SUPPORTS[1-active_side]+Vector2(0,20),Vector2.DOWN)
+				emit_sourced_bolt(SUPPORTS[1-active_side]+Vector2(0,20),Vector2.DOWN, StringName("support_%d" % (1-active_side)))
 			if elapsed+0.000001>=EARLY_OPEN:_open()
 		Phase.COMMITTED:
 			if elapsed+0.000001>=COMMITTED_OPEN:_open()

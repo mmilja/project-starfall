@@ -77,11 +77,11 @@ func _draw_core_lane(canvas: CanvasItem, lane: Rect2, active: bool, visual: Dict
 			canvas.draw_line(a, b, ink, outline, true)
 		else:
 			canvas.draw_dashed_line(a, b, ink, outline, 14.0, true)
-	var center := Vector2(lane.get_center().x, 18)
-	if not debris_passage:
-		canvas.draw_texture_rect(preload("res://art/dead_colony/emitter.svg"), Rect2(center - Vector2(32, 14), Vector2(64, 28)), false)
-	var label := ("DEBRIS" if debris_passage else "RAIL") + (" ACTIVE" if active else " CHARGING")
-	canvas.draw_string(ThemeDB.fallback_font, Vector2(lane.position.x, 62), label, HORIZONTAL_ALIGNMENT_CENTER, lane.size.x, 16, ink)
+	# Core projectors are drawn by their owning encounter or backdrop, not by the lane.
+	# The visible fixture shows what is powering this lane. Keep the
+	# state label away from the top HUD; the boundary and safe gap stay exact.
+	var label := "ACTIVE" if active else "CHARGING"
+	canvas.draw_string(ThemeDB.fallback_font, Vector2(lane.position.x, maxf(62.0,lane.end.y-185.0)), label, HORIZONTAL_ALIGNMENT_CENTER, lane.size.x, 16, ink)
 	var gap := Vector2(escape_x, lane.end.y - 115)
 	var safe := Color.WHITE if high else Color("a8f3d9")
 	canvas.draw_polyline(PackedVector2Array([gap + Vector2(-12,-10), gap, gap + Vector2(12,-10)]), safe, 3.0, true)

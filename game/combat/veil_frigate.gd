@@ -63,7 +63,7 @@ func advance_pattern(delta: float) -> void:
 				phase = Phase.OPEN
 				duration = 2.3 if hp[Part.EMITTER] > 0 else 3.5
 			Phase.OPEN:
-				bolt_launched.emit(CENTER, Vector2.DOWN) # Actual open pass ends at CENTER before hidden transit.
+				emit_sourced_bolt(CENTER, Vector2.DOWN, &"hull") # Actual open pass ends at CENTER before hidden transit.
 				exit_index = 1 - exit_index
 				phase = Phase.COVERED
 				duration = 1.5 if hp[Part.EMITTER] > 0 else 0.65

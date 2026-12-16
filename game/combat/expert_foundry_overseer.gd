@@ -4,6 +4,15 @@ extends "res://combat/terminal_encounter.gd"
 ## immutable rail either commits or is actually interrupted. The
 ## independent narrow heat-discharge lane is not that canceled rail.
 const Rail:=preload("res://combat/encounters/rail_pulse.gd")
+const WorldProjector := preload("res://combat/world_projector.gd")
+var _main_projectors: Array[WorldProjector] = [
+	WorldProjector.new(&"expert_foundry/left_relay", Vector2(210, 0), WorldProjector.Kind.RAIL),
+	WorldProjector.new(&"expert_foundry/right_relay", Vector2(510, 0), WorldProjector.Kind.RAIL),
+]
+var _heat_projectors: Array[WorldProjector] = [
+	WorldProjector.new(&"expert_foundry/right_heat_duct", Vector2(620, 0), WorldProjector.Kind.DEBRIS_HATCH),
+	WorldProjector.new(&"expert_foundry/left_heat_duct", Vector2(100, 0), WorldProjector.Kind.DEBRIS_HATCH),
+]
 enum Phase { WARNING, COMMITTED, HEAT_WARNING, HEAT_PULSE, COOLDOWN, OPEN }
 const EMITTERS:=[Vector2(218,310),Vector2(502,310)]
 const VENTS:=[Vector2(230,370),Vector2(490,370)]
@@ -127,8 +136,22 @@ func seconds_until_vent()->float:
 
 func _draw()->void:
 	var visual:Dictionary=threat_visual()
+	if core_threat_sources:
+		for projector in _main_projectors + _heat_projectors:
+			projector.draw(self, visual.get("High contrast", false))
 	if phase in [Phase.WARNING,Phase.COMMITTED,Phase.HEAT_WARNING,Phase.HEAT_PULSE]:
-		_rail.draw(self,field_rect.end.y,active_pressure_rail()!=null,visual)
+		var live := active_pressure_rail() != null
+		_rail.draw(self,field_rect.end.y,live,visual)
+		if core_threat_sources:
+			var heat := phase in [Phase.HEAT_WARNING, Phase.HEAT_PULSE]
+			var projector := _heat_projectors[side] if heat else _main_projectors[side]
+			var controller: Vector2 = VENTS[side] if heat else EMITTERS[side]
+			var ink := Color.WHITE if visual.get("High contrast", false) else Color("ff9c6a") if live else Color("ffe399")
+			# The installed relay holds the committed rail independently of its controller.
+			# Only draw a powering link from a real live part, or the independent heat vent.
+			if heat or hp[side + 1] > 0:
+				draw_dashed_line(controller, projector.muzzle, ink, 2, 8)
+			projector.draw(self, visual.get("High contrast", false), ink)
 	draw_texture_rect(preload("res://rc/art/flagships/expert_foundry_overseer.webp"),Rect2(Vector2(130,250),Vector2(460,165)),false)
 	for i in 2:
 		var at:Vector2=EMITTERS[i]
@@ -138,8 +161,10 @@ func _draw()->void:
 		var at:Vector2=VENTS[i]
 		draw_texture_rect(preload("res://rc/art/flagships/part_vent.webp"),Rect2(at-Vector2.ONE*(target_radius(0)),Vector2.ONE*2.0*(target_radius(0))),false,Color.WHITE if i==vent_side and exposed(0) else Color("63717d"))
 		if i==vent_side:draw_arc(at,30,0,TAU,32,Color.WHITE,2,true)
-	var label:="VENT OPEN" if exposed(0) else "VENT OPENS %.1fs"%seconds_until_vent()
-	if phase==Phase.WARNING:label+=" · INTERRUPT OR CROSS"
-	elif phase in [Phase.HEAT_WARNING,Phase.HEAT_PULSE]:label+=" · HEAT DISCHARGE"
-	elif phase==Phase.COMMITTED:label+=" · LOCKED RAIL"
-	draw_string(ThemeDB.fallback_font,VENTS[vent_side]+Vector2(-150,70),label,HORIZONTAL_ALIGNMENT_CENTER,300,16)
+	var label:="VENT OPEN" if exposed(0) else "VENT %.1fs"%seconds_until_vent()
+	if phase==Phase.WARNING:label+=" · STOP OR DODGE"
+	elif phase in [Phase.HEAT_WARNING,Phase.HEAT_PULSE]:label+=" · HEAT"
+	elif phase==Phase.COMMITTED:label+=" · RAIL LOCKED"
+	var label_width:=minf(300.0,field_rect.size.x-24.0)
+	var label_x:=clampf(VENTS[vent_side].x-label_width*0.5,field_rect.position.x+12.0,field_rect.end.x-label_width-12.0)
+	draw_string(ThemeDB.fallback_font,Vector2(label_x,VENTS[vent_side].y+70.0),label,HORIZONTAL_ALIGNMENT_CENTER,label_width,16)

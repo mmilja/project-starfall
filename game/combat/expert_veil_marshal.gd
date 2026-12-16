@@ -79,9 +79,9 @@ func advance_pattern(delta:float)->void:
 				for part in [1,2]:
 					if hp[part]>0:
 						_committed_parts.append(part)
-						bolt_launched.emit(target_center(part)+Vector2(0,18),Vector2.DOWN)
+						emit_sourced_bolt(target_center(part)+Vector2(0,18),Vector2.DOWN, StringName("emitter_%d" % part))
 				# Independent hull discharge persists if both jammers were disabled.
-				if _committed_parts.is_empty():bolt_launched.emit(target_center(0)+Vector2(0,24),Vector2.DOWN)
+				if _committed_parts.is_empty():emit_sourced_bolt(target_center(0)+Vector2(0,24),Vector2.DOWN, &"hull")
 				committed_volleys+=1;phase=Phase.COMMITTED;elapsed=0.0
 		Phase.COMMITTED:
 			if elapsed+0.000001>=CROSSING:phase=Phase.OPEN;elapsed=0.0;opening_count+=1
@@ -107,8 +107,10 @@ func _draw()->void:
 	var ink:=Color.WHITE if visual.get("High contrast",false) else Color("ffcf81")
 	var body:=target_center(0)
 	var decoy:=decoy_center()
-	draw_polyline(PackedVector2Array([decoy+Vector2(-50,15),decoy+Vector2(0,-30),decoy+Vector2(50,15),decoy+Vector2(-50,15)]),Color("a8b1ca"),2.0)
-	draw_string(ThemeDB.fallback_font,decoy+Vector2(-50,35),"DECOY",HORIZONTAL_ALIGNMENT_CENTER,100,14)
+	# False return from the same hull family, not a geometric target or a new actor.
+	var ghost:=Color(0.66,0.81,1.0,0.50) if visual.get("High contrast",false) else Color(0.55,0.72,0.95,0.34)
+	draw_texture_rect(preload("res://rc/art/flagships/expert_veil_marshal.webp"),Rect2(decoy+Vector2(-68,-46),Vector2(136,86)),false,ghost)
+	draw_string(ThemeDB.fallback_font,decoy+Vector2(-50,53),"DECOY",HORIZONTAL_ALIGNMENT_CENTER,100,14,ink)
 	draw_texture_rect(preload("res://rc/art/flagships/expert_veil_marshal.webp"),Rect2(body+Vector2(-84,-62),Vector2(168,107)),false)
 	for part in [1,2]:
 		var at:=target_center(part)

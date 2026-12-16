@@ -54,9 +54,9 @@ func advance_pattern(delta: float) -> void:
 		if rc2_redesign and beat==Beat.SHOW_FIRST:rc2_destination=-rc2_destination
 		if hp[Part.ORGAN] > 0:
 			if beat == Beat.FIRE_FIRST and hp[Part.ASSEMBLY] > 0:
-				bolt_launched.emit(target_center(Part.ASSEMBLY), Vector2.DOWN)
+				emit_sourced_bolt(target_center(Part.ASSEMBLY), Vector2.DOWN, &"assembly")
 			elif beat == Beat.FIRE_SECOND:
-				bolt_launched.emit(target_center(Part.ORGAN), Vector2.DOWN)
+				emit_sourced_bolt(target_center(Part.ORGAN), Vector2.DOWN, &"organ")
 	queue_redraw()
 
 

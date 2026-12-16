@@ -26,3 +26,5 @@ RC2 presentation: the six campaign scenery plates are contrast-graded, game-faci
 RC2 Normal flagships: six newly generated original hull sprites and four reusable hardpoint sprites, derived from dedicated Starfall atlases without supplied external images, logos or models. See game/rc/art/flagships/README.md.
 
 RC2 Expert flagships: six additional newly generated original hull sprites from a separate Starfall atlas, with the same physical hardpoint and warning rules. See game/rc/art/flagships/README.md.
+
+RC2 danger-source artwork: six newly generated original world fixtures with physical launch anchors, derived from dedicated Starfall atlases without supplied external images, logos or models. See game/rc/art/world_sources/README.md. Newly authored assets do not establish redistribution permission for earlier imported asset families.

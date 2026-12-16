@@ -7,6 +7,9 @@ const CONTROL := Vector2(500, 534.8)
 const LANDING := Vector2(504, 849.6)
 const FIELD_WIDTH := 720.0
 
+const ThreatSource := preload("res://combat/threat_source.gd")
+var threat_source: ThreatSource
+
 var controller_id: StringName
 var attack_id: StringName
 var emitter_id: StringName
@@ -65,14 +68,8 @@ func draw_source(canvas: Node2D, visual: Dictionary, committed := false) -> void
 	var at := position_at(0.0)
 	var ink := Color.WHITE if visual.get("High contrast", false) else Color("ffe3a0")
 	var extra := 2.0 if visual.get("Warning outlines", false) else 0.0
-	var dark := Color("242536")
-	var rim := PackedVector2Array([at + Vector2(-20, -8), at + Vector2(-12, -18), at + Vector2(12, -18), at + Vector2(20, -8), at + Vector2(20, 8), at + Vector2(12, 18), at + Vector2(-12, 18), at + Vector2(-20, 8), at + Vector2(-20, -8)])
-	canvas.draw_colored_polygon(rim.slice(0, 8), dark)
-	canvas.draw_polyline(rim, ink, 2.0 + extra, true)
-	# Square brackets and a ring identify an emitter, not a destructible ship.
-	for side: int in [-1, 1]:
-		canvas.draw_line(at + Vector2(side * 26, -10), at + Vector2(side * 26, 10), ink, 3.0 + extra, true)
-	canvas.draw_circle(at, 7.0, ink if committed else Color("a78fc9"), true, -1.0, true)
-	canvas.draw_line(at, at + direction_at(0.0) * 29.0, ink, 3.0 + extra, true)
+	# The world backdrop or actual ship hardpoint supplies the permanent
+	# silhouette. This is only the exact muzzle-state cue, never a fake body.
+	canvas.draw_circle(at, 5.0 if committed else 3.0, ink, true, -1.0, true)
 	if not committed:
-		canvas.draw_string(ThemeDB.fallback_font, at + Vector2(-65, -29), "LINKED EMITTER" if not visual_source_owner.is_empty() or not emitter_id.is_empty() else "FIELD EMITTER", HORIZONTAL_ALIGNMENT_CENTER, 130, 13, ink)
+		canvas.draw_line(at, at + direction_at(0.0) * 16.0, ink, 2.0 + extra, true)

@@ -48,12 +48,12 @@ func _commit()->void:
 	if hp[part]>0:
 		_committed.append(part);committed_volleys+=1
 		var at:=target_center(part)+Vector2(0,20)
-		for offset in [-14.0,14.0]:bolt_launched.emit(at+Vector2(offset,0),Vector2.DOWN)
+		for offset in [-14.0,14.0]:emit_sourced_bolt(at+Vector2(offset,0),Vector2.DOWN, StringName("node_%d" % part))
 	elif phase==Phase.SECOND and _committed.is_empty():
 		# When both independent nodes are absent, the hull's own clearly
 		# marked central discharge preserves a repeated danger decision.
 		fallback_volleys+=1
-		bolt_launched.emit(CORE+Vector2(0,24),Vector2.DOWN)
+		emit_sourced_bolt(CORE+Vector2(0,24),Vector2.DOWN, &"hull")
 
 
 func advance_pattern(delta:float)->void:

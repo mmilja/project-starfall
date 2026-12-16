@@ -5,9 +5,25 @@ var field_rect := preload("res://combat/combat_field.gd").CLASSIC
 
 const Vanguard = preload("res://prototype/vanguard.gd")
 const RunState = preload("res://combat/run_state.gd")
+const ThreatSource := preload("res://combat/threat_source.gd")
+var emitting_bolt_source: ThreatSource
+
 signal bolt_launched(origin: Vector2, direction: Vector2)
+
+func emit_sourced_bolt(origin: Vector2, direction: Vector2, hardpoint: StringName, kind: ThreatSource.Kind = ThreatSource.Kind.TERMINAL_HARDPOINT) -> void:
+	var boss_key: String = get_script().resource_path.get_file().get_basename()
+	var key := StringName("%s/%s" % [boss_key, hardpoint])
+	# One terminal per sortie. This key is local to the physical terminal family.
+	emitting_bolt_source = ThreatSource.new(kind, key, 0, origin, run.elapsed_time)
+	bolt_launched.emit(origin, direction)
+	emitting_bolt_source = null
 signal curve_launched(curve: SortieCurve)
 const SortieCurve = preload("res://combat/encounters/gravity_curve.gd")
+func emit_sourced_curve(curve: SortieCurve, hardpoint: StringName, kind: ThreatSource.Kind = ThreatSource.Kind.TERMINAL_HARDPOINT) -> void:
+	var boss_key: String = get_script().resource_path.get_file().get_basename()
+	curve.threat_source = ThreatSource.new(kind, StringName("%s/%s" % [boss_key, hardpoint]), 0, curve.position_at(0.0), run.elapsed_time)
+	curve_launched.emit(curve)
+
 signal salvage_confirmed
 enum Outcome { FIGHTING, DEFEAT, OFFER, VICTORY }
 
