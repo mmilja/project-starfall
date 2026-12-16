@@ -95,6 +95,7 @@ on:
       - 'tools/e15_supply_cell_smoke.gd'
       - 'tools/e17r_selected_fit_smoke.gd'
       - 'tools/c25r_orbital_qualification_smoke.gd'
+      - 'tools/t06_extended_flare_smoke.gd'
       - 'tools/t05_extended_warden_smoke.gd'
       - 'tools/t04_extended_spreader_smoke.gd'
       - 'tools/t03_extended_pulse_smoke.gd'
@@ -1555,6 +1556,16 @@ jobs:
           $code = $LASTEXITCODE
           $log | Write-Output
           if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^T05 Warden absolute ranks=15 actual_peak=34 max_payload=4 failures=0$')) { throw "T05 verification failed" }
+
+      - name: Verify T06 Flare actual ranks 16–30 on Windows
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 't06-absolute-ranks'
+          $pilot = (Resolve-Path tools/t06_extended_flare_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^T06 Flare absolute ranks=15 actual_peak=35 max_payload=2 failures=0$')) { throw "T06 verification failed" }
 
   windows-rc2-integration:
     runs-on: windows-2022
