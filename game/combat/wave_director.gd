@@ -163,6 +163,7 @@ var _commander_orders:RefCounted
 var _strategy_manifest:Dictionary={}
 var _return_reserve:RefCounted
 var _equipment_demo_gate:RefCounted
+var _equipment_demo_store:Node
 var _equipment_lethal_actor:LiveEnemy
 signal volatile_armed(record:Dictionary)
 signal volatile_discharged(record:Dictionary)
@@ -618,6 +619,7 @@ func install_equipment_demo_gate(base:CombatEncounter,wave:StringName,owner:Stri
 	var gate=load("res://combat/strategy/equipment_demo_receipt.gd").new(base,_encounter,wave,owner,module,available,core_sector_rewards,reference)
 	if not gate.valid:return false
 	_equipment_demo_gate=gate
+	_equipment_demo_store=store
 	return true
 
 func observe_equipment_demo(module:StringName,source,index:int,bolts:Array,live_bolts:Array)->bool:
@@ -640,6 +642,27 @@ func observe_equipment_intercept(source,index:int,before:Array,removed:Array,rem
 
 func observe_equipment_rail(bolt,target,before:int,live:Array)->bool:
 	return _equipment_demo_gate!=null and _equipment_demo_gate.observe_rail(self,bolt,target,before,live)
+
+func observe_equipment_flare_launch(bolt,live:Array)->bool:
+	return _equipment_demo_gate!=null and _equipment_demo_gate.observe_flare_launch(self,bolt,live)
+
+func observe_equipment_flare_split(parent,children:Array,live:Array)->bool:
+	return _equipment_demo_gate!=null and _equipment_demo_gate.observe_flare_split(self,parent,children,live)
+
+func observe_equipment_pod_start(pod:Dictionary,live:Array)->bool:
+	return _equipment_demo_gate!=null and _equipment_demo_gate.observe_pod_start(self,pod,live)
+
+func observe_equipment_pod_fired(pod:Dictionary,bolts:Array,live:Array)->bool:
+	return _equipment_demo_gate!=null and _equipment_demo_gate.observe_pod_fired(self,pod,bolts,live)
+
+func terminal_demo_bound(store:Node,scene_path:String)->bool:
+	return _equipment_demo_gate!=null and not _equipment_demo_gate.terminal_scene_path.is_empty() and preload("res://rc/private_scope.gd").lab_store(store) and store==_equipment_demo_store and terminal_scene()!=null and terminal_scene().resource_path==scene_path and _equipment_demo_gate.terminal_scene_path==scene_path
+
+func terminal_demo_eligible(module:StringName,scene_path:String)->bool:
+	return _equipment_demo_gate==null or _equipment_demo_gate.terminal_eligible(module,wave_index,scene_path)
+
+func consume_terminal_demo(module:StringName,scene_path:String,part:int)->bool:
+	return _equipment_demo_gate==null or _equipment_demo_gate.consume_terminal(module,wave_index,scene_path,part)
 
 func equipment_demo_events()->Array[Dictionary]:
 	var out:Array[Dictionary]=[]

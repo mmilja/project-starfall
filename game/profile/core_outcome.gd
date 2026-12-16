@@ -6,7 +6,7 @@ const VERSION := 1
 const RECENT_LIMIT := 8
 
 static func capture(terminal: Terminal, context: Dictionary, goal: Dictionary, score: Dictionary = {}) -> Dictionary:
-	if terminal.outcome != Terminal.Outcome.VICTORY or not terminal.run.is_alive() or not terminal.run.allows_terminal_victory(terminal.core_destroyed()):
+	if terminal.has_demo_salvage_gate() or terminal.outcome != Terminal.Outcome.VICTORY or not terminal.run.is_alive() or not terminal.run.allows_terminal_victory(terminal.core_destroyed()):
 		return {}
 	if not terminal.survivors.is_empty():
 		var selected := false

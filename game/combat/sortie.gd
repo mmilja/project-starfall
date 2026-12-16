@@ -1395,6 +1395,7 @@ func _physics_process(delta: float) -> void:
 		_terminal.curve_launched.connect(_launch_curve)
 		_terminal.ship = _ship
 		_terminal.run = run
+		if is_private_lab():_terminal.configure_demo_salvage_gate(_waves,_core_record_probe_store)
 		add_child(_terminal)
 		_terminal.set_physics_process(false)
 		_terminal.core_threat_sources = private_core_ui()
@@ -2257,6 +2258,7 @@ func _launch_demonstration(at:Vector2,module:StringName,index:int)->void:
 	if module==EquipmentDemo.RELAY:
 		var pod:={"source":source,"position":at+Vector2.DOWN*EquipmentDemo.POD_ANCHOR,"due":source.committed_at+EquipmentDemo.POD_DELAY,"serial":_next_bolt_serial}
 		pod.make_read_only();_next_bolt_serial+=1;_demo_pods.append(pod)
+		_waves.observe_equipment_pod_start(pod,_demo_pods)
 		equipment_demonstration_pod_started.emit(pod)
 		return
 	if module in [EquipmentDemo.ANCHOR,EquipmentDemo.SWEEP]:
@@ -2284,6 +2286,7 @@ func _launch_demonstration(at:Vector2,module:StringName,index:int)->void:
 		bolt.threat_source=source.at_muzzle(origin)
 		_append_bolt(bolt)
 		actual.append(bolt)
+	if module==EquipmentDemo.FLARE and actual.size()==1:_waves.observe_equipment_flare_launch(actual[0],_bolts)
 	if not actual.is_empty() and module not in [EquipmentDemo.FLARE,EquipmentDemo.RAIL]:
 		_waves.observe_equipment_demo(module,source,index,actual,_bolts)
 		equipment_demonstration_committed.emit(module,source,index,actual)
@@ -2349,6 +2352,7 @@ func _advance_demo_pods()->void:
 			bolt.linked_at=run.elapsed_time
 			bolt.threat_source=ThreatSource.new(ThreatSource.Kind.POD_MUZZLE,parent_source.authored_id,parent_source.instance_serial,pod.position,run.elapsed_time)
 			_append_bolt(bolt);rays.append(bolt)
+		if _waves!=null:_waves.observe_equipment_pod_fired(pod,rays,_bolts)
 		_demo_pods.remove_at(index)
 		equipment_demonstration_pod_fired.emit(pod,rays)
 
@@ -2420,6 +2424,7 @@ func _advance_bolts(delta: float, bounds: Rect2, ship_position: Vector2, sector_
 				child.linked_at=run.elapsed_time
 				child.threat_source=ThreatSource.new(ThreatSource.Kind.PROJECTILE_SPLIT,parent_source.authored_id,parent_source.instance_serial,next_position,run.elapsed_time)
 				_append_bolt(child);children.append(child)
+			if _waves!=null:_waves.observe_equipment_flare_split(bolt,children,_bolts)
 			equipment_demonstration_split_completed.emit(parent_source,bolt.serial,children)
 		else:
 			if bolt.demonstration_split_remaining>=0.0:bolt.demonstration_split_remaining-=bolt.velocity.length()*travel
