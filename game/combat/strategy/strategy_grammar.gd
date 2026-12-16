@@ -15,7 +15,7 @@ const Command:=preload("res://combat/strategy/commander_orders.gd")
 const Volatile:=preload("res://combat/strategy/volatile_death.gd")
 const Returns:=preload("res://combat/strategy/return_reserve.gd")
 const VERSION:=1
-const KINDS:=[&"evasive",&"commander_sync",&"commander_alternate",&"volatile_target",&"support_control",&"hive_delivery"]
+const KINDS:=[&"evasive",&"commander_sync",&"commander_alternate",&"volatile_target",&"support_control",&"hive_delivery",&"lens_control"]
 const HIVE:=preload("res://combat/encounters/hive.tres")
 
 static func _bad(reason:String)->Dictionary:return {"ok":false,"reason":reason}
@@ -121,6 +121,24 @@ static func _prepare(enc:CombatEncounter,wave_id:StringName,kind:StringName,righ
 			var relay:=_source_actor(w,id)
 			if relay==null or relay.protection_seconds<=0.0:return _bad("No actual protection source")
 			support.append(id)
+		&"lens_control":
+			if w.curves.size()!=2:return _bad("Physical lens pair required")
+			for curve in w.curves:
+				var actor:=_source_actor(w,curve.emitter)
+				if actor==null or not curve.physical_origin or actor.reward_id!=&"":return _bad("Actual owned lens required")
+				var route:FlightRoute
+				for r in copy.routes:
+					if r.id==actor.route_id:route=r;break
+				if route==null or not route.exits_on_completion:return _bad("Finite moving lens required")
+				var moved:=route.duplicate(false) as FlightRoute
+				# Enter over the first eighth of the finite route, then
+				# hold the exact original origin through warning/commit.
+				var hold:=route.points[0]
+				moved.points=PackedVector2Array([Vector2(hold.x,-55.0),hold,hold,hold,hold,hold,route.points[-2],route.points[-2],route.points[-1]])
+				copy.routes[copy.routes.find(route)]=moved
+				var shielded:=actor.duplicate(false) as SpawnEvent;shielded.field_shield_seconds=1.65
+				w.spawns[w.spawns.find(actor)]=shielded
+				support.append(shielded.id)
 		&"hive_delivery":
 			if w.groups.size()!=1:return _bad("Physical delivery needs one existing formation")
 			var group:=w.groups[0].duplicate(false) as WaveDefinition.Group
