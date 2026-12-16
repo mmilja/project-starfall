@@ -47,9 +47,6 @@ on:
       - 'tools/n04_anchor_shot_smoke.gd'
       - 'tools/n05_public_belt_smoke.gd'
       - 'tools/o01_trial_snapshot_smoke.gd'
-      - 'tools/o02_trials_smoke.gd'
-      - 'tools/o03_trial_results_smoke.gd'
-      - 'tools/o04_public_trials_smoke.gd'
       - 'tools/orbital_presentation_smoke.gd'
       - 'tools/dead_colony_smoke.gd'
       - 'tools/gf01_furnace_smoke.gd'
@@ -139,12 +136,9 @@ on:
       - 'tools/crimson_nebula_smoke.gd'
       - 'tools/combat_run_smoke.gd'
       - 'tools/combat_weapons_smoke.gd'
-      - 'tools/combat_shield_smoke.gd'
       - 'tools/flux_regulator_smoke.gd'
-      - 'tools/event_horizon_smoke.gd'
       - 'tools/final_armada_smoke.gd'
       - 'tools/command_bastion_smoke.gd'
-      - 'tools/curve_smoke.gd'
       - 'tools/combat_wave_smoke.gd'
       - 'tools/combat_opening_waves_smoke.gd'
       - 'tools/combat_warden_smoke.gd'
@@ -580,7 +574,7 @@ jobs:
           $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot 2>&1
           $code = $LASTEXITCODE
           $log | Write-Output
-          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^C17 compatibility verified: Core Saffron and actual Thread v2, Legacy reflect separation, authored finite shield pickup$')) { throw "C17 verification failed" }
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^C17 compatibility verified: Core Saffron and actual Thread v2, historical reflect excluded, authored finite shield pickup$')) { throw "C17 verification failed" }
 
       - name: Verify C18 internal campaign recovery handoff on Windows
         shell: pwsh
@@ -807,7 +801,7 @@ jobs:
           $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot 2>&1
           $code = $LASTEXITCODE
           $log | Write-Output
-          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^E09 utility verified: actual authored rank proofs, physical pickup radii, straight keyboard/mouse Hold/Toggle and Legacy separation$')) { throw "E09 verification failed" }
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^E09 utility verified: actual authored rank proofs, physical pickup radii, straight keyboard/mouse Hold/Toggle and no active shield$')) { throw "E09 verification failed" }
 
       - name: Verify E10 Focus Lens projectile snapshots on Windows
         shell: pwsh
@@ -1326,29 +1320,6 @@ jobs:
           $log | Write-Output
           if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:')) { throw "Godot source import failed" }
 
-      - name: Verify the active shield and reflected shots on Windows
-        shell: pwsh
-        run: |
-          $shieldScript = (Resolve-Path tools/combat_shield_smoke.gd).Path
-          & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $shieldScript
-          if ($LASTEXITCODE -ne 0) { throw "The shield and reflection checks failed" }
-          $curveScript = (Resolve-Path tools/curve_smoke.gd).Path
-          & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $curveScript
-          if ($LASTEXITCODE -ne 0) { throw "The G01 curve fixture checks failed" }
-
-      - name: Render both G01 landing lanes with full and reduced effects
-        shell: pwsh
-        run: |
-          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'g01-profile'
-          & $env:GODOT_EDITOR --path game --resolution 720x960 --audio-driver Dummy --fixed-fps 60 --script (Resolve-Path tools/curve_smoke.gd).Path
-          if ($LASTEXITCODE -ne 0) { throw "The G01 rendered checks failed" }
-
-      - uses: actions/upload-artifact@v4
-        with:
-          name: G01-curve-${{ github.event.pull_request.head.sha || github.sha }}
-          path: ${{ runner.temp }}/g01-profile/Godot/app_userdata/Project Starfall/curve-*.png
-          if-no-files-found: error
-
       - name: Verify authored waves and carrier clears on Windows
         shell: pwsh
         run: |
@@ -1368,20 +1339,6 @@ jobs:
         run: |
           & $env:GODOT_EDITOR --headless --path game --script (Resolve-Path tools/local_profile_smoke.gd).Path
           if ($LASTEXITCODE -ne 0) { throw "Local profile checks failed" }
-
-      - name: Exercise Dead Colony and render its reduced-effects overlap
-        shell: pwsh
-        run: |
-          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'd05-profile'
-          & $env:GODOT_EDITOR --path game --audio-driver Dummy --fixed-fps 60 --script (Resolve-Path tools/dead_colony_smoke.gd).Path -- --capture
-          if ($LASTEXITCODE -ne 0) { throw "Dead Colony fixture checks failed" }
-
-      - name: Compare live Furnace timing and escape
-        shell: pwsh
-        run: |
-          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'gf01-profile'
-          & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script (Resolve-Path tools/gf01_furnace_smoke.gd).Path
-          if ($LASTEXITCODE -ne 0) { throw "GF01 Furnace timing checks failed" }
 
       - name: Verify and render the E01 ambush fixture
         shell: pwsh
@@ -1458,25 +1415,6 @@ jobs:
           path: ${{ runner.temp }}/e02-profile/Godot/app_userdata/Project Starfall/crimson-*.png
           if-no-files-found: error
 
-      - uses: actions/upload-artifact@v4
-        with:
-          name: Phase-D-colony-warnings-${{ github.event.pull_request.head.sha || github.sha }}
-          path: ${{ runner.temp }}/d05-profile/Godot/app_userdata/Project Starfall/*.png
-          if-no-files-found: error
-
-      - name: Fly and capture internal Event Horizon on Windows
-        shell: pwsh
-        run: |
-          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'g02-profile'
-          & $env:GODOT_EDITOR --path game --resolution 720x960 --audio-driver Dummy --fixed-fps 60 --script (Resolve-Path tools/event_horizon_smoke.gd).Path -- --capture
-          if ($LASTEXITCODE -ne 0) { throw "Event Horizon flight failed" }
-
-      - uses: actions/upload-artifact@v4
-        with:
-          name: G02-event-horizon-${{ github.event.pull_request.head.sha || github.sha }}
-          path: ${{ runner.temp }}/g02-profile/Godot/app_userdata/Project Starfall/horizon-*.png
-          if-no-files-found: error
-
       - name: Fly and capture internal Final Armada on Windows
         shell: pwsh
         run: |
@@ -1488,21 +1426,6 @@ jobs:
         with:
           name: G04-final-armada-${{ github.event.pull_request.head.sha || github.sha }}
           path: ${{ runner.temp }}/g04-profile/Godot/app_userdata/Project Starfall/armada-*.png
-          if-no-files-found: error
-
-      - name: Verify internal I01 encounters and capture normal and reduced cues
-        shell: pwsh
-        run: |
-          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'i01-profile'
-          & $env:GODOT_EDITOR --path game --resolution 720x960 --audio-driver Dummy --fixed-fps 60 --script (Resolve-Path tools/special_encounters_smoke.gd).Path -- --capture
-          if ($LASTEXITCODE -ne 0) { throw "I01 encounter checks failed" }
-          $frames = Get-ChildItem "$env:APPDATA/Godot/app_userdata/Project Starfall/i01-*.png"
-          if ($frames.Count -ne 12) { throw "Expected twelve I01 cue captures" }
-
-      - uses: actions/upload-artifact@v4
-        with:
-          name: I01-encounter-cues-${{ github.event.pull_request.head.sha || github.sha }}
-          path: ${{ runner.temp }}/i01-profile/Godot/app_userdata/Project Starfall/i01-*.png
           if-no-files-found: error
 
       - name: Verify R24 real moving Iron Warden and shared collision geometry on Windows

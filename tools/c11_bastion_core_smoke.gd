@@ -24,7 +24,7 @@ func check(condition: bool, message: String) -> void:
 
 
 func release() -> void:
-	for action in [&"steer_left", &"steer_right", &"primary_fire", &"secondary_fire", &"active_shield"]:
+	for action in [&"steer_left", &"steer_right", &"primary_fire", &"secondary_fire"]:
 		Input.action_release(action)
 
 

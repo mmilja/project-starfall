@@ -205,7 +205,7 @@ func check_regent_resolution(scene: Node) -> void:
 		boss.beat = boss.Beat.OPEN
 		boss.hp = [1, 4, 1]
 		scene.run.lives = 1
-		var streams := [scene._cannon.pulses, scene._missiles, scene._reflected]
+		var streams := [scene._cannon.pulses, scene._missiles]
 		for part in [0, 2]:
 			var start: Vector2 = boss.target_center(part) + Vector2.DOWN * (boss.target_radius(part) + 2)
 			streams[(stream + part) % 3].append(scene.ProjectileStream.Shot.new(start, Vector2.UP))

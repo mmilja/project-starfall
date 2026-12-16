@@ -1,6 +1,6 @@
 extends RefCounted
 
-const ACTIONS := ["steer_left", "steer_right", "primary_fire", "secondary_fire", "active_shield",
+const ACTIONS := ["steer_left", "steer_right", "primary_fire", "secondary_fire",
 	"drill_pause", "drill_restart", "drill_hitboxes"]
 const BUSES := ["Music", "Effects", "Warning Signals"]
 const DisplayPolicy := preload("res://ui/display_policy.gd")
@@ -40,6 +40,7 @@ static func sanitized(raw: Dictionary) -> Dictionary:
 	if values.has("Gameplay Effects") and values["Gameplay Effects"] not in ["Low", "Standard"]:
 		values.erase("Gameplay Effects")
 	values.erase("Playfield")
+	values.erase("active_shield")
 	for action in ACTIONS:
 		if not values.has(action):
 			continue
