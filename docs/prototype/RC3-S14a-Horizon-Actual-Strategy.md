@@ -1,0 +1,7 @@
+# RC3 S14a — Event Horizon: visible tactical gravity sources
+
+Normal Event Horizon now uses the same admitted strategy manifest as the preceding four sectors. Two lens-control packets retain their original curve owners and firing positions. The lens ships enter visibly from above, hold their authored muzzle through charge and discharge, and expose a vulnerability after a finite 1.65-second protective interval. They are not background-only sources or indefinite invulnerable objects. The two evasive packets and finite volatile hull introduce movement and a death consequence.
+
+The existing authored gates, deterministic packet order, Classic geometry, finite duration, physical curve origin, recovery pool and campaign authorization remain intact. Seeded compilation re-prices each packet and independently enforces the existing legality rules; no arbitrary attack or pickup is invented. The route retains its original standalone/continuation distinction and no new unlock route.
+
+Verification: sixteen seeded source variants, actual contiguous Normal campaign through Event Horizon plus standalone replay, fresh retry receipt, exact settled budget, observed physical lens ingress, protected and targetable states, owned curve discharge, evasive and volatile behavior, cold saved record parity. This is scripted evidence, not human difficulty or readability qualification. S14b adds the return reserve and S14c completes utility recovery.

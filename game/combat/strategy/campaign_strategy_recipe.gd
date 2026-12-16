@@ -28,6 +28,13 @@ static func rules(route:String,mode:StringName)->Dictionary:
 		&"r21_3_3":{"kind":&"volatile_target","early":false},
 		&"r21_5_3":{"kind":&"commander_sync","early":false},
 	}
+	if route=="event_horizon":return {
+		&"r22_1_1":{"kind":&"lens_control","early":false},
+		&"r22_1_3":{"kind":&"evasive","early":false},
+		&"r22_3_1":{"kind":&"lens_control","early":false},
+		&"r22_3_3":{"kind":&"evasive","early":false},
+		&"r22_5_3":{"kind":&"volatile_target","early":false},
+	}
 	if route!="orbital_defense":return {}
 	return {
 		&"r18_dive_screen":{"kind":&"evasive","early":true},
