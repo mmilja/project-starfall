@@ -1165,6 +1165,7 @@ func _restart_attempt(reproduced: Dictionary) -> void:
 			_ship.set_process_input(false)
 			return
 		encounter = _armada_manifest.encounter
+	var strict_pickup_origins := false
 	if not _private_rc2_recipe.is_empty():
 		if (_normal_campaign==null and _expert_foundation==null) or _private_lab_boss_only:
 			_wave_label.text="Dynamic candidate requires private source authority"
@@ -1184,7 +1185,8 @@ func _restart_attempt(reproduced: Dictionary) -> void:
 			var scope:=preload("res://rc/private_scope.gd")
 			if (scope.integrated_identity(_core_record_probe_store) and bool(_core_record_probe_store.get_meta("starfall_rc2_paced_expert",false))) or (is_private_lab() and _extended_lab_cap>0):
 				extension=30 if candidate.recipe in ["r30_expert","r38_expert"] else 20
-			var recovery:=preload("res://combat/pressure/rc2_integrated_recovery.gd").from_source(candidate,_adaptive_pickup,_manifest_recovery,_attempt_seed.loot,extension) as ManifestRecovery
+			strict_pickup_origins = core and (scope.campaign_store(_core_record_probe_store) or is_private_lab()) and candidate.recipe in [RC2Dynamic.NormalRecipes.get(sector_id), "r38_expert"]
+			var recovery:=preload("res://combat/pressure/rc2_integrated_recovery.gd").from_source(candidate,_adaptive_pickup,_manifest_recovery,_attempt_seed.loot,extension,strict_pickup_origins) as ManifestRecovery
 			if recovery==null:
 				_wave_label.text="Integrated recovery source unavailable"
 				set_physics_process(false);_ship.set_physics_process(false);return
@@ -1208,6 +1210,16 @@ func _restart_attempt(reproduced: Dictionary) -> void:
 	# remain testable without banking. Genuine owned items are skipped.
 	_range.owned_recovery=[] if is_private_lab() or _qualified_attempt.is_empty() else _qualified_attempt.entry.owned.duplicate()
 	_waves.core_sector_rewards = {}
+	_waves.physical_reward_plan = {}
+	_waves.strict_physical_rewards = strict_pickup_origins
+	if strict_pickup_origins:
+		var physical := preload("res://combat/pressure/rc2_physical_rewards.gd").bind(encounter, sector_id, _private_rc2_manifest.wave_map)
+		if not physical.ok:
+			push_error("Core physical pickup source: " + String(physical.error))
+			_wave_label.text = "Recovery source unavailable"
+			set_physics_process(false);_ship.set_physics_process(false);return
+		_waves.physical_reward_plan = physical.rows
+
 	if _range.physical_drop_origins and _rc2_integrated_recovery and _full_bullet_manifest.is_empty() and not _private_rc2_manifest.is_empty() and _private_rc2_manifest.recipe == preload("res://combat/pressure/rc2_dynamic_library.gd").NormalRecipes.get(sector_id):
 		var bound := preload("res://combat/core_sector_rewards.gd").bind(sector_id, encounter, _range.owned_recovery)
 		if not bound.ok:

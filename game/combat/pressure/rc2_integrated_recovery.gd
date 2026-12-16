@@ -9,7 +9,7 @@ const ExpertOrbital:=preload("res://combat/expert_orbital_recovery.gd")
 const Dynamic:=preload("res://combat/pressure/rc2_dynamic_library.gd")
 const Catalog:=preload("res://combat/encounters/encounter_catalog.gd")
 
-static func from_source(candidate:Dictionary,orbital:Orbital,prior:RefCounted,loot:int,supported_cap:=0)->RefCounted:
+static func from_source(candidate:Dictionary,orbital:Orbital,prior:RefCounted,loot:int,supported_cap:=0,strict_origins:=false)->RefCounted:
 	if not Dynamic.verify(candidate) or (orbital==null)==(prior==null):return null
 	var old_rows:Array=[]
 	var evaluator:Drop
@@ -37,7 +37,27 @@ static func from_source(candidate:Dictionary,orbital:Orbital,prior:RefCounted,lo
 		var base:Dictionary=candidate.base.receipts[old[1]]
 		var relative:=clampf(float(old[3]-base.start_q)/maxf(1,base.debit_q),0,1)
 		var q:=clampi(receipt.start_q+roundi(relative*receipt.debit_q),receipt.start_q,receipt.end_q-1)
-		var row:Array=[old[0],index,old[2],q,old[4],old[5]]
+		var actor: StringName = old[2]
+		if strict_origins:
+			if old[0] == &"horizon.flyby.timed":
+				actor = &"flyby_rook"
+			elif old[0] == &"horizon.rim.clear":
+				index = -1
+				for wave_index in encounter.waves.size():
+					if encounter.waves[wave_index].id == &"r22_1_2":
+						index = wave_index
+						break
+				if index < 0: return null
+				actor = &"r22_1_2_lens1"
+				receipt = candidate.receipts[index]
+				q = receipt.start_q + int(receipt.debit_q / 2.0)
+			var sources := 0
+			for spawn in encounter.waves[index].spawns:
+				if spawn.id == actor: sources += 1
+			if sources != 1:
+				push_error("Physical recovery actor missing: %s / %s / %s" % [encounter.waves[index].id, old[0], actor])
+				return null
+		var row:Array=[old[0],index,actor,q,old[4],&"kill" if strict_origins else old[5]]
 		rows.append(row)
 		opportunities.append({"id":row[0],"source":row[2],"branch":&"rc2_integrated_original","progress_quarters":q})
 	var catalog:=Catalog.new(encounter,Dynamic.Field.CLASSIC)
@@ -73,10 +93,12 @@ static func from_source(candidate:Dictionary,orbital:Orbital,prior:RefCounted,lo
 	pilot._drop=Drop.new(profile,loot,evaluator._base)
 	pilot._encounter=encounter
 	pilot._terminal_index=encounter.waves.size()-1
+	pilot.strict_origins_enabled=strict_origins
 	pilot.physical_drop_origins=true
 	return pilot
 
 func timed_weapon(wave:int,source_position:=Vector2.ZERO)->void:
+	if strict_origins_enabled: return
 	for row in _slots:
 		if row[1]==wave and row[5]==&"timed":
 			_offer(row,&"timed",source_position)

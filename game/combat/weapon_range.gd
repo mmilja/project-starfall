@@ -273,11 +273,11 @@ func has_adaptive_offer() -> bool:
 	return _pickups.any(func(item: FallingPickup) -> bool: return not item.adaptive_id.is_empty())
 
 
-func add_adaptive_offer(id: StringName, position: Vector2, wave: int, proof := &"") -> void:
+func add_adaptive_offer(id: StringName, position: Vector2, wave: int, proof := &"", source_actor := &"") -> void:
 	assert(not id.is_empty() and not has_adaptive_offer(), "One adaptive offer at a time")
 	var pickup := _pickup_at(RunState.Pickup.WEAPON, position)
 	pickup.adaptive_id = id
-	pickup.origin_id=id
+	pickup.origin_id=id if source_actor.is_empty() else source_actor
 	pickup.provenance=proof
 	pickup.expires_after_wave = wave
 	_pickups.append(pickup)
