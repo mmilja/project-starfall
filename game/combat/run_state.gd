@@ -15,7 +15,7 @@ const CORE_GRACE_SECONDS := 0.55
 enum Pickup { WEAPON, SHIELD, MISSILE, SCORE }
 
 const TIME_EPSILON := 0.000001
-const MAX_PRIMARY_TIER := 3
+const MAX_PRIMARY_TIER := 10
 const MAX_MISSILE_CHARGES := 2
 const ENEMY_KILL_POINTS := 100
 const WAVE_CLEAR_POINTS := 250
@@ -40,7 +40,7 @@ var _accepted_sources: Dictionary[StringName, bool] = {}
 var elapsed_time := 0.0
 var invulnerability_remaining := 0.0
 var primary_tier := 1
-# Default remains the production cap; only the internal GF05 fixture opts in.
+# Every ordinary sortie supports the ten-rank progression; Expert may extend it.
 var primary_tier_cap := MAX_PRIMARY_TIER
 var missile_capacity := MAX_MISSILE_CHARGES
 var missile_charges := MAX_MISSILE_CHARGES

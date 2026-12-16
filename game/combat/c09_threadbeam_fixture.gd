@@ -12,5 +12,6 @@ func retry() -> void:
 	_visual_gear = comparison_gear
 	_cannon.module_id = comparison_gear.primary
 	_threadbeam_profile_enabled = true
+	_cannon.deep_profile_enabled = false
 	run.primary_tier_cap = ThreadbeamProfile.MAX_TIER
 	_show_loadout()

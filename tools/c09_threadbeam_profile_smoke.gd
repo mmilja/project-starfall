@@ -179,7 +179,7 @@ func verify() -> void:
 		and store.profile == profile_before, "Retry clears lock without profile writes")
 	scene.fixture_results = false
 	scene.retry()
-	check(not scene._threadbeam_profile_enabled and scene.run.primary_tier_cap == 3, "No public opt-in")
+	check(not scene._threadbeam_profile_enabled and scene.run.primary_tier_cap == 10, "No unowned loaner opt-in; owned starter retains ten tiers")
 	for player: AudioStreamPlayer in scene.find_children("*", "AudioStreamPlayer", true, false):
 		player.stop()
 	scene.queue_free()

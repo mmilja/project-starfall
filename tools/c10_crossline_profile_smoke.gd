@@ -148,7 +148,7 @@ func verify() -> void:
 		and store.profile == profile_before, "Retry restores left cue and clears transient projectiles without profile write")
 	scene.fixture_results = false
 	scene.retry()
-	check(scene.run.primary_tier_cap == 3 and not cannon.crossline_profile_enabled, "Public guard remains closed")
+	check(scene.run.primary_tier_cap == 10 and not cannon.crossline_profile_enabled, "Unowned comparison loaner guard remains closed; ordinary cap ten")
 	for player: AudioStreamPlayer in scene.find_children("*", "AudioStreamPlayer", true, false):
 		player.stop()
 	scene.queue_free()

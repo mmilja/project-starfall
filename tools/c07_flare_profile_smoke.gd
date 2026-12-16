@@ -178,7 +178,7 @@ func actual_fixture() -> void:
 		and store.profile == profile_before, "Retry restores initial snapshot without profile writes")
 	scene.fixture_results = false
 	scene.retry()
-	check(not scene._cannon.flare_profile_enabled and scene.run.primary_tier_cap == 3, "The same scene cannot turn it on without the private guard")
+	check(not scene._cannon.flare_profile_enabled and scene.run.primary_tier_cap == 10, "The same scene cannot claim a loaner without the guard; owned starter still has ten tiers")
 	for player: AudioStreamPlayer in scene.find_children("*", "AudioStreamPlayer", true, false):
 		player.stop()
 	scene.queue_free()

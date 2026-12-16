@@ -183,7 +183,7 @@ func verify() -> void:
 		"Retry restores no durable power or loaner selection")
 	scene.fixture_results = false
 	scene.retry()
-	check(scene.run.primary_tier_cap == 3 and not scene._cannon.warden_profile_enabled, "No public opt-in")
+	check(scene.run.primary_tier_cap == 10 and not scene._cannon.warden_profile_enabled, "No unowned loaner opt-in; owned starter retains ten tiers")
 	for player: AudioStreamPlayer in scene.find_children("*", "AudioStreamPlayer", true, false):
 		player.stop()
 	scene.queue_free()

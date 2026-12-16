@@ -1,7 +1,7 @@
 extends RefCounted
 
-## GF05 experimental game-only profiles. Ranks 1–3 remain the existing
-## live firing paths. Ranks 4–10 are valid only in the internal pilot.
+## Normal Core profiles. Ranks 1–3 use the same authored base volleys;
+## ranks 4–10 are the live ordinary extension for every supported primary.
 const Flare := preload("res://shared/flare_rank_profile.gd")
 const Warden := preload("res://shared/warden_rank_profile.gd")
 const Crossline := preload("res://shared/crossline_rank_profile.gd")
