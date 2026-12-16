@@ -53,6 +53,7 @@ const ThreatSource := preload("res://combat/threat_source.gd")
 class HostileBolt:
 	var curve: GravityCurve
 	var demonstration_split_remaining:=-1.0
+	var demonstration_effect:StringName
 	var threat_source: ThreatSource
 	var age := 0.0
 	var position: Vector2
@@ -620,6 +621,9 @@ var _secondary_held := false
 var _bolts: Array[HostileBolt] = []
 var _demo_beams:Array[DemoBeam]=[]
 var _demo_secondaries:Array[DemoSecondary]=[]
+var _demo_pods:Array[Dictionary]=[]
+var _demo_mark_until:=-1.0
+var _demo_mark_serial:=-1
 var _previous_ship_position: Vector2
 var _next_burst_at := FIRST_BURST_TIME
 var _heavy_launched := false
@@ -949,6 +953,7 @@ func _restart_attempt(reproduced: Dictionary) -> void:
 	_bolts.clear()
 	_demo_beams.clear()
 	_demo_secondaries.clear()
+	_demo_pods.clear();_demo_mark_until=-1.0;_demo_mark_serial=-1
 	_next_bolt_serial = 0
 	_reset_beam()
 	_intercept_requested = false
@@ -2222,11 +2227,18 @@ signal equipment_demonstration_beam_started(beam:DemoBeam)
 signal equipment_demonstration_beam_completed(beam:DemoBeam)
 signal equipment_demonstration_secondary_started(value:DemoSecondary)
 signal equipment_demonstration_secondary_witnessed(value:DemoSecondary)
+signal equipment_demonstration_pod_started(pod:Dictionary)
+signal equipment_demonstration_pod_fired(pod:Dictionary,bolts:Array)
 
 func _launch_demonstration(at:Vector2,module:StringName,index:int)->void:
 	var source:=_threats.emitting_source
 	if not run.is_alive() or source==null or source.kind!=ThreatSource.Kind.ENEMY_MUZZLE or not source.launch_anchor.is_equal_approx(at):return
 	if _waves==null or not _waves.live_enemies.any(func(actor):return actor.serial==source.instance_serial and actor.spawn.id==source.authored_id and actor.spawn.demonstration_module==module and actor.demonstration_index==index and absf(actor.next_attack_at-source.committed_at)<=1.0/60.0+RunState.TIME_EPSILON and absf(run.elapsed_time-source.committed_at)<=RunState.TIME_EPSILON and actor.visibility>=1.0 and actor.position.is_equal_approx(at-Vector2(0,actor.radius))):return
+	if module==EquipmentDemo.RELAY:
+		var pod:={"source":source,"position":at+Vector2.DOWN*EquipmentDemo.POD_ANCHOR,"due":source.committed_at+EquipmentDemo.POD_DELAY,"serial":_next_bolt_serial}
+		pod.make_read_only();_next_bolt_serial+=1;_demo_pods.append(pod)
+		equipment_demonstration_pod_started.emit(pod)
+		return
 	if module in [EquipmentDemo.ANCHOR,EquipmentDemo.SWEEP]:
 		var demo:=DemoSecondary.new(module,source,_next_bolt_serial)
 		_next_bolt_serial+=1;_demo_secondaries.append(demo)
@@ -2242,7 +2254,11 @@ func _launch_demonstration(at:Vector2,module:StringName,index:int)->void:
 	var actual:Array[HostileBolt]=[]
 	for ray in EquipmentDemo.shots(module,index):
 		var origin:Vector2=at+ray.offset
-		var bolt:=HostileBolt.new(origin,ray.velocity,float(ray.get("radius",BOLT_RADIUS)),bool(ray.get("shieldable",true)))
+		var radius:float=ray.get("radius",BOLT_RADIUS)
+		var effect:StringName=ray.get("effect",&"")
+		if effect==&"followup" and not (_demo_mark_serial==source.instance_serial and run.elapsed_time<_demo_mark_until):radius=BOLT_RADIUS
+		var bolt:=HostileBolt.new(origin,ray.velocity,radius,bool(ray.get("shieldable",true)))
+		bolt.demonstration_effect=effect
 		bolt.demonstration_split_remaining=float(ray.get("split",-1.0))
 		bolt.linked_at=source.committed_at
 		bolt.threat_source=source.at_muzzle(origin)
@@ -2301,7 +2317,24 @@ func _advance_demo_secondaries(delta:float,ship_position:Vector2,sector_cleared:
 			_ship_contact(RunState.ContactSource.BOLT,demo.serial,StringName("secondary:%d"%demo.serial),&"Enemy secondary",sector_cleared,clampf(start_fraction+event.fraction*travel/delta,0.0,1.0))
 		if event.finished:_demo_secondaries.remove_at(index)
 
+func _advance_demo_pods()->void:
+	for index in range(_demo_pods.size()-1,-1,-1):
+		var pod:=_demo_pods[index]
+		if not run.is_alive():_demo_pods.remove_at(index);continue
+		if run.elapsed_time+RunState.TIME_EPSILON<pod.due:continue
+		var rays:Array[HostileBolt]=[]
+		var parent_source:ThreatSource=pod.source
+		for velocity in EquipmentDemo.pod_rays():
+			var bolt:=HostileBolt.new(pod.position,velocity,BOLT_RADIUS,true)
+			bolt.linked_at=run.elapsed_time
+			bolt.threat_source=ThreatSource.new(ThreatSource.Kind.POD_MUZZLE,parent_source.authored_id,parent_source.instance_serial,pod.position,run.elapsed_time)
+			_append_bolt(bolt);rays.append(bolt)
+		_demo_pods.remove_at(index)
+		equipment_demonstration_pod_fired.emit(pod,rays)
+
 func _advance_bolts(delta: float, bounds: Rect2, ship_position: Vector2, sector_cleared := false) -> void:
+	_advance_demo_pods()
+	if run.elapsed_time>=_demo_mark_until:_demo_mark_serial=-1
 	_advance_demo_secondaries(delta,ship_position,sector_cleared)
 	_advance_demo_beams(delta,ship_position,sector_cleared)
 	for index in range(_bolts.size() - 1, -1, -1):
@@ -2326,6 +2359,12 @@ func _advance_bolts(delta: float, bounds: Rect2, ship_position: Vector2, sector_
 		var closest := Geometry2D.get_closest_point_to_segment(Vector2.ZERO, from, to)
 		if closest.length_squared() <= hit_radius * hit_radius:
 			_bolts.remove_at(index)
+			if bolt.demonstration_effect==&"mark":
+				_demo_mark_serial=bolt.threat_source.instance_serial
+				_demo_mark_until=run.elapsed_time+EquipmentDemo.DART_MARK_SECONDS
+				continue
+			if bolt.demonstration_effect==&"followup" and _demo_mark_serial==bolt.threat_source.instance_serial:
+				_demo_mark_until=-1.0;_demo_mark_serial=-1
 			var cause := &"Curved shot" if bolt.curve != null else (&"Incoming shot" if bolt.shieldable else &"Unblockable shot")
 			var fraction := _ship_contact_fraction(from, to, hit_radius)
 			if fraction >= 0.0:
@@ -2358,7 +2397,7 @@ func _ship_contact_fraction(from: Vector2, to: Vector2, radius: float) -> float:
 
 
 func _manifest_safe_boundary() -> bool:
-	return _bolts.is_empty() and _demo_beams.is_empty() and _demo_secondaries.is_empty()
+	return _bolts.is_empty() and _demo_beams.is_empty() and _demo_secondaries.is_empty() and _demo_pods.is_empty()
 
 
 func _rc2_source_wave(index:int)->int:
@@ -2813,6 +2852,13 @@ func _draw() -> void:
 		draw_line(missile.position - missile.direction * 16.0, missile.position, MISSILE_COLOR, 4.0, true)
 	for disc in _discs:
 		draw_arc(disc.position, 7.0, 0.0, TAU, 16, Color.GOLD, 3.0)
+	for pod in _demo_pods:
+		var ink:=Color.WHITE if visual.get("High contrast",false) else Color("f5a66c")
+		draw_arc(pod.position,11.0,0.0,TAU,24,ink,3.0,true)
+		draw_line(pod.source.launch_anchor,pod.position,Color(ink,.3),1.5,true)
+	if _demo_mark_serial>=0 and run.elapsed_time<_demo_mark_until:
+		var ink:=Color.WHITE if visual.get("High contrast",false) else Color("f5a66c")
+		draw_arc(_previous_ship_position,20.0,0.0,TAU,24,ink,2.0,true)
 	for demo in _demo_secondaries:
 		var ink:=Color.WHITE if visual.get("High contrast",false) else Color("f5a66c")
 		if demo.module==EquipmentDemo.ANCHOR:
@@ -2831,7 +2877,9 @@ func _draw() -> void:
 	for bolt in _bolts:
 		if bolt.curve != null and visual.get("Core threat sources", false) and bolt.age <= 0.18:
 			bolt.curve.draw_source(self, visual, true)
-		if bolt.shieldable:
+		if bolt.demonstration_effect==&"mark":
+			draw_arc(bolt.position,7.0,0.0,TAU,16,Color("f7c888"),2.0,true)
+		elif bolt.shieldable:
 			draw_circle(bolt.position, bolt.radius, BOLT_COLOR, true, -1.0, true)
 		else:
 			var edge := bolt.radius

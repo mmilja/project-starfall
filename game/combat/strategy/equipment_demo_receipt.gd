@@ -10,6 +10,7 @@ const Secondary:=preload("res://combat/strategy/equipment_demo_secondary.gd")
 const Dynamic:=preload("res://combat/pressure/rc2_dynamic_library.gd")
 const Catalog:=preload("res://combat/encounters/encounter_catalog.gd")
 const Beam:=preload("res://combat/strategy/equipment_demo_beam.gd")
+const Armada:=preload("res://combat/encounters/final_armada.tres")
 const Crimson:=preload("res://combat/encounters/crimson_nebula.tres")
 const Opening:=preload("res://combat/encounters/opening_waves.tres")
 const Moved:=preload("res://combat/core_sector_rewards.gd")
@@ -17,6 +18,7 @@ const Targets:={
 	Demo.SPREADER:[&"rook_lanes",&"rook_carrier",&"rook_recovery"],
 	Demo.CROSSLINE:[&"bastion_lane",&"bastion",&""],
 	Demo.THREADBEAM:[&"split_signal",&"signal_rook",&""],
+	Demo.DART:[&"picket_line",&"signal_rook",&""],
 	Demo.SWEEP:[&"p00_approach",&"p00_second_rook",&""],
 	Demo.ANCHOR:[&"p04_relay_gantry",&"p04_gantry_tail",&""],
 }
@@ -46,7 +48,7 @@ func _init(base:CombatEncounter,actual:CombatEncounter,wave_id:StringName,owner:
 	var expected:=Variants.equipment_demo(base,wave_id,owner,weapon,available)
 	if not expected.ok or Pacing.signature(actual)!=expected.signature:return
 	var target:Array=Targets[weapon]
-	var stock_source:CombatEncounter=Crimson if weapon==Demo.THREADBEAM else Opening
+	var stock_source:CombatEncounter=Crimson if weapon==Demo.THREADBEAM else (Armada if weapon==Demo.DART else Opening)
 	var route_id:=String(stock_source.id)
 	if weapon in [Demo.ANCHOR,Demo.SWEEP]:
 		if reference.get("route")!="dead_colony" or reference.get("recipe")!=Dynamic.NormalRecipes["dead_colony"] or not Dynamic.verify(reference):return
@@ -89,7 +91,7 @@ func observe(director,weapon:StringName,source:Threat,index:int,bolts:Array,live
 	for i in bolts.size():
 		var bolt=bolts[i]
 		var ray:=rays[i]
-		if bolt==null or bolt not in live_bolts or bolt.serial<0 or ids.has(bolt.serial) or _seen_bolts.has(bolt.serial) or bolt.threat_source==null or bolt.threat_source.kind!=Threat.Kind.ENEMY_MUZZLE or bolt.threat_source.instance_serial!=source.instance_serial or bolt.threat_source.authored_id!=intro_actor or bolt.threat_source.committed_at!=source.committed_at or not bolt.position.is_equal_approx(source.launch_anchor+ray.offset) or not bolt.threat_source.launch_anchor.is_equal_approx(bolt.position) or not bolt.velocity.is_equal_approx(ray.velocity):return false
+		if bolt==null or bolt not in live_bolts or bolt.serial<0 or ids.has(bolt.serial) or _seen_bolts.has(bolt.serial) or bolt.threat_source==null or bolt.threat_source.kind!=Threat.Kind.ENEMY_MUZZLE or bolt.threat_source.instance_serial!=source.instance_serial or bolt.threat_source.authored_id!=intro_actor or bolt.threat_source.committed_at!=source.committed_at or not bolt.position.is_equal_approx(source.launch_anchor+ray.offset) or not bolt.threat_source.launch_anchor.is_equal_approx(bolt.position) or not bolt.velocity.is_equal_approx(ray.velocity) or bolt.demonstration_effect!=ray.get("effect",&""):return false
 		ids[bolt.serial]=true
 	_seen_bolts.merge(ids);_source_serial=source.instance_serial;_next+=1
 	events.append({"kind":&"committed","module":module,"wave":intro_wave,"actor":intro_actor,"serial":_source_serial,"index":index,"bolts":ids.keys()})

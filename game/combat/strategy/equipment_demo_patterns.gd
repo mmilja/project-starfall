@@ -1,11 +1,19 @@
 extends RefCounted
 
-## Actual hostile counterparts of the stock primary signatures. The
+## Actual hostile counterparts of the stock equipment signatures. The
 ## player and hostile scales differ, but the stock shape is retained.
 ## This table is shared by the muzzle, warning, legality and pricing.
 const SPREADER:=&"plasma_spreader"
 const CROSSLINE:=&"crossline_cannon"
 const FLARE:=&"flare_cannon"
+const RELAY:=&"relay_pod"
+const DART:=&"signal_dart"
+const POD_ANCHOR:=44.0
+const POD_DELAY:=.55
+const POD_SPREAD:=.055
+const POD_SPEED:=680.0
+const DART_MARK_SECONDS:=2.0
+const DART_FOLLOWUP_RADIUS:=8.0
 const ANCHOR:=&"anchor_shot"
 const SWEEP:=&"sweep_disc"
 const Field:=preload("res://combat/combat_field.gd")
@@ -28,16 +36,16 @@ const RADIUS:=5.0
 const WARNING:=0.6
 
 static func count(module:StringName)->int:
-	return 1 if module in [SPREADER,FLARE,WARDEN,THREADBEAM,ANCHOR,SWEEP] else (2 if module==CROSSLINE else 0)
+	return 1 if module in [SPREADER,FLARE,WARDEN,THREADBEAM,ANCHOR,SWEEP,RELAY] else (2 if module in [CROSSLINE,DART] else 0)
 
 static func supports_role(module:StringName,role:int)->bool:
-	return (module==WARDEN and role==Enemy.Behavior.BASTION) or (module in [SPREADER,CROSSLINE,FLARE,THREADBEAM,ANCHOR,SWEEP] and role==Enemy.Behavior.ROOK)
+	return (module==WARDEN and role==Enemy.Behavior.BASTION) or (module in [SPREADER,CROSSLINE,FLARE,THREADBEAM,ANCHOR,SWEEP,RELAY,DART] and role==Enemy.Behavior.ROOK)
 
 static func warning(module:StringName)->float:
 	return .95 if module in [WARDEN,THREADBEAM,ANCHOR,SWEEP] else WARNING
 
 static func interval(module:StringName)->float:
-	return 4.8 if module in [SPREADER,WARDEN] else 2.4
+	return 1.5 if module==DART else (4.8 if module in [SPREADER,WARDEN] else 2.4)
 
 static func shots(module:StringName,index:int)->Array[Dictionary]:
 	var result:Array[Dictionary]=[]
@@ -50,9 +58,14 @@ static func shots(module:StringName,index:int)->Array[Dictionary]:
 		result.append({"offset":Vector2(6.0*side,0),"velocity":Vector2.DOWN.rotated(deg_to_rad(-9.0*side))*SPEED})
 	elif module==FLARE:
 		result.append({"offset":Vector2.ZERO,"velocity":Vector2.DOWN*SPEED,"split":SPLIT_DISTANCE})
+	elif module==DART:
+		result.append({"offset":Vector2.ZERO,"velocity":Vector2.DOWN*(POD_SPEED if index==0 else SPEED),"effect":&"mark" if index==0 else &"followup","radius":RADIUS if index==0 else DART_FOLLOWUP_RADIUS})
 	elif module==WARDEN:
 		result.append({"offset":Vector2.ZERO,"velocity":Vector2.DOWN*HEAVY_SPEED,"radius":HEAVY_RADIUS,"shieldable":false})
 	return result
+
+static func pod_rays()->Array[Vector2]:
+	return [Vector2.DOWN.rotated(-POD_SPREAD)*POD_SPEED,Vector2.DOWN*POD_SPEED,Vector2.DOWN.rotated(POD_SPREAD)*POD_SPEED]
 
 static func split_velocities(parent:Vector2)->Array[Vector2]:
 	return [parent.rotated(-SPLIT_ANGLE),parent.rotated(SPLIT_ANGLE)]
@@ -66,6 +79,7 @@ static func disc_length()->float:
 	return length
 
 static func final_commit(module:StringName,first:float)->float:
+	if module==RELAY:return first+POD_DELAY+1.0/60.0
 	if module==ANCHOR:return first+float(AnchorProfile.STOCK_ROW[2])
 	if module==SWEEP:return first+disc_length()/DISC_SPEED+1.0/60.0
 	return first+float(count(module)-1)*interval(module)+(SPLIT_DISTANCE/SPEED+1.0/60.0 if module==FLARE else (BEAM_DURATION if module==THREADBEAM else 0.0))
@@ -73,6 +87,17 @@ static func final_commit(module:StringName,first:float)->float:
 # All rays occupy one same-source danger channel; reserve a conservative
 # band over the whole flight, not merely the muzzle or the ship line.
 static func envelope(module:StringName,index:int,muzzle:Vector2,bottom:float)->Dictionary:
+	if module==RELAY:
+		var pod:=muzzle+Vector2.DOWN*POD_ANCHOR
+		if pod.y<0 or pod.y>=bottom:return {}
+		var band:=Vector2(INF,-INF);var tail:=0.0
+		for ray in pod_rays():
+			var elapsed:float=(bottom-pod.y)/ray.y
+			var end:=pod+ray*elapsed
+			band.x=minf(band.x,minf(pod.x,end.x)-RADIUS)
+			band.y=maxf(band.y,maxf(pod.x,end.x)+RADIUS)
+			tail=maxf(tail,elapsed)
+		return {"band":band,"seconds":POD_DELAY+tail+1.0/60.0}
 	if module==ANCHOR:
 		var row:=AnchorProfile.profile(&"stock",1)
 		var endpoints:=AnchorProfile.placement(muzzle,Vector2.DOWN,row,Rect2(0,0,720,960),2.0)
