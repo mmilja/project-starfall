@@ -95,6 +95,9 @@ on:
       - 'tools/e15_supply_cell_smoke.gd'
       - 'tools/e17r_selected_fit_smoke.gd'
       - 'tools/c25r_orbital_qualification_smoke.gd'
+      - 'tools/t02_drop_oracle.py'
+      - 'tools/t02_source_reachability_smoke.gd'
+      - 'tools/t02_extended_rank_recovery_smoke.gd'
       - 'tools/r43_core_sector_rewards_smoke.gd'
       - 'tools/c26r_colony_qualification_smoke.gd'
       - 'tools/c27r_crimson_qualification_smoke.gd'
@@ -202,6 +205,16 @@ jobs:
           name: Starfall-RC2-native-proof-${{ github.event.pull_request.head.sha || github.sha }}
           path: ${{ runner.temp }}/r40c-core-proof/*
           if-no-files-found: error
+
+      - name: Verify T02 actual finite source opportunity bounds on Windows
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 't02-source-opportunity'
+          $pilot = (Resolve-Path tools/t02_source_reachability_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot res://rc/private_core_entry.tscn 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^T02 source token audit routes=24 normal_late_upper=26 expert_late_upper=33 bullet_late_upper=26 expert_bullet_late_upper=33 failures=0$')) { throw "T02 verification failed" }
 
   windows-legacy:
     runs-on: windows-2022
@@ -983,6 +996,16 @@ jobs:
           $code = $LASTEXITCODE
           $log | Write-Output
           if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:') -or -not ($log | Select-String '^N03 qualification rows=6 offline assemblies=6 observed Colony=96, named layouts=12 failures=0$')) { throw "N03 qualification contract failed" }
+
+      - name: Verify T02 extended deterministic rank recovery on Windows
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 't02-arithmetic'
+          $pilot = (Resolve-Path tools/t02_extended_rank_recovery_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^T02 integer recovery oracle=2760 monotonic_cases=155075 failures=0$')) { throw "T02 verification failed" }
 
   windows-normal-core:
     runs-on: windows-2022

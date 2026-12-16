@@ -34,7 +34,7 @@ func verify() -> void:
 	rows[0].progress_quarters = 0
 	check(curve.opportunity(&"first").expected_rank_centi == 500 and curve.opportunity(&"first").is_read_only(), "authored rows copied and immutable")
 	check(Profile.create(0, 10, anchors, rows) == null, "stale version")
-	check(Profile.create(1, 16, anchors, rows) == null, "invalid cap")
+	check(Profile.create(1, 31, anchors, rows) == null, "invalid cap")
 	check(Profile.create(1, 10, [Vector2i(1, 300), Vector2i(98, 500)], rows) == null, "must start at budget zero")
 	check(Profile.create(1, 10, [Vector2i.ZERO, Vector2i(98, 500)], rows) == null, "invalid start tier")
 	check(Profile.create(1, 10, [Vector2i(0, 500), Vector2i(98, 300)], rows) == null, "descending targets")

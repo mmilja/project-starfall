@@ -43,13 +43,29 @@ static func base_chance(expected_centi: int, effective_rank: int, cap: int, base
 	var remainder := posmod(deficit, Profile.RANK_SCALE)
 	@warning_ignore("integer_division")
 	var whole := (deficit - remainder) / Profile.RANK_SCALE
+	# Preserve existing cap-10/15 tables exactly. Extended modes alone
+	# use a fading surplus floor once a player is more than five ranks
+	# above the authored expected rank. No high-rank pity.
+	var minimum := MINIMUM
+	if cap > 15 and deficit < -500:
+		const SURPLUS_FLOORS := [60, 35, 20, 10, 5, 3, 2, 1]
+		@warning_ignore("integer_division")
+		var step := mini((-deficit - 500 + Profile.RANK_SCALE - 1) / Profile.RANK_SCALE, SURPLUS_FLOORS.size())
+		minimum = SURPLUS_FLOORS[step - 1]
+	# Exact saturation bounds for any admitted base [100,8500].
+	# 100*(3/2)^11 > 8500. At whole=-23 even 8500*f[99]
+	# divided by 1.5^23 rounds to one basis point. Short-circuiting
+	# here avoids powers exceeding signed 64-bit at rank 30 without
+	# any floating-point probability math or change to old vectors.
+	if whole >= 11:return MAXIMUM
+	if whole <= -23:return minimum
 	var numerator: int = clampi(base, MINIMUM, MAXIMUM) * FRACTION_FACTORS[remainder]
 	var denominator := FACTOR_SCALE
 	for _i in range(abs(whole)):
 		numerator *= 3 if whole > 0 else 2
 		denominator *= 2 if whole > 0 else 3
 	@warning_ignore("integer_division")
-	return clampi((numerator + denominator / 2) / denominator, MINIMUM, MAXIMUM)
+	return clampi((numerator + denominator / 2) / denominator, minimum, MAXIMUM)
 
 
 static func sample_uint32(attempt_seed: int, id: StringName) -> int:
