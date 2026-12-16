@@ -95,6 +95,7 @@ on:
       - 'tools/e15_supply_cell_smoke.gd'
       - 'tools/e17r_selected_fit_smoke.gd'
       - 'tools/c25r_orbital_qualification_smoke.gd'
+      - 'tools/t03_extended_pulse_smoke.gd'
       - 'tools/t02_drop_oracle.py'
       - 'tools/t02_source_reachability_smoke.gd'
       - 'tools/t02_extended_rank_recovery_smoke.gd'
@@ -1522,6 +1523,16 @@ jobs:
           $code = $LASTEXITCODE
           $log | Write-Output
           if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^X07 Expert Crossline ranks=5 controls=12 failures=0$')) { throw "X07 Expert Crossline verification failed" }
+
+      - name: Verify T03 Pulse actual ranks 16–30 on Windows
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 't03-absolute-ranks'
+          $pilot = (Resolve-Path tools/t03_extended_pulse_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^T03 Pulse absolute ranks=15 actual_peak=48 max_payload=2 failures=0$')) { throw "T03 verification failed" }
 
   windows-rc2-integration:
     runs-on: windows-2022
