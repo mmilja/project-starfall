@@ -1613,11 +1613,13 @@ jobs:
           python -c "import shutil, sys, zipfile; from pathlib import Path; z = zipfile.ZipFile(sys.argv[1]); name = 'windows_release_x86_64.exe'; shutil.copyfileobj(z.open('templates/' + name), (Path(sys.argv[2]) / name).open('wb'))" $templates $templateDir
           if ($LASTEXITCODE -ne 0) { throw "Windows export template was not extracted" }
 
-      - name: Verify native extracted private Core RC and editor entry (no private artifact upload)
+      - name: Verify native extracted private Core RC (no private artifact upload)
         shell: pwsh
         run: |
-          python tools/package_private_rc.py --godot "$env:GODOT_EDITOR" --output-dir "$env:RUNNER_TEMP/private-core-rc" --verify
-          if ($LASTEXITCODE -ne 0) { throw "Private Core RC verification failed" }
+          $log = python tools/package_private_rc.py --godot "$env:GODOT_EDITOR" --output-dir "$env:RUNNER_TEMP/private-core-rc" --verify --verify-phase pack 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or -not ($log | Select-String '^CI private deterministic verification pack passed$') -or -not ($log | Select-String '^R01 native Windows private candidate verified$')) { throw "Private Core RC extracted verification failed" }
 
       - name: Import source project on this runner
         shell: pwsh
@@ -2401,6 +2403,14 @@ jobs:
           $code = $LASTEXITCODE
           $log | Write-Output
           if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^S13a actual Hive strategic clears=2 failures=0$')) { throw "S11c actual Colony equipment demonstration failed" }
+
+      - name: Verify private Core RC source editor entry and ordinary save isolation
+        shell: pwsh
+        run: |
+          $log = python tools/package_private_rc.py --godot "$env:GODOT_EDITOR" --output-dir "$env:RUNNER_TEMP/private-core-source" --verify --verify-phase source 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or -not ($log | Select-String '^CI private deterministic verification source passed$') -or -not ($log | Select-String '^R01 source editor entry and ordinary save isolation passed$')) { throw "Private Core RC source verification failed" }
 
   windows-bullet-expert:
     if: ${{ github.event_name == 'workflow_dispatch' || contains(github.event.pull_request.labels.*.name, 'full-checkpoint') }}
