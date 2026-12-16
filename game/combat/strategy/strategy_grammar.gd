@@ -15,7 +15,7 @@ const Command:=preload("res://combat/strategy/commander_orders.gd")
 const Volatile:=preload("res://combat/strategy/volatile_death.gd")
 const Returns:=preload("res://combat/strategy/return_reserve.gd")
 const VERSION:=1
-const KINDS:=[&"evasive",&"commander_sync",&"commander_alternate",&"volatile_target",&"support_control",&"hive_delivery",&"lens_control",&"fleet_control"]
+const KINDS:=[&"evasive",&"commander_sync",&"commander_alternate",&"volatile_target",&"support_control",&"hive_delivery",&"lens_control",&"fleet_control",&"expert_defense",&"expert_rook"]
 const HIVE:=preload("res://combat/encounters/hive.tres")
 
 static func _bad(reason:String)->Dictionary:return {"ok":false,"reason":reason}
@@ -85,6 +85,35 @@ static func _prepare(enc:CombatEncounter,wave_id:StringName,kind:StringName,righ
 			if _source_actor(w,id)==null:return _bad("Evasion not a declared actual Needle slot")
 			spec.evasive=id
 			existing.append(id)
+		&"expert_rook":
+			var id:=StringName(String(w.id)+"_lead")
+			if _source_actor(w,id)==null:return _bad("Expert lateral source needs an actual Rook")
+			spec.evasive=id
+			existing.append(id)
+		&"expert_defense":
+			var owner:=StringName(String(w.id)+"_relief")
+			var replacement:=_warden_demo_role(copy,w.id,owner)
+			if replacement==null:return _bad("Actual finite expert armored slot required")
+			copy=replacement
+			w=copy.waves[index]
+			var actor:=_source_actor(w,owner)
+			var original:FlightRoute
+			for r in copy.routes:
+				if r.id==actor.route_id:original=r;break
+			if original==null:return _bad("Expert armored route unavailable")
+			var path:=original.duplicate(false) as FlightRoute
+			var hold:=Vector2(original.points[0].x,245.0)
+			path.points=PackedVector2Array([original.points[0],hold,hold,hold,original.points[-1]])
+			path.travel_seconds=7.6
+			copy.routes[copy.routes.find(original)]=path
+			var adjusted:=actor.duplicate(false) as SpawnEvent
+			adjusted.attack_at_seconds=2.7;adjusted.attack_interval_seconds=2.4;adjusted.core_open_seconds=1.2;adjusted.expert_defense_cycles=2
+			w.spawns[w.spawns.find(actor)]=adjusted
+			spec.expert_defense=owner
+			if wave_id==&"r21_4_3":
+				var lateral:=StringName(String(w.id)+"_lead")
+				spec.evasive=lateral
+				existing.append(lateral)
 		&"commander_sync",&"commander_alternate":
 			var lead:=StringName(String(w.id)+"_lead")
 			var flank:=StringName(String(w.id)+"_flank")
@@ -199,7 +228,7 @@ static func _prove(packet:Dictionary,route:StringName,wave:StringName,seed:Dicti
 	if idx<0 or not catalog.errors.is_empty():return _bad("Invalid unchanged support source")
 	var proof:=Dynamic.legality(enc.waves[idx],catalog,{"early":early})
 	var price:=Dynamic.new_price(enc.waves[idx],catalog)
-	if not proof.ok or not price.ok or price.total>available:return _bad("Unchanged support source is not legal or paid")
+	if not proof.ok or not price.ok or price.total>available:return _bad("Unchanged support source is not legal or paid: "+str(proof.get("reason",price.get("reason","price"))))
 	return {"ok":true,"debit_q":price.total,"rows":[],"spec_signature":Pacing.signature(packet.spec),"encounter":enc}
 
 static func _pool(base:Dictionary,root:Dictionary,wave_id:StringName,rule:Dictionary,seed:Dictionary)->Dictionary:
@@ -372,6 +401,7 @@ static func compile(base:Dictionary,seed:Dictionary,rules:Dictionary,lab_seed:=f
 		if not rules.has(wave.id):continue
 		var rule:Variant=rules[wave.id]
 		if not rule is Dictionary or rule.size()!=2 or not rule.has_all(["kind","early"]) or rule.kind not in KINDS or not rule.early is bool:return _bad("Malformed strategy rule")
+		if String(rule.kind).begins_with("expert_") and mode not in [&"expert",&"expert_bullet"]:return _bad("Expert strategy outside Expert mode")
 		var meta:Dictionary=root.added.get(wave.id,{})
 		if meta.is_empty() or wave.terminal_encounter!=null:return _bad("No gate or terminal replacement")
 		var pool:=_pool(base,root,wave.id,rule,seed)
@@ -391,7 +421,7 @@ static func compile(base:Dictionary,seed:Dictionary,rules:Dictionary,lab_seed:=f
 	# S10b explicit one-route normal candidate; no changes to gate
 	# identities, mandatory reward slots, or already planned actors.
 	if not return_rules.is_empty():
-		if mode!=&"normal" or return_rules.size()!=1 or return_rules[0] is not Dictionary:return _bad("Unadmitted finite return recipe")
+		if mode not in [&"normal",&"expert"] or return_rules.size()!=1 or return_rules[0] is not Dictionary:return _bad("Unadmitted finite return recipe")
 		var rule:Dictionary=return_rules[0]
 		if rule.size()!=4 or not rule.has_all(["from_wave","actor","to_wave","return_ids"]) or rule.return_ids is not Array or rule.return_ids.is_empty() or rule.to_wave in rules or rule.from_wave in rules:return _bad("Conflicting return recipe")
 		var index:=_wave_index(runtime,rule.to_wave)
