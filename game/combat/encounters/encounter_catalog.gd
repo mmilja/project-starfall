@@ -168,6 +168,22 @@ func _validate_wave(wave: Wave) -> void:
 			var curve_shield:=enemy.behavior==Enemy.Behavior.TARGET and spawn.reward_id.is_empty() and wave.curves.any(func(event):return event!=null and event.physical_origin and event.emitter==spawn.id)
 			var convoy_shield:=spawn.convoy_deployment and enemy.behavior==Enemy.Behavior.REINFORCEMENT_COURIER and spawn.reward_id.is_empty() and spawn.field_shield_seconds>0.0 and spawn.field_shield_seconds+0.35<spawn.attack_at_seconds
 			if spawn.convoy_deployment and not convoy_shield:errors.append("Invalid protected convoy source %s." % spawn.id)
+			# Only the explicit finite protected delivery schedule admits
+			# a shield on a physical Signal/escort group member. The
+			# shield expires before its first linked warning; required or
+			# rewarded actors and arbitrary TARGET shields are excluded.
+			var group_shield:=false
+			if enemy.behavior==Enemy.Behavior.TARGET and spawn.reward_id.is_empty() and not marked.has(spawn.id) and not spawn.jammed_intent and spawn.jammer_source_id.is_empty():
+				var path:=routes.get(spawn.route_id) as Route
+				var clear:=clears.get(wave.clear_id) as Clear
+				for group in wave.groups:
+					if group==null or group.escorts.size()!=2 or not group.finite_exit_withdrawal or not is_equal_approx(group.first_cue,2.45) or path==null or not path.exits_on_completion or clear==null or spawn.id in clear.required_carriers:continue
+					var member:=group.escorts.find(spawn.id)
+					var carrier:=spawn.id==group.coordinator
+					if not carrier and member<0:continue
+					var start:=0.0 if carrier else 1.0+.3*member
+					var expiry:=2.2 if carrier else .75
+					if is_equal_approx(spawn.at_seconds,start) and is_equal_approx(spawn.field_shield_seconds,expiry) and start+expiry<group.first_cue:group_shield=true
 			var panel_shield:=false
 			if not spawn.demo_rail_panel_for.is_empty():
 				var parent:=spawns.get(spawn.demo_rail_panel_for) as Spawn
@@ -191,7 +207,7 @@ func _validate_wave(wave: Wave) -> void:
 					for tick in range(floori((spawn.attack_at_seconds-Demo.warning(spawn.demonstration_module))*60),ceili(finish*60)+1):
 						if path.position_at(tick/60.0).distance_to(held)>.01:demo_shield=false;break
 				if not demo_shield:errors.append("Invalid finite equipment demonstration source %s." % spawn.id)
-			if not is_finite(spawn.field_shield_seconds) or spawn.field_shield_seconds<0 or (spawn.field_shield_seconds>0 and not curve_shield and not convoy_shield and not demo_shield and not panel_shield):
+			if not is_finite(spawn.field_shield_seconds) or spawn.field_shield_seconds<0 or (spawn.field_shield_seconds>0 and not curve_shield and not convoy_shield and not demo_shield and not panel_shield and not group_shield):
 				errors.append("Invalid temporary field shield for %s." % spawn.id)
 			if spawn.expert_defense_cycles!=0:
 				var path:=routes.get(spawn.route_id) as Route

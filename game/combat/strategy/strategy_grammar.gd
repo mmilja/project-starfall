@@ -15,7 +15,7 @@ const Command:=preload("res://combat/strategy/commander_orders.gd")
 const Volatile:=preload("res://combat/strategy/volatile_death.gd")
 const Returns:=preload("res://combat/strategy/return_reserve.gd")
 const VERSION:=1
-const KINDS:=[&"evasive",&"commander_sync",&"commander_alternate",&"volatile_target",&"support_control"]
+const KINDS:=[&"evasive",&"commander_sync",&"commander_alternate",&"volatile_target",&"support_control",&"hive_delivery"]
 const HIVE:=preload("res://combat/encounters/hive.tres")
 
 static func _bad(reason:String)->Dictionary:return {"ok":false,"reason":reason}
@@ -121,6 +121,27 @@ static func _prepare(enc:CombatEncounter,wave_id:StringName,kind:StringName,righ
 			var relay:=_source_actor(w,id)
 			if relay==null or relay.protection_seconds<=0.0:return _bad("No actual protection source")
 			support.append(id)
+		&"hive_delivery":
+			if w.groups.size()!=1:return _bad("Physical delivery needs one existing formation")
+			var group:=w.groups[0].duplicate(false) as WaveDefinition.Group
+			if group.escorts.size()!=2:return _bad("No existing two escort formation")
+			w.groups=[group]
+			var leader:=_source_actor(w,group.coordinator)
+			if leader==null:return _bad("Missing physical carrier")
+			var protected:=leader.duplicate(false) as SpawnEvent
+			protected.at_seconds=0.0;protected.field_shield_seconds=2.2
+			w.spawns[w.spawns.find(leader)]=protected
+			# The carrier enters first. Two visible side escorts assemble
+			# after it, before the registered alternating shot sequence.
+			for i in group.escorts.size():
+				var actor:=_source_actor(w,group.escorts[i])
+				if actor==null:return _bad("Missing assembly escort")
+				var delivered:=actor.duplicate(false) as SpawnEvent
+				delivered.at_seconds=1.0+.3*i;delivered.field_shield_seconds=.75
+				w.spawns[w.spawns.find(actor)]=delivered
+				support.append(delivered.id)
+			group.first_cue=2.45
+			support.append(protected.id)
 		&"volatile_target":
 			var def:=_role_asset(copy,&"escort")
 			if def==null:return _bad("Physical cell chassis mismatch")
