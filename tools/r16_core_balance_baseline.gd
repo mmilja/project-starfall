@@ -3,6 +3,7 @@ const Lab:=preload("res://rc/test_lab.gd")
 const Scope:=preload("res://rc/private_scope.gd")
 const MAX_TICKS:=9600 # 160s diagnostic ceiling; never changes the game
 const RANKS:=[1,3,5,8,10]
+var prefer_moved_recovery:=false
 
 func seeded_shapes(route:String)->Dictionary:
 	match route:
@@ -111,6 +112,13 @@ func play_row(scene:Sortie,mouse:bool,rank:int,style:String,ceiling_ticks:=MAX_T
 			elif boss is Sentinel and boss.hp[Sentinel.Part.CONTROLLER]>0 and boss.phase in [Sentinel.Phase.WARNING,Sentinel.Phase.PULSE]:
 				if absf(target-boss.target_center(0).x)<60:target=boss.target_center(0).x+110;fire=false
 			if absf(ship.position.x-target)>20.0:fire=false
+		if prefer_moved_recovery and boss==null and waves.current_rail()==null:
+			# A separate recovery-focused pilot seeks the marked cargo early.
+			# Still takes real damage and obeys active rail/curve warnings.
+			for capsule in scene._range._capsules:
+				if capsule.id in [&"crossline_cannon",&"sweep_disc",&"anchor_shot",&"threadbeam",&"interceptor_pod",&"quick_charge_cell",&"vector_lens",&"signal_dart"]:
+					target=capsule.position.x
+					break
 		target=curve_safe_target(scene,target)
 		if style=="stationary" and boss==null and scene.encounter.waves[waves.wave_index].id in [&"r18_entry_sweep",&"r20_final_cross"]:
 			# Deliberate diagnostic: keep firing straight down center

@@ -94,6 +94,7 @@ on:
       - 'tools/e15_supply_cell_smoke.gd'
       - 'tools/e17r_selected_fit_smoke.gd'
       - 'tools/c25r_orbital_qualification_smoke.gd'
+      - 'tools/r43_core_sector_rewards_smoke.gd'
       - 'tools/c26r_colony_qualification_smoke.gd'
       - 'tools/c27r_crimson_qualification_smoke.gd'
       - 'tools/c28r_hive_qualification_smoke.gd'
@@ -1850,6 +1851,16 @@ jobs:
           if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^R38 actual four mode clears=24 max_delta=[0-9.]+ worst_quiet=[0-9.]+ failures=0$')) { throw "R38 complete four campaign modes failed" }
 
 
+
+      - name: Verify R43 actual moved Core equipment recoveries and cold bank on Windows
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'r43-core-sector-rewards'
+          $pilot = (Resolve-Path tools/r43_core_sector_rewards_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot res://rc/private_core_entry.tscn 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^R43 Core sector recovery sources=96 spawned=8 banked=8 upgrade_offers=[0-9]+ lab_misses=1 failures=0$')) { throw "R43 actual reward transfer failed" }
 
   windows-playtest:
     # Keep the existing required check name and fail closed on every job.

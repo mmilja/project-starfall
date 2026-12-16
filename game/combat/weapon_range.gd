@@ -385,7 +385,9 @@ func draw(canvas: Node2D, visual: Dictionary = {}) -> void:
 
 
 func _draw_enemy(canvas: Node2D, enemy: WaveDirector.LiveEnemy, visual: Dictionary = {}) -> void:
-	var color := CARRIER_COLOR if enemy.required else TARGET_COLOR
+	var recovery := _director.sector_recovery(enemy.spawn.id)
+	var marked := enemy.required or not recovery.is_empty()
+	var color := CARRIER_COLOR if marked else TARGET_COLOR
 	var edge := enemy.radius
 	var bar_offset := 0.0
 	if enemy.definition.sprite != null:
@@ -413,13 +415,13 @@ func _draw_enemy(canvas: Node2D, enemy: WaveDirector.LiveEnemy, visual: Dictiona
 			canvas.draw_set_transform(Vector2.ZERO)
 		else:
 			canvas.draw_circle(enemy.position, enemy.radius, color, false, 2.0, true)
-	if enemy.required or enemy.health < enemy.max_health or enemy.definition.sprite == null:
+	if marked or enemy.health < enemy.max_health or enemy.definition.sprite == null:
 		var fraction := float(enemy.health) / enemy.max_health
 		var left := enemy.position + Vector2(-enemy.radius * 0.5, bar_offset)
 		canvas.draw_line(left, left + Vector2(enemy.radius * fraction, 0.0), color, 3.0, true)
-	if enemy.required:
-		canvas.draw_string(ThemeDB.fallback_font, enemy.position + Vector2(-60, -edge - 6),
-				"Carrier", HORIZONTAL_ALIGNMENT_CENTER, 120, 19, color)
+	if marked:
+		canvas.draw_string(ThemeDB.fallback_font, enemy.position + Vector2(-100, -edge - 6),
+				"Carrier" if recovery.is_empty() else recovery.label, HORIZONTAL_ALIGNMENT_CENTER, 200, 16, color)
 	if enemy.definition.behavior == Enemy.Behavior.BASTION:
 		_draw_bastion_armor(canvas, enemy, edge)
 
