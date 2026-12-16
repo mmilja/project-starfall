@@ -4,7 +4,6 @@ const UIScale := preload("res://ui/ui_scale.gd")
 const Preview := preload("res://ui/rail_visual_preview.gd")
 
 @export var selector := false
-@export var trial_selector := false
 @onready var context := get_node("/root/LaunchContext")
 @export var combat := false
 @export var internal_cohesive_briefing := false
@@ -64,7 +63,7 @@ func configure_core_campaign_probe(store: Node, route: String, session: NormalCa
 
 
 func configure_normal_campaign_title(store: Node) -> void:
-	if not is_inside_tree() and not selector and not trial_selector and not combat and NormalCampaign.isolated(store):
+	if not is_inside_tree() and not selector and not combat and NormalCampaign.isolated(store):
 		_normal_title_store = store
 		if bool(store.get_meta("starfall_private_rc", false)) and store.has_meta("rc2_return_page"):
 			_private_page = String(store.get_meta("rc2_return_page"))
@@ -112,7 +111,7 @@ func _normal_title(focus_settings := false) -> void:
 			if session != null:
 				CoreCampaign.open_briefing(get_tree(), store, route, session))
 		standalone.disabled = not NormalCampaign.unlocked(store, route)
-	_button("Back to public title", _go.bind(context.TITLE))
+	_button("Quit diagnostic", func(): get_tree().quit())
 	get_node("/root/Access").require_fresh_confirm()
 	start.grab_focus()
 
@@ -275,8 +274,6 @@ func _ready() -> void:
 		opener.pressed.connect(_pause)
 		apply_pause_scale()
 		panel.hide()
-	elif trial_selector:
-		_trial_menu()
 	elif selector:
 		_sector_menu()
 	else:
@@ -385,76 +382,18 @@ func _heading(label: String) -> void:
 	options.add_child(heading)
 
 
+func _retired_entry() -> void:
+	_clear()
+	_heading("Core campaign")
+	_display_label(options,"Open Project Starfall from its main Core scene. This old entry is no longer playable.")
+	_button("Quit",func(): get_tree().quit()).grab_focus()
+
+
 func _sector_menu() -> void:
 	if _core_campaign_store != null:
 		_core_campaign_briefing()
 		return
-	_clear()
-	_heading("Sector select")
-	var store := get_node("/root/LocalProfile")
-	var entry: Dictionary = store.catalog.sectors[context.sector_id]
-	var remix: bool = store.catalog.is_remix(entry.id)
-	var source: String = entry.prerequisites[0] if remix else entry.id
-	var records: Dictionary = store.profile.remix_records if remix else store.profile.sector_records
-	var available: bool = context.available(entry.id)
-	_heading(entry.display_name)
-	var briefing := Label.new()
-	briefing.name = "Briefing"
-	briefing.text = "%s\n%s  ·  %s\nPersonal best   %s" % [entry.briefing,
-			"Available" if available else "Locked",
-			"Completed" if records.has(entry.id) else "Incomplete",
-			str(store.route_best(entry.id, context.field_for(entry.id))) if store.route_best(entry.id, context.field_for(entry.id)) >= 0 else "—"]
-	if entry.id == store.catalog.DEAD_COLONY.id and "engine_accelerator" in store.profile.owned_modules:
-		var gear: Dictionary = store.resolved_equipment(store.profile)
-		var state := "fitted" if gear.utility == "engine_accelerator" else "available in Hangar"
-		briefing.text += "\nEngine Accelerator (%s, optional utility):\n%s\nSteer into the gap to avoid the rail." % [state, store.Modules.ACCELERATOR_EFFECT]
-	if entry.id == store.catalog.DEAD_COLONY.id:
-		briefing.text += "\nOptional Derelict Belt: " + ("available" if context.available(store.catalog.BELT.id) else "bank a Dead Colony victory to open.")
-	if entry.id == store.catalog.BELT.id:
-		briefing.text += "\nAnchor Shot • " + ("Owned" if "anchor_shot" in store.profile.owned_modules else "Preserve and confirm the winch") + "\nBelt Salvager livery • " + ("Owned" if store.has_livery(store.profile, store.BELT_LIVERY) else "First banked clear")
-	# Preserve the existing L03 original Dead Colony optional Accelerator line.
-	var access := get_node("/root/Access")
-	briefing.text += "\nFire: %s · Secondary: %s\nShield: %s" % [
-		access.binding_label(&"primary_fire") + (" (Toggle)" if store.profile.settings.get("Primary fire mode", "Hold") == "Toggle" else ""), access.binding_label(&"secondary_fire"), access.binding_label(&"active_shield")]
-	briefing.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	options.add_child(briefing)
-	briefing.text += "\nPlayfield: " + context.field_for(entry.id)
-	for route: Dictionary in [store.catalog.CRIMSON_REMIX, store.catalog.HIVE_REMIX, store.catalog.DEAD_COLONY_REMIX, store.catalog.HORIZON_REMIX, store.catalog.ORBITAL_REMIX, store.catalog.ARMADA_REMIX]:
-		if source == route.prerequisites[0]:
-			var quick_charge_pair: bool = route.id in [store.catalog.CRIMSON_REMIX.id, store.catalog.HIVE_REMIX.id]
-			if not quick_charge_pair and not context.available(route.id):
-				briefing.text += "\nRemix opens with a banked original clear."
-				continue
-			var other: String = source if remix else route.id
-			_button("Choose Original" if remix else "Choose Remix", _select_sector.bind(other))
-			if remix:
-				var reward: String = route.carrier
-				briefing.text += "\n%s • %s" % [
-						reward.capitalize(), "Owned" if reward in store.profile.owned_modules else "Carrier recovery"]
-				if quick_charge_pair:
-					briefing.text += "   |   Quick-Charge Cell • %s" % ("Owned" if "quick_charge_cell" in store.profile.owned_modules else "Clear both remixes")
-			else:
-				briefing.text += "\nRemix opens with a banked original clear."
-	for id: String in store.catalog.sectors:
-		if id != source and not store.catalog.is_remix(id) and not store.catalog.sectors[id].get("internal_only", false) and (id != store.catalog.BELT.id or context.available(id)):
-			_button(store.catalog.sectors[id].display_name, _select_sector.bind(id))
-	if not available:
-		briefing.text += "\nClear %s to unlock." % store.catalog.sectors[entry.prerequisites[0]].display_name
-	var launch := _button("Launch sortie", context.launch.bind(entry.id))
-	launch.disabled = not available
-	if available and remix:
-		var rule: Dictionary = preload("res://combat/objective_rules.gd").BY_ROUTE[entry.id]
-		briefing.text += "\n%s • %s\n%s" % [rule.label,
-				"Completed" if rule.id in store.profile.completed_objectives else "Incomplete", rule.goal]
-		_button("Launch with " + str(rule.label), func():
-			if context.select_objective(entry.id, rule.id):
-				context.launch(entry.id))
-	var hangar := _button("Hangar", context.open_hangar.bind(context.SELECTOR))
-	_button("Back to title", _go.bind(context.TITLE))
-	# Append the new route without changing the existing Launch → Hangar keyboard path.
-	_button("Loadout Trials", _go.bind(context.TRIAL_SELECTOR))
-	get_node("/root/Access").require_fresh_confirm()
-	(launch if available else hangar).grab_focus()
+	_retired_entry()
 
 
 func _core_campaign_briefing() -> void:
@@ -820,55 +759,6 @@ func _refresh_fit() -> void:
 	_fit_launch.disabled = not selected.ok or not _normal_campaign.can_brief(_core_campaign_store, _core_campaign_route)
 
 
-func _trial_menu() -> void:
-	_clear()
-	_heading("Loadout Trials")
-	var store := get_node("/root/LocalProfile")
-	var trials = context.Trials
-	var id: String = context.trial_id
-	var entry: Dictionary = trials.TRIALS[id]
-	_heading(entry.name)
-	var first_choice: Button
-	for other in trials.PUBLIC_IDS:
-		if other != id:
-			var choice := _button(trials.TRIALS[other].name, func():
-				context.trial_id = other
-				_trial_menu())
-			if first_choice == null:
-				first_choice = choice
-	var briefing := Label.new()
-	briefing.name = "TrialBriefing"
-	briefing.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	var field: String = context.trial_field(id)
-	var owned: Dictionary = store.resolved_equipment(store.profile)
-	var loaner: Dictionary = entry.loaner
-	var lines := PackedStringArray([entry.goal, "Playfield: " + field, "Loaner gear is temporary; the saved build never changes."])
-	for category in [trials.LOANER, trials.OWNED]:
-		var gear: Dictionary = loaner if category == trials.LOANER else owned
-		var best: int = store.trial_best(id, field, category)
-		lines.append("%s · Best %s" % [category, str(best) if best >= 0 else "—"])
-		lines.append("%s / %s / %s" % [gear.primary.capitalize(), gear.secondary.capitalize(), gear.utility.capitalize()])
-		if category == trials.LOANER:
-			for slot in ["primary", "secondary", "utility"]:
-				var module: String = gear[slot]
-				if module != owned[slot]:
-					lines.append("%s: %s %s" % [module.capitalize(), store.Modules.EFFECTS[module], store.Modules.TRADE_OFFS[module]])
-	briefing.text = "\n".join(lines)
-	briefing.custom_minimum_size.x = 0 if _scale_percent > 100 else 540
-	options.add_child(briefing)
-	var launch := _button("Launch loaner", context.launch_trial.bind(id, trials.LOANER, field))
-	_button("Launch owned", context.launch_trial.bind(id, trials.OWNED, field))
-	_button("Compare in Hangar", context.open_trial_hangar.bind(id))
-	_button("Back to sector select", _go.bind(context.SELECTOR))
-	_button("Back to title", _go.bind(context.TITLE))
-	(first_choice if _scale_percent > 100 else launch).grab_focus()
-
-
-func _select_sector(id: String) -> void:
-	context.sector_id = id
-	_sector_menu()
-
-
 func _core_controls_active() -> bool:
 	return combat and not get_parent().core_control_hint().is_empty()
 
@@ -956,34 +846,23 @@ func _menu(focus_settings := false) -> void:
 	if internal_cohesive_briefing:
 		_cohesive_briefing(focus_settings)
 		return
-	_heading("Sortie paused" if combat else "Project Starfall")
-	if combat:
-		_button("Resume", _resume).grab_focus()
-		var access := get_node("/root/Access")
-		var resume_hint := Label.new()
-		resume_hint.text = "Resume / pause: " + access.binding_label(&"drill_pause")
-		if _core_controls_active():
-			resume_hint.text += "\n" + get_parent().core_control_hint()
-			resume_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		options.add_child(resume_hint)
-	else:
-		if get_node("/root/LocalProfile").recovery_required:
-			var notice := Label.new()
-			notice.name = "RecoveryNotice"
-			notice.text = "Save could not be loaded. Starter gear is active.\nProgress cannot be saved this session.\nRestore a readable profile from backup, then restart."
-			options.add_child(notice)
-		_button("Combat run", _go.bind(context.SELECTOR)).grab_focus()
-		_button("Hangar", context.open_hangar.bind(context.TITLE))
-		_button("Movement drill", _go.bind("res://prototype/arena.tscn"))
-	var settings := _button("Settings", _settings)
 	if not combat:
-		_button("Loadout Trials", _go.bind(context.TRIAL_SELECTOR))
+		_retired_entry()
+		return
+	_heading("Sortie paused")
+	_button("Resume", _resume).grab_focus()
+	var access := get_node("/root/Access")
+	var resume_hint := Label.new()
+	resume_hint.text = "Resume / pause: " + access.binding_label(&"drill_pause")
+	if _core_controls_active():
+		resume_hint.text += "\n" + get_parent().core_control_hint()
+	resume_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	options.add_child(resume_hint)
+	var settings := _button("Settings", _settings)
 	if focus_settings:
 		settings.grab_focus()
 	if combat:
 		var sortie := get_parent()
-		if sortie.has_method("trial_snapshot") and not sortie.trial_snapshot().is_empty() and sortie.trial_snapshot().id != context.Trials.COMPARISON:
-			_button("Leave trial for Loadout Trials", _go.bind(context.TRIAL_SELECTOR))
 		if sortie.is_core_practice():
 			_button("Back to practice briefing", _go.bind("res://ui/c14_practice_briefing.tscn"))
 		elif sortie.is_core_cohesive_pilot():
@@ -991,136 +870,11 @@ func _menu(focus_settings := false) -> void:
 		elif preload("res://rc/private_scope.gd").valid() and sortie.private_core_ui():
 			_button("Return to Campaign", _go.bind(context.TITLE))
 		else:
-			_button("Leave sortie for sector select", _go.bind(context.SELECTOR))
-			_button("Leave sortie for title", _go.bind("res://ui/title.tscn"))
+			_button("Quit",func(): get_tree().quit())
 
 
 func _settings(page: String = "", focus_name: String = "") -> void:
-	if preload("res://rc/private_scope.gd").valid():
-		_private_settings(page, focus_name)
-		return
-	_clear()
-	settings_open = true
-	if page != "":
-		settings_page = page
-	_heading("Options")
-	var access := get_node("/root/Access")
-	access.require_fresh_confirm()
-	if display.previewing:
-		_display_confirmation()
-		return
-	if display.busy and settings_page == "Display":
-		var waiting := Label.new()
-		waiting.text = "Applying display settings…"
-		options.add_child(waiting)
-		return
-	var values: Dictionary = access.Preferences.sanitized(get_node("/root/LocalProfile").profile.settings)
-	var tabs := HFlowContainer.new()
-	tabs.name = "OptionsPages"
-	options.add_child(tabs)
-	for name_text: String in access.Preferences.PAGES:
-		var tab := _button(name_text, _settings.bind(name_text), tabs)
-		tab.name = "OptionsPage" + name_text
-		tab.toggle_mode = true
-		tab.button_pressed = name_text == settings_page
-
-	var scroll := ScrollContainer.new()
-	scroll.name = "OptionsScroll"
-	scroll.custom_minimum_size = Vector2(0, 380 if _scale_percent == 100 else 520)
-	scroll.follow_focus = true
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	options.add_child(scroll)
-	var body := VBoxContainer.new()
-	body.name = "PageContent"
-	body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	scroll.add_child(body)
-	if settings_page in ["Controls", "Accessibility", "Audio"]:
-		var apply_note := Label.new()
-		apply_note.text = "Changes apply immediately after saving."
-		apply_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		body.add_child(apply_note)
-
-	match settings_page:
-		"Display":
-			_display_page(body)
-		"Accessibility":
-			for key in ["Reduced flash", "Reduced shake", "High contrast", "Warning outlines", "Background Motion"]:
-				var toggle := CheckButton.new()
-				toggle.text = key
-				body.add_child(toggle)
-				toggle.button_pressed = values.get(key, access.Preferences.DEFAULTS[key])
-				toggle.toggled.connect(func(on: bool):
-					if not _set_value(key, on):
-						toggle.set_pressed_no_signal(not on))
-			var scale_label := Label.new()
-			scale_label.text = "UI and HUD scale"
-			body.add_child(scale_label)
-			var scale_choice := OptionButton.new()
-			scale_choice.name = "UIScale"
-			body.add_child(scale_choice)
-			for percent in [100, 125, 150, 175]:
-				scale_choice.add_item("%d%%" % percent, percent)
-			scale_choice.select([100, 125, 150, 175].find(values.get("UI scale", 100)))
-			scale_choice.item_selected.connect(func(index: int):
-				if _set_value("UI scale", scale_choice.get_item_id(index)):
-					_settings("Accessibility", "UIScale")
-					if combat:
-						get_parent().apply_ui_scale()
-						apply_pause_scale()
-				else:
-					scale_choice.select([100, 125, 150, 175].find(get_node("/root/LocalProfile").profile.settings.get("UI scale", 100))))
-			var brightness := HSlider.new()
-			brightness.name = "BackgroundBrightness"
-			var brightness_label := Label.new()
-			body.add_child(brightness_label)
-			body.add_child(brightness)
-			brightness.min_value = 20
-			brightness.max_value = 100
-			brightness.value = values.get("Background Brightness", 100)
-			brightness_label.text = "Background brightness %d%%" % brightness.value
-			brightness.value_changed.connect(func(level: float):
-				if not _set_value("Background Brightness", level):
-					brightness.set_value_no_signal(get_node("/root/LocalProfile").profile.settings.get("Background Brightness", 100))
-				brightness_label.text = "Background brightness %d%%" % brightness.value)
-			_display_choice(body, "Gameplay effects", "GameplayEffects", ["Standard", "Low"], values.get("Gameplay Effects", "Standard")).item_selected.connect(func(index: int):
-				if not _set_value("Gameplay Effects", ["Standard", "Low"][index]):
-					_settings("Accessibility", "GameplayEffects"))
-			_add_warning_preview(body, values)
-		"Audio":
-			for bus in access.BUSES:
-				var label := Label.new()
-				body.add_child(label)
-				var slider := HSlider.new()
-				body.add_child(slider)
-				slider.value = access.Preferences.effective(values, bus)
-				label.text = "%s volume   %d%%" % [bus, slider.value]
-				slider.value_changed.connect(func(level: float):
-					if not _set_value(bus, level):
-						slider.set_value_no_signal(access.Preferences.effective(get_node("/root/LocalProfile").profile.settings, bus))
-					label.text = "%s volume   %d%%" % [bus, slider.value])
-		"Controls":
-			var mode := _display_choice(body, "Primary fire mode", "PrimaryFireMode", ["Hold", "Toggle"], values.get("Primary fire mode", "Hold"))
-			mode.item_selected.connect(func(index: int):
-				if not _set_value("Primary fire mode", mode.get_item_text(index)):
-					mode.select(1 if get_node("/root/LocalProfile").profile.settings.get("Primary fire mode", "Hold") == "Toggle" else 0))
-			_display_label(body, "Hold: fire while pressed. Toggle: press once to fire, again to stop. Pause and Retry always stop firing.")
-			var core_controls := _core_controls_active()
-			if core_controls:
-				_display_label(body, get_parent().core_control_hint())
-			for action in access.ACTIONS:
-				if (core_controls or preload("res://rc/private_scope.gd").valid()) and action == "active_shield":
-					continue
-				var binding := _button("%s    %s" % [action.capitalize(), access.binding_label(_controls_action(action))], _capture.bind(action), body)
-				binding.name = "Binding" + action.to_pascal_case()
-	var reset_label := "Restore default bindings" if settings_page == "Controls" else "Restore %s defaults" % settings_page
-	var reset := _button(reset_label, _restore)
-	reset.disabled = settings_page == "Display" and not display.available()
-	_button("Back", _menu.bind(true))
-	options.add_child(message)
-	var focus := body.find_child(focus_name, true, false) as Control if not focus_name.is_empty() else null
-	if focus == null:
-		focus = tabs.get_node("OptionsPage" + settings_page) as Control
-	focus.grab_focus()
+	_private_settings(page, focus_name)
 
 
 func _setting_row(parent: Control, title: String, help: String, widget: Control) -> void:
@@ -1500,7 +1254,7 @@ func _input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 			_private_open("title", "Campaign" if _private_page == "campaign" else "Extras")
 			return
-		if selector or trial_selector:
+		if selector:
 			get_viewport().set_input_as_handled()
 			_go(context.TITLE)
 			return

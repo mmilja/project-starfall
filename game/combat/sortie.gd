@@ -873,7 +873,7 @@ func _ready() -> void:
 		if _core_campaign_handoff:
 			CoreCampaign.open_briefing(get_tree(), _core_record_probe_store, sector_id)
 			return
-		get_tree().change_scene_to_file("res://ui/trial_select.tscn" if not _trial_snapshot.is_empty() and _trial_snapshot.id in Trials.PUBLIC_IDS else "res://ui/sector_select.tscn"))
+		get_tree().change_scene_to_file("res://ui/title.tscn"))
 	%NextSector.pressed.connect(func() -> void:
 		if _expert_journey!=null:_expert_journey.show_next_briefing(self);return
 		if _expert_foundation!=null:return

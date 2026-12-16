@@ -417,6 +417,7 @@ func _verify(title: Node) -> void:
 				return
 			test_scene.set_physics_process(false);test_scene._ship.set_physics_process(false)
 			for i in 12: test_scene._physics_process(1.0/60.0)
+			if mode_index == 0: await _capture_core_default("sector-%s"%Session.CHAIN[route_index])
 			var receipt: String = test_scene.qualification_attempt().receipt
 			test_scene.retry()
 			test_scene.set_physics_process(false);test_scene._ship.set_physics_process(false)
@@ -441,6 +442,8 @@ func _verify(title: Node) -> void:
 			for i in 180:
 				test_scene._physics_process(1.0/60.0)
 				if test_scene._terminal != null: break
+			if mode_index in [0,1] and test_scene._terminal!=null:
+				await _capture_core_default("boss-%d-%s"%[mode_index,Session.CHAIN[route_index]])
 			if not test_scene.is_private_lab() or test_scene._terminal==null or (mode_index in [0,2] and not test_scene._terminal.rc2_redesign) or not test_scene._waves.private_lab_terminal_only or not test_scene.leave_normal_campaign():
 				_fail("Actual boss-only Lab entry missing %d/%d" % [mode_index,route_index])
 				return
