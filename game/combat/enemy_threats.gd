@@ -96,6 +96,10 @@ func draw(canvas: Node2D, enemies: Array[WaveDirector.LiveEnemy], time: float, f
 	var needle := Color.WHITE if high else NEEDLE_COLOR
 	var rook := Color.WHITE if high else ROOK_COLOR
 	for enemy in enemies:
+		if enemy.visibility>=1.0 and not enemy.withdrawing() and enemy.route.has_method("local_turn_tell"):
+			var tell:Dictionary=enemy.route.local_turn_tell(time-enemy.started_at)
+			if not tell.is_empty() and tell.anchor.is_equal_approx(enemy.position) and enemy.position.y>=0.0:
+				Intent.evasive_turn(canvas,enemy.position,enemy.radius,tell.direction,visual)
 		if enemy.definition.behavior == Enemy.Behavior.WRAITH:
 			if sweep_warning_active(enemy):
 				var from_left := enemy.route.points[0].x < (field_left + field_right) * 0.5

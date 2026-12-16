@@ -61,3 +61,15 @@ static func signal_charge(canvas: CanvasItem, at: Vector2, radius: float, visual
 	canvas.draw_arc(at, radius + 5, 0.0, TAU, 28, ink, 3.0, true)
 	for x in [-1, 1]:
 		canvas.draw_line(at + Vector2(x * (radius + 7), -8), at + Vector2(x * (radius + 12), 0), ink, 2.0, true)
+
+# Small steady hull-local engine streak aligned with actual next route
+# segment. No screen-length line, extra danger marker or debug path.
+static func evasive_turn(canvas:CanvasItem, at:Vector2, radius:float, direction:Vector2, visual:Dictionary)->void:
+	var ink:=Color.WHITE if visual.get("High contrast",false) else Color("96d9ff")
+	var thickness:=3.0 if visual.get("Warning outlines",false) else 2.0
+	var along:=direction.normalized()
+	var across:=Vector2(-along.y,along.x)
+	for side in [-1.0,1.0]:
+		var origin:Vector2=at-along*(radius*.68)+across*radius*.32*side
+		canvas.draw_line(origin,origin-along*12.0,Color("22172a"),thickness+2.0,true)
+		canvas.draw_line(origin,origin-along*12.0,ink,thickness,true)

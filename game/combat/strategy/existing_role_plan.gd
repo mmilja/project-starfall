@@ -94,8 +94,16 @@ static func compile(event: SpawnEvent, enemy: EnemyDefinition, route: FlightRout
 				# entry/orient beat. No invented firing or damage.
 				commit_tick = 4
 				while commit_tick < end-3 and route.position_at(commit_tick/60.0).is_equal_approx(route.position_at((commit_tick-1)/60.0)):commit_tick += 1
-		if commit_tick-warning-2 < 1 or active_ticks < 1 or commit_tick+active_ticks+2>end: return null
-		var lengths := [1,1,commit_tick-warning-2,warning,active_ticks,end-commit_tick-active_ticks-1,1]
+		# An authored dive can remain active until the actual finite route
+		# exit. Its last possible contact is still owned by existing motion;
+		# retain the entire window, then let the real source exit cancel the
+		# bookkeeping recovery/exit phases rather than shortening the dive.
+		var planned_end:=end
+		if effect==&"dive":
+			active_ticks=mini(active_ticks,end-commit_tick+1)
+			planned_end=maxi(end,commit_tick+active_ticks+2)
+		if commit_tick-warning-2 < 1 or active_ticks < 1 or commit_tick+active_ticks+2>planned_end: return null
+		var lengths := [1,1,commit_tick-warning-2,warning,active_ticks,planned_end-commit_tick-active_ticks-1,1]
 		actions.append(_action(&"motion",effect,&"existing_route",lengths,0))
 	result.branches = [{"id":&"authored","actions":actions}]
 	return result
