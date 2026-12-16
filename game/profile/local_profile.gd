@@ -247,29 +247,9 @@ func trial_best(id: String, field: String, category: String) -> int:
 	return profile.get("trial_records", {}).get(id, {}).get(field, {}).get(category, -1)
 
 
-func pending_trial_liveries(id: String) -> Array[String]:
-	var earned: Array[String] = []
-	if id not in Trials.PUBLIC_IDS or profile.get("trial_records", {}).has(id):
-		return earned
-	var count: int = profile.get("trial_records", {}).size() + 1
-	for livery: String in TRIAL_LIVERIES:
-		if TRIAL_LIVERIES[livery] == count:
-			earned.append(livery)
-	return earned
-
-
-func bank_trial(id: String, field: String, category: String, score: int) -> Error:
-	if id not in Trials.PUBLIC_IDS or field != "Classic" or category not in [Trials.LOANER, Trials.OWNED] or score < 0:
-		return ERR_INVALID_DATA
-	var candidate := profile.duplicate(true)
-	var records: Dictionary = candidate.get("trial_records", {})
-	var fields: Dictionary = records.get(id, {})
-	var categories: Dictionary = fields.get(field, {})
-	categories[category] = maxi(categories.get(category, 0), score)
-	fields[field] = categories
-	records[id] = fields
-	candidate.trial_records = records
-	return save_profile(candidate)
+## Compatibility read access remains; deleted Trial modes can never bank.
+func bank_trial(_id: String, _field: String, _category: String, _score: int) -> Error:
+	return ERR_INVALID_DATA
 
 
 func bank_victory(sector_id: String, rewards: Dictionary[StringName, String], score: int, launch_gear: Dictionary = {}, reflected := false, lives_lost := -1, objective := "", field := "Classic") -> Error:

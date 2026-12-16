@@ -140,16 +140,8 @@ func _ready() -> void:
 		_add_compare_selector(section, slot, gear[slot])
 	_inspect_module("primary", gear.primary)
 	var context := get_node("/root/LaunchContext")
-	var comparison: Dictionary = context.take_trial_comparison()
-	if not comparison.is_empty():
-		_inspect_module(comparison.slot, comparison.id)
-	if context.hangar_back == context.TRIAL_SELECTOR:
-		$Content/Launch.text = "Launch trial with owned build"
-		$Content/Launch.pressed.connect(func():
-			context.launch_trial(context.trial_id, context.Trials.OWNED, context.trial_field(context.trial_id)))
-	else:
-		$Content/Launch.pressed.connect(context.launch.bind(context.sector_id))
-	$Content/Back.text = "Back to Loadout Trials" if context.hangar_back == context.TRIAL_SELECTOR else ("Back to sector select" if context.hangar_back == context.SELECTOR else "Return to drill")
+	$Content/Launch.pressed.connect(context.launch.bind(context.sector_id))
+	$Content/Back.text = "Back to sector select" if context.hangar_back == context.SELECTOR else "Return to drill"
 	$Content/Back.visible = context.hangar_back != context.TITLE
 	$Content/Back.pressed.connect(func(): get_tree().change_scene_to_file(context.hangar_back))
 	$Content/TitleButton.pressed.connect(func(): get_tree().change_scene_to_file("res://ui/title.tscn"))
@@ -282,7 +274,7 @@ func _refresh() -> void:
 	var livery: String = preview_choices.get("livery", "")
 	var livery_locked := not LocalProfile.has_livery(profile, livery)
 	if livery_locked and livery in LocalProfile.TRIAL_LIVERIES:
-		hint += "  ·  Livery locked: bank %d distinct loadout trials (%d banked)." % [LocalProfile.TRIAL_LIVERIES[livery], profile.get("trial_records", {}).size()]
+		hint += "  ·  Historical livery: %d old trial clears required (%d recorded)." % [LocalProfile.TRIAL_LIVERIES[livery], profile.get("trial_records", {}).size()]
 	elif livery_locked and livery == LocalProfile.BELT_LIVERY:
 		hint += "  ·  Livery locked: bank a Derelict Belt victory."
 	elif livery_locked:

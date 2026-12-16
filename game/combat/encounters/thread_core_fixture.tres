@@ -1,0 +1,67 @@
+[gd_resource type="Resource" script_class="CombatEncounter" format=3]
+
+[ext_resource type="Script" path="res://combat/encounters/combat_encounter.gd" id="combat_encounter"]
+[ext_resource type="Script" path="res://combat/encounters/wave_definition.gd" id="wave_definition"]
+[ext_resource type="Script" path="res://combat/encounters/enemy_definition.gd" id="enemy_definition"]
+[ext_resource type="Script" path="res://combat/encounters/encounter_reward.gd" id="encounter_reward"]
+[ext_resource type="Script" path="res://combat/encounters/wave_clear.gd" id="wave_clear"]
+[ext_resource type="Script" path="res://combat/encounters/spawn_event.gd" id="spawn_event"]
+[ext_resource type="Script" path="res://combat/encounters/flight_route.gd" id="flight_route"]
+[ext_resource type="Script" path="res://combat/encounters/conductor_group.gd" id="conductor_group"]
+[ext_resource type="PackedScene" path="res://combat/brood_regent.tscn" id="boss"]
+[ext_resource type="Texture2D" path="res://art/enemies/needle.png" id="needle"]
+[ext_resource type="Texture2D" path="res://art/enemies/relay.png" id="relay"]
+[ext_resource type="Texture2D" path="res://art/enemies/rook.png" id="rook"]
+[ext_resource type="Texture2D" path="res://art/enemies/bastion.png" id="bastion"]
+
+[ext_resource type="Texture2D" path="res://art/remix/mender.svg" id="mender"]
+
+[ext_resource type="Texture2D" path="res://art/remix/layer.svg" id="layer"]
+
+[ext_resource type="Texture2D" path="res://art/remix/broadside.svg" id="broadside"]
+
+[sub_resource type="Resource" id="def_broadside"]
+script = ExtResource("enemy_definition")
+behavior = 8
+health = 6
+sprite = ExtResource("broadside")
+id = &"broadside"
+
+[sub_resource type="Resource" id="def_layer"]
+script = ExtResource("enemy_definition")
+behavior = 7
+health = 6
+sprite = ExtResource("layer")
+id = &"layer"
+
+[sub_resource type="Resource" id="clear"]
+script = ExtResource("wave_clear")
+id = &"clear"
+
+[sub_resource type="Resource" id="spore_route"]
+script = ExtResource("flight_route")
+id = &"spore_route"
+points = PackedVector2Array(360, 260)
+
+[sub_resource type="Resource" id="spore"]
+script = ExtResource("spawn_event")
+id = &"spore"
+enemy_id = &"layer"
+route_id = &"spore_route"
+at_seconds = 0
+attack_at_seconds = 1
+
+[sub_resource type="Resource" id="sporefield"]
+script = ExtResource("wave_definition")
+id = &"sporefield"
+clear_id = &"clear"
+spawns = Array[ExtResource("spawn_event")]([SubResource("spore")])
+clear_reward_position = Vector2(360, 650)
+
+[resource]
+script = ExtResource("combat_encounter")
+id = &"thread_core_fixture"
+enemies = Array[ExtResource("enemy_definition")]([SubResource("def_broadside"), SubResource("def_layer")])
+routes = Array[ExtResource("flight_route")]([SubResource("spore_route")])
+clear_conditions = Array[ExtResource("wave_clear")]([SubResource("clear")])
+waves = Array[ExtResource("wave_definition")]([SubResource("sporefield")])

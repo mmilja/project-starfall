@@ -1,0 +1,5 @@
+# R43e: Retire obsolete playable trials and remaining Remix sources
+
+There is no playable Hold the Line, Return Fire, shield comparison or historical Remix route. Preserve the existing Thread the Gap **non-banking Core diagnostic** as a small isolated mine/broadside source, retaining the exact active behavior validated by C17. Historic trial IDs, scores, equipped choices and earned liveries remain readable; no new Trial record may be created. Current Core passive shield, secondary geometry, campaign mode records and Lab are independent. In particular, keep the E06 reflection-disposition guard for old goal IDs without reintroducing a playable reflection rule.
+
+The remaining old Crimson and Hive Remix resources are removed, along with old Trial launch, switch-rule and bank/result paths. The old trial-specific Hangar controls are removed; existing earned liveries are still readable, and unearned historical livery descriptions are explicit that their old records cannot now be earned. The current Core diagnostic produces a clear/loss result without banking. Legitimate original records and Git history remain intact.
