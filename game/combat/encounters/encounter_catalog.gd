@@ -163,7 +163,10 @@ func _validate_wave(wave: Wave) -> void:
 			errors.append("Spawn '%s' references unknown reward '%s'." % [spawn.id, spawn.reward_id])
 		var enemy := enemies.get(spawn.enemy_id) as Enemy
 		if enemy != null:
-			if not is_finite(spawn.field_shield_seconds) or spawn.field_shield_seconds<0 or (spawn.field_shield_seconds>0 and (enemy.behavior!=Enemy.Behavior.TARGET or not spawn.reward_id.is_empty() or not wave.curves.any(func(event):return event.physical_origin and event.emitter==spawn.id))):
+			var curve_shield:=enemy.behavior==Enemy.Behavior.TARGET and spawn.reward_id.is_empty() and wave.curves.any(func(event):return event!=null and event.physical_origin and event.emitter==spawn.id)
+			var convoy_shield:=spawn.convoy_deployment and enemy.behavior==Enemy.Behavior.REINFORCEMENT_COURIER and spawn.reward_id.is_empty() and spawn.field_shield_seconds>0.0 and spawn.field_shield_seconds+0.35<spawn.attack_at_seconds
+			if spawn.convoy_deployment and not convoy_shield:errors.append("Invalid protected convoy source %s." % spawn.id)
+			if not is_finite(spawn.field_shield_seconds) or spawn.field_shield_seconds<0 or (spawn.field_shield_seconds>0 and not curve_shield and not convoy_shield):
 				errors.append("Invalid temporary field shield for %s." % spawn.id)
 			if spawn.starting_damage < 0 or spawn.starting_damage >= enemy.health:
 				errors.append("Invalid starting damage for %s." % spawn.id)
@@ -182,6 +185,9 @@ func _validate_wave(wave: Wave) -> void:
 	if clear == null:
 		errors.append("Wave '%s' references unknown clear condition '%s'." % [wave.id, wave.clear_id])
 		return
+	for spawn:Spawn in spawns.values():
+		if spawn.convoy_deployment and (spawn.id in clear.required_carriers or spawn.reinforcement_ids.any(func(id):return id in clear.required_carriers)):
+			errors.append("Protected convoy cannot replace required carriers.")
 	_validate_belt(wave, spawns, clear)
 	# Withdrawal is an explicit group-member opt-in. Passive, nonreward,
 	# nonrequired escorts only; their existing route cannot already depart.
@@ -316,6 +322,13 @@ func _validate_behavior(spawn: Spawn, behavior: Enemy.Behavior, spawns: Dictiona
 				var member := spawns.get(id) as Spawn
 				if member == null or member.at_seconds <= spawn.at_seconds + spawn.attack_at_seconds:
 					errors.append("Courier %s needs scheduled escorts after its signal." % spawn.id)
+				elif spawn.convoy_deployment:
+					var child_route:=routes.get(member.route_id) as Route
+					var child_def:=enemies.get(member.enemy_id) as Enemy
+					var call:=spawn.at_seconds+spawn.attack_at_seconds
+					var bay:=route.position_at(spawn.attack_at_seconds) if route!=null else Vector2.INF
+					if child_route==null or child_def==null or child_def.behavior!=Enemy.Behavior.ROOK or child_route.points.is_empty() or not child_route.exits_on_completion or not member.reward_id.is_empty() or member.at_seconds-call>0.12 or not _field.has_point(bay) or not route.position_at(member.at_seconds-spawn.at_seconds).is_equal_approx(bay) or not child_route.points[0].is_equal_approx(bay) or member.attack_at_seconds<0.6:
+						errors.append("Convoy %s must deploy actual paid escorts from its held physical bay." % spawn.id)
 		Enemy.Behavior.MENDER:
 			var escort := spawns.get(spawn.escort_id) as Spawn
 			var target := enemies.get(escort.enemy_id) as Enemy if escort else null

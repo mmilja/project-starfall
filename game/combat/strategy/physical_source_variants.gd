@@ -1,0 +1,152 @@
+extends RefCounted
+## S09b finite actual convoy and interactable independent curve sources.
+## Explicit candidate source compiler; no existing campaign caller changed.
+const Catalog:=preload("res://combat/encounters/encounter_catalog.gd")
+const Dynamic:=preload("res://combat/pressure/rc2_dynamic_library.gd")
+const Compiler:=preload("res://combat/strategy/strategy_packet_compiler.gd")
+const Pacing:=preload("res://combat/pressure/hardening_pacing.gd")
+const Field:=preload("res://combat/combat_field.gd")
+const GravityPath:=preload("res://combat/encounters/gravity_curve.gd")
+const Enemy:=preload("res://combat/encounters/enemy_definition.gd")
+const RangeTool:=preload("res://combat/weapon_range.gd")
+const Horizon:=preload("res://combat/encounters/event_horizon.tres")
+
+static func _bad(reason:String)->Dictionary:return {"ok":false,"reason":reason}
+
+static func _packet(source:CombatEncounter,id:StringName)->Dictionary:
+	if source==null:return {}
+	var copy:=source.duplicate(false) as CombatEncounter
+	copy.waves=source.waves.duplicate()
+	copy.enemies=source.enemies.duplicate()
+	copy.routes=source.routes.duplicate()
+	for i in copy.waves.size():
+		if copy.waves[i].id!=id:continue
+		var wave:=copy.waves[i].duplicate(false) as WaveDefinition
+		wave.spawns=copy.waves[i].spawns.duplicate()
+		wave.curves=copy.waves[i].curves.duplicate()
+		copy.waves[i]=wave
+		return {"encounter":copy,"wave":wave}
+	return {}
+
+static func _actor(w:WaveDefinition,id:StringName)->SpawnEvent:
+	for a in w.spawns:
+		if a.id==id:return a
+	return null
+
+static func _clone_actor(w:WaveDefinition,actor:SpawnEvent)->SpawnEvent:
+	var copy:=actor.duplicate() as SpawnEvent
+	w.spawns[w.spawns.find(actor)]=copy
+	return copy
+
+static func _replace_route(enc:CombatEncounter,actor:SpawnEvent,route:FlightRoute)->bool:
+	# A variant owns one actual route; never modify another actor's path.
+	if enc.routes.any(func(r):return r.id==route.id):return false
+	enc.routes.append(route)
+	actor.route_id=route.id
+	return true
+
+static func _finish(source:CombatEncounter,enc:CombatEncounter,w:WaveDefinition,available:int,detail:Dictionary)->Dictionary:
+	var catalog:=Catalog.new(enc)
+	if not catalog.errors.is_empty():return _bad("Actual source variant rejected: "+str(catalog.errors))
+	var geometry:=Dynamic.legality(w,catalog,{"tail_margin":RangeTool.PICKUP_RADIUS})
+	if not geometry.ok:return _bad("Unsafe actual source variant: "+geometry.reason)
+	var price:=Compiler._price(w,catalog,geometry.geometry,{},0,{})
+	if not price.ok or price.total>available:return _bad("Unpaid source/children/shield")
+	return {"ok":true,"encounter":enc,"wave":w.id,"debit_q":price.total,"source_signature":Pacing.signature(source),"signature":Pacing.signature(enc),"proof":geometry.geometry,"detail":detail}
+
+static func convoy(source:CombatEncounter,wave_id:StringName,owner_id:StringName,available:int)->Dictionary:
+	var original:=Catalog.new(source)
+	if not original.errors.is_empty():return _bad("Invalid base source")
+	var packet:=_packet(source,wave_id)
+	if packet.is_empty():return _bad("Unknown packet")
+	var w:WaveDefinition=packet.wave
+	var enc:CombatEncounter=packet.encounter
+	var base:=_actor(w,owner_id)
+	if base==null or original.enemies[base.enemy_id].behavior!=Enemy.Behavior.REINFORCEMENT_COURIER or base.reinforcement_ids.size()!=2 or not base.reward_id.is_empty() or base.attack_at_seconds<2.0:return _bad("No existing finite named carrier")
+	var clear:WaveClear=original.clears[w.clear_id]
+	if base.id in clear.required_carriers:return _bad("No required carrier substitution")
+	var actor:=_clone_actor(w,base)
+	var origin_route:FlightRoute=original.routes[base.route_id]
+	var point:=origin_route.position_at(base.attack_at_seconds)
+	# Held actual carrier bay. Preserve original call time and finite
+	# entry/exit. One original role, two existing reserved children.
+	var interval:=origin_route.travel_seconds/4.0
+	if not Field.CLASSIC.has_point(point) or base.attack_at_seconds<interval or base.attack_at_seconds+.1>=interval*3.0:return _bad("No finite bay commitment window")
+	var route:=FlightRoute.new();route.id=StringName(String(actor.id)+"_convoy_path")
+	route.points=PackedVector2Array([origin_route.points[0],point,point,point,origin_route.points[-1]])
+	route.travel_seconds=origin_route.travel_seconds;route.exits_on_completion=true
+	if not _replace_route(enc,actor,route):return _bad("Duplicate convoy path")
+	actor.convoy_deployment=true
+	actor.field_shield_seconds=actor.attack_at_seconds-1.0
+	var due:=actor.at_seconds+actor.attack_at_seconds
+	for i in actor.reinforcement_ids.size():
+		var old:=_actor(w,actor.reinforcement_ids[i])
+		if old==null or old.id in clear.required_carriers or not old.reward_id.is_empty():return _bad("Invalid actual child")
+		var child:=_clone_actor(w,old)
+		var old_route:FlightRoute=original.routes[old.route_id]
+		var child_route:=old_route.duplicate() as FlightRoute
+		child_route.id=StringName(String(child.id)+"_bay_path")
+		child_route.points=old_route.points.duplicate();child_route.points[0]=point
+		if not _replace_route(enc,child,child_route):return _bad("Duplicate deployment path")
+		child.at_seconds=due+(.05*float(i+1))
+	return _finish(source,enc,w,available,{"kind":&"convoy","owner":owner_id,"children":actor.reinforcement_ids.duplicate(),"bay":point,"call":due})
+
+static func interactable_curve(source:CombatEncounter,wave_id:StringName,event_index:int,available:int)->Dictionary:
+	return interactable_curves(source,wave_id,[event_index],available)
+
+# A packet with two stationary emitters cannot be validated halfway.
+# Convert the explicit independent source set atomically, then price the
+# actual combined route. No temporary invalid source is returned.
+static func interactable_curves(source:CombatEncounter,wave_id:StringName,indices:Array,available:int)->Dictionary:
+	var original:=Catalog.new(source)
+	if not original.errors.is_empty():return _bad("Invalid base source")
+	var packet:=_packet(source,wave_id)
+	if packet.is_empty() or indices.is_empty():return _bad("Unknown packet or empty source set")
+	var w:WaveDefinition=packet.wave
+	var enc:CombatEncounter=packet.encounter
+	var details:Array[Dictionary]=[]
+	var seen:={}
+	for index in indices:
+		if index is not int or seen.has(index):return _bad("Duplicate or invalid source schedule")
+		seen[index]=true
+		var converted:=_convert_curve(original,enc,w,index)
+		if not converted.ok:return converted
+		details.append(converted.detail)
+	var result:=_finish(source,enc,w,available,details[0])
+	if result.ok:result["sources"]=details
+	return result
+
+static func _convert_curve(original:Catalog,enc:CombatEncounter,w:WaveDefinition,event_index:int)->Dictionary:
+	if event_index<0 or event_index>=w.curves.size():return _bad("Unknown physical source schedule")
+	var event:=w.curves[event_index]
+	if event.physical_origin or not event.attack_id.is_empty() or not event.additional_mirrors.is_empty() or event.warning_at<.5 or event.lead<.6:return _bad("No independent visible ingress/commit window")
+	var base:=_actor(w,event.emitter)
+	var owner:SpawnEvent
+	if base!=null:
+		if original.enemies[base.enemy_id].behavior!=Enemy.Behavior.TARGET or not base.reward_id.is_empty() or base.id in (original.clears[w.clear_id] as WaveClear).required_carriers or w.curves.filter(func(e):return e.emitter==base.id).size()!=1:return _bad("Existing source not independently convertible")
+		owner=_clone_actor(w,base)
+	else:
+		if not event.emitter.is_empty():return _bad("Missing named source")
+		owner=SpawnEvent.new();owner.id=StringName(String(w.id)+"_gravity_owner_"+str(event_index))
+		if _actor(w,owner.id)!=null:return _bad("Duplicate emitter")
+		var actual:EnemyDefinition
+		for e in Horizon.enemies:
+			if e.id==&"lens":actual=e;break
+		if actual==null:return _bad("Missing original lens art")
+		var definition:=actual.duplicate(false) as EnemyDefinition
+		definition.id=StringName(String(owner.id)+"_chassis")
+		enc.enemies.append(definition);owner.enemy_id=definition.id;w.spawns.append(owner)
+	var physical:=GravityPath.new(event.mirrored).position_at(0.0)
+	var span:=minf(event.warning_at,maxf(.6,event.lead))
+	owner.at_seconds=event.warning_at-span
+	owner.field_shield_seconds=span+event.lead*.4
+	var route:=FlightRoute.new();route.id=StringName(String(owner.id)+"_physical_path")
+	route.points.append(Vector2(physical.x,-55))
+	for i in range(ceili(event.lead/span)+2):route.points.append(physical)
+	route.points.append(Vector2(physical.x,-55))
+	route.travel_seconds=span*(route.points.size()-1);route.exits_on_completion=true
+	if not _replace_route(enc,owner,route):return _bad("Duplicate actual emitter path")
+	var converted:=event.duplicate() as WaveDefinition.CurveEvent
+	converted.emitter=owner.id;converted.physical_origin=true
+	w.curves[event_index]=converted
+	return {"ok":true,"detail":{"kind":&"curve","owner":owner.id,"index":event_index,"origin":physical,"warning":event.warning_at,"lead":event.lead}}

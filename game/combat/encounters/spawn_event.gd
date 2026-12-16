@@ -41,3 +41,6 @@ extends Resource
 
 ## Temporary actual field shield for a visible finite curve-emitter source.
 @export var field_shield_seconds := 0.0
+
+## Explicit finite protected transport with two physical bay-release slots.
+@export var convoy_deployment := false
