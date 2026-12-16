@@ -329,14 +329,15 @@ func install_bullet_campaign_lab(candidate:Dictionary,safe_boundary:Callable,sto
 	return true
 
 
-## S09 explicit candidate-only grammar admission. Production route
-## integration remains a later scoped authority decision. No live actor,
+## S09/S10 explicit grammar admission, either nonbanking Lab or the exact
+## current live campaign authority for a known source recipe. No live actor,
 ## stale budget, foreign seed, or unauthenticated save can opt into this.
-func install_strategy_grammar(candidate:Dictionary,store:Node,tail_active:Callable)->bool:
+func install_strategy_grammar(candidate:Dictionary,store:Node,tail_active:Callable,authority:RefCounted=null,scene:Node=null)->bool:
 	var scope:=preload("res://rc/private_scope.gd")
 	var grammar=load("res://combat/strategy/strategy_grammar.gd")
 	var signature:=preload("res://combat/pressure/hardening_pacing.gd")
-	if not scope.lab_store(store) or _rc2_base.is_empty() or _time!=0.0 or not live_enemies.is_empty() or private_lab_terminal_only or not validation_errors.is_empty() or _field!=CombatField.CLASSIC or budget==null or not _safe_boundary.is_valid() or not tail_active.is_valid():return false
+	var admitted:bool=scope.lab_store(store) or (scope.integrated_store(store) and authority!=null and is_instance_valid(scene) and authority.has_method("authorizes_strategy") and authority.authorizes_strategy(candidate,scene))
+	if not admitted or _rc2_base.is_empty() or _time!=0.0 or not live_enemies.is_empty() or private_lab_terminal_only or not validation_errors.is_empty() or _field!=CombatField.CLASSIC or budget==null or not _safe_boundary.is_valid() or not tail_active.is_valid():return false
 	if not _strategy_manifest.is_empty() or _existing_class_plans!=null or _support_role_plans!=null or _commander_orders!=null or _volatile_deaths!=null:return false
 	if not grammar.verify(candidate) or budget._receipts!=candidate.base.receipts or signature.signature(_encounter)!=candidate.base_signature:return false
 	var next_catalog:=EncounterCatalog.new(candidate.encounter,_field)

@@ -16,6 +16,7 @@ const ArmadaLibrary := preload("res://combat/pressure/armada_trial_library.gd")
 const HorizonLibrary := preload("res://combat/pressure/horizon_trial_library.gd")
 const HiveLibrary := preload("res://combat/pressure/hive_trial_library.gd")
 const CrimsonLibrary := preload("res://combat/pressure/crimson_trial_library.gd")
+const StrategyRecipe := preload("res://combat/strategy/campaign_strategy_recipe.gd")
 const RankCarry := preload("res://profile/campaign_rank_carry.gd")
 const VERSION := 1
 const RECORD_CLASS := "guarded_terminal_probe_v1"
@@ -42,6 +43,8 @@ var _fit_only := false
 var _live_qualification := false
 var _hardening_pacing:=false
 var _rc2_candidate:=false
+var _rc3_strategy_candidate:=false
+var _strategy_evidence:Dictionary={}
 var _lab_rank := 0
 var _diagnostic_seed := {}
 var _recovery_comparison := false
@@ -90,6 +93,7 @@ static func from_title(store: Node, route: String, campaign: bool, fitting_only 
 	session._live_qualification = live_qualification
 	session._hardening_pacing=hardened
 	session._rc2_candidate=hardened and preload("res://rc/private_scope.gd").integrated_store(store)
+	session._rc3_strategy_candidate=session._rc2_candidate and bool(store.get_meta("starfall_rc3_strategy",false))
 	session._diagnostic_seed = diagnostic
 	session._recovery_comparison = recovery_comparison
 	session._colony_options = colony_options.duplicate()
@@ -129,6 +133,16 @@ func rc2_source_admitted()->bool:return _rc2_candidate
 func authorizes_rc2(source:Dictionary,scene:Node)->bool:
 	return _rc2_candidate and preload("res://rc/private_scope.gd").integrated_identity(_store) and _active and is_instance_valid(scene) and scene.get_instance_id()==_issued_scene and scene._normal_campaign==self and not _attempt.is_empty() and source.get("route")==_route and source.get("recipe")==RC2Source.NormalRecipes.get(_route) and source.get("seed")=="%016x"%_attempt.seed.enemy
 
+
+
+func strategy_rules()->Dictionary:
+	return StrategyRecipe.rules(_route,Seed.NORMAL) if _rc3_strategy_candidate else {}
+
+
+func authorizes_strategy(candidate:Dictionary,scene:Node)->bool:
+	if strategy_rules().is_empty() or not is_instance_valid(scene):return false
+	var base:Dictionary=scene.private_rc2_manifest()
+	return authorizes_rc2(base,scene) and StrategyRecipe.verify(candidate,base,_attempt.seed)
 
 
 func live_route_supported(route: String) -> bool:
@@ -252,6 +266,7 @@ func begin_attempt(store: Node, route: String, scene: Node) -> Dictionary:
 	_banked_receipt = ""
 	_terminal_snapshot = {}
 	_rank_evidence = {}
+	_strategy_evidence = {}
 	return _attempt
 
 
@@ -270,7 +285,17 @@ func capture_terminal(scene: Node, terminal: Terminal, context: Dictionary, goal
 		# terminal, disconnected source, partial budget or fabricated seed.
 		var expanded:Dictionary=scene.private_rc2_manifest()
 		var budget=scene._waves.budget
-		if not authorizes_rc2(expanded,scene) or not RC2Source.verify(expanded) or budget==null or budget.failed or not budget.ended or budget.resolved_q!=expanded.total_q or budget._receipts!=expanded.receipts or scene._waves.wave_index!=expanded.encounter.waves.size() or scene.encounter!=expanded.encounter or scene._waves._encounter!=expanded.encounter:return {}
+		if not authorizes_rc2(expanded,scene) or not RC2Source.verify(expanded):return {}
+		var admitted:Dictionary=expanded
+		var strategy:Dictionary=scene.private_strategy_manifest()
+		if not strategy_rules().is_empty():
+			if not authorizes_strategy(strategy,scene) or not is_same(strategy,scene._waves._strategy_manifest):return {}
+			admitted=strategy
+		elif not strategy.is_empty() or not scene._waves._strategy_manifest.is_empty():return {}
+		if budget==null or budget.failed or not budget.ended or budget.resolved_q!=admitted.total_q or budget._receipts!=admitted.receipts or scene._waves.wave_index!=admitted.encounter.waves.size() or scene.encounter!=admitted.encounter or scene._waves._encounter!=admitted.encounter:return {}
+		if not strategy.is_empty() and _terminal_snapshot.is_empty():
+			_strategy_evidence={"version":StrategyRecipe.VERSION,"source":strategy.source_signature,"total_q":strategy.total_q}
+			_strategy_evidence.make_read_only()
 	elif _live_qualification:
 		# A real C25 route receipt requires the actual complete live debit,
 		# not an injected terminal probe or a disconnected historical clear.
@@ -333,6 +358,7 @@ func record_evidence(store: Node, snapshot: Dictionary) -> Dictionary:
 		"origin_id": _origin.id, "route": _route, "receipt": snapshot.receipt,
 		"revision": snapshot.revision, "score": snapshot.score, "entry_profile": _entry.recovery.id}
 	if not _rank_evidence.is_empty():row.rank_carry=_rank_evidence
+	if not _strategy_evidence.is_empty():row.strategy_source=_strategy_evidence
 	row.make_read_only()
 	return row
 
@@ -429,6 +455,7 @@ func _clear_launch() -> void:
 	_banked_receipt = ""
 	_terminal_snapshot = {}
 	_rank_evidence = {}
+	_strategy_evidence = {}
 
 
 func abandon() -> void:
