@@ -4,6 +4,7 @@ const Scope:=preload("res://rc/private_scope.gd")
 const MAX_TICKS:=9600 # 160s diagnostic ceiling; never changes the game
 const RANKS:=[1,3,5,8,10]
 var prefer_moved_recovery:=false
+var safe_rail_pickup_focus:=false
 
 func seeded_shapes(route:String)->Dictionary:
 	match route:
@@ -113,11 +114,13 @@ func play_row(scene:Sortie,mouse:bool,rank:int,style:String,ceiling_ticks:=MAX_T
 			elif boss is Sentinel and boss.hp[Sentinel.Part.CONTROLLER]>0 and boss.phase in [Sentinel.Phase.WARNING,Sentinel.Phase.PULSE]:
 				if absf(target-boss.target_center(0).x)<60:target=boss.target_center(0).x+110;fire=false
 			if absf(ship.position.x-target)>20.0:fire=false
-		if prefer_moved_recovery and boss==null and waves.current_rail()==null:
+		if prefer_moved_recovery and boss==null and (waves.current_rail()==null or safe_rail_pickup_focus):
 			# A separate recovery-focused pilot seeks the marked cargo early.
 			# Still takes real damage and obeys active rail/curve warnings.
 			for capsule in scene._range._capsules:
 				if capsule.id in [&"crossline_cannon",&"sweep_disc",&"anchor_shot",&"threadbeam",&"interceptor_pod",&"quick_charge_cell",&"vector_lens",&"signal_dart"]:
+					var rail:=waves.current_rail()
+					if rail!=null and not ((capsule.position.x < rail.left-24.0 and rail.escape_x < rail.left) or (capsule.position.x > rail.right+24.0 and rail.escape_x > rail.right)):continue
 					target=capsule.position.x
 					break
 		if boss==null and not priority_actor.is_empty() and scene.encounter.waves[waves.wave_index].id==priority_wave:

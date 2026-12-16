@@ -1283,7 +1283,7 @@ func _restart_attempt(reproduced: Dictionary) -> void:
 		_waves.physical_reward_plan = physical.rows
 
 	if _range.physical_drop_origins and _rc2_integrated_recovery and _full_bullet_manifest.is_empty() and not _private_rc2_manifest.is_empty() and _private_rc2_manifest.recipe == preload("res://combat/pressure/rc2_dynamic_library.gd").NormalRecipes.get(sector_id):
-		var bound := preload("res://combat/core_sector_rewards.gd").bind(sector_id, encounter, _range.owned_recovery)
+		var bound := preload("res://combat/core_sector_rewards.gd").bind(sector_id, encounter, _range.owned_recovery, _strategy_campaign_manifest.get("demo_specs",[]).any(func(spec):return spec.module==&"sweep_disc"))
 		if not bound.ok:
 			push_error("Core sector recovery source missing: " + str(bound))
 			_wave_label.text = "Recovery source unavailable"

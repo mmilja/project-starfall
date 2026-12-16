@@ -18,6 +18,7 @@ func verify()->void:
 	var store:=fresh(Scope.campaign_path());set_current(store)
 	var session:=Session.from_title(store,Fit.ROUTE,true,false,true,"",false,{},true) as Session
 	var count:=0
+	var return_total:=-1
 	for route in [Fit.ROUTE,Fit.COLONY,Fit.COLONY]:
 		if count==2:
 			session=Session.from_title(store,Fit.COLONY,false,false,true,"",false,{},true) as Session
@@ -67,7 +68,8 @@ func verify()->void:
 			else:
 				var escaped:=events.filter(func(e):return e.state==&"escaped")
 				check(returned.size()==1 and escaped.size()==1 and escaped[0].source_serial==returned[0].source_serial and returned[0].return_serial!=returned[0].source_serial,"Physical return serial")
-			check(row.source_q==799,"Paired maximum debit invariant")
+			if return_total<0:return_total=row.source_q
+			check(row.source_q==837 and row.source_q==return_total,"Paired maximum debit invariant after paid S11c demonstrations")
 			var record:Dictionary=store.profile[Records.KEY].modes.normal["campaign" if count==1 else "standalone"][route]
 			check(record.strategy_source.source==source.source_signature and record.strategy_source.total_q==source.total_q,"Exact Colony evidence")
 		if count==0:

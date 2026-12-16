@@ -70,6 +70,11 @@ func _init(base:CombatEncounter,actual:CombatEncounter,wave_id:StringName,owner:
 			var matches:=stock_source.waves.filter(func(w):return String(w.id).begins_with("p01_salvage_line") and w.spawns.any(func(a):return a.id==&"p01_rook_carrier" and a.reward_id==&"p01_carrier_capacitor"))
 			if matches.size()!=1:return
 			target=[matches[0].id,target[1],target[2]]
+	var strategic_sweep:=weapon==Demo.SWEEP and wave_id==&"r19_salvage_dive" and owner==&"r19_salvage_dive_relief"
+	if strategic_sweep:
+		var carriers:=stock_source.waves.filter(func(w):return String(w.id).begins_with("p04_relay_gantry") and w.spawns.any(func(a):return a.id==&"p04_gantry_right" and a.reward_id.is_empty()))
+		if carriers.size()!=1:return
+		target=[carriers[0].id,&"p04_gantry_right",&""]
 	if base.id!=stock_source.id:return
 	if TerminalTargets.has(weapon):
 		var later_id:StringName=TerminalTargets[weapon]
@@ -94,7 +99,7 @@ func _init(base:CombatEncounter,actual:CombatEncounter,wave_id:StringName,owner:
 	var stock_catalog:=Catalog.new(stock_source);var actual_catalog:=Catalog.new(actual)
 	if Pacing.signature(stock_catalog.routes[original.actor.route_id])!=Pacing.signature(actual_catalog.routes[later.actor.route_id]) or Pacing.signature(stock_catalog.enemies[original.actor.enemy_id])!=Pacing.signature(actual_catalog.enemies[later.actor.enemy_id]):return
 	if target[2].is_empty():
-		var known:=Moved.bind(route_id,actual,[])
+		var known:=Moved.bind(route_id,actual,[],strategic_sweep)
 		if not known.ok or moved.get(target[0],{}).get(target[1],{})!=known.rows[target[0]][target[1]]:return
 	else:
 		var reward:EncounterReward
