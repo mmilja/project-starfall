@@ -58,7 +58,10 @@ func advance_pattern(delta: float) -> void:
 	elapsed += delta
 	if before < LEAD and elapsed >= LEAD and preview != null:
 		if rc2_redesign:preview.launched_at=run.elapsed_time
-		curve_launched.emit(preview)
+		if rc2_redesign:
+			emit_sourced_curve(preview, &"regulator")
+		else:
+			emit_sourced_curve(preview, &"remote_regulator_relay", ThreatSource.Kind.WORLD_FIXTURE)
 		preview = null
 	if elapsed >= CYCLE:
 		elapsed -= CYCLE

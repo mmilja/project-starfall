@@ -99,12 +99,12 @@ func advance_pattern(delta:float)->void:
 			_update_origin()
 			if elapsed+0.000001>=LEAD:
 				if preview!=null:
-					_committed_support=preview;support_curves+=1;curve_launched.emit(preview)
+					_committed_support=preview;support_curves+=1;emit_sourced_curve(preview, &"support_mount")
 				phase=Phase.INDEPENDENT;elapsed=0.0
 				preview=SortieCurve.new(side==0);preview.emitter_id=&"warden_independent_lens"
 		Phase.INDEPENDENT:
 			if elapsed+0.000001>=SECOND_LEAD:
-				independent_curves+=1;curve_launched.emit(preview);preview=null;phase=Phase.TRANSIT;elapsed=0.0
+				independent_curves+=1;emit_sourced_curve(preview, &"independent_lens", ThreatSource.Kind.WORLD_FIXTURE);preview=null;phase=Phase.TRANSIT;elapsed=0.0
 		Phase.TRANSIT:
 			if elapsed+0.000001>=SortieCurve.DURATION:phase=Phase.OPEN;elapsed=0.0;openings+=1
 		Phase.OPEN:
@@ -134,8 +134,10 @@ func _draw()->void:
 	var lens:=Vector2(504,220) if side==0 else Vector2(216,220)
 	draw_line(core,support,Color("756d98"),12,true)
 	draw_line(core,lens,Color("756d98"),8,true)
-	draw_circle(lens,19,Color("c6b2ef") if phase==Phase.INDEPENDENT else Color("5e5677"))
-	draw_arc(lens,25,0,TAU,24,ink,2,true)
+	const Projectors := preload("res://combat/world_projector.gd")
+	for at: Vector2 in [Vector2(216,220), Vector2(504,220)]:
+		var projector := Projectors.new(&"expert_horizon/independent_lens", at, Projectors.Kind.CURVE)
+		projector.draw(self, visual.get("High contrast", false), ink if phase == Phase.INDEPENDENT and at == lens else Color.TRANSPARENT)
 	draw_texture_rect(preload("res://rc/art/flagships/expert_horizon_warden.webp"),Rect2(core+Vector2(-90,-65),Vector2(180,115)),false)
 	draw_texture_rect(preload("res://rc/art/flagships/part_barrels.webp"),Rect2(support-Vector2.ONE*(target_radius(1)),Vector2.ONE*2.0*(target_radius(1))),false,Color.WHITE if hp[1]>0 else Color("646465"))
 	draw_texture_rect(preload("res://rc/art/flagships/part_vent.webp"),Rect2(regulator-Vector2.ONE*(target_radius(2)),Vector2.ONE*2.0*(target_radius(2))),false,Color.WHITE if exposed(2) else Color("63717d"))

@@ -1266,6 +1266,12 @@ func _restart_attempt(reproduced: Dictionary) -> void:
 	queue_redraw()
 
 
+func _launch_practice_bolt(origin: Vector2, planned_time: float) -> void:
+	var bolt := HostileBolt.new(origin, Vector2.DOWN * BOLT_SPEED, BOLT_RADIUS, true)
+	bolt.threat_source = ThreatSource.new(ThreatSource.Kind.PRACTICE_EMITTER, &"practice/coach", 0, origin, planned_time)
+	_append_bolt(bolt)
+
+
 func is_core_practice() -> bool:
 	return fixture_results and _launch_snapshot.is_empty() and _trial_snapshot.is_empty() and encounter != null and encounter.id == &"core_practice_v1" and has_node("PracticeCoach")
 
@@ -1341,7 +1347,7 @@ func _physics_process(delta: float) -> void:
 	if _waves.terminal_scene() != null and _terminal == null and run.elapsed_time >= _waves._wave_started_at + TERMINAL_WARNING_SECONDS:
 		_terminal = _waves.terminal_scene().instantiate()
 		_terminal.field_rect = field_rect
-		_terminal.bolt_launched.connect(_launch_terminal_bolt)
+		_terminal.bolt_launched.connect(_launch_owned_terminal_bolt)
 		_terminal.curve_launched.connect(_launch_curve)
 		_terminal.ship = _ship
 		_terminal.run = run
@@ -2124,16 +2130,26 @@ func _launch_due_bolts() -> void:
 
 
 
+signal hostile_bolt_committed(bolt: HostileBolt)
+
 func _append_bolt(bolt: HostileBolt) -> void:
 	bolt.serial = _next_bolt_serial
 	_next_bolt_serial += 1
 	_bolts.append(bolt)
+	hostile_bolt_committed.emit(bolt)
 
 
 func _launch_curve(curve: GravityCurve) -> void:
 	var bolt := HostileBolt.new(curve.position_at(0), Vector2.ZERO, BOLT_RADIUS, true)
 	bolt.linked_at = curve.launched_at
 	bolt.curve = curve
+	bolt.threat_source = curve.threat_source
+	_append_bolt(bolt)
+
+
+func _launch_owned_terminal_bolt(origin: Vector2, direction: Vector2) -> void:
+	var bolt := HostileBolt.new(origin, direction * BOLT_SPEED, BOLT_RADIUS, true)
+	bolt.threat_source = _terminal.emitting_bolt_source
 	_append_bolt(bolt)
 
 
@@ -2560,6 +2576,12 @@ func _draw() -> void:
 			draw_arc(at, 11, -PI / 2, TAU * pod.cue_fraction() - PI / 2, 32, Color("#ffd481"), 3, true)
 			draw_line(at, at + pod.direction * 22, Color("#a5f1f1"), 3, true)
 	if _waves != null and run.is_alive():
+		if visual.get("Core threat sources", false):
+			for parked in _waves.startup_projectors:
+				if not _waves.world_projectors.any(func(active): return active.kind == parked.kind and active.muzzle == parked.muzzle):
+					parked.draw(self, visual.get("High contrast", false))
+			for projector in _waves.world_projectors:
+				projector.draw(self, visual.get("High contrast", false))
 		for activation in _waves.activations.values():
 			if not activation.charging:
 				continue
@@ -2571,6 +2593,11 @@ func _draw() -> void:
 			var target: Vector2
 			if activation.rail != null:
 				target = Vector2((activation.rail.left + activation.rail.right) / 2, 24)
+				if visual.get("Core threat sources", false):
+					var projector := _waves.rail_projector(activation.rail)
+					if projector != null:
+						target = projector.muzzle
+						draw_dashed_line(owner.position, target, Color.WHITE if visual.get("High contrast", false) else Color("ffe3a0"), 2, 8)
 			else:
 				var escort := _waves._member(activation.owner.escort_id, run.elapsed_time)
 				if escort == null:
@@ -2584,6 +2611,10 @@ func _draw() -> void:
 		var rail := _waves.current_rail()
 		if rail != null:
 			rail.draw(self, field_rect.end.y, _waves.rail_active(rail), visual)
+			if visual.get("Core threat sources", false):
+				var projector := _waves.rail_projector(rail)
+				if projector != null:
+					projector.draw(self, visual.get("High contrast", false), Color("ff956f") if _waves.rail_active(rail) else Color("ffe399"))
 			if sector_id == SectorCatalog.HORIZON.id and not visual.get("Core threat sources", false):
 				draw_texture(preload("res://art/event_horizon/gap.svg"), Vector2(rail.escape_x - 30, 794))
 	if _waves != null and run.is_alive() and _waves.warning_curve != null:

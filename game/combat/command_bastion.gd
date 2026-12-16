@@ -72,14 +72,17 @@ func advance_pattern(delta: float) -> void:
 		if before < LEAD and elapsed >= LEAD:
 			match cycle:
 				Cycle.AMBUSH:
-					bolt_launched.emit(ambush_exit(), Vector2.DOWN)
+					emit_sourced_bolt(ambush_exit(), Vector2.DOWN, &"ambush_wraith_muzzle")
 				Cycle.LINK:
-					bolt_launched.emit(target_center(2), Vector2.DOWN)
+					emit_sourced_bolt(target_center(2), Vector2.DOWN, &"link_mount")
 				Cycle.CURVE:
 					if rc2_redesign:curve.launched_at=run.elapsed_time
-					curve_launched.emit(curve)
+					if rc2_redesign:
+						emit_sourced_curve(curve, &"gravity_mount")
+					else:
+						emit_sourced_curve(curve, &"remote_gravity_relay", ThreatSource.Kind.WORLD_FIXTURE)
 		if cycle == Cycle.LINK and before < SECOND and elapsed >= SECOND:
-			bolt_launched.emit(target_center(2) + Vector2.RIGHT * 58, Vector2.DOWN)
+			emit_sourced_bolt(target_center(2) + Vector2.RIGHT * 58, Vector2.DOWN, &"link_outboard_mount")
 	if elapsed >= PERIOD:
 		elapsed -= PERIOD
 		_completed_cycles += 1
@@ -143,6 +146,8 @@ func _draw_rc2_flagship()->void:
 		draw_line(at,target_center(0),Color("8aa3bd"),5,true)
 		draw_arc(at,target_radius(p)+7,0,TAU,32,Color("f7c78c") if cycle+1==p and hp[p]>0 else Color("697e91"),3,true)
 	var link:=target_center(2)+Vector2.RIGHT*58
-	draw_rect(Rect2(link-Vector2(8,12),Vector2(16,24)),Color("aabcce") if hp[2]>0 else Color("28323b"))
 	draw_line(target_center(2),link,Color("b8ceda"),4,true)
+	const Projectors := preload("res://combat/world_projector.gd")
+	var battery := Projectors.new(&"command_bastion/link_outboard_mount", link, Projectors.Kind.ARMADA_BATTERY)
+	battery.draw(self, threat_visual().get("High contrast", false), Color("ffe399") if hp[2] > 0 and cycle == Cycle.LINK and elapsed < SECOND else Color.TRANSPARENT)
 	draw_arc(target_center(0),target_radius(0)+9,0,TAU,40,Color("a1ffe1") if exposed(0) else Color("8291ad"),4,true)

@@ -351,8 +351,13 @@ func draw(canvas: Node2D, visual: Dictionary = {}) -> void:
 	for sequence in _director.sequences:
 		var escort := _director.cued_escort(sequence)
 		if escort != null:
-			var tip := escort.position + Vector2.DOWN * (escort.definition.sprite_size * 0.5 + 18.0)
-			canvas.draw_colored_polygon(PackedVector2Array([tip, tip + Vector2(-10,-13), tip + Vector2(10,-13)]), Color("ffcf81"))
+			# The gunner's actual muzzle is the future bolt origin, not a path-arrow tip.
+			var muzzle := escort.position + Vector2.DOWN * escort.radius
+			var coordinator := _director._member(sequence.group.coordinator, _run.elapsed_time)
+			var ink := Color.WHITE if visual.get("High contrast", false) else Color("ffcf81")
+			if coordinator != null:
+				canvas.draw_dashed_line(coordinator.position, muzzle, ink, 2.0, 7.0, true)
+			canvas.draw_circle(muzzle, 4.0, ink, true, -1.0, true)
 	if is_instance_valid(marked_target) and (marked_part >= 0 or marked_target in _director.live_enemies):
 		var point: Vector2 = marked_target.target_center(marked_part) if marked_part >= 0 else marked_target.position
 		canvas.draw_polyline(PackedVector2Array([point + Vector2(-8, -16), point + Vector2(0, -8), point + Vector2(8, -16)]), Color("8ee3ec"), 3, true)

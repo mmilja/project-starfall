@@ -43,6 +43,12 @@ signal wave_changed(index: int, total: int)
 const WITHDRAW_SECONDS := 0.9
 # Presentation-only notices may outlast the cleared wave; never targetable.
 var withdrawal_notices: Array[Dictionary] = []
+const WorldProjector := preload("res://combat/world_projector.gd")
+var world_projectors: Array[WorldProjector] = []
+var startup_projectors: Array[WorldProjector] = []
+var _curve_projector_by_index: Dictionary = {}
+var _rail_projector_by_resource: Dictionary = {}
+
 var _field: Rect2
 
 
@@ -110,6 +116,8 @@ class Mine:
 	var active_at: float
 	var ends_at: float
 	var spawn: Spawn
+	var threat_source: ThreatSource
+	var deploying_enemy_id: StringName
 	var active := false
 
 	func contact_fraction(from: Vector2, to: Vector2) -> float:
@@ -209,6 +217,7 @@ func resolve_controllers() -> void:
 					curve.attack_id = owner.controlled_attack_id
 					curve.emitter_id = owner.escort_id
 					curve.bolt_index = activation.guides.size()
+					curve.threat_source = ThreatSource.new(ThreatSource.Kind.ENEMY_MUZZLE, escort.spawn.id, escort.serial, curve.position_at(0.0), activation.boundary)
 					activation.guides.append(curve)
 		if present and not _due(activation.boundary):
 			continue
@@ -489,6 +498,7 @@ func reset() -> void:
 	_time = 0.0
 	_next_serial = 0
 	_next_drop = 0
+	_park_zero_time_projectors()
 	if private_lab_terminal_only:
 		wave_index = _encounter.waves.size() - 1
 		_next_drop = _timed_drops.size()
@@ -598,7 +608,16 @@ func _step_curves() -> void:
 				if owner==null or owner.position.distance_to(warning_curve.position_at(0))>0.001:
 					warning_curve=null
 				else:warning_curve.launched_at=_wave_started_at+event.warning_at+event.lead
-			if warning_curve!=null:curve_launched.emit(warning_curve)
+			if warning_curve != null:
+				var muzzle := warning_curve.position_at(0.0)
+				var commit := _wave_started_at + event.warning_at + event.lead
+				if event.physical_origin:
+					var launcher := _member(event.emitter, _time)
+					warning_curve.threat_source = ThreatSource.new(ThreatSource.Kind.ENEMY_MUZZLE, launcher.spawn.id, launcher.serial, muzzle, commit)
+				else:
+					var launcher_id := StringName("%s/%d/gravity_emitter/%d" % [_encounter.id, wave_index, _next_curve])
+					warning_curve.threat_source = ThreatSource.new(ThreatSource.Kind.WORLD_FIXTURE, launcher_id, _next_curve, muzzle, commit)
+				curve_launched.emit(warning_curve)
 		warning_curve = null
 		_next_curve += 1
 
@@ -642,6 +661,9 @@ func resolve_specials() -> void:
 				mine.origin = enemy.position + Vector2.DOWN * (enemy.radius + 22)
 				mine.active_at = enemy.next_attack_at + enemy.spawn.mine_fuse
 				mine.ends_at = mine.active_at + enemy.spawn.mine_duration
+				mine.deploying_enemy_id = enemy.spawn.id
+				var mine_id := StringName("%s/%d/mine/%s" % [_encounter.id, wave_index, enemy.spawn.id])
+				mine.threat_source = ThreatSource.new(ThreatSource.Kind.MINE, mine_id, enemy.serial, mine.origin, enemy.next_attack_at)
 				mines.append(mine)
 	for index in range(mines.size()-1, -1, -1):
 		var mine := mines[index]
@@ -851,6 +873,49 @@ func visible_clear_hint() -> Dictionary:
 	return {}
 
 
+func _park_zero_time_projectors() -> void:
+	startup_projectors.clear()
+	for index in _encounter.waves.size():
+		var wave := _encounter.waves[index]
+		for i in wave.curves.size():
+			var event := wave.curves[i]
+			if event.warning_at > 0.0 or event.physical_origin or not event.emitter.is_empty():
+				continue
+			if not event.attack_id.is_empty() and wave.spawns.any(func(spawn: Spawn) -> bool: return spawn.controlled_attack_id == event.attack_id):
+				continue
+			var anchor := GravityCurve.new(event.mirrored).position_at(0.0)
+			if startup_projectors.any(func(projector: WorldProjector) -> bool: return projector.muzzle == anchor):
+				continue
+			var key := StringName("%s/%d/gravity_emitter/%d" % [_encounter.id, index, i])
+			startup_projectors.append(WorldProjector.new(key, anchor, WorldProjector.Kind.CURVE))
+
+
+func _set_world_projectors(wave: WaveDefinition) -> void:
+	world_projectors.clear()
+	_curve_projector_by_index.clear()
+	_rail_projector_by_resource.clear()
+	for i in wave.rails.size():
+		var rail := wave.rails[i]
+		var key := StringName("%s/%d/rail_emitter/%d" % [_encounter.id, wave_index, i])
+		var mouth := Vector2((rail.left + rail.right) * 0.5, 0)
+		var projector := WorldProjector.new(key, mouth, WorldProjector.Kind.DEBRIS_HATCH if rail.debris_passage else WorldProjector.Kind.RAIL)
+		world_projectors.append(projector)
+		_rail_projector_by_resource[rail] = projector
+	for i in wave.curves.size():
+		var event := wave.curves[i]
+		if event.physical_origin or activations.has(event.attack_id):
+			continue
+		var curve := GravityCurve.new(event.mirrored)
+		var key := StringName("%s/%d/gravity_emitter/%d" % [_encounter.id, wave_index, i])
+		var projector := WorldProjector.new(key, curve.position_at(0.0), WorldProjector.Kind.CURVE)
+		world_projectors.append(projector)
+		_curve_projector_by_index[i] = projector
+
+
+func rail_projector(rail: WaveDefinition.Rail) -> WorldProjector:
+	return _rail_projector_by_resource.get(rail)
+
+
 func _begin_wave() -> void:
 	var wave := _encounter.waves[wave_index]
 	if budget != null and not private_lab_terminal_only and not budget.commit(wave_index, wave.id):
@@ -877,6 +942,7 @@ func _begin_wave() -> void:
 				activation.start = _time + volley.warning_at
 				activation.boundary = activation.start + volley.lead
 		activations[spawn.controlled_attack_id] = activation
+	_set_world_projectors(wave)
 	sequences.clear()
 	_next_curve = 0
 	warning_curve = null

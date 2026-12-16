@@ -53,9 +53,9 @@ func _ready() -> void:
 		flow.add_theme_constant_override("h_separation", 10)
 		column.add_child(flow)
 		actions = flow
-		_emitter = Emitter.new()
-		_emitter.name = "PrivatePracticeEmitter"
-		_sortie.add_child.call_deferred(_emitter)
+	_emitter = Emitter.new()
+	_emitter.name = "PracticeEmitter"
+	_sortie.add_child.call_deferred(_emitter)
 	_action = _button(actions, "", _demonstrate)
 	_skip = _button(actions, "Skip this lesson", skip_lesson)
 	_button(actions, "Back to briefing", back)
@@ -88,7 +88,10 @@ func _process(_delta: float) -> void:
 	_panel.visible = not get_tree().paused and not _sortie._defeat_menu.visible
 	_markers.visible = not PrivateScope.valid() and _panel.visible and lesson == Lesson.STEER
 	if is_instance_valid(_emitter):
-		_emitter.lane_markers = _panel.visible and lesson == Lesson.STEER
+		_emitter.lane_markers = PrivateScope.valid() and _panel.visible and lesson == Lesson.STEER
+		if _shot_at < 0 and _emitter_until < 0:
+			_emitter.active = _panel.visible and lesson in [Lesson.ABSORB, Lesson.RANK_LOSS]
+			_emitter.origin = Vector2(_sortie._ship.position.x, 460) if PrivateScope.valid() else _sortie._ship.position - Vector2(0, 145)
 		_emitter.update_visual()
 
 func restart() -> void:
@@ -120,7 +123,7 @@ func observe_step() -> void:
 	if PrivateScope.valid() and is_instance_valid(_emitter):
 		if _shot_at >= 0.0 and _sortie.run.elapsed_time >= _shot_at:
 			if lesson == _shot_lesson:
-				_sortie._launch_terminal_bolt(_shot_origin, Vector2.DOWN)
+				_sortie._launch_practice_bolt(_shot_origin, _shot_at)
 				_emitter.charging = false
 				_emitter_until = _sortie.run.elapsed_time + 0.7
 			_shot_at = -1.0
@@ -231,7 +234,13 @@ func _demonstrate() -> void:
 				_emitter.charging = true
 				_emitter.update_visual()
 			else:
-				_sortie._launch_terminal_bolt(_sortie._ship.position - Vector2(0, 145), Vector2.DOWN)
+				var muzzle: Vector2 = _sortie._ship.position - Vector2(0, 145)
+				if is_instance_valid(_emitter):
+					_emitter.origin = muzzle
+					_emitter.active = true
+					_emitter.update_visual()
+					_emitter_until = _sortie.run.elapsed_time + 0.7
+				_sortie._launch_practice_bolt(muzzle, _sortie.run.elapsed_time)
 		Lesson.RAIL:
 			if _rail().warning_at == RAIL_IDLE:
 				_rail().warning_at = _sortie.run.elapsed_time + 0.05

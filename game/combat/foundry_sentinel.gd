@@ -1,5 +1,6 @@
 extends "res://combat/terminal_encounter.gd"
 
+const WorldProjector := preload("res://combat/world_projector.gd")
 enum Part { CORE, CONTROLLER, COIL }
 enum Phase { WARNING, PULSE, BOLTS, OPEN }
 const BAYS := [360.0, 306.0, 414.0]
@@ -85,13 +86,19 @@ func advance_pattern(delta: float) -> void:
 		$CoilBolt.play()
 		bolts_fired += 1
 		var origin:=target_center(Part.COIL)
-		bolt_launched.emit(origin,origin.direction_to(ship.position))
+		emit_sourced_bolt(origin,origin.direction_to(ship.position), &"coil")
 	queue_redraw()
 
 
 func _draw() -> void:
 	var core := target_center(Part.CORE)
 	var warning := phase == Phase.WARNING
+	if rc2_redesign:
+		var high: bool = threat_visual().get("High contrast", false)
+		for index in BAYS.size():
+			var projector := WorldProjector.new(StringName("foundry/bay_%d" % index), Vector2(BAYS[index], 390), WorldProjector.Kind.RAIL)
+			var charging: bool = index == bay and hp[Part.CONTROLLER] > 0 and (warning or phase == Phase.PULSE)
+			projector.draw(self, high, Color("ffe399") if charging and warning else Color("ff956f") if charging else Color.TRANSPARENT)
 	if hp[Part.CONTROLLER] > 0 and (warning or phase == Phase.PULSE):
 		var lane := Rect2(BAYS[bay] - HALF_LANE if rc2_redesign else core.x - HALF_LANE, 390, 2 * HALF_LANE, 550)
 		draw_rect(lane, Color("#ffcf6740") if warning else Color("#ff9867aa"))

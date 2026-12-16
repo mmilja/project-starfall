@@ -77,6 +77,7 @@ on:
       - 'tools/c25r_orbital_qualification_smoke.gd'
       - 'tools/r47_physical_pickups_smoke.gd'
       - 'tools/r48a_threat_source_smoke.gd'
+      - 'tools/r48b_world_fixture_smoke.gd'
       - 'tools/t10_physical_rare_rank_smoke.gd'
       - 'tools/t09_extended_mode_caps_smoke.gd'
       - 'tools/t08_extended_threadbeam_smoke.gd'
@@ -212,6 +213,16 @@ jobs:
           $code = $LASTEXITCODE
           $log | Write-Output
           if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^R48a exact source snapshots and actual Rook emissions=1 failures=0$')) { throw "R48a actual source checks failed" }
+
+      - name: Verify R48b source-derived physical world fixtures
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'r48b-world-fixture'
+          $pilot = (Resolve-Path tools/r48b_world_fixture_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^R48b physical world fixtures rails=[1-9][0-9]* startup=2 failures=0$')) { throw "R48b world fixtures failed" }
 
   windows-legacy:
     runs-on: windows-2022
