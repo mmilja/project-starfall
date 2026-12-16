@@ -200,7 +200,7 @@ func fly_regent(scene: Node, target: int, reduced: bool, fixture := true) -> voi
 
 
 func check_regent_resolution(scene: Node) -> void:
-	for stream in 3:
+	for stream in 2:
 		var boss := start_wave_six_terminal(scene)
 		boss.beat = boss.Beat.OPEN
 		boss.hp = [1, 4, 1]
@@ -208,7 +208,7 @@ func check_regent_resolution(scene: Node) -> void:
 		var streams := [scene._cannon.pulses, scene._missiles]
 		for part in [0, 2]:
 			var start: Vector2 = boss.target_center(part) + Vector2.DOWN * (boss.target_radius(part) + 2)
-			streams[(stream + part) % 3].append(scene.ProjectileStream.Shot.new(start, Vector2.UP))
+			streams[(stream + int(part == 2)) % 2].append(scene.ProjectileStream.Shot.new(start, Vector2.UP))
 		scene._launch_terminal_bolt(scene._ship.position + Vector2.UP * 5, Vector2.DOWN)
 		scene._physics_process(STEP)
 		check(scene.run.lives == 0 and boss.final_hp == [0, 4, 0] and boss.outcome == boss.Outcome.VICTORY, "Final organ/core snapshot and last-life victory")
