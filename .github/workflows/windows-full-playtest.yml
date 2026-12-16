@@ -7,6 +7,10 @@ on:
 
 # The full gate is still complete and exact-head. Only its cadence changes.
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
   actions: read

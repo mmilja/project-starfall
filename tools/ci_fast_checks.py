@@ -7,6 +7,7 @@ affected paths, including any newly changed registered smoke test.
 from __future__ import annotations
 
 import argparse
+import difflib
 import os
 from pathlib import Path
 import re
@@ -66,13 +67,52 @@ def read_blocks(text: str):
     return steps
 
 
-def plan(paths: list[str], steps, exists=lambda p: Path(p).exists()):
+def additive_registry_only(before: str, after: str) -> bool:
+    """Only whole new independently runnable test steps may avoid early full.
+
+    Any removal, replacement, job/trigger/condition edit, or uncertain diff
+    remains full-risk. This exception is essential: registering a newly
+    authored focused test should not make every ordinary PR a checkpoint.
+    """
+    old = before.splitlines()
+    new = after.splitlines()
+    insertions = 0
+    for opcode, i, j, a, b in difflib.SequenceMatcher(None, old, new, autojunk=False).get_opcodes():
+        if opcode == "equal":
+            continue
+        if opcode != "insert":
+            return False
+        # The insertion belongs to an existing native job's steps, not
+        # an aggregate, trigger, environment, or job condition.
+        jobs = [k for k in range(i) if re.fullmatch(r"  windows-[A-Za-z0-9_-]+:", old[k])]
+        if not jobs or old[jobs[-1]] == "  windows-full-playtest:" or "    steps:" not in old[jobs[-1]:i]:
+            return False
+        segment = new[a:b]
+        while segment and not segment[0].strip():
+            segment = segment[1:]
+        while segment and not segment[-1].strip():
+            segment = segment[:-1]
+        if not segment:
+            return False
+        if (len(segment) < 4 or not segment[0].startswith("      - name: ")
+                or segment[1] != "        shell: pwsh" or segment[2] != "        run: |"):
+            return False
+        if any(line.strip() and not line.startswith(" "*10) for line in segment[3:]):
+            return False
+        blocks = read_blocks("\n".join(segment)+"\n")
+        if len(blocks) != 1 or not blocks[0][3]:
+            return False
+        insertions += 1
+    return insertions > 0
+
+
+def plan(paths: list[str], steps, exists=lambda p: Path(p).exists(), additive_full=False):
     changed = set(paths)
     relevant = any(p.startswith(("game/", "tools/", ".github/workflows/")) for p in changed)
     if not relevant:
         return [], False, False
     wanted = set(BASE)
-    full_required = any(p.startswith(RISK) for p in changed)
+    full_required = any(p.startswith(RISK) and not (p == FULL.as_posix() and additive_full) for p in changed)
     if any(p.startswith(("game/combat/strategy/", "game/combat/pressure/")) or p in (
             "game/combat/wave_director.gd", "game/combat/enemy_threats.gd",
             "game/combat/weapon_range.gd", "game/combat/sortie.gd") for p in changed):
@@ -85,6 +125,8 @@ def plan(paths: list[str], steps, exists=lambda p: Path(p).exists()):
     if full_required:
         wanted.update(SAVE)
     registered = set().union(*(names for _, names, _, _ in steps))
+    if wanted.intersection(STRATEGY):
+        wanted.update(name for name in registered if re.fullmatch(r"s0[89]_[A-Za-z0-9_]+_smoke\.gd", name))
     for p in changed:
         if p.startswith("tools/") and p.endswith("_smoke.gd"):
             if not exists(p):
@@ -147,6 +189,21 @@ def self_test(steps):
         pass
     else:
         raise AssertionError("unregistered new smoke did not fail closed")
+    # Only pure added native test steps avoid escalation. A gate edit,
+    # removed assertion, partial block, or aggregate edit still requires full.
+    before = ("jobs:\n  windows-package:\n    steps:\n"
+              "      - name: Existing\n        shell: pwsh\n        run: |\n          Write-Host existing\n"
+              "  windows-full-playtest:\n    steps:\n      - name: Aggregate\n")
+    inserted = ("      - name: New focused\n        shell: pwsh\n        run: |\n"
+                "          $pilot = (Resolve-Path tools/new_smoke.gd).Path\n"
+                "          & $env:GODOT_EDITOR --headless --path game --script $pilot\n")
+    after = before.replace("  windows-full-playtest:", inserted+"  windows-full-playtest:")
+    assert additive_registry_only(before,after)
+    assert not additive_registry_only(before,before.replace("Write-Host existing","Write-Host weakened"))
+    assert not additive_registry_only(before,before.replace("    steps:","    if: false\n    steps:",1))
+    assert not additive_registry_only(before,before+inserted)
+    assert not plan([FULL.as_posix()],steps,additive_full=True)[2]
+    assert plan([FULL.as_posix()],steps)[2]
     print("FAST SELECTOR self-test passed")
 
 
@@ -170,7 +227,13 @@ def main():
         raise ValueError("Wrong fast-check head")
     paths = [p.decode("utf-8") for p in subprocess.check_output(
         ["git","diff","--name-only","--no-renames","-z",args.base,args.head]).split(b"\0") if p]
-    selected, engine, full = plan(paths, steps)
+    additive_full = False
+    if FULL.as_posix() in paths:
+        previous = subprocess.run(["git","show",f"{args.base}:{FULL.as_posix()}"],
+                                  capture_output=True,text=True,encoding="utf-8")
+        if previous.returncode == 0:
+            additive_full = additive_registry_only(previous.stdout,FULL.read_text(encoding="utf-8"))
+    selected, engine, full = plan(paths, steps, additive_full=additive_full)
     print("Changed paths:", ", ".join(paths))
     print("Selected checks:", ", ".join(title for title, _ in selected))
     print(f"Fast scope: requires_godot={str(engine).lower()} full_required={str(full).lower()}")
