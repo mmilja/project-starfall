@@ -217,6 +217,16 @@ jobs:
           $log | Write-Output
           if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^S09c2 actual demo recovery cases=6 failures=0$')) { throw "S09c2 actual demo recovery checks failed" }
 
+      - name: Verify S09c3 actual finite split and heavy signatures
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 's09c3-equipment-split'
+          $pilot = (Resolve-Path tools/s09c3_equipment_split_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot res://rc/private_core_entry.tscn 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^S09c3 actual split and heavy signatures cases=8 failures=0$')) { throw "S09c3 actual primary split and heavy checks failed" }
+
       - name: Verify R48b source-derived physical world fixtures
         shell: pwsh
         run: |

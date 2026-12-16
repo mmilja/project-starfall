@@ -5,15 +5,28 @@ extends RefCounted
 ## This table is shared by the muzzle, warning, legality and pricing.
 const SPREADER:=&"plasma_spreader"
 const CROSSLINE:=&"crossline_cannon"
+const FLARE:=&"flare_cannon"
+const WARDEN:=&"warden_plasma_cannon"
+const Enemy:=preload("res://combat/encounters/enemy_definition.gd")
+const SPLIT_DISTANCE:=224.0
+const SPLIT_ANGLE:=PI/12.0
+const HEAVY_RADIUS:=13.0
+const HEAVY_SPEED:=480.0
 const SPEED:=440.0
 const RADIUS:=5.0
 const WARNING:=0.6
 
 static func count(module:StringName)->int:
-	return 1 if module==SPREADER else (2 if module==CROSSLINE else 0)
+	return 1 if module in [SPREADER,FLARE,WARDEN] else (2 if module==CROSSLINE else 0)
+
+static func supports_role(module:StringName,role:int)->bool:
+	return (module==WARDEN and role==Enemy.Behavior.BASTION) or (module in [SPREADER,CROSSLINE,FLARE] and role==Enemy.Behavior.ROOK)
+
+static func warning(module:StringName)->float:
+	return .95 if module==WARDEN else WARNING
 
 static func interval(module:StringName)->float:
-	return 4.8 if module==SPREADER else 2.4
+	return 4.8 if module in [SPREADER,WARDEN] else 2.4
 
 static func shots(module:StringName,index:int)->Array[Dictionary]:
 	var result:Array[Dictionary]=[]
@@ -24,10 +37,17 @@ static func shots(module:StringName,index:int)->Array[Dictionary]:
 	elif module==CROSSLINE:
 		var side:=1 if index==0 else -1
 		result.append({"offset":Vector2(6.0*side,0),"velocity":Vector2.DOWN.rotated(deg_to_rad(-9.0*side))*SPEED})
+	elif module==FLARE:
+		result.append({"offset":Vector2.ZERO,"velocity":Vector2.DOWN*SPEED,"split":SPLIT_DISTANCE})
+	elif module==WARDEN:
+		result.append({"offset":Vector2.ZERO,"velocity":Vector2.DOWN*HEAVY_SPEED,"radius":HEAVY_RADIUS,"shieldable":false})
 	return result
 
+static func split_velocities(parent:Vector2)->Array[Vector2]:
+	return [parent.rotated(-SPLIT_ANGLE),parent.rotated(SPLIT_ANGLE)]
+
 static func final_commit(module:StringName,first:float)->float:
-	return first+float(count(module)-1)*interval(module)
+	return first+float(count(module)-1)*interval(module)+(SPLIT_DISTANCE/SPEED+1.0/60.0 if module==FLARE else 0.0)
 
 # All rays occupy one same-source danger channel; reserve a conservative
 # band over the whole flight, not merely the muzzle or the ship line.
@@ -38,9 +58,20 @@ static func envelope(module:StringName,index:int,muzzle:Vector2,bottom:float)->D
 	for ray in rays:
 		var origin:Vector2=muzzle+ray.offset
 		var velocity:Vector2=ray.velocity
-		var elapsed:float=(bottom-origin.y)/velocity.y
-		var end:Vector2=origin+velocity*elapsed
-		band.x=minf(band.x,minf(origin.x,end.x)-RADIUS)
-		band.y=maxf(band.y,maxf(origin.x,end.x)+RADIUS)
-		tail=maxf(tail,elapsed)
+		var radius:float=ray.get("radius",RADIUS)
+		var parent_end:=origin+velocity.normalized()*float(ray.get("split",0.0))
+		if ray.has("split"):
+			if parent_end.y>=bottom:return {}
+			for child in split_velocities(velocity):
+				var t:float=(bottom-parent_end.y)/child.y
+				var end:=parent_end+child*t
+				band.x=minf(band.x,minf(origin.x,minf(parent_end.x,end.x))-radius)
+				band.y=maxf(band.y,maxf(origin.x,maxf(parent_end.x,end.x))+radius)
+				tail=maxf(tail,float(ray.split)/velocity.length()+t+1.0/60.0)
+		else:
+			var elapsed:float=(bottom-origin.y)/velocity.y
+			var end:Vector2=origin+velocity*elapsed
+			band.x=minf(band.x,minf(origin.x,end.x)-radius)
+			band.y=maxf(band.y,maxf(origin.x,end.x)+radius)
+			tail=maxf(tail,elapsed)
 	return {"band":band,"seconds":tail}

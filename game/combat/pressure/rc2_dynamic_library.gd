@@ -253,22 +253,22 @@ static func legality(wave:WaveDefinition,catalog:Catalog,strategy:Dictionary={})
 		var start:=roundi(spawn.at_seconds*60);var finish:=ceili((spawn.at_seconds+route.travel_seconds+reveal_shift)*60)
 		duration=maxi(duration,finish)
 		meaningful.append(Vector2i(start,finish))
+		if not spawn.demonstration_module.is_empty():
+			if ambush!=null or strategy.get("rook_first",{}).has(spawn.id):return _bad("Demo has a fixed visible commitment")
+			var module:=spawn.demonstration_module
+			for i in Demo.count(module):
+				var fire:=spawn.attack_at_seconds+i*Demo.interval(module)
+				var f:=roundi((spawn.at_seconds+fire)*60.0)
+				var cue:=roundi((spawn.at_seconds+fire-Demo.warning(module))*60.0)
+				var muzzle:=route.position_at(fire)+Vector2(0,enemy.radius)
+				var envelope:=Demo.envelope(module,i,muzzle,960.0+strategy.get("tail_margin",0.0))
+				if envelope.is_empty():return _bad("Missing actual demo envelope")
+				var e:=f+ceili(envelope.seconds*60)+1
+				hazards.append({"id":StringName("%s:demo%d"%[spawn.id,i]),"kind":&"projectile","span":Vector2i(f,e),"band":envelope.band,"cue":cue,"independent":true,"closure":false})
+				meaningful.append(Vector2i(cue,e));duration=maxi(duration,e)
+			continue
 		match enemy.behavior:
 			Enemy.Behavior.ROOK:
-				if not spawn.demonstration_module.is_empty():
-					if ambush!=null or strategy.get("rook_first",{}).has(spawn.id):return _bad("Demo has a fixed visible commitment")
-					var module:=spawn.demonstration_module
-					for i in Demo.count(module):
-						var fire:=spawn.attack_at_seconds+i*Demo.interval(module)
-						var f:=roundi((spawn.at_seconds+fire)*60.0)
-						var cue:=roundi((spawn.at_seconds+fire-Demo.WARNING)*60.0)
-						var muzzle:=route.position_at(fire)+Vector2(0,enemy.radius)
-						var envelope:=Demo.envelope(module,i,muzzle,960.0+strategy.get("tail_margin",0.0))
-						if envelope.is_empty():return _bad("Missing actual demo envelope")
-						var e:=f+ceili(envelope.seconds*60)+1
-						hazards.append({"id":StringName("%s:demo%d"%[spawn.id,i]),"kind":&"projectile","span":Vector2i(f,e),"band":envelope.band,"cue":cue,"independent":true,"closure":false})
-						meaningful.append(Vector2i(cue,e));duration=maxi(duration,e)
-					continue
 				var fire:=spawn.attack_at_seconds if ambush==null else ambush.first_attack
 				var first_override:float=strategy.get("rook_first",{}).get(spawn.id,-1.0)
 				var original_next:=fire+Threat.ROOK_INTERVAL
@@ -447,7 +447,10 @@ static func source_price_facts(wave:WaveDefinition,catalog:Catalog)->Dictionary:
 		var module:=actor.demonstration_module
 		var ray_time:=0.0
 		for i in Demo.count(module):
-			for shot in Demo.shots(module,i):ray_time+=Demo.SPEED/shot.velocity.y
+			for shot in Demo.shots(module,i):
+				ray_time+=Demo.SPEED/shot.velocity.y
+				if shot.has("split"):
+					for child in Demo.split_velocities(shot.velocity):ray_time+=Demo.SPEED/child.y
 		var premium:=ceili(float(Reference.QUARTERS[Enemy.Behavior.ROOK])*maxf(0.0,ray_time/2.0-1.0))
 		for row in facts.rows:
 			if row.id==actor.id:row.q+=premium
