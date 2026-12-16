@@ -1,0 +1,3 @@
+# T07 — extended Crossline ranks 16–30
+
+Fifteen explicit rows retain one alternating ray, never a centered shot or extra pierce. Actual ordinary and special pair angles, speeds, selective payload, and proportional paired cadence change cumulatively; true physical re-entry and trained follow-up are retained. The next-side/angle/offset/interval preview now calls the same actual extended row dispatcher, including Focus and Vector transforms. Native adjacent 60 Hz signatures change at every rung, actual controlled peak 23, max payload 3 reserved for the trained wide follow-up, real source target contact, rank-loss snapshot and unarmed/31 denial. Source import clean; prior full X07 regression still required for merge. Actual live pressure and caps remain unchanged until T09.

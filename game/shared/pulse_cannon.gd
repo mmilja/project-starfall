@@ -13,6 +13,7 @@ const ExtendedWarden := preload("res://shared/extended_warden_profile.gd")
 const ExpertFlare := preload("res://shared/expert_flare_profile.gd")
 const ExtendedFlare := preload("res://shared/extended_flare_profile.gd")
 const ExpertCrossline := preload("res://shared/expert_crossline_profile.gd")
+const ExtendedCrossline := preload("res://shared/extended_crossline_profile.gd")
 const Focus := preload("res://shared/focus_lens_profile.gd")
 const Vector := preload("res://shared/vector_lens_profile.gd")
 const PRIMARY_FIRE := &"primary_fire"
@@ -165,6 +166,7 @@ func feature_label(tier:int)->String:
 	if _expert_warden(tier):return ExpertWarden.LABELS[tier]
 	if _extended_flare(tier):return ExtendedFlare.LABELS[tier]
 	if _expert_flare(tier):return ExpertFlare.LABELS[tier]
+	if _extended_crossline(tier):return ExtendedCrossline.LABELS[tier]
 	if _expert_crossline(tier):return ExpertCrossline.LABELS[tier]
 	return DeepProfiles.feature_label(module_id,tier)
 
@@ -201,8 +203,16 @@ func _expert_flare(tier:int)->bool:
 	return expert_flare_enabled and module_id==ExpertFlare.MODULE and (ExpertFlare.supported(tier) or _extended_flare(tier))
 
 
+func _extended_crossline(tier:int)->bool:
+	return extended_rank_profiles and expert_crossline_enabled and module_id==ExpertCrossline.MODULE and ExtendedCrossline.supported(tier)
+
+
 func _expert_crossline(tier:int)->bool:
-	return expert_crossline_enabled and module_id==ExpertCrossline.MODULE and ExpertCrossline.supported(tier)
+	return expert_crossline_enabled and module_id==ExpertCrossline.MODULE and (ExpertCrossline.supported(tier) or _extended_crossline(tier))
+
+
+func _crossline_row(tier:int,index:int,side:int,reentry:bool,streak:int,followup:String)->Dictionary:
+	return ExtendedCrossline.row(tier,index,side,reentry,streak,followup) if _extended_crossline(tier) else ExpertCrossline.row(tier,index,side,reentry,streak,followup)
 
 
 func _uses_profile_stream() -> bool:
@@ -314,7 +324,7 @@ func _update_profile_fire(delta: float, muzzle: Transform2D, tier: int) -> void:
 			if ExpertFlare.wide_commitment(mini(tier,15),_profile_index,_profile_reentry_armed,_flare_streak):_flare_streak=0
 		elif expert_crossline:
 			_crossline_streak+=1
-			var row:=ExpertCrossline.row(tier,_profile_index,next_side,_profile_reentry_armed,_crossline_streak,_crossline_followup)
+			var row:=_crossline_row(tier,_profile_index,next_side,_profile_reentry_armed,_crossline_streak,_crossline_followup)
 			volley=[row.event]
 			crossline_interval=row.interval
 			_crossline_followup=row.followup
@@ -349,7 +359,7 @@ func expert_crossline_preview(tier:int)->Dictionary:
 	var same_rank:=_profile_tier==tier
 	var index:=_profile_index+1 if same_rank else 1
 	var reentry:=same_rank and (_profile_reentry_armed or (_profile_has_fired and _profile_idle+0.000001>=ExpertCrossline.REENTRY_SECONDS))
-	var row:=ExpertCrossline.row(tier,index,next_side,reentry,_crossline_streak+1 if same_rank else 1,_crossline_followup if same_rank else "")
+	var row:=_crossline_row(tier,index,next_side,reentry,_crossline_streak+1 if same_rank else 1,_crossline_followup if same_rank else "")
 	var event:Dictionary=row.event
 	var factor:=_width()
 	var offset:float=event.offset
