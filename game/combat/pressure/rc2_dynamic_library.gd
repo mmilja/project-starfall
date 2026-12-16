@@ -345,7 +345,7 @@ static func legality(wave:WaveDefinition,catalog:Catalog,strategy:Dictionary={})
 						if candidate.id==member_id:child=candidate;break
 					if child==null or child.at_seconds<=signal_at or not child.reward_id.is_empty() or catalog.enemies[child.enemy_id].behavior!=Enemy.Behavior.ROOK:return _bad("Invalid reserved call actor")
 			Enemy.Behavior.TARGET:
-				if not wave.groups.any(func(g):return g.coordinator==spawn.id or spawn.id in g.escorts) and not wave.curves.any(func(ev):return ev.physical_origin and ev.emitter==spawn.id) and spawn.id not in strategy.get("paid_passive",[]):return _bad("Passive unpriced free target")
+				if not wave.groups.any(func(g):return g.coordinator==spawn.id or spawn.id in g.escorts) and not wave.curves.any(func(ev):return ev.physical_origin and ev.emitter==spawn.id) and spawn.id not in strategy.get("paid_passive",[]) and spawn.demo_rail_panel_for.is_empty():return _bad("Passive unpriced free target")
 			Enemy.Behavior.RELAY:
 				group_count+=1
 				if spawn.protected_spawn_ids.size()!=1:return _bad("Missing priced group target")
@@ -456,6 +456,7 @@ static func source_price_facts(wave:WaveDefinition,catalog:Catalog)->Dictionary:
 		var premium:=ceili(float(Reference.QUARTERS[Enemy.Behavior.ROOK])*maxf(0.0,ray_time/2.0-1.0))
 		if module==Demo.THREADBEAM:premium+=ceili(5.0+4.0*Demo.BEAM_HALF_WIDTH/Field.CLASSIC.size.x+Demo.BEAM_DURATION)
 		if module==Demo.ANCHOR:premium+=ceili(5.0+2.0*152.0/Field.CLASSIC.size.x+2.1)
+		if module==Demo.RAIL:premium+=ceili(float(Reference.QUARTERS[Enemy.Behavior.ROOK])*.5)
 		if module==Demo.INTERCEPT:premium+=Reference.QUARTERS[Enemy.Behavior.RELAY]
 		if module==Demo.RACK:premium+=ceili(float(Reference.QUARTERS[Enemy.Behavior.ROOK])*.5)
 		if module==Demo.RELAY:premium+=ceili(float(Reference.QUARTERS[Enemy.Behavior.ROOK])*3.0/2.0+float(Reference.QUARTERS[Enemy.Behavior.RELAY])*Demo.POD_DELAY/Threat.ROOK_INTERVAL)

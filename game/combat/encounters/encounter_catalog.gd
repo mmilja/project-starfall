@@ -168,6 +168,17 @@ func _validate_wave(wave: Wave) -> void:
 			var curve_shield:=enemy.behavior==Enemy.Behavior.TARGET and spawn.reward_id.is_empty() and wave.curves.any(func(event):return event!=null and event.physical_origin and event.emitter==spawn.id)
 			var convoy_shield:=spawn.convoy_deployment and enemy.behavior==Enemy.Behavior.REINFORCEMENT_COURIER and spawn.reward_id.is_empty() and spawn.field_shield_seconds>0.0 and spawn.field_shield_seconds+0.35<spawn.attack_at_seconds
 			if spawn.convoy_deployment and not convoy_shield:errors.append("Invalid protected convoy source %s." % spawn.id)
+			var panel_shield:=false
+			if not spawn.demo_rail_panel_for.is_empty():
+				var parent:=spawns.get(spawn.demo_rail_panel_for) as Spawn
+				var path:=routes.get(spawn.route_id) as Route
+				var owner_path:=routes.get(parent.route_id) as Route if parent!=null else null
+				var owner_def:=enemies.get(parent.enemy_id) as Enemy if parent!=null else null
+				if parent!=null and parent.demonstration_module==Demo.RAIL and path!=null and owner_path!=null and owner_def!=null and enemy.behavior==Enemy.Behavior.TARGET and enemy.radius<=15.0 and spawn.reward_id.is_empty() and path.exits_on_completion and is_equal_approx(spawn.at_seconds,parent.at_seconds):
+					var expected:=Demo.final_commit(Demo.RAIL,parent.attack_at_seconds)+.1
+					var anchor:=owner_path.position_at(parent.attack_at_seconds)+Vector2(0,owner_def.radius+Demo.RAIL_PANEL_DISTANCE)
+					panel_shield=is_equal_approx(spawn.field_shield_seconds,expected) and path.position_at(expected).distance_to(anchor)<.01 and path.position_at(Demo.final_commit(Demo.RAIL,parent.attack_at_seconds)).distance_to(anchor)<.01
+				if not panel_shield:errors.append("Invalid paid rail demonstration panel.")
 			var demo_shield:=false
 			if not spawn.demonstration_module.is_empty():
 				var path:=routes.get(spawn.route_id) as Route
@@ -180,7 +191,7 @@ func _validate_wave(wave: Wave) -> void:
 					for tick in range(floori((spawn.attack_at_seconds-Demo.warning(spawn.demonstration_module))*60),ceili(finish*60)+1):
 						if path.position_at(tick/60.0).distance_to(held)>.01:demo_shield=false;break
 				if not demo_shield:errors.append("Invalid finite equipment demonstration source %s." % spawn.id)
-			if not is_finite(spawn.field_shield_seconds) or spawn.field_shield_seconds<0 or (spawn.field_shield_seconds>0 and not curve_shield and not convoy_shield and not demo_shield):
+			if not is_finite(spawn.field_shield_seconds) or spawn.field_shield_seconds<0 or (spawn.field_shield_seconds>0 and not curve_shield and not convoy_shield and not demo_shield and not panel_shield):
 				errors.append("Invalid temporary field shield for %s." % spawn.id)
 			if spawn.starting_damage < 0 or spawn.starting_damage >= enemy.health:
 				errors.append("Invalid starting damage for %s." % spawn.id)
@@ -200,6 +211,8 @@ func _validate_wave(wave: Wave) -> void:
 		errors.append("Wave '%s' references unknown clear condition '%s'." % [wave.id, wave.clear_id])
 		return
 	for spawn:Spawn in spawns.values():
+		if spawn.demonstration_module==Demo.RAIL and wave.spawns.filter(func(a):return a.demo_rail_panel_for==spawn.id).size()!=1:errors.append("Rail requires one actual small panel.")
+		if not spawn.demo_rail_panel_for.is_empty() and spawn.id in clear.required_carriers:errors.append("Rail panel may not replace a required carrier.")
 		if not spawn.demonstration_module.is_empty() and (spawn.id in clear.required_carriers or wave.groups.any(func(g):return g.coordinator==spawn.id or spawn.id in g.escorts) or wave.spawns.any(func(a):return spawn.id in a.reinforcement_ids or spawn.id in a.protected_spawn_ids)):
 			errors.append("Demo source cannot replace a required or linked actor.")
 		if spawn.convoy_deployment and (spawn.id in clear.required_carriers or spawn.reinforcement_ids.any(func(id):return id in clear.required_carriers)):

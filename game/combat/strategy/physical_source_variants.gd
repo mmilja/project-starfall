@@ -184,7 +184,22 @@ static func equipment_demo(source:CombatEncounter,wave_id:StringName,owner_id:St
 	route.points=points;route.travel_seconds=segment*(points.size()-1);route.exits_on_completion=true
 	if not _replace_route(enc,actor,route):return _bad("Duplicate demo route")
 	actor.demonstration_module=module;actor.field_shield_seconds=final+.1
+	var paid:Array[StringName]=[]
+	if module==Demo.RAIL:
+		var panel_id:=String(owner_id)+"_rail_panel"
+		var pos:=point+Vector2(0,original.enemies[base.enemy_id].radius+Demo.RAIL_PANEL_DISTANCE)
+		var panel_points:=PackedVector2Array([Vector2(pos.x,-55)])
+		for i in range(holds):panel_points.append(pos)
+		panel_points.append(Vector2(pos.x,-55))
+		var panel:=Dynamic._actor(enc,w,panel_id,&"escort","light",panel_points,route.travel_seconds,actor.at_seconds,0.0,false)
+		if panel==null:return _bad("Actual small rail panel source unavailable")
+		var panel_route:FlightRoute=enc.routes[-1];panel_route.travel_seconds=route.travel_seconds
+		var panel_def:EnemyDefinition=enc.enemies[-1]
+		if panel_def.radius>15.0:return _bad("Rail panel not a small hull")
+		panel.demo_rail_panel_for=owner_id
+		panel.field_shield_seconds=final+.1
+		paid.append(panel.id)
 	for safe in [648.0 if point.x<360 else 72.0,360.0]:
-		var candidate:=_finish(source,enc,w,available,{"kind":&"equipment_demo","owner":owner_id,"module":module,"commitments":Demo.count(module)},{"safe_x":safe})
+		var candidate:=_finish(source,enc,w,available,{"kind":&"equipment_demo","owner":owner_id,"module":module,"commitments":Demo.count(module)},{"safe_x":safe,"paid_passive":paid})
 		if candidate.ok:return candidate
 	return _bad("No paid legal actual demonstration")

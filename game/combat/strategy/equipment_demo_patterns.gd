@@ -6,6 +6,8 @@ extends RefCounted
 const SPREADER:=&"plasma_spreader"
 const CROSSLINE:=&"crossline_cannon"
 const FLARE:=&"flare_cannon"
+const RAIL:=&"rail_capacitor"
+const RAIL_PANEL_DISTANCE:=120.0
 const RACK:=&"warden_missile_rack"
 const INTERCEPT:=&"interceptor_pod"
 const RACK_SPEED:=680.0
@@ -45,10 +47,10 @@ const RADIUS:=5.0
 const WARNING:=0.6
 
 static func count(module:StringName)->int:
-	return 1 if module in [SPREADER,FLARE,WARDEN,THREADBEAM,ANCHOR,SWEEP,RELAY,RACK] else (2 if module in [CROSSLINE,DART,INTERCEPT] else 0)
+	return 1 if module in [SPREADER,FLARE,WARDEN,THREADBEAM,ANCHOR,SWEEP,RELAY,RACK,RAIL] else (2 if module in [CROSSLINE,DART,INTERCEPT] else 0)
 
 static func supports_role(module:StringName,role:int)->bool:
-	return (module==WARDEN and role==Enemy.Behavior.BASTION) or (module in [SPREADER,CROSSLINE,FLARE,THREADBEAM,ANCHOR,SWEEP,RELAY,DART,RACK,INTERCEPT] and role==Enemy.Behavior.ROOK)
+	return (module==WARDEN and role==Enemy.Behavior.BASTION) or (module in [SPREADER,CROSSLINE,FLARE,THREADBEAM,ANCHOR,SWEEP,RELAY,DART,RACK,INTERCEPT,RAIL] and role==Enemy.Behavior.ROOK)
 
 static func warning(module:StringName)->float:
 	return .95 if module in [WARDEN,THREADBEAM,ANCHOR,SWEEP,RACK] else WARNING
@@ -67,6 +69,8 @@ static func shots(module:StringName,index:int)->Array[Dictionary]:
 		result.append({"offset":Vector2(6.0*side,0),"velocity":Vector2.DOWN.rotated(deg_to_rad(-9.0*side))*SPEED})
 	elif module==FLARE:
 		result.append({"offset":Vector2.ZERO,"velocity":Vector2.DOWN*SPEED,"split":SPLIT_DISTANCE})
+	elif module==RAIL:
+		result.append({"offset":Vector2.ZERO,"velocity":Vector2.DOWN*POD_SPEED,"effect":&"rail"})
 	elif module==RACK:
 		result.append({"offset":Vector2.ZERO,"velocity":Vector2.DOWN*RACK_SPEED,"effect":&"rack"})
 	elif module==DART:
@@ -100,6 +104,7 @@ static func disc_length()->float:
 	return length
 
 static func final_commit(module:StringName,first:float)->float:
+	if module==RAIL:return first+RAIL_PANEL_DISTANCE/POD_SPEED+1.0/60.0
 	if module==RELAY:return first+POD_DELAY+1.0/60.0
 	if module==ANCHOR:return first+float(AnchorProfile.STOCK_ROW[2])
 	if module==SWEEP:return first+disc_length()/DISC_SPEED+1.0/60.0
