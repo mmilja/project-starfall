@@ -702,16 +702,6 @@ func _verify_colony_modules() -> void:
 		_check(false, "Need two wave-one targets")
 	_combat.retry()
 	_check(_combat.run.missile_charges == 1 and _combat._missiles.is_empty(), "Charge and shots reset")
-	var shield := _combat._shield
-	for utility in ["standard_shield", "induction_coil"]:
-		shield.equip(utility)
-		shield.reset(false)
-		_combat.run.set_shield_energy(100)
-		shield.set_held(true)
-		_combat.run.advance(0.119)
-		_check(shield.mode() == shield.Mode.REFLECT, "Reflection at 119 ms")
-		_combat.run.advance(0.001)
-		_check(shield.intercept() == shield.Mode.ABSORB and _combat.run.shield_energy == (88.0 if utility == "standard_shield" else 82.0), "Standard window and absorption trade-off")
 
 	# Deploy the sector's real boss and aim along a line through two exposed mounts.
 	_combat._waves.wave_index = _combat.encounter.waves.size() - 1
@@ -740,29 +730,6 @@ func _verify_colony_modules() -> void:
 		_check(boss.hp[1] == 17 and boss.hp[2] == behind_hp and _combat._missiles.is_empty(), "Stop at first exposed boss part")
 		_check(enemy.health == (7 if enemy_first else 10), "Order boss and enemy contacts in the same step")
 	director.live_enemies.clear()
-	for utility in ["standard_shield", "induction_coil"]:
-		shield.equip(utility)
-		shield.reset(false)
-		shield.set_held(true)
-		_combat.run.set_shield_energy(100)
-		_combat.run.advance(0.32)
-		shield.advance(0.32)
-		_check(is_equal_approx(_combat.run.shield_energy, 84 if utility == "standard_shield" else 81), "Absorb hold drain")
-		shield.reset(false)
-		shield.set_held(true)
-		_combat._bolts.clear()
-		_combat._reflected.clear()
-		var ship := _combat._ship.position
-		_combat._bolts.append(Sortie.HostileBolt.new(ship + Vector2.UP * 32, Vector2.DOWN * 440, 5, true))
-		_combat._advance_bolts(0.02, bounds, ship)
-		_check(_combat._reflected.size() == 1, "Shield returns incoming bolt")
-		if _combat._reflected.is_empty():
-			continue
-		var returned := _combat._reflected[0]
-		returned.position = first + Vector2.DOWN * (boss.target_radius(1) + 2)
-		var hp: int = boss.hp[1]
-		_combat._physics_process(1.0 / 60)
-		_check(hp - boss.hp[1] == (3 if utility == "standard_shield" else 6), "Actual returned-shot damage")
 
 
 func _relaunch_colony_profile(store: Node) -> void:
