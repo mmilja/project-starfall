@@ -30,8 +30,9 @@ STRATEGY = (
 UI = ("c12_classic_field_smoke.gd", "c13_core_hud_smoke.gd", "c14_core_practice_smoke.gd")
 PRESENTATION = ("r10_enemy_presentation_smoke.gd", "r11_sector_backdrops_smoke.gd", "r48a_threat_source_smoke.gd")
 SAVE = ("c16_core_outcome_smoke.gd", "c17_core_compatibility_smoke.gd", "c18_campaign_handoff_smoke.gd")
-# These are source/authority boundaries that always require a separate
-# full checkpoint; fast checks still run as usual.
+# Native-sensitive changes require early full. Locally verified route
+# wiring may use the owner-approved five-PR native checkpoint. Save
+# checks still run whenever any authority file changes.
 RISK = (
     ".github/workflows/", "tools/ci_fast_checks.py", "tools/package_windows.py",
     "tools/check_core_candidate.py", "game/project.godot", "game/export_presets.cfg",
@@ -115,13 +116,61 @@ def additive_registry_only(before: str, after: str) -> bool:
     return insertions > 0
 
 
-def plan(paths: list[str], steps, exists=lambda p: Path(p).exists(), additive_full=False):
+ROUTE_SESSION = "game/profile/normal_campaign_session.gd"
+ROUTE_OUTCOME = "game/profile/core_outcome.gd"
+
+
+def _functions(source: str):
+    matches = list(re.finditer(r"(?m)^(?:static )?func ([A-Za-z0-9_]+)\(", source))
+    if not matches or len({m.group(1) for m in matches}) != len(matches):
+        return None
+    bodies = {m.group(1): source[m.start():(matches[i+1].start() if i+1<len(matches) else len(source))].rstrip()
+              for i,m in enumerate(matches)}
+    return source[:matches[0].start()].rstrip(), bodies
+
+
+def route_authority_only(path: str, before: str, after: str) -> bool:
+    """Narrow route-only exception; cannot bypass new schema, migration or serialization changes."""
+    if path == ROUTE_OUTCOME:
+        boundary = "\tvar gear: Dictionary = context.gear.duplicate()"
+        capture = "static func capture("
+        if any(s.count(boundary) != 1 or s.count(capture) != 1 for s in (before,after)):
+            return False
+        # All serialized payload construction, validators and persistence
+        # helpers must remain byte-identical; only capture preconditions.
+        return (before.split(capture)[0] == after.split(capture)[0]
+                and before.split(boundary)[1] == after.split(boundary)[1])
+    if path != ROUTE_SESSION:
+        return False
+    old, new = _functions(before), _functions(after)
+    if old is None or new is None or old[0] != new[0]:
+        return False
+    left,right=old[1],new[1]
+    changed={key for key in left.keys()|right.keys() if left.get(key)!=right.get(key)}
+    # The current route-specific authority methods and capture preconditions.
+    # Any change to record_evidence, save, migration, schema version, fields,
+    # recovery or other unrelated behavior remains conservatively early full.
+    allowed={"authorizes_strategy","authorizes_return","authorizes_demo",
+             "authorizes_terminal_demo","authorizes_terminal_demo_bank","capture_terminal"}
+    if not changed or not changed <= allowed or not changed <= right.keys():
+        return False
+    # Capture may change the authority call, not the existing serialized
+    # strategy/rank evidence shape or save receipt assignment.
+    if "capture_terminal" in changed:
+        a,b=left.get("capture_terminal",""),right["capture_terminal"]
+        for anchor in ("_strategy_evidence=", "_rank_evidence=", "_terminal_snapshot="):
+            if [x.strip() for x in a.splitlines() if anchor in x] != [x.strip() for x in b.splitlines() if anchor in x]:
+                return False
+    return True
+
+
+def plan(paths: list[str], steps, exists=lambda p: Path(p).exists(), additive_full=False, route_only=frozenset()):
     changed = set(paths)
     relevant = any(p.startswith(("game/", "tools/", ".github/workflows/")) for p in changed)
     if not relevant:
         return [], False, False
     wanted = set(BASE)
-    full_required = any(p.startswith(RISK) and not (p == FULL.as_posix() and additive_full) for p in changed)
+    full_required = any(p.startswith(RISK) and p not in route_only and not (p == FULL.as_posix() and additive_full) for p in changed)
     if any(p.startswith(("game/combat/strategy/", "game/combat/pressure/")) or p in (
             "game/combat/wave_director.gd", "game/combat/enemy_threats.gd",
             "game/combat/weapon_range.gd", "game/combat/sortie.gd") for p in changed):
@@ -133,7 +182,7 @@ def plan(paths: list[str], steps, exists=lambda p: Path(p).exists(), additive_fu
         wanted.update(PRESENTATION)
     if "game/combat/intent_presentation.gd" in changed:
         wanted.add("r48a_threat_source_smoke.gd")
-    if full_required:
+    if full_required or any(p.startswith("game/profile/") for p in changed):
         wanted.update(SAVE)
     registered = set().union(*(names for _, names, _, _ in steps))
     if wanted.intersection(STRATEGY):
@@ -241,6 +290,17 @@ def self_test(steps):
         pass
     else:
         raise AssertionError("unregistered new smoke did not fail closed")
+    # Route-only eligibility is deliberately narrow; SAVE tests still run.
+    a="extends RefCounted\nconst VERSION:=1\nfunc authorizes_demo():\n\treturn false\nfunc record_evidence():\n\treturn {}\n"
+    assert route_authority_only(ROUTE_SESSION,a,a.replace("return false","return true"))
+    assert not route_authority_only(ROUTE_SESSION,a,a.replace("VERSION:=1","VERSION:=2"))
+    assert not route_authority_only(ROUTE_SESSION,a,a.replace("return {}","return {1:2}"))
+    route_plan,_,full=plan([ROUTE_SESSION],steps,route_only={ROUTE_SESSION})
+    assert not full and any("C16" in title for title,_ in route_plan)
+    assert plan([ROUTE_SESSION],steps)[2]
+    o="extends RefCounted\nstatic func capture(terminal):\n\tif false:return {}\n\tvar gear: Dictionary = context.gear.duplicate()\n\treturn gear\n"
+    assert route_authority_only(ROUTE_OUTCOME,o,o.replace("if false","if true"))
+    assert not route_authority_only(ROUTE_OUTCOME,o,o.replace("return gear","return {}"))
     # Only pure added native test steps avoid escalation. A gate edit,
     # removed assertion, partial block, or aggregate edit still requires full.
     before = ("jobs:\n  windows-package:\n    steps:\n"
@@ -294,8 +354,16 @@ def main():
                                   capture_output=True,text=True,encoding="utf-8")
         if previous.returncode == 0:
             additive_full = additive_registry_only(previous.stdout,FULL.read_text(encoding="utf-8"))
-    selected, engine, full = plan(paths, steps, additive_full=additive_full)
+    route_only=set()
+    for path in (ROUTE_SESSION,ROUTE_OUTCOME):
+        if path not in paths or not Path(path).exists():
+            continue
+        old = subprocess.run(["git","show",f"{args.base}:{path}"],capture_output=True,text=True,encoding="utf-8")
+        if old.returncode == 0 and route_authority_only(path,old.stdout,Path(path).read_text(encoding="utf-8")):
+            route_only.add(path)
+    selected, engine, full = plan(paths, steps, additive_full=additive_full,route_only=route_only)
     print("Changed paths:", ", ".join(paths))
+    print("Route-only authority (native batch eligible):", ", ".join(sorted(route_only)))
     print("Selected checks:", ", ".join(title for title, _ in selected))
     print(f"Fast scope: requires_godot={str(engine).lower()} full_required={str(full).lower()}")
     if args.plan:
