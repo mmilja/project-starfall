@@ -81,7 +81,7 @@ func damage_part(target:int,damage:int)->void:
 func _emit_node(part:int)->void:
 	var at:=target_center(part)+Vector2(0,20)
 	_committed.append(part)
-	for offset in [-13.0,13.0]:bolt_launched.emit(at+Vector2(offset,0),Vector2.DOWN)
+	for offset in [-13.0,13.0]:emit_sourced_bolt(at+Vector2(offset,0),Vector2.DOWN, StringName("pod_%d" % part))
 
 
 func advance_pattern(delta:float)->void:
@@ -99,7 +99,7 @@ func advance_pattern(delta:float)->void:
 		Phase.RELAY:
 			if elapsed+0.000001>=RELAY_LEAD:
 				if hp[2-side]>0:_emit_node(2-side);relay_volleys+=1
-				elif _committed.is_empty():hull_volleys+=1;bolt_launched.emit(Vector2(360,386),Vector2.DOWN)
+				elif _committed.is_empty():hull_volleys+=1;emit_sourced_bolt(Vector2(360,386),Vector2.DOWN, &"hull")
 				phase=Phase.TRANSIT;elapsed=0.0;_old[0]=target_center(0)
 		Phase.TRANSIT:
 			if elapsed+0.000001>=TRANSIT:phase=Phase.OPEN;elapsed=0.0;openings+=1

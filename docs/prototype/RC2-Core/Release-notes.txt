@@ -10,6 +10,13 @@ validated old-profile migration. The old playable routes and active-shield
 rules have been retired; their genuine known equipment recoveries move to
 Core sectors. Compatible appearance rewards remain available.
 
+RC2 presentation polish: concise and consistent menu actions, more focused
+combat readouts, six scenic sector backgrounds, original art for all twelve
+Normal/Expert flagships and their physical mounts, and visible installed
+hazard fixtures. Temporary powerups appear at actual accepted enemy
+defeats and require collection; no timed, clear or exit-spawn substitutes.
+The next strategic enemy class/director changes are RC3, not part of RC2.
+
 Normal/Normal Bullet Hell support tiers 1–20; Expert/Expert Bullet Hell
 support tiers 1–30, ordinary upper reach around 10/15 respectively. Weapon
 evolution remains an unimplemented future design only. Exact source identity
