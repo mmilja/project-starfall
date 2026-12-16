@@ -193,6 +193,17 @@ func _validate_wave(wave: Wave) -> void:
 				if not demo_shield:errors.append("Invalid finite equipment demonstration source %s." % spawn.id)
 			if not is_finite(spawn.field_shield_seconds) or spawn.field_shield_seconds<0 or (spawn.field_shield_seconds>0 and not curve_shield and not convoy_shield and not demo_shield and not panel_shield):
 				errors.append("Invalid temporary field shield for %s." % spawn.id)
+			if spawn.expert_defense_cycles!=0:
+				var path:=routes.get(spawn.route_id) as Route
+				var clear:=clears.get(wave.clear_id) as WaveClear
+				var valid_defense:=clear!=null and spawn.id not in clear.required_carriers and not wave.groups.any(func(g):return g.coordinator==spawn.id or spawn.id in g.escorts) and spawn.expert_defense_cycles in [2,3] and enemy.behavior==Enemy.Behavior.BASTION and path!=null and path.exits_on_completion and spawn.reward_id.is_empty() and spawn.demonstration_module.is_empty() and spawn.field_shield_seconds==0 and not spawn.jammed_intent and spawn.jammer_source_id.is_empty() and not marked.has(spawn.id) and spawn.attack_at_seconds>=.95 and spawn.core_open_seconds>=.8 and spawn.attack_interval_seconds>=spawn.core_open_seconds+.5
+				if valid_defense:
+					var last:=spawn.attack_at_seconds+(spawn.expert_defense_cycles-1)*spawn.attack_interval_seconds
+					valid_defense=last+spawn.core_open_seconds+.35<path.travel_seconds
+					for i in spawn.expert_defense_cycles:
+						var fire:=spawn.attack_at_seconds+i*spawn.attack_interval_seconds
+						if not _field.has_point(path.position_at(fire-.95)) or not _field.has_point(path.position_at(fire)+Vector2(0,enemy.radius)):valid_defense=false
+				if not valid_defense:errors.append("Invalid finite Expert armored schedule %s."%spawn.id)
 			if spawn.starting_damage < 0 or spawn.starting_damage >= enemy.health:
 				errors.append("Invalid starting damage for %s." % spawn.id)
 			_validate_behavior(spawn, enemy.behavior, spawns)

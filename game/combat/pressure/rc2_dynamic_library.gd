@@ -319,7 +319,7 @@ static func legality(wave:WaveDefinition,catalog:Catalog,strategy:Dictionary={})
 				if spawn.id not in strategy.get("volatile_roles",[]):return _bad("No verified role envelope")
 				var fire:=spawn.attack_at_seconds
 				var count:=0
-				while fire<route.travel_seconds-0.000001:
+				while fire<route.travel_seconds-0.000001 and (spawn.expert_defense_cycles==0 or count<spawn.expert_defense_cycles):
 					var f:=roundi((spawn.at_seconds+fire)*60.0)
 					var cue:=roundi((spawn.at_seconds+fire-Threat.BASTION_WARNING)*60.0)
 					var muzzle:=route.position_at(fire)+Vector2(0,enemy.radius)
@@ -437,10 +437,12 @@ static func source_price_facts(wave:WaveDefinition,catalog:Catalog)->Dictionary:
 	# Time-limited self-shield premium derived from the existing protective
 	# Relay role weight, proportional to its actual finite shield fraction.
 	for actor in wave.spawns:
-		if actor.field_shield_seconds<=0:continue
+		var shield_time:float=actor.field_shield_seconds
+		if actor.expert_defense_cycles>0:shield_time=actor.attack_at_seconds+(actor.expert_defense_cycles-1)*(actor.attack_interval_seconds-actor.core_open_seconds)
+		if shield_time<=0:continue
 		var route:FlightRoute=catalog.routes[actor.route_id]
 		for row in facts.rows:
-			if row.id==actor.id:row.q+=ceili(float(Reference.QUARTERS[Enemy.Behavior.RELAY])*actor.field_shield_seconds/route.travel_seconds)
+			if row.id==actor.id:row.q+=ceili(float(Reference.QUARTERS[Enemy.Behavior.RELAY])*shield_time/route.travel_seconds)
 	# One channel per owner, not per ray. Charge additional ray-time
 	# relative to the stock Rook pair at its existing speed. Never discount
 	# a distinct angled signature or its actual protected occupancy.

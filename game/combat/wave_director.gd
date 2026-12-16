@@ -56,6 +56,7 @@ class LiveEnemy:
 	var return_source_serial:=-1
 	var convoy_source_serial:=-1
 	var demonstration_index:=0
+	var expert_defense_commits:=0
 	var rail_panel_opened:=false
 	var field_shield_hit_at:=-INF
 	var commander_tell := false
@@ -1030,6 +1031,7 @@ func remove_defused_mine(mine: Mine) -> void:
 
 
 func field_shield_active(enemy:LiveEnemy)->bool:
+	if enemy.spawn.expert_defense_cycles>0:return not core_is_open(enemy)
 	return not enemy.rail_panel_opened and enemy.spawn.field_shield_seconds>0.0 and _time<enemy.started_at+enemy.spawn.field_shield_seconds
 
 func can_damage(enemy: LiveEnemy) -> bool:
@@ -1152,6 +1154,7 @@ func protecting_relay(enemy: LiveEnemy) -> LiveEnemy:
 
 
 func core_is_open(enemy: LiveEnemy) -> bool:
+	if enemy.spawn.expert_defense_cycles>0 and enemy.expert_defense_commits>=enemy.spawn.expert_defense_cycles:return true
 	return not _due(enemy.core_open_until)
 
 

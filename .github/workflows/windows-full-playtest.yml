@@ -347,6 +347,16 @@ jobs:
           $log | Write-Output
           if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^S09c11 actual equipment catalog modules=22 recovery_sources=19 weapon_signatures=12 utility_paths=15 failures=0$')) { throw "S09c11 actual equipment catalog checks failed" }
 
+      - name: Verify S09e1 actual Expert armored
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 's09e1-expert-defense'
+          $pilot = (Resolve-Path tools/s09e1_expert_defense_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^S09e1 actual Expert armored cases=8 failures=0$')) { throw "S09e1 actual Expert armored checks failed" }
+
       - name: Verify R48b source-derived physical world fixtures
         shell: pwsh
         run: |
