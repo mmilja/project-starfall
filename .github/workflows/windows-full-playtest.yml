@@ -277,6 +277,26 @@ jobs:
           $log | Write-Output
           if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^S09c6 actual dart recovery cases=3 failures=0$')) { throw "S09c6 actual Dart recovery checks failed" }
 
+      - name: Verify S09c7 actual rack and interceptor signatures
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 's09c7-rack-intercept'
+          $pilot = (Resolve-Path tools/s09c7_equipment_rack_intercept_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot res://rc/private_core_entry.tscn 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^S09c7 actual rack and interceptor cases=8 failures=0$')) { throw "S09c7 actual rack and interceptor checks failed" }
+
+      - name: Verify S09c7 actual migrated Hive interceptor recovery
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 's09c7-interceptor-receipt'
+          $pilot = (Resolve-Path tools/s09c7_interceptor_receipt_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot res://rc/private_core_entry.tscn 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^S09c7 actual interceptor recovery cases=3 failures=0$')) { throw "S09c7 actual interceptor recovery checks failed" }
+
       - name: Verify R48b source-derived physical world fixtures
         shell: pwsh
         run: |

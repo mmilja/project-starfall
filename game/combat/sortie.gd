@@ -624,6 +624,8 @@ var _demo_secondaries:Array[DemoSecondary]=[]
 var _demo_pods:Array[Dictionary]=[]
 var _demo_mark_until:=-1.0
 var _demo_mark_serial:=-1
+var _demo_intercept_until:=-1.0
+var _demo_intercept_origin:=Vector2.ZERO
 var _previous_ship_position: Vector2
 var _next_burst_at := FIRST_BURST_TIME
 var _heavy_launched := false
@@ -953,7 +955,7 @@ func _restart_attempt(reproduced: Dictionary) -> void:
 	_bolts.clear()
 	_demo_beams.clear()
 	_demo_secondaries.clear()
-	_demo_pods.clear();_demo_mark_until=-1.0;_demo_mark_serial=-1
+	_demo_pods.clear();_demo_mark_until=-1.0;_demo_mark_serial=-1;_demo_intercept_until=-1.0
 	_next_bolt_serial = 0
 	_reset_beam()
 	_intercept_requested = false
@@ -2229,11 +2231,27 @@ signal equipment_demonstration_secondary_started(value:DemoSecondary)
 signal equipment_demonstration_secondary_witnessed(value:DemoSecondary)
 signal equipment_demonstration_pod_started(pod:Dictionary)
 signal equipment_demonstration_pod_fired(pod:Dictionary,bolts:Array)
+signal equipment_demonstration_intercepted(source:ThreatSource,index:int,removed:Array)
 
 func _launch_demonstration(at:Vector2,module:StringName,index:int)->void:
 	var source:=_threats.emitting_source
 	if not run.is_alive() or source==null or source.kind!=ThreatSource.Kind.ENEMY_MUZZLE or not source.launch_anchor.is_equal_approx(at):return
 	if _waves==null or not _waves.live_enemies.any(func(actor):return actor.serial==source.instance_serial and actor.spawn.id==source.authored_id and actor.spawn.demonstration_module==module and actor.demonstration_index==index and absf(actor.next_attack_at-source.committed_at)<=1.0/60.0+RunState.TIME_EPSILON and absf(run.elapsed_time-source.committed_at)<=RunState.TIME_EPSILON and actor.visibility>=1.0 and actor.position.is_equal_approx(at-Vector2(0,actor.radius))):return
+	if module==EquipmentDemo.INTERCEPT:
+		var before:Array=_cannon.pulses.duplicate()
+		var removed:Array=[]
+		for i in EquipmentDemo.INTERCEPT_LIMIT:
+			var nearest:ProjectileStream.Shot
+			var best:=INF
+			for shot in _cannon.pulses:
+				var distance:=shot.position.distance_squared_to(at)
+				if distance<best and EquipmentDemo.in_intercept(at,shot.position):nearest=shot;best=distance
+			if nearest==null:break
+			_cannon.pulses.erase(nearest);removed.append(nearest)
+		_demo_intercept_origin=at;_demo_intercept_until=run.elapsed_time+.18
+		_waves.observe_equipment_intercept(source,index,before,removed,_cannon.pulses)
+		equipment_demonstration_intercepted.emit(source,index,removed)
+		return
 	if module==EquipmentDemo.RELAY:
 		var pod:={"source":source,"position":at+Vector2.DOWN*EquipmentDemo.POD_ANCHOR,"due":source.committed_at+EquipmentDemo.POD_DELAY,"serial":_next_bolt_serial}
 		pod.make_read_only();_next_bolt_serial+=1;_demo_pods.append(pod)
@@ -2343,6 +2361,7 @@ func _advance_bolts(delta: float, bounds: Rect2, ship_position: Vector2, sector_
 		if travel == 0.0 or (bolt.curve != null and bolt.linked_at >= 0.0 and travel <= RunState.TIME_EPSILON):
 			continue
 		var start_fraction := 1.0 - travel / delta if bolt.linked_at >= 0.0 else 0.0
+		if bolt.demonstration_effect==&"rack":bolt.velocity=EquipmentDemo.rack_velocity(bolt.position,bolt.velocity,ship_position,bolt.age,travel)
 		var split_now:=false
 		if bolt.demonstration_split_remaining>=0.0:
 			var remaining_time:=bolt.demonstration_split_remaining/bolt.velocity.length()
@@ -2852,6 +2871,9 @@ func _draw() -> void:
 		draw_line(missile.position - missile.direction * 16.0, missile.position, MISSILE_COLOR, 4.0, true)
 	for disc in _discs:
 		draw_arc(disc.position, 7.0, 0.0, TAU, 16, Color.GOLD, 3.0)
+	if run.elapsed_time<_demo_intercept_until:
+		var ink:=Color.WHITE if visual.get("High contrast",false) else Color("f5a66c")
+		draw_arc(_demo_intercept_origin,EquipmentDemo.INTERCEPT_RANGE,PI/4,3*PI/4,32,ink,3.0,true)
 	for pod in _demo_pods:
 		var ink:=Color.WHITE if visual.get("High contrast",false) else Color("f5a66c")
 		draw_arc(pod.position,11.0,0.0,TAU,24,ink,3.0,true)

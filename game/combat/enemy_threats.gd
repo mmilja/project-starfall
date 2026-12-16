@@ -138,6 +138,12 @@ func draw(canvas: Node2D, enemies: Array[WaveDirector.LiveEnemy], time: float, f
 		if not enemy.spawn.demonstration_module.is_empty():
 			if until_attack<=Demo.warning(enemy.spawn.demonstration_module) and enemy.position.y>=0.0:
 				var muzzle:=enemy.position+Vector2(0,enemy.radius)
+				if enemy.spawn.demonstration_module==Demo.RACK and enemy.demonstration_index==0:
+					for angle in [-Demo.RACK_HALF_ANGLE,Demo.RACK_HALF_ANGLE]:
+						var ray:=Vector2.DOWN.rotated(angle)
+						canvas.draw_line(muzzle,muzzle+ray*((field_bottom-muzzle.y)/ray.y),Color(rook,.45),2.0+extra,true)
+				if enemy.spawn.demonstration_module==Demo.INTERCEPT and enemy.demonstration_index<Demo.count(Demo.INTERCEPT):
+					canvas.draw_arc(muzzle,Demo.INTERCEPT_RANGE,PI/4,3*PI/4,32,Color(rook,.5),2.0+extra,true)
 				if enemy.spawn.demonstration_module==Demo.RELAY and enemy.demonstration_index==0:
 					var pod:=muzzle+Vector2.DOWN*Demo.POD_ANCHOR
 					canvas.draw_line(muzzle,pod,Color(rook,.55),2.0+extra,true)

@@ -6,6 +6,15 @@ extends RefCounted
 const SPREADER:=&"plasma_spreader"
 const CROSSLINE:=&"crossline_cannon"
 const FLARE:=&"flare_cannon"
+const RACK:=&"warden_missile_rack"
+const INTERCEPT:=&"interceptor_pod"
+const RACK_SPEED:=680.0
+const RACK_HALF_ANGLE:=PI/10.0
+const RACK_DELAY:=.16
+const RACK_TURN:=TAU
+const INTERCEPT_RANGE:=160.0
+const INTERCEPT_HALF_ANGLE:=PI/4.0
+const INTERCEPT_LIMIT:=4
 const RELAY:=&"relay_pod"
 const DART:=&"signal_dart"
 const POD_ANCHOR:=44.0
@@ -36,13 +45,13 @@ const RADIUS:=5.0
 const WARNING:=0.6
 
 static func count(module:StringName)->int:
-	return 1 if module in [SPREADER,FLARE,WARDEN,THREADBEAM,ANCHOR,SWEEP,RELAY] else (2 if module in [CROSSLINE,DART] else 0)
+	return 1 if module in [SPREADER,FLARE,WARDEN,THREADBEAM,ANCHOR,SWEEP,RELAY,RACK] else (2 if module in [CROSSLINE,DART,INTERCEPT] else 0)
 
 static func supports_role(module:StringName,role:int)->bool:
-	return (module==WARDEN and role==Enemy.Behavior.BASTION) or (module in [SPREADER,CROSSLINE,FLARE,THREADBEAM,ANCHOR,SWEEP,RELAY,DART] and role==Enemy.Behavior.ROOK)
+	return (module==WARDEN and role==Enemy.Behavior.BASTION) or (module in [SPREADER,CROSSLINE,FLARE,THREADBEAM,ANCHOR,SWEEP,RELAY,DART,RACK,INTERCEPT] and role==Enemy.Behavior.ROOK)
 
 static func warning(module:StringName)->float:
-	return .95 if module in [WARDEN,THREADBEAM,ANCHOR,SWEEP] else WARNING
+	return .95 if module in [WARDEN,THREADBEAM,ANCHOR,SWEEP,RACK] else WARNING
 
 static func interval(module:StringName)->float:
 	return 1.5 if module==DART else (4.8 if module in [SPREADER,WARDEN] else 2.4)
@@ -58,11 +67,23 @@ static func shots(module:StringName,index:int)->Array[Dictionary]:
 		result.append({"offset":Vector2(6.0*side,0),"velocity":Vector2.DOWN.rotated(deg_to_rad(-9.0*side))*SPEED})
 	elif module==FLARE:
 		result.append({"offset":Vector2.ZERO,"velocity":Vector2.DOWN*SPEED,"split":SPLIT_DISTANCE})
+	elif module==RACK:
+		result.append({"offset":Vector2.ZERO,"velocity":Vector2.DOWN*RACK_SPEED,"effect":&"rack"})
 	elif module==DART:
 		result.append({"offset":Vector2.ZERO,"velocity":Vector2.DOWN*(POD_SPEED if index==0 else SPEED),"effect":&"mark" if index==0 else &"followup","radius":RADIUS if index==0 else DART_FOLLOWUP_RADIUS})
 	elif module==WARDEN:
 		result.append({"offset":Vector2.ZERO,"velocity":Vector2.DOWN*HEAVY_SPEED,"radius":HEAVY_RADIUS,"shieldable":false})
 	return result
+
+static func rack_velocity(position:Vector2,velocity:Vector2,target:Vector2,age:float,delta:float)->Vector2:
+	if age<RACK_DELAY or target.y<=position.y:return velocity
+	var desired:=clampf(Vector2.DOWN.angle_to(position.direction_to(target)),-RACK_HALF_ANGLE,RACK_HALF_ANGLE)
+	var current:=Vector2.DOWN.angle_to(velocity.normalized())
+	return Vector2.DOWN.rotated(move_toward(current,desired,RACK_TURN*delta))*RACK_SPEED
+
+static func in_intercept(origin:Vector2,point:Vector2)->bool:
+	var offset:=point-origin
+	return offset.length_squared()<=INTERCEPT_RANGE*INTERCEPT_RANGE and absf(Vector2.DOWN.angle_to(offset))<=INTERCEPT_HALF_ANGLE+.000001
 
 static func pod_rays()->Array[Vector2]:
 	return [Vector2.DOWN.rotated(-POD_SPREAD)*POD_SPEED,Vector2.DOWN*POD_SPEED,Vector2.DOWN.rotated(POD_SPREAD)*POD_SPEED]
@@ -87,6 +108,11 @@ static func final_commit(module:StringName,first:float)->float:
 # All rays occupy one same-source danger channel; reserve a conservative
 # band over the whole flight, not merely the muzzle or the ship line.
 static func envelope(module:StringName,index:int,muzzle:Vector2,bottom:float)->Dictionary:
+	if module==RACK:
+		var height:=bottom-muzzle.y
+		if height<=0:return {}
+		var width:=tan(RACK_HALF_ANGLE)*height+RADIUS
+		return {"band":Vector2(muzzle.x-width,muzzle.x+width),"seconds":height/(RACK_SPEED*cos(RACK_HALF_ANGLE))+1.0/60.0}
 	if module==RELAY:
 		var pod:=muzzle+Vector2.DOWN*POD_ANCHOR
 		if pod.y<0 or pod.y>=bottom:return {}

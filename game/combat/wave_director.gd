@@ -634,6 +634,9 @@ func observe_equipment_secondary_start(value,live:Array)->bool:
 func observe_equipment_secondary_witness(value,live:Array)->bool:
 	return _equipment_demo_gate!=null and _equipment_demo_gate.observe_secondary_witness(self,value,live)
 
+func observe_equipment_intercept(source,index:int,before:Array,removed:Array,remaining:Array)->bool:
+	return _equipment_demo_gate!=null and _equipment_demo_gate.observe_intercept(self,source,index,before,removed,remaining)
+
 func equipment_demo_events()->Array[Dictionary]:
 	var out:Array[Dictionary]=[]
 	if _equipment_demo_gate!=null:out.assign(_equipment_demo_gate.events)
