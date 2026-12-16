@@ -47,6 +47,7 @@ var _rc3_strategy_candidate:=false
 var _strategy_evidence:Dictionary={}
 var _lab_rank := 0
 var _diagnostic_seed := {}
+var _lab_strategy_domain:StringName=&""
 var _recovery_comparison := false
 var _colony_options := {}
 var _carried_fit := {}
@@ -287,10 +288,12 @@ func begin_attempt(store: Node, route: String, scene: Node) -> Dictionary:
 	if not active_for(store, route) or not is_instance_valid(scene) or scene.get_instance_id() != _issued_scene or _entry.is_empty():
 		return {}
 	var previous_root: String = _attempt.get("receipt", "")
-	var seed := _allocator.allocate(Seed.NORMAL) if _diagnostic_seed.is_empty() else _diagnostic_seed
+	var domain:StringName=_lab_strategy_domain if _origin.get("kind")=="lab" and preload("res://rc/private_scope.gd").lab_store(store) and _lab_strategy_domain in [Seed.NORMAL,Seed.BULLET_CAMPAIGN] else Seed.NORMAL
+	var seed := _allocator.allocate(domain) if _diagnostic_seed.is_empty() else _diagnostic_seed
+	if domain!=Seed.NORMAL and seed.get("director")!=domain:seed=Seed.derive(seed.root,domain)
 	_diagnostic_seed = {}
 	while seed.root == previous_root:
-		seed = _allocator.allocate(Seed.NORMAL)
+		seed = _allocator.allocate(domain)
 	_attempt = {"origin": _origin, "route": route, "entry": _entry, "seed": seed,
 		"receipt": seed.root, "revision": store.core_revision()}
 	_attempt.make_read_only()

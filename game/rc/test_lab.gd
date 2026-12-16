@@ -1,5 +1,6 @@
 extends RefCounted
 ## Non-banking authority. Does not fabricate or consume a Normal witness.
+const Seed := preload("res://combat/core_attempt_seed.gd")
 const Scope := preload("res://rc/private_scope.gd")
 const Store := preload("res://profile/local_profile.gd")
 const Normal := preload("res://profile/normal_campaign_session.gd")
@@ -79,4 +80,8 @@ static func mount_current(store:Node,mode:String,route:String,rank:int,draft:Dic
 	scene._rc2_integrated_recovery=not boss_only
 	scene._rc2_boss_practice=boss_only and not expert
 	scene._private_lab_mode_label=mode
+	if not boss_only and bool(store.get_meta("starfall_rc3_lab_strategy",false)):
+		scene._strategy_lab_current=true
+		if expert:scene._expert_foundation._lab_strategy_domain=Seed.EXPERT_BULLET_CAMPAIGN if dense else Seed.EXPERT
+		else:scene._normal_campaign._lab_strategy_domain=Seed.BULLET_CAMPAIGN if dense else Seed.NORMAL
 	return scene

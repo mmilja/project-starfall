@@ -30,6 +30,7 @@ func _start() -> void:
 	_store.set_meta("starfall_rc2_integrated",true)
 	_store.set_meta("starfall_rc2_paced_expert",true)
 	_store.set_meta("starfall_rc3_rank_carry",true)
+	_store.set_meta("starfall_rc3_strategy",true)
 	var result: Error = _store.load_core_default(false) if Scope.default_requested() else _store.load_profile()
 	if result != OK or not Session.isolated(_store):
 		printerr("Private campaign profile unavailable. No progress overwritten.")
@@ -50,7 +51,9 @@ func _start() -> void:
 	get_tree().process_frame.connect(_offer_modes)
 
 func lab_store() -> Node:
-	if not is_instance_valid(_lab): _lab = Lab.fresh()
+	if not is_instance_valid(_lab):
+		_lab = Lab.fresh()
+		_lab.set_meta("starfall_rc3_lab_strategy",true)
 	return _lab
 
 func open_test_lab() -> void:
@@ -289,7 +292,7 @@ func _verify(title: Node) -> void:
 	brief._fit_launch.pressed.emit()
 	await get_tree().scene_changed
 	var sortie := get_tree().current_scene
-	if sortie == null or sortie._normal_campaign == null or not sortie._normal_campaign._hardening_pacing or not sortie._normal_campaign.is_rc2_candidate() or sortie.private_rc2_manifest().get("total_q")!=656 or sortie.run.primary_tier != 3 or sortie.run.primary_tier_cap != 20 or sortie.run.passive_shields != 0 or sortie.run.passive_shield_cap != 3 or sortie.field_name() != "Classic":
+	if sortie == null or sortie._normal_campaign == null or not sortie._normal_campaign._hardening_pacing or not sortie._normal_campaign.is_rc2_candidate() or sortie.private_rc2_manifest().get("total_q")!=656 or not sortie.private_strategy_manifest().get("ok",false) or sortie.run.primary_tier != 3 or sortie.run.primary_tier_cap != 20 or sortie.run.passive_shields != 0 or sortie.run.passive_shield_cap != 3 or sortie.field_name() != "Classic":
 		_fail("Actual first sortie rules mismatch")
 		return
 	await _capture_core_default("sortie")
@@ -443,7 +446,7 @@ func _verify(title: Node) -> void:
 				_fail("Lab mount rejected %d/%d"%[mode_index,route_index]);return
 			await get_tree().scene_changed
 			var test_scene := get_tree().current_scene
-			if not test_scene.is_private_lab() or test_scene.private_rc2_manifest().is_empty() or test_scene.sector_id != Session.CHAIN[route_index] or test_scene.run.primary_tier != rank or test_scene.run.primary_tier_cap != (30 if mode_index in [1,3] else 20) or (mode_index>=2 and test_scene.full_bullet_manifest().is_empty()) or (mode_index in [1,3] and test_scene.private_rc2_manifest().recipe!="r38_expert") or (mode_index==3 and test_scene.full_bullet_manifest().version!=2) or test_scene._waves.budget==null or not test_scene._waves.validation_errors.is_empty():
+			if not test_scene.is_private_lab() or test_scene.private_rc2_manifest().is_empty() or test_scene.sector_id != Session.CHAIN[route_index] or test_scene.run.primary_tier != rank or test_scene.run.primary_tier_cap != (30 if mode_index in [1,3] else 20) or (mode_index>=2 and test_scene.full_bullet_manifest().is_empty()) or (mode_index in [1,3] and test_scene.private_rc2_manifest().recipe!="r38_expert") or (mode_index==3 and test_scene.full_bullet_manifest().version!=2) or test_scene._waves.budget==null or not test_scene.private_strategy_manifest().get("ok",false) or test_scene._waves.budget._total_q!=test_scene.private_strategy_manifest().total_q or not test_scene._waves.validation_errors.is_empty():
 				_fail("Actual Test Lab entry mismatch mode/route %d/%d" % [mode_index,route_index])
 				return
 			test_scene.set_physics_process(false);test_scene._ship.set_physics_process(false)
@@ -551,6 +554,7 @@ func _verify(title: Node) -> void:
 	print("R46c actual 24 boss routes compact salvage and secondary readout passed")
 	print("R37 actual four modes 24 full routes and 24 bosses zero bank passed")
 	print("R38 actual final paced Expert and Expert Bullet Lab source verified")
+	print("S19a actual strategic default and 24 current Lab sources, 24 bosses zero bank passed")
 	returned.queue_free()
 	await get_tree().process_frame
 	get_tree().quit(0)
