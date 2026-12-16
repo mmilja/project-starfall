@@ -6,11 +6,9 @@ const Case := preload("res://combat/c11_bastion_fixture.gd")
 const Bastion := preload("res://combat/command_bastion.gd")
 const State := preload("res://combat/run_state.gd")
 const Terminal := preload("res://combat/terminal_encounter.gd")
-const Pilot := preload("dead_colony_smoke.gd")
 
 var failures := 0
 var scene: Case
-var pilot: SceneTree
 
 
 func _initialize() -> void:
@@ -28,8 +26,23 @@ func release() -> void:
 		Input.action_release(action)
 
 
+func steer(ship: Node2D, target: float, mouse: bool) -> void:
+	var delta := target - ship.position.x
+	if mouse:
+		var event := InputEventMouseMotion.new()
+		event.screen_relative = Vector2(1, 0)
+		event.position = ship.get_parent().get_global_transform_with_canvas() * Vector2(target, ship.position.y)
+		ship._input(event)
+	else:
+		Input.action_release("steer_left")
+		Input.action_release("steer_right")
+		if absf(delta) > 4.6:
+			Input.action_press("steer_right" if delta > 0 else "steer_left")
+	ship._physics_process(STEP)
+
+
 func step(target: float, firing: bool, mouse: bool) -> void:
-	pilot.steer(scene._ship, target, mouse)
+	steer(scene._ship, target, mouse)
 	if firing and absf(scene._ship.position.x - target) < 6.0:
 		Input.action_press("primary_fire")
 	else:
@@ -174,7 +187,6 @@ func natural_route(mouse: bool, gear: String, core: bool) -> Dictionary:
 
 func verify() -> void:
 	root.size = Vector2i(720, 960)
-	pilot = Pilot.new()
 	scene = Fixture.instantiate() as Case
 	var store := root.get_node("LocalProfile")
 	var profile_before: Dictionary = store.profile.duplicate(true)
@@ -223,6 +235,5 @@ func verify() -> void:
 		player.stop()
 	scene.queue_free()
 	await process_frame
-	pilot.free()
 	print("C11 matched Bastion comparison failures: ", failures)
 	quit(0 if failures == 0 else 1)
