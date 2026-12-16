@@ -31,12 +31,10 @@ const WEAPON_CAP_POINTS := SCORE_PICKUP_POINTS
 var _rules := Rules.LEGACY
 var _terminal_tie := TerminalTie.FATAL_CONTACT
 var _core_shield_cap := 0
-var _internal_shield_reserve := false
-var _allow_internal_shield_reserve := false
 var _core_grace := CORE_GRACE_SECONDS
 var passive_shields := 0
 var passive_shield_cap: int:
-	get: return _core_shield_cap + (1 if _internal_shield_reserve else 0)
+	get: return _core_shield_cap
 var _core_unshielded_contacts := 0
 var core_unshielded_contacts: int:
 	get: return _core_unshielded_contacts
@@ -64,19 +62,11 @@ var _credited_waves: Dictionary[int, bool] = {}
 
 
 ## Opt-in supplied by the non-public fixture at the start of an attempt.
-func configure_rules(rule: Rules, tie := TerminalTie.FATAL_CONTACT, shield_cap := 0, contact_grace := CORE_GRACE_SECONDS, allow_internal_reserve := false) -> void:
+func configure_rules(rule: Rules, tie := TerminalTie.FATAL_CONTACT, shield_cap := 0, contact_grace := CORE_GRACE_SECONDS) -> void:
 	_rules = rule
 	_terminal_tie = tie
 	_core_shield_cap = clampi(shield_cap, 0, 3) if uses_core_rules() else 0
-	_internal_shield_reserve = false
-	_allow_internal_shield_reserve = allow_internal_reserve and uses_core_rules()
 	_core_grace = clampf(contact_grace, 0.35, 0.85)
-
-
-## Internal E12 reserve opens one empty slot. No public cap or charge grant.
-func enable_internal_shield_reserve() -> void:
-	if _allow_internal_shield_reserve and uses_core_rules() and _core_shield_cap == 3 and is_alive():
-		_internal_shield_reserve = true
 
 
 func uses_core_rules() -> bool:
@@ -156,7 +146,6 @@ func reset(core_entry_tier := CORE_ENTRY_TIER) -> void:
 	missile_charges = missile_capacity
 	shield_energy = 0.0 if uses_core_rules() else shield_capacity
 	passive_shields = 0
-	_internal_shield_reserve = false
 	score = 0
 	pending_unlocks.clear()
 	_credited_enemies.clear()

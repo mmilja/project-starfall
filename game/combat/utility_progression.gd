@@ -15,7 +15,6 @@ const SUPPLY_B := [190.0, 180.0, 215.0, 230.0, 245.0]
 const SUPPLY_REACH_B := [0, 0, 2, 3, 4]
 const FLUX_A := [190.0, 180.0, 170.0, 155.0, 140.0]
 const FLUX_B := [190.0, 180.0, 215.0, 230.0, 245.0]
-const SHIELD_REACH_A := [0, 2, 0, 1, 2]
 const SHIELD_REACH_B := [0, 2, 4, 6, 8]
 const LABELS := {RIG: "Standard Rig", ENGINE: "Engine Accelerator", Focus.ID: "Focus Lens", Vector.ID: "Vector Lens", SHIELD: "Shield Carrier Core", Induction.ID: "Induction Coil", FLUX: "Flux Regulator", SUPPLY: "Supply Cell"}
 const WAVE_PROOFS := [&"scout_entries", &"bastion_lane"]
@@ -36,7 +35,7 @@ var rank: int:
 
 
 func configure(id: String, path: String) -> bool:
-	_id = id if LABELS.has(id) and path in ["A", "B"] else ""
+	_id = id if LABELS.has(id) and path in ["A", "B"] and (id != SHIELD or path == "B") else ""
 	_path = path if not _id.is_empty() else ""
 	_accepted.clear()
 	_pending.clear()
@@ -88,7 +87,7 @@ func reach_bonus(kind: int) -> float:
 	if _id == SUPPLY:
 		return float(SUPPLY_REACH_B[rank - 1]) if kind == State.Pickup.MISSILE and _path == "B" else 0.0
 	if _id == SHIELD:
-		return float((SHIELD_REACH_A if _path == "A" else SHIELD_REACH_B)[rank - 1]) if kind == State.Pickup.SHIELD else 0.0
+		return float(SHIELD_REACH_B[rank - 1]) if kind == State.Pickup.SHIELD else 0.0
 	if _id != RIG or kind not in [State.Pickup.WEAPON, State.Pickup.MISSILE, State.Pickup.SCORE]:
 		return 0.0
 	if rank <= 2 or (kind == State.Pickup.WEAPON) == (_path == "A"):
@@ -110,10 +109,6 @@ func primary_width() -> float:
 
 func moving_heading(actual_ratio: float) -> float:
 	return Vector.bias(rank, _path, actual_ratio) if _id == Vector.ID else 0.0
-
-
-func reserves_empty_shield_slot() -> bool:
-	return _id == SHIELD and _path == "A" and rank >= 3
 
 
 func label() -> String:

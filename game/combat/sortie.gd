@@ -1097,8 +1097,7 @@ func _restart_attempt(reproduced: Dictionary) -> void:
 	var shield_cap: int = 3 if _core_thread_probe else core_passive_shield_cap
 	if not _qualified_attempt.is_empty():
 		shield_cap = _qualified_attempt.entry.recovery.shield_cap
-	var historical_reserve := core and not _core_campaign_handoff and not cohesive and selected_fit.is_empty() and _utility_comparison_module == UtilityProgression.SHIELD and _utility_comparison_path == "A"
-	run.configure_rules(RunState.Rules.CORE_V1 if core else RunState.Rules.LEGACY, core_terminal_tie, shield_cap, core_contact_grace, historical_reserve)
+	run.configure_rules(RunState.Rules.CORE_V1 if core else RunState.Rules.LEGACY, core_terminal_tie, shield_cap, core_contact_grace)
 	_lives_label.visible = not core
 	var utility_enabled := false
 	if core and not selected_fit.is_empty():
@@ -2408,8 +2407,6 @@ func _show_wave(index: int, total: int) -> void:
 
 func _settle_tier_progression() -> void:
 	if _utility.settle(run):
-		if _utility.reserves_empty_shield_slot() and selected_core_fit().is_empty():
-			run.enable_internal_shield_reserve()
 		_show_loadout()
 
 
@@ -2449,7 +2446,7 @@ func _show_loadout() -> void:
 		var candidate := _utility.snapshot()
 		_loadout_label.text += "\n%s · R%d · Path %s%s" % [
 			_utility.label(), candidate.rank, candidate.path,
-			" · slower while firing" if candidate.id == UtilityProgression.ENGINE and candidate.path == "B" and candidate.rank >= 3 else (" · experimental reserve" if _utility.reserves_empty_shield_slot() else "")]
+			" · slower while firing" if candidate.id == UtilityProgression.ENGINE and candidate.path == "B" and candidate.rank >= 3 else ""]
 		if candidate.id == UtilityProgression.FLUX:
 			_loadout_label.text += " · new weapon pickup fall %d px/s" % int(_utility.fall_speed(RunState.Pickup.WEAPON, WeaponRange.PICKUP_SPEED))
 		elif candidate.id == UtilityProgression.SUPPLY:

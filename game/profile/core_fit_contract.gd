@@ -40,7 +40,7 @@ const UTILITY_PATHS := {
 const UTILITY_LABELS := {
 	Utility.RIG: ["Weapon pickup reach", "Other pickup reach"], Utility.ENGINE: ["Steering precision", "Transit vs firing"],
 	Utility.Focus.ID: ["Narrow pattern", "Wide pattern"], Utility.Vector.ID: ["With motion", "Counter motion"],
-	Utility.SHIELD: ["Unavailable: fourth slot", "Shield retrieval (cap 3)"], Utility.Induction.ID: ["Fast short travel", "Slow extended travel"],
+	Utility.SHIELD: ["Unavailable", "Shield retrieval (cap 3)"], Utility.Induction.ID: ["Fast short travel", "Slow extended travel"],
 	Utility.FLUX: ["Slower weapon item", "Faster weapon item"], Utility.SUPPLY: ["Slower ammo item", "Faster ammo item + reach"]}
 
 
