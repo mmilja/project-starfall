@@ -90,3 +90,12 @@ static func command_lights(canvas:CanvasItem,at:Vector2,radius:float,visual:Dict
 		var origin:=at+Vector2(side*radius*.65,-radius*.35)
 		canvas.draw_circle(origin,5.0,Color("22172a"))
 		canvas.draw_circle(origin,3.0,ink)
+
+
+# Hull-local re-entry mark, paired with the physical finite ingress.
+static func reinforcement_lights(canvas:CanvasItem,at:Vector2,radius:float,visual:Dictionary)->void:
+	var ink:=Color.WHITE if visual.get("High contrast",false) else Color("96d9ff")
+	for side in [-1,1]:
+		var origin:=at+Vector2(side*radius*.55,radius*.35)
+		canvas.draw_line(origin,origin+Vector2.DOWN*8.0,Color("22172a"),5.0,true)
+		canvas.draw_line(origin,origin+Vector2.DOWN*8.0,ink,2.0,true)

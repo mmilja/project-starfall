@@ -53,6 +53,7 @@ var _field: Rect2
 
 
 class LiveEnemy:
+	var return_source_serial:=-1
 	var commander_tell := false
 	var command_first_at := -1.0
 	var command_resume_at := -1.0
@@ -156,6 +157,7 @@ var _support_role_plans: RefCounted
 var _volatile_deaths:RefCounted
 var _commander_orders:RefCounted
 var _strategy_manifest:Dictionary={}
+var _return_reserve:RefCounted
 signal volatile_armed(record:Dictionary)
 signal volatile_discharged(record:Dictionary)
 var validation_errors := PackedStringArray()
@@ -357,6 +359,7 @@ func install_strategy_grammar(candidate:Dictionary,store:Node,tail_active:Callab
 
 func detach_private_rc2()->void:
 	if _rc2_base.is_empty():return
+	if _return_reserve!=null:_return_reserve.reset();_return_reserve=null
 	if not _strategy_manifest.is_empty():
 		if _existing_class_plans!=null:_existing_class_plans.close()
 		if _support_role_plans!=null:_support_role_plans.close()
@@ -585,6 +588,23 @@ func commander_events()->Array[Dictionary]:
 	if _commander_orders!=null:out.assign(_commander_orders.events)
 	return out
 
+# Explicit private Lab candidate until the route-specific recipe contains
+# the certified later reserve source and matching actual budget receipts.
+func install_return_reserve(certificate:Dictionary,store:Node,recovery:RefCounted=null)->bool:
+	if not preload("res://rc/private_scope.gd").lab_store(store) or _time!=0.0 or not live_enemies.is_empty() or _return_reserve!=null or private_lab_terminal_only or not validation_errors.is_empty() or _field!=CombatField.CLASSIC or budget==null:return false
+	var registry=load("res://combat/strategy/return_reserve.gd")
+	if not _strategy_manifest.is_empty() and recovery==null:return false
+	if recovery!=null and (preload("res://combat/pressure/hardening_pacing.gd").signature(recovery._encounter)!=preload("res://combat/pressure/hardening_pacing.gd").signature(_encounter) or not registry.recovery_compatible(_encounter,certificate,recovery._slots)):return false
+	var adapter=registry.new(_encounter,budget._receipts,certificate)
+	if not adapter.valid:return false
+	_return_reserve=adapter
+	return true
+
+func return_events()->Array[Dictionary]:
+	var out:Array[Dictionary]=[]
+	if _return_reserve!=null:out.assign(_return_reserve.events)
+	return out
+
 func install_volatile_sources(selected:Dictionary,tail_active:Callable)->bool:
 	if _time!=0.0 or not live_enemies.is_empty() or _volatile_deaths!=null or private_lab_terminal_only or not validation_errors.is_empty() or _field!=CombatField.CLASSIC or wave_index>=_encounter.waves.size():return false
 	var adapter=load("res://combat/strategy/volatile_death.gd").new(_encounter,selected,tail_active)
@@ -630,6 +650,7 @@ func reset() -> void:
 		return
 	if _volatile_deaths!=null:_volatile_deaths.reset()
 	if _commander_orders!=null:_commander_orders.reset()
+	if _return_reserve!=null:_return_reserve.reset()
 	if _existing_class_plans!=null:_existing_class_plans.close()
 	if _support_role_plans!=null:_support_role_plans.close()
 	mines.clear()
@@ -689,6 +710,7 @@ func advance(time: float) -> void:
 		if _existing_class_plans!=null:_existing_class_plans.attach(entrant)
 		if _support_role_plans!=null:_support_role_plans.attach(entrant)
 		if _volatile_deaths!=null and not _volatile_deaths.attach(entrant):validation_errors.append("Volatile source changed after admission")
+		if _return_reserve!=null and not _return_reserve.attach(entrant,_time):validation_errors.append("Return source changed after admission")
 		_next_serial += 1
 
 	# Catch up earlier events before removing ships that exit on this tick.
@@ -699,6 +721,9 @@ func advance(time: float) -> void:
 			if enemy.class_plan!=null:enemy.class_plan.interrupt(&"withdrawn")
 			if enemy.support_plan!=null:enemy.support_plan.interrupt(&"withdrawn")
 			if _due(enemy.withdraw_at + WITHDRAW_SECONDS):
+				if _return_reserve!=null:
+					enemy.position=enemy.withdraw_to
+					_return_reserve.track_exit(enemy,_time,true)
 				live_enemies.remove_at(index)
 			else:
 				enemy.previous_position = enemy.position
@@ -723,10 +748,14 @@ func advance(time: float) -> void:
 			if enemy.class_plan!=null:enemy.class_plan.interrupt(&"source_exit")
 			if enemy.support_plan!=null:enemy.support_plan.interrupt(&"source_exit")
 			authored_enemy_exited.emit(wave_index, enemy.spawn.id, enemy.position)
+			if _return_reserve!=null:
+				enemy.position=enemy.route.position_at(enemy.route.travel_seconds)
+				_return_reserve.track_exit(enemy,_time,false)
 			live_enemies.remove_at(index)
 		else:
 			enemy.previous_position = enemy.position
 			enemy.position = enemy.route.position_at(age)
+			if _return_reserve!=null:_return_reserve.observe(enemy)
 			if _existing_class_plans!=null and enemy.class_plan_selected:_existing_class_plans.advance_actor(enemy,time)
 
 	if _commander_orders!=null:_commander_orders.advance(live_enemies,time)
@@ -899,6 +928,7 @@ func damage(enemy: LiveEnemy, amount: int) -> void:
 			objective_fact.emit(_encounter.waves[wave_index].id, enemy.spawn.id, &"before_call", enemy.serial, 0, &"")
 		pending_pairs.erase(enemy.spawn.id)
 		if _commander_orders!=null:_commander_orders.removed(enemy,_time,live_enemies)
+		if _return_reserve!=null:_return_reserve.track_kill(enemy,_time)
 		live_enemies.erase(enemy)
 		_begin_group_withdrawal(enemy)
 		enemy_defeated.emit(enemy.serial)
@@ -997,6 +1027,7 @@ func resolve_clear(terminal_destroyed := false) -> void:
 		return
 	if terminal_scene() != null and not terminal_destroyed:
 		return
+	if _return_reserve!=null and _return_reserve.waiting_retreat(live_enemies):return
 	if not pending_pairs.is_empty() or _next_spawn < _spawns.size() or not clear_blockers().is_empty() or not mines.is_empty():
 		return
 
@@ -1109,6 +1140,7 @@ func rail_projector(rail: WaveDefinition.Rail) -> WorldProjector:
 
 func _begin_wave() -> void:
 	var wave := _encounter.waves[wave_index]
+	if _return_reserve!=null:wave=_return_reserve.begin(wave,_time)
 	if _existing_class_plans!=null:_existing_class_plans.begin(wave)
 	if _support_role_plans!=null:_support_role_plans.begin(wave,_time)
 	if _volatile_deaths!=null:_volatile_deaths.begin(wave)
