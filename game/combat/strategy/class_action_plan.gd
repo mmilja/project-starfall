@@ -87,7 +87,6 @@ func admit(actor_id: StringName, member_ids: Array) -> Dictionary:
 			if not recipients.is_empty() and effect not in LOCAL_MEMBERS and effect not in OPTIONAL_MEMBERS: return {}
 			# Tail is a physical effect's declared bound. Recovery/exit may
 			# overlap it, but actual committed tail survives actor removal.
-			if action.tail_ticks > phases[4] + phases[5] + phases[6]: return {}
 			action_ids[StringName(action.id)] = true
 			phases.make_read_only()
 			recipients.make_read_only()
