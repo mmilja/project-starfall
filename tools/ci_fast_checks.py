@@ -1,0 +1,263 @@
+"""Select actual existing Windows checks, without copying their assertions.
+
+The full workflow remains the canonical test registry. The fast required
+check runs the original PowerShell blocks for a small critical core and
+affected paths, including any newly changed registered smoke test.
+"""
+from __future__ import annotations
+
+import argparse
+import difflib
+import os
+from pathlib import Path
+import re
+import subprocess
+import tempfile
+import time
+
+FULL = Path(".github/workflows/windows-full-playtest.yml")
+BASE = (
+    "c01_core_survival_smoke.gd", "c02_passive_shield_smoke.gd",
+    "c05_attempt_seed_smoke.gd", "c19_static_pressure_smoke.gd",
+    "c21_manifest_runtime_smoke.gd", "n05_core_mode_records_smoke.gd",
+)
+STRATEGY = (
+    "s02_class_plan_smoke.gd", "s04_evasive_route_smoke.gd",
+    "s05_support_role_smoke.gd", "s06_volatile_source_smoke.gd",
+    "s07_commander_order_smoke.gd",
+)
+UI = ("c12_classic_field_smoke.gd", "c13_core_hud_smoke.gd", "c14_core_practice_smoke.gd")
+PRESENTATION = ("r10_enemy_presentation_smoke.gd", "r11_sector_backdrops_smoke.gd", "r48a_threat_source_smoke.gd")
+SAVE = ("c16_core_outcome_smoke.gd", "c17_core_compatibility_smoke.gd", "c18_campaign_handoff_smoke.gd")
+# These are source/authority boundaries that always require a separate
+# full checkpoint; fast checks still run as usual.
+RISK = (
+    ".github/workflows/", "tools/ci_fast_checks.py", "tools/package_windows.py",
+    "tools/check_core_candidate.py", "game/project.godot", "game/export_presets.cfg",
+    "game/profile/", "game/combat/run_state.gd", "game/combat/core_mode_records.gd",
+    "game/combat/core_campaign", "game/rc/private_scope.gd",
+    "game/combat/pressure/manifest_encounter.gd", "game/combat/pressure/budget_run.gd",
+)
+TOOL = re.compile(r"\btools/([A-Za-z0-9_]+\.gd)\b")
+
+
+def read_blocks(text: str):
+    """Read the repository's controlled 2/6/8/10-space literal-step format.
+
+    This is not a general YAML parser. Fail closed if a selected registered
+    test is not a self-contained headless Godot block.
+    """
+    steps = []
+    for m in re.finditer(r"(?m)^      - name: ([^\r\n]+)\n", text):
+        rest = text[m.end():]
+        boundary = re.search(r"(?m)^ {2}[^ ]|^      - ", rest)
+        section = rest[:boundary.start()] if boundary else rest
+        run = re.search(r"(?m)^        run: \|\n((?:^ {10}[^\n]*\n|^\n)+)", section)
+        if not run:
+            continue
+        command = "\n".join(line[10:] if line.startswith(" "*10) else line
+                            for line in run.group(1).splitlines()).rstrip()
+        names = set(TOOL.findall(command))
+        if not names:
+            continue
+        eligible = ("--headless --path game" in command
+                    and "$env:GODOT_EDITOR" in command
+                    and not re.search(r"\b(?:builds/|--export|export_templates)\b", command))
+        steps.append((m.group(1), names, command, eligible))
+    return steps
+
+
+def additive_registry_only(before: str, after: str) -> bool:
+    """Only whole new independently runnable test steps may avoid early full.
+
+    Any removal, replacement, job/trigger/condition edit, or uncertain diff
+    remains full-risk. This exception is essential: registering a newly
+    authored focused test should not make every ordinary PR a checkpoint.
+    """
+    old = before.splitlines()
+    new = after.splitlines()
+    insertions = 0
+    for opcode, i, j, a, b in difflib.SequenceMatcher(None, old, new, autojunk=False).get_opcodes():
+        if opcode == "equal":
+            continue
+        if opcode != "insert":
+            return False
+        # The insertion belongs to an existing native job's steps, not
+        # an aggregate, trigger, environment, or job condition.
+        jobs = [k for k in range(i) if re.fullmatch(r"  windows-[A-Za-z0-9_-]+:", old[k])]
+        if not jobs or old[jobs[-1]] == "  windows-full-playtest:" or "    steps:" not in old[jobs[-1]:i]:
+            return False
+        segment = new[a:b]
+        while segment and not segment[0].strip():
+            segment = segment[1:]
+        while segment and not segment[-1].strip():
+            segment = segment[:-1]
+        if not segment:
+            return False
+        if (len(segment) < 4 or not segment[0].startswith("      - name: ")
+                or segment[1] != "        shell: pwsh" or segment[2] != "        run: |"):
+            return False
+        if any(line.strip() and not line.startswith(" "*10) for line in segment[3:]):
+            return False
+        blocks = read_blocks("\n".join(segment)+"\n")
+        if len(blocks) != 1 or not blocks[0][3]:
+            return False
+        insertions += 1
+    return insertions > 0
+
+
+def plan(paths: list[str], steps, exists=lambda p: Path(p).exists(), additive_full=False):
+    changed = set(paths)
+    relevant = any(p.startswith(("game/", "tools/", ".github/workflows/")) for p in changed)
+    if not relevant:
+        return [], False, False
+    wanted = set(BASE)
+    full_required = any(p.startswith(RISK) and not (p == FULL.as_posix() and additive_full) for p in changed)
+    if any(p.startswith(("game/combat/strategy/", "game/combat/pressure/")) or p in (
+            "game/combat/wave_director.gd", "game/combat/enemy_threats.gd",
+            "game/combat/weapon_range.gd", "game/combat/sortie.gd") for p in changed):
+        wanted.update(STRATEGY)
+        wanted.update({"r48a_threat_source_smoke.gd", "r47_physical_pickups_smoke.gd"})
+    if any(p.startswith(("game/ui/", "game/rc/")) for p in changed):
+        wanted.update(UI)
+    if any(p.startswith(("game/art/", "game/combat/intent_presentation.gd")) for p in changed):
+        wanted.update(PRESENTATION)
+    if full_required:
+        wanted.update(SAVE)
+    registered = set().union(*(names for _, names, _, _ in steps))
+    if wanted.intersection(STRATEGY):
+        wanted.update(name for name in registered if re.fullmatch(r"s0[89]_[A-Za-z0-9_]+_smoke\.gd", name))
+    for p in changed:
+        if p.startswith("tools/") and p.endswith("_smoke.gd"):
+            if not exists(p):
+                full_required = True
+                continue
+            name = Path(p).name
+            if name not in registered:
+                raise ValueError(f"Changed smoke test not registered in full workflow: {p}")
+            wanted.add(name)
+    selected = []
+    covered = set()
+    for title, names, command, eligible in steps:
+        if wanted & names and eligible:
+            selected.append((title, command))
+            covered.update(names)
+    missing = wanted-covered
+    if missing:
+        # Basic/affected required tests must never silently disappear.
+        # A registered changed test requiring a distribution is explicitly
+        # escalated to a full checkpoint, not reported as a fast pass.
+        for name in sorted(missing):
+            if name in BASE or name in STRATEGY or name in UI or name in PRESENTATION or name in SAVE or name not in registered:
+                raise ValueError(f"Required focused check missing or not independently runnable: {name}")
+            full_required = True
+    if not selected:
+        raise ValueError("No actual focused test selected for code changes")
+    return selected, True, full_required
+
+
+def check_full_conditions(text: str):
+    """Every native checkpoint job (including digits in its name) is gated."""
+    starts = list(re.finditer(r"(?m)^  (windows-[A-Za-z0-9_-]+):\n", text))
+    if len(starts) != 15:
+        raise ValueError(f"Expected 15 full checkpoint jobs, got {len(starts)}")
+    expected = "github.event_name == 'workflow_dispatch' || contains(github.event.pull_request.labels.*.name, 'full-checkpoint')"
+    for i, match in enumerate(starts):
+        end = starts[i+1].start() if i+1 < len(starts) else len(text)
+        block = text[match.end():end]
+        condition = re.search(r"(?m)^    if: (.+)$", block)
+        if not condition or expected not in condition.group(1):
+            raise ValueError("Full job not checkpoint-gated: " + match.group(1))
+        if match.group(1) == "windows-full-playtest" and "always()" not in condition.group(1):
+            raise ValueError("Full aggregate must fail closed even after a predecessor fails")
+
+
+def self_test(steps):
+    assert not plan(["docs/design/note.md"], steps)[1]
+    result, engine, full = plan(["game/combat/strategy/test.gd"], steps)
+    assert engine and not full
+    assert any("S07" in title for title, _ in result)
+    result, _, full = plan(["game/profile/save.gd"], steps)
+    assert full and any("C16" in title for title, _ in result)
+    result, _, full = plan([".github/workflows/windows-playtest.yml"], steps)
+    assert full and len(result) >= len(BASE)
+    result, _, _ = plan(["tools/s07_commander_order_smoke.gd"], steps, lambda _: True)
+    assert any("S07" in title for title, _ in result)
+    try:
+        plan(["tools/unregistered_smoke.gd"], steps, lambda _: True)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("unregistered new smoke did not fail closed")
+    # Only pure added native test steps avoid escalation. A gate edit,
+    # removed assertion, partial block, or aggregate edit still requires full.
+    before = ("jobs:\n  windows-package:\n    steps:\n"
+              "      - name: Existing\n        shell: pwsh\n        run: |\n          Write-Host existing\n"
+              "  windows-full-playtest:\n    steps:\n      - name: Aggregate\n")
+    inserted = ("      - name: New focused\n        shell: pwsh\n        run: |\n"
+                "          $pilot = (Resolve-Path tools/new_smoke.gd).Path\n"
+                "          & $env:GODOT_EDITOR --headless --path game --script $pilot\n")
+    after = before.replace("  windows-full-playtest:", inserted+"  windows-full-playtest:")
+    assert additive_registry_only(before,after)
+    assert not additive_registry_only(before,before.replace("Write-Host existing","Write-Host weakened"))
+    assert not additive_registry_only(before,before.replace("    steps:","    if: false\n    steps:",1))
+    assert not additive_registry_only(before,before+inserted)
+    assert not plan([FULL.as_posix()],steps,additive_full=True)[2]
+    assert plan([FULL.as_posix()],steps)[2]
+    print("FAST SELECTOR self-test passed")
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--self-test", action="store_true")
+    parser.add_argument("--base")
+    parser.add_argument("--head")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--plan", action="store_true")
+    mode.add_argument("--run", action="store_true")
+    args = parser.parse_args()
+    steps = read_blocks(FULL.read_text(encoding="utf-8"))
+    if args.self_test:
+        check_full_conditions(FULL.read_text(encoding="utf-8"))
+        self_test(steps)
+        return
+    if not args.base or not args.head or not all(re.fullmatch(r"[a-f0-9]{40}", x) for x in (args.base,args.head)):
+        raise ValueError("Exact base/head SHA required")
+    if subprocess.check_output(["git","rev-parse","HEAD"],text=True).strip() != args.head:
+        raise ValueError("Wrong fast-check head")
+    paths = [p.decode("utf-8") for p in subprocess.check_output(
+        ["git","diff","--name-only","--no-renames","-z",args.base,args.head]).split(b"\0") if p]
+    additive_full = False
+    if FULL.as_posix() in paths:
+        previous = subprocess.run(["git","show",f"{args.base}:{FULL.as_posix()}"],
+                                  capture_output=True,text=True,encoding="utf-8")
+        if previous.returncode == 0:
+            additive_full = additive_registry_only(previous.stdout,FULL.read_text(encoding="utf-8"))
+    selected, engine, full = plan(paths, steps, additive_full=additive_full)
+    print("Changed paths:", ", ".join(paths))
+    print("Selected checks:", ", ".join(title for title, _ in selected))
+    print(f"Fast scope: requires_godot={str(engine).lower()} full_required={str(full).lower()}")
+    if args.plan:
+        with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as file:
+            file.write(f"requires_godot={str(engine).lower()}\nchecks={len(selected)}\nfull_required={str(full).lower()}\n")
+        return
+    if not args.run:
+        raise ValueError("Choose --plan or --run")
+    if engine and not os.getenv("GODOT_EDITOR"):
+        raise ValueError("Pinned Godot editor not installed")
+    start = time.monotonic()
+    for i, (title, command) in enumerate(selected):
+        print(f"::group::{title}", flush=True)
+        t = time.monotonic()
+        with tempfile.TemporaryDirectory(prefix="starfall-fast-") as directory:
+            script = Path(directory) / "check.ps1"
+            script.write_text("$ErrorActionPreference = 'Stop'\n"+command+
+                              "\nif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }\n", encoding="utf-8")
+            subprocess.run(["pwsh","-NoLogo","-NoProfile","-NonInteractive","-File",str(script)],check=True)
+        print(f"Focused check {i+1}/{len(selected)} passed in {time.monotonic()-t:.1f}s", flush=True)
+        print("::endgroup::", flush=True)
+    print(f"FAST actual checks={len(selected)} failures=0 elapsed={time.monotonic()-start:.1f}s")
+
+
+if __name__ == "__main__":
+    main()
