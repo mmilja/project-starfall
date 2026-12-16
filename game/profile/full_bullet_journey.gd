@@ -121,11 +121,11 @@ func accepted(store:Node,snapshot:Dictionary)->bool:
 
 static func _label(mode:String)->String:return "Expert Bullet Hell" if mode==Records.MODES[1] else "Bullet Hell"
 
-static func _briefing(scene:Node,store:Node,mode:String,route:String,draft:Dictionary,admit:Callable,opener:Button=null)->bool:
+static func _briefing(scene:Node,store:Node,mode:String,route:String,draft:Dictionary,admit:Callable,opener:Button=null,carried_rank:=0)->bool:
 	var holder=load("res://profile/expert_journey.gd").new();holder._store=store
 	var index:=Normal.CHAIN.find(route)
 	var entry:int=Frozen.ENTRIES[index] if mode==Records.MODES[1] else Records.NORMAL_ENTRY[index]
-	return holder._build_briefing(scene,route,draft,admit,opener,{"panel":"FullBulletBriefing","label":_label(mode)+" briefing","launch_name":"LaunchFullBulletStage","launch_label":"Launch "+_label(mode)+" sector","entry":entry,"cap":(30 if mode==Records.MODES[1] else 20) if bool(store.get_meta("starfall_rc2_paced_expert",false)) else (15 if mode==Records.MODES[1] else 10)})
+	return holder._build_briefing(scene,route,draft,admit,opener,{"panel":"FullBulletBriefing","label":_label(mode)+" briefing","launch_name":"LaunchFullBulletStage","launch_label":"Launch "+_label(mode)+" sector","entry":maxi(entry,carried_rank),"cap":(30 if mode==Records.MODES[1] else 20) if bool(store.get_meta("starfall_rc2_paced_expert",false)) else (15 if mode==Records.MODES[1] else 10)})
 
 static func open_saved_campaign(scene:Node,store:Node,mode:String,opener:Button)->bool:
 	if Records.parent_witness(store,mode).is_empty():return false
@@ -164,4 +164,4 @@ func show_next_briefing(scene:Node)->bool:
 	return _briefing(scene,_store,origin().mode,route,draft,func(next_fit:Dictionary):
 		if not replay:return next_scene(scene,next_fit)
 		var j:=standalone(_store,origin().mode,route,next_fit)
-		return null if j==null else j.first_scene(),scene.get_node("%NextSector"))
+		return null if j==null else j.first_scene(),scene.get_node("%NextSector"),0 if replay or not _stage.rank_carry_enabled() else int(_stage.stage_receipt().get("rank_carry",{}).get("end",0)))

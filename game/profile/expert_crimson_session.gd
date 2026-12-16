@@ -18,6 +18,7 @@ static func from_previous(store:Node,prior:RefCounted,previous_scene:Node,fit:Di
 	session._store=store;session._normal_witness=continuation.normal_witness;session._origin=continuation.origin;session._prior_stages=continuation.stages;session._armed_module=fit.gear.primary;session._diagnostic_seed=diagnostic
 	var owned:Array=store.profile.owned_modules.duplicate();owned.make_read_only()
 	var entry:Dictionary={"version":VERSION,"id":QUAL_CRIMSON,"entry_tier":RecoveryCrimson.EXPERT_CRIMSON_ENTRY,"expected_finish_tier":RecoveryCrimson.EXPERT_CRIMSON_EXPECTED,"adaptive_drop_profile":RecoveryCrimson.EXPERT_CRIMSON_PROFILE,"base_chance":RecoveryCrimson.Drop.BASE,"shield_start":0,"shield_cap":3,"effective_cap":PROSPECTIVE_CAP,"prospective_cap":PROSPECTIVE_CAP,"secondary_stock":1 if fit.gear.secondary in ["rail_capacitor","warden_missile_rack","interceptor_pod","sweep_disc"] else 2}
+	if not session.prepare_rank_carry(entry):return null
 	entry.make_read_only()
 	session._entry={"route":Fit.CRIMSON,"gear":fit.gear,"owned":owned,"style":fit.style,"choices":fit.choices,"recovery":entry,"fitting":fit}
 	session._entry.make_read_only()

@@ -5,6 +5,7 @@ extends RefCounted
 ## never an in-process session capability.
 const KEY := "core_expert_expanded_records"
 const VERSION := 1
+const RankCarry := preload("res://profile/campaign_rank_carry.gd")
 const CLASS := "expert_expanded_campaign_internal_v1"
 const LIMIT := 8
 const Normal := preload("res://profile/normal_campaign_session.gd")
@@ -78,19 +79,28 @@ static func _record(row:Variant,profile:Dictionary,store:Node,kind:String,used:D
 			index=Normal.CHAIN.find(s.core.get("route"))
 			if index<0:return false
 		if not _stage(s,origin,witness,index,0 if kind=="standalone" else i,profile,store,used):return false
+		if s.has("rank_carry"):
+			var prior:Dictionary=row.stages[i-1] if i>0 else {}
+			if kind!="campaign" or not RankCarry.linked(s.rank_carry,ENTRIES[index],30,prior.get("rank_carry",{}),prior.get("core",{}).get("receipt","")):return false
+		elif i>0 and row.stages[i-1].has("rank_carry"):return false
 	return true
 
 static func _stage(s:Variant,origin:Dictionary,witness:Dictionary,index:int,stage_revision:int,profile:Dictionary,store:Node,used:Dictionary)->bool:
 	if s is not Dictionary:return false
 	var paced:bool=s.get("source_profile")=="r38_expert"
 	if (paced and witness.get("qualification")!=Normal.RC2_RECORD_CLASS) or (not paced and s.has("source_profile")):return false
-	if s.size()!=(11 if paced else 10) or s.get("version")!=VERSION or s.get("origin")!=origin or s.get("normal_witness")!=witness or (s.get("public_eligible") is not bool or s.public_eligible) or s.get("seed") is not Dictionary or s.get("fit") is not Dictionary or s.get("entry") is not Dictionary or s.get("boss") is not Dictionary or s.get("resolved_q")!=(PACED_QUARTERS[index] if paced else ([710,783,818,1134,1392,1517][index] if witness.get("qualification")==Normal.RC2_RECORD_CLASS else QUARTERS[index])):return false
+	if s.size()!=((11 if paced else 10)+int(s.has("rank_carry"))) or s.get("version")!=VERSION or s.get("origin")!=origin or s.get("normal_witness")!=witness or (s.get("public_eligible") is not bool or s.public_eligible) or s.get("seed") is not Dictionary or s.get("fit") is not Dictionary or s.get("entry") is not Dictionary or s.get("boss") is not Dictionary or s.get("resolved_q")!=(PACED_QUARTERS[index] if paced else ([710,783,818,1134,1392,1517][index] if witness.get("qualification")==Normal.RC2_RECORD_CLASS else QUARTERS[index])):return false
 	if s.seed.get("director")!=Seed.EXPERT or Seed.reproduce(s.seed).is_empty() or used.has(s.seed.root):return false
 	used[s.seed.root]=true
 	var core:Variant=s.get("core")
 	if not store._valid_core_summary(core) or core.receipt!=s.seed.root or core.revision!=stage_revision or core.field!="Classic" or core.route!=Normal.CHAIN[index]:return false
 	var fit:=deep_freeze(s.fit) as Dictionary
-	if fit.size()!=8 or fit.get("version")!=Fit.VERSION or fit.get("route")!=core.route or fit.get("status")!=Fit._fit_status(core.route) or fit.get("gear")!=core.gear or fit.get("secondary_path") not in Fit.PATHS or fit.get("utility_path") not in Fit.UTILITY_PATHS.get(core.gear.utility,[]) or fit.get("style") not in profile.owned_styles or fit.get("choices") is not Dictionary or s.entry!=entry(index,fit,s.entry.has("supported_cap")) or (s.entry.has("supported_cap") and not paced):return false
+	var expected_entry:Dictionary={}
+	if fit.get("gear") is Dictionary and fit.gear.has("secondary"):expected_entry=entry(index,fit,s.entry.has("supported_cap")).duplicate()
+	if s.has("rank_carry"):
+		if not paced or not RankCarry.valid(s.rank_carry,ENTRIES[index],30):return false
+		expected_entry.entry_tier=s.rank_carry.entry
+	if fit.size()!=8 or fit.get("version")!=Fit.VERSION or fit.get("route")!=core.route or fit.get("status")!=Fit._fit_status(core.route) or fit.get("gear")!=core.gear or fit.get("secondary_path") not in Fit.PATHS or fit.get("utility_path") not in Fit.UTILITY_PATHS.get(core.gear.utility,[]) or fit.get("style") not in profile.owned_styles or fit.get("choices") is not Dictionary or s.entry!=expected_entry or (s.entry.has("supported_cap") and not paced):return false
 	if fit.gear.utility==Fit.Utility.Focus.ID and not Fit.Utility.Focus.supports(fit.gear.primary):return false
 	if fit.gear.utility==Fit.Utility.Vector.ID and not Fit.Utility.Vector.supports(fit.gear.primary):return false
 	if fit.gear.utility==Fit.Utility.Induction.ID and (fit.secondary_path!="Stock" or not Fit.Utility.Induction.supports(fit.gear.secondary)):return false

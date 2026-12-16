@@ -2021,7 +2021,7 @@ jobs:
           $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot res://rc/private_core_entry.tscn 2>&1
           $code = $LASTEXITCODE
           $log | Write-Output
-          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^R38 actual four mode clears=24 max_delta=[0-9.]+ worst_quiet=[0-9.]+ failures=0$') -or -not ($log | Select-String '^R48b actual four mode source stages=24 bolts=[1-9][0-9]* kinds=[3-5] failures=0$')) { throw "R38 complete four campaign modes failed" }
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^R38 actual four mode clears=24 max_delta=[0-9.]+ worst_quiet=[0-9.]+ failures=0$') -or -not ($log | Select-String '^R48b actual four mode source stages=24 bolts=[1-9][0-9]* kinds=[3-5] failures=0$') -or -not ($log | Select-String '^S09d2 actual four-mode rank carry stages=24 links=20 failures=0$')) { throw "R38 complete four campaign modes failed" }
 
 
 

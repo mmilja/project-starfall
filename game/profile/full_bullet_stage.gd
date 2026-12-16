@@ -23,7 +23,9 @@ static func make(store:Node,mode:String,index:int,fit:Dictionary,parent:Dictiona
 	session._normal_witness=parent.normal_witness if mode==FullRecords.MODES[1] else parent
 	session._prior_stages.assign(prior);session._diagnostic_seed=seed
 	if mode==FullRecords.MODES[1]:session._armed_module=fit.gear.primary
-	session._entry=Expanded.deep_freeze({"route":Normal.CHAIN[index],"gear":fit.gear,"owned":store.profile.owned_modules.duplicate(),"style":fit.style,"choices":fit.choices,"recovery":FullRecords.entry(mode,index,fit,bool(store.get_meta("starfall_rc2_paced_expert",false))),"fitting":fit})
+	var entry:Dictionary=FullRecords.entry(mode,index,fit,bool(store.get_meta("starfall_rc2_paced_expert",false))).duplicate()
+	if not session.prepare_rank_carry(entry):return null
+	session._entry=Expanded.deep_freeze({"route":Normal.CHAIN[index],"gear":fit.gear,"owned":store.profile.owned_modules.duplicate(),"style":fit.style,"choices":fit.choices,"recovery":entry,"fitting":fit})
 	return session
 
 func armed_diagnostic()->bool:return true
@@ -116,7 +118,10 @@ func diagnostic_completed(scene:Node,terminal:Terminal,context:Dictionary)->bool
 		proof=terminal.proof()
 		if not Expanded.STAGES[_index].new().stage_boss_proof(proof):return false
 	if _snapshot.is_empty():
+		var rank_proof:=rank_carry_capture(scene,terminal)
+		if rank_carry_enabled() and rank_proof.is_empty():return false
 		var row:Dictionary={"version":VERSION,"origin":_origin,"seed":_attempt.seed,"entry":_entry.recovery,"fit":_entry.fitting,"core":outcome,"boss":proof,"resolved_q":scene._waves.budget.resolved_q}
 		if rc2_recipe()=="r38_expert":row.source_profile="r38_expert_bullet"
+		if not rank_proof.is_empty():row.rank_carry=rank_proof
 		_snapshot=Expanded.deep_freeze(row)
 	return true
