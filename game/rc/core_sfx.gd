@@ -10,7 +10,8 @@ const SPECS:={
 	&"rank_loss":[0.110,280.0,155.0,-19.0],
 	&"fatal":[0.150,185.0,85.0,-18.0],
 	&"pickup":[0.085,440.0,680.0,-22.0],
-	&"capsule":[0.115,390.0,780.0,-21.0]
+	&"capsule":[0.115,390.0,780.0,-21.0],
+	&"volatile_fuse":[0.125,360.0,740.0,-24.0]
 }
 var streams:Dictionary={}
 var shot:AudioStreamPlayer

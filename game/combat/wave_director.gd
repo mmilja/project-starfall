@@ -57,6 +57,7 @@ class LiveEnemy:
 	var class_plan_selected := false
 	var support_plan: RefCounted
 	var support_plan_selected := false
+	var volatile_selected := false
 	var ambush: WaveDefinition.Ambush
 	var visibility := 1.0
 	var first_visible_at := -1.0
@@ -146,6 +147,9 @@ var sequences: Array[Sequence] = []
 var live_enemies: Array[LiveEnemy] = []
 var _existing_class_plans: RefCounted
 var _support_role_plans: RefCounted
+var _volatile_deaths:RefCounted
+signal volatile_armed(record:Dictionary)
+signal volatile_discharged(record:Dictionary)
 var validation_errors := PackedStringArray()
 var wave_index := 0
 var core_sector_rewards: Dictionary = {}
@@ -513,6 +517,19 @@ func install_existing_role_plans(route_id: StringName, seed: Dictionary, selecte
 	_existing_class_plans.begin(_encounter.waves[wave_index])
 	return true
 
+func install_volatile_sources(selected:Dictionary,tail_active:Callable)->bool:
+	if _time!=0.0 or not live_enemies.is_empty() or _volatile_deaths!=null or private_lab_terminal_only or not validation_errors.is_empty() or _field!=CombatField.CLASSIC or wave_index>=_encounter.waves.size():return false
+	var adapter=load("res://combat/strategy/volatile_death.gd").new(_encounter,selected,tail_active)
+	if not adapter.valid:return false
+	_volatile_deaths=adapter
+	_volatile_deaths.begin(_encounter.waves[wave_index])
+	return true
+
+func volatile_fuses()->Array[Dictionary]:
+	var out:Array[Dictionary]=[]
+	if _volatile_deaths!=null:out.assign(_volatile_deaths.pending)
+	return out
+
 func install_support_role_plans(route_id:StringName,seed:Dictionary,selected:Dictionary)->bool:
 	if _time!=0.0 or not live_enemies.is_empty() or _support_role_plans!=null or private_lab_terminal_only or not validation_errors.is_empty() or wave_index>=_encounter.waves.size():return false
 	var adapter=load("res://combat/strategy/support_role_registry.gd").new(_encounter,route_id,seed,selected)
@@ -543,6 +560,7 @@ func class_plan_events() -> Array[Dictionary]:
 func reset() -> void:
 	if not validation_errors.is_empty():
 		return
+	if _volatile_deaths!=null:_volatile_deaths.reset()
 	if _existing_class_plans!=null:_existing_class_plans.close()
 	if _support_role_plans!=null:_support_role_plans.close()
 	mines.clear()
@@ -567,6 +585,8 @@ func advance(time: float) -> void:
 	if not validation_errors.is_empty():
 		return
 	_time = time
+	if _volatile_deaths!=null:
+		for record in _volatile_deaths.due(time):volatile_discharged.emit(record)
 	for index in range(withdrawal_notices.size() - 1, -1, -1):
 		if _due(withdrawal_notices[index].until):
 			withdrawal_notices.remove_at(index)
@@ -599,6 +619,7 @@ func advance(time: float) -> void:
 		live_enemies.append(entrant)
 		if _existing_class_plans!=null:_existing_class_plans.attach(entrant)
 		if _support_role_plans!=null:_support_role_plans.attach(entrant)
+		if _volatile_deaths!=null and not _volatile_deaths.attach(entrant):validation_errors.append("Volatile source changed after admission")
 		_next_serial += 1
 
 	# Catch up earlier events before removing ships that exit on this tick.
@@ -776,6 +797,9 @@ func field_shield_active(enemy:LiveEnemy)->bool:
 	return enemy.spawn.field_shield_seconds>0.0 and _time<enemy.started_at+enemy.spawn.field_shield_seconds
 
 func can_damage(enemy: LiveEnemy) -> bool:
+	# Explicit variant only: completely off-field/hidden source cannot
+	# create a danger cue the player cannot see.
+	if enemy.volatile_selected and (enemy.withdrawing() or not _field.has_point(enemy.position)):return false
 	return not field_shield_active(enemy) and enemy.visibility >= 1.0 and protecting_relay(enemy) == null and (enemy.definition.behavior != Enemy.Behavior.BASTION or core_is_open(enemy))
 
 
@@ -787,6 +811,10 @@ func damage(enemy: LiveEnemy, amount: int) -> void:
 	if enemy.definition.behavior == Enemy.Behavior.SCREEN_GUARD and enemy.plate_normal.is_zero_approx() and enemy.opening_index >= 0:
 		objective_fact.emit(_encounter.waves[wave_index].id, enemy.spawn.id, &"opening_damage", enemy.serial, enemy.opening_index, &"")
 	if enemy.health == 0:
+		if _volatile_deaths!=null and enemy.volatile_selected:
+			var record:Dictionary=_volatile_deaths.arm(enemy,_time)
+			if not record.is_empty():volatile_armed.emit(record)
+			else:validation_errors.append("Volatile lethal source disagrees with certified slot")
 		if enemy.class_plan!=null:enemy.class_plan.interrupt(&"lethal_hit")
 		if enemy.support_plan!=null:enemy.support_plan.interrupt(&"lethal_hit")
 		var activation: Activation = activations.get(enemy.spawn.controlled_attack_id)
@@ -924,6 +952,7 @@ func resolve_clear(terminal_destroyed := false) -> void:
 
 # Single source of truth for both clear and the presentation-only hint.
 func _pending_authored_hazard() -> bool:
+	if _volatile_deaths!=null and _volatile_deaths.blocks_clear():return true
 	if belt.blocks_clear(_time):
 		return true
 	var wave := _encounter.waves[wave_index]
@@ -1007,6 +1036,7 @@ func _begin_wave() -> void:
 	var wave := _encounter.waves[wave_index]
 	if _existing_class_plans!=null:_existing_class_plans.begin(wave)
 	if _support_role_plans!=null:_support_role_plans.begin(wave,_time)
+	if _volatile_deaths!=null:_volatile_deaths.begin(wave)
 	if budget != null and not private_lab_terminal_only and not budget.commit(wave_index, wave.id):
 		validation_errors.append("C21 packet commit disagrees with settled budget")
 		return
