@@ -97,7 +97,7 @@ func _run()->void:
 			if not result.ok:continue
 			check(Pacing.signature(enc)==before and result.signature!=before,"No original source mutation")
 			check(not Variants.equipment_demo(enc,&"intro",&"demo",module,result.debit_q-1).ok,"Underpaid actual source rejected")
-			check(not Variants.equipment_demo(enc,&"intro",&"demo",&"relay_pod",4096).ok,"Unsupported signature refused")
+			check(not Variants.equipment_demo(enc,&"intro",&"demo",&"not_real_equipment",4096).ok,"Unsupported signature refused")
 			check(result.proof.hazards.size()==Demo.count(module),"All actual commitment envelopes")
 			for hit_player in [false,true]:drive(result,module,right,hit_player);cases+=1
 	print("S09c1 actual primary signature cases=%d failures=%d"%[cases,failures])
