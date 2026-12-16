@@ -35,7 +35,7 @@ func _restart_attempt(reproduced: Dictionary) -> void:
 	_burst_sequence = 0
 	super._restart_attempt(reproduced)
 	_require_secondary_release = held_before or _physical_secondary_held()
-	if not fixture_results or not run.uses_core_rules() or _secondary != _specialization_module() or not _launch_snapshot.is_empty() or not _trial_snapshot.is_empty():
+	if not fixture_results or _secondary != _specialization_module() or not _launch_snapshot.is_empty() or not _trial_snapshot.is_empty():
 		return
 	var candidate := Ledger.new()
 	var fit := selected_core_fit()

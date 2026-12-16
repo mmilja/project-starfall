@@ -254,7 +254,7 @@ func _pickup_at(kind: RunState.Pickup, at: Vector2) -> FallingPickup:
 	var pickup := FallingPickup.new(kind, at)
 	pickup.physical=physical_drop_origins
 	pickup.birth_time=_run.elapsed_time
-	if _run.uses_core_rules() and utility_pickup_candidate != null:
+	if utility_pickup_candidate != null:
 		pickup.fall_speed = utility_pickup_candidate.fall_speed(kind, PICKUP_SPEED)
 		if utility_pickup_candidate.freeze_missile_reach(kind):
 			pickup.reach_at_spawn = utility_pickup_candidate.reach_bonus(kind)
@@ -262,7 +262,7 @@ func _pickup_at(kind: RunState.Pickup, at: Vector2) -> FallingPickup:
 
 
 func _pickup_bonus(pickup: FallingPickup) -> float:
-	if not _run.uses_core_rules() or utility_pickup_candidate == null:
+	if utility_pickup_candidate == null:
 		return 0.0
 	if pickup.reach_at_spawn >= 0.0:
 		return pickup.reach_at_spawn if utility_playfield.has_point(pickup.position) else 0.0
@@ -369,7 +369,7 @@ func draw(canvas: Node2D, visual: Dictionary = {}) -> void:
 		else:
 			canvas.draw_circle(pickup.position, PICKUP_RADIUS, Color("223141"), true, -1.0, true)
 			canvas.draw_circle(pickup.position, PICKUP_RADIUS, color, false, 2.0, true)
-		if _run.uses_core_rules() and utility_pickup_candidate != null:
+		if utility_pickup_candidate != null:
 			var bonus := _pickup_bonus(pickup)
 			if bonus > 0.0:
 				canvas.draw_arc(pickup.position, PICKUP_RADIUS + bonus, 0.0, TAU, 28,
