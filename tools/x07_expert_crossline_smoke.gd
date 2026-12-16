@@ -1,43 +1,6 @@
 extends "x06_expert_threadbeam_smoke.gd"
 
 const ExpertCrossline := preload("res://shared/expert_crossline_profile.gd")
-const OrbitalRemixPilot := preload("k02_remix_smoke.gd")
-
-func earn_legacy_crossline(path:String)->Node:
-	var live:=root.get_node("LocalProfile")
-	var untouched:Dictionary=live.profile.duplicate(true)
-	var previous_path:String=live.save_path
-	var context:=root.get_node("LaunchContext")
-	DirAccess.make_dir_recursive_absolute("user://c16-probe")
-	for file in [path,path+".bak"]:
-		if FileAccess.file_exists(file):DirAccess.remove_absolute(file)
-	live.save_path=path
-	check(live.load_profile()==OK and live.profile.sector_records.is_empty() and not context.available("orbital_defense_remix"),"Fresh isolated legacy profile has locked Orbital Remix")
-	context.launch("orbital_defense");await scene_changed
-	var scene:=current_scene as Sortie
-	await quiet(scene)
-	check(not scene.fixture_results and not scene.run.uses_core_rules() and legacy_orbital(scene),"Actual original Legacy Orbital bank")
-	check(scene._victory_saved and context.available("orbital_defense_remix") and not "crossline_cannon" in live.profile.owned_modules,"Actual original bank opens Remix, but not Crossline")
-	var original:={"route":"orbital_defense","banked":scene._victory_saved,"lives":scene.run.lives,"score":scene.run.score}
-	if not scene._victory_saved:
-		live.save_path=previous_path;live.profile=untouched
-		return null
-	context.launch("orbital_defense_remix");await scene_changed
-	scene=current_scene as Sortie;await quiet(scene)
-	var before:Dictionary=live.profile.duplicate(true)
-	live.save_path=path+"/missing"
-	var pilot:=OrbitalRemixPilot.new()
-	await pilot.fly(scene,true,0,false,false)
-	check(pilot.failures==0 and scene.run.pending_unlocks.has(&"crossline_cannon") and live.profile==before and not scene._victory_saved and scene.get_node("%SaveRetry").visible,"Actual marked Courier carrier and failed victory bank freeze pending Crossline")
-	live.save_path=path;scene.get_node("%SaveRetry").pressed.emit()
-	check(scene._victory_saved and live.profile.remix_records.has("orbital_defense_remix") and live.profile.owned_modules.count("crossline_cannon")==1,"Actual atomic Retry Save banks Crossline once")
-	acquisition={"original":original,"remix":"orbital_defense_remix","banked":scene._victory_saved,"save_retry":scene._victory_saved,"carrier":scene.run.pending_unlocks.has(&"crossline_cannon"),"owned":live.profile.owned_modules.count("crossline_cannon"),"lives":scene.run.lives,"score":scene.run.score}
-	var earned:Dictionary=live.profile.duplicate(true);pilot.free()
-	live.save_path=previous_path;live.profile=untouched;root.get_node("Access").apply()
-	var store:=Store.new();store.save_path=path
-	check(store.load_profile()==OK and store.profile==earned and Session.isolated(store),"Cold-open exact actual acquired profile for new Normal origin")
-	return store
-
 func cross_sample(tier:int, release_at:=-1,release_ticks:=12,total:=300,width:=1.0,bias:=0.0)->Dictionary:
 	var gun:=Cannon.new()
 	gun.deep_profile_enabled=true;gun.crossline_profile_enabled=true;gun.expert_crossline_enabled=tier>10;gun.module_id=ExpertCrossline.MODULE
@@ -209,10 +172,10 @@ func verify()->void:
 	var untouched:Dictionary=live.profile.duplicate(true)
 	verify_cross_micro()
 	if "--micro-only" in OS.get_cmdline_user_args():quit(int(failures>0));return
-	var store:=await earn_legacy_crossline("user://c16-probe/x07-acquired.save")
+	var store:=await earn_core_module("crossline_cannon")
 	print("X07 acquisition ",JSON.stringify(acquisition))
 	if store==null:quit(1);return
-	var auth:=await normal_chain(store)
+	var auth:=acquired_normal
 	if auth==null:quit(1);return
 	var original:Dictionary=store.profile.duplicate(true)
 	var draft:=Fit.current_draft(store)

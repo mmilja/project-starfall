@@ -238,6 +238,13 @@ func guide(scene: Sortie, mouse: bool, tier: int, fail_save := false, diagnostic
 	var survived := scene.run.is_alive()
 	var complete := boss != null and boss.outcome in [Terminal.Outcome.OFFER, Terminal.Outcome.VICTORY] and waves.budget.ended and not waves.budget.failed
 	var carriers := scene.run.pending_unlocks.keys().map(func(x): return String(x))
+	# Current physical drops suppress already-owned cargo after an actual
+	# accepted kill. Preserve the existing carrier proof even on the
+	# armed non-banking control reached via a real completed campaign.
+	if scene._range.physical_drop_origins:
+		for event in scene._range.capsule_trace:
+			var id := String(event.id)
+			if event.outcome=="already_owned_or_pending" and event.proof==&"kill" and id in scene._range.owned_recovery and id not in carriers:carriers.append(id)
 	var banked := false
 	var save_retry_exercised := false
 	var salvage := ""

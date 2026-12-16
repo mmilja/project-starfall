@@ -2428,7 +2428,7 @@ func _show_loadout() -> void:
 		_fittings.set_crossline_side(_cannon.next_side)
 	if _core_bindings != null:
 		_core_peak = maxi(_core_peak, run.primary_tier)
-		if private_core_ui():
+		if private_core_ui() and not (_expert_foundation!=null and _expert_foundation.armed_diagnostic()):
 			_lives_label.hide()
 			_loadout_label.text = "Tier %d/%d  ·  Secondary %d/%d\nShield %d/%d  %s%s" % [run.primary_tier, run.primary_tier_cap, run.missile_charges, run.missile_capacity, run.passive_shields, run.passive_shield_cap, "●".repeat(run.passive_shields), "○".repeat(run.passive_shield_cap-run.passive_shields)]
 			if run.primary_tier == 1 and run.passive_shields == 0 and run.is_alive():

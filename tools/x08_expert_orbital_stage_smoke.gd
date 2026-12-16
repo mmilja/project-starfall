@@ -210,26 +210,36 @@ func guide_stage(scene:Sortie,mouse:bool,start_tier:int,choice:String,focus_esca
 
 
 func earn_stage_gear(path:String)->Node:
-	# Actual X06 original S1–3 and Crimson Remix carrier acquisition.
-	var first:=await earn_legacy_threadbeam(path)
-	if first==null:return null
-	var live:=root.get_node("LocalProfile")
-	var untouched:Dictionary=live.profile.duplicate(true);var previous_path:String=live.save_path
-	live.save_path=path
-	check(live.load_profile()==OK and live.profile==first.profile,"Reopen actual already-earned Legacy profile")
-	first.free()
-	var context:=root.get_node("LaunchContext")
-	check(context.available("orbital_defense_remix") and not "crossline_cannon" in live.profile.owned_modules,"Actual original unlock, Crossline not owned yet")
-	context.launch("orbital_defense_remix");await scene_changed
-	var scene:=current_scene as Sortie;await quiet(scene)
-	var pilot:=OrbitalRemixPilot.new()
-	await pilot.fly(scene,true,0,false,false)
-	check(pilot.failures==0 and scene._victory_saved and scene.run.pending_unlocks.has(&"crossline_cannon") and live.profile.owned_modules.count("crossline_cannon")==1,"Actual Courier recovery and Remix bank")
-	pilot.free()
-	var earned:Dictionary=live.profile.duplicate(true)
-	live.save_path=previous_path;live.profile=untouched;root.get_node("Access").apply()
-	var store:=Store.new();store.save_path=path
-	check(store.load_profile()==OK and store.profile==earned and Session.isolated(store),"Exact cold actual six-role acquisition source")
+	# Earn both moved primaries by actual physical current Core drops. Keep
+	# this expanded-stage diagnostic on its original source, not the RC2
+	# paced recipe. Copy the exact banked profile through the real save API;
+	# never manufacture ownership, a clear, or an Expert witness.
+	var earned:=await earn_core_module("threadbeam")
+	if earned==null:return null
+	check(earned.profile.owned_modules.count("crossline_cannon")==1 and earned.profile.owned_modules.count("threadbeam")==1,"Both real Core primary capsules banked")
+	var store:=fresh(path)
+	# Only the genuinely earned fitting inventory carries into this separate
+	# baseline diagnostic. A previous RC2 campaign completion would otherwise
+	# outrank the independent baseline completion in the record ledger.
+	# No copied route receipt, progress, clear or entitlement is allowed.
+	var owned:Dictionary=store.fresh_profile()
+	owned.owned_modules=earned.profile.owned_modules.duplicate(true)
+	owned.owned_styles=earned.profile.owned_styles.duplicate(true)
+	check(store.save_profile(owned)==OK,"Copy exact real earned ownership into fresh isolated baseline diagnostic")
+	check(store.load_profile()==OK and store.profile==owned and store.profile.owned_modules==earned.profile.owned_modules and not store.profile.has("core_mode_records") and Session.isolated(store),"Exact cold actual six-role acquisition, no old campaign authority")
+	# Dispose the finished acquisition scene before its private profile.
+	# The independent baseline scene starts only after all borrowed audio,
+	# source resources and the prior session have been released.
+	var finished:=current_scene as Sortie
+	if finished!=null:
+		if finished._core_sfx!=null:finished._core_sfx.reset()
+		for audio in finished.find_children("*","AudioStreamPlayer",true,false):audio.stop();audio.stream=null
+		finished.queue_free()
+		await process_frame
+		await process_frame
+	acquired_normal=null
+	earned.free()
+	await process_frame
 	return store
 
 
