@@ -1839,6 +1839,43 @@ jobs:
           $log | Write-Output
           if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^S09d1 actual Normal rank carry stages=2 retry_save=1 standalone=1 failures=0$')) { throw "S09d1 actual carry authority failed" }
 
+      - name: Verify S13a actual Hive strategic campaign authority on Windows
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 's13a-hive-strategy'
+          $pilot = (Resolve-Path tools/s13a_hive_strategy_campaign_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot res://rc/private_core_entry.tscn 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^S13a actual Hive strategic clears=2 failures=0$')) { throw "S11c actual Colony equipment demonstration failed" }
+      - name: Verify S13b1 actual Hive protected delivery on Windows
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 's13b1-hive-delivery'
+          $pilot = (Resolve-Path tools/s13b1_hive_delivery_campaign_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot res://rc/private_core_entry.tscn 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^S13b1 actual Hive delivery clears=2 failures=0$')) { throw "S11c actual Colony equipment demonstration failed" }
+      - name: Verify S13b2 actual Hive linked reinforcement return on Windows
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 's13b2-hive-return'
+          $pilot = (Resolve-Path tools/s13b2_hive_return_campaign_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot res://rc/private_core_entry.tscn 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^S13b2 actual Hive return clears=2 failures=0$')) { throw "S11c actual Colony equipment demonstration failed" }
+      - name: Verify S13c actual Hive physical and terminal demonstrations on Windows
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 's13c-hive-demo'
+          $pilot = (Resolve-Path tools/s13c_hive_equipment_demo_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot res://rc/private_core_entry.tscn 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^S13c actual Hive demo clears=2 collected=1 banked=1 failures=0$')) { throw "S11c actual Colony equipment demonstration failed" }
+
   windows-rc3-orbital:
     if: ${{ github.event_name == 'workflow_dispatch' || contains(github.event.pull_request.labels.*.name, 'full-checkpoint') }}
     runs-on: windows-2022
@@ -2030,43 +2067,6 @@ jobs:
           $code = $LASTEXITCODE
           $log | Write-Output
           if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^S12c actual Crimson demo clears=2 collected=1 banked=1 failures=0$')) { throw "S11c actual Colony equipment demonstration failed" }
-      - name: Verify S13a actual Hive strategic campaign authority on Windows
-        shell: pwsh
-        run: |
-          $env:APPDATA = Join-Path $env:RUNNER_TEMP 's13a-hive-strategy'
-          $pilot = (Resolve-Path tools/s13a_hive_strategy_campaign_smoke.gd).Path
-          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot res://rc/private_core_entry.tscn 2>&1
-          $code = $LASTEXITCODE
-          $log | Write-Output
-          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^S13a actual Hive strategic clears=2 failures=0$')) { throw "S11c actual Colony equipment demonstration failed" }
-      - name: Verify S13b1 actual Hive protected delivery on Windows
-        shell: pwsh
-        run: |
-          $env:APPDATA = Join-Path $env:RUNNER_TEMP 's13b1-hive-delivery'
-          $pilot = (Resolve-Path tools/s13b1_hive_delivery_campaign_smoke.gd).Path
-          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot res://rc/private_core_entry.tscn 2>&1
-          $code = $LASTEXITCODE
-          $log | Write-Output
-          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^S13b1 actual Hive delivery clears=2 failures=0$')) { throw "S11c actual Colony equipment demonstration failed" }
-      - name: Verify S13b2 actual Hive linked reinforcement return on Windows
-        shell: pwsh
-        run: |
-          $env:APPDATA = Join-Path $env:RUNNER_TEMP 's13b2-hive-return'
-          $pilot = (Resolve-Path tools/s13b2_hive_return_campaign_smoke.gd).Path
-          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot res://rc/private_core_entry.tscn 2>&1
-          $code = $LASTEXITCODE
-          $log | Write-Output
-          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^S13b2 actual Hive return clears=2 failures=0$')) { throw "S11c actual Colony equipment demonstration failed" }
-      - name: Verify S13c actual Hive physical and terminal demonstrations on Windows
-        shell: pwsh
-        run: |
-          $env:APPDATA = Join-Path $env:RUNNER_TEMP 's13c-hive-demo'
-          $pilot = (Resolve-Path tools/s13c_hive_equipment_demo_smoke.gd).Path
-          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot res://rc/private_core_entry.tscn 2>&1
-          $code = $LASTEXITCODE
-          $log | Write-Output
-          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^S13c actual Hive demo clears=2 collected=1 banked=1 failures=0$')) { throw "S11c actual Colony equipment demonstration failed" }
-
   windows-rc3-horizon-armada:
     if: ${{ github.event_name == 'workflow_dispatch' || contains(github.event.pull_request.labels.*.name, 'full-checkpoint') }}
     runs-on: windows-2022
@@ -2127,15 +2127,6 @@ jobs:
           $code = $LASTEXITCODE
           $log | Write-Output
           if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^S14c actual Horizon utility clears=2 collected=1 failures=0$')) { throw "S14c actual Horizon utility recovery failed" }
-      - name: Verify S15a actual Armada strategic campaign on Windows
-        shell: pwsh
-        run: |
-          $env:APPDATA = Join-Path $env:RUNNER_TEMP 's15a-armada-strategy'
-          $pilot = (Resolve-Path tools/s15a_armada_strategy_campaign_smoke.gd).Path
-          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot res://rc/private_core_entry.tscn 2>&1
-          $code = $LASTEXITCODE
-          $log | Write-Output
-          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^S15a actual Armada strategic clears=2 failures=0$')) { throw "S15a actual Armada strategy failed" }
       - name: Verify T09 actual four-mode rank cap dispatch and visual rows on Windows
         shell: pwsh
         run: |
@@ -2156,6 +2147,49 @@ jobs:
           $log | Write-Output
           if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^T10 actual rare maximum-rank collected modes=4 physical_origins=4 failures=0$')) { throw "T10 verification failed" }
 
+
+  windows-rc3-armada:
+    if: ${{ github.event_name == 'workflow_dispatch' || contains(github.event.pull_request.labels.*.name, 'full-checkpoint') }}
+    runs-on: windows-2022
+    timeout-minutes: 45
+    env:
+      GODOT_VERSION: '4.7.2'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+
+      - name: Install matching Godot editor
+        shell: pwsh
+        run: |
+          $version = $env:GODOT_VERSION
+          $release = "https://github.com/godotengine/godot-builds/releases/download/$version-stable"
+          $editorZip = Join-Path $env:RUNNER_TEMP "godot-editor.zip"
+          curl.exe --fail --silent --show-error --location --retry 2 "$release/Godot_v$version-stable_win64.exe.zip" --output $editorZip
+          if ($LASTEXITCODE -ne 0) { throw "Godot editor download failed" }
+          $editorDir = Join-Path $env:RUNNER_TEMP "godot-editor"
+          Expand-Archive -LiteralPath $editorZip -DestinationPath $editorDir
+          $editor = Get-ChildItem -Path $editorDir -Filter '*_console.exe' -File -Recurse | Select-Object -First 1
+          if (-not $editor) { throw "Godot console editor was not found" }
+          "GODOT_EDITOR=$($editor.FullName)" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+
+      - name: Import source project on this runner
+        shell: pwsh
+        run: |
+          $log = & $env:GODOT_EDITOR --headless --path game --editor --import --quit 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:')) { throw "Godot source import failed" }
+
+      - name: Verify S15a actual Armada strategic campaign on Windows
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 's15a-armada-strategy'
+          $pilot = (Resolve-Path tools/s15a_armada_strategy_campaign_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot res://rc/private_core_entry.tscn 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^S15a actual Armada strategic clears=2 failures=0$')) { throw "S15a actual Armada strategy failed" }
   windows-rc3-modes:
     if: ${{ github.event_name == 'workflow_dispatch' || contains(github.event.pull_request.labels.*.name, 'full-checkpoint') }}
     runs-on: windows-2022
@@ -2436,7 +2470,7 @@ jobs:
     # Only the checkpoint runs this complete gate; never accept skipped jobs
     # as a successful full checkpoint.
     if: ${{ always() && (github.event_name == 'workflow_dispatch' || contains(github.event.pull_request.labels.*.name, 'full-checkpoint')) }}
-    needs: [windows-package, windows-legacy, windows-core, windows-normal-core, windows-expert-early, windows-expert-late, windows-campaign, windows-private-package, windows-expert-profiles, windows-rc2-integration, windows-bullet-normal, windows-bullet-expert, windows-paced-expert, windows-full-campaign, windows-rc3-orbital, windows-rc3-colony, windows-rc3-crimson-hive, windows-rc3-horizon-armada, windows-rc3-modes]
+    needs: [windows-package, windows-legacy, windows-core, windows-normal-core, windows-expert-early, windows-expert-late, windows-campaign, windows-private-package, windows-expert-profiles, windows-rc2-integration, windows-bullet-normal, windows-bullet-expert, windows-paced-expert, windows-full-campaign, windows-rc3-orbital, windows-rc3-colony, windows-rc3-crimson-hive, windows-rc3-horizon-armada, windows-rc3-armada, windows-rc3-modes]
     runs-on: ubuntu-latest
     steps:
       - name: Require every Windows job to pass
@@ -2459,8 +2493,9 @@ jobs:
           RC3_COLONY: ${{ needs.windows-rc3-colony.result }}
           RC3_CRIMSON_HIVE: ${{ needs.windows-rc3-crimson-hive.result }}
           RC3_HORIZON_ARMADA: ${{ needs.windows-rc3-horizon-armada.result }}
+          RC3_ARMADA: ${{ needs.windows-rc3-armada.result }}
           RC3_MODES: ${{ needs.windows-rc3-modes.result }}
         run: |
-          for result in "$PACKAGE" "$LEGACY" "$CORE" "$CAMPAIGN" "$NORMAL_CORE" "$EXPERT_EARLY" "$EXPERT_LATE" "$PRIVATE_PACKAGE" "$EXPERT_PROFILES" "$RC2_INTEGRATION" "$BULLET_NORMAL" "$BULLET_EXPERT" "$PACED_EXPERT" "$FULL_CAMPAIGN" "$RC3_ORBITAL" "$RC3_COLONY" "$RC3_CRIMSON_HIVE" "$RC3_HORIZON_ARMADA" "$RC3_MODES"; do
+          for result in "$PACKAGE" "$LEGACY" "$CORE" "$CAMPAIGN" "$NORMAL_CORE" "$EXPERT_EARLY" "$EXPERT_LATE" "$PRIVATE_PACKAGE" "$EXPERT_PROFILES" "$RC2_INTEGRATION" "$BULLET_NORMAL" "$BULLET_EXPERT" "$PACED_EXPERT" "$FULL_CAMPAIGN" "$RC3_ORBITAL" "$RC3_COLONY" "$RC3_CRIMSON_HIVE" "$RC3_HORIZON_ARMADA" "$RC3_ARMADA" "$RC3_MODES"; do
             test "$result" = success || exit 1
           done

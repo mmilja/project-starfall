@@ -246,7 +246,7 @@ def check_full_conditions(text: str):
                      "windows-expert-profiles", "windows-rc2-integration", "windows-bullet-normal",
                      "windows-bullet-expert", "windows-paced-expert", "windows-full-campaign",
                      "windows-rc3-orbital", "windows-rc3-colony", "windows-rc3-crimson-hive",
-                     "windows-rc3-horizon-armada", "windows-rc3-modes", "windows-full-playtest"}
+                     "windows-rc3-horizon-armada", "windows-rc3-armada", "windows-rc3-modes", "windows-full-playtest"}
     names = {m.group(1) for m in starts}
     if len(starts) != len(expected_jobs) or names != expected_jobs:
         raise ValueError(f"Full checkpoint job registry differs: {sorted(names ^ expected_jobs)}")
