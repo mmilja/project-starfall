@@ -1571,6 +1571,16 @@ jobs:
           $log | Write-Output
           if ($code -ne 0 -or -not ($log | Select-String '^R31 exact duplicate consolidation and retained source provenance failures=0$')) { throw "R31 source provenance failed" }
 
+      - name: Verify S13b1 actual Hive protected delivery on Windows
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 's13b1-hive-delivery'
+          $pilot = (Resolve-Path tools/s13b1_hive_delivery_campaign_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot res://rc/private_core_entry.tscn 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^S13b1 actual Hive delivery clears=2 failures=0$')) { throw "S11c actual Colony equipment demonstration failed" }
+
   windows-private-package:
     if: ${{ github.event_name == 'workflow_dispatch' || contains(github.event.pull_request.labels.*.name, 'full-checkpoint') }}
     runs-on: windows-2022
@@ -1839,24 +1849,6 @@ jobs:
           $log | Write-Output
           if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^S09d1 actual Normal rank carry stages=2 retry_save=1 standalone=1 failures=0$')) { throw "S09d1 actual carry authority failed" }
 
-      - name: Verify S13a actual Hive strategic campaign authority on Windows
-        shell: pwsh
-        run: |
-          $env:APPDATA = Join-Path $env:RUNNER_TEMP 's13a-hive-strategy'
-          $pilot = (Resolve-Path tools/s13a_hive_strategy_campaign_smoke.gd).Path
-          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot res://rc/private_core_entry.tscn 2>&1
-          $code = $LASTEXITCODE
-          $log | Write-Output
-          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^S13a actual Hive strategic clears=2 failures=0$')) { throw "S11c actual Colony equipment demonstration failed" }
-      - name: Verify S13b1 actual Hive protected delivery on Windows
-        shell: pwsh
-        run: |
-          $env:APPDATA = Join-Path $env:RUNNER_TEMP 's13b1-hive-delivery'
-          $pilot = (Resolve-Path tools/s13b1_hive_delivery_campaign_smoke.gd).Path
-          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot res://rc/private_core_entry.tscn 2>&1
-          $code = $LASTEXITCODE
-          $log | Write-Output
-          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^S13b1 actual Hive delivery clears=2 failures=0$')) { throw "S11c actual Colony equipment demonstration failed" }
       - name: Verify S13b2 actual Hive linked reinforcement return on Windows
         shell: pwsh
         run: |
@@ -2015,6 +2007,15 @@ jobs:
           $code = $LASTEXITCODE
           $log | Write-Output
           if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^S11c actual Colony demo clears=2 collected=3 failures=0$')) { throw "S11c actual Colony equipment demonstration failed" }
+      - name: Verify S18 actual six-sector Expert Bullet strategic campaign on Windows
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 's18-expert-bullet-strategy'
+          $pilot = (Resolve-Path tools/s18_expert_bullet_strategy_campaign_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot res://rc/private_core_entry.tscn 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^S18 actual Expert Bullet strategic clears=6 defense_cycles=[2-9][0-9]* lateral_routes=6 cadence_routes=6 matched_delta=[0-9.]+ failures=0$')) { throw "S18 actual Expert Bullet strategy failed" }
 
   windows-rc3-crimson-hive:
     if: ${{ github.event_name == 'workflow_dispatch' || contains(github.event.pull_request.labels.*.name, 'full-checkpoint') }}
@@ -2259,15 +2260,6 @@ jobs:
           $code = $LASTEXITCODE
           $log | Write-Output
           if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^R32 actual Normal=6 min=[0-9.]+ Expert=6 min=[0-9.]+ Bullet=[0-9.]+ physical_offers=[0-9]+ failures=0$')) { throw "R32 integrated source or actual mode persistence failed" }
-      - name: Verify S16 actual six-sector Expert strategic campaign on Windows
-        shell: pwsh
-        run: |
-          $env:APPDATA = Join-Path $env:RUNNER_TEMP 's16-expert-strategy'
-          $pilot = (Resolve-Path tools/s16_expert_strategy_campaign_smoke.gd).Path
-          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot res://rc/private_core_entry.tscn 2>&1
-          $code = $LASTEXITCODE
-          $log | Write-Output
-          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^S16 actual Expert strategic clears=6 defense_cycles=2 lateral_routes=6 failures=0$')) { throw "S16 actual Expert strategy failed" }
       - name: Verify R36 actual full Bullet campaign authority and independent cold records on Windows
         shell: pwsh
         run: |
@@ -2333,6 +2325,16 @@ jobs:
           $log | Write-Output
           if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^R34 full Bullet actual pairs=12 min=[0-9.]+ max_delta=[0-9.]+ entry=6 pressure_hits=[0-9]+ failures=0$')) { throw "R34 full matched Normal Bullet source failed" }
 
+
+      - name: Verify S13a actual Hive strategic campaign authority on Windows
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 's13a-hive-strategy'
+          $pilot = (Resolve-Path tools/s13a_hive_strategy_campaign_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot res://rc/private_core_entry.tscn 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^S13a actual Hive strategic clears=2 failures=0$')) { throw "S11c actual Colony equipment demonstration failed" }
 
   windows-bullet-expert:
     if: ${{ github.event_name == 'workflow_dispatch' || contains(github.event.pull_request.labels.*.name, 'full-checkpoint') }}
@@ -2421,6 +2423,16 @@ jobs:
           $log | Write-Output
           if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^R38 paced full Expert Bullet actual pairs=12 min=[0-9.]+ max_delta=[0-9.]+ entry=6 pressure_hits=[0-9]+ failures=0$')) { throw "R38 paced actual matched Expert Bullet failed" }
 
+
+      - name: Verify S16 actual six-sector Expert strategic campaign on Windows
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 's16-expert-strategy'
+          $pilot = (Resolve-Path tools/s16_expert_strategy_campaign_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot res://rc/private_core_entry.tscn 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^S16 actual Expert strategic clears=6 defense_cycles=2 lateral_routes=6 failures=0$')) { throw "S16 actual Expert strategy failed" }
 
   windows-full-campaign:
     if: ${{ github.event_name == 'workflow_dispatch' || contains(github.event.pull_request.labels.*.name, 'full-checkpoint') }}
