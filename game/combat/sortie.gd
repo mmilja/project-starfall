@@ -54,6 +54,7 @@ class HostileBolt:
 	var curve: GravityCurve
 	var demonstration_split_remaining:=-1.0
 	var demonstration_effect:StringName
+	var demonstration_pierced_serial:=-1
 	var threat_source: ThreatSource
 	var age := 0.0
 	var position: Vector2
@@ -2232,6 +2233,7 @@ signal equipment_demonstration_secondary_witnessed(value:DemoSecondary)
 signal equipment_demonstration_pod_started(pod:Dictionary)
 signal equipment_demonstration_pod_fired(pod:Dictionary,bolts:Array)
 signal equipment_demonstration_intercepted(source:ThreatSource,index:int,removed:Array)
+signal equipment_demonstration_rail_pierced(bolt:HostileBolt,target_serial:int,before:int,after:int)
 
 func _launch_demonstration(at:Vector2,module:StringName,index:int)->void:
 	var source:=_threats.emitting_source
@@ -2282,7 +2284,7 @@ func _launch_demonstration(at:Vector2,module:StringName,index:int)->void:
 		bolt.threat_source=source.at_muzzle(origin)
 		_append_bolt(bolt)
 		actual.append(bolt)
-	if not actual.is_empty() and module!=EquipmentDemo.FLARE:
+	if not actual.is_empty() and module not in [EquipmentDemo.FLARE,EquipmentDemo.RAIL]:
 		_waves.observe_equipment_demo(module,source,index,actual,_bolts)
 		equipment_demonstration_committed.emit(module,source,index,actual)
 
@@ -2371,6 +2373,22 @@ func _advance_bolts(delta: float, bounds: Rect2, ship_position: Vector2, sector_
 		if bolt.curve != null:
 			travel = minf(travel, GravityCurve.DURATION - bolt.age)
 			next_position = bolt.curve.position_at(bolt.age + travel)
+		if bolt.demonstration_effect==&"rail" and bolt.demonstration_pierced_serial<0 and _waves!=null:
+			var stopped:=false
+			for enemy in _waves.live_enemies.duplicate():
+				if enemy.spawn.demo_rail_panel_for!=bolt.threat_source.authored_id:continue
+				var radius:float=enemy.radius+bolt.radius
+				var hit:=0.0 if bolt.position.distance_to(enemy.position)<=radius else Geometry2D.segment_intersects_circle(bolt.position,next_position,enemy.position,radius)
+				if hit<0.0:continue
+				var before:int=enemy.health
+				_waves.damage_rail_panel(enemy,bolt.threat_source,MISSILE_DAMAGE)
+				if enemy.health<before:
+					bolt.demonstration_pierced_serial=enemy.serial
+					_waves.observe_equipment_rail(bolt,enemy,before,_bolts)
+					equipment_demonstration_rail_pierced.emit(bolt,enemy.serial,before,enemy.health)
+				else:stopped=true
+				break
+			if stopped:_bolts.remove_at(index);continue
 		var from := bolt.position - _previous_ship_position.lerp(ship_position, start_fraction)
 		var ship_end := _previous_ship_position.lerp(ship_position, clampf(start_fraction + travel / delta, 0.0, 1.0))
 		var to := next_position - ship_end

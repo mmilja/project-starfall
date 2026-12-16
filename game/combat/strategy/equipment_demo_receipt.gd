@@ -21,6 +21,7 @@ const Targets:={
 	Demo.THREADBEAM:[&"split_signal",&"signal_rook",&""],
 	Demo.DART:[&"picket_line",&"signal_rook",&""],
 	Demo.INTERCEPT:[&"feeding_lane",&"center",&""],
+	Demo.RAIL:[&"",&"p01_rook_carrier",&"p01_carrier_capacitor"],
 	Demo.SWEEP:[&"p00_approach",&"p00_second_rook",&""],
 	Demo.ANCHOR:[&"p04_relay_gantry",&"p04_gantry_tail",&""],
 }
@@ -52,9 +53,13 @@ func _init(base:CombatEncounter,actual:CombatEncounter,wave_id:StringName,owner:
 	var target:Array=Targets[weapon]
 	var stock_source:CombatEncounter=Crimson if weapon==Demo.THREADBEAM else (Armada if weapon==Demo.DART else (Hive if weapon==Demo.INTERCEPT else Opening))
 	var route_id:="the_hive" if weapon==Demo.INTERCEPT else String(stock_source.id)
-	if weapon in [Demo.ANCHOR,Demo.SWEEP]:
+	if weapon in [Demo.ANCHOR,Demo.SWEEP,Demo.RAIL]:
 		if reference.get("route")!="dead_colony" or reference.get("recipe")!=Dynamic.NormalRecipes["dead_colony"] or not Dynamic.verify(reference):return
 		stock_source=reference.encounter;route_id="dead_colony"
+		if weapon==Demo.RAIL:
+			var matches:=stock_source.waves.filter(func(w):return String(w.id).begins_with("p01_salvage_line") and w.spawns.any(func(a):return a.id==&"p01_rook_carrier" and a.reward_id==&"p01_carrier_capacitor"))
+			if matches.size()!=1:return
+			target=[matches[0].id,target[1],target[2]]
 	if base.id!=stock_source.id:return
 	var first:=_actor(actual,wave_id,owner)
 	var later:=_actor(actual,target[0],target[1])
@@ -146,6 +151,15 @@ func observe_intercept(director,source:Threat,index:int,before:Array,removed:Arr
 		seen[shot]=true
 	_source_serial=source.instance_serial;_next=Demo.count(module)
 	events.append({"kind":&"committed","module":module,"wave":intro_wave,"actor":intro_actor,"serial":_source_serial,"index":index,"removed":removed.size()})
+	return true
+
+# Physical accepted small panel penetration, not launch or warning.
+func observe_rail(director,bolt,target,before:int,live:Array)->bool:
+	if not valid or module!=Demo.RAIL or _used or _next!=0 or director.wave_index!=intro_wave or bolt==null or bolt not in live or bolt.demonstration_effect!=&"rail" or bolt.threat_source==null or bolt.threat_source.kind!=Threat.Kind.ENEMY_MUZZLE or bolt.threat_source.authored_id!=intro_actor or target==null or target.spawn.demo_rail_panel_for!=intro_actor or target.spawn.reward_id!=&"" or target.radius>15.0 or target.health>=before or bolt.demonstration_pierced_serial!=target.serial or bolt.position.distance_to(target.position)>target.radius+bolt.radius+Demo.POD_SPEED/60.0+.01:return false
+	var actors=director.live_enemies.filter(func(e):return e.serial==bolt.threat_source.instance_serial and e.spawn.id==intro_actor)
+	if actors.size()!=1 or actors[0].spawn.demonstration_module!=module:return false
+	_source_serial=bolt.threat_source.instance_serial;_next=1
+	events.append({"kind":&"committed","module":module,"wave":intro_wave,"actor":intro_actor,"serial":_source_serial,"index":0,"bolt":bolt.serial,"panel":target.serial})
 	return true
 
 # Only WaveDirector's accepted lethal source path calls consume.

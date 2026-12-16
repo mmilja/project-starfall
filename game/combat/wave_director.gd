@@ -56,6 +56,7 @@ class LiveEnemy:
 	var return_source_serial:=-1
 	var convoy_source_serial:=-1
 	var demonstration_index:=0
+	var rail_panel_opened:=false
 	var field_shield_hit_at:=-INF
 	var commander_tell := false
 	var command_first_at := -1.0
@@ -637,6 +638,9 @@ func observe_equipment_secondary_witness(value,live:Array)->bool:
 func observe_equipment_intercept(source,index:int,before:Array,removed:Array,remaining:Array)->bool:
 	return _equipment_demo_gate!=null and _equipment_demo_gate.observe_intercept(self,source,index,before,removed,remaining)
 
+func observe_equipment_rail(bolt,target,before:int,live:Array)->bool:
+	return _equipment_demo_gate!=null and _equipment_demo_gate.observe_rail(self,bolt,target,before,live)
+
 func equipment_demo_events()->Array[Dictionary]:
 	var out:Array[Dictionary]=[]
 	if _equipment_demo_gate!=null:out.assign(_equipment_demo_gate.events)
@@ -959,13 +963,29 @@ func remove_defused_mine(mine: Mine) -> void:
 
 
 func field_shield_active(enemy:LiveEnemy)->bool:
-	return enemy.spawn.field_shield_seconds>0.0 and _time<enemy.started_at+enemy.spawn.field_shield_seconds
+	return not enemy.rail_panel_opened and enemy.spawn.field_shield_seconds>0.0 and _time<enemy.started_at+enemy.spawn.field_shield_seconds
 
 func can_damage(enemy: LiveEnemy) -> bool:
 	# Explicit variant only: completely off-field/hidden source cannot
 	# create a danger cue the player cannot see.
 	if enemy.volatile_selected and (enemy.withdrawing() or not _field.has_point(enemy.position)):return false
 	return not field_shield_active(enemy) and enemy.visibility >= 1.0 and protecting_relay(enemy) == null and (enemy.definition.behavior != Enemy.Behavior.BASTION or core_is_open(enemy))
+
+
+# Candidate-only actual hostile rail penetration of its declared small
+# expendable panel. It is not a player kill and cannot create player
+# score, reward, objective, adaptive pickup or mastery credit.
+func damage_rail_panel(panel:LiveEnemy,source,amount:int)->bool:
+	if panel not in live_enemies or panel.spawn.demo_rail_panel_for.is_empty() or source==null or source.authored_id!=panel.spawn.demo_rail_panel_for or panel.required or not panel.spawn.reward_id.is_empty() or panel.radius>15.0 or amount<=0:return false
+	if not live_enemies.any(func(a):return a.serial==source.instance_serial and a.spawn.id==source.authored_id and a.spawn.demonstration_module==&"rail_capacitor"):return false
+	# The paired panel's own field releases at the physical rear
+	# contact of its exact source. Player fire cannot remove the
+	# demonstration panel in the preceding tick.
+	panel.rail_panel_opened=true
+	if not can_damage(panel):return false
+	panel.health=maxi(0,panel.health-amount)
+	if panel.health==0:live_enemies.erase(panel)
+	return true
 
 
 func damage(enemy: LiveEnemy, amount: int) -> void:

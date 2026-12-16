@@ -47,3 +47,6 @@ extends Resource
 
 ## Explicit finite hostile equipment signature source (candidate only).
 @export var demonstration_module: StringName
+
+## Exact finite expendable small hull paired with one real rail source.
+@export var demo_rail_panel_for:StringName
