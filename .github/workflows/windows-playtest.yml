@@ -51,9 +51,7 @@ on:
       - 'tools/dead_colony_smoke.gd'
       - 'tools/gf01_furnace_smoke.gd'
       - 'tools/gf03_split_brood_smoke.gd'
-      - 'tools/gf04_protected_floor_smoke.gd'
       - 'tools/gf05_profiles_smoke.gd'
-      - 'tools/gf06_finale_smoke.gd'
       - 'tools/c01_core_survival_smoke.gd'
       - 'tools/c02_passive_shield_smoke.gd'
       - 'tools/c03_adaptive_recovery_smoke.gd'
@@ -143,12 +141,6 @@ on:
       - 'tools/combat_opening_waves_smoke.gd'
       - 'tools/combat_warden_smoke.gd'
   workflow_dispatch:
-    inputs:
-      historical_pilots:
-        description: 'Also run superseded GF04 protected-floor and GF06 finale pilots'
-        type: boolean
-        required: false
-        default: false
 
 permissions:
   contents: read
@@ -1013,23 +1005,6 @@ jobs:
           $log | Write-Output
           if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:') -or -not ($log | Select-String '^N03 qualification rows=6 offline assemblies=6 observed Colony=96, named layouts=12 failures=0$')) { throw "N03 qualification contract failed" }
 
-      - name: Compare live Orbital protected-tier pilot and capture warning
-        if: ${{ github.event_name == 'workflow_dispatch' && inputs.historical_pilots }}
-        shell: pwsh
-        run: |
-          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'gf04-profile'
-          & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script (Resolve-Path tools/gf04_protected_floor_smoke.gd).Path
-          if ($LASTEXITCODE -ne 0) { throw "GF04 protected floor checks failed" }
-          & $env:GODOT_EDITOR --path game --audio-driver Dummy --fixed-fps 60 --script (Resolve-Path tools/gf04_protected_floor_smoke.gd).Path -- --capture --capture-only
-          if ($LASTEXITCODE -ne 0) { throw "GF04 protected floor warning capture failed" }
-
-      - uses: actions/upload-artifact@v4
-        if: ${{ github.event_name == 'workflow_dispatch' && inputs.historical_pilots }}
-        with:
-          name: Starfall-GF04-protected-tier-cue
-          path: ${{ runner.temp }}/gf04-profile/Godot/app_userdata/Project Starfall/gf04-protected-warning.png
-          if-no-files-found: error
-
       - name: Verify internal GF05 ten-tier weapon behavior and visuals
         shell: pwsh
         run: |
@@ -1043,23 +1018,6 @@ jobs:
         with:
           name: Starfall-GF05-weapon-profile-cues
           path: ${{ runner.temp }}/gf05-profile/Godot/app_userdata/Project Starfall/gf05-*.png
-          if-no-files-found: error
-
-      - name: Verify internal GF06 Final Armada earning and fixed-tier boss
-        if: ${{ github.event_name == 'workflow_dispatch' && inputs.historical_pilots }}
-        shell: pwsh
-        run: |
-          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'gf06-profile'
-          & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script (Resolve-Path tools/gf06_finale_smoke.gd).Path
-          if ($LASTEXITCODE -ne 0) { throw "GF06 natural and fixed-tier checks failed" }
-          & $env:GODOT_EDITOR --path game --audio-driver Dummy --fixed-fps 60 --script (Resolve-Path tools/gf06_finale_smoke.gd).Path -- --capture --capture-only
-          if ($LASTEXITCODE -ne 0) { throw "GF06 finale cue captures failed" }
-
-      - uses: actions/upload-artifact@v4
-        if: ${{ github.event_name == 'workflow_dispatch' && inputs.historical_pilots }}
-        with:
-          name: Starfall-GF06-finale-progression-cues
-          path: ${{ runner.temp }}/gf06-profile/Godot/app_userdata/Project Starfall/gf06-*.png
           if-no-files-found: error
 
   windows-normal-core:
