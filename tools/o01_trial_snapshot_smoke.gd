@@ -4,65 +4,10 @@ const Trials := preload("res://combat/trial_catalog.gd")
 var scene: Node
 
 
+# Shared authored-trial helper retained for current Core Thread probe.
 func verify() -> void:
-	root.size = Vector2i(720, 960)
-	var store := root.get_node("LocalProfile")
-	var ctx := root.get_node("LaunchContext")
-	store.save_path = "user://o01-trials-%d.save" % OS.get_process_id()
-	var profile: Dictionary = store.fresh_profile()
-	profile.settings = {"Music": 0, "Effects": 0, "Warning Signals": 0}
-	profile.owned_modules.append("plasma_spreader")
-	profile.equipment.primary = "plasma_spreader"
-	check(store.save_profile(profile) == OK, "Save owned active build")
-	root.get_node("Access").apply()
-	check(Trials.PUBLIC_IDS.size() == 3 and Trials.TRIALS.size() == 4, "Stable distinct IDs")
-	for id in Trials.PUBLIC_IDS:
-		for slot in Trials.TRIALS[id].loaner:
-			check(Trials.TRIALS[id].loaner[slot] in store.SLOT_MODULES[slot], "Valid loaner slot")
-	check(not ctx.launch_trial("bad", Trials.LOANER, "Classic") and not ctx.launch_trial(Trials.HOLD, "bad", "Classic"), "Reject invalid trial/category")
-	check(not ctx.launch_trial(Trials.HOLD, Trials.LOANER, "Classic", Trials.ONE_HIT) and not ctx.launch_trial(Trials.COMPARISON, Trials.OWNED, "Classic"), "Rule scoped only to fixed comparison")
-	check(not ctx.launch_trial(Trials.COMPARISON, Trials.LOANER, "Wide"), "Comparison stays Classic")
-	for field in ["Classic", "Wide"]:
-		for category in [Trials.LOANER, Trials.OWNED]:
-			var before: Dictionary = store.profile.duplicate(true)
-			check(ctx.launch_trial(Trials.HOLD, category, field), "Single actual trial launch path")
-			await scene_changed
-			scene = current_scene
-			await quiet()
-			var snapshot: Dictionary = scene.trial_snapshot()
-			check(snapshot.field == field and snapshot.category == category and snapshot.rule == Trials.CURRENT, "Captured field, category, baseline")
-			check(scene._waves.validation_errors.is_empty() and scene.field_name() == field and scene._visual_gear == snapshot.gear and scene.get_node("%RouteName").text.contains(category), "Actual fixture route/gear")
-			var primary := "threadbeam" if category == Trials.LOANER else "plasma_spreader"
-			check(scene._visual_gear.primary == primary and store.profile == before and not store.profile.owned_modules.has("threadbeam"), "Loaner does not mutate active build or ownership")
-			var first := trace()
-			var changed: Dictionary = store.profile.duplicate(true)
-			changed.equipment.primary = "pulse_cannon"
-			check(store.save_profile(changed) == OK, "Change profile while fixture owns launch")
-			snapshot.gear.primary = "pulse_cannon"
-			scene.retry()
-			scene.set_physics_process(false)
-			scene._ship.set_physics_process(false)
-			check(scene._visual_gear.primary == primary and scene.field_name() == field and scene.trial_snapshot().gear.primary == primary, "Retry immutable despite caller and profile changes")
-			check(trace() == first, "Same fixture step trace and state")
-			check(store.save_profile(before) == OK, "Restore owned profile")
-	check(ctx.launch_trial(Trials.COMPARISON, Trials.LOANER, "Classic"), "Same comparison launch path")
-	await scene_changed
-	scene = current_scene
-	await quiet()
-	var comparison: Dictionary = scene.trial_snapshot()
-	check(comparison.id == Trials.COMPARISON and comparison.rule == Trials.CURRENT and scene._visual_gear == store.STARTERS, "Fixed comparison loaner")
-	scene.retry()
-	check(scene.trial_snapshot() == comparison and scene.run.lives == 3 and scene.run.shield_energy == 100, "Comparison Retry resets baseline state")
-	ctx.launch("orbital_defense")
-	await scene_changed
-	scene = current_scene
-	await quiet()
-	check(scene.trial_snapshot().is_empty() and scene._visual_gear.primary == "plasma_spreader" and not store.profile.owned_modules.has("threadbeam"), "Ordinary campaign restores actual owned build, no loaner access")
-	check(store.profile.sector_records.is_empty() and store.profile.remix_records.is_empty() and store.load_profile() == OK and store.profile.equipment.primary == "plasma_spreader", "No campaign records or loaner ownership on disk")
-	current_scene.queue_free()
-	await process_frame
-	print("O01 trial snapshot failures=", failures)
-	quit(int(failures > 0))
+	check(false,"Historical Legacy trial snapshot test has been retired")
+	quit(1)
 
 
 func quiet() -> void:

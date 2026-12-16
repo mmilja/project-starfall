@@ -27,7 +27,7 @@ func verify() -> void:
 	var hint := scene.core_control_hint()
 	check(scene.run.uses_core_rules() and "Left mouse" in hint and "Right mouse" in hint and "Space" in hint and "X" in hint,
 		"Core control labels tell actual mouse and keyboard bindings")
-	check(not scene._lives_label.visible and not scene._shield_status.visible and not "%" in scene._loadout_label.text and "○○○" in scene._loadout_label.text,
+	check(not scene._lives_label.visible and not scene.has_node("%ShieldStatus") and not "%" in scene._loadout_label.text and "○○○" in scene._loadout_label.text,
 		"Core shows passive pips, not battery or lives")
 	check(Rect2(Vector2.ZERO, root.get_visible_rect().size).encloses(scene._loadout_label.get_global_rect()), "Large HUD fits logical viewport")
 	edge(MOUSE_BUTTON_LEFT, true)
@@ -38,7 +38,7 @@ func verify() -> void:
 	tap(MOUSE_BUTTON_RIGHT)
 	check(scene.run.missile_charges == ammo - 1, "Real RMB fires only secondary")
 	tap(MOUSE_BUTTON_MIDDLE)
-	check(scene.run.missile_charges == ammo - 1 and scene._reflected.is_empty(), "Middle mouse and active shield do not fire in Core")
+	check(scene.run.missile_charges == ammo - 1 and not scene.has_signal("shield_contact_resolved"), "Middle mouse and active shield do not fire in Core")
 	key_event(KEY_SPACE, true)
 	step(8)
 	key_event(KEY_SPACE, false)
@@ -116,7 +116,7 @@ func verify() -> void:
 	while Time.get_ticks_msec() < deadline:
 		await process_frame
 	check(not InputMap.has_action(id_primary) and not InputMap.has_action(id_secondary)
-		and InputMap.action_get_events(&"active_shield").size() == 2, "Fixture action teardown leaves unchanged Legacy active shield bindings")
+		and not InputMap.has_action(&"active_shield"), "Fixture teardown leaves no obsolete active shield action")
 	if failures == 0:
 		print("C13 Core HUD, real controls, capture, focus, Toggle and Results passed")
 	quit(int(failures != 0))

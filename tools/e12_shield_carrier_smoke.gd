@@ -52,10 +52,10 @@ func verify() -> void:
 				"Overcap retains the same item, no score or recharge")
 			var item = scene._range._pickups[0]
 			scene.run.primary_tier = 10
-			Input.action_press("active_shield")
+			check(not InputMap.has_action("active_shield"),"No active shield action")
 			accepted_hit(scene)
 			check(scene.run.primary_tier == 10 and scene.run.passive_shields == cap and scene._range._pickups.is_empty()
-				and item.kind == State.Pickup.SHIELD and scene._reflected.is_empty(),
+				and item.kind == State.Pickup.SHIELD and not scene.has_signal("shield_contact_resolved"),
 				"Actual first hull hit spends one before collecting existing falling overcap item")
 			for i in cap:
 				accepted_hit(scene)
@@ -71,7 +71,6 @@ func verify() -> void:
 				"Actual T1 shield absorbs one ordinary accepted hit")
 			scene._range._add_pickup(State.Pickup.SHIELD, scene._ship.position)
 			accepted_hit(scene)
-			Input.action_release("active_shield")
 			check(not scene.run.is_alive() and scene.run.passive_shields == 0 and scene.run.primary_tier == 1,
 				"Fatal unshielded T1 hit beats actual co-located pickup")
 			scene.retry()
@@ -81,11 +80,6 @@ func verify() -> void:
 				"Actual Retry clears empty/filled reserve and restarts at stock")
 			scene.queue_free()
 			await process_frame
-	var legacy := mount(Utility.RIG, "A", false)
-	check(not legacy.run.uses_core_rules() and legacy.run.shield_energy == 100.0 and legacy.run.passive_shield_cap == 0,
-		"Legacy recharge setup and current active rules remain exact")
-	legacy.queue_free()
-	await process_frame
 	if failures == 0:
 		print("E12 finite shield verified: empty reserve versus reach, both inputs, cap/same-step pickup, T10/T1/fatal and Retry")
 	quit(int(failures > 0))

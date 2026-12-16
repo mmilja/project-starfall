@@ -1232,7 +1232,7 @@ func _input(event: InputEvent) -> void:
 			return
 		var core_controls := _core_controls_active()
 		for action in get_node("/root/Access").ACTIONS:
-			if action != capture and (not core_controls or action != "active_shield") and event.is_action(_controls_action(action)):
+			if action != capture and event.is_action(_controls_action(action)):
 				message.text = "Already used by %s. Choose another input." % action.capitalize()
 				return
 		var settings: Dictionary = get_node("/root/Access").Preferences.sanitized(get_node("/root/LocalProfile").profile.settings)

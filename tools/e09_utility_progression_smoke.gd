@@ -132,11 +132,6 @@ func verify() -> void:
 			and engine._utility.reach_bonus(State.Pickup.WEAPON) == 0.0, "No active shield or pickup change in Engine")
 		engine.queue_free()
 		await process_frame
-	var legacy := mount(Utility.RIG, "A", false)
-	check(not legacy.run.uses_core_rules() and legacy.run.shield_energy == 100.0 and legacy._range.utility_pickup_candidate == null,
-		"Legacy inventory, rechargeable shield and range are not adapted")
-	legacy.queue_free()
-	await process_frame
 	var fatal := mount(Utility.RIG, "A")
 	fatal._waves.wave_cleared.emit(0)
 	fatal.run.primary_tier = 1
@@ -146,5 +141,5 @@ func verify() -> void:
 	fatal.queue_free()
 	await process_frame
 	if failures == 0:
-		print("E09 utility verified: actual authored rank proofs, physical pickup radii, straight keyboard/mouse Hold/Toggle and Legacy separation")
+		print("E09 utility verified: actual authored rank proofs, physical pickup radii, straight keyboard/mouse Hold/Toggle and no active shield")
 	quit(int(failures > 0))

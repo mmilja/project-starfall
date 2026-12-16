@@ -88,7 +88,7 @@ func stock_parity() -> void:
 		for i in shots.size():
 			check(scene._bolts.has(shots[i]) == (i not in [1, 2, 3]),
 				"Stock/rank-one exact cone edges, nearest distances and launch-order tie %d" % i)
-		check(not scene._bolts.has(curved) and scene._reflected.is_empty() and scene.run.score == 0,
+		check(not scene._bolts.has(curved) and not scene.has_signal("shield_contact_resolved") and scene.run.score == 0,
 			"Ordinary curved projectile clears without reflected projectile or score")
 		if path != Ledger.Path.STOCK:
 			check(scene.paid_intercept().bolt_serials == [curved.serial, shots[1].serial, shots[2].serial, shots[3].serial],

@@ -32,19 +32,15 @@ func hit(shielded: bool) -> void:
 func verify() -> void:
 	var profile := root.get_node("LocalProfile")
 	var untouched: Dictionary = profile.profile.duplicate(true)
-	var legacy_return := BaseScene.instantiate() as Sortie
 	var forbidden_return := BaseScene.instantiate() as Sortie
-	for fixture in [legacy_return, forbidden_return]:
-		fixture.sector_id = "event_horizon_remix"
-		fixture.encounter = HorizonRemix
+	forbidden_return.sector_id = "event_horizon_remix"
+	forbidden_return.encounter = HorizonRemix
 	forbidden_return.core_survival_fixture = true
 	forbidden_return.fixture_results = true
-	check(legacy_return.select_objective("return_path") and not forbidden_return.select_objective("return_path"),
-		"Actual Return Path definition remains selectable only in Legacy")
-	for fixture in [legacy_return, forbidden_return]:
-		mount(fixture)
-		scene.queue_free()
-		await process_frame
+	check(not forbidden_return.select_objective("return_path"),"Historical Return Path cannot be selected by Core")
+	mount(forbidden_return)
+	scene.queue_free()
+	await process_frame
 	check(Compat.requires_legacy_reflect("prism_veil") and Compat.requires_legacy_reflect(Trials.RETURN)
 		and Compat.utility_role("reflection_lens") == &"legacy_only_pending_review"
 		and Compat.utility_role("standard_shield") == &"neutral_no_active_shield"
@@ -122,7 +118,7 @@ func verify() -> void:
 		check(scene.run.core_unshielded_contacts == 0 and scene.run.passive_shields == 0, "Retry resets Core goal ledger")
 		scene.queue_free()
 		await process_frame
-	for core in [false, true]:
+	for core in [true]:
 		var fixed := CoreScene.instantiate() as Sortie
 		fixed.core_survival_fixture = core
 		fixed.encounter = fixed.encounter.duplicate_deep(Resource.DEEP_DUPLICATE_ALL)
@@ -132,8 +128,6 @@ func verify() -> void:
 				break
 		fixed.encounter.requires_terminal = false
 		mount(fixed)
-		if not core:
-			scene.run.set_shield_energy(25)
 		scene._waves.advance(1.0)
 		var rook = scene._waves.belt_member(&"shield_rook")
 		check(rook != null, "Authored shield-bearing Rook exists")
@@ -145,11 +139,10 @@ func verify() -> void:
 					at = item.position
 			check(at != Vector2.ZERO and scene.run.passive_shields == 0, "Authored Rook launch is not an immediate grant")
 			scene._range.advance_pickups(STEP, scene.field_rect, at, at)
-			check((scene.run.passive_shields == 1 and scene.run.shield_energy == 0.0) if core else
-				(scene.run.passive_shields == 0 and scene.run.shield_energy > 25.0), "Same authored pickup becomes one finite charge only under Core")
+			check(scene.run.passive_shields == 1 and scene.run.shield_energy == 0.0,"Authored pickup grants one finite passive charge")
 		scene.queue_free()
 		await process_frame
 	check(profile.profile == untouched, "No campaign ownership, preset, legacy mastery or Trial record changed in live profile")
 	if failures == 0:
-		print("C17 compatibility verified: Core Saffron and actual Thread v2, Legacy reflect separation, authored finite shield pickup")
+		print("C17 compatibility verified: Core Saffron and actual Thread v2, historical reflect excluded, authored finite shield pickup")
 	quit(int(failures > 0))

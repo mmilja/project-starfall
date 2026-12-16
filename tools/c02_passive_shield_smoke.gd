@@ -68,15 +68,15 @@ func verify() -> void:
 	var traced: Array[Dictionary] = []
 	var on_contact := func(event: Dictionary): traced.append(event)
 	scene.run.core_damage_accepted.connect(on_contact)
-	Input.action_press("active_shield")
+	check(not InputMap.has_action("active_shield"),"Obsolete active shield action absent")
 	# The old intercept radius must not spend any charges on a non-hull hit.
 	scene._launch_terminal_bolt(scene._ship.position + Vector2(30, 0), Vector2.DOWN)
 	step(scene)
-	check(traced.is_empty() and scene.run.passive_shields == 3 and scene._reflected.is_empty(), "Holding former shield button cannot intercept a hull near miss")
+	check(traced.is_empty() and scene.run.passive_shields == 3 and not scene.has_signal("shield_contact_resolved"), "Holding former shield button cannot intercept a hull near miss")
 	scene._launch_heavy(scene._ship.position)
 	scene._launch_terminal_bolt(scene._ship.position, Vector2.DOWN)
 	step(scene)
-	check(traced.size() == 1 and traced[0].absorbed and traced[0].shield_after == 2 and scene.run.passive_shields == 3 and scene.run.primary_tier == 3 and scene._reflected.is_empty(),
+	check(traced.size() == 1 and traced[0].absorbed and traced[0].shield_after == 2 and scene.run.passive_shields == 3 and scene.run.primary_tier == 3 and not scene.has_signal("shield_contact_resolved"),
 		"One of simultaneous real shots spends one charge, then still-reachable over-cap pickup refills it; no reflection")
 	scene.run.advance(State.CORE_GRACE_SECONDS)
 	var curve := BentShot.new(false)
@@ -87,11 +87,10 @@ func verify() -> void:
 	step(scene)
 	check(traced.size() == 2 and traced[1].cause == &"Curved shot" and traced[1].absorbed and scene.run.passive_shields == 2,
 		"Actual curved hull contact is absorbed")
-	Input.action_release("active_shield")
 	scene.run.advance(15.0)
 	check(scene.run.passive_shields == 2 and scene.run.shield_energy == 0.0, "No passive recharge or legacy energy")
 	check("Shield 2 / 3" in scene._loadout_label.text and "Shield spent" in scene.get_node("%ContactFact").text
-		and scene.get_node("%ContactFact").visible and not scene._shield_status.visible,
+		and scene.get_node("%ContactFact").visible and not scene.has_node("%ShieldStatus"),
 		"Reduced/high-contrast muted HUD uses numeric count and explicit damage outcome, not the legacy battery")
 	var boss := Warden.instantiate()
 	boss.ship = scene._ship
