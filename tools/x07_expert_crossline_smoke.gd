@@ -13,7 +13,6 @@ func earn_legacy_crossline(path:String)->Node:
 		if FileAccess.file_exists(file):DirAccess.remove_absolute(file)
 	live.save_path=path
 	check(live.load_profile()==OK and live.profile.sector_records.is_empty() and not context.available("orbital_defense_remix"),"Fresh isolated legacy profile has locked Orbital Remix")
-	context.clear_field_choices()
 	context.launch("orbital_defense");await scene_changed
 	var scene:=current_scene as Sortie
 	await quiet(scene)
