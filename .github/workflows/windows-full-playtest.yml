@@ -327,6 +327,16 @@ jobs:
           $log | Write-Output
           if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^S09c9 actual terminal demonstration salvage cases=8 failures=0$')) { throw "S09c9 actual terminal demonstration salvage checks failed" }
 
+      - name: Verify S09c10 actual multi-demo composition
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 's09c10-multi-demo'
+          $pilot = (Resolve-Path tools/s09c10_multi_demo_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot res://rc/private_core_entry.tscn 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^S09c10 actual multi-demo composition cases=2 failures=0$')) { throw "S09c10 actual multi-demo composition checks failed" }
+
       - name: Verify R48b source-derived physical world fixtures
         shell: pwsh
         run: |

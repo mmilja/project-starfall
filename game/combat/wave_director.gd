@@ -162,7 +162,7 @@ var _volatile_deaths:RefCounted
 var _commander_orders:RefCounted
 var _strategy_manifest:Dictionary={}
 var _return_reserve:RefCounted
-var _equipment_demo_gate:RefCounted
+var _equipment_demo_gates:Dictionary={}
 var _equipment_demo_store:Node
 var _equipment_lethal_actor:LiveEnemy
 signal volatile_armed(record:Dictionary)
@@ -370,7 +370,7 @@ func install_strategy_grammar(candidate:Dictionary,store:Node,tail_active:Callab
 func detach_private_rc2()->void:
 	if _rc2_base.is_empty():return
 	if _return_reserve!=null:_return_reserve.reset()
-	if _equipment_demo_gate!=null:_equipment_demo_gate.reset()
+	for gate in _equipment_demo_gates.values():gate.reset()
 	_equipment_lethal_actor=null;_return_reserve=null
 	if not _strategy_manifest.is_empty():
 		if _existing_class_plans!=null:_existing_class_plans.close()
@@ -615,64 +615,105 @@ func install_return_reserve(certificate:Dictionary,store:Node,recovery:RefCounte
 # Candidate-only Lab admission of the exact source reconstructed from
 # its original and finite paid signature. No profile write authority.
 func install_equipment_demo_gate(base:CombatEncounter,wave:StringName,owner:StringName,module:StringName,available:int,store:Node,reference:Dictionary={})->bool:
-	if not preload("res://rc/private_scope.gd").lab_store(store) or _time!=0.0 or not live_enemies.is_empty() or _equipment_demo_gate!=null or private_lab_terminal_only or not validation_errors.is_empty() or not physical_equipment_recovery:return false
-	var gate=load("res://combat/strategy/equipment_demo_receipt.gd").new(base,_encounter,wave,owner,module,available,core_sector_rewards,reference)
-	if not gate.valid:return false
-	_equipment_demo_gate=gate
+	return install_equipment_demo_gates(base,[{"wave":wave,"owner":owner,"module":module,"available":available,"reference":reference}],store)
+
+## Reconstruct all ordered paid variants atomically. Each receipt owns
+## distinct source and recovery facts; no one module may satisfy another.
+## The last complete reconstructed resource must equal the actual
+## director source. No intermediate or partially valid install escapes.
+func install_equipment_demo_gates(base:CombatEncounter,specs:Array,store:Node)->bool:
+	if base==null or specs.is_empty() or not preload("res://rc/private_scope.gd").lab_store(store) or _time!=0.0 or not live_enemies.is_empty() or not _equipment_demo_gates.is_empty() or private_lab_terminal_only or not validation_errors.is_empty() or not physical_equipment_recovery:return false
+	var gates:={}
+	var seen:={}
+	var source:=base
+	var variants=load("res://combat/strategy/physical_source_variants.gd")
+	var adapter=load("res://combat/strategy/equipment_demo_receipt.gd")
+	for spec in specs:
+		if spec is not Dictionary or spec.get("wave") is not StringName or spec.get("owner") is not StringName or spec.get("module") is not StringName or spec.get("available") is not int or spec.get("reference",{}) is not Dictionary:return false
+		var key:=String(spec.wave)+"/"+String(spec.owner)
+		if gates.has(spec.module) or seen.has(key):return false
+		var result:Dictionary=variants.equipment_demo(source,spec.wave,spec.owner,spec.module,spec.available)
+		if not result.get("ok",false):return false
+		var gate=adapter.new(source,result.encounter,spec.wave,spec.owner,spec.module,spec.available,core_sector_rewards,spec.get("reference",{}))
+		if not gate.valid:return false
+		gates[spec.module]=gate;seen[key]=true;source=result.encounter
+	if preload("res://combat/pressure/hardening_pacing.gd").signature(source)!=preload("res://combat/pressure/hardening_pacing.gd").signature(_encounter):return false
+	var exact_count:=0
+	for wave in _encounter.waves:
+		for actor in wave.spawns:
+			if actor.demonstration_module.is_empty():continue
+			if not gates.has(actor.demonstration_module) or not seen.has(String(wave.id)+"/"+String(actor.id)):return false
+			exact_count+=1
+	if exact_count!=gates.size():return false
+	_equipment_demo_gates=gates
 	_equipment_demo_store=store
 	return true
 
 func observe_equipment_demo(module:StringName,source,index:int,bolts:Array,live_bolts:Array)->bool:
-	return _equipment_demo_gate!=null and _equipment_demo_gate.observe(self,module,source,index,bolts,live_bolts)
+	return _equipment_demo_gates.has(module) and _equipment_demo_gates[module].observe(self,module,source,index,bolts,live_bolts)
 
 func observe_equipment_beam_start(beam,live:Array)->bool:
-	return _equipment_demo_gate!=null and _equipment_demo_gate.observe_beam_start(self,beam,live)
+	var gate=_equipment_demo_gates.get(&"threadbeam")
+	return gate!=null and gate.observe_beam_start(self,beam,live)
 
 func observe_equipment_beam_completion(beam,live:Array)->bool:
-	return _equipment_demo_gate!=null and _equipment_demo_gate.observe_beam_completion(self,beam,live)
+	var gate=_equipment_demo_gates.get(&"threadbeam")
+	return gate!=null and gate.observe_beam_completion(self,beam,live)
 
 func observe_equipment_secondary_start(value,live:Array)->bool:
-	return _equipment_demo_gate!=null and _equipment_demo_gate.observe_secondary_start(self,value,live)
+	var gate=_equipment_demo_gates.get(value.module)
+	return gate!=null and gate.observe_secondary_start(self,value,live)
 
 func observe_equipment_secondary_witness(value,live:Array)->bool:
-	return _equipment_demo_gate!=null and _equipment_demo_gate.observe_secondary_witness(self,value,live)
+	var gate=_equipment_demo_gates.get(value.module)
+	return gate!=null and gate.observe_secondary_witness(self,value,live)
 
 func observe_equipment_intercept(source,index:int,before:Array,removed:Array,remaining:Array)->bool:
-	return _equipment_demo_gate!=null and _equipment_demo_gate.observe_intercept(self,source,index,before,removed,remaining)
+	var gate=_equipment_demo_gates.get(&"interceptor_pod")
+	return gate!=null and gate.observe_intercept(self,source,index,before,removed,remaining)
 
 func observe_equipment_rail(bolt,target,before:int,live:Array)->bool:
-	return _equipment_demo_gate!=null and _equipment_demo_gate.observe_rail(self,bolt,target,before,live)
+	var gate=_equipment_demo_gates.get(&"rail_capacitor")
+	return gate!=null and gate.observe_rail(self,bolt,target,before,live)
 
 func observe_equipment_flare_launch(bolt,live:Array)->bool:
-	return _equipment_demo_gate!=null and _equipment_demo_gate.observe_flare_launch(self,bolt,live)
+	var gate=_equipment_demo_gates.get(&"flare_cannon")
+	return gate!=null and gate.observe_flare_launch(self,bolt,live)
 
 func observe_equipment_flare_split(parent,children:Array,live:Array)->bool:
-	return _equipment_demo_gate!=null and _equipment_demo_gate.observe_flare_split(self,parent,children,live)
+	var gate=_equipment_demo_gates.get(&"flare_cannon")
+	return gate!=null and gate.observe_flare_split(self,parent,children,live)
 
 func observe_equipment_pod_start(pod:Dictionary,live:Array)->bool:
-	return _equipment_demo_gate!=null and _equipment_demo_gate.observe_pod_start(self,pod,live)
+	var gate=_equipment_demo_gates.get(&"relay_pod")
+	return gate!=null and gate.observe_pod_start(self,pod,live)
 
 func observe_equipment_pod_fired(pod:Dictionary,bolts:Array,live:Array)->bool:
-	return _equipment_demo_gate!=null and _equipment_demo_gate.observe_pod_fired(self,pod,bolts,live)
+	var gate=_equipment_demo_gates.get(&"relay_pod")
+	return gate!=null and gate.observe_pod_fired(self,pod,bolts,live)
 
 func terminal_demo_bound(store:Node,scene_path:String)->bool:
-	return _equipment_demo_gate!=null and not _equipment_demo_gate.terminal_scene_path.is_empty() and preload("res://rc/private_scope.gd").lab_store(store) and store==_equipment_demo_store and terminal_scene()!=null and terminal_scene().resource_path==scene_path and _equipment_demo_gate.terminal_scene_path==scene_path
+	if not preload("res://rc/private_scope.gd").lab_store(store) or store!=_equipment_demo_store or terminal_scene()==null or terminal_scene().resource_path!=scene_path:return false
+	return _equipment_demo_gates.values().any(func(g):return not g.terminal_scene_path.is_empty() and g.terminal_scene_path==scene_path)
 
 func terminal_demo_eligible(module:StringName,scene_path:String)->bool:
-	return _equipment_demo_gate==null or _equipment_demo_gate.terminal_eligible(module,wave_index,scene_path)
+	var gate=_equipment_demo_gates.get(module)
+	return gate==null or gate.terminal_eligible(module,wave_index,scene_path)
 
 func consume_terminal_demo(module:StringName,scene_path:String,part:int)->bool:
-	return _equipment_demo_gate==null or _equipment_demo_gate.consume_terminal(module,wave_index,scene_path,part)
+	var gate=_equipment_demo_gates.get(module)
+	return gate==null or gate.consume_terminal(module,wave_index,scene_path,part)
 
 func equipment_demo_events()->Array[Dictionary]:
 	var out:Array[Dictionary]=[]
-	if _equipment_demo_gate!=null:out.assign(_equipment_demo_gate.events)
+	for gate in _equipment_demo_gates.values():out.append_array(gate.events)
 	return out
 
 func _equipment_recovery_allowed(module:StringName,actor:StringName,serial:int)->bool:
-	if _equipment_demo_gate==null or module!=_equipment_demo_gate.module:return true
+	var gate=_equipment_demo_gates.get(module)
+	if gate==null:return true
 	if not physical_equipment_recovery or _equipment_lethal_actor==null or _equipment_lethal_actor.health!=0 or _equipment_lethal_actor in live_enemies or _equipment_lethal_actor.spawn.id!=actor or _equipment_lethal_actor.serial!=serial:return false
-	return _equipment_demo_gate.consume(module,wave_index,actor,serial)
+	return gate.consume(module,wave_index,actor,serial)
 
 func return_events()->Array[Dictionary]:
 	var out:Array[Dictionary]=[]
@@ -725,7 +766,7 @@ func reset() -> void:
 	if _volatile_deaths!=null:_volatile_deaths.reset()
 	if _commander_orders!=null:_commander_orders.reset()
 	if _return_reserve!=null:_return_reserve.reset()
-	if _equipment_demo_gate!=null:_equipment_demo_gate.reset()
+	for gate in _equipment_demo_gates.values():gate.reset()
 	_equipment_lethal_actor=null
 	if _existing_class_plans!=null:_existing_class_plans.close()
 	if _support_role_plans!=null:_support_role_plans.close()
