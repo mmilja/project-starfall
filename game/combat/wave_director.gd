@@ -608,8 +608,10 @@ func commander_events()->Array[Dictionary]:
 
 # Explicit private Lab candidate until the route-specific recipe contains
 # the certified later reserve source and matching actual budget receipts.
-func install_return_reserve(certificate:Dictionary,store:Node,recovery:RefCounted=null)->bool:
-	if not preload("res://rc/private_scope.gd").lab_store(store) or _time!=0.0 or not live_enemies.is_empty() or _return_reserve!=null or private_lab_terminal_only or not validation_errors.is_empty() or _field!=CombatField.CLASSIC or budget==null:return false
+func install_return_reserve(certificate:Dictionary,store:Node,recovery:RefCounted=null,authority:RefCounted=null,scene:Node=null)->bool:
+	var scope:=preload("res://rc/private_scope.gd")
+	var admitted:bool=scope.lab_store(store) or (scope.integrated_store(store) and authority!=null and is_instance_valid(scene) and authority.has_method("authorizes_return") and authority.authorizes_return(certificate,scene))
+	if not admitted or _time!=0.0 or not live_enemies.is_empty() or _return_reserve!=null or private_lab_terminal_only or not validation_errors.is_empty() or _field!=CombatField.CLASSIC or budget==null:return false
 	var registry=load("res://combat/strategy/return_reserve.gd")
 	if not _strategy_manifest.is_empty() and recovery==null:return false
 	if recovery!=null and (preload("res://combat/pressure/hardening_pacing.gd").signature(recovery._encounter)!=preload("res://combat/pressure/hardening_pacing.gd").signature(_encounter) or not registry.recovery_compatible(_encounter,certificate,recovery._slots)):return false
@@ -617,6 +619,10 @@ func install_return_reserve(certificate:Dictionary,store:Node,recovery:RefCounte
 	if not adapter.valid:return false
 	_return_reserve=adapter
 	return true
+
+func return_reserve_completed(certificate:Dictionary)->bool:
+	return _return_reserve!=null and _return_reserve.completed(certificate)
+
 
 # Candidate-only Lab admission of the exact source reconstructed from
 # its original and finite paid signature. No profile write authority.

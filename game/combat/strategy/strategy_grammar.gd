@@ -13,6 +13,7 @@ const Existing:=preload("res://combat/strategy/existing_role_registry.gd")
 const Support:=preload("res://combat/strategy/support_role_registry.gd")
 const Command:=preload("res://combat/strategy/commander_orders.gd")
 const Volatile:=preload("res://combat/strategy/volatile_death.gd")
+const Returns:=preload("res://combat/strategy/return_reserve.gd")
 const VERSION:=1
 const KINDS:=[&"evasive",&"commander_sync",&"commander_alternate",&"volatile_target",&"support_control"]
 const HIVE:=preload("res://combat/encounters/hive.tres")
@@ -170,7 +171,46 @@ static func _pool(base:Dictionary,root:Dictionary,wave_id:StringName,rule:Dictio
 			evidence.append({"variant":v,"right":right,"debit":proof.debit_q,"base":original.total})
 	return {"ok":true,"maximum":maximum,"evidence":evidence}
 
-static func compile(base:Dictionary,seed:Dictionary,rules:Dictionary,lab_seed:=false)->Dictionary:
+# Reinforce a distinct existing reserved hull, not a duplicate actor.
+# Generated definitions must belong to exactly this actual target slot.
+static func _strengthen_return(enc:CombatEncounter,w:WaveDefinition,id:StringName)->bool:
+	var spawn:=_source_actor(w,id)
+	if spawn==null:return false
+	var index:=-1
+	for i in enc.enemies.size():
+		if enc.enemies[i].id==spawn.enemy_id:index=i;break
+	if index<0 or enc.enemies[index].behavior!=Enemy.Behavior.ROOK:return false
+	var users:=0
+	for wave in enc.waves:
+		for a in wave.spawns:
+			if a.enemy_id==spawn.enemy_id:users+=1
+	if users!=1:return false
+	var stronger:=enc.enemies[index].duplicate(false) as EnemyDefinition
+	stronger.health+=2
+	enc.enemies[index]=stronger
+	return true
+
+static func _return_pool(root:Dictionary,wave_id:StringName,ids:Array)->Dictionary:
+	var meta:Dictionary=root.added.get(wave_id,{})
+	if meta.is_empty():return _bad("Return needs actual packet pool")
+	var variants:Array=root.pools[wave_id].prices.keys() if root.pools.has(wave_id) else [meta.variant]
+	var maximum:=0;var evidence:Array[Dictionary]=[]
+	for v in variants:
+		for right in [false,true]:
+			var enc:=CombatEncounter.new();enc.id=&"rc3_return_pool"
+			var w:=Dynamic.add_packet(enc,String(wave_id),meta.template,v,right)
+			if w==null:return _bad("Missing return pool source")
+			enc.waves.append(w)
+			for id in ids:
+				if not _strengthen_return(enc,w,id):return _bad("Invalid reserve hull")
+			var absent:=Returns._branch(enc,w,ids)
+			var full:=Returns._branch(enc,w,[])
+			if not absent.ok or not full.ok or full.q<=absent.q:return _bad("Illegal returned/absent pool variant")
+			maximum=maxi(maximum,full.q)
+			evidence.append({"variant":v,"right":right,"debit":full.q,"absent":absent.q})
+	return {"ok":true,"maximum":maximum,"evidence":evidence}
+
+static func compile(base:Dictionary,seed:Dictionary,rules:Dictionary,lab_seed:=false,return_rules:Array=[])->Dictionary:
 	var mode:=_mode(base,seed,lab_seed)
 	if mode.is_empty() or rules.is_empty():return _bad("No authentic mode source or declared recipe")
 	var root:Dictionary=base.base if base.has("mode") else base
@@ -202,6 +242,30 @@ static func compile(base:Dictionary,seed:Dictionary,rules:Dictionary,lab_seed:=f
 		if packet.spec.has("volatile"):cells[wave.id]=[packet.spec.volatile]
 		processed[wave.id]=true
 	if processed.size()!=rules.size():return _bad("Foreign recipe wave")
+	# S10b explicit one-route normal candidate; no changes to gate
+	# identities, mandatory reward slots, or already planned actors.
+	if not return_rules.is_empty():
+		if mode!=&"normal" or return_rules.size()!=1 or return_rules[0] is not Dictionary:return _bad("Unadmitted finite return recipe")
+		var rule:Dictionary=return_rules[0]
+		if rule.size()!=4 or not rule.has_all(["from_wave","actor","to_wave","return_ids"]) or rule.return_ids is not Array or rule.return_ids.is_empty() or rule.to_wave in rules or rule.from_wave in rules:return _bad("Conflicting return recipe")
+		var index:=_wave_index(runtime,rule.to_wave)
+		if index<0:return _bad("Unknown return packet")
+		var pool:=_return_pool(root,rule.to_wave,rule.return_ids)
+		if not pool.ok:return pool
+		# Orbital's two actual packets can reverse order on the run seed.
+		# Reserve the larger increment exactly once on the selected later
+		# slot, so a change of legal ordering cannot change tranche total.
+		var earlier:=_wave_index(runtime,rule.from_wave)
+		if earlier<0 or rule.return_ids!=[StringName(String(rule.to_wave)+"_relief")]:return _bad("Unadmitted paired return reserve")
+		var reverse_pool:=_return_pool(root,rule.from_wave,[StringName(String(rule.from_wave)+"_relief")])
+		if not reverse_pool.ok:return reverse_pool
+		var extra:=maxi(0,maxi(pool.maximum-base.receipts[index].debit_q,reverse_pool.maximum-base.receipts[earlier].debit_q))
+		var reserved:int=base.receipts[index].debit_q+extra
+		for id in rule.return_ids:
+			if not _strengthen_return(runtime,runtime.waves[index],id):return _bad("Invalid actual reserve hull")
+		var branch:=Returns._branch(runtime,runtime.waves[index],[])
+		if not branch.ok or branch.q>pool.maximum:return _bad("Actual return reserve outside pool")
+		proofs[rule.to_wave]={"debit":reserved,"selected":branch.q,"pool":pool.evidence,"reverse_pool":reverse_pool.evidence,"rows":[],"spec_signature":Pacing.signature(rule)}
 	# Instantiate actual class/admitted support/controller policies against
 	# the final materialized source before any runtime budget is accepted.
 	if not existing.is_empty() and not Existing.new(runtime,StringName(base.route),seed,existing).valid:return _bad("Class policy incompatible with admitted source")
@@ -226,12 +290,17 @@ static func compile(base:Dictionary,seed:Dictionary,rules:Dictionary,lab_seed:=f
 	if gates.keys()!=base.gates.keys() or receipts.back().kind!="terminal" or total>Price.MAX_Q:return _bad("Gate identity, terminal or bounded budget mismatch")
 	receipts.make_read_only()
 	var manifest:={"ok":true,"version":VERSION,"base":base,"mode":mode,"route":base.route,"seed":seed,"lab_seed":lab_seed,"rules":rules.duplicate(true),"encounter":runtime,"base_signature":Pacing.signature(source),"source_signature":Pacing.signature(runtime),"receipts":receipts,"total_q":total,"gates":gates,"proofs":proofs,"existing":existing,"support":support,"commanders":commanders,"cells":cells}
+	if not return_rules.is_empty():
+		var certificate:=Returns.compile(runtime,receipts,return_rules)
+		if not certificate.ok:return certificate
+		manifest.return_rules=return_rules.duplicate(true)
+		manifest.return_certificate=certificate
 	manifest.make_read_only()
 	return manifest
 
 static func verify(candidate:Dictionary)->bool:
 	if not candidate.is_read_only() or not candidate.get("ok",false) or not candidate.get("encounter") is CombatEncounter:return false
-	var expected:=compile(candidate.base,candidate.seed,candidate.rules,candidate.get("lab_seed",false))
+	var expected:=compile(candidate.base,candidate.seed,candidate.rules,candidate.get("lab_seed",false),candidate.get("return_rules",[]))
 	if not expected.ok or expected.size()!=candidate.size():return false
 	for key in expected:
 		if key not in ["base","encounter"] and candidate.get(key)!=expected[key]:return false

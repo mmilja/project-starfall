@@ -1248,6 +1248,9 @@ func _restart_attempt(reproduced: Dictionary) -> void:
 		_manifest_recovery=migrated
 		_strategy_campaign_manifest=strategy
 		encounter=strategy.encounter
+		if strategy.has("return_certificate") and not _waves.install_return_reserve(strategy.return_certificate,_core_record_probe_store,_manifest_recovery,_normal_campaign,self):
+			_wave_label.text="Campaign return reserve unavailable"
+			set_physics_process(false);_ship.set_physics_process(false);return
 	if not _strategy_lab_rules.is_empty():
 		var strategy_base:Dictionary=_full_bullet_manifest if not _full_bullet_manifest.is_empty() else _private_rc2_manifest
 		var candidate:Dictionary=load("res://combat/strategy/strategy_grammar.gd").compile(strategy_base,_qualified_attempt.get("seed",{}),_strategy_lab_rules,true) if is_private_lab() else {}
