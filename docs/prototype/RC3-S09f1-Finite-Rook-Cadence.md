@@ -1,0 +1,9 @@
+# RC3 S09f1: finite mode-local Rook firing cadence
+
+A suitable, visible existing Rook can be qualified at 1× stock cadence, 2× or 3× cadence. Only current Normal Bullet and Expert Bullet source seeds admit 2×/3×. Normal and Expert have the 1× control. Cadence divides the existing 2.4-second interval, preserving the first and last original commitment in its actual finite route. The route, warning lead, hull definition, projectile speed and damage remain unchanged. The last extra clock cannot extend the packet's actual physical tail. For the two-stock-volley source in the native test that means 2, 3 or 4 volleys within the same window, rather than a blanket 2×/3× count multiplier.
+
+The selected source's actual warning/muzzle positions, finite schedule, route and safe corridor must all validate. Permanent reward carriers, ambushes, demos, independently grouped actors and incompatible commander retiming cannot acquire this option. All extra actual volleys charge the existing source row from the stock Rook weight proportional to the extra volley count; no duplicate child reserve or invisible owner. Every projectile tail is represented in the conservative geometry. The paid candidate must have the same proven packet duration as its actual 1× control. Existing role clocks are unchanged without the explicit option.
+
+The actual test exercises both orientations, Normal and Expert stock controls and all three Bullet/Expert Bullet cadence candidates, with actual hits and dodges. All 32 cases verify finite visible sourced twin volleys, their real timestamps, accepted contact or dodge, underpayment refusal and exact matched packet time; all non-Bullet extra cadence attempts are refused. This remains a candidate for S17/S18 real route integration, not a balance result or automatic whole-game multiplier. Q03 compares density and actual pressure after route activation.
+
+Marker: `S09f1 actual finite Rook cadence cases=32 failures=0`.

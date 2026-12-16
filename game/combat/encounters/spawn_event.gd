@@ -53,3 +53,6 @@ extends Resource
 
 ## Explicit finite Expert armored firing/exposure schedule (zero: stock).
 @export var expert_defense_cycles:=0
+
+## Explicit finite Bullet-mode Rook cadence; stock=1.
+@export var rook_cadence_multiplier:=1

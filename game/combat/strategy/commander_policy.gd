@@ -54,7 +54,7 @@ static func admit(encounter: CombatEncounter, wave: WaveDefinition, raw: Diction
 			var target:={"id":spawn.id,"spawn":spawn,"route":route,"original":original,"route_signature":Pacing.signature(route),"definition_signature":Pacing.signature(def)}
 			match order.kind:
 				&"sync",&"alternate":
-					if t.size()!=2 or not t.has("at") or not _number(t.at) or def.behavior!=Enemy.Behavior.ROOK:return {}
+					if t.size()!=2 or not t.has("at") or not _number(t.at) or def.behavior!=Enemy.Behavior.ROOK or spawn.rook_cadence_multiplier!=1:return {}
 					if order.commit>original-LEAD or t.at<order.commit+LEAD or t.at>=original+INTERVAL-LEAD or t.at>order.expiry:return {}
 					if not _visible_slot(spawn,catalog,wave,t.at-LEAD,t.at):return {}
 					target.at=float(t.at)
