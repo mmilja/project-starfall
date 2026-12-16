@@ -109,7 +109,11 @@ def verify_entry(command, profile_root, log, cwd, editor, verify_mode, headless=
     return report
 
 
-def package(godot, output, pack_only, verify):
+def package(godot, output, pack_only, verify, verify_phase='both'):
+    if verify_phase not in ('both', 'source', 'pack') or (verify_phase != 'both' and not verify):
+        raise ValueError('A split verification phase requires --verify')
+    source_verify = verify and verify_phase in ('both', 'source')
+    pack_verify = verify and verify_phase in ('both', 'pack')
     version = subprocess.check_output([godot, '--version'], text=True).strip()
     if not version.startswith(f'{VERSION}.stable'):
         raise ValueError(f'Use Godot {VERSION} stable, found {version}')
@@ -123,9 +127,11 @@ def package(godot, output, pack_only, verify):
         args = [godot, '--headless', '--path', stage]
         # Import exact committed project before the source/editor entry test.
         run([*args, '--editor','--import','--quit'])
-        if verify:
+        if source_verify:
             report = verify_entry([godot, '--path', stage, ENTRY], work / 'editor-data', work / 'editor.log', work, True, True)
             print('R01 source editor entry and ordinary save isolation passed')
+        if verify_phase == 'source':
+            return  # No export or archive is created by the source-only lane.
         overlay(stage, commit)
         run([*args, '--editor','--import','--quit'])
         dist = work / 'dist'; dist.mkdir()
@@ -159,7 +165,7 @@ def package(godot, output, pack_only, verify):
             assert digest(extracted / exe.name) == proof['exe_sha256']
         else:
             extracted = output
-        if verify:
+        if pack_verify:
             if not pack_only and os.name != 'nt':
                 raise RuntimeError('Native Windows verification requires Windows; use pack-only for local pack proof')
             command = [godot,'--main-pack',extracted / pack.name] if pack_only else [extracted / exe.name]
@@ -182,5 +188,9 @@ if __name__ == '__main__':
     parser.add_argument('--output-dir',type=Path,required=True)
     parser.add_argument('--pack-only',action='store_true',help='Only export pack for matching editor verification')
     parser.add_argument('--verify',action='store_true',help='Verify both source/editor and exact extracted entry with isolated data')
+    parser.add_argument('--verify-phase', choices=('both', 'source', 'pack'), default='both',
+                        help='Run an isolated verifier phase; both is the default')
     a=parser.parse_args()
-    package(a.godot,a.output_dir.resolve(),a.pack_only,a.verify)
+    if a.verify_phase != 'both' and not a.verify:
+        parser.error('--verify-phase requires --verify')
+    package(a.godot,a.output_dir.resolve(),a.pack_only,a.verify,a.verify_phase)
