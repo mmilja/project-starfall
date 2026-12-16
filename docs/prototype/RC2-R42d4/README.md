@@ -1,0 +1,3 @@
+# R42d4 — remove dead survivability branches and HUD
+
+Remove all runtime conditional branches that distinguished Legacy health or collision from Core. The actual swept projectile/contact calculation, proof settlement, utility behavior and rank health execute directly. The hidden Lives label and original percentage/battery placeholder are deleted from the scene; current HUD and native launch verification assert absence, not merely invisibility. Current fixture loaners and authorized campaign/record scopes still have appropriate guards. Native source import and C13, C15, C16, C18, E09 and E10 pass.

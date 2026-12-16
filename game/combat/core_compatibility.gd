@@ -22,7 +22,7 @@ static func requires_legacy_reflect(goal: String) -> bool:
 	return goal in ["prism_veil", "return_fire", "return_path"]
 
 static func thread_met(state: State, cleared: bool) -> bool:
-	return cleared and state.is_alive() and state.uses_core_rules() and state.core_unshielded_contacts == 0
+	return cleared and state.is_alive() and state.core_unshielded_contacts == 0
 
 static func saffron(terminal: Terminal, route: String) -> Dictionary:
 	if route != ORBITAL or terminal.outcome != Terminal.Outcome.VICTORY or not terminal.run.allows_terminal_victory(terminal.core_destroyed()) or not thread_met(terminal.run, true):

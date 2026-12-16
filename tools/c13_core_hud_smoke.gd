@@ -27,7 +27,7 @@ func verify() -> void:
 	var hint := scene.core_control_hint()
 	check(scene.run.uses_core_rules() and "Left mouse" in hint and "Right mouse" in hint and "Space" in hint and "X" in hint,
 		"Core control labels tell actual mouse and keyboard bindings")
-	check(not scene._lives_label.visible and not scene.has_node("%ShieldStatus") and not "%" in scene._loadout_label.text and "○○○" in scene._loadout_label.text,
+	check(not scene.has_node("%Lives") and not scene.has_node("%ShieldStatus") and not "%" in scene._loadout_label.text and "○○○" in scene._loadout_label.text,
 		"Core shows passive pips, not battery or lives")
 	check(Rect2(Vector2.ZERO, root.get_visible_rect().size).encloses(scene._loadout_label.get_global_rect()), "Large HUD fits logical viewport")
 	edge(MOUSE_BUTTON_LEFT, true)

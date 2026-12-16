@@ -297,7 +297,6 @@ var _attempt_fittings: Dictionary = {}
 
 @onready var _ship: Vanguard = %Vanguard
 @onready var _muzzle: Marker2D = %Vanguard/Muzzle
-@onready var _lives_label: Label = %Lives
 @onready var _wave_label: Label = %WaveStatus
 @onready var _loadout_label: Label = %Loadout
 @onready var _recovery_label: Label = %Recovery
@@ -1090,7 +1089,6 @@ func _restart_attempt(reproduced: Dictionary) -> void:
 	if not _qualified_attempt.is_empty():
 		shield_cap = _qualified_attempt.entry.recovery.shield_cap
 	run.configure_rules(RunState.Rules.CORE_V1, core_terminal_tie, shield_cap if core else 3, core_contact_grace)
-	_lives_label.hide()
 	var utility_enabled := false
 	if core and not selected_fit.is_empty():
 		utility_enabled = _utility.configure(gear.utility if selected_fit.utility_path != "Stock" else "", selected_fit.utility_path)
@@ -1761,7 +1759,7 @@ func _hit_target(from: Vector2, to: Vector2, damage: int) -> bool:
 func _show_victory() -> void:
 	if is_core_practice() or _victory_saved or _expert_diagnostic_finished or _terminal == null or _terminal.outcome != Terminal.Outcome.VICTORY:
 		return
-	if run.uses_core_rules() and not _core_record_probe_context.is_empty():
+	if not _core_record_probe_context.is_empty():
 		_show_core_record_probe_result()
 		return
 	_terminal.results.hide()
@@ -2051,7 +2049,7 @@ func _launch_missiles() -> void:
 
 
 func _append_secondary_shot(shot: ProjectileStream.Shot) -> void:
-	var profile := _utility.secondary_travel(_secondary) if run.uses_core_rules() else {}
+	var profile := _utility.secondary_travel(_secondary)
 	if not profile.is_empty():
 		shot.induction_profiled = true
 		shot.profile_speed = profile.speed
@@ -2069,7 +2067,7 @@ func _advance_secondary_projectiles(delta: float, bounds: Rect2) -> void:
 		_advance_profiled_warden_rack(delta, bounds)
 	elif _uses_profiled_missile_burst():
 		ProjectileStream.advance_profiled(_missiles, delta, bounds, _hit_profiled_burst)
-	elif run.uses_core_rules() and not _missiles.is_empty() and _missiles.front().induction_profiled:
+	elif not _missiles.is_empty() and _missiles.front().induction_profiled:
 		_advance_induction_direct(delta)
 	else:
 		ProjectileStream.advance(_missiles, MISSILE_SPEED * delta, bounds, _hit_target.bind(MISSILE_DAMAGE))
@@ -2174,7 +2172,7 @@ func _disc_contact(disc: SweepDisc, start: Vector2, end: Vector2, t0: float, t1:
 
 
 func _advance_signal_darts(delta: float, bounds: Rect2) -> void:
-	if run.uses_core_rules() and not _missiles.is_empty() and _missiles.front().induction_profiled:
+	if not _missiles.is_empty() and _missiles.front().induction_profiled:
 		_advance_induction_direct(delta)
 	else:
 		ProjectileStream.advance(_missiles, MISSILE_SPEED * delta, bounds, _range.hit_target.bind(0, _terminal, false, true))
@@ -2198,7 +2196,7 @@ func _advance_contact_shots(travel: float, bounds: Rect2, delta := 0.0) -> void:
 			if RankedRailContact.advance(rail, travel / MISSILE_SPEED, field_rect, _waves, _terminal):
 				_missiles.remove_at(index)
 			continue
-		var tuned := run.uses_core_rules() and shot.induction_profiled
+		var tuned := shot.induction_profiled
 		var planned := minf(shot.profile_range, shot.profile_speed * delta) if tuned else travel
 		var step := UtilityProgression.Induction.inside_step(shot.position, shot.direction, planned, field_rect) if tuned else planned
 		if tuned and step <= 0.000001:
@@ -2309,11 +2307,8 @@ func _advance_bolts(delta: float, bounds: Rect2, ship_position: Vector2, sector_
 		if bolt.curve != null:
 			travel = minf(travel, GravityCurve.DURATION - bolt.age)
 			next_position = bolt.curve.position_at(bolt.age + travel)
-		var from := bolt.position - _previous_ship_position
-		var ship_end := _previous_ship_position.lerp(ship_position, travel / delta) if bolt.curve != null else ship_position
-		if run.uses_core_rules():
-			from = bolt.position - _previous_ship_position.lerp(ship_position, start_fraction)
-			ship_end = _previous_ship_position.lerp(ship_position, clampf(start_fraction + travel / delta, 0.0, 1.0))
+		var from := bolt.position - _previous_ship_position.lerp(ship_position, start_fraction)
+		var ship_end := _previous_ship_position.lerp(ship_position, clampf(start_fraction + travel / delta, 0.0, 1.0))
 		var to := next_position - ship_end
 		var hit_radius := Vanguard.CONTACT_RADIUS + bolt.radius
 		var closest := Geometry2D.get_closest_point_to_segment(Vector2.ZERO, from, to)
@@ -2322,11 +2317,9 @@ func _advance_bolts(delta: float, bounds: Rect2, ship_position: Vector2, sector_
 				_trial_contacts += 1
 			_bolts.remove_at(index)
 			var cause := &"Curved shot" if bolt.curve != null else (&"Incoming shot" if bolt.shieldable else &"Unblockable shot")
-			var fraction := -1.0
-			if run.uses_core_rules():
-				fraction = _ship_contact_fraction(from, to, hit_radius)
-				if fraction >= 0.0:
-					fraction = clampf(start_fraction + fraction * travel / delta, 0.0, 1.0)
+			var fraction := _ship_contact_fraction(from, to, hit_radius)
+			if fraction >= 0.0:
+				fraction = clampf(start_fraction + fraction * travel / delta, 0.0, 1.0)
 			_ship_contact(RunState.ContactSource.BOLT, bolt.serial, StringName("bolt:%d" % bolt.serial), cause, sector_cleared, fraction)
 			if not run.is_alive():
 				break
@@ -2400,7 +2393,6 @@ func _show_loadout() -> void:
 	if _core_bindings != null:
 		_core_peak = maxi(_core_peak, run.primary_tier)
 		if private_core_ui() and not (_expert_foundation!=null and _expert_foundation.armed_diagnostic()):
-			_lives_label.hide()
 			_loadout_label.text = "Tier %d/%d  ·  Secondary %d/%d\nShield %d/%d  %s%s" % [run.primary_tier, run.primary_tier_cap, run.missile_charges, run.missile_capacity, run.passive_shields, run.passive_shield_cap, "●".repeat(run.passive_shields), "○".repeat(run.passive_shield_cap-run.passive_shields)]
 			if run.primary_tier == 1 and run.passive_shields == 0 and run.is_alive():
 				_loadout_label.text += "\nCritical · next hit ends sortie"
@@ -2448,7 +2440,7 @@ var _clear_hint := {}
 
 
 func _core_contact_feedback(event: Dictionary) -> void:
-	if not run.uses_core_rules() or (run.passive_shield_cap == 0 and _core_bindings == null):
+	if run.passive_shield_cap == 0 and _core_bindings == null:
 		return
 	if _core_bindings != null:
 		_core_absorbed += int(event.absorbed)
@@ -2776,7 +2768,7 @@ func _draw() -> void:
 	var draw_threats := run.is_alive() and not fixture_hazards
 	if draw_threats and not _waves.has_ambushes():
 		_threats.draw(self, _waves.live_enemies, run.elapsed_time, field_rect.end.y, field_rect.position.x, field_rect.end.x, visual)
-	if run.uses_core_rules() and run.passive_shields > 0 and run.is_alive():
+	if run.passive_shields > 0 and run.is_alive():
 		var ink := Color.WHITE if visual.get("High contrast", false) else SHIELD_COLOR
 		var ship_center := to_local(_ship.global_position)
 		draw_arc(ship_center, Vanguard.CONTACT_RADIUS, 0, TAU, 28, ink, 2.0, true)

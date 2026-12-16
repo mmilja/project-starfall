@@ -76,7 +76,7 @@ func _queue(token: StringName) -> void:
 
 
 func settle(state: State) -> bool:
-	var changed := not _pending.is_empty() and state.uses_core_rules() and state.is_alive()
+	var changed := not _pending.is_empty() and state.is_alive()
 	if changed:
 		_accepted.merge(_pending)
 	_pending.clear()

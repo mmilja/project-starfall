@@ -95,8 +95,7 @@ class Attempt:
 			and manifest.get("cohort") == contract.get("cohort")
 			and manifest.get("anchors") == contract.get("anchors")
 			and manifest.get("proofs") == contract.get("proofs"))
-		if _run.uses_core_rules():
-			_run.core_damage_accepted.connect(_accepted_contact)
+		_run.core_damage_accepted.connect(_accepted_contact)
 
 	## A genuine resolved opportunity may have been missed. It proves metadata
 	## coverage without awarding points. Invalid or canceled-only windows are
@@ -119,7 +118,7 @@ class Attempt:
 		return true
 
 	func _matches(key: StringName, anchor: StringName, source: StringName, action: StringName) -> bool:
-		if not _valid or not _frozen.is_empty() or not _run.uses_core_rules() or not _run.is_alive():
+		if not _valid or not _frozen.is_empty() or not _run.is_alive():
 			return false
 		var proof: Dictionary = _contract.proofs.get(key, {})
 		return proof.get("anchor") == anchor and proof.options.get(source, {}).has(action)
@@ -136,7 +135,7 @@ class Attempt:
 	func finish(boss_destroyed: bool) -> Dictionary:
 		if not _frozen.is_empty():
 			return _frozen
-		var clear := _run.uses_core_rules() and _run.is_alive() and _run.allows_terminal_victory(boss_destroyed)
+		var clear := _run.is_alive() and _run.allows_terminal_victory(boss_destroyed)
 		var evaluated: bool = clear and _valid and _offerings.size() == _contract.proofs.size()
 		var tactics := 0
 		if evaluated:

@@ -41,14 +41,14 @@ func exposed(part: int) -> bool:
 ## One isolated C11 comparison; nothing calls this in an ordinary run.
 ## Attack schedules and subsequent windows are deliberately unchanged.
 func compare_short_first_opening(until: float) -> void:
-	if run.uses_core_rules() and _completed_cycles == 0 and elapsed < LEAD:
+	if _completed_cycles == 0 and elapsed < LEAD:
 		_first_window_end = clampf(until, OPEN, PERIOD)
 
 
 ## N01 fixture-only comparison; no change to the opening duration or attacks.
 ## A sealed preview has no target contact. Later windows use the stock center.
 func compare_first_flank_opening() -> void:
-	if run.uses_core_rules() and _completed_cycles == 0 and elapsed < LEAD and is_inf(_first_window_end):
+	if _completed_cycles == 0 and elapsed < LEAD and is_inf(_first_window_end):
 		_first_flank_comparison = true
 
 

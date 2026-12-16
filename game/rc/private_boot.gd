@@ -284,7 +284,7 @@ func _verify(title: Node) -> void:
 	sortie._range.add_adaptive_offer(&"r05_verify_weapon",ship_at,0)
 	sortie._range._add_pickup(State.Pickup.SHIELD,ship_at)
 	sortie._range.advance_pickups(0.01,sortie.field_rect,ship_at,ship_at)
-	if sortie.run.primary_tier != 4 or sortie.run.passive_shields != 1 or not ("Tier 4/10" in sortie._loadout_label.text) or not ("Shield 1/3" in sortie._loadout_label.text) or sortie._lives_label.visible:
+	if sortie.run.primary_tier != 4 or sortie.run.passive_shields != 1 or not ("Tier 4/10" in sortie._loadout_label.text) or not ("Shield 1/3" in sortie._loadout_label.text) or sortie.has_node("%Lives"):
 		_fail("Private HUD physical pickup fact mismatch")
 		return
 	for serial in range(1,6):
@@ -306,7 +306,7 @@ func _verify(title: Node) -> void:
 	live.profile.settings["UI scale"] = 175
 	sortie.apply_ui_scale()
 	var scroll := sortie.get_node("Overlay/Hud/DefeatMenu/Center/Panel/PrivateResultScroll") as ScrollContainer
-	if not scroll.follow_focus or sortie._lives_label.visible:
+	if not scroll.follow_focus or sortie.has_node("%Lives"):
 		_fail("Private results scale/recovery scroll mismatch")
 		return
 	live.profile.settings = initial
