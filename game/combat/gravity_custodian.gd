@@ -78,7 +78,7 @@ func _draw() -> void:
 	if rc2_redesign:_draw_rc2_chassis()
 	draw_line(core, target_center(1), Color("#716281"), 12)
 	draw_circle(core, 31, Color("#39304b"))
-	draw_circle(core, target_radius(0), Color("#afffeb") if exposed(0) else Color("#786484"))
+	draw_texture_rect(preload("res://rc/art/flagships/part_reactor.webp"),Rect2(core-Vector2.ONE*(target_radius(0)),Vector2.ONE*2.0*(target_radius(0))),false,Color.WHITE if exposed(0) else Color("63717d"))
 	draw_string(ThemeDB.fallback_font, core + Vector2(-40, 48), "Core open" if exposed(0) else "Core sealed")
 	draw_texture_rect(preload("res://art/event_horizon/emitter.svg"), Rect2(target_center(1) - Vector2(32, 24), Vector2(64, 48)), false, Color.WHITE if hp[1] > 0 else Color.DIM_GRAY)
 
@@ -86,15 +86,6 @@ func _draw() -> void:
 func _draw_rc2_chassis()->void:
 	var core:=target_center(0)
 	var relay:=target_center(1)
-	var hull:=PackedVector2Array([core+Vector2(-78,-55),core+Vector2(-36,-104),core+Vector2(28,-98),relay+Vector2(42,-30),relay+Vector2(48,22),core+Vector2(64,43),core+Vector2(0,65),core+Vector2(-72,35)])
-	draw_colored_polygon(hull,Color("302c48"))
-	var edge:=hull.duplicate();edge.append(hull[0]);draw_polyline(edge,Color("9ba6d8"),3,true)
-	for i in 3:
-		var r:=38.0+i*10
-		draw_arc(core,r,-PI*.85,PI*.55,48,Color("74699b") if i!=1 else Color("85b6c4"),4,true)
-	for side in [-1,1]:
-		var at:=core+Vector2(side*65,-35)
-		draw_arc(at,25,0,TAU,32,Color("b8a7e8"),3,true)
-		draw_circle(at,10,Color("505677"))
+	draw_texture_rect(preload("res://rc/art/flagships/gravity_custodian.webp"),Rect2(Vector2(core.x-78.0,core.y-104.0),Vector2(maxf(156.0,relay.x-core.x+126.0),169.0)),false)
 	draw_line(core+Vector2(18,-45),relay,Color("9da9e7"),7,true)
 	draw_arc(relay,36,0,TAU,40,Color("e4c690") if hp[1]>0 else Color.DIM_GRAY,3,true)

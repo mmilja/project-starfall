@@ -104,7 +104,7 @@ func _draw() -> void:
 	for part in range(1, 4):
 		var at := target_center(part)
 		var tint := Color("#ffd18a") if part == cycle + 1 else Color("#9bb7ca")
-		draw_circle(at, target_radius(part), tint if hp[part] > 0 else Color("#273241"))
+		draw_texture_rect(preload("res://rc/art/flagships/part_barrels.webp"),Rect2(at-Vector2.ONE*(target_radius(part)),Vector2.ONE*2.0*(target_radius(part))),false,tint if hp[part]>0 else Color("646465"))
 		draw_string(ThemeDB.fallback_font, at + Vector2(-65, -24), NAMES[part - 1], HORIZONTAL_ALIGNMENT_CENTER, 130, 16)
 	if _first_flank_comparison and _completed_cycles == 0:
 		var flank := CENTERS[0] + Vector2(-60, 0)
@@ -113,7 +113,7 @@ func _draw() -> void:
 		draw_arc(flank, target_radius(0), 0.0, TAU, 40, Color("#ffd18a"), 2.0)
 		if not exposed(0):
 			draw_string(ThemeDB.fallback_font, flank + Vector2(-60, 43), "NEXT CORE", HORIZONTAL_ALIGNMENT_CENTER, 120, 15)
-	draw_circle(core, target_radius(0), Color("#a1ffe1") if exposed(0) else Color("#273241"))
+	draw_texture_rect(preload("res://rc/art/flagships/part_reactor.webp"),Rect2(core-Vector2.ONE*(target_radius(0)),Vector2.ONE*2.0*(target_radius(0))),false,Color.WHITE if exposed(0) else Color("63717d"))
 	var label := "CORE OPEN" if exposed(0) else "%s · core sealed" % NAMES[cycle]
 	draw_string(ThemeDB.fallback_font, core + Vector2(-95, 66), label, HORIZONTAL_ALIGNMENT_CENTER, 190, 17)
 	if hp[cycle + 1] == 0:
@@ -137,15 +137,7 @@ func _draw() -> void:
 
 
 func _draw_rc2_flagship()->void:
-	var o:=Vector2(rc2_offset,0.0)
-	var hull:=PackedVector2Array([o+Vector2(360,174),o+Vector2(420,215),o+Vector2(493,185),o+Vector2(515,244),o+Vector2(498,326),o+Vector2(424,345),o+Vector2(360,400),o+Vector2(296,345),o+Vector2(222,326),o+Vector2(205,244),o+Vector2(227,185),o+Vector2(300,215)])
-	draw_colored_polygon(hull,Color("26384f"))
-	var edge:=hull.duplicate();edge.append(hull[0]);draw_polyline(edge,Color("a7c3d6"),4,true)
-	for side in [-1,1]:
-		var yoke:=PackedVector2Array([o+Vector2(360+side*25,235),o+Vector2(360+side*132,215),o+Vector2(360+side*140,278),o+Vector2(360+side*80,323)])
-		draw_colored_polygon(yoke,Color("536980"))
-		draw_line(yoke[0],yoke[1],Color("c9d5db"),3,true)
-		draw_line(o+Vector2(360+side*91,311),o+Vector2(360+side*94,351),Color("8cf0dc"),5,true)
+	draw_texture_rect(preload("res://rc/art/flagships/command_bastion.webp"),Rect2(Vector2(205.0+rc2_offset,174.0),Vector2(310.0,226.0)),false)
 	for p in range(1,4):
 		var at:=target_center(p)
 		draw_line(at,target_center(0),Color("8aa3bd"),5,true)

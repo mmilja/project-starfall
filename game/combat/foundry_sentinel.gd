@@ -126,15 +126,6 @@ func _draw_rc2_rig()->void:
 	draw_rect(Rect2(210,205,300,18),Color("3b4149"))
 	draw_rect(Rect2(210,208,300,5),Color("b49e7c"))
 	for x in [220,500]:draw_rect(Rect2(x-8,207,16,185),Color("414a52"))
-	var hull:=PackedVector2Array([o+Vector2(280,235),o+Vector2(440,235),o+Vector2(473,279),o+Vector2(452,357),o+Vector2(395,397),o+Vector2(325,397),o+Vector2(268,357),o+Vector2(247,279)])
-	draw_colored_polygon(hull,Color("3d4851"))
-	var border:=hull.duplicate();border.append(hull[0]);draw_polyline(border,Color("d4c3a0"),3,true)
-	for side in [-1,1]:
-		var inner:=Rect2(o+Vector2(360+side*64-19,297),Vector2(38,42))
-		draw_rect(inner,Color("272d35"))
-		for i in 4:
-			var y:=inner.position.y+7+i*9
-			draw_line(Vector2(inner.position.x+5,y),Vector2(inner.end.x-5,y),Color("ffc073") if phase==Phase.OPEN else Color("8c7762"),3,true)
-		draw_line(o+Vector2(360+side*26,235),o+Vector2(360+side*26,212),Color("c7a77b"),6,true)
+	draw_texture_rect(preload("res://rc/art/flagships/foundry_sentinel.webp"),Rect2(Vector2(rc2_gantry_x-113.0,235.0),Vector2(226.0,162.0)),false)
 	var core:=target_center(Part.CORE)
 	draw_arc(core,target_radius(Part.CORE)+8,0,TAU,32,Color("ffb065") if phase==Phase.OPEN else Color("65747c"),4,true)
