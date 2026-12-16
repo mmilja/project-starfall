@@ -1,0 +1,3 @@
+# T06 — extended Flare ranks 16–30
+
+Fifteen explicit rows retain one parent per paid volley, one split into two nonrecursive children, and the actual T15 re-entry and sustained-wide commitment. Speed, near/far fork depths, timing, angle, occasional stronger payload and bounded cadence progressively change. Native 60 Hz actual adjacent stream signatures all differ; controlled peak 35 and max payload 2; actual fork child contacts source-sized target and real parent interception cancels the fork. Actual armed rank30, unarmed/31 denial, rank-loss snapshot preservation. Full X05 prior ranks and twelve actual control flights pass; source import clean. Extension remains diagnostic-only until T09 atomic live cap.
