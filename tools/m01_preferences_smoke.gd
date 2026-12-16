@@ -66,7 +66,7 @@ func verify() -> void:
 	check(access.binding_label(&"drill_hitboxes") == "Unbound", "Empty effective action is labeled Unbound")
 	access.apply()
 	check(access.binding_label(&"drill_hitboxes") != "Unbound", "Default action restored")
-	change_scene_to_file(ProjectSettings.get_setting("application/run/main_scene"))
+	change_scene_to_file("res://ui/title.tscn")
 	await scene_changed
 	await process_frame
 	activate("Settings", true)

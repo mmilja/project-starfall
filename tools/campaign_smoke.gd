@@ -53,7 +53,7 @@ func _verify() -> void:
 			_check(store.profile.sector_records[ORDER[i]].best_score == 120001 + i, "Independent old best " + ORDER[i])
 	elif not replay and not returning:
 		_check(store.profile == store.fresh_profile(), "Start with empty campaign")
-	change_scene_to_file(ProjectSettings.get_setting("application/run/main_scene"))
+	change_scene_to_file("res://ui/title.tscn")
 	await scene_changed
 	current_scene.find_child("CombatRun", true, false).pressed.emit()
 	await scene_changed

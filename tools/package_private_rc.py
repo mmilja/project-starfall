@@ -45,7 +45,7 @@ def run(cmd, **kwargs):
 def overlay(stage, commit):
     path = stage / 'project.godot'
     text = path.read_text(encoding='utf-8')
-    old = 'config/name="Project Starfall"\nrun/main_scene="res://ui/title.tscn"'
+    old = 'config/name="Project Starfall"\nrun/main_scene="res://rc/core_entry.tscn"'
     assert text.count(old) == 1, 'Unexpected ordinary project entry'
     text = text.replace(old, f'config/name="Project Starfall RC2"\nconfig/version="RC2-{commit[:7]}"\nrun/main_scene="{ENTRY}"')
     path.write_text(text, encoding='utf-8')

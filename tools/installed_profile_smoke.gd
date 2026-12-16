@@ -50,7 +50,7 @@ func _verify() -> void:
 		quit(int(not _failures.is_empty()))
 		return
 	root.size = Vector2i(720, 960)
-	change_scene_to_file(ProjectSettings.get_setting("application/run/main_scene"))
+	change_scene_to_file("res://ui/title.tscn")
 	await scene_changed
 	current_scene.find_child("CombatRun", true, false).pressed.emit()
 	await scene_changed

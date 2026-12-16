@@ -40,7 +40,7 @@ func verify() -> void:
 	for source: String in ["dead_colony", "event_horizon"]:
 		var id := source + "_remix"
 		check(ctx.available(id) == chain, "Original clear prerequisite")
-		change_scene_to_file(ProjectSettings.get_setting("application/run/main_scene"))
+		change_scene_to_file("res://ui/title.tscn")
 		await scene_changed
 		current_scene.options.get_node("CombatRun").pressed.emit()
 		await scene_changed

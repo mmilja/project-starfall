@@ -66,10 +66,22 @@ func return_to_extras() -> void:
 func _offer_modes() -> void:
 	Offer.attach(get_tree().current_scene, _store)
 
+func _capture_core_default(label: String) -> void:
+	var folder := OS.get_environment("STARFALL_CORE_CAPTURES")
+	if not Scope.default_requested() or folder.is_empty() or DisplayServer.get_name() == "headless":
+		return
+	DirAccess.make_dir_recursive_absolute(folder)
+	await RenderingServer.frame_post_draw
+	var frame := get_viewport().get_texture().get_image()
+	if frame.is_empty() or frame.save_png(folder.path_join(label + ".png")) != OK:
+		_fail("Core candidate capture failed: " + label)
+
+
 func _verify(title: Node) -> void:
 	if title.options.has_node("StartNormalCampaign") or title.options.has_node("BackToPublicTitle") or not title.options.has_node("Settings"):
 		_fail("Incorrect private title entries")
 		return
+	await _capture_core_default("title")
 	var live := get_node("/root/LocalProfile")
 	var initial: Dictionary = live.profile.settings.duplicate(true)
 	for scale in [100, 125, 150, 175]:
@@ -103,6 +115,7 @@ func _verify(title: Node) -> void:
 	title._private_open("title", "Settings")
 	title.options.get_node("Settings").pressed.emit()
 	var tabs := title.options.get_node("OptionsPages") as Control
+	await _capture_core_default("settings")
 	if tabs.get_child_count() != 4 or tabs.has_node("OptionsPagePlayfield"):
 		_fail("Private settings page list mismatch")
 		return
@@ -254,6 +267,7 @@ func _verify(title: Node) -> void:
 	if brief._fit_draft != original or not brief.options.get_node("Settings").has_focus() or _store.profile != before:
 		_fail("Fit settings return lost draft or changed profile")
 		return
+	await _capture_core_default("hangar")
 	print("R03 actual fitting preview six primaries and all secondary/utility art plus preserved draft passed")
 	brief._fit_launch.pressed.emit()
 	await get_tree().scene_changed
@@ -261,6 +275,7 @@ func _verify(title: Node) -> void:
 	if sortie == null or sortie._normal_campaign == null or not sortie._normal_campaign._hardening_pacing or not sortie._normal_campaign.is_rc2_candidate() or sortie.private_rc2_manifest().get("total_q")!=656 or sortie.run.primary_tier != 3 or sortie.run.primary_tier_cap != 10 or sortie.run.passive_shields != 0 or sortie.run.passive_shield_cap != 3 or sortie.field_name() != "Classic":
 		_fail("Actual first sortie rules mismatch")
 		return
+	await _capture_core_default("sortie")
 	var State := preload("res://combat/run_state.gd")
 	var before_run: Dictionary = _store.profile.duplicate(true)
 	sortie.set_physics_process(false)

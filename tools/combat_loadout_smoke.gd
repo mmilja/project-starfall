@@ -23,7 +23,7 @@ func verify() -> void:
 	saved.owned_modules.append_array(store.RECOVERIES)
 	saved.equipment = {"primary": "plasma_spreader", "secondary": "warden_missile_rack", "utility": "standard_shield"}
 	store.profile = saved
-	change_scene_to_file(ProjectSettings.get_setting("application/run/main_scene"))
+	change_scene_to_file("res://ui/title.tscn")
 	await scene_changed
 	current_scene.find_child("CombatRun", true, false).pressed.emit()
 	await scene_changed

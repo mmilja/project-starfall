@@ -3,7 +3,7 @@ config_version=5
 [application]
 
 config/name="Project Starfall"
-run/main_scene="res://ui/title.tscn"
+run/main_scene="res://rc/core_entry.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 
 [autoload]
