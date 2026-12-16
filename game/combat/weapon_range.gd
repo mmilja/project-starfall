@@ -300,7 +300,10 @@ func draw(canvas: Node2D, visual: Dictionary = {}) -> void:
 			continue
 		var relay := _director.protecting_relay(enemy)
 		if relay != null:
-			canvas.draw_line(relay.position, enemy.position, RELAY_COLOR, 2.0, true)
+			var link_ink:=Color.WHITE if visual.get("High contrast",false) else RELAY_COLOR
+			if visual.get("Core threat sources",false):
+				link_ink.a=0.65 if visual.get("High contrast",false) else 0.35
+			canvas.draw_line(relay.position, enemy.position, link_ink, 1.0 if visual.get("Core threat sources",false) else 2.0, true)
 			var ring := maxf(enemy.radius, enemy.definition.sprite_size * 0.5)
 			canvas.draw_circle(enemy.position, ring, RELAY_COLOR, false, 2.0, true)
 	for enemy in _director.live_enemies:
@@ -308,7 +311,7 @@ func draw(canvas: Node2D, visual: Dictionary = {}) -> void:
 			_draw_enemy(canvas, enemy, visual)
 			if enemy.convoy_source_serial>=0 and _director._time-enemy.started_at<0.6:
 				Intent.reinforcement_lights(canvas,enemy.position,enemy.radius,visual)
-			if enemy.return_source_serial>=0 and enemy.visibility>=1.0 and _director._time-enemy.started_at<1.0:
+			if enemy.return_source_serial>=0 and enemy.visibility>=1.0:
 				Intent.reinforcement_lights(canvas,enemy.position,enemy.radius,visual)
 			if enemy.commander_tell and enemy.visibility>=1.0:
 				Intent.command_lights(canvas,enemy.position,enemy.radius,visual)
@@ -321,9 +324,8 @@ func draw(canvas: Node2D, visual: Dictionary = {}) -> void:
 				canvas.draw_arc(enemy.position,edge,0,TAU,32,ink,3,true)
 				if _director._time-enemy.field_shield_hit_at<.18:
 					canvas.draw_arc(enemy.position,edge+3.0,0,TAU,32,Color.WHITE if visual.get("High contrast",false) else Color("def8ff"),2,true)
-				# Explicit protected convoy communicates protection physically.
-				if not enemy.spawn.convoy_deployment and enemy.spawn.demonstration_module.is_empty() and enemy.spawn.expert_defense_cycles==0:
-					canvas.draw_string(ThemeDB.fallback_font,enemy.position+Vector2(-55,-edge-6),"SHIELD %.1fs"%maxf(0.0,enemy.started_at+enemy.spawn.field_shield_seconds-_director._time),HORIZONTAL_ALIGNMENT_CENTER,110,14,ink)
+				# A protected hull is self-explanatory through its continuous
+				# barrier and actual impact response, not a countdown label.
 			if enemy.withdrawing():
 				var direction := enemy.withdraw_from.direction_to(enemy.withdraw_to)
 				var tip := enemy.position + direction * (enemy.radius + 22)
@@ -333,8 +335,9 @@ func draw(canvas: Node2D, visual: Dictionary = {}) -> void:
 				continue
 			if WaveDirector.active_jammer(enemy, _director.live_enemies):
 				Intent.marker(canvas, enemy.position, maxf(enemy.radius, enemy.definition.sprite_size * 0.5), visual)
-				var mark_ink := Color.WHITE if visual.get("High contrast", false) else Color("ffcf81")
-				canvas.draw_string(ThemeDB.fallback_font, enemy.position+Vector2(-70,-34), "JAMMER", HORIZONTAL_ALIGNMENT_CENTER, 140, 15, mark_ink)
+				if not visual.get("Core threat sources",false):
+					var mark_ink := Color.WHITE if visual.get("High contrast", false) else Color("ffcf81")
+					canvas.draw_string(ThemeDB.fallback_font, enemy.position+Vector2(-70,-34), "JAMMER", HORIZONTAL_ALIGNMENT_CENTER, 140, 15, mark_ink)
 			if WaveDirector.intent_jammed(enemy, _director.live_enemies) and enemy.visibility >= 1.0:
 				Intent.marker(canvas, enemy.position, maxf(enemy.radius, enemy.definition.sprite_size * 0.5), visual)
 			if enemy.definition.behavior == Enemy.Behavior.SCREEN_GUARD:
@@ -349,18 +352,20 @@ func draw(canvas: Node2D, visual: Dictionary = {}) -> void:
 					canvas.draw_arc(enemy.position, enemy.radius + 6, opening - 0.35, opening + 0.35, 10, BASTION_OPEN_COLOR, 3)
 			if _director.pending_pairs.has(enemy.spawn.id):
 				var beacon := enemy.route.position_at(enemy.next_attack_at-enemy.started_at)
-				canvas.draw_arc(beacon, 14, 0, TAU, 24, CARRIER_COLOR, 3)
-				if not Intent.hides(enemy.definition.behavior, WaveDirector.intent_jammed(enemy, _director.live_enemies), &"courier_connector"):
-					canvas.draw_dashed_line(enemy.position, beacon, CARRIER_COLOR, 2)
+				if not visual.get("Core threat sources",false):
+					canvas.draw_arc(beacon, 14, 0, TAU, 24, CARRIER_COLOR, 3)
+					if not Intent.hides(enemy.definition.behavior, WaveDirector.intent_jammed(enemy, _director.live_enemies), &"courier_connector"):
+						canvas.draw_dashed_line(enemy.position, beacon, CARRIER_COLOR, 2)
 				if enemy.visibility >= 1.0:
 					Intent.signal_charge(canvas, enemy.position, enemy.radius, visual)
 	# An informational cue remains for the bounded withdrawal window even
 	# when the last blocking enemy clears. It is not a ship or target.
-	for notice in _director.withdrawal_notices:
-		var pos: Vector2 = notice.position
-		var ink := Color.WHITE if visual.get("High contrast", false) else Color("8ee3ec")
-		canvas.draw_rect(Rect2(pos + Vector2(-86, -49), Vector2(172, 25)), Color("17242f"))
-		canvas.draw_string(ThemeDB.fallback_font, pos + Vector2(-86, -31), "%d disengaging" % notice.count, HORIZONTAL_ALIGNMENT_CENTER, 172, 16, ink)
+	if not visual.get("Core threat sources",false):
+		for notice in _director.withdrawal_notices:
+			var pos: Vector2 = notice.position
+			var ink := Color.WHITE if visual.get("High contrast", false) else Color("8ee3ec")
+			canvas.draw_rect(Rect2(pos + Vector2(-86, -49), Vector2(172, 25)), Color("17242f"))
+			canvas.draw_string(ThemeDB.fallback_font, pos + Vector2(-86, -31), "%d disengaging" % notice.count, HORIZONTAL_ALIGNMENT_CENTER, 172, 16, ink)
 	for sequence in _director.sequences:
 		var escort := _director.cued_escort(sequence)
 		if escort != null:
@@ -369,7 +374,11 @@ func draw(canvas: Node2D, visual: Dictionary = {}) -> void:
 			var coordinator := _director._member(sequence.group.coordinator, _run.elapsed_time)
 			var ink := Color.WHITE if visual.get("High contrast", false) else Color("ffcf81")
 			if coordinator != null:
-				canvas.draw_dashed_line(coordinator.position, muzzle, ink, 2.0, 7.0, true)
+				if visual.get("Core threat sources",false):
+					var signal_ink:=ink
+					signal_ink.a=0.7 if visual.get("High contrast",false) else 0.4
+					canvas.draw_line(coordinator.position,muzzle,signal_ink,1.0,true)
+				else:canvas.draw_dashed_line(coordinator.position, muzzle, ink, 2.0, 7.0, true)
 			canvas.draw_circle(muzzle, 4.0, ink, true, -1.0, true)
 	if is_instance_valid(marked_target) and (marked_part >= 0 or marked_target in _director.live_enemies):
 		var point: Vector2 = marked_target.target_center(marked_part) if marked_part >= 0 else marked_target.position

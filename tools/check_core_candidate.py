@@ -61,12 +61,15 @@ def verify(archive: Path, commit: str, source_pack: bool = False) -> None:
         markers = [private.MARKER, private.PAGE_MARKER, private.FIT_MARKER, private.SETTINGS_MARKER,
                    private.HUD_MARKER, private.PRACTICE_MARKER, private.LAB_MARKER, private.LAB_BOSS_MARKER,
                    private.TIER_MARKER, private.INTEGRATED_MARKER, private.FULL_MODES_MARKER,
-                   private.FINAL_PACING_MARKER, "R40b CORE DEFAULT READY",
+                   private.FINAL_PACING_MARKER, private.STRATEGY_MARKER, "R40b CORE DEFAULT READY",
                    "R45 primary action, fixed Lab footer and four mode IDs passed",
                    "R45 actual menu horizontal layout and fixed footer bounds passed",
                    "R46c actual 24 boss routes compact salvage and secondary readout passed"]
         if not source_pack:
             markers.append(private.DISPLAY_MARKER)
+            if env.get("STARFALL_CORE_CAPTURES"):
+                for sector in ("orbital_defense", "dead_colony", "crimson_nebula", "the_hive", "event_horizon", "final_armada"):
+                    markers.append("S20 actual visible sector capture " + sector)
         if not all(x in log for x in markers) or "SCRIPT ERROR:" in log or re.search(r"^ERROR:(?! [0-9]+ resources still in use at exit)", log, re.MULTILINE):
             raise RuntimeError(log[-6000:])
         subprocess.run([godot, "--headless", "--path", str(ROOT / "game"), "--script",
@@ -82,6 +85,9 @@ def verify(archive: Path, commit: str, source_pack: bool = False) -> None:
         print("R45 primary action, fixed Lab footer and four mode IDs passed", flush=True)
         print("R45 actual menu horizontal layout and fixed footer bounds passed", flush=True)
         print("R46c actual 24 boss routes compact salvage and secondary readout passed", flush=True)
+        print(private.STRATEGY_MARKER, flush=True)
+        if not source_pack and env.get("STARFALL_CORE_CAPTURES"):
+            print("S20 native six visible strategic sector captures passed", flush=True)
 
 
 if __name__ == "__main__":
