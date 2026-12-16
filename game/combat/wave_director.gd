@@ -54,6 +54,8 @@ var _field: Rect2
 
 class LiveEnemy:
 	var return_source_serial:=-1
+	var convoy_source_serial:=-1
+	var field_shield_hit_at:=-INF
 	var commander_tell := false
 	var command_first_at := -1.0
 	var command_resume_at := -1.0
@@ -184,6 +186,9 @@ var _spawns: Array[Spawn] = []
 var _timed_drops: Array[Drop] = []
 var _ambushes := {}
 var pending_pairs: Dictionary[StringName, Array] = {}
+var _committed_convoy_bays:Dictionary={}
+signal convoy_deployed(source:StringName,serial:int,bay:Vector2,children:Array[StringName])
+signal convoy_child_entered(source_serial:int,child_serial:int,child:StringName,origin:Vector2)
 var _clear: Clear
 
 
@@ -707,6 +712,13 @@ func advance(time: float) -> void:
 			entrant.visibility = 0.0
 			entrant.next_attack_at = entrant.started_at + entrant.ambush.first_attack
 		live_enemies.append(entrant)
+		if _committed_convoy_bays.has(spawn.id):
+			var release:Dictionary=_committed_convoy_bays[spawn.id]
+			_committed_convoy_bays.erase(spawn.id)
+			if not entrant.position.is_equal_approx(release.origin):validation_errors.append("Convoy child source bay mismatch")
+			else:
+				entrant.convoy_source_serial=release.serial
+				convoy_child_entered.emit(release.serial,entrant.serial,spawn.id,entrant.position)
 		if _existing_class_plans!=null:_existing_class_plans.attach(entrant)
 		if _support_role_plans!=null:_support_role_plans.attach(entrant)
 		if _volatile_deaths!=null and not _volatile_deaths.attach(entrant):validation_errors.append("Volatile source changed after admission")
@@ -834,6 +846,13 @@ func resolve_specials() -> void:
 			for child in children:admitted.append(child.id)
 			if not _support_permits(enemy,&"call",&"call",_time):
 				pending_pairs.erase(enemy.spawn.id);continue
+			if enemy.spawn.convoy_deployment:
+				var bay:=enemy.route.position_at(enemy.spawn.attack_at_seconds)
+				if not enemy.position.is_equal_approx(bay):
+					validation_errors.append("Convoy release origin changed")
+					pending_pairs.erase(enemy.spawn.id);continue
+				for child in children:_committed_convoy_bays[child.id]={"serial":enemy.serial,"origin":bay}
+				convoy_deployed.emit(enemy.spawn.id,enemy.serial,bay,admitted)
 			var upcoming := _spawns.slice(_next_spawn)
 			upcoming.append_array(children)
 			upcoming.sort_custom(_spawn_before)
@@ -906,7 +925,9 @@ func can_damage(enemy: LiveEnemy) -> bool:
 
 
 func damage(enemy: LiveEnemy, amount: int) -> void:
-	if not live_enemies.has(enemy) or amount <= 0 or not can_damage(enemy):
+	if not live_enemies.has(enemy) or amount<=0:return
+	if not can_damage(enemy):
+		if field_shield_active(enemy) and enemy.visibility>=1.0:enemy.field_shield_hit_at=_time
 		return
 	enemy.health = maxi(0, enemy.health - amount)
 	authored_enemy_hit.emit(wave_index, enemy.spawn.id, enemy.serial)
@@ -1190,6 +1211,7 @@ func _begin_wave() -> void:
 	for event in wave.escort_releases:
 		_spawns.erase(belt.scene_spawns[event.escort_id])
 	pending_pairs.clear()
+	_committed_convoy_bays.clear()
 	for owner in wave.spawns:
 		if owner.reinforcement_ids.is_empty():
 			continue
