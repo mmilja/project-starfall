@@ -237,6 +237,26 @@ jobs:
           $log | Write-Output
           if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^S09c4 actual sustained beam cases=6 failures=0$')) { throw "S09c4 actual sustained beam checks failed" }
 
+      - name: Verify S09c5 actual secondary anchor and returning disc
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 's09c5-equipment-secondary'
+          $pilot = (Resolve-Path tools/s09c5_equipment_secondary_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot res://rc/private_core_entry.tscn 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^S09c5 actual anchor and disc cases=8 failures=0$')) { throw "S09c5 actual secondary signature checks failed" }
+
+      - name: Verify S09c5 actual migrated Colony secondary recovery
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 's09c5-secondary-receipt'
+          $pilot = (Resolve-Path tools/s09c5_secondary_receipt_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot res://rc/private_core_entry.tscn 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^S09c5 actual secondary recovery cases=6 failures=0$')) { throw "S09c5 actual secondary recovery checks failed" }
+
       - name: Verify R48b source-derived physical world fixtures
         shell: pwsh
         run: |

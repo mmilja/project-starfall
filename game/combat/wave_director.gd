@@ -612,9 +612,9 @@ func install_return_reserve(certificate:Dictionary,store:Node,recovery:RefCounte
 
 # Candidate-only Lab admission of the exact source reconstructed from
 # its original and finite paid signature. No profile write authority.
-func install_equipment_demo_gate(base:CombatEncounter,wave:StringName,owner:StringName,module:StringName,available:int,store:Node)->bool:
+func install_equipment_demo_gate(base:CombatEncounter,wave:StringName,owner:StringName,module:StringName,available:int,store:Node,reference:Dictionary={})->bool:
 	if not preload("res://rc/private_scope.gd").lab_store(store) or _time!=0.0 or not live_enemies.is_empty() or _equipment_demo_gate!=null or private_lab_terminal_only or not validation_errors.is_empty() or not physical_equipment_recovery:return false
-	var gate=load("res://combat/strategy/equipment_demo_receipt.gd").new(base,_encounter,wave,owner,module,available,core_sector_rewards)
+	var gate=load("res://combat/strategy/equipment_demo_receipt.gd").new(base,_encounter,wave,owner,module,available,core_sector_rewards,reference)
 	if not gate.valid:return false
 	_equipment_demo_gate=gate
 	return true
@@ -627,6 +627,12 @@ func observe_equipment_beam_start(beam,live:Array)->bool:
 
 func observe_equipment_beam_completion(beam,live:Array)->bool:
 	return _equipment_demo_gate!=null and _equipment_demo_gate.observe_beam_completion(self,beam,live)
+
+func observe_equipment_secondary_start(value,live:Array)->bool:
+	return _equipment_demo_gate!=null and _equipment_demo_gate.observe_secondary_start(self,value,live)
+
+func observe_equipment_secondary_witness(value,live:Array)->bool:
+	return _equipment_demo_gate!=null and _equipment_demo_gate.observe_secondary_witness(self,value,live)
 
 func equipment_demo_events()->Array[Dictionary]:
 	var out:Array[Dictionary]=[]

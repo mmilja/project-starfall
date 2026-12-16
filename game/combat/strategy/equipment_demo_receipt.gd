@@ -6,6 +6,9 @@ const Demo:=preload("res://combat/strategy/equipment_demo_patterns.gd")
 const Variants:=preload("res://combat/strategy/physical_source_variants.gd")
 const Pacing:=preload("res://combat/pressure/hardening_pacing.gd")
 const Threat:=preload("res://combat/threat_source.gd")
+const Secondary:=preload("res://combat/strategy/equipment_demo_secondary.gd")
+const Dynamic:=preload("res://combat/pressure/rc2_dynamic_library.gd")
+const Catalog:=preload("res://combat/encounters/encounter_catalog.gd")
 const Beam:=preload("res://combat/strategy/equipment_demo_beam.gd")
 const Crimson:=preload("res://combat/encounters/crimson_nebula.tres")
 const Opening:=preload("res://combat/encounters/opening_waves.tres")
@@ -14,6 +17,8 @@ const Targets:={
 	Demo.SPREADER:[&"rook_lanes",&"rook_carrier",&"rook_recovery"],
 	Demo.CROSSLINE:[&"bastion_lane",&"bastion",&""],
 	Demo.THREADBEAM:[&"split_signal",&"signal_rook",&""],
+	Demo.SWEEP:[&"p00_approach",&"p00_second_rook",&""],
+	Demo.ANCHOR:[&"p04_relay_gantry",&"p04_gantry_tail",&""],
 }
 var valid:=false
 var module:StringName
@@ -26,6 +31,7 @@ var _next:=0
 var _used:=false
 var _seen_bolts:={}
 var _beam:Beam
+var _secondary:Secondary
 var events:Array[Dictionary]=[]
 
 static func _actor(enc:CombatEncounter,wave_id:StringName,actor_id:StringName)->Dictionary:
@@ -35,19 +41,25 @@ static func _actor(enc:CombatEncounter,wave_id:StringName,actor_id:StringName)->
 			if a.id==actor_id:return {"index":i,"actor":a}
 	return {}
 
-func _init(base:CombatEncounter,actual:CombatEncounter,wave_id:StringName,owner:StringName,weapon:StringName,available:int,moved:Dictionary)->void:
+func _init(base:CombatEncounter,actual:CombatEncounter,wave_id:StringName,owner:StringName,weapon:StringName,available:int,moved:Dictionary,reference:Dictionary={})->void:
 	if base==null or actual==null or not Targets.has(weapon):return
 	var expected:=Variants.equipment_demo(base,wave_id,owner,weapon,available)
 	if not expected.ok or Pacing.signature(actual)!=expected.signature:return
 	var target:Array=Targets[weapon]
 	var stock_source:CombatEncounter=Crimson if weapon==Demo.THREADBEAM else Opening
+	var route_id:=String(stock_source.id)
+	if weapon in [Demo.ANCHOR,Demo.SWEEP]:
+		if reference.get("route")!="dead_colony" or reference.get("recipe")!=Dynamic.NormalRecipes["dead_colony"] or not Dynamic.verify(reference):return
+		stock_source=reference.encounter;route_id="dead_colony"
 	if base.id!=stock_source.id:return
 	var first:=_actor(actual,wave_id,owner)
 	var later:=_actor(actual,target[0],target[1])
 	var original:=_actor(stock_source,target[0],target[1])
 	if first.is_empty() or later.is_empty() or original.is_empty() or first.index>=later.index or Pacing.signature(later.actor)!=Pacing.signature(original.actor):return
+	var stock_catalog:=Catalog.new(stock_source);var actual_catalog:=Catalog.new(actual)
+	if Pacing.signature(stock_catalog.routes[original.actor.route_id])!=Pacing.signature(actual_catalog.routes[later.actor.route_id]) or Pacing.signature(stock_catalog.enemies[original.actor.enemy_id])!=Pacing.signature(actual_catalog.enemies[later.actor.enemy_id]):return
 	if target[2].is_empty():
-		var known:=Moved.bind(String(stock_source.id),actual,[])
+		var known:=Moved.bind(route_id,actual,[])
 		if not known.ok or moved.get(target[0],{}).get(target[1],{})!=known.rows[target[0]][target[1]]:return
 	else:
 		var reward:EncounterReward
@@ -60,7 +72,7 @@ func _init(base:CombatEncounter,actual:CombatEncounter,wave_id:StringName,owner:
 	module=weapon;intro_wave=first.index;intro_actor=owner;carrier_wave=later.index;carrier_actor=target[1];valid=true
 
 func reset()->void:
-	_source_serial=-1;_next=0;_used=false;_seen_bolts.clear();events.clear();_beam=null
+	_source_serial=-1;_next=0;_used=false;_seen_bolts.clear();events.clear();_beam=null;_secondary=null
 
 func ready()->bool:return valid and _next==Demo.count(module) and not _used
 
@@ -96,6 +108,26 @@ func observe_beam_completion(director,beam:Beam,live:Array)->bool:
 	if not valid or module!=Demo.THREADBEAM or _beam==null or _beam!=beam or _used or _next!=0 or beam not in live or director.wave_index!=intro_wave or not is_equal_approx(beam.age,Demo.BEAM_DURATION) or absf(director._time-beam.source.committed_at-Demo.BEAM_DURATION)>.035:return false
 	_next=1
 	events.append({"kind":&"committed","module":module,"wave":intro_wave,"actor":intro_actor,"serial":_source_serial,"index":0,"beam":beam.serial})
+	return true
+
+# Anchor proof happens once the actual line arms; disc proof after the
+# actual outward and return legs. Neither requires a player contact.
+func observe_secondary_start(director,value:Secondary,live:Array)->bool:
+	if not valid or module not in [Demo.ANCHOR,Demo.SWEEP] or _secondary!=null or _used or value==null or value.module!=module or value not in live or director.wave_index!=intro_wave or value.source==null or value.source.kind!=Threat.Kind.ENEMY_MUZZLE or value.source.authored_id!=intro_actor or absf(value.source.committed_at-director._time)>.0001 or value.witnessed:return false
+	var actors=director.live_enemies.filter(func(e):return e.serial==value.source.instance_serial and e.spawn.id==intro_actor)
+	if actors.size()!=1 or actors[0].spawn.demonstration_module!=module or actors[0].demonstration_index!=0 or actors[0].visibility<1.0 or not value.source.launch_anchor.is_equal_approx(actors[0].position+Vector2(0,actors[0].radius)):return false
+	_secondary=value;_source_serial=value.source.instance_serial
+	return true
+
+func observe_secondary_witness(director,value:Secondary,live:Array)->bool:
+	if not valid or _secondary==null or _secondary!=value or _used or _next!=0 or not value.witnessed or value not in live or director.wave_index!=intro_wave:return false
+	if module==Demo.ANCHOR:
+		if value.anchor==null or director._time<value.anchor.arms_at-.00001 or director._time-value.anchor.arms_at>.035:return false
+	elif module==Demo.SWEEP:
+		if value.next!=value.route.size() or not value.position.is_equal_approx(value.source.launch_anchor) or absf(value.traveled-Demo.disc_length())>.01:return false
+	else:return false
+	_next=1
+	events.append({"kind":&"committed","module":module,"wave":intro_wave,"actor":intro_actor,"serial":_source_serial,"index":0,"secondary":value.serial})
 	return true
 
 # Only WaveDirector's accepted lethal source path calls consume.
