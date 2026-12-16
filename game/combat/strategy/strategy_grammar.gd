@@ -15,7 +15,7 @@ const Command:=preload("res://combat/strategy/commander_orders.gd")
 const Volatile:=preload("res://combat/strategy/volatile_death.gd")
 const Returns:=preload("res://combat/strategy/return_reserve.gd")
 const VERSION:=1
-const KINDS:=[&"evasive",&"commander_sync",&"commander_alternate",&"volatile_target",&"support_control",&"hive_delivery",&"lens_control",&"fleet_control",&"expert_defense",&"expert_rook"]
+const KINDS:=[&"evasive",&"commander_sync",&"commander_alternate",&"volatile_target",&"support_control",&"hive_delivery",&"lens_control",&"fleet_control",&"expert_defense",&"expert_rook",&"bullet_cadence",&"bullet_cadence3",&"bullet_volatile_late"]
 const HIVE:=preload("res://combat/encounters/hive.tres")
 
 static func _bad(reason:String)->Dictionary:return {"ok":false,"reason":reason}
@@ -114,6 +114,13 @@ static func _prepare(enc:CombatEncounter,wave_id:StringName,kind:StringName,righ
 				var lateral:=StringName(String(w.id)+"_lead")
 				spec.evasive=lateral
 				existing.append(lateral)
+		&"bullet_cadence",&"bullet_cadence3":
+			var owner:=StringName(String(w.id)+"_relief")
+			var actor:=_source_actor(w,owner)
+			if actor==null:return _bad("Actual finite Bullet relief required")
+			var adjusted:=actor.duplicate(false) as SpawnEvent
+			adjusted.rook_cadence_multiplier=3 if kind==&"bullet_cadence3" else 2
+			w.spawns[w.spawns.find(actor)]=adjusted
 		&"commander_sync",&"commander_alternate":
 			var lead:=StringName(String(w.id)+"_lead")
 			var flank:=StringName(String(w.id)+"_flank")
@@ -205,7 +212,7 @@ static func _prepare(enc:CombatEncounter,wave_id:StringName,kind:StringName,righ
 				support.append(delivered.id)
 			group.first_cue=2.45
 			support.append(protected.id)
-		&"volatile_target":
+		&"volatile_target",&"bullet_volatile_late":
 			var def:=_role_asset(copy,&"escort")
 			if def==null:return _bad("Physical cell chassis mismatch")
 			var route:=FlightRoute.new();route.id=StringName(String(w.id)+"_cell_path")
@@ -215,7 +222,9 @@ static func _prepare(enc:CombatEncounter,wave_id:StringName,kind:StringName,righ
 			route.points=PackedVector2Array([Vector2(x,-45),Vector2(x,160),Vector2(x,220),Vector2(x,220),Vector2(x,-45)])
 			route.travel_seconds=5.6;route.exits_on_completion=true
 			copy.routes.append(route)
-			cell.enemy_id=def.id;cell.route_id=route.id;w.spawns.append(cell)
+			cell.enemy_id=def.id;cell.route_id=route.id
+			if kind==&"bullet_volatile_late":cell.at_seconds=5.0
+			w.spawns.append(cell)
 			spec.volatile=cell.id
 		_:return _bad("Unknown strategic family")
 	return {"ok":true,"encounter":copy,"spec":spec,"existing":existing,"support":support,"reserved":reserved}
@@ -257,6 +266,11 @@ static func _pool(base:Dictionary,root:Dictionary,wave_id:StringName,rule:Dictio
 			if not original.ok:return _bad("Missing base source cost")
 			var candidate:=_prepare(enc,wave_id,rule.kind,right)
 			if not candidate.ok:return candidate
+			if String(rule.kind).begins_with("bullet_cadence"):
+				var old_legal:=Dynamic.legality(w,before)
+				var newer:CombatEncounter=candidate.encounter
+				var new_legal:=Dynamic.legality(newer.waves[0],Catalog.new(newer))
+				if not old_legal.ok or not new_legal.ok or old_legal.geometry.duration!=new_legal.geometry.duration:return _bad("No matched finite Bullet cadence")
 			var proof:=_prove(candidate,StringName(base.route),wave_id,seed,Price.MAX_Q,rule.early)
 			if not proof.ok:return _bad("Pool variant "+String(v)+" "+str(right)+": "+proof.reason)
 			maximum=maxi(maximum,maxi(original.total,proof.debit_q))
@@ -295,7 +309,7 @@ static func _group_return_relief(wave:WaveDefinition)->WaveDefinition:
 	copy.spawns[copy.spawns.find(stock)]=relief
 	return copy
 
-static func _return_pool(root:Dictionary,wave_id:StringName,ids:Array)->Dictionary:
+static func _return_pool(root:Dictionary,wave_id:StringName,ids:Array,mode_source:Dictionary={})->Dictionary:
 	var meta:Dictionary=root.added.get(wave_id,{})
 	if meta.is_empty():return _bad("Return needs actual packet pool")
 	var variants:Array=root.pools[wave_id].prices.keys() if root.pools.has(wave_id) else [meta.variant]
@@ -305,6 +319,11 @@ static func _return_pool(root:Dictionary,wave_id:StringName,ids:Array)->Dictiona
 			var enc:=CombatEncounter.new();enc.id=&"rc3_return_pool"
 			var w:=Dynamic.add_packet(enc,String(wave_id),meta.template,v,right)
 			if w==null:return _bad("Missing return pool source")
+			if mode_source.has("mode") and mode_source.get("evidence",{}).has(wave_id):
+				var profiles:=Bullet.EXPERT_PROFILES if mode_source.mode=="expert_bullet_campaign" else Bullet.NORMAL_PROFILES
+				var density:Dictionary=profiles.get(Bullet.group_key(meta.template,variants),{})
+				if density.is_empty():return _bad("Missing actual dense return reserve")
+				for i in density.wings.size():Bullet.add_wing(enc,w,String(w.id)+"_bh_"+str(i),right,density.wings[i])
 			if ids.size()==3:w=_group_return_relief(w)
 			if w==null:return _bad("Missing always-present relief")
 			enc.waves.append(w)
@@ -402,6 +421,7 @@ static func compile(base:Dictionary,seed:Dictionary,rules:Dictionary,lab_seed:=f
 		var rule:Variant=rules[wave.id]
 		if not rule is Dictionary or rule.size()!=2 or not rule.has_all(["kind","early"]) or rule.kind not in KINDS or not rule.early is bool:return _bad("Malformed strategy rule")
 		if String(rule.kind).begins_with("expert_") and mode not in [&"expert",&"expert_bullet"]:return _bad("Expert strategy outside Expert mode")
+		if String(rule.kind).begins_with("bullet_") and mode not in [&"bullet",&"expert_bullet"]:return _bad("Bullet cadence outside Bullet mode")
 		var meta:Dictionary=root.added.get(wave.id,{})
 		if meta.is_empty() or wave.terminal_encounter!=null:return _bad("No gate or terminal replacement")
 		var pool:=_pool(base,root,wave.id,rule,seed)
@@ -421,24 +441,24 @@ static func compile(base:Dictionary,seed:Dictionary,rules:Dictionary,lab_seed:=f
 	# S10b explicit one-route normal candidate; no changes to gate
 	# identities, mandatory reward slots, or already planned actors.
 	if not return_rules.is_empty():
-		if mode not in [&"normal",&"expert"] or return_rules.size()!=1 or return_rules[0] is not Dictionary:return _bad("Unadmitted finite return recipe")
+		if mode not in [&"normal",&"expert",&"bullet",&"expert_bullet"] or return_rules.size()!=1 or return_rules[0] is not Dictionary:return _bad("Unadmitted finite return recipe")
 		var rule:Dictionary=return_rules[0]
 		if rule.size()!=4 or not rule.has_all(["from_wave","actor","to_wave","return_ids"]) or rule.return_ids is not Array or rule.return_ids.is_empty() or rule.to_wave in rules or rule.from_wave in rules:return _bad("Conflicting return recipe")
 		var index:=_wave_index(runtime,rule.to_wave)
 		if index<0:return _bad("Unknown return packet")
-		var pool:=_return_pool(root,rule.to_wave,rule.return_ids)
+		var pool:=_return_pool(root,rule.to_wave,rule.return_ids,base)
 		if not pool.ok:return pool
 		# Orbital's two actual packets can reverse order on the run seed.
 		# Reserve the larger increment exactly once on the selected later
 		# slot, so a change of legal ordering cannot change tranche total.
 		var earlier:=_wave_index(runtime,rule.from_wave)
 		if earlier<0:return _bad("Unadmitted paired return reserve")
-		var group_return:bool=base.route=="the_hive" and rule.from_wave in [&"r21_3_1",&"r21_3_4"] and rule.to_wave in [&"r21_3_1",&"r21_3_4"]
+		var group_return:bool=mode in [&"normal",&"expert"] and base.route=="the_hive" and rule.from_wave in [&"r21_3_1",&"r21_3_4"] and rule.to_wave in [&"r21_3_1",&"r21_3_4"]
 		var suffixes:Array=["_leader","_left","_right"] if group_return else ["_relief"]
 		var expected:=suffixes.map(func(s):return StringName(String(rule.to_wave)+s))
 		var reverse_ids:=suffixes.map(func(s):return StringName(String(rule.from_wave)+s))
 		if rule.return_ids!=expected:return _bad("Unadmitted paired return reserve")
-		var reverse_pool:=_return_pool(root,rule.from_wave,reverse_ids)
+		var reverse_pool:=_return_pool(root,rule.from_wave,reverse_ids,base)
 		if not reverse_pool.ok:return reverse_pool
 		var extra:=maxi(0,maxi(pool.maximum-base.receipts[index].debit_q,reverse_pool.maximum-base.receipts[earlier].debit_q))
 		var reserved:int=base.receipts[index].debit_q+extra

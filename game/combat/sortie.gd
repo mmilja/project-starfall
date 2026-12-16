@@ -1240,7 +1240,8 @@ func _restart_attempt(reproduced: Dictionary) -> void:
 	var strategy_authority:RefCounted=_normal_campaign if _normal_campaign!=null else _expert_foundation
 	var campaign_rules:Dictionary=strategy_authority.strategy_rules() if strategy_authority!=null and strategy_authority.has_method("strategy_rules") else {}
 	if not campaign_rules.is_empty():
-		var strategy:Dictionary=load("res://combat/strategy/campaign_strategy_recipe.gd").compile(_private_rc2_manifest,_qualified_attempt.get("seed",{}))
+		var strategy_base:Dictionary=_full_bullet_manifest if not _full_bullet_manifest.is_empty() else _private_rc2_manifest
+		var strategy:Dictionary=load("res://combat/strategy/campaign_strategy_recipe.gd").compile(strategy_base,_qualified_attempt.get("seed",{}))
 		var migrated:ManifestRecovery
 		if strategy.get("ok",false):migrated=load("res://combat/pressure/rc2_integrated_recovery.gd").rebase_strategy(_manifest_recovery,strategy)
 		if migrated==null or not _waves.install_strategy_grammar(strategy,_core_record_probe_store,_volatile_tail_active,strategy_authority,self):
