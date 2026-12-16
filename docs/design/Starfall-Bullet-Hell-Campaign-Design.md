@@ -4,12 +4,14 @@ Dec 15 owner direction: Bullet Hell should last roughly as long as Normal and be
 
 ## Four distinct campaigns
 
-| Campaign | Route | Unlock | Weapon cap | Entry ranks |
+Final owner tier-headroom decision: support 20/30 in the corresponding modes, while the ordinary expected upper ranks stay 10/15. Prior R34/R35 base-cap comparisons are historical source evidence; the active extension is specified in [Extended weapon tiers](Starfall-RC2-Extended-Weapon-Tiers.md).
+
+| Campaign | Route | Unlock | Supported weapon cap | Entry ranks |
 |---|---|---|---:|---|
-| Normal | Six original sectors | Initially open | 10 | 3, 6, 8, 8, 9, 9 |
-| Expert | Six expanded sectors and different final bosses | Full contiguous Normal clear | 15 | 8, 11, 13, 14, 14, 14 |
-| Bullet Hell | Six original sectors, increased encounter density | Full contiguous Normal clear | 10 | Same as Normal |
-| Expert Bullet Hell | Six Expert sectors and Expert bosses, denser pressure | Full contiguous Expert clear | 15 | Same as Expert |
+| Normal | Six original sectors | Initially open | 20 | 3, 6, 8, 8, 9, 9 |
+| Expert | Six expanded sectors and different final bosses | Full contiguous Normal clear | 30 | 8, 11, 13, 14, 14, 14 |
+| Bullet Hell | Six original sectors, increased encounter density | Full contiguous Normal clear | 20 | Same as Normal |
+| Expert Bullet Hell | Six Expert sectors and Expert bosses, denser pressure | Full contiguous Expert clear | 30 | Same as Expert |
 
 Expert Bullet Hell does not require grinding Normal Bullet Hell first. Each mode has a distinct genuine campaign origin, contiguous live progression and records. Normal retains its existing persistent sector-by-sector unlocks. Expert and both Bullet campaigns use an authentic complete-chain bank before their separate standalone replay lists become available; a replay may continue only into an already-unlocked sector and cannot mint campaign progress. A full Normal or Expert completion is a genuine accepted source-version witness, not a save flag, Lab route or disconnected terminal. Existing old Final Armada Bullet records and prior mode records remain valid historical records; no silently upgraded qualification or invented progress.
 

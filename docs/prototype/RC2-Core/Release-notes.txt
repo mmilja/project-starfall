@@ -1,4 +1,16 @@
-RC2 Core-only engineering candidate. Four six-sector campaigns, dynamic
-encounters, moving bosses, physical pickups, visible equipment and tier
-fittings, clearer intent and source signaling, compact menus, isolated testing
-tools and explicit legacy profile migration. Not a public release.
+Project Starfall RC2 Core-only engineering candidate.
+
+Four six-sector campaigns with matched-duration Bullet Hell variants,
+longer dynamic encounters and moving bosses; each sector has a 120s active
+combat qualification. Classic logical field, straight steering, passive
+shield pickups, physical rank/equipment drops, rank-based survivability,
+compact menus and HUD, visible equipment and tier fittings, clearer threat
+sources, optional subtle feedback, isolated nonbanking Test Lab, and explicit
+validated old-profile migration. The old playable routes and active-shield
+rules have been retired; their genuine known equipment recoveries move to
+Core sectors. Compatible appearance rewards remain available.
+
+Normal/Normal Bullet Hell support tiers 1–20; Expert/Expert Bullet Hell
+support tiers 1–30, ordinary upper reach around 10/15 respectively. Weapon
+evolution remains an unimplemented future design only. Exact source identity
+is in Build.txt. This is a private engineering candidate, not a public release.

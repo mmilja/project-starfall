@@ -1,14 +1,45 @@
-# RC2 Core-only engineering candidate
+# RC2 Core-only engineering candidate: owner playtest
 
-Launch the extracted game directly, or open game/project.godot and press F5.
-Campaign, Settings, Extras and Hangar use the Core experience. Normal clears
-unlock the next sector; standalone replay cannot unlock a new sector. Expert
-and Bullet Hell unlock independently after complete Normal; Expert Bullet
-Hell after complete Expert. Test Lab is nonbanking and available without
-campaign unlocks. Classic logical bounds, two-button control, passive shields
-and weapon rank survivability apply.
+Extract the Windows ZIP into its own folder and start `ProjectStarfall.exe`,
+or open `game/project.godot` in Godot 4.7.2 and press F5. The ordinary entry is
+Core-only. F6 on the dedicated private Core editor scene remains an isolated
+engineering entry; do not confuse its saves with the ordinary Core profile.
 
-Confirm title and gear preview, straight practice, physical pickup and shield
-hit, fatal tier-one contact, pause/settings/resume, sector gate and next sector,
-cold save reopen, separate modes and retry. Verify real playability, clarity,
-sound balance and input feel manually after measurable automated tests.
+## What to test
+
+1. Title → Campaign/Hangar/Settings/Extras: readability, obvious choices,
+   visual ship and gear changes, previewed weapon behavior, comfortable
+   display/windowed/borderless modes and input/audio/accessibility settings.
+2. Extras → Flight practice and Test Lab: straight responsive mouse and
+   keyboard steering, left click/Space primary, right click/X secondary.
+   No manual shield or lives. A passive shield pickup absorbs one hit, stacks
+   up to three; a hit without a shield loses one rank, fatal at rank one.
+   Test Lab allows all four modes/sectors and boss-only drills, does not bank.
+3. Normal campaign, all six sectors: Orbital Defense → Dead Colony → Crimson
+   Nebula → The Hive → Event Horizon → Final Armada. Look for engaging waves,
+   smooth arrivals, differentiated enemy roles and moving bosses, clear attack
+   sources and dodge lanes, useful pressure between waves, physical pickups
+   at enemy kills, visible weapon-rank changes, optional gear capsules and
+   actual boss salvage. No mid-wave shield battery or old lives display.
+4. Verify actual contiguous unlock, standalone replay of unlocked sectors,
+   pause/resume, fresh variation on Retry, frozen Retry Save on a failed write,
+   cold save reopen, no progress from Test Lab, no new unlocks from standalone.
+5. Expert and Bullet Hell unlock independently after full Normal completion;
+   Expert Bullet Hell after full Expert completion. Expert has extra waves and
+   a distinct boss in every sector. Bullet modes are full six-sector campaigns
+   with roughly corresponding durations and greater concurrent pressure, not
+   short one-sector challenges. Separate records for all four modes.
+
+All sectors have a 120-second active combat minimum qualification. Normal and
+Normal Bullet Hell support weapon tiers 1–20; Expert and Expert Bullet Hell
+support tiers 1–30. Expected upper reach remains around 10/15; extraordinary
+high tiers are rare and optional, not required for completion. There is no
+weapon evolution/reset mechanic in this candidate. Sector-specific starting
+rank and temporary resources reset with genuine sector transitions.
+
+The automated proof checks source, duration, safety, progress and package
+behavior, not human fun. Please report pacing, weapon alternatives, clarity,
+comfortable controls, soundtrack/quiet effects and any reproducible issue,
+with the exact `Build.txt` SHA and mode/sector where possible. Physical
+reference PC performance, human sessions and asset-rights clearance remain
+separate from engineering verification. This is not a public release.
