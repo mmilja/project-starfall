@@ -69,6 +69,9 @@ func _init(base:CombatEncounter,actual:CombatEncounter,wave_id:StringName,owner:
 	if weapon in [Demo.INTERCEPT,Demo.RELAY] and not reference.is_empty():
 		if reference.get("route")!="the_hive" or reference.get("recipe")!=Dynamic.NormalRecipes["the_hive"] or not Dynamic.verify(reference):return
 		stock_source=reference.encounter;route_id="the_hive"
+	if weapon==Demo.DART and not reference.is_empty():
+		if reference.get("route")!="final_armada" or reference.get("recipe")!=Dynamic.NormalRecipes["final_armada"] or not Dynamic.verify(reference):return
+		stock_source=reference.encounter;route_id="final_armada"
 	if weapon in [Demo.ANCHOR,Demo.SWEEP,Demo.RAIL]:
 		if reference.get("route")!="dead_colony" or reference.get("recipe")!=Dynamic.NormalRecipes["dead_colony"] or not Dynamic.verify(reference):return
 		stock_source=reference.encounter;route_id="dead_colony"
@@ -81,6 +84,8 @@ func _init(base:CombatEncounter,actual:CombatEncounter,wave_id:StringName,owner:
 		var carriers:=stock_source.waves.filter(func(w):return String(w.id).begins_with("p04_relay_gantry") and w.spawns.any(func(a):return a.id==&"p04_gantry_right" and a.reward_id.is_empty()))
 		if carriers.size()!=1:return
 		target=[carriers[0].id,&"p04_gantry_right",&""]
+	var strategic_dart:=weapon==Demo.DART and wave_id==&"r23_1_2" and owner==&"r23_1_2_relief"
+	if strategic_dart:target=[&"r23_2_3",&"r23_2_3_relief",&""]
 	if base.id!=stock_source.id:return
 	if TerminalTargets.has(weapon):
 		var later_id:StringName=TerminalTargets[weapon]
@@ -105,7 +110,7 @@ func _init(base:CombatEncounter,actual:CombatEncounter,wave_id:StringName,owner:
 	var stock_catalog:=Catalog.new(stock_source);var actual_catalog:=Catalog.new(actual)
 	if Pacing.signature(stock_catalog.routes[original.actor.route_id])!=Pacing.signature(actual_catalog.routes[later.actor.route_id]) or Pacing.signature(stock_catalog.enemies[original.actor.enemy_id])!=Pacing.signature(actual_catalog.enemies[later.actor.enemy_id]):return
 	if target[2].is_empty():
-		var known:=Moved.bind(route_id,actual,[],strategic_sweep)
+		var known:=Moved.bind(route_id,actual,[],strategic_sweep,strategic_dart)
 		if not known.ok or moved.get(target[0],{}).get(target[1],{})!=known.rows[target[0]][target[1]]:return
 	else:
 		var reward:EncounterReward
