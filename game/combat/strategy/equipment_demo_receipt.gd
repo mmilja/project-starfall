@@ -10,6 +10,7 @@ const Secondary:=preload("res://combat/strategy/equipment_demo_secondary.gd")
 const Dynamic:=preload("res://combat/pressure/rc2_dynamic_library.gd")
 const Catalog:=preload("res://combat/encounters/encounter_catalog.gd")
 const Beam:=preload("res://combat/strategy/equipment_demo_beam.gd")
+const Hive:=preload("res://combat/encounters/hive.tres")
 const Armada:=preload("res://combat/encounters/final_armada.tres")
 const Crimson:=preload("res://combat/encounters/crimson_nebula.tres")
 const Opening:=preload("res://combat/encounters/opening_waves.tres")
@@ -19,6 +20,7 @@ const Targets:={
 	Demo.CROSSLINE:[&"bastion_lane",&"bastion",&""],
 	Demo.THREADBEAM:[&"split_signal",&"signal_rook",&""],
 	Demo.DART:[&"picket_line",&"signal_rook",&""],
+	Demo.INTERCEPT:[&"feeding_lane",&"center",&""],
 	Demo.SWEEP:[&"p00_approach",&"p00_second_rook",&""],
 	Demo.ANCHOR:[&"p04_relay_gantry",&"p04_gantry_tail",&""],
 }
@@ -48,8 +50,8 @@ func _init(base:CombatEncounter,actual:CombatEncounter,wave_id:StringName,owner:
 	var expected:=Variants.equipment_demo(base,wave_id,owner,weapon,available)
 	if not expected.ok or Pacing.signature(actual)!=expected.signature:return
 	var target:Array=Targets[weapon]
-	var stock_source:CombatEncounter=Crimson if weapon==Demo.THREADBEAM else (Armada if weapon==Demo.DART else Opening)
-	var route_id:=String(stock_source.id)
+	var stock_source:CombatEncounter=Crimson if weapon==Demo.THREADBEAM else (Armada if weapon==Demo.DART else (Hive if weapon==Demo.INTERCEPT else Opening))
+	var route_id:="the_hive" if weapon==Demo.INTERCEPT else String(stock_source.id)
 	if weapon in [Demo.ANCHOR,Demo.SWEEP]:
 		if reference.get("route")!="dead_colony" or reference.get("recipe")!=Dynamic.NormalRecipes["dead_colony"] or not Dynamic.verify(reference):return
 		stock_source=reference.encounter;route_id="dead_colony"
@@ -130,6 +132,20 @@ func observe_secondary_witness(director,value:Secondary,live:Array)->bool:
 	else:return false
 	_next=1
 	events.append({"kind":&"committed","module":module,"wave":intro_wave,"actor":intro_actor,"serial":_source_serial,"index":0,"secondary":value.serial})
+	return true
+
+# Actual stock cone removed real player projectile objects. Empty
+# activations do not fabricate proof; either finite attempt can witness.
+func observe_intercept(director,source:Threat,index:int,before:Array,removed:Array,remaining:Array)->bool:
+	if not valid or module!=Demo.INTERCEPT or _used or _next!=0 or director.wave_index!=intro_wave or source==null or source.kind!=Threat.Kind.ENEMY_MUZZLE or source.authored_id!=intro_actor or index<0 or index>=Demo.count(module) or absf(source.committed_at-director._time)>.0001 or removed.is_empty() or removed.size()>Demo.INTERCEPT_LIMIT:return false
+	var actors=director.live_enemies.filter(func(e):return e.serial==source.instance_serial and e.spawn.id==intro_actor)
+	if actors.size()!=1 or actors[0].spawn.demonstration_module!=module or actors[0].demonstration_index!=index or not source.launch_anchor.is_equal_approx(actors[0].position+Vector2(0,actors[0].radius)):return false
+	var seen:={}
+	for shot in removed:
+		if shot==null or shot not in before or shot in remaining or seen.has(shot) or not Demo.in_intercept(source.launch_anchor,shot.position):return false
+		seen[shot]=true
+	_source_serial=source.instance_serial;_next=Demo.count(module)
+	events.append({"kind":&"committed","module":module,"wave":intro_wave,"actor":intro_actor,"serial":_source_serial,"index":index,"removed":removed.size()})
 	return true
 
 # Only WaveDirector's accepted lethal source path calls consume.

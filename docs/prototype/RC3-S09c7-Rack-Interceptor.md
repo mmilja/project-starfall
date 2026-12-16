@@ -1,0 +1,11 @@
+# RC3 S09c7: actual arcade Rack and defensive Interceptor signatures
+
+Seventh scoped S09c subcard, still not parent completion. Explicit inactive private Lab candidate sources.
+
+The Warden Missile Rack demonstrates one actual source-owned arcade homing projectile. The hostile counterpart is deliberately bounded for Classic: a visible ±18° warning cone, short 0.16s straight commitment, stock 680px/s travel, finite bounded angular steering inside the announced cone, and no tracking back outside the forward half. The real projectile uses the existing swept player contact and standard Core tier/shield settlement. Dodge outside the priced envelope remains possible. One real projectile, not extra generic Rook shots. The separate existing terminal intact Rack salvage link remains outstanding.
+
+The Interceptor is defensive, not a fictional damaging lane. A visible physical enemy source activates two finite stock-sized cones (160px, forward ±45°), and each may remove at most four actual current player projectile objects. Selection uses nearest distance, stable equal-distance order and real cone membership. An empty attempt never fabricates a signature; either actual activation can produce proof. No ongoing shield effect, automatic damage or artificial projectile generator. The actual source shield is finite through the introductory opportunities, then exposed. The real source occupancy/defensive role is priced, with supporting danger authored separately, and cone activation does not invent a damaging hazard channel.
+
+Private receipt expands to the real Hive feeding_lane/center migrated Interceptor carrier, with actual original actor/route/enemy resource checks and existing Core reward binding. Actual removed player projectile objects, exact live source and activation identity, later distinct accepted lethal carrier and real physical capsule are required. No forced hit or fake proof, collection/miss and retry preserve current authority; no Lab bank.
+
+Eight real mirrored rack contact/dodge and player firing versus empty cone activation cases, plus three actual later Hive recovery cases collected/missed/absent actual intercept. Prior tests unchanged. Earlier full checkpoint needed for receipt expansion. Rail Capacitor, terminal link and utility audit remain.

@@ -256,6 +256,8 @@ static func legality(wave:WaveDefinition,catalog:Catalog,strategy:Dictionary={})
 		if not spawn.demonstration_module.is_empty():
 			if ambush!=null or strategy.get("rook_first",{}).has(spawn.id):return _bad("Demo has a fixed visible commitment")
 			var module:=spawn.demonstration_module
+			# A defensive cone removes player shots; it is not an invented damaging lane.
+			if module==Demo.INTERCEPT:continue
 			for i in Demo.count(module):
 				var fire:=spawn.attack_at_seconds+i*Demo.interval(module)
 				var f:=roundi((spawn.at_seconds+fire)*60.0)
@@ -454,6 +456,8 @@ static func source_price_facts(wave:WaveDefinition,catalog:Catalog)->Dictionary:
 		var premium:=ceili(float(Reference.QUARTERS[Enemy.Behavior.ROOK])*maxf(0.0,ray_time/2.0-1.0))
 		if module==Demo.THREADBEAM:premium+=ceili(5.0+4.0*Demo.BEAM_HALF_WIDTH/Field.CLASSIC.size.x+Demo.BEAM_DURATION)
 		if module==Demo.ANCHOR:premium+=ceili(5.0+2.0*152.0/Field.CLASSIC.size.x+2.1)
+		if module==Demo.INTERCEPT:premium+=Reference.QUARTERS[Enemy.Behavior.RELAY]
+		if module==Demo.RACK:premium+=ceili(float(Reference.QUARTERS[Enemy.Behavior.ROOK])*.5)
 		if module==Demo.RELAY:premium+=ceili(float(Reference.QUARTERS[Enemy.Behavior.ROOK])*3.0/2.0+float(Reference.QUARTERS[Enemy.Behavior.RELAY])*Demo.POD_DELAY/Threat.ROOK_INTERVAL)
 		if module==Demo.SWEEP:premium+=ceili(float(Reference.QUARTERS[Enemy.Behavior.ROOK])*Demo.disc_length()/Demo.DISC_SPEED/Threat.ROOK_INTERVAL)
 		for row in facts.rows:
