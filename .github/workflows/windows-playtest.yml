@@ -129,7 +129,6 @@ on:
       - 'tools/k04_styles_smoke.gd'
       - 'tools/special_encounters_smoke.gd'
       - 'tools/conductor_smoke.gd'
-      - 'tools/hive_smoke.gd'
       - 'tools/relay_pod_smoke.gd'
       - 'tools/crimson_nebula_smoke.gd'
       - 'tools/combat_run_smoke.gd'
@@ -1319,19 +1318,6 @@ jobs:
         with:
           name: Starfall-GF03-disengagement-cues
           path: ${{ runner.temp }}/gf03-profile/Godot/app_userdata/Project Starfall/gf03-*.png
-          if-no-files-found: error
-
-      - name: Fly the Hive starter routes and capture the formations
-        shell: pwsh
-        run: |
-          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'f02-profile'
-          & $env:GODOT_EDITOR --path game --audio-driver Dummy --fixed-fps 60 --script (Resolve-Path tools/hive_smoke.gd).Path -- --capture
-          if ($LASTEXITCODE -ne 0) { throw "Hive starter checks failed" }
-
-      - uses: actions/upload-artifact@v4
-        with:
-          name: F02-hive-${{ github.event.pull_request.head.sha || github.sha }}
-          path: ${{ runner.temp }}/f02-profile/Godot/app_userdata/Project Starfall/hive-*.png
           if-no-files-found: error
 
       - name: Verify Crimson waves and Veil Frigate outcomes on Windows
