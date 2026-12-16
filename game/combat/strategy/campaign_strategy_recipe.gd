@@ -7,6 +7,16 @@ const Seed:=preload("res://combat/core_attempt_seed.gd")
 const VERSION:=1
 
 static func rules(route:String,mode:StringName)->Dictionary:
+	if mode==Seed.BULLET_CAMPAIGN:
+		var chosen:=rules(route,Seed.NORMAL)
+		# Dense mode cannot stack an uncertified death fan onto already full lanes.
+		for id in chosen.keys():
+			if chosen[id].kind==&"volatile_target" and route!="orbital_defense":chosen.erase(id)
+		var cadence:={"orbital_defense":[&"r18_entry_sweep",&"r18_entry_patrol",&"r18_last_sweep"],"dead_colony":[&"r19_approach_rail",&"r19_loading_rail",&"r19_furnace_rail"],"crimson_nebula":[&"r20_2_4",&"r20_4_2",&"r20_5_4"],"the_hive":[&"r21_1_4",&"r21_4_3",&"r21_5_1"],"event_horizon":[&"r22_1_5",&"r22_3_4",&"r22_5_4"],"final_armada":[&"r23_1_5",&"r23_2_3",&"r23_3_7"]}
+		for id in cadence.get(route,[]):chosen[id]={"kind":&"bullet_cadence3","early":false}
+		var volatile:={"dead_colony":&"r19_furnace_flank","crimson_nebula":&"r20_5_4","the_hive":&"r21_4_3","event_horizon":&"r22_5_5","final_armada":&"r23_3_3"}
+		if volatile.has(route):chosen[volatile[route]]={"kind":&"bullet_volatile_late" if route=="dead_colony" else &"volatile_target","early":false}
+		return chosen
 	if mode in [Seed.EXPERT,Seed.EXPERT_BULLET_CAMPAIGN]:
 		var chosen:=rules(route,Seed.NORMAL)
 		var defense:={"orbital_defense":&"r18_last_sweep","dead_colony":&"r19_loading_rail","crimson_nebula":&"r20_2_4","the_hive":&"r21_4_3","event_horizon":&"r22_2_3","final_armada":&"r23_2_3"}
@@ -58,7 +68,7 @@ static func rules(route:String,mode:StringName)->Dictionary:
 	}
 
 static func return_rules(base:Dictionary,mode:StringName)->Array:
-	if mode not in [Seed.NORMAL,Seed.EXPERT]:return []
+	if mode not in [Seed.NORMAL,Seed.EXPERT,Seed.BULLET_CAMPAIGN,Seed.EXPERT_BULLET_CAMPAIGN]:return []
 	var pair:Array=[]
 	match base.get("route",""):
 		"orbital_defense":pair=[&"r18_crossfire",&"r18_escort_sweep"]
@@ -77,8 +87,8 @@ static func return_rules(base:Dictionary,mode:StringName)->Array:
 		if before.is_empty():before=row.wave
 		else:after=row.wave
 	if before.is_empty() or after.is_empty():return []
-	if base.get("route")=="the_hive":return [{"from_wave":before,"actor":StringName(String(before)+"_left"),"to_wave":after,"return_ids":[StringName(String(after)+"_leader"),StringName(String(after)+"_left"),StringName(String(after)+"_right")]}]
-	if base.get("route") in ["event_horizon","final_armada"]:return [{"from_wave":before,"actor":StringName(String(before)+"_relief"),"to_wave":after,"return_ids":[StringName(String(after)+"_relief")]}]
+	if base.get("route")=="the_hive" and mode in [Seed.NORMAL,Seed.EXPERT]:return [{"from_wave":before,"actor":StringName(String(before)+"_left"),"to_wave":after,"return_ids":[StringName(String(after)+"_leader"),StringName(String(after)+"_left"),StringName(String(after)+"_right")]}]
+	if base.get("route") in ["event_horizon","final_armada","the_hive"]:return [{"from_wave":before,"actor":StringName(String(before)+"_relief"),"to_wave":after,"return_ids":[StringName(String(after)+"_relief")]}]
 	return [{"from_wave":before,"actor":StringName(String(before)+"_lead"),"to_wave":after,"return_ids":[StringName(String(after)+"_relief")]}]
 
 static func demo_rules(route:String,mode:StringName)->Array:

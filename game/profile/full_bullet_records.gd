@@ -20,6 +20,7 @@ const NORMAL_EXPECTED := [8,8,9,9,10,10]
 const PROFILES := [OrbitalRecovery.PROFILE_ID,Recovery.CARRYOVER_PROFILE,Recovery.CRIMSON_PROFILE,Recovery.HIVE_PROFILE,Recovery.HORIZON_PROFILE,Recovery.ARMADA_PROFILE]
 const QUARTERS := [[812,979,1114,1479,1838,1841],[1051,1260,1584,2060,2522,2386]]
 const PACED_EXPERT_QUARTERS := [1058,1290,1586,2060,2522,2386]
+const STRATEGIC_NORMAL_QUARTERS := [875,1033,1180,1542,1891,1896]
 
 static func fresh()->Dictionary:
 	return {"version":VERSION,"bullet_campaign":{"revision":0,"campaigns":[],"standalone":[]},"expert_bullet_campaign":{"revision":0,"campaigns":[],"standalone":[]}}
@@ -81,11 +82,17 @@ static func _row(row:Variant,mode:String,kind:String,profile:Dictionary,store:No
 		if stage is not Dictionary:return false
 		var paced:bool=stage.get("source_profile")=="r38_expert_bullet"
 		if (paced and mode!=MODES[1]) or (not paced and stage.has("source_profile")):return false
-		if stage.size()!=((9 if paced else 8)+int(stage.has("rank_carry"))) or stage.get("version")!=VERSION or stage.get("origin")!=origin or stage.get("seed") is not Dictionary or stage.get("fit") is not Dictionary or stage.get("core") is not Dictionary or stage.get("boss") is not Dictionary:return false
+		if stage.size()!=((9 if paced else 8)+int(stage.has("rank_carry"))+int(stage.has("strategy_source"))) or stage.get("version")!=VERSION or stage.get("origin")!=origin or stage.get("seed") is not Dictionary or stage.get("fit") is not Dictionary or stage.get("core") is not Dictionary or stage.get("boss") is not Dictionary:return false
 		var core:Dictionary=stage.core
 		if not store._valid_core_summary(core) or core.field!="Classic" or core.revision!=i:return false
 		var index:=Normal.CHAIN.find(core.route)
-		if index<0 or (kind=="campaign" and index!=i) or stage.get("resolved_q")!=(PACED_EXPERT_QUARTERS[index] if paced else QUARTERS[MODES.find(mode)][index]):return false
+		if index<0 or (kind=="campaign" and index!=i):return false
+		var strategy:Variant=stage.get("strategy_source")
+		if stage.has("strategy_source"):
+			if mode!=MODES[0] or strategy is not Dictionary or strategy.size()!=3 or strategy.get("version")!=1 or strategy.get("total_q")!=STRATEGIC_NORMAL_QUARTERS[index] or strategy.get("source") is not String or strategy.source.length()!=64:return false
+			for digit in strategy.source:
+				if digit not in "0123456789abcdef":return false
+		if stage.get("resolved_q")!=(STRATEGIC_NORMAL_QUARTERS[index] if stage.has("strategy_source") else (PACED_EXPERT_QUARTERS[index] if paced else QUARTERS[MODES.find(mode)][index])):return false
 		if stage.seed.get("director")!=domain(mode) or Seed.reproduce(stage.seed).is_empty() or core.receipt!=stage.seed.root or used.has(core.receipt):return false
 		used[core.receipt]=true
 		var fit:=ExpertRecords.deep_freeze(stage.fit) as Dictionary

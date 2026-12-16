@@ -102,10 +102,26 @@ func stage_install(scene:Node,manifest:Dictionary)->bool:
 			return scene._manifest_recovery!=null and scene._waves.install_armada_budget(manifest,safe)
 	return false
 
+func strategy_rules()->Dictionary:
+	if not Scope.integrated_identity(_store) or not bool(_store.get_meta("starfall_rc3_strategy",false)) or _mode!="bullet_campaign" or _attempt.get("seed",{}).get("director")!=Seed.BULLET_CAMPAIGN:return {}
+	return preload("res://combat/strategy/campaign_strategy_recipe.gd").rules(stage_route(),Seed.BULLET_CAMPAIGN)
+
+func authorizes_strategy(candidate:Dictionary,scene:Node)->bool:
+	if strategy_rules().is_empty():return false
+	var base:Dictionary=scene.full_bullet_manifest() if is_instance_valid(scene) else {}
+	return authorizes_bullet_campaign(base,scene) and preload("res://combat/strategy/campaign_strategy_recipe.gd").verify(candidate,base,_attempt.seed)
+
 func actual_stage_ledger(scene:Node,manifest:Dictionary)->bool:
 	var budget=scene._waves.budget
 	var dense:Dictionary=scene.full_bullet_manifest()
-	return _bound(scene) and authorizes_bullet_campaign(dense,scene) and Density.verify(dense) and stage_verify(manifest) and manifest.receipts==dense.base.base.receipts and budget!=null and budget.ended and not budget.failed and budget._receipts==dense.receipts and budget.resolved_q==dense.total_q and scene._waves.wave_index==dense.encounter.waves.size() and scene.encounter==dense.encounter and scene._waves._encounter==dense.encounter
+	if not _bound(scene) or not authorizes_bullet_campaign(dense,scene) or not Density.verify(dense) or not stage_verify(manifest) or manifest.receipts!=dense.base.base.receipts or budget==null or not budget.ended or budget.failed:return false
+	var admitted:=dense
+	var strategy:Dictionary=scene.private_strategy_manifest()
+	if not strategy_rules().is_empty():
+		if not authorizes_strategy(strategy,scene) or not is_same(strategy,scene._waves._strategy_manifest) or (strategy.has("return_certificate") and not scene._waves.return_reserve_completed(strategy.return_certificate)):return false
+		admitted=strategy
+	elif not strategy.is_empty() or not scene._waves._strategy_manifest.is_empty():return false
+	return budget._receipts==admitted.receipts and budget.resolved_q==admitted.total_q and scene._waves.wave_index==admitted.encounter.waves.size() and scene.encounter==admitted.encounter and scene._waves._encounter==admitted.encounter
 
 func diagnostic_completed(scene:Node,terminal:Terminal,context:Dictionary)->bool:
 	if not _bound(scene) or scene._terminal!=terminal or context.get("receipt")!=_attempt.receipt or context.get("revision")!=_attempt.revision or context.get("route")!=stage_route() or context.get("gear")!=_entry.gear or context.get("field")!="Classic":return false
@@ -122,6 +138,9 @@ func diagnostic_completed(scene:Node,terminal:Terminal,context:Dictionary)->bool
 		if rank_carry_enabled() and rank_proof.is_empty():return false
 		var row:Dictionary={"version":VERSION,"origin":_origin,"seed":_attempt.seed,"entry":_entry.recovery,"fit":_entry.fitting,"core":outcome,"boss":proof,"resolved_q":scene._waves.budget.resolved_q}
 		if rc2_recipe()=="r38_expert":row.source_profile="r38_expert_bullet"
+		if not strategy_rules().is_empty():
+			var source:Dictionary=scene.private_strategy_manifest()
+			row.strategy_source={"version":1,"source":source.source_signature,"total_q":source.total_q}
 		if not rank_proof.is_empty():row.rank_carry=rank_proof
 		_snapshot=Expanded.deep_freeze(row)
 	return true
