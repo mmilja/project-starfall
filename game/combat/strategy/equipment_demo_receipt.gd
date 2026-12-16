@@ -6,11 +6,14 @@ const Demo:=preload("res://combat/strategy/equipment_demo_patterns.gd")
 const Variants:=preload("res://combat/strategy/physical_source_variants.gd")
 const Pacing:=preload("res://combat/pressure/hardening_pacing.gd")
 const Threat:=preload("res://combat/threat_source.gd")
+const Beam:=preload("res://combat/strategy/equipment_demo_beam.gd")
+const Crimson:=preload("res://combat/encounters/crimson_nebula.tres")
 const Opening:=preload("res://combat/encounters/opening_waves.tres")
 const Moved:=preload("res://combat/core_sector_rewards.gd")
 const Targets:={
 	Demo.SPREADER:[&"rook_lanes",&"rook_carrier",&"rook_recovery"],
 	Demo.CROSSLINE:[&"bastion_lane",&"bastion",&""],
+	Demo.THREADBEAM:[&"split_signal",&"signal_rook",&""],
 }
 var valid:=false
 var module:StringName
@@ -22,6 +25,7 @@ var _source_serial:=-1
 var _next:=0
 var _used:=false
 var _seen_bolts:={}
+var _beam:Beam
 var events:Array[Dictionary]=[]
 
 static func _actor(enc:CombatEncounter,wave_id:StringName,actor_id:StringName)->Dictionary:
@@ -32,29 +36,31 @@ static func _actor(enc:CombatEncounter,wave_id:StringName,actor_id:StringName)->
 	return {}
 
 func _init(base:CombatEncounter,actual:CombatEncounter,wave_id:StringName,owner:StringName,weapon:StringName,available:int,moved:Dictionary)->void:
-	if base==null or actual==null or base.id!=&"orbital_defense" or not Targets.has(weapon):return
+	if base==null or actual==null or not Targets.has(weapon):return
 	var expected:=Variants.equipment_demo(base,wave_id,owner,weapon,available)
 	if not expected.ok or Pacing.signature(actual)!=expected.signature:return
 	var target:Array=Targets[weapon]
+	var stock_source:CombatEncounter=Crimson if weapon==Demo.THREADBEAM else Opening
+	if base.id!=stock_source.id:return
 	var first:=_actor(actual,wave_id,owner)
 	var later:=_actor(actual,target[0],target[1])
-	var original:=_actor(Opening,target[0],target[1])
+	var original:=_actor(stock_source,target[0],target[1])
 	if first.is_empty() or later.is_empty() or original.is_empty() or first.index>=later.index or Pacing.signature(later.actor)!=Pacing.signature(original.actor):return
 	if target[2].is_empty():
-		var known:=Moved.bind("orbital_defense",actual,[])
+		var known:=Moved.bind(String(stock_source.id),actual,[])
 		if not known.ok or moved.get(target[0],{}).get(target[1],{})!=known.rows[target[0]][target[1]]:return
 	else:
 		var reward:EncounterReward
 		var stock:EncounterReward
 		for r in actual.rewards:
 			if r.id==target[2]:reward=r
-		for r in Opening.rewards:
+		for r in stock_source.rewards:
 			if r.id==target[2]:stock=r
 		if reward==null or stock==null or reward.unlock_id!=weapon or Pacing.signature(reward)!=Pacing.signature(stock):return
 	module=weapon;intro_wave=first.index;intro_actor=owner;carrier_wave=later.index;carrier_actor=target[1];valid=true
 
 func reset()->void:
-	_source_serial=-1;_next=0;_used=false;_seen_bolts.clear();events.clear()
+	_source_serial=-1;_next=0;_used=false;_seen_bolts.clear();events.clear();_beam=null
 
 func ready()->bool:return valid and _next==Demo.count(module) and not _used
 
@@ -75,6 +81,21 @@ func observe(director,weapon:StringName,source:Threat,index:int,bolts:Array,live
 		ids[bolt.serial]=true
 	_seen_bolts.merge(ids);_source_serial=source.instance_serial;_next+=1
 	events.append({"kind":&"committed","module":module,"wave":intro_wave,"actor":intro_actor,"serial":_source_serial,"index":index,"bolts":ids.keys()})
+	return true
+
+# Beam proof requires the same actual live object from real start to
+# finite expiry. Contact with the player is not a criterion.
+func observe_beam_start(director,beam:Beam,live:Array)->bool:
+	if not valid or module!=Demo.THREADBEAM or _beam!=null or _used or beam==null or beam not in live or director.wave_index!=intro_wave or beam.source==null or beam.source.kind!=Threat.Kind.ENEMY_MUZZLE or beam.source.authored_id!=intro_actor or absf(beam.source.committed_at-director._time)>.0001 or beam.age!=0.0:return false
+	var actors=director.live_enemies.filter(func(e):return e.serial==beam.source.instance_serial and e.spawn.id==intro_actor)
+	if actors.size()!=1 or actors[0].spawn.demonstration_module!=module or actors[0].demonstration_index!=0 or actors[0].visibility<1.0 or not beam.source.launch_anchor.is_equal_approx(actors[0].position+Vector2(0,actors[0].radius)):return false
+	_beam=beam;_source_serial=beam.source.instance_serial
+	return true
+
+func observe_beam_completion(director,beam:Beam,live:Array)->bool:
+	if not valid or module!=Demo.THREADBEAM or _beam==null or _beam!=beam or _used or _next!=0 or beam not in live or director.wave_index!=intro_wave or not is_equal_approx(beam.age,Demo.BEAM_DURATION) or absf(director._time-beam.source.committed_at-Demo.BEAM_DURATION)>.035:return false
+	_next=1
+	events.append({"kind":&"committed","module":module,"wave":intro_wave,"actor":intro_actor,"serial":_source_serial,"index":0,"beam":beam.serial})
 	return true
 
 # Only WaveDirector's accepted lethal source path calls consume.
