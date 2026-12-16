@@ -102,3 +102,53 @@ func timed_weapon(wave:int,source_position:=Vector2.ZERO)->void:
 	for row in _slots:
 		if row[1]==wave and row[5]==&"timed":
 			_offer(row,&"timed",source_position)
+
+## S09 candidate-only migration of existing real opportunity tokens over the
+## newly priced source. Called before a run; never invents or duplicates a
+## recovery token. Independently authored new sources are later cards.
+static func _strategy_progress(old_receipts:Array,new_receipts:Array,q:int)->int:
+	if old_receipts.size()!=new_receipts.size() or old_receipts.is_empty() or q<0:return -1
+	for i in old_receipts.size():
+		var a:Dictionary=old_receipts[i]
+		var b:Dictionary=new_receipts[i]
+		if a.wave!=b.wave:return -1
+		if a.debit_q>0 and q>=a.start_q and q<a.end_q:
+			return b.start_q+clampi(roundi(float(q-a.start_q)*b.debit_q/a.debit_q),0,b.debit_q-1)
+	if q==old_receipts.back().end_q:return new_receipts.back().end_q
+	return -1
+
+static func rebase_strategy(prior:RefCounted,candidate:Dictionary)->RefCounted:
+	var grammar=load("res://combat/strategy/strategy_grammar.gd")
+	if prior==null or prior._drop==null or not prior._queue.is_empty() or not prior._drop._seen.is_empty() or prior._drop._dry!=0 or not grammar.verify(candidate):return null
+	var original:Dictionary=candidate.base.base if candidate.base.has("mode") else candidate.base
+	var signature=load("res://combat/pressure/hardening_pacing.gd")
+	if signature.signature(prior._encounter)!=signature.signature(original.encounter):return null
+	var profile:Profile=prior._drop._profile
+	var anchors:Array[Vector2i]=[]
+	var opportunities:Array[Dictionary]=[]
+	var rows:Array=[]
+	for point in profile._anchors:
+		var q:=_strategy_progress(original.receipts,candidate.receipts,point.x)
+		if q<0 or (not anchors.is_empty() and q<=anchors.back().x):return null
+		anchors.append(Vector2i(q,point.y))
+	for row in prior._slots:
+		var index:int=row[1]
+		if index<0 or index>=candidate.encounter.waves.size()-1:return null
+		var token:Dictionary=profile._opportunities.get(row[0],{})
+		if token.is_empty() or token.source!=row[2]:return null
+		if not candidate.encounter.waves[index].spawns.any(func(a):return a.id==row[2]):return null
+		var q:=_strategy_progress(original.receipts,candidate.receipts,row[3])
+		if q<0:return null
+		var copy:Array=row.duplicate();copy[3]=q;rows.append(copy)
+		opportunities.append({"id":row[0],"source":row[2],"branch":token.branch,"progress_quarters":q})
+	if rows.size()!=profile._opportunities.size():return null
+	var revised:=Profile.create(Profile.VERSION,profile.rank_cap(),anchors,opportunities) as Profile
+	if revised==null:return null
+	var pilot:=new()
+	pilot._slots=rows
+	pilot._drop=Drop.new(revised,prior._drop._attempt_seed,prior._drop._base)
+	pilot._encounter=candidate.encounter
+	pilot._terminal_index=candidate.encounter.waves.size()-1
+	pilot.strict_origins_enabled=prior.strict_origins_enabled
+	pilot.physical_drop_origins=prior.physical_drop_origins
+	return pilot

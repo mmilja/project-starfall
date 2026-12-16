@@ -414,7 +414,19 @@ var _private_lab_mode_label:=""
 var _full_bullet_lab:=false
 var _full_bullet_manifest:Dictionary={}
 var _private_rc2_manifest: Dictionary = {}
+var _strategy_lab_rules:Dictionary={}
+var _strategy_lab_manifest:Dictionary={}
 const RC2Dynamic:=preload("res://combat/pressure/rc2_dynamic_library.gd")
+
+
+# S09 test-only entry seam. The ordinary campaign/menus never select
+# strategy rules until the source-specific integration cards.
+func configure_private_strategy_lab(rules:Dictionary)->bool:
+	if is_inside_tree() or not is_private_lab() or _private_lab_boss_only or _private_rc2_recipe.is_empty() or not _strategy_lab_rules.is_empty() or rules.is_empty():return false
+	_strategy_lab_rules=rules.duplicate(true)
+	return true
+
+func private_strategy_manifest()->Dictionary:return _strategy_lab_manifest
 
 
 func configure_core_campaign_sortie(store: Node, target: String, opportunities: Dictionary, session: NormalCampaign = null, fit: Dictionary = {}) -> bool:
@@ -1205,6 +1217,18 @@ func _restart_attempt(reproduced: Dictionary) -> void:
 				set_physics_process(false);_ship.set_physics_process(false);return
 			_full_bullet_manifest=pressure
 			encounter=pressure.encounter
+	_strategy_lab_manifest={}
+	if not _strategy_lab_rules.is_empty():
+		var strategy_base:Dictionary=_full_bullet_manifest if not _full_bullet_manifest.is_empty() else _private_rc2_manifest
+		var candidate:Dictionary=load("res://combat/strategy/strategy_grammar.gd").compile(strategy_base,_qualified_attempt.get("seed",{}),_strategy_lab_rules,true) if is_private_lab() else {}
+		var migrated:ManifestRecovery
+		if candidate.get("ok",false):migrated=load("res://combat/pressure/rc2_integrated_recovery.gd").rebase_strategy(_manifest_recovery,candidate)
+		if migrated==null or not _waves.install_strategy_grammar(candidate,_core_record_probe_store,_volatile_tail_active):
+			_wave_label.text="Strategic source unavailable: "+String(candidate.get("reason","source admission"))
+			set_physics_process(false);_ship.set_physics_process(false);return
+		_manifest_recovery=migrated
+		_strategy_lab_manifest=candidate
+		encounter=candidate.encounter
 	if is_private_lab() and _private_lab_boss_only and _extended_lab_cap in [20,30]:_activate_extended_ranks(_extended_lab_cap)
 	_range.suppress_authored_weapon_pickups = adaptive or expanded_expert or varied or _crimson_qualification or _hive_qualification or _horizon_qualification or _armada_qualification
 	# Private RC2 placement v2: isolated real campaign or no-bank Lab,
