@@ -53,6 +53,12 @@ var _field: Rect2
 
 
 class LiveEnemy:
+	var commander_tell := false
+	var command_first_at := -1.0
+	var command_resume_at := -1.0
+	var command_route: Route
+	var command_junction_at := -1.0
+	var command_protected_ids: Array[StringName] = []
 	var class_plan: RefCounted
 	var class_plan_selected := false
 	var support_plan: RefCounted
@@ -148,6 +154,7 @@ var live_enemies: Array[LiveEnemy] = []
 var _existing_class_plans: RefCounted
 var _support_role_plans: RefCounted
 var _volatile_deaths:RefCounted
+var _commander_orders:RefCounted
 signal volatile_armed(record:Dictionary)
 signal volatile_discharged(record:Dictionary)
 var validation_errors := PackedStringArray()
@@ -517,6 +524,19 @@ func install_existing_role_plans(route_id: StringName, seed: Dictionary, selecte
 	_existing_class_plans.begin(_encounter.waves[wave_index])
 	return true
 
+func install_commander_orders(selected:Dictionary)->bool:
+	if _time!=0.0 or not live_enemies.is_empty() or _commander_orders!=null or private_lab_terminal_only or not validation_errors.is_empty() or _field!=CombatField.CLASSIC or wave_index>=_encounter.waves.size():return false
+	var adapter=load("res://combat/strategy/commander_orders.gd").new(_encounter,selected)
+	if not adapter.valid:return false
+	_commander_orders=adapter
+	_commander_orders.begin(_encounter.waves[wave_index],_wave_started_at)
+	return true
+
+func commander_events()->Array[Dictionary]:
+	var out:Array[Dictionary]=[]
+	if _commander_orders!=null:out.assign(_commander_orders.events)
+	return out
+
 func install_volatile_sources(selected:Dictionary,tail_active:Callable)->bool:
 	if _time!=0.0 or not live_enemies.is_empty() or _volatile_deaths!=null or private_lab_terminal_only or not validation_errors.is_empty() or _field!=CombatField.CLASSIC or wave_index>=_encounter.waves.size():return false
 	var adapter=load("res://combat/strategy/volatile_death.gd").new(_encounter,selected,tail_active)
@@ -561,6 +581,7 @@ func reset() -> void:
 	if not validation_errors.is_empty():
 		return
 	if _volatile_deaths!=null:_volatile_deaths.reset()
+	if _commander_orders!=null:_commander_orders.reset()
 	if _existing_class_plans!=null:_existing_class_plans.close()
 	if _support_role_plans!=null:_support_role_plans.close()
 	mines.clear()
@@ -635,6 +656,9 @@ func advance(time: float) -> void:
 				enemy.previous_position = enemy.position
 				enemy.position = enemy.withdraw_from.lerp(enemy.withdraw_to, clampf((_time - enemy.withdraw_at) / WITHDRAW_SECONDS, 0.0, 1.0))
 			continue
+		if enemy.command_route!=null and _due(enemy.command_junction_at):
+			enemy.route=enemy.command_route
+			enemy.command_route=null
 		var age := _time - enemy.started_at
 		if enemy.definition.behavior == Enemy.Behavior.SCREEN_GUARD:
 			enemy.snapshot_plate(age)
@@ -657,6 +681,7 @@ func advance(time: float) -> void:
 			enemy.position = enemy.route.position_at(age)
 			if _existing_class_plans!=null and enemy.class_plan_selected:_existing_class_plans.advance_actor(enemy,time)
 
+	if _commander_orders!=null:_commander_orders.advance(live_enemies,time)
 	if _support_role_plans!=null:
 		for enemy in live_enemies:
 			if enemy.support_plan_selected:_support_role_plans.advance_actor(enemy,time,self)
@@ -825,6 +850,7 @@ func damage(enemy: LiveEnemy, amount: int) -> void:
 		if pending_pairs.has(enemy.spawn.id):
 			objective_fact.emit(_encounter.waves[wave_index].id, enemy.spawn.id, &"before_call", enemy.serial, 0, &"")
 		pending_pairs.erase(enemy.spawn.id)
+		if _commander_orders!=null:_commander_orders.removed(enemy,_time,live_enemies)
 		live_enemies.erase(enemy)
 		_begin_group_withdrawal(enemy)
 		enemy_defeated.emit(enemy.serial)
@@ -835,7 +861,7 @@ func damage(enemy: LiveEnemy, amount: int) -> void:
 		# Compare the actual lethal hit against the authored first attack
 		# boundary, not the next volley after a prior attack has fired.
 		priority_defeated.emit(_encounter.waves[wave_index].id, enemy.spawn.id,
-			not _due(enemy.started_at + enemy.spawn.attack_at_seconds))
+			not _due(enemy.command_first_at if enemy.command_first_at>=0.0 else enemy.started_at + enemy.spawn.attack_at_seconds))
 
 		if not enemy.spawn.reward_id.is_empty():
 			_award_reward(enemy.spawn.reward_id, enemy.position, &"kill", enemy.spawn.id)
@@ -884,7 +910,7 @@ static func active_jammer(owner: LiveEnemy, enemies: Array[LiveEnemy]) -> bool:
 
 func protecting_relay(enemy: LiveEnemy) -> LiveEnemy:
 	for relay in live_enemies:
-		if relay.visibility < 1.0 or relay.definition.behavior != Enemy.Behavior.RELAY or not relay.spawn.protected_spawn_ids.has(enemy.spawn.id):
+		if relay.visibility < 1.0 or relay.definition.behavior != Enemy.Behavior.RELAY or not (relay.spawn.protected_spawn_ids if relay.command_protected_ids.is_empty() else relay.command_protected_ids).has(enemy.spawn.id):
 			continue
 		var start := relay.started_at + relay.spawn.protection_starts_at_seconds
 		if _due(start) and not _due(start + relay.spawn.protection_seconds):
@@ -935,6 +961,7 @@ func resolve_clear(terminal_destroyed := false) -> void:
 			return
 	if _existing_class_plans!=null:_existing_class_plans.close()
 	if _support_role_plans!=null:_support_role_plans.close()
+	if _commander_orders!=null:_commander_orders.close()
 	# A cleared wave never carries disengaging actors into the next wave.
 	# Already committed linked bolts are independent of these actors.
 	live_enemies.clear()
@@ -1037,6 +1064,7 @@ func _begin_wave() -> void:
 	if _existing_class_plans!=null:_existing_class_plans.begin(wave)
 	if _support_role_plans!=null:_support_role_plans.begin(wave,_time)
 	if _volatile_deaths!=null:_volatile_deaths.begin(wave)
+	if _commander_orders!=null:_commander_orders.begin(wave,_time)
 	if budget != null and not private_lab_terminal_only and not budget.commit(wave_index, wave.id):
 		validation_errors.append("C21 packet commit disagrees with settled budget")
 		return

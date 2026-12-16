@@ -81,3 +81,12 @@ static var _volatile_texture:Texture2D
 static func volatile_cell_texture()->Texture2D:
 	if _volatile_texture==null:_volatile_texture=load("res://art/enemies/volatile_cell.svg")
 	return _volatile_texture
+
+
+# Hull-local paired amber lights, no permanent link geometry or flashing.
+static func command_lights(canvas:CanvasItem,at:Vector2,radius:float,visual:Dictionary)->void:
+	var ink:=Color.WHITE if visual.get("High contrast",false) else Color("f6c56e")
+	for side in [-1,1]:
+		var origin:=at+Vector2(side*radius*.65,-radius*.35)
+		canvas.draw_circle(origin,5.0,Color("22172a"))
+		canvas.draw_circle(origin,3.0,ink)

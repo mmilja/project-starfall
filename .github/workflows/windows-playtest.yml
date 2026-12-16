@@ -84,6 +84,7 @@ on:
       - 'tools/s04_evasive_route_smoke.gd'
       - 'tools/s05_support_role_smoke.gd'
       - 'tools/s06_volatile_source_smoke.gd'
+      - 'tools/s07_commander_order_smoke.gd'
       - 'tools/s01_summarize_strategy_baseline.py'
       - 'docs/prototype/RC3-S01-Baseline.md'
       - 'tools/t10_physical_rare_rank_smoke.gd'
@@ -261,6 +262,16 @@ jobs:
           $code = $LASTEXITCODE
           $log | Write-Output
           if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^S06 actual death bins=6 releases=6 failures=0$') -or -not ($log | Select-String '^S06 actual weapon cases=13 failures=0$')) { throw "S06 volatile source checks failed" }
+
+      - name: Verify S07 actual scoped commander order lifecycle
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 's07-commander-order'
+          $pilot = (Resolve-Path tools/s07_commander_order_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^S07 actual scoped order kinds=5 pairs=30 malformed=6 failures=0$')) { throw "S07 scoped commander checks failed" }
 
       - name: Verify R48b source-derived physical world fixtures
         shell: pwsh

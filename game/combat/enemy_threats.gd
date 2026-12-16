@@ -66,7 +66,10 @@ func advance(enemies: Array[WaveDirector.LiveEnemy], time: float, ship_from: Vec
 					enemy.next_attack_at += ROOK_INTERVAL
 			Enemy.Behavior.ROOK:
 				if time + RunState.TIME_EPSILON >= enemy.next_attack_at:
-					enemy.next_attack_at += ROOK_INTERVAL
+					if enemy.command_resume_at>=0.0:
+						enemy.next_attack_at=enemy.command_resume_at
+						enemy.command_resume_at=-1.0
+					else:enemy.next_attack_at += ROOK_INTERVAL
 					if enemy.position.y >= 0.0:
 						_fire_from(enemy, enemy.position + Vector2(0, enemy.radius), time, lane_fired)
 			Enemy.Behavior.NEEDLE, Enemy.Behavior.WRAITH:
