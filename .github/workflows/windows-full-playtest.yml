@@ -2313,6 +2313,41 @@ jobs:
 
 
 
+      - name: Verify S01 actual diagnostic source and pilot observer on Windows
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 's01-rc2-baseline'
+          $env:S01_MODE = 'Normal'
+          $env:S01_QUICK = '1'
+          $pilot = (Resolve-Path tools/s01_rc2_strategy_baseline.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot res://rc/private_core_entry.tscn 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^S01 actual rows=1 sources=1 failures=0$')) { throw "S01 actual source and observer failed" }
+          Remove-Item Env:S01_MODE,Env:S01_QUICK
+
+      - name: Verify S03 existing role actual planned source and matched Lab pair
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 's03-existing-role'
+          $env:S03_QUICK = '1'
+          $pilot = (Resolve-Path tools/s03_existing_role_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot res://rc/private_core_entry.tscn 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^S03 existing role actual roles=6 shots=16 motion=3 failures=0$') -or -not ($log | Select-String '^S03 actual planned pairs=1 commits=[1-9][0-9]* failures=0$')) { throw "S03 existing role parity failed" }
+          Remove-Item Env:S03_QUICK
+
+      - name: Verify R43 actual moved Core equipment recoveries and cold bank on Windows
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'r43-core-sector-rewards'
+          $pilot = (Resolve-Path tools/r43_core_sector_rewards_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot res://rc/private_core_entry.tscn 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^R43 Core sector recovery sources=96 spawned=8 banked=8 upgrade_offers=[0-9]+ lab_misses=1 failures=0$')) { throw "R43 actual reward transfer failed" }
+
   windows-bullet-normal:
     if: ${{ github.event_name == 'workflow_dispatch' || contains(github.event.pull_request.labels.*.name, 'full-checkpoint') }}
     runs-on: windows-2022
@@ -2530,41 +2565,6 @@ jobs:
           if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^R38 actual four mode clears=24 max_delta=[0-9.]+ worst_quiet=[0-9.]+ failures=0$') -or -not ($log | Select-String '^R48b actual four mode source stages=24 bolts=[1-9][0-9]* kinds=[6-8] failures=0$') -or -not ($log | Select-String '^S09d2 actual four-mode rank carry stages=24 links=20 failures=0$') -or -not ($log | Select-String '^S19c actual four mode strategy clears=24 max_delta=[0-9.]+ worst_quiet=[0-9.]+ failures=0$')) { throw "S19c complete current four campaign modes failed" }
 
 
-
-      - name: Verify S01 actual diagnostic source and pilot observer on Windows
-        shell: pwsh
-        run: |
-          $env:APPDATA = Join-Path $env:RUNNER_TEMP 's01-rc2-baseline'
-          $env:S01_MODE = 'Normal'
-          $env:S01_QUICK = '1'
-          $pilot = (Resolve-Path tools/s01_rc2_strategy_baseline.gd).Path
-          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot res://rc/private_core_entry.tscn 2>&1
-          $code = $LASTEXITCODE
-          $log | Write-Output
-          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^S01 actual rows=1 sources=1 failures=0$')) { throw "S01 actual source and observer failed" }
-          Remove-Item Env:S01_MODE,Env:S01_QUICK
-
-      - name: Verify S03 existing role actual planned source and matched Lab pair
-        shell: pwsh
-        run: |
-          $env:APPDATA = Join-Path $env:RUNNER_TEMP 's03-existing-role'
-          $env:S03_QUICK = '1'
-          $pilot = (Resolve-Path tools/s03_existing_role_smoke.gd).Path
-          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot res://rc/private_core_entry.tscn 2>&1
-          $code = $LASTEXITCODE
-          $log | Write-Output
-          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^S03 existing role actual roles=6 shots=16 motion=3 failures=0$') -or -not ($log | Select-String '^S03 actual planned pairs=1 commits=[1-9][0-9]* failures=0$')) { throw "S03 existing role parity failed" }
-          Remove-Item Env:S03_QUICK
-
-      - name: Verify R43 actual moved Core equipment recoveries and cold bank on Windows
-        shell: pwsh
-        run: |
-          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'r43-core-sector-rewards'
-          $pilot = (Resolve-Path tools/r43_core_sector_rewards_smoke.gd).Path
-          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot res://rc/private_core_entry.tscn 2>&1
-          $code = $LASTEXITCODE
-          $log | Write-Output
-          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^R43 Core sector recovery sources=96 spawned=8 banked=8 upgrade_offers=[0-9]+ lab_misses=1 failures=0$')) { throw "R43 actual reward transfer failed" }
 
   windows-full-playtest:
     # Only the checkpoint runs this complete gate; never accept skipped jobs

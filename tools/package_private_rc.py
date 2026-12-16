@@ -8,6 +8,7 @@ from pathlib import Path
 import shutil
 import subprocess
 import tempfile
+import time
 import urllib.request
 import zipfile
 
@@ -65,7 +66,13 @@ def verify_entry(command, profile_root, log, cwd, editor, verify_mode, headless=
     ordinary = godot / 'Project Starfall' / 'profile.save'
     ordinary.parent.mkdir(parents=True, exist_ok=True)
     ordinary.write_bytes(SENTINEL)
-    result = run([*command, *(['--headless'] if headless else []), '--log-file', log, *(['--', '--verify-private-rc'] if verify_mode else [])], cwd=cwd, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, timeout=600)
+    # Use the same deterministic verification clock as the ordinary native
+    # candidate checker. Normal player launch and display settings are unchanged.
+    started = time.perf_counter()
+    result = run([*command, *(['--headless'] if headless else []),
+                  *(['--fixed-fps', '60'] if verify_mode else []),
+                  '--log-file', log, *(['--', '--verify-private-rc'] if verify_mode else [])],
+                 cwd=cwd, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, timeout=600)
     report = log.read_text(encoding='utf-8', errors='replace') if log.exists() else result.stdout
     if verify_mode:
         assert MARKER in report and PAGE_MARKER in report and FIT_MARKER in report and SETTINGS_MARKER in report and HUD_MARKER in report and PRACTICE_MARKER in report and LAB_MARKER in report and LAB_BOSS_MARKER in report and TIER_MARKER in report and INTEGRATED_MARKER in report and FULL_MODES_MARKER in report and FINAL_PACING_MARKER in report and STRATEGY_MARKER in report and TITLE_VERSION_MARKER in report, report[-4000:]
@@ -95,6 +102,10 @@ def verify_entry(command, profile_root, log, cwd, editor, verify_mode, headless=
         private = godot / 'Project Starfall RC2'
         assert (private / 'private_core/settings.save').is_file()
         assert (private / 'c16-probe/rc2/human-session.save').is_file()
+    if verify_mode:
+        phase = 'source' if editor else 'pack'
+        print(f"CI private deterministic verification {phase} seconds={time.perf_counter() - started:.3f} failures=0", flush=True)
+        print(f"CI private deterministic verification {phase} passed", flush=True)
     return report
 
 
