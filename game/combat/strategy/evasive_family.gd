@@ -24,6 +24,39 @@ const PATHS:=[
 	[Vector2(540,-45),Vector2(540,280),Vector2(570,250),Vector2(620,880),Vector2(760,1010)]
 ]
 
+const ROOK_LABELS:=[&"rook_left_cut",&"rook_right_cut",&"rook_reverse"]
+const ROOK_BASE:=[Vector2(184,-50),Vector2(184,250),Vector2(254,320),Vector2(254,320),Vector2(184,-50)]
+const ROOK_PATHS:=[
+	[Vector2(184,-50),Vector2(130,250),Vector2(220,320),Vector2(254,320),Vector2(184,-50)],
+	[Vector2(184,-50),Vector2(238,250),Vector2(308,320),Vector2(230,320),Vector2(184,-50)],
+	[Vector2(184,-50),Vector2(220,250),Vector2(170,320),Vector2(230,320),Vector2(184,-50)]
+]
+
+static func expert_seed(seed:Dictionary)->bool:
+	return seed.get("director") in [Seed.EXPERT,Seed.EXPERT_BULLET_CAMPAIGN] and not Seed.reproduce(seed).is_empty()
+
+static func _rook_matches(source:FlightRoute,right:bool)->bool:
+	if source==null or source.points.size()!=ROOK_BASE.size() or not source.exits_on_completion or not is_finite(source.travel_seconds) or source.travel_seconds<=0.0:return false
+	for i in ROOK_BASE.size():
+		if not source.points[i].is_equal_approx(mirrored(ROOK_BASE[i],right)):return false
+	return true
+
+static func rook_options(source:FlightRoute)->Array[Route]:
+	var result:Array[Route]=[]
+	var right:=not _rook_matches(source,false)
+	if not _rook_matches(source,right):return result
+	var speed_bound:=peak_speed(source.points,source.travel_seconds)
+	for i in ROOK_PATHS.size():
+		var route:=Route.new()
+		route.id=source.id;route.variant_id=ROOK_LABELS[i]
+		route.travel_seconds=source.travel_seconds;route.exits_on_completion=true
+		for point in ROOK_PATHS[i]:route.points.append(mirrored(point,right))
+		if route.points[0]!=source.points[0] or route.points[-1]!=source.points[-1] or peak_speed(route.points,route.travel_seconds)>speed_bound+.001:return []
+		for point in route.points:
+			if not point.is_finite() or not Field.CLASSIC.grow(64.0).has_point(point):return []
+		result.append(route)
+	return result
+
 static func mirrored(point:Vector2,right:bool)->Vector2:
 	return Vector2(Field.CLASSIC.end.x-point.x,point.y) if right else point
 
@@ -78,7 +111,7 @@ static func compile(source:CombatEncounter,route_id:StringName,wave_id:StringNam
 	var actor:SpawnEvent=actors[0]
 	var clear:WaveClear=base_catalog.clears[wave.clear_id]
 	var enemy:EnemyDefinition=base_catalog.enemies[actor.enemy_id]
-	if enemy.behavior!=Enemy.Behavior.NEEDLE or actor.id in clear.required_carriers or not actor.reward_id.is_empty() or actor.jammed_intent or wave.ambushes.any(func(a):return a.spawn_id==actor.id) or wave.groups.any(func(g):return g.coordinator==actor.id or actor.id in g.escorts):return _bad("Unsupported actor authority")
+	if (enemy.behavior!=Enemy.Behavior.NEEDLE and (enemy.behavior!=Enemy.Behavior.ROOK or not expert_seed(seed))) or actor.id in clear.required_carriers or not actor.reward_id.is_empty() or (enemy.behavior==Enemy.Behavior.ROOK and (not actor.demonstration_module.is_empty() or actor.field_shield_seconds>0.0)) or actor.jammed_intent or wave.ambushes.any(func(a):return a.spawn_id==actor.id) or wave.groups.any(func(g):return g.coordinator==actor.id or actor.id in g.escorts):return _bad("Unsupported actor authority")
 	# Route ID must belong to this exact slot, not another authored actor.
 	var users:=0
 	for w in source.waves:
@@ -86,7 +119,7 @@ static func compile(source:CombatEncounter,route_id:StringName,wave_id:StringNam
 			if s.route_id==actor.route_id:users+=1
 	if users!=1:return _bad("Shared route refused")
 	var original:FlightRoute=base_catalog.routes[actor.route_id]
-	var candidates:=options(original)
+	var candidates:=rook_options(original) if enemy.behavior==Enemy.Behavior.ROOK else options(original)
 	if candidates.size()!=LABELS.size():return _bad("Source outside admitted finite route family")
 	var base_proof:=Dynamic.legality(wave,base_catalog)
 	var base_price:=Dynamic.new_price(wave,base_catalog)
@@ -110,7 +143,7 @@ static func compile(source:CombatEncounter,route_id:StringName,wave_id:StringNam
 		if proof.geometry.duration!=base_proof.geometry.duration:return _bad("Changed finite packet time")
 		evidence.append({"id":candidates[i].variant_id,"peak_speed":peak_speed(candidates[i].points,candidates[i].travel_seconds),"q":price.total,"geometry":proof.geometry,"signature":Pacing.signature(candidates[i])})
 		if i==choice:selected=candidate
-	return {"ok":true,"encounter":selected,"actor":actor_id,"wave":wave_id,"variant":LABELS[choice],"entry_tick":roundi(actor.at_seconds*60.0),"q":base_price.total,"evidence":evidence,"base_signature":Pacing.signature(source),"signature":Pacing.signature(selected)}
+	return {"ok":true,"encounter":selected,"actor":actor_id,"wave":wave_id,"variant":candidates[choice].variant_id,"entry_tick":roundi(actor.at_seconds*60.0),"q":base_price.total,"evidence":evidence,"base_signature":Pacing.signature(source),"signature":Pacing.signature(selected)}
 
 # Candidate resources remain editable Godot data. A later source admission
 # must recompile all branches and verify the actual materialized source,

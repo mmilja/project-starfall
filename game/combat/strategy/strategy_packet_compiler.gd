@@ -145,8 +145,8 @@ static func compile(source:CombatEncounter,route_id:StringName,wave_id:StringNam
 		if actor==null or not _unique_route(source,actor.route_id) or not actor.reward_id.is_empty() or actor.jammed_intent:return _bad("Invalid evasive source")
 		var def:EnemyDefinition=original.enemies[actor.enemy_id]
 		var clear:WaveClear=original.clears[wave.clear_id]
-		if def.behavior!=Enemy.Behavior.NEEDLE or actor.id in clear.required_carriers or wave.ambushes.any(func(a):return a.spawn_id==actor.id) or wave.groups.any(func(g):return g.coordinator==actor.id or actor.id in g.escorts):return _bad("Unsupported evasive source")
-		choices.assign(Evasion.options(original.routes[actor.route_id]))
+		if (def.behavior!=Enemy.Behavior.NEEDLE and (def.behavior!=Enemy.Behavior.ROOK or not Evasion.expert_seed(seed))) or actor.id in clear.required_carriers or (def.behavior==Enemy.Behavior.ROOK and (not actor.demonstration_module.is_empty() or actor.field_shield_seconds>0.0)) or wave.ambushes.any(func(a):return a.spawn_id==actor.id) or wave.groups.any(func(g):return g.coordinator==actor.id or actor.id in g.escorts):return _bad("Unsupported evasive source")
+		choices.assign(Evasion.rook_options(original.routes[actor.route_id]) if def.behavior==Enemy.Behavior.ROOK else Evasion.options(original.routes[actor.route_id]))
 		if choices.size()!=3:return _bad("Missing complete evasive path family")
 		selected=Evasion.select_index(seed,route_id,wave_id,evasion_id,roundi(actor.at_seconds*60.0))
 		if selected<0:return _bad("Invalid evasive decision seed")
