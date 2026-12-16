@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bwpaucd4klws1"
-path="res://.godot/imported/hive.svg-e7cbc77782e2510eb2330a3111a47fc6.ctex"
+uid="uid://bgyq3oq2lxka6"
+path="res://.godot/imported/horizon.webp-a87170fb5067f6a290f2ea4a0b2e243d.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://rc/art/sectors/hive.svg"
-dest_files=["res://.godot/imported/hive.svg-e7cbc77782e2510eb2330a3111a47fc6.ctex"]
+source_file="res://rc/art/sectors/horizon.webp"
+dest_files=["res://.godot/imported/horizon.webp-a87170fb5067f6a290f2ea4a0b2e243d.ctex"]
 
 [params]
 
@@ -38,6 +38,3 @@ process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
 detect_3d/compress_to=1
-svg/scale=1.0
-editor/scale_with_editor_scale=false
-editor/convert_colors_with_editor_theme=false

@@ -20,3 +20,5 @@ Phase M display, accessibility, authored field layout and controls work by the P
 Phase N Derelict Belt route, debris artwork, geometric enemy/Breaker Rig art, jamming indicators, Anchor Shot modules and Belt Salvager livery by Project Starfall contributors. The vector assets are authored in-project; earlier asset-family redistribution permission remains a separate release requirement.
 
 Phase O authored Loadout Trials, temporary build snapshots, trial emblems and internal comparison by the Project Starfall contributors. No new external asset family introduced. Prior asset-family redistribution permission remains a separate release requirement.
+
+RC2 presentation: the six campaign scenery plates are contrast-graded, game-facing WebP derivatives of existing original Starfall concept artwork. See game/rc/art/sectors/README.md for the source paths.

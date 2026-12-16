@@ -61,7 +61,9 @@ def verify(archive: Path, commit: str, source_pack: bool = False) -> None:
         markers = [private.MARKER, private.PAGE_MARKER, private.FIT_MARKER, private.SETTINGS_MARKER,
                    private.HUD_MARKER, private.PRACTICE_MARKER, private.LAB_MARKER, private.LAB_BOSS_MARKER,
                    private.TIER_MARKER, private.INTEGRATED_MARKER, private.FULL_MODES_MARKER,
-                   private.FINAL_PACING_MARKER, "R40b CORE DEFAULT READY"]
+                   private.FINAL_PACING_MARKER, "R40b CORE DEFAULT READY",
+                   "R45 primary action, fixed Lab footer and four mode IDs passed",
+                   "R45 actual menu horizontal layout and fixed footer bounds passed"]
         if not source_pack:
             markers.append(private.DISPLAY_MARKER)
         if not all(x in log for x in markers) or "SCRIPT ERROR:" in log or re.search(r"^ERROR:(?! [0-9]+ resources still in use at exit)", log, re.MULTILINE):
@@ -76,6 +78,8 @@ def verify(archive: Path, commit: str, source_pack: bool = False) -> None:
         print("R40c extracted Core entry, native display, migration and 24+24 nonbanking Lab proof passed" if not source_pack else
               "R40c extracted Core PCK migration and 24+24 nonbanking Lab proof passed", flush=True)
         print("R44 exact RC2 package readme and source identity verified", flush=True)
+        print("R45 primary action, fixed Lab footer and four mode IDs passed", flush=True)
+        print("R45 actual menu horizontal layout and fixed footer bounds passed", flush=True)
 
 
 if __name__ == "__main__":

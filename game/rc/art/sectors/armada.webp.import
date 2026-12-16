@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://4wiipnmu3yia"
-path="res://.godot/imported/armada.svg-d1936794ea09c086a3c82094e45fa29f.ctex"
+uid="uid://b7csrk7xdmu5u"
+path="res://.godot/imported/armada.webp-6116336d59ace47bc6066737792eadd9.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://rc/art/sectors/armada.svg"
-dest_files=["res://.godot/imported/armada.svg-d1936794ea09c086a3c82094e45fa29f.ctex"]
+source_file="res://rc/art/sectors/armada.webp"
+dest_files=["res://.godot/imported/armada.webp-6116336d59ace47bc6066737792eadd9.ctex"]
 
 [params]
 
@@ -38,6 +38,3 @@ process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
 detect_3d/compress_to=1
-svg/scale=1.0
-editor/scale_with_editor_scale=false
-editor/convert_colors_with_editor_theme=false

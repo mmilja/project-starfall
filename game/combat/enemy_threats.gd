@@ -85,10 +85,13 @@ func draw(canvas: Node2D, enemies: Array[WaveDirector.LiveEnemy], time: float, f
 					from_left = enemy.ambush.side == AmbushEvent.Side.LEFT
 				var direction := Vector2.RIGHT if from_left else Vector2.LEFT
 				var edge := Vector2(field_left if from_left else field_right, enemy.position.y)
-				var tip := edge + direction * 40.0
-				canvas.draw_line(edge, tip, needle, 4.0 + extra, true)
-				for dy in [-12.0, 12.0]:
-					canvas.draw_line(tip, tip - direction * 16.0 + Vector2(0, dy), needle, 4.0 + extra, true)
+				# Keep the real warning side and lane, but mark it with motion
+				# streaks rather than a large UI arrow on top of the scenery.
+				var ink := Color(needle, 1.0 if high or extra > 0.0 else .86)
+				canvas.draw_line(edge, edge + direction * 34.0, ink, 3.0 + extra, true)
+				for dy in [-7.0, 7.0]:
+					var start := edge + Vector2(0, dy)
+					canvas.draw_line(start, start + direction * 19.0, ink, 2.0 + extra, true)
 			continue
 		var until_attack := enemy.next_attack_at - time
 		if until_attack <= 0.0:
@@ -132,7 +135,12 @@ func _draw_dive_warning(canvas: Node2D, enemy: WaveDirector.LiveEnemy, visual: D
 		var route_time := attack_start + enemy.spawn.dive_seconds * index / SEGMENTS
 		var next := enemy.route.position_at(route_time)
 		if previous != next:
-			canvas.draw_dashed_line(previous, next, needle, 2.0 + extra, 9.0, true, true)
+			# All twelve original attack samples still render. Use a fine
+			# solid edge with a local backing for contrast, not debug dashes.
+			var strong: bool = visual.get("High contrast",false) or extra > 0.0
+			var ink := Color(needle,1.0 if strong else .82)
+			canvas.draw_line(previous,next,Color("22172a"),3.25 + extra,true)
+			canvas.draw_line(previous,next,ink,1.75 + extra,true)
 		previous = next
 
 

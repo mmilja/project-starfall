@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://d0bld0oehnxwc"
-path="res://.godot/imported/orbital.svg-776212fd2956aad04b0be4628b5e6b3d.ctex"
+uid="uid://b7c2xqev0gteu"
+path="res://.godot/imported/hive.webp-95956107266d58fe919b2ea0514c7973.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://rc/art/sectors/orbital.svg"
-dest_files=["res://.godot/imported/orbital.svg-776212fd2956aad04b0be4628b5e6b3d.ctex"]
+source_file="res://rc/art/sectors/hive.webp"
+dest_files=["res://.godot/imported/hive.webp-95956107266d58fe919b2ea0514c7973.ctex"]
 
 [params]
 
@@ -38,6 +38,3 @@ process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
 detect_3d/compress_to=1
-svg/scale=1.0
-editor/scale_with_editor_scale=false
-editor/convert_colors_with_editor_theme=false

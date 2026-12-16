@@ -47,32 +47,42 @@ static func tint(key: String) -> Color:
 	if key in ["barge","courier","mine"]:return Color("e6c46c")
 	return Color("c2d0e0")
 
+const FITTING_FALLBACKS := {
+	"scout": preload("res://art/enemies/needle.png"),
+	"needle": preload("res://art/enemies/needle.png"),
+	"rook": preload("res://art/enemies/rook.png"),
+	"relay": preload("res://art/enemies/relay.png"),
+	"bastion": preload("res://art/enemies/bastion.png"),
+	"wraith": preload("res://art/enemies/wraith.png"),
+	"mender": preload("res://art/remix/mender.svg"),
+	"mine": preload("res://art/remix/layer.svg"),
+	"broadside": preload("res://art/remix/broadside.svg"),
+	"rail": preload("res://art/enemies/rook.png"),
+	"pylon": preload("res://art/enemies/relay.png"),
+	"guard": preload("res://art/enemies/bastion.png"),
+	"courier": preload("res://art/enemies/wraith.png"),
+	"grappler": preload("res://art/derelict_belt/grappler.svg"),
+	"barge": preload("res://art/derelict_belt/salvage_barge.svg"),
+	"coordinator": preload("res://art/enemies/relay.png"),
+	"escort": preload("res://art/enemies/needle.png"),
+	"lens": preload("res://art/event_horizon/emitter.svg"),
+}
+
 static func draw_fitting(canvas: Node2D, enemy: Wave.LiveEnemy, size: float, visual: Dictionary) -> void:
 	var key := role_key(enemy.definition)
-	var outline := fitting(key)
-	for i in outline.size():outline[i] *= size
+	if enemy.definition.sprite==null:
+		var texture:Texture2D = FITTING_FALLBACKS[key]
+		canvas.draw_texture_rect(texture,Rect2(-Vector2.ONE*size*.5,Vector2.ONE*size),false)
 	var ink := Color.WHITE if visual.get("High contrast", false) else tint(key)
-	canvas.draw_colored_polygon(outline, Color(Color("202a38"), 1.0 if enemy.definition.sprite==null else 0.48))
-	outline.append(outline[0])
-	canvas.draw_polyline(outline, ink, 2.0, true)
-	# Size profiles retain the existing hull and role but have clearly
-	# different fitting marks in addition to the actual scaled silhouette.
-	var id:=String(enemy.definition.id)
-	if id.ends_with("_light") or id.ends_with("_light_shape"):
-		canvas.draw_polyline(PackedVector2Array([Vector2(-size*.08,-size*.22),Vector2(0,-size*.32),Vector2(size*.08,-size*.22)]),ink,2,true)
-	elif id.ends_with("_heavy") or id.ends_with("_heavy_shape"):
-		for side in [-1,1]:
-			canvas.draw_line(Vector2(side*size*.24,-size*.17),Vector2(side*size*.24,size*.18),ink,3,true)
-	# Keep the existing artwork's visible outer wings, and use a contrasting
-	# hull inset / physical fittings to distinguish otherwise shared sprites.
+	# Install the role tell as a compact light/muzzle, not a second hull.
+	# In particular the Rook's real twin-bolt origin remains where it was.
 	if key in ["rook","broadside"]:
 		for side in [-1,1]:
-			var muzzle := Vector2(side * 9.0, enemy.radius)
-			canvas.draw_line(muzzle - Vector2(0,8),muzzle,ink,3.0,true)
+			var muzzle := Vector2(side*9.0,enemy.radius)
+			canvas.draw_line(muzzle-Vector2(0,6),muzzle,ink,2.0,true)
 	elif key in ["coordinator","relay","lens","pylon","mender"]:
-		canvas.draw_arc(Vector2.ZERO,size*.11,0,TAU,20,ink,2.0,true)
-	else:
-		canvas.draw_circle(Vector2(0,-size*.06),maxf(2.0,size*.05),ink,true,-1,true)
+		var port := Vector2(0,-size*.12)
+		canvas.draw_line(port-Vector2(size*.05,0),port+Vector2(size*.05,0),ink,2.0,true)
 
 static func arrivals(director: Wave) -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
@@ -92,35 +102,26 @@ static func arrivals(director: Wave) -> Array[Dictionary]:
 	return result
 
 static func draw_arrivals(canvas: Node2D, director: Wave, visual: Dictionary) -> void:
-	var ink := Color.WHITE if visual.get("High contrast", false) else Color("b4c6de")
+	var high:bool = visual.get("High contrast",false)
+	var reduced:bool = visual.get("Reduced flash",false)
+	var ink := Color.WHITE if high else Color("b4c6de")
 	var field := director._field
 	for cue in arrivals(director):
-		# Offscreen route starts are clamped only for the informational marker.
+		# Dim, local guide light where the actual craft will enter the frame.
+		# Reduced flash keeps a still luminance, not pulsing or migrating.
 		var at:Vector2 = cue.origin.clamp(field.position+Vector2(24,30),field.end-Vector2(24,30))
 		var forward:Vector2 = cue.direction
-		var side := forward.orthogonal()
-		var rise: float = 1.0-cue.lead/ARRIVAL_LEAD
-		var offset: float = 0.0 if visual.get("Reduced flash",false) else 6.0*rise
-		var tip: Vector2 = at + forward*offset
-		canvas.draw_polyline(PackedVector2Array([tip-forward*12+side*9,tip,tip-forward*12-side*9]),ink,2.5,true)
-		canvas.draw_arc(at,18.0,PI,TAU,16,Color(ink,.55),2.0,true)
-	# An actual entrant is always fully visible immediately. This bounded
-	# ring animates around its real position; it never fades the hit body.
+		var strength:float = .68 if high else (.48 if reduced else lerpf(.20,.53,1.0-cue.lead/ARRIVAL_LEAD))
+		canvas.draw_line(at-forward*17.0,at,Color(ink,strength),2.0,true)
+	if reduced:return
+	# Local engine traces indicate actual motion, avoiding replacement paths
+	# or an unearned glimpse of a concealed enemy. No hit body is faded.
 	for enemy in director.live_enemies:
 		var age := director._time-enemy.started_at
-		if enemy.visibility < 1.0 or age<0.0 or age>ARRIVAL_RING or enemy.ambush!=null:continue
-		var edge := maxf(enemy.definition.sprite_size*.5,enemy.radius)+5.0
-		if not visual.get("Reduced flash",false):edge+=12.0*(1.0-age/ARRIVAL_RING)
-		canvas.draw_arc(enemy.position,edge,0.2,2.9,18,ink,2.0,true)
-		canvas.draw_arc(enemy.position,edge,3.35,6.05,18,ink,2.0,true)
-	# Real group membership, never reveal an invisible member or one that
-	# was killed, exited or withdrew. These quiet links identify assembly,
-	# not an additional attack, shield, or warning lane.
-	for sequence in director.sequences:
-		var leader := director._member(sequence.group.coordinator,director._time)
-		if leader==null or leader.visibility<1.0 or leader.withdrawing():continue
-		for id in sequence.group.escorts:
-			var escort := director._member(id,director._time)
-			if escort==null or escort.visibility<1.0 or escort.withdrawing():continue
-			if maxf(leader.started_at,escort.started_at)+ARRIVAL_RING >= director._time:
-				canvas.draw_dashed_line(leader.position,escort.position,Color(ink,.5),1.5,7.0)
+		if enemy.visibility<1.0 or age<0.0 or age>ARRIVAL_RING or enemy.ambush!=null:continue
+		var motion := enemy.position-enemy.previous_position
+		if motion.is_zero_approx():continue
+		var backward := -motion.normalized()
+		var start := enemy.position+backward*(maxf(enemy.definition.sprite_size*.5,enemy.radius)-2.0)
+		var strength := (.55 if high else .34)*(1.0-age/ARRIVAL_RING)
+		canvas.draw_line(start,start+backward*15.0,Color(ink,strength),2.0,true)
