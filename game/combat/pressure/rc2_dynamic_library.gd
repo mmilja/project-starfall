@@ -234,7 +234,7 @@ static func _sweep(spawn:SpawnEvent,route:FlightRoute,enemy:EnemyDefinition)->Di
 ## Conservative envelopes from the actual source path and attack clock.
 ## A Rook's moving barrel reserves its entire telegraph-width sweep, and
 ## real projectile travel through the field; no synthetic safe bands.
-static func legality(wave:WaveDefinition,catalog:Catalog)->Dictionary:
+static func legality(wave:WaveDefinition,catalog:Catalog,strategy:Dictionary={})->Dictionary:
 	var hazards:Array[Dictionary]=[];var meaningful:Array[Vector2i]=[];var duration:=0
 	var group_count:=wave.groups.size()
 	var safe_x:=360.0
@@ -243,7 +243,7 @@ static func legality(wave:WaveDefinition,catalog:Catalog)->Dictionary:
 	for spawn in wave.spawns:
 		var route:FlightRoute=catalog.routes.get(spawn.route_id)
 		var enemy:EnemyDefinition=catalog.enemies.get(spawn.enemy_id)
-		if route==null or enemy==null or not route.exits_on_completion or not spawn.reward_id.is_empty() or spawn.jammed_intent:return _bad("Unpriced, hidden, infinite or reward-bearing dynamic entrant")
+		if route==null or enemy==null or not route.exits_on_completion or (not spawn.reward_id.is_empty() and spawn.id not in strategy.get("physical_reward",[])) or spawn.jammed_intent:return _bad("Unpriced, hidden, infinite or reward-bearing dynamic entrant")
 		if route.points.size()<2 or route.travel_seconds<=0.0:return _bad("No finite real route")
 		var ambush:AmbushEvent=ambushes.get(spawn.id)
 		var reveal_shift:=0.0 if ambush==null else ambush.reveal_start
@@ -255,6 +255,11 @@ static func legality(wave:WaveDefinition,catalog:Catalog)->Dictionary:
 		match enemy.behavior:
 			Enemy.Behavior.ROOK:
 				var fire:=spawn.attack_at_seconds if ambush==null else ambush.first_attack
+				var first_override:float=strategy.get("rook_first",{}).get(spawn.id,-1.0)
+				var original_next:=fire+Threat.ROOK_INTERVAL
+				if first_override>=0.0:
+					if ambush!=null or first_override>=original_next-Threat.ROOK_WARNING:return _bad("Invalid uncommitted first Rook clock")
+					fire=first_override
 				var count:=0
 				while fire<route.travel_seconds+reveal_shift-0.000001:
 					var f:=roundi((spawn.at_seconds+fire)*60.0)
@@ -265,10 +270,12 @@ static func legality(wave:WaveDefinition,catalog:Catalog)->Dictionary:
 					for i in range(cue,f+1):
 						var pos:=route.position_at(float(i)/60-spawn.at_seconds-reveal_shift)
 						low=minf(low,pos.x);high=maxf(high,pos.x)
-					var e:=f+ceili(maxf(0.0,960-muzzle.y)/440.0*60)+1
+					var e:=f+ceili(maxf(0.0,960+strategy.get("tail_margin",0.0)-muzzle.y)/440.0*60)+1
 					hazards.append({"id":StringName("%s:%d"%[spawn.id,count]),"kind":&"projectile","span":Vector2i(f,e),"band":Vector2(low-14,high+14),"cue":cue,"independent":true,"closure":false})
 					meaningful.append(Vector2i(cue,e));duration=maxi(duration,e)
-					count+=1;fire+=Threat.ROOK_INTERVAL
+					count+=1
+					if count==1 and first_override>=0.0:fire=original_next
+					else:fire+=Threat.ROOK_INTERVAL
 				if count==0:return _bad("Rook never presents a real threat")
 			Enemy.Behavior.NEEDLE:
 				if route.position_at(spawn.attack_at_seconds-Threat.NEEDLE_WARNING).y<0.0:return _bad("Hidden Needle cue")
@@ -281,6 +288,34 @@ static func legality(wave:WaveDefinition,catalog:Catalog)->Dictionary:
 				if sweep.is_empty():return _bad("Missing actual Wraith crossing")
 				hazards.append(sweep)
 				safe_x=610.0 if route.points[0].x<360 else 110.0
+			Enemy.Behavior.MINE_LAYER:
+				if spawn.id not in strategy.get("volatile_roles",[]):return _bad("No verified role envelope")
+				var fire:=spawn.attack_at_seconds
+				var cue:=roundi((spawn.at_seconds+fire-Threat.ROOK_WARNING)*60.0)
+				var origin:=route.position_at(fire)+Vector2(0,enemy.radius+22)
+				if fire>=route.travel_seconds or route.position_at(fire-Threat.ROOK_WARNING).y<0 or origin.y>864.0+12.0:return _bad("Hidden or nonthreatening finite mine")
+				var f:=roundi((spawn.at_seconds+fire+spawn.mine_fuse)*60.0)
+				var e:=ceili((spawn.at_seconds+fire+spawn.mine_fuse+spawn.mine_duration)*60.0)
+				hazards.append({"id":StringName("%s:mine"%spawn.id),"kind":&"mine","span":Vector2i(f,e),"band":Vector2(origin.x-spawn.mine_width*.5,origin.x+spawn.mine_width*.5),"cue":cue,"independent":true,"closure":true})
+				meaningful.append(Vector2i(cue,e));duration=maxi(duration,e)
+			Enemy.Behavior.BASTION:
+				if spawn.id not in strategy.get("volatile_roles",[]):return _bad("No verified role envelope")
+				var fire:=spawn.attack_at_seconds
+				var count:=0
+				while fire<route.travel_seconds-0.000001:
+					var f:=roundi((spawn.at_seconds+fire)*60.0)
+					var cue:=roundi((spawn.at_seconds+fire-Threat.BASTION_WARNING)*60.0)
+					var muzzle:=route.position_at(fire)+Vector2(0,enemy.radius)
+					if route.position_at(fire-Threat.BASTION_WARNING).y<0 or cue<0:return _bad("Hidden heavy warning")
+					var low:=INF;var high:=-INF
+					for i in range(cue,f+1):
+						var pos:=route.position_at(float(i)/60-spawn.at_seconds)
+						low=minf(low,pos.x);high=maxf(high,pos.x)
+					var e:=f+ceili(maxf(0.0,960+strategy.get("tail_margin",0.0)-muzzle.y)/480.0*60)+1
+					hazards.append({"id":StringName("%s:heavy%d"%[spawn.id,count]),"kind":&"projectile","span":Vector2i(f,e),"band":Vector2(low-Threat.HEAVY_RADIUS,high+Threat.HEAVY_RADIUS),"cue":cue,"independent":true,"closure":false})
+					meaningful.append(Vector2i(cue,e));duration=maxi(duration,e)
+					count+=1;fire+=spawn.attack_interval_seconds
+				if count==0:return _bad("Heavy never presents a real threat")
 			Enemy.Behavior.SCREEN_GUARD:
 				if spawn.plate_normals.size()!=2 or spawn.plate_recovery_seconds<=0.0 or not wave.spawns.any(func(a):return not a.reinforcement_ids.is_empty()):return _bad("Unpriced independent Guard")
 			Enemy.Behavior.REINFORCEMENT_COURIER:
@@ -293,7 +328,7 @@ static func legality(wave:WaveDefinition,catalog:Catalog)->Dictionary:
 						if candidate.id==member_id:child=candidate;break
 					if child==null or child.at_seconds<=signal_at or not child.reward_id.is_empty() or catalog.enemies[child.enemy_id].behavior!=Enemy.Behavior.ROOK:return _bad("Invalid reserved call actor")
 			Enemy.Behavior.TARGET:
-				if not wave.groups.any(func(g):return g.coordinator==spawn.id or spawn.id in g.escorts) and not wave.curves.any(func(ev):return ev.physical_origin and ev.emitter==spawn.id):return _bad("Passive unpriced free target")
+				if not wave.groups.any(func(g):return g.coordinator==spawn.id or spawn.id in g.escorts) and not wave.curves.any(func(ev):return ev.physical_origin and ev.emitter==spawn.id) and spawn.id not in strategy.get("paid_passive",[]):return _bad("Passive unpriced free target")
 			Enemy.Behavior.RELAY:
 				group_count+=1
 				if spawn.protected_spawn_ids.size()!=1:return _bad("Missing priced group target")
@@ -342,7 +377,7 @@ static func legality(wave:WaveDefinition,catalog:Catalog)->Dictionary:
 					for i in range(c,f+1):
 						var point:=route.position_at(float(i)/60-escort.at_seconds)
 						low=minf(low,point.x);high=maxf(high,point.x)
-					var e:=f+ceili(maxf(0.0,960-muzzle.y)/440.0*60)+1
+					var e:=f+ceili(maxf(0.0,960+strategy.get("tail_margin",0.0)-muzzle.y)/440.0*60)+1
 					hazards.append({"id":StringName("%s:group%d"%[id,count]),"kind":&"projectile","span":Vector2i(f,e),"band":Vector2(low-5,high+5),"cue":c,"independent":true,"closure":false})
 					meaningful.append(Vector2i(c,e));duration=maxi(duration,e);count+=1
 				cue+=group.lead
@@ -355,17 +390,25 @@ static func legality(wave:WaveDefinition,catalog:Catalog)->Dictionary:
 		meaningful.append(Vector2i(cue,e));duration=maxi(duration,e)
 		if rail.escape_x>=rail.left-20.0 and rail.escape_x<=rail.right+20.0:return _bad("Rail safe gap is physically blocked")
 		safe_x=rail.escape_x
+	for extra in strategy.get("extra_hazards",[]):
+		hazards.append(extra);duration=maxi(duration,extra.span.y)
+		meaningful.append(Vector2i(extra.cue,extra.span.y))
+	for tail in strategy.get("extra_tails",[]):
+		meaningful.append(tail);duration=maxi(duration,tail.y)
+	if strategy.has("safe_x"):safe_x=strategy.safe_x
 	var witnesses:Array[Dictionary]=[]
 	for ingress in [72.0,648.0]:
 		var move_ticks:=ceili(absf(safe_x-ingress)/MOTION_SPEED*60.0)
-		var points:Array[Vector2]=[Vector2(0,ingress),Vector2(15,ingress),Vector2(15+move_ticks,safe_x),Vector2(duration,safe_x)]
+		var points:Array[Vector2]=[Vector2(0,ingress),Vector2(15,ingress)]
+		if move_ticks>0:points.append(Vector2(15+move_ticks,safe_x))
+		points.append(Vector2(duration,safe_x))
 		witnesses.append({"ingress":&"left" if ingress==72 else &"right","start_band":Vector2(ingress,ingress),"end_band":Vector2(safe_x,safe_x),"points":points})
-	var data:={"duration":duration,"envelopes_complete":true,"introduces":[],"carriers":0,"groups":group_count,"meaningful":meaningful,"hazards":hazards,"witnesses":witnesses,"ingress":[&"left",&"right"]}
+	var data:={"duration":duration,"envelopes_complete":true,"introduces":[&"strategic_role"] if strategy.get("early",false) else [],"carriers":0,"groups":group_count,"meaningful":meaningful,"hazards":hazards,"witnesses":witnesses,"ingress":[&"left",&"right"]}
 	var check:=Legality.validate(data,Vector2(72,648),MOTION_SPEED,12)
 	if not check.ok:return check
 	return {"ok":true,"geometry":data}
 
-static func new_price(wave:WaveDefinition,catalog:Catalog)->Dictionary:
+static func source_price_facts(wave:WaveDefinition,catalog:Catalog)->Dictionary:
 	var facts:=Reference.wave_facts(wave,catalog)
 	for mark in wave.ambushes:
 		for row in facts.rows:
@@ -390,6 +433,10 @@ static func new_price(wave:WaveDefinition,catalog:Catalog)->Dictionary:
 	for actor in wave.spawns:
 		for reserve in actor.reinforcement_ids:
 			facts.links.append({"a":actor.id,"b":reserve,"kind":&"firing_order"})
+	return facts
+
+static func new_price(wave:WaveDefinition,catalog:Catalog)->Dictionary:
+	var facts:=source_price_facts(wave,catalog)
 	return Price.price(facts.rows,facts.links)
 
 ## Source-defined recipe registry. R17's explicit test expansion is not the
