@@ -7,7 +7,14 @@ const Seed:=preload("res://combat/core_attempt_seed.gd")
 const VERSION:=1
 
 static func rules(route:String,mode:StringName)->Dictionary:
-	if route!="orbital_defense" or mode!=Seed.NORMAL:return {}
+	if mode!=Seed.NORMAL:return {}
+	if route=="dead_colony":return {
+		&"r19_salvage_dive":{"kind":&"evasive","early":false},
+		&"r19_salvage_link":{"kind":&"support_control","early":false},
+		&"r19_gantry_dive":{"kind":&"evasive","early":false},
+		&"r19_furnace_flank":{"kind":&"volatile_target","early":false},
+	}
+	if route!="orbital_defense":return {}
 	return {
 		&"r18_dive_screen":{"kind":&"evasive","early":true},
 		&"r18_relay_patrol":{"kind":&"support_control","early":false},

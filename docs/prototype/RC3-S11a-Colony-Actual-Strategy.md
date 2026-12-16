@@ -1,0 +1,7 @@
+# RC3 S11a — Dead Colony actual strategic source
+
+The four selected Normal Colony source packets deliberately diversify the existing foundry approach, salvage and gantry threat patterns. The actual salvage dive and gantry dive gain the finite authored Needle evasive path; the existing salvage Relay uses its paid finite protection plan; the furnace flank introduces a physical volatile hull. These are additions to the current source-recipe contract, not an owner-facing activation. The unchanged authored rail emitters, attack intervals and gate identities continue to constrain reachable gaps. All variants and orientations use the existing exact packet prover. The sixteen deterministic sample roots compiled at the same total 782 quarter-points; these are source-derived candidate costs, not a balance claim.
+
+The native smoke uses actual contiguous campaign Orbital → Colony, rerolls the Colony attempt, then completes an independently unlocked Colony standalone. It validates real source admission, paid and settled budget, duration at least 120 seconds, both physical inputs, protection/evasion and volatile witnesses, rail-safe paths, appropriate campaign/standalone unlock boundaries, and exact cold save isolation. These careful scripted clears are not a human challenge or readability judgment. Commander timing, return reserve and the later physical equipment demonstrations remain separate S11 follow-up work; no fake recovery source or artificial gate is introduced here.
+
+Expected marker: `S11a actual Colony strategic clears=2 failures=0`.
