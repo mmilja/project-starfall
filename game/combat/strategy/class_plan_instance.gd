@@ -91,6 +91,7 @@ func tick(local_tick: int, live_actor: Director.LiveEnemy) -> bool:
 			_committed = false
 			if _action_index == _branch.actions.size():
 				_done = true
+				_actor = null
 				finished.emit(_event())
 				return true
 			_phase = 0
@@ -131,6 +132,35 @@ func confirm(action_id: StringName, source: Source) -> bool:
 # S02 provides an actual existing protection witness rather than a
 # synthetic projectile for a non-attacking class. Further class adapters
 # register their own accepted effect witness in S05.
+func permits_muzzle(effect: StringName) -> bool:
+	return not _done and _phase >= 0 and phase() == &"commit" and not _committed and current_action().effect == effect and _actor.health > 0 and _actor.visibility >= 1.0 and not _actor.withdrawing()
+
+func permits_motion(effect: StringName) -> bool:
+	return not _done and _phase >= 0 and phase() == &"commit" and _committed and current_action().effect == effect and _actor.health > 0 and _actor.visibility >= 1.0 and not _actor.withdrawing()
+
+# Commit is the actual existing movement effect becoming active, not a
+# synthetic collision. A real hit still depends on the existing swept test.
+func confirm_motion(action_id: StringName, actor: Director.LiveEnemy, time: float) -> bool:
+	if _done or _phase < 0 or phase() != &"commit" or _committed or actor != _actor or actor.health <= 0 or actor.visibility < 1.0 or actor.withdrawing():
+		return false
+	var effect: StringName = current_action().effect
+	if action_id != current_action().id or effect not in [&"patrol",&"dive",&"sweep"] or absf(time-(actor.started_at+_tick/60.0)) > 1.0/60.0+0.00001:
+		return false
+	if actor.position.is_equal_approx(actor.previous_position) or not actor.position.is_equal_approx(actor.route.position_at(time-actor.started_at)):
+		return false
+	if effect == &"dive" and (time+0.00001 < actor.next_attack_at or time > actor.next_attack_at+actor.spawn.dive_seconds+0.00001):
+		return false
+	var record := _event().duplicate()
+	record["source_kind"] = &"route_motion_fact"
+	record["launch_anchor"] = actor.position
+	record["committed_at"] = time
+	record["tail_until_tick"] = _tick
+	record.make_read_only()
+	_records.append(record)
+	_committed = true
+	committed.emit(record)
+	return true
+
 func confirm_protection(action_id: StringName, director: Director) -> bool:
 	if _done or _phase < 0 or phase() != &"commit" or _committed or director == null or current_action().id != action_id or current_action().effect != &"protect":
 		return false
@@ -160,5 +190,6 @@ func interrupt(reason: StringName) -> void:
 	if _done: return
 	var event := _event(reason)
 	_done = true
+	_actor = null
 	canceled.emit(event)
 	finished.emit(_event(reason))

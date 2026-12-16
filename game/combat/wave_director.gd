@@ -53,6 +53,8 @@ var _field: Rect2
 
 
 class LiveEnemy:
+	var class_plan: RefCounted
+	var class_plan_selected := false
 	var ambush: WaveDefinition.Ambush
 	var visibility := 1.0
 	var first_visible_at := -1.0
@@ -140,6 +142,7 @@ class Sequence:
 
 var sequences: Array[Sequence] = []
 var live_enemies: Array[LiveEnemy] = []
+var _existing_class_plans: RefCounted
 var validation_errors := PackedStringArray()
 var wave_index := 0
 var core_sector_rewards: Dictionary = {}
@@ -487,9 +490,26 @@ func replace_internal_budget(candidate: Dictionary, safe_boundary: Callable) -> 
 	return validation_errors.is_empty()
 
 
+# S03: explicit source-slot opt-in. The active campaign has no caller yet;
+# S09 will integrate only source-admitted and priced plan variants.
+func install_existing_role_plans(route_id: StringName, seed: Dictionary, selected: Dictionary) -> bool:
+	if _time != 0.0 or not live_enemies.is_empty() or _existing_class_plans != null or private_lab_terminal_only or not validation_errors.is_empty() or wave_index >= _encounter.waves.size():
+		return false
+	var adapter = load("res://combat/strategy/existing_role_registry.gd").new(_encounter,route_id,seed,selected)
+	if not adapter.valid:return false
+	_existing_class_plans=adapter
+	_existing_class_plans.begin(_encounter.waves[wave_index])
+	return true
+
+func class_plan_events() -> Array[Dictionary]:
+	var result: Array[Dictionary]=[]
+	if _existing_class_plans!=null:result.assign(_existing_class_plans.events)
+	return result
+
 func reset() -> void:
 	if not validation_errors.is_empty():
 		return
+	if _existing_class_plans!=null:_existing_class_plans.close()
 	mines.clear()
 	belt.clear()
 	live_enemies.clear()
@@ -542,6 +562,7 @@ func advance(time: float) -> void:
 			entrant.visibility = 0.0
 			entrant.next_attack_at = entrant.started_at + entrant.ambush.first_attack
 		live_enemies.append(entrant)
+		if _existing_class_plans!=null:_existing_class_plans.attach(entrant)
 		_next_serial += 1
 
 	# Catch up earlier events before removing ships that exit on this tick.
@@ -549,6 +570,7 @@ func advance(time: float) -> void:
 	for index in range(live_enemies.size() - 1, -1, -1):
 		var enemy := live_enemies[index]
 		if enemy.withdrawing():
+			if enemy.class_plan!=null:enemy.class_plan.interrupt(&"withdrawn")
 			if _due(enemy.withdraw_at + WITHDRAW_SECONDS):
 				live_enemies.remove_at(index)
 			else:
@@ -568,11 +590,13 @@ func advance(time: float) -> void:
 			# Hold the route clock for the same interval used by the repair cue.
 			age -= clampf(age - enemy.spawn.attack_at_seconds + SPECIAL_WARNING, 0, SPECIAL_WARNING)
 		if enemy.route.exits_on_completion and not enemy.required and age + RunState.TIME_EPSILON >= enemy.route.travel_seconds:
+			if enemy.class_plan!=null:enemy.class_plan.interrupt(&"source_exit")
 			authored_enemy_exited.emit(wave_index, enemy.spawn.id, enemy.position)
 			live_enemies.remove_at(index)
 		else:
 			enemy.previous_position = enemy.position
 			enemy.position = enemy.route.position_at(age)
+			if _existing_class_plans!=null and enemy.class_plan_selected:_existing_class_plans.advance_actor(enemy,time)
 
 
 	_step_curves()
@@ -704,6 +728,7 @@ func damage(enemy: LiveEnemy, amount: int) -> void:
 	if enemy.definition.behavior == Enemy.Behavior.SCREEN_GUARD and enemy.plate_normal.is_zero_approx() and enemy.opening_index >= 0:
 		objective_fact.emit(_encounter.waves[wave_index].id, enemy.spawn.id, &"opening_damage", enemy.serial, enemy.opening_index, &"")
 	if enemy.health == 0:
+		if enemy.class_plan!=null:enemy.class_plan.interrupt(&"lethal_hit")
 		var activation: Activation = activations.get(enemy.spawn.controlled_attack_id)
 		if activation != null and activation.owner == enemy.spawn:
 			activation.disabled_by_hit = true
@@ -820,6 +845,7 @@ func resolve_clear(terminal_destroyed := false) -> void:
 			return
 		if not budget.settle(wave_index, terminal_destroyed):
 			return
+	if _existing_class_plans!=null:_existing_class_plans.close()
 	# A cleared wave never carries disengaging actors into the next wave.
 	# Already committed linked bolts are independent of these actors.
 	live_enemies.clear()
@@ -918,6 +944,7 @@ func rail_projector(rail: WaveDefinition.Rail) -> WorldProjector:
 
 func _begin_wave() -> void:
 	var wave := _encounter.waves[wave_index]
+	if _existing_class_plans!=null:_existing_class_plans.begin(wave)
 	if budget != null and not private_lab_terminal_only and not budget.commit(wave_index, wave.id):
 		validation_errors.append("C21 packet commit disagrees with settled budget")
 		return

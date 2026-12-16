@@ -28,11 +28,16 @@ signal dive_contact_source(serial: int, fraction: float)
 
 
 func _fire_from(enemy: WaveDirector.LiveEnemy, at: Vector2, time: float, output: Signal, half_spread := 0.0) -> void:
+	var effect: StringName = &"broadside" if output.get_name()==&"broadside_fired" else (&"heavy_lane" if output.get_name()==&"heavy_fired" else &"volley")
+	if enemy.class_plan_selected and (enemy.class_plan==null or not enemy.class_plan.permits_muzzle(effect)):
+		return
 	emitting_source = ThreatSource.new(ThreatSource.Kind.ENEMY_MUZZLE, enemy.spawn.id, enemy.serial, at, time)
 	if output.get_name() == &"broadside_fired":
 		output.emit(at, half_spread)
 	else:
 		output.emit(at)
+	if enemy.class_plan_selected and enemy.class_plan!=null:
+		enemy.class_plan.confirm(enemy.class_plan.current_action().id,emitting_source)
 	emitting_source = null
 
 
@@ -67,7 +72,8 @@ func advance(enemies: Array[WaveDirector.LiveEnemy], time: float, ship_from: Vec
 			Enemy.Behavior.NEEDLE, Enemy.Behavior.WRAITH:
 				var sweeping := enemy.definition.behavior == Enemy.Behavior.WRAITH
 				var diving := time >= enemy.next_attack_at and time <= enemy.next_attack_at + enemy.spawn.dive_seconds
-				if not enemy.dive_contact and (sweeping or diving):
+				var permitted: bool = not enemy.class_plan_selected or (enemy.class_plan!=null and enemy.class_plan.permits_motion(&"sweep" if sweeping else &"dive"))
+				if permitted and not enemy.dive_contact and (sweeping or diving):
 					var radius := Vanguard.CONTACT_RADIUS + enemy.radius
 					var end := enemy.position - ship_to
 					var start := (enemy.previous_position - ship_from).lerp(end, contact_start)

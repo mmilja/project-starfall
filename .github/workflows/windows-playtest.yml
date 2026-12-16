@@ -80,6 +80,7 @@ on:
       - 'tools/r48b_world_fixture_smoke.gd'
       - 'tools/s01_rc2_strategy_baseline.gd'
       - 'tools/s02_class_plan_smoke.gd'
+      - 'tools/s03_existing_role_smoke.gd'
       - 'tools/s01_summarize_strategy_baseline.py'
       - 'docs/prototype/RC3-S01-Baseline.md'
       - 'tools/t10_physical_rare_rank_smoke.gd'
@@ -1896,6 +1897,18 @@ jobs:
           $log | Write-Output
           if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^S01 actual rows=1 sources=1 failures=0$')) { throw "S01 actual source and observer failed" }
           Remove-Item Env:S01_MODE,Env:S01_QUICK
+
+      - name: Verify S03 existing role actual planned source and matched Lab pair
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 's03-existing-role'
+          $env:S03_QUICK = '1'
+          $pilot = (Resolve-Path tools/s03_existing_role_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot res://rc/private_core_entry.tscn 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^S03 existing role actual roles=6 shots=16 motion=3 failures=0$') -or -not ($log | Select-String '^S03 actual planned pairs=1 commits=[1-9][0-9]* failures=0$')) { throw "S03 existing role parity failed" }
+          Remove-Item Env:S03_QUICK
 
       - name: Verify R43 actual moved Core equipment recoveries and cold bank on Windows
         shell: pwsh

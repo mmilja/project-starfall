@@ -49,7 +49,7 @@ func validate_contract() -> void:
 	var cases := [
 		[&"effect", &"unknown"], [&"id", &""], [&"tell", &""], [&"ticks", [1,1,1,1,0,1,1]],
 		[&"ticks", [1,1,1,1,1,1]], [&"ticks", [1,1,1,1,1.0,1,1]], [&"ticks", [21600,1,1,1,1,1,1]],
-		[&"recipients", [&"other"]], [&"tail_ticks",-1], [&"tail_ticks",4], [&"extra",true]
+		[&"recipients", [&"other"]], [&"tail_ticks",-1], [&"tail_ticks",Plan.MAX_TICKS+1], [&"extra",true]
 	]
 	for item in cases:
 		var a := action(&"volley")
