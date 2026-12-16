@@ -1,5 +1,7 @@
 extends RefCounted
 
+const Demo:=preload("res://combat/strategy/equipment_demo_patterns.gd")
+
 const Modules := preload("res://profile/module_catalog.gd")
 const CombatField := preload("res://combat/combat_field.gd")
 const Vanguard = preload("res://prototype/vanguard.gd")
@@ -166,7 +168,18 @@ func _validate_wave(wave: Wave) -> void:
 			var curve_shield:=enemy.behavior==Enemy.Behavior.TARGET and spawn.reward_id.is_empty() and wave.curves.any(func(event):return event!=null and event.physical_origin and event.emitter==spawn.id)
 			var convoy_shield:=spawn.convoy_deployment and enemy.behavior==Enemy.Behavior.REINFORCEMENT_COURIER and spawn.reward_id.is_empty() and spawn.field_shield_seconds>0.0 and spawn.field_shield_seconds+0.35<spawn.attack_at_seconds
 			if spawn.convoy_deployment and not convoy_shield:errors.append("Invalid protected convoy source %s." % spawn.id)
-			if not is_finite(spawn.field_shield_seconds) or spawn.field_shield_seconds<0 or (spawn.field_shield_seconds>0 and not curve_shield and not convoy_shield):
+			var demo_shield:=false
+			if not spawn.demonstration_module.is_empty():
+				var path:=routes.get(spawn.route_id) as Route
+				var finish:=Demo.final_commit(spawn.demonstration_module,spawn.attack_at_seconds)
+				demo_shield=Demo.count(spawn.demonstration_module)>0 and enemy.behavior==Enemy.Behavior.ROOK and path!=null and path.exits_on_completion and spawn.reward_id.is_empty() and not spawn.jammed_intent and spawn.jammer_source_id.is_empty() and not marked.has(spawn.id) and spawn.attack_at_seconds>=Demo.WARNING and is_equal_approx(spawn.field_shield_seconds,finish+.1) and finish+.35<path.travel_seconds
+				if demo_shield:
+					var held:=path.position_at(spawn.attack_at_seconds-Demo.WARNING)
+					demo_shield=_field.has_point(held+Vector2(0,enemy.radius))
+					for tick in range(floori((spawn.attack_at_seconds-Demo.WARNING)*60),ceili(finish*60)+1):
+						if path.position_at(tick/60.0).distance_to(held)>.01:demo_shield=false;break
+				if not demo_shield:errors.append("Invalid finite equipment demonstration source %s." % spawn.id)
+			if not is_finite(spawn.field_shield_seconds) or spawn.field_shield_seconds<0 or (spawn.field_shield_seconds>0 and not curve_shield and not convoy_shield and not demo_shield):
 				errors.append("Invalid temporary field shield for %s." % spawn.id)
 			if spawn.starting_damage < 0 or spawn.starting_damage >= enemy.health:
 				errors.append("Invalid starting damage for %s." % spawn.id)
@@ -186,6 +199,8 @@ func _validate_wave(wave: Wave) -> void:
 		errors.append("Wave '%s' references unknown clear condition '%s'." % [wave.id, wave.clear_id])
 		return
 	for spawn:Spawn in spawns.values():
+		if not spawn.demonstration_module.is_empty() and (spawn.id in clear.required_carriers or wave.groups.any(func(g):return g.coordinator==spawn.id or spawn.id in g.escorts) or wave.spawns.any(func(a):return spawn.id in a.reinforcement_ids or spawn.id in a.protected_spawn_ids)):
+			errors.append("Demo source cannot replace a required or linked actor.")
 		if spawn.convoy_deployment and (spawn.id in clear.required_carriers or spawn.reinforcement_ids.any(func(id):return id in clear.required_carriers)):
 			errors.append("Protected convoy cannot replace required carriers.")
 	_validate_belt(wave, spawns, clear)

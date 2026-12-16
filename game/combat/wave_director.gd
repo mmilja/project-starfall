@@ -55,6 +55,7 @@ var _field: Rect2
 class LiveEnemy:
 	var return_source_serial:=-1
 	var convoy_source_serial:=-1
+	var demonstration_index:=0
 	var field_shield_hit_at:=-INF
 	var commander_tell := false
 	var command_first_at := -1.0

@@ -29,6 +29,7 @@ const FIRST_BURST_TIME := 0.6
 const BURST_INTERVAL := 1.0
 const WARNING_SECONDS := 0.3
 const BOLT_X_OFFSETS := [-9.0, 9.0]
+const EquipmentDemo:=preload("res://combat/strategy/equipment_demo_patterns.gd")
 const BOLT_SPEED := 440.0
 const BOLT_RADIUS := 5.0
 const BOLT_COLOR := Color("ff926b")
@@ -773,6 +774,7 @@ func _ready() -> void:
 	_waves.recovery_earned.connect(run.record_recovery)
 	_waves.linked_fired.connect(_launch_linked)
 	_threats.lane_fired.connect(_launch_lane)
+	_threats.demonstration_fired.connect(_launch_demonstration)
 	if _core_thread_probe:
 		var cues := {
 			EnemyDefinition.Behavior.MENDER: preload("res://art/remix/mender.wav"),
@@ -2204,6 +2206,24 @@ func _launch_linked(_id: StringName, at: Vector2, time: float) -> void:
 	bolt.threat_source = _waves.emitting_linked_source
 	_append_bolt(bolt)
 
+
+## Receipt candidate emitted only after actual hostile bolts enter the
+## live contact stream; no warning, timer, or enemy-death credit.
+signal equipment_demonstration_committed(module:StringName,source:ThreatSource,index:int,bolts:Array)
+
+func _launch_demonstration(at:Vector2,module:StringName,index:int)->void:
+	var source:=_threats.emitting_source
+	if not run.is_alive() or source==null or source.kind!=ThreatSource.Kind.ENEMY_MUZZLE or not source.launch_anchor.is_equal_approx(at):return
+	if _waves==null or not _waves.live_enemies.any(func(actor):return actor.serial==source.instance_serial and actor.spawn.id==source.authored_id and actor.spawn.demonstration_module==module and actor.demonstration_index==index and absf(actor.next_attack_at-source.committed_at)<=1.0/60.0+RunState.TIME_EPSILON and absf(run.elapsed_time-source.committed_at)<=RunState.TIME_EPSILON and actor.visibility>=1.0 and actor.position.is_equal_approx(at-Vector2(0,actor.radius))):return
+	var actual:Array[HostileBolt]=[]
+	for ray in EquipmentDemo.shots(module,index):
+		var origin:Vector2=at+ray.offset
+		var bolt:=HostileBolt.new(origin,ray.velocity,BOLT_RADIUS,true)
+		bolt.linked_at=source.committed_at
+		bolt.threat_source=source.at_muzzle(origin)
+		_append_bolt(bolt)
+		actual.append(bolt)
+	if not actual.is_empty():equipment_demonstration_committed.emit(module,source,index,actual)
 
 func _launch_lane(at: Vector2, half_spread := 9.0) -> void:
 	if run.is_alive():

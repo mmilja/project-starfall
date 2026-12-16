@@ -44,3 +44,6 @@ extends Resource
 
 ## Explicit finite protected transport with two physical bay-release slots.
 @export var convoy_deployment := false
+
+## Explicit finite hostile equipment signature source (candidate only).
+@export var demonstration_module: StringName
