@@ -72,13 +72,18 @@ static func _hex_id(value: Variant) -> bool:
 
 
 static func _valid_row(row: Variant, route: String, kind: String, core: Dictionary, seen: Dictionary, revisions: Dictionary) -> bool:
-	if row is not Dictionary or row.size() != (13 if row.has("rank_carry") else 12) or row.get("version") is not int or row.version != VERSION or row.get("mode") != "normal" or row.get("origin_kind") != kind or row.get("rule") != "CoreV1" or row.get("field") != "Classic" or row.get("qualification") not in [Session.RECORD_CLASS, Session.LIVE_RECORD_CLASS,Session.HARDENED_RECORD_CLASS,Session.RC2_RECORD_CLASS]:
+	if row is not Dictionary or row.size() != (12+int(row.has("rank_carry"))+int(row.has("strategy_source"))) or row.get("version") is not int or row.version != VERSION or row.get("mode") != "normal" or row.get("origin_kind") != kind or row.get("rule") != "CoreV1" or row.get("field") != "Classic" or row.get("qualification") not in [Session.RECORD_CLASS, Session.LIVE_RECORD_CLASS,Session.HARDENED_RECORD_CLASS,Session.RC2_RECORD_CLASS]:
 		return false
 	if route not in Session.CHAIN or row.get("route") != route or not _hex_id(row.get("origin_id")) or not _hex_id(row.get("receipt")):
 		return false
 	if row.has("rank_carry"):
 		if kind!="campaign" or row.qualification!=Session.RC2_RECORD_CLASS or not RankCarry.valid(row.rank_carry,RankCarry.NORMAL_BASE[Session.CHAIN.find(route)],20):return false
 		if (Session.CHAIN.find(route)==0)!=row.rank_carry.prior.is_empty():return false
+	if row.has("strategy_source"):
+		var strategy:Variant=row.strategy_source
+		if row.qualification!=Session.RC2_RECORD_CLASS or strategy is not Dictionary or strategy.size()!=3 or strategy.get("version")!=1 or strategy.get("total_q") is not int or strategy.total_q<1 or strategy.total_q>preload("res://combat/pressure/quarter_pricing.gd").MAX_Q or strategy.get("source") is not String or strategy.source.length()!=64:return false
+		for digit in strategy.source:
+			if digit not in "0123456789abcdef":return false
 	var entry: Variant = row.get("entry_profile")
 	if row.qualification in [Session.LIVE_RECORD_CLASS,Session.HARDENED_RECORD_CLASS,Session.RC2_RECORD_CLASS]:
 		if route not in Session.CHAIN or entry != route + (":normal_live_candidate_v3" if row.qualification==Session.RC2_RECORD_CLASS else (":normal_live_candidate_v2" if row.qualification==Session.HARDENED_RECORD_CLASS else ":normal_live_candidate_v1")): return false

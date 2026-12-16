@@ -422,6 +422,7 @@ var _full_bullet_manifest:Dictionary={}
 var _private_rc2_manifest: Dictionary = {}
 var _strategy_lab_rules:Dictionary={}
 var _strategy_lab_manifest:Dictionary={}
+var _strategy_campaign_manifest:Dictionary={}
 const RC2Dynamic:=preload("res://combat/pressure/rc2_dynamic_library.gd")
 
 
@@ -432,7 +433,7 @@ func configure_private_strategy_lab(rules:Dictionary)->bool:
 	_strategy_lab_rules=rules.duplicate(true)
 	return true
 
-func private_strategy_manifest()->Dictionary:return _strategy_lab_manifest
+func private_strategy_manifest()->Dictionary:return _strategy_campaign_manifest if not _strategy_campaign_manifest.is_empty() else _strategy_lab_manifest
 
 
 func configure_core_campaign_sortie(store: Node, target: String, opportunities: Dictionary, session: NormalCampaign = null, fit: Dictionary = {}) -> bool:
@@ -1235,6 +1236,18 @@ func _restart_attempt(reproduced: Dictionary) -> void:
 			_full_bullet_manifest=pressure
 			encounter=pressure.encounter
 	_strategy_lab_manifest={}
+	_strategy_campaign_manifest={}
+	var campaign_rules:Dictionary=_normal_campaign.strategy_rules() if _normal_campaign!=null else {}
+	if not campaign_rules.is_empty():
+		var strategy:Dictionary=load("res://combat/strategy/campaign_strategy_recipe.gd").compile(_private_rc2_manifest,_qualified_attempt.get("seed",{}))
+		var migrated:ManifestRecovery
+		if strategy.get("ok",false):migrated=load("res://combat/pressure/rc2_integrated_recovery.gd").rebase_strategy(_manifest_recovery,strategy)
+		if migrated==null or not _waves.install_strategy_grammar(strategy,_core_record_probe_store,_volatile_tail_active,_normal_campaign,self):
+			_wave_label.text="Campaign strategy unavailable: "+String(strategy.get("reason","source admission"))
+			set_physics_process(false);_ship.set_physics_process(false);return
+		_manifest_recovery=migrated
+		_strategy_campaign_manifest=strategy
+		encounter=strategy.encounter
 	if not _strategy_lab_rules.is_empty():
 		var strategy_base:Dictionary=_full_bullet_manifest if not _full_bullet_manifest.is_empty() else _private_rc2_manifest
 		var candidate:Dictionary=load("res://combat/strategy/strategy_grammar.gd").compile(strategy_base,_qualified_attempt.get("seed",{}),_strategy_lab_rules,true) if is_private_lab() else {}
