@@ -1,4 +1,13 @@
-extends "combat_opening_waves_smoke.gd"
+extends SceneTree
+
+const Sortie = preload("res://combat/sortie.gd")
+const RunState = preload("res://combat/run_state.gd")
+const WaveDirector = preload("res://combat/wave_director.gd")
+var _combat: Sortie
+var _failures: PackedStringArray
+
+func _initialize() -> void:
+	_verify.call_deferred()
 
 const Fixture := preload("res://combat/c04_adaptive_pickup_fixture.tscn")
 const Drop := preload("res://combat/adaptive_recovery.gd")
@@ -176,3 +185,83 @@ func _until(seconds: float) -> void:
 		if _combat.run.elapsed_time + RunState.TIME_EPSILON >= seconds or not _combat.run.is_alive():
 			return
 		await _tick()
+
+
+func _enemy(id: StringName) -> WaveDirector.LiveEnemy:
+	for enemy in _combat._waves.live_enemies:
+		if enemy.spawn.id == id:
+			return enemy
+	return null
+
+
+func _steer_to(x: float, mouse: bool) -> void:
+	if absf(_combat._ship.position.x - x) <= 0.02:
+		return
+	if mouse:
+		var event := InputEventMouseMotion.new()
+		event.position = root.get_final_transform() * (_combat.get_global_transform_with_canvas() * Vector2(x, 500.0))
+		event.global_position = event.position
+		event.relative = Vector2.RIGHT
+		event.screen_relative = Vector2.RIGHT
+		root.push_input(event)
+		for step in range(72):
+			await _tick()
+			if absf(_combat._ship.position.x - x) <= 0.02:
+				return
+	else:
+		var direction := signf(x - _combat._ship.position.x)
+		var code := KEY_RIGHT if direction > 0 else KEY_LEFT
+		_key(code, true)
+		for step in range(72):
+			await _tick()
+			if direction * (x - _combat._ship.position.x) <= 0.02:
+				_key(code, false)
+				return
+		_key(code, false)
+	_check(false, "Steering did not reach x = %d" % x)
+
+
+func _hold_fire(seconds: float, mouse: bool) -> void:
+	_fire(true, mouse)
+	await _until(_combat.run.elapsed_time + seconds)
+	_fire(false, mouse)
+
+
+func _fire(pressed: bool, mouse: bool) -> void:
+	if not mouse:
+		_key(KEY_SPACE, pressed)
+		return
+	var event := InputEventMouseButton.new()
+	event.position = Vector2(400, 500)
+	event.button_index = MOUSE_BUTTON_LEFT
+	event.pressed = pressed
+	Input.parse_input_event(event)
+	Input.flush_buffered_events()
+
+
+func _key(code: Key, pressed: bool) -> void:
+	var event := InputEventKey.new()
+	event.keycode = code
+	event.physical_keycode = code
+	event.pressed = pressed
+	Input.parse_input_event(event)
+	Input.flush_buffered_events()
+
+
+func _tick() -> void:
+	await physics_frame
+	await process_frame
+
+
+func _check(condition: bool, message: String) -> void:
+	if not condition:
+		_failures.append(message)
+
+
+func _finish_progression() -> void:
+	current_scene.queue_free()
+	# Allow active sortie voices to drain before the engine releases audio resources.
+	var deadline := Time.get_ticks_msec() + 350
+	while Time.get_ticks_msec() < deadline:
+		await process_frame
+	quit(int(not _failures.is_empty()))
