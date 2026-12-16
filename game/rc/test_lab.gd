@@ -21,13 +21,13 @@ static func fresh() -> Node:
 			if id not in store.profile.owned_modules: store.profile.owned_modules.append(id)
 	return store
 
-static func mount(store: Node, mode: String, route: String, rank: int, draft: Dictionary, boss_only := false, candidate_recipe := "") -> Node:
+static func mount(store: Node, mode: String, route: String, rank: int, draft: Dictionary, boss_only := false, candidate_recipe := "", extended:=false) -> Node:
 	if not candidate_recipe.is_empty():
 		if boss_only:return null
 		if mode=="Expert" and candidate_recipe not in ["r30_expert","r38_expert"]:return null
 		if mode=="Bullet Hell" and not candidate_recipe.begins_with("r30_bullet"):return null
 		if mode=="Normal" and candidate_recipe.begins_with("r30_"):return null
-	if not Scope.lab_store(store) or mode not in MODES or route not in Normal.CHAIN or (mode == "Bullet Hell" and route != Fit.ARMADA) or rank < 1 or rank > (15 if mode == "Expert" else 10): return null
+	if not Scope.lab_store(store) or mode not in MODES or route not in Normal.CHAIN or (mode == "Bullet Hell" and route != Fit.ARMADA) or rank < 1 or rank > ((30 if mode == "Expert" else 20) if extended else (15 if mode == "Expert" else 10)): return null
 	var info := Fit.inspect(store,route,draft,true)
 	if not info.ok: return null
 	var fit: Dictionary = info.fit
@@ -37,7 +37,7 @@ static func mount(store: Node, mode: String, route: String, rank: int, draft: Di
 	scene.sector_id = route
 	var ok := false
 	if mode == "Normal":
-		var session := Normal.from_lab(store,route,rank) as Normal
+		var session := Normal.from_lab(store,route,rank,extended) as Normal
 		scene.encounter = store.catalog.sectors[route].encounter
 		ok = session != null and scene.configure_core_campaign_sortie(store,"",{},session,fit)
 	else:
@@ -62,6 +62,7 @@ static func mount(store: Node, mode: String, route: String, rank: int, draft: Di
 		return null
 	scene._private_lab_boss_only = boss_only
 	scene._private_rc2_recipe=candidate_recipe
+	if extended:scene._extended_lab_cap=30 if mode=="Expert" else 20
 	return scene
 
 # Full modes select the corresponding actual Normal/Expert base and overlay
@@ -72,7 +73,7 @@ static func mount_current(store:Node,mode:String,route:String,rank:int,draft:Dic
 	var expert:=mode in ["Expert","Expert Bullet Hell"]
 	var dense:=mode in ["Bullet Hell","Expert Bullet Hell"]
 	var recipe:String="" if boss_only else ("r38_expert" if expert else preload("res://combat/pressure/rc2_dynamic_library.gd").NormalRecipes.get(route,""))
-	var scene:=mount(store,"Expert" if expert else "Normal",route,rank,draft,boss_only,recipe)
+	var scene:=mount(store,"Expert" if expert else "Normal",route,rank,draft,boss_only,recipe,true)
 	if scene==null:return null
 	scene._full_bullet_lab=dense and not boss_only
 	scene._rc2_integrated_recovery=not boss_only

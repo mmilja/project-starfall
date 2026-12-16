@@ -14,7 +14,7 @@ import zipfile
 ROOT = Path(__file__).resolve().parents[1]
 VERSION = '4.7.2'
 ENTRY = 'res://rc/private_core_entry.tscn'
-MARKER = 'R01 actual private Core entry Tier3 cap10 shield3 Classic return failures=0'
+MARKER = 'R01 actual private Core entry Tier3 cap20 shield3 Classic return failures=0'
 PAGE_MARKER = 'R02 console pages and scale/focus 100-175 passed'
 FIT_MARKER = 'R03 actual fitting preview six primaries and all secondary/utility art plus preserved draft passed'
 SETTINGS_MARKER = 'R04 settings four pages, private rebind, audio persistence, scale focus passed'

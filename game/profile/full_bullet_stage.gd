@@ -23,7 +23,7 @@ static func make(store:Node,mode:String,index:int,fit:Dictionary,parent:Dictiona
 	session._normal_witness=parent.normal_witness if mode==FullRecords.MODES[1] else parent
 	session._prior_stages.assign(prior);session._diagnostic_seed=seed
 	if mode==FullRecords.MODES[1]:session._armed_module=fit.gear.primary
-	session._entry=Expanded.deep_freeze({"route":Normal.CHAIN[index],"gear":fit.gear,"owned":store.profile.owned_modules.duplicate(),"style":fit.style,"choices":fit.choices,"recovery":FullRecords.entry(mode,index,fit),"fitting":fit})
+	session._entry=Expanded.deep_freeze({"route":Normal.CHAIN[index],"gear":fit.gear,"owned":store.profile.owned_modules.duplicate(),"style":fit.style,"choices":fit.choices,"recovery":FullRecords.entry(mode,index,fit,bool(store.get_meta("starfall_rc2_paced_expert",false))),"fitting":fit})
 	return session
 
 func armed_diagnostic()->bool:return true
@@ -107,7 +107,7 @@ func actual_stage_ledger(scene:Node,manifest:Dictionary)->bool:
 
 func diagnostic_completed(scene:Node,terminal:Terminal,context:Dictionary)->bool:
 	if not _bound(scene) or scene._terminal!=terminal or context.get("receipt")!=_attempt.receipt or context.get("revision")!=_attempt.revision or context.get("route")!=stage_route() or context.get("gear")!=_entry.gear or context.get("field")!="Classic":return false
-	if terminal.scene_file_path!=stage_terminal_path() or scene.run.primary_tier_cap!=stage_cap() or scene.run.passive_shield_cap!=3 or scene._cannon.module_id!=_entry.gear.primary or not actual_stage_ledger(scene,scene.expert_stage_manifest()):return false
+	if terminal.scene_file_path!=stage_terminal_path() or scene.run.primary_tier_cap!=((30 if stage_cap()==15 else 20) if scene.extended_rank_cap()>0 and Scope.integrated_identity(_store) else stage_cap()) or scene.run.passive_shield_cap!=3 or scene._cannon.module_id!=_entry.gear.primary or not actual_stage_ledger(scene,scene.expert_stage_manifest()):return false
 	var outcome:=CoreOutcome.capture(terminal,context,{})
 	if outcome.is_empty():return false
 	var proof:Dictionary={"terminal_clear":true}

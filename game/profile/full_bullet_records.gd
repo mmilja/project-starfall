@@ -26,10 +26,11 @@ static func fresh()->Dictionary:
 static func domain(mode:String)->StringName:
 	return Seed.EXPERT_BULLET_CAMPAIGN if mode==MODES[1] else Seed.BULLET_CAMPAIGN
 
-static func entry(mode:String,index:int,fit:Dictionary)->Dictionary:
+static func entry(mode:String,index:int,fit:Dictionary,extended:=false)->Dictionary:
 	var cap:=15 if mode==MODES[1] else 10
 	var e:Dictionary=ExpertRecords.entry(index,fit).duplicate() if cap==15 else {"version":VERSION,"entry_tier":NORMAL_ENTRY[index],"expected_finish_tier":NORMAL_EXPECTED[index],"adaptive_drop_profile":PROFILES[index],"base_chance":Recovery.Drop.BASE,"shield_start":0,"shield_cap":3,"effective_cap":10,"prospective_cap":10,"secondary_stock":1 if fit.gear.secondary in ["rail_capacitor","warden_missile_rack","interceptor_pod","sweep_disc"] else 2}
 	e.id=mode+":"+Normal.CHAIN[index]+":v1"
+	if extended:e.supported_cap=30 if mode==MODES[1] else 20
 	return ExpertRecords.deep_freeze(e)
 
 static func parent_witness(store:Node,mode:String)->Dictionary:
@@ -87,7 +88,7 @@ static func _row(row:Variant,mode:String,kind:String,profile:Dictionary,store:No
 		if stage.seed.get("director")!=domain(mode) or Seed.reproduce(stage.seed).is_empty() or core.receipt!=stage.seed.root or used.has(core.receipt):return false
 		used[core.receipt]=true
 		var fit:=ExpertRecords.deep_freeze(stage.fit) as Dictionary
-		if fit.size()!=8 or fit.get("version")!=Fit.VERSION or fit.get("route")!=core.route or fit.get("status")!=Fit._fit_status(core.route) or fit.get("gear")!=core.gear or fit.get("secondary_path") not in Fit.PATHS or fit.get("utility_path") not in Fit.UTILITY_PATHS.get(core.gear.utility,[]) or fit.get("style") not in profile.owned_styles or fit.get("choices") is not Dictionary or stage.get("entry")!=entry(mode,index,fit):return false
+		if fit.size()!=8 or fit.get("version")!=Fit.VERSION or fit.get("route")!=core.route or fit.get("status")!=Fit._fit_status(core.route) or fit.get("gear")!=core.gear or fit.get("secondary_path") not in Fit.PATHS or fit.get("utility_path") not in Fit.UTILITY_PATHS.get(core.gear.utility,[]) or fit.get("style") not in profile.owned_styles or fit.get("choices") is not Dictionary or stage.get("entry") is not Dictionary or stage.entry!=entry(mode,index,fit,stage.entry.has("supported_cap")) or (stage.entry.has("supported_cap") and mode==MODES[1] and not paced):return false
 		for id in fit.gear.values():
 			if id not in profile.owned_modules:return false
 		if store.available_appearance(profile,fit.style,fit.choices)!=fit.choices:return false

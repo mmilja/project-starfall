@@ -31,7 +31,7 @@ func _ready() -> void:
 	sector = _choice("Sector",Normal.CHAIN)
 	boss = CheckButton.new();boss.text="Boss-only practice (no full-route budget)";page.add_child(boss)
 	_label("Entry weapon tier")
-	rank=SpinBox.new();rank.min_value=1;rank.max_value=10;rank.value=3;rank.step=1;page.add_child(rank)
+	rank=SpinBox.new();rank.min_value=1;rank.max_value=20;rank.value=3;rank.step=1;page.add_child(rank)
 	for slot in ["primary","secondary","utility"]:
 		pickers[slot] = _choice(slot.capitalize(),Fit.Modules.SLOT_MODULES[slot])
 	pickers.secondary_path = _choice("Secondary path",Fit.PATHS)
@@ -57,7 +57,7 @@ func _choice(title:String, ids:Array) -> OptionButton:
 
 func _mode_changed() -> void:
 	var selected:String=mode.get_selected_metadata()
-	rank.max_value=15 if selected in ["Expert","Expert Bullet Hell"] else 10
+	rank.max_value=30 if selected in ["Expert","Expert Bullet Hell"] else 20
 	sector.disabled=false
 	_refresh()
 

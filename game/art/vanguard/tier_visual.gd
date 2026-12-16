@@ -2,12 +2,18 @@ extends Node2D
 ## Cosmetic live rank fitting and canonical preview. It owns no combat state.
 const Deep := preload("res://shared/deep_weapon_profiles.gd")
 const Pulse := preload("res://shared/expert_pulse_profile.gd")
+const ExtendedPulse := preload("res://shared/extended_pulse_profile.gd")
 const Spreader := preload("res://shared/expert_spreader_profile.gd")
+const ExtendedSpreader := preload("res://shared/extended_spreader_profile.gd")
 const Warden := preload("res://shared/expert_warden_profile.gd")
+const ExtendedWarden := preload("res://shared/extended_warden_profile.gd")
 const Flare := preload("res://shared/expert_flare_profile.gd")
+const ExtendedFlare := preload("res://shared/extended_flare_profile.gd")
 const Crossline := preload("res://shared/expert_crossline_profile.gd")
+const ExtendedCrossline := preload("res://shared/extended_crossline_profile.gd")
 const Beam := preload("res://shared/threadbeam_rank_profile.gd")
 const ExpertBeam := preload("res://shared/expert_threadbeam_profile.gd")
+const ExtendedThreadbeam := preload("res://shared/extended_threadbeam_profile.gd")
 const Cannon := preload("res://shared/pulse_cannon.gd")
 var model: Dictionary = {}
 var reduced := false
@@ -16,13 +22,13 @@ var reduced := false
 # guarantee of unmodified equipment. Re-entry and trained cases only when
 # that canonical profile supports them; preview never advances the cannon.
 static func describe(module: String, rank: int) -> Dictionary:
-	var tier := clampi(rank,1,15)
+	var tier := clampi(rank,1,30)
 	var label := "Standard pattern"
 	var events: Array[Dictionary] = []
 	var index := 12
 	var returning := false
 	if module=="threadbeam":
-		var beam:=ExpertBeam.rank(tier) if tier>10 else Beam.rank(tier)
+		var beam:=ExtendedThreadbeam.rank(tier) if tier>15 else (ExpertBeam.rank(tier) if tier>10 else Beam.rank(tier))
 		label=beam.get("label","Single-target beam")
 		return {"module":module,"tier":tier,"label":label,"events":events,"beam":beam,"stage":ceili(float(tier)/3.0)}
 	if tier<=3:
@@ -44,6 +50,19 @@ static func describe(module: String, rank: int) -> Dictionary:
 		if module=="plasma_spreader" and tier==10:index=11
 		if module=="flare_cannon" and tier==10:index=11
 		events=Deep.volley(module,tier,index,false,-1)
+	elif tier>15:
+		match module:
+			"pulse_cannon":
+				label=ExtendedPulse.LABELS[tier];events=ExtendedPulse.volley(tier,index,false,12)
+			"plasma_spreader":
+				label=ExtendedSpreader.LABELS[tier];index=11;events=ExtendedSpreader.volley(tier,index,false,true)
+			"warden_plasma_cannon":
+				label=ExtendedWarden.LABELS[tier];events=ExtendedWarden.volley(tier,index,false,12)
+			"flare_cannon":
+				label=ExtendedFlare.LABELS[tier];index=11;events=ExtendedFlare.volley(tier,index,false,12)
+			"crossline_cannon":
+				label=ExtendedCrossline.LABELS[tier];index=9
+				events=[ExtendedCrossline.row(tier,index,-1,false,9,"").event]
 	else:
 		match module:
 			"pulse_cannon":
@@ -70,10 +89,10 @@ func configure(module: String, tier: int) -> void:
 
 func _draw()->void:
 	if model.is_empty():return
-	var stage:int=model.stage
+	var stage:int=mini(model.stage,6)
 	var tier:int=model.tier
 	var module:String=model.module
-	var ink:=Color("d4b8ff") if tier>10 else Color("94e6ed")
+	var ink:=Color("ffe2a0") if tier>20 else (Color("d4b8ff") if tier>10 else Color("94e6ed"))
 	var armor:=Color("30485e")
 	if reduced:ink=Color(ink,.8)
 	# Distinct milestone hardware around the existing fitted weapon. No
@@ -104,8 +123,13 @@ func _draw()->void:
 	for i in tier:
 		var bank:=i/5
 		var cell:=i%5
+		# Keep original art through T15. Beyond it, six compact banks
+		# show all thirty accepted ranks within the same cosmetic hull.
 		var x:float=-20.0+float(cell)*3.1 if bank==0 else (7.5+float(cell)*3.1 if bank==1 else -6.2+float(cell)*3.1)
 		var y:float=4.0 if bank<2 else 13.0
+		if tier>15:
+			x=-22.0+float(bank%3)*16.0+float(cell)*2.8
+			y=4.0+float(bank/3)*7.0
 		draw_rect(Rect2(Vector2(x,y),Vector2(2.2,3.8)),ink)
 	if tier>=11:
 		draw_arc(Vector2(0,-16),13.5,PI,TAU,20,ink,1.5,true)

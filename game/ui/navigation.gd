@@ -607,7 +607,7 @@ func _private_fit_briefing() -> void:
 	var preview_rank := SpinBox.new()
 	preview_rank.name="PreviewWeaponTier"
 	preview_rank.min_value=1
-	preview_rank.max_value=15
+	preview_rank.max_value=30
 	preview_rank.step=1
 	preview_rank.value=_private_preview_tier
 	visual.add_child(preview_rank)

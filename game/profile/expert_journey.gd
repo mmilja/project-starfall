@@ -67,7 +67,7 @@ static func standalone(store:Node,route:String,fit:Dictionary,root_id:="")->RefC
 	stage._store=store;stage._normal_witness=Records.deep_freeze(source.normal_witness);stage._armed_module=fit.gear.primary;stage._diagnostic_seed=seed
 	var witness:=stage._normal_witness
 	stage._origin=Records.deep_freeze({"version":Records.VERSION,"id":Crypto.new().generate_random_bytes(16).hex_encode(),"mode":"expert","kind":"standalone","qualification":Records.CLASS,"public_eligible":false,"normal_origin":witness.origin_id,"normal_final_receipt":witness.ordered_receipts.back().receipt})
-	stage._entry=Records.deep_freeze({"route":route,"gear":fit.gear,"owned":store.profile.owned_modules.duplicate(),"style":fit.style,"choices":fit.choices,"recovery":Records.entry(index,fit),"fitting":fit})
+	stage._entry=Records.deep_freeze({"route":route,"gear":fit.gear,"owned":store.profile.owned_modules.duplicate(),"style":fit.style,"choices":fit.choices,"recovery":Records.entry(index,fit,bool(store.get_meta("starfall_rc2_paced_expert",false))),"fitting":fit})
 	var journey:=new()
 	journey._store=store;journey._stage=stage;journey._record_revision=store.profile[Records.KEY].revision;journey._parent=source.origin.id
 	return journey
@@ -247,7 +247,7 @@ func _build_briefing(scene:Node,route:String,draft:Dictionary,admit:Callable,ope
 		next.utility_path=utility.get_item_metadata(utility.selected)
 		var proof:=Fit.inspect(_store,route,next,true)
 		launch.disabled=not proof.ok
-		info.text="Entry tier %d · cap %d · zero shields · selected owned fitting"%[descriptor.get("entry",Records.ENTRIES[Normal.CHAIN.find(route)]),descriptor.get("cap",15)] if proof.ok else proof.reason
+		info.text="Entry tier %d · cap %d · zero shields · selected owned fitting"%[descriptor.get("entry",Records.ENTRIES[Normal.CHAIN.find(route)]),descriptor.get("cap",30 if bool(_store.get_meta("starfall_rc2_paced_expert",false)) else 15)] if proof.ok else proof.reason
 		return proof
 	for p in pickers.values():p.item_selected.connect(func(_i):validate.call())
 	secondary.item_selected.connect(func(_i):validate.call());utility.item_selected.connect(func(_i):validate.call())
