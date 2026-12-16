@@ -622,6 +622,12 @@ func install_equipment_demo_gate(base:CombatEncounter,wave:StringName,owner:Stri
 func observe_equipment_demo(module:StringName,source,index:int,bolts:Array,live_bolts:Array)->bool:
 	return _equipment_demo_gate!=null and _equipment_demo_gate.observe(self,module,source,index,bolts,live_bolts)
 
+func observe_equipment_beam_start(beam,live:Array)->bool:
+	return _equipment_demo_gate!=null and _equipment_demo_gate.observe_beam_start(self,beam,live)
+
+func observe_equipment_beam_completion(beam,live:Array)->bool:
+	return _equipment_demo_gate!=null and _equipment_demo_gate.observe_beam_completion(self,beam,live)
+
 func equipment_demo_events()->Array[Dictionary]:
 	var out:Array[Dictionary]=[]
 	if _equipment_demo_gate!=null:out.assign(_equipment_demo_gate.events)

@@ -5,6 +5,7 @@ const Demo:=preload("res://combat/strategy/equipment_demo_patterns.gd")
 const Director:=preload("res://combat/wave_director.gd")
 const Sortie:=preload("res://combat/sortie.gd")
 const RangeTool:=preload("res://combat/weapon_range.gd")
+const Crimson:=preload("res://combat/encounters/crimson_nebula.tres")
 const Opening:=preload("res://combat/encounters/opening_waves.tres")
 const Moved:=preload("res://combat/core_sector_rewards.gd")
 const Lab:=preload("res://rc/test_lab.gd")
@@ -16,21 +17,22 @@ func check(ok:bool,message:String)->void:
 func _initialize()->void:
 	call_deferred("_run")
 func fixture(module:StringName)->CombatEncounter:
-	var enc:=Opening.duplicate(false) as CombatEncounter
-	enc.requires_terminal=false;enc.enemies=Opening.enemies.duplicate();enc.routes=Opening.routes.duplicate();enc.clear_conditions=Opening.clear_conditions.duplicate()
+	var stock:CombatEncounter=Crimson if module==Demo.THREADBEAM else Opening
+	var enc:=stock.duplicate(false) as CombatEncounter
+	enc.requires_terminal=false;enc.enemies=stock.enemies.duplicate();enc.routes=stock.routes.duplicate();enc.clear_conditions=stock.clear_conditions.duplicate()
 	enc.waves=[]
 	var wave:=WaveDefinition.new();wave.id=&"intro"
 	var clear:=WaveClear.new();clear.id=&"intro_clear";enc.clear_conditions.append(clear);wave.clear_id=clear.id
 	Dynamic._rook(enc,wave,"demo","base",0.0,false)
 	enc.waves.append(wave)
-	for w in Opening.waves:
-		if w.id==(&"rook_lanes" if module==Demo.SPREADER else &"bastion_lane"):enc.waves.append(w);break
+	for w in stock.waves:
+		if w.id==(&"rook_lanes" if module==Demo.SPREADER else (&"split_signal" if module==Demo.THREADBEAM else &"bastion_lane")):enc.waves.append(w);break
 	return enc
 func drive(base:CombatEncounter,result:Dictionary,module:StringName,witness:bool,collect:bool,store:Node)->void:
 	var profile_before:=Pacing.signature(store.profile)
 	var d:=Director.new(result.encounter);d.physical_equipment_recovery=true
-	if module==Demo.CROSSLINE:
-		var bind:=Moved.bind("orbital_defense",result.encounter,[])
+	if module in [Demo.CROSSLINE,Demo.THREADBEAM]:
+		var bind:=Moved.bind(String(result.encounter.id),result.encounter,[])
 		check(bind.ok,"Original moved carrier preserved")
 		d.core_sector_rewards=bind.rows
 	check(not d.install_equipment_demo_gate(base,&"intro",&"demo",module,result.debit_q,null),"Unverified activation refused")
@@ -40,12 +42,13 @@ func drive(base:CombatEncounter,result:Dictionary,module:StringName,witness:bool
 	var scene:=Sortie.new();scene._waves=d;scene.run.reset(3)
 	var range_tool:=RangeTool.new(scene.run,d);range_tool.physical_drop_origins=true
 	if witness:scene._threats.demonstration_fired.connect(scene._launch_demonstration)
+	scene.equipment_demonstration_beam_started.connect(func(b):check(not d.observe_equipment_beam_completion(b,scene._demo_beams),"Premature beam proof rejected"))
 	scene.equipment_demonstration_committed.connect(func(m,source,index,bolts):check(not d.observe_equipment_demo(m,source,index,bolts,scene._bolts),"Duplicate actual proof rejected"))
 	d.reset()
 	check(not d.observe_equipment_demo(module,Threat.new(Threat.Kind.ENEMY_MUZZLE,&"demo",0,Vector2.ZERO,0.0),0,[],[]),"No real committed projectiles cannot mint proof")
 	var source_serial:=-1;var carrier_serial:=-1
 	var carrier_death:=Vector2.INF
-	var carrier_id:=&"rook_carrier" if module==Demo.SPREADER else &"bastion"
+	var carrier_id:=&"rook_carrier" if module==Demo.SPREADER else (&"signal_rook" if module==Demo.THREADBEAM else &"bastion")
 	var safe:=Vector2(648,864);scene._previous_ship_position=safe
 	for tick in range(1,2701):
 		var now:=tick/60.0;scene.run.advance(1.0/60.0)
@@ -89,16 +92,19 @@ func drive(base:CombatEncounter,result:Dictionary,module:StringName,witness:bool
 	scene.free()
 func _run()->void:
 	var actual:=0
+	var prior_cases:=0
 	var store:=Lab.fresh()
 	check(store!=null,"Private Lab store")
 	if store==null:quit(1);return
-	for module in [Demo.SPREADER,Demo.CROSSLINE]:
+	for module in [Demo.SPREADER,Demo.CROSSLINE,Demo.THREADBEAM]:
 		var base:=fixture(module)
 		var result:=Variants.equipment_demo(base,&"intro",&"demo",module,4096)
 		check(result.ok,"Exact original carrier plus actual legal earlier source "+str(result.get("reason","")))
 		if not result.ok:continue
 		for mode in [[true,true],[true,false],[false,true]]:
 			drive(base,result,module,mode[0],mode[1],store);actual+=1
+			if module!=Demo.THREADBEAM:prior_cases+=1
 	store.free()
-	print("S09c2 actual demo recovery cases=%d failures=%d"%[actual,failures])
+	print("S09c2 actual demo recovery cases=%d failures=%d"%[prior_cases,failures])
+	print("S09c4 combined actual demo recovery cases=%d failures=%d"%[actual,failures])
 	quit(failures)

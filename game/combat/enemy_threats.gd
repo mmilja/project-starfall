@@ -138,6 +138,8 @@ func draw(canvas: Node2D, enemies: Array[WaveDirector.LiveEnemy], time: float, f
 		if not enemy.spawn.demonstration_module.is_empty():
 			if until_attack<=Demo.warning(enemy.spawn.demonstration_module) and enemy.position.y>=0.0:
 				var muzzle:=enemy.position+Vector2(0,enemy.radius)
+				if enemy.spawn.demonstration_module==Demo.THREADBEAM and enemy.demonstration_index==0:
+					canvas.draw_line(muzzle,Vector2(muzzle.x,field_bottom),Color(rook,.55),2.0+extra,true)
 				for ray in Demo.shots(enemy.spawn.demonstration_module,enemy.demonstration_index):
 					var start:Vector2=muzzle+ray.offset
 					var velocity:Vector2=ray.velocity
