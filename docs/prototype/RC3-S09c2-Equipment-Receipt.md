@@ -1,0 +1,11 @@
+# RC3 S09c2: actual same-attempt demonstration receipt
+
+Second scoped foundation of S09c. The parent card remains open for the other signature families, catalog integration and campaign-wide composition. No public activation or new save authority.
+
+The explicit private Lab gate reconstructs the exact paid S09c1 source from its original encounter and compares the full source signature with the actual director resource. It accepts a genuine earlier distinct source and an unchanged original later carrier: Orbital Rook carrier/rook_recovery for Plasma Spreader or the migrated Orbital Bastion for Crossline. Authored reward identity and the moved Core binding are checked against the real existing source. Unsupported, duplicate, unauthenticated, underpaid or rewritten source is refused.
+
+Actual Sortie commits record only when all physical hostile ray objects are in the real bolt list, exact live source serial, current wave/index/time, muzzle and velocities match the shared pattern, and indices are consecutive. For Crossline both opposing commitments from the same actor are needed. Neither a warning, an empty callback, a duplicate, a timer nor a death itself records the signature. A later actual accepted lethal hit can consume a complete proof once; the director binds the current lethal actor object, source ID, serial and wave. A fabricated live-carrier recovery is refused. No proof is consumed by a mere query or premature hit.
+
+The gate is isolated and only explicitly activated for the two current candidate signatures; all ordinary authored/migrated rewards retain their existing handling. Physical capsules still spawn from the actual death position, travel and require physical contact with the player in WeaponRange. The existing pending/victory/profile authority is untouched; the Lab has no banking. Retry clears the ledger and pending attempt inventory.
+
+Six actual cases across original and migrated source: real witnessed/collected, witnessed/missed, and absent actual emission. Validate source and carrier serials, physical spawn position, no direct fabricated consumption, duplicate proof refusal, actual swept collection/miss and no Lab bank. Earlier full checkpoint is required by operator policy because the scoped gate touches reward admission, even though no native test or banking rule is removed.

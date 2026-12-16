@@ -161,6 +161,8 @@ var _volatile_deaths:RefCounted
 var _commander_orders:RefCounted
 var _strategy_manifest:Dictionary={}
 var _return_reserve:RefCounted
+var _equipment_demo_gate:RefCounted
+var _equipment_lethal_actor:LiveEnemy
 signal volatile_armed(record:Dictionary)
 signal volatile_discharged(record:Dictionary)
 var validation_errors := PackedStringArray()
@@ -365,7 +367,9 @@ func install_strategy_grammar(candidate:Dictionary,store:Node,tail_active:Callab
 
 func detach_private_rc2()->void:
 	if _rc2_base.is_empty():return
-	if _return_reserve!=null:_return_reserve.reset();_return_reserve=null
+	if _return_reserve!=null:_return_reserve.reset()
+	if _equipment_demo_gate!=null:_equipment_demo_gate.reset()
+	_equipment_lethal_actor=null;_return_reserve=null
 	if not _strategy_manifest.is_empty():
 		if _existing_class_plans!=null:_existing_class_plans.close()
 		if _support_role_plans!=null:_support_role_plans.close()
@@ -606,6 +610,28 @@ func install_return_reserve(certificate:Dictionary,store:Node,recovery:RefCounte
 	_return_reserve=adapter
 	return true
 
+# Candidate-only Lab admission of the exact source reconstructed from
+# its original and finite paid signature. No profile write authority.
+func install_equipment_demo_gate(base:CombatEncounter,wave:StringName,owner:StringName,module:StringName,available:int,store:Node)->bool:
+	if not preload("res://rc/private_scope.gd").lab_store(store) or _time!=0.0 or not live_enemies.is_empty() or _equipment_demo_gate!=null or private_lab_terminal_only or not validation_errors.is_empty() or not physical_equipment_recovery:return false
+	var gate=load("res://combat/strategy/equipment_demo_receipt.gd").new(base,_encounter,wave,owner,module,available,core_sector_rewards)
+	if not gate.valid:return false
+	_equipment_demo_gate=gate
+	return true
+
+func observe_equipment_demo(module:StringName,source,index:int,bolts:Array,live_bolts:Array)->bool:
+	return _equipment_demo_gate!=null and _equipment_demo_gate.observe(self,module,source,index,bolts,live_bolts)
+
+func equipment_demo_events()->Array[Dictionary]:
+	var out:Array[Dictionary]=[]
+	if _equipment_demo_gate!=null:out.assign(_equipment_demo_gate.events)
+	return out
+
+func _equipment_recovery_allowed(module:StringName,actor:StringName,serial:int)->bool:
+	if _equipment_demo_gate==null or module!=_equipment_demo_gate.module:return true
+	if not physical_equipment_recovery or _equipment_lethal_actor==null or _equipment_lethal_actor.health!=0 or _equipment_lethal_actor in live_enemies or _equipment_lethal_actor.spawn.id!=actor or _equipment_lethal_actor.serial!=serial:return false
+	return _equipment_demo_gate.consume(module,wave_index,actor,serial)
+
 func return_events()->Array[Dictionary]:
 	var out:Array[Dictionary]=[]
 	if _return_reserve!=null:out.assign(_return_reserve.events)
@@ -657,6 +683,8 @@ func reset() -> void:
 	if _volatile_deaths!=null:_volatile_deaths.reset()
 	if _commander_orders!=null:_commander_orders.reset()
 	if _return_reserve!=null:_return_reserve.reset()
+	if _equipment_demo_gate!=null:_equipment_demo_gate.reset()
+	_equipment_lethal_actor=null
 	if _existing_class_plans!=null:_existing_class_plans.close()
 	if _support_role_plans!=null:_support_role_plans.close()
 	mines.clear()
@@ -955,8 +983,10 @@ func damage(enemy: LiveEnemy, amount: int) -> void:
 		_begin_group_withdrawal(enemy)
 		enemy_defeated.emit(enemy.serial)
 		authored_enemy_defeated.emit(wave_index, enemy.spawn.id, enemy.position)
+		var previous_lethal:=_equipment_lethal_actor
+		_equipment_lethal_actor=enemy
 		var moved := sector_recovery(enemy.spawn.id)
-		if physical_equipment_recovery and not moved.is_empty():
+		if physical_equipment_recovery and not moved.is_empty() and _equipment_recovery_allowed(moved.id,enemy.spawn.id,enemy.serial):
 			recovery_capsule_spawned.emit(moved.id, moved.label, enemy.position, &"kill")
 		# Compare the actual lethal hit against the authored first attack
 		# boundary, not the next volley after a prior attack has fired.
@@ -964,11 +994,12 @@ func damage(enemy: LiveEnemy, amount: int) -> void:
 			not _due(enemy.command_first_at if enemy.command_first_at>=0.0 else enemy.started_at + enemy.spawn.attack_at_seconds))
 
 		if not enemy.spawn.reward_id.is_empty():
-			_award_reward(enemy.spawn.reward_id, enemy.position, &"kill", enemy.spawn.id)
+			_award_reward(enemy.spawn.reward_id, enemy.position, &"kill", enemy.spawn.id,enemy.serial)
 		if strict_physical_rewards:
 			var rewards: Array = physical_reward_plan.get(_encounter.waves[wave_index].id, {}).get(enemy.spawn.id, [])
 			for reward_id: StringName in rewards:
-				_award_reward(reward_id, enemy.position, &"kill", enemy.spawn.id)
+				_award_reward(reward_id, enemy.position, &"kill", enemy.spawn.id,enemy.serial)
+		_equipment_lethal_actor=previous_lethal
 
 
 
@@ -1268,7 +1299,7 @@ func _due(seconds: float) -> bool:
 	return _time + RunState.TIME_EPSILON >= seconds
 
 
-func _award_reward(reward_id: StringName, position: Vector2, proof := &"timed", source := &"") -> void:
+func _award_reward(reward_id: StringName, position: Vector2, proof := &"timed", source := &"",serial:=-1) -> void:
 	if strict_physical_rewards and (proof != &"kill" or source.is_empty()):
 		return
 	var reward := _catalog.rewards[reward_id] as Reward
@@ -1278,6 +1309,7 @@ func _award_reward(reward_id: StringName, position: Vector2, proof := &"timed", 
 		pickup_spawned.emit(reward.kind, position)
 		pickup_origin_context={}
 	if not reward.unlock_id.is_empty():
+		if not _equipment_recovery_allowed(reward.unlock_id,source,serial):return
 		if physical_equipment_recovery:
 			recovery_capsule_spawned.emit(reward.unlock_id,reward.unlock_name,position,proof)
 		else:
