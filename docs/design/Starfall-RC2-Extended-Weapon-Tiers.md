@@ -17,13 +17,13 @@ These rows are **design candidates, not playtest-calibrated results**. Start fro
 | 18 | Every-third tail speed 960 | Inner pair speed 520 | Ordinary non-reentry third delay .016 | Even normal fork split 228 | Ordinary narrow alternate pair 9° | Reach delta +28 |
 | 19 | Every-fourth piercing lead payload 2 | Every-third center payload 2 | Every-eighth compact center payload 4 | Every-fourth non-reentry narrow fork parent payload 2 (one split only) | Every-fourth pair first ray payload 2 | Grace .067 |
 | 20 | Interval .130 | Interval .215 | Ordinary interval .200; committed .250 retained | Interval .125 | Scale existing ordered pair intervals by .94 | Hold bonus 1.23 |
-| 21 | Outer pair range 980 | Outer fork split angle 7° | Base ray speed 880 | Parent speed 880 | All ray speed 880 | Ramp .350 |
-| 22 | Ordinary inner follow-up delay .025 (crossing stagger retained) | Every-third staggered outer pair delay .055 | Compact second delay .016 | Odd near fork angle 13° | Ordinary wide pair 18° | Reach delta +36 |
+| 21 | Outer pair speed 900 | Outer fork split angle 7° | Base ray speed 880 | Parent speed 880 | All ray speed 880 | Ramp .350 |
+| 22 | Ordinary inner follow-up delay .016 (crossing stagger retained) | Every-third staggered outer pair delay .055 | Compact second delay .016 | Odd near fork angle 13° | Ordinary wide pair 18° | Reach delta +36 |
 | 23 | Every-fourth lead speed 1040 | Outer fork speed 440 | Every-third noncompact first ray payload 4 | Even far parent speed 920 | Actual release first close angle 5° | Hold bonus 1.28 |
 | 24 | Every-third non-piercing center lead payload 2 | Center payload 2 on every volley | All compact center payload 4 | Actual re-entry parent payload 2 | All narrow actual pair rays payload 2 | Grace .083 |
 | 25 | Interval .122 | Interval .205 | Ordinary interval .190 | Interval .115 | Scale authored pair intervals by .89 | Hold bonus 1.34 |
 | 26 | Re-entry paid pair speed 1080 | Dense +/-5 follow-up speed 540 | Actual re-entry lead payload 4 | Every-fourth far split 248 | Paired wide follow-up speed 960 | Ramp .317 |
-| 27 | Every-third center tail payload 2 | Odd center range 980 | All ordinary middle rays speed 960 | Sustained odd wide fork 20° | Every-fourth ordinary wide pair payload 2 | Reach delta +44 |
+| 27 | Every-third center tail payload 2 | Odd center speed 560 | All ordinary middle rays speed 960 | Sustained odd wide fork 20° | Every-fourth ordinary wide pair payload 2 | Reach delta +44 |
 | 28 | Ordinary center lead payload 2 (no stacking with prior boosts) | Existing unforked every-third outer flank pair payload 2 | Every-sixth noncompact third heavy ray payload 4 | All parents payload 2 (prior periodic payload not additive) | Every actual ray payload 2 (not additive) | Hold bonus 1.40 |
 | 29 | Every-sixth crossed inner follow-up payload 2 | Every-third outer flank pair delay .040 | Committed interval .235 | Parent speed 960 | Scale authored pair intervals by .84 | Grace .100 |
 | 30 | Interval .116 | Interval .195 | Ordinary interval .180 | Interval .105 | Every trained pair second shot payload 3 (not additive) | Hold bonus 1.48 |

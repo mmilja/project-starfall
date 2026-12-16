@@ -1,0 +1,5 @@
+# T03 — extended Pulse Cannon rows 16–30
+
+All fifteen explicit rows use the exact T15 authored lead/tail as their base, including actual uninterrupted trained-tail conditions. The extension modifies existing shot timing, speed and bounded integer payload, not projectile count or pierce eligibility; actual cadence changes at 20/25/30. Two initial paper options were improved: T21 outer pair speed 900 rather than an offscreen-only range increase, T22 inner follow-up delay .016 rather than .025 (distinguishable at 60 Hz). The design table was updated. Rank 16–30 dispatch remains behind an explicit unbanked test capability until all six weapons and actual mode integration are ready; actual live caps stay unchanged. Unsupported rank 31 and unarmed extension fail closed.
+
+Native Godot 4.7.2: 15 distinct actual 60 Hz stream signatures, bounded actual peak 48 live projectiles in the controlled large field, maximum payload 2, real authored controlled target contact, actual rank-loss pending cancellation and live snapshot retention. Existing X02 five Expert rungs and twelve real control flights pass unchanged; source import clean. Evolution remains design-only.

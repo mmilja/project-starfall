@@ -5,6 +5,7 @@ signal fired
 const ProjectileStream = preload("res://shared/projectile_stream.gd")
 const DeepProfiles = preload("res://shared/deep_weapon_profiles.gd")
 const ExpertPulse := preload("res://shared/expert_pulse_profile.gd")
+const ExtendedPulse := preload("res://shared/extended_pulse_profile.gd")
 const ExpertSpreader := preload("res://shared/expert_spreader_profile.gd")
 const ExpertWarden := preload("res://shared/expert_warden_profile.gd")
 const ExpertFlare := preload("res://shared/expert_flare_profile.gd")
@@ -43,6 +44,7 @@ var crossline_profile_enabled := false
 var own_pattern_width := Callable()
 var own_motion_heading := Callable()
 var expert_pulse_enabled := false
+var extended_rank_profiles := false
 var expert_spreader_enabled := false
 var expert_warden_enabled := false
 var expert_flare_enabled := false
@@ -152,12 +154,21 @@ func fire_held() -> bool:
 
 
 func feature_label(tier:int)->String:
-	if expert_pulse_enabled and module_id==ExpertPulse.MODULE and ExpertPulse.supported(tier):return ExpertPulse.LABELS[tier]
+	if _extended_pulse(tier):return ExtendedPulse.LABELS[tier]
+	if _expert_pulse(tier):return ExpertPulse.LABELS[tier]
 	if _expert_spreader(tier):return ExpertSpreader.LABELS[tier]
 	if _expert_warden(tier):return ExpertWarden.LABELS[tier]
 	if _expert_flare(tier):return ExpertFlare.LABELS[tier]
 	if _expert_crossline(tier):return ExpertCrossline.LABELS[tier]
 	return DeepProfiles.feature_label(module_id,tier)
+
+
+func _extended_pulse(tier:int)->bool:
+	return extended_rank_profiles and expert_pulse_enabled and module_id==ExpertPulse.MODULE and ExtendedPulse.supported(tier)
+
+
+func _expert_pulse(tier:int)->bool:
+	return expert_pulse_enabled and module_id==ExpertPulse.MODULE and (ExpertPulse.supported(tier) or _extended_pulse(tier))
 
 
 func _expert_spreader(tier:int)->bool:
@@ -204,7 +215,7 @@ func advance(delta: float, muzzle: Transform2D, bounds: Rect2, hit_test := Calla
 			_profile_tier = tier
 		if tier <= 3:
 			_update_fire_input(delta, muzzle, tier)
-		elif tier<=DeepProfiles.MAX_TIER or (expert_pulse_enabled and module_id==ExpertPulse.MODULE and ExpertPulse.supported(tier)) or _expert_spreader(tier) or _expert_warden(tier) or _expert_flare(tier) or _expert_crossline(tier):
+		elif tier<=DeepProfiles.MAX_TIER or _expert_pulse(tier) or _expert_spreader(tier) or _expert_warden(tier) or _expert_flare(tier) or _expert_crossline(tier):
 			_update_profile_fire(delta,muzzle,tier)
 		else:
 			# Unsupported upper ranks fail closed, never silently emit a
@@ -218,7 +229,7 @@ func advance(delta: float, muzzle: Transform2D, bounds: Rect2, hit_test := Calla
 
 
 func _update_profile_fire(delta: float, muzzle: Transform2D, tier: int) -> void:
-	var expert := expert_pulse_enabled and module_id == ExpertPulse.MODULE and ExpertPulse.supported(tier)
+	var expert := _expert_pulse(tier)
 	var expert_spreader := _expert_spreader(tier)
 	var expert_warden := _expert_warden(tier)
 	var expert_flare := _expert_flare(tier)
@@ -263,7 +274,8 @@ func _update_profile_fire(delta: float, muzzle: Transform2D, tier: int) -> void:
 		var volley:Array[Dictionary]
 		var committed_warden:=false
 		var crossline_interval:=ExpertCrossline.INTERVAL
-		if expert:volley=ExpertPulse.volley(tier,_profile_index,_profile_reentry_armed,_expert_streak)
+		if _extended_pulse(tier):volley=ExtendedPulse.volley(tier,_profile_index,_profile_reentry_armed,_expert_streak)
+		elif expert:volley=ExpertPulse.volley(tier,_profile_index,_profile_reentry_armed,_expert_streak)
 		elif expert_spreader:
 			# Only a genuine released-and-resumed stream can reserve one
 			# next wide volley; an intervening dense volley does not lose it.
@@ -290,7 +302,7 @@ func _update_profile_fire(delta: float, muzzle: Transform2D, tier: int) -> void:
 			_crossline_followup=row.followup
 			if row.consumed:_crossline_streak=0
 		else:volley=DeepProfiles.volley(module_id,tier,_profile_index,_profile_reentry_armed,next_side)
-		if expert and ExpertPulse.trained_tail(tier,_profile_index,_expert_streak):_expert_streak=0
+		if expert and ExpertPulse.trained_tail(mini(tier,15),_profile_index,_expert_streak):_expert_streak=0
 		for event in volley:
 			if event.delay <= 0.0:
 				_emit_profile_shot(event,muzzle,tier)
@@ -298,7 +310,7 @@ func _update_profile_fire(delta: float, muzzle: Transform2D, tier: int) -> void:
 			else:
 				_profile_pending.append(event)
 		_profile_reentry_armed = false
-		_cooldown += ExpertPulse.INTERVAL if expert else (ExpertSpreader.INTERVAL if expert_spreader else ((ExpertWarden.COMMITTED_INTERVAL if committed_warden else ExpertWarden.INTERVAL) if expert_warden else (ExpertFlare.INTERVAL if expert_flare else (crossline_interval if expert_crossline else DeepProfiles.interval(module_id,tier)))))
+		_cooldown += ExtendedPulse.interval(tier) if _extended_pulse(tier) else (ExpertPulse.INTERVAL if expert else (ExpertSpreader.INTERVAL if expert_spreader else ((ExpertWarden.COMMITTED_INTERVAL if committed_warden else ExpertWarden.INTERVAL) if expert_warden else (ExpertFlare.INTERVAL if expert_flare else (crossline_interval if expert_crossline else DeepProfiles.interval(module_id,tier))))))
 	if emitted:
 		fired.emit()
 	_cooldown -= delta
