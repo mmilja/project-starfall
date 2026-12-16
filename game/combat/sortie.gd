@@ -50,6 +50,7 @@ const ThreatSource := preload("res://combat/threat_source.gd")
 
 class HostileBolt:
 	var curve: GravityCurve
+	var demonstration_split_remaining:=-1.0
 	var threat_source: ThreatSource
 	var age := 0.0
 	var position: Vector2
@@ -2210,6 +2211,7 @@ func _launch_linked(_id: StringName, at: Vector2, time: float) -> void:
 ## Receipt candidate emitted only after actual hostile bolts enter the
 ## live contact stream; no warning, timer, or enemy-death credit.
 signal equipment_demonstration_committed(module:StringName,source:ThreatSource,index:int,bolts:Array)
+signal equipment_demonstration_split_completed(source:ThreatSource,parent_serial:int,children:Array)
 
 func _launch_demonstration(at:Vector2,module:StringName,index:int)->void:
 	var source:=_threats.emitting_source
@@ -2218,12 +2220,13 @@ func _launch_demonstration(at:Vector2,module:StringName,index:int)->void:
 	var actual:Array[HostileBolt]=[]
 	for ray in EquipmentDemo.shots(module,index):
 		var origin:Vector2=at+ray.offset
-		var bolt:=HostileBolt.new(origin,ray.velocity,BOLT_RADIUS,true)
+		var bolt:=HostileBolt.new(origin,ray.velocity,float(ray.get("radius",BOLT_RADIUS)),bool(ray.get("shieldable",true)))
+		bolt.demonstration_split_remaining=float(ray.get("split",-1.0))
 		bolt.linked_at=source.committed_at
 		bolt.threat_source=source.at_muzzle(origin)
 		_append_bolt(bolt)
 		actual.append(bolt)
-	if not actual.is_empty():
+	if not actual.is_empty() and module!=EquipmentDemo.FLARE:
 		_waves.observe_equipment_demo(module,source,index,actual,_bolts)
 		equipment_demonstration_committed.emit(module,source,index,actual)
 
@@ -2251,6 +2254,11 @@ func _advance_bolts(delta: float, bounds: Rect2, ship_position: Vector2, sector_
 		if travel == 0.0 or (bolt.curve != null and bolt.linked_at >= 0.0 and travel <= RunState.TIME_EPSILON):
 			continue
 		var start_fraction := 1.0 - travel / delta if bolt.linked_at >= 0.0 else 0.0
+		var split_now:=false
+		if bolt.demonstration_split_remaining>=0.0:
+			var remaining_time:=bolt.demonstration_split_remaining/bolt.velocity.length()
+			if remaining_time<=travel+RunState.TIME_EPSILON:
+				travel=minf(travel,remaining_time);split_now=true
 		var next_position := bolt.position + bolt.velocity * travel
 		if bolt.curve != null:
 			travel = minf(travel, GravityCurve.DURATION - bolt.age)
@@ -2271,7 +2279,18 @@ func _advance_bolts(delta: float, bounds: Rect2, ship_position: Vector2, sector_
 				break
 		elif not bounds.has_point(next_position) or (bolt.curve != null and bolt.age + travel + RunState.TIME_EPSILON >= GravityCurve.DURATION):
 			_bolts.remove_at(index)
+		elif split_now:
+			_bolts.remove_at(index)
+			var children:Array[HostileBolt]=[]
+			var parent_source:=bolt.threat_source
+			for velocity in EquipmentDemo.split_velocities(bolt.velocity):
+				var child:=HostileBolt.new(next_position,velocity,bolt.radius,bolt.shieldable)
+				child.linked_at=run.elapsed_time
+				child.threat_source=ThreatSource.new(ThreatSource.Kind.PROJECTILE_SPLIT,parent_source.authored_id,parent_source.instance_serial,next_position,run.elapsed_time)
+				_append_bolt(child);children.append(child)
+			equipment_demonstration_split_completed.emit(parent_source,bolt.serial,children)
 		else:
+			if bolt.demonstration_split_remaining>=0.0:bolt.demonstration_split_remaining-=bolt.velocity.length()*travel
 			bolt.position = next_position
 			bolt.age += travel
 

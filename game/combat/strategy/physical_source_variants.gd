@@ -164,7 +164,7 @@ static func equipment_demo(source:CombatEncounter,wave_id:StringName,owner_id:St
 	var w:WaveDefinition=packet.wave
 	var enc:CombatEncounter=packet.encounter
 	var base:=_actor(w,owner_id)
-	if base==null or original.enemies[base.enemy_id].behavior!=Enemy.Behavior.ROOK or not base.reward_id.is_empty() or base.attack_at_seconds<1.5:return _bad("No actual finite Rook source")
+	if base==null or not Demo.supports_role(module,original.enemies[base.enemy_id].behavior) or not base.reward_id.is_empty() or base.attack_at_seconds<1.5:return _bad("No actual finite compatible source")
 	var path:FlightRoute=original.routes[base.route_id]
 	if not path.exits_on_completion:return _bad("No finite source")
 	var point:=path.position_at(base.attack_at_seconds)
@@ -173,7 +173,7 @@ static func equipment_demo(source:CombatEncounter,wave_id:StringName,owner_id:St
 	# Exact fixed bay through both commitments, using uniform route
 	# segments and a finite exit. Adjust the whole schedule explicitly;
 	# all extra occupancy, rays and tail are then repriced.
-	var segment:=base.attack_at_seconds-Demo.WARNING-.05
+	var segment:=base.attack_at_seconds-Demo.warning(module)-.05
 	var holds:=ceili((final+.5)/segment)
 	var points:=PackedVector2Array([path.points[0]])
 	for i in range(holds):points.append(point)

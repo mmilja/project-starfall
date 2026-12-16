@@ -172,11 +172,12 @@ func _validate_wave(wave: Wave) -> void:
 			if not spawn.demonstration_module.is_empty():
 				var path:=routes.get(spawn.route_id) as Route
 				var finish:=Demo.final_commit(spawn.demonstration_module,spawn.attack_at_seconds)
-				demo_shield=Demo.count(spawn.demonstration_module)>0 and enemy.behavior==Enemy.Behavior.ROOK and path!=null and path.exits_on_completion and spawn.reward_id.is_empty() and not spawn.jammed_intent and spawn.jammer_source_id.is_empty() and not marked.has(spawn.id) and spawn.attack_at_seconds>=Demo.WARNING and is_equal_approx(spawn.field_shield_seconds,finish+.1) and finish+.35<path.travel_seconds
+				demo_shield=Demo.supports_role(spawn.demonstration_module,enemy.behavior) and path!=null and path.exits_on_completion and spawn.reward_id.is_empty() and not spawn.jammed_intent and spawn.jammer_source_id.is_empty() and not marked.has(spawn.id) and spawn.attack_at_seconds>=Demo.warning(spawn.demonstration_module) and is_equal_approx(spawn.field_shield_seconds,finish+.1) and finish+.35<path.travel_seconds
+				if demo_shield and spawn.demonstration_module==Demo.WARDEN and spawn.core_open_seconds<.5:demo_shield=false
 				if demo_shield:
-					var held:=path.position_at(spawn.attack_at_seconds-Demo.WARNING)
+					var held:=path.position_at(spawn.attack_at_seconds-Demo.warning(spawn.demonstration_module))
 					demo_shield=_field.has_point(held+Vector2(0,enemy.radius))
-					for tick in range(floori((spawn.attack_at_seconds-Demo.WARNING)*60),ceili(finish*60)+1):
+					for tick in range(floori((spawn.attack_at_seconds-Demo.warning(spawn.demonstration_module))*60),ceili(finish*60)+1):
 						if path.position_at(tick/60.0).distance_to(held)>.01:demo_shield=false;break
 				if not demo_shield:errors.append("Invalid finite equipment demonstration source %s." % spawn.id)
 			if not is_finite(spawn.field_shield_seconds) or spawn.field_shield_seconds<0 or (spawn.field_shield_seconds>0 and not curve_shield and not convoy_shield and not demo_shield):
