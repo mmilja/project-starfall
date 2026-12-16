@@ -17,7 +17,22 @@ static func rules(route:String,mode:StringName)->Dictionary:
 		var volatile:={"dead_colony":&"r19_furnace_flank","crimson_nebula":&"r20_5_4","the_hive":&"r21_4_3","event_horizon":&"r22_5_5","final_armada":&"r23_3_3"}
 		if volatile.has(route):chosen[volatile[route]]={"kind":&"bullet_volatile_late" if route=="dead_colony" else &"volatile_target","early":false}
 		return chosen
-	if mode in [Seed.EXPERT,Seed.EXPERT_BULLET_CAMPAIGN]:
+	if mode==Seed.EXPERT_BULLET_CAMPAIGN:
+		var chosen:=rules(route,Seed.BULLET_CAMPAIGN)
+		var expert:=rules(route,Seed.EXPERT)
+		for id in expert:
+			if expert[id].kind in [&"expert_defense",&"expert_rook"]:chosen[id]=expert[id]
+		# Independent dense mode: preserve visible original groups when the
+		# later protected arrival would overlap an already paid projectile.
+		for id in chosen.keys():
+			if chosen[id].kind==&"hive_delivery":chosen[id]={"kind":&"hive_support","early":false}
+			elif chosen[id].kind==&"volatile_target":chosen[id]={"kind":&"bullet_volatile_tail","early":false}
+		if route=="orbital_defense":chosen.erase(&"r18_patrol_relief")
+		if route=="dead_colony":chosen.erase(&"r19_approach_patrol")
+		if route=="the_hive":chosen[&"r21_3_3"]={"kind":&"bullet_volatile_tail","early":false}
+		if route=="final_armada":chosen[&"r23_3_7"]={"kind":&"volatile_target","early":false}
+		return chosen
+	if mode==Seed.EXPERT:
 		var chosen:=rules(route,Seed.NORMAL)
 		var defense:={"orbital_defense":&"r18_last_sweep","dead_colony":&"r19_loading_rail","crimson_nebula":&"r20_2_4","the_hive":&"r21_4_3","event_horizon":&"r22_2_3","final_armada":&"r23_2_3"}
 		var lateral:={"orbital_defense":&"r18_entry_patrol","dead_colony":&"r19_salvage_rail","crimson_nebula":&"r20_2_2","the_hive":&"r21_4_3","event_horizon":&"r22_1_5","final_armada":&"r23_3_3"}

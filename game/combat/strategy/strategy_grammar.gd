@@ -15,7 +15,7 @@ const Command:=preload("res://combat/strategy/commander_orders.gd")
 const Volatile:=preload("res://combat/strategy/volatile_death.gd")
 const Returns:=preload("res://combat/strategy/return_reserve.gd")
 const VERSION:=1
-const KINDS:=[&"evasive",&"commander_sync",&"commander_alternate",&"volatile_target",&"support_control",&"hive_delivery",&"lens_control",&"fleet_control",&"expert_defense",&"expert_rook",&"bullet_cadence",&"bullet_cadence3",&"bullet_volatile_late"]
+const KINDS:=[&"evasive",&"commander_sync",&"commander_alternate",&"volatile_target",&"support_control",&"hive_delivery",&"lens_control",&"fleet_control",&"expert_defense",&"expert_rook",&"bullet_cadence",&"bullet_cadence3",&"bullet_volatile_late",&"bullet_volatile_tail",&"hive_support"]
 const HIVE:=preload("res://combat/encounters/hive.tres")
 
 static func _bad(reason:String)->Dictionary:return {"ok":false,"reason":reason}
@@ -191,6 +191,12 @@ static func _prepare(enc:CombatEncounter,wave_id:StringName,kind:StringName,righ
 			moved.points[2].x+=(-35.0 if right else 35.0)
 			copy.routes[copy.routes.find(route)]=moved
 			support.assign([adjusted.id,courier.id])
+		&"hive_support":
+			if w.groups.size()!=1:return _bad("Actual dense group required")
+			var group:WaveDefinition.Group=w.groups[0]
+			for id in [group.coordinator]+group.escorts:
+				if _source_actor(w,id)==null:return _bad("Missing dense group actor")
+				support.append(id)
 		&"hive_delivery":
 			if w.groups.size()!=1:return _bad("Physical delivery needs one existing formation")
 			var group:=w.groups[0].duplicate(false) as WaveDefinition.Group
@@ -212,7 +218,7 @@ static func _prepare(enc:CombatEncounter,wave_id:StringName,kind:StringName,righ
 				support.append(delivered.id)
 			group.first_cue=2.45
 			support.append(protected.id)
-		&"volatile_target",&"bullet_volatile_late":
+		&"volatile_target",&"bullet_volatile_late",&"bullet_volatile_tail":
 			var def:=_role_asset(copy,&"escort")
 			if def==null:return _bad("Physical cell chassis mismatch")
 			var route:=FlightRoute.new();route.id=StringName(String(w.id)+"_cell_path")
@@ -224,6 +230,7 @@ static func _prepare(enc:CombatEncounter,wave_id:StringName,kind:StringName,righ
 			copy.routes.append(route)
 			cell.enemy_id=def.id;cell.route_id=route.id
 			if kind==&"bullet_volatile_late":cell.at_seconds=5.0
+			if kind==&"bullet_volatile_tail":cell.at_seconds=6.8
 			w.spawns.append(cell)
 			spec.volatile=cell.id
 		_:return _bad("Unknown strategic family")

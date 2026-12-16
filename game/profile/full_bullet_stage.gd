@@ -103,8 +103,10 @@ func stage_install(scene:Node,manifest:Dictionary)->bool:
 	return false
 
 func strategy_rules()->Dictionary:
-	if not Scope.integrated_identity(_store) or not bool(_store.get_meta("starfall_rc3_strategy",false)) or _mode!="bullet_campaign" or _attempt.get("seed",{}).get("director")!=Seed.BULLET_CAMPAIGN:return {}
-	return preload("res://combat/strategy/campaign_strategy_recipe.gd").rules(stage_route(),Seed.BULLET_CAMPAIGN)
+	if not Scope.integrated_identity(_store) or not bool(_store.get_meta("starfall_rc3_strategy",false)) or (_mode=="expert_bullet_campaign" and rc2_recipe()!="r38_expert"):return {}
+	var domain:StringName=FullRecords.domain(_mode)
+	if _attempt.get("seed",{}).get("director")!=domain:return {}
+	return preload("res://combat/strategy/campaign_strategy_recipe.gd").rules(stage_route(),domain)
 
 func authorizes_strategy(candidate:Dictionary,scene:Node)->bool:
 	if strategy_rules().is_empty():return false
