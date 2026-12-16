@@ -628,9 +628,11 @@ const INTERCEPT_HALF_ANGLE := PI / 4
 const BEAM_RAMP_SECONDS := 0.6
 const ThreadbeamProfile := preload("res://shared/threadbeam_rank_profile.gd")
 const ExpertThreadbeam := preload("res://shared/expert_threadbeam_profile.gd")
+const ExtendedThreadbeam := preload("res://shared/extended_threadbeam_profile.gd")
 # Set only by the dedicated C09 comparison scene, after normal launch reset.
 var _threadbeam_profile_enabled := false
 var _expert_threadbeam_enabled := false
+var _extended_threadbeam_enabled := false
 var _beam_expert_gap := 0.0
 var _beam_expert_grip := 0.0
 var _beam_expert_continuous := 0.0
@@ -1586,12 +1588,13 @@ func _advance_beam(delta: float, muzzle: Transform2D, bounds: Rect2) -> void:
 	if not _beam_visible:
 		if _core_sfx!=null:_core_sfx.play(&"beam",run.elapsed_time)
 		else:_play_module_cue(preload("res://art/remix/beam.wav"))
-	var expert:=_expert_threadbeam_enabled and _threadbeam_profile_enabled and _cannon.module_id==ExpertThreadbeam.MODULE and ExpertThreadbeam.supported(run.primary_tier)
+	var extended:=_extended_threadbeam_enabled and _expert_threadbeam_enabled and _threadbeam_profile_enabled and _cannon.module_id==ExpertThreadbeam.MODULE and ExtendedThreadbeam.supported(run.primary_tier)
+	var expert:=_expert_threadbeam_enabled and _threadbeam_profile_enabled and _cannon.module_id==ExpertThreadbeam.MODULE and (ExpertThreadbeam.supported(run.primary_tier) or extended)
 	if run.primary_tier>ThreadbeamProfile.MAX_TIER and not expert:
 		_reset_beam()
 		return
 	var advanced_rank := run.primary_tier if expert else (clampi(run.primary_tier, 4, ThreadbeamProfile.MAX_TIER) if _threadbeam_profile_enabled and run.primary_tier > 3 else 0)
-	var profile := ExpertThreadbeam.rank(advanced_rank) if expert else ThreadbeamProfile.rank(advanced_rank)
+	var profile := ExtendedThreadbeam.rank(advanced_rank) if extended else (ExpertThreadbeam.rank(advanced_rank) if expert else ThreadbeamProfile.rank(advanced_rank))
 	var start := muzzle.origin
 	var forward := -muzzle.y.normalized()
 	var reach := bounds.size.length()
@@ -1668,7 +1671,7 @@ func _advance_beam(delta: float, muzzle: Transform2D, bounds: Rect2) -> void:
 			var before:=_beam_expert_continuous
 			_beam_expert_continuous=minf(1.05,_beam_expert_continuous+delta)
 			if terminal_target!=null and already_ramped and not _beam_expert_focus_blocked:
-				_beam_damage+=rate*ExpertThreadbeam.extra_seconds(advanced_rank,before,_beam_expert_continuous)
+				_beam_damage+=rate*ExpertThreadbeam.extra_seconds(mini(advanced_rank,15),before,_beam_expert_continuous)
 	var damage := floori(_beam_damage)
 	if damage > 0:
 		_beam_damage -= damage
@@ -2426,7 +2429,7 @@ func _show_loadout() -> void:
 	if _cannon.deep_profile_enabled:
 		_loadout_label.text += "\n" + _cannon.feature_label(run.primary_tier)
 	elif _threadbeam_profile_enabled and run.primary_tier > 3:
-		_loadout_label.text += "\n" + String((ExpertThreadbeam.rank(run.primary_tier) if _expert_threadbeam_enabled else ThreadbeamProfile.rank(run.primary_tier)).get("label", "Precision comparison"))
+		_loadout_label.text += "\n" + String((ExtendedThreadbeam.rank(run.primary_tier) if _extended_threadbeam_enabled and ExtendedThreadbeam.supported(run.primary_tier) else (ExpertThreadbeam.rank(run.primary_tier) if _expert_threadbeam_enabled else ThreadbeamProfile.rank(run.primary_tier))).get("label", "Precision comparison"))
 	_recovery_label.visible = not run.pending_unlocks.is_empty()
 	_recovery_label.text = "Pending recovery\n" + "\n".join(run.pending_unlocks.values())
 
