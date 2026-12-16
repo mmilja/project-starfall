@@ -21,7 +21,7 @@ const SOURCES := {
 		[&"picket_line", &"signal_rook", &"signal_dart", "Signal Dart"]],
 }
 
-static func bind(route: String, encounter: CombatEncounter, owned: Array, strategy_sweep:=false) -> Dictionary:
+static func bind(route: String, encounter: CombatEncounter, owned: Array, strategy_sweep:=false, strategy_dart:=false) -> Dictionary:
 	if not SOURCES.has(route) or encounter == null:
 		return {"ok": false}
 	var rows := {}
@@ -36,6 +36,14 @@ static func bind(route: String, encounter: CombatEncounter, owned: Array, strate
 		var carriers:=encounter.waves.filter(func(w):return String(w.id).begins_with("p04_relay_gantry") and w.spawns.any(func(a):return a.id==&"p04_gantry_right" and a.reward_id.is_empty()))
 		if carriers.size()!=1:return {"ok":false}
 		sources[0]=[carriers[0].id,&"p04_gantry_right",&"sweep_disc","Sweep Disc"]
+	if strategy_dart:
+		if route!="final_armada":return {"ok":false}
+		var intro:=encounter.waves.filter(func(w):return w.id==&"r23_1_2" and w.spawns.any(func(a):return a.id==&"r23_1_2_relief" and a.demonstration_module==&"signal_dart"))
+		var carriers:=encounter.waves.filter(func(w):return w.id==&"r23_2_3" and w.spawns.any(func(a):return a.id==&"r23_2_3_relief" and a.reward_id.is_empty()))
+		if intro.size()!=1 or carriers.size()!=1:return {"ok":false}
+		sources=sources.duplicate(true)
+		# The original picket drops before either signature; move its single entitlement to the next stratum.
+		sources[0]=[&"r23_2_3",&"r23_2_3_relief",&"signal_dart","Signal Dart"]
 	for source in sources:
 		var found := 0
 		for wave in encounter.waves:

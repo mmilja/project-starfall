@@ -89,6 +89,9 @@ static func demo_rules(route:String,mode:StringName)->Array:
 		{"wave":&"r21_1_3","owner":&"r21_1_3_relief","module":&"interceptor_pod","early":false},
 		{"wave":&"r21_4_3","owner":&"r21_4_3_relief","module":&"relay_pod","early":false},
 	]
+	if route=="final_armada":return [
+		{"wave":&"r23_1_2","owner":&"r23_1_2_relief","module":&"signal_dart","early":false},
+	]
 	if route!="orbital_defense":return []
 	return [
 		{"wave":&"r18_entry_patrol","owner":&"r18_entry_patrol_lead","module":&"plasma_spreader","early":true},
