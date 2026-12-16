@@ -35,6 +35,7 @@ static func return_rules(base:Dictionary,mode:StringName)->Array:
 	match base.get("route",""):
 		"orbital_defense":pair=[&"r18_crossfire",&"r18_escort_sweep"]
 		"dead_colony":pair=[&"r19_conveyor_rail",&"r19_conveyor_flank"]
+		"crimson_nebula":pair=[&"r20_3_2",&"r20_3_3"]
 		_:return []
 	# Both actual finite packets share the authored boundary, but their
 	# seeded order can reverse. Always reserve the later actual slot.
