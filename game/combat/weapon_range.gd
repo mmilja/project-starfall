@@ -322,7 +322,7 @@ func draw(canvas: Node2D, visual: Dictionary = {}) -> void:
 				if _director._time-enemy.field_shield_hit_at<.18:
 					canvas.draw_arc(enemy.position,edge+3.0,0,TAU,32,Color.WHITE if visual.get("High contrast",false) else Color("def8ff"),2,true)
 				# Explicit protected convoy communicates protection physically.
-				if not enemy.spawn.convoy_deployment and enemy.spawn.demonstration_module.is_empty():
+				if not enemy.spawn.convoy_deployment and enemy.spawn.demonstration_module.is_empty() and enemy.spawn.expert_defense_cycles==0:
 					canvas.draw_string(ThemeDB.fallback_font,enemy.position+Vector2(-55,-edge-6),"SHIELD %.1fs"%maxf(0.0,enemy.started_at+enemy.spawn.field_shield_seconds-_director._time),HORIZONTAL_ALIGNMENT_CENTER,110,14,ink)
 			if enemy.withdrawing():
 				var direction := enemy.withdraw_from.direction_to(enemy.withdraw_to)

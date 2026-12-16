@@ -203,3 +203,27 @@ static func equipment_demo(source:CombatEncounter,wave_id:StringName,owner_id:St
 		var candidate:=_finish(source,enc,w,available,{"kind":&"equipment_demo","owner":owner_id,"module":module,"commitments":Demo.count(module)},{"safe_x":safe,"paid_passive":paid})
 		if candidate.ok:return candidate
 	return _bad("No paid legal actual demonstration")
+
+
+# Candidate-only Expert defensive window. Select one already finite actual
+# armored actor; all projectile clocks, protection, and price share source.
+static func expert_defense(source:CombatEncounter,wave_id:StringName,owner_id:StringName,cycles:int,available:int)->Dictionary:
+	if source==null or cycles not in [2,3]:return _bad("Invalid finite Expert cycle count")
+	var original:=Catalog.new(source)
+	if not original.errors.is_empty():return _bad("Invalid base source")
+	var packet:=_packet(source,wave_id)
+	if packet.is_empty():return _bad("Unknown packet")
+	var w:WaveDefinition=packet.wave
+	var enc:CombatEncounter=packet.encounter
+	var base:=_actor(w,owner_id)
+	if base==null or original.enemies[base.enemy_id].behavior!=Enemy.Behavior.BASTION or base.expert_defense_cycles!=0 or not base.reward_id.is_empty() or not base.demonstration_module.is_empty() or base.field_shield_seconds!=0:return _bad("No eligible armored actor")
+	var clear:WaveClear=original.clears[w.clear_id]
+	if base.id in clear.required_carriers or w.ambushes.any(func(a):return a.spawn_id==base.id) or w.groups.any(func(g):return g.coordinator==base.id or base.id in g.escorts):return _bad("Conflicting armored source")
+	var path:FlightRoute=original.routes[base.route_id]
+	if not path.exits_on_completion:return _bad("Finite route required")
+	var actor:=_clone_actor(w,base)
+	actor.expert_defense_cycles=cycles
+	# Keep authored cadence and position, but shorten the stock attack opening
+	# to the bounded tactical candidate. No HP, damage or path buff.
+	actor.core_open_seconds=minf(base.core_open_seconds,1.2)
+	return _finish(source,enc,w,available,{"kind":&"expert_defense","owner":owner_id,"cycles":cycles,"opening":actor.core_open_seconds},{"volatile_roles":[owner_id]})

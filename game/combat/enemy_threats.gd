@@ -100,10 +100,14 @@ func advance(enemies: Array[WaveDirector.LiveEnemy], time: float, ship_from: Vec
 						dive_contact.emit()
 						dive_contact_source.emit(enemy.serial, _dive_fraction(start, end, radius, contact_start))
 			Enemy.Behavior.BASTION:
+				if enemy.spawn.expert_defense_cycles>0 and enemy.expert_defense_commits>=enemy.spawn.expert_defense_cycles:continue
 				if time + RunState.TIME_EPSILON >= enemy.next_attack_at:
 					enemy.next_attack_at += enemy.spawn.attack_interval_seconds
 					if enemy.position.y >= 0.0:
 						enemy.core_open_until = time + enemy.spawn.core_open_seconds
+						if enemy.spawn.expert_defense_cycles>0:
+							enemy.expert_defense_commits+=1
+							if enemy.expert_defense_commits>=enemy.spawn.expert_defense_cycles:enemy.next_attack_at=INF
 						_fire_from(enemy, enemy.position + Vector2(0, enemy.radius), time, heavy_fired)
 
 
