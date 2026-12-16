@@ -25,6 +25,10 @@ const Targets:={
 	Demo.SWEEP:[&"p00_approach",&"p00_second_rook",&""],
 	Demo.ANCHOR:[&"p04_relay_gantry",&"p04_gantry_tail",&""],
 }
+const TerminalTargets:={Demo.WARDEN:&"iron_warden",Demo.RACK:&"iron_warden",Demo.FLARE:&"veil_frigate",Demo.RELAY:&"brood_regent"}
+var terminal_scene_path:=""
+var _flare_parent
+var _pod:Dictionary={}
 var valid:=false
 var module:StringName
 var intro_wave:=-1
@@ -47,11 +51,11 @@ static func _actor(enc:CombatEncounter,wave_id:StringName,actor_id:StringName)->
 	return {}
 
 func _init(base:CombatEncounter,actual:CombatEncounter,wave_id:StringName,owner:StringName,weapon:StringName,available:int,moved:Dictionary,reference:Dictionary={})->void:
-	if base==null or actual==null or not Targets.has(weapon):return
+	if base==null or actual==null or not Targets.has(weapon) and not TerminalTargets.has(weapon):return
 	var expected:=Variants.equipment_demo(base,wave_id,owner,weapon,available)
 	if not expected.ok or Pacing.signature(actual)!=expected.signature:return
-	var target:Array=Targets[weapon]
-	var stock_source:CombatEncounter=Crimson if weapon==Demo.THREADBEAM else (Armada if weapon==Demo.DART else (Hive if weapon==Demo.INTERCEPT else Opening))
+	var target:Array=Targets.get(weapon,[])
+	var stock_source:CombatEncounter=Crimson if weapon in [Demo.THREADBEAM,Demo.FLARE] else (Armada if weapon==Demo.DART else (Hive if weapon in [Demo.INTERCEPT,Demo.RELAY] else Opening))
 	var route_id:="the_hive" if weapon==Demo.INTERCEPT else String(stock_source.id)
 	if weapon in [Demo.ANCHOR,Demo.SWEEP,Demo.RAIL]:
 		if reference.get("route")!="dead_colony" or reference.get("recipe")!=Dynamic.NormalRecipes["dead_colony"] or not Dynamic.verify(reference):return
@@ -61,6 +65,22 @@ func _init(base:CombatEncounter,actual:CombatEncounter,wave_id:StringName,owner:
 			if matches.size()!=1:return
 			target=[matches[0].id,target[1],target[2]]
 	if base.id!=stock_source.id:return
+	if TerminalTargets.has(weapon):
+		var later_id:StringName=TerminalTargets[weapon]
+		var first_terminal:=_actor(actual,wave_id,owner)
+		if first_terminal.is_empty():return
+		var stock_scene:PackedScene
+		for w in stock_source.waves:
+			if w.id==later_id:stock_scene=w.terminal_encounter
+		for i in actual.waves.size():
+			var w:=actual.waves[i]
+			if w.id!=later_id or w.terminal_encounter==null or stock_scene==null or w.terminal_encounter.resource_path!=stock_scene.resource_path or i<=first_terminal.index:continue
+			var terminal:=w.terminal_encounter.instantiate()
+			var ids:Dictionary=terminal.salvage_ids()
+			terminal.free()
+			if weapon not in ids.values():return
+			module=weapon;intro_wave=first_terminal.index;intro_actor=owner;carrier_wave=i;terminal_scene_path=stock_scene.resource_path;valid=true
+		return
 	var first:=_actor(actual,wave_id,owner)
 	var later:=_actor(actual,target[0],target[1])
 	var original:=_actor(stock_source,target[0],target[1])
@@ -81,7 +101,7 @@ func _init(base:CombatEncounter,actual:CombatEncounter,wave_id:StringName,owner:
 	module=weapon;intro_wave=first.index;intro_actor=owner;carrier_wave=later.index;carrier_actor=target[1];valid=true
 
 func reset()->void:
-	_source_serial=-1;_next=0;_used=false;_seen_bolts.clear();events.clear();_beam=null;_secondary=null
+	_source_serial=-1;_next=0;_used=false;_seen_bolts.clear();events.clear();_beam=null;_secondary=null;_flare_parent=null;_pod.clear()
 
 func ready()->bool:return valid and _next==Demo.count(module) and not _used
 
@@ -162,11 +182,58 @@ func observe_rail(director,bolt,target,before:int,live:Array)->bool:
 	events.append({"kind":&"committed","module":module,"wave":intro_wave,"actor":intro_actor,"serial":_source_serial,"index":0,"bolt":bolt.serial,"panel":target.serial})
 	return true
 
+func _actual_origin(director,source:Threat)->bool:
+	if not valid or _used or _next!=0 or director.wave_index!=intro_wave or source==null or source.kind!=Threat.Kind.ENEMY_MUZZLE or source.authored_id!=intro_actor or absf(source.committed_at-director._time)>.0001:return false
+	var actors=director.live_enemies.filter(func(e):return e.serial==source.instance_serial and e.spawn.id==intro_actor)
+	return actors.size()==1 and actors[0].spawn.demonstration_module==module and actors[0].demonstration_index==0 and actors[0].visibility>=1.0 and source.launch_anchor.is_equal_approx(actors[0].position+Vector2(0,actors[0].radius))
+
+func observe_flare_launch(director,bolt,live:Array)->bool:
+	if module!=Demo.FLARE or _flare_parent!=null or bolt==null or bolt not in live or not _actual_origin(director,bolt.threat_source) or not is_equal_approx(bolt.demonstration_split_remaining,Demo.SPLIT_DISTANCE):return false
+	_flare_parent=bolt;_source_serial=bolt.threat_source.instance_serial
+	return true
+
+func observe_flare_split(director,parent,children:Array,live:Array)->bool:
+	if module!=Demo.FLARE or _flare_parent==null or _flare_parent!=parent or _next!=0 or _used or director.wave_index!=intro_wave or children.size()!=2 or parent in live:return false
+	var center:Vector2=parent.threat_source.launch_anchor+parent.velocity.normalized()*Demo.SPLIT_DISTANCE
+	var velocities:=Demo.split_velocities(parent.velocity)
+	for i in children.size():
+		var b=children[i]
+		if b not in live or b.threat_source.kind!=Threat.Kind.PROJECTILE_SPLIT or b.threat_source.instance_serial!=_source_serial or not b.threat_source.launch_anchor.is_equal_approx(center) or not b.velocity.is_equal_approx(velocities[i]):return false
+	_next=1
+	events.append({"kind":&"committed","module":module,"wave":intro_wave,"actor":intro_actor,"serial":_source_serial,"index":0,"parent":parent.serial})
+	return true
+
+func observe_pod_start(director,pod:Dictionary,live:Array)->bool:
+	if module!=Demo.RELAY or not _pod.is_empty() or pod not in live or not _actual_origin(director,pod.source) or not pod.position.is_equal_approx(pod.source.launch_anchor+Vector2.DOWN*Demo.POD_ANCHOR):return false
+	_pod=pod.duplicate();_source_serial=pod.source.instance_serial
+	return true
+
+func observe_pod_fired(director,pod:Dictionary,bolts:Array,live:Array)->bool:
+	if module!=Demo.RELAY or _pod.is_empty() or _pod!=pod or _next!=0 or _used or director.wave_index!=intro_wave or bolts.size()!=3 or director._time<pod.due-.0001:return false
+	var velocities:=Demo.pod_rays()
+	for i in bolts.size():
+		var b=bolts[i]
+		if b not in live or b.threat_source.kind!=Threat.Kind.POD_MUZZLE or b.threat_source.instance_serial!=_source_serial or not b.threat_source.launch_anchor.is_equal_approx(pod.position) or not b.velocity.is_equal_approx(velocities[i]):return false
+	_next=1
+	events.append({"kind":&"committed","module":module,"wave":intro_wave,"actor":intro_actor,"serial":_source_serial,"index":0,"pod":pod.serial})
+	return true
+
+func terminal_eligible(weapon:StringName,wave:int,scene_path:String)->bool:
+	if weapon!=module:return true
+	return not terminal_scene_path.is_empty() and ready() and wave==carrier_wave and scene_path==terminal_scene_path
+
+func consume_terminal(weapon:StringName,wave:int,scene_path:String,part:int)->bool:
+	if weapon!=module:return true
+	if not terminal_eligible(weapon,wave,scene_path):return false
+	_used=true
+	events.append({"kind":&"terminal_recovered","module":module,"wave":wave,"part":part,"demonstration_serial":_source_serial})
+	return true
+
 # Only WaveDirector's accepted lethal source path calls consume.
 # Any other source is unaffected unless it attempts the gated module.
 func consume(weapon:StringName,wave:int,actor:StringName,serial:int)->bool:
 	if weapon!=module:return true
-	if not ready() or wave!=carrier_wave or actor!=carrier_actor or serial<0 or serial==_source_serial:return false
+	if not terminal_scene_path.is_empty() or not ready() or wave!=carrier_wave or actor!=carrier_actor or serial<0 or serial==_source_serial:return false
 	_used=true
 	events.append({"kind":&"recovered","module":module,"wave":wave,"actor":actor,"serial":serial,"demonstration_serial":_source_serial})
 	return true
