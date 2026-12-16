@@ -1,0 +1,7 @@
+# RC3 S12c — Crimson equipment demonstration and recovery
+
+The first-stratum pincer relief demonstrates the actual Threadbeam from one visible protected Rook, with its finite sustained beam witness, before the existing split-signal physical recovery carrier. The fourth-stratum Relay packet relief demonstrates the Flare split before the original Veil Frigate intact emitter salvage. Both demonstration variants are independently priced with actual source safety and finite signatures; the sixteen sample roots settle 828 quarter-points (from S12b 812). Neither carrier nor terminal is moved. Historical Lab fixtures keep the stock source contract; the actual current campaign admits only the independently verified Crimson source reference.
+
+Actual contiguous Normal campaign and standalone both show the signatures. The first banks the physical Threadbeam from its genuine kill position and explicitly confirms Flare from the intact surviving boss part; the second has no duplicate ownership or physical Threadbeam award. The terminal must be authorized and cannot be captured bare. Actual clear durations exceed 120 seconds, and all records remain cold-isolated. The earlier S12b regression compares both paid return branches at the new 828q total; no prior safety or source proof is removed. This is mechanical evidence, not subjective difficulty or visual acceptance. No owner-facing activation is implied.
+
+Expected marker: `S12c actual Crimson demo clears=2 collected=1 banked=1 failures=0`.
