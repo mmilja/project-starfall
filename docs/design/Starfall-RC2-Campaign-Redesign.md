@@ -67,3 +67,8 @@ Owner reports ~150 MB Git folder/repository and wants unused material removed. I
 ## Subsequent owner direction: complete Bullet campaigns
 
 The initial R30/R32 Final Armada Bullet Hell was a single-sector pressure experiment. The final private RC2 will instead contain the full six-sector Bullet Hell and Expert Bullet Hell campaigns with corresponding Normal/Expert length and stronger concurrent pressure, separated authentic progression and records. See [the full matched-duration design](Starfall-Bullet-Hell-Campaign-Design.md) and R33–R38 in the implementation plan. The historical single-sector mode remains technical evidence.
+
+
+## Final Core-only scope
+
+The active RC2 follows the [Core-only retirement](Starfall-RC2-Core-Only-Retirement.md) and [extended linear tier](Starfall-RC2-Extended-Weapon-Tiers.md) decisions. Ordinary F5/extracted executable enters the single Core experience, obsolete gameplay and tests are retired with historical records retained, and old equipment rewards move to the six real sectors. Final supported caps are 20/30 (expected upper reach 10/15), not historical diagnostic cap10/15. The [optional evolution proposal](Starfall-Optional-Weapon-Evolution-Proposal.md) is parked design only.

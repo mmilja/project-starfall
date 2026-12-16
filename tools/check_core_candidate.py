@@ -9,6 +9,7 @@ import tempfile
 import zipfile
 
 import package_private_rc as private
+from package_windows import PLAYTEST_README
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -38,6 +39,8 @@ def verify(archive: Path, commit: str, source_pack: bool = False) -> None:
         for name in ("Run-sheet.md", "Release-notes.txt", "Performance.md"):
             if (game / name).read_bytes() != (ROOT / "docs/prototype/RC2-Core" / name).read_bytes():
                 raise ValueError("Stale Core documentation " + name)
+        if (game / "Readme.txt").read_bytes() != PLAYTEST_README.encode("utf-8"):
+            raise ValueError("Stale or incorrect Core controls and tier readme")
         if (game / "Credits.txt").read_bytes() != (ROOT / "docs/prototype/O04/Credits.txt").read_bytes():
             raise ValueError("Asset provenance mismatch")
         print(f"Verified {archive.name} SHA-256 {digest}", flush=True)
@@ -72,6 +75,7 @@ def verify(archive: Path, commit: str, source_pack: bool = False) -> None:
             raise RuntimeError("Ordinary entry touched private isolation")
         print("R40c extracted Core entry, native display, migration and 24+24 nonbanking Lab proof passed" if not source_pack else
               "R40c extracted Core PCK migration and 24+24 nonbanking Lab proof passed", flush=True)
+        print("R44 exact RC2 package readme and source identity verified", flush=True)
 
 
 if __name__ == "__main__":

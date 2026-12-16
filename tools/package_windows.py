@@ -24,7 +24,10 @@ Classic playfield; fullscreen/windowed options change display framing only.
 Steer with mouse, A/D or arrow keys. Left click/Space fires primary; right
 click/X fires secondary. Shield pickups are passive (up to three). Unshielded
 damage lowers your weapon tier; a hit at tier one ends the sortie. Normal
-caps at ten, Expert at fifteen. Each sector has its own starting tier.
+and Normal Bullet Hell support tiers 1–20; Expert and Expert Bullet Hell
+support tiers 1–30. Expected upper ranks remain 10 and 15 respectively, not
+a mandatory goal. Each sector has its own starting tier. Evolution is only
+a future design proposal; ranks never reset through evolution in RC2.
 Press Esc to pause. Build.txt identifies the source and engine version.
 
 Core progress and settings are stored separately under
