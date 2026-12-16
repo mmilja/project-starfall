@@ -150,11 +150,11 @@ func damage_part(target: int, damage: int) -> void:
 		actual_part_damage.emit(target, hp[target] == 0)
 
 
-## Only the explicitly reconstructed private Lab source can filter an
-## intact terminal part by prior demonstration. Never changes physical
-## survivor facts or provides a public/profile banking path.
-func configure_demo_salvage_gate(director:RefCounted,store:Node)->bool:
-	if outcome!=Outcome.FIGHTING or _demo_salvage_director!=null or director==null or not director.terminal_demo_bound(store,scene_file_path):return false
+## Only the explicitly reconstructed private Lab or exact admitted
+## current live campaign source can filter intact terminal salvage.
+## Physical survivor facts remain separate from eligible offered parts.
+func configure_demo_salvage_gate(director:RefCounted,store:Node,authority:RefCounted=null,scene:Node=null)->bool:
+	if outcome!=Outcome.FIGHTING or _demo_salvage_director!=null or director==null or not director.terminal_demo_bound(store,scene_file_path,authority,scene,self):return false
 	_demo_salvage_director=director
 	return true
 

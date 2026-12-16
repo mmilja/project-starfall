@@ -30,15 +30,15 @@ func verify()->void:
 		var source:Dictionary=scene.private_strategy_manifest()
 		check(source.get("ok",false),"Actual paid demo strategy "+scene._wave_label.text)
 		if not source.get("ok",false):quit(1);return
-		check(Grammar.verify(source) and source.demo_specs.size()==2 and session.authorizes_demo(source.demo_base,source.demo_specs,scene) and scene._waves._equipment_demo_gates.size()==2,"Exact distinct actual demo gate composition")
-		if scene._waves._equipment_demo_gates.size()!=2:printerr(scene._wave_label.text);quit(1);return
+		check(Grammar.verify(source) and source.demo_specs.size()>=2 and session.authorizes_demo(source.demo_base,source.demo_specs,scene) and scene._waves._equipment_demo_gates.size()==source.demo_specs.size(),"Exact distinct actual demo gate composition")
+		if scene._waves._equipment_demo_gates.size()!=source.demo_specs.size():printerr(scene._wave_label.text);quit(1);return
 		if i==0:
 			check(not scene._waves.equipment_demo_bank_valid(source.demo_specs,{Demo.SPREADER:"forged"},[]),"No unwitnessed recovery may bank")
 			var first:String=scene.qualification_attempt().receipt
 			session._diagnostic_seed=Seed.derive("00000000000000000000000000000603",Seed.NORMAL)
 			scene.retry();await quiet(scene)
 			source=scene.private_strategy_manifest()
-			check(source.get("ok",false) and scene.qualification_attempt().receipt!=first and scene._waves._equipment_demo_gates.size()==2 and scene._waves.equipment_demo_events().is_empty(),"Actual Retry resets all demo bindings")
+			check(source.get("ok",false) and scene.qualification_attempt().receipt!=first and scene._waves._equipment_demo_gates.size()==source.demo_specs.size() and scene._waves.equipment_demo_events().is_empty(),"Actual Retry resets all demo bindings")
 		prefer_moved_recovery=true
 		var row:=await actual(scene,i==1)
 		check(row.clear and row.seconds>=120 and scene._victory_saved and row.source_q==source.total_q,"Actual full strategic Orbital bank")

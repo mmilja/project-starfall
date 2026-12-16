@@ -1415,6 +1415,10 @@ func _physics_process(delta: float) -> void:
 		_terminal.ship = _ship
 		_terminal.run = run
 		if is_private_lab():_terminal.configure_demo_salvage_gate(_waves,_core_record_probe_store)
+		elif _strategy_campaign_manifest.has("demo_specs"):
+			var terminal_demo_required:bool=_waves._equipment_demo_gates.values().any(func(g):return g.terminal_scene_path==_terminal.scene_file_path)
+			if terminal_demo_required and not _terminal.configure_demo_salvage_gate(_waves,_core_record_probe_store,_normal_campaign,self):
+				_wave_label.text="Campaign terminal demonstration unavailable";set_physics_process(false);_ship.set_physics_process(false);return
 		add_child(_terminal)
 		_terminal.set_physics_process(false)
 		_terminal.core_threat_sources = private_core_ui()

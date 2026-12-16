@@ -166,6 +166,7 @@ var _strategy_manifest:Dictionary={}
 var _return_reserve:RefCounted
 var _equipment_demo_gates:Dictionary={}
 var _equipment_demo_store:Node
+var _terminal_demo_wave:=-1
 var _equipment_lethal_actor:LiveEnemy
 signal volatile_armed(record:Dictionary)
 signal volatile_discharged(record:Dictionary)
@@ -374,7 +375,7 @@ func detach_private_rc2()->void:
 	if _rc2_base.is_empty():return
 	if _return_reserve!=null:_return_reserve.reset()
 	for gate in _equipment_demo_gates.values():gate.reset()
-	_equipment_demo_gates.clear();_equipment_demo_store=null
+	_equipment_demo_gates.clear();_equipment_demo_store=null;_terminal_demo_wave=-1
 	_equipment_lethal_actor=null;_return_reserve=null
 	if not _strategy_manifest.is_empty():
 		if _existing_class_plans!=null:_existing_class_plans.close()
@@ -713,25 +714,32 @@ func observe_equipment_pod_fired(pod:Dictionary,bolts:Array,live:Array)->bool:
 	var gate=_equipment_demo_gates.get(&"relay_pod")
 	return gate!=null and gate.observe_pod_fired(self,pod,bolts,live)
 
-func terminal_demo_bound(store:Node,scene_path:String)->bool:
-	if not preload("res://rc/private_scope.gd").lab_store(store) or store!=_equipment_demo_store or terminal_scene()==null or terminal_scene().resource_path!=scene_path:return false
-	return _equipment_demo_gates.values().any(func(g):return not g.terminal_scene_path.is_empty() and g.terminal_scene_path==scene_path)
+func terminal_demo_bound(store:Node,scene_path:String,authority:RefCounted=null,scene:Node=null,terminal:Node=null)->bool:
+	var scope:=preload("res://rc/private_scope.gd")
+	var admitted:bool=scope.lab_store(store) or (scope.integrated_identity(store) and authority!=null and is_instance_valid(scene) and is_instance_valid(terminal) and authority.has_method("authorizes_terminal_demo") and authority.authorizes_terminal_demo(scene,terminal))
+	if not admitted or store!=_equipment_demo_store or terminal_scene()==null or terminal_scene().resource_path!=scene_path:return false
+	var found:=_equipment_demo_gates.values().any(func(g):return not g.terminal_scene_path.is_empty() and g.terminal_scene_path==scene_path)
+	if found:_terminal_demo_wave=wave_index
+	return found
 
 func terminal_demo_eligible(module:StringName,scene_path:String)->bool:
 	var gate=_equipment_demo_gates.get(module)
-	return gate==null or gate.terminal_eligible(module,wave_index,scene_path)
+	return gate==null or (_terminal_demo_wave>=0 and wave_index in [_terminal_demo_wave,_terminal_demo_wave+1] and gate.terminal_eligible(module,_terminal_demo_wave,scene_path))
 
 func consume_terminal_demo(module:StringName,scene_path:String,part:int)->bool:
 	var gate=_equipment_demo_gates.get(module)
-	return gate==null or gate.consume_terminal(module,wave_index,scene_path,part)
+	return gate==null or (_terminal_demo_wave>=0 and wave_index in [_terminal_demo_wave,_terminal_demo_wave+1] and gate.consume_terminal(module,_terminal_demo_wave,scene_path,part))
 
-func equipment_demo_bank_valid(specs:Array,pending:Dictionary,trace:Array)->bool:
+func equipment_demo_bank_valid(specs:Array,pending:Dictionary,trace:Array,terminal:Node=null)->bool:
 	if specs.size()!=_equipment_demo_gates.size():return false
 	for spec in specs:
 		var gate=_equipment_demo_gates.get(spec.module)
 		if gate==null or not gate.valid:return false
 		if pending.has(spec.module):
-			if not gate._used or not trace.any(func(e):return e.id==spec.module and e.outcome=="collected"):return false
+			if not gate._used:return false
+			if gate.terminal_scene_path.is_empty():
+				if not trace.any(func(e):return e.id==spec.module and e.outcome=="collected"):return false
+			elif terminal==null or terminal.confirmed_id!=spec.module or not gate.events.any(func(e):return e.kind==&"terminal_recovered" and e.module==spec.module and e.part in terminal.survivors and terminal.final_hp[e.part]>0):return false
 	return true
 
 func equipment_demo_events()->Array[Dictionary]:
@@ -791,6 +799,7 @@ func class_plan_events() -> Array[Dictionary]:
 	return result
 
 func reset() -> void:
+	_terminal_demo_wave=-1
 	if not validation_errors.is_empty():
 		return
 	if _volatile_deaths!=null:_volatile_deaths.reset()
