@@ -1,0 +1,87 @@
+extends RefCounted
+
+## S09c2 candidate authority: one exact earlier signature and distinct
+## later existing recovery carrier. No persistent or campaign authority.
+const Demo:=preload("res://combat/strategy/equipment_demo_patterns.gd")
+const Variants:=preload("res://combat/strategy/physical_source_variants.gd")
+const Pacing:=preload("res://combat/pressure/hardening_pacing.gd")
+const Threat:=preload("res://combat/threat_source.gd")
+const Opening:=preload("res://combat/encounters/opening_waves.tres")
+const Moved:=preload("res://combat/core_sector_rewards.gd")
+const Targets:={
+	Demo.SPREADER:[&"rook_lanes",&"rook_carrier",&"rook_recovery"],
+	Demo.CROSSLINE:[&"bastion_lane",&"bastion",&""],
+}
+var valid:=false
+var module:StringName
+var intro_wave:=-1
+var intro_actor:StringName
+var carrier_wave:=-1
+var carrier_actor:StringName
+var _source_serial:=-1
+var _next:=0
+var _used:=false
+var _seen_bolts:={}
+var events:Array[Dictionary]=[]
+
+static func _actor(enc:CombatEncounter,wave_id:StringName,actor_id:StringName)->Dictionary:
+	for i in enc.waves.size():
+		if enc.waves[i].id!=wave_id:continue
+		for a in enc.waves[i].spawns:
+			if a.id==actor_id:return {"index":i,"actor":a}
+	return {}
+
+func _init(base:CombatEncounter,actual:CombatEncounter,wave_id:StringName,owner:StringName,weapon:StringName,available:int,moved:Dictionary)->void:
+	if base==null or actual==null or base.id!=&"orbital_defense" or not Targets.has(weapon):return
+	var expected:=Variants.equipment_demo(base,wave_id,owner,weapon,available)
+	if not expected.ok or Pacing.signature(actual)!=expected.signature:return
+	var target:Array=Targets[weapon]
+	var first:=_actor(actual,wave_id,owner)
+	var later:=_actor(actual,target[0],target[1])
+	var original:=_actor(Opening,target[0],target[1])
+	if first.is_empty() or later.is_empty() or original.is_empty() or first.index>=later.index or Pacing.signature(later.actor)!=Pacing.signature(original.actor):return
+	if target[2].is_empty():
+		var known:=Moved.bind("orbital_defense",actual,[])
+		if not known.ok or moved.get(target[0],{}).get(target[1],{})!=known.rows[target[0]][target[1]]:return
+	else:
+		var reward:EncounterReward
+		var stock:EncounterReward
+		for r in actual.rewards:
+			if r.id==target[2]:reward=r
+		for r in Opening.rewards:
+			if r.id==target[2]:stock=r
+		if reward==null or stock==null or reward.unlock_id!=weapon or Pacing.signature(reward)!=Pacing.signature(stock):return
+	module=weapon;intro_wave=first.index;intro_actor=owner;carrier_wave=later.index;carrier_actor=target[1];valid=true
+
+func reset()->void:
+	_source_serial=-1;_next=0;_used=false;_seen_bolts.clear();events.clear()
+
+func ready()->bool:return valid and _next==Demo.count(module) and not _used
+
+# Called only by the actual Sortie after adding genuine projectiles.
+# Match live enemy, current committed index and exact ray objects.
+func observe(director,weapon:StringName,source:Threat,index:int,bolts:Array,live_bolts:Array)->bool:
+	if not valid or _used or weapon!=module or director.wave_index!=intro_wave or source==null or source.kind!=Threat.Kind.ENEMY_MUZZLE or source.authored_id!=intro_actor or index!=_next or absf(source.committed_at-director._time)>.0001:return false
+	if _source_serial>=0 and source.instance_serial!=_source_serial:return false
+	var actor=director.live_enemies.filter(func(e):return e.serial==source.instance_serial and e.spawn.id==intro_actor)
+	if actor.size()!=1 or actor[0].spawn.demonstration_module!=module or actor[0].demonstration_index!=index or actor[0].visibility<1.0 or not source.launch_anchor.is_equal_approx(actor[0].position+Vector2(0,actor[0].radius)):return false
+	var rays:=Demo.shots(module,index)
+	if rays.is_empty() or bolts.size()!=rays.size():return false
+	var ids:={}
+	for i in bolts.size():
+		var bolt=bolts[i]
+		var ray:=rays[i]
+		if bolt==null or bolt not in live_bolts or bolt.serial<0 or ids.has(bolt.serial) or _seen_bolts.has(bolt.serial) or bolt.threat_source==null or bolt.threat_source.kind!=Threat.Kind.ENEMY_MUZZLE or bolt.threat_source.instance_serial!=source.instance_serial or bolt.threat_source.authored_id!=intro_actor or bolt.threat_source.committed_at!=source.committed_at or not bolt.position.is_equal_approx(source.launch_anchor+ray.offset) or not bolt.threat_source.launch_anchor.is_equal_approx(bolt.position) or not bolt.velocity.is_equal_approx(ray.velocity):return false
+		ids[bolt.serial]=true
+	_seen_bolts.merge(ids);_source_serial=source.instance_serial;_next+=1
+	events.append({"kind":&"committed","module":module,"wave":intro_wave,"actor":intro_actor,"serial":_source_serial,"index":index,"bolts":ids.keys()})
+	return true
+
+# Only WaveDirector's accepted lethal source path calls consume.
+# Any other source is unaffected unless it attempts the gated module.
+func consume(weapon:StringName,wave:int,actor:StringName,serial:int)->bool:
+	if weapon!=module:return true
+	if not ready() or wave!=carrier_wave or actor!=carrier_actor or serial<0 or serial==_source_serial:return false
+	_used=true
+	events.append({"kind":&"recovered","module":module,"wave":wave,"actor":actor,"serial":serial,"demonstration_serial":_source_serial})
+	return true

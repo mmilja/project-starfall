@@ -2223,7 +2223,9 @@ func _launch_demonstration(at:Vector2,module:StringName,index:int)->void:
 		bolt.threat_source=source.at_muzzle(origin)
 		_append_bolt(bolt)
 		actual.append(bolt)
-	if not actual.is_empty():equipment_demonstration_committed.emit(module,source,index,actual)
+	if not actual.is_empty():
+		_waves.observe_equipment_demo(module,source,index,actual,_bolts)
+		equipment_demonstration_committed.emit(module,source,index,actual)
 
 func _launch_lane(at: Vector2, half_spread := 9.0) -> void:
 	if run.is_alive():
