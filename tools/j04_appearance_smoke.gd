@@ -98,7 +98,7 @@ func verify_l04_chain(store: Node) -> void:
 	var before: Dictionary = store.profile.duplicate(true)
 	var bright := {"wingtips": "fork", "exhaust": "bell", "livery": "mastery_sixfold", "lights": "escort", "trail": "ion"}
 	var gear := {"primary": "threadbeam", "secondary": "sweep_disc", "utility": "vector_lens"}
-	change_scene_to_file(ProjectSettings.get_setting("application/run/main_scene"))
+	change_scene_to_file("res://ui/title.tscn")
 	await scene_changed
 	await process_frame
 	click(current_scene.find_child("CombatRun", true, false))

@@ -14,7 +14,7 @@ func run_checks() -> void:
 	check(context.available("event_horizon"), "New campaign progression")
 	store.profile = store.fresh_profile()
 	check(store.load_profile() == OK and context.available("event_horizon"), "Existing Hive clear")
-	change_scene_to_file(ProjectSettings.get_setting("application/run/main_scene"))
+	change_scene_to_file("res://ui/title.tscn")
 	await scene_changed
 	current_scene.find_child("CombatRun", true, false).pressed.emit()
 	await scene_changed

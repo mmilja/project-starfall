@@ -52,7 +52,7 @@ func verify() -> void:
 	missing.free()
 	store.profile.owned_modules.append_array(store.RECOVERIES)
 	for i in range(store.SLOT_MODULES.utility.size()):
-		change_scene_to_file(ProjectSettings.get_setting("application/run/main_scene"))
+		change_scene_to_file("res://ui/title.tscn")
 		await scene_changed
 		current_scene.find_child("CombatRun", true, false).pressed.emit()
 		await scene_changed

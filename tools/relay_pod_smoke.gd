@@ -33,7 +33,7 @@ func run_checks() -> void:
 	check(store.bank_victory("crimson_nebula", rewards, 200) == OK, "Bank Crimson")
 	store.profile = store.fresh_profile()
 	check(store.load_profile() == OK and context.available("the_hive") and "heatbloom_titanium" not in store.profile.owned_styles, "Existing Crimson opens Hive")
-	change_scene_to_file(ProjectSettings.get_setting("application/run/main_scene"))
+	change_scene_to_file("res://ui/title.tscn")
 	await scene_changed
 	current_scene.find_child("CombatRun", true, false).pressed.emit()
 	await scene_changed

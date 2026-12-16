@@ -99,7 +99,7 @@ func run_checks() -> void:
 			store.profile.settings["Effects"] = 0
 			store.profile.settings["Music"] = 0
 			root.get_node("Access").apply()
-			change_scene_to_file(ProjectSettings.get_setting("application/run/main_scene"))
+			change_scene_to_file("res://ui/title.tscn")
 			await scene_changed
 			current_scene.options.get_node("CombatRun").pressed.emit()
 			await scene_changed

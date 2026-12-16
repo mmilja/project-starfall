@@ -29,7 +29,7 @@ func _verify() -> void:
 		await _finish_progression()
 		return
 	_check(store.save_profile(store.fresh_profile()) == OK, "Create isolated starter profile")
-	if change_scene_to_file(ProjectSettings.get_setting("application/run/main_scene")) != OK:
+	if change_scene_to_file("res://ui/title.tscn") != OK:
 		printerr("The game’s main scene failed to load")
 		quit(1)
 		return
@@ -653,7 +653,7 @@ func _verify_colony_progression(store: Node) -> void:
 	await scene_changed
 	_check(context.sector_id == "crimson_nebula" and context.available("crimson_nebula"), "Colony Results opens Crimson briefing")
 	current_scene.find_child("DeadColony", true, false).pressed.emit()
-	change_scene_to_file(ProjectSettings.get_setting("application/run/main_scene"))
+	change_scene_to_file("res://ui/title.tscn")
 	await scene_changed
 	current_scene.find_child("CombatRun", true, false).pressed.emit()
 	await scene_changed
@@ -767,7 +767,7 @@ func _verify_colony_modules() -> void:
 
 func _relaunch_colony_profile(store: Node) -> void:
 	_check(store.load_profile() == OK and store.profile.sector_records.size() == 2, "Both clears survived process restart")
-	change_scene_to_file(ProjectSettings.get_setting("application/run/main_scene"))
+	change_scene_to_file("res://ui/title.tscn")
 	await scene_changed
 	current_scene.find_child("CombatRun", true, false).pressed.emit()
 	await scene_changed

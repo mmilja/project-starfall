@@ -15,7 +15,7 @@ func _verify() -> void:
 		for original: String in ORDER.slice(0, 5):
 			_check(store.bank_victory(original, empty, 100) == OK, "Bank prerequisite")
 	var before: Dictionary = store.profile.duplicate(true)
-	change_scene_to_file(ProjectSettings.get_setting("application/run/main_scene"))
+	change_scene_to_file("res://ui/title.tscn")
 	await scene_changed
 	current_scene.options.get_node("CombatRun").pressed.emit()
 	await scene_changed

@@ -1,0 +1,4 @@
+RC2 Core-only engineering candidate. Four six-sector campaigns, dynamic
+encounters, moving bosses, physical pickups, visible equipment and tier
+fittings, clearer intent and source signaling, compact menus, isolated testing
+tools and explicit legacy profile migration. Not a public release.

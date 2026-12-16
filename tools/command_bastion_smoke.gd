@@ -12,7 +12,7 @@ func run_checks() -> void:
 	for id in ["orbital_defense", "dead_colony", "crimson_nebula", "the_hive", "event_horizon"]:
 		check(not context.available("final_armada"), "Final Armada requires banked Event Horizon")
 		check(store.bank_victory(id, rewards, 100) == OK, "Bank " + id)
-	change_scene_to_file(ProjectSettings.get_setting("application/run/main_scene"))
+	change_scene_to_file("res://ui/title.tscn")
 	await scene_changed
 	current_scene.find_child("CombatRun", true, false).pressed.emit()
 	await scene_changed

@@ -36,7 +36,7 @@ func click_at(position: Vector2) -> void:
 
 
 func open_hangar() -> void:
-	change_scene_to_file(ProjectSettings.get_setting("application/run/main_scene"))
+	change_scene_to_file("res://ui/title.tscn")
 	await scene_changed
 	await process_frame
 	click(current_scene.find_child("CombatRun", true, false))
@@ -68,7 +68,7 @@ func appearance_inputs(store: Node, mouse: bool) -> void:
 			await open_hangar()
 			click(current_scene.get_node("Content/View"))
 		else:
-			change_scene_to_file(ProjectSettings.get_setting("application/run/main_scene"))
+			change_scene_to_file("res://ui/title.tscn")
 			await scene_changed
 			activate("CombatRun")
 			await scene_changed
@@ -106,7 +106,7 @@ func verify() -> void:
 	for mouse in [false, true]:
 		await appearance_inputs(store, mouse)
 	check(store.save_profile(store.fresh_profile()) == OK, "Starter profile creation")
-	change_scene_to_file(ProjectSettings.get_setting("application/run/main_scene"))
+	change_scene_to_file("res://ui/title.tscn")
 	await scene_changed
 	activate("CombatRun")
 	await scene_changed

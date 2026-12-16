@@ -27,6 +27,8 @@ on:
       - 'tools/i04_appearance_smoke.gd'
       - 'tools/j04_appearance_smoke.gd'
       - 'tools/check_windows_candidate.py'
+      - 'tools/check_core_candidate.py'
+      - 'tools/r40c_seed_legacy.gd'
       - 'tools/package_windows.py'
       - 'tools/local_profile_smoke.gd'
       - 'tools/installed_profile_smoke.gd'
@@ -199,116 +201,30 @@ jobs:
       - name: Package the playtest
         run: python tools/package_windows.py --godot "$env:GODOT_EDITOR"
 
-      - name: Verify the extracted candidate through title, settings and sortie
+      - name: Verify ordinary extracted Core entry, migration, settings and Lab
         shell: pwsh
         run: |
-          $env:STARFALL_L04_CAPTURES = Join-Path $env:RUNNER_TEMP "l04-extracted-captures"
-          $env:STARFALL_M01_CAPTURES = Join-Path $env:RUNNER_TEMP "m01-extracted-captures"
-          $env:STARFALL_M03_CAPTURES = Join-Path $env:RUNNER_TEMP "m03-field-captures"
-          $env:STARFALL_M05A_CAPTURES = Join-Path $env:RUNNER_TEMP "m05a-accessibility-captures"
-          $env:STARFALL_N01A_CAPTURES = Join-Path $env:RUNNER_TEMP "n01a-belt-captures"
-          $env:STARFALL_N01B_CAPTURES = Join-Path $env:RUNNER_TEMP "n01b-jammer-captures"
-          $env:STARFALL_N02_CAPTURES = Join-Path $env:RUNNER_TEMP "n02-belt-captures"
-          $env:STARFALL_N03_CAPTURES = Join-Path $env:RUNNER_TEMP "n03-breaker-captures"
-          $env:STARFALL_N04_CAPTURES = Join-Path $env:RUNNER_TEMP "n04-anchor-captures"
-          $env:STARFALL_N05_CAPTURES = Join-Path $env:RUNNER_TEMP "n05-belt-public-captures"
-          $env:STARFALL_O02_CAPTURES = Join-Path $env:RUNNER_TEMP "o02-trial-captures"
-          $env:STARFALL_O03_CAPTURES = Join-Path $env:RUNNER_TEMP "o03-results-captures"
-          $env:STARFALL_O04_CAPTURES = Join-Path $env:RUNNER_TEMP "o04-public-trial-captures"
+          $proof = Join-Path $env:RUNNER_TEMP "r40c-core-proof"
+          New-Item -ItemType Directory -Force $proof | Out-Null
+          $env:STARFALL_CORE_CAPTURES = $proof
           $commit = git rev-parse HEAD
-          python tools/check_windows_candidate.py "builds/ProjectStarfall-O04-$commit-Windows-x86_64.zip" $commit
-          if ($LASTEXITCODE -ne 0) { throw "Exported candidate verification failed" }
-          Get-Content "builds/ProjectStarfall-O04-$commit-Windows-x86_64.zip.sha256" >> $env:GITHUB_STEP_SUMMARY
+          $archive = "builds/ProjectStarfall-RC2-$commit-Windows-x86_64.zip"
+          $log = & python tools/check_core_candidate.py $archive $commit 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or -not ($log | Select-String '^R40c extracted Core entry, native display, migration and 24\+24 nonbanking Lab proof passed$')) { throw "Extracted Core candidate verification failed" }
+          foreach ($name in @("title.png","settings.png","hangar.png","sortie.png")) {
+            if (-not (Test-Path (Join-Path $proof $name))) { throw "Missing current Core capture: $name" }
+          }
+          $log | Out-File -FilePath (Join-Path $proof "verification.txt") -Encoding utf8
+          Copy-Item "$archive.sha256" (Join-Path $proof "archive.sha256")
+          Get-Content "$archive.sha256" >> $env:GITHUB_STEP_SUMMARY
 
-      - name: Upload exact-build mastery appearance captures
+      - name: Upload current Core native proof and captures (no game archive)
         uses: actions/upload-artifact@v4
         with:
-          name: L04-extracted-mastery-${{ github.event.pull_request.head.sha || github.sha }}
-          path: ${{ runner.temp }}/l04-extracted-captures/*.png
-          if-no-files-found: error
-
-      - name: Upload exact-build Options page captures
-        uses: actions/upload-artifact@v4
-        with:
-          name: M01-extracted-options-${{ github.event.pull_request.head.sha || github.sha }}
-          path: ${{ runner.temp }}/m01-extracted-captures/*.png
-          if-no-files-found: error
-
-      - name: Upload exact-build field geometry captures
-        uses: actions/upload-artifact@v4
-        with:
-          name: M03-extracted-field-${{ github.event.pull_request.head.sha || github.sha }}
-          path: ${{ runner.temp }}/m03-field-captures/*.png
-          if-no-files-found: error
-
-      - name: Upload exact-build accessible cue and feedback captures
-        uses: actions/upload-artifact@v4
-        with:
-          name: M05a-extracted-accessibility-${{ github.event.pull_request.head.sha || github.sha }}
-          path: ${{ runner.temp }}/m05a-accessibility-captures/*.png
-          if-no-files-found: error
-
-      - name: Upload exact-build Belt threat cues
-        uses: actions/upload-artifact@v4
-        with:
-          name: N01a-extracted-belt-${{ github.event.pull_request.head.sha || github.sha }}
-          path: ${{ runner.temp }}/n01a-belt-captures/*.png
-          if-no-files-found: error
-
-      - name: Upload exact-build normal and jammed intent cues
-        uses: actions/upload-artifact@v4
-        with:
-          name: N01b-extracted-jammer-${{ github.event.pull_request.head.sha || github.sha }}
-          path: ${{ runner.temp }}/n01b-jammer-captures/*.png
-          if-no-files-found: error
-
-      - name: Upload exact-build authored Belt route captures
-        uses: actions/upload-artifact@v4
-        with:
-          name: N02-extracted-belt-route-${{ github.event.pull_request.head.sha || github.sha }}
-          path: ${{ runner.temp }}/n02-belt-captures/*.png
-          if-no-files-found: error
-
-      - name: Upload exact-build Breaker Rig warning and open captures
-        uses: actions/upload-artifact@v4
-        with:
-          name: N03-extracted-breaker-rig-${{ github.event.pull_request.head.sha || github.sha }}
-          path: ${{ runner.temp }}/n03-breaker-captures/*.png
-          if-no-files-found: error
-
-      - name: Upload exact-build Anchor Shot line and fitted appearance
-        uses: actions/upload-artifact@v4
-        with:
-          name: N04-extracted-anchor-shot-${{ github.event.pull_request.head.sha || github.sha }}
-          path: ${{ runner.temp }}/n04-anchor-captures/*.png
-          if-no-files-found: error
-
-      - name: Upload exact-build public Derelict Belt route captures
-        uses: actions/upload-artifact@v4
-        with:
-          name: N05-extracted-public-belt-${{ github.event.pull_request.head.sha || github.sha }}
-          path: ${{ runner.temp }}/n05-belt-public-captures/*.png
-          if-no-files-found: error
-
-      - name: Upload exact-build loadout trial and shield comparison cues
-        uses: actions/upload-artifact@v4
-        with:
-          name: O02-extracted-trials-${{ github.event.pull_request.head.sha || github.sha }}
-          path: ${{ runner.temp }}/o02-trial-captures/*.png
-          if-no-files-found: error
-
-      - name: Upload exact-build trial Results and three shield rules
-        uses: actions/upload-artifact@v4
-        with:
-          name: O03-extracted-results-${{ github.event.pull_request.head.sha || github.sha }}
-          path: ${{ runner.temp }}/o03-results-captures/*.png
-          if-no-files-found: error
-
-      - name: Upload exact-build public trial briefings and Results
-        uses: actions/upload-artifact@v4
-        with:
-          name: O04-extracted-public-trials-${{ github.event.pull_request.head.sha || github.sha }}
-          path: ${{ runner.temp }}/o04-public-trial-captures/*.png
+          name: Starfall-RC2-native-proof-${{ github.event.pull_request.head.sha || github.sha }}
+          path: ${{ runner.temp }}/r40c-core-proof/*
           if-no-files-found: error
 
       - name: Download pinned H05 acceptance candidate
@@ -330,14 +246,6 @@ jobs:
           python tools/check_windows_candidate.py $archive $revision
           if ($LASTEXITCODE -ne 0) { throw "Pinned candidate acceptance failed" }
           "H05 artifact 16141497388, source $revision, ZIP SHA-256 $((Get-FileHash $archive).Hash)" >> $env:GITHUB_STEP_SUMMARY
-
-      - uses: actions/upload-artifact@v4
-        with:
-          name: ProjectStarfall-O04-${{ github.event.pull_request.head.sha || github.sha }}-Windows-x86_64
-          path: |
-            builds/ProjectStarfall-O04-${{ github.event.pull_request.head.sha || github.sha }}-Windows-x86_64.zip
-            builds/ProjectStarfall-O04-${{ github.event.pull_request.head.sha || github.sha }}-Windows-x86_64.zip.sha256
-          if-no-files-found: error
 
   windows-legacy:
     runs-on: windows-2022

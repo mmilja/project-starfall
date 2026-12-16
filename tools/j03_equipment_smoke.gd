@@ -16,7 +16,7 @@ func run_checks() -> void:
 	var store := root.get_node("LocalProfile")
 	store.save_path = "user://j02-remixes.save"
 	check(store.load_profile() == OK, "Reopen banked remix rewards")
-	change_scene_to_file(ProjectSettings.get_setting("application/run/main_scene"))
+	change_scene_to_file("res://ui/title.tscn")
 	await scene_changed
 	current_scene.find_child("CombatRun", true, false).pressed.emit()
 	await scene_changed

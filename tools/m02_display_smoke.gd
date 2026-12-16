@@ -38,7 +38,7 @@ func verify() -> void:
 	value.settings = {"Reduced flash": true, "Effects": 35, "Future setting": {"keep": true}}
 	check(store.save_profile(value) == OK, "Isolated display preference profile")
 	root.get_node("Access").apply()
-	change_scene_to_file(ProjectSettings.get_setting("application/run/main_scene"))
+	change_scene_to_file("res://ui/title.tscn")
 	await scene_changed
 	await process_frame
 	activate("Settings", true)
