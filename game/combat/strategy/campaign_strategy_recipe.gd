@@ -9,6 +9,7 @@ const VERSION:=1
 static func rules(route:String,mode:StringName)->Dictionary:
 	if mode!=Seed.NORMAL:return {}
 	if route=="dead_colony":return {
+		&"r19_approach_patrol":{"kind":&"commander_sync","early":false},
 		&"r19_salvage_dive":{"kind":&"evasive","early":false},
 		&"r19_salvage_link":{"kind":&"support_control","early":false},
 		&"r19_gantry_dive":{"kind":&"evasive","early":false},
@@ -23,13 +24,18 @@ static func rules(route:String,mode:StringName)->Dictionary:
 	}
 
 static func return_rules(base:Dictionary,mode:StringName)->Array:
-	if base.get("route","")!="orbital_defense" or mode!=Seed.NORMAL:return []
+	if mode!=Seed.NORMAL:return []
+	var pair:Array=[]
+	match base.get("route",""):
+		"orbital_defense":pair=[&"r18_crossfire",&"r18_escort_sweep"]
+		"dead_colony":pair=[&"r19_conveyor_rail",&"r19_conveyor_flank"]
+		_:return []
 	# Both actual finite packets share the authored boundary, but their
 	# seeded order can reverse. Always reserve the later actual slot.
 	var before:StringName=&""
 	var after:StringName=&""
 	for row in base.get("receipts",[]):
-		if row.wave not in [&"r18_crossfire",&"r18_escort_sweep"]:continue
+		if row.wave not in pair:continue
 		if before.is_empty():before=row.wave
 		else:after=row.wave
 	if before.is_empty() or after.is_empty():return []

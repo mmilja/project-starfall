@@ -43,7 +43,9 @@ func verify()->void:
 		var observe:=func(s:Sortie,_tick:int):
 			for a in s._waves.live_enemies:
 				if a.route.get("variant_id")!=null:seen[a.route.variant_id]=true
-		var row:=play_row(scene,count==2,scene.run.primary_tier,"careful",30000,false,false,false,false,&"",observe)
+		# Explicit physical aim at the volatile hull on the standalone
+		# witness; earlier command/return opportunities alter normal timing.
+		var row:=play_row(scene,count==2,scene.run.primary_tier,"careful",30000,false,false,false,false,&"",observe,&"",&"r19_furnace_flank" if count==2 else &"",&"r19_furnace_flank_cell" if count==2 else &"")
 		check(row.clear and row.seconds>=120 and scene._victory_saved and row.source_q==source.total_q and row.source_q==row.settled_q,"Actual banked strategic route")
 		if not scene._victory_saved:quit(1);return
 		if count>0:

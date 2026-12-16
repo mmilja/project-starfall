@@ -1,0 +1,9 @@
+# RC3 S11b — Dead Colony actual command and reinforced return branches
+
+The approach patrol contains a visible Signal commander supporting two Rooks. For the fast lead variant, use the stock 2.65-second first-shot clock before deriving the admitted synchronized order. Its original fast-route shot at 2.12 seconds cannot satisfy the real shared visible warning and commit window for the later flank. Travel speed and finite subsequent cadence remain unchanged; both cancelled and committed branches must pass the existing payer and corridor prover. All source variants and orientations are checked. The commander is a distinct physical actor; a cancelled command reverts to the authored first-shot clock, not a secretly committed shot.
+
+The conveyor rail and conveyor flank share an actual authored insertion boundary. Their fresh-seed ordering can reverse. A surviving earlier lead Rook returns as one finite higher-hull relief on the later packet; killing it prevents that return. The greater proven incremental reserve across both orientations/orders is prepaid once, and never occupies a demo or mandatory recovery slot. The sixteen sampled roots cover both seeded arrangements and the same exact 799 quarter-point total. Actual contiguous campaign and standalone witnesses test the kill and escape outcomes respectively, including preserved serial lineage, real controller events, source authority, paid clear and cold save isolation. These are scripted mechanical witnesses, not human balance evidence.
+
+The S11a regression keeps its original physical volatile-discharge assertion; the standalone pilot now explicitly aims at the named hull, because the new strategic order changes when the unprompted pilot reaches it. No hit or kill is injected.
+
+Expected marker: `S11b actual Colony command return clears=2 failures=0`.

@@ -89,6 +89,14 @@ static func _prepare(enc:CombatEncounter,wave_id:StringName,kind:StringName,righ
 			var lead:=StringName(String(w.id)+"_lead")
 			var flank:=StringName(String(w.id)+"_flank")
 			if _source_actor(w,lead)==null or _source_actor(w,flank)==null:return _bad("Commander requires actual finite Rook pair")
+			# The fast Colony patrol's first lead would fire before both
+			# ships are visible. Its authored ordered alternative uses the
+			# stock first-shot clock, with no change to travel or cadence.
+			if wave_id==&"r19_approach_patrol":
+				var slot:=_source_actor(w,lead)
+				var adjusted:=slot.duplicate(false) as SpawnEvent
+				adjusted.attack_at_seconds=2.65
+				w.spawns[w.spawns.find(slot)]=adjusted
 			var def:=_role_asset(copy,&"signal")
 			if def==null:return _bad("Physical Signal asset mismatch")
 			var route:=FlightRoute.new();route.id=StringName(String(w.id)+"_commander_path")
