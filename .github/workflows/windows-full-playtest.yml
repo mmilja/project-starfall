@@ -1619,6 +1619,16 @@ jobs:
           python tools/package_private_rc.py --godot "$env:GODOT_EDITOR" --output-dir "$env:RUNNER_TEMP/private-core-rc" --verify
           if ($LASTEXITCODE -ne 0) { throw "Private Core RC verification failed" }
 
+      - name: Verify S11c actual Colony equipment demonstrations on Windows
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 's11c-colony-demo'
+          $pilot = (Resolve-Path tools/s11c_colony_equipment_demo_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot res://rc/private_core_entry.tscn 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^S11c actual Colony demo clears=2 collected=3 failures=0$')) { throw "S11c actual Colony equipment demonstration failed" }
+
   windows-expert-profiles:
     if: ${{ github.event_name == 'workflow_dispatch' || contains(github.event.pull_request.labels.*.name, 'full-checkpoint') }}
     runs-on: windows-2022
@@ -1781,6 +1791,16 @@ jobs:
           $code = $LASTEXITCODE
           $log | Write-Output
           if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^T08 Threadbeam absolute ranks=15 max_200_tick_damage=195 max_grace_ticks=6 failures=0$')) { throw "T08 verification failed" }
+
+      - name: Verify S11a actual Colony strategic campaign authority on Windows
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 's11a-colony-strategy'
+          $pilot = (Resolve-Path tools/s11a_colony_strategy_campaign_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot res://rc/private_core_entry.tscn 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^S11a actual Colony strategic clears=2 failures=0$')) { throw "S11a actual Colony strategic campaign failed" }
 
   windows-rc2-integration:
     if: ${{ github.event_name == 'workflow_dispatch' || contains(github.event.pull_request.labels.*.name, 'full-checkpoint') }}
@@ -1980,33 +2000,6 @@ jobs:
           $log | Write-Output
           if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:')) { throw "Godot source import failed" }
 
-      - name: Verify S11a actual Colony strategic campaign authority on Windows
-        shell: pwsh
-        run: |
-          $env:APPDATA = Join-Path $env:RUNNER_TEMP 's11a-colony-strategy'
-          $pilot = (Resolve-Path tools/s11a_colony_strategy_campaign_smoke.gd).Path
-          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot res://rc/private_core_entry.tscn 2>&1
-          $code = $LASTEXITCODE
-          $log | Write-Output
-          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^S11a actual Colony strategic clears=2 failures=0$')) { throw "S11a actual Colony strategic campaign failed" }
-      - name: Verify S11b actual Colony command return branches on Windows
-        shell: pwsh
-        run: |
-          $env:APPDATA = Join-Path $env:RUNNER_TEMP 's11b-colony-command-return'
-          $pilot = (Resolve-Path tools/s11b_colony_command_return_smoke.gd).Path
-          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot res://rc/private_core_entry.tscn 2>&1
-          $code = $LASTEXITCODE
-          $log | Write-Output
-          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^S11b actual Colony command return clears=2 failures=0$')) { throw "S11b actual Colony command return campaign failed" }
-      - name: Verify S11c actual Colony equipment demonstrations on Windows
-        shell: pwsh
-        run: |
-          $env:APPDATA = Join-Path $env:RUNNER_TEMP 's11c-colony-demo'
-          $pilot = (Resolve-Path tools/s11c_colony_equipment_demo_smoke.gd).Path
-          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot res://rc/private_core_entry.tscn 2>&1
-          $code = $LASTEXITCODE
-          $log | Write-Output
-          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^S11c actual Colony demo clears=2 collected=3 failures=0$')) { throw "S11c actual Colony equipment demonstration failed" }
       - name: Verify S18 actual six-sector Expert Bullet strategic campaign on Windows
         shell: pwsh
         run: |
@@ -2379,6 +2372,16 @@ jobs:
           $log | Write-Output
           if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^R35 full Expert Bullet actual pairs=12 min=[0-9.]+ max_delta=[0-9.]+ entry=6 pressure_hits=[0-9]+ failures=0$')) { throw "R35 full matched Expert Bullet source failed" }
 
+
+      - name: Verify S11b actual Colony command return branches on Windows
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 's11b-colony-command-return'
+          $pilot = (Resolve-Path tools/s11b_colony_command_return_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot res://rc/private_core_entry.tscn 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^S11b actual Colony command return clears=2 failures=0$')) { throw "S11b actual Colony command return campaign failed" }
 
   windows-paced-expert:
     if: ${{ github.event_name == 'workflow_dispatch' || contains(github.event.pull_request.labels.*.name, 'full-checkpoint') }}

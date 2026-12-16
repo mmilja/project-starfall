@@ -69,6 +69,10 @@ PARALLEL_SCRIPTS = frozenset(BASE+SAVE+STRATEGY+(
     "s16_expert_strategy_campaign_smoke.gd",
     "s17_bullet_strategy_campaign_smoke.gd",
 ))
+# Full native-only comprehensive actual-route regressions. These still
+# require their exact registered native assertions, early, on the same head.
+# Do not duplicate long campaign flights in the fast basic gate as well.
+NATIVE_CHECKPOINT_ONLY = frozenset(('s18_expert_bullet_strategy_campaign_smoke.gd', 's19_strategy_rank_matrix_smoke.gd', 's19_strategy_four_modes_smoke.gd'))
 PROFILE_DIR = re.compile(r"""(?im)^\s*\$env:APPDATA\s*=\s*Join-Path\s+\$env:RUNNER_TEMP\s+['"]([a-z0-9_-]+)['"]\s*$""")
 TOOL = re.compile(r"\btools/([A-Za-z0-9_]+\.gd)\b")
 
@@ -209,6 +213,7 @@ def plan(paths: list[str], steps, exists=lambda p: Path(p).exists(), additive_fu
     registered = set().union(*(names for _, names, _, _ in steps))
     if wanted.intersection(STRATEGY):
         wanted.update(name for name in registered if re.fullmatch(r"s0[89]_[A-Za-z0-9_]+_smoke\.gd", name))
+    native_only = set()
     for p in changed:
         if p.startswith("tools/") and p.endswith("_smoke.gd"):
             if not exists(p):
@@ -217,7 +222,18 @@ def plan(paths: list[str], steps, exists=lambda p: Path(p).exists(), additive_fu
             name = Path(p).name
             if name not in registered:
                 raise ValueError(f"Changed smoke test not registered in full workflow: {p}")
-            wanted.add(name)
+            if name in NATIVE_CHECKPOINT_ONLY:
+                # Refuse to defer a missing or unrecognized proof. This is
+                # explicitly an earlier native checkpoint, never a skipped test.
+                if not any(name in names and eligible for _,names,_,eligible in steps):
+                    raise ValueError(f"Required comprehensive native check missing: {name}")
+                native_only.add(name)
+                full_required = True
+            else:
+                wanted.add(name)
+    if native_only:
+        wanted.difference_update(native_only)
+        wanted.update(SAVE)
     selected = []
     covered = set()
     for title, names, command, eligible in steps:
@@ -367,6 +383,18 @@ def self_test(steps):
     duplicates=[samples[0],samples[0]]
     assert not partition(duplicates)[1]
     assert not partition([("Unknown","$env:APPDATA = Join-Path $env:RUNNER_TEMP 'x'\n& $env:GODOT_EDITOR --headless --path game --script tools/unknown.gd")])[1]
+    for name in NATIVE_CHECKPOINT_ONLY:
+        matching = [(t,n,c,e) for t,n,c,e in steps if name in n]
+        if matching: # future tests need not be registered before their own card
+            sel,engine,full = plan(["tools/"+name],steps,lambda _:True)
+            assert engine and full and any("C16" in title for title,_ in sel)
+            assert not any(name in command for _,command in sel)
+        try:
+            plan(["tools/"+name],[(t,n,c,e) for t,n,c,e in steps if name not in n],lambda _:True)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("missing native-only proof did not fail closed")
     print("FAST SELECTOR self-test passed")
 
 
@@ -407,6 +435,7 @@ def main():
     print("Changed paths:", ", ".join(paths))
     print("Route-only authority (native batch eligible):", ", ".join(sorted(route_only)))
     print("Selected checks:", ", ".join(title for title, _ in selected))
+    print("Comprehensive checks requiring exact early native checkpoint:", ", ".join(sorted(Path(p).name for p in paths if Path(p).name in NATIVE_CHECKPOINT_ONLY)))
     print(f"Fast scope: requires_godot={str(engine).lower()} full_required={str(full).lower()}")
     if args.plan:
         with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as file:
