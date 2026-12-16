@@ -98,6 +98,10 @@ func _verify(title: Node) -> void:
 	if title.options.has_node("StartNormalCampaign") or title.options.has_node("BackToPublicTitle") or not title.options.has_node("Settings"):
 		_fail("Incorrect private title entries")
 		return
+	var candidate_version:=String(ProjectSettings.get_setting("application/config/version",""))
+	if not candidate_version.begins_with("RC3") or not title.options.get_children().any(func(node):return node is Label and node.text.ends_with("Classic · "+candidate_version)):
+		_fail("Current RC3 build identity is missing from actual title");return
+	print("S21 actual visible RC3 title build label passed")
 	await _capture_core_default("title")
 	var live := get_node("/root/LocalProfile")
 	var initial: Dictionary = live.profile.settings.duplicate(true)

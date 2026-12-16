@@ -2,7 +2,13 @@
 
 Use this page to pick a build and see what it has actually proved. Update it when a new phase candidate is verified. Record the PR, exact build source SHA, run, artifact, inner ZIP SHA-256 and which validation is still open. Do not equate a green Actions run or an artifact labeled “candidate” with a release.
 
-## Latest verified technical candidate: GF06 (A–O and GF01–GF06)
+## Current Core engineering candidates
+
+RC2 final owner build was pinned to main `1924ac30c25d4e27b737a50be1029f05cb8d437a` (accepted PR #291), SHA-256 `b6bab0987c08faf3dce654cba18963dcdc2c9e8154f46182aa59c5e99cf6912e`, with the exact native 15-job gate and three evidence artifacts. Its executable was provided to the owner privately, not as a GitHub release. The RC3 candidate follows the [current owner run sheet](prototype/RC3-Core/Run-sheet.md). Its exact build identity is in the delivered ZIP's Build.txt and checksum; native verification and the owner playtest are separate. GitHub CI proof artifacts contain captures/logs, not an ordinary downloadable public game release.
+
+The GF06 and older links below are historic technical candidates with retired rules, not current Core runs.
+
+## Historical verified technical candidate: GF06 (A–O and GF01–GF06)
 
 | Item | Evidence |
 | --- | --- |

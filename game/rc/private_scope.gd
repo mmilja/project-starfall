@@ -1,5 +1,5 @@
 extends RefCounted
-## Explicit private entry only. Ordinary F5 and ordinary exports stay Legacy.
+## Explicit isolated engineering entry and ordinary production Core.
 const ENTRY := "res://rc/private_core_entry.tscn"
 const DEFAULT_ENTRY := "res://rc/core_entry.tscn"
 const DEFAULT_SETTINGS := "user://core/settings.save"
@@ -17,9 +17,8 @@ static func editor_requested() -> bool:
 			return true
 	return false
 
-# The explicit production Core entry can be tested beside the old title
-# until its complete replacement is ready. Scripted regression fixtures
-# and explicitly selected other scenes never accidentally use the new save.
+# Ordinary production Core has its own save. Scripted historical fixtures
+# and explicitly selected other scenes must not accidentally use that save.
 static func default_requested() -> bool:
 	if OS.has_feature(FEATURE) or ProjectSettings.get_setting("application/config/name") != "Project Starfall":
 		return false
