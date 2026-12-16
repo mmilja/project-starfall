@@ -126,11 +126,11 @@ func _draw()->void:
 	var visual:Dictionary=get_node("/root/LocalProfile").profile.settings if is_inside_tree() else {}
 	var ink:=Color.WHITE if visual.get("High contrast",false) else Color("ffcf81")
 	var core:=target_center(0)
-	draw_colored_polygon(PackedVector2Array([Vector2(142,324),Vector2(204,235),Vector2(516,235),Vector2(578,324),Vector2(532,412),Vector2(360,460),Vector2(188,412)]),Color("485974"))
+	draw_texture_rect(preload("res://rc/art/flagships/expert_armada_admiral.webp"),Rect2(Vector2(142,235),Vector2(436,225)),false)
 	for part in [1,2]:
 		var at:=target_center(part)
 		draw_line(core,at,Color("8391b0"),8,true)
-		draw_circle(at,20,Color("9fd8ff") if hp[part]>0 else Color("303745"))
+		draw_texture_rect(preload("res://rc/art/flagships/part_barrels.webp"),Rect2(at-Vector2.ONE*(target_radius(part)),Vector2.ONE*2.0*(target_radius(part))),false,Color.WHITE if hp[part]>0 else Color("646465"))
 		draw_string(ThemeDB.fallback_font,at+Vector2(-65,-35),("COMMAND" if part==side+1 else "RELAY") if hp[part]>0 else "OFFLINE",HORIZONTAL_ALIGNMENT_CENTER,130,15,ink)
 		var active:bool=(phase==Phase.COMMAND and part==side+1) or (phase==Phase.RELAY and part==2-side)
 		if active and hp[part]>0:
@@ -141,7 +141,7 @@ func _draw()->void:
 				draw_dashed_line(Vector2(final_x+offset,at.y+25),Vector2(final_x+offset,field_rect.end.y),ink,2,12,true,true)
 	if phase==Phase.RELAY and hp[2-side]<=0 and _committed.is_empty():
 		draw_dashed_line(Vector2(360,386),Vector2(360,field_rect.end.y),ink,3,10,true,true)
-	draw_circle(core,24,Color("8cf3d3") if exposed(0) else Color("303e55"))
+	draw_texture_rect(preload("res://rc/art/flagships/part_reactor.webp"),Rect2(core-Vector2.ONE*(target_radius(0)),Vector2.ONE*2.0*(target_radius(0))),false,Color.WHITE if exposed(0) else Color("63717d"))
 	draw_arc(core,31,0,TAU,32,ink,2,true)
 	var label:="FLANK HATCH OPEN" if phase==Phase.RELAY and _interrupted else ("CORE OPEN" if phase==Phase.OPEN else "CENTRAL CORE %.1fs"%seconds_until_center())
 	draw_string(ThemeDB.fallback_font,core+Vector2(-140,75),label,HORIZONTAL_ALIGNMENT_CENTER,280,16,ink)

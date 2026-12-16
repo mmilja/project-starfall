@@ -129,14 +129,14 @@ func _draw()->void:
 	var visual:Dictionary=threat_visual()
 	if phase in [Phase.WARNING,Phase.COMMITTED,Phase.HEAT_WARNING,Phase.HEAT_PULSE]:
 		_rail.draw(self,field_rect.end.y,active_pressure_rail()!=null,visual)
-	draw_colored_polygon(PackedVector2Array([Vector2(145,250),Vector2(575,250),Vector2(590,350),Vector2(535,415),Vector2(185,415),Vector2(130,350)]),Color("735143"))
+	draw_texture_rect(preload("res://rc/art/flagships/expert_foundry_overseer.webp"),Rect2(Vector2(130,250),Vector2(460,165)),false)
 	for i in 2:
 		var at:Vector2=EMITTERS[i]
-		draw_rect(Rect2(at-Vector2(24,18),Vector2(48,36)),Color("edb07b") if exposed(i+1) else Color("42332c"))
+		draw_texture_rect(preload("res://rc/art/flagships/part_barrels.webp"),Rect2(at-Vector2.ONE*(target_radius(i+1)),Vector2.ONE*2.0*(target_radius(i+1))),false,Color.WHITE if exposed(i+1) else Color("76655e"))
 		draw_string(ThemeDB.fallback_font,at+Vector2(-60,35),"EMITTER" if hp[i+1]>0 else "OFFLINE",HORIZONTAL_ALIGNMENT_CENTER,120,15)
 	for i in 2:
 		var at:Vector2=VENTS[i]
-		draw_circle(at,24,Color("99f0ce") if i==vent_side and exposed(0) else Color("292729"))
+		draw_texture_rect(preload("res://rc/art/flagships/part_vent.webp"),Rect2(at-Vector2.ONE*(target_radius(0)),Vector2.ONE*2.0*(target_radius(0))),false,Color.WHITE if i==vent_side and exposed(0) else Color("63717d"))
 		if i==vent_side:draw_arc(at,30,0,TAU,32,Color.WHITE,2,true)
 	var label:="VENT OPEN" if exposed(0) else "VENT OPENS %.1fs"%seconds_until_vent()
 	if phase==Phase.WARNING:label+=" · INTERRUPT OR CROSS"

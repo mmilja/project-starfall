@@ -2424,9 +2424,13 @@ func _show_damage_feedback() -> void:
 		_core_backdrop.compose(run.elapsed_time, settings)
 	if _terminal != null and _terminal.outcome == Terminal.Outcome.FIGHTING:
 		var salvage := PackedStringArray()
+		var intact := 0
 		for part in _terminal.salvage_names():
+			intact += int(_terminal.hp[part] > 0)
 			salvage.append("%s %s" % [_terminal.part_name(part), "intact" if _terminal.hp[part] > 0 else "lost"])
-		%SalvageStatus.text = "Salvage   " + "   /   ".join(salvage)
+		%SalvageStatus.tooltip_text = "Salvage: " + " / ".join(salvage)
+		%SalvageStatus.text = ("Salvage %d/%d intact" % [intact, salvage.size()] if private_core_ui() else
+			"Salvage   " + "   /   ".join(salvage))
 	%SalvageStatus.visible = _terminal != null and _terminal.outcome == Terminal.Outcome.FIGHTING and not _terminal.salvage_names().is_empty()
 	_invulnerability_label.visible = invulnerable
 

@@ -88,11 +88,11 @@ func proof()->Dictionary:
 func _draw()->void:
 	var visual:Dictionary=get_node("/root/LocalProfile").profile.settings if is_inside_tree() else {}
 	var ink:=Color.WHITE if visual.get("High contrast",false) else Color("ffcf81")
-	draw_colored_polygon(PackedVector2Array([Vector2(130,320),Vector2(190,245),Vector2(530,245),Vector2(590,320),Vector2(575,410),Vector2(360,455),Vector2(145,410)]),Color("4d6349"))
+	draw_texture_rect(preload("res://rc/art/flagships/expert_hive_sovereign.webp"),Rect2(Vector2(130,245),Vector2(460,210)),false)
 	for i in 2:
 		var at:Vector2=NODES[i]
 		var alive:bool=hp[i+1]>0
-		draw_circle(at,20,Color("dcf49b") if alive else Color("30372f"))
+		draw_texture_rect(preload("res://rc/art/flagships/part_organ.webp"),Rect2(at-Vector2.ONE*(target_radius(i+1)),Vector2.ONE*2.0*(target_radius(i+1))),false,Color.WHITE if alive else Color("646465"))
 		draw_arc(at,28,0,TAU,32,ink if alive else Color("596356"),2,true)
 		draw_string(ThemeDB.fallback_font,at+Vector2(-70,-34),"ORDER %d"%(1 if i==first_side else 2) if alive else "OFFLINE",HORIZONTAL_ALIGNMENT_CENTER,140,16,ink)
 		if phase in [Phase.FIRST,Phase.SECOND] and i==active_side and alive:
@@ -102,7 +102,7 @@ func _draw()->void:
 	if phase==Phase.SECOND and hp[active_side+1]<=0 and _committed.is_empty():
 		draw_dashed_line(CORE+Vector2(0,24),Vector2(CORE.x,field_rect.end.y),ink,3,10,true,true)
 		draw_arc(CORE,35,0,TAU,32,ink,4,true)
-	draw_circle(CORE,24,Color("96f7d0") if exposed(0) else Color("253d32"))
+	draw_texture_rect(preload("res://rc/art/flagships/part_reactor.webp"),Rect2(CORE-Vector2.ONE*(target_radius(0)),Vector2.ONE*2.0*(target_radius(0))),false,Color.WHITE if exposed(0) else Color("63717d"))
 	draw_arc(CORE,31,0,TAU,32,ink,2,true)
 	var label:="CORE OPEN" if exposed(0) else "CORE OPENS %.1fs"%seconds_until_core()
 	draw_string(ThemeDB.fallback_font,CORE+Vector2(-135,75),label,HORIZONTAL_ALIGNMENT_CENTER,270,16,ink)
