@@ -95,13 +95,34 @@ func is_rc2_candidate()->bool:
 func authorizes_rc2(candidate:Dictionary,scene:Node)->bool:
 	return preload("res://rc/private_scope.gd").integrated_identity(_store) and _normal_witness.get("qualification")==Normal.RC2_RECORD_CLASS and _origin.get("kind") in ["campaign","standalone","qualified"] and _active and not _attempt.is_empty() and is_instance_valid(scene) and scene.get_instance_id()==_issued_scene and scene._expert_foundation==self and candidate.get("route")==stage_route() and candidate.get("recipe")==rc2_recipe() and candidate.get("seed")=="%016x"%_attempt.seed.enemy
 
+func strategy_rules()->Dictionary:
+	if not is_instance_valid(_store) or not preload("res://rc/private_scope.gd").integrated_identity(_store) or not bool(_store.get_meta("starfall_rc3_strategy",false)) or rc2_recipe()!="r38_expert" or _attempt.get("seed",{}).get("director")!=Seed.EXPERT:return {}
+	return preload("res://combat/strategy/campaign_strategy_recipe.gd").rules(stage_route(),Seed.EXPERT)
+
+func authorizes_strategy(candidate:Dictionary,scene:Node)->bool:
+	if strategy_rules().is_empty():return false
+	var base:Dictionary=scene.private_rc2_manifest() if is_instance_valid(scene) else {}
+	return authorizes_rc2(base,scene) and preload("res://combat/strategy/campaign_strategy_recipe.gd").verify(candidate,base,_attempt.seed)
+
+func authorizes_return(certificate:Dictionary,scene:Node)->bool:
+	if not is_instance_valid(scene):return false
+	var strategy:Dictionary=scene.private_strategy_manifest()
+	return authorizes_strategy(strategy,scene) and is_same(strategy,scene._waves._strategy_manifest) and not certificate.is_empty() and certificate==strategy.get("return_certificate",{})
+
 func actual_stage_ledger(scene:Node,manifest:Dictionary)->bool:
 	var budget=scene._waves.budget
 	if budget==null or not budget.ended or budget.failed or manifest.get("seed")!="%016x"%_attempt.seed.enemy or not stage_verify(manifest):return false
 	if _normal_witness.get("qualification")==Normal.RC2_RECORD_CLASS:
 		var candidate:Dictionary=scene.private_rc2_manifest()
 		var lib:=preload("res://combat/pressure/rc2_dynamic_library.gd")
-		return authorizes_rc2(candidate,scene) and lib.verify(candidate) and candidate.base.receipts==manifest.receipts and budget.resolved_q==candidate.total_q and budget._receipts==candidate.receipts and scene._waves.wave_index==candidate.encounter.waves.size() and scene.encounter==candidate.encounter and scene._waves._encounter==candidate.encounter
+		if not authorizes_rc2(candidate,scene) or not lib.verify(candidate) or candidate.base.receipts!=manifest.receipts:return false
+		var admitted:=candidate
+		var strategy:Dictionary=scene.private_strategy_manifest()
+		if not strategy_rules().is_empty():
+			if not authorizes_strategy(strategy,scene) or not is_same(strategy,scene._waves._strategy_manifest) or (strategy.has("return_certificate") and not scene._waves.return_reserve_completed(strategy.return_certificate)):return false
+			admitted=strategy
+		elif not strategy.is_empty() or not scene._waves._strategy_manifest.is_empty():return false
+		return budget.resolved_q==admitted.total_q and budget._receipts==admitted.receipts and scene._waves.wave_index==admitted.encounter.waves.size() and scene.encounter==admitted.encounter and scene._waves._encounter==admitted.encounter
 	return budget.resolved_q==manifest.get("total_q") and scene._waves.wave_index==manifest.encounter.waves.size()
 
 
@@ -161,6 +182,11 @@ func diagnostic_completed(scene:Node,terminal:Terminal,context:Dictionary)->bool
 		if rank_carry_enabled() and rank_proof.is_empty():return false
 		_snapshot={"version":VERSION,"origin":_origin,"normal_witness":_normal_witness,"seed":_attempt.seed,"entry":_entry.recovery,"fit":_entry.fitting,"core":outcome,"boss":proof,"resolved_q":budget.resolved_q,"public_eligible":false}
 		if rc2_recipe()=="r38_expert":_snapshot.source_profile="r38_expert"
+		if not strategy_rules().is_empty():
+			var source:Dictionary=scene.private_strategy_manifest()
+			var evidence:Dictionary={"version":1,"source":source.source_signature,"total_q":source.total_q}
+			evidence.make_read_only()
+			_snapshot.strategy_source=evidence
 		if not rank_proof.is_empty():_snapshot.rank_carry=rank_proof
 		_snapshot.make_read_only()
 	return true

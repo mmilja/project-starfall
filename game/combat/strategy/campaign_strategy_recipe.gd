@@ -7,6 +7,13 @@ const Seed:=preload("res://combat/core_attempt_seed.gd")
 const VERSION:=1
 
 static func rules(route:String,mode:StringName)->Dictionary:
+	if mode in [Seed.EXPERT,Seed.EXPERT_BULLET_CAMPAIGN]:
+		var chosen:=rules(route,Seed.NORMAL)
+		var defense:={"orbital_defense":&"r18_last_sweep","dead_colony":&"r19_loading_rail","crimson_nebula":&"r20_2_4","the_hive":&"r21_4_3","event_horizon":&"r22_2_3","final_armada":&"r23_2_3"}
+		var lateral:={"orbital_defense":&"r18_entry_patrol","dead_colony":&"r19_salvage_rail","crimson_nebula":&"r20_2_2","the_hive":&"r21_4_3","event_horizon":&"r22_1_5","final_armada":&"r23_3_3"}
+		if defense.has(route):chosen[defense[route]]={"kind":&"expert_defense","early":false}
+		if lateral.has(route) and not chosen.has(lateral[route]):chosen[lateral[route]]={"kind":&"expert_rook","early":false}
+		return chosen
 	if mode!=Seed.NORMAL:return {}
 	if route=="dead_colony":return {
 		&"r19_approach_patrol":{"kind":&"commander_sync","early":false},
@@ -51,7 +58,7 @@ static func rules(route:String,mode:StringName)->Dictionary:
 	}
 
 static func return_rules(base:Dictionary,mode:StringName)->Array:
-	if mode!=Seed.NORMAL:return []
+	if mode not in [Seed.NORMAL,Seed.EXPERT]:return []
 	var pair:Array=[]
 	match base.get("route",""):
 		"orbital_defense":pair=[&"r18_crossfire",&"r18_escort_sweep"]

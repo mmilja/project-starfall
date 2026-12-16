@@ -1237,18 +1237,19 @@ func _restart_attempt(reproduced: Dictionary) -> void:
 			encounter=pressure.encounter
 	_strategy_lab_manifest={}
 	_strategy_campaign_manifest={}
-	var campaign_rules:Dictionary=_normal_campaign.strategy_rules() if _normal_campaign!=null else {}
+	var strategy_authority:RefCounted=_normal_campaign if _normal_campaign!=null else _expert_foundation
+	var campaign_rules:Dictionary=strategy_authority.strategy_rules() if strategy_authority!=null and strategy_authority.has_method("strategy_rules") else {}
 	if not campaign_rules.is_empty():
 		var strategy:Dictionary=load("res://combat/strategy/campaign_strategy_recipe.gd").compile(_private_rc2_manifest,_qualified_attempt.get("seed",{}))
 		var migrated:ManifestRecovery
 		if strategy.get("ok",false):migrated=load("res://combat/pressure/rc2_integrated_recovery.gd").rebase_strategy(_manifest_recovery,strategy)
-		if migrated==null or not _waves.install_strategy_grammar(strategy,_core_record_probe_store,_volatile_tail_active,_normal_campaign,self):
+		if migrated==null or not _waves.install_strategy_grammar(strategy,_core_record_probe_store,_volatile_tail_active,strategy_authority,self):
 			_wave_label.text="Campaign strategy unavailable: "+String(strategy.get("reason","source admission"))
 			set_physics_process(false);_ship.set_physics_process(false);return
 		_manifest_recovery=migrated
 		_strategy_campaign_manifest=strategy
 		encounter=strategy.encounter
-		if strategy.has("return_certificate") and not _waves.install_return_reserve(strategy.return_certificate,_core_record_probe_store,_manifest_recovery,_normal_campaign,self):
+		if strategy.has("return_certificate") and not _waves.install_return_reserve(strategy.return_certificate,_core_record_probe_store,_manifest_recovery,strategy_authority,self):
 			_wave_label.text="Campaign return reserve unavailable"
 			set_physics_process(false);_ship.set_physics_process(false);return
 	if not _strategy_lab_rules.is_empty():

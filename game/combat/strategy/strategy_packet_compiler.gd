@@ -117,7 +117,7 @@ static func _death_bins(spawn:SpawnEvent,route:FlightRoute,radius:float)->Array[
 static func compile(source:CombatEncounter,route_id:StringName,wave_id:StringName,seed:Dictionary,spec:Dictionary,available_q:int,early:=false)->Dictionary:
 	if source==null or route_id.is_empty() or Seed.reproduce(seed).is_empty() or available_q<1 or available_q>Price.MAX_Q:return _bad("Invalid packet source, seed or remaining budget")
 	for key in spec:
-		if key not in ["evasive","volatile","commander"]:return _bad("Unsupported strategy option")
+		if key not in ["evasive","volatile","commander","expert_defense"]:return _bad("Unsupported strategy option")
 	if spec.is_empty():return _bad("No strategic branch")
 	var original:=Catalog.new(source)
 	if not original.errors.is_empty():return _bad("Invalid encounter catalog")
@@ -135,6 +135,11 @@ static func compile(source:CombatEncounter,route_id:StringName,wave_id:StringNam
 	if not commander.is_empty():
 		passives.append(commander.owner.id);occupied[commander.owner.id]=true
 		for member in commander.members:occupied[member]=true
+	if spec.has("expert_defense"):
+		if not Evasion.expert_seed(seed) or not spec.expert_defense is StringName or occupied.has(spec.expert_defense):return _bad("Foreign or conflicting Expert defense")
+		var armored:=_actor(wave,spec.expert_defense)
+		if armored==null or armored.expert_defense_cycles not in [2,3] or original.enemies[armored.enemy_id].behavior!=Enemy.Behavior.BASTION or not armored.reward_id.is_empty() or not armored.demonstration_module.is_empty():return _bad("Invalid actual finite Expert defense")
+		occupied[armored.id]=true
 	var evasion_id:StringName=&""
 	var choices:Array[FlightRoute]=[]
 	var selected:=0
@@ -170,6 +175,7 @@ static func compile(source:CombatEncounter,route_id:StringName,wave_id:StringNam
 	var maximum:=0;var base_q:=0
 	var rows:Array[Dictionary]=[]
 	var volatile_roles:Array[StringName]=[]
+	if spec.has("expert_defense"):volatile_roles.append(spec.expert_defense)
 	var physical_reward:Array[StringName]=[]
 	if spec.has("volatile"):
 		volatile_roles.append(spec.volatile)
