@@ -177,13 +177,13 @@ func verify() -> void:
 			if not stack.contacts.is_empty() and stack.contacts[0].absorbed:
 				controlled_absorptions += 1
 			check(not stack.contacts.is_empty() and stack.contacts[0].absorbed, "Existing Ambush contact spends physical shield")
-	# Explicit negative guard: even the private comparison cannot shift Legacy.
-	scene.first_flank_window = true
-	prepare("pulse_cannon", false, false, 8, 0, true)
+	# Explicit negative guard: ordinary Core must never activate the opt-in geometry comparison.
+	scene.first_flank_window = false
+	prepare("pulse_cannon", true, false, 8, 0, true)
 	for _i in 220:
 		if scene._terminal != null: break
 		step(360, false, false)
-	check(scene._terminal is Bastion and not scene._terminal._first_flank_comparison, "Legacy never activates flank candidate")
+	check(scene.run.uses_core_rules() and scene._terminal is Bastion and not scene._terminal._first_flank_comparison, "Ordinary Core never activates an unselected flank candidate")
 	check(store.profile == profile_before, "No profile or settings changes from N01 fixture")
 	for player: AudioStreamPlayer in scene.find_children("*", "AudioStreamPlayer", true, false): player.stop()
 	scene.queue_free()

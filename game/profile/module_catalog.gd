@@ -16,7 +16,7 @@ const SLOT_MODULES := {
 }
 
 
-const ACCELERATOR_EFFECT := "25% faster steering with standard shield behavior."
+const ACCELERATOR_EFFECT := "25% faster steering at stock rank; earned paths tune movement."
 
 const ACQUISITION := {
 	"anchor_shot": "Collect the marked Relay Gantry tail Rook recovery and win Dead Colony.",
@@ -58,14 +58,14 @@ const TRADE_OFFS := {
 	"rail_capacitor": "One stored charge. The shot stops on a boss.",
 	"interceptor_pod": "Short range and one stored charge, spent on clearing bolts.",
 	"signal_dart": "Requires a follow-up hit within two seconds. Stores two charges.",
-	"standard_shield": "120 ms reflect window. Absorbs cost 12 energy on top of hold drain.",
-	"vector_lens": "80 ms reflect window, down from 120 ms.",
+	"standard_shield": "Improves physical pickup reach; no extra shield slots.",
+	"vector_lens": "Steering-linked aim bias trades head-on consistency for motion control.",
 	"engine_accelerator": "Takes the utility slot. Steer around rail attacks.",
-	"reflection_lens": "180 ms reflect window with faster hold drain.",
-	"warden_shield_core": "Recharge starts after 1.5 seconds instead of 1.",
-	"induction_coil": "18 energy per absorb and faster hold drain.",
-	"flux_regulator": "The refund needs timing. Recharge starts after 1.5 seconds.",
-	"quick_charge_cell": "80 energy capacity instead of 100.",
+	"reflection_lens": "Projectile fan width changes; no damage or cadence bonus.",
+	"warden_shield_core": "Only improves shield pickup reach; passive shield cap stays three.",
+	"induction_coil": "Changes travel behavior of eligible paid secondaries; no free charges.",
+	"flux_regulator": "Changes the fall speed of new weapon-rank pickups, not drop odds.",
+	"quick_charge_cell": "Changes the timing and reach of authored secondary-ammo pickups; no refill.",
 }
 
 const EFFECTS := {
@@ -73,22 +73,22 @@ const EFFECTS := {
 	"crossline_cannon": "Alternates left and right. Higher tiers widen the firing angle.",
 	"signal_dart": "Spend one charge to mark a target for two seconds. Hit it with primary fire for +3 damage.",
 	"sweep_disc": "One charge. Sweeps right and returns on a wider arc.",
-	"vector_lens": "Shorter reflect window. Returns shots along your aim.",
+	"vector_lens": "Vector Lens alters heading according to actual lateral movement.",
 	"threadbeam": "Hold contact with one target to build beam power.",
 	"interceptor_pod": "Clears up to four nearby bolts in a forward cone. Stores one charge.",
-	"quick_charge_cell": "Stores 80 energy. Recharge begins 0.65 seconds after release.",
-	"flux_regulator": "Reflect and release for 8 energy. Recharge begins after 1.5 seconds.",
+	"quick_charge_cell": "Supply Cell adjusts new secondary-ammo pickup fall and reach.",
+	"flux_regulator": "Flux Regulator adjusts the fall speed of new weapon-rank pickups.",
 	"relay_pod": "One charge per pod. Anchors ahead, then fires three narrow pulses.",
 	"flare_cannon": "Splits at 224 px. Higher tiers fire faster. Aim off-center at range to cover both flanks.",
 	"rail_capacitor": "One charge. Pierces one enemy, stops on a boss.",
-	"induction_coil": "Standard reflect timing. Stronger returns, costlier absorbs.",
+	"induction_coil": "Induction Coil adjusts eligible paid secondary projectile travel.",
 	"pulse_cannon": "Fast, straight pulses. Power-ups add firing lanes.",
 	"plasma_spreader": "Trades firing speed for a wide fan that catches off-center targets.",
 	"warden_plasma_cannon": "Harder hits in narrow lanes. Slower fire rate.",
 	"missile_burst": "Three missiles in a fan. Stores two charges.",
 	"warden_missile_rack": "One tracking missile per shot. Stores one charge.",
-	"standard_shield": "Reflect on activation, then hold to absorb.",
+	"standard_shield": "Standard Rig improves physical pickup reach as utility rank grows.",
 	"engine_accelerator": ACCELERATOR_EFFECT,
-	"reflection_lens": "Longer reflection window. Holding drains energy faster.",
-	"warden_shield_core": "Longer absorption. Recharge starts later.",
+	"reflection_lens": "Focus Lens adjusts primary spread without increasing damage or cadence.",
+	"warden_shield_core": "Shield Carrier Core improves passive shield pickup reach; maximum three charges.",
 }

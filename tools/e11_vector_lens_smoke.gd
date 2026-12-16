@@ -104,7 +104,7 @@ func verify() -> void:
 		check(is_zero_approx(trail._cannon.motion_heading()), "Pause clears stale aim bias")
 		trail.retry()
 		trail._ship.set_physics_process(false)
-		check(is_zero_approx(trail._cannon.motion_heading()) and trail._utility.rank == 1 and trail.run.shield_energy == 0.0
+		check(is_zero_approx(trail._cannon.motion_heading()) and trail._utility.rank == 1 and not "shield_energy" in trail.run
 			and trail.run.passive_shields == 0, "Retry resets tier ledger, movement and no active shield")
 		trail.queue_free()
 		await process_frame

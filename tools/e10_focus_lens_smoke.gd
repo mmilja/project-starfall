@@ -65,7 +65,7 @@ func verify() -> void:
 		for branch in ["A", "B"]:
 			var variant := focus_scene(module, branch)
 			compare(stock_shots, launch(variant, 3), module, Focus.width(5, branch))
-			check(variant.run.shield_energy == 0.0 and variant.run.passive_shields == 0
+			check(not "shield_energy" in variant.run and variant.run.passive_shields == 0
 				and variant._utility.reach_bonus(State.Pickup.WEAPON) == 0.0 and variant._ship.movement_multiplier == 1.0,
 				"No active shield, health, reach or movement effect")
 			if module == "crossline_cannon":

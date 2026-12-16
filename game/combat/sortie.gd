@@ -209,7 +209,7 @@ func trial_won() -> bool:
 	if not _trial_finished or not run.is_alive():
 		return false
 	match _trial_snapshot.get("id", ""):
-		Trials.THREAD: return CoreCompatibility.thread_met(run, _trial_finished) if _core_thread_probe else run.lives_lost == 0
+		Trials.THREAD: return CoreCompatibility.thread_met(run, _trial_finished)
 		Trials.RETURN: return _trial_marked_return and _trial_return_damage
 	return true
 
@@ -767,11 +767,9 @@ func _ready() -> void:
 		return
 
 	_cannon.fired.connect(_primary_fired)
-	run.lives_changed.connect(_show_lives)
 	run.loadout_changed.connect(_show_loadout)
 	run.defeated.connect(_show_defeat)
 	run.core_damage_accepted.connect(_core_contact_feedback)
-	run.life_lost.connect(_life_feedback)
 	run.pickup_applied.connect(_pickup_feedback)
 	_waves.enemy_defeated.connect(run.record_enemy_kill)
 	_waves.priority_defeated.connect(_utility.priority_defeat)
@@ -832,7 +830,6 @@ func _ready() -> void:
 					player.play())
 	_threats.broadside_fired.connect(_launch_lane)
 	_threats.heavy_fired.connect(_launch_heavy)
-	_threats.dive_contact.connect(func(): run.try_take_hit(false, &"Enemy contact"))
 	_threats.dive_contact_source.connect(func(serial: int, fraction: float):
 		run.queue_core_contact(RunState.ContactSource.DIVE, serial, StringName("dive:%d" % serial), &"Enemy contact", fraction))
 	%DefeatReturnButton.pressed.connect(func() -> void:
@@ -1097,8 +1094,8 @@ func _restart_attempt(reproduced: Dictionary) -> void:
 	var shield_cap: int = 3 if _core_thread_probe else core_passive_shield_cap
 	if not _qualified_attempt.is_empty():
 		shield_cap = _qualified_attempt.entry.recovery.shield_cap
-	run.configure_rules(RunState.Rules.CORE_V1 if core else RunState.Rules.LEGACY, core_terminal_tie, shield_cap, core_contact_grace)
-	_lives_label.visible = not core
+	run.configure_rules(RunState.Rules.CORE_V1, core_terminal_tie, shield_cap if core else 3, core_contact_grace)
+	_lives_label.hide()
 	var utility_enabled := false
 	if core and not selected_fit.is_empty():
 		utility_enabled = _utility.configure(gear.utility if selected_fit.utility_path != "Stock" else "", selected_fit.utility_path)
@@ -1472,11 +1469,8 @@ func _physics_process(delta: float) -> void:
 	_advance_anchors(delta, previous_parts)
 	_waves.resolve_controllers()
 	_waves.resolve_belt()
-	if run.uses_core_rules():
-		for source: StringName in _waves.belt.contact_sources(_previous_ship_position, ship_position, run.elapsed_time - delta, run.elapsed_time, Vanguard.CONTACT_RADIUS):
-			_ship_contact(RunState.ContactSource.TETHER, 0, StringName("tether:%d:%s" % [_waves.wave_index, source]), &"Tether sweep")
-	elif _waves.belt.contact(_previous_ship_position, ship_position, run.elapsed_time - delta, run.elapsed_time, Vanguard.CONTACT_RADIUS):
-		run.try_take_hit(false, &"Tether sweep")
+	for source: StringName in _waves.belt.contact_sources(_previous_ship_position, ship_position, run.elapsed_time - delta, run.elapsed_time, Vanguard.CONTACT_RADIUS):
+		_ship_contact(RunState.ContactSource.TETHER, 0, StringName("tether:%d:%s" % [_waves.wave_index, source]), &"Tether sweep")
 	_waves.resolve_specials()
 	for mine in _waves.mines:
 		if mine.active and maxf(ship_position.y, _previous_ship_position.y) >= mine.origin.y - Vanguard.CONTACT_RADIUS:
@@ -1489,9 +1483,8 @@ func _physics_process(delta: float) -> void:
 		if _terminal.contacts != previous_contacts:
 			_ship_contact(RunState.ContactSource.BOSS, _terminal.contacts, StringName("boss:%d" % _terminal.contacts), &"Boss attack", _terminal.core_destroyed())
 		_advance_bolts(delta, bounds, ship_position, _terminal.core_destroyed())
-		if run.uses_core_rules():
-			_advance_core_dive_sources(ship_position)
-			run.settle_core_contacts(_terminal.core_destroyed())
+		_advance_core_dive_sources(ship_position)
+		run.settle_core_contacts(_terminal.core_destroyed())
 		_terminal.resolve_step()
 		if _terminal.outcome != Terminal.Outcome.FIGHTING:
 			_cannon.require_fresh_fire()
@@ -1513,20 +1506,15 @@ func _physics_process(delta: float) -> void:
 			queue_redraw()
 			return
 	else:
-		if not run.uses_core_rules():
-			_waves.resolve_clear()
 		_advance_bolts(delta, bounds, ship_position)
-		if run.uses_core_rules():
-			_advance_core_dive_sources(ship_position)
-			run.settle_core_contacts()
-			if run.is_alive():
-				_waves.resolve_clear()
+		_advance_core_dive_sources(ship_position)
+		run.settle_core_contacts()
+		if run.is_alive():
+			_waves.resolve_clear()
 	if run.is_alive():
 		_range.advance_pickups(delta, bounds, _previous_ship_position, ship_position)
 		if fixture_hazards:
 			_launch_due_bolts()
-		elif not run.uses_core_rules():
-			_threats.advance(_waves.live_enemies, run.elapsed_time, _previous_ship_position, ship_position)
 	if _adaptive_pickup != null:
 		_adaptive_pickup.settle(run, _range, _waves.wave_index)
 	if _manifest_recovery != null:
@@ -1561,11 +1549,8 @@ func _advance_core_dive_sources(ship_position: Vector2) -> void:
 		_threats.advance(_waves.live_enemies, run.elapsed_time, _previous_ship_position, ship_position)
 
 
-func _ship_contact(source: RunState.ContactSource, serial: int, id: StringName, cause: StringName, sector_cleared := false, fraction := -1.0) -> void:
-	if run.uses_core_rules():
-		run.queue_core_contact(source, serial, id, cause, fraction)
-	else:
-		run.try_take_hit(sector_cleared, cause)
+func _ship_contact(source: RunState.ContactSource, serial: int, id: StringName, cause: StringName, _sector_cleared := false, fraction := -1.0) -> void:
+	run.queue_core_contact(source, serial, id, cause, fraction)
 
 
 func _reset_beam() -> void:
@@ -1796,7 +1781,7 @@ func _show_victory() -> void:
 			if _terminal.salvage_ids()[part] == &"anchor_shot" and part < _terminal.final_hp.size():
 				winch_destroyed = _terminal.final_hp[part] <= 0
 		_victory_snapshot = {"first_clear": not store.profile.sector_records.has(sector_id), "route": sector_id, "field": field_name(), "objective": completed_objective(), "attempt": _objective_status(), "score": run.score, "rewards": run.pending_unlocks.duplicate(),
-				"lives_lost": run.lives_lost, "gear": _visual_gear.duplicate(), "reflected": false,
+				"lives_lost": run.core_unshielded_contacts, "gear": _visual_gear.duplicate(), "reflected": false,
 				"salvage_id": String(_terminal.confirmed_id), "salvage_name": _terminal.confirmed_module,
 				"salvage_already_owned": String(_terminal.confirmed_id) in store.profile.owned_modules, "emitter_destroyed": emitter_destroyed, "winch_destroyed": winch_destroyed}
 	var names := []
@@ -2363,12 +2348,6 @@ func _ship_contact_fraction(from: Vector2, to: Vector2, radius: float) -> float:
 	return Geometry2D.segment_intersects_circle(from, to, Vector2.ZERO, radius)
 
 
-func _show_lives(remaining: int) -> void:
-	if remaining < RunState.STARTING_LIVES:
-		$Impact.play()
-	_lives_label.text = "Lives %d / %d" % [remaining, RunState.STARTING_LIVES]
-
-
 func _manifest_safe_boundary() -> bool:
 	return _bolts.is_empty()
 
@@ -2476,22 +2455,6 @@ var _last_loss := ""
 var _clear_hint := {}
 
 
-func _life_feedback(cause: StringName, remaining: int) -> void:
-	if not _trial_snapshot.is_empty():
-		if cause not in [&"Curved shot", &"Incoming shot", &"Unblockable shot"]:
-			_trial_contacts += 1
-		if _during_crossing() and _ship.position.x <= 420.0 + Vanguard.CONTACT_RADIUS:
-			_trial_crossing_hit = true
-	_last_loss = String(cause) if not cause.is_empty() else "Contact"
-	_contact_kind = &"Life lost"
-	_contact_position = _ship.position
-	_contact_until = run.elapsed_time + 0.9
-	%ContactFact.text = "Life lost · " + _last_loss
-	%ContactFact.show()
-	if remaining == 0:
-		%ContactFact.hide()
-
-
 func _core_contact_feedback(event: Dictionary) -> void:
 	if not run.uses_core_rules() or (run.passive_shield_cap == 0 and _core_bindings == null):
 		return
@@ -2519,10 +2482,7 @@ func _pickup_feedback(kind: int, before: Dictionary, after: Dictionary) -> void:
 			else:
 				%PickupFact.text = "Primary tier %d" % after.primary if after.primary > before.primary else "Tier max · +%d score" % (after.score - before.score)
 		RunState.Pickup.SHIELD:
-			if run.uses_core_rules():
-				%PickupFact.text = "Shield +1 · %d / %d" % [after.shield, run.passive_shield_cap]
-			else:
-				%PickupFact.text = "Shield +%d%%" % roundi(100.0 * (after.shield - before.shield) / run.shield_capacity) if after.shield > before.shield else "Shield already full"
+			%PickupFact.text = "Shield +1 · %d / %d" % [after.shield, run.passive_shield_cap]
 		RunState.Pickup.MISSILE:
 			%PickupFact.text = "Secondary +%d" % (after.missiles - before.missiles) if after.missiles > before.missiles else "Secondary already full"
 		RunState.Pickup.SCORE:
@@ -2621,7 +2581,7 @@ func _show_damage_feedback() -> void:
 	_ship.get_node("StarboardPlume").visible = not settings.get("Reduced flash", false) and not low
 	_apply_scenery(settings)
 	_ship.modulate = INVULNERABLE_TINT if invulnerable and not settings.get("Reduced flash", false) else Color.WHITE
-	var impact := maxf(0, run.invulnerability_remaining - (RunState.INVULNERABILITY_SECONDS - 0.16))
+	var impact := maxf(0, run.invulnerability_remaining - (run._core_grace - 0.16))
 	var offset_y := sin(impact * 70) * impact * 16 if not settings.get("Reduced shake", false) else 0.0
 	# Move only the decorative backdrop. Aim, warnings and HUD use stable coordinates.
 	$Backdrop.position.y = offset_y
@@ -2682,7 +2642,7 @@ func _show_trial_result() -> void:
 	if _trial_result_snapshot.is_empty():
 		_trial_result_snapshot = {"id": id, "field": _trial_snapshot.field, "category": _trial_snapshot.category,
 			"rule": _trial_snapshot.rule, "won": trial_won(), "score": run.score,
-			"seconds": run.elapsed_time, "lives": run.lives, "contacts": _trial_contacts,
+			"seconds": run.elapsed_time, "tier": run.primary_tier, "contacts": _trial_contacts,
 			"saves": _trial_saves, "reflects": _trial_reflects, "crossing": _crossing_outcome(),
 			"liveries": store.pending_trial_liveries(id) if trial_won() and not internal else []}
 		_show_results()
@@ -2692,8 +2652,8 @@ func _show_trial_result() -> void:
 		saved = store.bank_trial(id, result.field, result.category, result.score)
 	_trial_saved = saved == OK
 	%ResultTitle.text = "Trial complete" if result.won else "Trial goal missed"
-	_final_score.text = "%s · %s · %s\nScore %d · Lives %d\n%s" % [
-		Trials.TRIALS[id].name, result.category, result.field, result.score, result.lives, Trials.TRIALS[id].goal]
+	_final_score.text = "%s · %s · %s\nScore %d · Tier %d\n%s" % [
+		Trials.TRIALS[id].name, result.category, result.field, result.score, result.tier, Trials.TRIALS[id].goal]
 	if internal:
 		_final_score.text += "\nRule: %s · %.2f s\nContacts %d · Shield saves %d · Reflects %d\n%s\nInternal comparison · not banked" % [
 			result.rule, result.seconds, result.contacts, result.saves, result.reflects, result.crossing]

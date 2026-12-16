@@ -38,7 +38,7 @@ func verify() -> void:
 	check(a_near and not b_near and not a_far and b_far, "A converts an early near crossing; B holds for a later deep crossing")
 	pilot.fixture_results = false
 	pilot.retry()
-	check(pilot._ledger == null and not pilot.run.uses_core_rules() and store.profile == banked, "Opt-out preserves Legacy and profile state")
+	check(pilot._ledger == null and pilot.run.uses_core_rules() and store.profile == banked, "Opt-out preserves stock Core and profile state")
 	print("E08 live Anchor near A/B=", [a_near, b_near], " late deep A/B=", [a_far, b_far], " failures=", failures)
 	current_scene.queue_free()
 	var cutoff := Time.get_ticks_msec() + 350

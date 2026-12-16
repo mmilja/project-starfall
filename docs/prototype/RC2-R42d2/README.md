@@ -1,0 +1,7 @@
+# R42d2 — one survivability rule
+
+Core rank health is the only runtime rule. The historical enum alternative, life counter, life-loss signal, hit API, 1.5-second invulnerability rule, lives HUD and percentage-battery feedback are no longer functional. All physical contacts use the actual Core accepted-contact settlement, grace, passive shields, rank loss and fatal Tier 1. The old fixture eligibility switch still controls which controlled qualification and equipment tests may opt into diagnostic features; it cannot switch health rules. The Warden micro fixture uses the real Core contact settlement, preserving the current C01/C02/C15/C16/C17/C18 fixture checks.
+
+The C11 no-contact boss comparison repeats Core controls rather than invoking obsolete lives; actual shield/tier/terminal/contact cases remain. C01 and current weapon/fitting tests explicitly assert the life counter and hit API are absent. Current Core source tests C01, C02, C04, C06, C11, C21, E02, E08, E17r and X01 passed native Godot 4.7.2.
+
+Historical GF03/GF05, old Warden and old standalone Hive/Crimson/Armada scripts measured replaced presentations or legacy survival, and are superseded by actual Core C06–11, C25r–C30r, R10–R14 and R20–R29, including actual current-native captures. Remove their exact CI steps and matching old artifacts, not current gameplay tests; historical files can be deleted as a dependency closure after identifying old script preloads.

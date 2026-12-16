@@ -51,10 +51,8 @@ func prepare(gear: String, core: bool, narrow: bool, tier: int, charges: int, fi
 	scene.retry()
 	scene.set_physics_process(false)
 	scene._ship.set_physics_process(false)
-	check(scene.run.uses_core_rules() == core and scene._cannon.module_id == gear
+	check(scene.run.uses_core_rules() and scene._cannon.module_id == gear
 		and scene._cannon.deep_profile_enabled and scene.run.primary_tier_cap == 10, "Matched profile and rule launch")
-	if not core:
-		scene.run.set_shield_energy(0.0)
 	if fixed:
 		scene.run.primary_tier = tier
 		scene.run.missile_charges = 0
@@ -62,16 +60,13 @@ func prepare(gear: String, core: bool, narrow: bool, tier: int, charges: int, fi
 		scene._waves._begin_wave()
 	for _i in charges:
 		offer(State.Pickup.SHIELD)
-	check(scene.run.passive_shields == charges and scene.run.shield_energy == 0.0, "Held charges are actual pickups, no Legacy battery in control")
+	check(scene.run.passive_shields == charges and not "shield_energy" in scene.run, "Held charges are actual pickups, no Legacy battery in control")
 
 
 func boss_trace(mouse: bool, challenge := "dodge") -> Dictionary:
 	var contacts: Array[Dictionary] = []
 	var on_core := func(event: Dictionary): contacts.append(event)
-	var on_legacy := func(cause: StringName, lives: int):
-		contacts.append({"cause": cause, "lives": lives})
 	scene.run.core_damage_accepted.connect(on_core)
-	scene.run.life_lost.connect(on_legacy)
 	for _i in 220:
 		if scene._terminal != null:
 			break
@@ -80,7 +75,6 @@ func boss_trace(mouse: bool, challenge := "dodge") -> Dictionary:
 	if boss == null:
 		check(false, "Terminal must be produced by actual WaveDirector")
 		scene.run.core_damage_accepted.disconnect(on_core)
-		scene.run.life_lost.disconnect(on_legacy)
 		return {"won": false}
 	var start_tier := scene.run.primary_tier
 	var start_shields := scene.run.passive_shields
@@ -123,7 +117,6 @@ func boss_trace(mouse: bool, challenge := "dodge") -> Dictionary:
 		if not scene.run.is_alive() or boss.outcome != Terminal.Outcome.FIGHTING:
 			break
 	scene.run.core_damage_accepted.disconnect(on_core)
-	scene.run.life_lost.disconnect(on_legacy)
 	boss.bolt_launched.disconnect(on_bolt)
 	boss.curve_launched.disconnect(on_curve)
 	release()
@@ -196,8 +189,8 @@ func verify() -> void:
 		for mouse in [false, true]:
 			for rank in [1, 3, 6, 8, 10]:
 				var traces := {}
-				for mode in ["legacy", "core", "short_first", "stack"]:
-					prepare(gear, mode != "legacy", mode == "short_first", rank, 2 if mode == "stack" else 0, true)
+				for mode in ["core_repeat", "core", "short_first", "stack"]:
+					prepare(gear, true, mode == "short_first", rank, 2 if mode == "stack" else 0, true)
 					var trace := boss_trace(mouse, "tank" if mode == "stack" else "dodge")
 					traces[mode] = trace
 					print("C11 fixed ", JSON.stringify({"gear": gear, "mouse": mouse, "rank": rank, "mode": mode, "trace": trace}))
@@ -211,9 +204,9 @@ func verify() -> void:
 							"Actual aimed Ambush bolt uses one charge, not life or rank")
 					else:
 						check(trace.contacts.is_empty() and trace.entry_tier == trace.end_tier, "No-charge dodge route remains viable")
-				check(traces.legacy.open_damage == traces.core.open_damage and traces.legacy.at == traces.core.at
-					and traces.legacy.parts == traces.core.parts and traces.legacy.attack_families == traces.core.attack_families,
-					"Matched no-contact baseline changes no boss timing, damage, parts or actual attacks")
+				check(traces.core_repeat.open_damage == traces.core.open_damage and traces.core_repeat.at == traces.core.at
+					and traces.core_repeat.parts == traces.core.parts and traces.core_repeat.attack_families == traces.core.attack_families,
+					"Repeated no-contact Core baseline changes no boss timing, damage, parts or actual attacks")
 			prepare(gear, true, false, 3, 0, true)
 			var recovery := boss_trace(mouse, "recovery")
 			print("C11 injected-recovery-control ", JSON.stringify({"gear": gear, "mouse": mouse, "trace": recovery}))
