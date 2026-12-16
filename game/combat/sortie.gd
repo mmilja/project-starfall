@@ -255,13 +255,6 @@ var _attempt_fittings: Dictionary = {}
 @onready var _retry_button: Button = %RetryButton
 
 const POD_DELAY := 0.55
-const NEXT_SECTOR := {
-	SectorCatalog.ORBITAL.id: SectorCatalog.DEAD_COLONY,
-	SectorCatalog.DEAD_COLONY.id: SectorCatalog.CRIMSON,
-	SectorCatalog.CRIMSON.id: SectorCatalog.HIVE,
-	SectorCatalog.HIVE.id: SectorCatalog.HORIZON,
-	SectorCatalog.HORIZON.id: SectorCatalog.ARMADA,
-}
 
 class RelayPod extends ProjectileStream.Shot:
 	var remaining := POD_DELAY
@@ -330,7 +323,7 @@ var _visual_gear := {}
 var _launch_style := ""
 var _launch_choices := {}
 var _secondary := "missile_burst"
-var _victory_snapshot := {}
+var _unbanked_result_shown := false
 const CoreOutcome := preload("res://profile/core_outcome.gd")
 var _core_record_probe_store: Node
 var _core_record_probe_context := {}
@@ -787,9 +780,7 @@ func _ready() -> void:
 		if _core_campaign_handoff:
 			CoreCampaign.open_briefing(get_tree(), _core_record_probe_store, sector_id)
 			return
-		var context := get_node("/root/LaunchContext")
-		context.sector_id = sector_id
-		context.open_hangar(context.SELECTOR))
+		get_tree().change_scene_to_file("res://ui/title.tscn"))
 	%SectorSelect.pressed.connect(func() -> void:
 		if leave_normal_campaign():
 			return
@@ -809,9 +800,7 @@ func _ready() -> void:
 		if _core_campaign_handoff:
 			CoreCampaign.open_briefing(get_tree(), _core_record_probe_store, CoreCampaign.next_original(sector_id))
 			return
-		var context := get_node("/root/LaunchContext")
-		context.sector_id = NEXT_SECTOR[sector_id].id
-		get_tree().change_scene_to_file(context.SELECTOR))
+		return)
 	if _core_campaign_handoff:
 		_core_compare_button = Button.new()
 		_core_compare_button.name = "CoreCompareRecovered"
@@ -918,7 +907,7 @@ func _restart_attempt(reproduced: Dictionary) -> void:
 	_objective_serial = -1
 	_missed = ""
 	_source_seen = false
-	_victory_snapshot.clear()
+	_unbanked_result_shown = false
 	_core_record_probe_snapshot = {}
 	_core_record_probe_context = {}
 	_clear_feedback()
@@ -1706,91 +1695,32 @@ func _hit_target(from: Vector2, to: Vector2, damage: int) -> bool:
 
 
 func _show_victory() -> void:
-	if is_core_practice() or _victory_saved or _expert_diagnostic_finished or _terminal == null or _terminal.outcome != Terminal.Outcome.VICTORY:
+	if is_core_practice() or _victory_saved or _unbanked_result_shown or _expert_diagnostic_finished or _terminal == null or _terminal.outcome != Terminal.Outcome.VICTORY:
 		return
 	if not _core_record_probe_context.is_empty():
 		_show_core_record_probe_result()
 		return
+	# Directly mounted scenes have no live campaign or test-probe authority.
+	# Show a useful diagnostic result, but never bank equipment, an old
+	# score, route entitlement or an extra recovery. Retry is still local.
+	_unbanked_result_shown = true
 	_terminal.results.hide()
 	_show_results()
-	var store := get_node("/root/LocalProfile")
-	if _victory_snapshot.is_empty():
-		var emitter_destroyed := false
-		var winch_destroyed := false
-		for part: int in _terminal.salvage_ids():
-			if _terminal.salvage_ids()[part] == &"flare_cannon" and part < _terminal.final_hp.size():
-				emitter_destroyed = _terminal.final_hp[part] <= 0
-			if _terminal.salvage_ids()[part] == &"anchor_shot" and part < _terminal.final_hp.size():
-				winch_destroyed = _terminal.final_hp[part] <= 0
-		_victory_snapshot = {"first_clear": not store.profile.sector_records.has(sector_id), "route": sector_id, "field": field_name(), "objective": completed_objective(), "attempt": _objective_status(), "score": run.score, "rewards": run.pending_unlocks.duplicate(),
-				"lives_lost": run.core_unshielded_contacts, "gear": _visual_gear.duplicate(), "reflected": false,
-				"salvage_id": String(_terminal.confirmed_id), "salvage_name": _terminal.confirmed_module,
-				"salvage_already_owned": String(_terminal.confirmed_id) in store.profile.owned_modules, "emitter_destroyed": emitter_destroyed, "winch_destroyed": winch_destroyed}
-	var names := []
-	var owned := []
-	for id in _victory_snapshot.rewards:
-		if id in store.profile.owned_modules:
-			owned.append(_victory_snapshot.rewards[id])
-		else:
-			names.append(_victory_snapshot.rewards[id])
-	if store.earns_quick_charge(_victory_snapshot.route):
-		names.append("Quick-Charge Cell")
-	for style in store.victory_styles(_victory_snapshot.route, _victory_snapshot.gear, _victory_snapshot.reflected, _victory_snapshot.rewards.keys(), _victory_snapshot.lives_lost):
-		names.append(str(style).capitalize())
-	var liveries: Array[String] = []
-	if not fixture_results:
-		liveries = store.pending_liveries(_victory_snapshot.route, _victory_snapshot.objective)
-	var saved: Error = OK if fixture_results else store.bank_victory(_victory_snapshot.route, _victory_snapshot.rewards, _victory_snapshot.score, _victory_snapshot.gear, _victory_snapshot.reflected, _victory_snapshot.lives_lost, _victory_snapshot.objective, _victory_snapshot.field)
-	_victory_saved = saved == OK
-	%ResultTitle.text = _victory_title()
-	for livery in liveries:
-		names.append(("Unlocked livery: " if _victory_saved else "Pending livery: ") + livery.capitalize())
-	%SaveRetry.visible = not _victory_saved
-	_retry_button.visible = _victory_saved
-	%DefeatReturnButton.visible = _victory_saved
-	%SectorSelect.visible = _victory_saved
-	var status := "Victory banked • Recoveries kept in Hangar" if _victory_saved else "Save failed (%s). Pending" % error_string(saved)
-	if fixture_results:
-		status = "Fixture recovery"
+	%ResultTitle.text = "Diagnostic clear · not banked"
+	if not _terminal.confirmed_module.is_empty():
+		%ResultTitle.text += " · " + _terminal.confirmed_module
+	var summary := _core_result_summary() if _core_bindings != null else "Score %d" % run.score
 	if _manifest_tactics != null:
-		_final_score.text = _manifest_grade() + ("\n" + _core_result_summary() if _core_bindings != null else "") + "\nInternal qualification · not banked"
-		if not names.is_empty():
-			_final_score.text += "\n" + "\n".join(names)
-	elif _core_bindings != null:
-		_final_score.text = _core_result_summary() + "\nFixture recovery · not banked"
-		if not names.is_empty():
-			_final_score.text += "\n" + "\n".join(names)
-	else:
-		_final_score.text = "Score %d\n%s\n%s" % [_victory_snapshot.score, status, "\n".join(names)]
-	if store.catalog.is_remix(sector_id):
-		_final_score.text = store.catalog.sectors[sector_id].display_name + "\n" + _final_score.text
-		if _victory_saved and store.route_best(sector_id, _victory_snapshot.field) >= 0:
-			_final_score.text += "\nBest %d" % store.route_best(sector_id, _victory_snapshot.field)
-	if not _objective.is_empty():
-		_final_score.text += "\nAttempt: " + str(_victory_snapshot.attempt)
-	if sector_id == SectorCatalog.ARMADA.id and _victory_saved and not fixture_results and store.campaign_complete():
-		%ResultTitle.text = "Campaign complete — Command Bastion defeated"
-		_final_score.text = "Final Armada   Score %d   Best %d\nGlacier Stencil available in Hangar" % [run.score, store.route_best(sector_id, _victory_snapshot.field)]
-	if not fixture_results:
-		_final_score.text += "\nPlayfield: " + str(_victory_snapshot.field)
-	if _victory_snapshot.emitter_destroyed:
-		_final_score.text += "\nEmitter destroyed · no Flare Cannon recovery"
-	if _victory_snapshot.winch_destroyed:
-		_final_score.text += "\nWinch destroyed · no Anchor Shot recovery"
-	if is_instance_valid(_terminal.results):
-		_terminal.results.get_node("Title").text = %ResultTitle.text
-	if not owned.is_empty():
-		_final_score.text += "\nAlready owned: " + ", ".join(owned)
-	%NextSector.visible = _victory_saved and not fixture_results and NEXT_SECTOR.has(sector_id)
-	if %NextSector.visible:
-		%NextSector.text = ("Continue to " if _victory_snapshot.first_clear else "Open sector: ") + str(NEXT_SECTOR[sector_id].display_name)
+		summary = _manifest_grade() + "\n" + summary
+	_final_score.text = summary + "\nNo campaign authority · not banked"
+	for id in run.pending_unlocks:
+		_final_score.text += "\n%s · diagnostic recovery only" % run.pending_unlocks[id]
+	%SaveRetry.hide()
+	%NextSector.hide()
+	_retry_button.show()
+	%DefeatReturnButton.show()
 	_recovery_label.hide()
-	if %NextSector.visible and _victory_snapshot.first_clear:
-		%NextSector.grab_focus()
-	elif _victory_saved:
-		_retry_button.grab_focus()
-	else:
-		%SaveRetry.grab_focus()
+	_retry_button.grab_focus()
 
 
 func _manifest_grade() -> String:
@@ -1911,33 +1841,6 @@ func _open_core_compare() -> void:
 		_normal_transition = true
 	hangar.configure_core_recovery_comparison(_core_record_probe_store, sector_id, id, _normal_campaign)
 	get_tree().change_scene_to_node(hangar)
-
-
-func _victory_title() -> String:
-	if fixture_results:
-		if _victory_snapshot.emitter_destroyed:
-			return "Victory — emitter destroyed (fixture)"
-		if not _victory_snapshot.salvage_name.is_empty():
-			return "Victory — fixture recovery: " + str(_victory_snapshot.salvage_name)
-		return "Victory — no boss salvage (fixture)"
-	if not _victory_saved:
-		if _victory_snapshot.winch_destroyed:
-			return "Victory — save pending: winch destroyed"
-		if _victory_snapshot.emitter_destroyed:
-			return "Victory — save pending: emitter destroyed"
-		if not _victory_snapshot.salvage_id.is_empty():
-			return "Victory — pending: " + str(_victory_snapshot.salvage_name)
-		return "Victory — save pending (no boss salvage)"
-	if _victory_snapshot.winch_destroyed:
-		return "Victory — winch destroyed"
-	if _victory_snapshot.emitter_destroyed:
-		return "Victory — emitter destroyed"
-	if not _victory_snapshot.salvage_id.is_empty():
-		var salvage_name: String = _victory_snapshot.salvage_name
-		if _victory_snapshot.salvage_already_owned:
-			return "Victory — %s already owned" % salvage_name
-		return "Victory — recovered " + salvage_name
-	return "Victory — no boss salvage"
 
 
 func _primary_fired() -> void:
@@ -2585,9 +2488,6 @@ func _show_results() -> void:
 			%ResultTitle.add_theme_color_override("font_color", Color("ffb3aa"))
 			%DefeatReturnButton.text = "Return to Test Lab" if is_private_lab() else "Return to Campaign"
 			_retry_button.text = "Retry · new variation"
-	var catalog = get_node("/root/LocalProfile").catalog
-	if catalog.is_remix(sector_id):
-		_final_score.text = catalog.sectors[sector_id].display_name + "\n" + _final_score.text
 	%SectorSelect.visible = not private_core_ui()
 	_defeat_menu.show()
 	_retry_button.grab_focus()

@@ -7,7 +7,8 @@ const Pricing := preload("res://combat/pressure/quarter_pricing.gd")
 const Director := preload("res://combat/wave_director.gd")
 const Terminal := preload("res://combat/terminal_encounter.gd")
 const Fixture := preload("res://combat/c21_manifest_fixture.tscn")
-const Legacy := preload("res://combat/sortie.tscn")
+const DirectFixture := preload("res://combat/sortie.tscn")
+const Warden := preload("res://combat/warden_encounter.tscn")
 const CourierFixture := preload("res://combat/encounters/courier_reinforcement_fixture.tres")
 const STEP := 1.0 / 60.0
 var failures := 0
@@ -201,11 +202,28 @@ func go() -> void:
 	proof_catalog()
 	branches()
 	await actual_route()
-	var base = Legacy.instantiate()
+	var base = DirectFixture.instantiate()
 	for child in base.find_children("*", "AudioStreamPlayer", true, false):
 		child.stream = null
 	root.add_child(base)
 	expect(base._waves.budget == null and base.run.uses_core_rules(), "Ordinary Core entry cannot opt into a guarded budget")
+	var store := root.get_node("LocalProfile")
+	var baseline: Dictionary = store.profile.duplicate(true)
+	base.set_physics_process(false)
+	base._ship.set_physics_process(false)
+	var boss := Warden.instantiate() as Terminal
+	boss.ship = base._ship
+	boss.run = base.run
+	base.add_child(boss)
+	boss.set_physics_process(false)
+	base._terminal = boss
+	boss.salvage_confirmed.connect(base._show_victory)
+	boss.damage_part(0, boss.hp[0])
+	base._physics_process(STEP)
+	expect(boss.outcome == Terminal.Outcome.OFFER and not boss.survivors.is_empty(), "Actual direct unqualified clear offers diagnostic salvage")
+	if not boss.survivors.is_empty():boss.confirm_salvage(boss.survivors[0])
+	expect(boss.outcome == Terminal.Outcome.VICTORY and base._unbanked_result_shown and not base._victory_saved and not base.get_node("%SaveRetry").visible and not base.get_node("%NextSector").visible and store.profile==baseline, "Direct unqualified terminal victory cannot save recovery or advance campaign")
+	expect(not root.get_node("LaunchContext").has_method("launch"), "No old generic launch entry")
 	base.queue_free()
 	await process_frame
 	if failures == 0:
