@@ -1865,6 +1865,15 @@ jobs:
           $code = $LASTEXITCODE
           $log | Write-Output
           if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^S11a actual Colony strategic clears=2 failures=0$')) { throw "S11a actual Colony strategic campaign failed" }
+      - name: Verify S11b actual Colony command return branches on Windows
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 's11b-colony-command-return'
+          $pilot = (Resolve-Path tools/s11b_colony_command_return_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot res://rc/private_core_entry.tscn 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^S11b actual Colony command return clears=2 failures=0$')) { throw "S11b actual Colony command return campaign failed" }
       - name: Verify S10b actual Orbital return campaign branches on Windows
         shell: pwsh
         run: |
