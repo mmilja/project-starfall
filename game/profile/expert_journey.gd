@@ -171,7 +171,9 @@ func accepted(store:Node,snapshot:Dictionary)->bool:
 func show_next_briefing(scene:Node)->bool:
 	var route:=next_route(scene)
 	if route.is_empty():return false
-	return _build_briefing(scene,route,_draft_from_fit(_stage._entry.fitting),func(fit:Dictionary):return next_scene(scene,fit))
+	var rank:int=Records.ENTRIES[Normal.CHAIN.find(route)]
+	if _stage.rank_carry_enabled():rank=maxi(rank,_stage.stage_receipt().get("rank_carry",{}).get("end",rank))
+	return _build_briefing(scene,route,_draft_from_fit(_stage._entry.fitting),func(fit:Dictionary):return next_scene(scene,fit),null,{"entry":rank})
 
 static func offer_campaign(candidate:Node,store:Node,normal:RefCounted,diagnostic_roots:Dictionary={},diagnostic_scale:=0)->Button:
 	if not Normal.isolated(store) or normal==null or not is_instance_valid(candidate) or candidate._core_record_probe_store!=store or candidate._normal_campaign!=normal or not candidate._victory_saved or normal.attest_live_completion(store).is_empty() or diagnostic_scale not in [0,100,125,150,175]:return null

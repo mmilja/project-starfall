@@ -29,6 +29,7 @@ func _start() -> void:
 	if Scope.default_requested(): _store.set_meta("starfall_core_default",true)
 	_store.set_meta("starfall_rc2_integrated",true)
 	_store.set_meta("starfall_rc2_paced_expert",true)
+	_store.set_meta("starfall_rc3_rank_carry",true)
 	var result: Error = _store.load_core_default(false) if Scope.default_requested() else _store.load_profile()
 	if result != OK or not Session.isolated(_store):
 		printerr("Private campaign profile unavailable. No progress overwritten.")

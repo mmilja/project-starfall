@@ -43,7 +43,7 @@ func title_for(store:Node)->Node:
 func cold(store:Node)->Node:
 	var snapshot:Dictionary=store.profile.duplicate(true)
 	await close_scene(current_scene);store.free()
-	var next:=Store.new();next.save_path=Scope.campaign_path();set_integrated(next);next.set_meta("starfall_rc2_paced_expert",true)
+	var next:=Store.new();next.save_path=Scope.campaign_path();set_integrated(next);next.set_meta("starfall_rc2_paced_expert",true);next.set_meta("starfall_rc3_rank_carry",true)
 	check(next.load_profile()==OK and next.profile==snapshot,"Exact cold campaign profile")
 	return next
 
@@ -54,7 +54,7 @@ func verify()->void:
 	AudioServer.set_bus_mute(AudioServer.get_bus_index(&"Effects"),true)
 	var live:=root.get_node("LocalProfile");var untouched:Dictionary=live.profile.duplicate(true)
 	DirAccess.make_dir_recursive_absolute(Scope.campaign_path().get_base_dir())
-	var store:=fresh(Scope.campaign_path());set_integrated(store);store.set_meta("starfall_rc2_paced_expert",true)
+	var store:=fresh(Scope.campaign_path());set_integrated(store);store.set_meta("starfall_rc2_paced_expert",true);store.set_meta("starfall_rc3_rank_carry",true)
 	var menu:=await title_for(store)
 	for name in ["ExpertCampaign","BulletHellCampaign","ExpertBulletHellCampaign"]:
 		check(menu.options.get_node(name).disabled,"Fresh mode locked "+name)
@@ -62,16 +62,23 @@ func verify()->void:
 	menu.options.get_node("StartNormalRouteQualification").pressed.emit();await scene_changed
 	var session:Session=current_scene._normal_campaign
 	var normal_rows:=[]
+	var actual_links:=0
+	var Carry=preload("res://profile/campaign_rank_carry.gd")
 	for i in Session.CHAIN.size():
 		var route:String=Session.CHAIN[i]
 		session._diagnostic_seed=Seed.derive("%032x"%(1501+i),Seed.NORMAL)
 		current_scene.options.get_node("LaunchLiveRoute").pressed.emit();await scene_changed
 		var scene:=current_scene as Sortie;await quiet(scene)
 		check(proof(scene,Dynamic.NormalRecipes[route]) and scene._normal_campaign==session and scene.run.primary_tier_cap==20,"Actual final Normal source "+route)
+		var expected:int=Carry.NORMAL_BASE[i] if i==0 else maxi(Carry.NORMAL_BASE[i],int(normal_rows.back().end_tier))
+		check(scene.run.primary_tier==expected and scene.run.passive_shields==0,"Actual Normal incoming rank and reset")
 		var row:=await actual(scene,i%2==1)
 		check(row.clear and row.seconds>=120 and scene._victory_saved,"Actual Normal full sector "+route)
 		if not scene._victory_saved:quit(1);return
 		print("R38 mode=Normal route=",route," seconds=",row.seconds," quiet=",row.quiet)
+		var current:Dictionary=session._rank_evidence
+		check(current.get("entry")==expected and current.get("end")==row.end_tier,"Normal actual frozen rank evidence")
+		if i>0:actual_links+=1
 		normal_rows.append(row);worst_quiet=maxf(worst_quiet,row.quiet);clears+=1
 		if i<5:scene.get_node("%NextSector").pressed.emit();await scene_changed
 	times.Normal=normal_rows
@@ -106,10 +113,16 @@ func verify()->void:
 				check(Density.verify(full) and full.version==(2 if expert else Density.VERSION) and full.total_q>source.total_q,"Actual versioned full dense source")
 				if full.is_empty():quit(1);return
 			if i==5:store.save_path=BLOCKED
+			var bases:Array=Carry.EXPERT_BASE if expert else Carry.NORMAL_BASE
+			var expected:int=bases[i] if i==0 else maxi(bases[i],int(rows.back().end_tier))
+			check(scene.run.primary_tier==expected and scene.run.passive_shields==0,"Actual same-mode entry after Retry "+label)
 			var row:=await actual(scene,i%2==1)
 			check(row.clear and row.seconds>=120 and scene.expert_diagnostic_completed(),"Actual complete sector "+label+" "+route)
 			if not scene.expert_diagnostic_completed():quit(1);return
 			print("R38 mode=",label," route=",route," seconds=",row.seconds," quiet=",row.quiet," q=",row.source_q)
+			var current:Dictionary=scene._expert_foundation.stage_receipt().get("rank_carry",{})
+			check(current.get("entry")==expected and current.get("end")==row.end_tier,"Actual frozen mode rank evidence "+label)
+			if i>0:actual_links+=1
 			rows.append(row);worst_quiet=maxf(worst_quiet,row.quiet);clears+=1
 			if i<5:
 				check(not journey.settled() and scene.get_node("%NextSector").visible,"Actual Continue offered")
@@ -134,6 +147,17 @@ func verify()->void:
 	check(FR.valid(store.profile[FR.KEY],store.profile,store) and ER.valid(store.profile[ER.KEY],store.profile,store) and live.profile==untouched and not Records.publicly_eligible(store.profile),"Actual four cold records and no ordinary mutation")
 	check(clears==24 and worst_quiet<=4.0,"Complete four-mode gameplay and bounded measured quiet")
 	check(source_stages == 24 and source_bolts > 0 and source_kinds.size() >= 3, "All actual modes have attributable projectile sources")
+	var forged:Dictionary=store.profile.duplicate(true)
+	forged[ER.KEY].campaigns.back().stages[1].rank_carry.prior="f".repeat(32)
+	check(not ER.valid(forged[ER.KEY],forged,store),"Expert forged rank predecessor rejected")
+	forged=store.profile.duplicate(true)
+	forged[FR.KEY].bullet_campaign.campaigns.back().stages[1].rank_carry.prior="f".repeat(32)
+	check(not FR.valid(forged[FR.KEY],forged,store),"Bullet forged rank predecessor rejected")
+	forged=store.profile.duplicate(true)
+	forged[FR.KEY].expert_bullet_campaign.campaigns.back().stages[1].rank_carry="invalid"
+	check(not FR.valid(forged[FR.KEY],forged,store),"Expert Bullet malformed rank proof rejected")
+	check(actual_links==20,"Exactly five true contiguous transitions per mode")
+	print("S09d2 actual four-mode rank carry stages=24 links=%d failures=%d"%[actual_links,failures])
 	print("R48b actual four mode source stages=%d bolts=%d kinds=%d failures=%d" % [source_stages, source_bolts, source_kinds.size(), failures])
 	print("R38 actual four mode clears=%d max_delta=%.3f worst_quiet=%.3f failures=%d"%[clears,max_delta,worst_quiet,failures])
 	await close_scene(current_scene);store.free();await process_frame;await process_frame;quit(int(failures>0))

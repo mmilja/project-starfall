@@ -4,6 +4,7 @@ extends RefCounted
 ## Bullet records nor test-Lab outcomes grant these mode entitlements.
 const KEY := "core_full_bullet_records"
 const VERSION := 1
+const RankCarry := preload("res://profile/campaign_rank_carry.gd")
 const CLASS := "full_bullet_campaign_rc2_v1"
 const MODES := ["bullet_campaign", "expert_bullet_campaign"]
 const LIMIT := 8
@@ -80,7 +81,7 @@ static func _row(row:Variant,mode:String,kind:String,profile:Dictionary,store:No
 		if stage is not Dictionary:return false
 		var paced:bool=stage.get("source_profile")=="r38_expert_bullet"
 		if (paced and mode!=MODES[1]) or (not paced and stage.has("source_profile")):return false
-		if stage.size()!=(9 if paced else 8) or stage.get("version")!=VERSION or stage.get("origin")!=origin or stage.get("seed") is not Dictionary or stage.get("fit") is not Dictionary or stage.get("core") is not Dictionary or stage.get("boss") is not Dictionary:return false
+		if stage.size()!=((9 if paced else 8)+int(stage.has("rank_carry"))) or stage.get("version")!=VERSION or stage.get("origin")!=origin or stage.get("seed") is not Dictionary or stage.get("fit") is not Dictionary or stage.get("core") is not Dictionary or stage.get("boss") is not Dictionary:return false
 		var core:Dictionary=stage.core
 		if not store._valid_core_summary(core) or core.field!="Classic" or core.revision!=i:return false
 		var index:=Normal.CHAIN.find(core.route)
@@ -88,7 +89,16 @@ static func _row(row:Variant,mode:String,kind:String,profile:Dictionary,store:No
 		if stage.seed.get("director")!=domain(mode) or Seed.reproduce(stage.seed).is_empty() or core.receipt!=stage.seed.root or used.has(core.receipt):return false
 		used[core.receipt]=true
 		var fit:=ExpertRecords.deep_freeze(stage.fit) as Dictionary
-		if fit.size()!=8 or fit.get("version")!=Fit.VERSION or fit.get("route")!=core.route or fit.get("status")!=Fit._fit_status(core.route) or fit.get("gear")!=core.gear or fit.get("secondary_path") not in Fit.PATHS or fit.get("utility_path") not in Fit.UTILITY_PATHS.get(core.gear.utility,[]) or fit.get("style") not in profile.owned_styles or fit.get("choices") is not Dictionary or stage.get("entry") is not Dictionary or stage.entry!=entry(mode,index,fit,stage.entry.has("supported_cap")) or (stage.entry.has("supported_cap") and mode==MODES[1] and not paced):return false
+		var expected_entry:Dictionary={}
+		if fit.get("gear") is Dictionary and fit.gear.has("secondary") and stage.get("entry") is Dictionary:expected_entry=entry(mode,index,fit,stage.entry.has("supported_cap")).duplicate()
+		if stage.has("rank_carry"):
+			var cap:=30 if mode==MODES[1] else 20
+			var bases:=RankCarry.EXPERT_BASE if mode==MODES[1] else RankCarry.NORMAL_BASE
+			var prior:Dictionary=row.stages[i-1] if i>0 else {}
+			if kind!="campaign" or stage.get("entry") is not Dictionary or not stage.entry.has("supported_cap") or not RankCarry.valid(stage.rank_carry,bases[index],cap) or not RankCarry.linked(stage.rank_carry,bases[index],cap,prior.get("rank_carry",{}),prior.get("core",{}).get("receipt","")):return false
+			expected_entry.entry_tier=stage.rank_carry.entry
+		elif i>0 and row.stages[i-1].has("rank_carry"):return false
+		if fit.size()!=8 or fit.get("version")!=Fit.VERSION or fit.get("route")!=core.route or fit.get("status")!=Fit._fit_status(core.route) or fit.get("gear")!=core.gear or fit.get("secondary_path") not in Fit.PATHS or fit.get("utility_path") not in Fit.UTILITY_PATHS.get(core.gear.utility,[]) or fit.get("style") not in profile.owned_styles or fit.get("choices") is not Dictionary or stage.get("entry") is not Dictionary or stage.entry!=expected_entry or (stage.entry.has("supported_cap") and mode==MODES[1] and not paced):return false
 		for id in fit.gear.values():
 			if id not in profile.owned_modules:return false
 		if store.available_appearance(profile,fit.style,fit.choices)!=fit.choices:return false
