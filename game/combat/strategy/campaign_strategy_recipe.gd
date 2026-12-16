@@ -15,6 +15,12 @@ static func rules(route:String,mode:StringName)->Dictionary:
 		&"r19_gantry_dive":{"kind":&"evasive","early":false},
 		&"r19_furnace_flank":{"kind":&"volatile_target","early":false},
 	}
+	if route=="crimson_nebula":return {
+		&"r20_1_2":{"kind":&"evasive","early":false},
+		&"r20_1_4":{"kind":&"commander_alternate","early":false},
+		&"r20_2_3":{"kind":&"support_control","early":false},
+		&"r20_4_4":{"kind":&"volatile_target","early":false},
+	}
 	if route!="orbital_defense":return {}
 	return {
 		&"r18_dive_screen":{"kind":&"evasive","early":true},
