@@ -55,6 +55,8 @@ var _field: Rect2
 class LiveEnemy:
 	var class_plan: RefCounted
 	var class_plan_selected := false
+	var support_plan: RefCounted
+	var support_plan_selected := false
 	var ambush: WaveDefinition.Ambush
 	var visibility := 1.0
 	var first_visible_at := -1.0
@@ -143,6 +145,7 @@ class Sequence:
 var sequences: Array[Sequence] = []
 var live_enemies: Array[LiveEnemy] = []
 var _existing_class_plans: RefCounted
+var _support_role_plans: RefCounted
 var validation_errors := PackedStringArray()
 var wave_index := 0
 var core_sector_rewards: Dictionary = {}
@@ -224,6 +227,9 @@ func resolve_controllers() -> void:
 					activation.guides.append(curve)
 		if present and not _due(activation.boundary):
 			continue
+		var live_owner:=_member(owner.id,_time)
+		var effect:=&"rail" if activation.rail!=null else &"curve"
+		if present and not _support_permits(live_owner,owner.controlled_attack_id,effect,activation.boundary):present=false
 		activation.charging = false
 		activation.resolved = true
 		activation.committed = present
@@ -234,6 +240,12 @@ func resolve_controllers() -> void:
 			for curve in activation.guides:
 				curve.launched_at = activation.boundary
 				curve_launched.emit(curve)
+			if activation.rail!=null:
+				_support_commit(live_owner,owner.controlled_attack_id,effect,activation.boundary,[],{"attack_id":owner.controlled_attack_id,"left":activation.rail.left,"right":activation.rail.right,"escape_x":activation.rail.escape_x,"ends_at":_wave_started_at+activation.rail.ends_at()})
+			else:
+				var origins:Array[Vector2]=[]
+				for curve in activation.guides:origins.append(curve.position_at(0.0))
+				_support_commit(live_owner,owner.controlled_attack_id,effect,activation.boundary,[owner.escort_id],{"attack_id":owner.controlled_attack_id,"origins":origins})
 		activation.guides.clear()
 
 
@@ -501,6 +513,28 @@ func install_existing_role_plans(route_id: StringName, seed: Dictionary, selecte
 	_existing_class_plans.begin(_encounter.waves[wave_index])
 	return true
 
+func install_support_role_plans(route_id:StringName,seed:Dictionary,selected:Dictionary)->bool:
+	if _time!=0.0 or not live_enemies.is_empty() or _support_role_plans!=null or private_lab_terminal_only or not validation_errors.is_empty() or wave_index>=_encounter.waves.size():return false
+	var adapter=load("res://combat/strategy/support_role_registry.gd").new(_encounter,route_id,seed,selected)
+	if not adapter.valid:return false
+	_support_role_plans=adapter
+	_support_role_plans.begin(_encounter.waves[wave_index],_wave_started_at)
+	return true
+
+func support_plan_events()->Array[Dictionary]:
+	var result:Array[Dictionary]=[]
+	if _support_role_plans!=null:result.assign(_support_role_plans.events)
+	return result
+
+func _support_permits(actor:LiveEnemy,id:StringName,effect:StringName,time:float)->bool:
+	return _support_role_plans==null or _support_role_plans.permits(actor,id,effect,time)
+
+func _support_commit(actor:LiveEnemy,id:StringName,effect:StringName,time:float,recipients:Array,fact:Dictionary)->void:
+	if _support_role_plans!=null:_support_role_plans.commit(actor,id,effect,time,recipients,fact)
+
+func _support_skip(actor:LiveEnemy,id:StringName,effect:StringName,time:float,reason:StringName)->void:
+	if _support_role_plans!=null:_support_role_plans.skip(actor,id,effect,time,reason)
+
 func class_plan_events() -> Array[Dictionary]:
 	var result: Array[Dictionary]=[]
 	if _existing_class_plans!=null:result.assign(_existing_class_plans.events)
@@ -510,6 +544,7 @@ func reset() -> void:
 	if not validation_errors.is_empty():
 		return
 	if _existing_class_plans!=null:_existing_class_plans.close()
+	if _support_role_plans!=null:_support_role_plans.close()
 	mines.clear()
 	belt.clear()
 	live_enemies.clear()
@@ -563,6 +598,7 @@ func advance(time: float) -> void:
 			entrant.next_attack_at = entrant.started_at + entrant.ambush.first_attack
 		live_enemies.append(entrant)
 		if _existing_class_plans!=null:_existing_class_plans.attach(entrant)
+		if _support_role_plans!=null:_support_role_plans.attach(entrant)
 		_next_serial += 1
 
 	# Catch up earlier events before removing ships that exit on this tick.
@@ -571,6 +607,7 @@ func advance(time: float) -> void:
 		var enemy := live_enemies[index]
 		if enemy.withdrawing():
 			if enemy.class_plan!=null:enemy.class_plan.interrupt(&"withdrawn")
+			if enemy.support_plan!=null:enemy.support_plan.interrupt(&"withdrawn")
 			if _due(enemy.withdraw_at + WITHDRAW_SECONDS):
 				live_enemies.remove_at(index)
 			else:
@@ -591,6 +628,7 @@ func advance(time: float) -> void:
 			age -= clampf(age - enemy.spawn.attack_at_seconds + SPECIAL_WARNING, 0, SPECIAL_WARNING)
 		if enemy.route.exits_on_completion and not enemy.required and age + RunState.TIME_EPSILON >= enemy.route.travel_seconds:
 			if enemy.class_plan!=null:enemy.class_plan.interrupt(&"source_exit")
+			if enemy.support_plan!=null:enemy.support_plan.interrupt(&"source_exit")
 			authored_enemy_exited.emit(wave_index, enemy.spawn.id, enemy.position)
 			live_enemies.remove_at(index)
 		else:
@@ -598,6 +636,9 @@ func advance(time: float) -> void:
 			enemy.position = enemy.route.position_at(age)
 			if _existing_class_plans!=null and enemy.class_plan_selected:_existing_class_plans.advance_actor(enemy,time)
 
+	if _support_role_plans!=null:
+		for enemy in live_enemies:
+			if enemy.support_plan_selected:_support_role_plans.advance_actor(enemy,time,self)
 
 	_step_curves()
 
@@ -638,10 +679,17 @@ func _step_curves() -> void:
 				if event.physical_origin:
 					var launcher := _member(event.emitter, _time)
 					warning_curve.threat_source = ThreatSource.new(ThreatSource.Kind.ENEMY_MUZZLE, launcher.spawn.id, launcher.serial, muzzle, commit)
+					var key:=StringName("curve_%d"%_next_curve)
+					if not _support_permits(launcher,key,&"curve",commit):
+						warning_curve=null
+						_next_curve+=1
+						continue
+					curve_launched.emit(warning_curve)
+					_support_commit(launcher,key,&"curve",commit,[],{"origin":muzzle,"emitter":launcher.spawn.id})
 				else:
 					var launcher_id := StringName("%s/%d/gravity_emitter/%d" % [_encounter.id, wave_index, _next_curve])
 					warning_curve.threat_source = ThreatSource.new(ThreatSource.Kind.WORLD_FIXTURE, launcher_id, _next_curve, muzzle, commit)
-				curve_launched.emit(warning_curve)
+					curve_launched.emit(warning_curve)
 		warning_curve = null
 		_next_curve += 1
 
@@ -658,12 +706,18 @@ func resolve_specials() -> void:
 	for enemy in live_enemies:
 		if pending_pairs.has(enemy.spawn.id) and _due(enemy.next_attack_at):
 			enemy.spent = true
+			var children:Array=pending_pairs[enemy.spawn.id]
+			var admitted:Array[StringName]=[]
+			for child in children:admitted.append(child.id)
+			if not _support_permits(enemy,&"call",&"call",_time):
+				pending_pairs.erase(enemy.spawn.id);continue
 			var upcoming := _spawns.slice(_next_spawn)
-			upcoming.append_array(pending_pairs[enemy.spawn.id])
+			upcoming.append_array(children)
 			upcoming.sort_custom(_spawn_before)
 			_spawns = upcoming
 			_next_spawn = 0
 			pending_pairs.erase(enemy.spawn.id)
+			_support_commit(enemy,&"call",&"call",_time,admitted,{"reserved_count":admitted.size()})
 	for enemy in live_enemies:
 		if enemy.definition.behavior in [Enemy.Behavior.MENDER, Enemy.Behavior.MINE_LAYER, Enemy.Behavior.BROADSIDE]:
 			if not enemy.spent and enemy.warned_attack_at != enemy.next_attack_at and _due(enemy.next_attack_at - SPECIAL_WARNING):
@@ -675,11 +729,15 @@ func resolve_specials() -> void:
 			Enemy.Behavior.MENDER:
 				enemy.spent = true
 				var escort := repair_target(enemy)
-				if escort:
+				if escort and _support_permits(enemy,&"repair",&"repair",_time):
+					var before:=escort.health
 					var amount := floori(escort.max_health * enemy.spawn.repair_fraction)
 					escort.health = mini(escort.max_health, escort.health + amount)
+					_support_commit(enemy,&"repair",&"repair",_time,[escort.spawn.id],{"before":before,"after":escort.health,"bound":amount,"max_health":escort.max_health})
+				elif escort==null:_support_skip(enemy,&"repair",&"repair",_time,&"recipient_absent")
 			Enemy.Behavior.MINE_LAYER:
 				enemy.spent = true
+				if not _support_permits(enemy,&"mine",&"mine",_time):continue
 				var mine := Mine.new()
 				mine.spawn = enemy.spawn
 				mine.origin = enemy.position + Vector2.DOWN * (enemy.radius + 22)
@@ -689,6 +747,7 @@ func resolve_specials() -> void:
 				var mine_id := StringName("%s/%d/mine/%s" % [_encounter.id, wave_index, enemy.spawn.id])
 				mine.threat_source = ThreatSource.new(ThreatSource.Kind.MINE, mine_id, enemy.serial, mine.origin, enemy.next_attack_at)
 				mines.append(mine)
+				_support_commit(enemy,&"mine",&"mine",_time,[],{"mine_id":mine_id,"origin":mine.origin,"active_at":mine.active_at,"ends_at":mine.ends_at})
 	for index in range(mines.size()-1, -1, -1):
 		var mine := mines[index]
 		if _due(mine.ends_at):
@@ -729,6 +788,7 @@ func damage(enemy: LiveEnemy, amount: int) -> void:
 		objective_fact.emit(_encounter.waves[wave_index].id, enemy.spawn.id, &"opening_damage", enemy.serial, enemy.opening_index, &"")
 	if enemy.health == 0:
 		if enemy.class_plan!=null:enemy.class_plan.interrupt(&"lethal_hit")
+		if enemy.support_plan!=null:enemy.support_plan.interrupt(&"lethal_hit")
 		var activation: Activation = activations.get(enemy.spawn.controlled_attack_id)
 		if activation != null and activation.owner == enemy.spawn:
 			activation.disabled_by_hit = true
@@ -846,6 +906,7 @@ func resolve_clear(terminal_destroyed := false) -> void:
 		if not budget.settle(wave_index, terminal_destroyed):
 			return
 	if _existing_class_plans!=null:_existing_class_plans.close()
+	if _support_role_plans!=null:_support_role_plans.close()
 	# A cleared wave never carries disengaging actors into the next wave.
 	# Already committed linked bolts are independent of these actors.
 	live_enemies.clear()
@@ -945,6 +1006,7 @@ func rail_projector(rail: WaveDefinition.Rail) -> WorldProjector:
 func _begin_wave() -> void:
 	var wave := _encounter.waves[wave_index]
 	if _existing_class_plans!=null:_existing_class_plans.begin(wave)
+	if _support_role_plans!=null:_support_role_plans.begin(wave,_time)
 	if budget != null and not private_lab_terminal_only and not budget.commit(wave_index, wave.id):
 		validation_errors.append("C21 packet commit disagrees with settled budget")
 		return
@@ -1019,7 +1081,22 @@ func _release_belt_escort(spawn: Spawn) -> void:
 
 
 func resolve_belt() -> void:
-	belt.resolve(_time, belt_member, _release_belt_escort)
+	if _support_role_plans==null:
+		belt.resolve(_time,belt_member,_release_belt_escort)
+		return
+	var pending:Array[StringName]=[]
+	for state in belt.tethers+belt.releases:
+		if not state.resolved:pending.append(state.event.id)
+	var permit:=func(owner:StringName,id:StringName,effect:StringName,time:float):return _support_permits(_member(owner,_time),id,effect,time)
+	belt.resolve(_time,belt_member,_release_belt_escort,permit)
+	for state in belt.tethers:
+		if state.event.id in pending and state.committed:
+			var e=state.event
+			_support_commit(_member(e.owner_id,_time),e.id,&"tether",belt.wave_started+e.active_at(),[e.anchor_id],{"ends_at":belt.wave_started+e.ends_at(),"anchor":e.anchor_id})
+	for state in belt.releases:
+		if state.event.id in pending and state.committed:
+			var e=state.event
+			_support_commit(_member(e.owner_id,_time),e.id,&"carry",belt.wave_started+e.release_at,[e.escort_id],{"origin":state.origin,"escort":e.escort_id})
 
 
 func _spawn_before(a: Spawn, b: Spawn) -> bool:
@@ -1070,12 +1147,18 @@ func _step_groups(include_boundary: bool) -> void:
 			var id := group.escorts[sequence.index]
 			var escort := _member(id, sequence.due)
 			if sequence.resolving:
-				if escort != null and escort == sequence.pending:
+				var coordinator:=_member(group.coordinator,sequence.due)
+				var key:=StringName("group_%s_%d"%[group.coordinator,sequence.index])
+				if escort != null and escort == sequence.pending and _support_permits(coordinator,key,&"signal",sequence.due) and _support_permits(escort,key,&"formation",sequence.due):
 					var origin := escort.route.position_at(sequence.due - escort.started_at)
 					var muzzle := origin + Vector2.DOWN * escort.radius
 					emitting_linked_source = ThreatSource.new(ThreatSource.Kind.ENEMY_MUZZLE, id, escort.serial, muzzle, sequence.due)
 					linked_fired.emit(id, muzzle, sequence.due)
+					var fact:={"emitter":id,"serial":escort.serial,"origin":muzzle}
+					_support_commit(coordinator,key,&"signal",sequence.due,[id],fact)
+					_support_commit(escort,key,&"formation",sequence.due,[group.coordinator],fact)
 					emitting_linked_source = null
+				elif escort==null or escort!=sequence.pending:_support_skip(coordinator,key,&"signal",sequence.due,&"recipient_absent")
 				sequence.pending = null
 				sequence.index = (sequence.index + 1) % group.escorts.size()
 				if sequence.index == 0:

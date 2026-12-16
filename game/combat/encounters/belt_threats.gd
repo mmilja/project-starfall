@@ -38,7 +38,7 @@ func _missing(id: StringName, age: float, member: Callable) -> bool:
 	return age + RunState.TIME_EPSILON >= scene_spawns[id].at_seconds and member.call(id) == null
 
 
-func resolve(time: float, member: Callable, release: Callable) -> void:
+func resolve(time: float, member: Callable, release: Callable, permit:Callable=Callable()) -> void:
 	var age := time - wave_started
 	for state in tethers:
 		if state.resolved:
@@ -47,6 +47,7 @@ func resolve(time: float, member: Callable, release: Callable) -> void:
 		var canceled := _missing(event.owner_id, age, member) or _missing(event.anchor_id, age, member)
 		if not canceled and age + RunState.TIME_EPSILON < event.active_at():
 			continue
+		if not canceled and permit.is_valid():canceled=not bool(permit.call(event.owner_id,event.id,&"tether",wave_started+event.active_at()))
 		state.resolved = true
 		state.committed = not canceled
 		resolved.emit(event.id, state.committed, time if canceled else wave_started + event.active_at())
@@ -57,6 +58,7 @@ func resolve(time: float, member: Callable, release: Callable) -> void:
 		var canceled := _missing(event.owner_id, age, member)
 		if not canceled and age + RunState.TIME_EPSILON < event.release_at:
 			continue
+		if not canceled and permit.is_valid():canceled=not bool(permit.call(event.owner_id,event.id,&"carry",wave_started+event.release_at))
 		state.resolved = true
 		state.committed = not canceled
 		if state.committed:
