@@ -419,12 +419,6 @@ func _sector_menu() -> void:
 	briefing.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	options.add_child(briefing)
 	briefing.text += "\nPlayfield: " + context.field_for(entry.id)
-	if context.WideLayouts.available(entry.id):
-		_button("Switch to " + ("Classic" if context.field_for(entry.id) == "Wide" else "Wide"), func():
-			context.choose_field(entry.id, "Classic" if context.field_for(entry.id) == "Wide" else "Wide")
-			_sector_menu())
-	else:
-		briefing.text += " (Wide not verified for this route)"
 	for route: Dictionary in [store.catalog.CRIMSON_REMIX, store.catalog.HIVE_REMIX, store.catalog.DEAD_COLONY_REMIX, store.catalog.HORIZON_REMIX, store.catalog.ORBITAL_REMIX, store.catalog.ARMADA_REMIX]:
 		if source == route.prerequisites[0]:
 			var quick_charge_pair: bool = route.id in [store.catalog.CRIMSON_REMIX.id, store.catalog.HIVE_REMIX.id]
@@ -862,9 +856,6 @@ func _trial_menu() -> void:
 	briefing.text = "\n".join(lines)
 	briefing.custom_minimum_size.x = 0 if _scale_percent > 100 else 540
 	options.add_child(briefing)
-	_button("Switch to " + ("Wide" if field == "Classic" else "Classic"), func():
-		context.choose_trial_field(id, "Wide" if field == "Classic" else "Classic")
-		_trial_menu())
 	var launch := _button("Launch loaner", context.launch_trial.bind(id, trials.LOANER, field))
 	_button("Launch owned", context.launch_trial.bind(id, trials.OWNED, field))
 	_button("Compare in Hangar", context.open_trial_hangar.bind(id))
@@ -1052,24 +1043,6 @@ func _settings(page: String = "", focus_name: String = "") -> void:
 	match settings_page:
 		"Display":
 			_display_page(body)
-		"Playfield":
-			var field := Label.new()
-			field.text = "%s playfield · applies on next sortie." % values.get("Playfield", access.Preferences.DEFAULTS["Playfield"])
-			field.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-			field.text += " Wide is offered only on verified routes; other routes use Classic."
-			body.add_child(field)
-			var choice := OptionButton.new()
-			choice.name = "PlayfieldChoice"
-			body.add_child(choice)
-			choice.add_item("Classic")
-			choice.add_item("Wide")
-			choice.select(1 if values.get("Playfield", "Classic") == "Wide" else 0)
-			choice.item_selected.connect(func(index: int):
-				if _set_value("Playfield", choice.get_item_text(index)):
-					context.clear_field_choices()
-					field.text = choice.get_item_text(index) + " playfield · applies on next sortie. Wide is offered only on verified routes; other routes use Classic."
-				else:
-					choice.select(1 if get_node("/root/LocalProfile").profile.settings.get("Playfield", "Classic") == "Wide" else 0))
 		"Accessibility":
 			for key in ["Reduced flash", "Reduced shake", "High contrast", "Warning outlines", "Background Motion"]:
 				var toggle := CheckButton.new()
@@ -1466,8 +1439,6 @@ func _restore() -> void:
 		_apply_display(display.default_config())
 		return
 	if get_node("/root/Access").reset_page(settings_page):
-		if settings_page == "Playfield":
-			context.clear_field_choices()
 		if settings_page == "Controls" and _core_controls_active():
 			get_parent()._refresh_fire_mode()
 		if settings_page == "Accessibility" and combat:

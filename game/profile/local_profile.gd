@@ -259,7 +259,7 @@ func pending_trial_liveries(id: String) -> Array[String]:
 
 
 func bank_trial(id: String, field: String, category: String, score: int) -> Error:
-	if id not in Trials.PUBLIC_IDS or field not in ["Classic", "Wide"] or category not in [Trials.LOANER, Trials.OWNED] or score < 0:
+	if id not in Trials.PUBLIC_IDS or field != "Classic" or category not in [Trials.LOANER, Trials.OWNED] or score < 0:
 		return ERR_INVALID_DATA
 	var candidate := profile.duplicate(true)
 	var records: Dictionary = candidate.get("trial_records", {})
@@ -273,7 +273,7 @@ func bank_trial(id: String, field: String, category: String, score: int) -> Erro
 
 
 func bank_victory(sector_id: String, rewards: Dictionary[StringName, String], score: int, launch_gear: Dictionary = {}, reflected := false, lives_lost := -1, objective := "", field := "Classic") -> Error:
-	if not catalog.sectors.has(sector_id) or score < 0 or field not in ["Classic", "Wide"]:
+	if not catalog.sectors.has(sector_id) or score < 0 or field != "Classic":
 		return ERR_INVALID_DATA
 	var candidate := profile.duplicate(true)
 	if not objective.is_empty():
@@ -289,7 +289,7 @@ func bank_victory(sector_id: String, rewards: Dictionary[StringName, String], sc
 	candidate.owned_styles.append_array(victory_styles(sector_id, launch_gear, reflected, rewards.keys(), lives_lost))
 	var records: Dictionary = candidate.remix_records if catalog.is_remix(sector_id) else candidate.sector_records
 	var previous: Dictionary = records.get(sector_id, {})
-	var key := "wide_best_score" if field == "Wide" else "best_score"
+	var key := "best_score"
 	previous[key] = maxi(previous.get(key, 0), score)
 	records[sector_id] = previous
 	if catalog.is_remix(sector_id) and _quick_charge_available(candidate.remix_records, candidate.owned_modules):

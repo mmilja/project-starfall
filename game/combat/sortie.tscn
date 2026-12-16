@@ -104,12 +104,6 @@ layout_mode = 2
 theme_override_colors/font_color = Color(0.78, 0.84, 0.89, 1)
 unique_name_in_owner = true
 
-[node name="WideField" type="Label" parent="Overlay/Hud/Readout"]
-unique_name_in_owner = true
-visible = false
-layout_mode = 2
-text = "Wide playfield"
-
 [node name="WaveStatus" type="Label" parent="Overlay/Hud/Readout"]
 unique_name_in_owner = true
 layout_mode = 2

@@ -3,7 +3,6 @@ extends "access_smoke.gd"
 const Fixture := preload("res://combat/c12_classic_field_fixture.tscn")
 const Sortie := preload("res://combat/sortie.gd")
 const Fields := preload("res://combat/combat_field.gd")
-const Layouts := preload("res://combat/encounters/wide_layouts.gd")
 const Trials := preload("res://combat/trial_catalog.gd")
 
 var native: bool
@@ -30,7 +29,9 @@ func verify() -> void:
 	var saved: Dictionary = store.profile.duplicate(true)
 	root.get_node("Access").apply()
 	var context := root.get_node("LaunchContext")
-	check(context.field_for("orbital_defense") == "Wide" and context.trial_field(Trials.HOLD) == "Wide", "Wide preference continues to drive the Legacy sector and trial routes")
+	check(context.field_for("orbital_defense") == "Classic" and context.trial_field(Trials.HOLD) == "Classic" and not context.choose_field("orbital_defense","Wide") and not context.choose_trial_field(Trials.HOLD,"Wide") and not store.profile.settings.has("Playfield"), "Historical preference cannot enable removed Wide gameplay")
+	var no_rewards: Dictionary[StringName, String] = {}
+	check(store.bank_trial(Trials.HOLD,"Wide",Trials.LOANER,9999)==ERR_INVALID_DATA and store.bank_victory("orbital_defense",no_rewards,9999,{},false,-1,"","Wide")==ERR_INVALID_DATA and Trials.snapshot(store,Trials.HOLD,Trials.LOANER,"Wide",Trials.CURRENT).is_empty(),"Removed Wide cannot create new records or launch snapshots")
 	check(store.route_best("orbital_defense", "Classic") == 1200 and store.route_best("orbital_defense", "Wide") == 4300
 		and store.trial_best(Trials.HOLD, "Wide", Trials.LOANER) == 1490, "Historic Classic/Wide and trial bests remain readable and distinct")
 	if native:
@@ -39,7 +40,7 @@ func verify() -> void:
 			return
 	else:
 		root.size = Vector2i(540, 720)
-	await load_fixture(false)
+	await load_fixture()
 	check(scene.field_rect == Fields.CLASSIC and scene.run.uses_core_rules() and scene._adaptive_pickup != null, "Internal Classic uses Core even with saved Wide selection")
 	var authored: PackedVector2Array = scene.encounter.routes[0].points.duplicate()
 	await verify_geometry("fitting native client" if native else "logical minimum 540×720", authored, 155.0)
@@ -53,19 +54,8 @@ func verify() -> void:
 		await verify_geometry("simulated landscape client", authored, 565.0)
 		print("C12 graphical backend unavailable; logical client size/input mapping only")
 	check(store.profile == saved, "Core fixture and unconfirmed display changes do not migrate or overwrite settings")
-	await load_fixture(true)
-	check(scene.field_rect == Fields.WIDE and not scene.run.uses_core_rules() and scene._adaptive_pickup == null
-		and root.content_scale_size == Vector2i(Fields.WIDE.size), "An explicitly authored Wide fixture stays Legacy, without Core drops")
-	context.launch("orbital_defense")
-	await scene_changed
-	scene = current_scene as Sortie
-	check(scene.field_name() == "Wide" and not scene.run.uses_core_rules(), "Actual Legacy launch retains Wide untouched")
-	await stop_audio(scene)
-	context.launch_trial(Trials.HOLD, Trials.LOANER, "Wide")
-	await scene_changed
-	scene = current_scene as Sortie
-	check(scene.field_name() == "Wide" and not scene.run.uses_core_rules() and scene.trial_snapshot().field == "Wide", "Actual Legacy trial launch retains its selected Wide")
-	check(store.load_profile() == OK and store.profile == saved and store.route_best("orbital_defense", "Wide") == 4300, "Cold read preserves both records and prior preferences")
+	check(not ResourceLoader.exists("res://combat/encounters/wide_layouts.gd") and not ResourceLoader.exists("res://combat/wide_fixture.tscn"),"Wide runtime and fixture removed")
+	check(store.load_profile() == OK and store.profile == saved and store.route_best("orbital_defense","Wide")==4300,"Cold read preserves historical field records")
 	await stop_audio(scene)
 	scene.queue_free()
 	await process_frame
@@ -73,7 +63,7 @@ func verify() -> void:
 	while Time.get_ticks_msec() < deadline:
 		await process_frame
 	if failures == 0:
-		print("C12 internal Classic layout, display framing and Legacy preservation passed (native=", native, ")")
+		print("C12 current Classic layout, display framing and historical record preservation passed (native=", native, ")")
 	quit(int(failures != 0))
 
 func stop_audio(sortie: Sortie) -> void:
@@ -87,11 +77,8 @@ func stop_audio(sortie: Sortie) -> void:
 		player.stream = null
 
 
-func load_fixture(wide: bool) -> void:
+func load_fixture() -> void:
 	var fixture := Fixture.instantiate() as Sortie
-	if wide:
-		fixture.field_rect = Fields.WIDE
-		fixture.encounter = Layouts.authored("orbital_defense", fixture.encounter)
 	for player in fixture.find_children("*", "AudioStreamPlayer", true, false):
 		player.stream = null
 	change_scene_to_node(fixture)
@@ -102,7 +89,7 @@ func load_fixture(wide: bool) -> void:
 
 func verify_geometry(label: String, authored: PackedVector2Array, target_x: float) -> void:
 	check(scene.field_rect == Rect2(0, 0, 720, 960) and root.get_visible_rect().size == Vector2(720, 960)
-		and scene.encounter.routes[0].points == authored and scene._field_camera == null, label + ": no geometry or camera migration")
+		and scene.encounter.routes[0].points == authored and scene.find_children("*","Camera2D",true,false).is_empty(), label + ": no geometry or camera migration")
 	check(scene._ship.position.y == 864.0 and is_zero_approx(scene._ship.rotation), label + ": plain Classic steering axis")
 	var viewport := Rect2(Vector2.ZERO, root.get_visible_rect().size)
 	check(viewport.encloses(scene._loadout_label.get_global_rect()) and viewport.encloses(scene.get_node("%RouteName").get_global_rect()),

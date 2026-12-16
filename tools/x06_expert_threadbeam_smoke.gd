@@ -64,7 +64,6 @@ func earn_legacy_threadbeam(path:String)->Node:
 		if FileAccess.file_exists(file):DirAccess.remove_absolute(file)
 	live.save_path=path
 	check(live.load_profile()==OK and live.profile.sector_records.is_empty() and not context.available("crimson_nebula_remix"),"Fresh isolated legacy profile has locked Remix")
-	context.clear_field_choices()
 	var route_rows:=[]
 	for route_id in ["orbital_defense","dead_colony","crimson_nebula"]:
 		check(context.available(route_id),"Actual authored legacy prerequisite for "+route_id)
