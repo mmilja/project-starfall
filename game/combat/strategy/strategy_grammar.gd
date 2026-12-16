@@ -208,7 +208,9 @@ static func _strengthen_return(enc:CombatEncounter,w:WaveDefinition,id:StringNam
 	var index:=-1
 	for i in enc.enemies.size():
 		if enc.enemies[i].id==spawn.enemy_id:index=i;break
-	if index<0 or enc.enemies[index].behavior!=Enemy.Behavior.ROOK:return false
+	if index<0:return false
+	var linked_hive:=enc.enemies[index].behavior==Enemy.Behavior.TARGET and w.groups.any(func(g):return g.coordinator==id or id in g.escorts)
+	if enc.enemies[index].behavior!=Enemy.Behavior.ROOK and not linked_hive:return false
 	var users:=0
 	for wave in enc.waves:
 		for a in wave.spawns:
@@ -218,6 +220,17 @@ static func _strengthen_return(enc:CombatEncounter,w:WaveDefinition,id:StringNam
 	stronger.health+=2
 	enc.enemies[index]=stronger
 	return true
+
+# Keep the ordinary relief active even when the whole optional
+# returned formation is absent. This clock is part of both priced branches.
+static func _group_return_relief(wave:WaveDefinition)->WaveDefinition:
+	var copy:=wave.duplicate(false) as WaveDefinition
+	copy.spawns=wave.spawns.duplicate()
+	var stock:=_source_actor(copy,StringName(String(wave.id)+"_relief"))
+	if stock==null:return null
+	var relief:=stock.duplicate(false) as SpawnEvent;relief.at_seconds=.3
+	copy.spawns[copy.spawns.find(stock)]=relief
+	return copy
 
 static func _return_pool(root:Dictionary,wave_id:StringName,ids:Array)->Dictionary:
 	var meta:Dictionary=root.added.get(wave_id,{})
@@ -229,6 +242,8 @@ static func _return_pool(root:Dictionary,wave_id:StringName,ids:Array)->Dictiona
 			var enc:=CombatEncounter.new();enc.id=&"rc3_return_pool"
 			var w:=Dynamic.add_packet(enc,String(wave_id),meta.template,v,right)
 			if w==null:return _bad("Missing return pool source")
+			if ids.size()==3:w=_group_return_relief(w)
+			if w==null:return _bad("Missing always-present relief")
 			enc.waves.append(w)
 			for id in ids:
 				if not _strengthen_return(enc,w,id):return _bad("Invalid reserve hull")
@@ -353,11 +368,19 @@ static func compile(base:Dictionary,seed:Dictionary,rules:Dictionary,lab_seed:=f
 		# Reserve the larger increment exactly once on the selected later
 		# slot, so a change of legal ordering cannot change tranche total.
 		var earlier:=_wave_index(runtime,rule.from_wave)
-		if earlier<0 or rule.return_ids!=[StringName(String(rule.to_wave)+"_relief")]:return _bad("Unadmitted paired return reserve")
-		var reverse_pool:=_return_pool(root,rule.from_wave,[StringName(String(rule.from_wave)+"_relief")])
+		if earlier<0:return _bad("Unadmitted paired return reserve")
+		var group_return:bool=base.route=="the_hive" and rule.from_wave in [&"r21_3_1",&"r21_3_4"] and rule.to_wave in [&"r21_3_1",&"r21_3_4"]
+		var suffixes:Array=["_leader","_left","_right"] if group_return else ["_relief"]
+		var expected:=suffixes.map(func(s):return StringName(String(rule.to_wave)+s))
+		var reverse_ids:=suffixes.map(func(s):return StringName(String(rule.from_wave)+s))
+		if rule.return_ids!=expected:return _bad("Unadmitted paired return reserve")
+		var reverse_pool:=_return_pool(root,rule.from_wave,reverse_ids)
 		if not reverse_pool.ok:return reverse_pool
 		var extra:=maxi(0,maxi(pool.maximum-base.receipts[index].debit_q,reverse_pool.maximum-base.receipts[earlier].debit_q))
 		var reserved:int=base.receipts[index].debit_q+extra
+		if group_return:
+			runtime.waves[index]=_group_return_relief(runtime.waves[index])
+			if runtime.waves[index]==null:return _bad("Missing actual always-present relief")
 		for id in rule.return_ids:
 			if not _strengthen_return(runtime,runtime.waves[index],id):return _bad("Invalid actual reserve hull")
 		var branch:=Returns._branch(runtime,runtime.waves[index],[])

@@ -139,8 +139,21 @@ static func rebase_strategy(prior:RefCounted,candidate:Dictionary)->RefCounted:
 		if not candidate.encounter.waves[index].spawns.any(func(a):return a.id==row[2]):return null
 		var q:=_strategy_progress(original.receipts,candidate.receipts,row[3])
 		if q<0:return null
-		var copy:Array=row.duplicate();copy[3]=q;rows.append(copy)
-		opportunities.append({"id":row[0],"source":row[2],"branch":token.branch,"progress_quarters":q})
+		var copy:Array=row.duplicate();copy[3]=q
+		# A preexisting adaptive token must remain available on either
+		# actual branch. The Hive's conditional complete formation may
+		# disappear, so move only its single dynamic opportunity to the
+		# always-present named relief in the very same paid packet.
+		if candidate.route=="the_hive":
+			for rule in candidate.get("return_certificate",{}).get("rules",[]):
+				var wave:WaveDefinition=candidate.encounter.waves[index]
+				if wave.id!=rule.to_wave or row[2] not in rule.return_ids:continue
+				if token.branch!=&"rc2_integrated_physical_kill" or rule.return_ids.size()!=3:return null
+				var relief:=StringName(String(wave.id)+"_relief")
+				if wave.spawns.filter(func(a):return a.id==relief and a.reward_id.is_empty()).size()!=1 or prior._slots.any(func(other):return other[1]==index and other[2]==relief):return null
+				copy[2]=relief
+		rows.append(copy)
+		opportunities.append({"id":row[0],"source":copy[2],"branch":token.branch,"progress_quarters":q})
 	if rows.size()!=profile._opportunities.size():return null
 	var revised:=Profile.create(Profile.VERSION,profile.rank_cap(),anchors,opportunities) as Profile
 	if revised==null:return null
