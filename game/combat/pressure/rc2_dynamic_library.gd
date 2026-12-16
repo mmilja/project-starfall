@@ -264,7 +264,7 @@ static func legality(wave:WaveDefinition,catalog:Catalog,strategy:Dictionary={})
 				var envelope:=Demo.envelope(module,i,muzzle,960.0+strategy.get("tail_margin",0.0))
 				if envelope.is_empty():return _bad("Missing actual demo envelope")
 				var e:=f+ceili(envelope.seconds*60)+1
-				hazards.append({"id":StringName("%s:demo%d"%[spawn.id,i]),"kind":&"rail" if module==Demo.THREADBEAM else &"projectile","span":Vector2i(f,e),"band":envelope.band,"cue":cue,"independent":true,"closure":module==Demo.THREADBEAM})
+				hazards.append({"id":StringName("%s:demo%d"%[spawn.id,i]),"kind":&"rail" if module in [Demo.THREADBEAM,Demo.ANCHOR] else &"projectile","span":Vector2i(f,e),"band":envelope.band,"cue":cue,"independent":true,"closure":module in [Demo.THREADBEAM,Demo.ANCHOR]})
 				meaningful.append(Vector2i(cue,e));duration=maxi(duration,e)
 			continue
 		match enemy.behavior:
@@ -453,6 +453,8 @@ static func source_price_facts(wave:WaveDefinition,catalog:Catalog)->Dictionary:
 					for child in Demo.split_velocities(shot.velocity):ray_time+=Demo.SPEED/child.y
 		var premium:=ceili(float(Reference.QUARTERS[Enemy.Behavior.ROOK])*maxf(0.0,ray_time/2.0-1.0))
 		if module==Demo.THREADBEAM:premium+=ceili(5.0+4.0*Demo.BEAM_HALF_WIDTH/Field.CLASSIC.size.x+Demo.BEAM_DURATION)
+		if module==Demo.ANCHOR:premium+=ceili(5.0+2.0*152.0/Field.CLASSIC.size.x+2.1)
+		if module==Demo.SWEEP:premium+=ceili(float(Reference.QUARTERS[Enemy.Behavior.ROOK])*Demo.disc_length()/Demo.DISC_SPEED/Threat.ROOK_INTERVAL)
 		for row in facts.rows:
 			if row.id==actor.id:row.q+=premium
 	# TARGET role itself owns no contact channel. A real linked escort fires

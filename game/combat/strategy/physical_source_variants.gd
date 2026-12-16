@@ -168,6 +168,8 @@ static func equipment_demo(source:CombatEncounter,wave_id:StringName,owner_id:St
 	var path:FlightRoute=original.routes[base.route_id]
 	if not path.exits_on_completion:return _bad("No finite source")
 	var point:=path.position_at(base.attack_at_seconds)
+	if module in [Demo.ANCHOR,Demo.SWEEP]:
+		point.y=Field.SHIP_Y_OFFSET-Demo.SECONDARY_DISTANCE-original.enemies[base.enemy_id].radius
 	var actor:=_clone_actor(w,base)
 	var final:=Demo.final_commit(module,base.attack_at_seconds)
 	# Exact fixed bay through both commitments, using uniform route

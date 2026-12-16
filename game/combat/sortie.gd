@@ -29,6 +29,7 @@ const FIRST_BURST_TIME := 0.6
 const BURST_INTERVAL := 1.0
 const WARNING_SECONDS := 0.3
 const BOLT_X_OFFSETS := [-9.0, 9.0]
+const DemoSecondary:=preload("res://combat/strategy/equipment_demo_secondary.gd")
 const DemoBeam:=preload("res://combat/strategy/equipment_demo_beam.gd")
 const EquipmentDemo:=preload("res://combat/strategy/equipment_demo_patterns.gd")
 const BOLT_SPEED := 440.0
@@ -618,6 +619,7 @@ var _beam_damage := 0.0
 var _secondary_held := false
 var _bolts: Array[HostileBolt] = []
 var _demo_beams:Array[DemoBeam]=[]
+var _demo_secondaries:Array[DemoSecondary]=[]
 var _previous_ship_position: Vector2
 var _next_burst_at := FIRST_BURST_TIME
 var _heavy_launched := false
@@ -946,6 +948,7 @@ func _restart_attempt(reproduced: Dictionary) -> void:
 	%ResultTitle.text = "Defeated"
 	_bolts.clear()
 	_demo_beams.clear()
+	_demo_secondaries.clear()
 	_next_bolt_serial = 0
 	_reset_beam()
 	_intercept_requested = false
@@ -2217,11 +2220,19 @@ signal equipment_demonstration_committed(module:StringName,source:ThreatSource,i
 signal equipment_demonstration_split_completed(source:ThreatSource,parent_serial:int,children:Array)
 signal equipment_demonstration_beam_started(beam:DemoBeam)
 signal equipment_demonstration_beam_completed(beam:DemoBeam)
+signal equipment_demonstration_secondary_started(value:DemoSecondary)
+signal equipment_demonstration_secondary_witnessed(value:DemoSecondary)
 
 func _launch_demonstration(at:Vector2,module:StringName,index:int)->void:
 	var source:=_threats.emitting_source
 	if not run.is_alive() or source==null or source.kind!=ThreatSource.Kind.ENEMY_MUZZLE or not source.launch_anchor.is_equal_approx(at):return
 	if _waves==null or not _waves.live_enemies.any(func(actor):return actor.serial==source.instance_serial and actor.spawn.id==source.authored_id and actor.spawn.demonstration_module==module and actor.demonstration_index==index and absf(actor.next_attack_at-source.committed_at)<=1.0/60.0+RunState.TIME_EPSILON and absf(run.elapsed_time-source.committed_at)<=RunState.TIME_EPSILON and actor.visibility>=1.0 and actor.position.is_equal_approx(at-Vector2(0,actor.radius))):return
+	if module in [EquipmentDemo.ANCHOR,EquipmentDemo.SWEEP]:
+		var demo:=DemoSecondary.new(module,source,_next_bolt_serial)
+		_next_bolt_serial+=1;_demo_secondaries.append(demo)
+		_waves.observe_equipment_secondary_start(demo,_demo_secondaries)
+		equipment_demonstration_secondary_started.emit(demo)
+		return
 	if module==EquipmentDemo.THREADBEAM:
 		var beam:=DemoBeam.new(source,_next_bolt_serial)
 		_next_bolt_serial+=1;_demo_beams.append(beam)
@@ -2274,7 +2285,24 @@ func _advance_demo_beams(delta:float,ship_position:Vector2,sector_cleared:bool)-
 			_demo_beams.remove_at(index)
 			equipment_demonstration_beam_completed.emit(beam)
 
+func _advance_demo_secondaries(delta:float,ship_position:Vector2,sector_cleared:bool)->void:
+	for index in range(_demo_secondaries.size()-1,-1,-1):
+		var demo:=_demo_secondaries[index]
+		if not run.is_alive():_demo_secondaries.remove_at(index);continue
+		var travel:=minf(delta,maxf(0.0,run.elapsed_time-demo.source.committed_at))
+		if travel<=RunState.TIME_EPSILON:continue
+		var start_fraction:=1.0-travel/delta
+		var old:=_previous_ship_position.lerp(ship_position,start_fraction)
+		var event:=demo.advance(travel,old,ship_position,run.elapsed_time)
+		if event.proof:
+			if _waves!=null:_waves.observe_equipment_secondary_witness(demo,_demo_secondaries)
+			equipment_demonstration_secondary_witnessed.emit(demo)
+		if event.fraction>=0.0:
+			_ship_contact(RunState.ContactSource.BOLT,demo.serial,StringName("secondary:%d"%demo.serial),&"Enemy secondary",sector_cleared,clampf(start_fraction+event.fraction*travel/delta,0.0,1.0))
+		if event.finished:_demo_secondaries.remove_at(index)
+
 func _advance_bolts(delta: float, bounds: Rect2, ship_position: Vector2, sector_cleared := false) -> void:
+	_advance_demo_secondaries(delta,ship_position,sector_cleared)
 	_advance_demo_beams(delta,ship_position,sector_cleared)
 	for index in range(_bolts.size() - 1, -1, -1):
 		var bolt := _bolts[index]
@@ -2330,7 +2358,7 @@ func _ship_contact_fraction(from: Vector2, to: Vector2, radius: float) -> float:
 
 
 func _manifest_safe_boundary() -> bool:
-	return _bolts.is_empty() and _demo_beams.is_empty()
+	return _bolts.is_empty() and _demo_beams.is_empty() and _demo_secondaries.is_empty()
 
 
 func _rc2_source_wave(index:int)->int:
@@ -2785,6 +2813,14 @@ func _draw() -> void:
 		draw_line(missile.position - missile.direction * 16.0, missile.position, MISSILE_COLOR, 4.0, true)
 	for disc in _discs:
 		draw_arc(disc.position, 7.0, 0.0, TAU, 16, Color.GOLD, 3.0)
+	for demo in _demo_secondaries:
+		var ink:=Color.WHITE if visual.get("High contrast",false) else Color("f5a66c")
+		if demo.module==EquipmentDemo.ANCHOR:
+			if run.elapsed_time<demo.anchor.arms_at:draw_dashed_line(demo.anchor.a,demo.anchor.b,ink,3.0,9.0)
+			else:draw_line(demo.anchor.a,demo.anchor.b,ink,4.0,true)
+			for endpoint in [demo.anchor.a,demo.anchor.b]:draw_circle(endpoint,4.0,ink,true,-1,true)
+		else:
+			draw_arc(demo.position,7.0,0.0,TAU,24,ink,3.0,true)
 	for beam in _demo_beams:
 		var from:=beam.source.launch_anchor
 		var to:=Vector2(from.x,field_rect.end.y)
