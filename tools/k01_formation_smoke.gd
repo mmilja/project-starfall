@@ -30,7 +30,13 @@ func fixture(id: String) -> void:
 	check(scene._waves.validation_errors.is_empty(), str(scene._waves.validation_errors))
 
 func pulse(start: Vector2, direction: Vector2) -> void:
-	scene._cannon.pulses.append(Shot.new(start, direction))
+	# A single rank-one contact probe uses current immutable launch fields.
+	var shot := Shot.new(start, direction)
+	shot.profile_speed = scene._cannon.SPEED
+	shot.profile_payload = 1
+	shot.profile_range = 1800.0
+	shot.launch_tier = 1
+	scene._cannon.pulses.append(shot)
 
 func guard() -> void:
 	await fixture("guarded_approach")
