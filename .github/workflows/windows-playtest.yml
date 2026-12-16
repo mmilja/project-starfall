@@ -79,6 +79,7 @@ on:
       - 'tools/r48a_threat_source_smoke.gd'
       - 'tools/r48b_world_fixture_smoke.gd'
       - 'tools/s01_rc2_strategy_baseline.gd'
+      - 'tools/s02_class_plan_smoke.gd'
       - 'tools/s01_summarize_strategy_baseline.py'
       - 'docs/prototype/RC3-S01-Baseline.md'
       - 'tools/t10_physical_rare_rank_smoke.gd'
@@ -216,6 +217,16 @@ jobs:
           $code = $LASTEXITCODE
           $log | Write-Output
           if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^R48a exact source snapshots and actual Rook emissions=1 failures=0$')) { throw "R48a actual source checks failed" }
+
+      - name: Verify S02 finite class plan and actual existing role sources
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 's02-class-plan'
+          $pilot = (Resolve-Path tools/s02_class_plan_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^S02 finite class plan roles=15 rejected=20 real_commits=1 real_cancels=1 support_commits=1 failures=0$')) { throw "S02 class plan failed" }
 
       - name: Verify R48b source-derived physical world fixtures
         shell: pwsh
