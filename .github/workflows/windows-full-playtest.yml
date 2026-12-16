@@ -157,6 +157,16 @@ jobs:
           $log | Write-Output
           if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^S07 actual scoped order kinds=5 pairs=30 malformed=6 failures=0$')) { throw "S07 scoped commander checks failed" }
 
+      - name: Verify S08 source-derived strategic branch envelopes and maximum reserve
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 's08-strategy-compiler'
+          $pilot = (Resolve-Path tools/s08_strategy_compiler_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^S08 actual source packets=14 branches=336 reserves=12 deaths=6 failures=0$')) { throw "S08 source-derived reserve checks failed" }
+
       - name: Verify R48b source-derived physical world fixtures
         shell: pwsh
         run: |
