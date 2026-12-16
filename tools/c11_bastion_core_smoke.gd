@@ -53,8 +53,6 @@ func prepare(gear: String, core: bool, narrow: bool, tier: int, charges: int, fi
 	scene._ship.set_physics_process(false)
 	check(scene.run.uses_core_rules() == core and scene._cannon.module_id == gear
 		and scene._cannon.deep_profile_enabled and scene.run.primary_tier_cap == 10, "Matched profile and rule launch")
-	if not core:
-		scene.run.set_shield_energy(0.0)
 	if fixed:
 		scene.run.primary_tier = tier
 		scene.run.missile_charges = 0
@@ -62,7 +60,7 @@ func prepare(gear: String, core: bool, narrow: bool, tier: int, charges: int, fi
 		scene._waves._begin_wave()
 	for _i in charges:
 		offer(State.Pickup.SHIELD)
-	check(scene.run.passive_shields == charges and scene.run.shield_energy == 0.0, "Held charges are actual pickups, no Legacy battery in control")
+	check(scene.run.passive_shields == charges and not "shield_energy" in scene.run, "Held charges are actual pickups, no Legacy battery in control")
 
 
 func boss_trace(mouse: bool, challenge := "dodge") -> Dictionary:

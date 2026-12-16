@@ -31,7 +31,7 @@ func state_cases() -> void:
 	state.core_damage_accepted.connect(func(event: Dictionary): events.append(event))
 	state.configure_rules(State.Rules.CORE_V1)
 	state.reset()
-	check(state.is_alive() and state.primary_tier == 3 and state.lives == 0 and state.lives_lost == 0 and state.shield_energy == 0.0, "Core starts at tier 3 without lives or battery")
+	check(state.is_alive() and state.primary_tier == 3 and state.lives == 0 and state.lives_lost == 0 and not "shield_energy" in state, "Core starts at tier 3 without lives or battery")
 	state.record_wave_clear(1)
 	check(not state.has_method("queue_protected_floor") and not state.has_method("queue_tier_credit"), "Protected floor and automatic tier credit implementation retired")
 	state.queue_core_contact(State.ContactSource.TETHER, 0, &"tether-1", &"Tether")
@@ -76,7 +76,7 @@ func state_cases() -> void:
 	state.configure_rules(State.Rules.LEGACY)
 	state.reset()
 	state.primary_tier = 3
-	check(state.try_take_hit() and state.lives == 2 and state.invulnerability_remaining == 1.5 and state.shield_energy == state.shield_capacity, "Legacy initial reserve and grace unchanged")
+	check(state.try_take_hit() and state.lives == 2 and state.invulnerability_remaining == 1.5 and not "shield_energy" in state and not state.has_method("set_shield_energy"), "Legacy initial reserve and grace unchanged")
 
 
 func impact(scene: Sortie) -> void:

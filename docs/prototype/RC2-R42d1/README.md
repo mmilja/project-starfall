@@ -1,0 +1,3 @@
+# R42d1 — delete battery state and old battery tests
+
+There is no active shield energy, maximum energy, recharge API, percent readout or energy pickup. A shield pickup attempts a real passive stack charge, respecting the configured finite cap. Core pickup/contact and all utility tests now assert the battery property is absent. Equipment descriptions reflect actual Core utility behavior, not reflection or battery regeneration. The historical three-tier/energy weapon smoke script is retired to Git history; current tier, physical pickup, scoring, retry and selected equipment coverage remains C01–C10, C15, E09–E17r and R12–R14. Native Godot 4.7.2 source import and C01, C02, C11, C17, E09, E10, E11, E12 and E17r all passed unchanged current markers.

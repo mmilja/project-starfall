@@ -98,7 +98,7 @@ func verify() -> void:
 		collect(rig, State.Pickup.SHIELD, 33.0)
 		check(rig.run.passive_shields == 0, "No shield radius improvement")
 		collect(rig, State.Pickup.SHIELD, 20.0)
-		check(rig.run.passive_shields == 1 and rig.run.shield_energy == 0.0, "Stock physical passive shield remains independent")
+		check(rig.run.passive_shields == 1 and not "shield_energy" in rig.run, "Stock physical passive shield remains independent")
 		rig.retry()
 		rig._ship.set_physics_process(false)
 		check(rig._utility.rank == 1 and rig._utility.snapshot().path == path and rig.run.passive_shields == 0 and rig.run.primary_tier == 3,
@@ -128,7 +128,7 @@ func verify() -> void:
 			toggle(engine)
 			check(is_equal_approx(move_one(engine, mouse), stock * full), "Toggle off restores immediate full cap")
 			engine._cannon.set_fire_mode("Hold")
-		check(engine.run.passive_shields == 0 and engine.run.shield_energy == 0.0
+		check(engine.run.passive_shields == 0 and not "shield_energy" in engine.run
 			and engine._utility.reach_bonus(State.Pickup.WEAPON) == 0.0, "No active shield or pickup change in Engine")
 		engine.queue_free()
 		await process_frame

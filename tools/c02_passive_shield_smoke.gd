@@ -88,7 +88,7 @@ func verify() -> void:
 	check(traced.size() == 2 and traced[1].cause == &"Curved shot" and traced[1].absorbed and scene.run.passive_shields == 2,
 		"Actual curved hull contact is absorbed")
 	scene.run.advance(15.0)
-	check(scene.run.passive_shields == 2 and scene.run.shield_energy == 0.0, "No passive recharge or legacy energy")
+	check(scene.run.passive_shields == 2 and not "shield_energy" in scene.run, "No passive recharge or legacy energy")
 	check("Shield 2 / 3" in scene._loadout_label.text and "Shield spent" in scene.get_node("%ContactFact").text
 		and scene.get_node("%ContactFact").visible and not scene.has_node("%ShieldStatus"),
 		"Reduced/high-contrast muted HUD uses numeric count and explicit damage outcome, not the legacy battery")

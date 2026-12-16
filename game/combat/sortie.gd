@@ -2519,10 +2519,7 @@ func _pickup_feedback(kind: int, before: Dictionary, after: Dictionary) -> void:
 			else:
 				%PickupFact.text = "Primary tier %d" % after.primary if after.primary > before.primary else "Tier max · +%d score" % (after.score - before.score)
 		RunState.Pickup.SHIELD:
-			if run.uses_core_rules():
-				%PickupFact.text = "Shield +1 · %d / %d" % [after.shield, run.passive_shield_cap]
-			else:
-				%PickupFact.text = "Shield +%d%%" % roundi(100.0 * (after.shield - before.shield) / run.shield_capacity) if after.shield > before.shield else "Shield already full"
+			%PickupFact.text = "Shield +1 · %d / %d" % [after.shield, run.passive_shield_cap]
 		RunState.Pickup.MISSILE:
 			%PickupFact.text = "Secondary +%d" % (after.missiles - before.missiles) if after.missiles > before.missiles else "Secondary already full"
 		RunState.Pickup.SCORE:

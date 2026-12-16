@@ -139,7 +139,7 @@ func verify() -> void:
 					at = item.position
 			check(at != Vector2.ZERO and scene.run.passive_shields == 0, "Authored Rook launch is not an immediate grant")
 			scene._range.advance_pickups(STEP, scene.field_rect, at, at)
-			check(scene.run.passive_shields == 1 and scene.run.shield_energy == 0.0,"Authored pickup grants one finite passive charge")
+			check(scene.run.passive_shields == 1 and not "shield_energy" in scene.run,"Authored pickup grants one finite passive charge")
 		scene.queue_free()
 		await process_frame
 	check(profile.profile == untouched, "No campaign ownership, preset, legacy mastery or Trial record changed in live profile")

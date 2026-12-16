@@ -35,7 +35,7 @@ func verify() -> void:
 		for mouse in [false, true]:
 			var scene := carrier(path)
 			var cap := 3
-			check(scene.run.passive_shields == 0 and scene.run.passive_shield_cap == 3 and scene.run.shield_energy == 0.0, "Stock cap, zero shield and no battery at R1")
+			check(scene.run.passive_shields == 0 and scene.run.passive_shield_cap == 3 and not "shield_energy" in scene.run, "Stock cap, zero shield and no battery at R1")
 			for i in 2:
 				collect(scene, State.Pickup.SHIELD, 20.0)
 			check(scene.run.passive_shields == 2, "Two actual physical pickup contacts")
@@ -49,7 +49,7 @@ func verify() -> void:
 			var score_before: int = scene.run.score
 			collect(scene, State.Pickup.SHIELD, 20.0)
 			check(scene._range._pickups.size() == 1 and scene.run.passive_shields == cap
-				and scene.run.score == score_before and scene.run.shield_energy == 0.0,
+				and scene.run.score == score_before and not "shield_energy" in scene.run,
 				"Overcap retains the same item, no score or recharge")
 			var item = scene._range._pickups[0]
 			scene.run.primary_tier = 10
@@ -63,7 +63,7 @@ func verify() -> void:
 				check(scene.run.passive_shields == cap - i - 1 and scene.run.primary_tier == 10,
 					"Exactly one stored shield spends before tier damage")
 			accepted_hit(scene)
-			check(scene.run.primary_tier == 9 and scene.run.passive_shields == 0 and scene.run.shield_energy == 0.0,
+			check(scene.run.primary_tier == 9 and scene.run.passive_shields == 0 and not "shield_energy" in scene.run,
 				"Accepted unshielded hit changes only normal primary tier")
 			scene.run.primary_tier = 1
 			collect(scene, State.Pickup.SHIELD, 20.0)
@@ -77,7 +77,7 @@ func verify() -> void:
 			scene.retry()
 			scene._ship.set_physics_process(false)
 			check(scene.run.primary_tier == 3 and scene.run.passive_shields == 0 and scene.run.passive_shield_cap == 3
-				and scene._utility.rank == 1 and scene.run.shield_energy == 0.0,
+				and scene._utility.rank == 1 and not "shield_energy" in scene.run,
 				"Actual Retry clears charges and restarts at stock")
 			scene.queue_free()
 			await process_frame

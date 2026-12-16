@@ -46,7 +46,7 @@ func mount(store: Node, value: Dictionary) -> Sortie:
 	scene.set_physics_process(false)
 	scene._ship.set_physics_process(false)
 	check(scene.selected_core_fit() == selected.fit and scene.selected_core_fit().is_read_only() and scene.normal_campaign_attempt().entry.is_read_only() and scene._ledger != null and scene._ledger.path() == Fit.secondary_enum(value.secondary_path), "Same N04 immutable selected origin entry, real secondary path")
-	check(scene.run.primary_tier_cap == 10 and scene.run.primary_tier == 3 and scene.run.passive_shield_cap == 3 and scene.run.passive_shields == 0 and scene.run.shield_energy == 0.0 and scene.run.missile_charges == scene.run.missile_capacity and scene._cannon.module_id == value.gear.primary, "Actual rank cap 10, stock charge, zero shield and selected primary")
+	check(scene.run.primary_tier_cap == 10 and scene.run.primary_tier == 3 and scene.run.passive_shield_cap == 3 and scene.run.passive_shields == 0 and not "shield_energy" in scene.run and scene.run.missile_charges == scene.run.missile_capacity and scene._cannon.module_id == value.gear.primary, "Actual rank cap 10, stock charge, zero shield and selected primary")
 	check(not scene.run.has_method("enable_internal_shield_reserve"),"Obsolete fourth slot method absent")
 	check(scene.run.passive_shield_cap == 3, "Selected fits cannot enable internal fourth slot even through the reserve helper")
 	return scene

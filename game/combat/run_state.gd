@@ -21,8 +21,6 @@ const INVULNERABILITY_SECONDS := 1.5
 const TIME_EPSILON := 0.000001
 const MAX_PRIMARY_TIER := 3
 const MAX_MISSILE_CHARGES := 2
-const MAX_SHIELD_ENERGY := 100.0
-const SHIELD_PICKUP_ENERGY := 35.0
 const ENEMY_KILL_POINTS := 100
 const WAVE_CLEAR_POINTS := 250
 const SCORE_PICKUP_POINTS := 50
@@ -53,8 +51,6 @@ var primary_tier := 1
 var primary_tier_cap := MAX_PRIMARY_TIER
 var missile_capacity := MAX_MISSILE_CHARGES
 var missile_charges := MAX_MISSILE_CHARGES
-var shield_capacity := MAX_SHIELD_ENERGY
-var shield_energy := MAX_SHIELD_ENERGY
 var score := 0
 var pending_unlocks: Dictionary[StringName, String] = {}
 var _credited_enemies: Dictionary[int, bool] = {}
@@ -144,7 +140,6 @@ func reset(core_entry_tier := CORE_ENTRY_TIER) -> void:
 	invulnerability_remaining = 0.0
 	primary_tier = clampi(core_entry_tier, 1, primary_tier_cap) if uses_core_rules() else 1
 	missile_charges = missile_capacity
-	shield_energy = 0.0 if uses_core_rules() else shield_capacity
 	passive_shields = 0
 	score = 0
 	pending_unlocks.clear()
@@ -193,7 +188,7 @@ func try_spend_missile() -> bool:
 
 
 func pickup_values() -> Dictionary:
-	return {"primary": primary_tier, "shield": passive_shields if uses_core_rules() else shield_energy, "missiles": missile_charges, "score": score}
+	return {"primary": primary_tier, "shield": passive_shields, "missiles": missile_charges, "score": score}
 
 
 ## False keeps an over-cap passive shield item in its ordinary falling path.
@@ -201,7 +196,7 @@ func collect_pickup(kind: Pickup) -> bool:
 	if not is_alive():
 		return false
 	var before := pickup_values()
-	if uses_core_rules() and kind == Pickup.SHIELD:
+	if kind == Pickup.SHIELD:
 		if passive_shields >= passive_shield_cap:
 			return false
 		passive_shields += 1
@@ -216,24 +211,11 @@ func collect_pickup(kind: Pickup) -> bool:
 				primary_tier += 1
 			else:
 				score += WEAPON_CAP_POINTS
-		Pickup.SHIELD:
-			set_shield_energy(shield_energy + SHIELD_PICKUP_ENERGY)
-			pickup_applied.emit(kind, before, pickup_values())
-			return true
 		Pickup.MISSILE:
 			missile_charges = mini(missile_capacity, missile_charges + 1)
 	loadout_changed.emit()
 	pickup_applied.emit(kind, before, pickup_values())
 	return true
-
-
-func set_shield_energy(energy: float) -> void:
-	if uses_core_rules():
-		return
-	var clamped := clampf(energy, 0.0, shield_capacity)
-	if clamped != shield_energy:
-		shield_energy = clamped
-		loadout_changed.emit()
 
 
 func record_enemy_kill(enemy_id: int) -> void:

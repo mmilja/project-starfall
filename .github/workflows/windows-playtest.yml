@@ -133,7 +133,6 @@ on:
       - 'tools/relay_pod_smoke.gd'
       - 'tools/crimson_nebula_smoke.gd'
       - 'tools/combat_run_smoke.gd'
-      - 'tools/combat_weapons_smoke.gd'
       - 'tools/flux_regulator_smoke.gd'
       - 'tools/final_armada_smoke.gd'
       - 'tools/command_bastion_smoke.gd'
@@ -245,13 +244,6 @@ jobs:
           $script = (Resolve-Path tools/k01_formation_smoke.gd).Path
           & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $script
           if ($LASTEXITCODE -ne 0) { throw "Formation fixture checks failed" }
-
-      - name: Verify weapon tiers, pickups, and scoring on Windows
-        shell: pwsh
-        run: |
-          $weaponsScript = (Resolve-Path tools/combat_weapons_smoke.gd).Path
-          & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $weaponsScript
-          if ($LASTEXITCODE -ne 0) { throw "The weapon and pickup checks failed" }
 
       - name: Verify R16 actual private Core balance baseline on Windows
         shell: pwsh
