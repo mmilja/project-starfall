@@ -1,0 +1,7 @@
+# RC3 S15a — Final Armada tactical fleet
+
+Three existing fleet-order packets now admit the finite Guard and Courier support action plans. The Guard’s directional plate holds for 1.8 seconds and exposes a 0.9-second recovery window, retaining its original facing and visible hull. The Courier performs a bounded lateral relocation before its actual authored call, with the original named port and starboard reinforcement owners. Destroying the Courier before that call cancels its pending arrivals; allowing the call commits the two prepriced hulls. The separate carrier-led formation and volatile-hull packet retain their own finite action plans. No background-only firing source, blanket durability increase or free entrant is introduced.
+
+Sixteen sampled actual source roots compile at 1,465 quarter-points with independent geometry and fixed gate identity. Actual Normal campaign through Final Armada and standalone replay both clear and bank. The campaign pilot kills the Courier before the call; a second real pilot lets the earlier finite side-pressure packet pass without firing, then witnesses an actual committed call from the named Courier and two physically admitted recipients. Guard protected/open states and actual volatile discharges are observed. The cold record matches the physical run and full contiguous completion is proven. Human difficulty/readability still requires playtest.
+
+Expected marker: `S15a actual Armada strategic clears=2 failures=0`.

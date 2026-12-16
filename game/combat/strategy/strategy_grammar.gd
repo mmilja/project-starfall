@@ -15,7 +15,7 @@ const Command:=preload("res://combat/strategy/commander_orders.gd")
 const Volatile:=preload("res://combat/strategy/volatile_death.gd")
 const Returns:=preload("res://combat/strategy/return_reserve.gd")
 const VERSION:=1
-const KINDS:=[&"evasive",&"commander_sync",&"commander_alternate",&"volatile_target",&"support_control",&"hive_delivery",&"lens_control"]
+const KINDS:=[&"evasive",&"commander_sync",&"commander_alternate",&"volatile_target",&"support_control",&"hive_delivery",&"lens_control",&"fleet_control"]
 const HIVE:=preload("res://combat/encounters/hive.tres")
 
 static func _bad(reason:String)->Dictionary:return {"ok":false,"reason":reason}
@@ -139,6 +139,22 @@ static func _prepare(enc:CombatEncounter,wave_id:StringName,kind:StringName,righ
 				var shielded:=actor.duplicate(false) as SpawnEvent;shielded.field_shield_seconds=1.65
 				w.spawns[w.spawns.find(actor)]=shielded
 				support.append(shielded.id)
+		&"fleet_control":
+			var guard:=_source_actor(w,StringName(String(w.id)+"_guard"))
+			var courier:=_source_actor(w,StringName(String(w.id)+"_courier"))
+			if guard==null or courier==null or courier.reinforcement_ids.size()!=2 or guard.plate_normals.size()!=2:return _bad("Physical fleet pair and owned arrivals required")
+			var adjusted:=guard.duplicate(false) as SpawnEvent
+			adjusted.plate_hold_seconds=1.8;adjusted.plate_recovery_seconds=.9
+			w.spawns[w.spawns.find(guard)]=adjusted
+			var route:FlightRoute
+			for r in copy.routes:
+				if r.id==courier.route_id:route=r;break
+			if route==null or route.points.size()!=5:return _bad("Finite moving Courier required")
+			var moved:=route.duplicate(false) as FlightRoute
+			moved.points=route.points.duplicate()
+			moved.points[2].x+=(-35.0 if right else 35.0)
+			copy.routes[copy.routes.find(route)]=moved
+			support.assign([adjusted.id,courier.id])
 		&"hive_delivery":
 			if w.groups.size()!=1:return _bad("Physical delivery needs one existing formation")
 			var group:=w.groups[0].duplicate(false) as WaveDefinition.Group

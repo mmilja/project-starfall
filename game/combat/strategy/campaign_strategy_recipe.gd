@@ -35,6 +35,13 @@ static func rules(route:String,mode:StringName)->Dictionary:
 		&"r22_3_3":{"kind":&"evasive","early":false},
 		&"r22_5_3":{"kind":&"volatile_target","early":false},
 	}
+	if route=="final_armada":return {
+		&"r23_1_1":{"kind":&"fleet_control","early":false},
+		&"r23_1_4":{"kind":&"hive_delivery","early":false},
+		&"r23_2_2":{"kind":&"fleet_control","early":false},
+		&"r23_3_1":{"kind":&"fleet_control","early":false},
+		&"r23_3_5":{"kind":&"volatile_target","early":false},
+	}
 	if route!="orbital_defense":return {}
 	return {
 		&"r18_dive_screen":{"kind":&"evasive","early":true},
