@@ -84,6 +84,7 @@ func on_stage_result(scene:Node,valid:bool)->void:
 		scene.get_node("%NextSector").text="Continue to %s"%_store.catalog.sectors[route].display_name
 		scene.get_node("%NextSector").show();scene.get_node("%NextSector").grab_focus()
 		scene._final_score.text=scene.private_result_summary()+"\nContinue the same campaign to save the full run."
+		if scene.private_core_ui():scene._private_result_actions()
 		return
 	if _frozen.is_empty():
 		var rows:=completed_rows();rows.append(_stage.stage_receipt())
@@ -98,7 +99,7 @@ func retry_save(scene:Node)->void:
 	scene.get_node("%SaveRetry").visible=not scene._victory_saved
 	scene.get_node("%NextSector").hide();scene.get_node("%RetryButton").hide();scene.get_node("%SectorSelect").hide()
 	scene.get_node("%DefeatReturnButton").visible=scene._victory_saved
-	scene.get_node("%DefeatReturnButton").text="Return to Campaign"
+	scene.get_node("%DefeatReturnButton").text="Back to Campaign"
 	scene.get_node("%ResultTitle").text=_stage.diagnostic_label()+" complete"
 	scene._final_score.text=scene.private_result_summary()+("\nProgress saved" if scene._victory_saved else "\nSave pending · Retry Save")
 	if not scene._victory_saved:scene.get_node("%SaveRetry").grab_focus()
@@ -107,6 +108,7 @@ func retry_save(scene:Node)->void:
 		if i<Normal.CHAIN.size() and Records.unlocked(_store,origin().mode,Normal.CHAIN[i]):
 			scene.get_node("%NextSector").text="Replay next unlocked sector"
 			scene.get_node("%NextSector").show()
+	if scene.private_core_ui():scene._private_result_actions()
 
 func authorized(store:Node,snapshot:Dictionary)->bool:
 	return store==_store and Scope.integrated_identity(store) and not _closed and not _frozen.is_empty() and is_same(snapshot,_frozen) and snapshot.origin==origin() and _stage.stage_receipt()==snapshot.stages.back() and _stage._active

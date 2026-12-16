@@ -34,6 +34,21 @@ static func apply(options: Control, scale: int) -> void:
 	theme.set_stylebox("panel", "PanelContainer", box(Color("0d1e2c"), Color("314b5d")))
 	options.theme = theme
 
+# Shared roles for Core console actions. The label is independent of route IDs.
+static func action(button: Button, scale: int, role := "secondary") -> void:
+	button.custom_minimum_size.y = roundi(44 * scale / 100.0)
+	button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	button.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	if button.tooltip_text.is_empty():
+		button.tooltip_text = button.text
+	match role:
+		"primary":
+			button.add_theme_stylebox_override("normal", box(Color("1c5260"), CYAN, 2))
+		"back":
+			button.add_theme_stylebox_override("normal", box(Color("0d1e2c"), Color("314b5d")))
+		_:
+			button.remove_theme_stylebox_override("normal")
+
 static func backdrop(parent: Control) -> void:
 	var image := TextureRect.new()
 	image.name = "PrivateConsoleBackdrop"
