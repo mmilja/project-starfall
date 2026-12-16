@@ -28,18 +28,6 @@ func available(id: String) -> bool:
 	return true
 
 
-func launch(id: String) -> void:
-	if not available(id):
-		return
-	sector_id = id
-	var sortie := (load("res://combat/sortie.tscn") as PackedScene).instantiate()
-	sortie.sector_id = id
-	var store := get_node("/root/LocalProfile")
-	sortie.encounter = store.catalog.sectors[id].encounter
-	sortie.capture_launch(store)
-	get_tree().change_scene_to_node(sortie)
-
-
 func open_hangar(origin: String) -> void:
 	hangar_back = origin
 	if origin != SELECTOR:
