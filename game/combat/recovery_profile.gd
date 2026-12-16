@@ -4,7 +4,7 @@ extends RefCounted
 
 const VERSION := 1
 const RANK_SCALE := 100
-const MAX_RANK := 15
+const MAX_RANK := 30
 const MAX_PROGRESS_QUARTERS := 1_000_000
 
 var _cap := 0
