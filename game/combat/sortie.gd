@@ -155,7 +155,7 @@ func completed_objective() -> String:
 
 
 var sector_id := SectorCatalog.DEFAULT_ID
-# Classic remains the default. Public Wide uses a route-authored layout.
+# Classic is the only gameplay rectangle.
 @export var field_rect := CombatField.CLASSIC
 var _launch_snapshot: Dictionary = {}
 
@@ -218,6 +218,7 @@ func trial_won() -> bool:
 
 
 func capture_trial(snapshot: Dictionary, authored: Encounter) -> bool:
+	if snapshot.get("field") != "Classic": return false
 	if is_inside_tree() or not _trial_snapshot.is_empty() or snapshot.is_empty() or authored == null:
 		return false
 	_trial_snapshot = snapshot.duplicate(true)
@@ -225,7 +226,7 @@ func capture_trial(snapshot: Dictionary, authored: Encounter) -> bool:
 		_trial_snapshot[key].make_read_only()
 	_trial_snapshot.make_read_only()
 	_launch_snapshot = {"gear": _trial_snapshot.gear, "style": _trial_snapshot.style, "choices": _trial_snapshot.choices}
-	field_rect = CombatField.WIDE if _trial_snapshot.field == "Wide" else CombatField.CLASSIC
+	field_rect = CombatField.CLASSIC
 	encounter = authored
 	fixture_results = true
 	internal_route_label = "%s · %s · %s" % [Trials.TRIALS[_trial_snapshot.id].name, _trial_snapshot.category, _trial_snapshot.rule]
@@ -250,11 +251,9 @@ func trial_snapshot() -> Dictionary:
 
 
 func field_name() -> String:
-	return "Wide" if field_rect == CombatField.WIDE else "Classic"
+	return "Classic"
 
 
-var _old_canvas_size := Vector2i.ZERO
-var _field_camera: Camera2D
 @export var fixture_results := false
 const AdaptivePickupPilot := preload("res://combat/orbital_recovery_pilot.gd")
 var _adaptive_pickup: AdaptivePickupPilot
@@ -771,7 +770,6 @@ func _ready() -> void:
 			var label:="Expert Bullet Hell" if mode=="expert_bullet_campaign" else ("Bullet Hell" if mode in ["bullet_hell","bullet_campaign"] else "Expert")
 			%RouteName.text = label+" · "+%RouteName.text
 		if is_private_lab(): %RouteName.text = "TEST LAB · " + (_private_lab_mode_label+" · "+String(entry.get("display_name","Core sortie")) if not _private_lab_mode_label.is_empty() else %RouteName.text)
-	%WideField.visible = field_rect == CombatField.WIDE
 	if not _waves.validation_errors.is_empty():
 		for error in _waves.validation_errors:
 			push_error(error)
@@ -923,23 +921,9 @@ func _ready() -> void:
 	retry()
 
 
-# Both presets share the original world center and authored threat coordinates.
-# Wider viewport frames the added space without rescaling projectile geometry.
+# Window and fullscreen choices letterbox the same authored field.
 func _frame_field() -> void:
-	if field_rect not in [CombatField.CLASSIC, CombatField.WIDE]:
-		field_rect = CombatField.CLASSIC
-	if field_rect == CombatField.CLASSIC:
-		return
-	var window := get_window()
-	_old_canvas_size = window.content_scale_size
-	window.content_scale_size = Vector2i(field_rect.size)
-	_field_camera = Camera2D.new()
-	_field_camera.position = field_rect.get_center()
-	add_child(_field_camera)
-	_field_camera.make_current()
-	_field_camera.force_update_scroll()
-	$Backdrop/Planet.position = field_rect.position
-	$Backdrop/Planet.size = field_rect.size
+	field_rect = CombatField.CLASSIC
 
 
 func _exit_tree() -> void:
@@ -948,9 +932,6 @@ func _exit_tree() -> void:
 		_normal_campaign.abandon()
 	if _core_bindings != null:
 		_core_bindings.release()
-	if _old_canvas_size != Vector2i.ZERO:
-		get_window().content_scale_size = _old_canvas_size
-		get_viewport().canvas_transform = Transform2D.IDENTITY
 
 
 func retry() -> void:
@@ -2918,8 +2899,6 @@ func _show_results() -> void:
 			%ResultTitle.add_theme_color_override("font_color", Color("ffb3aa"))
 			%DefeatReturnButton.text = "Return to Test Lab" if is_private_lab() else "Return to Campaign"
 			_retry_button.text = "Retry · new variation"
-	if field_rect == CombatField.WIDE:
-		_final_score.text += "\nPlayfield: Wide"
 	var catalog = get_node("/root/LocalProfile").catalog
 	if catalog.is_remix(sector_id):
 		_final_score.text = catalog.sectors[sector_id].display_name + "\n" + _final_score.text

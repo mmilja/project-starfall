@@ -1,7 +1,5 @@
 extends Node
 
-const WideLayouts := preload("res://combat/encounters/wide_layouts.gd")
-const Field := preload("res://combat/combat_field.gd")
 const Trials := preload("res://combat/trial_catalog.gd")
 const Catalog := preload("res://profile/sector_catalog.gd")
 const SELECTOR := "res://ui/sector_select.tscn"
@@ -12,26 +10,18 @@ const DRILL := "res://prototype/arena.tscn"
 var sector_id := Catalog.DEFAULT_ID
 var _selection := {}
 var hangar_back := TITLE
-var _field_choices := {}
 var _trial_comparison := {}
 var trial_id := Trials.HOLD
-var _trial_fields := {}
 
 
-func field_for(id: String) -> String:
-	var preference: String = get_node("/root/LocalProfile").profile.settings.get("Playfield", "Classic")
-	return _field_choices.get(id, preference) if WideLayouts.available(id) else "Classic"
+# Historical settings and record parsers may still mention Wide; current
+# launches never accept a non-Classic playfield.
+func field_for(_id: String) -> String:
+	return "Classic"
 
 
-func choose_field(id: String, field: String) -> bool:
-	if field not in ["Classic", "Wide"] or (field == "Wide" and not WideLayouts.available(id)):
-		return false
-	_field_choices[id] = field
-	return true
-
-
-func clear_field_choices() -> void:
-	_field_choices.clear()
+func choose_field(_id: String, field: String) -> bool:
+	return field == "Classic"
 
 
 func available(id: String) -> bool:
@@ -71,9 +61,6 @@ func launch(id: String) -> void:
 	sortie.sector_id = id
 	var store := get_node("/root/LocalProfile")
 	sortie.encounter = store.catalog.sectors[id].encounter
-	if field_for(id) == "Wide":
-		sortie.field_rect = Field.WIDE
-		sortie.encounter = WideLayouts.authored(id, sortie.encounter)
 	sortie.capture_launch(store)
 	if not objective.is_empty() and not sortie.select_objective(objective):
 		sortie.free()
@@ -81,24 +68,21 @@ func launch(id: String) -> void:
 	get_tree().change_scene_to_node(sortie)
 
 
-func trial_field(id: String) -> String:
-	return _trial_fields.get(id, get_node("/root/LocalProfile").profile.settings.get("Playfield", "Classic"))
+func trial_field(_id: String) -> String:
+	return "Classic"
 
 
 func choose_trial_field(id: String, field: String) -> bool:
-	if id not in Trials.PUBLIC_IDS or field not in ["Classic", "Wide"]:
-		return false
-	_trial_fields[id] = field
-	return true
+	return id in Trials.PUBLIC_IDS and field == "Classic"
 
 
 func launch_trial(id: String, category: String, field: String, rule := Trials.CURRENT) -> bool:
 	var store := get_node("/root/LocalProfile")
+	if field != "Classic": return false
 	var snapshot := Trials.snapshot(store, id, category, field, rule)
 	var launched := _launch_trial_snapshot(snapshot)
 	if launched and id in Trials.PUBLIC_IDS:
 		trial_id = id
-		_trial_fields[id] = field
 	return launched
 
 

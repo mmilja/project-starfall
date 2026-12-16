@@ -61,7 +61,10 @@ func verify() -> void:
 	store.save_path = GOOD
 	check(store.load_profile() == OK, "Isolated old-format profile")
 	var no_rewards: Dictionary[StringName, String] = {}
-	check(store.bank_victory("orbital_defense", no_rewards, 1700, {}, false, -1, "", "Wide") == OK, "Bank Legacy Wide first")
+	var historical := store.profile.duplicate(true)
+	historical.sector_records["orbital_defense"] = {"wide_best_score":1700}
+	historical.owned_styles.append("ceramic_patrol")
+	check(store.save_profile(historical) == OK and store.bank_victory("orbital_defense",no_rewards,1700,{},false,-1,"","Wide")==ERR_INVALID_DATA,"Read historical Wide fixture but reject new Wide banks")
 	var baseline := store.profile.duplicate(true)
 	check(store._valid_core_goal("dead_colony_remix", {"id": "disarmed", "version": 1})
 		and not store._valid_core_goal("dead_colony_remix", {"id": "disarmed", "version": 2})

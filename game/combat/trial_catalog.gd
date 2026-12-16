@@ -22,7 +22,7 @@ const Encounters := preload("res://combat/trial_encounters.gd")
 
 
 static func snapshot(store: Node, id: String, category: String, field: String, rule: String) -> Dictionary:
-	if not TRIALS.has(id) or category not in [LOANER, OWNED] or field not in ["Classic", "Wide"]:
+	if not TRIALS.has(id) or category not in [LOANER, OWNED] or field != "Classic":
 		return {}
 	# Internal comparison always uses exactly one fixed loaner and classic
 	# until the later authored layout is separately verified.

@@ -1,9 +1,7 @@
 extends RefCounted
 
-# Keep existing authored center x=360 in both field coordinates. The Wide
-# viewport must frame this world rectangle, not rescale its hazards.
+# Classic authored gameplay is fixed. Display framing never changes threat geometry.
 const CLASSIC := Rect2(0, 0, 720, 960)
-const WIDE := Rect2(-72, 0, 864, 960)
 const EDGE_INSET := 72.0
 const SHIP_Y_OFFSET := 864.0
 

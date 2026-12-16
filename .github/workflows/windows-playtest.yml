@@ -26,7 +26,6 @@ on:
       - 'tools/i03_equipment_smoke.gd'
       - 'tools/i04_appearance_smoke.gd'
       - 'tools/j04_appearance_smoke.gd'
-      - 'tools/check_windows_candidate.py'
       - 'tools/check_core_candidate.py'
       - 'tools/r40c_seed_legacy.gd'
       - 'tools/package_windows.py'
@@ -36,10 +35,7 @@ on:
       - 'tools/hangar_smoke.gd'
       - 'tools/fittings_smoke.gd'
       - 'tools/access_smoke.gd'
-      - 'tools/m01_preferences_smoke.gd'
       - 'tools/m02_display_smoke.gd'
-      - 'tools/m03_field_smoke.gd'
-      - 'tools/m04_*_smoke.gd'
       - 'tools/m05a_*_smoke.gd'
       - 'tools/m05b_fire_smoke.gd'
       - 'tools/m06_*_smoke.gd'
@@ -226,26 +222,6 @@ jobs:
           name: Starfall-RC2-native-proof-${{ github.event.pull_request.head.sha || github.sha }}
           path: ${{ runner.temp }}/r40c-core-proof/*
           if-no-files-found: error
-
-      - name: Download pinned H05 acceptance candidate
-        if: github.head_ref == 'h05-candidate-handoff'
-        uses: actions/download-artifact@v4
-        with:
-          github-token: ${{ github.token }}
-          run-id: 48002287884
-          artifact-ids: 16141497388
-          path: pinned-candidate
-          merge-multiple: true
-
-      - name: Run H05 acceptance against the pinned distribution
-        if: github.head_ref == 'h05-candidate-handoff'
-        shell: pwsh
-        run: |
-          $revision = '08146507e894302f5eff68a4b84877039940b6fc'
-          $archive = "pinned-candidate/ProjectStarfall-H04-$revision-Windows-x86_64.zip"
-          python tools/check_windows_candidate.py $archive $revision
-          if ($LASTEXITCODE -ne 0) { throw "Pinned candidate acceptance failed" }
-          "H05 artifact 16141497388, source $revision, ZIP SHA-256 $((Get-FileHash $archive).Hash)" >> $env:GITHUB_STEP_SUMMARY
 
   windows-legacy:
     runs-on: windows-2022
@@ -615,7 +591,7 @@ jobs:
           $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot 2>&1
           $code = $LASTEXITCODE
           $log | Write-Output
-          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^C12 internal Classic layout, display framing and Legacy preservation passed')) { throw "C12 guarded Classic layout checks failed" }
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^C12 current Classic layout, display framing and historical record preservation passed')) { throw "C12 guarded Classic layout checks failed" }
 
       - name: Script C12 on the native Windows display backend
         shell: pwsh
@@ -625,7 +601,7 @@ jobs:
           $log = & $env:GODOT_EDITOR --path game --audio-driver Dummy --fixed-fps 60 --script $pilot -- --require-native 2>&1
           $code = $LASTEXITCODE
           $log | Write-Output
-          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^C12 internal Classic layout, display framing and Legacy preservation passed \(native=true\)$')) { throw "C12 native scripted display checks failed" }
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^C12 current Classic layout, display framing and historical record preservation passed \(native=true\)$')) { throw "C12 native scripted display checks failed" }
 
       - name: Verify C13 guarded Core controls and truthful feedback on Windows
         shell: pwsh

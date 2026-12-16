@@ -4,11 +4,11 @@ const ACTIONS := ["steer_left", "steer_right", "primary_fire", "secondary_fire",
 	"drill_pause", "drill_restart", "drill_hitboxes"]
 const BUSES := ["Music", "Effects", "Warning Signals"]
 const DisplayPolicy := preload("res://ui/display_policy.gd")
-const PAGES := ["Display", "Playfield", "Controls", "Accessibility", "Audio"]
+const PAGES := ["Display", "Controls", "Accessibility", "Audio"]
 
 # Only existing M01 preferences are implemented here. M02/M04/M05 add the
 # preferences they own without changing unrelated values during migration.
-const DEFAULTS := {"Playfield": "Classic", "Reduced flash": false, "Reduced shake": false,
+const DEFAULTS := { "Reduced flash": false, "Reduced shake": false,
 	"Music": 100, "Effects": 100, "Warning Signals": 100,
 	"UI scale": 100, "High contrast": false, "Warning outlines": false, "Background Brightness": 100, "Background Motion": true, "Gameplay Effects": "Standard", "Primary fire mode": "Hold"}
 
@@ -39,8 +39,7 @@ static func sanitized(raw: Dictionary) -> Dictionary:
 		values.erase("Primary fire mode")
 	if values.has("Gameplay Effects") and values["Gameplay Effects"] not in ["Low", "Standard"]:
 		values.erase("Gameplay Effects")
-	if values.has("Playfield") and values["Playfield"] not in ["Classic", "Wide"]:
-		values.erase("Playfield")
+	values.erase("Playfield")
 	for action in ACTIONS:
 		if not values.has(action):
 			continue
@@ -88,8 +87,6 @@ static func page_reset(raw: Dictionary, page: String) -> Dictionary:
 	match page:
 		"Display":
 			pass # M02 owns persisted display settings.
-		"Playfield":
-			keys = ["Playfield"]
 		"Controls":
 			keys = ACTIONS + ["Primary fire mode"]
 		"Accessibility":
