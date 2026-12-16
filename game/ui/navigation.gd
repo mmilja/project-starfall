@@ -140,10 +140,9 @@ func _private_text(text: String, size: int, color: Color) -> Label:
 	return label
 
 
-func _private_action(label: String, detail: String, callback: Callable, name_override := "") -> Button:
+func _private_action(label: String, detail: String, callback: Callable, name_override := "", role := "secondary") -> Button:
 	var button := _button(label, callback)
-	button.custom_minimum_size.y = roundi(48 * _scale_percent / 100.0)
-	button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	RCConsole.action(button, _scale_percent, role)
 	if not name_override.is_empty(): button.name = name_override
 	if not detail.is_empty(): _private_text(detail, 16, RCConsole.MUTED)
 	return button
@@ -153,22 +152,22 @@ func _private_rc_title(store: Node) -> void:
 	var first: Button
 	if _private_page == "campaign":
 		_private_text("CAMPAIGN", 32, RCConsole.CYAN)
-		_private_text("Normal · Flight route", 20, RCConsole.TEXT)
-		first = _private_action("Start Normal campaign", "Start at Orbital Defense. Clear sectors in order to unlock the next.", func():
+		_private_text("Normal campaign", 20, RCConsole.TEXT)
+		first = _private_action("Start campaign", "", func():
 			var session := NormalCampaign.from_title(store, CoreFit.ROUTE, true, false, true, "", false, {}, true)
 			if session != null:
 				store.set_meta("rc2_return_page", "campaign")
 				store.set_meta("rc2_return_focus", "StartNormalRouteQualification")
-				CoreCampaign.open_briefing(get_tree(), store, CoreFit.ROUTE, session), "StartNormalRouteQualification")
+				CoreCampaign.open_briefing(get_tree(), store, CoreFit.ROUTE, session), "StartNormalRouteQualification", "primary")
 		_private_text("Sector replay", 22, RCConsole.TEXT)
-		_private_text("Replay unlocked sectors; a standalone run cannot unlock a new sector.", 16, RCConsole.MUTED)
+		_private_text("Replays do not unlock sectors.", 16, RCConsole.MUTED)
 		var index := 0
 		for candidate: String in NormalCampaign.CHAIN:
 			var route := candidate
 			index += 1
 			var available := NormalCampaign.unlocked(store, route)
 			var cleared: bool = int(store.profile.get(NormalCampaign.PROGRESS_KEY, {}).get("cleared_prefix", 0)) >= index
-			var status := "Cleared · Replay" if cleared else ("Unlocked · Replay" if available else "Locked")
+			var status := "Cleared" if cleared else ("Unlocked" if available else "Locked")
 			var button := _private_action("%02d  %s  ·  %s" % [index, store.catalog.sectors[route].display_name, status], "", func():
 				var session := NormalCampaign.from_title(store, route, false, false, true, "", false, {}, true)
 				if session != null:
@@ -180,18 +179,18 @@ func _private_rc_title(store: Node) -> void:
 		var qualified: bool = mode_records.private_live_candidate_completed(store)
 		_private_text("Expert and Bullet Hell", 22, RCConsole.TEXT)
 		_private_text("Unlocked by your complete Normal campaign." if qualified else "Locked until a full Normal campaign clear.", 16, RCConsole.MUTED)
-		var expert:=_private_action("Start Expert campaign", "Six expanded sectors, higher temporary ranks and new bosses.", func():
+		var expert:=_private_action("Start Expert", "", func():
 			preload("res://profile/expert_journey.gd").open_saved_campaign(self,store,options.get_node("ExpertCampaign")), "ExpertCampaign")
 		expert.disabled=not qualified
 		var full:=preload("res://rc/private_scope.gd").integrated_store(store)
 		var full_records:=preload("res://profile/full_bullet_records.gd")
-		var bullet:=_private_action("Start Bullet Hell", "Six Normal-length sectors with denser concurrent threats." if full else "Separate high-pressure Final Armada candidate.", func():
+		var bullet:=_private_action("Start Bullet Hell", "" if full else "Final Armada preview.", func():
 			if full:preload("res://profile/full_bullet_journey.gd").open_saved_campaign(self,store,"bullet_campaign",options.get_node("BulletHellCampaign"))
 			else:preload("res://profile/bullet_hell_journey.gd").open_saved_campaign(self,store,options.get_node("BulletHellCampaign")), "BulletHellCampaign")
 		bullet.disabled=not qualified
 		if full:
 			var eb_ready:bool=not full_records.parent_witness(store,"expert_bullet_campaign").is_empty()
-			var expert_bullet:=_private_action("Start Expert Bullet Hell", "Expert-length sectors and bosses; unlock after a full Expert clear.", func():
+			var expert_bullet:=_private_action("Start Expert Bullet Hell", "" if eb_ready else "Unlocks after Expert.", func():
 				preload("res://profile/full_bullet_journey.gd").open_saved_campaign(self,store,"expert_bullet_campaign",options.get_node("ExpertBulletHellCampaign")), "ExpertBulletHellCampaign")
 			expert_bullet.disabled=not eb_ready
 			for mode_id in full_records.MODES:
@@ -202,7 +201,7 @@ func _private_rc_title(store: Node) -> void:
 				for route_id: String in NormalCampaign.CHAIN:
 					var replay_route:=route_id
 					var name: String = replay_mode.to_pascal_case()+"Replay"+replay_route.to_pascal_case()
-					_private_action("Replay "+mode_label+" "+store.catalog.sectors[replay_route].display_name,"",func():
+					_private_action(store.catalog.sectors[replay_route].display_name,"",func():
 						preload("res://profile/full_bullet_journey.gd").open_saved_replay(self,store,replay_mode,replay_route,options.get_node(name)),name)
 		var expert_records:=preload("res://profile/expert_campaign_records.gd")
 		if qualified and expert_records.unlocked(store,NormalCampaign.CHAIN[0]):
@@ -210,19 +209,19 @@ func _private_rc_title(store: Node) -> void:
 			for route_id: String in NormalCampaign.CHAIN:
 				var replay_route:=route_id
 				var label: String = "ExpertReplay" + replay_route.to_pascal_case()
-				_private_action("Replay Expert " + store.catalog.sectors[replay_route].display_name, "", func():
+				_private_action(store.catalog.sectors[replay_route].display_name, "", func():
 					preload("res://profile/expert_journey.gd").open_saved_replay(self,store,replay_route,options.get_node(label)), label)
-		_private_action("Back", "", _private_open.bind("title", "Campaign"), "Back")
+		_private_action("Back", "", _private_open.bind("title", "Campaign"), "Back", "back")
 	elif _private_page == "extras":
 		_private_text("EXTRAS", 32, RCConsole.CYAN)
-		first = _private_action("Learn to Fly", "Practise steering, firing, passive shields and tier recovery. No campaign progress changes.", func():
+		first = _private_action("Learn to Fly", "Flight and combat basics.", func():
 			context.set_meta(&"c25r_practice_return_store", store)
 			store.set_meta("rc2_return_page", "extras")
 			store.set_meta("rc2_return_focus", "OptionalCorePractice")
 			_go("res://ui/c14_practice_briefing.tscn"), "OptionalCorePractice")
-		_private_action("Test Lab", "Try any sector or boss in all four modes with temporary equipment. No unlocks.", func():
+		_private_action("Test Lab", "Practice any sector or boss.", func():
 			get_node("/root/PrivateCoreBoot").open_test_lab(), "TestLab")
-		_private_action("Back", "", _private_open.bind("title", "Extras"), "Back")
+		_private_action("Back", "", _private_open.bind("title", "Extras"), "Back", "back")
 	else:
 		_private_text("STARFALL", 52, RCConsole.TEXT)
 		_private_text("FLIGHT CONTROL  /  CORE", 19, RCConsole.CYAN)
@@ -230,10 +229,9 @@ func _private_rc_title(store: Node) -> void:
 		var space := Control.new()
 		space.custom_minimum_size.y = roundi(28 * _scale_percent / 100.0)
 		options.add_child(space)
-		first = _private_action("Campaign", "Fly the six-sector campaign, unlock routes and fit your ship.", _private_open.bind("campaign"), "Campaign")
-		first.add_theme_stylebox_override("normal", RCConsole.box(Color("1c5260"), RCConsole.CYAN, 2))
-		_private_action("Settings", "Display, controls, accessibility and audio.", _settings, "Settings")
-		_private_action("Extras", "Practise your flight skills away from campaign progress.", _private_open.bind("extras"), "Extras")
+		first = _private_action("Campaign", "", _private_open.bind("campaign"), "Campaign", "primary")
+		_private_action("Settings", "", _settings, "Settings")
+		_private_action("Extras", "", _private_open.bind("extras"), "Extras")
 		_private_action("Exit", "", func(): get_tree().quit(), "ExitGame")
 	get_node("/root/Access").require_fresh_confirm()
 	var requested := options.get_node_or_null(_private_focus) as Button
@@ -578,7 +576,7 @@ func _private_fit_briefing() -> void:
 	settings_open = false
 	var store := _core_campaign_store
 	_private_text(store.catalog.sectors[_core_campaign_route].display_name, 32, RCConsole.TEXT)
-	_private_text("NORMAL  /  SHIP FITTING  /  CLASSIC", 17, RCConsole.CYAN)
+	_private_text("SHIP FITTING", 17, RCConsole.CYAN)
 	_private_text(store.catalog.sectors[_core_campaign_route].briefing, 16, RCConsole.MUTED)
 	if _normal_campaign.origin().kind == "standalone":
 		_private_text("Standalone replay · no new sector unlocks", 16, RCConsole.AMBER)
@@ -606,7 +604,7 @@ func _private_fit_briefing() -> void:
 	preview_rank.step=1
 	preview_rank.value=_private_preview_tier
 	visual.add_child(preview_rank)
-	_display_label(visual,"Preview only · T11–15 Expert")
+	_display_label(visual,"Preview only")
 	var preview_feature:=_display_label(visual,"")
 	_private_fit_preview.tier_preview_changed.connect(func(feature:String):preview_feature.text=feature)
 	# Show the same installed rank art used by the live Core sortie.
@@ -614,7 +612,7 @@ func _private_fit_briefing() -> void:
 	preview_rank.value_changed.connect(func(value:float):
 		_private_preview_tier=int(value)
 		_private_fit_preview.set_preview_tier(_private_preview_tier))
-	_display_label(visual, "Representative firing pattern · dashed = delayed · not to scale")
+	_display_label(visual, "Dashed = delayed fire")
 	var rows := VBoxContainer.new()
 	rows.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	arrangement.add_child(rows)
@@ -622,10 +620,10 @@ func _private_fit_briefing() -> void:
 	var source := OptionButton.new()
 	source.name = "FitSource"
 	source.fit_to_longest_item = false
-	source.add_item("Current equipped gear")
+	source.add_item("Equipped gear")
 	source.set_item_metadata(0,-1)
 	if not carried.is_empty():
-		source.add_item("Previous selected fit")
+		source.add_item("Previous fit")
 		source.set_item_metadata(1,-2)
 		if _fit_source == -2: source.select(1)
 	for index in store.profile.preset_slots.size():
@@ -685,9 +683,9 @@ func _private_fit_briefing() -> void:
 		_refresh_fit())
 	_private_fit_detail = _private_text("", 17, RCConsole.TEXT)
 	_private_fit_detail.name = "FitDetails"
-	_button("Compare equipped fit", func():
+	_button("Compare with equipped", func():
 		_compare_open = not _compare_open
-		_refresh_fit())
+		_refresh_fit()).name = "CompareEquippedFit"
 	_private_fit_compare = _private_text("", 16, RCConsole.MUTED)
 	_private_fit_compare.name = "FitComparison"
 	_fit_status = _private_text("", 17, RCConsole.AMBER)
@@ -707,7 +705,7 @@ func _private_fit_briefing() -> void:
 		if not fixture.configure_core_campaign_sortie(store, "", {}, _normal_campaign, selected.fit):
 			fixture.free()
 			return
-		get_tree().change_scene_to_node(fixture), "LaunchLiveRoute")
+		get_tree().change_scene_to_node(fixture), "LaunchLiveRoute", "primary")
 	_button("Settings", _settings)
 	_button("Back to Campaign", _go.bind(context.TITLE))
 	_refresh_fit()
@@ -845,7 +843,9 @@ func _menu(focus_settings := false) -> void:
 		_retired_entry()
 		return
 	_heading("Sortie paused")
-	_button("Resume", _resume).grab_focus()
+	var resume := _button("Resume", _resume)
+	if get_parent().private_core_ui(): RCConsole.action(resume, _scale_percent, "primary")
+	resume.grab_focus()
 	var access := get_node("/root/Access")
 	var resume_hint := Label.new()
 	resume_hint.text = "Resume / pause: " + access.binding_label(&"drill_pause")
@@ -863,7 +863,7 @@ func _menu(focus_settings := false) -> void:
 		elif sortie.is_core_cohesive_pilot():
 			_button("Back to Core briefing", _go.bind(COHESIVE_BRIEFING))
 		elif preload("res://rc/private_scope.gd").valid() and sortie.private_core_ui():
-			_button("Return to Campaign", _go.bind(context.TITLE))
+			RCConsole.action(_button("Back to Campaign", _go.bind(context.TITLE)), _scale_percent, "back")
 		else:
 			_button("Quit",func(): get_tree().quit())
 
@@ -907,17 +907,20 @@ func _setting_toggle(parent: Control, key: String, help: String, values: Diction
 
 
 func _setting_slider(parent: Control, key: String, help: String, value: float, minimum := 0.0) -> void:
-	var controls := VBoxContainer.new()
+	var controls := HBoxContainer.new()
 	var readout := Label.new()
 	readout.text = "%d%%" % roundi(value)
-	controls.add_child(readout)
+	readout.custom_minimum_size.x = roundi(52 * _scale_percent / 100.0)
+	readout.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	var slider := HSlider.new()
 	slider.name = key.to_pascal_case()
 	slider.min_value = minimum
 	slider.max_value = 100.0
 	slider.value = value
 	slider.custom_minimum_size = Vector2(120, 30)
+	slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	controls.add_child(slider)
+	controls.add_child(readout)
 	_setting_row(parent, key, help, controls)
 	slider.value_changed.connect(func(level: float):
 		if not _set_value(key, level):
@@ -963,14 +966,14 @@ func _private_settings(page: String, focus_name: String) -> void:
 			mode.item_selected.connect(func(index: int):
 				if not _set_value("Primary fire mode", mode.get_item_text(index)):
 					mode.select(1 if get_node("/root/LocalProfile").profile.settings.get("Primary fire mode", "Hold") == "Toggle" else 0))
-			_display_label(body, "Hold to fire, or press once to toggle. Pause and Retry stop firing. Shields absorb hits automatically.")
+			_display_label(body, "Pause and retry stop toggle fire.")
 			var names := {"steer_left":"Move left", "steer_right":"Move right", "primary_fire":"Primary weapon", "secondary_fire":"Secondary weapon", "drill_pause":"Pause / Resume"}
 			for action: String in names:
 				var binding := Button.new()
 				binding.name = "Binding" + action.to_pascal_case()
 				binding.text = access.binding_label(_controls_action(action))
 				binding.pressed.connect(_capture.bind(action))
-				_setting_row(body, names[action], "Click to rebind.", binding)
+				_setting_row(body, names[action], "", binding)
 		"Accessibility":
 			var descriptions := {"Reduced flash":"Reduce impact and weapon flashes.", "Reduced shake":"Reduce combat camera movement.", "High contrast":"Emphasize enemy and hazard boundaries.", "Warning outlines":"Show extra attack boundary lines.", "Background Motion":"Allow background scrolling and movement."}
 			for key: String in descriptions:
@@ -989,7 +992,7 @@ func _private_settings(page: String, focus_name: String) -> void:
 			_display_choice(body,"Gameplay effects","GameplayEffects",["Standard","Low"],values.get("Gameplay Effects","Standard")).item_selected.connect(func(index: int):
 				if not _set_value("Gameplay Effects",["Standard","Low"][index]): _settings("Accessibility","GameplayEffects"))
 			var sample := VBoxContainer.new()
-			var preview := _button("Preview warning appearance", func(): sample.visible = not sample.visible, body)
+			var preview := _button("Preview warnings", func(): sample.visible = not sample.visible, body)
 			preview.name = "WarningSampleToggle"
 			body.add_child(sample)
 			_add_warning_preview(sample,values)
@@ -998,9 +1001,10 @@ func _private_settings(page: String, focus_name: String) -> void:
 			var help := {"Music":"Soundtrack volume.","Effects":"Weapons, hits and pickups.","Warning Signals":"Attack and danger cues; independent of effects."}
 			for bus: String in access.BUSES:
 				_setting_slider(body,bus,help.get(bus,""),access.Preferences.effective(values,bus))
-	var reset := _button("Restore " + settings_page + " defaults",_restore)
+	var reset := _button("Restore defaults",_restore)
+	reset.name = ("Restore " + settings_page + " defaults").to_pascal_case()
 	reset.disabled = settings_page == "Display" and not display.available()
-	_button("Back",_menu.bind(true))
+	RCConsole.action(_button("Back",_menu.bind(true)), _scale_percent, "back")
 	options.add_child(message)
 	var focus := body.find_child(focus_name,true,false) as Control if not focus_name.is_empty() else null
 	if focus == null: focus = tabs.get_node("OptionsPage" + settings_page) as Control

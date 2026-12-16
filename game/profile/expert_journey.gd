@@ -125,6 +125,7 @@ func on_stage_result(scene:Node,valid:bool)->void:
 			scene.get_node("%ResultTitle").text = "Expert sector cleared"
 			scene.get_node("%ResultTitle").add_theme_color_override("font_color", Color("9be7e2"))
 			scene._final_score.text = scene.private_result_summary() + "\nContinue the campaign to save the full run."
+			scene._private_result_actions()
 		return
 	var current:=_stage.stage_receipt()
 	if current.is_empty() or not _stage.diagnostic_completed(scene,scene._terminal,scene._core_record_probe_context):return
@@ -149,7 +150,8 @@ func retry_save(scene:Node)->void:
 		scene.get_node("%ResultTitle").add_theme_color_override("font_color", Color("9be7e2"))
 		scene._final_score.text = scene.private_result_summary() + ("\nProgress saved" if scene._victory_saved else "\nSave pending · Retry Save")
 		scene.get_node("%SectorSelect").hide()
-		scene.get_node("%DefeatReturnButton").text = "Return to Campaign"
+		scene.get_node("%DefeatReturnButton").text = "Back to Campaign"
+		scene._private_result_actions()
 	if scene._victory_saved:
 		_offer_standalone(scene)
 		if origin().kind=="campaign" and preload("res://rc/private_scope.gd").integrated_store(_store):

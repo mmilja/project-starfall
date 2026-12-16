@@ -77,6 +77,19 @@ func _capture_core_default(label: String) -> void:
 		_fail("Core candidate capture failed: " + label)
 
 
+func _r45_horizontal_layout_fits(menu: Node) -> bool:
+	var frame: Rect2 = menu._menu_scroll.get_global_rect()
+	var content: Rect2 = menu.options.get_global_rect()
+	if content.position.x < frame.position.x - 1.0 or content.end.x > frame.end.x + 1.0:
+		return false
+	for child in menu.options.get_children():
+		if child is Control and child.visible:
+			var area: Rect2 = child.get_global_rect()
+			if area.position.x < frame.position.x - 1.0 or area.end.x > frame.end.x + 1.0:
+				return false
+	return true
+
+
 func _verify(title: Node) -> void:
 	if title.options.has_node("StartNormalCampaign") or title.options.has_node("BackToPublicTitle") or not title.options.has_node("Settings"):
 		_fail("Incorrect private title entries")
@@ -88,7 +101,10 @@ func _verify(title: Node) -> void:
 		live.profile.settings["UI scale"] = scale
 		title._private_open("title", "Campaign")
 		await get_tree().process_frame
-		if not title.options.get_node("Campaign").has_focus() or not title._menu_scroll.follow_focus:
+		if title.options.get_node("Campaign").text != "Campaign" or not title.options.get_node("Campaign").has_theme_stylebox_override("normal"):
+			_fail("R45 title campaign is not the primary action")
+			return
+		if not title.options.get_node("Campaign").has_focus() or not title._menu_scroll.follow_focus or not _r45_horizontal_layout_fits(title):
 			_fail("Private title focus/scroll failed")
 			return
 		title.options.get_node("Extras").pressed.emit()
@@ -103,7 +119,7 @@ func _verify(title: Node) -> void:
 			return
 		title.options.get_node("Campaign").pressed.emit()
 		await get_tree().process_frame
-		if not title.options.get_node("StartNormalRouteQualification").has_focus() or title.options.get_node("ReplayDeadColony").disabled != (not Session.unlocked(_store, Session.CHAIN[1])):
+		if not title.options.get_node("StartNormalRouteQualification").has_focus() or not _r45_horizontal_layout_fits(title) or title.options.get_node("ReplayDeadColony").disabled != (not Session.unlocked(_store, Session.CHAIN[1])):
 			_fail("Campaign focus or unlock mismatch")
 			return
 		title.options.get_node("Back").pressed.emit()
@@ -159,7 +175,7 @@ func _verify(title: Node) -> void:
 	var ui_scale := title.options.find_child("UIScale",true,false) as OptionButton
 	ui_scale.select(3);ui_scale.item_selected.emit(3)
 	await get_tree().process_frame
-	if not title.options.find_child("UIScale",true,false).has_focus() or live.profile.settings.get("UI scale") != 175:
+	if not title.options.find_child("UIScale",true,false).has_focus() or live.profile.settings.get("UI scale") != 175 or not _r45_horizontal_layout_fits(title):
 		_fail("Private UI scale focus or save")
 		return
 	if not get_node("/root/Access").save(initial):
@@ -398,6 +414,20 @@ func _verify(title: Node) -> void:
 	if lab_store().save_profile(lab_before) != ERR_UNAUTHORIZED or FileAccess.file_exists(lab_store().save_path) or Session.from_title(lab_store(),Session.CHAIN[0],true) != null or not lab_store().profile.get("normal_campaign_unlocks",{}).is_empty():
 		_fail("Lab save or entitlement guard unavailable")
 		return
+	var lab_menu := get_tree().current_scene
+	if lab_menu.page.is_ancestor_of(lab_menu.launch) or not lab_menu.launch.has_theme_stylebox_override("normal"):
+		_fail("R45 Lab actions must remain outside the scrolling form")
+		return
+	for index in range(Lab.DISPLAY_MODES.size()):
+		if lab_menu.mode.get_item_text(index) != Lab.DISPLAY_MODES[index] or lab_menu.mode.get_item_metadata(index) != Lab.DISPLAY_MODES[index]:
+			_fail("R45 Lab mode display or dispatch metadata drift")
+			return
+	var viewport_rect := get_viewport().get_visible_rect()
+	if not viewport_rect.grow(1.0).encloses(lab_menu.launch.get_global_rect()):
+		_fail("R45 Lab action is clipped outside viewport")
+		return
+	print("R45 primary action, fixed Lab footer and four mode IDs passed")
+	print("R45 actual menu horizontal layout and fixed footer bounds passed")
 	var tested := 0
 	for mode_index in range(4):
 		for route_index in range(6):

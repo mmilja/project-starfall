@@ -1737,7 +1737,7 @@ func _show_core_record_probe_result() -> void:
 		%ResultTitle.text = "Test clear"
 		_final_score.text = private_result_summary() + "\nTest Lab · No progression or rewards"
 		%SaveRetry.hide(); %NextSector.hide(); %SectorSelect.hide()
-		%DefeatReturnButton.text = "Return to Test Lab"
+		_private_result_actions()
 		%DefeatReturnButton.show(); _retry_button.show(); _retry_button.grab_focus()
 		_recovery_label.hide()
 		return
@@ -1818,9 +1818,8 @@ func _finish_core_campaign_handoff() -> void:
 		if not snapshot.is_empty():
 			for id: String in snapshot.rewards:
 				_final_score.text += "\n%s · %s" % [id.capitalize(), "already owned" if id in _core_campaign_owned else ("recovered" if _victory_saved else "pending")]
-		%DefeatReturnButton.text = "Return to Campaign"
 		%SectorSelect.hide()
-		_retry_button.text = "Retry · new variation"
+		_private_result_actions()
 	if can_continue and _core_campaign_first_clear:
 		%NextSector.grab_focus()
 	else:
@@ -2486,11 +2485,23 @@ func _show_results() -> void:
 		if not run.is_alive():
 			%ResultTitle.text = "Sortie lost"
 			%ResultTitle.add_theme_color_override("font_color", Color("ffb3aa"))
-			%DefeatReturnButton.text = "Return to Test Lab" if is_private_lab() else "Return to Campaign"
-			_retry_button.text = "Retry · new variation"
+		_private_result_actions()
 	%SectorSelect.visible = not private_core_ui()
 	_defeat_menu.show()
 	_retry_button.grab_focus()
+
+
+func _private_result_actions() -> void:
+	var console := preload("res://rc/console_theme.gd")
+	var percent: int = get_node("/root/LocalProfile").profile.settings.get("UI scale", 100)
+	_retry_button.text = "Retry"
+	_retry_button.tooltip_text = "Start a new variation."
+	%DefeatReturnButton.text = "Back to Test Lab" if is_private_lab() else "Back to Campaign"
+	%DefeatReturnButton.tooltip_text = %DefeatReturnButton.text
+	console.action(_retry_button, percent, "primary" if not %NextSector.visible and not %SaveRetry.visible else "secondary")
+	console.action(%NextSector, percent, "primary")
+	console.action(%SaveRetry, percent, "primary")
+	console.action(%DefeatReturnButton, percent, "back")
 
 
 func private_result_summary() -> String:
