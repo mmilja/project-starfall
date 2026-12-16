@@ -59,6 +59,7 @@ static func return_rules(base:Dictionary,mode:StringName)->Array:
 		"crimson_nebula":pair=[&"r20_3_2",&"r20_3_3"]
 		"the_hive":pair=[&"r21_3_1",&"r21_3_4"]
 		"event_horizon":pair=[&"r22_2_2",&"r22_2_5"]
+		"final_armada":pair=[&"r23_2_6",&"r23_2_8"]
 		_:return []
 	# Both actual finite packets share the authored boundary, but their
 	# seeded order can reverse. Always reserve the later actual slot.
@@ -70,7 +71,7 @@ static func return_rules(base:Dictionary,mode:StringName)->Array:
 		else:after=row.wave
 	if before.is_empty() or after.is_empty():return []
 	if base.get("route")=="the_hive":return [{"from_wave":before,"actor":StringName(String(before)+"_left"),"to_wave":after,"return_ids":[StringName(String(after)+"_leader"),StringName(String(after)+"_left"),StringName(String(after)+"_right")]}]
-	if base.get("route")=="event_horizon":return [{"from_wave":before,"actor":StringName(String(before)+"_relief"),"to_wave":after,"return_ids":[StringName(String(after)+"_relief")]}]
+	if base.get("route") in ["event_horizon","final_armada"]:return [{"from_wave":before,"actor":StringName(String(before)+"_relief"),"to_wave":after,"return_ids":[StringName(String(after)+"_relief")]}]
 	return [{"from_wave":before,"actor":StringName(String(before)+"_lead"),"to_wave":after,"return_ids":[StringName(String(after)+"_relief")]}]
 
 static func demo_rules(route:String,mode:StringName)->Array:
