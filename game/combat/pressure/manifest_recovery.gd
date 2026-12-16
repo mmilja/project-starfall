@@ -415,6 +415,9 @@ static func create_bullet_armada(candidate:Dictionary,loot_seed:int)->RefCounted
 	return pilot
 
 
+var strict_origins_enabled := false
+
+
 func timed_weapon(wave: int, source_position := Vector2.ZERO) -> void:
 	if not _horizon_timed or wave!=1:return
 	_offer(HORIZON_SLOTS[1], &"timed", source_position)
@@ -466,10 +469,12 @@ func settle(run: State, pickup_range: PickupRange, current_wave: int, rail: Reso
 		event.merge({"id": id, "proof": candidate.proof, "source_wave": row[1],
 			"offer_wave": current_wave, "position": position})
 		if physical_drop_origins:event.merge({"placement_policy":"physical_origin_v2","source_position":position if candidate.proof==&"clear" else candidate.source_position})
+		if strict_origins_enabled:
+			event.merge({"source_actor":row[2], "source_wave_id":_encounter.waves[row[1]].id})
 		event.make_read_only()
 		trace.append(event)
 		if answer.outcome == Drop.Outcome.OFFERED:
-			pickup_range.add_adaptive_offer(id, position, current_wave, candidate.proof if physical_drop_origins else &"")
+			pickup_range.add_adaptive_offer(id, position, current_wave, candidate.proof if physical_drop_origins else &"", row[2] if strict_origins_enabled else &"")
 	_queue.clear()
 
 

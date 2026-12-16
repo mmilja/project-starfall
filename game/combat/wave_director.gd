@@ -132,6 +132,8 @@ var live_enemies: Array[LiveEnemy] = []
 var validation_errors := PackedStringArray()
 var wave_index := 0
 var core_sector_rewards: Dictionary = {}
+var physical_reward_plan: Dictionary = {}
+var strict_physical_rewards := false
 
 
 func sector_recovery(actor: StringName) -> Dictionary:
@@ -503,7 +505,8 @@ func advance(time: float) -> void:
 	while _next_drop < _timed_drops.size() and _due(_timed_drops[_next_drop].at_seconds):
 		var drop := _timed_drops[_next_drop]
 		_next_drop += 1
-		_award_reward(drop.reward_id, drop.position, &"timed")
+		if not strict_physical_rewards:
+			_award_reward(drop.reward_id, drop.position, &"timed")
 
 	if wave_index == _encounter.waves.size():
 		return
@@ -511,7 +514,8 @@ func advance(time: float) -> void:
 	while _next_wave_drop < drops.size() and _due(_wave_started_at + drops[_next_wave_drop].at_seconds):
 		var drop := drops[_next_wave_drop]
 		_next_wave_drop += 1
-		_award_reward(drop.reward_id, drop.position, &"timed")
+		if not strict_physical_rewards:
+			_award_reward(drop.reward_id, drop.position, &"timed")
 	while _next_spawn < _spawns.size() and _due(_wave_started_at + _spawns[_next_spawn].at_seconds):
 		var spawn := _spawns[_next_spawn]
 		_next_spawn += 1
@@ -697,6 +701,10 @@ func damage(enemy: LiveEnemy, amount: int) -> void:
 
 		if not enemy.spawn.reward_id.is_empty():
 			_award_reward(enemy.spawn.reward_id, enemy.position, &"kill", enemy.spawn.id)
+		if strict_physical_rewards:
+			var rewards: Array = physical_reward_plan.get(_encounter.waves[wave_index].id, {}).get(enemy.spawn.id, [])
+			for reward_id: StringName in rewards:
+				_award_reward(reward_id, enemy.position, &"kill", enemy.spawn.id)
 
 
 
@@ -797,7 +805,8 @@ func resolve_clear(terminal_destroyed := false) -> void:
 		_begin_wave()
 	wave_cleared.emit(cleared_index)
 	if not cleared_wave.clear_reward_id.is_empty():
-		_award_reward(cleared_wave.clear_reward_id, cleared_wave.clear_reward_position, &"clear", cleared_wave.id)
+		if not strict_physical_rewards:
+			_award_reward(cleared_wave.clear_reward_id, cleared_wave.clear_reward_position, &"clear", cleared_wave.id)
 	wave_changed.emit(wave_index, _encounter.waves.size())
 
 
@@ -926,9 +935,12 @@ func _due(seconds: float) -> bool:
 
 
 func _award_reward(reward_id: StringName, position: Vector2, proof := &"timed", source := &"") -> void:
+	if strict_physical_rewards and (proof != &"kill" or source.is_empty()):
+		return
 	var reward := _catalog.rewards[reward_id] as Reward
 	if reward.unlock_id.is_empty() or reward.drops_pickup_with_recovery:
 		pickup_origin_context={"proof":proof,"source":source,"position":position}
+		if strict_physical_rewards: pickup_origin_context.wave_id = _encounter.waves[wave_index].id
 		pickup_spawned.emit(reward.kind, position)
 		pickup_origin_context={}
 	if not reward.unlock_id.is_empty():
