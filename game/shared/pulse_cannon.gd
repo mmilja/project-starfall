@@ -7,6 +7,7 @@ const DeepProfiles = preload("res://shared/deep_weapon_profiles.gd")
 const ExpertPulse := preload("res://shared/expert_pulse_profile.gd")
 const ExtendedPulse := preload("res://shared/extended_pulse_profile.gd")
 const ExpertSpreader := preload("res://shared/expert_spreader_profile.gd")
+const ExtendedSpreader := preload("res://shared/extended_spreader_profile.gd")
 const ExpertWarden := preload("res://shared/expert_warden_profile.gd")
 const ExpertFlare := preload("res://shared/expert_flare_profile.gd")
 const ExpertCrossline := preload("res://shared/expert_crossline_profile.gd")
@@ -156,6 +157,7 @@ func fire_held() -> bool:
 func feature_label(tier:int)->String:
 	if _extended_pulse(tier):return ExtendedPulse.LABELS[tier]
 	if _expert_pulse(tier):return ExpertPulse.LABELS[tier]
+	if _extended_spreader(tier):return ExtendedSpreader.LABELS[tier]
 	if _expert_spreader(tier):return ExpertSpreader.LABELS[tier]
 	if _expert_warden(tier):return ExpertWarden.LABELS[tier]
 	if _expert_flare(tier):return ExpertFlare.LABELS[tier]
@@ -171,8 +173,12 @@ func _expert_pulse(tier:int)->bool:
 	return expert_pulse_enabled and module_id==ExpertPulse.MODULE and (ExpertPulse.supported(tier) or _extended_pulse(tier))
 
 
+func _extended_spreader(tier:int)->bool:
+	return extended_rank_profiles and expert_spreader_enabled and module_id==ExpertSpreader.MODULE and ExtendedSpreader.supported(tier)
+
+
 func _expert_spreader(tier:int)->bool:
-	return expert_spreader_enabled and module_id==ExpertSpreader.MODULE and ExpertSpreader.supported(tier)
+	return expert_spreader_enabled and module_id==ExpertSpreader.MODULE and (ExpertSpreader.supported(tier) or _extended_spreader(tier))
 
 
 func _expert_warden(tier:int)->bool:
@@ -279,9 +285,9 @@ func _update_profile_fire(delta: float, muzzle: Transform2D, tier: int) -> void:
 		elif expert_spreader:
 			# Only a genuine released-and-resumed stream can reserve one
 			# next wide volley; an intervening dense volley does not lose it.
-			if tier==15 and _profile_reentry_armed and _profile_index-_wide_reentry_last>=4:_wide_reentry_pending=true
+			if tier>=15 and _profile_reentry_armed and _profile_index-_wide_reentry_last>=4:_wide_reentry_pending=true
 			var wide_reentry:=_wide_reentry_pending and _profile_index%2==1
-			volley=ExpertSpreader.volley(tier,_profile_index,_profile_reentry_armed,wide_reentry)
+			volley=ExtendedSpreader.volley(tier,_profile_index,_profile_reentry_armed,wide_reentry) if _extended_spreader(tier) else ExpertSpreader.volley(tier,_profile_index,_profile_reentry_armed,wide_reentry)
 			if wide_reentry:
 				_wide_reentry_pending=false
 				_wide_reentry_last=_profile_index
@@ -310,7 +316,7 @@ func _update_profile_fire(delta: float, muzzle: Transform2D, tier: int) -> void:
 			else:
 				_profile_pending.append(event)
 		_profile_reentry_armed = false
-		_cooldown += ExtendedPulse.interval(tier) if _extended_pulse(tier) else (ExpertPulse.INTERVAL if expert else (ExpertSpreader.INTERVAL if expert_spreader else ((ExpertWarden.COMMITTED_INTERVAL if committed_warden else ExpertWarden.INTERVAL) if expert_warden else (ExpertFlare.INTERVAL if expert_flare else (crossline_interval if expert_crossline else DeepProfiles.interval(module_id,tier))))))
+		_cooldown += ExtendedPulse.interval(tier) if _extended_pulse(tier) else (ExpertPulse.INTERVAL if expert else ((ExtendedSpreader.interval(tier) if _extended_spreader(tier) else ExpertSpreader.INTERVAL) if expert_spreader else ((ExpertWarden.COMMITTED_INTERVAL if committed_warden else ExpertWarden.INTERVAL) if expert_warden else (ExpertFlare.INTERVAL if expert_flare else (crossline_interval if expert_crossline else DeepProfiles.interval(module_id,tier))))))
 	if emitted:
 		fired.emit()
 	_cooldown -= delta
