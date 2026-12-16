@@ -114,7 +114,7 @@ func consume_stage(store:Node,scene:Node,next_route:String)->Dictionary:
 
 func diagnostic_completed(scene:Node,terminal:Terminal,context:Dictionary)->bool:
 	if not _active or _attempt.is_empty() or not Normal.isolated(_store) or not is_instance_valid(scene) or scene.get_instance_id()!=_issued_scene or scene._terminal!=terminal or context.get("receipt")!=_attempt.receipt or context.get("revision")!=_attempt.revision or context.get("route")!=stage_route() or context.get("gear")!=_entry.gear or context.get("field")!="Classic":return false
-	if terminal.scene_file_path!=stage_terminal_path() or scene.run.primary_tier_cap!=PROSPECTIVE_CAP or scene.run.passive_shield_cap!=3 or scene._cannon.module_id!=_armed_module:return false
+	if terminal.scene_file_path!=stage_terminal_path() or scene.run.primary_tier_cap!=(30 if scene.extended_rank_cap()==30 and preload("res://rc/private_scope.gd").integrated_identity(_store) else PROSPECTIVE_CAP) or scene.run.passive_shield_cap!=3 or scene._cannon.module_id!=_armed_module:return false
 	var budget=scene._waves.budget
 	var manifest:Dictionary=scene.expert_stage_manifest()
 	if not actual_stage_ledger(scene,manifest):return false

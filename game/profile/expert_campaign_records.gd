@@ -41,8 +41,10 @@ static func deep_freeze(value:Variant)->Variant:
 static func unlocked(store:Node,route:String)->bool:
 	return Normal.isolated(store) and route in Normal.CHAIN and not store.profile.get(KEY,{}).get("campaigns",[]).is_empty() and valid(store.profile[KEY],store.profile,store) and (not preload("res://rc/private_scope.gd").integrated_store(store) or store.profile[KEY].campaigns.back().normal_witness.qualification==Normal.RC2_RECORD_CLASS)
 
-static func entry(index:int,fit:Dictionary)->Dictionary:
-	return deep_freeze({"version":VERSION,"id":QUALIFICATIONS[index],"entry_tier":ENTRIES[index],"expected_finish_tier":EXPECTED[index],"adaptive_drop_profile":PROFILES[index],"base_chance":Recovery.Drop.BASE,"shield_start":0,"shield_cap":3,"effective_cap":15,"prospective_cap":15,"secondary_stock":1 if fit.gear.secondary in ["rail_capacitor","warden_missile_rack","interceptor_pod","sweep_disc"] else 2})
+static func entry(index:int,fit:Dictionary,extended:=false)->Dictionary:
+	var value:Dictionary={"version":VERSION,"id":QUALIFICATIONS[index],"entry_tier":ENTRIES[index],"expected_finish_tier":EXPECTED[index],"adaptive_drop_profile":PROFILES[index],"base_chance":Recovery.Drop.BASE,"shield_start":0,"shield_cap":3,"effective_cap":15,"prospective_cap":15,"secondary_stock":1 if fit.gear.secondary in ["rail_capacitor","warden_missile_rack","interceptor_pod","sweep_disc"] else 2}
+	if extended:value.supported_cap=30
+	return deep_freeze(value)
 
 static func valid(value:Variant,profile:Dictionary,store:Node)->bool:
 	if value is not Dictionary or value.size()!=4 or value.get("version")!=VERSION or value.get("revision") is not int or value.revision<1 or value.get("campaigns") is not Array or value.campaigns.is_empty() or value.campaigns.size()>LIMIT or value.get("standalone") is not Array or value.standalone.size()>LIMIT or value.revision<value.campaigns.size()+value.standalone.size():return false
@@ -88,7 +90,7 @@ static func _stage(s:Variant,origin:Dictionary,witness:Dictionary,index:int,stag
 	var core:Variant=s.get("core")
 	if not store._valid_core_summary(core) or core.receipt!=s.seed.root or core.revision!=stage_revision or core.field!="Classic" or core.route!=Normal.CHAIN[index]:return false
 	var fit:=deep_freeze(s.fit) as Dictionary
-	if fit.size()!=8 or fit.get("version")!=Fit.VERSION or fit.get("route")!=core.route or fit.get("status")!=Fit._fit_status(core.route) or fit.get("gear")!=core.gear or fit.get("secondary_path") not in Fit.PATHS or fit.get("utility_path") not in Fit.UTILITY_PATHS.get(core.gear.utility,[]) or fit.get("style") not in profile.owned_styles or fit.get("choices") is not Dictionary or s.entry!=entry(index,fit):return false
+	if fit.size()!=8 or fit.get("version")!=Fit.VERSION or fit.get("route")!=core.route or fit.get("status")!=Fit._fit_status(core.route) or fit.get("gear")!=core.gear or fit.get("secondary_path") not in Fit.PATHS or fit.get("utility_path") not in Fit.UTILITY_PATHS.get(core.gear.utility,[]) or fit.get("style") not in profile.owned_styles or fit.get("choices") is not Dictionary or s.entry!=entry(index,fit,s.entry.has("supported_cap")) or (s.entry.has("supported_cap") and not paced):return false
 	if fit.gear.utility==Fit.Utility.Focus.ID and not Fit.Utility.Focus.supports(fit.gear.primary):return false
 	if fit.gear.utility==Fit.Utility.Vector.ID and not Fit.Utility.Vector.supports(fit.gear.primary):return false
 	if fit.gear.utility==Fit.Utility.Induction.ID and (fit.secondary_path!="Stock" or not Fit.Utility.Induction.supports(fit.gear.secondary)):return false

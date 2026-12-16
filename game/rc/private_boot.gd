@@ -249,9 +249,9 @@ func _verify(title: Node) -> void:
 	if rank_preview==null:
 		_fail("R12 preview rank control missing")
 		return
-	rank_preview.value=15
-	if preview.preview_tier!=15 or preview._fittings._core_rank_visual.model.tier!=15 or not preview._fittings._core_rank_visual.visible or brief._fit_draft!=original or _store.profile!=before:
-		_fail("R12 actual T15 visual preview mutated equipment")
+	rank_preview.value=30
+	if preview.preview_tier!=30 or preview._fittings._core_rank_visual.model.tier!=30 or not preview._fittings._core_rank_visual.visible or brief._fit_draft!=original or _store.profile!=before:
+		_fail("R12 actual T30 visual preview mutated equipment")
 		return
 	rank_preview.value=3
 	print("R12 actual fitting tier control and preview-only authority passed")
@@ -272,7 +272,7 @@ func _verify(title: Node) -> void:
 	brief._fit_launch.pressed.emit()
 	await get_tree().scene_changed
 	var sortie := get_tree().current_scene
-	if sortie == null or sortie._normal_campaign == null or not sortie._normal_campaign._hardening_pacing or not sortie._normal_campaign.is_rc2_candidate() or sortie.private_rc2_manifest().get("total_q")!=656 or sortie.run.primary_tier != 3 or sortie.run.primary_tier_cap != 10 or sortie.run.passive_shields != 0 or sortie.run.passive_shield_cap != 3 or sortie.field_name() != "Classic":
+	if sortie == null or sortie._normal_campaign == null or not sortie._normal_campaign._hardening_pacing or not sortie._normal_campaign.is_rc2_candidate() or sortie.private_rc2_manifest().get("total_q")!=656 or sortie.run.primary_tier != 3 or sortie.run.primary_tier_cap != 20 or sortie.run.passive_shields != 0 or sortie.run.passive_shield_cap != 3 or sortie.field_name() != "Classic":
 		_fail("Actual first sortie rules mismatch")
 		return
 	await _capture_core_default("sortie")
@@ -284,7 +284,7 @@ func _verify(title: Node) -> void:
 	sortie._range.add_adaptive_offer(&"r05_verify_weapon",ship_at,0)
 	sortie._range._add_pickup(State.Pickup.SHIELD,ship_at)
 	sortie._range.advance_pickups(0.01,sortie.field_rect,ship_at,ship_at)
-	if sortie.run.primary_tier != 4 or sortie.run.passive_shields != 1 or not ("Tier 4/10" in sortie._loadout_label.text) or not ("Shield 1/3" in sortie._loadout_label.text) or sortie.has_node("%Lives"):
+	if sortie.run.primary_tier != 4 or sortie.run.passive_shields != 1 or not ("Tier 4/20" in sortie._loadout_label.text) or not ("Shield 1/3" in sortie._loadout_label.text) or sortie.has_node("%Lives"):
 		_fail("Private HUD physical pickup fact mismatch")
 		return
 	for serial in range(1,6):
@@ -294,7 +294,7 @@ func _verify(title: Node) -> void:
 		if serial == 1 and (sortie.run.passive_shields != 0 or sortie.run.primary_tier != 4):
 			_fail("Private HUD shield absorb mismatch")
 			return
-		if serial == 2 and (sortie.run.primary_tier != 3 or not ("Tier 3/10" in sortie._loadout_label.text)):
+		if serial == 2 and (sortie.run.primary_tier != 3 or not ("Tier 3/20" in sortie._loadout_label.text)):
 			_fail("Private HUD tier loss fact mismatch")
 			return
 		if serial == 4 and not ("Critical" in sortie._loadout_label.text):
@@ -324,7 +324,7 @@ func _verify(title: Node) -> void:
 	if not returned.options.get_node("Campaign").has_focus():
 		_fail("Campaign title return failed")
 		return
-	print("R01 actual private Core entry Tier3 cap10 shield3 Classic return failures=0")
+	print("R01 actual private Core entry Tier3 cap20 shield3 Classic return failures=0")
 	var practice_before: Dictionary = _store.profile.duplicate(true)
 	returned.options.get_node("Extras").pressed.emit()
 	await get_tree().process_frame
@@ -404,7 +404,7 @@ func _verify(title: Node) -> void:
 			var menu := get_tree().current_scene
 			menu.mode.select(mode_index);menu.mode.item_selected.emit(mode_index)
 			menu.sector.select(route_index);menu.sector.item_selected.emit(route_index)
-			var rank := 13 if mode_index in [1,3] else (9 if mode_index == 2 else 5)
+			var rank := 30 if mode_index in [1,3] else 20
 			menu.rank.value=rank
 			menu.boss.button_pressed=false
 			menu.launch.pressed.emit()
@@ -412,7 +412,7 @@ func _verify(title: Node) -> void:
 				_fail("Lab mount rejected %d/%d"%[mode_index,route_index]);return
 			await get_tree().scene_changed
 			var test_scene := get_tree().current_scene
-			if not test_scene.is_private_lab() or test_scene.private_rc2_manifest().is_empty() or test_scene.sector_id != Session.CHAIN[route_index] or test_scene.run.primary_tier != rank or test_scene.run.primary_tier_cap != (15 if mode_index in [1,3] else 10) or (mode_index>=2 and test_scene.full_bullet_manifest().is_empty()) or (mode_index in [1,3] and test_scene.private_rc2_manifest().recipe!="r38_expert") or (mode_index==3 and test_scene.full_bullet_manifest().version!=2) or test_scene._waves.budget==null or not test_scene._waves.validation_errors.is_empty():
+			if not test_scene.is_private_lab() or test_scene.private_rc2_manifest().is_empty() or test_scene.sector_id != Session.CHAIN[route_index] or test_scene.run.primary_tier != rank or test_scene.run.primary_tier_cap != (30 if mode_index in [1,3] else 20) or (mode_index>=2 and test_scene.full_bullet_manifest().is_empty()) or (mode_index in [1,3] and test_scene.private_rc2_manifest().recipe!="r38_expert") or (mode_index==3 and test_scene.full_bullet_manifest().version!=2) or test_scene._waves.budget==null or not test_scene._waves.validation_errors.is_empty():
 				_fail("Actual Test Lab entry mismatch mode/route %d/%d" % [mode_index,route_index])
 				return
 			test_scene.set_physics_process(false);test_scene._ship.set_physics_process(false)
@@ -432,7 +432,7 @@ func _verify(title: Node) -> void:
 			var menu := get_tree().current_scene
 			menu.mode.select(mode_index);menu.mode.item_selected.emit(mode_index)
 			menu.sector.select(route_index);menu.sector.item_selected.emit(route_index)
-			menu.rank.value=10;menu.boss.button_pressed=true
+			menu.rank.value=30 if mode_index in [1,3] else 20;menu.boss.button_pressed=true
 			menu.launch.pressed.emit()
 			if menu.status.text.begins_with("Unavailable"):
 				_fail("Lab mount rejected %d/%d"%[mode_index,route_index]);return
@@ -452,7 +452,7 @@ func _verify(title: Node) -> void:
 	var menu := get_tree().current_scene
 	menu.mode.select(0);menu.mode.item_selected.emit(0)
 	menu.sector.select(0);menu.sector.item_selected.emit(0)
-	menu.rank.value=10;menu.boss.button_pressed=true
+	menu.rank.value=20;menu.boss.button_pressed=true
 	menu.launch.pressed.emit()
 	await get_tree().scene_changed
 	var boss_scene := get_tree().current_scene

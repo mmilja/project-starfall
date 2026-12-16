@@ -46,7 +46,7 @@ func set_draft(draft: Dictionary) -> void:
 	queue_redraw()
 
 func set_preview_tier(tier: int) -> void:
-	preview_tier=clampi(tier,1,15)
+	preview_tier=clampi(tier,1,30)
 	if not _draft.is_empty():set_draft(_draft)
 
 

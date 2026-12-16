@@ -123,7 +123,7 @@ static func _briefing(scene:Node,store:Node,mode:String,route:String,draft:Dicti
 	var holder=load("res://profile/expert_journey.gd").new();holder._store=store
 	var index:=Normal.CHAIN.find(route)
 	var entry:int=Frozen.ENTRIES[index] if mode==Records.MODES[1] else Records.NORMAL_ENTRY[index]
-	return holder._build_briefing(scene,route,draft,admit,opener,{"panel":"FullBulletBriefing","label":_label(mode)+" briefing","launch_name":"LaunchFullBulletStage","launch_label":"Launch "+_label(mode)+" sector","entry":entry,"cap":15 if mode==Records.MODES[1] else 10})
+	return holder._build_briefing(scene,route,draft,admit,opener,{"panel":"FullBulletBriefing","label":_label(mode)+" briefing","launch_name":"LaunchFullBulletStage","launch_label":"Launch "+_label(mode)+" sector","entry":entry,"cap":(30 if mode==Records.MODES[1] else 20) if bool(store.get_meta("starfall_rc2_paced_expert",false)) else (15 if mode==Records.MODES[1] else 10)})
 
 static func open_saved_campaign(scene:Node,store:Node,mode:String,opener:Button)->bool:
 	if Records.parent_witness(store,mode).is_empty():return false

@@ -95,8 +95,8 @@ static func from_title(store: Node, route: String, campaign: bool, fitting_only 
 	return session
 
 
-static func from_lab(store: Node, route: String, rank: int) -> RefCounted:
-	if not preload("res://rc/private_scope.gd").lab_store(store) or route not in CHAIN or rank < 1 or rank > 10:
+static func from_lab(store: Node, route: String, rank: int, extended:=false) -> RefCounted:
+	if not preload("res://rc/private_scope.gd").lab_store(store) or route not in CHAIN or rank < 1 or rank > (20 if extended else 10):
 		return null
 	var session := new()
 	session._store = store
@@ -214,6 +214,7 @@ func bind_sortie(store: Node, route: String, scene: Node, fit: Dictionary = {}) 
 			recovery.adaptive_drop_profile = ColonyRecovery.ARMADA_PROFILE
 			recovery.base_chance = OrbitalRecovery.Drop.BASE
 	if _lab_rank > 0: recovery.entry_tier = _lab_rank
+	if (_rc2_candidate and bool(store.get_meta("starfall_rc2_paced_expert",false))) or (_lab_rank>0 and scene._extended_lab_cap==20):recovery.supported_cap=20
 	recovery.make_read_only()
 	_entry = {"route": route, "gear": gear, "owned": owned, "style": style, "choices": choices, "recovery": recovery}
 	if selected_mode:

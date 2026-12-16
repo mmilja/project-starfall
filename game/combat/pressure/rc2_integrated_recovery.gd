@@ -9,7 +9,7 @@ const ExpertOrbital:=preload("res://combat/expert_orbital_recovery.gd")
 const Dynamic:=preload("res://combat/pressure/rc2_dynamic_library.gd")
 const Catalog:=preload("res://combat/encounters/encounter_catalog.gd")
 
-static func from_source(candidate:Dictionary,orbital:Orbital,prior:RefCounted,loot:int)->RefCounted:
+static func from_source(candidate:Dictionary,orbital:Orbital,prior:RefCounted,loot:int,supported_cap:=0)->RefCounted:
 	if not Dynamic.verify(candidate) or (orbital==null)==(prior==null):return null
 	var old_rows:Array=[]
 	var evaluator:Drop
@@ -64,7 +64,9 @@ static func from_source(candidate:Dictionary,orbital:Orbital,prior:RefCounted,lo
 		var row:Array=[token,index,source.id,q,360.0,&"kill"]
 		rows.append(row)
 		opportunities.append({"id":token,"source":source.id,"branch":&"rc2_integrated_physical_kill","progress_quarters":q})
-	var profile:=Profile.create(Profile.VERSION,old_profile.rank_cap(),anchors,opportunities) as Profile
+	var cap:int=old_profile.rank_cap() if supported_cap==0 else supported_cap
+	if supported_cap!=0 and supported_cap not in [20,30]:return null
+	var profile:=Profile.create(Profile.VERSION,cap,anchors,opportunities) as Profile
 	if profile==null:return null
 	var pilot:=new()
 	pilot._slots=rows

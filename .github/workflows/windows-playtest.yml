@@ -95,6 +95,7 @@ on:
       - 'tools/e15_supply_cell_smoke.gd'
       - 'tools/e17r_selected_fit_smoke.gd'
       - 'tools/c25r_orbital_qualification_smoke.gd'
+      - 'tools/t09_extended_mode_caps_smoke.gd'
       - 'tools/t08_extended_threadbeam_smoke.gd'
       - 'tools/t07_extended_crossline_smoke.gd'
       - 'tools/t06_extended_flare_smoke.gd'
@@ -1674,6 +1675,16 @@ jobs:
           $log | Write-Output
           if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^R37 actual four mode menu starts=2 replay=2 failures=0$')) { throw "R37 actual private four-mode menu failed" }
 
+
+      - name: Verify T09 actual four-mode rank cap dispatch and visual rows on Windows
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 't09-actual-cap'
+          $pilot = (Resolve-Path tools/t09_extended_mode_caps_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot res://rc/private_core_entry.tscn 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^T09 actual maximum rank weapon routes=12 accepted_hits=12 visual_rows=180 failures=0$')) { throw "T09 verification failed" }
 
   windows-bullet-normal:
     runs-on: windows-2022

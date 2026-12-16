@@ -37,7 +37,7 @@ func verify()->void:
 		session._diagnostic_seed=Seed.derive("%032x"%(1501+i),Seed.NORMAL)
 		current_scene.options.get_node("LaunchLiveRoute").pressed.emit();await scene_changed
 		var scene:=current_scene as Sortie;await quiet(scene)
-		check(proof(scene,Dynamic.NormalRecipes[route]) and scene._normal_campaign==session,"Actual final Normal source "+route)
+		check(proof(scene,Dynamic.NormalRecipes[route]) and scene._normal_campaign==session and scene.run.primary_tier_cap==20,"Actual final Normal source "+route)
 		var row:=await actual(scene,i%2==1)
 		check(row.clear and row.seconds>=120 and scene._victory_saved,"Actual Normal full sector "+route)
 		if not scene._victory_saved:quit(1);return
@@ -70,7 +70,7 @@ func verify()->void:
 			scene.retry();await quiet(scene)
 			var source:Dictionary=scene.private_rc2_manifest()
 			var expert:=label!="Bullet Hell"
-			check(source.recipe==("r38_expert" if expert else Dynamic.NormalRecipes[route]) and scene.run.primary_tier_cap==(15 if expert else 10),"Actual final source and cap "+label)
+			check(source.recipe==("r38_expert" if expert else Dynamic.NormalRecipes[route]) and scene.run.primary_tier_cap==(30 if expert else 20),"Actual final source and cap "+label)
 			if label!="Expert":
 				var full:Dictionary=scene.full_bullet_manifest()
 				check(Density.verify(full) and full.version==(2 if expert else Density.VERSION) and full.total_q>source.total_q,"Actual versioned full dense source")

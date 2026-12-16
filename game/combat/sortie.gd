@@ -462,6 +462,8 @@ var _core_compare_button: Button
 var _private_lab_boss_only := false
 var _private_rc2_recipe := ""
 var _rc2_integrated_recovery:=false
+var _extended_lab_cap:=0
+var _extended_rank_cap:=0
 var _rc2_boss_practice:=false
 var _private_lab_mode_label:=""
 var _full_bullet_lab:=false
@@ -938,7 +940,28 @@ func is_core_cohesive_pilot() -> bool:
 	return core_cohesive_fixture and core_manifest_adaptive_fixture and fixture_results and _waves != null and _waves.budget != null and field_rect == CombatField.CLASSIC and core_manifest_trial_seed.is_empty() and _trial_snapshot.is_empty() and _launch_snapshot.is_empty()
 
 
+func extended_rank_cap() -> int:
+	return _extended_rank_cap
+
+
+func _activate_extended_ranks(cap:int) -> void:
+	assert(cap in [20,30])
+	_extended_rank_cap=cap
+	run.primary_tier_cap=cap
+	_cannon.extended_rank_profiles=true
+	_cannon.expert_pulse_enabled=_cannon.module_id=="pulse_cannon"
+	_cannon.expert_spreader_enabled=_cannon.module_id=="plasma_spreader"
+	_cannon.expert_warden_enabled=_cannon.module_id=="warden_plasma_cannon"
+	_cannon.expert_flare_enabled=_cannon.module_id=="flare_cannon"
+	_cannon.expert_crossline_enabled=_cannon.module_id=="crossline_cannon"
+	_expert_threadbeam_enabled=_cannon.module_id=="threadbeam"
+	_extended_threadbeam_enabled=_expert_threadbeam_enabled
+
+
 func _restart_attempt(reproduced: Dictionary) -> void:
+	_extended_rank_cap=0
+	_cannon.extended_rank_profiles=false
+	_extended_threadbeam_enabled=false
 	if _expert_journey!=null and not _expert_journey.can_retry_combat(self):return
 	if %SaveRetry.visible:
 		return
@@ -1249,12 +1272,20 @@ func _restart_attempt(reproduced: Dictionary) -> void:
 		_private_rc2_manifest=candidate
 		encounter=candidate.encounter
 		if _rc2_integrated_recovery:
-			var recovery:=preload("res://combat/pressure/rc2_integrated_recovery.gd").from_source(candidate,_adaptive_pickup,_manifest_recovery,_attempt_seed.loot) as ManifestRecovery
+			var extension:=0
+			# The new caps belong only to an authenticated current integrated
+			# campaign or explicit current no-save Lab. Preserve exact base
+			# qualification factories and older diagnostic scopes.
+			var scope:=preload("res://rc/private_scope.gd")
+			if (scope.integrated_identity(_core_record_probe_store) and bool(_core_record_probe_store.get_meta("starfall_rc2_paced_expert",false))) or (is_private_lab() and _extended_lab_cap>0):
+				extension=30 if candidate.recipe in ["r30_expert","r38_expert"] else 20
+			var recovery:=preload("res://combat/pressure/rc2_integrated_recovery.gd").from_source(candidate,_adaptive_pickup,_manifest_recovery,_attempt_seed.loot,extension) as ManifestRecovery
 			if recovery==null:
 				_wave_label.text="Integrated recovery source unavailable"
 				set_physics_process(false);_ship.set_physics_process(false);return
 			_adaptive_pickup=null
 			_manifest_recovery=recovery
+			if extension>0:_activate_extended_ranks(extension)
 		if _full_bullet_lab or (authority!=null and authority.has_method("authorizes_bullet_campaign")):
 			var pressure:=preload("res://combat/pressure/bullet_campaign_library.gd").compile(sector_id,"%016x"%_attempt_seed.enemy,_private_rc2_recipe in ["r30_expert","r38_expert"],_private_rc2_recipe=="r38_expert")
 			if not _waves.install_bullet_campaign_lab(pressure,_manifest_safe_boundary,_core_record_probe_store,authority,self):
@@ -1262,6 +1293,7 @@ func _restart_attempt(reproduced: Dictionary) -> void:
 				set_physics_process(false);_ship.set_physics_process(false);return
 			_full_bullet_manifest=pressure
 			encounter=pressure.encounter
+	if is_private_lab() and _private_lab_boss_only and _extended_lab_cap in [20,30]:_activate_extended_ranks(_extended_lab_cap)
 	_range.suppress_authored_weapon_pickups = adaptive or expanded_expert or varied or _crimson_qualification or _hive_qualification or _horizon_qualification or _armada_qualification
 	# Private RC2 placement v2: isolated real campaign or no-bank Lab,
 	# never historical C04/C23/qualification fixtures or public Legacy.

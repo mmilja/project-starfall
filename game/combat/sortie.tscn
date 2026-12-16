@@ -112,7 +112,7 @@ layout_mode = 2
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0.78, 0.84, 0.89, 1)
-text = "Tier 3/10  ·  Secondary 2/2\nShield 0/3"
+text = "Tier 3/20  ·  Secondary 2/2\nShield 0/3"
 
 [node name="ObjectiveStatus" type="Label" parent="Overlay/Hud/Readout"]
 unique_name_in_owner = true
