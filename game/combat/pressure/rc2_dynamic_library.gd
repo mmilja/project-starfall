@@ -10,7 +10,8 @@ const Crimson:=preload("res://combat/pressure/crimson_trial_library.gd")
 const Hive:=preload("res://combat/pressure/hive_trial_library.gd")
 const Horizon:=preload("res://combat/pressure/horizon_trial_library.gd")
 const Armada:=preload("res://combat/pressure/armada_trial_library.gd")
-const ArmadaRemix:=preload("res://combat/encounters/final_armada_remix.tres")
+const CoreGuard:=preload("res://combat/encounters/core_guard.tres")
+const CoreCourier:=preload("res://combat/encounters/core_courier.tres")
 const ExpertSources:={
 	"orbital_defense":preload("res://combat/pressure/expert_orbital_library.gd"),
 	"dead_colony":preload("res://combat/pressure/expert_colony_library.gd"),
@@ -76,7 +77,7 @@ static func _actor(enc:CombatEncounter,wave:WaveDefinition,prefix:String,role:St
 	var spec:=variant_spec(variant)
 	if spec.is_empty() or role not in ROLES:return null
 	var original:EnemyDefinition
-	for definition in (Hive.Source.enemies if role in [&"signal",&"escort"] else (Horizon.Source.enemies if role==&"lens" else (ArmadaRemix.enemies if role in [&"guard",&"courier"] else Orbital.Source.enemies))):
+	for definition in (Hive.Source.enemies if role in [&"signal",&"escort"] else (Horizon.Source.enemies if role==&"lens" else ([CoreGuard,CoreCourier] if role in [&"guard",&"courier"] else Orbital.Source.enemies))):
 		if definition.id==role:original=definition;break
 	if original==null:return null
 	var def:=original.duplicate(false) as EnemyDefinition

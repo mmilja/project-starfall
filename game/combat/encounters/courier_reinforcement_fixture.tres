@@ -1,0 +1,126 @@
+[gd_resource type="Resource" script_class="CombatEncounter" format=3]
+
+[ext_resource type="Script" path="res://combat/encounters/combat_encounter.gd" id="combat_encounter"]
+[ext_resource type="Script" path="res://combat/encounters/wave_definition.gd" id="wave_definition"]
+[ext_resource type="Script" path="res://combat/encounters/wave_clear.gd" id="wave_clear"]
+[ext_resource type="Script" path="res://combat/encounters/enemy_definition.gd" id="enemy_definition"]
+[ext_resource type="Script" path="res://combat/encounters/flight_route.gd" id="flight_route"]
+[ext_resource type="Script" path="res://combat/encounters/spawn_event.gd" id="spawn_event"]
+[ext_resource type="Script" path="res://combat/encounters/ambush_event.gd" id="ambush_event"]
+[ext_resource type="Script" path="res://combat/encounters/encounter_reward.gd" id="encounter_reward"]
+[ext_resource type="Script" path="res://combat/encounters/curve_event.gd" id="curve_event"]
+[ext_resource type="PackedScene" path="res://combat/command_bastion.tscn" id="boss"]
+[ext_resource type="Texture2D" path="res://art/enemies/bastion.png" id="guard_art"]
+[ext_resource type="Texture2D" path="res://art/enemies/relay.png" id="courier_art"]
+[ext_resource type="Texture2D" path="res://art/enemies/rook.png" id="rook_art"]
+
+[ext_resource type="Resource" path="res://combat/encounters/core_guard.tres" id="guard_def"]
+[ext_resource type="Resource" path="res://combat/encounters/core_courier.tres" id="courier_def"]
+
+[sub_resource type="Resource" id="rook"]
+script = ExtResource("enemy_definition")
+id = &"rook"
+behavior = 2
+health = 2
+sprite = ExtResource("rook_art")
+
+[sub_resource type="Resource" id="clear"]
+script = ExtResource("wave_clear")
+id = &"clear"
+
+[sub_resource type="Resource" id="cargo"]
+script = ExtResource("encounter_reward")
+id = &"cargo"
+unlock_id = &"signal_dart"
+unlock_name = "Signal Dart"
+drops_pickup_with_recovery = true
+kind = 2
+
+[sub_resource type="Resource" id="shield"]
+script = ExtResource("encounter_reward")
+id = &"shield"
+kind = 1
+
+[sub_resource type="Resource" id="secondary"]
+script = ExtResource("encounter_reward")
+id = &"secondary"
+kind = 2
+
+[sub_resource type="Resource" id="running_orders_courier_route"]
+script = ExtResource("flight_route")
+id = &"running_orders_courier_route"
+points = PackedVector2Array(510, 590, 493, 600, 760, 320)
+travel_seconds = 5.2
+exits_on_completion = true
+
+[sub_resource type="Resource" id="running_orders_courier"]
+script = ExtResource("spawn_event")
+id = &"running_orders_courier"
+at_seconds = 1.0
+enemy_id = &"courier"
+route_id = &"running_orders_courier_route"
+attack_at_seconds = 3.0
+reinforcement_ids = Array[StringName]([&"running_orders_port", &"running_orders_starboard"])
+
+[sub_resource type="Resource" id="running_orders_port_route"]
+script = ExtResource("flight_route")
+id = &"running_orders_port_route"
+points = PackedVector2Array(20, 340, 300, 370, -40, 400)
+travel_seconds = 3
+exits_on_completion = true
+
+[sub_resource type="Resource" id="running_orders_port"]
+script = ExtResource("spawn_event")
+id = &"running_orders_port"
+enemy_id = &"rook"
+route_id = &"running_orders_port_route"
+at_seconds = 5.4
+
+[sub_resource type="Resource" id="running_orders_port_cue"]
+script = ExtResource("ambush_event")
+spawn_id = &"running_orders_port"
+side = 0
+
+[sub_resource type="Resource" id="running_orders_starboard_route"]
+script = ExtResource("flight_route")
+id = &"running_orders_starboard_route"
+points = PackedVector2Array(700, 370, 450, 400, 760, 430)
+travel_seconds = 3
+exits_on_completion = true
+
+[sub_resource type="Resource" id="running_orders_starboard"]
+script = ExtResource("spawn_event")
+id = &"running_orders_starboard"
+enemy_id = &"rook"
+route_id = &"running_orders_starboard_route"
+at_seconds = 6.0
+
+[sub_resource type="Resource" id="running_orders_starboard_cue"]
+script = ExtResource("ambush_event")
+spawn_id = &"running_orders_starboard"
+side = 1
+
+[sub_resource type="Resource" id="running_orders"]
+script = ExtResource("wave_definition")
+id = &"running_orders"
+clear_id = &"clear"
+spawns = Array[ExtResource("spawn_event")]([SubResource("running_orders_courier"), SubResource("running_orders_port"), SubResource("running_orders_starboard")])
+ambushes = Array[ExtResource("ambush_event")]([SubResource("running_orders_port_cue"), SubResource("running_orders_starboard_cue")])
+clear_reward_id = &"shield"
+clear_reward_position = Vector2(360, 650)
+
+[sub_resource type="Resource" id="command_bastion"]
+script = ExtResource("wave_definition")
+id = &"command_bastion"
+clear_id = &"clear"
+terminal_encounter = ExtResource("boss")
+
+[resource]
+script = ExtResource("combat_encounter")
+id = &"courier_reinforcement_fixture"
+requires_terminal = true
+enemies = Array[ExtResource("enemy_definition")]([ExtResource("guard_def"), ExtResource("courier_def"), SubResource("rook")])
+routes = Array[ExtResource("flight_route")]([SubResource("running_orders_courier_route"), SubResource("running_orders_port_route"), SubResource("running_orders_starboard_route")])
+clear_conditions = Array[ExtResource("wave_clear")]([SubResource("clear")])
+rewards = Array[ExtResource("encounter_reward")]([SubResource("cargo"), SubResource("shield"), SubResource("secondary")])
+waves = Array[ExtResource("wave_definition")]([SubResource("running_orders"), SubResource("command_bastion")])

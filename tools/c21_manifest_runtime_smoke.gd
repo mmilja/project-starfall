@@ -8,7 +8,7 @@ const Director := preload("res://combat/wave_director.gd")
 const Terminal := preload("res://combat/terminal_encounter.gd")
 const Fixture := preload("res://combat/c21_manifest_fixture.tscn")
 const Legacy := preload("res://combat/sortie.tscn")
-const Remix := preload("res://combat/encounters/final_armada_remix.tres")
+const CourierFixture := preload("res://combat/encounters/courier_reinforcement_fixture.tres")
 const STEP := 1.0 / 60.0
 var failures := 0
 
@@ -59,17 +59,17 @@ func proof_catalog() -> void:
 func branches() -> void:
 	# Production courier resources through existing WaveDirector (no alternate
 	# spawner). A short internal test assembly binds its actual first packet.
-	var catalog := Catalog.new(Remix)
-	var wave: WaveDefinition = Remix.waves[0]
+	var catalog := Catalog.new(CourierFixture)
+	var wave: WaveDefinition = CourierFixture.waves[0]
 	var facts := Reference.wave_facts(wave, catalog)
 	var cost: int = Pricing.price(facts.rows, facts.links).total
-	var boss := String(Remix.waves[-1].id)
+	var boss := String(CourierFixture.waves[-1].id)
 	var manifest := {"ok": true, "version": Assembly.Planner.VERSION,
 		"pricing_version": Pricing.VERSION, "mode": "internal", "field": "classic", "total_q": cost,
 		"packets": [{"id": "courier", "variant": String(wave.id), "kind": "gate",
 			"base_q": cost, "start_q": 0, "end_q": cost, "debit_q": cost},
 			{"id": "boss", "variant": boss, "kind": "terminal", "start_q": cost, "end_q": cost, "debit_q": 0}]}
-	var compiled := Assembly.assemble(Remix, manifest, {String(wave.id): 0}, boss)
+	var compiled := Assembly.assemble(CourierFixture, manifest, {String(wave.id): 0}, boss)
 	expect(compiled.ok, "Assemble real reinforcement references")
 	if not compiled.ok:
 		printerr(compiled.reason)

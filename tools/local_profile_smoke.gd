@@ -113,7 +113,7 @@ func _check_sector_records(store: Store) -> bool:
 	var fixture := orbital.duplicate()
 	fixture.id = "test_sector"
 	fixture.prerequisites = [orbital.id]
-	var ok := store.catalog.sectors.keys() == [orbital.id, Store.Catalog.DEAD_COLONY.id, Store.Catalog.CRIMSON.id, Store.Catalog.HIVE.id, Store.Catalog.HORIZON.id, Store.Catalog.ARMADA.id, Store.Catalog.CRIMSON_REMIX.id, Store.Catalog.HIVE_REMIX.id, Store.Catalog.DEAD_COLONY_REMIX.id, Store.Catalog.HORIZON_REMIX.id, Store.Catalog.ORBITAL_REMIX.id, Store.Catalog.ARMADA_REMIX.id, Store.Catalog.BELT.id]
+	var ok := store.catalog.sectors.keys() == [orbital.id, Store.Catalog.DEAD_COLONY.id, Store.Catalog.CRIMSON.id, Store.Catalog.HIVE.id, Store.Catalog.HORIZON.id, Store.Catalog.ARMADA.id]
 	store.catalog = Store.Catalog.new([orbital, fixture])
 	var rewards: Dictionary[StringName, String] = {}
 	ok = store.bank_victory(orbital.id, rewards, 9000) == OK and ok
@@ -122,6 +122,13 @@ func _check_sector_records(store: Store) -> bool:
 	var saved := store.profile.duplicate(true)
 	ok = saved.sector_records == {"orbital_defense": {"best_score": 9000}, "test_sector": {"best_score": 3000}} and ok
 	ok = store.bank_victory("missing", rewards, 10) == ERR_INVALID_DATA and ok
+	for old_id in ["orbital_defense_remix", "derelict_belt"]:
+		ok = not store.catalog.sectors.has(old_id) and store.catalog.is_historical_route(old_id) and store.bank_victory(old_id, rewards, 8000) == ERR_INVALID_DATA and ok
+	var historical := saved.duplicate(true)
+	historical.sector_records["derelict_belt"] = {"wide_best_score": 1000}
+	historical.remix_records["orbital_defense_remix"] = {"best_score": 2000}
+	ok = store.save_profile(historical) == OK and store.load_profile() == OK and store.profile == historical and ok
+	ok = store.save_profile(saved) == OK and ok
 	rewards[&"missing"] = "Unknown"
 	ok = store.bank_victory(orbital.id, rewards, 10) == ERR_INVALID_DATA and ok
 	for field in ["sector_records", "owned_styles", "equipped_style", "owned_modules"]:

@@ -45,10 +45,6 @@ on:
       - 'tools/m06_rail_probe.gd'
       - 'tools/n01a_belt_smoke.gd'
       - 'tools/n01b_jammer_smoke.gd'
-      - 'tools/n02_belt_route_smoke.gd'
-      - 'tools/n03_breaker_rig_smoke.gd'
-      - 'tools/n04_anchor_shot_smoke.gd'
-      - 'tools/n05_public_belt_smoke.gd'
       - 'tools/o01_trial_snapshot_smoke.gd'
       - 'tools/orbital_presentation_smoke.gd'
       - 'tools/dead_colony_smoke.gd'
@@ -616,7 +612,7 @@ jobs:
           $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot 2>&1
           $code = $LASTEXITCODE
           $log | Write-Output
-          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:')) { throw "C19 source-priced quarter pressure and geometry failed" }
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:') -or -not ($log | Select-String '^C19 static pressure verified: exact pricing, six current authored references, and Broken Conveyor rail witness$')) { throw "C19 current six-sector pricing and geometry failed" }
 
       - name: Verify C20 deterministic exact manifest planner on Windows
         shell: pwsh

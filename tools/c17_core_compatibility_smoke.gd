@@ -8,7 +8,7 @@ const State := preload("res://combat/run_state.gd")
 const Terminal := preload("res://combat/terminal_encounter.gd")
 const Warden := preload("res://combat/warden_encounter.tscn")
 const SavedStore := preload("res://profile/local_profile.gd")
-const HorizonRemix := preload("res://combat/encounters/event_horizon_remix.tres")
+const HorizonSource := preload("res://combat/encounters/event_horizon.tres")
 const ProbePath := "user://c16-probe/c17.save"
 
 
@@ -33,11 +33,11 @@ func verify() -> void:
 	var profile := root.get_node("LocalProfile")
 	var untouched: Dictionary = profile.profile.duplicate(true)
 	var forbidden_return := BaseScene.instantiate() as Sortie
-	forbidden_return.sector_id = "event_horizon_remix"
-	forbidden_return.encounter = HorizonRemix
+	forbidden_return.sector_id = "event_horizon"
+	forbidden_return.encounter = HorizonSource
 	forbidden_return.core_survival_fixture = true
 	forbidden_return.fixture_results = true
-	check(not forbidden_return.select_objective("return_path"),"Historical Return Path cannot be selected by Core")
+	check(not forbidden_return.select_objective("return_path") and not profile.catalog.sectors.has("event_horizon_remix") and profile.catalog.is_historical_route("event_horizon_remix"),"Historical Return Path cannot be selected by Core; historical identity read-only")
 	mount(forbidden_return)
 	scene.queue_free()
 	await process_frame

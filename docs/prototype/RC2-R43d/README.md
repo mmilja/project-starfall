@@ -1,0 +1,7 @@
+# R43d: Six-sector Core catalog and obsolete route retirement
+
+The active sector catalog contains exactly the six original Core sectors. The six old Remix names and Derelict Belt remain read-only historical record identifiers, not resources that can be launched, earn new records or unlock routes. Verified existing equipment acquisitions are available through the moved Core sources introduced by R43a. Save validation accepts prior legitimate route records and rejects unknown IDs; no old player saves are deleted.
+
+The current Guard and Courier definitions are independent resources with the same authored IDs, behavior, health and sprite. The current source compilers no longer load the old Armada Remix. The exact existing courier packet and terminal reference used by C21 survive as a small isolated diagnostic covering both real reinforcement branches, not a playable sector. C19 still checks all six exact source prices and the actual Broken Conveyor rail witness; the retired Belt is explicitly unavailable as a current source reference.
+
+Five obsolete sector resources and the obsolete Belt terminal/fixture are removed here. The Crimson/Hive Remix resources are temporarily retained only as dependencies of an internal historical trial builder pending R43e, which will replace the active Thread diagnostic source and remove the remaining obsolete trial paths. Git history retains the old source. Current Core menus, gameplay, equipment and save/record rules are not altered.
