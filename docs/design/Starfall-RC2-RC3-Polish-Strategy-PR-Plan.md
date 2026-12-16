@@ -1,5 +1,7 @@
 # Starfall RC2 polish and RC3 strategy — PR implementation sequence
 
+Latest implementation order: [RC3 extension, RC4 and RC5 implementation plan](Starfall-RC3-RC5-Playtest-Followup-PR-Plan.md). Retain S01–S21; insert shared S09a–S09f before sector integration and expand S10–S21 acceptance as specified. Follow the [five-PR CI checkpoint policy](../prototype/CI-Five-PR-Checkpoint-Policy.md) after its migration is fully verified. See [design addendum](Starfall-RC3-RC5-Playtest-Followup-Design.md) and [art bible](../art/Starfall-Art-Direction-Bible.md).
+
 Status: Owner approved December 16, 2026. Preserve current dependency-order RC2 R01–R44 scope and exact gates. Deliver polished RC2 privately first; then implement full RC3 strategy across all six sectors/four modes, no single-sector human pilot requirement. One scoped PR at a time; publish the companion designs and this plan after R44 with an explicit CI docs trigger. No public release or tag.
 
 ## RC2 additions (after original R44, before owner private build)

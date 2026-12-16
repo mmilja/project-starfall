@@ -1,5 +1,7 @@
 # Starfall RC3 — strategic wave composition and enemy action plans
 
+Latest owner-approved RC2 playtest follow-up: [RC3–RC5 design addendum](Starfall-RC3-RC5-Playtest-Followup-Design.md), [implementation plan](Starfall-RC3-RC5-Playtest-Followup-PR-Plan.md), and [unified art direction bible](../art/Starfall-Art-Direction-Bible.md). Preserve this original strategy design; the addendum supersedes conflicting reset, return, mode pressure, reward-introduction and presentation decisions.
+
 Approved December 16, 2026. Implement after separate delivery of the polished RC2, across the complete six-sector campaign and all four modes. The goal is to make the player continually choose which threat to handle, when to move, and which openings to exploit, rather than merely increase enemy health or duration. Length is already acceptable. The designs below are concrete source-based candidates, not playtest-calibrated final numbers. No new evolution system or wide playfield.
 
 ## Evidence and diagnosis
