@@ -210,7 +210,36 @@ static func _return_pool(root:Dictionary,wave_id:StringName,ids:Array)->Dictiona
 			evidence.append({"variant":v,"right":right,"debit":full.q,"absent":absent.q})
 	return {"ok":true,"maximum":maximum,"evidence":evidence}
 
-static func compile(base:Dictionary,seed:Dictionary,rules:Dictionary,lab_seed:=false,return_rules:Array=[])->Dictionary:
+static func _demo_proof(enc:CombatEncounter,wave_id:StringName,result:Dictionary,early:bool)->bool:
+	var index:=_wave_index(enc,wave_id)
+	if index<0 or not result.get("ok",false):return false
+	var catalog:=Catalog.new(enc)
+	if not catalog.errors.is_empty():return false
+	# Revalidate the actual chosen safe corridor with the early independent
+	# channel cap and the same physical projectile/collection tail.
+	var options:={"early":early,"safe_x":result.proof.witnesses[0].end_band.x,"tail_margin":preload("res://combat/weapon_range.gd").PICKUP_RADIUS}
+	var proof:=Dynamic.legality(enc.waves[index],catalog,options)
+	return proof.ok
+
+static func _demo_pool(root:Dictionary,rule:Dictionary)->Dictionary:
+	var meta:Dictionary=root.added.get(rule.wave,{})
+	if meta.is_empty():return _bad("Demo requires an exact dynamic packet")
+	var variants:Array=root.pools[rule.wave].prices.keys() if root.pools.has(rule.wave) else [meta.variant]
+	var maximum:=0;var evidence:Array[Dictionary]=[]
+	var physical:=preload("res://combat/strategy/physical_source_variants.gd")
+	for v in variants:
+		for right in [false,true]:
+			var enc:=CombatEncounter.new();enc.id=&"rc3_demo_pool"
+			var w:=Dynamic.add_packet(enc,String(rule.wave),meta.template,v,right)
+			if w==null:return _bad("Missing actual demo pool source")
+			enc.waves.append(w)
+			var result:=physical.equipment_demo(enc,rule.wave,rule.owner,rule.module,Price.MAX_Q)
+			if not result.ok or not _demo_proof(result.encounter,rule.wave,result,rule.early):return _bad("Unpaid or unsafe actual demo pool branch "+String(rule.wave))
+			maximum=maxi(maximum,result.debit_q)
+			evidence.append({"variant":v,"right":right,"debit":result.debit_q,"duration":result.proof.duration})
+	return {"ok":true,"maximum":maximum,"evidence":evidence}
+
+static func compile(base:Dictionary,seed:Dictionary,rules:Dictionary,lab_seed:=false,return_rules:Array=[],demo_rules:Array=[])->Dictionary:
 	var mode:=_mode(base,seed,lab_seed)
 	if mode.is_empty() or rules.is_empty():return _bad("No authentic mode source or declared recipe")
 	var root:Dictionary=base.base if base.has("mode") else base
@@ -266,6 +295,27 @@ static func compile(base:Dictionary,seed:Dictionary,rules:Dictionary,lab_seed:=f
 		var branch:=Returns._branch(runtime,runtime.waves[index],[])
 		if not branch.ok or branch.q>pool.maximum:return _bad("Actual return reserve outside pool")
 		proofs[rule.to_wave]={"debit":reserved,"selected":branch.q,"pool":pool.evidence,"reverse_pool":reverse_pool.evidence,"rows":[],"spec_signature":Pacing.signature(rule)}
+	var demo_base:CombatEncounter
+	var demo_specs:Array[Dictionary]=[]
+	if not demo_rules.is_empty():
+		if mode!=&"normal" or demo_rules.size()>4:return _bad("Unadmitted equipment demo route")
+		demo_base=runtime
+		var physical:=preload("res://combat/strategy/physical_source_variants.gd")
+		var seen_waves:={}
+		var seen_modules:={}
+		for rule in demo_rules:
+			if rule is not Dictionary or rule.size()!=4 or not rule.has_all(["wave","owner","module","early"]) or rule.wave is not StringName or rule.owner is not StringName or rule.module is not StringName or rule.early is not bool or seen_waves.has(rule.wave) or seen_modules.has(rule.module):return _bad("Invalid distinct demo rule")
+			if rules.has(rule.wave) and rules[rule.wave].kind!=&"support_control":return _bad("Conflicting demo role plan")
+			for reserve in return_rules:
+				if rule.wave in [reserve.from_wave,reserve.to_wave]:return _bad("Conflicting demo reserve")
+			var pool:=_demo_pool(root,rule)
+			if not pool.ok:return pool
+			var result:=physical.equipment_demo(runtime,rule.wave,rule.owner,rule.module,pool.maximum)
+			if not result.ok or not _demo_proof(result.encounter,rule.wave,result,rule.early):return _bad("Actual selected demo outside legal pool")
+			runtime=result.encounter
+			proofs[rule.wave]={"debit":pool.maximum,"selected":result.debit_q,"pool":pool.evidence,"rows":[],"spec_signature":Pacing.signature(rule)}
+			demo_specs.append({"wave":rule.wave,"owner":rule.owner,"module":rule.module,"available":pool.maximum,"reference":base})
+			seen_waves[rule.wave]=true;seen_modules[rule.module]=true
 	# Instantiate actual class/admitted support/controller policies against
 	# the final materialized source before any runtime budget is accepted.
 	if not existing.is_empty() and not Existing.new(runtime,StringName(base.route),seed,existing).valid:return _bad("Class policy incompatible with admitted source")
@@ -295,13 +345,19 @@ static func compile(base:Dictionary,seed:Dictionary,rules:Dictionary,lab_seed:=f
 		if not certificate.ok:return certificate
 		manifest.return_rules=return_rules.duplicate(true)
 		manifest.return_certificate=certificate
+	if not demo_rules.is_empty():
+		manifest.demo_rules=demo_rules.duplicate(true)
+		manifest.demo_specs=demo_specs
+		manifest.demo_base=demo_base
+		manifest.demo_base_signature=Pacing.signature(demo_base)
 	manifest.make_read_only()
 	return manifest
 
 static func verify(candidate:Dictionary)->bool:
 	if not candidate.is_read_only() or not candidate.get("ok",false) or not candidate.get("encounter") is CombatEncounter:return false
-	var expected:=compile(candidate.base,candidate.seed,candidate.rules,candidate.get("lab_seed",false),candidate.get("return_rules",[]))
+	var expected:=compile(candidate.base,candidate.seed,candidate.rules,candidate.get("lab_seed",false),candidate.get("return_rules",[]),candidate.get("demo_rules",[]))
 	if not expected.ok or expected.size()!=candidate.size():return false
 	for key in expected:
-		if key not in ["base","encounter"] and candidate.get(key)!=expected[key]:return false
+		if key not in ["base","encounter","demo_base"] and candidate.get(key)!=expected[key]:return false
+	if expected.has("demo_base") and (not candidate.get("demo_base") is CombatEncounter or Pacing.signature(candidate.demo_base)!=expected.demo_base_signature):return false
 	return Pacing.signature(candidate.encounter)==expected.source_signature

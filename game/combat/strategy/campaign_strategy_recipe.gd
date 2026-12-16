@@ -28,10 +28,17 @@ static func return_rules(base:Dictionary,mode:StringName)->Array:
 	if before.is_empty() or after.is_empty():return []
 	return [{"from_wave":before,"actor":StringName(String(before)+"_lead"),"to_wave":after,"return_ids":[StringName(String(after)+"_relief")]}]
 
+static func demo_rules(route:String,mode:StringName)->Array:
+	if route!="orbital_defense" or mode!=Seed.NORMAL:return []
+	return [
+		{"wave":&"r18_entry_patrol","owner":&"r18_entry_patrol_lead","module":&"plasma_spreader","early":true},
+		{"wave":&"r18_relay_patrol","owner":&"r18_relay_patrol_relief","module":&"crossline_cannon","early":true},
+	]
+
 static func compile(base:Dictionary,seed:Dictionary)->Dictionary:
 	var selected:=rules(base.get("route",""),seed.get("director",&""))
 	if selected.is_empty():return {}
-	return Grammar.compile(base,seed,selected,false,return_rules(base,seed.get("director",&"")))
+	return Grammar.compile(base,seed,selected,false,return_rules(base,seed.get("director",&"")),demo_rules(base.get("route",""),seed.get("director",&"")))
 
 static func verify(candidate:Dictionary,base:Dictionary,seed:Dictionary)->bool:
-	return not candidate.is_empty() and not candidate.get("lab_seed",true) and is_same(candidate.get("base"),base) and candidate.get("seed")==seed and candidate.get("rules")==rules(base.get("route",""),seed.get("director",&"")) and candidate.get("return_rules",[])==return_rules(base,seed.get("director",&"")) and Grammar.verify(candidate)
+	return not candidate.is_empty() and not candidate.get("lab_seed",true) and is_same(candidate.get("base"),base) and candidate.get("seed")==seed and candidate.get("rules")==rules(base.get("route",""),seed.get("director",&"")) and candidate.get("return_rules",[])==return_rules(base,seed.get("director",&"")) and candidate.get("demo_rules",[])==demo_rules(base.get("route",""),seed.get("director",&"")) and Grammar.verify(candidate)

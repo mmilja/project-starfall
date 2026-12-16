@@ -1290,6 +1290,9 @@ func _restart_attempt(reproduced: Dictionary) -> void:
 			set_physics_process(false);_ship.set_physics_process(false);return
 		_waves.core_sector_rewards = bound.rows
 
+	if _strategy_campaign_manifest.has("demo_specs") and not _waves.install_equipment_demo_gates(_strategy_campaign_manifest.demo_base,_strategy_campaign_manifest.demo_specs,_core_record_probe_store,_normal_campaign,self):
+		_wave_label.text="Campaign equipment demonstration unavailable"
+		set_physics_process(false);_ship.set_physics_process(false);return
 	if _adaptive_pickup!=null:_adaptive_pickup.physical_drop_origins=_range.physical_drop_origins
 	if _manifest_recovery!=null:_manifest_recovery.physical_drop_origins=_range.physical_drop_origins
 	if core and _core_record_probe_store != null and reproduced.is_empty() and not is_core_practice():

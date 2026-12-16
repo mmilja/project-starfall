@@ -57,6 +57,12 @@ func _init(base:CombatEncounter,actual:CombatEncounter,wave_id:StringName,owner:
 	var target:Array=Targets.get(weapon,[])
 	var stock_source:CombatEncounter=Crimson if weapon in [Demo.THREADBEAM,Demo.FLARE] else (Armada if weapon==Demo.DART else (Hive if weapon in [Demo.INTERCEPT,Demo.RELAY] else Opening))
 	var route_id:="the_hive" if weapon==Demo.INTERCEPT else String(stock_source.id)
+	# Current authentic Orbital source retains the exact stock carrier or
+	# terminal in its independently compiled dynamic encounter. Historical
+	# Lab fixtures still compare against the original authored source.
+	if weapon in [Demo.SPREADER,Demo.CROSSLINE,Demo.WARDEN,Demo.RACK] and not reference.is_empty():
+		if reference.get("route")!="orbital_defense" or reference.get("recipe")!=Dynamic.NormalRecipes["orbital_defense"] or not Dynamic.verify(reference):return
+		stock_source=reference.encounter;route_id="orbital_defense"
 	if weapon in [Demo.ANCHOR,Demo.SWEEP,Demo.RAIL]:
 		if reference.get("route")!="dead_colony" or reference.get("recipe")!=Dynamic.NormalRecipes["dead_colony"] or not Dynamic.verify(reference):return
 		stock_source=reference.encounter;route_id="dead_colony"

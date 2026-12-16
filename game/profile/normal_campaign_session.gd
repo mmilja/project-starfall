@@ -151,6 +151,12 @@ func authorizes_return(certificate:Dictionary,scene:Node)->bool:
 	return authorizes_strategy(strategy,scene) and is_same(strategy,scene._waves._strategy_manifest) and not certificate.is_empty() and certificate==strategy.get("return_certificate",{})
 
 
+func authorizes_demo(base:CombatEncounter,specs:Array,scene:Node)->bool:
+	if not is_instance_valid(scene):return false
+	var strategy:Dictionary=scene.private_strategy_manifest()
+	return authorizes_strategy(strategy,scene) and is_same(strategy,scene._waves._strategy_manifest) and is_same(base,strategy.get("demo_base")) and specs==strategy.get("demo_specs",[]) and not specs.is_empty()
+
+
 func live_route_supported(route: String) -> bool:
 	return _live_qualification and route in [Fit.ROUTE, Fit.COLONY, Fit.CRIMSON, Fit.HIVE, Fit.HORIZON, Fit.ARMADA]
 
@@ -298,6 +304,7 @@ func capture_terminal(scene: Node, terminal: Terminal, context: Dictionary, goal
 			if not authorizes_strategy(strategy,scene) or not is_same(strategy,scene._waves._strategy_manifest):return {}
 			admitted=strategy
 			if strategy.has("return_certificate") and not scene._waves.return_reserve_completed(strategy.return_certificate):return {}
+			if strategy.has("demo_specs") and not scene._waves.equipment_demo_bank_valid(strategy.demo_specs,terminal.run.pending_unlocks,scene._range.capsule_trace):return {}
 		elif not strategy.is_empty() or not scene._waves._strategy_manifest.is_empty():return {}
 		if budget==null or budget.failed or not budget.ended or budget.resolved_q!=admitted.total_q or budget._receipts!=admitted.receipts or scene._waves.wave_index!=admitted.encounter.waves.size() or scene.encounter!=admitted.encounter or scene._waves._encounter!=admitted.encounter:return {}
 		if not strategy.is_empty() and _terminal_snapshot.is_empty():
