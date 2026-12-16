@@ -7,6 +7,7 @@ affected paths, including any newly changed registered smoke test.
 from __future__ import annotations
 
 import argparse
+from concurrent.futures import ThreadPoolExecutor
 import difflib
 import os
 from pathlib import Path
@@ -38,6 +39,14 @@ RISK = (
     "game/combat/core_campaign", "game/rc/private_scope.gd",
     "game/combat/pressure/manifest_encounter.gd", "game/combat/pressure/budget_run.gd",
 )
+# Independently isolated headless scripts only; no native visual/UI
+# captures, shared outputs or unreviewed novel test in the concurrent pool.
+PARALLEL_SCRIPTS = frozenset(BASE+SAVE+STRATEGY+(
+    "r47_physical_pickups_smoke.gd", "r48a_threat_source_smoke.gd",
+    "s08_strategy_compiler_smoke.gd", "s09_strategy_grammar_smoke.gd",
+    "s09a_return_reserve_smoke.gd",
+))
+PROFILE_DIR = re.compile(r"""(?im)^\s*\$env:APPDATA\s*=\s*Join-Path\s+\$env:RUNNER_TEMP\s+['"]([a-z0-9_-]+)['"]\s*$""")
 TOOL = re.compile(r"\btools/([A-Za-z0-9_]+\.gd)\b")
 
 
@@ -120,8 +129,10 @@ def plan(paths: list[str], steps, exists=lambda p: Path(p).exists(), additive_fu
         wanted.update({"r48a_threat_source_smoke.gd", "r47_physical_pickups_smoke.gd"})
     if any(p.startswith(("game/ui/", "game/rc/")) for p in changed):
         wanted.update(UI)
-    if any(p.startswith(("game/art/", "game/combat/intent_presentation.gd")) for p in changed):
+    if any(p.startswith("game/art/") for p in changed):
         wanted.update(PRESENTATION)
+    if "game/combat/intent_presentation.gd" in changed:
+        wanted.add("r48a_threat_source_smoke.gd")
     if full_required:
         wanted.update(SAVE)
     registered = set().union(*(names for _, names, _, _ in steps))
@@ -172,6 +183,47 @@ def check_full_conditions(text: str):
             raise ValueError("Full aggregate must fail closed even after a predecessor fails")
 
 
+def partition(selected):
+    """Only independent, explicitly reviewed profile-isolated scripts run concurrently."""
+    dirs = {}
+    for _, command in selected:
+        for directory in PROFILE_DIR.findall(command):
+            dirs[directory.lower()] = dirs.get(directory.lower(),0) + 1
+    concurrent = []
+    serial = []
+    for i, (title, command) in enumerate(selected):
+        names = set(TOOL.findall(command))
+        local_dirs = PROFILE_DIR.findall(command)
+        isolated = (names and names <= PARALLEL_SCRIPTS and len(local_dirs)==1
+                    and dirs[local_dirs[0].lower()]==1
+                    and "--headless --path game" in command
+                    and not re.search(r"(?i)STARFALL_CORE_CAPTURES|--display-driver|--rendering-driver|builds/|--export", command))
+        (concurrent if isolated else serial).append((i,title,command))
+    return serial, concurrent
+
+
+def execute_step(item):
+    i,title,command=item
+    start=time.monotonic()
+    with tempfile.TemporaryDirectory(prefix="starfall-fast-") as directory:
+        script=Path(directory)/"check.ps1"
+        script.write_text("$ErrorActionPreference = 'Stop'\n"+command+
+                          "\nif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }\n",encoding="utf-8")
+        result=subprocess.run(["pwsh","-NoLogo","-NoProfile","-NonInteractive","-File",str(script)],
+                              stdout=subprocess.PIPE, stderr=subprocess.STDOUT,encoding="utf-8",errors="replace")
+    return i,title,result.returncode,result.stdout,time.monotonic()-start
+
+
+def report_step(result,total):
+    i,title,code,output,elapsed=result
+    print(f"::group::{title}",flush=True)
+    print(output, end="" if output.endswith("\n") else "\n",flush=True)
+    label="passed" if not code else "failed"
+    print(f"Focused check {i+1}/{total} {label} in {elapsed:.1f}s",flush=True)
+    print("::endgroup::",flush=True)
+    return code
+
+
 def self_test(steps):
     assert not plan(["docs/design/note.md"], steps)[1]
     result, engine, full = plan(["game/combat/strategy/test.gd"], steps)
@@ -204,6 +256,15 @@ def self_test(steps):
     assert not additive_registry_only(before,before+inserted)
     assert not plan([FULL.as_posix()],steps,additive_full=True)[2]
     assert plan([FULL.as_posix()],steps)[2]
+    # Parallel classification is a fail-safe opt-in, not blanket
+    # parallelization of native visual or shared profile tests.
+    samples,_,_=plan(["game/combat/strategy/example.gd"],steps)
+    serial,parallel=partition(samples)
+    assert len(serial)+len(parallel)==len(samples) and len(parallel)>=2
+    assert len({PROFILE_DIR.findall(z[2])[0].lower() for z in parallel})==len(parallel)
+    duplicates=[samples[0],samples[0]]
+    assert not partition(duplicates)[1]
+    assert not partition([("Unknown","$env:APPDATA = Join-Path $env:RUNNER_TEMP 'x'\n& $env:GODOT_EDITOR --headless --path game --script tools/unknown.gd")])[1]
     print("FAST SELECTOR self-test passed")
 
 
@@ -245,17 +306,25 @@ def main():
         raise ValueError("Choose --plan or --run")
     if engine and not os.getenv("GODOT_EDITOR"):
         raise ValueError("Pinned Godot editor not installed")
-    start = time.monotonic()
-    for i, (title, command) in enumerate(selected):
-        print(f"::group::{title}", flush=True)
-        t = time.monotonic()
-        with tempfile.TemporaryDirectory(prefix="starfall-fast-") as directory:
-            script = Path(directory) / "check.ps1"
-            script.write_text("$ErrorActionPreference = 'Stop'\n"+command+
-                              "\nif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }\n", encoding="utf-8")
-            subprocess.run(["pwsh","-NoLogo","-NoProfile","-NonInteractive","-File",str(script)],check=True)
-        print(f"Focused check {i+1}/{len(selected)} passed in {time.monotonic()-t:.1f}s", flush=True)
-        print("::endgroup::", flush=True)
+    start=time.monotonic()
+    serial,parallel=partition(selected)
+    workers=min(2,os.cpu_count() or 1)
+    print(f"FAST scheduling serial={len(serial)} isolated={len(parallel)} workers={workers}",flush=True)
+    # Native/UI or uncertain tests run alone; each isolated subprocess
+    # uses its own explicit existing APPDATA and independent output.
+    for item in serial:
+        if report_step(execute_step(item),len(selected)):
+            raise RuntimeError("Required serial focused check failed")
+    # Start known heavier independently isolated tests early. Report
+    # completed logs in original selected order, preserving live assertions.
+    parallel.sort(key=lambda item: (0 if any(x in item[2] for x in ("tools/s09_strategy_grammar_smoke.gd","tools/r47_physical_pickups_smoke.gd")) else 1,item[0]))
+    with ThreadPoolExecutor(max_workers=workers) as pool:
+        results=list(pool.map(execute_step,parallel))
+    failed=False
+    for result in sorted(results,key=lambda r:r[0]):
+        failed=bool(report_step(result,len(selected))) or failed
+    if failed:
+        raise RuntimeError("Required isolated focused check failed")
     print(f"FAST actual checks={len(selected)} failures=0 elapsed={time.monotonic()-start:.1f}s")
 
 
