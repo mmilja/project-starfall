@@ -155,6 +155,7 @@ var _existing_class_plans: RefCounted
 var _support_role_plans: RefCounted
 var _volatile_deaths:RefCounted
 var _commander_orders:RefCounted
+var _strategy_manifest:Dictionary={}
 signal volatile_armed(record:Dictionary)
 signal volatile_discharged(record:Dictionary)
 var validation_errors := PackedStringArray()
@@ -314,8 +315,55 @@ func install_bullet_campaign_lab(candidate:Dictionary,safe_boundary:Callable,sto
 	return true
 
 
+## S09 explicit candidate-only grammar admission. Production route
+## integration remains a later scoped authority decision. No live actor,
+## stale budget, foreign seed, or unauthenticated save can opt into this.
+func install_strategy_grammar(candidate:Dictionary,store:Node,tail_active:Callable)->bool:
+	var scope:=preload("res://rc/private_scope.gd")
+	var grammar=load("res://combat/strategy/strategy_grammar.gd")
+	var signature:=preload("res://combat/pressure/hardening_pacing.gd")
+	if not scope.lab_store(store) or _rc2_base.is_empty() or _time!=0.0 or not live_enemies.is_empty() or private_lab_terminal_only or not validation_errors.is_empty() or _field!=CombatField.CLASSIC or budget==null or not _safe_boundary.is_valid() or not tail_active.is_valid():return false
+	if not _strategy_manifest.is_empty() or _existing_class_plans!=null or _support_role_plans!=null or _commander_orders!=null or _volatile_deaths!=null:return false
+	if not grammar.verify(candidate) or budget._receipts!=candidate.base.receipts or signature.signature(_encounter)!=candidate.base_signature:return false
+	var next_catalog:=EncounterCatalog.new(candidate.encounter,_field)
+	if not next_catalog.errors.is_empty():return false
+	# Create and validate every instance first; commit the replacement as a
+	# single source admission, not partially installed runtime rules.
+	var classes:RefCounted
+	var support:RefCounted
+	var commander:RefCounted
+	var volatile:RefCounted
+	if not candidate.existing.is_empty():
+		classes=load("res://combat/strategy/existing_role_registry.gd").new(candidate.encounter,StringName(candidate.route),candidate.seed,candidate.existing)
+		if not classes.valid:return false
+	if not candidate.support.is_empty():
+		support=load("res://combat/strategy/support_role_registry.gd").new(candidate.encounter,StringName(candidate.route),candidate.seed,candidate.support,candidate.source_signature)
+		if not support.valid:return false
+	if not candidate.commanders.is_empty():
+		commander=load("res://combat/strategy/commander_orders.gd").new(candidate.encounter,candidate.commanders)
+		if not commander.valid:return false
+	if not candidate.cells.is_empty():
+		volatile=load("res://combat/strategy/volatile_death.gd").new(candidate.encounter,candidate.cells,tail_active)
+		if not volatile.valid:return false
+	_encounter=candidate.encounter
+	_catalog=next_catalog
+	budget=BudgetRun.new(candidate.receipts,candidate.total_q)
+	_existing_class_plans=classes
+	_support_role_plans=support
+	_commander_orders=commander
+	_volatile_deaths=volatile
+	_strategy_manifest=candidate
+	return true
+
 func detach_private_rc2()->void:
 	if _rc2_base.is_empty():return
+	if not _strategy_manifest.is_empty():
+		if _existing_class_plans!=null:_existing_class_plans.close()
+		if _support_role_plans!=null:_support_role_plans.close()
+		if _commander_orders!=null:_commander_orders.close()
+		if _volatile_deaths!=null:_volatile_deaths.reset()
+		_existing_class_plans=null;_support_role_plans=null;_commander_orders=null;_volatile_deaths=null
+		_strategy_manifest={}
 	_encounter=_rc2_base.encounter
 	_catalog=EncounterCatalog.new(_encounter,_field)
 	validation_errors=_catalog.errors

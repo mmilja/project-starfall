@@ -1,0 +1,238 @@
+extends RefCounted
+## S09: candidate-only composition over authentic four-mode RC2 source.
+## The source-specific campaign recipes arrive in S10-S18.
+const Dynamic:=preload("res://combat/pressure/rc2_dynamic_library.gd")
+const Bullet:=preload("res://combat/pressure/bullet_campaign_library.gd")
+const Compiler:=preload("res://combat/strategy/strategy_packet_compiler.gd")
+const Catalog:=preload("res://combat/encounters/encounter_catalog.gd")
+const Seed:=preload("res://combat/core_attempt_seed.gd")
+const Pacing:=preload("res://combat/pressure/hardening_pacing.gd")
+const Price:=preload("res://combat/pressure/quarter_pricing.gd")
+const Enemy:=preload("res://combat/encounters/enemy_definition.gd")
+const Existing:=preload("res://combat/strategy/existing_role_registry.gd")
+const Support:=preload("res://combat/strategy/support_role_registry.gd")
+const Command:=preload("res://combat/strategy/commander_orders.gd")
+const Volatile:=preload("res://combat/strategy/volatile_death.gd")
+const VERSION:=1
+const KINDS:=[&"evasive",&"commander_sync",&"commander_alternate",&"volatile_target",&"support_control"]
+const HIVE:=preload("res://combat/encounters/hive.tres")
+
+static func _bad(reason:String)->Dictionary:return {"ok":false,"reason":reason}
+
+static func _mode(base:Dictionary,seed:Dictionary,lab_seed:bool)->StringName:
+	if Seed.reproduce(seed).is_empty() or base.get("seed")!="%016x"%seed.enemy:return &""
+	if lab_seed and base.has("mode"):
+		if not Bullet.verify(base):return &""
+		if seed.director==Seed.NORMAL and base.mode=="bullet_campaign":return &"bullet"
+		if seed.director==Seed.EXPERT and base.mode=="expert_bullet_campaign":return &"expert_bullet"
+		return &""
+	match seed.director:
+		Seed.NORMAL:
+			if base.get("recipe")!=Dynamic.NormalRecipes.get(base.get("route")) or not Dynamic.verify(base):return &""
+			return &"normal"
+		Seed.EXPERT:
+			if base.get("recipe")!="r38_expert" or not Dynamic.verify(base):return &""
+			return &"expert"
+		Seed.BULLET_CAMPAIGN,Seed.EXPERT_BULLET_CAMPAIGN:
+			if not Bullet.verify(base):return &""
+			if seed.director==Seed.BULLET_CAMPAIGN and base.mode=="bullet_campaign":return &"bullet"
+			if seed.director==Seed.EXPERT_BULLET_CAMPAIGN and base.mode=="expert_bullet_campaign":return &"expert_bullet"
+	return &""
+
+static func _copy(enc:CombatEncounter)->CombatEncounter:
+	var out:=enc.duplicate(false) as CombatEncounter
+	out.waves=enc.waves.duplicate()
+	out.enemies=enc.enemies.duplicate()
+	out.routes=enc.routes.duplicate()
+	return out
+
+static func _wave_index(enc:CombatEncounter,id:StringName)->int:
+	for i in enc.waves.size():
+		if enc.waves[i].id==id:return i
+	return -1
+
+static func _source_actor(wave:WaveDefinition,id:StringName)->SpawnEvent:
+	for actor in wave.spawns:
+		if actor.id==id:return actor
+	return null
+
+static func _role_asset(enc:CombatEncounter,id:StringName)->EnemyDefinition:
+	var original:EnemyDefinition
+	for e in HIVE.enemies:
+		if e.id==id:original=e;break
+	if original==null:return null
+	for e in enc.enemies:
+		if e.id==id:
+			return e if Pacing.signature(e)==Pacing.signature(original) else null
+	enc.enemies.append(original)
+	return original
+
+static func _prepare(enc:CombatEncounter,wave_id:StringName,kind:StringName,right:bool)->Dictionary:
+	var copy:=_copy(enc)
+	var index:=_wave_index(copy,wave_id)
+	if index<0:return _bad("Unknown packet")
+	var w:=copy.waves[index].duplicate(false) as WaveDefinition
+	w.spawns=copy.waves[index].spawns.duplicate()
+	copy.waves[index]=w
+	var spec:={}
+	var existing:Array[StringName]=[]
+	var support:Array[StringName]=[]
+	var reserved:Array[StringName]=[]
+	match kind:
+		&"evasive":
+			var id:=StringName(String(w.id)+"_needle")
+			if _source_actor(w,id)==null:return _bad("Evasion not a declared actual Needle slot")
+			spec.evasive=id
+			existing.append(id)
+		&"commander_sync",&"commander_alternate":
+			var lead:=StringName(String(w.id)+"_lead")
+			var flank:=StringName(String(w.id)+"_flank")
+			if _source_actor(w,lead)==null or _source_actor(w,flank)==null:return _bad("Commander requires actual finite Rook pair")
+			var def:=_role_asset(copy,&"signal")
+			if def==null:return _bad("Physical Signal asset mismatch")
+			var route:=FlightRoute.new();route.id=StringName(String(w.id)+"_commander_path")
+			var owner:=SpawnEvent.new();owner.id=StringName(String(w.id)+"_commander")
+			if _source_actor(w,owner.id)!=null or copy.routes.any(func(r):return r.id==route.id):return _bad("Duplicate commander source")
+			route.points=PackedVector2Array([Vector2(350,-55),Vector2(350,180),Vector2(350,210),Vector2(350,210),Vector2(350,-60)])
+			route.travel_seconds=8.0;route.exits_on_completion=true
+			copy.routes.append(route)
+			owner.enemy_id=def.id;owner.route_id=route.id;w.spawns.append(owner)
+			var together:=kind==&"commander_sync"
+			var orders:=[{"id":&"first","kind":&"sync" if together else &"alternate","warning":1.65,"commit":1.95,"expiry":4.0,
+				"targets":[{"id":lead,"at":2.8 if together else 2.7},{"id":flank,"at":2.8 if together else 3.2}]}]
+			spec.commander={"owner":owner.id,"members":[lead,flank],"orders":orders}
+			reserved.assign([owner.id,lead,flank])
+			# A disjoint Rook keeps its ordinary finite class plan.
+			var relief:=StringName(String(w.id)+"_relief")
+			if _source_actor(w,relief)!=null:existing.append(relief)
+		&"support_control":
+			# A declared, unchanged finite Relay plan uses the existing
+			# source cost/clock and actual support registry, not a new hazard.
+			var id:=StringName(String(w.id)+"_relay")
+			var relay:=_source_actor(w,id)
+			if relay==null or relay.protection_seconds<=0.0:return _bad("No actual protection source")
+			support.append(id)
+		&"volatile_target":
+			var def:=_role_asset(copy,&"escort")
+			if def==null:return _bad("Physical cell chassis mismatch")
+			var route:=FlightRoute.new();route.id=StringName(String(w.id)+"_cell_path")
+			var cell:=SpawnEvent.new();cell.id=StringName(String(w.id)+"_cell")
+			if _source_actor(w,cell.id)!=null or copy.routes.any(func(r):return r.id==route.id):return _bad("Duplicate cell source")
+			var x:=620.0 if right else 100.0
+			route.points=PackedVector2Array([Vector2(x,-45),Vector2(x,160),Vector2(x,220),Vector2(x,220),Vector2(x,-45)])
+			route.travel_seconds=5.6;route.exits_on_completion=true
+			copy.routes.append(route)
+			cell.enemy_id=def.id;cell.route_id=route.id;w.spawns.append(cell)
+			spec.volatile=cell.id
+		_:return _bad("Unknown strategic family")
+	return {"ok":true,"encounter":copy,"spec":spec,"existing":existing,"support":support,"reserved":reserved}
+
+static func _prove(packet:Dictionary,route:StringName,wave:StringName,seed:Dictionary,available:int,early:bool)->Dictionary:
+	if not packet.spec.is_empty():return Compiler.compile(packet.encounter,route,wave,seed,packet.spec,available,early)
+	var enc:CombatEncounter=packet.encounter
+	var idx:=_wave_index(enc,wave)
+	var catalog:=Catalog.new(enc)
+	if idx<0 or not catalog.errors.is_empty():return _bad("Invalid unchanged support source")
+	var proof:=Dynamic.legality(enc.waves[idx],catalog,{"early":early})
+	var price:=Dynamic.new_price(enc.waves[idx],catalog)
+	if not proof.ok or not price.ok or price.total>available:return _bad("Unchanged support source is not legal or paid")
+	return {"ok":true,"debit_q":price.total,"rows":[],"spec_signature":Pacing.signature(packet.spec),"encounter":enc}
+
+static func _pool(base:Dictionary,root:Dictionary,wave_id:StringName,rule:Dictionary,seed:Dictionary)->Dictionary:
+	var meta:Dictionary=root.added.get(wave_id,{})
+	if meta.is_empty():return _bad("Only actual dynamic source packet can be transformed")
+	var variants:Array=root.pools[wave_id].prices.keys() if root.pools.has(wave_id) else [meta.variant]
+	var maximum:=0;var evidence:Array[Dictionary]=[]
+	var bullet:=base.has("mode")
+	var density:={}
+	if bullet and base.evidence.has(wave_id):
+		var key:=Bullet.group_key(meta.template,variants)
+		var profiles:=Bullet.EXPERT_PROFILES if base.mode=="expert_bullet_campaign" else Bullet.NORMAL_PROFILES
+		density=profiles.get(key,{})
+		if density.is_empty():return _bad("Missing priced source density pool")
+	for v in variants:
+		for right in [false,true]:
+			var enc:=CombatEncounter.new();enc.id=&"rc3_pool"
+			var w:=Dynamic.add_packet(enc,String(wave_id),meta.template,v,right)
+			if w==null:return _bad("Invalid actual alternative packet")
+			enc.waves.append(w)
+			if not density.is_empty():
+				for i in density.wings.size():Bullet.add_wing(enc,w,String(w.id)+"_bh_"+str(i),right,density.wings[i])
+			var before:=Catalog.new(enc)
+			if not before.errors.is_empty():return _bad("Malformed pool source")
+			var original:=Dynamic.new_price(w,before)
+			if not original.ok:return _bad("Missing base source cost")
+			var candidate:=_prepare(enc,wave_id,rule.kind,right)
+			if not candidate.ok:return candidate
+			var proof:=_prove(candidate,StringName(base.route),wave_id,seed,Price.MAX_Q,rule.early)
+			if not proof.ok:return _bad("Pool variant "+String(v)+" "+str(right)+": "+proof.reason)
+			maximum=maxi(maximum,maxi(original.total,proof.debit_q))
+			evidence.append({"variant":v,"right":right,"debit":proof.debit_q,"base":original.total})
+	return {"ok":true,"maximum":maximum,"evidence":evidence}
+
+static func compile(base:Dictionary,seed:Dictionary,rules:Dictionary,lab_seed:=false)->Dictionary:
+	var mode:=_mode(base,seed,lab_seed)
+	if mode.is_empty() or rules.is_empty():return _bad("No authentic mode source or declared recipe")
+	var root:Dictionary=base.base if base.has("mode") else base
+	var source:CombatEncounter=base.encounter
+	var runtime:=_copy(source)
+	var proofs:={}
+	var existing:={}
+	var support:={}
+	var commanders:={}
+	var cells:={}
+	var processed:={}
+	for wave in source.waves:
+		if not rules.has(wave.id):continue
+		var rule:Variant=rules[wave.id]
+		if not rule is Dictionary or rule.size()!=2 or not rule.has_all(["kind","early"]) or rule.kind not in KINDS or not rule.early is bool:return _bad("Malformed strategy rule")
+		var meta:Dictionary=root.added.get(wave.id,{})
+		if meta.is_empty() or wave.terminal_encounter!=null:return _bad("No gate or terminal replacement")
+		var pool:=_pool(base,root,wave.id,rule,seed)
+		if not pool.ok:return pool
+		var packet:=_prepare(runtime,wave.id,rule.kind,meta.right)
+		if not packet.ok:return packet
+		var actual:=_prove(packet,StringName(base.route),wave.id,seed,pool.maximum,rule.early)
+		if not actual.ok:return _bad("Actual selected packet disagrees with pool: "+actual.reason)
+		runtime=actual.encounter
+		proofs[wave.id]={"debit":pool.maximum,"selected":actual.debit_q,"pool":pool.evidence,"rows":actual.rows,"spec_signature":actual.spec_signature}
+		if not packet.existing.is_empty():existing[wave.id]=packet.existing
+		if not packet.support.is_empty():support[wave.id]=packet.support
+		if packet.spec.has("commander"):commanders[wave.id]=packet.spec.commander
+		if packet.spec.has("volatile"):cells[wave.id]=[packet.spec.volatile]
+		processed[wave.id]=true
+	if processed.size()!=rules.size():return _bad("Foreign recipe wave")
+	# Instantiate actual class/admitted support/controller policies against
+	# the final materialized source before any runtime budget is accepted.
+	if not existing.is_empty() and not Existing.new(runtime,StringName(base.route),seed,existing).valid:return _bad("Class policy incompatible with admitted source")
+	if not support.is_empty() and not Support.new(runtime,StringName(base.route),seed,support,Pacing.signature(runtime)).valid:return _bad("Support policy incompatible")
+	if not commanders.is_empty() and not Command.new(runtime,commanders).valid:return _bad("Scoped command mismatch")
+	if not cells.is_empty() and not Volatile.new(runtime,cells,func():return false).valid:return _bad("Volatile source mismatch")
+	var receipts:Array[Dictionary]=[]
+	var gates:={}
+	var total:=0
+	for i in source.waves.size():
+		var w:WaveDefinition=runtime.waves[i]
+		var old:Dictionary=base.receipts[i]
+		if w.id!=source.waves[i].id or old.wave!=w.id:return _bad("Source order changed")
+		var row:=old.duplicate()
+		var cost:int=old.debit_q
+		if proofs.has(w.id):
+			if row.kind!="packet":return _bad("Gate debit changed directly")
+			cost=maxi(cost,proofs[w.id].debit)
+		row.start_q=total;total+=cost;row.end_q=total;row.debit_q=cost
+		if row.kind=="gate":gates[w.id]=row.start_q
+		row.make_read_only();receipts.append(row)
+	if gates.keys()!=base.gates.keys() or receipts.back().kind!="terminal" or total>Price.MAX_Q:return _bad("Gate identity, terminal or bounded budget mismatch")
+	receipts.make_read_only()
+	var manifest:={"ok":true,"version":VERSION,"base":base,"mode":mode,"route":base.route,"seed":seed,"lab_seed":lab_seed,"rules":rules.duplicate(true),"encounter":runtime,"base_signature":Pacing.signature(source),"source_signature":Pacing.signature(runtime),"receipts":receipts,"total_q":total,"gates":gates,"proofs":proofs,"existing":existing,"support":support,"commanders":commanders,"cells":cells}
+	manifest.make_read_only()
+	return manifest
+
+static func verify(candidate:Dictionary)->bool:
+	if not candidate.is_read_only() or not candidate.get("ok",false) or not candidate.get("encounter") is CombatEncounter:return false
+	var expected:=compile(candidate.base,candidate.seed,candidate.rules,candidate.get("lab_seed",false))
+	if not expected.ok or expected.size()!=candidate.size():return false
+	for key in expected:
+		if key not in ["base","encounter"] and candidate.get(key)!=expected[key]:return false
+	return Pacing.signature(candidate.encounter)==expected.source_signature

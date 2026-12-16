@@ -16,8 +16,12 @@ var _wave:StringName
 var _wave_start:=0.0
 var events:Array[Dictionary]=[]
 
-func _init(source:CombatEncounter,route:StringName,seed:Dictionary,selected:Dictionary)->void:
-	if source==null or source.id!=route or Seed.reproduce(seed).is_empty() or selected.is_empty():return
+func _init(source:CombatEncounter,route:StringName,seed:Dictionary,selected:Dictionary,admitted_source_signature:="")->void:
+	if source==null or not Plan.valid_id(route) or Seed.reproduce(seed).is_empty() or selected.is_empty():return
+	# Existing fixture keeps source.id==route. The separately verified
+	# grammar carries the exact materialized encounter signature, preserving
+	# canonical source ID and actual route-specific action RNG namespace.
+	if source.id!=route and (admitted_source_signature.is_empty() or preload("res://combat/pressure/hardening_pacing.gd").signature(source)!=admitted_source_signature):return
 	_source=source;_route=route;_seed=seed.duplicate(true);_seed.make_read_only()
 	var catalog:=Catalog.new(source)
 	if not catalog.errors.is_empty():return
