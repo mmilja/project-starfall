@@ -1,6 +1,7 @@
 extends RefCounted
 ## S09b finite actual convoy and interactable independent curve sources.
 ## Explicit candidate source compiler; no existing campaign caller changed.
+const Demo:=preload("res://combat/strategy/equipment_demo_patterns.gd")
 const Catalog:=preload("res://combat/encounters/encounter_catalog.gd")
 const Dynamic:=preload("res://combat/pressure/rc2_dynamic_library.gd")
 const Compiler:=preload("res://combat/strategy/strategy_packet_compiler.gd")
@@ -45,10 +46,11 @@ static func _replace_route(enc:CombatEncounter,actor:SpawnEvent,route:FlightRout
 	actor.route_id=route.id
 	return true
 
-static func _finish(source:CombatEncounter,enc:CombatEncounter,w:WaveDefinition,available:int,detail:Dictionary)->Dictionary:
+static func _finish(source:CombatEncounter,enc:CombatEncounter,w:WaveDefinition,available:int,detail:Dictionary,strategy:Dictionary={})->Dictionary:
 	var catalog:=Catalog.new(enc)
 	if not catalog.errors.is_empty():return _bad("Actual source variant rejected: "+str(catalog.errors))
-	var geometry:=Dynamic.legality(w,catalog,{"tail_margin":RangeTool.PICKUP_RADIUS})
+	var options:=strategy.duplicate();options["tail_margin"]=RangeTool.PICKUP_RADIUS
+	var geometry:=Dynamic.legality(w,catalog,options)
 	if not geometry.ok:return _bad("Unsafe actual source variant: "+geometry.reason)
 	var price:=Compiler._price(w,catalog,geometry.geometry,{},0,{})
 	if not price.ok or price.total>available:return _bad("Unpaid source/children/shield")
@@ -150,3 +152,37 @@ static func _convert_curve(original:Catalog,enc:CombatEncounter,w:WaveDefinition
 	converted.emitter=owner.id;converted.physical_origin=true
 	w.curves[event_index]=converted
 	return {"ok":true,"detail":{"kind":&"curve","owner":owner.id,"index":event_index,"origin":physical,"warning":event.warning_at,"lead":event.lead}}
+
+
+## Explicit protected, finite source for later demonstration/recovery
+## composition. The original source is unchanged; no recovery yet.
+static func equipment_demo(source:CombatEncounter,wave_id:StringName,owner_id:StringName,module:StringName,available:int)->Dictionary:
+	var original:=Catalog.new(source)
+	if not original.errors.is_empty() or Demo.count(module)==0:return _bad("Invalid base or unavailable signature")
+	var packet:=_packet(source,wave_id)
+	if packet.is_empty():return _bad("Unknown packet")
+	var w:WaveDefinition=packet.wave
+	var enc:CombatEncounter=packet.encounter
+	var base:=_actor(w,owner_id)
+	if base==null or original.enemies[base.enemy_id].behavior!=Enemy.Behavior.ROOK or not base.reward_id.is_empty() or base.attack_at_seconds<1.5:return _bad("No actual finite Rook source")
+	var path:FlightRoute=original.routes[base.route_id]
+	if not path.exits_on_completion:return _bad("No finite source")
+	var point:=path.position_at(base.attack_at_seconds)
+	var actor:=_clone_actor(w,base)
+	var final:=Demo.final_commit(module,base.attack_at_seconds)
+	# Exact fixed bay through both commitments, using uniform route
+	# segments and a finite exit. Adjust the whole schedule explicitly;
+	# all extra occupancy, rays and tail are then repriced.
+	var segment:=base.attack_at_seconds-Demo.WARNING-.05
+	var holds:=ceili((final+.5)/segment)
+	var points:=PackedVector2Array([path.points[0]])
+	for i in range(holds):points.append(point)
+	points.append(path.points[-1])
+	var route:=FlightRoute.new();route.id=StringName(String(actor.id)+"_demo_path")
+	route.points=points;route.travel_seconds=segment*(points.size()-1);route.exits_on_completion=true
+	if not _replace_route(enc,actor,route):return _bad("Duplicate demo route")
+	actor.demonstration_module=module;actor.field_shield_seconds=final+.1
+	for safe in [648.0 if point.x<360 else 72.0,360.0]:
+		var candidate:=_finish(source,enc,w,available,{"kind":&"equipment_demo","owner":owner_id,"module":module,"commitments":Demo.count(module)},{"safe_x":safe})
+		if candidate.ok:return candidate
+	return _bad("No paid legal actual demonstration")

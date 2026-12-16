@@ -7,6 +7,8 @@ const Enemy = preload("res://combat/encounters/enemy_definition.gd")
 const RunState = preload("res://combat/run_state.gd")
 const Intent := preload("res://combat/intent_presentation.gd")
 
+const Demo:=preload("res://combat/strategy/equipment_demo_patterns.gd")
+
 const ROOK_INTERVAL := 2.4
 const ROOK_WARNING := 0.6
 const ROOK_LANE_HALF_WIDTH := 14.0
@@ -18,6 +20,7 @@ const HEAVY_COLOR := Color("ef99fa")
 const BASTION_WARNING := 0.95
 
 signal lane_fired(at: Vector2)
+signal demonstration_fired(at:Vector2,module:StringName,index:int)
 signal broadside_fired(at: Vector2, half_spread: float)
 signal heavy_fired(at: Vector2)
 signal dive_contact
@@ -65,6 +68,16 @@ func advance(enemies: Array[WaveDirector.LiveEnemy], time: float, ship_from: Vec
 					enemy.lane_index = (enemy.lane_index + 1) % enemy.spawn.broadside_lanes.size()
 					enemy.next_attack_at += ROOK_INTERVAL
 			Enemy.Behavior.ROOK:
+				if not enemy.spawn.demonstration_module.is_empty():
+					var module:=enemy.spawn.demonstration_module
+					if enemy.demonstration_index<Demo.count(module) and time+RunState.TIME_EPSILON>=enemy.next_attack_at and enemy.position.y>=0.0 and enemy.visibility>=1.0:
+						var at:=enemy.position+Vector2(0,enemy.radius)
+						emitting_source=ThreatSource.new(ThreatSource.Kind.ENEMY_MUZZLE,enemy.spawn.id,enemy.serial,at,time)
+						demonstration_fired.emit(at,module,enemy.demonstration_index)
+						emitting_source=null
+						enemy.demonstration_index+=1
+						enemy.next_attack_at+=Demo.interval(module)
+					continue
 				if time + RunState.TIME_EPSILON >= enemy.next_attack_at:
 					if enemy.command_resume_at>=0.0:
 						enemy.next_attack_at=enemy.command_resume_at
@@ -124,6 +137,14 @@ func draw(canvas: Node2D, enemies: Array[WaveDirector.LiveEnemy], time: float, f
 		match enemy.definition.behavior:
 			Enemy.Behavior.ROOK:
 				if until_attack <= ROOK_WARNING and enemy.position.y >= 0.0:
+					if not enemy.spawn.demonstration_module.is_empty():
+						var muzzle:=enemy.position+Vector2(0,enemy.radius)
+						for ray in Demo.shots(enemy.spawn.demonstration_module,enemy.demonstration_index):
+							var start:Vector2=muzzle+ray.offset
+							var velocity:Vector2=ray.velocity
+							var end:Vector2=start+velocity*((field_bottom-start.y)/velocity.y)
+							canvas.draw_line(start,end,Color(rook,.55),2.0+extra,true)
+						continue
 					var start := enemy.position + Vector2(-ROOK_LANE_HALF_WIDTH, enemy.radius)
 					var lane := Rect2(start, Vector2(2.0 * ROOK_LANE_HALF_WIDTH, field_bottom - start.y))
 					if not Intent.hides(enemy.definition.behavior, WaveDirector.intent_jammed(enemy, enemies), &"rook_lane"):
