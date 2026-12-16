@@ -21,6 +21,12 @@ static func rules(route:String,mode:StringName)->Dictionary:
 		&"r20_2_3":{"kind":&"support_control","early":false},
 		&"r20_4_4":{"kind":&"volatile_target","early":false},
 	}
+	if route=="the_hive":return {
+		&"r21_1_3":{"kind":&"evasive","early":false},
+		&"r21_2_2":{"kind":&"support_control","early":false},
+		&"r21_3_3":{"kind":&"volatile_target","early":false},
+		&"r21_5_3":{"kind":&"commander_sync","early":false},
+	}
 	if route!="orbital_defense":return {}
 	return {
 		&"r18_dive_screen":{"kind":&"evasive","early":true},
