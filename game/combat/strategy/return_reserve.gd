@@ -22,6 +22,7 @@ var _expected_signatures:={}
 var _return_serials:={}
 var events:Array[Dictionary]=[]
 var _wave:StringName
+var _certificate_signature:=""
 
 static func _bad(reason:String)->Dictionary:return {"ok":false,"reason":reason}
 
@@ -188,6 +189,7 @@ func _init(source:CombatEncounter,receipts:Array,certificate:Dictionary)->void:
 		raw.append({"from_wave":rule.from_wave,"actor":rule.actor,"to_wave":rule.to_wave,"return_ids":rule.return_ids})
 	var expected:=compile(source,receipts,raw)
 	if not expected.ok or expected!=certificate:return
+	_certificate_signature=Pacing.signature(expected)
 	_rules.assign(expected.rules)
 	var catalog:=Catalog.new(source)
 	for w in source.waves:
@@ -271,4 +273,13 @@ func attach(actor,at:float)->bool:
 		if rule.key==source:
 			_record(rule,&"returned",at,actor.return_source_serial,actor.serial)
 			break
+	return true
+
+
+# Terminal authority must see every reserved branch resolve on the actual
+# installed ledger, including actual spawn of all admitted return slots.
+func completed(certificate:Dictionary)->bool:
+	if not valid or Pacing.signature(certificate)!=_certificate_signature or not _return_serials.is_empty():return false
+	for rule in _rules:
+		if _states.get(rule.key) not in [&"unused",&"admitted"]:return false
 	return true

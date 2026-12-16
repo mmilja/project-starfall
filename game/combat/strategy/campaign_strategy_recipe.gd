@@ -15,10 +15,23 @@ static func rules(route:String,mode:StringName)->Dictionary:
 		&"r18_patrol_relief":{"kind":&"commander_sync","early":false},
 	}
 
+static func return_rules(base:Dictionary,mode:StringName)->Array:
+	if base.get("route","")!="orbital_defense" or mode!=Seed.NORMAL:return []
+	# Both actual finite packets share the authored boundary, but their
+	# seeded order can reverse. Always reserve the later actual slot.
+	var before:StringName=&""
+	var after:StringName=&""
+	for row in base.get("receipts",[]):
+		if row.wave not in [&"r18_crossfire",&"r18_escort_sweep"]:continue
+		if before.is_empty():before=row.wave
+		else:after=row.wave
+	if before.is_empty() or after.is_empty():return []
+	return [{"from_wave":before,"actor":StringName(String(before)+"_lead"),"to_wave":after,"return_ids":[StringName(String(after)+"_relief")]}]
+
 static func compile(base:Dictionary,seed:Dictionary)->Dictionary:
 	var selected:=rules(base.get("route",""),seed.get("director",&""))
 	if selected.is_empty():return {}
-	return Grammar.compile(base,seed,selected)
+	return Grammar.compile(base,seed,selected,false,return_rules(base,seed.get("director",&"")))
 
 static func verify(candidate:Dictionary,base:Dictionary,seed:Dictionary)->bool:
-	return not candidate.is_empty() and not candidate.get("lab_seed",true) and is_same(candidate.get("base"),base) and candidate.get("seed")==seed and candidate.get("rules")==rules(base.get("route",""),seed.get("director",&"")) and Grammar.verify(candidate)
+	return not candidate.is_empty() and not candidate.get("lab_seed",true) and is_same(candidate.get("base"),base) and candidate.get("seed")==seed and candidate.get("rules")==rules(base.get("route",""),seed.get("director",&"")) and candidate.get("return_rules",[])==return_rules(base,seed.get("director",&"")) and Grammar.verify(candidate)
