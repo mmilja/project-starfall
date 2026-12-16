@@ -1619,6 +1619,14 @@ jobs:
           python tools/package_private_rc.py --godot "$env:GODOT_EDITOR" --output-dir "$env:RUNNER_TEMP/private-core-rc" --verify
           if ($LASTEXITCODE -ne 0) { throw "Private Core RC verification failed" }
 
+      - name: Import source project on this runner
+        shell: pwsh
+        run: |
+          $log = & $env:GODOT_EDITOR --headless --path game --editor --import --quit 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:')) { throw "Godot source import failed" }
+
       - name: Verify S11c actual Colony equipment demonstrations on Windows
         shell: pwsh
         run: |
