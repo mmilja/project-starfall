@@ -54,13 +54,13 @@ func source_references() -> void:
 		&"the_hive": [235, 89, 170],
 		&"event_horizon": [106, 39, 89],
 		&"final_armada": [93, 19, 62],
-		&"derelict_belt": [203, 55, 94],
 	}
 	for route_id in expected:
 		var result := Reference.expected_reference(route_id)
 		check(result.ok and [result.total, result.x, result.y] == expected[route_id]
 			and not result.geometry_proven and not result.production_balance,
 			"Authoring reference changed or claims calibration: %s / %s" % [route_id, result])
+	check(not Reference.expected_reference(&"derelict_belt").ok, "Retired Belt is not a current pressure reference")
 	var colony := Reference.expected_reference(&"dead_colony")
 	var expected_waves := [45, 53, 42, 16, 76, 34]
 	var i := 0
@@ -125,5 +125,5 @@ func _initialize() -> void:
 	source_references()
 	legality()
 	if failures == 0:
-		print("C19 static pressure verified: exact pricing, seven authored references, and Broken Conveyor rail witness")
+		print("C19 static pressure verified: exact pricing, six current authored references, and Broken Conveyor rail witness")
 	quit(0 if failures == 0 else 1)

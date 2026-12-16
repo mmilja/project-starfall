@@ -5,7 +5,8 @@ extends RefCounted
 ## their authored times, never discounted when the call is interrupted.
 const Base:=preload("res://combat/pressure/armada_trial_library.gd")
 const Source:=Base.Source
-const Remix:=preload("res://combat/encounters/final_armada_remix.tres")
+const CoreGuard:=preload("res://combat/encounters/core_guard.tres")
+const CoreCourier:=preload("res://combat/encounters/core_courier.tres")
 const Geo:=preload("res://combat/pressure/expert_orbital_library.gd")
 const Catalog:=preload("res://combat/encounters/encounter_catalog.gd")
 const Reference:=preload("res://combat/pressure/authored_reference.gd")
@@ -80,8 +81,7 @@ static func compile(seed:String)->Dictionary:
 	var right:=("starfall:x13:priority:v1:"+seed).sha256_text().left(1).hex_to_int()%2==1
 	var encounter:=base.encounter.duplicate(false) as CombatEncounter
 	encounter.id=ID;encounter.routes=base.encounter.routes.duplicate();encounter.waves=base.encounter.waves.duplicate();encounter.clear_conditions=base.encounter.clear_conditions.duplicate();encounter.enemies=base.encounter.enemies.duplicate();encounter.waves.pop_back()
-	for def in Remix.enemies:
-		if def.id in [&"guard",&"courier"]:encounter.enemies.append(def)
+	encounter.enemies.append_array([CoreGuard,CoreCourier])
 	var guard_path:=Geo._route(&"x13_guard_path",PackedVector2Array([Vector2(360,485)]),0.0,right);guard_path.exits_on_completion=false
 	var courier_path:=Geo._route(&"x13_courier_path",PackedVector2Array([Vector2(510,590),Vector2(493,600),Vector2(760,320)]),5.2,right)
 	var first_route:=_rook_route(&"x13_call_first_path",right)

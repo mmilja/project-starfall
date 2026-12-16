@@ -21,7 +21,6 @@ const ROUTES := {
 	&"the_hive": ["hive", &"feeding_lane", &"queens_corridor", &"brood_regent"],
 	&"event_horizon": ["event_horizon", &"lagrange_pocket", &"anchor_bridge", &"gravity_custodian"],
 	&"final_armada": ["final_armada", &"relay_wall", &"fleet_gate", &"command_bastion"],
-	&"derelict_belt": ["derelict_belt", &"broken_escort", &"belt_crossing", &"breaker_rig"],
 }
 
 

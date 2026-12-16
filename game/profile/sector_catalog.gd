@@ -50,75 +50,21 @@ const ARMADA := {
 	"prerequisites": ["event_horizon"],
 }
 
-const CRIMSON_REMIX := {
-	"id": "crimson_nebula_remix",
-	"display_name": "Crimson Nebula Remix",
-	"briefing": "Break the repair link. Cross outside the marked broadside lane.",
-	"carrier": "threadbeam",
-	"encounter": preload("res://combat/encounters/crimson_nebula_remix.tres"),
-	"prerequisites": [CRIMSON.id],
-}
-
-const HIVE_REMIX := {
-	"id": "the_hive_remix",
-	"display_name": "The Hive Remix",
-	"briefing": "Shoot the armed mine or move outside its marked column.",
-	"carrier": "interceptor_pod",
-	"encounter": preload("res://combat/encounters/the_hive_remix.tres"),
-	"prerequisites": [HIVE.id],
-}
-
-const DEAD_COLONY_REMIX := {
-	"id": "dead_colony_remix",
-	"carrier": "sweep_disc",
-	"display_name": "Dead Colony Remix",
-	"briefing": "Break the switch charge or cross outside the striped rail.",
-	"encounter": preload("res://combat/encounters/dead_colony_remix.tres"),
-	"prerequisites": [DEAD_COLONY.id],
-}
-
-const HORIZON_REMIX := {
-	"id": "event_horizon_remix",
-	"carrier": "vector_lens",
-	"display_name": "Event Horizon Remix",
-	"briefing": "Follow the landing marker and clear the striped lane.",
-	"encounter": preload("res://combat/encounters/event_horizon_remix.tres"),
-	"prerequisites": [HORIZON.id],
-}
-
-const ORBITAL_REMIX := {
-	"id": "orbital_defense_remix",
-	"display_name": "Orbital Defense Remix",
-	"briefing": "Intercept the signal or evade its escorts. Fire when the plate shifts.",
-	"carrier": "crossline_cannon",
-	"encounter": preload("res://combat/encounters/orbital_defense_remix.tres"),
-	"prerequisites": [ORBITAL.id],
-}
-
-const ARMADA_REMIX := {
-	"id": "final_armada_remix",
-	"display_name": "Final Armada Remix",
-	"briefing": "Interrupt the signal or dodge the warned pair. Watch the Guard's plate.",
-	"carrier": "signal_dart",
-	"encounter": preload("res://combat/encounters/final_armada_remix.tres"),
-	"prerequisites": [ARMADA.id],
-}
-
-const BELT := {
-	"id": "derelict_belt",
-	"display_name": "Derelict Belt",
-	"briefing": "Cross the debris gap, recognise the jammer’s physical tell, and escape the tether. Spare Breaker Rig’s winch to recover Anchor Shot.",
-	"encounter": preload("res://combat/encounters/derelict_belt.tres"),
-	"prerequisites": [DEAD_COLONY.id],
-	"internal_only": false,
-}
+# Historical IDs remain accepted on read; no old route can be launched.
+const CRIMSON_REMIX := {"id": "crimson_nebula_remix"}
+const HIVE_REMIX := {"id": "the_hive_remix"}
+const DEAD_COLONY_REMIX := {"id": "dead_colony_remix"}
+const HORIZON_REMIX := {"id": "event_horizon_remix"}
+const ORBITAL_REMIX := {"id": "orbital_defense_remix"}
+const ARMADA_REMIX := {"id": "final_armada_remix"}
+const BELT := {"id": "derelict_belt"}
 
 
 var sectors := {}
 var errors := PackedStringArray()
 
 
-func _init(entries: Array = [ORBITAL, DEAD_COLONY, CRIMSON, HIVE, HORIZON, ARMADA, CRIMSON_REMIX, HIVE_REMIX, DEAD_COLONY_REMIX, HORIZON_REMIX, ORBITAL_REMIX, ARMADA_REMIX, BELT]) -> void:
+func _init(entries: Array = [ORBITAL, DEAD_COLONY, CRIMSON, HIVE, HORIZON, ARMADA]) -> void:
 	for entry: Dictionary in entries:
 		var id: String = entry.id
 		if id.is_empty() or not id.is_valid_ascii_identifier() or sectors.has(id):
@@ -155,3 +101,7 @@ func is_remix(id: String) -> bool:
 
 func is_campaign(id: String) -> bool:
 	return id in [ORBITAL.id, DEAD_COLONY.id, CRIMSON.id, HIVE.id, HORIZON.id, ARMADA.id]
+
+
+func is_historical_route(id: String) -> bool:
+	return sectors.has(id) or is_remix(id) or id == BELT.id

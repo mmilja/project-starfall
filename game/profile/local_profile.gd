@@ -437,7 +437,7 @@ func _valid_core_summary(entry: Variant) -> bool:
 		return false
 	if entry.get("receipt") is not String or entry.receipt.length() != 32 or not entry.receipt.is_valid_hex_number(false):
 		return false
-	if entry.get("revision") is not int or entry.revision < 0 or entry.get("route") is not String or not catalog.sectors.has(entry.route) or entry.get("field") not in ["Classic", "Wide"]:
+	if entry.get("revision") is not int or entry.revision < 0 or entry.get("route") is not String or not catalog.is_historical_route(entry.route) or entry.get("field") not in ["Classic", "Wide"]:
 		return false
 	if entry.get("gear") is not Dictionary or entry.gear.size() != SLOT_MODULES.size():
 		return false
@@ -457,7 +457,7 @@ func _valid_core_records(value: Variant) -> bool:
 	if value.get("routes") is not Dictionary or value.get("goals") is not Dictionary or value.get("recent") is not Array or value.recent.size() != mini(value.revision, CoreOutcome.RECENT_LIMIT):
 		return false
 	for route in value.routes:
-		if route is not String or not catalog.sectors.has(route) or value.routes[route] is not bool or not value.routes[route]:
+		if route is not String or not catalog.is_historical_route(route) or value.routes[route] is not bool or not value.routes[route]:
 			return false
 	for route in value.goals:
 		if not value.routes.has(route) or not _valid_core_goal(route, value.goals[route]) or value.goals[route].is_empty():
@@ -592,7 +592,7 @@ func _valid(value: Dictionary) -> bool:
 				return false
 			for id in value.sector_records:
 				var record: Variant = value.sector_records[id]
-				if id is not String or not catalog.sectors.has(id) or catalog.is_remix(id) or not _valid_best(record):
+				if id is not String or not catalog.is_historical_route(id) or catalog.is_remix(id) or not _valid_best(record):
 					return false
 		_:
 			return false

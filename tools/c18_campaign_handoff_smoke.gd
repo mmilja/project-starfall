@@ -60,16 +60,14 @@ func verify() -> void:
 	check(store.load_profile() == OK, "Isolated fresh profile")
 	var source_ids := {"orbital_defense": ["plasma_spreader", "engine_accelerator", "reflection_lens", "warden_plasma_cannon", "warden_missile_rack", "warden_shield_core"],
 		"dead_colony": ["rail_capacitor", "induction_coil"], "crimson_nebula": ["flare_cannon"], "the_hive": ["relay_pod"],
-		"event_horizon": ["flux_regulator"], "final_armada": [], "derelict_belt": ["anchor_shot"],
-		"orbital_defense_remix": ["crossline_cannon", "warden_plasma_cannon", "warden_missile_rack", "warden_shield_core"], "dead_colony_remix": ["sweep_disc", "induction_coil"], "crimson_nebula_remix": ["threadbeam", "flare_cannon"],
-		"the_hive_remix": ["interceptor_pod", "relay_pod"], "event_horizon_remix": ["vector_lens", "flux_regulator"], "final_armada_remix": ["signal_dart"]}
+		"event_horizon": ["flux_regulator"], "final_armada": []}
 	for route in source_ids:
 		var options := Route.opportunities(store.catalog.sectors[route])
 		var actual := options.keys()
 		actual.sort()
 		source_ids[route].sort()
 		check(actual == source_ids[route], "Exact authored source/terminal IDs for " + route + ": " + str(actual))
-	check(Route.available(store, "orbital_defense") and not Route.available(store, "dead_colony") and not Route.available(store, "orbital_defense_remix"), "Starter only; side branches have original prerequisites")
+	check(Route.available(store, "orbital_defense") and not Route.available(store, "dead_colony") and not Route.available(store, "orbital_defense_remix"), "Starter only; retired side routes never launch")
 	Route.open_briefing(self, store, "orbital_defense")
 	await scene_changed
 	var briefing := current_scene
@@ -103,9 +101,9 @@ func verify() -> void:
 		and not Route.available(store, "dead_colony") and scene.get_node("%FinalScore").text.contains("part destroyed"), "Failed write blocks Continue and reports precisely destroyed target")
 	store.save_path = PATH
 	scene.get_node("%SaveRetry").pressed.emit()
-	check(scene._victory_saved and Route.available(store, "dead_colony") and Route.available(store, "orbital_defense_remix")
+	check(scene._victory_saved and Route.available(store, "dead_colony") and not Route.available(store, "orbital_defense_remix")
 		and not Route.available(store, "derelict_belt") and store.route_best("orbital_defense") == -1
-		and scene.get_node("%NextSector").has_focus(), "Unscored actual clear unlocks + focuses Continue; optional side paths retain prerequisites")
+		and scene.get_node("%NextSector").has_focus(), "Unscored actual clear unlocks + focuses Continue; retired side paths remain unavailable")
 	check(store.profile.equipment == store.STARTERS and reward in store.profile.owned_modules, "Bank ownership without auto-equipping")
 	var present := {"rewards": [reward]}
 	check(Route.target_fact(reward, {"kind": "salvage"}, present, boss, [reward]).contains("already owned"), "Owned stable ID reported truthfully")

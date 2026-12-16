@@ -421,11 +421,6 @@ func _core_campaign_briefing() -> void:
 	options.add_child(message)
 	if route == "dead_colony" and "engine_accelerator" in store.profile.owned_modules:
 		message.text += "\nOptional Engine Accelerator: more steering speed, still use the rail gap."
-	if _normal_campaign == null and route == "dead_colony" and CoreCampaign.available(store, store.catalog.BELT.id):
-		message.text += "\nDerelict Belt available in Legacy; no clear required here."
-	for id in store.catalog.sectors:
-		if _normal_campaign == null and store.catalog.is_remix(id) and store.catalog.sectors[id].prerequisites == [route] and CoreCampaign.available(store, id):
-			message.text += "\nOriginal clear enables the optional Legacy Remix in this comparison."
 	var targets := CoreCampaign.opportunities(entry)
 	var choices := OptionButton.new()
 	choices.name = "RecoveryTarget"
