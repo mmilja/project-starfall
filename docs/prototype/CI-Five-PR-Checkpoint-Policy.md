@@ -1,0 +1,21 @@
+# Starfall CI: fast required gate and five-PR full checkpoints
+
+Owner-approved 16 December 2026 after RC2 playtesting. The prior full native gate is still the release and batch checkpoint. All existing Windows test jobs, test commands, marker assertions and artifacts stay intact. The policy changes when they run, not what establishes a full pass. Do not equate a skipped full workflow with a passing full suite.
+
+## Exact required fast check on every PR
+
+The existing workflow name **Windows playtest** and required job **windows-playtest** are preserved. It checks out the precise PR head, verifies the base, checks the diff and validates the focused test selector. A code/engine/CI change runs pinned Godot 4.7.2 import, critical tier/survival/shield/seed/save/pressure/debit checks, and checks selected from the full workflow for affected source paths and newly changed registered smoke tests. The checks run the original command and marker assertions, not a second weaker copy. Docs-only changes still validate the diff and selector and do not download Godot. Missing required check, malformed path/identity, missing registration or any actual focused check failure blocks merge.
+
+The editor is cached on the Windows runner and no export templates are downloaded for fast checks. Each original PowerShell block runs in an isolated script/process. The final marker reports the exact head, selected check count, and whether a full checkpoint is required by risk. New GDScript smoke tests must be registered in the maintained full workflow on the same PR; the fast gate executes the affected registered checks where independently runnable. Changes to save/authority/export/workflow paths and changed tests that require package artifacts must additionally pass the full checkpoint before merge.
+
+## Full checkpoint every five implementation PRs
+
+The preserved **Windows full playtest** workflow is runnable manually and on a PR carrying the **full-checkpoint** label. It runs all 14 native Windows jobs and the separate fail-closed **windows-full-playtest** aggregate (15 total). Each of the original jobs, assertions, imports, package verification steps and non-game-archive evidence artifacts is retained unchanged. Label events and new commits on a labelled PR trigger full testing; ordinary unlabelled PRs have all full jobs skipped and are not evidence of full success.
+
+After four fast-verified scoped merges, label the next PR before merging. Its exact source tree includes the preceding four changes. Verify both fast and full exact-head runs, artifact set, relevant live markers, PR scope and review/comments before the fifth expected-head squash. Confirm main's tree equals the tested fifth tree. Reset the batch count only after the actual verified full checkpoint. Also run a full checkpoint for flagged risky changes, the policy migration itself, or before any private candidate/release. If a batch checkpoint fails, stop new merges and repair/bisect within the last checkpoint's scope; run the full suite again. Never count a skipped or cancelled job, a stale commit, a workflow-level success with missing tests, or an artifact from a different SHA.
+
+This is an operator policy: GitHub's fast required status is the stable per-PR check name, and the authorized automation records the last fully verified main SHA and number of successful subsequent fast merges. Do not force-push or bypass protection. A user manually merging outside the operator requires rechecking the recovered batch chain before continuing.
+
+## Acceptance and timing
+
+Migration PR: locally demonstrate that all 15 original job definitions and step bodies/artifacts are identical except for trigger/conditional cadence and the full aggregate job name. Validate the selector on docs, combat, UI, save, strategy, new test and unregistered-test cases. On the exact migration head, obtain a passing fast gate and a full 15-job/3-artifact native checkpoint before merging. Measure fast wall and full wall separately. Prior comparable native gates were around 7–8 minutes; eight minutes × ten full checkpoints alone is 80 minutes, so fifty PRs per hour is an aspiration, not a verified throughput. Optimize setup and focused coverage when measurements justify it, never remove a meaningful active assertion solely to speed up development.
