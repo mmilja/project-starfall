@@ -2,119 +2,66 @@ extends "x05_expert_flare_smoke.gd"
 
 const ExpertBeam := preload("res://shared/expert_threadbeam_profile.gd")
 const BeamFixture := preload("res://combat/c09_threadbeam_fixture.tscn")
-const OldPilot := preload("combat_opening_waves_smoke.gd")
-const CrimsonPilot := preload("crimson_nebula_smoke.gd")
-const RemixPilot := preload("remix_smoke.gd")
+const RecoveryPilot := preload("r16_core_balance_baseline.gd")
+const RecoveryScope := preload("res://rc/private_scope.gd")
 var beam_serial:=900
 var acquisition:Dictionary={}
+var acquired_normal:Session
 
-## Authored Legacy route qualification for the established remix carrier.
-## Actual isolated save and public-style LaunchContext gates; no injected
-## clear, reward, enemy damage, weapon rank or inventory.
-func legacy_orbital(scene:Sortie)->bool:
-	for tick in 36000:
-		if scene.run.lives<=0 or (scene._terminal!=null and scene._terminal.outcome!=Terminal.Outcome.FIGHTING):break
-		var wave:=scene._waves.wave_index
-		var ship:=scene._ship
-		var target:=360.0
-		var fire:=true
-		if scene._terminal==null:
-			var cost:=INF
-			for enemy in scene._waves.live_enemies:
-				if not scene._waves.can_damage(enemy):continue
-				var travel:=maxf(0.0,ship.position.y-enemy.position.y)/800.0
-				var future:Vector2=enemy.route.position_at(scene.run.elapsed_time-enemy.started_at+travel)
-				var distance:=absf(ship.position.x-future.x)-(720.0 if enemy.required else 0.0)
-				if distance<cost:cost=distance;target=clampf(future.x,LEFT,RIGHT)
-			# Actual falling pickup interception, no injected level.
-			var nearest:=INF
-			for item in scene._range._pickups:
-				if item.position.y<ship.position.y-235.0 or item.position.y>ship.position.y+30.0:continue
-				if item.kind==Run.Pickup.WEAPON and scene.run.primary_tier<3 and absf(ship.position.x-item.position.x)<nearest:
-					nearest=absf(ship.position.x-item.position.x);target=item.position.x
-			for enemy in scene._waves.live_enemies:
-				if enemy.definition.behavior!=EnemyDefinition.Behavior.WRAITH:continue
-				var age:float=scene.run.elapsed_time-enemy.started_at
-				if age<3.0 and enemy.position.y>690.0:target=575.0 if enemy.route.points[0].x<360.0 else 145.0;break
-			target=safe_target(scene,target)
-		else:
-			var boss:=scene._terminal as Warden
-			var part:=Warden.Part.PLASMA if boss.hp[Warden.Part.PLASMA]>0 else Warden.Part.CORE
-			target=boss.target_center(part).x
-			fire=boss.exposed(part)
-			if boss.hp[Warden.Part.PLASMA]>0 and boss.beat in [Warden.Beat.PLASMA_WARNING,Warden.Beat.SWEEP]:
-				target=640.0;fire=false
-			elif boss.hp[Warden.Part.MISSILE]>0 and (boss.beat==Warden.Beat.VOLLEY or (boss.beat==Warden.Beat.MISSILE_WARNING and boss.elapsed>0.45)) and absf(target-boss.missile_lane)<70.0:
-				target=clampf(boss.missile_lane+(100.0 if boss.missile_lane<360.0 else -100.0),LEFT,RIGHT);fire=false
-			if absf(ship.position.x-target)>18:fire=false
-		if fire:Input.action_press(&"primary_fire")
-		else:Input.action_release(&"primary_fire")
-		steer(scene,target,true);scene._physics_process(STEP)
-	Input.action_release(&"primary_fire")
-	if scene._terminal!=null and scene._terminal.outcome==Terminal.Outcome.OFFER:scene._terminal.confirm_salvage(scene._terminal.survivors[0])
-	return scene._victory_saved
-
-func earn_legacy_threadbeam(path:String)->Node:
+## Earn equipment in the actual current campaign, on the proper route.
+## A fresh genuine six-stage origin supplies the later Expert diagnostic.
+## No legacy route, synthetic reward, seeded ownership or injected clear.
+func earn_core_module(id:String)->Node:
 	var live:=root.get_node("LocalProfile")
 	var untouched:Dictionary=live.profile.duplicate(true)
-	var previous_path:String=live.save_path
-	var context:=root.get_node("LaunchContext")
-	DirAccess.make_dir_recursive_absolute("user://c16-probe")
-	for file in [path,path+".bak"]:
-		if FileAccess.file_exists(file):DirAccess.remove_absolute(file)
-	live.save_path=path
-	check(live.load_profile()==OK and live.profile.sector_records.is_empty() and not context.available("crimson_nebula_remix"),"Fresh isolated legacy profile has locked Remix")
+	var path:=RecoveryScope.campaign_path()
+	DirAccess.make_dir_recursive_absolute(path.get_base_dir())
+	var store:=fresh(path)
+	store.set_meta("starfall_private_rc",true)
+	store.set_meta("starfall_hardened_pacing",true)
+	store.set_meta("starfall_rc2_integrated",true)
+	check(RecoveryScope.editor_requested() and not id in store.profile.owned_modules,"Fresh isolated Core profile has no requested primary")
+	Route.open_normal_title(self,store);await scene_changed
+	current_scene.options.get_node("Campaign").pressed.emit();await process_frame
+	current_scene.options.get_node("StartNormalRouteQualification").pressed.emit();await scene_changed
+	acquired_normal=current_scene._normal_campaign
+	var target_route:=Fit.CRIMSON if id=="threadbeam" else Fit.ROUTE
+	var pilot:=RecoveryPilot.new()
+	pilot.prefer_moved_recovery=true
 	var route_rows:=[]
-	for route_id in ["orbital_defense","dead_colony","crimson_nebula"]:
-		check(context.available(route_id),"Actual authored legacy prerequisite for "+route_id)
-		context.launch(route_id);await scene_changed
+	var retry_saved:=false
+	for i in Session.CHAIN.size():
+		var route:String=Session.CHAIN[i]
+		acquired_normal._diagnostic_seed=Seed.derive("%032x"%(i+101),Seed.NORMAL)
+		current_scene.options.get_node("LaunchLiveRoute").pressed.emit();await scene_changed
 		var scene:=current_scene as Sortie
+		if scene==null:pilot.free();store.free();return null
 		await quiet(scene)
-		check(not scene.fixture_results and not scene.run.uses_core_rules() and scene.sector_id==route_id,"Actual authored Legacy route")
-		match route_id:
-			"orbital_defense":check(legacy_orbital(scene),"Actual original Orbital bank")
-			"dead_colony":
-				var pilot:=OldPilot.new();pilot._combat=scene
-				pilot._fly_colony(true,true)
-				check(scene._victory_saved,"Actual original Colony bank")
-				pilot.free()
-			"crimson_nebula":
-				var pilot:=CrimsonPilot.new()
-				await pilot.fly(scene,true,false,false)
-				await pilot.check_frigate(scene,true,false,false,true)
-				check(pilot.failures==0 and scene._victory_saved,"Actual original Crimson bank")
-				pilot.free()
-		check(scene._victory_saved and live.profile.sector_records.has(route_id),"Actual persistent authored route clear")
-		route_rows.append({"route":route_id,"banked":scene._victory_saved,"lives":scene.run.lives,"score":scene.run.score})
-		if not scene._victory_saved:
-			live.save_path=previous_path;live.profile=untouched
-			return null
-	check(context.available("crimson_nebula_remix") and not "threadbeam" in live.profile.owned_modules,"Actual original bank opens Remix, but not Threadbeam")
-	live.profile.settings.primary_fire={"key":KEY_V}
-	root.get_node("Access").apply()
-	context.launch("crimson_nebula_remix");await scene_changed
-	var scene:=current_scene as Sortie
-	await quiet(scene)
-	var before:Dictionary=live.profile.duplicate(true)
-	var pilot:=RemixPilot.new()
-	await pilot.fly_route(scene,false)
-	check(scene._waves.wave_index==3 and scene.run.pending_unlocks.has(&"threadbeam") and live.profile==before,"Actual marked Broadside carrier pending recovery; not owned before victory")
-	live.save_path=path+"/missing"
-	await pilot.check_frigate(scene,false,false,false,true)
-	check(pilot.failures==0 and not scene._victory_saved and scene.get_node("%SaveRetry").visible and live.profile==before,"Actual failed Remix victory bank freezes pending carrier")
-	live.save_path=path
-	scene.get_node("%SaveRetry").pressed.emit()
-	check(scene._victory_saved and live.profile.remix_records.has("crimson_nebula_remix") and live.profile.owned_modules.count("threadbeam")==1,"Actual atomic Retry Save banks Threadbeam once")
-	acquisition={"originals":route_rows,"remix":"crimson_nebula_remix","banked":scene._victory_saved,"save_retry":scene._victory_saved,"carrier":scene.run.pending_unlocks.has(&"threadbeam"),"owned":live.profile.owned_modules.count("threadbeam"),"lives":scene.run.lives,"score":scene.run.score}
-	var earned:Dictionary=live.profile.duplicate(true)
+		var before:Dictionary=store.profile.duplicate(true)
+		var contacts:=[0]
+		scene._range.equipment_collected.connect(func(key:StringName,_label:String):
+			if String(key)==id:
+				check(not id in store.profile.owned_modules and scene.run.pending_unlocks.has(key),"Actual physical recovery pending, not owned")
+				contacts[0]+=1)
+		if route==target_route:store.save_path=path+"/missing"
+		var row:Dictionary=pilot.play_row(scene,i%2==1,scene.run.primary_tier,"careful",26000,false,false,false,false)
+		if route==target_route:
+			check(contacts[0]==1 and scene.run.pending_unlocks.has(StringName(id)) and not scene._victory_saved and scene.get_node("%SaveRetry").visible and store.profile==before,"Actual Core recovery and frozen failed bank")
+			store.save_path=path
+			scene.get_node("%SaveRetry").pressed.emit()
+			retry_saved=scene._victory_saved and store.profile.owned_modules.count(id)==1
+			check(retry_saved,"Actual atomic Retry Save banks moved recovery exactly once")
+		check(row.clear and scene._victory_saved and row.seconds>=120 and pilot.failures==0,"Actual current Core route clear "+route)
+		if not scene._victory_saved:pilot.free();store.free();return null
+		route_rows.append({"route":route,"banked":scene._victory_saved,"seconds":row.seconds})
+		if i<Session.CHAIN.size()-1:
+			scene.get_node("%NextSector").pressed.emit();await scene_changed
 	pilot.free()
-	# Restore the ordinary autoload before creating the off-tree guarded
-	# store from actual banked disk; no Normal witness exists yet.
-	live.save_path=previous_path
-	live.profile=untouched
-	root.get_node("Access").apply()
-	var store:=Store.new();store.save_path=path
-	check(store.load_profile()==OK and store.profile==earned and Session.isolated(store),"Cold open exact actual acquired profile for new Normal origin")
+	var cold:=Store.new();cold.save_path=path
+	check(cold.load_profile()==OK and cold.profile==store.profile and cold.profile.owned_modules.count(id)==1,"Cold reopen exact genuine Core ownership")
+	cold.free()
+	check(live.profile==untouched and not acquired_normal.attest_live_completion(store).is_empty() and retry_saved,"Actual contiguous Normal witness and isolated acquired primary")
+	acquisition={"routes":route_rows,"source":target_route,"banked":true,"save_retry":retry_saved,"owned":store.profile.owned_modules.count(id)}
 	return store
 
 ## Long-hold collision micro fixture: original Needle graphics, radius,
@@ -336,10 +283,10 @@ func verify()->void:
 	var untouched:Dictionary=live.profile.duplicate(true)
 	await verify_beam_micro()
 	if "--micro-only" in OS.get_cmdline_user_args():quit(int(failures>0));return
-	var store:=await earn_legacy_threadbeam("user://c16-probe/x06-acquired.save")
+	var store:=await earn_core_module("threadbeam")
 	print("X06 acquisition ",JSON.stringify(acquisition))
 	if store==null:quit(1);return
-	var auth:=await normal_chain(store)
+	var auth:=acquired_normal
 	if auth==null:quit(1);return
 	var original:Dictionary=store.profile.duplicate(true)
 	var draft:=Fit.current_draft(store)
