@@ -46,6 +46,28 @@ PARALLEL_SCRIPTS = frozenset(BASE+SAVE+STRATEGY+(
     "r47_physical_pickups_smoke.gd", "r48a_threat_source_smoke.gd",
     "s08_strategy_compiler_smoke.gd", "s09_strategy_grammar_smoke.gd",
     "s09a_return_reserve_smoke.gd",
+    "s10a_orbital_strategy_campaign_smoke.gd",
+    "s10b_orbital_return_campaign_smoke.gd",
+    "s10c1_orbital_demo_campaign_smoke.gd",
+    "s10c2_orbital_terminal_demo_campaign_smoke.gd",
+    "s11a_colony_strategy_campaign_smoke.gd",
+    "s11b_colony_command_return_smoke.gd",
+    "s11c_colony_equipment_demo_smoke.gd",
+    "s12a_crimson_strategy_campaign_smoke.gd",
+    "s12b_crimson_return_campaign_smoke.gd",
+    "s12c_crimson_equipment_demo_smoke.gd",
+    "s13a_hive_strategy_campaign_smoke.gd",
+    "s13b1_hive_delivery_campaign_smoke.gd",
+    "s13b2_hive_return_campaign_smoke.gd",
+    "s13c_hive_equipment_demo_smoke.gd",
+    "s14a_horizon_strategy_campaign_smoke.gd",
+    "s14b_horizon_return_campaign_smoke.gd",
+    "s14c_horizon_utility_smoke.gd",
+    "s15a_armada_strategy_campaign_smoke.gd",
+    "s15b_armada_return_campaign_smoke.gd",
+    "s15c_armada_dart_smoke.gd",
+    "s16_expert_strategy_campaign_smoke.gd",
+    "s17_bullet_strategy_campaign_smoke.gd",
 ))
 PROFILE_DIR = re.compile(r"""(?im)^\s*\$env:APPDATA\s*=\s*Join-Path\s+\$env:RUNNER_TEMP\s+['"]([a-z0-9_-]+)['"]\s*$""")
 TOOL = re.compile(r"\btools/([A-Za-z0-9_]+\.gd)\b")
@@ -219,8 +241,15 @@ def plan(paths: list[str], steps, exists=lambda p: Path(p).exists(), additive_fu
 def check_full_conditions(text: str):
     """Every native checkpoint job (including digits in its name) is gated."""
     starts = list(re.finditer(r"(?m)^  (windows-[A-Za-z0-9_-]+):\n", text))
-    if len(starts) != 15:
-        raise ValueError(f"Expected 15 full checkpoint jobs, got {len(starts)}")
+    expected_jobs = {"windows-package", "windows-legacy", "windows-core", "windows-normal-core",
+                     "windows-expert-early", "windows-expert-late", "windows-campaign", "windows-private-package",
+                     "windows-expert-profiles", "windows-rc2-integration", "windows-bullet-normal",
+                     "windows-bullet-expert", "windows-paced-expert", "windows-full-campaign",
+                     "windows-rc3-orbital", "windows-rc3-colony", "windows-rc3-crimson-hive",
+                     "windows-rc3-horizon-armada", "windows-rc3-modes", "windows-full-playtest"}
+    names = {m.group(1) for m in starts}
+    if len(starts) != len(expected_jobs) or names != expected_jobs:
+        raise ValueError(f"Full checkpoint job registry differs: {sorted(names ^ expected_jobs)}")
     expected = "github.event_name == 'workflow_dispatch' || contains(github.event.pull_request.labels.*.name, 'full-checkpoint')"
     for i, match in enumerate(starts):
         end = starts[i+1].start() if i+1 < len(starts) else len(text)
@@ -228,8 +257,21 @@ def check_full_conditions(text: str):
         condition = re.search(r"(?m)^    if: (.+)$", block)
         if not condition or expected not in condition.group(1):
             raise ValueError("Full job not checkpoint-gated: " + match.group(1))
-        if match.group(1) == "windows-full-playtest" and "always()" not in condition.group(1):
-            raise ValueError("Full aggregate must fail closed even after a predecessor fails")
+        if match.group(1) == "windows-full-playtest":
+            if "always()" not in condition.group(1):
+                raise ValueError("Full aggregate must fail closed even after a predecessor fails")
+            dependencies = re.search(r"(?m)^    needs: \[([^\n]+)\]$", block)
+            required = expected_jobs - {"windows-full-playtest"}
+            if not dependencies or {x.strip() for x in dependencies.group(1).split(",")} != required:
+                raise ValueError("Full aggregate missing exact native dependencies")
+            envs = re.findall(r"(?m)^          ([A-Z0-9_]+): \$\{\{ needs\.([^ .]+)\.result \}\}$", block)
+            if {n for _, n in envs} != required or len(envs) != len(required):
+                raise ValueError("Full aggregate missing exact native results")
+            loop = re.search(r"(?m)^          for result in (.+); do$", block)
+            if not loop or set(re.findall(r'"\$([A-Z0-9_]+)"', loop.group(1))) != {v for v, _ in envs}:
+                raise ValueError("Full aggregate missing result check")
+            if 'test "$result" = success || exit 1' not in block:
+                raise ValueError("Full aggregate must demand success")
 
 
 def partition(selected):
@@ -376,7 +418,7 @@ def main():
         raise ValueError("Pinned Godot editor not installed")
     start=time.monotonic()
     serial,parallel=partition(selected)
-    workers=min(2,os.cpu_count() or 1)
+    workers=min(3,os.cpu_count() or 1)
     print(f"FAST scheduling serial={len(serial)} isolated={len(parallel)} workers={workers}",flush=True)
     # Native/UI or uncertain tests run alone; each isolated subprocess
     # uses its own explicit existing APPDATA and independent output.
@@ -385,7 +427,7 @@ def main():
             raise RuntimeError("Required serial focused check failed")
     # Start known heavier independently isolated tests early. Report
     # completed logs in original selected order, preserving live assertions.
-    parallel.sort(key=lambda item: (0 if any(x in item[2] for x in ("tools/s09_strategy_grammar_smoke.gd","tools/r47_physical_pickups_smoke.gd")) else 1,item[0]))
+    parallel.sort(key=lambda item: (0 if any(x in item[2] for x in ("tools/s09_strategy_grammar_smoke.gd","tools/r47_physical_pickups_smoke.gd")) or re.search(r"tools/s1[0-7][a-z0-9_]*_smoke\.gd",item[2]) else 1,item[0]))
     with ThreadPoolExecutor(max_workers=workers) as pool:
         results=list(pool.map(execute_step,parallel))
     failed=False
