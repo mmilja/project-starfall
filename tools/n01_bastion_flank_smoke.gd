@@ -121,7 +121,6 @@ func emit_row(gear: String, rank: int, mouse: bool, mode: String, lane: float, t
 
 func verify() -> void:
 	root.size = Vector2i(720, 960)
-	pilot = Pilot.new()
 	scene = Fixture.instantiate() as Case
 	var store := root.get_node("LocalProfile")
 	var profile_before: Dictionary = store.profile.duplicate(true)
@@ -188,7 +187,6 @@ func verify() -> void:
 	for player: AudioStreamPlayer in scene.find_children("*", "AudioStreamPlayer", true, false): player.stop()
 	scene.queue_free()
 	await process_frame
-	pilot.free()
 	var held := no_safe > 0 or spreader_tax > 0 or static_pulse_bypass > 0 or high_gain_holds > 0
 	check(rows == 100 and no_safe == 0 and spreader_tax == 0 and static_pulse_bypass == 8
 		and high_gain_holds == 4 and controlled_absorptions == 4 and held,
