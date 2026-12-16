@@ -2109,6 +2109,15 @@ jobs:
           $code = $LASTEXITCODE
           $log | Write-Output
           if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^S14a actual Horizon strategic clears=2 failures=0$')) { throw "S14a actual Horizon strategy failed" }
+      - name: Verify S14b actual Horizon finite return on Windows
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 's14b-horizon-return'
+          $pilot = (Resolve-Path tools/s14b_horizon_return_campaign_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot res://rc/private_core_entry.tscn 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^S14b actual Horizon return clears=2 failures=0$')) { throw "S14b actual Horizon return failed" }
       - name: Verify T09 actual four-mode rank cap dispatch and visual rows on Windows
         shell: pwsh
         run: |
