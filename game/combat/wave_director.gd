@@ -374,6 +374,7 @@ func detach_private_rc2()->void:
 	if _rc2_base.is_empty():return
 	if _return_reserve!=null:_return_reserve.reset()
 	for gate in _equipment_demo_gates.values():gate.reset()
+	_equipment_demo_gates.clear();_equipment_demo_store=null
 	_equipment_lethal_actor=null;_return_reserve=null
 	if not _strategy_manifest.is_empty():
 		if _existing_class_plans!=null:_existing_class_plans.close()
@@ -633,20 +634,28 @@ func install_equipment_demo_gate(base:CombatEncounter,wave:StringName,owner:Stri
 ## distinct source and recovery facts; no one module may satisfy another.
 ## The last complete reconstructed resource must equal the actual
 ## director source. No intermediate or partially valid install escapes.
-func install_equipment_demo_gates(base:CombatEncounter,specs:Array,store:Node)->bool:
-	if base==null or specs.is_empty() or not preload("res://rc/private_scope.gd").lab_store(store) or _time!=0.0 or not live_enemies.is_empty() or not _equipment_demo_gates.is_empty() or private_lab_terminal_only or not validation_errors.is_empty() or not physical_equipment_recovery:return false
+func install_equipment_demo_gates(base:CombatEncounter,specs:Array,store:Node,authority:RefCounted=null,scene:Node=null)->bool:
+	var scope:=preload("res://rc/private_scope.gd")
+	var lab:=scope.lab_store(store)
+	var admitted:bool=lab or (scope.integrated_store(store) and authority!=null and is_instance_valid(scene) and authority.has_method("authorizes_demo") and authority.authorizes_demo(base,specs,scene))
+	if base==null or specs.is_empty() or not admitted or _time!=0.0 or not live_enemies.is_empty() or not _equipment_demo_gates.is_empty() or private_lab_terminal_only or not validation_errors.is_empty() or not physical_equipment_recovery:return false
 	var gates:={}
 	var seen:={}
 	var source:=base
 	var variants=load("res://combat/strategy/physical_source_variants.gd")
 	var adapter=load("res://combat/strategy/equipment_demo_receipt.gd")
+	var moved:=core_sector_rewards
+	if not lab:
+		var canonical:=preload("res://combat/core_sector_rewards.gd").bind(scene.sector_id,_encounter,[])
+		if not canonical.ok:return false
+		moved=canonical.rows
 	for spec in specs:
 		if spec is not Dictionary or spec.get("wave") is not StringName or spec.get("owner") is not StringName or spec.get("module") is not StringName or spec.get("available") is not int or spec.get("reference",{}) is not Dictionary:return false
 		var key:=String(spec.wave)+"/"+String(spec.owner)
 		if gates.has(spec.module) or seen.has(key):return false
 		var result:Dictionary=variants.equipment_demo(source,spec.wave,spec.owner,spec.module,spec.available)
 		if not result.get("ok",false):return false
-		var gate=adapter.new(source,result.encounter,spec.wave,spec.owner,spec.module,spec.available,core_sector_rewards,spec.get("reference",{}))
+		var gate=adapter.new(source,result.encounter,spec.wave,spec.owner,spec.module,spec.available,moved,spec.get("reference",{}))
 		if not gate.valid:return false
 		gates[spec.module]=gate;seen[key]=true;source=result.encounter
 	if preload("res://combat/pressure/hardening_pacing.gd").signature(source)!=preload("res://combat/pressure/hardening_pacing.gd").signature(_encounter):return false
@@ -715,6 +724,15 @@ func terminal_demo_eligible(module:StringName,scene_path:String)->bool:
 func consume_terminal_demo(module:StringName,scene_path:String,part:int)->bool:
 	var gate=_equipment_demo_gates.get(module)
 	return gate==null or gate.consume_terminal(module,wave_index,scene_path,part)
+
+func equipment_demo_bank_valid(specs:Array,pending:Dictionary,trace:Array)->bool:
+	if specs.size()!=_equipment_demo_gates.size():return false
+	for spec in specs:
+		var gate=_equipment_demo_gates.get(spec.module)
+		if gate==null or not gate.valid:return false
+		if pending.has(spec.module):
+			if not gate._used or not trace.any(func(e):return e.id==spec.module and e.outcome=="collected"):return false
+	return true
 
 func equipment_demo_events()->Array[Dictionary]:
 	var out:Array[Dictionary]=[]
