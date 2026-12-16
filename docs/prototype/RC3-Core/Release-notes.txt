@@ -1,0 +1,24 @@
+Project Starfall RC3 Core engineering candidate (owner playtest).
+
+Builds on RC2's Classic Core, passive shields, rank-based survivability,
+physical enemy-origin pickups, current menus, isolated nonbanking Lab,
+and validated migration of older local profiles. No manual shield or lives.
+
+RC3 integrates a finite, authored strategy across all six sectors and four
+modes: evasive movement, protection and delivery, commander-linked group
+orders, volatile hazards on accepted death, finite paid escape/return
+branches, and actual weapons demonstrated before later physical recovery.
+All threats retain attributable sources, hard route legality, fixed authored
+sector gates and independent seed namespaces. Expert adds real recurring
+defensive windows and tactical motion; Bullet modes add projectile pressure
+without becoming shorter. Campaign continuation keeps a higher earned rank
+than the next sector baseline; standalone replay uses its defined start.
+
+Normal/Bullet support tiers 1–20, Expert/Expert Bullet 1–30; ordinary expected
+upper reach is around 10/15. Evolution remains design-only. Strategic cues
+use existing hull art and physical indicators, with less path geometry/text.
+This is not the full RC4/RC5 UI, balance and art overhaul.
+
+Build.txt identifies the source. Automated engineering qualification is not
+human fun, reference-PC performance, accessibility comfort or rights clearance.
+Private owner playtest only; not a public release.
