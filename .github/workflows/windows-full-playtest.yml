@@ -1975,6 +1975,16 @@ jobs:
           $log | Write-Output
           if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^S10c2 actual Orbital terminal demos=2 banked=2 failures=0$')) { throw "S10c2 actual Orbital terminal demo campaign failed" }
 
+      - name: Verify S19b current strategic Lab representative mode 0 on Windows
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 's19b-lab-mode-0'
+          $pilot = (Resolve-Path tools/s19_strategy_rank_matrix_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot res://rc/private_core_entry.tscn -- --strategy-matrix-mode=0 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^S19b actual Lab strategy rows=6 clears=6 low_recovery=0 deaths=0 timeouts=0 min_clear=[0-9.]+ peak_quiet=[0-9.]+ contacts=[0-9]+ failures=0$') -or -not ($log | Select-String '^S19b representative matrix shard mode=0 rows=6 failures=0$')) { throw "S19b actual current mode 0 failed" }
+
   windows-rc3-colony:
     if: ${{ github.event_name == 'workflow_dispatch' || contains(github.event.pull_request.labels.*.name, 'full-checkpoint') }}
     runs-on: windows-2022
@@ -2078,6 +2088,16 @@ jobs:
           $code = $LASTEXITCODE
           $log | Write-Output
           if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^S12c actual Crimson demo clears=2 collected=1 banked=1 failures=0$')) { throw "S11c actual Colony equipment demonstration failed" }
+      - name: Verify S19b current strategic Lab representative mode 2 on Windows
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 's19b-lab-mode-2'
+          $pilot = (Resolve-Path tools/s19_strategy_rank_matrix_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot res://rc/private_core_entry.tscn -- --strategy-matrix-mode=2 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^S19b actual Lab strategy rows=6 clears=6 low_recovery=0 deaths=0 timeouts=0 min_clear=[0-9.]+ peak_quiet=[0-9.]+ contacts=[0-9]+ failures=0$') -or -not ($log | Select-String '^S19b representative matrix shard mode=2 rows=6 failures=0$')) { throw "S19b actual current mode 2 failed" }
+
   windows-rc3-horizon-armada:
     if: ${{ github.event_name == 'workflow_dispatch' || contains(github.event.pull_request.labels.*.name, 'full-checkpoint') }}
     runs-on: windows-2022
@@ -2157,6 +2177,16 @@ jobs:
           $code = $LASTEXITCODE
           $log | Write-Output
           if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^T10 actual rare maximum-rank collected modes=4 physical_origins=4 failures=0$')) { throw "T10 verification failed" }
+
+      - name: Verify S19b current strategic Lab representative mode 3 on Windows
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 's19b-lab-mode-3'
+          $pilot = (Resolve-Path tools/s19_strategy_rank_matrix_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot res://rc/private_core_entry.tscn -- --strategy-matrix-mode=3 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^S19b actual Lab strategy rows=6 clears=6 low_recovery=0 deaths=0 timeouts=0 min_clear=[0-9.]+ peak_quiet=[0-9.]+ contacts=[0-9]+ failures=0$') -or -not ($log | Select-String '^S19b representative matrix shard mode=3 rows=6 failures=0$')) { throw "S19b actual current mode 3 failed" }
 
 
   windows-rc3-armada:
@@ -2391,6 +2421,17 @@ jobs:
           $log | Write-Output
           if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^S11b actual Colony command return clears=2 failures=0$')) { throw "S11b actual Colony command return campaign failed" }
 
+      - name: Verify S19b current strategic Lab representative mode 1 on Windows
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 's19b-lab-mode-1'
+          $pilot = (Resolve-Path tools/s19_strategy_rank_matrix_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot res://rc/private_core_entry.tscn -- --strategy-matrix-mode=1 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^S19b actual Lab strategy rows=6 clears=6 low_recovery=0 deaths=0 timeouts=0 min_clear=[0-9.]+ peak_quiet=[0-9.]+ contacts=[0-9]+ failures=0$') -or -not ($log | Select-String '^S19b representative matrix shard mode=1 rows=6 failures=0$')) { throw "S19b actual current mode 1 failed" }
+
+
   windows-paced-expert:
     if: ${{ github.event_name == 'workflow_dispatch' || contains(github.event.pull_request.labels.*.name, 'full-checkpoint') }}
     runs-on: windows-2022
@@ -2478,15 +2519,15 @@ jobs:
           $log | Write-Output
           if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:')) { throw "Godot source import failed" }
 
-      - name: Verify R38 actual four complete private campaign modes on Windows
+      - name: Verify S19c actual four complete strategic campaign modes on Windows
         shell: pwsh
         run: |
-          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'r38-final-four-modes'
-          $pilot = (Resolve-Path tools/r38_integrated_four_modes_smoke.gd).Path
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 's19c-final-current-four-modes'
+          $pilot = (Resolve-Path tools/s19_strategy_four_modes_smoke.gd).Path
           $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot res://rc/private_core_entry.tscn 2>&1
           $code = $LASTEXITCODE
           $log | Write-Output
-          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^R38 actual four mode clears=24 max_delta=[0-9.]+ worst_quiet=[0-9.]+ failures=0$') -or -not ($log | Select-String '^R48b actual four mode source stages=24 bolts=[1-9][0-9]* kinds=[3-5] failures=0$') -or -not ($log | Select-String '^S09d2 actual four-mode rank carry stages=24 links=20 failures=0$')) { throw "R38 complete four campaign modes failed" }
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^R38 actual four mode clears=24 max_delta=[0-9.]+ worst_quiet=[0-9.]+ failures=0$') -or -not ($log | Select-String '^R48b actual four mode source stages=24 bolts=[1-9][0-9]* kinds=[6-8] failures=0$') -or -not ($log | Select-String '^S09d2 actual four-mode rank carry stages=24 links=20 failures=0$') -or -not ($log | Select-String '^S19c actual four mode strategy clears=24 max_delta=[0-9.]+ worst_quiet=[0-9.]+ failures=0$')) { throw "S19c complete current four campaign modes failed" }
 
 
 

@@ -7,6 +7,7 @@ const StageLibrary := preload("res://combat/pressure/expert_orbital_library.gd")
 const StageRecovery := preload("res://combat/expert_orbital_recovery.gd")
 const RankCarry := preload("res://profile/campaign_rank_carry.gd")
 const QUAL_STAGE := "expert_x08_orbital_stage_internal_v1"
+var _lab_strategy_domain:StringName=&""
 
 
 static func start_orbital(store:Node,normal:Normal,fit:Dictionary,diagnostic_root:="")->RefCounted:
@@ -140,10 +141,12 @@ func bind_control(store:Node,scene:Node,fit:Dictionary)->bool:
 
 func begin_attempt(store:Node,scene:Node)->Dictionary:
 	if not _active or store!=_store or not Normal.isolated(store) or not is_instance_valid(scene) or scene.get_instance_id()!=_issued_scene:return {}
-	var seed:=_allocator.allocate(Seed.EXPERT) if _diagnostic_seed.is_empty() else _diagnostic_seed
+	var domain:StringName=_lab_strategy_domain if _origin.get("kind")=="lab" and preload("res://rc/private_scope.gd").lab_store(store) and _lab_strategy_domain in [Seed.EXPERT,Seed.EXPERT_BULLET_CAMPAIGN] else Seed.EXPERT
+	var seed:=_allocator.allocate(domain) if _diagnostic_seed.is_empty() else _diagnostic_seed
+	if domain!=Seed.EXPERT and seed.get("director")!=domain:seed=Seed.derive(seed.root,domain)
 	_diagnostic_seed={}
 	var old:String=_attempt.get("receipt","")
-	while seed.root==old or _prior_stages.any(func(row):return row.core.receipt==seed.root):seed=_allocator.allocate(Seed.EXPERT)
+	while seed.root==old or _prior_stages.any(func(row):return row.core.receipt==seed.root):seed=_allocator.allocate(domain)
 	_attempt={"origin":_origin,"route":stage_route(),"entry":_entry,"seed":seed,"receipt":seed.root,"revision":_prior_stages.size()}
 	_attempt.make_read_only();_snapshot={};_banked_receipt=""
 	return _attempt

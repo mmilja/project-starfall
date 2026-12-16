@@ -421,6 +421,7 @@ var _full_bullet_lab:=false
 var _full_bullet_manifest:Dictionary={}
 var _private_rc2_manifest: Dictionary = {}
 var _strategy_lab_rules:Dictionary={}
+var _strategy_lab_current:=false
 var _strategy_lab_manifest:Dictionary={}
 var _strategy_campaign_manifest:Dictionary={}
 const RC2Dynamic:=preload("res://combat/pressure/rc2_dynamic_library.gd")
@@ -1253,9 +1254,14 @@ func _restart_attempt(reproduced: Dictionary) -> void:
 		if strategy.has("return_certificate") and not _waves.install_return_reserve(strategy.return_certificate,_core_record_probe_store,_manifest_recovery,strategy_authority,self):
 			_wave_label.text="Campaign return reserve unavailable"
 			set_physics_process(false);_ship.set_physics_process(false);return
-	if not _strategy_lab_rules.is_empty():
+	if not _strategy_lab_rules.is_empty() or _strategy_lab_current:
 		var strategy_base:Dictionary=_full_bullet_manifest if not _full_bullet_manifest.is_empty() else _private_rc2_manifest
-		var candidate:Dictionary=load("res://combat/strategy/strategy_grammar.gd").compile(strategy_base,_qualified_attempt.get("seed",{}),_strategy_lab_rules,true) if is_private_lab() else {}
+		var strategy_seed:Dictionary=_qualified_attempt.get("seed",{})
+		var recipe=load("res://combat/strategy/campaign_strategy_recipe.gd")
+		var lab_rules:Dictionary=recipe.rules(sector_id,strategy_seed.get("director",&"")) if _strategy_lab_current else _strategy_lab_rules
+		var lab_returns:Array=recipe.return_rules(strategy_base,strategy_seed.get("director",&"")) if _strategy_lab_current else []
+		var lab_demos:Array=recipe.demo_rules(sector_id,strategy_seed.get("director",&"")) if _strategy_lab_current else []
+		var candidate:Dictionary=load("res://combat/strategy/strategy_grammar.gd").compile(strategy_base,strategy_seed,lab_rules,true,lab_returns,lab_demos) if is_private_lab() else {}
 		var migrated:ManifestRecovery
 		if candidate.get("ok",false):migrated=load("res://combat/pressure/rc2_integrated_recovery.gd").rebase_strategy(_manifest_recovery,candidate)
 		if migrated==null or not _waves.install_strategy_grammar(candidate,_core_record_probe_store,_volatile_tail_active):
@@ -1264,6 +1270,9 @@ func _restart_attempt(reproduced: Dictionary) -> void:
 		_manifest_recovery=migrated
 		_strategy_lab_manifest=candidate
 		encounter=candidate.encounter
+		if candidate.has("return_certificate") and not _waves.install_return_reserve(candidate.return_certificate,_core_record_probe_store,_manifest_recovery):
+			_wave_label.text="Lab return reserve unavailable"
+			set_physics_process(false);_ship.set_physics_process(false);return
 	if is_private_lab() and _private_lab_boss_only and _extended_lab_cap in [20,30]:_activate_extended_ranks(_extended_lab_cap)
 	_range.suppress_authored_weapon_pickups = adaptive or expanded_expert or varied or _crimson_qualification or _hive_qualification or _horizon_qualification or _armada_qualification
 	# Private RC2 placement v2: isolated real campaign or no-bank Lab,
@@ -1285,14 +1294,16 @@ func _restart_attempt(reproduced: Dictionary) -> void:
 		_waves.physical_reward_plan = physical.rows
 
 	if _range.physical_drop_origins and _rc2_integrated_recovery and _full_bullet_manifest.is_empty() and not _private_rc2_manifest.is_empty() and _private_rc2_manifest.recipe == preload("res://combat/pressure/rc2_dynamic_library.gd").NormalRecipes.get(sector_id):
-		var bound := preload("res://combat/core_sector_rewards.gd").bind(sector_id, encounter, _range.owned_recovery, _strategy_campaign_manifest.get("demo_specs",[]).any(func(spec):return spec.module==&"sweep_disc"),_strategy_campaign_manifest.get("demo_specs",[]).any(func(spec):return spec.module==&"signal_dart"))
+		var active_strategy:=private_strategy_manifest()
+		var bound := preload("res://combat/core_sector_rewards.gd").bind(sector_id, encounter, _range.owned_recovery, active_strategy.get("demo_specs",[]).any(func(spec):return spec.module==&"sweep_disc"),active_strategy.get("demo_specs",[]).any(func(spec):return spec.module==&"signal_dart"))
 		if not bound.ok:
 			push_error("Core sector recovery source missing: " + str(bound))
 			_wave_label.text = "Recovery source unavailable"
 			set_physics_process(false);_ship.set_physics_process(false);return
 		_waves.core_sector_rewards = bound.rows
 
-	if _strategy_campaign_manifest.has("demo_specs") and not _waves.install_equipment_demo_gates(_strategy_campaign_manifest.demo_base,_strategy_campaign_manifest.demo_specs,_core_record_probe_store,_normal_campaign,self):
+	var active_demo_strategy:=private_strategy_manifest()
+	if active_demo_strategy.has("demo_specs") and not _waves.install_equipment_demo_gates(active_demo_strategy.demo_base,active_demo_strategy.demo_specs,_core_record_probe_store,_normal_campaign,self):
 		_wave_label.text="Campaign equipment demonstration unavailable"
 		set_physics_process(false);_ship.set_physics_process(false);return
 	if _adaptive_pickup!=null:_adaptive_pickup.physical_drop_origins=_range.physical_drop_origins

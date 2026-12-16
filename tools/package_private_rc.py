@@ -27,6 +27,7 @@ TIER_MARKER = 'R12 actual fitting tier control and preview-only authority passed
 INTEGRATED_MARKER = 'R32 actual integrated private entry and thirteen expanded Lab routes passed'
 FULL_MODES_MARKER = 'R37 actual four modes 24 full routes and 24 bosses zero bank passed'
 FINAL_PACING_MARKER = 'R38 actual final paced Expert and Expert Bullet Lab source verified'
+STRATEGY_MARKER = 'S19a actual strategic default and 24 current Lab sources, 24 bosses zero bank passed'
 SENTINEL = b'ordinary-profile-do-not-change'
 
 
@@ -66,7 +67,7 @@ def verify_entry(command, profile_root, log, cwd, editor, verify_mode, headless=
     result = run([*command, *(['--headless'] if headless else []), '--log-file', log, *(['--', '--verify-private-rc'] if verify_mode else [])], cwd=cwd, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, timeout=600)
     report = log.read_text(encoding='utf-8', errors='replace') if log.exists() else result.stdout
     if verify_mode:
-        assert MARKER in report and PAGE_MARKER in report and FIT_MARKER in report and SETTINGS_MARKER in report and HUD_MARKER in report and PRACTICE_MARKER in report and LAB_MARKER in report and LAB_BOSS_MARKER in report and TIER_MARKER in report and INTEGRATED_MARKER in report and FULL_MODES_MARKER in report and FINAL_PACING_MARKER in report, report[-4000:]
+        assert MARKER in report and PAGE_MARKER in report and FIT_MARKER in report and SETTINGS_MARKER in report and HUD_MARKER in report and PRACTICE_MARKER in report and LAB_MARKER in report and LAB_BOSS_MARKER in report and TIER_MARKER in report and INTEGRATED_MARKER in report and FULL_MODES_MARKER in report and FINAL_PACING_MARKER in report and STRATEGY_MARKER in report, report[-4000:]
         if not headless:
             assert DISPLAY_MARKER in report, report[-4000:]
             print(DISPLAY_MARKER)
@@ -81,6 +82,7 @@ def verify_entry(command, profile_root, log, cwd, editor, verify_mode, headless=
         print(INTEGRATED_MARKER)
         print(FULL_MODES_MARKER)
         print(FINAL_PACING_MARKER)
+        print(STRATEGY_MARKER)
         if 'SCRIPT ERROR:' in report:
             raise RuntimeError(report[-4000:])
     assert ordinary.read_bytes() == SENTINEL, 'Ordinary profile changed'

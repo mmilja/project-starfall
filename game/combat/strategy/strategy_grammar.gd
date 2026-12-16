@@ -24,8 +24,8 @@ static func _mode(base:Dictionary,seed:Dictionary,lab_seed:bool)->StringName:
 	if Seed.reproduce(seed).is_empty() or base.get("seed")!="%016x"%seed.enemy:return &""
 	if lab_seed and base.has("mode"):
 		if not Bullet.verify(base):return &""
-		if seed.director==Seed.NORMAL and base.mode=="bullet_campaign":return &"bullet"
-		if seed.director==Seed.EXPERT and base.mode=="expert_bullet_campaign":return &"expert_bullet"
+		if seed.director in [Seed.NORMAL,Seed.BULLET_CAMPAIGN] and base.mode=="bullet_campaign":return &"bullet"
+		if seed.director in [Seed.EXPERT,Seed.EXPERT_BULLET_CAMPAIGN] and base.mode=="expert_bullet_campaign":return &"expert_bullet"
 		return &""
 	match seed.director:
 		Seed.NORMAL:
