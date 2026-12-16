@@ -348,7 +348,7 @@ func verify() -> void:
 					scene.run.advance(1.0)
 					scene._launch_heavy(scene._ship.position)
 					scene._physics_process(STEP)
-				check(scene.run.passive_shields == 0 and scene.run.is_alive() == (tier > 1) and scene.run.primary_tier == maxi(1, tier - 1) and scene.run.lives == 0, "Three paid physical shields then real Tier loss or fatal T1")
+				check(scene.run.passive_shields == 0 and scene.run.is_alive() == (tier > 1) and scene.run.primary_tier == maxi(1, tier - 1) and not "lives" in scene.run, "Three paid physical shields then real Tier loss or fatal T1")
 				pair_count += 1
 				await dispose(scene)
 	check(store.profile == original and live.profile == untouched, "Actual isolated fits never mutate saved gear, presets or live profile")

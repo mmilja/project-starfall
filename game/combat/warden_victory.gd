@@ -34,11 +34,12 @@ func _physics_process(delta: float) -> void:
 	var previous_contacts := contacts
 	advance_combat(delta)
 	if contacts != previous_contacts:
-		run.try_take_hit(hp[Part.CORE] == 0)
+		run.queue_core_contact(RunState.ContactSource.BOSS, contacts, StringName("boss:%d" % contacts), &"Boss attack")
+	run.settle_core_contacts(hp[Part.CORE] == 0)
 	resolve_step()
 
 
 func _draw() -> void:
 	super()
 	if standalone:
-		draw_string(ThemeDB.fallback_font, Vector2(20, 98), "Lives %d" % run.lives)
+		draw_string(ThemeDB.fallback_font, Vector2(20, 98), "Tier %d" % run.primary_tier)

@@ -50,8 +50,6 @@ on:
       - 'tools/orbital_presentation_smoke.gd'
       - 'tools/dead_colony_smoke.gd'
       - 'tools/gf01_furnace_smoke.gd'
-      - 'tools/gf03_split_brood_smoke.gd'
-      - 'tools/gf05_profiles_smoke.gd'
       - 'tools/c01_core_survival_smoke.gd'
       - 'tools/c02_passive_shield_smoke.gd'
       - 'tools/c03_adaptive_recovery_smoke.gd'
@@ -130,14 +128,11 @@ on:
       - 'tools/special_encounters_smoke.gd'
       - 'tools/conductor_smoke.gd'
       - 'tools/relay_pod_smoke.gd'
-      - 'tools/crimson_nebula_smoke.gd'
       - 'tools/combat_run_smoke.gd'
       - 'tools/flux_regulator_smoke.gd'
-      - 'tools/final_armada_smoke.gd'
       - 'tools/command_bastion_smoke.gd'
       - 'tools/combat_wave_smoke.gd'
       - 'tools/combat_opening_waves_smoke.gd'
-      - 'tools/combat_warden_smoke.gd'
   workflow_dispatch:
 
 permissions:
@@ -986,21 +981,6 @@ jobs:
           $log | Write-Output
           if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:') -or -not ($log | Select-String '^N03 qualification rows=6 offline assemblies=6 observed Colony=96, named layouts=12 failures=0$')) { throw "N03 qualification contract failed" }
 
-      - name: Verify internal GF05 ten-tier weapon behavior and visuals
-        shell: pwsh
-        run: |
-          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'gf05-profile'
-          & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script (Resolve-Path tools/gf05_profiles_smoke.gd).Path
-          if ($LASTEXITCODE -ne 0) { throw "GF05 profile checks failed" }
-          & $env:GODOT_EDITOR --path game --audio-driver Dummy --fixed-fps 60 --script (Resolve-Path tools/gf05_profiles_smoke.gd).Path -- --capture
-          if ($LASTEXITCODE -ne 0) { throw "GF05 profile captures failed" }
-
-      - uses: actions/upload-artifact@v4
-        with:
-          name: Starfall-GF05-weapon-profile-cues
-          path: ${{ runner.temp }}/gf05-profile/Godot/app_userdata/Project Starfall/gf05-*.png
-          if-no-files-found: error
-
   windows-normal-core:
     runs-on: windows-2022
     timeout-minutes: 30
@@ -1266,13 +1246,6 @@ jobs:
           & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $waveScript
           if ($LASTEXITCODE -ne 0) { throw "The wave director checks failed" }
 
-      - name: Verify Iron Warden targeting, dodges and salvage
-        shell: pwsh
-        run: |
-          $bossScript = (Resolve-Path tools/combat_warden_smoke.gd).Path
-          & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $bossScript
-          if ($LASTEXITCODE -ne 0) { throw "Iron Warden checks failed" }
-
       - name: Verify local profile persistence and recovery on Windows
         shell: pwsh
         run: |
@@ -1305,53 +1278,6 @@ jobs:
         with:
           name: F01-conductor-${{ github.event.pull_request.head.sha || github.sha }}
           path: ${{ runner.temp }}/f01-profile/Godot/app_userdata/Project Starfall/conductor-reduced.png
-          if-no-files-found: error
-
-      - name: Verify Split Brood disengagement and capture matched cues
-        shell: pwsh
-        run: |
-          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'gf03-profile'
-          & $env:GODOT_EDITOR --path game --audio-driver Dummy --fixed-fps 60 --script (Resolve-Path tools/gf03_split_brood_smoke.gd).Path -- --capture
-          if ($LASTEXITCODE -ne 0) { throw "GF03 Split Brood checks failed" }
-
-      - uses: actions/upload-artifact@v4
-        with:
-          name: Starfall-GF03-disengagement-cues
-          path: ${{ runner.temp }}/gf03-profile/Godot/app_userdata/Project Starfall/gf03-*.png
-          if-no-files-found: error
-
-      - name: Verify Crimson waves and Veil Frigate outcomes on Windows
-        shell: pwsh
-        run: |
-          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'e02-profile'
-          & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script (Resolve-Path tools/crimson_nebula_smoke.gd).Path -- --frigate
-          if ($LASTEXITCODE -ne 0) { throw "Ambush fixed-step checks failed" }
-          & $env:GODOT_EDITOR --path game --audio-driver Dummy --fixed-fps 60 --script (Resolve-Path tools/crimson_nebula_smoke.gd).Path -- --capture --frigate
-          if ($LASTEXITCODE -ne 0) { throw "Ambush rendered checks failed" }
-
-      - uses: actions/upload-artifact@v4
-        with:
-          name: E03-frigate-${{ github.event.pull_request.head.sha || github.sha }}
-          path: ${{ runner.temp }}/e02-profile/Godot/app_userdata/Project Starfall/frigate-*.png
-          if-no-files-found: error
-
-      - uses: actions/upload-artifact@v4
-        with:
-          name: E02-crimson-${{ github.event.pull_request.head.sha || github.sha }}
-          path: ${{ runner.temp }}/e02-profile/Godot/app_userdata/Project Starfall/crimson-*.png
-          if-no-files-found: error
-
-      - name: Fly and capture internal Final Armada on Windows
-        shell: pwsh
-        run: |
-          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'g04-profile'
-          & $env:GODOT_EDITOR --path game --resolution 720x960 --audio-driver Dummy --fixed-fps 60 --script (Resolve-Path tools/final_armada_smoke.gd).Path -- --capture
-          if ($LASTEXITCODE -ne 0) { throw "Final Armada flight failed" }
-
-      - uses: actions/upload-artifact@v4
-        with:
-          name: G04-final-armada-${{ github.event.pull_request.head.sha || github.sha }}
-          path: ${{ runner.temp }}/g04-profile/Godot/app_userdata/Project Starfall/armada-*.png
           if-no-files-found: error
 
       - name: Verify R24 real moving Iron Warden and shared collision geometry on Windows

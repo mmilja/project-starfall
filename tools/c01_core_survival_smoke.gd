@@ -31,7 +31,7 @@ func state_cases() -> void:
 	state.core_damage_accepted.connect(func(event: Dictionary): events.append(event))
 	state.configure_rules(State.Rules.CORE_V1)
 	state.reset()
-	check(state.is_alive() and state.primary_tier == 3 and state.lives == 0 and state.lives_lost == 0 and not "shield_energy" in state, "Core starts at tier 3 without lives or battery")
+	check(state.is_alive() and state.primary_tier == 3 and not "lives" in state and not "lives_lost" in state and not "shield_energy" in state, "Core starts at tier 3 without lives or battery")
 	state.record_wave_clear(1)
 	check(not state.has_method("queue_protected_floor") and not state.has_method("queue_tier_credit"), "Protected floor and automatic tier credit implementation retired")
 	state.queue_core_contact(State.ContactSource.TETHER, 0, &"tether-1", &"Tether")
@@ -73,10 +73,9 @@ func state_cases() -> void:
 	state.advance(1.0)
 	state.settle_core_contacts()
 	check(state.primary_tier == 3 and state.allows_terminal_victory(true), "Confirmed victory freezes later contacts")
-	state.configure_rules(State.Rules.LEGACY)
-	state.reset()
-	state.primary_tier = 3
-	check(state.try_take_hit() and state.lives == 2 and state.invulnerability_remaining == 1.5 and not "shield_energy" in state and not state.has_method("set_shield_energy"), "Legacy initial reserve and grace unchanged")
+	var ordinary := State.new()
+	ordinary.reset()
+	check(ordinary.uses_core_rules() and ordinary.primary_tier == 3 and not "lives" in ordinary and not ordinary.has_method("try_take_hit"), "Core is the only runtime rule, without a life counter")
 
 
 func impact(scene: Sortie) -> void:
@@ -159,7 +158,7 @@ func verify() -> void:
 		check(not scene.run.is_alive() and scene.run.primary_tier == 1 and scene._defeat_menu.visible, "Fatal real bolt beats actual pickup and stops the sortie")
 	scene.retry()
 	scene._ship.set_physics_process(false)
-	check(scene.run.is_alive() and scene.run.primary_tier == 3 and scene.run.lives == 0, "Real Retry resets only Core survivability")
+	check(scene.run.is_alive() and scene.run.primary_tier == 3 and not "lives" in scene.run, "Real Retry resets only Core survivability")
 	# Keep the Core rail comparison independent of the other actual detectors.
 	scene.encounter.waves[0].rails.clear()
 	scene.retry()
@@ -184,7 +183,7 @@ func verify() -> void:
 		check(boss.outcome == expected and scene.run.primary_tier == 1 and (boss.survivors.is_empty() if rank == 1 else not boss.survivors.is_empty()), "Actual Warden simultaneous core destruction respects fatal precedence and surviving salvage")
 	scene.fixture_results = false
 	scene.retry()
-	check(not scene.run.uses_core_rules() and scene.run.lives == 3, "Fixture flag alone cannot activate Core rules on a public-style sortie")
+	check(scene.run.uses_core_rules() and not "lives" in scene.run, "An ordinary sortie also uses Core rank health")
 	for player: AudioStreamPlayer in scene.find_children("*", "AudioStreamPlayer", true, false):
 		player.stop()
 	await create_timer(0.35).timeout

@@ -54,7 +54,7 @@ func verify_mechanism()->void:
 	pickup_range.advance_pickups(STEP,Field.CLASSIC,ship_position,ship_position)
 	check(run.primary_tier==15 and not pickup_range.has_adaptive_offer(),"Actual physical recovery to cap15")
 	run.reset(1);run.advance(STEP);run.queue_core_contact(Run.ContactSource.BOLT,3,&"fatal_probe",&"mechanical");run.settle_core_contacts()
-	check(not run.is_alive() and run.primary_tier==1 and run.lives==0,"Actual T1 fatal, no extra life/floor")
+	check(not run.is_alive() and run.primary_tier==1 and not "lives" in run,"Actual T1 fatal, no extra life/floor")
 	mechanism={"prospective_cap":15,"effective_control_cap":10,"normal_enemy":normal.enemy,"normal_loot":normal.loot,"expert_enemy":expert.enemy,"expert_loot":expert.loot,"upper_rank_pickup":15,"post_hit":14,"recovered":15,"shield_cap":3,"fatal_at_1":true,"weapon_fired_above10":false,"same_deficit":true}
 	print("X01 mechanism ",JSON.stringify(mechanism))
 

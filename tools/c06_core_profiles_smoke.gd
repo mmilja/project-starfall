@@ -21,7 +21,7 @@ func _verify() -> void:
 		var expected: Dictionary = store.profile.duplicate(true)
 		# Natural T3 -> real aimed kill -> physical drop collection -> T4.
 		restart()
-		_check(scene.run.uses_core_rules() and scene.run.primary_tier == 3 and scene.run.lives == 0
+		_check(scene.run.uses_core_rules() and scene.run.primary_tier == 3 and not "lives" in scene.run
 			and scene._cannon.deep_profile_enabled and scene.run.primary_tier_cap == 10 and scene.run.passive_shields == 0, "Core-only natural entry with no extra life/shield: " + module)
 		var frames := shoot_lead()
 		_check(frames >= 0 and scene._range.has_adaptive_offer(), "Natural firing earns a real adaptive item: " + module)
@@ -44,7 +44,7 @@ func _verify() -> void:
 		_check(scene.run.is_alive(), "Clustered hit stays within contact grace")
 		step(34)
 		hit()
-		_check(not scene.run.is_alive() and scene._defeat_menu.visible and scene.run.lives == 0, "Later T1 hit ends the attempt without a spare life")
+		_check(not scene.run.is_alive() and scene._defeat_menu.visible and not "lives" in scene.run, "Later T1 hit ends the attempt without a spare life")
 
 		for tier in [1, 6, 8, 10]:
 			restart()
@@ -71,7 +71,7 @@ func _verify() -> void:
 					_check(scene.run.is_alive() and scene.run.passive_shields == strikes and scene.run.primary_tier == tier, "Each real contact consumes one charge without losing a tier")
 					step(34)
 				hit()
-				_check(scene.run.is_alive() and scene.run.primary_tier == 9 and scene.run.lives == 0, "After shields, next accepted hit spends rank, not a life")
+				_check(scene.run.is_alive() and scene.run.primary_tier == 9 and not "lives" in scene.run, "After shields, next accepted hit spends rank, not a life")
 
 		restart()
 		scene.run.primary_tier = 10

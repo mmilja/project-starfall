@@ -27,7 +27,7 @@ func _verify() -> void:
 	change_scene_to_node(scene)
 	await scene_changed
 	_combat = scene
-	_check(scene._adaptive_pickup != null and not scene.run.lives and scene.run.primary_tier_cap == 10, "C04 guarded actual Orbital pilot")
+	_check(scene._adaptive_pickup != null and not "lives" in scene.run and scene.run.primary_tier_cap == 10, "C04 guarded actual Orbital pilot")
 	if scene._adaptive_pickup == null:
 		quit(1)
 		return

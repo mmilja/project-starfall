@@ -205,7 +205,7 @@ func go() -> void:
 	for child in base.find_children("*", "AudioStreamPlayer", true, false):
 		child.stream = null
 	root.add_child(base)
-	expect(base._waves.budget == null and not base.run.uses_core_rules(), "Unaffected ordinary Legacy entry")
+	expect(base._waves.budget == null and base.run.uses_core_rules(), "Ordinary Core entry cannot opt into a guarded budget")
 	base.queue_free()
 	await process_frame
 	if failures == 0:

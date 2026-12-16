@@ -37,7 +37,7 @@ func verify() -> void:
 	bounded_contacts()
 	scene.fixture_results = false
 	scene.retry()
-	check(scene._ledger == null and not scene.run.uses_core_rules(), "Disable internal guard and obtain only Legacy behavior")
+	check(scene._ledger == null and scene.run.uses_core_rules(), "Disable internal qualification guard and retain stock Core")
 	check(store.profile == banked, "Nothing saves or grants ownership in the fixture")
 	print("E02 real launch/contacts: ", traces, ", failures=", failures)
 	current_scene.queue_free()
