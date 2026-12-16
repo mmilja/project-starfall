@@ -22,3 +22,5 @@ Phase N Derelict Belt route, debris artwork, geometric enemy/Breaker Rig art, ja
 Phase O authored Loadout Trials, temporary build snapshots, trial emblems and internal comparison by the Project Starfall contributors. No new external asset family introduced. Prior asset-family redistribution permission remains a separate release requirement.
 
 RC2 presentation: the six campaign scenery plates are contrast-graded, game-facing WebP derivatives of existing original Starfall concept artwork. See game/rc/art/sectors/README.md for the source paths.
+
+RC2 Normal flagships: six newly generated original hull sprites and four reusable hardpoint sprites, derived from dedicated Starfall atlases without supplied external images, logos or models. See game/rc/art/flagships/README.md.

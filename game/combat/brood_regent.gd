@@ -69,11 +69,10 @@ func _draw() -> void:
 	var core := target_center(Part.CORE)
 	var outer := target_center(Part.ASSEMBLY)
 	var organ := target_center(Part.ORGAN)
-	draw_circle(core, target_radius(Part.CORE), CYAN if exposed(Part.CORE) else Color("34404b"))
+	draw_texture_rect(preload("res://rc/art/flagships/part_reactor.webp"),Rect2(core-Vector2.ONE*(target_radius(Part.CORE)),Vector2.ONE*2.0*(target_radius(Part.CORE))),false,Color.WHITE if exposed(Part.CORE) else Color("63717d"))
 	draw_arc(core, 27, 0, TAU, 36, CYAN, 2, true)
-	draw_rect(Rect2(outer - Vector2(16, 16), Vector2(32, 32)), AMBER if exposed(Part.ASSEMBLY) else Color.DIM_GRAY)
-	draw_colored_polygon(PackedVector2Array([organ + Vector2.UP * 18, organ + Vector2.RIGHT * 18,
-			organ + Vector2.DOWN * 18, organ + Vector2.LEFT * 18]), PINK if exposed(Part.ORGAN) else Color.DIM_GRAY)
+	draw_texture_rect(preload("res://rc/art/flagships/part_vent.webp"),Rect2(outer-Vector2.ONE*(target_radius(Part.ASSEMBLY)),Vector2.ONE*2.0*(target_radius(Part.ASSEMBLY))),false,Color.WHITE if exposed(Part.ASSEMBLY) else Color("646465"))
+	draw_texture_rect(preload("res://rc/art/flagships/part_organ.webp"),Rect2(organ-Vector2.ONE*(target_radius(Part.ORGAN)),Vector2.ONE*2.0*(target_radius(Part.ORGAN))),false,Color.WHITE if exposed(Part.ORGAN) else Color("646465"))
 	var label := "CORE OPEN" if beat == Beat.OPEN else "CORE SEALED"
 	draw_string(ThemeDB.fallback_font, core + Vector2(-65, -55), label, HORIZONTAL_ALIGNMENT_CENTER, 130, 17, CYAN)
 	draw_string(ThemeDB.fallback_font, outer + Vector2(-70, -31), "1   ASSEMBLY", HORIZONTAL_ALIGNMENT_CENTER, 140, 16, AMBER)
@@ -85,15 +84,7 @@ func _draw() -> void:
 
 func _draw_rc2_carapace()->void:
 	var core:=target_center(Part.CORE)
-	var shell:=PackedVector2Array([core+Vector2(-150,-3),core+Vector2(-108,-56),core+Vector2(-52,-68),core+Vector2(0,-90),core+Vector2(52,-68),core+Vector2(108,-56),core+Vector2(150,-3),core+Vector2(112,62),core+Vector2(43,54),core+Vector2(0,77),core+Vector2(-43,54),core+Vector2(-112,62)])
-	draw_colored_polygon(shell,Color("3b304d"))
-	var edge:=shell.duplicate();edge.append(shell[0]);draw_polyline(edge,Color("c391c0"),4,true)
-	for side in [-1,1]:
-		for i in 3:
-			var x:=float(side)*(43+i*32)
-			var panel:=PackedVector2Array([core+Vector2(x*.55,-65+i*10),core+Vector2(x*1.1,-48+i*12),core+Vector2(x*1.24,23+i*7),core+Vector2(x*.65,43)])
-			draw_colored_polygon(panel,Color("654c78") if i%2==0 else Color("534264"))
-			draw_line(panel[0],panel[1],Color("bc83b8"),2,true)
+	draw_texture_rect(preload("res://rc/art/flagships/brood_regent.webp"),Rect2(core+Vector2(-150,-90),Vector2(300,167)),false)
 	var assembly:=target_center(Part.ASSEMBLY);var organ:=target_center(Part.ORGAN)
 	for pair in [[assembly,AMBER],[organ,PINK]]:
 		var at:Vector2=pair[0];var color:Color=pair[1]

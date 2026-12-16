@@ -171,8 +171,7 @@ func _draw() -> void:
 				if exposed(part):
 					draw_arc(center, radius, 0, TAU, 32, color, 2, true)
 			Part.MISSILE:
-				draw_colored_polygon(PackedVector2Array([center + Vector2.UP * radius,
-						center + Vector2(18, 12), center + Vector2(-18, 12)]), color)
+				draw_texture_rect(preload("res://rc/art/flagships/part_barrels.webp"),Rect2(center-Vector2.ONE*radius,Vector2.ONE*2.0*radius),false,color)
 			_:
 				draw_circle(center, radius, color, part == Part.CORE, -1.0 if part == Part.CORE else 3.0)
 		draw_string(ThemeDB.fallback_font, center + Vector2(-54, -radius - 6),
@@ -186,19 +185,7 @@ func _draw() -> void:
 
 
 func _draw_rc2_flagship()->void:
-	var o:=Vector2(rc2_offset,0)
-	var hull:=PackedVector2Array([Vector2(360,192),Vector2(409,219),Vector2(432,256),Vector2(490,279),Vector2(476,348),Vector2(411,368),Vector2(360,405),Vector2(309,368),Vector2(244,348),Vector2(230,279),Vector2(288,256),Vector2(311,219)])
-	for i in hull.size():hull[i]+=o
-	draw_colored_polygon(hull,Color("26384b"))
-	var border:=hull.duplicate();border.append(hull[0]);draw_polyline(border,Color("a7cdd3"),3,true)
-	for side in [-1,1]:
-		var wing:=PackedVector2Array([Vector2(360+side*35,237),Vector2(360+side*110,291),Vector2(360+side*94,338),Vector2(360+side*42,350)])
-		for i in wing.size():wing[i]+=o
-		draw_colored_polygon(wing,Color("536a80"))
-		draw_line(o+Vector2(360+side*59,270),o+Vector2(360+side*99,299),Color("8da5b3"),3,true)
-		draw_line(o+Vector2(360+side*18,215),o+Vector2(360+side*24,323),Color("7ed2dc"),4,true)
-	var nose:=PackedVector2Array([o+Vector2(360,220),o+Vector2(390,258),o+Vector2(360,337),o+Vector2(330,258)])
-	draw_colored_polygon(nose,Color("354d64"))
+	draw_texture_rect(preload("res://rc/art/flagships/iron_warden.webp"),Rect2(Vector2(230.0+rc2_offset,192.0),Vector2(260.0,213.0)),false)
 	draw_arc(target_center(Part.CORE),target_radius(Part.CORE)+8,0,TAU,32,WARN if exposed(Part.CORE) else Color("60798c"),3,true)
 
 

@@ -101,25 +101,15 @@ func _draw_rc2_frigate()->void:
 	var core:=target_center(Part.CORE)
 	# Covered remains non-targetable and visually subdued. Marked is
 	# a readable physical reveal at the actual selected beacon, not a decoy.
-	var visible:=phase!=Phase.COVERED
-	var hull:=PackedVector2Array([core+Vector2(-104,-18),core+Vector2(-65,-42),core+Vector2(-26,-55),core+Vector2(0,-29),core+Vector2(26,-55),core+Vector2(65,-42),core+Vector2(104,-18),core+Vector2(62,-5),core+Vector2(36,26),core+Vector2(0,39),core+Vector2(-36,26),core+Vector2(-62,-5)])
-	var border:=hull.duplicate();border.append(hull[0])
-	if not visible:
-		draw_polyline(border,Color("75558b60"),2,true)
+	if phase==Phase.COVERED:
+		draw_texture_rect(preload("res://rc/art/flagships/veil_frigate.webp"),Rect2(core+Vector2(-104,-55),Vector2(208,94)),false,Color(0.7,0.65,0.87,0.26))
 		return
-	draw_colored_polygon(hull,Color("392f53"))
-	draw_polyline(border,MARK if phase==Phase.MARKED else Color("b18cdd"),3,true)
-	for side in [-1,1]:
-		var wing:=PackedVector2Array([core+Vector2(side*90,-18),core+Vector2(side*60,-35),core+Vector2(side*21,-20),core+Vector2(side*33,15)])
-		draw_colored_polygon(wing,Color("785287"))
-		draw_line(core+Vector2(side*78,-17),core+Vector2(side*38,-5),Color("d2a7f0"),3,true)
-		draw_line(core+Vector2(side*20,24),core+Vector2(side*11,45),Color("91d8eb"),4,true)
+	draw_texture_rect(preload("res://rc/art/flagships/veil_frigate.webp"),Rect2(core+Vector2(-104,-55),Vector2(208,94)),false)
 	var target_color:=CORE if phase==Phase.OPEN else Color("7184a1")
-	draw_circle(core,target_radius(Part.CORE),Color("202438"))
+	draw_texture_rect(preload("res://rc/art/flagships/part_reactor.webp"),Rect2(core-Vector2.ONE*(target_radius(Part.CORE)),Vector2.ONE*2.0*(target_radius(Part.CORE))),false,Color.WHITE if exposed(Part.CORE) else Color("63717d"))
 	draw_arc(core,target_radius(Part.CORE),0,TAU,32,target_color,4,true)
 	var emitter:=target_center(Part.EMITTER);var r:=target_radius(Part.EMITTER)
-	var shapes:=PackedVector2Array([emitter+Vector2(-r,0),emitter+Vector2(-r*.4,-r),emitter+Vector2(r*.5,-r),emitter+Vector2(r,0),emitter+Vector2(r*.5,r),emitter+Vector2(-r*.4,r)])
-	draw_colored_polygon(shapes,EMITTER if hp[Part.EMITTER]>0 else Color.DIM_GRAY)
+	draw_texture_rect(preload("res://rc/art/flagships/part_barrels.webp"),Rect2(emitter-Vector2.ONE*(r),Vector2.ONE*2.0*(r)),false,Color.WHITE if hp[Part.EMITTER]>0 else Color("646465"))
 	draw_line(emitter,core+Vector2(24,-14),Color("d6a2d9"),3,true)
 	if phase==Phase.OPEN:
 		draw_string(ThemeDB.fallback_font,core+Vector2(-46,65),"CORE OPEN",HORIZONTAL_ALIGNMENT_CENTER,92,15,CORE)
