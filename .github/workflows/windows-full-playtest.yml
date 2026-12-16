@@ -1539,6 +1539,7 @@ jobs:
           if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^T08 Threadbeam absolute ranks=15 max_200_tick_damage=195 max_grace_ticks=6 failures=0$')) { throw "T08 verification failed" }
 
   windows-rc2-integration:
+    if: ${{ github.event_name == 'workflow_dispatch' || contains(github.event.pull_request.labels.*.name, 'full-checkpoint') }}
     runs-on: windows-2022
     timeout-minutes: 45
     env:

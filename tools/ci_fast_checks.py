@@ -114,6 +114,22 @@ def plan(paths: list[str], steps, exists=lambda p: Path(p).exists()):
     return selected, True, full_required
 
 
+def check_full_conditions(text: str):
+    """Every native checkpoint job (including digits in its name) is gated."""
+    starts = list(re.finditer(r"(?m)^  (windows-[A-Za-z0-9_-]+):\n", text))
+    if len(starts) != 15:
+        raise ValueError(f"Expected 15 full checkpoint jobs, got {len(starts)}")
+    expected = "github.event_name == 'workflow_dispatch' || contains(github.event.pull_request.labels.*.name, 'full-checkpoint')"
+    for i, match in enumerate(starts):
+        end = starts[i+1].start() if i+1 < len(starts) else len(text)
+        block = text[match.end():end]
+        condition = re.search(r"(?m)^    if: (.+)$", block)
+        if not condition or expected not in condition.group(1):
+            raise ValueError("Full job not checkpoint-gated: " + match.group(1))
+        if match.group(1) == "windows-full-playtest" and "always()" not in condition.group(1):
+            raise ValueError("Full aggregate must fail closed even after a predecessor fails")
+
+
 def self_test(steps):
     assert not plan(["docs/design/note.md"], steps)[1]
     result, engine, full = plan(["game/combat/strategy/test.gd"], steps)
@@ -145,6 +161,7 @@ def main():
     args = parser.parse_args()
     steps = read_blocks(FULL.read_text(encoding="utf-8"))
     if args.self_test:
+        check_full_conditions(FULL.read_text(encoding="utf-8"))
         self_test(steps)
         return
     if not args.base or not args.head or not all(re.fullmatch(r"[a-f0-9]{40}", x) for x in (args.base,args.head)):
