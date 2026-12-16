@@ -5,6 +5,7 @@ extends RefCounted
 const Session := preload("res://profile/normal_campaign_session.gd")
 const KEY := "core_mode_records"
 const VERSION := 1
+const RankCarry := preload("res://profile/campaign_rank_carry.gd")
 
 
 static func fresh() -> Dictionary:
@@ -71,10 +72,13 @@ static func _hex_id(value: Variant) -> bool:
 
 
 static func _valid_row(row: Variant, route: String, kind: String, core: Dictionary, seen: Dictionary, revisions: Dictionary) -> bool:
-	if row is not Dictionary or row.size() != 12 or row.get("version") is not int or row.version != VERSION or row.get("mode") != "normal" or row.get("origin_kind") != kind or row.get("rule") != "CoreV1" or row.get("field") != "Classic" or row.get("qualification") not in [Session.RECORD_CLASS, Session.LIVE_RECORD_CLASS,Session.HARDENED_RECORD_CLASS,Session.RC2_RECORD_CLASS]:
+	if row is not Dictionary or row.size() != (13 if row.has("rank_carry") else 12) or row.get("version") is not int or row.version != VERSION or row.get("mode") != "normal" or row.get("origin_kind") != kind or row.get("rule") != "CoreV1" or row.get("field") != "Classic" or row.get("qualification") not in [Session.RECORD_CLASS, Session.LIVE_RECORD_CLASS,Session.HARDENED_RECORD_CLASS,Session.RC2_RECORD_CLASS]:
 		return false
 	if route not in Session.CHAIN or row.get("route") != route or not _hex_id(row.get("origin_id")) or not _hex_id(row.get("receipt")):
 		return false
+	if row.has("rank_carry"):
+		if kind!="campaign" or row.qualification!=Session.RC2_RECORD_CLASS or not RankCarry.valid(row.rank_carry,RankCarry.NORMAL_BASE[Session.CHAIN.find(route)],20):return false
+		if (Session.CHAIN.find(route)==0)!=row.rank_carry.prior.is_empty():return false
 	var entry: Variant = row.get("entry_profile")
 	if row.qualification in [Session.LIVE_RECORD_CLASS,Session.HARDENED_RECORD_CLASS,Session.RC2_RECORD_CLASS]:
 		if route not in Session.CHAIN or entry != route + (":normal_live_candidate_v3" if row.qualification==Session.RC2_RECORD_CLASS else (":normal_live_candidate_v2" if row.qualification==Session.HARDENED_RECORD_CLASS else ":normal_live_candidate_v1")): return false
@@ -113,6 +117,10 @@ static func _valid_chain(chain: Variant, core: Dictionary, seen: Dictionary, rev
 			qualification = row.qualification
 		if row.origin_id != origin or row.qualification != qualification or row.revision <= previous_revision:
 			return false
+		if row.has("rank_carry"):
+			var prior:Dictionary=chain[i-1] if i>0 else {}
+			if not RankCarry.linked(row.rank_carry,RankCarry.NORMAL_BASE[i],20,prior.get("rank_carry",{}),prior.get("receipt","")):return false
+		elif i>0 and chain[i-1].has("rank_carry"):return false
 		previous_revision = row.revision
 	return true
 
