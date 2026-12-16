@@ -16,6 +16,7 @@ const ArmadaLibrary := preload("res://combat/pressure/armada_trial_library.gd")
 const HorizonLibrary := preload("res://combat/pressure/horizon_trial_library.gd")
 const HiveLibrary := preload("res://combat/pressure/hive_trial_library.gd")
 const CrimsonLibrary := preload("res://combat/pressure/crimson_trial_library.gd")
+const RankCarry := preload("res://profile/campaign_rank_carry.gd")
 const VERSION := 1
 const RECORD_CLASS := "guarded_terminal_probe_v1"
 const LIVE_RECORD_CLASS := "guarded_normal_live_candidate_v1"
@@ -35,6 +36,7 @@ var _entry := {}
 var _attempt := {}
 var _banked_receipt := ""
 var _terminal_snapshot := {}
+var _rank_evidence := {}
 var _active := false
 var _fit_only := false
 var _live_qualification := false
@@ -215,6 +217,14 @@ func bind_sortie(store: Node, route: String, scene: Node, fit: Dictionary = {}) 
 			recovery.base_chance = OrbitalRecovery.Drop.BASE
 	if _lab_rank > 0: recovery.entry_tier = _lab_rank
 	if (_rc2_candidate and bool(store.get_meta("starfall_rc2_paced_expert",false))) or (_lab_rank>0 and scene._extended_lab_cap==20):recovery.supported_cap=20
+	if _rank_carry_enabled():
+		var index:=CHAIN.find(route)
+		if index<0 or recovery.entry_tier!=RankCarry.NORMAL_BASE[index]:return false
+		if index>0:
+			if _accepted_chain.size()<index:return false
+			var prior:Dictionary=_accepted_chain[index-1]
+			if prior.origin_id!=_origin.id or prior.route!=CHAIN[index-1] or not RankCarry.valid(prior.get("rank_carry"),RankCarry.NORMAL_BASE[index-1],20):return false
+			recovery.entry_tier=maxi(recovery.entry_tier,prior.rank_carry.end)
 	recovery.make_read_only()
 	_entry = {"route": route, "gear": gear, "owned": owned, "style": style, "choices": choices, "recovery": recovery}
 	if selected_mode:
@@ -222,6 +232,10 @@ func bind_sortie(store: Node, route: String, scene: Node, fit: Dictionary = {}) 
 	_entry.make_read_only()
 	_issued_scene = scene.get_instance_id()
 	return true
+
+
+func _rank_carry_enabled()->bool:
+	return _rc2_candidate and _origin.get("kind")=="campaign" and bool(_store.get_meta("starfall_rc2_paced_expert",false)) and bool(_store.get_meta("starfall_rc3_rank_carry",false))
 
 
 func begin_attempt(store: Node, route: String, scene: Node) -> Dictionary:
@@ -237,6 +251,7 @@ func begin_attempt(store: Node, route: String, scene: Node) -> Dictionary:
 	_attempt.make_read_only()
 	_banked_receipt = ""
 	_terminal_snapshot = {}
+	_rank_evidence = {}
 	return _attempt
 
 
@@ -280,7 +295,16 @@ func capture_terminal(scene: Node, terminal: Terminal, context: Dictionary, goal
 			var manifest: Dictionary = scene.armada_qualification_manifest()
 			if budget.resolved_q != ArmadaLibrary.TOTAL or manifest.get("seed") != "%016x" % _attempt.seed.enemy or not ArmadaLibrary.verify(manifest): return {}
 	if _terminal_snapshot.is_empty():
-		_terminal_snapshot = CoreOutcome.capture(terminal, context, goal, score)
+		var captured:=CoreOutcome.capture(terminal, context, goal, score)
+		if captured.is_empty():return {}
+		if _rank_carry_enabled():
+			var index:=CHAIN.find(_route)
+			var prior:Dictionary=_accepted_chain[index-1] if index>0 and _accepted_chain.size()>=index else {}
+			if terminal.run!=scene.run or scene.run.primary_tier_cap!=20:return {}
+			var proof:=RankCarry.capture(_entry.recovery.entry_tier,terminal.run.primary_tier,20,prior.get("receipt",""),RankCarry.NORMAL_BASE[index])
+			if proof.is_empty() or not RankCarry.linked(proof,RankCarry.NORMAL_BASE[index],20,prior.get("rank_carry",{}),prior.get("receipt","")):return {}
+			_rank_evidence=proof
+		_terminal_snapshot=captured
 	return _terminal_snapshot
 
 
@@ -308,6 +332,7 @@ func record_evidence(store: Node, snapshot: Dictionary) -> Dictionary:
 		"rule": _origin.rule, "field": _origin.field, "qualification": (RC2_RECORD_CLASS if _rc2_candidate else (HARDENED_RECORD_CLASS if _hardening_pacing else LIVE_RECORD_CLASS)) if _live_qualification else RECORD_CLASS,
 		"origin_id": _origin.id, "route": _route, "receipt": snapshot.receipt,
 		"revision": snapshot.revision, "score": snapshot.score, "entry_profile": _entry.recovery.id}
+	if not _rank_evidence.is_empty():row.rank_carry=_rank_evidence
 	row.make_read_only()
 	return row
 
@@ -403,6 +428,7 @@ func _clear_launch() -> void:
 	_attempt = {}
 	_banked_receipt = ""
 	_terminal_snapshot = {}
+	_rank_evidence = {}
 
 
 func abandon() -> void:

@@ -382,7 +382,10 @@ func detach_private_rc2()->void:
 	_encounter=_rc2_base.encounter
 	_catalog=EncounterCatalog.new(_encounter,_field)
 	validation_errors=_catalog.errors
-	budget=null
+	# Restore the previously verified base receipt contract, not its old
+	# consumed state. Colony's retry replaces this fresh ledger with the
+	# newly compiled seed; a null ledger silently disables that branch.
+	budget=BudgetRun.new(_rc2_base.receipts,_rc2_base.total_q)
 	_rc2_base={}
 
 ## C25r admits only the independently validated source-fixed Orbital
