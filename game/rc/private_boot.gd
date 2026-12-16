@@ -451,7 +451,16 @@ func _verify(title: Node) -> void:
 				return
 			test_scene.set_physics_process(false);test_scene._ship.set_physics_process(false)
 			for i in 12: test_scene._physics_process(1.0/60.0)
-			if mode_index == 0: await _capture_core_default("sector-%s"%Session.CHAIN[route_index])
+			if mode_index == 0 and Scope.default_requested() and not OS.get_environment("STARFALL_CORE_CAPTURES").is_empty() and DisplayServer.get_name()!="headless":
+				# Capture real visible strategic actors, not an empty launch frame.
+				# The isolated Lab is already paused and never receives player fire.
+				for tick in 480:
+					if test_scene._waves.live_enemies.any(func(enemy):return enemy.visibility>=1.0):break
+					test_scene._physics_process(1.0/60.0)
+				if not test_scene._waves.live_enemies.any(func(enemy):return enemy.visibility>=1.0):
+					_fail("No visible actual strategy actor for capture: "+Session.CHAIN[route_index]);return
+				await _capture_core_default("sector-%s"%Session.CHAIN[route_index])
+				print("S20 actual visible sector capture ",Session.CHAIN[route_index])
 			var receipt: String = test_scene.qualification_attempt().receipt
 			test_scene.retry()
 			test_scene.set_physics_process(false);test_scene._ship.set_physics_process(false)

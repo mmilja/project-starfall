@@ -92,7 +92,8 @@ static func command_lights(canvas:CanvasItem,at:Vector2,radius:float,visual:Dict
 		canvas.draw_circle(origin,3.0,ink)
 
 
-# Hull-local re-entry mark, paired with the physical finite ingress.
+# Persistent hull-local reinforcement mark, paired with the physical
+# finite ingress and distinct paid reinforced hull. No screen geometry.
 static func reinforcement_lights(canvas:CanvasItem,at:Vector2,radius:float,visual:Dictionary)->void:
 	var ink:=Color.WHITE if visual.get("High contrast",false) else Color("96d9ff")
 	for side in [-1,1]:
