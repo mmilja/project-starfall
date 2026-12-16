@@ -25,6 +25,7 @@ var _remaining := 0
 var _tick := -1
 var _done := false
 var _committed := false
+var _skipped := false
 var _records: Array[Dictionary] = []
 
 static func bind(authoring: Plan, actor: Director.LiveEnemy, route: StringName, wave: StringName, members: Array, seed: Dictionary):
@@ -82,13 +83,14 @@ func tick(local_tick: int, live_actor: Director.LiveEnemy) -> bool:
 		_phase = 0
 		_enter()
 	elif _remaining == 0:
-		if phase() == &"commit" and not _committed:
+		if phase() == &"commit" and not _committed and not _skipped:
 			interrupt(&"unconfirmed_commit")
 			return false
 		_phase += 1
 		if _phase == Plan.PHASES.size():
 			_action_index += 1
 			_committed = false
+			_skipped = false
 			if _action_index == _branch.actions.size():
 				_done = true
 				_actor = null
@@ -132,6 +134,66 @@ func confirm(action_id: StringName, source: Source) -> bool:
 # S02 provides an actual existing protection witness rather than a
 # synthetic projectile for a non-attacking class. Further class adapters
 # register their own accepted effect witness in S05.
+func permits_existing_support(id:StringName,effect:StringName)->bool:
+	return not _done and _phase>=0 and phase()==&"commit" and not _committed and not _skipped and current_action().id==id and current_action().effect==effect and _actor!=null and _actor.health>0 and _actor.visibility>=1.0 and not _actor.withdrawing()
+
+func skip_existing_support(id:StringName,effect:StringName,reason:StringName)->bool:
+	if not permits_existing_support(id,effect) or reason not in [&"recipient_absent",&"effect_canceled"]:return false
+	_skipped=true
+	canceled.emit(_event(reason))
+	return true
+
+# Called only by the explicit adapter after the actual authoritative
+# existing support source has committed. This records facts, never emits
+# additional effects, spawns rewards or modifies collision.
+static func _valid_fact(value:Variant)->bool:
+	if value is Dictionary:
+		for key in value:
+			if not Plan.valid_id(key) or not _valid_fact(value[key]):return false
+		return true
+	if value is Array:
+		return value.all(func(item):return _valid_fact(item))
+	if value is Vector2:return value.is_finite()
+	if value is float:return is_finite(value)
+	return value is int or value is bool or value is String or value is StringName
+
+static func _freeze_fact(value:Variant)->Variant:
+	if value is Dictionary:
+		var out:Dictionary={}
+		for key in value:out[key]=_freeze_fact(value[key])
+		out.make_read_only()
+		return out
+	if value is Array:
+		var out:Array=[]
+		for item in value:out.append(_freeze_fact(item))
+		out.make_read_only()
+		return out
+	return value
+
+func confirm_existing_support(id:StringName,effect:StringName,owner:Director.LiveEnemy,at:float,recipients:Array,fact:Dictionary)->bool:
+	if not permits_existing_support(id,effect) or owner!=_actor or effect not in [&"protect",&"repair",&"mine",&"rail",&"curve",&"guard",&"call",&"tether",&"carry",&"signal",&"formation"]:return false
+	if not is_finite(at) or absf(at-(_actor.started_at+_tick/60.0))>1.0/60.0+0.00001:return false
+	var seen:Array[StringName]=[]
+	for member in recipients:
+		if not Plan.valid_id(member) or StringName(member) not in current_action().recipients or StringName(member) in seen:return false
+		seen.append(StringName(member))
+	if effect in Plan.LOCAL_MEMBERS and seen.is_empty():return false
+	if fact.is_empty() or not _valid_fact(fact):return false
+	seen.make_read_only()
+	var snapshot:Dictionary=_freeze_fact(fact)
+	var record:=_event().duplicate()
+	record["source_kind"]=&"existing_support_fact"
+	record["recipients"]=seen
+	record["launch_anchor"]=owner.position
+	record["committed_at"]=at
+	record["tail_until_tick"]=_tick+int(current_action().tail_ticks)
+	record["fact"]=snapshot
+	record.make_read_only()
+	_records.append(record)
+	_committed=true
+	committed.emit(record)
+	return true
+
 func permits_muzzle(effect: StringName) -> bool:
 	return not _done and _phase >= 0 and phase() == &"commit" and not _committed and current_action().effect == effect and _actor.health > 0 and _actor.visibility >= 1.0 and not _actor.withdrawing()
 

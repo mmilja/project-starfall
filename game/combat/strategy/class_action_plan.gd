@@ -27,8 +27,8 @@ const EFFECTS := {
 	Enemy.Behavior.GRAPPLER: [&"tether"],
 	Enemy.Behavior.SALVAGE_BARGE: [&"carry"],
 }
-const LOCAL_MEMBERS := [&"formation", &"signal", &"protect", &"repair", &"call"]
-const OPTIONAL_MEMBERS := [&"guard"]
+const LOCAL_MEMBERS := [&"formation", &"signal", &"protect", &"repair", &"call", &"tether", &"carry"]
+const OPTIONAL_MEMBERS := [&"guard", &"curve"]
 
 @export var id: StringName
 @export var behavior: Enemy.Behavior = Enemy.Behavior.TARGET

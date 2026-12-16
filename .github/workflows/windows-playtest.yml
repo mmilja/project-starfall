@@ -82,6 +82,7 @@ on:
       - 'tools/s02_class_plan_smoke.gd'
       - 'tools/s03_existing_role_smoke.gd'
       - 'tools/s04_evasive_route_smoke.gd'
+      - 'tools/s05_support_role_smoke.gd'
       - 'tools/s01_summarize_strategy_baseline.py'
       - 'docs/prototype/RC3-S01-Baseline.md'
       - 'tools/t10_physical_rare_rank_smoke.gd'
@@ -239,6 +240,16 @@ jobs:
           $code = $LASTEXITCODE
           $log | Write-Output
           if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^S04 actual variants=6 contacts=6 tell_beats=18 rare_hits=2 failures=0$')) { throw "S04 finite route source checks failed" }
+
+      - name: Verify S05 actual existing support source lifecycle and reserve parity
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 's05-support-role'
+          $pilot = (Resolve-Path tools/s05_support_role_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^S05 actual support cases=36 alive_commits=19 before=12 after=12 missing=2 failures=0$')) { throw "S05 support source lifecycle failed" }
 
       - name: Verify R48b source-derived physical world fixtures
         shell: pwsh
