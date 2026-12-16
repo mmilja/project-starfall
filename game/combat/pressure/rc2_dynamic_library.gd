@@ -274,6 +274,12 @@ static func legality(wave:WaveDefinition,catalog:Catalog,strategy:Dictionary={})
 				var fire:=spawn.attack_at_seconds if ambush==null else ambush.first_attack
 				var first_override:float=strategy.get("rook_first",{}).get(spawn.id,-1.0)
 				var original_next:=fire+Threat.ROOK_INTERVAL
+				var cadence:=preload("res://combat/strategy/rook_cadence.gd")
+				var clocks:Array[float]=[]
+				if spawn.rook_cadence_multiplier>1:
+					if first_override>=0.0 or ambush!=null:return _bad("Conflicting finite Rook cadence")
+					clocks=cadence.clocks(spawn.attack_at_seconds,route.travel_seconds,spawn.rook_cadence_multiplier)
+					if clocks.is_empty():return _bad("Missing finite cadence clocks")
 				if first_override>=0.0:
 					if ambush!=null or first_override>=original_next-Threat.ROOK_WARNING:return _bad("Invalid uncommitted first Rook clock")
 					fire=first_override
@@ -291,7 +297,8 @@ static func legality(wave:WaveDefinition,catalog:Catalog,strategy:Dictionary={})
 					hazards.append({"id":StringName("%s:%d"%[spawn.id,count]),"kind":&"projectile","span":Vector2i(f,e),"band":Vector2(low-14,high+14),"cue":cue,"independent":true,"closure":false})
 					meaningful.append(Vector2i(cue,e));duration=maxi(duration,e)
 					count+=1
-					if count==1 and first_override>=0.0:fire=original_next
+					if spawn.rook_cadence_multiplier>1:fire=clocks[count] if count<clocks.size() else INF
+					elif count==1 and first_override>=0.0:fire=original_next
 					else:fire+=Threat.ROOK_INTERVAL
 				if count==0:return _bad("Rook never presents a real threat")
 			Enemy.Behavior.NEEDLE:
@@ -443,6 +450,18 @@ static func source_price_facts(wave:WaveDefinition,catalog:Catalog)->Dictionary:
 		var route:FlightRoute=catalog.routes[actor.route_id]
 		for row in facts.rows:
 			if row.id==actor.id:row.q+=ceili(float(Reference.QUARTERS[Enemy.Behavior.RELAY])*shield_time/route.travel_seconds)
+	# Extra actual volleys charge the existing source row proportionally
+	# to the stock authored volley count. No duplicate child actor/channel.
+	for actor in wave.spawns:
+		if actor.rook_cadence_multiplier<=1:continue
+		var cadence:=preload("res://combat/strategy/rook_cadence.gd")
+		var route:FlightRoute=catalog.routes[actor.route_id]
+		var normal_count:=cadence.clocks(actor.attack_at_seconds,route.travel_seconds,1).size()
+		var actual_count:=cadence.clocks(actor.attack_at_seconds,route.travel_seconds,actor.rook_cadence_multiplier).size()
+		if normal_count<=0:continue
+		var premium:=ceili(float(Reference.QUARTERS[Enemy.Behavior.ROOK])*float(actual_count-normal_count)/normal_count)
+		for row in facts.rows:
+			if row.id==actor.id:row.q+=premium
 	# One channel per owner, not per ray. Charge additional ray-time
 	# relative to the stock Rook pair at its existing speed. Never discount
 	# a distinct angled signature or its actual protected occupancy.

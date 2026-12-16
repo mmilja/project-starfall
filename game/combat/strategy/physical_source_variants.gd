@@ -227,3 +227,31 @@ static func expert_defense(source:CombatEncounter,wave_id:StringName,owner_id:St
 	# to the bounded tactical candidate. No HP, damage or path buff.
 	actor.core_open_seconds=minf(base.core_open_seconds,1.2)
 	return _finish(source,enc,w,available,{"kind":&"expert_defense","owner":owner_id,"cycles":cycles,"opening":actor.core_open_seconds},{"volatile_roles":[owner_id]})
+
+
+# Mode-local finite comparison. Normal/Expert may request only stock
+# control. Extra clocks belong to the independently seeded Bullet modes.
+static func rook_cadence(source:CombatEncounter,wave_id:StringName,owner_id:StringName,seed:Dictionary,multiplier:int,available:int)->Dictionary:
+	var seeds:=preload("res://combat/core_attempt_seed.gd")
+	var cadence:=preload("res://combat/strategy/rook_cadence.gd")
+	if source==null or multiplier not in [1,2,3] or seeds.reproduce(seed).is_empty() or (multiplier>1 and seed.director not in [seeds.BULLET_CAMPAIGN,seeds.EXPERT_BULLET_CAMPAIGN]):return _bad("Unadmitted finite mode cadence")
+	var original:=Catalog.new(source)
+	if not original.errors.is_empty():return _bad("Invalid source")
+	var packet:=_packet(source,wave_id)
+	if packet.is_empty():return _bad("Unknown packet")
+	var w:WaveDefinition=packet.wave
+	var enc:CombatEncounter=packet.encounter
+	var base:=_actor(w,owner_id)
+	if base==null or original.enemies[base.enemy_id].behavior!=Enemy.Behavior.ROOK or base.rook_cadence_multiplier!=1 or not base.reward_id.is_empty() or not base.demonstration_module.is_empty() or base.field_shield_seconds!=0:return _bad("No eligible Rook source")
+	var route:FlightRoute=original.routes[base.route_id]
+	var clear:WaveClear=original.clears[w.clear_id]
+	if not route.exits_on_completion or base.id in clear.required_carriers or w.ambushes.any(func(a):return a.spawn_id==base.id) or w.groups.any(func(g):return g.coordinator==base.id or base.id in g.escorts):return _bad("Conflicting Rook source")
+	var clocks:=cadence.clocks(base.attack_at_seconds,route.travel_seconds,multiplier)
+	if clocks.is_empty():return _bad("Missing finite clock window")
+	var actor:=_clone_actor(w,base)
+	actor.rook_cadence_multiplier=multiplier
+	var stock:=_finish(source,source,source.waves.filter(func(x):return x.id==wave_id)[0],4096,{})
+	var result:=_finish(source,enc,w,available,{"kind":&"rook_cadence","owner":owner_id,"multiplier":multiplier,"clocks":clocks})
+	if not stock.ok or not result.ok:return _bad("Unpaid or illegal finite cadence: "+str(result.get("reason","stock source")))
+	if result.proof.duration!=stock.proof.duration:return _bad("Cadence changed matched packet duration")
+	return result

@@ -57,6 +57,7 @@ class LiveEnemy:
 	var convoy_source_serial:=-1
 	var demonstration_index:=0
 	var expert_defense_commits:=0
+	var rook_cadence_index:=0
 	var rail_panel_opened:=false
 	var field_shield_hit_at:=-INF
 	var commander_tell := false

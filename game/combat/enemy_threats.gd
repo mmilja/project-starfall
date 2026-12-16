@@ -9,8 +9,9 @@ const Intent := preload("res://combat/intent_presentation.gd")
 
 const Demo:=preload("res://combat/strategy/equipment_demo_patterns.gd")
 
-const ROOK_INTERVAL := 2.4
-const ROOK_WARNING := 0.6
+const Cadence:=preload("res://combat/strategy/rook_cadence.gd")
+const ROOK_INTERVAL := Cadence.BASE_INTERVAL
+const ROOK_WARNING := Cadence.WARNING
 const ROOK_LANE_HALF_WIDTH := 14.0
 const ROOK_COLOR := Color("ff926b")
 const NEEDLE_WARNING := 0.85
@@ -80,7 +81,11 @@ func advance(enemies: Array[WaveDirector.LiveEnemy], time: float, ship_from: Vec
 					enemy.next_attack_at += ROOK_INTERVAL
 			Enemy.Behavior.ROOK:
 				if time + RunState.TIME_EPSILON >= enemy.next_attack_at:
-					if enemy.command_resume_at>=0.0:
+					if enemy.spawn.rook_cadence_multiplier>1:
+						var clocks:=Cadence.clocks(enemy.spawn.attack_at_seconds,enemy.route.travel_seconds,enemy.spawn.rook_cadence_multiplier)
+						enemy.rook_cadence_index+=1
+						enemy.next_attack_at=enemy.started_at+clocks[enemy.rook_cadence_index] if enemy.rook_cadence_index<clocks.size() else INF
+					elif enemy.command_resume_at>=0.0:
 						enemy.next_attack_at=enemy.command_resume_at
 						enemy.command_resume_at=-1.0
 					else:enemy.next_attack_at += ROOK_INTERVAL
