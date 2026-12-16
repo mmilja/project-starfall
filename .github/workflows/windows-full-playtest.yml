@@ -2048,6 +2048,15 @@ jobs:
           $code = $LASTEXITCODE
           $log | Write-Output
           if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^S13b1 actual Hive delivery clears=2 failures=0$')) { throw "S11c actual Colony equipment demonstration failed" }
+      - name: Verify S13b2 actual Hive linked reinforcement return on Windows
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 's13b2-hive-return'
+          $pilot = (Resolve-Path tools/s13b2_hive_return_campaign_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot res://rc/private_core_entry.tscn 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^S13b2 actual Hive return clears=2 failures=0$')) { throw "S11c actual Colony equipment demonstration failed" }
 
   windows-rc3-horizon-armada:
     if: ${{ github.event_name == 'workflow_dispatch' || contains(github.event.pull_request.labels.*.name, 'full-checkpoint') }}

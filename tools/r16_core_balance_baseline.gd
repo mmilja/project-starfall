@@ -6,6 +6,7 @@ const RANKS:=[1,3,5,8,10]
 var prefer_moved_recovery:=false
 var safe_rail_pickup_focus:=false
 var protected_priority_focus:=false
+var exclusive_priority_focus:=false
 
 func seeded_shapes(route:String)->Dictionary:
 	match route:
@@ -48,6 +49,7 @@ func play_row(scene:Sortie,mouse:bool,rank:int,style:String,ceiling_ticks:=MAX_T
 	var peak_bolts:=0
 	var seen_boss:=false
 	var rail_witness:={}
+	var priority_seen:=false
 	for tick in ceiling_ticks:
 		if not scene.run.is_alive() or (scene._terminal!=null and scene._terminal.outcome!=Terminal.Outcome.FIGHTING):break
 		if stop_on_physical and scene.encounter.waves[waves.wave_index].curves.any(func(c):return c.physical_origin):break
@@ -125,6 +127,9 @@ func play_row(scene:Sortie,mouse:bool,rank:int,style:String,ceiling_ticks:=MAX_T
 					target=capsule.position.x
 					break
 		if boss==null and not priority_actor.is_empty() and scene.encounter.waves[waves.wave_index].id==priority_wave:
+			var present:=waves.live_enemies.any(func(e):return e.spawn.id==priority_actor)
+			if exclusive_priority_focus and (present or not priority_seen):fire=false
+			if present:priority_seen=true
 			for enemy in waves.live_enemies:
 				if enemy.spawn.id!=priority_actor or (not waves.can_damage(enemy) and not (protected_priority_focus and waves.field_shield_active(enemy))) or enemy.position.y<0:continue
 				var travel:=maxf(0.0,ship.position.y-enemy.position.y)/(480.0 if scene._cannon.module_id=="plasma_spreader" else 800.0)
