@@ -306,6 +306,8 @@ func draw(canvas: Node2D, visual: Dictionary = {}) -> void:
 	for enemy in _director.live_enemies:
 		if enemy.visibility > 0.0:
 			_draw_enemy(canvas, enemy, visual)
+			if enemy.commander_tell and enemy.visibility>=1.0:
+				Intent.command_lights(canvas,enemy.position,enemy.radius,visual)
 			if enemy.volatile_selected and enemy.visibility>=1.0:
 				var ink:=Color.WHITE if visual.get("High contrast",false) else Color("fff0d6")
 				canvas.draw_texture_rect(Intent.volatile_cell_texture(),Rect2(enemy.position+Vector2(-16,-9),Vector2(32,24)),false,ink)
@@ -338,7 +340,7 @@ func draw(canvas: Node2D, visual: Dictionary = {}) -> void:
 					var opening := Vector2(-normal.x, normal.y).angle()
 					canvas.draw_arc(enemy.position, enemy.radius + 6, opening - 0.35, opening + 0.35, 10, BASTION_OPEN_COLOR, 3)
 			if _director.pending_pairs.has(enemy.spawn.id):
-				var beacon := enemy.route.position_at(enemy.spawn.attack_at_seconds)
+				var beacon := enemy.route.position_at(enemy.next_attack_at-enemy.started_at)
 				canvas.draw_arc(beacon, 14, 0, TAU, 24, CARRIER_COLOR, 3)
 				if not Intent.hides(enemy.definition.behavior, WaveDirector.intent_jammed(enemy, _director.live_enemies), &"courier_connector"):
 					canvas.draw_dashed_line(enemy.position, beacon, CARRIER_COLOR, 2)
