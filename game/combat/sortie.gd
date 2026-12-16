@@ -1278,6 +1278,15 @@ func _restart_attempt(reproduced: Dictionary) -> void:
 	# Lab modules are loaners rather than real ownership; all capsules
 	# remain testable without banking. Genuine owned items are skipped.
 	_range.owned_recovery=[] if is_private_lab() or _qualified_attempt.is_empty() else _qualified_attempt.entry.owned.duplicate()
+	_waves.core_sector_rewards = {}
+	if _range.physical_drop_origins and _rc2_integrated_recovery and _full_bullet_manifest.is_empty() and not _private_rc2_manifest.is_empty() and _private_rc2_manifest.recipe == preload("res://combat/pressure/rc2_dynamic_library.gd").NormalRecipes.get(sector_id):
+		var bound := preload("res://combat/core_sector_rewards.gd").bind(sector_id, encounter, _range.owned_recovery)
+		if not bound.ok:
+			push_error("Core sector recovery source missing: " + str(bound))
+			_wave_label.text = "Recovery source unavailable"
+			set_physics_process(false);_ship.set_physics_process(false);return
+		_waves.core_sector_rewards = bound.rows
+
 	if _adaptive_pickup!=null:_adaptive_pickup.physical_drop_origins=_range.physical_drop_origins
 	if _manifest_recovery!=null:_manifest_recovery.physical_drop_origins=_range.physical_drop_origins
 	if core and _core_record_probe_store != null and reproduced.is_empty() and not is_core_practice():

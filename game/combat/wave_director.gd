@@ -131,6 +131,13 @@ var sequences: Array[Sequence] = []
 var live_enemies: Array[LiveEnemy] = []
 var validation_errors := PackedStringArray()
 var wave_index := 0
+var core_sector_rewards: Dictionary = {}
+
+
+func sector_recovery(actor: StringName) -> Dictionary:
+	if wave_index < 0 or wave_index >= _encounter.waves.size():return {}
+	return core_sector_rewards.get(_encounter.waves[wave_index].id, {}).get(actor, {})
+
 
 var _encounter: Encounter
 var _catalog: EncounterCatalog
@@ -680,6 +687,9 @@ func damage(enemy: LiveEnemy, amount: int) -> void:
 		_begin_group_withdrawal(enemy)
 		enemy_defeated.emit(enemy.serial)
 		authored_enemy_defeated.emit(wave_index, enemy.spawn.id, enemy.position)
+		var moved := sector_recovery(enemy.spawn.id)
+		if physical_equipment_recovery and not moved.is_empty():
+			recovery_capsule_spawned.emit(moved.id, moved.label, enemy.position, &"kill")
 		# Compare the actual lethal hit against the authored first attack
 		# boundary, not the next volley after a prior attack has fired.
 		priority_defeated.emit(_encounter.waves[wave_index].id, enemy.spawn.id,

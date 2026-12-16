@@ -1,0 +1,5 @@
+# R43a — physical Core sector equipment recoveries
+
+Eight existing equipment IDs are now sourced from eight existing, already-paid actors in the actual integrated Normal sectors. Labels identify the recovery carrier without turning it into a required kill or altering its health, threat, movement, budget, or drop-RNG policy. Current integrated Lab shows the same recovery and never banks. The old pre-integration diagnostic fixtures retain their original source-specific measurements until retired. No new unlock authority is introduced.
+
+Native Godot 4.7.2 verified 96 source/seed identity bindings, each existing named actor and suppression of an already-owned module, all eight actual physical kills and collected capsules during a complete genuine six-sector Normal campaign, 18 adaptive rank offers, no ownership until victory, cold reopen and a real Lab miss with no bank. Two initial Colony carriers were revised to later Rooks after the real rail timing caused missed capsules; the final map supports actual collection while obeying rails. All printed proof uses current integrated Core, not historical Remix.
