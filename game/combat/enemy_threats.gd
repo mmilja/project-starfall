@@ -21,7 +21,19 @@ signal lane_fired(at: Vector2)
 signal broadside_fired(at: Vector2, half_spread: float)
 signal heavy_fired(at: Vector2)
 signal dive_contact
+const ThreatSource := preload("res://combat/threat_source.gd")
+var emitting_source: ThreatSource
+
 signal dive_contact_source(serial: int, fraction: float)
+
+
+func _fire_from(enemy: WaveDirector.LiveEnemy, at: Vector2, time: float, output: Signal, half_spread := 0.0) -> void:
+	emitting_source = ThreatSource.new(ThreatSource.Kind.ENEMY_MUZZLE, enemy.spawn.id, enemy.serial, at, time)
+	if output.get_name() == &"broadside_fired":
+		output.emit(at, half_spread)
+	else:
+		output.emit(at)
+	emitting_source = null
 
 
 func advance(enemies: Array[WaveDirector.LiveEnemy], time: float, ship_from: Vector2, ship_to: Vector2) -> void:
@@ -43,7 +55,7 @@ func advance(enemies: Array[WaveDirector.LiveEnemy], time: float, ship_from: Vec
 					enemy.lane_locked = true
 					enemy.lane_origin = enemy.position + Vector2(lane.x, enemy.radius)
 				if enemy.lane_locked and time + RunState.TIME_EPSILON >= enemy.next_attack_at:
-					broadside_fired.emit(enemy.lane_origin, lane.y * 0.5 - 5.0)
+					_fire_from(enemy, enemy.lane_origin, time, broadside_fired, lane.y * 0.5 - 5.0)
 					enemy.lane_locked = false
 					enemy.lane_index = (enemy.lane_index + 1) % enemy.spawn.broadside_lanes.size()
 					enemy.next_attack_at += ROOK_INTERVAL
@@ -51,7 +63,7 @@ func advance(enemies: Array[WaveDirector.LiveEnemy], time: float, ship_from: Vec
 				if time + RunState.TIME_EPSILON >= enemy.next_attack_at:
 					enemy.next_attack_at += ROOK_INTERVAL
 					if enemy.position.y >= 0.0:
-						lane_fired.emit(enemy.position + Vector2(0, enemy.radius))
+						_fire_from(enemy, enemy.position + Vector2(0, enemy.radius), time, lane_fired)
 			Enemy.Behavior.NEEDLE, Enemy.Behavior.WRAITH:
 				var sweeping := enemy.definition.behavior == Enemy.Behavior.WRAITH
 				var diving := time >= enemy.next_attack_at and time <= enemy.next_attack_at + enemy.spawn.dive_seconds
@@ -69,7 +81,7 @@ func advance(enemies: Array[WaveDirector.LiveEnemy], time: float, ship_from: Vec
 					enemy.next_attack_at += enemy.spawn.attack_interval_seconds
 					if enemy.position.y >= 0.0:
 						enemy.core_open_until = time + enemy.spawn.core_open_seconds
-						heavy_fired.emit(enemy.position + Vector2(0, enemy.radius))
+						_fire_from(enemy, enemy.position + Vector2(0, enemy.radius), time, heavy_fired)
 
 
 func draw(canvas: Node2D, enemies: Array[WaveDirector.LiveEnemy], time: float, field_bottom: float, field_left := 0.0, field_right := float(Arena.FIELD_SIZE.x), visual: Dictionary = {}) -> void:

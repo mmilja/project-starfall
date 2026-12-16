@@ -43,10 +43,12 @@ const INVULNERABLE_TINT := Color("9dc3ff")
 
 
 const GravityCurve = preload("res://combat/encounters/gravity_curve.gd")
+const ThreatSource := preload("res://combat/threat_source.gd")
 
 
 class HostileBolt:
 	var curve: GravityCurve
+	var threat_source: ThreatSource
 	var age := 0.0
 	var position: Vector2
 	var velocity: Vector2
@@ -2142,6 +2144,7 @@ func _launch_terminal_bolt(origin: Vector2, direction: Vector2) -> void:
 func _launch_linked(_id: StringName, at: Vector2, time: float) -> void:
 	var bolt := HostileBolt.new(at, Vector2.DOWN * BOLT_SPEED, BOLT_RADIUS, true)
 	bolt.linked_at = time
+	bolt.threat_source = _waves.emitting_linked_source
 	_append_bolt(bolt)
 
 
@@ -2149,12 +2152,17 @@ func _launch_lane(at: Vector2, half_spread := 9.0) -> void:
 	if run.is_alive():
 		for offset: float in [-half_spread, half_spread]:
 			var origin := at + Vector2(offset, 0.0)
-			_append_bolt(HostileBolt.new(origin, Vector2.DOWN * BOLT_SPEED, BOLT_RADIUS, true))
+			var bolt := HostileBolt.new(origin, Vector2.DOWN * BOLT_SPEED, BOLT_RADIUS, true)
+			if _threats.emitting_source != null:
+				bolt.threat_source = _threats.emitting_source.at_muzzle(origin)
+			_append_bolt(bolt)
 
 
 func _launch_heavy(at: Vector2) -> void:
 	if run.is_alive():
-		_append_bolt(HostileBolt.new(at, Vector2.DOWN * HEAVY_SPEED, EnemyThreats.HEAVY_RADIUS, false))
+		var bolt := HostileBolt.new(at, Vector2.DOWN * HEAVY_SPEED, EnemyThreats.HEAVY_RADIUS, false)
+		bolt.threat_source = _threats.emitting_source
+		_append_bolt(bolt)
 
 
 func _advance_bolts(delta: float, bounds: Rect2, ship_position: Vector2, sector_cleared := false) -> void:

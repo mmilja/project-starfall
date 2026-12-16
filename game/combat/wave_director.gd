@@ -18,6 +18,9 @@ var _rc2_base: Dictionary = {}
 var _safe_boundary: Callable
 var belt := BeltThreats.new()
 
+const ThreatSource := preload("res://combat/threat_source.gd")
+var emitting_linked_source: ThreatSource
+
 signal linked_fired(id: StringName, at: Vector2, time: float)
 signal linked_announced(id: StringName, time: float)
 
@@ -976,7 +979,10 @@ func _step_groups(include_boundary: bool) -> void:
 			if sequence.resolving:
 				if escort != null and escort == sequence.pending:
 					var origin := escort.route.position_at(sequence.due - escort.started_at)
-					linked_fired.emit(id, origin + Vector2.DOWN * escort.radius, sequence.due)
+					var muzzle := origin + Vector2.DOWN * escort.radius
+					emitting_linked_source = ThreatSource.new(ThreatSource.Kind.ENEMY_MUZZLE, id, escort.serial, muzzle, sequence.due)
+					linked_fired.emit(id, muzzle, sequence.due)
+					emitting_linked_source = null
 				sequence.pending = null
 				sequence.index = (sequence.index + 1) % group.escorts.size()
 				if sequence.index == 0:
