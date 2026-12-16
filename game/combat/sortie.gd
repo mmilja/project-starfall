@@ -1063,19 +1063,14 @@ func _restart_attempt(reproduced: Dictionary) -> void:
 	_ship.movement_multiplier = ACCELERATOR_MULTIPLIER if gear.utility == "engine_accelerator" else 1.0
 	_cannon.module_id = gear.primary
 	var varied := core_manifest_adaptive_fixture and _waves.budget != null and core_manifest_trial_seed.is_empty()
-	_cannon.deep_profile_enabled = deep_weapon_pilot and fixture_results and _trial_snapshot.is_empty() and ((sector_id == &"orbital_defense" and encounter.id == &"orbital_defense") or varied or is_core_practice()) and _cannon.DeepProfiles.supported(gear.primary)
-	if cohesive or not selected_fit.is_empty():
-		_cannon.flare_profile_enabled = gear.primary == _cannon.DeepProfiles.Flare.MODULE
-		_cannon.warden_profile_enabled = gear.primary == _cannon.DeepProfiles.Warden.MODULE
-		_cannon.crossline_profile_enabled = gear.primary == _cannon.DeepProfiles.Crossline.MODULE
-		_threadbeam_profile_enabled = gear.primary == ThreadbeamProfile.MODULE
-		_cannon.deep_profile_enabled = not _threadbeam_profile_enabled
-	elif deep_weapon_pilot and not _utility_comparison_primary.is_empty() and _utility_comparison_primary == gear.primary and gear.utility == _utility_comparison_module:
-		_cannon.flare_profile_enabled = gear.primary == _cannon.DeepProfiles.Flare.MODULE
-		_cannon.warden_profile_enabled = gear.primary == _cannon.DeepProfiles.Warden.MODULE
-		_cannon.crossline_profile_enabled = gear.primary == _cannon.DeepProfiles.Crossline.MODULE
-		_cannon.deep_profile_enabled = _cannon.deep_profile_enabled or _cannon.flare_profile_enabled or _cannon.warden_profile_enabled or _cannon.crossline_profile_enabled
-	run.primary_tier_cap = _cannon.DeepProfiles.MAX_TIER if _cannon.deep_profile_enabled or ((cohesive or not selected_fit.is_empty()) and _threadbeam_profile_enabled) else RunState.MAX_PRIMARY_TIER
+	# Every selected real primary uses its complete Core ladder. Specific
+	# comparison loaners remain guarded by their fixture's equipment admission.
+	_cannon.flare_profile_enabled = gear.primary == _cannon.DeepProfiles.Flare.MODULE
+	_cannon.warden_profile_enabled = gear.primary == _cannon.DeepProfiles.Warden.MODULE
+	_cannon.crossline_profile_enabled = gear.primary == _cannon.DeepProfiles.Crossline.MODULE
+	_threadbeam_profile_enabled = gear.primary == ThreadbeamProfile.MODULE
+	_cannon.deep_profile_enabled = not _threadbeam_profile_enabled
+	run.primary_tier_cap = RunState.MAX_PRIMARY_TIER
 	_cannon.expert_pulse_enabled=_expert_foundation!=null and _expert_foundation.pulse_armed() and gear.primary=="pulse_cannon"
 	_cannon.expert_spreader_enabled=_expert_foundation!=null and _expert_foundation.spreader_armed() and gear.primary=="plasma_spreader"
 	_cannon.expert_warden_enabled=_expert_foundation!=null and _expert_foundation.warden_armed() and gear.primary=="warden_plasma_cannon"
@@ -2399,10 +2394,7 @@ func _settle_tier_progression() -> void:
 
 
 func _show_loadout() -> void:
-	if private_core_ui():
-		_fittings.fit_core(_launch_style,_visual_gear,run.primary_tier,_launch_choices)
-	else:
-		_fittings.fit(_launch_style, _visual_gear, mini(run.primary_tier,RunState.MAX_PRIMARY_TIER), _launch_choices)
+	_fittings.fit_core(_launch_style,_visual_gear,run.primary_tier,_launch_choices)
 	if _cannon.module_id == "crossline_cannon":
 		_fittings.set_crossline_side(_cannon.next_side)
 	if _core_bindings != null:
