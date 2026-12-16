@@ -64,7 +64,7 @@ func verify()->void:
 				var escaped:=events.filter(func(e):return e.state==&"retreated")
 				check(returned.size()==3 and escaped.size()==1 and returned.all(func(e):return e.source_serial==escaped[0].source_serial and e.return_serial!=e.source_serial),"Physical earlier retreat and distinct later formation serials")
 			if return_total<0:return_total=row.source_q
-			check(row.source_q==1110 and row.source_q==return_total and row.quiet<=4.05,"Paired maximum debit and no quiet padding")
+			check(row.source_q==1126 and row.source_q==return_total and row.quiet<=4.05,"Paired maximum debit and no quiet padding after paid S13c demonstrations")
 			check(not scene._waves.commander_events().is_empty(),"Actual visible commander events")
 			var record:Dictionary=store.profile[Records.KEY].modes.normal["campaign" if count==3 else "standalone"][route]
 			check(record.strategy_source.source==source.source_signature and record.strategy_source.total_q==source.total_q,"Exact Hive evidence")
