@@ -55,6 +55,10 @@ static func demo_rules(route:String,mode:StringName)->Array:
 		{"wave":&"r19_salvage_dive","owner":&"r19_salvage_dive_relief","module":&"sweep_disc","early":false},
 		{"wave":&"r19_salvage_link","owner":&"r19_salvage_link_relief","module":&"anchor_shot","early":false},
 	]
+	if route=="crimson_nebula":return [
+		{"wave":&"r20_1_2","owner":&"r20_1_2_relief","module":&"threadbeam","early":false},
+		{"wave":&"r20_4_2","owner":&"r20_4_2_relief","module":&"flare_cannon","early":false},
+	]
 	if route!="orbital_defense":return []
 	return [
 		{"wave":&"r18_entry_patrol","owner":&"r18_entry_patrol_lead","module":&"plasma_spreader","early":true},

@@ -71,7 +71,7 @@ func verify()->void:
 				var escaped:=events.filter(func(e):return e.state==&"escaped")
 				check(returned.size()==1 and escaped.size()==1 and escaped[0].source_serial==returned[0].source_serial and returned[0].return_serial!=returned[0].source_serial,"Physical return serial")
 			if return_total<0:return_total=row.source_q
-			check(row.source_q==812 and row.source_q==return_total,"Paired maximum debit invariant")
+			check(row.source_q==828 and row.source_q==return_total,"Paired maximum debit invariant after paid S12c demonstrations")
 			check(not scene._waves.commander_events().is_empty(),"Actual visible commander events")
 			var record:Dictionary=store.profile[Records.KEY].modes.normal["campaign" if count==2 else "standalone"][route]
 			check(record.strategy_source.source==source.source_signature and record.strategy_source.total_q==source.total_q,"Exact Crimson evidence")

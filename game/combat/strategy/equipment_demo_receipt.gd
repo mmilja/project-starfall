@@ -63,6 +63,9 @@ func _init(base:CombatEncounter,actual:CombatEncounter,wave_id:StringName,owner:
 	if weapon in [Demo.SPREADER,Demo.CROSSLINE,Demo.WARDEN,Demo.RACK] and not reference.is_empty():
 		if reference.get("route")!="orbital_defense" or reference.get("recipe")!=Dynamic.NormalRecipes["orbital_defense"] or not Dynamic.verify(reference):return
 		stock_source=reference.encounter;route_id="orbital_defense"
+	if weapon in [Demo.THREADBEAM,Demo.FLARE] and not reference.is_empty():
+		if reference.get("route")!="crimson_nebula" or reference.get("recipe")!=Dynamic.NormalRecipes["crimson_nebula"] or not Dynamic.verify(reference):return
+		stock_source=reference.encounter;route_id="crimson_nebula"
 	if weapon in [Demo.ANCHOR,Demo.SWEEP,Demo.RAIL]:
 		if reference.get("route")!="dead_colony" or reference.get("recipe")!=Dynamic.NormalRecipes["dead_colony"] or not Dynamic.verify(reference):return
 		stock_source=reference.encounter;route_id="dead_colony"
