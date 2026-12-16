@@ -230,3 +230,18 @@ static func verify(candidate:Dictionary,source:CombatEncounter,route_id:StringNa
 	for key in expected:
 		if key!="encounter" and candidate.get(key)!=expected[key]:return false
 	return Pacing.signature(candidate.encounter)==expected.runtime_signature
+
+# Expert-specific declared chain. Every distinct earlier/later command
+# survives or cancels according to the same actual commander instance;
+# the existing branch compiler prices every combination of commitments.
+static func expert_order_chain(source:CombatEncounter,route_id:StringName,wave_id:StringName,seed:Dictionary,policy:Dictionary,available_q:int)->Dictionary:
+	if not Evasion.expert_seed(seed) or policy.get("orders") is not Array or policy.orders.size()<2 or policy.orders.size()>3:return _bad("Expert chain needs two or three authored orders")
+	var kinds:={}
+	for order in policy.orders:
+		if order is not Dictionary or order.get("kind") not in Policy.KINDS:return _bad("Invalid actual order kind")
+		kinds[order.kind]=true
+	if kinds.size()<2:return _bad("Expert chain needs distinct order behaviors")
+	return compile(source,route_id,wave_id,seed,{"commander":policy},available_q)
+
+static func verify_expert_order_chain(candidate:Dictionary,source:CombatEncounter,route_id:StringName,wave_id:StringName,seed:Dictionary,policy:Dictionary,available_q:int)->bool:
+	return expert_order_chain(source,route_id,wave_id,seed,policy,available_q).get("ok",false) and verify(candidate,source,route_id,wave_id,seed,{"commander":policy},available_q)

@@ -367,6 +367,16 @@ jobs:
           $log | Write-Output
           if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^S09e2 actual Expert Rook cases=12 failures=0$')) { throw "S09e2 actual Expert Rook checks failed" }
 
+      - name: Verify S09e3 actual Expert command
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 's09e3-expert-orders'
+          $pilot = (Resolve-Path tools/s09e3_expert_orders_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^S09e3 actual Expert command chains=16 failures=0$')) { throw "S09e3 actual Expert command checks failed" }
+
       - name: Verify R48b source-derived physical world fixtures
         shell: pwsh
         run: |
