@@ -94,14 +94,39 @@ func _r45_horizontal_layout_fits(menu: Node) -> bool:
 	return true
 
 
+func _current_lab_compact_hud(scene: Node) -> bool:
+	var status = scene._core_status
+	return status!=null and status.is_visible_in_tree() and not scene._loadout_label.visible and status.tier==scene.run.primary_tier and status.tier_cap==scene.run.primary_tier_cap
+
+
+func _verify_rc5_art(title: Node) -> bool:
+	const Fittings := preload("res://combat/enemy_presentation.gd")
+	var role_paths := {}
+	for role in Fittings.PRIMARY_ROLE_KEYS+Fittings.SUPPORT_ROLE_KEYS:
+		var texture := Fittings.role_hull_by_key(role)
+		if texture==null or role_paths.has(texture.resource_path): return false
+		role_paths[texture.resource_path]=true
+	var names := ["iron_warden","foundry_sentinel","veil_frigate","brood_regent","gravity_custodian","command_bastion","expert_orbital_command","expert_foundry_overseer","expert_veil_marshal","expert_hive_sovereign","expert_horizon_warden","expert_armada_admiral"]
+	for key in names:
+		var texture:=load("res://rc/art/flagships/"+key+".webp") as Texture2D
+		if texture==null or texture.get_width()<32 or texture.get_height()<32: return false
+	for key in ["Campaign","Settings","Extras"]:
+		var button := title.options.get_node_or_null(key) as Button
+		if button==null or button.icon==null or button.text.is_empty(): return false
+	return role_paths.size()==18 and names.size()==12
+
+
 func _verify(title: Node) -> void:
 	if title.options.has_node("StartNormalCampaign") or title.options.has_node("BackToPublicTitle") or not title.options.has_node("Settings"):
 		_fail("Incorrect private title entries")
 		return
 	var candidate_version:=String(ProjectSettings.get_setting("application/config/version",""))
-	if not (candidate_version == "RC4" or candidate_version.begins_with("RC4-private-")) or not title.options.get_children().any(func(node):return node is Label and node.text.ends_with("Classic · "+candidate_version)):
-		_fail("Current RC4 build identity is missing from actual title");return
-	print("Q21 actual visible RC4 title build label passed")
+	if not (candidate_version == "RC5" or candidate_version.begins_with("RC5-private-")) or not title.options.get_children().any(func(node):return node is Label and node.text.ends_with("Classic · "+candidate_version)):
+		_fail("Current RC5 build identity is missing from actual title");return
+	print("A22 actual visible RC5 title build label passed")
+	if not _verify_rc5_art(title):
+		_fail("RC5 visible art integration identity mismatch");return
+	print("A22 actual title glyphs, 18 role hulls and 12 terminal hull assets verified")
 	await _capture_core_default("title")
 	var live := get_node("/root/LocalProfile")
 	var initial: Dictionary = live.profile.settings.duplicate(true)
@@ -486,6 +511,8 @@ func _verify(title: Node) -> void:
 				return
 			test_scene.set_physics_process(false);test_scene._ship.set_physics_process(false)
 			for i in 12: test_scene._physics_process(1.0/60.0)
+			if not _current_lab_compact_hud(test_scene):
+				_fail("Current full Lab HUD differs in mode/route %d/%d"%[mode_index,route_index]);return
 			if mode_index == 0 and Scope.default_requested() and not OS.get_environment("STARFALL_CORE_CAPTURES").is_empty() and DisplayServer.get_name()!="headless":
 				# Capture real visible strategic actors, not an empty launch frame.
 				# The isolated Lab is already paused and never receives player fire.
@@ -521,6 +548,8 @@ func _verify(title: Node) -> void:
 				test_scene._physics_process(1.0/60.0)
 				if test_scene._terminal != null: break
 			if test_scene._terminal != null:
+				if not _current_lab_compact_hud(test_scene):
+					_fail("Current boss-only HUD differs in mode/route %d/%d"%[mode_index,route_index]);return
 				test_scene._show_damage_feedback()
 				var salvage_parts: Dictionary = test_scene._terminal.salvage_names()
 				if not salvage_parts.is_empty():

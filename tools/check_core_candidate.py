@@ -18,7 +18,7 @@ def verify(archive: Path, commit: str, source_pack: bool = False) -> None:
     digest = hashlib.sha256(archive.read_bytes()).hexdigest()
     if archive.with_suffix(".zip.sha256").read_text().strip() != f"{digest}  {archive.name}":
         raise ValueError("Core candidate archive checksum mismatch")
-    if archive.name != f"ProjectStarfall-RC4-{commit}-Windows-x86_64.zip":
+    if archive.name != f"ProjectStarfall-RC5-{commit}-Windows-x86_64.zip":
         raise ValueError("Core candidate filename mismatch")
     expected = {"ProjectStarfall.exe", "ProjectStarfall.pck", "Build.txt", "Readme.txt",
                 "Credits.txt", "Release-notes.txt", "Performance.md", "Godot-LICENSE.txt",
@@ -34,10 +34,10 @@ def verify(archive: Path, commit: str, source_pack: bool = False) -> None:
             if len(entries) != len(expected) or {item.filename for item in entries} != expected or any(not item.file_size for item in entries):
                 raise ValueError("Unexpected Core archive content")
             package.extractall(game)
-        if (game / "Build.txt").read_text().splitlines() != [commit, "RC4", f"Godot {version}", "Windows x86_64 release"]:
+        if (game / "Build.txt").read_text().splitlines() != [commit, "RC5", f"Godot {version}", "Windows x86_64 release"]:
             raise ValueError("Build identity mismatch")
         for name in ("Run-sheet.md", "Release-notes.txt", "Performance.md"):
-            if (game / name).read_bytes() != (ROOT / "docs/prototype/RC4-Core" / name).read_bytes():
+            if (game / name).read_bytes() != (ROOT / "docs/prototype/RC5-Core" / name).read_bytes():
                 raise ValueError("Stale Core documentation " + name)
         if (game / "Readme.txt").read_bytes() != PLAYTEST_README.encode("utf-8"):
             raise ValueError("Stale or incorrect Core controls and tier readme")
@@ -64,7 +64,8 @@ def verify(archive: Path, commit: str, source_pack: bool = False) -> None:
                    private.FINAL_PACING_MARKER, private.STRATEGY_MARKER, private.TITLE_VERSION_MARKER, "R40b CORE DEFAULT READY",
                    "R45 primary action, fixed Lab footer and four mode IDs passed",
                    "R45 actual menu horizontal layout and fixed footer bounds passed",
-                   "R46c actual 24 boss routes compact salvage and secondary readout passed"]
+                   "R46c actual 24 boss routes compact salvage and secondary readout passed",
+                   "A22 actual title glyphs, 18 role hulls and 12 terminal hull assets verified"]
         if not source_pack:
             markers.append(private.DISPLAY_MARKER)
             if env.get("STARFALL_CORE_CAPTURES"):
@@ -81,12 +82,13 @@ def verify(archive: Path, commit: str, source_pack: bool = False) -> None:
             raise RuntimeError("Ordinary entry touched private isolation")
         print("R40c extracted Core entry, native display, migration and 24+24 nonbanking Lab proof passed" if not source_pack else
               "R40c extracted Core PCK migration and 24+24 nonbanking Lab proof passed", flush=True)
-        print("Q21 exact RC4 package readme and source identity verified", flush=True)
+        print("A22 exact RC5 package readme and source identity verified", flush=True)
         print("R45 primary action, fixed Lab footer and four mode IDs passed", flush=True)
         print("R45 actual menu horizontal layout and fixed footer bounds passed", flush=True)
         print("R46c actual 24 boss routes compact salvage and secondary readout passed", flush=True)
         print(private.STRATEGY_MARKER, flush=True)
         print(private.TITLE_VERSION_MARKER, flush=True)
+        print("A22 actual title glyphs, 18 role hulls and 12 terminal hull assets verified", flush=True)
         if not source_pack and env.get("STARFALL_CORE_CAPTURES"):
             print("S20 native six visible strategic sector captures passed", flush=True)
 

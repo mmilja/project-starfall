@@ -2607,7 +2607,10 @@ const CoreStatusStrip := preload("res://ui/core_status_strip.gd")
 var _core_status: CoreStatusStrip
 
 func _compact_status() -> bool:
-	return (private_core_ui() or core_control_hud_fixture) and not (_expert_foundation != null and _expert_foundation.armed_diagnostic())
+	# Current Lab modes and admitted campaigns share the player HUD.
+	# Explicit historical weapon diagnostics retain their detailed readout.
+	var current_route: bool = not _private_lab_mode_label.is_empty() or not _full_bullet_manifest.is_empty() or (_expert_foundation!=null and _expert_foundation.has_method("is_rc2_candidate") and _expert_foundation.is_rc2_candidate())
+	return (private_core_ui() or core_control_hud_fixture) and (current_route or not (_expert_foundation != null and _expert_foundation.armed_diagnostic()))
 
 func _show_loadout() -> void:
 	_fittings.fit_core(_launch_style,_visual_gear,run.primary_tier,_launch_choices)
