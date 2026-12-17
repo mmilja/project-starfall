@@ -32,6 +32,10 @@ func _init(profile: Profile, attempt_seed: int, base := BASE) -> void:
 	_base = clampi(base, MINIMUM, MAXIMUM)
 
 
+func terminal_expected_rank_centi() -> int:
+	return _profile.final_expected_rank_centi() if _profile!=null else -1
+
+
 func dry_count() -> int:
 	return _dry
 

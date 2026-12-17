@@ -1,11 +1,13 @@
 extends "r32_integrated_candidate_smoke.gd"
 
+const TerminalChecks:=preload("q07_terminal_part_checks.gd")
 const Moved:=preload("res://combat/core_sector_rewards.gd")
 
 func verify()->void:
 	root.size=Vector2i(720,960)
 	node_added.connect(func(node:Node):if node is AudioStreamPlayer:node.stream=null)
 	check(Scope.editor_requested(),"Isolated actual Core entry")
+	check(TerminalChecks.new().verify(self),"Actual terminal component recovery preserves origin, one-shot admission, and low-rank-only aid")
 	var live:=root.get_node("LocalProfile")
 	var untouched:Dictionary=live.profile.duplicate(true)
 	var source_count:=0

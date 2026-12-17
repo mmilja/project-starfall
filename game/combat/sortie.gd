@@ -16,6 +16,7 @@ const Encounter = preload("res://combat/encounters/combat_encounter.gd")
 const EnemyThreats = preload("res://combat/enemy_threats.gd")
 const VolatileIntent := preload("res://combat/intent_presentation.gd")
 const Terminal = preload("res://combat/terminal_encounter.gd")
+const TerminalRecovery := preload("res://combat/terminal_recovery.gd")
 const Trials := preload("res://combat/trial_catalog.gd")
 const AnchorLine := preload("res://combat/anchor_line.gd")
 const TERMINAL_WARNING_SECONDS := 2.0
@@ -218,6 +219,7 @@ const DeadColonyTrialLibrary := preload("res://combat/pressure/dead_colony_trial
 const ManifestRecovery := preload("res://combat/pressure/manifest_recovery.gd")
 const ColonyTactics := preload("res://combat/pressure/colony_tactics.gd")
 var _manifest_recovery: ManifestRecovery
+var _terminal_recovery: TerminalRecovery
 var _manifest_tactics: ColonyTactics
 var _manifest_score: Dictionary = {}
 const CORE_PILOT_PRIMARIES := ["pulse_cannon", "plasma_spreader", "flare_cannon",
@@ -770,6 +772,9 @@ func _ready() -> void:
 		_pickup_until=run.elapsed_time+1.25
 		%PickupFact.show())
 	_range.adaptive_offer_removed.connect(func(id: StringName, reason: StringName) -> void:
+		if _terminal_recovery!=null and _terminal_recovery.owns(id):
+			_terminal_recovery.removed(id,reason)
+			return
 		if _adaptive_pickup != null:
 			_adaptive_pickup.offer_removed(id, reason)
 		if _manifest_recovery != null:
@@ -950,6 +955,9 @@ func _restart_attempt(reproduced: Dictionary) -> void:
 	_retry_button.show()
 	%DefeatReturnButton.show()
 	%SectorSelect.show()
+	if _terminal_recovery!=null:
+		_terminal_recovery.finish(_range,&"retry")
+		_terminal_recovery=null
 	if _terminal != null:
 		remove_child(_terminal)
 		_terminal.queue_free()
@@ -1437,6 +1445,12 @@ func _physics_process(delta: float) -> void:
 		_terminal.core_threat_sources = private_core_ui()
 		_terminal.rc2_redesign = _rc2_boss_practice or (not _private_rc2_manifest.is_empty() and (_private_rc2_recipe in ["r18_orbital","r19_colony","r20_crimson","r21_hive","r22_horizon","r23_armada"] or _private_rc2_recipe.begins_with("r30_bullet")))
 		_terminal.capture_rc2_pose()
+		# Only the authenticated live strategy or its no-save full Lab
+		# uses this offer contract; historical qualification is unchanged.
+		if _range.physical_drop_origins and _manifest_recovery!=null and _manifest_recovery.strict_origins_enabled and private_strategy_manifest().get("ok",false):
+			var expected:=_manifest_recovery.terminal_expected_rank_centi()
+			if expected>=100:
+				_terminal_recovery=TerminalRecovery.new(_terminal,self,_attempt_seed.loot,expected)
 		if _core_sfx!=null:
 			_terminal.actual_part_damage.connect(func(_part:int,_destroyed:bool):_core_sfx.play(&"enemy_hit",run.elapsed_time))
 		_terminal.apply_ui_scale(get_node("/root/LocalProfile").profile.settings.get("UI scale", 100))
@@ -1518,6 +1532,8 @@ func _physics_process(delta: float) -> void:
 		run.settle_core_contacts(_terminal.core_destroyed())
 		_terminal.resolve_step()
 		if _terminal.outcome != Terminal.Outcome.FIGHTING:
+			if _terminal_recovery!=null:
+				_terminal_recovery.finish(_range,&"victory" if run.is_alive() else &"fatal")
 			_cannon.require_fresh_fire()
 			_reset_beam()
 			%SalvageStatus.hide()
@@ -1550,6 +1566,8 @@ func _physics_process(delta: float) -> void:
 		_adaptive_pickup.settle(run, _range, _waves.wave_index)
 	if _manifest_recovery != null:
 		_manifest_recovery.settle(run, _range, _waves.wave_index, _waves.current_rail())
+	if _terminal_recovery!=null:
+		_terminal_recovery.settle(run,_range,_waves.wave_index)
 	# Ordinary clear may precede a hostile bolt or dive contact this step.
 	# Settle only after those and ordinary pickup collection.
 	_settle_tier_progression()
