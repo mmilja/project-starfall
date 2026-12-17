@@ -2,6 +2,7 @@ extends RefCounted
 
 # A stationary, authored arcade-game trap. The drawn segment and collision
 # capsule share the same endpoints. It never deals damage at launch/arming.
+const Art := preload("res://art/vanguard/friendly_secondary_art.gd")
 const DISTANCE := 510.0
 const HALF_LENGTH := 76.0
 const ARM_SECONDS := 0.30
@@ -92,6 +93,10 @@ func entry_fraction(previous: Vector2, current: Vector2, radius: float, earlier:
 
 
 func draw(canvas: CanvasItem, time: float, visual: Dictionary) -> void:
+	if visual.get("Core threat sources", false):
+		Art.anchor_link(canvas,a,b,time>=arms_at,visual.get("High contrast",false),visual.get("Warning outlines",false),
+			visual.get("Reduced flash",false) or visual.get("Gameplay Effects","Standard")=="Low")
+		return
 	var ink := Color.WHITE if visual.get("High contrast", false) else Color("94e8dc")
 	var width := 5.0 if visual.get("Warning outlines", false) else 4.0
 	if time < arms_at:

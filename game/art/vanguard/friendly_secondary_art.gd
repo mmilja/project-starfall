@@ -7,7 +7,11 @@ const Burst := preload("res://shared/missile_burst_profile.gd")
 const Sweep := preload("res://shared/sweep_disc_profile.gd")
 const Rack := preload("res://shared/warden_rack_rank_profile.gd")
 const Relay := preload("res://shared/relay_pod_rank_profile.gd")
-const MODULES := ["missile_burst","sweep_disc","warden_missile_rack","relay_pod"]
+const Rail := preload("res://shared/rail_capacitor_profile.gd")
+const Interceptor := preload("res://shared/interceptor_rank_profile.gd")
+const SignalDart := preload("res://shared/signal_dart_rank_profile.gd")
+const Anchor := preload("res://shared/anchor_shot_profile.gd")
+const MODULES := ["missile_burst","sweep_disc","warden_missile_rack","relay_pod","rail_capacitor","interceptor_pod","signal_dart","anchor_shot"]
 
 
 static func preview(id: String, path: String, rank: int) -> Dictionary:
@@ -21,6 +25,14 @@ static func preview(id: String, path: String, rank: int) -> Dictionary:
 			return {"kind":"arc","route":Sweep.route(Vector2.ZERO,Vector2.UP,frame),"reach":frame.reach}
 		"warden_missile_rack": return {"kind":"lock","firing":Rack.rank(branch,level)}
 		"relay_pod": return {"kind":"pod","firing":Relay.rank(branch,level)}
+		"rail_capacitor":
+			return {"kind":"rail","firing":Rail.profile(_path_key(branch),level)}
+		"interceptor_pod":
+			return {"kind":"interceptor","firing":Interceptor.rank(branch,level)}
+		"signal_dart":
+			return {"kind":"signal","firing":SignalDart.rank(branch,level)}
+		"anchor_shot":
+			return {"kind":"anchor","firing":Anchor.profile(_path_key(branch),level)}
 	return {}
 
 
@@ -67,3 +79,59 @@ static func pod(canvas: CanvasItem, at: Vector2, heading: Vector2, charge: float
 	canvas.draw_polyline(shell,ink,1.2,true)
 	if not reduced:
 		canvas.draw_arc(at,9,-PI/2,-PI/2+TAU*clampf(charge,0.0,1.0),24,edge,1.2,true)
+
+
+static func _path_key(branch: int) -> StringName:
+	return &"A" if branch==Ledger.Path.A else (&"B" if branch==Ledger.Path.B else &"stock")
+
+
+static func lance(canvas: CanvasItem, at: Vector2, heading: Vector2, reduced: bool, high: bool) -> void:
+	var direction := heading.normalized()
+	var n := direction.orthogonal()
+	var tip := at
+	var end := at-direction*14.0
+	var shoulder := at-direction*4.5
+	var ink := Color.WHITE if high else Color("def4ff")
+	canvas.draw_polyline(PackedVector2Array([tip,shoulder-n*2.7,end,shoulder+n*2.7,tip]),ink,1.15,true)
+	canvas.draw_line(tip,end,ink,1.0,true)
+	if not reduced:
+		canvas.draw_line(end,end-direction*5.5,Color(ink,.43),.9,true)
+
+
+static func dart(canvas: CanvasItem, at: Vector2, heading: Vector2, reduced: bool, high: bool) -> void:
+	var f := heading.normalized()
+	var n := f.orthogonal()
+	var tail := at-f*8.0
+	var ink := Color.WHITE if high else Color("aceedc")
+	canvas.draw_polyline(PackedVector2Array([tail-n*3.4,at,tail+n*3.4]),ink,1.4,true)
+	if not reduced:
+		canvas.draw_arc(tail-f*1.4,2.25,0,TAU,11,ink,.8,true)
+
+
+static func intercept_pulse(canvas: CanvasItem, origin: Vector2, axis: float, reach: float, half: float, reduced: bool, high: bool) -> void:
+	var left := axis-half
+	var right := axis+half
+	var ink := Color.WHITE if high else Color("a6f1e0")
+	canvas.draw_arc(origin,reach,left,right,32,ink,1.75,true)
+	for angle: float in [left,right]:
+		var f := Vector2.from_angle(angle)
+		canvas.draw_line(origin+f*(reach-9.0),origin+f*reach,ink,1.75,true)
+	if not reduced:
+		canvas.draw_arc(origin,reach-5.0,left+.04,right-.04,26,Color(ink,.35),1.0,true)
+
+
+static func anchor_link(canvas: CanvasItem, a: Vector2, b: Vector2, armed: bool, high: bool, outlined: bool, reduced: bool) -> void:
+	var ink := Color.WHITE if high else Color("96efda")
+	var edge := Color.WHITE if high else Color("536f86")
+	var width := 5.0 if outlined else 4.0
+	if armed:
+		canvas.draw_line(a,b,ink,width,true)
+		if not reduced:canvas.draw_line(a,b,Color.WHITE,1.0,true)
+	else:
+		canvas.draw_dashed_line(a,b,ink,width,9.0,true,true)
+	var direction := a.direction_to(b)
+	var side := direction.orthogonal()
+	for end: Vector2 in [a,b]:
+		var shell := PackedVector2Array([end+direction*4,end+side*5,end-direction*4,end-side*5,end+direction*4])
+		canvas.draw_colored_polygon(shell.slice(0,4),edge)
+		canvas.draw_polyline(shell,ink,1.1,true)

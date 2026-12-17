@@ -35,6 +35,18 @@ func verify()->void:
 	var near: Dictionary = SecondaryArt.preview("relay_pod","A",5).firing
 	var far: Dictionary = SecondaryArt.preview("relay_pod","B",5).firing
 	check(near.anchor<far.anchor and near.delay<far.delay and near.count==3 and far.count==3, "Relay preview keeps actual anchor and delay differences")
+	var rail_a: Dictionary = SecondaryArt.preview("rail_capacitor","A",5).firing
+	var rail_b: Dictionary = SecondaryArt.preview("rail_capacitor","B",5).firing
+	check(rail_a.lead < rail_b.lead and rail_a.one_pierce and rail_b.one_pierce, "Rail model reads its real lead and contact profile")
+	var narrow: Dictionary = SecondaryArt.preview("interceptor_pod","A",5).firing
+	var wide: Dictionary = SecondaryArt.preview("interceptor_pod","B",5).firing
+	check(narrow.range > wide.range and narrow.half_angle < wide.half_angle and narrow.cap == wide.cap, "Interceptor diagram reads the real cone and finite cap")
+	var short_mark: Dictionary = SecondaryArt.preview("signal_dart","A",5).firing
+	var long_mark: Dictionary = SecondaryArt.preview("signal_dart","B",5).firing
+	check(short_mark.mark_seconds < long_mark.mark_seconds and short_mark.on_launch_damage==0, "Signal model reads actual mark windows and no immediate damage")
+	var early: Dictionary = SecondaryArt.preview("anchor_shot","A",5).firing
+	var planned: Dictionary = SecondaryArt.preview("anchor_shot","B",5).firing
+	check(early.arm < planned.arm and early.half_length < planned.half_length, "Anchor model reads actual arming time and segment width")
 	root.size=Vector2i(720,960)
 	var store:=Store.new()
 	store.save_path=Scope.campaign_path()
