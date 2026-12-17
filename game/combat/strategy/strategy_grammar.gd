@@ -14,6 +14,7 @@ const Support:=preload("res://combat/strategy/support_role_registry.gd")
 const Command:=preload("res://combat/strategy/commander_orders.gd")
 const Volatile:=preload("res://combat/strategy/volatile_death.gd")
 const Returns:=preload("res://combat/strategy/return_reserve.gd")
+const Ramp:=preload("res://combat/strategy/normal_pressure_ramp.gd")
 const VERSION:=1
 const KINDS:=[&"evasive",&"commander_sync",&"commander_alternate",&"volatile_target",&"support_control",&"hive_delivery",&"lens_control",&"fleet_control",&"expert_defense",&"expert_rook",&"bullet_cadence",&"bullet_cadence3",&"bullet_volatile_late",&"bullet_volatile_tail",&"hive_support"]
 const HIVE:=preload("res://combat/encounters/hive.tres")
@@ -411,7 +412,7 @@ static func _demo_pool(root:Dictionary,rule:Dictionary,strategic:Dictionary)->Di
 				evidence.append({"variant":v,"right":right,"debit":result.debit_q,"duration":result.proof.duration,"alternative":Pacing.signature(branch.routes)})
 	return {"ok":true,"maximum":maximum,"evidence":evidence}
 
-static func compile(base:Dictionary,seed:Dictionary,rules:Dictionary,lab_seed:=false,return_rules:Array=[],demo_rules:Array=[])->Dictionary:
+static func compile(base:Dictionary,seed:Dictionary,rules:Dictionary,lab_seed:=false,return_rules:Array=[],demo_rules:Array=[],normal_ramp:=false)->Dictionary:
 	var mode:=_mode(base,seed,lab_seed)
 	if mode.is_empty() or rules.is_empty():return _bad("No authentic mode source or declared recipe")
 	var root:Dictionary=base.base if base.has("mode") else base
@@ -477,6 +478,21 @@ static func compile(base:Dictionary,seed:Dictionary,rules:Dictionary,lab_seed:=f
 		var branch:=Returns._branch(runtime,runtime.waves[index],[])
 		if not branch.ok or branch.q>pool.maximum:return _bad("Actual return reserve outside pool")
 		proofs[rule.to_wave]={"debit":reserved,"selected":branch.q,"pool":pool.evidence,"reverse_pool":reverse_pool.evidence,"rows":[],"spec_signature":Pacing.signature(rule)}
+	var ramp_receipt:Dictionary={}
+	if normal_ramp:
+		if mode!=&"normal":return _bad("Pressure ramp requires authentic Normal source")
+		var forbidden:=proofs.duplicate()
+		for reserve in return_rules:
+			forbidden[reserve.from_wave]=true
+			forbidden[reserve.to_wave]=true
+		for demo in demo_rules:
+			if not demo is Dictionary or not demo.has("wave"):return _bad("Malformed demo rule")
+			forbidden[demo.wave]=true
+		var candidate:=Ramp.apply(runtime,base.route,forbidden)
+		if not candidate.ok:return _bad(candidate.reason)
+		ramp_receipt=candidate.changes
+		for id in ramp_receipt:
+			proofs[id]={"debit":ramp_receipt[id].new,"selected":ramp_receipt[id].new,"rows":[],"spec_signature":ramp_receipt[id].source}
 	var demo_base:CombatEncounter
 	var demo_specs:Array[Dictionary]=[]
 	if not demo_rules.is_empty():
@@ -538,12 +554,13 @@ static func compile(base:Dictionary,seed:Dictionary,rules:Dictionary,lab_seed:=f
 		manifest.demo_specs=demo_specs
 		manifest.demo_base=demo_base
 		manifest.demo_base_signature=Pacing.signature(demo_base)
+	if normal_ramp:manifest.normal_ramp=ramp_receipt
 	manifest.make_read_only()
 	return manifest
 
 static func verify(candidate:Dictionary)->bool:
 	if not candidate.is_read_only() or not candidate.get("ok",false) or not candidate.get("encounter") is CombatEncounter:return false
-	var expected:=compile(candidate.base,candidate.seed,candidate.rules,candidate.get("lab_seed",false),candidate.get("return_rules",[]),candidate.get("demo_rules",[]))
+	var expected:=compile(candidate.base,candidate.seed,candidate.rules,candidate.get("lab_seed",false),candidate.get("return_rules",[]),candidate.get("demo_rules",[]),candidate.has("normal_ramp"))
 	if not expected.ok or expected.size()!=candidate.size():return false
 	for key in expected:
 		if key not in ["base","encounter","demo_base"] and candidate.get(key)!=expected[key]:return false
