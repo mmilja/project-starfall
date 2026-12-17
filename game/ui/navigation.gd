@@ -142,8 +142,8 @@ func _private_text(text: String, size: int, color: Color) -> Label:
 
 func _private_action(label: String, detail: String, callback: Callable, name_override := "", role := "secondary") -> Button:
 	var button := _button(label, callback)
-	RCConsole.action(button, _scale_percent, role)
 	if not name_override.is_empty(): button.name = name_override
+	RCConsole.action(button, _scale_percent, role)
 	if not detail.is_empty(): _private_text(detail, 16, RCConsole.MUTED)
 	return button
 
@@ -900,6 +900,7 @@ func _private_settings(page: String, focus_name: String) -> void:
 	for name_text: String in pages:
 		var tab := _button(name_text, _settings.bind(name_text), tabs)
 		tab.name = "OptionsPage" + name_text
+		RCConsole.decorate(tab, _scale_percent, RCConsole.action_glyph(tab.name, ""))
 		tab.toggle_mode = true
 		tab.button_pressed = name_text == settings_page
 	var body := VBoxContainer.new()

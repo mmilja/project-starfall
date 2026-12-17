@@ -69,7 +69,7 @@ func _ready() -> void:
 	frame.add_child(actions)
 	launch = Button.new()
 	launch.text = "Launch test"
-	ThemeRC.action(launch, scale, "primary")
+	ThemeRC.action(launch, scale, "primary", "forward")
 	actions.add_child(launch)
 	launch.pressed.connect(_launch)
 	var back := Button.new()

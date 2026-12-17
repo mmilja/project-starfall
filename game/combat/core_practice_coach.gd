@@ -12,6 +12,8 @@ var lesson := Lesson.STEER
 var proof: Dictionary = {}
 var _sortie: Node
 var _panel: PanelContainer
+const Console := preload("res://rc/console_theme.gd")
+var _lesson_icon: TextureRect
 var _label: Label
 var _shot_next := 0.0
 var _rail_seen := false
@@ -42,7 +44,17 @@ func _ready() -> void:
 	_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_panel.add_child(_label)
+	var prompt := HBoxContainer.new()
+	prompt.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	prompt.add_theme_constant_override("separation",10)
+	_panel.add_child(prompt)
+	_lesson_icon=TextureRect.new()
+	_lesson_icon.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
+	_lesson_icon.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_lesson_icon.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	prompt.add_child(_lesson_icon)
+	_label.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	prompt.add_child(_label)
 	_emitter = Emitter.new()
 	_emitter.name = "PracticeEmitter"
 	_sortie.add_child.call_deferred(_emitter)
@@ -55,6 +67,7 @@ func refresh_presentation() -> void:
 func _apply_scale() -> void:
 	var scale: int = get_node("/root/LocalProfile").profile.settings.get("UI scale", 100)
 	UI.apply(_panel, scale, 18)
+	_lesson_icon.custom_minimum_size=Vector2.ONE*roundi(20*scale/100.0)
 	if PrivateScope.valid():
 		preload("res://rc/console_theme.gd").apply(_panel,scale)
 
@@ -232,6 +245,8 @@ func _clear_emitter() -> void:
 
 
 func _show() -> void:
+	var icons := ["steer","aim","ammo","shield","shield","rank","rank","rail","confirm"]
+	_lesson_icon.texture=Console.glyph(icons[lesson])
 	var access := get_node("/root/Access")
 	match lesson:
 		Lesson.STEER:
