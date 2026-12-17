@@ -627,6 +627,7 @@ func _private_fit_briefing() -> void:
 		_fit_draft.secondary_path = _fit_secondary_path.get_item_metadata(index)
 		_refresh_fit())
 	_fit_utility_path.item_selected.connect(func(index: int):
+		if _fit_utility_path.is_item_disabled(index): return
 		_fit_draft.utility_path = _fit_utility_path.get_item_metadata(index)
 		_refresh_fit())
 	_private_fit_detail = _private_text("", 17, RCConsole.TEXT)
@@ -671,9 +672,8 @@ func _private_fit_details() -> void:
 		var id: String = gear[slot]
 		lines.append(id.capitalize() + ": " + module.EFFECTS.get(id, "Unavailable") + " " + module.TRADE_OFFS.get(id, ""))
 	var utility: String = gear.utility
-	var ul: Array = CoreFit.UTILITY_LABELS.get(utility, ["Unavailable", "Unavailable"])
 	var path: String = _fit_draft.utility_path
-	lines.append("Utility · " + utility.capitalize() + ": " + (("Faster steering; passive shield pickups only." if utility == "engine_accelerator" else "Baseline rig; passive shield pickups only.") if path == "Stock" else String(ul[0 if path == "A" else 1])))
+	lines.append(CampaignFitView.module_label(utility) + ": " + CampaignFitView.utility_path_help(utility, path))
 	lines.append("Paths · Secondary " + _fit_draft.secondary_path + " / Utility " + path)
 	_private_fit_detail.text = "\n".join(lines)
 	_private_fit_compare.visible = _compare_open
@@ -696,6 +696,8 @@ func _refresh_fit() -> void:
 	_fit_status.text = selected.reason + "\nAppearance: " + String(_fit_draft.style).capitalize()
 	if _is_private_fit():
 		_fit_status.text = "Ready to launch · " + String(_fit_draft.style).capitalize() if selected.ok else selected.reason
+		CampaignFitView.utility_options(_fit_utility_path, _core_campaign_store, _core_campaign_route, _fit_draft)
+		if not selected.ok: _fit_status.text = CampaignFitView.utility_incompatibility(_fit_draft, selected.reason)
 		_private_fit_details()
 	_fit_launch.disabled = not selected.ok or not _normal_campaign.can_brief(_core_campaign_store, _core_campaign_route)
 

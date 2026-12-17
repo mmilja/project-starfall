@@ -51,7 +51,7 @@ static func owned_options(picker:OptionButton,slot:String,owned:Array,selected:S
 	picker.fit_to_longest_item=false
 	for id in Fit.Modules.SLOT_MODULES[slot]:
 		var unlocked:bool=id in owned
-		picker.add_item(String(id).capitalize()+("" if unlocked else " · locked"))
+		picker.add_item(module_label(id)+("" if unlocked else " · locked"))
 		var last:=picker.item_count-1
 		picker.set_item_metadata(last,id)
 		picker.set_item_disabled(last,not unlocked)
@@ -86,3 +86,55 @@ static func source_draft(store:Node,source:int,carried:Dictionary)->Dictionary:
 	if source==-2:return carried.duplicate(true)
 	if source==-1:return Fit.current_draft(store)
 	return Fit.preset_draft(store,source)
+
+## Derive disabled rows from the exact launch contract; never replace the
+## selected path or rewrite carried gear when a pair becomes incompatible.
+static func utility_options(picker: OptionButton, store: Node, route: String, draft: Dictionary) -> void:
+	var utility: String = draft.gear.utility
+	var chosen := draft.get("utility_path", "Stock") as String
+	var descriptors: Array = Fit.UTILITY_LABELS.get(utility, ["Unavailable", "Unavailable"])
+	for i in Fit.PATHS.size():
+		var path: String = Fit.PATHS[i]
+		var candidate := draft.duplicate(true)
+		candidate.utility_path = path
+		var proof := Fit.inspect(store, route, candidate, true)
+		var desc: String = "No utility bonus" if i == 0 else descriptors[i-1]
+		picker.set_item_disabled(i, not proof.ok)
+		picker.set_item_text(i, path + " · " + desc + ("" if proof.ok else " · unavailable"))
+		picker.get_popup().set_item_tooltip(i, utility_path_help(utility, path) if proof.ok else utility_incompatibility(draft, proof.reason))
+	picker.fit_to_longest_item = false
+	picker.tooltip_text = utility_path_help(utility, chosen)
+
+static func module_label(id: String) -> String:
+	return Fit.Utility.LABELS.get(id, id.replace("_", " ").capitalize())
+
+static func utility_incompatibility(draft: Dictionary, fallback: String) -> String:
+	var id: String = draft.gear.utility
+	var path: String = draft.utility_path
+	if id == Fit.Utility.Focus.ID and draft.gear.primary == "threadbeam":
+		return "Focus Lens changes projectile spread. It cannot change Threadbeam’s ray."
+	if id == Fit.Utility.Vector.ID and draft.gear.primary == "threadbeam":
+		return "Vector Lens steers projectiles. It cannot change Threadbeam’s ray."
+	if id == Fit.Utility.Induction.ID and (draft.secondary_path != "Stock" or not Fit.Utility.Induction.supports(draft.gear.secondary)):
+		return "Induction Coil needs Stock Missile Burst, Warden Rack, Rail Capacitor or Signal Dart."
+	if path not in Fit.UTILITY_PATHS.get(id, []):
+		if id == Fit.Utility.SHIELD:
+			return "Choose B for easier shield pickup collection. Shield capacity stays at three."
+		if path == "Stock" and id in Fit.UTILITY_PATHS:
+			return "Choose A or B to use " + module_label(id) + " in Core."
+	return fallback
+
+static func utility_path_help(id: String, path: String) -> String:
+	if path == "Stock":
+		return "Neutral fit. No utility bonus; shields come from pickups."
+	var first := path == "A"
+	match id:
+		Fit.Utility.RIG: return "Reach weapon upgrades from farther away." if first else "Reach ammo and score pickups from farther away."
+		Fit.Utility.ENGINE: return "Faster steering even while firing." if first else "Faster transit; fire to slow down for tighter steering."
+		Fit.Utility.Focus.ID: return "Tighten your projectile spread." if first else "Widen projectile spread as the utility ranks up."
+		Fit.Utility.Vector.ID: return "Bias projectiles with your sideways motion." if first else "Bias projectiles against your motion at higher utility ranks."
+		Fit.Utility.SHIELD: return "Collect shield pickups from farther away. No extra slot."
+		Fit.Utility.Induction.ID: return "Compatible stock secondary shots fly faster but lose reach at higher ranks." if first else "Compatible stock secondary shots gain reach but slow down at higher ranks."
+		Fit.Utility.FLUX: return "Weapon upgrades fall more slowly as the utility ranks up." if first else "Weapon upgrades fall faster at higher ranks."
+		Fit.Utility.SUPPLY: return "Secondary ammo falls more slowly." if first else "Secondary ammo falls faster and gains pickup reach as the utility ranks up."
+	return "No Core utility effect."
