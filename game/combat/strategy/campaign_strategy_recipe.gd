@@ -22,7 +22,7 @@ static func rules(route:String,mode:StringName)->Dictionary:
 		var expert:=rules(route,Seed.EXPERT)
 		for id in expert:
 			if expert[id].kind in [&"expert_defense",&"expert_rook"]:chosen[id]=expert[id]
-			elif expert[id].kind==&"expert_defense_tight":chosen[id]={"kind":&"expert_defense","early":false}
+			elif expert[id].kind==&"expert_defense_tight":chosen[id]=expert[id]
 		# Independent dense mode: preserve visible original groups when the
 		# later protected arrival would overlap an already paid projectile.
 		for id in chosen.keys():

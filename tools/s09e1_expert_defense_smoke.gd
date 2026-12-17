@@ -69,13 +69,13 @@ func verify_campaign_windows()->void:
 	var choices:={"orbital_defense":&"r18_last_sweep","dead_colony":&"r19_loading_rail","crimson_nebula":&"r20_2_4","the_hive":&"r21_4_3","event_horizon":&"r22_2_3","final_armada":&"r23_2_3"}
 	for route in choices:
 		var expected_kind:=&"expert_defense_tight" if route in ["the_hive","event_horizon"] else &"expert_defense"
-		check(Recipe.rules(route,Seed.EXPERT)[choices[route]].kind==expected_kind and Recipe.rules(route,Seed.EXPERT_BULLET_CAMPAIGN)[choices[route]].kind==&"expert_defense","Only the two named Expert routes change")
+		check(Recipe.rules(route,Seed.EXPERT)[choices[route]].kind==expected_kind and Recipe.rules(route,Seed.EXPERT_BULLET_CAMPAIGN)[choices[route]].kind==expected_kind,"Only the two named routes change in the two Expert modes")
 		for mode in [Seed.NORMAL,Seed.BULLET_CAMPAIGN]:
 			check(Recipe.rules(route,mode).values().all(func(rule):return not String(rule.kind).begins_with("expert_")),"No Expert timing in Normal or Normal Bullet")
-	# The ordinary gate only recompiles the two changed Expert sources.
-	# Opt in to the wider source matrix for calibration.
+	# The ordinary gate recompiles the two changed sources in each
+	# Expert mode. Opt in to Normal controls and extra seeds locally.
 	var matrix:bool="--q04-source-matrix" in OS.get_cmdline_user_args()
-	var modes:Array=[Seed.NORMAL,Seed.EXPERT,Seed.BULLET_CAMPAIGN,Seed.EXPERT_BULLET_CAMPAIGN] if matrix else [Seed.EXPERT]
+	var modes:Array=[Seed.NORMAL,Seed.EXPERT,Seed.BULLET_CAMPAIGN,Seed.EXPERT_BULLET_CAMPAIGN] if matrix else [Seed.EXPERT,Seed.EXPERT_BULLET_CAMPAIGN]
 	for route in ["the_hive","event_horizon"]:
 		for mode in modes:
 			for root_index in (2 if matrix else 1):
@@ -89,7 +89,7 @@ func verify_campaign_windows()->void:
 				var wave_id:StringName=choices[route]
 				var wave:WaveDefinition=current.encounter.waves.filter(func(w):return w.id==wave_id)[0]
 				var owners:=wave.spawns.filter(func(a):return a.expert_defense_cycles>0)
-				var tight:bool=mode==Seed.EXPERT and route in ["the_hive","event_horizon"]
+				var tight:bool=mode in [Seed.EXPERT,Seed.EXPERT_BULLET_CAMPAIGN] and route in ["the_hive","event_horizon"]
 				if mode in [Seed.EXPERT,Seed.EXPERT_BULLET_CAMPAIGN]:
 					check(owners.size()==1,"Exactly one finite armored slot")
 					if owners.size()!=1:continue
