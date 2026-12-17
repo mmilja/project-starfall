@@ -385,16 +385,33 @@ func _verify(title: Node) -> void:
 	if absf(practice._ship.position.x-360)>2 or practice._ship.position.y != straight_y:
 		_fail("Practice mouse movement not flat")
 		return
-	# Advance optional lessons to the actual shield collection; no fake tier or shield state.
-	coach.skip_lesson();coach.skip_lesson()
-	for i in 60: practice._physics_process(1.0/60.0)
+	# Reach the shield lesson using the same real primary and secondary actions.
+	Input.action_press(practice.control_action(&"primary_fire"))
+	for i in 200:
+		if coach.proof.has(&"primary_contacts"): break
+		if coach._stationary_hit:
+			for enemy in practice._waves.live_enemies:
+				if enemy.spawn.id == &"moving_drone":
+					motion.position = get_tree().root.get_final_transform() * Vector2(enemy.position.x,500)
+					get_tree().root.push_input(motion)
+		practice._ship._physics_process(1.0/60.0)
+		practice._physics_process(1.0/60.0)
+	Input.action_release(practice.control_action(&"primary_fire"))
+	for down in [true, false]:
+		var secondary_press := InputEventAction.new()
+		secondary_press.action = practice.control_action(&"secondary_fire")
+		secondary_press.pressed = down
+		get_tree().root.push_input(secondary_press)
+	practice._physics_process(1.0/60.0)
+	motion.position = get_tree().root.get_final_transform() * Vector2(360,500)
+	get_tree().root.push_input(motion)
 	var Coach := preload("res://combat/core_practice_coach.gd")
-	if coach.lesson != Coach.Lesson.ABSORB or practice.run.passive_shields != 1:
-		_fail("Actual practice shield not collected")
-		return
-	coach._action.pressed.emit()
-	if not coach._emitter.active or not coach._emitter.charging or not practice._bolts.is_empty():
-		_fail("Training emitter did not visibly announce before launch")
+	for i in 160:
+		if coach._emitter.charging: break
+		practice._ship._physics_process(1.0/60.0)
+		practice._physics_process(1.0/60.0)
+	if coach.lesson != Coach.Lesson.ABSORB or practice.run.passive_shields != 1 or not coach._emitter.charging or not practice._bolts.is_empty():
+		_fail("Training emitter did not visibly announce after actual shield collection")
 		return
 	var emission: Vector2 = coach._shot_origin
 	var witnessed := false
@@ -406,7 +423,14 @@ func _verify(title: Node) -> void:
 	if not witnessed or coach.lesson != Coach.Lesson.RANK_LOSS or practice.run.passive_shields != 0 or practice.run.primary_tier != 3 or _store.profile != practice_before:
 		_fail("Visible training emitter actual origin/shield/no-bank mismatch")
 		return
-	coach.back()
+	var practice_nav := practice.get_node("Navigation")
+	practice_nav._pause()
+	var practice_back: Array[Node] = practice_nav.options.find_children("*", "Button", true, false).filter(
+		func(b: Button) -> bool: return b.text == "Back to practice briefing")
+	if practice_back.size() != 1:
+		_fail("Practice pause return missing")
+		return
+	practice_back[0].pressed.emit()
 	await get_tree().scene_changed
 	get_tree().current_scene.options.get_node("SkipPractice").pressed.emit()
 	await get_tree().scene_changed

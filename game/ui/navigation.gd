@@ -807,6 +807,10 @@ func _menu(focus_settings := false) -> void:
 	if combat:
 		var sortie := get_parent()
 		if sortie.is_core_practice():
+			_button("Restart practice", func():
+				_resume()
+				sortie.retry()
+			)
 			_button("Back to practice briefing", _go.bind("res://ui/c14_practice_briefing.tscn"))
 		elif sortie.is_core_cohesive_pilot():
 			_button("Back to Core briefing", _go.bind(COHESIVE_BRIEFING))

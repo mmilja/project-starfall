@@ -66,43 +66,54 @@ func verify() -> void:
 	move_mouse(360)
 	steps(36, true)
 	check(coach.lesson == Coach.Lesson.ABSORB and scene.run.passive_shields == 1, "Real falling shield pickup collected")
-	coach._action.pressed.emit()
+	check(coach._panel.find_children("*", "Button", true, false).is_empty() and coach._panel.mouse_filter == Control.MOUSE_FILTER_IGNORE, "Flight instruction has no click targets")
+	steps(50)
+	check(coach._emitter.active and coach._emitter.charging and scene._bolts.is_empty(), "Visible shielded emitter warns without a click")
+	Input.action_press(fire)
+	var blocked := false
+	for _frame in 35:
+		steps(1)
+		blocked = blocked or coach._emitter.blocked_until >= scene.run.elapsed_time
+	Input.action_release(fire)
+	check(blocked, "Real primary stream stops at shield and paints an impact")
 	move_mouse(155)
-	steps(105, true)
-	check(coach.lesson == Coach.Lesson.ABSORB and scene.run.passive_shields == 1, "Opt-in shot can be dodged without advancing proof or losing the charge")
+	steps(65, true)
+	check(coach.lesson == Coach.Lesson.ABSORB and scene.run.passive_shields == 1, "First automatic shot can be dodged without consuming the shield")
+	for _frame in 150:
+		if coach.lesson != Coach.Lesson.ABSORB: break
+		steps(1)
+	check(coach.lesson == Coach.Lesson.RANK_LOSS and scene.run.passive_shields == 0 and scene.run.primary_tier == 3, "Recurring live shot proves unchanged tier through shield")
+	for _frame in 150:
+		if coach.lesson != Coach.Lesson.RANK_LOSS: break
+		steps(1)
+	check(coach.lesson == Coach.Lesson.RECOVER and scene.run.primary_tier == 2, "Unshielded contact really lowers rank")
 	move_mouse(360)
-	steps(30, true)
-	coach._action.pressed.emit()
-	steps(36)
-	check(coach.lesson == Coach.Lesson.RANK_LOSS and scene.run.passive_shields == 0 and scene.run.primary_tier == 3, "Opt-in live shot proves unchanged tier through shield")
-	steps(60)
-	coach._action.pressed.emit()
-	steps(36)
-	check(coach.lesson == Coach.Lesson.RECOVER and scene.run.primary_tier == 2, "Opt-in unshielded damage really lowers rank")
-	steps(36, true)
+	steps(44, true)
 	check(coach.lesson == Coach.Lesson.RAIL and scene.run.primary_tier == 3, "Collect actual guaranteed sandbox upgrade for +1")
-	coach._action.pressed.emit()
-	steps(6)
+	for _frame in 60:
+		if scene._waves.current_rail() == coach._rail(): break
+		steps(1)
 	check(scene._waves.current_rail() == coach._rail() and not scene._waves.rail_active(coach._rail()), "Real authored rail warning precedes active hitbox")
+	for _frame in 200:
+		if coach._rail_failed: break
+		steps(1)
+	check(coach._rail_failed and scene.run.primary_tier == 2 and not coach.proof.has(&"rail_safe"), "Unsafe pass costs a tier and retries without false credit")
 	move_mouse(155)
-	steps(190, true)
-	check(coach.lesson == Coach.Lesson.COMPLETE and coach.proof.has(&"rail_safe") and scene.run.primary_tier == 3 and scene.run.is_alive(),
+	steps(310, true)
+	check(coach.lesson == Coach.Lesson.COMPLETE and coach.proof.has(&"rail_safe") and scene.run.primary_tier == 2 and scene.run.is_alive(),
 		"Actual gap traversal survives full real rail interval")
 	check(context.get_meta(&"core_practice_seen", {}) == {"version": 1, "status": "completed"}, "Completed beats retained only in versioned session status")
 	check(scene.run.pending_unlocks.is_empty() and store.load_profile() == OK and store.profile == banked, "No score, gear, ammo or completion is saved")
 
-	coach._action.pressed.emit()
+	var nav := scene.get_node("Navigation")
+	nav._pause()
+	var restart: Button = nav.options.find_children("*", "Button", true, false).filter(func(b: Button): return b.text == "Restart practice").front()
+	restart.pressed.emit()
 	scene._ship.set_physics_process(false)
-	check(coach.lesson == Coach.Lesson.STEER and coach.proof.is_empty() and scene.run.primary_tier == 3, "Practice again resets session-only state")
-	for _step in 7:
-		coach._skip.pressed.emit()
-	coach._action.pressed.emit()
-	steps(175)
-	check(coach.lesson == Coach.Lesson.RAIL and coach._rail_failed and scene.run.primary_tier == 2 and not coach.proof.has(&"rail_safe"),
-		"Actual unsafe rail contact lowers rank and never credits the safe crossing")
-	coach._skip.pressed.emit()
-	check(coach.lesson == Coach.Lesson.COMPLETE and coach.proof.is_empty() and coach.skipped, "Every teaching beat can be skipped without waiting")
-	coach.back()
+	check(not paused and coach.lesson == Coach.Lesson.STEER and coach.proof.is_empty() and scene.run.primary_tier == 3, "Pause restart resets session-only state")
+	nav._pause()
+	var back: Button = nav.options.find_children("*", "Button", true, false).filter(func(b: Button): return b.text == "Back to practice briefing").front()
+	back.pressed.emit()
 	await scene_changed
 	check(current_scene.scene_file_path == BRIEFING, "Return stops at briefing, no automatic combat")
 	activate("Skip practice", true)
@@ -116,6 +127,7 @@ func verify() -> void:
 	while Time.get_ticks_msec() < deadline:
 		await process_frame
 	if failures == 0:
+		print("Q16 hands-on practice timed source, shield impact, rail and pause passed")
 		print("C14 optional briefing, all live Core practice beats, skip and no bank passed")
 	quit(int(failures != 0))
 
