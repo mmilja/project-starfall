@@ -10,6 +10,11 @@ func title_for(store:Node)->Node:
 		title.options.get_node("Campaign").pressed.emit();await process_frame
 	return title
 
+func check_shared_hangar(panel:Node, context:String)->void:
+	var display:=panel.find_child("FitPreview",true,false)
+	var source:=panel.find_child("FitSource",true,false)
+	check(display!=null and source is OptionButton and display.find_child("ActualFittings",true,false)!=null,"Shared fitted UI on actual "+context)
+
 func verify()->void:
 	root.size=Vector2i(720,960)
 	node_added.connect(func(node:Node):
@@ -36,6 +41,7 @@ func verify()->void:
 		menu.options.get_node(button).pressed.emit();await process_frame
 		var panel:=menu.get_node_or_null("FullBulletBriefing")
 		if panel==null:check(false,"Mode briefing missing");quit(1);return
+		check_shared_hangar(panel,mode+" title entry")
 		panel.find_child("LaunchFullBulletStage",true,false).pressed.emit();await scene_changed
 		var scene:=current_scene as Sortie;await quiet(scene)
 		var dense:Dictionary=scene.full_bullet_manifest()
@@ -51,6 +57,7 @@ func verify()->void:
 		menu.options.get_node(replay_name).pressed.emit();await process_frame
 		panel=menu.get_node_or_null("FullBulletBriefing")
 		if panel==null:check(false,"Mode replay briefing missing");quit(1);return
+		check_shared_hangar(panel,mode+" standalone replay")
 		panel.find_child("LaunchFullBulletStage",true,false).pressed.emit();await scene_changed
 		scene=current_scene as Sortie;await quiet(scene)
 		check(scene.sector_id==Fit.ARMADA and scene._expert_journey.origin().kind=="standalone" and scene.full_bullet_manifest().mode==mode,"Actual unlocked standalone different route")
