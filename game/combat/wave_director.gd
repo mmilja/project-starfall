@@ -27,6 +27,7 @@ signal linked_announced(id: StringName, time: float)
 signal objective_fact(wave: StringName, source: StringName, event: StringName, serial: int, opening: int, attack: StringName)
 
 signal special_warning(behavior: int)
+signal enemy_entered(wave: int, actor: LiveEnemy)
 signal enemy_defeated(serial: int)
 signal authored_enemy_defeated(wave: int, source: StringName, position: Vector2)
 signal authored_enemy_exited(wave: int, source: StringName, position: Vector2)
@@ -863,6 +864,7 @@ func advance(time: float) -> void:
 			entrant.visibility = 0.0
 			entrant.next_attack_at = entrant.started_at + entrant.ambush.first_attack
 		live_enemies.append(entrant)
+		enemy_entered.emit(wave_index, entrant)
 		if _committed_convoy_bays.has(spawn.id):
 			var release:Dictionary=_committed_convoy_bays[spawn.id]
 			_committed_convoy_bays.erase(spawn.id)
