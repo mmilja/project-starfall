@@ -1261,7 +1261,7 @@ func _restart_attempt(reproduced: Dictionary) -> void:
 		var lab_rules:Dictionary=recipe.rules(sector_id,strategy_seed.get("director",&"")) if _strategy_lab_current else _strategy_lab_rules
 		var lab_returns:Array=recipe.return_rules(strategy_base,strategy_seed.get("director",&"")) if _strategy_lab_current else []
 		var lab_demos:Array=recipe.demo_rules(sector_id,strategy_seed.get("director",&"")) if _strategy_lab_current else []
-		var candidate:Dictionary=load("res://combat/strategy/strategy_grammar.gd").compile(strategy_base,strategy_seed,lab_rules,true,lab_returns,lab_demos) if is_private_lab() else {}
+		var candidate:Dictionary=load("res://combat/strategy/strategy_grammar.gd").compile(strategy_base,strategy_seed,lab_rules,true,lab_returns,lab_demos,_strategy_lab_current and strategy_seed.get("director",&"")==AttemptSeed.NORMAL) if is_private_lab() else {}
 		var migrated:ManifestRecovery
 		if candidate.get("ok",false):migrated=load("res://combat/pressure/rc2_integrated_recovery.gd").rebase_strategy(_manifest_recovery,candidate)
 		if migrated==null or not _waves.install_strategy_grammar(candidate,_core_record_probe_store,_volatile_tail_active):
