@@ -1,5 +1,7 @@
 extends "res://combat/terminal_encounter.gd"
 
+const HorizonFittings := preload("res://rc/horizon_fittings.gd")
+
 const LEAD := 1.25
 const OPEN_AT := LEAD + SortieCurve.DURATION
 const CYCLE := OPEN_AT + 2.0
@@ -83,17 +85,23 @@ func _draw() -> void:
 			draw_dashed_line(target_center(1), preview.position_at(0), Color.WHITE if threat_visual().get("High contrast", false) else Color("ffe3a0"), 2, 8)
 		preview.draw_warning(self, threat_visual() if core_threat_sources else {})
 	var core := target_center(0)
-	if rc2_redesign:_draw_rc2_chassis()
-	draw_line(core, target_center(1), Color("#716281"), 12)
-	draw_circle(core, 31, Color("#39304b"))
-	draw_texture_rect(preload("res://rc/art/flagships/part_reactor.webp"),Rect2(core-Vector2.ONE*(target_radius(0)),Vector2.ONE*2.0*(target_radius(0))),false,Color.WHITE if exposed(0) else Color("63717d"))
-	draw_string(ThemeDB.fallback_font, core + Vector2(-40, 48), "Core open" if exposed(0) else "Core sealed")
-	draw_texture_rect(preload("res://art/event_horizon/emitter.svg"), Rect2(target_center(1) - Vector2(32, 24), Vector2(64, 48)), false, Color.WHITE if hp[1] > 0 else Color.DIM_GRAY)
+	if rc2_redesign:
+		_draw_rc2_chassis()
+		var energy := Color.WHITE if threat_visual().get("High contrast", false) else Color("e4c690")
+		HorizonFittings.draw_mount(self,core,target_radius(0),&"core",hp[0]>0,exposed(0),energy)
+		HorizonFittings.draw_mount(self,target_center(1),target_radius(1),&"lens",hp[1]>0,preview!=null and hp[1]>0,energy)
+		draw_string(ThemeDB.fallback_font,core+Vector2(-40,48),"Core open" if exposed(0) else "Core sealed")
+	else:
+		draw_line(core, target_center(1), Color("#716281"), 12)
+		draw_circle(core, 31, Color("#39304b"))
+		draw_texture_rect(preload("res://rc/art/flagships/part_reactor.webp"),Rect2(core-Vector2.ONE*(target_radius(0)),Vector2.ONE*2.0*(target_radius(0))),false,Color.WHITE if exposed(0) else Color("63717d"))
+		draw_string(ThemeDB.fallback_font, core + Vector2(-40, 48), "Core open" if exposed(0) else "Core sealed")
+		draw_texture_rect(preload("res://art/event_horizon/emitter.svg"), Rect2(target_center(1) - Vector2(32, 24), Vector2(64, 48)), false, Color.WHITE if hp[1] > 0 else Color.DIM_GRAY)
 
 
 func _draw_rc2_chassis()->void:
 	var core:=target_center(0)
 	var relay:=target_center(1)
 	draw_texture_rect(preload("res://rc/art/flagships/gravity_custodian.webp"),Rect2(Vector2(core.x-78.0,core.y-104.0),Vector2(maxf(156.0,relay.x-core.x+126.0),169.0)),false)
-	draw_line(core+Vector2(18,-45),relay,Color("9da9e7"),7,true)
+	draw_line(core+Vector2(18,-45),relay,Color("77769b") if hp[1]>0 else Color("464455"),6,true)
 	draw_arc(relay,36,0,TAU,40,Color("e4c690") if hp[1]>0 else Color.DIM_GRAY,3,true)

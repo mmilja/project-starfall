@@ -100,11 +100,27 @@ func _draw_hive_ribs() -> void:
 				var y := 300.0*i+hive_rib_offset(depth)+23.0*float(side)
 				draw_colored_polygon(PackedVector2Array([Vector2(x,y-20),Vector2(x+flank*.6,y),Vector2(x+flank,y+44),Vector2(x+flank*.8,y+65),Vector2(x+flank*.38,y+34),Vector2(x,y+21)]),ink)
 
+func horizon_echo_offset(depth: int) -> float:
+	return fposmod(scroll_clock*(.70 if depth==0 else 1.65),420.0)
+
+func _draw_horizon_echoes() -> void:
+	# Quiet lensing ribbons at the very edge, not the trajectory grammar
+	# of the real amber curves. No actor, pulse, or contact in this layer.
+	for depth in (1 if density==24 else 2):
+		var ink := Color(.16,.127,.23,.22) if depth==0 else Color(.18,.15,.25,.19)
+		for side in [-1,1]:
+			var x := 0.0 if side==1 else extent.x
+			var flank := float(side)*(65.0 if depth==0 else 37.0)
+			for i in range(-1,int(extent.y/420.0)+1):
+				var y := 420.0*i+horizon_echo_offset(depth)
+				draw_colored_polygon(PackedVector2Array([Vector2(x,y),Vector2(x+flank*.51,y+27),Vector2(x+flank,y+96),Vector2(x+flank*.87,y+132),Vector2(x+flank*.48,y+67),Vector2(x,y+47)]),ink)
+
 func _draw() -> void:
 	if index==0: _draw_orbital_trusses()
 	elif index==1: _draw_colony_conveyors()
 	elif index==2: _draw_crimson_filaments()
 	elif index==3: _draw_hive_ribs()
+	elif index==4: _draw_horizon_echoes()
 	for i in density:
 		var at:=particle_position(i)
 		var ink:=Color(TINTS[index],0.46 if i%3==0 else 0.32)
