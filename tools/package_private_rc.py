@@ -50,7 +50,8 @@ def overlay(stage, commit):
     text = path.read_text(encoding='utf-8')
     old = 'config/name="Project Starfall"\nrun/main_scene="res://rc/core_entry.tscn"\nconfig/version="RC5"'
     assert text.count(old) == 1, 'Unexpected ordinary project entry'
-    text = text.replace(old, f'config/name="Project Starfall RC5"\nconfig/version="RC5-private-{commit[:7]}"\nrun/main_scene="{ENTRY}"')
+    # The diagnostic app name is a save-isolation identity, not its release label.
+    text = text.replace(old, f'config/name="Project Starfall RC2"\nconfig/version="RC5-private-{commit[:7]}"\nrun/main_scene="{ENTRY}"')
     path.write_text(text, encoding='utf-8')
     presets = stage / 'export_presets.cfg'
     text = presets.read_text(encoding='utf-8')
