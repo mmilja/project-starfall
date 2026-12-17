@@ -786,15 +786,15 @@ func _menu(focus_settings := false) -> void:
 	if not combat:
 		_retired_entry()
 		return
-	_heading("Sortie paused")
+	_heading("Flight paused" if get_parent().is_core_practice() else "Paused")
 	var resume := _button("Resume", _resume)
 	if get_parent().private_core_ui(): RCConsole.action(resume, _scale_percent, "primary")
 	resume.grab_focus()
 	var access := get_node("/root/Access")
 	var resume_hint := Label.new()
-	resume_hint.text = "Resume / pause: " + access.binding_label(&"drill_pause")
+	resume_hint.text = "Pause / resume: " + access.binding_label(&"drill_pause")
 	if _core_controls_active():
-		resume_hint.text += "\n" + get_parent().core_control_hint()
+		resume_hint.tooltip_text = get_parent().core_control_hint()
 	resume_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	options.add_child(resume_hint)
 	var settings := _button("Settings", _settings)

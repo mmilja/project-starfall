@@ -1985,7 +1985,7 @@ func _finish_core_campaign_handoff() -> void:
 	if private_core_ui():
 		%ResultTitle.text = "Campaign complete" if _armada_qualification and _victory_saved and _normal_campaign.origin().kind == "campaign" else "Sector cleared"
 		%ResultTitle.add_theme_color_override("font_color", Color("9be7e2"))
-		_final_score.text = private_result_summary() + ("\nProgress saved" if _victory_saved else "\nSave pending · Retry Save")
+		_final_score.text = private_result_summary() + ("\nProgress saved" if _victory_saved else "\nNot saved yet. Retry save to keep this clear.")
 		if not snapshot.is_empty():
 			for id: String in snapshot.rewards:
 				_final_score.text += "\n%s · %s" % [id.capitalize(), "already owned" if id in _core_campaign_owned else ("recovered" if _victory_saved else "pending")]
@@ -2881,14 +2881,37 @@ func _show_results() -> void:
 func _private_result_actions() -> void:
 	var console := preload("res://rc/console_theme.gd")
 	var percent: int = get_node("/root/LocalProfile").profile.settings.get("UI scale", 100)
-	_retry_button.text = "Retry"
+	var actions := _retry_button.get_parent() as HFlowContainer
+	var content := actions.get_parent()
+	var main := content.get_node_or_null("ResultsPrimaryAction") as VBoxContainer
+	if main == null:
+		main = VBoxContainer.new()
+		main.name = "ResultsPrimaryAction"
+		main.add_theme_constant_override("separation", 8)
+		content.add_child(main)
+		content.move_child(main, actions.get_index())
+		var next_button := %NextSector as Button
+		var save_button := %SaveRetry as Button
+		next_button.reparent(main, false)
+		save_button.reparent(main, false)
+	var onward := %NextSector as Button
+	var save := %SaveRetry as Button
+	# A single full-width primary action at any UI size; secondary actions
+	# and the mode offers stay in their original shared flow.
+	onward.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	save.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	save.text = "Retry save"
+	save.tooltip_text = "Save this result without repeating the sortie."
+	_retry_button.text = "Retry sortie"
 	_retry_button.tooltip_text = "Start a new variation."
 	%DefeatReturnButton.text = "Back to Test Lab" if is_private_lab() else "Back to Campaign"
 	%DefeatReturnButton.tooltip_text = %DefeatReturnButton.text
-	console.action(_retry_button, percent, "primary" if not %NextSector.visible and not %SaveRetry.visible else "secondary")
-	console.action(%NextSector, percent, "primary")
-	console.action(%SaveRetry, percent, "primary")
+	console.action(_retry_button, percent, "primary" if not onward.visible and not save.visible else "secondary")
+	console.action(onward, percent, "primary")
+	console.action(save, percent, "primary")
 	console.action(%DefeatReturnButton, percent, "back")
+	if save.visible and not save.has_focus(): save.grab_focus()
+	elif onward.visible and not onward.has_focus(): onward.grab_focus()
 
 
 func private_result_summary() -> String:
