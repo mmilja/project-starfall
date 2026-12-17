@@ -283,6 +283,14 @@ func add_adaptive_offer(id: StringName, position: Vector2, wave: int, proof := &
 	_pickups.append(pickup)
 
 
+func expire_adaptive_offer(id: StringName, reason: StringName) -> void:
+	for index in range(_pickups.size()-1,-1,-1):
+		if not id.is_empty() and _pickups[index].adaptive_id==id:
+			_pickups.remove_at(index)
+			adaptive_offer_removed.emit(id,reason)
+			return
+
+
 func expire_adaptive_offers(cleared_wave: int, reason: StringName) -> void:
 	for index in range(_pickups.size() - 1, -1, -1):
 		var pickup := _pickups[index]

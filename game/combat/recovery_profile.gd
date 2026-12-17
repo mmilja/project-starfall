@@ -55,6 +55,10 @@ func rank_cap() -> int:
 	return _cap
 
 
+func final_expected_rank_centi() -> int:
+	return _anchors.back().y if not _anchors.is_empty() else -1
+
+
 func opportunity(id: StringName) -> Dictionary:
 	return _opportunities.get(id, {})
 

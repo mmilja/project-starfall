@@ -478,5 +478,9 @@ func settle(run: State, pickup_range: PickupRange, current_wave: int, rail: Reso
 	_queue.clear()
 
 
+func terminal_expected_rank_centi() -> int:
+	return _drop.terminal_expected_rank_centi() if _drop!=null else -1
+
+
 func removed(id: StringName, reason: StringName) -> void:
 	trace.append({"id": id, "removed": reason})
