@@ -10,7 +10,7 @@ const RANGE := 1800.0
 const INTERVALS := {4: 0.25, 5: 0.235, 6: 0.235, 7: 0.225, 8: 0.225, 9: 0.225, 10: 0.215}
 const LABELS := {
 	4: "Staggered heavy volley", 5: "Faster heavy volley", 6: "Tight inner pair",
-	7: "Faster inner pair", 8: "Periodic compact volley", 9: "Short re-entry stagger",
+	7: "Faster inner pair", 8: "Periodic compact volley", 9: "Compact volley with a drive bolt",
 	10: "Fast heavy cadence",
 }
 
@@ -27,8 +27,13 @@ static func volley(tier: int, index: int, reentry: bool) -> Array[Dictionary]:
 		outer = 3.0
 	if tier >= 9 and reentry:
 		delay = 0.015
+	var tail := _shot(outer * side, delay)
+	# The earned fourth volley can put its last heavy bolt through a
+	# moving opening earlier, without increasing its payload or count.
+	if tier >= 9 and index % 4 == 0:
+		tail.speed = 920.0
 	return [_shot(0.0 if tier < 6 else -inner * side, 0.0),
-		_shot(-outer * side if tier < 6 else inner * side, 0.0), _shot(outer * side, delay)]
+		_shot(-outer * side if tier < 6 else inner * side, 0.0), tail]
 
 
 static func _shot(offset: float, delay: float) -> Dictionary:

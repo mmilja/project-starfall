@@ -60,7 +60,9 @@ static func volley(module: String, tier: int, index: int, returning: bool, side 
 					result.append(shot(-15.0 + 10.0 * i, 0, 0.0 if i in [0,3] else second, 800, 900))
 		else:
 			var pierce: int = 1 if tier >= 8 and index % 4 == 0 else 0
-			if tier >= 9 and returning:
+			if tier >= 9 and index % 4 == 0:
+				# Every fourth earned volley gives a real center pair
+				# without asking the player to release and tap for it.
 				result.append(shot(-3,0,0,920,900,-1,0,pierce))
 				result.append(shot(3,0,0,920,900))
 			else:
@@ -77,7 +79,9 @@ static func volley(module: String, tier: int, index: int, returning: bool, side 
 		if tier == 10:
 			outer = 30.0 if index % 2 == 1 else 24.0
 			inner = 12.0 if index % 2 == 1 else 6.0
-		if tier >= 9 and returning:
+		if tier >= 9 and (returning or index % 6 == 0):
+			# An earned close fan gives sustained fire a periodic answer
+			# to a narrow lane. A pause can still shift its timing.
 			inner = 4.0
 		result.append(shot(0,0,0,480,900))
 		for sign_value: float in [-1,1]:
@@ -100,5 +104,5 @@ static func feature_label(module: String, tier: int) -> String:
 		return Warden.LABELS.get(tier, "Standard pattern")
 	if module == Crossline.MODULE:
 		return Crossline.LABELS.get(tier, "Standard pattern")
-	var names := ["Grouped cadence","Center tail","Compressed volley","Fast center lead","Periodic pierce","Re-entry pair","Full-field tail"] if module == "pulse_cannon" else ["Forking outer fan","Staggered outer pair","Tighter inner fan","Slow outer coverage","Periodic flank pair","Re-entry fan","Wide / dense alternation"]
+	var names := ["Grouped cadence","Center tail","Compressed volley","Fast center lead","Periodic pierce","Paired center strike","Full-field tail"] if module == "pulse_cannon" else ["Forking outer fan","Staggered outer pair","Tighter inner fan","Slow outer coverage","Periodic flank pair","Close-lane fan","Wide / dense alternation"]
 	return names[clampi(tier,4,10)-4]

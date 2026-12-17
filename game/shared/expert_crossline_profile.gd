@@ -41,6 +41,10 @@ static func row(tier:int,index:int,side:int,reentry:bool,streak:int,followup:Str
 				interval=0.125;next="ordered"
 		elif tier>=14 and pair%12==11:
 			angle=9.0
+	# Alternate the learned very close crossing with the Expert
+	# intermediate crossing while preserving all ordered/earned pairs.
+	if tier==11 and pair%8==0:
+		angle=7.0
 	var event:=Base.volley(10,index,false,side)[0]
 	event.angle=deg_to_rad(angle*side)
 	return {"event":event,"interval":interval,"followup":next,"consumed":consumed}

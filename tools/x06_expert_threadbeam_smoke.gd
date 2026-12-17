@@ -150,7 +150,7 @@ func verify_beam_micro()->void:
 	var gap11_expire:=beam_gap(scene,11,3)
 	var gap14:=beam_gap(scene,14,3)
 	var gap14_expire:=beam_gap(scene,14,4)
-	check(not gap10.preserved and gap11.preserved and is_equal_approx(gap11.reacquired_time,0.4) and not gap11_expire.preserved and gap14.preserved and is_equal_approx(gap14.reacquired_time,0.4) and not gap14_expire.preserved,"Actual two/three tick exact identity grace and hard expiry")
+	check(gap10.preserved and gap10.reacquired_time < gap10.before_time and gap11.preserved and is_equal_approx(gap11.reacquired_time,0.4) and not gap11_expire.preserved and gap14.preserved and is_equal_approx(gap14.reacquired_time,0.4) and not gap14_expire.preserved,"Actual Normal partial lock, Expert two/three tick full lock and hard expiry")
 	clear_beam(scene)
 	var target:=beam_actor(scene,Vector2(360,800-750))
 	beam_steps(scene,11,1)

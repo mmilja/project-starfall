@@ -92,6 +92,31 @@ func legacy_and_advanced(scene: Sortie) -> void:
 	Input.action_press("primary_fire")
 
 
+func same_target_tracking_slip(scene:Sortie)->void:
+	var on_axis:=MUZZLE.origin + Vector2.UP * 150
+	for tier in [8,9,10]:
+		reset_targets(scene)
+		var target:=actor(scene,on_axis)
+		sample(scene,tier,40)
+		var mature:=scene._beam_time
+		var hp:=target.health
+		target.position+=Vector2.RIGHT*45
+		sample(scene,tier,2)
+		check(target.health==hp and scene._beam_damage==0.0,"Missing the ray never damages a tracked enemy")
+		target.position=on_axis
+		sample(scene,tier,1)
+		check(is_equal_approx(scene._beam_time,mature*0.70+STEP if tier>=9 else STEP),"Only tiers 9 and 10 keep a partial lock through two missing ticks")
+		target.position+=Vector2.RIGHT*45
+		sample(scene,tier,4)
+		target.position=on_axis
+		sample(scene,tier,1)
+		check(is_equal_approx(scene._beam_time,STEP),"Long tracking gap loses the exact lock at every Normal tier")
+		Input.action_release("primary_fire")
+		sample(scene,tier,1)
+		check(scene._beam_time==0.0 and scene._beam_enemy==null,"Physical release cannot preserve a tracked lock")
+		Input.action_press("primary_fire")
+
+
 func geometry_and_mines(scene: Sortie) -> void:
 	reset_targets(scene)
 	var target := actor(scene, MUZZLE.origin + Vector2.UP * 731.0)
@@ -171,6 +196,7 @@ func verify() -> void:
 		"New behavior activates only in dedicated internal Core loaner")
 	Input.action_press("primary_fire")
 	legacy_and_advanced(scene)
+	same_target_tracking_slip(scene)
 	geometry_and_mines(scene)
 	bosses(scene)
 	Input.action_release("primary_fire")

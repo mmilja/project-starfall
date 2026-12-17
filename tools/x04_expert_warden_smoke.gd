@@ -145,7 +145,9 @@ func verify_heavy_micro()->void:
 	for tier in range(10,16):comparisons.append(sustained_boss(ExpertWarden.MODULE,tier))
 	for module in ["pulse_cannon","plasma_spreader"]:comparisons.append(sustained_boss(module,10))
 	check(comparisons.all(func(row):return row.complete_tick>=row.first_open and row.first_open>0 and row.attacks>0 and row.hp[0]==0),"Sustained actual Bastion comparisons retain exposure and real attack clock")
-	check(comparisons.slice(0,7).all(func(row):return row.hp==[0,3,3,3]) and comparisons[7].hp==[0,0,0,3],"Narrow Warden/Pulse retain actual parts; broad Spreader retains its distinct distributed contacts")
+	check(comparisons.slice(0,7).all(func(row):return row.hp==[0,3,3,3]),"Narrow Warden/Pulse leave all three side parts intact")
+	var spreader_comparison:=comparisons[7]
+	check(spreader_comparison.hp==[0,0,0,0] and spreader_comparison.openings==3 and spreader_comparison.complete_tick>comparisons[0].complete_tick,"Spreader's periodic dense fan reaches the last side part, but remains slower than focused Warden on the core")
 	check(comparisons.slice(0,6).all(func(row):return row.openings==1 and row.complete_tick>=comparisons[0].complete_tick),"No upper heavy tier accelerates actual already-trivial center opening")
 	# The heavy beam is not a piercing ray. Actual two stacked Needles
 	# receive only the first accepted three-damage contact.

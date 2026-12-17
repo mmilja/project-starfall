@@ -1663,12 +1663,17 @@ func _advance_beam(delta: float, muzzle: Transform2D, bounds: Rect2) -> void:
 	var crossover := advanced_rank != _beam_profile_rank
 	var changed_terminal := advanced_rank != 0 and terminal_target != _beam_terminal
 	var grace:=false
-	if expert and first_mine==null and nearest==INF and not crossover and _beam_grace_identity_valid():
+	var tracks_small_gaps:=float(profile.get("grace",0.0))>0.0
+	if tracks_small_gaps and first_mine==null and nearest==INF and not crossover and _beam_grace_identity_valid():
 		# No damage or fractional bank while the exact live/exposed
 		# identity is briefly off the ray. Re-lock needs a real contact
 		# grip before another gap; grace can never refill terminal focus.
 		grace=(_beam_expert_gap>0.0 or _beam_expert_grip+0.000001>=ExpertThreadbeam.GRIP_SECONDS) and _beam_expert_gap+delta<=float(profile.grace)+0.000001
 	if grace:
+		# Normal can keep part of a lock through a brief miss. Expert
+		# retains the whole lock, but neither can damage a missed target.
+		if not expert and _beam_expert_gap == 0.0:
+			_beam_time*=0.70
 		_beam_expert_gap+=delta
 		_beam_expert_grip=0.0
 		_beam_expert_continuous=0.0
@@ -1701,9 +1706,10 @@ func _advance_beam(delta: float, muzzle: Transform2D, bounds: Rect2) -> void:
 		if already_ramped:
 			rate = ThreadbeamProfile.MAX_BASE_RATE * float(profile.hold_bonus)
 		_beam_damage += delta * rate
-		if expert:
+		if tracks_small_gaps:
 			_beam_expert_gap=0.0
 			_beam_expert_grip=minf(ExpertThreadbeam.GRIP_SECONDS,_beam_expert_grip+delta)
+		if expert:
 			var before:=_beam_expert_continuous
 			_beam_expert_continuous=minf(1.05,_beam_expert_continuous+delta)
 			if terminal_target!=null and already_ramped and not _beam_expert_focus_blocked:
