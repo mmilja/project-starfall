@@ -8,7 +8,7 @@ const MODULE := "pulse_cannon"
 const MAX_TIER := 15
 const REENTRY_SECONDS := 0.18
 const INTERVAL := 0.139
-const LABELS := {11:"Fast center tail",12:"Priority center lead",13:"Staggered center strike",14:"Crossing stagger",15:"Trained tail"}
+const LABELS := {11:"Fast center tail",12:"Priority center lead",13:"Ordered re-entry",14:"Crossing stagger",15:"Trained tail"}
 
 static func supported(tier:int)->bool:
 	return tier>=11 and tier<=MAX_TIER
@@ -25,9 +25,8 @@ static func volley(tier:int,index:int,reentry:bool,streak:int)->Array[Dictionary
 	# T12: T10 already launched the every-fourth piercer at delay0.
 	# Shorten its flight instead of claiming the same feature twice.
 	if tier>=12 and index%4==0:result[0].speed=1000.0
-	# T13: the earned center pair covers two close timing windows,
-	# in sustained fire as well as after a real pause.
-	if tier>=13 and index%4==0:result[1].delay=0.025
+	# T13: eligible physical-release pair retains both narrow lanes.
+	if tier>=13 and reentry:result[1].delay=0.025
 	# T14: one existing inner follow-up, alternate side every sixth
 	# launched volley. No third lead, lane bias or extra projectile.
 	if tier>=14 and index%6==0:

@@ -60,14 +60,17 @@ static func volley(module: String, tier: int, index: int, returning: bool, side 
 					result.append(shot(-15.0 + 10.0 * i, 0, 0.0 if i in [0,3] else second, 800, 900))
 		else:
 			var pierce: int = 1 if tier >= 8 and index % 4 == 0 else 0
-			if tier >= 9 and index % 4 == 0:
-				# Every fourth earned volley gives a real center pair
-				# without asking the player to release and tap for it.
+			var scheduled_pair:=tier==9 and index%4==0
+			if scheduled_pair or (tier>=9 and returning):
+				# Rank 9's close strike earns its pair in held fire.
+				# Rank 10 trades that rhythm for the existing full-field tail.
 				result.append(shot(-3,0,0,920,900,-1,0,pierce))
 				result.append(shot(3,0,0,920,900))
 			else:
 				result.append(shot(0,0,0,920,900,-1,0,pierce))
 			for offset in [-15.0,15.0,-7.0,7.0]:
+				# Reposition the inner shot instead of growing the volley.
+				if scheduled_pair and offset==7.0:continue
 				result.append(shot(offset,0,.016 if absf(offset) > 10 else .033,800,900))
 		if tier >= 5 and index % 3 == 0:
 			# The short center tail becomes full-field at the final rung.
@@ -79,9 +82,9 @@ static func volley(module: String, tier: int, index: int, returning: bool, side 
 		if tier == 10:
 			outer = 30.0 if index % 2 == 1 else 24.0
 			inner = 12.0 if index % 2 == 1 else 6.0
-		if tier >= 9 and (returning or index % 6 == 0):
-			# An earned close fan gives sustained fire a periodic answer
-			# to a narrow lane. A pause can still shift its timing.
+		if tier >= 9 and (returning or (tier==9 and index%6==0)):
+			# Rank 9 makes the close-lane fan a periodic held option.
+			# Rank 10 specializes in the authored dense/wide alternation.
 			inner = 4.0
 		result.append(shot(0,0,0,480,900))
 		for sign_value: float in [-1,1]:

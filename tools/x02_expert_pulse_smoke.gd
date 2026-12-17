@@ -96,6 +96,10 @@ func contact_probe(row:Dictionary,required:=false,broad:=false)->Dictionary:
 	return {"tier":row.tier,"hit":hits,"required":required,"broad":broad,"remaining_pierce":shot.profile_pierces}
 
 func verify_micro()->void:
+	var rank9:=stream_sample(9)
+	var added:=select_shot(rank9,4,363.0,920.0)
+	var contact:=contact_probe(added)
+	check(not added.is_empty() and not contact.get("hit",[]).is_empty() and select_shot(rank9,3,363.0,920.0).is_empty() and select_shot(rank9,4,367.0,800.0).is_empty(),"Tier 9 held aim repositions one inner shot into the center pair only on the fourth volley")
 	var samples:={}
 	for tier in range(10,16):
 		var sample:=stream_sample(tier)
@@ -110,25 +114,22 @@ func verify_micro()->void:
 	var tail10:=contact_probe(t10)
 	var tail11:=contact_probe(t11)
 	check(not tail10.is_empty() and not tail11.is_empty() and tail11.hit[0][1]<tail10.hit[0][1],"T11 actual same tail arrives sooner on real narrow contact")
-	var lead11:=contact_probe(select_shot(samples[11],4,357.0,920.0))
-	var lead12_row:=select_shot(samples[12],4,357.0,1000.0)
+	var lead11:=contact_probe(select_shot(samples[11],4,360.0,920.0))
+	var lead12_row:=select_shot(samples[12],4,360.0,1000.0)
 	var lead12:=contact_probe(lead12_row)
 	var required:=contact_probe(lead12_row,true)
 	var broad:=contact_probe(lead12_row,false,true)
 	check(lead11.hit.size()==2 and lead12.hit.size()==2 and lead12.hit[0][1]<lead11.hit[0][1] and required.hit.size()==1 and broad.hit.size()==1,"T12 actual faster one-pierce lead remains restricted to eligible slender targets")
-	# A release at either side of the old re-entry threshold must not
-	# pay out an early pair. The fourth actual volley earns it in both.
-	var short:=stream_sample(13,true,75,10)
-	var edge:=stream_sample(13,true,75,11)
-	for resumed in [short,edge]:
-		check(select_shot(resumed,2,363.0,920.0).is_empty() and not select_shot(resumed,4,363.0,920.0).is_empty(),"Physical release cannot purchase an early paired volley")
-	var pair12:=select_shot(samples[12],4,363.0,920.0)
-	var pair13:=select_shot(samples[13],4,363.0,920.0)
+	var reopen12:=stream_sample(12,true,45)
+	var reopen13:=stream_sample(13,true,45)
+	var short:=stream_sample(13,true,45,10)
+	var edge:=stream_sample(13,true,45,11)
+	check(select_shot(short,2,363.0,920.0).is_empty() and not select_shot(edge,2,363.0,920.0).is_empty(),"Physical release shorter than .18s does not rearm; eleven 60Hz ticks do")
+	var pair12:=select_shot(reopen12,2,363.0,920.0)
+	var pair13:=select_shot(reopen13,2,363.0,920.0)
 	var pair12_contact:=contact_probe(pair12)
 	var pair13_contact:=contact_probe(pair13)
-	var hits12:Array=pair12_contact.get("hit",[])
-	var hits13:Array=pair13_contact.get("hit",[])
-	check(not pair13.is_empty() and not pair12.is_empty() and pair13.tick>pair12.tick and not hits13.is_empty() and not hits12.is_empty() and hits13[0][1]>hits12[0][1],"T13 actual held pair follow-up contacts at a distinct later window")
+	check(not pair13.is_empty() and pair13.tick>pair12.tick and pair13_contact.hit[0][1]>pair12_contact.hit[0][1],"T13 actual physical-release pair follow-up contacts at distinct later window")
 	var follow13:=select_shot(samples[13],6,367.0,800.0)
 	var follow14:=select_shot(samples[14],6,367.0,800.0)
 	var follow13_contact:=contact_probe(follow13)
