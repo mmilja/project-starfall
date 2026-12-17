@@ -5,6 +5,7 @@ const State := preload("res://combat/run_state.gd")
 const PulseVisual := preload("res://art/vanguard/friendly_pulse_visual.gd")
 const SpreaderVisual := preload("res://art/vanguard/friendly_spreader_visual.gd")
 const WardenVisual := preload("res://art/vanguard/friendly_warden_visual.gd")
+const FlareVisual := preload("res://art/vanguard/friendly_flare_visual.gd")
 var scene: Sortie
 var nav: Node
 var store: Node
@@ -38,6 +39,19 @@ func verify() -> void:
 	warden._emit_profile_shot({"offset":0.0,"angle":0.0,"speed":800.0,"payload":15,"range":450.0,"split":-1.0,"split_angle":0.0,"pierce":1}, Transform2D(0.0,Vector2(350,550)), 20)
 	check(warden.pulses.size()==1 and warden.pulses[0].launch_tier==20 and warden.pulses[0].profile_payload==15 and warden.pulses[0].profile_pierces==1,
 		"Real Warden emission retains launch rank, payload and pierce for cosmetic drawing")
+	var flare_rows := {}
+	for rank in range(1,31):
+		var shell := FlareVisual.row(rank)
+		flare_rows[str(shell)] = true
+		check(float(shell[1])<=4.0 and float(shell[2])<=26, "Flare shell is bounded")
+	check(flare_rows.size()==30, "All Flare ranks have distinct authored casing rows")
+	var flare := Sortie.PulseCannon.new()
+	flare.module_id="flare_cannon"
+	flare._emit_profile_shot({"offset":0.0,"angle":0.0,"speed":480.0,"payload":2,"range":450.0,"split":20.0,"split_angle":0.12,"pierce":0},Transform2D(0.0,Vector2(350,550)), 8)
+	check(not flare.pulses.front().drawn_as_fork_child, "Actual launch is not marked as a child")
+	Sortie.PulseCannon.ProjectileStream.advance_profiled(flare.pulses,0.06,Rect2(0,0,720,960),Callable())
+	check(flare.pulses.size()==2 and flare.pulses.all(func(shot): return shot.drawn_as_fork_child and shot.launch_tier==8 and shot.profile_payload==2),
+		"Only real post-split children use mint sparks and preserve launch rank/payload")
 	root.size = Vector2i(540, 720)
 	store = root.get_node("LocalProfile")
 	store.save_path = "user://c13-remap-%d.save" % OS.get_process_id()

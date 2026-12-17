@@ -15,6 +15,9 @@ class Shot:
 	var profile_pierces := 0
 	var pierced_serials: Array[int] = []
 	var launch_tier := 0
+	# Visual-only fact: identify an actual fork child without interpreting
+	# a negative split distance (which also describes original single shots).
+	var drawn_as_fork_child := false
 
 
 	func _init(origin: Vector2, heading: Vector2) -> void:
@@ -32,6 +35,7 @@ static func advance(shots: Array[Shot], travel: float, bounds: Rect2, hit_test: 
 				continue
 			for angle: float in [-shot.split_angle, shot.split_angle]:
 				var child := Shot.new(fork, shot.direction.rotated(angle))
+				child.drawn_as_fork_child = true
 				var end := fork + child.direction * (travel - shot.split_remaining)
 				if end != fork and _stopped(fork, end, bounds, hit_test):
 					continue
@@ -69,6 +73,7 @@ static func advance_profiled(shots: Array[Shot], delta: float, bounds: Rect2, hi
 			var range_left := shot.profile_range - shot.split_remaining
 			for angle: float in [-shot.split_angle,shot.split_angle]:
 				var child := Shot.new(fork,shot.direction.rotated(angle))
+				child.drawn_as_fork_child = true
 				child.profile_speed = shot.profile_speed
 				child.profile_payload = shot.profile_payload
 				child.profile_range = range_left - residual
