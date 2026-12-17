@@ -146,6 +146,11 @@ func verify_fan_micro()->void:
 		check(sample.launches>0 and sample.rows.all(func(r):return r.tier==tier and r.payload==1),"Actual fan snapshots")
 		micro_rows.append({"tier":tier,"launches":sample.launches,"peak":sample.peak,"volleys":sample.volleys})
 		if tier>10:check(sample.launches==samples[10].launches and sample.peak<=ceili(samples[10].peak*1.1) and sample.volleys==samples[10].volleys,"Bounded same fan cadence/count and live engineering budget")
+	# Hit the same lane point with real tier 8 and 9 held shots.
+	var near_lane:=Vector2(394,460)
+	var narrow8:=fan_contact(fan_shot(fan_sample(8),6,370,7),near_lane)
+	var narrow9:=fan_contact(fan_shot(fan_sample(9),6,370,4),near_lane)
+	check(not narrow8.is_empty() and not narrow9.is_empty() and narrow8.hits.is_empty() and narrow9.hits.size()==1,"Tier 9 held sixth fan reaches a narrow lane the old inner ray misses")
 	var formation10:=formation_contact(samples[10])
 	var formation11:=formation_contact(samples[11])
 	check(formation10.has("center") and formation11.has("center") and formation10.center==formation11.center and not formation10.has("left") and not formation10.has("right") and formation11.has("left") and formation11.has("right"),"Actual simultaneous distributed formation rewards both flanks without adding center hits")

@@ -60,12 +60,17 @@ static func volley(module: String, tier: int, index: int, returning: bool, side 
 					result.append(shot(-15.0 + 10.0 * i, 0, 0.0 if i in [0,3] else second, 800, 900))
 		else:
 			var pierce: int = 1 if tier >= 8 and index % 4 == 0 else 0
-			if tier >= 9 and returning:
+			var scheduled_pair:=tier==9 and index%4==0
+			if scheduled_pair or (tier>=9 and returning):
+				# Rank 9's close strike earns its pair in held fire.
+				# Rank 10 trades that rhythm for the existing full-field tail.
 				result.append(shot(-3,0,0,920,900,-1,0,pierce))
 				result.append(shot(3,0,0,920,900))
 			else:
 				result.append(shot(0,0,0,920,900,-1,0,pierce))
 			for offset in [-15.0,15.0,-7.0,7.0]:
+				# Reposition the inner shot instead of growing the volley.
+				if scheduled_pair and offset==7.0:continue
 				result.append(shot(offset,0,.016 if absf(offset) > 10 else .033,800,900))
 		if tier >= 5 and index % 3 == 0:
 			# The short center tail becomes full-field at the final rung.
@@ -77,7 +82,9 @@ static func volley(module: String, tier: int, index: int, returning: bool, side 
 		if tier == 10:
 			outer = 30.0 if index % 2 == 1 else 24.0
 			inner = 12.0 if index % 2 == 1 else 6.0
-		if tier >= 9 and returning:
+		if tier >= 9 and (returning or (tier==9 and index%6==0)):
+			# Rank 9 makes the close-lane fan a periodic held option.
+			# Rank 10 specializes in the authored dense/wide alternation.
 			inner = 4.0
 		result.append(shot(0,0,0,480,900))
 		for sign_value: float in [-1,1]:
@@ -100,5 +107,5 @@ static func feature_label(module: String, tier: int) -> String:
 		return Warden.LABELS.get(tier, "Standard pattern")
 	if module == Crossline.MODULE:
 		return Crossline.LABELS.get(tier, "Standard pattern")
-	var names := ["Grouped cadence","Center tail","Compressed volley","Fast center lead","Periodic pierce","Re-entry pair","Full-field tail"] if module == "pulse_cannon" else ["Forking outer fan","Staggered outer pair","Tighter inner fan","Slow outer coverage","Periodic flank pair","Re-entry fan","Wide / dense alternation"]
+	var names := ["Grouped cadence","Center tail","Compressed volley","Fast center lead","Periodic pierce","Paired center strike","Full-field tail"] if module == "pulse_cannon" else ["Forking outer fan","Staggered outer pair","Tighter inner fan","Slow outer coverage","Periodic flank pair","Close-lane fan","Wide / dense alternation"]
 	return names[clampi(tier,4,10)-4]

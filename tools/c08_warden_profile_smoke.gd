@@ -43,8 +43,10 @@ func authored_ranks() -> void:
 			var outer := 3.0 if tier >= 8 and index == 4 else 5.0
 			check(volley.size() == 3 and is_equal_approx(volley[2].delay, delay)
 				and is_equal_approx(absf(volley[2].offset), outer), "One three-shot tier %d volley, actual stagger and offset" % tier)
-			for shot in volley:
-				check(shot.payload == 3 and shot.speed == 800.0 and shot.angle == 0.0 and absf(shot.offset) <= 5.0
+			for i in volley.size():
+				var shot:Dictionary = volley[i]
+				var speed := 920.0 if i == 2 and tier >= 9 and index == 4 else 800.0
+				check(shot.payload == 3 and shot.speed == speed and shot.angle == 0.0 and absf(shot.offset) <= 5.0
 					and shot.pierce == 0 and shot.split < 0.0, "No extra damage, fan, split or pierce")
 	check(Warden.volley(9, 1, true)[2].delay == 0.015 and Warden.volley(10, 4, true)[2].delay == 0.015,
 		"Rungs 9–10 use a 15 ms re-entry stagger")

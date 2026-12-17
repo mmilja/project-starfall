@@ -6,7 +6,7 @@ const REENTRY_SECONDS := 0.20
 const INTERVALS := {4: 0.125, 5: 0.125, 6: 0.125, 7: 0.118, 8: 0.118, 9: 0.118, 10: 0.110}
 const LABELS := {
 	4: "Wider alternating lanes", 5: "Periodic narrow pair", 6: "Alternating wide / narrow pairs",
-	7: "Faster paired cadence", 8: "Periodic close lane", 9: "Narrow re-entry", 10: "Fast wide / narrow pairs",
+	7: "Faster paired cadence", 8: "Periodic close lane", 9: "Paired center crossing", 10: "Fast crossing cadence",
 }
 
 
@@ -20,6 +20,10 @@ static func volley(tier: int, index: int, reentry: bool, side: int) -> Array[Dic
 	if tier >= 6 and pair % 2 == 0:
 		angle = 12.0
 	if tier in [8, 9] and index % 4 == 0:
+		angle = 7.0
+	# Once per four pairs, both halves now cross nearer the center.
+	# Holding fire earns it without breaking the left/right sequence.
+	if tier >= 9 and pair % 4 == 0:
 		angle = 7.0
 	if tier == 9 and reentry:
 		angle = 8.0

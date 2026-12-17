@@ -96,6 +96,10 @@ func contact_probe(row:Dictionary,required:=false,broad:=false)->Dictionary:
 	return {"tier":row.tier,"hit":hits,"required":required,"broad":broad,"remaining_pierce":shot.profile_pierces}
 
 func verify_micro()->void:
+	var rank9:=stream_sample(9)
+	var added:=select_shot(rank9,4,363.0,920.0)
+	var contact:=contact_probe(added)
+	check(not added.is_empty() and not contact.get("hit",[]).is_empty() and select_shot(rank9,3,363.0,920.0).is_empty() and select_shot(rank9,4,367.0,800.0).is_empty(),"Tier 9 held aim repositions one inner shot into the center pair only on the fourth volley")
 	var samples:={}
 	for tier in range(10,16):
 		var sample:=stream_sample(tier)
