@@ -4,6 +4,7 @@ extends "res://combat/terminal_encounter.gd"
 ## immutable rail either commits or is actually interrupted. The
 ## independent narrow heat-discharge lane is not that canceled rail.
 const Rail:=preload("res://combat/encounters/rail_pulse.gd")
+const FoundryFittings := preload("res://rc/foundry_fittings.gd")
 const WorldProjector := preload("res://combat/world_projector.gd")
 var _main_projectors: Array[WorldProjector] = [
 	WorldProjector.new(&"expert_foundry/left_relay", Vector2(210, 0), WorldProjector.Kind.RAIL),
@@ -160,11 +161,10 @@ func _draw()->void:
 	draw_texture_rect(preload("res://rc/art/flagships/expert_foundry_overseer.webp"),Rect2(Vector2(130,250),Vector2(460,165)),false)
 	for i in 2:
 		var at:Vector2=EMITTERS[i]
-		draw_texture_rect(preload("res://rc/art/flagships/part_barrels.webp"),Rect2(at-Vector2.ONE*(target_radius(i+1)),Vector2.ONE*2.0*(target_radius(i+1))),false,Color.WHITE if exposed(i+1) else Color("76655e"))
-		draw_string(ThemeDB.fallback_font,at+Vector2(-60,35),"EMITTER" if hp[i+1]>0 else "OFFLINE",HORIZONTAL_ALIGNMENT_CENTER,120,15)
+		FoundryFittings.draw_mount(self,at,target_radius(i+1),&"rail",hp[i+1]>0,exposed(i+1),visual.get("High contrast",false))
 	for i in 2:
 		var at:Vector2=VENTS[i]
-		draw_texture_rect(preload("res://rc/art/flagships/part_vent.webp"),Rect2(at-Vector2.ONE*(target_radius(0)),Vector2.ONE*2.0*(target_radius(0))),false,Color.WHITE if i==vent_side and exposed(0) else Color("63717d"))
+		FoundryFittings.draw_mount(self,at,target_radius(0),&"vent",hp[0]>0,i==vent_side and exposed(0),visual.get("High contrast",false))
 		if i==vent_side:draw_arc(at,30,0,TAU,32,Color.WHITE,2,true)
 	var label:="VENT OPEN" if exposed(0) else "VENT %.1fs"%seconds_until_vent()
 	if phase==Phase.WARNING:label+=" · STOP OR DODGE"
