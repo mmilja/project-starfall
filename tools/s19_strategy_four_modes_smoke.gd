@@ -9,6 +9,9 @@ var source_bolts := 0
 var source_stages := 0
 var source_kinds := {}
 var orbital_hull_witnesses:Dictionary={}
+var tuned_hull_witnesses:Dictionary={}
+const NORMAL_TUNED_TERMINALS := [[30,8,8,8],[24,6,6],[24,6],[36,4,5],[36,5],[36,3,3,3]]
+const EXPERT_TUNED_TERMINALS := [[32,6,6],[60,7,7],[48,6,6],[44,7,7],[68,7,8],[72,8,8]]
 
 func actual(scene:Sortie, mouse:bool)->Dictionary:
 	await quiet(scene)
@@ -33,11 +36,17 @@ func actual(scene:Sortie, mouse:bool)->Dictionary:
 	scene.hostile_bolt_committed.connect(on_commit)
 	# Capture the live spawn before any incoming projectile can touch it.
 	var on_terminal:=func(child:Node):
-		if scene.sector_id!="orbital_defense" or child!=scene._terminal or orbital_hull_witnesses.has(strategy.mode):return
-		var expected_core:int=30 if strategy.mode in [&"normal",&"bullet"] else 32
-		var real:Array=scene._terminal.hp.duplicate()
-		check(real==([expected_core,8,8,8] if expected_core==30 else [expected_core,6,6]),"Actual Orbital starting boss, mode-specific core and untouched parts")
-		orbital_hull_witnesses[strategy.mode]=real
+		if child!=scene._terminal:return
+		var mode:StringName=strategy.mode
+		var route_index:=Session.CHAIN.find(scene.sector_id)
+		check(route_index>=0 and mode in [&"normal",&"expert",&"bullet",&"expert_bullet"],"Live terminal belongs to an admitted route and mode")
+		if route_index<0:return
+		var initial:Array=scene._terminal.hp.duplicate()
+		var expected:Array=(NORMAL_TUNED_TERMINALS if mode in [&"normal",&"bullet"] else EXPERT_TUNED_TERMINALS)[route_index]
+		var key:="%s/%s"%[mode,scene.sector_id]
+		check(initial==expected and not tuned_hull_witnesses.has(key),"Exact live flagship hull and unchanged parts "+key)
+		tuned_hull_witnesses[key]=initial
+		if scene.sector_id=="orbital_defense":orbital_hull_witnesses[mode]=initial
 	scene.child_entered_tree.connect(on_terminal)
 	var row := play_row(scene,mouse,scene.run.primary_tier,"careful",33000,false,false,false,false)
 	scene.child_entered_tree.disconnect(on_terminal)
@@ -176,6 +185,8 @@ func verify()->void:
 	check(not FR.valid(forged[FR.KEY],forged,store),"Expert Bullet malformed rank proof rejected")
 	check(actual_links==20,"Exactly five true contiguous transitions per mode")
 	check(orbital_hull_witnesses.size()==4,"Observed a live authored Orbital flagship in each current mode")
+	check(tuned_hull_witnesses.size()==24,"All six tuned flagship hulls in each of four live campaign modes")
+	print("Q14 actual tuned terminal witnesses=%d failures=%d"%[tuned_hull_witnesses.size(),failures])
 	print("Q08 actual Orbital hull witnesses=%d failures=%d"%[orbital_hull_witnesses.size(),failures])
 	print("S09d2 actual four-mode rank carry stages=24 links=%d failures=%d"%[actual_links,failures])
 	print("R48b actual four mode source stages=%d bolts=%d kinds=%d failures=%d" % [source_stages, source_bolts, source_kinds.size(), failures])
