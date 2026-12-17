@@ -2,6 +2,8 @@ extends "res://combat/terminal_encounter.gd"
 
 ## X08 dual-flank command craft. Center is exposed only after an actual
 ## optional support interrupt or a real committed side-lane attack.
+const OrbitalFittings := preload("res://rc/orbital_fittings.gd")
+
 enum Phase { TELL, EARLY_APPROACH, COMMITTED, OPEN }
 const CORE_CENTER := Vector2(360,330)
 const SUPPORTS := [Vector2(210,315),Vector2(510,315)]
@@ -100,11 +102,8 @@ func _draw()->void:
 	draw_texture_rect(preload("res://rc/art/flagships/expert_orbital_command.webp"),Rect2(Vector2(130,225),Vector2(460,177)),false)
 	for i in 2:
 		var at:Vector2=SUPPORTS[i]
-		var ink:=Color("f7c77d") if exposed(i+1) else Color("273241")
-		draw_circle(at,20,ink);draw_arc(at,25,0,TAU,32,Color.WHITE if exposed(i+1) else Color("8ba1af"),2,true)
-		draw_texture_rect(preload("res://rc/art/flagships/part_barrels.webp"),Rect2(at-Vector2.ONE*(target_radius(i+1)),Vector2.ONE*2.0*(target_radius(i+1))),false,Color.WHITE if hp[i+1]>0 else Color("646465"))
-		draw_string(ThemeDB.fallback_font,at+Vector2(-55,45),("SUPPORT" if hp[i+1]>0 else "DISABLED"),HORIZONTAL_ALIGNMENT_CENTER,110,15)
-	draw_texture_rect(preload("res://rc/art/flagships/part_reactor.webp"),Rect2(CORE_CENTER-Vector2.ONE*(target_radius(0)),Vector2.ONE*2.0*(target_radius(0))),false,Color.WHITE if exposed(0) else Color("63717d"))
+		OrbitalFittings.draw_mount(self,at,target_radius(i+1),&"rack",hp[i+1]>0,exposed(i+1),Color("f7c77d"))
+	OrbitalFittings.draw_mount(self,CORE_CENTER,target_radius(0),&"core",hp[0]>0,exposed(0),Color("9ce4db"))
 	var core_label:="CORE OPEN" if exposed(0) else "CORE SEALED"
 	# Actual center exposure timing is visible before it begins; slower
 	# firing patterns can commit a ray while crossing instead of waiting

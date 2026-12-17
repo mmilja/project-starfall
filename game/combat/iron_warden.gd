@@ -1,5 +1,6 @@
 extends "res://combat/terminal_encounter.gd"
 
+const OrbitalFittings := preload("res://rc/orbital_fittings.gd")
 const Cannon = preload("res://shared/pulse_cannon.gd")
 enum Part { CORE, PLASMA, MISSILE, SHIELD }
 enum Beat { PLASMA_WARNING, SWEEP, REST_ONE, MISSILE_WARNING, VOLLEY, REST_TWO, PROTECT, OPEN }
@@ -173,18 +174,22 @@ func _draw() -> void:
 		var color := EXPOSED if exposed(part) else Color("#99a4b3")
 		if hp[part] == 0:
 			color = Color("#586070")
-		match part:
-			Part.PLASMA:
-				var bounds := Rect2(center - Vector2.ONE * radius, Vector2.ONE * 2 * radius)
-				draw_texture_rect(WRECK if hp[part] == 0 else PLASMA_MOUNT, bounds, false, color)
-				if exposed(part):
-					draw_arc(center, radius, 0, TAU, 32, color, 2, true)
-			Part.MISSILE:
-				draw_texture_rect(preload("res://rc/art/flagships/part_barrels.webp"),Rect2(center-Vector2.ONE*radius,Vector2.ONE*2.0*radius),false,color)
-			_:
-				draw_circle(center, radius, color, part == Part.CORE, -1.0 if part == Part.CORE else 3.0)
-		draw_string(ThemeDB.fallback_font, center + Vector2(-54, -radius - 6),
-				"%s %d" % [NAMES[part], hp[part]], HORIZONTAL_ALIGNMENT_CENTER, 108, 16)
+		if rc2_redesign:
+			var roles: Array[StringName] = [&"core", &"sweep", &"rack", &"shield"]
+			OrbitalFittings.draw_mount(self,center,radius,roles[part],hp[part]>0,exposed(part),EXPOSED)
+		else:
+			match part:
+				Part.PLASMA:
+					var bounds := Rect2(center - Vector2.ONE * radius, Vector2.ONE * 2 * radius)
+					draw_texture_rect(WRECK if hp[part] == 0 else PLASMA_MOUNT, bounds, false, color)
+					if exposed(part):
+						draw_arc(center, radius, 0, TAU, 32, color, 2, true)
+				Part.MISSILE:
+					draw_texture_rect(preload("res://rc/art/flagships/part_barrels.webp"),Rect2(center-Vector2.ONE*radius,Vector2.ONE*2.0*radius),false,color)
+				_:
+					draw_circle(center, radius, color, part == Part.CORE, -1.0 if part == Part.CORE else 3.0)
+			draw_string(ThemeDB.fallback_font, center + Vector2(-54, -radius - 6),
+					"%s %d" % [NAMES[part], hp[part]], HORIZONTAL_ALIGNMENT_CENTER, 108, 16)
 	draw_string(ThemeDB.fallback_font, Vector2(20, 38 if standalone else 425), "Iron Warden   Phase %d   •   %s" % [
 			2 if accelerated() else 1, message])
 	if not standalone:
