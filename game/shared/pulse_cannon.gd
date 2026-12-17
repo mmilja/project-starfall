@@ -467,6 +467,8 @@ const WardenVisual := preload("res://art/vanguard/friendly_warden_visual.gd")
 
 const FlareVisual := preload("res://art/vanguard/friendly_flare_visual.gd")
 
+const CrosslineVisual := preload("res://art/vanguard/friendly_crossline_visual.gd")
+
 func draw(canvas: Node2D, visual: Dictionary = {}) -> void:
 	var core_art: bool = visual.get("Core threat sources", false) == true
 	var reduced: bool = visual.get("Reduced flash", false) == true or visual.get("Gameplay Effects", "Standard") == "Low"
@@ -481,5 +483,7 @@ func draw(canvas: Node2D, visual: Dictionary = {}) -> void:
 		elif core_art and pulse.launch_tier > 0 and module_id == "flare_cannon":
 			var flare_state := 2 if pulse.drawn_as_fork_child else (1 if pulse.split_remaining >= 0.0 else 0)
 			FlareVisual.draw_shot(canvas,pulse.position,pulse.direction,pulse.launch_tier,flare_state,reduced,high)
+		elif core_art and pulse.launch_tier > 0 and module_id == "crossline_cannon":
+			CrosslineVisual.draw_shot(canvas,pulse.position,pulse.direction,pulse.launch_tier,reduced,high)
 		else:
 			canvas.draw_line(pulse.position - pulse.direction * TRAIL_LENGTH, pulse.position, COLOR, 3.0, true)

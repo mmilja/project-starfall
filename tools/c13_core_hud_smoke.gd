@@ -7,6 +7,7 @@ const SpreaderVisual := preload("res://art/vanguard/friendly_spreader_visual.gd"
 const WardenVisual := preload("res://art/vanguard/friendly_warden_visual.gd")
 const FlareVisual := preload("res://art/vanguard/friendly_flare_visual.gd")
 const ThreadbeamVisual := preload("res://art/vanguard/friendly_threadbeam_visual.gd")
+const CrosslineVisual := preload("res://art/vanguard/friendly_crossline_visual.gd")
 var scene: Sortie
 var nav: Node
 var store: Node
@@ -59,6 +60,21 @@ func verify() -> void:
 		beam_rows[str(filament)] = true
 		check(float(filament[1])<=3.7 and float(filament[2])<=3.7, "Threadbeam filament and contact ring stay bounded")
 	check(beam_rows.size()==30, "All Threadbeam ranks have distinct authored filament rows")
+	var crossline_rows := {}
+	for rank in range(1,31):
+		var shell := CrosslineVisual.row(rank)
+		crossline_rows[str(shell)] = true
+		check(float(shell[1])<=3.4 and float(shell[2])<=26, "Crossline shell is bounded")
+	check(crossline_rows.size()==30, "All Crossline ranks have distinct authored slash rows")
+	var cross := Sortie.PulseCannon.new()
+	cross.module_id="crossline_cannon"
+	var cross_muzzle:=Transform2D(0.0,Vector2(350,550))
+	for angle: float in [-0.3,0.3,0.0]:
+		cross._emit_profile_shot({"offset":0.0,"angle":angle,"speed":480.0,"payload":2,"range":450.0,"split":-1.0,"split_angle":0.0,"pierce":0},cross_muzzle,15)
+	check(cross.pulses.size()==3 and cross.pulses.all(func(shot): return shot.launch_tier==15)
+		and CrosslineVisual.side_for(cross.pulses[0].direction)==-1.0 and CrosslineVisual.side_for(cross.pulses[1].direction)==1.0
+		and CrosslineVisual.side_for(cross.pulses[2].direction)==0.0,
+		"Crossline art follows real emitted flank and center headings at the captured rank")
 	root.size = Vector2i(540, 720)
 	store = root.get_node("LocalProfile")
 	store.save_path = "user://c13-remap-%d.save" % OS.get_process_id()

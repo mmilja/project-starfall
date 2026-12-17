@@ -6,6 +6,7 @@ const SpreaderVisual := preload("res://art/vanguard/friendly_spreader_visual.gd"
 const WardenVisual := preload("res://art/vanguard/friendly_warden_visual.gd")
 const FlareVisual := preload("res://art/vanguard/friendly_flare_visual.gd")
 const ThreadbeamVisual := preload("res://art/vanguard/friendly_threadbeam_visual.gd")
+const CrosslineVisual := preload("res://art/vanguard/friendly_crossline_visual.gd")
 const Hull := preload("res://art/vanguard/fittings.tscn")
 const Fit := preload("res://profile/core_fit_contract.gd")
 signal tier_preview_changed(feature: String)
@@ -101,3 +102,5 @@ func _draw() -> void:
 			WardenVisual.draw_shot(self,origin.lerp(end,.48),direction,preview_tier,false,false)
 		if _draft.gear.primary == "flare_cannon" and float(event.split)<0.0:
 			FlareVisual.draw_shot(self,origin.lerp(end,.48),direction,preview_tier,0,false,false)
+		if _draft.gear.primary == "crossline_cannon":
+			CrosslineVisual.draw_shot(self,origin.lerp(end,.48),direction,preview_tier,false,false)
