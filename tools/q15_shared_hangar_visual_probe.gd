@@ -20,7 +20,21 @@ func launch_shell(panel:Node, launch_name:String)->Button:
 		check(display.preview_tier==18 and not display.tier_model.is_empty(),"Live rank illustration updates without changing the game")
 	return launch
 
+const SecondaryArt := preload("res://art/vanguard/friendly_secondary_art.gd")
+
 func verify()->void:
+	var fan_a := SecondaryArt.preview("missile_burst","A",5)
+	var fan_b := SecondaryArt.preview("missile_burst","B",5)
+	check(fan_a.rows.size()==3 and fan_b.rows.size()==3 and fan_a.rows[2].angle<fan_b.rows[2].angle, "Burst depiction follows the three actual precision or coverage angles")
+	var sweep_a := SecondaryArt.preview("sweep_disc","A",5)
+	var sweep_b := SecondaryArt.preview("sweep_disc","B",5)
+	check(sweep_a.route.size()==34 and sweep_b.route.size()==34 and sweep_a.reach<sweep_b.reach, "Sweep depiction samples actual outward and return routes")
+	var fast_rack: Dictionary = SecondaryArt.preview("warden_missile_rack","A",5).firing
+	var slow_rack: Dictionary = SecondaryArt.preview("warden_missile_rack","B",5).firing
+	check(fast_rack.half_angle<slow_rack.half_angle and fast_rack.guidance_delay<slow_rack.guidance_delay, "Rack preview keeps real lock and guidance differences")
+	var near: Dictionary = SecondaryArt.preview("relay_pod","A",5).firing
+	var far: Dictionary = SecondaryArt.preview("relay_pod","B",5).firing
+	check(near.anchor<far.anchor and near.delay<far.delay and near.count==3 and far.count==3, "Relay preview keeps actual anchor and delay differences")
 	root.size=Vector2i(720,960)
 	var store:=Store.new()
 	store.save_path=Scope.campaign_path()

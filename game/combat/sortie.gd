@@ -606,6 +606,7 @@ var _missiles: Array[ProjectileStream.Shot] = []
 const INTERCEPT_RANGE := 160.0
 const INTERCEPT_HALF_ANGLE := PI / 4
 const BEAM_RAMP_SECONDS := 0.6
+const SecondaryArt := preload("res://art/vanguard/friendly_secondary_art.gd")
 const ThreadbeamVisual := preload("res://art/vanguard/friendly_threadbeam_visual.gd")
 const ThreadbeamProfile := preload("res://shared/threadbeam_rank_profile.gd")
 const ExpertThreadbeam := preload("res://shared/expert_threadbeam_profile.gd")
@@ -2943,9 +2944,14 @@ func _draw() -> void:
 			anchor.draw(self, run.elapsed_time, visual)
 		for pod in _pods:
 			var at := pod.position
-			draw_circle(at, 8, Color("#283344"))
-			draw_arc(at, 11, -PI / 2, TAU * pod.cue_fraction() - PI / 2, 32, Color("#ffd481"), 3, true)
-			draw_line(at, at + pod.direction * 22, Color("#a5f1f1"), 3, true)
+			if visual.get("Core threat sources", false):
+				SecondaryArt.pod(self,at,pod.direction,pod.cue_fraction(),
+					visual.get("Reduced flash", false) or visual.get("Gameplay Effects", "Standard")=="Low",
+					visual.get("High contrast", false))
+			else:
+				draw_circle(at, 8, Color("#283344"))
+				draw_arc(at, 11, -PI / 2, TAU * pod.cue_fraction() - PI / 2, 32, Color("#ffd481"), 3, true)
+				draw_line(at, at + pod.direction * 22, Color("#a5f1f1"), 3, true)
 	if _waves != null and run.is_alive():
 		if visual.get("Core threat sources", false):
 			for parked in _waves.startup_projectors:
@@ -3046,10 +3052,24 @@ func _draw() -> void:
 		for angle: float in [left, right]:
 			draw_line(_cone_origin, _cone_origin + Vector2.from_angle(angle) * _cone_reach, REFLECT_COLOR, 1, true)
 	_cannon.draw(self, visual)
+	var modern_secondary: bool = visual.get("Core threat sources", false)
+	var low_secondary: bool = visual.get("Reduced flash", false) or visual.get("Gameplay Effects", "Standard")=="Low"
+	var high_secondary: bool = visual.get("High contrast", false)
 	for missile in _missiles:
-		draw_line(missile.position - missile.direction * 16.0, missile.position, MISSILE_COLOR, 4.0, true)
+		if modern_secondary and _secondary in ["missile_burst","warden_missile_rack","relay_pod"]:
+			var delay := false
+			if missile is SecondaryArt.Rack.ProfileShot:
+				delay = missile.guidance_elapsed < float(missile.firing().guidance_delay)
+			SecondaryArt.missile(self,missile.position,missile.direction,_secondary=="warden_missile_rack",delay,low_secondary,high_secondary)
+		else:
+			draw_line(missile.position - missile.direction * 16.0, missile.position, MISSILE_COLOR, 4.0, true)
 	for disc in _discs:
-		draw_arc(disc.position, 7.0, 0.0, TAU, 16, Color.GOLD, 3.0)
+		if modern_secondary:
+			var target := disc.route[mini(disc.next,disc.route.size()-1)]
+			var direction := disc.position.direction_to(target)
+			SecondaryArt.disc(self,disc.position,direction,disc.next>=17,low_secondary,high_secondary)
+		else:
+			draw_arc(disc.position, 7.0, 0.0, TAU, 16, Color.GOLD, 3.0)
 	if run.elapsed_time<_demo_intercept_until:
 		var ink:=Color.WHITE if visual.get("High contrast",false) else Color("f5a66c")
 		draw_arc(_demo_intercept_origin,EquipmentDemo.INTERCEPT_RANGE,PI/4,3*PI/4,32,ink,3.0,true)

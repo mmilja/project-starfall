@@ -7,6 +7,7 @@ const WardenVisual := preload("res://art/vanguard/friendly_warden_visual.gd")
 const FlareVisual := preload("res://art/vanguard/friendly_flare_visual.gd")
 const ThreadbeamVisual := preload("res://art/vanguard/friendly_threadbeam_visual.gd")
 const CrosslineVisual := preload("res://art/vanguard/friendly_crossline_visual.gd")
+const SecondaryArt := preload("res://art/vanguard/friendly_secondary_art.gd")
 const Hull := preload("res://art/vanguard/fittings.tscn")
 const Fit := preload("res://profile/core_fit_contract.gd")
 signal tier_preview_changed(feature: String)
@@ -20,7 +21,7 @@ const TierVisual := preload("res://art/vanguard/tier_visual.gd")
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	clip_contents = true
-	custom_minimum_size = Vector2(220, 260)
+	custom_minimum_size = Vector2(220, 312)
 	_fittings = Hull.instantiate()
 	_fittings.name = "ActualFittings"
 	add_child(_fittings)
@@ -32,7 +33,7 @@ func _ready() -> void:
 
 func _layout() -> void:
 	if is_instance_valid(_fittings):
-		_fittings.position = Vector2(size.x * 0.5, size.y * 0.68)
+		_fittings.position = Vector2(size.x * 0.5, _body_height() * 0.64)
 	queue_redraw()
 
 func set_draft(draft: Dictionary) -> void:
@@ -49,7 +50,7 @@ func set_draft(draft: Dictionary) -> void:
 		_valid = _fittings._gear == draft.gear
 	_fittings.visible = _valid
 	tier_preview_changed.emit(String(tier_model.get("label","Unavailable")) if _valid else "Unavailable")
-	queue_redraw()
+	_layout()
 
 func set_preview_tier(tier: int) -> void:
 	preview_tier=clampi(tier,1,30)
@@ -63,8 +64,9 @@ func _draw() -> void:
 	for x in range(24, int(size.x), 32):
 		draw_line(Vector2(x, 12), Vector2(x, size.y - 12), Color("183443"), 1.0)
 	if not _valid: return
-	var from := Vector2(size.x * 0.5, size.y * 0.49)
-	var top := size.y * 0.10
+	_draw_secondary_sample()
+	var from := Vector2(size.x * 0.5, _body_height() * 0.49)
+	var top := _body_height() * 0.10
 	if _draft.gear.primary=="threadbeam":
 		# Static schematic of a settled contact, not a simulated damage rate.
 		ThreadbeamVisual.draw_ray(self,from,Vector2(from.x,top),preview_tier,1.0,true,false,false,false)
@@ -104,3 +106,45 @@ func _draw() -> void:
 			FlareVisual.draw_shot(self,origin.lerp(end,.48),direction,preview_tier,0,false,false)
 		if _draft.gear.primary == "crossline_cannon":
 			CrosslineVisual.draw_shot(self,origin.lerp(end,.48),direction,preview_tier,false,false)
+
+
+func _body_height() -> float:
+	return size.y-52.0 if _draft.get("gear",{}).get("secondary","") in SecondaryArt.MODULES else size.y
+
+
+func _draw_secondary_sample() -> void:
+	var path: String = _draft.get("secondary_path","Stock")
+	var sample := SecondaryArt.preview(_draft.gear.secondary,path,1 if path=="Stock" else 5)
+	if sample.is_empty(): return
+	var width := size.x - 16.0
+	var box := Rect2(8,size.y-52,width,44)
+	draw_rect(box,Color("101e2b"))
+	draw_rect(box,Color("476575"),false,1)
+	var point := box.position+Vector2(29,36)
+	var ink := Color("9bd8f1")
+	var readout := ""
+	match sample.kind:
+		"fan":
+			for shot in sample.rows:
+				var f := Vector2.UP.rotated(deg_to_rad(float(shot.angle)))
+				draw_line(point,point+f*25.0,ink,1.3,true)
+			readout = "  ±%.0f°" % float(sample.rows[2].angle)
+		"arc":
+			var route := PackedVector2Array()
+			for waypoint: Vector2 in sample.route:
+				route.append(point+waypoint*Vector2(.11,.046))
+			draw_polyline(route,ink,1.1,true)
+			readout = "  %.0f px" % float(sample.reach)
+		"lock":
+			var half := deg_to_rad(float(sample.firing.half_angle))
+			draw_arc(point,18,-PI/2-half,-PI/2+half,18,ink,1.1,true)
+			draw_dashed_line(point,point+Vector2.UP*24,ink,1.1,3.0,true)
+			readout = "  %.2f s" % float(sample.firing.guidance_delay) if float(sample.firing.guidance_delay)>0.0 else "  ±%.0f°" % float(sample.firing.half_angle)
+		"pod":
+			var pod_at := point+Vector2.UP*clampf(float(sample.firing.anchor)*.27,8,21)
+			draw_dashed_line(point,pod_at,ink,1.0,2.4,true)
+			SecondaryArt.pod(self,pod_at,Vector2.UP,0.0,true,false)
+			readout = "  %.2f s" % float(sample.firing.delay)
+	draw_string(ThemeDB.fallback_font,box.position+Vector2(62,17),"Secondary preview",HORIZONTAL_ALIGNMENT_LEFT,width-65,13,ink)
+	var label := "Stock" if path=="Stock" else "Path %s · rank 5 sample"%path
+	draw_string(ThemeDB.fallback_font,box.position+Vector2(62,33),label+readout,HORIZONTAL_ALIGNMENT_LEFT,width-65,11,Color("e0edf5"))
