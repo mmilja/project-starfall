@@ -41,6 +41,7 @@ var _core_rank_visual: TierVisual
 
 
 func fit(style: String, gear: Dictionary, tier: int, choices: Dictionary = {}) -> void:
+	$MountBed.hide()
 	if is_instance_valid(_core_rank_visual):_core_rank_visual.hide()
 	if style not in STYLES:
 		style = DEFAULT_STYLE
@@ -88,6 +89,7 @@ func fit(style: String, gear: Dictionary, tier: int, choices: Dictionary = {}) -
 
 func fit_core(style: String, gear: Dictionary, tier: int, choices: Dictionary = {}) -> void:
 	fit(style, gear, clampi(tier,1,3), choices)
+	$MountBed.visible = not _gear.is_empty()
 	if not is_instance_valid(_core_rank_visual):
 		_core_rank_visual=TierVisual.new()
 		_core_rank_visual.name="CoreRankVisual"
