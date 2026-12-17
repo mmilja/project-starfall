@@ -15,6 +15,7 @@ var _first_flank_comparison := false
 var curve := SortieCurve.new(false)
 const RC2_SHIFT:=100.0
 const RC2_SPEED:=180.0
+var _current_opening_with_active_mount:=INF
 var rc2_offset:=0.0
 var rc2_destination:=-RC2_SHIFT
 
@@ -34,8 +35,17 @@ func target_radius(part: int) -> float:
 	return 24.0 if part == 0 else 18.0
 
 
+func configure_core_campaign_mounts(source:Dictionary)->void:
+	if outcome==Outcome.FIGHTING and hp==[24,3,3,3] and source.get("ok",false) and source.get("route","")=="final_armada" and source.get("mode") in [&"normal", &"bullet"]:
+		hp[0]=36
+		_current_opening_with_active_mount=.95
+
+
 func exposed(part: int) -> bool:
-	return hp[part] > 0 and (part != 0 or (elapsed >= OPEN and (_completed_cycles > 0 or elapsed < _first_window_end)))
+	if hp[part]<=0:return false
+	if part!=0:return true
+	if elapsed<OPEN or (_completed_cycles==0 and elapsed>=_first_window_end):return false
+	return cycle==Cycle.CURVE or hp[cycle+1]==0 or elapsed<OPEN+_current_opening_with_active_mount
 
 
 ## One isolated C11 comparison; nothing calls this in an ordinary run.

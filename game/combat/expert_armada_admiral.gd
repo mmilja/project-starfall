@@ -29,6 +29,11 @@ func _init()->void:
 	_old=[target_center(0),target_center(1),target_center(2)]
 
 
+func configure_core_campaign_hull(source:Dictionary)->void:
+	if outcome==Outcome.FIGHTING and hp==[40,8,8] and source.get("ok",false) and source.get("route","")=="final_armada" and source.get("mode") in [&"expert", &"expert_bullet"]:
+		hp[0]=72
+
+
 func _command_center()->Vector2:
 	var x:=lerpf(180.0,245.0,clampf(elapsed/0.95,0.0,1.0)) if phase==Phase.COMMAND else 245.0
 	return Vector2(x if side==0 else 720.0-x,302)

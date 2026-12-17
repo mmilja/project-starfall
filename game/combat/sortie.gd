@@ -26,6 +26,8 @@ const HiveRegent := preload("res://combat/brood_regent.gd")
 const HiveSovereign := preload("res://combat/expert_hive_sovereign.gd")
 const HorizonCustodian := preload("res://combat/gravity_custodian.gd")
 const HorizonWarden := preload("res://combat/expert_horizon_warden.gd")
+const ArmadaBastion := preload("res://combat/command_bastion.gd")
+const ArmadaAdmiral := preload("res://combat/expert_armada_admiral.gd")
 const Trials := preload("res://combat/trial_catalog.gd")
 const AnchorLine := preload("res://combat/anchor_line.gd")
 const TERMINAL_WARNING_SECONDS := 2.0
@@ -1465,6 +1467,10 @@ func _physics_process(delta: float) -> void:
 		elif _terminal is HiveSovereign:
 			_terminal.configure_core_campaign_hull(strategy_source)
 		elif _terminal is HorizonCustodian or _terminal is HorizonWarden:
+			_terminal.configure_core_campaign_hull(strategy_source)
+		elif _terminal is ArmadaBastion:
+			_terminal.configure_core_campaign_mounts(strategy_source)
+		elif _terminal is ArmadaAdmiral:
 			_terminal.configure_core_campaign_hull(strategy_source)
 		add_child(_terminal)
 		_terminal.set_physics_process(false)
