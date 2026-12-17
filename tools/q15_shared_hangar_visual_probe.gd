@@ -22,6 +22,8 @@ func launch_shell(panel:Node, launch_name:String)->Button:
 
 const SecondaryArt := preload("res://art/vanguard/friendly_secondary_art.gd")
 
+const UtilityArt := preload("res://art/vanguard/core_utility_art.gd")
+
 func verify()->void:
 	var fan_a := SecondaryArt.preview("missile_burst","A",5)
 	var fan_b := SecondaryArt.preview("missile_burst","B",5)
@@ -47,6 +49,13 @@ func verify()->void:
 	var early: Dictionary = SecondaryArt.preview("anchor_shot","A",5).firing
 	var planned: Dictionary = SecondaryArt.preview("anchor_shot","B",5).firing
 	check(early.arm < planned.arm and early.half_length < planned.half_length, "Anchor model reads actual arming time and segment width")
+	check(UtilityArt.LABELS.size()==8 and UtilityArt.LABELS.keys().all(func(id):return id in Fit.Modules.SLOT_MODULES.utility), "All current utility roles have distinct visual symbols")
+	var utility_draft := {"gear":{"utility":"reflection_lens","primary":"threadbeam","secondary":"missile_burst"},"utility_path":"A","secondary_path":"Stock"}
+	check(UtilityArt.preview_id(utility_draft).is_empty(), "No icon promises an effect for an incompatible Threadbeam lens")
+	utility_draft.gear.primary="pulse_cannon"
+	check(UtilityArt.preview_id(utility_draft)=="reflection_lens", "Compatible Focus lens icon describes its real role")
+	utility_draft.utility_path="Stock"
+	check(UtilityArt.preview_id(utility_draft).is_empty(), "Neutral Stock has no active utility effect badge")
 	root.size=Vector2i(720,960)
 	var store:=Store.new()
 	store.save_path=Scope.campaign_path()
