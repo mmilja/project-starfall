@@ -1,5 +1,7 @@
 extends "res://combat/terminal_encounter.gd"
 
+const HiveFittings := preload("res://rc/hive_fittings.gd")
+
 ## Independent ordered brood nodes. An early kill cancels that node's
 ## announced volley only. Previously emitted bolts do not belong to a
 ## live node and cannot be removed by its late destruction.
@@ -97,7 +99,7 @@ func _draw()->void:
 	for i in 2:
 		var at:Vector2=NODES[i]
 		var alive:bool=hp[i+1]>0
-		draw_texture_rect(preload("res://rc/art/flagships/part_organ.webp"),Rect2(at-Vector2.ONE*(target_radius(i+1)),Vector2.ONE*2.0*(target_radius(i+1))),false,Color.WHITE if alive else Color("646465"))
+		HiveFittings.draw_mount(self,at,target_radius(i+1),&"order",alive,phase in [Phase.FIRST,Phase.SECOND] and i==active_side,ink)
 		draw_arc(at,28,0,TAU,32,ink if alive else Color("596356"),2,true)
 		draw_string(ThemeDB.fallback_font,at+Vector2(-70,-34),"ORDER %d"%(1 if i==first_side else 2) if alive else "OFFLINE",HORIZONTAL_ALIGNMENT_CENTER,140,16,ink)
 		if phase in [Phase.FIRST,Phase.SECOND] and i==active_side and alive:
@@ -107,7 +109,7 @@ func _draw()->void:
 	if phase==Phase.SECOND and hp[active_side+1]<=0 and _committed.is_empty():
 		draw_dashed_line(CORE+Vector2(0,24),Vector2(CORE.x,field_rect.end.y),ink,3,10,true,true)
 		draw_arc(CORE,35,0,TAU,32,ink,4,true)
-	draw_texture_rect(preload("res://rc/art/flagships/part_reactor.webp"),Rect2(CORE-Vector2.ONE*(target_radius(0)),Vector2.ONE*2.0*(target_radius(0))),false,Color.WHITE if exposed(0) else Color("63717d"))
+	HiveFittings.draw_mount(self,CORE,target_radius(0),&"core",hp[0]>0,exposed(0),ink)
 	draw_arc(CORE,31,0,TAU,32,ink,2,true)
 	var label:="CORE OPEN" if exposed(0) else "CORE OPENS %.1fs"%seconds_until_core()
 	draw_string(ThemeDB.fallback_font,CORE+Vector2(-135,75),label,HORIZONTAL_ALIGNMENT_CENTER,270,16,ink)

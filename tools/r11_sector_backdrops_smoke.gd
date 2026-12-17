@@ -49,6 +49,7 @@ func verify()->void:
 			var orbital_start: Vector2 = Vector2(layer.orbital_truss_offset(0),layer.orbital_truss_offset(1))
 			var colony_start: Vector2 = Vector2(layer.colony_conveyor_offset(0),layer.colony_conveyor_offset(1))
 			var crimson_start: Vector2 = Vector2(layer.crimson_filament_offset(0),layer.crimson_filament_offset(1))
+			var hive_start: Vector2 = Vector2(layer.hive_rib_offset(0),layer.hive_rib_offset(1))
 			layer.compose(12.0,settings)
 			check((start==layer.particle_position(1))==low and layer.density==(24 if low else 48),"Actual low/static and standard parallax")
 			if route==Session.CHAIN[0]:
@@ -60,6 +61,9 @@ func verify()->void:
 			if route==Session.CHAIN[2]:
 				var delta := Vector2(layer.crimson_filament_offset(0),layer.crimson_filament_offset(1))-crimson_start
 				check(delta==Vector2.ZERO if low else delta.y>delta.x and delta.x>0.0,"Crimson nebulosity respects static and depth settings")
+			if route==Session.CHAIN[3]:
+				var delta := Vector2(layer.hive_rib_offset(0),layer.hive_rib_offset(1))-hive_start
+				check(delta==Vector2.ZERO if low else delta.y>delta.x and delta.x>0.0,"Hive shell respects static and depth settings")
 			check(is_equal_approx(scene.get_node("Backdrop/Planet").modulate.r,.5 if low else 1.0),"Actual background brightness")
 			check(scene._ship.position==ship and scene.field_rect==field and scene._waves.budget.events()==ledger and scene.qualification_attempt().seed==seed,"No gameplay or RNG state change from scenery")
 			rows+=1
