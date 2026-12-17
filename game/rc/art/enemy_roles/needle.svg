@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100">
+ <title>Starfall Needle role hull</title>
+ <defs>
+  <linearGradient id="frame" x1="0" y1="0" x2="1" y2="1">
+   <stop stop-color="#b6c8cf"/><stop offset=".38" stop-color="#728792"/>
+   <stop offset=".49" stop-color="#445865"/><stop offset="1" stop-color="#273742"/>
+  </linearGradient>
+  <linearGradient id="panels" x1="0" y1="0" x2="1" y2="1">
+   <stop stop-color="#718590"/><stop offset=".49" stop-color="#354957"/>
+   <stop offset="1" stop-color="#182731"/>
+  </linearGradient>
+ </defs>
+ <path d="M43 12H57L63 21 65 36 83 58 81 67 69 62 59 72 55 89 50 96 45 89 41 72 31 62 19 67 17 58 35 36 37 21Z" fill="#071016" stroke="#101c24" stroke-width="4" stroke-linejoin="round" transform="translate(0 1.1)"/>
+ <path d="M43 12H57L63 21 65 36 83 58 81 67 69 62 59 72 55 89 50 96 45 89 41 72 31 62 19 67 17 58 35 36 37 21Z" fill="url(#frame)" stroke="#22333e" stroke-width="2.1" stroke-linejoin="round"/>
+ <path d="M44 21H56L59 42 57 64 50 87 43 64 41 42Z" fill="url(#panels)" stroke="#253a47" stroke-width="2.0"/>
+ <path d="M45 32 48 29H52L55 32 56 43 52 50H48L44 43Z" fill="#15242c" stroke="#829caa" stroke-width="1.1"/>
+ <path d="M47 34 50 32 53 34 53 43 50 46 47 43Z" fill="#ca9db9" opacity=".79"/>
+ <path d="M45 58H55M46 63H54M47 68H53" stroke="#1b2a34" stroke-width="1.55" stroke-linecap="round"/>
+ <path d="M39 32 42 30M44 24H54M46 53H53" stroke="#b3c6cb" stroke-width="1.0" opacity=".56"/>
+ <g transform="translate(36 57)">
+  <path d="M-5-7H4L6-2V4L3 7H-3L-6 4V-2Z" fill="#293d49" stroke="#192932" stroke-width="1.4"/>
+  <path d="M-3-3H3L4 1 2.5 4H-2.5L-4 1Z" fill="#ca9db9" opacity=".83"/>
+  <path d="M-3-5H2M-4 3l2 2" stroke="#def0ed" stroke-opacity=".46" stroke-width=".8"/>
+ </g>
+ <g transform="translate(64 57)">
+  <path d="M-5-7H4L6-2V4L3 7H-3L-6 4V-2Z" fill="#293d49" stroke="#192932" stroke-width="1.4"/>
+  <path d="M-3-3H3L4 1 2.5 4H-2.5L-4 1Z" fill="#ca9db9" opacity=".83"/>
+  <path d="M-3-5H2M-4 3l2 2" stroke="#def0ed" stroke-opacity=".46" stroke-width=".8"/>
+ </g>
+</svg>
