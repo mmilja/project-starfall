@@ -27,16 +27,16 @@ func verify() -> void:
 	var hint := scene.core_control_hint()
 	check(scene.run.uses_core_rules() and "Left mouse" in hint and "Right mouse" in hint and "Space" in hint and "X" in hint,
 		"Core control labels tell actual mouse and keyboard bindings")
-	check(not scene.has_node("%Lives") and not scene.has_node("%ShieldStatus") and not "%" in scene._loadout_label.text and "○○○" in scene._loadout_label.text,
+	check(not scene.has_node("%Lives") and not scene.has_node("%ShieldStatus") and not scene._loadout_label.visible and scene._core_status.shield_cap == 3 and scene._core_status.shields == 0,
 		"Core shows passive pips, not battery or lives")
-	check(Rect2(Vector2.ZERO, root.get_visible_rect().size).encloses(scene._loadout_label.get_global_rect()), "Large HUD fits logical viewport")
+	check(Rect2(Vector2.ZERO, root.get_visible_rect().size).encloses(scene._core_status.get_global_rect()), "Large HUD fits logical viewport")
 	edge(MOUSE_BUTTON_LEFT, true)
 	step()
 	check(not scene._cannon.pulses.is_empty(), "Real LMB fires primary")
 	edge(MOUSE_BUTTON_LEFT, false)
 	var ammo := scene.run.missile_charges
 	tap(MOUSE_BUTTON_RIGHT)
-	check(scene.run.missile_charges == ammo - 1, "Real RMB fires only secondary")
+	check(scene.run.missile_charges == ammo - 1 and scene._core_status.charges == ammo - 1, "Real RMB fires only secondary and updates its pips")
 	tap(MOUSE_BUTTON_MIDDLE)
 	check(scene.run.missile_charges == ammo - 1 and not scene.has_signal("shield_contact_resolved"), "Middle mouse and active shield do not fire in Core")
 	key_event(KEY_SPACE, true)
@@ -94,7 +94,7 @@ func verify() -> void:
 
 	scene._range._add_pickup(State.Pickup.SHIELD, scene._ship.position)
 	step()
-	check("●○○" in scene._loadout_label.text and "Shield +1" in scene.get_node("%PickupFact").text, "Physical pickup lights a visible passive pip")
+	check(scene._core_status.shields == 1 and "Shield +1" in scene.get_node("%PickupFact").text, "Physical pickup lights a visible passive pip")
 	hit()
 	check(scene.run.passive_shields == 0 and "Shield spent" in scene.get_node("%ContactFact").text, "First real hull contact absorbs and explains")
 	step(34)

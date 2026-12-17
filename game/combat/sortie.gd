@@ -1498,7 +1498,7 @@ func _physics_process(delta: float) -> void:
 		if _manifest_tactics != null and _terminal is ColonyTactics.Sentinel:
 			_terminal.actual_part_damage.connect(func(part: int, destroyed: bool) -> void:
 				_manifest_tactics.boss_hit(_terminal, part, destroyed))
-		_wave_label.text = "Wave %d / %d   %s" % [_waves.wave_index + 1, encounter.waves.size(), String(_terminal.name).capitalize()]
+		_wave_label.text = String(_terminal.name).capitalize() if private_core_ui() else "Wave %d / %d   %s" % [_waves.wave_index + 1, encounter.waves.size(), String(_terminal.name).capitalize()]
 	var rail := _waves.current_rail()
 	if rail != _last_rail:
 		_last_rail = rail
@@ -2572,7 +2572,7 @@ func _show_wave(index: int, total: int) -> void:
 		if _waves.terminal_scene() != null:
 			$Warning.play()
 			_wave_label.text = "Boss approaching"
-		elif index < total: _wave_label.text = "Wave %d / %d" % [index + 1, total]
+		elif index < total: _wave_label.text = ""
 		else: _wave_label.text = "Sector cleared"
 		return
 	if _waves.terminal_scene() != null:
@@ -2594,19 +2594,38 @@ func _settle_tier_progression() -> void:
 		_show_loadout()
 
 
+const CoreStatusStrip := preload("res://ui/core_status_strip.gd")
+var _core_status: CoreStatusStrip
+
+func _compact_status() -> bool:
+	return (private_core_ui() or core_control_hud_fixture) and not (_expert_foundation != null and _expert_foundation.armed_diagnostic())
+
 func _show_loadout() -> void:
 	_fittings.fit_core(_launch_style,_visual_gear,run.primary_tier,_launch_choices)
 	if _cannon.module_id == "crossline_cannon":
 		_fittings.set_crossline_side(_cannon.next_side)
 	if _core_bindings != null:
 		_core_peak = maxi(_core_peak, run.primary_tier)
-		if private_core_ui() and not (_expert_foundation!=null and _expert_foundation.armed_diagnostic()):
-			_loadout_label.text = "Tier %d/%d  ·  Secondary %d/%d\nShield %d/%d  %s%s" % [run.primary_tier, run.primary_tier_cap, run.missile_charges, run.missile_capacity, run.passive_shields, run.passive_shield_cap, "●".repeat(run.passive_shields), "○".repeat(run.passive_shield_cap-run.passive_shields)]
-			if run.primary_tier == 1 and run.passive_shields == 0 and run.is_alive():
-				_loadout_label.text += "\nCritical · next hit ends sortie"
+		if _compact_status():
+			if _core_status == null:
+				_core_status = CoreStatusStrip.new()
+				_core_status.name = "CoreStatusStrip"
+				_core_status.mouse_filter = Control.MOUSE_FILTER_IGNORE
+				var column := _loadout_label.get_parent()
+				column.add_child(_core_status)
+				column.move_child(_core_status, _loadout_label.get_index())
+			var settings: Dictionary = get_node("/root/LocalProfile").profile.settings
+			_core_status.show()
+			_core_status.apply_scale(settings.get("UI scale",100))
+			_core_status.configure(run.primary_tier, run.primary_tier_cap, run.missile_charges, run.missile_capacity, run.passive_shields, run.passive_shield_cap, settings.get("High contrast", false))
+			var critical := run.primary_tier == 1 and run.passive_shields == 0 and run.is_alive()
+			_loadout_label.text = "Critical · next hit ends sortie" if critical else ""
+			_loadout_label.visible = critical
 			_recovery_label.visible = not run.pending_unlocks.is_empty()
 			_recovery_label.text = "Recovery pending: %d" % run.pending_unlocks.size()
 			return
+		_loadout_label.show()
+		if _core_status != null: _core_status.hide()
 		var shield := "Shield %d / %d" % [run.passive_shields, run.passive_shield_cap]
 		if run.passive_shield_cap > 0:
 			shield += "  " + "●".repeat(run.passive_shields) + "○".repeat(run.passive_shield_cap - run.passive_shields)
@@ -2710,6 +2729,9 @@ func apply_ui_scale() -> void:
 	var percent: int = get_node("/root/LocalProfile").profile.settings.get("UI scale", 100)
 	var hud := $Overlay/Hud as Control
 	UIScale.apply(hud, percent, 22)
+	if _core_status != null:
+		_core_status.high_contrast = get_node("/root/LocalProfile").profile.settings.get("High contrast", false)
+		_core_status.apply_scale(percent)
 	var readout := $Overlay/Hud/Readout as Control
 	readout.size.x = field_rect.size.x - 60
 	if percent > 100:
