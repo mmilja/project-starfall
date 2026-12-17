@@ -160,14 +160,26 @@ func verify_heavy_micro()->void:
 	fresh.require_fresh_fire();fresh.advance(STEP,MUZZLE,BOUNDS,Callable(),15)
 	check(fresh._warden_streak==0 and not fresh._profile_has_fired and fresh._profile_pending.is_empty(),"Fresh input cancels heavy commitment and pending, no fake reentry")
 	Input.action_release(&"primary_fire")
+	fresh.reset();fresh.set_fire_mode("Hold")
+	Input.action_press(&"primary_fire")
+	for i in 55:fresh.advance(STEP,MUZZLE,BOUNDS,Callable(),15)
+	var earned:=fresh._warden_streak
+	check(earned>0,"Heavy streak established before tap test")
+	Input.action_release(&"primary_fire")
+	for i in 3:fresh.advance(STEP,MUZZLE,BOUNDS,Callable(),15)
+	check(fresh._warden_streak==earned,"Three-tick tap release cannot dodge Warden commitment")
+	for i in 12:fresh.advance(STEP,MUZZLE,BOUNDS,Callable(),15)
+	check(fresh._warden_streak==0,"Real released re-entry pause may reset commitment")
 	fresh.reset();fresh.set_fire_mode("Toggle")
 	var press:=InputEventAction.new();press.action=&"primary_fire";press.pressed=true
 	var release:=InputEventAction.new();release.action=&"primary_fire";release.pressed=false
 	Input.action_press(&"primary_fire");fresh.observe_primary_input(press);fresh.advance(STEP,MUZZLE,BOUNDS,Callable(),15)
+	var toggle_earned:=fresh._warden_streak
+	check(toggle_earned>0,"Real Toggle launch earns heavy commitment")
 	Input.action_release(&"primary_fire");fresh.observe_primary_input(release)
 	Input.action_press(&"primary_fire");fresh.observe_primary_input(press)
 	for i in 15:fresh.advance(STEP,MUZZLE,BOUNDS,Callable(),15)
-	check(fresh._profile_idle==0.0 and fresh._warden_streak==0,"Held Toggle-off doesn't qualify heavy physical release")
+	check(fresh._profile_idle==0.0 and fresh._warden_streak==toggle_earned,"Held Toggle-off cannot erase earned commitment or qualify as physical release")
 	Input.action_release(&"primary_fire");fresh.observe_primary_input(release)
 	fresh.reset();fresh.set_fire_mode("Hold")
 	var denied:=Cannon.new();denied.deep_profile_enabled=true;denied.warden_profile_enabled=true;denied.module_id=ExpertWarden.MODULE
