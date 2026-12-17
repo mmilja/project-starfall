@@ -8,6 +8,7 @@ const Source := preload("res://combat/threat_source.gd")
 var source_bolts := 0
 var source_stages := 0
 var source_kinds := {}
+var orbital_hull_witnesses:Dictionary={}
 
 func actual(scene:Sortie, mouse:bool)->Dictionary:
 	await quiet(scene)
@@ -30,7 +31,16 @@ func actual(scene:Sortie, mouse:bool)->Dictionary:
 		source_kinds[source.kind] = int(source_kinds.get(source.kind, 0)) + 1
 		source_bolts += 1
 	scene.hostile_bolt_committed.connect(on_commit)
+	# Capture the live spawn before any incoming projectile can touch it.
+	var on_terminal:=func(child:Node):
+		if scene.sector_id!="orbital_defense" or child!=scene._terminal or orbital_hull_witnesses.has(strategy.mode):return
+		var expected_core:int=30 if strategy.mode in [&"normal",&"bullet"] else 32
+		var real:Array=scene._terminal.hp.duplicate()
+		check(real==([expected_core,8,8,8] if expected_core==30 else [expected_core,6,6]),"Actual Orbital starting boss, mode-specific core and untouched parts")
+		orbital_hull_witnesses[strategy.mode]=real
+	scene.child_entered_tree.connect(on_terminal)
 	var row := play_row(scene,mouse,scene.run.primary_tier,"careful",33000,false,false,false,false)
+	scene.child_entered_tree.disconnect(on_terminal)
 	check(row.source_q==strategy.total_q and row.source_q==row.settled_q and scene._waves.return_reserve_completed(strategy.return_certificate),"Actual paid strategic source and settlement")
 	if scene._expert_foundation!=null:check(scene._expert_foundation.stage_receipt().get("strategy_source",{}).get("source")==strategy.source_signature,"Actual banked source signature")
 	scene.hostile_bolt_committed.disconnect(on_commit)
@@ -165,6 +175,8 @@ func verify()->void:
 	forged[FR.KEY].expert_bullet_campaign.campaigns.back().stages[1].rank_carry="invalid"
 	check(not FR.valid(forged[FR.KEY],forged,store),"Expert Bullet malformed rank proof rejected")
 	check(actual_links==20,"Exactly five true contiguous transitions per mode")
+	check(orbital_hull_witnesses.size()==4,"Observed a live authored Orbital flagship in each current mode")
+	print("Q08 actual Orbital hull witnesses=%d failures=%d"%[orbital_hull_witnesses.size(),failures])
 	print("S09d2 actual four-mode rank carry stages=24 links=%d failures=%d"%[actual_links,failures])
 	print("R48b actual four mode source stages=%d bolts=%d kinds=%d failures=%d" % [source_stages, source_bolts, source_kinds.size(), failures])
 	print("R38 actual four mode clears=%d max_delta=%.3f worst_quiet=%.3f failures=%d"%[clears,max_delta,worst_quiet,failures])

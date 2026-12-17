@@ -17,6 +17,7 @@ const EnemyThreats = preload("res://combat/enemy_threats.gd")
 const VolatileIntent := preload("res://combat/intent_presentation.gd")
 const Terminal = preload("res://combat/terminal_encounter.gd")
 const TerminalRecovery := preload("res://combat/terminal_recovery.gd")
+const OpeningWarden := preload("res://combat/iron_warden.gd")
 const Trials := preload("res://combat/trial_catalog.gd")
 const AnchorLine := preload("res://combat/anchor_line.gd")
 const TERMINAL_WARNING_SECONDS := 2.0
@@ -1440,6 +1441,9 @@ func _physics_process(delta: float) -> void:
 			var terminal_demo_required:bool=_waves._equipment_demo_gates.values().any(func(g):return g.terminal_scene_path==_terminal.scene_file_path)
 			if terminal_demo_required and not _terminal.configure_demo_salvage_gate(_waves,_core_record_probe_store,_normal_campaign,self):
 				_wave_label.text="Campaign terminal demonstration unavailable";set_physics_process(false);_ship.set_physics_process(false);return
+		var strategy_source:=private_strategy_manifest()
+		if _terminal is OpeningWarden:
+			_terminal.configure_core_campaign_hull(strategy_source)
 		add_child(_terminal)
 		_terminal.set_physics_process(false)
 		_terminal.core_threat_sources = private_core_ui()
@@ -1447,7 +1451,7 @@ func _physics_process(delta: float) -> void:
 		_terminal.capture_rc2_pose()
 		# Only the authenticated live strategy or its no-save full Lab
 		# uses this offer contract; historical qualification is unchanged.
-		if _range.physical_drop_origins and _manifest_recovery!=null and _manifest_recovery.strict_origins_enabled and private_strategy_manifest().get("ok",false):
+		if _range.physical_drop_origins and _manifest_recovery!=null and _manifest_recovery.strict_origins_enabled and strategy_source.get("ok",false):
 			var expected:=_manifest_recovery.terminal_expected_rank_centi()
 			if expected>=100:
 				_terminal_recovery=TerminalRecovery.new(_terminal,self,_attempt_seed.loot,expected)
