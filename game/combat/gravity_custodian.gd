@@ -15,6 +15,11 @@ func _init() -> void:
 	hp = [24, 5]
 
 
+func configure_core_campaign_hull(source:Dictionary)->void:
+	if outcome==Outcome.FIGHTING and hp==[24,5] and source.get("ok",false) and source.get("route","")=="event_horizon" and source.get("mode") in [&"normal", &"bullet"]:
+		hp[0]=36
+
+
 func target_center(part: int) -> Vector2:
 	var center:=Vector2(360,355) if part==0 else Vector2(460,285)
 	return center+Vector2(rc2_offset,0) if rc2_redesign else center
