@@ -4,6 +4,7 @@ const Sortie := preload("res://combat/sortie.gd")
 const State := preload("res://combat/run_state.gd")
 const PulseVisual := preload("res://art/vanguard/friendly_pulse_visual.gd")
 const SpreaderVisual := preload("res://art/vanguard/friendly_spreader_visual.gd")
+const WardenVisual := preload("res://art/vanguard/friendly_warden_visual.gd")
 var scene: Sortie
 var nav: Node
 var store: Node
@@ -26,6 +27,17 @@ func verify() -> void:
 	fan._emit_profile_shot({"offset":0.0,"angle":0.2,"speed":480.0,"payload":2,"range":350.0,"split":120.0,"split_angle":0.1,"pierce":0}, Transform2D(0.0,Vector2(350,550)), 12)
 	check(fan.pulses.size()==1 and fan.pulses[0].launch_tier==12 and fan.pulses[0].profile_payload==2 and fan.pulses[0].split_remaining==120.0,
 		"Real Spreader emission retains launch rank and contact profile for purely cosmetic drawing")
+	var warden_rows := {}
+	for rank in range(1,31):
+		var casing := WardenVisual.row(rank)
+		warden_rows[str(casing)] = true
+		check(float(casing[1]) <= 3.5 and float(casing[2]) <= 24, "Warden jacket stays narrow and bounded")
+	check(warden_rows.size() == 30, "All Warden ranks have distinct authored casing rows")
+	var warden := Sortie.PulseCannon.new()
+	warden.module_id = "warden_plasma_cannon"
+	warden._emit_profile_shot({"offset":0.0,"angle":0.0,"speed":800.0,"payload":15,"range":450.0,"split":-1.0,"split_angle":0.0,"pierce":1}, Transform2D(0.0,Vector2(350,550)), 20)
+	check(warden.pulses.size()==1 and warden.pulses[0].launch_tier==20 and warden.pulses[0].profile_payload==15 and warden.pulses[0].profile_pierces==1,
+		"Real Warden emission retains launch rank, payload and pierce for cosmetic drawing")
 	root.size = Vector2i(540, 720)
 	store = root.get_node("LocalProfile")
 	store.save_path = "user://c13-remap-%d.save" % OS.get_process_id()
@@ -137,6 +149,7 @@ func verify() -> void:
 	check(not InputMap.has_action(id_primary) and not InputMap.has_action(id_secondary)
 		and not InputMap.has_action(&"active_shield"), "Fixture teardown leaves no obsolete active shield action")
 	if failures == 0:
+		print("A05 Warden rank casing rows=30 actual launch retained")
 		print("C13 Core HUD, real controls, capture, focus, Toggle and Results passed")
 	quit(int(failures != 0))
 
