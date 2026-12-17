@@ -85,10 +85,26 @@ func _draw_crimson_filaments() -> void:
 				var y := 360.0*i+crimson_filament_offset(depth)+43.0*float(side)
 				draw_colored_polygon(PackedVector2Array([Vector2(x,y),Vector2(x+side*22.0,y+10.0),Vector2(x+side*75.0,y+69.0),Vector2(x+side*47.0,y+77.0),Vector2(x,y+47.0)]),ink)
 
+func hive_rib_offset(depth: int) -> float:
+	return fposmod(scroll_clock*(1.0 if depth==0 else 2.2),300.0)
+
+func _draw_hive_ribs() -> void:
+	# Quiet shadows under the shell. Organic ribs stay peripheral and
+	# never contain eyes, emitters, or moving marks resembling actors.
+	for depth in (1 if density==24 else 2):
+		var ink := Color(.16,.109,.115,.24) if depth==0 else Color(.20,.122,.129,.19)
+		for side in [-1,1]:
+			var x := 0.0 if side==1 else extent.x
+			var flank := float(side)*(53.0 if depth==0 else 28.0)
+			for i in range(-1,int(extent.y/300.0)+1):
+				var y := 300.0*i+hive_rib_offset(depth)+23.0*float(side)
+				draw_colored_polygon(PackedVector2Array([Vector2(x,y-20),Vector2(x+flank*.6,y),Vector2(x+flank,y+44),Vector2(x+flank*.8,y+65),Vector2(x+flank*.38,y+34),Vector2(x,y+21)]),ink)
+
 func _draw() -> void:
 	if index==0: _draw_orbital_trusses()
 	elif index==1: _draw_colony_conveyors()
 	elif index==2: _draw_crimson_filaments()
+	elif index==3: _draw_hive_ribs()
 	for i in density:
 		var at:=particle_position(i)
 		var ink:=Color(TINTS[index],0.46 if i%3==0 else 0.32)

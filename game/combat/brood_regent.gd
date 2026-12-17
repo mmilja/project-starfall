@@ -1,5 +1,7 @@
 extends "res://combat/terminal_encounter.gd"
 
+const HiveFittings := preload("res://rc/hive_fittings.gd")
+
 enum Part { CORE, ASSEMBLY, ORGAN }
 enum Beat { SHOW_FIRST, SHOW_SECOND, FIRE_FIRST, FIRE_SECOND, OPEN }
 const DURATIONS := [0.85, 0.85, 0.45, 0.45, 2.5]
@@ -76,10 +78,16 @@ func _draw() -> void:
 	var core := target_center(Part.CORE)
 	var outer := target_center(Part.ASSEMBLY)
 	var organ := target_center(Part.ORGAN)
-	draw_texture_rect(preload("res://rc/art/flagships/part_reactor.webp"),Rect2(core-Vector2.ONE*(target_radius(Part.CORE)),Vector2.ONE*2.0*(target_radius(Part.CORE))),false,Color.WHITE if exposed(Part.CORE) else Color("63717d"))
-	draw_arc(core, 27, 0, TAU, 36, CYAN, 2, true)
-	draw_texture_rect(preload("res://rc/art/flagships/part_vent.webp"),Rect2(outer-Vector2.ONE*(target_radius(Part.ASSEMBLY)),Vector2.ONE*2.0*(target_radius(Part.ASSEMBLY))),false,Color.WHITE if exposed(Part.ASSEMBLY) else Color("646465"))
-	draw_texture_rect(preload("res://rc/art/flagships/part_organ.webp"),Rect2(organ-Vector2.ONE*(target_radius(Part.ORGAN)),Vector2.ONE*2.0*(target_radius(Part.ORGAN))),false,Color.WHITE if exposed(Part.ORGAN) else Color("646465"))
+	if rc2_redesign:
+		var high: bool = threat_visual().get("High contrast",false)
+		HiveFittings.draw_mount(self,core,target_radius(Part.CORE),&"core",hp[Part.CORE]>0,exposed(Part.CORE),Color.WHITE if high else CYAN)
+		HiveFittings.draw_mount(self,outer,target_radius(Part.ASSEMBLY),&"assembly",hp[Part.ASSEMBLY]>0,exposed(Part.ASSEMBLY),Color.WHITE if high else AMBER)
+		HiveFittings.draw_mount(self,organ,target_radius(Part.ORGAN),&"order",hp[Part.ORGAN]>0,exposed(Part.ORGAN),Color.WHITE if high else PINK)
+	else:
+		draw_texture_rect(preload("res://rc/art/flagships/part_reactor.webp"),Rect2(core-Vector2.ONE*(target_radius(Part.CORE)),Vector2.ONE*2.0*(target_radius(Part.CORE))),false,Color.WHITE if exposed(Part.CORE) else Color("63717d"))
+		draw_arc(core, 27, 0, TAU, 36, CYAN, 2, true)
+		draw_texture_rect(preload("res://rc/art/flagships/part_vent.webp"),Rect2(outer-Vector2.ONE*(target_radius(Part.ASSEMBLY)),Vector2.ONE*2.0*(target_radius(Part.ASSEMBLY))),false,Color.WHITE if exposed(Part.ASSEMBLY) else Color("646465"))
+		draw_texture_rect(preload("res://rc/art/flagships/part_organ.webp"),Rect2(organ-Vector2.ONE*(target_radius(Part.ORGAN)),Vector2.ONE*2.0*(target_radius(Part.ORGAN))),false,Color.WHITE if exposed(Part.ORGAN) else Color("646465"))
 	var label := "CORE OPEN" if exposed(Part.CORE) else "CORE SEALED"
 	draw_string(ThemeDB.fallback_font, core + Vector2(-65, -55), label, HORIZONTAL_ALIGNMENT_CENTER, 130, 17, CYAN)
 	draw_string(ThemeDB.fallback_font, outer + Vector2(-70, -31), "1   ASSEMBLY", HORIZONTAL_ALIGNMENT_CENTER, 140, 16, AMBER)
@@ -93,8 +101,8 @@ func _draw_rc2_carapace()->void:
 	var core:=target_center(Part.CORE)
 	draw_texture_rect(preload("res://rc/art/flagships/brood_regent.webp"),Rect2(core+Vector2(-150,-90),Vector2(300,167)),false)
 	var assembly:=target_center(Part.ASSEMBLY);var organ:=target_center(Part.ORGAN)
-	for pair in [[assembly,AMBER],[organ,PINK]]:
-		var at:Vector2=pair[0];var color:Color=pair[1]
+	for pair in [[assembly,AMBER,Part.ASSEMBLY],[organ,PINK,Part.ORGAN]]:
+		var at:Vector2=pair[0];var color:Color=pair[1] if hp[pair[2]]>0 else Color("4c4149")
 		draw_polyline(PackedVector2Array([core+Vector2(0,-25),core.lerp(at,.6)+Vector2(0,-28),at]),Color(color,.55),5,true)
 		draw_arc(at,25,0,TAU,32,color,3,true)
 	if hp[Part.ORGAN]>0 and beat in [Beat.SHOW_FIRST,Beat.SHOW_SECOND]:
