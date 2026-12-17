@@ -35,7 +35,27 @@ func particle_position(i: int) -> Vector2:
 	var y := fposmod(float(i*211+index*43)+scroll_clock*speed,extent.y)
 	return Vector2(x,y)
 
+func orbital_truss_offset(index_in_depth: int) -> float:
+	var speed := 1.8 if index_in_depth==0 else 4.1
+	return fposmod(scroll_clock*speed,240.0)
+
+func _draw_orbital_trusses() -> void:
+	# Quiet moving structure at the edges only. Keep the lanes and all
+	# warning luminance untouched, and omit the near layer in Low effects.
+	for depth in (1 if density==24 else 2):
+		var ink := Color("182834") if depth==0 else Color("202f3b")
+		var edge := 38.0 if depth==0 else 25.0
+		for side in [-1,1]:
+			var x := edge if side==1 else extent.x-edge
+			for i in range(-1,int(extent.y/240.0)+1):
+				var top := float(i*240)+orbital_truss_offset(depth)
+				for gap in [0.0,8.0]:
+					draw_line(Vector2(x+gap*side,top+36),Vector2(x+gap*side,top+112),ink,1,true)
+				draw_line(Vector2(x,top+36),Vector2(x+15.0*side,top+54),ink,1,true)
+				draw_line(Vector2(x+15.0*side,top+54),Vector2(x+8.0*side,top+79),ink,1,true)
+
 func _draw() -> void:
+	if index==0: _draw_orbital_trusses()
 	for i in density:
 		var at:=particle_position(i)
 		var ink:=Color(TINTS[index],0.46 if i%3==0 else 0.32)
