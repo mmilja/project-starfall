@@ -3,6 +3,7 @@ const Fixture := preload("res://combat/c13_core_hud_fixture.tscn")
 const Sortie := preload("res://combat/sortie.gd")
 const State := preload("res://combat/run_state.gd")
 const PulseVisual := preload("res://art/vanguard/friendly_pulse_visual.gd")
+const SpreaderVisual := preload("res://art/vanguard/friendly_spreader_visual.gd")
 var scene: Sortie
 var nav: Node
 var store: Node
@@ -14,6 +15,17 @@ func verify() -> void:
 		visual_rows[str(row)] = true
 		check(float(row[2]) <= 3.2 and float(row[1]) <= 28.0, "Pulse art stays within bounded cosmetic dimensions")
 	check(visual_rows.size() == 30, "Every Pulse rank has an explicit different visual row")
+	var spread_rows := {}
+	for rank in range(1,31):
+		var petal := SpreaderVisual.row(rank)
+		spread_rows[str(petal)] = true
+		check(float(petal[1]) <= 3.8 and float(petal[2]) <= 26, "Spreader art stays inside its cosmetic bounds")
+	check(spread_rows.size() == 30, "All Spreader ranks have distinct authored petal proportions or ribs")
+	var fan := Sortie.PulseCannon.new()
+	fan.module_id = "plasma_spreader"
+	fan._emit_profile_shot({"offset":0.0,"angle":0.2,"speed":480.0,"payload":2,"range":350.0,"split":120.0,"split_angle":0.1,"pierce":0}, Transform2D(0.0,Vector2(350,550)), 12)
+	check(fan.pulses.size()==1 and fan.pulses[0].launch_tier==12 and fan.pulses[0].profile_payload==2 and fan.pulses[0].split_remaining==120.0,
+		"Real Spreader emission retains launch rank and contact profile for purely cosmetic drawing")
 	root.size = Vector2i(540, 720)
 	store = root.get_node("LocalProfile")
 	store.save_path = "user://c13-remap-%d.save" % OS.get_process_id()
