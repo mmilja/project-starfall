@@ -2,6 +2,7 @@ extends Control
 ## Static, harmless actual fitted hull and schematic role pattern. No combat
 ## simulation, ownership mutation, hidden fit substitution or rank promise.
 const PulseVisual := preload("res://art/vanguard/friendly_pulse_visual.gd")
+const SpreaderVisual := preload("res://art/vanguard/friendly_spreader_visual.gd")
 const Hull := preload("res://art/vanguard/fittings.tscn")
 const Fit := preload("res://profile/core_fit_contract.gd")
 signal tier_preview_changed(feature: String)
@@ -84,3 +85,6 @@ func _draw() -> void:
 			if _draft.gear.primary == "pulse_cannon":
 				# Same rank art as a real pulse. The guide remains a schematic.
 				PulseVisual.draw_shot(self,origin.lerp(end,.48),direction,preview_tier,false,false)
+		if _draft.gear.primary == "plasma_spreader":
+			var fraction := clampf(float(event.split)/360.0,.22,.78)*.65 if float(event.split)>=0.0 else .48
+			SpreaderVisual.draw_shot(self,origin.lerp(end,fraction),direction,preview_tier,false,false)
