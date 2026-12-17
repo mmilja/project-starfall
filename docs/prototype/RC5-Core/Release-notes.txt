@@ -1,0 +1,17 @@
+Project Starfall RC5 | private engineering candidate
+
+This candidate extends RC4's Core balance and controls with the visual pass:
+- Distinct tier and firing looks for all six primary weapons.
+- Distinct secondary paths, admitted utility cues, and integrated Vanguard fittings.
+- Eighteen enemy role hulls with state-specific fittings and source cues.
+- Six sector depth treatments and physical mounts on Normal and Expert bosses.
+- Compact pickup and shield feedback, quiet secondary effects and shared console glyphs.
+
+Classic remains the only Core playfield. Left click/Space fires primary;
+right click/X fires secondary. Shields remain automatic pickups. Normal
+and Expert retain the 20/30 tier ladders with intended finish bands near
+10/15, not guarantees. Test Lab does not bank campaign progress.
+
+Match the exact commit in Build.txt and the supplied archive checksum.
+No public release. Human readability, physical reference-PC performance
+and broader asset redistribution rights have not been established by CI.
