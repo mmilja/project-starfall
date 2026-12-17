@@ -1,0 +1,40 @@
+# Starfall mechanical weapon tiers and hold-fire parity
+
+**Scope:** RC4 Q03c and Q03d, before Expert/Bullet tuning and the boss durability cards. RC5 A03–A08 continue to visualize each authored tier after its mechanical profile is established. No weapons, evolution mechanic, progression save redesign, or release activation is added here.
+
+## What should feel better
+
+Holding primary fire is the default effective sustained input. A skilled player should win by aiming, using cover or terrain, placing a later burst, or moving lanes, not by repeating presses to restart cooldowns, collect sidegrade bonus volleys, or bypass a sustained-fire requirement. A single tap still fires as soon as the shared cooldown allows. A real pause or re-aim can change the next pattern or concentrate where shots go. On the same target layout and aim trajectory, repeatedly inducing that pattern must not outperform uninterrupted firing over the same elapsed time. Different geometry or timing can reward tactical bursts, not raw click speed.
+
+Use one launch clock for held and repeated input: releasing does not reset a not-yet-fired cooldown, trigger bonus ammunition, or resurrect an already committed action. Rank change, shield hits and equipment changes must retain their documented cancellation/launch-snapshot rules. Toggle should behave like the equivalent Hold duty cycle, not an easier way to reset re-entry. Keep ordinary aiming and accessibility intact.
+
+## Q03c: prove and correct input parity
+
+1. Measure the actual projectile engine and Threadbeam contact resolver at each playable tier from 1–30 (Normal exposes 1–20; Expert 1–30). Record wall-time output, launch cadence, payload, useful damage, pierce/split hit receipts, and real beam ramps. Compare a narrow persistent target, a screen of opponents, and returning targets on frozen movement trajectories. Keep gear, rank, duration, seed and aim identical. A mobility or target change isn't a free comparison win.
+2. Include fast presser, cadence-aligned tap, 0.18–0.20 s re-entry and longer actual pauses, steady hold, and Hold/Toggle inputs from keyboard and mouse. Check partial volley tails at release, exact first eligible shot, burst reset, same-frame edges, and deterministic timing at 60 Hz. Keep short-window damage readable; use several full repeating cycles with initial ramp isolated for the sustained comparison.
+3. If a repeatable advantage exists, fix the narrowest cause. A timing advantage should share the same cooldown. An extra re-entry projectile should consume the same authorized volley budget or replace a projectile, not add free payload. If a profile needs a focus-after-pause effect, keep useful lane choice without allowing the release pattern to dominate the same sustained opportunity. Prove an old failing case and a new passing counterpart; don't change profiles that already satisfy the contract.
+4. Mechanical acceptance: no stable sustained damage or free schedule benefit from repeated input on matched conditions; preserve a responsive single press, work with both input modes, keep distinct beams/fans/lanes and intentional earned charge behavior. Use real contact rather than relying solely on projectile counts. Keep representative regression checks in exact fast CI and full all-mode proof at the normal checkpoint.
+
+## Q03d: rebalance the tier ladder without flattening the arsenal
+
+- Build the primary-specific weapon curve from measured useful damage and meaningful behavior rather than tier number alone. Pulse is the sustained reference; Spreader is multiple-lane coverage, Warden is a focused heavy weapon, Flare is a split shot, Threadbeam rewards lock time, and Crossline alternates lanes. Preserve those reasons to choose each gun. An upgrade should have a noticeable purpose, and no new tier should be a sustained downgrade in the weapon's intended use.
+- Evaluate the real expected campaign ranks (Normal entry 3/6/8/8/9/9) plus low, high, and upper tails. Aim for weapons to gain useful power faster than comparable enemy hulls where tier jumps, and allow authored enemy HP plateaus when expected weapon gains are small. Enemy HP remains a fixed sector/role value. Never read or match the player's actual tier. No requirement for a 2× ordinary or 10× boss multiplier. Q03b is the verified starting guardrail; change only calibrated rungs if this weapon pass changes the reference.
+- Compare real clears, time from first hit to defeat, number of enemy attacks survived/committed, recovery and phase exposure with Pulse and actual sidegrades. Verify that beating a wave still takes decisions at the high end, low-tier play can recover, and progression increases player power without making all modes identical. High-tier effects that only rearrange shots do not count as a raw damage increase.
+- Recheck on all six Normal sectors and Expert/Bullet combinations at the appropriate gates, before choosing boss phase HP in Q08–Q13. Hand off a versioned per-tier behavior/payload table to A03–A08 so art shows what the game actually fires. Human feedback remains useful for feel; it is not a dependency for private RC work.
+
+## Noticeable upgrades, not just numerical steps
+
+A rung is complete only when its new mechanic changes a real combat outcome in the weapon's intended role: a shot reaches a previously uncovered lane or distance, a split lands on another part of a formation, a sustained burst breaks a comparable hull sooner, or a continuous lock tolerates a meaningful interruption without gaining free damage. A different color, a cosmetic trail, or a delay change that never changes a contact is not sufficient. Show the difference in a fixed side-by-side firing preview and in actual relevant encounters.
+
+Build a per-weapon row for every reachable tier 1–30, including visible/detectable mechanical differences through 1–3, campaign-accessible 4–10, exceptional Normal 11–20, and Expert-only 21–30. Include previous-tier reference, input and positioning change, actual emitted/accepted contacts, role recovery after tier loss, game-readable cue, HP matchup, and safe limits. Larger breakpoints should be conspicuous, with the early 3→4 and mid-run 7→8 or 9→10 transitions especially clear. Give expert milestones meaningful shape or coverage changes rather than simply changing delay values with no practical effect. Exact breakpoints and values are candidates until source and weapon measurements pass.
+
+| Weapon | Example of a meaningful milestone to compare |
+|---|---|
+| Pulse | A periodic center shot breaks through to an aligned second target while held. Keep the starter cadence recognizable, and distinguish alignment from blanket extra pierce. |
+| Plasma Spreader | Alternate a clearly wide sweep and a tighter set on a stable held cadence, so the player can pick a range where the fan hits both wings. Don't accidentally rank down its intended area coverage. |
+| Warden | An earned held-fire volley converges into a heavy center hit, improving a deliberate opening without increasing the payoff of repeated short releases. |
+| Flare | Move a visible split breakpoint far enough that a flank lane becomes reachable at a different distance. The parent stays a distinct projectile, not a reskinned Spreader. |
+| Threadbeam | A sustained lock gains a new practical contact window or routing behavior when tracking an evasive target. Breaking and re-establishing the beam must not farm damage. |
+| Crossline | A predictable lane change or recurring follow-through reaches the other side of a pack, leaving smarter steering more valuable than tapping. Show expected next lane before firing. |
+
+Measure the immediate before/after difference where players acquire the tier, not only against centered static targets. Compare the weapon's intended geometry and a control geometry that should still be a weakness. Guard against runaway upper-tier damage, ergonomic disadvantage, repeated-tap benefit, friendly/hostile visual confusion and enemy HP catching up with upgrades. Only RC5 supplies the final art and effects; mechanical differences must already be observable in RC4.

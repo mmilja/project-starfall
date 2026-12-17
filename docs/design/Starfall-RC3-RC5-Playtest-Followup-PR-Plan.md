@@ -33,7 +33,7 @@ Order S09 then six new shared technical cards (insert before S10); do not implem
 | S20 | S19; minimum integrated presentation/feedback | Use art bible as constraint; physically readable order/return/emitter/weapon demo cues in actual current art, fix serious visual source mismatches; integrated private package and no-bank Lab. Detailed UI and all asset overhaul remain RC4/RC5; do not delay strategy candidate for decorative completeness. |
 | S21 | S20; final RC3 scope/quality/consistency checkpoint | Verify all prior actual gates, six sectors/four modes, artifact/source identity, docs, rights limitations, prepare private RC3 candidate with explicit remaining RC4/RC5 work. |
 
-## RC4 — challenge calibration, recovery and presentation (21 proposed cards)
+## RC4 — challenge calibration, recovery and presentation (21 original cards plus Q03b–Q03d)
 
 RC4 uses actual RC3 source and current durations. The player found Orbital, Colony, Crimson and Expert bosses trivial and ordinary enemies fragile, Bullet Hell sparse, Expert too similar to Normal. Compare candidate health/frequency changes under matched actual source, never assume fixed multipliers or hide dead time. No public release activation.
 
@@ -42,6 +42,9 @@ RC4 uses actual RC3 source and current durations. The player found Orbital, Colo
 | Q01 | Actual post-RC3 baseline capture | 24 source modes/sectors; low, expected, high/rare ranks, carryover, gear/input, actual clearing/accepted contacts/hazard occupancy, time to meaningful part/phase/quiet. Use earlier RC2 measurements as control. |
 | Q02 | Ordinary durability one-knob comparison | 1×/1.5×/2× appropriate source health; per-role clear time/attacks and viability, no arbitrary global values; source costs and recovery unchanged except repriced actual source. |
 | Q03 | Normal six-sector pressure ramp | Choose calibrated role-specific health/pressure, intentional plateaus, preserve duration and safe choices; low and high carryover actual pair checks. |
+| Q03b | Fixed later-sector durability ladder | Tune Orbital as the starting reference. Author fixed sector/role HP from expected weapon effectiveness, never the player’s live rank. Preserve gains with conservative increases or plateaus where damage does not grow. Keep light enemies, support targets, scripted carriers and bosses out of the curve. Verify authentic pressure pricing, stable gate thresholds, low/high carry, and no padding. |
+| Q03c | Mechanical tier baseline and hold-fire parity | Measure actual held vs repeated tap/re-entry shots and damage for all six primaries, all reachable tiers, fixed aim and real contact. Fix only cadence/re-entry advantages with regression proof for mouse, keyboard, Hold and Toggle. Preserve distinct sidegrades. |
+| Q03d | Mechanical primary tier rebalance and fixed-HP recalibration | Author mechanical tier progression separately from visuals. Preserve stronger useful weapon progression than sector hull growth; revalidate starting/low/high-rank clears, sidegrade coverage, shield cycles and fixed enemy HP before boss tuning. |
 | Q04 | Expert strategic tuning | Compare actual recurring shields/openings and lateral evasive/commander branches, tactical challenge beyond Normal without general endless shield or stat scaling; preserve meaningful exposed shot. |
 | Q05 | Normal Bullet Hell density/cadence | Compare 1×/2×/3× suitable actual shooting frequencies and only if needed count 2×/3× candidates, full finite budgets and legal dodge proof, matched Normal duration. |
 | Q06 | Expert Bullet Hell combined | Actual Expert+Bullet calibrated branch comparison on all six, same duration, true mode distinction, no forced impossible overlap. |
@@ -63,7 +66,7 @@ RC4 uses actual RC3 source and current durations. The player found Orbital, Colo
 
 ## RC5 — coherent art and weapon spectacle (22 proposed cards)
 
-The art bible precedes all asset revision. Entire active game, six sectors and 12 distinct bosses, all four modes. Use approved original art; exact source/provenance and actual collision/muzzle/part mapping. Each weapon rank receives an intentional visual identity, not only a purple recolor or extra shot. Separate aesthetics from unsupported damage balance.
+The art bible precedes all asset revision. Entire active game, six sectors and 12 distinct bosses, all four modes. Use approved original art; exact source/provenance and actual collision/muzzle/part mapping. Each weapon rank receives an intentional visual identity, not only a purple recolor or extra shot. Q03c/Q03d establish the mechanical baseline. A03–A08 render that baseline and do not silently adjust damage, latency, collision or recharge.
 
 | Card | Scope | Acceptance |
 |---|---|---|

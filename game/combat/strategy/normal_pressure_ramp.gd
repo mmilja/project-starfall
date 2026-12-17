@@ -17,16 +17,31 @@ const HULLS:={"orbital_defense":{&"r18_entry_sweep":&"r18_entry_sweep_relief"},
 	"the_hive":{},"event_horizon":{},
 	"final_armada":{&"r23_1_6":&"r23_1_6_lead",&"r23_2_5":&"r23_2_5_lead"}}
 const HIVE_WAVE:=&"r21_2_1"
+# Fixed HP bands, calibrated offline against the expected sector ranks.
+# The production director never reads the player's actual rank. Sidegrade
+# coverage, pierce and timing upgrades do not justify raw HP steps by default.
+# Source evidence: ranks 3, 6, 8, 8, 9, 9; same-target damage nearly flat
+# after rank 6. Keep a fixed later plateau instead of cancelling upgrades.
+const ORBITAL_ROOK_HP:=8
+const SECTOR_HULLS:={"orbital_defense":{},
+	"dead_colony":{&"r19_loading_rail":[&"r19_loading_rail_relief",9]},
+	"crimson_nebula":{&"r20_5_4":[&"r20_5_4_lead",9]},
+	"the_hive":{&"r21_4_2":[&"r21_4_2_relief",9]},
+	"event_horizon":{&"r22_5_4":[&"r22_5_4_relief",9]},
+	"final_armada":{&"r23_3_7":[&"r23_3_7_relief",9]}}
+
 
 static func apply(encounter:CombatEncounter,route:String,forbidden:Dictionary)->Dictionary:
 	if not HULLS.has(route):return {"ok":false,"reason":"Unknown pressure ramp route"}
 	var hulls:Dictionary=HULLS[route]
-	var wanted:=hulls.size()+int(route=="the_hive")
+	var floor_hulls:Dictionary=SECTOR_HULLS[route]
+	var wanted:=hulls.size()+floor_hulls.size()+int(route=="the_hive")
 	var changes:Dictionary={}
 	for i in encounter.waves.size():
 		var wave:WaveDefinition=encounter.waves[i]
 		var hive:=route=="the_hive" and wave.id==HIVE_WAVE
-		if not hive and not hulls.has(wave.id):continue
+		var raised:=floor_hulls.has(wave.id)
+		if not hive and not raised and not hulls.has(wave.id):continue
 		if wave.id in forbidden or wave.terminal_encounter!=null:return {"ok":false,"reason":"Pressure ramp overlaps a reserved wave"}
 		var catalog:=Catalog.new(encounter,Field.CLASSIC)
 		var before:=Dynamic.new_price(wave,catalog)
@@ -41,7 +56,7 @@ static func apply(encounter:CombatEncounter,route:String,forbidden:Dictionary)->
 			encounter.waves[i]=replacement
 			wave=replacement
 		else:
-			var id:StringName=hulls[wave.id]
+			var id:StringName=floor_hulls[wave.id][0] if raised else hulls[wave.id]
 			var slots:=wave.spawns.filter(func(spawn):return spawn.id==id)
 			if slots.size()!=1:return {"ok":false,"reason":"Missing selected pressure ramp actor"}
 			var actor:SpawnEvent=slots[0]
@@ -54,12 +69,17 @@ static func apply(encounter:CombatEncounter,route:String,forbidden:Dictionary)->
 				for spawn in member.spawns:uses+=int(spawn.enemy_id==actor.enemy_id)
 			if uses!=1:return {"ok":false,"reason":"Pressure ramp actor is not source-local"}
 			var stronger:=stock.duplicate(false) as EnemyDefinition
-			stronger.health+=2
+			if raised:
+				stronger.health=int(floor_hulls[wave.id][1])
+				if stronger.health<=maxi(stock.health,ORBITAL_ROOK_HP) or stronger.health>2*ORBITAL_ROOK_HP:return {"ok":false,"reason":"Invalid orbital-anchored candidate hull"}
+			else:
+				stronger.health+=2
+				if route=="orbital_defense" and stronger.health!=ORBITAL_ROOK_HP:return {"ok":false,"reason":"Orbital reference hull drifted"}
 			encounter.enemies[encounter.enemies.find(stock)]=stronger
 		catalog=Catalog.new(encounter,Field.CLASSIC)
 		var after:=Dynamic.new_price(wave,catalog)
 		var geometry:=Dynamic.legality(wave,catalog)
-		if not catalog.errors.is_empty() or not after.ok or after.total-before.total!=(0 if hive else (2 if route in ["dead_colony","final_armada"] else 1)) or not geometry.ok:
+		if not catalog.errors.is_empty() or not after.ok or (not raised and after.total-before.total!=(0 if hive else (2 if route in ["dead_colony","final_armada"] else 1))) or (raised and (after.total<=before.total or after.total-before.total>8)) or not geometry.ok:
 			return {"ok":false,"reason":"Repriced pressure ramp is not legal: %s (%s → %s; %s; %s)"%[wave.id,before.get("total"),after.get("total"),geometry.get("reason","legal"),catalog.errors]}
 		changes[wave.id]={"old":before.total,"new":after.total,"source":Pacing.signature(wave)}
 	return {"ok":true,"changes":changes} if changes.size()==wanted else {"ok":false,"reason":"Missing pressure ramp source"}

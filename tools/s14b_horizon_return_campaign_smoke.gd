@@ -69,7 +69,9 @@ func verify()->void:
 				var escaped:=events.filter(func(e):return e.state==&"escaped")
 				check(returned.size()==1 and escaped.size()==1 and escaped[0].source_serial==returned[0].source_serial and returned[0].return_serial!=returned[0].source_serial,"Physical return serial")
 			if return_total<0:return_total=row.source_q
-			check(row.source_q==1354 and row.source_q==return_total,"Paired maximum debit invariant")
+			var hull_delta:=0
+			for receipt in source.normal_ramp.values():hull_delta+=int(receipt.new)-int(receipt.old)
+			check(hull_delta==2 and row.source_q==1356 and row.source_q==return_total,"Paired maximum debit invariant")
 			var record:Dictionary=store.profile[Records.KEY].modes.normal["campaign" if count==4 else "standalone"][route]
 			check(record.strategy_source.source==source.source_signature and record.strategy_source.total_q==source.total_q,"Exact Horizon evidence")
 		if count<4:
