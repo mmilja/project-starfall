@@ -333,6 +333,13 @@ func _verify(title: Node) -> void:
 	if not scroll.follow_focus or sortie.has_node("%Lives"):
 		_fail("Private results scale/recovery scroll mismatch")
 		return
+	var advance := sortie.get_node("%NextSector") as Button
+	var save_again := sortie.get_node("%SaveRetry") as Button
+	var primary_row := advance.get_parent()
+	if primary_row.name != "ResultsPrimaryAction" or primary_row != save_again.get_parent() or primary_row == sortie._retry_button.get_parent() or not advance.pressed.has_connections() or not save_again.pressed.has_connections() or advance.visible or save_again.visible:
+		_fail("Result primary action row, authority callbacks or defeat visibility changed")
+		return
+	print("Q20 result primary action row preserves Continue and Retry save callbacks")
 	live.profile.settings = initial
 	print("R05 actual collected pickups, shield absorb, tier loss, fatal and compact HUD passed")
 	if not sortie.leave_normal_campaign():
