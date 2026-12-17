@@ -1554,7 +1554,8 @@ func _physics_process(delta: float) -> void:
 	if _intercept_requested:
 		_intercept_requested = false
 		if run.try_spend_missile():
-			_play_module_cue(preload("res://art/remix/intercept.wav"))
+			if _core_sfx!=null:_core_sfx.play(&"secondary",run.elapsed_time)
+			else:_play_module_cue(preload("res://art/remix/intercept.wav"))
 			_intercept(ship_position, -muzzle.y.normalized())
 	if _secondary == "warden_missile_rack" and not _uses_profiled_warden_rack():
 		_steer_rack_missiles()
@@ -1823,7 +1824,8 @@ func _resolve_intercept(origin: Vector2, forward: Vector2, reach: float, half_an
 	_intercept_until = run.elapsed_time + 0.18
 	var removed: Array[int] = []
 	_pulse_fitting("Secondary")
-	$Launch.play()
+	if _core_sfx!=null:_core_sfx.play(&"secondary",run.elapsed_time)
+	else:$Launch.play()
 	# Iteration order is launch order, retained on equal distances.
 	for shot in 4:
 		var nearest: HostileBolt
@@ -2033,7 +2035,8 @@ func _pulse_fitting(slot: String) -> void:
 
 func _launch_missiles() -> void:
 	_pulse_fitting("Secondary")
-	$Launch.play()
+	if _core_sfx!=null:_core_sfx.play(&"secondary",run.elapsed_time)
+	else:$Launch.play()
 	var muzzle := global_transform.affine_inverse() * _muzzle.global_transform
 	var forward := -muzzle.y.normalized()
 	if _secondary == "anchor_shot":
@@ -2682,6 +2685,7 @@ func _core_contact_feedback(event: Dictionary) -> void:
 			_core_end_cause = String(event.cause)
 	if _core_sfx!=null:
 		_core_sfx.play(&"shield" if event.absorbed else (&"fatal" if event.fatal else &"rank_loss"),run.elapsed_time)
+	_contact_position = _ship.position
 	_contact_kind = &"Absorbed" if event.absorbed else &"Core contact"
 	_contact_until = run.elapsed_time + 0.9
 	%ContactFact.text = "%s · %s" % [event.cause, "Shield spent" if event.absorbed else
@@ -3120,13 +3124,16 @@ func _draw() -> void:
 		if bolt.demonstration_effect==&"mark":
 			draw_arc(bolt.position,7.0,0.0,TAU,16,Color("f7c888"),2.0,true)
 		elif bolt.shieldable:
-			draw_circle(bolt.position, bolt.radius, BOLT_COLOR, true, -1.0, true)
+			var ink := Color.WHITE if visual.get("High contrast",false) else BOLT_COLOR
+			draw_circle(bolt.position, bolt.radius, ink, true, -1.0, true)
+			if visual.get("Core threat sources",false):
+				draw_circle(bolt.position,maxf(1.0,bolt.radius*.43),Color("7e351e") if not visual.get("High contrast",false) else Color("1d1720"),true,-1,true)
 		else:
 			var edge := bolt.radius
 			draw_colored_polygon(PackedVector2Array([
 				bolt.position + Vector2.UP * edge, bolt.position + Vector2.RIGHT * edge,
 				bolt.position + Vector2.DOWN * edge, bolt.position + Vector2.LEFT * edge,
-			]), EnemyThreats.HEAVY_COLOR)
+			]), Color.WHITE if visual.get("High contrast",false) else EnemyThreats.HEAVY_COLOR)
 
 
 	_draw_specials()
@@ -3142,7 +3149,16 @@ func _draw() -> void:
 				&"Reflected":
 					draw_polyline(PackedVector2Array([at + Vector2(-9, 5), at + Vector2(0, -6), at + Vector2(9, 5)]), Color.WHITE, 2)
 				&"Absorbed":
-					draw_arc(at, 12, 0, PI, 12, Color.WHITE, 2)
+					var low: bool = visual.get("Reduced flash",false) or visual.get("Gameplay Effects","Standard")=="Low"
+					var time := clampf((_contact_until-run.elapsed_time)/.9,0.0,1.0)
+					var radius := 16.0 if low else 16.0+12.0*(1.0-time)
+					var ink := Color.WHITE if visual.get("High contrast",false) else Color("b0e8ed")
+					draw_arc(at,radius,.16,2.95,18,ink,2,true)
+					draw_arc(at,radius,3.33,6.12,18,ink,2,true)
+				&"Core contact":
+					for side in [-1.0,1.0]:
+						draw_line(at+Vector2(side*13,-9),at+Vector2(side*18,-3),Color.WHITE,2,true)
+						draw_line(at+Vector2(side*18,-3),at+Vector2(side*14,4),Color.WHITE,2,true)
 		if not _clear_hint.is_empty():
 			var at: Vector2 = _clear_hint.position
 			var radius: float = _clear_hint.radius + 6
