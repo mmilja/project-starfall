@@ -12,12 +12,12 @@ from pathlib import Path
 GODOT_VERSION = "4.7.2"
 GODOT_SOURCE = f"https://raw.githubusercontent.com/godotengine/godot/{GODOT_VERSION}-stable"
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
-PLAYTEST_README = r"""Project Starfall | Core RC3 Windows x64 candidate
+PLAYTEST_README = r"""Project Starfall | Core RC4 Windows x64 candidate
 
 Extract all files together, then open ProjectStarfall.exe. Choose Campaign
 to start Normal, replay an unlocked sector, or access the other campaigns
 after genuine completion. Hangar previews equipment. Settings includes
-display, controls, accessibility and audio. Extras includes straight movement
+display, controls, accessibility and audio. Extras includes hands-on flight
 practice and a nonbanking Test Lab for all four modes and bosses.
 
 Classic playfield; fullscreen/windowed options change display framing only.
@@ -27,7 +27,7 @@ damage lowers your weapon tier; a hit at tier one ends the sortie. Normal
 and Normal Bullet Hell support tiers 1–20; Expert and Expert Bullet Hell
 support tiers 1–30. Expected upper ranks remain 10 and 15 respectively, not
 a mandatory goal. Each sector has its own starting tier. Evolution is only
-a future design proposal; ranks never reset through evolution in RC3. On
+a future design proposal; ranks never reset through evolution in RC4. On
 genuine campaign continuation, a higher earned rank is retained; standalone
 replay uses its defined entry rank.
 Press Esc to pause. Build.txt identifies the source and engine version.
@@ -59,16 +59,16 @@ def package(godot: str, output_dir: Path) -> Path:
             check=True,
         )
         pack = executable.with_suffix(".pck")
-        archive = staging / f"ProjectStarfall-RC3-{commit}-Windows-x86_64.zip"
+        archive = staging / f"ProjectStarfall-RC4-{commit}-Windows-x86_64.zip"
         with zipfile.ZipFile(archive, "w", zipfile.ZIP_DEFLATED) as zipped:
             zipped.write(executable, executable.name)
             zipped.write(pack, pack.name)
             zipped.writestr("Readme.txt", PLAYTEST_README)
-            zipped.writestr("Build.txt", f"{commit}\nRC3\nGodot {version}\nWindows x86_64 release\n")
-            zipped.write(PROJECT_ROOT / "docs/prototype/RC3-Core/Run-sheet.md", "Run-sheet.md")
+            zipped.writestr("Build.txt", f"{commit}\nRC4\nGodot {version}\nWindows x86_64 release\n")
+            zipped.write(PROJECT_ROOT / "docs/prototype/RC4-Core/Run-sheet.md", "Run-sheet.md")
             zipped.write(PROJECT_ROOT / "docs/prototype/O04/Credits.txt", "Credits.txt")
             for name in ("Release-notes.txt", "Performance.md"):
-                zipped.write(PROJECT_ROOT / "docs/prototype/RC3-Core" / name, name)
+                zipped.write(PROJECT_ROOT / "docs/prototype/RC4-Core" / name, name)
             for source, name in [("LICENSE.txt", "Godot-LICENSE.txt"), ("COPYRIGHT.txt", "Godot-COPYRIGHT.txt")]:
                 with urllib.request.urlopen(f"{GODOT_SOURCE}/{source}", timeout=30) as response:
                     zipped.writestr(name, response.read())

@@ -58,11 +58,11 @@ jobs:
           New-Item -ItemType Directory -Force $proof | Out-Null
           $env:STARFALL_CORE_CAPTURES = $proof
           $commit = git rev-parse HEAD
-          $archive = "builds/ProjectStarfall-RC3-$commit-Windows-x86_64.zip"
+          $archive = "builds/ProjectStarfall-RC4-$commit-Windows-x86_64.zip"
           $log = & python tools/check_core_candidate.py $archive $commit 2>&1
           $code = $LASTEXITCODE
           $log | Write-Output
-          if ($code -ne 0 -or -not ($log | Select-String '^R40c extracted Core entry, native display, migration and 24\+24 nonbanking Lab proof passed$') -or -not ($log | Select-String '^S21 exact RC3 package readme and source identity verified$')) { throw "Extracted Core candidate verification failed" }
+          if ($code -ne 0 -or -not ($log | Select-String '^R40c extracted Core entry, native display, migration and 24\+24 nonbanking Lab proof passed$') -or -not ($log | Select-String '^Q21 exact RC4 package readme and source identity verified$')) { throw "Extracted Core candidate verification failed" }
           foreach ($name in @("title.png","settings.png","hangar.png","sortie.png","sector-orbital_defense.png","sector-dead_colony.png","sector-crimson_nebula.png","sector-the_hive.png","sector-event_horizon.png","sector-final_armada.png","boss-0-orbital_defense.png","boss-0-dead_colony.png","boss-0-crimson_nebula.png","boss-0-the_hive.png","boss-0-event_horizon.png","boss-0-final_armada.png","boss-1-orbital_defense.png","boss-1-dead_colony.png","boss-1-crimson_nebula.png","boss-1-the_hive.png","boss-1-event_horizon.png","boss-1-final_armada.png")) {
             if (-not (Test-Path (Join-Path $proof $name))) { throw "Missing current Core capture: $name" }
           }
@@ -73,7 +73,7 @@ jobs:
       - name: Upload current Core native proof and captures (no game archive)
         uses: actions/upload-artifact@v4
         with:
-          name: Starfall-RC3-native-proof-${{ github.event.pull_request.head.sha || github.sha }}
+          name: Starfall-RC4-native-proof-${{ github.event.pull_request.head.sha || github.sha }}
           path: ${{ runner.temp }}/r40c-core-proof/*
           if-no-files-found: error
 
