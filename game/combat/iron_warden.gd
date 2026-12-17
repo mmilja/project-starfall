@@ -10,6 +10,7 @@ const NAMES := ["Core", "Plasma", "Missile", "Shield"]
 const CENTERS := [Vector2(360, 362), Vector2(302, 305), Vector2(418, 305), Vector2(405, 231)]
 const RADII := [23.0, 23.0, 20.0, 14.0]
 const MAX_HP := [20, 8, 8, 8]
+const AUTHORED_CORE_CAMPAIGN_HP := 30
 const DURATIONS := [1.3, 1.0, 1.4, 1.2, 0.65, 1.4, 1.0, 1.1]
 const FIELD := Rect2(0, 0, 720, 960)
 const LANE_HALF_WIDTH := 34.0
@@ -78,6 +79,14 @@ func target_radius(part: int) -> float:
 
 func _init() -> void:
 	hp = MAX_HP.duplicate()
+
+
+## Called once on the current authored approach, never on a historical
+## qualification, training scene, or Expert ship. Keep the existing
+## component and attack thresholds rather than scaling the whole hull.
+func configure_core_campaign_hull(source:Dictionary)->void:
+	if outcome==Outcome.FIGHTING and hp==MAX_HP and source.get("ok",false) and source.get("route","")=="orbital_defense" and source.get("mode") in [&"normal",&"bullet"]:
+		hp[Part.CORE]=AUTHORED_CORE_CAMPAIGN_HP
 
 
 func _physics_process(delta: float) -> void:
