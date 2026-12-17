@@ -4,6 +4,7 @@ extends Control
 const PulseVisual := preload("res://art/vanguard/friendly_pulse_visual.gd")
 const SpreaderVisual := preload("res://art/vanguard/friendly_spreader_visual.gd")
 const WardenVisual := preload("res://art/vanguard/friendly_warden_visual.gd")
+const FlareVisual := preload("res://art/vanguard/friendly_flare_visual.gd")
 const Hull := preload("res://art/vanguard/fittings.tscn")
 const Fit := preload("res://profile/core_fit_contract.gd")
 signal tier_preview_changed(feature: String)
@@ -78,7 +79,12 @@ func _draw() -> void:
 			var split:=origin+direction*travel*clampf(float(event.split)/360.0,.22,.78)
 			draw_line(origin,split,ink,2,true)
 			for side in [-1,1]:
-				draw_line(split,split+direction.rotated(float(event.split_angle)*side)*travel*.33,ink,2,true)
+				var child_heading := direction.rotated(float(event.split_angle)*side)
+				draw_line(split,split+child_heading*travel*.33,ink,2,true)
+				if _draft.gear.primary == "flare_cannon":
+					FlareVisual.draw_shot(self,split+child_heading*travel*.23,child_heading,preview_tier,2,false,false)
+			if _draft.gear.primary == "flare_cannon":
+				FlareVisual.draw_shot(self,origin.lerp(split,.60),direction,preview_tier,1,false,false)
 		elif float(event.delay)>0.0:
 			draw_dashed_line(origin,end,ink,2,7,true)
 		else:
@@ -91,3 +97,5 @@ func _draw() -> void:
 			SpreaderVisual.draw_shot(self,origin.lerp(end,fraction),direction,preview_tier,false,false)
 		if _draft.gear.primary == "warden_plasma_cannon":
 			WardenVisual.draw_shot(self,origin.lerp(end,.48),direction,preview_tier,false,false)
+		if _draft.gear.primary == "flare_cannon" and float(event.split)<0.0:
+			FlareVisual.draw_shot(self,origin.lerp(end,.48),direction,preview_tier,0,false,false)
