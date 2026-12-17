@@ -1,5 +1,7 @@
 extends "res://combat/terminal_encounter.gd"
 
+const VeilFittings := preload("res://rc/veil_fittings.gd")
+
 ## X10 independent moving terminal. Decoy is a visual, never a target.
 ## Committed bolts keep their original path after their emitter is lost.
 enum Phase { REVEAL, COMMITTED, OPEN }
@@ -119,7 +121,7 @@ func _draw()->void:
 	draw_texture_rect(preload("res://rc/art/flagships/expert_veil_marshal.webp"),Rect2(body+Vector2(-84,-62),Vector2(168,107)),false)
 	for part in [1,2]:
 		var at:=target_center(part)
-		draw_texture_rect(preload("res://rc/art/flagships/part_barrels.webp"),Rect2(at-Vector2.ONE*(target_radius(part)),Vector2.ONE*2.0*(target_radius(part))),false,Color.WHITE if hp[part]>0 else Color("646465"))
+		VeilFittings.draw_mount(self,at,target_radius(part),false,hp[part]>0,phase==Phase.REVEAL and hp[part]>0,ink)
 		if phase==Phase.REVEAL and hp[part]>0:
 			draw_line(at+Vector2(-8,12),at+Vector2(-8,29),ink,3)
 			draw_line(at+Vector2(8,12),at+Vector2(8,29),ink,3)
@@ -130,7 +132,7 @@ func _draw()->void:
 		draw_line(body+Vector2(-9,19),body+Vector2(-9,39),ink,4)
 		draw_line(body+Vector2(9,19),body+Vector2(9,39),ink,4)
 		draw_dashed_line(Vector2(commit_x,362),Vector2(commit_x,field_rect.end.y),ink,2,12,true,true)
-	draw_circle(body,24,Color("8cf0d4") if exposed(0) else Color("302f45"))
+	VeilFittings.draw_mount(self,body,target_radius(0),true,hp[0]>0,exposed(0),Color.WHITE if visual.get("High contrast",false) else Color("8cf0d4"))
 	draw_arc(body,30,0,TAU,32,ink,2,true)
 	var label:="CORE OPEN" if exposed(0) else "CORE OPENS %.1fs"%seconds_until_core()
 	draw_string(ThemeDB.fallback_font,body+Vector2(-110,70),label,HORIZONTAL_ALIGNMENT_CENTER,220,16,ink)

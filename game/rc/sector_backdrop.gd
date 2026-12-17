@@ -72,9 +72,23 @@ func _draw_colony_conveyors() -> void:
 				draw_line(Vector2(x-3.0*side,y+20),Vector2(x+10.0*side,y+20),ink,2,true)
 				draw_line(Vector2(x-3.0*side,y+48),Vector2(x+10.0*side,y+48),ink,2,true)
 
+func crimson_filament_offset(depth: int) -> float:
+	return fposmod(scroll_clock*(.8 if depth==0 else 2.6),360.0)
+
+func _draw_crimson_filaments() -> void:
+	# Atmosphere only: broad, low contrast fragments stay out of aim lanes.
+	for depth in (1 if density==24 else 2):
+		var ink := Color(.16,.095,.15,.25) if depth==0 else Color(.20,.11,.17,.22)
+		for side in [-1,1]:
+			var x := 0.0 if side==1 else extent.x
+			for i in range(-1,int(extent.y/360.0)+1):
+				var y := 360.0*i+crimson_filament_offset(depth)+43.0*float(side)
+				draw_colored_polygon(PackedVector2Array([Vector2(x,y),Vector2(x+side*22.0,y+10.0),Vector2(x+side*75.0,y+69.0),Vector2(x+side*47.0,y+77.0),Vector2(x,y+47.0)]),ink)
+
 func _draw() -> void:
 	if index==0: _draw_orbital_trusses()
 	elif index==1: _draw_colony_conveyors()
+	elif index==2: _draw_crimson_filaments()
 	for i in density:
 		var at:=particle_position(i)
 		var ink:=Color(TINTS[index],0.46 if i%3==0 else 0.32)
