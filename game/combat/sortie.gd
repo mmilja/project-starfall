@@ -606,6 +606,7 @@ var _missiles: Array[ProjectileStream.Shot] = []
 const INTERCEPT_RANGE := 160.0
 const INTERCEPT_HALF_ANGLE := PI / 4
 const BEAM_RAMP_SECONDS := 0.6
+const ThreadbeamVisual := preload("res://art/vanguard/friendly_threadbeam_visual.gd")
 const ThreadbeamProfile := preload("res://shared/threadbeam_rank_profile.gd")
 const ExpertThreadbeam := preload("res://shared/expert_threadbeam_profile.gd")
 const ExtendedThreadbeam := preload("res://shared/extended_threadbeam_profile.gd")
@@ -3032,8 +3033,12 @@ func _draw() -> void:
 		draw_line(lane_origin + axis * 7.0, lane_origin + axis * (25.0 if expert_lane.is_empty() else 35.0), ink, 2.0, true)
 	if _beam_visible:
 		var ramp := 0.0 if _beam_expert_gap>0.0 else _beam_time / _beam_ramp_seconds
-		draw_line(_beam_start, _beam_end, Color("79c8ff"), 1.5 + ramp * 3, true)
-		draw_circle(_beam_end, 2 + ramp * 4, Color("d6ffff"))
+		if visual.get("Core threat sources", false):
+			var reduced: bool = visual.get("Reduced flash", false) or visual.get("Gameplay Effects", "Standard") == "Low"
+			ThreadbeamVisual.draw_ray(self,_beam_start,_beam_end,run.primary_tier,ramp,_beam_time>0.0,_beam_expert_gap>0.0,reduced,visual.get("High contrast", false))
+		else:
+			draw_line(_beam_start, _beam_end, Color("79c8ff"), 1.5 + ramp * 3, true)
+			draw_circle(_beam_end, 2 + ramp * 4, Color("d6ffff"))
 	if run.elapsed_time < _intercept_until:
 		var left := _cone_angle - _cone_half_angle
 		var right := _cone_angle + _cone_half_angle

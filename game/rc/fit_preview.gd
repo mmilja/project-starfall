@@ -5,6 +5,7 @@ const PulseVisual := preload("res://art/vanguard/friendly_pulse_visual.gd")
 const SpreaderVisual := preload("res://art/vanguard/friendly_spreader_visual.gd")
 const WardenVisual := preload("res://art/vanguard/friendly_warden_visual.gd")
 const FlareVisual := preload("res://art/vanguard/friendly_flare_visual.gd")
+const ThreadbeamVisual := preload("res://art/vanguard/friendly_threadbeam_visual.gd")
 const Hull := preload("res://art/vanguard/fittings.tscn")
 const Fit := preload("res://profile/core_fit_contract.gd")
 signal tier_preview_changed(feature: String)
@@ -64,7 +65,8 @@ func _draw() -> void:
 	var from := Vector2(size.x * 0.5, size.y * 0.49)
 	var top := size.y * 0.10
 	if _draft.gear.primary=="threadbeam":
-		draw_line(from,Vector2(from.x,top),Color("7fe9e2"),4.0,true)
+		# Static schematic of a settled contact, not a simulated damage rate.
+		ThreadbeamVisual.draw_ray(self,from,Vector2(from.x,top),preview_tier,1.0,true,false,false,false)
 		return
 	# A representative real canonical volley, not a simultaneous promise
 	# or literal trajectory after optional utility modifiers. Delayed

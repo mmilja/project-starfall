@@ -6,6 +6,7 @@ const PulseVisual := preload("res://art/vanguard/friendly_pulse_visual.gd")
 const SpreaderVisual := preload("res://art/vanguard/friendly_spreader_visual.gd")
 const WardenVisual := preload("res://art/vanguard/friendly_warden_visual.gd")
 const FlareVisual := preload("res://art/vanguard/friendly_flare_visual.gd")
+const ThreadbeamVisual := preload("res://art/vanguard/friendly_threadbeam_visual.gd")
 var scene: Sortie
 var nav: Node
 var store: Node
@@ -52,6 +53,12 @@ func verify() -> void:
 	Sortie.PulseCannon.ProjectileStream.advance_profiled(flare.pulses,0.06,Rect2(0,0,720,960),Callable())
 	check(flare.pulses.size()==2 and flare.pulses.all(func(shot): return shot.drawn_as_fork_child and shot.launch_tier==8 and shot.profile_payload==2),
 		"Only real post-split children use mint sparks and preserve launch rank/payload")
+	var beam_rows := {}
+	for rank in range(1,31):
+		var filament := ThreadbeamVisual.row(rank)
+		beam_rows[str(filament)] = true
+		check(float(filament[1])<=3.7 and float(filament[2])<=3.7, "Threadbeam filament and contact ring stay bounded")
+	check(beam_rows.size()==30, "All Threadbeam ranks have distinct authored filament rows")
 	root.size = Vector2i(540, 720)
 	store = root.get_node("LocalProfile")
 	store.save_path = "user://c13-remap-%d.save" % OS.get_process_id()
