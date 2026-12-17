@@ -12,6 +12,7 @@ var phase := Phase.COVERED
 var exit_index := 0
 var elapsed := 0.0
 var duration := 1.5
+var _intact_core_exposure := INF
 
 
 func _init() -> void:
@@ -35,8 +36,13 @@ func target_radius(part: int) -> float:
 	return 20.0 if part == Part.CORE else 15.0
 
 
+func configure_core_campaign_shutter(source:Dictionary)->void:
+	if outcome==Outcome.FIGHTING and source.get("ok",false) and source.get("route","")=="crimson_nebula" and source.get("mode") in [&"normal",&"bullet"]:
+		_intact_core_exposure=1.2
+
+
 func exposed(part: int) -> bool:
-	return phase == Phase.OPEN and hp[part] > 0
+	return phase == Phase.OPEN and hp[part] > 0 and (part!=Part.CORE or hp[Part.EMITTER]==0 or elapsed<_intact_core_exposure)
 
 
 func salvage_names() -> Dictionary:
@@ -105,13 +111,13 @@ func _draw_rc2_frigate()->void:
 		draw_texture_rect(preload("res://rc/art/flagships/veil_frigate.webp"),Rect2(core+Vector2(-104,-55),Vector2(208,94)),false,Color(0.7,0.65,0.87,0.26))
 		return
 	draw_texture_rect(preload("res://rc/art/flagships/veil_frigate.webp"),Rect2(core+Vector2(-104,-55),Vector2(208,94)),false)
-	var target_color:=CORE if phase==Phase.OPEN else Color("7184a1")
+	var target_color:=CORE if exposed(Part.CORE) else Color("7184a1")
 	draw_texture_rect(preload("res://rc/art/flagships/part_reactor.webp"),Rect2(core-Vector2.ONE*(target_radius(Part.CORE)),Vector2.ONE*2.0*(target_radius(Part.CORE))),false,Color.WHITE if exposed(Part.CORE) else Color("63717d"))
 	draw_arc(core,target_radius(Part.CORE),0,TAU,32,target_color,4,true)
 	var emitter:=target_center(Part.EMITTER);var r:=target_radius(Part.EMITTER)
 	draw_texture_rect(preload("res://rc/art/flagships/part_barrels.webp"),Rect2(emitter-Vector2.ONE*(r),Vector2.ONE*2.0*(r)),false,Color.WHITE if hp[Part.EMITTER]>0 else Color("646465"))
 	draw_line(emitter,core+Vector2(24,-14),Color("d6a2d9"),3,true)
 	if phase==Phase.OPEN:
-		draw_string(ThemeDB.fallback_font,core+Vector2(-46,65),"CORE OPEN",HORIZONTAL_ALIGNMENT_CENTER,92,15,CORE)
+		draw_string(ThemeDB.fallback_font,core+Vector2(-46,65),"CORE OPEN" if exposed(Part.CORE) else "CORE SEALED",HORIZONTAL_ALIGNMENT_CENTER,92,15,target_color)
 		draw_string(ThemeDB.fallback_font,emitter+Vector2(-42,-33),"EMITTER",HORIZONTAL_ALIGNMENT_CENTER,84,15,EMITTER)
 	else:draw_string(ThemeDB.fallback_font,core+Vector2(-60,65),"REVEALING",HORIZONTAL_ALIGNMENT_CENTER,120,15,MARK)

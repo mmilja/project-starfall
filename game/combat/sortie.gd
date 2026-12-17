@@ -20,6 +20,8 @@ const TerminalRecovery := preload("res://combat/terminal_recovery.gd")
 const OpeningWarden := preload("res://combat/iron_warden.gd")
 const ColonySentinel := preload("res://combat/foundry_sentinel.gd")
 const ColonyOverseer := preload("res://combat/expert_foundry_overseer.gd")
+const CrimsonVeil := preload("res://combat/veil_frigate.gd")
+const CrimsonMarshal := preload("res://combat/expert_veil_marshal.gd")
 const Trials := preload("res://combat/trial_catalog.gd")
 const AnchorLine := preload("res://combat/anchor_line.gd")
 const TERMINAL_WARNING_SECONDS := 2.0
@@ -1449,6 +1451,10 @@ func _physics_process(delta: float) -> void:
 		elif _terminal is ColonySentinel:
 			_terminal.configure_core_campaign_timing(strategy_source)
 		elif _terminal is ColonyOverseer:
+			_terminal.configure_core_campaign_hull(strategy_source)
+		elif _terminal is CrimsonVeil:
+			_terminal.configure_core_campaign_shutter(strategy_source)
+		elif _terminal is CrimsonMarshal:
 			_terminal.configure_core_campaign_hull(strategy_source)
 		add_child(_terminal)
 		_terminal.set_physics_process(false)
