@@ -8,6 +8,13 @@ func launch_shell(panel:Node, launch_name:String)->Button:
 	var display:=panel.find_child("FitPreview",true,false)
 	var rank:=panel.find_child("PreviewWeaponTier",true,false) as SpinBox
 	check(display!=null and rank!=null and display.find_child("ActualFittings",true,false)!=null, "Shared real fitted ship and rank preview")
+	if display!=null:
+		var fit := display.find_child("ActualFittings",true,false) as Node2D
+		var mount := fit.get_node("MountBed") as Sprite2D
+		check(mount.visible and mount.texture!=null and mount.get_index()<fit.get_node("Primary").get_index(),
+			"Modern Core preview draws the shared hardware below the fittings")
+		check(fit.get_node("Primary").position==Vector2(0,-16) and fit.get_node("Secondary").position==Vector2(13,12) and fit.get_node("Utility").position==Vector2(0,13),
+			"All authored mount centers remain unchanged")
 	if rank!=null and display!=null:
 		rank.value=18
 		check(display.preview_tier==18 and not display.tier_model.is_empty(),"Live rank illustration updates without changing the game")

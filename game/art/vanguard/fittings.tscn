@@ -3,6 +3,8 @@
 [ext_resource type="Script" path="res://art/vanguard/fittings.gd" id="script"]
 [ext_resource type="Texture2D" path="res://art/orbital/sprites/ships/vanguard.png" id="hull"]
 
+[ext_resource type="Texture2D" path="res://art/vanguard/mount_bed.svg" id="mount_bed"]
+
 [node name="Fittings" type="Node2D"]
 script = ExtResource("script")
 
@@ -29,6 +31,10 @@ scale = Vector2(0.25, 0.25)
 [node name="Lights" type="Sprite2D" parent="."]
 position = Vector2(0, 16)
 scale = Vector2(0.25, 0.25)
+
+[node name="MountBed" type="Sprite2D" parent="."]
+visible = false
+texture = ExtResource("mount_bed")
 
 [node name="Primary" type="Sprite2D" parent="."]
 position = Vector2(0, -16)
