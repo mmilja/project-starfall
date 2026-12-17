@@ -76,7 +76,7 @@ func verify()->void:
 			if return_total<0:return_total=row.source_q
 			var hull_delta:=0
 			for receipt in source.normal_ramp.values():hull_delta+=int(receipt.new)-int(receipt.old)
-			check(hull_delta==4 and row.source_q==1473 and row.source_q==return_total,"Paired maximum debit invariant")
+			check(hull_delta==8 and row.source_q==1477 and row.source_q==return_total,"Paired maximum debit invariant")
 			var record:Dictionary=store.profile[Records.KEY].modes.normal["campaign" if count==5 else "standalone"][route]
 			check(record.strategy_source.source==source.source_signature and record.strategy_source.total_q==source.total_q,"Exact Armada evidence")
 		if count<5:

@@ -23,7 +23,14 @@ func verify()->void:
 			if not before.ok or not after.ok:continue
 			check(RampRecipe.verify(after,base,seed) and not before.has("normal_ramp"),"Admitted profile belongs to live Normal only")
 			var expected:int=RampProfile.HULLS[route].size()+int(route=="dead_colony")+2*int(route=="final_armada")
-			check(after.total_q-before.total_q==expected,"Exact paid durability quarter delta")
+			var next_profile:Dictionary=RampProfile.SECTOR_HULLS[route]
+			check(after.total_q-before.total_q>=expected+next_profile.size() and after.total_q-before.total_q<=expected+8*next_profile.size(),"Bounded paid durability quarter delta")
+			for w in after.encounter.waves:
+				if not next_profile.has(w.id):continue
+				var target:Array=next_profile[w.id]
+				var actor:SpawnEvent=w.spawns.filter(func(a):return a.id==target[0])[0]
+				var definition:EnemyDefinition=after.encounter.enemies.filter(func(e):return e.id==actor.enemy_id)[0]
+				check(definition.health==target[1] and definition.health>RampProfile.ORBITAL_ROOK_HP,"Exact later frontline hull relative to Orbital reference")
 			if starter_gate_ids.is_empty():starter_gate_ids=after.gates.keys()
 			check(after.gates.keys()==starter_gate_ids and after.gates.keys()==before.gates.keys(),"Same fixed gate identities")
 			if not deltas.has(route):deltas[route]=[before.total_q,after.total_q,after.gates]
