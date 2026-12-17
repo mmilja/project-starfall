@@ -29,7 +29,7 @@ INTEGRATED_MARKER = 'R32 actual integrated private entry and thirteen expanded L
 FULL_MODES_MARKER = 'R37 actual four modes 24 full routes and 24 bosses zero bank passed'
 FINAL_PACING_MARKER = 'R38 actual final paced Expert and Expert Bullet Lab source verified'
 STRATEGY_MARKER = 'S19a actual strategic default and 24 current Lab sources, 24 bosses zero bank passed'
-TITLE_VERSION_MARKER = 'S21 actual visible RC3 title build label passed'
+TITLE_VERSION_MARKER = 'Q21 actual visible RC4 title build label passed'
 SENTINEL = b'ordinary-profile-do-not-change'
 
 
@@ -48,9 +48,9 @@ def run(cmd, **kwargs):
 def overlay(stage, commit):
     path = stage / 'project.godot'
     text = path.read_text(encoding='utf-8')
-    old = 'config/name="Project Starfall"\nrun/main_scene="res://rc/core_entry.tscn"\nconfig/version="RC3"'
+    old = 'config/name="Project Starfall"\nrun/main_scene="res://rc/core_entry.tscn"\nconfig/version="RC4"'
     assert text.count(old) == 1, 'Unexpected ordinary project entry'
-    text = text.replace(old, f'config/name="Project Starfall RC2"\nconfig/version="RC3-private-{commit[:7]}"\nrun/main_scene="{ENTRY}"')
+    text = text.replace(old, f'config/name="Project Starfall RC2"\nconfig/version="RC4-private-{commit[:7]}"\nrun/main_scene="{ENTRY}"')
     path.write_text(text, encoding='utf-8')
     presets = stage / 'export_presets.cfg'
     text = presets.read_text(encoding='utf-8')
@@ -147,12 +147,12 @@ def package(godot, output, pack_only, verify, verify_phase='both'):
             for source, filename in [('LICENSE.txt', 'Godot-LICENSE.txt'),('COPYRIGHT.txt','Godot-COPYRIGHT.txt')]:
                 with urllib.request.urlopen(f'https://raw.githubusercontent.com/godotengine/godot/{VERSION}-stable/{source}',timeout=30) as response:
                     (dist / filename).write_bytes(response.read())
-            (dist / 'Readme.txt').write_text('Private Starfall RC3 isolated engineering candidate (separate diagnostic save namespace). Extract everything, open ProjectStarfall.exe, choose Campaign, then Start campaign. Core rules only. Separate saves. Extras > Test Lab allows all six sectors in Normal, Expert, Bullet Hell and Expert Bullet Hell, with temporary gear and boss-only practice; nothing banks there. Campaign unlocks full Expert and full Bullet Hell after a complete Normal clear, and Expert Bullet Hell after a complete Expert clear. No public release or redistribution. This is not a claim of human balance or rights clearance.\n', encoding='utf-8')
+            (dist / 'Readme.txt').write_text('Private Starfall RC4 isolated engineering candidate (separate diagnostic save namespace). Extract everything, open ProjectStarfall.exe, choose Campaign, then Start campaign. Core rules only. Separate saves. Extras > Test Lab allows all six sectors in Normal, Expert, Bullet Hell and Expert Bullet Hell, with temporary gear and boss-only practice; nothing banks there. Campaign unlocks full Expert and full Bullet Hell after a complete Normal clear, and Expert Bullet Hell after a complete Expert clear. No public release or redistribution. This is not a claim of human balance or rights clearance.\n', encoding='utf-8')
         proof = {'commit':commit,'tree':tree,'version':version,'pack_sha256':digest(pack),'private':True,'source_qualification':'guarded_normal_live_candidate_v3','native_windows_verified':False}
         if not pack_only:
             proof['exe_sha256'] = digest(exe)
         # Verify the exact extracted ZIP rather than the source or a staged loose pack.
-        archive = output / f'ProjectStarfall-RC3-Private-{commit}-Windows-x86_64.zip'
+        archive = output / f'ProjectStarfall-RC4-Private-{commit}-Windows-x86_64.zip'
         if not pack_only:
             (dist / 'Build.json').write_text(json.dumps(proof,indent=2)+'\n',encoding='utf-8')
             with zipfile.ZipFile(archive,'w',zipfile.ZIP_DEFLATED) as z:

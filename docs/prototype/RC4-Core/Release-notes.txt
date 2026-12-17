@@ -1,0 +1,19 @@
+Project Starfall RC4 Core engineering candidate (owner playtest).
+
+RC4 builds on RC3's six-sector, four-mode strategy. Normal and Expert use
+fixed sector durability baselines while weapon growth remains meaningful;
+rapid tapping no longer outruns hold. Several tiers change shot behavior
+as well as power. Flagship hulls are tuned individually; breaking a real
+part can offer limited physical recovery when under-ranked.
+
+The four modes share a fitted-ship Hangar. Equipment lists explain actual
+Core utility roles and incompatible paths without rewriting ownership.
+Learn to Fly uses real practice shots and pickups without in-flight click
+targets. The compact HUD shows rank, charges and passive shields; ordinary
+wave counts stay internal. Continue and Retry save have their own results row.
+
+Build.txt is the exact source identity. Normal/Bullet support tiers 1–20,
+Expert/Expert Bullet 1–30; expected upper reach remains about 10/15.
+Evolution is design-only. Automated qualification is not evidence of human
+fun, reference-PC performance, accessibility comfort or rights clearance.
+Private owner playtest, not a public release. The RC5 art pass is separate.
