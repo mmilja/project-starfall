@@ -266,7 +266,6 @@ func _update_profile_fire(delta: float, muzzle: Transform2D, tier: int) -> void:
 	if not fire_held():
 		_profile_pending.clear()
 		_expert_streak = 0
-		_warden_streak = 0
 		_flare_streak = 0
 		_crossline_streak = 0
 		_crossline_followup = ""
@@ -278,6 +277,10 @@ func _update_profile_fire(delta: float, muzzle: Transform2D, tier: int) -> void:
 			_profile_idle = 0.0
 		else:
 			_profile_idle = minf(1.0,_profile_idle + delta)
+		# A brief release cannot dodge the next earned heavy commitment
+		# and its recovery. Only a genuine re-entry pause resets it.
+		if not expert_warden or _profile_idle+0.000001>=ExpertWarden.REENTRY_SECONDS:
+			_warden_streak=0
 		_cooldown = maxf(0.0,_cooldown - delta)
 		return
 	var rearm := ExpertPulse.REENTRY_SECONDS if expert else (ExpertSpreader.REENTRY_SECONDS if expert_spreader else DeepProfiles.release_rearm(module_id))
