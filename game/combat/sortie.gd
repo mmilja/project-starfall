@@ -3046,11 +3046,16 @@ func _draw() -> void:
 			draw_line(_beam_start, _beam_end, Color("79c8ff"), 1.5 + ramp * 3, true)
 			draw_circle(_beam_end, 2 + ramp * 4, Color("d6ffff"))
 	if run.elapsed_time < _intercept_until:
-		var left := _cone_angle - _cone_half_angle
-		var right := _cone_angle + _cone_half_angle
-		draw_arc(_cone_origin, _cone_reach, left, right, 32, REFLECT_COLOR, 2, true)
-		for angle: float in [left, right]:
-			draw_line(_cone_origin, _cone_origin + Vector2.from_angle(angle) * _cone_reach, REFLECT_COLOR, 1, true)
+		if visual.get("Core threat sources", false):
+			SecondaryArt.intercept_pulse(self,_cone_origin,_cone_angle,_cone_reach,_cone_half_angle,
+				visual.get("Reduced flash",false) or visual.get("Gameplay Effects","Standard")=="Low",
+				visual.get("High contrast",false))
+		else:
+			var left := _cone_angle - _cone_half_angle
+			var right := _cone_angle + _cone_half_angle
+			draw_arc(_cone_origin, _cone_reach, left, right, 32, REFLECT_COLOR, 2, true)
+			for angle: float in [left, right]:
+				draw_line(_cone_origin, _cone_origin + Vector2.from_angle(angle) * _cone_reach, REFLECT_COLOR, 1, true)
 	_cannon.draw(self, visual)
 	var modern_secondary: bool = visual.get("Core threat sources", false)
 	var low_secondary: bool = visual.get("Reduced flash", false) or visual.get("Gameplay Effects", "Standard")=="Low"
@@ -3061,6 +3066,10 @@ func _draw() -> void:
 			if missile is SecondaryArt.Rack.ProfileShot:
 				delay = missile.guidance_elapsed < float(missile.firing().guidance_delay)
 			SecondaryArt.missile(self,missile.position,missile.direction,_secondary=="warden_missile_rack",delay,low_secondary,high_secondary)
+		elif modern_secondary and _secondary=="rail_capacitor":
+			SecondaryArt.lance(self,missile.position,missile.direction,low_secondary,high_secondary)
+		elif modern_secondary and _secondary=="signal_dart":
+			SecondaryArt.dart(self,missile.position,missile.direction,low_secondary,high_secondary)
 		else:
 			draw_line(missile.position - missile.direction * 16.0, missile.position, MISSILE_COLOR, 4.0, true)
 	for disc in _discs:

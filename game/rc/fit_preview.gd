@@ -145,6 +145,22 @@ func _draw_secondary_sample() -> void:
 			draw_dashed_line(point,pod_at,ink,1.0,2.4,true)
 			SecondaryArt.pod(self,pod_at,Vector2.UP,0.0,true,false)
 			readout = "  %.2f s" % float(sample.firing.delay)
+		"rail":
+			SecondaryArt.lance(self,point+Vector2.UP*17.0,Vector2.UP,false,false)
+			readout = "  %.2f s lead" % float(sample.firing.lead) if float(sample.firing.lead)>0.0 else "  %.0f px/s" % float(sample.firing.speed)
+		"interceptor":
+			var radius := float(sample.firing.range)*.115
+			SecondaryArt.intercept_pulse(self,point,-PI/2,radius,float(sample.firing.half_angle),true,false)
+			readout = "  %.0f px" % float(sample.firing.range)
+		"signal":
+			SecondaryArt.dart(self,point+Vector2.UP*19.0,Vector2.UP,false,false)
+			readout = "  %.1f s" % float(sample.firing.mark_seconds)
+		"anchor":
+			var depth := clampf(float(sample.firing.distance)*.04,12.0,24.0)
+			var span := minf(18,float(sample.firing.half_length)*.165)
+			var at := point+Vector2.UP*depth
+			SecondaryArt.anchor_link(self,at-Vector2.RIGHT*span,at+Vector2.RIGHT*span,false,false,false,true)
+			readout = "  %.2f s" % float(sample.firing.arm)
 	draw_string(ThemeDB.fallback_font,box.position+Vector2(62,17),"Secondary preview",HORIZONTAL_ALIGNMENT_LEFT,width-65,13,ink)
 	var label := "Stock" if path=="Stock" else "Path %s · rank 5 sample"%path
 	draw_string(ThemeDB.fallback_font,box.position+Vector2(62,33),label+readout,HORIZONTAL_ALIGNMENT_LEFT,width-65,11,Color("e0edf5"))
