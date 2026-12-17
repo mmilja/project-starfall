@@ -2,11 +2,18 @@ extends "access_smoke.gd"
 const Fixture := preload("res://combat/c13_core_hud_fixture.tscn")
 const Sortie := preload("res://combat/sortie.gd")
 const State := preload("res://combat/run_state.gd")
+const PulseVisual := preload("res://art/vanguard/friendly_pulse_visual.gd")
 var scene: Sortie
 var nav: Node
 var store: Node
 
 func verify() -> void:
+	var visual_rows := {}
+	for rank in range(1,31):
+		var row := PulseVisual.row(rank)
+		visual_rows[str(row)] = true
+		check(float(row[2]) <= 3.2 and float(row[1]) <= 28.0, "Pulse art stays within bounded cosmetic dimensions")
+	check(visual_rows.size() == 30, "Every Pulse rank has an explicit different visual row")
 	root.size = Vector2i(540, 720)
 	store = root.get_node("LocalProfile")
 	store.save_path = "user://c13-remap-%d.save" % OS.get_process_id()
@@ -32,7 +39,7 @@ func verify() -> void:
 	check(Rect2(Vector2.ZERO, root.get_visible_rect().size).encloses(scene._core_status.get_global_rect()), "Large HUD fits logical viewport")
 	edge(MOUSE_BUTTON_LEFT, true)
 	step()
-	check(not scene._cannon.pulses.is_empty(), "Real LMB fires primary")
+	check(not scene._cannon.pulses.is_empty() and scene._cannon.pulses.all(func(shot): return shot.launch_tier==scene.run.primary_tier), "Real LMB fires primary with its actual captured launch rank")
 	edge(MOUSE_BUTTON_LEFT, false)
 	var ammo := scene.run.missile_charges
 	tap(MOUSE_BUTTON_RIGHT)
