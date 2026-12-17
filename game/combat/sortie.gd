@@ -606,6 +606,8 @@ var _missiles: Array[ProjectileStream.Shot] = []
 const INTERCEPT_RANGE := 160.0
 const INTERCEPT_HALF_ANGLE := PI / 4
 const BEAM_RAMP_SECONDS := 0.6
+const UtilityArt := preload("res://art/vanguard/core_utility_art.gd")
+var _utility_pulse_until := 0.0
 const SecondaryArt := preload("res://art/vanguard/friendly_secondary_art.gd")
 const ThreadbeamVisual := preload("res://art/vanguard/friendly_threadbeam_visual.gd")
 const ThreadbeamProfile := preload("res://shared/threadbeam_rank_profile.gd")
@@ -990,6 +992,7 @@ func _restart_attempt(reproduced: Dictionary) -> void:
 	_core_tier_hits = 0
 	_core_end_cause = ""
 	_range.reset()
+	_utility_pulse_until = 0.0
 	_missiles.clear()
 	_pods.clear()
 	_discs.clear()
@@ -2593,6 +2596,7 @@ func _show_wave(index: int, total: int) -> void:
 
 func _settle_tier_progression() -> void:
 	if _utility.settle(run):
+		_utility_pulse_until = run.elapsed_time + .42
 		_show_loadout()
 
 
@@ -3025,6 +3029,12 @@ func _draw() -> void:
 		for pip in run.passive_shields:
 			var at := ship_center + Vector2(6.0 * pip - 3.0 * (run.passive_shields - 1), Vanguard.CONTACT_RADIUS + 5.0)
 			draw_rect(Rect2(at - Vector2(2, 1), Vector2(4, 3)), ink)
+	if visual.get("Core threat sources", false) and run.is_alive() and run.elapsed_time < _utility_pulse_until:
+		var utility_effect := _utility.snapshot()
+		if UtilityArt.LABELS.has(utility_effect.id):
+			var point := to_local(_ship.global_position) + Vector2(0,-32)
+			var ink := Color.WHITE if visual.get("High contrast", false) else Color("a6e7d8")
+			UtilityArt.glyph(self,point,utility_effect.id,utility_effect.path,ink)
 	_range.draw(self, visual)
 	if draw_threats and _waves.has_ambushes():
 		_draw_ambush_fog()

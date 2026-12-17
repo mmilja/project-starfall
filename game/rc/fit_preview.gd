@@ -8,6 +8,7 @@ const FlareVisual := preload("res://art/vanguard/friendly_flare_visual.gd")
 const ThreadbeamVisual := preload("res://art/vanguard/friendly_threadbeam_visual.gd")
 const CrosslineVisual := preload("res://art/vanguard/friendly_crossline_visual.gd")
 const SecondaryArt := preload("res://art/vanguard/friendly_secondary_art.gd")
+const UtilityArt := preload("res://art/vanguard/core_utility_art.gd")
 const Hull := preload("res://art/vanguard/fittings.tscn")
 const Fit := preload("res://profile/core_fit_contract.gd")
 signal tier_preview_changed(feature: String)
@@ -21,7 +22,7 @@ const TierVisual := preload("res://art/vanguard/tier_visual.gd")
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	clip_contents = true
-	custom_minimum_size = Vector2(220, 312)
+	custom_minimum_size = Vector2(220, 339)
 	_fittings = Hull.instantiate()
 	_fittings.name = "ActualFittings"
 	add_child(_fittings)
@@ -65,6 +66,7 @@ func _draw() -> void:
 		draw_line(Vector2(x, 12), Vector2(x, size.y - 12), Color("183443"), 1.0)
 	if not _valid: return
 	_draw_secondary_sample()
+	_draw_utility_sample()
 	var from := Vector2(size.x * 0.5, _body_height() * 0.49)
 	var top := _body_height() * 0.10
 	if _draft.gear.primary=="threadbeam":
@@ -109,7 +111,7 @@ func _draw() -> void:
 
 
 func _body_height() -> float:
-	return size.y-52.0 if _draft.get("gear",{}).get("secondary","") in SecondaryArt.MODULES else size.y
+	return size.y-80.0 if _draft.get("gear",{}).get("secondary","") in SecondaryArt.MODULES else size.y-28.0
 
 
 func _draw_secondary_sample() -> void:
@@ -117,7 +119,7 @@ func _draw_secondary_sample() -> void:
 	var sample := SecondaryArt.preview(_draft.gear.secondary,path,1 if path=="Stock" else 5)
 	if sample.is_empty(): return
 	var width := size.x - 16.0
-	var box := Rect2(8,size.y-52,width,44)
+	var box := Rect2(8,size.y-80,width,44)
 	draw_rect(box,Color("101e2b"))
 	draw_rect(box,Color("476575"),false,1)
 	var point := box.position+Vector2(29,36)
@@ -164,3 +166,16 @@ func _draw_secondary_sample() -> void:
 	draw_string(ThemeDB.fallback_font,box.position+Vector2(62,17),"Secondary preview",HORIZONTAL_ALIGNMENT_LEFT,width-65,13,ink)
 	var label := "Stock" if path=="Stock" else "Path %s · rank 5 sample"%path
 	draw_string(ThemeDB.fallback_font,box.position+Vector2(62,33),label+readout,HORIZONTAL_ALIGNMENT_LEFT,width-65,11,Color("e0edf5"))
+
+
+func _draw_utility_sample() -> void:
+	var id := UtilityArt.preview_id(_draft)
+	if id.is_empty(): return
+	var path: String = _draft.utility_path
+	var width := size.x-16.0
+	var box := Rect2(8,size.y-32,width,24)
+	draw_rect(box,Color("101e2b"))
+	draw_rect(box,Color("476575"),false,1)
+	var ink := Color("a6e7d8")
+	UtilityArt.glyph(self,box.position+Vector2(16,12),id,path,ink)
+	draw_string(ThemeDB.fallback_font,box.position+Vector2(34,17),"%s · %s"%[UtilityArt.LABELS[id],path],HORIZONTAL_ALIGNMENT_LEFT,width-36,12,ink)
