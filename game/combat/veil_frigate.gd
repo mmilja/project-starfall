@@ -1,5 +1,7 @@
 extends "res://combat/terminal_encounter.gd"
 
+const VeilFittings := preload("res://rc/veil_fittings.gd")
+
 enum Part { CORE, EMITTER }
 enum Phase { COVERED, MARKED, OPEN }
 const BEACONS := [Vector2(242, 300), Vector2(478, 300)]
@@ -112,12 +114,14 @@ func _draw_rc2_frigate()->void:
 		return
 	draw_texture_rect(preload("res://rc/art/flagships/veil_frigate.webp"),Rect2(core+Vector2(-104,-55),Vector2(208,94)),false)
 	var target_color:=CORE if exposed(Part.CORE) else Color("7184a1")
-	draw_texture_rect(preload("res://rc/art/flagships/part_reactor.webp"),Rect2(core-Vector2.ONE*(target_radius(Part.CORE)),Vector2.ONE*2.0*(target_radius(Part.CORE))),false,Color.WHITE if exposed(Part.CORE) else Color("63717d"))
+	var visual := threat_visual()
+	var fitting_ink := Color.WHITE if visual.get("High contrast",false) else CORE
+	VeilFittings.draw_mount(self,core,target_radius(Part.CORE),true,hp[Part.CORE]>0,exposed(Part.CORE),fitting_ink)
 	draw_arc(core,target_radius(Part.CORE),0,TAU,32,target_color,4,true)
 	var emitter:=target_center(Part.EMITTER);var r:=target_radius(Part.EMITTER)
-	draw_texture_rect(preload("res://rc/art/flagships/part_barrels.webp"),Rect2(emitter-Vector2.ONE*(r),Vector2.ONE*2.0*(r)),false,Color.WHITE if hp[Part.EMITTER]>0 else Color("646465"))
-	draw_line(emitter,core+Vector2(24,-14),Color("d6a2d9"),3,true)
+	VeilFittings.draw_mount(self,emitter,r,false,hp[Part.EMITTER]>0,exposed(Part.EMITTER),Color.WHITE if visual.get("High contrast",false) else EMITTER)
+	if hp[Part.EMITTER]>0:
+		draw_line(emitter,core+Vector2(24,-14),Color("8b6a95"),2,true)
 	if phase==Phase.OPEN:
 		draw_string(ThemeDB.fallback_font,core+Vector2(-46,65),"CORE OPEN" if exposed(Part.CORE) else "CORE SEALED",HORIZONTAL_ALIGNMENT_CENTER,92,15,target_color)
-		draw_string(ThemeDB.fallback_font,emitter+Vector2(-42,-33),"EMITTER",HORIZONTAL_ALIGNMENT_CENTER,84,15,EMITTER)
 	else:draw_string(ThemeDB.fallback_font,core+Vector2(-60,65),"REVEALING",HORIZONTAL_ALIGNMENT_CENTER,120,15,MARK)
