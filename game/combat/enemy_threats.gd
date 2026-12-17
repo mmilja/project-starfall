@@ -183,7 +183,7 @@ func draw(canvas: Node2D, enemies: Array[WaveDirector.LiveEnemy], time: float, f
 				if until_attack <= ROOK_WARNING and enemy.position.y >= 0.0:
 					var start := enemy.position + Vector2(-ROOK_LANE_HALF_WIDTH, enemy.radius)
 					var lane := Rect2(start, Vector2(2.0 * ROOK_LANE_HALF_WIDTH, field_bottom - start.y))
-					if not Intent.hides(enemy.definition.behavior, WaveDirector.intent_jammed(enemy, enemies), &"rook_lane"):
+					if not visual.get("Core threat sources", false) and not Intent.hides(enemy.definition.behavior, WaveDirector.intent_jammed(enemy, enemies), &"rook_lane"):
 						canvas.draw_rect(lane, Color(rook, 0.14))
 						canvas.draw_rect(lane.grow(-1.0), rook, false, 2.0 + extra)
 					if enemy.visibility >= 1.0:
@@ -201,8 +201,12 @@ func draw_heavy_warning(canvas: Node2D, origin: Vector2, field_bottom: float, vi
 	var extra := 2.0 if visual.get("Warning outlines", false) else 0.0
 	for x in [origin.x - HEAVY_RADIUS, origin.x + HEAVY_RADIUS]:
 		canvas.draw_dashed_line(Vector2(x, origin.y), Vector2(x, field_bottom), heavy, 2.0 + extra, 9.0, true, true)
-	canvas.draw_string(ThemeDB.fallback_font, origin + Vector2(-85, 55), "Unblockable",
-			HORIZONTAL_ALIGNMENT_CENTER, 170, 20, heavy)
+	if visual.get("Core threat sources", false):
+		# Distinct hazard notch without a full solid block or text overlay.
+		canvas.draw_polyline(PackedVector2Array([origin+Vector2(-9,27),origin+Vector2(0,36),origin+Vector2(9,27)]),heavy,2.0+extra,true)
+	else:
+		canvas.draw_string(ThemeDB.fallback_font, origin + Vector2(-85, 55), "Unblockable",
+				HORIZONTAL_ALIGNMENT_CENTER, 170, 20, heavy)
 
 
 func _draw_dive_warning(canvas: Node2D, enemy: WaveDirector.LiveEnemy, visual: Dictionary = {}) -> void:

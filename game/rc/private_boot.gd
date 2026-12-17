@@ -308,7 +308,7 @@ func _verify(title: Node) -> void:
 	sortie._range.add_adaptive_offer(&"r05_verify_weapon",ship_at,0)
 	sortie._range._add_pickup(State.Pickup.SHIELD,ship_at)
 	sortie._range.advance_pickups(0.01,sortie.field_rect,ship_at,ship_at)
-	if sortie.run.primary_tier != 4 or sortie.run.passive_shields != 1 or not ("Tier 4/20" in sortie._loadout_label.text) or not ("Shield 1/3" in sortie._loadout_label.text) or sortie.has_node("%Lives"):
+	if sortie.run.primary_tier != 4 or sortie.run.passive_shields != 1 or sortie._core_status.tier != 4 or sortie._core_status.tier_cap != 20 or sortie._core_status.shields != 1 or sortie._core_status.shield_cap != 3 or "Wave" in sortie._wave_label.text or sortie.has_node("%Lives"):
 		_fail("Private HUD physical pickup fact mismatch")
 		return
 	for serial in range(1,6):
@@ -318,7 +318,7 @@ func _verify(title: Node) -> void:
 		if serial == 1 and (sortie.run.passive_shields != 0 or sortie.run.primary_tier != 4):
 			_fail("Private HUD shield absorb mismatch")
 			return
-		if serial == 2 and (sortie.run.primary_tier != 3 or not ("Tier 3/20" in sortie._loadout_label.text)):
+		if serial == 2 and (sortie.run.primary_tier != 3 or sortie._core_status.tier != 3):
 			_fail("Private HUD tier loss fact mismatch")
 			return
 		if serial == 4 and not ("Critical" in sortie._loadout_label.text):
