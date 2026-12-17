@@ -317,16 +317,20 @@ func draw(canvas: Node2D, visual: Dictionary = {}) -> void:
 	for enemy in _director.live_enemies:
 		if enemy.visibility > 0.0:
 			_draw_enemy(canvas, enemy, visual)
-			if enemy.convoy_source_serial>=0 and _director._time-enemy.started_at<0.6:
-				Intent.reinforcement_lights(canvas,enemy.position,enemy.radius,visual)
-			if enemy.return_source_serial>=0 and enemy.visibility>=1.0:
-				Intent.reinforcement_lights(canvas,enemy.position,enemy.radius,visual)
+			var core_support: bool = visual.get("Core threat sources", false) and enemy.visibility>=1.0
+			var returning := enemy.return_source_serial>=0 and enemy.visibility>=1.0
+			var convoy_arrival := enemy.convoy_source_serial>=0 and _director._time-enemy.started_at<0.6
+			if returning or convoy_arrival:
+				if core_support: Presentation.draw_support_fitting(canvas,enemy,&"return",visual)
+				else: Intent.reinforcement_lights(canvas,enemy.position,enemy.radius,visual)
 			if enemy.commander_tell and enemy.visibility>=1.0:
-				Intent.command_lights(canvas,enemy.position,enemy.radius,visual)
+				if core_support: Presentation.draw_support_fitting(canvas,enemy,&"command",visual)
+				else: Intent.command_lights(canvas,enemy.position,enemy.radius,visual)
 			if enemy.volatile_selected and enemy.visibility>=1.0:
 				var ink:=Color.WHITE if visual.get("High contrast",false) else Color("fff0d6")
 				canvas.draw_texture_rect(Intent.volatile_cell_texture(),Rect2(enemy.position+Vector2(-16,-9),Vector2(32,24)),false,ink)
 			if visual.get("Core threat sources",false) and _director.field_shield_active(enemy):
+				if core_support: Presentation.draw_support_fitting(canvas,enemy,&"protected",visual)
 				var ink:=Color.WHITE if visual.get("High contrast",false) else Color("addfff")
 				var edge:=maxf(enemy.radius,enemy.definition.sprite_size*.5)+5.0
 				canvas.draw_arc(enemy.position,edge,0,TAU,32,ink,3,true)

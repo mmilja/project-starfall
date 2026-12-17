@@ -69,10 +69,11 @@ const FITTING_FALLBACKS := {
 }
 
 const PRIMARY_ROLE_KEYS := ["scout","needle","rook","wraith","bastion","relay","broadside","guard"]
+const SUPPORT_ROLE_KEYS := ["mender","mine","rail","pylon","courier","grappler","barge","coordinator","escort","lens"]
 static var _role_texture_cache: Dictionary = {}
 
 static func role_hull_by_key(key: String) -> Texture2D:
-	if key not in PRIMARY_ROLE_KEYS: return null
+	if key not in PRIMARY_ROLE_KEYS and key not in SUPPORT_ROLE_KEYS: return null
 	if not _role_texture_cache.has(key):
 		# Lazy load prevents checking unimported SVG textures during fresh
 		# editor script compilation. Every result is reused across actors.
@@ -80,7 +81,6 @@ static func role_hull_by_key(key: String) -> Texture2D:
 	return _role_texture_cache[key]
 
 static func role_hull(definition: Enemy) -> Texture2D:
-	# Leave specialist and scenario-specific hulls to their own pass.
 	return role_hull_by_key(role_key(definition))
 
 static func draw_fitting(canvas: Node2D, enemy: Wave.LiveEnemy, size: float, visual: Dictionary, use_fallback := true) -> void:
@@ -98,6 +98,20 @@ static func draw_fitting(canvas: Node2D, enemy: Wave.LiveEnemy, size: float, vis
 	elif key in ["coordinator","relay","lens","pylon","mender"]:
 		var port := Vector2(0,-size*.12)
 		canvas.draw_line(port-Vector2(size*.05,0),port+Vector2(size*.05,0),ink,2.0,true)
+
+# Physical fittings are separate from encounter state and never make
+# the underlying shield, command, or return decision themselves.
+static func draw_support_fitting(canvas: Node2D, enemy: Wave.LiveEnemy, kind: StringName, visual: Dictionary) -> void:
+	var size := enemy.radius
+	var ink := Color.WHITE if visual.get("High contrast", false) else Color("acdff5")
+	var edge := Color("172b35")
+	if kind==&"command": ink=Color.WHITE if visual.get("High contrast", false) else Color("e9be78")
+	for side in [-1.0,1.0]:
+		var origin := enemy.position+Vector2(side*size*.62, -size*.28 if kind==&"command" else size*.27)
+		var orientation := -1.0 if kind==&"protected" else 1.0
+		var housing := PackedVector2Array([origin+Vector2(-4,-5*orientation),origin+Vector2(4,-5*orientation),origin+Vector2(4,3*orientation),origin+Vector2(0,6*orientation),origin+Vector2(-4,3*orientation)])
+		canvas.draw_colored_polygon(housing,edge)
+		canvas.draw_line(origin+Vector2(-2,0),origin+Vector2(2,0),ink,2,true)
 
 static func arrivals(director: Wave) -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
