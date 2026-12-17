@@ -43,6 +43,11 @@ func _init()->void:
 	_new_warning()
 
 
+func configure_core_campaign_hull(source:Dictionary)->void:
+	if outcome==Outcome.FIGHTING and hp==[30,7,7] and source.get("ok",false) and source.get("route","")=="dead_colony" and source.get("mode") in [&"expert",&"expert_bullet"]:
+		hp[0]=60
+
+
 func _new_warning()->void:
 	phase=Phase.WARNING;elapsed=0.0
 	vent_side=1-side

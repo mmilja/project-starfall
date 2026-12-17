@@ -60,15 +60,25 @@ func salvage_ids() -> Dictionary:
 	return {Part.COIL: &"induction_coil"}
 
 
+var core_open_seconds := 2.3
+
+func phase_duration() -> float:
+	return core_open_seconds if phase==Phase.OPEN else TIMES[phase]
+
+func configure_core_campaign_timing(source:Dictionary)->void:
+	if outcome==Outcome.FIGHTING and source.get("ok",false) and source.get("route","")=="dead_colony" and source.get("mode") in [&"normal",&"bullet"]:
+		core_open_seconds=1.4
+
+
 func advance_pattern(delta: float) -> void:
 	# Open vent/gantry transit is the actual moving vulnerability. The
 	# next bay is reached before warning starts, with no teleport.
 	if rc2_redesign and phase==Phase.OPEN:
 		var next:float=BAYS[(bay+1)%BAYS.size()]
-		rc2_gantry_x=move_toward(rc2_gantry_x,next,RC2_GANTRY_SPEED*minf(delta,maxf(0.0,TIMES[phase]-elapsed)))
+		rc2_gantry_x=move_toward(rc2_gantry_x,next,RC2_GANTRY_SPEED*minf(delta,maxf(0.0,phase_duration()-elapsed)))
 	elapsed += delta
-	if elapsed >= TIMES[phase]:
-		elapsed -= TIMES[phase]
+	if elapsed >= phase_duration():
+		elapsed -= phase_duration()
 		phase = (phase + 1) % Phase.size() as Phase
 		if phase == Phase.OPEN:
 			$CoreOpen.play()
