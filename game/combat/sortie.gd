@@ -1361,6 +1361,14 @@ func _restart_attempt(reproduced: Dictionary) -> void:
 	queue_redraw()
 
 
+func _practice_primary_hit(from: Vector2, to: Vector2, downstream: Callable) -> bool:
+	return get_node("PracticeCoach").blocks_primary(from, to) or downstream.call(from, to)
+
+
+func _practice_profiled_hit(shot: ProjectileStream.Shot, from: Vector2, to: Vector2, downstream: Callable) -> bool:
+	return get_node("PracticeCoach").blocks_primary(from, to) or downstream.call(shot, from, to)
+
+
 func _launch_practice_bolt(origin: Vector2, planned_time: float) -> void:
 	var bolt := HostileBolt.new(origin, Vector2.DOWN * BOLT_SPEED, BOLT_RADIUS, true)
 	bolt.threat_source = ThreatSource.new(ThreatSource.Kind.PRACTICE_EMITTER, &"practice/coach", 0, origin, planned_time)
@@ -1531,7 +1539,13 @@ func _physics_process(delta: float) -> void:
 	if _cannon.module_id == "threadbeam":
 		_advance_beam(delta, muzzle, bounds)
 	else:
-		_cannon.advance(delta, muzzle, bounds, _range.hit_target.bind(_cannon.damage, _terminal, true), run.primary_tier, _range.hit_profiled.bind(_terminal) if _cannon.deep_profile_enabled else Callable())
+		var hit := _range.hit_target.bind(_cannon.damage, _terminal, true)
+		var profiled := _range.hit_profiled.bind(_terminal) if _cannon.deep_profile_enabled else Callable()
+		if is_core_practice():
+			hit = _practice_primary_hit.bind(hit)
+			if profiled.is_valid():
+				profiled = _practice_profiled_hit.bind(profiled)
+		_cannon.advance(delta, muzzle, bounds, hit, run.primary_tier, profiled)
 	if _intercept_requested:
 		_intercept_requested = false
 		if run.try_spend_missile():
