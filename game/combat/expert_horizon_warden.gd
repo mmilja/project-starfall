@@ -1,5 +1,7 @@
 extends "res://combat/terminal_encounter.gd"
 
+const HorizonFittings := preload("res://rc/horizon_fittings.gd")
+
 ## X12 real curve geometry, not a recast static Custodian. The moving
 ## physical source updates the preview before the lock; at commitment
 ## the same immutable object enters the real Sortie curve stream.
@@ -144,9 +146,9 @@ func _draw()->void:
 		var projector := Projectors.new(&"expert_horizon/independent_lens", at, Projectors.Kind.CURVE)
 		projector.draw(self, visual.get("High contrast", false), ink if phase == Phase.INDEPENDENT and at == lens else Color.TRANSPARENT)
 	draw_texture_rect(preload("res://rc/art/flagships/expert_horizon_warden.webp"),Rect2(core+Vector2(-90,-65),Vector2(180,115)),false)
-	draw_texture_rect(preload("res://rc/art/flagships/part_barrels.webp"),Rect2(support-Vector2.ONE*(target_radius(1)),Vector2.ONE*2.0*(target_radius(1))),false,Color.WHITE if hp[1]>0 else Color("646465"))
-	draw_texture_rect(preload("res://rc/art/flagships/part_vent.webp"),Rect2(regulator-Vector2.ONE*(target_radius(2)),Vector2.ONE*2.0*(target_radius(2))),false,Color.WHITE if exposed(2) else Color("63717d"))
-	draw_texture_rect(preload("res://rc/art/flagships/part_reactor.webp"),Rect2(core-Vector2.ONE*(target_radius(0)),Vector2.ONE*2.0*(target_radius(0))),false,Color.WHITE if exposed(0) else Color("63717d"))
+	HorizonFittings.draw_mount(self,support,target_radius(1),&"lens",hp[1]>0,preview!=null and hp[1]>0,ink)
+	HorizonFittings.draw_mount(self,regulator,target_radius(2),&"regulator",hp[2]>0,exposed(2),ink)
+	HorizonFittings.draw_mount(self,core,target_radius(0),&"core",hp[0]>0,exposed(0),ink)
 	draw_arc(core,31,0,TAU,32,ink,2,true)
 	draw_string(ThemeDB.fallback_font,regulator+Vector2(-65,-25),"REGULATOR" if hp[2]>0 else "OFFLINE",HORIZONTAL_ALIGNMENT_CENTER,130,15,ink)
 	var msg:="CORE / REGULATOR OPEN" if phase==Phase.OPEN else "CORE OPENS %.1fs"%seconds_until_open()
