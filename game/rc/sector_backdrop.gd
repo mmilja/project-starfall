@@ -115,12 +115,30 @@ func _draw_horizon_echoes() -> void:
 				var y := 420.0*i+horizon_echo_offset(depth)
 				draw_colored_polygon(PackedVector2Array([Vector2(x,y),Vector2(x+flank*.51,y+27),Vector2(x+flank,y+96),Vector2(x+flank*.87,y+132),Vector2(x+flank*.48,y+67),Vector2(x,y+47)]),ink)
 
+func armada_fleet_offset(depth: int) -> float:
+	return fposmod(scroll_clock*(1.3 if depth==0 else 3.25),320.0)
+
+func _draw_armada_fleet() -> void:
+	# Distant ships read as larger silhouettes, not shot-sized particles.
+	# They remain in the outer lanes and never convert into combat actors.
+	for depth in (1 if density==24 else 2):
+		var ink := Color(.16,.218,.28,.35) if depth==0 else Color(.20,.26,.32,.32)
+		var scale_factor := .72 if depth==0 else 1.0
+		for side in [-1,1]:
+			var x := 31.0 if side==1 else extent.x-31.0
+			for i in range(-1,int(extent.y/320.0)+1):
+				var y := 320.0*i+armada_fleet_offset(depth)+54.0*float(side)+110.0*depth
+				var at := Vector2(x,y)
+				var starboard := float(side)*scale_factor
+				draw_colored_polygon(PackedVector2Array([at+Vector2(-12.0*starboard,-27.0*scale_factor),at+Vector2(7.0*starboard,-20.0*scale_factor),at+Vector2(24.0*starboard,-1.0*scale_factor),at+Vector2(6.0*starboard,19.0*scale_factor),at+Vector2(-9.0*starboard,30.0*scale_factor),at+Vector2(-22.0*starboard,6.0*scale_factor)]),ink)
+
 func _draw() -> void:
 	if index==0: _draw_orbital_trusses()
 	elif index==1: _draw_colony_conveyors()
 	elif index==2: _draw_crimson_filaments()
 	elif index==3: _draw_hive_ribs()
 	elif index==4: _draw_horizon_echoes()
+	elif index==5: _draw_armada_fleet()
 	for i in density:
 		var at:=particle_position(i)
 		var ink:=Color(TINTS[index],0.46 if i%3==0 else 0.32)

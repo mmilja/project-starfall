@@ -1,5 +1,7 @@
 extends "res://combat/terminal_encounter.gd"
 
+const ArmadaFittings := preload("res://rc/armada_fittings.gd")
+
 ## New final command craft with an actual conditional flank opening.
 ## Independent second command node remains live after the first is
 ## interrupted; committed bolts never follow later part movement.
@@ -135,9 +137,8 @@ func _draw()->void:
 	for part in [1,2]:
 		var at:=target_center(part)
 		draw_line(core,at,Color("8391b0"),8,true)
-		draw_texture_rect(preload("res://rc/art/flagships/part_barrels.webp"),Rect2(at-Vector2.ONE*(target_radius(part)),Vector2.ONE*2.0*(target_radius(part))),false,Color.WHITE if hp[part]>0 else Color("646465"))
-		draw_string(ThemeDB.fallback_font,at+Vector2(-65,-35),("COMMAND" if part==side+1 else "RELAY") if hp[part]>0 else "OFFLINE",HORIZONTAL_ALIGNMENT_CENTER,130,15,ink)
 		var active:bool=(phase==Phase.COMMAND and part==side+1) or (phase==Phase.RELAY and part==2-side)
+		ArmadaFittings.draw_mount(self,at,target_radius(part),&"bay" if part==side+1 else &"relay",hp[part]>0,active,ink)
 		if active and hp[part]>0:
 			var final_x:=245.0 if side==0 else 475.0
 			if phase==Phase.RELAY:final_x=at.x
@@ -146,7 +147,7 @@ func _draw()->void:
 				draw_dashed_line(Vector2(final_x+offset,at.y+25),Vector2(final_x+offset,field_rect.end.y),ink,2,12,true,true)
 	if phase==Phase.RELAY and hp[2-side]<=0 and _committed.is_empty():
 		draw_dashed_line(Vector2(360,386),Vector2(360,field_rect.end.y),ink,3,10,true,true)
-	draw_texture_rect(preload("res://rc/art/flagships/part_reactor.webp"),Rect2(core-Vector2.ONE*(target_radius(0)),Vector2.ONE*2.0*(target_radius(0))),false,Color.WHITE if exposed(0) else Color("63717d"))
+	ArmadaFittings.draw_mount(self,core,target_radius(0),&"core",hp[0]>0,exposed(0),ink)
 	draw_arc(core,31,0,TAU,32,ink,2,true)
 	var label:="FLANK HATCH OPEN" if phase==Phase.RELAY and _interrupted else ("CORE OPEN" if phase==Phase.OPEN else "CENTRAL CORE %.1fs"%seconds_until_center())
 	draw_string(ThemeDB.fallback_font,core+Vector2(-140,75),label,HORIZONTAL_ALIGNMENT_CENTER,280,16,ink)

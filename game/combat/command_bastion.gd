@@ -1,5 +1,7 @@
 extends "res://combat/terminal_encounter.gd"
 
+const ArmadaFittings := preload("res://rc/armada_fittings.gd")
+
 enum Cycle { AMBUSH, LINK, CURVE }
 const NAMES := ["Ambush", "Linked fire", "Gravity curve"]
 const CENTERS := [Vector2(360, 338), Vector2(260, 300), Vector2(452, 298), Vector2(322, 278)]
@@ -117,8 +119,13 @@ func _draw() -> void:
 	for part in range(1, 4):
 		var at := target_center(part)
 		var tint := Color("#ffd18a") if part == cycle + 1 else Color("#9bb7ca")
-		draw_texture_rect(preload("res://rc/art/flagships/part_barrels.webp"),Rect2(at-Vector2.ONE*(target_radius(part)),Vector2.ONE*2.0*(target_radius(part))),false,tint if hp[part]>0 else Color("646465"))
-		draw_string(ThemeDB.fallback_font, at + Vector2(-65, -24), NAMES[part - 1], HORIZONTAL_ALIGNMENT_CENTER, 130, 16)
+		if rc2_redesign:
+			var roles: Array[StringName] = [&"bay",&"relay",&"curve"]
+			var ink := Color.WHITE if threat_visual().get("High contrast",false) else Color("ffd18a")
+			ArmadaFittings.draw_mount(self,at,target_radius(part),roles[part-1],hp[part]>0,cycle+1==part,ink)
+		else:
+			draw_texture_rect(preload("res://rc/art/flagships/part_barrels.webp"),Rect2(at-Vector2.ONE*(target_radius(part)),Vector2.ONE*2.0*(target_radius(part))),false,tint if hp[part]>0 else Color("646465"))
+			draw_string(ThemeDB.fallback_font, at + Vector2(-65, -24), NAMES[part - 1], HORIZONTAL_ALIGNMENT_CENTER, 130, 16)
 	if _first_flank_comparison and _completed_cycles == 0:
 		var flank := CENTERS[0] + Vector2(-60, 0)
 		draw_line(CENTERS[0], flank, Color("#9bb7ca"), 6.0)
@@ -126,7 +133,10 @@ func _draw() -> void:
 		draw_arc(flank, target_radius(0), 0.0, TAU, 40, Color("#ffd18a"), 2.0)
 		if not exposed(0):
 			draw_string(ThemeDB.fallback_font, flank + Vector2(-60, 43), "NEXT CORE", HORIZONTAL_ALIGNMENT_CENTER, 120, 15)
-	draw_texture_rect(preload("res://rc/art/flagships/part_reactor.webp"),Rect2(core-Vector2.ONE*(target_radius(0)),Vector2.ONE*2.0*(target_radius(0))),false,Color.WHITE if exposed(0) else Color("63717d"))
+	if rc2_redesign:
+		ArmadaFittings.draw_mount(self,core,target_radius(0),&"core",hp[0]>0,exposed(0),Color.WHITE if threat_visual().get("High contrast",false) else Color("a1ffe1"))
+	else:
+		draw_texture_rect(preload("res://rc/art/flagships/part_reactor.webp"),Rect2(core-Vector2.ONE*(target_radius(0)),Vector2.ONE*2.0*(target_radius(0))),false,Color.WHITE if exposed(0) else Color("63717d"))
 	var label := "CORE OPEN" if exposed(0) else "%s · core sealed" % NAMES[cycle]
 	draw_string(ThemeDB.fallback_font, core + Vector2(-95, 66), label, HORIZONTAL_ALIGNMENT_CENTER, 190, 17)
 	if hp[cycle + 1] == 0:
@@ -153,7 +163,7 @@ func _draw_rc2_flagship()->void:
 	draw_texture_rect(preload("res://rc/art/flagships/command_bastion.webp"),Rect2(Vector2(205.0+rc2_offset,174.0),Vector2(310.0,226.0)),false)
 	for p in range(1,4):
 		var at:=target_center(p)
-		draw_line(at,target_center(0),Color("8aa3bd"),5,true)
+		draw_line(at,target_center(0),Color("8aa3bd") if hp[p]>0 else Color("475768"),5,true)
 		draw_arc(at,target_radius(p)+7,0,TAU,32,Color("f7c78c") if cycle+1==p and hp[p]>0 else Color("697e91"),3,true)
 	var link:=target_center(2)+Vector2.RIGHT*58
 	draw_line(target_center(2),link,Color("b8ceda"),4,true)
