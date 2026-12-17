@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100">
+ <title>Starfall barge support hull</title>
+ <defs><linearGradient id="frame" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#b9c9ce"/><stop offset=".37" stop-color="#728792"/><stop offset=".5" stop-color="#475b69"/><stop offset="1" stop-color="#263743"/></linearGradient></defs>
+ <path d="M24 13H76L85 25V73L70 85H30L15 73V25Z" fill="#101b25" stroke="#101b25" stroke-width="5" stroke-linejoin="round" transform="translate(0 1.1)"/>
+ <path d="M24 13H76L85 25V73L70 85H30L15 73V25Z" fill="url(#frame)" stroke="#22333e" stroke-width="2" stroke-linejoin="round"/>
+ <path d="M24 13H76L85 25V73L70 85H30L15 73V25Z" fill="#15242c" opacity=".66" transform="translate(9 9) scale(.82)"/>
+ <path d="M25 29h15v35H25Zm35 0h15v35H60ZM45 24h10v49H45ZM29 71h8m26 0h8" fill="#e4bc82" fill-rule="evenodd" stroke="#253741" stroke-width="1.5" stroke-linejoin="round"/>
+</svg>
