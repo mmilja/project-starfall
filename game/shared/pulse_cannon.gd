@@ -459,6 +459,14 @@ func _update_fire_input(delta: float, muzzle: Transform2D, tier: int) -> void:
 		_cooldown = maxf(_cooldown - delta, 0.0)
 
 
-func draw(canvas: Node2D) -> void:
+const PulseVisual := preload("res://art/vanguard/friendly_pulse_visual.gd")
+
+func draw(canvas: Node2D, visual: Dictionary = {}) -> void:
+	var pulse_art: bool = module_id == "pulse_cannon" and visual.get("Core threat sources", false) == true
+	var reduced: bool = visual.get("Reduced flash", false) == true or visual.get("Gameplay Effects", "Standard") == "Low"
+	var high: bool = visual.get("High contrast", false) == true
 	for pulse in pulses:
-		canvas.draw_line(pulse.position - pulse.direction * TRAIL_LENGTH, pulse.position, COLOR, 3.0, true)
+		if pulse_art and pulse.launch_tier > 0:
+			PulseVisual.draw_shot(canvas,pulse.position,pulse.direction,pulse.launch_tier,reduced,high)
+		else:
+			canvas.draw_line(pulse.position - pulse.direction * TRAIL_LENGTH, pulse.position, COLOR, 3.0, true)

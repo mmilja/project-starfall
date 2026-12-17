@@ -3040,7 +3040,7 @@ func _draw() -> void:
 		draw_arc(_cone_origin, _cone_reach, left, right, 32, REFLECT_COLOR, 2, true)
 		for angle: float in [left, right]:
 			draw_line(_cone_origin, _cone_origin + Vector2.from_angle(angle) * _cone_reach, REFLECT_COLOR, 1, true)
-	_cannon.draw(self)
+	_cannon.draw(self, visual)
 	for missile in _missiles:
 		draw_line(missile.position - missile.direction * 16.0, missile.position, MISSILE_COLOR, 4.0, true)
 	for disc in _discs:

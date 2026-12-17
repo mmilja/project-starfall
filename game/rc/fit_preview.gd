@@ -1,6 +1,7 @@
 extends Control
 ## Static, harmless actual fitted hull and schematic role pattern. No combat
 ## simulation, ownership mutation, hidden fit substitution or rank promise.
+const PulseVisual := preload("res://art/vanguard/friendly_pulse_visual.gd")
 const Hull := preload("res://art/vanguard/fittings.tscn")
 const Fit := preload("res://profile/core_fit_contract.gd")
 signal tier_preview_changed(feature: String)
@@ -80,3 +81,6 @@ func _draw() -> void:
 			draw_dashed_line(origin,end,ink,2,7,true)
 		else:
 			draw_line(origin,end,ink,2,true)
+			if _draft.gear.primary == "pulse_cannon":
+				# Same rank art as a real pulse. The guide remains a schematic.
+				PulseVisual.draw_shot(self,origin.lerp(end,.48),direction,preview_tier,false,false)
