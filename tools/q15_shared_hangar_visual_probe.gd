@@ -42,6 +42,13 @@ func verify()->void:
 	check(normal_menu.options.find_child("LaunchLiveRoute", true, false).disabled, "Inadmissible shield stock does not launch")
 	_select_value(normal_path, "B")
 	check(not normal_menu.options.find_child("LaunchLiveRoute", true, false).disabled, "Passive shield retrieval B stays launchable")
+	normal_menu.options.find_child("CompareEquippedFit",true,false).pressed.emit()
+	var comparison: Label = normal_menu.options.find_child("FitComparison",true,false)
+	check(comparison.visible and "preview tier 18" in comparison.text and "Secondary stock: 2 → 2" in comparison.text,
+		"Comparison reports representative count and true equipped versus selected charge stocks")
+	var rank: SpinBox = normal_menu.options.find_child("PreviewWeaponTier",true,false)
+	rank.value=7
+	check("preview tier 7" in comparison.text, "Comparison follows preview without changing the actual fit")
 	var scene:=Node.new()
 	root.add_child(scene)
 	for spec in [["ExpertJourneyBriefing","LaunchExpertStage",8],["FullBulletBriefing","LaunchFullBulletStage",3],["ExpertBulletShell","LaunchExpertBulletShell",8]]:

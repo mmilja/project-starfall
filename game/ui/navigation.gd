@@ -576,8 +576,6 @@ func _private_fit_briefing() -> void:
 	settings_open = false
 	var store := _core_campaign_store
 	_private_text(store.catalog.sectors[_core_campaign_route].display_name, 32, RCConsole.TEXT)
-	_private_text("SHIP FITTING", 17, RCConsole.CYAN)
-	_private_text(store.catalog.sectors[_core_campaign_route].briefing, 16, RCConsole.MUTED)
 	if _normal_campaign.origin().kind == "standalone":
 		_private_text("Standalone replay · no new sector unlocks", 16, RCConsole.AMBER)
 	var carried := _normal_campaign.carried_fit_draft()
@@ -586,7 +584,9 @@ func _private_fit_briefing() -> void:
 			_fit_source = -2
 			_fit_draft = carried.duplicate(true)
 		else: _fit_draft = CoreFit.current_draft(store)
-	var view:=CampaignFitView.preview_row(options,_scale_percent,_private_preview_tier,func(rank:int):_private_preview_tier=rank)
+	var view:=CampaignFitView.preview_row(options,_scale_percent,_private_preview_tier,func(rank:int):
+		_private_preview_tier=rank
+		if _compare_open: _refresh_compare_stats())
 	_private_fit_preview=view.preview
 	var rows:VBoxContainer=view.equipment
 	_private_fit_heading(rows, "Equipment")
@@ -666,23 +666,17 @@ func _private_fit_details() -> void:
 	if not is_instance_valid(_private_fit_preview) or not is_instance_valid(_private_fit_detail): return
 	var gear: Dictionary = _fit_draft.gear
 	_private_fit_preview.set_draft(_fit_draft)
-	var module := CoreFit.Modules
-	var lines: PackedStringArray = []
-	for slot in ["primary", "secondary"]:
-		var id: String = gear[slot]
-		lines.append(id.capitalize() + ": " + module.EFFECTS.get(id, "Unavailable") + " " + module.TRADE_OFFS.get(id, ""))
 	var utility: String = gear.utility
 	var path: String = _fit_draft.utility_path
-	lines.append(CampaignFitView.module_label(utility) + ": " + CampaignFitView.utility_path_help(utility, path))
-	lines.append("Paths · Secondary " + _fit_draft.secondary_path + " / Utility " + path)
-	_private_fit_detail.text = "\n".join(lines)
+	_private_fit_detail.text = CampaignFitView.short_secondary_help(gear.secondary) + "\n" + CampaignFitView.utility_path_help(utility, path)
+	_refresh_compare_stats()
+
+
+func _refresh_compare_stats() -> void:
+	if not is_instance_valid(_private_fit_compare): return
 	_private_fit_compare.visible = _compare_open
 	if _compare_open:
-		var old: Dictionary = CoreFit.current_draft(_core_campaign_store)
-		var changes: PackedStringArray = []
-		for slot in ["primary", "secondary", "utility"]:
-			changes.append(slot.capitalize() + ": " + String(old.gear[slot]).capitalize() + " → " + String(gear[slot]).capitalize())
-		_private_fit_compare.text = "\n".join(changes)
+		_private_fit_compare.text = CampaignFitView.compare_at_rank(CoreFit.current_draft(_core_campaign_store), _fit_draft, _private_preview_tier)
 
 
 func _refresh_fit() -> void:
@@ -920,7 +914,7 @@ func _private_settings(page: String, focus_name: String) -> void:
 			mode.item_selected.connect(func(index: int):
 				if not _set_value("Primary fire mode", mode.get_item_text(index)):
 					mode.select(1 if get_node("/root/LocalProfile").profile.settings.get("Primary fire mode", "Hold") == "Toggle" else 0))
-			_display_label(body, "Pause and retry stop toggle fire.")
+			mode.tooltip_text = "Pause and retry stop toggle fire."
 			var names := {"steer_left":"Move left", "steer_right":"Move right", "primary_fire":"Primary weapon", "secondary_fire":"Secondary weapon", "drill_pause":"Pause / Resume"}
 			for action: String in names:
 				var binding := Button.new()
@@ -929,7 +923,7 @@ func _private_settings(page: String, focus_name: String) -> void:
 				binding.pressed.connect(_capture.bind(action))
 				_setting_row(body, names[action], "", binding)
 		"Accessibility":
-			var descriptions := {"Reduced flash":"Reduce impact and weapon flashes.", "Reduced shake":"Reduce combat camera movement.", "High contrast":"Emphasize enemy and hazard boundaries.", "Warning outlines":"Show extra attack boundary lines.", "Background Motion":"Allow background scrolling and movement."}
+			var descriptions := {"Reduced flash":"", "Reduced shake":"", "High contrast":"", "Warning outlines":"", "Background Motion":""}
 			for key: String in descriptions:
 				var flags := values.duplicate()
 				flags[key] = values.get(key, access.Preferences.DEFAULTS[key])
@@ -952,7 +946,7 @@ func _private_settings(page: String, focus_name: String) -> void:
 			_add_warning_preview(sample,values)
 			sample.hide()
 		"Audio":
-			var help := {"Music":"Soundtrack volume.","Effects":"Weapons, hits and pickups.","Warning Signals":"Attack and danger cues; independent of effects."}
+			var help := {"Music":"","Effects":"","Warning Signals":"Independent of effects."}
 			for bus: String in access.BUSES:
 				_setting_slider(body,bus,help.get(bus,""),access.Preferences.effective(values,bus))
 	var reset := _button("Restore defaults",_restore)

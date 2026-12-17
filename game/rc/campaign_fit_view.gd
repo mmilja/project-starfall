@@ -138,3 +138,51 @@ static func utility_path_help(id: String, path: String) -> String:
 		Fit.Utility.FLUX: return "Weapon upgrades fall more slowly as the utility ranks up." if first else "Weapon upgrades fall faster at higher ranks."
 		Fit.Utility.SUPPLY: return "Secondary ammo falls more slowly." if first else "Secondary ammo falls faster and gains pickup reach as the utility ranks up."
 	return "No Core utility effect."
+
+## Compare the same representative volley at the selected preview tier.
+## Do not convert a single volley into DPS, or promise a live entry tier.
+static func compare_at_rank(equipped: Dictionary, draft: Dictionary, rank: int) -> String:
+	var old: Dictionary = equipped.gear
+	var new: Dictionary = draft.gear
+	var a := _primary_stats(old.primary, rank)
+	var b := _primary_stats(new.primary, rank)
+	var stock_a := _secondary_stock(old.secondary)
+	var stock_b := _secondary_stock(new.secondary)
+	return "\n".join([
+		"Equipped → Selected · preview tier %d" % rank,
+		"%s → %s" % [module_label(old.primary), module_label(new.primary)],
+		"Pattern: %s → %s" % [a, b],
+		"Secondary stock: %d → %d" % [stock_a,stock_b],
+		"%s → %s" % [module_label(old.secondary),module_label(new.secondary)],
+		"Utility: %s → %s" % [module_label(old.utility),module_label(new.utility)]])
+
+static func _primary_stats(id: String, rank: int) -> String:
+	var model := Preview.TierVisual.describe(id,rank)
+	if model.has("beam"):
+		return "tracking beam"
+	var events: Array = model.events
+	if events.is_empty(): return "unavailable"
+	var delayed := 0
+	var forks := 0
+	for event in events:
+		delayed += int(float(event.delay) > 0.0)
+		forks += int(float(event.split) >= 0.0)
+	var label := "%d shot%s" % [events.size(), "" if events.size()==1 else "s"]
+	if delayed: label += ", %d delayed" % delayed
+	if forks: label += ", %d split" % forks
+	return label
+
+static func _secondary_stock(id: String) -> int:
+	return 1 if id in ["sweep_disc", "warden_missile_rack", "rail_capacitor", "interceptor_pod"] else 2
+
+static func short_secondary_help(id: String) -> String:
+	match id:
+		"missile_burst": return "Three missiles in a fan."
+		"sweep_disc": return "A disc cuts out and swings back."
+		"warden_missile_rack": return "A missile locks onto one visible target."
+		"relay_pod": return "Deploys ahead, then fires three pulses."
+		"rail_capacitor": return "Pierces one ordinary enemy, stops on bosses."
+		"interceptor_pod": return "Clears nearby bolts in front of you."
+		"signal_dart": return "Marks a target for a follow-up primary hit."
+		"anchor_shot": return "An armed line catches the first enemy crossing."
+	return "Unavailable."
