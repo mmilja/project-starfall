@@ -30,6 +30,8 @@ FULL_MODES_MARKER = 'R37 actual four modes 24 full routes and 24 bosses zero ban
 FINAL_PACING_MARKER = 'R38 actual final paced Expert and Expert Bullet Lab source verified'
 STRATEGY_MARKER = 'S19a actual strategic default and 24 current Lab sources, 24 bosses zero bank passed'
 TITLE_VERSION_MARKER = 'A22 actual visible RC5 title build label passed'
+# PrivateScope authenticates this established diagnostic namespace.
+DIAGNOSTIC_APP_NAME = 'Project Starfall RC2'
 SENTINEL = b'ordinary-profile-do-not-change'
 
 
@@ -51,7 +53,7 @@ def overlay(stage, commit):
     old = 'config/name="Project Starfall"\nrun/main_scene="res://rc/core_entry.tscn"\nconfig/version="RC5"'
     assert text.count(old) == 1, 'Unexpected ordinary project entry'
     # The diagnostic app name is a save-isolation identity, not its release label.
-    text = text.replace(old, f'config/name="Project Starfall RC2"\nconfig/version="RC5-private-{commit[:7]}"\nrun/main_scene="{ENTRY}"')
+    text = text.replace(old, f'config/name="{DIAGNOSTIC_APP_NAME}"\nconfig/version="RC5-private-{commit[:7]}"\nrun/main_scene="{ENTRY}"')
     path.write_text(text, encoding='utf-8')
     presets = stage / 'export_presets.cfg'
     text = presets.read_text(encoding='utf-8')
@@ -100,7 +102,7 @@ def verify_entry(command, profile_root, log, cwd, editor, verify_mode, headless=
         assert (ordinary.parent / 'private_core_editor/settings.save').is_file()
         assert (ordinary.parent / 'c16-probe/rc2-editor/human-session.save').is_file()
     else:
-        private = godot / 'Project Starfall RC5'
+        private = godot / DIAGNOSTIC_APP_NAME
         assert (private / 'private_core/settings.save').is_file()
         assert (private / 'c16-probe/rc2/human-session.save').is_file()
     if verify_mode:
