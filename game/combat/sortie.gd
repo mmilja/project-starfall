@@ -2916,8 +2916,8 @@ func _private_result_actions() -> void:
 	_retry_button.tooltip_text = "Start a new variation."
 	%DefeatReturnButton.text = "Back to Test Lab" if is_private_lab() else "Back to Campaign"
 	%DefeatReturnButton.tooltip_text = %DefeatReturnButton.text
-	console.action(_retry_button, percent, "primary" if not onward.visible and not save.visible else "secondary")
-	console.action(onward, percent, "primary")
+	console.action(_retry_button, percent, "primary" if not onward.visible and not save.visible else "secondary", "restart")
+	console.action(onward, percent, "primary", "forward")
 	console.action(save, percent, "primary")
 	console.action(%DefeatReturnButton, percent, "back")
 	if save.visible and not save.has_focus(): save.grab_focus()

@@ -1,6 +1,7 @@
 extends Control
 ## Compact, non-interactive readout. Solid/outline silhouettes carry state
 ## without requiring a particular color or stealing pointer input.
+const Console := preload("res://rc/console_theme.gd")
 var tier := 1
 var tier_cap := 20
 var charges := 0
@@ -34,8 +35,8 @@ func _draw() -> void:
 	draw_rect(panel, Color("101e2b"))
 	draw_rect(panel, quiet, false, 1)
 	# Chevrons denote weapon rank; its exact number stays readable at any cap.
-	draw_polyline(PackedVector2Array([Vector2(7,15), Vector2(12,10), Vector2(17,15)]), tint, 2, true)
-	draw_polyline(PackedVector2Array([Vector2(7,19), Vector2(12,14), Vector2(17,19)]), tint, 2, true)
+	var rank_icon := Console.glyph("rank")
+	if rank_icon!=null:draw_texture_rect(rank_icon,Rect2(5,5,16,16),false,tint)
 	draw_string(ThemeDB.fallback_font, Vector2(22,18), "%d/%d" % [tier,tier_cap], HORIZONTAL_ALIGNMENT_LEFT, -1, 15, ink)
 	for x in [81.0,147.0]:
 		draw_line(Vector2(x,5),Vector2(x,21),quiet,1)
