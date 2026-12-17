@@ -24,6 +24,11 @@ func _init()->void:
 	_previous=[target_center(0),target_center(1),target_center(2)]
 
 
+func configure_core_campaign_hull(source:Dictionary)->void:
+	if outcome==Outcome.FIGHTING and hp==[32,6,6] and source.get("ok",false) and source.get("route","")=="crimson_nebula" and source.get("mode") in [&"expert",&"expert_bullet"]:
+		hp[0]=48
+
+
 func _body_x()->float:
 	var edge:=180.0 if side==0 else 540.0
 	var near:=318.0 if side==0 else 402.0
