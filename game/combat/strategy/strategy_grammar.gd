@@ -431,7 +431,7 @@ static func compile(base:Dictionary,seed:Dictionary,rules:Dictionary,lab_seed:=f
 		var rule:Variant=rules[wave.id]
 		if not rule is Dictionary or rule.size()!=2 or not rule.has_all(["kind","early"]) or rule.kind not in KINDS or not rule.early is bool:return _bad("Malformed strategy rule")
 		if String(rule.kind).begins_with("expert_") and mode not in [&"expert",&"expert_bullet"]:return _bad("Expert strategy outside Expert mode")
-		if rule.kind==&"expert_defense_tight" and mode!=&"expert":return _bad("Tighter shield cycle belongs to Expert only")
+		if rule.kind==&"expert_defense_tight" and mode not in [&"expert",&"expert_bullet"]:return _bad("Tighter shield cycle belongs to Expert modes")
 		if String(rule.kind).begins_with("bullet_") and mode not in [&"bullet",&"expert_bullet"]:return _bad("Bullet cadence outside Bullet mode")
 		var meta:Dictionary=root.added.get(wave.id,{})
 		if meta.is_empty() or wave.terminal_encounter!=null:return _bad("No gate or terminal replacement")
