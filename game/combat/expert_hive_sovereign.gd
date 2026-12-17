@@ -27,6 +27,11 @@ func _init()->void:
 	hp=[34,7,7]
 
 
+func configure_core_campaign_hull(source:Dictionary)->void:
+	if outcome==Outcome.FIGHTING and hp==[34,7,7] and source.get("ok",false) and source.get("route","")=="the_hive" and source.get("mode") in [&"expert", &"expert_bullet"]:
+		hp[0]=44
+
+
 func target_center(part:int)->Vector2:return CORE if part==0 else NODES[part-1]
 func target_radius(part:int)->float:return 24.0 if part==0 else 20.0
 func exposed(part:int)->bool:
