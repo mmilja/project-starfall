@@ -10,6 +10,7 @@ const CYAN := Color("8ce9eb")
 const PINK := Color("ff9ad7")
 var beat := Beat.SHOW_FIRST
 var elapsed := 0.0
+var _intact_organ_core_window:=INF
 const RC2_SHIFT:=88.0
 const RC2_SPEED:=110.0
 var rc2_offset:=0.0
@@ -28,8 +29,14 @@ func target_radius(part: int) -> float:
 	return RADII[part]
 
 
+func configure_core_campaign_organ_window(source:Dictionary)->void:
+	if outcome==Outcome.FIGHTING and source.get("ok",false) and source.get("route","")=="the_hive" and source.get("mode") in [&"normal", &"bullet"]:
+		_intact_organ_core_window=2.0
+		if hp==[18,4,5]:hp[0]=36
+
+
 func exposed(part: int) -> bool:
-	return hp[part] > 0 and (part != Part.CORE or beat == Beat.OPEN)
+	return hp[part] > 0 and (part != Part.CORE or (beat == Beat.OPEN and (hp[Part.ORGAN] == 0 or elapsed < _intact_organ_core_window)))
 
 
 func salvage_names() -> Dictionary:
@@ -73,7 +80,7 @@ func _draw() -> void:
 	draw_arc(core, 27, 0, TAU, 36, CYAN, 2, true)
 	draw_texture_rect(preload("res://rc/art/flagships/part_vent.webp"),Rect2(outer-Vector2.ONE*(target_radius(Part.ASSEMBLY)),Vector2.ONE*2.0*(target_radius(Part.ASSEMBLY))),false,Color.WHITE if exposed(Part.ASSEMBLY) else Color("646465"))
 	draw_texture_rect(preload("res://rc/art/flagships/part_organ.webp"),Rect2(organ-Vector2.ONE*(target_radius(Part.ORGAN)),Vector2.ONE*2.0*(target_radius(Part.ORGAN))),false,Color.WHITE if exposed(Part.ORGAN) else Color("646465"))
-	var label := "CORE OPEN" if beat == Beat.OPEN else "CORE SEALED"
+	var label := "CORE OPEN" if exposed(Part.CORE) else "CORE SEALED"
 	draw_string(ThemeDB.fallback_font, core + Vector2(-65, -55), label, HORIZONTAL_ALIGNMENT_CENTER, 130, 17, CYAN)
 	draw_string(ThemeDB.fallback_font, outer + Vector2(-70, -31), "1   ASSEMBLY", HORIZONTAL_ALIGNMENT_CENTER, 140, 16, AMBER)
 	draw_string(ThemeDB.fallback_font, organ + Vector2(-70, -31), "2   SIGNAL", HORIZONTAL_ALIGNMENT_CENTER, 140, 16, PINK)
