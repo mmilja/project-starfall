@@ -16,7 +16,7 @@ const Volatile:=preload("res://combat/strategy/volatile_death.gd")
 const Returns:=preload("res://combat/strategy/return_reserve.gd")
 const Ramp:=preload("res://combat/strategy/normal_pressure_ramp.gd")
 const VERSION:=1
-const KINDS:=[&"evasive",&"commander_sync",&"commander_alternate",&"volatile_target",&"support_control",&"hive_delivery",&"lens_control",&"fleet_control",&"expert_defense",&"expert_rook",&"bullet_cadence",&"bullet_cadence3",&"bullet_volatile_late",&"bullet_volatile_tail",&"hive_support"]
+const KINDS:=[&"evasive",&"commander_sync",&"commander_alternate",&"volatile_target",&"support_control",&"hive_delivery",&"lens_control",&"fleet_control",&"expert_defense",&"expert_defense_tight",&"expert_rook",&"bullet_cadence",&"bullet_cadence3",&"bullet_volatile_late",&"bullet_volatile_tail",&"hive_support"]
 const HIVE:=preload("res://combat/encounters/hive.tres")
 
 static func _bad(reason:String)->Dictionary:return {"ok":false,"reason":reason}
@@ -91,7 +91,9 @@ static func _prepare(enc:CombatEncounter,wave_id:StringName,kind:StringName,righ
 			if _source_actor(w,id)==null:return _bad("Expert lateral source needs an actual Rook")
 			spec.evasive=id
 			existing.append(id)
-		&"expert_defense":
+		&"expert_defense",&"expert_defense_tight":
+			var tight:=kind==&"expert_defense_tight"
+			if tight and wave_id not in [&"r21_4_3",&"r22_2_3"]:return _bad("Tighter defense needs a named later Expert opening")
 			var owner:=StringName(String(w.id)+"_relief")
 			var replacement:=_warden_demo_role(copy,w.id,owner)
 			if replacement==null:return _bad("Actual finite expert armored slot required")
@@ -108,7 +110,7 @@ static func _prepare(enc:CombatEncounter,wave_id:StringName,kind:StringName,righ
 			path.travel_seconds=7.6
 			copy.routes[copy.routes.find(original)]=path
 			var adjusted:=actor.duplicate(false) as SpawnEvent
-			adjusted.attack_at_seconds=2.7;adjusted.attack_interval_seconds=2.4;adjusted.core_open_seconds=1.2;adjusted.expert_defense_cycles=2
+			adjusted.attack_at_seconds=2.7;adjusted.attack_interval_seconds=2.4;adjusted.core_open_seconds=1.0 if tight else 1.2;adjusted.expert_defense_cycles=2
 			w.spawns[w.spawns.find(actor)]=adjusted
 			spec.expert_defense=owner
 			if wave_id==&"r21_4_3":
@@ -429,6 +431,7 @@ static func compile(base:Dictionary,seed:Dictionary,rules:Dictionary,lab_seed:=f
 		var rule:Variant=rules[wave.id]
 		if not rule is Dictionary or rule.size()!=2 or not rule.has_all(["kind","early"]) or rule.kind not in KINDS or not rule.early is bool:return _bad("Malformed strategy rule")
 		if String(rule.kind).begins_with("expert_") and mode not in [&"expert",&"expert_bullet"]:return _bad("Expert strategy outside Expert mode")
+		if rule.kind==&"expert_defense_tight" and mode!=&"expert":return _bad("Tighter shield cycle belongs to Expert only")
 		if String(rule.kind).begins_with("bullet_") and mode not in [&"bullet",&"expert_bullet"]:return _bad("Bullet cadence outside Bullet mode")
 		var meta:Dictionary=root.added.get(wave.id,{})
 		if meta.is_empty() or wave.terminal_encounter!=null:return _bad("No gate or terminal replacement")
