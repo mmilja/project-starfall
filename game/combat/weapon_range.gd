@@ -399,7 +399,9 @@ func draw(canvas: Node2D, visual: Dictionary = {}) -> void:
 		var color: Color = PICKUP_COLORS[pickup.kind]
 		if pickup.physical and not pickup.provenance.is_empty() and _run.elapsed_time-pickup.birth_time<0.7:
 			var ink:=Color.WHITE if visual.get("High contrast",false) else color
-			canvas.draw_arc(pickup.birth_position,20.0,0,TAU,24,ink,1.5,true)
+			if visual.get("Core threat sources", false):
+				PickupArt.birth(canvas, pickup.birth_position, _run.elapsed_time-pickup.birth_time, ink, visual.get("Reduced flash", false) or visual.get("Gameplay Effects", "Standard")=="Low")
+			else:canvas.draw_arc(pickup.birth_position,20.0,0,TAU,24,ink,1.5,true)
 			if pickup.provenance!=&"kill":
 				var label:="SUPPLY CACHE" if pickup.provenance==&"timed" else ("EXIT CACHE" if pickup.provenance==&"exit" else "WAVE CACHE")
 				canvas.draw_string(ThemeDB.fallback_font,pickup.birth_position+Vector2(-55,-24),label,HORIZONTAL_ALIGNMENT_CENTER,110,13,ink)

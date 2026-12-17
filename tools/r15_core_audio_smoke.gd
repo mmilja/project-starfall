@@ -54,6 +54,7 @@ func verify()->void:
 	root.add_child(scene);scene.set_physics_process(false);scene._ship.set_physics_process(false)
 	var sfx:=scene._core_sfx
 	var at:=scene._ship.position
+	check(at!=Vector2.ZERO,"Shield impact fixture is away from the screen origin")
 	scene._range._pickups.append(scene._range._pickup_at(Run.Pickup.SHIELD,at))
 	scene._range.advance_pickups(STEP,scene.field_rect,at,at)
 	check(scene.run.passive_shields==1 and sfx.counts.get(&"pickup",0)==1,"Actual shield pickup subtle cue")
@@ -61,6 +62,7 @@ func verify()->void:
 	scene.run.queue_core_contact(Run.ContactSource.BOLT,1,&"r15-first",&"Diagnostic")
 	scene.run.settle_core_contacts()
 	check(scene.run.passive_shields==0 and sfx.counts.get(&"shield",0)==1,"Accepted shield absorption cue")
+	check(scene._contact_position==at,"Accepted shield impact is drawn at the actual ship")
 	scene.run.advance(.01)
 	scene.run.queue_core_contact(Run.ContactSource.BOLT,2,&"r15-rejected",&"Diagnostic")
 	scene.run.settle_core_contacts()
@@ -80,6 +82,18 @@ func verify()->void:
 		scene._range.hit_target(pos,pos+Vector2.UP*1,1,null,true)
 		check(sfx.counts.get(&"enemy_hit",0)==1,"Accepted actual enemy contact cue")
 	else:check(false,"Expected real visible enemy")
+	scene.run.advance(.3)
+	scene.run.missile_charges=1
+	scene._secondary_held=false
+	var secondary_action := InputEventAction.new()
+	secondary_action.action=scene.control_action(&"secondary_fire")
+	secondary_action.pressed=true
+	scene._unhandled_input(secondary_action)
+	check(scene.run.missile_charges==0 and sfx.counts.get(&"secondary",0)==1,"Accepted secondary activation spends one charge and plays one cue")
+	scene._secondary_held=false
+	scene.run.advance(.3)
+	scene._unhandled_input(secondary_action)
+	check(sfx.counts.get(&"secondary",0)==1,"Empty secondary activation remains silent")
 	scene.run.primary_tier=1;scene.run.advance(2.0)
 	scene.run.queue_core_contact(Run.ContactSource.BOLT,4,&"r15-fatal",&"Diagnostic")
 	scene.run.settle_core_contacts()

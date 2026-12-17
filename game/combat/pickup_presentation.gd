@@ -5,8 +5,12 @@ const State:=preload("res://combat/run_state.gd")
 static func icon(canvas:Node2D,at:Vector2,kind:int,color:Color,high:=false)->void:
 	var ink:=Color.WHITE if high else color
 	var body:=Color("172935")
-	canvas.draw_circle(at,14,body,true,-1,true)
-	canvas.draw_arc(at,13,0,TAU,32,ink,1.8,true)
+	var shell := PackedVector2Array([at+Vector2(-9,-12),at+Vector2(9,-12),at+Vector2(13,-6),at+Vector2(13,6),at+Vector2(9,12),at+Vector2(-9,12),at+Vector2(-13,6),at+Vector2(-13,-6)])
+	canvas.draw_colored_polygon(shell,body)
+	shell.append(shell[0])
+	canvas.draw_polyline(shell,ink,1.8,true)
+	for side in [-1.0,1.0]:
+		canvas.draw_line(at+Vector2(10*side,-4),at+Vector2(10*side,4),Color(ink,.55),1,true)
 	match kind:
 		State.Pickup.WEAPON:
 			for side in [-1,1]:
@@ -21,6 +25,13 @@ static func icon(canvas:Node2D,at:Vector2,kind:int,color:Color,high:=false)->voi
 		_:
 			canvas.draw_polyline(PackedVector2Array([at+Vector2(0,-9),at+Vector2(8,0),at+Vector2(0,9),at+Vector2(-8,0),at+Vector2(0,-9)]),ink,2.2,true)
 			canvas.draw_circle(at,3,ink,true,-1,true)
+
+static func birth(canvas: Node2D, at: Vector2, age: float, ink: Color, reduced: bool) -> void:
+	var radius := 17.0 if reduced else 14.0+7.0*clampf(age/.7,0.0,1.0)
+	var dim := Color(ink,.85 if reduced else .8-.4*clampf(age/.7,0.0,1.0))
+	for side in [-1.0,1.0]:
+		canvas.draw_line(at+Vector2(side*radius,-4),at+Vector2(side*radius,4),dim,1.5,true)
+		canvas.draw_line(at+Vector2(side*radius,4),at+Vector2(side*(radius-4),8),dim,1.5,true)
 
 static func capsule(canvas:Node2D,at:Vector2,ink:Color,phase:float,reduced:bool)->void:
 	var body:=PackedVector2Array([at+Vector2(-10,-13),at+Vector2(10,-13),at+Vector2(14,-7),at+Vector2(14,7),at+Vector2(10,13),at+Vector2(-10,13),at+Vector2(-14,7),at+Vector2(-14,-7),at+Vector2(-10,-13)])
