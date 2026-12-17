@@ -8,6 +8,8 @@ const Fit := preload("res://profile/core_fit_contract.gd")
 const Seed := preload("res://combat/core_attempt_seed.gd")
 const Records := preload("res://profile/expert_campaign_records.gd")
 const Stage := preload("res://profile/expert_stage_session.gd")
+const Scope := preload("res://rc/private_scope.gd")
+const CampaignFitView := preload("res://rc/campaign_fit_view.gd")
 
 var _store:Node
 var _stage:Stage
@@ -232,12 +234,27 @@ func _build_briefing(scene:Node,route:String,draft:Dictionary,admit:Callable,ope
 	var scroll:=ScrollContainer.new();scroll.custom_minimum_size=Vector2(620,740);scroll.follow_focus=true;frame.add_child(scroll)
 	var box:=VBoxContainer.new();box.size_flags_horizontal=Control.SIZE_EXPAND_FILL;box.add_theme_constant_override("separation",10);scroll.add_child(box)
 	var title:=Label.new();title.text="%s · %s"%[descriptor.get("label","Private Expert briefing"),_store.catalog.sectors[route].display_name];title.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;box.add_child(title)
+	var scale:=_briefing_scale_override if _briefing_scale_override>0 else int(scene.get_node("/root/LocalProfile").profile.settings.get("UI scale",100))
+	var current:=Scope.integrated_store(_store)
+	var rows:=box
+	var view:Dictionary={}
+	var source:OptionButton
+	var carried:Dictionary={}
+	if current:
+		view=CampaignFitView.preview_row(box,scale,int(descriptor.get("entry",Records.ENTRIES[Normal.CHAIN.find(route)])))
+		rows=view.equipment
+		if draft!=Fit.current_draft(_store):carried=draft.duplicate(true)
+		source=CampaignFitView.fit_source(_store,carried,-1 if carried.is_empty() else -2)
+		rows.add_child(source)
 	var pickers:={}
 	for slot in ["primary","secondary","utility"]:
 		var ids:Array=Fit.Modules.SLOT_MODULES[slot].filter(func(id):return id in _store.profile.owned_modules)
-		pickers[slot]=_picker(box,"ExpertFit"+slot.capitalize(),slot.capitalize(),ids,draft.gear[slot])
-	var secondary:=_picker(box,"ExpertSecondaryPath","Secondary path",Fit.PATHS,draft.secondary_path)
-	var utility:=_picker(box,"ExpertUtilityPath","Utility path",Fit.PATHS,draft.utility_path)
+		var picker:=_picker(rows,"ExpertFit"+slot.capitalize(),slot.capitalize(),ids,draft.gear[slot])
+		if current:CampaignFitView.owned_options(picker,slot,_store.profile.owned_modules,draft.gear[slot])
+		pickers[slot]=picker
+	var secondary:=_picker(rows,"ExpertSecondaryPath","Secondary path",Fit.PATHS,draft.secondary_path)
+	var utility:=_picker(rows,"ExpertUtilityPath","Utility path",Fit.PATHS,draft.utility_path)
+
 	var info:=Label.new();info.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;box.add_child(info)
 	var launch:=Button.new();launch.name=descriptor.get("launch_name","LaunchExpertStage");launch.text=descriptor.get("launch_label","Launch Expert stage (internal)");box.add_child(launch)
 	var back:=Button.new();back.text="Back";box.add_child(back)
@@ -245,18 +262,31 @@ func _build_briefing(scene:Node,route:String,draft:Dictionary,admit:Callable,ope
 		var next:=draft.duplicate(true)
 		for slot in pickers:
 			var p:OptionButton=pickers[slot]
-			if p.selected<0:launch.disabled=true;return {}
+			if p.selected<0 or p.is_item_disabled(p.selected):launch.disabled=true;return {}
 			next.gear[slot]=p.get_item_metadata(p.selected)
 		next.secondary_path=secondary.get_item_metadata(secondary.selected)
 		next.utility_path=utility.get_item_metadata(utility.selected)
+		if not view.is_empty():view.preview.set_draft(next)
 		var proof:=Fit.inspect(_store,route,next,true)
 		launch.disabled=not proof.ok
 		info.text="Entry tier %d · cap %d · zero shields · selected owned fitting"%[descriptor.get("entry",Records.ENTRIES[Normal.CHAIN.find(route)]),descriptor.get("cap",30 if bool(_store.get_meta("starfall_rc2_paced_expert",false)) else 15)] if proof.ok else proof.reason
 		return proof
 	for p in pickers.values():p.item_selected.connect(func(_i):validate.call())
 	secondary.item_selected.connect(func(_i):validate.call());utility.item_selected.connect(func(_i):validate.call())
-	var scale:=_briefing_scale_override if _briefing_scale_override>0 else int(scene.get_node("/root/LocalProfile").profile.settings.get("UI scale",100))
-	for child in box.get_children():
+	if is_instance_valid(source):
+		source.item_selected.connect(func(index:int):
+			var fit:=CampaignFitView.source_draft(_store,int(source.get_item_metadata(index)),carried)
+			if fit.is_empty():return
+			draft.clear()
+			draft.merge(fit,true)
+			for slot in pickers:CampaignFitView.owned_options(pickers[slot],slot,_store.profile.owned_modules,draft.gear[slot])
+			secondary.select(Fit.PATHS.find(draft.secondary_path))
+			utility.select(Fit.PATHS.find(draft.utility_path))
+			validate.call())
+
+	var controls:=box.get_children()
+	if rows!=box:controls.append_array(rows.get_children())
+	for child in controls:
 		if child is Label or child is Button:
 			child.add_theme_font_size_override("font_size",int(18*scale/100.0))
 		if child is OptionButton:
@@ -272,5 +302,7 @@ func _build_briefing(scene:Node,route:String,draft:Dictionary,admit:Callable,ope
 		_panel.queue_free();_panel=null
 		if is_instance_valid(opener):opener.grab_focus()
 		else:scene.get_node("%RetryButton").grab_focus())
-	validate.call();pickers.primary.grab_focus()
+	validate.call()
+	if is_instance_valid(source):source.grab_focus()
+	else:pickers.primary.grab_focus()
 	return true

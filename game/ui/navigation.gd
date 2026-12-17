@@ -51,7 +51,7 @@ var _private_preview_tier := 3
 var _private_fit_detail: Label
 var _private_fit_compare: Label
 var _compare_open := false
-const RCFitPreview := preload("res://rc/fit_preview.gd")
+const CampaignFitView := preload("res://rc/campaign_fit_view.gd")
 
 
 ## Explicit off-tree fixture injection; no title navigation enables this.
@@ -586,74 +586,22 @@ func _private_fit_briefing() -> void:
 			_fit_source = -2
 			_fit_draft = carried.duplicate(true)
 		else: _fit_draft = CoreFit.current_draft(store)
-	var arrangement: BoxContainer = HBoxContainer.new() if _scale_percent == 100 else VBoxContainer.new()
-	arrangement.add_theme_constant_override("separation", 14)
-	options.add_child(arrangement)
-	var visual := VBoxContainer.new()
-	visual.custom_minimum_size.x = 240 if _scale_percent == 100 else 0
-	visual.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	arrangement.add_child(visual)
-	_private_fit_heading(visual, "Fitted ship")
-	_private_fit_preview = RCFitPreview.new()
-	_private_fit_preview.name = "FitPreview"
-	visual.add_child(_private_fit_preview)
-	var preview_rank := SpinBox.new()
-	preview_rank.name="PreviewWeaponTier"
-	preview_rank.min_value=1
-	preview_rank.max_value=30
-	preview_rank.step=1
-	preview_rank.value=_private_preview_tier
-	visual.add_child(preview_rank)
-	_display_label(visual,"Preview only")
-	var preview_feature:=_display_label(visual,"")
-	_private_fit_preview.tier_preview_changed.connect(func(feature:String):preview_feature.text=feature)
-	# Show the same installed rank art used by the live Core sortie.
-	_private_fit_preview.set_preview_tier(_private_preview_tier)
-	preview_rank.value_changed.connect(func(value:float):
-		_private_preview_tier=int(value)
-		_private_fit_preview.set_preview_tier(_private_preview_tier))
-	_display_label(visual, "Dashed = delayed fire")
-	var rows := VBoxContainer.new()
-	rows.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	arrangement.add_child(rows)
+	var view:=CampaignFitView.preview_row(options,_scale_percent,_private_preview_tier,func(rank:int):_private_preview_tier=rank)
+	_private_fit_preview=view.preview
+	var rows:VBoxContainer=view.equipment
 	_private_fit_heading(rows, "Equipment")
-	var source := OptionButton.new()
-	source.name = "FitSource"
-	source.fit_to_longest_item = false
-	source.add_item("Equipped gear")
-	source.set_item_metadata(0,-1)
-	if not carried.is_empty():
-		source.add_item("Previous fit")
-		source.set_item_metadata(1,-2)
-		if _fit_source == -2: source.select(1)
-	for index in store.profile.preset_slots.size():
-		var preset: Variant = store.profile.preset_slots[index]
-		if preset == null: continue
-		source.add_item("Preset: " + preset.name)
-		source.set_item_metadata(source.item_count - 1,index)
-		if index == _fit_source: source.select(source.item_count - 1)
+	var source:=CampaignFitView.fit_source(store,carried,_fit_source)
 	rows.add_child(source)
 	source.item_selected.connect(func(index: int):
 		_fit_source = source.get_item_metadata(index)
-		_fit_draft = _normal_campaign.carried_fit_draft() if _fit_source == -2 else (CoreFit.current_draft(store) if _fit_source == -1 else CoreFit.preset_draft(store, _fit_source))
+		_fit_draft=CampaignFitView.source_draft(store,_fit_source,_normal_campaign.carried_fit_draft())
 		_private_fit_briefing.call_deferred())
 	for key: String in ["primary", "secondary", "utility"]:
 		var slot := key
 		_private_fit_heading(rows, slot.capitalize())
 		var picker := OptionButton.new()
 		picker.name = "Fit" + slot.capitalize()
-		picker.fit_to_longest_item = false
-		for id in CoreFit.Modules.SLOT_MODULES[slot]:
-			var owned: bool = id in store.profile.owned_modules
-			picker.add_item(String(id).capitalize() + ("" if owned else " · locked"))
-			picker.set_item_metadata(picker.item_count - 1,id)
-			picker.set_item_disabled(picker.item_count - 1,not owned)
-			if id == _fit_draft.gear[slot]: picker.select(picker.item_count - 1)
-		if _fit_draft.gear[slot] not in CoreFit.Modules.SLOT_MODULES[slot]:
-			picker.add_item("Unavailable saved module")
-			picker.set_item_metadata(picker.item_count - 1, _fit_draft.gear[slot])
-			picker.set_item_disabled(picker.item_count - 1,true)
-			picker.select(picker.item_count - 1)
+		CampaignFitView.owned_options(picker,slot,store.profile.owned_modules,_fit_draft.gear[slot])
 		rows.add_child(picker)
 		picker.item_selected.connect(func(index: int):
 			if picker.is_item_disabled(index): return
