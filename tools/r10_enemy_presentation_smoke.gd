@@ -19,6 +19,12 @@ func verify() -> void:
 		check(shape.size()>=3 and not signatures.has(str(shape)),"Distinct role fitting "+key)
 		for point in shape:check(absf(point.x)<=0.5 and absf(point.y)<=0.5,"Role art inside authored footprint")
 		signatures[str(shape)]=true
+	var hulls := {}
+	for role in Present.PRIMARY_ROLE_KEYS:
+		var texture := Present.role_hull_by_key(role)
+		check(texture!=null and texture.get_size()==Vector2(100,100), "Original role texture has the canonical footprint")
+		hulls[role]=texture
+	check(hulls.size()==8, "All eight original role hulls resolve without a geometric placeholder")
 	var total_cues:=0
 	var actual_arrivals:=0
 	var hidden:=0
@@ -47,6 +53,8 @@ func verify() -> void:
 					var key:="%d:%s"%[wave,enemy.spawn.id]
 					var art:=Present.role_key(enemy.definition)
 					observed[art]=true
+					if hulls.has(art):
+						check(Present.role_hull(enemy.definition)==hulls[art], "Actual runtime class uses its exact original hull")
 					check(enemy.radius==enemy.definition.radius and enemy.position.is_finite(),"Actual body unchanged")
 					if enemy.ambush!=null and enemy.visibility<1.0:
 						hidden+=1

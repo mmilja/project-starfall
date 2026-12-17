@@ -68,9 +68,24 @@ const FITTING_FALLBACKS := {
 	"lens": preload("res://art/event_horizon/emitter.svg"),
 }
 
-static func draw_fitting(canvas: Node2D, enemy: Wave.LiveEnemy, size: float, visual: Dictionary) -> void:
+const PRIMARY_ROLE_KEYS := ["scout","needle","rook","wraith","bastion","relay","broadside","guard"]
+static var _role_texture_cache: Dictionary = {}
+
+static func role_hull_by_key(key: String) -> Texture2D:
+	if key not in PRIMARY_ROLE_KEYS: return null
+	if not _role_texture_cache.has(key):
+		# Lazy load prevents checking unimported SVG textures during fresh
+		# editor script compilation. Every result is reused across actors.
+		_role_texture_cache[key] = load("res://rc/art/enemy_roles/"+key+".svg") as Texture2D
+	return _role_texture_cache[key]
+
+static func role_hull(definition: Enemy) -> Texture2D:
+	# Leave specialist and scenario-specific hulls to their own pass.
+	return role_hull_by_key(role_key(definition))
+
+static func draw_fitting(canvas: Node2D, enemy: Wave.LiveEnemy, size: float, visual: Dictionary, use_fallback := true) -> void:
 	var key := role_key(enemy.definition)
-	if enemy.definition.sprite==null:
+	if enemy.definition.sprite==null and use_fallback:
 		var texture:Texture2D = FITTING_FALLBACKS[key]
 		canvas.draw_texture_rect(texture,Rect2(-Vector2.ONE*size*.5,Vector2.ONE*size),false)
 	var ink := Color.WHITE if visual.get("High contrast", false) else tint(key)
