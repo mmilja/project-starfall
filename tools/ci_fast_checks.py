@@ -72,7 +72,13 @@ PARALLEL_SCRIPTS = frozenset(BASE+SAVE+STRATEGY+(
 # Full native-only comprehensive actual-route regressions. These still
 # require their exact registered native assertions, early, on the same head.
 # Do not duplicate long campaign flights in the fast basic gate as well.
-NATIVE_CHECKPOINT_ONLY = frozenset(('s18_expert_bullet_strategy_campaign_smoke.gd', 's19_strategy_rank_matrix_smoke.gd', 's19_strategy_four_modes_smoke.gd'))
+# R37 consumes real completed R36 campaign records from the same
+# full-workflow job. Its isolated Hangar counterpart does not mint authority.
+HANGAR_PROBE = "q15_shared_hangar_visual_probe.gd"
+NATIVE_CHECKPOINT_ONLY = frozenset((
+    "r37_full_mode_ui_smoke.gd", "s18_expert_bullet_strategy_campaign_smoke.gd",
+    "s19_strategy_rank_matrix_smoke.gd", "s19_strategy_four_modes_smoke.gd",
+))
 PROFILE_DIR = re.compile(r"""(?im)^\s*\$env:APPDATA\s*=\s*Join-Path\s+\$env:RUNNER_TEMP\s+['"]([a-z0-9_-]+)['"]\s*$""")
 TOOL = re.compile(r"\btools/([A-Za-z0-9_]+\.gd)\b")
 
@@ -231,6 +237,13 @@ def plan(paths: list[str], steps, exists=lambda p: Path(p).exists(), additive_fu
                 full_required = True
             else:
                 wanted.add(name)
+    if changed.intersection({
+            "tools/" + HANGAR_PROBE, "tools/r37_full_mode_ui_smoke.gd",
+            "game/rc/campaign_fit_view.gd", "game/profile/expert_journey.gd",
+            "game/ui/navigation.gd"}):
+        if not any(HANGAR_PROBE in names and eligible for _,names,_,eligible in steps):
+            raise ValueError("Required independent Hangar check missing")
+        wanted.add(HANGAR_PROBE)
     if native_only:
         wanted.difference_update(native_only)
         wanted.update(SAVE)
@@ -338,6 +351,9 @@ def self_test(steps):
     assert any("S07" in title for title, _ in result)
     result, _, full = plan(["game/profile/save.gd"], steps)
     assert full and any("C16" in title for title, _ in result)
+    hangar, engine, full = plan(["tools/r37_full_mode_ui_smoke.gd"], steps, lambda _: True)
+    assert engine and full and any(HANGAR_PROBE in cmd for _,cmd in hangar)
+    assert not any("r37_full_mode_ui_smoke.gd" in cmd for _,cmd in hangar)
     result, _, full = plan([".github/workflows/windows-playtest.yml"], steps)
     assert full and len(result) >= len(BASE)
     result, _, _ = plan(["tools/s07_commander_order_smoke.gd"], steps, lambda _: True)
