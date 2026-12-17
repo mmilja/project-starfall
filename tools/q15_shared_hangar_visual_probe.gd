@@ -19,6 +19,9 @@ func verify()->void:
 	store.save_path=Scope.campaign_path()
 	set_integrated(store)
 	store.profile=store.fresh_profile()
+	# Test-owned inventory only: no records, unlock grants or profile writes.
+	for id in Fit.Modules.SLOT_MODULES.utility + ["threadbeam"]:
+		if id not in store.profile.owned_modules: store.profile.owned_modules.append(id)
 	var before:Dictionary=store.profile.duplicate(true)
 	Route.open_normal_title(self,store)
 	await scene_changed
@@ -31,6 +34,14 @@ func verify()->void:
 	var normal_menu:=current_scene
 	check(normal_menu.options.has_node("LaunchLiveRoute"),"Actual Normal campaign launch authority")
 	launch_shell(normal_menu.options,"LaunchLiveRoute")
+	var normal_utility: OptionButton = normal_menu.options.find_child("FitUtility", true, false)
+	var normal_path: OptionButton = normal_menu.options.find_child("FitUtilityPath", true, false)
+	_select_value(normal_utility, Fit.Utility.SHIELD)
+	check(normal_path.is_item_disabled(0) and normal_path.is_item_disabled(1) and not normal_path.is_item_disabled(2) and normal_path.selected==0,
+		"Normal preserves the selected path and shows the one legal shield retrieval path")
+	check(normal_menu.options.find_child("LaunchLiveRoute", true, false).disabled, "Inadmissible shield stock does not launch")
+	_select_value(normal_path, "B")
+	check(not normal_menu.options.find_child("LaunchLiveRoute", true, false).disabled, "Passive shield retrieval B stays launchable")
 	var scene:=Node.new()
 	root.add_child(scene)
 	for spec in [["ExpertJourneyBriefing","LaunchExpertStage",8],["FullBulletBriefing","LaunchFullBulletStage",3],["ExpertBulletShell","LaunchExpertBulletShell",8]]:
@@ -54,6 +65,24 @@ func verify()->void:
 			check(launch.disabled and calls[0]==0,"Disabled choice cannot reach mode admission")
 		primary.select(owned);primary.item_selected.emit(owned);launch.pressed.emit()
 		check(calls[0]==1 and calls[1].gear==Fit.current_draft(store).gear,"Shared preview does not rewrite the exact admitted gear")
+		var utility: OptionButton = panel.find_child("ExpertFitUtility",true,false)
+		var path: OptionButton = panel.find_child("ExpertUtilityPath",true,false)
+		_select_value(utility, Fit.Utility.Focus.ID)
+		check(utility.get_item_text(utility.selected) == "Focus Lens" and path.is_item_disabled(0) and not path.is_item_disabled(1),
+			"Former Reflection Lens has a real Core role and no misleading Stock path")
+		_select_value(path, "A")
+		check(not launch.disabled, "Owned compatible Focus Lens path launches")
+		_select_value(primary, "threadbeam")
+		check(launch.disabled and path.is_item_disabled(1) and path.is_item_disabled(2), "Threadbeam cannot select a projectile-spread path")
+		check("Threadbeam" in path.get_popup().get_item_tooltip(1), "Disabled option tells the player how to fix the pairing")
+		_select_value(primary, "pulse_cannon")
+		check(not launch.disabled and path.selected == 1, "Fix pairing without silently switching the selected utility path")
+		_select_value(utility, Fit.Utility.Induction.ID)
+		var secondary_path: OptionButton = panel.find_child("ExpertSecondaryPath",true,false)
+		_select_value(secondary_path, "A")
+		check(launch.disabled and path.is_item_disabled(1), "Induction cannot attach to a ranked secondary")
+		_select_value(secondary_path, "Stock")
+		check(not launch.disabled and not path.is_item_disabled(1), "Stock compatible secondary restores admitted Induction")
 		panel.free()
 	check(store.profile==before,"Hangar does not mutate career save")
 	print("Q15 current shared Hangar presentations=4 failures=%d"%failures)
@@ -62,3 +91,12 @@ func verify()->void:
 	store.free()
 	await process_frame
 	quit(int(failures>0))
+
+
+func _select_value(picker: OptionButton, value: String) -> void:
+	for i in picker.item_count:
+		if picker.get_item_metadata(i) == value:
+			picker.select(i)
+			picker.item_selected.emit(i)
+			return
+	check(false, "Expected selection is present: " + value)

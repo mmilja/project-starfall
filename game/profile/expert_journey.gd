@@ -266,10 +266,11 @@ func _build_briefing(scene:Node,route:String,draft:Dictionary,admit:Callable,ope
 			next.gear[slot]=p.get_item_metadata(p.selected)
 		next.secondary_path=secondary.get_item_metadata(secondary.selected)
 		next.utility_path=utility.get_item_metadata(utility.selected)
+		if current: CampaignFitView.utility_options(utility,_store,route,next)
 		if not view.is_empty():view.preview.set_draft(next)
 		var proof:=Fit.inspect(_store,route,next,true)
 		launch.disabled=not proof.ok
-		info.text="Entry tier %d · cap %d · zero shields · selected owned fitting"%[descriptor.get("entry",Records.ENTRIES[Normal.CHAIN.find(route)]),descriptor.get("cap",30 if bool(_store.get_meta("starfall_rc2_paced_expert",false)) else 15)] if proof.ok else proof.reason
+		info.text="Entry tier %d · cap %d · zero shields · selected owned fitting"%[descriptor.get("entry",Records.ENTRIES[Normal.CHAIN.find(route)]),descriptor.get("cap",30 if bool(_store.get_meta("starfall_rc2_paced_expert",false)) else 15)] if proof.ok else (CampaignFitView.utility_incompatibility(next,proof.reason) if current else proof.reason)
 		return proof
 	for p in pickers.values():p.item_selected.connect(func(_i):validate.call())
 	secondary.item_selected.connect(func(_i):validate.call());utility.item_selected.connect(func(_i):validate.call())
