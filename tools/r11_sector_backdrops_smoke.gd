@@ -47,11 +47,15 @@ func verify()->void:
 			layer.compose(0.0,settings)
 			var start:=layer.particle_position(1)
 			var orbital_start: Vector2 = Vector2(layer.orbital_truss_offset(0),layer.orbital_truss_offset(1))
+			var colony_start: Vector2 = Vector2(layer.colony_conveyor_offset(0),layer.colony_conveyor_offset(1))
 			layer.compose(12.0,settings)
 			check((start==layer.particle_position(1))==low and layer.density==(24 if low else 48),"Actual low/static and standard parallax")
 			if route==Session.CHAIN[0]:
 				var delta := Vector2(layer.orbital_truss_offset(0),layer.orbital_truss_offset(1))-orbital_start
 				check(delta==Vector2.ZERO if low else delta.y>delta.x and delta.x>0.0,"Orbital truss layers move at distinct speeds, static with motion off")
+			if route==Session.CHAIN[1]:
+				var delta := Vector2(layer.colony_conveyor_offset(0),layer.colony_conveyor_offset(1))-colony_start
+				check(delta==Vector2.ZERO if low else delta.y>delta.x and delta.x>0.0,"Colony machinery respects static and depth settings")
 			check(is_equal_approx(scene.get_node("Backdrop/Planet").modulate.r,.5 if low else 1.0),"Actual background brightness")
 			check(scene._ship.position==ship and scene.field_rect==field and scene._waves.budget.events()==ledger and scene.qualification_attempt().seed==seed,"No gameplay or RNG state change from scenery")
 			rows+=1

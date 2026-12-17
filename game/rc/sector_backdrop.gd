@@ -54,8 +54,27 @@ func _draw_orbital_trusses() -> void:
 				draw_line(Vector2(x,top+36),Vector2(x+15.0*side,top+54),ink,1,true)
 				draw_line(Vector2(x+15.0*side,top+54),Vector2(x+8.0*side,top+79),ink,1,true)
 
+func colony_conveyor_offset(index_in_depth: int) -> float:
+	return fposmod(scroll_clock*(1.15 if index_in_depth==0 else 3.15),180.0)
+
+func _draw_colony_conveyors() -> void:
+	# Quiet riveted rails and moving slag-carriage beds, never on a live
+	# lane. No amber charge color, flash, or connection to hazard state.
+	for depth in (1 if density==24 else 2):
+		var ink := Color("262726") if depth==0 else Color("30302b")
+		var edge := 41.0 if depth==0 else 19.0
+		for side in [-1,1]:
+			var x := edge if side==1 else extent.x-edge
+			for i in range(-1,int(extent.y/180.0)+1):
+				var y := 180.0*i+colony_conveyor_offset(depth)
+				for gap in [0.0,6.0]:
+					draw_line(Vector2(x+gap*side,y),Vector2(x+gap*side,y+63),ink,1,true)
+				draw_line(Vector2(x-3.0*side,y+20),Vector2(x+10.0*side,y+20),ink,2,true)
+				draw_line(Vector2(x-3.0*side,y+48),Vector2(x+10.0*side,y+48),ink,2,true)
+
 func _draw() -> void:
 	if index==0: _draw_orbital_trusses()
+	elif index==1: _draw_colony_conveyors()
 	for i in density:
 		var at:=particle_position(i)
 		var ink:=Color(TINTS[index],0.46 if i%3==0 else 0.32)

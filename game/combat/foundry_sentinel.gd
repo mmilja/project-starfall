@@ -1,5 +1,6 @@
 extends "res://combat/terminal_encounter.gd"
 
+const FoundryFittings := preload("res://rc/foundry_fittings.gd")
 const WorldProjector := preload("res://combat/world_projector.gd")
 enum Part { CORE, CONTROLLER, COIL }
 enum Phase { WARNING, PULSE, BOLTS, OPEN }
@@ -123,13 +124,17 @@ func _draw() -> void:
 	for part in hp.size():
 		var center := target_center(part)
 		var radius := Vector2.ONE * target_radius(part)
-		var texture: Texture2D = PART_ART[part]
-		if part == Part.CORE and exposed(part):
-			texture = preload("res://art/dead_colony/open.svg")
-		draw_texture_rect(texture, Rect2(center - radius, radius * 2), false,
-				Color.WHITE if hp[part] > 0 else Color.DIM_GRAY)
-		draw_string(ThemeDB.fallback_font, center + Vector2(-55, -22),
-				"%s %d" % [["Core", "Controller", "Coil"][part], hp[part]], HORIZONTAL_ALIGNMENT_CENTER, 110, 15)
+		if rc2_redesign:
+			var roles: Array[StringName] = [&"vent",&"rail",&"coil"]
+			FoundryFittings.draw_mount(self,center,radius.x,roles[part],hp[part]>0,exposed(part),threat_visual().get("High contrast",false))
+		else:
+			var texture: Texture2D = PART_ART[part]
+			if part == Part.CORE and exposed(part):
+				texture = preload("res://art/dead_colony/open.svg")
+			draw_texture_rect(texture, Rect2(center - radius, radius * 2), false,
+					Color.WHITE if hp[part] > 0 else Color.DIM_GRAY)
+			draw_string(ThemeDB.fallback_font, center + Vector2(-55, -22),
+					"%s %d" % [["Core", "Controller", "Coil"][part], hp[part]], HORIZONTAL_ALIGNMENT_CENTER, 110, 15)
 	var cue: String = ["Rail warning", "Rail pulse", "Bolt volley", "Core open"][phase]
 	if (phase in [Phase.WARNING, Phase.PULSE] and hp[Part.CONTROLLER] == 0) or (phase == Phase.BOLTS and hp[Part.COIL] == 0):
 		cue = "Lane clear"
