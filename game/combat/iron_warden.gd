@@ -1,6 +1,7 @@
 extends "res://combat/terminal_encounter.gd"
 
-const OrbitalFittings := preload("res://rc/orbital_fittings.gd")
+const Ceramic := preload("res://rc/ceramic_hardpoints.gd")
+const CERAMIC_HULL := preload("res://rc/art/flagships/iron_warden.webp")
 const Cannon = preload("res://shared/pulse_cannon.gd")
 enum Part { CORE, PLASMA, MISSILE, SHIELD }
 enum Beat { PLASMA_WARNING, SWEEP, REST_ONE, MISSILE_WARNING, VOLLEY, REST_TWO, PROTECT, OPEN }
@@ -141,19 +142,22 @@ func in_hazard(x: float) -> bool:
 
 
 func _draw() -> void:
+	var visual := threat_visual() if rc2_redesign else {}
+	var high: bool = visual.get("High contrast", false)
+	var light_warning := rc2_redesign and not high
 	var message := "Reposition"
 	if hp[Part.CORE] == 0:
 		message = "Core destroyed"
 	elif beat in [Beat.PLASMA_WARNING, Beat.SWEEP] and hp[Part.PLASMA] > 0:
 		message = "Plasma sweep →   Right flank clear"
 		if beat == Beat.PLASMA_WARNING:
-			_draw_band(72 - LANE_HALF_WIDTH, 525 + LANE_HALF_WIDTH, WARN)
+			_draw_band(72 - LANE_HALF_WIDTH, 525 + LANE_HALF_WIDTH, WARN, light_warning)
 		else:
 			_draw_band(sweep_x() - LANE_HALF_WIDTH, sweep_x() + LANE_HALF_WIDTH, LIVE)
 	elif beat in [Beat.MISSILE_WARNING, Beat.VOLLEY] and hp[Part.MISSILE] > 0:
 		message = "Missile lane marked" if beat == Beat.MISSILE_WARNING else "Missile volley"
 		var color := LIVE if beat == Beat.VOLLEY and volley_firing() else WARN
-		_draw_band(missile_lane - LANE_HALF_WIDTH, missile_lane + LANE_HALF_WIDTH, color)
+		_draw_band(missile_lane - LANE_HALF_WIDTH, missile_lane + LANE_HALF_WIDTH, color, light_warning)
 	elif protected_pods():
 		message = "Outer pods shielded"
 	elif beat == Beat.OPEN:
@@ -175,8 +179,13 @@ func _draw() -> void:
 		if hp[part] == 0:
 			color = Color("#586070")
 		if rc2_redesign:
-			var roles: Array[StringName] = [&"core", &"sweep", &"rack", &"shield"]
-			OrbitalFittings.draw_mount(self,center,radius,roles[part],hp[part]>0,exposed(part),EXPOSED)
+			var active: bool = hp[part]>0
+			var open := exposed(part)
+			match part:
+				Part.CORE: Ceramic.reactor(self,center,radius,active,open,high)
+				Part.PLASMA: Ceramic.cannon(self,center,radius,active,open,beat in [Beat.PLASMA_WARNING,Beat.SWEEP],high)
+				Part.MISSILE: Ceramic.rack(self,center,radius,active,open,beat in [Beat.MISSILE_WARNING,Beat.VOLLEY],high)
+				Part.SHIELD: Ceramic.coil(self,center,radius,active,protected_pods(),high)
 		else:
 			match part:
 				Part.PLASMA:
@@ -199,11 +208,15 @@ func _draw() -> void:
 
 
 func _draw_rc2_flagship()->void:
-	draw_texture_rect(preload("res://rc/art/flagships/iron_warden.webp"),Rect2(Vector2(230.0+rc2_offset,192.0),Vector2(260.0,213.0)),false)
-	draw_arc(target_center(Part.CORE),target_radius(Part.CORE)+8,0,TAU,32,WARN if exposed(Part.CORE) else Color("60798c"),3,true)
+	draw_texture_rect(CERAMIC_HULL,Rect2(Vector2(230.0+rc2_offset,192.0),Vector2(260.0,213.0)),false)
 
 
-func _draw_band(left: float, right: float, color: Color) -> void:
-	draw_rect(Rect2(left, 400, right - left, 540), Color(color, 0.2))
+func _draw_band(left: float, right: float, color: Color, light_warning := false) -> void:
+	var light := light_warning and color == WARN
+	draw_rect(Rect2(left, 400, right - left, 540), Color(color, .075 if light else .20))
+	if light:
+		for x in [left+12.0,right-12.0]:
+			for y in [420.0,460.0]:
+				draw_polyline(PackedVector2Array([Vector2(x-5,y-4),Vector2(x,y+3),Vector2(x+5,y-4)]),color,1.5,true)
 	draw_line(Vector2(left, 400), Vector2(left, 940), color, 2)
 	draw_line(Vector2(right, 400), Vector2(right, 940), color, 2)
