@@ -68,14 +68,49 @@ static func birth(canvas: Node2D, at: Vector2, age: float, ink: Color, reduced: 
 		canvas.draw_line(at+Vector2(side*radius,-4),at+Vector2(side*radius,4),dim,1.5,true)
 		canvas.draw_line(at+Vector2(side*radius,4),at+Vector2(side*(radius-4),8),dim,1.5,true)
 
-static func capsule(canvas:Node2D,at:Vector2,ink:Color,phase:float,reduced:bool)->void:
+const Modules := preload("res://profile/module_catalog.gd")
+const GEAR_ART_PATH := "res://rc/art/pickups/gear_payload_symbols.svg"
+const GEAR_CELL_PIXELS := 48
+const GEAR_SLOTS := ["primary","secondary","utility"]
+const GEAR_COLORS := [Color("#a3e9b5"),Color("#f6d489"),Color("#9fdcfd")]
+const UNCLASSIFIED_GEAR := Color("#eadac0")
+static var _gear_art: Texture2D
+
+static func gear_atlas() -> Texture2D:
+	if _gear_art == null: _gear_art=load(GEAR_ART_PATH) as Texture2D
+	return _gear_art
+
+static func gear_slot(id: StringName) -> int:
+	for slot in GEAR_SLOTS.size():
+		if Modules.SLOT_MODULES[GEAR_SLOTS[slot]].has(String(id)): return slot
+	return -1
+
+static func gear_ink(id: StringName, high: bool) -> Color:
+	if high: return Color.WHITE
+	var slot := gear_slot(id)
+	return GEAR_COLORS[slot] if slot>=0 else UNCLASSIFIED_GEAR
+
+static func gear_symbol_source(id: StringName) -> Rect2i:
+	var slot := gear_slot(id)
+	if slot<0: return Rect2i()
+	var item: int=Modules.SLOT_MODULES[GEAR_SLOTS[slot]].find(String(id))
+	return Rect2i(item*GEAR_CELL_PIXELS,slot*GEAR_CELL_PIXELS,GEAR_CELL_PIXELS,GEAR_CELL_PIXELS)
+
+static func capsule(canvas:Node2D,at:Vector2,ink:Color,phase:float,reduced:bool,id: StringName = &"")->void:
 	var high:=ink==Color.WHITE
 	_case(canvas,at,PackedVector2Array([Vector2(-7,-13),Vector2(7,-13),Vector2(12,-9),Vector2(14,-3),Vector2(14,3),Vector2(12,9),Vector2(7,13),Vector2(-7,13),Vector2(-12,9),Vector2(-14,3),Vector2(-14,-3),Vector2(-12,-9)]),high)
 	for side in [-1.0,1.0]:
 		var y:float=side*8.0
 		_plate(canvas,at,PackedVector2Array([Vector2(-7,y+side*2),Vector2(7,y+side*2),Vector2(10,y-side*2),Vector2(8,y-side*4),Vector2(-8,y-side*4),Vector2(-10,y-side*2)]))
 		canvas.draw_line(at+Vector2(-6,y),at+Vector2(6,y),HIGHLIGHT,1.3,true)
-	canvas.draw_rect(Rect2(at-Vector2(5,3),Vector2(10,6)),ink,false,1.5)
+	var region := gear_symbol_source(id)
+	var sheet := gear_atlas() if region.has_area() else null
+	if sheet == null:
+		canvas.draw_rect(Rect2(at-Vector2(5,3),Vector2(10,6)),ink,false,1.5)
+	else:
+		# The white source glyph is tinted in combat; High Contrast keeps
+		# the same distinctive silhouette and the name in white.
+		canvas.draw_texture_rect_region(sheet,Rect2(at-Vector2(8,8),Vector2(16,16)),Rect2(region),ink)
 	var radius:=18.0 if reduced else 18.0+2.0*sin(phase*3)
 	var dim:=ink if high or reduced else Color(ink,.62)
 	canvas.draw_arc(at,radius,.25,2.9,18,dim,1.5,true)

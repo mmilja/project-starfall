@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="384" height="144" viewBox="0 0 128 48">
+ <g fill="none" stroke="#fff" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round">
+  <path id="gear-0-0" aria-label="Pulse Cannon" transform="translate(8 8)" d="M0 5V-5"/>
+  <path id="gear-0-1" aria-label="Plasma Spreader" transform="translate(24 8)" d="M0 4 0-5M-2 2-6-4m8 6 4-6"/>
+  <path id="gear-0-2" aria-label="Warden Plasma" transform="translate(40 8)" d="M-2-5h4l1.5 2V3L2 5h-4l-1.5-2v-6Z M-1.8-1.8h3.6"/>
+  <path id="gear-0-3" aria-label="Flare Cannon" transform="translate(56 8)" d="M0 5V0L-5-5M0 0l5-5"/>
+  <path id="gear-0-4" aria-label="Threadbeam" transform="translate(72 8)" d="M-5 5 5-5m-8 9 2 2m4-12 2 2"/>
+  <path id="gear-0-5" aria-label="Crossline" transform="translate(88 8)" d="M-5 4 5-4m-10 0L5 4m-5-4v1"/>
+  <path id="gear-1-0" aria-label="Missile Burst" transform="translate(8 24)" d="M-5 4v-5l1-2 1 2v5m2 0v-8l1-2 1 2v8m2 0v-5l1-2 1 2v5"/>
+  <path id="gear-1-1" aria-label="Sweep Disc" transform="translate(24 24)" d="M-5 1a5 5 0 1 1 2 3m-2-3 4 1m-4-1 1 4"/>
+  <path id="gear-1-2" aria-label="Warden Rack" transform="translate(40 24)" d="M-5-1v-4h3m4 0h3v4m0 2v4H2m-4 0h-3V1m5-4v6"/>
+  <path id="gear-1-3" aria-label="Relay Pod" transform="translate(56 24)" d="M-4 4v-5l4-3 4 3v5ZM-4-4l-1-2m9 2 1-2"/>
+  <path id="gear-1-4" aria-label="Rail Capacitor" transform="translate(72 24)" d="M-5 5V-5M5 5V-5M0 5v-9m-2 1 2-2 2 2"/>
+  <path id="gear-1-5" aria-label="Interceptor" transform="translate(88 24)" d="M-6 2 0-4l6 6M-3 5 0 2l3 3"/>
+  <path id="gear-1-6" aria-label="Signal Dart" transform="translate(104 24)" d="M-5 4 4-5m-3 1 4-2-2 4M-5-3v-2h2m6 10h2V3"/>
+  <path id="gear-1-7" aria-label="Anchor Shot" transform="translate(120 24)" d="M-5-4v8h10v-8M-5 0H5"/>
+  <path id="gear-2-0" aria-label="Standard Rig" transform="translate(8 40)" d="M-5-4H5L4 1 0 5-4 1Z"/>
+  <path id="gear-2-1" aria-label="Vector Lens" transform="translate(24 40)" d="M-5 4 5-4m-4 0h4v4m-7 0-2 2M0 4h3"/>
+  <path id="gear-2-2" aria-label="Engine Accelerator" transform="translate(40 40)" d="M-6-3-3 0-6 3M-1-3 2 0-1 3M4-1l2 1-2 1"/>
+  <path id="gear-2-3" aria-label="Reflection Lens" transform="translate(56 40)" d="M0-6V6M-5 4l5-4-5-4m1 0h-1v4"/>
+  <path id="gear-2-4" aria-label="Warden Shield" transform="translate(72 40)" d="M-5-4H5L4 1 0 5-4 1Zm5 1v6m-2-3h4"/>
+  <path id="gear-2-5" aria-label="Induction Coil" transform="translate(88 40)" d="M-5 4v-6q1-3 3 0t3 0 3 0v6m-9 0h-1m11 0h1"/>
+  <path id="gear-2-6" aria-label="Flux Regulator" transform="translate(104 40)" d="M-4-4H4m-7 2 3 3 3-3m-6 5 3 3 3-3"/>
+  <path id="gear-2-7" aria-label="Quick-Charge Cell" transform="translate(120 40)" d="M-4-4H4v9h-8Zm2-1h4m-1 3-2 3h2l-1 3"/>
+ </g>
+</svg>

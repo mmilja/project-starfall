@@ -15,3 +15,18 @@ adds a white edge on that drop's own outline, not a generic ring. Birth cues,
 Reduced Flash, historical letter-marked drops and the separate named gear
 salvage capsule are unchanged. Catch radius, values, seeds, chance, origins
 and collection timing are not owned by these assets.
+
+## Permanent gear salvage
+
+Named gear keeps its shared heavier armored capsule. The window shows one
+symbol per catalog piece. Green means primary weapon, yellow means
+secondary, and blue means utility. For example, Spreader gets an outward
+fan, Sweep Disc a return arc, and Induction Coil a winding. High Contrast
+uses white icons and trim without removing the name or silhouette.
+Unclassified historical IDs retain a neutral case and generic window.
+
+The atlas covers 22 existing modules, including three starter pieces as
+reference icons. Nineteen recovery IDs are represented, but having a symbol
+does not make a piece drop or replace its existing recovery method. This
+pass paints physical capsules only; it does not change carriers, boss
+offers, unlock banking, duplicates, or training.
