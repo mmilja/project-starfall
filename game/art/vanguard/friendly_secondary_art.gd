@@ -47,7 +47,9 @@ static func missile(canvas: CanvasItem, at: Vector2, heading: Vector2, rack: boo
 	var tail := at-direction*length
 	var craft := PackedVector2Array([at,center-axis*width,tail-axis*width*.7,
 		tail+axis*width*.7,center+axis*width,at])
+	canvas.draw_colored_polygon(craft.slice(0,5),Color("#20364a"))
 	canvas.draw_polyline(craft,ink,1.1,true)
+	canvas.draw_line(tail,center,edge,1.05,true)
 	if not reduced:
 		canvas.draw_line(tail,tail-direction*5.0,Color(edge,.45),1.2,true)
 		if rack and not delay:
