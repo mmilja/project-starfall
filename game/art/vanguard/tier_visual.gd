@@ -87,37 +87,79 @@ func configure(module: String, tier: int) -> void:
 	if model==next:return
 	model=next;queue_redraw()
 
+## Physical upgrade overlays are mounted to the existing Vanguard primary.
+## They use solid panel geometry first, then a small static status light.
+const MOUNT_MILESTONES := [4, 7, 11, 15, 20, 25, 30]
+const MOUNT_FORMS := {
+	"pulse_cannon": [Vector2(7,-11),Vector2(7,-23),Vector2(9,-26),Vector2(12,-26),Vector2(12,-14),Vector2(10,-10)],
+	"plasma_spreader": [Vector2(7,-11),Vector2(7,-21),Vector2(13,-26),Vector2(15,-24),Vector2(14,-17),Vector2(10,-10)],
+	"warden_plasma_cannon": [Vector2(7,-11),Vector2(7,-22),Vector2(9,-26),Vector2(13,-26),Vector2(14,-23),Vector2(14,-13),Vector2(11,-10)],
+	"flare_cannon": [Vector2(7,-10),Vector2(7,-19),Vector2(10,-24),Vector2(15,-25),Vector2(15,-21),Vector2(11,-17),Vector2(10,-10)],
+	"threadbeam": [Vector2(7,-10),Vector2(7,-16),Vector2(8,-22),Vector2(11,-25),Vector2(14,-24),Vector2(14,-21),Vector2(12,-15),Vector2(10,-10)],
+	"crossline_cannon": [Vector2(7,-10),Vector2(7,-20),Vector2(10,-22),Vector2(12,-25),Vector2(15,-25),Vector2(14,-19),Vector2(10,-15),Vector2(11,-11)],
+}
+
+static func mount_step(tier: int) -> int:
+	var step := 0
+	for boundary in MOUNT_MILESTONES:
+		if tier < boundary: break
+		step+=1
+	return step
+
+
+static func mount_outline(module: String, tier: int) -> PackedVector2Array:
+	var step := mount_step(tier)
+	var shape := PackedVector2Array()
+	if step==0 or not MOUNT_FORMS.has(module): return shape
+	# Keep the inside mount touching the primary. Advance alternating
+	# outer edges and nose length; never move the real firing pivot.
+	for point: Vector2 in MOUNT_FORMS[module]:
+		var shoulder := clampf((point.x-7.0)/8.0,0.0,1.0)
+		var nose := clampf((-point.y-12.0)/14.0,0.0,1.0)
+		shape.append(point+Vector2(shoulder*floorf(float(step)/2.0)*.8,-nose*ceilf(float(step)/2.0)*1.25))
+	return shape
+
+
+func _draw_mount(module: String, tier: int, ink: Color) -> void:
+	var shape := mount_outline(module,tier)
+	if shape.is_empty(): return
+	var step := mount_step(tier)
+	var trim := Color("#d0c8b7") if step>=4 else Color("#abb9b8")
+	var metal := Color("#3d5672") if step>=5 else Color("#2a4057")
+	var dark := Color("#10202d")
+	for side: float in [-1.0,1.0]:
+		var plate := PackedVector2Array()
+		for point in shape: plate.append(Vector2(point.x*side,point.y))
+		draw_colored_polygon(plate,metal)
+		plate.append(plate[0])
+		draw_polyline(plate,dark,1.2,true)
+		var bevel := PackedVector2Array()
+		# The beveled end follows each primary's form: rails, fins,
+		# casing, split yoke, lens bracket, or stepped offset guide.
+		for i in range(1,mini(5,shape.size())):
+			bevel.append(Vector2(shape[i].x*side,shape[i].y)+Vector2(-side*.65,.75))
+		draw_polyline(bevel,trim,1.35,true)
+		var join := Vector2(8.6*side,-14.0)
+		draw_line(join+Vector2(-side*.6,2.1),join+Vector2(side*2.7,-1.7),dark,2.2,true)
+		if step>=2:
+			draw_line(join+Vector2(side*.2,.2),join+Vector2(side*2.3,-1.4),trim,1.45,true)
+		if step>=3:
+			draw_line(join+Vector2(side*.65,-2.8),join+Vector2(side*3.1,-3.9),Color("#8b674d"),1.4,true)
+		if step>=5:
+			draw_line(join+Vector2(side*1.1,-6.0),join+Vector2(side*3.1,-7.2),trim,1.4,true)
+		if step>=6:
+			draw_circle(join+Vector2(side*3.5,-4.8),.9,dark)
+		# No pulse or additional emission: this is a mounted status pin.
+		draw_circle(join+Vector2(side*1.4,-3.6),.85 if step<7 else 1.15,ink)
+
+
 func _draw()->void:
 	if model.is_empty():return
-	var stage:int=mini(model.stage,6)
 	var tier:int=model.tier
 	var module:String=model.module
 	var ink:=Color("ffe2a0") if tier>20 else (Color("d4b8ff") if tier>10 else Color("94e6ed"))
-	var armor:=Color("30485e")
 	if reduced:ink=Color(ink,.8)
-	# Distinct milestone hardware around the existing fitted weapon. No
-	# moving muzzle, transform, player-contact or projectile offsets.
-	if tier>=4:
-		for side in [-1,1]:
-			var x:float=side*(11.0+minf(stage-2,3))
-			var tip:=Vector2(x,-20.0-stage)
-			match module:
-				"pulse_cannon":
-					draw_rect(Rect2(tip-Vector2(2,0),Vector2(4,12+stage)),armor)
-					draw_line(tip,tip+Vector2(0,7),ink,2,true)
-				"plasma_spreader":
-					var out:=Vector2(side*(4+stage),-4)
-					draw_colored_polygon(PackedVector2Array([tip,tip+out,tip+Vector2(side*2,12),tip+Vector2(-side*3,11)]),armor)
-					draw_line(tip+out,tip,ink,2,true)
-				"warden_plasma_cannon":
-					draw_rect(Rect2(tip-Vector2(3,0),Vector2(6,15)),armor)
-					draw_line(tip+Vector2(-3,1),tip+Vector2(3,1),ink,2,true)
-				"flare_cannon":
-					draw_polyline(PackedVector2Array([tip+Vector2(0,12),tip,tip+Vector2(side*(3+stage),-5)]),ink,2,true)
-				"threadbeam":
-					draw_arc(Vector2(0,-18),10+stage*.7,(-1.0 if side==1 else 2.1),(.9 if side==1 else 4.0),16,ink,2,true)
-				"crossline_cannon":
-					draw_polyline(PackedVector2Array([tip+Vector2(0,10),tip,tip+Vector2(side*5,-3)]),ink,2,true)
+	_draw_mount(module,tier,ink)
 	# Exact rank is visible even between milestone shapes. Five segments
 	# across each of three static banks; only accepted rank is displayed.
 	for i in tier:
@@ -131,5 +173,3 @@ func _draw()->void:
 			x=-22.0+float(bank%3)*16.0+float(cell)*2.8
 			y=4.0+float(bank/3)*7.0
 		draw_rect(Rect2(Vector2(x,y),Vector2(2.2,3.8)),ink)
-	if tier>=11:
-		draw_arc(Vector2(0,-16),13.5,PI,TAU,20,ink,1.5,true)
