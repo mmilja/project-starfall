@@ -10,6 +10,7 @@ const Records := preload("res://profile/expert_campaign_records.gd")
 const Stage := preload("res://profile/expert_stage_session.gd")
 const Scope := preload("res://rc/private_scope.gd")
 const CampaignFitView := preload("res://rc/campaign_fit_view.gd")
+const ConsoleSkin := preload("res://rc/console_theme.gd")
 
 var _store:Node
 var _stage:Stage
@@ -241,6 +242,7 @@ func _build_briefing(scene:Node,route:String,draft:Dictionary,admit:Callable,ope
 	var source:OptionButton
 	var carried:Dictionary={}
 	if current:
+		ConsoleSkin.ceramic_surface(frame, "panel", ConsoleSkin.CERAMIC_PANEL, ConsoleSkin.CERAMIC_EDGE)
 		view=CampaignFitView.preview_row(box,scale,int(descriptor.get("entry",Records.ENTRIES[Normal.CHAIN.find(route)])))
 		rows=view.equipment
 		if draft!=Fit.current_draft(_store):carried=draft.duplicate(true)
@@ -288,6 +290,7 @@ func _build_briefing(scene:Node,route:String,draft:Dictionary,admit:Callable,ope
 	var controls:=box.get_children()
 	if rows!=box:controls.append_array(rows.get_children())
 	for child in controls:
+		if current and child is Button: ConsoleSkin.ceramic_briefing_button(child, child==launch)
 		if child is Label or child is Button:
 			child.add_theme_font_size_override("font_size",int(18*scale/100.0))
 		if child is OptionButton:

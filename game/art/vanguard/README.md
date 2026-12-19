@@ -8,3 +8,22 @@ D07 derives each Rail Capacitor fitting and launch cue from the corresponding st
 Glacier Stencil uses the matching hull, original fittings and cues from the Texture Variations archive. Additional module silhouettes use the Glacier Stencil palette from the style catalog.
 
 J04 copies the navigation lights and trails verbatim from the PNG paths in each shipped style’s customization catalog entry, in Project_Starfall_Customization_Pack.zip (SHA-256 9f5968e0ba28218a494ef17f17658563ee0d1f83437299bd9b84d8c433402647). Both use the catalog pivot and quarter scale. Trail displacement follows the resolved exhaust shroud. Absent appearance keys represent Stock in active choices and preset snapshots.
+
+## Ceramic Patrol fitted hardware
+
+The Core Hangar and live Vanguard share the same 34-cell hardware atlas:
+18 primary bodies (six models × three existing physical-size stages),
+eight secondary modules and eight utility modules. It follows the original
+Ceramic Patrol studies: ivory plate edges over recessed blue steel and
+dark socket shadows, copper windings where appropriate, and a small lit
+port instead of a flat badge. It is new vector art drawn for the game,
+not an import of a third-party kit.
+
+Core fitting changes the visible part body and the metal treatment of its
+underlying mount bed only. Hull palettes, style and ownership admission,
+fitting positions, frame size/scales and pivots, cue artwork and timing,
+tiers, source transforms, and combat rules are unchanged. The shared
+hardware finish is fixed while the existing hull/livery choices remain
+distinct. The legacy fitting entry keeps its original style-specific
+textures. Primary ranks beyond the three original body sizes still use
+the existing rank overlay rather than promising a different payload.

@@ -1,5 +1,13 @@
 extends RefCounted
 const BACKDROP := preload("res://rc/art/flight_console.svg")
+const CERAMIC_BACKDROP_PATH := "res://rc/art/ceramic_console.svg"
+const CERAMIC_INACTIVE := Color("162538")
+const CERAMIC_PANEL := Color("101c2a")
+const CERAMIC_EDGE := Color("687989")
+const CERAMIC_COBALT := Color("27486a")
+const CERAMIC_PRESS := Color("315579")
+const CERAMIC_SEAM := Color("c2baaa")
+const CERAMIC_FOCUS := Color("f6e8cb")
 const TEXT := Color("e4edf4")
 const MUTED := Color("b4c6d0")
 const CYAN := Color("9be7e2")
@@ -74,7 +82,30 @@ static func box(fill: Color, edge: Color, border := 1) -> StyleBoxFlat:
 	s.content_margin_bottom = 9
 	return s
 
-static func apply(options: Control, scale: int) -> void:
+static func _ceramic_box(fill: Color, edge: Color, border := 1) -> StyleBoxFlat:
+	var style := box(fill, edge, border)
+	style.set_corner_radius_all(3)
+	return style
+
+## Use on already-sized/current briefing controls: duplicate stock surfaces,
+## preserving their content metrics rather than importing another page layout.
+static func ceramic_surface(control: Control, element: String, fill: Color, edge: Color, owner := "") -> void:
+	var original := control.get_theme_stylebox(element, owner) as StyleBoxFlat
+	if original == null: return
+	var face := original.duplicate() as StyleBoxFlat
+	face.bg_color = fill
+	face.border_color = edge
+	face.set_corner_radius_all(3)
+	control.add_theme_stylebox_override(element, face)
+
+static func ceramic_briefing_button(button: Button, primary := false) -> void:
+	ceramic_surface(button, "normal", CERAMIC_COBALT if primary else CERAMIC_INACTIVE, CERAMIC_SEAM if primary else CERAMIC_EDGE)
+	ceramic_surface(button, "hover", CERAMIC_COBALT, CYAN)
+	ceramic_surface(button, "pressed", CERAMIC_PRESS, AMBER)
+	ceramic_surface(button, "disabled", Color("101a26"), CERAMIC_EDGE)
+	ceramic_surface(button, "focus", Color.TRANSPARENT, CERAMIC_FOCUS)
+
+static func apply(options: Control, scale: int, ceramic := false) -> void:
 	var theme := Theme.new()
 	theme.default_font_size = roundi(18 * scale / 100.0)
 	theme.set_color("font_color", "Label", TEXT)
@@ -89,10 +120,17 @@ static func apply(options: Control, scale: int) -> void:
 	var focus := box(Color(0,0,0,0), CYAN, 2)
 	theme.set_stylebox("focus", "Button", focus)
 	theme.set_stylebox("panel", "PanelContainer", box(Color("0d1e2c"), Color("314b5d")))
+	if ceramic:
+		theme.set_stylebox("normal", "Button", _ceramic_box(CERAMIC_INACTIVE, CERAMIC_EDGE))
+		theme.set_stylebox("hover", "Button", _ceramic_box(CERAMIC_COBALT, CYAN, 2))
+		theme.set_stylebox("pressed", "Button", _ceramic_box(CERAMIC_PRESS, AMBER, 2))
+		theme.set_stylebox("disabled", "Button", _ceramic_box(Color("101a26"), CERAMIC_EDGE))
+		theme.set_stylebox("focus", "Button", _ceramic_box(Color.TRANSPARENT, CERAMIC_FOCUS, 2))
+		theme.set_stylebox("panel", "PanelContainer", _ceramic_box(CERAMIC_PANEL, CERAMIC_EDGE))
 	options.theme = theme
 
 # Shared roles for Core console actions. The label is independent of route IDs.
-static func action(button: Button, scale: int, role := "secondary", icon_kind := "") -> void:
+static func action(button: Button, scale: int, role := "secondary", icon_kind := "", ceramic := false) -> void:
 	decorate(button,scale,action_glyph(button.name,role) if icon_kind.is_empty() else icon_kind)
 	button.custom_minimum_size.y = roundi(44 * scale / 100.0)
 	button.alignment = HORIZONTAL_ALIGNMENT_LEFT
@@ -101,16 +139,16 @@ static func action(button: Button, scale: int, role := "secondary", icon_kind :=
 		button.tooltip_text = button.text
 	match role:
 		"primary":
-			button.add_theme_stylebox_override("normal", box(Color("1c5260"), CYAN, 2))
+			button.add_theme_stylebox_override("normal", _ceramic_box(CERAMIC_COBALT, CERAMIC_SEAM, 2) if ceramic else box(Color("1c5260"), CYAN, 2))
 		"back":
-			button.add_theme_stylebox_override("normal", box(Color("0d1e2c"), Color("314b5d")))
+			button.add_theme_stylebox_override("normal", _ceramic_box(CERAMIC_PANEL, CERAMIC_EDGE) if ceramic else box(Color("0d1e2c"), Color("314b5d")))
 		_:
 			button.remove_theme_stylebox_override("normal")
 
-static func backdrop(parent: Control) -> void:
+static func backdrop(parent: Control, ceramic := false) -> void:
 	var image := TextureRect.new()
 	image.name = "PrivateConsoleBackdrop"
-	image.texture = BACKDROP
+	image.texture = load(CERAMIC_BACKDROP_PATH) as Texture2D if ceramic else BACKDROP
 	image.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	image.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	image.mouse_filter = Control.MOUSE_FILTER_IGNORE

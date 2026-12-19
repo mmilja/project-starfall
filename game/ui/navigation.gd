@@ -143,7 +143,7 @@ func _private_text(text: String, size: int, color: Color) -> Label:
 func _private_action(label: String, detail: String, callback: Callable, name_override := "", role := "secondary") -> Button:
 	var button := _button(label, callback)
 	if not name_override.is_empty(): button.name = name_override
-	RCConsole.action(button, _scale_percent, role)
+	RCConsole.action(button, _scale_percent, role, "", _is_private_title() or _is_private_fit())
 	if not detail.is_empty(): _private_text(detail, 16, RCConsole.MUTED)
 	return button
 
@@ -245,7 +245,7 @@ func _ready() -> void:
 	add_child(panel)
 	panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	panel.color = Color("131d29")
-	if _is_private_title() or _is_private_fit(): RCConsole.backdrop(panel)
+	if _is_private_title() or _is_private_fit(): RCConsole.backdrop(panel, true)
 	_menu_center = CenterContainer.new()
 	panel.add_child(_menu_center)
 	_menu_center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -350,7 +350,7 @@ func _clear() -> void:
 	options.custom_minimum_size.x = 0 if scroll else 420
 	UIScale.apply(options, _scale_percent)
 	if private:
-		RCConsole.apply(options, _scale_percent)
+		RCConsole.apply(options, _scale_percent, _is_private_title() or _is_private_fit())
 		options.add_theme_constant_override("separation", 12)
 	capture = ""
 	display_countdown = null
@@ -953,7 +953,7 @@ func _private_settings(page: String, focus_name: String) -> void:
 	var reset := _button("Restore defaults",_restore)
 	reset.name = ("Restore " + settings_page + " defaults").to_pascal_case()
 	reset.disabled = settings_page == "Display" and not display.available()
-	RCConsole.action(_button("Back",_menu.bind(true)), _scale_percent, "back")
+	RCConsole.action(_button("Back",_menu.bind(true)), _scale_percent, "back", "", _is_private_title() or _is_private_fit())
 	options.add_child(message)
 	var focus := body.find_child(focus_name,true,false) as Control if not focus_name.is_empty() else null
 	if focus == null: focus = tabs.get_node("OptionsPage" + settings_page) as Control
