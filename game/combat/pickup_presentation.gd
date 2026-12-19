@@ -5,7 +5,6 @@ const State:=preload("res://combat/run_state.gd")
 const RECESS:=Color("152330")
 const EDGE:=Color("6f8998")
 const PLATE:=Color("c9c6b6")
-const BEVEL:=Color("858b86")
 const HIGHLIGHT:=Color("e5dcc6")
 
 static func _points(at:Vector2,local:PackedVector2Array)->PackedVector2Array:
@@ -23,36 +22,43 @@ static func _case(canvas:Node2D,at:Vector2,profile:PackedVector2Array,high:bool)
 static func _plate(canvas:Node2D,at:Vector2,profile:PackedVector2Array)->void:
 	canvas.draw_colored_polygon(_points(at,profile),PLATE)
 
-static func icon(canvas:Node2D,at:Vector2,kind:int,color:Color,high:=false)->void:
-	var ink:=Color.WHITE if high else color
+const DROP_ART_PATH := "res://rc/art/pickups/ceramic_drops.svg"
+const CELL_PIXELS := 96
+const DRAW_FRAME := 32.0
+const OUTLINES := [
+	[Vector2(0,-13),Vector2(5,-9),Vector2(5,-6),Vector2(7,-4),Vector2(7,8),Vector2(4,12),Vector2(-4,12),Vector2(-7,8),Vector2(-7,-4),Vector2(-5,-6),Vector2(-5,-9)],
+	[Vector2(-10,-10),Vector2(10,-10),Vector2(13,-6),Vector2(11,3),Vector2(0,12),Vector2(-11,3),Vector2(-13,-6)],
+	[Vector2(-13,-5),Vector2(-9,-8),Vector2(-4,-8),Vector2(0,-6),Vector2(4,-8),Vector2(9,-8),Vector2(13,-5),Vector2(13,5),Vector2(9,8),Vector2(4,8),Vector2(0,6),Vector2(-4,8),Vector2(-9,8),Vector2(-13,5)],
+	[Vector2(-4,-10),Vector2(4,-10),Vector2(10,-4),Vector2(10,4),Vector2(4,10),Vector2(-4,10),Vector2(-10,4),Vector2(-10,-4)],
+]
+static var _drop_art: Texture2D
+
+static func drop_atlas() -> Texture2D:
+	if _drop_art == null: _drop_art = load(DROP_ART_PATH) as Texture2D
+	return _drop_art
+
+static func sprite_source(kind: int) -> Rect2i:
 	match kind:
-		State.Pickup.WEAPON:
-			# Narrow ceramic cartridge, split fins, paired charge rails.
-			_case(canvas,at,PackedVector2Array([Vector2(0,-12),Vector2(8,-7),Vector2(10,8),Vector2(5,12),Vector2(-5,12),Vector2(-10,8),Vector2(-8,-7)]),high)
-			for side in [-1.0,1.0]:
-				_plate(canvas,at,PackedVector2Array([Vector2(2*side,-8),Vector2(6*side,-5),Vector2(7*side,7),Vector2(4*side,9),Vector2(2*side,6)]))
-				canvas.draw_line(at+Vector2(2*side,-4),at+Vector2(2*side,4),ink,1.6,true)
-		State.Pickup.SHIELD:
-			# The wide shield case reads as an armor plate before the light.
-			_case(canvas,at,PackedVector2Array([Vector2(-8,-10),Vector2(8,-10),Vector2(13,-6),Vector2(10,5),Vector2(0,12),Vector2(-10,5),Vector2(-13,-6)]),high)
-			_plate(canvas,at,PackedVector2Array([Vector2(-8,-7),Vector2(8,-7),Vector2(10,-5),Vector2(7,3),Vector2(0,8),Vector2(-7,3),Vector2(-10,-5)]))
-			canvas.draw_circle(at+Vector2(0,-1),4.3,RECESS)
-			canvas.draw_arc(at+Vector2(0,-1),4.3,0,TAU,20,ink,1.7,true)
-		State.Pickup.MISSILE:
-			# Wide magazine with a notched top and two visibly loaded tubes.
-			_case(canvas,at,PackedVector2Array([Vector2(-9,-12),Vector2(-3,-12),Vector2(-3,-9),Vector2(3,-9),Vector2(3,-12),Vector2(9,-12),Vector2(12,-7),Vector2(12,8),Vector2(8,12),Vector2(-8,12),Vector2(-12,8),Vector2(-12,-7)]),high)
-			for side in [-1.0,1.0]:
-				var p:=at+Vector2(side*5.0,0)
-				canvas.draw_rect(Rect2(p+Vector2(-3,-8),Vector2(6,16)),BEVEL)
-				canvas.draw_line(p+Vector2(0,-4),p+Vector2(0,4),PLATE,3.8,true)
-				canvas.draw_line(p+Vector2(-1.3,-4),p+Vector2(1.3,-4),ink,2.4,true)
-		_:
-			# Short square salvage ingot, with a bright four-way latch.
-			_case(canvas,at,PackedVector2Array([Vector2(-7,-10),Vector2(7,-10),Vector2(11,-6),Vector2(11,6),Vector2(7,10),Vector2(-7,10),Vector2(-11,6),Vector2(-11,-6)]),high)
-			_plate(canvas,at,PackedVector2Array([Vector2(-5,-7),Vector2(5,-7),Vector2(8,-4),Vector2(8,4),Vector2(5,7),Vector2(-5,7),Vector2(-8,4),Vector2(-8,-4)]))
-			canvas.draw_rect(Rect2(at-Vector2(5,5),Vector2(10,10)),RECESS)
-			canvas.draw_line(at-Vector2(3,0),at+Vector2(3,0),ink,1.8,true)
-			canvas.draw_line(at-Vector2(0,3),at+Vector2(0,3),ink,1.8,true)
+		State.Pickup.WEAPON: return Rect2i(0,0,CELL_PIXELS,CELL_PIXELS)
+		State.Pickup.SHIELD: return Rect2i(CELL_PIXELS,0,CELL_PIXELS,CELL_PIXELS)
+		State.Pickup.MISSILE: return Rect2i(CELL_PIXELS*2,0,CELL_PIXELS,CELL_PIXELS)
+		State.Pickup.SCORE: return Rect2i(CELL_PIXELS*3,0,CELL_PIXELS,CELL_PIXELS)
+	return Rect2i()
+
+static func icon(canvas:Node2D,at:Vector2,kind:int,_color:Color,high:=false)->void:
+	var region := sprite_source(kind)
+	if not region.has_area(): return
+	var sheet := drop_atlas()
+	var profile := PackedVector2Array(OUTLINES[kind])
+	if sheet == null:
+		_case(canvas,at,profile,high)
+		return
+	var frame := Rect2(at-Vector2.ONE*DRAW_FRAME*.5,Vector2.ONE*DRAW_FRAME)
+	canvas.draw_texture_rect_region(sheet,frame,Rect2(region))
+	if high:
+		var outline := _points(at,profile)
+		outline.append(outline[0])
+		canvas.draw_polyline(outline,Color.WHITE,1.8,true)
 
 static func birth(canvas: Node2D, at: Vector2, age: float, ink: Color, reduced: bool) -> void:
 	var progress := clampf(age/.7,0.0,1.0)

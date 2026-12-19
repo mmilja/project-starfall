@@ -6,8 +6,13 @@ const Rewards := preload("res://combat/pressure/rc2_physical_rewards.gd")
 const Pacing := preload("res://combat/pressure/hardening_pacing.gd")
 
 const Director := preload("res://combat/wave_director.gd")
+const Pickups := preload("res://combat/pickup_presentation.gd")
 
 func _initialize() -> void:
+	if not _art():
+		printerr("R47 four pickup art cells must load with distinct transparent silhouettes")
+		quit(1)
+		return
 	if not _runtime():
 		printerr("R47 real actor provenance mismatch")
 		quit(1)
@@ -49,6 +54,23 @@ func _initialize() -> void:
 	for failure in failures.slice(0, 20): printerr(failure)
 	print("R47 source authoring: ", checked, " variants; ", failures.size(), " failures")
 	quit(0 if failures.is_empty() and checked == seed_limit * Dynamic.NormalRecipes.size() * 4 else 1)
+
+func _art() -> bool:
+	var texture := Pickups.drop_atlas()
+	if texture == null or texture.get_size()!=Vector2(384,96): return false
+	var image := texture.get_image()
+	var distinct: Dictionary = {}
+	for kind in 4:
+		var region := Pickups.sprite_source(kind)
+		var art := image.get_region(region)
+		var bounds := art.get_used_rect()
+		if not bounds.has_area() or not Rect2i(3,3,90,90).encloses(bounds): return false
+		if distinct.has(bounds.size): return false
+		distinct[bounds.size]=true
+		if kind == 0 and bounds.size.y<=bounds.size.x: return false
+		if kind == 2 and bounds.size.x<=bounds.size.y*1.45: return false
+	print("R47 Ceramic drop artwork: four distinct, centered silhouettes")
+	return distinct.size()==4
 
 func _runtime() -> bool:
 	var original: CombatEncounter = load("res://combat/encounters/opening_waves.tres")
