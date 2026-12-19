@@ -8,8 +8,8 @@
  <g transform="translate(16 16)" stroke-linejoin="round">
   <path d="M0-13 5-9 5-6 7-4 7 8 4 12-4 12-7 8-7-4-5-6-5-9Z" fill="#192b3b" stroke="#88bab2" stroke-width="1.25"/>
   <path d="m-5-4 2-2v12l-2 2zm10 0-2-2v12l2 2zM-4 8h8l-1 2h-6Z" fill="url(#ceramic)"/>
-  <path d="M0-10 2.4-6v10L0 7l-2.4-3V-6Z" fill="#285651" stroke="#9de9ba" stroke-width="1"/>
-  <path d="M0-7V4" stroke="#c0f6d2" stroke-width="1.35"/>
+  <path d="M0-9 4.5-5v10L0 8l-4.5-3V-5Z" fill="#19433d" stroke="#589787" stroke-width=".8"/>
+  <path d="m-2.85-.5 2.85-3 2.85 3M-2.85 4.3 0 1.3l2.85 3" fill="none" stroke="#cbf9d9" stroke-width="1.95" stroke-linecap="round"/>
   <path d="M-5 0h2m6 0h2" stroke="#486c78" stroke-width="1"/>
  </g>
  <!-- Shield: broad kite plate with a separate nested ceramic rim. -->
@@ -17,22 +17,24 @@
   <path d="M-10-10H10L13-6l-2 9L0 12-11 3l-2-9Z" fill="url(#steel)" stroke="#97c6d9" stroke-width="1.25"/>
   <path d="M-9-8H9L11-5 9 2 0 9-9 2l-2-7Z" fill="url(#ceramic)"/>
   <path d="M-7-5H7L6 0 0 5-6 0Z" fill="#18374c" stroke="#548ba0" stroke-width="1"/>
-  <path d="M-5-3-4-.5 0 2.5 4-.5 5-3" fill="none" stroke="#a1edf3" stroke-width="1.45"/>
+  <path d="M-5.1-3.5H5.1L4.1.1 0 3.8-4.1.1Z" fill="#9de4ed"/>
+  <path d="M0-2.9H3.9L3.1-.1 0 2.8Z" fill="#4a91a6"/>
   <path d="M-9-6h2m14 0h2" stroke="#fff1d2" stroke-width="1"/>
  </g>
  <!-- Secondary charge: horizontal saddle with two separate cylinder heads. -->
  <g transform="translate(80 16)" stroke-linejoin="round">
   <path d="M-13-5-9-8h5l4 2 4-2h5l4 3v10L9 8H4L0 6l-4 2h-5l-4-3Z" fill="#26394e" stroke="#c4ad7e" stroke-width="1.25"/>
   <path d="M-11-3-8-6h3l3 2v8l-3 2h-3l-3-3ZM11-3 8-6H5L2-4v8l3 2h3l3-3Z" fill="url(#ceramic)"/>
-  <path d="M-7-3v6m14-6v6" stroke="#364f64" stroke-width="3.3"/>
-  <path d="M-7-3v2m14-2v2" stroke="#ffe0a2" stroke-width="2.1"/>
+  <path d="M-10-4h6v8h-6ZM4-4h6v8H4Z" fill="#20354b"/>
+  <path d="M-7-4.8-4.9-1.6v3.8h-4.2v-3.8ZM7-4.8 9.1-1.6v3.8H4.9v-3.8Z" fill="#fff0d3"/>
+  <path d="M-9.2 2.3h4.4v2h-4.4ZM4.8 2.3h4.4v2H4.8Z" fill="#ffb951"/>
   <path d="M-1-3v6m2-6v6" stroke="#161e2d" stroke-width="1"/>
  </g>
  <!-- Score: short round-value token, cut rim and bright faceted stamp. -->
  <g transform="translate(112 16)" stroke-linejoin="round">
   <path d="M-4-10h8l6 6v8l-6 6h-8l-6-6v-8Z" fill="#554562" stroke="#e1b5ea" stroke-width="1.25"/>
   <path d="M-3.5-8h7L8-3.5v7L3.5 8h-7L-8 3.5v-7Z" fill="url(#violet)" stroke="#e9dbc7" stroke-width=".77"/>
-  <path d="M0-5.3 5.3 0 0 5.3-5.3 0Z" fill="#342841" stroke="#fae6fc" stroke-width="1.05"/>
-  <path d="M0-2.4 2.4 0 0 2.4-2.4 0Z" fill="#efd5f3"/>
+  <circle r="5.8" fill="#342841" stroke="#bea2ca" stroke-width=".8"/>
+  <path d="M-3.6 0h7.2M0-3.6v7.2" stroke="#fae6fc" stroke-width="2.2" stroke-linecap="round"/>
  </g>
 </svg>

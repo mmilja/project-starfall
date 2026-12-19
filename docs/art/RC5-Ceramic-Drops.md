@@ -5,10 +5,10 @@ same Ceramic Patrol material family as the ships, not four recolored boxes.
 
 | Drop | Shape | Payload |
 | --- | --- | --- |
-| Weapon upgrade | Tall, pointed cartridge | Mint power core in a dark slot |
-| Shield | Wide armor plate tapered to a point | Recessed ice-blue chevron |
-| Secondary charge | Low, wide twin-pod saddle | Two amber-tipped cylinders |
-| Score | Compact faceted token | Violet inset and a stamped diamond |
+| Weapon upgrade | Tall, pointed cartridge | Two mint up-chevrons stamped into the power core |
+| Shield | Wide armor plate tapered to a point | Solid ice-blue shield crest in a dark recess |
+| Secondary charge | Low, wide twin-pod saddle | Two cream-tipped rounds with amber bases |
+| Score | Compact faceted token | Violet token with a minted plus sign |
 
 Each sprite draws in an unchanged centered visual envelope. High Contrast
 adds a white edge on that drop's own outline, not a generic ring. Birth cues,
