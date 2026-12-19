@@ -1,7 +1,12 @@
-# Ceramic Patrol: first Core enemy art batch
+# Ceramic Patrol: Core enemy art
 
-Four game-ready cutouts made for Project Starfall from the approved original-style study: Scout, Guard, Mender, and Rail Tender. Each 100 × 100 RGBA texture fits within its RC5 predecessor's visible bounds. Ship role, visibility, draw pivot, collision, state cues, and combat timing remain owned by the existing renderer and encounter. These assets load by default in Core; no preview flag or settings migration is required.
+The complete existing eighteen-role presentation catalog now uses fitted Ceramic Patrol textures. These are visual replacements, not encounters, enemies, or balance changes. The renderer still supplies all draw rectangles, facing, visibility, state cues, and gameplay anchors; nothing here adds the diagnostic Grappler to a campaign route.
 
-The new art is generated for this project and fitted from the approved concept study. No third-party pack or historical source asset is added here. This change does not clear unrelated assets for public release.
+Each 100 × 100 RGBA texture is proportionally fitted inside its RC5 predecessor's visible bounds. The Relay's asymmetric aerial is inset so its central hull stays close to the existing center. The old SVG art remains in the project as an authored-footprint comparison reference.
 
-The remaining roster and boss studies are not part of this batch.
+Source art:
+- Scout, Guard, Mender, Rail Tender, Coordinator, and Horizon Lens: original-style Ceramic Patrol concept sheet generated for Project Starfall and produced as alpha cutouts.
+- Wraith, Bastion, Relay, Broadside, Escort, Mine Layer, Pylon, Courier, Barge, and Grappler: approved companion concept sheet generated for Project Starfall and produced as alpha cutouts.
+- Needle and Rook: cropped and fitted from the original Project Starfall Ceramic Patrol pack, already tracked in `assets/packs/Project_Starfall_Art_Variants.zip`. Its README and manifest record the original provenance and front-down orientation.
+
+This change does not clear unrelated assets for public release.

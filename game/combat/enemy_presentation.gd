@@ -70,7 +70,6 @@ const FITTING_FALLBACKS := {
 
 const PRIMARY_ROLE_KEYS := ["scout","needle","rook","wraith","bastion","relay","broadside","guard"]
 const SUPPORT_ROLE_KEYS := ["mender","mine","rail","pylon","courier","grappler","barge","coordinator","escort","lens"]
-const CERAMIC_ROLE_KEYS := ["scout", "guard", "mender", "rail"]
 static var _role_texture_cache: Dictionary = {}
 
 static func role_hull_by_key(key: String) -> Texture2D:
@@ -78,8 +77,7 @@ static func role_hull_by_key(key: String) -> Texture2D:
 	if not _role_texture_cache.has(key):
 		# Lazy-load imported art once per role. The draw rectangle and actor
 		# state remain owned by the existing renderer and encounter.
-		var file_name := ("ceramic/" + key + ".png") if key in CERAMIC_ROLE_KEYS else (key + ".svg")
-		_role_texture_cache[key] = load("res://rc/art/enemy_roles/" + file_name) as Texture2D
+		_role_texture_cache[key] = load("res://rc/art/enemy_roles/ceramic/" + key + ".png") as Texture2D
 	return _role_texture_cache[key]
 
 static func role_hull(definition: Enemy) -> Texture2D:

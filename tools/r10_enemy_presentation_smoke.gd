@@ -22,7 +22,16 @@ func verify() -> void:
 	var hulls := {}
 	for role in Present.PRIMARY_ROLE_KEYS+Present.SUPPORT_ROLE_KEYS:
 		var texture := Present.role_hull_by_key(role)
-		check(texture!=null and texture.get_size()==Vector2(100,100), "Original role texture has the canonical footprint")
+		check(texture!=null and texture.get_size()==Vector2(100,100), "Ceramic role texture has the canonical footprint")
+		if texture != null:
+			check(texture.resource_path.ends_with("/ceramic/"+role+".png"), "Default Core role chooses Ceramic art: "+role)
+			var baseline_image := Image.new()
+			var base_path: String = "res://rc/art/enemy_roles/"+str(role)+".svg"
+			var has_baseline := baseline_image.load_svg_from_string(FileAccess.get_file_as_string(base_path)) == OK
+			var art_image := texture.get_image()
+			check(has_baseline and art_image != null and art_image.detect_alpha() != Image.ALPHA_NONE, "Canonical visual proof exists: "+role)
+			if has_baseline and art_image != null:
+				check(alpha_box(baseline_image).encloses(alpha_box(art_image)), "Visible ship stays inside RC5 bounds: "+role)
 		hulls[role]=texture
 	check(hulls.size()==18, "All eighteen original role hulls resolve without a geometric placeholder")
 	var total_cues:=0
@@ -77,3 +86,14 @@ func verify() -> void:
 	check(store.profile==before and live.profile==untouched and not FileAccess.file_exists(store.save_path),"No lab or real profile banking")
 	print("R10 actual Core role art, arrivals and ambush rows=%d cues=%d arrivals=%d hidden=%d roles=%d failures=%d"%[rows,total_cues,actual_arrivals,hidden,observed.size(),failures])
 	store.free();quit(int(failures>0))
+
+
+# Ignore subpixel antialias fringe; measure the actual silhouette.
+func alpha_box(image: Image) -> Rect2i:
+	var result := Rect2i()
+	for y in range(image.get_height()):
+		for x in range(image.get_width()):
+			if image.get_pixel(x,y).a <= 0.15: continue
+			var pixel := Rect2i(x,y,1,1)
+			result = result.merge(pixel) if result.has_area() else pixel
+	return result
