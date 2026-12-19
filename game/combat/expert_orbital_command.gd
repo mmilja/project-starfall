@@ -2,7 +2,8 @@ extends "res://combat/terminal_encounter.gd"
 
 ## X08 dual-flank command craft. Center is exposed only after an actual
 ## optional support interrupt or a real committed side-lane attack.
-const OrbitalFittings := preload("res://rc/orbital_fittings.gd")
+const Ceramic := preload("res://rc/ceramic_hardpoints.gd")
+const CERAMIC_HULL := preload("res://rc/art/flagships/expert_orbital_command.webp")
 
 enum Phase { TELL, EARLY_APPROACH, COMMITTED, OPEN }
 const CORE_CENTER := Vector2(360,330)
@@ -99,11 +100,12 @@ func proof()->Dictionary:
 
 
 func _draw()->void:
-	draw_texture_rect(preload("res://rc/art/flagships/expert_orbital_command.webp"),Rect2(Vector2(130,225),Vector2(460,177)),false)
+	var high: bool = threat_visual().get("High contrast", false)
+	draw_texture_rect(CERAMIC_HULL,Rect2(Vector2(130,225),Vector2(460,177)),false)
 	for i in 2:
 		var at:Vector2=SUPPORTS[i]
-		OrbitalFittings.draw_mount(self,at,target_radius(i+1),&"rack",hp[i+1]>0,exposed(i+1),Color("f7c77d"))
-	OrbitalFittings.draw_mount(self,CORE_CENTER,target_radius(0),&"core",hp[0]>0,exposed(0),Color("9ce4db"))
+		Ceramic.rack(self,at,target_radius(i+1),hp[i+1]>0,exposed(i+1),phase==Phase.TELL and i==active_side,high)
+	Ceramic.reactor(self,CORE_CENTER,target_radius(0),hp[0]>0,exposed(0),high)
 	var core_label:="CORE OPEN" if exposed(0) else "CORE SEALED"
 	# Actual center exposure timing is visible before it begins; slower
 	# firing patterns can commit a ray while crossing instead of waiting
