@@ -350,7 +350,7 @@ func _clear() -> void:
 	options.custom_minimum_size.x = 0 if scroll else 420
 	UIScale.apply(options, _scale_percent)
 	if private:
-		RCConsole.apply(options, _scale_percent, _is_private_title() or _is_private_fit())
+		RCConsole.apply(options, _scale_percent, _is_private_title() or _is_private_fit() or (combat and get_parent().private_core_ui()))
 		options.add_theme_constant_override("separation", 12)
 	capture = ""
 	display_countdown = null
@@ -788,7 +788,7 @@ func _menu(focus_settings := false) -> void:
 		return
 	_heading("Flight paused" if get_parent().is_core_practice() else "Paused")
 	var resume := _button("Resume", _resume)
-	if get_parent().private_core_ui(): RCConsole.action(resume, _scale_percent, "primary")
+	if get_parent().private_core_ui(): RCConsole.action(resume, _scale_percent, "primary", "", true)
 	resume.grab_focus()
 	var access := get_node("/root/Access")
 	var resume_hint := Label.new()
@@ -811,7 +811,7 @@ func _menu(focus_settings := false) -> void:
 		elif sortie.is_core_cohesive_pilot():
 			_button("Back to Core briefing", _go.bind(COHESIVE_BRIEFING))
 		elif preload("res://rc/private_scope.gd").valid() and sortie.private_core_ui():
-			RCConsole.action(_button("Back to Campaign", _go.bind(context.TITLE)), _scale_percent, "back")
+			RCConsole.action(_button("Back to Campaign", _go.bind(context.TITLE)), _scale_percent, "back", "", true)
 		else:
 			_button("Quit",func(): get_tree().quit())
 

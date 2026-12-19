@@ -33,7 +33,12 @@ static func draw_shot(canvas: CanvasItem, at: Vector2, heading: Vector2, rank: i
 		return
 	var tint := Color(rail, .24 if high else .34)
 	canvas.draw_line(tip - direction * tail, tip - direction * (body * .40), tint, 1.4, true)
-	canvas.draw_line(tip - direction * body, tip, rail, width, true)
+	var neck := tip-direction*body*.31
+	var base := tip-direction*body
+	var half := width*.5
+	var shard := PackedVector2Array([tip,neck+normal*half,base+normal*half*.54,
+		base-direction*1.25,base-normal*half*.54,neck-normal*half])
+	canvas.draw_colored_polygon(shard,rail)
 	canvas.draw_line(tip - direction * (body * .51), tip, core, 1.1, true)
 	var notch: int = shape[3]
 	for i in notch:

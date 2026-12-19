@@ -2,6 +2,7 @@ extends Control
 ## Compact, non-interactive readout. Solid/outline silhouettes carry state
 ## without requiring a particular color or stealing pointer input.
 const Console := preload("res://rc/console_theme.gd")
+const CombatConsole := preload("res://rc/combat_console_skin.gd")
 var tier := 1
 var tier_cap := 20
 var charges := 0
@@ -31,9 +32,13 @@ func _draw() -> void:
 	var ink := Color.WHITE if high_contrast else Color("d2eef4")
 	var quiet := Color("bdc9d1") if high_contrast else Color("668396")
 	var tint := Color.WHITE if high_contrast else Color("9ee8d7")
-	var panel := Rect2(0, 0, 218, 26)
-	draw_rect(panel, Color("101e2b"))
-	draw_rect(panel, quiet, false, 1)
+	# Keep the entire old 218×26 draw frame and the 220×28 layout footprint.
+	# Tiny diagonal seams are physical trim, not another HUD item.
+	var panel := PackedVector2Array([Vector2(4,0),Vector2(214,0),Vector2(218,4),Vector2(218,22),Vector2(214,26),Vector2(4,26),Vector2(0,22),Vector2(0,4)])
+	draw_colored_polygon(panel, CombatConsole.PANEL)
+	panel.append(panel[0])
+	draw_polyline(panel, Color.WHITE if high_contrast else CombatConsole.EDGE, 1.0, true)
+	draw_line(Vector2(5,2),Vector2(75,2),Color.WHITE if high_contrast else CombatConsole.STEEL,1.0,true)
 	# Chevrons denote weapon rank; its exact number stays readable at any cap.
 	var rank_icon := Console.glyph("rank")
 	if rank_icon!=null:draw_texture_rect(rank_icon,Rect2(5,5,16,16),false,tint)

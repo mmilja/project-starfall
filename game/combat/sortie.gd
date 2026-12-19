@@ -597,6 +597,7 @@ const CoreSfx := preload("res://rc/core_sfx.gd")
 var _core_sfx: CoreSfx
 var _scenery_base := {}
 const SectorBackdrop := preload("res://rc/sector_backdrop.gd")
+const CombatConsole := preload("res://rc/combat_console_skin.gd")
 var _core_backdrop: SectorBackdrop
 var _rail_audio: AudioStreamPlayer
 var _waves: WaveDirector
@@ -2787,6 +2788,7 @@ func apply_ui_scale() -> void:
 			content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		scroll.custom_minimum_size = Vector2(0, minf(700, 360 * percent / 100.0))
 		preload("res://rc/console_theme.gd").apply(panel, percent)
+		CombatConsole.paint_local_theme(panel)
 	if is_instance_valid(_terminal):
 		_terminal.apply_ui_scale(percent)
 
@@ -2919,10 +2921,15 @@ func _private_result_actions() -> void:
 	_retry_button.tooltip_text = "Start a new variation."
 	%DefeatReturnButton.text = "Back to Test Lab" if is_private_lab() else "Back to Campaign"
 	%DefeatReturnButton.tooltip_text = %DefeatReturnButton.text
-	console.action(_retry_button, percent, "primary" if not onward.visible and not save.visible else "secondary", "restart")
+	var retry_role := "primary" if not onward.visible and not save.visible else "secondary"
+	console.action(_retry_button, percent, retry_role, "restart")
+	CombatConsole.paint_action(_retry_button, retry_role)
 	console.action(onward, percent, "primary", "forward")
+	CombatConsole.paint_action(onward, "primary")
 	console.action(save, percent, "primary")
+	CombatConsole.paint_action(save, "primary")
 	console.action(%DefeatReturnButton, percent, "back")
+	CombatConsole.paint_action(%DefeatReturnButton, "back")
 	if save.visible and not save.has_focus(): save.grab_focus()
 	elif onward.visible and not onward.has_focus(): onward.grab_focus()
 
@@ -3128,9 +3135,22 @@ func _draw() -> void:
 			draw_arc(bolt.position,7.0,0.0,TAU,16,Color("f7c888"),2.0,true)
 		elif bolt.shieldable:
 			var ink := Color.WHITE if visual.get("High contrast",false) else BOLT_COLOR
-			draw_circle(bolt.position, bolt.radius, ink, true, -1.0, true)
 			if visual.get("Core threat sources",false):
-				draw_circle(bolt.position,maxf(1.0,bolt.radius*.43),Color("7e351e") if not visual.get("High contrast",false) else Color("1d1720"),true,-1,true)
+				# Hollow warm capsule, separated by silhouette from cool
+				# friendly stream and from solid heavy-threat diamonds.
+				# Use the actual radius, never a render-derived collision.
+				var at: Vector2 = bolt.position
+				var heading: Vector2 = bolt.velocity.normalized()
+				if heading.is_zero_approx(): heading=Vector2.DOWN
+				var side := heading.orthogonal()
+				var r: float = bolt.radius
+				var shell := PackedVector2Array([at+heading*r,at+(heading*.55+side*.78)*r,at+(-heading*.55+side*.78)*r,at-heading*r,at+(-heading*.55-side*.78)*r,at+(heading*.55-side*.78)*r])
+				draw_colored_polygon(shell,Color("#1d1720") if visual.get("High contrast",false) else Color("#4b211c"))
+				shell.append(shell[0])
+				draw_polyline(shell,ink,1.4,true)
+				draw_line(at-heading*r*.45,at+heading*r*.45,ink,1.1,true)
+			else:
+				draw_circle(bolt.position, bolt.radius, ink, true, -1.0, true)
 		else:
 			var edge := bolt.radius
 			draw_colored_polygon(PackedVector2Array([

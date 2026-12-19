@@ -13,6 +13,7 @@ var proof: Dictionary = {}
 var _sortie: Node
 var _panel: PanelContainer
 const Console := preload("res://rc/console_theme.gd")
+const CombatConsole := preload("res://rc/combat_console_skin.gd")
 var _lesson_icon: TextureRect
 var _label: Label
 var _shot_next := 0.0
@@ -69,7 +70,8 @@ func _apply_scale() -> void:
 	UI.apply(_panel, scale, 18)
 	_lesson_icon.custom_minimum_size=Vector2.ONE*roundi(20*scale/100.0)
 	if PrivateScope.valid():
-		preload("res://rc/console_theme.gd").apply(_panel,scale)
+		Console.apply(_panel,scale)
+		CombatConsole.paint_local_theme(_panel)
 
 func _process(_delta: float) -> void:
 	_panel.visible = not get_tree().paused and not _sortie._defeat_menu.visible
