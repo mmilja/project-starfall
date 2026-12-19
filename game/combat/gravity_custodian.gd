@@ -100,8 +100,4 @@ func _draw() -> void:
 
 
 func _draw_rc2_chassis()->void:
-	var core:=target_center(0)
-	var relay:=target_center(1)
-	draw_texture_rect(preload("res://rc/art/flagships/gravity_custodian.webp"),Rect2(Vector2(core.x-78.0,core.y-104.0),Vector2(maxf(156.0,relay.x-core.x+126.0),169.0)),false)
-	draw_line(core+Vector2(18,-45),relay,Color("77769b") if hp[1]>0 else Color("464455"),6,true)
-	draw_arc(relay,36,0,TAU,40,Color("e4c690") if hp[1]>0 else Color.DIM_GRAY,3,true)
+	HorizonFittings.draw_chassis(self,target_center(0),false)

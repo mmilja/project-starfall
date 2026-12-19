@@ -142,12 +142,9 @@ func _draw() -> void:
 
 
 func _draw_rc2_rig()->void:
-	var o:=Vector2(rc2_gantry_x-360,0)
-	# Fixed frame plus a moving armored gantry; the open vent and part
-	# fittings share the very same pose used for live damage.
-	draw_rect(Rect2(210,205,300,18),Color("3b4149"))
-	draw_rect(Rect2(210,208,300,5),Color("b49e7c"))
-	for x in [220,500]:draw_rect(Rect2(x-8,207,16,185),Color("414a52"))
-	draw_texture_rect(preload("res://rc/art/flagships/foundry_sentinel.webp"),Rect2(Vector2(rc2_gantry_x-113.0,235.0),Vector2(226.0,162.0)),false)
-	var core:=target_center(Part.CORE)
-	draw_arc(core,target_radius(Part.CORE)+8,0,TAU,32,Color("ffb065") if phase==Phase.OPEN else Color("65747c"),4,true)
+	# The fixed rail stays put; the moving chassis and its physical parts
+	# use the same authored gantry position as the collision targets.
+	FoundryFittings.draw_hull(self,"gantry_crossrail",Rect2(210,205,300,18))
+	for x in [220,500]:
+		FoundryFittings.draw_hull(self,"gantry_upright",Rect2(x-8,207,16,185))
+	FoundryFittings.draw_hull(self,"sentinel",Rect2(rc2_gantry_x-113.0,235.0,226.0,162.0))

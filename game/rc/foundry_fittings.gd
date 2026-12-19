@@ -1,30 +1,68 @@
 extends RefCounted
-## Industrial mounting plates over existing live Foundry targets.
+## Foundry Fleet cosmetic plates and inset parts. The encounter supplies
+## exact positions, drawn bounds, HP and exposure; no combat state here.
+
+const ART_ROOT := "res://rc/art/flagships/foundry_fleet/"
+static var _hardware_textures: Dictionary = {}
+
+static func draw_hull(canvas: Node2D, key: String, bounds: Rect2) -> void:
+	if not _hardware_textures.has(key):
+		_hardware_textures[key] = load(ART_ROOT + key + ".svg") as Texture2D
+	canvas.draw_texture_rect(_hardware_textures[key], bounds, false)
+
+static func _rect(canvas: Node2D, at: Vector2, radius: float, x: float, y: float, w: float, h: float, ink: Color) -> void:
+	canvas.draw_rect(Rect2(at + Vector2(x, y)*radius, Vector2(w, h)*radius), ink)
+
+static func _trace(canvas: Node2D, at: Vector2, radius: float, shape: PackedVector2Array, ink: Color, width: float = 1.4) -> void:
+	for i in shape.size(): shape[i] = at + shape[i]*radius
+	canvas.draw_polyline(shape, ink, width, true)
+
 static func draw_mount(canvas: Node2D, at: Vector2, radius: float, role: StringName, alive: bool, open: bool, high: bool) -> void:
-	var frame := Color("926e50") if alive else Color("4a4741")
-	var case_ink := Color("463e35") if alive else Color("292b2d")
-	var energy := Color.WHITE if high else Color("ffba7d")
-	var profile := PackedVector2Array([Vector2(-.82,-.68),Vector2(.82,-.68),Vector2(.96,-.24),Vector2(.86,.64),Vector2(.44,.82),Vector2(-.44,.82),Vector2(-.86,.64),Vector2(-.96,-.24)])
-	for i in profile.size(): profile[i]=at+profile[i]*radius
-	canvas.draw_colored_polygon(profile,case_ink)
-	profile.append(profile[0])
-	canvas.draw_polyline(profile,frame,2.0,true)
-	for side in [-1.0,1.0]:
-		canvas.draw_circle(at+Vector2(side*.69,-.32)*radius,2.0,frame)
-		canvas.draw_circle(at+Vector2(side*.69,.42)*radius,2.0,frame)
-	if not alive:
-		canvas.draw_polyline(PackedVector2Array([at+Vector2(-.52,-.30)*radius,at+Vector2(.05,.06)*radius,at+Vector2(-.08,.22)*radius,at+Vector2(.52,.46)*radius]),frame,2.0,true)
-		return
+	var iron := Color("80847a")
+	var cut := Color("151d22")
+	var recess := Color("252b2a")
+	var lip := Color("ae7955")
+	var warm := Color.WHITE if high else Color("ffc492")
+	var pilot := Color("91664e")
+	# Fit hardware into each prepainted recess, no common icon frame.
 	match role:
-		&"vent":
-			for i in range(-2,3):
-				var center := at+Vector2(0,float(i)*.22)*radius
-				canvas.draw_line(center-Vector2(.49*radius,0),center+Vector2(.49*radius,0),energy if open else frame,2.6,true)
 		&"rail":
-			for side in [-1.0,1.0]:
-				canvas.draw_line(at+Vector2(side*.21,-.5)*radius,at+Vector2(side*.21,.44)*radius,frame,4.0,true)
-			canvas.draw_line(at+Vector2(0,-.31)*radius,at+Vector2(0,.54)*radius,energy if open else Color("aa8061"),2.6,true)
-		_:
-			for i in range(-2,3):
-				var center := at+Vector2(float(i)*.20,0)*radius
-				canvas.draw_line(center+Vector2(0,-.36)*radius,center+Vector2(0,.46)*radius,energy if open else frame,2.4,true)
+			_rect(canvas, at, radius, -.47, -.75, .94, 1.5, cut)
+			for side in [-1.0, 1.0]:
+				var x: float = side*.34
+				_rect(canvas, at, radius, x-.09, -.61, .18, 1.22, lip if alive else Color("575048"))
+				_rect(canvas, at, radius, x-.06, -.46, .12, .70, iron if alive else recess)
+				canvas.draw_circle(at+Vector2(x,.67)*radius,1.35,iron if alive else cut,true,-1,true)
+			if alive:
+				_rect(canvas, at, radius, -.13, -.54, .26, 1.11, recess)
+				_rect(canvas, at, radius, -.06, -.43, .12, .87, warm if open else pilot)
+				_trace(canvas, at, radius, PackedVector2Array([Vector2(-.21,.52),Vector2(-.13,.63),Vector2(.13,.63),Vector2(.21,.52)]),warm if open else iron)
+			else:
+				_trace(canvas, at, radius, PackedVector2Array([Vector2(-.23,-.33),Vector2(.11,-.06),Vector2(-.14,.20),Vector2(.22,.42)]),Color("565048"))
+		&"coil":
+			canvas.draw_circle(at, radius*.71, cut, true, -1, true)
+			canvas.draw_arc(at,radius*.65,.18,TAU-.18,24,iron if alive else Color("55544d"),2.4,true)
+			canvas.draw_arc(at,radius*.50,.18,TAU-.18,24,lip if alive else recess,2.4,true)
+			if alive:
+				for side in [-1.0, 1.0]:
+					_rect(canvas,at,radius,side*.44-.07,-.20,.14,.40,iron)
+				canvas.draw_circle(at,radius*.30,warm if open else pilot,true,-1,true)
+				canvas.draw_circle(at,radius*.12,Color("fff0d6") if open else recess,true,-1,true)
+			else:
+				_trace(canvas, at, radius, PackedVector2Array([Vector2(-.41,-.27),Vector2(-.09,-.10),Vector2(-.13,.10),Vector2(.38,.37)]),Color("615248"))
+		&"vent":
+			_rect(canvas,at,radius,-.78,-.56,1.56,1.12,cut)
+			for side in [-1.0, 1.0]:
+				_rect(canvas,at,radius,-.73,side*.53-.06,1.46,.12,lip if alive else Color("4a4741"))
+			if alive and open:
+				_rect(canvas,at,radius,-.56,-.39,1.12,.78,Color("a75e3f") if not high else Color("5d5547"))
+				for i in range(-2,3):
+					_rect(canvas,at,radius,-.54,float(i)*.15-.025,1.08,.055,warm)
+				_trace(canvas, at, radius, PackedVector2Array([Vector2(-.79,.43),Vector2(-.79,-.43),Vector2(-.62,-.43)]),warm,2.0)
+				_trace(canvas, at, radius, PackedVector2Array([Vector2(.79,.43),Vector2(.79,-.43),Vector2(.62,-.43)]),warm,2.0)
+			elif alive:
+				for i in range(-2,3):
+					_rect(canvas,at,radius,-.54,float(i)*.15-.055,1.08,.10,iron)
+					_rect(canvas,at,radius,-.52,float(i)*.15-.055,1.04,.018,Color("b49f86"))
+			else:
+				_trace(canvas, at, radius, PackedVector2Array([Vector2(-.57,-.3),Vector2(-.12,-.15),Vector2(.10,.21),Vector2(.52,.28)]),Color("5e554a"))

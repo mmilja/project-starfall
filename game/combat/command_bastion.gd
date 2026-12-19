@@ -161,13 +161,8 @@ func _draw() -> void:
 
 func _draw_rc2_flagship()->void:
 	draw_texture_rect(preload("res://rc/art/flagships/command_bastion.webp"),Rect2(Vector2(205.0+rc2_offset,174.0),Vector2(310.0,226.0)),false)
-	for p in range(1,4):
-		var at:=target_center(p)
-		draw_line(at,target_center(0),Color("8aa3bd") if hp[p]>0 else Color("475768"),5,true)
-		draw_arc(at,target_radius(p)+7,0,TAU,32,Color("f7c78c") if cycle+1==p and hp[p]>0 else Color("697e91"),3,true)
 	var link:=target_center(2)+Vector2.RIGHT*58
-	draw_line(target_center(2),link,Color("b8ceda"),4,true)
+	draw_line(target_center(2),link,Color("435a70"),3,true)
 	const Projectors := preload("res://combat/world_projector.gd")
 	var battery := Projectors.new(&"command_bastion/link_outboard_mount", link, Projectors.Kind.ARMADA_BATTERY)
 	battery.draw(self, threat_visual().get("High contrast", false), Color("ffe399") if hp[2] > 0 and cycle == Cycle.LINK and elapsed < SECOND else Color.TRANSPARENT)
-	draw_arc(target_center(0),target_radius(0)+9,0,TAU,40,Color("a1ffe1") if exposed(0) else Color("8291ad"),4,true)
