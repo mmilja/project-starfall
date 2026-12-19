@@ -4,6 +4,7 @@ const Fit := preload("res://profile/core_fit_contract.gd")
 const Utility := preload("res://combat/utility_progression.gd")
 const Ledger := preload("res://combat/secondary_specialization.gd")
 const Director := preload("res://combat/wave_director.gd")
+const Hardware := preload("res://art/vanguard/fittings.gd")
 const PATH := "user://c16-probe/e17r-selected.save"
 const BANK := "user://c16-probe/e17r-bank.save"
 const STEP := 1.0 / 60.0
@@ -260,6 +261,16 @@ func verify() -> void:
 	var actual := current_scene as Sortie
 	await quiet(actual)
 	var selected := actual.selected_core_fit()
+	var live_primary := actual._fittings.get_node("Primary") as Sprite2D
+	var live_secondary := actual._fittings.get_node("Secondary") as Sprite2D
+	var live_utility := actual._fittings.get_node("Utility") as Sprite2D
+	check(live_primary.texture==Hardware.core_hardware_texture("%s_t3"%selected.gear.primary) and
+		live_secondary.texture==Hardware.core_hardware_texture(selected.gear.secondary) and
+		live_utility.texture==Hardware.core_hardware_texture(selected.gear.utility),
+		"Actual selected launch displays the same exposed hardware as the Core Hangar")
+	check(live_primary.position==Vector2(0,-16) and live_secondary.position==Vector2(13,12) and
+		live_utility.position==Vector2(0,13) and actual._muzzle.position==Vector2(0,-23),
+		"Actual combat fittings and gameplay muzzle anchors are unchanged")
 	check(selected.gear == owned.preset_slots[0].gear and selected.secondary_path == "A" and selected.utility_path == "B" and actual.normal_campaign_attempt().origin.kind == "standalone" and actual._ledger.path() == Ledger.Path.A, "Actual selected snapshot preserves owned preset without equipping it")
 	earn(actual)
 	paid(actual, true)

@@ -1,5 +1,42 @@
 extends "r32_integrated_candidate_smoke.gd"
 const CurrentJourney := preload("res://profile/expert_journey.gd")
+const FittingScene := preload("res://art/vanguard/fittings.tscn")
+const FittingArt := preload("res://art/vanguard/fittings.gd")
+
+func verify_hardware_atlas()->void:
+	var ids: Array[String] = []
+	for weapon in Fit.Modules.SLOT_MODULES.primary:
+		for tier in [1,2,3]:
+			ids.append("%s_t%d"%[weapon,tier])
+	for slot in ["secondary","utility"]:
+		for item in Fit.Modules.SLOT_MODULES[slot]:
+			ids.append(item)
+	var areas: Array[Rect2] = []
+	for id in ids:
+		var texture := FittingArt.core_hardware_texture(id)
+		check(texture!=null and texture.get_size()==Vector2(128,128),"Existing module has centered Core hardware: "+id)
+		if texture == null: continue
+		check(not areas.has(texture.region),"Each body gets a distinct atlas cell")
+		areas.append(texture.region)
+		var art := texture.atlas.get_image().get_region(Rect2i(texture.region))
+		check(art.get_used_rect().has_area() and Rect2i(0,0,128,128).encloses(art.get_used_rect()),"Actual Ceramic fixture cell is populated")
+	check(areas.size()==34,"All six primaries' three bodies, eight secondaries and eight utilities")
+	var ship := FittingScene.instantiate()
+	root.add_child(ship)
+	var gear := {"primary":"pulse_cannon","secondary":"missile_burst","utility":"standard_shield"}
+	ship.fit("ceramic_patrol",gear,1,{})
+	var original := ship.get_node("Primary").texture as Texture2D
+	var cue := ship.get_node("Primary/Cue").texture as Texture2D
+	var original_scale: Vector2 = ship.get_node("Primary").scale
+	check(original!=null and cue!=null,"Legacy Ceramic art installed")
+	ship.fit_core("ceramic_patrol",gear,1,{})
+	check(ship.get_node("Primary").texture==FittingArt.core_hardware_texture("pulse_cannon_t1") and
+		ship.get_node("Primary/Cue").texture==cue and ship.get_node("Primary").scale==original_scale,
+		"Switching the same fit to Core changes only the visible hardware body")
+	ship.fit("ceramic_patrol",gear,1,{})
+	check(ship.get_node("Primary").texture==original,"Switching the same fit back restores legacy texture")
+	ship.free()
+
 
 func launch_shell(panel:Node, launch_name:String)->Button:
 	var launch:=panel.find_child(launch_name,true,false) as Button
@@ -11,6 +48,9 @@ func launch_shell(panel:Node, launch_name:String)->Button:
 	if display!=null:
 		var fit := display.find_child("ActualFittings",true,false) as Node2D
 		var mount := fit.get_node("MountBed") as Sprite2D
+		for slot in ["Primary","Secondary","Utility"]:
+			var texture := fit.get_node(slot).texture as AtlasTexture
+			check(texture!=null and texture.atlas.resource_path==FittingArt.CORE_HARDWARE_PATH,"Actual shared Hangar uses Ceramic "+slot+" hardware")
 		check(mount.visible and mount.texture!=null and mount.get_index()<fit.get_node("Primary").get_index(),
 			"Modern Core preview draws the shared hardware below the fittings")
 		check(fit.get_node("Primary").position==Vector2(0,-16) and fit.get_node("Secondary").position==Vector2(13,12) and fit.get_node("Utility").position==Vector2(0,13),
@@ -25,6 +65,7 @@ const SecondaryArt := preload("res://art/vanguard/friendly_secondary_art.gd")
 const UtilityArt := preload("res://art/vanguard/core_utility_art.gd")
 
 func verify()->void:
+	verify_hardware_atlas()
 	var fan_a := SecondaryArt.preview("missile_burst","A",5)
 	var fan_b := SecondaryArt.preview("missile_burst","B",5)
 	check(fan_a.rows.size()==3 and fan_b.rows.size()==3 and fan_a.rows[2].angle<fan_b.rows[2].angle, "Burst depiction follows the three actual precision or coverage angles")
