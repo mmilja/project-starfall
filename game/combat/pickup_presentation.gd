@@ -27,7 +27,7 @@ const CELL_PIXELS := 96
 const DRAW_FRAME := 32.0
 const OUTLINES := [
 	[Vector2(0,-13),Vector2(5,-9),Vector2(5,-6),Vector2(7,-4),Vector2(7,8),Vector2(4,12),Vector2(-4,12),Vector2(-7,8),Vector2(-7,-4),Vector2(-5,-6),Vector2(-5,-9)],
-	[Vector2(-10,-10),Vector2(10,-10),Vector2(13,-6),Vector2(11,3),Vector2(0,12),Vector2(-11,3),Vector2(-13,-6)],
+	[Vector2(-12,-9),Vector2(-7,-8.8),Vector2(0,-11),Vector2(7,-8.8),Vector2(12,-9),Vector2(11,0),Vector2(8,5.5),Vector2(4,9.1),Vector2(0,12),Vector2(-4,9.1),Vector2(-8,5.5),Vector2(-11,0)],
 	[Vector2(-13,-5),Vector2(-9,-8),Vector2(-4,-8),Vector2(0,-6),Vector2(4,-8),Vector2(9,-8),Vector2(13,-5),Vector2(13,5),Vector2(9,8),Vector2(4,8),Vector2(0,6),Vector2(-4,8),Vector2(-9,8),Vector2(-13,5)],
 	[Vector2(-4,-10),Vector2(4,-10),Vector2(10,-4),Vector2(10,4),Vector2(4,10),Vector2(-4,10),Vector2(-10,4),Vector2(-10,-4)],
 ]
