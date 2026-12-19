@@ -158,7 +158,7 @@ func _draw()->void:
 			if heat or hp[side + 1] > 0:
 				draw_dashed_line(controller, projector.muzzle, ink, 2, 8)
 			projector.draw(self, visual.get("High contrast", false), ink)
-	draw_texture_rect(preload("res://rc/art/flagships/expert_foundry_overseer.webp"),Rect2(Vector2(130,250),Vector2(460,165)),false)
+	FoundryFittings.draw_hull(self,"overseer",Rect2(130,250,460,165))
 	for i in 2:
 		var at:Vector2=EMITTERS[i]
 		FoundryFittings.draw_mount(self,at,target_radius(i+1),&"rail",hp[i+1]>0,exposed(i+1),visual.get("High contrast",false))

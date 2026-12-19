@@ -1,6 +1,7 @@
 extends "res://combat/terminal_encounter.gd"
 
 const HiveFittings := preload("res://rc/hive_fittings.gd")
+@onready var _ceramic_hull := load("res://rc/art/flagships/brood_regent_ceramic.svg") as Texture2D
 
 enum Part { CORE, ASSEMBLY, ORGAN }
 enum Beat { SHOW_FIRST, SHOW_SECOND, FIRE_FIRST, FIRE_SECOND, OPEN }
@@ -99,12 +100,8 @@ func _draw() -> void:
 
 func _draw_rc2_carapace()->void:
 	var core:=target_center(Part.CORE)
-	draw_texture_rect(preload("res://rc/art/flagships/brood_regent.webp"),Rect2(core+Vector2(-150,-90),Vector2(300,167)),false)
+	draw_texture_rect(_ceramic_hull,Rect2(core+Vector2(-150,-90),Vector2(300,167)),false)
 	var assembly:=target_center(Part.ASSEMBLY);var organ:=target_center(Part.ORGAN)
-	for pair in [[assembly,AMBER,Part.ASSEMBLY],[organ,PINK,Part.ORGAN]]:
-		var at:Vector2=pair[0];var color:Color=pair[1] if hp[pair[2]]>0 else Color("4c4149")
-		draw_polyline(PackedVector2Array([core+Vector2(0,-25),core.lerp(at,.6)+Vector2(0,-28),at]),Color(color,.55),5,true)
-		draw_arc(at,25,0,TAU,32,color,3,true)
 	if hp[Part.ORGAN]>0 and beat in [Beat.SHOW_FIRST,Beat.SHOW_SECOND]:
 		var source:=assembly if beat==Beat.SHOW_FIRST else organ
 		if beat==Beat.SHOW_SECOND or hp[Part.ASSEMBLY]>0:

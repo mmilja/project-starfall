@@ -1,6 +1,7 @@
 extends "res://combat/terminal_encounter.gd"
 
 const HiveFittings := preload("res://rc/hive_fittings.gd")
+@onready var _ceramic_hull := load("res://rc/art/flagships/expert_hive_sovereign_ceramic.svg") as Texture2D
 
 ## Independent ordered brood nodes. An early kill cancels that node's
 ## announced volley only. Previously emitted bolts do not belong to a
@@ -95,7 +96,7 @@ func proof()->Dictionary:
 func _draw()->void:
 	var visual:Dictionary=get_node("/root/LocalProfile").profile.settings if is_inside_tree() else {}
 	var ink:=Color.WHITE if visual.get("High contrast",false) else Color("ffcf81")
-	draw_texture_rect(preload("res://rc/art/flagships/expert_hive_sovereign.webp"),Rect2(Vector2(130,245),Vector2(460,210)),false)
+	draw_texture_rect(_ceramic_hull,Rect2(Vector2(130,245),Vector2(460,210)),false)
 	for i in 2:
 		var at:Vector2=NODES[i]
 		var alive:bool=hp[i+1]>0

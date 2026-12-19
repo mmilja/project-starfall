@@ -120,8 +120,6 @@ func _draw_rc2_frigate()->void:
 	draw_arc(core,target_radius(Part.CORE),0,TAU,32,target_color,4,true)
 	var emitter:=target_center(Part.EMITTER);var r:=target_radius(Part.EMITTER)
 	VeilFittings.draw_mount(self,emitter,r,false,hp[Part.EMITTER]>0,exposed(Part.EMITTER),Color.WHITE if visual.get("High contrast",false) else EMITTER)
-	if hp[Part.EMITTER]>0:
-		draw_line(emitter,core+Vector2(24,-14),Color("8b6a95"),2,true)
 	if phase==Phase.OPEN:
 		draw_string(ThemeDB.fallback_font,core+Vector2(-46,65),"CORE OPEN" if exposed(Part.CORE) else "CORE SEALED",HORIZONTAL_ALIGNMENT_CENTER,92,15,target_color)
 	else:draw_string(ThemeDB.fallback_font,core+Vector2(-60,65),"REVEALING",HORIZONTAL_ALIGNMENT_CENTER,120,15,MARK)

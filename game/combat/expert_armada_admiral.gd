@@ -136,7 +136,6 @@ func _draw()->void:
 	draw_texture_rect(preload("res://rc/art/flagships/expert_armada_admiral.webp"),Rect2(Vector2(142,235),Vector2(436,225)),false)
 	for part in [1,2]:
 		var at:=target_center(part)
-		draw_line(core,at,Color("8391b0"),8,true)
 		var active:bool=(phase==Phase.COMMAND and part==side+1) or (phase==Phase.RELAY and part==2-side)
 		ArmadaFittings.draw_mount(self,at,target_radius(part),&"bay" if part==side+1 else &"relay",hp[part]>0,active,ink)
 		if active and hp[part]>0:
@@ -148,6 +147,5 @@ func _draw()->void:
 	if phase==Phase.RELAY and hp[2-side]<=0 and _committed.is_empty():
 		draw_dashed_line(Vector2(360,386),Vector2(360,field_rect.end.y),ink,3,10,true,true)
 	ArmadaFittings.draw_mount(self,core,target_radius(0),&"core",hp[0]>0,exposed(0),ink)
-	draw_arc(core,31,0,TAU,32,ink,2,true)
 	var label:="FLANK HATCH OPEN" if phase==Phase.RELAY and _interrupted else ("CORE OPEN" if phase==Phase.OPEN else "CENTRAL CORE %.1fs"%seconds_until_center())
 	draw_string(ThemeDB.fallback_font,core+Vector2(-140,75),label,HORIZONTAL_ALIGNMENT_CENTER,280,16,ink)
