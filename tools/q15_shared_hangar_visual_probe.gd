@@ -1,7 +1,26 @@
 extends "r32_integrated_candidate_smoke.gd"
 const CurrentJourney := preload("res://profile/expert_journey.gd")
 const FittingScene := preload("res://art/vanguard/fittings.tscn")
+const RankArt := preload("res://art/vanguard/tier_visual.gd")
 const FittingArt := preload("res://art/vanguard/fittings.gd")
+
+func verify_mount_milestones()->void:
+	var signatures: Dictionary = {}
+	for weapon in Fit.Modules.SLOT_MODULES.primary:
+		var previous := PackedVector2Array()
+		for tier in range(1,31):
+			var shape := RankArt.mount_outline(weapon,tier)
+			var boundary := tier in RankArt.MOUNT_MILESTONES
+			check((shape!=previous)==boundary,"Only a named milestone changes "+weapon+" hardware")
+			if boundary:
+				check(not signatures.has(str(shape)),"Distinct module and milestone silhouette")
+				signatures[str(shape)]=true
+			for point in shape:
+				check(point.x>=7.0 and point.x<=18.0 and point.y>=-32.0 and point.y<=-10.0,
+					"Mounted details stay within their ship-local artwork window")
+			previous=shape
+	check(signatures.size()==42,"Seven physical hardware milestones for each primary")
+
 
 func verify_hardware_atlas()->void:
 	var ids: Array[String] = []
@@ -58,6 +77,9 @@ func launch_shell(panel:Node, launch_name:String)->Button:
 	if rank!=null and display!=null:
 		rank.value=18
 		check(display.preview_tier==18 and not display.tier_model.is_empty(),"Live rank illustration updates without changing the game")
+		var actual := display.find_child("CoreRankVisual",true,false) as RankArt
+		check(actual!=null and actual.model.tier==18 and RankArt.mount_step(actual.model.tier)==4,
+			"Actual Hangar updates the shared physical mount, not just the tier label")
 	return launch
 
 const SecondaryArt := preload("res://art/vanguard/friendly_secondary_art.gd")
@@ -66,6 +88,7 @@ const UtilityArt := preload("res://art/vanguard/core_utility_art.gd")
 
 func verify()->void:
 	verify_hardware_atlas()
+	verify_mount_milestones()
 	var fan_a := SecondaryArt.preview("missile_burst","A",5)
 	var fan_b := SecondaryArt.preview("missile_burst","B",5)
 	check(fan_a.rows.size()==3 and fan_b.rows.size()==3 and fan_a.rows[2].angle<fan_b.rows[2].angle, "Burst depiction follows the three actual precision or coverage angles")
