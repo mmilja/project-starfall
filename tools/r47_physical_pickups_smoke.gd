@@ -7,9 +7,10 @@ const Pacing := preload("res://combat/pressure/hardening_pacing.gd")
 
 const Director := preload("res://combat/wave_director.gd")
 const Pickups := preload("res://combat/pickup_presentation.gd")
+const Modules := preload("res://profile/module_catalog.gd")
 
 func _initialize() -> void:
-	if not _art():
+	if not _art() or not _gear_art():
 		printerr("R47 four pickup art cells must load with distinct transparent silhouettes")
 		quit(1)
 		return
@@ -71,6 +72,34 @@ func _art() -> bool:
 		if kind == 2 and bounds.size.x<=bounds.size.y*1.45: return false
 	print("R47 Ceramic drop artwork: four distinct, centered silhouettes")
 	return distinct.size()==4
+
+func _gear_art() -> bool:
+	var texture := Pickups.gear_atlas()
+	if texture == null or texture.get_size()!=Vector2(384,144): return false
+	var image := texture.get_image()
+	var distinct: Dictionary = {}
+	var colors: Array[Color] = []
+	for slot in Pickups.GEAR_SLOTS.size():
+		var ids: Array = Modules.SLOT_MODULES[Pickups.GEAR_SLOTS[slot]]
+		var category := Pickups.gear_ink(StringName(ids[0]),false)
+		if colors.has(category): return false
+		colors.append(category)
+		for item: String in ids:
+			var id := StringName(item)
+			var region := Pickups.gear_symbol_source(id)
+			if not region.has_area() or Pickups.gear_slot(id)!=slot or Pickups.gear_ink(id,false)!=category: return false
+			if Pickups.gear_ink(id,true)!=Color.WHITE: return false
+			var art := image.get_region(region)
+			var bounds := art.get_used_rect()
+			if not bounds.has_area() or not Rect2i(1,1,46,46).encloses(bounds): return false
+			var signature := hash(art.get_data())
+			if distinct.has(signature): return false
+			distinct[signature]=true
+	for item: String in Modules.RECOVERIES:
+		if not Pickups.gear_symbol_source(StringName(item)).has_area(): return false
+	if Pickups.gear_symbol_source(&"unknown").has_area() or Pickups.gear_slot(&"unknown")!=-1: return false
+	print("R47 Ceramic gear capsules: ",distinct.size()," unique symbols; ",colors.size()," category colors")
+	return distinct.size()==22
 
 func _runtime() -> bool:
 	var original: CombatEncounter = load("res://combat/encounters/opening_waves.tres")

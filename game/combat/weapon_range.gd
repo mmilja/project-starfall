@@ -420,8 +420,8 @@ func draw(canvas: Node2D, visual: Dictionary = {}) -> void:
 			canvas.draw_string(ThemeDB.fallback_font, pickup.position + Vector2(-12, 6),
 					PICKUP_MARKS[pickup.kind], HORIZONTAL_ALIGNMENT_CENTER, 24, 17, color)
 	for capsule in _capsules:
-		var ink:=Color.WHITE if visual.get("High contrast",false) else CARRIER_COLOR
-		PickupArt.capsule(canvas,capsule.position,ink,_run.elapsed_time-capsule.birth_time,visual.get("Reduced flash",false))
+		var ink:=PickupArt.gear_ink(capsule.id,visual.get("High contrast",false))
+		PickupArt.capsule(canvas,capsule.position,ink,_run.elapsed_time-capsule.birth_time,visual.get("Reduced flash",false),capsule.id)
 		canvas.draw_string(ThemeDB.fallback_font,capsule.position+Vector2(-80,-21),capsule.display_name,HORIZONTAL_ALIGNMENT_CENTER,160,14,ink)
 
 
