@@ -72,6 +72,10 @@ func play_row(scene:Sortie,mouse:bool,rank:int,style:String,ceiling_ticks:=MAX_T
 				if enemy.ambush!=null:age-=enemy.ambush.reveal_start
 				var future:=enemy.route.position_at(age)
 				var distance:=absf(ship.position.x-future.x)-(720.0 if enemy.required else 0.0)
+				if style=="n04_priority":
+					var packet:=scene.encounter.waves[waves.wave_index]
+					var coordinator:bool=packet.groups.any(func(g):return g.coordinator==enemy.spawn.id)
+					if coordinator or enemy.definition.behavior in [EnemyDefinition.Behavior.RELAY,EnemyDefinition.Behavior.MENDER,EnemyDefinition.Behavior.RAIL_TENDER,EnemyDefinition.Behavior.DRIFT_PYLON]:distance-=360.0
 				if distance<cost:cost=distance;target=future.x
 			peak=maxi(peak,threats)
 			peak_bolts=maxi(peak_bolts,scene._bolts.size())
@@ -90,7 +94,7 @@ func play_row(scene:Sortie,mouse:bool,rank:int,style:String,ceiling_ticks:=MAX_T
 			for enemy in waves.live_enemies:
 				# Actual new cross-lane route stays dangerous through the
 				# later physical sweep, not just its first three seconds.
-				var careful:=style=="careful" or String(enemy.spawn.id).begins_with("r20_") or String(enemy.spawn.id).begins_with("r22_") or String(enemy.spawn.id).begins_with("r23_") or (style!="reckless" and String(enemy.spawn.id).begins_with("r30_bullet_"))
+				var careful:=style in ["careful","n04_priority"] or String(enemy.spawn.id).begins_with("r20_") or String(enemy.spawn.id).begins_with("r22_") or String(enemy.spawn.id).begins_with("r23_") or (style!="reckless" and String(enemy.spawn.id).begins_with("r30_bullet_"))
 				if enemy.definition.behavior==EnemyDefinition.Behavior.WRAITH and scene.run.elapsed_time-enemy.started_at<(4.4 if careful else 3.0) and enemy.position.y>690:
 					target=(610.0 if careful else 575.0) if enemy.route.points[0].x<360 else (110.0 if careful else 145.0);break
 			var rail:=waves.current_rail()
@@ -99,7 +103,7 @@ func play_row(scene:Sortie,mouse:bool,rank:int,style:String,ceiling_ticks:=MAX_T
 			if not seen_boss:preboss=scene.run.elapsed_time;seen_boss=true
 			var part:=0
 			if boss.exposed(0):opening_ticks+=1
-			elif style=="selected":
+			if (style=="selected" and not boss.exposed(0)) or style=="n04_priority":
 				for p in range(1,boss.hp.size()):
 					if boss.exposed(p):part=p;break
 			target=boss.target_center(part).x
@@ -137,6 +141,7 @@ func play_row(scene:Sortie,mouse:bool,rank:int,style:String,ceiling_ticks:=MAX_T
 				fire=true
 				break
 		target=curve_safe_target(scene,target)
+		if style=="n04_center":target=360.0;fire=true
 		if style=="stationary" and boss==null and scene.encounter.waves[waves.wave_index].id in [&"r18_entry_sweep",&"r20_final_cross"]:
 			# Deliberate diagnostic: keep firing straight down center
 			# through the actual visible side-crossing attack.
