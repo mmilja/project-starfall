@@ -57,7 +57,7 @@ func _ready() -> void:
 	rank=SpinBox.new();rank.min_value=1;rank.max_value=20;rank.value=3;rank.step=1;page.add_child(rank)
 	_label("Loaner equipment")
 	for slot in ["primary","secondary","utility"]:
-		pickers[slot] = _choice(slot.capitalize(),Fit.Modules.SLOT_MODULES[slot])
+		pickers[slot] = _choice(slot.capitalize(),Fit.Modules.active_slot(slot))
 	pickers.secondary_path = _choice("Secondary path",Fit.PATHS)
 	pickers.utility_path = _choice("Utility path",Fit.PATHS)
 	status = Label.new()
