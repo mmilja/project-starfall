@@ -16,6 +16,20 @@ const SLOT_MODULES := {
 }
 
 
+## Catalog retains historical reward IDs and receipts, but the live Hangar
+## only equips six utility bodies. Two recovered parts extend the Standard Rig.
+const RIG_UPGRADES := {"flux_regulator":"A","quick_charge_cell":"B"}
+const ACTIVE_UTILITIES := ["standard_shield","vector_lens","engine_accelerator","reflection_lens","warden_shield_core","induction_coil"]
+
+static func active_slot(slot:String)->Array:
+	return ACTIVE_UTILITIES if slot=="utility" else SLOT_MODULES[slot]
+
+static func rig_upgrade_label(id:String)->String:
+	match id:
+		"flux_regulator":return "Rig A · Flux Regulator"
+		"quick_charge_cell":return "Rig B · Supply Cell"
+	return ""
+
 const ACCELERATOR_EFFECT := "25% faster steering at stock rank; earned paths tune movement."
 
 const ACQUISITION := {
