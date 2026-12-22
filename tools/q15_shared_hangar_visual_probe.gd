@@ -80,6 +80,21 @@ func launch_shell(panel:Node, launch_name:String)->Button:
 		roadmap.pressed.emit()
 		check(not roadmap_panel.visible,"Roadmap collapses without changing selected or launch authority")
 
+	# Both current paths are direct controls; adapters are not duplicate UI.
+	for picker_name in ["FitSecondaryPath","FitUtilityPath"] if launch_name=="LaunchLiveRoute" else ["ExpertSecondaryPath","ExpertUtilityPath"]:
+		var adapter:OptionButton=panel.find_child(picker_name,true,false)
+		var cards:VBoxContainer=panel.find_child(picker_name+"Cards",true,false)
+		check(adapter!=null and not adapter.visible and cards!=null and cards.visible,"Visible path cards with a hidden single signal adapter")
+		if cards==null:continue
+		for branch in Fit.PATHS:
+			var row:=cards.get_node("Choice"+branch)
+			check(row.get_child(0) is Button and not row.get_child(1).text.is_empty(),"Direct choice has a legible effect")
+
+	var util:OptionButton=panel.find_child("FitUtility" if launch_name=="LaunchLiveRoute" else "ExpertFitUtility",true,false)
+	check(util!=null and util.item_count==6,"Current Hangar offers six utility bodies only")
+	if util!=null:
+		for i in util.item_count:check(util.get_item_metadata(i) not in Fit.Modules.RIG_UPGRADES,"Recovered parts are not selectable utility bodies")
+
 	var display:=panel.find_child("FitPreview",true,false)
 	var rank:=panel.find_child("PreviewWeaponTier",true,false) as SpinBox
 	check(display!=null and rank!=null and display.find_child("ActualFittings",true,false)!=null, "Shared real fitted ship and rank preview")
@@ -104,6 +119,86 @@ func launch_shell(panel:Node, launch_name:String)->Button:
 const SecondaryArt := preload("res://art/vanguard/friendly_secondary_art.gd")
 
 const UtilityArt := preload("res://art/vanguard/core_utility_art.gd")
+
+## Actual current admission and physical pickup construction, driven to R5
+## with the existing named proof callbacks. Historical authored E09/E14/E15
+## cases remain in the full gate.
+func verify_rig_upgrade_admission()->void:
+	var R:=preload("res://combat/run_state.gd")
+	for path in ["A","B"]:
+		for earned in [false,true]:
+			var test_store:=Store.new()
+			test_store.save_path=Scope.campaign_path()
+			set_integrated(test_store)
+			test_store.profile=test_store.fresh_profile()
+			var token:String=Fit.Utility.FLUX if path=="A" else Fit.Utility.SUPPLY
+			if earned:test_store.profile.owned_modules.append(token)
+			# Old owned equipped IDs migrate only their live draft, never the
+			# historical equipment or reward data on disk.
+			if earned:
+				test_store.profile.equipment.utility=token
+				var previous:Dictionary=test_store.profile.duplicate(true)
+				var migrated:=Fit.current_draft(test_store)
+				check(migrated.gear.utility==Fit.Utility.RIG and migrated.utility_path==path and test_store.profile==previous,"Owned retired fit maps to its Rig path without rewriting career")
+				var retired:=migrated.duplicate(true)
+				retired.gear.utility=token
+				check(not Fit.inspect(test_store,Fit.ROUTE,retired,true).ok,"Current admission rejects retired selectable utility")
+				test_store.profile.preset_slots[0]={"gear":test_store.profile.equipment.duplicate(),"style":test_store.profile.equipped_style,"choices":test_store.profile.appearance_choices.duplicate()}
+				check(Fit.preset_draft(test_store,0).gear.utility==Fit.Utility.RIG and Fit.preset_draft(test_store,0).utility_path==path,"Owned old preset maps to canonical path")
+			var chosen:=Fit.current_draft(test_store)
+			chosen.utility_path=path
+			var actual:=Fit.inspect(test_store,Fit.ROUTE,chosen,true)
+			check(actual.ok,"Both basic Rig paths available before or after recovery")
+			if not actual.ok:test_store.free();continue
+			var session:=Session.from_title(test_store,Fit.ROUTE,false,false,true,"",false,{},true) as Session
+			var craft:=Fit.scene_for(actual.fit).instantiate() as Sortie
+			craft.sector_id=Fit.ROUTE
+			craft.encounter=test_store.catalog.sectors[Fit.ROUTE].encounter
+			check(craft.configure_core_campaign_sortie(test_store,"",{},session,actual.fit),"Actual current sortie accepts Rig fitting")
+			root.add_child(craft)
+			await quiet(craft)
+			var original:Dictionary=craft.qualification_attempt().entry
+			check(original.owned.has(token)==earned and original.owned.is_read_only(),"Authenticated owned recovery is frozen at admission")
+			# Existing named proof hooks drive only utility rank; no reward
+			# ownership, drop probability or campaign results are synthesized.
+			for wing in craft._utility._wave_proofs:craft._utility.wing_clear(wing)
+			for wave in craft._utility._priority_proofs:craft._utility.priority_defeat(wave,craft._utility._priority_proofs[wave],true)
+			craft._settle_tier_progression()
+			check(craft._utility.rank==5,"Current Rig reaches R5 on named proof callbacks")
+			var kind:int=R.Pickup.WEAPON if path=="A" else R.Pickup.MISSILE
+			var physical=craft._range._pickup_at(kind,Vector2(360,500))
+			var other=craft._range._pickup_at(R.Pickup.SHIELD,Vector2(360,500))
+			check(physical.fall_speed==(140.0 if path=="A" else 245.0) if earned else physical.fall_speed==200.0,"Earned enhancement changes only its physical drop timing")
+			check(other.fall_speed==200.0 and craft._utility.reach_bonus(kind)==8.0 and craft.run.passive_shield_cap==3,"Reach ceiling and shield cap preserved")
+			check(physical.reach_at_spawn==8.0 if earned and path=="B" else physical.reach_at_spawn<0.0,"Ammo timing and bounded reach snapshot at creation")
+			craft.retry()
+			await quiet(craft)
+			check(craft._utility.rank==1 and craft.qualification_attempt().entry.owned.has(token)==earned,"Retry preserves recovered part authority but resets run rank")
+			craft._show_results()
+			var results:=craft.get_node("%FinalScore").get_parent().get_node_or_null("ResultsProgress")
+			check(results!=null and results.has_node("RunRank") and results.has_node("RemainingRecovery"),"Actual current result panel distinguishes resources and sector recovery")
+			await close_scene(craft)
+			test_store.free()
+
+func verify_result_visual()->void:
+	var presentation:=preload("res://rc/results_progress.gd")
+	var box:=VBoxContainer.new()
+	var score:=Label.new();score.name="FinalScore";box.add_child(score)
+	root.add_child(box)
+	var stats:={"tier":7,"peak":9,"ammo":1,"ammo_cap":2,"shield":0,"shield_cap":3,"spent":2}
+	var id:=Fit.Utility.FLUX
+	presentation.render(box,stats,[id],[],[],[id],true,false,false,175,true)
+	var panel:=box.get_node("ResultsProgress")
+	var row:=panel.get_node("Result_"+id)
+	check("Pending save" in row.get_child(1).text and row.get_child(0).modulate==Color.WHITE,"Pending result never claims permanent unlock and uses accessible gear glyph")
+	check("tier 7" in panel.get_node("RunRank").get_child(1).text and "peak 9" in panel.get_node("RunRank").get_child(1).text,"Temporary rank and peak represented separately")
+	presentation.render(box,stats,[id],[],[id],[],true,true,false,175,true)
+	panel=box.get_node("ResultsProgress")
+	check("Unlocked" in panel.get_node("Result_"+id).get_child(1).text and not panel.has_node("RemainingRecovery"),"Banked owned component distinct from remaining recovery")
+	presentation.render(box,stats,[],[],[],[id],false,false,true,100,false)
+	panel=box.get_node("ResultsProgress")
+	check(not panel.has_node("Result_"+id) and not panel.has_node("RemainingRecovery"),"Lab never presents permanent reward")
+	box.free()
 
 func verify()->void:
 	verify_hardware_atlas()
@@ -132,7 +227,7 @@ func verify()->void:
 	var early: Dictionary = SecondaryArt.preview("anchor_shot","A",5).firing
 	var planned: Dictionary = SecondaryArt.preview("anchor_shot","B",5).firing
 	check(early.arm < planned.arm and early.half_length < planned.half_length, "Anchor model reads actual arming time and segment width")
-	check(UtilityArt.LABELS.size()==8 and UtilityArt.LABELS.keys().all(func(id):return id in Fit.Modules.SLOT_MODULES.utility), "All current utility roles have distinct visual symbols")
+	check(UtilityArt.LABELS.size()==8 and UtilityArt.LABELS.keys().all(func(id):return id in Fit.Modules.SLOT_MODULES.utility), "Six equipment bodies and two recovery components retain distinct visual symbols")
 	var utility_draft := {"gear":{"utility":"reflection_lens","primary":"threadbeam","secondary":"missile_burst"},"utility_path":"A","secondary_path":"Stock"}
 	check(UtilityArt.preview_id(utility_draft).is_empty(), "No icon promises an effect for an incompatible Threadbeam lens")
 	utility_draft.gear.primary="pulse_cannon"
@@ -175,7 +270,9 @@ func verify()->void:
 	check(normal_path.is_item_disabled(0) and normal_path.is_item_disabled(1) and not normal_path.is_item_disabled(2) and normal_path.selected==0,
 		"Normal preserves the selected path and shows the one legal shield retrieval path")
 	check(normal_menu.options.find_child("LaunchLiveRoute", true, false).disabled, "Inadmissible shield stock does not launch")
-	_select_value(normal_path, "B")
+	var shield_b:Button=normal_menu.options.find_child("FitUtilityPathCards",true,false).get_node("ChoiceB/SelectB")
+	shield_b.pressed.emit()
+	check(normal_path.selected==2 and shield_b.button_pressed,"Direct B choice updates exact selected path")
 	check(not normal_menu.options.find_child("LaunchLiveRoute", true, false).disabled, "Passive shield retrieval B stays launchable")
 	normal_menu.options.find_child("CompareEquippedFit",true,false).pressed.emit()
 	var comparison: Label = normal_menu.options.find_child("FitComparison",true,false)
@@ -190,6 +287,7 @@ func verify()->void:
 	for spec in [["ExpertJourneyBriefing","LaunchExpertStage",8],["FullBulletBriefing","LaunchFullBulletStage",3],["ExpertBulletShell","LaunchExpertBulletShell",8]]:
 		# Exercise the common live shell without inventing record or unlock
 		# authority. R37 and the full campaign cover the real mode admissions.
+		var remembered:=Fit.last_valid_draft(store,Fit.ROUTE)
 		var holder:=CurrentJourney.new()
 		holder._store=store
 		holder._briefing_scale_override=130
@@ -199,6 +297,11 @@ func verify()->void:
 		var panel:=scene.get_node_or_null(spec[0])
 		if panel==null:continue
 		var launch:=launch_shell(panel,spec[1])
+		var fit_source:OptionButton=panel.find_child("FitSource",true,false)
+		var prev_utility:OptionButton=panel.find_child("ExpertFitUtility",true,false)
+		check(not remembered.is_empty() and fit_source.get_selected_metadata()==-3 and prev_utility.get_selected_metadata()==remembered.gear.utility,"Last valid fitting offered directly without changing saved gear")
+		fit_source.select(0);fit_source.item_selected.emit(0)
+		check(prev_utility.get_selected_metadata()==Fit.current_draft(store).gear.utility,"Explicit equipped source switches in the same Hangar")
 		var compare:Button=panel.find_child("CompareEquippedFit",true,false)
 		var compare_text:Label=panel.find_child("FitComparison",true,false)
 		check(compare!=null and compare_text!=null and not compare_text.visible,"Shared numerical comparison collapsed")
@@ -216,7 +319,11 @@ func verify()->void:
 		var utility: OptionButton = panel.find_child("ExpertFitUtility",true,false)
 		var path: OptionButton = panel.find_child("ExpertUtilityPath",true,false)
 		_select_value(utility, Fit.Utility.ENGINE)
-		_select_value(path, "B")
+		var engine_stock:Label=panel.find_child("ExpertUtilityPathCards",true,false).get_node("ChoiceStock/Effect")
+		check("125% steering" in engine_stock.text,"Engine Stock shows its real steering bonus")
+		var engine_b:Button=panel.find_child("ExpertUtilityPathCards",true,false).get_node("ChoiceB/SelectB")
+		engine_b.pressed.emit()
+		check(path.selected==2 and engine_b.button_pressed,"Alternate mode direct B selection updates exact path")
 		check("145% transit, 110% firing" in compare_text.text,"Actual Engine B path values used, separate from preview weapon tier")
 		_select_value(utility, Fit.Utility.Focus.ID)
 		check(utility.get_item_text(utility.selected) == "Focus Lens" and path.is_item_disabled(0) and not path.is_item_disabled(1),
@@ -230,12 +337,17 @@ func verify()->void:
 		check(not launch.disabled and path.selected == 1, "Fix pairing without silently switching the selected utility path")
 		_select_value(utility, Fit.Utility.Induction.ID)
 		var secondary_path: OptionButton = panel.find_child("ExpertSecondaryPath",true,false)
-		_select_value(secondary_path, "A")
+		var secondary_a:Button=panel.find_child("ExpertSecondaryPathCards",true,false).get_node("ChoiceA/SelectA")
+		secondary_a.pressed.emit()
+		check(secondary_path.selected==1 and secondary_a.button_pressed,"Direct secondary selection preserves A/B authority")
 		check(launch.disabled and path.is_item_disabled(1), "Induction cannot attach to a ranked secondary")
 		_select_value(secondary_path, "Stock")
 		check(not launch.disabled and not path.is_item_disabled(1), "Stock compatible secondary restores admitted Induction")
 		panel.free()
 	check(store.profile==before,"Hangar does not mutate career save")
+	check(Fit.Modules.ACTIVE_UTILITIES.size()==6 and Fit.Modules.RIG_UPGRADES.size()==2,"Six active utility bodies and two distinct recovery upgrades")
+	await verify_rig_upgrade_admission()
+	verify_result_visual()
 	print("Q15 current shared Hangar presentations=4 failures=%d"%failures)
 	scene.free()
 	await close_scene(current_scene)
