@@ -45,6 +45,9 @@ func verify()->void:
 		if count>0:
 			check(source.demo_specs.size()==3 and session.authorizes_demo(source.demo_base,source.demo_specs,scene) and scene._waves._equipment_demo_gates.size()==3,"Actual three distinct demo gates")
 			check(not scene._waves.core_sector_rewards.has(&"p00_approach"),"Old Sweep entitlement removed")
+			var sweep_rows:Array=scene._waves.core_sector_rewards.keys().filter(func(w):return String(w).begins_with("p04_relay_gantry") and scene._waves.core_sector_rewards[w].get(&"p04_gantry_right",{}).get("id",&"")==Demo.SWEEP)
+			check(sweep_rows.size()==(1 if count==1 else 0),"Actual later Sweep source, absent after owned")
+			check(Fit.Modules.ACQUISITION["sweep_disc"]=="After the Sweep Disc demonstration, collect the marked Relay Gantry right Rook recovery and win Dead Colony.","Sweep acquisition copy matches live source and demo gate")
 			prefer_moved_recovery=true
 			safe_rail_pickup_focus=true
 		var row:=play_row(scene,count==2,scene.run.primary_tier,"careful",30000,false,false,false,false,&"",observe)
