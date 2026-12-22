@@ -57,6 +57,19 @@ const ACQUISITION := {
 	"induction_coil": "Recover the Foundry Sentinel's intact coil.",
 }
 
+# Compact visible recovery cues use the same source identity as ACQUISITION.
+# These describe the authored source only; they cannot authorize a reward.
+const RECOVERY_CUE := {
+	"pulse_cannon": "Starter equipment", "missile_burst": "Starter equipment", "standard_shield": "Starter equipment",
+	"plasma_spreader": "Marked Rook", "engine_accelerator": "Marked Needle", "reflection_lens": "Marked Relay", "crossline_cannon": "Marked Bastion",
+	"warden_plasma_cannon": "Iron Warden · intact cannon", "warden_missile_rack": "Iron Warden · intact rack", "warden_shield_core": "Iron Warden · intact core",
+	"sweep_disc": "Relay Gantry · right Rook after demo", "anchor_shot": "Relay Gantry · tail Rook", "rail_capacitor": "Wave two · marked carrier", "induction_coil": "Foundry Sentinel · intact coil",
+	"threadbeam": "Split Signal · marked Rook", "flare_cannon": "Veil Frigate · intact emitter",
+	"interceptor_pod": "Feeding Lane · marked Rook", "quick_charge_cell": "Queen’s Corridor · marked Bastion", "relay_pod": "Brood Regent · intact signal organ",
+	"vector_lens": "Marked west Lens", "flux_regulator": "Gravity Custodian · intact field regulator",
+	"signal_dart": "Later Relay · marked Rook after demo",
+}
+
 const TRADE_OFFS := {
 	"anchor_shot": "Delayed stationary line: spends a charge even if no target crosses. Two charges.",
 	"pulse_cannon": "Narrow firing lanes leave the flanks open.",
