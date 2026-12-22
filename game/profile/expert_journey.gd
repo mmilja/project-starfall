@@ -241,12 +241,15 @@ func _build_briefing(scene:Node,route:String,draft:Dictionary,admit:Callable,ope
 	var view:Dictionary={}
 	var source:OptionButton
 	var carried:Dictionary={}
+	var previous:Dictionary={}
 	if current:
 		ConsoleSkin.ceramic_surface(frame, "panel", ConsoleSkin.CERAMIC_PANEL, ConsoleSkin.CERAMIC_EDGE)
 		view=CampaignFitView.preview_row(box,scale,int(descriptor.get("entry",Records.ENTRIES[Normal.CHAIN.find(route)])))
 		rows=view.equipment
 		if draft!=Fit.current_draft(_store):carried=draft.duplicate(true)
-		source=CampaignFitView.fit_source(_store,carried,-1 if carried.is_empty() else -2)
+		previous=Fit.last_valid_draft(_store,route)
+		if carried.is_empty() and not previous.is_empty():draft=previous.duplicate(true)
+		source=CampaignFitView.fit_source(_store,carried,-2 if not carried.is_empty() else (-3 if not previous.is_empty() else -1),previous)
 		rows.add_child(source)
 	var pickers:={}
 	for slot in ["primary","secondary","utility"]:
@@ -256,6 +259,9 @@ func _build_briefing(scene:Node,route:String,draft:Dictionary,admit:Callable,ope
 		pickers[slot]=picker
 	var secondary:=_picker(rows,"ExpertSecondaryPath","Secondary path",Fit.PATHS,draft.secondary_path)
 	var utility:=_picker(rows,"ExpertUtilityPath","Utility path",Fit.PATHS,draft.utility_path)
+	if current:
+		CampaignFitView.attach_path_cards(secondary,scale)
+		CampaignFitView.attach_path_cards(utility,scale)
 
 	var info:=Label.new();info.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;box.add_child(info)
 	var launch:=Button.new();launch.name=descriptor.get("launch_name","LaunchExpertStage");launch.text=descriptor.get("launch_label","Launch Expert stage (internal)");box.add_child(launch)
@@ -276,11 +282,15 @@ func _build_briefing(scene:Node,route:String,draft:Dictionary,admit:Callable,ope
 			next.gear[slot]=p.get_item_metadata(p.selected)
 		next.secondary_path=secondary.get_item_metadata(secondary.selected)
 		next.utility_path=utility.get_item_metadata(utility.selected)
-		if current: CampaignFitView.utility_options(utility,_store,route,next)
+		if current:
+			CampaignFitView.utility_options(utility,_store,route,next)
+			CampaignFitView.refresh_path_cards(secondary,next,false)
+			CampaignFitView.refresh_path_cards(utility,next,true,_store.profile.owned_modules)
 		if not view.is_empty():
 			view.preview.set_draft(next)
-			if comparison.visible:comparison.text=CampaignFitView.compare_at_rank(Fit.current_draft(_store),next,int(view.rank_control.value))
+			if comparison.visible:comparison.text=CampaignFitView.compare_at_rank(Fit.current_draft(_store),next,int(view.rank_control.value),_store.profile.owned_modules)
 		var proof:=Fit.inspect(_store,route,next,true)
+		if current and proof.ok:Fit.remember_valid_draft(_store,route,next)
 		launch.disabled=not proof.ok
 		info.text="Entry tier %d · cap %d · zero shields · selected owned fitting"%[descriptor.get("entry",Records.ENTRIES[Normal.CHAIN.find(route)]),descriptor.get("cap",30 if bool(_store.get_meta("starfall_rc2_paced_expert",false)) else 15)] if proof.ok else (CampaignFitView.utility_incompatibility(next,proof.reason) if current else proof.reason)
 		return proof
@@ -293,7 +303,7 @@ func _build_briefing(scene:Node,route:String,draft:Dictionary,admit:Callable,ope
 	secondary.item_selected.connect(func(_i):validate.call());utility.item_selected.connect(func(_i):validate.call())
 	if is_instance_valid(source):
 		source.item_selected.connect(func(index:int):
-			var fit:=CampaignFitView.source_draft(_store,int(source.get_item_metadata(index)),carried)
+			var fit:=CampaignFitView.source_draft(_store,int(source.get_item_metadata(index)),carried,previous)
 			if fit.is_empty():return
 			draft.clear()
 			draft.merge(fit,true)

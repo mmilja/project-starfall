@@ -26,6 +26,7 @@ const REACH := [0, 2, 4, 6, 8]
 
 var _id := ""
 var _path := ""
+var _rig_timing := false
 var _accepted := {}
 var _pending := {}
 var _wave_proofs: Array = WAVE_PROOFS
@@ -34,9 +35,10 @@ var rank: int:
 	get: return 1 + _accepted.size()
 
 
-func configure(id: String, path: String) -> bool:
+func configure(id: String, path: String, rig_timing := false) -> bool:
 	_id = id if LABELS.has(id) and path in ["A", "B"] and (id != SHIELD or path == "B") else ""
 	_path = path if not _id.is_empty() else ""
+	_rig_timing = _id == RIG and rig_timing
 	_accepted.clear()
 	_pending.clear()
 	_wave_proofs = WAVE_PROOFS
@@ -122,6 +124,9 @@ func secondary_travel(id: String) -> Dictionary:
 
 
 func fall_speed(kind: int, stock: float) -> float:
+	if _rig_timing:
+		if _path == "A" and kind == State.Pickup.WEAPON: return FLUX_A[rank-1]
+		if _path == "B" and kind == State.Pickup.MISSILE: return SUPPLY_B[rank-1]
 	if _id == SUPPLY and kind == State.Pickup.MISSILE:
 		return (SUPPLY_B if _path == "B" else SUPPLY_A)[rank - 1]
 	if _id != FLUX or kind != State.Pickup.WEAPON:
@@ -130,7 +135,7 @@ func fall_speed(kind: int, stock: float) -> float:
 
 
 func freeze_missile_reach(kind: int) -> bool:
-	return _id == SUPPLY and kind == State.Pickup.MISSILE
+	return (_id == SUPPLY or (_rig_timing and _path == "B")) and kind == State.Pickup.MISSILE
 
 
 func snapshot() -> Dictionary:
