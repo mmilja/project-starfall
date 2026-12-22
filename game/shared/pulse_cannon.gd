@@ -157,6 +157,11 @@ func fire_held() -> bool:
 	return held and not _wait_for_fire_release
 
 
+## Read-only movement witness; no firing cadence or projectile changes.
+func firing_recovery_active() -> bool:
+	return _cooldown > 0.000001
+
+
 func feature_label(tier:int)->String:
 	if _extended_pulse(tier):return ExtendedPulse.LABELS[tier]
 	if _expert_pulse(tier):return ExpertPulse.LABELS[tier]

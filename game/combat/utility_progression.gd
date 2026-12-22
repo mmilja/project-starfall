@@ -20,7 +20,7 @@ const LABELS := {RIG: "Standard Rig", ENGINE: "Engine Accelerator", Focus.ID: "F
 const WAVE_PROOFS := [&"scout_entries", &"bastion_lane"]
 const PRIORITY_PROOFS := {&"center_flanks": &"center_right", &"offset_passes": &"shield_rook"}
 const ENGINE_A := [1.25, 1.27, 1.30, 1.32, 1.35]
-const ENGINE_B := [1.25, 1.27, 1.28, 1.30, 1.32]
+const ENGINE_B := [1.25, 1.27, 1.34, 1.39, 1.45]
 const ENGINE_B_FIRING := [1.25, 1.27, 1.20, 1.15, 1.10]
 const REACH := [0, 2, 4, 6, 8]
 
@@ -95,12 +95,14 @@ func reach_bonus(kind: int) -> float:
 	return 2.0
 
 
-func steering(firing: bool) -> float:
+func steering(firing: bool, recovering := false) -> float:
 	if _id != ENGINE:
 		return 1.0
 	if _path == "A":
 		return ENGINE_A[rank - 1]
-	return (ENGINE_B_FIRING if firing else ENGINE_B)[rank - 1]
+	# Transit specialization should reward genuinely ceasing fire, not
+	# releasing the button between two still-committed volleys.
+	return (ENGINE_B_FIRING if firing or (rank >= 3 and recovering) else ENGINE_B)[rank - 1]
 
 
 func primary_width() -> float:

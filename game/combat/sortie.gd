@@ -1093,7 +1093,7 @@ func _restart_attempt(reproduced: Dictionary) -> void:
 	if utility_enabled and gear.utility == UtilityProgression.Vector.ID:
 		_cannon.own_motion_heading = func() -> float: return _utility.moving_heading(_ship.straight_lateral_ratio)
 	if utility_enabled and gear.utility == UtilityProgression.ENGINE:
-		_ship.straight_movement_modifier = func() -> float: return _utility.steering(_cannon.fire_held())
+		_ship.straight_movement_modifier = func() -> float: return _utility.steering(_cannon.fire_held(), _cannon.firing_recovery_active())
 	if core and core_control_hud_fixture:
 		if _core_bindings == null:
 			_core_bindings = CoreBindings.new(get_instance_id())
