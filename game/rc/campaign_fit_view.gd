@@ -89,7 +89,8 @@ static func recovery_roadmap(parent:BoxContainer,store:Node,scale_percent:int)->
 			row.add_child(icon)
 			var owned:bool=id in store.profile.owned_modules
 			var state:="Owned" if owned else ("Recoverable" if accessible else "Sector locked")
-			var text:=_label(row,module_label(id)+" · "+state+(" · boss choice" if id in BOSS_RECOVERY and accessible else ""),scale_percent)
+			var upgrade:=Fit.Modules.rig_upgrade_label(id)
+			var text:=_label(row,(module_label(id) if upgrade.is_empty() else upgrade+" upgrade")+" · "+state+(" · boss choice" if id in BOSS_RECOVERY and accessible else ""),scale_percent)
 			text.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 			text.tooltip_text=Fit.Modules.ACQUISITION.get(id,"") if accessible else "Unlock this Normal sector first."
 			icon.tooltip_text=text.tooltip_text
@@ -110,7 +111,7 @@ static func _label(box:BoxContainer,text:String,scale_percent:int)->Label:
 static func owned_options(picker:OptionButton,slot:String,owned:Array,selected:String)->void:
 	picker.clear()
 	picker.fit_to_longest_item=false
-	for id in Fit.Modules.SLOT_MODULES[slot]:
+	for id in Fit.Modules.active_slot(slot):
 		var unlocked:bool=id in owned
 		picker.add_item(module_label(id)+("" if unlocked else " · locked"))
 		var last:=picker.item_count-1
@@ -118,14 +119,14 @@ static func owned_options(picker:OptionButton,slot:String,owned:Array,selected:S
 		picker.set_item_disabled(last,not unlocked)
 		picker.get_popup().set_item_tooltip(last,Fit.Modules.EFFECTS.get(id,"") if unlocked else "See Equipment recovery.")
 		if id==selected:picker.select(last)
-	if selected not in Fit.Modules.SLOT_MODULES[slot]:
+	if selected not in Fit.Modules.active_slot(slot):
 		picker.add_item("Unavailable saved module")
 		var last:=picker.item_count-1
 		picker.set_item_metadata(last,selected)
 		picker.set_item_disabled(last,true)
 		picker.select(last)
 
-static func fit_source(store:Node,carried:Dictionary,selected:int)->OptionButton:
+static func fit_source(store:Node,carried:Dictionary,selected:int,last_draft:Dictionary={})->OptionButton:
 	var picker:=OptionButton.new()
 	picker.name="FitSource"
 	picker.fit_to_longest_item=false
@@ -135,6 +136,11 @@ static func fit_source(store:Node,carried:Dictionary,selected:int)->OptionButton
 		picker.add_item("Previous fit")
 		picker.set_item_metadata(1,-2)
 		if selected==-2:picker.select(1)
+	if not last_draft.is_empty():
+		picker.add_item("Last selected fit")
+		var slot:=picker.item_count-1
+		picker.set_item_metadata(slot,-3)
+		if selected==-3:picker.select(slot)
 	for index in store.profile.preset_slots.size():
 		var preset:Variant=store.profile.preset_slots[index]
 		if preset==null:continue
@@ -144,7 +150,8 @@ static func fit_source(store:Node,carried:Dictionary,selected:int)->OptionButton
 		if selected==index:picker.select(last)
 	return picker
 
-static func source_draft(store:Node,source:int,carried:Dictionary)->Dictionary:
+static func source_draft(store:Node,source:int,carried:Dictionary,last:Dictionary={})->Dictionary:
+	if source==-3:return last.duplicate(true)
 	if source==-2:return carried.duplicate(true)
 	if source==-1:return Fit.current_draft(store)
 	return Fit.preset_draft(store,source)
@@ -163,10 +170,71 @@ static func utility_options(picker: OptionButton, store: Node, route: String, dr
 		var desc: String = "No utility bonus" if i == 0 else descriptors[i-1]
 		picker.set_item_disabled(i, not proof.ok)
 		picker.set_item_text(i, path + " · " + desc + ("" if proof.ok else " · unavailable"))
-		picker.get_popup().set_item_tooltip(i, utility_path_help(utility, path) if proof.ok else utility_incompatibility(draft, proof.reason))
+		picker.get_popup().set_item_tooltip(i, utility_path_help(utility, path) if proof.ok else utility_incompatibility(candidate, proof.reason))
 	picker.fit_to_longest_item = false
 	picker.tooltip_text = utility_path_help(utility, chosen)
 
+## The existing picker remains the single selection signal/metadata adapter.
+## The player sees direct visible choices instead of opening a dropdown.
+static func attach_path_cards(picker:OptionButton,scale_percent:int)->void:
+	var parent:=picker.get_parent()
+	var group:=VBoxContainer.new()
+	group.name=picker.name+"Cards"
+	group.add_theme_constant_override("separation",4)
+	parent.add_child(group)
+	parent.move_child(group,picker.get_index()+1)
+	picker.hide()
+	picker.focus_mode=Control.FOCUS_NONE
+	for i in Fit.PATHS.size():
+		var row:=HBoxContainer.new()
+		row.name="Choice"+Fit.PATHS[i]
+		group.add_child(row)
+		var button:=Button.new()
+		button.name="Select"+Fit.PATHS[i]
+		button.custom_minimum_size=Vector2(76,38)*scale_percent/100.0
+		button.add_theme_font_size_override("font_size",int(16*scale_percent/100.0))
+		button.toggle_mode=true
+		Console.ceramic_briefing_button(button,false)
+		row.add_child(button)
+		var detail:=_label(row,"",scale_percent)
+		detail.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+		detail.name="Effect"
+		button.pressed.connect(func():
+			if picker.is_item_disabled(i):return
+			picker.select(i)
+			picker.item_selected.emit(i))
+	picker.set_meta("path_cards",group)
+
+
+static func refresh_path_cards(picker:OptionButton,draft:Dictionary,utility:bool,owned:Array=[])->void:
+	if not picker.has_meta("path_cards"):return
+	var group:VBoxContainer=picker.get_meta("path_cards")
+	var id:String=draft.gear.utility if utility else draft.gear.secondary
+	var labels:Array=(Fit.UTILITY_LABELS if utility else Fit.SECONDARY_LABELS).get(id,["Unavailable","Unavailable"])
+	for i in Fit.PATHS.size():
+		var path:String=Fit.PATHS[i]
+		var row:=group.get_node("Choice"+path)
+		var button:Button=row.get_child(0)
+		var label:Label=row.get_child(1)
+		var candidate:=draft.duplicate(true)
+		candidate["utility_path" if utility else "secondary_path"]=path
+		var selected:bool=picker.selected==i
+		button.set_pressed_no_signal(selected)
+		button.text=path+(" ✓" if selected else "")
+		button.disabled=picker.is_item_disabled(i)
+		var caption:String=("Fixed steering" if id==Fit.Utility.ENGINE else "No bonus") if utility and i==0 else ("Standard pattern" if i==0 else labels[i-1])
+		var value:String=_utility_stats(id,candidate,owned) if utility else _secondary_stats(id,path)
+		var prefix:=module_label(id)+" "+path
+		value=value.trim_prefix(prefix).strip_edges()
+		label.text=caption+(" "+value if not value.is_empty() else "")
+		if button.disabled:
+			label.text=caption+" · unavailable"
+			button.tooltip_text=picker.get_popup().get_item_tooltip(i)
+			label.tooltip_text=button.tooltip_text
+		else:
+			button.tooltip_text=utility_path_help(id,path) if utility else label.text
+			label.tooltip_text=button.tooltip_text
+		label.modulate=Color.WHITE if not button.disabled else Color(0.65,0.65,0.65)
 static func module_label(id: String) -> String:
 	return Fit.Utility.LABELS.get(id, id.replace("_", " ").capitalize())
 
@@ -188,7 +256,7 @@ static func utility_incompatibility(draft: Dictionary, fallback: String) -> Stri
 
 static func utility_path_help(id: String, path: String) -> String:
 	if path == "Stock":
-		return "Neutral fit. No utility bonus; shields come from pickups."
+		return "Fixed 25% faster steering; no rank specialization." if id==Fit.Utility.ENGINE else "Neutral fit. No utility bonus; shields come from pickups."
 	var first := path == "A"
 	match id:
 		Fit.Utility.RIG: return "Reach weapon upgrades from farther away." if first else "Reach ammo and score pickups from farther away."
@@ -203,7 +271,7 @@ static func utility_path_help(id: String, path: String) -> String:
 
 ## Compare the same representative volley at the selected preview tier.
 ## Do not convert a single volley into DPS, or promise a live entry tier.
-static func compare_at_rank(equipped: Dictionary, draft: Dictionary, rank: int) -> String:
+static func compare_at_rank(equipped: Dictionary, draft: Dictionary, rank: int, owned:Array=[]) -> String:
 	var old: Dictionary = equipped.gear
 	var new: Dictionary = draft.gear
 	var a := _primary_stats(old.primary, rank)
@@ -217,7 +285,7 @@ static func compare_at_rank(equipped: Dictionary, draft: Dictionary, rank: int) 
 		"Secondary stock: %d → %d" % [stock_a,stock_b],
 		"Path stats · Stock or rank 5 preview",
 		"%s → %s" % [_secondary_stats(old.secondary,equipped.get("secondary_path","Stock")), _secondary_stats(new.secondary,draft.get("secondary_path","Stock"))],
-		"Utility: %s → %s" % [_utility_stats(old.utility,equipped),_utility_stats(new.utility,draft)]])
+		"Utility: %s → %s" % [_utility_stats(old.utility,equipped,owned),_utility_stats(new.utility,draft,owned)]])
 
 static func _secondary_stats(id:String,path:String)->String:
 	var model:=SecondaryArt.preview(id,path,1 if path=="Stock" else 5)
@@ -225,20 +293,20 @@ static func _secondary_stats(id:String,path:String)->String:
 	var f:Dictionary=model.get("firing",{})
 	match id:
 		"missile_burst":
-			if not model.is_empty():value+=" (±%d°)"%int(model.rows[2].angle)
+			if not model.is_empty():value+=" (±%d°, %dpx/s center)"%[int(model.rows[2].angle),int(model.rows[1].speed)]
 		"sweep_disc":value+=" (%dpx reach)"%int(model.get("reach",0))
-		"warden_missile_rack":value+=" (±%d° lock)"%int(f.get("half_angle",0))
-		"relay_pod":value+=" (%.2fs delay)"%float(f.get("delay",0))
+		"warden_missile_rack":value+=" (±%d° lock, %.2fs guidance)"%[int(f.get("half_angle",0)),float(f.get("guidance_delay",0))]
+		"relay_pod":value+=" (%dpx ahead, %.2fs delay)"%[int(f.get("anchor",0)),float(f.get("delay",0))]
 		"rail_capacitor":value+=" (%dpx/s, %.2fs delay)"%[int(f.get("speed",0)),float(f.get("lead",0))]
 		"interceptor_pod":value+=" (%dpx, ±%d°, %d bolts)"%[int(f.get("range",0)),roundi(rad_to_deg(float(f.get("half_angle",0)))),int(f.get("cap",0))]
-		"signal_dart":value+=" (%.1fs mark)"%float(f.get("mark_seconds",0))
+		"signal_dart":value+=" (%.1fs mark, %dpx/s)"%[float(f.get("mark_seconds",0)),int(f.get("speed",0))]
 		"anchor_shot":value+=" (%dpx ahead, %.2fs arm)"%[int(f.get("distance",0)),float(f.get("arm",0))]
 	return value
 
-static func _utility_stats(id:String,draft:Dictionary)->String:
+static func _utility_stats(id:String,draft:Dictionary,owned:Array=[])->String:
 	var path:String=draft.get("utility_path","Stock")
 	var label:=module_label(id)+" "+path
-	if path=="Stock":return label
+	if path=="Stock":return label+" (%d%% steering)"%roundi(Fit.Utility.ENGINE_A[0]*100) if id==Fit.Utility.ENGINE else label
 	if path not in Fit.UTILITY_PATHS.get(id,[]):return label+" (unavailable)"
 	if id in [Fit.Utility.Focus.ID,Fit.Utility.Vector.ID] and draft.gear.primary=="threadbeam":return label+" (incompatible)"
 	if id==Fit.Utility.Induction.ID and (draft.get("secondary_path","Stock")!="Stock" or not Fit.Utility.Induction.supports(draft.gear.secondary)):return label+" (incompatible)"
@@ -247,7 +315,10 @@ static func _utility_stats(id:String,draft:Dictionary)->String:
 			var transit:float=Fit.Utility.ENGINE_A[4] if path=="A" else Fit.Utility.ENGINE_B[4]
 			var firing:float=Fit.Utility.ENGINE_A[4] if path=="A" else Fit.Utility.ENGINE_B_FIRING[4]
 			label+=" (%d%% transit, %d%% firing)"%[roundi(transit*100),roundi(firing*100)]
-		Fit.Utility.RIG:label+=" (+%dpx weapon, +%dpx ammo/score)"%([Fit.Utility.REACH[4],2] if path=="A" else [2,Fit.Utility.REACH[4]])
+		Fit.Utility.RIG:
+			label+=" (+%dpx weapon, +%dpx ammo/score)"%([Fit.Utility.REACH[4],2] if path=="A" else [2,Fit.Utility.REACH[4]])
+			if path=="A":label+= " · weapon fall %dpx/s"%int(Fit.Utility.FLUX_A[4]) if Fit.Utility.FLUX in owned else " · Flux upgrade recoverable"
+			else:label+= " · ammo fall %dpx/s"%int(Fit.Utility.SUPPLY_B[4]) if Fit.Utility.SUPPLY in owned else " · Supply upgrade recoverable"
 		Fit.Utility.Focus.ID:label+=" (%d%% pattern width)"%roundi(Fit.Utility.Focus.width(5,path)*100)
 		Fit.Utility.Vector.ID:label+=" (%+.0f° heading at right steering)"%rad_to_deg(Fit.Utility.Vector.bias(5,path,1.0))
 		Fit.Utility.SHIELD:label+=" (+%dpx shield reach)"%Fit.Utility.SHIELD_REACH_B[4]
