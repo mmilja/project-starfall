@@ -226,7 +226,7 @@ static func refresh_path_cards(picker:OptionButton,draft:Dictionary,utility:bool
 		var value:String=_utility_stats(id,candidate,owned) if utility else _secondary_stats(id,path)
 		var prefix:=module_label(id)+" "+path
 		value=value.trim_prefix(prefix).strip_edges()
-		label.text=caption+(" "+value if not value.is_empty() else "")
+		label.text=caption+(" · R5 preview" if i>0 else "")+(" "+value if not value.is_empty() else "")
 		if button.disabled:
 			label.text=caption+" · unavailable"
 			button.tooltip_text=picker.get_popup().get_item_tooltip(i)
