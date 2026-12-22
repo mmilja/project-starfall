@@ -655,6 +655,7 @@ func _private_fit_briefing() -> void:
 			fixture.free()
 			return
 		get_tree().change_scene_to_node(fixture), "LaunchLiveRoute", "primary")
+	CampaignFitView.recovery_roadmap(options,store,_scale_percent)
 	_button("Settings", _settings)
 	_button("Back to Campaign", _go.bind(context.TITLE))
 	_refresh_fit()
