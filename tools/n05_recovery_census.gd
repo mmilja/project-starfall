@@ -100,4 +100,3 @@ func verify()->void:
 	need(rows==(4 if choice[0]<0 else 1)*(6 if choice[1]<0 else 1)*choice[3],"complete census shard")
 	print("N05 complete rows=%d failures=%d"%[rows,failures])
 	quit(1 if failures>0 else 0)
-
