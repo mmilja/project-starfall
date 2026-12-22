@@ -1,0 +1,72 @@
+extends RefCounted
+## Pure result presentation: callers supply facts from frozen attempt and bank
+## state. Drawing this panel never grants a reward or advances a record.
+const Console:=preload("res://rc/console_theme.gd")
+const Gear:=preload("res://combat/pickup_presentation.gd")
+const View:=preload("res://rc/campaign_fit_view.gd")
+
+static func _text(parent:BoxContainer,text:String,scale:int,ink:Color)->Label:
+	var label:=Label.new()
+	label.text=text
+	label.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	label.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	label.add_theme_font_size_override("font_size",int(16*scale/100.0))
+	label.add_theme_color_override("font_color",ink)
+	parent.add_child(label)
+	return label
+
+static func _row(parent:BoxContainer,texture:Texture2D,ink:Color,text:String,scale:int)->HBoxContainer:
+	var row:=HBoxContainer.new()
+	row.add_theme_constant_override("separation",8)
+	parent.add_child(row)
+	var icon:=TextureRect.new()
+	icon.texture=texture
+	icon.modulate=ink
+	icon.custom_minimum_size=Vector2.ONE*int(25*scale/100.0)
+	icon.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
+	icon.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	row.add_child(icon)
+	_text(row,text,scale,Console.TEXT if ink!=Color.WHITE else Color.WHITE)
+	return row
+
+static func render(parent:VBoxContainer,stats:Dictionary,rewards:Array,previous_owned:Array,owned_now:Array,remaining:Array,normal:bool,banked:bool,practice:bool,scale:int,high:bool)->void:
+	var old:=parent.get_node_or_null("ResultsProgress")
+	if old!=null:
+		parent.remove_child(old)
+		old.free()
+	var panel:=VBoxContainer.new()
+	panel.name="ResultsProgress"
+	panel.add_theme_constant_override("separation",3)
+	parent.add_child(panel)
+	parent.move_child(panel,parent.get_node("FinalScore").get_index()+1)
+	var tint:=Color.WHITE if high else Console.CYAN
+	_text(panel,"Run resources",scale,tint)
+	_row(panel,Console.glyph("rank"),tint,"Weapon tier %d · peak %d"%[stats.tier,stats.peak],scale).name="RunRank"
+	_row(panel,Console.glyph("ammo"),tint,"Secondary %d/%d"%[stats.ammo,stats.ammo_cap],scale).name="RunAmmo"
+	_row(panel,Console.glyph("shield"),tint,"Shield %d/%d · %d spent"%[stats.shield,stats.shield_cap,stats.spent],scale).name="RunShield"
+	_text(panel,"Permanent recovery",scale,tint)
+	if practice:
+		_text(panel,"Practice only · no permanent rewards",scale,Console.TEXT)
+	elif not normal:
+		_text(panel,"Gear recovery belongs to Normal campaign",scale,Console.TEXT)
+	elif rewards.is_empty():
+		_text(panel,"No gear recovered",scale,Console.TEXT)
+	else:
+		for id in rewards:
+			var atlas:=AtlasTexture.new()
+			atlas.atlas=Gear.gear_atlas()
+			atlas.region=Rect2(Gear.gear_symbol_source(id))
+			var upgrade:=Gear.Modules.rig_upgrade_label(id)
+			var label:=View.module_label(id) if upgrade.is_empty() else upgrade+" upgrade"
+			# Only an authenticated bank and actual post-bank ownership merit
+			# a permanent "unlocked" label. A failed save remains pending.
+			var status:="Already owned" if id in previous_owned else ("Unlocked" if banked and id in owned_now else "Pending save")
+			_row(panel,atlas,Gear.gear_ink(id,high),label+" · "+status,scale).name="Result_"+id
+	if normal and not practice and not remaining.is_empty():
+		var names:=PackedStringArray()
+		for id in remaining:
+			var upgrade:=Gear.Modules.rig_upgrade_label(id)
+			names.append(View.module_label(id) if upgrade.is_empty() else upgrade+" upgrade")
+		var more:=_text(panel,"%d sector recoveries remain · see Hangar"%remaining.size(),scale,Console.TEXT)
+		more.name="RemainingRecovery"
+		more.tooltip_text="\n".join(names)
