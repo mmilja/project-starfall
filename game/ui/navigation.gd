@@ -579,10 +579,14 @@ func _private_fit_briefing() -> void:
 	if _normal_campaign.origin().kind == "standalone":
 		_private_text("Standalone replay · no new sector unlocks", 16, RCConsole.AMBER)
 	var carried := _normal_campaign.carried_fit_draft()
+	var previous:=CoreFit.last_valid_draft(store,_core_campaign_route)
 	if _fit_draft.is_empty():
 		if not carried.is_empty():
 			_fit_source = -2
 			_fit_draft = carried.duplicate(true)
+		elif not previous.is_empty():
+			_fit_source=-3
+			_fit_draft=previous.duplicate(true)
 		else: _fit_draft = CoreFit.current_draft(store)
 	var view:=CampaignFitView.preview_row(options,_scale_percent,_private_preview_tier,func(rank:int):
 		_private_preview_tier=rank
@@ -590,12 +594,9 @@ func _private_fit_briefing() -> void:
 	_private_fit_preview=view.preview
 	var rows:VBoxContainer=view.equipment
 	_private_fit_heading(rows, "Equipment")
-	var source:=CampaignFitView.fit_source(store,carried,_fit_source)
+	var source:=CampaignFitView.fit_source(store,carried,_fit_source,previous)
 	rows.add_child(source)
-	source.item_selected.connect(func(index: int):
-		_fit_source = source.get_item_metadata(index)
-		_fit_draft=CampaignFitView.source_draft(store,_fit_source,_normal_campaign.carried_fit_draft())
-		_private_fit_briefing.call_deferred())
+	var gear_pickers:Dictionary={}
 	for key: String in ["primary", "secondary", "utility"]:
 		var slot := key
 		_private_fit_heading(rows, slot.capitalize())
@@ -603,6 +604,7 @@ func _private_fit_briefing() -> void:
 		picker.name = "Fit" + slot.capitalize()
 		CampaignFitView.owned_options(picker,slot,store.profile.owned_modules,_fit_draft.gear[slot])
 		rows.add_child(picker)
+		gear_pickers[slot]=picker
 		picker.item_selected.connect(func(index: int):
 			if picker.is_item_disabled(index): return
 			_fit_draft.gear[slot] = picker.get_item_metadata(index)
@@ -612,11 +614,13 @@ func _private_fit_briefing() -> void:
 	_fit_secondary_path.name = "FitSecondaryPath"
 	_fit_secondary_path.fit_to_longest_item = false
 	rows.add_child(_fit_secondary_path)
+	CampaignFitView.attach_path_cards(_fit_secondary_path,_scale_percent)
 	_private_fit_heading(rows, "Utility path")
 	_fit_utility_path = OptionButton.new()
 	_fit_utility_path.name = "FitUtilityPath"
 	_fit_utility_path.fit_to_longest_item = false
 	rows.add_child(_fit_utility_path)
+	CampaignFitView.attach_path_cards(_fit_utility_path,_scale_percent)
 	for path in CoreFit.PATHS:
 		for picker in [_fit_secondary_path,_fit_utility_path]:
 			picker.add_item(path)
@@ -629,6 +633,15 @@ func _private_fit_briefing() -> void:
 	_fit_utility_path.item_selected.connect(func(index: int):
 		if _fit_utility_path.is_item_disabled(index): return
 		_fit_draft.utility_path = _fit_utility_path.get_item_metadata(index)
+		_refresh_fit())
+	source.item_selected.connect(func(index:int):
+		var next:=CampaignFitView.source_draft(store,int(source.get_item_metadata(index)),carried,previous)
+		if next.is_empty():return
+		_fit_source=source.get_item_metadata(index)
+		_fit_draft=next
+		for slot in gear_pickers:CampaignFitView.owned_options(gear_pickers[slot],slot,store.profile.owned_modules,next.gear[slot])
+		_fit_secondary_path.select(CoreFit.PATHS.find(next.secondary_path))
+		_fit_utility_path.select(CoreFit.PATHS.find(next.utility_path))
 		_refresh_fit())
 	_private_fit_detail = _private_text("", 17, RCConsole.TEXT)
 	_private_fit_detail.name = "FitDetails"
@@ -677,7 +690,7 @@ func _refresh_compare_stats() -> void:
 	if not is_instance_valid(_private_fit_compare): return
 	_private_fit_compare.visible = _compare_open
 	if _compare_open:
-		_private_fit_compare.text = CampaignFitView.compare_at_rank(CoreFit.current_draft(_core_campaign_store), _fit_draft, _private_preview_tier)
+		_private_fit_compare.text = CampaignFitView.compare_at_rank(CoreFit.current_draft(_core_campaign_store), _fit_draft, _private_preview_tier,_core_campaign_store.profile.owned_modules)
 
 
 func _refresh_fit() -> void:
@@ -690,8 +703,11 @@ func _refresh_fit() -> void:
 	var selected := CoreFit.inspect(_core_campaign_store, _core_campaign_route, _fit_draft, _normal_campaign.is_live_qualification())
 	_fit_status.text = selected.reason + "\nAppearance: " + String(_fit_draft.style).capitalize()
 	if _is_private_fit():
+		if selected.ok:CoreFit.remember_valid_draft(_core_campaign_store,_core_campaign_route,_fit_draft)
 		_fit_status.text = "Ready to launch · " + String(_fit_draft.style).capitalize() if selected.ok else selected.reason
 		CampaignFitView.utility_options(_fit_utility_path, _core_campaign_store, _core_campaign_route, _fit_draft)
+		CampaignFitView.refresh_path_cards(_fit_secondary_path,_fit_draft,false)
+		CampaignFitView.refresh_path_cards(_fit_utility_path,_fit_draft,true,_core_campaign_store.profile.owned_modules)
 		if not selected.ok: _fit_status.text = CampaignFitView.utility_incompatibility(_fit_draft, selected.reason)
 		_private_fit_details()
 	_fit_launch.disabled = not selected.ok or not _normal_campaign.can_brief(_core_campaign_store, _core_campaign_route)
