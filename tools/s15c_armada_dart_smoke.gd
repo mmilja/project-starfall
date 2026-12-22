@@ -41,6 +41,8 @@ func verify()->void:
 		var reward_rows:Dictionary=scene._waves.core_sector_rewards
 		if count>4:
 			check(reward_rows.get(&"r23_2_3",{}).has(&"r23_2_3_relief")== (count==5),"Actual later Dart source, absent after owned")
+			check(not reward_rows.has(&"picket_line"),"Old Dart entitlement removed")
+			check(Fit.Modules.ACQUISITION["signal_dart"]=="After the Signal Dart demonstration, collect the marked Rook recovery in a later Relay formation and win Final Armada.","Dart acquisition copy matches live source and demo gate")
 			scene._waves.authored_enemy_defeated.connect(func(wave,id,pos):
 				if scene.encounter.waves[wave].id==&"r23_2_3" and id==&"r23_2_3_relief":lethal_positions.append(pos))
 			prefer_moved_recovery=true
