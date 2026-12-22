@@ -76,6 +76,35 @@ func toggle(scene: Sortie) -> void:
 	event.pressed = false
 	scene._unhandled_input(event)
 
+func committed_input_sample(scene:Sortie,on_ticks:int,off_ticks:int,toggle_mode:bool)->Dictionary:
+	var fire:=scene._cannon.fire_action
+	Input.action_release(fire)
+	scene._cannon.set_fire_mode("Toggle" if toggle_mode else "Hold")
+	scene._cannon.reset()
+	var paid:=[0,0]
+	var travelled:=0.0
+	var firing:=false
+	var witness:=func():
+		if paid[1]>=120:paid[0]+=1
+	scene._cannon.fired.connect(witness)
+	for tick in 1560:
+		paid[1]=tick
+		var desired:=off_ticks==0 or tick%(on_ticks+off_ticks)<on_ticks
+		if toggle_mode:
+			if desired!=firing:toggle(scene)
+		elif desired:Input.action_press(fire)
+		else:Input.action_release(fire)
+		firing=desired
+		if tick>=120:travelled+=float(scene._ship.straight_movement_modifier.call())*STEP
+		scene._cannon.advance(STEP,scene._muzzle.global_transform,scene.field_rect,Callable(),scene.run.primary_tier,Callable())
+	if toggle_mode and firing:toggle(scene)
+	Input.action_release(fire)
+	scene._cannon.fired.disconnect(witness)
+	scene._cannon.reset()
+	scene._cannon.set_fire_mode("Hold")
+	return {"fired":paid[0],"speed_seconds":travelled}
+
+
 func verify() -> void:
 	for path in ["A", "B"]:
 		var rig := mount(Utility.RIG, path)
@@ -115,7 +144,7 @@ func verify() -> void:
 		check(is_equal_approx(move_one(engine, false), stock * 1.25), "Real R1 engine retains 25% stock speed")
 		earn(engine)
 		for mouse in [false, true]:
-			var full := 1.35 if path == "A" else 1.32
+			var full := 1.35 if path == "A" else 1.45
 			var active := full if path == "A" else 1.10
 			check(is_equal_approx(move_one(engine, mouse), stock * full), "Full straight movement with actual keyboard/mouse")
 			Input.action_press("primary_fire")
@@ -128,6 +157,27 @@ func verify() -> void:
 			toggle(engine)
 			check(is_equal_approx(move_one(engine, mouse), stock * full), "Toggle off restores immediate full cap")
 			engine._cannon.set_fire_mode("Hold")
+		# Commit one actual volley. Releasing between launches must not win
+		# transit speed while this paid firing cadence is still recovering.
+		if path=="B":
+			var fire:=engine._cannon.fire_action
+			engine._cannon.reset()
+			Input.action_press(fire)
+			engine._cannon.advance(STEP,engine._muzzle.global_transform,engine.field_rect,Callable(),engine.run.primary_tier,Callable())
+			Input.action_release(fire)
+			check(engine._cannon.firing_recovery_active(),"Actual launch commits recovery")
+			check(is_equal_approx(move_one(engine,false),stock*1.10),"Brief release during real volley recovery keeps firing speed")
+			for tick in 60:
+				engine._cannon.advance(STEP,engine._muzzle.global_transform,engine.field_rect,Callable(),engine.run.primary_tier,Callable())
+			check(not engine._cannon.firing_recovery_active() and is_equal_approx(move_one(engine,false),stock*1.45),"Actual recovery completes and restores distinct transit speed")
+			for toggled in [false,true]:
+				var held:=committed_input_sample(engine,1,0,toggled)
+				check(held.fired>0,"Actual held output measured")
+				for spec in [[1,1],[4,4],[9,3],[12,12],[18,12],[36,12]]:
+					var tapped:=committed_input_sample(engine,spec[0],spec[1],toggled)
+					print("N07 movement/fire ",JSON.stringify({"toggle":toggled,"tap":spec,"held":held,"tapped":tapped}))
+					check(tapped.fired<=held.fired and (tapped.fired<held.fired or tapped.speed_seconds<=held.speed_seconds+0.02),"No equal-output transit advantage from fast taps or Toggle")
+
 		check(engine.run.passive_shields == 0 and not "shield_energy" in engine.run
 			and engine._utility.reach_bonus(State.Pickup.WEAPON) == 0.0, "No active shield or pickup change in Engine")
 		engine.queue_free()
