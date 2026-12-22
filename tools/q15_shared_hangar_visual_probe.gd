@@ -61,6 +61,25 @@ func launch_shell(panel:Node, launch_name:String)->Button:
 	var launch:=panel.find_child(launch_name,true,false) as Button
 	check(launch!=null and not launch.disabled,"Equipped owned configuration is launchable")
 	check(panel.find_child("FitSource",true,false) is OptionButton, "Shared current fitting source")
+	var roadmap:=panel.find_child("RecoveryRoadmap",true,false) as Button
+	var roadmap_panel:=panel.find_child("RecoveryRoadmapPanel",true,false) as VBoxContainer
+	check(roadmap!=null and roadmap_panel!=null and not roadmap_panel.visible,"Shared recovery roadmap collapsed by default")
+	if roadmap!=null and roadmap_panel!=null:
+		roadmap.pressed.emit()
+		check(roadmap_panel.visible,"Explicitly opened recovery roadmap")
+		var count:=0
+		for slot in Fit.Modules.SLOT_MODULES:
+			for id in Fit.Modules.SLOT_MODULES[slot]:
+				var row:=roadmap_panel.find_child("Recovery_"+id,true,false)
+				check(row!=null and row.get_child(0) is TextureRect and row.get_child(1) is Label,"Each existing module has actual roadmap icon and status")
+				if row!=null:count+=1
+		check(count==22,"Exactly 22 existing module roadmap rows")
+		var pulse:Label=roadmap_panel.find_child("Recovery_pulse_cannon",true,false).get_child(1)
+		var sweep:Label=roadmap_panel.find_child("Recovery_sweep_disc",true,false).get_child(1)
+		check("Owned" in pulse.text and "Sector locked" in sweep.text,"Real owned and future locked states")
+		roadmap.pressed.emit()
+		check(not roadmap_panel.visible,"Roadmap collapses without changing selected or launch authority")
+
 	var display:=panel.find_child("FitPreview",true,false)
 	var rank:=panel.find_child("PreviewWeaponTier",true,false) as SpinBox
 	check(display!=null and rank!=null and display.find_child("ActualFittings",true,false)!=null, "Shared real fitted ship and rank preview")
@@ -129,6 +148,16 @@ func verify()->void:
 	for id in Fit.Modules.SLOT_MODULES.utility + ["threadbeam"]:
 		if id not in store.profile.owned_modules: store.profile.owned_modules.append(id)
 	var before:Dictionary=store.profile.duplicate(true)
+	var high_box:=VBoxContainer.new()
+	root.add_child(high_box)
+	store.profile.settings["High contrast"]=true
+	var high_button:=preload("res://rc/campaign_fit_view.gd").recovery_roadmap(high_box,store,175)
+	high_button.pressed.emit()
+	var high_icon:TextureRect=high_box.find_child("Recovery_pulse_cannon",true,false).get_child(0)
+	check(high_icon.modulate==Color.WHITE and high_icon.custom_minimum_size==Vector2(49,49),"175% high contrast recovery icon uses white distinct glyph")
+	high_box.free()
+	store.profile.settings=before.settings.duplicate(true)
+	check(store.profile==before,"Roadmap does not mutate career on display")
 	Route.open_normal_title(self,store)
 	await scene_changed
 	var menu:=current_scene
@@ -150,6 +179,7 @@ func verify()->void:
 	check(not normal_menu.options.find_child("LaunchLiveRoute", true, false).disabled, "Passive shield retrieval B stays launchable")
 	normal_menu.options.find_child("CompareEquippedFit",true,false).pressed.emit()
 	var comparison: Label = normal_menu.options.find_child("FitComparison",true,false)
+	check(comparison.visible and "Path stats · Stock or rank 5 preview" in comparison.text,"Normal comparison labels independent rank preview")
 	check(comparison.visible and "preview tier 18" in comparison.text and "Secondary stock: 2 → 2" in comparison.text,
 		"Comparison reports representative count and true equipped versus selected charge stocks")
 	var rank: SpinBox = normal_menu.options.find_child("PreviewWeaponTier",true,false)
@@ -169,6 +199,11 @@ func verify()->void:
 		var panel:=scene.get_node_or_null(spec[0])
 		if panel==null:continue
 		var launch:=launch_shell(panel,spec[1])
+		var compare:Button=panel.find_child("CompareEquippedFit",true,false)
+		var compare_text:Label=panel.find_child("FitComparison",true,false)
+		check(compare!=null and compare_text!=null and not compare_text.visible,"Shared numerical comparison collapsed")
+		compare.pressed.emit()
+		check(compare_text.visible and "preview tier 18" in compare_text.text and "Path stats · Stock or rank 5 preview" in compare_text.text,"Alternate mode uses actual same comparison")
 		var primary:=panel.find_child("ExpertFitPrimary",true,false) as OptionButton
 		var owned:=primary.selected
 		var locked:=range(primary.item_count).filter(func(i):return primary.is_item_disabled(i))
@@ -180,6 +215,9 @@ func verify()->void:
 		check(calls[0]==1 and calls[1].gear==Fit.current_draft(store).gear,"Shared preview does not rewrite the exact admitted gear")
 		var utility: OptionButton = panel.find_child("ExpertFitUtility",true,false)
 		var path: OptionButton = panel.find_child("ExpertUtilityPath",true,false)
+		_select_value(utility, Fit.Utility.ENGINE)
+		_select_value(path, "B")
+		check("145% transit, 110% firing" in compare_text.text,"Actual Engine B path values used, separate from preview weapon tier")
 		_select_value(utility, Fit.Utility.Focus.ID)
 		check(utility.get_item_text(utility.selected) == "Focus Lens" and path.is_item_disabled(0) and not path.is_item_disabled(1),
 			"Former Reflection Lens has a real Core role and no misleading Stock path")
