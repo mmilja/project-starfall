@@ -784,7 +784,8 @@ func _ready() -> void:
 			_manifest_tactics.enemy_hit(wave, source, serial))
 	_range.equipment_collected.connect(func(_id:StringName,label:String):
 		if _core_sfx!=null:_core_sfx.play(&"capsule",run.elapsed_time)
-		%PickupFact.text="Recovered "+label+" · bank on victory"
+		var upgrade:=preload("res://profile/module_catalog.gd").rig_upgrade_label(String(_id)) if private_core_ui() else ""
+		%PickupFact.text="Recovered "+(label if upgrade.is_empty() else upgrade)+" · bank on victory"
 		_pickup_until=run.elapsed_time+1.25
 		%PickupFact.show())
 	_range.adaptive_offer_removed.connect(func(id: StringName, reason: StringName) -> void:
@@ -1082,7 +1083,14 @@ func _restart_attempt(reproduced: Dictionary) -> void:
 	run.configure_rules(RunState.Rules.CORE_V1, core_terminal_tie, shield_cap if core else 3, core_contact_grace)
 	var utility_enabled := false
 	if core and not selected_fit.is_empty():
-		utility_enabled = _utility.configure(gear.utility if selected_fit.utility_path != "Stock" else "", selected_fit.utility_path)
+		# Use the immutable admitted-at-launch ownership snapshot, never a
+		# pending drop or subsequently edited live profile. Current Lab loans
+		# may demonstrate both, but cannot bank the recovered part.
+		var scope:=preload("res://rc/private_scope.gd")
+		var current:bool=scope.integrated_identity(_core_record_probe_store) or (is_private_lab() and not _private_lab_mode_label.is_empty())
+		var owned:Array=_qualified_attempt.entry.get("owned",[])
+		var timing:bool=current and gear.utility==UtilityProgression.RIG and ((selected_fit.utility_path=="A" and UtilityProgression.FLUX in owned) or (selected_fit.utility_path=="B" and UtilityProgression.SUPPLY in owned))
+		utility_enabled = _utility.configure(gear.utility if selected_fit.utility_path != "Stock" else "", selected_fit.utility_path,timing)
 	else:
 		utility_enabled = _utility.configure(_utility_comparison_module if core and not _core_campaign_handoff and not cohesive and gear.utility == _utility_comparison_module else "", _utility_comparison_path)
 	_range.utility_pickup_candidate = _utility if utility_enabled else null
@@ -1994,7 +2002,7 @@ func _finish_core_campaign_handoff() -> void:
 		%ResultTitle.text = "Campaign complete" if _armada_qualification and _victory_saved and _normal_campaign.origin().kind == "campaign" else "Sector cleared"
 		%ResultTitle.add_theme_color_override("font_color", Color("9be7e2"))
 		_final_score.text = private_result_summary() + ("\nProgress saved" if _victory_saved else "\nNot saved yet. Retry save to keep this clear.")
-		if not snapshot.is_empty():
+		if not snapshot.is_empty() and not _current_result_progress():
 			for id: String in snapshot.rewards:
 				_final_score.text += "\n%s · %s" % [id.capitalize(), "already owned" if id in _core_campaign_owned else ("recovered" if _victory_saved else "pending")]
 		%SectorSelect.hide()
@@ -2893,11 +2901,30 @@ func _show_results() -> void:
 	_retry_button.grab_focus()
 
 
+func _current_result_progress()->bool:
+	return preload("res://rc/private_scope.gd").integrated_identity(_core_record_probe_store) or (is_private_lab() and not _private_lab_mode_label.is_empty())
+
+
+func _refresh_result_progress(content:VBoxContainer,percent:int)->void:
+	if not _current_result_progress():return
+	var view:=preload("res://rc/campaign_fit_view.gd")
+	var owned:Array=[] if _core_record_probe_store==null else _core_record_probe_store.profile.owned_modules
+	var normal:bool=not is_private_lab() and _normal_campaign!=null
+	var remaining:Array=[]
+	if normal:
+		for id in view.RECOVERY_ROUTES.get(sector_id,[]):
+			if id not in owned:remaining.append(id)
+	var rewards:Array=_core_record_probe_snapshot.get("rewards",[]) if normal else []
+	var stats:={"tier":run.primary_tier,"peak":_core_peak,"ammo":run.missile_charges,"ammo_cap":run.missile_capacity,"shield":run.passive_shields,"shield_cap":run.passive_shield_cap,"spent":_core_absorbed}
+	preload("res://rc/results_progress.gd").render(content,stats,rewards,_core_campaign_owned,owned,remaining,normal,_victory_saved,is_private_lab(),percent,bool(get_node("/root/LocalProfile").profile.settings.get("High contrast",false)))
+
+
 func _private_result_actions() -> void:
 	var console := preload("res://rc/console_theme.gd")
 	var percent: int = get_node("/root/LocalProfile").profile.settings.get("UI scale", 100)
 	var actions := _retry_button.get_parent() as HFlowContainer
 	var content := actions.get_parent()
+	_refresh_result_progress(content,percent)
 	var main := content.get_node_or_null("ResultsPrimaryAction") as VBoxContainer
 	if main == null:
 		main = VBoxContainer.new()
@@ -2936,6 +2963,7 @@ func _private_result_actions() -> void:
 
 func private_result_summary() -> String:
 	var summary := "Time %.1fs · Tier %d at end (peak %d)\nUnshielded contacts %d · Shields spent %d" % [run.elapsed_time, run.primary_tier, _core_peak, run.core_unshielded_contacts, _core_absorbed]
+	if _current_result_progress():summary="Time %.1fs · Unshielded contacts %d"%[run.elapsed_time,run.core_unshielded_contacts]
 	if not _core_end_cause.is_empty(): summary += "\nShip lost: " + _core_end_cause
 	return summary
 
