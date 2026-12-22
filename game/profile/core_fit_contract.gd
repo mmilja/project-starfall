@@ -6,6 +6,7 @@ const Catalog := preload("res://profile/sector_catalog.gd")
 const Modules := preload("res://profile/module_catalog.gd")
 const Utility := preload("res://combat/utility_progression.gd")
 const Ledger := preload("res://combat/secondary_specialization.gd")
+const Scope := preload("res://rc/private_scope.gd")
 const VERSION := 1
 const ROUTE := Catalog.ORBITAL.id
 const COLONY := Catalog.DEAD_COLONY.id
@@ -38,16 +39,16 @@ const UTILITY_PATHS := {
 	Utility.Focus.ID: ["A", "B"], Utility.Vector.ID: ["A", "B"], Utility.SHIELD: ["B"],
 	Utility.Induction.ID: ["A", "B"], Utility.FLUX: ["A", "B"], Utility.SUPPLY: ["A", "B"]}
 const UTILITY_LABELS := {
-	Utility.RIG: ["Weapon pickup reach", "Other pickup reach"], Utility.ENGINE: ["Steering precision", "Transit vs firing"],
+	Utility.RIG: ["Weapon recovery", "Ammo and score recovery"], Utility.ENGINE: ["Steering precision", "Transit vs firing"],
 	Utility.Focus.ID: ["Narrow pattern", "Wide pattern"], Utility.Vector.ID: ["With motion", "Counter motion"],
 	Utility.SHIELD: ["Unavailable", "Shield retrieval (cap 3)"], Utility.Induction.ID: ["Fast short travel", "Slow extended travel"],
 	Utility.FLUX: ["Slower weapon item", "Faster weapon item"], Utility.SUPPLY: ["Slower ammo item", "Faster ammo item + reach"]}
 
 
 static func current_draft(store: Node) -> Dictionary:
-	return {"gear": store.profile.equipment.duplicate(true), "style": store.profile.equipped_style,
+	return _current_utility_draft(store, {"gear": store.profile.equipment.duplicate(true), "style": store.profile.equipped_style,
 		"choices": store.available_appearance(store.profile, store.profile.equipped_style, store.profile.appearance_choices),
-		"secondary_path": "Stock", "utility_path": "Stock"}
+		"secondary_path": "Stock", "utility_path": "Stock"})
 
 
 static func preset_draft(store: Node, index: int) -> Dictionary:
@@ -56,9 +57,37 @@ static func preset_draft(store: Node, index: int) -> Dictionary:
 	var preset: Dictionary = store.profile.preset_slots[index]
 	# Intentionally raw: do not call the Legacy preset's starter-substitution
 	# resolution. A stale/locked ID remains visible and explicitly unavailable.
-	return {"gear": preset.gear.duplicate(true), "style": preset.style, "choices": preset.choices.duplicate(true),
-		"secondary_path": "Stock", "utility_path": "Stock"}
+	return _current_utility_draft(store, {"gear": preset.gear.duplicate(true), "style": preset.style, "choices": preset.choices.duplicate(true),
+		"secondary_path": "Stock", "utility_path": "Stock"})
 
+
+## Pure migration of an owned retired fitting into its canonical Rig path.
+## Raw historical save data and reward receipts remain unchanged.
+static func _current_utility_draft(store:Node,draft:Dictionary)->Dictionary:
+	var id:String=draft.gear.utility
+	if Scope.integrated_identity(store) and Modules.RIG_UPGRADES.has(id) and id in store.profile.owned_modules:
+		draft.gear.utility=Utility.RIG
+		draft.utility_path=Modules.RIG_UPGRADES[id]
+	return draft
+
+
+## Session-local preference only. The profile's equipped/preset data and
+## recovery authority are not written when choosing a launch fit.
+const LAST_FIT_META := &"core_last_valid_fit"
+
+static func last_valid_draft(store:Node,route:String)->Dictionary:
+	if not Scope.integrated_identity(store):return {}
+	var draft:Dictionary=store.get_meta(LAST_FIT_META,{})
+	if draft.is_empty() or not inspect(store,route,draft,true).ok:return {}
+	return draft.duplicate(true)
+
+static func preferred_draft(store:Node,route:String)->Dictionary:
+	var previous:=last_valid_draft(store,route)
+	return current_draft(store) if previous.is_empty() else previous
+
+static func remember_valid_draft(store:Node,route:String,draft:Dictionary)->void:
+	if Scope.integrated_identity(store) and inspect(store,route,draft,true).ok:
+		store.set_meta(LAST_FIT_META,draft.duplicate(true))
 
 static func inspect(store: Node, route: String, draft: Dictionary, live_route := false) -> Dictionary:
 	if not is_instance_valid(store) or store.is_inside_tree() or (not store.save_path.begins_with("user://c16-probe/") and not preload("res://rc/private_scope.gd").default_store(store)):
@@ -71,6 +100,8 @@ static func inspect(store: Node, route: String, draft: Dictionary, live_route :=
 		var id: Variant = draft.gear.get(slot)
 		if id is not String or id not in Modules.SLOT_MODULES[slot] or id not in store.profile.owned_modules:
 			return _deny("Unavailable or unowned %s: %s. Select explicitly." % [slot, str(id)])
+	if Scope.integrated_identity(store) and draft.gear.utility not in Modules.ACTIVE_UTILITIES:
+		return _deny("Recovered Rig upgrade; equip Standard Rig and choose its path.")
 	if draft.get("style") is not String or draft.style not in store.profile.owned_styles or store.available_appearance(store.profile, draft.style, draft.choices) != draft.choices:
 		return _deny("Unavailable saved appearance. Select a current compatible fit.")
 	var gear: Dictionary = draft.gear
