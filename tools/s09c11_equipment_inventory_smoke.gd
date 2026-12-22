@@ -65,7 +65,7 @@ func verify()->void:
 			check(u.settle(run) and u.rank==5,"Actual earned rank "+id+path)
 			match id:
 				Utility.RIG:check(u.reach_bonus(State.Pickup.WEAPON if path=="A" else State.Pickup.MISSILE)==8 and u.reach_bonus(State.Pickup.SHIELD)==0,"Rig reach only")
-				Utility.ENGINE:check(is_equal_approx(u.steering(false),1.35 if path=="A" else 1.32) and is_equal_approx(u.steering(true),1.35 if path=="A" else 1.10),"Engine movement")
+				Utility.ENGINE:check(is_equal_approx(u.steering(false),1.35 if path=="A" else 1.45) and is_equal_approx(u.steering(true),1.35 if path=="A" else 1.10),"Engine movement")
 				Utility.Focus.ID:check(is_equal_approx(u.primary_width(),.80 if path=="A" else 1.15) and not Utility.Focus.supports("threadbeam"),"Focus not reflection")
 				Utility.Vector.ID:check(is_zero_approx(u.moving_heading(0)) and is_equal_approx(u.moving_heading(1),deg_to_rad(6 if path=="A" else -6)),"Vector directional bias")
 				Utility.SHIELD:check(u.reach_bonus(State.Pickup.SHIELD)==8 and u.reach_bonus(State.Pickup.WEAPON)==0,"Shield reach not charges")

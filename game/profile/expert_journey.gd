@@ -260,6 +260,14 @@ func _build_briefing(scene:Node,route:String,draft:Dictionary,admit:Callable,ope
 	var info:=Label.new();info.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;box.add_child(info)
 	var launch:=Button.new();launch.name=descriptor.get("launch_name","LaunchExpertStage");launch.text=descriptor.get("launch_label","Launch Expert stage (internal)");box.add_child(launch)
 	var back:=Button.new();back.text="Back";box.add_child(back)
+	var compare:Button
+	var comparison:Label
+	if current:
+		compare=Button.new()
+		comparison=Label.new()
+		compare.name="CompareEquippedFit";compare.text="Compare with equipped";box.add_child(compare)
+		comparison.name="FitComparison";comparison.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;comparison.visible=false;box.add_child(comparison)
+		CampaignFitView.recovery_roadmap(box,_store,scale)
 	var validate:=func():
 		var next:=draft.duplicate(true)
 		for slot in pickers:
@@ -269,11 +277,18 @@ func _build_briefing(scene:Node,route:String,draft:Dictionary,admit:Callable,ope
 		next.secondary_path=secondary.get_item_metadata(secondary.selected)
 		next.utility_path=utility.get_item_metadata(utility.selected)
 		if current: CampaignFitView.utility_options(utility,_store,route,next)
-		if not view.is_empty():view.preview.set_draft(next)
+		if not view.is_empty():
+			view.preview.set_draft(next)
+			if comparison.visible:comparison.text=CampaignFitView.compare_at_rank(Fit.current_draft(_store),next,int(view.rank_control.value))
 		var proof:=Fit.inspect(_store,route,next,true)
 		launch.disabled=not proof.ok
 		info.text="Entry tier %d · cap %d · zero shields · selected owned fitting"%[descriptor.get("entry",Records.ENTRIES[Normal.CHAIN.find(route)]),descriptor.get("cap",30 if bool(_store.get_meta("starfall_rc2_paced_expert",false)) else 15)] if proof.ok else (CampaignFitView.utility_incompatibility(next,proof.reason) if current else proof.reason)
 		return proof
+	if current:
+		compare.pressed.connect(func():
+			comparison.visible=not comparison.visible
+			validate.call())
+		view.rank_control.value_changed.connect(func(_v):validate.call())
 	for p in pickers.values():p.item_selected.connect(func(_i):validate.call())
 	secondary.item_selected.connect(func(_i):validate.call());utility.item_selected.connect(func(_i):validate.call())
 	if is_instance_valid(source):

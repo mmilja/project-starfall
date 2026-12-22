@@ -5,6 +5,20 @@ extends RefCounted
 const Preview := preload("res://rc/fit_preview.gd")
 const Fit := preload("res://profile/core_fit_contract.gd")
 const Console := preload("res://rc/console_theme.gd")
+const GearArt := preload("res://combat/pickup_presentation.gd")
+const SecondaryArt := preload("res://art/vanguard/friendly_secondary_art.gd")
+# Display only; these lists cannot grant or bind a reward. Normal mode's
+# existing route authority determines whether a source is reachable.
+const RECOVERY_ROUTES := {
+	"orbital_defense": ["plasma_spreader","engine_accelerator","reflection_lens","crossline_cannon","warden_plasma_cannon","warden_missile_rack","warden_shield_core"],
+	"dead_colony": ["sweep_disc","anchor_shot","rail_capacitor","induction_coil"],
+	"crimson_nebula": ["threadbeam","flare_cannon"],
+	"the_hive": ["interceptor_pod","quick_charge_cell","relay_pod"],
+	"event_horizon": ["vector_lens","flux_regulator"],
+	"final_armada": ["signal_dart"],
+}
+const BOSS_RECOVERY := ["warden_plasma_cannon","warden_missile_rack","warden_shield_core","induction_coil","flare_cannon","relay_pod","flux_regulator"]
+
 
 static func preview_row(parent: BoxContainer, scale_percent: int, rank: int, on_rank: Callable = Callable()) -> Dictionary:
 	var arrangement: BoxContainer = HBoxContainer.new() if scale_percent == 100 else VBoxContainer.new()
@@ -36,7 +50,54 @@ static func preview_row(parent: BoxContainer, scale_percent: int, rank: int, on_
 	var equipment:=VBoxContainer.new()
 	equipment.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	arrangement.add_child(equipment)
-	return {"preview":fitted,"equipment":equipment}
+	return {"preview":fitted,"equipment":equipment,"rank_control":spinner}
+
+## Shared, collapsed by default so the launch controls remain prominent.
+static func recovery_roadmap(parent:BoxContainer,store:Node,scale_percent:int)->Button:
+	var opener:=Button.new()
+	opener.name="RecoveryRoadmap"
+	opener.text="Equipment recovery"
+	Console.ceramic_briefing_button(opener,false)
+	opener.add_theme_font_size_override("font_size",int(18*scale_percent/100.0))
+	parent.add_child(opener)
+	var panel:=VBoxContainer.new()
+	panel.name="RecoveryRoadmapPanel"
+	panel.visible=false
+	parent.add_child(panel)
+	_label(panel,"Normal campaign sources · collect, then clear the sector.",scale_percent)
+	var high:bool=bool(store.profile.settings.get("High contrast",false))
+	var normal=load("res://profile/normal_campaign_session.gd")
+	for group in ["starter"]+RECOVERY_ROUTES.keys():
+		var starter:bool=group=="starter"
+		var accessible:bool=starter or normal.unlocked(store,group)
+		var heading:=_label(panel,"Starter equipment" if starter else store.catalog.sectors[group].display_name,scale_percent)
+		heading.add_theme_color_override("font_color",Console.CYAN)
+		var ids:Array=["pulse_cannon","missile_burst","standard_shield"] if starter else RECOVERY_ROUTES[group]
+		for id in ids:
+			var row:=HBoxContainer.new()
+			row.name="Recovery_"+id
+			panel.add_child(row)
+			var icon:=TextureRect.new()
+			var frame:=AtlasTexture.new()
+			frame.atlas=GearArt.gear_atlas()
+			frame.region=Rect2(GearArt.gear_symbol_source(id))
+			icon.texture=frame
+			icon.custom_minimum_size=Vector2.ONE*int(28*scale_percent/100.0)
+			icon.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
+			icon.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+			icon.modulate=GearArt.gear_ink(id,high)
+			row.add_child(icon)
+			var owned:bool=id in store.profile.owned_modules
+			var state:="Owned" if owned else ("Recoverable" if accessible else "Sector locked")
+			var text:=_label(row,module_label(id)+" · "+state+(" · boss choice" if id in BOSS_RECOVERY and accessible else ""),scale_percent)
+			text.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+			text.tooltip_text=Fit.Modules.ACQUISITION.get(id,"") if accessible else "Unlock this Normal sector first."
+			icon.tooltip_text=text.tooltip_text
+	opener.pressed.connect(func():
+		panel.visible=not panel.visible
+		opener.text="Hide equipment recovery" if panel.visible else "Equipment recovery")
+	return opener
+
 
 static func _label(box:BoxContainer,text:String,scale_percent:int)->Label:
 	var label:=Label.new()
@@ -55,6 +116,7 @@ static func owned_options(picker:OptionButton,slot:String,owned:Array,selected:S
 		var last:=picker.item_count-1
 		picker.set_item_metadata(last,id)
 		picker.set_item_disabled(last,not unlocked)
+		picker.get_popup().set_item_tooltip(last,Fit.Modules.EFFECTS.get(id,"") if unlocked else "See Equipment recovery.")
 		if id==selected:picker.select(last)
 	if selected not in Fit.Modules.SLOT_MODULES[slot]:
 		picker.add_item("Unavailable saved module")
@@ -130,7 +192,7 @@ static func utility_path_help(id: String, path: String) -> String:
 	var first := path == "A"
 	match id:
 		Fit.Utility.RIG: return "Reach weapon upgrades from farther away." if first else "Reach ammo and score pickups from farther away."
-		Fit.Utility.ENGINE: return "Faster steering even while firing." if first else "Faster transit; fire to slow down for tighter steering."
+		Fit.Utility.ENGINE: return "Faster steering even while firing." if first else "Faster transit after firing recovery; slower steering during fire."
 		Fit.Utility.Focus.ID: return "Tighten your projectile spread." if first else "Widen projectile spread as the utility ranks up."
 		Fit.Utility.Vector.ID: return "Bias projectiles with your sideways motion." if first else "Bias projectiles against your motion at higher utility ranks."
 		Fit.Utility.SHIELD: return "Collect shield pickups from farther away. No extra slot."
@@ -153,8 +215,49 @@ static func compare_at_rank(equipped: Dictionary, draft: Dictionary, rank: int) 
 		"%s → %s" % [module_label(old.primary), module_label(new.primary)],
 		"Pattern: %s → %s" % [a, b],
 		"Secondary stock: %d → %d" % [stock_a,stock_b],
-		"%s → %s" % [module_label(old.secondary),module_label(new.secondary)],
-		"Utility: %s → %s" % [module_label(old.utility),module_label(new.utility)]])
+		"Path stats · Stock or rank 5 preview",
+		"%s → %s" % [_secondary_stats(old.secondary,equipped.get("secondary_path","Stock")), _secondary_stats(new.secondary,draft.get("secondary_path","Stock"))],
+		"Utility: %s → %s" % [_utility_stats(old.utility,equipped),_utility_stats(new.utility,draft)]])
+
+static func _secondary_stats(id:String,path:String)->String:
+	var model:=SecondaryArt.preview(id,path,1 if path=="Stock" else 5)
+	var value:String=module_label(id)+" "+path
+	var f:Dictionary=model.get("firing",{})
+	match id:
+		"missile_burst":
+			if not model.is_empty():value+=" (±%d°)"%int(model.rows[2].angle)
+		"sweep_disc":value+=" (%dpx reach)"%int(model.get("reach",0))
+		"warden_missile_rack":value+=" (±%d° lock)"%int(f.get("half_angle",0))
+		"relay_pod":value+=" (%.2fs delay)"%float(f.get("delay",0))
+		"rail_capacitor":value+=" (%dpx/s, %.2fs delay)"%[int(f.get("speed",0)),float(f.get("lead",0))]
+		"interceptor_pod":value+=" (%dpx, ±%d°, %d bolts)"%[int(f.get("range",0)),roundi(rad_to_deg(float(f.get("half_angle",0)))),int(f.get("cap",0))]
+		"signal_dart":value+=" (%.1fs mark)"%float(f.get("mark_seconds",0))
+		"anchor_shot":value+=" (%dpx ahead, %.2fs arm)"%[int(f.get("distance",0)),float(f.get("arm",0))]
+	return value
+
+static func _utility_stats(id:String,draft:Dictionary)->String:
+	var path:String=draft.get("utility_path","Stock")
+	var label:=module_label(id)+" "+path
+	if path=="Stock":return label
+	if path not in Fit.UTILITY_PATHS.get(id,[]):return label+" (unavailable)"
+	if id in [Fit.Utility.Focus.ID,Fit.Utility.Vector.ID] and draft.gear.primary=="threadbeam":return label+" (incompatible)"
+	if id==Fit.Utility.Induction.ID and (draft.get("secondary_path","Stock")!="Stock" or not Fit.Utility.Induction.supports(draft.gear.secondary)):return label+" (incompatible)"
+	match id:
+		Fit.Utility.ENGINE:
+			var transit:float=Fit.Utility.ENGINE_A[4] if path=="A" else Fit.Utility.ENGINE_B[4]
+			var firing:float=Fit.Utility.ENGINE_A[4] if path=="A" else Fit.Utility.ENGINE_B_FIRING[4]
+			label+=" (%d%% transit, %d%% firing)"%[roundi(transit*100),roundi(firing*100)]
+		Fit.Utility.RIG:label+=" (+%dpx weapon, +%dpx ammo/score)"%([Fit.Utility.REACH[4],2] if path=="A" else [2,Fit.Utility.REACH[4]])
+		Fit.Utility.Focus.ID:label+=" (%d%% pattern width)"%roundi(Fit.Utility.Focus.width(5,path)*100)
+		Fit.Utility.Vector.ID:label+=" (%+.0f° heading at right steering)"%rad_to_deg(Fit.Utility.Vector.bias(5,path,1.0))
+		Fit.Utility.SHIELD:label+=" (+%dpx shield reach)"%Fit.Utility.SHIELD_REACH_B[4]
+		Fit.Utility.Induction.ID:
+			var t:=Fit.Utility.Induction.snapshot(draft.gear.secondary,5,path)
+			label+=" (%dpx/s, %dpx reach)"%[int(t.speed),int(t.range)]
+		Fit.Utility.FLUX:label+=" (%dpx/s weapon pickup)"%int((Fit.Utility.FLUX_A if path=="A" else Fit.Utility.FLUX_B)[4])
+		Fit.Utility.SUPPLY:label+=" (%dpx/s ammo pickup)"%int((Fit.Utility.SUPPLY_A if path=="A" else Fit.Utility.SUPPLY_B)[4])
+	return label
+
 
 static func _primary_stats(id: String, rank: int) -> String:
 	var model := Preview.TierVisual.describe(id,rank)
