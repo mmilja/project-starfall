@@ -260,14 +260,14 @@ func _build_briefing(scene:Node,route:String,draft:Dictionary,admit:Callable,ope
 	var info:=Label.new();info.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;box.add_child(info)
 	var launch:=Button.new();launch.name=descriptor.get("launch_name","LaunchExpertStage");launch.text=descriptor.get("launch_label","Launch Expert stage (internal)");box.add_child(launch)
 	var back:=Button.new();back.text="Back";box.add_child(back)
-	var compare:=Button.new()
-	var comparison:=Label.new()
+	var compare:Button
+	var comparison:Label
 	if current:
+		compare=Button.new()
+		comparison=Label.new()
 		compare.name="CompareEquippedFit";compare.text="Compare with equipped";box.add_child(compare)
 		comparison.name="FitComparison";comparison.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;comparison.visible=false;box.add_child(comparison)
 		CampaignFitView.recovery_roadmap(box,_store,scale)
-	else:
-		compare.free();comparison.free()
 	var validate:=func():
 		var next:=draft.duplicate(true)
 		for slot in pickers:
