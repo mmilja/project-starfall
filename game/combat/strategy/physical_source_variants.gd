@@ -136,6 +136,7 @@ static func _convert_curve(original:Catalog,enc:CombatEncounter,w:WaveDefinition
 			if e.id==&"lens":actual=e;break
 		if actual==null:return _bad("Missing original lens art")
 		var definition:=actual.duplicate(false) as EnemyDefinition
+		definition.model_id=actual.model_key()
 		definition.id=StringName(String(owner.id)+"_chassis")
 		enc.enemies.append(definition);owner.enemy_id=definition.id;w.spawns.append(owner)
 	var physical:=GravityPath.new(event.mirrored).position_at(0.0)
