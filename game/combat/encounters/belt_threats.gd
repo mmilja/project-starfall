@@ -63,6 +63,7 @@ func resolve(time: float, member: Callable, release: Callable, permit:Callable=C
 		state.committed = not canceled
 		if state.committed:
 			state.origin = member.call(event.owner_id).position
+			state.physical_pod=member.call(event.owner_id).definition.model_id==&"barge"
 			release.call(scene_spawns[event.escort_id])
 		resolved.emit(event.id, state.committed, time if canceled else wave_started + event.release_at)
 
@@ -123,7 +124,12 @@ func draw(canvas: CanvasItem, time: float, member: Callable, route_for: Callable
 			pod = socket.lerp(entry, clampf(inverse_lerp(event.release_at, escort.at_seconds, age), 0.0, 1.0))
 		# Physical mounted/ejected pod is always visible, even with jamming.
 		var ink := Color.WHITE if visual.get("High contrast", false) else Color("83e1df")
-		canvas.draw_colored_polygon(PackedVector2Array([pod + Vector2.UP * 7, pod + Vector2.RIGHT * 7, pod + Vector2.DOWN * 7, pod + Vector2.LEFT * 7]), ink)
+		var physical:bool=state.get("physical_pod",false) or (owner!=null and owner.definition.model_id==&"barge")
+		if physical:
+			var presentation=load("res://combat/enemy_presentation.gd")
+			var texture:Texture2D=presentation.role_hull_by_key("rook")
+			if texture!=null:canvas.draw_texture_rect(texture,Rect2(pod-Vector2(12,12),Vector2(24,24)),false)
+		else:canvas.draw_colored_polygon(PackedVector2Array([pod + Vector2.UP * 7, pod + Vector2.RIGHT * 7, pod + Vector2.DOWN * 7, pod + Vector2.LEFT * 7]), ink)
 		if age >= event.warning_at:
 			var tagged: bool = scene_spawns[event.owner_id].jammed_intent
 			event.draw(canvas, origin, entry, state.committed, visual, not Intent.hides(Enemy.Behavior.SALVAGE_BARGE, tagged, &"barge_connector"))
