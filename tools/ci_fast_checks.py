@@ -72,10 +72,11 @@ PARALLEL_SCRIPTS = frozenset(BASE+SAVE+STRATEGY+(
 # Full native-only comprehensive actual-route regressions. These still
 # require their exact registered native assertions, early, on the same head.
 # Do not duplicate long campaign flights in the fast basic gate as well.
-# R37 consumes real completed R36 campaign records from the same
+# R36 consumes real completed R32 records; R37 consumes R36 records from the same
 # full-workflow job. Its isolated Hangar counterpart does not mint authority.
 HANGAR_PROBE = "q15_shared_hangar_visual_probe.gd"
 NATIVE_CHECKPOINT_ONLY = frozenset((
+    "r32_integrated_candidate_smoke.gd", "r36_full_bullet_authority_smoke.gd",
     "r34_bullet_campaign_smoke.gd", "r35_expert_bullet_campaign_smoke.gd", "r38_expert_pacing_smoke.gd",
     "r37_full_mode_ui_smoke.gd", "s18_expert_bullet_strategy_campaign_smoke.gd",
     "s19_strategy_rank_matrix_smoke.gd", "s19_strategy_four_modes_smoke.gd",
@@ -361,6 +362,9 @@ def self_test(steps):
     hangar, engine, full = plan(["tools/r37_full_mode_ui_smoke.gd"], steps, lambda _: True)
     assert engine and full and any(HANGAR_PROBE in cmd for _,cmd in hangar)
     assert not any("r37_full_mode_ui_smoke.gd" in cmd for _,cmd in hangar)
+    old_bullet, engine, full = plan(["tools/r36_full_bullet_authority_smoke.gd"], steps, lambda _: True)
+    assert engine and full and any("c16_core_outcome_smoke.gd" in cmd for _,cmd in old_bullet)
+    assert not any("r36_full_bullet_authority_smoke.gd" in cmd for _,cmd in old_bullet)
     result, _, full = plan([".github/workflows/windows-playtest.yml"], steps)
     assert full and len(result) >= len(BASE)
     result, _, _ = plan(["tools/s07_commander_order_smoke.gd"], steps, lambda _: True)

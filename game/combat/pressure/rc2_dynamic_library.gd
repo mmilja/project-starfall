@@ -35,7 +35,7 @@ const Ghostwing:=preload("res://combat/strategy/ghostwing_pattern.gd")
 const Picket:=preload("res://combat/strategy/picket_pattern.gd")
 const Threat:=preload("res://combat/enemy_threats.gd")
 const VARIANTS:=["base","light_shape","light_health","fast_path","light","heavy_shape","heavy_health","slow_path","heavy"]
-const TEMPLATES:=["picket_patrol","picket_sweep","patrol_pair","pincer_dive","relay_choice","relay_tight","side_pressure","gantry_rail","nebula_reentry","nebula_cross","hive_assembly","hive_cross","lens_escort","lens_cross","fleet_orders","fleet_screen","bullet_wings","bullet_curve"]
+const TEMPLATES:=["colony_mender","colony_mine","colony_tender","colony_barge","picket_patrol","picket_sweep","patrol_pair","pincer_dive","relay_choice","relay_tight","side_pressure","gantry_rail","nebula_reentry","nebula_cross","hive_assembly","hive_cross","lens_escort","lens_cross","fleet_orders","fleet_screen","bullet_wings","bullet_curve"]
 const ROLES:=[&"rook",&"needle",&"relay",&"wraith",&"signal",&"escort",&"lens",&"guard",&"courier"]
 const MOTION_SPEED:=400.0
 
@@ -127,6 +127,27 @@ static func _picket(enc:CombatEncounter,wave:WaveDefinition,prefix:String,varian
 	wave.spawns.append(actor)
 	return actor
 
+# Named finite Colony models. These use the existing physical support
+# implementation and source clocks; no required carrier is replaced.
+static func _industrial(enc:CombatEncounter,wave:WaveDefinition,prefix:String,model:StringName,behavior:int,health:int,radius:float,points:PackedVector2Array,duration:float,at:float,fire:float,right:bool)->SpawnEvent:
+	var def:=EnemyDefinition.new();def.id=StringName(prefix+"_"+String(model));def.model_id=model;def.behavior=behavior;def.health=health;def.radius=radius;def.sprite_size=radius*3
+	enc.enemies.append(def)
+	var route:=FlightRoute.new();route.id=StringName(prefix+"_path");route.travel_seconds=duration;route.exits_on_completion=true
+	for point in points:route.points.append(Vector2(720-point.x,point.y) if right else point)
+	enc.routes.append(route)
+	var actor:=SpawnEvent.new();actor.id=StringName(prefix);actor.enemy_id=def.id;actor.route_id=route.id;actor.at_seconds=at;actor.attack_at_seconds=fire
+	wave.spawns.append(actor);return actor
+
+static func _colony_barge(enc:CombatEncounter,wave:WaveDefinition,id:String,right:bool)->void:
+	var points:=PackedVector2Array([Vector2(360,-55),Vector2(360,220),Vector2(360,220),Vector2(360,220),Vector2(360,220),Vector2(360,-55)])
+	var owner:=_industrial(enc,wave,id+"_lead",&"barge",Enemy.Behavior.SALVAGE_BARGE,8,24.0,points,10.0,0.0,0.0,right)
+	for i in [0,1]:
+		var side:float=-1.0 if i==0 else 1.0
+		var hold:=Vector2(360+180*side,310)
+		var path:=PackedVector2Array([Vector2(360+22*side,220),hold,hold,hold,hold,Vector2(hold.x,-55)])
+		var child:=_actor(enc,wave,id+("_flank" if i==0 else "_relief"),&"rook","base",path,6.0,3.05+i*2.0,2.8,right)
+		var event:=WaveDefinition.EscortRelease.new();event.id=StringName(id+"_release%d"%i);event.owner_id=owner.id;event.escort_id=child.id;event.warning_at=2.0+i*2.0;event.release_at=2.8+i*2.0;wave.escort_releases.append(event)
+
 static func _needle(enc:CombatEncounter,wave:WaveDefinition,prefix:String,variant:String,at:float,right:bool)->SpawnEvent:
 	return _actor(enc,wave,prefix,&"needle",variant,PackedVector2Array([Vector2(540,-45),Vector2(540,230),Vector2(550,250),Vector2(620,880),Vector2(760,1010)]),5.6,at,2.8,right,2.8)
 
@@ -214,7 +235,25 @@ static func add_packet(enc:CombatEncounter,id:String,template:String,variant:Str
 	if template in ["hive_assembly","hive_cross"]:
 		_hive_group(enc,wave,id,variant,right,template=="hive_cross")
 		return wave
-	if template=="picket_sweep":
+	if template=="colony_barge":
+		_colony_barge(enc,wave,id,right);return wave
+	if template=="colony_tender":
+		var points:=PackedVector2Array([Vector2(215,-55),Vector2(215,220),Vector2(215,220),Vector2(215,220),Vector2(215,220),Vector2(215,-55)])
+		var owner:=_industrial(enc,wave,id+"_lead",&"rail",Enemy.Behavior.RAIL_TENDER,6,24,points,7.5,0.0,1.6,right)
+		owner.controlled_attack_id=StringName(id+"_rail")
+		var spec:=variant_spec(variant);var def:EnemyDefinition=enc.enemies[-1]
+		def.health=6+int(spec.health);def.radius*=float(spec.shape);def.sprite_size*=float(spec.shape)
+	elif template=="colony_mine":
+		var points:=PackedVector2Array([Vector2(184,-55),Vector2(184,250),Vector2(184,250),Vector2(184,250),Vector2(184,-55)])
+		var mine:=_industrial(enc,wave,id+"_lead",&"mine",Enemy.Behavior.MINE_LAYER,5,21,points,6.0,0.0,2.8,right)
+		mine.mine_width=60;mine.mine_fuse=.8;mine.mine_duration=.5
+		var spec:=variant_spec(variant);var def:EnemyDefinition=enc.enemies[-1]
+		def.health=6+int(spec.health);def.radius*=float(spec.shape);def.sprite_size*=float(spec.shape)
+	elif template=="colony_mender":
+		var points:=PackedVector2Array([Vector2(536,-55),Vector2(536,260),Vector2(536,260),Vector2(536,260),Vector2(536,-55)])
+		var mender:=_industrial(enc,wave,id+"_lead",&"mender",Enemy.Behavior.MENDER,5,20,points,8.0,0.0,5.8,right)
+		mender.escort_id=StringName(id+"_relief");mender.repair_fraction=.2;mender.repair_range=120
+	elif template=="picket_sweep":
 		if _picket(enc,wave,id+"_lead",variant,0.0,right)==null:return null
 	elif _rook(enc,wave,id+"_lead",variant,0.0,right)==null:return null
 	match template:
@@ -224,16 +263,19 @@ static func add_packet(enc:CombatEncounter,id:String,template:String,variant:Str
 		"patrol_pair":
 			_rook(enc,wave,id+"_flank","base",1.3,right,true)
 			_rook(enc,wave,id+"_relief","base",4.1,right)
-		"pincer_dive":
+		"colony_mine","colony_mender","pincer_dive":
 			_needle(enc,wave,id+"_needle","light",1.15,right)
 			_rook(enc,wave,id+"_relief","base",4.2,right,true)
-		"picket_sweep","side_pressure","gantry_rail":
+		"colony_tender","picket_sweep","side_pressure","gantry_rail":
 			_wraith_cross(enc,wave,id+"_sweep",1.3,right)
 			_rook(enc,wave,id+"_relief","base",4.1,right,true)
-			if template=="gantry_rail":
+			if template in ["gantry_rail","colony_tender"]:
 				var rail:=preload("res://combat/encounters/rail_pulse.gd").new()
 				rail.left=290.0 if right else 0.0;rail.right=720.0 if right else 430.0
 				rail.warning_at=.8;rail.warning_seconds=1.5;rail.active_seconds=.65
+				if template=="colony_tender":
+					rail.attack_id=StringName(id+"_rail")
+					rail.warning_at=2.4;rail.warning_seconds=.75;rail.active_seconds=.5
 				rail.escape_x=110.0 if right else 610.0
 				wave.rails=[rail]
 		"nebula_reentry":
@@ -412,6 +454,16 @@ static func legality(wave:WaveDefinition,catalog:Catalog,strategy:Dictionary={})
 				if sweep.is_empty():return _bad("Missing actual Wraith crossing")
 				hazards.append(sweep)
 				safe_x=610.0 if route.points[0].x<360 else 110.0
+			Enemy.Behavior.MENDER:
+				var target:SpawnEvent
+				for candidate in wave.spawns:
+					if candidate.id==spawn.escort_id:target=candidate;break
+				if enemy.model_id!=&"mender" or target==null or spawn.repair_fraction<=0.0 or spawn.repair_fraction>.2 or spawn.attack_at_seconds<.85 or spawn.attack_at_seconds>=route.travel_seconds:return _bad("Invalid actual bounded Mender")
+				var target_route:FlightRoute=catalog.routes[target.route_id]
+				var commit:=spawn.at_seconds+spawn.attack_at_seconds
+				var at:=route.position_at(spawn.attack_at_seconds)
+				var mate:=target_route.position_at(commit-target.at_seconds)
+				if target.at_seconds>commit or target.at_seconds+target_route.travel_seconds<=commit or not Field.CLASSIC.has_point(at) or not Field.CLASSIC.has_point(mate) or at.distance_to(mate)>spawn.repair_range:return _bad("Mender target outside physical range at commitment")
 			Enemy.Behavior.MINE_LAYER:
 				if spawn.id not in strategy.get("volatile_roles",[]) and enemy.model_id!=&"mine":return _bad("No verified role envelope")
 				if enemy.model_id==&"mine" and (spawn.attack_at_seconds<.85 or spawn.mine_fuse<.6 or spawn.mine_duration>.75 or spawn.mine_width>84.0 or not Field.CLASSIC.has_point(route.position_at(spawn.attack_at_seconds)+Vector2(0,enemy.radius+22))):return _bad("Invalid finite source-visible Colony mine")
@@ -616,6 +668,7 @@ static func source_price_facts(wave:WaveDefinition,catalog:Catalog)->Dictionary:
 	# (including a released pod's ingress and complete later actor lifetime).
 	for actor in wave.spawns:
 		var def:EnemyDefinition=catalog.enemies[actor.enemy_id]
+		if def.model_id==&"mender":facts.links.append({"a":actor.id,"b":actor.escort_id,"kind":&"repair"})
 		if def.model_id==&"pylon":
 			for i in wave.curves.size():
 				if wave.curves[i].attack_id==actor.controlled_attack_id:facts.links.append({"a":actor.id,"b":StringName("curve:%d"%i),"kind":&"owned_attack"})
@@ -704,13 +757,13 @@ static func new_price(wave:WaveDefinition,catalog:Catalog)->Dictionary:
 
 ## Source-defined recipe registry. R17's explicit test expansion is not the
 ## full sector redesign; later cards add separate finite sector recipes.
-static func recipe_for(route:String,recipe:String)->Array[Dictionary]:
+static func recipe_for(route:String,recipe:String,historical:=false)->Array[Dictionary]:
 	if recipe in ["r30_expert","r38_expert"]:
 		if not NormalRecipes.has(route):return []
 		# Existing exact Expert base owns the two added waves/new boss.
 		# Insert the redesigned Normal packet recipe before identical source
 		# boundaries, without changing Expert's original roles or recovery IDs.
-		return recipe_for(route,NormalRecipes[route])
+		return recipe_for(route,NormalRecipes[route],recipe=="r30_expert")
 	if recipe in ["r30_bullet_45","r30_bullet_90","r30_bullet_full"]:
 		if route!="final_armada":return []
 		var result:Array[Dictionary]=[]
@@ -731,8 +784,8 @@ static func recipe_for(route:String,recipe:String)->Array[Dictionary]:
 		var standard:=["base","light_shape","light_health","heavy_shape"]
 		var quick:=["fast_path","light"]
 		return [
-			{"before":1,"id":"r18_entry_patrol","template":"picket_patrol","variants":standard},
-			{"before":1,"id":"r18_entry_sweep","template":"picket_sweep","variants":quick},
+			{"before":1,"id":"r18_entry_patrol","template":"picket_patrol" if not historical else "patrol_pair","variants":standard},
+			{"before":1,"id":"r18_entry_sweep","template":"picket_sweep" if not historical else "side_pressure","variants":quick},
 			{"before":3,"id":"r18_dive_screen","template":"pincer_dive","variants":standard},
 			{"before":4,"id":"r18_relay_patrol","template":"relay_tight","variants":standard},
 			{"before":5,"id":"r18_crossfire","template":"pincer_dive","variants":quick},
@@ -748,15 +801,15 @@ static func recipe_for(route:String,recipe:String)->Array[Dictionary]:
 			{"before":1,"id":"r19_approach_rail","template":"gantry_rail","variants":standard},
 			{"before":1,"id":"r19_approach_patrol","template":"patrol_pair","variants":quick},
 			{"before":2,"id":"r19_salvage_rail","template":"gantry_rail","variants":standard},
-			{"before":2,"id":"r19_salvage_dive","template":"pincer_dive","variants":standard},
+			{"before":2,"id":"r19_salvage_dive","template":"colony_mine" if not historical else "pincer_dive","variants":standard},
 			{"before":2,"id":"r19_salvage_link","template":"relay_tight","variants":standard},
 			{"before":3,"id":"r19_conveyor_rail","template":"gantry_rail","variants":quick},
 			{"before":3,"id":"r19_conveyor_flank","template":"side_pressure","variants":standard},
 			{"before":4,"id":"r19_loading_rail","template":"gantry_rail","variant":"heavy"},
-			{"before":5,"id":"r19_gantry_rail","template":"gantry_rail","variants":standard},
-			{"before":5,"id":"r19_gantry_dive","template":"pincer_dive","variant":"heavy"},
+			{"before":5,"id":"r19_gantry_rail","template":"colony_tender" if not historical else "gantry_rail","variants":standard},
+			{"before":5,"id":"r19_gantry_dive","template":"colony_mender" if not historical else "pincer_dive","variant":"heavy"},
 			{"before":6,"id":"r19_furnace_rail","template":"gantry_rail","variant":"heavy"},
-			{"before":6,"id":"r19_furnace_flank","template":"side_pressure","variant":"heavy"}
+			{"before":6,"id":"r19_furnace_flank","template":"colony_barge" if not historical else "side_pressure","variant":"heavy"}
 		]
 	if route=="crimson_nebula" and recipe in ["r20_crimson_2x","r20_crimson_3x","r20_crimson"]:
 		var standard:=["base","light_shape","light_health","heavy_shape"]
@@ -855,8 +908,9 @@ static func _pool(template:String,variants:Array)->Dictionary:
 	return {"ok":true,"total":total,"prices":prices}
 
 
-static func compile(route:String,seed:String,recipe:String)->Dictionary:
-	var specs:=recipe_for(route,recipe)
+static func compile(route:String,seed:String,recipe:String,historical_normal:=false)->Dictionary:
+	if historical_normal and recipe!=NormalRecipes.get(route):return _bad("Historical Normal source requires exact route recipe")
+	var specs:=recipe_for(route,recipe,historical_normal)
 	if specs.is_empty():return _bad("Unknown finite RC2 recipe")
 	var base:=base_for(route,seed,recipe)
 	if not base_valid(route,base,recipe):return _bad("Unverified exact baseline")
@@ -1004,6 +1058,7 @@ static func compile(route:String,seed:String,recipe:String)->Dictionary:
 	if gates.size()!=2 or receipts.back().kind!="terminal" or total>4096:return _bad("Bad gates or finite total")
 	receipts.make_read_only()
 	var manifest:={"ok":true,"version":VERSION,"route":route,"seed":seed,"recipe":recipe,"encounter":enc,"base":base,"base_signature":Pacing.signature(base.encounter),"source_signature":Pacing.signature(enc),"receipts":receipts,"total_q":total,"gates":gates,"wave_map":wave_map,"old_to_new":mapping,"added":added,"pools":pools,"tuned":tuned,"proofs":proofs}
+	if historical_normal:manifest.historical_normal=true
 	manifest.make_read_only();return manifest
 
 static func verify(candidate:Dictionary)->bool:
@@ -1011,7 +1066,8 @@ static func verify(candidate:Dictionary)->bool:
 	if candidate.get("route") is not String or candidate.get("seed") is not String or candidate.get("recipe") is not String or candidate.get("receipts") is not Array or not candidate.receipts.is_read_only():return false
 	for row in candidate.receipts:
 		if row is not Dictionary or not row.is_read_only():return false
-	var expected:=compile(candidate.route,candidate.seed,candidate.recipe)
+	if candidate.has("historical_normal") and candidate.historical_normal!=true:return false
+	var expected:=compile(candidate.route,candidate.seed,candidate.recipe,candidate.get("historical_normal",false))
 	if not expected.ok or candidate.size()!=expected.size():return false
 	for key in expected:
 		if key not in ["encounter","base"] and candidate.get(key)!=expected[key]:return false

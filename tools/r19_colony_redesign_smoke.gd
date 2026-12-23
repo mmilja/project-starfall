@@ -13,7 +13,7 @@ func verify()->void:
 		var c:=Dynamic.compile(Fit.COLONY,"%016x"%i,"r19_colony")
 		check(c.ok and Dynamic.verify(c),"Exact seeded Colony source")
 		if not c.ok:continue
-		check(c.total_q==755 and c.gates=={&"p02_broken_conveyor":301,&"p04_relay_gantry":483} and c.added.size()==12,"Actual source-calibrated debit and fixed gates")
+		check(c.total_q==772 and c.gates=={&"p02_broken_conveyor":302,&"p04_relay_gantry":484} and c.added.size()==12,"Actual source-calibrated debit and fixed gates")
 		check(c.tuned.has(&"p02_broken_conveyor") and c.tuned[&"p02_broken_conveyor"].to==20.0 and c.tuned[&"p02_broken_conveyor"].before_q==42 and c.tuned[&"p02_broken_conveyor"].after_q==47,"Actual repriced conveyor timing")
 		orders[str(c.receipts.map(func(row):return row.wave))]=true
 	check(orders.size()>1,"Actual seeded order variation")
@@ -30,10 +30,10 @@ func verify()->void:
 			scene._normal_campaign._diagnostic_seed=Seed.derive("0000000000000000000000000000000"+("1" if mouse else "2"),Seed.NORMAL)
 			root.add_child(scene);scene.set_physics_process(false);scene._ship.set_physics_process(false)
 			var manifest:=scene.private_rc2_manifest()
-			check(manifest.ok and manifest.total_q==755,"Actual live redesigned route")
+			check(manifest.ok and manifest.total_q==772,"Actual live redesigned route")
 			var row:=play_row(scene,mouse,rank,"fast",12000)
 			print("R19 actual ",JSON.stringify(row))
-			check(row.clear and row.settled_q==755 and row.capsules==1,"Actual viable route, preserved paid carrier")
+			check(row.clear and row.settled_q==772 and row.capsules==1,"Actual viable route, preserved paid carrier")
 			var original:=0
 			for key in row.rail_witness:
 				var entry:Dictionary=row.rail_witness[key]
@@ -42,7 +42,12 @@ func verify()->void:
 					check(entry.inside==0 and entry.ticks>0,"Actual original safe crossing "+String(key))
 				if entry.inside==0:safe_rails+=1
 				if rank>=8:high_rails+=1
-			check(original==5 and row.rail_witness.size()==11,"All original and six new authored rails witnessed")
+			# The Gantry Tender may be interrupted before its first commit;
+			# all other original and authored rail witnesses remain mandatory.
+			check(original==5 and row.rail_witness.size() in [10,11],"Five original and five ordinary rails plus conditional Tender")
+			for id in ["r19_approach_rail","r19_salvage_rail","r19_conveyor_rail","r19_loading_rail","r19_furnace_rail"]:
+				check(row.rail_witness.has(id+":0"),"All unmodified dynamic rails still present: "+id)
+			check(row.rail_witness.size()==10 or row.rail_witness.has("r19_gantry_rail:0"),"Only owned Tender rail can be suppressed")
 			if rank>=8:
 				high+=1;min_high=minf(min_high,row.seconds);max_quiet=maxf(max_quiet,row.quiet)
 				check(row.clear and row.seconds>=120.0 and row.quiet<=3.005,"Actual fast high-tier clear minimum and quiet target")

@@ -2,6 +2,7 @@ extends RefCounted
 
 ## Separate private full-campaign records. Neither historic one-sector
 ## Bullet records nor test-Lab outcomes grant these mode entitlements.
+const SourceEvidence:=preload("res://profile/strategy_source_evidence.gd")
 const KEY := "core_full_bullet_records"
 const VERSION := 1
 const RankCarry := preload("res://profile/campaign_rank_carry.gd")
@@ -89,12 +90,9 @@ static func _row(row:Variant,mode:String,kind:String,profile:Dictionary,store:No
 		var index:=Normal.CHAIN.find(core.route)
 		if index<0 or (kind=="campaign" and index!=i):return false
 		var strategy:Variant=stage.get("strategy_source")
-		var strategic_q:int=(STRATEGIC_EXPERT_QUARTERS if mode==MODES[1] else STRATEGIC_NORMAL_QUARTERS)[index]
 		if stage.has("strategy_source"):
-			if (mode==MODES[1] and not paced) or strategy is not Dictionary or strategy.size()!=3 or strategy.get("version")!=1 or strategy.get("total_q")!=strategic_q or strategy.get("source") is not String or strategy.source.length()!=64:return false
-			for digit in strategy.source:
-				if digit not in "0123456789abcdef":return false
-		if stage.get("resolved_q")!=(strategic_q if stage.has("strategy_source") else (PACED_EXPERT_QUARTERS[index] if paced else QUARTERS[MODES.find(mode)][index])):return false
+			if (mode==MODES[1] and not paced) or not SourceEvidence.valid(strategy,"expert_bullet" if mode==MODES[1] else "bullet",index):return false
+		if stage.get("resolved_q")!=(strategy.total_q if stage.has("strategy_source") else (PACED_EXPERT_QUARTERS[index] if paced else QUARTERS[MODES.find(mode)][index])):return false
 		if stage.seed.get("director")!=domain(mode) or Seed.reproduce(stage.seed).is_empty() or core.receipt!=stage.seed.root or used.has(core.receipt):return false
 		used[core.receipt]=true
 		var fit:=ExpertRecords.deep_freeze(stage.fit) as Dictionary

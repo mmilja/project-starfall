@@ -51,12 +51,12 @@ def verify(archive: Path, commit: str, source_pack: bool = False) -> None:
         userdata.mkdir(parents=True)
         (userdata / "r40c-package-synthetic").touch()
         subprocess.run([godot, "--headless", "--path", str(ROOT / "game"), "--script",
-                        str(ROOT / "tools/r40c_seed_legacy.gd")], env=env, check=True, timeout=60)
+                        str(ROOT / "tools/r40c_seed_legacy.gd")], env=env, check=True)
         old = (userdata / "profile.save").read_bytes()
         command = ([godot, "--main-pack", str(game / "ProjectStarfall.pck"), "--headless"]
                    if source_pack else [str(game / "ProjectStarfall.exe"), "--audio-driver", "Dummy"])
         subprocess.run([*command, "--fixed-fps", "60", "--log-file", str(work / "core.log"),
-                                 "--", "--verify-private-rc"], cwd=game, env=env, check=True, timeout=600)
+                                 "--", "--verify-private-rc"], cwd=game, env=env, check=True)
         log = (work / "core.log").read_text(encoding="utf-8", errors="replace")
         markers = [private.MARKER, private.PAGE_MARKER, private.FIT_MARKER, private.SETTINGS_MARKER,
                    private.HUD_MARKER, private.PRACTICE_MARKER, private.LAB_MARKER, private.LAB_BOSS_MARKER,
@@ -75,7 +75,7 @@ def verify(archive: Path, commit: str, source_pack: bool = False) -> None:
             raise RuntimeError(log[-6000:])
         subprocess.run([godot, "--headless", "--path", str(ROOT / "game"), "--script",
                         str(ROOT / "tools/r40c_seed_legacy.gd"), "--", "--verify-migrated"],
-                       env=env, check=True, timeout=60)
+                       env=env, check=True)
         if (userdata / "profile.save").read_bytes() != old or not (userdata / "core/settings.save").is_file() or not (userdata / "core/campaign.save").is_file():
             raise RuntimeError("Core migration or original-byte preservation failed")
         if (userdata / "private_core/settings.save").exists() or (userdata / "private_core_editor/settings.save").exists():

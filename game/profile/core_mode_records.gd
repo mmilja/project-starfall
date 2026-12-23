@@ -2,6 +2,7 @@ extends RefCounted
 
 ## N05 versioned sidecar. C16's historical shape and Legacy maps stay intact.
 ## Guarded terminal probes and fully live route witnesses remain distinct in v1.
+const SourceEvidence:=preload("res://profile/strategy_source_evidence.gd")
 const Session := preload("res://profile/normal_campaign_session.gd")
 const KEY := "core_mode_records"
 const VERSION := 1
@@ -81,9 +82,7 @@ static func _valid_row(row: Variant, route: String, kind: String, core: Dictiona
 		if (Session.CHAIN.find(route)==0)!=row.rank_carry.prior.is_empty():return false
 	if row.has("strategy_source"):
 		var strategy:Variant=row.strategy_source
-		if row.qualification!=Session.RC2_RECORD_CLASS or strategy is not Dictionary or strategy.size()!=3 or strategy.get("version")!=1 or strategy.get("total_q") is not int or strategy.total_q<1 or strategy.total_q>preload("res://combat/pressure/quarter_pricing.gd").MAX_Q or strategy.get("source") is not String or strategy.source.length()!=64:return false
-		for digit in strategy.source:
-			if digit not in "0123456789abcdef":return false
+		if row.qualification!=Session.RC2_RECORD_CLASS or not SourceEvidence.valid(strategy,"normal",Session.CHAIN.find(route)):return false
 	var entry: Variant = row.get("entry_profile")
 	if row.qualification in [Session.LIVE_RECORD_CLASS,Session.HARDENED_RECORD_CLASS,Session.RC2_RECORD_CLASS]:
 		if route not in Session.CHAIN or entry != route + (":normal_live_candidate_v3" if row.qualification==Session.RC2_RECORD_CLASS else (":normal_live_candidate_v2" if row.qualification==Session.HARDENED_RECORD_CLASS else ":normal_live_candidate_v1")): return false

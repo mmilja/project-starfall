@@ -55,6 +55,7 @@ func verify()->void:
 				check(store.bank_full_bullet(frozen.duplicate(true),j)!=OK,"Copied snapshot denied")
 				scene.get_node("%SaveRetry").pressed.emit()
 				check(j.settled() and FR.unlocked(store,mode,Fit.ARMADA) and is_same(frozen,j.frozen_record()),"Actual exact independent bank and standalone entitlement")
+				if not j.settled():quit(1);return
 				await close_scene(scene)
 		var persisted:Dictionary=store.profile.duplicate(true)
 		var tamper:Dictionary=persisted[FR.KEY].duplicate(true)

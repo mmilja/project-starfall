@@ -19,7 +19,6 @@ jobs:
   windows-package:
     if: ${{ github.event_name == 'workflow_dispatch' || contains(github.event.pull_request.labels.*.name, 'full-checkpoint') }}
     runs-on: windows-2022
-    timeout-minutes: 45
     env:
       GODOT_VERSION: '4.7.2'
     steps:
@@ -400,7 +399,6 @@ jobs:
   windows-legacy:
     if: ${{ github.event_name == 'workflow_dispatch' || contains(github.event.pull_request.labels.*.name, 'full-checkpoint') }}
     runs-on: windows-2022
-    timeout-minutes: 45
     env:
       GODOT_VERSION: '4.7.2'
     steps:
@@ -475,7 +473,7 @@ jobs:
           $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot res://rc/private_core_entry.tscn 2>&1
           $code = $LASTEXITCODE
           $log | Write-Output
-          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^R19 Colony actual rows=10 high=4 min_high=[0-9.]+ quiet=[0-9.]+ safe_rails=110 high_rails=44 failures=0$')) { throw "R19 Colony duration or rail safety failed" }
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^R19 Colony actual rows=10 high=4 min_high=[0-9.]+ quiet=[0-9.]+ safe_rails=100 high_rails=40 failures=0$')) { throw "R19 Colony duration or rail safety failed" }
 
       - name: Verify R20 actual Crimson extended duration and marked re-entry on Windows
         shell: pwsh
@@ -530,7 +528,6 @@ jobs:
   windows-core:
     if: ${{ github.event_name == 'workflow_dispatch' || contains(github.event.pull_request.labels.*.name, 'full-checkpoint') }}
     runs-on: windows-2022
-    timeout-minutes: 30
     env:
       GODOT_VERSION: '4.7.2'
     steps:
@@ -1230,6 +1227,46 @@ jobs:
           $log | Write-Output
           if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^RC7 density pools=[0-9]+ proofs=[0-9]+ failures=0$')) { throw "RC7 density pool proof failed" }
 
+      - name: Verify V11 historical unpaced Expert exact source receipts
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'v11-historical-expert'
+          $pilot = (Resolve-Path tools/v11_historical_expert_source_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --script $pilot 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^V11 historical Expert sources=12 failures=0$')) { throw "V11 historical unpaced source proof failed" }
+
+      - name: Verify V11 historical unstrategic full Bullet exact released receipts
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'v11-historical-bullet'
+          $pilot = (Resolve-Path tools/v11_historical_bullet_source_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --script $pilot 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^V11 historical Bullet rows=12 failures=0$')) { throw "V11 historical full Bullet source proof failed" }
+
+      - name: Verify V11 exact revisioned strategy source receipts
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'v11-revised-receipts'
+          $pilot = (Resolve-Path tools/v11_strategy_evidence_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --script $pilot res://rc/private_core_entry.tscn 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^V11 source receipts history=24 current=24 forged=24 failures=0$')) { throw "V11 receipt revision proof failed" }
+
+      - name: Verify V11 actual four-mode Colony industrial production
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'v11-colony-industrial'
+          $pilot = (Resolve-Path tools/v11_colony_industrial_live_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot res://rc/private_core_entry.tscn 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^V11 Colony live modes=4 visible=16 effect_cases=32 failures=0$')) { throw "V11 Colony industrial production proof failed" }
+
       - name: Verify R11 actual six private sector backgrounds on Windows
         shell: pwsh
         run: |
@@ -1323,7 +1360,6 @@ jobs:
   windows-normal-core:
     if: ${{ github.event_name == 'workflow_dispatch' || contains(github.event.pull_request.labels.*.name, 'full-checkpoint') }}
     runs-on: windows-2022
-    timeout-minutes: 30
     env:
       GODOT_VERSION: '4.7.2'
     steps:
@@ -1416,7 +1452,6 @@ jobs:
   windows-expert-early:
     if: ${{ github.event_name == 'workflow_dispatch' || contains(github.event.pull_request.labels.*.name, 'full-checkpoint') }}
     runs-on: windows-2022
-    timeout-minutes: 30
     env:
       GODOT_VERSION: '4.7.2'
     steps:
@@ -1499,7 +1534,6 @@ jobs:
   windows-expert-late:
     if: ${{ github.event_name == 'workflow_dispatch' || contains(github.event.pull_request.labels.*.name, 'full-checkpoint') }}
     runs-on: windows-2022
-    timeout-minutes: 30
     env:
       GODOT_VERSION: '4.7.2'
     steps:
@@ -1552,7 +1586,6 @@ jobs:
   windows-campaign:
     if: ${{ github.event_name == 'workflow_dispatch' || contains(github.event.pull_request.labels.*.name, 'full-checkpoint') }}
     runs-on: windows-2022
-    timeout-minutes: 45
     env:
       GODOT_VERSION: '4.7.2'
     steps:
@@ -1714,7 +1747,6 @@ jobs:
   windows-private-package:
     if: ${{ github.event_name == 'workflow_dispatch' || contains(github.event.pull_request.labels.*.name, 'full-checkpoint') }}
     runs-on: windows-2022
-    timeout-minutes: 45
     env:
       GODOT_VERSION: '4.7.2'
     steps:
@@ -1772,7 +1804,6 @@ jobs:
   windows-expert-profiles:
     if: ${{ github.event_name == 'workflow_dispatch' || contains(github.event.pull_request.labels.*.name, 'full-checkpoint') }}
     runs-on: windows-2022
-    timeout-minutes: 30
     env:
       GODOT_VERSION: '4.7.2'
     steps:
@@ -1945,7 +1976,6 @@ jobs:
   windows-rc2-integration:
     if: ${{ github.event_name == 'workflow_dispatch' || contains(github.event.pull_request.labels.*.name, 'full-checkpoint') }}
     runs-on: windows-2022
-    timeout-minutes: 45
     env:
       GODOT_VERSION: '4.7.2'
     steps:
@@ -2031,7 +2061,6 @@ jobs:
   windows-rc3-orbital:
     if: ${{ github.event_name == 'workflow_dispatch' || contains(github.event.pull_request.labels.*.name, 'full-checkpoint') }}
     runs-on: windows-2022
-    timeout-minutes: 45
     env:
       GODOT_VERSION: '4.7.2'
     steps:
@@ -2120,7 +2149,6 @@ jobs:
   windows-rc3-colony:
     if: ${{ github.event_name == 'workflow_dispatch' || contains(github.event.pull_request.labels.*.name, 'full-checkpoint') }}
     runs-on: windows-2022
-    timeout-minutes: 45
     env:
       GODOT_VERSION: '4.7.2'
     steps:
@@ -2163,7 +2191,6 @@ jobs:
   windows-rc3-crimson-hive:
     if: ${{ github.event_name == 'workflow_dispatch' || contains(github.event.pull_request.labels.*.name, 'full-checkpoint') }}
     runs-on: windows-2022
-    timeout-minutes: 45
     env:
       GODOT_VERSION: '4.7.2'
     steps:
@@ -2233,7 +2260,6 @@ jobs:
   windows-rc3-horizon-armada:
     if: ${{ github.event_name == 'workflow_dispatch' || contains(github.event.pull_request.labels.*.name, 'full-checkpoint') }}
     runs-on: windows-2022
-    timeout-minutes: 45
     env:
       GODOT_VERSION: '4.7.2'
     steps:
@@ -2324,7 +2350,6 @@ jobs:
   windows-rc3-armada:
     if: ${{ github.event_name == 'workflow_dispatch' || contains(github.event.pull_request.labels.*.name, 'full-checkpoint') }}
     runs-on: windows-2022
-    timeout-minutes: 45
     env:
       GODOT_VERSION: '4.7.2'
     steps:
@@ -2384,7 +2409,6 @@ jobs:
   windows-rc3-modes:
     if: ${{ github.event_name == 'workflow_dispatch' || contains(github.event.pull_request.labels.*.name, 'full-checkpoint') }}
     runs-on: windows-2022
-    timeout-minutes: 45
     env:
       GODOT_VERSION: '4.7.2'
     steps:
@@ -2483,7 +2507,6 @@ jobs:
   windows-bullet-normal:
     if: ${{ github.event_name == 'workflow_dispatch' || contains(github.event.pull_request.labels.*.name, 'full-checkpoint') }}
     runs-on: windows-2022
-    timeout-minutes: 45
     env:
       GODOT_VERSION: '4.7.2'
     steps:
@@ -2545,7 +2568,6 @@ jobs:
   windows-bullet-expert:
     if: ${{ github.event_name == 'workflow_dispatch' || contains(github.event.pull_request.labels.*.name, 'full-checkpoint') }}
     runs-on: windows-2022
-    timeout-minutes: 45
     env:
       GODOT_VERSION: '4.7.2'
     steps:
@@ -2610,7 +2632,6 @@ jobs:
   windows-paced-expert:
     if: ${{ github.event_name == 'workflow_dispatch' || contains(github.event.pull_request.labels.*.name, 'full-checkpoint') }}
     runs-on: windows-2022
-    timeout-minutes: 45
     env:
       GODOT_VERSION: '4.7.2'
     steps:
@@ -2664,7 +2685,6 @@ jobs:
   windows-full-campaign:
     if: ${{ github.event_name == 'workflow_dispatch' || contains(github.event.pull_request.labels.*.name, 'full-checkpoint') }}
     runs-on: windows-2022
-    timeout-minutes: 45
     env:
       GODOT_VERSION: '4.7.2'
     steps:

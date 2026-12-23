@@ -3,6 +3,7 @@ extends "res://profile/expert_foundation_session.gd"
 ## X08 stage authority deliberately distinct from the existing-route
 ## cap10 control and six unbankable weapon diagnostics. Session-local
 ## exact completion only; stage progression and public records wait X14.
+const SourceEvidence:=preload("res://profile/strategy_source_evidence.gd")
 const StageLibrary := preload("res://combat/pressure/expert_orbital_library.gd")
 const StageRecovery := preload("res://combat/expert_orbital_recovery.gd")
 const RankCarry := preload("res://profile/campaign_rank_carry.gd")
@@ -94,7 +95,7 @@ func is_rc2_candidate()->bool:
 	return preload("res://rc/private_scope.gd").integrated_store(_store) and _normal_witness.get("qualification")==Normal.RC2_RECORD_CLASS and _origin.get("kind") in ["campaign","standalone","qualified"]
 
 func authorizes_rc2(candidate:Dictionary,scene:Node)->bool:
-	return preload("res://rc/private_scope.gd").integrated_identity(_store) and _normal_witness.get("qualification")==Normal.RC2_RECORD_CLASS and _origin.get("kind") in ["campaign","standalone","qualified"] and _active and not _attempt.is_empty() and is_instance_valid(scene) and scene.get_instance_id()==_issued_scene and scene._expert_foundation==self and candidate.get("route")==stage_route() and candidate.get("recipe")==rc2_recipe() and candidate.get("seed")=="%016x"%_attempt.seed.enemy
+	return preload("res://rc/private_scope.gd").integrated_identity(_store) and _normal_witness.get("qualification")==Normal.RC2_RECORD_CLASS and _origin.get("kind") in ["campaign","standalone","qualified"] and _active and not _attempt.is_empty() and is_instance_valid(scene) and scene.get_instance_id()==_issued_scene and scene._expert_foundation==self and not candidate.get("historical_normal",false) and candidate.get("route")==stage_route() and candidate.get("recipe")==rc2_recipe() and candidate.get("seed")=="%016x"%_attempt.seed.enemy
 
 func strategy_rules()->Dictionary:
 	if not is_instance_valid(_store) or not preload("res://rc/private_scope.gd").integrated_identity(_store) or not bool(_store.get_meta("starfall_rc3_strategy",false)) or rc2_recipe()!="r38_expert" or _attempt.get("seed",{}).get("director")!=Seed.EXPERT:return {}
@@ -187,8 +188,8 @@ func diagnostic_completed(scene:Node,terminal:Terminal,context:Dictionary)->bool
 		if rc2_recipe()=="r38_expert":_snapshot.source_profile="r38_expert"
 		if not strategy_rules().is_empty():
 			var source:Dictionary=scene.private_strategy_manifest()
-			var evidence:Dictionary={"version":1,"source":source.source_signature,"total_q":source.total_q}
-			evidence.make_read_only()
+			var evidence:=SourceEvidence.capture(source)
+			if evidence.is_empty():_snapshot={};return false
 			_snapshot.strategy_source=evidence
 		if not rank_proof.is_empty():_snapshot.rank_carry=rank_proof
 		_snapshot.make_read_only()
