@@ -10,8 +10,8 @@ var source_stages := 0
 var source_kinds := {}
 var orbital_hull_witnesses:Dictionary={}
 var tuned_hull_witnesses:Dictionary={}
-const NORMAL_TUNED_TERMINALS := [[30,8,8,8],[24,6,6],[24,6],[36,4,5],[36,5],[36,3,3,3]]
-const EXPERT_TUNED_TERMINALS := [[32,6,6],[60,7,7],[48,6,6],[44,7,7],[68,7,8],[72,8,8]]
+const NORMAL_TUNED_TERMINALS := [[90,16,16,16],[60,12,12],[100,16],[120,16,16],[64,12],[140,16,16,16]]
+const EXPERT_TUNED_TERMINALS := [[80,10,10],[105,12,12],[90,10,10],[130,12,12],[120,12,12],[132,12,12]]
 
 func actual(scene:Sortie, mouse:bool)->Dictionary:
 	await quiet(scene)
@@ -44,7 +44,7 @@ func actual(scene:Sortie, mouse:bool)->Dictionary:
 		var initial:Array=scene._terminal.hp.duplicate()
 		var expected:Array=(NORMAL_TUNED_TERMINALS if mode in [&"normal",&"bullet"] else EXPERT_TUNED_TERMINALS)[route_index]
 		var key:="%s/%s"%[mode,scene.sector_id]
-		check(initial==expected and not tuned_hull_witnesses.has(key),"Exact live flagship hull and unchanged parts "+key)
+		check(initial==expected and not tuned_hull_witnesses.has(key),"Exact fixed route flagship hull and parts "+key)
 		tuned_hull_witnesses[key]=initial
 		if scene.sector_id=="orbital_defense":orbital_hull_witnesses[mode]=initial
 	scene.child_entered_tree.connect(on_terminal)

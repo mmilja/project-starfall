@@ -169,11 +169,12 @@ static func verify_profile(template:String,variants:Array,wings:Array)->Dictiona
 			delta=mini(delta,result.overlap_delta)
 	return {"ok":true,"total":total,"overlap_delta":delta}
 
-static func compile(route:String,seed:String,expert:=false,paced_expert:=false,historical_normal:=false)->Dictionary:
+static func compile(route:String,seed:String,expert:=false,paced_expert:=false,historical_normal:=false,historical_paced:=false)->Dictionary:
 	if not Dynamic.NormalRecipes.has(route):return _bad("Unknown full Bullet route")
 	if paced_expert and not expert:return _bad("Expert pacing requires Expert mode")
 	if historical_normal and expert:return _bad("Historical Normal density cannot be Expert")
-	var base:=Dynamic.compile(route,seed,("r38_expert" if paced_expert else "r30_expert") if expert else Dynamic.NormalRecipes[route],historical_normal)
+	if historical_paced and (not expert or not paced_expert or historical_normal):return _bad("Historical paced density requires released Expert Bullet mode")
+	var base:=Dynamic.compile(route,seed,("r38_expert" if paced_expert else "r30_expert") if expert else Dynamic.NormalRecipes[route],historical_normal,historical_paced)
 	if not Dynamic.verify(base):return _bad("Exact matched Normal source missing")
 	var encounter:=base.encounter.duplicate(false) as CombatEncounter
 	encounter.id=EXPERT_ID if expert else ID
@@ -226,6 +227,7 @@ static func compile(route:String,seed:String,expert:=false,paced_expert:=false,h
 	receipts.make_read_only()
 	var manifest:={"ok":true,"version":2 if paced_expert else VERSION,"mode":"expert_bullet_campaign" if expert else "bullet_campaign","route":route,"seed":seed,"base":base,"encounter":encounter,"base_signature":base.source_signature,"source_signature":Signature.signature(encounter),"receipts":receipts,"total_q":total,"gates":gates,"overlap_ticks":overlap,"evidence":evidence}
 	if historical_normal:manifest.historical_normal=true
+	if historical_paced:manifest.historical_paced=true
 	manifest.make_read_only()
 	return manifest
 
@@ -234,7 +236,8 @@ static func verify(candidate:Dictionary)->bool:
 	for row in candidate.receipts:
 		if row is not Dictionary or not row.is_read_only():return false
 	if candidate.has("historical_normal") and candidate.historical_normal!=true:return false
-	var expected:=compile(candidate.route,candidate.seed,candidate.mode=="expert_bullet_campaign",candidate.version==2,candidate.get("historical_normal",false))
+	if candidate.has("historical_paced") and candidate.historical_paced!=true:return false
+	var expected:=compile(candidate.route,candidate.seed,candidate.mode=="expert_bullet_campaign",candidate.version==2,candidate.get("historical_normal",false),candidate.get("historical_paced",false))
 	if not expected.ok or expected.size()!=candidate.size():return false
 	for key in expected:
 		if key not in ["base","encounter"] and expected[key]!=candidate.get(key):return false

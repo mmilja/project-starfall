@@ -10,6 +10,8 @@ const CrosslineVisual := preload("res://art/vanguard/friendly_crossline_visual.g
 const SecondaryArt := preload("res://art/vanguard/friendly_secondary_art.gd")
 const UtilityArt := preload("res://art/vanguard/core_utility_art.gd")
 const Hull := preload("res://art/vanguard/fittings.tscn")
+const AIM_TARGET_PATH := "res://rc/art/enemy_roles/ceramic/scout.png"
+var _aim_target:Texture2D
 const Fit := preload("res://profile/core_fit_contract.gd")
 signal tier_preview_changed(feature: String)
 var _fittings: Node2D
@@ -20,6 +22,7 @@ var tier_model: Dictionary = {}
 const TierVisual := preload("res://art/vanguard/tier_visual.gd")
 
 func _ready() -> void:
+	_aim_target=load(AIM_TARGET_PATH) as Texture2D
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	clip_contents = true
 	custom_minimum_size = Vector2(220, 339)
@@ -73,6 +76,13 @@ func _draw() -> void:
 		# Static schematic of a settled contact, not a simulated damage rate.
 		ThreadbeamVisual.draw_ray(self,from,Vector2(from.x,top),preview_tier,1.0,true,false,false,false)
 		return
+	# The two indirect patterns have an empty distant center. Show a real
+	# small hostile hull on a representative useful lane instead of a
+	# text-heavy explanation or a misleading target straight above the ship.
+	var sample:=aim_sample_position(from,top)
+	if not sample.is_empty() and _aim_target!=null:
+		var point:Vector2=sample.position
+		draw_texture_rect(_aim_target,Rect2(point-Vector2(12,12),Vector2(24,24)),false,Color.WHITE)
 	# A representative real canonical volley, not a simultaneous promise
 	# or literal trajectory after optional utility modifiers. Delayed
 	# rows are dashed; a real fork branches at its compressed split range.
@@ -108,6 +118,23 @@ func _draw() -> void:
 			FlareVisual.draw_shot(self,origin.lerp(end,.48),direction,preview_tier,0,false,false)
 		if _draft.gear.primary == "crossline_cannon":
 			CrosslineVisual.draw_shot(self,origin.lerp(end,.48),direction,preview_tier,false,false)
+
+
+## Exact same compressed schematic geometry used in _draw. This is a
+## canonical lane cue, not a promise of aim after optional utility bias.
+func aim_sample_position(from:Vector2,top:float)->Dictionary:
+	if not _valid or _draft.gear.primary not in ["crossline_cannon","flare_cannon"]:return {}
+	var events:Array=tier_model.get("events",[])
+	if events.is_empty():return {}
+	var event:Dictionary=events[0]
+	var origin:=from+Vector2(float(event.offset)*.65,0)
+	var direction:=Vector2.UP.rotated(float(event.angle))
+	var travel:=maxf(18.0,from.y-top)
+	if _draft.gear.primary=="flare_cannon":
+		if float(event.split)<0.0:return {}
+		var split:=origin+direction*travel*clampf(float(event.split)/360.0,.22,.78)
+		return {"position":split+direction.rotated(float(event.split_angle))*travel*.33,"kind":"fork"}
+	return {"position":origin+direction*travel,"kind":"offset"}
 
 
 func _body_height() -> float:

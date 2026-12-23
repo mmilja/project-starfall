@@ -862,7 +862,7 @@ static func recipe_for(route:String,recipe:String,historical:=false)->Array[Dict
 		# Existing exact Expert base owns the two added waves/new boss.
 		# Insert the redesigned Normal packet recipe before identical source
 		# boundaries, without changing Expert's original roles or recovery IDs.
-		return recipe_for(route,NormalRecipes[route],recipe=="r30_expert")
+		return recipe_for(route,NormalRecipes[route],historical or recipe=="r30_expert")
 	if recipe in ["r30_bullet_45","r30_bullet_90","r30_bullet_full"]:
 		if route!="final_armada":return []
 		var result:Array[Dictionary]=[]
@@ -1022,9 +1022,10 @@ static func _pool(template:String,variants:Array)->Dictionary:
 	return {"ok":true,"total":total,"prices":prices}
 
 
-static func compile(route:String,seed:String,recipe:String,historical_normal:=false)->Dictionary:
+static func compile(route:String,seed:String,recipe:String,historical_normal:=false,historical_paced:=false)->Dictionary:
+	if historical_paced and (recipe!="r38_expert" or historical_normal):return _bad("Historical paced source requires exact released Expert recipe")
 	if historical_normal and recipe!=NormalRecipes.get(route):return _bad("Historical Normal source requires exact route recipe")
-	var specs:=recipe_for(route,recipe,historical_normal)
+	var specs:=recipe_for(route,recipe,historical_normal or historical_paced)
 	if specs.is_empty():return _bad("Unknown finite RC2 recipe")
 	var base:=base_for(route,seed,recipe)
 	if not base_valid(route,base,recipe):return _bad("Unverified exact baseline")
@@ -1037,7 +1038,7 @@ static func compile(route:String,seed:String,recipe:String,historical_normal:=fa
 	# The two new Expert waves and terminal remain exact original Expert source.
 	var paced_prefix:Dictionary={}
 	if recipe=="r38_expert":
-		paced_prefix=compile(route,seed,NormalRecipes[route])
+		paced_prefix=compile(route,seed,NormalRecipes[route],historical_paced)
 		if not paced_prefix.ok:return _bad("Exact revised Normal prefix unavailable")
 	for i in base.encounter.waves.size():
 		var arrivals:=specs.filter(func(spec):return int(spec.before)==i)
@@ -1173,6 +1174,7 @@ static func compile(route:String,seed:String,recipe:String,historical_normal:=fa
 	receipts.make_read_only()
 	var manifest:={"ok":true,"version":VERSION,"route":route,"seed":seed,"recipe":recipe,"encounter":enc,"base":base,"base_signature":Pacing.signature(base.encounter),"source_signature":Pacing.signature(enc),"receipts":receipts,"total_q":total,"gates":gates,"wave_map":wave_map,"old_to_new":mapping,"added":added,"pools":pools,"tuned":tuned,"proofs":proofs}
 	if historical_normal:manifest.historical_normal=true
+	if historical_paced:manifest.historical_paced=true
 	manifest.make_read_only();return manifest
 
 static func verify(candidate:Dictionary)->bool:
@@ -1181,7 +1183,8 @@ static func verify(candidate:Dictionary)->bool:
 	for row in candidate.receipts:
 		if row is not Dictionary or not row.is_read_only():return false
 	if candidate.has("historical_normal") and candidate.historical_normal!=true:return false
-	var expected:=compile(candidate.route,candidate.seed,candidate.recipe,candidate.get("historical_normal",false))
+	if candidate.has("historical_paced") and candidate.historical_paced!=true:return false
+	var expected:=compile(candidate.route,candidate.seed,candidate.recipe,candidate.get("historical_normal",false),candidate.get("historical_paced",false))
 	if not expected.ok or candidate.size()!=expected.size():return false
 	for key in expected:
 		if key not in ["encounter","base"] and candidate.get(key)!=expected[key]:return false

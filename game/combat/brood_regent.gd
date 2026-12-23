@@ -16,6 +16,8 @@ var elapsed := 0.0
 var _intact_organ_core_window:=INF
 const RC2_SHIFT:=88.0
 const RC2_SPEED:=110.0
+var core_travel_speed:=RC2_SPEED
+var independent_assembly:=false
 var rc2_offset:=0.0
 var rc2_destination:=RC2_SHIFT
 
@@ -56,17 +58,16 @@ func part_name(_part: int) -> String:
 
 func advance_pattern(delta: float) -> void:
 	if rc2_redesign and beat==Beat.OPEN:
-		rc2_offset=move_toward(rc2_offset,rc2_destination,RC2_SPEED*minf(delta,maxf(0.0,DURATIONS[beat]-elapsed)))
+		rc2_offset=move_toward(rc2_offset,rc2_destination,core_travel_speed*minf(delta,maxf(0.0,DURATIONS[beat]-elapsed)))
 	elapsed += delta
 	while elapsed >= DURATIONS[beat]:
 		elapsed -= DURATIONS[beat]
 		beat = (beat + 1) % DURATIONS.size()
 		if rc2_redesign and beat==Beat.SHOW_FIRST:rc2_destination=-rc2_destination
-		if hp[Part.ORGAN] > 0:
-			if beat == Beat.FIRE_FIRST and hp[Part.ASSEMBLY] > 0:
-				emit_sourced_bolt(target_center(Part.ASSEMBLY), Vector2.DOWN, &"assembly")
-			elif beat == Beat.FIRE_SECOND:
-				emit_sourced_bolt(target_center(Part.ORGAN), Vector2.DOWN, &"organ")
+		if beat==Beat.FIRE_FIRST and hp[Part.ASSEMBLY]>0 and (hp[Part.ORGAN]>0 or independent_assembly):
+			emit_sourced_bolt(target_center(Part.ASSEMBLY),Vector2.DOWN,&"assembly")
+		elif beat==Beat.FIRE_SECOND and hp[Part.ORGAN]>0:
+			emit_sourced_bolt(target_center(Part.ORGAN),Vector2.DOWN,&"organ")
 	queue_redraw()
 
 
@@ -93,7 +94,7 @@ func _draw() -> void:
 	draw_string(ThemeDB.fallback_font, core + Vector2(-65, -55), label, HORIZONTAL_ALIGNMENT_CENTER, 130, 17, CYAN)
 	draw_string(ThemeDB.fallback_font, outer + Vector2(-70, -31), "1   ASSEMBLY", HORIZONTAL_ALIGNMENT_CENTER, 140, 16, AMBER)
 	draw_string(ThemeDB.fallback_font, organ + Vector2(-70, -31), "2   SIGNAL", HORIZONTAL_ALIGNMENT_CENTER, 140, 16, PINK)
-	if hp[Part.ORGAN] > 0 and (beat == Beat.SHOW_SECOND or (beat == Beat.SHOW_FIRST and hp[Part.ASSEMBLY] > 0)):
+	if (beat==Beat.SHOW_SECOND and hp[Part.ORGAN]>0) or (beat==Beat.SHOW_FIRST and hp[Part.ASSEMBLY]>0 and (hp[Part.ORGAN]>0 or independent_assembly)):
 		var tip := (outer if beat == Beat.SHOW_FIRST else organ) + Vector2.DOWN * 43
 		draw_colored_polygon(PackedVector2Array([tip, tip + Vector2(-10, -13), tip + Vector2(10, -13)]), AMBER)
 
@@ -102,7 +103,7 @@ func _draw_rc2_carapace()->void:
 	var core:=target_center(Part.CORE)
 	draw_texture_rect(_ceramic_hull,Rect2(core+Vector2(-150,-90),Vector2(300,167)),false)
 	var assembly:=target_center(Part.ASSEMBLY);var organ:=target_center(Part.ORGAN)
-	if hp[Part.ORGAN]>0 and beat in [Beat.SHOW_FIRST,Beat.SHOW_SECOND]:
+	if (beat==Beat.SHOW_SECOND and hp[Part.ORGAN]>0) or (beat==Beat.SHOW_FIRST and hp[Part.ASSEMBLY]>0 and (hp[Part.ORGAN]>0 or independent_assembly)):
 		var source:=assembly if beat==Beat.SHOW_FIRST else organ
 		if beat==Beat.SHOW_SECOND or hp[Part.ASSEMBLY]>0:
 			draw_line(source,source+Vector2.DOWN*64,AMBER,3,true)

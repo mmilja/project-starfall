@@ -10,6 +10,10 @@ var elapsed := 0.0
 var preview := SortieCurve.new(false)
 const RC2_SHIFT:=86.0
 const RC2_SPEED:=110.0
+var core_travel_speed:=RC2_SPEED
+var core_open_window:=2.0
+var early_open_when_disarmed:=false
+var _curve_committed_this_cycle:=false
 var rc2_offset:=0.0
 
 
@@ -31,8 +35,14 @@ func target_radius(part: int) -> float:
 	return 24.0 if part == 0 else 20.0
 
 
+func opening_at()->float:
+	return LEAD if early_open_when_disarmed and hp[1]<=0 and not _curve_committed_this_cycle else OPEN_AT
+
+func cycle_duration()->float:
+	return opening_at()+core_open_window
+
 func exposed(part: int) -> bool:
-	return hp[part] > 0 and (part == 1 or elapsed >= OPEN_AT)
+	return hp[part] > 0 and (part == 1 or elapsed >= opening_at())
 
 
 func salvage_names() -> Dictionary:
@@ -58,21 +68,23 @@ func advance_pattern(delta: float) -> void:
 		# The actual regulator remains fixed throughout warning/commit.
 		# A physical destruction can interrupt the pending warning only.
 		if elapsed<LEAD:_rc2_prepare_source()
-		if elapsed>=OPEN_AT:
+		if elapsed>=opening_at():
 			var target:=RC2_SHIFT if cycle%2==0 else -RC2_SHIFT
-			rc2_offset=move_toward(rc2_offset,target,RC2_SPEED*minf(delta,maxf(0.0,CYCLE-elapsed)))
+			rc2_offset=move_toward(rc2_offset,target,core_travel_speed*minf(delta,maxf(0.0,cycle_duration()-elapsed)))
 	var before := elapsed
 	elapsed += delta
 	if before < LEAD and elapsed >= LEAD and preview != null:
+		_curve_committed_this_cycle=true
 		if rc2_redesign:preview.launched_at=run.elapsed_time
 		if rc2_redesign:
 			emit_sourced_curve(preview, &"regulator")
 		else:
 			emit_sourced_curve(preview, &"remote_regulator_relay", ThreatSource.Kind.WORLD_FIXTURE)
 		preview = null
-	if elapsed >= CYCLE:
-		elapsed -= CYCLE
+	if elapsed >= cycle_duration():
+		elapsed -= cycle_duration()
 		cycle += 1
+		_curve_committed_this_cycle=false
 		if hp[1] > 0:
 			preview = SortieCurve.new(cycle % 2 == 1)
 			if rc2_redesign:_rc2_prepare_source()

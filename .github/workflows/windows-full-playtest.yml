@@ -720,6 +720,16 @@ jobs:
           $log | Write-Output
           if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^C14 optional briefing, all live Core practice beats, skip and no bank passed$')) { throw "C14 optional internal Core practice checks failed" }
 
+      - name: Verify V16 actual first-entry equipment sources and fitting previews on Windows
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'v16-entry-fit'
+          $pilot = (Resolve-Path tools/v16_equipment_entry_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot res://rc/private_core_entry.tscn 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^V16 gear availability sectors=6 recoveries=19 fits=19 catalog=22 failures=0$')) { throw "V16 gear source and preview proof failed" }
+
       - name: Verify Q15 isolated shared Hangar presentations on Windows
         shell: pwsh
         run: |
@@ -1247,6 +1257,16 @@ jobs:
           $log | Write-Output
           if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^V11 historical Bullet rows=12 failures=0$')) { throw "V11 historical full Bullet source proof failed" }
 
+      - name: Verify V12 historical paced Expert full-source receipts
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'v12-historical-paced'
+          $pilot = (Resolve-Path tools/v12_historical_paced_source_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --script $pilot 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^V12 historical paced sources=12 failures=0$')) { throw "V12 historical paced source proof failed" }
+
       - name: Verify V11 exact revisioned strategy source receipts
         shell: pwsh
         run: |
@@ -1306,6 +1326,16 @@ jobs:
           $code = $LASTEXITCODE
           $log | Write-Output
           if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^V15 Armada clears=4 visible=28 source_cases=96 failures=0$')) { throw "V15 Armada sources production proof failed" }
+
+      - name: Verify V19 actual physical late flagship phase counters
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'v19-terminal-phases'
+          $pilot = (Resolve-Path tools/v19_terminal_phase_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --script $pilot 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^V19 physical flagship phases regent=1 horizon=2 failures=0$')) { throw "V19 physical flagship phase proof failed" }
 
       - name: Verify R11 actual six private sector backgrounds on Windows
         shell: pwsh
