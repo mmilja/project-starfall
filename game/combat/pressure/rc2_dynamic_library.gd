@@ -275,6 +275,39 @@ static func legality(wave:WaveDefinition,catalog:Catalog,strategy:Dictionary={})
 				meaningful.append(Vector2i(cue,e));duration=maxi(duration,e)
 			continue
 		match enemy.behavior:
+			Enemy.Behavior.BROADSIDE:
+				if enemy.model_id!=&"broadside" or spawn.broadside_lanes.size()!=2 or spawn.attack_at_seconds<Threat.ROOK_WARNING+.5 or ambush!=null:return _bad("Broadside needs two visible fitted lane ports")
+				var count:=0;var fire:=spawn.attack_at_seconds
+				while fire<route.travel_seconds-.000001:
+					if count>=2:return _bad("Broadside has more than two finite volleys")
+					var lane:=spawn.broadside_lanes[count]
+					if absf(lane.x)+lane.y*.5>enemy.radius:return _bad("Broadside warning or muzzle outside fitted hull")
+					var at:=route.position_at(fire)
+					var muzzle:=at+Vector2(lane.x,enemy.radius)
+					if not Field.CLASSIC.has_point(muzzle-Vector2(lane.y*.5,0)) or not Field.CLASSIC.has_point(muzzle+Vector2(lane.y*.5,0)):return _bad("Broadside outside visible field")
+					for tick in range(floori((fire-Threat.ROOK_WARNING)*60),ceili(fire*60)+1):
+						if route.position_at(float(tick)/60).distance_to(at)>.01:return _bad("Broadside moves during committed warning")
+					var f:=roundi((spawn.at_seconds+fire)*60.0);var cue:=roundi((spawn.at_seconds+fire-Threat.ROOK_WARNING)*60.0)
+					var e:=f+ceili(maxf(0.0,960+strategy.get("tail_margin",0.0)-muzzle.y)/440.0*60)+1
+					hazards.append({"id":StringName("%s:broadside%d"%[spawn.id,count]),"kind":&"projectile","span":Vector2i(f,e),"band":Vector2(muzzle.x-lane.y*.5,muzzle.x+lane.y*.5),"cue":cue,"independent":true,"closure":false})
+					meaningful.append(Vector2i(cue,e));duration=maxi(duration,e)
+					count+=1;fire+=Threat.ROOK_INTERVAL
+				if count!=2 or route.travel_seconds<fire-Threat.ROOK_INTERVAL+.5:return _bad("Broadside requires two alternating visible commitments and recovery")
+			Enemy.Behavior.DRIFT_PYLON:
+				var owned:=wave.curves.filter(func(ev):return ev.attack_id==spawn.controlled_attack_id and not ev.attack_id.is_empty())
+				if enemy.model_id!=&"pylon" or owned.size()!=1:return _bad("Pylon lacks exact owned curve")
+				var event:WaveDefinition.CurveEvent=owned[0]
+				if not event.physical_origin or not event.additional_mirrors.is_empty() or event.emitter!=spawn.escort_id or event.lead<.6:return _bad("Pylon must assist one physical visible Lens")
+				var local_start:=event.warning_at-spawn.at_seconds
+				var local_commit:=local_start+event.lead
+				if local_start<.5 or local_commit>=route.travel_seconds:return _bad("Pylon cannot charge outside its lifetime")
+				var at:=route.position_at(local_start)
+				if not Field.CLASSIC.has_point(at):return _bad("Pylon hidden during charge")
+				for tick in range(floori(local_start*60),ceili(local_commit*60)+1):
+					if route.position_at(float(tick)/60).distance_to(at)>.01:return _bad("Pylon moves during physical charge")
+			Enemy.Behavior.GRAPPLER:
+				var owned:=wave.tethers.filter(func(t):return t.owner_id==spawn.id)
+				if enemy.model_id!=&"grappler" or owned.size()!=1:return _bad("Grappler lacks exact finite tether")
 			Enemy.Behavior.WELLWRIGHT:
 				for index in Wellwright.COUNT:
 					var fire:=spawn.attack_at_seconds+index*Wellwright.INTERVAL
@@ -394,7 +427,7 @@ static func legality(wave:WaveDefinition,catalog:Catalog,strategy:Dictionary={})
 						if candidate.id==member_id:child=candidate;break
 					if child==null or child.at_seconds<=signal_at or not child.reward_id.is_empty() or catalog.enemies[child.enemy_id].behavior!=Enemy.Behavior.ROOK:return _bad("Invalid reserved call actor")
 			Enemy.Behavior.TARGET:
-				if not wave.groups.any(func(g):return g.coordinator==spawn.id or spawn.id in g.escorts) and not wave.curves.any(func(ev):return ev.physical_origin and ev.emitter==spawn.id) and spawn.id not in strategy.get("paid_passive",[]) and spawn.demo_rail_panel_for.is_empty():return _bad("Passive unpriced free target")
+				if not wave.groups.any(func(g):return g.coordinator==spawn.id or spawn.id in g.escorts) and not wave.curves.any(func(ev):return ev.physical_origin and ev.emitter==spawn.id) and not wave.tethers.any(func(t):return t.anchor_id==spawn.id) and spawn.id not in strategy.get("paid_passive",[]) and spawn.demo_rail_panel_for.is_empty():return _bad("Passive unpriced free target")
 			Enemy.Behavior.RAIL_TENDER:
 				# The real rail projector is owned by a visible finite controller.
 				# It commits at warning_at; killing before that cancels, afterwards
@@ -440,6 +473,9 @@ static func legality(wave:WaveDefinition,catalog:Catalog,strategy:Dictionary={})
 		if owner==null:return _bad("Missing real curve source")
 		var route:FlightRoute=catalog.routes[owner.route_id]
 		var at:=route.position_at(event.warning_at-owner.at_seconds)
+		if event.lead<.6 or not Field.CLASSIC.has_point(at) or event.warning_at+event.lead>=owner.at_seconds+route.travel_seconds:return _bad("Invalid actual finite Lens commitment")
+		for tick in range(floori((event.warning_at-owner.at_seconds)*60),ceili((event.warning_at+event.lead-owner.at_seconds)*60)+1):
+			if route.position_at(float(tick)/60).distance_to(at)>.01:return _bad("Lens moves during physical warning")
 		var curve:=preload("res://combat/encounters/gravity_curve.gd").new(event.mirrored)
 		curve.origin=Vector2(720.0-at.x if event.mirrored else at.x,at.y)
 		var f:=roundi((event.warning_at+event.lead)*60);var c:=roundi(event.warning_at*60)
@@ -481,6 +517,24 @@ static func legality(wave:WaveDefinition,catalog:Catalog,strategy:Dictionary={})
 				cue+=group.lead
 			cue+=group.rest
 		if count<2:return _bad("Conductor lacks two real ordered opportunities")
+	for tether in wave.tethers:
+		var owner:SpawnEvent
+		var anchor:SpawnEvent
+		for spawn in wave.spawns:
+			if spawn.id==tether.owner_id:owner=spawn
+			if spawn.id==tether.anchor_id:anchor=spawn
+		if owner==null or anchor==null or owner==anchor or tether.warning_seconds<.85 or tether.active_seconds>.9:return _bad("Invalid actual Grappler source pair")
+		var owner_def:EnemyDefinition=catalog.enemies[owner.enemy_id];var anchor_def:EnemyDefinition=catalog.enemies[anchor.enemy_id]
+		if owner_def.model_id!=&"grappler" or anchor_def.model_key()!=&"scout":return _bad("Grappler requires explicit chassis and distinct scout anchor")
+		var op:FlightRoute=catalog.routes[owner.route_id];var ap:FlightRoute=catalog.routes[anchor.route_id]
+		var at:=op.position_at(tether.warning_at-owner.at_seconds);var end:=ap.position_at(tether.warning_at-anchor.at_seconds)
+		if not Field.CLASSIC.has_point(at) or not Field.CLASSIC.has_point(end) or absf(at.x-tether.from_x)>.01 or absf(end.x-tether.to_x)>.01 or maxf(at.y,end.y)>tether.top or tether.top>864.0 or tether.bottom<864.0:return _bad("Tether sweep not tied to actual visible endpoints")
+		for tick in range(floori(tether.warning_at*60),ceili(tether.active_at()*60)+1):
+			if op.position_at(float(tick)/60-owner.at_seconds).distance_to(at)>.01 or ap.position_at(float(tick)/60-anchor.at_seconds).distance_to(end)>.01:return _bad("Tether source moves before commitment")
+		var f:=roundi(tether.active_at()*60);var e:=ceili(tether.ends_at()*60);var cue:=roundi(tether.warning_at*60)
+		var rect:=tether.warning_rect()
+		hazards.append({"id":StringName("tether:%s"%tether.id),"kind":&"tether","span":Vector2i(f,e),"band":Vector2(rect.position.x,rect.end.x),"cue":cue,"independent":true,"closure":true})
+		meaningful.append(Vector2i(cue,e));duration=maxi(duration,e);safe_x=tether.escape_x
 	for i in wave.rails.size():
 		var rail:=wave.rails[i]
 		var f:=roundi(rail.active_at()*60);var e:=roundi(rail.ends_at()*60);var cue:=roundi(rail.warning_at*60)
@@ -510,6 +564,15 @@ static func source_price_facts(wave:WaveDefinition,catalog:Catalog)->Dictionary:
 	var facts:=Reference.wave_facts(wave,catalog)
 	for actor in wave.spawns:
 		var def:EnemyDefinition=catalog.enemies[actor.enemy_id]
+		if def.behavior==Enemy.Behavior.BROADSIDE and def.model_id==&"broadside":
+			var route:FlightRoute=catalog.routes[actor.route_id]
+			var last:=actor.attack_at_seconds+Threat.ROOK_INTERVAL
+			var end:=last+maxf(0.0,960.0-route.position_at(last).y-def.radius)/440.0
+			for row in facts.rows:
+				if row.id==actor.id:
+					row.q+=Reference.QUARTERS[Enemy.Behavior.ROOK]
+					row.spans=[Reference.seconds(actor.at_seconds,actor.at_seconds+maxf(route.travel_seconds,end))]
+			continue
 		if def.behavior==Enemy.Behavior.DREADNOUGHT:
 			var route:FlightRoute=catalog.routes[actor.route_id]
 			var last:=actor.attack_at_seconds+(Dreadnought.COUNT-1)*Dreadnought.INTERVAL
@@ -527,6 +590,12 @@ static func source_price_facts(wave:WaveDefinition,catalog:Catalog)->Dictionary:
 	# (including a released pod's ingress and complete later actor lifetime).
 	for actor in wave.spawns:
 		var def:EnemyDefinition=catalog.enemies[actor.enemy_id]
+		if def.model_id==&"pylon":
+			for i in wave.curves.size():
+				if wave.curves[i].attack_id==actor.controlled_attack_id:facts.links.append({"a":actor.id,"b":StringName("curve:%d"%i),"kind":&"owned_attack"})
+		if def.model_id==&"grappler":
+			for tether in wave.tethers:
+				if tether.owner_id==actor.id:facts.links.append({"a":tether.anchor_id,"b":StringName("tether:%s"%tether.id),"kind":&"owned_attack"})
 		if def.model_id==&"rail":
 			for i in wave.rails.size():
 				if wave.rails[i].attack_id==actor.controlled_attack_id:facts.links.append({"a":actor.id,"b":StringName("rail:%d"%i),"kind":&"owned_attack"})

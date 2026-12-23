@@ -107,6 +107,10 @@ func draw(canvas: CanvasItem, time: float, member: Callable, route_for: Callable
 				if source != null:
 					var ink := Color.WHITE if visual.get("High contrast", false) else Color("f6c56e")
 					canvas.draw_circle(source.position, source.radius + 6, ink, false, 3)
+					var owner=member.call(event.owner_id)
+					if owner!=null and owner.definition.model_id==&"grappler":
+						var x:float=event.from_x if id==event.owner_id else event.to_x
+						canvas.draw_line(source.position,Vector2(x,event.top),Color(ink,.55),2.0,true)
 	for state in releases:
 		var event: EscortRelease = state.event
 		var escort: Spawn = scene_spawns[event.escort_id]
