@@ -113,7 +113,7 @@ func _verify_rc5_art(title: Node) -> bool:
 	for key in ["Campaign","Settings","Extras"]:
 		var button := title.options.get_node_or_null(key) as Button
 		if button==null or button.icon==null or button.text.is_empty(): return false
-	return role_paths.size()==18 and names.size()==12
+	return role_paths.size()==22 and names.size()==12
 
 
 func _verify(title: Node) -> void:
