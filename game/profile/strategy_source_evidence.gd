@@ -1,0 +1,48 @@
+extends RefCounted
+## Persisted source price revisions are separate from encounter schema
+## versions. A new sector price must not make previously banked records
+## unreadable. Each revision has a per-route/per-mode exact price; new
+## evidence is captured only from the already authenticated live manifest.
+const Price:=preload("res://combat/pressure/quarter_pricing.gd")
+const ROUTES:=["orbital_defense","dead_colony","crimson_nebula","the_hive","event_horizon","final_armada"]
+const MODES:=["normal","expert","bullet","expert_bullet"]
+const V1:=[
+	[720,841,831,1128,1356,1477],
+	[765,862,871,1196,1428,1560],
+	[875,1033,1180,1542,1891,1896],
+	[1090,1338,1644,2114,2566,2444],
+]
+# A zero cell is not a released revision, not a wildcard.
+const V2:=[
+	[0,859,0,0,0,0],
+	[0,880,0,0,0,0],
+	[0,1065,0,0,0,0],
+	[0,1379,0,0,0,0],
+]
+const CURRENT:=[1,2,1,1,1,1]
+
+static func expected(mode:String,index:int,version:int)->int:
+	var m:=MODES.find(mode)
+	if m<0 or index<0 or index>=ROUTES.size():return 0
+	return V1[m][index] if version==1 else (V2[m][index] if version==2 else 0)
+
+static func valid(evidence:Variant,mode:String,index:int)->bool:
+	if evidence is not Dictionary or evidence.size()!=3 or evidence.get("version") is not int or evidence.get("total_q") is not int or evidence.get("source") is not String or evidence.source.length()!=64:return false
+	for digit in evidence.source:
+		if digit not in "0123456789abcdef":return false
+	# Previously released Normal v1 accepted a bounded source total. Do
+	# not invalidate those saves. All new revised rows use the exact table.
+	if mode=="normal" and index>=0 and index<ROUTES.size() and evidence.version==1:return evidence.total_q>=1 and evidence.total_q<=Price.MAX_Q
+	var q:=expected(mode,index,evidence.version)
+	return q>0 and evidence.total_q==q
+
+static func capture(manifest:Dictionary)->Dictionary:
+	var route:=ROUTES.find(String(manifest.get("route","")))
+	var mode:=String(manifest.get("mode",""))
+	if not manifest.get("ok",false) or route<0:return {}
+	var version:int=CURRENT[route]
+	var q:=expected(mode,route,version)
+	if q<=0 or manifest.get("total_q")!=q:return {}
+	var evidence:={"version":version,"source":manifest.get("source_signature",""),"total_q":q}
+	if not valid(evidence,mode,route):return {}
+	evidence.make_read_only();return evidence

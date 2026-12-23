@@ -2,6 +2,7 @@ extends RefCounted
 
 ## N04 private in-process campaign provenance. No saved active session or
 ## public launch entry. Only the guarded title's explicit actions mint origins.
+const SourceEvidence:=preload("res://profile/strategy_source_evidence.gd")
 const Catalog := preload("res://profile/sector_catalog.gd")
 const Seed := preload("res://combat/core_attempt_seed.gd")
 const Run := preload("res://combat/run_state.gd")
@@ -330,8 +331,8 @@ func capture_terminal(scene: Node, terminal: Terminal, context: Dictionary, goal
 		elif not strategy.is_empty() or not scene._waves._strategy_manifest.is_empty():return {}
 		if budget==null or budget.failed or not budget.ended or budget.resolved_q!=admitted.total_q or budget._receipts!=admitted.receipts or scene._waves.wave_index!=admitted.encounter.waves.size() or scene.encounter!=admitted.encounter or scene._waves._encounter!=admitted.encounter:return {}
 		if not strategy.is_empty() and _terminal_snapshot.is_empty():
-			_strategy_evidence={"version":StrategyRecipe.VERSION,"source":strategy.source_signature,"total_q":strategy.total_q}
-			_strategy_evidence.make_read_only()
+			_strategy_evidence=SourceEvidence.capture(strategy)
+			if _strategy_evidence.is_empty():return {}
 	elif _live_qualification:
 		# A real C25 route receipt requires the actual complete live debit,
 		# not an injected terminal probe or a disconnected historical clear.

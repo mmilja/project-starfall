@@ -142,7 +142,8 @@ func diagnostic_completed(scene:Node,terminal:Terminal,context:Dictionary)->bool
 		if rc2_recipe()=="r38_expert":row.source_profile="r38_expert_bullet"
 		if not strategy_rules().is_empty():
 			var source:Dictionary=scene.private_strategy_manifest()
-			row.strategy_source={"version":1,"source":source.source_signature,"total_q":source.total_q}
+			row.strategy_source=SourceEvidence.capture(source)
+			if row.strategy_source.is_empty():return false
 		if not rank_proof.is_empty():row.rank_carry=rank_proof
 		_snapshot=Expanded.deep_freeze(row)
 	return true

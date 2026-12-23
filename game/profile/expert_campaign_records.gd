@@ -3,6 +3,7 @@ extends RefCounted
 ## Private expanded Expert records; isolated from existing-route X01,
 ## Normal, Legacy and public entitlement. Historical rows are evidence,
 ## never an in-process session capability.
+const SourceEvidence:=preload("res://profile/strategy_source_evidence.gd")
 const KEY := "core_expert_expanded_records"
 const VERSION := 1
 const RankCarry := preload("res://profile/campaign_rank_carry.gd")
@@ -92,10 +93,8 @@ static func _stage(s:Variant,origin:Dictionary,witness:Dictionary,index:int,stag
 	if (paced and witness.get("qualification")!=Normal.RC2_RECORD_CLASS) or (not paced and s.has("source_profile")):return false
 	var strategy:Variant=s.get("strategy_source")
 	if s.has("strategy_source"):
-		if not paced or strategy is not Dictionary or strategy.size()!=3 or strategy.get("version")!=1 or strategy.get("total_q")!=STRATEGIC_QUARTERS[index] or strategy.get("source") is not String or strategy.source.length()!=64:return false
-		for digit in strategy.source:
-			if digit not in "0123456789abcdef":return false
-	if s.size()!=((11 if paced else 10)+int(s.has("rank_carry"))+int(s.has("strategy_source"))) or s.get("version")!=VERSION or s.get("origin")!=origin or s.get("normal_witness")!=witness or (s.get("public_eligible") is not bool or s.public_eligible) or s.get("seed") is not Dictionary or s.get("fit") is not Dictionary or s.get("entry") is not Dictionary or s.get("boss") is not Dictionary or s.get("resolved_q")!=(STRATEGIC_QUARTERS[index] if s.has("strategy_source") else (PACED_QUARTERS[index] if paced else ([710,783,818,1134,1392,1517][index] if witness.get("qualification")==Normal.RC2_RECORD_CLASS else QUARTERS[index]))):return false
+		if not paced or not SourceEvidence.valid(strategy,"expert",index):return false
+	if s.size()!=((11 if paced else 10)+int(s.has("rank_carry"))+int(s.has("strategy_source"))) or s.get("version")!=VERSION or s.get("origin")!=origin or s.get("normal_witness")!=witness or (s.get("public_eligible") is not bool or s.public_eligible) or s.get("seed") is not Dictionary or s.get("fit") is not Dictionary or s.get("entry") is not Dictionary or s.get("boss") is not Dictionary or s.get("resolved_q")!=(strategy.total_q if s.has("strategy_source") else (PACED_QUARTERS[index] if paced else ([710,783,818,1134,1392,1517][index] if witness.get("qualification")==Normal.RC2_RECORD_CLASS else QUARTERS[index]))):return false
 	if s.seed.get("director")!=Seed.EXPERT or Seed.reproduce(s.seed).is_empty() or used.has(s.seed.root):return false
 	used[s.seed.root]=true
 	var core:Variant=s.get("core")

@@ -3,6 +3,7 @@ extends "res://profile/expert_foundation_session.gd"
 ## X08 stage authority deliberately distinct from the existing-route
 ## cap10 control and six unbankable weapon diagnostics. Session-local
 ## exact completion only; stage progression and public records wait X14.
+const SourceEvidence:=preload("res://profile/strategy_source_evidence.gd")
 const StageLibrary := preload("res://combat/pressure/expert_orbital_library.gd")
 const StageRecovery := preload("res://combat/expert_orbital_recovery.gd")
 const RankCarry := preload("res://profile/campaign_rank_carry.gd")
@@ -187,8 +188,8 @@ func diagnostic_completed(scene:Node,terminal:Terminal,context:Dictionary)->bool
 		if rc2_recipe()=="r38_expert":_snapshot.source_profile="r38_expert"
 		if not strategy_rules().is_empty():
 			var source:Dictionary=scene.private_strategy_manifest()
-			var evidence:Dictionary={"version":1,"source":source.source_signature,"total_q":source.total_q}
-			evidence.make_read_only()
+			var evidence:=SourceEvidence.capture(source)
+			if evidence.is_empty():_snapshot={};return false
 			_snapshot.strategy_source=evidence
 		if not rank_proof.is_empty():_snapshot.rank_carry=rank_proof
 		_snapshot.make_read_only()
