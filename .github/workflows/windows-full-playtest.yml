@@ -1160,6 +1160,16 @@ jobs:
           $log | Write-Output
           if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^V07 Ghostwing fan_commits=2 canceled=2 failures=0$')) { throw "V07 physical endpoint fan failed" }
 
+      - name: Verify V08 actual Brood Carrier source and child commitment
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'v08-brood-carrier'
+          $pilot = (Resolve-Path tools/v08_brood_carrier_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot res://rc/private_core_entry.tscn 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^V08 Brood Carrier cases=4 prices=.*failures=0$')) { throw "V08 physical carrier proof failed" }
+
       - name: Verify R11 actual six private sector backgrounds on Windows
         shell: pwsh
         run: |

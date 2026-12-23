@@ -93,6 +93,40 @@ static func convoy(source:CombatEncounter,wave_id:StringName,owner_id:StringName
 		child.at_seconds=due+(.05*float(i+1))
 	return _finish(source,enc,w,available,{"kind":&"convoy","owner":owner_id,"children":actor.reinforcement_ids.duplicate(),"bay":point,"call":due})
 
+# Separate model of an existing finite paid Courier source. The stronger
+# transport carries two physical bays and a finite vulnerable window; no
+# ordinary Courier or preexisting convoy source is silently changed.
+static func brood_carrier(source:CombatEncounter,wave_id:StringName,owner_id:StringName,available:int,health:int=8)->Dictionary:
+	if health<1 or health>200:return _bad("Invalid fixed Brood Carrier health")
+	var prepared:=convoy(source,wave_id,owner_id,4096)
+	if not prepared.ok:return prepared
+	var packet:=_packet(prepared.encounter,wave_id)
+	if packet.is_empty():return _bad("Missing paid convoy source")
+	var enc:CombatEncounter=packet.encounter
+	var wave:WaveDefinition=packet.wave
+	var original:=Catalog.new(prepared.encounter)
+	var owner:=_actor(wave,owner_id)
+	if owner==null:return _bad("Missing actual Brood Carrier owner")
+	owner=_clone_actor(wave,owner)
+	var definition:=original.enemies[owner.enemy_id].duplicate(false) as EnemyDefinition
+	definition.id=StringName(String(owner_id)+"_brood_carrier_model")
+	if enc.enemies.any(func(e):return e.id==definition.id):return _bad("Duplicate Brood Carrier model source")
+	definition.model_id=&"brood_carrier";definition.health=health;definition.radius=28.0;definition.sprite_size=80.0
+	enc.enemies.append(definition);owner.enemy_id=definition.id
+	var pattern:=preload("res://combat/strategy/brood_carrier_pattern.gd")
+	var center:Vector2=prepared.detail.bay
+	var origins:Array[Vector2]=[]
+	for i in owner.reinforcement_ids.size():
+		var child:=_actor(wave,owner.reinforcement_ids[i])
+		if child==null:return _bad("Missing paid Brood escort")
+		child=_clone_actor(wave,child)
+		var path:=original.routes[child.route_id].duplicate(false) as FlightRoute
+		path.id=StringName(String(child.id)+"_brood_bay_path")
+		path.points=path.points.duplicate();path.points[0]=pattern.bay(center,definition.radius,i)
+		origins.append(path.points[0])
+		if not _replace_route(enc,child,path):return _bad("Duplicate physical bay path")
+	return _finish(source,enc,wave,available,{"kind":&"brood_carrier","owner":owner_id,"children":owner.reinforcement_ids.duplicate(),"bay":center,"origins":origins,"call":prepared.detail.call})
+
 static func interactable_curve(source:CombatEncounter,wave_id:StringName,event_index:int,available:int)->Dictionary:
 	return interactable_curves(source,wave_id,[event_index],available)
 

@@ -2,6 +2,7 @@ extends RefCounted
 
 const Demo:=preload("res://combat/strategy/equipment_demo_patterns.gd")
 
+const Brood:=preload("res://combat/strategy/brood_carrier_pattern.gd")
 const Ghostwing:=preload("res://combat/strategy/ghostwing_pattern.gd")
 const Bulwark:=preload("res://combat/strategy/bulwark_pattern.gd")
 const Picket:=preload("res://combat/strategy/picket_pattern.gd")
@@ -184,6 +185,7 @@ func _validate_wave(wave: Wave) -> void:
 			var curve_shield:=enemy.behavior==Enemy.Behavior.TARGET and spawn.reward_id.is_empty() and wave.curves.any(func(event):return event!=null and event.physical_origin and event.emitter==spawn.id)
 			var convoy_shield:=spawn.convoy_deployment and enemy.behavior==Enemy.Behavior.REINFORCEMENT_COURIER and spawn.reward_id.is_empty() and spawn.field_shield_seconds>0.0 and spawn.field_shield_seconds+0.35<spawn.attack_at_seconds
 			if spawn.convoy_deployment and not convoy_shield:errors.append("Invalid protected convoy source %s." % spawn.id)
+			if enemy.model_id==&"brood_carrier" and not convoy_shield:errors.append("Brood Carrier requires a finite protected two-bay deployment %s."%spawn.id)
 			# Only the explicit finite protected delivery schedule admits
 			# a shield on a physical Signal/escort group member. The
 			# shield expires before its first linked warning; required or
@@ -450,7 +452,9 @@ func _validate_behavior(spawn: Spawn, behavior: Enemy.Behavior, spawns: Dictiona
 					var child_def:=enemies.get(member.enemy_id) as Enemy
 					var call:=spawn.at_seconds+spawn.attack_at_seconds
 					var bay:=route.position_at(spawn.attack_at_seconds) if route!=null else Vector2.INF
-					if child_route==null or child_def==null or child_def.behavior!=Enemy.Behavior.ROOK or child_route.points.is_empty() or not child_route.exits_on_completion or not member.reward_id.is_empty() or member.at_seconds-call>0.12 or not _field.has_point(bay) or not route.position_at(member.at_seconds-spawn.at_seconds).is_equal_approx(bay) or not child_route.points[0].is_equal_approx(bay) or member.attack_at_seconds<0.6:
+					var owner_def:EnemyDefinition=enemies[spawn.enemy_id]
+					var entry:=Brood.bay(bay,owner_def.radius,spawn.reinforcement_ids.find(id)) if owner_def.model_id==&"brood_carrier" else bay
+					if child_route==null or child_def==null or child_def.behavior!=Enemy.Behavior.ROOK or child_route.points.is_empty() or not child_route.exits_on_completion or not member.reward_id.is_empty() or member.at_seconds-call>0.12 or not _field.has_point(bay) or not route.position_at(member.at_seconds-spawn.at_seconds).is_equal_approx(bay) or not child_route.points[0].is_equal_approx(entry) or not _field.has_point(entry) or member.attack_at_seconds<0.6:
 						errors.append("Convoy %s must deploy actual paid escorts from its held physical bay." % spawn.id)
 		Enemy.Behavior.MENDER:
 			var escort := spawns.get(spawn.escort_id) as Spawn
