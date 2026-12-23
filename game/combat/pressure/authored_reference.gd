@@ -14,6 +14,8 @@ const QUARTERS := {
 	Enemy.Behavior.REINFORCEMENT_COURIER: 4, Enemy.Behavior.GRAPPLER: 4, Enemy.Behavior.SALVAGE_BARGE: 4,
 	# ceil(3 * 440 / (2 * 360) * sqrt(1 + .1^2)) = 2q, one slow ray vs stock pair.
 	Enemy.Behavior.PICKET: 2,
+	# Same physical plate base weight as Screen Guard, ally link priced separately.
+	Enemy.Behavior.BULWARK: 4,
 }
 # Label, exact authored file, X, Y, terminal. The route budget is not stored here.
 const ROUTES := {

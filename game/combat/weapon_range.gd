@@ -3,6 +3,7 @@ extends RefCounted
 signal primary_enemy_damage(id: StringName)
 signal adaptive_offer_removed(id: StringName, reason: StringName)
 signal equipment_collected(id: StringName, display_name: String)
+const Bulwark:=preload("res://combat/strategy/bulwark_pattern.gd")
 const PickupArt := preload("res://combat/pickup_presentation.gd")
 
 const Intent := preload("res://combat/intent_presentation.gd")
@@ -147,6 +148,10 @@ func hit_target(from: Vector2, to: Vector2, damage: int, terminal = null, primar
 			var point = Geometry2D.segment_intersects_segment(start, end, center - edge, center + edge)
 			if point != null:
 				plate = start.distance_to(point) / start.distance_to(end)
+		elif not dart and enemy.definition.behavior==Enemy.Behavior.BULWARK and _director.bulwark_ally(enemy)!=null:
+			var endpoints:=Bulwark.relative_endpoints(enemy.radius)
+			var point=Geometry2D.segment_intersects_segment(start,end,endpoints[0],endpoints[1])
+			if point!=null and start.distance_to(end)>0.000001:plate=start.distance_to(point)/start.distance_to(end)
 		if body >= 0 and body < first and body <= plate:
 			first = body
 			target = enemy
@@ -352,6 +357,12 @@ func draw(canvas: Node2D, visual: Dictionary = {}) -> void:
 					canvas.draw_string(ThemeDB.fallback_font, enemy.position+Vector2(-70,-34), "JAMMER", HORIZONTAL_ALIGNMENT_CENTER, 140, 15, mark_ink)
 			if WaveDirector.intent_jammed(enemy, _director.live_enemies) and enemy.visibility >= 1.0:
 				Intent.marker(canvas, enemy.position, maxf(enemy.radius, enemy.definition.sprite_size * 0.5), visual)
+			if enemy.definition.behavior==Enemy.Behavior.BULWARK and _director.bulwark_ally(enemy)!=null:
+				var points:=Bulwark.relative_endpoints(enemy.radius)
+				var ink:=Color.WHITE if visual.get("High contrast",false) else Color("9ce4f6")
+				var a:=enemy.position+points[0];var b:=enemy.position+points[1]
+				canvas.draw_line(a,b,Color("172b35"),6,true)
+				canvas.draw_line(a,b,ink,3,true)
 			if enemy.definition.behavior == Enemy.Behavior.SCREEN_GUARD:
 				var normal := enemy.plate_normal
 				if normal == Vector2.ZERO:
