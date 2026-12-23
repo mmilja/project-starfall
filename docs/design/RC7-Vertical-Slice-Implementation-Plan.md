@@ -51,3 +51,7 @@ Design V01; measurement V02; schema V03 before actor groups. Build role changes 
 - 24 distinct real models, each art and finite behavioral counter verified and present in campaign; six anchor palettes, distinct entrances, six bosses meaningful under actual likely tier and paid pressure patterns.
 - Independent modes preserve existing campaign identities, unlocked standalone rules and record separation. At least 120 seconds successful clears; no timer padding. Qualified exact native proof, one report of actual quantitative changes, failures and limitations.
 - No assertion that scripted passes prove fun or difficulty. Provide owner playtest brief and evidence replay conditions; expanding to map/regions/new sectors requires human validation and separate design decision. No public release or tag.
+
+## Completion (2026-12-23)
+
+V01–V26 are implemented, merged and qualified as recorded in [the final source qualification and PR ledger](RC7-Final-Qualification.md). V27 records the exact native verification, the merged gameplay SHA/tree and [the human playtest handoff](RC7-Human-Playtest-Brief.md). The human validation/expansion exit criterion remains open; no public release, tag or package is created by this qualification.
