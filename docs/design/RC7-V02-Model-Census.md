@@ -85,3 +85,24 @@ Each shard must have its own disposable XDG_DATA_HOME/XDG_CONFIG_HOME/XDG_CACHE_
 | Expert Bullet Hell/the_hive | `37d24d32017d9217de2edee9391ea79a57a2395e6f370cfd873bbb24666d9bb9` | 14 | 7 | 191.817 |
 | Expert Bullet Hell/event_horizon | `736c6a74df5b80b5fefb5cc7e1798f57a65712bddc68851bd3e4fec098e69f97` | 14 | 6 | 261.3 |
 | Expert Bullet Hell/final_armada | `9c7069c92675a8b011de4935df4fa5f3d0965bf94a636416d27482daa4b956be` | 14 | 9 | 176.267 |
+
+## V02 addendum: complete exact RC6 policy matrix
+
+The independent current-game baseline completed after the source census. All 48 isolated N04 mode/sector/root shards (nine rank/policy cases each) verified via the existing evidence runner and combined against the complete Cartesian set of 432 IDs. Exact commit `ca32d159c4c3c339503d5addf158cc1a44de780b` (V01 documentation only; game source equal to qualified RC6), tree `7ac0bc44d7222e6fc720630a2bf5e077e9a49bb1`, engine `4.7.2.stable.official.ed1daf0bf`; combined receipt SHA-256 `07d03fe4a60b0583daf3777c9e24d2564d56223c899c5f4d04842672d18587ae`. Scripts report automated evidence, not human skill.
+
+| Mode | Policy | Cases | Clears | Deaths | Timeouts | Contacts | Median clear s | Median boss s |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| Normal | careful | 36 | 36 | 0 | 0 | 6 | 177.10 | 14.37 |
+| Normal | n04_center | 36 | 0 | 8 | 28 | 100 | — | — |
+| Normal | n04_priority | 36 | 36 | 0 | 0 | 6 | 173.08 | 7.87 |
+| Expert | careful | 36 | 36 | 0 | 0 | 0 | 179.61 | 14.88 |
+| Expert | n04_center | 36 | 2 | 4 | 30 | 124 | 329.43 | 25.46 |
+| Expert | n04_priority | 36 | 36 | 0 | 0 | 0 | 179.48 | 10.07 |
+| Bullet Hell | careful | 36 | 36 | 0 | 0 | 1 | 169.53 | 14.36 |
+| Bullet Hell | n04_center | 36 | 0 | 8 | 28 | 96 | — | — |
+| Bullet Hell | n04_priority | 36 | 36 | 0 | 0 | 1 | 162.40 | 7.88 |
+| Expert Bullet Hell | careful | 36 | 36 | 0 | 0 | 1 | 191.55 | 14.83 |
+| Expert Bullet Hell | n04_center | 36 | 2 | 4 | 30 | 124 | 332.49 | 25.41 |
+| Expert Bullet Hell | n04_priority | 36 | 36 | 0 | 0 | 1 | 190.65 | 10.10 |
+
+All 288 targeted careful/priority cases cleared, including 96 low-entry cases; 4/144 center-only clears, 444 center contacts and 16 targeted contacts. All clears at least 135.733 seconds, maximum successful quiet 4.0 seconds. Results largely reproduce historical N04 (small clear/boss timing differences), confirming baseline viability and uneven challenge under scripted policies. In RC7 compare matched source root/entry/policy, not just aggregate wins. The target is stronger recognizable decisions, not making a success fixture fail through arbitrary HP. V24 must repeat the exact matrix after integration and report changes and limitations. Full combined receipt retained with source-matched logs; no giant generated diagnostic logs committed.

@@ -1120,6 +1120,16 @@ jobs:
           $log | Write-Output
           if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^V03 model identity historical=6 witnesses=.*rail_panels=1 failures=0$')) { throw "V03 model provenance failed" }
 
+      - name: Verify V04 actual single-shot Picket and canceled commitment
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'v04-picket'
+          $pilot = (Resolve-Path tools/v04_picket_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot res://rc/private_core_entry.tscn 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^V04 Picket shots=2 canceled=2 failures=0$')) { throw "V04 physical Picket combat failed" }
+
       - name: Verify R11 actual six private sector backgrounds on Windows
         shell: pwsh
         run: |

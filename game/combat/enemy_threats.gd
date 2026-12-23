@@ -9,6 +9,7 @@ const Intent := preload("res://combat/intent_presentation.gd")
 
 const Demo:=preload("res://combat/strategy/equipment_demo_patterns.gd")
 
+const Picket:=preload("res://combat/strategy/picket_pattern.gd")
 const Cadence:=preload("res://combat/strategy/rook_cadence.gd")
 const ROOK_INTERVAL := Cadence.BASE_INTERVAL
 const ROOK_WARNING := Cadence.WARNING
@@ -21,6 +22,7 @@ const HEAVY_COLOR := Color("ef99fa")
 const BASTION_WARNING := 0.95
 
 signal lane_fired(at: Vector2)
+signal picket_fired(at: Vector2, direction:Vector2)
 signal demonstration_fired(at:Vector2,module:StringName,index:int)
 signal broadside_fired(at: Vector2, half_spread: float)
 signal heavy_fired(at: Vector2)
@@ -79,6 +81,21 @@ func advance(enemies: Array[WaveDirector.LiveEnemy], time: float, ship_from: Vec
 					enemy.lane_locked = false
 					enemy.lane_index = (enemy.lane_index + 1) % enemy.spawn.broadside_lanes.size()
 					enemy.next_attack_at += ROOK_INTERVAL
+			Enemy.Behavior.PICKET:
+				if enemy.withdrawing() or enemy.visibility<1.0 or enemy.position.y<0.0:continue
+				if not enemy.lane_locked and time+RunState.TIME_EPSILON>=enemy.next_attack_at-Picket.WARNING:
+					enemy.lane_origin=enemy.position+Vector2(0,enemy.radius)
+					enemy.picket_direction=Picket.direction(enemy.lane_origin,ship_to)
+					enemy.lane_locked=true
+				if enemy.lane_locked and time+RunState.TIME_EPSILON>=enemy.next_attack_at:
+					# Admission holds the real body still through the tell and fire.
+					var muzzle:=enemy.position+Vector2(0,enemy.radius)
+					if muzzle.distance_to(enemy.lane_origin)<=.01:
+						emitting_source=ThreatSource.new(ThreatSource.Kind.ENEMY_MUZZLE,enemy.spawn.id,enemy.serial,muzzle,time)
+						picket_fired.emit(muzzle,enemy.picket_direction)
+						emitting_source=null
+					enemy.lane_locked=false
+					enemy.next_attack_at=INF
 			Enemy.Behavior.ROOK:
 				if time + RunState.TIME_EPSILON >= enemy.next_attack_at:
 					if enemy.spawn.rook_cadence_multiplier>1:
@@ -179,6 +196,13 @@ func draw(canvas: Node2D, enemies: Array[WaveDirector.LiveEnemy], time: float, f
 						canvas.draw_line(start,end,Color(rook,.55),2.0+extra,true)
 			continue
 		match enemy.definition.behavior:
+			Enemy.Behavior.PICKET:
+				if enemy.lane_locked and until_attack<=Picket.WARNING and enemy.visibility>=1.0:
+					# Local fitted muzzle flash and short directional cue; no lane UI.
+					var ink:=rook
+					var muzzle:=enemy.lane_origin
+					canvas.draw_circle(muzzle,3.0+extra,ink)
+					canvas.draw_line(muzzle,muzzle+enemy.picket_direction*23.0,ink,2.0+extra,true)
 			Enemy.Behavior.ROOK:
 				if until_attack <= ROOK_WARNING and enemy.position.y >= 0.0:
 					var start := enemy.position + Vector2(-ROOK_LANE_HALF_WIDTH, enemy.radius)

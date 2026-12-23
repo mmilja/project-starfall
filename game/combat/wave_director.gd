@@ -93,6 +93,7 @@ class LiveEnemy:
 	var lane_index := 0
 	var lane_locked := false
 	var lane_origin := Vector2.ZERO
+	var picket_direction := Vector2.DOWN
 	var dive_contact := false
 	var plate_normal := Vector2.ZERO
 	var opening_index := -1

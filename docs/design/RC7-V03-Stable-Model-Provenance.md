@@ -19,3 +19,7 @@ All 24 representative actual fixed-source mode/sector routes rerun on candidate;
 - `sector-5.log`: `fa009dda9936704fe99760fa02bae501f3e22242995de1c3cf21e3f146454fe9`
 
 Approved visual reference and peer distinction rules are recorded in the RC7 design. Concept sheet is not production art. Later V04–V15 cards add actual models and encounters; retain current population until individually proved. The separate exact RC6 policy matrix continues on unchanged baseline; not claimed complete here.
+
+## Exact native qualification
+
+V03 head `c5644785a1f46e4c165b5508708c0823adfdeff9`, squash merge `4cabe8f5503b91acc00d3e9c0be043825803d800`, identical verified Git tree `99e0b35ffbc079802b5d9f70d426e5b6ceccf59f`. Focused [51312354097](https://github.com/mmilja/project-starfall/actions/runs/51312354097) green; full [51312354076](https://github.com/mmilja/project-starfall/actions/runs/51312354076) all 21 green. Three unexpired exact-head artifacts 17654560918 (native Core evidence), 17654565186 (F01), 17654271744 (E01). Initial focused attempt rejected the unregistered new test before execution; the exact qualifying head registers it in the existing full and focused selectors, adds no jobs and removes no test.

@@ -810,6 +810,7 @@ func _ready() -> void:
 	_waves.recovery_earned.connect(run.record_recovery)
 	_waves.linked_fired.connect(_launch_linked)
 	_threats.lane_fired.connect(_launch_lane)
+	_threats.picket_fired.connect(_launch_picket)
 	_threats.demonstration_fired.connect(_launch_demonstration)
 	if _core_thread_probe:
 		var cues := {
@@ -2422,6 +2423,14 @@ func _launch_lane(at: Vector2, half_spread := 9.0) -> void:
 			if _threats.emitting_source != null:
 				bolt.threat_source = _threats.emitting_source.at_muzzle(origin)
 			_append_bolt(bolt)
+
+
+func _launch_picket(at:Vector2,direction:Vector2)->void:
+	if not run.is_alive():return
+	var pattern:=preload("res://combat/strategy/picket_pattern.gd")
+	var bolt:=HostileBolt.new(at,direction*pattern.SPEED,pattern.RADIUS,true)
+	bolt.threat_source=_threats.emitting_source
+	_append_bolt(bolt)
 
 
 func _launch_heavy(at: Vector2) -> void:

@@ -2,6 +2,7 @@ extends RefCounted
 
 const Demo:=preload("res://combat/strategy/equipment_demo_patterns.gd")
 
+const Picket:=preload("res://combat/strategy/picket_pattern.gd")
 const Modules := preload("res://profile/module_catalog.gd")
 const CombatField := preload("res://combat/combat_field.gd")
 const Vanguard = preload("res://prototype/vanguard.gd")
@@ -244,6 +245,17 @@ func _validate_wave(wave: Wave) -> void:
 					for fire in clocks:
 						if not _field.has_point(path.position_at(fire-cadence.WARNING)) or not _field.has_point(path.position_at(fire)+Vector2(0,enemy.radius)):valid_cadence=false
 				if not valid_cadence:errors.append("Invalid finite Rook cadence %s."%spawn.id)
+			if enemy.behavior==Enemy.Behavior.PICKET:
+				var path:=routes.get(spawn.route_id) as Route
+				var fire:=spawn.attack_at_seconds
+				var clear:=clears.get(wave.clear_id) as Clear
+				var approved:=enemy.model_id==&"picket" and path!=null and path.points.size()>=2 and path.exits_on_completion and fire>=Picket.WARNING+.2 and absf(fire*60.0-roundi(fire*60.0))<.001 and absf(spawn.at_seconds*60.0-roundi(spawn.at_seconds*60.0))<.001 and fire+.5<path.travel_seconds and clear!=null and spawn.id not in clear.required_carriers and spawn.reward_id.is_empty() and spawn.demonstration_module.is_empty() and spawn.field_shield_seconds==0 and spawn.attack_interval_seconds==0 and spawn.rook_cadence_multiplier==1 and not spawn.jammed_intent and spawn.jammer_source_id.is_empty() and not marked.has(spawn.id) and not wave.groups.any(func(g):return g.coordinator==spawn.id or spawn.id in g.escorts)
+				if approved:
+					var muzzle:=path.position_at(fire)+Vector2(0,enemy.radius)
+					approved=_field.has_point(muzzle) and absf(path.position_at(path.travel_seconds-.1).x-muzzle.x)>32.0
+					for tick in range(floori((fire-Picket.WARNING)*60),ceili(fire*60)+1):
+						if path.position_at(float(tick)/60).distance_to(muzzle-Vector2(0,enemy.radius))>.01:approved=false;break
+				if not approved:errors.append("Invalid finite Picket warning/fire/relocation %s."%spawn.id)
 			if spawn.starting_damage < 0 or spawn.starting_damage >= enemy.health:
 				errors.append("Invalid starting damage for %s." % spawn.id)
 			_validate_behavior(spawn, enemy.behavior, spawns)

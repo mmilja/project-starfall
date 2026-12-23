@@ -12,6 +12,8 @@ const QUARTERS := {
 	Enemy.Behavior.MENDER: 3, Enemy.Behavior.MINE_LAYER: 4, Enemy.Behavior.BROADSIDE: 4,
 	Enemy.Behavior.RAIL_TENDER: 5, Enemy.Behavior.DRIFT_PYLON: 5, Enemy.Behavior.SCREEN_GUARD: 4,
 	Enemy.Behavior.REINFORCEMENT_COURIER: 4, Enemy.Behavior.GRAPPLER: 4, Enemy.Behavior.SALVAGE_BARGE: 4,
+	# ceil(3 * 440 / (2 * 360) * sqrt(1 + .1^2)) = 2q, one slow ray vs stock pair.
+	Enemy.Behavior.PICKET: 2,
 }
 # Label, exact authored file, X, Y, terminal. The route budget is not stored here.
 const ROUTES := {
