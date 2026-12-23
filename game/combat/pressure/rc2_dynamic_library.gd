@@ -908,8 +908,9 @@ static func _pool(template:String,variants:Array)->Dictionary:
 	return {"ok":true,"total":total,"prices":prices}
 
 
-static func compile(route:String,seed:String,recipe:String)->Dictionary:
-	var specs:=recipe_for(route,recipe)
+static func compile(route:String,seed:String,recipe:String,historical_normal:=false)->Dictionary:
+	if historical_normal and recipe!=NormalRecipes.get(route):return _bad("Historical Normal source requires exact route recipe")
+	var specs:=recipe_for(route,recipe,historical_normal)
 	if specs.is_empty():return _bad("Unknown finite RC2 recipe")
 	var base:=base_for(route,seed,recipe)
 	if not base_valid(route,base,recipe):return _bad("Unverified exact baseline")
@@ -1057,6 +1058,7 @@ static func compile(route:String,seed:String,recipe:String)->Dictionary:
 	if gates.size()!=2 or receipts.back().kind!="terminal" or total>4096:return _bad("Bad gates or finite total")
 	receipts.make_read_only()
 	var manifest:={"ok":true,"version":VERSION,"route":route,"seed":seed,"recipe":recipe,"encounter":enc,"base":base,"base_signature":Pacing.signature(base.encounter),"source_signature":Pacing.signature(enc),"receipts":receipts,"total_q":total,"gates":gates,"wave_map":wave_map,"old_to_new":mapping,"added":added,"pools":pools,"tuned":tuned,"proofs":proofs}
+	if historical_normal:manifest.historical_normal=true
 	manifest.make_read_only();return manifest
 
 static func verify(candidate:Dictionary)->bool:
@@ -1064,7 +1066,8 @@ static func verify(candidate:Dictionary)->bool:
 	if candidate.get("route") is not String or candidate.get("seed") is not String or candidate.get("recipe") is not String or candidate.get("receipts") is not Array or not candidate.receipts.is_read_only():return false
 	for row in candidate.receipts:
 		if row is not Dictionary or not row.is_read_only():return false
-	var expected:=compile(candidate.route,candidate.seed,candidate.recipe)
+	if candidate.has("historical_normal") and candidate.historical_normal!=true:return false
+	var expected:=compile(candidate.route,candidate.seed,candidate.recipe,candidate.get("historical_normal",false))
 	if not expected.ok or candidate.size()!=expected.size():return false
 	for key in expected:
 		if key not in ["encounter","base"] and candidate.get(key)!=expected[key]:return false

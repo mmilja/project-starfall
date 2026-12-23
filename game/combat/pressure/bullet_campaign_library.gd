@@ -151,10 +151,11 @@ static func verify_profile(template:String,variants:Array,wings:Array)->Dictiona
 			delta=mini(delta,result.overlap_delta)
 	return {"ok":true,"total":total,"overlap_delta":delta}
 
-static func compile(route:String,seed:String,expert:=false,paced_expert:=false)->Dictionary:
+static func compile(route:String,seed:String,expert:=false,paced_expert:=false,historical_normal:=false)->Dictionary:
 	if not Dynamic.NormalRecipes.has(route):return _bad("Unknown full Bullet route")
 	if paced_expert and not expert:return _bad("Expert pacing requires Expert mode")
-	var base:=Dynamic.compile(route,seed,("r38_expert" if paced_expert else "r30_expert") if expert else Dynamic.NormalRecipes[route])
+	if historical_normal and expert:return _bad("Historical Normal density cannot be Expert")
+	var base:=Dynamic.compile(route,seed,("r38_expert" if paced_expert else "r30_expert") if expert else Dynamic.NormalRecipes[route],historical_normal)
 	if not Dynamic.verify(base):return _bad("Exact matched Normal source missing")
 	var encounter:=base.encounter.duplicate(false) as CombatEncounter
 	encounter.id=EXPERT_ID if expert else ID
@@ -206,6 +207,7 @@ static func compile(route:String,seed:String,expert:=false,paced_expert:=false)-
 	if gates.size()!=2 or receipts.back().kind!="terminal" or total<=base.total_q or total>4096 or overlap<=0 or evidence.size()!=profiles.size() or evidence.size()<ceili(float(base.added.size())*.65):return _bad("Incomplete actual density ledger")
 	receipts.make_read_only()
 	var manifest:={"ok":true,"version":2 if paced_expert else VERSION,"mode":"expert_bullet_campaign" if expert else "bullet_campaign","route":route,"seed":seed,"base":base,"encounter":encounter,"base_signature":base.source_signature,"source_signature":Signature.signature(encounter),"receipts":receipts,"total_q":total,"gates":gates,"overlap_ticks":overlap,"evidence":evidence}
+	if historical_normal:manifest.historical_normal=true
 	manifest.make_read_only()
 	return manifest
 
@@ -213,7 +215,8 @@ static func verify(candidate:Dictionary)->bool:
 	if not candidate.is_read_only() or not candidate.get("ok",false) or candidate.get("version") not in [VERSION,2] or candidate.get("mode") not in ["bullet_campaign","expert_bullet_campaign"] or candidate.get("route") is not String or candidate.get("seed") is not String or candidate.get("base") is not Dictionary or candidate.get("encounter") is not CombatEncounter or candidate.get("receipts") is not Array or not candidate.receipts.is_read_only():return false
 	for row in candidate.receipts:
 		if row is not Dictionary or not row.is_read_only():return false
-	var expected:=compile(candidate.route,candidate.seed,candidate.mode=="expert_bullet_campaign",candidate.version==2)
+	if candidate.has("historical_normal") and candidate.historical_normal!=true:return false
+	var expected:=compile(candidate.route,candidate.seed,candidate.mode=="expert_bullet_campaign",candidate.version==2,candidate.get("historical_normal",false))
 	if not expected.ok or expected.size()!=candidate.size():return false
 	for key in expected:
 		if key not in ["base","encounter"] and expected[key]!=candidate.get(key):return false

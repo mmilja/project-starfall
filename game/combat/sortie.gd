@@ -1242,8 +1242,9 @@ func _restart_attempt(reproduced: Dictionary) -> void:
 		if (_normal_campaign==null and _expert_foundation==null) or _private_lab_boss_only:
 			_wave_label.text="Dynamic candidate requires private source authority"
 			set_physics_process(false);_ship.set_physics_process(false);return
-		var candidate:=RC2Dynamic.compile(sector_id,"%016x"%_attempt_seed.enemy,_private_rc2_recipe)
 		var authority:RefCounted=_normal_campaign if _normal_campaign!=null else _expert_foundation
+		var historical_normal:bool=authority!=null and authority.has_method("historical_normal_bullet") and authority.historical_normal_bullet()
+		var candidate:=RC2Dynamic.compile(sector_id,"%016x"%_attempt_seed.enemy,_private_rc2_recipe,historical_normal)
 		if not _waves.install_private_rc2(candidate,_manifest_safe_boundary,_core_record_probe_store,authority,self):
 			_wave_label.text="Dynamic candidate unavailable: "+String(candidate.get("reason","source mismatch"))
 			set_physics_process(false);_ship.set_physics_process(false);return
@@ -1266,7 +1267,7 @@ func _restart_attempt(reproduced: Dictionary) -> void:
 			_manifest_recovery=recovery
 			if extension>0:_activate_extended_ranks(extension)
 		if _full_bullet_lab or (authority!=null and authority.has_method("authorizes_bullet_campaign")):
-			var pressure:=preload("res://combat/pressure/bullet_campaign_library.gd").compile(sector_id,"%016x"%_attempt_seed.enemy,_private_rc2_recipe in ["r30_expert","r38_expert"],_private_rc2_recipe=="r38_expert")
+			var pressure:=preload("res://combat/pressure/bullet_campaign_library.gd").compile(sector_id,"%016x"%_attempt_seed.enemy,_private_rc2_recipe in ["r30_expert","r38_expert"],_private_rc2_recipe=="r38_expert",historical_normal)
 			if not _waves.install_bullet_campaign_lab(pressure,_manifest_safe_boundary,_core_record_probe_store,authority,self):
 				_wave_label.text="Full Bullet Lab source unavailable"
 				set_physics_process(false);_ship.set_physics_process(false);return

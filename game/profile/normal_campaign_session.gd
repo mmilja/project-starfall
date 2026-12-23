@@ -133,7 +133,7 @@ func is_rc2_candidate()->bool:
 func rc2_source_admitted()->bool:return _rc2_candidate
 
 func authorizes_rc2(source:Dictionary,scene:Node)->bool:
-	return _rc2_candidate and preload("res://rc/private_scope.gd").integrated_identity(_store) and _active and is_instance_valid(scene) and scene.get_instance_id()==_issued_scene and scene._normal_campaign==self and not _attempt.is_empty() and source.get("route")==_route and source.get("recipe")==RC2Source.NormalRecipes.get(_route) and source.get("seed")=="%016x"%_attempt.seed.enemy
+	return _rc2_candidate and preload("res://rc/private_scope.gd").integrated_identity(_store) and _active and is_instance_valid(scene) and scene.get_instance_id()==_issued_scene and scene._normal_campaign==self and not _attempt.is_empty() and not source.get("historical_normal",false) and source.get("route")==_route and source.get("recipe")==RC2Source.NormalRecipes.get(_route) and source.get("seed")=="%016x"%_attempt.seed.enemy
 
 
 

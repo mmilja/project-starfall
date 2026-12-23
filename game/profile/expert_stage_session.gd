@@ -95,7 +95,7 @@ func is_rc2_candidate()->bool:
 	return preload("res://rc/private_scope.gd").integrated_store(_store) and _normal_witness.get("qualification")==Normal.RC2_RECORD_CLASS and _origin.get("kind") in ["campaign","standalone","qualified"]
 
 func authorizes_rc2(candidate:Dictionary,scene:Node)->bool:
-	return preload("res://rc/private_scope.gd").integrated_identity(_store) and _normal_witness.get("qualification")==Normal.RC2_RECORD_CLASS and _origin.get("kind") in ["campaign","standalone","qualified"] and _active and not _attempt.is_empty() and is_instance_valid(scene) and scene.get_instance_id()==_issued_scene and scene._expert_foundation==self and candidate.get("route")==stage_route() and candidate.get("recipe")==rc2_recipe() and candidate.get("seed")=="%016x"%_attempt.seed.enemy
+	return preload("res://rc/private_scope.gd").integrated_identity(_store) and _normal_witness.get("qualification")==Normal.RC2_RECORD_CLASS and _origin.get("kind") in ["campaign","standalone","qualified"] and _active and not _attempt.is_empty() and is_instance_valid(scene) and scene.get_instance_id()==_issued_scene and scene._expert_foundation==self and not candidate.get("historical_normal",false) and candidate.get("route")==stage_route() and candidate.get("recipe")==rc2_recipe() and candidate.get("seed")=="%016x"%_attempt.seed.enemy
 
 func strategy_rules()->Dictionary:
 	if not is_instance_valid(_store) or not preload("res://rc/private_scope.gd").integrated_identity(_store) or not bool(_store.get_meta("starfall_rc3_strategy",false)) or rc2_recipe()!="r38_expert" or _attempt.get("seed",{}).get("director")!=Seed.EXPERT:return {}
