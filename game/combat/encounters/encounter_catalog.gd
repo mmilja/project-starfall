@@ -50,6 +50,8 @@ func _init(encounter: Encounter, field: Rect2 = CombatField.CLASSIC) -> void:
 			errors.append("Enemy '%s' needs positive health and radius." % enemy.id)
 		if not Enemy.Behavior.values().has(enemy.behavior):
 			errors.append("Enemy '%s' has an unknown behavior." % enemy.id)
+		elif not enemy.model_compatible():
+			errors.append("Enemy '%s' has an incompatible explicit model." % enemy.id)
 	for route: Route in routes.values():
 		_validate_route(route)
 	for reward: Reward in rewards.values():
@@ -165,6 +167,17 @@ func _validate_wave(wave: Wave) -> void:
 			errors.append("Spawn '%s' references unknown reward '%s'." % [spawn.id, spawn.reward_id])
 		var enemy := enemies.get(spawn.enemy_id) as Enemy
 		if enemy != null:
+			# A TARGET model is a distinct source-bound identity, not an arbitrary
+			# alternate image. Historical unannotated sources retain old behavior.
+			if enemy.behavior==Enemy.Behavior.TARGET and not enemy.model_id.is_empty():
+				var expected:=&"escort" if not spawn.demo_rail_panel_for.is_empty() else &"scout"
+				for group in wave.groups:
+					if group==null:continue
+					if group.coordinator==spawn.id:expected=&"coordinator"
+					elif spawn.id in group.escorts:expected=&"escort"
+				for curve in wave.curves:
+					if curve!=null and curve.physical_origin and curve.emitter==spawn.id:expected=&"lens"
+				if enemy.model_id!=expected:errors.append("Spawn '%s' has an explicit TARGET model without matching source context." % spawn.id)
 			var curve_shield:=enemy.behavior==Enemy.Behavior.TARGET and spawn.reward_id.is_empty() and wave.curves.any(func(event):return event!=null and event.physical_origin and event.emitter==spawn.id)
 			var convoy_shield:=spawn.convoy_deployment and enemy.behavior==Enemy.Behavior.REINFORCEMENT_COURIER and spawn.reward_id.is_empty() and spawn.field_shield_seconds>0.0 and spawn.field_shield_seconds+0.35<spawn.attack_at_seconds
 			if spawn.convoy_deployment and not convoy_shield:errors.append("Invalid protected convoy source %s." % spawn.id)

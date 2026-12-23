@@ -2,6 +2,8 @@ extends "c29r_horizon_qualification_smoke.gd"
 const Present := preload("res://combat/enemy_presentation.gd")
 const Lab := preload("res://rc/test_lab.gd")
 const Scope := preload("res://rc/private_scope.gd")
+const ModelDef := preload("res://combat/encounters/enemy_definition.gd")
+const ModelPacing := preload("res://combat/pressure/hardening_pacing.gd")
 
 func verify() -> void:
 	root.size=Vector2i(720,960)
@@ -34,6 +36,18 @@ func verify() -> void:
 				check(alpha_box(baseline_image).encloses(alpha_box(art_image)), "Visible ship stays inside RC5 bounds: "+role)
 		hulls[role]=texture
 	check(hulls.size()==18, "All eighteen original role hulls resolve without a geometric placeholder")
+	# A materialized definition ID is not a model identity. A copied and
+	# renamed TARGET must retain its actual authored hull and source fact.
+	var model:=ModelDef.new();model.id=&"generated_packet_actor"
+	var historical:=ModelPacing.signature(model)
+	for key in [&"coordinator",&"escort",&"lens"]:
+		model.model_id=key
+		var copied:=model.duplicate(false) as EnemyDefinition
+		copied.id=&"different_packet_actor"
+		check(Present.role_key(copied)==String(key) and Present.role_hull(copied)==hulls[String(key)],"Explicit TARGET model survives copying and renaming")
+		check(ModelPacing.signature(model)!=historical,"Explicit model participates in source signature")
+	model.model_id=&"rook"
+	check(not model.model_compatible(),"Incompatible model cannot impersonate another behavior")
 	var total_cues:=0
 	var actual_arrivals:=0
 	var hidden:=0

@@ -371,6 +371,7 @@ static func _warden_demo_role(enc:CombatEncounter,id:StringName,owner:StringName
 	if original==null or not catalog.errors.is_empty() or catalog.enemies[original.enemy_id].behavior!=Enemy.Behavior.ROOK or not original.reward_id.is_empty() or original.id in (catalog.clears[w.clear_id] as WaveClear).required_carriers or not original.demonstration_module.is_empty():return null
 	var stock:EnemyDefinition=preload("res://combat/encounters/opening_waves.tres").enemies.filter(func(e):return e.id==&"bastion")[0]
 	var definition:=stock.duplicate(false) as EnemyDefinition
+	definition.model_id=stock.model_key()
 	definition.id=StringName(String(owner)+"_demo_bastion")
 	if out.enemies.any(func(e):return e.id==definition.id):return null
 	out.enemies.append(definition)

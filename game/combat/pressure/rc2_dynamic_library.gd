@@ -82,6 +82,7 @@ static func _actor(enc:CombatEncounter,wave:WaveDefinition,prefix:String,role:St
 		if definition.id==role:original=definition;break
 	if original==null:return null
 	var def:=original.duplicate(false) as EnemyDefinition
+	def.model_id=original.model_key()
 	def.id=StringName(prefix+"_"+String(role)+"_"+variant)
 	def.health=maxi(1,original.health+int(spec.health))
 	def.radius=original.radius*float(spec.shape);def.sprite_size=original.sprite_size*float(spec.shape)

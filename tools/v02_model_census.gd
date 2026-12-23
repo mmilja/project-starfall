@@ -8,6 +8,7 @@ func intended(wave: WaveDefinition, spawn: SpawnEvent, def: EnemyDefinition) -> 
 	# Audit classification uses authored formation/physical curve membership,
 	# not string suffixes or a replacement renderer. TARGET remains generic.
 	if def.behavior!=EnemyDefinition.Behavior.TARGET:return ModelPresentation.role_key(def)
+	if not spawn.demo_rail_panel_for.is_empty():return "escort"
 	for group in wave.groups:
 		if group.coordinator==spawn.id:return "coordinator"
 		if spawn.id in group.escorts:return "escort"

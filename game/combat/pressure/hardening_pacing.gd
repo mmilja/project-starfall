@@ -66,7 +66,11 @@ static func _facts(value:Variant)->Variant:
 		if value.get_script()==null:return {"resource_path":value.resource_path,"class":value.get_class()}
 		var result:Dictionary={"script":value.get_script().resource_path}
 		for property in value.get_property_list():
-			if (int(property.usage)&PROPERTY_USAGE_SCRIPT_VARIABLE)!=0:result[property.name]=_facts(value.get(property.name))
+			if (int(property.usage)&PROPERTY_USAGE_SCRIPT_VARIABLE)==0:continue
+			# The exact old resource facts remain unchanged for unannotated
+			# historical definitions. Explicit model identity is authenticated.
+			if value is EnemyDefinition and property.name==&"model_id" and value.model_id.is_empty():continue
+			result[property.name]=_facts(value.get(property.name))
 		return result
 	if value is Array:
 		var rows:Array=[]
