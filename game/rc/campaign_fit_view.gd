@@ -56,7 +56,12 @@ static func preview_row(parent: BoxContainer, scale_percent: int, rank: int, on_
 static func recovery_roadmap(parent:BoxContainer,store:Node,scale_percent:int)->Button:
 	var opener:=Button.new()
 	opener.name="RecoveryRoadmap"
-	opener.text="Equipment recovery"
+	var owned_count:=0
+	for slot in Fit.Modules.SLOT_MODULES:
+		for id in Fit.Modules.SLOT_MODULES[slot]:
+			if id in store.profile.owned_modules:owned_count+=1
+	var overview:="Equipment recovery · %d/22 owned"%owned_count
+	opener.text=overview
 	Console.ceramic_briefing_button(opener,false)
 	opener.add_theme_font_size_override("font_size",int(18*scale_percent/100.0))
 	parent.add_child(opener)
@@ -64,7 +69,16 @@ static func recovery_roadmap(parent:BoxContainer,store:Node,scale_percent:int)->
 	panel.name="RecoveryRoadmapPanel"
 	panel.visible=false
 	parent.add_child(panel)
-	_label(panel,"Normal campaign sources · collect, then clear the sector.",scale_percent)
+	_label(panel,"Normal campaign · collect and clear, or choose intact boss salvage.",scale_percent)
+	var filter:=OptionButton.new()
+	filter.name="RecoveryFilter"
+	filter.fit_to_longest_item=false
+	filter.add_item("All equipment")
+	filter.add_item("Recoverable now")
+	filter.add_item("Owned")
+	filter.add_item("Sector locked")
+	panel.add_child(filter)
+	var groups:Array=[]
 	var high:bool=bool(store.profile.settings.get("High contrast",false))
 	var normal=load("res://profile/normal_campaign_session.gd")
 	for group in ["starter"]+RECOVERY_ROUTES.keys():
@@ -72,6 +86,8 @@ static func recovery_roadmap(parent:BoxContainer,store:Node,scale_percent:int)->
 		var accessible:bool=starter or normal.unlocked(store,group)
 		var heading:=_label(panel,"Starter equipment" if starter else store.catalog.sectors[group].display_name,scale_percent)
 		heading.add_theme_color_override("font_color",Console.CYAN)
+		var group_rows:Array=[]
+		groups.append({"heading":heading,"rows":group_rows})
 		var ids:Array=["pulse_cannon","missile_burst","standard_shield"] if starter else RECOVERY_ROUTES[group]
 		for id in ids:
 			var row:=HBoxContainer.new()
@@ -90,13 +106,24 @@ static func recovery_roadmap(parent:BoxContainer,store:Node,scale_percent:int)->
 			var owned:bool=id in store.profile.owned_modules
 			var state:="Owned" if owned else ("Recoverable" if accessible else "Sector locked")
 			var upgrade:=Fit.Modules.rig_upgrade_label(id)
-			var text:=_label(row,(module_label(id) if upgrade.is_empty() else upgrade+" upgrade")+" · "+state+(" · boss choice" if id in BOSS_RECOVERY and accessible else ""),scale_percent)
+			var cue:String=Fit.Modules.RECOVERY_CUE.get(id,"")
+			var discoverable:bool=accessible or owned
+			var detail:String=("\n"+cue+(" · choose salvage" if id in BOSS_RECOVERY else "")) if discoverable and not starter else ""
+			var text:=_label(row,(module_label(id) if upgrade.is_empty() else upgrade+" upgrade")+" · "+state+detail,scale_percent)
+			group_rows.append({"row":row,"state":2 if owned else (1 if accessible else 3)})
 			text.size_flags_horizontal=Control.SIZE_EXPAND_FILL
-			text.tooltip_text=Fit.Modules.ACQUISITION.get(id,"") if accessible else "Unlock this Normal sector first."
+			text.tooltip_text=Fit.Modules.ACQUISITION.get(id,"") if discoverable else "Unlock this Normal sector first."
 			icon.tooltip_text=text.tooltip_text
+	filter.item_selected.connect(func(index:int):
+		for group in groups:
+			var any_visible:=false
+			for info in group.rows:
+				info.row.visible=index==0 or info.state==index
+				any_visible=any_visible or info.row.visible
+			group.heading.visible=any_visible)
 	opener.pressed.connect(func():
 		panel.visible=not panel.visible
-		opener.text="Hide equipment recovery" if panel.visible else "Equipment recovery")
+		opener.text="Hide equipment recovery" if panel.visible else overview)
 	return opener
 
 

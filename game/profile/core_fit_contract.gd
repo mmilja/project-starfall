@@ -71,23 +71,71 @@ static func _current_utility_draft(store:Node,draft:Dictionary)->Dictionary:
 	return draft
 
 
-## Session-local preference only. The profile's equipped/preset data and
-## recovery authority are not written when choosing a launch fit.
+## Optional current-profile preference only. Neither selecting a fitting nor
+## reading this sidecar may modify career equipment, presets, or rewards.
 const LAST_FIT_META := &"core_last_valid_fit"
+const FIT_PREFERENCE_VERSION := 1
+const FIT_PREFERENCE_MAX_BYTES := 16384
+
+static func preference_path(store:Node)->String:
+	# Canonical current campaign only; historical probes, Lab, and temporary
+	# failed-save destinations never read or write another preference.
+	return store.save_path+".fit.json" if Scope.integrated_store(store) else ""
+
+
+static func _read_preference(path:String)->Dictionary:
+	if path.is_empty() or not FileAccess.file_exists(path):return {}
+	var file:=FileAccess.open(path,FileAccess.READ)
+	if file==null or file.get_length()<=0 or file.get_length()>FIT_PREFERENCE_MAX_BYTES:return {}
+	var parser:=JSON.new()
+	if parser.parse(file.get_as_text())!=OK:return {}
+	var value:Variant=parser.data
+	if value is not Dictionary or value.size()!=2 or value.get("version")!=FIT_PREFERENCE_VERSION or value.get("draft") is not Dictionary:return {}
+	return value.draft
+
+
+static func _write_preference(path:String,draft:Dictionary)->bool:
+	if path.is_empty():return false
+	if DirAccess.make_dir_recursive_absolute(path.get_base_dir())!=OK:return false
+	var temporary:="%s.%d.tmp"%[path,OS.get_process_id()]
+	var file:=FileAccess.open(temporary,FileAccess.WRITE)
+	if file==null:return false
+	file.store_string(JSON.stringify({"version":FIT_PREFERENCE_VERSION,"draft":draft}))
+	file.flush()
+	var error:=file.get_error()
+	file.close()
+	if error!=OK or _read_preference(temporary)!=draft:
+		DirAccess.remove_absolute(temporary)
+		return false
+	# Atomic publication; a failed write leaves the previous preference
+	# available and does not interfere with the campaign save.
+	var published:=DirAccess.rename_absolute(temporary,path)
+	if published!=OK:DirAccess.remove_absolute(temporary)
+	return published==OK
+
 
 static func last_valid_draft(store:Node,route:String)->Dictionary:
 	if not Scope.integrated_identity(store):return {}
 	var draft:Dictionary=store.get_meta(LAST_FIT_META,{})
+	if draft.is_empty():
+		draft=_read_preference(preference_path(store))
+		if not draft.is_empty() and inspect(store,route,draft,true).ok:
+			store.set_meta(LAST_FIT_META,draft.duplicate(true))
 	if draft.is_empty() or not inspect(store,route,draft,true).ok:return {}
 	return draft.duplicate(true)
+
 
 static func preferred_draft(store:Node,route:String)->Dictionary:
 	var previous:=last_valid_draft(store,route)
 	return current_draft(store) if previous.is_empty() else previous
 
+
 static func remember_valid_draft(store:Node,route:String,draft:Dictionary)->void:
-	if Scope.integrated_identity(store) and inspect(store,route,draft,true).ok:
-		store.set_meta(LAST_FIT_META,draft.duplicate(true))
+	if not Scope.integrated_identity(store) or not inspect(store,route,draft,true).ok:return
+	if store.get_meta(LAST_FIT_META,{})==draft:return
+	store.set_meta(LAST_FIT_META,draft.duplicate(true))
+	var path:=preference_path(store)
+	if not path.is_empty() and _read_preference(path)!=draft:_write_preference(path,draft)
 
 static func inspect(store: Node, route: String, draft: Dictionary, live_route := false) -> Dictionary:
 	if not is_instance_valid(store) or store.is_inside_tree() or (not store.save_path.begins_with("user://c16-probe/") and not preload("res://rc/private_scope.gd").default_store(store)):
