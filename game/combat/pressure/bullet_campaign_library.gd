@@ -10,6 +10,15 @@ const VERSION:=1
 const ID:=&"rc2_full_bullet_campaign_v1"
 # Offline verified against both mirrors and every allowed shape/path variant.
 const NORMAL_PROFILES:={
+	"armada_dreadnought:base,heavy_shape,light_shape":{"delta":88,"q":68,"wings":[[140.0,3.0,2.1,4.3]]},
+	"armada_broadside:base,heavy_shape,light_shape":{"delta":88,"q":63,"wings":[[140.0,1.2,2.1,4.3]]},
+	"armada_bulwark:base":{"delta":88,"q":63,"wings":[[140.0,3.6,2.1,4.3]]},
+	"horizon_wellwright:base,heavy_shape,light_shape":{"delta":79,"q":90,"wings":[[140.0,1.8,2.1,4.3]]},
+	"horizon_pylon:base,heavy_shape,light_shape":{"delta":79,"q":82,"wings":[[140.0,2.4,2.1,4.3]]},
+	"horizon_grappler:base,heavy_shape,light_shape":{"delta":79,"q":79,"wings":[[140.0,1.8,2.1,4.3]]},
+	"brood_convoy:base,heavy_shape,light_shape":{"delta":85,"q":84,"wings":[[140.0,1.8,2.1,4.3]]},
+	"ghost_reentry:base,heavy_shape,light_health,light_shape":{"delta":88,"q":55,"wings":[[140.0,1.2,2.1,4.3]]},
+	"ghost_cross:base,heavy_shape,light_health,light_shape":{"delta":70,"q":55,"wings":[[140.0,0.6,2.1,4.3]]},
 	"colony_mine:base,heavy_shape,light_health,light_shape":{"delta":55,"q":47,"wings":[[140.0,4.2,2.1,4.3]]},
 	"colony_mender:heavy":{"delta":55,"q":51,"wings":[[140.0,4.2,2.1,4.3]]},
 	"colony_tender:base,heavy_shape,light_health,light_shape":{"delta":88,"q":72,"wings":[[140.0,1.2,2.1,4.3]]},
@@ -54,6 +63,15 @@ const NORMAL_PROFILES:={
 }
 
 const EXPERT_PROFILES:={
+	"armada_dreadnought:base,heavy_shape,light_shape":{"delta":174,"q":91,"wings":[[140.0,3.0,2.1,4.3],[220.0,1.2,2.1,4.0]]},
+	"armada_broadside:base,heavy_shape,light_shape":{"delta":176,"q":87,"wings":[[140.0,3.0,2.1,4.3],[220.0,1.2,2.1,4.0]]},
+	"armada_bulwark:base":{"delta":164,"q":85,"wings":[[140.0,1.2,2.1,4.3],[220.0,1.2,2.1,4.0]]},
+	"horizon_wellwright:base,heavy_shape,light_shape":{"delta":158,"q":115,"wings":[[140.0,1.8,2.1,4.3],[220.0,4.2,2.1,4.0]]},
+	"horizon_pylon:base,heavy_shape,light_shape":{"delta":140,"q":110,"wings":[[140.0,3.0,2.1,4.3],[220.0,2.4,2.1,4.0]]},
+	"horizon_grappler:base,heavy_shape,light_shape":{"delta":167,"q":107,"wings":[[140.0,1.8,2.1,4.3],[220.0,2.4,2.1,4.0]]},
+	"brood_convoy:base,heavy_shape,light_shape":{"delta":143,"q":107,"wings":[[140.0,1.2,2.1,4.3],[220.0,1.2,2.1,4.0]]},
+	"ghost_reentry:base,heavy_shape,light_health,light_shape":{"delta":176,"q":78,"wings":[[140.0,1.2,2.1,4.3],[220.0,1.2,2.1,4.0]]},
+	"ghost_cross:base,heavy_shape,light_health,light_shape":{"delta":128,"q":76,"wings":[[140.0,4.2,2.1,4.3],[220.0,4.2,2.1,4.0]]},
 	"colony_mine:base,heavy_shape,light_health,light_shape":{"delta":143,"q":67,"wings":[[140.0,4.2,2.1,4.3],[220.0,4.2,2.1,4.0]]},
 	"colony_mender:heavy":{"delta":143,"q":73,"wings":[[140.0,4.2,2.1,4.3],[220.0,4.2,2.1,4.0]]},
 	"colony_tender:base,heavy_shape,light_health,light_shape":{"delta":174,"q":99,"wings":[[140.0,1.8,2.1,4.3],[220.0,1.2,2.1,4.0]]},

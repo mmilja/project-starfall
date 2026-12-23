@@ -1267,6 +1267,46 @@ jobs:
           $log | Write-Output
           if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^V11 Colony live modes=4 visible=16 effect_cases=32 failures=0$')) { throw "V11 Colony industrial production proof failed" }
 
+      - name: Verify V12 actual four-mode Crimson Ghostwing production
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'v12-crimson-ghostwing'
+          $pilot = (Resolve-Path tools/v12_crimson_ghostwing_live_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot res://rc/private_core_entry.tscn 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^V12 Crimson clears=4 visible=12 source_cases=24 failures=0$')) { throw "V12 Crimson Ghostwing production proof failed" }
+
+      - name: Verify V13 actual four-mode Hive Brood production
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'v13-hive-brood'
+          $pilot = (Resolve-Path tools/v13_hive_brood_live_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot res://rc/private_core_entry.tscn 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^V13 Hive clears=4 visible=12 source_cases=36 failures=0$')) { throw "V13 Hive Brood production proof failed" }
+
+      - name: Verify V14 actual four-mode Horizon sources production
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'v14-horizon-sources'
+          $pilot = (Resolve-Path tools/v14_horizon_sources_live_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot res://rc/private_core_entry.tscn 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^V14 Horizon clears=4 visible=32 source_cases=88 failures=0$')) { throw "V14 Horizon sources production proof failed" }
+
+      - name: Verify V15 actual four-mode Armada sources production
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'v15-armada-sources'
+          $pilot = (Resolve-Path tools/v15_armada_sources_live_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot res://rc/private_core_entry.tscn 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^V15 Armada clears=4 visible=28 source_cases=96 failures=0$')) { throw "V15 Armada sources production proof failed" }
+
       - name: Verify R11 actual six private sector backgrounds on Windows
         shell: pwsh
         run: |

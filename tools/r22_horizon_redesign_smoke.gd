@@ -62,7 +62,7 @@ func verify()->void:
 	for i in range(1,5):
 		var c:=Dynamic.compile(Fit.HORIZON,"%016x"%i,"r22_horizon")
 		print("R22 compile ",c.get("reason",c.get("error","")), " q=",c.get("total_q")," gates=",c.get("gates"))
-		check(c.ok and Dynamic.verify(c) and c.total_q==1324 and c.gates=={&"lagrange_pocket":515,&"anchor_bridge":1065},"Exact source and fixed gate debit")
+		check(c.ok and Dynamic.verify(c) and c.total_q==1362 and c.gates=={&"lagrange_pocket":534,&"anchor_bridge":1097},"Exact source and fixed gate debit")
 	var count:=0;var high:=0;var min_high:=INF;var max_quiet:=0.0
 	for rank in [1,5,8,10]:
 		for mouse in [false,true]:
@@ -72,7 +72,7 @@ func verify()->void:
 			check(Dynamic.verify(manifest),"Actual verified physical emitter source")
 			var row:=play_row(scene,mouse,rank,"careful" if rank==1 else "fast",18000)
 			print("R22 actual ",JSON.stringify(row))
-			check(row.clear and row.settled_q==1324,"Actual paid complete Horizon")
+			check(row.clear and row.settled_q==1362,"Actual paid complete Horizon")
 			if rank>=8:
 				high+=1;min_high=minf(min_high,row.seconds);max_quiet=maxf(max_quiet,row.quiet)
 				check(row.clear and row.seconds>=120,"Actual high fast duration minimum")

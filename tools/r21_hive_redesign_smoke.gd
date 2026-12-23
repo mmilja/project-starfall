@@ -83,7 +83,7 @@ func verify()->void:
 		check(c.ok and Dynamic.verify(c),"Exact seeded Hive source")
 		if not c.ok:continue
 		totals[c.total_q]=true
-		check(c.total_q==1054 and c.gates=={&"feeding_lane":385,&"queens_corridor":801} and c.added.size()==22,"Actual gate identities and paid group expansion")
+		check(c.total_q==1120 and c.gates=={&"feeding_lane":409,&"queens_corridor":846} and c.added.size()==22,"Actual gate identities and paid group expansion")
 	check(totals.size()==1,"Exact gate budget across seed")
 	var count:=0;var high:=0;var min_high:=INF;var max_quiet:=0.0
 	for rank in [1,5,8,10]:

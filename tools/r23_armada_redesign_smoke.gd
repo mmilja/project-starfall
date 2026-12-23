@@ -74,7 +74,7 @@ func verify()->void:
 	var initial:Dictionary=lab.profile.duplicate(true)
 	for i in range(1,5):
 		var c:=Dynamic.compile(Fit.ARMADA,"%016x"%i,"r23_armada")
-		check(c.ok and Dynamic.verify(c) and c.total_q==1430 and c.gates=={&"relay_wall":401,&"fleet_gate":910},"Exact source and fixed gate debit")
+		check(c.ok and Dynamic.verify(c) and c.total_q==1265 and c.gates=={&"relay_wall":351,&"fleet_gate":814},"Exact source and fixed gate debit")
 	var count:=0;var high:=0;var min_high:=INF;var max_quiet:=0.0
 	for rank in [1,5,8,10]:
 		for mouse in [false,true]:
@@ -84,7 +84,7 @@ func verify()->void:
 			check(Dynamic.verify(manifest),"Actual verified fleet source")
 			var row:=play_row(scene,mouse,rank,"careful" if rank==1 else "fast",20000)
 			print("R23 actual ",JSON.stringify(row))
-			check(row.clear and row.settled_q==1430,"Actual paid complete Armada")
+			check(row.clear and row.settled_q==1265,"Actual paid complete Armada")
 			if rank>=8:
 				high+=1;min_high=minf(min_high,row.seconds);max_quiet=maxf(max_quiet,row.quiet)
 				check(row.clear and row.seconds>=120,"Actual high fast duration minimum")

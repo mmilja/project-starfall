@@ -35,7 +35,7 @@ const Ghostwing:=preload("res://combat/strategy/ghostwing_pattern.gd")
 const Picket:=preload("res://combat/strategy/picket_pattern.gd")
 const Threat:=preload("res://combat/enemy_threats.gd")
 const VARIANTS:=["base","light_shape","light_health","fast_path","light","heavy_shape","heavy_health","slow_path","heavy"]
-const TEMPLATES:=["colony_mender","colony_mine","colony_tender","colony_barge","picket_patrol","picket_sweep","patrol_pair","pincer_dive","relay_choice","relay_tight","side_pressure","gantry_rail","nebula_reentry","nebula_cross","hive_assembly","hive_cross","lens_escort","lens_cross","fleet_orders","fleet_screen","bullet_wings","bullet_curve"]
+const TEMPLATES:=["armada_dreadnought","armada_broadside","armada_bulwark","horizon_wellwright","horizon_pylon","horizon_grappler","brood_convoy","ghost_reentry","ghost_cross","colony_mender","colony_mine","colony_tender","colony_barge","picket_patrol","picket_sweep","patrol_pair","pincer_dive","relay_choice","relay_tight","side_pressure","gantry_rail","nebula_reentry","nebula_cross","hive_assembly","hive_cross","lens_escort","lens_cross","fleet_orders","fleet_screen","bullet_wings","bullet_curve"]
 const ROLES:=[&"rook",&"needle",&"relay",&"wraith",&"signal",&"escort",&"lens",&"guard",&"courier"]
 const MOTION_SPEED:=400.0
 
@@ -148,6 +148,97 @@ static func _colony_barge(enc:CombatEncounter,wave:WaveDefinition,id:String,righ
 		var child:=_actor(enc,wave,id+("_flank" if i==0 else "_relief"),&"rook","base",path,6.0,3.05+i*2.0,2.8,right)
 		var event:=WaveDefinition.EscortRelease.new();event.id=StringName(id+"_release%d"%i);event.owner_id=owner.id;event.escort_id=child.id;event.warning_at=2.0+i*2.0;event.release_at=2.8+i*2.0;wave.escort_releases.append(event)
 
+# RC7 Crimson: a side-crossing silhouette enters from the opposite
+# boundary and holds its genuine fan origin, never an invisible teleport.
+static func _ghostwing(enc:CombatEncounter,wave:WaveDefinition,prefix:String,variant:String,at:float,right:bool)->SpawnEvent:
+	var spec:=variant_spec(variant)
+	if spec.is_empty():return null
+	var points:=PackedVector2Array([Vector2(775,190),Vector2(165,235),Vector2(165,235),Vector2(165,235),Vector2(-55,210)])
+	var actor:=_industrial(enc,wave,prefix,&"ghostwing",Enemy.Behavior.GHOSTWING,4+int(spec.health),18.0*float(spec.shape),points,6.0*float(spec.travel),at,float(roundi(3.0*float(spec.travel)*60))/60.0,right)
+	var definition:EnemyDefinition=enc.enemies[-1];definition.sprite_size=72.0*float(spec.shape)
+	return actor
+
+# RC7 Hive simultaneous protected arrival: two actual fitted bays
+# rather than another teleported group or Colony's staggered pod delivery.
+static func _brood_convoy(enc:CombatEncounter,wave:WaveDefinition,id:String,variant:String,right:bool)->void:
+	var spec:=variant_spec(variant)
+	var points:=PackedVector2Array([Vector2(360,-55),Vector2(360,220),Vector2(360,220),Vector2(360,220),Vector2(360,-55)])
+	var owner:=_industrial(enc,wave,id+"_carrier",&"brood_carrier",Enemy.Behavior.REINFORCEMENT_COURIER,8,28.0*float(spec.shape),points,8.0,0.0,3.4,false)
+	owner.convoy_deployment=true;owner.field_shield_seconds=2.4
+	var pattern:=preload("res://combat/strategy/brood_carrier_pattern.gd")
+	var def:EnemyDefinition=enc.enemies[-1];def.sprite_size=80.0*float(spec.shape)
+	for i in [0,1]:
+		var origin:=pattern.bay(Vector2(360,220),def.radius,i)
+		var side:float=-1.0 if i==0 else 1.0
+		var hold:=Vector2(360+180*side,310)
+		var exit:=Vector2(hold.x+(30.0 if right else -30.0),-55)
+		var path:=PackedVector2Array([origin,hold,hold,hold,hold,exit])
+		var child:=_actor(enc,wave,id+("_port" if i==0 else "_starboard"),&"rook","base",path,6.0,3.4+.05*(i+1),2.8,false)
+		owner.reinforcement_ids.append(child.id)
+	# Independent follow-up means an early carrier kill earns relief, not an empty packet.
+	_rook(enc,wave,id+"_relief","base",1.2,right,true)
+
+# RC7 Horizon packets: physical dual-lens pulse, a real Pylon/Lens
+# interlock, and a visible Grappler/Scout endpoint pair. No anonymous
+# source or fabricated projectile is used to achieve zone pressure.
+static func _horizon(enc:CombatEncounter,wave:WaveDefinition,id:String,template:String,variant:String,right:bool)->void:
+	var spec:=variant_spec(variant)
+	if template=="horizon_wellwright":
+		var points:=PackedVector2Array([Vector2(184,-55),Vector2(184,235),Vector2(184,235),Vector2(184,235),Vector2(84,-55)])
+		_industrial(enc,wave,id+"_well",&"wellwright",Enemy.Behavior.WELLWRIGHT,8,34.0*maxf(1.0,float(spec.shape)),points,8.0,0.0,3.0,right)
+		_rook(enc,wave,id+"_flank","base",1.4,right,true)
+		_rook(enc,wave,id+"_relief","base",4.0,right)
+	elif template=="horizon_pylon":
+		var at:=Vector2(520,235)
+		var primary:=PackedVector2Array([Vector2(at.x,-55),at,at,at,Vector2(at.x,-55)])
+		var pylon:=_industrial(enc,wave,id+"_pylon",&"pylon",Enemy.Behavior.DRIFT_PYLON,6,24.0*float(spec.shape),primary,8.0,0.0,0.0,right)
+		var origin:=Vector2(216,220)
+		var secondary:=PackedVector2Array([Vector2(origin.x,-55),origin,origin,origin,Vector2(origin.x,-55)])
+		var lens:=_industrial(enc,wave,id+"_lens",&"lens",Enemy.Behavior.TARGET,6,24.0,secondary,8.0,0.0,0.0,right)
+		lens.field_shield_seconds=1.5
+		pylon.controlled_attack_id=StringName(id+"_curve");pylon.escort_id=lens.id
+		var event:=WaveDefinition.CurveEvent.new();event.attack_id=pylon.controlled_attack_id;event.emitter=lens.id;event.physical_origin=true;event.warning_at=2.5;event.lead=1.0;event.mirrored=right
+		wave.curves=[event]
+		_rook(enc,wave,id+"_relief","base",2.0,right,true)
+	else:
+		var at:=Vector2(180,230);var target:=Vector2(280,360)
+		var primary:=PackedVector2Array([Vector2(at.x,-55),at,at,at,Vector2(at.x,-55)])
+		var secondary:=PackedVector2Array([Vector2(target.x,-55),target,target,target,Vector2(target.x,-55)])
+		var grappler:=_industrial(enc,wave,id+"_grappler",&"grappler",Enemy.Behavior.GRAPPLER,6,21.0*float(spec.shape),primary,8.0,0.0,0.0,right)
+		var scout:=_industrial(enc,wave,id+"_scout",&"scout",Enemy.Behavior.TARGET,3,16.0,secondary,8.0,0.0,0.0,right)
+		var event:=WaveDefinition.Tether.new();event.id=StringName(id+"_tether");event.owner_id=grappler.id;event.anchor_id=scout.id;event.warning_at=2.5;event.warning_seconds=1.2;event.active_seconds=.8
+		event.from_x=720-at.x if right else at.x;event.to_x=720-target.x if right else target.x;event.top=740;event.bottom=916;event.width=18;event.escape_x=360
+		wave.tethers=[event]
+		_rook(enc,wave,id+"_relief","base",2.0,right,true)
+
+# RC7 Armada: combine learned fitted sources, not another same-looking
+# fleet packet. Every new lead has an actual finite commitment/exit.
+static func _armada(enc:CombatEncounter,wave:WaveDefinition,id:String,template:String,variant:String,right:bool)->void:
+	var spec:=variant_spec(variant)
+	if template=="armada_dreadnought":
+		var points:=PackedVector2Array([Vector2(570,-55),Vector2(570,235),Vector2(570,235),Vector2(570,235),Vector2(570,235),Vector2(570,235),Vector2(775,210)])
+		_industrial(enc,wave,id+"_dread",&"dreadnought",Enemy.Behavior.DREADNOUGHT,10,36*float(spec.shape),points,10.5,0.0,3.0,right)
+		_rook(enc,wave,id+"_flank","base",.5,right)
+		_rook(enc,wave,id+"_relief","base",4.1,right,true)
+	elif template=="armada_broadside":
+		var at:=Vector2(520,235)
+		var points:=PackedVector2Array([Vector2(at.x,-55),at,at,at,Vector2(775,210)])
+		var ship:=_industrial(enc,wave,id+"_broadside",&"broadside",Enemy.Behavior.BROADSIDE,12,36*float(spec.shape),points,7.5,0.0,3.0,right)
+		ship.broadside_lanes=PackedVector2Array([Vector2(16 if right else -16,24),Vector2(-16 if right else 16,24)])
+		_rook(enc,wave,id+"_flank","base",1.3,right)
+		_needle(enc,wave,id+"_needle","light",3.3,right)
+	else:
+		# The actual screen opens on the owner's right. Mirrored encounters
+		# move the pair together, not a fictional inverted screen.
+		var x:=498.0 if right else 180.0
+		var point:=Vector2(x,300);var mate:=Vector2(x+42,270)
+		var owner_path:=PackedVector2Array([Vector2(x,-55),point,point,point,Vector2(x-60,240),Vector2(x-60,-55)])
+		var mate_path:=PackedVector2Array([Vector2(mate.x,-55),mate,mate,mate,Vector2(mate.x-62,220),Vector2(mate.x-62,-55)])
+		var owner:=_industrial(enc,wave,id+"_bulwark",&"bulwark",Enemy.Behavior.BULWARK,8,22,owner_path,8.0,0.0,0.0,false)
+		var ally:=_industrial(enc,wave,id+"_ally",&"rook",Enemy.Behavior.ROOK,8,14,mate_path,8.0,0.0,3.0,false)
+		owner.protected_spawn_ids=[ally.id];owner.protection_starts_at_seconds=1.6;owner.protection_seconds=2.0
+		_rook(enc,wave,id+"_relief","base",4.1,right,true)
+
 static func _needle(enc:CombatEncounter,wave:WaveDefinition,prefix:String,variant:String,at:float,right:bool)->SpawnEvent:
 	return _actor(enc,wave,prefix,&"needle",variant,PackedVector2Array([Vector2(540,-45),Vector2(540,230),Vector2(550,250),Vector2(620,880),Vector2(760,1010)]),5.6,at,2.8,right,2.8)
 
@@ -235,6 +326,12 @@ static func add_packet(enc:CombatEncounter,id:String,template:String,variant:Str
 	if template in ["hive_assembly","hive_cross"]:
 		_hive_group(enc,wave,id,variant,right,template=="hive_cross")
 		return wave
+	if template in ["armada_dreadnought","armada_broadside","armada_bulwark"]:
+		_armada(enc,wave,id,template,variant,right);return wave
+	if template in ["horizon_wellwright","horizon_pylon","horizon_grappler"]:
+		_horizon(enc,wave,id,template,variant,right);return wave
+	if template=="brood_convoy":
+		_brood_convoy(enc,wave,id,variant,right);return wave
 	if template=="colony_barge":
 		_colony_barge(enc,wave,id,right);return wave
 	if template=="colony_tender":
@@ -253,6 +350,8 @@ static func add_packet(enc:CombatEncounter,id:String,template:String,variant:Str
 		var points:=PackedVector2Array([Vector2(536,-55),Vector2(536,260),Vector2(536,260),Vector2(536,260),Vector2(536,-55)])
 		var mender:=_industrial(enc,wave,id+"_lead",&"mender",Enemy.Behavior.MENDER,5,20,points,8.0,0.0,5.8,right)
 		mender.escort_id=StringName(id+"_relief");mender.repair_fraction=.2;mender.repair_range=120
+	elif template in ["ghost_reentry","ghost_cross"]:
+		if _ghostwing(enc,wave,id+"_lead",variant,0.0,right)==null:return null
 	elif template=="picket_sweep":
 		if _picket(enc,wave,id+"_lead",variant,0.0,right)==null:return null
 	elif _rook(enc,wave,id+"_lead",variant,0.0,right)==null:return null
@@ -278,10 +377,10 @@ static func add_packet(enc:CombatEncounter,id:String,template:String,variant:Str
 					rail.warning_at=2.4;rail.warning_seconds=.75;rail.active_seconds=.5
 				rail.escape_x=110.0 if right else 610.0
 				wave.rails=[rail]
-		"nebula_reentry":
+		"ghost_reentry","nebula_reentry":
 			_ambush_rook(enc,wave,id+"_ambush",2.0,not right)
 			_needle(enc,wave,id+"_needle","light",3.3,right)
-		"nebula_cross":
+		"ghost_cross","nebula_cross":
 			_ambush_rook(enc,wave,id+"_ambush",1.3,right)
 			_wraith_cross(enc,wave,id+"_sweep",3.0,right,"fast_path")
 		"relay_choice","relay_tight":
@@ -828,7 +927,11 @@ static func recipe_for(route:String,recipe:String,historical:=false)->Array[Dict
 		for i in patterns.size():
 			for j in limits[i]:
 				if recipe=="r20_crimson" and i==4 and j==2:continue
-				var item:={"before":i+1,"id":"r20_%d_%d"%[i+1,j+1],"template":patterns[i][j]}
+				var template:String=patterns[i][j]
+				if recipe=="r20_crimson" and not historical:
+					if (i==0 and j==0) or (i==3 and j==2):template="ghost_reentry"
+					elif i==1 and j==0:template="ghost_cross"
+				var item:={"before":i+1,"id":"r20_%d_%d"%[i+1,j+1],"template":template}
 				if (i>=3 and j==3) or (recipe=="r20_crimson" and i==3 and j==1):item.variant="heavy"
 				else:item.variants=quick if j==1 else standard
 				result.append(item)
@@ -846,7 +949,9 @@ static func recipe_for(route:String,recipe:String,historical:=false)->Array[Dict
 		var result:Array[Dictionary]=[]
 		for i in patterns.size():
 			for j in patterns[i].size():
-				var item:={"before":i+1,"id":"r21_%d_%d"%[i+1,j+1],"template":patterns[i][j]}
+				var template:String=patterns[i][j]
+				if not historical and ((i==0 and j==1) or (i==3 and j==1) or (i==4 and j==3)):template="brood_convoy"
+				var item:={"before":i+1,"id":"r21_%d_%d"%[i+1,j+1],"template":template}
 				if i>=3 and j==4:item.variant="heavy"
 				else:item.variants=standard
 				result.append(item)
@@ -863,7 +968,11 @@ static func recipe_for(route:String,recipe:String,historical:=false)->Array[Dict
 		var result:Array[Dictionary]=[]
 		for i in patterns.size():
 			for j in patterns[i].size():
-				var item:={"before":i+1,"id":"r22_%d_%d"%[i+1,j+1],"template":patterns[i][j]}
+				var template:String=patterns[i][j]
+				if not historical and ((i==0 and j==3) or (i==3 and j==1)):template="horizon_wellwright"
+				elif not historical and ((i==1 and j==0) or (i==4 and j==1)):template="horizon_pylon"
+				elif not historical and ((i==1 and j==3) or (i==3 and j==3)):template="horizon_grappler"
+				var item:={"before":i+1,"id":"r22_%d_%d"%[i+1,j+1],"template":template}
 				if i>=3 and j==4:item.variant="heavy"
 				else:item.variants=standard
 				result.append(item)
@@ -878,8 +987,13 @@ static func recipe_for(route:String,recipe:String,historical:=false)->Array[Dict
 		var result:Array[Dictionary]=[]
 		for i in patterns.size():
 			for j in patterns[i].size():
-				var item:={"before":i+1,"id":"r23_%d_%d"%[i+1,j+1],"template":patterns[i][j]}
-				item.variants=standard
+				var template:String=patterns[i][j]
+				if not historical and ((i==0 and j==2) or (i==1 and j==3)):template="armada_bulwark"
+				elif not historical and ((i==0 and j==6) or (i==2 and j==1)):template="armada_broadside"
+				elif not historical and ((i==1 and j==0) or (i==2 and j==3) or (i==2 and j==7)):template="armada_dreadnought"
+				var item:={"before":i+1,"id":"r23_%d_%d"%[i+1,j+1],"template":template}
+				if template=="armada_bulwark":item.variant="base"
+				else:item.variants=standard
 				result.append(item)
 		return result
 	return []
