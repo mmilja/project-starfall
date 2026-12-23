@@ -24,3 +24,15 @@ Qualified PR head `aa87c8147023ffcfa0986bc45741424e448789d6`; merged gameplay co
 ## Boundaries
 
 Numerical evidence demonstrates meaningful weapon and target-choice distinctions without claiming human enjoyment. RC5 remains the prior downloadable comparison. Actual human readability, comfort, difficulty, audio balance, physical PC performance and asset rights remain unverified. No release/tag or new archive was published as part of this qualification. Future playtest feedback can inform the next approved work without undoing source qualification.
+
+## Final addendum — U07/U08: persistent fitting and equipment discovery
+
+The owner-approved final additions are merged in [#422](https://github.com/mmilja/project-starfall/pull/422). This supersedes the earlier in-process-only fitting limitation above. See [the detailed design and implementation](RC6-Persistent-Fittings-and-Discovery.md).
+
+- Last valid owned compatible fitting and both A/B paths now survive a cold restart in a separate bounded versioned JSON sidecar for the exact canonical current campaign. Carried campaign fitting remains first priority; explicit equipped/preset and career data are not rewritten. Validated atomic replacement and corruption/unowned fallback preserve existing authority; Lab, legacy and noncanonical stores do not use the sidecar.
+- The shared recovery roadmap now shows owned/22, filters for All/Recoverable/Owned/Locked, and compact real carrier/boss-component sources for reachable or already-owned items. Locked sources remain hidden; no new menu, item grants, drop odds or balance changes.
+- Qualified head `3880cd49d35412a271ec1279b2be706dadc21e68`; merged gameplay commit `06f364677adc483c0fc18467452c160d5081714b`. Independently verified identical Git trees: `a4a4f8d802e49f61e97cf6e9609230935b0b93a2`.
+- [Focused Windows run 51198767626](https://github.com/mmilja/project-starfall/actions/runs/51198767626): success. [Full Windows run 51198776255](https://github.com/mmilja/project-starfall/actions/runs/51198776255): all 21 jobs success. Three unexpired exact-head artifacts: native proof 17605969043, F01 conductor 17607745382, E01 ambush 17606453899. The earlier unlabeled skipped run is not used as proof.
+- Local Q15 exercised all four Hangars, all filters and 22 sources, corrupt and unowned rejection, Lab isolation, 175% High Contrast and exact fitting recall. Two separate Godot processes restored nonstarter Plasma Spreader/Rail Capacitor/Engine Accelerator with paths B/A and no career mutation. R32 six Normal, six Expert stages and Bullet witness (minimum durations 138.650/158.867/213.167s, eight physical offers), R36 twelve Bullet-family stages (minimum 138.067s) plus two replays, R37 two menu starts plus two replays, E17r, R08 and S09c11 passed with no failures. No gate was weakened.
+
+The existing source-only qualification boundaries still apply. Human playtest and rights clearance remain outstanding; no new download or public release/tag was published.
