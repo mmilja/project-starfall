@@ -1210,6 +1210,26 @@ jobs:
           $log | Write-Output
           if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^V09 existing roles cases=22 prices=.*failures=0$')) { throw "V09b existing physical roles proof failed" }
 
+      - name: Verify V10 actual four-mode Orbital Picket production
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'v10-orbital-picket'
+          $pilot = (Resolve-Path tools/v10_orbital_picket_live_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot res://rc/private_core_entry.tscn 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^V10 Orbital live cases=8 clears=4 visible=8 commits=8 failures=0$')) { throw "V10 Orbital Picket production proof failed" }
+
+      - name: Verify RC7 exact production density inventory and profiles
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'rc7-density-pools'
+          $pilot = (Resolve-Path tools/s09_rc7_density_pool_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^RC7 density pools=[0-9]+ proofs=[0-9]+ failures=0$')) { throw "RC7 density pool proof failed" }
+
       - name: Verify R11 actual six private sector backgrounds on Windows
         shell: pwsh
         run: |

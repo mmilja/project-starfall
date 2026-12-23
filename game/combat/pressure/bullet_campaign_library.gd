@@ -10,6 +10,8 @@ const VERSION:=1
 const ID:=&"rc2_full_bullet_campaign_v1"
 # Offline verified against both mirrors and every allowed shape/path variant.
 const NORMAL_PROFILES:={
+	"picket_patrol:base,heavy_shape,light_health,light_shape":{"delta":88,"q":51,"wings":[[140.0,0.6,2.1,4.3]]},
+	"picket_sweep:fast_path,light":{"delta":88,"q":44,"wings":[[140.0,0.6,2.1,4.3]]},
 	"fleet_orders:base,heavy_shape,light_shape":{"delta":82,"q":96,"wings":[[140.0,1.2,2.1,4.3]]},
 	"fleet_screen:base,heavy_shape,light_shape":{"delta":88,"q":91,"wings":[[580.0,1.2,2.1,4.3]]},
 	"gantry_rail:base,heavy_shape,light_health,light_shape":{"delta":88,"q":63,"wings":[[140.0,0.6,2.1,4.3]]},
@@ -48,6 +50,8 @@ const NORMAL_PROFILES:={
 }
 
 const EXPERT_PROFILES:={
+	"picket_patrol:base,heavy_shape,light_health,light_shape":{"delta":176,"q":73,"wings":[[140.0,0.6,2.1,4.3],[220.0,2.4,2.1,4.0]]},
+	"picket_sweep:fast_path,light":{"delta":138,"q":65,"wings":[[140.0,0.6,2.1,4.3],[220.0,2.4,2.1,4.0]]},
 	"fleet_orders:base,heavy_shape,light_shape":{"delta":170,"q":122,"wings":[[140.0,1.2,2.1,4.3],[220.0,1.2,2.1,4.0]]},
 	"fleet_screen:base,heavy_shape,light_shape":{"delta":176,"q":117,"wings":[[580.0,1.2,2.1,4.3],[220.0,1.2,2.1,4.0]]},
 	"gantry_rail:base,heavy_shape,light_health,light_shape":{"delta":176,"q":86,"wings":[[140.0,0.6,2.1,4.3],[220.0,2.4,2.1,4.0]]},
