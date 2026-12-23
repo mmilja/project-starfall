@@ -324,7 +324,8 @@ static func legality(wave:WaveDefinition,catalog:Catalog,strategy:Dictionary={})
 				hazards.append(sweep)
 				safe_x=610.0 if route.points[0].x<360 else 110.0
 			Enemy.Behavior.MINE_LAYER:
-				if spawn.id not in strategy.get("volatile_roles",[]):return _bad("No verified role envelope")
+				if spawn.id not in strategy.get("volatile_roles",[]) and enemy.model_id!=&"mine":return _bad("No verified role envelope")
+				if enemy.model_id==&"mine" and (spawn.attack_at_seconds<.85 or spawn.mine_fuse<.6 or spawn.mine_duration>.75 or spawn.mine_width>84.0 or not Field.CLASSIC.has_point(route.position_at(spawn.attack_at_seconds)+Vector2(0,enemy.radius+22))):return _bad("Invalid finite source-visible Colony mine")
 				var fire:=spawn.attack_at_seconds
 				var cue:=roundi((spawn.at_seconds+fire-Threat.ROOK_WARNING)*60.0)
 				var origin:=route.position_at(fire)+Vector2(0,enemy.radius+22)
@@ -364,6 +365,35 @@ static func legality(wave:WaveDefinition,catalog:Catalog,strategy:Dictionary={})
 					if child==null or child.at_seconds<=signal_at or not child.reward_id.is_empty() or catalog.enemies[child.enemy_id].behavior!=Enemy.Behavior.ROOK:return _bad("Invalid reserved call actor")
 			Enemy.Behavior.TARGET:
 				if not wave.groups.any(func(g):return g.coordinator==spawn.id or spawn.id in g.escorts) and not wave.curves.any(func(ev):return ev.physical_origin and ev.emitter==spawn.id) and spawn.id not in strategy.get("paid_passive",[]) and spawn.demo_rail_panel_for.is_empty():return _bad("Passive unpriced free target")
+			Enemy.Behavior.RAIL_TENDER:
+				# The real rail projector is owned by a visible finite controller.
+				# It commits at warning_at; killing before that cancels, afterwards
+				# the physical machine retains the already paid rail.
+				var owned:=wave.rails.filter(func(r):return r.attack_id==spawn.controlled_attack_id and not r.attack_id.is_empty())
+				if enemy.model_id!=&"rail" or owned.size()!=1:return _bad("Missing exact finite Tender rail")
+				var rail:WaveDefinition.Rail=owned[0]
+				var local_start:=spawn.attack_at_seconds
+				var local_commit:=rail.warning_at-spawn.at_seconds
+				var at:=route.position_at(local_start)
+				if local_commit-local_start<.6 or local_commit>=route.travel_seconds or not Field.CLASSIC.has_point(at):return _bad("Hidden or too short Tender charge")
+				for tick in range(floori(local_start*60),ceili(local_commit*60)+1):
+					if route.position_at(float(tick)/60).distance_to(at)>.01:return _bad("Tender moves during physical charge")
+			Enemy.Behavior.SALVAGE_BARGE:
+				var releases:=wave.escort_releases.filter(func(r):return r.owner_id==spawn.id)
+				if enemy.model_id!=&"barge" or releases.size()!=2:return _bad("Missing exact two paid finite Barge bays")
+				for event:WaveDefinition.EscortRelease in releases:
+					var children:=wave.spawns.filter(func(a):return a.id==event.escort_id)
+					if children.size()!=1:return _bad("Missing Barge release child")
+					var child:SpawnEvent=children[0]
+					var child_def:EnemyDefinition=catalog.enemies[child.enemy_id]
+					var child_path:FlightRoute=catalog.routes[child.route_id]
+					var local:float=event.release_at-spawn.at_seconds
+					var at:=route.position_at(local)
+					if child_def.behavior!=Enemy.Behavior.ROOK or not child_path.exits_on_completion or child_path.points.size()<2 or not Field.CLASSIC.has_point(at) or local>=route.travel_seconds or event.release_at-event.warning_at<.6 or child.at_seconds-event.release_at>.6:return _bad("Invalid finite visible Barge release")
+					var entry:=child_path.points[0]
+					if entry.distance_to(at)>enemy.radius+24.0 or not Field.CLASSIC.has_point(entry):return _bad("Escort must leave actual bay")
+					for tick in range(floori((event.warning_at-spawn.at_seconds)*60),ceili(local*60)+1):
+						if route.position_at(float(tick)/60).distance_to(at)>.01:return _bad("Barge moves during bay commitment")
 			Enemy.Behavior.BULWARK:
 				group_count+=1
 				if spawn.protected_spawn_ids.size()!=1:return _bad("Missing priced physical Bulwark ally")
@@ -456,6 +486,25 @@ static func source_price_facts(wave:WaveDefinition,catalog:Catalog)->Dictionary:
 		var tail:float=Picket.envelope(muzzle,960.0).seconds
 		for row in facts.rows:
 			if row.id==actor.id:row.spans=[Reference.seconds(actor.at_seconds,actor.at_seconds+maxf(path.travel_seconds,actor.attack_at_seconds+tail))]
+	# Production controller and transport links reserve actual physical effects
+	# (including a released pod's ingress and complete later actor lifetime).
+	for actor in wave.spawns:
+		var def:EnemyDefinition=catalog.enemies[actor.enemy_id]
+		if def.model_id==&"rail":
+			for i in wave.rails.size():
+				if wave.rails[i].attack_id==actor.controlled_attack_id:facts.links.append({"a":actor.id,"b":StringName("rail:%d"%i),"kind":&"owned_attack"})
+		if def.model_id==&"barge":
+			for event in wave.escort_releases:
+				if event.owner_id!=actor.id:continue
+				var child:SpawnEvent=wave.spawns.filter(func(a):return a.id==event.escort_id)[0]
+				var path:FlightRoute=catalog.routes[child.route_id]
+				for row in facts.rows:
+					if row.id==child.id:row.spans=[Reference.seconds(event.release_at,child.at_seconds+path.travel_seconds)]
+				facts.links.append({"a":actor.id,"b":child.id,"kind":&"firing_order"})
+		if def.model_id==&"mine":
+			var path:FlightRoute=catalog.routes[actor.route_id]
+			for row in facts.rows:
+				if row.id==actor.id:row.spans=[Reference.seconds(actor.at_seconds,actor.at_seconds+maxf(path.travel_seconds,actor.attack_at_seconds+actor.mine_fuse+actor.mine_duration))]
 	for mark in wave.ambushes:
 		for row in facts.rows:
 			if row.id!=mark.spawn_id:continue
