@@ -76,6 +76,7 @@ PARALLEL_SCRIPTS = frozenset(BASE+SAVE+STRATEGY+(
 # full-workflow job. Its isolated Hangar counterpart does not mint authority.
 HANGAR_PROBE = "q15_shared_hangar_visual_probe.gd"
 NATIVE_CHECKPOINT_ONLY = frozenset((
+    "r34_bullet_campaign_smoke.gd", "r35_expert_bullet_campaign_smoke.gd", "r38_expert_pacing_smoke.gd",
     "r37_full_mode_ui_smoke.gd", "s18_expert_bullet_strategy_campaign_smoke.gd",
     "s19_strategy_rank_matrix_smoke.gd", "s19_strategy_four_modes_smoke.gd",
 ))
@@ -219,6 +220,8 @@ def plan(paths: list[str], steps, exists=lambda p: Path(p).exists(), additive_fu
     registered = set().union(*(names for _, names, _, _ in steps))
     if wanted.intersection(STRATEGY):
         wanted.update(name for name in registered if re.fullmatch(r"s0[89]_[A-Za-z0-9_]+_smoke\.gd", name))
+    if "tools/rc7_density_pool_manifest.gd" in changed:
+        wanted.add("s09_rc7_density_pool_smoke.gd")
     native_only = set()
     for p in changed:
         if p.startswith("tools/") and p.endswith("_smoke.gd"):
@@ -349,6 +352,10 @@ def self_test(steps):
     result, engine, full = plan(["game/combat/strategy/test.gd"], steps)
     assert engine and not full
     assert any("S07" in title for title, _ in result)
+    assert any("s09_rc7_density_pool_smoke.gd" in cmd for _, cmd in result)
+    profile_checks, engine, full = plan(["tools/rc7_density_pool_manifest.gd"], steps)
+    assert engine and not full and any("s09_rc7_density_pool_smoke.gd" in cmd for _, cmd in profile_checks)
+    assert not any("r34_bullet_campaign_smoke.gd" in cmd for _, cmd in profile_checks)
     result, _, full = plan(["game/profile/save.gd"], steps)
     assert full and any("C16" in title for title, _ in result)
     hangar, engine, full = plan(["tools/r37_full_mode_ui_smoke.gd"], steps, lambda _: True)
