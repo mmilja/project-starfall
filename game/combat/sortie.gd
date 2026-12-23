@@ -811,6 +811,7 @@ func _ready() -> void:
 	_waves.linked_fired.connect(_launch_linked)
 	_threats.lane_fired.connect(_launch_lane)
 	_threats.picket_fired.connect(_launch_picket)
+	_threats.ghostwing_fired.connect(_launch_ghostwing)
 	_threats.demonstration_fired.connect(_launch_demonstration)
 	if _core_thread_probe:
 		var cues := {
@@ -2431,6 +2432,15 @@ func _launch_picket(at:Vector2,direction:Vector2)->void:
 	var bolt:=HostileBolt.new(at,direction*pattern.SPEED,pattern.RADIUS,true)
 	bolt.threat_source=_threats.emitting_source
 	_append_bolt(bolt)
+
+
+func _launch_ghostwing(at:Vector2)->void:
+	if not run.is_alive():return
+	var pattern:=preload("res://combat/strategy/ghostwing_pattern.gd")
+	for ray in pattern.directions():
+		var bolt:=HostileBolt.new(at,ray*pattern.SPEED,pattern.RADIUS,true)
+		bolt.threat_source=_threats.emitting_source
+		_append_bolt(bolt)
 
 
 func _launch_heavy(at: Vector2) -> void:

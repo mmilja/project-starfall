@@ -1,11 +1,11 @@
 class_name EnemyDefinition
 extends Resource
 
-enum Behavior { TARGET, NEEDLE, ROOK, RELAY, BASTION, WRAITH, MENDER, MINE_LAYER, BROADSIDE, RAIL_TENDER, DRIFT_PYLON, SCREEN_GUARD, REINFORCEMENT_COURIER, GRAPPLER, SALVAGE_BARGE, PICKET, BULWARK }
+enum Behavior { TARGET, NEEDLE, ROOK, RELAY, BASTION, WRAITH, MENDER, MINE_LAYER, BROADSIDE, RAIL_TENDER, DRIFT_PYLON, SCREEN_GUARD, REINFORCEMENT_COURIER, GRAPPLER, SALVAGE_BARGE, PICKET, BULWARK, GHOSTWING }
 
 # Source-local definition IDs can be renamed by seeded packet materialization.
 # Explicit model identity survives those copies; empty is the historical default.
-const MODEL_BY_BEHAVIOR := [&"scout",&"needle",&"rook",&"relay",&"bastion",&"wraith",&"mender",&"mine",&"broadside",&"rail",&"pylon",&"guard",&"courier",&"grappler",&"barge",&"picket",&"bulwark"]
+const MODEL_BY_BEHAVIOR := [&"scout",&"needle",&"rook",&"relay",&"bastion",&"wraith",&"mender",&"mine",&"broadside",&"rail",&"pylon",&"guard",&"courier",&"grappler",&"barge",&"picket",&"bulwark",&"ghostwing"]
 const TARGET_MODELS := [&"scout",&"coordinator",&"escort",&"lens"]
 
 @export var id: StringName

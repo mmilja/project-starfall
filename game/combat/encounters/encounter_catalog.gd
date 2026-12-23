@@ -2,6 +2,7 @@ extends RefCounted
 
 const Demo:=preload("res://combat/strategy/equipment_demo_patterns.gd")
 
+const Ghostwing:=preload("res://combat/strategy/ghostwing_pattern.gd")
 const Bulwark:=preload("res://combat/strategy/bulwark_pattern.gd")
 const Picket:=preload("res://combat/strategy/picket_pattern.gd")
 const Modules := preload("res://profile/module_catalog.gd")
@@ -274,6 +275,18 @@ func _validate_wave(wave: Wave) -> void:
 						var local:=float(tick)/60.0
 						if path.position_at(local).distance_to(origin)>.01 or target_path.position_at(spawn.at_seconds+local-target.at_seconds).distance_to(ally_origin)>.01:approved=false;break
 				if not approved:errors.append("Invalid finite Bulwark flank screen %s."%spawn.id)
+			if enemy.behavior==Enemy.Behavior.GHOSTWING:
+				var path:=routes.get(spawn.route_id) as Route
+				var fire:=spawn.attack_at_seconds
+				var clear:=clears.get(wave.clear_id) as Clear
+				var approved:=enemy.model_id==&"ghostwing" and path!=null and path.points.size()>=2 and path.exits_on_completion and fire>=Ghostwing.WARNING+.5 and absf(fire*60.0-roundi(fire*60.0))<.001 and absf(spawn.at_seconds*60.0-roundi(spawn.at_seconds*60.0))<.001 and fire+.5<path.travel_seconds and clear!=null and spawn.id not in clear.required_carriers and spawn.reward_id.is_empty() and spawn.demonstration_module.is_empty() and spawn.field_shield_seconds==0 and spawn.attack_interval_seconds==0 and spawn.rook_cadence_multiplier==1 and not spawn.jammed_intent and spawn.jammer_source_id.is_empty() and not marked.has(spawn.id) and not wave.groups.any(func(g):return g.coordinator==spawn.id or spawn.id in g.escorts)
+				if approved:
+					var at:=path.position_at(fire)
+					var entry:=path.points[0]
+					approved=_field.has_point(at+Vector2(0,enemy.radius)) and (entry.x<=0 or entry.x>=_field.end.x) and absf(entry.x-at.x)>=180.0 and at.y<600.0
+					for tick in range(floori((fire-Ghostwing.WARNING)*60),ceili(fire*60)+1):
+						if path.position_at(float(tick)/60).distance_to(at)>.01:approved=false;break
+				if not approved:errors.append("Invalid finite Ghostwing crossing/endpoint %s."%spawn.id)
 			if spawn.starting_damage < 0 or spawn.starting_damage >= enemy.health:
 				errors.append("Invalid starting damage for %s." % spawn.id)
 			_validate_behavior(spawn, enemy.behavior, spawns)

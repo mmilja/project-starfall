@@ -1150,6 +1150,16 @@ jobs:
           $log | Write-Output
           if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^V06 Colony roles actual cases=9 prices=.*failures=0$')) { throw "V06 Colony role source proof failed" }
 
+      - name: Verify V07 actual Ghostwing endpoint fan and cancellation
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'v07-ghostwing'
+          $pilot = (Resolve-Path tools/v07_ghostwing_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot res://rc/private_core_entry.tscn 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^V07 Ghostwing fan_commits=2 canceled=2 failures=0$')) { throw "V07 physical endpoint fan failed" }
+
       - name: Verify R11 actual six private sector backgrounds on Windows
         shell: pwsh
         run: |

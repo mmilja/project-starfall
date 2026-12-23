@@ -29,6 +29,7 @@ const Legality:=preload("res://combat/pressure/static_legality.gd")
 const Field:=preload("res://combat/combat_field.gd")
 const Enemy:=preload("res://combat/encounters/enemy_definition.gd")
 const Demo:=preload("res://combat/strategy/equipment_demo_patterns.gd")
+const Ghostwing:=preload("res://combat/strategy/ghostwing_pattern.gd")
 const Picket:=preload("res://combat/strategy/picket_pattern.gd")
 const Threat:=preload("res://combat/enemy_threats.gd")
 const VARIANTS:=["base","light_shape","light_health","fast_path","light","heavy_shape","heavy_health","slow_path","heavy"]
@@ -272,6 +273,15 @@ static func legality(wave:WaveDefinition,catalog:Catalog,strategy:Dictionary={})
 				meaningful.append(Vector2i(cue,e));duration=maxi(duration,e)
 			continue
 		match enemy.behavior:
+			Enemy.Behavior.GHOSTWING:
+				var fire:=spawn.attack_at_seconds
+				var f:=roundi((spawn.at_seconds+fire)*60.0)
+				var cue:=roundi((spawn.at_seconds+fire-Ghostwing.WARNING)*60.0)
+				var muzzle:=route.position_at(fire)+Vector2(0,enemy.radius)
+				var envelope:=Ghostwing.envelope(muzzle,960.0+strategy.get("tail_margin",0.0))
+				var e:=f+ceili(envelope.seconds*60)+1
+				hazards.append({"id":StringName("%s:ghostwing"%spawn.id),"kind":&"projectile","span":Vector2i(f,e),"band":envelope.band,"cue":cue,"independent":true,"closure":false})
+				meaningful.append(Vector2i(cue,e));duration=maxi(duration,e)
 			Enemy.Behavior.PICKET:
 				var fire:=spawn.attack_at_seconds
 				var f:=roundi((spawn.at_seconds+fire)*60.0)
@@ -480,10 +490,10 @@ static func source_price_facts(wave:WaveDefinition,catalog:Catalog)->Dictionary:
 	var facts:=Reference.wave_facts(wave,catalog)
 	for actor in wave.spawns:
 		var def:EnemyDefinition=catalog.enemies[actor.enemy_id]
-		if def.behavior!=Enemy.Behavior.PICKET:continue
+		if def.behavior not in [Enemy.Behavior.PICKET,Enemy.Behavior.GHOSTWING]:continue
 		var path:FlightRoute=catalog.routes[actor.route_id]
 		var muzzle:=path.position_at(actor.attack_at_seconds)+Vector2(0,def.radius)
-		var tail:float=Picket.envelope(muzzle,960.0).seconds
+		var tail:float=(Picket.envelope(muzzle,960.0) if def.behavior==Enemy.Behavior.PICKET else Ghostwing.envelope(muzzle,960.0)).seconds
 		for row in facts.rows:
 			if row.id==actor.id:row.spans=[Reference.seconds(actor.at_seconds,actor.at_seconds+maxf(path.travel_seconds,actor.attack_at_seconds+tail))]
 	# Production controller and transport links reserve actual physical effects
