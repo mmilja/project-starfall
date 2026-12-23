@@ -178,6 +178,7 @@ func verify()->void:
 			await close_scene(scene)
 			root.add_child(next);scene=next
 	check(journey.settled() and store.profile.get(ER.KEY,{}).get("campaigns",[]).size()==1,"Actual six Expert stages banked")
+	if not journey.settled():quit(1);return
 	var all_records:Dictionary=store.profile.duplicate(true);all_records.erase(ER.KEY)
 	check(all_records==after_bullet,"Expert bank did not mutate Normal or Bullet")
 	var final:Dictionary=store.profile.duplicate(true)

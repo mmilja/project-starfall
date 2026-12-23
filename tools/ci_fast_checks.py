@@ -76,6 +76,7 @@ PARALLEL_SCRIPTS = frozenset(BASE+SAVE+STRATEGY+(
 # full-workflow job. Its isolated Hangar counterpart does not mint authority.
 HANGAR_PROBE = "q15_shared_hangar_visual_probe.gd"
 NATIVE_CHECKPOINT_ONLY = frozenset((
+    "r32_integrated_candidate_smoke.gd",
     "r34_bullet_campaign_smoke.gd", "r35_expert_bullet_campaign_smoke.gd", "r38_expert_pacing_smoke.gd",
     "r37_full_mode_ui_smoke.gd", "s18_expert_bullet_strategy_campaign_smoke.gd",
     "s19_strategy_rank_matrix_smoke.gd", "s19_strategy_four_modes_smoke.gd",

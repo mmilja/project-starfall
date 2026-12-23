@@ -757,13 +757,13 @@ static func new_price(wave:WaveDefinition,catalog:Catalog)->Dictionary:
 
 ## Source-defined recipe registry. R17's explicit test expansion is not the
 ## full sector redesign; later cards add separate finite sector recipes.
-static func recipe_for(route:String,recipe:String)->Array[Dictionary]:
+static func recipe_for(route:String,recipe:String,historical:=false)->Array[Dictionary]:
 	if recipe in ["r30_expert","r38_expert"]:
 		if not NormalRecipes.has(route):return []
 		# Existing exact Expert base owns the two added waves/new boss.
 		# Insert the redesigned Normal packet recipe before identical source
 		# boundaries, without changing Expert's original roles or recovery IDs.
-		return recipe_for(route,NormalRecipes[route])
+		return recipe_for(route,NormalRecipes[route],recipe=="r30_expert")
 	if recipe in ["r30_bullet_45","r30_bullet_90","r30_bullet_full"]:
 		if route!="final_armada":return []
 		var result:Array[Dictionary]=[]
@@ -784,8 +784,8 @@ static func recipe_for(route:String,recipe:String)->Array[Dictionary]:
 		var standard:=["base","light_shape","light_health","heavy_shape"]
 		var quick:=["fast_path","light"]
 		return [
-			{"before":1,"id":"r18_entry_patrol","template":"picket_patrol","variants":standard},
-			{"before":1,"id":"r18_entry_sweep","template":"picket_sweep","variants":quick},
+			{"before":1,"id":"r18_entry_patrol","template":"picket_patrol" if not historical else "patrol_pair","variants":standard},
+			{"before":1,"id":"r18_entry_sweep","template":"picket_sweep" if not historical else "side_pressure","variants":quick},
 			{"before":3,"id":"r18_dive_screen","template":"pincer_dive","variants":standard},
 			{"before":4,"id":"r18_relay_patrol","template":"relay_tight","variants":standard},
 			{"before":5,"id":"r18_crossfire","template":"pincer_dive","variants":quick},
@@ -801,15 +801,15 @@ static func recipe_for(route:String,recipe:String)->Array[Dictionary]:
 			{"before":1,"id":"r19_approach_rail","template":"gantry_rail","variants":standard},
 			{"before":1,"id":"r19_approach_patrol","template":"patrol_pair","variants":quick},
 			{"before":2,"id":"r19_salvage_rail","template":"gantry_rail","variants":standard},
-			{"before":2,"id":"r19_salvage_dive","template":"colony_mine","variants":standard},
+			{"before":2,"id":"r19_salvage_dive","template":"colony_mine" if not historical else "pincer_dive","variants":standard},
 			{"before":2,"id":"r19_salvage_link","template":"relay_tight","variants":standard},
 			{"before":3,"id":"r19_conveyor_rail","template":"gantry_rail","variants":quick},
 			{"before":3,"id":"r19_conveyor_flank","template":"side_pressure","variants":standard},
 			{"before":4,"id":"r19_loading_rail","template":"gantry_rail","variant":"heavy"},
-			{"before":5,"id":"r19_gantry_rail","template":"colony_tender","variants":standard},
-			{"before":5,"id":"r19_gantry_dive","template":"colony_mender","variant":"heavy"},
+			{"before":5,"id":"r19_gantry_rail","template":"colony_tender" if not historical else "gantry_rail","variants":standard},
+			{"before":5,"id":"r19_gantry_dive","template":"colony_mender" if not historical else "pincer_dive","variant":"heavy"},
 			{"before":6,"id":"r19_furnace_rail","template":"gantry_rail","variant":"heavy"},
-			{"before":6,"id":"r19_furnace_flank","template":"colony_barge","variant":"heavy"}
+			{"before":6,"id":"r19_furnace_flank","template":"colony_barge" if not historical else "side_pressure","variant":"heavy"}
 		]
 	if route=="crimson_nebula" and recipe in ["r20_crimson_2x","r20_crimson_3x","r20_crimson"]:
 		var standard:=["base","light_shape","light_health","heavy_shape"]
