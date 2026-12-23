@@ -5,14 +5,8 @@ const Wave := preload("res://combat/wave_director.gd")
 const ARRIVAL_LEAD := 0.65
 const ARRIVAL_RING := 0.5
 const ROLE_KEYS := ["scout","needle","rook","relay","bastion","wraith","mender","mine","broadside","rail","pylon","guard","courier","grappler","barge"]
-
 static func role_key(definition: Enemy) -> String:
-	if definition.behavior == Enemy.Behavior.TARGET:
-		match String(definition.id):
-			"signal": return "coordinator"
-			"escort": return "escort"
-			"lens": return "lens"
-	return ROLE_KEYS[definition.behavior]
+	return String(definition.model_key())
 
 # All role fittings stay inside the existing authored sprite footprint; no
 # body scale or target-size edits. Paths are intentionally asymmetric between
