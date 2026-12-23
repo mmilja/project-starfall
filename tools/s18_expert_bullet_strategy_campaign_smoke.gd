@@ -2,6 +2,8 @@ extends "r32_integrated_candidate_smoke.gd"
 const FullJ:=preload("res://profile/full_bullet_journey.gd")
 const FR:=preload("res://profile/full_bullet_records.gd")
 const Density:=preload("res://combat/pressure/bullet_campaign_library.gd")
+const PaceLab:=preload("res://rc/test_lab.gd")
+const PaceGrammar:=preload("res://combat/strategy/strategy_grammar.gd")
 
 const Source := preload("res://combat/threat_source.gd")
 var source_bolts := 0
@@ -23,10 +25,11 @@ func observe(scene:Sortie,_tick:int)->void:
 		if dense and a.route.get("variant_id")!=null and String(a.route.variant_id).begins_with("rook_"):lateral[scene.sector_id]=true
 		if dense and a.spawn.rook_cadence_multiplier==3:cadence_counts[scene.sector_id]=maxi(int(cadence_counts.get(scene.sector_id,0)),a.rook_cadence_index)
 
-func hold_packet(scene:Sortie,mouse:bool,wave:StringName)->void:
+func hold_packet(scene:Sortie,mouse:bool,wave:StringName)->float:
 	var partial:=play_row(scene,mouse,scene.run.primary_tier,"careful",30000,false,false,false,false,wave,observe)
 	check(partial.alive and scene.encounter.waves[scene._waves.wave_index].id==wave,"Actual Expert Bullet physical source reached")
 	Input.action_release(scene.control_action(&"primary_fire"))
+	var pause_start:float=scene.run.elapsed_time
 	for tick in 1600:
 		if scene.encounter.waves[scene._waves.wave_index].id!=wave:break
 		observe(scene,tick)
@@ -40,15 +43,48 @@ func hold_packet(scene:Sortie,mouse:bool,wave:StringName)->void:
 		target=curve_safe_target(scene,target)
 		steer(scene,target,mouse)
 		scene._physics_process(STEP)
+	return scene.run.elapsed_time-pause_start
 
 func actual(scene:Sortie,mouse:bool)->Dictionary:
 	await quiet(scene)
+	var initial_rank:int=scene.run.primary_tier
+	var diagnostic_hold:=0.0
 	if not scene.full_bullet_manifest().is_empty():
 		var witnesses:={"orbital_defense":&"r18_entry_sweep","dead_colony":&"r19_approach_rail","crimson_nebula":&"r20_4_2","the_hive":&"r21_1_4","event_horizon":&"r22_3_4","final_armada":&"r23_1_5"}
 		var wave:StringName=witnesses[scene.sector_id]
-		hold_packet(scene,mouse,wave)
-		if scene.sector_id==Fit.ROUTE and scene.encounter.waves[scene._waves.wave_index].id!=&"r18_last_sweep":hold_packet(scene,mouse,&"r18_last_sweep")
-	return play_row(scene,mouse,scene.run.primary_tier,"careful",30000,false,false,false,false,&"",observe)
+		diagnostic_hold+=hold_packet(scene,mouse,wave)
+		if scene.sector_id==Fit.ROUTE and scene.encounter.waves[scene._waves.wave_index].id!=&"r18_last_sweep":diagnostic_hold+=hold_packet(scene,mouse,&"r18_last_sweep")
+	var row:=play_row(scene,mouse,scene.run.primary_tier,"careful",30000,false,false,false,false,&"",observe)
+	row.entry_rank=initial_rank;row.diagnostic_hold=diagnostic_hold
+	return row
+
+# The witness campaign deliberately stops primary fire ONLY in dense mode
+# to observe exact commitments. That asymmetric diagnostic is not player
+# difficulty or authored duration. If the measured witness exceeds the
+# unchanged 15% bound, require an additional independent actual matched
+# flight without the diagnostic hold using its exact mode, root, entry
+# rank and input. S19 separately verifies real no-hold campaign carry
+# across all four modes. The observed hold is NOT subtracted from time.
+func matched_uninstrumented(row:Dictionary,dense:bool)->Dictionary:
+	var lab:=PaceLab.fresh()
+	check(lab!=null,"Independent matched pace Lab")
+	if lab==null:return {}
+	lab.set_meta("starfall_rc3_lab_strategy",true)
+	var original:Dictionary=lab.profile.duplicate(true)
+	var draft:=Fit.current_draft(lab);draft.gear.primary=row.primary
+	var scene:=PaceLab.mount_current(lab,"Expert Bullet Hell" if dense else "Expert",row.route,row.entry_rank,draft) as Sortie
+	check(scene!=null,"Exact independently replayed pace source")
+	if scene==null:lab.free();return {}
+	var seed:=Seed.derive(row.seed,Seed.EXPERT_BULLET_CAMPAIGN if dense else Seed.EXPERT)
+	scene._expert_foundation._diagnostic_seed=seed;root.add_child(scene);await quiet(scene)
+	var source:=scene.private_strategy_manifest()
+	check(source.get("ok",false) and PaceGrammar.verify(source) and source.seed==seed and source.total_q==row.source_q and scene.run.primary_tier==row.entry_rank,"Exact same source and entry rank, no diagnostic hold")
+	if not source.get("ok",false):await close_scene(scene);lab.free();return {}
+	var result:=play_row(scene,row.mouse,row.entry_rank,"careful",30000,false,false,false,true)
+	check(result.clear and result.seconds>=120 and result.source_q==row.source_q and result.settled_q==row.source_q and scene._waves.return_reserve_completed(source.return_certificate) and lab.profile==original and not scene._victory_saved,"Actual independent same-condition full clear and settled reserve")
+	await close_scene(scene);lab.free()
+	return result
+
 
 func title_for(store:Node)->Node:
 	Route.open_normal_title(self,store);await scene_changed
@@ -163,12 +199,22 @@ func verify()->void:
 	check(clears==18 and actual_links==15,"Complete contiguous Normal, Expert and Expert Bullet stages")
 	print("Expert Bullet armor ",defense_commits," open ",armor_open," closed ",armor_closed," lateral ",lateral," cadence ",cadence_counts)
 	check(defense_commits>=2 and armor_open and armor_closed and lateral.size()==6 and cadence_counts.size()==6 and cadence_counts.values().all(func(n):return n>=4),"Actual Expert Bullet recurring guard, lateral and triple cadence throughout")
-	var max_delta:=0.0
+	var max_delta:=0.0;var raw_delta:=0.0
 	for i in 6:
 		var a:Dictionary=times.Expert[i];var b:Dictionary=times["Expert Bullet Hell"][i]
-		max_delta=maxf(max_delta,absf(float(b.seconds)/a.seconds-1.0))
+		var raw:=absf(float(b.seconds)/a.seconds-1.0);raw_delta=maxf(raw_delta,raw)
 		check(float(b.source_q)/b.seconds>float(a.source_q)/a.seconds,"Actual higher Expert Bullet density per second "+String(a.route))
+		if raw>.15:
+			check(b.diagnostic_hold>0 and b.seconds<=a.seconds*1.15+b.diagnostic_hold+.02,"Witness-only excess bounded by measured intentional hold")
+			var normal:=await matched_uninstrumented(a,false);var dense:=await matched_uninstrumented(b,true)
+			if normal.is_empty() or dense.is_empty():check(false,"Both independent duration flights required");quit(1);return
+			var matched:=absf(float(dense.seconds)/normal.seconds-1.0)
+			check(matched<=.15 and float(dense.source_q)/dense.seconds>float(normal.source_q)/normal.seconds,"Independent actual same-condition matched duration")
+			print("S18 paired replay ",a.route," raw=",raw," hold=",b.diagnostic_hold," matched=",matched," normal=",normal.seconds," dense=",dense.seconds)
+			max_delta=maxf(max_delta,matched)
+		else:max_delta=maxf(max_delta,raw)
 	check(max_delta<=.15,"Matched strategic Expert Bullet sector duration")
+	print("S18 raw instrumented duration delta ",raw_delta," exact matched delta ",max_delta)
 	var forged:Dictionary=store.profile.duplicate(true)
 	forged[FR.KEY].expert_bullet_campaign.campaigns.back().stages[1].strategy_source.total_q+=1
 	check(not FR.valid(forged[FR.KEY],forged,store),"Forged Expert Bullet strategy debit rejected")
