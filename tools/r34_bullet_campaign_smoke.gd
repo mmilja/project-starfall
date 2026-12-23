@@ -2,6 +2,7 @@ extends "r16_core_balance_baseline.gd"
 const ExpectedPools:=preload("rc7_density_pool_manifest.gd")
 const Density:=preload("res://combat/pressure/bullet_campaign_library.gd")
 const Dynamic:=preload("res://combat/pressure/rc2_dynamic_library.gd")
+const Released:=preload("res://profile/full_bullet_records.gd")
 const ENTRIES:=[3,6,8,8,9,9]
 
 func mount_mode(lab:Node,route:String,rank:int,mouse:bool,dense:bool)->Sortie:
@@ -9,6 +10,9 @@ func mount_mode(lab:Node,route:String,rank:int,mouse:bool,dense:bool)->Sortie:
 	if scene==null:return null
 	scene._normal_campaign._diagnostic_seed=Seed.derive("0000000000000000000000000000000"+("1" if mouse else "2"),Seed.NORMAL)
 	scene._rc2_integrated_recovery=true
+	# R34 is the released cap-ten nonstrategic fixture, not current Core.
+	# Current density slots are verified below, and V21/S19 execute current Core.
+	scene._historical_normal_lab=true
 	scene._full_bullet_lab=dense
 	root.add_child(scene);scene.set_physics_process(false);scene._ship.set_physics_process(false)
 	return scene
@@ -49,6 +53,23 @@ func pressure_witness(lab:Node,dense:bool)->Dictionary:
 	await clean(scene)
 	return row
 
+func verify_current_rejects_released_flag()->void:
+	var current:=Lab.fresh()
+	check(current!=null,"Isolated current Lab")
+	if current==null:return
+	current.set_meta("starfall_rc3_lab_strategy",true)
+	for mode in ["Normal","Bullet Hell"]:
+		var scene:=Lab.mount_current(current,mode,Fit.HORIZON,9,Fit.current_draft(current)) as Sortie
+		check(scene!=null,"Current Lab mode admitted "+mode)
+		if scene==null:continue
+		scene._historical_normal_lab=true
+		root.add_child(scene);scene.set_physics_process(false);scene._ship.set_physics_process(false)
+		var source:=scene.private_rc2_manifest()
+		check(source.get("ok",false) and not source.has("historical_normal") and scene.private_strategy_manifest().get("ok",false),"Current strategic Lab rejects released fixture flag "+mode)
+		if mode=="Bullet Hell":check(scene.full_bullet_manifest().get("ok",false) and not scene.full_bullet_manifest().has("historical_normal"),"Current Bullet cadence remains current")
+		await clean(scene)
+	current.free()
+
 func verify()->void:
 	root.size=Vector2i(720,960)
 	node_added.connect(func(node:Node):
@@ -61,6 +82,7 @@ func verify()->void:
 	var lab:=Lab.fresh()
 	if lab==null:quit(1);return
 	var initial:Dictionary=lab.profile.duplicate(true)
+	await verify_current_rejects_released_flag()
 	# Independently re-verify every actual variant pool and both mirrors,
 	# not only the two runtime seeds sampled below.
 	var groups:={}
@@ -83,8 +105,9 @@ func verify()->void:
 				if scene==null:quit(1);return
 				if dense:
 					var candidate:=scene.full_bullet_manifest()
-					check(Density.verify(candidate),"Actual verified matched full Bullet source "+route)
+					check(Density.verify(candidate) and candidate.get("historical_normal",false) and candidate.total_q==Released.QUARTERS[0][Session.CHAIN.find(route)],"Actual verified released matched full Bullet source "+route)
 					if candidate.is_empty():quit(1);return
+				check(scene.private_rc2_manifest().get("historical_normal",false),"Actual released Normal source only "+route)
 				var row:=play_row(scene,mouse,10,"careful",24000)
 				print("R34 actual ",dense," ",JSON.stringify(row));values.append(row)
 				check(row.clear and row.seconds>=120 and row.source_q==row.settled_q,"Actual matched full sector clear "+route)
