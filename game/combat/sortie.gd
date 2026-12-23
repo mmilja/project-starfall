@@ -18,6 +18,7 @@ const VolatileIntent := preload("res://combat/intent_presentation.gd")
 const Terminal = preload("res://combat/terminal_encounter.gd")
 const TerminalRecovery := preload("res://combat/terminal_recovery.gd")
 const OpeningWarden := preload("res://combat/iron_warden.gd")
+const TerminalCalibration:=preload("res://combat/terminal_calibration.gd")
 const ColonySentinel := preload("res://combat/foundry_sentinel.gd")
 const ColonyOverseer := preload("res://combat/expert_foundry_overseer.gd")
 const CrimsonVeil := preload("res://combat/veil_frigate.gd")
@@ -1244,7 +1245,10 @@ func _restart_attempt(reproduced: Dictionary) -> void:
 			set_physics_process(false);_ship.set_physics_process(false);return
 		var authority:RefCounted=_normal_campaign if _normal_campaign!=null else _expert_foundation
 		var historical_normal:bool=authority!=null and authority.has_method("historical_normal_bullet") and authority.historical_normal_bullet()
-		var candidate:=RC2Dynamic.compile(sector_id,"%016x"%_attempt_seed.enemy,_private_rc2_recipe,historical_normal)
+		# Legacy unstrategic R38 receipts are a distinct source authority.
+		# Current Lab and live strategic campaigns keep the RC7 authored prefix.
+		var historical_paced:bool=_private_rc2_recipe=="r38_expert" and ((_private_lab_mode_label.is_empty() and is_private_lab()) or (not is_private_lab() and authority!=null and authority.has_method("historical_paced_expert") and authority.historical_paced_expert()))
+		var candidate:=RC2Dynamic.compile(sector_id,"%016x"%_attempt_seed.enemy,_private_rc2_recipe,historical_normal,historical_paced)
 		if not _waves.install_private_rc2(candidate,_manifest_safe_boundary,_core_record_probe_store,authority,self):
 			_wave_label.text="Dynamic candidate unavailable: "+String(candidate.get("reason","source mismatch"))
 			set_physics_process(false);_ship.set_physics_process(false);return
@@ -1267,7 +1271,7 @@ func _restart_attempt(reproduced: Dictionary) -> void:
 			_manifest_recovery=recovery
 			if extension>0:_activate_extended_ranks(extension)
 		if _full_bullet_lab or (authority!=null and authority.has_method("authorizes_bullet_campaign")):
-			var pressure:=preload("res://combat/pressure/bullet_campaign_library.gd").compile(sector_id,"%016x"%_attempt_seed.enemy,_private_rc2_recipe in ["r30_expert","r38_expert"],_private_rc2_recipe=="r38_expert",historical_normal)
+			var pressure:=preload("res://combat/pressure/bullet_campaign_library.gd").compile(sector_id,"%016x"%_attempt_seed.enemy,_private_rc2_recipe in ["r30_expert","r38_expert"],_private_rc2_recipe=="r38_expert",historical_normal,historical_paced)
 			if not _waves.install_bullet_campaign_lab(pressure,_manifest_safe_boundary,_core_record_probe_store,authority,self):
 				_wave_label.text="Full Bullet Lab source unavailable"
 				set_physics_process(false);_ship.set_physics_process(false);return
@@ -1498,6 +1502,9 @@ func _physics_process(delta: float) -> void:
 			_terminal.configure_core_campaign_mounts(strategy_source)
 		elif _terminal is ArmadaAdmiral:
 			_terminal.configure_core_campaign_hull(strategy_source)
+		if not TerminalCalibration.apply(_terminal,strategy_source):
+			_wave_label.text="Current flagship calibration unavailable"
+			_terminal.free();_terminal=null;set_physics_process(false);_ship.set_physics_process(false);return
 		add_child(_terminal)
 		_terminal.set_physics_process(false)
 		_terminal.core_threat_sources = private_core_ui()

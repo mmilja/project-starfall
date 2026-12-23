@@ -720,6 +720,16 @@ jobs:
           $log | Write-Output
           if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^C14 optional briefing, all live Core practice beats, skip and no bank passed$')) { throw "C14 optional internal Core practice checks failed" }
 
+      - name: Verify V16 actual first-entry equipment sources and fitting previews on Windows
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'v16-entry-fit'
+          $pilot = (Resolve-Path tools/v16_equipment_entry_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot res://rc/private_core_entry.tscn 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^V16 gear availability sectors=6 recoveries=19 fits=19 catalog=22 failures=0$')) { throw "V16 gear source and preview proof failed" }
+
       - name: Verify Q15 isolated shared Hangar presentations on Windows
         shell: pwsh
         run: |
@@ -1247,6 +1257,16 @@ jobs:
           $log | Write-Output
           if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^V11 historical Bullet rows=12 failures=0$')) { throw "V11 historical full Bullet source proof failed" }
 
+      - name: Verify V12 historical paced Expert full-source receipts
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'v12-historical-paced'
+          $pilot = (Resolve-Path tools/v12_historical_paced_source_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --script $pilot 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^V12 historical paced sources=12 failures=0$')) { throw "V12 historical paced source proof failed" }
+
       - name: Verify V11 exact revisioned strategy source receipts
         shell: pwsh
         run: |
@@ -1266,6 +1286,56 @@ jobs:
           $code = $LASTEXITCODE
           $log | Write-Output
           if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^V11 Colony live modes=4 visible=16 effect_cases=32 failures=0$')) { throw "V11 Colony industrial production proof failed" }
+
+      - name: Verify V12 actual four-mode Crimson Ghostwing production
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'v12-crimson-ghostwing'
+          $pilot = (Resolve-Path tools/v12_crimson_ghostwing_live_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot res://rc/private_core_entry.tscn 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^V12 Crimson clears=4 visible=12 source_cases=24 failures=0$')) { throw "V12 Crimson Ghostwing production proof failed" }
+
+      - name: Verify V13 actual four-mode Hive Brood production
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'v13-hive-brood'
+          $pilot = (Resolve-Path tools/v13_hive_brood_live_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot res://rc/private_core_entry.tscn 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^V13 Hive clears=4 visible=12 source_cases=36 failures=0$')) { throw "V13 Hive Brood production proof failed" }
+
+      - name: Verify V14 actual four-mode Horizon sources production
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'v14-horizon-sources'
+          $pilot = (Resolve-Path tools/v14_horizon_sources_live_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot res://rc/private_core_entry.tscn 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^V14 Horizon clears=4 visible=32 source_cases=88 failures=0$')) { throw "V14 Horizon sources production proof failed" }
+
+      - name: Verify V15 actual four-mode Armada sources production
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'v15-armada-sources'
+          $pilot = (Resolve-Path tools/v15_armada_sources_live_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot res://rc/private_core_entry.tscn 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^V15 Armada clears=4 visible=28 source_cases=96 failures=0$')) { throw "V15 Armada sources production proof failed" }
+
+      - name: Verify V19 actual physical late flagship phase counters
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'v19-terminal-phases'
+          $pilot = (Resolve-Path tools/v19_terminal_phase_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --script $pilot 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^V19 physical flagship phases regent=1 horizon=2 failures=0$')) { throw "V19 physical flagship phase proof failed" }
 
       - name: Verify R11 actual six private sector backgrounds on Windows
         shell: pwsh

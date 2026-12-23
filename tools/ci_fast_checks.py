@@ -77,6 +77,17 @@ PARALLEL_SCRIPTS = frozenset(BASE+SAVE+STRATEGY+(
 HANGAR_PROBE = "q15_shared_hangar_visual_probe.gd"
 NATIVE_CHECKPOINT_ONLY = frozenset((
     "r32_integrated_candidate_smoke.gd", "r36_full_bullet_authority_smoke.gd",
+    # Native-checkpoint source flights already run in the full registered
+    # workflow; a four-sector authority batch must not repeat these long
+    # route clears within the 12-minute focused gate.
+    "r20_crimson_redesign_smoke.gd", "r21_hive_redesign_smoke.gd",
+    "r22_horizon_redesign_smoke.gd", "r23_armada_redesign_smoke.gd",
+    "r26_frigate_redesign_smoke.gd", "r27_regent_redesign_smoke.gd",
+    "r28_custodian_redesign_smoke.gd", "r29_bastion_redesign_smoke.gd",
+    "s12b_crimson_return_campaign_smoke.gd", "s13b2_hive_return_campaign_smoke.gd",
+    "s14b_horizon_return_campaign_smoke.gd", "s15b_armada_return_campaign_smoke.gd",
+    "v12_crimson_ghostwing_live_smoke.gd", "v13_hive_brood_live_smoke.gd",
+    "v14_horizon_sources_live_smoke.gd", "v15_armada_sources_live_smoke.gd",
     "r34_bullet_campaign_smoke.gd", "r35_expert_bullet_campaign_smoke.gd", "r38_expert_pacing_smoke.gd",
     "r37_full_mode_ui_smoke.gd", "s18_expert_bullet_strategy_campaign_smoke.gd",
     "s19_strategy_rank_matrix_smoke.gd", "s19_strategy_four_modes_smoke.gd",
@@ -365,6 +376,13 @@ def self_test(steps):
     old_bullet, engine, full = plan(["tools/r36_full_bullet_authority_smoke.gd"], steps, lambda _: True)
     assert engine and full and any("c16_core_outcome_smoke.gd" in cmd for _,cmd in old_bullet)
     assert not any("r36_full_bullet_authority_smoke.gd" in cmd for _,cmd in old_bullet)
+    four_sector, engine, full = plan(
+        ["tools/s13b2_hive_return_campaign_smoke.gd", "tools/v14_horizon_sources_live_smoke.gd",
+         "tools/rc7_density_pool_manifest.gd"], steps, lambda _: True)
+    assert engine and full and any("s09_rc7_density_pool_smoke.gd" in cmd for _,cmd in four_sector)
+    assert not any("s13b2_hive_return_campaign_smoke.gd" in cmd or
+                   "v14_horizon_sources_live_smoke.gd" in cmd for _,cmd in four_sector)
+
     result, _, full = plan([".github/workflows/windows-playtest.yml"], steps)
     assert full and len(result) >= len(BASE)
     result, _, _ = plan(["tools/s07_commander_order_smoke.gd"], steps, lambda _: True)

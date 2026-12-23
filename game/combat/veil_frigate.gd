@@ -15,6 +15,7 @@ var exit_index := 0
 var elapsed := 0.0
 var duration := 1.5
 var _intact_core_exposure := INF
+var core_open_after_emitter:=3.5
 
 
 func _init() -> void:
@@ -69,7 +70,7 @@ func advance_pattern(delta: float) -> void:
 				duration = 1.0
 			Phase.MARKED:
 				phase = Phase.OPEN
-				duration = 2.3 if hp[Part.EMITTER] > 0 else 3.5
+				duration = 2.3 if hp[Part.EMITTER] > 0 else core_open_after_emitter
 			Phase.OPEN:
 				emit_sourced_bolt(CENTER, Vector2.DOWN, &"hull") # Actual open pass ends at CENTER before hidden transit.
 				exit_index = 1 - exit_index

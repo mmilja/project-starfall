@@ -39,9 +39,9 @@ func verify()->void:
 			var c:=Dynamic.compile(Fit.CRIMSON,"%016x"%i,recipe)
 			check(c.ok and Dynamic.verify(c),"Actual seeded Crimson source")
 			if not c.ok:continue
-			var total:=361 if recipe=="r20_crimson_2x" else (593 if recipe=="r20_crimson_3x" else 766)
+			var total:=361 if recipe=="r20_crimson_2x" else (593 if recipe=="r20_crimson_3x" else 776)
 			check(c.total_q==total and c.gates.size()==2,"Exact calibrated route debit")
-			if recipe=="r20_crimson":check(c.gates=={&"escort_blind":310,&"beacon_approach":611} and c.added.size()==20,"Fixed gates and real paid expansion")
+			if recipe=="r20_crimson":check(c.gates=={&"escort_blind":316,&"beacon_approach":621} and c.added.size()==20,"Fixed gates and real paid expansion")
 	var intermediate:=[]
 	for recipe in ["r20_crimson_2x","r20_crimson_3x"]:
 		var row:=await launch_case(lab,recipe,8,true,"fast")

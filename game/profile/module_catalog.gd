@@ -97,7 +97,7 @@ const TRADE_OFFS := {
 
 const EFFECTS := {
 	"anchor_shot": "Places a short line ahead. Arms after 0.3 s; damages the first eligible crossing for 4.",
-	"crossline_cannon": "Alternates left and right. Higher tiers widen the firing angle.",
+	"crossline_cannon": "Alternating side lanes. Offset your ship to align one lane with the target.",
 	"signal_dart": "Spend one charge to mark a target for two seconds. Hit it with primary fire for +3 damage.",
 	"sweep_disc": "One charge. Sweeps right and returns on a wider arc.",
 	"vector_lens": "Vector Lens alters heading according to actual lateral movement.",
@@ -106,7 +106,7 @@ const EFFECTS := {
 	"quick_charge_cell": "Supply Cell adjusts new secondary-ammo pickup fall and reach.",
 	"flux_regulator": "Flux Regulator adjusts the fall speed of new weapon-rank pickups.",
 	"relay_pod": "One charge per pod. Anchors ahead, then fires three narrow pulses.",
-	"flare_cannon": "Splits at 224 px. Higher tiers fire faster. Aim off-center at range to cover both flanks.",
+	"flare_cannon": "Forks at range. Shift sideways so one branch hits the target instead of the empty center.",
 	"rail_capacitor": "One charge. Pierces one enemy, stops on a boss.",
 	"induction_coil": "Induction Coil adjusts eligible paid secondary projectile travel.",
 	"pulse_cannon": "Fast, straight pulses. Power-ups add firing lanes.",

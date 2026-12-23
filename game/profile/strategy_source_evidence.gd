@@ -14,12 +14,12 @@ const V1:=[
 ]
 # A zero cell is not a released revision, not a wildcard.
 const V2:=[
-	[0,859,0,0,0,0],
-	[0,880,0,0,0,0],
-	[0,1065,0,0,0,0],
-	[0,1379,0,0,0,0],
+	[0,859,841,1195,1394,1312],
+	[0,880,881,1262,1466,1395],
+	[0,1065,1195,1617,1951,1710],
+	[0,1379,1663,2187,2636,2237],
 ]
-const CURRENT:=[1,2,1,1,1,1]
+const CURRENT:=[1,2,2,2,2,2]
 
 static func expected(mode:String,index:int,version:int)->int:
 	var m:=MODES.find(mode)

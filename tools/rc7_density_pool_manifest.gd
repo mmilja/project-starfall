@@ -2,6 +2,13 @@ extends RefCounted
 ## Explicit source-authorized production pool keys, independently checked
 ## in the fast static proof and all three existing full route suites.
 const EXPECTED:=[
+	"armada_dreadnought:base,heavy_shape,light_shape",
+	"armada_broadside:base,heavy_shape,light_shape",
+	"armada_bulwark:base",
+	"horizon_wellwright:base,heavy_shape,light_shape",
+	"horizon_pylon:base,heavy_shape,light_shape",
+	"horizon_grappler:base,heavy_shape,light_shape",
+	"brood_convoy:base,heavy_shape,light_shape",
 	"colony_barge:heavy",
 	"colony_mender:heavy",
 	"colony_mine:base,heavy_shape,light_health,light_shape",
@@ -12,6 +19,8 @@ const EXPECTED:=[
 	"gantry_rail:base,heavy_shape,light_shape",
 	"gantry_rail:fast_path,light",
 	"gantry_rail:heavy",
+	"ghost_cross:base,heavy_shape,light_health,light_shape",
+	"ghost_reentry:base,heavy_shape,light_health,light_shape",
 	"hive_assembly:base,heavy_shape,light_shape",
 	"hive_assembly:heavy",
 	"hive_cross:base,heavy_shape,light_shape",

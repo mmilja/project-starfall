@@ -61,11 +61,14 @@ func _bound(scene:Node)->bool:
 func historical_normal_bullet()->bool:
 	return _mode=="bullet_campaign" and strategy_rules().is_empty()
 
+func historical_paced_expert()->bool:
+	return _mode=="expert_bullet_campaign" and rc2_recipe()=="r38_expert" and strategy_rules().is_empty()
+
 func authorizes_rc2(candidate:Dictionary,scene:Node)->bool:
-	return _bound(scene) and candidate.get("route")==stage_route() and candidate.get("recipe")==rc2_recipe() and candidate.get("historical_normal",false)==historical_normal_bullet() and candidate.get("seed")=="%016x"%_attempt.seed.enemy
+	return _bound(scene) and candidate.get("route")==stage_route() and candidate.get("recipe")==rc2_recipe() and candidate.get("historical_normal",false)==historical_normal_bullet() and candidate.get("historical_paced",false)==historical_paced_expert() and candidate.get("seed")=="%016x"%_attempt.seed.enemy
 
 func authorizes_bullet_campaign(candidate:Dictionary,scene:Node)->bool:
-	return _bound(scene) and candidate.get("mode")==_mode and candidate.get("historical_normal",false)==historical_normal_bullet() and candidate.get("version")== (2 if rc2_recipe()=="r38_expert" else Density.VERSION) and candidate.get("route")==stage_route() and candidate.get("seed")=="%016x"%_attempt.seed.enemy and candidate.get("base",{}).get("receipts")==scene.private_rc2_manifest().get("receipts")
+	return _bound(scene) and candidate.get("mode")==_mode and candidate.get("historical_normal",false)==historical_normal_bullet() and candidate.get("historical_paced",false)==historical_paced_expert() and candidate.get("version")== (2 if rc2_recipe()=="r38_expert" else Density.VERSION) and candidate.get("route")==stage_route() and candidate.get("seed")=="%016x"%_attempt.seed.enemy and candidate.get("base",{}).get("receipts")==scene.private_rc2_manifest().get("receipts")
 
 func authorizes_colony_base(candidate:Dictionary,scene:Node)->bool:
 	return _bound(scene) and _index==1 and stage_cap()==10 and candidate.get("qualification_seed")=="%016x"%_attempt.seed.enemy and stage_verify(candidate)

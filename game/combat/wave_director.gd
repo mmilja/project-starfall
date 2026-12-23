@@ -1104,9 +1104,9 @@ func field_shield_active(enemy:LiveEnemy)->bool:
 	return not enemy.rail_panel_opened and enemy.spawn.field_shield_seconds>0.0 and _time<enemy.started_at+enemy.spawn.field_shield_seconds
 
 func can_damage(enemy: LiveEnemy) -> bool:
-	# Production cargo pods cannot be destroyed from below while the
-	# low-profile physical hull is still outside its visible field.
-	if enemy.definition.model_id==&"barge" and not _field.has_point(enemy.position):return false
+	# Explicit physical source actors cannot be destroyed from below while the
+	# physical hull is still outside its visible field.
+	if enemy.definition.model_id in [&"barge",&"wellwright",&"pylon",&"grappler",&"scout",&"dreadnought",&"broadside",&"bulwark"] and not _field.has_point(enemy.position):return false
 	# Explicit variant only: completely off-field/hidden source cannot
 	# create a danger cue the player cannot see.
 	if enemy.volatile_selected and (enemy.withdrawing() or not _field.has_point(enemy.position)):return false

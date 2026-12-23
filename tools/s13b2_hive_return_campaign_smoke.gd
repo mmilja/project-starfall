@@ -66,7 +66,7 @@ func verify()->void:
 			if return_total<0:return_total=row.source_q
 			var hull_delta:=0
 			for receipt in source.normal_ramp.values():hull_delta+=int(receipt.new)-int(receipt.old)
-			check(hull_delta==2 and row.source_q==1128 and row.source_q==return_total and row.quiet<=4.05,"Paired maximum debit and no quiet padding after paid S13c demonstrations")
+			check(source.normal_ramp.size()==2 and source.normal_ramp[&"r21_2_1"].old==37 and source.normal_ramp[&"r21_2_1"].new==37 and source.normal_ramp[&"r21_4_2"].old==61 and source.normal_ramp[&"r21_4_2"].new==64 and hull_delta==3 and row.source_q==1195 and row.source_q==return_total and row.quiet<=4.05,"Paired maximum debit and no quiet padding after paid S13c demonstrations")
 			check(not scene._waves.commander_events().is_empty(),"Actual visible commander events")
 			var record:Dictionary=store.profile[Records.KEY].modes.normal["campaign" if count==3 else "standalone"][route]
 			check(record.strategy_source.source==source.source_signature and record.strategy_source.total_q==source.total_q,"Exact Hive evidence")

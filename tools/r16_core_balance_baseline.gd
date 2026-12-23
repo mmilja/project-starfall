@@ -118,6 +118,13 @@ func play_row(scene:Sortie,mouse:bool,rank:int,style:String,ceiling_ticks:=MAX_T
 				var future:Vector2=Frigate.BEACONS[boss.exit_index].lerp(Frigate.CENTER,clampf((boss.elapsed+lead)/boss.duration,0,1))
 				target=future.x+(56.0 if part==1 else -8.0)
 				fire=boss.phase==Frigate.Phase.OPEN and boss.elapsed+lead<boss.duration
+			elif boss is Regent and salvage_target==&"relay_pod" and boss.rc2_redesign:
+				# Salvage-specific real pilot: align on the stationary destination,
+				# not the currently moving core. Fire only while there is time
+				# for an actual pulse to arrive in the intact-organ opening.
+				target=Regent.CENTERS[Regent.Part.CORE].x+boss.rc2_destination
+				var lead:=maxf(0.0,ship.position.y-boss.target_center(part).y)/800.0
+				fire=boss.exposed(part) and absf(boss.rc2_offset-boss.rc2_destination)<0.1 and boss.elapsed+lead+0.07<boss._intact_organ_core_window
 			elif boss is Sentinel and boss.hp[Sentinel.Part.CONTROLLER]>0 and boss.phase in [Sentinel.Phase.WARNING,Sentinel.Phase.PULSE]:
 				if absf(target-boss.target_center(0).x)<60:target=boss.target_center(0).x+110;fire=false
 			if absf(ship.position.x-target)>20.0:fire=false
