@@ -1170,6 +1170,36 @@ jobs:
           $log | Write-Output
           if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^V08 Brood Carrier cases=4 prices=.*failures=0$')) { throw "V08 physical carrier proof failed" }
 
+      - name: Verify V09 actual Dreadnought finite fitted ports
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'v09-dreadnought'
+          $pilot = (Resolve-Path tools/v09_dreadnought_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot res://rc/private_core_entry.tscn 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^V09 Dreadnought cases=8 failures=0$')) { throw "V09 dreadnought proof failed" }
+
+      - name: Verify V09 actual Wellwright fitted lens pulses
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'v09-wellwright'
+          $pilot = (Resolve-Path tools/v09_wellwright_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot res://rc/private_core_entry.tscn 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^V09 Wellwright cases=8 prices=.*failures=0$')) { throw "V09 wellwright proof failed" }
+
+      - name: Verify V09 all 24 unique imported roster hulls
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'v09-roster-art'
+          $pilot = (Resolve-Path tools/v09_roster_art_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^V09 Roster distinct_hulls=24 unique_pixels=24 failures=0$')) { throw "V09 roster-art proof failed" }
+
       - name: Verify R11 actual six private sector backgrounds on Windows
         shell: pwsh
         run: |

@@ -1,5 +1,6 @@
 extends RefCounted
 
+const Wellwright:=preload("res://combat/strategy/wellwright_pattern.gd")
 const Price := preload("res://combat/pressure/quarter_pricing.gd")
 const Catalog := preload("res://combat/encounters/encounter_catalog.gd")
 const Enemy := preload("res://combat/encounters/enemy_definition.gd")
@@ -18,6 +19,10 @@ const QUARTERS := {
 	Enemy.Behavior.BULWARK: 4,
 	# ceil(3 * 440 / 800 * (1 + 2 / cos(12°))) = 6q.
 	Enemy.Behavior.GHOSTWING: 6,
+	# ceil(3 * 440 / 800 * (3 + 2 / cos(10°))) = 9q.
+	Enemy.Behavior.DREADNOUGHT: 9,
+	# Physical pulse rows are separately priced; no duplicated emitter weight.
+	Enemy.Behavior.WELLWRIGHT: 0,
 }
 # Label, exact authored file, X, Y, terminal. The route budget is not stored here.
 const ROUTES := {
@@ -89,6 +94,13 @@ static func wave_facts(wave: WaveDefinition, catalog: Catalog) -> Dictionary:
 		var q := actor_q(enemy.behavior, enemy.health, flight.travel_seconds, flight.exits_on_completion,
 			spawn.jammed_intent or ambushes.has(spawn.id))
 		rows.append({"id": spawn.id, "q": q, "spans": [seconds(start, end)]})
+		if enemy.behavior==Enemy.Behavior.WELLWRIGHT:
+			for i in Wellwright.COUNT:
+				var fire:=spawn.at_seconds+spawn.attack_at_seconds+i*Wellwright.INTERVAL
+				var id:=StringName("%s:well%d"%[spawn.id,i])
+				var q_pulse:=ceili(5.0+2.0*Wellwright.WIDTH/Field.CLASSIC.size.x+Wellwright.DURATION-.000001)
+				rows.append({"id":id,"q":q_pulse,"spans":[seconds(fire-Wellwright.WARNING,fire+Wellwright.DURATION)]})
+				links.append({"a":spawn.id,"b":id,"kind":&"owned_attack"})
 		if not spawn.jammer_source_id.is_empty():
 			links.append({"a": spawn.jammer_source_id, "b": spawn.id, "kind": &"jammed_intent"})
 		for ally in spawn.protected_spawn_ids:

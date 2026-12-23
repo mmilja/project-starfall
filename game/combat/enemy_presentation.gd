@@ -35,7 +35,7 @@ static func fitting(key: String) -> PackedVector2Array:
 	return PackedVector2Array(points)
 
 static func tint(key: String) -> Color:
-	if key in ["rook","broadside","bastion","rail","guard","picket","bulwark"]:return Color("ffac77")
+	if key in ["rook","broadside","bastion","rail","guard","picket","bulwark","dreadnought"]:return Color("ffac77")
 	if key in ["needle","wraith","grappler","ghostwing"]:return Color("f6a0d8")
 	if key in ["relay","mender","coordinator","pylon","lens"]:return Color("a6d9fc")
 	if key in ["barge","courier","mine","brood_carrier"]:return Color("e6c46c")
@@ -62,7 +62,7 @@ const FITTING_FALLBACKS := {
 	"lens": preload("res://art/event_horizon/emitter.svg"),
 }
 
-const NEW_MODEL_KEYS := ["picket","bulwark","ghostwing","brood_carrier"]
+const NEW_MODEL_KEYS := ["picket","bulwark","ghostwing","brood_carrier","dreadnought","wellwright"]
 const PRIMARY_ROLE_KEYS := ["scout","needle","rook","wraith","bastion","relay","broadside","guard"]
 const SUPPORT_ROLE_KEYS := ["mender","mine","rail","pylon","courier","grappler","barge","coordinator","escort","lens"]
 static var _role_texture_cache: Dictionary = {}
