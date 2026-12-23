@@ -102,7 +102,7 @@ func _current_lab_compact_hud(scene: Node) -> bool:
 func _verify_rc5_art(title: Node) -> bool:
 	const Fittings := preload("res://combat/enemy_presentation.gd")
 	var role_paths := {}
-	for role in Fittings.PRIMARY_ROLE_KEYS+Fittings.SUPPORT_ROLE_KEYS:
+	for role in Fittings.PRIMARY_ROLE_KEYS+Fittings.SUPPORT_ROLE_KEYS+Fittings.NEW_MODEL_KEYS:
 		var texture := Fittings.role_hull_by_key(role)
 		if texture==null or role_paths.has(texture.resource_path): return false
 		role_paths[texture.resource_path]=true

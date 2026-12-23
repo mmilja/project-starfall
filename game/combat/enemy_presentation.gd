@@ -35,7 +35,7 @@ static func fitting(key: String) -> PackedVector2Array:
 	return PackedVector2Array(points)
 
 static func tint(key: String) -> Color:
-	if key in ["rook","broadside","bastion","rail","guard"]:return Color("ffac77")
+	if key in ["rook","broadside","bastion","rail","guard","picket"]:return Color("ffac77")
 	if key in ["needle","wraith","grappler"]:return Color("f6a0d8")
 	if key in ["relay","mender","coordinator","pylon","lens"]:return Color("a6d9fc")
 	if key in ["barge","courier","mine"]:return Color("e6c46c")
@@ -62,12 +62,13 @@ const FITTING_FALLBACKS := {
 	"lens": preload("res://art/event_horizon/emitter.svg"),
 }
 
+const NEW_MODEL_KEYS := ["picket"]
 const PRIMARY_ROLE_KEYS := ["scout","needle","rook","wraith","bastion","relay","broadside","guard"]
 const SUPPORT_ROLE_KEYS := ["mender","mine","rail","pylon","courier","grappler","barge","coordinator","escort","lens"]
 static var _role_texture_cache: Dictionary = {}
 
 static func role_hull_by_key(key: String) -> Texture2D:
-	if key not in PRIMARY_ROLE_KEYS and key not in SUPPORT_ROLE_KEYS: return null
+	if key not in PRIMARY_ROLE_KEYS and key not in SUPPORT_ROLE_KEYS and key not in NEW_MODEL_KEYS: return null
 	if not _role_texture_cache.has(key):
 		# Lazy-load imported art once per role. The draw rectangle and actor
 		# state remain owned by the existing renderer and encounter.
@@ -80,7 +81,7 @@ static func role_hull(definition: Enemy) -> Texture2D:
 static func draw_fitting(canvas: Node2D, enemy: Wave.LiveEnemy, size: float, visual: Dictionary, use_fallback := true) -> void:
 	var key := role_key(enemy.definition)
 	if enemy.definition.sprite==null and use_fallback:
-		var texture:Texture2D = FITTING_FALLBACKS[key]
+		var texture:Texture2D = role_hull_by_key(key) if key in NEW_MODEL_KEYS else FITTING_FALLBACKS[key]
 		canvas.draw_texture_rect(texture,Rect2(-Vector2.ONE*size*.5,Vector2.ONE*size),false)
 	var ink := Color.WHITE if visual.get("High contrast", false) else tint(key)
 	# Install the role tell as a compact light/muzzle, not a second hull.
