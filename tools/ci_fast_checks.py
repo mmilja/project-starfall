@@ -88,6 +88,15 @@ NATIVE_CHECKPOINT_ONLY = frozenset((
     "s14b_horizon_return_campaign_smoke.gd", "s15b_armada_return_campaign_smoke.gd",
     "v12_crimson_ghostwing_live_smoke.gd", "v13_hive_brood_live_smoke.gd",
     "v14_horizon_sources_live_smoke.gd", "v15_armada_sources_live_smoke.gd",
+    # These are complete multi-mode production flights with physical
+    # source witnesses; run the unchanged tests in the mandatory native
+    # checkpoint, not a second time in the short focused gate.
+    "v10_orbital_picket_live_smoke.gd", "v11_colony_industrial_live_smoke.gd",
+    "v12_crimson_ghostwing_live_smoke.gd", "v13_hive_brood_live_smoke.gd",
+    "v14_horizon_sources_live_smoke.gd", "v15_armada_sources_live_smoke.gd",
+    "v20_expert_tactics_smoke.gd", "v21_bullet_cadence_smoke.gd",
+    "v22_hybrid_tactics_smoke.gd", "v22_hybrid_cadence_smoke.gd",
+    "v23_production_roster_smoke.gd",
     "r34_bullet_campaign_smoke.gd", "r35_expert_bullet_campaign_smoke.gd", "r38_expert_pacing_smoke.gd",
     "r37_full_mode_ui_smoke.gd", "s18_expert_bullet_strategy_campaign_smoke.gd",
     "s19_strategy_rank_matrix_smoke.gd", "s19_strategy_four_modes_smoke.gd",
@@ -382,7 +391,6 @@ def self_test(steps):
     assert engine and full and any("s09_rc7_density_pool_smoke.gd" in cmd for _,cmd in four_sector)
     assert not any("s13b2_hive_return_campaign_smoke.gd" in cmd or
                    "v14_horizon_sources_live_smoke.gd" in cmd for _,cmd in four_sector)
-
     result, _, full = plan([".github/workflows/windows-playtest.yml"], steps)
     assert full and len(result) >= len(BASE)
     result, _, _ = plan(["tools/s07_commander_order_smoke.gd"], steps, lambda _: True)

@@ -201,13 +201,13 @@ static func _horizon(enc:CombatEncounter,wave:WaveDefinition,id:String,template:
 		wave.curves=[event]
 		_rook(enc,wave,id+"_relief","base",2.0,right,true)
 	else:
-		var at:=Vector2(180,230);var target:=Vector2(280,360)
+		var at:=Vector2(180,230);var target:=Vector2(400,360)
 		var primary:=PackedVector2Array([Vector2(at.x,-55),at,at,at,Vector2(at.x,-55)])
 		var secondary:=PackedVector2Array([Vector2(target.x,-55),target,target,target,Vector2(target.x,-55)])
 		var grappler:=_industrial(enc,wave,id+"_grappler",&"grappler",Enemy.Behavior.GRAPPLER,6,21.0*float(spec.shape),primary,8.0,0.0,0.0,right)
 		var scout:=_industrial(enc,wave,id+"_scout",&"scout",Enemy.Behavior.TARGET,3,16.0,secondary,8.0,0.0,0.0,right)
 		var event:=WaveDefinition.Tether.new();event.id=StringName(id+"_tether");event.owner_id=grappler.id;event.anchor_id=scout.id;event.warning_at=2.5;event.warning_seconds=1.2;event.active_seconds=.8
-		event.from_x=720-at.x if right else at.x;event.to_x=720-target.x if right else target.x;event.top=740;event.bottom=916;event.width=18;event.escape_x=360
+		event.from_x=720-at.x if right else at.x;event.to_x=720-target.x if right else target.x;event.top=740;event.bottom=916;event.width=18;event.escape_x=140 if right else 580
 		wave.tethers=[event]
 		_rook(enc,wave,id+"_relief","base",2.0,right,true)
 

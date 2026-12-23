@@ -432,6 +432,7 @@ var _extended_rank_cap:=0
 var _rc2_boss_practice:=false
 var _private_lab_mode_label:=""
 var _full_bullet_lab:=false
+var _historical_normal_lab:=false
 var _full_bullet_manifest:Dictionary={}
 var _private_rc2_manifest: Dictionary = {}
 var _strategy_lab_rules:Dictionary={}
@@ -1244,7 +1245,8 @@ func _restart_attempt(reproduced: Dictionary) -> void:
 			_wave_label.text="Dynamic candidate requires private source authority"
 			set_physics_process(false);_ship.set_physics_process(false);return
 		var authority:RefCounted=_normal_campaign if _normal_campaign!=null else _expert_foundation
-		var historical_normal:bool=authority!=null and authority.has_method("historical_normal_bullet") and authority.historical_normal_bullet()
+		var historic_lab:bool=_historical_normal_lab and is_private_lab() and _private_lab_mode_label.is_empty() and _extended_lab_cap==0 and not _strategy_lab_current and _private_rc2_recipe==RC2Dynamic.NormalRecipes.get(sector_id)
+		var historical_normal:bool=historic_lab or (authority!=null and authority.has_method("historical_normal_bullet") and authority.historical_normal_bullet())
 		# Legacy unstrategic R38 receipts are a distinct source authority.
 		# Current Lab and live strategic campaigns keep the RC7 authored prefix.
 		var historical_paced:bool=_private_rc2_recipe=="r38_expert" and ((_private_lab_mode_label.is_empty() and is_private_lab()) or (not is_private_lab() and authority!=null and authority.has_method("historical_paced_expert") and authority.historical_paced_expert()))

@@ -446,7 +446,7 @@ func _draw_enemy(canvas: Node2D, enemy: WaveDirector.LiveEnemy, visual: Dictiona
 	var role_texture := Presentation.role_hull(enemy.definition) if core_art else null
 	var texture: Texture2D = role_texture if role_texture!=null else enemy.definition.sprite
 	if texture != null:
-		var size := Vector2.ONE * (enemy.definition.sprite_size if enemy.definition.sprite!=null else enemy.radius*2.0)
+		var size := Vector2.ONE * Presentation.hull_draw_size(enemy.definition,role_texture)
 		var heading := enemy.position - enemy.previous_position
 		var angle := 0.0
 		if enemy.definition.behavior in [Enemy.Behavior.NEEDLE, Enemy.Behavior.WRAITH] and not heading.is_zero_approx():
