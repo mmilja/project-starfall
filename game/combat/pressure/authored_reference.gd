@@ -16,6 +16,8 @@ const QUARTERS := {
 	Enemy.Behavior.PICKET: 2,
 	# Same physical plate base weight as Screen Guard, ally link priced separately.
 	Enemy.Behavior.BULWARK: 4,
+	# ceil(3 * 440 / 800 * (1 + 2 / cos(12°))) = 6q.
+	Enemy.Behavior.GHOSTWING: 6,
 }
 # Label, exact authored file, X, Y, terminal. The route budget is not stored here.
 const ROUTES := {
