@@ -1005,7 +1005,12 @@ func resolve_specials() -> void:
 				if not enemy.position.is_equal_approx(bay):
 					validation_errors.append("Convoy release origin changed")
 					pending_pairs.erase(enemy.spawn.id);continue
-				for child in children:_committed_convoy_bays[child.id]={"serial":enemy.serial,"origin":bay}
+				for child in children:
+					var origin:=bay
+					if enemy.definition.model_id==&"brood_carrier":
+						var pattern:=preload("res://combat/strategy/brood_carrier_pattern.gd")
+						origin=pattern.bay(bay,enemy.radius,enemy.spawn.reinforcement_ids.find(child.id))
+					_committed_convoy_bays[child.id]={"serial":enemy.serial,"origin":origin}
 				convoy_deployed.emit(enemy.spawn.id,enemy.serial,bay,admitted)
 			var upcoming := _spawns.slice(_next_spawn)
 			upcoming.append_array(children)

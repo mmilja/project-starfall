@@ -29,6 +29,7 @@ func historical_model() -> StringName:
 func model_compatible() -> bool:
 	if model_id.is_empty():return not historical_model().is_empty()
 	if behavior == Behavior.TARGET:return model_id in TARGET_MODELS
+	if behavior == Behavior.REINFORCEMENT_COURIER and model_id==&"brood_carrier":return true
 	return model_id == historical_model() and not model_id.is_empty()
 
 func model_key() -> StringName:
