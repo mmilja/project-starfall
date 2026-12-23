@@ -35,7 +35,7 @@ const Ghostwing:=preload("res://combat/strategy/ghostwing_pattern.gd")
 const Picket:=preload("res://combat/strategy/picket_pattern.gd")
 const Threat:=preload("res://combat/enemy_threats.gd")
 const VARIANTS:=["base","light_shape","light_health","fast_path","light","heavy_shape","heavy_health","slow_path","heavy"]
-const TEMPLATES:=["patrol_pair","pincer_dive","relay_choice","relay_tight","side_pressure","gantry_rail","nebula_reentry","nebula_cross","hive_assembly","hive_cross","lens_escort","lens_cross","fleet_orders","fleet_screen","bullet_wings","bullet_curve"]
+const TEMPLATES:=["picket_patrol","picket_sweep","patrol_pair","pincer_dive","relay_choice","relay_tight","side_pressure","gantry_rail","nebula_reentry","nebula_cross","hive_assembly","hive_cross","lens_escort","lens_cross","fleet_orders","fleet_screen","bullet_wings","bullet_curve"]
 const ROLES:=[&"rook",&"needle",&"relay",&"wraith",&"signal",&"escort",&"lens",&"guard",&"courier"]
 const MOTION_SPEED:=400.0
 
@@ -105,6 +105,27 @@ static func _rook(enc:CombatEncounter,wave:WaveDefinition,prefix:String,variant:
 	if opposite:
 		for i in points.size():points[i]=Vector2(720.0-points[i].x,points[i].y)
 	return _actor(enc,wave,prefix,&"rook",variant,points,6.0,at,2.65,right)
+
+# RC7 Orbital source-defined ordinary slot. The extra HP pays for the
+# one-ray rather than two-ray role component; footprint and duration are
+# taken from the same existing source variant, never from player rank.
+static func _picket(enc:CombatEncounter,wave:WaveDefinition,prefix:String,variant:String,at:float,right:bool,opposite:=false)->SpawnEvent:
+	var spec:=variant_spec(variant)
+	if spec.is_empty():return null
+	var definition:=EnemyDefinition.new()
+	definition.id=StringName(prefix+"_picket_"+variant);definition.model_id=&"picket";definition.behavior=Enemy.Behavior.PICKET
+	definition.health=7;definition.radius=18.0*float(spec.shape);definition.sprite_size=72.0*float(spec.shape)
+	enc.enemies.append(definition)
+	var x:=536.0 if opposite else 184.0
+	var departure:=x-100.0 if opposite else x+100.0
+	var points:=PackedVector2Array([Vector2(x,-50),Vector2(x,250),Vector2(x,250),Vector2(x,250),Vector2(departure,-50)])
+	var route:=FlightRoute.new();route.id=StringName(prefix+"_path");route.travel_seconds=6.0*float(spec.travel);route.exits_on_completion=true
+	for point in points:route.points.append(Vector2(720-point.x,point.y) if right else point)
+	enc.routes.append(route)
+	var actor:=SpawnEvent.new();actor.id=StringName(prefix);actor.enemy_id=definition.id;actor.route_id=route.id
+	actor.at_seconds=at;actor.attack_at_seconds=float(roundi(2.65*float(spec.travel)*60))/60.0
+	wave.spawns.append(actor)
+	return actor
 
 static func _needle(enc:CombatEncounter,wave:WaveDefinition,prefix:String,variant:String,at:float,right:bool)->SpawnEvent:
 	return _actor(enc,wave,prefix,&"needle",variant,PackedVector2Array([Vector2(540,-45),Vector2(540,230),Vector2(550,250),Vector2(620,880),Vector2(760,1010)]),5.6,at,2.8,right,2.8)
@@ -193,15 +214,20 @@ static func add_packet(enc:CombatEncounter,id:String,template:String,variant:Str
 	if template in ["hive_assembly","hive_cross"]:
 		_hive_group(enc,wave,id,variant,right,template=="hive_cross")
 		return wave
-	if _rook(enc,wave,id+"_lead",variant,0.0,right)==null:return null
+	if template=="picket_sweep":
+		if _picket(enc,wave,id+"_lead",variant,0.0,right)==null:return null
+	elif _rook(enc,wave,id+"_lead",variant,0.0,right)==null:return null
 	match template:
+		"picket_patrol":
+			_picket(enc,wave,id+"_flank","base",1.3,right,true)
+			_rook(enc,wave,id+"_relief","base",4.1,right)
 		"patrol_pair":
 			_rook(enc,wave,id+"_flank","base",1.3,right,true)
 			_rook(enc,wave,id+"_relief","base",4.1,right)
 		"pincer_dive":
 			_needle(enc,wave,id+"_needle","light",1.15,right)
 			_rook(enc,wave,id+"_relief","base",4.2,right,true)
-		"side_pressure","gantry_rail":
+		"picket_sweep","side_pressure","gantry_rail":
 			_wraith_cross(enc,wave,id+"_sweep",1.3,right)
 			_rook(enc,wave,id+"_relief","base",4.1,right,true)
 			if template=="gantry_rail":
@@ -705,8 +731,8 @@ static func recipe_for(route:String,recipe:String)->Array[Dictionary]:
 		var standard:=["base","light_shape","light_health","heavy_shape"]
 		var quick:=["fast_path","light"]
 		return [
-			{"before":1,"id":"r18_entry_patrol","template":"patrol_pair","variants":standard},
-			{"before":1,"id":"r18_entry_sweep","template":"side_pressure","variants":quick},
+			{"before":1,"id":"r18_entry_patrol","template":"picket_patrol","variants":standard},
+			{"before":1,"id":"r18_entry_sweep","template":"picket_sweep","variants":quick},
 			{"before":3,"id":"r18_dive_screen","template":"pincer_dive","variants":standard},
 			{"before":4,"id":"r18_relay_patrol","template":"relay_tight","variants":standard},
 			{"before":5,"id":"r18_crossfire","template":"pincer_dive","variants":quick},

@@ -72,7 +72,7 @@ func verify()->void:
 				var verified:=Density.verify_profile(spec.template,variants,table.wings)
 				check(verified.ok and verified.total==table.q and verified.overlap_delta==table.delta,"All actual variant pressure profiles "+key)
 				groups[key]=true
-	check(groups.size()==35,"All exact Expert pressure pools")
+	check(groups.size()==37 and groups.has("picket_patrol:base,heavy_shape,light_health,light_shape") and groups.has("picket_sweep:fast_path,light"),"All exact Expert pressure pools")
 	var pairs:=0;var min_dense:=INF;var max_duration_delta:=0.0;var entry_count:=0
 	for route in Session.CHAIN:
 		for mouse in [false,true]:
