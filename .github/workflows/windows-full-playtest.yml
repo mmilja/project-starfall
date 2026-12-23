@@ -1110,6 +1110,16 @@ jobs:
           $log | Write-Output
           if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^R10 actual Core role art, arrivals and ambush rows=13 cues=[0-9]+ arrivals=[0-9]+ hidden=[0-9]+ roles=[0-9]+ failures=0$')) { throw "R10 role art / arrivals failed" }
 
+      - name: Verify V03 stable materialized enemy model provenance
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'v03-model-identity'
+          $pilot = (Resolve-Path tools/v03_model_identity_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --script $pilot res://rc/private_core_entry.tscn 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^V03 model identity historical=6 witnesses=.*rail_panels=1 failures=0$')) { throw "V03 model provenance failed" }
+
       - name: Verify R11 actual six private sector backgrounds on Windows
         shell: pwsh
         run: |
