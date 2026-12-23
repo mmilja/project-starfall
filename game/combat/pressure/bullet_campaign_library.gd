@@ -114,6 +114,54 @@ const EXPERT_PROFILES:={
 	"side_pressure:fast_path,light":{"delta":176,"q":65,"wings":[[140.0,0.6,2.1,4.3],[220.0,2.4,2.1,4.0]]},
 	"side_pressure:heavy":{"delta":176,"q":72,"wings":[[140.0,1.2,2.1,4.3],[220.0,3.6,2.1,4.0]]}
 }
+const NORMAL_CADENCE_PROFILES:={
+	"armada_broadside:base,heavy_shape,light_shape":{"delta":239,"q":67,"wings":[[140.0,1.2,1.15,4.3,2]]},
+	"armada_bulwark:base":{"delta":276,"q":65,"wings":[[140.0,3.6,1.5,4.3,2]]},
+	"colony_mender:heavy":{"delta":257,"q":56,"wings":[[140.0,4.2,1.5,4.3,3]]},
+	"colony_mine:base,heavy_shape,light_health,light_shape":{"delta":257,"q":52,"wings":[[140.0,4.2,1.5,4.3,3]]},
+	"colony_tender:base,heavy_shape,light_health,light_shape":{"delta":190,"q":75,"wings":[[140.0,1.2,1.5,4.3,2]]},
+	"fleet_screen:base,heavy_shape,light_shape":{"delta":267,"q":95,"wings":[[580.0,1.2,0.9,4.3,3]]},
+	"ghost_reentry:base,heavy_shape,light_health,light_shape":{"delta":322,"q":60,"wings":[[140.0,1.2,1.5,4.3,3]]},
+	"hive_assembly:base,heavy_shape,light_shape":{"delta":195,"q":62,"wings":[[140.0,0.6,1.3,4.3,2]]},
+	"hive_assembly:heavy":{"delta":195,"q":62,"wings":[[140.0,0.6,1.3,4.3,2]]},
+	"hive_cross:base,heavy_shape,light_shape":{"delta":194,"q":59,"wings":[[140.0,0.6,1.3,4.3,2]]},
+	"hive_cross:heavy":{"delta":194,"q":59,"wings":[[140.0,0.6,1.3,4.3,2]]},
+	"horizon_grappler:base,heavy_shape,light_shape":{"delta":293,"q":85,"wings":[[140.0,1.8,1.5,4.3,3]]},
+	"horizon_pylon:base,heavy_shape,light_shape":{"delta":232,"q":89,"wings":[[140.0,2.4,1.0,4.3,3]]},
+	"horizon_wellwright:base,heavy_shape,light_shape":{"delta":186,"q":94,"wings":[[140.0,1.8,1.15,4.3,2]]},
+	"lens_cross:base,heavy_shape,light_shape":{"delta":181,"q":76,"wings":[[140.0,3.6,0.8,4.0,2]]},
+	"lens_escort:base,heavy_shape,light_shape":{"delta":148,"q":81,"wings":[[140.0,3.6,1.3,4.0,2]]},
+	"lens_escort:heavy":{"delta":128,"q":84,"wings":[[140.0,3.6,0.8,4.0,2]]},
+	"nebula_cross:fast_path,light":{"delta":150,"q":54,"wings":[[140.0,0.0,0.8,4.3,2]]},
+	"nebula_reentry:base,heavy_shape,light_health,light_shape":{"delta":204,"q":53,"wings":[[140.0,0.6,1.5,4.3,2]]},
+	"nebula_reentry:fast_path,light":{"delta":201,"q":51,"wings":[[140.0,0.0,1.5,4.3,2]]},
+	"relay_choice:base,heavy_shape,light_shape":{"delta":204,"q":56,"wings":[[140.0,0.6,1.5,4.3,2]]},
+	"relay_tight:base,heavy_shape,light_health,light_shape":{"delta":204,"q":57,"wings":[[140.0,0.6,1.5,4.3,2]]}
+}
+
+const CADENCE_WAVES:=[&"r18_relay_patrol",&"r19_gantry_dive",&"r19_gantry_rail",&"r19_salvage_dive",&"r20_1_1",&"r20_2_2",&"r20_3_1",&"r20_4_3",&"r20_5_1",&"r20_5_2",&"r21_2_1",&"r21_2_3",&"r21_2_4",&"r21_3_2",&"r21_4_1",&"r21_4_4",&"r21_4_5",&"r21_5_2",&"r21_5_5",&"r22_1_2",&"r22_1_4",&"r22_2_1",&"r22_2_4",&"r22_3_2",&"r22_3_5",&"r22_4_1",&"r22_4_2",&"r22_4_4",&"r22_4_5",&"r22_5_1",&"r22_5_2",&"r23_1_2",&"r23_1_3",&"r23_1_7",&"r23_2_4",&"r23_2_7",&"r23_3_2",&"r23_3_5",&"r23_3_6"]
+
+const EXPERT_CADENCE_PROFILES:={
+	"hive_assembly:base,heavy_shape,light_shape":{"delta":283,"q":86,"wings":[[140.0,0.6,1.3,4.3,2],[220.0,3.6,2.1,4.0]]},
+	"hive_assembly:heavy":{"delta":283,"q":86,"wings":[[140.0,0.6,1.3,4.3,2],[220.0,3.6,2.1,4.0]]},
+	"hive_cross:base,heavy_shape,light_shape":{"delta":370,"q":86,"wings":[[140.0,0.6,2.1,4.3],[220.0,3.6,0.9,4.0,3]]},
+	"hive_cross:heavy":{"delta":370,"q":86,"wings":[[140.0,0.6,2.1,4.3],[220.0,3.6,0.9,4.0,3]]},
+	"horizon_wellwright:base,heavy_shape,light_shape":{"delta":256,"q":120,"wings":[[140.0,1.8,0.9,4.3,2],[220.0,4.2,2.1,4.0]]},
+	"lens_escort:base,heavy_shape,light_shape":{"delta":236,"q":108,"wings":[[140.0,3.6,1.3,4.0,2],[220.0,3.6,2.1,4.0]]},
+	"lens_escort:heavy":{"delta":208,"q":113,"wings":[[140.0,3.6,1.3,4.0,2],[220.0,3.6,2.1,4.0]]},
+	"relay_choice:base,heavy_shape,light_shape":{"delta":380,"q":76,"wings":[[140.0,0.6,1.5,4.3,3],[220.0,3.6,2.1,4.0]]},
+	"relay_tight:base,heavy_shape,light_health,light_shape":{"delta":359,"q":77,"wings":[[140.0,0.6,1.3,4.3,3],[220.0,3.6,2.1,4.0]]},
+	"side_pressure:heavy":{"delta":314,"q":76,"wings":[[140.0,1.2,2.1,4.3],[220.0,3.6,1.3,4.0,2]]}
+}
+const EXPERT_CADENCE_WAVES:=[&"r18_relay_patrol",&"r19_salvage_link",&"r20_4_4",&"r21_2_4",&"r21_2_3",&"r21_2_1",&"r21_3_2",&"r21_4_1",&"r21_4_5",&"r21_4_4",&"r21_5_2",&"r21_5_5",&"r22_4_2",&"r22_4_5",&"r22_5_1",&"r23_1_2",&"r23_2_7",&"r23_3_5"]
+
+static func profile_for(key:String,expert:bool,wave_id:StringName,paced_expert:=false,historical_normal:=false)->Dictionary:
+	if expert:
+		if paced_expert and wave_id in EXPERT_CADENCE_WAVES and EXPERT_CADENCE_PROFILES.has(key):return EXPERT_CADENCE_PROFILES[key]
+		return EXPERT_PROFILES.get(key,{})
+	if not historical_normal and wave_id in CADENCE_WAVES and NORMAL_CADENCE_PROFILES.has(key):return NORMAL_CADENCE_PROFILES[key]
+	return NORMAL_PROFILES.get(key,{})
+
 const EXPERT_ID:=&"rc2_full_expert_bullet_campaign_v1"
 
 static func _bad(reason:String)->Dictionary:return {"ok":false,"reason":reason}
@@ -123,7 +171,8 @@ static func _bad(reason:String)->Dictionary:return {"ok":false,"reason":reason}
 static func add_wing(enc:CombatEncounter,wave:WaveDefinition,prefix:String,right:bool,layout:Array)->void:
 	var x:float=layout[0]
 	var points:=PackedVector2Array([Vector2(x,-45),Vector2(x,300),Vector2(x,300),Vector2(x,300),Vector2(x,-45)])
-	Dynamic._actor(enc,wave,prefix,&"rook","base",points,float(layout[3]),float(layout[1]),float(layout[2]),right)
+	var actor:=Dynamic._actor(enc,wave,prefix,&"rook","base",points,float(layout[3]),float(layout[1]),float(layout[2]),right)
+	if layout.size()==5 and actor!=null:actor.rook_cadence_multiplier=int(layout[4])
 
 static func overlap_ticks(proof:Dictionary)->int:
 	var count:={}
@@ -159,6 +208,17 @@ static func group_key(template:String,variants:Array)->String:
 
 static func verify_profile(template:String,variants:Array,wings:Array)->Dictionary:
 	if wings.is_empty():return _bad("No density wings")
+	# Runtime Rooks only emit while their actual hull center is on-screen.
+	# A muzzle on-screen during withdrawal is insufficient for a real volley.
+	for wing in wings:
+		if wing.size()!=5:continue
+		var cadence:=preload("res://combat/strategy/rook_cadence.gd")
+		var route:=FlightRoute.new()
+		route.points=PackedVector2Array([Vector2(wing[0],-45),Vector2(wing[0],300),Vector2(wing[0],300),Vector2(wing[0],300),Vector2(wing[0],-45)])
+		route.travel_seconds=wing[3]
+		var clocks:=cadence.clocks(wing[2],wing[3],wing[4])
+		for fire in clocks:
+			if route.position_at(fire+1.0/60.0).y<0.0:return _bad("Finite wing hull exits before physical volley")
 	var total:=-1;var delta:=999999
 	for variant in variants:
 		for right in [false,true]:
@@ -194,9 +254,8 @@ static func compile(route:String,seed:String,expert:=false,paced_expert:=false,h
 		if route=="final_armada" and metadata.template=="fleet_orders" and String(original.id).get_slice("_",2).to_int()%2==1:continue
 		var variants:Array=base.pools[original.id].prices.keys() if base.pools.has(original.id) else [metadata.variant]
 		var key:=group_key(metadata.template,variants)
-		var source_profiles:Dictionary=EXPERT_PROFILES if expert else NORMAL_PROFILES
-		if not source_profiles.has(key):return _bad("Uncalibrated actual packet pool "+key)
-		var density:Dictionary=source_profiles[key]
+		var density:=profile_for(key,expert,original.id,paced_expert and not historical_paced,historical_normal)
+		if density.is_empty():return _bad("Uncalibrated actual packet pool "+key)
 		var wave:=original.duplicate(false) as WaveDefinition
 		wave.spawns=original.spawns.duplicate()
 		encounter.waves[index]=wave

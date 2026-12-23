@@ -1,4 +1,5 @@
 extends "s19_strategy_rank_matrix_smoke.gd"
+const Evidence:=preload("res://profile/strategy_source_evidence.gd")
 const Present:=preload("res://combat/enemy_presentation.gd")
 const Catalog:=preload("res://combat/encounters/encounter_catalog.gd")
 const Director:=preload("res://combat/wave_director.gd")
@@ -62,7 +63,8 @@ func verify()->void:
 	var live:=root.get_node("LocalProfile");var untouched:Dictionary=live.profile.duplicate(true)
 	var store:=CurrentLab.fresh();store.set_meta("starfall_rc3_lab_strategy",true);var before:Dictionary=store.profile.duplicate(true)
 	var models:=0;var clears:=0;var cases:=0
-	var budgets:=[1394,1466,1951,2636]
+	var budgets:Array=[]
+	for mode_name in Evidence.MODES:budgets.append(Evidence.expected(mode_name,4,Evidence.current_version(mode_name,4)))
 	for mode in 4:
 		var rank:int=(Carry.EXPERT_BASE if mode in [1,3] else Carry.NORMAL_BASE)[4]
 		var seed:=Seed.derive("%032x"%(19005+mode*100),Domains[mode])

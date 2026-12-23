@@ -20,11 +20,24 @@ const V2:=[
 	[0,1379,1663,2187,2636,2237],
 ]
 const CURRENT:=[1,2,2,2,2,2]
+# Mode-specific version 3: Expert tactical prices. Other modes keep
+# their prior receipts until their independent calibration passes.
+const V3:=[
+	[0,0,0,0,0,0],
+	[769,884,882,1269,1472,1396],
+	[879,1078,1221,1635,2008,1734],
+	[1098,1389,1668,2242,2658,2255],
+]
+static func current_version(mode:String,index:int)->int:
+	var m:=MODES.find(mode)
+	if m<0 or index<0 or index>=ROUTES.size():return 0
+	return 3 if V3[m][index]>0 else CURRENT[index]
+
 
 static func expected(mode:String,index:int,version:int)->int:
 	var m:=MODES.find(mode)
 	if m<0 or index<0 or index>=ROUTES.size():return 0
-	return V1[m][index] if version==1 else (V2[m][index] if version==2 else 0)
+	return V1[m][index] if version==1 else (V2[m][index] if version==2 else (V3[m][index] if version==3 else 0))
 
 static func valid(evidence:Variant,mode:String,index:int)->bool:
 	if evidence is not Dictionary or evidence.size()!=3 or evidence.get("version") is not int or evidence.get("total_q") is not int or evidence.get("source") is not String or evidence.source.length()!=64:return false
@@ -40,7 +53,7 @@ static func capture(manifest:Dictionary)->Dictionary:
 	var route:=ROUTES.find(String(manifest.get("route","")))
 	var mode:=String(manifest.get("mode",""))
 	if not manifest.get("ok",false) or route<0:return {}
-	var version:int=CURRENT[route]
+	var version:=current_version(mode,route)
 	var q:=expected(mode,route,version)
 	if q<=0 or manifest.get("total_q")!=q:return {}
 	var evidence:={"version":version,"source":manifest.get("source_signature",""),"total_q":q}

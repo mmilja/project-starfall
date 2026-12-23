@@ -78,6 +78,28 @@ static func role_hull_by_key(key: String) -> Texture2D:
 static func role_hull(definition: Enemy) -> Texture2D:
 	return role_hull_by_key(role_key(definition))
 
+# Source-only role definitions have transparent standalone artwork and an
+# explicit sprite_size, but no legacy sprite object. Fit that art to the
+# unchanged collision radius, not to the transparent canvas itself.
+static var _hull_half_extent_cache:Dictionary={}
+static func hull_draw_size(definition:Enemy,texture:Texture2D=null)->float:
+	if definition.sprite!=null:return definition.sprite_size
+	var diameter:=definition.radius*2.0
+	if texture==null or definition.model_id.is_empty() or definition.sprite_size<=diameter:return diameter
+	var path:=texture.resource_path
+	if not _hull_half_extent_cache.has(path):
+		var image:=texture.get_image()
+		if image==null or image.get_width()!=image.get_height():return diameter
+		var used:=image.get_used_rect()
+		if not used.has_area():return diameter
+		var center:=Vector2(image.get_size())*.5
+		var extent:=maxf(maxf(absf(used.position.x-center.x),absf(used.end.x-center.x)),maxf(absf(used.position.y-center.y),absf(used.end.y-center.y)))
+		_hull_half_extent_cache[path]=extent/float(image.get_width())
+	var fraction:float=_hull_half_extent_cache[path]
+	if fraction<=0.0:return diameter
+	return maxf(diameter,minf(definition.sprite_size,definition.radius/fraction))
+
+
 static func draw_fitting(canvas: Node2D, enemy: Wave.LiveEnemy, size: float, visual: Dictionary, use_fallback := true) -> void:
 	var key := role_key(enemy.definition)
 	if enemy.definition.sprite==null and use_fallback:
@@ -146,6 +168,7 @@ static func draw_arrivals(canvas: Node2D, director: Wave, visual: Dictionary) ->
 		var motion := enemy.position-enemy.previous_position
 		if motion.is_zero_approx():continue
 		var backward := -motion.normalized()
-		var start := enemy.position+backward*(maxf(enemy.definition.sprite_size*.5,enemy.radius)-2.0)
+		var size:=hull_draw_size(enemy.definition,role_hull(enemy.definition))
+		var start := enemy.position+backward*(maxf(size*.5,enemy.radius)-2.0)
 		var strength := (.55 if high else .34)*(1.0-age/ARRIVAL_RING)
 		canvas.draw_line(start,start+backward*15.0,Color(ink,strength),2.0,true)

@@ -1197,6 +1197,36 @@ jobs:
           $log | Write-Output
           if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^V09 Wellwright cases=8 prices=.*failures=0$')) { throw "V09 wellwright proof failed" }
 
+      - name: Verify V25 exact physical Horizon tether coverage and unchanged prices
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'v25-horizon-tether'
+          $pilot = (Resolve-Path tools/v25_horizon_tether_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --script $pilot 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^V25 horizon tether variants=6 actual=8 failures=0$')) { throw "V25 exact physical tether proof failed" }
+
+      - name: Verify V26 actual source-only artwork fitted to unchanged collision footprint
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'v26-fitted-hull'
+          $pilot = (Resolve-Path tools/v26_source_hull_fit_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --script $pilot 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^V26 role hull sizes cases=397 adjusted=31 models=16 failures=0$')) { throw "V26 source-only transparent hull fitting failed" }
+
+      - name: Verify V23 pairwise color-independent actual-size hull recognition
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'v23-pairwise'
+          $pilot = (Resolve-Path tools/v23_hull_pairwise_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --script $pilot 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^V23 hull pairs=276 max_normalized=[0-9.]+ max_source=[0-9.]+ failures=0$')) { throw "V23 duplicate outline guard failed" }
+
       - name: Verify V09 all 24 unique imported roster hulls
         shell: pwsh
         run: |
@@ -1336,6 +1366,76 @@ jobs:
           $code = $LASTEXITCODE
           $log | Write-Output
           if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^V19 physical flagship phases regent=1 horizon=2 failures=0$')) { throw "V19 physical flagship phase proof failed" }
+
+      - name: Verify V20 actual revised Expert source and receipt contract
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'v20-expert-source'
+          $pilot = (Resolve-Path tools/v20_expert_tactics_source_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --script $pilot 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^V20 Expert source cases=6 failures=0$')) { throw "V20 Expert source receipt proof failed" }
+
+      - name: Verify V20 actual Expert tactical packets throughout six sectors
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'v20-expert-tactics'
+          $pilot = (Resolve-Path tools/v20_expert_tactics_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot res://rc/private_core_entry.tscn 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^V20 Expert routes=6 defense=4 lateral=2 clears=6 failures=0$')) { throw "V20 actual tactical witness failed" }
+
+      - name: Verify V21 actual same-duration Bullet wing cadence source proof
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'v21-bullet-source'
+          $pilot = (Resolve-Path tools/v21_bullet_density_source_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --script $pilot 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^V21 Bullet sources routes=6 slots=39 profiles=22 variants=118 failures=0$')) { throw "V21 exact paid density proof failed" }
+
+      - name: Verify V21 actual faster wing volley commitments on all six Bullet routes
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'v21-bullet-cadence'
+          $pilot = (Resolve-Path tools/v21_bullet_cadence_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot res://rc/private_core_entry.tscn 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^V21 Bullet routes=6 wings=6 commits=38 clears=6 failures=0$')) { throw "V21 physical wing commitments failed" }
+
+      - name: Verify V22 independently authored hybrid density and source receipt
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'v22-hybrid-source'
+          $pilot = (Resolve-Path tools/v22_hybrid_density_source_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --script $pilot 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^V22 Hybrid sources routes=6 slots=18 profiles=10 variants=46 failures=0$')) { throw "V22 exact hybrid verification failed" }
+
+      - name: Verify V22 actual hybrid defense and bounded lateral witnesses
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'v22-hybrid-tactics'
+          $pilot = (Resolve-Path tools/v22_hybrid_tactics_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot res://rc/private_core_entry.tscn 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^V22 Hybrid routes=6 defense=4 lateral=2 clears=6 failures=0$')) { throw "V22 exact hybrid verification failed" }
+
+      - name: Verify V22 actual hybrid wing volleys and whole route clears
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'v22-hybrid-cadence'
+          $pilot = (Resolve-Path tools/v22_hybrid_cadence_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot res://rc/private_core_entry.tscn 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^V22 Hybrid cadence routes=6 wings=6 commits=44 clears=6 failures=0$')) { throw "V22 exact hybrid verification failed" }
 
       - name: Verify R11 actual six private sector backgrounds on Windows
         shell: pwsh
@@ -1652,6 +1752,17 @@ jobs:
           $code = $LASTEXITCODE
           $log | Write-Output
           if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^X13 Expert Armada stage rows=17 failures=0$')) { throw "X13 Expert Armada stage verification failed" }
+
+
+      - name: Verify V23 production model roster, sector 4, all four modes
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'v23-roster-3'
+          $pilot = (Resolve-Path tools/v23_production_roster_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot res://rc/private_core_entry.tscn -- --v23-sector=3 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^V23 roster rows=4 planned=8 visible=8 clears=4 failures=0$')) { throw "V23 production roster shard failed" }
 
   windows-campaign:
     if: ${{ github.event_name == 'workflow_dispatch' || contains(github.event.pull_request.labels.*.name, 'full-checkpoint') }}
@@ -2216,6 +2327,17 @@ jobs:
           $log | Write-Output
           if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^S19b actual Lab strategy rows=6 clears=6 low_recovery=0 deaths=0 timeouts=0 min_clear=[0-9.]+ peak_quiet=[0-9.]+ contacts=[0-9]+ failures=0$') -or -not ($log | Select-String '^S19b representative matrix shard mode=0 rows=6 failures=0$')) { throw "S19b actual current mode 0 failed" }
 
+
+      - name: Verify V23 production model roster, sector 1, all four modes
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'v23-roster-0'
+          $pilot = (Resolve-Path tools/v23_production_roster_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot res://rc/private_core_entry.tscn -- --v23-sector=0 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^V23 roster rows=4 planned=8 visible=8 clears=4 failures=0$')) { throw "V23 production roster shard failed" }
+
   windows-rc3-colony:
     if: ${{ github.event_name == 'workflow_dispatch' || contains(github.event.pull_request.labels.*.name, 'full-checkpoint') }}
     runs-on: windows-2022
@@ -2257,6 +2379,17 @@ jobs:
           $code = $LASTEXITCODE
           $log | Write-Output
           if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^S18 actual Expert Bullet strategic clears=6 defense_cycles=[2-9][0-9]* lateral_routes=6 cadence_routes=6 matched_delta=[0-9.]+ failures=0$')) { throw "S18 actual Expert Bullet strategy failed" }
+
+
+      - name: Verify V23 production model roster, sector 2, all four modes
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'v23-roster-1'
+          $pilot = (Resolve-Path tools/v23_production_roster_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot res://rc/private_core_entry.tscn -- --v23-sector=1 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^V23 roster rows=4 planned=11 visible=11 clears=4 failures=0$')) { throw "V23 production roster shard failed" }
 
   windows-rc3-crimson-hive:
     if: ${{ github.event_name == 'workflow_dispatch' || contains(github.event.pull_request.labels.*.name, 'full-checkpoint') }}
@@ -2326,6 +2459,17 @@ jobs:
           $code = $LASTEXITCODE
           $log | Write-Output
           if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^S19b actual Lab strategy rows=6 clears=6 low_recovery=0 deaths=0 timeouts=0 min_clear=[0-9.]+ peak_quiet=[0-9.]+ contacts=[0-9]+ failures=0$') -or -not ($log | Select-String '^S19b representative matrix shard mode=2 rows=6 failures=0$')) { throw "S19b actual current mode 2 failed" }
+
+
+      - name: Verify V23 production model roster, sector 3, all four modes
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'v23-roster-2'
+          $pilot = (Resolve-Path tools/v23_production_roster_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot res://rc/private_core_entry.tscn -- --v23-sector=2 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^V23 roster rows=4 planned=8 visible=8 clears=4 failures=0$')) { throw "V23 production roster shard failed" }
 
   windows-rc3-horizon-armada:
     if: ${{ github.event_name == 'workflow_dispatch' || contains(github.event.pull_request.labels.*.name, 'full-checkpoint') }}
@@ -2417,6 +2561,17 @@ jobs:
           if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^S19b actual Lab strategy rows=6 clears=6 low_recovery=0 deaths=0 timeouts=0 min_clear=[0-9.]+ peak_quiet=[0-9.]+ contacts=[0-9]+ failures=0$') -or -not ($log | Select-String '^S19b representative matrix shard mode=3 rows=6 failures=0$')) { throw "S19b actual current mode 3 failed" }
 
 
+
+      - name: Verify V23 production model roster, sector 5, all four modes
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'v23-roster-4'
+          $pilot = (Resolve-Path tools/v23_production_roster_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot res://rc/private_core_entry.tscn -- --v23-sector=4 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^V23 roster rows=4 planned=10 visible=10 clears=4 failures=0$')) { throw "V23 production roster shard failed" }
+
   windows-rc3-armada:
     if: ${{ github.event_name == 'workflow_dispatch' || contains(github.event.pull_request.labels.*.name, 'full-checkpoint') }}
     runs-on: windows-2022
@@ -2476,6 +2631,17 @@ jobs:
           $code = $LASTEXITCODE
           $log | Write-Output
           if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^S15c actual Armada Dart clears=2 collected=1 failures=0$')) { throw "S15c actual Armada Dart failed" }
+
+      - name: Verify V23 production model roster, sector 6, all four modes
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'v23-roster-5'
+          $pilot = (Resolve-Path tools/v23_production_roster_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot res://rc/private_core_entry.tscn -- --v23-sector=5 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^V23 roster rows=4 planned=13 visible=13 clears=4 failures=0$')) { throw "V23 production roster shard failed" }
+
   windows-rc3-modes:
     if: ${{ github.event_name == 'workflow_dispatch' || contains(github.event.pull_request.labels.*.name, 'full-checkpoint') }}
     runs-on: windows-2022

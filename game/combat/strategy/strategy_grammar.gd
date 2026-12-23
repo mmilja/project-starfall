@@ -259,8 +259,7 @@ static func _pool(base:Dictionary,root:Dictionary,wave_id:StringName,rule:Dictio
 	var density:={}
 	if bullet and base.evidence.has(wave_id):
 		var key:=Bullet.group_key(meta.template,variants)
-		var profiles:=Bullet.EXPERT_PROFILES if base.mode=="expert_bullet_campaign" else Bullet.NORMAL_PROFILES
-		density=profiles.get(key,{})
+		density=Bullet.profile_for(key,base.mode=="expert_bullet_campaign",wave_id,base.version==2)
 		if density.is_empty():return _bad("Missing priced source density pool")
 	for v in variants:
 		for right in [false,true]:
@@ -330,8 +329,7 @@ static func _return_pool(root:Dictionary,wave_id:StringName,ids:Array,mode_sourc
 			var w:=Dynamic.add_packet(enc,String(wave_id),meta.template,v,right)
 			if w==null:return _bad("Missing return pool source")
 			if mode_source.has("mode") and mode_source.get("evidence",{}).has(wave_id):
-				var profiles:=Bullet.EXPERT_PROFILES if mode_source.mode=="expert_bullet_campaign" else Bullet.NORMAL_PROFILES
-				var density:Dictionary=profiles.get(Bullet.group_key(meta.template,variants),{})
+				var density:=Bullet.profile_for(Bullet.group_key(meta.template,variants),mode_source.mode=="expert_bullet_campaign",wave_id,mode_source.version==2)
 				if density.is_empty():return _bad("Missing actual dense return reserve")
 				for i in density.wings.size():Bullet.add_wing(enc,w,String(w.id)+"_bh_"+str(i),right,density.wings[i])
 			if ids.size()==3:w=_group_return_relief(w)
