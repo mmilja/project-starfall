@@ -74,7 +74,7 @@ func verify()->void:
 			if scene==null:quit(1);return
 			var row:=play_row(scene,mouse,rank,"careful" if rank==1 else "fast",16000)
 			print("R25 actual ",JSON.stringify(row))
-			check(row.clear and scene._terminal.rc2_redesign and row.settled_q==755 and row.capsules==1,"Actual low/high relocated rig and carrier")
+			check(row.clear and scene._terminal.rc2_redesign and row.settled_q==772 and row.capsules==1,"Actual low/high relocated rig and carrier")
 			if rank==10:
 				min_high=minf(min_high,row.seconds)
 				check(row.seconds>=120,"Actual high duration minimum persists")

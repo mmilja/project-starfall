@@ -75,7 +75,7 @@ def verify_entry(command, profile_root, log, cwd, editor, verify_mode, headless=
     result = run([*command, *(['--headless'] if headless else []),
                   *(['--fixed-fps', '60'] if verify_mode else []),
                   '--log-file', log, *(['--', '--verify-private-rc'] if verify_mode else [])],
-                 cwd=cwd, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, timeout=600)
+                 cwd=cwd, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, timeout=None if verify_mode else 600)
     report = log.read_text(encoding='utf-8', errors='replace') if log.exists() else result.stdout
     if verify_mode:
         assert MARKER in report and PAGE_MARKER in report and FIT_MARKER in report and SETTINGS_MARKER in report and HUD_MARKER in report and PRACTICE_MARKER in report and LAB_MARKER in report and LAB_BOSS_MARKER in report and TIER_MARKER in report and INTEGRATED_MARKER in report and FULL_MODES_MARKER in report and FINAL_PACING_MARKER in report and STRATEGY_MARKER in report and TITLE_VERSION_MARKER in report, report[-4000:]

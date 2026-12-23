@@ -10,6 +10,10 @@ const VERSION:=1
 const ID:=&"rc2_full_bullet_campaign_v1"
 # Offline verified against both mirrors and every allowed shape/path variant.
 const NORMAL_PROFILES:={
+	"colony_mine:base,heavy_shape,light_health,light_shape":{"delta":55,"q":47,"wings":[[140.0,4.2,2.1,4.3]]},
+	"colony_mender:heavy":{"delta":55,"q":51,"wings":[[140.0,4.2,2.1,4.3]]},
+	"colony_tender:base,heavy_shape,light_health,light_shape":{"delta":88,"q":72,"wings":[[140.0,1.2,2.1,4.3]]},
+	"colony_barge:heavy":{"delta":79,"q":61,"wings":[[140.0,3.6,2.1,4.3]]},
 	"picket_patrol:base,heavy_shape,light_health,light_shape":{"delta":88,"q":51,"wings":[[140.0,0.6,2.1,4.3]]},
 	"picket_sweep:fast_path,light":{"delta":88,"q":44,"wings":[[140.0,0.6,2.1,4.3]]},
 	"fleet_orders:base,heavy_shape,light_shape":{"delta":82,"q":96,"wings":[[140.0,1.2,2.1,4.3]]},
@@ -50,6 +54,10 @@ const NORMAL_PROFILES:={
 }
 
 const EXPERT_PROFILES:={
+	"colony_mine:base,heavy_shape,light_health,light_shape":{"delta":143,"q":67,"wings":[[140.0,4.2,2.1,4.3],[220.0,4.2,2.1,4.0]]},
+	"colony_mender:heavy":{"delta":143,"q":73,"wings":[[140.0,4.2,2.1,4.3],[220.0,4.2,2.1,4.0]]},
+	"colony_tender:base,heavy_shape,light_health,light_shape":{"delta":174,"q":99,"wings":[[140.0,1.8,2.1,4.3],[220.0,1.2,2.1,4.0]]},
+	"colony_barge:heavy":{"delta":167,"q":85,"wings":[[140.0,3.6,2.1,4.3],[220.0,3.6,2.1,4.0]]},
 	"picket_patrol:base,heavy_shape,light_health,light_shape":{"delta":176,"q":73,"wings":[[140.0,0.6,2.1,4.3],[220.0,2.4,2.1,4.0]]},
 	"picket_sweep:fast_path,light":{"delta":138,"q":65,"wings":[[140.0,0.6,2.1,4.3],[220.0,2.4,2.1,4.0]]},
 	"fleet_orders:base,heavy_shape,light_shape":{"delta":170,"q":122,"wings":[[140.0,1.2,2.1,4.3],[220.0,1.2,2.1,4.0]]},

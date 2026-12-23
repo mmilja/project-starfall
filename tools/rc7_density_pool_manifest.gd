@@ -2,7 +2,10 @@ extends RefCounted
 ## Explicit source-authorized production pool keys, independently checked
 ## in the fast static proof and all three existing full route suites.
 const EXPECTED:=[
-	"pincer_dive:heavy",
+	"colony_barge:heavy",
+	"colony_mender:heavy",
+	"colony_mine:base,heavy_shape,light_health,light_shape",
+	"colony_tender:base,heavy_shape,light_health,light_shape",
 	"fleet_orders:base,heavy_shape,light_shape",
 	"fleet_screen:base,heavy_shape,light_shape",
 	"gantry_rail:base,heavy_shape,light_health,light_shape",
