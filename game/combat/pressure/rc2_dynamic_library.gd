@@ -364,6 +364,9 @@ static func legality(wave:WaveDefinition,catalog:Catalog,strategy:Dictionary={})
 					if child==null or child.at_seconds<=signal_at or not child.reward_id.is_empty() or catalog.enemies[child.enemy_id].behavior!=Enemy.Behavior.ROOK:return _bad("Invalid reserved call actor")
 			Enemy.Behavior.TARGET:
 				if not wave.groups.any(func(g):return g.coordinator==spawn.id or spawn.id in g.escorts) and not wave.curves.any(func(ev):return ev.physical_origin and ev.emitter==spawn.id) and spawn.id not in strategy.get("paid_passive",[]) and spawn.demo_rail_panel_for.is_empty():return _bad("Passive unpriced free target")
+			Enemy.Behavior.BULWARK:
+				group_count+=1
+				if spawn.protected_spawn_ids.size()!=1:return _bad("Missing priced physical Bulwark ally")
 			Enemy.Behavior.RELAY:
 				group_count+=1
 				if spawn.protected_spawn_ids.size()!=1:return _bad("Missing priced group target")

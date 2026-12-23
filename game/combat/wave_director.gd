@@ -1181,6 +1181,19 @@ static func active_jammer(owner: LiveEnemy, enemies: Array[LiveEnemy]) -> bool:
 	return owner.visibility >= 1.0 and owner.health > 0 and enemies.any(func(enemy: LiveEnemy): return enemy.spawn.jammer_source_id == owner.spawn.id and enemy.spawn.jammed_intent)
 
 
+# Physical plate belongs to this one ordinary, visible Bulwark. Neither
+# the owner nor the ally is globally immune; a shot must actually meet it.
+func bulwark_ally(owner:LiveEnemy)->LiveEnemy:
+	if owner==null or owner.definition.behavior!=Enemy.Behavior.BULWARK or owner not in live_enemies or owner.health<=0 or owner.visibility<1.0 or owner.withdrawing() or owner.spawn.protected_spawn_ids.size()!=1:return null
+	var age:=_time-owner.started_at
+	var begin:=owner.spawn.protection_starts_at_seconds
+	if age<begin or age>=begin+owner.spawn.protection_seconds:return null
+	var pattern:=preload("res://combat/strategy/bulwark_pattern.gd")
+	for ally in live_enemies:
+		if ally.spawn.id==owner.spawn.protected_spawn_ids[0] and ally.health>0 and ally.visibility>=1.0 and not ally.withdrawing() and pattern.covers(owner.position,owner.radius,ally.position,ally.radius):return ally
+	return null
+
+
 func protecting_relay(enemy: LiveEnemy) -> LiveEnemy:
 	for relay in live_enemies:
 		if relay.visibility < 1.0 or relay.definition.behavior != Enemy.Behavior.RELAY or not (relay.spawn.protected_spawn_ids if relay.command_protected_ids.is_empty() else relay.command_protected_ids).has(enemy.spawn.id):

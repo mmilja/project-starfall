@@ -2,6 +2,7 @@ extends RefCounted
 
 const Demo:=preload("res://combat/strategy/equipment_demo_patterns.gd")
 
+const Bulwark:=preload("res://combat/strategy/bulwark_pattern.gd")
 const Picket:=preload("res://combat/strategy/picket_pattern.gd")
 const Modules := preload("res://profile/module_catalog.gd")
 const CombatField := preload("res://combat/combat_field.gd")
@@ -256,6 +257,23 @@ func _validate_wave(wave: Wave) -> void:
 					for tick in range(floori((fire-Picket.WARNING)*60),ceili(fire*60)+1):
 						if path.position_at(float(tick)/60).distance_to(muzzle-Vector2(0,enemy.radius))>.01:approved=false;break
 				if not approved:errors.append("Invalid finite Picket warning/fire/relocation %s."%spawn.id)
+			if enemy.behavior==Enemy.Behavior.BULWARK:
+				var path:=routes.get(spawn.route_id) as Route
+				var clear:=clears.get(wave.clear_id) as Clear
+				var target:=spawns.get(spawn.protected_spawn_ids[0]) as Spawn if spawn.protected_spawn_ids.size()==1 else null
+				var target_def:=enemies.get(target.enemy_id) as Enemy if target!=null else null
+				var target_path:=routes.get(target.route_id) as Route if target!=null else null
+				var begin:=spawn.protection_starts_at_seconds
+				var close:=begin+spawn.protection_seconds
+				var approved:=enemy.model_id==&"bulwark" and path!=null and path.points.size()>=2 and path.exits_on_completion and clear!=null and spawn.id not in clear.required_carriers and spawn.reward_id.is_empty() and spawn.demonstration_module.is_empty() and spawn.field_shield_seconds==0 and spawn.attack_at_seconds==0 and target!=null and target!=spawn and target_def!=null and target_def.behavior in [Enemy.Behavior.ROOK,Enemy.Behavior.NEEDLE,Enemy.Behavior.TARGET] and target_path!=null and target_path.points.size()>=2 and target_path.exits_on_completion and target.id not in clear.required_carriers and target.reward_id.is_empty() and begin>=.5 and spawn.protection_seconds>=.5 and spawn.protection_seconds<=2.5 and close+.5<path.travel_seconds and target.at_seconds<=spawn.at_seconds+begin and spawn.at_seconds+close<target.at_seconds+target_path.travel_seconds and not marked.has(spawn.id) and not marked.has(target.id) and not wave.groups.any(func(g):return g.coordinator==spawn.id or spawn.id in g.escorts or g.coordinator==target.id or target.id in g.escorts)
+				if approved:
+					var origin:=path.position_at(begin)
+					var ally_origin:=target_path.position_at(spawn.at_seconds+begin-target.at_seconds)
+					approved=_field.has_point(origin) and _field.has_point(ally_origin) and Bulwark.covers(origin,enemy.radius,ally_origin,target_def.radius) and path.position_at(path.travel_seconds-.1).distance_to(origin)>32.0
+					for tick in range(floori(begin*60),ceili(close*60)+1):
+						var local:=float(tick)/60.0
+						if path.position_at(local).distance_to(origin)>.01 or target_path.position_at(spawn.at_seconds+local-target.at_seconds).distance_to(ally_origin)>.01:approved=false;break
+				if not approved:errors.append("Invalid finite Bulwark flank screen %s."%spawn.id)
 			if spawn.starting_damage < 0 or spawn.starting_damage >= enemy.health:
 				errors.append("Invalid starting damage for %s." % spawn.id)
 			_validate_behavior(spawn, enemy.behavior, spawns)
