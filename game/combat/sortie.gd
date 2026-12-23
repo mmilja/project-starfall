@@ -812,6 +812,7 @@ func _ready() -> void:
 	_threats.lane_fired.connect(_launch_lane)
 	_threats.picket_fired.connect(_launch_picket)
 	_threats.ghostwing_fired.connect(_launch_ghostwing)
+	_threats.dreadnought_fired.connect(_launch_dreadnought)
 	_threats.demonstration_fired.connect(_launch_demonstration)
 	if _core_thread_probe:
 		var cues := {
@@ -1582,9 +1583,12 @@ func _physics_process(delta: float) -> void:
 	_waves.resolve_specials()
 	for mine in _waves.mines:
 		if mine.active and maxf(ship_position.y, _previous_ship_position.y) >= mine.origin.y - Vanguard.CONTACT_RADIUS:
-			var extent := mine.spawn.mine_width * 0.5 + Vanguard.CONTACT_RADIUS
+			var width:=WaveDirector.Wellwright.WIDTH if mine.field_pulse_index>=0 else mine.spawn.mine_width
+			var extent := width * 0.5 + Vanguard.CONTACT_RADIUS
 			if minf(ship_position.x, _previous_ship_position.x) <= mine.origin.x + extent and maxf(ship_position.x, _previous_ship_position.x) >= mine.origin.x - extent:
-				_ship_contact(RunState.ContactSource.MINE, 0, StringName("mine:%d:%s" % [_waves.wave_index, mine.spawn.id]), &"Mine")
+				if mine.field_pulse_index>=0:
+					_ship_contact(RunState.ContactSource.RAIL,0,StringName("well:%d:%s:%d"%[_waves.wave_index,mine.spawn.id,mine.field_pulse_index]),&"Lens pulse")
+				else:_ship_contact(RunState.ContactSource.MINE, 0, StringName("mine:%d:%s" % [_waves.wave_index, mine.spawn.id]), &"Mine")
 	_waves.resolve_groups()
 	if _terminal != null:
 		# Resolve the entire projectile step before freezing salvage eligibility.
@@ -2434,6 +2438,14 @@ func _launch_picket(at:Vector2,direction:Vector2)->void:
 	_append_bolt(bolt)
 
 
+func _launch_dreadnought(at:Vector2,direction:Vector2)->void:
+	if not run.is_alive():return
+	var pattern:=preload("res://combat/strategy/dreadnought_pattern.gd")
+	var bolt:=HostileBolt.new(at,direction*pattern.SPEED,pattern.RADIUS,true)
+	bolt.threat_source=_threats.emitting_source
+	_append_bolt(bolt)
+
+
 func _launch_ghostwing(at:Vector2)->void:
 	if not run.is_alive():return
 	var pattern:=preload("res://combat/strategy/ghostwing_pattern.gd")
@@ -3245,6 +3257,12 @@ func _draw_specials() -> void:
 	var bottom := field_rect.end.y
 	for enemy in _waves.live_enemies:
 		var lead := enemy.next_attack_at - run.elapsed_time
+		if enemy.definition.behavior==EnemyDefinition.Behavior.WELLWRIGHT:
+			if enemy.lane_locked and lead<=WaveDirector.Wellwright.WARNING:
+				var lens:=WaveDirector.Wellwright.lens(enemy.lane_origin,enemy.radius,enemy.lane_index)
+				draw_arc(lens,10,0,TAU,24,hazard_ink,2+extra,true)
+				draw_line(lens,Vector2(lens.x,bottom),Color(hazard_ink,.45),2+extra,true)
+			continue
 		if enemy.spent or lead < 0 or lead > WaveDirector.SPECIAL_WARNING:
 			continue
 		var progress := clampf(1.0 - lead / WaveDirector.SPECIAL_WARNING, 0, 1)
@@ -3265,6 +3283,12 @@ func _draw_specials() -> void:
 					draw_line(enemy.position, enemy.position.lerp(origin, 0.4 + 0.6 * progress), EnemyThreats.ROOK_COLOR, 6)
 					draw_rect(Rect2(origin - Vector2(width/2, 0), Vector2(width, bottom-origin.y)), broadside_ink, false, 2 + extra)
 	for mine in _waves.mines:
+		if mine.field_pulse_index>=0:
+			# Actual fitted lens, charged vertical field, no generic hazard label.
+			draw_line(mine.origin,Vector2(mine.origin.x,bottom),Color(hazard_ink,.40),WaveDirector.Wellwright.WIDTH,true)
+			draw_line(mine.origin,Vector2(mine.origin.x,bottom),hazard_ink,4+extra,true)
+			draw_circle(mine.origin,5,hazard_ink)
+			continue
 		var half_width := mine.spawn.mine_width / 2
 		for side: float in [-1, 1]:
 			var edge := mine.origin + Vector2(side * half_width, 0)

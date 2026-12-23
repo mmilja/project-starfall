@@ -9,6 +9,7 @@ const Intent := preload("res://combat/intent_presentation.gd")
 
 const Demo:=preload("res://combat/strategy/equipment_demo_patterns.gd")
 
+const Dreadnought:=preload("res://combat/strategy/dreadnought_pattern.gd")
 const Ghostwing:=preload("res://combat/strategy/ghostwing_pattern.gd")
 const Picket:=preload("res://combat/strategy/picket_pattern.gd")
 const Cadence:=preload("res://combat/strategy/rook_cadence.gd")
@@ -25,6 +26,7 @@ const BASTION_WARNING := 0.95
 signal lane_fired(at: Vector2)
 signal picket_fired(at: Vector2, direction:Vector2)
 signal ghostwing_fired(at:Vector2)
+signal dreadnought_fired(at:Vector2,direction:Vector2)
 signal demonstration_fired(at:Vector2,module:StringName,index:int)
 signal broadside_fired(at: Vector2, half_spread: float)
 signal heavy_fired(at: Vector2)
@@ -83,6 +85,20 @@ func advance(enemies: Array[WaveDirector.LiveEnemy], time: float, ship_from: Vec
 					enemy.lane_locked = false
 					enemy.lane_index = (enemy.lane_index + 1) % enemy.spawn.broadside_lanes.size()
 					enemy.next_attack_at += ROOK_INTERVAL
+			Enemy.Behavior.DREADNOUGHT:
+				if enemy.withdrawing() or enemy.visibility<1.0 or enemy.position.y<0.0:continue
+				if not enemy.lane_locked and time+RunState.TIME_EPSILON>=enemy.next_attack_at-Dreadnought.WARNING:
+					enemy.lane_origin=enemy.position
+					enemy.lane_locked=true
+				if enemy.lane_locked and time+RunState.TIME_EPSILON>=enemy.next_attack_at:
+					if enemy.position.distance_to(enemy.lane_origin)<=.01:
+						for ray in Dreadnought.rays(enemy.lane_origin,enemy.radius,enemy.lane_index):
+							emitting_source=ThreatSource.new(ThreatSource.Kind.ENEMY_MUZZLE,enemy.spawn.id,enemy.serial,ray.origin,time)
+							dreadnought_fired.emit(ray.origin,ray.direction)
+							emitting_source=null
+					enemy.lane_locked=false
+					enemy.lane_index+=1
+					enemy.next_attack_at=enemy.next_attack_at+Dreadnought.INTERVAL if enemy.lane_index<Dreadnought.COUNT else INF
 			Enemy.Behavior.GHOSTWING:
 				if enemy.withdrawing() or enemy.visibility<1.0 or enemy.position.y<0.0:continue
 				if not enemy.lane_locked and time+RunState.TIME_EPSILON>=enemy.next_attack_at-Ghostwing.WARNING:
@@ -211,6 +227,11 @@ func draw(canvas: Node2D, enemies: Array[WaveDirector.LiveEnemy], time: float, f
 						canvas.draw_line(start,end,Color(rook,.55),2.0+extra,true)
 			continue
 		match enemy.definition.behavior:
+			Enemy.Behavior.DREADNOUGHT:
+				if enemy.lane_locked and until_attack<=Dreadnought.WARNING and enemy.visibility>=1.0:
+					for ray in Dreadnought.rays(enemy.lane_origin,enemy.radius,enemy.lane_index):
+						canvas.draw_circle(ray.origin,3.0+extra,rook)
+						canvas.draw_line(ray.origin+ray.direction*4,ray.origin+ray.direction*22,rook,2.0+extra,true)
 			Enemy.Behavior.GHOSTWING:
 				if enemy.lane_locked and until_attack<=Ghostwing.WARNING and enemy.visibility>=1.0:
 					# Three compact directional marks at the physical endpoint.

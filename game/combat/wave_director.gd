@@ -131,6 +131,7 @@ class LiveEnemy:
 
 
 class Mine:
+	var field_pulse_index:=-1
 	const RADIUS := 12.0
 	var origin: Vector2
 	var active_at: float
@@ -141,7 +142,7 @@ class Mine:
 	var active := false
 
 	func contact_fraction(from: Vector2, to: Vector2) -> float:
-		if active:
+		if active or field_pulse_index>=0:
 			return -1.0
 		if from.distance_squared_to(origin) <= RADIUS * RADIUS:
 			return 0.0
@@ -990,6 +991,28 @@ func repair_target(mender: LiveEnemy) -> LiveEnemy:
 	return null
 
 
+const Wellwright:=preload("res://combat/strategy/wellwright_pattern.gd")
+
+func _resolve_wellwright(enemy:LiveEnemy)->void:
+	if enemy.withdrawing() or enemy.visibility<1.0 or enemy.position.y<0.0:return
+	if not enemy.lane_locked and _due(enemy.next_attack_at-Wellwright.WARNING):
+		enemy.lane_locked=true;enemy.lane_origin=enemy.position
+	if enemy.lane_locked and _due(enemy.next_attack_at):
+		if enemy.position.distance_to(enemy.lane_origin)<=.01:
+			var pulse:=Mine.new()
+			pulse.field_pulse_index=enemy.lane_index
+			pulse.spawn=enemy.spawn
+			pulse.origin=Wellwright.lens(enemy.lane_origin,enemy.radius,enemy.lane_index)
+			pulse.active_at=_time
+			pulse.ends_at=_time+Wellwright.DURATION
+			pulse.active=true
+			pulse.deploying_enemy_id=enemy.spawn.id
+			pulse.threat_source=ThreatSource.new(ThreatSource.Kind.ENEMY_MUZZLE,enemy.spawn.id,enemy.serial,pulse.origin,_time)
+			mines.append(pulse)
+		enemy.lane_locked=false
+		enemy.lane_index+=1
+		enemy.next_attack_at=enemy.next_attack_at+Wellwright.INTERVAL if enemy.lane_index<Wellwright.COUNT else INF
+
 func resolve_specials() -> void:
 	# Projectile damage for this step has already been applied.
 	for enemy in live_enemies:
@@ -1020,6 +1043,9 @@ func resolve_specials() -> void:
 			pending_pairs.erase(enemy.spawn.id)
 			_support_commit(enemy,&"call",&"call",_time,admitted,{"reserved_count":admitted.size()})
 	for enemy in live_enemies:
+		if enemy.definition.behavior==Enemy.Behavior.WELLWRIGHT:
+			_resolve_wellwright(enemy)
+			continue
 		if enemy.definition.behavior in [Enemy.Behavior.MENDER, Enemy.Behavior.MINE_LAYER, Enemy.Behavior.BROADSIDE]:
 			if not enemy.spent and enemy.warned_attack_at != enemy.next_attack_at and _due(enemy.next_attack_at - SPECIAL_WARNING):
 				enemy.warned_attack_at = enemy.next_attack_at
@@ -1066,7 +1092,7 @@ func defuse(from: Vector2, to: Vector2) -> bool:
 
 
 func remove_defused_mine(mine: Mine) -> void:
-	if mines.has(mine) and not mine.active:
+	if mines.has(mine) and not mine.active and mine.field_pulse_index<0:
 		mines.erase(mine)
 		if mine.spawn == null:
 			return

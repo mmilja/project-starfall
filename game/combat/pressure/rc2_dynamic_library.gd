@@ -29,6 +29,8 @@ const Legality:=preload("res://combat/pressure/static_legality.gd")
 const Field:=preload("res://combat/combat_field.gd")
 const Enemy:=preload("res://combat/encounters/enemy_definition.gd")
 const Demo:=preload("res://combat/strategy/equipment_demo_patterns.gd")
+const Wellwright:=preload("res://combat/strategy/wellwright_pattern.gd")
+const Dreadnought:=preload("res://combat/strategy/dreadnought_pattern.gd")
 const Ghostwing:=preload("res://combat/strategy/ghostwing_pattern.gd")
 const Picket:=preload("res://combat/strategy/picket_pattern.gd")
 const Threat:=preload("res://combat/enemy_threats.gd")
@@ -273,6 +275,24 @@ static func legality(wave:WaveDefinition,catalog:Catalog,strategy:Dictionary={})
 				meaningful.append(Vector2i(cue,e));duration=maxi(duration,e)
 			continue
 		match enemy.behavior:
+			Enemy.Behavior.WELLWRIGHT:
+				for index in Wellwright.COUNT:
+					var fire:=spawn.attack_at_seconds+index*Wellwright.INTERVAL
+					var f:=roundi((spawn.at_seconds+fire)*60.0)
+					var cue:=roundi((spawn.at_seconds+fire-Wellwright.WARNING)*60.0)
+					var e:=ceili((spawn.at_seconds+fire+Wellwright.DURATION)*60.0)
+					var lens:=Wellwright.lens(route.position_at(fire),enemy.radius,index)
+					hazards.append({"id":StringName("%s:well%d"%[spawn.id,index]),"kind":&"rail","span":Vector2i(f,e),"band":Vector2(lens.x-Wellwright.WIDTH*.5,lens.x+Wellwright.WIDTH*.5),"cue":cue,"independent":true,"closure":true})
+					meaningful.append(Vector2i(cue,e));duration=maxi(duration,e)
+			Enemy.Behavior.DREADNOUGHT:
+				for index in Dreadnought.COUNT:
+					var fire:=spawn.attack_at_seconds+index*Dreadnought.INTERVAL
+					var f:=roundi((spawn.at_seconds+fire)*60.0)
+					var cue:=roundi((spawn.at_seconds+fire-Dreadnought.WARNING)*60.0)
+					var envelope:=Dreadnought.envelope(route.position_at(fire),enemy.radius,index,960.0+strategy.get("tail_margin",0.0))
+					var e:=f+ceili(envelope.seconds*60)+1
+					hazards.append({"id":StringName("%s:dreadnought%d"%[spawn.id,index]),"kind":&"projectile","span":Vector2i(f,e),"band":envelope.band,"cue":cue,"independent":true,"closure":false})
+					meaningful.append(Vector2i(cue,e));duration=maxi(duration,e)
 			Enemy.Behavior.GHOSTWING:
 				var fire:=spawn.attack_at_seconds
 				var f:=roundi((spawn.at_seconds+fire)*60.0)
@@ -490,6 +510,13 @@ static func source_price_facts(wave:WaveDefinition,catalog:Catalog)->Dictionary:
 	var facts:=Reference.wave_facts(wave,catalog)
 	for actor in wave.spawns:
 		var def:EnemyDefinition=catalog.enemies[actor.enemy_id]
+		if def.behavior==Enemy.Behavior.DREADNOUGHT:
+			var route:FlightRoute=catalog.routes[actor.route_id]
+			var last:=actor.attack_at_seconds+(Dreadnought.COUNT-1)*Dreadnought.INTERVAL
+			var end:=last+float(Dreadnought.envelope(route.position_at(last),def.radius,Dreadnought.COUNT-1,960.0).seconds)
+			for row in facts.rows:
+				if row.id==actor.id:row.spans=[Reference.seconds(actor.at_seconds,actor.at_seconds+maxf(route.travel_seconds,end))]
+			continue
 		if def.behavior not in [Enemy.Behavior.PICKET,Enemy.Behavior.GHOSTWING]:continue
 		var path:FlightRoute=catalog.routes[actor.route_id]
 		var muzzle:=path.position_at(actor.attack_at_seconds)+Vector2(0,def.radius)
