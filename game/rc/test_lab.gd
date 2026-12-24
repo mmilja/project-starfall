@@ -105,6 +105,9 @@ static func mount_encounter_spec(store:Node,rank:int,draft:Dictionary,spec:Dicti
 	if preload("res://rc/encounter_lab.gd").attempt_seed(mode,int(spec.get("number",0)))!=spec.get("seed") or not spec.has("row") or not spec.has("signature"):return null
 	var scene:=mount_current(store,mode,route,rank,draft,false)
 	if scene==null:return null
+	var revision:int=spec.get("pressure_revision",0)
+	if revision not in [0,1,2]:scene.free();return null
+	scene._lab_pressure_revision=revision
 	scene._lab_packet_spec=spec.duplicate(true)
 	scene._lab_packet_draft=draft.duplicate(true)
 	scene._lab_packet_rank=rank

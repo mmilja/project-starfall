@@ -168,11 +168,14 @@ static func _bad(reason:String)->Dictionary:return {"ok":false,"reason":reason}
 
 # A short finite wing with a physical visible entrance and one real firing
 # beat. All parameters are independently tested against actual packet source.
-static func add_wing(enc:CombatEncounter,wave:WaveDefinition,prefix:String,right:bool,layout:Array)->void:
+static func add_wing(enc:CombatEncounter,wave:WaveDefinition,prefix:String,right:bool,layout:Array,route:="",pressure_revision:=0)->void:
 	var x:float=layout[0]
 	var points:=PackedVector2Array([Vector2(x,-45),Vector2(x,300),Vector2(x,300),Vector2(x,300),Vector2(x,-45)])
 	var actor:=Dynamic._actor(enc,wave,prefix,&"rook","base",points,float(layout[3]),float(layout[1]),float(layout[2]),right)
-	if layout.size()==5 and actor!=null:actor.rook_cadence_multiplier=int(layout[4])
+	if actor!=null:
+		var hull:EnemyDefinition=enc.enemies.back()
+		if hull.id==actor.enemy_id:hull.health+=Dynamic.Shared.exposure_increment(&"rook",route,pressure_revision)
+		if layout.size()==5:actor.rook_cadence_multiplier=int(layout[4])
 
 static func overlap_ticks(proof:Dictionary)->int:
 	var count:={}
@@ -190,13 +193,13 @@ static func compare_packet(template:String,variant:String,right:bool,wings:Array
 	if wave==null:return _bad("Unknown packet")
 	enc.waves.append(wave)
 	if pressure_revision!=0:
-		var applied:=Dynamic.Shared.apply_packet(enc,wave,route)
+		var applied:=Dynamic.Shared.apply_packet(enc,wave,route,pressure_revision)
 		if not applied.ok:return _bad(applied.reason)
 	var cat:=Catalog.new(enc,Dynamic.Field.CLASSIC)
 	if not cat.errors.is_empty():return _bad(str(cat.errors))
 	var old:=Dynamic.legality(wave,cat);var old_price:=Dynamic.new_price(wave,cat)
 	if not old.ok or not old_price.ok:return _bad("Baseline not admissible")
-	for i in wings.size():add_wing(enc,wave,wave_id+"_bullet_"+str(i),right,wings[i])
+	for i in wings.size():add_wing(enc,wave,wave_id+"_bullet_"+str(i),right,wings[i],route,pressure_revision)
 	cat=Catalog.new(enc,Dynamic.Field.CLASSIC)
 	if not cat.errors.is_empty():return _bad(str(cat.errors))
 	var new:=Dynamic.legality(wave,cat);var price:=Dynamic.new_price(wave,cat)
@@ -248,7 +251,37 @@ static func derive_profile(base:Dictionary,meta:Dictionary,variants:Array,wave_i
 		if proof.ok:return {"q":proof.total,"delta":proof.overlap_delta,"wings":wings}
 	return {}
 
-static func compile(route:String,seed:String,expert:=false,paced_expert:=false,historical_normal:=false,historical_paced:=false,pressure_revision:=0)->Dictionary:
+## Stronger density is generated from the already admitted first level.
+## Additional physical wing occupies a distinct lane, and its own finite
+## route and volleys are priced by the same source proof. The first-level
+## layout is never removed or weakened. Some packets have no safe extra
+## layout; their existing receipt stays intact and the aggregate reports it.
+static func derive_second_level(base:Dictionary,meta:Dictionary,variants:Array,wave_id:StringName,first:Dictionary)->Dictionary:
+	var stock:Array=first.wings
+	# If simultaneous hull slots are already saturated, extend the visible
+	# firing station within the existing packet envelope. Retain the first
+	# firing clock, and prove finite extra volleys with the paid cadence.
+	for i in stock.size():
+		var original:Array=stock[i]
+		for travel:float in [5.0,5.4,5.8,6.2]:
+			if travel<=float(original[3]):continue
+			for cadence:int in [2,3]:
+				var wing:Array=original.slice(0,4);wing[3]=travel;wing.append(cadence)
+				var wings:Array=stock.duplicate(true);wings[i]=wing
+				var proof:=verify_profile(meta.template,variants,wings,base.route,String(wave_id),base.pressure_revision)
+				if proof.ok and proof.total>first.q and proof.overlap_delta>=first.delta:
+					return {"q":proof.total,"delta":proof.overlap_delta,"wings":wings,"first_q":first.q,"first_delta":first.delta,"first_wings":stock}
+	for x:float in [220.0,500.0,580.0,140.0]:
+		if stock.any(func(wing):return is_equal_approx(float(wing[0]),x)):continue
+		for offset:float in [1.2,0.0,2.4,3.6,.6,1.8,3.0,4.2]:
+			var wings:Array=stock.duplicate(true);wings.append([x,offset,2.1,4.3])
+			var proof:=verify_profile(meta.template,variants,wings,base.route,String(wave_id),base.pressure_revision)
+			if proof.ok and proof.total>first.q and proof.overlap_delta>=first.delta:
+				return {"q":proof.total,"delta":proof.overlap_delta,"wings":wings,"first_q":first.q,"first_delta":first.delta,"first_wings":stock}
+	return {"q":first.q,"delta":first.delta,"wings":stock,"first_q":first.q,"first_delta":first.delta,"first_wings":stock}
+
+static func compile(route:String,seed:String,expert:=false,paced_expert:=false,historical_normal:=false,historical_paced:=false,pressure_revision:=0,density_level:=1)->Dictionary:
+	if density_level not in [1,2] or (density_level==2 and (pressure_revision==0 or expert)):return _bad("Unadmitted derived density setting")
 	if not Dynamic.NormalRecipes.has(route):return _bad("Unknown full Bullet route")
 	if paced_expert and not expert:return _bad("Expert pacing requires Expert mode")
 	if historical_normal and expert:return _bad("Historical Normal density cannot be Expert")
@@ -262,6 +295,11 @@ static func compile(route:String,seed:String,expert:=false,paced_expert:=false,h
 	encounter.clear_conditions=base.encounter.clear_conditions.duplicate()
 	encounter.waves=base.encounter.waves.duplicate()
 	var profiles:={}
+	var reserved:Dictionary={}
+	if density_level==2:
+		var recipe:=load("res://combat/strategy/campaign_strategy_recipe.gd")
+		var domain:=preload("res://combat/core_attempt_seed.gd").BULLET_CAMPAIGN
+		reserved=recipe.rules(route,domain)
 	var base_catalog:=Catalog.new(base.encounter,Dynamic.Field.CLASSIC)
 	for index in encounter.waves.size():
 		var original:WaveDefinition=base.encounter.waves[index]
@@ -278,11 +316,15 @@ static func compile(route:String,seed:String,expert:=false,paced_expert:=false,h
 		if pressure_revision!=0:
 			density=derive_profile(base,metadata,variants,original.id,density)
 			if density.is_empty():return _bad("No legal derived layout "+String(original.id))
+			if density_level==2:
+				if reserved.has(original.id):
+					density={"q":density.q,"delta":density.delta,"wings":density.wings,"first_q":density.q,"first_delta":density.delta,"first_wings":density.wings}
+				else:density=derive_second_level(base,metadata,variants,original.id,density)
 		var wave:=original.duplicate(false) as WaveDefinition
 		wave.spawns=original.spawns.duplicate()
 		encounter.waves[index]=wave
 		for i in density.wings.size():
-			add_wing(encounter,wave,String(wave.id)+"_bh_"+str(i),metadata.right,density.wings[i])
+			add_wing(encounter,wave,String(wave.id)+"_bh_"+str(i),metadata.right,density.wings[i],route,pressure_revision)
 		profiles[wave.id]=density
 	var catalog:=Catalog.new(encounter,Dynamic.Field.CLASSIC)
 	if not catalog.errors.is_empty():return _bad(str(catalog.errors))
@@ -301,6 +343,10 @@ static func compile(route:String,seed:String,expert:=false,paced_expert:=false,h
 			if price.total!=profiles[wave.id].q or price.total<=cost or delta<profiles[wave.id].delta or new.geometry.duration>old.geometry.duration:return _bad("Actual same-time density mismatch "+String(wave.id))
 			evidence[wave.id]={"base_q":cost,"density_q":price.total,"overlap_delta":delta,"base_ticks":old.geometry.duration,"density_ticks":new.geometry.duration,"proof":new}
 			if pressure_revision!=0:evidence[wave.id].wings=profiles[wave.id].wings
+			if density_level==2:
+				evidence[wave.id].first_q=profiles[wave.id].first_q
+				evidence[wave.id].first_delta=profiles[wave.id].first_delta
+				evidence[wave.id].first_wings=profiles[wave.id].first_wings
 			cost=price.total;overlap+=delta
 		row.start_q=total;total+=cost;row.end_q=total;row.debit_q=cost
 		if row.kind=="gate":gates[wave.id]=row.start_q
@@ -309,6 +355,12 @@ static func compile(route:String,seed:String,expert:=false,paced_expert:=false,h
 	receipts.make_read_only()
 	var manifest:={"ok":true,"version":2 if paced_expert else VERSION,"mode":"expert_bullet_campaign" if expert else "bullet_campaign","route":route,"seed":seed,"base":base,"encounter":encounter,"base_signature":base.source_signature,"source_signature":Signature.signature(encounter),"receipts":receipts,"total_q":total,"gates":gates,"overlap_ticks":overlap,"evidence":evidence}
 	if pressure_revision!=0:manifest.pressure_revision=pressure_revision
+	if density_level==2:
+		var increased:=0
+		for proof in evidence.values():increased+=int(proof.density_q>proof.first_q)
+		if increased==0:return _bad("No stronger certified density in route")
+		manifest.density_level=2
+		manifest.increased_packets=increased
 	if historical_normal:manifest.historical_normal=true
 	if historical_paced:manifest.historical_paced=true
 	manifest.make_read_only()
@@ -320,7 +372,7 @@ static func verify(candidate:Dictionary)->bool:
 		if row is not Dictionary or not row.is_read_only():return false
 	if candidate.has("historical_normal") and candidate.historical_normal!=true:return false
 	if candidate.has("historical_paced") and candidate.historical_paced!=true:return false
-	var expected:=compile(candidate.route,candidate.seed,candidate.mode=="expert_bullet_campaign",candidate.version==2,candidate.get("historical_normal",false),candidate.get("historical_paced",false),candidate.get("pressure_revision",0))
+	var expected:=compile(candidate.route,candidate.seed,candidate.mode=="expert_bullet_campaign",candidate.version==2,candidate.get("historical_normal",false),candidate.get("historical_paced",false),candidate.get("pressure_revision",0),candidate.get("density_level",1))
 	if not expected.ok or expected.size()!=candidate.size():return false
 	for key in expected:
 		if key not in ["base","encounter"] and expected[key]!=candidate.get(key):return false

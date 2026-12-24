@@ -1013,7 +1013,7 @@ static func _pool(template:String,variants:Array,route:="",wave_id:="pool",press
 			if wave==null:return _bad("Invalid pool template")
 			enc.waves.append(wave)
 			if pressure_revision!=0:
-				var applied:=Shared.apply_packet(enc,wave,route)
+				var applied:=Shared.apply_packet(enc,wave,route,pressure_revision)
 				if not applied.ok:return _bad(applied.reason)
 			var catalog:=Catalog.new(enc,Field.CLASSIC)
 			if not catalog.errors.is_empty():return _bad(str(catalog.errors))
@@ -1027,7 +1027,7 @@ static func _pool(template:String,variants:Array,route:="",wave_id:="pool",press
 
 
 static func compile(route:String,seed:String,recipe:String,historical_normal:=false,historical_paced:=false,pressure_revision:=0)->Dictionary:
-	if pressure_revision not in [0,Shared.VERSION] or (pressure_revision!=0 and (historical_normal or historical_paced)):return _bad("Unknown or historical shared base revision")
+	if pressure_revision not in [0,Shared.VERSION,2] or (pressure_revision!=0 and (historical_normal or historical_paced)):return _bad("Unknown or historical shared base revision")
 	if historical_paced and (recipe!="r38_expert" or historical_normal):return _bad("Historical paced source requires exact released Expert recipe")
 	if historical_normal and recipe!=NormalRecipes.get(route):return _bad("Historical Normal source requires exact route recipe")
 	var specs:=recipe_for(route,recipe,historical_normal or historical_paced)
@@ -1064,7 +1064,7 @@ static func compile(route:String,seed:String,recipe:String,historical_normal:=fa
 			added[wave.id]={"template":spec.template,"variant":variant,"right":right}
 			enc.waves.append(wave)
 			if pressure_revision!=0:
-				var applied:=Shared.apply_packet(enc,wave,route)
+				var applied:=Shared.apply_packet(enc,wave,route,pressure_revision)
 				if not applied.ok:return _bad(applied.reason)
 		wave_map[enc.waves.size()]=i
 		mapping[i]=enc.waves.size()

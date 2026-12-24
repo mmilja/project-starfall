@@ -1,0 +1,67 @@
+extends "l06_encounter_matrix.gd"
+## Base-first benchmark, actual isolated source packets. Rank is the
+## authored sector starting rank, not Tier 1 or packet-local finish rank.
+## The geometry-aware aim is an opt-in alternative; the L06 default
+## control remains unchanged. This pilot uses real stock secondary
+## charges and active dodge, normal pickup/recovery and shield rules.
+const Carry:=preload("res://profile/campaign_rank_carry.gd")
+const NormalSession:=preload("res://profile/normal_campaign_session.gd")
+const MODES:=["Normal","Bullet Hell","Bullet Hell ×2"]
+
+func verify()->void:
+	root.size=Vector2i(720,960)
+	node_added.connect(func(node:Node):if node is AudioStreamPlayer:node.stream=null)
+	AudioServer.set_bus_mute(AudioServer.get_bus_index(&"Effects"),true)
+	check(Scope.editor_requested(),"Private source scope")
+	var f:=FileAccess.open(option("--plan",""),FileAccess.READ)
+	if f==null:quit(1);return
+	var plan:Dictionary=JSON.parse_string(f.get_as_text())
+	var shards:=int(option("--shards","1"));var shard:=int(option("--shard","0"))
+	var limit:=int(option("--limit","0"))
+	var revision:=int(option("--revision","2"))
+	if revision not in [1,2]:quit(1);return
+	var source_only:=option("--source-only","0")=="1"
+	if shards<1 or shard<0 or shard>=shards or plan.modes!=MODES or plan.contexts.size()!=36 or plan.primaries!=FitContract.Modules.SLOT_MODULES.primary:quit(1);return
+	roster_geometry_aim=true
+	var lab:=Lab.fresh();lab.set_meta("starfall_rc3_lab_strategy",true)
+	var before:Dictionary=lab.profile.duplicate(true);var live:=root.get_node("LocalProfile");var live_before:Dictionary=live.profile.duplicate(true)
+	var cases:=0;var selected:=0;var contexts:=0;var cache:={}
+	for i in plan.contexts.size():
+		if i%shards!=shard:continue
+		if limit>0 and selected>=limit:break
+		selected+=1
+		var scenario:Dictionary=plan.contexts[i]
+		var j:=NormalSession.CHAIN.find(scenario.route)
+		if j<0 or int(scenario.entry_rank)!=Carry.NORMAL_BASE[j]:quit(1);return
+		for number in scenario.roots:
+			var dense_source:Dictionary={}
+			for mode in MODES:
+				var k:="%s:%s:%d"%[mode,scenario.route,int(number)]
+				if not cache.has(k):cache[k]=ELab.preview(mode,scenario.route,int(number),revision)
+				var offer:Dictionary=cache[k]
+				var match_rows:Array=offer.get("rows",[]).filter(func(row):return String(row.wave)==String(scenario.packet))
+				if match_rows.size()!=1:
+					printerr("L22 unavailable "+JSON.stringify({"mode":mode,"route":scenario.route,"packet":scenario.packet,"root":number}));failures+=1;continue
+				var spec:={"mode":mode,"route":scenario.route,"number":int(number),"seed":offer.seed,"signature":offer.signature,"row":match_rows[0],"pressure_revision":revision,"base_signature":offer.base_signature}
+				if mode=="Bullet Hell":dense_source=spec
+				if mode==Lab.STRESS_MODE and (dense_source.is_empty() or dense_source.seed!=spec.seed or dense_source.base_signature!=spec.base_signature or dense_source.row.debit_q>spec.row.debit_q):
+					printerr("L22 invalid stress parent");failures+=1;continue
+				contexts+=1
+				print("L22 context "+JSON.stringify({"mode":mode,"route":scenario.route,"packet":scenario.packet,"root":int(number),"rank":int(scenario.entry_rank),"source_signature":spec.signature,"base_signature":spec.base_signature,"pressure_revision":revision,"debit_q":spec.row.debit_q,"variant":spec.row.variant,"enemy_seed":spec.seed.enemy}))
+				if source_only:continue
+				for primary in plan.primaries:
+					var item:={"primary":primary,"secondary":"missile_burst","utility":"standard_shield","secondary_path":"Stock","utility_path":"Stock"}
+					var scene:=Lab.mount_encounter_spec(lab,int(scenario.entry_rank),use_fit(lab,item),spec) as Sortie
+					if scene==null:printerr("L22 source admission failed");quit(1);return
+					prep(scene);await process_frame
+					if scene._waves.budget==null or not ELab.matches(scene.private_strategy_manifest(),spec) or not scene._waves.validation_errors.is_empty() or scene.run.primary_tier!=int(scenario.entry_rank):
+						printerr("L22 actual source admission failed");quit(1);return
+					var row:=flight(scene,"threat")
+					row.merge({"mode":mode,"route":scenario.route,"packet":scenario.packet,"root":int(number),"entry_rank":int(scenario.entry_rank),"fit_primary":primary,"fit_secondary":item.secondary,"fit_utility":item.utility,"aim":"geometry","policy":"threat","source_signature":spec.signature,"base_signature":spec.base_signature,"pressure_revision":revision,"debit_q":spec.row.debit_q,"variant":spec.row.variant,"enemy_seed":spec.seed.enemy,"source_models":scenario.source_models,"source_families":scenario.source_families})
+					print("L22 row "+JSON.stringify(row));cases+=1
+					if not row.error.is_empty():failures+=1
+					await close_scene(scene)
+	check(lab.profile==before and live.profile==live_before and not FileAccess.file_exists(lab.save_path),"L22 no banking")
+	lab.free()
+	check(contexts==selected*6 and (source_only or cases==contexts*6),"L22 complete, no missing packet/mode")
+	print("L22 matrix shard=%d/%d selected=%d contexts=%d cases=%d failures=%d"%[shard,shards,selected,contexts,cases,failures]);quit(int(failures>0))
