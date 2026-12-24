@@ -1,0 +1,98 @@
+name: Encounter Lab matched matrix
+
+# Explicit evidence runs; not a new required per-PR gate.
+on:
+  pull_request:
+    types: [opened, labeled]
+  workflow_dispatch:
+    inputs:
+      cycle:
+        description: Frozen plan cycle (baseline or post)
+        required: true
+        type: choice
+        options: [baseline, post]
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  shards:
+    if: github.event_name == 'workflow_dispatch' || github.event.label.name == 'encounter-baseline' || github.event.label.name == 'encounter-post' || (github.event.action == 'opened' && github.event.pull_request.head.ref == 'lab/l07-baseline-evidence')
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      max-parallel: 12
+      matrix:
+        group: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
+    env:
+      GODOT_VERSION: '4.7.2'
+      CYCLE: ${{ inputs.cycle || (github.event.label.name == 'encounter-post' && 'post' || 'baseline') }}
+      GROUP: ${{ matrix.group }}
+      PLAN: docs/design/evidence/encounter-lab/Scenario-Manifest.json
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Install exact editor
+        shell: bash
+        run: |
+          set -euo pipefail
+          archive="$RUNNER_TEMP/godot.zip"
+          curl --fail --silent --show-error --location --retry 2 "https://github.com/godotengine/godot-builds/releases/download/${GODOT_VERSION}-stable/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip" -o "$archive"
+          unzip -q "$archive" -d "$RUNNER_TEMP/godot"
+          godot="$RUNNER_TEMP/godot/Godot_v${GODOT_VERSION}-stable_linux.x86_64"
+          chmod +x "$godot"
+          echo "GODOT=$godot" >> "$GITHUB_ENV"
+          "$godot" --version
+      - name: Import source and pin matrix
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/encounter"
+          "$GODOT" --headless --path game --editor --import --quit > "$RUNNER_TEMP/encounter/import.log" 2>&1
+          echo "SOURCE_ID=$(git rev-parse HEAD)" >> "$GITHUB_ENV"
+          echo "GAME_TREE=$(git rev-parse HEAD:game)" >> "$GITHUB_ENV"
+          echo '5b352782b22dd772a33c123d9965553b0422e508c84e5cfb2d367b81255334d9  '${PLAN} | sha256sum --check
+      - name: Run four isolated shards
+        shell: bash
+        run: |
+          set -euo pipefail
+          indexes="$(seq "$((GROUP*4))" "$((GROUP*4+3))" | paste -sd,)"
+          python tools/run_l06_shards.py --godot "$GODOT" --repo "$GITHUB_WORKSPACE" --plan "$PLAN" --out "$RUNNER_TEMP/encounter" --shards 48 --workers 2 --indexes "$indexes" --cycle "$CYCLE" --identity "$SOURCE_ID"
+          printf '%s\n' "$GAME_TREE" > "$RUNNER_TEMP/encounter/game-tree.txt"
+      - name: Upload exact shard evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: encounter-${{ env.CYCLE }}-group-${{ matrix.group }}
+          path: ${{ runner.temp }}/encounter/
+          if-no-files-found: error
+  aggregate:
+    needs: shards
+    runs-on: ubuntu-24.04
+    env:
+      CYCLE: ${{ inputs.cycle || (github.event.label.name == 'encounter-post' && 'post' || 'baseline') }}
+      PLAN: docs/design/evidence/encounter-lab/Scenario-Manifest.json
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: encounter-${{ env.CYCLE }}-group-*
+          path: shard-evidence
+      - name: Validate full matrix and generate baseline report
+        shell: bash
+        run: |
+          set -euo pipefail
+          python tools/l07_collect_matrix.py --root shard-evidence --plan "$PLAN" --out evidence --identity "$(git rev-parse HEAD)" --game-tree "$(git rev-parse HEAD:game)" --cycle "$CYCLE"
+          if [ "$CYCLE" = baseline ]; then
+            python tools/encounter_balance_report.py --plan "$PLAN" --baseline evidence/rows.jsonl --attack-key-space model --markdown evidence/baseline.md --json evidence/baseline.json
+            head -60 evidence/baseline.md >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: encounter-${{ env.CYCLE }}-complete-${{ github.event.pull_request.head.sha || github.sha }}
+          path: evidence/
+          if-no-files-found: error
