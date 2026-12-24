@@ -88,15 +88,16 @@ func flight(scene:Sortie,policy:String,observation_hold_ticks:=0)->Dictionary:
 						observed_attack_due[due_key]=true
 						var model_key:=enemy.definition.model_key();opportunity_counts[model_key]=int(opportunity_counts.get(model_key,0))+1
 			if not waves.can_damage(enemy):continue
-			var travel:=maxf(0.0,ship.position.y-enemy.position.y)/(480.0 if scene._cannon.module_id=="plasma_spreader" else 800.0)
+			var travel:=primary_travel(scene,ship.position.y-enemy.position.y)
 			var age:=scene.run.elapsed_time-enemy.started_at+travel
 			if enemy.ambush!=null:age-=enemy.ambush.reveal_start
 			var future:Vector2=enemy.route.position_at(age)
-			var distance:=absf(ship.position.x-future.x)-(720.0 if enemy.required else 0.0)
+			var aim_x:=primary_target_x(scene,future)
+			var distance:=absf(ship.position.x-aim_x)-(720.0 if enemy.required else 0.0)
 			if effective=="commander" and commanders.has(enemy.spawn.id):distance-=1500.0
 			elif effective=="escort" and escorts.has(enemy.spawn.id):distance-=1500.0
 			elif effective=="threat" and enemy.definition.behavior in [Model.Behavior.RAIL_TENDER,Model.Behavior.DRIFT_PYLON,Model.Behavior.MENDER,Model.Behavior.MINE_LAYER,Model.Behavior.DREADNOUGHT,Model.Behavior.WELLWRIGHT,Model.Behavior.RELAY]:distance-=400.0
-			if distance<cost:cost=distance;target=future.x
+			if distance<cost:cost=distance;target=aim_x
 		if effective!="center":
 			for pickup in scene._range._pickups:
 				if pickup.position.y>ship.position.y-200 and pickup.position.y<ship.position.y+26:target=pickup.position.x;break
