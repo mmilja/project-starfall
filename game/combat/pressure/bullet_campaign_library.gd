@@ -332,6 +332,8 @@ static func derive_second_level(base:Dictionary,meta:Dictionary,variants:Array,w
 				return {"q":proof.total,"delta":proof.overlap_delta,"wings":wings,"first_q":first.q,"first_delta":first.delta,"first_wings":stock}
 	return {"q":first.q,"delta":first.delta,"wings":stock,"first_q":first.q,"first_delta":first.delta,"first_wings":stock}
 
+const AuthoredRate:=preload("res://combat/pressure/authored_direct_rate.gd")
+
 static func compile(route:String,seed:String,expert:=false,paced_expert:=false,historical_normal:=false,historical_paced:=false,pressure_revision:=0,density_level:=1)->Dictionary:
 	if density_level not in [1,2] or (density_level==2 and (pressure_revision==0 or expert)):return _bad("Unadmitted derived density setting")
 	if not Dynamic.NormalRecipes.has(route):return _bad("Unknown full Bullet route")
@@ -422,7 +424,13 @@ static func compile(route:String,seed:String,expert:=false,paced_expert:=false,h
 			if estimated>3968:return _bad("Insufficient optional Expert density budget %d after %d reductions"%[estimated,reductions.size()])
 	for index in encounter.waves.size():
 		var original:WaveDefinition=base.encounter.waves[index]
-		if not profiles.has(original.id):continue
+		if not profiles.has(original.id):
+			if density_level==2 and pressure_revision>=5 and not base.added.has(original.id) and original.terminal_encounter==null:
+				var changed:=original.duplicate(false) as WaveDefinition
+				changed.spawns=original.spawns.duplicate()
+				encounter.waves[index]=changed
+				AuthoredRate.apply(encounter,changed)
+			continue
 		var density:Dictionary=profiles[original.id]
 		var metadata:Dictionary=base.added[original.id]
 		var wave:=original.duplicate(false) as WaveDefinition
@@ -436,6 +444,7 @@ static func compile(route:String,seed:String,expert:=false,paced_expert:=false,h
 	if not catalog.errors.is_empty():return _bad(str(catalog.errors))
 	var total:=0;var overlap:=0;var gates:={};var receipts:Array[Dictionary]=[]
 	var evidence:={}
+	var authored_rate:={}
 	for index in encounter.waves.size():
 		var wave:=encounter.waves[index]
 		var row:Dictionary=base.receipts[index].duplicate()
@@ -454,6 +463,12 @@ static func compile(route:String,seed:String,expert:=false,paced_expert:=false,h
 				evidence[wave.id].first_delta=profiles[wave.id].first_delta
 				evidence[wave.id].first_wings=profiles[wave.id].first_wings
 			cost=price.total;overlap+=delta
+		elif density_level==2 and pressure_revision>=5 and not base.added.has(wave.id) and wave.terminal_encounter==null:
+			var direct:=AuthoredRate.prove(wave,catalog)
+			if not direct.ok:return _bad("Original direct subcertificate rejected "+String(wave.id)+": "+direct.reason)
+			if not direct.rows.is_empty():
+				authored_rate[wave.id]=direct
+				cost+=direct.premium_q
 		row.start_q=total;total+=cost;row.end_q=total;row.debit_q=cost
 		if row.kind=="gate":gates[wave.id]=row.start_q
 		row.make_read_only();receipts.append(row)
@@ -468,7 +483,9 @@ static func compile(route:String,seed:String,expert:=false,paced_expert:=false,h
 		if increased==0:return _bad("No stronger certified density in route")
 		manifest.density_level=2
 		manifest.increased_packets=increased
-		if pressure_revision>=5:manifest.rate_profile=2
+		if pressure_revision>=5:
+			manifest.rate_profile=2
+			manifest.authored_rate=authored_rate
 	if historical_normal:manifest.historical_normal=true
 	if historical_paced:manifest.historical_paced=true
 	manifest.make_read_only()

@@ -245,8 +245,13 @@ func _validate_wave(wave: Wave) -> void:
 			if spawn.firing_rate_multiplier!=1:
 				var clear:=clears.get(wave.clear_id) as Clear
 				var path:=routes.get(spawn.route_id) as Route
-				var valid_rate:=spawn.firing_rate_multiplier==2 and enemy.behavior in preload("res://combat/strategy/direct_cadence.gd").TYPES and path!=null and path.exits_on_completion and clear!=null and spawn.id not in clear.required_carriers and spawn.reward_id.is_empty() and spawn.demonstration_module.is_empty() and not spawn.jammed_intent and (not marked.has(spawn.id) or enemy.behavior==Enemy.Behavior.ROOK)
-				if valid_rate and enemy.behavior!=Enemy.Behavior.ROOK:
+				var ordinary:=enemy.behavior in [Enemy.Behavior.ROOK,Enemy.Behavior.BASTION]
+				var valid_rate:=spawn.firing_rate_multiplier==2 and enemy.behavior in preload("res://combat/strategy/direct_cadence.gd").TYPES and path!=null and clear!=null and spawn.demonstration_module.is_empty() and not spawn.jammed_intent and (not marked.has(spawn.id) or enemy.behavior==Enemy.Behavior.ROOK)
+				if valid_rate and not ordinary:
+					valid_rate=path.exits_on_completion and spawn.id not in clear.required_carriers and spawn.reward_id.is_empty()
+				if valid_rate and enemy.behavior==Enemy.Behavior.BASTION:
+					valid_rate=spawn.attack_interval_seconds*.5>.95 and spawn.core_open_seconds>0
+				if valid_rate and enemy.behavior!=Enemy.Behavior.ROOK and path.exits_on_completion and spawn.id not in clear.required_carriers:
 					valid_rate=preload("res://combat/strategy/direct_cadence.gd").valid(spawn,path,enemy.behavior,_field,enemy.radius)
 				if not valid_rate:errors.append("Invalid explicit firing-rate source %s."%spawn.id)
 			if spawn.rook_cadence_multiplier!=1:

@@ -137,7 +137,9 @@ func advance(enemies: Array[WaveDirector.LiveEnemy], time: float, ship_from: Vec
 					else:enemy.next_attack_at=INF
 			Enemy.Behavior.ROOK:
 				if time + RunState.TIME_EPSILON >= enemy.next_attack_at:
-					if enemy.spawn.firing_rate_multiplier==2:
+					if enemy.spawn.firing_rate_multiplier==2 and (not enemy.route.exits_on_completion or enemy.required):
+						enemy.next_attack_at+=ROOK_INTERVAL/float(2*enemy.spawn.rook_cadence_multiplier)
+					elif enemy.spawn.firing_rate_multiplier==2:
 						var rate_clocks:=Cadence.visible_clocks(enemy.ambush.first_attack if enemy.ambush!=null else enemy.spawn.attack_at_seconds,enemy.route,enemy.spawn.rook_cadence_multiplier,2,enemy.ambush.reveal_start if enemy.ambush!=null else 0.0)
 						if enemy.command_resume_at>=0.0 or enemy.command_first_at>=0.0:
 							if enemy.command_resume_at>=0.0:enemy.next_attack_at=enemy.command_resume_at;enemy.command_resume_at=-1.0
@@ -172,10 +174,11 @@ func advance(enemies: Array[WaveDirector.LiveEnemy], time: float, ship_from: Vec
 			Enemy.Behavior.BASTION:
 				if enemy.spawn.firing_rate_multiplier==1 and enemy.spawn.expert_defense_cycles>0 and enemy.expert_defense_commits>=enemy.spawn.expert_defense_cycles:continue
 				if time + RunState.TIME_EPSILON >= enemy.next_attack_at:
-					if enemy.spawn.firing_rate_multiplier==2:_next_direct(enemy)
+					if enemy.spawn.firing_rate_multiplier==2 and (not enemy.route.exits_on_completion or enemy.required):enemy.next_attack_at+=enemy.spawn.attack_interval_seconds*.5
+					elif enemy.spawn.firing_rate_multiplier==2:_next_direct(enemy)
 					else:enemy.next_attack_at += enemy.spawn.attack_interval_seconds
 					if enemy.position.y >= 0.0:
-						enemy.core_open_until = time + enemy.spawn.core_open_seconds
+						enemy.core_open_until = time + enemy.spawn.core_open_seconds/float(enemy.spawn.firing_rate_multiplier)
 						if enemy.spawn.expert_defense_cycles>0:
 							enemy.expert_defense_commits+=1
 							if enemy.spawn.firing_rate_multiplier==1 and enemy.expert_defense_commits>=enemy.spawn.expert_defense_cycles:enemy.next_attack_at=INF

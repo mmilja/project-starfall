@@ -1,0 +1,110 @@
+extends RefCounted
+## Existing authored (non-dynamic) direct firing sources. Preserve all
+## source IDs, rewards, entry positions and actual holding/exit rules.
+## Held actors fire until killed; the existing eight-second reference is
+## only the priced observation horizon, never a runtime attack cap.
+const Enemy:=preload("res://combat/encounters/enemy_definition.gd")
+const Catalog:=preload("res://combat/encounters/encounter_catalog.gd")
+const Reference:=preload("res://combat/pressure/authored_reference.gd")
+const Cadence:=preload("res://combat/strategy/rook_cadence.gd")
+const Field:=preload("res://combat/combat_field.gd")
+const Legality:=preload("res://combat/pressure/static_legality.gd")
+const Price:=preload("res://combat/pressure/quarter_pricing.gd")
+
+static func supported(behavior:int)->bool:
+	return behavior in [Enemy.Behavior.ROOK,Enemy.Behavior.BASTION]
+
+static func clocks(actor:SpawnEvent,path:FlightRoute,behavior:int,mark:AmbushEvent,held:bool,rate:int)->Array[float]:
+	var shift:=mark.reveal_start if mark!=null else 0.0
+	var first:=mark.first_attack if mark!=null else actor.attack_at_seconds
+	var period:=actor.attack_interval_seconds if behavior==Enemy.Behavior.BASTION else Cadence.BASE_INTERVAL
+	var end_at:=path.travel_seconds+shift+(Reference.HOLD_REFERENCE_SECONDS if held else 0.0)
+	var result:Array[float]=[]
+	if period<=0.0 or rate not in [1,2]:return result
+	if not held and behavior==Enemy.Behavior.ROOK:
+		return Cadence.visible_clocks(first,path,actor.rook_cadence_multiplier,rate,shift)
+	var fire:=first
+	while fire<end_at-.000001:
+		if path.position_at(fire-shift).y>=0:result.append(fire)
+		fire+=period/rate
+	return result
+
+static func apply(enc:CombatEncounter,wave:WaveDefinition)->void:
+	var catalog:=Catalog.new(enc)
+	for i in wave.spawns.size():
+		var actor:SpawnEvent=wave.spawns[i]
+		var def:EnemyDefinition=catalog.enemies[actor.enemy_id]
+		if not supported(def.behavior) or not actor.demonstration_module.is_empty():continue
+		var copy:=actor.duplicate(false) as SpawnEvent
+		copy.firing_rate_multiplier=2
+		wave.spawns[i]=copy
+
+## Direct-source subcertificate for the original waves. All actual direct
+## bands are checked against the unchanged conservative witness validator.
+## Other authored mechanics retain their own source contracts and must be
+## reverified jointly before activation; this is not a full wave proof.
+static func prove(wave:WaveDefinition,catalog:Catalog)->Dictionary:
+	var rows:Array[Dictionary]=[]
+	var hazards:Array[Dictionary]=[]
+	var meaningful:Array[Vector2i]=[]
+	var duration:=0;var premium:=0
+	var clear:WaveClear=catalog.clears[wave.clear_id]
+	for actor in wave.spawns:
+		var def:EnemyDefinition=catalog.enemies[actor.enemy_id]
+		var path:FlightRoute=catalog.routes[actor.route_id]
+		var held:=not path.exits_on_completion or actor.id in clear.required_carriers
+		var mark:AmbushEvent
+		for candidate in wave.ambushes:
+			if candidate.spawn_id==actor.id:mark=candidate;break
+		var shift:=mark.reveal_start if mark!=null else 0.0
+		var finish:=ceili((actor.at_seconds+path.travel_seconds+shift+(Reference.HOLD_REFERENCE_SECONDS if held else 0.0))*60.0)
+		var begin:=roundi(actor.at_seconds*60)
+		if finish>begin:meaningful.append(Vector2i(begin,finish));duration=maxi(duration,finish)
+		if actor.firing_rate_multiplier!=2 or not supported(def.behavior):continue
+		var stock:=clocks(actor,path,def.behavior,mark,held,1)
+		var faster:=clocks(actor,path,def.behavior,mark,held,2)
+		if stock.is_empty() or faster.is_empty():return {"ok":false,"reason":"No direct source opportunity "+String(actor.id)}
+		var warning:=.95 if def.behavior==Enemy.Behavior.BASTION else Cadence.WARNING
+		var speed:=480.0 if def.behavior==Enemy.Behavior.BASTION else 440.0
+		var half:=13.0 if def.behavior==Enemy.Behavior.BASTION else 14.0
+		for index in faster.size():
+			var fire:=faster[index]
+			var f:=roundi((actor.at_seconds+fire)*60.0)
+			var c:=roundi((actor.at_seconds+fire-warning)*60.0)
+			var muzzle:=path.position_at(fire-shift)+Vector2(0,def.radius)
+			if not Field.CLASSIC.has_point(muzzle) or not Field.CLASSIC.has_point(path.position_at(fire-warning-shift)) or (mark!=null and fire-warning<mark.reveal_end):
+				return {"ok":false,"reason":"Hidden original warning or muzzle "+String(actor.id)}
+			var low:=INF;var high:=-INF
+			for tick in range(c,f+1):
+				var at:=path.position_at(float(tick)/60-actor.at_seconds-shift)
+				low=minf(low,at.x);high=maxf(high,at.x)
+			var e:=f+ceili(maxf(0.0,960-muzzle.y)/speed*60)+1
+			hazards.append({"id":StringName("%s:original%d"%[actor.id,index]),"channel":actor.id,"kind":&"projectile","span":Vector2i(f,e),"band":Vector2(low-half,high+half),"cue":c,"independent":true,"closure":false})
+			meaningful.append(Vector2i(c,e));duration=maxi(duration,e)
+		var q:=ceili(float(Reference.QUARTERS[def.behavior])*maxi(0,faster.size()-stock.size())/maxi(1,stock.size()))
+		premium+=q
+		rows.append({"id":actor.id,"held":held,"stock":stock,"faster":faster,"premium_q":q,"finite_capped":faster.size()<=stock.size()})
+	if rows.is_empty():return {"ok":true,"rows":[],"premium_q":0}
+	var fail:Dictionary={}
+	var witnesses:Array[Dictionary]=[]
+	var geometry:={"duration":duration,"envelopes_complete":true,"introduces":[],"carriers":0,"groups":0,"meaningful":meaningful,"hazards":hazards,"witnesses":[],"ingress":[]}
+	# A stationary center gun need not force the two starting sides to
+	# cross its lane. Each advertised ingress has its own verified egress.
+	for ingress in [72.0,648.0]:
+		var accepted:=false
+		for lane:float in [ingress,360.0,288.0,432.0,216.0,504.0,144.0,576.0,110.0,610.0,72.0,648.0]:
+			var points:Array[Vector2]=[Vector2(0,ingress),Vector2(15,ingress)]
+			var move:=ceili(absf(lane-ingress)/400*60)
+			if move>0:points.append(Vector2(15+move,lane))
+			points.append(Vector2(duration,lane))
+			var label:=&"left" if ingress==72 else &"right"
+			var witness:={"ingress":label,"start_band":Vector2(ingress,ingress),"end_band":Vector2(lane,lane),"points":points}
+			geometry.witnesses=[witness];geometry.ingress=[label]
+			var check:=Legality.validate(geometry,Vector2(72,648),400.0,12.0)
+			if check.ok:witnesses.append(witness);accepted=true;break
+			fail=check
+		if not accepted:return fail
+	geometry.witnesses=witnesses;geometry.ingress=[&"left",&"right"]
+	var check:=Legality.validate(geometry,Vector2(72,648),400.0,12.0)
+	if check.ok:return {"ok":true,"rows":rows,"premium_q":premium,"direct_geometry":geometry,"scope":"direct source subcertificate"}
+	return check

@@ -1310,6 +1310,26 @@ static func compile(route:String,seed:String,recipe:String,historical_normal:=fa
 			if not found or copy.drops.size()!=1 or not is_equal_approx(copy.drops[0].at_seconds,6.0):return _bad("Missing exact Beacon supply")
 			var supply:=copy.drops[0].duplicate(false) as WaveDefinition.Drop;supply.at_seconds=4.8;copy.drops[0]=supply
 			tuned[copy.id]={"actor":"beacon_bastion","from":7.0,"to":5.4,"cache_from":6.0,"cache_to":4.8}
+		# The original Signal wing and marked Rook used to commit at the
+		# very edge/after the visible body exited. Shared first-clock
+		# changes leave both modes the same real visible flight path.
+		if pressure_revision>=5 and copy.id in [&"split_signal",&"picket_line"]:
+			var changed_wave:=copy.duplicate(false) as WaveDefinition
+			changed_wave.spawns=copy.spawns.duplicate();changed_wave.ambushes=copy.ambushes.duplicate()
+			for j in changed_wave.spawns.size():
+				var actor:=changed_wave.spawns[j]
+				if actor.id!=&"signal_wing":continue
+				var adjusted:=actor.duplicate(false) as SpawnEvent
+				adjusted.attack_at_seconds=2.4
+				changed_wave.spawns[j]=adjusted
+			for j in changed_wave.ambushes.size():
+				var mark:=changed_wave.ambushes[j]
+				if mark.spawn_id!=&"signal_rook":continue
+				var adjusted:=mark.duplicate(false) as AmbushEvent
+				adjusted.first_attack=3.2
+				changed_wave.ambushes[j]=adjusted
+			copy=changed_wave
+			tuned[copy.id]={"original_direct_clock":true,"old_signature":Pacing.signature(original),"new_signature":Pacing.signature(copy)}
 		enc.waves.append(copy)
 	if added.size()!=specs.size():return _bad("Missing recipe insertion")
 	var catalog:=Catalog.new(enc,Field.CLASSIC)
