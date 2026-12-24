@@ -7,7 +7,7 @@ const WING_CLOCK_EXCEPTIONS:=[&"r20_2_1",&"r21_2_3",&"r21_3_2",&"r21_4_1",&"r21_
 const CADENCE_RELIEF:=[&"r18_entry_sweep",&"r18_entry_patrol",&"r18_last_sweep",&"r19_approach_rail",&"r19_loading_rail",&"r19_furnace_rail",&"r20_2_4",&"r20_4_2",&"r21_1_4",&"r21_5_1",&"r22_1_5",&"r22_3_4",&"r22_5_4",&"r23_1_5",&"r23_2_3",&"r23_3_7"]
 const SECOND_CLOCK_EXCEPTIONS:=[&"r18_relay_patrol",&"r20_3_1",&"r20_5_1",&"r22_4_2",&"r23_1_2",&"r23_1_7",&"r23_2_1",&"r23_3_2",&"r23_3_4",&"r23_3_8"]
 const SECOND_GROUP_EXCEPTIONS:=[]
-const THIRD_CLOCK_EXCEPTIONS:=[]
+const THIRD_CLOCK_EXCEPTIONS:=[&"split_brood",&"r20_1_4",&"r21_5_3"]
 const THIRD_GROUP_EXCEPTIONS:=[]
 const Enemy:=preload("res://combat/encounters/enemy_definition.gd")
 

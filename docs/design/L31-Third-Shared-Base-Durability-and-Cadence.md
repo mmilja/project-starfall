@@ -24,3 +24,7 @@ Raw previous evidence (gzip deterministic):
 287ca4495d3bbc249a848635dd61717134675b6a35ab9e5af5428c87b76146f9  docs/design/evidence/base-difficulty/L30-Completed-contexts.jsonl.gz
 e26b08fdbfc74156741fcacdb5406da06912019fa5cdf4d430917945b0420847  docs/design/evidence/base-difficulty/L30-Completed-rows.jsonl.gz
 6e2f2f43cc28d384a1269422b26cb06dcb5009e3e464180e18f4bb3f1f227554  docs/design/evidence/base-difficulty/L30-Completed-summary.md
+
+## Source-proof corrections
+
+The initial third recurrence was inadmissible for Picket's full visible tell and the short-period Hive assembly group; retain 0.81 for them (and the earlier 0.9 Dreadnought/Ghostwing limits). Direct/group and boss cancellation fixtures pass with those limits. The actual original `split_brood` doubled source failed concurrent pressure at tick 336. Expert directed `r20_1_4` and `r21_5_3` failed concurrent pressure at ticks 192 and 168 respectively. Retain their previously admitted clocks rather than relax any constraints; same health increment and roster. Underlying Normal catalog HP across 591 actors is 6,448 → 7,405 (+14.84% over L28, +5.63% from L30's 7,010). Exact routed matchup HP remains measured in the full matrix.
