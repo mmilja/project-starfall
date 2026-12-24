@@ -253,7 +253,7 @@ func _validate_wave(wave: Wave) -> void:
 						var fire:=spawn.attack_at_seconds+i*spawn.attack_interval_seconds
 						if not _field.has_point(path.position_at(fire-.95)) or not _field.has_point(path.position_at(fire)+Vector2(0,enemy.radius)):valid_defense=false
 				if not valid_defense:errors.append("Invalid finite Expert armored schedule %s."%spawn.id)
-			if spawn.firing_interval_scale not in [1.0,.9,.81]:errors.append("Invalid shared firing interval scale %s."%spawn.id)
+			if spawn.firing_interval_scale not in [1.0,.9,.81,.729]:errors.append("Invalid shared firing interval scale %s."%spawn.id)
 			if spawn.firing_rate_multiplier!=1:
 				var clear:=clears.get(wave.clear_id) as Clear
 				var path:=routes.get(spawn.route_id) as Route

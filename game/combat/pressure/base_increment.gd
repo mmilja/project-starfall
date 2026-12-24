@@ -7,10 +7,12 @@ const WING_CLOCK_EXCEPTIONS:=[&"r20_2_1",&"r21_2_3",&"r21_3_2",&"r21_4_1",&"r21_
 const CADENCE_RELIEF:=[&"r18_entry_sweep",&"r18_entry_patrol",&"r18_last_sweep",&"r19_approach_rail",&"r19_loading_rail",&"r19_furnace_rail",&"r20_2_4",&"r20_4_2",&"r21_1_4",&"r21_5_1",&"r22_1_5",&"r22_3_4",&"r22_5_4",&"r23_1_5",&"r23_2_3",&"r23_3_7"]
 const SECOND_CLOCK_EXCEPTIONS:=[&"r18_relay_patrol",&"r20_3_1",&"r20_5_1",&"r22_4_2",&"r23_1_2",&"r23_1_7",&"r23_2_1",&"r23_3_2",&"r23_3_4",&"r23_3_8"]
 const SECOND_GROUP_EXCEPTIONS:=[]
+const THIRD_CLOCK_EXCEPTIONS:=[]
+const THIRD_GROUP_EXCEPTIONS:=[]
 const Enemy:=preload("res://combat/encounters/enemy_definition.gd")
 
 static func hp(value:int,key:StringName=&"",revision:=9)->int:
-	var factor:=HEALTH_FACTOR*HEALTH_FACTOR if revision>=10 else HEALTH_FACTOR
+	var factor:=1.157625 if revision>=11 else (HEALTH_FACTOR*HEALTH_FACTOR if revision>=10 else HEALTH_FACTOR)
 	var bucket:=((value+1) >> 1)
 	var scaled_bucket:=roundi(bucket*factor)
 	var rounded:=roundi(value*factor)
@@ -33,7 +35,10 @@ static func apply_actor(actor:SpawnEvent,behavior:int,revision:=9,wave_id:String
 	var scale:=INTERVAL_FACTOR
 	if revision>=10 and behavior not in [Enemy.Behavior.DREADNOUGHT,Enemy.Behavior.GHOSTWING] and wave_id not in SECOND_CLOCK_EXCEPTIONS:
 		scale=.81
-	if behavior==Enemy.Behavior.BASTION and actor.attack_interval_seconds*scale*.5<=.95:scale=INTERVAL_FACTOR
+	if revision>=11 and scale==.81 and behavior!=Enemy.Behavior.PICKET and wave_id not in THIRD_CLOCK_EXCEPTIONS:
+		scale=.729
+	if behavior==Enemy.Behavior.BASTION and actor.attack_interval_seconds*scale*.5<=.95:
+		scale=.81 if scale==.729 and actor.attack_interval_seconds*.81*.5>.95 else INTERVAL_FACTOR
 	actor.firing_interval_scale=scale
 	if behavior==Enemy.Behavior.BASTION:actor.attack_interval_seconds*=scale
 
@@ -44,6 +49,8 @@ static func apply_groups(wave:WaveDefinition,revision:=9)->void:
 		if group.firing_interval_scale!=1.0 or wave.id in [&"r21_2_1",&"r21_4_2"] or wave.id in FULL_CLOCK_EXCEPTIONS or wave.id in WING_CLOCK_EXCEPTIONS:continue
 		var copy:=group.duplicate(false) as ConductorGroup
 		var scale:=.81 if revision>=10 and wave.id not in SECOND_CLOCK_EXCEPTIONS and wave.id not in SECOND_GROUP_EXCEPTIONS else INTERVAL_FACTOR
+		if revision>=11 and scale==.81 and wave.id not in THIRD_CLOCK_EXCEPTIONS and wave.id not in THIRD_GROUP_EXCEPTIONS:
+			if float(copy.escorts.size())*copy.lead+copy.rest>3.001 and (float(copy.escorts.size())*copy.lead+copy.rest)*.729>float(copy.escorts.size())*copy.lead:scale=.729
 		if (float(copy.escorts.size())*copy.lead+copy.rest)*scale<=float(copy.escorts.size())*copy.lead:scale=INTERVAL_FACTOR
 		copy.firing_interval_scale=scale
 		# Scale the complete recurrence, not the physical warning lead.

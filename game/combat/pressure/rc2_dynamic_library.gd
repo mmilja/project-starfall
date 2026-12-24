@@ -46,7 +46,7 @@ const COUNT_LAYOUTS:=preload("res://combat/pressure/count_pressure_layouts.gd")
 # a bounded private sector experiment with more paid authored entries.
 const COUNT_SECTOR_LIMIT:=6144
 static func sector_q_limit(revision:int)->int:
-	return COUNT_SECTOR_LIMIT if revision in [8,9,10] else Price.MAX_Q
+	return COUNT_SECTOR_LIMIT if revision in [8,9,10,11] else Price.MAX_Q
 
 static func _bad(reason:String)->Dictionary:return {"ok":false,"reason":reason}
 
@@ -1291,7 +1291,7 @@ static func _pool(template:String,variants:Array,route:="",wave_id:="pool",press
 
 
 static func compile(route:String,seed:String,recipe:String,historical_normal:=false,historical_paced:=false,pressure_revision:=0)->Dictionary:
-	if pressure_revision not in [0,Shared.VERSION,2,3,4,5,6,7,8,9,10] or (pressure_revision!=0 and (historical_normal or historical_paced)):return _bad("Unknown or historical shared base revision")
+	if pressure_revision not in [0,Shared.VERSION,2,3,4,5,6,7,8,9,10,11] or (pressure_revision!=0 and (historical_normal or historical_paced)):return _bad("Unknown or historical shared base revision")
 	if historical_paced and (recipe!="r38_expert" or historical_normal):return _bad("Historical paced source requires exact released Expert recipe")
 	if historical_normal and recipe!=NormalRecipes.get(route):return _bad("Historical Normal source requires exact route recipe")
 	var specs:=recipe_for(route,recipe,historical_normal or historical_paced)

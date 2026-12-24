@@ -30,3 +30,7 @@ L29 archived exact evidence SHA-256:
 c2bfa75cfc59ed0010bb5d076b099e3612d50c88d5c546516cd44e140fea6f6a  docs/design/evidence/base-difficulty/L29-Completed-contexts.jsonl.gz
 71550ba203bbb027507a202c76848fd59fff72cf01ded65f703336418ef882f3  docs/design/evidence/base-difficulty/L29-Completed-rows.jsonl.gz
 6cec20485616f2c9f23a2d32b6706d2d5e3836d806c1ed0e684b501f31ec77cc  docs/design/evidence/base-difficulty/L29-Completed-summary.md
+
+## Completed result
+
+Exact run [51646388118](https://github.com/mmilja/project-starfall/actions/runs/51646388118) passed all 19 jobs; all 1,296 flights cleared, including 432 ×2. Normal shots 1604→1621, Bullet Hell 3300→3356, ×2 5556→5640; contacts 14→13, 4→4, 4→4. No genuine defeat or unfinished run. Raw exact evidence is archived in L30-Completed-*; owner subsequently authorized additional steps until failures or a clearer result.
