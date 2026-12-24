@@ -1,0 +1,778 @@
+{
+  "version": 1,
+  "purpose": "Shared-base calibration at authored sector entry tier, independently seeded modes",
+  "modes": [
+    "Normal",
+    "Bullet Hell",
+    "Bullet Hell ×2"
+  ],
+  "primaries": [
+    "pulse_cannon",
+    "plasma_spreader",
+    "warden_plasma_cannon",
+    "flare_cannon",
+    "threadbeam",
+    "crossline_cannon"
+  ],
+  "policy": "threat",
+  "aim": "geometry",
+  "contexts": [
+    {
+      "route": "orbital_defense",
+      "packet": "guarded_dives",
+      "source_models": [
+        "bastion",
+        "needle",
+        "relay"
+      ],
+      "source_families": [
+        "armor_window",
+        "direct_fire",
+        "interception",
+        "linked_protection",
+        "mixed_roles",
+        "protects:relay→bastion"
+      ],
+      "entry_rank": 3,
+      "roots": [
+        240001,
+        250001
+      ]
+    },
+    {
+      "route": "orbital_defense",
+      "packet": "r18_dive_screen",
+      "source_models": [
+        "needle",
+        "rook"
+      ],
+      "source_families": [
+        "armor_window",
+        "demo:warden_missile_rack",
+        "direct_fire",
+        "interception",
+        "rule:evasive"
+      ],
+      "entry_rank": 3,
+      "roots": [
+        240001,
+        250001
+      ]
+    },
+    {
+      "route": "orbital_defense",
+      "packet": "r18_entry_patrol",
+      "source_models": [
+        "picket",
+        "rook"
+      ],
+      "source_families": [
+        "armor_window",
+        "demo:plasma_spreader",
+        "direct_fire",
+        "interception",
+        "multi_gunner"
+      ],
+      "entry_rank": 3,
+      "roots": [
+        240001,
+        250001
+      ]
+    },
+    {
+      "route": "orbital_defense",
+      "packet": "r18_entry_sweep",
+      "source_models": [
+        "picket",
+        "rook",
+        "wraith"
+      ],
+      "source_families": [
+        "direct_fire",
+        "evasive_crossing",
+        "interception",
+        "mixed_roles",
+        "multi_gunner",
+        "raised_cadence",
+        "rule:bullet_cadence3"
+      ],
+      "entry_rank": 3,
+      "roots": [
+        240001,
+        250001
+      ]
+    },
+    {
+      "route": "orbital_defense",
+      "packet": "r18_last_sweep",
+      "source_models": [
+        "bastion",
+        "rook",
+        "wraith"
+      ],
+      "source_families": [
+        "armor_window",
+        "demo:warden_plasma_cannon",
+        "direct_fire",
+        "evasive_crossing",
+        "mixed_roles"
+      ],
+      "entry_rank": 3,
+      "roots": [
+        240001,
+        250001
+      ]
+    },
+    {
+      "route": "orbital_defense",
+      "packet": "r18_relay_patrol",
+      "source_models": [
+        "relay",
+        "rook"
+      ],
+      "source_families": [
+        "armor_window",
+        "demo:crossline_cannon",
+        "direct_fire",
+        "linked_protection",
+        "protects:relay→rook",
+        "rule:support_control"
+      ],
+      "entry_rank": 3,
+      "roots": [
+        240001,
+        250001
+      ]
+    },
+    {
+      "route": "dead_colony",
+      "packet": "r19_approach_patrol",
+      "source_models": [
+        "coordinator",
+        "rook"
+      ],
+      "source_families": [
+        "direct_fire",
+        "multi_gunner",
+        "rule:commander_sync"
+      ],
+      "entry_rank": 6,
+      "roots": [
+        240002,
+        250002
+      ]
+    },
+    {
+      "route": "dead_colony",
+      "packet": "r19_approach_rail",
+      "source_models": [
+        "escort",
+        "rook",
+        "wraith"
+      ],
+      "source_families": [
+        "area_denial",
+        "armor_window",
+        "demo:rail_capacitor",
+        "direct_fire",
+        "evasive_crossing",
+        "hazard:rail",
+        "mixed_roles"
+      ],
+      "entry_rank": 6,
+      "roots": [
+        240002,
+        250002
+      ]
+    },
+    {
+      "route": "dead_colony",
+      "packet": "r19_furnace_flank",
+      "source_models": [
+        "barge",
+        "escort",
+        "rook"
+      ],
+      "source_families": [
+        "direct_fire",
+        "escort_release",
+        "mixed_roles",
+        "multi_gunner",
+        "rule:bullet_volatile_late",
+        "rule:volatile_target",
+        "salvage_logistics"
+      ],
+      "entry_rank": 6,
+      "roots": [
+        240002,
+        250002
+      ]
+    },
+    {
+      "route": "dead_colony",
+      "packet": "r19_gantry_dive",
+      "source_models": [
+        "mender",
+        "needle",
+        "rook"
+      ],
+      "source_families": [
+        "direct_fire",
+        "interception",
+        "mixed_roles",
+        "raised_cadence",
+        "repair",
+        "rule:evasive"
+      ],
+      "entry_rank": 6,
+      "roots": [
+        240002,
+        250002
+      ]
+    },
+    {
+      "route": "dead_colony",
+      "packet": "r19_gantry_rail",
+      "source_models": [
+        "rail",
+        "rook",
+        "wraith"
+      ],
+      "source_families": [
+        "area_denial",
+        "direct_fire",
+        "evasive_crossing",
+        "hazard:rail",
+        "mixed_roles",
+        "raised_cadence"
+      ],
+      "entry_rank": 6,
+      "roots": [
+        240002,
+        250002
+      ]
+    },
+    {
+      "route": "dead_colony",
+      "packet": "r19_salvage_dive",
+      "source_models": [
+        "mine",
+        "needle",
+        "rook"
+      ],
+      "source_families": [
+        "armor_window",
+        "demo:sweep_disc",
+        "direct_fire",
+        "interception",
+        "mine_deployment",
+        "mixed_roles",
+        "raised_cadence",
+        "rule:evasive"
+      ],
+      "entry_rank": 6,
+      "roots": [
+        240002,
+        250002
+      ]
+    },
+    {
+      "route": "dead_colony",
+      "packet": "r19_salvage_link",
+      "source_models": [
+        "relay",
+        "rook"
+      ],
+      "source_families": [
+        "armor_window",
+        "demo:anchor_shot",
+        "direct_fire",
+        "linked_protection",
+        "protects:relay→rook",
+        "rule:support_control"
+      ],
+      "entry_rank": 6,
+      "roots": [
+        240002,
+        250002
+      ]
+    },
+    {
+      "route": "crimson_nebula",
+      "packet": "r20_1_1",
+      "source_models": [
+        "ghostwing",
+        "needle",
+        "rook"
+      ],
+      "source_families": [
+        "direct_fire",
+        "evasive_crossing",
+        "interception",
+        "mixed_roles",
+        "multi_gunner",
+        "raised_cadence"
+      ],
+      "entry_rank": 8,
+      "roots": [
+        240003,
+        250003
+      ]
+    },
+    {
+      "route": "crimson_nebula",
+      "packet": "r20_1_2",
+      "source_models": [
+        "needle",
+        "rook"
+      ],
+      "source_families": [
+        "armor_window",
+        "demo:threadbeam",
+        "direct_fire",
+        "interception",
+        "rule:evasive"
+      ],
+      "entry_rank": 8,
+      "roots": [
+        240003,
+        250003
+      ]
+    },
+    {
+      "route": "crimson_nebula",
+      "packet": "r20_1_4",
+      "source_models": [
+        "coordinator",
+        "rook"
+      ],
+      "source_families": [
+        "direct_fire",
+        "multi_gunner",
+        "rule:commander_alternate"
+      ],
+      "entry_rank": 8,
+      "roots": [
+        240003,
+        250003
+      ]
+    },
+    {
+      "route": "crimson_nebula",
+      "packet": "r20_4_2",
+      "source_models": [
+        "relay",
+        "rook"
+      ],
+      "source_families": [
+        "armor_window",
+        "demo:flare_cannon",
+        "direct_fire",
+        "linked_protection",
+        "protects:relay→rook"
+      ],
+      "entry_rank": 8,
+      "roots": [
+        240003,
+        250003
+      ]
+    },
+    {
+      "route": "crimson_nebula",
+      "packet": "r20_4_3",
+      "source_models": [
+        "ghostwing",
+        "needle",
+        "rook"
+      ],
+      "source_families": [
+        "direct_fire",
+        "evasive_crossing",
+        "interception",
+        "mixed_roles"
+      ],
+      "entry_rank": 8,
+      "roots": [
+        240003,
+        250003
+      ]
+    },
+    {
+      "route": "the_hive",
+      "packet": "queens_corridor",
+      "source_models": [
+        "bastion",
+        "coordinator",
+        "escort",
+        "relay"
+      ],
+      "source_families": [
+        "armor_window",
+        "commander_escorts",
+        "direct_fire",
+        "linked_protection",
+        "mixed_roles",
+        "orders:coordinator→escort",
+        "protects:relay→coordinator"
+      ],
+      "entry_rank": 8,
+      "roots": [
+        240004,
+        250004
+      ]
+    },
+    {
+      "route": "the_hive",
+      "packet": "r21_1_1",
+      "source_models": [
+        "coordinator",
+        "escort",
+        "rook"
+      ],
+      "source_families": [
+        "armor_window",
+        "commander_escorts",
+        "direct_fire",
+        "mixed_roles",
+        "orders:coordinator→escort",
+        "rule:hive_delivery"
+      ],
+      "entry_rank": 8,
+      "roots": [
+        240004,
+        250004
+      ]
+    },
+    {
+      "route": "the_hive",
+      "packet": "r21_1_3",
+      "source_models": [
+        "needle",
+        "rook"
+      ],
+      "source_families": [
+        "armor_window",
+        "demo:interceptor_pod",
+        "direct_fire",
+        "interception",
+        "rule:evasive"
+      ],
+      "entry_rank": 8,
+      "roots": [
+        240004,
+        250004
+      ]
+    },
+    {
+      "route": "the_hive",
+      "packet": "r21_2_2",
+      "source_models": [
+        "relay",
+        "rook"
+      ],
+      "source_families": [
+        "direct_fire",
+        "linked_protection",
+        "multi_gunner",
+        "protects:relay→rook",
+        "rule:support_control"
+      ],
+      "entry_rank": 8,
+      "roots": [
+        240004,
+        250004
+      ]
+    },
+    {
+      "route": "the_hive",
+      "packet": "r21_4_3",
+      "source_models": [
+        "escort",
+        "relay",
+        "rook"
+      ],
+      "source_families": [
+        "armor_window",
+        "demo:relay_pod",
+        "direct_fire",
+        "linked_protection",
+        "mixed_roles",
+        "multi_gunner",
+        "protects:relay→rook",
+        "rule:volatile_target"
+      ],
+      "entry_rank": 8,
+      "roots": [
+        240004,
+        250004
+      ]
+    },
+    {
+      "route": "the_hive",
+      "packet": "r21_5_3",
+      "source_models": [
+        "coordinator",
+        "rook"
+      ],
+      "source_families": [
+        "direct_fire",
+        "multi_gunner",
+        "rule:commander_sync"
+      ],
+      "entry_rank": 8,
+      "roots": [
+        240004,
+        250004
+      ]
+    },
+    {
+      "route": "the_hive",
+      "packet": "r21_5_4",
+      "source_models": [
+        "brood_carrier",
+        "rook"
+      ],
+      "source_families": [
+        "armor_window",
+        "carrier_deploy",
+        "deploys:brood_carrier→rook",
+        "direct_fire",
+        "multi_gunner"
+      ],
+      "entry_rank": 8,
+      "roots": [
+        240004,
+        250004
+      ]
+    },
+    {
+      "route": "event_horizon",
+      "packet": "r22_1_1",
+      "source_models": [
+        "lens",
+        "rook"
+      ],
+      "source_families": [
+        "area_denial",
+        "armor_window",
+        "direct_fire",
+        "hazard:curve",
+        "rule:lens_control"
+      ],
+      "entry_rank": 9,
+      "roots": [
+        240005,
+        250005
+      ]
+    },
+    {
+      "route": "event_horizon",
+      "packet": "r22_3_1",
+      "source_models": [
+        "lens",
+        "rook"
+      ],
+      "source_families": [
+        "area_denial",
+        "armor_window",
+        "direct_fire",
+        "hazard:curve",
+        "rule:lens_control"
+      ],
+      "entry_rank": 9,
+      "roots": [
+        240005,
+        250005
+      ]
+    },
+    {
+      "route": "event_horizon",
+      "packet": "r22_4_2",
+      "source_models": [
+        "rook",
+        "wellwright"
+      ],
+      "source_families": [
+        "area_denial",
+        "direct_fire",
+        "multi_gunner",
+        "raised_cadence"
+      ],
+      "entry_rank": 9,
+      "roots": [
+        240005,
+        250005
+      ]
+    },
+    {
+      "route": "event_horizon",
+      "packet": "r22_4_4",
+      "source_models": [
+        "grappler",
+        "rook",
+        "scout"
+      ],
+      "source_families": [
+        "area_denial",
+        "direct_fire",
+        "hazard:tether",
+        "interception",
+        "mixed_roles",
+        "raised_cadence"
+      ],
+      "entry_rank": 9,
+      "roots": [
+        240005,
+        250005
+      ]
+    },
+    {
+      "route": "event_horizon",
+      "packet": "r22_5_2",
+      "source_models": [
+        "lens",
+        "pylon",
+        "rook"
+      ],
+      "source_families": [
+        "area_denial",
+        "armor_window",
+        "direct_fire",
+        "hazard:curve",
+        "mixed_roles",
+        "raised_cadence"
+      ],
+      "entry_rank": 9,
+      "roots": [
+        240005,
+        250005
+      ]
+    },
+    {
+      "route": "final_armada",
+      "packet": "r23_1_2",
+      "source_models": [
+        "relay",
+        "rook"
+      ],
+      "source_families": [
+        "armor_window",
+        "demo:signal_dart",
+        "direct_fire",
+        "linked_protection",
+        "protects:relay→rook"
+      ],
+      "entry_rank": 9,
+      "roots": [
+        240006,
+        250006
+      ]
+    },
+    {
+      "route": "final_armada",
+      "packet": "r23_1_4",
+      "source_models": [
+        "coordinator",
+        "escort",
+        "rook"
+      ],
+      "source_families": [
+        "armor_window",
+        "commander_escorts",
+        "direct_fire",
+        "mixed_roles",
+        "orders:coordinator→escort",
+        "rule:hive_delivery"
+      ],
+      "entry_rank": 9,
+      "roots": [
+        240006,
+        250006
+      ]
+    },
+    {
+      "route": "final_armada",
+      "packet": "r23_1_7",
+      "source_models": [
+        "broadside",
+        "needle",
+        "rook"
+      ],
+      "source_families": [
+        "direct_fire",
+        "heavy_artillery",
+        "interception",
+        "mixed_roles",
+        "multi_gunner",
+        "raised_cadence"
+      ],
+      "entry_rank": 9,
+      "roots": [
+        240006,
+        250006
+      ]
+    },
+    {
+      "route": "final_armada",
+      "packet": "r23_2_4",
+      "source_models": [
+        "bulwark",
+        "rook"
+      ],
+      "source_families": [
+        "armor_window",
+        "direct_fire",
+        "linked_protection",
+        "multi_gunner",
+        "protects:bulwark→rook",
+        "raised_cadence"
+      ],
+      "entry_rank": 9,
+      "roots": [
+        240006,
+        250006
+      ]
+    },
+    {
+      "route": "final_armada",
+      "packet": "r23_3_1",
+      "source_models": [
+        "courier",
+        "guard",
+        "rook"
+      ],
+      "source_families": [
+        "armor_window",
+        "carrier_deploy",
+        "deploys:courier→rook",
+        "direct_fire",
+        "mixed_roles",
+        "multi_gunner",
+        "rule:fleet_control"
+      ],
+      "entry_rank": 9,
+      "roots": [
+        240006,
+        250006
+      ]
+    },
+    {
+      "route": "final_armada",
+      "packet": "r23_3_8",
+      "source_models": [
+        "dreadnought",
+        "rook"
+      ],
+      "source_families": [
+        "direct_fire",
+        "heavy_artillery",
+        "multi_gunner"
+      ],
+      "entry_rank": 9,
+      "roots": [
+        240006,
+        250006
+      ]
+    }
+  ]
+}
