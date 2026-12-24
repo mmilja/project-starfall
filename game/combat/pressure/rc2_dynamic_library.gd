@@ -34,6 +34,7 @@ const Dreadnought:=preload("res://combat/strategy/dreadnought_pattern.gd")
 const Ghostwing:=preload("res://combat/strategy/ghostwing_pattern.gd")
 const Picket:=preload("res://combat/strategy/picket_pattern.gd")
 const Shared:=preload("res://combat/pressure/shared_base_pressure.gd")
+const DirectCadence:=preload("res://combat/strategy/direct_cadence.gd")
 const Threat:=preload("res://combat/enemy_threats.gd")
 const VARIANTS:=["base","light_shape","light_health","fast_path","light","heavy_shape","heavy_health","slow_path","heavy"]
 const TEMPLATES:=["armada_dreadnought","armada_broadside","armada_bulwark","horizon_wellwright","horizon_pylon","horizon_grappler","brood_convoy","ghost_reentry","ghost_cross","colony_mender","colony_mine","colony_tender","colony_barge","picket_patrol","picket_sweep","patrol_pair","pincer_dive","relay_choice","relay_tight","side_pressure","gantry_rail","nebula_reentry","nebula_cross","hive_assembly","hive_cross","lens_escort","lens_cross","fleet_orders","fleet_screen","bullet_wings","bullet_curve"]
@@ -447,9 +448,11 @@ static func legality(wave:WaveDefinition,catalog:Catalog,strategy:Dictionary={})
 			Enemy.Behavior.BROADSIDE:
 				if enemy.model_id!=&"broadside" or spawn.broadside_lanes.size()!=2 or spawn.attack_at_seconds<Threat.ROOK_WARNING+.5 or ambush!=null:return _bad("Broadside needs two visible fitted lane ports")
 				var count:=0;var fire:=spawn.attack_at_seconds
+				var rate:=spawn.firing_rate_multiplier
+				var clocks:=DirectCadence.clocks(spawn,route,enemy.behavior,rate)
 				while fire<route.travel_seconds-.000001:
-					if count>=2:return _bad("Broadside has more than two finite volleys")
-					var lane:=spawn.broadside_lanes[count]
+					if count>=clocks.size():return _bad("Broadside has more than its finite volleys")
+					var lane:=spawn.broadside_lanes[DirectCadence.pattern_index(count,rate)]
 					if absf(lane.x)+lane.y*.5>enemy.radius:return _bad("Broadside warning or muzzle outside fitted hull")
 					var at:=route.position_at(fire)
 					var muzzle:=at+Vector2(lane.x,enemy.radius)
@@ -458,10 +461,12 @@ static func legality(wave:WaveDefinition,catalog:Catalog,strategy:Dictionary={})
 						if route.position_at(float(tick)/60).distance_to(at)>.01:return _bad("Broadside moves during committed warning")
 					var f:=roundi((spawn.at_seconds+fire)*60.0);var cue:=roundi((spawn.at_seconds+fire-Threat.ROOK_WARNING)*60.0)
 					var e:=f+ceili(maxf(0.0,960+strategy.get("tail_margin",0.0)-muzzle.y)/440.0*60)+1
-					hazards.append({"id":StringName("%s:broadside%d"%[spawn.id,count]),"kind":&"projectile","span":Vector2i(f,e),"band":Vector2(muzzle.x-lane.y*.5,muzzle.x+lane.y*.5),"cue":cue,"independent":true,"closure":false})
+					var hazard:={"id":StringName("%s:broadside%d"%[spawn.id,count]),"kind":&"projectile","span":Vector2i(f,e),"band":Vector2(muzzle.x-lane.y*.5,muzzle.x+lane.y*.5),"cue":cue,"independent":true,"closure":false}
+					if rate==2:hazard.channel=spawn.id
+					hazards.append(hazard)
 					meaningful.append(Vector2i(cue,e));duration=maxi(duration,e)
-					count+=1;fire+=Threat.ROOK_INTERVAL
-				if count!=2 or route.travel_seconds<fire-Threat.ROOK_INTERVAL+.5:return _bad("Broadside requires two alternating visible commitments and recovery")
+					count+=1;fire=(clocks[count] if count<clocks.size() else INF) if rate==2 else fire+Threat.ROOK_INTERVAL
+				if count!=clocks.size() or route.travel_seconds<clocks.back()+.5:return _bad("Broadside requires finite alternating visible commitments and recovery")
 			Enemy.Behavior.DRIFT_PYLON:
 				var owned:=wave.curves.filter(func(ev):return ev.attack_id==spawn.controlled_attack_id and not ev.attack_id.is_empty())
 				if enemy.model_id!=&"pylon" or owned.size()!=1:return _bad("Pylon lacks exact owned curve")
@@ -486,34 +491,33 @@ static func legality(wave:WaveDefinition,catalog:Catalog,strategy:Dictionary={})
 					var lens:=Wellwright.lens(route.position_at(fire),enemy.radius,index)
 					hazards.append({"id":StringName("%s:well%d"%[spawn.id,index]),"kind":&"rail","span":Vector2i(f,e),"band":Vector2(lens.x-Wellwright.WIDTH*.5,lens.x+Wellwright.WIDTH*.5),"cue":cue,"independent":true,"closure":true})
 					meaningful.append(Vector2i(cue,e));duration=maxi(duration,e)
-			Enemy.Behavior.DREADNOUGHT:
-				for index in Dreadnought.COUNT:
-					var fire:=spawn.attack_at_seconds+index*Dreadnought.INTERVAL
+			Enemy.Behavior.DREADNOUGHT,Enemy.Behavior.GHOSTWING,Enemy.Behavior.PICKET:
+				var rate:=spawn.firing_rate_multiplier
+				var clocks:=DirectCadence.clocks(spawn,route,enemy.behavior,rate)
+				for index in clocks.size():
+					var fire:=clocks[index]
 					var f:=roundi((spawn.at_seconds+fire)*60.0)
-					var cue:=roundi((spawn.at_seconds+fire-Dreadnought.WARNING)*60.0)
-					var envelope:=Dreadnought.envelope(route.position_at(fire),enemy.radius,index,960.0+strategy.get("tail_margin",0.0))
+					var cue:=roundi((spawn.at_seconds+fire-DirectCadence.warning(enemy.behavior))*60.0)
+					var muzzle:=route.position_at(fire)+Vector2(0,enemy.radius)
+					var bottom:=960.0+float(strategy.get("tail_margin",0.0))
+					var envelope:Dictionary
+					var kind:String
+					match enemy.behavior:
+						Enemy.Behavior.DREADNOUGHT:
+							envelope=Dreadnought.envelope(route.position_at(fire),enemy.radius,DirectCadence.pattern_index(index,rate),bottom)
+							kind="dreadnought%d"%index
+						Enemy.Behavior.GHOSTWING:
+							envelope=Ghostwing.envelope(muzzle,bottom)
+							kind="ghostwing" if rate==1 else "ghostwing%d"%index
+						Enemy.Behavior.PICKET:
+							envelope=Picket.envelope(muzzle,bottom,enemy.picket_aim_slope)
+							wide_picket=wide_picket or enemy.picket_aim_slope>0.0
+							kind="picket" if rate==1 else "picket%d"%index
 					var e:=f+ceili(envelope.seconds*60)+1
-					hazards.append({"id":StringName("%s:dreadnought%d"%[spawn.id,index]),"kind":&"projectile","span":Vector2i(f,e),"band":envelope.band,"cue":cue,"independent":true,"closure":false})
+					var hazard:={"id":StringName("%s:%s"%[spawn.id,kind]),"kind":&"projectile","span":Vector2i(f,e),"band":envelope.band,"cue":cue,"independent":true,"closure":false}
+					if rate==2:hazard.channel=spawn.id
+					hazards.append(hazard)
 					meaningful.append(Vector2i(cue,e));duration=maxi(duration,e)
-			Enemy.Behavior.GHOSTWING:
-				var fire:=spawn.attack_at_seconds
-				var f:=roundi((spawn.at_seconds+fire)*60.0)
-				var cue:=roundi((spawn.at_seconds+fire-Ghostwing.WARNING)*60.0)
-				var muzzle:=route.position_at(fire)+Vector2(0,enemy.radius)
-				var envelope:=Ghostwing.envelope(muzzle,960.0+strategy.get("tail_margin",0.0))
-				var e:=f+ceili(envelope.seconds*60)+1
-				hazards.append({"id":StringName("%s:ghostwing"%spawn.id),"kind":&"projectile","span":Vector2i(f,e),"band":envelope.band,"cue":cue,"independent":true,"closure":false})
-				meaningful.append(Vector2i(cue,e));duration=maxi(duration,e)
-			Enemy.Behavior.PICKET:
-				var fire:=spawn.attack_at_seconds
-				var f:=roundi((spawn.at_seconds+fire)*60.0)
-				var cue:=roundi((spawn.at_seconds+fire-Picket.WARNING)*60.0)
-				var muzzle:=route.position_at(fire)+Vector2(0,enemy.radius)
-				var envelope:=Picket.envelope(muzzle,960.0+strategy.get("tail_margin",0.0),enemy.picket_aim_slope)
-				wide_picket=wide_picket or enemy.picket_aim_slope>0.0
-				var e:=f+ceili(envelope.seconds*60)+1
-				hazards.append({"id":StringName("%s:picket"%spawn.id),"kind":&"projectile","span":Vector2i(f,e),"band":envelope.band,"cue":cue,"independent":true,"closure":false})
-				meaningful.append(Vector2i(cue,e));duration=maxi(duration,e)
 			Enemy.Behavior.ROOK:
 				var fire:=spawn.attack_at_seconds if ambush==null else ambush.first_attack
 				var first_override:float=strategy.get("rook_first",{}).get(spawn.id,-1.0)
@@ -596,7 +600,9 @@ static func legality(wave:WaveDefinition,catalog:Catalog,strategy:Dictionary={})
 				if spawn.id not in strategy.get("volatile_roles",[]):return _bad("No verified role envelope")
 				var fire:=spawn.attack_at_seconds
 				var count:=0
-				while fire<route.travel_seconds-0.000001 and (spawn.expert_defense_cycles==0 or count<spawn.expert_defense_cycles):
+				var rate:=spawn.firing_rate_multiplier
+				var clocks:=DirectCadence.clocks(spawn,route,enemy.behavior,rate)
+				while fire<route.travel_seconds-0.000001 and (rate==2 or spawn.expert_defense_cycles==0 or count<spawn.expert_defense_cycles):
 					var f:=roundi((spawn.at_seconds+fire)*60.0)
 					var cue:=roundi((spawn.at_seconds+fire-Threat.BASTION_WARNING)*60.0)
 					var muzzle:=route.position_at(fire)+Vector2(0,enemy.radius)
@@ -606,9 +612,11 @@ static func legality(wave:WaveDefinition,catalog:Catalog,strategy:Dictionary={})
 						var pos:=route.position_at(float(i)/60-spawn.at_seconds)
 						low=minf(low,pos.x);high=maxf(high,pos.x)
 					var e:=f+ceili(maxf(0.0,960+strategy.get("tail_margin",0.0)-muzzle.y)/480.0*60)+1
-					hazards.append({"id":StringName("%s:heavy%d"%[spawn.id,count]),"kind":&"projectile","span":Vector2i(f,e),"band":Vector2(low-Threat.HEAVY_RADIUS,high+Threat.HEAVY_RADIUS),"cue":cue,"independent":true,"closure":false})
+					var hazard:={"id":StringName("%s:heavy%d"%[spawn.id,count]),"kind":&"projectile","span":Vector2i(f,e),"band":Vector2(low-Threat.HEAVY_RADIUS,high+Threat.HEAVY_RADIUS),"cue":cue,"independent":true,"closure":false}
+					if rate==2:hazard.channel=spawn.id
+					hazards.append(hazard)
 					meaningful.append(Vector2i(cue,e));duration=maxi(duration,e)
-					count+=1;fire+=spawn.attack_interval_seconds
+					count+=1;fire=(clocks[count] if count<clocks.size() else INF) if rate==2 else fire+spawn.attack_interval_seconds
 				if count==0:return _bad("Heavy never presents a real threat")
 			Enemy.Behavior.SCREEN_GUARD:
 				if spawn.plate_normals.size()!=2 or spawn.plate_recovery_seconds<=0.0 or not wave.spawns.any(func(a):return not a.reinforcement_ids.is_empty()):return _bad("Unpriced independent Guard")
@@ -788,11 +796,12 @@ static func source_price_facts(wave:WaveDefinition,catalog:Catalog)->Dictionary:
 			continue
 		if def.behavior not in [Enemy.Behavior.PICKET,Enemy.Behavior.GHOSTWING]:continue
 		var path:FlightRoute=catalog.routes[actor.route_id]
-		var muzzle:=path.position_at(actor.attack_at_seconds)+Vector2(0,def.radius)
+		var last:=DirectCadence.clocks(actor,path,def.behavior,actor.firing_rate_multiplier).back() as float
+		var muzzle:=path.position_at(last)+Vector2(0,def.radius)
 		var tail:float=(Picket.envelope(muzzle,960.0,def.picket_aim_slope) if def.behavior==Enemy.Behavior.PICKET else Ghostwing.envelope(muzzle,960.0)).seconds
 		for row in facts.rows:
 			if row.id==actor.id:
-				row.spans=[Reference.seconds(actor.at_seconds,actor.at_seconds+maxf(path.travel_seconds,actor.attack_at_seconds+tail))]
+				row.spans=[Reference.seconds(actor.at_seconds,actor.at_seconds+maxf(path.travel_seconds,last+tail))]
 				if def.behavior==Enemy.Behavior.PICKET and def.picket_aim_slope>0.0:
 					var old_band:Vector2=Picket.envelope(muzzle,960.0).band
 					var new_band:Vector2=Picket.envelope(muzzle,960.0,def.picket_aim_slope).band
@@ -853,11 +862,11 @@ static func source_price_facts(wave:WaveDefinition,catalog:Catalog)->Dictionary:
 			if row.id==actor.id:row.q+=premium
 	for actor in wave.spawns:
 		if actor.firing_rate_multiplier!=2:continue
-		var cadence:=preload("res://combat/strategy/rook_cadence.gd")
 		var route:FlightRoute=catalog.routes[actor.route_id]
-		var normal_count:=cadence.visible_clocks(actor.attack_at_seconds,route,actor.rook_cadence_multiplier,1).size()
-		var double_count:=cadence.visible_clocks(actor.attack_at_seconds,route,actor.rook_cadence_multiplier,2).size()
-		var premium:=ceili(float(Reference.QUARTERS[Enemy.Behavior.ROOK])*maxi(0,double_count-normal_count)/maxi(1,normal_count))
+		var behavior:int=catalog.enemies[actor.enemy_id].behavior
+		var normal_count:=DirectCadence.clocks(actor,route,behavior,1).size()
+		var double_count:=DirectCadence.clocks(actor,route,behavior,2).size()
+		var premium:=ceili(float(Reference.QUARTERS[behavior])*maxi(0,double_count-normal_count)/maxi(1,normal_count))
 		for row in facts.rows:
 			if row.id==actor.id:row.q+=premium
 	# One channel per owner, not per ray. Charge additional ray-time
@@ -1091,6 +1100,13 @@ static func apply_pressure_revision(enc:CombatEncounter,w:WaveDefinition,route:S
 		var wide:=def.duplicate(false) as EnemyDefinition;wide.picket_aim_slope=0.20
 		enc.enemies[enc.enemies.find(def)]=wide;aimed.append(a.id)
 	baseline.aimed=aimed
+	# Keep the entire marked ambush and its original warning clock. Shift
+	# the shared ordinary Wraith arrival so the extra direct volley does
+	# not coincide with three other independent physical sources.
+	if revision>=5 and route=="crimson_nebula" and not w.ambushes.is_empty():
+		for actor in w.spawns:
+			if cat.enemies[actor.enemy_id].behavior==Enemy.Behavior.WRAITH:
+				actor.at_seconds+=.6
 	return baseline
 
 ## Each randomized slot's alternatives have the same proven source debit.

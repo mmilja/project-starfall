@@ -3351,7 +3351,7 @@ func _draw_specials() -> void:
 			EnemyDefinition.Behavior.BROADSIDE:
 				if enemy.lane_locked:
 					var origin := enemy.lane_origin
-					var width := enemy.spawn.broadside_lanes[enemy.lane_index].y
+					var width := enemy.spawn.broadside_lanes[EnemyThreats.DirectCadence.pattern_index(enemy.lane_index,enemy.spawn.firing_rate_multiplier)].y
 					draw_line(enemy.position, enemy.position.lerp(origin, 0.4 + 0.6 * progress), EnemyThreats.ROOK_COLOR, 6)
 					draw_rect(Rect2(origin - Vector2(width/2, 0), Vector2(width, bottom-origin.y)), broadside_ink, false, 2 + extra)
 	for mine in _waves.mines:

@@ -12,6 +12,7 @@ const Demo:=preload("res://combat/strategy/equipment_demo_patterns.gd")
 const Dreadnought:=preload("res://combat/strategy/dreadnought_pattern.gd")
 const Ghostwing:=preload("res://combat/strategy/ghostwing_pattern.gd")
 const Picket:=preload("res://combat/strategy/picket_pattern.gd")
+const DirectCadence:=preload("res://combat/strategy/direct_cadence.gd")
 const Cadence:=preload("res://combat/strategy/rook_cadence.gd")
 const ROOK_INTERVAL := Cadence.BASE_INTERVAL
 const ROOK_WARNING := Cadence.WARNING
@@ -76,15 +77,18 @@ func advance(enemies: Array[WaveDirector.LiveEnemy], time: float, ship_from: Vec
 			continue
 		match enemy.definition.behavior:
 			Enemy.Behavior.BROADSIDE:
-				var lane := enemy.spawn.broadside_lanes[enemy.lane_index]
+				if not is_finite(enemy.next_attack_at):continue
+				var lane := enemy.spawn.broadside_lanes[DirectCadence.pattern_index(enemy.lane_index,2) if enemy.spawn.firing_rate_multiplier==2 else enemy.lane_index]
 				if not enemy.lane_locked and time + RunState.TIME_EPSILON >= enemy.next_attack_at - ROOK_WARNING:
 					enemy.lane_locked = true
 					enemy.lane_origin = enemy.position + Vector2(lane.x, enemy.radius)
 				if enemy.lane_locked and time + RunState.TIME_EPSILON >= enemy.next_attack_at:
 					_fire_from(enemy, enemy.lane_origin, time, broadside_fired, lane.y * 0.5 - 5.0)
 					enemy.lane_locked = false
-					enemy.lane_index = (enemy.lane_index + 1) % enemy.spawn.broadside_lanes.size()
-					enemy.next_attack_at += ROOK_INTERVAL
+					if enemy.spawn.firing_rate_multiplier==2:_next_direct(enemy)
+					else:
+						enemy.lane_index = (enemy.lane_index + 1) % enemy.spawn.broadside_lanes.size()
+						enemy.next_attack_at += ROOK_INTERVAL
 			Enemy.Behavior.DREADNOUGHT:
 				if enemy.withdrawing() or enemy.visibility<1.0 or enemy.position.y<0.0:continue
 				if not enemy.lane_locked and time+RunState.TIME_EPSILON>=enemy.next_attack_at-Dreadnought.WARNING:
@@ -92,13 +96,15 @@ func advance(enemies: Array[WaveDirector.LiveEnemy], time: float, ship_from: Vec
 					enemy.lane_locked=true
 				if enemy.lane_locked and time+RunState.TIME_EPSILON>=enemy.next_attack_at:
 					if enemy.position.distance_to(enemy.lane_origin)<=.01:
-						for ray in Dreadnought.rays(enemy.lane_origin,enemy.radius,enemy.lane_index):
+						for ray in Dreadnought.rays(enemy.lane_origin,enemy.radius,DirectCadence.pattern_index(enemy.lane_index,enemy.spawn.firing_rate_multiplier)):
 							emitting_source=ThreatSource.new(ThreatSource.Kind.ENEMY_MUZZLE,enemy.spawn.id,enemy.serial,ray.origin,time)
 							dreadnought_fired.emit(ray.origin,ray.direction)
 							emitting_source=null
 					enemy.lane_locked=false
-					enemy.lane_index+=1
-					enemy.next_attack_at=enemy.next_attack_at+Dreadnought.INTERVAL if enemy.lane_index<Dreadnought.COUNT else INF
+					if enemy.spawn.firing_rate_multiplier==2:_next_direct(enemy)
+					else:
+						enemy.lane_index+=1
+						enemy.next_attack_at=enemy.next_attack_at+Dreadnought.INTERVAL if enemy.lane_index<Dreadnought.COUNT else INF
 			Enemy.Behavior.GHOSTWING:
 				if enemy.withdrawing() or enemy.visibility<1.0 or enemy.position.y<0.0:continue
 				if not enemy.lane_locked and time+RunState.TIME_EPSILON>=enemy.next_attack_at-Ghostwing.WARNING:
@@ -111,7 +117,8 @@ func advance(enemies: Array[WaveDirector.LiveEnemy], time: float, ship_from: Vec
 						ghostwing_fired.emit(muzzle)
 						emitting_source=null
 					enemy.lane_locked=false
-					enemy.next_attack_at=INF
+					if enemy.spawn.firing_rate_multiplier==2:_next_direct(enemy)
+					else:enemy.next_attack_at=INF
 			Enemy.Behavior.PICKET:
 				if enemy.withdrawing() or enemy.visibility<1.0 or enemy.position.y<0.0:continue
 				if not enemy.lane_locked and time+RunState.TIME_EPSILON>=enemy.next_attack_at-Picket.WARNING:
@@ -126,7 +133,8 @@ func advance(enemies: Array[WaveDirector.LiveEnemy], time: float, ship_from: Vec
 						picket_fired.emit(muzzle,enemy.picket_direction)
 						emitting_source=null
 					enemy.lane_locked=false
-					enemy.next_attack_at=INF
+					if enemy.spawn.firing_rate_multiplier==2:_next_direct(enemy)
+					else:enemy.next_attack_at=INF
 			Enemy.Behavior.ROOK:
 				if time + RunState.TIME_EPSILON >= enemy.next_attack_at:
 					if enemy.spawn.firing_rate_multiplier==2:
@@ -162,15 +170,22 @@ func advance(enemies: Array[WaveDirector.LiveEnemy], time: float, ship_from: Vec
 						dive_contact.emit()
 						dive_contact_source.emit(enemy.serial, _dive_fraction(start, end, radius, contact_start))
 			Enemy.Behavior.BASTION:
-				if enemy.spawn.expert_defense_cycles>0 and enemy.expert_defense_commits>=enemy.spawn.expert_defense_cycles:continue
+				if enemy.spawn.firing_rate_multiplier==1 and enemy.spawn.expert_defense_cycles>0 and enemy.expert_defense_commits>=enemy.spawn.expert_defense_cycles:continue
 				if time + RunState.TIME_EPSILON >= enemy.next_attack_at:
-					enemy.next_attack_at += enemy.spawn.attack_interval_seconds
+					if enemy.spawn.firing_rate_multiplier==2:_next_direct(enemy)
+					else:enemy.next_attack_at += enemy.spawn.attack_interval_seconds
 					if enemy.position.y >= 0.0:
 						enemy.core_open_until = time + enemy.spawn.core_open_seconds
 						if enemy.spawn.expert_defense_cycles>0:
 							enemy.expert_defense_commits+=1
-							if enemy.expert_defense_commits>=enemy.spawn.expert_defense_cycles:enemy.next_attack_at=INF
+							if enemy.spawn.firing_rate_multiplier==1 and enemy.expert_defense_commits>=enemy.spawn.expert_defense_cycles:enemy.next_attack_at=INF
 						_fire_from(enemy, enemy.position + Vector2(0, enemy.radius), time, heavy_fired)
+
+
+func _next_direct(enemy:WaveDirector.LiveEnemy)->void:
+	var clocks:=DirectCadence.clocks(enemy.spawn,enemy.route,enemy.definition.behavior,2)
+	enemy.lane_index+=1
+	enemy.next_attack_at=enemy.started_at+clocks[enemy.lane_index] if enemy.lane_index<clocks.size() else INF
 
 
 func draw(canvas: Node2D, enemies: Array[WaveDirector.LiveEnemy], time: float, field_bottom: float, field_left := 0.0, field_right := float(Arena.FIELD_SIZE.x), visual: Dictionary = {}) -> void:
@@ -238,7 +253,7 @@ func draw(canvas: Node2D, enemies: Array[WaveDirector.LiveEnemy], time: float, f
 		match enemy.definition.behavior:
 			Enemy.Behavior.DREADNOUGHT:
 				if enemy.lane_locked and until_attack<=Dreadnought.WARNING and enemy.visibility>=1.0:
-					for ray in Dreadnought.rays(enemy.lane_origin,enemy.radius,enemy.lane_index):
+					for ray in Dreadnought.rays(enemy.lane_origin,enemy.radius,DirectCadence.pattern_index(enemy.lane_index,enemy.spawn.firing_rate_multiplier)):
 						canvas.draw_circle(ray.origin,3.0+extra,rook)
 						canvas.draw_line(ray.origin+ray.direction*4,ray.origin+ray.direction*22,rook,2.0+extra,true)
 			Enemy.Behavior.GHOSTWING:

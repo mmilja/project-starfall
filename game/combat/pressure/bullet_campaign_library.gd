@@ -187,14 +187,13 @@ static func overlap_ticks(proof:Dictionary)->int:
 		total+=maxi(0,count[tick]-1)
 	return total
 
-## First implementation slice of owner-requested twice firing frequency.
-## Mark only real finite ordinary Rook sources, never special/required
-## contracts. Other firing roles require their own finite clock admission.
+## Mark real finite direct firing sources; marked special contracts retain
+## their authored source proof until their own cadence is implemented.
 static func apply_double_rate(enc:CombatEncounter,wave:WaveDefinition)->void:
 	var cat:=Catalog.new(enc)
 	for i in wave.spawns.size():
 		var actor:SpawnEvent=wave.spawns[i];var def:EnemyDefinition=cat.enemies[actor.enemy_id]
-		if def.behavior!=EnemyDefinition.Behavior.ROOK or actor.id in cat.clears[wave.clear_id].required_carriers or not actor.reward_id.is_empty() or not actor.demonstration_module.is_empty() or actor.jammed_intent or wave.ambushes.any(func(a):return a.spawn_id==actor.id):continue
+		if def.behavior not in preload("res://combat/strategy/direct_cadence.gd").TYPES or actor.id in cat.clears[wave.clear_id].required_carriers or not actor.reward_id.is_empty() or not actor.demonstration_module.is_empty() or actor.jammed_intent or wave.ambushes.any(func(a):return a.spawn_id==actor.id):continue
 		var copy:=actor.duplicate(false) as SpawnEvent;copy.firing_rate_multiplier=2;wave.spawns[i]=copy
 
 static func compare_packet(template:String,variant:String,right:bool,wings:Array,route:="",wave_id:="density_probe",pressure_revision:=0,double_rate:=false)->Dictionary:
@@ -249,7 +248,7 @@ static func verify_profile(template:String,variants:Array,wings:Array,route:="",
 ## Reprice each admitted wing layout against the tuning revision. An unsafe
 ## original layout may be replaced only by a deterministic finite layout
 ## that proves the same duration, overlap gain, and equal pool debit.
-static func derive_profile(base:Dictionary,meta:Dictionary,variants:Array,wave_id:StringName,stock:Dictionary)->Dictionary:
+static func derive_profile(base:Dictionary,meta:Dictionary,variants:Array,wave_id:StringName,stock:Dictionary,require_double:=false)->Dictionary:
 	var candidates:Array=[stock.wings]
 	# Change arrival offset, not warning/escape mechanics, when the shared
 	# base made a formerly legal combination overlap illegally.
@@ -266,9 +265,22 @@ static func derive_profile(base:Dictionary,meta:Dictionary,variants:Array,wave_i
 					var wing:Array=stock.wings[i].duplicate();wing[0]=x;wing[1]=offset
 					var layout:Array=stock.wings.duplicate(true);layout[i]=wing
 					if layout not in candidates:candidates.append(layout)
+	# A regular profile must also admit its same-hull double-rate descendant.
+	# Choose the common regular layout once; never remove a wing only in ×2.
+	if require_double:
+		for i in stock.wings.size():
+			for offset:float in [0.0,.6,1.2,1.8,2.4,3.0,3.6,4.2]:
+				for fire:float in [1.8,2.1,2.4,2.7]:
+					var wing:Array=stock.wings[i].duplicate();wing[1]=offset;wing[2]=fire
+					var layout:Array=stock.wings.duplicate(true);layout[i]=wing
+					if layout not in candidates:candidates.append(layout)
 	for wings in candidates:
 		var proof:=verify_profile(meta.template,variants,wings,base.route,String(wave_id),base.pressure_revision)
-		if proof.ok:return {"q":proof.total,"delta":proof.overlap_delta,"wings":wings}
+		if not proof.ok:continue
+		if require_double:
+			var faster:=verify_profile(meta.template,variants,wings,base.route,String(wave_id),base.pressure_revision,true)
+			if not faster.ok or faster.total<=proof.total:continue
+		return {"q":proof.total,"delta":proof.overlap_delta,"wings":wings}
 	return {}
 
 ## Stronger density is generated from the already admitted first level.
@@ -334,7 +346,7 @@ static func compile(route:String,seed:String,expert:=false,paced_expert:=false,h
 		var density:=profile_for(key,expert,original.id,paced_expert and not historical_paced,historical_normal)
 		if density.is_empty():return _bad("Uncalibrated actual packet pool "+key)
 		if pressure_revision!=0:
-			density=derive_profile(base,metadata,variants,original.id,density)
+			density=derive_profile(base,metadata,variants,original.id,density,pressure_revision>=5 and not expert)
 			if density.is_empty():return _bad("No legal derived layout "+String(original.id))
 			if density_level==2 and pressure_revision>=5:
 				var rate:=verify_profile(metadata.template,variants,density.wings,route,String(original.id),pressure_revision,true)

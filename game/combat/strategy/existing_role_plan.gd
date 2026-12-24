@@ -3,6 +3,7 @@ extends RefCounted
 ## No new attack cadence or route motion: incompatible sources are refused.
 const Plan := preload("res://combat/strategy/class_action_plan.gd")
 const Enemy := preload("res://combat/encounters/enemy_definition.gd")
+const DirectCadence:=preload("res://combat/strategy/direct_cadence.gd")
 const Threats := preload("res://combat/enemy_threats.gd")
 const Director := preload("res://combat/wave_director.gd")
 const Field := preload("res://combat/combat_field.gd")
@@ -40,9 +41,15 @@ static func compile(event: SpawnEvent, enemy: EnemyDefinition, route: FlightRout
 	if effect in [&"volley",&"heavy_lane",&"broadside"]:
 		var warning := roundi((Threats.BASTION_WARNING if effect == &"heavy_lane" else Threats.ROOK_WARNING)*60.0)
 		var interval:float = event.attack_interval_seconds if effect == &"heavy_lane" else Threats.ROOK_INTERVAL
-		if effect==&"volley" and event.firing_rate_multiplier==2:interval/=float(2*event.rook_cadence_multiplier)
+		if event.firing_rate_multiplier==2:interval/=float(2*event.rook_cadence_multiplier if effect==&"volley" else 2)
 		if interval*60.0 <= warning+6: return null
 		var due_seconds := event.attack_at_seconds
+		var clocks:Array[float]=[]
+		var clock_index:=0
+		if event.firing_rate_multiplier==2:
+			clocks=DirectCadence.clocks(event,route,enemy.behavior,2)
+			if clocks.is_empty():return null
+			due_seconds=clocks[0]
 		var due := floori(due_seconds*60.0+0.00001)
 		var start := 0
 		# The existing actor may have several scheduled shots during its
@@ -58,7 +65,11 @@ static func compile(event: SpawnEvent, enemy: EnemyDefinition, route: FlightRout
 				var tail := ceili((Field.CLASSIC.size.y+2.0*RangeTool.PICKUP_RADIUS)/speed*60.0)+1
 				actions.append(_action(StringName("shot_%d"%actions.size()),effect,&"existing_muzzle",lengths,tail))
 				start = due+4
-			due_seconds += interval
+			if event.firing_rate_multiplier==2:
+				clock_index+=1
+				if clock_index>=clocks.size():break
+				due_seconds=clocks[clock_index]
+			else:due_seconds+=interval
 			due = floori(due_seconds*60.0+0.00001)
 		if actions.is_empty() or start > end: return null
 		# Last recovery continues to finite source exit. Actor movement and
