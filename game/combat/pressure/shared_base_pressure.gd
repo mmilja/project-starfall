@@ -54,7 +54,7 @@ static func _apply_existing(enc:CombatEncounter,w:WaveDefinition,route:String)->
 ## support, protected cargo, controlled attacks and specialist windows.
 ## Additive even HP steps preserve stock shape/health variant price parity;
 ## actual packet proof and fixed route budgets still decide admission.
-const EXPOSURE_HP:={&"rook":24,&"picket":12,&"ghostwing":18,&"broadside":14,&"dreadnought":24,&"wraith":8}
+const EXPOSURE_HP:={&"rook":12,&"picket":8,&"ghostwing":12,&"broadside":10,&"dreadnought":18,&"wraith":6}
 const LATER_EXPOSURE:={"orbital_defense":0,"dead_colony":2,"crimson_nebula":4,"the_hive":4,"event_horizon":6,"final_armada":6}
 
 static func exposure_increment(model:StringName,route:String,revision:int)->int:

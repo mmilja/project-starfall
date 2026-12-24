@@ -1,13 +1,13 @@
 name: Derived shared base source qualification
 on:
   pull_request:
-    types: [opened, labeled]
+    types: [opened, labeled, synchronize]
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
   source:
-    if: github.event_name == 'workflow_dispatch' || github.event.label.name == 'derived-source' || (github.event.action == 'opened' && github.event.pull_request.head.ref == 'lab/l22-derived-entry')
+    if: github.event_name == 'workflow_dispatch' || github.event.label.name == 'derived-source' || ((github.event.action == 'opened' || github.event.action == 'synchronize') && github.event.pull_request.head.ref == 'lab/l22-derived-entry')
     runs-on: ubuntu-24.04
     strategy:
       fail-fast: false

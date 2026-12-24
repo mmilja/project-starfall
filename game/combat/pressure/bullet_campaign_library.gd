@@ -320,12 +320,49 @@ static func compile(route:String,seed:String,expert:=false,paced_expert:=false,h
 				if reserved.has(original.id):
 					density={"q":density.q,"delta":density.delta,"wings":density.wings,"first_q":density.q,"first_delta":density.delta,"first_wings":density.wings}
 				else:density=derive_second_level(base,metadata,variants,original.id,density)
+		profiles[original.id]=density
+	# The revision-2 Expert hybrid may exhaust the finite 4096-quarter
+	# ledger after adding extra wing durability. Keep the shared base
+	# unchanged; reserve room for the existing directed grammar. Reduce
+	# optional second wings only, never a protected/strategy packet or
+	# the first density wing. Every alternate layout is independently priced.
+	# 128q is a conservative technical reserve over the measured Expert
+	# grammar premiums in the initial source census (35-67q); the exact
+	# final grammar still must verify the entire route under 4096.
+	var reductions:Array=[]
+	if pressure_revision==2 and expert:
+		var estimated:int=base.total_q
+		for row in base.receipts:
+			if profiles.has(row.wave):estimated+=profiles[row.wave].q-row.debit_q
+		if estimated>3968:
+			var recipe:=load("res://combat/strategy/campaign_strategy_recipe.gd")
+			var domain:=preload("res://combat/core_attempt_seed.gd").EXPERT_BULLET_CAMPAIGN
+			var protected:Dictionary=recipe.rules(route,domain)
+			for pair in recipe.return_rules(base,domain):protected[pair.from_wave]=true;protected[pair.to_wave]=true
+			var ids:Array=profiles.keys();ids.sort()
+			for id in ids:
+				if estimated<=3968:break
+				var current:Dictionary=profiles[id]
+				if protected.has(id) or current.wings.size()<2:continue
+				var meta:Dictionary=base.added[id]
+				var variants:Array=base.pools[id].prices.keys() if base.pools.has(id) else [meta.variant]
+				var wings:Array=[current.wings[0]]
+				var proof:=verify_profile(meta.template,variants,wings,route,String(id),pressure_revision)
+				if not proof.ok or proof.total>=current.q:continue
+				reductions.append({"wave":id,"from_q":current.q,"to_q":proof.total})
+				estimated-=current.q-proof.total
+				profiles[id]={"q":proof.total,"delta":proof.overlap_delta,"wings":wings}
+			if estimated>3968:return _bad("Insufficient optional Expert density budget %d after %d reductions"%[estimated,reductions.size()])
+	for index in encounter.waves.size():
+		var original:WaveDefinition=base.encounter.waves[index]
+		if not profiles.has(original.id):continue
+		var density:Dictionary=profiles[original.id]
+		var metadata:Dictionary=base.added[original.id]
 		var wave:=original.duplicate(false) as WaveDefinition
 		wave.spawns=original.spawns.duplicate()
 		encounter.waves[index]=wave
 		for i in density.wings.size():
 			add_wing(encounter,wave,String(wave.id)+"_bh_"+str(i),metadata.right,density.wings[i],route,pressure_revision)
-		profiles[wave.id]=density
 	var catalog:=Catalog.new(encounter,Dynamic.Field.CLASSIC)
 	if not catalog.errors.is_empty():return _bad(str(catalog.errors))
 	var total:=0;var overlap:=0;var gates:={};var receipts:Array[Dictionary]=[]
@@ -355,6 +392,7 @@ static func compile(route:String,seed:String,expert:=false,paced_expert:=false,h
 	receipts.make_read_only()
 	var manifest:={"ok":true,"version":2 if paced_expert else VERSION,"mode":"expert_bullet_campaign" if expert else "bullet_campaign","route":route,"seed":seed,"base":base,"encounter":encounter,"base_signature":base.source_signature,"source_signature":Signature.signature(encounter),"receipts":receipts,"total_q":total,"gates":gates,"overlap_ticks":overlap,"evidence":evidence}
 	if pressure_revision!=0:manifest.pressure_revision=pressure_revision
+	if not reductions.is_empty():manifest.expert_density_reductions=reductions
 	if density_level==2:
 		var increased:=0
 		for proof in evidence.values():increased+=int(proof.density_q>proof.first_q)
