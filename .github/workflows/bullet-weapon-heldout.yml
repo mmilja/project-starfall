@@ -1,0 +1,93 @@
+name: Bullet weapon roster held-out verification
+on:
+  pull_request:
+    types: [opened, labeled]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  compare:
+    if: github.event_name == 'workflow_dispatch' || github.event.label.name == 'bullet-heldout' || (github.event.action == 'opened' && github.event.pull_request.head.ref == 'lab/l13-heldout')
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      max-parallel: 6
+      matrix:
+        group: [12,13,14,15,16,17]
+    env:
+      GROUP: ${{ matrix.group }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Install exact editor and import
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/roster"/{direct,geometry} "$RUNNER_TEMP/godot"
+          curl -fsSL --retry 2 https://github.com/godotengine/godot-builds/releases/download/4.7.2-stable/Godot_v4.7.2-stable_linux.x86_64.zip -o "$RUNNER_TEMP/godot.zip"
+          unzip -q "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP/godot"
+          godot="$RUNNER_TEMP/godot/Godot_v4.7.2-stable_linux.x86_64"
+          chmod +x "$godot"
+          echo "GODOT=$godot" >> "$GITHUB_ENV"
+          "$godot" --headless --path game --editor --import --quit > "$RUNNER_TEMP/roster/import.log" 2>&1
+          git rev-parse HEAD > "$RUNNER_TEMP/roster/source.txt"
+          git rev-parse HEAD:game > "$RUNNER_TEMP/roster/game-tree.txt"
+          sha256sum tools/{l13_bullet_primary_roster,r16_core_balance_baseline,n04_pilot_comparison}.gd > "$RUNNER_TEMP/roster/pilots.txt"
+      - name: Run stock fitting comparisons for both reference pilots
+        shell: bash
+        run: |
+          set -euo pipefail
+          dir="$RUNNER_TEMP/roster"
+          mkdir -p "$dir"/{direct,geometry}/data
+          XDG_DATA_HOME="$dir/direct/data" "$GODOT" --headless --path game --fixed-fps 60 --script ../tools/l13_bullet_primary_roster.gd res://rc/private_core_entry.tscn -- --group="$GROUP" > "$dir/direct/log.txt" 2>&1 &
+          direct=$!
+          XDG_DATA_HOME="$dir/geometry/data" "$GODOT" --headless --path game --fixed-fps 60 --script ../tools/l13_bullet_primary_roster.gd res://rc/private_core_entry.tscn -- --group="$GROUP" --geometry-aware > "$dir/geometry/log.txt" 2>&1 &
+          geometry=$!
+          result=0
+          wait "$direct" || result=1
+          wait "$geometry" || result=1
+          for variant in direct geometry; do
+            grep -Fx "L13 roster group=$GROUP rows=24 failures=0" "$dir/$variant/log.txt" || result=1
+            if grep -E 'SCRIPT ERROR:|^ERROR:' "$dir/$variant/log.txt" | grep -v 'resources still in use at exit'; then result=1; fi
+          done
+          exit "$result"
+      - name: Upload source-matched roster evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: bullet-heldout-group-${{ matrix.group }}
+          path: |
+            ${{ runner.temp }}/roster/*.txt
+            ${{ runner.temp }}/roster/import.log
+            ${{ runner.temp }}/roster/direct/log.txt
+            ${{ runner.temp }}/roster/geometry/log.txt
+  report:
+    needs: compare
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: bullet-heldout-group-*
+          path: shards
+      - name: Verify source and compare complete matched cases
+        run: |
+          set -euo pipefail
+          for group in {12..17}; do
+            src="shards/bullet-heldout-group-$group"
+            test "$(cat "$src/source.txt")" = "$(git rev-parse HEAD)"
+            test "$(cat "$src/game-tree.txt")" = "$(git rev-parse HEAD:game)"
+            sha256sum --check "$src/pilots.txt"
+            mkdir -p "direct/$group" "geometry/$group"
+            cp "$src/direct/log.txt" "direct/$group/"
+            cp "$src/geometry/log.txt" "geometry/$group/"
+          done
+          python tools/l13_roster_report.py --root direct --out evidence/direct --groups {12..17} --aim frozen_direct
+          python tools/l13_roster_report.py --root geometry --out evidence/geometry --groups {12..17} --aim geometry
+          cat evidence/{direct,geometry}/summary.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bullet-heldout-complete-${{ github.event.pull_request.head.sha || github.sha }}
+          path: evidence
