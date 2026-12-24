@@ -28,3 +28,22 @@ e26b08fdbfc74156741fcacdb5406da06912019fa5cdf4d430917945b0420847  docs/design/ev
 ## Source-proof corrections
 
 The initial third recurrence was inadmissible for Picket's full visible tell and the short-period Hive assembly group; retain 0.81 for them (and the earlier 0.9 Dreadnought/Ghostwing limits). Direct/group and boss cancellation fixtures pass with those limits. The actual original `split_brood` doubled source failed concurrent pressure at tick 336. Expert directed `r20_1_4` and `r21_5_3` failed concurrent pressure at ticks 192 and 168 respectively. Retain their previously admitted clocks rather than relax any constraints; same health increment and roster. Underlying Normal catalog HP across 591 actors is 6,448 → 7,405 (+14.84% over L28, +5.63% from L30's 7,010). Exact routed matchup HP remains measured in the full matrix.
+
+## Completed result and decision
+
+All nine exact source jobs and the focused Windows gate passed on `9dd7560007207a922d3e10c547525ff66d6fb053`. [The actual matched comparison](https://github.com/mmilja/project-starfall/actions/runs/51659275724) passed all 19 jobs; 1,296/1,296 genuine clears, zero unfinished, zero defeats. All six primaries cleared 72/72 Bullet Hell ×2 at actual authored sector entry ranks. Exact roster, seed, variant, policy, aim, support, HP monotonicity and nonincreasing source interval scales verified against L30.
+
+| Mode | L28 shots / contacts | L29 | L30 | L31 | Genuine defeats in each |
+|---|---:|---:|---:|---:|---:|
+| Normal | 1571 / 11 | 1604 / 14 | 1621 / 13 | 1642 / 14 | 0/432 |
+| Bullet Hell | 3226 / 2 | 3300 / 4 | 3356 / 4 | 3422 / 6 | 0/432 |
+| Bullet Hell ×2 | 5388 / 2 | 5556 / 4 | 5640 / 4 | 5719 / 6 | 0/432 |
+
+Actual authored matched dense HP rose 5,787→6,080 (+5.06% over L30); underlying Normal source actor HP 6,448→7,405 (+14.84% over L28). Of 380 matched dense source slots, 130 have the third interval 0.729, 38 at 0.81, 34 at 0.9 and 178 unchanged. ×2 actual shot count increased 3.12%, 1.51%, then 1.40% successively (6.14% total), while median peak bolts increased from 6 to 7, and median bolt-seconds 21.233→22.167. Median isolated runtime remains about 9 seconds. No flight in any mode received more than one accepted unshielded contact in any of the four versions; no shields spent. Twenty-four ×2 L31 cases resolved without any kills (finite exits permitted), versus 15 in L28; escaped enemies do not count as player deaths.
+
+**Conclusion:** pause the scalar loop because the evidence indicates a measurement bottleneck, not a defensible number of genuine losses. The target of approximately 50% defeats per primary at sector entry is unchanged and unmet. A short isolated packet resets accumulated tier loss and the geometry-aware policy avoids almost all threats. Preserve the existing matched reference as a separate regression metric; propose a separate contiguous production-route diagnostic that carries tiers, recovery and pressure across real receipts, plus a separate visible-information pilot with a fixed reaction rule. Change one test axis at a time; compare both against the pinned source. A previously observed longer chain also had low contact numbers with the geometry-aware policy, so neither sequential duration alone nor a claim of human difficulty is warranted. No draft gameplay revision activated or merged.
+
+Exact L31 archive SHA-256:
+4adc458f476677406b14f6a3ed2304c3df83364f03fa290ee77ddfe4916381b3  docs/design/evidence/base-difficulty/L31-Completed-contexts.jsonl.gz
+d278d2461d5fff3ecf7f040b49fbdc76fc70bc1476a8298cf75682998c6303c1  docs/design/evidence/base-difficulty/L31-Completed-rows.jsonl.gz
+e96e296e78d3cfa21f82c576a9f15e38cfa508c01143ebdd1d92c2ca70fe2ac0  docs/design/evidence/base-difficulty/L31-Completed-summary.md
