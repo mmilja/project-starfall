@@ -129,7 +129,7 @@ func sweep_x() -> float:
 
 
 func volley_firing() -> bool:
-	return fmod(elapsed, 0.22) < 0.12
+	return fmod(elapsed, 0.22/float(firing_rate_multiplier)) < 0.12/float(firing_rate_multiplier)
 
 
 func in_hazard(x: float) -> bool:

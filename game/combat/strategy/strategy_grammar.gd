@@ -161,8 +161,9 @@ static func _prepare(enc:CombatEncounter,wave_id:StringName,kind:StringName,righ
 			if relay==null or relay.protection_seconds<=0.0:return _bad("No actual protection source")
 			support.append(id)
 		&"lens_control":
-			if w.curves.size()!=2:return _bad("Physical lens pair required")
-			for curve in w.curves:
+			var originals:=w.curves.filter(func(c):return not c.cadence_repeat)
+			if originals.size()!=2 or w.curves.size() not in [2,4]:return _bad("Physical lens pair required")
+			for curve in originals:
 				var actor:=_source_actor(w,curve.emitter)
 				if actor==null or not curve.physical_origin or actor.reward_id!=&"":return _bad("Actual owned lens required")
 				var route:FlightRoute

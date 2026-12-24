@@ -59,3 +59,7 @@ extends Resource
 
 ## Experimental source-owned firing cadence multiplier. Stock=1.
 @export var firing_rate_multiplier:=1
+
+## Second finite deployment starts only after the previous mine settles.
+func second_mine_clock()->float:
+	return attack_at_seconds+mine_fuse+mine_duration+.1

@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        test: [pool, direct, group, ambush, authored, held_group, well, lens, pylon, remote, derived, legacy]
+        test: [pool, direct, group, ambush, authored, held_group, well, lens, pylon, remote, closure, boss, derived, legacy]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -47,6 +47,8 @@ jobs:
             lens) script=l26_lens_rate_audit; marker='L26 Lens checked=8 failures=0';;
             pylon) script=l26_pylon_rate_audit; marker='L26 Pylon checked=12 failures=0';;
             remote) script=l26_remote_curve_audit; marker='L26 remote Lens checked=4 failures=0';;
+            closure) script=l26_closure_rate_audit; marker='L26 closure checked=24 failures=0';;
+            boss) script=l26_terminal_rate_audit; marker='L26 boss checked=12 failures=0';;
             derived) script=l26_rate_modes_audit; marker='L26 derived checked=12 stress=6 failures=0';;
             legacy) script=l20_base_lineage_audit; marker='L20 lineage checks=12 failures=0';;
           esac

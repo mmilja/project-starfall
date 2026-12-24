@@ -15,6 +15,7 @@ var _completed_cycles := 0
 var _first_window_end := INF
 var _first_flank_comparison := false
 var curve := SortieCurve.new(false)
+var repeated_curve:SortieCurve
 const RC2_SHIFT:=100.0
 const RC2_SPEED:=180.0
 var _current_opening_with_active_mount:=INF
@@ -81,6 +82,27 @@ func advance_pattern(delta: float) -> void:
 	var before := elapsed
 	elapsed += delta
 	if hp[cycle + 1] > 0:
+		if firing_rate_multiplier==2:
+			# The second gravity tell starts early enough to preserve the
+			# full lead and commit before the original relocation begins.
+			if cycle==Cycle.CURVE and before<SECOND-LEAD and elapsed>=SECOND-LEAD:
+				repeated_curve=SortieCurve.new(curve.mirrored)
+				if rc2_redesign:
+					var mount:=target_center(3)
+					repeated_curve.origin=Vector2(720.0-mount.x if repeated_curve.mirrored else mount.x,mount.y)
+					repeated_curve.emitter_id=&"bastion_gravity_mount"
+					repeated_curve.visual_source_owner=repeated_curve.emitter_id
+			var interleave:=(SECOND-LEAD)*.5
+			if before<LEAD+interleave and elapsed>=LEAD+interleave:
+				if cycle==Cycle.AMBUSH:emit_sourced_bolt(ambush_exit(),Vector2.DOWN,&"ambush_wraith_muzzle")
+				elif cycle==Cycle.LINK:emit_sourced_bolt(target_center(2),Vector2.DOWN,&"link_mount")
+			if cycle==Cycle.LINK and before<SECOND+interleave and elapsed>=SECOND+interleave:
+				emit_sourced_bolt(target_center(2)+Vector2.RIGHT*58,Vector2.DOWN,&"link_outboard_mount")
+			if cycle==Cycle.CURVE and before<SECOND and elapsed>=SECOND and repeated_curve!=null:
+				repeated_curve.launched_at=run.elapsed_time
+				if rc2_redesign:emit_sourced_curve(repeated_curve,&"gravity_mount")
+				else:emit_sourced_curve(repeated_curve,&"remote_gravity_relay",ThreatSource.Kind.WORLD_FIXTURE)
+				repeated_curve=null
 		if before < LEAD and elapsed >= LEAD:
 			match cycle:
 				Cycle.AMBUSH:
@@ -95,7 +117,9 @@ func advance_pattern(delta: float) -> void:
 						emit_sourced_curve(curve, &"remote_gravity_relay", ThreatSource.Kind.WORLD_FIXTURE)
 		if cycle == Cycle.LINK and before < SECOND and elapsed >= SECOND:
 			emit_sourced_bolt(target_center(2) + Vector2.RIGHT * 58, Vector2.DOWN, &"link_outboard_mount")
+	if hp[cycle+1]<=0:repeated_curve=null
 	if elapsed >= PERIOD:
+		repeated_curve=null
 		elapsed -= PERIOD
 		_completed_cycles += 1
 		cycle = (cycle + 1) % NAMES.size()
@@ -147,12 +171,16 @@ func _draw() -> void:
 		var reveal := smoothstep(0.25, LEAD, elapsed)
 		var scout := Vector2(field_rect.position.x, exit.y).lerp(exit, reveal)
 		draw_texture_rect(preload("res://art/enemies/wraith.png"), Rect2(scout - Vector2(22, 22), Vector2(44, 44)), false)
-	if cycle == Cycle.CURVE and elapsed < LEAD:
-		draw_line(target_center(3), curve.position_at(0), Color("#ffe3a0"), 3)
-		curve.draw_warning(self, threat_visual() if core_threat_sources else {})
-	elif cycle != Cycle.CURVE:
+	if cycle == Cycle.CURVE:
+		if elapsed < LEAD:
+			draw_line(target_center(3), curve.position_at(0), Color("#ffe3a0"), 3)
+			curve.draw_warning(self, threat_visual() if core_threat_sources else {})
+		if repeated_curve!=null and elapsed<SECOND:
+			draw_line(target_center(3),repeated_curve.position_at(0),Color("#ffe3a0"),3)
+			repeated_curve.draw_warning(self,threat_visual() if core_threat_sources else {})
+	else:
 		for index in (2 if cycle == Cycle.LINK else 1):
-			if elapsed >= (LEAD if index == 0 else SECOND):
+			if elapsed >= (LEAD if index == 0 else SECOND)+((SECOND-LEAD)*.5 if firing_rate_multiplier==2 else 0.0):
 				continue
 			var origin := ambush_exit() if cycle == Cycle.AMBUSH else target_center(2) + Vector2.RIGHT * 58 * index
 			draw_line(origin, Vector2(origin.x, 870), Color("#edbd85"), 2)

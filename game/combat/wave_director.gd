@@ -1181,18 +1181,24 @@ func resolve_specials() -> void:
 					_support_commit(enemy,&"repair",&"repair",_time,[escort.spawn.id],{"before":before,"after":escort.health,"bound":amount,"max_health":escort.max_health})
 				elif escort==null:_support_skip(enemy,&"repair",&"repair",_time,&"recipient_absent")
 			Enemy.Behavior.MINE_LAYER:
-				enemy.spent = true
-				if not _support_permits(enemy,&"mine",&"mine",_time):continue
+				var mine_slot:=enemy.lane_index
+				enemy.lane_index+=1
+				enemy.spent=enemy.lane_index>=enemy.spawn.firing_rate_multiplier
+				var mine_action:=&"mine" if mine_slot==0 else &"mine_2"
+				var deployed_at:=enemy.next_attack_at
+				if not enemy.spent:enemy.next_attack_at=enemy.started_at+enemy.spawn.second_mine_clock()
+				if not _support_permits(enemy,mine_action,&"mine",_time):continue
 				var mine := Mine.new()
 				mine.spawn = enemy.spawn
 				mine.origin = enemy.position + Vector2.DOWN * (enemy.radius + 22)
-				mine.active_at = enemy.next_attack_at + enemy.spawn.mine_fuse
+				mine.active_at = deployed_at + enemy.spawn.mine_fuse
 				mine.ends_at = mine.active_at + enemy.spawn.mine_duration
 				mine.deploying_enemy_id = enemy.spawn.id
 				var mine_id := StringName("%s/%d/mine/%s" % [_encounter.id, wave_index, enemy.spawn.id])
-				mine.threat_source = ThreatSource.new(ThreatSource.Kind.MINE, mine_id, enemy.serial, mine.origin, enemy.next_attack_at)
+				if mine_slot>0:mine_id=StringName(String(mine_id)+"__rate2")
+				mine.threat_source = ThreatSource.new(ThreatSource.Kind.MINE, mine_id, enemy.serial, mine.origin, deployed_at)
 				mines.append(mine)
-				_support_commit(enemy,&"mine",&"mine",_time,[],{"mine_id":mine_id,"origin":mine.origin,"active_at":mine.active_at,"ends_at":mine.ends_at})
+				_support_commit(enemy,mine_action,&"mine",_time,[],{"mine_id":mine_id,"origin":mine.origin,"active_at":mine.active_at,"ends_at":mine.ends_at})
 	for index in range(mines.size()-1, -1, -1):
 		var mine := mines[index]
 		if _due(mine.ends_at):
@@ -1263,9 +1269,8 @@ func damage(enemy: LiveEnemy, amount: int) -> void:
 			else:validation_errors.append("Volatile lethal source disagrees with certified slot")
 		if enemy.class_plan!=null:enemy.class_plan.interrupt(&"lethal_hit")
 		if enemy.support_plan!=null:enemy.support_plan.interrupt(&"lethal_hit")
-		var activation: Activation = activations.get(enemy.spawn.controlled_attack_id)
-		if activation != null and activation.owner == enemy.spawn:
-			activation.disabled_by_hit = true
+		for activation:Activation in activations.values():
+			if activation.owner==enemy.spawn:activation.disabled_by_hit=true
 		if enemy.definition.behavior == Enemy.Behavior.MENDER and not enemy.spent:
 			objective_fact.emit(_encounter.waves[wave_index].id, enemy.spawn.id, &"before_repair", enemy.serial, 0, &"")
 		if pending_pairs.has(enemy.spawn.id):
@@ -1387,7 +1392,7 @@ func precommit_rail_width() -> WaveDefinition.Rail:
 		if activation.rail != rail or not activation.charging or activation.resolved or activation.committed or not _due(activation.start) or _due(activation.boundary):
 			continue
 		var owner := _member(activation.owner.id, _time)
-		if owner == null or owner.health <= 0 or owner.visibility < 1.0 or not _field.has_point(owner.position) or owner.definition.behavior != Enemy.Behavior.RAIL_TENDER or owner.spawn.controlled_attack_id != rail.attack_id:
+		if owner == null or owner.health <= 0 or owner.visibility < 1.0 or not _field.has_point(owner.position) or owner.definition.behavior != Enemy.Behavior.RAIL_TENDER or not rail.owned_by(owner.spawn.controlled_attack_id):
 			continue
 		var projector := rail_projector(rail)
 		if projector == null or projector not in world_projectors or projector.id.is_empty() or projector.kind != WorldProjector.Kind.RAIL or not _field.has_point(projector.muzzle) or not projector.muzzle.is_equal_approx(Vector2((rail.left + rail.right) * 0.5, 0.0)):
@@ -1512,6 +1517,13 @@ func _set_world_projectors(wave: WaveDefinition) -> void:
 	_rail_projector_by_resource.clear()
 	for i in wave.rails.size():
 		var rail := wave.rails[i]
+		if not rail.cadence_parent_id.is_empty():
+			for earlier in i:
+				var prior:=wave.rails[earlier]
+				if prior.attack_id==rail.cadence_parent_id and _rail_projector_by_resource.has(prior):
+					_rail_projector_by_resource[rail]=_rail_projector_by_resource[prior]
+					break
+			if _rail_projector_by_resource.has(rail):continue
 		var key := StringName("%s/%d/rail_emitter/%d" % [_encounter.id, wave_index, i])
 		var mouth := Vector2((rail.left + rail.right) * 0.5, 0)
 		var projector := WorldProjector.new(key, mouth, WorldProjector.Kind.DEBRIS_HATCH if rail.debris_passage else WorldProjector.Kind.RAIL)
@@ -1572,6 +1584,12 @@ func _begin_wave() -> void:
 				activation.start = _time + volley.warning_at
 				activation.boundary = activation.start + volley.lead
 		activations[spawn.controlled_attack_id] = activation
+		for rail in wave.rails:
+			if rail.cadence_parent_id!=spawn.controlled_attack_id:continue
+			var repeated_activation:=Activation.new();repeated_activation.owner=spawn;repeated_activation.rail=rail
+			repeated_activation.start=_time+rail.warning_at-rail.cadence_charge_seconds
+			repeated_activation.boundary=_time+rail.warning_at
+			activations[rail.attack_id]=repeated_activation
 		for volley in wave.curves:
 			if not volley.cadence_repeat or volley.cadence_parent_id!=spawn.controlled_attack_id:continue
 			var repeated_activation:=Activation.new();repeated_activation.owner=spawn;repeated_activation.volley=volley

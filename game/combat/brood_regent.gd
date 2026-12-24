@@ -59,7 +59,13 @@ func part_name(_part: int) -> String:
 func advance_pattern(delta: float) -> void:
 	if rc2_redesign and beat==Beat.OPEN:
 		rc2_offset=move_toward(rc2_offset,rc2_destination,core_travel_speed*minf(delta,maxf(0.0,DURATIONS[beat]-elapsed)))
+	var before:=elapsed
 	elapsed += delta
+	if firing_rate_multiplier==2 and before<DURATIONS[beat]*.5 and elapsed>=DURATIONS[beat]*.5:
+		if beat==Beat.FIRE_FIRST and hp[Part.ASSEMBLY]>0 and (hp[Part.ORGAN]>0 or independent_assembly):
+			emit_sourced_bolt(target_center(Part.ASSEMBLY),Vector2.DOWN,&"assembly")
+		elif beat==Beat.FIRE_SECOND and hp[Part.ORGAN]>0:
+			emit_sourced_bolt(target_center(Part.ORGAN),Vector2.DOWN,&"organ")
 	while elapsed >= DURATIONS[beat]:
 		elapsed -= DURATIONS[beat]
 		beat = (beat + 1) % DURATIONS.size()

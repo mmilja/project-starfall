@@ -67,7 +67,7 @@ func advance_pattern(delta: float) -> void:
 	if rc2_redesign:
 		# The actual regulator remains fixed throughout warning/commit.
 		# A physical destruction can interrupt the pending warning only.
-		if elapsed<LEAD:_rc2_prepare_source()
+		if elapsed<LEAD*float(firing_rate_multiplier):_rc2_prepare_source()
 		if elapsed>=opening_at():
 			var target:=RC2_SHIFT if cycle%2==0 else -RC2_SHIFT
 			rc2_offset=move_toward(rc2_offset,target,core_travel_speed*minf(delta,maxf(0.0,cycle_duration()-elapsed)))
@@ -81,6 +81,16 @@ func advance_pattern(delta: float) -> void:
 		else:
 			emit_sourced_curve(preview, &"remote_regulator_relay", ThreatSource.Kind.WORLD_FIXTURE)
 		preview = null
+		if firing_rate_multiplier==2 and hp[1]>0:
+			preview=SortieCurve.new(cycle%2==1)
+			if rc2_redesign:_rc2_prepare_source()
+	if firing_rate_multiplier==2 and before<2*LEAD and elapsed>=2*LEAD and preview!=null:
+		if hp[1]>0:
+			if rc2_redesign:
+				preview.launched_at=run.elapsed_time
+				emit_sourced_curve(preview,&"regulator")
+			else:emit_sourced_curve(preview,&"remote_regulator_relay",ThreatSource.Kind.WORLD_FIXTURE)
+		preview=null
 	if elapsed >= cycle_duration():
 		elapsed -= cycle_duration()
 		cycle += 1

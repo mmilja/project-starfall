@@ -481,7 +481,7 @@ static func legality(wave:WaveDefinition,catalog:Catalog,strategy:Dictionary={})
 						if route.position_at(float(tick)/60).distance_to(at)>.01:return _bad("Pylon moves during physical charge")
 			Enemy.Behavior.GRAPPLER:
 				var owned:=wave.tethers.filter(func(t):return t.owner_id==spawn.id)
-				if enemy.model_id!=&"grappler" or owned.size()!=1:return _bad("Grappler lacks exact finite tether")
+				if enemy.model_id!=&"grappler" or owned.size() not in [1,2]:return _bad("Grappler lacks exact finite tether")
 			Enemy.Behavior.WELLWRIGHT:
 				for index in Wellwright.count(spawn.firing_rate_multiplier):
 					var fire:=Wellwright.clock(spawn.attack_at_seconds,index,spawn.firing_rate_multiplier)
@@ -588,14 +588,16 @@ static func legality(wave:WaveDefinition,catalog:Catalog,strategy:Dictionary={})
 			Enemy.Behavior.MINE_LAYER:
 				if spawn.id not in strategy.get("volatile_roles",[]) and enemy.model_id!=&"mine":return _bad("No verified role envelope")
 				if enemy.model_id==&"mine" and (spawn.attack_at_seconds<.85 or spawn.mine_fuse<.6 or spawn.mine_duration>.75 or spawn.mine_width>84.0 or not Field.CLASSIC.has_point(route.position_at(spawn.attack_at_seconds)+Vector2(0,enemy.radius+22))):return _bad("Invalid finite source-visible Colony mine")
-				var fire:=spawn.attack_at_seconds
-				var cue:=roundi((spawn.at_seconds+fire-Threat.ROOK_WARNING)*60.0)
-				var origin:=route.position_at(fire)+Vector2(0,enemy.radius+22)
-				if fire>=route.travel_seconds or route.position_at(fire-Threat.ROOK_WARNING).y<0 or origin.y>864.0+12.0:return _bad("Hidden or nonthreatening finite mine")
-				var f:=roundi((spawn.at_seconds+fire+spawn.mine_fuse)*60.0)
-				var e:=ceili((spawn.at_seconds+fire+spawn.mine_fuse+spawn.mine_duration)*60.0)
-				hazards.append({"id":StringName("%s:mine"%spawn.id),"kind":&"mine","span":Vector2i(f,e),"band":Vector2(origin.x-spawn.mine_width*.5,origin.x+spawn.mine_width*.5),"cue":cue,"independent":true,"closure":true})
-				meaningful.append(Vector2i(cue,e));duration=maxi(duration,e)
+				for index in spawn.firing_rate_multiplier:
+					var fire:=spawn.attack_at_seconds if index==0 else spawn.second_mine_clock()
+					var cue:=roundi((spawn.at_seconds+fire-Threat.ROOK_WARNING)*60.0)
+					var origin:=route.position_at(fire)+Vector2(0,enemy.radius+22)
+					if fire>=route.travel_seconds or route.position_at(fire-Threat.ROOK_WARNING).y<0 or origin.y>864.0+12.0:return _bad("Hidden or nonthreatening finite mine")
+					var f:=roundi((spawn.at_seconds+fire+spawn.mine_fuse)*60.0)
+					var e:=ceili((spawn.at_seconds+fire+spawn.mine_fuse+spawn.mine_duration)*60.0)
+					var id:=StringName("%s:mine"%spawn.id if index==0 else "%s:mine2"%spawn.id)
+					hazards.append({"id":id,"kind":&"mine","span":Vector2i(f,e),"band":Vector2(origin.x-spawn.mine_width*.5,origin.x+spawn.mine_width*.5),"cue":cue,"independent":true,"closure":true})
+					meaningful.append(Vector2i(cue,e));duration=maxi(duration,e)
 			Enemy.Behavior.BASTION:
 				if spawn.id not in strategy.get("volatile_roles",[]):return _bad("No verified role envelope")
 				var fire:=spawn.attack_at_seconds
@@ -632,18 +634,15 @@ static func legality(wave:WaveDefinition,catalog:Catalog,strategy:Dictionary={})
 			Enemy.Behavior.TARGET:
 				if not wave.groups.any(func(g):return g.coordinator==spawn.id or spawn.id in g.escorts) and not wave.curves.any(func(ev):return ev.physical_origin and ev.emitter==spawn.id) and not wave.tethers.any(func(t):return t.anchor_id==spawn.id) and spawn.id not in strategy.get("paid_passive",[]) and spawn.demo_rail_panel_for.is_empty():return _bad("Passive unpriced free target")
 			Enemy.Behavior.RAIL_TENDER:
-				# The real rail projector is owned by a visible finite controller.
-				# It commits at warning_at; killing before that cancels, afterwards
-				# the physical machine retains the already paid rail.
-				var owned:=wave.rails.filter(func(r):return r.attack_id==spawn.controlled_attack_id and not r.attack_id.is_empty())
-				if enemy.model_id!=&"rail" or owned.size()!=1:return _bad("Missing exact finite Tender rail")
-				var rail:WaveDefinition.Rail=owned[0]
-				var local_start:=spawn.attack_at_seconds
-				var local_commit:=rail.warning_at-spawn.at_seconds
-				var at:=route.position_at(local_start)
-				if local_commit-local_start<.6 or local_commit>=route.travel_seconds or not Field.CLASSIC.has_point(at):return _bad("Hidden or too short Tender charge")
-				for tick in range(floori(local_start*60),ceili(local_commit*60)+1):
-					if route.position_at(float(tick)/60).distance_to(at)>.01:return _bad("Tender moves during physical charge")
+				var owned:=wave.rails.filter(func(r):return r.owned_by(spawn.controlled_attack_id))
+				if enemy.model_id!=&"rail" or owned.size() not in [1,2]:return _bad("Missing exact finite Tender rails")
+				for rail:WaveDefinition.Rail in owned:
+					var local_start:=spawn.attack_at_seconds if rail.cadence_parent_id.is_empty() else rail.warning_at-spawn.at_seconds-rail.cadence_charge_seconds
+					var local_commit:=rail.warning_at-spawn.at_seconds
+					var at:=route.position_at(local_start)
+					if local_commit-local_start<.6 or local_commit>=route.travel_seconds or not Field.CLASSIC.has_point(at):return _bad("Hidden or too short Tender charge")
+					for tick in range(floori(local_start*60),ceili(local_commit*60)+1):
+						if route.position_at(float(tick)/60).distance_to(at)>.01:return _bad("Tender moves during physical charge")
 			Enemy.Behavior.SALVAGE_BARGE:
 				var releases:=wave.escort_releases.filter(func(r):return r.owner_id==spawn.id)
 				if enemy.model_id!=&"barge" or releases.size()!=2:return _bad("Missing exact two paid finite Barge bays")
@@ -843,7 +842,7 @@ static func source_price_facts(wave:WaveDefinition,catalog:Catalog)->Dictionary:
 				if tether.owner_id==actor.id:facts.links.append({"a":tether.anchor_id,"b":StringName("tether:%s"%tether.id),"kind":&"owned_attack"})
 		if def.model_id==&"rail":
 			for i in wave.rails.size():
-				if wave.rails[i].attack_id==actor.controlled_attack_id:facts.links.append({"a":actor.id,"b":StringName("rail:%d"%i),"kind":&"owned_attack"})
+				if wave.rails[i].owned_by(actor.controlled_attack_id):facts.links.append({"a":actor.id,"b":StringName("rail:%d"%i),"kind":&"owned_attack"})
 		if def.model_id==&"barge":
 			for event in wave.escort_releases:
 				if event.owner_id!=actor.id:continue
@@ -896,6 +895,7 @@ static func source_price_facts(wave:WaveDefinition,catalog:Catalog)->Dictionary:
 			normal_count=rate_clock.visible_clocks(mark.first_attack,route,actor.rook_cadence_multiplier,1,mark.reveal_start).size()
 			double_count=rate_clock.visible_clocks(mark.first_attack,route,actor.rook_cadence_multiplier,2,mark.reveal_start).size()
 		var premium:=ceili(float(Reference.QUARTERS[behavior])*maxi(0,double_count-normal_count)/maxi(1,normal_count))
+		if behavior==Enemy.Behavior.MINE_LAYER:premium=Reference.QUARTERS[behavior]
 		for row in facts.rows:
 			if row.id==actor.id:row.q+=premium
 	for group in wave.groups:

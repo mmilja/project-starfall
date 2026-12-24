@@ -257,13 +257,16 @@ func _validate_wave(wave: Wave) -> void:
 				var clear:=clears.get(wave.clear_id) as Clear
 				var path:=routes.get(spawn.route_id) as Route
 				var ordinary:=enemy.behavior in [Enemy.Behavior.ROOK,Enemy.Behavior.BASTION]
-				var valid_rate:=spawn.firing_rate_multiplier==2 and (enemy.behavior in preload("res://combat/strategy/direct_cadence.gd").TYPES or enemy.behavior==Enemy.Behavior.WELLWRIGHT) and path!=null and clear!=null and spawn.demonstration_module.is_empty() and not spawn.jammed_intent and (not marked.has(spawn.id) or enemy.behavior==Enemy.Behavior.ROOK)
+				var valid_rate:=spawn.firing_rate_multiplier==2 and (enemy.behavior in preload("res://combat/strategy/direct_cadence.gd").TYPES or enemy.behavior in [Enemy.Behavior.WELLWRIGHT,Enemy.Behavior.MINE_LAYER]) and path!=null and clear!=null and spawn.demonstration_module.is_empty() and not spawn.jammed_intent and (not marked.has(spawn.id) or enemy.behavior==Enemy.Behavior.ROOK)
 				if valid_rate and not ordinary:
 					valid_rate=path.exits_on_completion and spawn.id not in clear.required_carriers and spawn.reward_id.is_empty()
 				if valid_rate and enemy.behavior==Enemy.Behavior.BASTION:
 					valid_rate=spawn.attack_interval_seconds*.5>.95 and spawn.core_open_seconds>0
-				if valid_rate and enemy.behavior not in [Enemy.Behavior.ROOK,Enemy.Behavior.WELLWRIGHT] and path.exits_on_completion and spawn.id not in clear.required_carriers:
+				if valid_rate and enemy.behavior not in [Enemy.Behavior.ROOK,Enemy.Behavior.WELLWRIGHT,Enemy.Behavior.MINE_LAYER] and path.exits_on_completion and spawn.id not in clear.required_carriers:
 					valid_rate=preload("res://combat/strategy/direct_cadence.gd").valid(spawn,path,enemy.behavior,_field,enemy.radius)
+				if valid_rate and enemy.behavior==Enemy.Behavior.MINE_LAYER:
+					var fire:=spawn.second_mine_clock()
+					valid_rate=enemy.model_id==&"mine" and fire<path.travel_seconds and _field.has_point(path.position_at(fire-.6)) and _field.has_point(path.position_at(fire)+Vector2(0,enemy.radius+22))
 				if not valid_rate:errors.append("Invalid explicit firing-rate source %s."%spawn.id)
 			if spawn.rook_cadence_multiplier!=1:
 				var cadence:=preload("res://combat/strategy/rook_cadence.gd")
@@ -427,7 +430,13 @@ func _validate_belt(wave: Wave, spawns: Dictionary, clear: Clear) -> void:
 		var anchor := spawns.get(event.anchor_id) as Spawn
 		var owner_def := enemies.get(owner.enemy_id) as Enemy if owner else null
 		var anchor_def := enemies.get(anchor.enemy_id) as Enemy if anchor else null
-		if owner_def == null or owner_def.behavior != Enemy.Behavior.GRAPPLER or anchor_def == null or anchor_def.behavior != Enemy.Behavior.TARGET or owner == anchor or controlled.has(event.owner_id):
+		var repeat_ok:=false
+		if not event.cadence_parent_id.is_empty():
+			var originals:=wave.tethers.filter(func(t):return t!=null and t.id==event.cadence_parent_id and t.cadence_parent_id.is_empty())
+			if originals.size()==1:
+				var prior:TetherSweep=originals[0]
+				repeat_ok=event.id==StringName(String(prior.id)+"__rate2") and event.owner_id==prior.owner_id and event.anchor_id==prior.anchor_id and is_equal_approx(event.warning_at,prior.ends_at()) and event.warning_seconds==prior.warning_seconds and event.active_seconds==prior.active_seconds and event.from_x==prior.from_x and event.to_x==prior.to_x and event.top==prior.top and event.bottom==prior.bottom and event.width==prior.width and event.escape_x==prior.escape_x
+		if owner_def == null or owner_def.behavior != Enemy.Behavior.GRAPPLER or anchor_def == null or anchor_def.behavior != Enemy.Behavior.TARGET or owner == anchor or (controlled.has(event.owner_id) and not repeat_ok) or (not event.cadence_parent_id.is_empty() and not repeat_ok):
 			errors.append("Tether '%s' needs a Grappler and a separate visible anchor." % event.id)
 		else:
 			controlled[event.owner_id] = true
@@ -633,6 +642,12 @@ func _validate_controllers(wave: Wave, spawns: Dictionary) -> void:
 	for id in attacks:
 		if owners.has(id):continue
 		var attack:Resource=attacks[id]
+		if attack is Wave.Rail and not attack.cadence_parent_id.is_empty() and owners.has(attack.cadence_parent_id):
+			var owner:Spawn=owners[attack.cadence_parent_id]
+			var prior:Resource=attacks[attack.cadence_parent_id]
+			if prior is Wave.Rail and enemies[owner.enemy_id].behavior==Enemy.Behavior.RAIL_TENDER and attack.attack_id==StringName(String(prior.attack_id)+"__rate2") and is_equal_approx(attack.cadence_charge_seconds,prior.warning_at-owner.at_seconds-owner.attack_at_seconds) and is_equal_approx(attack.warning_at,prior.ends_at()+attack.cadence_charge_seconds) and attack.left==prior.left and attack.right==prior.right and attack.escape_x==prior.escape_x and attack.warning_seconds==prior.warning_seconds and attack.active_seconds==prior.active_seconds:
+				owners[id]=owner
+				continue
 		if attack is Wave.CurveEvent and attack.cadence_repeat and owners.has(attack.cadence_parent_id):
 			var owner:Spawn=owners[attack.cadence_parent_id]
 			if enemies[owner.enemy_id].behavior==Enemy.Behavior.DRIFT_PYLON and owner.escort_id==attack.emitter and attack.warning_at>=owner.at_seconds:

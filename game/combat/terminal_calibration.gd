@@ -20,6 +20,10 @@ static func apply(terminal:Node,source:Dictionary)->bool:
 	var expert:=mode in ["expert","expert_bullet"]
 	if terminal.scene_file_path!=(EXPERT_SCENES if expert else NORMAL_SCENES)[index] or terminal.hp!=(EXPERT_BEFORE if expert else NORMAL_BEFORE)[index]:return false
 	terminal.hp=(EXPERT_HP if expert else NORMAL_HP)[index].duplicate()
+	# Grammar signs the actual regular-derived source for the private ×2
+	# calibration. Expert, ordinary Bullet and every legacy fixture stay 1.
+	var mode_source:Dictionary=source.get("base",{})
+	terminal.firing_rate_multiplier=2 if mode=="bullet" and mode_source.get("rate_profile",0)==2 else 1
 	# Destroying Veil's emitter grants more vulnerability than the intact
 	# 1.2s shutter, plus shorter covered transit. Preserve a reason to dodge.
 	if not expert and index==2:terminal.core_open_after_emitter=2.0

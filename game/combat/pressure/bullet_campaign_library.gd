@@ -193,7 +193,7 @@ static func apply_double_rate(enc:CombatEncounter,wave:WaveDefinition)->void:
 	var cat:=Catalog.new(enc)
 	for i in wave.spawns.size():
 		var actor:SpawnEvent=wave.spawns[i];var def:EnemyDefinition=cat.enemies[actor.enemy_id]
-		if (def.behavior not in preload("res://combat/strategy/direct_cadence.gd").TYPES and def.behavior!=EnemyDefinition.Behavior.WELLWRIGHT) or actor.id in cat.clears[wave.clear_id].required_carriers or not actor.reward_id.is_empty() or not actor.demonstration_module.is_empty() or actor.jammed_intent or (def.behavior!=EnemyDefinition.Behavior.ROOK and wave.ambushes.any(func(a):return a.spawn_id==actor.id)):continue
+		if (def.behavior not in preload("res://combat/strategy/direct_cadence.gd").TYPES and def.behavior not in [EnemyDefinition.Behavior.WELLWRIGHT,EnemyDefinition.Behavior.MINE_LAYER]) or actor.id in cat.clears[wave.clear_id].required_carriers or not actor.reward_id.is_empty() or not actor.demonstration_module.is_empty() or actor.jammed_intent or (def.behavior!=EnemyDefinition.Behavior.ROOK and wave.ambushes.any(func(a):return a.spawn_id==actor.id)):continue
 		var copy:=actor.duplicate(false) as SpawnEvent;copy.firing_rate_multiplier=2;wave.spawns[i]=copy
 	for i in wave.groups.size():
 		var group:ConductorGroup=wave.groups[i]
@@ -213,6 +213,29 @@ static func apply_double_rate(enc:CombatEncounter,wave:WaveDefinition)->void:
 		extra.append(copy)
 	wave.curves.append_array(extra)
 	if not extra.is_empty():wave.curves.sort_custom(func(a,b):return a.warning_at<b.warning_at)
+	var extra_rails:Array[WaveDefinition.Rail]=[]
+	for rail in wave.rails:
+		if rail.attack_id.is_empty() or not rail.cadence_parent_id.is_empty():continue
+		var owner:SpawnEvent
+		for actor in wave.spawns:
+			if actor.controlled_attack_id==rail.attack_id:owner=actor;break
+		if owner==null:continue
+		var repeat:=rail.duplicate(false) as WaveDefinition.Rail
+		repeat.cadence_parent_id=rail.attack_id
+		repeat.attack_id=StringName(String(rail.attack_id)+"__rate2")
+		repeat.cadence_charge_seconds=rail.warning_at-owner.at_seconds-owner.attack_at_seconds
+		repeat.warning_at=rail.ends_at()+repeat.cadence_charge_seconds
+		extra_rails.append(repeat)
+	wave.rails.append_array(extra_rails)
+	if not extra_rails.is_empty():wave.rails.sort_custom(func(a,b):return a.warning_at<b.warning_at)
+	var extra_tethers:Array[TetherSweep]=[]
+	for tether in wave.tethers:
+		if not tether.cadence_parent_id.is_empty():continue
+		var repeat:=tether.duplicate(false) as TetherSweep
+		repeat.cadence_parent_id=tether.id;repeat.id=StringName(String(tether.id)+"__rate2")
+		repeat.warning_at=tether.ends_at()
+		extra_tethers.append(repeat)
+	wave.tethers.append_array(extra_tethers)
 
 static func compare_packet(template:String,variant:String,right:bool,wings:Array,route:="",wave_id:="density_probe",pressure_revision:=0,double_rate:=false)->Dictionary:
 	var enc:=CombatEncounter.new();enc.id=&"rc2_bullet_density_probe"
@@ -451,6 +474,8 @@ static func compile(route:String,seed:String,expert:=false,paced_expert:=false,h
 		wave.spawns=original.spawns.duplicate()
 		wave.groups=original.groups.duplicate()
 		wave.curves=original.curves.duplicate()
+		wave.rails=original.rails.duplicate()
+		wave.tethers=original.tethers.duplicate()
 		encounter.waves[index]=wave
 		for i in density.wings.size():
 			add_wing(encounter,wave,String(wave.id)+"_bh_"+str(i),metadata.right,density.wings[i],route,pressure_revision)
