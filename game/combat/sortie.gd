@@ -2957,7 +2957,9 @@ func _show_lab_packet_result(cleared:bool)->void:
 	_show_results()
 	%ResultTitle.text="Encounter cleared" if cleared else "Encounter lost"
 	var row:Dictionary=_lab_packet_spec.row
-	_final_score.text="%s · seed %d · %s\n%.1fs · Tier %d → %d · %d contacts · %d shields spent\n%s q · Practice only · No progress"%[String(row.wave),_lab_packet_spec.number,row.variant,run.elapsed_time,_lab_packet_rank,run.primary_tier,run.core_unshielded_contacts,_core_absorbed,row.debit_q]
+	var chain:Array=_lab_packet_spec.get("chain_rows",[])
+	var label:String=String(row.wave) if chain.is_empty() else "%s → %s (%d receipts)"%[row.wave,chain.back().wave,chain.size()]
+	_final_score.text="%s · seed %d · %s\n%.1fs · Tier %d → %d · %d contacts · %d shields spent\n%s q · Practice only · No progress"%[label,_lab_packet_spec.number,row.variant,run.elapsed_time,_lab_packet_rank,run.primary_tier,run.core_unshielded_contacts,_core_absorbed,row.debit_q]
 	%SaveRetry.hide();%NextSector.hide();%SectorSelect.hide();_recovery_label.hide()
 	_retry_button.text="Repeat encounter"
 	_retry_button.tooltip_text="Repeat the same seed, packet and fitting."

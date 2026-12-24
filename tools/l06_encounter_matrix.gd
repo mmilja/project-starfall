@@ -34,6 +34,7 @@ func median(values:Array)->Variant:
 func flight(scene:Sortie,policy:String,observation_hold_ticks:=0)->Dictionary:
 	var waves:=scene._waves;var ship:=scene._ship;var action:=scene.control_action(&"primary_fire")
 	var wave:WaveDefinition=scene.encounter.waves[waves.wave_index]
+	var chain:Array=scene._lab_packet_spec.get("chain_rows",[])
 	var commanders:={};var escorts:={}
 	for group in wave.groups:
 		commanders[group.coordinator]=true
@@ -76,6 +77,7 @@ func flight(scene:Sortie,policy:String,observation_hold_ticks:=0)->Dictionary:
 	var peak:=0;var occupancy:=0.0;var rail_safe:=0;var rail_contact:=0;var ammo_spent:=0;var last_secondary_tick:=-180;var shot_ticks:=0
 	for tick in MAX_FLIGHT_TICKS:
 		if scene._trial_finished or not scene.run.is_alive():break
+		if not chain.is_empty():wave=scene.encounter.waves[waves.wave_index]
 		var target:=360.0;var cost:=INF;var visible:=false
 		for enemy in waves.live_enemies:
 			if enemy.position.y>=0 and enemy.visibility>=1.0:
@@ -144,7 +146,17 @@ func flight(scene:Sortie,policy:String,observation_hold_ticks:=0)->Dictionary:
 	if missing[0]>0:error+=" missing hostile bolt source"
 	if scene._victory_saved or scene._terminal!=null or waves.budget.ended and waves.lab_packet_finished:error+=" invalid isolated completion"
 	var events:=waves.budget.events()
-	if events.is_empty() or events[0].event!="commit" or events.size()>2:error+=" invalid isolated receipt history"
+	if chain.is_empty():
+		if events.is_empty() or events[0].event!="commit" or events.size()>2:error+=" invalid isolated receipt history"
+	else:
+		if events.is_empty() or events.size()>chain.size()*2:error+=" invalid chain receipt history"
+		for i in events.size():
+			var idx:=int(i/2);var entry:Dictionary=events[i]
+			var receipt:Dictionary=waves.budget._receipts[int(chain[idx].index)] if idx<chain.size() else {}
+			if receipt.is_empty() or entry.packet!=receipt.id or entry.variant!=receipt.variant or entry.kind!=receipt.kind or entry.committed_q!=receipt.end_q or (i%2==0 and entry.event!="commit") or (i%2==1 and entry.event not in ["settle","loss"]):error+=" chain receipt identity/order mismatch"
+			if entry.event=="settle" and entry.resolved_q!=receipt.end_q:error+=" chain settlement mismatch"
+			if entry.event=="loss" and i!=events.size()-1:error+=" continued after chain loss"
+		if waves.lab_packet_finished and (events.size()!=chain.size()*2 or events.back().event!="settle"):error+=" incomplete chain clear"
 	return {"clear":waves.lab_packet_finished,"alive":scene.run.is_alive(),"unfinished":unfinished,"seconds":snappedf(scene.run.elapsed_time,.001),"visible":seen.size(),"kills":kills[0],"exits":exits[0],"first_damage_kill_median":median(kill_times),"bolt_commits":bolt_commits[0],"peak_bolts":peak,"bolt_occupancy_seconds":snappedf(occupancy,.001),"unshielded_contacts":scene.run.core_unshielded_contacts,"shields_spent":scene._core_absorbed,"pickup_offered":offers,"pickup_collected":collected,"capsules_collected":scene._range.capsule_trace.filter(func(r):return r.get("outcome")=="collected").size(),"secondary_spent":ammo_spent,"end_tier":scene.run.primary_tier,"enemy_attack_counts":model_attacks,"model_seen_counts":model_seen,"source_kind_counts":source_kinds,"warning_count":warnings.size(),"observed_safe_rail_ticks":rail_safe,"rail_contact_ticks":rail_contact,"policy_fallback":fallback,"effective_policy":effective,"primary_volley_events":volleys[0],"accepted_enemy_hit_events":hits[0],"primary_projectile_damage_events":primary_hits[0],"primary_fire_seconds":snappedf(shot_ticks*STEP,.001),"beam_lock_seconds":snappedf(beam_ticks*STEP,.001),"observation_hold_ticks":observation_hold_ticks,"model_attack_opportunity_counts":opportunity_counts,"error":error}
 
 func verify()->void:

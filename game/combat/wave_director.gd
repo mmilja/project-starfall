@@ -176,6 +176,7 @@ signal volatile_discharged(record:Dictionary)
 var validation_errors := PackedStringArray()
 var wave_index := 0
 var _lab_packet_index:=-1
+var _lab_packet_end:=-1
 var lab_packet_finished:=false
 var core_sector_rewards: Dictionary = {}
 var physical_reward_plan: Dictionary = {}
@@ -384,11 +385,13 @@ func configure_lab_packet(store:Node,spec:Dictionary)->bool:
 	if not scope.lab_store(store) or _lab_packet_index!=-1 or private_lab_terminal_only or _time!=0.0 or not live_enemies.is_empty() or budget==null or not validation_errors.is_empty():return false
 	if not lab.matches(_strategy_manifest,spec) or budget._receipts!=_strategy_manifest.receipts:return false
 	_lab_packet_index=spec.row.index
+	var chain:Array=spec.get("chain_rows",[])
+	_lab_packet_end=_lab_packet_index if chain.is_empty() else int(chain.back().index)
 	return true
 
 
 func detach_private_rc2()->void:
-	_lab_packet_index=-1;lab_packet_finished=false
+	_lab_packet_index=-1;_lab_packet_end=-1;lab_packet_finished=false
 	if _rc2_base.is_empty():return
 	if _return_reserve!=null:_return_reserve.reset()
 	for gate in _equipment_demo_gates.values():gate.reset()
@@ -854,7 +857,7 @@ func reset() -> void:
 		if _lab_packet_index>=0:
 			wave_index=_lab_packet_index
 			_next_drop=_timed_drops.size() # no global prefix/timed rewards
-			if not budget.begin_lab_window(wave_index):
+			if not budget.begin_lab_window(wave_index,_lab_packet_end):
 				validation_errors.append("Isolated Lab receipt boundary unavailable")
 				return
 	_begin_wave()
@@ -1347,7 +1350,7 @@ func resolve_clear(terminal_destroyed := false) -> void:
 	live_enemies.clear()
 	var cleared_index := wave_index
 	var cleared_wave := _encounter.waves[cleared_index]
-	if _lab_packet_index>=0:
+	if _lab_packet_index>=0 and cleared_index==_lab_packet_end:
 		# No next wave and no terminal/campaign authorization. The ordinary
 		# settlement above is the only debit recorded for this test.
 		lab_packet_finished=true

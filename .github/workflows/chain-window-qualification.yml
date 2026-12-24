@@ -1,0 +1,56 @@
+name: Sustained encounter chain qualification
+on:
+  pull_request:
+    types: [opened, labeled, synchronize]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  chain:
+    if: github.event_name == 'workflow_dispatch' || github.event.label.name == 'chain-window' || ((github.event.action == 'opened' || github.event.action == 'synchronize') && github.event.pull_request.head.ref == 'lab/l25-sustained-window')
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        test: [budget, source, orbital_defense, event_horizon]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Install exact editor and import
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/chain" "$RUNNER_TEMP/godot"
+          curl -fsSL --retry 2 https://github.com/godotengine/godot-builds/releases/download/4.7.2-stable/Godot_v4.7.2-stable_linux.x86_64.zip -o "$RUNNER_TEMP/godot.zip"
+          unzip -q "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP/godot"
+          godot="$RUNNER_TEMP/godot/Godot_v4.7.2-stable_linux.x86_64"
+          chmod +x "$godot"
+          echo "GODOT=$godot" >> "$GITHUB_ENV"
+          "$godot" --headless --path game --editor --import --quit > "$RUNNER_TEMP/chain/import.log" 2>&1
+          git rev-parse HEAD > "$RUNNER_TEMP/chain/source.txt"
+          git rev-parse HEAD:game > "$RUNNER_TEMP/chain/game-tree.txt"
+      - name: Verify genuine sustained receipt windows
+        env:
+          TEST_CASE: ${{ matrix.test }}
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/chain"
+          export XDG_DATA_HOME="$out/data"
+          if [ "$TEST_CASE" = budget ]; then
+            "$GODOT" --headless --path game --script ../tools/l25_lab_chain_budget_audit.gd > "$out/result.log" 2>&1
+            grep -Fx 'L25 exact chain budget checks=3 failures=0' "$out/result.log"
+          elif [ "$TEST_CASE" = source ]; then
+            "$GODOT" --headless --path game --fixed-fps 60 --script ../tools/l25_chain_entry_matrix.gd res://rc/private_core_entry.tscn -- --plan="$GITHUB_WORKSPACE/docs/design/evidence/base-difficulty/Entry-Encounter-Plan.json" --source-only=1 --revision=3 > "$out/result.log" 2>&1
+            grep -Fx 'L25 completed chains=36 cases=0 no_window=1 failures=0' "$out/result.log"
+          else
+            "$GODOT" --headless --path game --fixed-fps 60 --script ../tools/l25_chain_entry_matrix.gd res://rc/private_core_entry.tscn -- --plan="$GITHUB_WORKSPACE/docs/design/evidence/base-difficulty/Entry-Encounter-Plan.json" --route="$TEST_CASE" --limit=1 --revision=3 > "$out/result.log" 2>&1
+            grep -Fx 'L25 completed chains=1 cases=18 no_window=0 failures=0' "$out/result.log"
+          fi
+          if grep -E 'SCRIPT ERROR:|^ERROR:' "$out/result.log" | grep -v 'resources still in use at exit'; then exit 1; fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: chain-window-${{ matrix.test }}
+          path: |
+            ${{ runner.temp }}/chain/*.log
+            ${{ runner.temp }}/chain/*.txt

@@ -65,4 +65,14 @@ static func matches(candidate:Dictionary,spec:Dictionary)->bool:
 		if source.get("density_level",1)!=expected:return false
 		var actual_parent:String=source.base.source_signature if source.has("mode") else source.source_signature
 		if spec.get("base_signature","")!=actual_parent:return false
-	return eligible(candidate).has(spec.get("row",{}))
+	var legal:=eligible(candidate)
+	if not legal.has(spec.get("row",{})):return false
+	var chain:Variant=spec.get("chain_rows",[])
+	if not chain is Array:return false
+	if chain.is_empty():return true
+	# Diagnostic window only: contiguous actual ordinary receipts, no
+	# skipped return source, terminal, or synthetic encounter inventory.
+	if chain.size()<2 or chain.size()>5 or chain[0]!=spec.row:return false
+	for i in chain.size():
+		if chain[i] is not Dictionary or not legal.has(chain[i]) or int(chain[i].index)!=int(spec.row.index)+i:return false
+	return true
