@@ -27,3 +27,4 @@
 {"layouts":[["needle",580.0,1.8,0.0,0.0]],"original":[["needle",580.0,2.4,0.0,0.0]],"route":"final_armada","wave":"r23_3_4"}
 {"layouts":[["needle",580.0,1.8,0.0,0.0]],"original":[["needle",580.0,2.4,0.0,0.0]],"route":"final_armada","wave":"r23_3_8"}
 {"layouts":[["needle",580.0,1.8,0.0,0.0]],"original":[["needle",580.0,3.6,0.0,0.0],["needle",580.0,1.8,0.0,0.0]],"route":"final_armada","wave":"r23_3_5"}
+{"layouts":[["needle",140.0,1.8,0.0,0.0]],"original":[["rook",140.0,0.0,2.1,4.3],["rook",580.0,0.0,2.1,4.3]],"route":"final_armada","wave":"r23_3_7"}

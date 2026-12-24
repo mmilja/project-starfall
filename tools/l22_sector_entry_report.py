@@ -85,6 +85,13 @@ def main():
                 report.append(f"|{mode}|not recorded|{after}|await prior exact roster|")
         if not all(r.get("actual_source_slots") for r in baseline.values()):
             report+=["","The earlier source-exact outcome baseline lacks the new actual-slot census. The current count is verified independently; do not infer a percentage against unrecorded source slots."]
+    if a.revision>=8:
+        report+=["","## Real actors observed on screen (all actual flights)","","| Mode | Prior observed | Candidate observed | Change |","|---|---:|---:|---:|"]
+        for mode in MODES:
+            previous=sum(r["visible"] for r in baseline.values() if r["mode"]==mode)
+            current=sum(r["visible"] for r in raw if r["mode"]==mode)
+            change=f"{(current/previous-1)*100:+.2f}%" if previous else "n/a"
+            report.append(f"|{mode}|{previous}|{current}|{change}|")
     report+=["","## Coverage",""]
     for mode in MODES:
         obs={model for r in raw if r["mode"]==mode for model in r["model_seen_counts"]}
