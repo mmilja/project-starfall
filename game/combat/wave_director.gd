@@ -815,6 +815,16 @@ func class_plan_events() -> Array[Dictionary]:
 	if _existing_class_plans!=null:result.assign(_existing_class_plans.events)
 	return result
 
+## End the active finite plan owner lifetimes when the sortie leaves
+## its tree, including a defeat before the wave can settle. A live actor
+## and its bound plan otherwise retain each other through RefCounted refs.
+## Already-emitted effects are untouched; callers use this only at exit.
+func close_active_strategy() -> void:
+	if _existing_class_plans!=null:_existing_class_plans.close()
+	if _support_role_plans!=null:_support_role_plans.close()
+	if _commander_orders!=null:_commander_orders.close()
+
+
 func reset() -> void:
 	lab_packet_finished=false
 	_terminal_demo_wave=-1

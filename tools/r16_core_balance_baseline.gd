@@ -7,6 +7,38 @@ var prefer_moved_recovery:=false
 var safe_rail_pickup_focus:=false
 var protected_priority_focus:=false
 var exclusive_priority_focus:=false
+# Opt-in second reference policy for L13. All earlier callers retain the
+# original exact direct-aim behavior; this is never a gameplay mutation.
+var roster_geometry_aim:=false
+
+func primary_travel(scene:Sortie,dy:float)->float:
+	if roster_geometry_aim and scene._cannon.module_id=="threadbeam":return 0.0
+	return maxf(0.0,dy)/(480.0 if scene._cannon.module_id=="plasma_spreader" else 800.0)
+
+func primary_target_x(scene:Sortie,center:Vector2)->float:
+	if not roster_geometry_aim:return center.x
+	var tier:=scene.run.primary_tier
+	var muzzle:Vector2=(scene.global_transform.affine_inverse()*scene._muzzle.global_transform).origin
+	var dy:=maxf(0.0,muzzle.y-center.y)
+	var lateral:=0.0
+	match scene._cannon.module_id:
+		"crossline_cannon":
+			# Aim one alternating branch, not both sides on each tick.
+			# Choose a common authored lane, without predicting exact
+			# internal cooldown, next attack or enemy RNG.
+			var angle:=6.0+3.0*clampi(tier,1,3) if tier<=3 else (17.0 if tier<=10 else 12.0)
+			lateral=6.0+dy*tan(deg_to_rad(angle))
+		"flare_cannon":
+			# Neutral held fork: use representative authored odd/near
+			# geometry, not an exact reentry/cadence optimisation.
+			var split:=224.0 if tier<=3 else (208.0 if tier<=5 else (192.0 if tier<10 else (176.0 if tier==10 else 160.0)))
+			var angle:=15.0 if tier<=4 else (17.0 if tier<10 else 12.0)
+			lateral=maxf(0.0,dy-split)*tan(deg_to_rad(angle))
+		_:return center.x
+	var left:=clampf(center.x-lateral,LEFT,RIGHT)
+	var right:=clampf(center.x+lateral,LEFT,RIGHT)
+	return left if absf(left-scene._ship.position.x)<=absf(right-scene._ship.position.x) else right
+
 
 func seeded_shapes(route:String)->Dictionary:
 	match route:
@@ -67,16 +99,17 @@ func play_row(scene:Sortie,mouse:bool,rank:int,style:String,ceiling_ticks:=MAX_T
 			for enemy in waves.live_enemies:
 				if enemy.position.y>=0 and enemy.position.y<=ship.position.y and enemy.visibility>=1.0:threats+=1
 				if not waves.can_damage(enemy):continue
-				var travel:=maxf(0.0,ship.position.y-enemy.position.y)/(480.0 if scene._cannon.module_id=="plasma_spreader" else 800.0)
+				var travel:=primary_travel(scene,ship.position.y-enemy.position.y)
 				var age:=scene.run.elapsed_time-enemy.started_at+travel
 				if enemy.ambush!=null:age-=enemy.ambush.reveal_start
 				var future:=enemy.route.position_at(age)
-				var distance:=absf(ship.position.x-future.x)-(720.0 if enemy.required else 0.0)
+				var aim_x:=primary_target_x(scene,future)
+				var distance:=absf(ship.position.x-aim_x)-(720.0 if enemy.required else 0.0)
 				if style=="n04_priority":
 					var packet:=scene.encounter.waves[waves.wave_index]
 					var coordinator:bool=packet.groups.any(func(g):return g.coordinator==enemy.spawn.id)
 					if coordinator or enemy.definition.behavior in [EnemyDefinition.Behavior.RELAY,EnemyDefinition.Behavior.MENDER,EnemyDefinition.Behavior.RAIL_TENDER,EnemyDefinition.Behavior.DRIFT_PYLON]:distance-=360.0
-				if distance<cost:cost=distance;target=future.x
+				if distance<cost:cost=distance;target=aim_x
 			peak=maxi(peak,threats)
 			peak_bolts=maxi(peak_bolts,scene._bolts.size())
 			if threats>0:occupied+=1;quiet=0
@@ -127,6 +160,7 @@ func play_row(scene:Sortie,mouse:bool,rank:int,style:String,ceiling_ticks:=MAX_T
 				fire=boss.exposed(part) and absf(boss.rc2_offset-boss.rc2_destination)<0.1 and boss.elapsed+lead+0.07<boss._intact_organ_core_window
 			elif boss is Sentinel and boss.hp[Sentinel.Part.CONTROLLER]>0 and boss.phase in [Sentinel.Phase.WARNING,Sentinel.Phase.PULSE]:
 				if absf(target-boss.target_center(0).x)<60:target=boss.target_center(0).x+110;fire=false
+			if fire and roster_geometry_aim:target=primary_target_x(scene,Vector2(target,boss.target_center(part).y))
 			if absf(ship.position.x-target)>20.0:fire=false
 		if prefer_moved_recovery and boss==null and (waves.current_rail()==null or safe_rail_pickup_focus):
 			# A separate recovery-focused pilot seeks the marked cargo early.
@@ -143,7 +177,7 @@ func play_row(scene:Sortie,mouse:bool,rank:int,style:String,ceiling_ticks:=MAX_T
 			if present:priority_seen=true
 			for enemy in waves.live_enemies:
 				if enemy.spawn.id!=priority_actor or (not waves.can_damage(enemy) and not (protected_priority_focus and waves.field_shield_active(enemy))) or enemy.position.y<0:continue
-				var travel:=maxf(0.0,ship.position.y-enemy.position.y)/(480.0 if scene._cannon.module_id=="plasma_spreader" else 800.0)
+				var travel:=primary_travel(scene,ship.position.y-enemy.position.y)
 				target=enemy.route.position_at(scene.run.elapsed_time-enemy.started_at+travel).x
 				fire=true
 				break

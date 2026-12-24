@@ -888,6 +888,7 @@ func _frame_field() -> void:
 
 
 func _exit_tree() -> void:
+	if _waves!=null:_waves.close_active_strategy()
 	if _expert_foundation!=null and not _normal_transition:_expert_foundation.abandon()
 	if _normal_campaign != null and not _normal_transition:
 		_normal_campaign.abandon()
