@@ -63,4 +63,6 @@ static func matches(candidate:Dictionary,spec:Dictionary)->bool:
 	if spec.get("pressure_revision",0)!=0:
 		var expected:int=2 if spec.mode==STRESS_MODE else 1
 		if source.get("density_level",1)!=expected:return false
+		var actual_parent:String=source.base.source_signature if source.has("mode") else source.source_signature
+		if spec.get("base_signature","")!=actual_parent:return false
 	return eligible(candidate).has(spec.get("row",{}))

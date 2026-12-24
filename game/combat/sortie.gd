@@ -908,7 +908,7 @@ func retry() -> void:
 
 func _retry_lab_packet()->void:
 	if not is_private_lab() or _lab_packet_spec.is_empty():return
-	var scene:Node=load("res://rc/test_lab.gd").mount_encounter(_core_record_probe_store,_lab_packet_spec.mode,_lab_packet_spec.route,_lab_packet_rank,_lab_packet_draft,_lab_packet_spec.number,_lab_packet_spec.row.wave)
+	var scene:Node=load("res://rc/test_lab.gd").mount_encounter_spec(_core_record_probe_store,_lab_packet_rank,_lab_packet_draft,_lab_packet_spec)
 	if scene==null:
 		_lab_retry_pending=false
 		_final_score.text="Same encounter unavailable; return to Test Lab."
