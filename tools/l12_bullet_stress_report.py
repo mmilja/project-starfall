@@ -9,7 +9,7 @@ ROUTES=("orbital_defense","dead_colony","crimson_nebula","the_hive","event_horiz
 def require(value,message):
     if not value: raise ValueError(message)
 def read_rows(p,prefix):
-    return [json.loads(line[len(prefix):]) for line in p.read_text(encoding="utf-8").splitlines() if line.startswith(prefix)]
+    return [json.loads(line[len(prefix):]) for line in p.read_text(encoding="utf-8").splitlines() if line.startswith(prefix+"{")]
 def key(r):
     return tuple(r[k] for k in ("route","packet","seed","band","fit","policy","mode"))
 def sector_key(r):
