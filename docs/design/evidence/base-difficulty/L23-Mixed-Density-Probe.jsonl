@@ -1,0 +1,9 @@
+{"candidate":[],"route":"dead_colony","template":"colony_tender","wave":"r19_gantry_rail"}
+{"candidate":[],"route":"crimson_nebula","template":"ghost_reentry","wave":"r20_4_3"}
+{"candidate":[],"route":"the_hive","template":"brood_convoy","wave":"r21_5_4"}
+{"candidate":[],"route":"event_horizon","template":"horizon_wellwright","wave":"r22_4_2"}
+{"candidate":[],"route":"event_horizon","template":"horizon_grappler","wave":"r22_4_4"}
+{"candidate":[],"route":"event_horizon","template":"horizon_pylon","wave":"r22_5_2"}
+{"candidate":[],"route":"final_armada","template":"armada_broadside","wave":"r23_1_7"}
+{"candidate":[{"offset":0.0,"opposite":false,"proofs":6,"q":{"0":100,"1":149,"2":197}}],"route":"final_armada","template":"armada_bulwark","wave":"r23_2_4"}
+{"candidate":[],"route":"final_armada","template":"armada_dreadnought","wave":"r23_3_8"}

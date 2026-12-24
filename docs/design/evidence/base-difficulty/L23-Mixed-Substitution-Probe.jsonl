@@ -1,0 +1,14 @@
+{"candidate":[{"opposite":false,"proofs":24,"q":{"0":63,"1":102,"2":139},"slot":"r19_gantry_rail_relief"}],"route":"dead_colony","template":"colony_tender","wave":"r19_gantry_rail"}
+{"candidate":[],"route":"crimson_nebula","template":"ghost_reentry","wave":"r20_4_3"}
+{"candidate":[{"opposite":false,"proofs":18,"q":{"0":96,"1":137,"2":183},"slot":"r21_5_4_relief"}],"route":"the_hive","template":"brood_convoy","wave":"r21_5_4"}
+{"candidate":[{"opposite":false,"proofs":18,"q":{"0":90,"1":141,"2":186},"slot":"r22_4_2_relief"}],"route":"event_horizon","template":"horizon_wellwright","wave":"r22_4_2"}
+{"candidate":[{"opposite":false,"proofs":18,"q":{"0":66,"1":114,"2":160},"slot":"r22_4_4_relief"}],"route":"event_horizon","template":"horizon_grappler","wave":"r22_4_4"}
+{"candidate":[{"opposite":false,"proofs":18,"q":{"0":68,"1":117,"2":161},"slot":"r22_5_2_relief"}],"route":"event_horizon","template":"horizon_pylon","wave":"r22_5_2"}
+{"candidate":[{"opposite":false,"proofs":18,"q":{"0":64,"1":106,"2":106},"slot":"r23_1_7_flank"}],"route":"final_armada","template":"armada_broadside","wave":"r23_1_7"}
+{"candidate":[{"opposite":false,"proofs":6,"q":{"0":63,"1":107,"2":147},"slot":"r23_2_4_relief"}],"route":"final_armada","template":"armada_bulwark","wave":"r23_2_4"}
+{"candidate":[{"opposite":false,"proofs":18,"q":{"0":87,"1":128,"2":173},"slot":"r23_3_8_relief"}],"route":"final_armada","template":"armada_dreadnought","wave":"r23_3_8"}
+{"candidate":[{"opposite":false,"proofs":24,"q":{"0":69,"1":104,"2":144},"slot":"r19_salvage_rail_relief"}],"route":"dead_colony","template":"gantry_rail","wave":"r19_salvage_rail"}
+{"candidate":[{"opposite":false,"proofs":24,"q":{"0":61,"1":95,"2":139},"slot":"r20_1_3_lead"}],"route":"crimson_nebula","template":"nebula_cross","wave":"r20_1_3"}
+{"candidate":[],"route":"crimson_nebula","template":"ghost_cross","wave":"r20_2_1"}
+{"candidate":[{"opposite":false,"proofs":24,"q":{"0":61,"1":95,"2":139},"slot":"r20_3_4_lead"}],"route":"crimson_nebula","template":"nebula_cross","wave":"r20_3_4"}
+{"candidate":[{"opposite":false,"proofs":24,"q":{"0":61,"1":95,"2":139},"slot":"r20_4_1_lead"}],"route":"crimson_nebula","template":"nebula_cross","wave":"r20_4_1"}

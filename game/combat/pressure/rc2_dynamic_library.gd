@@ -999,6 +999,37 @@ static func recipe_for(route:String,recipe:String,historical:=false)->Array[Dict
 		return result
 	return []
 
+## Revision 3: complementary aimed source in the common packet, rather
+## than blindly stacking a third independent lane on the dense profile.
+## Source-probed ordinary slots only; preserve exact actor identity and
+## all authored links. No changes to protected or strategy-owned roles.
+const MIXED_PRESSURE_SLOTS:={
+	&"r19_salvage_rail":&"r19_salvage_rail_relief",&"r20_1_3":&"r20_1_3_lead",
+	&"r21_5_4":&"r21_5_4_relief",&"r22_4_2":&"r22_4_2_relief",&"r22_4_4":&"r22_4_4_relief",&"r22_5_2":&"r22_5_2_relief",
+	&"r23_1_7":&"r23_1_7_flank",&"r23_2_4":&"r23_2_4_relief",&"r23_3_8":&"r23_3_8_relief"}
+
+static func apply_pressure_revision(enc:CombatEncounter,w:WaveDefinition,route:String,revision:int,right:bool)->Dictionary:
+	var baseline:=Shared.apply_packet(enc,w,route,mini(revision,2))
+	if not baseline.ok or revision!=3 or not MIXED_PRESSURE_SLOTS.has(w.id):return baseline
+	var id:StringName=MIXED_PRESSURE_SLOTS[w.id]
+	var entries:=w.spawns.filter(func(a):return a.id==id)
+	if entries.size()!=1:return _bad("Missing exact mixed-role source")
+	var cat:=Catalog.new(enc);var a:SpawnEvent=entries[0];var e:EnemyDefinition=cat.enemies[a.enemy_id];var path:FlightRoute=cat.routes[a.route_id]
+	if e.model_key()!=&"rook" or not a.reward_id.is_empty() or not a.demonstration_module.is_empty() or not a.controlled_attack_id.is_empty() or not a.escort_id.is_empty() or a.field_shield_seconds>0 or a.protection_seconds>0 or a.starting_damage!=0 or a.id in cat.clears[w.clear_id].required_carriers:return _bad("Mixed-role slot changed")
+	for member in enc.waves:
+		if member==w:continue
+		if member.spawns.any(func(other):return other.enemy_id==a.enemy_id or other.route_id==a.route_id):return _bad("Nonlocal mixed-role resource")
+	if w.spawns.any(func(other):return other!=a and (other.enemy_id==a.enemy_id or other.route_id==a.route_id or a.id in other.protected_spawn_ids or other.escort_id==a.id or a.id in other.reinforcement_ids)):return _bad("Mixed-role attached to existing source")
+	if w.groups.any(func(g):return g.coordinator==a.id or a.id in g.escorts):return _bad("Mixed-role attached to a group plan")
+	var actor_index:int=w.spawns.find(a)
+	w.spawns.erase(a);enc.enemies.erase(e);enc.routes.erase(path)
+	var actor:=_picket(enc,w,String(id),"base",a.at_seconds,right,false)
+	if actor==null:return _bad("Unable to materialize actual Picket source")
+	w.spawns.erase(actor);w.spawns.insert(actor_index,actor)
+	var hull:EnemyDefinition=enc.enemies.back();hull.health+=Shared.exposure_increment(&"picket",route,revision)
+	baseline.mixed={"actor":id,"from":&"rook","to":&"picket"}
+	return baseline
+
 ## Each randomized slot's alternatives have the same proven source debit.
 ## This preserves fixed tranche thresholds across seeds; selection never
 ## consults rank, pickups, score or player performance.
@@ -1013,7 +1044,7 @@ static func _pool(template:String,variants:Array,route:="",wave_id:="pool",press
 			if wave==null:return _bad("Invalid pool template")
 			enc.waves.append(wave)
 			if pressure_revision!=0:
-				var applied:=Shared.apply_packet(enc,wave,route,pressure_revision)
+				var applied:=apply_pressure_revision(enc,wave,route,pressure_revision,right)
 				if not applied.ok:return _bad(applied.reason)
 			var catalog:=Catalog.new(enc,Field.CLASSIC)
 			if not catalog.errors.is_empty():return _bad(str(catalog.errors))
@@ -1027,7 +1058,7 @@ static func _pool(template:String,variants:Array,route:="",wave_id:="pool",press
 
 
 static func compile(route:String,seed:String,recipe:String,historical_normal:=false,historical_paced:=false,pressure_revision:=0)->Dictionary:
-	if pressure_revision not in [0,Shared.VERSION,2] or (pressure_revision!=0 and (historical_normal or historical_paced)):return _bad("Unknown or historical shared base revision")
+	if pressure_revision not in [0,Shared.VERSION,2,3] or (pressure_revision!=0 and (historical_normal or historical_paced)):return _bad("Unknown or historical shared base revision")
 	if historical_paced and (recipe!="r38_expert" or historical_normal):return _bad("Historical paced source requires exact released Expert recipe")
 	if historical_normal and recipe!=NormalRecipes.get(route):return _bad("Historical Normal source requires exact route recipe")
 	var specs:=recipe_for(route,recipe,historical_normal or historical_paced)
@@ -1064,7 +1095,7 @@ static func compile(route:String,seed:String,recipe:String,historical_normal:=fa
 			added[wave.id]={"template":spec.template,"variant":variant,"right":right}
 			enc.waves.append(wave)
 			if pressure_revision!=0:
-				var applied:=Shared.apply_packet(enc,wave,route,pressure_revision)
+				var applied:=apply_pressure_revision(enc,wave,route,pressure_revision,right)
 				if not applied.ok:return _bad(applied.reason)
 		wave_map[enc.waves.size()]=i
 		mapping[i]=enc.waves.size()

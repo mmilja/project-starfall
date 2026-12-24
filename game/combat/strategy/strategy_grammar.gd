@@ -268,7 +268,7 @@ static func _pool(base:Dictionary,root:Dictionary,wave_id:StringName,rule:Dictio
 			if w==null:return _bad("Invalid actual alternative packet")
 			enc.waves.append(w)
 			if root.has("pressure_revision"):
-				var applied:=Dynamic.Shared.apply_packet(enc,w,root.route,root.pressure_revision)
+				var applied:=Dynamic.apply_pressure_revision(enc,w,root.route,root.pressure_revision,right)
 				if not applied.ok:return _bad(applied.reason)
 			if not density.is_empty():
 				for i in density.wings.size():Bullet.add_wing(enc,w,String(w.id)+"_bh_"+str(i),right,density.wings[i],root.route,root.get("pressure_revision",0))
@@ -332,7 +332,7 @@ static func _return_pool(root:Dictionary,wave_id:StringName,ids:Array,mode_sourc
 			var w:=Dynamic.add_packet(enc,String(wave_id),meta.template,v,right)
 			if w==null:return _bad("Missing return pool source")
 			if root.has("pressure_revision"):
-				var applied:=Dynamic.Shared.apply_packet(enc,w,root.route,root.pressure_revision)
+				var applied:=Dynamic.apply_pressure_revision(enc,w,root.route,root.pressure_revision,right)
 				if not applied.ok:return _bad(applied.reason)
 			if mode_source.has("mode") and mode_source.get("evidence",{}).has(wave_id):
 				var density:Dictionary={"wings":mode_source.evidence[wave_id].wings} if mode_source.has("pressure_revision") else Bullet.profile_for(Bullet.group_key(meta.template,variants),mode_source.mode=="expert_bullet_campaign",wave_id,mode_source.version==2)
@@ -398,7 +398,7 @@ static func _demo_pool(root:Dictionary,rule:Dictionary,strategic:Dictionary)->Di
 			if w==null:return _bad("Missing actual demo pool source")
 			enc.waves.append(w)
 			if root.has("pressure_revision"):
-				var applied:=Dynamic.Shared.apply_packet(enc,w,root.route,root.pressure_revision)
+				var applied:=Dynamic.apply_pressure_revision(enc,w,root.route,root.pressure_revision,right)
 				if not applied.ok:return _bad(applied.reason)
 			var options:Array=[enc]
 			if strategic.get("kind")==&"evasive":
