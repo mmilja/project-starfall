@@ -10,6 +10,8 @@ const Bullet := preload("res://profile/bullet_pressure_session.gd")
 const Recovery := preload("res://combat/pressure/manifest_recovery.gd")
 const MODES := ["Normal","Expert","Bullet Hell"] # historical source fixture
 const DISPLAY_MODES := ["Normal","Expert","Bullet Hell","Expert Bullet Hell"]
+const STRESS_MODE := "Bullet Hell ×2"
+const MENU_MODES := ["Normal","Expert","Bullet Hell","Expert Bullet Hell",STRESS_MODE]
 
 static func fresh() -> Node:
 	if not Scope.valid(): return null
@@ -70,9 +72,10 @@ static func mount(store: Node, mode: String, route: String, rank: int, draft: Di
 # the exact densified source. The historical 1-sector fixture remains callable
 # by previous source tests, never by the private RC menu.
 static func mount_current(store:Node,mode:String,route:String,rank:int,draft:Dictionary,boss_only:=false)->Node:
-	if mode not in DISPLAY_MODES:return null
+	if not Scope.lab_store(store) or mode not in MENU_MODES:return null
+	if mode==STRESS_MODE and (boss_only or not bool(store.get_meta("starfall_rc3_lab_strategy",false))):return null
 	var expert:=mode in ["Expert","Expert Bullet Hell"]
-	var dense:=mode in ["Bullet Hell","Expert Bullet Hell"]
+	var dense:=mode in ["Bullet Hell","Expert Bullet Hell",STRESS_MODE]
 	var recipe:String="" if boss_only else ("r38_expert" if expert else preload("res://combat/pressure/rc2_dynamic_library.gd").NormalRecipes.get(route,""))
 	var scene:=mount(store,"Expert" if expert else "Normal",route,rank,draft,boss_only,recipe,true)
 	if scene==null:return null

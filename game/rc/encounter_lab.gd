@@ -8,10 +8,11 @@ const Recipe:=preload("res://combat/strategy/campaign_strategy_recipe.gd")
 const Grammar:=preload("res://combat/strategy/strategy_grammar.gd")
 const MODES:=["Normal","Expert","Bullet Hell","Expert Bullet Hell"]
 const DOMAINS:=[Seed.NORMAL,Seed.EXPERT,Seed.BULLET_CAMPAIGN,Seed.EXPERT_BULLET_CAMPAIGN]
+const STRESS_MODE:="Bullet Hell ×2"
 const MAX_SEED:=999999999
 
 static func attempt_seed(mode:String,number:int)->Dictionary:
-	var i:=MODES.find(mode)
+	var i:=MODES.find("Bullet Hell" if mode==STRESS_MODE else mode)
 	if i<0 or number<1 or number>MAX_SEED:return {}
 	return Seed.derive("%032x"%number,DOMAINS[i])
 
@@ -32,7 +33,7 @@ static func preview(mode:String,route:String,number:int)->Dictionary:
 	var seed:=attempt_seed(mode,number)
 	if seed.is_empty():return {}
 	var expert:=mode in ["Expert","Expert Bullet Hell"]
-	var dense:=mode in ["Bullet Hell","Expert Bullet Hell"]
+	var dense:=mode in ["Bullet Hell","Expert Bullet Hell",STRESS_MODE]
 	var enemy_seed:="%016x"%seed.enemy
 	var base:Dictionary=Density.compile(route,enemy_seed,expert,expert) if dense else Dynamic.compile(route,enemy_seed,"r38_expert" if expert else Dynamic.NormalRecipes[route])
 	if not base.get("ok",false):return {}
