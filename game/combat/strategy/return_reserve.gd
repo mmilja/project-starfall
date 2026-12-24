@@ -100,7 +100,7 @@ static func _branch(source:CombatEncounter,wave:WaveDefinition,removed:Array)->D
 	return {"ok":true,"q":price.total,"duration":proof.geometry.duration,"geometry":Pacing.signature(proof.geometry)}
 
 static func compile(source:CombatEncounter,receipts:Array,rules:Array,budget_limit:=4096)->Dictionary:
-	if budget_limit not in [4096,Dynamic.COUNT_SECTOR_LIMIT]:return _bad("Unknown sector count budget")
+	if budget_limit not in [4096,Dynamic.COUNT_SECTOR_LIMIT,Dynamic.BUDGET_SECTOR_LIMIT]:return _bad("Unknown sector count budget")
 	if source==null or rules.is_empty() or rules.size()>8 or receipts.size()!=source.waves.size():return _bad("Invalid finite return source or rules")
 	var catalog:=Catalog.new(source)
 	if not catalog.errors.is_empty():return _bad("Invalid encounter")

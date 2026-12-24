@@ -77,7 +77,12 @@ def main():
             previous={context_key(r):r.get("actual_source_slots",[]) for r in baseline.values() if r["mode"]==mode}
             current={k:v for k,v in rosters.items() if k[-1]==mode}
             require(set(previous)==set(current),"Unmatched previous source contexts")
-            if a.revision>=9: require(previous==current,"L29 matched count experiment roster changed")
+            if 9<=a.revision<=11: require(previous==current,"Matched scalar experiment roster changed")
+            elif a.revision>=12:
+                for k,previous_slots in previous.items():
+                    aa={x["slot"]:x["model"] for x in previous_slots};bb={x["slot"]:x["model"] for x in current[k]}
+                    require(all(bb.get(slot)==model for slot,model in aa.items()),"Budget increment replaced or removed a prior actor")
+                    require(all("_count_" in slot for slot in set(bb)-set(aa)),"Budget increment introduced a nonbudget actor")
             after=sum(map(len,current.values()))
             if all(previous.values()):
                 before=sum(map(len,previous.values()))
@@ -98,7 +103,7 @@ def main():
         for r in raw:
             k=context_key(r); rows=r.get("actual_source_tuning",[])
             require(bool(rows) and len({x["slot"] for x in rows})==len(rows),"Missing actual source tuning")
-            require(all(x["interval_scale"] in (1.0,0.9,0.81,0.729) and x["rate"] in (1,2) and x["health"]>=0 for x in rows),"Invalid tuning source")
+            require(all(x["interval_scale"] in (1.0,0.9,0.81,0.729,0.6561) and x["rate"] in (1,2) and x["health"]>=0 for x in rows),"Invalid tuning source")
             if k not in by_context: by_context[k]=rows
             require(by_context[k]==rows,"Tuning changed across fittings")
         for k,rows in by_context.items():
@@ -111,16 +116,17 @@ def main():
             report.append(f"|{mode}|{sum(x['health'] for x in rows)}|{sum(x['interval_scale']<1.0 for x in rows)}|")
     if a.revision>=10:
         prior_tuning={context_key(r):r["actual_source_tuning"] for r in baseline.values()}
-        report+=["","## Increment compared with pinned baseline","","| Mode | HP before → after | HP change | Sources at 0.729 | Sources at 0.81 | Sources at 0.9 |","|---|---:|---:|---:|---:|---:|"]
+        report+=["","## Increment compared with pinned baseline","","| Mode | HP before → after | HP change | New source HP | Sources at 0.6561 | Sources at 0.729 | Sources at 0.81 | Sources at 0.9 |","|---|---:|---:|---:|---:|---:|---:|---:|"]
         for mode in MODES:
             pairs=[(prior_tuning[k],rows) for k,rows in by_context.items() if k[-1]==mode]
             old=sum(x["health"] for a,_ in pairs for x in a)
-            new=sum(x["health"] for _,b in pairs for x in b)
+            new=sum(x["health"] for a,b in pairs for x in b if x["slot"] in {s["slot"] for s in a})
+            additional=sum(x["health"] for a,b in pairs for x in b if x["slot"] not in {s["slot"] for s in a})
             for old_rows,new_rows in pairs:
                 aa={x["slot"]:x for x in old_rows};bb={x["slot"]:x for x in new_rows}
-                require(set(aa)==set(bb),"Second increment changed tuning source slots")
+                require(set(aa)<=set(bb) if a.revision>=12 else set(aa)==set(bb),"Increment removed or changed prior tuning source slots")
                 require(all(bb[k]["health"]>=aa[k]["health"] and bb[k]["interval_scale"]<=aa[k]["interval_scale"] for k in aa),"Second increment weakened a source")
-            report.append(f"|{mode}|{old} → {new}|{(new/old-1)*100:+.2f}%|{sum(x['interval_scale']==.729 for _,b in pairs for x in b)}|{sum(x['interval_scale']==.81 for _,b in pairs for x in b)}|{sum(x['interval_scale']==.9 for _,b in pairs for x in b)}|")
+            report.append(f"|{mode}|{old} → {new}|{(new/old-1)*100:+.2f}%|{additional}|{sum(x['interval_scale']==.6561 for _,b in pairs for x in b)}|{sum(x['interval_scale']==.729 for _,b in pairs for x in b)}|{sum(x['interval_scale']==.81 for _,b in pairs for x in b)}|{sum(x['interval_scale']==.9 for _,b in pairs for x in b)}|")
     report+=["","## Coverage",""]
     for mode in MODES:
         obs={model for r in raw if r["mode"]==mode for model in r["model_seen_counts"]}

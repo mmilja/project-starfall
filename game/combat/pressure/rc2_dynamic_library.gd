@@ -42,11 +42,13 @@ const TEMPLATES:=["armada_dreadnought","armada_broadside","armada_bulwark","hori
 const ROLES:=[&"rook",&"needle",&"relay",&"wraith",&"signal",&"escort",&"lens",&"guard",&"courier"]
 const MOTION_SPEED:=400.0
 const COUNT_LAYOUTS:=preload("res://combat/pressure/count_pressure_layouts.gd")
+const BUDGET_LAYOUTS:=preload("res://combat/pressure/budget_increment_layouts.gd")
 # Per-packet price and all geometry caps remain unchanged. Revision 8 is
 # a bounded private sector experiment with more paid authored entries.
 const COUNT_SECTOR_LIMIT:=6144
+const BUDGET_SECTOR_LIMIT:=8192
 static func sector_q_limit(revision:int)->int:
-	return COUNT_SECTOR_LIMIT if revision in [8,9,10,11] else Price.MAX_Q
+	return BUDGET_SECTOR_LIMIT if revision==12 else (COUNT_SECTOR_LIMIT if revision in [8,9,10,11] else Price.MAX_Q)
 
 static func _bad(reason:String)->Dictionary:return {"ok":false,"reason":reason}
 
@@ -1201,7 +1203,8 @@ static func clean_count_ingress(w:WaveDefinition,cat:Catalog)->bool:
 static func apply_pressure_revision(enc:CombatEncounter,w:WaveDefinition,route:String,revision:int,right:bool)->Dictionary:
 	var baseline:=_apply_pressure_revision_base(enc,w,route,revision,right)
 	if not baseline.ok or revision<8:return baseline
-	var layouts:Array=COUNT_LAYOUTS.LAYOUTS.get(w.id,[])
+	var layouts:Array=COUNT_LAYOUTS.LAYOUTS.get(w.id,[]).duplicate(true)
+	if revision>=12:layouts.append_array(BUDGET_LAYOUTS.LAYOUTS.get(w.id,[]))
 	for i in layouts.size():
 		if not _add_count_actor(enc,w,"%s_count_%d"%[w.id,i],right,route,layouts[i]):return _bad("Missing extra physical source")
 	baseline.extra_count=layouts.size()
@@ -1291,7 +1294,7 @@ static func _pool(template:String,variants:Array,route:="",wave_id:="pool",press
 
 
 static func compile(route:String,seed:String,recipe:String,historical_normal:=false,historical_paced:=false,pressure_revision:=0)->Dictionary:
-	if pressure_revision not in [0,Shared.VERSION,2,3,4,5,6,7,8,9,10,11] or (pressure_revision!=0 and (historical_normal or historical_paced)):return _bad("Unknown or historical shared base revision")
+	if pressure_revision not in [0,Shared.VERSION,2,3,4,5,6,7,8,9,10,11,12] or (pressure_revision!=0 and (historical_normal or historical_paced)):return _bad("Unknown or historical shared base revision")
 	if historical_paced and (recipe!="r38_expert" or historical_normal):return _bad("Historical paced source requires exact released Expert recipe")
 	if historical_normal and recipe!=NormalRecipes.get(route):return _bad("Historical Normal source requires exact route recipe")
 	var specs:=recipe_for(route,recipe,historical_normal or historical_paced)

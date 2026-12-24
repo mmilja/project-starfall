@@ -58,18 +58,23 @@ static func _source_actor(wave:WaveDefinition,id:StringName)->SpawnEvent:
 		if actor.id==id:return actor
 	return null
 
-static func _role_asset(enc:CombatEncounter,id:StringName)->EnemyDefinition:
+static func _role_asset(enc:CombatEncounter,id:StringName,pressure_revision:=0)->EnemyDefinition:
 	var original:EnemyDefinition
 	for e in HIVE.enemies:
 		if e.id==id:original=e;break
 	if original==null:return null
+	if pressure_revision>=12:
+		# Verify the exact same authored model with the revision-authorized HP.
+		var calibrated:=original.duplicate(false) as EnemyDefinition
+		calibrated.health=Dynamic.Calibration.hp(original.health,id,pressure_revision)
+		original=calibrated
 	for e in enc.enemies:
 		if e.id==id:
 			return e if Pacing.signature(e)==Pacing.signature(original) else null
 	enc.enemies.append(original)
 	return original
 
-static func _prepare(enc:CombatEncounter,wave_id:StringName,kind:StringName,right:bool)->Dictionary:
+static func _prepare(enc:CombatEncounter,wave_id:StringName,kind:StringName,right:bool,pressure_revision:=0)->Dictionary:
 	var copy:=_copy(enc)
 	var index:=_wave_index(copy,wave_id)
 	if index<0:return _bad("Unknown packet")
@@ -136,7 +141,7 @@ static func _prepare(enc:CombatEncounter,wave_id:StringName,kind:StringName,righ
 				var adjusted:=slot.duplicate(false) as SpawnEvent
 				adjusted.attack_at_seconds=2.65
 				w.spawns[w.spawns.find(slot)]=adjusted
-			var def:=_role_asset(copy,&"signal")
+			var def:=_role_asset(copy,&"signal",pressure_revision)
 			if def==null:return _bad("Physical Signal asset mismatch")
 			var route:=FlightRoute.new();route.id=StringName(String(w.id)+"_commander_path")
 			var owner:=SpawnEvent.new();owner.id=StringName(String(w.id)+"_commander")
@@ -223,7 +228,7 @@ static func _prepare(enc:CombatEncounter,wave_id:StringName,kind:StringName,righ
 			group.first_cue=2.45
 			support.append(protected.id)
 		&"volatile_target",&"bullet_volatile_late",&"bullet_volatile_tail":
-			var def:=_role_asset(copy,&"escort")
+			var def:=_role_asset(copy,&"escort",pressure_revision)
 			if def==null:return _bad("Physical cell chassis mismatch")
 			var route:=FlightRoute.new();route.id=StringName(String(w.id)+"_cell_path")
 			var cell:=SpawnEvent.new();cell.id=StringName(String(w.id)+"_cell")
@@ -278,7 +283,7 @@ static func _pool(base:Dictionary,root:Dictionary,wave_id:StringName,rule:Dictio
 			if not before.errors.is_empty():return _bad("Malformed pool source")
 			var original:=Dynamic.new_price(w,before)
 			if not original.ok:return _bad("Missing base source cost")
-			var candidate:=_prepare(enc,wave_id,rule.kind,right)
+			var candidate:=_prepare(enc,wave_id,rule.kind,right,root.get("pressure_revision",0))
 			if not candidate.ok:return candidate
 			if String(rule.kind).begins_with("bullet_cadence"):
 				var old_legal:=Dynamic.legality(w,before)
@@ -448,7 +453,7 @@ static func compile(base:Dictionary,seed:Dictionary,rules:Dictionary,lab_seed:=f
 		if meta.is_empty() or wave.terminal_encounter!=null:return _bad("No gate or terminal replacement")
 		var pool:=_pool(base,root,wave.id,rule,seed)
 		if not pool.ok:return pool
-		var packet:=_prepare(runtime,wave.id,rule.kind,meta.right)
+		var packet:=_prepare(runtime,wave.id,rule.kind,meta.right,root.get("pressure_revision",0))
 		if not packet.ok:return packet
 		var actual:=_prove(packet,StringName(base.route),wave.id,seed,pool.maximum,rule.early)
 		if not actual.ok:return _bad("Actual selected packet disagrees with pool: "+actual.reason)

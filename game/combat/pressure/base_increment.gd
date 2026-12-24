@@ -9,10 +9,12 @@ const SECOND_CLOCK_EXCEPTIONS:=[&"r18_relay_patrol",&"r20_3_1",&"r20_5_1",&"r22_
 const SECOND_GROUP_EXCEPTIONS:=[]
 const THIRD_CLOCK_EXCEPTIONS:=[&"split_brood",&"r20_1_4",&"r21_5_3"]
 const THIRD_GROUP_EXCEPTIONS:=[]
+const FOURTH_CLOCK_EXCEPTIONS:=[&"r22_1_4"]
+const FOURTH_GROUP_EXCEPTIONS:=[]
 const Enemy:=preload("res://combat/encounters/enemy_definition.gd")
 
 static func hp(value:int,key:StringName=&"",revision:=9)->int:
-	var factor:=1.157625 if revision>=11 else (HEALTH_FACTOR*HEALTH_FACTOR if revision>=10 else HEALTH_FACTOR)
+	var factor:=1.21550625 if revision>=12 else (1.157625 if revision>=11 else (HEALTH_FACTOR*HEALTH_FACTOR if revision>=10 else HEALTH_FACTOR))
 	var bucket:=((value+1) >> 1)
 	var scaled_bucket:=roundi(bucket*factor)
 	var rounded:=roundi(value*factor)
@@ -37,8 +39,12 @@ static func apply_actor(actor:SpawnEvent,behavior:int,revision:=9,wave_id:String
 		scale=.81
 	if revision>=11 and scale==.81 and behavior!=Enemy.Behavior.PICKET and wave_id not in THIRD_CLOCK_EXCEPTIONS:
 		scale=.729
+	if revision>=12 and scale==.729 and wave_id not in FOURTH_CLOCK_EXCEPTIONS:
+		scale=.6561
 	if behavior==Enemy.Behavior.BASTION and actor.attack_interval_seconds*scale*.5<=.95:
-		scale=.81 if scale==.729 and actor.attack_interval_seconds*.81*.5>.95 else INTERVAL_FACTOR
+		if scale==.6561 and actor.attack_interval_seconds*.729*.5>.95:scale=.729
+		elif scale==.6561:scale=.729
+		if actor.attack_interval_seconds*scale*.5<=.95:scale=.81 if scale==.729 and actor.attack_interval_seconds*.81*.5>.95 else INTERVAL_FACTOR
 	actor.firing_interval_scale=scale
 	if behavior==Enemy.Behavior.BASTION:actor.attack_interval_seconds*=scale
 
@@ -51,6 +57,8 @@ static func apply_groups(wave:WaveDefinition,revision:=9)->void:
 		var scale:=.81 if revision>=10 and wave.id not in SECOND_CLOCK_EXCEPTIONS and wave.id not in SECOND_GROUP_EXCEPTIONS else INTERVAL_FACTOR
 		if revision>=11 and scale==.81 and wave.id not in THIRD_CLOCK_EXCEPTIONS and wave.id not in THIRD_GROUP_EXCEPTIONS:
 			if float(copy.escorts.size())*copy.lead+copy.rest>3.001 and (float(copy.escorts.size())*copy.lead+copy.rest)*.729>float(copy.escorts.size())*copy.lead:scale=.729
+		if revision>=12 and scale==.729 and wave.id not in FOURTH_CLOCK_EXCEPTIONS and wave.id not in FOURTH_GROUP_EXCEPTIONS:
+			if (float(copy.escorts.size())*copy.lead+copy.rest)*.6561>float(copy.escorts.size())*copy.lead:scale=.6561
 		if (float(copy.escorts.size())*copy.lead+copy.rest)*scale<=float(copy.escorts.size())*copy.lead:scale=INTERVAL_FACTOR
 		copy.firing_interval_scale=scale
 		# Scale the complete recurrence, not the physical warning lead.
