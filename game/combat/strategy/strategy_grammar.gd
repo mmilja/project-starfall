@@ -556,11 +556,11 @@ static func compile(base:Dictionary,seed:Dictionary,rules:Dictionary,lab_seed:=f
 		row.start_q=total;total+=cost;row.end_q=total;row.debit_q=cost
 		if row.kind=="gate":gates[w.id]=row.start_q
 		row.make_read_only();receipts.append(row)
-	if gates.keys()!=base.gates.keys() or receipts.back().kind!="terminal" or total>Price.MAX_Q:return _bad("Gate identity, terminal or bounded budget mismatch")
+	if gates.keys()!=base.gates.keys() or receipts.back().kind!="terminal" or total>Dynamic.sector_q_limit(root.get("pressure_revision",0)):return _bad("Gate identity, terminal or bounded budget mismatch")
 	receipts.make_read_only()
 	var manifest:={"ok":true,"version":VERSION,"base":base,"mode":mode,"route":base.route,"seed":seed,"lab_seed":lab_seed,"rules":rules.duplicate(true),"encounter":runtime,"base_signature":Pacing.signature(source),"source_signature":Pacing.signature(runtime),"receipts":receipts,"total_q":total,"gates":gates,"proofs":proofs,"existing":existing,"support":support,"commanders":commanders,"cells":cells}
 	if not return_rules.is_empty():
-		var certificate:=Returns.compile(runtime,receipts,return_rules)
+		var certificate:=Returns.compile(runtime,receipts,return_rules,Dynamic.sector_q_limit(root.get("pressure_revision",0)))
 		if not certificate.ok:return certificate
 		manifest.return_rules=return_rules.duplicate(true)
 		manifest.return_certificate=certificate

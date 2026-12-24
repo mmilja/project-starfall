@@ -16,6 +16,7 @@ def main():
     p.add_argument("--shards",type=int,required=True)
     p.add_argument("--revision",type=int,default=2)
     p.add_argument("--baseline",type=Path,required=True)
+    p.add_argument("--baseline-label",default="L20")
     a=p.parse_args()
     plan=json.loads(a.plan.read_text())
     assert plan["modes"]==list(MODES)
@@ -65,16 +66,24 @@ def main():
     with gzip.open(a.baseline,"rt",encoding="utf-8") as f:
         baseline={(*context_key(r),r["fit_primary"]):r for r in map(json.loads,f)}
     require(set(baseline)==set(indexed),"Matched baseline cases changed")
-    report+=["","## Matched change versus L20", "", "| Mode | Bolt commits before → after | Contacts before → after | Genuine defeats before → after | Median seconds before → after | Unchanged selected source debit |", "|---|---:|---:|---:|---:|---:|"]
+    report+=["",f"## Matched change versus {a.baseline_label}", "", "| Mode | Bolt commits before → after | Contacts before → after | Genuine defeats before → after | Median seconds before → after | Unchanged selected source debit |", "|---|---:|---:|---:|---:|---:|"]
     for mode in MODES:
         rs=[r for r in raw if r["mode"]==mode];bs=[baseline[(*context_key(r),r["fit_primary"])] for r in rs]
         require(all(b["entry_rank"]==r["entry_rank"] and b["variant"]==r["variant"] and b["enemy_seed"]==r["enemy_seed"] for b,r in zip(bs,rs)),"Baseline seed/rank/variant changed")
         report.append(f"|{mode}|{sum(r['bolt_commits'] for r in bs)} → {sum(r['bolt_commits'] for r in rs)}|{sum(r['unshielded_contacts'] for r in bs)} → {sum(r['unshielded_contacts'] for r in rs)}|{sum(not r['alive'] for r in bs)} → {sum(not r['alive'] for r in rs)}|{statistics.median(r['seconds'] for r in bs):.2f} → {statistics.median(r['seconds'] for r in rs):.2f}|{sum(b['debit_q']==r['debit_q'] for b,r in zip(bs,rs))}/{len(rs)}|")
+    if a.revision>=8:
+        report+=["","## Actual source enemy count (unique matched contexts)","","| Mode | Prior actors | Candidate actors | Change |","|---|---:|---:|---:|"]
+        for mode in MODES:
+            previous={context_key(r):r.get("actual_source_slots",[]) for r in baseline.values() if r["mode"]==mode}
+            current={k:v for k,v in rosters.items() if k[-1]==mode}
+            require(set(previous)==set(current) and all(previous.values()),"Missing previous actual source roster")
+            before=sum(map(len,previous.values()));after=sum(map(len,current.values()))
+            report.append(f"|{mode}|{before}|{after}|{(after/before-1)*100:+.2f}%|")
     report+=["","## Coverage",""]
     for mode in MODES:
         obs={model for r in raw if r["mode"]==mode for model in r["model_seen_counts"]}
         report.append(f"- {mode}: {len(obs)} observed physical models: {', '.join(sorted(obs))}.")
-    report+=["","The minimum is ≥50% genuine defeats **per weapon**, not averaged. A baseline can legitimately miss the target; report it and calibrate shared base rather than deliberately force damage. Source context signature and receipt prove admission, not human fairness."]
+    report+=["","The 50% genuine defeat reference is per weapon, not averaged; actual loss rates are reported regardless of whether calibration reaches it. Do not deliberately force damage or relabel escapes. Source context signature and receipt prove admission, not human fairness."]
     a.out.mkdir(parents=True,exist_ok=True)
     (a.out/"summary.md").write_text("\n".join(report)+"\n",encoding="utf-8")
     (a.out/"rows.jsonl").write_text("".join(json.dumps(r,sort_keys=True,ensure_ascii=False)+"\n" for r in raw),encoding="utf-8")

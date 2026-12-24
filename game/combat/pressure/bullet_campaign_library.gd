@@ -434,18 +434,19 @@ static func compile(route:String,seed:String,expert:=false,paced_expert:=false,h
 	# grammar premiums in the initial source census (35-67q); the exact
 	# final grammar still must verify the entire route under 4096.
 	var reductions:Array=[]
-	if pressure_revision in [2,3,4,5,6,7] and expert:
+	if pressure_revision in [2,3,4,5,6,7,8] and expert:
+		var reserve_limit:=Dynamic.sector_q_limit(pressure_revision)-128
 		var estimated:int=base.total_q
 		for row in base.receipts:
 			if profiles.has(row.wave):estimated+=profiles[row.wave].q-row.debit_q
-		if estimated>3968:
+		if estimated>reserve_limit:
 			var recipe:=load("res://combat/strategy/campaign_strategy_recipe.gd")
 			var domain:=preload("res://combat/core_attempt_seed.gd").EXPERT_BULLET_CAMPAIGN
 			var protected:Dictionary=recipe.rules(route,domain)
 			for pair in recipe.return_rules(base,domain):protected[pair.from_wave]=true;protected[pair.to_wave]=true
 			var ids:Array=profiles.keys();ids.sort()
 			for id in ids:
-				if estimated<=3968:break
+				if estimated<=reserve_limit:break
 				var current:Dictionary=profiles[id]
 				if protected.has(id) or current.wings.size()<2:continue
 				var meta:Dictionary=base.added[id]
@@ -456,7 +457,7 @@ static func compile(route:String,seed:String,expert:=false,paced_expert:=false,h
 				reductions.append({"wave":id,"from_q":current.q,"to_q":proof.total})
 				estimated-=current.q-proof.total
 				profiles[id]={"q":proof.total,"delta":proof.overlap_delta,"wings":wings}
-			if estimated>3968:return _bad("Insufficient optional Expert density budget %d after %d reductions"%[estimated,reductions.size()])
+			if estimated>reserve_limit:return _bad("Insufficient optional Expert density budget %d after %d reductions"%[estimated,reductions.size()])
 	for index in encounter.waves.size():
 		var original:WaveDefinition=base.encounter.waves[index]
 		if not profiles.has(original.id):
@@ -512,7 +513,7 @@ static func compile(route:String,seed:String,expert:=false,paced_expert:=false,h
 		row.start_q=total;total+=cost;row.end_q=total;row.debit_q=cost
 		if row.kind=="gate":gates[wave.id]=row.start_q
 		row.make_read_only();receipts.append(row)
-	if gates.size()!=2 or receipts.back().kind!="terminal" or total<=base.total_q or total>4096 or overlap<=0 or evidence.size()!=profiles.size() or evidence.size()<ceili(float(base.added.size())*.65):return _bad("Incomplete actual density ledger")
+	if gates.size()!=2 or receipts.back().kind!="terminal" or total<=base.total_q or total>Dynamic.sector_q_limit(pressure_revision) or overlap<=0 or evidence.size()!=profiles.size() or evidence.size()<ceili(float(base.added.size())*.65):return _bad("Incomplete actual density ledger")
 	receipts.make_read_only()
 	var manifest:={"ok":true,"version":2 if paced_expert else VERSION,"mode":"expert_bullet_campaign" if expert else "bullet_campaign","route":route,"seed":seed,"base":base,"encounter":encounter,"base_signature":base.source_signature,"source_signature":Signature.signature(encounter),"receipts":receipts,"total_q":total,"gates":gates,"overlap_ticks":overlap,"evidence":evidence}
 	if pressure_revision!=0:manifest.pressure_revision=pressure_revision

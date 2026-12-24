@@ -641,6 +641,8 @@ func install_return_reserve(certificate:Dictionary,store:Node,recovery:RefCounte
 	var admitted:bool=scope.lab_store(store) or (scope.integrated_store(store) and authority!=null and is_instance_valid(scene) and authority.has_method("authorizes_return") and authority.authorizes_return(certificate,scene))
 	if not admitted or _time!=0.0 or not live_enemies.is_empty() or _return_reserve!=null or private_lab_terminal_only or not validation_errors.is_empty() or _field!=CombatField.CLASSIC or budget==null:return false
 	var registry=load("res://combat/strategy/return_reserve.gd")
+	if certificate.has("budget_limit"):
+		if not scope.lab_store(store) or _strategy_manifest.is_empty() or _strategy_manifest.base.get("pressure_revision",0)!=8 or _strategy_manifest.get("return_certificate",{})!=certificate:return false
 	if not _strategy_manifest.is_empty() and recovery==null:return false
 	if recovery!=null and (preload("res://combat/pressure/hardening_pacing.gd").signature(recovery._encounter)!=preload("res://combat/pressure/hardening_pacing.gd").signature(_encounter) or not registry.recovery_compatible(_encounter,certificate,recovery._slots)):return false
 	var adapter=registry.new(_encounter,budget._receipts,certificate)

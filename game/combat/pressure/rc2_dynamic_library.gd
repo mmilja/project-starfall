@@ -40,6 +40,12 @@ const VARIANTS:=["base","light_shape","light_health","fast_path","light","heavy_
 const TEMPLATES:=["armada_dreadnought","armada_broadside","armada_bulwark","horizon_wellwright","horizon_pylon","horizon_grappler","brood_convoy","ghost_reentry","ghost_cross","colony_mender","colony_mine","colony_tender","colony_barge","picket_patrol","picket_sweep","patrol_pair","pincer_dive","relay_choice","relay_tight","side_pressure","gantry_rail","nebula_reentry","nebula_cross","hive_assembly","hive_cross","lens_escort","lens_cross","fleet_orders","fleet_screen","bullet_wings","bullet_curve"]
 const ROLES:=[&"rook",&"needle",&"relay",&"wraith",&"signal",&"escort",&"lens",&"guard",&"courier"]
 const MOTION_SPEED:=400.0
+const COUNT_LAYOUTS:=preload("res://combat/pressure/count_pressure_layouts.gd")
+# Per-packet price and all geometry caps remain unchanged. Revision 8 is
+# a bounded private sector experiment with more paid authored entries.
+const COUNT_SECTOR_LIMIT:=6144
+static func sector_q_limit(revision:int)->int:
+	return COUNT_SECTOR_LIMIT if revision==8 else Price.MAX_Q
 
 static func _bad(reason:String)->Dictionary:return {"ok":false,"reason":reason}
 
@@ -410,6 +416,7 @@ static func _sweep(spawn:SpawnEvent,route:FlightRoute,enemy:EnemyDefinition)->Di
 ## A Rook's moving barrel reserves its entire telegraph-width sweep, and
 ## real projectile travel through the field; no synthetic safe bands.
 static func legality(wave:WaveDefinition,catalog:Catalog,strategy:Dictionary={})->Dictionary:
+	if not clean_count_ingress(wave,catalog):return _bad("Additional physical sources overlap their hulls for a quarter second")
 	var hazards:Array[Dictionary]=[];var meaningful:Array[Vector2i]=[];var duration:=0
 	var group_count:=wave.groups.size()
 	var safe_x:=360.0
@@ -1153,7 +1160,53 @@ static func _apply_mixed_pressure(enc:CombatEncounter,w:WaveDefinition,route:Str
 	baseline.mixed={"actor":id,"from":&"rook","to":role}
 	return baseline
 
+static func _add_count_actor(enc:CombatEncounter,w:WaveDefinition,id:String,right:bool,route:String,layout:Array)->bool:
+	var role:String=layout[0];var x:float=layout[1];var at:float=layout[2];var fire:float=layout[3];var travel:float=layout[4]
+	var a:SpawnEvent
+	if role=="needle":
+		a=_needle(enc,w,id,"light",at,right if x<360 else not right)
+	elif role=="picket":
+		var points:=PackedVector2Array([Vector2(x,-50),Vector2(x,250),Vector2(x,250),Vector2(x,250),Vector2(x,-50)])
+		a=_industrial(enc,w,id,&"picket",Enemy.Behavior.PICKET,7,18.0,points,travel,at,fire,right)
+		enc.enemies.back().picket_aim_slope=.20
+	elif role=="rook":
+		var points:=PackedVector2Array([Vector2(x,-45),Vector2(x,300),Vector2(x,300),Vector2(x,300),Vector2(x,-45)])
+		a=_actor(enc,w,id,&"rook","base",points,travel,at,fire,right)
+	else:return false
+	if a==null or String(a.id)!=id:return false
+	if role in ["picket","rook"]:enc.enemies.back().health+=Shared.exposure_increment(StringName(role),route,8)
+	return true
+
+static func clean_count_ingress(w:WaveDefinition,cat:Catalog)->bool:
+	for a:SpawnEvent in w.spawns:
+		if not String(a.id).begins_with(String(w.id)+"_count_"):continue
+		var ap:FlightRoute=cat.routes[a.route_id];var ae:EnemyDefinition=cat.enemies[a.enemy_id]
+		for b:SpawnEvent in w.spawns:
+			if a==b:continue
+			var bp:FlightRoute=cat.routes[b.route_id];var be:EnemyDefinition=cat.enemies[b.enemy_id]
+			var b_enter:=b.at_seconds
+			for marked in w.ambushes:
+				if marked.spawn_id==b.id:b_enter+=marked.reveal_start
+			var begin:=maxf(a.at_seconds,b_enter);var end:=minf(a.at_seconds+ap.travel_seconds,b_enter+bp.travel_seconds)
+			var overlap:=0
+			for i in range(ceili(begin*60),floori(end*60)):
+				var pa:=ap.position_at(float(i)/60-a.at_seconds);var pb:=bp.position_at(float(i)/60-b_enter)
+				if Field.CLASSIC.has_point(pa) and Field.CLASSIC.has_point(pb) and pa.distance_to(pb)<ae.radius+be.radius:
+					overlap+=1
+					if overlap>=15:return false
+				else:overlap=0
+	return true
+
 static func apply_pressure_revision(enc:CombatEncounter,w:WaveDefinition,route:String,revision:int,right:bool)->Dictionary:
+	var baseline:=_apply_pressure_revision_base(enc,w,route,revision,right)
+	if not baseline.ok or revision!=8:return baseline
+	var layouts:Array=COUNT_LAYOUTS.LAYOUTS.get(w.id,[])
+	for i in layouts.size():
+		if not _add_count_actor(enc,w,"%s_count_%d"%[w.id,i],right,route,layouts[i]):return _bad("Missing extra physical source")
+	baseline.extra_count=layouts.size()
+	return baseline
+
+static func _apply_pressure_revision_base(enc:CombatEncounter,w:WaveDefinition,route:String,revision:int,right:bool)->Dictionary:
 	var baseline:=_apply_mixed_pressure(enc,w,route,revision,right,Shared.apply_packet(enc,w,route,mini(revision,2)))
 	if not baseline.ok or revision<4:return baseline
 	# The shared Lens route holds its real station through both full cues,
@@ -1236,7 +1289,7 @@ static func _pool(template:String,variants:Array,route:="",wave_id:="pool",press
 
 
 static func compile(route:String,seed:String,recipe:String,historical_normal:=false,historical_paced:=false,pressure_revision:=0)->Dictionary:
-	if pressure_revision not in [0,Shared.VERSION,2,3,4,5,6,7] or (pressure_revision!=0 and (historical_normal or historical_paced)):return _bad("Unknown or historical shared base revision")
+	if pressure_revision not in [0,Shared.VERSION,2,3,4,5,6,7,8] or (pressure_revision!=0 and (historical_normal or historical_paced)):return _bad("Unknown or historical shared base revision")
 	if historical_paced and (recipe!="r38_expert" or historical_normal):return _bad("Historical paced source requires exact released Expert recipe")
 	if historical_normal and recipe!=NormalRecipes.get(route):return _bad("Historical Normal source requires exact route recipe")
 	var specs:=recipe_for(route,recipe,historical_normal or historical_paced)
@@ -1407,7 +1460,7 @@ static func compile(route:String,seed:String,recipe:String,historical_normal:=fa
 		row.start_q=total;total+=cost;row.end_q=total;row.debit_q=cost
 		if row.kind=="gate":gates[wave.id]=row.start_q
 		row.make_read_only();receipts.append(row)
-	if gates.size()!=2 or receipts.back().kind!="terminal" or total>4096:return _bad("Bad gates or finite total")
+	if gates.size()!=2 or receipts.back().kind!="terminal" or total>sector_q_limit(pressure_revision):return _bad("Bad gates or finite total")
 	receipts.make_read_only()
 	var manifest:={"ok":true,"version":VERSION,"route":route,"seed":seed,"recipe":recipe,"encounter":enc,"base":base,"base_signature":Pacing.signature(base.encounter),"source_signature":Pacing.signature(enc),"receipts":receipts,"total_q":total,"gates":gates,"wave_map":wave_map,"old_to_new":mapping,"added":added,"pools":pools,"tuned":tuned,"proofs":proofs}
 	if pressure_revision!=0:manifest.pressure_revision=pressure_revision
