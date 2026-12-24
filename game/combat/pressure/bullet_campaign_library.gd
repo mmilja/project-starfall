@@ -187,7 +187,17 @@ static func overlap_ticks(proof:Dictionary)->int:
 		total+=maxi(0,count[tick]-1)
 	return total
 
-static func compare_packet(template:String,variant:String,right:bool,wings:Array,route:="",wave_id:="density_probe",pressure_revision:=0)->Dictionary:
+## First implementation slice of owner-requested twice firing frequency.
+## Mark only real finite ordinary Rook sources, never special/required
+## contracts. Other firing roles require their own finite clock admission.
+static func apply_double_rate(enc:CombatEncounter,wave:WaveDefinition)->void:
+	var cat:=Catalog.new(enc)
+	for i in wave.spawns.size():
+		var actor:SpawnEvent=wave.spawns[i];var def:EnemyDefinition=cat.enemies[actor.enemy_id]
+		if def.behavior!=EnemyDefinition.Behavior.ROOK or actor.id in cat.clears[wave.clear_id].required_carriers or not actor.reward_id.is_empty() or not actor.demonstration_module.is_empty() or actor.jammed_intent or wave.ambushes.any(func(a):return a.spawn_id==actor.id):continue
+		var copy:=actor.duplicate(false) as SpawnEvent;copy.firing_rate_multiplier=2;wave.spawns[i]=copy
+
+static func compare_packet(template:String,variant:String,right:bool,wings:Array,route:="",wave_id:="density_probe",pressure_revision:=0,double_rate:=false)->Dictionary:
 	var enc:=CombatEncounter.new();enc.id=&"rc2_bullet_density_probe"
 	var wave:=Dynamic.add_packet(enc,wave_id,template,variant,right)
 	if wave==null:return _bad("Unknown packet")
@@ -200,6 +210,7 @@ static func compare_packet(template:String,variant:String,right:bool,wings:Array
 	var old:=Dynamic.legality(wave,cat);var old_price:=Dynamic.new_price(wave,cat)
 	if not old.ok or not old_price.ok:return _bad("Baseline not admissible")
 	for i in wings.size():add_wing(enc,wave,wave_id+"_bullet_"+str(i),right,wings[i],route,pressure_revision)
+	if double_rate:apply_double_rate(enc,wave)
 	cat=Catalog.new(enc,Dynamic.Field.CLASSIC)
 	if not cat.errors.is_empty():return _bad(str(cat.errors))
 	var new:=Dynamic.legality(wave,cat);var price:=Dynamic.new_price(wave,cat)
@@ -212,7 +223,7 @@ static func group_key(template:String,variants:Array)->String:
 	var names:=variants.duplicate();names.sort()
 	return template+":"+",".join(names)
 
-static func verify_profile(template:String,variants:Array,wings:Array,route:="",wave_id:="density_probe",pressure_revision:=0)->Dictionary:
+static func verify_profile(template:String,variants:Array,wings:Array,route:="",wave_id:="density_probe",pressure_revision:=0,double_rate:=false)->Dictionary:
 	if wings.is_empty():return _bad("No density wings")
 	# Runtime Rooks only emit while their actual hull center is on-screen.
 	# A muzzle on-screen during withdrawal is insufficient for a real volley.
@@ -228,7 +239,7 @@ static func verify_profile(template:String,variants:Array,wings:Array,route:="",
 	var total:=-1;var delta:=999999
 	for variant in variants:
 		for right in [false,true]:
-			var result:=compare_packet(template,variant,right,wings,route,wave_id,pressure_revision)
+			var result:=compare_packet(template,variant,right,wings,route,wave_id,pressure_revision,double_rate)
 			if not result.ok:return result
 			if total<0:total=result.price
 			if total!=result.price:return _bad("Different reserve cost inside pool")
@@ -246,7 +257,7 @@ static func derive_profile(base:Dictionary,meta:Dictionary,variants:Array,wave_i
 		for offset in [0.0,0.6,1.2,1.8,2.4,3.0,3.6,4.2]:
 			var wing:Array=stock.wings[0].duplicate();wing[1]=offset
 			if [wing] not in candidates:candidates.append([wing])
-	if base.pressure_revision==4:
+	if base.pressure_revision>=4:
 		# The same wider aiming group may need a different physical flank
 		# and arrival configuration. Reprove every candidate and all mirrors.
 		for i in stock.wings.size():
@@ -325,7 +336,11 @@ static func compile(route:String,seed:String,expert:=false,paced_expert:=false,h
 		if pressure_revision!=0:
 			density=derive_profile(base,metadata,variants,original.id,density)
 			if density.is_empty():return _bad("No legal derived layout "+String(original.id))
-			if density_level==2:
+			if density_level==2 and pressure_revision>=5:
+				var rate:=verify_profile(metadata.template,variants,density.wings,route,String(original.id),pressure_revision,true)
+				if not rate.ok:return _bad("Double rate profile rejected "+String(original.id)+": "+rate.reason)
+				density={"q":rate.total,"delta":rate.overlap_delta,"wings":density.wings,"first_q":density.q,"first_delta":density.delta,"first_wings":density.wings}
+			elif density_level==2:
 				if reserved.has(original.id):
 					density={"q":density.q,"delta":density.delta,"wings":density.wings,"first_q":density.q,"first_delta":density.delta,"first_wings":density.wings}
 				else:density=derive_second_level(base,metadata,variants,original.id,density)
@@ -339,7 +354,7 @@ static func compile(route:String,seed:String,expert:=false,paced_expert:=false,h
 	# grammar premiums in the initial source census (35-67q); the exact
 	# final grammar still must verify the entire route under 4096.
 	var reductions:Array=[]
-	if pressure_revision in [2,3,4] and expert:
+	if pressure_revision in [2,3,4,5] and expert:
 		var estimated:int=base.total_q
 		for row in base.receipts:
 			if profiles.has(row.wave):estimated+=profiles[row.wave].q-row.debit_q
@@ -372,6 +387,7 @@ static func compile(route:String,seed:String,expert:=false,paced_expert:=false,h
 		encounter.waves[index]=wave
 		for i in density.wings.size():
 			add_wing(encounter,wave,String(wave.id)+"_bh_"+str(i),metadata.right,density.wings[i],route,pressure_revision)
+		if density_level==2 and pressure_revision>=5:apply_double_rate(encounter,wave)
 	var catalog:=Catalog.new(encounter,Dynamic.Field.CLASSIC)
 	if not catalog.errors.is_empty():return _bad(str(catalog.errors))
 	var total:=0;var overlap:=0;var gates:={};var receipts:Array[Dictionary]=[]
@@ -408,6 +424,7 @@ static func compile(route:String,seed:String,expert:=false,paced_expert:=false,h
 		if increased==0:return _bad("No stronger certified density in route")
 		manifest.density_level=2
 		manifest.increased_packets=increased
+		if pressure_revision>=5:manifest.rate_profile=2
 	if historical_normal:manifest.historical_normal=true
 	if historical_paced:manifest.historical_paced=true
 	manifest.make_read_only()

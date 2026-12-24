@@ -242,6 +242,11 @@ func _validate_wave(wave: Wave) -> void:
 						var fire:=spawn.attack_at_seconds+i*spawn.attack_interval_seconds
 						if not _field.has_point(path.position_at(fire-.95)) or not _field.has_point(path.position_at(fire)+Vector2(0,enemy.radius)):valid_defense=false
 				if not valid_defense:errors.append("Invalid finite Expert armored schedule %s."%spawn.id)
+			if spawn.firing_rate_multiplier!=1:
+				var clear:=clears.get(wave.clear_id) as Clear
+				var path:=routes.get(spawn.route_id) as Route
+				var valid_rate:=spawn.firing_rate_multiplier==2 and enemy.behavior==Enemy.Behavior.ROOK and path!=null and path.exits_on_completion and clear!=null and spawn.id not in clear.required_carriers and spawn.reward_id.is_empty() and spawn.demonstration_module.is_empty() and not spawn.jammed_intent and not marked.has(spawn.id)
+				if not valid_rate:errors.append("Invalid explicit firing-rate source %s."%spawn.id)
 			if spawn.rook_cadence_multiplier!=1:
 				var cadence:=preload("res://combat/strategy/rook_cadence.gd")
 				var path:=routes.get(spawn.route_id) as Route

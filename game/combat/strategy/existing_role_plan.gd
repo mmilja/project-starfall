@@ -40,6 +40,7 @@ static func compile(event: SpawnEvent, enemy: EnemyDefinition, route: FlightRout
 	if effect in [&"volley",&"heavy_lane",&"broadside"]:
 		var warning := roundi((Threats.BASTION_WARNING if effect == &"heavy_lane" else Threats.ROOK_WARNING)*60.0)
 		var interval:float = event.attack_interval_seconds if effect == &"heavy_lane" else Threats.ROOK_INTERVAL
+		if effect==&"volley" and event.firing_rate_multiplier==2:interval/=float(2*event.rook_cadence_multiplier)
 		if interval*60.0 <= warning+6: return null
 		var due_seconds := event.attack_at_seconds
 		var due := floori(due_seconds*60.0+0.00001)

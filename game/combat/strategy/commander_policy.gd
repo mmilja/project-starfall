@@ -58,7 +58,7 @@ static func admit(encounter: CombatEncounter, wave: WaveDefinition, raw: Diction
 					if order.commit>original-LEAD or t.at<order.commit+LEAD or t.at>=original+INTERVAL-LEAD or t.at>order.expiry:return {}
 					if not _visible_slot(spawn,catalog,wave,t.at-LEAD,t.at):return {}
 					target.at=float(t.at)
-					target.resume=original+INTERVAL
+					target.resume=maxf(original+INTERVAL/2.0,float(t.at)+INTERVAL/2.0) if spawn.firing_rate_multiplier==2 else original+INTERVAL
 				&"pincer":
 					if t.size()!=3 or not t.has_all(["junction","points"]) or not t.junction is int or not t.points is PackedVector2Array:return {}
 					if def.behavior!=Enemy.Behavior.NEEDLE or not route.exits_on_completion or t.junction<1 or t.junction>=route.points.size()-2 or t.points.size()!=route.points.size():return {}

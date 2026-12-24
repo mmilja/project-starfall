@@ -129,7 +129,16 @@ func advance(enemies: Array[WaveDirector.LiveEnemy], time: float, ship_from: Vec
 					enemy.next_attack_at=INF
 			Enemy.Behavior.ROOK:
 				if time + RunState.TIME_EPSILON >= enemy.next_attack_at:
-					if enemy.spawn.rook_cadence_multiplier>1:
+					if enemy.spawn.firing_rate_multiplier==2:
+						var rate_clocks:=Cadence.visible_clocks(enemy.spawn.attack_at_seconds,enemy.route,enemy.spawn.rook_cadence_multiplier,2)
+						if enemy.command_resume_at>=0.0 or enemy.command_first_at>=0.0:
+							if enemy.command_resume_at>=0.0:enemy.next_attack_at=enemy.command_resume_at;enemy.command_resume_at=-1.0
+							else:enemy.next_attack_at+=ROOK_INTERVAL/float(2*enemy.spawn.rook_cadence_multiplier)
+							if rate_clocks.is_empty() or enemy.next_attack_at>enemy.started_at+float(rate_clocks.back())+.000001:enemy.next_attack_at=INF
+						else:
+							enemy.rook_cadence_index+=1
+							enemy.next_attack_at=enemy.started_at+rate_clocks[enemy.rook_cadence_index] if enemy.rook_cadence_index<rate_clocks.size() else INF
+					elif enemy.spawn.rook_cadence_multiplier>1:
 						var clocks:=Cadence.clocks(enemy.spawn.attack_at_seconds,enemy.route.travel_seconds,enemy.spawn.rook_cadence_multiplier)
 						enemy.rook_cadence_index+=1
 						enemy.next_attack_at=enemy.started_at+clocks[enemy.rook_cadence_index] if enemy.rook_cadence_index<clocks.size() else INF

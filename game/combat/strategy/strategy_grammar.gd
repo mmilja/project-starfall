@@ -272,6 +272,7 @@ static func _pool(base:Dictionary,root:Dictionary,wave_id:StringName,rule:Dictio
 				if not applied.ok:return _bad(applied.reason)
 			if not density.is_empty():
 				for i in density.wings.size():Bullet.add_wing(enc,w,String(w.id)+"_bh_"+str(i),right,density.wings[i],root.route,root.get("pressure_revision",0))
+			if base.get("rate_profile",0)==2:Bullet.apply_double_rate(enc,w)
 			var before:=Catalog.new(enc)
 			if not before.errors.is_empty():return _bad("Malformed pool source")
 			var original:=Dynamic.new_price(w,before)
@@ -341,6 +342,7 @@ static func _return_pool(root:Dictionary,wave_id:StringName,ids:Array,mode_sourc
 			if ids.size()==3:w=_group_return_relief(w)
 			if w==null:return _bad("Missing always-present relief")
 			enc.waves.append(w)
+			if mode_source.get("rate_profile",0)==2:Bullet.apply_double_rate(enc,w)
 			for id in ids:
 				if not _strengthen_return(enc,w,id):return _bad("Invalid reserve hull")
 			var absent:=Returns._branch(enc,w,ids)

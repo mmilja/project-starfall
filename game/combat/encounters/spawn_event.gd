@@ -56,3 +56,6 @@ extends Resource
 
 ## Explicit finite Bullet-mode Rook cadence; stock=1.
 @export var rook_cadence_multiplier:=1
+
+## Experimental source-owned firing cadence multiplier. Stock=1.
+@export var firing_rate_multiplier:=1

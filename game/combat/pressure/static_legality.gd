@@ -66,11 +66,12 @@ static func validate(packet: Dictionary, field: Vector2, speed: float, hull_radi
 			occupancy[tick][id] = envelope
 	var limit := 2 if not introduced.is_empty() else 3
 	for tick: int in occupancy:
-		var independent := 0
+		var channels:Dictionary={}
 		var strong := 0
 		for envelope in occupancy[tick].values():
-			independent += int(bool(envelope.get("independent", true)))
+			if bool(envelope.get("independent",true)):channels[envelope.get("channel",envelope.id)]=true
 			strong += int(bool(envelope.get("closure", false)))
+		var independent:=channels.size()
 		if independent > limit or strong > 1:
 			return _bad("Unsafe concurrent pressure at tick %d" % tick)
 	var witnesses: Array = packet.get("witnesses", [])
