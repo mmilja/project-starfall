@@ -245,7 +245,7 @@ func _validate_wave(wave: Wave) -> void:
 			if spawn.firing_rate_multiplier!=1:
 				var clear:=clears.get(wave.clear_id) as Clear
 				var path:=routes.get(spawn.route_id) as Route
-				var valid_rate:=spawn.firing_rate_multiplier==2 and enemy.behavior in preload("res://combat/strategy/direct_cadence.gd").TYPES and path!=null and path.exits_on_completion and clear!=null and spawn.id not in clear.required_carriers and spawn.reward_id.is_empty() and spawn.demonstration_module.is_empty() and not spawn.jammed_intent and not marked.has(spawn.id)
+				var valid_rate:=spawn.firing_rate_multiplier==2 and enemy.behavior in preload("res://combat/strategy/direct_cadence.gd").TYPES and path!=null and path.exits_on_completion and clear!=null and spawn.id not in clear.required_carriers and spawn.reward_id.is_empty() and spawn.demonstration_module.is_empty() and not spawn.jammed_intent and (not marked.has(spawn.id) or enemy.behavior==Enemy.Behavior.ROOK)
 				if valid_rate and enemy.behavior!=Enemy.Behavior.ROOK:
 					valid_rate=preload("res://combat/strategy/direct_cadence.gd").valid(spawn,path,enemy.behavior,_field,enemy.radius)
 				if not valid_rate:errors.append("Invalid explicit firing-rate source %s."%spawn.id)

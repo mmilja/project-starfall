@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        test: [pool, direct, group, derived, legacy]
+        test: [pool, direct, group, ambush, derived, legacy]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -40,6 +40,7 @@ jobs:
             pool) script=l26_rate_pool_probe; marker='L26 rate pools accepted=107 rejected=0 unchanged=0';;
             direct) script=l26_direct_cadence_audit; marker='L26 actual direct failures=0';;
             group) script=l26_group_cadence_audit; marker='L26 actual group failures=0';;
+            ambush) script=l26_ambush_cadence_audit; marker='L26 actual ambush failures=0';;
             derived) script=l26_rate_modes_audit; marker='L26 derived checked=12 stress=6 failures=0';;
             legacy) script=l20_base_lineage_audit; marker='L20 lineage checks=12 failures=0';;
           esac

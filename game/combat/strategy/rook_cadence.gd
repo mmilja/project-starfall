@@ -15,19 +15,19 @@ static func clocks(first:float,travel:float,multiplier:int)->Array[float]:
 
 ## Source clocks for the faster real train, preserving the initial warning.
 ## Include only physical visible fire within the stock finite route.
-static func visible_clocks(first:float,route:FlightRoute,multiplier:int,rate:int)->Array[float]:
+static func visible_clocks(first:float,route:FlightRoute,multiplier:int,rate:int,reveal_shift:=0.0)->Array[float]:
 	var result:Array[float]=[]
-	if multiplier not in [1,2,3] or rate not in [1,2] or first<WARNING or route==null or route.travel_seconds<=first:return result
-	if rate==1 and multiplier>1:return clocks(first,route.travel_seconds,multiplier)
+	if multiplier not in [1,2,3] or rate not in [1,2] or first<WARNING or route==null or route.travel_seconds+reveal_shift<=first:return result
+	if rate==1 and multiplier>1:return clocks(first,route.travel_seconds+reveal_shift,multiplier)
 	var fire:=first;var spacing:=BASE_INTERVAL/float(multiplier*rate)
-	var last:=route.travel_seconds-.000002
+	var last:=route.travel_seconds+reveal_shift-.000002
 	if rate==2:
-		var stock:=visible_clocks(first,route,multiplier,1)
+		var stock:=visible_clocks(first,route,multiplier,1,reveal_shift)
 		if stock.is_empty():return result
 		# Retain the last regular physical clock, not a later tail. A
 		# genuine one-shot station may admit one additional visible beat.
 		last=stock.back() if stock.size()>1 else minf(last,first+spacing)
-	while fire<=last+.000001 and fire<route.travel_seconds-.000001:
-		if route.position_at(fire).y>=0.0:result.append(fire)
+	while fire<=last+.000001 and fire<route.travel_seconds+reveal_shift-.000001:
+		if route.position_at(fire-reveal_shift).y>=0.0:result.append(fire)
 		fire+=spacing
 	return result

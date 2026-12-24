@@ -528,11 +528,11 @@ static func legality(wave:WaveDefinition,catalog:Catalog,strategy:Dictionary={})
 				var clocks:Array[float]=[]
 				var rate_last:=INF
 				if fast and first_override>=0.0:
-					var finite:=cadence.visible_clocks(fire,route,spawn.rook_cadence_multiplier,2)
+					var finite:=cadence.visible_clocks(fire,route,spawn.rook_cadence_multiplier,2,reveal_shift)
 					if finite.is_empty():return _bad("No commanded doubled clocks")
 					rate_last=finite.back()
 				if fast and first_override<0.0:
-					clocks=cadence.visible_clocks(fire,route,spawn.rook_cadence_multiplier,2)
+					clocks=cadence.visible_clocks(fire,route,spawn.rook_cadence_multiplier,2,reveal_shift)
 					if clocks.is_empty():return _bad("Missing doubled finite Rook clocks")
 					fire=clocks[0]
 				elif spawn.rook_cadence_multiplier>1:
@@ -888,6 +888,11 @@ static func source_price_facts(wave:WaveDefinition,catalog:Catalog)->Dictionary:
 		var behavior:int=catalog.enemies[actor.enemy_id].behavior
 		var normal_count:=DirectCadence.clocks(actor,route,behavior,1).size()
 		var double_count:=DirectCadence.clocks(actor,route,behavior,2).size()
+		for mark in wave.ambushes:
+			if actor.id!=mark.spawn_id:continue
+			var rate_clock:=preload("res://combat/strategy/rook_cadence.gd")
+			normal_count=rate_clock.visible_clocks(mark.first_attack,route,actor.rook_cadence_multiplier,1,mark.reveal_start).size()
+			double_count=rate_clock.visible_clocks(mark.first_attack,route,actor.rook_cadence_multiplier,2,mark.reveal_start).size()
 		var premium:=ceili(float(Reference.QUARTERS[behavior])*maxi(0,double_count-normal_count)/maxi(1,normal_count))
 		for row in facts.rows:
 			if row.id==actor.id:row.q+=premium

@@ -138,7 +138,7 @@ func advance(enemies: Array[WaveDirector.LiveEnemy], time: float, ship_from: Vec
 			Enemy.Behavior.ROOK:
 				if time + RunState.TIME_EPSILON >= enemy.next_attack_at:
 					if enemy.spawn.firing_rate_multiplier==2:
-						var rate_clocks:=Cadence.visible_clocks(enemy.spawn.attack_at_seconds,enemy.route,enemy.spawn.rook_cadence_multiplier,2)
+						var rate_clocks:=Cadence.visible_clocks(enemy.ambush.first_attack if enemy.ambush!=null else enemy.spawn.attack_at_seconds,enemy.route,enemy.spawn.rook_cadence_multiplier,2,enemy.ambush.reveal_start if enemy.ambush!=null else 0.0)
 						if enemy.command_resume_at>=0.0 or enemy.command_first_at>=0.0:
 							if enemy.command_resume_at>=0.0:enemy.next_attack_at=enemy.command_resume_at;enemy.command_resume_at=-1.0
 							else:enemy.next_attack_at+=ROOK_INTERVAL/float(2*enemy.spawn.rook_cadence_multiplier)

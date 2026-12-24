@@ -193,7 +193,7 @@ static func apply_double_rate(enc:CombatEncounter,wave:WaveDefinition)->void:
 	var cat:=Catalog.new(enc)
 	for i in wave.spawns.size():
 		var actor:SpawnEvent=wave.spawns[i];var def:EnemyDefinition=cat.enemies[actor.enemy_id]
-		if def.behavior not in preload("res://combat/strategy/direct_cadence.gd").TYPES or actor.id in cat.clears[wave.clear_id].required_carriers or not actor.reward_id.is_empty() or not actor.demonstration_module.is_empty() or actor.jammed_intent or wave.ambushes.any(func(a):return a.spawn_id==actor.id):continue
+		if def.behavior not in preload("res://combat/strategy/direct_cadence.gd").TYPES or actor.id in cat.clears[wave.clear_id].required_carriers or not actor.reward_id.is_empty() or not actor.demonstration_module.is_empty() or actor.jammed_intent or (def.behavior!=EnemyDefinition.Behavior.ROOK and wave.ambushes.any(func(a):return a.spawn_id==actor.id)):continue
 		var copy:=actor.duplicate(false) as SpawnEvent;copy.firing_rate_multiplier=2;wave.spawns[i]=copy
 	for i in wave.groups.size():
 		var group:ConductorGroup=wave.groups[i]
@@ -278,6 +278,13 @@ static func derive_profile(base:Dictionary,meta:Dictionary,variants:Array,wave_i
 					var wing:Array=stock.wings[i].duplicate();wing[0]=x;wing[1]=offset
 					var layout:Array=stock.wings.duplicate(true);layout[i]=wing
 					if layout not in candidates:candidates.append(layout)
+	# Expert's existing pairs can need a simultaneous arrival phase after
+	# a shared base timing update, without removing either physical wing.
+	if base.pressure_revision>=5 and not require_double and stock.wings.size()==2:
+		for phase in [2.4,0.0,.6,1.2,1.8,3.0,3.6,4.2]:
+			var layout:Array=stock.wings.duplicate(true)
+			for wing in layout:wing[1]=phase
+			if layout not in candidates:candidates.append(layout)
 	# A regular profile must also admit its same-hull double-rate descendant.
 	# Choose the common regular layout once; never remove a wing only in ×2.
 	if require_double:
