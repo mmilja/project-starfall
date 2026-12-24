@@ -21,6 +21,14 @@ func _initialize()->void:
 	if witnesses.size()!=2:printerr("L27 moving witness missing");quit(1);return
 	var original:=data(hazard_list,witnesses)
 	failures+=int(not L.validate(original,F,SPEED,RADIUS).ok)
+	# Search caching is an optimization, not authority. Altering a returned
+	# path must not alter another witness or bypass original validation.
+	var cached:=L.find_witness(hazard_list,420,F,SPEED,RADIUS,72.0,360.0)
+	failures+=int(cached!=L._find_witness_uncached(hazard_list,420,F,SPEED,RADIUS,72.0,360.0,false))
+	cached.points.clear()
+	failures+=int(L.find_witness(hazard_list,420,F,SPEED,RADIUS,72.0,360.0)!=witnesses[0])
+	var changed:=hazard_list.duplicate(true);changed[0].band=Vector2(0,720)
+	failures+=int(not L.find_witness(changed,420,F,SPEED,RADIUS,72.0,360.0).is_empty())
 	# No possible horizontal fixed slot avoids both closures.
 	for x in [72.0,216.0,360.0,504.0,648.0]:
 		var stock:Array=[]

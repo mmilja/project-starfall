@@ -63,7 +63,7 @@ def main():
         lost=sum(not r["alive"] for r in rs);clear=sum(r["clear"] for r in rs)
         report.append("|"+"|".join(map(str,(primary,mode,len(rs),clear,lost,len(rs)-clear-lost,f"{100*lost/len(rs):.1f}%",("yes" if lost*2>=len(rs) else "no") if mode==MODES[-1] else "—",statistics.median(r["peak_bolts"] for r in rs),statistics.median(r["end_tier"] for r in rs))))+"|")
     import gzip
-    with gzip.open(a.baseline,"rt",encoding="utf-8") as f:
+    with (gzip.open(a.baseline,"rt",encoding="utf-8") if a.baseline.suffix==".gz" else a.baseline.open("r",encoding="utf-8")) as f:
         baseline={(*context_key(r),r["fit_primary"]):r for r in map(json.loads,f)}
     require(set(baseline)==set(indexed),"Matched baseline cases changed")
     report+=["",f"## Matched change versus {a.baseline_label}", "", "| Mode | Bolt commits before → after | Contacts before → after | Genuine defeats before → after | Median seconds before → after | Unchanged selected source debit |", "|---|---:|---:|---:|---:|---:|"]
@@ -76,9 +76,15 @@ def main():
         for mode in MODES:
             previous={context_key(r):r.get("actual_source_slots",[]) for r in baseline.values() if r["mode"]==mode}
             current={k:v for k,v in rosters.items() if k[-1]==mode}
-            require(set(previous)==set(current) and all(previous.values()),"Missing previous actual source roster")
-            before=sum(map(len,previous.values()));after=sum(map(len,current.values()))
-            report.append(f"|{mode}|{before}|{after}|{(after/before-1)*100:+.2f}%|")
+            require(set(previous)==set(current),"Unmatched previous source contexts")
+            after=sum(map(len,current.values()))
+            if all(previous.values()):
+                before=sum(map(len,previous.values()))
+                report.append(f"|{mode}|{before}|{after}|{(after/before-1)*100:+.2f}%|")
+            else:
+                report.append(f"|{mode}|not recorded|{after}|await prior exact roster|")
+        if not all(r.get("actual_source_slots") for r in baseline.values()):
+            report+=["","The earlier source-exact outcome baseline lacks the new actual-slot census. The current count is verified independently; do not infer a percentage against unrecorded source slots."]
     report+=["","## Coverage",""]
     for mode in MODES:
         obs={model for r in raw if r["mode"]==mode for model in r["model_seen_counts"]}

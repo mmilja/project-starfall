@@ -5,6 +5,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+  actions: read
 jobs:
   compare:
     if: github.event_name == 'workflow_dispatch' || github.event.label.name == 'count-entry'
@@ -61,11 +62,27 @@ jobs:
         with:
           pattern: base-entry-group-*
           path: shards
+      - name: Obtain exact previous mixed-geometry aggregate if complete
+        id: previous
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          name: pressure-entry-complete-44c46ac1f910ab56ad50ade51a0f1087bde3811f
+          run-id: 51618828043
+          github-token: ${{ github.token }}
+          path: previous
       - name: Verify source and compare complete matched cases
         run: |
           set -euo pipefail
           for group in {0..17}; do sha256sum --check "shards/base-entry-group-$group/pilots.txt"; done
-          python tools/l22_sector_entry_report.py --root shards --out evidence --plan docs/design/evidence/base-difficulty/Entry-Encounter-Plan.json --source "$(git rev-parse HEAD)" --game-tree "$(git rev-parse HEAD:game)" --shards 18 --revision 8 --baseline docs/design/evidence/base-difficulty/L27-Completed-rows.jsonl.gz --baseline-label L27
+          if [ -f previous/rows.jsonl ]; then
+            baseline=previous/rows.jsonl
+            label=L27
+          else
+            baseline=docs/design/evidence/base-difficulty/L26-Full-Cadence-Completed-rows.jsonl.gz
+            label=L26-full-cadence
+          fi
+          python tools/l22_sector_entry_report.py --root shards --out evidence --plan docs/design/evidence/base-difficulty/Entry-Encounter-Plan.json --source "$(git rev-parse HEAD)" --game-tree "$(git rev-parse HEAD:game)" --shards 18 --revision 8 --baseline "$baseline" --baseline-label "$label"
           cat evidence/summary.md >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         with:

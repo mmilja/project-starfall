@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        route: [orbital_defense, dead_colony, crimson_nebula, the_hive, event_horizon, final_armada, legacy]
+        route: [orbital_defense, dead_colony, crimson_nebula, the_hive, event_horizon, final_armada, legacy, witness]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -40,6 +40,9 @@ jobs:
             "$GODOT" --headless --path game --script ../tools/l20_base_lineage_audit.gd > "$out/result.log" 2>&1
             grep -Fx 'L20 lineage checks=12 failures=0' "$out/result.log"
             grep '^L20 lineage {' "$out/result.log" | sed 's/^L20 lineage //' | cmp - docs/design/evidence/base-difficulty/L20-Source-Lineage.jsonl
+          elif [ "$ROUTE" = witness ]; then
+            "$GODOT" --headless --path game --script ../tools/l27_moving_witness_audit.gd > "$out/result.log" 2>&1
+            grep -Fx 'L27 moving witness audit: alternating closure both ingress; fixed lanes, insufficient cues, concurrency, impossible band, speed and reaction rejection; failures=0' "$out/result.log"
           else
             "$GODOT" --headless --path game --script ../tools/l28_count_modes_audit.gd -- "$ROUTE" > "$out/result.log" 2>&1
             grep -Fx 'L28 derived checked=2 stress=1 failures=0' "$out/result.log"

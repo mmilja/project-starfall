@@ -128,7 +128,21 @@ static func _witness(witness: Dictionary, field: Vector2, speed: float, radius: 
 ## the static destination. This is only a witness generator: the caller
 ## must pass the result back through validate(), including every envelope,
 ## reaction tick, independent source cap, hull margin and speed check.
+# Source comparisons repeatedly reconstruct identical finite geometry.
+# Memoize only the pure search, never the independent validator or source
+# identity. Exact serialized inputs prevent a different envelope from
+# using the same result; callers receive a detached copy.
+const MAX_WITNESS_CACHE:=256
+static var _witness_cache:Dictionary={}
 static func find_witness(hazards:Array,duration:int,field:Vector2,speed:float,radius:float,ingress:float,preferred:float,force_end:=false)->Dictionary:
+	var key:=var_to_str([hazards,duration,field,speed,radius,ingress,preferred,force_end])
+	if _witness_cache.has(key):return _witness_cache[key].duplicate(true)
+	var result:=_find_witness_uncached(hazards,duration,field,speed,radius,ingress,preferred,force_end)
+	if _witness_cache.size()>=MAX_WITNESS_CACHE:_witness_cache.erase(_witness_cache.keys()[0])
+	_witness_cache[key]=result.duplicate(true)
+	return result
+
+static func _find_witness_uncached(hazards:Array,duration:int,field:Vector2,speed:float,radius:float,ingress:float,preferred:float,force_end:bool)->Dictionary:
 	var grid:Array[float]=[]
 	var step:=floorf(speed/Price.TICK_RATE)
 	if step<=0 or duration<REACTION_TICKS:return {}
