@@ -2280,6 +2280,16 @@ jobs:
           $log | Write-Output
           if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^L06 matrix shard=0/1 situations=1 cases=4 failures=0$')) { throw "L06 exact source matrix smoke failed" }
 
+      - name: Verify L09 exact mirrored pending Gantry width and cancellation
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'l09-gantry-width'
+          $pilot = (Resolve-Path tools/l09_gantry_width_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot res://rc/private_core_entry.tscn 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^L09 rail cases=5 failures=0$')) { throw "L09 pending-width physical-source verification failed" }
+
   windows-rc3-orbital:
     if: ${{ github.event_name == 'workflow_dispatch' || contains(github.event.pull_request.labels.*.name, 'full-checkpoint') }}
     runs-on: windows-2022

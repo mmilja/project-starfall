@@ -63,6 +63,17 @@ func _draw_debris(canvas: CanvasItem, lane: Rect2, active: bool, visual: Diction
 	canvas.draw_string(ThemeDB.fallback_font, gap + Vector2(-55, -22), "SAFE GAP", HORIZONTAL_ALIGNMENT_CENTER, 110, 18, ink)
 
 
+## Pending source-linked width only: static dashed edges, never an active
+## fill or an attack state. Same precise edges as the committed warning.
+func draw_precommit_width(canvas: CanvasItem, height: float, visual: Dictionary) -> void:
+	var ink := Color.WHITE if visual.get("High contrast", false) else Color("ffe399")
+	var outline := 5.0 if visual.get("Warning outlines", false) else 3.0
+	# The pending cue is static even in normal flash mode, including Reduced
+	# flash / Low Effects. Keep the actual projectile field unobscured.
+	for x: float in [left, right]:
+		canvas.draw_dashed_line(Vector2(x, 0.0), Vector2(x, height), ink, outline, 14.0, true)
+
+
 func _draw_core_lane(canvas: CanvasItem, lane: Rect2, active: bool, visual: Dictionary) -> void:
 	var high: bool = visual.get("High contrast", false)
 	var outline := 5.0 if visual.get("Warning outlines", false) else 3.0

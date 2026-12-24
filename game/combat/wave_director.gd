@@ -1272,6 +1272,33 @@ func has_ambushes() -> bool:
 	return not _ambushes.is_empty()
 
 
+## Presentation-only precommit cue for the one evidenced wide gantry rail.
+## Never use this as a collision, budget, or activation authority. The
+## ordinary current_rail() remains the only committed rail query.
+func precommit_rail_width() -> WaveDefinition.Rail:
+	if _strategy_manifest.is_empty() or _strategy_manifest.get("route") != "dead_colony" or not is_same(_strategy_manifest.get("encounter"), _encounter):
+		return null
+	if wave_index < 0 or wave_index >= _encounter.waves.size() or lab_packet_finished:
+		return null
+	var wave := _encounter.waves[wave_index]
+	if wave.id != &"r19_gantry_rail":
+		return null
+	for rail in wave.rails:
+		if rail.attack_id.is_empty() or not activations.has(rail.attack_id):
+			continue
+		var activation: Activation = activations[rail.attack_id]
+		if activation.rail != rail or not activation.charging or activation.resolved or activation.committed or not _due(activation.start) or _due(activation.boundary):
+			continue
+		var owner := _member(activation.owner.id, _time)
+		if owner == null or owner.health <= 0 or owner.visibility < 1.0 or not _field.has_point(owner.position) or owner.definition.behavior != Enemy.Behavior.RAIL_TENDER or owner.spawn.controlled_attack_id != rail.attack_id:
+			continue
+		var projector := rail_projector(rail)
+		if projector == null or projector not in world_projectors or projector.id.is_empty() or projector.kind != WorldProjector.Kind.RAIL or not _field.has_point(projector.muzzle) or not projector.muzzle.is_equal_approx(Vector2((rail.left + rail.right) * 0.5, 0.0)):
+			continue
+		return rail
+	return null
+
+
 func current_rail() -> WaveDefinition.Rail:
 	if wave_index < _encounter.waves.size():
 		for rail in _encounter.waves[wave_index].rails:
