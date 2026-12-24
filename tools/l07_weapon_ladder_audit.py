@@ -53,7 +53,7 @@ def main():
     assert len(out)==180 and counts=={'geometry_cases':1260,'held_controls':330,'tap_comparisons':1980,'positive_tap_deltas':0}
     root=Path(a.out);root.mkdir(parents=True,exist_ok=True)
     with (root/'primary-ladders.csv').open('w',newline='') as f:
-        w=csv.DictWriter(f,fieldnames=list(dict.fromkeys(k for r in out for k in r)));w.writeheader();w.writerows(out)
+        w=csv.DictWriter(f,fieldnames=list(dict.fromkeys(k for r in out for k in r)),lineterminator='\n');w.writeheader();w.writerows(out)
     (root/'primary-ladders.json').write_text(json.dumps({'qualified_source':rev,'evidence_source':old,'evidence_receipts':e['receipts'],'counts':counts,'rows':out},indent=2)+'\n')
     print(json.dumps(counts))
 if __name__=='__main__':main()
