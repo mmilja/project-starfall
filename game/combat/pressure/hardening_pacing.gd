@@ -76,6 +76,7 @@ static func _facts(value:Variant)->Variant:
 			if (value is WaveDefinition.Rail or value is TetherSweep) and property.name==&"cadence_parent_id" and value.cadence_parent_id.is_empty():continue
 			if value is WaveDefinition.Rail and property.name==&"cadence_charge_seconds" and value.cadence_charge_seconds==0:continue
 			if (value is SpawnEvent or value is ConductorGroup) and property.name==&"firing_rate_multiplier" and value.firing_rate_multiplier==1:continue
+			if (value is SpawnEvent or value is ConductorGroup) and property.name==&"firing_interval_scale" and value.firing_interval_scale==1.0:continue
 			result[property.name]=_facts(value.get(property.name))
 		return result
 	if value is Array:

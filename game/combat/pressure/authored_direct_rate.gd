@@ -17,12 +17,12 @@ static func supported(behavior:int)->bool:
 static func clocks(actor:SpawnEvent,path:FlightRoute,behavior:int,mark:AmbushEvent,held:bool,rate:int)->Array[float]:
 	var shift:=mark.reveal_start if mark!=null else 0.0
 	var first:=mark.first_attack if mark!=null else actor.attack_at_seconds
-	var period:=actor.attack_interval_seconds if behavior==Enemy.Behavior.BASTION else Cadence.BASE_INTERVAL
+	var period:=actor.attack_interval_seconds if behavior==Enemy.Behavior.BASTION else Cadence.BASE_INTERVAL*actor.firing_interval_scale
 	var end_at:=path.travel_seconds+shift+(Reference.HOLD_REFERENCE_SECONDS if held else 0.0)
 	var result:Array[float]=[]
 	if period<=0.0 or rate not in [1,2]:return result
 	if not held and behavior==Enemy.Behavior.ROOK:
-		return Cadence.visible_clocks(first,path,actor.rook_cadence_multiplier,rate,shift)
+		return Cadence.visible_clocks(first,path,actor.rook_cadence_multiplier,rate,shift,actor.firing_interval_scale)
 	var fire:=first
 	while fire<end_at-.000001:
 		if path.position_at(fire-shift).y>=0:result.append(fire)

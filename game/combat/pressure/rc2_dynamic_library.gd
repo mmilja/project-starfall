@@ -34,6 +34,7 @@ const Dreadnought:=preload("res://combat/strategy/dreadnought_pattern.gd")
 const Ghostwing:=preload("res://combat/strategy/ghostwing_pattern.gd")
 const Picket:=preload("res://combat/strategy/picket_pattern.gd")
 const Shared:=preload("res://combat/pressure/shared_base_pressure.gd")
+const Calibration:=preload("res://combat/pressure/base_increment.gd")
 const DirectCadence:=preload("res://combat/strategy/direct_cadence.gd")
 const Threat:=preload("res://combat/enemy_threats.gd")
 const VARIANTS:=["base","light_shape","light_health","fast_path","light","heavy_shape","heavy_health","slow_path","heavy"]
@@ -45,7 +46,7 @@ const COUNT_LAYOUTS:=preload("res://combat/pressure/count_pressure_layouts.gd")
 # a bounded private sector experiment with more paid authored entries.
 const COUNT_SECTOR_LIMIT:=6144
 static func sector_q_limit(revision:int)->int:
-	return COUNT_SECTOR_LIMIT if revision==8 else Price.MAX_Q
+	return COUNT_SECTOR_LIMIT if revision in [8,9] else Price.MAX_Q
 
 static func _bad(reason:String)->Dictionary:return {"ok":false,"reason":reason}
 
@@ -473,7 +474,7 @@ static func legality(wave:WaveDefinition,catalog:Catalog,strategy:Dictionary={})
 					if rate==2:hazard.channel=spawn.id
 					hazards.append(hazard)
 					meaningful.append(Vector2i(cue,e));duration=maxi(duration,e)
-					count+=1;fire=(clocks[count] if count<clocks.size() else INF) if rate==2 else fire+Threat.ROOK_INTERVAL
+					count+=1;fire=(clocks[count] if count<clocks.size() else INF) if rate==2 or spawn.firing_interval_scale<1.0 else fire+Threat.ROOK_INTERVAL
 				if count!=clocks.size() or route.travel_seconds<clocks.back()+.5:return _bad("Broadside requires finite alternating visible commitments and recovery")
 			Enemy.Behavior.DRIFT_PYLON:
 				var owned:=wave.curves.filter(func(ev):return ev.owned_by(spawn.controlled_attack_id))
@@ -492,7 +493,7 @@ static func legality(wave:WaveDefinition,catalog:Catalog,strategy:Dictionary={})
 				if enemy.model_id!=&"grappler" or owned.size() not in [1,2]:return _bad("Grappler lacks exact finite tether")
 			Enemy.Behavior.WELLWRIGHT:
 				for index in Wellwright.count(spawn.firing_rate_multiplier):
-					var fire:=Wellwright.clock(spawn.attack_at_seconds,index,spawn.firing_rate_multiplier)
+					var fire:=Wellwright.clock(spawn.attack_at_seconds,index,spawn.firing_rate_multiplier,spawn.firing_interval_scale)
 					var f:=roundi((spawn.at_seconds+fire)*60.0)
 					var cue:=roundi((spawn.at_seconds+fire-Wellwright.WARNING)*60.0)
 					var e:=ceili((spawn.at_seconds+fire+Wellwright.DURATION)*60.0)
@@ -530,23 +531,23 @@ static func legality(wave:WaveDefinition,catalog:Catalog,strategy:Dictionary={})
 			Enemy.Behavior.ROOK:
 				var fire:=spawn.attack_at_seconds if ambush==null else ambush.first_attack
 				var first_override:float=strategy.get("rook_first",{}).get(spawn.id,-1.0)
-				var original_next:=fire+Threat.ROOK_INTERVAL
+				var original_next:=fire+Threat.ROOK_INTERVAL*spawn.firing_interval_scale
 				var fast:=spawn.firing_rate_multiplier==2
-				var interval:=Threat.ROOK_INTERVAL/float(spawn.rook_cadence_multiplier*spawn.firing_rate_multiplier) if fast else Threat.ROOK_INTERVAL
+				var interval:=Threat.ROOK_INTERVAL*spawn.firing_interval_scale/float(spawn.rook_cadence_multiplier*spawn.firing_rate_multiplier) if fast else Threat.ROOK_INTERVAL*spawn.firing_interval_scale
 				var cadence:=preload("res://combat/strategy/rook_cadence.gd")
 				var clocks:Array[float]=[]
 				var rate_last:=INF
-				if fast and first_override>=0.0:
-					var finite:=cadence.visible_clocks(fire,route,spawn.rook_cadence_multiplier,2,reveal_shift)
+				if (fast or spawn.firing_interval_scale<1.0) and first_override>=0.0:
+					var finite:=cadence.visible_clocks(fire,route,spawn.rook_cadence_multiplier,spawn.firing_rate_multiplier,reveal_shift,spawn.firing_interval_scale)
 					if finite.is_empty():return _bad("No commanded doubled clocks")
 					rate_last=finite.back()
-				if fast and first_override<0.0:
-					clocks=cadence.visible_clocks(fire,route,spawn.rook_cadence_multiplier,2,reveal_shift)
+				if (fast or spawn.firing_interval_scale<1.0) and first_override<0.0:
+					clocks=cadence.visible_clocks(fire,route,spawn.rook_cadence_multiplier,spawn.firing_rate_multiplier,reveal_shift,spawn.firing_interval_scale)
 					if clocks.is_empty():return _bad("Missing doubled finite Rook clocks")
 					fire=clocks[0]
 				elif spawn.rook_cadence_multiplier>1:
 					if first_override>=0.0 or ambush!=null:return _bad("Conflicting finite Rook cadence")
-					clocks=cadence.clocks(spawn.attack_at_seconds,route.travel_seconds,spawn.rook_cadence_multiplier)
+					clocks=cadence.clocks(spawn.attack_at_seconds,route.travel_seconds,spawn.rook_cadence_multiplier,spawn.firing_interval_scale)
 					if clocks.is_empty():return _bad("Missing finite cadence clocks")
 				if first_override>=0.0:
 					if ambush!=null or first_override>=original_next-Threat.ROOK_WARNING:return _bad("Invalid uncommitted first Rook clock")
@@ -568,7 +569,7 @@ static func legality(wave:WaveDefinition,catalog:Catalog,strategy:Dictionary={})
 					hazards.append(hazard)
 					meaningful.append(Vector2i(cue,e));duration=maxi(duration,e)
 					count+=1
-					if (fast and first_override<0.0) or spawn.rook_cadence_multiplier>1:fire=clocks[count] if count<clocks.size() else INF
+					if ((fast or spawn.firing_interval_scale<1.0) and first_override<0.0) or spawn.rook_cadence_multiplier>1:fire=clocks[count] if count<clocks.size() else INF
 					elif count==1 and first_override>=0.0:fire=original_next
 					else:fire+=interval
 					if fire>rate_last+.000001:fire=INF
@@ -824,7 +825,7 @@ static func source_price_facts(wave:WaveDefinition,catalog:Catalog)->Dictionary:
 		var def:EnemyDefinition=catalog.enemies[actor.enemy_id]
 		if def.behavior==Enemy.Behavior.BROADSIDE and def.model_id==&"broadside":
 			var route:FlightRoute=catalog.routes[actor.route_id]
-			var last:=actor.attack_at_seconds+Threat.ROOK_INTERVAL
+			var last:=actor.attack_at_seconds+Threat.ROOK_INTERVAL*actor.firing_interval_scale
 			var end:=last+maxf(0.0,960.0-route.position_at(last).y-def.radius)/440.0
 			for row in facts.rows:
 				if row.id==actor.id:
@@ -833,7 +834,7 @@ static func source_price_facts(wave:WaveDefinition,catalog:Catalog)->Dictionary:
 			continue
 		if def.behavior==Enemy.Behavior.DREADNOUGHT:
 			var route:FlightRoute=catalog.routes[actor.route_id]
-			var last:=actor.attack_at_seconds+(Dreadnought.COUNT-1)*Dreadnought.INTERVAL
+			var last:=actor.attack_at_seconds+(Dreadnought.COUNT-1)*Dreadnought.INTERVAL*actor.firing_interval_scale
 			var end:=last+float(Dreadnought.envelope(route.position_at(last),def.radius,Dreadnought.COUNT-1,960.0).seconds)
 			for row in facts.rows:
 				if row.id==actor.id:row.spans=[Reference.seconds(actor.at_seconds,actor.at_seconds+maxf(route.travel_seconds,end))]
@@ -898,8 +899,8 @@ static func source_price_facts(wave:WaveDefinition,catalog:Catalog)->Dictionary:
 		if actor.rook_cadence_multiplier<=1:continue
 		var cadence:=preload("res://combat/strategy/rook_cadence.gd")
 		var route:FlightRoute=catalog.routes[actor.route_id]
-		var normal_count:=cadence.clocks(actor.attack_at_seconds,route.travel_seconds,1).size()
-		var actual_count:=cadence.clocks(actor.attack_at_seconds,route.travel_seconds,actor.rook_cadence_multiplier).size()
+		var normal_count:=cadence.clocks(actor.attack_at_seconds,route.travel_seconds,1,actor.firing_interval_scale).size()
+		var actual_count:=cadence.clocks(actor.attack_at_seconds,route.travel_seconds,actor.rook_cadence_multiplier,actor.firing_interval_scale).size()
 		if normal_count<=0:continue
 		var premium:=ceili(float(Reference.QUARTERS[Enemy.Behavior.ROOK])*float(actual_count-normal_count)/normal_count)
 		for row in facts.rows:
@@ -913,8 +914,8 @@ static func source_price_facts(wave:WaveDefinition,catalog:Catalog)->Dictionary:
 		for mark in wave.ambushes:
 			if actor.id!=mark.spawn_id:continue
 			var rate_clock:=preload("res://combat/strategy/rook_cadence.gd")
-			normal_count=rate_clock.visible_clocks(mark.first_attack,route,actor.rook_cadence_multiplier,1,mark.reveal_start).size()
-			double_count=rate_clock.visible_clocks(mark.first_attack,route,actor.rook_cadence_multiplier,2,mark.reveal_start).size()
+			normal_count=rate_clock.visible_clocks(mark.first_attack,route,actor.rook_cadence_multiplier,1,mark.reveal_start,actor.firing_interval_scale).size()
+			double_count=rate_clock.visible_clocks(mark.first_attack,route,actor.rook_cadence_multiplier,2,mark.reveal_start,actor.firing_interval_scale).size()
 		var premium:=ceili(float(Reference.QUARTERS[behavior])*maxi(0,double_count-normal_count)/maxi(1,normal_count))
 		if behavior==Enemy.Behavior.MINE_LAYER:premium=Reference.QUARTERS[behavior]
 		for row in facts.rows:
@@ -1199,11 +1200,12 @@ static func clean_count_ingress(w:WaveDefinition,cat:Catalog)->bool:
 
 static func apply_pressure_revision(enc:CombatEncounter,w:WaveDefinition,route:String,revision:int,right:bool)->Dictionary:
 	var baseline:=_apply_pressure_revision_base(enc,w,route,revision,right)
-	if not baseline.ok or revision!=8:return baseline
+	if not baseline.ok or revision<8:return baseline
 	var layouts:Array=COUNT_LAYOUTS.LAYOUTS.get(w.id,[])
 	for i in layouts.size():
 		if not _add_count_actor(enc,w,"%s_count_%d"%[w.id,i],right,route,layouts[i]):return _bad("Missing extra physical source")
 	baseline.extra_count=layouts.size()
+	if revision==9:Calibration.apply_packet(enc,w)
 	return baseline
 
 static func _apply_pressure_revision_base(enc:CombatEncounter,w:WaveDefinition,route:String,revision:int,right:bool)->Dictionary:
@@ -1289,7 +1291,7 @@ static func _pool(template:String,variants:Array,route:="",wave_id:="pool",press
 
 
 static func compile(route:String,seed:String,recipe:String,historical_normal:=false,historical_paced:=false,pressure_revision:=0)->Dictionary:
-	if pressure_revision not in [0,Shared.VERSION,2,3,4,5,6,7,8] or (pressure_revision!=0 and (historical_normal or historical_paced)):return _bad("Unknown or historical shared base revision")
+	if pressure_revision not in [0,Shared.VERSION,2,3,4,5,6,7,8,9] or (pressure_revision!=0 and (historical_normal or historical_paced)):return _bad("Unknown or historical shared base revision")
 	if historical_paced and (recipe!="r38_expert" or historical_normal):return _bad("Historical paced source requires exact released Expert recipe")
 	if historical_normal and recipe!=NormalRecipes.get(route):return _bad("Historical Normal source requires exact route recipe")
 	var specs:=recipe_for(route,recipe,historical_normal or historical_paced)
@@ -1431,7 +1433,11 @@ static func compile(route:String,seed:String,recipe:String,historical_normal:=fa
 				changed_wave.ambushes[j]=adjusted
 			copy=changed_wave
 			tuned[copy.id]={"original_direct_clock":true,"old_signature":Pacing.signature(original),"new_signature":Pacing.signature(copy)}
+		if pressure_revision==9 and copy.terminal_encounter==null:
+			copy=Calibration.original_wave(copy,enc)
+			tuned[copy.id]={"base_increment":true}
 		enc.waves.append(copy)
+	if pressure_revision==9:Calibration.apply_original_hulls(enc,base.encounter)
 	if added.size()!=specs.size():return _bad("Missing recipe insertion")
 	var catalog:=Catalog.new(enc,Field.CLASSIC)
 	if not catalog.errors.is_empty():return _bad(str(catalog.errors))

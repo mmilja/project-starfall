@@ -16,6 +16,7 @@ extends Resource
 ## Optional stress cadence: each existing escort owns its own recurring
 ## sequence, preserving full group lead even when different cues overlap.
 @export var firing_rate_multiplier:=1
+@export var firing_interval_scale:=1.0
 
 func clocks(index:int,end_at:float,rate:int)->Array[float]:
 	var result:Array[float]=[]

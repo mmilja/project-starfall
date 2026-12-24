@@ -16,5 +16,5 @@ static func count(rate:int)->int:
 static func phase(index:int,rate:int)->int:
 	return floori(float(index)/float(rate))
 
-static func clock(first:float,index:int,rate:int)->float:
-	return first+float(index)*INTERVAL/rate
+static func clock(first:float,index:int,rate:int,interval_scale:=1.0)->float:
+	return first+float(index)*INTERVAL*interval_scale/rate

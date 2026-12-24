@@ -642,7 +642,7 @@ func install_return_reserve(certificate:Dictionary,store:Node,recovery:RefCounte
 	if not admitted or _time!=0.0 or not live_enemies.is_empty() or _return_reserve!=null or private_lab_terminal_only or not validation_errors.is_empty() or _field!=CombatField.CLASSIC or budget==null:return false
 	var registry=load("res://combat/strategy/return_reserve.gd")
 	if certificate.has("budget_limit"):
-		if not scope.lab_store(store) or _strategy_manifest.is_empty() or _strategy_manifest.base.get("pressure_revision",0)!=8 or _strategy_manifest.get("return_certificate",{})!=certificate:return false
+		if not scope.lab_store(store) or _strategy_manifest.is_empty() or _strategy_manifest.base.get("pressure_revision",0) not in [8,9] or _strategy_manifest.get("return_certificate",{})!=certificate:return false
 	if not _strategy_manifest.is_empty() and recovery==null:return false
 	if recovery!=null and (preload("res://combat/pressure/hardening_pacing.gd").signature(recovery._encounter)!=preload("res://combat/pressure/hardening_pacing.gd").signature(_encounter) or not registry.recovery_compatible(_encounter,certificate,recovery._slots)):return false
 	var adapter=registry.new(_encounter,budget._receipts,certificate)
@@ -1108,7 +1108,7 @@ func _resolve_wellwright(enemy:LiveEnemy)->void:
 			mines.append(pulse)
 		enemy.lane_locked=false
 		enemy.lane_index+=1
-		enemy.next_attack_at=enemy.next_attack_at+Wellwright.INTERVAL if enemy.lane_index<Wellwright.COUNT else INF
+		enemy.next_attack_at=enemy.next_attack_at+Wellwright.INTERVAL*enemy.spawn.firing_interval_scale if enemy.lane_index<Wellwright.COUNT else INF
 
 ## Independent visible cue record per real pulse, including the 0.1s
 ## overlap of consecutive full-duration tells. Death removes uncommitted
@@ -1116,7 +1116,7 @@ func _resolve_wellwright(enemy:LiveEnemy)->void:
 func _resolve_faster_wellwright(enemy:LiveEnemy)->void:
 	var count:=Wellwright.count(2)
 	while enemy.well_warning_index<count:
-		var fire:=enemy.started_at+Wellwright.clock(enemy.spawn.attack_at_seconds,enemy.well_warning_index,2)
+		var fire:=enemy.started_at+Wellwright.clock(enemy.spawn.attack_at_seconds,enemy.well_warning_index,2,enemy.spawn.firing_interval_scale)
 		if not _due(fire-Wellwright.WARNING):break
 		enemy.well_pending.append({"at":fire,"center":enemy.position,"index":Wellwright.phase(enemy.well_warning_index,2)})
 		enemy.well_warning_index+=1
@@ -1131,7 +1131,7 @@ func _resolve_faster_wellwright(enemy:LiveEnemy)->void:
 			pulse.threat_source=ThreatSource.new(ThreatSource.Kind.ENEMY_MUZZLE,enemy.spawn.id,enemy.serial,pulse.origin,_time)
 			mines.append(pulse)
 		enemy.lane_index+=1
-	enemy.next_attack_at=enemy.started_at+Wellwright.clock(enemy.spawn.attack_at_seconds,enemy.lane_index,2) if enemy.lane_index<count else INF
+	enemy.next_attack_at=enemy.started_at+Wellwright.clock(enemy.spawn.attack_at_seconds,enemy.lane_index,2,enemy.spawn.firing_interval_scale) if enemy.lane_index<count else INF
 
 func resolve_specials() -> void:
 	# Projectile damage for this step has already been applied.

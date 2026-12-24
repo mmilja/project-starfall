@@ -43,6 +43,7 @@ var hp: Array
 var contacts := 0
 # Explicit authenticated stress candidate only; never accelerates phase time.
 var firing_rate_multiplier:=1
+var firing_interval_scale:=1.0
 var core_threat_sources := false
 # Explicit private RC2 redesign only. Historic source, public and standalone
 # fixtures keep their original art, target centers and collision behavior.

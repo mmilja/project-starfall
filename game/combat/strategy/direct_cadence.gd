@@ -14,13 +14,13 @@ static func clocks(event:SpawnEvent,route:FlightRoute,behavior:int,rate:int)->Ar
 	if event==null or route==null or rate not in [1,2]:return result
 	var first:=event.attack_at_seconds
 	match behavior:
-		Enemy.Behavior.ROOK:return Rook.visible_clocks(first,route,event.rook_cadence_multiplier,rate)
+		Enemy.Behavior.ROOK:return Rook.visible_clocks(first,route,event.rook_cadence_multiplier,rate,0.0,event.firing_interval_scale)
 		Enemy.Behavior.PICKET,Enemy.Behavior.GHOSTWING:
 			result.append(first)
-			if rate==2:result.append(first+1.0)
+			if rate==2:result.append(first+1.0*event.firing_interval_scale)
 		Enemy.Behavior.DREADNOUGHT,Enemy.Behavior.BROADSIDE:
 			var count:=Dread.COUNT if behavior==Enemy.Behavior.DREADNOUGHT else 2
-			var period:=Dread.INTERVAL if behavior==Enemy.Behavior.DREADNOUGHT else Rook.BASE_INTERVAL
+			var period:=(Dread.INTERVAL if behavior==Enemy.Behavior.DREADNOUGHT else Rook.BASE_INTERVAL)*event.firing_interval_scale
 			for i in range((count-1)*rate+1):result.append(first+i*period/rate)
 		Enemy.Behavior.BASTION:
 			var period:=event.attack_interval_seconds

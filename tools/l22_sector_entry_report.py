@@ -77,6 +77,7 @@ def main():
             previous={context_key(r):r.get("actual_source_slots",[]) for r in baseline.values() if r["mode"]==mode}
             current={k:v for k,v in rosters.items() if k[-1]==mode}
             require(set(previous)==set(current),"Unmatched previous source contexts")
+            if a.revision>=9: require(previous==current,"L29 matched count experiment roster changed")
             after=sum(map(len,current.values()))
             if all(previous.values()):
                 before=sum(map(len,previous.values()))
@@ -92,6 +93,22 @@ def main():
             current=sum(r["visible"] for r in raw if r["mode"]==mode)
             change=f"{(current/previous-1)*100:+.2f}%" if previous else "n/a"
             report.append(f"|{mode}|{previous}|{current}|{change}|")
+    if a.revision>=9:
+        by_context={}
+        for r in raw:
+            k=context_key(r); rows=r.get("actual_source_tuning",[])
+            require(bool(rows) and len({x["slot"] for x in rows})==len(rows),"Missing actual source tuning")
+            require(all(x["interval_scale"] in (1.0,0.9) and x["rate"] in (1,2) and x["health"]>=0 for x in rows),"Invalid tuning source")
+            if k not in by_context: by_context[k]=rows
+            require(by_context[k]==rows,"Tuning changed across fittings")
+        for k,rows in by_context.items():
+            if k[-1]=="Bullet Hell ×2":
+                other=by_context[(*k[:-1],"Bullet Hell")]
+                require([{n:x[n] for n in ("slot","health","interval_scale","attack_interval")} for x in rows]==[{n:x[n] for n in ("slot","health","interval_scale","attack_interval")} for x in other],"Shared base durability/interval differs across Bullet modes")
+        report+=["","## Actual source tuning (unique matched contexts)","","| Mode | Total authored HP | Sources with 0.9 interval scale |","|---|---:|---:|"]
+        for mode in MODES:
+            rows=[x for k,ss in by_context.items() if k[-1]==mode for x in ss]
+            report.append(f"|{mode}|{sum(x['health'] for x in rows)}|{sum(x['interval_scale']==0.9 for x in rows)}|")
     report+=["","## Coverage",""]
     for mode in MODES:
         obs={model for r in raw if r["mode"]==mode for model in r["model_seen_counts"]}

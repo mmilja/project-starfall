@@ -40,14 +40,14 @@ static func compile(event: SpawnEvent, enemy: EnemyDefinition, route: FlightRout
 	var actions: Array[Dictionary] = []
 	if effect in [&"volley",&"heavy_lane",&"broadside"]:
 		var warning := roundi((Threats.BASTION_WARNING if effect == &"heavy_lane" else Threats.ROOK_WARNING)*60.0)
-		var interval:float = event.attack_interval_seconds if effect == &"heavy_lane" else Threats.ROOK_INTERVAL
+		var interval:float = event.attack_interval_seconds if effect == &"heavy_lane" else Threats.ROOK_INTERVAL*event.firing_interval_scale
 		if event.firing_rate_multiplier==2:interval/=float(2*event.rook_cadence_multiplier if effect==&"volley" else 2)
 		if interval*60.0 <= warning+6: return null
 		var due_seconds := event.attack_at_seconds
 		var clocks:Array[float]=[]
 		var clock_index:=0
-		if event.firing_rate_multiplier==2:
-			clocks=DirectCadence.clocks(event,route,enemy.behavior,2)
+		if event.firing_rate_multiplier==2 or (event.firing_interval_scale<1.0 and effect in [&"broadside",&"volley"]):
+			clocks=DirectCadence.clocks(event,route,enemy.behavior,event.firing_rate_multiplier)
 			if clocks.is_empty():return null
 			due_seconds=clocks[0]
 		var due := floori(due_seconds*60.0+0.00001)
@@ -65,7 +65,7 @@ static func compile(event: SpawnEvent, enemy: EnemyDefinition, route: FlightRout
 				var tail := ceili((Field.CLASSIC.size.y+2.0*RangeTool.PICKUP_RADIUS)/speed*60.0)+1
 				actions.append(_action(StringName("shot_%d"%actions.size()),effect,&"existing_muzzle",lengths,tail))
 				start = due+4
-			if event.firing_rate_multiplier==2:
+			if not clocks.is_empty():
 				clock_index+=1
 				if clock_index>=clocks.size():break
 				due_seconds=clocks[clock_index]

@@ -59,6 +59,8 @@ extends Resource
 
 ## Experimental source-owned firing cadence multiplier. Stock=1.
 @export var firing_rate_multiplier:=1
+## Shared source cadence scale, calibrated only in revision 9.
+@export var firing_interval_scale:=1.0
 
 ## Second finite deployment starts only after the previous mine settles.
 func second_mine_clock()->float:

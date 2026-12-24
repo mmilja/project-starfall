@@ -22,6 +22,20 @@ func source_census(scene:Sortie,wave_id:StringName)->Array[Dictionary]:
 	rows.sort_custom(func(a,b):return String(a.slot)<String(b.slot))
 	return rows
 
+func source_tuning(scene:Sortie,wave_id:StringName)->Array[Dictionary]:
+	var selected:=scene._waves._encounter.waves.filter(func(w):return w.id==wave_id)
+	if selected.size()!=1:return []
+	var rows:Array[Dictionary]=[]
+	var wave:WaveDefinition=selected[0]
+	for actor in wave.spawns:
+		var hull:EnemyDefinition=scene._waves._catalog.enemies.get(actor.enemy_id)
+		if hull==null:return []
+		rows.append({"slot":actor.id,"health":hull.health,"interval_scale":actor.firing_interval_scale,"rate":actor.firing_rate_multiplier,"attack_interval":actor.attack_interval_seconds})
+	for group in wave.groups:
+		rows.append({"slot":String(group.coordinator)+"_group","health":0,"interval_scale":group.firing_interval_scale,"rate":group.firing_rate_multiplier,"attack_interval":float(group.escorts.size())*group.lead+group.rest})
+	rows.sort_custom(func(a,b):return String(a.slot)<String(b.slot))
+	return rows
+
 func verify()->void:
 	root.size=Vector2i(720,960)
 	node_added.connect(func(node:Node):if node is AudioStreamPlayer:node.stream=null)
@@ -33,7 +47,7 @@ func verify()->void:
 	var shards:=int(option("--shards","1"));var shard:=int(option("--shard","0"))
 	var limit:=int(option("--limit","0"))
 	var revision:=int(option("--revision","2"))
-	if revision not in [1,2,3,4,5,6,7,8]:quit(1);return
+	if revision not in [1,2,3,4,5,6,7,8,9]:quit(1);return
 	var source_only:=option("--source-only","0")=="1"
 	if shards<1 or shard<0 or shard>=shards or plan.modes!=MODES or plan.contexts.size()!=36 or plan.primaries!=FitContract.Modules.SLOT_MODULES.primary:quit(1);return
 	roster_geometry_aim=true
@@ -72,8 +86,10 @@ func verify()->void:
 						printerr("L22 actual source admission failed");quit(1);return
 					var source_slots:=source_census(scene,StringName(scenario.packet))
 					if source_slots.is_empty():printerr("L22 source roster unavailable");quit(1);return
+					var tuning:=source_tuning(scene,StringName(scenario.packet)) if revision>=9 else []
 					var row:=flight(scene,"threat")
 					row.actual_source_slots=source_slots
+					if revision>=9:row.actual_source_tuning=tuning
 					row.merge({"mode":mode,"route":scenario.route,"packet":scenario.packet,"root":int(number),"entry_rank":int(scenario.entry_rank),"fit_primary":primary,"fit_secondary":item.secondary,"fit_utility":item.utility,"aim":"geometry","policy":"threat","source_signature":spec.signature,"base_signature":spec.base_signature,"pressure_revision":revision,"debit_q":spec.row.debit_q,"variant":spec.row.variant,"enemy_seed":spec.seed.enemy,"source_models":scenario.source_models,"source_families":scenario.source_families})
 					print("L22 row "+JSON.stringify(row));cases+=1
 					if not row.error.is_empty():failures+=1

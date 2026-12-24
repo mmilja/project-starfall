@@ -92,11 +92,11 @@ func advance_pattern(delta: float) -> void:
 					repeated_curve.origin=Vector2(720.0-mount.x if repeated_curve.mirrored else mount.x,mount.y)
 					repeated_curve.emitter_id=&"bastion_gravity_mount"
 					repeated_curve.visual_source_owner=repeated_curve.emitter_id
-			var interleave:=(SECOND-LEAD)*.5
+			var interleave:=(SECOND-LEAD)*.5*firing_interval_scale
 			if before<LEAD+interleave and elapsed>=LEAD+interleave:
 				if cycle==Cycle.AMBUSH:emit_sourced_bolt(ambush_exit(),Vector2.DOWN,&"ambush_wraith_muzzle")
 				elif cycle==Cycle.LINK:emit_sourced_bolt(target_center(2),Vector2.DOWN,&"link_mount")
-			if cycle==Cycle.LINK and before<SECOND+interleave and elapsed>=SECOND+interleave:
+			if cycle==Cycle.LINK and before<LEAD+1.5*(SECOND-LEAD)*firing_interval_scale and elapsed>=LEAD+1.5*(SECOND-LEAD)*firing_interval_scale:
 				emit_sourced_bolt(target_center(2)+Vector2.RIGHT*58,Vector2.DOWN,&"link_outboard_mount")
 			if cycle==Cycle.CURVE and before<SECOND and elapsed>=SECOND and repeated_curve!=null:
 				repeated_curve.launched_at=run.elapsed_time
@@ -115,7 +115,7 @@ func advance_pattern(delta: float) -> void:
 						emit_sourced_curve(curve, &"gravity_mount")
 					else:
 						emit_sourced_curve(curve, &"remote_gravity_relay", ThreatSource.Kind.WORLD_FIXTURE)
-		if cycle == Cycle.LINK and before < SECOND and elapsed >= SECOND:
+		if cycle == Cycle.LINK and before < LEAD+(SECOND-LEAD)*firing_interval_scale and elapsed >= LEAD+(SECOND-LEAD)*firing_interval_scale:
 			emit_sourced_bolt(target_center(2) + Vector2.RIGHT * 58, Vector2.DOWN, &"link_outboard_mount")
 	if hp[cycle+1]<=0:repeated_curve=null
 	if elapsed >= PERIOD:
@@ -180,7 +180,7 @@ func _draw() -> void:
 			repeated_curve.draw_warning(self,threat_visual() if core_threat_sources else {})
 	else:
 		for index in (2 if cycle == Cycle.LINK else 1):
-			if elapsed >= (LEAD if index == 0 else SECOND)+((SECOND-LEAD)*.5 if firing_rate_multiplier==2 else 0.0):
+			if elapsed >= (LEAD if index == 0 else LEAD+(SECOND-LEAD)*firing_interval_scale)+((SECOND-LEAD)*.5*firing_interval_scale if firing_rate_multiplier==2 else 0.0):
 				continue
 			var origin := ambush_exit() if cycle == Cycle.AMBUSH else target_center(2) + Vector2.RIGHT * 58 * index
 			draw_line(origin, Vector2(origin.x, 870), Color("#edbd85"), 2)
