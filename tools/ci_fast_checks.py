@@ -99,6 +99,7 @@ NATIVE_CHECKPOINT_ONLY = frozenset((
     "v23_production_roster_smoke.gd",
     "r34_bullet_campaign_smoke.gd", "r35_expert_bullet_campaign_smoke.gd", "r38_expert_pacing_smoke.gd",
     "r37_full_mode_ui_smoke.gd", "s18_expert_bullet_strategy_campaign_smoke.gd",
+    "l02_encounter_lab_smoke.gd",
     "s19_strategy_rank_matrix_smoke.gd", "s19_strategy_four_modes_smoke.gd",
 ))
 PROFILE_DIR = re.compile(r"""(?im)^\s*\$env:APPDATA\s*=\s*Join-Path\s+\$env:RUNNER_TEMP\s+['"]([a-z0-9_-]+)['"]\s*$""")
@@ -234,6 +235,9 @@ def plan(paths: list[str], steps, exists=lambda p: Path(p).exists(), additive_fu
         wanted.update(UI)
     if any(p.startswith("game/art/") for p in changed):
         wanted.update(PRESENTATION)
+    if changed.intersection({"game/rc/test_lab.gd", "game/rc/test_lab_menu.gd", "game/rc/encounter_lab.gd"}):
+        wanted.add("l03_encounter_lab_ui_smoke.gd")
+        full_required = True
     if "game/combat/intent_presentation.gd" in changed:
         wanted.add("r48a_threat_source_smoke.gd")
     if full_required or any(p.startswith("game/profile/") for p in changed):

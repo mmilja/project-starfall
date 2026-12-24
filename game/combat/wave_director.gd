@@ -175,6 +175,8 @@ signal volatile_armed(record:Dictionary)
 signal volatile_discharged(record:Dictionary)
 var validation_errors := PackedStringArray()
 var wave_index := 0
+var _lab_packet_index:=-1
+var lab_packet_finished:=false
 var core_sector_rewards: Dictionary = {}
 var physical_reward_plan: Dictionary = {}
 var strict_physical_rewards := false
@@ -374,7 +376,19 @@ func install_strategy_grammar(candidate:Dictionary,store:Node,tail_active:Callab
 	_strategy_manifest=candidate
 	return true
 
+# The production grammar and full paid receipts must already be installed.
+# Only this isolated off-tree Lab store may request a single ordinary packet.
+func configure_lab_packet(store:Node,spec:Dictionary)->bool:
+	var scope:=preload("res://rc/private_scope.gd")
+	var lab:=preload("res://rc/encounter_lab.gd")
+	if not scope.lab_store(store) or _lab_packet_index!=-1 or private_lab_terminal_only or _time!=0.0 or not live_enemies.is_empty() or budget==null or not validation_errors.is_empty():return false
+	if not lab.matches(_strategy_manifest,spec) or budget._receipts!=_strategy_manifest.receipts:return false
+	_lab_packet_index=spec.row.index
+	return true
+
+
 func detach_private_rc2()->void:
+	_lab_packet_index=-1;lab_packet_finished=false
 	if _rc2_base.is_empty():return
 	if _return_reserve!=null:_return_reserve.reset()
 	for gate in _equipment_demo_gates.values():gate.reset()
@@ -802,6 +816,7 @@ func class_plan_events() -> Array[Dictionary]:
 	return result
 
 func reset() -> void:
+	lab_packet_finished=false
 	_terminal_demo_wave=-1
 	if not validation_errors.is_empty():
 		return
@@ -826,12 +841,18 @@ func reset() -> void:
 		_next_drop = _timed_drops.size()
 	elif budget != null:
 		budget.reset()
+		if _lab_packet_index>=0:
+			wave_index=_lab_packet_index
+			_next_drop=_timed_drops.size() # no global prefix/timed rewards
+			if not budget.begin_lab_window(wave_index):
+				validation_errors.append("Isolated Lab receipt boundary unavailable")
+				return
 	_begin_wave()
 	wave_changed.emit(wave_index, _encounter.waves.size())
 
 
 func advance(time: float) -> void:
-	if not validation_errors.is_empty():
+	if lab_packet_finished or not validation_errors.is_empty():
 		return
 	_time = time
 	if _volatile_deaths!=null:
@@ -1266,7 +1287,7 @@ func rail_active(rail: WaveDefinition.Rail) -> bool:
 
 
 func resolve_clear(terminal_destroyed := false) -> void:
-	if not validation_errors.is_empty() or wave_index >= _encounter.waves.size():
+	if lab_packet_finished or not validation_errors.is_empty() or wave_index >= _encounter.waves.size():
 		return
 	if terminal_scene() != null and not terminal_destroyed:
 		return
@@ -1289,6 +1310,12 @@ func resolve_clear(terminal_destroyed := false) -> void:
 	live_enemies.clear()
 	var cleared_index := wave_index
 	var cleared_wave := _encounter.waves[cleared_index]
+	if _lab_packet_index>=0:
+		# No next wave and no terminal/campaign authorization. The ordinary
+		# settlement above is the only debit recorded for this test.
+		lab_packet_finished=true
+		wave_cleared.emit(cleared_index)
+		return
 	wave_index += 1
 	if wave_index < _encounter.waves.size():
 		_begin_wave()
