@@ -184,16 +184,19 @@ static func overlap_ticks(proof:Dictionary)->int:
 		total+=maxi(0,count[tick]-1)
 	return total
 
-static func compare_packet(template:String,variant:String,right:bool,wings:Array)->Dictionary:
+static func compare_packet(template:String,variant:String,right:bool,wings:Array,route:="",wave_id:="density_probe",pressure_revision:=0)->Dictionary:
 	var enc:=CombatEncounter.new();enc.id=&"rc2_bullet_density_probe"
-	var wave:=Dynamic.add_packet(enc,"density_probe",template,variant,right)
+	var wave:=Dynamic.add_packet(enc,wave_id,template,variant,right)
 	if wave==null:return _bad("Unknown packet")
 	enc.waves.append(wave)
+	if pressure_revision!=0:
+		var applied:=Dynamic.Shared.apply_packet(enc,wave,route)
+		if not applied.ok:return _bad(applied.reason)
 	var cat:=Catalog.new(enc,Dynamic.Field.CLASSIC)
 	if not cat.errors.is_empty():return _bad(str(cat.errors))
 	var old:=Dynamic.legality(wave,cat);var old_price:=Dynamic.new_price(wave,cat)
 	if not old.ok or not old_price.ok:return _bad("Baseline not admissible")
-	for i in wings.size():add_wing(enc,wave,"density_probe_bullet_"+str(i),right,wings[i])
+	for i in wings.size():add_wing(enc,wave,wave_id+"_bullet_"+str(i),right,wings[i])
 	cat=Catalog.new(enc,Dynamic.Field.CLASSIC)
 	if not cat.errors.is_empty():return _bad(str(cat.errors))
 	var new:=Dynamic.legality(wave,cat);var price:=Dynamic.new_price(wave,cat)
@@ -206,35 +209,51 @@ static func group_key(template:String,variants:Array)->String:
 	var names:=variants.duplicate();names.sort()
 	return template+":"+",".join(names)
 
-static func verify_profile(template:String,variants:Array,wings:Array)->Dictionary:
+static func verify_profile(template:String,variants:Array,wings:Array,route:="",wave_id:="density_probe",pressure_revision:=0)->Dictionary:
 	if wings.is_empty():return _bad("No density wings")
 	# Runtime Rooks only emit while their actual hull center is on-screen.
 	# A muzzle on-screen during withdrawal is insufficient for a real volley.
 	for wing in wings:
 		if wing.size()!=5:continue
 		var cadence:=preload("res://combat/strategy/rook_cadence.gd")
-		var route:=FlightRoute.new()
-		route.points=PackedVector2Array([Vector2(wing[0],-45),Vector2(wing[0],300),Vector2(wing[0],300),Vector2(wing[0],300),Vector2(wing[0],-45)])
-		route.travel_seconds=wing[3]
+		var path:=FlightRoute.new()
+		path.points=PackedVector2Array([Vector2(wing[0],-45),Vector2(wing[0],300),Vector2(wing[0],300),Vector2(wing[0],300),Vector2(wing[0],-45)])
+		path.travel_seconds=wing[3]
 		var clocks:=cadence.clocks(wing[2],wing[3],wing[4])
 		for fire in clocks:
-			if route.position_at(fire+1.0/60.0).y<0.0:return _bad("Finite wing hull exits before physical volley")
+			if path.position_at(fire+1.0/60.0).y<0.0:return _bad("Finite wing hull exits before physical volley")
 	var total:=-1;var delta:=999999
 	for variant in variants:
 		for right in [false,true]:
-			var result:=compare_packet(template,variant,right,wings)
+			var result:=compare_packet(template,variant,right,wings,route,wave_id,pressure_revision)
 			if not result.ok:return result
 			if total<0:total=result.price
 			if total!=result.price:return _bad("Different reserve cost inside pool")
 			delta=mini(delta,result.overlap_delta)
 	return {"ok":true,"total":total,"overlap_delta":delta}
 
-static func compile(route:String,seed:String,expert:=false,paced_expert:=false,historical_normal:=false,historical_paced:=false)->Dictionary:
+## Reprice each admitted wing layout against the tuning revision. An unsafe
+## original layout may be replaced only by a deterministic finite layout
+## that proves the same duration, overlap gain, and equal pool debit.
+static func derive_profile(base:Dictionary,meta:Dictionary,variants:Array,wave_id:StringName,stock:Dictionary)->Dictionary:
+	var candidates:Array=[stock.wings]
+	# Change arrival offset, not warning/escape mechanics, when the shared
+	# base made a formerly legal combination overlap illegally.
+	if stock.wings.size()==1:
+		for offset in [0.0,0.6,1.2,1.8,2.4,3.0,3.6,4.2]:
+			var wing:Array=stock.wings[0].duplicate();wing[1]=offset
+			if [wing] not in candidates:candidates.append([wing])
+	for wings in candidates:
+		var proof:=verify_profile(meta.template,variants,wings,base.route,String(wave_id),base.pressure_revision)
+		if proof.ok:return {"q":proof.total,"delta":proof.overlap_delta,"wings":wings}
+	return {}
+
+static func compile(route:String,seed:String,expert:=false,paced_expert:=false,historical_normal:=false,historical_paced:=false,pressure_revision:=0)->Dictionary:
 	if not Dynamic.NormalRecipes.has(route):return _bad("Unknown full Bullet route")
 	if paced_expert and not expert:return _bad("Expert pacing requires Expert mode")
 	if historical_normal and expert:return _bad("Historical Normal density cannot be Expert")
 	if historical_paced and (not expert or not paced_expert or historical_normal):return _bad("Historical paced density requires released Expert Bullet mode")
-	var base:=Dynamic.compile(route,seed,("r38_expert" if paced_expert else "r30_expert") if expert else Dynamic.NormalRecipes[route],historical_normal,historical_paced)
+	var base:=Dynamic.compile(route,seed,("r38_expert" if paced_expert else "r30_expert") if expert else Dynamic.NormalRecipes[route],historical_normal,historical_paced,pressure_revision)
 	if not Dynamic.verify(base):return _bad("Exact matched Normal source missing")
 	var encounter:=base.encounter.duplicate(false) as CombatEncounter
 	encounter.id=EXPERT_ID if expert else ID
@@ -256,6 +275,9 @@ static func compile(route:String,seed:String,expert:=false,paced_expert:=false,h
 		var key:=group_key(metadata.template,variants)
 		var density:=profile_for(key,expert,original.id,paced_expert and not historical_paced,historical_normal)
 		if density.is_empty():return _bad("Uncalibrated actual packet pool "+key)
+		if pressure_revision!=0:
+			density=derive_profile(base,metadata,variants,original.id,density)
+			if density.is_empty():return _bad("No legal derived layout "+String(original.id))
 		var wave:=original.duplicate(false) as WaveDefinition
 		wave.spawns=original.spawns.duplicate()
 		encounter.waves[index]=wave
@@ -278,6 +300,7 @@ static func compile(route:String,seed:String,expert:=false,paced_expert:=false,h
 			var delta:=overlap_ticks(new)-overlap_ticks(old)
 			if price.total!=profiles[wave.id].q or price.total<=cost or delta<profiles[wave.id].delta or new.geometry.duration>old.geometry.duration:return _bad("Actual same-time density mismatch "+String(wave.id))
 			evidence[wave.id]={"base_q":cost,"density_q":price.total,"overlap_delta":delta,"base_ticks":old.geometry.duration,"density_ticks":new.geometry.duration,"proof":new}
+			if pressure_revision!=0:evidence[wave.id].wings=profiles[wave.id].wings
 			cost=price.total;overlap+=delta
 		row.start_q=total;total+=cost;row.end_q=total;row.debit_q=cost
 		if row.kind=="gate":gates[wave.id]=row.start_q
@@ -285,6 +308,7 @@ static func compile(route:String,seed:String,expert:=false,paced_expert:=false,h
 	if gates.size()!=2 or receipts.back().kind!="terminal" or total<=base.total_q or total>4096 or overlap<=0 or evidence.size()!=profiles.size() or evidence.size()<ceili(float(base.added.size())*.65):return _bad("Incomplete actual density ledger")
 	receipts.make_read_only()
 	var manifest:={"ok":true,"version":2 if paced_expert else VERSION,"mode":"expert_bullet_campaign" if expert else "bullet_campaign","route":route,"seed":seed,"base":base,"encounter":encounter,"base_signature":base.source_signature,"source_signature":Signature.signature(encounter),"receipts":receipts,"total_q":total,"gates":gates,"overlap_ticks":overlap,"evidence":evidence}
+	if pressure_revision!=0:manifest.pressure_revision=pressure_revision
 	if historical_normal:manifest.historical_normal=true
 	if historical_paced:manifest.historical_paced=true
 	manifest.make_read_only()
@@ -296,7 +320,7 @@ static func verify(candidate:Dictionary)->bool:
 		if row is not Dictionary or not row.is_read_only():return false
 	if candidate.has("historical_normal") and candidate.historical_normal!=true:return false
 	if candidate.has("historical_paced") and candidate.historical_paced!=true:return false
-	var expected:=compile(candidate.route,candidate.seed,candidate.mode=="expert_bullet_campaign",candidate.version==2,candidate.get("historical_normal",false),candidate.get("historical_paced",false))
+	var expected:=compile(candidate.route,candidate.seed,candidate.mode=="expert_bullet_campaign",candidate.version==2,candidate.get("historical_normal",false),candidate.get("historical_paced",false),candidate.get("pressure_revision",0))
 	if not expected.ok or expected.size()!=candidate.size():return false
 	for key in expected:
 		if key not in ["base","encounter"] and expected[key]!=candidate.get(key):return false
