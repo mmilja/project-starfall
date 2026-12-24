@@ -13,6 +13,7 @@ import os
 from pathlib import Path
 import re
 import subprocess
+import sys
 import tempfile
 import time
 
@@ -460,6 +461,12 @@ def self_test(steps):
 
 
 def main():
+    # Windows hosted Python can inherit a legacy console code page even
+    # though Godot emits UTF-8. Preserve real evidence (including arrows in
+    # grouping labels) rather than crashing while printing passing output.
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8", errors="backslashreplace")
     parser = argparse.ArgumentParser()
     parser.add_argument("--self-test", action="store_true")
     parser.add_argument("--base")
@@ -470,6 +477,7 @@ def main():
     args = parser.parse_args()
     steps = read_blocks(FULL.read_text(encoding="utf-8"))
     if args.self_test:
+        assert sys.stdout.encoding.lower().replace("-", "") == "utf8"
         check_full_conditions(FULL.read_text(encoding="utf-8"))
         self_test(steps)
         return
