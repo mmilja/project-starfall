@@ -1,0 +1,79 @@
+name: Bullet Hell x2 calibration
+on:
+  pull_request:
+    types: [opened, labeled]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  compare:
+    if: github.event_name == 'workflow_dispatch' || github.event.label.name == 'bullet-stress' || (github.event.action == 'opened' && github.event.pull_request.head.ref == 'lab/l12-bullet-stress')
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      max-parallel: 12
+      matrix:
+        group: [0,1,2,3,4,5,6,7,8,9,10,11]
+    env:
+      GROUP: ${{ matrix.group }}
+      PLAN: docs/design/evidence/encounter-lab/Scenario-Manifest.json
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Install exact editor and import
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/stress" "$RUNNER_TEMP/godot"
+          curl -fsSL --retry 2 https://github.com/godotengine/godot-builds/releases/download/4.7.2-stable/Godot_v4.7.2-stable_linux.x86_64.zip -o "$RUNNER_TEMP/godot.zip"
+          unzip -q "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP/godot"
+          godot="$RUNNER_TEMP/godot/Godot_v4.7.2-stable_linux.x86_64"
+          chmod +x "$godot"
+          echo "GODOT=$godot" >> "$GITHUB_ENV"
+          "$godot" --headless --path game --editor --import --quit > "$RUNNER_TEMP/stress/import.log" 2>&1
+          git rev-parse HEAD > "$RUNNER_TEMP/stress/source.txt"
+          git rev-parse HEAD:game > "$RUNNER_TEMP/stress/game-tree.txt"
+          echo '5b352782b22dd772a33c123d9965553b0422e508c84e5cfb2d367b81255334d9  '${PLAN} | sha256sum --check
+      - name: Run matched isolated flights and full-sector attrition
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/stress/matrix-profile" "$RUNNER_TEMP/stress/sector-profile"
+          XDG_DATA_HOME="$RUNNER_TEMP/stress/matrix-profile" "$GODOT" --headless --path game --fixed-fps 60 --script ../tools/l12_bullet_stress_matrix.gd res://rc/private_core_entry.tscn -- --plan="$GITHUB_WORKSPACE/$PLAN" --shards=12 --shard="$GROUP" > "$RUNNER_TEMP/stress/matrix.log" 2>&1 &
+          matrix_pid=$!
+          XDG_DATA_HOME="$RUNNER_TEMP/stress/sector-profile" "$GODOT" --headless --path game --fixed-fps 60 --script ../tools/l12_bullet_stress_sector.gd res://rc/private_core_entry.tscn -- --group="$GROUP" > "$RUNNER_TEMP/stress/sector.log" 2>&1 &
+          sector_pid=$!
+          result=0
+          wait "$matrix_pid" || result=1
+          wait "$sector_pid" || result=1
+          grep -E '^L12 matrix .* failures=0$' "$RUNNER_TEMP/stress/matrix.log" || result=1
+          grep -E '^L12 sector .* failures=0$' "$RUNNER_TEMP/stress/sector.log" || result=1
+          if grep -E 'SCRIPT ERROR:|^ERROR:' "$RUNNER_TEMP/stress/"{matrix,sector}.log | grep -v 'resources still in use at exit'; then result=1; fi
+          exit "$result"
+      - name: Upload stress evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: bullet-stress-group-${{ matrix.group }}
+          path: |
+            ${{ runner.temp }}/stress/*.log
+            ${{ runner.temp }}/stress/*.txt
+  report:
+    needs: compare
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: bullet-stress-group-*
+          path: shards
+      - name: Validate and summarize matched evidence
+        run: |
+          python tools/l12_bullet_stress_report.py --root shards --plan docs/design/evidence/encounter-lab/Scenario-Manifest.json --source "$(git rev-parse HEAD)" --game-tree "$(git rev-parse HEAD:game)" --out evidence
+          cat evidence/summary.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bullet-stress-complete-${{ github.event.pull_request.head.sha || github.sha }}
+          path: evidence

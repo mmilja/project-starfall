@@ -58,7 +58,7 @@ func _ready() -> void:
 	page.add_theme_constant_override("separation", 8)
 	scroll.add_child(page)
 	_label("Encounter")
-	mode = _choice("Mode",Lab.DISPLAY_MODES)
+	mode = _choice("Mode",Lab.MENU_MODES)
 	sector = _choice("Sector",Normal.CHAIN)
 	boss = CheckButton.new();boss.text="Boss only";page.add_child(boss)
 	isolate=CheckButton.new();isolate.text="Isolated encounter";page.add_child(isolate)
@@ -120,7 +120,7 @@ func _choice(title:String, ids:Array) -> OptionButton:
 	_label(title)
 	var picker:=OptionButton.new();picker.fit_to_longest_item=false
 	for id in ids:
-		var label_text := String(id) if ids == Lab.DISPLAY_MODES else String(id).capitalize()
+		var label_text := String(id) if ids == Lab.MENU_MODES else String(id).capitalize()
 		picker.add_item(label_text)
 		picker.set_item_metadata(picker.item_count-1,id)
 	page.add_child(picker)
@@ -128,6 +128,8 @@ func _choice(title:String, ids:Array) -> OptionButton:
 
 func _mode_changed() -> void:
 	var selected:String=mode.get_selected_metadata()
+	boss.disabled=selected==Lab.STRESS_MODE
+	if boss.disabled:boss.set_pressed_no_signal(false)
 	rank.max_value=30 if selected in ["Expert","Expert Bullet Hell"] else 20
 	sector.disabled=false
 	_selection_changed()
@@ -190,6 +192,8 @@ func _refresh() -> void:
 			packet_hint.text="Load a valid seed to select a self-contained packet."
 			if info.ok:status.text="Choose an encounter first."
 	else:packet_hint.text=""
+	if mode.get_selected_metadata()==Lab.STRESS_MODE and info.ok and (not isolate.button_pressed or selected):
+		status.text="Experimental pressure test · ordinary muzzle shots have a slower companion. No records."
 	status.visible=not status.text.is_empty()
 	launch.disabled=not info.ok or (isolate.button_pressed and not selected)
 

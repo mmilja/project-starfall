@@ -2455,6 +2455,21 @@ func _launch_demonstration(at:Vector2,module:StringName,index:int)->void:
 		_waves.observe_equipment_demo(module,source,index,actual,_bolts)
 		equipment_demonstration_committed.emit(module,source,index,actual)
 
+## Experimental Lab-only Bullet Hell longitudinal projectile density.
+## Original ray, muzzle, release time and collision behavior stay intact.
+## The second, slower ray travels on the same readable path, and uses
+## exactly the original physical source. No ability, demo, curve, rail,
+## unblockable projectile or boss attack is modified.
+func _append_ordinary_muzzle_bolt(bolt:HostileBolt)->void:
+	_append_bolt(bolt)
+	if _private_lab_mode_label!="Bullet Hell ×2" or not is_private_lab() or not _full_bullet_lab:return
+	if bolt.threat_source==null or bolt.threat_source.kind!=ThreatSource.Kind.ENEMY_MUZZLE or not bolt.threat_source.is_valid() or not bolt.shieldable:return
+	var companion:=HostileBolt.new(bolt.position,bolt.velocity*.65,bolt.radius,bolt.shieldable)
+	companion.threat_source=bolt.threat_source.at_muzzle(bolt.position)
+	companion.linked_at=bolt.linked_at
+	_append_bolt(companion)
+
+
 func _launch_lane(at: Vector2, half_spread := 9.0) -> void:
 	if run.is_alive():
 		for offset: float in [-half_spread, half_spread]:
@@ -2462,7 +2477,7 @@ func _launch_lane(at: Vector2, half_spread := 9.0) -> void:
 			var bolt := HostileBolt.new(origin, Vector2.DOWN * BOLT_SPEED, BOLT_RADIUS, true)
 			if _threats.emitting_source != null:
 				bolt.threat_source = _threats.emitting_source.at_muzzle(origin)
-			_append_bolt(bolt)
+			_append_ordinary_muzzle_bolt(bolt)
 
 
 func _launch_picket(at:Vector2,direction:Vector2)->void:
@@ -2470,7 +2485,7 @@ func _launch_picket(at:Vector2,direction:Vector2)->void:
 	var pattern:=preload("res://combat/strategy/picket_pattern.gd")
 	var bolt:=HostileBolt.new(at,direction*pattern.SPEED,pattern.RADIUS,true)
 	bolt.threat_source=_threats.emitting_source
-	_append_bolt(bolt)
+	_append_ordinary_muzzle_bolt(bolt)
 
 
 func _launch_dreadnought(at:Vector2,direction:Vector2)->void:
@@ -2478,7 +2493,7 @@ func _launch_dreadnought(at:Vector2,direction:Vector2)->void:
 	var pattern:=preload("res://combat/strategy/dreadnought_pattern.gd")
 	var bolt:=HostileBolt.new(at,direction*pattern.SPEED,pattern.RADIUS,true)
 	bolt.threat_source=_threats.emitting_source
-	_append_bolt(bolt)
+	_append_ordinary_muzzle_bolt(bolt)
 
 
 func _launch_ghostwing(at:Vector2)->void:
@@ -2487,7 +2502,7 @@ func _launch_ghostwing(at:Vector2)->void:
 	for ray in pattern.directions():
 		var bolt:=HostileBolt.new(at,ray*pattern.SPEED,pattern.RADIUS,true)
 		bolt.threat_source=_threats.emitting_source
-		_append_bolt(bolt)
+		_append_ordinary_muzzle_bolt(bolt)
 
 
 func _launch_heavy(at: Vector2) -> void:

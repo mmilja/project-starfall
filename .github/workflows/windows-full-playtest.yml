@@ -2258,6 +2258,16 @@ jobs:
           $log | Write-Output
           if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^L03 actual menu fixed_repeat=1 loss=1 profile_isolation=1 failures=0$')) { throw "L03 isolated encounter UI verification failed" }
 
+      - name: Verify L12 nonbanking stress mode and real companion projectiles
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'l12-bullet-stress'
+          $pilot = (Resolve-Path tools/l12_bullet_stress_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot res://rc/private_core_entry.tscn 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^L12 actual stress companions=[1-9][0-9]* base_bolts=[1-9][0-9]* stress_bolts=[1-9][0-9]* failures=0$')) { throw "L12 experimental pressure verification failed" }
+
       - name: Verify L06 source-owned warning and real paid Colony flight
         shell: pwsh
         run: |

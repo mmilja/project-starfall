@@ -238,6 +238,7 @@ def plan(paths: list[str], steps, exists=lambda p: Path(p).exists(), additive_fu
         wanted.update(PRESENTATION)
     if changed.intersection({"game/rc/test_lab.gd", "game/rc/test_lab_menu.gd", "game/rc/encounter_lab.gd"}):
         wanted.add("l03_encounter_lab_ui_smoke.gd")
+        wanted.add("l12_bullet_stress_smoke.gd")
         full_required = True
     if changed.intersection({"tools/l06_danger_source_audit.gd"}):
         wanted.add("l06_danger_source_audit.gd")
