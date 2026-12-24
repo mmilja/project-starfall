@@ -259,7 +259,7 @@ static func _pool(base:Dictionary,root:Dictionary,wave_id:StringName,rule:Dictio
 	var density:={}
 	if bullet and base.evidence.has(wave_id):
 		var key:=Bullet.group_key(meta.template,variants)
-		density=Bullet.profile_for(key,base.mode=="expert_bullet_campaign",wave_id,base.version==2)
+		density={"wings":base.evidence[wave_id].wings} if base.has("pressure_revision") else Bullet.profile_for(key,base.mode=="expert_bullet_campaign",wave_id,base.version==2)
 		if density.is_empty():return _bad("Missing priced source density pool")
 	for v in variants:
 		for right in [false,true]:
@@ -267,6 +267,9 @@ static func _pool(base:Dictionary,root:Dictionary,wave_id:StringName,rule:Dictio
 			var w:=Dynamic.add_packet(enc,String(wave_id),meta.template,v,right)
 			if w==null:return _bad("Invalid actual alternative packet")
 			enc.waves.append(w)
+			if root.has("pressure_revision"):
+				var applied:=Dynamic.Shared.apply_packet(enc,w,root.route)
+				if not applied.ok:return _bad(applied.reason)
 			if not density.is_empty():
 				for i in density.wings.size():Bullet.add_wing(enc,w,String(w.id)+"_bh_"+str(i),right,density.wings[i])
 			var before:=Catalog.new(enc)
@@ -328,8 +331,11 @@ static func _return_pool(root:Dictionary,wave_id:StringName,ids:Array,mode_sourc
 			var enc:=CombatEncounter.new();enc.id=&"rc3_return_pool"
 			var w:=Dynamic.add_packet(enc,String(wave_id),meta.template,v,right)
 			if w==null:return _bad("Missing return pool source")
+			if root.has("pressure_revision"):
+				var applied:=Dynamic.Shared.apply_packet(enc,w,root.route)
+				if not applied.ok:return _bad(applied.reason)
 			if mode_source.has("mode") and mode_source.get("evidence",{}).has(wave_id):
-				var density:=Bullet.profile_for(Bullet.group_key(meta.template,variants),mode_source.mode=="expert_bullet_campaign",wave_id,mode_source.version==2)
+				var density:Dictionary={"wings":mode_source.evidence[wave_id].wings} if mode_source.has("pressure_revision") else Bullet.profile_for(Bullet.group_key(meta.template,variants),mode_source.mode=="expert_bullet_campaign",wave_id,mode_source.version==2)
 				if density.is_empty():return _bad("Missing actual dense return reserve")
 				for i in density.wings.size():Bullet.add_wing(enc,w,String(w.id)+"_bh_"+str(i),right,density.wings[i])
 			if ids.size()==3:w=_group_return_relief(w)
@@ -391,6 +397,9 @@ static func _demo_pool(root:Dictionary,rule:Dictionary,strategic:Dictionary)->Di
 			var w:=Dynamic.add_packet(enc,String(rule.wave),meta.template,v,right)
 			if w==null:return _bad("Missing actual demo pool source")
 			enc.waves.append(w)
+			if root.has("pressure_revision"):
+				var applied:=Dynamic.Shared.apply_packet(enc,w,root.route)
+				if not applied.ok:return _bad(applied.reason)
 			var options:Array=[enc]
 			if strategic.get("kind")==&"evasive":
 				var actor:=_source_actor(w,StringName(String(w.id)+"_needle"))
@@ -482,6 +491,7 @@ static func compile(base:Dictionary,seed:Dictionary,rules:Dictionary,lab_seed:=f
 		proofs[rule.to_wave]={"debit":reserved,"selected":branch.q,"pool":pool.evidence,"reverse_pool":reverse_pool.evidence,"rows":[],"spec_signature":Pacing.signature(rule)}
 	var ramp_receipt:Dictionary={}
 	if normal_ramp:
+		if root.has("pressure_revision"):return _bad("Shared base cannot be ramped twice")
 		if mode!=&"normal":return _bad("Pressure ramp requires authentic Normal source")
 		var forbidden:=proofs.duplicate()
 		for reserve in return_rules:

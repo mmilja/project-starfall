@@ -11,24 +11,11 @@ const Pacing:=preload("res://combat/pressure/hardening_pacing.gd")
 # wherever the authored simultaneous overlap requires it. This is roughly
 # 1.5× for a 4 HP hull. Do not select protected or
 # conditional actors, or touch a slot claimed by another source proof.
-const HULLS:={"orbital_defense":{&"r18_entry_sweep":&"r18_entry_sweep_relief"},
-	"dead_colony":{&"r19_salvage_rail":&"r19_salvage_rail_lead"},
-	"crimson_nebula":{&"r20_2_4":&"r20_2_4_lead",&"r20_4_1":&"r20_4_1_lead"},
-	"the_hive":{},"event_horizon":{},
-	"final_armada":{&"r23_1_6":&"r23_1_6_lead",&"r23_2_5":&"r23_2_5_lead"}}
-const HIVE_WAVE:=&"r21_2_1"
-# Fixed HP bands, calibrated offline against the expected sector ranks.
-# The production director never reads the player's actual rank. Sidegrade
-# coverage, pierce and timing upgrades do not justify raw HP steps by default.
-# Source evidence: ranks 3, 6, 8, 8, 9, 9; same-target damage nearly flat
-# after rank 6. Keep a fixed later plateau instead of cancelling upgrades.
-const ORBITAL_ROOK_HP:=8
-const SECTOR_HULLS:={"orbital_defense":{},
-	"dead_colony":{&"r19_loading_rail":[&"r19_loading_rail_relief",9]},
-	"crimson_nebula":{&"r20_5_4":[&"r20_5_4_lead",9]},
-	"the_hive":{&"r21_4_2":[&"r21_4_2_relief",9]},
-	"event_horizon":{&"r22_5_4":[&"r22_5_4_relief",9]},
-	"final_armada":{&"r23_3_7":[&"r23_3_7_relief",9]}}
+const Shared:=preload("res://combat/pressure/shared_base_pressure.gd")
+const HULLS:=Shared.HULLS
+const HIVE_WAVE:=Shared.HIVE_WAVE
+const ORBITAL_ROOK_HP:=Shared.ORBITAL_ROOK_HP
+const SECTOR_HULLS:=Shared.SECTOR_HULLS
 
 
 static func apply(encounter:CombatEncounter,route:String,forbidden:Dictionary)->Dictionary:

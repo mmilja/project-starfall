@@ -33,6 +33,7 @@ const Wellwright:=preload("res://combat/strategy/wellwright_pattern.gd")
 const Dreadnought:=preload("res://combat/strategy/dreadnought_pattern.gd")
 const Ghostwing:=preload("res://combat/strategy/ghostwing_pattern.gd")
 const Picket:=preload("res://combat/strategy/picket_pattern.gd")
+const Shared:=preload("res://combat/pressure/shared_base_pressure.gd")
 const Threat:=preload("res://combat/enemy_threats.gd")
 const VARIANTS:=["base","light_shape","light_health","fast_path","light","heavy_shape","heavy_health","slow_path","heavy"]
 const TEMPLATES:=["armada_dreadnought","armada_broadside","armada_bulwark","horizon_wellwright","horizon_pylon","horizon_grappler","brood_convoy","ghost_reentry","ghost_cross","colony_mender","colony_mine","colony_tender","colony_barge","picket_patrol","picket_sweep","patrol_pair","pincer_dive","relay_choice","relay_tight","side_pressure","gantry_rail","nebula_reentry","nebula_cross","hive_assembly","hive_cross","lens_escort","lens_cross","fleet_orders","fleet_screen","bullet_wings","bullet_curve"]
@@ -1001,16 +1002,19 @@ static func recipe_for(route:String,recipe:String,historical:=false)->Array[Dict
 ## Each randomized slot's alternatives have the same proven source debit.
 ## This preserves fixed tranche thresholds across seeds; selection never
 ## consults rank, pickups, score or player performance.
-static func _pool(template:String,variants:Array)->Dictionary:
+static func _pool(template:String,variants:Array,route:="",wave_id:="pool",pressure_revision:=0)->Dictionary:
 	if variants.is_empty() or variants.size()>8:return _bad("Invalid variant pool")
 	var prices:={};var total:=-1
 	for variant in variants:
 		if variant not in VARIANTS or prices.has(variant):return _bad("Unknown or repeated pool variant")
 		for right in [false,true]:
 			var enc:=CombatEncounter.new();enc.id=&"rc2_pool_proof"
-			var wave:=add_packet(enc,"pool",template,variant,right)
+			var wave:=add_packet(enc,wave_id,template,variant,right)
 			if wave==null:return _bad("Invalid pool template")
 			enc.waves.append(wave)
+			if pressure_revision!=0:
+				var applied:=Shared.apply_packet(enc,wave,route)
+				if not applied.ok:return _bad(applied.reason)
 			var catalog:=Catalog.new(enc,Field.CLASSIC)
 			if not catalog.errors.is_empty():return _bad(str(catalog.errors))
 			var price:=new_price(wave,catalog)
@@ -1022,7 +1026,8 @@ static func _pool(template:String,variants:Array)->Dictionary:
 	return {"ok":true,"total":total,"prices":prices}
 
 
-static func compile(route:String,seed:String,recipe:String,historical_normal:=false,historical_paced:=false)->Dictionary:
+static func compile(route:String,seed:String,recipe:String,historical_normal:=false,historical_paced:=false,pressure_revision:=0)->Dictionary:
+	if pressure_revision not in [0,Shared.VERSION] or (pressure_revision!=0 and (historical_normal or historical_paced)):return _bad("Unknown or historical shared base revision")
 	if historical_paced and (recipe!="r38_expert" or historical_normal):return _bad("Historical paced source requires exact released Expert recipe")
 	if historical_normal and recipe!=NormalRecipes.get(route):return _bad("Historical Normal source requires exact route recipe")
 	var specs:=recipe_for(route,recipe,historical_normal or historical_paced)
@@ -1038,7 +1043,7 @@ static func compile(route:String,seed:String,recipe:String,historical_normal:=fa
 	# The two new Expert waves and terminal remain exact original Expert source.
 	var paced_prefix:Dictionary={}
 	if recipe=="r38_expert":
-		paced_prefix=compile(route,seed,NormalRecipes[route],historical_paced)
+		paced_prefix=compile(route,seed,NormalRecipes[route],historical_paced,false,pressure_revision)
 		if not paced_prefix.ok:return _bad("Exact revised Normal prefix unavailable")
 	for i in base.encounter.waves.size():
 		var arrivals:=specs.filter(func(spec):return int(spec.before)==i)
@@ -1049,7 +1054,7 @@ static func compile(route:String,seed:String,recipe:String,historical_normal:=fa
 			var right:=("starfall:rc2:packet:v1:"+seed+":"+String(spec.id)).sha256_text().left(1).hex_to_int()%2==1
 			var variant:String=spec.get("variant","")
 			if spec.has("variants"):
-				var pool:=_pool(spec.template,spec.variants)
+				var pool:=_pool(spec.template,spec.variants,route,String(spec.id) if pressure_revision!=0 else "pool",pressure_revision)
 				if not pool.ok:return pool
 				pools[StringName(spec.id)]=pool
 				var choice:int=("starfall:rc2:variant:v1:"+seed+":"+String(spec.id)).sha256_text().left(8).hex_to_int()%spec.variants.size()
@@ -1058,6 +1063,9 @@ static func compile(route:String,seed:String,recipe:String,historical_normal:=fa
 			if wave==null:return _bad("Invalid named packet")
 			added[wave.id]={"template":spec.template,"variant":variant,"right":right}
 			enc.waves.append(wave)
+			if pressure_revision!=0:
+				var applied:=Shared.apply_packet(enc,wave,route)
+				if not applied.ok:return _bad(applied.reason)
 		wave_map[enc.waves.size()]=i
 		mapping[i]=enc.waves.size()
 		var original:WaveDefinition=base.encounter.waves[i]
@@ -1173,6 +1181,7 @@ static func compile(route:String,seed:String,recipe:String,historical_normal:=fa
 	if gates.size()!=2 or receipts.back().kind!="terminal" or total>4096:return _bad("Bad gates or finite total")
 	receipts.make_read_only()
 	var manifest:={"ok":true,"version":VERSION,"route":route,"seed":seed,"recipe":recipe,"encounter":enc,"base":base,"base_signature":Pacing.signature(base.encounter),"source_signature":Pacing.signature(enc),"receipts":receipts,"total_q":total,"gates":gates,"wave_map":wave_map,"old_to_new":mapping,"added":added,"pools":pools,"tuned":tuned,"proofs":proofs}
+	if pressure_revision!=0:manifest.pressure_revision=pressure_revision
 	if historical_normal:manifest.historical_normal=true
 	if historical_paced:manifest.historical_paced=true
 	manifest.make_read_only();return manifest
@@ -1184,7 +1193,7 @@ static func verify(candidate:Dictionary)->bool:
 		if row is not Dictionary or not row.is_read_only():return false
 	if candidate.has("historical_normal") and candidate.historical_normal!=true:return false
 	if candidate.has("historical_paced") and candidate.historical_paced!=true:return false
-	var expected:=compile(candidate.route,candidate.seed,candidate.recipe,candidate.get("historical_normal",false),candidate.get("historical_paced",false))
+	var expected:=compile(candidate.route,candidate.seed,candidate.recipe,candidate.get("historical_normal",false),candidate.get("historical_paced",false),candidate.get("pressure_revision",0))
 	if not expected.ok or candidate.size()!=expected.size():return false
 	for key in expected:
 		if key not in ["encounter","base"] and candidate.get(key)!=expected[key]:return false
