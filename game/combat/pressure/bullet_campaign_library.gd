@@ -434,7 +434,7 @@ static func compile(route:String,seed:String,expert:=false,paced_expert:=false,h
 	# grammar premiums in the initial source census (35-67q); the exact
 	# final grammar still must verify the entire route under 4096.
 	var reductions:Array=[]
-	if pressure_revision in [2,3,4,5] and expert:
+	if pressure_revision in [2,3,4,5,6,7] and expert:
 		var estimated:int=base.total_q
 		for row in base.receipts:
 			if profiles.has(row.wave):estimated+=profiles[row.wave].q-row.debit_q

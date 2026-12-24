@@ -123,3 +123,61 @@ static func _witness(witness: Dictionary, field: Vector2, speed: float, radius: 
 				if maxf(x0, x1) >= band.x - margin and minf(x0, x1) <= band.y + margin:
 					return _bad("Unreachable safe corridor at %s on tick %d" % [envelope.id, tick])
 	return {"ok": true}
+
+## Find a conservative moving witness when a later physical source sweeps
+## the static destination. This is only a witness generator: the caller
+## must pass the result back through validate(), including every envelope,
+## reaction tick, independent source cap, hull margin and speed check.
+static func find_witness(hazards:Array,duration:int,field:Vector2,speed:float,radius:float,ingress:float,preferred:float,force_end:=false)->Dictionary:
+	var grid:Array[float]=[]
+	var step:=floorf(speed/Price.TICK_RATE)
+	if step<=0 or duration<REACTION_TICKS:return {}
+	var point:=field.x
+	while point<field.y:
+		grid.append(point);point+=step
+	grid.append(field.y)
+	if ingress not in grid:grid.append(ingress)
+	if preferred not in grid:grid.append(preferred)
+	grid.sort()
+	var size:=grid.size()
+	var initial:=grid.find(ingress)
+	var wanted:=grid.find(preferred)
+	var active:Array=[]
+	active.resize(duration)
+	for i in duration:active[i]=[]
+	for hazard in hazards:
+		for tick in range(maxi(0,hazard.span.x),mini(duration,hazard.span.y)):active[tick].append(hazard.band)
+	var reachable:=PackedByteArray();reachable.resize(size);reachable[initial]=1
+	var history:Array[PackedInt32Array]=[]
+	var margin:=radius+CELL_PADDING
+	for tick in duration:
+		var parent:=PackedInt32Array();parent.resize(size);parent.fill(-1)
+		var next:=PackedByteArray();next.resize(size)
+		for a in size:
+			if reachable[a]==0:continue
+			for b in range(maxi(0,a-2),mini(size,a+3)):
+				if next[b]!=0 or absf(grid[a]-grid[b])>speed/Price.TICK_RATE+.000001 or (tick<REACTION_TICKS and a!=b):continue
+				var clear:=true
+				for band:Vector2 in active[tick]:
+					if maxf(grid[a],grid[b])>=band.x-margin and minf(grid[a],grid[b])<=band.y+margin:clear=false;break
+				if clear:next[b]=1;parent[b]=a
+		if next.count(1)==0:return {}
+		history.append(parent);reachable=next
+	var chosen:=wanted
+	if reachable[chosen]==0:
+		if force_end:return {}
+		var distance:=INF
+		for i in size:
+			if reachable[i]!=0 and absf(grid[i]-preferred)<distance:distance=absf(grid[i]-preferred);chosen=i
+	var end_x:=grid[chosen]
+	var reverse:Array[Vector2]=[Vector2(duration,end_x)]
+	for tick in range(duration-1,-1,-1):
+		chosen=history[tick][chosen]
+		if chosen<0:return {}
+		reverse.append(Vector2(tick,grid[chosen]))
+	reverse.reverse()
+	var points:Array[Vector2]=[reverse[0]]
+	for i in range(1,reverse.size()-1):
+		if not is_equal_approx(reverse[i].y-reverse[i-1].y,reverse[i+1].y-reverse[i].y):points.append(reverse[i])
+	points.append(reverse[-1])
+	return {"ingress":&"left" if ingress==field.x else &"right","start_band":Vector2(ingress,ingress),"end_band":Vector2(end_x,end_x),"points":points}

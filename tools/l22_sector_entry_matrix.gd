@@ -8,6 +8,20 @@ const Carry:=preload("res://profile/campaign_rank_carry.gd")
 const NormalSession:=preload("res://profile/normal_campaign_session.gd")
 const MODES:=["Normal","Bullet Hell","Bullet Hell ×2"]
 
+# Preserve baseline grouping keys for paired comparisons, and separately
+# record the actual pre-flight source roster (including never-seen actors).
+# This observes verified runtime resources only; it cannot change the pilot.
+func source_census(scene:Sortie,wave_id:StringName)->Array[Dictionary]:
+	var selected:=scene._waves._encounter.waves.filter(func(w):return w.id==wave_id)
+	if selected.size()!=1:return []
+	var rows:Array[Dictionary]=[]
+	for actor in selected[0].spawns:
+		var hull:EnemyDefinition=scene._waves._catalog.enemies.get(actor.enemy_id)
+		if hull==null:return []
+		rows.append({"slot":actor.id,"model":hull.model_key()})
+	rows.sort_custom(func(a,b):return String(a.slot)<String(b.slot))
+	return rows
+
 func verify()->void:
 	root.size=Vector2i(720,960)
 	node_added.connect(func(node:Node):if node is AudioStreamPlayer:node.stream=null)
@@ -19,7 +33,7 @@ func verify()->void:
 	var shards:=int(option("--shards","1"));var shard:=int(option("--shard","0"))
 	var limit:=int(option("--limit","0"))
 	var revision:=int(option("--revision","2"))
-	if revision not in [1,2,3,4,5]:quit(1);return
+	if revision not in [1,2,3,4,5,6,7]:quit(1);return
 	var source_only:=option("--source-only","0")=="1"
 	if shards<1 or shard<0 or shard>=shards or plan.modes!=MODES or plan.contexts.size()!=36 or plan.primaries!=FitContract.Modules.SLOT_MODULES.primary:quit(1);return
 	roster_geometry_aim=true
@@ -56,7 +70,10 @@ func verify()->void:
 					prep(scene);await process_frame
 					if scene._waves.budget==null or not ELab.matches(scene.private_strategy_manifest(),spec) or not scene._waves.validation_errors.is_empty() or scene.run.primary_tier!=int(scenario.entry_rank):
 						printerr("L22 actual source admission failed");quit(1);return
+					var source_slots:=source_census(scene,StringName(scenario.packet))
+					if source_slots.is_empty():printerr("L22 source roster unavailable");quit(1);return
 					var row:=flight(scene,"threat")
+					row.actual_source_slots=source_slots
 					row.merge({"mode":mode,"route":scenario.route,"packet":scenario.packet,"root":int(number),"entry_rank":int(scenario.entry_rank),"fit_primary":primary,"fit_secondary":item.secondary,"fit_utility":item.utility,"aim":"geometry","policy":"threat","source_signature":spec.signature,"base_signature":spec.base_signature,"pressure_revision":revision,"debit_q":spec.row.debit_q,"variant":spec.row.variant,"enemy_seed":spec.seed.enemy,"source_models":scenario.source_models,"source_families":scenario.source_families})
 					print("L22 row "+JSON.stringify(row));cases+=1
 					if not row.error.is_empty():failures+=1

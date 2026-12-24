@@ -25,7 +25,7 @@ def main():
         for r in rs:
             attacks.update(r["enemy_attack_counts"]);visible.update(r["model_seen_counts"])
         med=lambda k:statistics.median(v[k] for v in rs if v.get(k) is not None) if any(v.get(k) is not None for v in rs) else None
-        return dict(cases=len(rs),defeats=sum(not r["alive"] for r in rs),contacts=sum(r["unshielded_contacts"] for r in rs),no_bolts=sum(r["bolt_commits"]==0 for r in rs),bolts=sum(r["bolt_commits"] for r in rs),median_peak=med("peak_bolts"),median_first_damage_kill=med("first_damage_kill_median"),median_occupancy_seconds=med("bolt_occupancy_seconds"),median_duration=med("seconds"),model_attacks=dict(attacks),model_seen=dict(visible))
+        return dict(actual_source_models=sorted({slot["model"] for r in rs for slot in r.get("actual_source_slots",[])}),cases=len(rs),defeats=sum(not r["alive"] for r in rs),contacts=sum(r["unshielded_contacts"] for r in rs),no_bolts=sum(r["bolt_commits"]==0 for r in rs),bolts=sum(r["bolt_commits"] for r in rs),median_peak=med("peak_bolts"),median_first_damage_kill=med("first_damage_kill_median"),median_occupancy_seconds=med("bolt_occupancy_seconds"),median_duration=med("seconds"),model_attacks=dict(attacks),model_seen=dict(visible))
     report={"source":a.source,"rows":len(rows),"complete":len(rows)==1296,"modes":{},"groups":[]}
     by_group=collections.defaultdict(list)
     for r in rows:by_group[(tuple(sorted(r["source_models"])),tuple(sorted(r["source_families"])),r["mode"])].append(r)

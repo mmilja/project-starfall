@@ -45,6 +45,17 @@ def main():
         require(r["fit_secondary"]=="missile_burst" and r["fit_utility"]=="standard_shield","Support fit changed")
         require(all(r[x]==c[x] for x in ("source_signature","base_signature","pressure_revision","debit_q","enemy_seed","variant")),"Runtime manifest changed")
         require(not r["error"] and sum((bool(r["clear"]),not r["alive"],bool(r["unfinished"])))==1,"Invalid flight outcome")
+    if a.revision>=7:
+        rosters={}
+        for r in raw:
+            slots=r.get("actual_source_slots",[])
+            require(bool(slots) and len({s["slot"] for s in slots})==len(slots) and all(s["model"] for s in slots),"Missing actual source roster")
+            k=context_key(r)
+            if k not in rosters:rosters[k]=slots
+            require(rosters[k]==slots,"Source roster changed between fittings")
+        for k,slots in rosters.items():
+            if k[-1]=="Bullet Hell ×2":
+                require(slots==rosters[(*k[:-1],"Bullet Hell")],"Double-rate source roster differs from regular Bullet Hell")
     report=["# L22 candidate sector-entry difficulty","",f"{len(raw)} real isolated flights; all six primaries; actual sector entry tier; geometry-aware active threat policy; fixed stock support; independent production seed streams documented. This is diagnostic, not a human loss probability.","","| Primary | Mode | Flights | Clear | Genuine losses | Unfinished | Loss rate | Meets ×2 ≥50%? | Median peak bolts | Median end tier |","|---|---|---:|---:|---:|---:|---:|---|---:|---:|"]
     for primary,mode in itertools.product(plan["primaries"],MODES):
         rs=[r for r in raw if r["mode"]==mode and r["fit_primary"]==primary]

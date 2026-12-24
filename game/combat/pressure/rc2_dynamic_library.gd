@@ -414,6 +414,7 @@ static func legality(wave:WaveDefinition,catalog:Catalog,strategy:Dictionary={})
 	var group_count:=wave.groups.size()
 	var safe_x:=360.0
 	var wide_picket:=false
+	var moving_picket:=false
 	var ambushes:={}
 	for a in wave.ambushes:ambushes[a.spawn_id]=a
 	for spawn in wave.spawns:
@@ -512,6 +513,7 @@ static func legality(wave:WaveDefinition,catalog:Catalog,strategy:Dictionary={})
 						Enemy.Behavior.PICKET:
 							envelope=Picket.envelope(muzzle,bottom,enemy.picket_aim_slope)
 							wide_picket=wide_picket or enemy.picket_aim_slope>0.0
+							moving_picket=moving_picket or enemy.picket_aim_slope>=.35
 							kind="picket" if rate==1 else "picket%d"%index
 					var e:=f+ceili(envelope.seconds*60)+1
 					var hazard:={"id":StringName("%s:%s"%[spawn.id,kind]),"kind":&"projectile","span":Vector2i(f,e),"band":envelope.band,"cue":cue,"independent":true,"closure":false}
@@ -794,6 +796,18 @@ static func legality(wave:WaveDefinition,catalog:Catalog,strategy:Dictionary={})
 		var check:=Legality.validate(data,Vector2(72,648),MOTION_SPEED,12)
 		if check.ok:return {"ok":true,"geometry":data}
 		last_failure=check
+	# A wider aimed commitment may require a genuine timed flank change.
+	# Search ONLY if the static proof failed on its corridor, not pressure
+	# caps, reaction, or source geometry. Validate the entire new witness.
+	if moving_picket and String(last_failure.get("reason","")).begins_with("Unreachable safe corridor"):
+		var witnesses:Array[Dictionary]=[]
+		for ingress in [72.0,648.0]:
+			var witness:=Legality.find_witness(hazards,duration,Vector2(72,648),MOTION_SPEED,12,ingress,safe_x,wave.rails.size()>0 or wave.tethers.size()>0 or strategy.has("safe_x"))
+			if witness.is_empty():return last_failure
+			witnesses.append(witness)
+		var data:={ "duration":duration,"envelopes_complete":true,"introduces":[&"strategic_role"] if strategy.get("early",false) else [],"carriers":0,"groups":group_count,"meaningful":meaningful,"hazards":hazards,"witnesses":witnesses,"ingress":[&"left",&"right"] }
+		var check:=Legality.validate(data,Vector2(72,648),MOTION_SPEED,12)
+		if check.ok:return {"ok":true,"geometry":data}
 	return last_failure
 
 
@@ -1103,9 +1117,23 @@ const MIXED_PRESSURE_SLOTS:={
 	&"r21_5_4":&"r21_5_4_relief",&"r22_4_2":&"r22_4_2_relief",&"r22_4_4":&"r22_4_4_relief",&"r22_5_2":&"r22_5_2_relief",
 	&"r23_1_7":&"r23_1_7_flank",&"r23_2_4":&"r23_2_4_relief",&"r23_3_8":&"r23_3_8_relief"}
 
+# Candidate 7: independent relief roles in actual linked formations.
+# Leave commander pair relief, equipment demos and Expert transformation
+# slots alone. A regular source substitution is inherited by BOTH modes.
+const COMPLEMENTARY_PRESSURE_SLOTS:={
+	&"r21_2_2":[&"r21_2_2_relief",&"picket",true],
+	&"r22_1_1":[&"r22_1_1_relief",&"picket",true],
+	&"r22_3_1":[&"r22_3_1_relief",&"ghostwing",false],
+	&"r23_1_4":[&"r23_1_4_relief",&"picket",false],
+	&"r23_3_1":[&"r23_3_1_relief",&"ghostwing",false]}
+
 static func _apply_mixed_pressure(enc:CombatEncounter,w:WaveDefinition,route:String,revision:int,right:bool,baseline:Dictionary)->Dictionary:
-	if not baseline.ok or revision<3 or not MIXED_PRESSURE_SLOTS.has(w.id):return baseline
-	var id:StringName=MIXED_PRESSURE_SLOTS[w.id]
+	if not baseline.ok or revision<3:return baseline
+	var option:Array=COMPLEMENTARY_PRESSURE_SLOTS.get(w.id,[]) if revision>=7 else []
+	if option.is_empty() and not MIXED_PRESSURE_SLOTS.has(w.id):return baseline
+	var id:StringName=MIXED_PRESSURE_SLOTS[w.id] if option.is_empty() else option[0]
+	var role:StringName=&"picket" if option.is_empty() else option[1]
+	var opposite:bool=false if option.is_empty() else option[2]
 	var entries:=w.spawns.filter(func(a):return a.id==id)
 	if entries.size()!=1:return _bad("Missing exact mixed-role source")
 	var cat:=Catalog.new(enc);var a:SpawnEvent=entries[0];var e:EnemyDefinition=cat.enemies[a.enemy_id];var path:FlightRoute=cat.routes[a.route_id]
@@ -1115,13 +1143,14 @@ static func _apply_mixed_pressure(enc:CombatEncounter,w:WaveDefinition,route:Str
 		if member.spawns.any(func(other):return other.enemy_id==a.enemy_id or other.route_id==a.route_id):return _bad("Nonlocal mixed-role resource")
 	if w.spawns.any(func(other):return other!=a and (other.enemy_id==a.enemy_id or other.route_id==a.route_id or a.id in other.protected_spawn_ids or other.escort_id==a.id or a.id in other.reinforcement_ids)):return _bad("Mixed-role attached to existing source")
 	if w.groups.any(func(g):return g.coordinator==a.id or a.id in g.escorts):return _bad("Mixed-role attached to a group plan")
+	if w.ambushes.any(func(g):return g.spawn_id==a.id) or w.escort_releases.any(func(g):return g.owner_id==a.id or g.escort_id==a.id):return _bad("Mixed-role attached to a physical arrival")
 	var actor_index:int=w.spawns.find(a)
 	w.spawns.erase(a);enc.enemies.erase(e);enc.routes.erase(path)
-	var actor:=_picket(enc,w,String(id),"base",a.at_seconds,right,false)
+	var actor:=_picket(enc,w,String(id),"base",a.at_seconds,right,opposite) if role==&"picket" else _ghostwing(enc,w,String(id),"base",a.at_seconds,right)
 	if actor==null:return _bad("Unable to materialize actual Picket source")
 	w.spawns.erase(actor);w.spawns.insert(actor_index,actor)
-	var hull:EnemyDefinition=enc.enemies.back();hull.health+=Shared.exposure_increment(&"picket",route,revision)
-	baseline.mixed={"actor":id,"from":&"rook","to":&"picket"}
+	var hull:EnemyDefinition=enc.enemies.back();hull.health+=Shared.exposure_increment(role,route,revision)
+	baseline.mixed={"actor":id,"from":&"rook","to":role}
 	return baseline
 
 static func apply_pressure_revision(enc:CombatEncounter,w:WaveDefinition,route:String,revision:int,right:bool)->Dictionary:
@@ -1158,7 +1187,7 @@ static func apply_pressure_revision(enc:CombatEncounter,w:WaveDefinition,route:S
 		if not a.reward_id.is_empty() or not a.demonstration_module.is_empty() or not a.controlled_attack_id.is_empty() or a.id in cat.clears[w.clear_id].required_carriers:return _bad("Wide aim source owned by another mechanic")
 		for member in enc.waves:
 			if member!=w and member.spawns.any(func(other):return other.enemy_id==a.enemy_id):return _bad("Nonlocal Picket aim source")
-		var wide:=def.duplicate(false) as EnemyDefinition;wide.picket_aim_slope=0.20
+		var wide:=def.duplicate(false) as EnemyDefinition;wide.picket_aim_slope=0.35 if revision>=6 and w.id!=&"r23_3_8" else 0.20
 		enc.enemies[enc.enemies.find(def)]=wide;aimed.append(a.id)
 	baseline.aimed=aimed
 	# Keep the entire marked ambush and its original warning clock. Shift
@@ -1207,7 +1236,7 @@ static func _pool(template:String,variants:Array,route:="",wave_id:="pool",press
 
 
 static func compile(route:String,seed:String,recipe:String,historical_normal:=false,historical_paced:=false,pressure_revision:=0)->Dictionary:
-	if pressure_revision not in [0,Shared.VERSION,2,3,4,5] or (pressure_revision!=0 and (historical_normal or historical_paced)):return _bad("Unknown or historical shared base revision")
+	if pressure_revision not in [0,Shared.VERSION,2,3,4,5,6,7] or (pressure_revision!=0 and (historical_normal or historical_paced)):return _bad("Unknown or historical shared base revision")
 	if historical_paced and (recipe!="r38_expert" or historical_normal):return _bad("Historical paced source requires exact released Expert recipe")
 	if historical_normal and recipe!=NormalRecipes.get(route):return _bad("Historical Normal source requires exact route recipe")
 	var specs:=recipe_for(route,recipe,historical_normal or historical_paced)
