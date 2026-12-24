@@ -176,9 +176,9 @@ static func add_wing(enc:CombatEncounter,wave:WaveDefinition,prefix:String,right
 		var hull:EnemyDefinition=enc.enemies.back()
 		if hull.id==actor.enemy_id:hull.health+=Dynamic.Shared.exposure_increment(&"rook",route,pressure_revision)
 		if layout.size()==5:actor.rook_cadence_multiplier=int(layout[4])
-		if pressure_revision==9:
-			hull.health=Dynamic.Calibration.hp(hull.health,actor.id)
-			if layout.size()!=5 and wave.id not in Dynamic.Calibration.FULL_CLOCK_EXCEPTIONS and wave.id not in Dynamic.Calibration.WING_CLOCK_EXCEPTIONS:Dynamic.Calibration.apply_actor(actor,hull.behavior)
+		if pressure_revision>=9:
+			hull.health=Dynamic.Calibration.hp(hull.health,actor.id,pressure_revision)
+			if layout.size()!=5 and wave.id not in Dynamic.Calibration.FULL_CLOCK_EXCEPTIONS and wave.id not in Dynamic.Calibration.WING_CLOCK_EXCEPTIONS:Dynamic.Calibration.apply_actor(actor,hull.behavior,pressure_revision,wave.id)
 
 static func overlap_ticks(proof:Dictionary)->int:
 	var count:={}
@@ -294,8 +294,8 @@ static func verify_profile(template:String,variants:Array,wings:Array,route:="",
 ## that proves the same duration, overlap gain, and equal pool debit.
 static func derive_profile(base:Dictionary,meta:Dictionary,variants:Array,wave_id:StringName,stock:Dictionary,require_double:=false)->Dictionary:
 	var candidates:Array=[stock.wings]
-	if base.pressure_revision==9:
-		var parent:=base.duplicate(false);parent.pressure_revision=8
+	if base.pressure_revision>=9:
+		var parent:=base.duplicate(false);parent.pressure_revision=base.pressure_revision-1
 		var previous:=derive_profile(parent,meta,variants,wave_id,stock,require_double)
 		if previous.is_empty():return {}
 		stock={"wings":previous.wings};candidates=[previous.wings]
@@ -442,7 +442,7 @@ static func compile(route:String,seed:String,expert:=false,paced_expert:=false,h
 	# grammar premiums in the initial source census (35-67q); the exact
 	# final grammar still must verify the entire route under 4096.
 	var reductions:Array=[]
-	if pressure_revision in [2,3,4,5,6,7,8,9] and expert:
+	if pressure_revision in [2,3,4,5,6,7,8,9,10] and expert:
 		var reserve_limit:=Dynamic.sector_q_limit(pressure_revision)-128
 		var estimated:int=base.total_q
 		for row in base.receipts:

@@ -5,42 +5,52 @@ const INTERVAL_FACTOR:=.9
 const FULL_CLOCK_EXCEPTIONS:=[&"r20_2_1",&"r21_2_4",&"r23_2_7"]
 const WING_CLOCK_EXCEPTIONS:=[&"r20_2_1",&"r21_2_3",&"r21_3_2",&"r21_4_1",&"r21_4_4",&"r21_4_5",&"r21_5_2",&"r21_5_5",&"r23_3_5"]
 const CADENCE_RELIEF:=[&"r18_entry_sweep",&"r18_entry_patrol",&"r18_last_sweep",&"r19_approach_rail",&"r19_loading_rail",&"r19_furnace_rail",&"r20_2_4",&"r20_4_2",&"r21_1_4",&"r21_5_1",&"r22_1_5",&"r22_3_4",&"r22_5_4",&"r23_1_5",&"r23_2_3",&"r23_3_7"]
+const SECOND_CLOCK_EXCEPTIONS:=[&"r18_relay_patrol",&"r20_3_1",&"r20_5_1",&"r22_4_2",&"r23_1_2",&"r23_1_7",&"r23_2_1",&"r23_3_2",&"r23_3_4",&"r23_3_8"]
+const SECOND_GROUP_EXCEPTIONS:=[]
 const Enemy:=preload("res://combat/encounters/enemy_definition.gd")
 
-static func hp(value:int,key:StringName=&"")->int:
+static func hp(value:int,key:StringName=&"",revision:=9)->int:
+	var factor:=HEALTH_FACTOR*HEALTH_FACTOR if revision>=10 else HEALTH_FACTOR
 	var bucket:=((value+1) >> 1)
-	var scaled_bucket:=roundi(bucket*HEALTH_FACTOR)
-	var rounded:=roundi(value*HEALTH_FACTOR)
+	var scaled_bucket:=roundi(bucket*factor)
+	var rounded:=roundi(value*factor)
 	# Deterministic sub-integer allocation: some odd low-HP hulls can
 	# receive a single extra point without crossing the existing price
 	# bucket. Use a permanent source slot, not the seed or pilot.
 	if value<10 and value%2==1 and not key.is_empty():
 		var roll:=float(String(key).sha256_text().left(6).hex_to_int())/16777216.0
-		if roll<float(value)*.05:rounded=value+1
+		if roll<float(value)*(factor-1.0):rounded=value+1
 	return clampi(rounded,maxi(value,2*scaled_bucket-1),2*scaled_bucket)
 
-static func apply_new_actor(actor:SpawnEvent,hull:EnemyDefinition)->void:
-	hull.health=hp(hull.health,actor.id)
-	apply_actor(actor,hull.behavior)
+static func apply_new_actor(actor:SpawnEvent,hull:EnemyDefinition,revision:=9)->void:
+	hull.health=hp(hull.health,actor.id,revision)
+	apply_actor(actor,hull.behavior,revision)
 
-static func apply_actor(actor:SpawnEvent,behavior:int)->void:
+static func apply_actor(actor:SpawnEvent,behavior:int,revision:=9,wave_id:StringName=&"")->void:
 	if actor.firing_interval_scale!=1.0 or not actor.demonstration_module.is_empty():return
 	if behavior not in [Enemy.Behavior.ROOK,Enemy.Behavior.BASTION,Enemy.Behavior.BROADSIDE,Enemy.Behavior.DREADNOUGHT,Enemy.Behavior.PICKET,Enemy.Behavior.GHOSTWING,Enemy.Behavior.WELLWRIGHT]:return
-	actor.firing_interval_scale=INTERVAL_FACTOR
-	if behavior==Enemy.Behavior.BASTION:actor.attack_interval_seconds*=INTERVAL_FACTOR
+	# Keep a complete physical tell for short finite special volleys.
+	var scale:=INTERVAL_FACTOR
+	if revision>=10 and behavior not in [Enemy.Behavior.DREADNOUGHT,Enemy.Behavior.GHOSTWING] and wave_id not in SECOND_CLOCK_EXCEPTIONS:
+		scale=.81
+	if behavior==Enemy.Behavior.BASTION and actor.attack_interval_seconds*scale*.5<=.95:scale=INTERVAL_FACTOR
+	actor.firing_interval_scale=scale
+	if behavior==Enemy.Behavior.BASTION:actor.attack_interval_seconds*=scale
 
-static func apply_groups(wave:WaveDefinition)->void:
+static func apply_groups(wave:WaveDefinition,revision:=9)->void:
 	wave.groups=wave.groups.duplicate()
 	for i in wave.groups.size():
 		var group:ConductorGroup=wave.groups[i]
 		if group.firing_interval_scale!=1.0 or wave.id in [&"r21_2_1",&"r21_4_2"] or wave.id in FULL_CLOCK_EXCEPTIONS or wave.id in WING_CLOCK_EXCEPTIONS:continue
 		var copy:=group.duplicate(false) as ConductorGroup
-		copy.firing_interval_scale=INTERVAL_FACTOR
+		var scale:=.81 if revision>=10 and wave.id not in SECOND_CLOCK_EXCEPTIONS and wave.id not in SECOND_GROUP_EXCEPTIONS else INTERVAL_FACTOR
+		if (float(copy.escorts.size())*copy.lead+copy.rest)*scale<=float(copy.escorts.size())*copy.lead:scale=INTERVAL_FACTOR
+		copy.firing_interval_scale=scale
 		# Scale the complete recurrence, not the physical warning lead.
-		copy.rest=(float(copy.escorts.size())*copy.lead+copy.rest)*INTERVAL_FACTOR-float(copy.escorts.size())*copy.lead
+		copy.rest=(float(copy.escorts.size())*copy.lead+copy.rest)*scale-float(copy.escorts.size())*copy.lead
 		wave.groups[i]=copy
 
-static func apply_packet(enc:CombatEncounter,wave:WaveDefinition)->void:
+static func apply_packet(enc:CombatEncounter,wave:WaveDefinition,revision:=9)->void:
 	var ids:={}
 	for a in wave.spawns:ids[a.enemy_id]=true
 	for i in enc.enemies.size():
@@ -48,13 +58,13 @@ static func apply_packet(enc:CombatEncounter,wave:WaveDefinition)->void:
 		if not ids.has(d.id):continue
 		var copy:=d.duplicate(false) as EnemyDefinition
 		var member:SpawnEvent=wave.spawns.filter(func(a):return a.enemy_id==d.id)[0]
-		copy.health=hp(copy.health,member.id)
+		copy.health=hp(copy.health,member.id,revision)
 		enc.enemies[i]=copy
 		for a in wave.spawns:
-			if a.enemy_id==copy.id and wave.id not in FULL_CLOCK_EXCEPTIONS and not (wave.id==&"r21_4_2" and copy.behavior==Enemy.Behavior.ROOK) and not (wave.id in CADENCE_RELIEF and String(a.id).ends_with("_relief")):apply_actor(a,copy.behavior)
-	apply_groups(wave)
+			if a.enemy_id==copy.id and wave.id not in FULL_CLOCK_EXCEPTIONS and not (wave.id==&"r21_4_2" and copy.behavior==Enemy.Behavior.ROOK) and not (wave.id in CADENCE_RELIEF and String(a.id).ends_with("_relief")):apply_actor(a,copy.behavior,revision,wave.id)
+	apply_groups(wave,revision)
 
-static func original_wave(wave:WaveDefinition,enc:CombatEncounter)->WaveDefinition:
+static func original_wave(wave:WaveDefinition,enc:CombatEncounter,revision:=9)->WaveDefinition:
 	var result:=wave.duplicate(false) as WaveDefinition
 	var types:={}
 	for hull in enc.enemies:types[hull.id]=hull.behavior
@@ -62,17 +72,17 @@ static func original_wave(wave:WaveDefinition,enc:CombatEncounter)->WaveDefiniti
 	for i in result.spawns.size():
 		var old:SpawnEvent=result.spawns[i]
 		var copy:=old.duplicate(false) as SpawnEvent
-		apply_actor(copy,types.get(copy.enemy_id,-1))
+		apply_actor(copy,types.get(copy.enemy_id,-1),revision,wave.id)
 		result.spawns[i]=copy
-	apply_groups(result)
+	apply_groups(result,revision)
 	return result
 
-static func apply_original_hulls(enc:CombatEncounter,base:CombatEncounter)->void:
+static func apply_original_hulls(enc:CombatEncounter,base:CombatEncounter,revision:=9)->void:
 	var ids:={}
 	for d in base.enemies:ids[d.id]=true
 	for i in enc.enemies.size():
 		var d:EnemyDefinition=enc.enemies[i]
 		if not ids.has(d.id):continue
 		var copy:=d.duplicate(false) as EnemyDefinition
-		copy.health=hp(copy.health,copy.id)
+		copy.health=hp(copy.health,copy.id,revision)
 		enc.enemies[i]=copy

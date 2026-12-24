@@ -24,9 +24,9 @@ static func apply(terminal:Node,source:Dictionary)->bool:
 	# calibration. Expert, ordinary Bullet and every legacy fixture stay 1.
 	var mode_source:Dictionary=source.get("base",{})
 	terminal.firing_rate_multiplier=2 if mode=="bullet" and mode_source.get("rate_profile",0)==2 else 1
-	if mode_source.get("pressure_revision",0)==9:
-		for part in terminal.hp.size():terminal.hp[part]=roundi(terminal.hp[part]*1.05)
-		terminal.firing_interval_scale=.9
+	if mode_source.get("pressure_revision",0)>=9:
+		for part in terminal.hp.size():terminal.hp[part]=roundi(terminal.hp[part]*(1.1025 if mode_source.pressure_revision>=10 else 1.05))
+		terminal.firing_interval_scale=.81 if mode_source.pressure_revision>=10 else .9
 	# Destroying Veil's emitter grants more vulnerability than the intact
 	# 1.2s shutter, plus shorter covered transit. Preserve a reason to dodge.
 	if not expert and index==2:terminal.core_open_after_emitter=2.0
