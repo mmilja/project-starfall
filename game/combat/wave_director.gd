@@ -157,6 +157,8 @@ class Sequence:
 	var due: float
 	var pending: LiveEnemy
 	var resolving := false
+	var repeat_period:=0.0
+	var last_fire:=INF
 
 
 var sequences: Array[Sequence] = []
@@ -1230,7 +1232,7 @@ func _begin_group_withdrawal(coordinator: LiveEnemy) -> void:
 		sequence.pending = null
 		if count > 0:
 			withdrawal_notices.append({"position": coordinator.position, "until": _time + WITHDRAW_SECONDS, "count": count})
-		break
+		if group.firing_rate_multiplier==1:break
 
 
 func clear_blockers() -> Array[LiveEnemy]:
@@ -1484,10 +1486,27 @@ func _begin_wave() -> void:
 	_next_curve = 0
 	warning_curve = null
 	for group in wave.groups:
-		var sequence := Sequence.new()
-		sequence.group = group
-		sequence.due = _time + group.first_cue
-		sequences.append(sequence)
+		if group.firing_rate_multiplier==2:
+			var members:={}
+			for actor in wave.spawns:members[actor.id]=actor
+			var leader:Spawn=members[group.coordinator]
+			var leader_end:=leader.at_seconds+(_catalog.routes[leader.route_id] as Route).travel_seconds
+			for i in group.escorts.size():
+				var actor:Spawn=members[group.escorts[i]]
+				var end_at:=minf(leader_end,actor.at_seconds+(_catalog.routes[actor.route_id] as Route).travel_seconds)
+				var clocks:=group.clocks(i,end_at,2)
+				if clocks.is_empty():continue
+				var sequence:=Sequence.new()
+				sequence.group=group;sequence.index=i
+				sequence.due=_time+clocks[0]-group.lead
+				sequence.repeat_period=(float(group.escorts.size())*group.lead+group.rest)*.5
+				sequence.last_fire=_time+clocks.back()
+				sequences.append(sequence)
+		else:
+			var sequence := Sequence.new()
+			sequence.group = group
+			sequence.due = _time + group.first_cue
+			sequences.append(sequence)
 	_wave_started_at = _time
 	_next_wave_drop = 0
 	_next_spawn = 0
@@ -1610,9 +1629,13 @@ func _step_groups(include_boundary: bool) -> void:
 					emitting_linked_source = null
 				elif escort==null or escort!=sequence.pending:_support_skip(coordinator,key,&"signal",sequence.due,&"recipient_absent")
 				sequence.pending = null
-				sequence.index = (sequence.index + 1) % group.escorts.size()
-				if sequence.index == 0:
-					sequence.due += group.rest
+				if group.firing_rate_multiplier==2:
+					sequence.due+=sequence.repeat_period-group.lead
+					if sequence.due+group.lead>sequence.last_fire+.000001:sequence.due=INF
+				else:
+					sequence.index = (sequence.index + 1) % group.escorts.size()
+					if sequence.index == 0:
+						sequence.due += group.rest
 			else:
 				sequence.pending = escort
 				if escort != null:

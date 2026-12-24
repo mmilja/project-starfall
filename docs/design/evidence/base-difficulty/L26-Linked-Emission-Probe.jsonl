@@ -1,0 +1,16 @@
+{"actual":[2.6,5.6],"cancel":false,"cue_count":2,"escort":"group_rate_left","expected":[2.6,5.6],"rate":1,"template":"hive_assembly"}
+{"actual":[3.4,6.4],"cancel":false,"cue_count":2,"escort":"group_rate_right","expected":[3.4,6.4],"rate":1,"template":"hive_assembly"}
+{"actual":[2.6],"cancel":true,"cue_count":2,"escort":"group_rate_left","expected":[2.6],"rate":1,"template":"hive_assembly"}
+{"actual":[3.4],"cancel":true,"cue_count":1,"escort":"group_rate_right","expected":[3.4],"rate":1,"template":"hive_assembly"}
+{"actual":[2.6,4.1,5.6],"cancel":false,"cue_count":3,"escort":"group_rate_left","expected":[2.6,4.1,5.6],"rate":2,"template":"hive_assembly"}
+{"actual":[3.4,4.9,6.4],"cancel":false,"cue_count":3,"escort":"group_rate_right","expected":[3.4,4.9,6.4],"rate":2,"template":"hive_assembly"}
+{"actual":[2.6,4.1],"cancel":true,"cue_count":3,"escort":"group_rate_left","expected":[2.6,4.1],"rate":2,"template":"hive_assembly"}
+{"actual":[3.4,4.9],"cancel":true,"cue_count":2,"escort":"group_rate_right","expected":[3.4,4.9],"rate":2,"template":"hive_assembly"}
+{"actual":[2.6],"cancel":false,"cue_count":2,"escort":"group_rate_left","expected":[2.6],"rate":1,"template":"hive_cross"}
+{"actual":[3.4],"cancel":false,"cue_count":2,"escort":"group_rate_right","expected":[3.4],"rate":1,"template":"hive_cross"}
+{"actual":[2.6],"cancel":true,"cue_count":1,"escort":"group_rate_left","expected":[2.6],"rate":1,"template":"hive_cross"}
+{"actual":[3.4],"cancel":true,"cue_count":1,"escort":"group_rate_right","expected":[3.4],"rate":1,"template":"hive_cross"}
+{"actual":[2.6,4.9],"cancel":false,"cue_count":2,"escort":"group_rate_left","expected":[2.6,4.9],"rate":2,"template":"hive_cross"}
+{"actual":[3.4,5.7],"cancel":false,"cue_count":2,"escort":"group_rate_right","expected":[3.4,5.7],"rate":2,"template":"hive_cross"}
+{"actual":[2.6,4.9],"cancel":true,"cue_count":2,"escort":"group_rate_left","expected":[2.6,4.9],"rate":2,"template":"hive_cross"}
+{"actual":[3.4],"cancel":true,"cue_count":2,"escort":"group_rate_right","expected":[3.4],"rate":2,"template":"hive_cross"}

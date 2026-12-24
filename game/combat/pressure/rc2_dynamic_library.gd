@@ -698,6 +698,28 @@ static func legality(wave:WaveDefinition,catalog:Catalog,strategy:Dictionary={})
 		var leader:SpawnEvent=members[group.coordinator]
 		var leader_route:FlightRoute=catalog.routes[leader.route_id]
 		var end_at:=leader.at_seconds+leader_route.travel_seconds
+		if group.firing_rate_multiplier==2:
+			for idx in group.escorts.size():
+				var id:StringName=group.escorts[idx]
+				var escort:SpawnEvent=members.get(id)
+				if escort==null:return _bad("Missing conductor escort")
+				var path:FlightRoute=catalog.routes[escort.route_id]
+				var def:EnemyDefinition=catalog.enemies[escort.enemy_id]
+				var clocks:=group.clocks(idx,minf(end_at,escort.at_seconds+path.travel_seconds),2)
+				for index in clocks.size():
+					var fire:=clocks[index]
+					var cue:=fire-group.lead
+					var f:=roundi(fire*60);var c:=roundi(cue*60)
+					var muzzle:=path.position_at(fire-escort.at_seconds)+Vector2(0,def.radius)
+					if path.position_at(cue-escort.at_seconds).y<0:return _bad("Conductor warning hidden")
+					var low:=INF;var high:=-INF
+					for i in range(c,f+1):
+						var point:=path.position_at(float(i)/60-escort.at_seconds)
+						low=minf(low,point.x);high=maxf(high,point.x)
+					var e:=f+ceili(maxf(0.0,960+strategy.get("tail_margin",0.0)-muzzle.y)/440.0*60)+1
+					hazards.append({"id":StringName("%s:group%d"%[id,index]),"channel":id,"kind":&"projectile","span":Vector2i(f,e),"band":Vector2(low-5,high+5),"cue":c,"independent":true,"closure":false})
+					meaningful.append(Vector2i(c,e));duration=maxi(duration,e)
+			continue
 		var cue:=group.first_cue;var count:=0
 		while cue<end_at:
 			for id in group.escorts:
@@ -869,6 +891,21 @@ static func source_price_facts(wave:WaveDefinition,catalog:Catalog)->Dictionary:
 		var premium:=ceili(float(Reference.QUARTERS[behavior])*maxi(0,double_count-normal_count)/maxi(1,normal_count))
 		for row in facts.rows:
 			if row.id==actor.id:row.q+=premium
+	for group in wave.groups:
+		if group.firing_rate_multiplier!=2:continue
+		var members:={}
+		for spawn in wave.spawns:members[spawn.id]=spawn
+		var leader:SpawnEvent=members[group.coordinator]
+		var leader_path:FlightRoute=catalog.routes[leader.route_id]
+		for index in group.escorts.size():
+			var actor:SpawnEvent=members[group.escorts[index]]
+			var path:FlightRoute=catalog.routes[actor.route_id]
+			var end_at:=minf(leader.at_seconds+leader_path.travel_seconds,actor.at_seconds+path.travel_seconds)
+			var stock:=group.clocks(index,end_at,1).size()
+			var faster:=group.clocks(index,end_at,2).size()
+			var premium:=ceili(float(Reference.QUARTERS[Enemy.Behavior.ROOK])*.5*maxi(0,faster-stock))
+			for row in facts.rows:
+				if row.id==actor.id:row.q+=premium
 	# One channel per owner, not per ray. Charge additional ray-time
 	# relative to the stock Rook pair at its existing speed. Never discount
 	# a distinct angled signature or its actual protected occupancy.
@@ -1107,6 +1144,15 @@ static func apply_pressure_revision(enc:CombatEncounter,w:WaveDefinition,route:S
 		for actor in w.spawns:
 			if cat.enemies[actor.enemy_id].behavior==Enemy.Behavior.WRAITH:
 				actor.at_seconds+=.6
+	# A cross formation's second half-cycle used to commit while retreating
+	# through the only escape lane. Shorten the shared idle rest, not the
+	# individual visible warning; both modes retain the same first cue.
+	if revision>=5 and not w.groups.is_empty():
+		for group in w.groups:
+			if is_equal_approx(group.rest,4.8):
+				group.rest=3.0
+				for actor in w.spawns:
+					if String(actor.id).ends_with("_sweep"):actor.at_seconds+=.6
 	return baseline
 
 ## Each randomized slot's alternatives have the same proven source debit.

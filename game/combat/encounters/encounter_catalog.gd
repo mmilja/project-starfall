@@ -549,6 +549,8 @@ func _validate_groups(wave: Wave, spawns: Dictionary, ambushes: Dictionary) -> v
 			continue
 		if not _valid_time(group.first_cue) or not is_finite(group.lead) or group.lead <= RunState.TIME_EPSILON or not is_finite(group.rest) or group.rest <= 0.0:
 			errors.append("Conductor group needs valid cue, lead and rest times.")
+		if group.firing_rate_multiplier not in [1,2] or (group.firing_rate_multiplier==2 and not group.finite_exit_withdrawal):
+			errors.append("Invalid finite doubled conductor cadence.")
 		var members := group.escorts.duplicate()
 		members.push_front(group.coordinator)
 		for index in members.size():
@@ -562,6 +564,20 @@ func _validate_groups(wave: Wave, spawns: Dictionary, ambushes: Dictionary) -> v
 			var route := routes.get(spawn.route_id) as Route
 			if spawn.at_seconds > cue or (route != null and route.exits_on_completion and spawn.at_seconds + route.travel_seconds <= cue + group.lead + RunState.TIME_EPSILON):
 				errors.append("Conductor member '%s' misses its first turn." % id)
+			if group.firing_rate_multiplier==2 and index>0:
+				var leader:=spawns.get(group.coordinator) as Spawn
+				var leader_path:=routes.get(leader.route_id) as Route if leader!=null else null
+				if route==null or leader_path==null or not route.exits_on_completion or not leader_path.exits_on_completion:
+					errors.append("Doubled conductor requires finite living members.")
+					continue
+				var end_at:=minf(spawn.at_seconds+route.travel_seconds,leader.at_seconds+leader_path.travel_seconds)
+				var stock:=group.clocks(index-1,end_at,1)
+				var faster:=group.clocks(index-1,end_at,2)
+				if faster.size()<=stock.size():
+					errors.append("Doubled conductor escort lacks an extra visible firing opportunity.")
+				for fire in faster:
+					if fire-group.lead<spawn.at_seconds or fire-group.lead<leader.at_seconds or not _field.has_point(route.position_at(fire-group.lead-spawn.at_seconds)) or not _field.has_point(route.position_at(fire-spawn.at_seconds)):
+						errors.append("Doubled conductor cue or fire is hidden.")
 
 
 func _validate_controllers(wave: Wave, spawns: Dictionary) -> void:

@@ -195,6 +195,12 @@ static func apply_double_rate(enc:CombatEncounter,wave:WaveDefinition)->void:
 		var actor:SpawnEvent=wave.spawns[i];var def:EnemyDefinition=cat.enemies[actor.enemy_id]
 		if def.behavior not in preload("res://combat/strategy/direct_cadence.gd").TYPES or actor.id in cat.clears[wave.clear_id].required_carriers or not actor.reward_id.is_empty() or not actor.demonstration_module.is_empty() or actor.jammed_intent or wave.ambushes.any(func(a):return a.spawn_id==actor.id):continue
 		var copy:=actor.duplicate(false) as SpawnEvent;copy.firing_rate_multiplier=2;wave.spawns[i]=copy
+	for i in wave.groups.size():
+		var group:ConductorGroup=wave.groups[i]
+		if not group.finite_exit_withdrawal:continue
+		var copy:=group.duplicate(false) as ConductorGroup
+		copy.firing_rate_multiplier=2
+		wave.groups[i]=copy
 
 static func compare_packet(template:String,variant:String,right:bool,wings:Array,route:="",wave_id:="density_probe",pressure_revision:=0,double_rate:=false)->Dictionary:
 	var enc:=CombatEncounter.new();enc.id=&"rc2_bullet_density_probe"
@@ -223,7 +229,7 @@ static func group_key(template:String,variants:Array)->String:
 	return template+":"+",".join(names)
 
 static func verify_profile(template:String,variants:Array,wings:Array,route:="",wave_id:="density_probe",pressure_revision:=0,double_rate:=false)->Dictionary:
-	if wings.is_empty():return _bad("No density wings")
+	if wings.is_empty() and not double_rate:return _bad("No density wings")
 	# Runtime Rooks only emit while their actual hull center is on-screen.
 	# A muzzle on-screen during withdrawal is insufficient for a real volley.
 	for wing in wings:
@@ -250,6 +256,13 @@ static func verify_profile(template:String,variants:Array,wings:Array,route:="",
 ## that proves the same duration, overlap gain, and equal pool debit.
 static func derive_profile(base:Dictionary,meta:Dictionary,variants:Array,wave_id:StringName,stock:Dictionary,require_double:=false)->Dictionary:
 	var candidates:Array=[stock.wings]
+	# These two actual route slots also have directed branch hazards. Choose
+	# their regular and double-rate common layout using the all-variant
+	# directed proof (early evasion and every volatile death window).
+	if require_double and wave_id==&"r18_dive_screen":
+		candidates.push_front([[140.0,2.4,2.4,4.3]])
+	if require_double and wave_id==&"r19_furnace_flank":
+		candidates.push_front([[140.0,0.0,1.8,4.3]])
 	# Change arrival offset, not warning/escape mechanics, when the shared
 	# base made a formerly legal combination overlap illegally.
 	if stock.wings.size()==1:
@@ -340,8 +353,19 @@ static func compile(route:String,seed:String,expert:=false,paced_expert:=false,h
 		# Matched actual Armada runs exposed the time cost of always
 		# distracting from the Courier. Preserve alternate original
 		# orders packets, while densifying the other 19 of 23.
-		if route=="final_armada" and metadata.template=="fleet_orders" and String(original.id).get_slice("_",2).to_int()%2==1:continue
 		var variants:Array=base.pools[original.id].prices.keys() if base.pools.has(original.id) else [metadata.variant]
+		if route=="final_armada" and metadata.template=="fleet_orders" and String(original.id).get_slice("_",2).to_int()%2==1:
+			# Regular intentionally has no added wings here. ×2 still doubles
+			# the real base firing actors, preserving exactly zero added wings.
+			if density_level==2 and pressure_revision>=5:
+				var faster:=verify_profile(metadata.template,variants,[],route,String(original.id),pressure_revision,true)
+				if not faster.ok:return _bad("Rate-only profile rejected "+String(original.id)+": "+faster.reason)
+				var first_q:int=base.pools[original.id].prices.values()[0] if base.pools.has(original.id) else 0
+				if first_q==0:
+					for row in base.receipts:
+						if row.wave==original.id:first_q=row.debit_q;break
+				profiles[original.id]={"q":faster.total,"delta":faster.overlap_delta,"wings":[],"first_q":first_q,"first_delta":0,"first_wings":[]}
+			continue
 		var key:=group_key(metadata.template,variants)
 		var density:=profile_for(key,expert,original.id,paced_expert and not historical_paced,historical_normal)
 		if density.is_empty():return _bad("Uncalibrated actual packet pool "+key)
@@ -396,6 +420,7 @@ static func compile(route:String,seed:String,expert:=false,paced_expert:=false,h
 		var metadata:Dictionary=base.added[original.id]
 		var wave:=original.duplicate(false) as WaveDefinition
 		wave.spawns=original.spawns.duplicate()
+		wave.groups=original.groups.duplicate()
 		encounter.waves[index]=wave
 		for i in density.wings.size():
 			add_wing(encounter,wave,String(wave.id)+"_bh_"+str(i),metadata.right,density.wings[i],route,pressure_revision)

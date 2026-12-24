@@ -71,7 +71,7 @@ static func _facts(value:Variant)->Variant:
 			# historical definitions. Explicit model identity is authenticated.
 			if value is EnemyDefinition and property.name==&"model_id" and value.model_id.is_empty():continue
 			if value is EnemyDefinition and property.name==&"picket_aim_slope" and value.picket_aim_slope==0.0:continue
-			if value is SpawnEvent and property.name==&"firing_rate_multiplier" and value.firing_rate_multiplier==1:continue
+			if (value is SpawnEvent or value is ConductorGroup) and property.name==&"firing_rate_multiplier" and value.firing_rate_multiplier==1:continue
 			result[property.name]=_facts(value.get(property.name))
 		return result
 	if value is Array:
