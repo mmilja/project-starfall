@@ -2,12 +2,20 @@ extends CanvasLayer
 const Lab := preload("res://rc/test_lab.gd")
 const Fit := preload("res://profile/core_fit_contract.gd")
 const Normal := preload("res://profile/normal_campaign_session.gd")
+const EncounterLab:=preload("res://rc/encounter_lab.gd")
 const ThemeRC := preload("res://rc/console_theme.gd")
 var store: Node
 var mode: OptionButton
 var sector: OptionButton
 var rank: SpinBox
 var boss: CheckButton
+var isolate:CheckButton
+var seed_text:LineEdit
+var packet:OptionButton
+var packet_controls:VBoxContainer
+var packet_hint:Label
+var load_packets:Button
+var packet_preview:Dictionary={}
 var pickers := {}
 var status: Label
 var launch: Button
@@ -53,6 +61,15 @@ func _ready() -> void:
 	mode = _choice("Mode",Lab.DISPLAY_MODES)
 	sector = _choice("Sector",Normal.CHAIN)
 	boss = CheckButton.new();boss.text="Boss only";page.add_child(boss)
+	isolate=CheckButton.new();isolate.text="Isolated encounter";page.add_child(isolate)
+	packet_controls=VBoxContainer.new();packet_controls.add_theme_constant_override("separation",6);page.add_child(packet_controls)
+	var seed_label:=Label.new();seed_label.text="Repeatable seed (1–999999999)";seed_label.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;packet_controls.add_child(seed_label)
+	var seed_row:=HFlowContainer.new();packet_controls.add_child(seed_row)
+	seed_text=LineEdit.new();seed_text.text="1";seed_text.max_length=9;seed_text.custom_minimum_size.x=125;seed_text.size_flags_horizontal=Control.SIZE_EXPAND_FILL;seed_row.add_child(seed_text)
+	load_packets=Button.new();load_packets.text="Load packets";ThemeRC.action(load_packets,scale,"secondary","restart");seed_row.add_child(load_packets)
+	packet=OptionButton.new();packet.fit_to_longest_item=false;packet_controls.add_child(packet)
+	packet_hint=Label.new();packet_hint.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;packet_hint.add_theme_color_override("font_color",ThemeRC.MUTED);packet_controls.add_child(packet_hint)
+	packet_controls.hide()
 	_label("Entry weapon tier")
 	rank=SpinBox.new();rank.min_value=1;rank.max_value=20;rank.value=3;rank.step=1;page.add_child(rank)
 	_label("Loaner equipment")
@@ -80,8 +97,20 @@ func _ready() -> void:
 	launch.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	back.pressed.connect(func():get_node("/root/PrivateCoreBoot").return_to_extras())
 	mode.item_selected.connect(func(_i):_mode_changed())
-	sector.item_selected.connect(func(_i):_refresh())
+	sector.item_selected.connect(func(_i):_selection_changed())
+	isolate.toggled.connect(func(enabled):
+		if enabled:boss.set_pressed_no_signal(false)
+		packet_controls.visible=enabled
+		_selection_changed())
+	boss.toggled.connect(func(enabled):
+		if enabled:isolate.set_pressed_no_signal(false);packet_controls.hide()
+		_refresh())
+	seed_text.text_changed.connect(func(_value):packet_preview={};packet.clear();_refresh())
+	seed_text.text_submitted.connect(func(_value):_load_packets())
+	load_packets.pressed.connect(_load_packets)
+	packet.item_selected.connect(func(_i):_refresh())
 	for picker in pickers.values():picker.item_selected.connect(func(_i):_refresh())
+	_restore_isolated()
 	_mode_changed();mode.grab_focus()
 
 func _label(text:String) -> void:
@@ -101,7 +130,46 @@ func _mode_changed() -> void:
 	var selected:String=mode.get_selected_metadata()
 	rank.max_value=30 if selected in ["Expert","Expert Bullet Hell"] else 20
 	sector.disabled=false
+	_selection_changed()
+
+func _selection_changed()->void:
+	if isolate.button_pressed:_load_packets()
+	else:_refresh()
+
+func _seed_number()->int:
+	return int(seed_text.text) if seed_text.text.is_valid_int() else 0
+
+func _load_packets()->void:
+	var prior:StringName=packet.get_selected_metadata().wave if packet.selected>=0 else &""
+	packet.clear();packet_preview={}
+	if isolate.button_pressed:
+		packet_preview=EncounterLab.preview(mode.get_selected_metadata(),sector.get_selected_metadata(),_seed_number())
+		for row in packet_preview.get("rows",[]):
+			packet.add_item("%s · %s"%[String(row.wave).replace("_"," "),row.variant])
+			packet.set_item_metadata(packet.item_count-1,row)
+			if row.wave==prior:packet.select(packet.item_count-1)
+		if packet.selected<0 and packet.item_count>0:packet.select(0)
 	_refresh()
+
+func _select_metadata(picker:OptionButton,value)->void:
+	for i in picker.item_count:
+		if picker.get_item_metadata(i)==value:picker.select(i);return
+
+func _restore_isolated()->void:
+	var old:Dictionary=store.get_meta("starfall_encounter_lab_options",{})
+	if old.is_empty():return
+	_select_metadata(mode,old.mode);_select_metadata(sector,old.route)
+	rank.max_value=30 if old.mode in ["Expert","Expert Bullet Hell"] else 20
+	rank.value=old.rank
+	seed_text.text=str(old.number)
+	for slot in ["primary","secondary","utility"]:_select_metadata(pickers[slot],old.draft.gear[slot])
+	_select_metadata(pickers.secondary_path,old.draft.secondary_path)
+	_select_metadata(pickers.utility_path,old.draft.utility_path)
+	isolate.set_pressed_no_signal(true);boss.set_pressed_no_signal(false);packet_controls.show()
+	_load_packets()
+	for i in packet.item_count:
+		if packet.get_item_metadata(i).wave==old.wave:packet.select(i);break
+
 
 func draft() -> Dictionary:
 	var next:=Fit.current_draft(store)
@@ -113,13 +181,31 @@ func draft() -> Dictionary:
 func _refresh() -> void:
 	var info:=Fit.inspect(store,sector.get_selected_metadata(),draft(),true)
 	status.text="" if info.ok else info.reason
-	status.visible=not info.ok
-	launch.disabled=not info.ok
+	var selected:=isolate.button_pressed and packet.selected>=0 and not packet_preview.is_empty()
+	if isolate.button_pressed:
+		if selected:
+			var row:Dictionary=packet.get_selected_metadata()
+			packet_hint.text="%d quarter-points · exact repeat · practice only"%row.debit_q
+		else:
+			packet_hint.text="Load a valid seed to select a self-contained packet."
+			if info.ok:status.text="Choose an encounter first."
+	else:packet_hint.text=""
+	status.visible=not status.text.is_empty()
+	launch.disabled=not info.ok or (isolate.button_pressed and not selected)
 
 func _launch() -> void:
 	var chosen:String=mode.get_selected_metadata()
 	var route:String=sector.get_selected_metadata()
-	var scene:=Lab.mount_current(store,chosen,route,int(rank.value),draft(),boss.button_pressed)
+	var fitting:=draft()
+	var scene:Node
+	if isolate.button_pressed:
+		if packet.selected<0 or packet_preview.is_empty():return
+		var row:Dictionary=packet.get_selected_metadata()
+		scene=Lab.mount_encounter(store,chosen,route,int(rank.value),fitting,_seed_number(),row.wave)
+		if scene!=null:store.set_meta("starfall_encounter_lab_options",{"mode":chosen,"route":route,"rank":int(rank.value),"draft":fitting.duplicate(true),"number":_seed_number(),"wave":row.wave})
+	else:
+		scene=Lab.mount_current(store,chosen,route,int(rank.value),fitting,boss.button_pressed)
+		if scene!=null:store.remove_meta("starfall_encounter_lab_options")
 	if scene==null:
 		status.text="Unavailable test fitting or source"
 		status.show()

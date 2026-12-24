@@ -1,0 +1,55 @@
+extends RefCounted
+## Exact, nonbanking packet selection. Reuses the production compiler and
+## records the actual source identity; never invents or reprices an encounter.
+const Seed:=preload("res://combat/core_attempt_seed.gd")
+const Dynamic:=preload("res://combat/pressure/rc2_dynamic_library.gd")
+const Density:=preload("res://combat/pressure/bullet_campaign_library.gd")
+const Recipe:=preload("res://combat/strategy/campaign_strategy_recipe.gd")
+const Grammar:=preload("res://combat/strategy/strategy_grammar.gd")
+const MODES:=["Normal","Expert","Bullet Hell","Expert Bullet Hell"]
+const DOMAINS:=[Seed.NORMAL,Seed.EXPERT,Seed.BULLET_CAMPAIGN,Seed.EXPERT_BULLET_CAMPAIGN]
+const MAX_SEED:=999999999
+
+static func attempt_seed(mode:String,number:int)->Dictionary:
+	var i:=MODES.find(mode)
+	if i<0 or number<1 or number>MAX_SEED:return {}
+	return Seed.derive("%032x"%number,DOMAINS[i])
+
+static func eligible(candidate:Dictionary)->Array[Dictionary]:
+	var rows:Array[Dictionary]=[]
+	if not candidate.get("ok",false) or not candidate.get("lab_seed",false):return rows
+	var excluded:={}
+	for rule in candidate.get("return_rules",[]):
+		excluded[rule.from_wave]=true;excluded[rule.to_wave]=true
+	for i in candidate.receipts.size():
+		var row:Dictionary=candidate.receipts[i]
+		if row.kind=="terminal" or row.debit_q<=0 or excluded.has(row.wave):continue
+		rows.append({"index":i,"wave":row.wave,"variant":row.variant,"debit_q":row.debit_q,"start_q":row.start_q,"end_q":row.end_q})
+	return rows
+
+static func preview(mode:String,route:String,number:int)->Dictionary:
+	if not Dynamic.NormalRecipes.has(route):return {}
+	var seed:=attempt_seed(mode,number)
+	if seed.is_empty():return {}
+	var expert:=mode in ["Expert","Expert Bullet Hell"]
+	var dense:=mode in ["Bullet Hell","Expert Bullet Hell"]
+	var enemy_seed:="%016x"%seed.enemy
+	var base:Dictionary=Density.compile(route,enemy_seed,expert,expert) if dense else Dynamic.compile(route,enemy_seed,"r38_expert" if expert else Dynamic.NormalRecipes[route])
+	if not base.get("ok",false):return {}
+	var candidate:=Grammar.compile(base,seed,Recipe.rules(route,seed.director),true,Recipe.return_rules(base,seed.director),Recipe.demo_rules(route,seed.director),seed.director==Seed.NORMAL)
+	if not candidate.get("ok",false):return {}
+	var rows:=eligible(candidate)
+	if rows.is_empty():return {}
+	return {"seed":seed,"signature":candidate.source_signature,"rows":rows}
+
+static func choose(mode:String,route:String,number:int,wave:StringName)->Dictionary:
+	var offer:=preview(mode,route,number)
+	if offer.is_empty():return {}
+	for row in offer.rows:
+		if row.wave==wave:
+			return {"mode":mode,"route":route,"number":number,"seed":offer.seed,"signature":offer.signature,"row":row}
+	return {}
+
+static func matches(candidate:Dictionary,spec:Dictionary)->bool:
+	if spec.is_empty() or not candidate.get("ok",false) or not candidate.get("lab_seed",false) or candidate.get("route")!=spec.get("route") or candidate.get("seed")!=spec.get("seed") or candidate.get("source_signature")!=spec.get("signature"):return false
+	return eligible(candidate).has(spec.get("row",{}))

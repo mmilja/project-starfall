@@ -85,3 +85,26 @@ static func mount_current(store:Node,mode:String,route:String,rank:int,draft:Dic
 		if expert:scene._expert_foundation._lab_strategy_domain=Seed.EXPERT_BULLET_CAMPAIGN if dense else Seed.EXPERT
 		else:scene._normal_campaign._lab_strategy_domain=Seed.BULLET_CAMPAIGN if dense else Seed.NORMAL
 	return scene
+
+
+static func mount_encounter(store:Node,mode:String,route:String,rank:int,draft:Dictionary,number:int,wave:StringName)->Node:
+	if not Scope.lab_store(store) or not bool(store.get_meta("starfall_rc3_lab_strategy",false)):return null
+	var spec:Dictionary=preload("res://rc/encounter_lab.gd").choose(mode,route,number,wave)
+	return mount_encounter_spec(store,rank,draft,spec)
+
+# A comparison matrix may reuse a preview instead of compiling it again
+# for each fitting. The live director still recompiles and validates its
+# full source, receipt, selected wave, and nonbanking authority on launch.
+static func mount_encounter_spec(store:Node,rank:int,draft:Dictionary,spec:Dictionary)->Node:
+	if not Scope.lab_store(store) or not bool(store.get_meta("starfall_rc3_lab_strategy",false)) or spec.is_empty():return null
+	var mode:String=spec.get("mode","")
+	var route:String=spec.get("route","")
+	if preload("res://rc/encounter_lab.gd").attempt_seed(mode,int(spec.get("number",0)))!=spec.get("seed") or not spec.has("row") or not spec.has("signature"):return null
+	var scene:=mount_current(store,mode,route,rank,draft,false)
+	if scene==null:return null
+	scene._lab_packet_spec=spec.duplicate(true)
+	scene._lab_packet_draft=draft.duplicate(true)
+	scene._lab_packet_rank=rank
+	if scene._normal_campaign!=null:scene._normal_campaign._diagnostic_seed=spec.seed
+	else:scene._expert_foundation._diagnostic_seed=spec.seed
+	return scene

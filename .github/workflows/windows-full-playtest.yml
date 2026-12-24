@@ -2239,6 +2239,25 @@ jobs:
           $log | Write-Output
           if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^S13c actual Hive demo clears=2 collected=1 banked=1 failures=0$')) { throw "S11c actual Colony equipment demonstration failed" }
 
+      - name: Verify L02 real isolated encounter receipts across all six sectors and four modes
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'l02-encounter-lab'
+          $pilot = (Resolve-Path tools/l02_encounter_lab_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot res://rc/private_core_entry.tscn 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^L02 encounter actual clears=24 visible=[1-9][0-9]* bolt_peak_sum=[1-9][0-9]* failures=0$')) { throw "L02 isolated encounter receipt verification failed" }
+      - name: Verify L03 actual Test Lab menu, exact repeat, loss and profile isolation
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'l03-encounter-lab-ui'
+          $pilot = (Resolve-Path tools/l03_encounter_lab_ui_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot res://rc/private_core_entry.tscn 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^L03 actual menu fixed_repeat=1 loss=1 profile_isolation=1 failures=0$')) { throw "L03 isolated encounter UI verification failed" }
+
   windows-rc3-orbital:
     if: ${{ github.event_name == 'workflow_dispatch' || contains(github.event.pull_request.labels.*.name, 'full-checkpoint') }}
     runs-on: windows-2022

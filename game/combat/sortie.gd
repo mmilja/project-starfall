@@ -437,6 +437,10 @@ var _full_bullet_manifest:Dictionary={}
 var _private_rc2_manifest: Dictionary = {}
 var _strategy_lab_rules:Dictionary={}
 var _strategy_lab_current:=false
+var _lab_packet_spec:Dictionary={}
+var _lab_packet_draft:Dictionary={}
+var _lab_packet_rank:=0
+var _lab_retry_pending:=false
 var _strategy_lab_manifest:Dictionary={}
 var _strategy_campaign_manifest:Dictionary={}
 const RC2Dynamic:=preload("res://combat/pressure/rc2_dynamic_library.gd")
@@ -787,7 +791,7 @@ func _ready() -> void:
 	_range.equipment_collected.connect(func(_id:StringName,label:String):
 		if _core_sfx!=null:_core_sfx.play(&"capsule",run.elapsed_time)
 		var upgrade:=preload("res://profile/module_catalog.gd").rig_upgrade_label(String(_id)) if private_core_ui() else ""
-		%PickupFact.text="Recovered "+(label if upgrade.is_empty() else upgrade)+" · bank on victory"
+		%PickupFact.text="Recovered "+(label if upgrade.is_empty() else upgrade)+( " · practice only" if not _lab_packet_spec.is_empty() and is_private_lab() else " · bank on victory")
 		_pickup_until=run.elapsed_time+1.25
 		%PickupFact.show())
 	_range.adaptive_offer_removed.connect(func(id: StringName, reason: StringName) -> void:
@@ -892,7 +896,22 @@ func _exit_tree() -> void:
 
 
 func retry() -> void:
+	if not _lab_packet_spec.is_empty() and is_private_lab() and not _qualified_attempt.is_empty():
+		if not _lab_retry_pending:
+			_lab_retry_pending=true
+			call_deferred("_retry_lab_packet")
+		return
 	_restart_attempt({})
+
+
+func _retry_lab_packet()->void:
+	if not is_private_lab() or _lab_packet_spec.is_empty():return
+	var scene:Node=load("res://rc/test_lab.gd").mount_encounter(_core_record_probe_store,_lab_packet_spec.mode,_lab_packet_spec.route,_lab_packet_rank,_lab_packet_draft,_lab_packet_spec.number,_lab_packet_spec.row.wave)
+	if scene==null:
+		_lab_retry_pending=false
+		_final_score.text="Same encounter unavailable; return to Test Lab."
+		return
+	get_tree().change_scene_to_node(scene)
 
 
 func internal_attempt_seed() -> Dictionary:
@@ -1349,6 +1368,9 @@ func _restart_attempt(reproduced: Dictionary) -> void:
 	if active_demo_strategy.has("demo_specs") and not _waves.install_equipment_demo_gates(active_demo_strategy.demo_base,active_demo_strategy.demo_specs,_core_record_probe_store,_normal_campaign,self):
 		_wave_label.text="Campaign equipment demonstration unavailable"
 		set_physics_process(false);_ship.set_physics_process(false);return
+	if not _lab_packet_spec.is_empty() and not _waves.configure_lab_packet(_core_record_probe_store,_lab_packet_spec):
+		_wave_label.text="Isolated encounter source mismatch"
+		set_physics_process(false);_ship.set_physics_process(false);return
 	if _adaptive_pickup!=null:_adaptive_pickup.physical_drop_origins=_range.physical_drop_origins
 	if _manifest_recovery!=null:_manifest_recovery.physical_drop_origins=_range.physical_drop_origins
 	if core and _core_record_probe_store != null and reproduced.is_empty() and not is_core_practice():
@@ -1648,6 +1670,9 @@ func _physics_process(delta: float) -> void:
 	# Ordinary clear may precede a hostile bolt or dive contact this step.
 	# Settle only after those and ordinary pickup collection.
 	_settle_tier_progression()
+	if _waves.lab_packet_finished and not _lab_packet_spec.is_empty() and is_private_lab():
+		_show_lab_packet_result(true)
+		return
 	if not _trial_snapshot.is_empty() and _waves.wave_index >= encounter.waves.size():
 		_trial_finished = true
 		_cannon.require_fresh_fire()
@@ -2893,6 +2918,9 @@ func _show_defeat() -> void:
 		_waves.budget.stop()
 	if _manifest_tactics != null:
 		_manifest_score = _manifest_tactics.finish(false)
+	if not _lab_packet_spec.is_empty() and is_private_lab():
+		_show_lab_packet_result(false)
+		return
 	if not _trial_snapshot.is_empty():
 		_trial_finished = true
 		_show_trial_result()
@@ -2905,6 +2933,18 @@ func _show_defeat() -> void:
 		_final_score.text += "\nFatal hit: " + _last_loss
 	if not attempt.is_empty():
 		_final_score.text += "\nAttempt: " + attempt + " • unbanked"
+
+
+func _show_lab_packet_result(cleared:bool)->void:
+	_trial_finished=true
+	_show_results()
+	%ResultTitle.text="Encounter cleared" if cleared else "Encounter lost"
+	var row:Dictionary=_lab_packet_spec.row
+	_final_score.text="%s · seed %d · %s\n%.1fs · Tier %d → %d · %d contacts · %d shields spent\n%s q · Practice only · No progress"%[String(row.wave),_lab_packet_spec.number,row.variant,run.elapsed_time,_lab_packet_rank,run.primary_tier,run.core_unshielded_contacts,_core_absorbed,row.debit_q]
+	%SaveRetry.hide();%NextSector.hide();%SectorSelect.hide();_recovery_label.hide()
+	_retry_button.text="Repeat encounter"
+	_retry_button.tooltip_text="Repeat the same seed, packet and fitting."
+	_retry_button.show();%DefeatReturnButton.show();_retry_button.grab_focus()
 
 
 func _show_trial_result() -> void:
