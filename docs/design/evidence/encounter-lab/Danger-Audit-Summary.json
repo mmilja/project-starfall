@@ -1,0 +1,1040 @@
+{
+  "accepted_hits": 1,
+  "bolt_kinds": {
+    "ENEMY_MUZZLE": 850,
+    "POD_MUZZLE": 3,
+    "PROJECTILE_SPLIT": 2,
+    "TERMINAL_HARDPOINT": 239,
+    "VOLATILE_DEATH": 57,
+    "WORLD_FIXTURE": 43
+  },
+  "clears": 24,
+  "demos": [
+    {
+      "actors": [
+        {
+          "actor": "r18_entry_patrol_lead",
+          "commit_count": 3,
+          "demo": "plasma_spreader",
+          "direct": true,
+          "exit": "defeated",
+          "model": "rook",
+          "visible": true,
+          "wave": "r18_entry_patrol"
+        }
+      ],
+      "events": [
+        {
+          "actor": "r18_entry_patrol_lead",
+          "bolts": [
+            0,
+            1,
+            2
+          ],
+          "index": 0,
+          "kind": "committed",
+          "module": "plasma_spreader",
+          "serial": 4,
+          "wave": 1
+        },
+        {
+          "actor": "rook_carrier",
+          "demonstration_serial": 4,
+          "kind": "recovered",
+          "module": "plasma_spreader",
+          "serial": 11,
+          "wave": 3
+        }
+      ],
+      "launches": 3,
+      "mode": "Normal",
+      "route": "orbital_defense",
+      "seed": 19001,
+      "spec": {
+        "module": "plasma_spreader",
+        "owner": "r18_entry_patrol_lead",
+        "wave": "r18_entry_patrol"
+      },
+      "witnesses": 1
+    },
+    {
+      "actors": [
+        {
+          "actor": "r18_relay_patrol_relief",
+          "commit_count": 2,
+          "demo": "crossline_cannon",
+          "direct": true,
+          "exit": "defeated",
+          "model": "rook",
+          "visible": true,
+          "wave": "r18_relay_patrol"
+        }
+      ],
+      "events": [
+        {
+          "actor": "r18_relay_patrol_relief",
+          "bolts": [
+            6
+          ],
+          "index": 0,
+          "kind": "committed",
+          "module": "crossline_cannon",
+          "serial": 24,
+          "wave": 7
+        },
+        {
+          "actor": "r18_relay_patrol_relief",
+          "bolts": [
+            7
+          ],
+          "index": 1,
+          "kind": "committed",
+          "module": "crossline_cannon",
+          "serial": 24,
+          "wave": 7
+        },
+        {
+          "actor": "bastion",
+          "demonstration_serial": 24,
+          "kind": "recovered",
+          "module": "crossline_cannon",
+          "serial": 25,
+          "wave": 8
+        }
+      ],
+      "launches": 2,
+      "mode": "Normal",
+      "route": "orbital_defense",
+      "seed": 19001,
+      "spec": {
+        "module": "crossline_cannon",
+        "owner": "r18_relay_patrol_relief",
+        "wave": "r18_relay_patrol"
+      },
+      "witnesses": 2
+    },
+    {
+      "actors": [
+        {
+          "actor": "r18_dive_screen_relief",
+          "commit_count": 1,
+          "demo": "warden_missile_rack",
+          "direct": true,
+          "exit": "defeated",
+          "model": "rook",
+          "visible": true,
+          "wave": "r18_dive_screen"
+        }
+      ],
+      "events": [
+        {
+          "actor": "r18_dive_screen_relief",
+          "bolts": [
+            5
+          ],
+          "index": 0,
+          "kind": "committed",
+          "module": "warden_missile_rack",
+          "serial": 18,
+          "wave": 5
+        }
+      ],
+      "launches": 1,
+      "mode": "Normal",
+      "route": "orbital_defense",
+      "seed": 19001,
+      "spec": {
+        "module": "warden_missile_rack",
+        "owner": "r18_dive_screen_relief",
+        "wave": "r18_dive_screen"
+      },
+      "witnesses": 1
+    },
+    {
+      "actors": [
+        {
+          "actor": "r18_last_sweep_lead",
+          "commit_count": 1,
+          "demo": "warden_plasma_cannon",
+          "direct": true,
+          "exit": "exited",
+          "model": "bastion",
+          "visible": true,
+          "wave": "r18_last_sweep"
+        }
+      ],
+      "events": [
+        {
+          "actor": "r18_last_sweep_lead",
+          "bolts": [
+            18
+          ],
+          "index": 0,
+          "kind": "committed",
+          "module": "warden_plasma_cannon",
+          "serial": 54,
+          "wave": 17
+        },
+        {
+          "demonstration_serial": 54,
+          "kind": "terminal_recovered",
+          "module": "warden_plasma_cannon",
+          "part": 1,
+          "wave": 18
+        }
+      ],
+      "launches": 1,
+      "mode": "Normal",
+      "route": "orbital_defense",
+      "seed": 19001,
+      "spec": {
+        "module": "warden_plasma_cannon",
+        "owner": "r18_last_sweep_lead",
+        "wave": "r18_last_sweep"
+      },
+      "witnesses": 1
+    },
+    {
+      "actors": [
+        {
+          "actor": "r19_approach_rail_lead",
+          "commit_count": 1,
+          "demo": "rail_capacitor",
+          "direct": true,
+          "exit": "exited",
+          "model": "rook",
+          "visible": true,
+          "wave": "r19_approach_rail"
+        }
+      ],
+      "events": [
+        {
+          "actor": "r19_approach_rail_lead",
+          "bolt": 0,
+          "index": 0,
+          "kind": "committed",
+          "module": "rail_capacitor",
+          "panel": 4,
+          "serial": 3,
+          "wave": 1
+        },
+        {
+          "actor": "p01_rook_carrier",
+          "demonstration_serial": 3,
+          "kind": "recovered",
+          "module": "rail_capacitor",
+          "serial": 11,
+          "wave": 3
+        }
+      ],
+      "launches": 1,
+      "mode": "Normal",
+      "route": "dead_colony",
+      "seed": 19002,
+      "spec": {
+        "module": "rail_capacitor",
+        "owner": "r19_approach_rail_lead",
+        "wave": "r19_approach_rail"
+      },
+      "witnesses": 1
+    },
+    {
+      "actors": [
+        {
+          "actor": "r19_salvage_dive_relief",
+          "commit_count": 0,
+          "demo": "sweep_disc",
+          "direct": true,
+          "exit": "defeated",
+          "model": "rook",
+          "visible": true,
+          "wave": "r19_salvage_dive"
+        }
+      ],
+      "events": [
+        {
+          "actor": "r19_salvage_dive_relief",
+          "index": 0,
+          "kind": "committed",
+          "module": "sweep_disc",
+          "secondary": 5,
+          "serial": 20,
+          "wave": 5
+        },
+        {
+          "actor": "p04_gantry_right",
+          "demonstration_serial": 20,
+          "kind": "recovered",
+          "module": "sweep_disc",
+          "serial": 38,
+          "wave": 12
+        }
+      ],
+      "launches": 1,
+      "mode": "Normal",
+      "route": "dead_colony",
+      "seed": 19002,
+      "spec": {
+        "module": "sweep_disc",
+        "owner": "r19_salvage_dive_relief",
+        "wave": "r19_salvage_dive"
+      },
+      "witnesses": 1
+    },
+    {
+      "actors": [
+        {
+          "actor": "r19_salvage_link_relief",
+          "commit_count": 0,
+          "demo": "anchor_shot",
+          "direct": true,
+          "exit": "defeated",
+          "model": "rook",
+          "visible": true,
+          "wave": "r19_salvage_link"
+        }
+      ],
+      "events": [
+        {
+          "actor": "r19_salvage_link_relief",
+          "index": 0,
+          "kind": "committed",
+          "module": "anchor_shot",
+          "secondary": 6,
+          "serial": 23,
+          "wave": 6
+        },
+        {
+          "actor": "p04_gantry_tail",
+          "demonstration_serial": 23,
+          "kind": "recovered",
+          "module": "anchor_shot",
+          "serial": 40,
+          "wave": 12
+        }
+      ],
+      "launches": 1,
+      "mode": "Normal",
+      "route": "dead_colony",
+      "seed": 19002,
+      "spec": {
+        "module": "anchor_shot",
+        "owner": "r19_salvage_link_relief",
+        "wave": "r19_salvage_link"
+      },
+      "witnesses": 1
+    },
+    {
+      "actors": [
+        {
+          "actor": "r20_1_2_relief",
+          "commit_count": 0,
+          "demo": "threadbeam",
+          "direct": true,
+          "exit": "defeated",
+          "model": "rook",
+          "visible": true,
+          "wave": "r20_1_2"
+        }
+      ],
+      "events": [
+        {
+          "actor": "r20_1_2_relief",
+          "beam": 4,
+          "index": 0,
+          "kind": "committed",
+          "module": "threadbeam",
+          "serial": 14,
+          "wave": 4
+        },
+        {
+          "actor": "signal_rook",
+          "demonstration_serial": 14,
+          "kind": "recovered",
+          "module": "threadbeam",
+          "serial": 15,
+          "wave": 5
+        }
+      ],
+      "launches": 1,
+      "mode": "Normal",
+      "route": "crimson_nebula",
+      "seed": 19003,
+      "spec": {
+        "module": "threadbeam",
+        "owner": "r20_1_2_relief",
+        "wave": "r20_1_2"
+      },
+      "witnesses": 1
+    },
+    {
+      "actors": [
+        {
+          "actor": "r20_4_2_relief",
+          "commit_count": 1,
+          "demo": "flare_cannon",
+          "direct": true,
+          "exit": "defeated",
+          "model": "rook",
+          "visible": true,
+          "wave": "r20_4_2"
+        }
+      ],
+      "events": [
+        {
+          "actor": "r20_4_2_relief",
+          "index": 0,
+          "kind": "committed",
+          "module": "flare_cannon",
+          "parent": 21,
+          "serial": 58,
+          "wave": 19
+        },
+        {
+          "demonstration_serial": 58,
+          "kind": "terminal_recovered",
+          "module": "flare_cannon",
+          "part": 1,
+          "wave": 25
+        }
+      ],
+      "launches": 1,
+      "mode": "Normal",
+      "route": "crimson_nebula",
+      "seed": 19003,
+      "spec": {
+        "module": "flare_cannon",
+        "owner": "r20_4_2_relief",
+        "wave": "r20_4_2"
+      },
+      "witnesses": 1
+    },
+    {
+      "actors": [
+        {
+          "actor": "r21_1_3_relief",
+          "commit_count": 0,
+          "demo": "interceptor_pod",
+          "direct": true,
+          "exit": "defeated",
+          "model": "rook",
+          "visible": true,
+          "wave": "r21_1_3"
+        }
+      ],
+      "events": [],
+      "launches": 2,
+      "mode": "Normal",
+      "route": "the_hive",
+      "seed": 19004,
+      "spec": {
+        "module": "interceptor_pod",
+        "owner": "r21_1_3_relief",
+        "wave": "r21_1_3"
+      },
+      "witnesses": 0
+    },
+    {
+      "actors": [
+        {
+          "actor": "r21_4_3_relief",
+          "commit_count": 0,
+          "demo": "relay_pod",
+          "direct": true,
+          "exit": "defeated",
+          "model": "rook",
+          "visible": true,
+          "wave": "r21_4_3"
+        }
+      ],
+      "events": [
+        {
+          "actor": "r21_4_3_relief",
+          "index": 0,
+          "kind": "committed",
+          "module": "relay_pod",
+          "pod": 10,
+          "serial": 73,
+          "wave": 18
+        }
+      ],
+      "launches": 1,
+      "mode": "Normal",
+      "route": "the_hive",
+      "seed": 19004,
+      "spec": {
+        "module": "relay_pod",
+        "owner": "r21_4_3_relief",
+        "wave": "r21_4_3"
+      },
+      "witnesses": 1
+    },
+    {
+      "actors": [
+        {
+          "actor": "r23_1_2_relief",
+          "commit_count": 2,
+          "demo": "signal_dart",
+          "direct": true,
+          "exit": "defeated",
+          "model": "rook",
+          "visible": true,
+          "wave": "r23_1_2"
+        }
+      ],
+      "events": [
+        {
+          "actor": "r23_1_2_relief",
+          "bolts": [
+            2
+          ],
+          "index": 0,
+          "kind": "committed",
+          "module": "signal_dart",
+          "serial": 10,
+          "wave": 3
+        },
+        {
+          "actor": "r23_1_2_relief",
+          "bolts": [
+            3
+          ],
+          "index": 1,
+          "kind": "committed",
+          "module": "signal_dart",
+          "serial": 10,
+          "wave": 3
+        },
+        {
+          "actor": "r23_2_3_relief",
+          "demonstration_serial": 10,
+          "kind": "recovered",
+          "module": "signal_dart",
+          "serial": 51,
+          "wave": 16
+        }
+      ],
+      "launches": 2,
+      "mode": "Normal",
+      "route": "final_armada",
+      "seed": 19006,
+      "spec": {
+        "module": "signal_dart",
+        "owner": "r23_1_2_relief",
+        "wave": "r23_1_2"
+      },
+      "witnesses": 2
+    }
+  ],
+  "direct_cue_commits": 406,
+  "flights": [
+    {
+      "mode": "Normal",
+      "outcome": {
+        "clear": true,
+        "hits": 0,
+        "seconds": 178.817,
+        "settled_q": 720
+      },
+      "rank": 3,
+      "route": "orbital_defense",
+      "seed": 19001
+    },
+    {
+      "mode": "Normal",
+      "outcome": {
+        "clear": true,
+        "hits": 1,
+        "seconds": 186.55,
+        "settled_q": 859
+      },
+      "rank": 6,
+      "route": "dead_colony",
+      "seed": 19002
+    },
+    {
+      "mode": "Normal",
+      "outcome": {
+        "clear": true,
+        "hits": 0,
+        "seconds": 199.433,
+        "settled_q": 841
+      },
+      "rank": 8,
+      "route": "crimson_nebula",
+      "seed": 19003
+    },
+    {
+      "mode": "Normal",
+      "outcome": {
+        "clear": true,
+        "hits": 0,
+        "seconds": 183.6,
+        "settled_q": 1195
+      },
+      "rank": 8,
+      "route": "the_hive",
+      "seed": 19004
+    },
+    {
+      "mode": "Normal",
+      "outcome": {
+        "clear": true,
+        "hits": 0,
+        "seconds": 223.033,
+        "settled_q": 1394
+      },
+      "rank": 9,
+      "route": "event_horizon",
+      "seed": 19005
+    },
+    {
+      "mode": "Normal",
+      "outcome": {
+        "clear": true,
+        "hits": 0,
+        "seconds": 167.0,
+        "settled_q": 1312
+      },
+      "rank": 9,
+      "route": "final_armada",
+      "seed": 19006
+    },
+    {
+      "mode": "Expert",
+      "outcome": {
+        "clear": true,
+        "hits": 0,
+        "seconds": 175.367,
+        "settled_q": 769
+      },
+      "rank": 8,
+      "route": "orbital_defense",
+      "seed": 19101
+    },
+    {
+      "mode": "Expert",
+      "outcome": {
+        "clear": true,
+        "hits": 0,
+        "seconds": 184.9,
+        "settled_q": 884
+      },
+      "rank": 11,
+      "route": "dead_colony",
+      "seed": 19102
+    },
+    {
+      "mode": "Expert",
+      "outcome": {
+        "clear": true,
+        "hits": 0,
+        "seconds": 209.917,
+        "settled_q": 882
+      },
+      "rank": 13,
+      "route": "crimson_nebula",
+      "seed": 19103
+    },
+    {
+      "mode": "Expert",
+      "outcome": {
+        "clear": true,
+        "hits": 0,
+        "seconds": 183.867,
+        "settled_q": 1269
+      },
+      "rank": 14,
+      "route": "the_hive",
+      "seed": 19104
+    },
+    {
+      "mode": "Expert",
+      "outcome": {
+        "clear": true,
+        "hits": 0,
+        "seconds": 233.983,
+        "settled_q": 1472
+      },
+      "rank": 14,
+      "route": "event_horizon",
+      "seed": 19105
+    },
+    {
+      "mode": "Expert",
+      "outcome": {
+        "clear": true,
+        "hits": 0,
+        "seconds": 166.683,
+        "settled_q": 1396
+      },
+      "rank": 14,
+      "route": "final_armada",
+      "seed": 19106
+    },
+    {
+      "mode": "Bullet Hell",
+      "outcome": {
+        "clear": true,
+        "hits": 0,
+        "seconds": 173.65,
+        "settled_q": 879
+      },
+      "rank": 3,
+      "route": "orbital_defense",
+      "seed": 19201
+    },
+    {
+      "mode": "Bullet Hell",
+      "outcome": {
+        "clear": true,
+        "hits": 0,
+        "seconds": 188.85,
+        "settled_q": 1078
+      },
+      "rank": 6,
+      "route": "dead_colony",
+      "seed": 19202
+    },
+    {
+      "mode": "Bullet Hell",
+      "outcome": {
+        "clear": true,
+        "hits": 0,
+        "seconds": 190.75,
+        "settled_q": 1221
+      },
+      "rank": 8,
+      "route": "crimson_nebula",
+      "seed": 19203
+    },
+    {
+      "mode": "Bullet Hell",
+      "outcome": {
+        "clear": true,
+        "hits": 0,
+        "seconds": 177.017,
+        "settled_q": 1635
+      },
+      "rank": 8,
+      "route": "the_hive",
+      "seed": 19204
+    },
+    {
+      "mode": "Bullet Hell",
+      "outcome": {
+        "clear": true,
+        "hits": 0,
+        "seconds": 243.533,
+        "settled_q": 2008
+      },
+      "rank": 9,
+      "route": "event_horizon",
+      "seed": 19205
+    },
+    {
+      "mode": "Bullet Hell",
+      "outcome": {
+        "clear": true,
+        "hits": 0,
+        "seconds": 176.817,
+        "settled_q": 1734
+      },
+      "rank": 9,
+      "route": "final_armada",
+      "seed": 19206
+    },
+    {
+      "mode": "Expert Bullet Hell",
+      "outcome": {
+        "clear": true,
+        "hits": 0,
+        "seconds": 184.083,
+        "settled_q": 1098
+      },
+      "rank": 8,
+      "route": "orbital_defense",
+      "seed": 19301
+    },
+    {
+      "mode": "Expert Bullet Hell",
+      "outcome": {
+        "clear": true,
+        "hits": 0,
+        "seconds": 199.717,
+        "settled_q": 1389
+      },
+      "rank": 11,
+      "route": "dead_colony",
+      "seed": 19302
+    },
+    {
+      "mode": "Expert Bullet Hell",
+      "outcome": {
+        "clear": true,
+        "hits": 0,
+        "seconds": 214.917,
+        "settled_q": 1668
+      },
+      "rank": 13,
+      "route": "crimson_nebula",
+      "seed": 19303
+    },
+    {
+      "mode": "Expert Bullet Hell",
+      "outcome": {
+        "clear": true,
+        "hits": 0,
+        "seconds": 205.65,
+        "settled_q": 2242
+      },
+      "rank": 14,
+      "route": "the_hive",
+      "seed": 19304
+    },
+    {
+      "mode": "Expert Bullet Hell",
+      "outcome": {
+        "clear": true,
+        "hits": 0,
+        "seconds": 259.183,
+        "settled_q": 2658
+      },
+      "rank": 14,
+      "route": "event_horizon",
+      "seed": 19305
+    },
+    {
+      "mode": "Expert Bullet Hell",
+      "outcome": {
+        "clear": true,
+        "hits": 0,
+        "seconds": 184.383,
+        "settled_q": 2255
+      },
+      "rank": 14,
+      "route": "final_armada",
+      "seed": 19306
+    }
+  ],
+  "groups": 200,
+  "hazards": {
+    "curves": 316,
+    "rails": 148,
+    "tethers": 16
+  },
+  "live_flights": 24,
+  "model_observations": {
+    "barge": {
+      "bolts": 0,
+      "direct_owners": 0,
+      "direct_owners_committed": 0,
+      "entered": 4,
+      "visible": 4
+    },
+    "bastion": {
+      "bolts": 61,
+      "direct_owners": 53,
+      "direct_owners_committed": 53,
+      "entered": 53,
+      "visible": 53
+    },
+    "broadside": {
+      "bolts": 0,
+      "direct_owners": 0,
+      "direct_owners_committed": 0,
+      "entered": 8,
+      "visible": 8
+    },
+    "brood_carrier": {
+      "bolts": 0,
+      "direct_owners": 0,
+      "direct_owners_committed": 0,
+      "entered": 12,
+      "visible": 12
+    },
+    "bulwark": {
+      "bolts": 0,
+      "direct_owners": 0,
+      "direct_owners_committed": 0,
+      "entered": 8,
+      "visible": 8
+    },
+    "coordinator": {
+      "bolts": 0,
+      "direct_owners": 0,
+      "direct_owners_committed": 0,
+      "entered": 113,
+      "visible": 100
+    },
+    "courier": {
+      "bolts": 0,
+      "direct_owners": 0,
+      "direct_owners_committed": 0,
+      "entered": 34,
+      "visible": 28
+    },
+    "dreadnought": {
+      "bolts": 2,
+      "direct_owners": 12,
+      "direct_owners_committed": 2,
+      "entered": 12,
+      "visible": 12
+    },
+    "escort": {
+      "bolts": 3,
+      "direct_owners": 0,
+      "direct_owners_committed": 0,
+      "entered": 223,
+      "visible": 222
+    },
+    "ghostwing": {
+      "bolts": 0,
+      "direct_owners": 12,
+      "direct_owners_committed": 0,
+      "entered": 12,
+      "visible": 12
+    },
+    "grappler": {
+      "bolts": 0,
+      "direct_owners": 0,
+      "direct_owners_committed": 0,
+      "entered": 8,
+      "visible": 8
+    },
+    "guard": {
+      "bolts": 0,
+      "direct_owners": 0,
+      "direct_owners_committed": 0,
+      "entered": 34,
+      "visible": 34
+    },
+    "lens": {
+      "bolts": 104,
+      "direct_owners": 0,
+      "direct_owners_committed": 0,
+      "entered": 128,
+      "visible": 126
+    },
+    "mender": {
+      "bolts": 0,
+      "direct_owners": 0,
+      "direct_owners_committed": 0,
+      "entered": 4,
+      "visible": 4
+    },
+    "mine": {
+      "bolts": 0,
+      "direct_owners": 0,
+      "direct_owners_committed": 0,
+      "entered": 4,
+      "visible": 4
+    },
+    "needle": {
+      "bolts": 0,
+      "direct_owners": 0,
+      "direct_owners_committed": 0,
+      "entered": 146,
+      "visible": 144
+    },
+    "picket": {
+      "bolts": 0,
+      "direct_owners": 8,
+      "direct_owners_committed": 0,
+      "entered": 8,
+      "visible": 8
+    },
+    "pylon": {
+      "bolts": 0,
+      "direct_owners": 0,
+      "direct_owners_committed": 0,
+      "entered": 8,
+      "visible": 8
+    },
+    "rail": {
+      "bolts": 0,
+      "direct_owners": 0,
+      "direct_owners_committed": 0,
+      "entered": 4,
+      "visible": 4
+    },
+    "relay": {
+      "bolts": 0,
+      "direct_owners": 0,
+      "direct_owners_committed": 0,
+      "entered": 74,
+      "visible": 70
+    },
+    "rook": {
+      "bolts": 680,
+      "direct_owners": 1044,
+      "direct_owners_committed": 263,
+      "entered": 1044,
+      "visible": 1013
+    },
+    "scout": {
+      "bolts": 0,
+      "direct_owners": 0,
+      "direct_owners_committed": 0,
+      "entered": 8,
+      "visible": 8
+    },
+    "wellwright": {
+      "bolts": 0,
+      "direct_owners": 0,
+      "direct_owners_committed": 0,
+      "entered": 8,
+      "visible": 8
+    },
+    "wraith": {
+      "bolts": 0,
+      "direct_owners": 0,
+      "direct_owners_committed": 0,
+      "entered": 206,
+      "visible": 206
+    }
+  },
+  "models": [
+    "barge",
+    "bastion",
+    "broadside",
+    "brood_carrier",
+    "bulwark",
+    "coordinator",
+    "courier",
+    "dreadnought",
+    "escort",
+    "ghostwing",
+    "grappler",
+    "guard",
+    "lens",
+    "mender",
+    "mine",
+    "needle",
+    "picket",
+    "pylon",
+    "rail",
+    "relay",
+    "rook",
+    "scout",
+    "wellwright",
+    "wraith"
+  ],
+  "observed_hazards": {
+    "curve_warnings": 141,
+    "mines": 0,
+    "rails": 70,
+    "tethers": 0
+  },
+  "packet_instances": 1248,
+  "short_cues": [],
+  "source_advisories": [
+    {
+      "margin_s": -0.447,
+      "occurrences": 8,
+      "packet": "r19_gantry_rail"
+    }
+  ],
+  "source_scans": 48,
+  "unique_route_packet_ids": 172
+}

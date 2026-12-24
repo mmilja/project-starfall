@@ -2258,6 +2258,28 @@ jobs:
           $log | Write-Output
           if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^L03 actual menu fixed_repeat=1 loss=1 profile_isolation=1 failures=0$')) { throw "L03 isolated encounter UI verification failed" }
 
+      - name: Verify L06 source-owned warning and real paid Colony flight
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'l06-danger-source'
+          $pilot = (Resolve-Path tools/l06_danger_source_audit.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot res://rc/private_core_entry.tscn -- --l06-mode=0 --l06-route=1 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^L06 danger audit source=2 live=1 failures=0$')) { throw "L06 physical danger audit failed" }
+      - name: Verify L06 exact-source matrix runner and report contracts
+        shell: pwsh
+        run: |
+          python tools/test_encounter_balance_report.py
+          if ($LASTEXITCODE -ne 0) { throw "L06 report contract failed" }
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'l06-encounter-matrix'
+          $pilot = (Resolve-Path tools/l06_encounter_matrix.gd).Path
+          $plan = (Resolve-Path tools/l06_encounter_smoke_plan.json).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot res://rc/private_core_entry.tscn -- "--plan=$plan" 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^L06 matrix shard=0/1 situations=1 cases=4 failures=0$')) { throw "L06 exact source matrix smoke failed" }
+
   windows-rc3-orbital:
     if: ${{ github.event_name == 'workflow_dispatch' || contains(github.event.pull_request.labels.*.name, 'full-checkpoint') }}
     runs-on: windows-2022
