@@ -3081,6 +3081,9 @@ func _draw() -> void:
 				draw_line(at, at + pod.direction * 22, Color("#a5f1f1"), 3, true)
 	if _waves != null and run.is_alive():
 		if visual.get("Core threat sources", false):
+			var pending_rail := _waves.precommit_rail_width()
+			if pending_rail != null:
+				pending_rail.draw_precommit_width(self, field_rect.end.y, visual)
 			for parked in _waves.startup_projectors:
 				if not _waves.world_projectors.any(func(active): return active.kind == parked.kind and active.muzzle == parked.muzzle):
 					parked.draw(self, visual.get("High contrast", false))
