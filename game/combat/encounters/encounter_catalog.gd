@@ -139,12 +139,22 @@ func _validate_wave(wave: Wave) -> void:
 			errors.append("Wave '%s' needs a reachable escape outside the rail." % wave.id)
 	var spawns := _index(wave.spawns, "Spawn in '%s'" % wave.id)
 	var last_launch := 0.0
+	var last_warning:=0.0
+	var repeated:=wave.curves.any(func(e):return e!=null and e.cadence_repeat)
 	for event in wave.curves:
 		if event == null:
 			errors.append("Wave '%s' has a missing curve." % wave.id)
 			continue
-		if not _valid_time(event.warning_at) or not _valid_time(event.lead) or event.lead <= 0 or event.warning_at < last_launch:
-			errors.append("Wave '%s' needs sequential curve warnings with positive lead." % wave.id)
+		if not _valid_time(event.warning_at) or not _valid_time(event.lead) or event.lead <= 0 or event.warning_at < last_warning or (not repeated and event.warning_at < last_launch):
+			errors.append("Wave '%s' needs ordered curve warnings with positive lead." % wave.id)
+		if event.cadence_repeat and not event.physical_origin and event.emitter.is_empty():
+			errors.append("A repeated remote projectile needs its actual named controller.")
+		if event.cadence_repeat:
+			var originals:=wave.curves.filter(func(a):return a!=null and not a.cadence_repeat and a.emitter==event.emitter and a.physical_origin==event.physical_origin and a.mirrored==event.mirrored and is_equal_approx(a.lead,event.lead) and is_equal_approx(a.warning_at+a.lead,event.warning_at))
+			var repeats:=wave.curves.filter(func(a):return a!=null and a.cadence_repeat and a.emitter==event.emitter)
+			if originals.size()!=1 or repeats.size()!=1:errors.append("Unmatched physical Lens repeat.")
+			elif event.cadence_parent_id!=originals[0].attack_id or (not event.cadence_parent_id.is_empty() and event.attack_id!=StringName(String(event.cadence_parent_id)+"__rate2")) or (event.cadence_parent_id.is_empty() and not event.attack_id.is_empty()):
+				errors.append("Unmatched physical controller repeat.")
 		if not event.emitter.is_empty() and not spawns.has(event.emitter):
 			errors.append("Wave '%s' references an unknown curve emitter." % wave.id)
 		if event.physical_origin:
@@ -156,6 +166,7 @@ func _validate_wave(wave: Wave) -> void:
 			elif route.position_at(event.warning_at-owner.at_seconds).distance_to(route.position_at(event.warning_at+event.lead-owner.at_seconds))>0.001:
 				errors.append("Physical emitter must hold its actual origin through commitment.")
 		last_launch = event.warning_at + event.lead
+		last_warning=event.warning_at
 	var marked := {}
 	for event in wave.ambushes:
 		if event == null or not spawns.has(event.spawn_id) or marked.has(event.spawn_id):
@@ -620,5 +631,11 @@ func _validate_controllers(wave: Wave, spawns: Dictionary) -> void:
 			errors.append("Duplicate controller for attack '%s'." % id)
 		owners[id] = spawn
 	for id in attacks:
-		if not owners.has(id):
-			errors.append("Attack '%s' needs an owner." % id)
+		if owners.has(id):continue
+		var attack:Resource=attacks[id]
+		if attack is Wave.CurveEvent and attack.cadence_repeat and owners.has(attack.cadence_parent_id):
+			var owner:Spawn=owners[attack.cadence_parent_id]
+			if enemies[owner.enemy_id].behavior==Enemy.Behavior.DRIFT_PYLON and owner.escort_id==attack.emitter and attack.warning_at>=owner.at_seconds:
+				owners[id]=owner
+				continue
+		errors.append("Attack '%s' needs an owner." % id)

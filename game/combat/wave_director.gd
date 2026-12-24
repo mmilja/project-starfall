@@ -213,6 +213,7 @@ var _clear: Clear
 const GravityCurve = preload("res://combat/encounters/gravity_curve.gd")
 signal curve_launched(curve: GravityCurve)
 var warning_curve: GravityCurve
+var _pending_physical_curves:Dictionary={}
 var _next_curve := 0
 signal controller_resolved(controller_id: StringName, attack_id: StringName, committed: bool, at: float)
 
@@ -237,6 +238,7 @@ func resolve_controllers() -> void:
 		if activation.resolved:
 			continue
 		var owner := activation.owner
+		var actual_id:StringName=activation.rail.attack_id if activation.rail!=null else activation.volley.attack_id
 		var present := not _due(_wave_started_at + owner.at_seconds) or _member(owner.id, _time) != null
 		var escort: LiveEnemy
 		if activation.volley != null:
@@ -257,7 +259,7 @@ func resolve_controllers() -> void:
 					if mirrored:
 						curve.origin.x = GravityCurve.FIELD_WIDTH - curve.origin.x
 					curve.controller_id = owner.id
-					curve.attack_id = owner.controlled_attack_id
+					curve.attack_id = actual_id
 					curve.emitter_id = owner.escort_id
 					curve.bolt_index = activation.guides.size()
 					curve.threat_source = ThreatSource.new(ThreatSource.Kind.ENEMY_MUZZLE, escort.spawn.id, escort.serial, curve.position_at(0.0), activation.boundary)
@@ -266,23 +268,23 @@ func resolve_controllers() -> void:
 			continue
 		var live_owner:=_member(owner.id,_time)
 		var effect:=&"rail" if activation.rail!=null else &"curve"
-		if present and not _support_permits(live_owner,owner.controlled_attack_id,effect,activation.boundary):present=false
+		if present and not _support_permits(live_owner,actual_id,effect,activation.boundary):present=false
 		activation.charging = false
 		activation.resolved = true
 		activation.committed = present
 		if not present and activation.rail != null and activation.disabled_by_hit:
-			objective_fact.emit(_encounter.waves[wave_index].id, owner.id, &"rail_cancel", -1, 0, owner.controlled_attack_id)
-		controller_resolved.emit(owner.id, owner.controlled_attack_id, present, activation.boundary if present else _time)
+			objective_fact.emit(_encounter.waves[wave_index].id, owner.id, &"rail_cancel", -1, 0, actual_id)
+		controller_resolved.emit(owner.id, actual_id, present, activation.boundary if present else _time)
 		if present:
 			for curve in activation.guides:
 				curve.launched_at = activation.boundary
 				curve_launched.emit(curve)
 			if activation.rail!=null:
-				_support_commit(live_owner,owner.controlled_attack_id,effect,activation.boundary,[],{"attack_id":owner.controlled_attack_id,"left":activation.rail.left,"right":activation.rail.right,"escape_x":activation.rail.escape_x,"ends_at":_wave_started_at+activation.rail.ends_at()})
+				_support_commit(live_owner,actual_id,effect,activation.boundary,[],{"attack_id":actual_id,"left":activation.rail.left,"right":activation.rail.right,"escape_x":activation.rail.escape_x,"ends_at":_wave_started_at+activation.rail.ends_at()})
 			else:
 				var origins:Array[Vector2]=[]
 				for curve in activation.guides:origins.append(curve.position_at(0.0))
-				_support_commit(live_owner,owner.controlled_attack_id,effect,activation.boundary,[owner.escort_id],{"attack_id":owner.controlled_attack_id,"origins":origins})
+				_support_commit(live_owner,actual_id,effect,activation.boundary,[owner.escort_id],{"attack_id":actual_id,"origins":origins})
 		activation.guides.clear()
 
 
@@ -973,6 +975,9 @@ func advance(time: float) -> void:
 
 func _step_curves() -> void:
 	var curves := _encounter.waves[wave_index].curves
+	if curves.any(func(event):return event.cadence_repeat):
+		_step_independent_curves(curves)
+		return
 	while _next_curve < curves.size():
 		var event := curves[_next_curve]
 		if activations.has(event.attack_id):
@@ -1020,6 +1025,55 @@ func _step_curves() -> void:
 					curve_launched.emit(warning_curve)
 		warning_curve = null
 		_next_curve += 1
+
+
+func visible_curve_warnings()->Array[GravityCurve]:
+	var result:Array[GravityCurve]=[]
+	if not _pending_physical_curves.is_empty():
+		for cue in _pending_physical_curves.values():result.append(cue)
+	elif warning_curve!=null:result.append(warning_curve)
+	return result
+
+## Overlapping independent physical Lens cues. Each pending curve has
+## a separate locked actual muzzle and complete warning before launch.
+func _step_independent_curves(curves:Array[WaveDefinition.CurveEvent])->void:
+	while _next_curve<curves.size():
+		var event:=curves[_next_curve]
+		if activations.has(event.attack_id):_next_curve+=1;continue
+		if not _due(_wave_started_at+event.warning_at):break
+		var owner:=_member(event.emitter,_time)
+		if owner!=null or event.emitter.is_empty():
+			var cue:=GravityCurve.new(event.mirrored)
+			cue.visual_source_owner=event.emitter;cue.emitter_id=event.emitter
+			if event.physical_origin and owner!=null:
+				cue.origin=owner.position
+				if event.mirrored:cue.origin.x=GravityCurve.FIELD_WIDTH-cue.origin.x
+			_pending_physical_curves[_next_curve]=cue
+		_next_curve+=1
+	for index in _pending_physical_curves.keys():
+		var event:=curves[index];var cue:GravityCurve=_pending_physical_curves[index]
+		var owner:=_member(event.emitter,_time)
+		if owner==null and not event.emitter.is_empty():
+			_pending_physical_curves.erase(index)
+			continue
+		var commit:=_wave_started_at+event.warning_at+event.lead
+		if not _due(commit):continue
+		var muzzle:=cue.position_at(0)
+		var key:=StringName("curve_%d"%index)
+		if event.physical_origin:
+			if owner!=null and owner.position.distance_to(muzzle)<=.001 and _support_permits(owner,key,&"curve",commit):
+				cue.launched_at=commit
+				cue.threat_source=ThreatSource.new(ThreatSource.Kind.ENEMY_MUZZLE,owner.spawn.id,owner.serial,muzzle,commit)
+				curve_launched.emit(cue)
+				_support_commit(owner,key,&"curve",commit,[],{"origin":muzzle,"emitter":owner.spawn.id})
+		else:
+			var projector:WorldProjector=_curve_projector_by_index.get(index)
+			if projector!=null:
+				cue.launched_at=commit
+				cue.threat_source=ThreatSource.new(ThreatSource.Kind.WORLD_FIXTURE,projector.id,index,muzzle,commit)
+				curve_launched.emit(cue)
+		_pending_physical_curves.erase(index)
+	warning_curve=_pending_physical_curves.values()[0] if not _pending_physical_curves.is_empty() else null
 
 
 func repair_target(mender: LiveEnemy) -> LiveEnemy:
@@ -1467,6 +1521,15 @@ func _set_world_projectors(wave: WaveDefinition) -> void:
 		var event := wave.curves[i]
 		if event.physical_origin or activations.has(event.attack_id):
 			continue
+		# A repeated remotely controlled shot uses the exact existing
+		# projector, not a second artwork or a displaced physical source.
+		if event.cadence_repeat:
+			for earlier in i:
+				var prior:=wave.curves[earlier]
+				if not prior.cadence_repeat and prior.emitter==event.emitter and prior.mirrored==event.mirrored and _curve_projector_by_index.has(earlier):
+					_curve_projector_by_index[i]=_curve_projector_by_index[earlier]
+					break
+			if _curve_projector_by_index.has(i):continue
 		var curve := GravityCurve.new(event.mirrored)
 		var key := StringName("%s/%d/gravity_emitter/%d" % [_encounter.id, wave_index, i])
 		var projector := WorldProjector.new(key, curve.position_at(0.0), WorldProjector.Kind.CURVE)
@@ -1509,10 +1572,19 @@ func _begin_wave() -> void:
 				activation.start = _time + volley.warning_at
 				activation.boundary = activation.start + volley.lead
 		activations[spawn.controlled_attack_id] = activation
+		for volley in wave.curves:
+			if not volley.cadence_repeat or volley.cadence_parent_id!=spawn.controlled_attack_id:continue
+			var repeated_activation:=Activation.new();repeated_activation.owner=spawn;repeated_activation.volley=volley
+			for escort in wave.spawns:
+				if escort.id==spawn.escort_id:repeated_activation.escort_at=_time+escort.at_seconds;break
+			repeated_activation.start=_time+volley.warning_at
+			repeated_activation.boundary=repeated_activation.start+volley.lead
+			activations[volley.attack_id]=repeated_activation
 	_set_world_projectors(wave)
 	sequences.clear()
 	_next_curve = 0
 	warning_curve = null
+	_pending_physical_curves.clear()
 	for group in wave.groups:
 		if group.firing_rate_multiplier==2:
 			var members:={}

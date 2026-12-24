@@ -3149,13 +3149,13 @@ func _draw() -> void:
 					projector.draw(self, visual.get("High contrast", false), Color("ff956f") if _waves.rail_active(rail) else Color("ffe399"))
 			if sector_id == SectorCatalog.HORIZON.id and not visual.get("Core threat sources", false):
 				draw_texture(preload("res://art/event_horizon/gap.svg"), Vector2(rail.escape_x - 30, 794))
-	if _waves != null and run.is_alive() and _waves.warning_curve != null:
-		var cue := _waves.warning_curve
-		if visual.get("Core threat sources", false) and not cue.visual_source_owner.is_empty():
-			var source := _waves._member(cue.visual_source_owner, run.elapsed_time)
-			if source != null:
-				draw_dashed_line(source.position, cue.position_at(0.0), Color.WHITE if visual.get("High contrast", false) else Color("ffe3a0"), 2, 8)
-		cue.draw_warning(self, visual)
+	if _waves != null and run.is_alive():
+		for cue in _waves.visible_curve_warnings():
+			if visual.get("Core threat sources", false) and not cue.visual_source_owner.is_empty():
+				var source := _waves._member(cue.visual_source_owner, run.elapsed_time)
+				if source != null:
+					draw_dashed_line(source.position, cue.position_at(0.0), Color.WHITE if visual.get("High contrast", false) else Color("ffe3a0"), 2, 8)
+			cue.draw_warning(self, visual)
 	if run.is_alive() and fixture_hazards and run.elapsed_time >= _next_burst_at - WARNING_SECONDS:
 		var width: float = 2.0 * (BOLT_X_OFFSETS.back() + BOLT_RADIUS)
 		var lane := Rect2(BURST_ORIGIN.x - width * 0.5, BURST_ORIGIN.y,

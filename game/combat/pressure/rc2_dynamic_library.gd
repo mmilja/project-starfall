@@ -468,17 +468,17 @@ static func legality(wave:WaveDefinition,catalog:Catalog,strategy:Dictionary={})
 					count+=1;fire=(clocks[count] if count<clocks.size() else INF) if rate==2 else fire+Threat.ROOK_INTERVAL
 				if count!=clocks.size() or route.travel_seconds<clocks.back()+.5:return _bad("Broadside requires finite alternating visible commitments and recovery")
 			Enemy.Behavior.DRIFT_PYLON:
-				var owned:=wave.curves.filter(func(ev):return ev.attack_id==spawn.controlled_attack_id and not ev.attack_id.is_empty())
-				if enemy.model_id!=&"pylon" or owned.size()!=1:return _bad("Pylon lacks exact owned curve")
-				var event:WaveDefinition.CurveEvent=owned[0]
-				if not event.physical_origin or not event.additional_mirrors.is_empty() or event.emitter!=spawn.escort_id or event.lead<.6:return _bad("Pylon must assist one physical visible Lens")
-				var local_start:=event.warning_at-spawn.at_seconds
-				var local_commit:=local_start+event.lead
-				if local_start<.5 or local_commit>=route.travel_seconds:return _bad("Pylon cannot charge outside its lifetime")
-				var at:=route.position_at(local_start)
-				if not Field.CLASSIC.has_point(at):return _bad("Pylon hidden during charge")
-				for tick in range(floori(local_start*60),ceili(local_commit*60)+1):
-					if route.position_at(float(tick)/60).distance_to(at)>.01:return _bad("Pylon moves during physical charge")
+				var owned:=wave.curves.filter(func(ev):return ev.owned_by(spawn.controlled_attack_id))
+				if enemy.model_id!=&"pylon" or owned.size() not in [1,2]:return _bad("Pylon lacks exact owned curves")
+				for event:WaveDefinition.CurveEvent in owned:
+					if not event.physical_origin or not event.additional_mirrors.is_empty() or event.emitter!=spawn.escort_id or event.lead<.6:return _bad("Pylon must assist one physical visible Lens")
+					var local_start:=event.warning_at-spawn.at_seconds
+					var local_commit:=local_start+event.lead
+					if local_start<.5 or local_commit>=route.travel_seconds:return _bad("Pylon cannot charge outside its lifetime")
+					var at:=route.position_at(local_start)
+					if not Field.CLASSIC.has_point(at):return _bad("Pylon hidden during charge")
+					for tick in range(floori(local_start*60),ceili(local_commit*60)+1):
+						if route.position_at(float(tick)/60).distance_to(at)>.01:return _bad("Pylon moves during physical charge")
 			Enemy.Behavior.GRAPPLER:
 				var owned:=wave.tethers.filter(func(t):return t.owner_id==spawn.id)
 				if enemy.model_id!=&"grappler" or owned.size()!=1:return _bad("Grappler lacks exact finite tether")
@@ -689,7 +689,9 @@ static func legality(wave:WaveDefinition,catalog:Catalog,strategy:Dictionary={})
 			start=mini(start,f+tick-1);finish=maxi(finish,f+tick)
 			band.x=minf(band.x,minf(a.x,b.x)-5);band.y=maxf(band.y,maxf(a.x,b.x)+5)
 		if finish<0:return _bad("Missing actual curve contact geometry")
-		hazards.append({"id":StringName("curve:%d"%index),"kind":&"curve","span":Vector2i(start,finish),"band":band,"cue":c,"independent":true,"closure":false})
+		var hazard:={"id":StringName("curve:%d"%index),"kind":&"curve","span":Vector2i(start,finish),"band":band,"cue":c,"independent":true,"closure":false}
+		if wave.curves.any(func(other):return other.cadence_repeat and other.emitter==event.emitter):hazard.channel=owner.id
+		hazards.append(hazard)
 		meaningful.append(Vector2i(c,f+90));duration=maxi(duration,f+90)
 	for group in wave.groups:
 		var members:={}
@@ -835,7 +837,7 @@ static func source_price_facts(wave:WaveDefinition,catalog:Catalog)->Dictionary:
 		if def.model_id==&"mender":facts.links.append({"a":actor.id,"b":actor.escort_id,"kind":&"repair"})
 		if def.model_id==&"pylon":
 			for i in wave.curves.size():
-				if wave.curves[i].attack_id==actor.controlled_attack_id:facts.links.append({"a":actor.id,"b":StringName("curve:%d"%i),"kind":&"owned_attack"})
+				if wave.curves[i].owned_by(actor.controlled_attack_id):facts.links.append({"a":actor.id,"b":StringName("curve:%d"%i),"kind":&"owned_attack"})
 		if def.model_id==&"grappler":
 			for tether in wave.tethers:
 				if tether.owner_id==actor.id:facts.links.append({"a":tether.anchor_id,"b":StringName("tether:%s"%tether.id),"kind":&"owned_attack"})
@@ -1125,6 +1127,23 @@ static func _apply_mixed_pressure(enc:CombatEncounter,w:WaveDefinition,route:Str
 static func apply_pressure_revision(enc:CombatEncounter,w:WaveDefinition,route:String,revision:int,right:bool)->Dictionary:
 	var baseline:=_apply_mixed_pressure(enc,w,route,revision,right,Shared.apply_packet(enc,w,route,mini(revision,2)))
 	if not baseline.ok or revision<4:return baseline
+	# The shared Lens route holds its real station through both full cues,
+	# without extending flight duration, changing start/end or stock fire.
+	if revision>=5:
+		for event in w.curves:
+			if not event.physical_origin or not event.attack_id.is_empty():continue
+			var owner:SpawnEvent
+			for actor in w.spawns:
+				if actor.id==event.emitter:owner=actor;break
+			if owner==null:return _bad("Missing autonomous physical Lens")
+			for i in enc.routes.size():
+				var path:FlightRoute=enc.routes[i]
+				if path.id!=owner.route_id:continue
+				if path.points.size()!=5 or path.points[0]!=path.points[1] or path.points[1]!=path.points[2]:return _bad("Unexpected Lens hold source")
+				var moved:=path.duplicate(false) as FlightRoute
+				moved.points=path.points.duplicate();moved.points.insert(3,path.points[2])
+				enc.routes[i]=moved
+				break
 	# The protected equipment teaching formation must keep its exact
 	# demonstrated source geometry in EVERY derived mode, not just Normal.
 	var recipe:=load("res://combat/strategy/campaign_strategy_recipe.gd")

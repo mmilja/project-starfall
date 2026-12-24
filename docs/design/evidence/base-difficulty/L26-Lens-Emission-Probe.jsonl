@@ -1,0 +1,8 @@
+{"actual":{"lens_rate_lens0":[2.05],"lens_rate_lens1":[4.25]},"cancel":false,"expected":{"lens_rate_lens0":[2.05],"lens_rate_lens1":[4.25]},"ok":true,"overlap_cue_ticks":0,"rate":1,"right":false}
+{"actual":{"lens_rate_lens0":[2.05],"lens_rate_lens1":[4.25]},"cancel":true,"expected":{"lens_rate_lens0":[2.05],"lens_rate_lens1":[4.25]},"ok":true,"overlap_cue_ticks":0,"rate":1,"right":false}
+{"actual":{"lens_rate_lens0":[2.05,3.3],"lens_rate_lens1":[4.25,5.5]},"cancel":false,"expected":{"lens_rate_lens0":[2.05,3.3],"lens_rate_lens1":[4.25,5.5]},"ok":true,"overlap_cue_ticks":18,"rate":2,"right":false}
+{"actual":{"lens_rate_lens0":[2.05],"lens_rate_lens1":[4.25,5.5]},"cancel":true,"expected":{"lens_rate_lens0":[2.05],"lens_rate_lens1":[4.25,5.5]},"ok":true,"overlap_cue_ticks":0,"rate":2,"right":false}
+{"actual":{"lens_rate_lens0":[2.05],"lens_rate_lens1":[4.25]},"cancel":false,"expected":{"lens_rate_lens0":[2.05],"lens_rate_lens1":[4.25]},"ok":true,"overlap_cue_ticks":0,"rate":1,"right":true}
+{"actual":{"lens_rate_lens0":[2.05],"lens_rate_lens1":[4.25]},"cancel":true,"expected":{"lens_rate_lens0":[2.05],"lens_rate_lens1":[4.25]},"ok":true,"overlap_cue_ticks":0,"rate":1,"right":true}
+{"actual":{"lens_rate_lens0":[2.05,3.3],"lens_rate_lens1":[4.25,5.5]},"cancel":false,"expected":{"lens_rate_lens0":[2.05,3.3],"lens_rate_lens1":[4.25,5.5]},"ok":true,"overlap_cue_ticks":18,"rate":2,"right":true}
+{"actual":{"lens_rate_lens0":[2.05],"lens_rate_lens1":[4.25,5.5]},"cancel":true,"expected":{"lens_rate_lens0":[2.05],"lens_rate_lens1":[4.25,5.5]},"ok":true,"overlap_cue_ticks":0,"rate":2,"right":true}

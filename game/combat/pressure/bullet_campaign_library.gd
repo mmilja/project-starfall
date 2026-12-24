@@ -201,6 +201,18 @@ static func apply_double_rate(enc:CombatEncounter,wave:WaveDefinition)->void:
 		var copy:=group.duplicate(false) as ConductorGroup
 		copy.firing_rate_multiplier=2
 		wave.groups[i]=copy
+	# One additional actual autonomous Lens shot. The common base has
+	# already admitted a visible hold for its complete second warning.
+	var extra:Array[WaveDefinition.CurveEvent]=[]
+	for event in wave.curves:
+		if not event.physical_origin or event.cadence_repeat:continue
+		var copy:=event.duplicate(false) as WaveDefinition.CurveEvent
+		copy.warning_at=event.warning_at+event.lead;copy.cadence_repeat=true
+		if not event.attack_id.is_empty():
+			copy.cadence_parent_id=event.attack_id;copy.attack_id=StringName(String(event.attack_id)+"__rate2")
+		extra.append(copy)
+	wave.curves.append_array(extra)
+	if not extra.is_empty():wave.curves.sort_custom(func(a,b):return a.warning_at<b.warning_at)
 
 static func compare_packet(template:String,variant:String,right:bool,wings:Array,route:="",wave_id:="density_probe",pressure_revision:=0,double_rate:=false)->Dictionary:
 	var enc:=CombatEncounter.new();enc.id=&"rc2_bullet_density_probe"
@@ -429,6 +441,7 @@ static func compile(route:String,seed:String,expert:=false,paced_expert:=false,h
 				var changed:=original.duplicate(false) as WaveDefinition
 				changed.spawns=original.spawns.duplicate()
 				changed.groups=original.groups.duplicate()
+				changed.curves=original.curves.duplicate()
 				encounter.waves[index]=changed
 				AuthoredRate.apply(encounter,changed)
 			continue
@@ -437,6 +450,7 @@ static func compile(route:String,seed:String,expert:=false,paced_expert:=false,h
 		var wave:=original.duplicate(false) as WaveDefinition
 		wave.spawns=original.spawns.duplicate()
 		wave.groups=original.groups.duplicate()
+		wave.curves=original.curves.duplicate()
 		encounter.waves[index]=wave
 		for i in density.wings.size():
 			add_wing(encounter,wave,String(wave.id)+"_bh_"+str(i),metadata.right,density.wings[i],route,pressure_revision)
@@ -467,7 +481,7 @@ static func compile(route:String,seed:String,expert:=false,paced_expert:=false,h
 		elif density_level==2 and pressure_revision>=5 and not base.added.has(wave.id) and wave.terminal_encounter==null:
 			var direct:=AuthoredRate.prove(wave,catalog)
 			if not direct.ok:return _bad("Original direct subcertificate rejected "+String(wave.id)+": "+direct.reason)
-			if not direct.rows.is_empty():
+			if not direct.rows.is_empty() or not direct.get("projection_rows",[]).is_empty():
 				authored_rate[wave.id]=direct
 				cost+=direct.premium_q
 		row.start_q=total;total+=cost;row.end_q=total;row.debit_q=cost
