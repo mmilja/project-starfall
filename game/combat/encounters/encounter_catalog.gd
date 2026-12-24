@@ -246,12 +246,12 @@ func _validate_wave(wave: Wave) -> void:
 				var clear:=clears.get(wave.clear_id) as Clear
 				var path:=routes.get(spawn.route_id) as Route
 				var ordinary:=enemy.behavior in [Enemy.Behavior.ROOK,Enemy.Behavior.BASTION]
-				var valid_rate:=spawn.firing_rate_multiplier==2 and enemy.behavior in preload("res://combat/strategy/direct_cadence.gd").TYPES and path!=null and clear!=null and spawn.demonstration_module.is_empty() and not spawn.jammed_intent and (not marked.has(spawn.id) or enemy.behavior==Enemy.Behavior.ROOK)
+				var valid_rate:=spawn.firing_rate_multiplier==2 and (enemy.behavior in preload("res://combat/strategy/direct_cadence.gd").TYPES or enemy.behavior==Enemy.Behavior.WELLWRIGHT) and path!=null and clear!=null and spawn.demonstration_module.is_empty() and not spawn.jammed_intent and (not marked.has(spawn.id) or enemy.behavior==Enemy.Behavior.ROOK)
 				if valid_rate and not ordinary:
 					valid_rate=path.exits_on_completion and spawn.id not in clear.required_carriers and spawn.reward_id.is_empty()
 				if valid_rate and enemy.behavior==Enemy.Behavior.BASTION:
 					valid_rate=spawn.attack_interval_seconds*.5>.95 and spawn.core_open_seconds>0
-				if valid_rate and enemy.behavior!=Enemy.Behavior.ROOK and path.exits_on_completion and spawn.id not in clear.required_carriers:
+				if valid_rate and enemy.behavior not in [Enemy.Behavior.ROOK,Enemy.Behavior.WELLWRIGHT] and path.exits_on_completion and spawn.id not in clear.required_carriers:
 					valid_rate=preload("res://combat/strategy/direct_cadence.gd").valid(spawn,path,enemy.behavior,_field,enemy.radius)
 				if not valid_rate:errors.append("Invalid explicit firing-rate source %s."%spawn.id)
 			if spawn.rook_cadence_multiplier!=1:
@@ -554,7 +554,7 @@ func _validate_groups(wave: Wave, spawns: Dictionary, ambushes: Dictionary) -> v
 			continue
 		if not _valid_time(group.first_cue) or not is_finite(group.lead) or group.lead <= RunState.TIME_EPSILON or not is_finite(group.rest) or group.rest <= 0.0:
 			errors.append("Conductor group needs valid cue, lead and rest times.")
-		if group.firing_rate_multiplier not in [1,2] or (group.firing_rate_multiplier==2 and not group.finite_exit_withdrawal):
+		if group.firing_rate_multiplier not in [1,2]:
 			errors.append("Invalid finite doubled conductor cadence.")
 		var members := group.escorts.duplicate()
 		members.push_front(group.coordinator)
@@ -572,12 +572,14 @@ func _validate_groups(wave: Wave, spawns: Dictionary, ambushes: Dictionary) -> v
 			if group.firing_rate_multiplier==2 and index>0:
 				var leader:=spawns.get(group.coordinator) as Spawn
 				var leader_path:=routes.get(leader.route_id) as Route if leader!=null else null
-				if route==null or leader_path==null or not route.exits_on_completion or not leader_path.exits_on_completion:
-					errors.append("Doubled conductor requires finite living members.")
+				if route==null or leader_path==null or route.exits_on_completion!=leader_path.exits_on_completion or group.finite_exit_withdrawal!=route.exits_on_completion:
+					errors.append("Doubled conductor requires matching finite or held living members.")
 					continue
-				var end_at:=minf(spawn.at_seconds+route.travel_seconds,leader.at_seconds+leader_path.travel_seconds)
-				var stock:=group.clocks(index-1,end_at,1)
-				var faster:=group.clocks(index-1,end_at,2)
+				var held:=not route.exits_on_completion
+				# Same authored hold reference; it does not cap a live held source.
+				var end_at:=minf(spawn.at_seconds+route.travel_seconds,leader.at_seconds+leader_path.travel_seconds)+(8.0 if held else 0.0)
+				var stock:=group.held_clocks(index-1,end_at,1) if held else group.clocks(index-1,end_at,1)
+				var faster:=group.held_clocks(index-1,end_at,2) if held else group.clocks(index-1,end_at,2)
 				if faster.size()<=stock.size():
 					errors.append("Doubled conductor escort lacks an extra visible firing opportunity.")
 				for fire in faster:

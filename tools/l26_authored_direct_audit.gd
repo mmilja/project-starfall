@@ -20,7 +20,8 @@ func _initialize()->void:
 			enc.waves=[wave,parent.encounter.waves.back()]
 			var director:=Director.new(enc);var emitter:=Threat.new()
 			if not director.validation_errors.is_empty():failures+=1;printerr(director.validation_errors);continue
-			var rows:Array=parent.authored_rate[wave_id].rows
+			var rows:Array=parent.authored_rate[wave_id].rows.filter(func(r):return not r.get("linked",false))
+			if rows.is_empty():continue
 			var due:Dictionary={};var got:Dictionary={};var start:Dictionary={}
 			var duration:float=0
 			for row in rows:

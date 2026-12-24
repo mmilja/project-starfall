@@ -483,12 +483,12 @@ static func legality(wave:WaveDefinition,catalog:Catalog,strategy:Dictionary={})
 				var owned:=wave.tethers.filter(func(t):return t.owner_id==spawn.id)
 				if enemy.model_id!=&"grappler" or owned.size()!=1:return _bad("Grappler lacks exact finite tether")
 			Enemy.Behavior.WELLWRIGHT:
-				for index in Wellwright.COUNT:
-					var fire:=spawn.attack_at_seconds+index*Wellwright.INTERVAL
+				for index in Wellwright.count(spawn.firing_rate_multiplier):
+					var fire:=Wellwright.clock(spawn.attack_at_seconds,index,spawn.firing_rate_multiplier)
 					var f:=roundi((spawn.at_seconds+fire)*60.0)
 					var cue:=roundi((spawn.at_seconds+fire-Wellwright.WARNING)*60.0)
 					var e:=ceili((spawn.at_seconds+fire+Wellwright.DURATION)*60.0)
-					var lens:=Wellwright.lens(route.position_at(fire),enemy.radius,index)
+					var lens:=Wellwright.lens(route.position_at(fire),enemy.radius,Wellwright.phase(index,spawn.firing_rate_multiplier))
 					hazards.append({"id":StringName("%s:well%d"%[spawn.id,index]),"kind":&"rail","span":Vector2i(f,e),"band":Vector2(lens.x-Wellwright.WIDTH*.5,lens.x+Wellwright.WIDTH*.5),"cue":cue,"independent":true,"closure":true})
 					meaningful.append(Vector2i(cue,e));duration=maxi(duration,e)
 			Enemy.Behavior.DREADNOUGHT,Enemy.Behavior.GHOSTWING,Enemy.Behavior.PICKET:

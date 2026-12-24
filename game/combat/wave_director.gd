@@ -91,6 +91,8 @@ class LiveEnemy:
 	var next_attack_at: float
 	var spent := false
 	var lane_index := 0
+	var well_warning_index:=0
+	var well_pending:Array[Dictionary]=[]
 	var lane_locked := false
 	var lane_origin := Vector2.ZERO
 	var picket_direction := Vector2.DOWN
@@ -1031,6 +1033,9 @@ const Wellwright:=preload("res://combat/strategy/wellwright_pattern.gd")
 
 func _resolve_wellwright(enemy:LiveEnemy)->void:
 	if enemy.withdrawing() or enemy.visibility<1.0 or enemy.position.y<0.0:return
+	if enemy.spawn.firing_rate_multiplier==2:
+		_resolve_faster_wellwright(enemy)
+		return
 	if not enemy.lane_locked and _due(enemy.next_attack_at-Wellwright.WARNING):
 		enemy.lane_locked=true;enemy.lane_origin=enemy.position
 	if enemy.lane_locked and _due(enemy.next_attack_at):
@@ -1048,6 +1053,29 @@ func _resolve_wellwright(enemy:LiveEnemy)->void:
 		enemy.lane_locked=false
 		enemy.lane_index+=1
 		enemy.next_attack_at=enemy.next_attack_at+Wellwright.INTERVAL if enemy.lane_index<Wellwright.COUNT else INF
+
+## Independent visible cue record per real pulse, including the 0.1s
+## overlap of consecutive full-duration tells. Death removes uncommitted
+## cues with their physical owner; committed field pulses remain.
+func _resolve_faster_wellwright(enemy:LiveEnemy)->void:
+	var count:=Wellwright.count(2)
+	while enemy.well_warning_index<count:
+		var fire:=enemy.started_at+Wellwright.clock(enemy.spawn.attack_at_seconds,enemy.well_warning_index,2)
+		if not _due(fire-Wellwright.WARNING):break
+		enemy.well_pending.append({"at":fire,"center":enemy.position,"index":Wellwright.phase(enemy.well_warning_index,2)})
+		enemy.well_warning_index+=1
+	while not enemy.well_pending.is_empty() and _due(enemy.well_pending[0].at):
+		var cue:Dictionary=enemy.well_pending.pop_front()
+		if enemy.position.distance_to(cue.center)<=.01:
+			var pulse:=Mine.new()
+			pulse.field_pulse_index=cue.index; pulse.spawn=enemy.spawn
+			pulse.origin=Wellwright.lens(cue.center,enemy.radius,cue.index)
+			pulse.active_at=_time;pulse.ends_at=_time+Wellwright.DURATION;pulse.active=true
+			pulse.deploying_enemy_id=enemy.spawn.id
+			pulse.threat_source=ThreatSource.new(ThreatSource.Kind.ENEMY_MUZZLE,enemy.spawn.id,enemy.serial,pulse.origin,_time)
+			mines.append(pulse)
+		enemy.lane_index+=1
+	enemy.next_attack_at=enemy.started_at+Wellwright.clock(enemy.spawn.attack_at_seconds,enemy.lane_index,2) if enemy.lane_index<count else INF
 
 func resolve_specials() -> void:
 	# Projectile damage for this step has already been applied.
@@ -1494,13 +1522,15 @@ func _begin_wave() -> void:
 			for i in group.escorts.size():
 				var actor:Spawn=members[group.escorts[i]]
 				var end_at:=minf(leader_end,actor.at_seconds+(_catalog.routes[actor.route_id] as Route).travel_seconds)
-				var clocks:=group.clocks(i,end_at,2)
-				if clocks.is_empty():continue
+				var held:=not group.finite_exit_withdrawal
+				var clocks:Array[float]=[]
+				if not held:clocks=group.clocks(i,end_at,2)
+				if not held and clocks.is_empty():continue
 				var sequence:=Sequence.new()
 				sequence.group=group;sequence.index=i
-				sequence.due=_time+clocks[0]-group.lead
+				sequence.due=_time+(group.first_cue+i*group.lead if held else float(clocks[0])-group.lead)
 				sequence.repeat_period=(float(group.escorts.size())*group.lead+group.rest)*.5
-				sequence.last_fire=_time+clocks.back()
+				sequence.last_fire=INF if held else _time+float(clocks.back())
 				sequences.append(sequence)
 		else:
 			var sequence := Sequence.new()

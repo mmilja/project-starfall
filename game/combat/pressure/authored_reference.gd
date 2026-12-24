@@ -95,8 +95,8 @@ static func wave_facts(wave: WaveDefinition, catalog: Catalog) -> Dictionary:
 			spawn.jammed_intent or ambushes.has(spawn.id))
 		rows.append({"id": spawn.id, "q": q, "spans": [seconds(start, end)]})
 		if enemy.behavior==Enemy.Behavior.WELLWRIGHT:
-			for i in Wellwright.COUNT:
-				var fire:=spawn.at_seconds+spawn.attack_at_seconds+i*Wellwright.INTERVAL
+			for i in Wellwright.count(spawn.firing_rate_multiplier):
+				var fire:=spawn.at_seconds+Wellwright.clock(spawn.attack_at_seconds,i,spawn.firing_rate_multiplier)
 				var id:=StringName("%s:well%d"%[spawn.id,i])
 				var q_pulse:=ceili(5.0+2.0*Wellwright.WIDTH/Field.CLASSIC.size.x+Wellwright.DURATION-.000001)
 				rows.append({"id":id,"q":q_pulse,"spans":[seconds(fire-Wellwright.WARNING,fire+Wellwright.DURATION)]})

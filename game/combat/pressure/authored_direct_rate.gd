@@ -38,6 +38,11 @@ static func apply(enc:CombatEncounter,wave:WaveDefinition)->void:
 		var copy:=actor.duplicate(false) as SpawnEvent
 		copy.firing_rate_multiplier=2
 		wave.spawns[i]=copy
+	for i in wave.groups.size():
+		var group:=wave.groups[i]
+		var copy:=group.duplicate(false) as ConductorGroup
+		copy.firing_rate_multiplier=2
+		wave.groups[i]=copy
 
 ## Direct-source subcertificate for the original waves. All actual direct
 ## bands are checked against the unchanged conservative witness validator.
@@ -84,6 +89,36 @@ static func prove(wave:WaveDefinition,catalog:Catalog)->Dictionary:
 		var q:=ceili(float(Reference.QUARTERS[def.behavior])*maxi(0,faster.size()-stock.size())/maxi(1,stock.size()))
 		premium+=q
 		rows.append({"id":actor.id,"held":held,"stock":stock,"faster":faster,"premium_q":q,"finite_capped":faster.size()<=stock.size()})
+	for group in wave.groups:
+		if group.firing_rate_multiplier!=2:continue
+		var members:={}
+		for spawn in wave.spawns:members[spawn.id]=spawn
+		var leader:SpawnEvent=members[group.coordinator]
+		var leader_path:FlightRoute=catalog.routes[leader.route_id]
+		for index in group.escorts.size():
+			var actor:SpawnEvent=members[group.escorts[index]]
+			var path:FlightRoute=catalog.routes[actor.route_id]
+			var def:EnemyDefinition=catalog.enemies[actor.enemy_id]
+			var end_at:=minf(leader.at_seconds+leader_path.travel_seconds,actor.at_seconds+path.travel_seconds)+Reference.HOLD_REFERENCE_SECONDS
+			var stock:=group.held_clocks(index,end_at,1)
+			var faster:=group.held_clocks(index,end_at,2)
+			if stock.is_empty() or faster.size()<=stock.size():return {"ok":false,"reason":"No extra held escort clock "+String(actor.id)}
+			for shot in faster.size():
+				var fire:=faster[shot];var cue:=fire-group.lead
+				var f:=roundi(fire*60);var c:=roundi(cue*60)
+				var muzzle:=path.position_at(fire-actor.at_seconds)+Vector2(0,def.radius)
+				if not Field.CLASSIC.has_point(muzzle) or not Field.CLASSIC.has_point(path.position_at(cue-actor.at_seconds)) or cue<leader.at_seconds:
+					return {"ok":false,"reason":"Hidden original linked cue "+String(actor.id)}
+				var low:=INF;var high:=-INF
+				for tick in range(c,f+1):
+					var pos:=path.position_at(float(tick)/60-actor.at_seconds)
+					low=minf(low,pos.x);high=maxf(high,pos.x)
+				var e:=f+ceili(maxf(0.0,960-muzzle.y)/440*60)+1
+				hazards.append({"id":StringName("%s:held_group%d"%[actor.id,shot]),"channel":actor.id,"kind":&"projectile","span":Vector2i(f,e),"band":Vector2(low-5,high+5),"cue":c,"independent":true,"closure":false})
+				meaningful.append(Vector2i(c,e));duration=maxi(duration,e)
+			var q:=ceili(float(Reference.QUARTERS[Enemy.Behavior.ROOK])*.5*(faster.size()-stock.size()))
+			premium+=q
+			rows.append({"id":actor.id,"held":true,"linked":true,"leader":leader.id,"stock":stock,"faster":faster,"horizon":end_at,"premium_q":q,"finite_capped":false})
 	if rows.is_empty():return {"ok":true,"rows":[],"premium_q":0}
 	var fail:Dictionary={}
 	var witnesses:Array[Dictionary]=[]

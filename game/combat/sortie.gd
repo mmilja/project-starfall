@@ -3330,7 +3330,12 @@ func _draw_specials() -> void:
 	for enemy in _waves.live_enemies:
 		var lead := enemy.next_attack_at - run.elapsed_time
 		if enemy.definition.behavior==EnemyDefinition.Behavior.WELLWRIGHT:
-			if enemy.lane_locked and lead<=WaveDirector.Wellwright.WARNING:
+			if enemy.spawn.firing_rate_multiplier==2:
+				for cue in enemy.well_pending:
+					var lens:=WaveDirector.Wellwright.lens(cue.center,enemy.radius,cue.index)
+					draw_arc(lens,10,0,TAU,24,hazard_ink,2+extra,true)
+					draw_line(lens,Vector2(lens.x,bottom),Color(hazard_ink,.45),2+extra,true)
+			elif enemy.lane_locked and lead<=WaveDirector.Wellwright.WARNING:
 				var lens:=WaveDirector.Wellwright.lens(enemy.lane_origin,enemy.radius,enemy.lane_index)
 				draw_arc(lens,10,0,TAU,24,hazard_ink,2+extra,true)
 				draw_line(lens,Vector2(lens.x,bottom),Color(hazard_ink,.45),2+extra,true)

@@ -28,3 +28,16 @@ func clocks(index:int,end_at:float,rate:int)->Array[float]:
 	if stock==1 and rate==2 and first+period*.5<end_at-.000001:count=2
 	for i in count:result.append(first+i*period/rate)
 	return result
+
+## Held sources retain their real periodic stream until death/withdrawal.
+## A finite observation reference for pricing is not a runtime stop.
+func held_clocks(index:int,end_at:float,rate:int)->Array[float]:
+	var result:Array[float]=[]
+	if index<0 or index>=escorts.size() or rate not in [1,2]:return result
+	var fire:=first_cue+(index+1)*lead
+	var period:=(float(escorts.size())*lead+rest)/rate
+	if period<=0:return result
+	while fire<end_at-.000001:
+		result.append(fire)
+		fire+=period
+	return result

@@ -8,3 +8,13 @@ const COUNT:=2
 
 static func lens(center:Vector2,radius:float,index:int)->Vector2:
 	return center+Vector2(radius*.75*(-1 if index==0 else 1),radius*.20)
+
+## Keep stock pulse endpoints; interleave additional physical cycles.
+static func count(rate:int)->int:
+	return (COUNT-1)*rate+1
+
+static func phase(index:int,rate:int)->int:
+	return floori(float(index)/float(rate))
+
+static func clock(first:float,index:int,rate:int)->float:
+	return first+float(index)*INTERVAL/rate

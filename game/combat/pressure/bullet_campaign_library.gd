@@ -193,7 +193,7 @@ static func apply_double_rate(enc:CombatEncounter,wave:WaveDefinition)->void:
 	var cat:=Catalog.new(enc)
 	for i in wave.spawns.size():
 		var actor:SpawnEvent=wave.spawns[i];var def:EnemyDefinition=cat.enemies[actor.enemy_id]
-		if def.behavior not in preload("res://combat/strategy/direct_cadence.gd").TYPES or actor.id in cat.clears[wave.clear_id].required_carriers or not actor.reward_id.is_empty() or not actor.demonstration_module.is_empty() or actor.jammed_intent or (def.behavior!=EnemyDefinition.Behavior.ROOK and wave.ambushes.any(func(a):return a.spawn_id==actor.id)):continue
+		if (def.behavior not in preload("res://combat/strategy/direct_cadence.gd").TYPES and def.behavior!=EnemyDefinition.Behavior.WELLWRIGHT) or actor.id in cat.clears[wave.clear_id].required_carriers or not actor.reward_id.is_empty() or not actor.demonstration_module.is_empty() or actor.jammed_intent or (def.behavior!=EnemyDefinition.Behavior.ROOK and wave.ambushes.any(func(a):return a.spawn_id==actor.id)):continue
 		var copy:=actor.duplicate(false) as SpawnEvent;copy.firing_rate_multiplier=2;wave.spawns[i]=copy
 	for i in wave.groups.size():
 		var group:ConductorGroup=wave.groups[i]
@@ -428,6 +428,7 @@ static func compile(route:String,seed:String,expert:=false,paced_expert:=false,h
 			if density_level==2 and pressure_revision>=5 and not base.added.has(original.id) and original.terminal_encounter==null:
 				var changed:=original.duplicate(false) as WaveDefinition
 				changed.spawns=original.spawns.duplicate()
+				changed.groups=original.groups.duplicate()
 				encounter.waves[index]=changed
 				AuthoredRate.apply(encounter,changed)
 			continue
