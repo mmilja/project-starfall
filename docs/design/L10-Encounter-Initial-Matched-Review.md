@@ -75,5 +75,3 @@ python tools/encounter_balance_report.py --plan docs/design/evidence/encounter-l
 ```
 
 The dedicated Encounter Lab workflow can be manually dispatched with `baseline` or `post` on a pinned source ref. Keep source, fitting/rank/seed plan, pilot and actual outcomes pinned; add new diagnostic policies separately instead of changing an old case and calling it matched.
-
-
