@@ -2442,6 +2442,16 @@ jobs:
           $log | Write-Output
           if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^V23 roster rows=4 planned=11 visible=11 clears=4 failures=0$')) { throw "V23 production roster shard failed" }
 
+      - name: Verify L10 canonical recovery source order in all modes and sectors
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'l10-recovery-order'
+          $pilot = (Resolve-Path tools/l10_recovery_order_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot res://rc/private_core_entry.tscn 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^L10 recovery sources=24 failures=0$')) { throw "L10 canonical recovery source order failed" }
+
   windows-rc3-crimson-hive:
     if: ${{ github.event_name == 'workflow_dispatch' || contains(github.event.pull_request.labels.*.name, 'full-checkpoint') }}
     runs-on: windows-2022

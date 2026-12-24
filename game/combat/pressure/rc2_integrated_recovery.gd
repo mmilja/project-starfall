@@ -63,7 +63,9 @@ static func from_source(candidate:Dictionary,orbital:Orbital,prior:RefCounted,lo
 	var catalog:=Catalog.new(encounter,Dynamic.Field.CLASSIC)
 	if not catalog.errors.is_empty():return null
 	var names:Array=candidate.added.keys()
-	names.sort()
+	# StringName's native ordering follows intern identity, not lexical ID.
+	# Keep every-other opportunity selection invariant across code/imports.
+	names.sort_custom(func(a: StringName, b: StringName) -> bool: return String(a) < String(b))
 	for n in range(0,names.size(),2):
 		var id:StringName=names[n]
 		var index:=0

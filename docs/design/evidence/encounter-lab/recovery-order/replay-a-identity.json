@@ -1,0 +1,7 @@
+{
+  "source_identity": "5130b6cbca541ddd9e29ab8b9d55b26f7f2f8871",
+  "plan_sha256": "708da21987908fd9c82153c8df0e390e9c60a718927d2c4699edb56316b1eaab",
+  "shards": 10,
+  "cycle": "post",
+  "pilot_sha256": "4eccb70c766b4522d9ffcd93a0cdccb1913d7d197a11bfcf1ca7e7e61103de50"
+}
