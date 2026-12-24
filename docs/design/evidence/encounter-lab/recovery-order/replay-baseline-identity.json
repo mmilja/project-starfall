@@ -1,0 +1,7 @@
+{
+  "source_identity": "985ba61c907fe2bea23d72fd51bc673ea65f5499",
+  "plan_sha256": "708da21987908fd9c82153c8df0e390e9c60a718927d2c4699edb56316b1eaab",
+  "shards": 10,
+  "cycle": "baseline",
+  "pilot_sha256": "4eccb70c766b4522d9ffcd93a0cdccb1913d7d197a11bfcf1ca7e7e61103de50"
+}
