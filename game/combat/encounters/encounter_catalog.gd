@@ -58,6 +58,8 @@ func _init(encounter: Encounter, field: Rect2 = CombatField.CLASSIC) -> void:
 			errors.append("Enemy '%s' has an unknown behavior." % enemy.id)
 		elif not enemy.model_compatible():
 			errors.append("Enemy '%s' has an incompatible explicit model." % enemy.id)
+		if not is_finite(enemy.picket_aim_slope) or (enemy.picket_aim_slope!=0.0 and (enemy.behavior!=Enemy.Behavior.PICKET or enemy.picket_aim_slope!=0.20)):
+			errors.append("Enemy '%s' has an unadmitted Picket targeting profile." % enemy.id)
 	for route: Route in routes.values():
 		_validate_route(route)
 	for reward: Reward in rewards.values():

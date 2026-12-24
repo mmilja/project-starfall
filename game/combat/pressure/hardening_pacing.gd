@@ -70,6 +70,7 @@ static func _facts(value:Variant)->Variant:
 			# The exact old resource facts remain unchanged for unannotated
 			# historical definitions. Explicit model identity is authenticated.
 			if value is EnemyDefinition and property.name==&"model_id" and value.model_id.is_empty():continue
+			if value is EnemyDefinition and property.name==&"picket_aim_slope" and value.picket_aim_slope==0.0:continue
 			result[property.name]=_facts(value.get(property.name))
 		return result
 	if value is Array:

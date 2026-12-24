@@ -1,0 +1,96 @@
+name: Bounded aimed source qualification
+on:
+  pull_request:
+    types: [opened, labeled, synchronize]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  source:
+    if: github.event_name == 'workflow_dispatch' || github.event.label.name == 'aim-source' || ((github.event.action == 'opened' || github.event.action == 'synchronize') && github.event.pull_request.head.ref == 'lab/l24-aimed-pressure')
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        test: [materialized, derived, legacy]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Install exact editor and import
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/shared-base" "$RUNNER_TEMP/godot"
+          curl -fsSL --retry 2 https://github.com/godotengine/godot-builds/releases/download/4.7.2-stable/Godot_v4.7.2-stable_linux.x86_64.zip -o "$RUNNER_TEMP/godot.zip"
+          unzip -q "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP/godot"
+          godot="$RUNNER_TEMP/godot/Godot_v4.7.2-stable_linux.x86_64"
+          chmod +x "$godot"
+          echo "GODOT=$godot" >> "$GITHUB_ENV"
+          "$godot" --headless --path game --editor --import --quit > "$RUNNER_TEMP/shared-base/import.log" 2>&1
+          git rev-parse HEAD > "$RUNNER_TEMP/shared-base/source.txt"
+          git rev-parse HEAD:game > "$RUNNER_TEMP/shared-base/game-tree.txt"
+      - name: Exact source and pool verification
+        env:
+          TEST_CASE: ${{ matrix.test }}
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/shared-base"
+          export XDG_DATA_HOME="$out/data"
+          case "$TEST_CASE" in
+            materialized) script=l24_aim_materialized_audit; marker='L24 materialization checked=24 failures=0';;
+            derived) script=l24_derived_modes_audit; marker='L24 derived checked=12 stress=6 failures=0';;
+            legacy) script=l20_base_lineage_audit; marker='L20 lineage checks=12 failures=0';;
+          esac
+          "$GODOT" --headless --path game --script "../tools/$script.gd" > "$out/result.log" 2>&1
+          grep -Fx "$marker" "$out/result.log"
+          if grep -E 'SCRIPT ERROR:|^ERROR:' "$out/result.log" | grep -v 'resources still in use at exit'; then exit 1; fi
+          if [ "$TEST_CASE" = legacy ]; then
+            grep '^L20 lineage {' "$out/result.log" | sed 's/^L20 lineage //' | cmp - docs/design/evidence/base-difficulty/L20-Source-Lineage.jsonl
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: aimed-base-${{ matrix.test }}
+          path: |
+            ${{ runner.temp }}/shared-base/*.log
+            ${{ runner.temp }}/shared-base/*.txt
+  probe:
+    needs: source
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        group: [3, 27]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Install exact editor and import
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/aimed-probe" "$RUNNER_TEMP/godot"
+          curl -fsSL --retry 2 https://github.com/godotengine/godot-builds/releases/download/4.7.2-stable/Godot_v4.7.2-stable_linux.x86_64.zip -o "$RUNNER_TEMP/godot.zip"
+          unzip -q "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP/godot"
+          godot="$RUNNER_TEMP/godot/Godot_v4.7.2-stable_linux.x86_64"
+          chmod +x "$godot"
+          echo "GODOT=$godot" >> "$GITHUB_ENV"
+          "$godot" --headless --path game --editor --import --quit > "$RUNNER_TEMP/aimed-probe/import.log" 2>&1
+          git rev-parse HEAD > "$RUNNER_TEMP/aimed-probe/source.txt"
+          git rev-parse HEAD:game > "$RUNNER_TEMP/aimed-probe/game-tree.txt"
+      - name: Observe actual aimed source and bolt-line windows
+        env:
+          GROUP: ${{ matrix.group }}
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/aimed-probe"
+          export XDG_DATA_HOME="$out/data"
+          "$GODOT" --headless --path game --fixed-fps 60 --script ../tools/l24_entry_opportunity_matrix.gd res://rc/private_core_entry.tscn -- --plan="$GITHUB_WORKSPACE/docs/design/evidence/base-difficulty/Entry-Encounter-Plan.json" --shards=36 --shard="$GROUP" --limit=1 --revision=4 > "$out/result.log" 2>&1
+          grep -Fx "L22 matrix shard=$GROUP/36 selected=1 contexts=6 cases=36 failures=0" "$out/result.log"
+          if grep -E 'SCRIPT ERROR:|^ERROR:' "$out/result.log" | grep -v 'resources still in use at exit'; then exit 1; fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: aimed-actual-${{ matrix.group }}
+          path: |
+            ${{ runner.temp }}/aimed-probe/*.log
+            ${{ runner.temp }}/aimed-probe/*.txt

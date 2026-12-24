@@ -116,7 +116,7 @@ func advance(enemies: Array[WaveDirector.LiveEnemy], time: float, ship_from: Vec
 				if enemy.withdrawing() or enemy.visibility<1.0 or enemy.position.y<0.0:continue
 				if not enemy.lane_locked and time+RunState.TIME_EPSILON>=enemy.next_attack_at-Picket.WARNING:
 					enemy.lane_origin=enemy.position+Vector2(0,enemy.radius)
-					enemy.picket_direction=Picket.direction(enemy.lane_origin,ship_to)
+					enemy.picket_direction=Picket.direction(enemy.lane_origin,ship_to,enemy.definition.picket_aim_slope)
 					enemy.lane_locked=true
 				if enemy.lane_locked and time+RunState.TIME_EPSILON>=enemy.next_attack_at:
 					# Admission holds the real body still through the tell and fire.

@@ -246,6 +246,15 @@ static func derive_profile(base:Dictionary,meta:Dictionary,variants:Array,wave_i
 		for offset in [0.0,0.6,1.2,1.8,2.4,3.0,3.6,4.2]:
 			var wing:Array=stock.wings[0].duplicate();wing[1]=offset
 			if [wing] not in candidates:candidates.append([wing])
+	if base.pressure_revision==4:
+		# The same wider aiming group may need a different physical flank
+		# and arrival configuration. Reprove every candidate and all mirrors.
+		for i in stock.wings.size():
+			for x:float in [140.0,220.0,500.0,580.0]:
+				for offset:float in [0.0,.6,1.2,1.8,2.4,3.0,3.6,4.2]:
+					var wing:Array=stock.wings[i].duplicate();wing[0]=x;wing[1]=offset
+					var layout:Array=stock.wings.duplicate(true);layout[i]=wing
+					if layout not in candidates:candidates.append(layout)
 	for wings in candidates:
 		var proof:=verify_profile(meta.template,variants,wings,base.route,String(wave_id),base.pressure_revision)
 		if proof.ok:return {"q":proof.total,"delta":proof.overlap_delta,"wings":wings}
@@ -330,7 +339,7 @@ static func compile(route:String,seed:String,expert:=false,paced_expert:=false,h
 	# grammar premiums in the initial source census (35-67q); the exact
 	# final grammar still must verify the entire route under 4096.
 	var reductions:Array=[]
-	if pressure_revision in [2,3] and expert:
+	if pressure_revision in [2,3,4] and expert:
 		var estimated:int=base.total_q
 		for row in base.receipts:
 			if profiles.has(row.wave):estimated+=profiles[row.wave].q-row.debit_q

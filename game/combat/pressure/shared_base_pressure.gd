@@ -58,7 +58,7 @@ const EXPOSURE_HP:={&"rook":12,&"picket":8,&"ghostwing":12,&"broadside":10,&"dre
 const LATER_EXPOSURE:={"orbital_defense":0,"dead_colony":2,"crimson_nebula":4,"the_hive":4,"event_horizon":6,"final_armada":6}
 
 static func exposure_increment(model:StringName,route:String,revision:int)->int:
-	return int(EXPOSURE_HP[model])+int(LATER_EXPOSURE[route]) if revision in [2,3] and EXPOSURE_HP.has(model) and LATER_EXPOSURE.has(route) else 0
+	return int(EXPOSURE_HP[model])+int(LATER_EXPOSURE[route]) if revision in [2,3,4] and EXPOSURE_HP.has(model) and LATER_EXPOSURE.has(route) else 0
 
 static func apply_packet(enc:CombatEncounter,w:WaveDefinition,route:String,revision:=VERSION)->Dictionary:
 	if revision not in [VERSION,2]:return {"ok":false,"reason":"unknown source revision"}

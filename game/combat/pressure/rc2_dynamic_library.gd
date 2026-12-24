@@ -412,6 +412,7 @@ static func legality(wave:WaveDefinition,catalog:Catalog,strategy:Dictionary={})
 	var hazards:Array[Dictionary]=[];var meaningful:Array[Vector2i]=[];var duration:=0
 	var group_count:=wave.groups.size()
 	var safe_x:=360.0
+	var wide_picket:=false
 	var ambushes:={}
 	for a in wave.ambushes:ambushes[a.spawn_id]=a
 	for spawn in wave.spawns:
@@ -508,7 +509,8 @@ static func legality(wave:WaveDefinition,catalog:Catalog,strategy:Dictionary={})
 				var f:=roundi((spawn.at_seconds+fire)*60.0)
 				var cue:=roundi((spawn.at_seconds+fire-Picket.WARNING)*60.0)
 				var muzzle:=route.position_at(fire)+Vector2(0,enemy.radius)
-				var envelope:=Picket.envelope(muzzle,960.0+strategy.get("tail_margin",0.0))
+				var envelope:=Picket.envelope(muzzle,960.0+strategy.get("tail_margin",0.0),enemy.picket_aim_slope)
+				wide_picket=wide_picket or enemy.picket_aim_slope>0.0
 				var e:=f+ceili(envelope.seconds*60)+1
 				hazards.append({"id":StringName("%s:picket"%spawn.id),"kind":&"projectile","span":Vector2i(f,e),"band":envelope.band,"cue":cue,"independent":true,"closure":false})
 				meaningful.append(Vector2i(cue,e));duration=maxi(duration,e)
@@ -726,17 +728,28 @@ static func legality(wave:WaveDefinition,catalog:Catalog,strategy:Dictionary={})
 	for tail in strategy.get("extra_tails",[]):
 		meaningful.append(tail);duration=maxi(duration,tail.y)
 	if strategy.has("safe_x"):safe_x=strategy.safe_x
-	var witnesses:Array[Dictionary]=[]
-	for ingress in [72.0,648.0]:
-		var move_ticks:=ceili(absf(safe_x-ingress)/MOTION_SPEED*60.0)
-		var points:Array[Vector2]=[Vector2(0,ingress),Vector2(15,ingress)]
-		if move_ticks>0:points.append(Vector2(15+move_ticks,safe_x))
-		points.append(Vector2(duration,safe_x))
-		witnesses.append({"ingress":&"left" if ingress==72 else &"right","start_band":Vector2(ingress,ingress),"end_band":Vector2(safe_x,safe_x),"points":points})
-	var data:={"duration":duration,"envelopes_complete":true,"introduces":[&"strategic_role"] if strategy.get("early",false) else [],"carriers":0,"groups":group_count,"meaningful":meaningful,"hazards":hazards,"witnesses":witnesses,"ingress":[&"left",&"right"]}
-	var check:=Legality.validate(data,Vector2(72,648),MOTION_SPEED,12)
-	if not check.ok:return check
-	return {"ok":true,"geometry":data}
+	# A wider real aimed source can cross the previously hardcoded center.
+	# Only unconstrained packets may choose another reachable safe lane.
+	# The exact same ingress, reaction, speed, hazard and closure checks
+	# must pass for BOTH sides. This is not a reduction in proof coverage.
+	var safe_candidates:Array[float]=[safe_x]
+	if wide_picket and safe_x==360.0 and wave.rails.is_empty() and wave.tethers.is_empty() and not strategy.has("safe_x"):
+		safe_candidates.append_array([288.0,432.0,216.0,504.0,144.0,576.0,110.0,610.0])
+	var last_failure:Dictionary={}
+	for selected_x:float in safe_candidates:
+		var witnesses:Array[Dictionary]=[]
+		for ingress in [72.0,648.0]:
+			var move_ticks:=ceili(absf(selected_x-ingress)/MOTION_SPEED*60.0)
+			var points:Array[Vector2]=[Vector2(0,ingress),Vector2(15,ingress)]
+			if move_ticks>0:points.append(Vector2(15+move_ticks,selected_x))
+			points.append(Vector2(duration,selected_x))
+			witnesses.append({"ingress":&"left" if ingress==72 else &"right","start_band":Vector2(ingress,ingress),"end_band":Vector2(selected_x,selected_x),"points":points})
+		var data:={"duration":duration,"envelopes_complete":true,"introduces":[&"strategic_role"] if strategy.get("early",false) else [],"carriers":0,"groups":group_count,"meaningful":meaningful,"hazards":hazards,"witnesses":witnesses,"ingress":[&"left",&"right"]}
+		var check:=Legality.validate(data,Vector2(72,648),MOTION_SPEED,12)
+		if check.ok:return {"ok":true,"geometry":data}
+		last_failure=check
+	return last_failure
+
 
 static func source_price_facts(wave:WaveDefinition,catalog:Catalog)->Dictionary:
 	var facts:=Reference.wave_facts(wave,catalog)
@@ -761,9 +774,14 @@ static func source_price_facts(wave:WaveDefinition,catalog:Catalog)->Dictionary:
 		if def.behavior not in [Enemy.Behavior.PICKET,Enemy.Behavior.GHOSTWING]:continue
 		var path:FlightRoute=catalog.routes[actor.route_id]
 		var muzzle:=path.position_at(actor.attack_at_seconds)+Vector2(0,def.radius)
-		var tail:float=(Picket.envelope(muzzle,960.0) if def.behavior==Enemy.Behavior.PICKET else Ghostwing.envelope(muzzle,960.0)).seconds
+		var tail:float=(Picket.envelope(muzzle,960.0,def.picket_aim_slope) if def.behavior==Enemy.Behavior.PICKET else Ghostwing.envelope(muzzle,960.0)).seconds
 		for row in facts.rows:
-			if row.id==actor.id:row.spans=[Reference.seconds(actor.at_seconds,actor.at_seconds+maxf(path.travel_seconds,actor.attack_at_seconds+tail))]
+			if row.id==actor.id:
+				row.spans=[Reference.seconds(actor.at_seconds,actor.at_seconds+maxf(path.travel_seconds,actor.attack_at_seconds+tail))]
+				if def.behavior==Enemy.Behavior.PICKET and def.picket_aim_slope>0.0:
+					var old_band:Vector2=Picket.envelope(muzzle,960.0).band
+					var new_band:Vector2=Picket.envelope(muzzle,960.0,def.picket_aim_slope).band
+					row.q+=ceili(float(Reference.QUARTERS[Enemy.Behavior.PICKET])*maxf(0.0,(new_band.y-new_band.x)/(old_band.y-old_band.x)-1.0))
 	# Production controller and transport links reserve actual physical effects
 	# (including a released pod's ingress and complete later actor lifetime).
 	for actor in wave.spawns:
@@ -1008,9 +1026,8 @@ const MIXED_PRESSURE_SLOTS:={
 	&"r21_5_4":&"r21_5_4_relief",&"r22_4_2":&"r22_4_2_relief",&"r22_4_4":&"r22_4_4_relief",&"r22_5_2":&"r22_5_2_relief",
 	&"r23_1_7":&"r23_1_7_flank",&"r23_2_4":&"r23_2_4_relief",&"r23_3_8":&"r23_3_8_relief"}
 
-static func apply_pressure_revision(enc:CombatEncounter,w:WaveDefinition,route:String,revision:int,right:bool)->Dictionary:
-	var baseline:=Shared.apply_packet(enc,w,route,mini(revision,2))
-	if not baseline.ok or revision!=3 or not MIXED_PRESSURE_SLOTS.has(w.id):return baseline
+static func _apply_mixed_pressure(enc:CombatEncounter,w:WaveDefinition,route:String,revision:int,right:bool,baseline:Dictionary)->Dictionary:
+	if not baseline.ok or revision<3 or not MIXED_PRESSURE_SLOTS.has(w.id):return baseline
 	var id:StringName=MIXED_PRESSURE_SLOTS[w.id]
 	var entries:=w.spawns.filter(func(a):return a.id==id)
 	if entries.size()!=1:return _bad("Missing exact mixed-role source")
@@ -1028,6 +1045,28 @@ static func apply_pressure_revision(enc:CombatEncounter,w:WaveDefinition,route:S
 	w.spawns.erase(actor);w.spawns.insert(actor_index,actor)
 	var hull:EnemyDefinition=enc.enemies.back();hull.health+=Shared.exposure_increment(&"picket",route,revision)
 	baseline.mixed={"actor":id,"from":&"rook","to":&"picket"}
+	return baseline
+
+static func apply_pressure_revision(enc:CombatEncounter,w:WaveDefinition,route:String,revision:int,right:bool)->Dictionary:
+	var baseline:=_apply_mixed_pressure(enc,w,route,revision,right,Shared.apply_packet(enc,w,route,mini(revision,2)))
+	if not baseline.ok or revision!=4:return baseline
+	# The protected equipment teaching formation must keep its exact
+	# demonstrated source geometry in EVERY derived mode, not just Normal.
+	var recipe:=load("res://combat/strategy/campaign_strategy_recipe.gd")
+	var domain:=preload("res://combat/core_attempt_seed.gd").NORMAL
+	for rule in recipe.demo_rules(route,domain):
+		if rule.wave==w.id:return baseline
+	var cat:=Catalog.new(enc)
+	var aimed:Array[StringName]=[]
+	for a in w.spawns:
+		var def:EnemyDefinition=cat.enemies[a.enemy_id]
+		if def.model_key()!=&"picket":continue
+		if not a.reward_id.is_empty() or not a.demonstration_module.is_empty() or not a.controlled_attack_id.is_empty() or a.id in cat.clears[w.clear_id].required_carriers:return _bad("Wide aim source owned by another mechanic")
+		for member in enc.waves:
+			if member!=w and member.spawns.any(func(other):return other.enemy_id==a.enemy_id):return _bad("Nonlocal Picket aim source")
+		var wide:=def.duplicate(false) as EnemyDefinition;wide.picket_aim_slope=0.20
+		enc.enemies[enc.enemies.find(def)]=wide;aimed.append(a.id)
+	baseline.aimed=aimed
 	return baseline
 
 ## Each randomized slot's alternatives have the same proven source debit.
@@ -1058,7 +1097,7 @@ static func _pool(template:String,variants:Array,route:="",wave_id:="pool",press
 
 
 static func compile(route:String,seed:String,recipe:String,historical_normal:=false,historical_paced:=false,pressure_revision:=0)->Dictionary:
-	if pressure_revision not in [0,Shared.VERSION,2,3] or (pressure_revision!=0 and (historical_normal or historical_paced)):return _bad("Unknown or historical shared base revision")
+	if pressure_revision not in [0,Shared.VERSION,2,3,4] or (pressure_revision!=0 and (historical_normal or historical_paced)):return _bad("Unknown or historical shared base revision")
 	if historical_paced and (recipe!="r38_expert" or historical_normal):return _bad("Historical paced source requires exact released Expert recipe")
 	if historical_normal and recipe!=NormalRecipes.get(route):return _bad("Historical Normal source requires exact route recipe")
 	var specs:=recipe_for(route,recipe,historical_normal or historical_paced)
