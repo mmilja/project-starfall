@@ -13,6 +13,7 @@ import os
 from pathlib import Path
 import re
 import subprocess
+import sys
 import tempfile
 import time
 
@@ -238,6 +239,10 @@ def plan(paths: list[str], steps, exists=lambda p: Path(p).exists(), additive_fu
     if changed.intersection({"game/rc/test_lab.gd", "game/rc/test_lab_menu.gd", "game/rc/encounter_lab.gd"}):
         wanted.add("l03_encounter_lab_ui_smoke.gd")
         full_required = True
+    if changed.intersection({"tools/l06_danger_source_audit.gd"}):
+        wanted.add("l06_danger_source_audit.gd")
+    if changed.intersection({"tools/l06_encounter_matrix.gd", "tools/l06_encounter_smoke_plan.json", "tools/encounter_balance_report.py", "tools/test_encounter_balance_report.py", "tools/l05_select_encounters.py", "tools/run_l06_shards.py"}):
+        wanted.add("l06_encounter_matrix.gd")
     if "game/combat/intent_presentation.gd" in changed:
         wanted.add("r48a_threat_source_smoke.gd")
     if full_required or any(p.startswith("game/profile/") for p in changed):
@@ -456,6 +461,12 @@ def self_test(steps):
 
 
 def main():
+    # Windows hosted Python can inherit a legacy console code page even
+    # though Godot emits UTF-8. Preserve real evidence (including arrows in
+    # grouping labels) rather than crashing while printing passing output.
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8", errors="backslashreplace")
     parser = argparse.ArgumentParser()
     parser.add_argument("--self-test", action="store_true")
     parser.add_argument("--base")
@@ -466,6 +477,7 @@ def main():
     args = parser.parse_args()
     steps = read_blocks(FULL.read_text(encoding="utf-8"))
     if args.self_test:
+        assert sys.stdout.encoding.lower().replace("-", "") == "utf8"
         check_full_conditions(FULL.read_text(encoding="utf-8"))
         self_test(steps)
         return
