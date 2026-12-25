@@ -15,10 +15,12 @@ const FIFTH_CLOCK_EXCEPTIONS:=[&"r21_3_3",&"r22_5_3",&"r20_4_4",&"r20_1_1",&"r20
 const FIFTH_GROUP_EXCEPTIONS:=[]
 const SIXTH_CLOCK_EXCEPTIONS:=[&"r20_2_2",&"r18_crossfire",&"r21_5_4",&"r20_4_3",&"r23_3_7"]
 const SIXTH_GROUP_EXCEPTIONS:=[]
+const SEVENTH_CLOCK_EXCEPTIONS:=[]
+const SEVENTH_GROUP_EXCEPTIONS:=[]
 const Enemy:=preload("res://combat/encounters/enemy_definition.gd")
 
 static func hp(value:int,key:StringName=&"",revision:=9)->int:
-	var factor:=1.340095640625 if revision>=15 else (1.2762815625 if revision>=14 else (1.21550625 if revision>=12 else (1.157625 if revision>=11 else (HEALTH_FACTOR*HEALTH_FACTOR if revision>=10 else HEALTH_FACTOR))))
+	var factor:=1.40710042265625 if revision>=16 else (1.340095640625 if revision>=15 else (1.2762815625 if revision>=14 else (1.21550625 if revision>=12 else (1.157625 if revision>=11 else (HEALTH_FACTOR*HEALTH_FACTOR if revision>=10 else HEALTH_FACTOR)))))
 	var bucket:=((value+1) >> 1)
 	var scaled_bucket:=roundi(bucket*factor)
 	var rounded:=roundi(value*factor)
@@ -49,6 +51,11 @@ static func apply_actor(actor:SpawnEvent,behavior:int,revision:=9,wave_id:String
 		scale=.59049
 	if revision>=15 and scale==.59049 and wave_id not in SIXTH_CLOCK_EXCEPTIONS:
 		scale=.531441
+	# Rook/Broadside have a 0.6s physical tell and a 2.4s stock
+	# period: .4782969 would overlap the next doubled-mode tell.
+	if revision>=16 and scale==.531441 and behavior not in [Enemy.Behavior.ROOK,Enemy.Behavior.BROADSIDE] and wave_id not in SEVENTH_CLOCK_EXCEPTIONS:
+		scale=.4782969
+	if behavior==Enemy.Behavior.BASTION and scale==.4782969 and (actor.core_open_seconds>=actor.attack_interval_seconds*scale or actor.attack_interval_seconds*scale*.5<=.95):scale=.531441
 	if behavior==Enemy.Behavior.BASTION and scale==.531441 and (actor.core_open_seconds>=actor.attack_interval_seconds*scale or actor.attack_interval_seconds*scale*.5<=.95):scale=.59049
 	if behavior==Enemy.Behavior.BASTION and scale==.59049 and actor.core_open_seconds>=actor.attack_interval_seconds*scale:scale=.6561
 	if behavior==Enemy.Behavior.BASTION and actor.attack_interval_seconds*scale*.5<=.95:
@@ -74,6 +81,8 @@ static func apply_groups(wave:WaveDefinition,revision:=9)->void:
 			if (float(copy.escorts.size())*copy.lead+copy.rest)*.59049>float(copy.escorts.size())*copy.lead:scale=.59049
 		if revision>=15 and scale==.59049 and wave.id not in SIXTH_CLOCK_EXCEPTIONS and wave.id not in SIXTH_GROUP_EXCEPTIONS:
 			if (float(copy.escorts.size())*copy.lead+copy.rest)*.531441>float(copy.escorts.size())*copy.lead:scale=.531441
+		if revision>=16 and scale==.531441 and wave.id not in SEVENTH_CLOCK_EXCEPTIONS and wave.id not in SEVENTH_GROUP_EXCEPTIONS:
+			if (float(copy.escorts.size())*copy.lead+copy.rest)*.4782969>float(copy.escorts.size())*copy.lead:scale=.4782969
 		if (float(copy.escorts.size())*copy.lead+copy.rest)*scale<=float(copy.escorts.size())*copy.lead:scale=INTERVAL_FACTOR
 		copy.firing_interval_scale=scale
 		# Scale the complete recurrence, not the physical warning lead.

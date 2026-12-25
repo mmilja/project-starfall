@@ -57,11 +57,11 @@ def main():
         for k,slots in rosters.items():
             if k[-1]=="Bullet Hell ×2":
                 require(slots==rosters[(*k[:-1],"Bullet Hell")],"Double-rate source roster differs from regular Bullet Hell")
-    report=["# L22 candidate sector-entry difficulty","",f"{len(raw)} real isolated flights; all six primaries; actual sector entry tier; geometry-aware active threat policy; fixed stock support; independent production seed streams documented. This is diagnostic, not a human loss probability.","","| Primary | Mode | Flights | Clear | Genuine losses | Unfinished | Loss rate | Meets ×2 ≥50%? | Median peak bolts | Median end tier |","|---|---|---:|---:|---:|---:|---:|---|---:|---:|"]
+    report=["# L22 candidate sector-entry difficulty","",f"{len(raw)} real isolated flights; all six primaries; actual sector entry tier; geometry-aware active threat policy; fixed stock support; independent production seed streams documented. This is diagnostic, not a human loss probability.","","| Primary | Mode | Flights | Clear | Genuine losses | Unfinished | Loss rate | Meets ×2 50–60%? | Median peak bolts | Median end tier |","|---|---|---:|---:|---:|---:|---:|---|---:|---:|"]
     for primary,mode in itertools.product(plan["primaries"],MODES):
         rs=[r for r in raw if r["mode"]==mode and r["fit_primary"]==primary]
         lost=sum(not r["alive"] for r in rs);clear=sum(r["clear"] for r in rs)
-        report.append("|"+"|".join(map(str,(primary,mode,len(rs),clear,lost,len(rs)-clear-lost,f"{100*lost/len(rs):.1f}%",("yes" if lost*2>=len(rs) else "no") if mode==MODES[-1] else "—",statistics.median(r["peak_bolts"] for r in rs),statistics.median(r["end_tier"] for r in rs))))+"|")
+        report.append("|"+"|".join(map(str,(primary,mode,len(rs),clear,lost,len(rs)-clear-lost,f"{100*lost/len(rs):.1f}%",("yes" if 0.5<=lost/len(rs)<=0.6 else "no") if mode==MODES[-1] else "—",statistics.median(r["peak_bolts"] for r in rs),statistics.median(r["end_tier"] for r in rs))))+"|")
     import gzip
     with (gzip.open(a.baseline,"rt",encoding="utf-8") if a.baseline.suffix==".gz" else a.baseline.open("r",encoding="utf-8")) as f:
         baseline={(*context_key(r),r["fit_primary"]):r for r in map(json.loads,f)}
@@ -115,7 +115,7 @@ def main():
         for r in raw:
             k=context_key(r); rows=r.get("actual_source_tuning",[])
             require(bool(rows) and len({x["slot"] for x in rows})==len(rows),"Missing actual source tuning")
-            require(all(x["interval_scale"] in (1.0,0.9,0.81,0.729,0.6561,0.59049,0.531441) and x["rate"] in (1,2) and x["health"]>=0 for x in rows),"Invalid tuning source")
+            require(all(x["interval_scale"] in (1.0,0.9,0.81,0.729,0.6561,0.59049,0.531441,0.4782969) and x["rate"] in (1,2) and x["health"]>=0 for x in rows),"Invalid tuning source")
             if k not in by_context: by_context[k]=rows
             require(by_context[k]==rows,"Tuning changed across fittings")
         for k,rows in by_context.items():
@@ -128,7 +128,7 @@ def main():
             report.append(f"|{mode}|{sum(x['health'] for x in rows)}|{sum(x['interval_scale']<1.0 for x in rows)}|")
     if a.revision>=10:
         prior_tuning={context_key(r):r["actual_source_tuning"] for r in baseline.values()}
-        report+=["","## Increment compared with pinned baseline","","| Mode | HP before → after | HP change | New source HP | Sources at 0.531441 | Sources at 0.59049 | Sources at 0.6561 | Sources at 0.729 | Sources at 0.81 | Sources at 0.9 |","|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|"]
+        report+=["","## Increment compared with pinned baseline","","| Mode | HP before → after | HP change | New source HP | Sources at 0.4782969 | Sources at 0.531441 | Sources at 0.59049 | Sources at 0.6561 | Sources at 0.729 | Sources at 0.81 | Sources at 0.9 |","|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|"]
         for mode in MODES:
             pairs=[(prior_tuning[k],rows) for k,rows in by_context.items() if k[-1]==mode]
             old=sum(x["health"] for a,_ in pairs for x in a)
@@ -141,7 +141,7 @@ def main():
                     require(all(bb[k]["health"]==aa[k]["health"] and bb[k]["interval_scale"]==aa[k]["interval_scale"] for k in aa if k!="r18_last_sweep_lead"),"Parity changed shared health or interval")
                 else:
                     require(all(bb[k]["health"]>=aa[k]["health"] and bb[k]["interval_scale"]<=aa[k]["interval_scale"] for k in aa),"Second increment weakened a source")
-            report.append(f"|{mode}|{old} → {new}|{(new/old-1)*100:+.2f}%|{additional}|{sum(x['interval_scale']==.531441 for _,b in pairs for x in b)}|{sum(x['interval_scale']==.59049 for _,b in pairs for x in b)}|{sum(x['interval_scale']==.6561 for _,b in pairs for x in b)}|{sum(x['interval_scale']==.729 for _,b in pairs for x in b)}|{sum(x['interval_scale']==.81 for _,b in pairs for x in b)}|{sum(x['interval_scale']==.9 for _,b in pairs for x in b)}|")
+            report.append(f"|{mode}|{old} → {new}|{(new/old-1)*100:+.2f}%|{additional}|{sum(x['interval_scale']==.4782969 for _,b in pairs for x in b)}|{sum(x['interval_scale']==.531441 for _,b in pairs for x in b)}|{sum(x['interval_scale']==.59049 for _,b in pairs for x in b)}|{sum(x['interval_scale']==.6561 for _,b in pairs for x in b)}|{sum(x['interval_scale']==.729 for _,b in pairs for x in b)}|{sum(x['interval_scale']==.81 for _,b in pairs for x in b)}|{sum(x['interval_scale']==.9 for _,b in pairs for x in b)}|")
     if a.revision>=13:
         from collections import Counter
         hazard_contexts={}
@@ -187,7 +187,7 @@ def main():
     for mode in MODES:
         obs={model for r in raw if r["mode"]==mode for model in r["model_seen_counts"]}
         report.append(f"- {mode}: {len(obs)} observed physical models: {', '.join(sorted(obs))}.")
-    report+=["","The 50% genuine defeat reference is per weapon, not averaged; actual loss rates are reported regardless of whether calibration reaches it. Do not deliberately force damage or relabel escapes. Source context signature and receipt prove admission, not human fairness."]
+    report+=["","The 50–60% genuine defeat reference is per weapon, not averaged; actual loss rates are reported regardless of whether calibration reaches it. Do not deliberately force damage or relabel escapes. Source context signature and receipt prove admission, not human fairness."]
     a.out.mkdir(parents=True,exist_ok=True)
     (a.out/"summary.md").write_text("\n".join(report)+"\n",encoding="utf-8")
     (a.out/"rows.jsonl").write_text("".join(json.dumps(r,sort_keys=True,ensure_ascii=False)+"\n" for r in raw),encoding="utf-8")

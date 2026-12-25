@@ -61,3 +61,22 @@ moving-witness audit passed. See L35-Local-Source-Proofs.txt. Remote
 source and focused Windows checks are required on the exact candidate
 before launching the 1,296 matched flights. The current result proves
 source legality only, not the required defeat rate.
+
+## Exact remote qualification and result
+
+Source workflow 51745995429 (9/9) and focused Windows workflow
+51745995413 passed. Matched benchmark workflow 51748844870 passed
+all 18 shards and the report on exact source
+5212b321fa666db4d4455365eee6eebf7a3101eb, game tree
+d0863cee4122be3d8afdfee3b9a54a018b38efe7. Independently regenerated
+the report from all raw shard logs and verified byte-for-byte equality
+with the aggregate artifact. All 216 source contexts and 1,296 matched
+flights retained intended rank, seeds, fitting and pilot; all cleared.
+No defeats or unfinished flights; each primary cleared all 72 ×2 cases.
+Normal / Bullet Hell / ×2 bolt commits 2098 / 3709 / 6198;
+unshielded contacts 27 / 19 / 22 (L34: 22 / 18 / 26).
+No missing Normal-only authored hazard signatures. Accepted-contact
+variation is not evidence that the actual source mode pressure is lower.
+Continue the same shared-base tuning increments; owner clarified
+50–60% genuine loss per primary is the target, decrease if overshot,
+and confirm across independent held-out seed batches before promotion.
