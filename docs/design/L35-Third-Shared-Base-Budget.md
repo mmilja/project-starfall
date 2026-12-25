@@ -30,3 +30,34 @@ group and 12 terminal/cancellation fixtures passed. Initial source
 selection found 72 candidate actors / 2,131q paid content; this is only
 preliminary. Exact directed/reprise/Expert trials rejected a subset.
 The current layout file is a work in progress, not an accepted candidate.
+
+## Selected paid budget (exact source audit)
+
+The current source keeps all 740 original actors and adds 62 physical
+arrivals. Independent incremental pricing of the same packet with and
+without each new slot totals **1,829q (10.96%)**; combined underlying
+sector budget, including scalar repricing, rises from 16,684q to
+18,924q (13.43%). Existing actor HP rises 9,122→9,523 (+4.40%) plus
+384 HP in the new actors. See L35-Selected-Paid-Budget.json, calculated
+from all six live production source manifests.
+
+The target of roughly 20% independently paid additions was not attainable
+in this finite layout search without violating existing source constraints:
+the first screen proposed 72 actors (2,131q), the second screen proposed
+eight further slots (221q), but full directed/Expert/reprise admission
+rejected additional candidates. Rejected slots are not relabeled, and
+existing encounter duration, physical arrival identities, warnings and
+safe-corridor proof limits are preserved. No player or pilot changes.
+
+## Local exact source qualification
+
+All six final route proofs passed: directed pools (including Expert,
+returns and both Bullet variants), actual full mode compilation and
+strategy grammar, special-attack reprises (three mode checks per route),
+and independent paid-source/retained-source invariants. Actual direct and
+group clocks, 12 terminal cases and four cancellation checks passed.
+The original L20 source lineage is byte-identical across its 12 checks;
+moving-witness audit passed. See L35-Local-Source-Proofs.txt. Remote
+source and focused Windows checks are required on the exact candidate
+before launching the 1,296 matched flights. The current result proves
+source legality only, not the required defeat rate.
