@@ -2268,6 +2268,16 @@ jobs:
           $log | Write-Output
           if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^L12 actual stress companions=[1-9][0-9]* base_bolts=[1-9][0-9]* stress_bolts=[1-9][0-9]* failures=0$')) { throw "L12 experimental pressure verification failed" }
 
+      - name: Verify L39 actual calibrated Test Lab menu, full entry, repeat and isolation
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'l39-calibrated-lab'
+          $pilot = (Resolve-Path tools/l39_calibrated_lab_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot res://rc/private_core_entry.tscn 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^L39 calibrated menu full=1 isolated=1 repeat=1 no_bank=1 failures=0$')) { throw "L39 calibrated Lab verification failed" }
+
       - name: Verify L13 natural stress defeat releases active plan ownership
         shell: pwsh
         run: |
