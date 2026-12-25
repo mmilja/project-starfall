@@ -106,7 +106,7 @@ static func mount_encounter_spec(store:Node,rank:int,draft:Dictionary,spec:Dicti
 	var scene:=mount_current(store,mode,route,rank,draft,false)
 	if scene==null:return null
 	var revision:int=spec.get("pressure_revision",0)
-	if revision not in [0,1,2,3,4,5,6,7,8,9,10,11,12,13]:scene.free();return null
+	if revision not in [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14]:scene.free();return null
 	scene._lab_pressure_revision=revision
 	scene._lab_packet_spec=spec.duplicate(true)
 	scene._lab_packet_draft=draft.duplicate(true)

@@ -73,7 +73,7 @@ func verify()->void:
 	var shards:=int(option("--shards","1"));var shard:=int(option("--shard","0"))
 	var limit:=int(option("--limit","0"))
 	var revision:=int(option("--revision","2"))
-	if revision not in [1,2,3,4,5,6,7,8,9,10,11,12,13]:quit(1);return
+	if revision not in [1,2,3,4,5,6,7,8,9,10,11,12,13,14]:quit(1);return
 	var source_only:=option("--source-only","0")=="1"
 	if shards<1 or shard<0 or shard>=shards or plan.modes!=MODES or plan.contexts.size()!=36 or plan.primaries!=FitContract.Modules.SLOT_MODULES.primary:quit(1);return
 	roster_geometry_aim=true

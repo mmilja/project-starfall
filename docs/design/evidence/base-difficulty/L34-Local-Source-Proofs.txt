@@ -1,0 +1,191 @@
+## l34-actual2-mode-orbital_defense.log
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+L34 stronger {"base_count":73,"dense_count":82,"directed_q":2014,"first_overlap":764,"first_q":1715,"increased_packets":9,"parent_signature":"07cfe612986acd9614d507a6ccb4f88cd8047c8b07b3bf55194d417f941ef77d","route":"orbital_defense","second_overlap":3920,"second_q":1904,"stress_count":84}
+L34 derived {"base_q":1374,"base_source_count":73,"dense_q":1715,"directed_base_count":75,"directed_base_q":1462,"directed_dense_count":84,"directed_dense_q":1832,"expert":false,"parent_signature":"07cfe612986acd9614d507a6ccb4f88cd8047c8b07b3bf55194d417f941ef77d","route":"orbital_defense"}
+L34 derived {"base_q":1439,"base_source_count":78,"dense_q":2180,"directed_base_count":80,"directed_base_q":1507,"directed_dense_count":97,"directed_dense_q":2213,"expert":true,"parent_signature":"4c5e5574d39606e6fae66b6bef1550f4fa4dd5f610b51ebf18cfc3936a73d948","route":"orbital_defense"}
+L34 derived checked=2 stress=1 failures=0
+
+## l34-actual2-reprise-orbital_defense.log
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+L34 PASS orbital_defense Normal { &"r18_entry_patrol": &"plasma_spreader", &"r18_dive_screen": &"warden_missile_rack", &"r18_relay_patrol": &"crossline_cannon", &"r18_last_sweep": &"warden_plasma_cannon" } total_q=1462
+L34 PASS orbital_defense Bullet Hell { &"r18_entry_patrol": &"plasma_spreader", &"r18_dive_screen": &"warden_missile_rack", &"r18_relay_patrol": &"crossline_cannon", &"r18_last_sweep": &"warden_plasma_cannon" } total_q=1832
+L34 PASS orbital_defense Bullet Hell ×2 { &"r18_entry_patrol": &"plasma_spreader", &"r18_dive_screen": &"warden_missile_rack", &"r18_relay_patrol": &"crossline_cannon", &"r18_last_sweep": &"warden_plasma_cannon" } total_q=2014
+L34 SUMMARY count=3 failures=0
+
+## l34-actual2-paid-orbital_defense.log
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+L34 paid budget {"candidate_actors":73,"candidate_q":1374,"new_actors":3,"new_hp":66,"new_paid_q":128,"prior_actors":70,"prior_hp":754,"prior_q":1241,"retained_hp":772,"route":"orbital_defense"}
+L34 paid source failures=0
+
+## l34-actual2-mode-dead_colony.log
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+L34 stronger {"base_count":78,"dense_count":90,"directed_q":2813,"first_overlap":1430,"first_q":2368,"increased_packets":12,"parent_signature":"1e14694669819a69b7e3a996ab377370061c49af0a92d03bb4abedf4e24eb848","route":"dead_colony","second_overlap":5689,"second_q":2667,"stress_count":93}
+L34 derived {"base_q":1823,"base_source_count":78,"dense_q":2368,"directed_base_count":81,"directed_base_q":1965,"directed_dense_count":93,"directed_dense_q":2526,"expert":false,"parent_signature":"1e14694669819a69b7e3a996ab377370061c49af0a92d03bb4abedf4e24eb848","route":"dead_colony"}
+L34 derived {"base_q":1884,"base_source_count":82,"dense_q":3045,"directed_base_count":84,"directed_base_q":1973,"directed_dense_count":107,"directed_dense_q":3113,"expert":true,"parent_signature":"c959a0f9e98a70b61b5b67e34fc9749821a642650a4faf6b697ac5ded44d220d","route":"dead_colony"}
+L34 derived checked=2 stress=1 failures=0
+
+## l34-actual2-reprise-dead_colony.log
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+L34 PASS dead_colony Normal { &"r19_approach_rail": &"rail_capacitor", &"r19_salvage_dive": &"sweep_disc", &"r19_salvage_link": &"anchor_shot" } total_q=1965
+L34 PASS dead_colony Bullet Hell { &"r19_approach_rail": &"rail_capacitor", &"r19_salvage_link": &"anchor_shot", &"r19_salvage_dive": &"sweep_disc" } total_q=2526
+L34 PASS dead_colony Bullet Hell ×2 { &"r19_approach_rail": &"rail_capacitor", &"r19_salvage_link": &"anchor_shot", &"r19_salvage_dive": &"sweep_disc" } total_q=2813
+L34 SUMMARY count=3 failures=0
+
+## l34-actual2-paid-dead_colony.log
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+L34 paid budget {"candidate_actors":78,"candidate_q":1823,"new_actors":5,"new_hp":55,"new_paid_q":162,"prior_actors":73,"prior_hp":1013,"prior_q":1621,"retained_hp":1083,"route":"dead_colony"}
+L34 paid source failures=0
+
+## l34-actual2-mode-crimson_nebula.log
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+L34 stronger {"base_count":124,"dense_count":144,"directed_q":3852,"first_overlap":2569,"first_q":3433,"increased_packets":20,"parent_signature":"bf5e282dcfc50f9633d08701a86be6af0aa0a48156b7a884835c2af2c883e958","route":"crimson_nebula","second_overlap":8712,"second_q":3742,"stress_count":146}
+L34 derived {"base_q":2448,"base_source_count":124,"dense_q":3433,"directed_base_count":126,"directed_base_q":2539,"directed_dense_count":146,"directed_dense_q":3544,"expert":false,"parent_signature":"bf5e282dcfc50f9633d08701a86be6af0aa0a48156b7a884835c2af2c883e958","route":"crimson_nebula"}
+L34 derived {"base_q":2510,"base_source_count":129,"dense_q":4643,"directed_base_count":131,"directed_base_q":2588,"directed_dense_count":171,"directed_dense_q":4719,"expert":true,"parent_signature":"fa0ae466f334c3c8f84569d3722d5d55d4a461d56717ba7ef7cead433174d2dd","route":"crimson_nebula"}
+L34 derived checked=2 stress=1 failures=0
+
+## l34-actual3-reprise-crimson_nebula.log
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+L34 PASS crimson_nebula Normal { &"r20_1_2": &"threadbeam", &"r20_4_2": &"flare_cannon" } total_q=2539
+L34 PASS crimson_nebula Bullet Hell { &"r20_1_2": &"threadbeam", &"r20_4_2": &"flare_cannon" } total_q=3544
+L34 PASS crimson_nebula Bullet Hell ×2 { &"r20_1_2": &"threadbeam", &"r20_4_2": &"flare_cannon" } total_q=3852
+L34 SUMMARY count=3 failures=0
+
+## l34-actual3-paid-crimson_nebula.log
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+L34 paid budget {"candidate_actors":124,"candidate_q":2448,"new_actors":11,"new_hp":39,"new_paid_q":241,"prior_actors":113,"prior_hp":1360,"prior_q":2139,"retained_hp":1450,"route":"crimson_nebula"}
+L34 paid source failures=0
+
+## l34-actual3-mode-the_hive.log
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+L34 stronger {"base_count":154,"dense_count":176,"directed_q":4266,"first_overlap":2660,"first_q":3773,"increased_packets":22,"parent_signature":"baf8a8df4ef5deb7a802d53e07292e2e61ba84ebe49924523571657bb5be0b97","route":"the_hive","second_overlap":10010,"second_q":4132,"stress_count":178}
+L34 derived {"base_q":2763,"base_source_count":154,"dense_q":3773,"directed_base_count":156,"directed_base_q":2873,"directed_dense_count":178,"directed_dense_q":3889,"expert":false,"parent_signature":"baf8a8df4ef5deb7a802d53e07292e2e61ba84ebe49924523571657bb5be0b97","route":"the_hive"}
+L34 derived {"base_q":2846,"base_source_count":162,"dense_q":5142,"directed_base_count":164,"directed_base_q":2939,"directed_dense_count":208,"directed_dense_q":5215,"expert":true,"parent_signature":"fa910be330b0ac73eae63359fbc62a1e4a63b448b1c0c75045486aaf21020075","route":"the_hive"}
+L34 derived checked=2 stress=1 failures=0
+
+## l34-actual3-reprise-the_hive.log
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+L34 PASS the_hive Normal { &"r21_1_3": &"interceptor_pod", &"r21_4_3": &"relay_pod" } total_q=2873
+L34 PASS the_hive Bullet Hell { &"r21_1_3": &"interceptor_pod", &"r21_4_3": &"relay_pod" } total_q=3889
+L34 PASS the_hive Bullet Hell ×2 { &"r21_1_3": &"interceptor_pod", &"r21_4_3": &"relay_pod" } total_q=4266
+L34 SUMMARY count=3 failures=0
+
+## l34-actual3-paid-the_hive.log
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+L34 paid budget {"candidate_actors":154,"candidate_q":2763,"new_actors":10,"new_hp":11,"new_paid_q":237,"prior_actors":144,"prior_hp":1202,"prior_q":2405,"retained_hp":1299,"route":"the_hive"}
+L34 paid source failures=0
+
+## l34-actual3-mode-event_horizon.log
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+L34 stronger {"base_count":158,"dense_count":183,"directed_q":7026,"first_overlap":3435,"first_q":5479,"increased_packets":25,"parent_signature":"46f6b3180f4f79d6b7a2bf22be0d6720041bb631e9f47ff3dcd37f75ae2a44ab","route":"event_horizon","second_overlap":10376,"second_q":6925,"stress_count":184}
+L34 derived {"base_q":4070,"base_source_count":158,"dense_q":5479,"directed_base_count":159,"directed_base_q":4115,"directed_dense_count":184,"directed_dense_q":5554,"expert":false,"parent_signature":"46f6b3180f4f79d6b7a2bf22be0d6720041bb631e9f47ff3dcd37f75ae2a44ab","route":"event_horizon"}
+L34 derived {"base_q":4143,"base_source_count":161,"dense_q":7134,"directed_base_count":162,"directed_base_q":4188,"directed_dense_count":212,"directed_dense_q":7173,"expert":true,"parent_signature":"a00d34875190a3d74be306dfdb886dcf7610a9f76bf97ddb91180c38808aac9e","route":"event_horizon"}
+L34 derived checked=2 stress=1 failures=0
+
+## l34-actual3-reprise-event_horizon.log
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+L34 PASS event_horizon Normal {  } total_q=4115
+L34 PASS event_horizon Bullet Hell {  } total_q=5554
+L34 PASS event_horizon Bullet Hell ×2 {  } total_q=7026
+L34 SUMMARY count=3 failures=0
+
+## l34-actual3-paid-event_horizon.log
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+L34 paid budget {"candidate_actors":158,"candidate_q":4070,"new_actors":28,"new_hp":35,"new_paid_q":695,"prior_actors":130,"prior_hp":1659,"prior_q":3297,"retained_hp":1754,"route":"event_horizon"}
+L34 paid source failures=0
+
+## l34-actual3-mode-final_armada.log
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+L34 stronger {"base_count":153,"dense_count":172,"directed_q":5788,"first_overlap":2542,"first_q":5221,"increased_packets":23,"parent_signature":"8e7a67ed127e9e2067014e264db544343dffc5af943d7d5abb7e723ea7e146d4","route":"final_armada","second_overlap":11959,"second_q":5687,"stress_count":173}
+L34 derived {"base_q":4206,"base_source_count":153,"dense_q":5221,"directed_base_count":154,"directed_base_q":4256,"directed_dense_count":173,"directed_dense_q":5310,"expert":false,"parent_signature":"8e7a67ed127e9e2067014e264db544343dffc5af943d7d5abb7e723ea7e146d4","route":"final_armada"}
+L34 derived {"base_q":4300,"base_source_count":159,"dense_q":6465,"directed_base_count":160,"directed_base_q":4347,"directed_dense_count":198,"directed_dense_q":6538,"expert":true,"parent_signature":"ae32a2c8f08c645e5d9fa8db342af4bcebe763b81280ea061de0985b0eb491e4","route":"final_armada"}
+L34 derived checked=2 stress=1 failures=0
+
+## l34-actual3-reprise-final_armada.log
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+L34 PASS final_armada Normal { &"r23_1_2": &"signal_dart" } total_q=4256
+L34 PASS final_armada Bullet Hell { &"r23_1_2": &"signal_dart" } total_q=5310
+L34 PASS final_armada Bullet Hell ×2 { &"r23_1_2": &"signal_dart" } total_q=5788
+L34 SUMMARY count=3 failures=0
+
+## l34-actual3-paid-final_armada.log
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+L34 paid budget {"candidate_actors":153,"candidate_q":4206,"new_actors":12,"new_hp":215,"new_paid_q":572,"prior_actors":141,"prior_hp":2246,"prior_q":3599,"retained_hp":2343,"route":"final_armada"}
+L34 paid source failures=0
+
+## l34-direct_interval_audit.log
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+L34 direct {"actual":[2.0,3.43333333333333],"behavior":"ROOK","expected":[2.0,3.417176],"rate":1,"rays":2}
+L34 direct {"actual":[2.0,2.71666666666667,3.43333333333333],"behavior":"ROOK","expected":[2.0,2.708588,3.417176],"rate":2,"rays":3}
+L34 direct {"actual":[2.0],"behavior":"PICKET","expected":[2.0],"rate":1,"rays":1}
+L34 direct {"actual":[2.0,2.81666666666667],"behavior":"PICKET","expected":[2.0,2.81],"rate":2,"rays":2}
+L34 direct {"actual":[2.0],"behavior":"GHOSTWING","expected":[2.0],"rate":1,"rays":1}
+L34 direct {"actual":[2.0,2.9],"behavior":"GHOSTWING","expected":[2.0,2.9],"rate":2,"rays":2}
+L34 direct {"actual":[2.0,3.8,5.6],"behavior":"DREADNOUGHT","expected":[2.0,3.8,5.6],"rate":1,"rays":5}
+L34 direct {"actual":[2.0,2.9,3.8,4.7,5.6],"behavior":"DREADNOUGHT","expected":[2.0,2.9,3.8,4.7,5.6],"rate":2,"rays":9}
+L34 direct {"actual":[2.0,3.43333333333333],"behavior":"BROADSIDE","expected":[2.0,3.417176],"rate":1,"rays":2}
+L34 direct {"actual":[2.0,2.71666666666667,3.43333333333333],"behavior":"BROADSIDE","expected":[2.0,2.708588,3.417176],"rate":2,"rays":3}
+L34 direct {"actual":[2.0,3.95,5.9,7.83333333333333],"behavior":"BASTION","expected":[2.0,3.944,5.888,7.832],"rate":1,"rays":4}
+L34 direct {"actual":[2.0,2.98333333333333,3.95,4.91666666666667,5.9,6.86666666666667,7.83333333333333],"behavior":"BASTION","expected":[2.0,2.972,3.944,4.916,5.888,6.86,7.832],"rate":2,"rays":7}
+L34 actual direct failures=0
+
+## l34-group_cadence_audit.log
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+L34 group actual {"actual":[2.6,5.03],"cancel":false,"cue_count":3,"escort":"group_rate_left","expected":[2.6,5.03],"rate":1,"template":"hive_assembly"}
+L34 group actual {"actual":[3.4,5.83],"cancel":false,"cue_count":3,"escort":"group_rate_right","expected":[3.4,5.83],"rate":1,"template":"hive_assembly"}
+L34 group actual {"actual":[2.6],"cancel":true,"cue_count":2,"escort":"group_rate_left","expected":[2.6],"rate":1,"template":"hive_assembly"}
+L34 group actual {"actual":[3.4],"cancel":true,"cue_count":1,"escort":"group_rate_right","expected":[3.4],"rate":1,"template":"hive_assembly"}
+L34 group actual {"actual":[2.6,3.815,5.03],"cancel":false,"cue_count":3,"escort":"group_rate_left","expected":[2.6,3.815,5.03],"rate":2,"template":"hive_assembly"}
+L34 group actual {"actual":[3.4,4.615,5.83],"cancel":false,"cue_count":3,"escort":"group_rate_right","expected":[3.4,4.615,5.83],"rate":2,"template":"hive_assembly"}
+L34 group actual {"actual":[2.6,3.815],"cancel":true,"cue_count":3,"escort":"group_rate_left","expected":[2.6,3.815],"rate":2,"template":"hive_assembly"}
+L34 group actual {"actual":[3.4,4.615],"cancel":true,"cue_count":2,"escort":"group_rate_right","expected":[3.4,4.615],"rate":2,"template":"hive_assembly"}
+L34 group actual {"actual":[2.6,5.316254],"cancel":false,"cue_count":2,"escort":"group_rate_left","expected":[2.6,5.316254],"rate":1,"template":"hive_cross"}
+L34 group actual {"actual":[3.4,6.116254],"cancel":false,"cue_count":2,"escort":"group_rate_right","expected":[3.4,6.116254],"rate":1,"template":"hive_cross"}
+L34 group actual {"actual":[2.6],"cancel":true,"cue_count":2,"escort":"group_rate_left","expected":[2.6],"rate":1,"template":"hive_cross"}
+L34 group actual {"actual":[3.4],"cancel":true,"cue_count":1,"escort":"group_rate_right","expected":[3.4],"rate":1,"template":"hive_cross"}
+L34 group actual {"actual":[2.6,3.958127,5.316254],"cancel":false,"cue_count":3,"escort":"group_rate_left","expected":[2.6,3.958127,5.316254],"rate":2,"template":"hive_cross"}
+L34 group actual {"actual":[3.4,4.758127,6.116254],"cancel":false,"cue_count":3,"escort":"group_rate_right","expected":[3.4,4.758127,6.116254],"rate":2,"template":"hive_cross"}
+L34 group actual {"actual":[2.6,3.958127],"cancel":true,"cue_count":3,"escort":"group_rate_left","expected":[2.6,3.958127],"rate":2,"template":"hive_cross"}
+L34 group actual {"actual":[3.4,4.758127],"cancel":true,"cue_count":2,"escort":"group_rate_right","expected":[3.4,4.758127],"rate":2,"template":"hive_cross"}
+L34 actual group failures=0
+
+## l34-terminal_rate_audit-v2.log
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+L34 boss {"emissions":[],"missile_pulses":5,"ok":true,"phase_changes":[[0,0],[77,1],[137,2],[221,3],[293,4],[332,5],[416,6],[476,7],[542,0]],"rate":1,"route":"orbital_defense"}
+L34 boss {"emissions":[],"missile_pulses":7,"ok":true,"phase_changes":[[0,0],[77,1],[137,2],[221,3],[293,4],[332,5],[416,6],[476,7],[542,0]],"rate":2,"route":"orbital_defense"}
+L34 boss {"emissions":[{"id":"foundry_sentinel/coil","kind":"bolt","t":1.96666666666666},{"id":"foundry_sentinel/coil","kind":"bolt","t":2.2}],"missile_pulses":0,"ok":true,"phase_changes":[[0,0],[90,1],[117,2],[176,3],[260,0]],"rate":1,"route":"dead_colony"}
+L34 boss {"emissions":[{"id":"foundry_sentinel/coil","kind":"bolt","t":1.96666666666666},{"id":"foundry_sentinel/coil","kind":"bolt","t":2.08333333333333},{"id":"foundry_sentinel/coil","kind":"bolt","t":2.2},{"id":"foundry_sentinel/coil","kind":"bolt","t":2.31666666666666}],"missile_pulses":0,"ok":true,"phase_changes":[[0,0],[90,1],[117,2],[176,3],[260,0]],"rate":2,"route":"dead_colony"}
+L34 boss {"emissions":[{"id":"veil_frigate/hull","kind":"bolt","t":4.81666666666665}],"missile_pulses":0,"ok":true,"phase_changes":[[0,0],[90,1],[149,2],[288,0]],"rate":1,"route":"crimson_nebula"}
+L34 boss {"emissions":[{"id":"veil_frigate/hull","kind":"bolt","t":3.64999999999999},{"id":"veil_frigate/hull","kind":"bolt","t":4.81666666666665}],"missile_pulses":0,"ok":true,"phase_changes":[[0,0],[90,1],[149,2],[288,0]],"rate":2,"route":"crimson_nebula"}
+L34 boss {"emissions":[{"id":"brood_regent/assembly","kind":"bolt","t":1.7},{"id":"brood_regent/organ","kind":"bolt","t":2.15}],"missile_pulses":0,"ok":true,"phase_changes":[[0,0],[50,1],[101,2],[128,3],[155,4],[306,0]],"rate":1,"route":"the_hive"}
+L34 boss {"emissions":[{"id":"brood_regent/assembly","kind":"bolt","t":1.7},{"id":"brood_regent/assembly","kind":"bolt","t":1.93333333333333},{"id":"brood_regent/organ","kind":"bolt","t":2.15},{"id":"brood_regent/organ","kind":"bolt","t":2.38333333333333}],"missile_pulses":0,"ok":true,"phase_changes":[[0,0],[50,1],[101,2],[128,3],[155,4],[306,0]],"rate":2,"route":"the_hive"}
+L34 boss {"emissions":[{"id":"gravity_custodian/regulator","kind":"curve","t":1.25}],"missile_pulses":0,"ok":true,"phase_changes":[[0,0],[321,1]],"rate":1,"route":"event_horizon"}
+L34 boss {"emissions":[{"id":"gravity_custodian/regulator","kind":"curve","t":1.25},{"id":"gravity_custodian/regulator","kind":"curve","t":2.51666666666666}],"missile_pulses":0,"ok":true,"phase_changes":[[0,0],[321,1]],"rate":2,"route":"event_horizon"}
+L34 boss {"emissions":[{"id":"command_bastion/ambush_wraith_muzzle","kind":"bolt","t":1.4},{"id":"command_bastion/link_mount","kind":"bolt","t":6.91666666666665},{"id":"command_bastion/link_outboard_mount","kind":"bolt","t":7.23333333333331},{"id":"command_bastion/gravity_mount","kind":"curve","t":12.4166666666669}],"missile_pulses":0,"ok":true,"phase_changes":[[0,0],[330,1],[660,2],[990,0]],"rate":1,"route":"final_armada"}
+L34 boss {"emissions":[{"id":"command_bastion/ambush_wraith_muzzle","kind":"bolt","t":1.4},{"id":"command_bastion/ambush_wraith_muzzle","kind":"bolt","t":1.56666666666667},{"id":"command_bastion/link_mount","kind":"bolt","t":6.91666666666665},{"id":"command_bastion/link_mount","kind":"bolt","t":7.06666666666665},{"id":"command_bastion/link_outboard_mount","kind":"bolt","t":7.23333333333331},{"id":"command_bastion/link_outboard_mount","kind":"bolt","t":7.39999999999998},{"id":"command_bastion/gravity_mount","kind":"curve","t":12.4166666666669},{"id":"command_bastion/gravity_mount","kind":"curve","t":12.9666666666669}],"missile_pulses":0,"ok":true,"phase_changes":[[0,0],[330,1],[660,2],[990,0]],"rate":2,"route":"final_armada"}
+L34 boss cancellation {"actual":[1.96666666666666],"hardpoint":"foundry_sentinel/coil","ok":true,"route":"dead_colony"}
+L34 boss cancellation {"actual":[1.7],"hardpoint":"brood_regent/assembly","ok":true,"route":"the_hive"}
+L34 boss cancellation {"actual":[1.25],"hardpoint":"gravity_custodian/regulator","ok":true,"route":"event_horizon"}
+L34 boss cancellation {"actual":[12.4166666666669],"hardpoint":"command_bastion/gravity_mount","ok":true,"route":"final_armada"}
+L34 boss cancellation checked=4
+L34 boss checked=12 failures=0

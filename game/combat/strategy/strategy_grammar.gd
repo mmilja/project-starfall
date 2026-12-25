@@ -587,7 +587,12 @@ static func compile(base:Dictionary,seed:Dictionary,rules:Dictionary,lab_seed:=f
 			seen_waves[rule.wave]=true;seen_modules[rule.module]=true
 	# Instantiate actual class/admitted support/controller policies against
 	# the final materialized source before any runtime budget is accepted.
-	if not existing.is_empty() and not Existing.new(runtime,StringName(base.route),seed,existing).valid:return _bad("Class policy incompatible with admitted source")
+	if not existing.is_empty() and not Existing.new(runtime,StringName(base.route),seed,existing).valid:
+		for wave_id in existing:
+			for actor_id in existing[wave_id]:
+				if not Existing.new(runtime,StringName(base.route),seed,{wave_id:[actor_id]}).valid:
+					return _bad("Class policy incompatible with admitted source %s/%s"%[wave_id,actor_id])
+		return _bad("Class policy incompatible with admitted source")
 	if not support.is_empty() and not Support.new(runtime,StringName(base.route),seed,support,Pacing.signature(runtime)).valid:return _bad("Support policy incompatible")
 	if not commanders.is_empty() and not Command.new(runtime,commanders).valid:return _bad("Scoped command mismatch")
 	if not cells.is_empty() and not Volatile.new(runtime,cells,func():return false).valid:return _bad("Volatile source mismatch")

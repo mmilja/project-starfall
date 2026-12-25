@@ -1,0 +1,554 @@
+[
+  {
+    "base_q": 114,
+    "evidence": {
+      "deltas": [
+        45,
+        47,
+        56
+      ],
+      "ok": true,
+      "prices": [
+        159,
+        204,
+        232
+      ]
+    },
+    "layouts": [
+      [
+        "rook",
+        140.0,
+        4.2,
+        2.1,
+        4.3
+      ]
+    ],
+    "route": "dead_colony",
+    "target_delta": 45,
+    "wave": "r19_salvage_link"
+  },
+  {
+    "base_q": 153,
+    "evidence": {
+      "deltas": [
+        23,
+        25,
+        29
+      ],
+      "ok": true,
+      "prices": [
+        176,
+        235,
+        298
+      ]
+    },
+    "layouts": [
+      [
+        "needle",
+        580.0,
+        4.2,
+        0.0,
+        0.0
+      ]
+    ],
+    "route": "dead_colony",
+    "target_delta": 60,
+    "wave": "r19_gantry_rail"
+  },
+  {
+    "base_q": 192,
+    "evidence": {
+      "deltas": [
+        29,
+        32,
+        33
+      ],
+      "ok": true,
+      "prices": [
+        221,
+        274,
+        302
+      ]
+    },
+    "layouts": [
+      [
+        "needle",
+        140.0,
+        2.4,
+        0.0,
+        0.0
+      ]
+    ],
+    "route": "dead_colony",
+    "target_delta": 76,
+    "wave": "r19_furnace_flank"
+  },
+  {
+    "base_q": 152,
+    "evidence": {
+      "deltas": [
+        27,
+        29,
+        31
+      ],
+      "ok": true,
+      "prices": [
+        179,
+        224,
+        251
+      ]
+    },
+    "layouts": [
+      [
+        "needle",
+        580.0,
+        3.0,
+        0.0,
+        0.0
+      ]
+    ],
+    "route": "orbital_defense",
+    "target_delta": 70,
+    "wave": "r18_entry_sweep"
+  },
+  {
+    "base_q": 127,
+    "evidence": {
+      "deltas": [
+        45,
+        48,
+        56
+      ],
+      "ok": true,
+      "prices": [
+        172,
+        215,
+        245
+      ]
+    },
+    "layouts": [
+      [
+        "rook",
+        220.0,
+        3.0,
+        2.1,
+        4.3
+      ]
+    ],
+    "route": "orbital_defense",
+    "target_delta": 59,
+    "wave": "r18_crossfire"
+  },
+  {
+    "base_q": 169,
+    "evidence": {
+      "deltas": [
+        27,
+        32,
+        38
+      ],
+      "ok": true,
+      "prices": [
+        196,
+        255,
+        341
+      ]
+    },
+    "layouts": [
+      [
+        "needle",
+        140.0,
+        2.4,
+        0.0,
+        0.0
+      ]
+    ],
+    "route": "event_horizon",
+    "target_delta": 38,
+    "wave": "r22_1_1"
+  },
+  {
+    "base_q": 103,
+    "evidence": {
+      "deltas": [
+        23,
+        27,
+        27
+      ],
+      "ok": true,
+      "prices": [
+        126,
+        176,
+        191
+      ]
+    },
+    "layouts": [
+      [
+        "needle",
+        580.0,
+        1.8,
+        0.0,
+        0.0
+      ]
+    ],
+    "route": "event_horizon",
+    "target_delta": 23,
+    "wave": "r22_1_3"
+  },
+  {
+    "base_q": 170,
+    "evidence": {},
+    "layouts": [],
+    "route": "event_horizon",
+    "target_delta": 38,
+    "wave": "r22_1_4"
+  },
+  {
+    "base_q": 173,
+    "evidence": {
+      "deltas": [
+        23,
+        28,
+        32
+      ],
+      "ok": true,
+      "prices": [
+        196,
+        261,
+        344
+      ]
+    },
+    "layouts": [
+      [
+        "needle",
+        580.0,
+        4.2,
+        0.0,
+        0.0
+      ]
+    ],
+    "route": "event_horizon",
+    "target_delta": 39,
+    "wave": "r22_1_2"
+  },
+  {
+    "base_q": 165,
+    "evidence": {
+      "deltas": [
+        27,
+        32,
+        38
+      ],
+      "ok": true,
+      "prices": [
+        192,
+        250,
+        336
+      ]
+    },
+    "layouts": [
+      [
+        "needle",
+        140.0,
+        2.4,
+        0.0,
+        0.0
+      ]
+    ],
+    "route": "event_horizon",
+    "target_delta": 37,
+    "wave": "r22_2_2"
+  },
+  {
+    "base_q": 165,
+    "evidence": {
+      "deltas": [
+        27,
+        32,
+        38
+      ],
+      "ok": true,
+      "prices": [
+        192,
+        250,
+        336
+      ]
+    },
+    "layouts": [
+      [
+        "needle",
+        140.0,
+        2.4,
+        0.0,
+        0.0
+      ]
+    ],
+    "route": "event_horizon",
+    "target_delta": 37,
+    "wave": "r22_2_5"
+  },
+  {
+    "base_q": 148,
+    "evidence": {
+      "deltas": [
+        25,
+        31,
+        36
+      ],
+      "ok": true,
+      "prices": [
+        173,
+        233,
+        312
+      ]
+    },
+    "layouts": [
+      [
+        "needle",
+        580.0,
+        3.0,
+        0.0,
+        0.0
+      ]
+    ],
+    "route": "event_horizon",
+    "target_delta": 33,
+    "wave": "r22_3_2"
+  },
+  {
+    "base_q": 168,
+    "evidence": {
+      "deltas": [
+        27,
+        32,
+        39
+      ],
+      "ok": true,
+      "prices": [
+        195,
+        253,
+        346
+      ]
+    },
+    "layouts": [
+      [
+        "needle",
+        140.0,
+        2.4,
+        0.0,
+        0.0
+      ]
+    ],
+    "route": "event_horizon",
+    "target_delta": 37,
+    "wave": "r22_3_1"
+  },
+  {
+    "base_q": 103,
+    "evidence": {
+      "deltas": [
+        23,
+        27,
+        27
+      ],
+      "ok": true,
+      "prices": [
+        126,
+        176,
+        191
+      ]
+    },
+    "layouts": [
+      [
+        "needle",
+        580.0,
+        1.8,
+        0.0,
+        0.0
+      ]
+    ],
+    "route": "event_horizon",
+    "target_delta": 23,
+    "wave": "r22_3_3"
+  },
+  {
+    "base_q": 114,
+    "evidence": {},
+    "layouts": [],
+    "route": "event_horizon",
+    "target_delta": 25,
+    "wave": "r22_3_4"
+  },
+  {
+    "base_q": 148,
+    "evidence": {
+      "deltas": [
+        25,
+        31,
+        36
+      ],
+      "ok": true,
+      "prices": [
+        173,
+        233,
+        312
+      ]
+    },
+    "layouts": [
+      [
+        "needle",
+        580.0,
+        3.0,
+        0.0,
+        0.0
+      ]
+    ],
+    "route": "event_horizon",
+    "target_delta": 33,
+    "wave": "r22_3_5"
+  },
+  {
+    "base_q": 152,
+    "evidence": {},
+    "layouts": [],
+    "route": "event_horizon",
+    "target_delta": 34,
+    "wave": "r22_4_4"
+  },
+  {
+    "base_q": 169,
+    "evidence": {
+      "deltas": [
+        26,
+        32,
+        37
+      ],
+      "ok": true,
+      "prices": [
+        195,
+        259,
+        341
+      ]
+    },
+    "layouts": [
+      [
+        "needle",
+        580.0,
+        3.0,
+        0.0,
+        0.0
+      ]
+    ],
+    "route": "event_horizon",
+    "target_delta": 38,
+    "wave": "r22_4_5"
+  },
+  {
+    "base_q": 148,
+    "evidence": {
+      "deltas": [
+        25,
+        31,
+        36
+      ],
+      "ok": true,
+      "prices": [
+        173,
+        233,
+        312
+      ]
+    },
+    "layouts": [
+      [
+        "needle",
+        580.0,
+        3.0,
+        0.0,
+        0.0
+      ]
+    ],
+    "route": "event_horizon",
+    "target_delta": 33,
+    "wave": "r22_4_1"
+  },
+  {
+    "base_q": 174,
+    "evidence": {},
+    "layouts": [],
+    "route": "event_horizon",
+    "target_delta": 39,
+    "wave": "r22_4_2"
+  },
+  {
+    "base_q": 165,
+    "evidence": {
+      "deltas": [
+        27,
+        32,
+        38
+      ],
+      "ok": true,
+      "prices": [
+        192,
+        253,
+        337
+      ]
+    },
+    "layouts": [
+      [
+        "needle",
+        140.0,
+        2.4,
+        0.0,
+        0.0
+      ]
+    ],
+    "route": "event_horizon",
+    "target_delta": 37,
+    "wave": "r22_5_1"
+  },
+  {
+    "base_q": 124,
+    "evidence": {
+      "deltas": [
+        24,
+        28,
+        33
+      ],
+      "ok": true,
+      "prices": [
+        148,
+        196,
+        266
+      ]
+    },
+    "layouts": [
+      [
+        "needle",
+        580.0,
+        1.2,
+        0.0,
+        0.0
+      ]
+    ],
+    "route": "event_horizon",
+    "target_delta": 28,
+    "wave": "r22_5_5"
+  },
+  {
+    "base_q": 178,
+    "evidence": {},
+    "layouts": [],
+    "route": "event_horizon",
+    "target_delta": 40,
+    "wave": "r22_5_2"
+  },
+  {
+    "base_q": 118,
+    "evidence": {},
+    "layouts": [],
+    "route": "event_horizon",
+    "target_delta": 26,
+    "wave": "r22_5_4"
+  }
+]

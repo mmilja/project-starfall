@@ -71,3 +71,26 @@ All 12 demonstrations are present in each dense campaign's reprised
 source, and dense routes have no equipment-teaching reward gates.
 Remote exact-head source qualification, runtime and matched benchmark
 remain required.
+
+## Completed exact benchmark (25 December)
+All 19 jobs passed on a8d6444b57aee019bcffb9db97d26c92bbde38bb;
+independently verified 1,296 matched rows and 216 contexts against the
+18 raw shards. All six primaries cleared every one of their 72 trials
+per mode. No defeats or unfinished. See the completed raw archives and
+summary in evidence/base-difficulty.
+
+Normal / Bullet / ×2 bolts: 1,858 / 3,472 / 5,822; actual accepted hits:
+20 / 14 / 16, versus 20 / 9 / 9 in L32. Each mode committed 12 Anchor,
+12 Sweep Disc and 12 Threadbeam special attacks, 12 pod starts and
+24 intercepts. No Normal-only authored hazard census remains in this
+matrix. Ordinary bolt counts are lower in dense modes than L32
+because special owners no longer use ordinary double cadence; their actual
+special attacks are present. Two explicit model/panel substitutions left
+dense HP effectively unchanged, with the shared Normal base untouched.
+The remaining hit differences are real contact outcomes, not a missing
+attack source: each mode had 10 enemy contacts and 2 tether sweeps;
+secondary hits 8/2/2; incoming-shot hits 0/0/2. Horizon r22_4_2 and Hive
+r21_1_3 Normal-only contacts were physical enemy contact.
+The prior volatile target relocations in Crimson, Hive, Horizon and
+Armada are deliberate legal placements in dense modes, not removed
+mechanics. The defeat target remains unmet; proceed with L34.

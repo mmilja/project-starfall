@@ -25,8 +25,8 @@ static func apply(terminal:Node,source:Dictionary)->bool:
 	var mode_source:Dictionary=source.get("base",{})
 	terminal.firing_rate_multiplier=2 if mode=="bullet" and mode_source.get("rate_profile",0)==2 else 1
 	if mode_source.get("pressure_revision",0)>=9:
-		for part in terminal.hp.size():terminal.hp[part]=roundi(terminal.hp[part]*(1.21550625 if mode_source.pressure_revision>=12 else (1.157625 if mode_source.pressure_revision>=11 else (1.1025 if mode_source.pressure_revision>=10 else 1.05))))
-		terminal.firing_interval_scale=.6561 if mode_source.pressure_revision>=12 else (.729 if mode_source.pressure_revision>=11 else (.81 if mode_source.pressure_revision>=10 else .9))
+		for part in terminal.hp.size():terminal.hp[part]=roundi(terminal.hp[part]*(1.2762815625 if mode_source.pressure_revision>=14 else (1.21550625 if mode_source.pressure_revision>=12 else (1.157625 if mode_source.pressure_revision>=11 else (1.1025 if mode_source.pressure_revision>=10 else 1.05)))))
+		terminal.firing_interval_scale=.59049 if mode_source.pressure_revision>=14 and index!=0 else (.6561 if mode_source.pressure_revision>=12 else (.729 if mode_source.pressure_revision>=11 else (.81 if mode_source.pressure_revision>=10 else .9)))
 	# Destroying Veil's emitter grants more vulnerability than the intact
 	# 1.2s shutter, plus shorter covered transit. Preserve a reason to dodge.
 	if not expert and index==2:terminal.core_open_after_emitter=2.0
