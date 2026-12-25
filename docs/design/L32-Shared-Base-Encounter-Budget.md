@@ -41,3 +41,21 @@ At this revision the authentic original Signal/escort health crossed an integer 
 ## Directed and Expert proof adjustment (provisional)
 
 The first all-pool pass revealed additional constraints from actual demo, volatile and grouped-branch overlap, and denser Expert layouts. Retained the existing admitted actors and removed rejected *new* extras rather than relax any proof. Reallocated early Orbital source where alternatives were legal. After removing the additional Expert-inadmissible layouts, the current 80 extra actors spend 2,023 quarters independently calculated content pressure, +16.87% over the prior underlying sector total (2,398 target), before durability and cadence repricing. Sector additions: Orbital 6 / 219q, Colony 7 / 265q, Crimson 18 / 354q, Hive 11 / 239q, Horizon 23 / 502q, Armada 15 / 444q. The target is deliberately soft: narrowed legal envelopes in Hive and Armada leave more of the extra allowance unspent. Retain the requested original duration rather than increase it just to spend all points. The resulting actual budget including the separate health and rate steps is reported from the exact route manifests. This candidate still needs final directed source proof; see `L32-Directed-Budget-Selection.json` for current selected IDs.
+
+## Exact final qualification
+
+Source commit `beca6cc3a30b2c06bbbef7afc5aa915303ebaa79`, game tree
+`da8d2ce2ef89ccedf9640d4b05c7f93d5aa4c17c`. [Full comparison](https://github.com/mmilja/project-starfall/actions/runs/51684996545):
+19/19 jobs green. Source proofs 9/9 and focused Windows green. Normal
+underlying sector total 11,991→14,302q (+19.27%) including scalar repricing;
+actual independently added content 2,023q. Base actors 591→671, directed
+Normal 602→682, each dense source 708→788.
+
+All 1,296 actual flights passed, no genuine losses, no unfinished cases.
+Each primary cleared 72/72 in ×2. Normal bolts 1,642→1,858, hits 14→20;
+regular Bullet Hell bolts 3,422→3,718, hits 6→9; ×2 bolts 5,719→6,246
+(+9.22%), hits 6→9. Matched source receipts and prior actor slots verified
+independently against all 18 exact artifact shards. Gzip rows, contexts
+and summary saved as L32-Completed-* in evidence/base-difficulty.
+The benchmark is not yet difficult enough; the next controlled experiment
+addresses missing higher-mode special attack pressure before further scalars.

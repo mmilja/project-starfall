@@ -256,7 +256,44 @@ static func _prove(packet:Dictionary,route:StringName,wave:StringName,seed:Dicti
 	if not proof.ok or not price.ok or price.total>available:return _bad("Unchanged support source is not legal or paid: "+str(proof.get("reason",price.get("reason","price"))))
 	return {"ok":true,"debit_q":price.total,"rows":[],"spec_signature":Pacing.signature(packet.spec),"encounter":enc}
 
-static func _pool(base:Dictionary,root:Dictionary,wave_id:StringName,rule:Dictionary,seed:Dictionary)->Dictionary:
+# Non-acquisition combat reprises: the ordinary cadence is replaced by the
+# already-authored special pattern on that exact actor only, and the full
+# compound strategy compiler still proves every volatile/evasive branch.
+static func _plain_packet(enc:CombatEncounter)->Dictionary:
+	return {"ok":true,"encounter":enc,"spec":{},"existing":{},"support":[],"reserved":[]}
+
+static func _reprise_prove(packet:Dictionary,route:StringName,wave:StringName,seed:Dictionary,available:int,early:bool,reprise:Dictionary)->Dictionary:
+	if reprise.is_empty():return _prove(packet,route,wave,seed,available,early)
+	var physical:=preload("res://combat/strategy/physical_source_variants.gd")
+	var selected:=physical._packet(packet.encounter,wave)
+	if selected.is_empty():return _bad("Missing combat reprise packet")
+	var owner:=physical._actor(selected.wave,reprise.owner)
+	if owner==null:return _bad("Missing combat reprise owner")
+	owner=physical._clone_actor(selected.wave,owner)
+	owner.firing_rate_multiplier=1;owner.rook_cadence_multiplier=1
+	var source:CombatEncounter=selected.encounter
+	if reprise.module==&"warden_plasma_cannon":
+		source=_warden_demo_role(source,wave,reprise.owner)
+		if source==null:return _bad("Missing exact armored reprise role")
+	if packet.spec.is_empty():
+		var actual:=physical.equipment_demo(source,wave,reprise.owner,reprise.module,available)
+		if not actual.ok or not _demo_proof(actual.encounter,wave,actual,early):return _bad("Unpaid or unsafe combat reprise "+String(wave))
+		return {"ok":true,"debit_q":actual.debit_q,"rows":[],"spec_signature":Pacing.signature(reprise),"encounter":actual.encounter}
+	var generated:=physical.equipment_demo_source(source,wave,reprise.owner,reprise.module)
+	if not generated.ok:return generated
+	var compound:=packet.duplicate()
+	compound.encounter=generated.encounter
+	var proof:=_prove(compound,route,wave,seed,available,early)
+	if proof.ok:return proof
+	# The original physical demo independently certifies either opposite
+	# side or center. Re-run every actual compound branch on that corridor.
+	var point:Vector2=generated.point
+	for safe:float in [648.0 if point.x<360.0 else 72.0,360.0]:
+		var alternate:=Compiler.compile(compound.encounter,route,wave,seed,compound.spec,available,early,safe)
+		if alternate.ok:return alternate
+	return proof
+
+static func _pool(base:Dictionary,root:Dictionary,wave_id:StringName,rule:Dictionary,seed:Dictionary,reprise:Dictionary={})->Dictionary:
 	var meta:Dictionary=root.added.get(wave_id,{})
 	if meta.is_empty():return _bad("Only actual dynamic source packet can be transformed")
 	var variants:Array=root.pools[wave_id].prices.keys() if root.pools.has(wave_id) else [meta.variant]
@@ -283,14 +320,14 @@ static func _pool(base:Dictionary,root:Dictionary,wave_id:StringName,rule:Dictio
 			if not before.errors.is_empty():return _bad("Malformed pool source")
 			var original:=Dynamic.new_price(w,before)
 			if not original.ok:return _bad("Missing base source cost")
-			var candidate:=_prepare(enc,wave_id,rule.kind,right,root.get("pressure_revision",0))
+			var candidate:=_plain_packet(enc) if rule.kind==&"" else _prepare(enc,wave_id,rule.kind,right,root.get("pressure_revision",0))
 			if not candidate.ok:return candidate
 			if String(rule.kind).begins_with("bullet_cadence"):
 				var old_legal:=Dynamic.legality(w,before)
 				var newer:CombatEncounter=candidate.encounter
 				var new_legal:=Dynamic.legality(newer.waves[0],Catalog.new(newer))
 				if not old_legal.ok or not new_legal.ok or old_legal.geometry.duration!=new_legal.geometry.duration:return _bad("No matched finite Bullet cadence")
-			var proof:=_prove(candidate,StringName(base.route),wave_id,seed,Price.MAX_Q,rule.early)
+			var proof:=_reprise_prove(candidate,StringName(base.route),wave_id,seed,Price.MAX_Q,rule.early,reprise)
 			if not proof.ok:return _bad("Pool variant "+String(v)+" "+str(right)+": "+proof.reason)
 			maximum=maxi(maximum,maxi(original.total,proof.debit_q))
 			evidence.append({"variant":v,"right":right,"debit":proof.debit_q,"base":original.total})
@@ -442,20 +479,26 @@ static func compile(base:Dictionary,seed:Dictionary,rules:Dictionary,lab_seed:=f
 	var commanders:={}
 	var cells:={}
 	var processed:={}
+	var reprises:={}
+	var reprise_receipts:={}
+	if lab_seed and root.get("pressure_revision",0)>=13 and mode==&"bullet":
+		var recipe:=load("res://combat/strategy/campaign_strategy_recipe.gd")
+		for special in recipe.demo_rules(base.route,Seed.NORMAL):reprises[special.wave]=special
 	for wave in source.waves:
-		if not rules.has(wave.id):continue
-		var rule:Variant=rules[wave.id]
-		if not rule is Dictionary or rule.size()!=2 or not rule.has_all(["kind","early"]) or rule.kind not in KINDS or not rule.early is bool:return _bad("Malformed strategy rule")
+		if not rules.has(wave.id) and not reprises.has(wave.id):continue
+		var reprise:Dictionary=reprises.get(wave.id,{})
+		var rule:Variant=rules.get(wave.id,{"kind":&"","early":reprise.get("early",false)})
+		if not rule is Dictionary or rule.size()!=2 or not rule.has_all(["kind","early"]) or (rule.kind not in KINDS and (rule.kind!=&"" or reprise.is_empty() or rules.has(wave.id))) or not rule.early is bool:return _bad("Malformed strategy rule")
 		if String(rule.kind).begins_with("expert_") and mode not in [&"expert",&"expert_bullet"]:return _bad("Expert strategy outside Expert mode")
 		if rule.kind==&"expert_defense_tight" and mode not in [&"expert",&"expert_bullet"]:return _bad("Tighter shield cycle belongs to Expert modes")
 		if String(rule.kind).begins_with("bullet_") and mode not in [&"bullet",&"expert_bullet"]:return _bad("Bullet cadence outside Bullet mode")
 		var meta:Dictionary=root.added.get(wave.id,{})
 		if meta.is_empty() or wave.terminal_encounter!=null:return _bad("No gate or terminal replacement")
-		var pool:=_pool(base,root,wave.id,rule,seed)
+		var pool:=_pool(base,root,wave.id,rule,seed,reprise)
 		if not pool.ok:return pool
-		var packet:=_prepare(runtime,wave.id,rule.kind,meta.right,root.get("pressure_revision",0))
+		var packet:=_plain_packet(runtime) if rule.kind==&"" else _prepare(runtime,wave.id,rule.kind,meta.right,root.get("pressure_revision",0))
 		if not packet.ok:return packet
-		var actual:=_prove(packet,StringName(base.route),wave.id,seed,pool.maximum,rule.early)
+		var actual:=_reprise_prove(packet,StringName(base.route),wave.id,seed,pool.maximum,rule.early,reprise)
 		if not actual.ok:return _bad("Actual selected packet disagrees with pool: "+actual.reason)
 		runtime=actual.encounter
 		proofs[wave.id]={"debit":pool.maximum,"selected":actual.debit_q,"pool":pool.evidence,"rows":actual.rows,"spec_signature":actual.spec_signature}
@@ -463,7 +506,9 @@ static func compile(base:Dictionary,seed:Dictionary,rules:Dictionary,lab_seed:=f
 		if not packet.support.is_empty():support[wave.id]=packet.support
 		if packet.spec.has("commander"):commanders[wave.id]=packet.spec.commander
 		if packet.spec.has("volatile"):cells[wave.id]=[packet.spec.volatile]
-		processed[wave.id]=true
+		if rules.has(wave.id):processed[wave.id]=true
+		if not reprise.is_empty():reprise_receipts[wave.id]=reprise
+	if reprise_receipts.size()!=reprises.size():return _bad("Foreign reprise recipe")
 	if processed.size()!=rules.size():return _bad("Foreign recipe wave")
 	# S10b explicit one-route normal candidate; no changes to gate
 	# identities, mandatory reward slots, or already planned actors.
@@ -574,6 +619,7 @@ static func compile(base:Dictionary,seed:Dictionary,rules:Dictionary,lab_seed:=f
 		manifest.demo_specs=demo_specs
 		manifest.demo_base=demo_base
 		manifest.demo_base_signature=Pacing.signature(demo_base)
+	if not reprise_receipts.is_empty():manifest.reprise_rules=reprise_receipts
 	if normal_ramp:manifest.normal_ramp=ramp_receipt
 	manifest.make_read_only()
 	return manifest

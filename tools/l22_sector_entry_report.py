@@ -81,8 +81,20 @@ def main():
             elif a.revision>=12:
                 for k,previous_slots in previous.items():
                     aa={x["slot"]:x["model"] for x in previous_slots};bb={x["slot"]:x["model"] for x in current[k]}
-                    require(all(bb.get(slot)==model for slot,model in aa.items()),"Budget increment replaced or removed a prior actor")
-                    require(all("_count_" in slot for slot in set(bb)-set(aa)),"Budget increment introduced a nonbudget actor")
+                    if a.revision==13:
+                        # Only two explicitly authored role changes accompany
+                        # combat-reprise parity; no unrelated count increment.
+                        expected=dict(aa)
+                        if mode!="Normal" and k[1]=="r18_last_sweep":
+                            require(expected.get("r18_last_sweep_lead")=="rook","Missing prior Warden demonstration slot")
+                            expected["r18_last_sweep_lead"]="bastion"
+                        if mode!="Normal" and k[1]=="r19_approach_rail":
+                            require("r19_approach_rail_lead_rail_panel" not in expected,"Unexpected prior rail demo panel")
+                            expected["r19_approach_rail_lead_rail_panel"]="escort"
+                        require(bb==expected,"Parity changed an unrelated source roster")
+                    else:
+                        require(all(bb.get(slot)==model for slot,model in aa.items()),"Budget increment replaced or removed a prior actor")
+                        require(all("_count_" in slot for slot in set(bb)-set(aa)),"Budget increment introduced a nonbudget actor")
             after=sum(map(len,current.values()))
             if all(previous.values()):
                 before=sum(map(len,previous.values()))
@@ -125,8 +137,52 @@ def main():
             for old_rows,new_rows in pairs:
                 aa={x["slot"]:x for x in old_rows};bb={x["slot"]:x for x in new_rows}
                 require(set(aa)<=set(bb) if a.revision>=12 else set(aa)==set(bb),"Increment removed or changed prior tuning source slots")
-                require(all(bb[k]["health"]>=aa[k]["health"] and bb[k]["interval_scale"]<=aa[k]["interval_scale"] for k in aa),"Second increment weakened a source")
+                if a.revision==13:
+                    require(all(bb[k]["health"]==aa[k]["health"] and bb[k]["interval_scale"]==aa[k]["interval_scale"] for k in aa if k!="r18_last_sweep_lead"),"Parity changed shared health or interval")
+                else:
+                    require(all(bb[k]["health"]>=aa[k]["health"] and bb[k]["interval_scale"]<=aa[k]["interval_scale"] for k in aa),"Second increment weakened a source")
             report.append(f"|{mode}|{old} → {new}|{(new/old-1)*100:+.2f}%|{additional}|{sum(x['interval_scale']==.6561 for _,b in pairs for x in b)}|{sum(x['interval_scale']==.729 for _,b in pairs for x in b)}|{sum(x['interval_scale']==.81 for _,b in pairs for x in b)}|{sum(x['interval_scale']==.9 for _,b in pairs for x in b)}|")
+    if a.revision>=13:
+        from collections import Counter
+        hazard_contexts={}
+        for r in raw:
+            k=context_key(r); h=r.get("hazard_census"); o=r.get("hazard_observation")
+            require(isinstance(h,dict) and isinstance(o,dict),"Missing special hazard telemetry")
+            require(all(x in h for x in ("demonstrations","rails","curves","tethers","groups","ambushes")),"Incomplete hazard census")
+            require(len({x["slot"] for x in h["demonstrations"]})==len(h["demonstrations"]),"Duplicate special attack owner")
+            if k not in hazard_contexts: hazard_contexts[k]=h
+            require(hazard_contexts[k]==h,"Hazard roster changed across fittings")
+            contacts=o["accepted_contacts"]
+            require(sum(not c["absorbed"] for c in contacts)==r["unshielded_contacts"] and sum(c["absorbed"] for c in contacts)==r["shields_spent"],"Accepted-contact receipt mismatch")
+            require(all(c["cause"] and c["id"] and c["source"] in range(6) for c in contacts),"Unclassified damage source")
+            require(all(v>=0 for v in o["nonbolt_attacks"].values()),"Invalid nonbolt count")
+        for k,h in hazard_contexts.items():
+            if k[-1]=="Bullet Hell ×2":
+                regular=hazard_contexts[(*k[:-1],"Bullet Hell")]
+                require(all(h[x]==regular[x] for x in ("demonstrations","groups","ambushes")),"Double-rate special owner or formation roster differs")
+                require(all(h[x]>=regular[x] for x in ("rails","curves","tethers")),"Double-rate omitted a regular authored hazard")
+        report+=["","## Attack telemetry and accepted-contact causes","",
+                 "| Mode | Bolt objects committed | Nonbolt special attacks | Pod starts (rays already counted) | Intercepts | Unshielded contacts by cause |",
+                 "|---|---:|---|---:|---:|---|"]
+        for mode in MODES:
+            rs=[r for r in raw if r["mode"]==mode];obs=[r["hazard_observation"] for r in rs]
+            specials=Counter();causes=Counter()
+            for o in obs:
+                specials.update(o["nonbolt_attacks"])
+                causes.update(c["cause"] for c in o["accepted_contacts"] if not c["absorbed"])
+            fmt=lambda d:", ".join(f"{k}: {v}" for k,v in sorted(d.items())) or "none"
+            report.append(f"|{mode}|{sum(r['bolt_commits'] for r in rs)}|{fmt(specials)}|{sum(o['equipment_pod_starts'] for o in obs)}|{sum(o['equipment_intercept_activations'] for o in obs)}|{fmt(causes)}|")
+        report+=["","## Normal-only authored hazard differences (unique contexts)","",
+                 "| Route | Packet | Root | Normal-only equipment attack slots | Normal vs Bullet rails/curves/tethers/groups/ambushes |",
+                 "|---|---|---:|---|---|"]
+        for k,h in sorted(hazard_contexts.items()):
+            if k[-1]!="Normal":continue
+            b=hazard_contexts[(*k[:-1],"Bullet Hell")]
+            only={(x["slot"],x["module"]) for x in h["demonstrations"]}-{(x["slot"],x["module"]) for x in b["demonstrations"]}
+            require(not only,"Normal-only equipment attack remains in parity candidate")
+            diff=[f"{name}: {h[name]}→{b[name]}" for name in ("rails","curves","tethers","groups","ambushes") if h[name]>b[name]]
+            if only or diff:report.append(f"|{k[0]}|{k[1]}|{k[2]}|{', '.join(f'{x}: {y}' for x,y in sorted(only)) or 'none'}|{', '.join(diff) or 'none'}|")
+        report+=["","Ordinary bolt commits include equipment-generated bolt objects; standalone beams/anchor/disc starts are separately counted. Pod starts and intercepts are not added to projectile totals. The original defeat denominator remains unchanged."]
     report+=["","## Coverage",""]
     for mode in MODES:
         obs={model for r in raw if r["mode"]==mode for model in r["model_seen_counts"]}

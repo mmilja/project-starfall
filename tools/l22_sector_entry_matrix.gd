@@ -36,6 +36,32 @@ func source_tuning(scene:Sortie,wave_id:StringName)->Array[Dictionary]:
 	rows.sort_custom(func(a,b):return String(a.slot)<String(b.slot))
 	return rows
 
+# Read-only audit: keep the original bolt counter unchanged; special
+# objects and all accepted contacts are classified from production signals.
+func hazard_census(scene:Sortie,wave_id:StringName)->Dictionary:
+	var selected:=scene._waves._encounter.waves.filter(func(w):return w.id==wave_id)
+	if selected.size()!=1:return {}
+	var wave:WaveDefinition=selected[0]
+	var demos:Array[Dictionary]=[]
+	for actor in wave.spawns:
+		if not actor.demonstration_module.is_empty():
+			demos.append({"slot":actor.id,"module":actor.demonstration_module})
+	demos.sort_custom(func(a,b):return String(a.slot)<String(b.slot))
+	return {"demonstrations":demos,"rails":wave.rails.size(),"curves":wave.curves.size(),"tethers":wave.tethers.size(),"groups":wave.groups.size(),"ambushes":wave.ambushes.size()}
+
+func attach_hazard_observation(scene:Sortie)->Dictionary:
+	var out:={"accepted_contacts":[],"nonbolt_attacks":{},"equipment_pod_starts":0,"equipment_intercept_activations":0}
+	var increment:=func(key:String):
+		out.nonbolt_attacks[key]=int(out.nonbolt_attacks.get(key,0))+1
+	scene.run.core_damage_accepted.connect(func(event:Dictionary):out.accepted_contacts.append(event.duplicate()))
+	scene.equipment_demonstration_secondary_started.connect(func(value):increment.call(String(value.module)))
+	scene.equipment_demonstration_beam_started.connect(func(_beam):increment.call("threadbeam"))
+	# Pod rays already appear in ordinary bolt commits; starts are context,
+	# not additional damage projectiles. Intercepts remove friendly shots.
+	scene.equipment_demonstration_pod_started.connect(func(_pod):out.equipment_pod_starts+=1)
+	scene.equipment_demonstration_intercepted.connect(func(_source,_index,_removed):out.equipment_intercept_activations+=1)
+	return out
+
 func verify()->void:
 	root.size=Vector2i(720,960)
 	node_added.connect(func(node:Node):if node is AudioStreamPlayer:node.stream=null)
@@ -47,7 +73,7 @@ func verify()->void:
 	var shards:=int(option("--shards","1"));var shard:=int(option("--shard","0"))
 	var limit:=int(option("--limit","0"))
 	var revision:=int(option("--revision","2"))
-	if revision not in [1,2,3,4,5,6,7,8,9,10,11,12]:quit(1);return
+	if revision not in [1,2,3,4,5,6,7,8,9,10,11,12,13]:quit(1);return
 	var source_only:=option("--source-only","0")=="1"
 	if shards<1 or shard<0 or shard>=shards or plan.modes!=MODES or plan.contexts.size()!=36 or plan.primaries!=FitContract.Modules.SLOT_MODULES.primary:quit(1);return
 	roster_geometry_aim=true
@@ -87,7 +113,13 @@ func verify()->void:
 					var source_slots:=source_census(scene,StringName(scenario.packet))
 					if source_slots.is_empty():printerr("L22 source roster unavailable");quit(1);return
 					var tuning:=source_tuning(scene,StringName(scenario.packet)) if revision>=9 else []
+					var observation:=attach_hazard_observation(scene) if revision>=13 else {}
+					var hazards:=hazard_census(scene,StringName(scenario.packet)) if revision>=13 else {}
 					var row:=flight(scene,"threat")
+					if revision>=13:
+						row.hazard_census=hazards
+						row.hazard_observation=observation
+						if observation.accepted_contacts.filter(func(e):return not e.absorbed).size()!=row.unshielded_contacts or observation.accepted_contacts.filter(func(e):return e.absorbed).size()!=row.shields_spent:row.error+=" contact receipt count mismatch"
 					row.actual_source_slots=source_slots
 					if revision>=9:row.actual_source_tuning=tuning
 					row.merge({"mode":mode,"route":scenario.route,"packet":scenario.packet,"root":int(number),"entry_rank":int(scenario.entry_rank),"fit_primary":primary,"fit_secondary":item.secondary,"fit_utility":item.utility,"aim":"geometry","policy":"threat","source_signature":spec.signature,"base_signature":spec.base_signature,"pressure_revision":revision,"debit_q":spec.row.debit_q,"variant":spec.row.variant,"enemy_seed":spec.seed.enemy,"source_models":scenario.source_models,"source_families":scenario.source_families})

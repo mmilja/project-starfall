@@ -191,7 +191,9 @@ static func _convert_curve(original:Catalog,enc:CombatEncounter,w:WaveDefinition
 
 ## Explicit protected, finite source for later demonstration/recovery
 ## composition. The original source is unchanged; no recovery yet.
-static func equipment_demo(source:CombatEncounter,wave_id:StringName,owner_id:StringName,module:StringName,available:int)->Dictionary:
+# Materialize the exact source-owned signature. This is not a certificate:
+# callers must prove and price the entire compound packet before admission.
+static func equipment_demo_source(source:CombatEncounter,wave_id:StringName,owner_id:StringName,module:StringName)->Dictionary:
 	var original:=Catalog.new(source)
 	if not original.errors.is_empty() or Demo.count(module)==0:return _bad("Invalid base or unavailable signature")
 	var packet:=_packet(source,wave_id)
@@ -234,6 +236,15 @@ static func equipment_demo(source:CombatEncounter,wave_id:StringName,owner_id:St
 		panel.demo_rail_panel_for=owner_id
 		panel.field_shield_seconds=final+.1
 		paid.append(panel.id)
+	return {"ok":true,"encounter":enc,"wave":w,"point":point,"paid":paid}
+
+static func equipment_demo(source:CombatEncounter,wave_id:StringName,owner_id:StringName,module:StringName,available:int)->Dictionary:
+	var prepared:=equipment_demo_source(source,wave_id,owner_id,module)
+	if not prepared.ok:return prepared
+	var enc:CombatEncounter=prepared.encounter
+	var w:WaveDefinition=prepared.wave
+	var point:Vector2=prepared.point
+	var paid:Array[StringName]=prepared.paid
 	for safe in [648.0 if point.x<360 else 72.0,360.0]:
 		var candidate:=_finish(source,enc,w,available,{"kind":&"equipment_demo","owner":owner_id,"module":module,"commitments":Demo.count(module)},{"safe_x":safe,"paid_passive":paid})
 		if candidate.ok:return candidate

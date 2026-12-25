@@ -1,0 +1,24 @@
+L33 PASS orbital_defense Normal { &"r18_entry_patrol": &"plasma_spreader", &"r18_dive_screen": &"warden_missile_rack", &"r18_relay_patrol": &"crossline_cannon", &"r18_last_sweep": &"warden_plasma_cannon" } total_q=1328
+L33 PASS orbital_defense Bullet Hell { &"r18_entry_patrol": &"plasma_spreader", &"r18_dive_screen": &"warden_missile_rack", &"r18_relay_patrol": &"crossline_cannon", &"r18_last_sweep": &"warden_plasma_cannon" } total_q=1699
+L33 PASS orbital_defense Bullet Hell ×2 { &"r18_entry_patrol": &"plasma_spreader", &"r18_dive_screen": &"warden_missile_rack", &"r18_relay_patrol": &"crossline_cannon", &"r18_last_sweep": &"warden_plasma_cannon" } total_q=1860
+L33 SUMMARY count=3 failures=0
+L33 PASS dead_colony Normal { &"r19_approach_rail": &"rail_capacitor", &"r19_salvage_dive": &"sweep_disc", &"r19_salvage_link": &"anchor_shot" } total_q=1742
+L33 PASS dead_colony Bullet Hell { &"r19_approach_rail": &"rail_capacitor", &"r19_salvage_link": &"anchor_shot", &"r19_salvage_dive": &"sweep_disc" } total_q=2280
+L33 PASS dead_colony Bullet Hell ×2 { &"r19_approach_rail": &"rail_capacitor", &"r19_salvage_link": &"anchor_shot", &"r19_salvage_dive": &"sweep_disc" } total_q=2529
+L33 SUMMARY count=3 failures=0
+L33 PASS crimson_nebula Normal { &"r20_1_2": &"threadbeam", &"r20_4_2": &"flare_cannon" } total_q=2226
+L33 PASS crimson_nebula Bullet Hell { &"r20_1_2": &"threadbeam", &"r20_4_2": &"flare_cannon" } total_q=3149
+L33 PASS crimson_nebula Bullet Hell ×2 { &"r20_1_2": &"threadbeam", &"r20_4_2": &"flare_cannon" } total_q=3434
+L33 SUMMARY count=3 failures=0
+L33 PASS the_hive Normal { &"r21_1_3": &"interceptor_pod", &"r21_4_3": &"relay_pod" } total_q=2507
+L33 PASS the_hive Bullet Hell { &"r21_1_3": &"interceptor_pod", &"r21_4_3": &"relay_pod" } total_q=3434
+L33 PASS the_hive Bullet Hell ×2 { &"r21_1_3": &"interceptor_pod", &"r21_4_3": &"relay_pod" } total_q=3825
+L33 SUMMARY count=3 failures=0
+L33 PASS event_horizon Normal {  } total_q=3342
+L33 PASS event_horizon Bullet Hell {  } total_q=4653
+L33 PASS event_horizon Bullet Hell ×2 {  } total_q=6006
+L33 SUMMARY count=3 failures=0
+L33 PASS final_armada Normal { &"r23_1_2": &"signal_dart" } total_q=3648
+L33 PASS final_armada Bullet Hell { &"r23_1_2": &"signal_dart" } total_q=4666
+L33 PASS final_armada Bullet Hell ×2 { &"r23_1_2": &"signal_dart" } total_q=5087
+L33 SUMMARY count=3 failures=0
