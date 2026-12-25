@@ -58,7 +58,7 @@ static func _source_actor(wave:WaveDefinition,id:StringName)->SpawnEvent:
 		if actor.id==id:return actor
 	return null
 
-static func _role_asset(enc:CombatEncounter,id:StringName,pressure_revision:=0)->EnemyDefinition:
+static func _role_asset(enc:CombatEncounter,id:StringName,pressure_revision:=0,source_route:="")->EnemyDefinition:
 	var original:EnemyDefinition
 	for e in HIVE.enemies:
 		if e.id==id:original=e;break
@@ -66,7 +66,7 @@ static func _role_asset(enc:CombatEncounter,id:StringName,pressure_revision:=0)-
 	if pressure_revision>=12:
 		# Verify the exact same authored model with the revision-authorized HP.
 		var calibrated:=original.duplicate(false) as EnemyDefinition
-		calibrated.health=Dynamic.Calibration.hp(original.health,id,pressure_revision)
+		calibrated.health=Dynamic.Calibration.hp(original.health,id,Dynamic.Calibration.hp_revision(source_route,pressure_revision))
 		original=calibrated
 	for e in enc.enemies:
 		if e.id==id:
@@ -74,7 +74,7 @@ static func _role_asset(enc:CombatEncounter,id:StringName,pressure_revision:=0)-
 	enc.enemies.append(original)
 	return original
 
-static func _prepare(enc:CombatEncounter,wave_id:StringName,kind:StringName,right:bool,pressure_revision:=0)->Dictionary:
+static func _prepare(enc:CombatEncounter,wave_id:StringName,kind:StringName,right:bool,pressure_revision:=0,source_route:="")->Dictionary:
 	var copy:=_copy(enc)
 	var index:=_wave_index(copy,wave_id)
 	if index<0:return _bad("Unknown packet")
@@ -141,7 +141,7 @@ static func _prepare(enc:CombatEncounter,wave_id:StringName,kind:StringName,righ
 				var adjusted:=slot.duplicate(false) as SpawnEvent
 				adjusted.attack_at_seconds=2.65
 				w.spawns[w.spawns.find(slot)]=adjusted
-			var def:=_role_asset(copy,&"signal",pressure_revision)
+			var def:=_role_asset(copy,&"signal",pressure_revision,source_route)
 			if def==null:return _bad("Physical Signal asset mismatch")
 			var route:=FlightRoute.new();route.id=StringName(String(w.id)+"_commander_path")
 			var owner:=SpawnEvent.new();owner.id=StringName(String(w.id)+"_commander")
@@ -228,7 +228,7 @@ static func _prepare(enc:CombatEncounter,wave_id:StringName,kind:StringName,righ
 			group.first_cue=2.45
 			support.append(protected.id)
 		&"volatile_target",&"bullet_volatile_late",&"bullet_volatile_tail":
-			var def:=_role_asset(copy,&"escort",pressure_revision)
+			var def:=_role_asset(copy,&"escort",pressure_revision,source_route)
 			if def==null:return _bad("Physical cell chassis mismatch")
 			var route:=FlightRoute.new();route.id=StringName(String(w.id)+"_cell_path")
 			var cell:=SpawnEvent.new();cell.id=StringName(String(w.id)+"_cell")
@@ -320,7 +320,7 @@ static func _pool(base:Dictionary,root:Dictionary,wave_id:StringName,rule:Dictio
 			if not before.errors.is_empty():return _bad("Malformed pool source")
 			var original:=Dynamic.new_price(w,before)
 			if not original.ok:return _bad("Missing base source cost")
-			var candidate:=_plain_packet(enc) if rule.kind==&"" else _prepare(enc,wave_id,rule.kind,right,root.get("pressure_revision",0))
+			var candidate:=_plain_packet(enc) if rule.kind==&"" else _prepare(enc,wave_id,rule.kind,right,root.get("pressure_revision",0),root.route)
 			if not candidate.ok:return candidate
 			if String(rule.kind).begins_with("bullet_cadence"):
 				var old_legal:=Dynamic.legality(w,before)
@@ -496,7 +496,7 @@ static func compile(base:Dictionary,seed:Dictionary,rules:Dictionary,lab_seed:=f
 		if meta.is_empty() or wave.terminal_encounter!=null:return _bad("No gate or terminal replacement")
 		var pool:=_pool(base,root,wave.id,rule,seed,reprise)
 		if not pool.ok:return pool
-		var packet:=_plain_packet(runtime) if rule.kind==&"" else _prepare(runtime,wave.id,rule.kind,meta.right,root.get("pressure_revision",0))
+		var packet:=_plain_packet(runtime) if rule.kind==&"" else _prepare(runtime,wave.id,rule.kind,meta.right,root.get("pressure_revision",0),root.route)
 		if not packet.ok:return packet
 		var actual:=_reprise_prove(packet,StringName(base.route),wave.id,seed,pool.maximum,rule.early,reprise)
 		if not actual.ok:return _bad("Actual selected packet disagrees with pool: "+actual.reason)

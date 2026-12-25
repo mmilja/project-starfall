@@ -1,0 +1,815 @@
+[
+  {
+    "proofs": [
+      {
+        "mode": "normal_campaign_contract_v1",
+        "ok": false,
+        "reason": "Pool variant heavy false: Illegal branch 0/0/(135, 150): Unsafe concurrent pressure at tick 283",
+        "route": "dead_colony",
+        "wave": "r19_furnace_flank"
+      },
+      {
+        "mode": "expert_foundation_contract_v1",
+        "ok": false,
+        "reason": "Pool variant heavy false: Illegal branch 0/0/(135, 150): Unsafe concurrent pressure at tick 283",
+        "route": "dead_colony",
+        "wave": "r19_furnace_flank"
+      }
+    ],
+    "removed": [
+      "needle",
+      140.0,
+      3.525,
+      0.0,
+      0.0
+    ],
+    "wave": "r19_furnace_flank"
+  },
+  {
+    "proofs": [
+      {
+        "mode": "stress",
+        "ok": false,
+        "reason": "Pool variant fast_path false: Illegal branch 0/1/none: Unsafe concurrent pressure at tick 229",
+        "route": "dead_colony",
+        "wave": "r19_approach_patrol"
+      }
+    ],
+    "removed": [
+      "needle",
+      140.0,
+      0.525,
+      0.0,
+      0.0
+    ],
+    "wave": "r19_approach_patrol"
+  },
+  {
+    "proofs": [
+      {
+        "mode": "normal_campaign_contract_v1",
+        "ok": false,
+        "reason": "Pool variant heavy false: Illegal branch 0/0/(285, 300): Unsafe concurrent pressure at tick 449",
+        "route": "orbital_defense",
+        "wave": "r18_protected_flank"
+      },
+      {
+        "mode": "bullet_campaign_contract_v1",
+        "ok": false,
+        "reason": "Pool variant heavy false: Illegal branch 0/0/(285, 300): Unsafe concurrent pressure at tick 449",
+        "route": "orbital_defense",
+        "wave": "r18_protected_flank"
+      },
+      {
+        "mode": "stress",
+        "ok": false,
+        "reason": "Pool variant heavy false: Illegal branch 0/0/(150, 165): Unsafe concurrent pressure at tick 301",
+        "route": "orbital_defense",
+        "wave": "r18_protected_flank"
+      },
+      {
+        "mode": "expert_foundation_contract_v1",
+        "ok": false,
+        "reason": "Pool variant heavy false: Illegal branch 0/0/(285, 300): Unsafe concurrent pressure at tick 449",
+        "route": "orbital_defense",
+        "wave": "r18_protected_flank"
+      }
+    ],
+    "removed": [
+      "needle",
+      140.0,
+      1.725,
+      0.0,
+      0.0
+    ],
+    "wave": "r18_protected_flank"
+  },
+  {
+    "proofs": [
+      {
+        "mode": "normal_campaign_contract_v1",
+        "ok": false,
+        "reason": "Unpaid or unsafe actual demo pool branch r18_entry_patrol",
+        "route": "orbital_defense",
+        "wave": "r18_entry_patrol"
+      },
+      {
+        "mode": "bullet_campaign_contract_v1",
+        "ok": false,
+        "reason": "No matched finite Bullet cadence",
+        "route": "orbital_defense",
+        "wave": "r18_entry_patrol"
+      }
+    ],
+    "removed": [
+      "needle",
+      140.0,
+      0.525,
+      0.0,
+      0.0
+    ],
+    "wave": "r18_entry_patrol"
+  },
+  {
+    "proofs": [
+      {
+        "mode": "normal_campaign_contract_v1",
+        "ok": false,
+        "reason": "Unpaid or unsafe actual demo pool branch r18_relay_patrol",
+        "route": "orbital_defense",
+        "wave": "r18_relay_patrol"
+      }
+    ],
+    "removed": [
+      "needle",
+      580.0,
+      1.725,
+      0.0,
+      0.0
+    ],
+    "wave": "r18_relay_patrol"
+  },
+  {
+    "proofs": [
+      {
+        "mode": "normal_campaign_contract_v1",
+        "ok": false,
+        "reason": "Unpaid or unsafe actual demo pool branch r18_dive_screen",
+        "route": "orbital_defense",
+        "wave": "r18_dive_screen"
+      },
+      {
+        "mode": "bullet_campaign_contract_v1",
+        "ok": false,
+        "reason": "Pool variant base false: Illegal branch 0/0/none: Unsafe concurrent pressure at tick 337",
+        "route": "orbital_defense",
+        "wave": "r18_dive_screen"
+      },
+      {
+        "mode": "stress",
+        "ok": false,
+        "reason": "Pool variant base false: Illegal branch 0/0/none: Unsafe concurrent pressure at tick 337",
+        "route": "orbital_defense",
+        "wave": "r18_dive_screen"
+      }
+    ],
+    "removed": [
+      "needle",
+      140.0,
+      2.325,
+      0.0,
+      0.0
+    ],
+    "wave": "r18_dive_screen"
+  },
+  {
+    "proofs": [
+      {
+        "mode": "bullet_campaign_contract_v1",
+        "ok": false,
+        "reason": "No matched finite Bullet cadence",
+        "route": "orbital_defense",
+        "wave": "r18_last_sweep"
+      }
+    ],
+    "removed": [
+      "needle",
+      580.0,
+      4.425,
+      0.0,
+      0.0
+    ],
+    "wave": "r18_last_sweep"
+  },
+  {
+    "proofs": [
+      {
+        "mode": "expert_foundation_contract_v1",
+        "ok": false,
+        "reason": "Pool variant fast_path false: Illegal branch 0/0/none: Additional physical sources overlap their hulls for a quarter second",
+        "route": "orbital_defense",
+        "wave": "r18_entry_sweep"
+      }
+    ],
+    "removed": [
+      "needle",
+      140.0,
+      4.725,
+      0.0,
+      0.0
+    ],
+    "wave": "r18_entry_sweep"
+  },
+  {
+    "proofs": [
+      {
+        "mode": "expert_bullet_campaign_contract_v1",
+        "ok": false,
+        "reason": "Pool variant heavy false: Illegal branch 0/0/none: Additional physical sources overlap their hulls for a quarter second",
+        "route": "orbital_defense",
+        "wave": "r18_patrol_relief"
+      }
+    ],
+    "removed": [
+      "needle",
+      580.0,
+      4.725,
+      0.0,
+      0.0
+    ],
+    "wave": "r18_patrol_relief"
+  },
+  {
+    "proofs": [
+      {
+        "mode": "bullet_campaign_contract_v1",
+        "ok": false,
+        "reason": "Pool variant base false: Illegal branch 0/1/none: Unsafe concurrent pressure at tick 211",
+        "route": "crimson_nebula",
+        "wave": "r20_1_4"
+      },
+      {
+        "mode": "stress",
+        "ok": false,
+        "reason": "Pool variant base false: Illegal branch 0/1/none: Unsafe concurrent pressure at tick 211",
+        "route": "crimson_nebula",
+        "wave": "r20_1_4"
+      },
+      {
+        "mode": "expert_bullet_campaign_contract_v1",
+        "ok": false,
+        "reason": "Pool variant base false: Illegal branch 0/1/none: Unsafe concurrent pressure at tick 211",
+        "route": "crimson_nebula",
+        "wave": "r20_1_4"
+      }
+    ],
+    "removed": [
+      "needle",
+      580.0,
+      4.725,
+      0.0,
+      0.0
+    ],
+    "wave": "r20_1_4"
+  },
+  {
+    "proofs": [
+      {
+        "mode": "bullet_campaign_contract_v1",
+        "ok": false,
+        "reason": "No matched finite Bullet cadence",
+        "route": "crimson_nebula",
+        "wave": "r20_2_4"
+      },
+      {
+        "mode": "expert_foundation_contract_v1",
+        "ok": false,
+        "reason": "Pool variant base false: Illegal branch 0/0/none: Additional physical sources overlap their hulls for a quarter second",
+        "route": "crimson_nebula",
+        "wave": "r20_2_4"
+      },
+      {
+        "mode": "expert_bullet_campaign_contract_v1",
+        "ok": false,
+        "reason": "Pool variant base false: Illegal branch 0/0/none: Additional physical sources overlap their hulls for a quarter second",
+        "route": "crimson_nebula",
+        "wave": "r20_2_4"
+      }
+    ],
+    "removed": [
+      "needle",
+      140.0,
+      4.725,
+      0.0,
+      0.0
+    ],
+    "wave": "r20_2_4"
+  },
+  {
+    "proofs": [
+      {
+        "mode": "bullet_campaign_contract_v1",
+        "ok": false,
+        "reason": "No matched finite Bullet cadence",
+        "route": "crimson_nebula",
+        "wave": "r20_4_2"
+      },
+      {
+        "mode": "expert_bullet_campaign_contract_v1",
+        "ok": false,
+        "reason": "No matched finite Bullet cadence",
+        "route": "crimson_nebula",
+        "wave": "r20_4_2"
+      }
+    ],
+    "removed": [
+      "needle",
+      140.0,
+      2.325,
+      0.0,
+      0.0
+    ],
+    "wave": "r20_4_2"
+  },
+  {
+    "proofs": [
+      {
+        "mode": "bullet_campaign_contract_v1",
+        "ok": false,
+        "reason": "Pool variant heavy false: Illegal branch 0/0/(285, 300): Unsafe concurrent pressure at tick 449",
+        "route": "crimson_nebula",
+        "wave": "r20_5_4"
+      },
+      {
+        "mode": "stress",
+        "ok": false,
+        "reason": "Pool variant heavy false: Illegal branch 0/0/(285, 300): Unsafe concurrent pressure at tick 449",
+        "route": "crimson_nebula",
+        "wave": "r20_5_4"
+      }
+    ],
+    "removed": [
+      "needle",
+      140.0,
+      4.125,
+      0.0,
+      0.0
+    ],
+    "wave": "r20_5_4"
+  },
+  {
+    "proofs": [
+      {
+        "mode": "bullet_campaign_contract_v1",
+        "ok": false,
+        "reason": "Illegal returned/absent pool variant",
+        "route": "crimson_nebula",
+        "wave": "r20_3_3"
+      },
+      {
+        "mode": "expert_bullet_campaign_contract_v1",
+        "ok": false,
+        "reason": "Illegal returned/absent pool variant",
+        "route": "crimson_nebula",
+        "wave": "r20_3_3"
+      }
+    ],
+    "removed": [
+      "needle",
+      140.0,
+      4.725,
+      0.0,
+      0.0
+    ],
+    "wave": "r20_3_3"
+  },
+  {
+    "proofs": [
+      {
+        "mode": "normal_campaign_contract_v1",
+        "ok": false,
+        "reason": "Pool variant base false: Illegal branch 0/0/(255, 270): Unsafe concurrent pressure at tick 413",
+        "route": "the_hive",
+        "wave": "r21_3_3"
+      },
+      {
+        "mode": "expert_foundation_contract_v1",
+        "ok": false,
+        "reason": "Pool variant base false: Illegal branch 0/0/(255, 270): Unsafe concurrent pressure at tick 413",
+        "route": "the_hive",
+        "wave": "r21_3_3"
+      }
+    ],
+    "removed": [
+      "rook",
+      240.0,
+      4.425,
+      2.1,
+      4.3
+    ],
+    "wave": "r21_3_3"
+  },
+  {
+    "proofs": [
+      {
+        "mode": "bullet_campaign_contract_v1",
+        "ok": false,
+        "reason": "Pool variant base false: Illegal branch 0/0/none: Unsafe concurrent pressure at tick 247",
+        "route": "the_hive",
+        "wave": "r21_1_3"
+      },
+      {
+        "mode": "expert_bullet_campaign_contract_v1",
+        "ok": false,
+        "reason": "Pool variant base false: Illegal branch 0/0/none: Unsafe concurrent pressure at tick 247",
+        "route": "the_hive",
+        "wave": "r21_1_3"
+      }
+    ],
+    "removed": [
+      "needle",
+      140.0,
+      4.725,
+      0.0,
+      0.0
+    ],
+    "wave": "r21_1_3"
+  },
+  {
+    "proofs": [
+      {
+        "mode": "bullet_campaign_contract_v1",
+        "ok": false,
+        "reason": "Pool variant base false: Illegal branch 0/1/none: Unsafe concurrent pressure at tick 211",
+        "route": "the_hive",
+        "wave": "r21_5_3"
+      },
+      {
+        "mode": "stress",
+        "ok": false,
+        "reason": "Pool variant base false: Illegal branch 0/1/none: Unsafe concurrent pressure at tick 211",
+        "route": "the_hive",
+        "wave": "r21_5_3"
+      },
+      {
+        "mode": "expert_bullet_campaign_contract_v1",
+        "ok": false,
+        "reason": "Pool variant base false: Illegal branch 0/1/none: Unsafe concurrent pressure at tick 211",
+        "route": "the_hive",
+        "wave": "r21_5_3"
+      }
+    ],
+    "removed": [
+      "needle",
+      580.0,
+      4.725,
+      0.0,
+      0.0
+    ],
+    "wave": "r21_5_3"
+  },
+  {
+    "proofs": [
+      {
+        "mode": "stress",
+        "ok": false,
+        "reason": "Pool variant base false: Illegal branch 0/0/(135, 150): Unsafe concurrent pressure at tick 283",
+        "route": "the_hive",
+        "wave": "r21_4_3"
+      }
+    ],
+    "removed": [
+      "rook",
+      580.0,
+      4.725,
+      2.1,
+      4.3
+    ],
+    "wave": "r21_4_3"
+  },
+  {
+    "proofs": [
+      {
+        "mode": "expert_foundation_contract_v1",
+        "ok": false,
+        "reason": "Pool variant base false: Illegal branch 0/0/none: Additional physical sources overlap their hulls for a quarter second",
+        "route": "the_hive",
+        "wave": "r21_1_2"
+      },
+      {
+        "mode": "expert_bullet_campaign_contract_v1",
+        "ok": false,
+        "reason": "Pool variant base false: Illegal branch 0/0/none: Additional physical sources overlap their hulls for a quarter second",
+        "route": "the_hive",
+        "wave": "r21_1_2"
+      }
+    ],
+    "removed": [
+      "needle",
+      140.0,
+      2.325,
+      0.0,
+      0.0
+    ],
+    "wave": "r21_1_2"
+  },
+  {
+    "proofs": [
+      {
+        "mode": "normal_campaign_contract_v1",
+        "ok": false,
+        "reason": "Pool variant heavy false: Illegal branch 0/0/(135, 150): Unsafe concurrent pressure at tick 283",
+        "route": "dead_colony",
+        "wave": "r19_furnace_flank"
+      },
+      {
+        "mode": "expert_foundation_contract_v1",
+        "ok": false,
+        "reason": "Pool variant heavy false: Illegal branch 0/0/(135, 150): Unsafe concurrent pressure at tick 283",
+        "route": "dead_colony",
+        "wave": "r19_furnace_flank"
+      }
+    ],
+    "removed": [
+      "needle",
+      140.0,
+      1.425,
+      0.0,
+      0.0
+    ],
+    "wave": "r19_furnace_flank"
+  },
+  {
+    "proofs": [
+      {
+        "mode": "normal_campaign_contract_v1",
+        "ok": false,
+        "reason": "Pool variant heavy false: Illegal branch 0/0/(285, 300): Unsafe concurrent pressure at tick 449",
+        "route": "orbital_defense",
+        "wave": "r18_protected_flank"
+      },
+      {
+        "mode": "bullet_campaign_contract_v1",
+        "ok": false,
+        "reason": "Pool variant heavy false: Illegal branch 0/0/(285, 300): Unsafe concurrent pressure at tick 449",
+        "route": "orbital_defense",
+        "wave": "r18_protected_flank"
+      },
+      {
+        "mode": "stress",
+        "ok": false,
+        "reason": "Pool variant heavy false: Illegal branch 0/0/(285, 300): Unsafe concurrent pressure at tick 449",
+        "route": "orbital_defense",
+        "wave": "r18_protected_flank"
+      },
+      {
+        "mode": "expert_foundation_contract_v1",
+        "ok": false,
+        "reason": "Pool variant heavy false: Illegal branch 0/0/(285, 300): Unsafe concurrent pressure at tick 449",
+        "route": "orbital_defense",
+        "wave": "r18_protected_flank"
+      }
+    ],
+    "removed": [
+      "rook",
+      580.0,
+      4.425,
+      2.1,
+      4.3
+    ],
+    "wave": "r18_protected_flank"
+  },
+  {
+    "proofs": [
+      {
+        "mode": "normal_campaign_contract_v1",
+        "ok": false,
+        "reason": "Unpaid or unsafe actual demo pool branch r18_entry_patrol",
+        "route": "orbital_defense",
+        "wave": "r18_entry_patrol"
+      },
+      {
+        "mode": "bullet_campaign_contract_v1",
+        "ok": false,
+        "reason": "No matched finite Bullet cadence",
+        "route": "orbital_defense",
+        "wave": "r18_entry_patrol"
+      }
+    ],
+    "removed": [
+      "rook",
+      580.0,
+      4.425,
+      2.1,
+      4.3
+    ],
+    "wave": "r18_entry_patrol"
+  },
+  {
+    "proofs": [
+      {
+        "mode": "normal_campaign_contract_v1",
+        "ok": false,
+        "reason": "Unpaid or unsafe actual demo pool branch r18_dive_screen",
+        "route": "orbital_defense",
+        "wave": "r18_dive_screen"
+      }
+    ],
+    "removed": [
+      "needle",
+      580.0,
+      2.625,
+      0.0,
+      0.0
+    ],
+    "wave": "r18_dive_screen"
+  },
+  {
+    "proofs": [
+      {
+        "mode": "bullet_campaign_contract_v1",
+        "ok": false,
+        "reason": "Pool variant base false: Illegal branch 0/0/none: Unsafe concurrent pressure at tick 247",
+        "route": "the_hive",
+        "wave": "r21_1_3"
+      },
+      {
+        "mode": "expert_bullet_campaign_contract_v1",
+        "ok": false,
+        "reason": "Pool variant base false: Illegal branch 0/0/none: Unsafe concurrent pressure at tick 247",
+        "route": "the_hive",
+        "wave": "r21_1_3"
+      }
+    ],
+    "removed": [
+      "needle",
+      580.0,
+      0.825,
+      0.0,
+      0.0
+    ],
+    "wave": "r21_1_3"
+  },
+  {
+    "proofs": [
+      {
+        "mode": "bullet_campaign_contract_v1",
+        "ok": false,
+        "reason": "Pool variant base false: Illegal branch 0/1/none: Unsafe concurrent pressure at tick 211",
+        "route": "the_hive",
+        "wave": "r21_5_3"
+      },
+      {
+        "mode": "stress",
+        "ok": false,
+        "reason": "Pool variant base false: Illegal branch 0/1/none: Unsafe concurrent pressure at tick 211",
+        "route": "the_hive",
+        "wave": "r21_5_3"
+      },
+      {
+        "mode": "expert_bullet_campaign_contract_v1",
+        "ok": false,
+        "reason": "Pool variant base false: Illegal branch 0/1/none: Unsafe concurrent pressure at tick 211",
+        "route": "the_hive",
+        "wave": "r21_5_3"
+      }
+    ],
+    "removed": [
+      "needle",
+      140.0,
+      0.225,
+      0.0,
+      0.0
+    ],
+    "wave": "r21_5_3"
+  },
+  {
+    "proofs": [
+      {
+        "mode": "stress",
+        "ok": false,
+        "reason": "Pool variant base false: Illegal branch 0/0/(135, 150): Unsafe concurrent pressure at tick 283",
+        "route": "the_hive",
+        "wave": "r21_4_3"
+      }
+    ],
+    "removed": [
+      "needle",
+      140.0,
+      1.425,
+      0.0,
+      0.0
+    ],
+    "wave": "r21_4_3"
+  },
+  {
+    "proofs": [
+      {
+        "mode": "expert_foundation_contract_v1",
+        "ok": false,
+        "reason": "Pool variant base false: Illegal branch 0/0/none: Unsafe concurrent pressure at tick 427",
+        "route": "the_hive",
+        "wave": "r21_1_2"
+      },
+      {
+        "mode": "expert_bullet_campaign_contract_v1",
+        "ok": false,
+        "reason": "Pool variant base false: Illegal branch 0/0/none: Unsafe concurrent pressure at tick 427",
+        "route": "the_hive",
+        "wave": "r21_1_2"
+      }
+    ],
+    "removed": [
+      "needle",
+      580.0,
+      3.825,
+      0.0,
+      0.0
+    ],
+    "wave": "r21_1_2"
+  },
+  {
+    "proofs": [
+      {
+        "mode": "bullet_campaign_contract_v1",
+        "ok": false,
+        "reason": "Pool variant base false: Illegal branch 0/1/none: Unsafe concurrent pressure at tick 211",
+        "route": "crimson_nebula",
+        "wave": "r20_1_4"
+      },
+      {
+        "mode": "stress",
+        "ok": false,
+        "reason": "Pool variant base false: Illegal branch 0/1/none: Unsafe concurrent pressure at tick 211",
+        "route": "crimson_nebula",
+        "wave": "r20_1_4"
+      },
+      {
+        "mode": "expert_bullet_campaign_contract_v1",
+        "ok": false,
+        "reason": "Pool variant base false: Illegal branch 0/1/none: Unsafe concurrent pressure at tick 211",
+        "route": "crimson_nebula",
+        "wave": "r20_1_4"
+      }
+    ],
+    "removed": [
+      "needle",
+      140.0,
+      0.225,
+      0.0,
+      0.0
+    ],
+    "wave": "r20_1_4"
+  },
+  {
+    "proofs": [
+      {
+        "mode": "bullet_campaign_contract_v1",
+        "ok": false,
+        "reason": "No matched finite Bullet cadence",
+        "route": "crimson_nebula",
+        "wave": "r20_4_2"
+      },
+      {
+        "mode": "expert_bullet_campaign_contract_v1",
+        "ok": false,
+        "reason": "No matched finite Bullet cadence",
+        "route": "crimson_nebula",
+        "wave": "r20_4_2"
+      }
+    ],
+    "removed": [
+      "rook",
+      580.0,
+      4.425,
+      2.1,
+      4.3
+    ],
+    "wave": "r20_4_2"
+  },
+  {
+    "proofs": [
+      {
+        "mode": "bullet_campaign_contract_v1",
+        "ok": false,
+        "reason": "Illegal returned/absent pool variant",
+        "route": "crimson_nebula",
+        "wave": "r20_3_3"
+      },
+      {
+        "mode": "expert_bullet_campaign_contract_v1",
+        "ok": false,
+        "reason": "Illegal returned/absent pool variant",
+        "route": "crimson_nebula",
+        "wave": "r20_3_3"
+      }
+    ],
+    "removed": [
+      "needle",
+      580.0,
+      0.825,
+      0.0,
+      0.0
+    ],
+    "wave": "r20_3_3"
+  },
+  {
+    "proofs": [
+      {
+        "mode": "expert_bullet_campaign_contract_v1",
+        "ok": false,
+        "reason": "Pool variant base false: Illegal branch 0/0/none: Unsafe concurrent pressure at tick 247",
+        "route": "crimson_nebula",
+        "wave": "r20_2_4"
+      }
+    ],
+    "removed": [
+      "needle",
+      580.0,
+      0.825,
+      0.0,
+      0.0
+    ],
+    "wave": "r20_2_4"
+  }
+]

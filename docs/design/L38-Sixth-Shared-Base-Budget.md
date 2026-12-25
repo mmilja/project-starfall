@@ -42,3 +42,37 @@ in progress. The first four-route physical search proposes 19 arrivals,
 685q before exact full admission; this is provisional, not the final
 paid budget. See L38-Initial-Budget-Selection.json. The second grid
 probes additional distinct phases and lanes on those four routes.
+
+Second grid added 23 preliminary options (730q), for 42 total
+and 1,415q before complete directed admission. Two exact rounds
+rejected 31 proposed arrivals, leaving 11 candidates; see
+L38-Rejected-Selection.json. The capped-route hold also required
+the directed physical role asset verifier to use the exact same
+route-specific health revision in the source pool and runtime,
+rather than comparing to a different hull strength. This is an
+identity correction, not a weakened chassis check. Armada's
+actual stress grammar then passed at 7,868q; Horizon also passed
+the isolated prior source proof. The final complete checks still
+must pass on the same candidate.
+
+The historical lineage audit passed 12/12 with exact byte equality;
+moving witness passed; corrected revision 18 matrix entry preflight
+completed 6 contexts with zero failures. Capped route paid audits
+show no lost actors, no additional count, and unchanged ordinary HP.
+
+## Final local source qualification
+
+All six final directed pools passed (46/51/43/47/49/49), all six
+actual Normal/Expert and derived Bullet/×2 source checks passed,
+all 18 reprises passed and all six paid audits passed. Horizon
+directed stress 8,173/8,192; Armada directed Expert Bullet
+8,122/8,192. All earlier actors retained. The final candidate has
+11 extra arrivals, 931→942 actors;
+357 independently paid q (1.52%),
+total 23537→24933q (+5.93%).
+Retained health 11467→12222 (+6.58%),
+plus 89 new actor HP. The approximate 20% independently
+paid target could not be met by these searches without rejecting
+physical safety or source-budget rules. Do not treat this source
+qualification as a difficulty result. Remote source and focused
+Windows checks are required before the 1,296 matched flights.

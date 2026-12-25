@@ -1,40 +1,13 @@
 extends RefCounted
 ## L38 selected physical arrivals; candidates pending exact admission.
 const LAYOUTS:Dictionary={
- "r18_dive_screen": [
+ "r18_crossfire": [
   [
    "needle",
-   580.0,
-   2.625,
+   140.0,
+   4.725,
    0.0,
    0.0
-  ]
- ],
- "r18_entry_patrol": [
-  [
-   "rook",
-   580.0,
-   4.425,
-   2.1,
-   4.3
-  ]
- ],
- "r18_last_sweep": [
-  [
-   "needle",
-   580.0,
-   4.425,
-   0.0,
-   0.0
-  ]
- ],
- "r18_protected_flank": [
-  [
-   "rook",
-   580.0,
-   4.425,
-   2.1,
-   4.3
   ]
  ],
  "r18_relay_patrol": [
@@ -46,11 +19,11 @@ const LAYOUTS:Dictionary={
    4.3
   ]
  ],
- "r19_furnace_flank": [
+ "r19_approach_rail": [
   [
    "needle",
-   140.0,
-   1.425,
+   580.0,
+   4.725,
    0.0,
    0.0
   ]
@@ -73,20 +46,20 @@ const LAYOUTS:Dictionary={
    0.0
   ]
  ],
- "r20_1_4": [
+ "r19_salvage_rail": [
   [
    "needle",
    140.0,
-   0.225,
+   4.725,
    0.0,
    0.0
   ]
  ],
- "r20_2_4": [
+ "r20_1_2": [
   [
    "needle",
-   580.0,
-   0.825,
+   140.0,
+   4.725,
    0.0,
    0.0
   ]
@@ -98,24 +71,13 @@ const LAYOUTS:Dictionary={
    4.425,
    2.1,
    4.3
-  ]
- ],
- "r20_3_3": [
+  ],
   [
    "needle",
    580.0,
-   0.825,
+   4.725,
    0.0,
    0.0
-  ]
- ],
- "r20_4_2": [
-  [
-   "rook",
-   580.0,
-   4.425,
-   2.1,
-   4.3
   ]
  ],
  "r20_5_4": [
@@ -127,47 +89,11 @@ const LAYOUTS:Dictionary={
    0.0
   ]
  ],
- "r21_1_2": [
-  [
-   "needle",
-   580.0,
-   3.825,
-   0.0,
-   0.0
-  ]
- ],
- "r21_1_3": [
-  [
-   "needle",
-   580.0,
-   0.825,
-   0.0,
-   0.0
-  ]
- ],
- "r21_3_3": [
-  [
-   "rook",
-   240.0,
-   4.425,
-   2.1,
-   4.3
-  ]
- ],
- "r21_4_3": [
+ "r21_4_2": [
   [
    "needle",
    140.0,
-   1.425,
-   0.0,
-   0.0
-  ]
- ],
- "r21_5_3": [
-  [
-   "needle",
-   140.0,
-   0.225,
+   4.725,
    0.0,
    0.0
   ]
