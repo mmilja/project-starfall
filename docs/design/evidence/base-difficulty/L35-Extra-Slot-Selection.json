@@ -1,0 +1,226 @@
+[
+  {
+    "base_q": 212,
+    "evidence": {
+      "deltas": [
+        27,
+        31,
+        33
+      ],
+      "ok": true,
+      "prices": [
+        239,
+        291,
+        323
+      ]
+    },
+    "layouts": [
+      [
+        "needle",
+        580.0,
+        0.6,
+        0.0,
+        0.0
+      ]
+    ],
+    "route": "orbital_defense",
+    "target_delta": 87,
+    "wave": "r18_crossfire"
+  },
+  {
+    "base_q": 147,
+    "evidence": {
+      "deltas": [
+        25,
+        27,
+        28
+      ],
+      "ok": true,
+      "prices": [
+        172,
+        216,
+        239
+      ]
+    },
+    "layouts": [
+      [
+        "needle",
+        140.0,
+        3.0,
+        0.0,
+        0.0
+      ]
+    ],
+    "route": "dead_colony",
+    "target_delta": 58,
+    "wave": "r19_approach_patrol"
+  },
+  {
+    "base_q": 136,
+    "evidence": {
+      "deltas": [
+        23,
+        24,
+        26
+      ],
+      "ok": true,
+      "prices": [
+        159,
+        206,
+        229
+      ]
+    },
+    "layouts": [
+      [
+        "needle",
+        140.0,
+        4.2,
+        0.0,
+        0.0
+      ]
+    ],
+    "route": "dead_colony",
+    "target_delta": 53,
+    "wave": "r19_salvage_link"
+  },
+  {
+    "base_q": 109,
+    "evidence": {
+      "deltas": [
+        19,
+        22,
+        24
+      ],
+      "ok": true,
+      "prices": [
+        128,
+        183,
+        211
+      ]
+    },
+    "layouts": [
+      [
+        "needle",
+        140.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    ],
+    "route": "dead_colony",
+    "target_delta": 43,
+    "wave": "r19_salvage_dive"
+  },
+  {
+    "base_q": 146,
+    "evidence": {
+      "deltas": [
+        47,
+        48,
+        57
+      ],
+      "ok": true,
+      "prices": [
+        193,
+        239,
+        265
+      ]
+    },
+    "layouts": [
+      [
+        "rook",
+        580.0,
+        4.2,
+        2.1,
+        4.3
+      ]
+    ],
+    "route": "dead_colony",
+    "target_delta": 57,
+    "wave": "r19_salvage_rail"
+  },
+  {
+    "base_q": 149,
+    "evidence": {
+      "deltas": [
+        24,
+        25,
+        26
+      ],
+      "ok": true,
+      "prices": [
+        173,
+        218,
+        238
+      ]
+    },
+    "layouts": [
+      [
+        "needle",
+        580.0,
+        4.2,
+        0.0,
+        0.0
+      ]
+    ],
+    "route": "dead_colony",
+    "target_delta": 59,
+    "wave": "r19_loading_rail"
+  },
+  {
+    "base_q": 158,
+    "evidence": {
+      "deltas": [
+        24,
+        27,
+        28
+      ],
+      "ok": true,
+      "prices": [
+        182,
+        243,
+        269
+      ]
+    },
+    "layouts": [
+      [
+        "needle",
+        580.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    ],
+    "route": "dead_colony",
+    "target_delta": 62,
+    "wave": "r19_gantry_dive"
+  },
+  {
+    "base_q": 252,
+    "evidence": {
+      "deltas": [
+        32,
+        36,
+        37
+      ],
+      "ok": true,
+      "prices": [
+        284,
+        344,
+        373
+      ]
+    },
+    "layouts": [
+      [
+        "needle",
+        140.0,
+        1.2,
+        0.0,
+        0.0
+      ]
+    ],
+    "route": "dead_colony",
+    "target_delta": 99,
+    "wave": "r19_furnace_flank"
+  }
+]
