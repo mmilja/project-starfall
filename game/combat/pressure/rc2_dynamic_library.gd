@@ -44,12 +44,13 @@ const MOTION_SPEED:=400.0
 const COUNT_LAYOUTS:=preload("res://combat/pressure/count_pressure_layouts.gd")
 const BUDGET_LAYOUTS:=preload("res://combat/pressure/budget_increment_layouts.gd")
 const NEXT_BUDGET_LAYOUTS:=preload("res://combat/pressure/budget_increment_2_layouts.gd")
+const THIRD_BUDGET_LAYOUTS:=preload("res://combat/pressure/budget_increment_3_layouts.gd")
 # Per-packet price and all geometry caps remain unchanged. Revision 8 is
 # a bounded private sector experiment with more paid authored entries.
 const COUNT_SECTOR_LIMIT:=6144
 const BUDGET_SECTOR_LIMIT:=8192
 static func sector_q_limit(revision:int)->int:
-	return BUDGET_SECTOR_LIMIT if revision in [12,13,14] else (COUNT_SECTOR_LIMIT if revision in [8,9,10,11] else Price.MAX_Q)
+	return BUDGET_SECTOR_LIMIT if revision in [12,13,14,15] else (COUNT_SECTOR_LIMIT if revision in [8,9,10,11] else Price.MAX_Q)
 
 static func _bad(reason:String)->Dictionary:return {"ok":false,"reason":reason}
 
@@ -1207,6 +1208,7 @@ static func apply_pressure_revision(enc:CombatEncounter,w:WaveDefinition,route:S
 	var layouts:Array=COUNT_LAYOUTS.LAYOUTS.get(w.id,[]).duplicate(true)
 	if revision>=12:layouts.append_array(BUDGET_LAYOUTS.LAYOUTS.get(w.id,[]))
 	if revision>=14:layouts.append_array(NEXT_BUDGET_LAYOUTS.LAYOUTS.get(w.id,[]))
+	if revision>=15:layouts.append_array(THIRD_BUDGET_LAYOUTS.LAYOUTS.get(w.id,[]))
 	for i in layouts.size():
 		if not _add_count_actor(enc,w,"%s_count_%d"%[w.id,i],right,route,layouts[i]):return _bad("Missing extra physical source")
 	baseline.extra_count=layouts.size()
@@ -1288,7 +1290,7 @@ static func _pool(template:String,variants:Array,route:="",wave_id:="pool",press
 			if not catalog.errors.is_empty():return _bad(str(catalog.errors))
 			var price:=new_price(wave,catalog)
 			var proof:=legality(wave,catalog)
-			if not price.ok or not proof.ok:return _bad("Unsafe pool alternative")
+			if not price.ok or not proof.ok:return _bad("Unsafe pool alternative %s/%s: %s; %s"%[wave_id,variant,price.get("reason","priced"),proof.get("reason","legal")]) if pressure_revision>=15 else _bad("Unsafe pool alternative")
 			if total<0:total=price.total
 			if price.total!=total:return _bad("Pool alternatives have unequal source debit")
 		prices[variant]=total
@@ -1296,7 +1298,7 @@ static func _pool(template:String,variants:Array,route:="",wave_id:="pool",press
 
 
 static func compile(route:String,seed:String,recipe:String,historical_normal:=false,historical_paced:=false,pressure_revision:=0)->Dictionary:
-	if pressure_revision not in [0,Shared.VERSION,2,3,4,5,6,7,8,9,10,11,12,13,14] or (pressure_revision!=0 and (historical_normal or historical_paced)):return _bad("Unknown or historical shared base revision")
+	if pressure_revision not in [0,Shared.VERSION,2,3,4,5,6,7,8,9,10,11,12,13,14,15] or (pressure_revision!=0 and (historical_normal or historical_paced)):return _bad("Unknown or historical shared base revision")
 	if historical_paced and (recipe!="r38_expert" or historical_normal):return _bad("Historical paced source requires exact released Expert recipe")
 	if historical_normal and recipe!=NormalRecipes.get(route):return _bad("Historical Normal source requires exact route recipe")
 	var specs:=recipe_for(route,recipe,historical_normal or historical_paced)

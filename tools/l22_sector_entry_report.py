@@ -115,7 +115,7 @@ def main():
         for r in raw:
             k=context_key(r); rows=r.get("actual_source_tuning",[])
             require(bool(rows) and len({x["slot"] for x in rows})==len(rows),"Missing actual source tuning")
-            require(all(x["interval_scale"] in (1.0,0.9,0.81,0.729,0.6561,0.59049) and x["rate"] in (1,2) and x["health"]>=0 for x in rows),"Invalid tuning source")
+            require(all(x["interval_scale"] in (1.0,0.9,0.81,0.729,0.6561,0.59049,0.531441) and x["rate"] in (1,2) and x["health"]>=0 for x in rows),"Invalid tuning source")
             if k not in by_context: by_context[k]=rows
             require(by_context[k]==rows,"Tuning changed across fittings")
         for k,rows in by_context.items():
@@ -128,7 +128,7 @@ def main():
             report.append(f"|{mode}|{sum(x['health'] for x in rows)}|{sum(x['interval_scale']<1.0 for x in rows)}|")
     if a.revision>=10:
         prior_tuning={context_key(r):r["actual_source_tuning"] for r in baseline.values()}
-        report+=["","## Increment compared with pinned baseline","","| Mode | HP before → after | HP change | New source HP | Sources at 0.59049 | Sources at 0.6561 | Sources at 0.729 | Sources at 0.81 | Sources at 0.9 |","|---|---:|---:|---:|---:|---:|---:|---:|---:|"]
+        report+=["","## Increment compared with pinned baseline","","| Mode | HP before → after | HP change | New source HP | Sources at 0.531441 | Sources at 0.59049 | Sources at 0.6561 | Sources at 0.729 | Sources at 0.81 | Sources at 0.9 |","|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|"]
         for mode in MODES:
             pairs=[(prior_tuning[k],rows) for k,rows in by_context.items() if k[-1]==mode]
             old=sum(x["health"] for a,_ in pairs for x in a)
@@ -141,7 +141,7 @@ def main():
                     require(all(bb[k]["health"]==aa[k]["health"] and bb[k]["interval_scale"]==aa[k]["interval_scale"] for k in aa if k!="r18_last_sweep_lead"),"Parity changed shared health or interval")
                 else:
                     require(all(bb[k]["health"]>=aa[k]["health"] and bb[k]["interval_scale"]<=aa[k]["interval_scale"] for k in aa),"Second increment weakened a source")
-            report.append(f"|{mode}|{old} → {new}|{(new/old-1)*100:+.2f}%|{additional}|{sum(x['interval_scale']==.59049 for _,b in pairs for x in b)}|{sum(x['interval_scale']==.6561 for _,b in pairs for x in b)}|{sum(x['interval_scale']==.729 for _,b in pairs for x in b)}|{sum(x['interval_scale']==.81 for _,b in pairs for x in b)}|{sum(x['interval_scale']==.9 for _,b in pairs for x in b)}|")
+            report.append(f"|{mode}|{old} → {new}|{(new/old-1)*100:+.2f}%|{additional}|{sum(x['interval_scale']==.531441 for _,b in pairs for x in b)}|{sum(x['interval_scale']==.59049 for _,b in pairs for x in b)}|{sum(x['interval_scale']==.6561 for _,b in pairs for x in b)}|{sum(x['interval_scale']==.729 for _,b in pairs for x in b)}|{sum(x['interval_scale']==.81 for _,b in pairs for x in b)}|{sum(x['interval_scale']==.9 for _,b in pairs for x in b)}|")
     if a.revision>=13:
         from collections import Counter
         hazard_contexts={}

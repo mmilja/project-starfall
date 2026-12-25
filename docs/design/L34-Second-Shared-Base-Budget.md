@@ -49,3 +49,26 @@ locally, including Expert and returns; all physical source paid-budget
 audits passed. The same candidate still requires remote exact-tree
 verification and the matched benchmark. The source checks do not prove
 a defeat rate. Preserve these source timing exceptions: r21_3_3, r22_5_3, r20_4_4, r20_1_1, r20_1_3, r23_3_3, r18_protected_flank, r18_dive_screen, r21_4_3, r20_5_4, r19_salvage_link, r21_1_2, r19_approach_patrol, r18_patrol_relief.
+
+## Completed matched benchmark
+
+Exact remote source head `1aa5576f1d3f571567ae31382fb733e96c566954`,
+game tree `28707778fe6d083179d6168cdf6fcd1163eae351`, source run
+51719342222 (9/9), focused Windows 51719342112 (success), actual
+matched run 51722096460 (19/19). Independently reconciled all 18 raw
+shards with the aggregate: 1,296 unique rows, 216 contexts, unchanged
+seed, entry rank, fitting, policy and variant.
+
+| Mode | Ordinary bolt commits | Accepted unshielded contacts | Defeats |
+|---|---:|---:|---:|
+| Normal | 1858 → 2020 | 20 → 22 | 0 |
+| Bullet Hell | 3472 → 3616 | 14 → 18 | 0 |
+| Bullet Hell ×2 | 5822 → 6071 | 16 → 26 | 0 |
+
+All six primaries cleared 72/72 ×2; no unfinished trials or shield
+spending. Special attacks remained present in all modes (12 each
+anchor, sweep disc, threadbeam and pod starts; 24 intercepts).
+No Normal-only authored hazard difference. See
+L34-Completed-summary.md and exact compressed rows/contexts.
+The increase delivered measurable pressure but not the agreed
+per-primary defeat floor. No merge or release approval follows.
