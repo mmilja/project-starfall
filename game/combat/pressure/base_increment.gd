@@ -81,8 +81,9 @@ static func apply_groups(wave:WaveDefinition,revision:=9)->void:
 			if (float(copy.escorts.size())*copy.lead+copy.rest)*.59049>float(copy.escorts.size())*copy.lead:scale=.59049
 		if revision>=15 and scale==.59049 and wave.id not in SIXTH_CLOCK_EXCEPTIONS and wave.id not in SIXTH_GROUP_EXCEPTIONS:
 			if (float(copy.escorts.size())*copy.lead+copy.rest)*.531441>float(copy.escorts.size())*copy.lead:scale=.531441
-		if revision>=16 and scale==.531441 and wave.id not in SEVENTH_CLOCK_EXCEPTIONS and wave.id not in SEVENTH_GROUP_EXCEPTIONS:
-			if (float(copy.escorts.size())*copy.lead+copy.rest)*.4782969>float(copy.escorts.size())*copy.lead:scale=.4782969
+		# Preserve the sixth-step conductor recurrence: the seventh step
+		# exposes an offscreen cue on the exact doubled Hive-cross fixture.
+		# No shorter group cadence is admitted without a new physical proof.
 		if (float(copy.escorts.size())*copy.lead+copy.rest)*scale<=float(copy.escorts.size())*copy.lead:scale=INTERVAL_FACTOR
 		copy.firing_interval_scale=scale
 		# Scale the complete recurrence, not the physical warning lead.

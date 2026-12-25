@@ -37,3 +37,17 @@ alongside actual time-integrated bolt occupancy. Run targeted opt-in
 paired telemetry for aim versus selected dodge target, candidate
 projectile threats and actual ship/enemy positions. Do not change
 the official pilot, force contacts, or tune isolated hit-count variance.
+
+### Targeted movement replay (verified interim)
+
+All six Hive r21_2_2 Pulse rows (two roots × three modes) exactly
+reproduced every official row field using instrumentation that only
+records coordinates and selected aim, not pilot decisions. At both
+roots Normal collided with count_3 Needle at tick 347 (20.50 px
+minimum center distance). BH and ×2 did not collide (81.72 px
+minimum distance); bolt-driven steering overrides were 0/41/80
+ticks. Dense extra Rook draws aim; the relief Rook survives longer,
+so the pilot stays with that target instead of chasing the diver.
+No bolts were live immediately around the contact itself, thus
+the mechanism is earlier dodge and changed target progression, not
+a fresh dodge concurrent with impact. Horizon targeted audit ongoing.

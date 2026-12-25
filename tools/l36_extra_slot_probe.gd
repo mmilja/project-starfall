@@ -8,10 +8,12 @@ const C:=preload("res://combat/encounters/encounter_catalog.gd")
 
 func candidate_rows()->Array:
 	var out:Array=[]
-	for at:float in [0.0,1.2,2.4,3.6,.6,1.8,3.0,4.2]:
-		for x:float in [140.0,580.0,220.0,500.0]:
+	for at:float in [.3,.9,1.5,2.1,2.7,3.3,3.9,4.5]:
+		for x:float in [140.0,580.0,220.0,500.0,180.0,540.0]:
 			out.append(["rook",x,at,2.1,4.3])
-			if x in [140.0,580.0]:out.append(["needle",x,at,0.0,0.0])
+			if x in [140.0,580.0]:
+				out.append(["needle",x,at,0.0,0.0])
+				out.append(["picket",x,at,2.0,4.0])
 	return out
 
 func check(route:String,id:String,t:String,v:String,right:bool,wings:Array,layouts:Array,mode:int)->Dictionary:
@@ -89,7 +91,6 @@ func _initialize()->void:
 		# Total sector is the actual sum, not a sector-mean packet.
 		print("L36 second budget sector "+JSON.stringify({"route":route,"source_q":base.base.total_q,"target_q":roundi(.2*base.base.total_q),"dynamic_pool_q":total}))
 		for id in base.base.added:
-			if not D.FOURTH_BUDGET_LAYOUTS.LAYOUTS.has(id):continue
 			var meta:Dictionary=base.base.added[id]
 			var variants:Array=base.base.pools[id].prices.keys() if base.base.pools.has(id) else [meta.variant]
 			var wings:Array=base.evidence.get(id,{}).get("wings",[])
