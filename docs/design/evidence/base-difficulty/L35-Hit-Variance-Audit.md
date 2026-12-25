@@ -51,3 +51,5 @@ so the pilot stays with that target instead of chasing the diver.
 No bolts were live immediately around the contact itself, thus
 the mechanism is earlier dodge and changed target progression, not
 a fresh dodge concurrent with impact. Horizon targeted audit ongoing.
+
+Final replay note: ten of twelve requested outcomes reproduced; nine rows were field-identical, one differed only by transient actor serial. On Horizon r22_4_2 root 240005, N/BH/×2 bolts 0/10/16 and hits 1/0/0; bolt steering overrides 0/93/211. Dense variants were more than 515px from the Needle at the Normal collision tick. Second Normal root reproduced. The final two Horizon dense replays were interrupted by a computer disconnect and are not claimed verified. This supports a movement/target-choice explanation, not a missing attack. No pilot or gameplay changes.

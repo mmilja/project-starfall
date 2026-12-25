@@ -20,7 +20,7 @@ No genuine defeats; the owner wants continued steps at the existing rate.
   adjust downward if measured above 60%, then verify independent
   held-out seed batches before consolidation.
 
-This draft is an ongoing experiment, not yet source-qualified.
+This candidate is source-qualified; the defeat objective remains unmet.
 
 ## Selection and source admission
 
@@ -64,3 +64,7 @@ cancellations passed. Original L20 12-check source evidence is
 byte-identical and moving witness checks passed. This is source
 qualification, not a difficulty result. Exact remote source and
 focused Windows checks must pass before starting the matched benchmark.
+
+## Completed exact qualification
+
+Source f3a7c3cfb1e550c3254b7370c4b75d7bdf355fbd, game tree e0f1608cb799a4c4ebb43111dd152d164be87cb6; source run 51775231809 and focused Windows 51775231730 passed. All 19 jobs of 51777103317 succeeded. Independently regenerated the report from 18 authenticated shard archives; identical output, 216 contexts and 1,296 matched valid flights. All cleared, no defeats or unfinished. All six primaries cleared 72/72 in ×2. Normal / Bullet Hell / ×2 bolts 2190 / 3869 / 6481, contacts 31 / 23 / 24; projectile contacts exactly 2 each. No missing Normal-only hazard signatures. See L36-Completed-summary.md and archived rows/contexts. Continue shared-base tuning.
