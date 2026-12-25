@@ -56,3 +56,18 @@ audits passed. Direct/group actual fixtures, twelve terminal cases and four
 cancellations passed; legacy 12/12 is byte-identical and moving witness
 checks are green. No changes to player or pilot. Remote exact source and
 focused Windows checks must pass before the 1,296-flight run.
+
+## Benchmark launch correction
+
+The first remote calibration run 51805449381 stopped at the command-line
+revision allowlist, before any flight: revision 17 was allowed in the game
+and source tools but not the matrix entry script. No difficulty evidence
+was produced. Admit revision 17 explicitly, log invalid revision instead
+of silently exiting, and add an actual six-context source-only entry
+preflight to the remote moving-witness job. The matched pilot, plan,
+denominator, exact game tree and all qualification criteria are unchanged.
+Requalify the corrected head and start a fresh run; never reinterpret an
+infrastructure failure as a gameplay defeat.
+
+Local corrected invocation completed the six-context source-only preflight
+with zero failures; actual diagnostic flights also reached valid rows.

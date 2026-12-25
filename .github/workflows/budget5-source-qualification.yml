@@ -43,6 +43,9 @@ jobs:
           elif [ "$ROUTE" = witness ]; then
             "$GODOT" --headless --path game --script ../tools/l27_moving_witness_audit.gd > "$out/result.log" 2>&1
             grep -Fx 'L27 moving witness audit: alternating closure both ingress; fixed lanes, insufficient cues, concurrency, impossible band, speed and reaction rejection; failures=0' "$out/result.log"
+            "$GODOT" --headless --path game --fixed-fps 60 --script ../tools/l22_sector_entry_matrix.gd res://rc/private_core_entry.tscn -- --plan="$GITHUB_WORKSPACE/docs/design/evidence/base-difficulty/Entry-Encounter-Plan.json" --shards=18 --shard=0 --limit=1 --revision=17 --source-only=1 > "$out/entry-preflight.log" 2>&1
+            grep -Fx 'L22 matrix shard=0/18 selected=1 contexts=6 cases=0 failures=0' "$out/entry-preflight.log"
+            cat "$out/entry-preflight.log" >> "$out/result.log"
           elif [ "$ROUTE" = clocks ]; then
             "$GODOT" --headless --path game --script ../tools/l37_direct_interval_audit.gd > "$out/direct.log" 2>&1
             grep -Fx 'L37 actual direct failures=0' "$out/direct.log"
