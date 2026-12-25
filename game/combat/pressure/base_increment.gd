@@ -21,6 +21,11 @@ const EIGHTH_CLOCK_EXCEPTIONS:=[]
 const NINTH_CLOCK_EXCEPTIONS:=[]
 const Enemy:=preload("res://combat/encounters/enemy_definition.gd")
 
+# Retain the last admitted durability on capped routes. This is a
+# shared-source route restriction, never mode or pilot dependent.
+static func hp_revision(route:String,revision:int)->int:
+	return 17 if revision>=18 and route in ["event_horizon","final_armada"] else revision
+
 static func hp(value:int,key:StringName=&"",revision:=9)->int:
 	var factor:=1.551328215978515625 if revision>=18 else (1.4774554437890625 if revision>=17 else (1.40710042265625 if revision>=16 else (1.340095640625 if revision>=15 else (1.2762815625 if revision>=14 else (1.21550625 if revision>=12 else (1.157625 if revision>=11 else (HEALTH_FACTOR*HEALTH_FACTOR if revision>=10 else HEALTH_FACTOR)))))))
 	var bucket:=((value+1) >> 1)
@@ -98,7 +103,7 @@ static func apply_groups(wave:WaveDefinition,revision:=9)->void:
 		copy.rest=(float(copy.escorts.size())*copy.lead+copy.rest)*scale-float(copy.escorts.size())*copy.lead
 		wave.groups[i]=copy
 
-static func apply_packet(enc:CombatEncounter,wave:WaveDefinition,revision:=9)->void:
+static func apply_packet(enc:CombatEncounter,wave:WaveDefinition,revision:=9,route:="")->void:
 	var ids:={}
 	for a in wave.spawns:ids[a.enemy_id]=true
 	for i in enc.enemies.size():
@@ -106,7 +111,7 @@ static func apply_packet(enc:CombatEncounter,wave:WaveDefinition,revision:=9)->v
 		if not ids.has(d.id):continue
 		var copy:=d.duplicate(false) as EnemyDefinition
 		var member:SpawnEvent=wave.spawns.filter(func(a):return a.enemy_id==d.id)[0]
-		copy.health=hp(copy.health,member.id,revision)
+		copy.health=hp(copy.health,member.id,hp_revision(route,revision))
 		enc.enemies[i]=copy
 		for a in wave.spawns:
 			if a.enemy_id==copy.id and wave.id not in FULL_CLOCK_EXCEPTIONS and not (wave.id==&"r21_4_2" and copy.behavior==Enemy.Behavior.ROOK) and not (wave.id in CADENCE_RELIEF and String(a.id).ends_with("_relief")):apply_actor(a,copy.behavior,revision,wave.id)
@@ -125,12 +130,12 @@ static func original_wave(wave:WaveDefinition,enc:CombatEncounter,revision:=9)->
 	apply_groups(result,revision)
 	return result
 
-static func apply_original_hulls(enc:CombatEncounter,base:CombatEncounter,revision:=9)->void:
+static func apply_original_hulls(enc:CombatEncounter,base:CombatEncounter,revision:=9,route:="")->void:
 	var ids:={}
 	for d in base.enemies:ids[d.id]=true
 	for i in enc.enemies.size():
 		var d:EnemyDefinition=enc.enemies[i]
 		if not ids.has(d.id):continue
 		var copy:=d.duplicate(false) as EnemyDefinition
-		copy.health=hp(copy.health,copy.id,revision)
+		copy.health=hp(copy.health,copy.id,hp_revision(route,revision))
 		enc.enemies[i]=copy

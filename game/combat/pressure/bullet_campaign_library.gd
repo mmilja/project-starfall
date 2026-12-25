@@ -177,7 +177,7 @@ static func add_wing(enc:CombatEncounter,wave:WaveDefinition,prefix:String,right
 		if hull.id==actor.enemy_id:hull.health+=Dynamic.Shared.exposure_increment(&"rook",route,pressure_revision)
 		if layout.size()==5:actor.rook_cadence_multiplier=int(layout[4])
 		if pressure_revision>=9:
-			hull.health=Dynamic.Calibration.hp(hull.health,actor.id,pressure_revision)
+			hull.health=Dynamic.Calibration.hp(hull.health,actor.id,Dynamic.Calibration.hp_revision(route,pressure_revision))
 			if layout.size()!=5 and wave.id not in Dynamic.Calibration.FULL_CLOCK_EXCEPTIONS and wave.id not in Dynamic.Calibration.WING_CLOCK_EXCEPTIONS:Dynamic.Calibration.apply_actor(actor,hull.behavior,pressure_revision,wave.id)
 
 static func overlap_ticks(proof:Dictionary)->int:

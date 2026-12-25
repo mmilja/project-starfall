@@ -1,0 +1,886 @@
+[
+  {
+    "base_q": 183,
+    "evidence": {
+      "deltas": [
+        24,
+        30,
+        30
+      ],
+      "ok": true,
+      "prices": [
+        207,
+        269,
+        284
+      ]
+    },
+    "layouts": [
+      [
+        "needle",
+        140.0,
+        0.225,
+        0.0,
+        0.0
+      ]
+    ],
+    "route": "crimson_nebula",
+    "target_delta": 44,
+    "wave": "r20_1_4"
+  },
+  {
+    "base_q": 157,
+    "evidence": {},
+    "layouts": [],
+    "route": "crimson_nebula",
+    "target_delta": 38,
+    "wave": "r20_1_1"
+  },
+  {
+    "base_q": 182,
+    "evidence": {},
+    "layouts": [],
+    "route": "crimson_nebula",
+    "target_delta": 44,
+    "wave": "r20_1_3"
+  },
+  {
+    "base_q": 280,
+    "evidence": {},
+    "layouts": [],
+    "route": "crimson_nebula",
+    "target_delta": 68,
+    "wave": "r20_1_2"
+  },
+  {
+    "base_q": 304,
+    "evidence": {
+      "deltas": [
+        33,
+        39,
+        41
+      ],
+      "ok": true,
+      "prices": [
+        337,
+        411,
+        439
+      ]
+    },
+    "layouts": [
+      [
+        "needle",
+        580.0,
+        0.825,
+        0.0,
+        0.0
+      ]
+    ],
+    "route": "crimson_nebula",
+    "target_delta": 74,
+    "wave": "r20_2_4"
+  },
+  {
+    "base_q": 107,
+    "evidence": {},
+    "layouts": [],
+    "route": "crimson_nebula",
+    "target_delta": 26,
+    "wave": "r20_2_1"
+  },
+  {
+    "base_q": 383,
+    "evidence": {},
+    "layouts": [],
+    "route": "crimson_nebula",
+    "target_delta": 93,
+    "wave": "r20_2_3"
+  },
+  {
+    "base_q": 237,
+    "evidence": {},
+    "layouts": [],
+    "route": "crimson_nebula",
+    "target_delta": 57,
+    "wave": "r20_2_2"
+  },
+  {
+    "base_q": 153,
+    "evidence": {},
+    "layouts": [],
+    "route": "crimson_nebula",
+    "target_delta": 37,
+    "wave": "r20_3_4"
+  },
+  {
+    "base_q": 131,
+    "evidence": {
+      "deltas": [
+        49,
+        54,
+        61
+      ],
+      "ok": true,
+      "prices": [
+        180,
+        244,
+        262
+      ]
+    },
+    "layouts": [
+      [
+        "rook",
+        200.0,
+        4.425,
+        2.1,
+        4.3
+      ]
+    ],
+    "route": "crimson_nebula",
+    "target_delta": 32,
+    "wave": "r20_3_2"
+  },
+  {
+    "base_q": 344,
+    "evidence": {
+      "deltas": [
+        36,
+        42,
+        42
+      ],
+      "ok": true,
+      "prices": [
+        380,
+        457,
+        479
+      ]
+    },
+    "layouts": [
+      [
+        "needle",
+        580.0,
+        0.825,
+        0.0,
+        0.0
+      ]
+    ],
+    "route": "crimson_nebula",
+    "target_delta": 83,
+    "wave": "r20_3_3"
+  },
+  {
+    "base_q": 247,
+    "evidence": {},
+    "layouts": [],
+    "route": "crimson_nebula",
+    "target_delta": 60,
+    "wave": "r20_3_1"
+  },
+  {
+    "base_q": 189,
+    "evidence": {
+      "deltas": [
+        56,
+        56,
+        64
+      ],
+      "ok": true,
+      "prices": [
+        245,
+        304,
+        337
+      ]
+    },
+    "layouts": [
+      [
+        "rook",
+        580.0,
+        4.425,
+        2.1,
+        4.3
+      ]
+    ],
+    "route": "crimson_nebula",
+    "target_delta": 46,
+    "wave": "r20_4_2"
+  },
+  {
+    "base_q": 159,
+    "evidence": {},
+    "layouts": [],
+    "route": "crimson_nebula",
+    "target_delta": 38,
+    "wave": "r20_4_1"
+  },
+  {
+    "base_q": 146,
+    "evidence": {},
+    "layouts": [],
+    "route": "crimson_nebula",
+    "target_delta": 35,
+    "wave": "r20_4_4"
+  },
+  {
+    "base_q": 156,
+    "evidence": {},
+    "layouts": [],
+    "route": "crimson_nebula",
+    "target_delta": 38,
+    "wave": "r20_4_3"
+  },
+  {
+    "base_q": 146,
+    "evidence": {},
+    "layouts": [],
+    "route": "crimson_nebula",
+    "target_delta": 35,
+    "wave": "r20_5_2"
+  },
+  {
+    "base_q": 122,
+    "evidence": {
+      "deltas": [
+        26,
+        30,
+        31
+      ],
+      "ok": true,
+      "prices": [
+        148,
+        206,
+        217
+      ]
+    },
+    "layouts": [
+      [
+        "needle",
+        140.0,
+        2.625,
+        0.0,
+        0.0
+      ]
+    ],
+    "route": "crimson_nebula",
+    "target_delta": 30,
+    "wave": "r20_5_4"
+  },
+  {
+    "base_q": 133,
+    "evidence": {},
+    "layouts": [],
+    "route": "crimson_nebula",
+    "target_delta": 32,
+    "wave": "r20_final_cross"
+  },
+  {
+    "base_q": 275,
+    "evidence": {},
+    "layouts": [],
+    "route": "crimson_nebula",
+    "target_delta": 67,
+    "wave": "r20_5_1"
+  },
+  {
+    "base_q": 338,
+    "evidence": {},
+    "layouts": [],
+    "route": "dead_colony",
+    "target_delta": 117,
+    "wave": "r19_approach_patrol"
+  },
+  {
+    "base_q": 211,
+    "evidence": {},
+    "layouts": [],
+    "route": "dead_colony",
+    "target_delta": 73,
+    "wave": "r19_approach_rail"
+  },
+  {
+    "base_q": 218,
+    "evidence": {
+      "deltas": [
+        28,
+        34,
+        34
+      ],
+      "ok": true,
+      "prices": [
+        246,
+        309,
+        322
+      ]
+    },
+    "layouts": [
+      [
+        "needle",
+        580.0,
+        0.825,
+        0.0,
+        0.0
+      ]
+    ],
+    "route": "dead_colony",
+    "target_delta": 75,
+    "wave": "r19_salvage_link"
+  },
+  {
+    "base_q": 150,
+    "evidence": {},
+    "layouts": [],
+    "route": "dead_colony",
+    "target_delta": 52,
+    "wave": "r19_salvage_dive"
+  },
+  {
+    "base_q": 319,
+    "evidence": {},
+    "layouts": [],
+    "route": "dead_colony",
+    "target_delta": 110,
+    "wave": "r19_salvage_rail"
+  },
+  {
+    "base_q": 195,
+    "evidence": {},
+    "layouts": [],
+    "route": "dead_colony",
+    "target_delta": 67,
+    "wave": "r19_conveyor_rail"
+  },
+  {
+    "base_q": 217,
+    "evidence": {},
+    "layouts": [],
+    "route": "dead_colony",
+    "target_delta": 75,
+    "wave": "r19_conveyor_flank"
+  },
+  {
+    "base_q": 195,
+    "evidence": {
+      "deltas": [
+        31,
+        35,
+        36
+      ],
+      "ok": true,
+      "prices": [
+        226,
+        281,
+        298
+      ]
+    },
+    "layouts": [
+      [
+        "needle",
+        580.0,
+        1.425,
+        0.0,
+        0.0
+      ]
+    ],
+    "route": "dead_colony",
+    "target_delta": 67,
+    "wave": "r19_loading_rail"
+  },
+  {
+    "base_q": 238,
+    "evidence": {},
+    "layouts": [],
+    "route": "dead_colony",
+    "target_delta": 82,
+    "wave": "r19_gantry_rail"
+  },
+  {
+    "base_q": 268,
+    "evidence": {},
+    "layouts": [],
+    "route": "dead_colony",
+    "target_delta": 93,
+    "wave": "r19_gantry_dive"
+  },
+  {
+    "base_q": 222,
+    "evidence": {},
+    "layouts": [],
+    "route": "dead_colony",
+    "target_delta": 77,
+    "wave": "r19_furnace_rail"
+  },
+  {
+    "base_q": 325,
+    "evidence": {
+      "deltas": [
+        41,
+        45,
+        48
+      ],
+      "ok": true,
+      "prices": [
+        366,
+        436,
+        474
+      ]
+    },
+    "layouts": [
+      [
+        "needle",
+        140.0,
+        1.425,
+        0.0,
+        0.0
+      ]
+    ],
+    "route": "dead_colony",
+    "target_delta": 112,
+    "wave": "r19_furnace_flank"
+  },
+  {
+    "base_q": 136,
+    "evidence": {
+      "deltas": [
+        53,
+        53,
+        60
+      ],
+      "ok": true,
+      "prices": [
+        189,
+        229,
+        254
+      ]
+    },
+    "layouts": [
+      [
+        "rook",
+        580.0,
+        4.425,
+        2.1,
+        4.3
+      ]
+    ],
+    "route": "orbital_defense",
+    "target_delta": 50,
+    "wave": "r18_entry_patrol"
+  },
+  {
+    "base_q": 237,
+    "evidence": {},
+    "layouts": [],
+    "route": "orbital_defense",
+    "target_delta": 87,
+    "wave": "r18_entry_sweep"
+  },
+  {
+    "base_q": 56,
+    "evidence": {
+      "deltas": [
+        18,
+        24,
+        24
+      ],
+      "ok": true,
+      "prices": [
+        74,
+        118,
+        128
+      ]
+    },
+    "layouts": [
+      [
+        "needle",
+        580.0,
+        2.625,
+        0.0,
+        0.0
+      ]
+    ],
+    "route": "orbital_defense",
+    "target_delta": 21,
+    "wave": "r18_dive_screen"
+  },
+  {
+    "base_q": 84,
+    "evidence": {
+      "deltas": [
+        37,
+        39,
+        43
+      ],
+      "ok": true,
+      "prices": [
+        121,
+        170,
+        186
+      ]
+    },
+    "layouts": [
+      [
+        "rook",
+        580.0,
+        4.425,
+        2.1,
+        4.3
+      ]
+    ],
+    "route": "orbital_defense",
+    "target_delta": 31,
+    "wave": "r18_relay_patrol"
+  },
+  {
+    "base_q": 201,
+    "evidence": {},
+    "layouts": [],
+    "route": "orbital_defense",
+    "target_delta": 74,
+    "wave": "r18_escort_sweep"
+  },
+  {
+    "base_q": 341,
+    "evidence": {},
+    "layouts": [],
+    "route": "orbital_defense",
+    "target_delta": 125,
+    "wave": "r18_crossfire"
+  },
+  {
+    "base_q": 112,
+    "evidence": {
+      "deltas": [
+        48,
+        51,
+        56
+      ],
+      "ok": true,
+      "prices": [
+        160,
+        210,
+        226
+      ]
+    },
+    "layouts": [
+      [
+        "rook",
+        580.0,
+        4.425,
+        2.1,
+        4.3
+      ]
+    ],
+    "route": "orbital_defense",
+    "target_delta": 41,
+    "wave": "r18_protected_flank"
+  },
+  {
+    "base_q": 217,
+    "evidence": {},
+    "layouts": [],
+    "route": "orbital_defense",
+    "target_delta": 79,
+    "wave": "r18_patrol_relief"
+  },
+  {
+    "base_q": 133,
+    "evidence": {
+      "deltas": [
+        26,
+        26,
+        26
+      ],
+      "ok": true,
+      "prices": [
+        159,
+        198,
+        213
+      ]
+    },
+    "layouts": [
+      [
+        "needle",
+        580.0,
+        4.425,
+        0.0,
+        0.0
+      ]
+    ],
+    "route": "orbital_defense",
+    "target_delta": 49,
+    "wave": "r18_last_sweep"
+  },
+  {
+    "base_q": 185,
+    "evidence": {
+      "deltas": [
+        33,
+        35,
+        35
+      ],
+      "ok": true,
+      "prices": [
+        218,
+        277,
+        294
+      ]
+    },
+    "layouts": [
+      [
+        "needle",
+        580.0,
+        3.825,
+        0.0,
+        0.0
+      ]
+    ],
+    "route": "the_hive",
+    "target_delta": 42,
+    "wave": "r21_1_2"
+  },
+  {
+    "base_q": 185,
+    "evidence": {},
+    "layouts": [],
+    "route": "the_hive",
+    "target_delta": 42,
+    "wave": "r21_1_1"
+  },
+  {
+    "base_q": 274,
+    "evidence": {
+      "deltas": [
+        35,
+        41,
+        41
+      ],
+      "ok": true,
+      "prices": [
+        309,
+        383,
+        403
+      ]
+    },
+    "layouts": [
+      [
+        "needle",
+        580.0,
+        0.825,
+        0.0,
+        0.0
+      ]
+    ],
+    "route": "the_hive",
+    "target_delta": 62,
+    "wave": "r21_1_3"
+  },
+  {
+    "base_q": 256,
+    "evidence": {},
+    "layouts": [],
+    "route": "the_hive",
+    "target_delta": 58,
+    "wave": "r21_1_4"
+  },
+  {
+    "base_q": 94,
+    "evidence": {},
+    "layouts": [],
+    "route": "the_hive",
+    "target_delta": 21,
+    "wave": "r21_2_1"
+  },
+  {
+    "base_q": 131,
+    "evidence": {},
+    "layouts": [],
+    "route": "the_hive",
+    "target_delta": 30,
+    "wave": "r21_2_3"
+  },
+  {
+    "base_q": 110,
+    "evidence": {},
+    "layouts": [],
+    "route": "the_hive",
+    "target_delta": 25,
+    "wave": "r21_2_4"
+  },
+  {
+    "base_q": 358,
+    "evidence": {},
+    "layouts": [],
+    "route": "the_hive",
+    "target_delta": 81,
+    "wave": "r21_2_2"
+  },
+  {
+    "base_q": 185,
+    "evidence": {},
+    "layouts": [],
+    "route": "the_hive",
+    "target_delta": 42,
+    "wave": "r21_3_4"
+  },
+  {
+    "base_q": 185,
+    "evidence": {},
+    "layouts": [],
+    "route": "the_hive",
+    "target_delta": 42,
+    "wave": "r21_3_1"
+  },
+  {
+    "base_q": 110,
+    "evidence": {},
+    "layouts": [],
+    "route": "the_hive",
+    "target_delta": 25,
+    "wave": "r21_3_2"
+  },
+  {
+    "base_q": 137,
+    "evidence": {
+      "deltas": [
+        58,
+        60,
+        66
+      ],
+      "ok": true,
+      "prices": [
+        195,
+        248,
+        264
+      ]
+    },
+    "layouts": [
+      [
+        "rook",
+        240.0,
+        4.425,
+        2.1,
+        4.3
+      ]
+    ],
+    "route": "the_hive",
+    "target_delta": 31,
+    "wave": "r21_3_3"
+  },
+  {
+    "base_q": 141,
+    "evidence": {
+      "deltas": [
+        29,
+        34,
+        34
+      ],
+      "ok": true,
+      "prices": [
+        170,
+        232,
+        242
+      ]
+    },
+    "layouts": [
+      [
+        "needle",
+        140.0,
+        1.425,
+        0.0,
+        0.0
+      ]
+    ],
+    "route": "the_hive",
+    "target_delta": 32,
+    "wave": "r21_4_3"
+  },
+  {
+    "base_q": 320,
+    "evidence": {},
+    "layouts": [],
+    "route": "the_hive",
+    "target_delta": 73,
+    "wave": "r21_4_2"
+  },
+  {
+    "base_q": 110,
+    "evidence": {},
+    "layouts": [],
+    "route": "the_hive",
+    "target_delta": 25,
+    "wave": "r21_4_1"
+  },
+  {
+    "base_q": 110,
+    "evidence": {},
+    "layouts": [],
+    "route": "the_hive",
+    "target_delta": 25,
+    "wave": "r21_4_4"
+  },
+  {
+    "base_q": 133,
+    "evidence": {},
+    "layouts": [],
+    "route": "the_hive",
+    "target_delta": 30,
+    "wave": "r21_4_5"
+  },
+  {
+    "base_q": 183,
+    "evidence": {
+      "deltas": [
+        24,
+        30,
+        30
+      ],
+      "ok": true,
+      "prices": [
+        207,
+        269,
+        284
+      ]
+    },
+    "layouts": [
+      [
+        "needle",
+        140.0,
+        0.225,
+        0.0,
+        0.0
+      ]
+    ],
+    "route": "the_hive",
+    "target_delta": 41,
+    "wave": "r21_5_3"
+  },
+  {
+    "base_q": 111,
+    "evidence": {},
+    "layouts": [],
+    "route": "the_hive",
+    "target_delta": 25,
+    "wave": "r21_5_5"
+  },
+  {
+    "base_q": 256,
+    "evidence": {},
+    "layouts": [],
+    "route": "the_hive",
+    "target_delta": 58,
+    "wave": "r21_5_1"
+  },
+  {
+    "base_q": 378,
+    "evidence": {},
+    "layouts": [],
+    "route": "the_hive",
+    "target_delta": 86,
+    "wave": "r21_5_4"
+  },
+  {
+    "base_q": 110,
+    "evidence": {},
+    "layouts": [],
+    "route": "the_hive",
+    "target_delta": 25,
+    "wave": "r21_5_2"
+  }
+]

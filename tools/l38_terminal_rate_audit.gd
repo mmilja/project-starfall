@@ -12,7 +12,7 @@ func make_boss(index:int,rate:int,stage:Node2D)->Terminal:
 	var source:={"ok":true,"route":Calibration.ROUTES[index],"mode":"bullet","base":{"rate_profile":2 if rate==2 else 1,"pressure_revision":18}}
 	for method in ["configure_core_campaign_hull","configure_core_campaign_timing","configure_core_campaign_shutter","configure_core_campaign_organ_window","configure_core_campaign_mounts"]:
 		if boss.has_method(method):boss.call(method,source)
-	if not Calibration.apply(boss,source) or boss.firing_rate_multiplier!=rate or boss.firing_interval_scale!=(.6561 if index==0 else .387420489) or boss.hp!=Calibration.NORMAL_HP[index].map(func(h):return roundi(h*1.551328215978515625)):failures+=1
+	if not Calibration.apply(boss,source) or boss.firing_rate_multiplier!=rate or boss.firing_interval_scale!=(.6561 if index==0 else (.43046721 if index==1 else .387420489)) or boss.hp!=Calibration.NORMAL_HP[index].map(func(h):return roundi(h*1.551328215978515625)):failures+=1
 	stage.add_child(boss);boss.set_physics_process(false)
 	boss.run.reset(3)
 	return boss

@@ -25,7 +25,7 @@ func check(route:String,id:String,t:String,v:String,right:bool,wings:Array,layou
 		var new_index:int=D.COUNT_LAYOUTS.LAYOUTS.get(w.id,[]).size()+D.BUDGET_LAYOUTS.LAYOUTS.get(w.id,[]).size()+D.NEXT_BUDGET_LAYOUTS.LAYOUTS.get(w.id,[]).size()+D.THIRD_BUDGET_LAYOUTS.LAYOUTS.get(w.id,[]).size()+D.FOURTH_BUDGET_LAYOUTS.LAYOUTS.get(w.id,[]).size()+D.FIFTH_BUDGET_LAYOUTS.LAYOUTS.get(w.id,[]).size()+D.SIXTH_BUDGET_LAYOUTS.LAYOUTS.get(w.id,[]).size()+i
 		if not D._add_count_actor(enc,w,"%s_count_%d"%[id,new_index],right,route,layouts[i]):return {"ok":false}
 		var actor:SpawnEvent=w.spawns.back();var hull:EnemyDefinition=enc.enemies.back()
-		hull.health=D.Calibration.hp(hull.health,actor.id,18)
+		hull.health=D.Calibration.hp(hull.health,actor.id,D.Calibration.hp_revision(route,18))
 		if w.id not in D.Calibration.FULL_CLOCK_EXCEPTIONS:D.Calibration.apply_actor(actor,hull.behavior,18,w.id)
 	if mode>0:
 		for i in wings.size():B.add_wing(enc,w,"%s_bh_%d"%[id,i],right,wings[i],route,18)

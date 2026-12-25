@@ -1218,7 +1218,7 @@ static func apply_pressure_revision(enc:CombatEncounter,w:WaveDefinition,route:S
 	for i in layouts.size():
 		if not _add_count_actor(enc,w,"%s_count_%d"%[w.id,i],right,route,layouts[i]):return _bad("Missing extra physical source")
 	baseline.extra_count=layouts.size()
-	if revision>=9:Calibration.apply_packet(enc,w,revision)
+	if revision>=9:Calibration.apply_packet(enc,w,revision,route)
 	return baseline
 
 static func _apply_pressure_revision_base(enc:CombatEncounter,w:WaveDefinition,route:String,revision:int,right:bool)->Dictionary:
@@ -1450,7 +1450,7 @@ static func compile(route:String,seed:String,recipe:String,historical_normal:=fa
 			copy=Calibration.original_wave(copy,enc,pressure_revision)
 			tuned[copy.id]={"base_increment":true}
 		enc.waves.append(copy)
-	if pressure_revision>=9:Calibration.apply_original_hulls(enc,base.encounter,pressure_revision)
+	if pressure_revision>=9:Calibration.apply_original_hulls(enc,base.encounter,pressure_revision,route)
 	if added.size()!=specs.size():return _bad("Missing recipe insertion")
 	var catalog:=Catalog.new(enc,Field.CLASSIC)
 	if not catalog.errors.is_empty():return _bad(str(catalog.errors))
