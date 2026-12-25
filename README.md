@@ -4,6 +4,8 @@
 
 Project Starfall is a fast-paced arcade space shooter where every upgrade makes your ship stronger and every hit can take that power away. Fight through hostile fleets, recover enemy technology, build your ideal fighter and master the art of knowing what to shoot, when to dodge and when to strike back.
 
+**Built as a fully AI-driven game development project, guided by human design decisions and playtesting.**
+
 ## What makes Starfall different?
 
 - **Survive by upgrading.** Collect weapon power-ups, build up passive shields and fight to keep your hard-earned firepower.
