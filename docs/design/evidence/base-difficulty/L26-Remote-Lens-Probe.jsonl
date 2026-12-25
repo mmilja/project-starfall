@@ -1,0 +1,4 @@
+{"actual":[2.25,3.5,6.25,7.5],"cancel":false,"controller_projectors":{"east_lens":"rc2_full_bullet_campaign_v1/0/gravity_emitter/2","west_lens":"rc2_full_bullet_campaign_v1/0/gravity_emitter/0"},"expected":[2.25,3.5,6.25,7.5],"ok":true,"route":"event_horizon","wave":"lens_array"}
+{"actual":[2.25,6.25],"cancel":true,"controller_projectors":{"east_lens":"rc2_full_bullet_campaign_v1/0/gravity_emitter/2","west_lens":"rc2_full_bullet_campaign_v1/0/gravity_emitter/0"},"expected":[2.25,6.25],"ok":true,"route":"event_horizon","wave":"lens_array"}
+{"actual":[6.25,7.5,9.25],"cancel":false,"controller_projectors":{"west_lens":"rc2_full_bullet_campaign_v1/0/gravity_emitter/0"},"expected":[6.25,7.5,9.25],"ok":true,"route":"final_armada","wave":"fleet_gate"}
+{"actual":[6.25,9.25],"cancel":true,"controller_projectors":{"west_lens":"rc2_full_bullet_campaign_v1/0/gravity_emitter/0"},"expected":[6.25,9.25],"ok":true,"route":"final_armada","wave":"fleet_gate"}

@@ -12,3 +12,14 @@ extends Resource
 
 ## New explicit physical origin; historical static curves retain false.
 @export var physical_origin := false
+
+## Exact candidate repeat of an existing autonomous physical Lens event.
+## No new owner and no shortening of the source's full warning.
+@export var cadence_repeat:=false
+
+
+## Controller identity of an additional paid commit, if any.
+@export var cadence_parent_id:StringName
+
+func owned_by(id:StringName)->bool:
+	return not id.is_empty() and (attack_id==id or (cadence_repeat and cadence_parent_id==id))

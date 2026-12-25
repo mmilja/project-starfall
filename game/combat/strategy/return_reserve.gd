@@ -99,7 +99,8 @@ static func _branch(source:CombatEncounter,wave:WaveDefinition,removed:Array)->D
 	if not price.ok:return price
 	return {"ok":true,"q":price.total,"duration":proof.geometry.duration,"geometry":Pacing.signature(proof.geometry)}
 
-static func compile(source:CombatEncounter,receipts:Array,rules:Array)->Dictionary:
+static func compile(source:CombatEncounter,receipts:Array,rules:Array,budget_limit:=4096)->Dictionary:
+	if budget_limit not in [4096,Dynamic.COUNT_SECTOR_LIMIT,Dynamic.BUDGET_SECTOR_LIMIT]:return _bad("Unknown sector count budget")
 	if source==null or rules.is_empty() or rules.size()>8 or receipts.size()!=source.waves.size():return _bad("Invalid finite return source or rules")
 	var catalog:=Catalog.new(source)
 	if not catalog.errors.is_empty():return _bad("Invalid encounter")
@@ -116,7 +117,7 @@ static func compile(source:CombatEncounter,receipts:Array,rules:Array)->Dictiona
 		if row.kind=="gate":tranche+=1
 		indices[w.id]=i;tranches[w.id]=tranche
 		total=row.end_q
-	if total<1 or total>4096:return _bad("Invalid bounded sector debit")
+	if total<1 or total>budget_limit:return _bad("Invalid bounded sector debit")
 	var source_keys:={};var target_keys:={};var tranche_count:={};var by_target:={}
 	var normalized:Array[Dictionary]=[]
 	for rule in rules:
@@ -170,7 +171,9 @@ static func compile(source:CombatEncounter,receipts:Array,rules:Array)->Dictiona
 		if maximum<=rows[0].q:return _bad("No actual additional pressure in returned branch")
 		if receipts[ti].debit_q<maximum:return _bad("Unpaid maximum escape reserve at "+String(wave_id))
 		bounds[wave_id]={"maximum":maximum,"paid":receipts[ti].debit_q,"branches":rows}
-	return {"ok":true,"version":VERSION,"source_signature":Pacing.signature(source),"receipt_signature":Pacing.signature(receipts),"rules":normalized,"bounds":bounds}
+	var result:={"ok":true,"version":VERSION,"source_signature":Pacing.signature(source),"receipt_signature":Pacing.signature(receipts),"rules":normalized,"bounds":bounds}
+	if budget_limit!=4096:result.budget_limit=budget_limit
+	return result
 
 ## Existing adaptive recovery tokens must not point at a slot that can
 ## vanish on a no-return branch. Later route recipes can explicitly migrate
@@ -187,7 +190,7 @@ func _init(source:CombatEncounter,receipts:Array,certificate:Dictionary)->void:
 	var raw:Array=[]
 	for rule in certificate.get("rules",[]):
 		raw.append({"from_wave":rule.from_wave,"actor":rule.actor,"to_wave":rule.to_wave,"return_ids":rule.return_ids})
-	var expected:=compile(source,receipts,raw)
+	var expected:=compile(source,receipts,raw,certificate.get("budget_limit",4096))
 	if not expected.ok or expected!=certificate:return
 	_certificate_signature=Pacing.signature(expected)
 	_rules.assign(expected.rules)

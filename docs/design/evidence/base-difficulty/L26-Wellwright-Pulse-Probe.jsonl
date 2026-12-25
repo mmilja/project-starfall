@@ -1,0 +1,8 @@
+{"actual":[3.0,4.5],"cancel":false,"expected":[3.0,4.5],"ok":true,"rate":1,"right":false,"warnings":2}
+{"actual":[3.0],"cancel":true,"expected":[3.0],"ok":true,"rate":1,"right":false,"warnings":1}
+{"actual":[3.0,3.75,4.5],"cancel":false,"expected":[3.0,3.75,4.5],"ok":true,"rate":2,"right":false,"warnings":3}
+{"actual":[3.0],"cancel":true,"expected":[3.0],"ok":true,"rate":2,"right":false,"warnings":2}
+{"actual":[3.0,4.5],"cancel":false,"expected":[3.0,4.5],"ok":true,"rate":1,"right":true,"warnings":2}
+{"actual":[3.0],"cancel":true,"expected":[3.0],"ok":true,"rate":1,"right":true,"warnings":1}
+{"actual":[3.0,3.75,4.5],"cancel":false,"expected":[3.0,3.75,4.5],"ok":true,"rate":2,"right":true,"warnings":3}
+{"actual":[3.0],"cancel":true,"expected":[3.0],"ok":true,"rate":2,"right":true,"warnings":2}

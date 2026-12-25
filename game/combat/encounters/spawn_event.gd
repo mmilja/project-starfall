@@ -56,3 +56,12 @@ extends Resource
 
 ## Explicit finite Bullet-mode Rook cadence; stock=1.
 @export var rook_cadence_multiplier:=1
+
+## Experimental source-owned firing cadence multiplier. Stock=1.
+@export var firing_rate_multiplier:=1
+## Shared source cadence scale, calibrated only in revision 9.
+@export var firing_interval_scale:=1.0
+
+## Second finite deployment starts only after the previous mine settles.
+func second_mine_clock()->float:
+	return attack_at_seconds+mine_fuse+mine_duration+.1

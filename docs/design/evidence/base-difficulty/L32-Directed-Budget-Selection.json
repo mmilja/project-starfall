@@ -1,0 +1,155 @@
+[
+  {
+    "route": "crimson_nebula",
+    "prior_q": 1771,
+    "target_delta_q": 354,
+    "selected_extra_q": 354,
+    "selected_actors": 18,
+    "roles": {
+      "needle": 18
+    },
+    "selected_waves": [
+      "r20_1_4",
+      "r20_1_1",
+      "r20_1_3",
+      "r20_1_2",
+      "r20_2_4",
+      "r20_2_3",
+      "r20_2_2",
+      "r20_3_4",
+      "r20_3_2",
+      "r20_3_3",
+      "r20_3_1",
+      "r20_4_2",
+      "r20_4_1",
+      "r20_4_4",
+      "r20_4_3",
+      "r20_5_2",
+      "r20_final_cross",
+      "r20_5_1"
+    ]
+  },
+  {
+    "route": "dead_colony",
+    "prior_q": 1325,
+    "target_delta_q": 265,
+    "selected_extra_q": 265,
+    "selected_actors": 7,
+    "roles": {
+      "rook": 7
+    },
+    "selected_waves": [
+      "r19_approach_patrol",
+      "r19_approach_rail",
+      "r19_conveyor_flank",
+      "r19_gantry_rail",
+      "r19_gantry_dive",
+      "r19_furnace_rail",
+      "r19_furnace_flank"
+    ]
+  },
+  {
+    "route": "event_horizon",
+    "prior_q": 2716,
+    "target_delta_q": 543,
+    "selected_extra_q": 502,
+    "selected_actors": 23,
+    "roles": {
+      "needle": 23
+    },
+    "selected_waves": [
+      "r22_1_1",
+      "r22_1_3",
+      "r22_1_4",
+      "r22_1_5",
+      "r22_1_2",
+      "r22_2_2",
+      "r22_2_5",
+      "r22_2_4",
+      "r22_2_1",
+      "r22_2_3",
+      "r22_3_2",
+      "r22_3_1",
+      "r22_3_3",
+      "r22_3_5",
+      "r22_4_4",
+      "r22_4_3",
+      "r22_4_5",
+      "r22_4_1",
+      "r22_4_2",
+      "r22_5_3",
+      "r22_5_1",
+      "r22_5_5",
+      "r22_5_2"
+    ]
+  },
+  {
+    "route": "final_armada",
+    "prior_q": 3039,
+    "target_delta_q": 608,
+    "selected_extra_q": 444,
+    "selected_actors": 15,
+    "roles": {
+      "needle": 12,
+      "rook": 3
+    },
+    "selected_waves": [
+      "r23_1_6",
+      "r23_1_4",
+      "r23_1_5",
+      "r23_1_2",
+      "r23_1_1",
+      "r23_1_3",
+      "r23_2_2",
+      "r23_2_4",
+      "r23_2_6",
+      "r23_2_5",
+      "r23_2_8",
+      "r23_2_3",
+      "r23_3_1",
+      "r23_3_7",
+      "r23_3_3"
+    ]
+  },
+  {
+    "route": "orbital_defense",
+    "prior_q": 983,
+    "target_delta_q": 197,
+    "selected_extra_q": 219,
+    "selected_actors": 6,
+    "roles": {
+      "rook": 6
+    },
+    "selected_waves": [
+      "r18_entry_patrol",
+      "r18_entry_sweep",
+      "r18_escort_sweep",
+      "r18_crossfire",
+      "r18_patrol_relief",
+      "r18_last_sweep"
+    ]
+  },
+  {
+    "route": "the_hive",
+    "prior_q": 2157,
+    "target_delta_q": 431,
+    "selected_extra_q": 239,
+    "selected_actors": 11,
+    "roles": {
+      "needle": 11
+    },
+    "selected_waves": [
+      "r21_1_1",
+      "r21_1_3",
+      "r21_1_4",
+      "r21_2_2",
+      "r21_3_4",
+      "r21_3_1",
+      "r21_3_3",
+      "r21_4_2",
+      "r21_5_3",
+      "r21_5_1",
+      "r21_5_4"
+    ]
+  }
+]

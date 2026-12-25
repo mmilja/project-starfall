@@ -61,7 +61,12 @@ func part_name(_part: int) -> String:
 
 
 func advance_pattern(delta: float) -> void:
+	var before:=elapsed
 	elapsed += delta
+	# Additional complete actual hull shot during the existing visible
+	# open pass, at its moving physical center, not a new hazard phase.
+	if firing_rate_multiplier==2 and phase==Phase.OPEN and before<duration*.5 and elapsed>=duration*.5:
+		emit_sourced_bolt(target_center(Part.CORE),Vector2.DOWN,&"hull")
 	while elapsed >= duration:
 		elapsed -= duration
 		match phase:

@@ -93,7 +93,7 @@ func advance_pattern(delta: float) -> void:
 		if absf(ship.position.x - BAYS[bay]) <= HALF_LANE + Vanguard.CONTACT_RADIUS:
 			contacts += 1
 			contacted = true
-	if phase == Phase.BOLTS and hp[Part.COIL] > 0 and bolts_fired < 2 and elapsed >= bolts_fired * 0.4:
+	if phase == Phase.BOLTS and hp[Part.COIL] > 0 and bolts_fired < 2*firing_rate_multiplier and elapsed >= bolts_fired * 0.4*firing_interval_scale/float(firing_rate_multiplier):
 		$CoilBolt.play()
 		bolts_fired += 1
 		var origin:=target_center(Part.COIL)

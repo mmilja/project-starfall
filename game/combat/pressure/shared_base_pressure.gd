@@ -23,7 +23,7 @@ const SECTOR_HULLS:={"orbital_defense":{},
 	"event_horizon":{&"r22_5_4":[&"r22_5_4_relief",9]},
 	"final_armada":{&"r23_3_7":[&"r23_3_7_relief",9]}}
 
-static func apply_packet(enc:CombatEncounter,w:WaveDefinition,route:String)->Dictionary:
+static func _apply_existing(enc:CombatEncounter,w:WaveDefinition,route:String)->Dictionary:
 	if not HULLS.has(route):return {"ok":false,"reason":"unknown shared route"}
 	var hw:Dictionary=HULLS[route];var floor:Dictionary=SECTOR_HULLS[route]
 	if route=="the_hive" and w.id==HIVE_WAVE:
@@ -47,3 +47,38 @@ static func apply_packet(enc:CombatEncounter,w:WaveDefinition,route:String)->Dic
 	var replacement:=e.duplicate(false) as EnemyDefinition;replacement.health=new_health
 	enc.enemies[enc.enemies.find(e)]=replacement
 	return {"ok":true,"actor":id,"old_hp":e.health,"new_hp":new_health}
+
+## Revision 2 is an experimental, role-specific exposure calibration.
+## Short-lived direct fire actors rarely got a real attack opportunity in
+## L20 (196/432 Normal flights emitted no bolts). Preserve fragile dive,
+## support, protected cargo, controlled attacks and specialist windows.
+## Additive even HP steps preserve stock shape/health variant price parity;
+## actual packet proof and fixed route budgets still decide admission.
+const EXPOSURE_HP:={&"rook":12,&"picket":8,&"ghostwing":12,&"broadside":10,&"dreadnought":18,&"wraith":6}
+const LATER_EXPOSURE:={"orbital_defense":0,"dead_colony":2,"crimson_nebula":4,"the_hive":4,"event_horizon":6,"final_armada":6}
+
+static func exposure_increment(model:StringName,route:String,revision:int)->int:
+	return int(EXPOSURE_HP[model])+int(LATER_EXPOSURE[route]) if revision in [2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17] and EXPOSURE_HP.has(model) and LATER_EXPOSURE.has(route) else 0
+
+static func apply_packet(enc:CombatEncounter,w:WaveDefinition,route:String,revision:=VERSION)->Dictionary:
+	if revision not in [VERSION,2]:return {"ok":false,"reason":"unknown source revision"}
+	var baseline:=_apply_existing(enc,w,route)
+	if not baseline.ok or revision==VERSION:return baseline
+	var cat:=Catalog.new(enc);var clear:WaveClear=cat.clears[w.clear_id]
+	var changes:Array[Dictionary]=[]
+	for a:SpawnEvent in w.spawns:
+		var def:EnemyDefinition=cat.enemies[a.enemy_id]
+		var model:=def.model_key()
+		if not EXPOSURE_HP.has(model) or a.id in clear.required_carriers or not a.reward_id.is_empty() or not a.controlled_attack_id.is_empty() or not a.demonstration_module.is_empty() or a.starting_damage!=0 or not a.escort_id.is_empty():continue
+		var uses:=0
+		for member in enc.waves:
+			for spawn in member.spawns:uses+=int(spawn.enemy_id==a.enemy_id)
+		if w not in enc.waves:
+			for spawn in w.spawns:uses+=int(spawn.enemy_id==a.enemy_id)
+		if uses!=1:return {"ok":false,"reason":"Nonlocal exposure hull"}
+		var replacement:=def.duplicate(false) as EnemyDefinition
+		replacement.health+=exposure_increment(model,route,revision)
+		enc.enemies[enc.enemies.find(def)]=replacement
+		changes.append({"actor":a.id,"model":model,"from":def.health,"to":replacement.health})
+	baseline.exposure=changes
+	return baseline

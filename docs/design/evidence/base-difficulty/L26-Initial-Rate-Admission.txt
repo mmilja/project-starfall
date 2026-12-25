@@ -1,0 +1,11 @@
+L26 stress grammar rejected orbital_defense Pool variant base false: Illegal branch 0/0/none: Unsafe concurrent pressure at tick 266
+L26 derived {"base_q":876,"dense_q":1453,"directed_base_q":929,"directed_dense_q":1482,"expert":true,"parent_signature":"6e5e9a3b5f6fb489a22b1a4fdd75ea191bea9ee0d670e90bf3dc6a4063db4b65","route":"orbital_defense"}
+L26 stress grammar rejected dead_colony Pool variant heavy false: Illegal branch 0/0/(315, 330): Unsafe concurrent pressure at tick 471
+L26 derived {"base_q":1081,"dense_q":1951,"directed_base_q":1132,"directed_dense_q":2014,"expert":true,"parent_signature":"54a4545af5c7ad4bebe5bd09675775a2a6e37bed017aea599d5f17fd0bd91677","route":"dead_colony"}
+L26 second density rejected crimson_nebula Double rate profile rejected r20_2_1: Unsafe concurrent pressure at tick 282
+L26 derived {"base_q":1305,"dense_q":2773,"directed_base_q":1368,"directed_dense_q":2839,"expert":true,"parent_signature":"4b47c8d6be3ce80c3579119c5c0eaf38679c32d3effbe5bc6fd93050bf414a0c","route":"crimson_nebula"}
+L26 second density rejected the_hive Double rate profile rejected r21_1_2: Unsafe concurrent pressure at tick 378
+L26 derived {"base_q":1553,"dense_q":3194,"directed_base_q":1623,"directed_dense_q":3255,"expert":true,"parent_signature":"b2c9363688d526d96346d837427429dbe490eb8210e650f823b084818ec72328","route":"the_hive"}
+L26 second density rejected event_horizon Double rate profile rejected r22_5_5: No same-time concurrent pressure gain
+L26 derived {"base_q":1849,"dense_q":3957,"directed_base_q":1887,"directed_dense_q":4000,"expert":true,"parent_signature":"b8a7fb2e1a299fa9985d7df40a4dd1ef6a9a18419c3f860782742e19f6157029","route":"event_horizon"}
+L26 second density rejected final_armada Double rate profile rejected r23_2_1: Unsafe concurrent pressure at tick 405

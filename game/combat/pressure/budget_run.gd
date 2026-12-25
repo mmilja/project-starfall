@@ -12,6 +12,7 @@ var ended := false
 var failed := false
 var _history: Array[Dictionary] = []
 var _lab_window_index:=-1
+var _lab_window_last:=-1
 
 
 func _init(receipts: Array[Dictionary], total: int) -> void:
@@ -21,6 +22,7 @@ func _init(receipts: Array[Dictionary], total: int) -> void:
 
 func reset() -> void:
 	_lab_window_index=-1
+	_lab_window_last=-1
 	committed_q = 0
 	resolved_q = 0
 	active = -1
@@ -33,11 +35,14 @@ func reset() -> void:
 # An isolated Lab window begins at the real receipt's prefix boundary. No
 # commit/settle event is created for the skipped prefix. The caller must be
 # the nonbanking director and may never settle a terminal through this path.
-func begin_lab_window(index:int)->bool:
-	if ended or failed or active!=-1 or next!=0 or resolved_q!=0 or not _history.is_empty() or index<0 or index>=_receipts.size():return false
+func begin_lab_window(index:int,last:=-1)->bool:
+	if last<0:last=index
+	if ended or failed or active!=-1 or next!=0 or resolved_q!=0 or not _history.is_empty() or index<0 or last<index or last>=_receipts.size():return false
+	for i in range(index,last+1):
+		if _receipts[i].kind=="terminal" or _receipts[i].debit_q<=0:return false
 	var row:=_receipts[index]
-	if row.kind=="terminal" or row.debit_q<=0:return false
 	_lab_window_index=index
+	_lab_window_last=last
 	next=index
 	resolved_q=row.start_q
 	committed_q=row.start_q
@@ -45,7 +50,7 @@ func begin_lab_window(index:int)->bool:
 
 
 func commit(index: int, wave: StringName) -> bool:
-	if ended or active >= 0 or index != next or index >= _receipts.size() or (_lab_window_index>=0 and index!=_lab_window_index):
+	if ended or active >= 0 or index != next or index >= _receipts.size() or (_lab_window_index>=0 and (index<_lab_window_index or index>_lab_window_last)):
 		return false
 	var row := _receipts[index]
 	if row.wave != wave or row.start_q != resolved_q or (row.kind == "terminal" and resolved_q != _total_q):
@@ -57,7 +62,7 @@ func commit(index: int, wave: StringName) -> bool:
 
 
 func settle(index: int, terminal_destroyed: bool) -> bool:
-	if ended or index != active or index < 0 or (_lab_window_index>=0 and (index!=_lab_window_index or terminal_destroyed)):
+	if ended or index != active or index < 0 or (_lab_window_index>=0 and (index<_lab_window_index or index>_lab_window_last or terminal_destroyed)):
 		return false
 	var row := _receipts[index]
 	if (row.kind == "terminal") != terminal_destroyed:

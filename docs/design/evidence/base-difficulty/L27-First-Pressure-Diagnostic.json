@@ -1,0 +1,2645 @@
+{
+  "complete": false,
+  "groups": [
+    {
+      "bolts": 66,
+      "cases": 12,
+      "contacts": 0,
+      "defeats": 0,
+      "families": [
+        "direct_fire",
+        "escort_release",
+        "mixed_roles",
+        "multi_gunner",
+        "rule:bullet_volatile_late",
+        "rule:volatile_target",
+        "salvage_logistics"
+      ],
+      "median_duration": 9.275,
+      "median_first_damage_kill": 0.417,
+      "median_occupancy_seconds": 6.7829999999999995,
+      "median_peak": 3.0,
+      "mode": "Bullet Hell",
+      "model_attacks": {
+        "escort": 30,
+        "rook": 36
+      },
+      "model_seen": {
+        "barge": 12,
+        "escort": 12,
+        "rook": 18
+      },
+      "models": [
+        "barge",
+        "escort",
+        "rook"
+      ],
+      "no_bolts": 0
+    },
+    {
+      "bolts": 90,
+      "cases": 12,
+      "contacts": 0,
+      "defeats": 0,
+      "families": [
+        "direct_fire",
+        "escort_release",
+        "mixed_roles",
+        "multi_gunner",
+        "rule:bullet_volatile_late",
+        "rule:volatile_target",
+        "salvage_logistics"
+      ],
+      "median_duration": 9.275,
+      "median_first_damage_kill": 0.417,
+      "median_occupancy_seconds": 8.2665,
+      "median_peak": 3.5,
+      "mode": "Bullet Hell \u00d72",
+      "model_attacks": {
+        "escort": 30,
+        "rook": 60
+      },
+      "model_seen": {
+        "barge": 12,
+        "escort": 12,
+        "rook": 18
+      },
+      "models": [
+        "barge",
+        "escort",
+        "rook"
+      ],
+      "no_bolts": 0
+    },
+    {
+      "bolts": 60,
+      "cases": 12,
+      "contacts": 0,
+      "defeats": 0,
+      "families": [
+        "direct_fire",
+        "escort_release",
+        "mixed_roles",
+        "multi_gunner",
+        "rule:bullet_volatile_late",
+        "rule:volatile_target",
+        "salvage_logistics"
+      ],
+      "median_duration": 4.85,
+      "median_first_damage_kill": 0.3625,
+      "median_occupancy_seconds": 5.1335,
+      "median_peak": 3.0,
+      "mode": "Normal",
+      "model_attacks": {
+        "escort": 36,
+        "rook": 24
+      },
+      "model_seen": {
+        "barge": 12,
+        "escort": 12,
+        "rook": 6
+      },
+      "models": [
+        "barge",
+        "escort",
+        "rook"
+      ],
+      "no_bolts": 0
+    },
+    {
+      "bolts": 20,
+      "cases": 12,
+      "contacts": 0,
+      "defeats": 0,
+      "families": [
+        "armor_window",
+        "commander_escorts",
+        "direct_fire",
+        "linked_protection",
+        "mixed_roles",
+        "orders:coordinator\u2192escort",
+        "protects:relay\u2192coordinator"
+      ],
+      "median_duration": 4.0165,
+      "median_first_damage_kill": 0.225,
+      "median_occupancy_seconds": 0.867,
+      "median_peak": 1.0,
+      "mode": "Bullet Hell",
+      "model_attacks": {
+        "bastion": 16,
+        "escort": 4
+      },
+      "model_seen": {
+        "bastion": 12,
+        "coordinator": 12,
+        "escort": 24,
+        "relay": 12
+      },
+      "models": [
+        "bastion",
+        "coordinator",
+        "escort",
+        "relay"
+      ],
+      "no_bolts": 0
+    },
+    {
+      "bolts": 32,
+      "cases": 12,
+      "contacts": 0,
+      "defeats": 0,
+      "families": [
+        "armor_window",
+        "commander_escorts",
+        "direct_fire",
+        "linked_protection",
+        "mixed_roles",
+        "orders:coordinator\u2192escort",
+        "protects:relay\u2192coordinator"
+      ],
+      "median_duration": 5.567,
+      "median_first_damage_kill": 0.225,
+      "median_occupancy_seconds": 1.733,
+      "median_peak": 1.0,
+      "mode": "Bullet Hell \u00d72",
+      "model_attacks": {
+        "bastion": 28,
+        "escort": 4
+      },
+      "model_seen": {
+        "bastion": 12,
+        "coordinator": 12,
+        "escort": 24,
+        "relay": 12
+      },
+      "models": [
+        "bastion",
+        "coordinator",
+        "escort",
+        "relay"
+      ],
+      "no_bolts": 0
+    },
+    {
+      "bolts": 18,
+      "cases": 12,
+      "contacts": 0,
+      "defeats": 0,
+      "families": [
+        "armor_window",
+        "commander_escorts",
+        "direct_fire",
+        "linked_protection",
+        "mixed_roles",
+        "orders:coordinator\u2192escort",
+        "protects:relay\u2192coordinator"
+      ],
+      "median_duration": 3.575,
+      "median_first_damage_kill": 0.10850000000000001,
+      "median_occupancy_seconds": 0.867,
+      "median_peak": 1.0,
+      "mode": "Normal",
+      "model_attacks": {
+        "bastion": 14,
+        "escort": 4
+      },
+      "model_seen": {
+        "bastion": 12,
+        "coordinator": 12,
+        "escort": 24,
+        "relay": 12
+      },
+      "models": [
+        "bastion",
+        "coordinator",
+        "escort",
+        "relay"
+      ],
+      "no_bolts": 0
+    },
+    {
+      "bolts": 12,
+      "cases": 12,
+      "contacts": 0,
+      "defeats": 0,
+      "families": [
+        "armor_window",
+        "direct_fire",
+        "interception",
+        "linked_protection",
+        "mixed_roles",
+        "protects:relay\u2192bastion"
+      ],
+      "median_duration": 6.475,
+      "median_first_damage_kill": 0.221,
+      "median_occupancy_seconds": 1.233,
+      "median_peak": 1.0,
+      "mode": "Bullet Hell",
+      "model_attacks": {
+        "bastion": 12
+      },
+      "model_seen": {
+        "bastion": 12,
+        "needle": 20,
+        "relay": 10
+      },
+      "models": [
+        "bastion",
+        "needle",
+        "relay"
+      ],
+      "no_bolts": 0
+    },
+    {
+      "bolts": 16,
+      "cases": 12,
+      "contacts": 0,
+      "defeats": 0,
+      "families": [
+        "armor_window",
+        "direct_fire",
+        "interception",
+        "linked_protection",
+        "mixed_roles",
+        "protects:relay\u2192bastion"
+      ],
+      "median_duration": 6.7835,
+      "median_first_damage_kill": 0.221,
+      "median_occupancy_seconds": 1.233,
+      "median_peak": 1.0,
+      "mode": "Bullet Hell \u00d72",
+      "model_attacks": {
+        "bastion": 16
+      },
+      "model_seen": {
+        "bastion": 12,
+        "needle": 20,
+        "relay": 10
+      },
+      "models": [
+        "bastion",
+        "needle",
+        "relay"
+      ],
+      "no_bolts": 0
+    },
+    {
+      "bolts": 12,
+      "cases": 12,
+      "contacts": 0,
+      "defeats": 0,
+      "families": [
+        "armor_window",
+        "direct_fire",
+        "interception",
+        "linked_protection",
+        "mixed_roles",
+        "protects:relay\u2192bastion"
+      ],
+      "median_duration": 6.475,
+      "median_first_damage_kill": 0.221,
+      "median_occupancy_seconds": 1.233,
+      "median_peak": 1.0,
+      "mode": "Normal",
+      "model_attacks": {
+        "bastion": 12
+      },
+      "model_seen": {
+        "bastion": 12,
+        "needle": 20,
+        "relay": 10
+      },
+      "models": [
+        "bastion",
+        "needle",
+        "relay"
+      ],
+      "no_bolts": 0
+    },
+    {
+      "bolts": 116,
+      "cases": 12,
+      "contacts": 0,
+      "defeats": 0,
+      "families": [
+        "armor_window",
+        "demo:warden_plasma_cannon",
+        "direct_fire",
+        "evasive_crossing",
+        "mixed_roles"
+      ],
+      "median_duration": 9.783,
+      "median_first_damage_kill": 2.2830000000000004,
+      "median_occupancy_seconds": 14.649999999999999,
+      "median_peak": 4.0,
+      "mode": "Bullet Hell",
+      "model_attacks": {
+        "rook": 116
+      },
+      "model_seen": {
+        "rook": 36,
+        "wraith": 12
+      },
+      "models": [
+        "bastion",
+        "rook",
+        "wraith"
+      ],
+      "no_bolts": 0
+    },
+    {
+      "bolts": 208,
+      "cases": 12,
+      "contacts": 0,
+      "defeats": 0,
+      "families": [
+        "armor_window",
+        "demo:warden_plasma_cannon",
+        "direct_fire",
+        "evasive_crossing",
+        "mixed_roles"
+      ],
+      "median_duration": 10.3415,
+      "median_first_damage_kill": 2.4415,
+      "median_occupancy_seconds": 28.15,
+      "median_peak": 8.0,
+      "mode": "Bullet Hell \u00d72",
+      "model_attacks": {
+        "rook": 208
+      },
+      "model_seen": {
+        "rook": 36,
+        "wraith": 12
+      },
+      "models": [
+        "bastion",
+        "rook",
+        "wraith"
+      ],
+      "no_bolts": 0
+    },
+    {
+      "bolts": 44,
+      "cases": 12,
+      "contacts": 0,
+      "defeats": 0,
+      "families": [
+        "armor_window",
+        "demo:warden_plasma_cannon",
+        "direct_fire",
+        "evasive_crossing",
+        "mixed_roles"
+      ],
+      "median_duration": 8.425,
+      "median_first_damage_kill": 3.625,
+      "median_occupancy_seconds": 4.3,
+      "median_peak": 2.0,
+      "mode": "Normal",
+      "model_attacks": {
+        "bastion": 12,
+        "rook": 32
+      },
+      "model_seen": {
+        "bastion": 12,
+        "rook": 12,
+        "wraith": 12
+      },
+      "models": [
+        "bastion",
+        "rook",
+        "wraith"
+      ],
+      "no_bolts": 0
+    },
+    {
+      "bolts": 74,
+      "cases": 12,
+      "contacts": 0,
+      "defeats": 0,
+      "families": [
+        "armor_window",
+        "carrier_deploy",
+        "deploys:brood_carrier\u2192rook",
+        "direct_fire",
+        "multi_gunner"
+      ],
+      "median_duration": 9.308,
+      "median_first_damage_kill": 0.633,
+      "median_occupancy_seconds": 10.333,
+      "median_peak": 3.0,
+      "mode": "Bullet Hell",
+      "model_attacks": {
+        "picket": 6,
+        "rook": 68
+      },
+      "model_seen": {
+        "brood_carrier": 12,
+        "picket": 12,
+        "rook": 32
+      },
+      "models": [
+        "brood_carrier",
+        "rook"
+      ],
+      "no_bolts": 2
+    },
+    {
+      "bolts": 118,
+      "cases": 12,
+      "contacts": 0,
+      "defeats": 0,
+      "families": [
+        "armor_window",
+        "carrier_deploy",
+        "deploys:brood_carrier\u2192rook",
+        "direct_fire",
+        "multi_gunner"
+      ],
+      "median_duration": 9.675,
+      "median_first_damage_kill": 0.633,
+      "median_occupancy_seconds": 17.25,
+      "median_peak": 6.0,
+      "mode": "Bullet Hell \u00d72",
+      "model_attacks": {
+        "picket": 12,
+        "rook": 106
+      },
+      "model_seen": {
+        "brood_carrier": 12,
+        "picket": 12,
+        "rook": 32
+      },
+      "models": [
+        "brood_carrier",
+        "rook"
+      ],
+      "no_bolts": 2
+    },
+    {
+      "bolts": 58,
+      "cases": 12,
+      "contacts": 0,
+      "defeats": 0,
+      "families": [
+        "armor_window",
+        "carrier_deploy",
+        "deploys:brood_carrier\u2192rook",
+        "direct_fire",
+        "multi_gunner"
+      ],
+      "median_duration": 9.075,
+      "median_first_damage_kill": 0.45799999999999996,
+      "median_occupancy_seconds": 7.133,
+      "median_peak": 3.0,
+      "mode": "Normal",
+      "model_attacks": {
+        "picket": 6,
+        "rook": 52
+      },
+      "model_seen": {
+        "brood_carrier": 12,
+        "picket": 12,
+        "rook": 20
+      },
+      "models": [
+        "brood_carrier",
+        "rook"
+      ],
+      "no_bolts": 2
+    },
+    {
+      "bolts": 88,
+      "cases": 12,
+      "contacts": 0,
+      "defeats": 0,
+      "families": [
+        "armor_window",
+        "direct_fire",
+        "linked_protection",
+        "multi_gunner",
+        "protects:bulwark\u2192rook",
+        "raised_cadence"
+      ],
+      "median_duration": 9.7915,
+      "median_first_damage_kill": 1.0835,
+      "median_occupancy_seconds": 14.0835,
+      "median_peak": 5.0,
+      "mode": "Bullet Hell",
+      "model_attacks": {
+        "picket": 6,
+        "rook": 82
+      },
+      "model_seen": {
+        "bulwark": 12,
+        "picket": 12,
+        "rook": 24
+      },
+      "models": [
+        "bulwark",
+        "rook"
+      ],
+      "no_bolts": 1
+    },
+    {
+      "bolts": 142,
+      "cases": 12,
+      "contacts": 0,
+      "defeats": 0,
+      "families": [
+        "armor_window",
+        "direct_fire",
+        "linked_protection",
+        "multi_gunner",
+        "protects:bulwark\u2192rook",
+        "raised_cadence"
+      ],
+      "median_duration": 9.7915,
+      "median_first_damage_kill": 1.0835,
+      "median_occupancy_seconds": 22.691499999999998,
+      "median_peak": 7.5,
+      "mode": "Bullet Hell \u00d72",
+      "model_attacks": {
+        "picket": 12,
+        "rook": 130
+      },
+      "model_seen": {
+        "bulwark": 12,
+        "picket": 12,
+        "rook": 24
+      },
+      "models": [
+        "bulwark",
+        "rook"
+      ],
+      "no_bolts": 1
+    },
+    {
+      "bolts": 32,
+      "cases": 12,
+      "contacts": 0,
+      "defeats": 0,
+      "families": [
+        "armor_window",
+        "direct_fire",
+        "linked_protection",
+        "multi_gunner",
+        "protects:bulwark\u2192rook",
+        "raised_cadence"
+      ],
+      "median_duration": 7.8915,
+      "median_first_damage_kill": 1.4085,
+      "median_occupancy_seconds": 5.767,
+      "median_peak": 2.5,
+      "mode": "Normal",
+      "model_attacks": {
+        "picket": 6,
+        "rook": 26
+      },
+      "model_seen": {
+        "bulwark": 12,
+        "picket": 12,
+        "rook": 12
+      },
+      "models": [
+        "bulwark",
+        "rook"
+      ],
+      "no_bolts": 5
+    },
+    {
+      "bolts": 38,
+      "cases": 12,
+      "contacts": 0,
+      "defeats": 0,
+      "families": [
+        "armor_window",
+        "commander_escorts",
+        "direct_fire",
+        "mixed_roles",
+        "orders:coordinator\u2192escort",
+        "rule:hive_delivery"
+      ],
+      "median_duration": 7.433,
+      "median_first_damage_kill": 0.4165,
+      "median_occupancy_seconds": 2.9665,
+      "median_peak": 1.0,
+      "mode": "Bullet Hell",
+      "model_attacks": {
+        "escort": 6,
+        "rook": 32
+      },
+      "model_seen": {
+        "coordinator": 12,
+        "escort": 24,
+        "rook": 24
+      },
+      "models": [
+        "coordinator",
+        "escort",
+        "rook"
+      ],
+      "no_bolts": 6
+    },
+    {
+      "bolts": 64,
+      "cases": 12,
+      "contacts": 0,
+      "defeats": 0,
+      "families": [
+        "armor_window",
+        "commander_escorts",
+        "direct_fire",
+        "mixed_roles",
+        "orders:coordinator\u2192escort",
+        "rule:hive_delivery"
+      ],
+      "median_duration": 7.708,
+      "median_first_damage_kill": 0.4165,
+      "median_occupancy_seconds": 5.9335,
+      "median_peak": 2.0,
+      "mode": "Bullet Hell \u00d72",
+      "model_attacks": {
+        "escort": 8,
+        "rook": 56
+      },
+      "model_seen": {
+        "coordinator": 12,
+        "escort": 24,
+        "rook": 24
+      },
+      "models": [
+        "coordinator",
+        "escort",
+        "rook"
+      ],
+      "no_bolts": 6
+    },
+    {
+      "bolts": 20,
+      "cases": 12,
+      "contacts": 0,
+      "defeats": 0,
+      "families": [
+        "armor_window",
+        "commander_escorts",
+        "direct_fire",
+        "mixed_roles",
+        "orders:coordinator\u2192escort",
+        "rule:hive_delivery"
+      ],
+      "median_duration": 7.5249999999999995,
+      "median_first_damage_kill": 0.333,
+      "median_occupancy_seconds": 1.4835,
+      "median_peak": 1.0,
+      "mode": "Normal",
+      "model_attacks": {
+        "rook": 20
+      },
+      "model_seen": {
+        "coordinator": 12,
+        "escort": 24,
+        "rook": 12
+      },
+      "models": [
+        "coordinator",
+        "escort",
+        "rook"
+      ],
+      "no_bolts": 6
+    },
+    {
+      "bolts": 112,
+      "cases": 12,
+      "contacts": 0,
+      "defeats": 0,
+      "families": [
+        "direct_fire",
+        "multi_gunner",
+        "rule:commander_alternate"
+      ],
+      "median_duration": 9.5,
+      "median_first_damage_kill": 0.47100000000000003,
+      "median_occupancy_seconds": 14.2,
+      "median_peak": 5.0,
+      "mode": "Bullet Hell",
+      "model_attacks": {
+        "rook": 112
+      },
+      "model_seen": {
+        "coordinator": 12,
+        "rook": 48
+      },
+      "models": [
+        "coordinator",
+        "rook"
+      ],
+      "no_bolts": 0
+    },
+    {
+      "bolts": 174,
+      "cases": 12,
+      "contacts": 0,
+      "defeats": 0,
+      "families": [
+        "direct_fire",
+        "multi_gunner",
+        "rule:commander_alternate"
+      ],
+      "median_duration": 9.5,
+      "median_first_damage_kill": 0.47100000000000003,
+      "median_occupancy_seconds": 23.0165,
+      "median_peak": 9.0,
+      "mode": "Bullet Hell \u00d72",
+      "model_attacks": {
+        "rook": 174
+      },
+      "model_seen": {
+        "coordinator": 12,
+        "rook": 48
+      },
+      "models": [
+        "coordinator",
+        "rook"
+      ],
+      "no_bolts": 0
+    },
+    {
+      "bolts": 78,
+      "cases": 12,
+      "contacts": 0,
+      "defeats": 0,
+      "families": [
+        "direct_fire",
+        "multi_gunner",
+        "rule:commander_alternate"
+      ],
+      "median_duration": 8.3835,
+      "median_first_damage_kill": 0.47100000000000003,
+      "median_occupancy_seconds": 9.4835,
+      "median_peak": 3.0,
+      "mode": "Normal",
+      "model_attacks": {
+        "rook": 78
+      },
+      "model_seen": {
+        "coordinator": 12,
+        "rook": 36
+      },
+      "models": [
+        "coordinator",
+        "rook"
+      ],
+      "no_bolts": 1
+    },
+    {
+      "bolts": 216,
+      "cases": 24,
+      "contacts": 0,
+      "defeats": 0,
+      "families": [
+        "direct_fire",
+        "multi_gunner",
+        "rule:commander_sync"
+      ],
+      "median_duration": 8.2085,
+      "median_first_damage_kill": 0.4165,
+      "median_occupancy_seconds": 12.4665,
+      "median_peak": 4.0,
+      "mode": "Bullet Hell",
+      "model_attacks": {
+        "rook": 216
+      },
+      "model_seen": {
+        "coordinator": 24,
+        "rook": 96
+      },
+      "models": [
+        "coordinator",
+        "rook"
+      ],
+      "no_bolts": 0
+    },
+    {
+      "bolts": 344,
+      "cases": 24,
+      "contacts": 0,
+      "defeats": 0,
+      "families": [
+        "direct_fire",
+        "multi_gunner",
+        "rule:commander_sync"
+      ],
+      "median_duration": 8.741499999999998,
+      "median_first_damage_kill": 0.4165,
+      "median_occupancy_seconds": 19.85,
+      "median_peak": 8.0,
+      "mode": "Bullet Hell \u00d72",
+      "model_attacks": {
+        "rook": 344
+      },
+      "model_seen": {
+        "coordinator": 24,
+        "rook": 96
+      },
+      "models": [
+        "coordinator",
+        "rook"
+      ],
+      "no_bolts": 0
+    },
+    {
+      "bolts": 134,
+      "cases": 24,
+      "contacts": 0,
+      "defeats": 0,
+      "families": [
+        "direct_fire",
+        "multi_gunner",
+        "rule:commander_sync"
+      ],
+      "median_duration": 7.317,
+      "median_first_damage_kill": 0.4085,
+      "median_occupancy_seconds": 7.75,
+      "median_peak": 3.0,
+      "mode": "Normal",
+      "model_attacks": {
+        "rook": 134
+      },
+      "model_seen": {
+        "coordinator": 24,
+        "rook": 72
+      },
+      "models": [
+        "coordinator",
+        "rook"
+      ],
+      "no_bolts": 8
+    },
+    {
+      "bolts": 86,
+      "cases": 12,
+      "contacts": 0,
+      "defeats": 0,
+      "families": [
+        "armor_window",
+        "demo:relay_pod",
+        "direct_fire",
+        "linked_protection",
+        "mixed_roles",
+        "multi_gunner",
+        "protects:relay\u2192rook",
+        "rule:volatile_target"
+      ],
+      "median_duration": 7.4665,
+      "median_first_damage_kill": 0.633,
+      "median_occupancy_seconds": 10.15,
+      "median_peak": 4.0,
+      "mode": "Bullet Hell",
+      "model_attacks": {
+        "escort": 18,
+        "rook": 68
+      },
+      "model_seen": {
+        "escort": 12,
+        "relay": 12,
+        "rook": 36
+      },
+      "models": [
+        "escort",
+        "relay",
+        "rook"
+      ],
+      "no_bolts": 0
+    },
+    {
+      "bolts": 122,
+      "cases": 12,
+      "contacts": 0,
+      "defeats": 0,
+      "families": [
+        "armor_window",
+        "demo:relay_pod",
+        "direct_fire",
+        "linked_protection",
+        "mixed_roles",
+        "multi_gunner",
+        "protects:relay\u2192rook",
+        "rule:volatile_target"
+      ],
+      "median_duration": 7.7415,
+      "median_first_damage_kill": 0.633,
+      "median_occupancy_seconds": 14.55,
+      "median_peak": 6.5,
+      "mode": "Bullet Hell \u00d72",
+      "model_attacks": {
+        "escort": 18,
+        "rook": 104
+      },
+      "model_seen": {
+        "escort": 12,
+        "relay": 12,
+        "rook": 36
+      },
+      "models": [
+        "escort",
+        "relay",
+        "rook"
+      ],
+      "no_bolts": 0
+    },
+    {
+      "bolts": 58,
+      "cases": 12,
+      "contacts": 0,
+      "defeats": 0,
+      "families": [
+        "armor_window",
+        "demo:relay_pod",
+        "direct_fire",
+        "linked_protection",
+        "mixed_roles",
+        "multi_gunner",
+        "protects:relay\u2192rook",
+        "rule:volatile_target"
+      ],
+      "median_duration": 9.3915,
+      "median_first_damage_kill": 0.6915,
+      "median_occupancy_seconds": 4.1665,
+      "median_peak": 3.0,
+      "mode": "Normal",
+      "model_attacks": {
+        "rook": 58
+      },
+      "model_seen": {
+        "relay": 12,
+        "rook": 24
+      },
+      "models": [
+        "escort",
+        "relay",
+        "rook"
+      ],
+      "no_bolts": 0
+    },
+    {
+      "bolts": 132,
+      "cases": 12,
+      "contacts": 0,
+      "defeats": 0,
+      "families": [
+        "area_denial",
+        "armor_window",
+        "demo:rail_capacitor",
+        "direct_fire",
+        "evasive_crossing",
+        "hazard:rail",
+        "mixed_roles"
+      ],
+      "median_duration": 10.3415,
+      "median_first_damage_kill": 3.15,
+      "median_occupancy_seconds": 19.883,
+      "median_peak": 4.0,
+      "mode": "Bullet Hell",
+      "model_attacks": {
+        "rook": 132
+      },
+      "model_seen": {
+        "rook": 36,
+        "wraith": 12
+      },
+      "models": [
+        "escort",
+        "rook",
+        "wraith"
+      ],
+      "no_bolts": 0
+    },
+    {
+      "bolts": 232,
+      "cases": 12,
+      "contacts": 0,
+      "defeats": 0,
+      "families": [
+        "area_denial",
+        "armor_window",
+        "demo:rail_capacitor",
+        "direct_fire",
+        "evasive_crossing",
+        "hazard:rail",
+        "mixed_roles"
+      ],
+      "median_duration": 10.9,
+      "median_first_damage_kill": 3.4665,
+      "median_occupancy_seconds": 36.333,
+      "median_peak": 8.0,
+      "mode": "Bullet Hell \u00d72",
+      "model_attacks": {
+        "rook": 232
+      },
+      "model_seen": {
+        "rook": 36,
+        "wraith": 12
+      },
+      "models": [
+        "escort",
+        "rook",
+        "wraith"
+      ],
+      "no_bolts": 0
+    },
+    {
+      "bolts": 48,
+      "cases": 12,
+      "contacts": 0,
+      "defeats": 0,
+      "families": [
+        "area_denial",
+        "armor_window",
+        "demo:rail_capacitor",
+        "direct_fire",
+        "evasive_crossing",
+        "hazard:rail",
+        "mixed_roles"
+      ],
+      "median_duration": 9.566500000000001,
+      "median_first_damage_kill": 3.55,
+      "median_occupancy_seconds": 5.675,
+      "median_peak": 2.0,
+      "mode": "Normal",
+      "model_attacks": {
+        "rook": 48
+      },
+      "model_seen": {
+        "escort": 12,
+        "rook": 24,
+        "wraith": 12
+      },
+      "models": [
+        "escort",
+        "rook",
+        "wraith"
+      ],
+      "no_bolts": 0
+    },
+    {
+      "bolts": 86,
+      "cases": 12,
+      "contacts": 0,
+      "defeats": 0,
+      "families": [
+        "area_denial",
+        "direct_fire",
+        "hazard:tether",
+        "interception",
+        "mixed_roles",
+        "raised_cadence"
+      ],
+      "median_duration": 7.683,
+      "median_first_damage_kill": 0.358,
+      "median_occupancy_seconds": 13.850000000000001,
+      "median_peak": 4.5,
+      "mode": "Bullet Hell",
+      "model_attacks": {
+        "picket": 6,
+        "rook": 80
+      },
+      "model_seen": {
+        "grappler": 12,
+        "picket": 12,
+        "rook": 12,
+        "scout": 12
+      },
+      "models": [
+        "grappler",
+        "rook",
+        "scout"
+      ],
+      "no_bolts": 0
+    },
+    {
+      "bolts": 148,
+      "cases": 12,
+      "contacts": 0,
+      "defeats": 0,
+      "families": [
+        "area_denial",
+        "direct_fire",
+        "hazard:tether",
+        "interception",
+        "mixed_roles",
+        "raised_cadence"
+      ],
+      "median_duration": 7.683,
+      "median_first_damage_kill": 0.358,
+      "median_occupancy_seconds": 24.1335,
+      "median_peak": 9.0,
+      "mode": "Bullet Hell \u00d72",
+      "model_attacks": {
+        "picket": 12,
+        "rook": 136
+      },
+      "model_seen": {
+        "grappler": 12,
+        "picket": 12,
+        "rook": 12,
+        "scout": 12
+      },
+      "models": [
+        "grappler",
+        "rook",
+        "scout"
+      ],
+      "no_bolts": 0
+    },
+    {
+      "bolts": 6,
+      "cases": 12,
+      "contacts": 0,
+      "defeats": 0,
+      "families": [
+        "area_denial",
+        "direct_fire",
+        "hazard:tether",
+        "interception",
+        "mixed_roles",
+        "raised_cadence"
+      ],
+      "median_duration": 5.2,
+      "median_first_damage_kill": 0.42499999999999993,
+      "median_occupancy_seconds": 0.9835,
+      "median_peak": 0.5,
+      "mode": "Normal",
+      "model_attacks": {
+        "picket": 6
+      },
+      "model_seen": {
+        "grappler": 12,
+        "picket": 12,
+        "scout": 12
+      },
+      "models": [
+        "grappler",
+        "rook",
+        "scout"
+      ],
+      "no_bolts": 6
+    },
+    {
+      "bolts": 96,
+      "cases": 12,
+      "contacts": 0,
+      "defeats": 0,
+      "families": [
+        "area_denial",
+        "armor_window",
+        "direct_fire",
+        "hazard:curve",
+        "mixed_roles",
+        "raised_cadence"
+      ],
+      "median_duration": 7.7085,
+      "median_first_damage_kill": 0.4875,
+      "median_occupancy_seconds": 13.2165,
+      "median_peak": 4.5,
+      "mode": "Bullet Hell",
+      "model_attacks": {
+        "lens": 2,
+        "picket": 6,
+        "rook": 88
+      },
+      "model_seen": {
+        "lens": 12,
+        "picket": 12,
+        "pylon": 12,
+        "rook": 12
+      },
+      "models": [
+        "lens",
+        "pylon",
+        "rook"
+      ],
+      "no_bolts": 0
+    },
+    {
+      "bolts": 166,
+      "cases": 12,
+      "contacts": 0,
+      "defeats": 0,
+      "families": [
+        "area_denial",
+        "armor_window",
+        "direct_fire",
+        "hazard:curve",
+        "mixed_roles",
+        "raised_cadence"
+      ],
+      "median_duration": 7.7085,
+      "median_first_damage_kill": 0.4875,
+      "median_occupancy_seconds": 23.1,
+      "median_peak": 9.0,
+      "mode": "Bullet Hell \u00d72",
+      "model_attacks": {
+        "lens": 2,
+        "picket": 12,
+        "rook": 152
+      },
+      "model_seen": {
+        "lens": 12,
+        "picket": 12,
+        "pylon": 12,
+        "rook": 12
+      },
+      "models": [
+        "lens",
+        "pylon",
+        "rook"
+      ],
+      "no_bolts": 0
+    },
+    {
+      "bolts": 6,
+      "cases": 12,
+      "contacts": 0,
+      "defeats": 0,
+      "families": [
+        "area_denial",
+        "armor_window",
+        "direct_fire",
+        "hazard:curve",
+        "mixed_roles",
+        "raised_cadence"
+      ],
+      "median_duration": 6.0335,
+      "median_first_damage_kill": 0.4,
+      "median_occupancy_seconds": 0.9835,
+      "median_peak": 0.5,
+      "mode": "Normal",
+      "model_attacks": {
+        "picket": 6
+      },
+      "model_seen": {
+        "lens": 12,
+        "picket": 12,
+        "pylon": 12
+      },
+      "models": [
+        "lens",
+        "pylon",
+        "rook"
+      ],
+      "no_bolts": 6
+    },
+    {
+      "bolts": 134,
+      "cases": 24,
+      "contacts": 0,
+      "defeats": 0,
+      "families": [
+        "area_denial",
+        "armor_window",
+        "direct_fire",
+        "hazard:curve",
+        "rule:lens_control"
+      ],
+      "median_duration": 8.783,
+      "median_first_damage_kill": 0.358,
+      "median_occupancy_seconds": 7.433,
+      "median_peak": 4.0,
+      "mode": "Bullet Hell",
+      "model_attacks": {
+        "lens": 40,
+        "rook": 94
+      },
+      "model_seen": {
+        "lens": 48,
+        "rook": 48
+      },
+      "models": [
+        "lens",
+        "rook"
+      ],
+      "no_bolts": 0
+    },
+    {
+      "bolts": 200,
+      "cases": 24,
+      "contacts": 0,
+      "defeats": 0,
+      "families": [
+        "area_denial",
+        "armor_window",
+        "direct_fire",
+        "hazard:curve",
+        "rule:lens_control"
+      ],
+      "median_duration": 9.417,
+      "median_first_damage_kill": 0.358,
+      "median_occupancy_seconds": 14.433,
+      "median_peak": 6.0,
+      "mode": "Bullet Hell \u00d72",
+      "model_attacks": {
+        "lens": 40,
+        "rook": 160
+      },
+      "model_seen": {
+        "lens": 48,
+        "rook": 48
+      },
+      "models": [
+        "lens",
+        "rook"
+      ],
+      "no_bolts": 0
+    },
+    {
+      "bolts": 86,
+      "cases": 24,
+      "contacts": 0,
+      "defeats": 0,
+      "families": [
+        "area_denial",
+        "armor_window",
+        "direct_fire",
+        "hazard:curve",
+        "rule:lens_control"
+      ],
+      "median_duration": 7.933,
+      "median_first_damage_kill": 0.2665,
+      "median_occupancy_seconds": 4.467,
+      "median_peak": 2.0,
+      "mode": "Normal",
+      "model_attacks": {
+        "lens": 40,
+        "rook": 46
+      },
+      "model_seen": {
+        "lens": 48,
+        "rook": 24
+      },
+      "models": [
+        "lens",
+        "rook"
+      ],
+      "no_bolts": 0
+    },
+    {
+      "bolts": 114,
+      "cases": 12,
+      "contacts": 0,
+      "defeats": 0,
+      "families": [
+        "direct_fire",
+        "interception",
+        "mixed_roles",
+        "raised_cadence",
+        "repair",
+        "rule:evasive"
+      ],
+      "median_duration": 10.083,
+      "median_first_damage_kill": 0.2415,
+      "median_occupancy_seconds": 12.867,
+      "median_peak": 4.0,
+      "mode": "Bullet Hell",
+      "model_attacks": {
+        "rook": 114
+      },
+      "model_seen": {
+        "mender": 12,
+        "needle": 12,
+        "rook": 24
+      },
+      "models": [
+        "mender",
+        "needle",
+        "rook"
+      ],
+      "no_bolts": 0
+    },
+    {
+      "bolts": 194,
+      "cases": 12,
+      "contacts": 0,
+      "defeats": 0,
+      "families": [
+        "direct_fire",
+        "interception",
+        "mixed_roles",
+        "raised_cadence",
+        "repair",
+        "rule:evasive"
+      ],
+      "median_duration": 10.083,
+      "median_first_damage_kill": 0.2415,
+      "median_occupancy_seconds": 22.167,
+      "median_peak": 8.0,
+      "mode": "Bullet Hell \u00d72",
+      "model_attacks": {
+        "rook": 194
+      },
+      "model_seen": {
+        "mender": 12,
+        "needle": 12,
+        "rook": 24
+      },
+      "models": [
+        "mender",
+        "needle",
+        "rook"
+      ],
+      "no_bolts": 0
+    },
+    {
+      "bolts": 20,
+      "cases": 12,
+      "contacts": 0,
+      "defeats": 0,
+      "families": [
+        "direct_fire",
+        "interception",
+        "mixed_roles",
+        "raised_cadence",
+        "repair",
+        "rule:evasive"
+      ],
+      "median_duration": 6.891500000000001,
+      "median_first_damage_kill": 0.2415,
+      "median_occupancy_seconds": 1.4835,
+      "median_peak": 1.0,
+      "mode": "Normal",
+      "model_attacks": {
+        "rook": 20
+      },
+      "model_seen": {
+        "mender": 12,
+        "needle": 12,
+        "rook": 12
+      },
+      "models": [
+        "mender",
+        "needle",
+        "rook"
+      ],
+      "no_bolts": 6
+    },
+    {
+      "bolts": 112,
+      "cases": 12,
+      "contacts": 0,
+      "defeats": 0,
+      "families": [
+        "armor_window",
+        "demo:sweep_disc",
+        "direct_fire",
+        "interception",
+        "mine_deployment",
+        "mixed_roles",
+        "raised_cadence",
+        "rule:evasive"
+      ],
+      "median_duration": 10.083,
+      "median_first_damage_kill": 0.4085,
+      "median_occupancy_seconds": 12.867,
+      "median_peak": 4.0,
+      "mode": "Bullet Hell",
+      "model_attacks": {
+        "rook": 112
+      },
+      "model_seen": {
+        "mine": 12,
+        "needle": 12,
+        "rook": 24
+      },
+      "models": [
+        "mine",
+        "needle",
+        "rook"
+      ],
+      "no_bolts": 0
+    },
+    {
+      "bolts": 192,
+      "cases": 12,
+      "contacts": 0,
+      "defeats": 0,
+      "families": [
+        "armor_window",
+        "demo:sweep_disc",
+        "direct_fire",
+        "interception",
+        "mine_deployment",
+        "mixed_roles",
+        "raised_cadence",
+        "rule:evasive"
+      ],
+      "median_duration": 10.083,
+      "median_first_damage_kill": 0.4085,
+      "median_occupancy_seconds": 22.167,
+      "median_peak": 8.0,
+      "mode": "Bullet Hell \u00d72",
+      "model_attacks": {
+        "rook": 192
+      },
+      "model_seen": {
+        "mine": 12,
+        "needle": 12,
+        "rook": 24
+      },
+      "models": [
+        "mine",
+        "needle",
+        "rook"
+      ],
+      "no_bolts": 0
+    },
+    {
+      "bolts": 0,
+      "cases": 12,
+      "contacts": 0,
+      "defeats": 0,
+      "families": [
+        "armor_window",
+        "demo:sweep_disc",
+        "direct_fire",
+        "interception",
+        "mine_deployment",
+        "mixed_roles",
+        "raised_cadence",
+        "rule:evasive"
+      ],
+      "median_duration": 10.441500000000001,
+      "median_first_damage_kill": 0.225,
+      "median_occupancy_seconds": 0.0,
+      "median_peak": 0.0,
+      "mode": "Normal",
+      "model_attacks": {},
+      "model_seen": {
+        "mine": 12,
+        "needle": 12,
+        "rook": 12
+      },
+      "models": [
+        "mine",
+        "needle",
+        "rook"
+      ],
+      "no_bolts": 12
+    },
+    {
+      "bolts": 58,
+      "cases": 12,
+      "contacts": 0,
+      "defeats": 0,
+      "families": [
+        "armor_window",
+        "demo:interceptor_pod",
+        "direct_fire",
+        "interception",
+        "rule:evasive"
+      ],
+      "median_duration": 6.9079999999999995,
+      "median_first_damage_kill": 0.4545,
+      "median_occupancy_seconds": 5.9335,
+      "median_peak": 3.0,
+      "mode": "Bullet Hell",
+      "model_attacks": {
+        "rook": 58
+      },
+      "model_seen": {
+        "needle": 10,
+        "rook": 36
+      },
+      "models": [
+        "needle",
+        "rook"
+      ],
+      "no_bolts": 3
+    },
+    {
+      "bolts": 94,
+      "cases": 12,
+      "contacts": 0,
+      "defeats": 0,
+      "families": [
+        "armor_window",
+        "demo:interceptor_pod",
+        "direct_fire",
+        "interception",
+        "rule:evasive"
+      ],
+      "median_duration": 7.4830000000000005,
+      "median_first_damage_kill": 0.4545,
+      "median_occupancy_seconds": 10.333499999999999,
+      "median_peak": 5.0,
+      "mode": "Bullet Hell \u00d72",
+      "model_attacks": {
+        "rook": 94
+      },
+      "model_seen": {
+        "needle": 10,
+        "rook": 36
+      },
+      "models": [
+        "needle",
+        "rook"
+      ],
+      "no_bolts": 3
+    },
+    {
+      "bolts": 20,
+      "cases": 12,
+      "contacts": 0,
+      "defeats": 0,
+      "families": [
+        "armor_window",
+        "demo:interceptor_pod",
+        "direct_fire",
+        "interception",
+        "rule:evasive"
+      ],
+      "median_duration": 11.6,
+      "median_first_damage_kill": 0.433,
+      "median_occupancy_seconds": 1.4835,
+      "median_peak": 1.0,
+      "mode": "Normal",
+      "model_attacks": {
+        "rook": 20
+      },
+      "model_seen": {
+        "needle": 11,
+        "rook": 24
+      },
+      "models": [
+        "needle",
+        "rook"
+      ],
+      "no_bolts": 6
+    },
+    {
+      "bolts": 66,
+      "cases": 12,
+      "contacts": 0,
+      "defeats": 0,
+      "families": [
+        "armor_window",
+        "demo:warden_missile_rack",
+        "direct_fire",
+        "interception",
+        "rule:evasive"
+      ],
+      "median_duration": 9.6665,
+      "median_first_damage_kill": 0.567,
+      "median_occupancy_seconds": 9.15,
+      "median_peak": 2.0,
+      "mode": "Bullet Hell",
+      "model_attacks": {
+        "rook": 66
+      },
+      "model_seen": {
+        "needle": 12,
+        "rook": 36
+      },
+      "models": [
+        "needle",
+        "rook"
+      ],
+      "no_bolts": 2
+    },
+    {
+      "bolts": 98,
+      "cases": 12,
+      "contacts": 0,
+      "defeats": 0,
+      "families": [
+        "armor_window",
+        "demo:warden_missile_rack",
+        "direct_fire",
+        "interception",
+        "rule:evasive"
+      ],
+      "median_duration": 9.6665,
+      "median_first_damage_kill": 0.567,
+      "median_occupancy_seconds": 12.333,
+      "median_peak": 3.0,
+      "mode": "Bullet Hell \u00d72",
+      "model_attacks": {
+        "rook": 98
+      },
+      "model_seen": {
+        "needle": 12,
+        "rook": 36
+      },
+      "models": [
+        "needle",
+        "rook"
+      ],
+      "no_bolts": 2
+    },
+    {
+      "bolts": 28,
+      "cases": 12,
+      "contacts": 0,
+      "defeats": 0,
+      "families": [
+        "armor_window",
+        "demo:warden_missile_rack",
+        "direct_fire",
+        "interception",
+        "rule:evasive"
+      ],
+      "median_duration": 9.15,
+      "median_first_damage_kill": 0.533,
+      "median_occupancy_seconds": 2.4585,
+      "median_peak": 1.5,
+      "mode": "Normal",
+      "model_attacks": {
+        "rook": 28
+      },
+      "model_seen": {
+        "needle": 12,
+        "rook": 24
+      },
+      "models": [
+        "needle",
+        "rook"
+      ],
+      "no_bolts": 0
+    },
+    {
+      "bolts": 86,
+      "cases": 12,
+      "contacts": 0,
+      "defeats": 0,
+      "families": [
+        "armor_window",
+        "demo:plasma_spreader",
+        "direct_fire",
+        "interception",
+        "multi_gunner"
+      ],
+      "median_duration": 8.233,
+      "median_first_damage_kill": 0.567,
+      "median_occupancy_seconds": 9.399999999999999,
+      "median_peak": 4.0,
+      "mode": "Bullet Hell",
+      "model_attacks": {
+        "picket": 10,
+        "rook": 76
+      },
+      "model_seen": {
+        "picket": 12,
+        "rook": 36
+      },
+      "models": [
+        "picket",
+        "rook"
+      ],
+      "no_bolts": 2
+    },
+    {
+      "bolts": 138,
+      "cases": 12,
+      "contacts": 0,
+      "defeats": 0,
+      "families": [
+        "armor_window",
+        "demo:plasma_spreader",
+        "direct_fire",
+        "interception",
+        "multi_gunner"
+      ],
+      "median_duration": 8.233,
+      "median_first_damage_kill": 0.567,
+      "median_occupancy_seconds": 12.908,
+      "median_peak": 5.0,
+      "mode": "Bullet Hell \u00d72",
+      "model_attacks": {
+        "picket": 18,
+        "rook": 120
+      },
+      "model_seen": {
+        "picket": 12,
+        "rook": 36
+      },
+      "models": [
+        "picket",
+        "rook"
+      ],
+      "no_bolts": 2
+    },
+    {
+      "bolts": 60,
+      "cases": 12,
+      "contacts": 0,
+      "defeats": 0,
+      "families": [
+        "armor_window",
+        "demo:plasma_spreader",
+        "direct_fire",
+        "interception",
+        "multi_gunner"
+      ],
+      "median_duration": 7.333500000000001,
+      "median_first_damage_kill": 0.6665,
+      "median_occupancy_seconds": 8.925,
+      "median_peak": 3.0,
+      "mode": "Normal",
+      "model_attacks": {
+        "picket": 4,
+        "rook": 56
+      },
+      "model_seen": {
+        "picket": 12,
+        "rook": 24
+      },
+      "models": [
+        "picket",
+        "rook"
+      ],
+      "no_bolts": 0
+    },
+    {
+      "bolts": 106,
+      "cases": 12,
+      "contacts": 0,
+      "defeats": 0,
+      "families": [
+        "direct_fire",
+        "evasive_crossing",
+        "interception",
+        "mixed_roles",
+        "multi_gunner",
+        "raised_cadence",
+        "rule:bullet_cadence3"
+      ],
+      "median_duration": 10.3415,
+      "median_first_damage_kill": 2.517,
+      "median_occupancy_seconds": 14.425,
+      "median_peak": 4.0,
+      "mode": "Bullet Hell",
+      "model_attacks": {
+        "picket": 6,
+        "rook": 100
+      },
+      "model_seen": {
+        "picket": 12,
+        "rook": 24,
+        "wraith": 12
+      },
+      "models": [
+        "picket",
+        "rook",
+        "wraith"
+      ],
+      "no_bolts": 0
+    },
+    {
+      "bolts": 200,
+      "cases": 12,
+      "contacts": 0,
+      "defeats": 0,
+      "families": [
+        "direct_fire",
+        "evasive_crossing",
+        "interception",
+        "mixed_roles",
+        "multi_gunner",
+        "raised_cadence",
+        "rule:bullet_cadence3"
+      ],
+      "median_duration": 10.9,
+      "median_first_damage_kill": 2.9000000000000004,
+      "median_occupancy_seconds": 27.25,
+      "median_peak": 8.0,
+      "mode": "Bullet Hell \u00d72",
+      "model_attacks": {
+        "picket": 12,
+        "rook": 188
+      },
+      "model_seen": {
+        "picket": 12,
+        "rook": 24,
+        "wraith": 12
+      },
+      "models": [
+        "picket",
+        "rook",
+        "wraith"
+      ],
+      "no_bolts": 0
+    },
+    {
+      "bolts": 38,
+      "cases": 12,
+      "contacts": 0,
+      "defeats": 0,
+      "families": [
+        "direct_fire",
+        "evasive_crossing",
+        "interception",
+        "mixed_roles",
+        "multi_gunner",
+        "raised_cadence",
+        "rule:bullet_cadence3"
+      ],
+      "median_duration": 8.725000000000001,
+      "median_first_damage_kill": 2.1710000000000003,
+      "median_occupancy_seconds": 3.9669999999999996,
+      "median_peak": 2.0,
+      "mode": "Normal",
+      "model_attacks": {
+        "picket": 6,
+        "rook": 32
+      },
+      "model_seen": {
+        "picket": 12,
+        "rook": 12,
+        "wraith": 12
+      },
+      "models": [
+        "picket",
+        "rook",
+        "wraith"
+      ],
+      "no_bolts": 0
+    },
+    {
+      "bolts": 108,
+      "cases": 12,
+      "contacts": 0,
+      "defeats": 0,
+      "families": [
+        "area_denial",
+        "direct_fire",
+        "evasive_crossing",
+        "hazard:rail",
+        "mixed_roles",
+        "raised_cadence"
+      ],
+      "median_duration": 9.566500000000001,
+      "median_first_damage_kill": 1.721,
+      "median_occupancy_seconds": 14.617,
+      "median_peak": 4.0,
+      "mode": "Bullet Hell",
+      "model_attacks": {
+        "rook": 108
+      },
+      "model_seen": {
+        "rail": 12,
+        "rook": 24,
+        "wraith": 12
+      },
+      "models": [
+        "rail",
+        "rook",
+        "wraith"
+      ],
+      "no_bolts": 0
+    },
+    {
+      "bolts": 172,
+      "cases": 12,
+      "contacts": 0,
+      "defeats": 0,
+      "families": [
+        "area_denial",
+        "direct_fire",
+        "evasive_crossing",
+        "hazard:rail",
+        "mixed_roles",
+        "raised_cadence"
+      ],
+      "median_duration": 10.1415,
+      "median_first_damage_kill": 1.721,
+      "median_occupancy_seconds": 23.517,
+      "median_peak": 6.0,
+      "mode": "Bullet Hell \u00d72",
+      "model_attacks": {
+        "rook": 172
+      },
+      "model_seen": {
+        "rail": 12,
+        "rook": 24,
+        "wraith": 12
+      },
+      "models": [
+        "rail",
+        "rook",
+        "wraith"
+      ],
+      "no_bolts": 0
+    },
+    {
+      "bolts": 36,
+      "cases": 12,
+      "contacts": 0,
+      "defeats": 0,
+      "families": [
+        "area_denial",
+        "direct_fire",
+        "evasive_crossing",
+        "hazard:rail",
+        "mixed_roles",
+        "raised_cadence"
+      ],
+      "median_duration": 9.566500000000001,
+      "median_first_damage_kill": 1.754,
+      "median_occupancy_seconds": 4.717,
+      "median_peak": 2.0,
+      "mode": "Normal",
+      "model_attacks": {
+        "rook": 36
+      },
+      "model_seen": {
+        "rail": 12,
+        "rook": 12,
+        "wraith": 12
+      },
+      "models": [
+        "rail",
+        "rook",
+        "wraith"
+      ],
+      "no_bolts": 0
+    },
+    {
+      "bolts": 68,
+      "cases": 12,
+      "contacts": 0,
+      "defeats": 0,
+      "families": [
+        "armor_window",
+        "demo:anchor_shot",
+        "direct_fire",
+        "linked_protection",
+        "protects:relay\u2192rook",
+        "rule:support_control"
+      ],
+      "median_duration": 7.683,
+      "median_first_damage_kill": 0.8,
+      "median_occupancy_seconds": 9.133,
+      "median_peak": 3.0,
+      "mode": "Bullet Hell",
+      "model_attacks": {
+        "rook": 68
+      },
+      "model_seen": {
+        "relay": 12,
+        "rook": 36
+      },
+      "models": [
+        "relay",
+        "rook"
+      ],
+      "no_bolts": 0
+    },
+    {
+      "bolts": 104,
+      "cases": 12,
+      "contacts": 0,
+      "defeats": 0,
+      "families": [
+        "armor_window",
+        "demo:anchor_shot",
+        "direct_fire",
+        "linked_protection",
+        "protects:relay\u2192rook",
+        "rule:support_control"
+      ],
+      "median_duration": 8.258,
+      "median_first_damage_kill": 0.8,
+      "median_occupancy_seconds": 13.533,
+      "median_peak": 5.0,
+      "mode": "Bullet Hell \u00d72",
+      "model_attacks": {
+        "rook": 104
+      },
+      "model_seen": {
+        "relay": 12,
+        "rook": 36
+      },
+      "models": [
+        "relay",
+        "rook"
+      ],
+      "no_bolts": 0
+    },
+    {
+      "bolts": 22,
+      "cases": 12,
+      "contacts": 8,
+      "defeats": 0,
+      "families": [
+        "armor_window",
+        "demo:anchor_shot",
+        "direct_fire",
+        "linked_protection",
+        "protects:relay\u2192rook",
+        "rule:support_control"
+      ],
+      "median_duration": 9.0665,
+      "median_first_damage_kill": 0.5834999999999999,
+      "median_occupancy_seconds": 1.4835,
+      "median_peak": 1.0,
+      "mode": "Normal",
+      "model_attacks": {
+        "rook": 22
+      },
+      "model_seen": {
+        "relay": 12,
+        "rook": 24
+      },
+      "models": [
+        "relay",
+        "rook"
+      ],
+      "no_bolts": 6
+    },
+    {
+      "bolts": 116,
+      "cases": 12,
+      "contacts": 0,
+      "defeats": 0,
+      "families": [
+        "armor_window",
+        "demo:crossline_cannon",
+        "direct_fire",
+        "linked_protection",
+        "protects:relay\u2192rook",
+        "rule:support_control"
+      ],
+      "median_duration": 9.0165,
+      "median_first_damage_kill": 0.6665000000000001,
+      "median_occupancy_seconds": 19.3,
+      "median_peak": 6.0,
+      "mode": "Bullet Hell",
+      "model_attacks": {
+        "rook": 116
+      },
+      "model_seen": {
+        "relay": 12,
+        "rook": 36
+      },
+      "models": [
+        "relay",
+        "rook"
+      ],
+      "no_bolts": 0
+    },
+    {
+      "bolts": 178,
+      "cases": 12,
+      "contacts": 0,
+      "defeats": 0,
+      "families": [
+        "armor_window",
+        "demo:crossline_cannon",
+        "direct_fire",
+        "linked_protection",
+        "protects:relay\u2192rook",
+        "rule:support_control"
+      ],
+      "median_duration": 9.0165,
+      "median_first_damage_kill": 0.554,
+      "median_occupancy_seconds": 28.200000000000003,
+      "median_peak": 9.0,
+      "mode": "Bullet Hell \u00d72",
+      "model_attacks": {
+        "rook": 178
+      },
+      "model_seen": {
+        "relay": 12,
+        "rook": 36
+      },
+      "models": [
+        "relay",
+        "rook"
+      ],
+      "no_bolts": 0
+    },
+    {
+      "bolts": 46,
+      "cases": 12,
+      "contacts": 0,
+      "defeats": 0,
+      "families": [
+        "armor_window",
+        "demo:crossline_cannon",
+        "direct_fire",
+        "linked_protection",
+        "protects:relay\u2192rook",
+        "rule:support_control"
+      ],
+      "median_duration": 10.8665,
+      "median_first_damage_kill": 0.7665,
+      "median_occupancy_seconds": 5.949999999999999,
+      "median_peak": 2.0,
+      "mode": "Normal",
+      "model_attacks": {
+        "rook": 46
+      },
+      "model_seen": {
+        "relay": 12,
+        "rook": 24
+      },
+      "models": [
+        "relay",
+        "rook"
+      ],
+      "no_bolts": 0
+    },
+    {
+      "bolts": 120,
+      "cases": 12,
+      "contacts": 0,
+      "defeats": 0,
+      "families": [
+        "armor_window",
+        "demo:signal_dart",
+        "direct_fire",
+        "linked_protection",
+        "protects:relay\u2192rook"
+      ],
+      "median_duration": 8.3165,
+      "median_first_damage_kill": 0.758,
+      "median_occupancy_seconds": 16.1,
+      "median_peak": 5.0,
+      "mode": "Bullet Hell",
+      "model_attacks": {
+        "rook": 120
+      },
+      "model_seen": {
+        "relay": 12,
+        "rook": 36
+      },
+      "models": [
+        "relay",
+        "rook"
+      ],
+      "no_bolts": 0
+    },
+    {
+      "bolts": 192,
+      "cases": 12,
+      "contacts": 0,
+      "defeats": 0,
+      "families": [
+        "armor_window",
+        "demo:signal_dart",
+        "direct_fire",
+        "linked_protection",
+        "protects:relay\u2192rook"
+      ],
+      "median_duration": 8.707999999999998,
+      "median_first_damage_kill": 0.6665000000000001,
+      "median_occupancy_seconds": 25.0165,
+      "median_peak": 8.0,
+      "mode": "Bullet Hell \u00d72",
+      "model_attacks": {
+        "rook": 192
+      },
+      "model_seen": {
+        "relay": 12,
+        "rook": 36
+      },
+      "models": [
+        "relay",
+        "rook"
+      ],
+      "no_bolts": 0
+    },
+    {
+      "bolts": 48,
+      "cases": 12,
+      "contacts": 0,
+      "defeats": 0,
+      "families": [
+        "armor_window",
+        "demo:signal_dart",
+        "direct_fire",
+        "linked_protection",
+        "protects:relay\u2192rook"
+      ],
+      "median_duration": 11.2085,
+      "median_first_damage_kill": 1.0335,
+      "median_occupancy_seconds": 5.6665,
+      "median_peak": 2.0,
+      "mode": "Normal",
+      "model_attacks": {
+        "rook": 48
+      },
+      "model_seen": {
+        "relay": 12,
+        "rook": 24
+      },
+      "models": [
+        "relay",
+        "rook"
+      ],
+      "no_bolts": 0
+    },
+    {
+      "bolts": 66,
+      "cases": 12,
+      "contacts": 0,
+      "defeats": 0,
+      "families": [
+        "direct_fire",
+        "linked_protection",
+        "multi_gunner",
+        "protects:relay\u2192rook",
+        "rule:support_control"
+      ],
+      "median_duration": 7.0665,
+      "median_first_damage_kill": 0.629,
+      "median_occupancy_seconds": 7.65,
+      "median_peak": 3.0,
+      "mode": "Bullet Hell",
+      "model_attacks": {
+        "rook": 66
+      },
+      "model_seen": {
+        "relay": 12,
+        "rook": 36
+      },
+      "models": [
+        "relay",
+        "rook"
+      ],
+      "no_bolts": 0
+    },
+    {
+      "bolts": 102,
+      "cases": 12,
+      "contacts": 0,
+      "defeats": 0,
+      "families": [
+        "direct_fire",
+        "linked_protection",
+        "multi_gunner",
+        "protects:relay\u2192rook",
+        "rule:support_control"
+      ],
+      "median_duration": 7.3415,
+      "median_first_damage_kill": 0.629,
+      "median_occupancy_seconds": 12.049999999999999,
+      "median_peak": 5.0,
+      "mode": "Bullet Hell \u00d72",
+      "model_attacks": {
+        "rook": 102
+      },
+      "model_seen": {
+        "relay": 12,
+        "rook": 36
+      },
+      "models": [
+        "relay",
+        "rook"
+      ],
+      "no_bolts": 0
+    },
+    {
+      "bolts": 42,
+      "cases": 12,
+      "contacts": 0,
+      "defeats": 0,
+      "families": [
+        "direct_fire",
+        "linked_protection",
+        "multi_gunner",
+        "protects:relay\u2192rook",
+        "rule:support_control"
+      ],
+      "median_duration": 6.675,
+      "median_first_damage_kill": 0.6000000000000001,
+      "median_occupancy_seconds": 4.6835,
+      "median_peak": 1.0,
+      "mode": "Normal",
+      "model_attacks": {
+        "rook": 42
+      },
+      "model_seen": {
+        "relay": 12,
+        "rook": 24
+      },
+      "models": [
+        "relay",
+        "rook"
+      ],
+      "no_bolts": 6
+    },
+    {
+      "bolts": 100,
+      "cases": 12,
+      "contacts": 0,
+      "defeats": 0,
+      "families": [
+        "area_denial",
+        "direct_fire",
+        "multi_gunner",
+        "raised_cadence"
+      ],
+      "median_duration": 9.3085,
+      "median_first_damage_kill": 0.7875,
+      "median_occupancy_seconds": 13.5835,
+      "median_peak": 5.0,
+      "mode": "Bullet Hell",
+      "model_attacks": {
+        "picket": 8,
+        "rook": 92
+      },
+      "model_seen": {
+        "picket": 12,
+        "rook": 24,
+        "wellwright": 12
+      },
+      "models": [
+        "rook",
+        "wellwright"
+      ],
+      "no_bolts": 0
+    },
+    {
+      "bolts": 160,
+      "cases": 12,
+      "contacts": 0,
+      "defeats": 0,
+      "families": [
+        "area_denial",
+        "direct_fire",
+        "multi_gunner",
+        "raised_cadence"
+      ],
+      "median_duration": 9.3165,
+      "median_first_damage_kill": 0.7875,
+      "median_occupancy_seconds": 22.933,
+      "median_peak": 8.0,
+      "mode": "Bullet Hell \u00d72",
+      "model_attacks": {
+        "picket": 16,
+        "rook": 144
+      },
+      "model_seen": {
+        "picket": 12,
+        "rook": 24,
+        "wellwright": 12
+      },
+      "models": [
+        "rook",
+        "wellwright"
+      ],
+      "no_bolts": 0
+    },
+    {
+      "bolts": 30,
+      "cases": 12,
+      "contacts": 0,
+      "defeats": 0,
+      "families": [
+        "area_denial",
+        "direct_fire",
+        "multi_gunner",
+        "raised_cadence"
+      ],
+      "median_duration": 7.75,
+      "median_first_damage_kill": 0.8250000000000001,
+      "median_occupancy_seconds": 4.2335,
+      "median_peak": 1.5,
+      "mode": "Normal",
+      "model_attacks": {
+        "picket": 6,
+        "rook": 24
+      },
+      "model_seen": {
+        "picket": 12,
+        "rook": 12,
+        "wellwright": 12
+      },
+      "models": [
+        "rook",
+        "wellwright"
+      ],
+      "no_bolts": 6
+    }
+  ],
+  "modes": {
+    "Bullet Hell": {
+      "bolts": 2396,
+      "cases": 336,
+      "contacts": 0,
+      "defeats": 0,
+      "median_duration": 8.7,
+      "median_first_damage_kill": 0.5625,
+      "median_occupancy_seconds": 12.367,
+      "median_peak": 4.0,
+      "model_attacks": {
+        "bastion": 28,
+        "escort": 58,
+        "lens": 42,
+        "picket": 48,
+        "rook": 2220
+      },
+      "model_seen": {
+        "barge": 12,
+        "bastion": 24,
+        "brood_carrier": 12,
+        "bulwark": 12,
+        "coordinator": 60,
+        "escort": 72,
+        "grappler": 12,
+        "lens": 60,
+        "mender": 12,
+        "mine": 12,
+        "needle": 66,
+        "picket": 84,
+        "pylon": 12,
+        "rail": 12,
+        "relay": 82,
+        "rook": 794,
+        "scout": 12,
+        "wellwright": 12,
+        "wraith": 48
+      },
+      "no_bolts": 16
+    },
+    "Bullet Hell \u00d72": {
+      "bolts": 3880,
+      "cases": 336,
+      "contacts": 0,
+      "defeats": 0,
+      "median_duration": 9.383,
+      "median_first_damage_kill": 0.558,
+      "median_occupancy_seconds": 19.367,
+      "median_peak": 6.0,
+      "model_attacks": {
+        "bastion": 44,
+        "escort": 60,
+        "lens": 42,
+        "picket": 94,
+        "rook": 3640
+      },
+      "model_seen": {
+        "barge": 12,
+        "bastion": 24,
+        "brood_carrier": 12,
+        "bulwark": 12,
+        "coordinator": 60,
+        "escort": 72,
+        "grappler": 12,
+        "lens": 60,
+        "mender": 12,
+        "mine": 12,
+        "needle": 66,
+        "picket": 84,
+        "pylon": 12,
+        "rail": 12,
+        "relay": 82,
+        "rook": 794,
+        "scout": 12,
+        "wellwright": 12,
+        "wraith": 48
+      },
+      "no_bolts": 16
+    },
+    "Normal": {
+      "bolts": 1050,
+      "cases": 336,
+      "contacts": 8,
+      "defeats": 0,
+      "median_duration": 8.5,
+      "median_first_damage_kill": 0.542,
+      "median_occupancy_seconds": 3.0,
+      "median_peak": 2.0,
+      "model_attacks": {
+        "bastion": 38,
+        "escort": 40,
+        "lens": 40,
+        "picket": 40,
+        "rook": 892
+      },
+      "model_seen": {
+        "barge": 12,
+        "bastion": 36,
+        "brood_carrier": 12,
+        "bulwark": 12,
+        "coordinator": 60,
+        "escort": 72,
+        "grappler": 12,
+        "lens": 60,
+        "mender": 12,
+        "mine": 12,
+        "needle": 67,
+        "picket": 84,
+        "pylon": 12,
+        "rail": 12,
+        "relay": 82,
+        "rook": 470,
+        "scout": 12,
+        "wellwright": 12,
+        "wraith": 48
+      },
+      "no_bolts": 76
+    }
+  },
+  "rows": 1008,
+  "source": "e6ea6c1a901ce0af5aab41c385bdee14b62b6abd"
+}

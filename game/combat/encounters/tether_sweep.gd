@@ -91,3 +91,6 @@ func draw(canvas: CanvasItem, age: float, committed: bool, visual: Dictionary) -
 		var lane := live_rect(age)
 		canvas.draw_rect(lane, ink)
 		canvas.draw_rect(lane.grow(-outline * 0.5), Color.WHITE, false, outline)
+
+## One additional source-linked sweep with unchanged endpoints and tell.
+@export var cadence_parent_id:StringName

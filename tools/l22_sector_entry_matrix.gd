@@ -1,0 +1,133 @@
+extends "l06_encounter_matrix.gd"
+## Base-first benchmark, actual isolated source packets. Rank is the
+## authored sector starting rank, not Tier 1 or packet-local finish rank.
+## The geometry-aware aim is an opt-in alternative; the L06 default
+## control remains unchanged. This pilot uses real stock secondary
+## charges and active dodge, normal pickup/recovery and shield rules.
+const Carry:=preload("res://profile/campaign_rank_carry.gd")
+const NormalSession:=preload("res://profile/normal_campaign_session.gd")
+const MODES:=["Normal","Bullet Hell","Bullet Hell ×2"]
+
+# Preserve baseline grouping keys for paired comparisons, and separately
+# record the actual pre-flight source roster (including never-seen actors).
+# This observes verified runtime resources only; it cannot change the pilot.
+func source_census(scene:Sortie,wave_id:StringName)->Array[Dictionary]:
+	var selected:=scene._waves._encounter.waves.filter(func(w):return w.id==wave_id)
+	if selected.size()!=1:return []
+	var rows:Array[Dictionary]=[]
+	for actor in selected[0].spawns:
+		var hull:EnemyDefinition=scene._waves._catalog.enemies.get(actor.enemy_id)
+		if hull==null:return []
+		rows.append({"slot":actor.id,"model":hull.model_key()})
+	rows.sort_custom(func(a,b):return String(a.slot)<String(b.slot))
+	return rows
+
+func source_tuning(scene:Sortie,wave_id:StringName)->Array[Dictionary]:
+	var selected:=scene._waves._encounter.waves.filter(func(w):return w.id==wave_id)
+	if selected.size()!=1:return []
+	var rows:Array[Dictionary]=[]
+	var wave:WaveDefinition=selected[0]
+	for actor in wave.spawns:
+		var hull:EnemyDefinition=scene._waves._catalog.enemies.get(actor.enemy_id)
+		if hull==null:return []
+		rows.append({"slot":actor.id,"health":hull.health,"interval_scale":actor.firing_interval_scale,"rate":actor.firing_rate_multiplier,"attack_interval":actor.attack_interval_seconds})
+	for group in wave.groups:
+		rows.append({"slot":String(group.coordinator)+"_group","health":0,"interval_scale":group.firing_interval_scale,"rate":group.firing_rate_multiplier,"attack_interval":float(group.escorts.size())*group.lead+group.rest})
+	rows.sort_custom(func(a,b):return String(a.slot)<String(b.slot))
+	return rows
+
+# Read-only audit: keep the original bolt counter unchanged; special
+# objects and all accepted contacts are classified from production signals.
+func hazard_census(scene:Sortie,wave_id:StringName)->Dictionary:
+	var selected:=scene._waves._encounter.waves.filter(func(w):return w.id==wave_id)
+	if selected.size()!=1:return {}
+	var wave:WaveDefinition=selected[0]
+	var demos:Array[Dictionary]=[]
+	for actor in wave.spawns:
+		if not actor.demonstration_module.is_empty():
+			demos.append({"slot":actor.id,"module":actor.demonstration_module})
+	demos.sort_custom(func(a,b):return String(a.slot)<String(b.slot))
+	return {"demonstrations":demos,"rails":wave.rails.size(),"curves":wave.curves.size(),"tethers":wave.tethers.size(),"groups":wave.groups.size(),"ambushes":wave.ambushes.size()}
+
+func attach_hazard_observation(scene:Sortie)->Dictionary:
+	var out:={"accepted_contacts":[],"nonbolt_attacks":{},"equipment_pod_starts":0,"equipment_intercept_activations":0}
+	var increment:=func(key:String):
+		out.nonbolt_attacks[key]=int(out.nonbolt_attacks.get(key,0))+1
+	scene.run.core_damage_accepted.connect(func(event:Dictionary):out.accepted_contacts.append(event.duplicate()))
+	scene.equipment_demonstration_secondary_started.connect(func(value):increment.call(String(value.module)))
+	scene.equipment_demonstration_beam_started.connect(func(_beam):increment.call("threadbeam"))
+	# Pod rays already appear in ordinary bolt commits; starts are context,
+	# not additional damage projectiles. Intercepts remove friendly shots.
+	scene.equipment_demonstration_pod_started.connect(func(_pod):out.equipment_pod_starts+=1)
+	scene.equipment_demonstration_intercepted.connect(func(_source,_index,_removed):out.equipment_intercept_activations+=1)
+	return out
+
+func verify()->void:
+	root.size=Vector2i(720,960)
+	node_added.connect(func(node:Node):if node is AudioStreamPlayer:node.stream=null)
+	AudioServer.set_bus_mute(AudioServer.get_bus_index(&"Effects"),true)
+	check(Scope.editor_requested(),"Private source scope")
+	var f:=FileAccess.open(option("--plan",""),FileAccess.READ)
+	if f==null:quit(1);return
+	var plan:Dictionary=JSON.parse_string(f.get_as_text())
+	var shards:=int(option("--shards","1"));var shard:=int(option("--shard","0"))
+	var limit:=int(option("--limit","0"))
+	var revision:=int(option("--revision","2"))
+	if revision not in [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17]:
+		printerr("L22 unsupported pressure revision: ",revision);quit(1);return
+	var source_only:=option("--source-only","0")=="1"
+	if shards<1 or shard<0 or shard>=shards or plan.modes!=MODES or plan.contexts.size()!=36 or plan.primaries!=FitContract.Modules.SLOT_MODULES.primary:quit(1);return
+	roster_geometry_aim=true
+	var lab:=Lab.fresh();lab.set_meta("starfall_rc3_lab_strategy",true)
+	var before:Dictionary=lab.profile.duplicate(true);var live:=root.get_node("LocalProfile");var live_before:Dictionary=live.profile.duplicate(true)
+	var cases:=0;var selected:=0;var contexts:=0;var cache:={}
+	for i in plan.contexts.size():
+		if i%shards!=shard:continue
+		if limit>0 and selected>=limit:break
+		selected+=1
+		var scenario:Dictionary=plan.contexts[i]
+		var j:=NormalSession.CHAIN.find(scenario.route)
+		if j<0 or int(scenario.entry_rank)!=Carry.NORMAL_BASE[j]:quit(1);return
+		for number in scenario.roots:
+			var dense_source:Dictionary={}
+			for mode in MODES:
+				var k:="%s:%s:%d"%[mode,scenario.route,int(number)]
+				if not cache.has(k):cache[k]=ELab.preview(mode,scenario.route,int(number),revision)
+				var offer:Dictionary=cache[k]
+				var match_rows:Array=offer.get("rows",[]).filter(func(row):return String(row.wave)==String(scenario.packet))
+				if match_rows.size()!=1:
+					printerr("L22 unavailable "+JSON.stringify({"mode":mode,"route":scenario.route,"packet":scenario.packet,"root":number}));failures+=1;continue
+				var spec:={"mode":mode,"route":scenario.route,"number":int(number),"seed":offer.seed,"signature":offer.signature,"row":match_rows[0],"pressure_revision":revision,"base_signature":offer.base_signature}
+				if mode=="Bullet Hell":dense_source=spec
+				if mode==Lab.STRESS_MODE and (dense_source.is_empty() or dense_source.seed!=spec.seed or dense_source.base_signature!=spec.base_signature or dense_source.row.debit_q>spec.row.debit_q):
+					printerr("L22 invalid stress parent");failures+=1;continue
+				contexts+=1
+				print("L22 context "+JSON.stringify({"mode":mode,"route":scenario.route,"packet":scenario.packet,"root":int(number),"rank":int(scenario.entry_rank),"source_signature":spec.signature,"base_signature":spec.base_signature,"pressure_revision":revision,"debit_q":spec.row.debit_q,"variant":spec.row.variant,"enemy_seed":spec.seed.enemy}))
+				if source_only:continue
+				for primary in plan.primaries:
+					var item:={"primary":primary,"secondary":"missile_burst","utility":"standard_shield","secondary_path":"Stock","utility_path":"Stock"}
+					var scene:=Lab.mount_encounter_spec(lab,int(scenario.entry_rank),use_fit(lab,item),spec) as Sortie
+					if scene==null:printerr("L22 source admission failed");quit(1);return
+					prep(scene);await process_frame
+					if scene._waves.budget==null or not ELab.matches(scene.private_strategy_manifest(),spec) or not scene._waves.validation_errors.is_empty() or scene.run.primary_tier!=int(scenario.entry_rank):
+						printerr("L22 actual source admission failed");quit(1);return
+					var source_slots:=source_census(scene,StringName(scenario.packet))
+					if source_slots.is_empty():printerr("L22 source roster unavailable");quit(1);return
+					var tuning:=source_tuning(scene,StringName(scenario.packet)) if revision>=9 else []
+					var observation:=attach_hazard_observation(scene) if revision>=13 else {}
+					var hazards:=hazard_census(scene,StringName(scenario.packet)) if revision>=13 else {}
+					var row:=flight(scene,"threat")
+					if revision>=13:
+						row.hazard_census=hazards
+						row.hazard_observation=observation
+						if observation.accepted_contacts.filter(func(e):return not e.absorbed).size()!=row.unshielded_contacts or observation.accepted_contacts.filter(func(e):return e.absorbed).size()!=row.shields_spent:row.error+=" contact receipt count mismatch"
+					row.actual_source_slots=source_slots
+					if revision>=9:row.actual_source_tuning=tuning
+					row.merge({"mode":mode,"route":scenario.route,"packet":scenario.packet,"root":int(number),"entry_rank":int(scenario.entry_rank),"fit_primary":primary,"fit_secondary":item.secondary,"fit_utility":item.utility,"aim":"geometry","policy":"threat","source_signature":spec.signature,"base_signature":spec.base_signature,"pressure_revision":revision,"debit_q":spec.row.debit_q,"variant":spec.row.variant,"enemy_seed":spec.seed.enemy,"source_models":scenario.source_models,"source_families":scenario.source_families})
+					print("L22 row "+JSON.stringify(row));cases+=1
+					if not row.error.is_empty():failures+=1
+					await close_scene(scene)
+	check(lab.profile==before and live.profile==live_before and not FileAccess.file_exists(lab.save_path),"L22 no banking")
+	lab.free()
+	check(contexts==selected*6 and (source_only or cases==contexts*6),"L22 complete, no missing packet/mode")
+	print("L22 matrix shard=%d/%d selected=%d contexts=%d cases=%d failures=%d"%[shard,shards,selected,contexts,cases,failures]);quit(int(failures>0))
