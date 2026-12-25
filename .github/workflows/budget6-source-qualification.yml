@@ -1,0 +1,75 @@
+name: Sixth shared-budget increment source qualification
+on:
+  pull_request:
+    types: [opened, labeled, synchronize]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  source:
+    if: github.event_name == 'workflow_dispatch' || github.event.label.name == 'budget6-source' || ((github.event.action == 'opened' || github.event.action == 'synchronize') && github.event.pull_request.head.ref == 'lab/l38-budget-increase')
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        route: [orbital_defense, dead_colony, crimson_nebula, the_hive, event_horizon, final_armada, legacy, witness, clocks]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Install exact editor and import
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/count" "$RUNNER_TEMP/godot"
+          curl -fsSL --retry 2 https://github.com/godotengine/godot-builds/releases/download/4.7.2-stable/Godot_v4.7.2-stable_linux.x86_64.zip -o "$RUNNER_TEMP/godot.zip"
+          unzip -q "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP/godot"
+          godot="$RUNNER_TEMP/godot/Godot_v4.7.2-stable_linux.x86_64"
+          chmod +x "$godot"
+          echo "GODOT=$godot" >> "$GITHUB_ENV"
+          "$godot" --headless --path game --editor --import --quit > "$RUNNER_TEMP/count/import.log" 2>&1
+          git rev-parse HEAD > "$RUNNER_TEMP/count/source.txt"
+          git rev-parse HEAD:game > "$RUNNER_TEMP/count/game-tree.txt"
+      - name: Exact source and directed proofs
+        env:
+          ROUTE: ${{ matrix.route }}
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/count"
+          export XDG_DATA_HOME="$out/data"
+          if [ "$ROUTE" = legacy ]; then
+            "$GODOT" --headless --path game --script ../tools/l20_base_lineage_audit.gd > "$out/result.log" 2>&1
+            grep -Fx 'L20 lineage checks=12 failures=0' "$out/result.log"
+            grep '^L20 lineage {' "$out/result.log" | sed 's/^L20 lineage //' | cmp - docs/design/evidence/base-difficulty/L20-Source-Lineage.jsonl
+          elif [ "$ROUTE" = witness ]; then
+            "$GODOT" --headless --path game --script ../tools/l27_moving_witness_audit.gd > "$out/result.log" 2>&1
+            grep -Fx 'L27 moving witness audit: alternating closure both ingress; fixed lanes, insufficient cues, concurrency, impossible band, speed and reaction rejection; failures=0' "$out/result.log"
+            "$GODOT" --headless --path game --fixed-fps 60 --script ../tools/l22_sector_entry_matrix.gd res://rc/private_core_entry.tscn -- --plan="$GITHUB_WORKSPACE/docs/design/evidence/base-difficulty/Entry-Encounter-Plan.json" --shards=18 --shard=0 --limit=1 --revision=18 --source-only=1 > "$out/entry-preflight.log" 2>&1
+            grep -Fx 'L22 matrix shard=0/18 selected=1 contexts=6 cases=0 failures=0' "$out/entry-preflight.log"
+            cat "$out/entry-preflight.log" >> "$out/result.log"
+          elif [ "$ROUTE" = clocks ]; then
+            "$GODOT" --headless --path game --script ../tools/l38_direct_interval_audit.gd > "$out/direct.log" 2>&1
+            grep -Fx 'L38 actual direct failures=0' "$out/direct.log"
+            "$GODOT" --headless --path game --script ../tools/l38_group_cadence_audit.gd > "$out/group.log" 2>&1
+            grep -Fx 'L38 actual group failures=0' "$out/group.log"
+            "$GODOT" --headless --path game --script ../tools/l38_terminal_rate_audit.gd > "$out/terminal.log" 2>&1
+            grep -Fx 'L38 boss checked=12 failures=0' "$out/terminal.log"
+            grep -Fx 'L38 boss cancellation checked=4' "$out/terminal.log"
+            cat "$out/direct.log" "$out/group.log" "$out/terminal.log" > "$out/result.log"
+          else
+            "$GODOT" --headless --path game --script ../tools/l38_increment_modes_audit.gd -- "$ROUTE" > "$out/result.log" 2>&1
+            grep -Fx 'L38 derived checked=2 stress=1 failures=0' "$out/result.log"
+            "$GODOT" --headless --path game --script ../tools/l38_reprise_source_probe.gd -- "$ROUTE" > "$out/reprise.log" 2>&1
+            grep -Fx 'L38 SUMMARY count=3 failures=0' "$out/reprise.log"
+            "$GODOT" --headless --path game --script ../tools/l38_paid_budget_audit.gd -- "$ROUTE" > "$out/paid.log" 2>&1
+            grep -Fx 'L38 paid source failures=0' "$out/paid.log"
+            cat "$out/paid.log" >> "$out/result.log"
+            cat "$out/reprise.log" >> "$out/result.log"
+          fi
+          if grep -E 'SCRIPT ERROR:|^ERROR:' "$out/result.log" | grep -v 'resources still in use at exit'; then exit 1; fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: count-base-${{ matrix.route }}
+          path: |
+            ${{ runner.temp }}/count/*.log
+            ${{ runner.temp }}/count/*.txt

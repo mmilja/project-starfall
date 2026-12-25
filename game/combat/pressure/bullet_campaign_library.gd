@@ -442,7 +442,7 @@ static func compile(route:String,seed:String,expert:=false,paced_expert:=false,h
 	# grammar premiums in the initial source census (35-67q); the exact
 	# final grammar still must verify the entire route under 4096.
 	var reductions:Array=[]
-	if pressure_revision in [2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17] and expert:
+	if pressure_revision in [2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18] and expert:
 		var reserve_limit:=Dynamic.sector_q_limit(pressure_revision)-128
 		var estimated:int=base.total_q
 		for row in base.receipts:

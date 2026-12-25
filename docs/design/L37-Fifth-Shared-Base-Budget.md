@@ -71,3 +71,24 @@ infrastructure failure as a gameplay defeat.
 
 Local corrected invocation completed the six-context source-only preflight
 with zero failures; actual diagnostic flights also reached valid rows.
+
+## Completed exact benchmark
+
+Repaired head 438e8c42e32ef9b09c335c56565a13b6d6dd2652,
+game tree ec1bca6087347ab60f55d3737c4043b4193cb44c. Source qualification
+51808817990 (9/9) and focused Windows 51808817794 passed. Matched run
+51810456109 passed 19/19 jobs. Independently regenerated raw report
+byte-identical to aggregate artifact 17865760820: all 1,296 matched
+flights cleared, zero genuine defeats or unfinished. All six primaries
+cleared 72/72 in ×2. Normal / Bullet Hell / ×2 shot objects
+2,285 / 3,927 / 6,633; unshielded contacts 36 / 26 / 27. Incoming
+ordinary bolt contacts 2 / 2 / 2; body contacts 27 / 18 / 20;
+secondary 5 / 4 / 3; tether 2 / 2 / 2. No missing Normal-only
+hazards. Continue the agreed shared-base search, retaining all safety
+and source constraints. See L37-Completed-Summary.md and exact raw
+compressed records.
+
+Crimson produced 96 of the net 152 extra ×2 bolt commits, matching
+the seven additional Rook hulls in that sector. Colony added 30,
+Hive 14, Orbital 8, Horizon 3 and Armada 1. This is measured exposure,
+not a proportional increase in accepted projectile contacts.

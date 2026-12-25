@@ -1,0 +1,76 @@
+name: Sixth shared-budget increment matched entry calibration
+on:
+  pull_request:
+    types: [opened, labeled]
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  compare:
+    if: github.event_name == 'workflow_dispatch' || github.event.label.name == 'budget6-entry'
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      max-parallel: 18
+      matrix:
+        group: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17]
+    env:
+      GROUP: ${{ matrix.group }}
+      PLAN: docs/design/evidence/base-difficulty/Entry-Encounter-Plan.json
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Install exact editor and import
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/entry" "$RUNNER_TEMP/godot"
+          curl -fsSL --retry 2 https://github.com/godotengine/godot-builds/releases/download/4.7.2-stable/Godot_v4.7.2-stable_linux.x86_64.zip -o "$RUNNER_TEMP/godot.zip"
+          unzip -q "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP/godot"
+          godot="$RUNNER_TEMP/godot/Godot_v4.7.2-stable_linux.x86_64"
+          chmod +x "$godot"
+          echo "GODOT=$godot" >> "$GITHUB_ENV"
+          "$godot" --headless --path game --editor --import --quit > "$RUNNER_TEMP/entry/import.log" 2>&1
+          git rev-parse HEAD > "$RUNNER_TEMP/entry/source.txt"
+          git rev-parse HEAD:game > "$RUNNER_TEMP/entry/game-tree.txt"
+          sha256sum "$PLAN" tools/{l22_sector_entry_matrix,l06_encounter_matrix,l02_encounter_lab_smoke,r16_core_balance_baseline}.gd > "$RUNNER_TEMP/entry/pilots.txt"
+      - name: Run matched sector entry benchmark
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/entry/data"
+          XDG_DATA_HOME="$RUNNER_TEMP/entry/data" "$GODOT" --headless --path game --fixed-fps 60 --script ../tools/l22_sector_entry_matrix.gd res://rc/private_core_entry.tscn -- --plan="$GITHUB_WORKSPACE/$PLAN" --shards=18 --shard="$GROUP" --revision=18 > "$RUNNER_TEMP/entry/matrix.log" 2>&1
+          grep -Fx "L22 matrix shard=$GROUP/18 selected=2 contexts=12 cases=72 failures=0" "$RUNNER_TEMP/entry/matrix.log"
+          if grep -E 'SCRIPT ERROR:|^ERROR:' "$RUNNER_TEMP/entry/matrix.log" | grep -v 'resources still in use at exit'; then exit 1; fi
+      - name: Upload source-matched sector entry evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: base-entry-group-${{ matrix.group }}
+          path: |
+            ${{ runner.temp }}/entry/*.txt
+            ${{ runner.temp }}/entry/*.log
+  report:
+    needs: compare
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: base-entry-group-*
+          path: shards
+      - name: Verify source and compare complete matched cases
+        run: |
+          set -euo pipefail
+          for group in {0..17}; do sha256sum --check "shards/base-entry-group-$group/pilots.txt"; done
+          baseline=docs/design/evidence/base-difficulty/L37-Completed-rows.jsonl.gz
+          label=L37
+          python tools/l22_sector_entry_report.py --root shards --out evidence --plan docs/design/evidence/base-difficulty/Entry-Encounter-Plan.json --source "$(git rev-parse HEAD)" --game-tree "$(git rev-parse HEAD:game)" --shards 18 --revision 18 --baseline "$baseline" --baseline-label "$label"
+          cat evidence/summary.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: budget6-entry-complete-${{ github.event.pull_request.head.sha || github.sha }}
+          path: evidence
