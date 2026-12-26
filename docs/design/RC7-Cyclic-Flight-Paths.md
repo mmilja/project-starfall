@@ -376,3 +376,36 @@ has successful Orbital, Colony, Crimson, Hive, and Armada shards; all
 Horizon remains in progress at the time of this archive. This is not
 the staged-pressure, phase-certified verification; the new strict
 certificate requires its own live source proof.
+
+### Recurring commander branch proof (v2)
+
+The exact source certificate now reconstructs each original finite commander
+commit/cancel subset from the authenticated materialized source. It preserves
+the existing finite admission for every subset, then unions corresponding
+source-owned contact bands and time intervals conservatively before proving
+the complete periodic schedule. Different subsets may occur on successive
+rounds; the union does not assume one preferred branch forever. A change of
+hazard identity, channel or owner is rejected. Recurring orders still commit
+only when actual actors and their phase match the original contract.
+
+The source census (`tools/cyclic_route_certificate_census.gd`) calls the typed
+runtime builder on all nonterminal waves of the actual materialized source.
+It records uncovered waves explicitly. Orbital Normal root 240001: 9 of 18
+certified, including 1 commander packet (2 commit/cancel subsets); 7 held
+source waves, 1 volatile death-time wave, and 1 legacy Wraith sweep not
+reconstructible by the original finite geometry validator remain uncovered.
+
+Actual certified `r18_patrol_relief` Normal, same source and 300 ms entry
+policy: 23.85s clear, 8/8 kills, 8 repeat circuits, 16 emitted bolts, two
+accepted contacts, no independent escapes, no source errors, allowance 6.
+Both command alternatives were source-proved before admission; this actual
+flight does not claim both alternatives occurred. Period 1050 ticks,
+peak three, 73 sustainable cells. The ordinary campaign/menu still does not
+opt in. Volatile death phase, held sources and complete campaign coverage
+remain explicit preconditions for release.
+
+A separate full-sector comparison workflow runs the established native
+reference pilot on old and natural cyclic lifecycles in all 24 sector/mode
+pairs. It measures completion, dispositions and duration, not staged
+certificate readiness or the matched 300-ms entry benchmark. Up to two
+route shards run concurrently while the L42 benchmark is active.

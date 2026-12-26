@@ -8,7 +8,9 @@ const Pacing:=preload("res://combat/pressure/hardening_pacing.gd")
 const Cycle:=preload("res://combat/strategy/cyclic_flight.gd")
 const Proof:=preload("res://combat/strategy/cyclic_pressure_proof.gd")
 const RangeTool:=preload("res://combat/weapon_range.gd")
-const VERSION:=1
+const Commander:=preload("res://combat/strategy/commander_policy.gd")
+const Compiler:=preload("res://combat/strategy/strategy_packet_compiler.gd")
+const VERSION:=2
 
 static func _bad(reason:String)->Dictionary:return {"ok":false,"reason":reason}
 
@@ -40,8 +42,8 @@ static func build(manifest:Dictionary,wave_id:StringName,recovery:Dictionary)->D
 	var encounter:CombatEncounter=manifest.encounter
 	var matches:=encounter.waves.filter(func(w):return w.id==wave_id)
 	if matches.size()!=1 or matches[0].terminal_encounter!=null:return _bad("Expected one ordinary actual wave")
-	if manifest.get("commanders",{}).has(wave_id) or manifest.get("cells",{}).has(wave_id):
-		return _bad("Compound command/volatile alternative coverage required")
+	if manifest.get("cells",{}).has(wave_id):
+		return _bad("Volatile death-time alternative coverage required")
 	var w:WaveDefinition=matches[0]
 	var catalog:=Catalog.new(encounter)
 	if not catalog.errors.is_empty():return _bad("Invalid exact wave source")
@@ -66,28 +68,71 @@ static func build(manifest:Dictionary,wave_id:StringName,recovery:Dictionary)->D
 	if minima.is_empty():return _bad("No independent cyclic source")
 	for group in w.groups:
 		if minima.has(group.coordinator) or group.escorts.any(func(id):return minima.has(id)):return _bad("Persistent required formation source needs explicit branch coverage")
-	var options:={"tail_margin":RangeTool.PICKUP_RADIUS,"physical_reward":physical_rewards}
+	# Every legal commander subset can commit or cancel independently on
+	# each circuit. Conservatively union the corresponding source-owned
+	# contact intervals/bands; never count a favorable subset only.
+	var commander:Dictionary={}
+	if manifest.get("commanders",{}).has(wave_id):
+		commander=Commander.admit(encounter,w,manifest.commanders[wave_id])
+		if commander.is_empty():return _bad("Unadmitted exact commander source")
+	var count:=1 << (commander.get("orders",[]) as Array).size()
+	var union:={}
+	for mask in count:
+		var branch:=Compiler._copy(encounter,w)
+		var benc:CombatEncounter=branch.encounter
+		var bw:WaveDefinition=branch.wave
+		var options:={"tail_margin":RangeTool.PICKUP_RADIUS,"physical_reward":physical_rewards,"paid_passive":[],"rook_first":{}}
+		if not commander.is_empty():options.paid_passive.append(commander.owner.id)
+		for index in commander.get("orders",[]).size():
+			if (mask&(1<<index))==0:continue
+			var order:Dictionary=commander.orders[index]
+			for target in order.targets:
+				var actor:=Compiler._actor(bw,target.id)
+				match order.kind:
+					&"sync",&"alternate":options.rook_first[target.id]=target.at-actor.at_seconds
+					&"pincer":
+						if not Compiler._replace(benc,target.alternative):return _bad("Commander alternate source absent")
+					&"protect":actor.protected_spawn_ids.assign(target.recipients)
+					&"call":actor.attack_at_seconds=target.at-actor.at_seconds
+		var bc:=Catalog.new(benc)
+		if not bc.errors.is_empty():return _bad("Invalid exact commander branch")
+		# This is the actual already selected Expert armor contract, not
+		# a blanket license for arbitrary heavy actors in the dynamic gate.
+		var defense:Array[StringName]=[]
+		for actor in bw.spawns:
+			if actor.expert_defense_cycles in [2,3] and bc.enemies[actor.enemy_id].behavior==EnemyDefinition.Behavior.BASTION:
+				defense.append(actor.id)
+		options.volatile_roles=defense
+		var original:=_finite_geometry(bw,bc,options)
+		if not original.ok:return _bad("Exact original finite geometry not reconstructed (branch %d): %s"%[mask,original.get("reason","")])
+		for h in original.geometry.hazards:
+			var source:=_source(bw,h)
+			if source.is_empty() and not String(h.id).begins_with("rail:") and not String(h.id).begins_with("curve:"):
+				return _bad("Unmapped actual physical hazard "+String(h.id))
+			var envelope:Dictionary=h.duplicate(true)
+			envelope.channel=h.get("channel",h.id)
+			envelope.source=source if minima.has(source) else &""
+			if not union.has(h.id):union[h.id]=envelope
+			else:
+				var old:Dictionary=union[h.id]
+				if old.source!=envelope.source or old.channel!=envelope.channel or old.independent!=envelope.independent or old.closure!=envelope.closure:return _bad("Branch changes hazard owner or channel")
+				old.span=Vector2i(mini(old.span.x,envelope.span.x),maxi(old.span.y,envelope.span.y))
+				old.band=Vector2(minf(old.band.x,envelope.band.x),maxf(old.band.y,envelope.band.y))
+				old.cue=mini(old.cue,envelope.cue)
+	var hazards:Array=union.values()
+	var result:=Proof.choose(hazards,minima)
+	if not result.ok:return result
+	var certificate:={"ok":true,"version":VERSION,"source_signature":manifest.source_signature,
+		"wave":wave_id,"minimums":minima,"proof":result,"command_branches":count,"geometry_signature":Pacing.signature(hazards)}
+	certificate.make_read_only()
+	return certificate
+
+
+static func _finite_geometry(w:WaveDefinition,catalog:Catalog,options:Dictionary)->Dictionary:
 	var original:=Dynamic.legality(w,catalog,options)
 	if not original.ok and w.rails.is_empty() and w.tethers.is_empty() and String(original.get("reason","")).begins_with("Unreachable safe corridor"):
 		for safe:float in [72.0,648.0,216.0,504.0,144.0,576.0]:
 			options.safe_x=safe
 			var trial:=Dynamic.legality(w,catalog,options)
-			if trial.ok:
-				original=trial
-				break
-	if not original.ok:return _bad("Exact original finite geometry not reconstructed: "+str(original.get("reason","")))
-	var hazards:Array=[]
-	for h in original.geometry.hazards:
-		var source:=_source(w,h)
-		if source.is_empty() and not String(h.id).begins_with("rail:") and not String(h.id).begins_with("curve:"):
-			return _bad("Unmapped actual physical hazard "+String(h.id))
-		var envelope:Dictionary=h.duplicate(true)
-		envelope.channel=h.get("channel",h.id)
-		envelope.source=source if minima.has(source) else &""
-		hazards.append(envelope)
-	var result:=Proof.choose(hazards,minima)
-	if not result.ok:return result
-	var certificate:={"ok":true,"version":VERSION,"source_signature":manifest.source_signature,
-		"wave":wave_id,"minimums":minima,"proof":result,"geometry_signature":Pacing.signature(hazards)}
-	certificate.make_read_only()
-	return certificate
+			if trial.ok:return trial
+	return original
