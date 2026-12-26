@@ -73,6 +73,17 @@ func certify_cyclic_lab_packet(store:Node)->Dictionary:
 	_cyclic_periods[id]=result.proof.periods.duplicate(true)
 	return result
 
+func certify_cyclic_lab_route(store:Node)->Dictionary:
+	if not preload("res://rc/private_scope.gd").lab_store(store) or _time!=0.0 or not live_enemies.is_empty() or _strategy_manifest.is_empty() or _lab_packet_index>=0 or private_lab_terminal_only or not validation_errors.is_empty():
+		return {"ok":false,"reason":"Exact isolated full Lab route authority required"}
+	var result:Dictionary=preload("res://combat/strategy/cyclic_source_plan.gd").build_route(_strategy_manifest,core_sector_rewards)
+	if not result.ok:return result
+	var periods:={}
+	for id in result.certified:periods[id]=result.certified[id].proof.periods.duplicate(true)
+	_cyclic_flights=true
+	_cyclic_periods=periods
+	return result
+
 func enable_cyclic_flight_fixture(periods:Dictionary={}) -> bool:
 	if _time != 0.0 or not live_enemies.is_empty():return false
 	_cyclic_flights = true

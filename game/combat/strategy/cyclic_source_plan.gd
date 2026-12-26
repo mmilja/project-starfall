@@ -11,7 +11,8 @@ const RangeTool:=preload("res://combat/weapon_range.gd")
 const Commander:=preload("res://combat/strategy/commander_policy.gd")
 const Compiler:=preload("res://combat/strategy/strategy_packet_compiler.gd")
 const Volatile:=preload("res://combat/strategy/volatile_death.gd")
-const VERSION:=3
+const Historical:=preload("res://combat/strategy/cyclic_legacy_geometry.gd")
+const VERSION:=5
 
 static func _bad(reason:String)->Dictionary:return {"ok":false,"reason":reason}
 
@@ -49,6 +50,10 @@ static func build(manifest:Dictionary,wave_id:StringName,recovery:Dictionary)->D
 	var catalog:=Catalog.new(encounter)
 	if not catalog.errors.is_empty():return _bad("Invalid exact wave source")
 	var clear:WaveClear=catalog.clears[w.clear_id]
+	var raw:Dictionary=manifest.base.base if manifest.base.has("mode") else manifest.base
+	var is_historical:bool=not raw.get("added",{}).has(wave_id) and not manifest.get("proofs",{}).has(wave_id)
+	var held_source:bool=w.spawns.any(func(a):return not catalog.routes[a.route_id].exits_on_completion)
+	var historical:=is_historical and held_source
 	var minima:={}
 	var physical_rewards:Array[StringName]=[]
 	var death_bins:Array[Dictionary]=[{}]
@@ -56,12 +61,14 @@ static func build(manifest:Dictionary,wave_id:StringName,recovery:Dictionary)->D
 	for spawn in w.spawns:
 		var route:FlightRoute=catalog.routes[spawn.route_id]
 		var enemy:EnemyDefinition=catalog.enemies[spawn.enemy_id]
-		if not route.exits_on_completion:return _bad("Held/persistent stationary source coverage required")
+		if not route.exits_on_completion and not historical:return _bad("Held/persistent stationary source coverage required")
 		if not spawn.reward_id.is_empty():physical_rewards.append(spawn.id)
 		var nonretiring:=spawn.id in clear.required_carriers or recovery.has(spawn.id)
 		if Cycle.completion(w,spawn,nonretiring)!=Cycle.Completion.REPEAT:continue
 		var cycle_seconds:=Cycle.circuit_seconds(w,spawn,enemy,route)
-		if cycle_seconds<=0.0:return _bad("Independent source lacks real cycle")
+		if cycle_seconds<=0.0:
+			if historical and enemy.behavior in [EnemyDefinition.Behavior.TARGET,EnemyDefinition.Behavior.RELAY]:continue
+			return _bad("Independent source lacks real cycle")
 		var delay:=0.6 if enemy.behavior==EnemyDefinition.Behavior.MENDER else 0.0
 		for ambush in w.ambushes:
 			if ambush.spawn_id==spawn.id:delay+=ambush.reveal_start
@@ -99,7 +106,17 @@ static func build(manifest:Dictionary,wave_id:StringName,recovery:Dictionary)->D
 		if commander.is_empty():return _bad("Unadmitted exact commander source")
 	var count:=1 << (commander.get("orders",[]) as Array).size()
 	var union:={}
-	for mask in count:
+	var historical_peak:=-1
+	if historical:
+		var history:=Historical.build(w,catalog)
+		if not history.ok:return history
+		historical_peak=history.initial_peak
+		for h in history.hazards:
+			var envelope:Dictionary=h.duplicate(true)
+			envelope.source=h.owner if minima.has(h.owner) else &""
+			envelope.erase("owner")
+			union[h.id]=envelope
+	for mask in (0 if historical else count):
 		var branch:=Compiler._copy(encounter,w)
 		var benc:CombatEncounter=branch.encounter
 		var bw:WaveDefinition=branch.wave
@@ -140,6 +157,20 @@ static func build(manifest:Dictionary,wave_id:StringName,recovery:Dictionary)->D
 				admitted=_finite_geometry(bw,bc,death_options)
 			if not admitted.ok:return _bad("Original volatile branch rejected: "+str(admitted.get("reason","")))
 		var original:=_finite_geometry(bw,bc,options)
+		if not original.ok and is_historical and commander.is_empty() and volatile_slots.is_empty():
+			# Authored legacy sweep sources never used the dynamic fixed
+			# endpoint witness. Reconstruct their exact physical contact
+			# envelopes independently, preserving the original authored
+			# source and proving BOTH ingress paths using the approved
+			# staged allowance. Generated finite checks remain unchanged.
+			var history:=Historical.build(w,catalog)
+			if history.ok:
+				historical=true;historical_peak=history.initial_peak
+				for h in history.hazards:
+					var env:Dictionary=h.duplicate(true)
+					env.source=h.owner if minima.has(h.owner) else &""
+					env.erase("owner");union[h.id]=env
+				break
 		if not original.ok:return _bad("Exact original finite geometry not reconstructed (branch %d): %s"%[mask,original.get("reason","")])
 		for h in original.geometry.hazards:
 			var source:=_source(bw,h)
@@ -160,7 +191,7 @@ static func build(manifest:Dictionary,wave_id:StringName,recovery:Dictionary)->D
 	var result:=Proof.choose(hazards,minima)
 	if not result.ok:return result
 	var certificate:={"ok":true,"version":VERSION,"source_signature":manifest.source_signature,
-		"wave":wave_id,"minimums":minima,"proof":result,"command_branches":count,"death_bins":death_bins.size(),"volatile_reserve":death_reserve,"geometry_signature":Pacing.signature(hazards)}
+		"wave":wave_id,"minimums":minima,"proof":result,"command_branches":count,"death_bins":death_bins.size(),"historical":historical,"historical_initial_peak":historical_peak,"volatile_reserve":death_reserve,"geometry_signature":Pacing.signature(hazards)}
 	certificate.make_read_only()
 	return certificate
 
@@ -173,3 +204,32 @@ static func _finite_geometry(w:WaveDefinition,catalog:Catalog,options:Dictionary
 			var trial:=Dynamic.legality(w,catalog,options)
 			if trial.ok:return trial
 	return original
+
+## All-or-nothing actual route admission. Nonterminal packets with no
+## independent recurring hull keep their admitted original behavior. A
+## partial coverage report cannot enable recurrence anywhere in a route.
+static func build_route(manifest:Dictionary,recoveries:Dictionary)->Dictionary:
+	if not manifest.get("ok",false) or not manifest.has("encounter") or Pacing.signature(manifest.encounter)!=manifest.get("source_signature",""):
+		return _bad("Exact previously admitted route source required")
+	var encounter:CombatEncounter=manifest.encounter
+	var catalog:=Catalog.new(encounter)
+	if not catalog.errors.is_empty():return _bad("Invalid route source")
+	var accepted:={}
+	var unchanged:Array[StringName]=[]
+	var failures:={}
+	for wave in encounter.waves:
+		if wave.terminal_encounter!=null:continue
+		var reward_rows:Dictionary=recoveries.get(wave.id,{})
+		var clear:WaveClear=catalog.clears[wave.clear_id]
+		var independent:=wave.spawns.any(func(a):return Cycle.completion(wave,a,a.id in clear.required_carriers or reward_rows.has(a.id))==Cycle.Completion.REPEAT)
+		if not independent:
+			# No source receives recurring attacks or flight. Any actual
+			# formation retreat / world projectile remains the original
+			# authored branch; its existing budget receipt is unchanged.
+			unchanged.append(wave.id)
+			continue
+		var result:=build(manifest,wave.id,reward_rows)
+		if result.ok:accepted[wave.id]=result
+		else:failures[wave.id]=result.get("reason","Unknown source proof failure")
+	return {"ok":failures.is_empty(),"version":VERSION,"source_signature":manifest.source_signature,
+		"certified":accepted,"unchanged":unchanged,"failures":failures}

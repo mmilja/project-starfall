@@ -471,3 +471,64 @@ generic independent exits, zero defeats, ten accepted hits. Shot totals
 Normal45, BH79, BH×2 122, Expert48, Expert BH105. This is precursor
 evidence, not a fully staged production benchmark. Focused Windows
 CI for v2 passed; the six-route native full-sector comparison is running.
+
+### First complete four-mode native comparisons
+
+Run 52012869274 pinned to 61eb07f6b03a2558a5ef391d41100ba8cceea360,
+game tree d6b95d4c6bd7ddfbbecd18be893f58849f09392a. Exact same source
+signature and budget/settlement for each old/cyclic pair. Both complete
+routes, all modes, 16/16 clears. No independent route exits in cyclic
+flights. Conditional return reserve means one BH Orbital arrival avoids
+a previously triggered return (103→102); absolutely no added scalar
+or generic escape. Native instant-reaction reference, NOT staged
+certificate or 300ms balance signoff.
+
+| Sector/mode | Seconds, old→cyclic | Kills | Enemy bolts | Hits | Old→new route exits | Repeated circuits |
+|---|---:|---:|---:|---:|---:|---:|
+| Orbital N | 226.217→304.767 | 61→93 | 69→96 | 0→1 | 32→0 | 46 |
+| Orbital E | 217.650→275.067 | 65→98 | 107→111 | 0→1 | 33→0 | 33 |
+| Orbital BH | 229.167→307.633 | 61→102 | 109→165 | 0→2 | 42→0 | 76 |
+| Orbital EBH | 228.933→289.283 | 67→115 | 154→187 | 0→0 | 48→0 | 71 |
+| Colony N | 222.017→372.167 | 59→119 | 98→124 | 0→1 | 60→0 | 78 |
+| Colony E | 222.933→367.567 | 61→123 | 80→100 | 1→1 | 62→0 | 66 |
+| Colony BH | 231.667→376.883 | 56→131 | 144→213 | 2→3 | 75→0 | 113 |
+| Colony EBH | 230.733→395.200 | 64→146 | 141→225 | 0→1 | 82→0 | 131 |
+
+No failed source checks in these natural lifecycle probes. Remainder
+of full-route matrix continues independently.
+
+### Historical held geometry and all-or-nothing route admission
+
+The v3 permanent one-death reserve qualified all six selected volatile
+waves, raising selected source coverage to 103/144 (v2 97/144). v4 adds
+a separate actual historical envelope builder for original ungrouped
+Rook/Bastion/Needle/Wraith/Relay/Target, held finite action rounds and
+actual one-shot fixed rail fixtures. Exact actual route, held clock,
+readable tells, projectile/motion contact bounds. Original dynamic
+generated packets still pass their own unchanged finite validator.
+Orbital Normal selected source v4 16/18 (including a historical Wraith
+sweep reconstructed with periodic ingress path rather than a fixed
+endpoint), full Normal route at root1501 also 16/18. Actual certified
+held `guarded_dives` and `rook_lanes` both clear with no source errors.
+The full-route admission rejects incomplete proof without enabling
+the switch. Full all-or-nothing verified certification remains in progress.
+
+The first prototype historical proof applied a three-channel limit to
+all historical first circuits, even though the original authored
+reference did not use this dynamic generated-packet validator. v5
+preserves the original historical source and checks the owner-approved
+five-channel initial allowance, readable tells, one strong closure
+and both ingress paths throughout the complete periodic proof. This
+does NOT change original dynamic first-circuit admission (still two on
+teaching / three otherwise), nor does it introduce any real extra attack.
+
+**First full staged route success:** Orbital Normal native reference at
+root1501, actual source f7267b356518cd11588f1079b3e7d83d7d125f4b8dc61e650fe4156359958050,
+all 18 nonterminal waves certified by v5 before the route was enabled.
+307.117s clear (244.0s preboss, 63.117s actual boss), 93 arrivals/93
+kills, zero independent escapes, 79 hostile bolts, zero accepted
+hits, total/settled q2236, no source errors. Peak visible hulls8,
+living hulls9, 7 visible bolts, four physical hazard source keys;
+allowance reached seven. This is the first actual whole-route
+staged-phase proof, not a 300ms difficulty baseline or qualification
+of other modes. Complete campaign-wide qualification remains open.

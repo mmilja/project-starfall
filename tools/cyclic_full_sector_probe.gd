@@ -55,8 +55,16 @@ func verify()->void:
 			var d:=scene._waves
 			if not manifest.get("ok",false) or manifest.seed!=seed or scene.run.primary_tier!=rank or not scene.is_private_lab() or not d.validation_errors.is_empty():
 				check(false,"Actual strict source admission failed");await close_sector(scene);continue
-			if enabled and not d.enable_cyclic_flight_fixture():
-				check(false,"Cycle switch precondition failed");await close_sector(scene);continue
+			var certificate:={}
+			if enabled:
+				if option("--certified","0")=="1":
+					certificate=d.certify_cyclic_lab_route(lab)
+					if not certificate.ok:
+						print("CYCLE ROUTE CERTIFICATE "+JSON.stringify({"mode":mode,"route":route,"source":manifest.source_signature,"failures":certificate.get("failures",{}),"reason":certificate.get("reason",""),"certified":certificate.get("certified",{}).size(),"unchanged":certificate.get("unchanged",[])}))
+						check(not d._cyclic_flights,"Incomplete route proof cannot enable recurrence")
+						check(false,"Full route certificate incomplete");await close_sector(scene);continue
+				elif not d.enable_cyclic_flight_fixture():
+					check(false,"Cycle switch precondition failed");await close_sector(scene);continue
 			if pair_signature.has(mode):check(pair_signature[mode]==manifest.source_signature,"Same source in matched full-sector pair")
 			else:pair_signature[mode]=manifest.source_signature
 			var arrivals:={}
@@ -112,7 +120,7 @@ func verify()->void:
 			if not bad.is_empty():errors.append("plan source "+JSON.stringify(bad))
 			var dispositions:={}
 			for outcome in outcomes.values():dispositions[outcome]=int(dispositions.get(outcome,0))+1
-			row.merge({"mode":mode,"cyclic":enabled,"pressure_revision":20,"source_signature":manifest.source_signature,"arrivals":arrivals.size(),"dispositions":dispositions,"unclassified":arrivals.size()-outcomes.size(),"repeat_count":repeat_count,"bolts":bolts[0],"errors":errors,"pilot":"native-reference-careful","crowd":crowd.report()})
+			row.merge({"mode":mode,"cyclic":enabled,"pressure_revision":20,"source_signature":manifest.source_signature,"arrivals":arrivals.size(),"dispositions":dispositions,"unclassified":arrivals.size()-outcomes.size(),"repeat_count":repeat_count,"bolts":bolts[0],"errors":errors,"pilot":"native-reference-careful","crowd":crowd.report(),"certified":not certificate.is_empty()})
 			print("CYCLE SECTOR "+JSON.stringify(row))
 			if not errors.is_empty():failures+=1
 			d.enemy_entered.disconnect(entered);d.enemy_defeated.disconnect(killed);d.authored_enemy_exited.disconnect(departed);d.authored_enemy_withdrew.disconnect(withdrew);d.authored_panel_removed.disconnect(panel);d.enemy_flight_repeated.disconnect(repeated);d.wave_cleared.disconnect(settled_wave);scene.hostile_bolt_committed.disconnect(bolt)
