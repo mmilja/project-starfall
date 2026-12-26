@@ -13,6 +13,8 @@ from pathlib import Path
 import shutil
 import subprocess
 import tempfile
+import time
+import urllib.error
 import urllib.request
 import zipfile
 
@@ -47,6 +49,22 @@ def run(command, env, log, cwd):
                                 stdout=stream, stderr=subprocess.STDOUT, check=False)
     if result.returncode:
         raise RuntimeError(log.read_text(encoding="utf-8", errors="replace")[-6000:])
+
+def read_engine_notice(url):
+    # The official source occasionally responds with transient 429/5xx errors.
+    # Never substitute a different notice or continue without the exact file.
+    for attempt in range(5):
+        try:
+            with urllib.request.urlopen(url, timeout=60) as response:
+                return response.read()
+        except urllib.error.HTTPError as error:
+            if error.code not in (429, 500, 502, 503, 504) or attempt == 4:
+                raise
+        except urllib.error.URLError:
+            if attempt == 4:
+                raise
+        time.sleep(2 ** attempt)
+
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
@@ -101,13 +119,15 @@ def main():
         if not args.pack_only:
             proof["exe_sha256"]=sha(exe)
         # Verify the same files that will be shipped. No explicit time limit.
+        # Hosted Windows has no WASAPI endpoint; Dummy affects only this smoke
+        # invocation, not the exported game or its ordinary audio defaults.
         extracted=work/"extracted"
         extracted.mkdir()
         for p in ([pack] if args.pack_only else [pack,exe]):
             shutil.copyfile(p,extracted/p.name)
             if sha(extracted/p.name)!=sha(p):raise RuntimeError("Copy checksum mismatch")
         command=[godot,"--main-pack",extracted/pack.name,"--headless"] if args.pack_only else [extracted/exe.name]
-        run([*command,"--fixed-fps","60","--log-file",out/"native-entry.log","--","--verify-rc7-l41-entry"],env,out/"console.log",extracted)
+        run([*command,"--audio-driver","Dummy","--fixed-fps","60","--log-file",out/"native-entry.log","--","--verify-rc7-l41-entry"],env,out/"console.log",extracted)
         logs=(out/"native-entry.log").read_text(encoding="utf-8",errors="replace")
         if MARKER not in logs or any(line.startswith(("SCRIPT ERROR:", "ERROR:")) and "resources still in use at exit" not in line for line in logs.splitlines()):
             raise RuntimeError(logs[-6000:])
@@ -121,8 +141,7 @@ def main():
             print("RC7 L41 matching-editor pack smoke passed; not a native Windows build")
             return
         for source,name in [("LICENSE.txt","Godot-LICENSE.txt"),("COPYRIGHT.txt","Godot-COPYRIGHT.txt")]:
-            with urllib.request.urlopen(f"https://raw.githubusercontent.com/godotengine/godot/{VERSION}-stable/{source}",timeout=60) as response:
-                (dist/name).write_bytes(response.read())
+            (dist/name).write_bytes(read_engine_notice(f"https://raw.githubusercontent.com/godotengine/godot/{VERSION}-stable/{source}"))
         (dist/"Credits.txt").write_text("Project Starfall: original project-created art and sound, AI-led development guided by human design and playtesting. Engine: Godot Engine contributors; see the bundled license and copyright notices.\n",encoding="utf-8")
         (dist/"Readme.txt").write_text("Project Starfall RC7 L41 - experimental Windows x86-64 candidate\n\nExtract all files and launch ProjectStarfall.exe. Choose Campaign. This candidate uses the L41 balance in its own save namespace; it does not overwrite ordinary or prior private saves. Extras / Test Lab includes the calibrated nonbanking stress mode.\nThe L41 benchmark cleared 1,296/1,296 isolated automated flights with a 300 ms reaction pilot; the 50-60% defeat objective is unmet. This candidate is for human testing, not final balance or native reference-PC performance sign-off.\n",encoding="utf-8")
         (dist/"Build.json").write_text(json.dumps(proof,indent=2)+"\n",encoding="utf-8")
