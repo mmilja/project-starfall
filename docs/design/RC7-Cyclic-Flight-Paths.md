@@ -183,3 +183,49 @@ kills, zero exits, three repeat circuits, seven emitted bolts, zero accepted
 hits and zero source errors. That is one real observation, not a balance
 conclusion. Six-route/five-mode preliminary probes precede a broader
 recurring geometry and full campaign test.
+
+### Recurring pressure is a separate qualification issue
+
+The existing finite gate is not a proof of later asynchronous circuit
+overlap. A new source-only diagnostic exports actual selected L42 route
+resources and the reconstructed finite contact envelopes. The analyzer
+expands three or more circuits of every recurring source with conservative
+one-tick repeat padding, retains existing 20px player-plus-grid margin,
+uses a slower 6px/60Hz steering grid from both original entry edges, and
+records the original independent-channel and closure ceilings separately.
+Unreconstructed historical/held/compound waves are explicitly marked
+incomplete, not counted as passes. It neither mutates the game nor admits
+a playable candidate. It omits arbitrary later volatile-death alternatives,
+commander timing branches, and unbounded asynchronous periods.
+
+First selected Normal source census: Orbital root 240001 (94 actual authored
+hulls), Armada root 240006 (205). All recurring paths examined have a visible
+attackable portion and continuous return closure. Of 18 Orbital nonterminal
+waves and 26 Armada waves, 7 and 20 finite geometries were reconstructed.
+In those bounded diagnostic envelopes, 4/7 and 11/20 respectively exceeded
+the existing three independent-channel ceiling at some later circuit;
+observed peaks 6 and 5. All 27 still had a conservative reachable corridor
+from both ingress edges and a reachable persistent safe grid cell over the
+reconstructed recurring bands. This is NOT a source proof or permission
+to drop the existing ceiling. It establishes why an exact recurring
+occupancy qualification is required rather than relying on the original
+finite certificate. Unreconstructed waves and other modes remain open.
+
+Reproduce with tools/cyclic_source_occupancy_probe.gd (default
+safe-alternates=0) and tools/cyclic_occupancy_analysis.py. Exact local source
+rows and analysis are archived under docs/design/evidence/cyclic-flight/.
+The game code remains identical to preliminary live probe head e65218d0.
+
+Further exact selected-source observations: Colony Bullet Hell ×2
+root240002 (135 authored hulls, 18 nonterminal waves) and Event Horizon
+Bullet Hell ×2 root240005 (214 hulls, 30 waves). The geometry diagnostic
+could reconstruct 12 and 25 respectively. Of those, 11/12 and 22/25
+exceeded the three-channel ceiling in later cycles; both peaked at five,
+never two strong closure envelopes at once. All retained an ingress
+corridor and reachable persistent safe grid cell in this bounded model.
+Across the four routes, 64 of 92 finite/held source waves reconstructed,
+48 had a later channel-count exceedance, 0 lost the conservative corridor.
+No independent path lacked visible occupancy or return continuity across
+648 authored hulls. The 28 unreconstructed waves and two untouched routes
+remain open, and multiple phase combinations/volatile branches still need
+complete proof. These diagnostics are deliberately not new admission gates.
