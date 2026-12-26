@@ -229,3 +229,27 @@ No independent path lacked visible occupancy or return continuity across
 648 authored hulls. The 28 unreconstructed waves and two untouched routes
 remain open, and multiple phase combinations/volatile branches still need
 complete proof. These diagnostics are deliberately not new admission gates.
+
+### First completed all-five-mode production probe
+
+Dead Colony r19_approach_rail, root 240002, exact game tree
+c46f4d74aeaac62754a26a2986dcef504a8ec034, workflow 52007323018,
+artifact 17936075608. All five flights cleared and no unclassified
+dispositions or independent exits occurred. The three actual hostile
+rail-panel removals did not count as player kills. Across five modes,
+47 arrivals → 44 player kills and 3 hostile-panel removals; zero defeats.
+
+| Mode | Entry tier | Seconds | Arrivals | Bolts | Accepted hits |
+|---|---:|---:|---:|---:|---:|
+| Normal | 6 | 49.100 | 9 | 13 | 0 |
+| Bullet Hell | 6 | 49.083 | 10 | 27 | 1 |
+| Bullet Hell ×2 | 6 | 59.850 | 10 | 45 | 1 |
+| Expert | 11 | 49.117 | 8 | 22 | 0 |
+| Expert Bullet Hell | 11 | 59.900 | 10 | 42 | 1 |
+
+All pilot command delays exactly 300 ms. Exact raw log archived. These
+are single encounter probe outcomes, not full sector duration or a
+complete matched L42 difficulty comparison. The Windows focused gate
+rejected missing full-workflow registration of the two new smokes before
+running Godot; both checks are now explicitly registered with the same
+failure assertions. The independent Ubuntu contract CI already passed.
