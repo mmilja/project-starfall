@@ -5,6 +5,7 @@ const CombatField := preload("res://combat/combat_field.gd")
 const Encounter = preload("res://combat/encounters/combat_encounter.gd")
 const Enemy = preload("res://combat/encounters/enemy_definition.gd")
 const Route = preload("res://combat/encounters/flight_route.gd")
+const CyclicFlight = preload("res://combat/strategy/cyclic_flight.gd")
 const Reward = preload("res://combat/encounters/encounter_reward.gd")
 const Spawn = preload("res://combat/encounters/spawn_event.gd")
 const Drop = preload("res://combat/encounters/timed_drop.gd")
@@ -31,6 +32,7 @@ signal enemy_entered(wave: int, actor: LiveEnemy)
 signal enemy_defeated(serial: int)
 signal authored_enemy_defeated(wave: int, source: StringName, position: Vector2)
 signal authored_enemy_exited(wave: int, source: StringName, position: Vector2)
+signal enemy_flight_repeated(wave: int, source: StringName, serial: int, cycle: int)
 signal authored_enemy_hit(wave: int, source: StringName, serial: int)
 signal priority_defeated(wave: StringName, source: StringName, before_first_attack: bool)
 signal pickup_spawned(kind: RunState.Pickup, position: Vector2)
@@ -51,6 +53,14 @@ var _curve_projector_by_index: Dictionary = {}
 var _rail_projector_by_resource: Dictionary = {}
 
 var _field: Rect2
+## Experimental candidate only. No ordinary campaign or Lab selector opts in
+## until the recurring role and budget proofs have been qualified.
+var _cyclic_flights := false
+
+func enable_cyclic_flight_fixture() -> bool:
+	if _time != 0.0 or not live_enemies.is_empty():return false
+	_cyclic_flights = true
+	return true
 
 
 class LiveEnemy:
@@ -85,6 +95,13 @@ class LiveEnemy:
 	var max_health: int
 	var required: bool
 	var started_at: float
+	var arrived_at: float
+	var cycle_index := 0
+	var cyclic := false
+	var return_started_at := -1.0
+	var return_points := PackedVector2Array()
+	func returning() -> bool:
+		return return_started_at >= 0.0
 	var previous_position: Vector2
 	var position: Vector2
 	var warned_attack_at := -INF
@@ -127,6 +144,7 @@ class LiveEnemy:
 		max_health = enemy.health
 		required = carrier
 		started_at = time
+		arrived_at = time
 		next_attack_at = time + event.attack_at_seconds
 		position = flight.points[0]
 		previous_position = position
@@ -906,6 +924,7 @@ func advance(time: float) -> void:
 		var carrier := _clear.required_carriers.has(spawn.id)
 		var entrant := LiveEnemy.new(_next_serial, spawn, definition, route, carrier,
 				_wave_started_at + spawn.at_seconds)
+		entrant.cyclic = _cyclic_flights and route.exits_on_completion and CyclicFlight.completion(_encounter.waves[wave_index],spawn,carrier)==CyclicFlight.Completion.REPEAT
 		entrant.ambush = _ambushes.get(spawn.id)
 		if entrant.ambush != null:
 			entrant.visibility = 0.0
@@ -941,6 +960,9 @@ func advance(time: float) -> void:
 				enemy.previous_position = enemy.position
 				enemy.position = enemy.withdraw_from.lerp(enemy.withdraw_to, clampf((_time - enemy.withdraw_at) / WITHDRAW_SECONDS, 0.0, 1.0))
 			continue
+		if enemy.returning():
+			_advance_flight_return(enemy)
+			continue
 		if enemy.command_route!=null and _due(enemy.command_junction_at):
 			enemy.route=enemy.command_route
 			enemy.command_route=null
@@ -956,6 +978,9 @@ func advance(time: float) -> void:
 		if enemy.definition.behavior == Enemy.Behavior.MENDER:
 			# Hold the route clock for the same interval used by the repair cue.
 			age -= clampf(age - enemy.spawn.attack_at_seconds + SPECIAL_WARNING, 0, SPECIAL_WARNING)
+		if enemy.cyclic and age + RunState.TIME_EPSILON >= enemy.route.travel_seconds:
+			_begin_flight_return(enemy)
+			continue
 		if enemy.route.exits_on_completion and not enemy.required and age + RunState.TIME_EPSILON >= enemy.route.travel_seconds:
 			if enemy.class_plan!=null:enemy.class_plan.interrupt(&"source_exit")
 			if enemy.support_plan!=null:enemy.support_plan.interrupt(&"source_exit")
@@ -976,6 +1001,53 @@ func advance(time: float) -> void:
 			if enemy.support_plan_selected:_support_role_plans.advance_actor(enemy,time,self)
 
 	_step_curves()
+
+
+## Recurring motion keeps the same actor and health. The initial candidate
+## covers source-owned clocked attacks; plan and recurring support bindings
+## are qualified separately before exposing this switch to any real profile.
+func _begin_flight_return(enemy:LiveEnemy)->void:
+	enemy.previous_position=enemy.position
+	enemy.position=enemy.route.position_at(enemy.route.travel_seconds)
+	enemy.return_points=CyclicFlight.return_path(enemy.route,enemy.radius,_field)
+	enemy.return_started_at=_time
+	enemy.next_attack_at=INF
+	enemy.lane_locked=false
+	enemy.well_pending.clear()
+	if enemy.class_plan!=null:enemy.class_plan.interrupt(&"cycle_complete")
+	if enemy.support_plan!=null:enemy.support_plan.interrupt(&"cycle_complete")
+
+
+func _advance_flight_return(enemy:LiveEnemy)->void:
+	var elapsed:=_time-enemy.return_started_at
+	enemy.previous_position=enemy.position
+	enemy.position=CyclicFlight.return_position(enemy.return_points,elapsed)
+	if elapsed+RunState.TIME_EPSILON<CyclicFlight.return_seconds(enemy.return_points):return
+	enemy.return_started_at=-1.0
+	enemy.return_points.clear()
+	enemy.cycle_index+=1
+	enemy.started_at=_time
+	enemy.next_attack_at=_time+(enemy.ambush.first_attack if enemy.ambush!=null else enemy.spawn.attack_at_seconds)
+	enemy.warned_attack_at=-INF
+	enemy.lane_index=0
+	enemy.rook_cadence_index=0
+	enemy.well_warning_index=0
+	enemy.expert_defense_commits=0
+	enemy.dive_contact=false
+	enemy.spent=false
+	enemy.core_open_until=0.0
+	enemy.commander_tell=false
+	enemy.command_first_at=-1.0
+	enemy.command_resume_at=-1.0
+	enemy.command_route=null
+	enemy.command_junction_at=-1.0
+	if not enemy.spawn.demonstration_module.is_empty():
+		# Equipment introduction remains one-shot.
+		enemy.next_attack_at=INF
+	if enemy.ambush!=null:
+		enemy.visibility=0.0
+		enemy.first_visible_at=-1.0
+	enemy_flight_repeated.emit(wave_index,enemy.spawn.id,enemy.serial,enemy.cycle_index)
 
 
 func _step_curves() -> void:
@@ -1091,7 +1163,7 @@ func repair_target(mender: LiveEnemy) -> LiveEnemy:
 const Wellwright:=preload("res://combat/strategy/wellwright_pattern.gd")
 
 func _resolve_wellwright(enemy:LiveEnemy)->void:
-	if enemy.withdrawing() or enemy.visibility<1.0 or enemy.position.y<0.0:return
+	if enemy.withdrawing() or enemy.returning() or enemy.visibility<1.0 or enemy.position.y<0.0:return
 	if enemy.spawn.firing_rate_multiplier==2:
 		_resolve_faster_wellwright(enemy)
 		return
@@ -1139,6 +1211,7 @@ func _resolve_faster_wellwright(enemy:LiveEnemy)->void:
 func resolve_specials() -> void:
 	# Projectile damage for this step has already been applied.
 	for enemy in live_enemies:
+		if enemy.returning():continue
 		if pending_pairs.has(enemy.spawn.id) and _due(enemy.next_attack_at):
 			enemy.spent = true
 			var children:Array=pending_pairs[enemy.spawn.id]
@@ -1166,6 +1239,7 @@ func resolve_specials() -> void:
 			pending_pairs.erase(enemy.spawn.id)
 			_support_commit(enemy,&"call",&"call",_time,admitted,{"reserved_count":admitted.size()})
 	for enemy in live_enemies:
+		if enemy.returning():continue
 		if enemy.definition.behavior==Enemy.Behavior.WELLWRIGHT:
 			_resolve_wellwright(enemy)
 			continue
@@ -1295,7 +1369,7 @@ func damage(enemy: LiveEnemy, amount: int) -> void:
 		# Compare the actual lethal hit against the authored first attack
 		# boundary, not the next volley after a prior attack has fired.
 		priority_defeated.emit(_encounter.waves[wave_index].id, enemy.spawn.id,
-			not _due(enemy.command_first_at if enemy.command_first_at>=0.0 else enemy.started_at + enemy.spawn.attack_at_seconds))
+			enemy.cycle_index==0 and not _due(enemy.command_first_at if enemy.command_first_at>=0.0 else enemy.arrived_at + enemy.spawn.attack_at_seconds))
 
 		if not enemy.spawn.reward_id.is_empty():
 			_award_reward(enemy.spawn.reward_id, enemy.position, &"kill", enemy.spawn.id,enemy.serial)
@@ -1719,9 +1793,9 @@ func _award_reward(reward_id: StringName, position: Vector2, proof := &"timed", 
 
 func _member(id: StringName, time: float) -> LiveEnemy:
 	for enemy in live_enemies:
-		if enemy.withdrawing() or enemy.spawn.id != id or time + RunState.TIME_EPSILON < enemy.started_at:
+		if enemy.withdrawing() or enemy.returning() or enemy.spawn.id != id or time + RunState.TIME_EPSILON < enemy.started_at:
 			continue
-		if enemy.route.exits_on_completion and time + RunState.TIME_EPSILON >= enemy.started_at + enemy.route.travel_seconds:
+		if enemy.route.exits_on_completion and not enemy.cyclic and time + RunState.TIME_EPSILON >= enemy.started_at + enemy.route.travel_seconds:
 			continue
 		return enemy
 	return null

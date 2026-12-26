@@ -92,3 +92,25 @@ sector tier floors, and mode multipliers.
 Do not promote this independent branch until the complete behavior and
 verification are available. The frozen L42 run is a before-state even when
 both tracks run concurrently.
+
+### First runtime witness (development fixture only)
+
+The draft now has an explicit, default-off director fixture switch. On a
+finite independent path, the same actor moves along the return leg and
+re-arms the basic direct or path attack. Godot 4.7.2 exact local tests:
+
+* Frozen, disabled Rook: 1 arrival, 1 exit, 0 cycles, 2 shots, 0 kills.
+* Enabled Rook: 1 arrival, 0 exits, 2 repeated cycles, 5 real emitted
+  volleys (all three circuits), 1 kill, 1 physical reward.
+* Enabled Needle: 1 arrival, 0 exits, 2 repeated cycles, repeatable real
+  swept dive contact on both completed circuits, 1 kill, 1 physical reward.
+* Both retain reduced HP across cycles, with the same actor object and serial;
+  no offence during return transit. Contract and live smokes: zero failures.
+
+No actual campaign or Lab selector enables this revision yet. Remaining
+integration includes explicit repeat binding in the class/support registries
+(their current serial admission is intentionally one-time), cycle-aware
+support scheduling, source-owned rail/curve/tether continuation, finite
+intent/armor windows, command/ambush route clock and reserve certificate
+updates, then source and full live qualification. Do not treat this fixture
+as evidence that all enemy types or encounters are implemented.

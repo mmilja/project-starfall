@@ -54,6 +54,7 @@ func _fire_from(enemy: WaveDirector.LiveEnemy, at: Vector2, time: float, output:
 
 func advance(enemies: Array[WaveDirector.LiveEnemy], time: float, ship_from: Vector2, ship_to: Vector2) -> void:
 	for enemy in enemies:
+		if enemy.returning():continue
 		var contact_start := 0.0
 		if enemy.ambush != null:
 			var previous_time := enemy.last_threat_at
@@ -201,6 +202,7 @@ func draw(canvas: Node2D, enemies: Array[WaveDirector.LiveEnemy], time: float, f
 	var needle := Color.WHITE if high else NEEDLE_COLOR
 	var rook := Color.WHITE if high else ROOK_COLOR
 	for enemy in enemies:
+		if enemy.returning():continue
 		if enemy.visibility>=1.0 and not enemy.withdrawing() and enemy.route.has_method("local_turn_tell"):
 			var tell:Dictionary=enemy.route.local_turn_tell(time-enemy.started_at)
 			if not tell.is_empty() and tell.anchor.is_equal_approx(enemy.position) and enemy.position.y>=0.0:
