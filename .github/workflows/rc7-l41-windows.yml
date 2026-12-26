@@ -1,0 +1,131 @@
+name: RC7 L41 isolated Windows candidate
+on:
+  pull_request:
+    types: [labeled]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  source:
+    if: github.event_name == 'workflow_dispatch' || github.event.label.name == 'rc7-l41-verify'
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        route: [orbital_defense, dead_colony, crimson_nebula, the_hive, event_horizon, final_armada]
+        seeds: [reference, campaign]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Install exact Godot editor and import
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/editor" "$RUNNER_TEMP/data" "$RUNNER_TEMP/config" "$RUNNER_TEMP/cache"
+          curl -fsSL --retry 2 https://github.com/godotengine/godot-builds/releases/download/4.7.2-stable/Godot_v4.7.2-stable_linux.x86_64.zip -o "$RUNNER_TEMP/editor.zip"
+          unzip -q "$RUNNER_TEMP/editor.zip" -d "$RUNNER_TEMP/editor"
+          godot="$RUNNER_TEMP/editor/Godot_v4.7.2-stable_linux.x86_64"
+          chmod +x "$godot"
+          echo "GODOT=$godot" >> "$GITHUB_ENV"
+          echo "XDG_DATA_HOME=$RUNNER_TEMP/data" >> "$GITHUB_ENV"
+          echo "XDG_CONFIG_HOME=$RUNNER_TEMP/config" >> "$GITHUB_ENV"
+          echo "XDG_CACHE_HOME=$RUNNER_TEMP/cache" >> "$GITHUB_ENV"
+          "$godot" --headless --path game --editor --import --quit > "$RUNNER_TEMP/import.log" 2>&1
+          if grep '^SCRIPT ERROR:' "$RUNNER_TEMP/import.log"; then exit 1; fi
+      - name: Verify price and physical source for all four campaign modes
+        env:
+          ROUTE: ${{ matrix.route }}
+          SEEDS: ${{ matrix.seeds }}
+        run: |
+          set -euo pipefail
+          args=("$ROUTE")
+          if [ "$SEEDS" = campaign ]; then args+=(--campaign-seeds); fi
+          "$GODOT" --headless --path game --script ../tools/rc7_l41_campaign_source_audit.gd -- "${args[@]}" > "$RUNNER_TEMP/source.log" 2>&1
+          grep -Fx 'RC7 L41 campaign source checked=4 failures=0' "$RUNNER_TEMP/source.log"
+          if grep -E '^SCRIPT ERROR:|^ERROR:' "$RUNNER_TEMP/source.log" | grep -v 'resources still in use at exit'; then exit 1; fi
+          git rev-parse HEAD > "$RUNNER_TEMP/source.txt"
+          git rev-parse HEAD:game > "$RUNNER_TEMP/game-tree.txt"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rc7-l41-source-${{ matrix.route }}-${{ matrix.seeds }}
+          path: |
+            ${{ runner.temp }}/source.log
+            ${{ runner.temp }}/source.txt
+            ${{ runner.temp }}/game-tree.txt
+  native:
+    if: github.event_name == 'workflow_dispatch' || github.event.label.name == 'rc7-l41-verify'
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Install exact Godot editor and export template
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $version = '4.7.2'
+          $release = "https://github.com/godotengine/godot-builds/releases/download/$version-stable"
+          $editorZip = Join-Path $env:RUNNER_TEMP 'godot.zip'
+          $templates = Join-Path $env:RUNNER_TEMP 'templates.tpz'
+          curl.exe --fail --silent --show-error --location --retry 2 "$release/Godot_v$version-stable_win64.exe.zip" --output $editorZip
+          if ($LASTEXITCODE -ne 0) { throw 'Editor download failed' }
+          curl.exe --fail --silent --show-error --location --retry 2 "$release/Godot_v$version-stable_export_templates.tpz" --output $templates
+          if ($LASTEXITCODE -ne 0) { throw 'Template download failed' }
+          Expand-Archive $editorZip (Join-Path $env:RUNNER_TEMP 'godot')
+          $editor = (Get-ChildItem (Join-Path $env:RUNNER_TEMP 'godot') -Recurse -Filter '*_console.exe' | Select-Object -First 1).FullName
+          if (-not $editor) { throw 'Console editor absent' }
+          $templateDir = Join-Path $env:APPDATA "Godot/export_templates/$version.stable"
+          New-Item -ItemType Directory -Force $templateDir | Out-Null
+          python -c "import shutil,sys,zipfile; from pathlib import Path; z=zipfile.ZipFile(sys.argv[1]); n='windows_release_x86_64.exe'; shutil.copyfileobj(z.open('templates/'+n),(Path(sys.argv[2])/n).open('wb'))" $templates $templateDir
+          if ($LASTEXITCODE -ne 0) { throw 'Template extraction failed' }
+          "GODOT_EDITOR=$editor" | Out-File $env:GITHUB_ENV -Append
+      - name: Native exported real RC7 entry
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $out = Join-Path $env:RUNNER_TEMP 'rc7-l41'
+          python tools/package_rc7_l41.py --godot "$env:GODOT_EDITOR" --output-dir $out
+          if ($LASTEXITCODE -ne 0) { throw 'RC7 native package verification failed' }
+      - name: Verify full four-mode campaign from exact exported candidate pack
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $out = Join-Path $env:RUNNER_TEMP 'rc7-l41'
+          $zip = (Get-ChildItem $out -Filter '*.zip' | Select-Object -First 1).FullName
+          Expand-Archive $zip (Join-Path $out 'extracted')
+          $pack = Join-Path $out 'extracted/ProjectStarfall.pck'
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'rc7-full-data'
+          $env:LOCALAPPDATA = Join-Path $env:RUNNER_TEMP 'rc7-full-local'
+          New-Item -ItemType Directory -Force $env:APPDATA,$env:LOCALAPPDATA | Out-Null
+          $script = (Resolve-Path tools/s19_strategy_four_modes_smoke.gd).Path
+          $log = & "$env:GODOT_EDITOR" --headless --main-pack $pack --fixed-fps 60 --script $script 2>&1
+          $code = $LASTEXITCODE
+          $log | Set-Content (Join-Path $out 'campaign.log')
+          $log | Select-Object -Last 25 | Write-Output
+          if ($code -ne 0 -or -not ($log | Select-String '^S19c actual four mode strategy clears=24 .*failures=0$') -or ($log | Select-String '^SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)')) { throw 'Exact RC7 full campaign verification failed' }
+      - name: Inventory the exact shipped PCK and map source assets
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $out = Join-Path $env:RUNNER_TEMP 'rc7-l41'
+          $zip = (Get-ChildItem $out -Filter '*.zip' | Select-Object -First 1).FullName
+          $digest = (Get-FileHash $zip -Algorithm SHA256).Hash.ToLowerInvariant()
+          $commit = (git rev-parse HEAD).Trim()
+          python tools/rc7_l41_pck_inventory.py $zip --archive-sha256 $digest --source $commit --source-checkout . --out (Join-Path $out 'inventory')
+          if ($LASTEXITCODE -ne 0) { throw 'Candidate pack inventory failed' }
+      - name: Upload native technical candidate and verification
+        uses: actions/upload-artifact@v4
+        with:
+          name: rc7-l41-windows-${{ github.event.pull_request.head.sha || github.sha }}
+          path: |
+            ${{ runner.temp }}/rc7-l41/*.zip
+            ${{ runner.temp }}/rc7-l41/*.sha256
+            ${{ runner.temp }}/rc7-l41/*.log
+            ${{ runner.temp }}/rc7-l41/inventory/*
+      - name: Upload failed verification logs only
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rc7-l41-windows-failed-${{ github.event.pull_request.head.sha || github.sha }}
+          path: ${{ runner.temp }}/rc7-l41/*.log

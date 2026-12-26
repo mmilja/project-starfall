@@ -1,0 +1,47 @@
+#!/usr/bin/env python3
+"""Compare the shared-base L41 increment against verified L40 300 ms controls."""
+import argparse
+import gzip
+import json
+import sys
+from pathlib import Path
+from l22_sector_entry_report import main as entry_report
+from l40_reaction_report import key, validate_timing
+from l12_bullet_stress_report import require
+
+def main():
+    parser = argparse.ArgumentParser()
+    for arg in ("root", "out", "plan", "baseline"):
+        parser.add_argument("--"+arg, required=True, type=Path)
+    for arg in ("source", "game-tree"):
+        parser.add_argument("--"+arg, required=True)
+    a = parser.parse_args()
+    base_rows = list(map(json.loads, gzip.open(a.baseline, "rt", encoding="utf-8")))
+    baseline = {key(r): r for r in base_rows}
+    require(len(base_rows)==len(baseline)==1296, "Invalid 300 ms control")
+    for r in base_rows:
+        validate_timing(r,300)
+        require(r["pressure_revision"]==17 and not r["error"] and not r["policy_fallback"], "Invalid baseline identity")
+    sys.argv = [sys.argv[0], "--root", str(a.root), "--out", str(a.out), "--plan", str(a.plan),
+        "--source", a.source, "--game-tree", a.game_tree, "--shards", "18",
+        "--revision", "19", "--baseline", str(a.baseline), "--baseline-label", "L40 300 ms"]
+    entry_report()
+    rows = list(map(json.loads,(a.out/"rows.jsonl").read_text().splitlines()))
+    require(len(rows)==1296 and set(map(key,rows))==set(baseline), "Wrong matched cohort")
+    for r in rows:
+        b=baseline[key(r)]
+        validate_timing(r,300)
+        require(not r["policy_fallback"], "Pilot fallback")
+        require(all(r[k]==b[k] for k in ("fit_primary","fit_secondary","fit_utility","aim","policy",
+          "effective_policy","entry_rank","enemy_seed","variant","observation_hold_ticks")), "Unrelated source or pilot change")
+        old={x["slot"]:x for x in b["actual_source_tuning"]}
+        new={x["slot"]:x for x in r["actual_source_tuning"]}
+        require(old.keys()<=new.keys(), "Roster removed prior actor")
+        for slot,o in old.items():
+            n=new[slot]
+            require(n["health"]>=o["health"] and n["interval_scale"]<=o["interval_scale"] and n["rate"]==o["rate"], "Unexpected cadence or durability regression")
+    with (a.out/"summary.md").open("a",encoding="utf-8") as f:
+        f.write("\nAll 1,296 candidate and 1,296 archived control flights verified at exactly 18 ticks (300 ms) command delay. Same seeds, fits, entry tiers and pilot. No injected error.\n")
+    print("L41 verified matched 300 ms latency and monotonic tuning")
+if __name__=="__main__":
+    main()
