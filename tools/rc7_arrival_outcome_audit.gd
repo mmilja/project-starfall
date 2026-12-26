@@ -92,4 +92,4 @@ func verify()->void:
 		if i<5:scene.get_node("%NextSector").pressed.emit();await scene_changed
 	check(session.attest_live_completion(store).get("qualification")==Session.RC2_RECORD_CLASS and live.profile==untouched,"Isolated complete campaign")
 	print("ARRIVAL AUDIT COMPLETE stages=",rows.size()," failures=",failures)
-	quit(int(failures!=0))
+	await close_scene(current_scene);store.free();await process_frame;await process_frame;quit(int(failures>0))
