@@ -100,7 +100,7 @@ static func _branch(source:CombatEncounter,wave:WaveDefinition,removed:Array)->D
 	return {"ok":true,"q":price.total,"duration":proof.geometry.duration,"geometry":Pacing.signature(proof.geometry)}
 
 static func compile(source:CombatEncounter,receipts:Array,rules:Array,budget_limit:=4096)->Dictionary:
-	if budget_limit not in [4096,Dynamic.COUNT_SECTOR_LIMIT,Dynamic.BUDGET_SECTOR_LIMIT]:return _bad("Unknown sector count budget")
+	if budget_limit not in [4096,Dynamic.COUNT_SECTOR_LIMIT,Dynamic.BUDGET_SECTOR_LIMIT,Dynamic.UNCAPPED_SECTOR_LIMIT]:return _bad("Unknown sector count budget")
 	if source==null or rules.is_empty() or rules.size()>8 or receipts.size()!=source.waves.size():return _bad("Invalid finite return source or rules")
 	var catalog:=Catalog.new(source)
 	if not catalog.errors.is_empty():return _bad("Invalid encounter")
@@ -117,7 +117,7 @@ static func compile(source:CombatEncounter,receipts:Array,rules:Array,budget_lim
 		if row.kind=="gate":tranche+=1
 		indices[w.id]=i;tranches[w.id]=tranche
 		total=row.end_q
-	if total<1 or total>budget_limit:return _bad("Invalid bounded sector debit")
+	if total<1 or (budget_limit!=Dynamic.UNCAPPED_SECTOR_LIMIT and total>budget_limit):return _bad("Invalid bounded sector debit")
 	var source_keys:={};var target_keys:={};var tranche_count:={};var by_target:={}
 	var normalized:Array[Dictionary]=[]
 	for rule in rules:

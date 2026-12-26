@@ -52,8 +52,16 @@ const SIXTH_BUDGET_LAYOUTS:=preload("res://combat/pressure/budget_increment_6_la
 # a bounded private sector experiment with more paid authored entries.
 const COUNT_SECTOR_LIMIT:=6144
 const BUDGET_SECTOR_LIMIT:=8192
+# Zero is an explicitly uncapped sector ledger for the new nonbanking
+# calibration revision. Historical signed profiles retain their old limits.
+const UNCAPPED_SECTOR_LIMIT:=0
 static func sector_q_limit(revision:int)->int:
-	return BUDGET_SECTOR_LIMIT if revision in [12,13,14,15,16,17,19] else (COUNT_SECTOR_LIMIT if revision in [8,9,10,11] else Price.MAX_Q)
+	if revision==19:return UNCAPPED_SECTOR_LIMIT
+	return BUDGET_SECTOR_LIMIT if revision in [12,13,14,15,16,17] else (COUNT_SECTOR_LIMIT if revision in [8,9,10,11] else Price.MAX_Q)
+
+static func sector_q_fits(revision:int,total:int)->bool:
+	var limit:=sector_q_limit(revision)
+	return total>0 and (limit==UNCAPPED_SECTOR_LIMIT or total<=limit)
 
 static func _bad(reason:String)->Dictionary:return {"ok":false,"reason":reason}
 
@@ -1479,7 +1487,7 @@ static func compile(route:String,seed:String,recipe:String,historical_normal:=fa
 		row.start_q=total;total+=cost;row.end_q=total;row.debit_q=cost
 		if row.kind=="gate":gates[wave.id]=row.start_q
 		row.make_read_only();receipts.append(row)
-	if gates.size()!=2 or receipts.back().kind!="terminal" or total>sector_q_limit(pressure_revision):return _bad("Bad gates or finite total")
+	if gates.size()!=2 or receipts.back().kind!="terminal" or not sector_q_fits(pressure_revision,total):return _bad("Bad gates or finite total")
 	receipts.make_read_only()
 	var manifest:={"ok":true,"version":VERSION,"route":route,"seed":seed,"recipe":recipe,"encounter":enc,"base":base,"base_signature":Pacing.signature(base.encounter),"source_signature":Pacing.signature(enc),"receipts":receipts,"total_q":total,"gates":gates,"wave_map":wave_map,"old_to_new":mapping,"added":added,"pools":pools,"tuned":tuned,"proofs":proofs}
 	if pressure_revision!=0:manifest.pressure_revision=pressure_revision

@@ -13,6 +13,8 @@ func count(m:Dictionary)->int:
 func _initialize()->void:
 	var requested:=OS.get_cmdline_user_args()
 	var checked:=0;var failed:=0;var stress_checked:=0
+	if Dynamic.sector_q_limit(19)!=0 or not Dynamic.sector_q_fits(19,8193) or Dynamic.sector_q_fits(17,8193) or Dynamic.sector_q_fits(19,0):
+		printerr("L41 sector limit contract failed");quit(1);return
 	for route:String in Dynamic.NormalRecipes:
 		if not requested.is_empty() and route not in requested:continue
 		for expert:bool in [false,true]:

@@ -442,7 +442,7 @@ static func compile(route:String,seed:String,expert:=false,paced_expert:=false,h
 	# grammar premiums in the initial source census (35-67q); the exact
 	# final grammar still must verify the entire route under 4096.
 	var reductions:Array=[]
-	if pressure_revision in [2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,19] and expert:
+	if pressure_revision in [2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17] and expert:
 		var reserve_limit:=Dynamic.sector_q_limit(pressure_revision)-128
 		var estimated:int=base.total_q
 		for row in base.receipts:
@@ -521,7 +521,7 @@ static func compile(route:String,seed:String,expert:=false,paced_expert:=false,h
 		row.start_q=total;total+=cost;row.end_q=total;row.debit_q=cost
 		if row.kind=="gate":gates[wave.id]=row.start_q
 		row.make_read_only();receipts.append(row)
-	if gates.size()!=2 or receipts.back().kind!="terminal" or total<=base.total_q or total>Dynamic.sector_q_limit(pressure_revision) or overlap<=0 or evidence.size()!=profiles.size() or evidence.size()<ceili(float(base.added.size())*.65):return _bad("Incomplete actual density ledger q=%d cap=%d base=%d overlap=%d evidence=%d profiles=%d added=%d"%[total,Dynamic.sector_q_limit(pressure_revision),base.total_q,overlap,evidence.size(),profiles.size(),base.added.size()]) if pressure_revision>=16 else _bad("Incomplete actual density ledger")
+	if gates.size()!=2 or receipts.back().kind!="terminal" or total<=base.total_q or not Dynamic.sector_q_fits(pressure_revision,total) or overlap<=0 or evidence.size()!=profiles.size() or evidence.size()<ceili(float(base.added.size())*.65):return _bad("Incomplete actual density ledger q=%d cap=%d base=%d overlap=%d evidence=%d profiles=%d added=%d"%[total,Dynamic.sector_q_limit(pressure_revision),base.total_q,overlap,evidence.size(),profiles.size(),base.added.size()]) if pressure_revision>=16 else _bad("Incomplete actual density ledger")
 	receipts.make_read_only()
 	var manifest:={"ok":true,"version":2 if paced_expert else VERSION,"mode":"expert_bullet_campaign" if expert else "bullet_campaign","route":route,"seed":seed,"base":base,"encounter":encounter,"base_signature":base.source_signature,"source_signature":Signature.signature(encounter),"receipts":receipts,"total_q":total,"gates":gates,"overlap_ticks":overlap,"evidence":evidence}
 	if pressure_revision!=0:manifest.pressure_revision=pressure_revision
