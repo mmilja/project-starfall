@@ -1,0 +1,47 @@
+name: L42 exact directed extra-arrival placement refinement
+on:
+  pull_request:
+    types: [labeled]
+permissions:
+  contents: read
+jobs:
+  probe:
+    if: github.event.label.name == 'l42-directed-probe'
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        route: [orbital_defense, dead_colony, crimson_nebula, the_hive, event_horizon, final_armada]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - name: Install exact editor and import
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/l42" "$RUNNER_TEMP/godot"
+          curl -fsSL --retry 2 https://github.com/godotengine/godot-builds/releases/download/4.7.2-stable/Godot_v4.7.2-stable_linux.x86_64.zip -o "$RUNNER_TEMP/godot.zip"
+          unzip -q "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP/godot"
+          godot="$RUNNER_TEMP/godot/Godot_v4.7.2-stable_linux.x86_64"
+          chmod +x "$godot"
+          echo "GODOT=$godot" >> "$GITHUB_ENV"
+          "$godot" --headless --path game --editor --import --quit > "$RUNNER_TEMP/l42/import.log" 2>&1
+          git rev-parse HEAD > "$RUNNER_TEMP/l42/source.txt"
+          git rev-parse HEAD:game > "$RUNNER_TEMP/l42/game-tree.txt"
+      - name: Test every selected arrival in actual directed branches
+        env:
+          ROUTE: ${{ matrix.route }}
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/l42"
+          export XDG_DATA_HOME="$out/data"
+          "$GODOT" --headless --path game --script ../tools/l42_directed_layout_probe.gd -- "$ROUTE" > "$out/layouts.log" 2>&1
+          grep -F 'L42 DIRECTED ' "$out/layouts.log"
+          if grep -E '^SCRIPT ERROR:|^ERROR:' "$out/layouts.log" | grep -v 'resources still in use at exit'; then exit 1; fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: l42-directed-${{ matrix.route }}
+          path: |
+            ${{ runner.temp }}/l42/*.log
+            ${{ runner.temp }}/l42/*.txt
