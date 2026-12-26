@@ -12,7 +12,7 @@ const Commander:=preload("res://combat/strategy/commander_policy.gd")
 const Compiler:=preload("res://combat/strategy/strategy_packet_compiler.gd")
 const Volatile:=preload("res://combat/strategy/volatile_death.gd")
 const Historical:=preload("res://combat/strategy/cyclic_legacy_geometry.gd")
-const VERSION:=6
+const VERSION:=7
 
 static func _bad(reason:String)->Dictionary:return {"ok":false,"reason":reason}
 

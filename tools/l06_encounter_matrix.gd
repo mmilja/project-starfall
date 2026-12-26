@@ -32,7 +32,7 @@ func median(values:Array)->Variant:
 	var mid:=values.size()/2
 	return snappedf(float(values[mid]) if values.size()%2==1 else (values[mid-1]+values[mid])/2.0,.001)
 
-func flight(scene:Sortie,policy:String,observation_hold_ticks:=0,reaction_ticks:=0,observer:Callable=Callable())->Dictionary:
+func flight(scene:Sortie,policy:String,observation_hold_ticks:=0,reaction_ticks:=0,observer:Callable=Callable(),ceiling_ticks:=MAX_FLIGHT_TICKS)->Dictionary:
 	var waves:=scene._waves;var ship:=scene._ship;var action:=scene.control_action(&"primary_fire")
 	var wave:WaveDefinition=scene.encounter.waves[waves.wave_index]
 	var chain:Array=scene._lab_packet_spec.get("chain_rows",[])
@@ -77,7 +77,7 @@ func flight(scene:Sortie,policy:String,observation_hold_ticks:=0,reaction_ticks:
 	waves.enemy_entered.connect(register);waves.authored_enemy_hit.connect(hit);waves.authored_enemy_defeated.connect(kill);waves.authored_enemy_exited.connect(leave);scene.hostile_bolt_committed.connect(bolt)
 	var reaction=ReactionBuffer.new(reaction_ticks) if reaction_ticks>0 else null
 	var peak:=0;var occupancy:=0.0;var rail_safe:=0;var rail_contact:=0;var ammo_spent:=0;var last_secondary_tick:=-180;var shot_ticks:=0
-	for tick in MAX_FLIGHT_TICKS:
+	for tick in ceiling_ticks:
 		if scene._trial_finished or not scene.run.is_alive():break
 		if not chain.is_empty():wave=scene.encounter.waves[waves.wave_index]
 		var target:=360.0;var cost:=INF;var visible:=false

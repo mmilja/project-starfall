@@ -656,3 +656,41 @@ including terminal outcomes in full-route testing. A genuine delayed
 Normal boss defeat was also present in the frozen L42 control, so
 compare the matched controls before changing balance. Do not equate
 native pilot completion with human enjoyment or the delayed matrix.
+
+### Frozen-candidate verification expansion (no difficulty changes)
+
+Historical world-projector reconstruction matches the current actual
+runtime: an old fixed world curve is one-shot even if its enabling
+Lens survives; already-physical actor events recur using their
+existing physical owner. No new attack source or repeat is introduced
+while the owner waits for all results. Selected exact Horizon BH×2
+root240005 source proof covered 28 recurring waves and two unchanged
+world-fixture-only waves, closing the previous historical stationary
+route gap by deriving the actual fixed curve contact envelope. This
+is source qualification, not an actual full-route clear.
+
+Natural precursor matrix all six routes / 24 mode pairs: all 24 old
+control clears, 22/24 cyclic clears and two alive unfinished Crimson
+Expert/EBH (both repaired as documented), no independent route escapes.
+Horizon actual Normal 333.250→629.250s, E295.500→582.933s,
+BH356.400→702.517s, EBH311.950→639.250s, all clear.
+Armada Normal261.333→481.867s, E263.450→473.917s,
+BH266.000→453.667s, EBH276.817→513.433s, all clear.
+Formation-authorized exits remain distinct from independent escapes;
+conditional formations can change realized arrivals while authored
+source and paid budgets stay identical.
+
+The exact delayed isolated entry benchmark is now separately wired
+for a source-only preflight of all 216 actual root/mode/packet contexts,
+then 1,296 actual flights with the established all-command 300ms
+FIFO and exact L42 starting rank, roster, fit, seed and receipt.
+The optional isolated observation window extends to 300 simulated
+seconds; unfinished is never treated as defeat. All certificates
+are computed by the actual Lab director, not assumed from a source
+census, and formation-only unchanged packets are explicitly marked.
+A full staged-route 300ms qualification workflow separately compares
+old and certified cyclic source including actual bosses across four
+campaign modes plus explicit BH×2 stress. Only the ×2 intended
+failure band is acceptable; non-×2 defeats are flagged for later
+balance review, not silently counted as success. Current owner
+direction is to wait for all results before tuning again.

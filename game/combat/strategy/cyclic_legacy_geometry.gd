@@ -11,6 +11,7 @@ const Rook:=preload("res://combat/strategy/rook_cadence.gd")
 const Direct:=preload("res://combat/strategy/direct_cadence.gd")
 const RangeTool:=preload("res://combat/weapon_range.gd")
 const Cycle:=preload("res://combat/strategy/cyclic_flight.gd")
+const GravityCurve:=preload("res://combat/encounters/gravity_curve.gd")
 
 static func _bad(reason:String)->Dictionary:return {"ok":false,"reason":reason}
 
@@ -128,7 +129,7 @@ static func _held_group(w:WaveDefinition,catalog:Catalog,group:WaveDefinition.Gr
 	return {"ok":true,"hazards":hazards}
 
 static func build(w:WaveDefinition,catalog:Catalog)->Dictionary:
-	if not w.escort_releases.is_empty()  or not w.curves.is_empty() or not w.tethers.is_empty():
+	if not w.escort_releases.is_empty()   or not w.tethers.is_empty():
 		return _bad("Historical group/curve/tether/ambush needs exact separate coverage")
 	var clear:WaveClear=catalog.clears[w.clear_id]
 	var hazards:Array=[]
@@ -201,6 +202,42 @@ static func build(w:WaveDefinition,catalog:Catalog)->Dictionary:
 		var result:=_held_group(w,catalog,group,clear)
 		if not result.ok:return result
 		hazards.append_array(result.hazards)
+	# Historical sealed world projectors are real fixed physical sources,
+	# possibly enabled by an actual living Lens. They are one-shot in the
+	# current candidate; only already-physical actor events recur. Do not
+	# add new attacks during this balance freeze.
+	for index in w.curves.size():
+		var event:WaveDefinition.CurveEvent=w.curves[index]
+		if not event.attack_id.is_empty() or not event.additional_mirrors.is_empty() or event.lead<0.25:
+			return _bad("Historical controller curve needs exact separate coverage")
+		var curve:=GravityCurve.new(event.mirrored)
+		var origin_owner:StringName=&""
+		if not event.emitter.is_empty():
+			var actor:SpawnEvent
+			for member in w.spawns:
+				if member.id==event.emitter:actor=member;break
+			if actor==null:return _bad("Missing historical real curve trigger")
+			var path:FlightRoute=catalog.routes[actor.route_id]
+			if event.physical_origin:
+				if w.ambushes.any(func(a):return a.spawn_id==actor.id):return _bad("Historical physical curve ambush unsupported")
+				origin_owner=actor.id
+				var at:=path.position_at(event.warning_at-actor.at_seconds)
+				if event.warning_at<actor.at_seconds or not Field.CLASSIC.has_point(at):return _bad("Historical physical curve source hidden")
+				for tick in range(floori(event.warning_at*60.0),ceili((event.warning_at+event.lead)*60.0)+1):
+					if path.position_at(tick/60.0-actor.at_seconds).distance_to(at)>.01:return _bad("Historical physical curve source moved during warning")
+				curve.origin=Vector2(720.0-at.x if event.mirrored else at.x,at.y)
+		elif event.physical_origin:return _bad("Missing historical physical curve owner")
+		var f:=roundi((event.warning_at+event.lead)*60.0)
+		var cue:=roundi(event.warning_at*60.0)
+		var start:=999999;var end:=-1;var band:=Vector2(INF,-INF)
+		for tick in range(1,91):
+			var a:=curve.position_at((tick-1)/60.0);var b:=curve.position_at(tick/60.0)
+			if minf(a.y,b.y)>881.0 or maxf(a.y,b.y)<847.0:continue
+			start=mini(start,f+tick-1);end=maxi(end,f+tick)
+			band.x=minf(band.x,minf(a.x,b.x)-5.0);band.y=maxf(band.y,maxf(a.x,b.x)+5.0)
+		if end<0:return _bad("Missing historical actual curve contact geometry")
+		var id:=StringName("curve:%d"%index)
+		hazards.append({"id":id,"channel":id,"kind":&"curve","span":Vector2i(start,end),"band":band,"cue":cue,"independent":true,"closure":false,"owner":origin_owner})
 	for i in w.rails.size():
 		var rail:=w.rails[i]
 		if not rail.attack_id.is_empty():return _bad("Historical controlled rail needs exact separate coverage")
