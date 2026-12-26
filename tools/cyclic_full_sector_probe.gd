@@ -37,6 +37,9 @@ func verify()->void:
 	var reaction_ms:=int(option("--reaction-ms","0"))
 	if reaction_ms not in [0,150,300]:quit(1);return
 	var reaction_ticks:=roundi(reaction_ms*60.0/1000.0)
+	var boss_fire:=option("--boss-fire","window")
+	if boss_fire not in ["window","hold"]:quit(1);return
+	hold_boss_primary=boss_fire=="hold"
 	if selected not in ["both","old","cyclic"]:quit(1);return
 	var lab:=Lab.fresh()
 	lab.set_meta("starfall_rc3_lab_strategy",true)
@@ -118,8 +121,15 @@ func verify()->void:
 			# Vastly longer observation window than ordinary reference
 			# route timings; any still live is an explicit unfinished outcome,
 			# never a defeat or false clear. No CI job timeout is introduced.
+			var contact_detail:Array[Dictionary]=[]
+			var detail:=func(e):
+				var actual:Dictionary=e.duplicate();actual.time=snappedf(scene.run.elapsed_time,.001);actual.wave=scene.encounter.waves[mini(d.wave_index,scene.encounter.waves.size()-1)].id
+				contact_detail.append(actual)
+			scene.run.core_damage_accepted.connect(detail)
 			var crowd:=PressureObserver.new()
 			var row:=play_row(scene,true,rank,"careful",observation_seconds*60,false,false,false,true,&"",crowd.sample,&"",&"",&"",reaction_ticks)
+			scene.run.core_damage_accepted.disconnect(detail)
+			var boss_hp:Array=Array(scene._terminal.hp).duplicate() if scene._terminal!=null else []
 			if not d.validation_errors.is_empty():errors.append_array(d.validation_errors)
 			if bolts[1]>0:errors.append("missing hostile source")
 			if enabled and row.clear:
@@ -135,7 +145,7 @@ func verify()->void:
 			var current_wave:StringName=d._encounter.waves[d.wave_index].id if d.wave_index<d._encounter.waves.size() else &""
 			var dispositions:={}
 			for outcome in outcomes.values():dispositions[outcome]=int(dispositions.get(outcome,0))+1
-			row.merge({"mode":mode,"cyclic":enabled,"pressure_revision":20,"source_signature":manifest.source_signature,"arrivals":arrivals.size(),"dispositions":dispositions,"unclassified":arrivals.size()-outcomes.size(),"repeat_count":repeat_count,"bolts":bolts[0],"errors":errors,"pilot":"native-reference-careful-delayed" if reaction_ticks>0 else "native-reference-careful","crowd":crowd.report(),"certified":not certificate.is_empty(),"remaining":remaining,"observation_limit_seconds":observation_seconds,"design_duration_limit_seconds":1200,"over_design_duration":row.seconds>1200.0,"last_wave":current_wave,"ship_position":scene._ship.position})
+			row.merge({"mode":mode,"cyclic":enabled,"pressure_revision":20,"source_signature":manifest.source_signature,"arrivals":arrivals.size(),"dispositions":dispositions,"unclassified":arrivals.size()-outcomes.size(),"repeat_count":repeat_count,"bolts":bolts[0],"errors":errors,"pilot":("native-reference-careful-delayed" if reaction_ticks>0 else "native-reference-careful")+("-boss-hold" if hold_boss_primary else ""),"boss_fire":boss_fire,"contact_detail":contact_detail,"boss_hp":boss_hp,"crowd":crowd.report(),"certified":not certificate.is_empty(),"remaining":remaining,"observation_limit_seconds":observation_seconds,"design_duration_limit_seconds":1200,"over_design_duration":row.seconds>1200.0,"last_wave":current_wave,"ship_position":scene._ship.position})
 			over_limit+=int(row.over_design_duration)
 			defeats+=int(not row.alive)
 			unfinished+=int(row.alive and not row.clear)

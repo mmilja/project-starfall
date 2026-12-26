@@ -10,6 +10,8 @@ var exclusive_priority_focus:=false
 # Opt-in second reference policy for L13. All earlier callers retain the
 # original exact direct-aim behavior; this is never a gameplay mutation.
 var roster_geometry_aim:=false
+# Explicit full-route qualification policy; old fixtures retain exact behavior.
+var hold_boss_primary:=false
 
 func primary_travel(scene:Sortie,dy:float)->float:
 	if roster_geometry_aim and scene._cannon.module_id=="threadbeam":return 0.0
@@ -189,6 +191,8 @@ func play_row(scene:Sortie,mouse:bool,rank:int,style:String,ceiling_ticks:=MAX_T
 			# through the actual visible side-crossing attack.
 			target=360.0;fire=true
 		if style=="delayed" and tick%120>=80:fire=false
+		# The continuous-fire policy still applies the identical FIFO to commands.
+		if hold_boss_primary and boss!=null:fire=true
 		# Optional delayed full-route reference. This policy has no
 		# secondary decision, unlike the matched entry matrix; do not
 		# invent one when adding latency. Every real movement and primary

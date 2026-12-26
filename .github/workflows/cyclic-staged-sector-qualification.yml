@@ -36,7 +36,7 @@ jobs:
         run: |
           set -euo pipefail
           export XDG_DATA_HOME="$RUNNER_TEMP/cycles/data"
-          "$GODOT" --headless --path game --fixed-fps 60 --script ../tools/cyclic_full_sector_probe.gd res://rc/private_core_entry.tscn -- --route="$ROUTE" --include-stress=1 --certified=1 --reaction-ms=300 --observation-seconds=2400 > "$RUNNER_TEMP/cycles/probe.log" 2>&1
+          "$GODOT" --headless --path game --fixed-fps 60 --script ../tools/cyclic_full_sector_probe.gd res://rc/private_core_entry.tscn -- --route="$ROUTE" --include-stress=1 --certified=1 --reaction-ms=300 --boss-fire=hold --observation-seconds=2400 > "$RUNNER_TEMP/cycles/probe.log" 2>&1
           grep -Fx "CYCLE SECTOR SUMMARY route=$ROUTE count=10 failures=0" "$RUNNER_TEMP/cycles/probe.log"
           if grep -E '^SCRIPT ERROR:|^ERROR:' "$RUNNER_TEMP/cycles/probe.log" | grep -v 'resources still in use at exit'; then exit 1; fi
       - uses: actions/upload-artifact@v4

@@ -12,7 +12,7 @@ const Commander:=preload("res://combat/strategy/commander_policy.gd")
 const Compiler:=preload("res://combat/strategy/strategy_packet_compiler.gd")
 const Volatile:=preload("res://combat/strategy/volatile_death.gd")
 const Historical:=preload("res://combat/strategy/cyclic_legacy_geometry.gd")
-const VERSION:=7
+const VERSION:=8
 
 static func _bad(reason:String)->Dictionary:return {"ok":false,"reason":reason}
 
@@ -128,7 +128,13 @@ static func build(manifest:Dictionary,wave_id:StringName,recovery:Dictionary)->D
 		# three-channel gate to an otherwise untouched original packet.
 		var authored_proof:Dictionary=manifest.get("proofs",{}).get(wave_id,{})
 		var reserve_tail:bool=not authored_proof.get("rows",[]).is_empty() or manifest.get("reprise_rules",{}).has(wave_id) or manifest.get("demo_specs",[]).any(func(d):return d.wave==wave_id) or manifest.get("return_rules",[]).any(func(d):return d.to_wave==wave_id)
-		var early:bool=manifest.get("rules",{}).get(wave_id,{}).get("early",false) or manifest.get("reprise_rules",{}).get(wave_id,{}).get("early",false) or manifest.get("demo_rules",[]).any(func(d):return d.wave==wave_id and d.early)
+		# Match StrategyGrammar.compile: an explicit strategy rule's early
+		# flag takes precedence over a repertoire/reprise default. The real
+		# standalone demo override uses the separately admitted demo rule.
+		var effective_rule:Dictionary=manifest.get("rules",{}).get(wave_id,manifest.get("reprise_rules",{}).get(wave_id,{}))
+		var early:bool=effective_rule.get("early",false)
+		for demo in manifest.get("demo_rules",[]):
+			if demo.wave==wave_id:early=demo.early
 		var options:={"tail_margin":RangeTool.PICKUP_RADIUS if reserve_tail else 0.0,"physical_reward":physical_rewards,"paid_passive":[],"rook_first":{},"early":early}
 		if not commander.is_empty():options.paid_passive.append(commander.owner.id)
 		for index in commander.get("orders",[]).size():
