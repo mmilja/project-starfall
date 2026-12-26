@@ -1,5 +1,6 @@
 extends SceneTree
 const Director := preload("res://combat/wave_director.gd")
+const Seed := preload("res://combat/core_attempt_seed.gd")
 const Threats := preload("res://combat/enemy_threats.gd")
 var failures := 0
 
@@ -47,13 +48,14 @@ func fixture(behavior:int)->CombatEncounter:
 	enc.waves=[wave]
 	return enc
 
-func run(behavior:int,cyclic:bool)->void:
+func run(behavior:int,cyclic:bool,planned:=false)->void:
 	var enc:=fixture(behavior)
 	var director:=Director.new(enc)
 	check(director.validation_errors.is_empty(),"Fixture is valid: "+str(director.validation_errors))
 	if not director.validation_errors.is_empty():return
 	if cyclic:check(director.enable_cyclic_flight_fixture(),"Explicit fixture opt-in")
 	director.reset()
+	if planned:check(director.install_existing_role_plans(enc.id,Seed.derive("%032x"%17,Seed.NORMAL),{&"wave":[&"independent"]}),"Admitted real role plan")
 	var threats:=Threats.new()
 	var counts:=[0,0,0,0,0,0] # entries, exits, repeats, fire, kills, rewards
 	var fire_cycles:={}
@@ -101,11 +103,54 @@ func run(behavior:int,cyclic:bool)->void:
 	else:
 		check(counts[0]==1 and counts[1]==1 and counts[2]==0 and counts[4]==0 and counts[5]==0,"Frozen old lifecycle unchanged")
 	check(director.wave_index==enc.waves.size(),"Wave completed")
+	if planned:
+		var plan_cycles:={}
+		for row in director.class_plan_events():
+			if row.has("source_kind"):plan_cycles[row.get("cycle",0)]=true
+		check(plan_cycles.has_all([0,1]),"Actual class plan commits survive rebind")
+		check(director.class_plan_events().all(func(e):return e.reason not in [&"unconfirmed_commit",&"invalid_actor_or_clock",&"not_visible"]),"No hidden/failed rebind")
+		print("CYCLIC PLAN behavior=",behavior," committed_cycles=",plan_cycles.keys())
 	print("CYCLIC LIVE behavior=",behavior," enabled=",cyclic," counters=",counts)
+
+func mine_support()->void:
+	var enc:=fixture(EnemyDefinition.Behavior.MINE_LAYER)
+	var director:=Director.new(enc)
+	check(director.validation_errors.is_empty(),"Mine fixture is valid: "+str(director.validation_errors))
+	if not director.validation_errors.is_empty():return
+	check(director.enable_cyclic_flight_fixture(),"Enable cyclic Mine Layer")
+	director.reset()
+	check(director.install_support_role_plans(enc.id,Seed.derive("%032x"%18,Seed.NORMAL),{&"wave":[&"independent"]}),"Admitted real support plan")
+	var seen:={}
+	var serials:={}
+	var reward:=[0]
+	director.pickup_spawned.connect(func(_kind,_pos):reward[0]+=1)
+	for tick in range(1,2700):
+		var time:=tick/60.0
+		director.advance(time)
+		director.resolve_specials()
+		for mine in director.mines:
+			var source=mine.threat_source
+			seen[source.authored_id]=true
+			serials[source.instance_serial]=true
+		if not director.live_enemies.is_empty():
+			var live:=director.live_enemies[0]
+			if live.cycle_index>=2 and seen.size()==3:director.damage(live,99)
+		director.resolve_clear()
+		if director.wave_index>=enc.waves.size():break
+	var cycles:={}
+	for e in director.support_plan_events():
+		if e.get("source_kind")==&"existing_support_fact" and e.effect==&"mine":cycles[e.get("cycle",0)]=true
+	check(seen.size()==3 and serials.size()==1 and cycles.has_all([0,1,2]),"Three separately committed mines, one persistent source")
+	check(reward[0]==1 and director.wave_index==enc.waves.size(),"Mine actor removed by kill and tails settle")
+	check(director.support_plan_events().all(func(e):return e.reason not in [&"unconfirmed_commit",&"invalid_actor_or_clock",&"not_visible",&"source_fact_mismatch"]),"Recurring support plan clock remains valid")
+	print("CYCLIC SUPPORT mines=",seen.keys()," committed_cycles=",cycles.keys())
 
 func _initialize()->void:
 	run(EnemyDefinition.Behavior.ROOK,false)
 	run(EnemyDefinition.Behavior.ROOK,true)
 	run(EnemyDefinition.Behavior.NEEDLE,true)
+	run(EnemyDefinition.Behavior.ROOK,true,true)
+	run(EnemyDefinition.Behavior.NEEDLE,true,true)
+	mine_support()
 	print("CYCLIC LIVE failures=",failures)
 	quit(0 if failures==0 else 1)

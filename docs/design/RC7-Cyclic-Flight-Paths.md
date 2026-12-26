@@ -114,3 +114,21 @@ support scheduling, source-owned rail/curve/tether continuation, finite
 intent/armor windows, command/ambush route clock and reserve certificate
 updates, then source and full live qualification. Do not treat this fixture
 as evidence that all enemy types or encounters are implemented.
+
+### Repeating admitted action plans (development fixture)
+
+The same serial can now restart its selected plan only when the old instance
+is finished and the exact same actor, plan, and next cycle are witnessed.
+Initial admission still rejects duplicate serials. Subsequent plan witness
+rows carry their circuit index; previously committed records remain immutable.
+Actual class-plan Rook volleys were committed in circuits 0, 1, 2 and
+Needle motion in circuits 0 and 1. Local repair, protection, mine, and guard
+support clocks follow the actor's next entry instead of the original wave
+absolute time. The Mine Layer fixture deployed three distinct real mines from
+one persistent source serial, with three matching support commitments and
+one kill/reward after all tails settled. No offense or remote protection
+during transit. Historical S02 class-plan and S05 support-lifecycle smokes
+also reproduced their exact expected summaries, zero failures.
+
+Rail, curve, tether, and other globally scheduled mechanics still require
+cycle-aware emission and exact physical proof; the profile remains off.

@@ -1047,6 +1047,13 @@ func _advance_flight_return(enemy:LiveEnemy)->void:
 	if enemy.ambush!=null:
 		enemy.visibility=0.0
 		enemy.first_visible_at=-1.0
+	if _existing_class_plans!=null and enemy.class_plan_selected:
+		_existing_class_plans.attach(enemy)
+		if enemy.class_plan==null:validation_errors.append("Cyclic class plan could not restart")
+		else:_existing_class_plans.advance_actor(enemy,_time)
+	if _support_role_plans!=null and enemy.support_plan_selected and _support_role_plans.repeatable(enemy):
+		_support_role_plans.attach(enemy)
+		if enemy.support_plan==null:validation_errors.append("Cyclic support plan could not restart")
 	enemy_flight_repeated.emit(wave_index,enemy.spawn.id,enemy.serial,enemy.cycle_index)
 
 
@@ -1275,6 +1282,7 @@ func resolve_specials() -> void:
 				mine.deploying_enemy_id = enemy.spawn.id
 				var mine_id := StringName("%s/%d/mine/%s" % [_encounter.id, wave_index, enemy.spawn.id])
 				if mine_slot>0:mine_id=StringName(String(mine_id)+"__rate2")
+				if enemy.cycle_index>0:mine_id=StringName(String(mine_id)+"__cycle_%d"%enemy.cycle_index)
 				mine.threat_source = ThreatSource.new(ThreatSource.Kind.MINE, mine_id, enemy.serial, mine.origin, deployed_at)
 				mines.append(mine)
 				_support_commit(enemy,mine_action,&"mine",_time,[],{"mine_id":mine_id,"origin":mine.origin,"active_at":mine.active_at,"ends_at":mine.ends_at})
@@ -1410,17 +1418,17 @@ func clear_blockers() -> Array[LiveEnemy]:
 static func intent_jammed(enemy: LiveEnemy, enemies: Array[LiveEnemy]) -> bool:
 	if not enemy.spawn.jammed_intent: return false
 	if enemy.spawn.jammer_source_id.is_empty(): return true
-	return enemies.any(func(owner: LiveEnemy): return owner.spawn.id == enemy.spawn.jammer_source_id and owner.visibility >= 1.0 and not owner.withdrawing() and owner.health > 0)
+	return enemies.any(func(owner: LiveEnemy): return owner.spawn.id == enemy.spawn.jammer_source_id and owner.visibility >= 1.0 and not owner.withdrawing() and not owner.returning() and owner.health > 0)
 
 
 static func active_jammer(owner: LiveEnemy, enemies: Array[LiveEnemy]) -> bool:
-	return owner.visibility >= 1.0 and owner.health > 0 and enemies.any(func(enemy: LiveEnemy): return enemy.spawn.jammer_source_id == owner.spawn.id and enemy.spawn.jammed_intent)
+	return owner.visibility >= 1.0 and not owner.returning() and owner.health > 0 and enemies.any(func(enemy: LiveEnemy): return enemy.spawn.jammer_source_id == owner.spawn.id and enemy.spawn.jammed_intent)
 
 
 # Physical plate belongs to this one ordinary, visible Bulwark. Neither
 # the owner nor the ally is globally immune; a shot must actually meet it.
 func bulwark_ally(owner:LiveEnemy)->LiveEnemy:
-	if owner==null or owner.definition.behavior!=Enemy.Behavior.BULWARK or owner not in live_enemies or owner.health<=0 or owner.visibility<1.0 or owner.withdrawing() or owner.spawn.protected_spawn_ids.size()!=1:return null
+	if owner==null or owner.definition.behavior!=Enemy.Behavior.BULWARK or owner not in live_enemies or owner.health<=0 or owner.visibility<1.0 or owner.withdrawing() or owner.returning() or owner.spawn.protected_spawn_ids.size()!=1:return null
 	var age:=_time-owner.started_at
 	var begin:=owner.spawn.protection_starts_at_seconds
 	if age<begin or age>=begin+owner.spawn.protection_seconds:return null
@@ -1432,7 +1440,7 @@ func bulwark_ally(owner:LiveEnemy)->LiveEnemy:
 
 func protecting_relay(enemy: LiveEnemy) -> LiveEnemy:
 	for relay in live_enemies:
-		if relay.visibility < 1.0 or relay.definition.behavior != Enemy.Behavior.RELAY or not (relay.spawn.protected_spawn_ids if relay.command_protected_ids.is_empty() else relay.command_protected_ids).has(enemy.spawn.id):
+		if relay.visibility < 1.0 or relay.returning() or relay.definition.behavior != Enemy.Behavior.RELAY or not (relay.spawn.protected_spawn_ids if relay.command_protected_ids.is_empty() else relay.command_protected_ids).has(enemy.spawn.id):
 			continue
 		var start := relay.started_at + relay.spawn.protection_starts_at_seconds
 		if _due(start) and not _due(start + relay.spawn.protection_seconds):

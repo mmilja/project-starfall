@@ -49,7 +49,7 @@ func _clear_tells()->void:
 
 func _member(live:Array,id:StringName):
 	for actor in live:
-		if actor.spawn.id==id and actor.health>0 and actor.visibility>=1.0 and not actor.withdrawing() and Field.CLASSIC.has_point(actor.position):return actor
+		if actor.spawn.id==id and actor.health>0 and actor.visibility>=1.0 and not actor.withdrawing() and not actor.returning() and Field.CLASSIC.has_point(actor.position):return actor
 	return null
 
 func _fact(order:Dictionary,state:StringName,at:float,source:int,serials:Array=[])->void:
