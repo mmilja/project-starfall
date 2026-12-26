@@ -532,3 +532,127 @@ living hulls9, 7 visible bolts, four physical hazard source keys;
 allowance reached seven. This is the first actual whole-route
 staged-phase proof, not a 300ms difficulty baseline or qualification
 of other modes. Complete campaign-wide qualification remains open.
+
+### Duration acceptance and lower-edge return recovery
+
+Marko chose a maximum acceptable sector duration of **900 simulated
+seconds (15 minutes)**. This is a design/verification threshold, NOT
+a gameplay timer, forced defeat or wave-cleanup action. Full diagnostic
+observations now default to 2400 simulated seconds (40 minutes), and
+clears, genuine defeats, alive unfinished and over-duration outcomes
+are reported separately. An optional --require-duration=1 qualification
+enforces it after observing the flight. No CI job timeout is introduced.
+
+First natural Crimson full-route run, exact shared L42 source and
+native policy: Normal and BH cleared in 749.433s and 746.883s,
+but Expert and EBH were both alive unfinished at 1200s. Source
+x10_split_low (expert_split_approach) remained at 6/6 HP, at the exact
+same bottom-edge Wraith route; in Expert it completed 78 circuits.
+No phantom enemies, extra rewards, or automatic exit. A 15-minute
+threshold alone would hide this gameplay issue.
+
+Corrective rule: an actual lower-edge path attacker returns through
+the top and a visible upper-screen recovery lane, keeping its source
+identity and HP, never firing or contacting the player during recovery.
+Its original threatening outward trajectory, attack clock, health,
+and rate remain intact; no enemy is discarded. Initial short upper
+return gave too brief an intercept window (47 repeats, still full HP).
+A longer, physically traversed upper recovery corridor made the exact
+same hull vulnerable. Regression contract proves same endpoints,
+actual top return and visible recovery. Exact repaired Expert natural
+flight 770.000s, 179/179 kills, one hit; EBH 829.900s, 219/219 kills,
+four hits, both genuine clears under 900s.
+
+Extend that physical recovery rule to any low-side-entry path attacker
+rather than the previous all-low path only. This is not a sector-specific
+health adjustment: the same path geometry criterion applies everywhere.
+Crimson Normal 300ms staged full-sector evidence:
+
+| Same source/fit/300ms native policy | Duration | Ordinary kills | Accepted hits | Outcome |
+|---|---:|---:|---:|---|
+| L42 old lifecycle | 303.433s | 102 | 13 | Boss defeat |
+| Low-only cyclic return | 959.917s | 174 | 13 | Boss defeat; over-duration |
+| General lower-entry visible recovery | 465.367s | 174 | 14 | Boss defeat; under-duration |
+
+The genuine boss defeat also occurs in the old L42 control, not a
+new #480 failure by itself. The revised return geometry roughly halved
+pursuit time while keeping all actual enemy kills. These are native
+reference pilot cases, not a human difficulty estimate or the matched
+entry matrix. Preserve difficulty; do not make encounters longer
+through an inaccessible or eternally escaping hull.
+
+### Native and delayed whole-sector evidence
+
+Full v5 Orbital staged actual source: all four native-mode routes
+cleared, 307.117 / 305.517 / 320.117 / 327.083s (Normal / Expert /
+BH / EBH), 93 / 98 / 102 / 115 kills, zero generic escapes or
+accepted hits. The full route proof is enabled only on the explicit
+nonbanking Lab fixture; no ordinary campaign selection changed.
+
+First delayed full route: Orbital Normal 296.383→561.383s, old
+44 kills vs cyclic 93, old 50 generic exits vs zero, 78→125
+hostile bolts, 2→3 accepted hits, both clear. Exact FIFO audit
+18 ticks each decision, no delayed command violations. This uses
+the existing native reference decisions (movement and primary trigger,
+no secondary decision); the separate 1,296 matched encounter
+matrix continues to test the established all-command policy.
+
+Natural Hive four-mode paired source diagnostic all eight clear:
+Normal 258.867→496.750s, Expert 247.600→471.083s,
+BH 256.617→480.267s, EBH 259.467→511.917s. All new route exits
+were actual formation-authorized dispositions; no independent
+generic escapes. Conditional return reserves explain actual arrival
+count differences, source and paid budget held identical.
+
+Historical marked sources: real ambush reveal delays and first
+attack clocks re-derived from the actual source, including the
+authored visible side marker, actual jammer relay link, visible
+projectile reaction travel, and real Wraith movement; the actual
+Expert Crimson root1503 source census certified all 27 waves
+before the most recent proof refinements. The recurring proof
+still uses the existing finite authority for generated dynamic
+packets: ordinary base/density packets use original visible-field
+geometry, directed compiler/reprise/demo/return packets use their
+explicit larger collection-tail geometry. Rechecking an ordinary
+base packet with the unrelated larger three-channel tail caused false
+reconstruction failures; this corrects the admission provenance,
+not its health, firing, count or initial proof requirements.
+Historical steady shooters/formation members use conservative
+always-reserved actual contact lanes after movement settles, never
+a synthetic new actor or an artificial stage unlock.
+
+Exact current Hive BH×2 selected source root240004: 24/27 recurring
+wave certificates and three stationary/formation-only unchanged
+waves. All six earlier false-negative finite checks were recovered
+by selecting the original source's correct visible-field proof tail;
+no original source gate is relaxed. Full actual route/mode runs still
+required. The v6 certificate includes actual low path return geometry
+and whole-route all-or-nothing admission.
+
+**Updated owner pacing decision (Dec 26, 23:19 Zagreb):** maximum
+acceptable sector duration is now **1,200 simulated seconds (20
+minutes)**, superseding 900 seconds above. It remains a design/
+qualification threshold rather than a game timer, with the same
+2,400-second diagnostic observation window. Prior rows retain their
+original recorded 900-second flags as historical evidence; current
+qualification recalculates against 1,200 seconds. The 16-minute boss
+loss would be within the new duration threshold, and the shorter
+recovery route remains desirable (no needless pursuit downtime).
+
+The full-sector diagnostic accepts an explicit Bullet Hell ×2 selection
+as a separate stress-only Lab case, including a real terminal boss.
+The default four campaign modes remain unchanged; ×2 still doubles
+only eligible ordinary source pressure, not an invented blanket boss
+multiplier. Its terminal results are reported separately from the
+existing isolated matched-entry matrix.
+
+**Updated acceptance decision (23:22–23:23 Zagreb):** freeze additional
+difficulty increases pending complete results. Normal and regular
+Bullet Hell must clear in matched automated validation; only the
+Bullet Hell ×2 stress experiment targets a 50–60% genuine-defeat
+band per primary at actual sector entry tier. Any Normal or regular
+Bullet Hell loss/unfinished outcome is explicitly a regression signal,
+including terminal outcomes in full-route testing. A genuine delayed
+Normal boss defeat was also present in the frozen L42 control, so
+compare the matched controls before changing balance. Do not equate
+native pilot completion with human enjoyment or the delayed matrix.

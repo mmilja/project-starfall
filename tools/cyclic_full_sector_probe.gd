@@ -28,7 +28,15 @@ func verify()->void:
 	var idx:=Session.CHAIN.find(route)
 	if idx<0:quit(1);return
 	var requested:=option("--mode","")
+	var modes:Array=MODES.duplicate()
+	if requested==Lab.STRESS_MODE or option("--include-stress","0")=="1":modes.append(Lab.STRESS_MODE)
+	if not requested.is_empty() and requested not in modes:quit(1);return
 	var selected:=option("--control","both")
+	var observation_seconds:=int(option("--observation-seconds","2400"))
+	if observation_seconds<=0:quit(1);return
+	var reaction_ms:=int(option("--reaction-ms","0"))
+	if reaction_ms not in [0,150,300]:quit(1);return
+	var reaction_ticks:=roundi(reaction_ms*60.0/1000.0)
 	if selected not in ["both","old","cyclic"]:quit(1);return
 	var lab:=Lab.fresh()
 	lab.set_meta("starfall_rc3_lab_strategy",true)
@@ -36,8 +44,11 @@ func verify()->void:
 	var live:=root.get_node("LocalProfile")
 	var live_before:Dictionary=live.profile.duplicate(true)
 	var count:=0
+	var over_limit:=0
+	var defeats:=0
+	var unfinished:=0
 	var pair_signature:={}
-	for mode in MODES:
+	for mode in modes:
 		if not requested.is_empty() and mode!=requested:continue
 		var rank:int=(Carry.EXPERT_BASE if mode in ["Expert","Expert Bullet Hell"] else Carry.NORMAL_BASE)[idx]
 		var seed:=ELab.attempt_seed(mode,1501+idx)
@@ -108,7 +119,7 @@ func verify()->void:
 			# route timings; any still live is an explicit unfinished outcome,
 			# never a defeat or false clear. No CI job timeout is introduced.
 			var crowd:=PressureObserver.new()
-			var row:=play_row(scene,true,rank,"careful",72000,false,false,false,true,&"",crowd.sample)
+			var row:=play_row(scene,true,rank,"careful",observation_seconds*60,false,false,false,true,&"",crowd.sample,&"",&"",&"",reaction_ticks)
 			if not d.validation_errors.is_empty():errors.append_array(d.validation_errors)
 			if bolts[1]>0:errors.append("missing hostile source")
 			if enabled and row.clear:
@@ -118,9 +129,18 @@ func verify()->void:
 			var plans:=d.class_plan_events()+d.support_plan_events()
 			var bad:=plans.filter(func(e):return e.reason in [&"unconfirmed_commit",&"invalid_actor_or_clock",&"not_visible",&"source_fact_mismatch"])
 			if not bad.is_empty():errors.append("plan source "+JSON.stringify(bad))
+			var remaining:Array=[]
+			for actor in d.live_enemies:
+				remaining.append({"serial":actor.serial,"id":actor.spawn.id,"model":actor.definition.model_key(),"hp":actor.health,"max_hp":actor.definition.health,"position":actor.position,"visible":actor.visibility,"targetable":d.can_damage(actor),"route":actor.route.id,"points":Array(actor.route.points),"travel":actor.route.travel_seconds,"exits":actor.route.exits_on_completion,"cyclic":actor.cyclic,"cycle_index":actor.cycle_index,"cycle_seconds":actor.cycle_seconds,"returning":actor.returning(),"required":actor.required,"protectors":actor.spawn.protected_spawn_ids,"ambush":actor.ambush!=null,"next_attack":actor.next_attack_at,"core_open_until":actor.core_open_until,"age":scene.run.elapsed_time-actor.started_at})
+			var current_wave:StringName=d._encounter.waves[d.wave_index].id if d.wave_index<d._encounter.waves.size() else &""
 			var dispositions:={}
 			for outcome in outcomes.values():dispositions[outcome]=int(dispositions.get(outcome,0))+1
-			row.merge({"mode":mode,"cyclic":enabled,"pressure_revision":20,"source_signature":manifest.source_signature,"arrivals":arrivals.size(),"dispositions":dispositions,"unclassified":arrivals.size()-outcomes.size(),"repeat_count":repeat_count,"bolts":bolts[0],"errors":errors,"pilot":"native-reference-careful","crowd":crowd.report(),"certified":not certificate.is_empty()})
+			row.merge({"mode":mode,"cyclic":enabled,"pressure_revision":20,"source_signature":manifest.source_signature,"arrivals":arrivals.size(),"dispositions":dispositions,"unclassified":arrivals.size()-outcomes.size(),"repeat_count":repeat_count,"bolts":bolts[0],"errors":errors,"pilot":"native-reference-careful-delayed" if reaction_ticks>0 else "native-reference-careful","crowd":crowd.report(),"certified":not certificate.is_empty(),"remaining":remaining,"observation_limit_seconds":observation_seconds,"design_duration_limit_seconds":1200,"over_design_duration":row.seconds>1200.0,"last_wave":current_wave,"ship_position":scene._ship.position})
+			over_limit+=int(row.over_design_duration)
+			defeats+=int(not row.alive)
+			unfinished+=int(row.alive and not row.clear)
+			if option("--require-duration","0")=="1" and enabled and (row.over_design_duration or row.alive and not row.clear):
+				errors.append("Design duration gate: clear by 1200 simulated seconds required for survivors")
 			print("CYCLE SECTOR "+JSON.stringify(row))
 			if not errors.is_empty():failures+=1
 			d.enemy_entered.disconnect(entered);d.enemy_defeated.disconnect(killed);d.authored_enemy_exited.disconnect(departed);d.authored_enemy_withdrew.disconnect(withdrew);d.authored_panel_removed.disconnect(panel);d.enemy_flight_repeated.disconnect(repeated);d.wave_cleared.disconnect(settled_wave);scene.hostile_bolt_committed.disconnect(bolt)
@@ -128,6 +148,7 @@ func verify()->void:
 			count+=1
 	check(lab.profile==lab_before and live.profile==live_before and not FileAccess.file_exists(lab.save_path),"No banking in full sector comparison")
 	lab.free()
-	check(count==(4 if requested.is_empty() else 1)*(2 if selected=="both" else 1),"Complete full-sector requested cases")
+	check(count==(modes.size() if requested.is_empty() else 1)*(2 if selected=="both" else 1),"Complete full-sector requested cases")
+	print("CYCLE PACING SUMMARY route=",route," count=",count," over_1200s=",over_limit," genuine_defeats=",defeats," alive_unfinished=",unfinished)
 	print("CYCLE SECTOR SUMMARY route=",route," count=",count," failures=",failures)
 	quit(int(failures>0))

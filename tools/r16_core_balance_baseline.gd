@@ -49,7 +49,7 @@ func seeded_shapes(route:String)->Dictionary:
 		Fit.HORIZON:return horizon_roots()
 		_:return armada_roots()
 
-func play_row(scene:Sortie,mouse:bool,rank:int,style:String,ceiling_ticks:=MAX_TICKS,stop_on_physical:=false,stop_on_fleet:=false,stop_on_terminal:=false,require_no_bank:=true,stop_at_wave: StringName=&"", observer: Callable=Callable(),salvage_target:StringName=&"",priority_wave:StringName=&"",priority_actor:StringName=&"")->Dictionary:
+func play_row(scene:Sortie,mouse:bool,rank:int,style:String,ceiling_ticks:=MAX_TICKS,stop_on_physical:=false,stop_on_fleet:=false,stop_on_terminal:=false,require_no_bank:=true,stop_at_wave: StringName=&"", observer: Callable=Callable(),salvage_target:StringName=&"",priority_wave:StringName=&"",priority_actor:StringName=&"",reaction_ticks:=0)->Dictionary:
 	var waves:=scene._waves
 	var ship:=scene._ship
 	var action:=scene.control_action(&"primary_fire")
@@ -82,6 +82,7 @@ func play_row(scene:Sortie,mouse:bool,rank:int,style:String,ceiling_ticks:=MAX_T
 	var seen_boss:=false
 	var rail_witness:={}
 	var priority_seen:=false
+	var reaction=preload("l40_reaction_buffer.gd").new(reaction_ticks) if reaction_ticks>0 else null
 	for tick in ceiling_ticks:
 		if not scene.run.is_alive() or (scene._terminal!=null and scene._terminal.outcome!=Terminal.Outcome.FIGHTING):break
 		if stop_on_physical and scene.encounter.waves[waves.wave_index].curves.any(func(c):return c.physical_origin):break
@@ -188,6 +189,14 @@ func play_row(scene:Sortie,mouse:bool,rank:int,style:String,ceiling_ticks:=MAX_T
 			# through the actual visible side-crossing attack.
 			target=360.0;fire=true
 		if style=="delayed" and tick%120>=80:fire=false
+		# Optional delayed full-route reference. This policy has no
+		# secondary decision, unlike the matched entry matrix; do not
+		# invent one when adding latency. Every real movement and primary
+		# command uses the same fixed-step FIFO as L41/L42.
+		if reaction!=null:
+			var command:Dictionary=reaction.step(tick,target,fire,false)
+			if command.is_empty():target=ship.position.x;fire=false
+			else:target=float(command.target);fire=bool(command.fire)
 		if fire:Input.action_press(action)
 		else:Input.action_release(action)
 		var ship_before:=ship.position
@@ -217,6 +226,11 @@ func play_row(scene:Sortie,mouse:bool,rank:int,style:String,ceiling_ticks:=MAX_T
 		"hits":accepted[0],"contact_waves":contact_waves,"rail_witness":rail_witness,"shields_spent":accepted[1],"end_tier":scene.run.primary_tier,"peak_tier":peak_tier,"kill_count":kill_delays.size(),"median_kill_after_first_damage":snappedf(kill_delays[kill_delays.size()/2],.001) if not kill_delays.is_empty() else -1.0,
 		"offers":recovery.trace.filter(func(r):return r.get("outcome")==Drop.Outcome.OFFERED).size(),"collected":recovery.trace.filter(func(r):return r.get("removed")==&"collected").size(),"capsules":scene._range.capsule_trace.filter(func(r):return r.get("outcome")=="collected").size(),"gates":gates}
 	check(waves.validation_errors.is_empty() and (not clear or row.source_q==row.settled_q) and (not require_no_bank or not scene._victory_saved),"Actual route ledger and expected banking scope")
+	if reaction!=null:
+		var audit:Dictionary=reaction.evidence()
+		row.reaction=audit
+		if audit.violations!=0 or audit.applied!=maxi(0,audit.submitted-reaction_ticks) or audit.pending!=mini(audit.submitted,reaction_ticks) or (audit.applied>0 and (audit.first_applied_tick!=reaction_ticks or audit.min_delay!=reaction_ticks or audit.max_delay!=reaction_ticks)):
+			check(false,"Invalid delayed full-sector command timing")
 	print("R16 row ",JSON.stringify(row))
 	return row
 

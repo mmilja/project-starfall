@@ -12,7 +12,7 @@ const Commander:=preload("res://combat/strategy/commander_policy.gd")
 const Compiler:=preload("res://combat/strategy/strategy_packet_compiler.gd")
 const Volatile:=preload("res://combat/strategy/volatile_death.gd")
 const Historical:=preload("res://combat/strategy/cyclic_legacy_geometry.gd")
-const VERSION:=5
+const VERSION:=6
 
 static func _bad(reason:String)->Dictionary:return {"ok":false,"reason":reason}
 
@@ -67,13 +67,13 @@ static func build(manifest:Dictionary,wave_id:StringName,recovery:Dictionary)->D
 		if Cycle.completion(w,spawn,nonretiring)!=Cycle.Completion.REPEAT:continue
 		var cycle_seconds:=Cycle.circuit_seconds(w,spawn,enemy,route)
 		if cycle_seconds<=0.0:
-			if historical and enemy.behavior in [EnemyDefinition.Behavior.TARGET,EnemyDefinition.Behavior.RELAY]:continue
+			if historical and not route.exits_on_completion and enemy.behavior in [EnemyDefinition.Behavior.TARGET,EnemyDefinition.Behavior.RELAY,EnemyDefinition.Behavior.ROOK,EnemyDefinition.Behavior.BASTION]:continue
 			return _bad("Independent source lacks real cycle")
 		var delay:=0.6 if enemy.behavior==EnemyDefinition.Behavior.MENDER else 0.0
 		for ambush in w.ambushes:
 			if ambush.spawn_id==spawn.id:delay+=ambush.reveal_start
 		var outbound_ticks:=ceili((cycle_seconds+delay)*60.0)
-		var return_path:=Cycle.certified_return_path(route) if spawn.id in volatile_slots else Cycle.return_path(route,enemy.radius)
+		var return_path:=Cycle.certified_return_path(route) if spawn.id in volatile_slots else Cycle.actor_return_path(route,enemy)
 		var return_ticks:=roundi(Cycle.return_seconds(return_path)*60.0)
 		if spawn.id in volatile_slots:
 			death_bins=Compiler._death_bins(spawn,route,enemy.radius)
@@ -120,7 +120,16 @@ static func build(manifest:Dictionary,wave_id:StringName,recovery:Dictionary)->D
 		var branch:=Compiler._copy(encounter,w)
 		var benc:CombatEncounter=branch.encounter
 		var bw:WaveDefinition=branch.wave
-		var options:={"tail_margin":RangeTool.PICKUP_RADIUS,"physical_reward":physical_rewards,"paid_passive":[],"rook_first":{}}
+		# Use the same finite geometry authority that admitted this exact
+		# packet. Ordinary source/density packets were priced and proved
+		# with the visible field tail (Dynamic.compile/Bullet.compile).
+		# Directed compiler, reprise/demo and return variants explicitly
+		# reserve the larger collection tail. Do not apply a different
+		# three-channel gate to an otherwise untouched original packet.
+		var authored_proof:Dictionary=manifest.get("proofs",{}).get(wave_id,{})
+		var reserve_tail:bool=not authored_proof.get("rows",[]).is_empty() or manifest.get("reprise_rules",{}).has(wave_id) or manifest.get("demo_specs",[]).any(func(d):return d.wave==wave_id) or manifest.get("return_rules",[]).any(func(d):return d.to_wave==wave_id)
+		var early:bool=manifest.get("rules",{}).get(wave_id,{}).get("early",false) or manifest.get("reprise_rules",{}).get(wave_id,{}).get("early",false) or manifest.get("demo_rules",[]).any(func(d):return d.wave==wave_id and d.early)
+		var options:={"tail_margin":RangeTool.PICKUP_RADIUS if reserve_tail else 0.0,"physical_reward":physical_rewards,"paid_passive":[],"rook_first":{},"early":early}
 		if not commander.is_empty():options.paid_passive.append(commander.owner.id)
 		for index in commander.get("orders",[]).size():
 			if (mask&(1<<index))==0:continue
@@ -208,6 +217,13 @@ static func _finite_geometry(w:WaveDefinition,catalog:Catalog,options:Dictionary
 ## All-or-nothing actual route admission. Nonterminal packets with no
 ## independent recurring hull keep their admitted original behavior. A
 ## partial coverage report cannot enable recurrence anywhere in a route.
+static func requires_recurring(wave:WaveDefinition,catalog:Catalog,recovery:Dictionary)->bool:
+	var clear:WaveClear=catalog.clears[wave.clear_id]
+	return wave.spawns.any(func(a):
+		if Cycle.completion(wave,a,a.id in clear.required_carriers or recovery.has(a.id))!=Cycle.Completion.REPEAT:return false
+		var path:FlightRoute=catalog.routes[a.route_id]
+		return path.exits_on_completion or Cycle.circuit_seconds(wave,a,catalog.enemies[a.enemy_id],path)>0.0)
+
 static func build_route(manifest:Dictionary,recoveries:Dictionary)->Dictionary:
 	if not manifest.get("ok",false) or not manifest.has("encounter") or Pacing.signature(manifest.encounter)!=manifest.get("source_signature",""):
 		return _bad("Exact previously admitted route source required")
@@ -220,8 +236,7 @@ static func build_route(manifest:Dictionary,recoveries:Dictionary)->Dictionary:
 	for wave in encounter.waves:
 		if wave.terminal_encounter!=null:continue
 		var reward_rows:Dictionary=recoveries.get(wave.id,{})
-		var clear:WaveClear=catalog.clears[wave.clear_id]
-		var independent:=wave.spawns.any(func(a):return Cycle.completion(wave,a,a.id in clear.required_carriers or reward_rows.has(a.id))==Cycle.Completion.REPEAT)
+		var independent:=requires_recurring(wave,catalog,reward_rows)
 		if not independent:
 			# No source receives recurring attacks or flight. Any actual
 			# formation retreat / world projectile remains the original

@@ -121,3 +121,45 @@ static func return_position(points: PackedVector2Array, elapsed: float,duration:
 			return points[i - 1].lerp(points[i], remaining / span)
 		remaining -= span
 	return points[-1]
+
+## Low sweeps that never give an ordinary firing lane an intercept window
+## must still return to the top, rather than endlessly repeat a closed
+## offscreen bottom-edge loop. The original threatening outbound path and
+## attack clock remain unchanged. The same damaged, non-attacking actor
+## visibly crosses the upper recovery area before returning to its entry.
+static func actor_return_path(route:FlightRoute,enemy:EnemyDefinition,field:Rect2=Field.CLASSIC)->PackedVector2Array:
+	if route==null or route.points.is_empty():return PackedVector2Array()
+	if enemy.behavior not in [EnemyDefinition.Behavior.NEEDLE,EnemyDefinition.Behavior.WRAITH]:
+		return return_path(route,enemy.radius,field)
+	var min_y:=INF
+	for point in route.points:min_y=minf(min_y,point.y)
+	var start:=route.points[0]
+	var finish:=route.points[-1]
+	# Lower side-entry attackers also need a genuine re-engagement
+	# opportunity. A single high point near the outgoing edge does not
+	# make a bottom sweep a reliably shootable attack cycle.
+	var lower_entry:=start.y>=field.position.y+Field.SHIP_Y_OFFSET-180.0
+	if not lower_entry and min_y<field.position.y+Field.SHIP_Y_OFFSET-80.0:
+		return return_path(route,enemy.radius,field)
+	var margin:=maxf(1.0,enemy.radius)+EDGE_MARGIN
+	var top:=field.position.y-margin
+	var left:=field.position.x-margin
+	var right:=field.end.x+margin
+	var departure:=left if finish.x<field.get_center().x else right
+	var arrival:=left if start.x<field.get_center().x else right
+	var inner_x:=field.position.x+108.0 if arrival==left else field.end.x-108.0
+	var recovery_y:=field.position.y+180.0
+	var result:=PackedVector2Array([finish])
+	_append(result,Vector2(departure,finish.y))
+	_append(result,Vector2(departure,top))
+	_append(result,Vector2(inner_x,top))
+	_append(result,Vector2(inner_x,recovery_y))
+	# Keep the real hull visible long enough to cross the playfield and
+	# land an ordinary shot; do not make a near-instant flyby recovery.
+	_append(result,Vector2(inner_x,recovery_y+360.0))
+	_append(result,Vector2(inner_x,recovery_y))
+	_append(result,Vector2(inner_x,recovery_y+360.0))
+	_append(result,Vector2(arrival,recovery_y+360.0))
+	_append(result,Vector2(arrival,start.y))
+	_append(result,start)
+	return result

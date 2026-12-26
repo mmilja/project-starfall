@@ -66,8 +66,12 @@ var cycle_pressure_allowance:=CyclicPressureProof.BASE
 func certify_cyclic_lab_packet(store:Node)->Dictionary:
 	if not preload("res://rc/private_scope.gd").lab_store(store) or _time!=0.0 or not live_enemies.is_empty() or _strategy_manifest.is_empty() or _lab_packet_index<0 or _lab_packet_index!=_lab_packet_end or not validation_errors.is_empty():
 		return {"ok":false,"reason":"Exact isolated packet authority required"}
-	var id:=_encounter.waves[_lab_packet_index].id
-	var result:Dictionary=preload("res://combat/strategy/cyclic_source_plan.gd").build(_strategy_manifest,id,core_sector_rewards.get(id,{}))
+	var wave:=_encounter.waves[_lab_packet_index]
+	var id:=wave.id
+	var plan:=preload("res://combat/strategy/cyclic_source_plan.gd")
+	if not plan.requires_recurring(wave,_catalog,core_sector_rewards.get(id,{})):
+		return {"ok":true,"unchanged":true,"source_signature":_strategy_manifest.source_signature,"wave":id,"version":plan.VERSION}
+	var result:Dictionary=plan.build(_strategy_manifest,id,core_sector_rewards.get(id,{}))
 	if not result.ok:return result
 	_cyclic_flights=true
 	_cyclic_periods[id]=result.proof.periods.duplicate(true)
@@ -1094,7 +1098,7 @@ func cyclic_position_at(enemy:LiveEnemy,time:float)->Vector2:
 	if enemy.definition.behavior==Enemy.Behavior.MENDER:
 		age-=clampf(age-enemy.spawn.attack_at_seconds+SPECIAL_WARNING,0,SPECIAL_WARNING)
 	if not enemy.cyclic or age<enemy.cycle_seconds:return enemy.route.position_at(age)
-	var path:=CyclicFlight.certified_return_path(enemy.route) if enemy.volatile_selected else CyclicFlight.return_path(enemy.route,enemy.radius,_field)
+	var path:=CyclicFlight.certified_return_path(enemy.route) if enemy.volatile_selected else CyclicFlight.actor_return_path(enemy.route,enemy.definition,_field)
 	return CyclicFlight.return_position(path,age-enemy.cycle_seconds)
 
 
@@ -1104,7 +1108,7 @@ func cyclic_position_at(enemy:LiveEnemy,time:float)->Vector2:
 func _begin_flight_return(enemy:LiveEnemy)->void:
 	enemy.previous_position=enemy.position
 	enemy.position=enemy.route.position_at(enemy.route.travel_seconds)
-	enemy.return_points=CyclicFlight.certified_return_path(enemy.route) if enemy.volatile_selected else CyclicFlight.return_path(enemy.route,enemy.radius,_field)
+	enemy.return_points=CyclicFlight.certified_return_path(enemy.route) if enemy.volatile_selected else CyclicFlight.actor_return_path(enemy.route,enemy.definition,_field)
 	enemy.return_started_at=_time
 	if enemy.first_cycle_completed_at<0.0:enemy.first_cycle_completed_at=_time
 	enemy.return_duration=CyclicFlight.return_seconds(enemy.return_points)

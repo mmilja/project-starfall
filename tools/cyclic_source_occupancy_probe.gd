@@ -33,7 +33,7 @@ func actor_row(w:WaveDefinition,a:SpawnEvent,catalog:C,volatile:Array,required:b
 	for event in w.ambushes:
 		if event.spawn_id==a.id:ambush=event.reveal_start
 	var delay:=ambush+(.6 if hull.behavior==EnemyDefinition.Behavior.MENDER else 0.0)
-	var back:=F.certified_return_path(path) if a.id in volatile else F.return_path(path,hull.radius)
+	var back:=F.certified_return_path(path) if a.id in volatile else F.actor_return_path(path,hull)
 	var visible:=0
 	var max_quiet:=0
 	var quiet:=0

@@ -96,6 +96,14 @@ func _initialize() -> void:
 			previous=at
 		if not points[0].is_equal_approx(points[-1]):
 			check(Array(path).any(func(p):return p.y<0),"Return travels above combat field")
+	var low:=FlightRoute.new()
+	low.points=PackedVector2Array([Vector2(-35,850),Vector2(-35,850),Vector2(130,850),Vector2(225,850),Vector2(-35,850)])
+	low.travel_seconds=5.0;low.exits_on_completion=true
+	var sweeper:=EnemyDefinition.new();sweeper.behavior=EnemyDefinition.Behavior.WRAITH;sweeper.radius=15.0
+	var recovery:=Cycle.actor_return_path(low,sweeper)
+	check(recovery[0]==low.points[-1] and recovery[-1]==low.points[0],"Low closed path preserves exact endpoints")
+	check(Array(recovery).any(func(p):return p.y<0),"Low closed sweep actually returns to the top")
+	check(Array(recovery).any(func(p):return p.x>=72 and p.x<=648 and p.y>=0 and p.y<500),"Same hull provides visible upper recovery opportunity")
 	staged_pressure_proof()
 	print("CYCLIC FLIGHT CONTRACT: failures=",failures)
 	quit(0 if failures==0 else 1)
