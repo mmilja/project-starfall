@@ -5,6 +5,7 @@ const Pacing:=preload("res://combat/pressure/hardening_pacing.gd")
 const FitContract:=preload("res://profile/core_fit_contract.gd")
 const Model:=preload("res://combat/encounters/enemy_definition.gd")
 const Threats:=preload("res://combat/enemy_threats.gd")
+const ReactionBuffer:=preload("l40_reaction_buffer.gd")
 const POLICIES:=["commander","escort","threat","center"]
 const MAX_FLIGHT_TICKS:=5400 # per-packet evidence ceiling (90 simulated s), not a full verification timeout
 
@@ -31,7 +32,7 @@ func median(values:Array)->Variant:
 	var mid:=values.size()/2
 	return snappedf(float(values[mid]) if values.size()%2==1 else (values[mid-1]+values[mid])/2.0,.001)
 
-func flight(scene:Sortie,policy:String,observation_hold_ticks:=0)->Dictionary:
+func flight(scene:Sortie,policy:String,observation_hold_ticks:=0,reaction_ticks:=0)->Dictionary:
 	var waves:=scene._waves;var ship:=scene._ship;var action:=scene.control_action(&"primary_fire")
 	var wave:WaveDefinition=scene.encounter.waves[waves.wave_index]
 	var chain:Array=scene._lab_packet_spec.get("chain_rows",[])
@@ -74,6 +75,7 @@ func flight(scene:Sortie,policy:String,observation_hold_ticks:=0)->Dictionary:
 		if hit_at.has(id):kill_times.append(scene.run.elapsed_time-hit_at[id])
 	var leave:=func(_w:int,_id:StringName,_pos:Vector2):exits[0]+=1
 	waves.enemy_entered.connect(register);waves.authored_enemy_hit.connect(hit);waves.authored_enemy_defeated.connect(kill);waves.authored_enemy_exited.connect(leave);scene.hostile_bolt_committed.connect(bolt)
+	var reaction=ReactionBuffer.new(reaction_ticks) if reaction_ticks>0 else null
 	var peak:=0;var occupancy:=0.0;var rail_safe:=0;var rail_contact:=0;var ammo_spent:=0;var last_secondary_tick:=-180;var shot_ticks:=0
 	for tick in MAX_FLIGHT_TICKS:
 		if scene._trial_finished or not scene.run.is_alive():break
@@ -114,13 +116,33 @@ func flight(scene:Sortie,policy:String,observation_hold_ticks:=0)->Dictionary:
 		var rail:=waves.current_rail()
 		if rail!=null:warnings["rail:%s"%wave.rails.find(rail)]=true
 		if waves.warning_curve!=null:warnings["curve:%s"%str(waves._next_curve)]=true
-		if tick>=observation_hold_ticks:Input.action_press(action);shot_ticks+=1
-		else:Input.action_release(action)
-		var aligned:=absf(ship.position.x-target)<90.0
-		if tick>=observation_hold_ticks and tick-last_secondary_tick>=180 and scene.run.missile_charges>0 and effective!="center" and ((scene._secondary=="interceptor_pod" and scene._bolts.any(func(b):return b.position.distance_to(ship.position)<145.0 and b.shieldable)) or (scene._secondary!="interceptor_pod" and visible and aligned)):
-			var before:=scene.run.missile_charges
-			emit_secondary(scene);last_secondary_tick=tick
-			if scene._secondary!="interceptor_pod":ammo_spent+=maxi(0,before-scene.run.missile_charges)
+		if reaction==null:
+			if tick>=observation_hold_ticks:Input.action_press(action);shot_ticks+=1
+			else:Input.action_release(action)
+			var aligned:=absf(ship.position.x-target)<90.0
+			if tick>=observation_hold_ticks and tick-last_secondary_tick>=180 and scene.run.missile_charges>0 and effective!="center" and ((scene._secondary=="interceptor_pod" and scene._bolts.any(func(b):return b.position.distance_to(ship.position)<145.0 and b.shieldable)) or (scene._secondary!="interceptor_pod" and visible and aligned)):
+				var before:=scene.run.missile_charges
+				emit_secondary(scene);last_secondary_tick=tick
+				if scene._secondary!="interceptor_pod":ammo_spent+=maxi(0,before-scene.run.missile_charges)
+		else:
+			# Compute the exact original decisions at this tick. Store all three
+			# commands together; never re-aim or re-dodge on the execution tick.
+			var fire_now:=tick>=observation_hold_ticks
+			var aligned:=absf(ship.position.x-target)<90.0
+			var secondary_now:=fire_now and tick-last_secondary_tick>=180 and scene.run.missile_charges>0 and effective!="center" and ((scene._secondary=="interceptor_pod" and scene._bolts.any(func(b):return b.position.distance_to(ship.position)<145.0 and b.shieldable)) or (scene._secondary!="interceptor_pod" and visible and aligned))
+			if secondary_now:last_secondary_tick=tick
+			var command:Dictionary=reaction.step(tick,target,fire_now,secondary_now)
+			if command.is_empty():
+				target=ship.position.x
+				Input.action_release(action)
+			else:
+				target=float(command.target)
+				if command.fire:Input.action_press(action);shot_ticks+=1
+				else:Input.action_release(action)
+				if command.secondary:
+					var before:=scene.run.missile_charges
+					emit_secondary(scene)
+					if scene._secondary!="interceptor_pod":ammo_spent+=maxi(0,before-scene.run.missile_charges)
 		var old_x:=ship.position.x;var before_step_ammo:=scene.run.missile_charges
 		steer(scene,target,true);scene._physics_process(STEP)
 		if scene._beam_enemy!=null:beam_ticks+=1
@@ -157,7 +179,13 @@ func flight(scene:Sortie,policy:String,observation_hold_ticks:=0)->Dictionary:
 			if entry.event=="settle" and entry.resolved_q!=receipt.end_q:error+=" chain settlement mismatch"
 			if entry.event=="loss" and i!=events.size()-1:error+=" continued after chain loss"
 		if waves.lab_packet_finished and (events.size()!=chain.size()*2 or events.back().event!="settle"):error+=" incomplete chain clear"
-	return {"clear":waves.lab_packet_finished,"alive":scene.run.is_alive(),"unfinished":unfinished,"seconds":snappedf(scene.run.elapsed_time,.001),"visible":seen.size(),"kills":kills[0],"exits":exits[0],"first_damage_kill_median":median(kill_times),"bolt_commits":bolt_commits[0],"peak_bolts":peak,"bolt_occupancy_seconds":snappedf(occupancy,.001),"unshielded_contacts":scene.run.core_unshielded_contacts,"shields_spent":scene._core_absorbed,"pickup_offered":offers,"pickup_collected":collected,"capsules_collected":scene._range.capsule_trace.filter(func(r):return r.get("outcome")=="collected").size(),"secondary_spent":ammo_spent,"end_tier":scene.run.primary_tier,"enemy_attack_counts":model_attacks,"model_seen_counts":model_seen,"source_kind_counts":source_kinds,"warning_count":warnings.size(),"observed_safe_rail_ticks":rail_safe,"rail_contact_ticks":rail_contact,"policy_fallback":fallback,"effective_policy":effective,"primary_volley_events":volleys[0],"accepted_enemy_hit_events":hits[0],"primary_projectile_damage_events":primary_hits[0],"primary_fire_seconds":snappedf(shot_ticks*STEP,.001),"beam_lock_seconds":snappedf(beam_ticks*STEP,.001),"observation_hold_ticks":observation_hold_ticks,"model_attack_opportunity_counts":opportunity_counts,"error":error}
+	var result:Dictionary={"clear":waves.lab_packet_finished,"alive":scene.run.is_alive(),"unfinished":unfinished,"seconds":snappedf(scene.run.elapsed_time,.001),"visible":seen.size(),"kills":kills[0],"exits":exits[0],"first_damage_kill_median":median(kill_times),"bolt_commits":bolt_commits[0],"peak_bolts":peak,"bolt_occupancy_seconds":snappedf(occupancy,.001),"unshielded_contacts":scene.run.core_unshielded_contacts,"shields_spent":scene._core_absorbed,"pickup_offered":offers,"pickup_collected":collected,"capsules_collected":scene._range.capsule_trace.filter(func(r):return r.get("outcome")=="collected").size(),"secondary_spent":ammo_spent,"end_tier":scene.run.primary_tier,"enemy_attack_counts":model_attacks,"model_seen_counts":model_seen,"source_kind_counts":source_kinds,"warning_count":warnings.size(),"observed_safe_rail_ticks":rail_safe,"rail_contact_ticks":rail_contact,"policy_fallback":fallback,"effective_policy":effective,"primary_volley_events":volleys[0],"accepted_enemy_hit_events":hits[0],"primary_projectile_damage_events":primary_hits[0],"primary_fire_seconds":snappedf(shot_ticks*STEP,.001),"beam_lock_seconds":snappedf(beam_ticks*STEP,.001),"observation_hold_ticks":observation_hold_ticks,"model_attack_opportunity_counts":opportunity_counts,"error":error}
+	if reaction!=null:
+		var audit:Dictionary=reaction.evidence()
+		result["reaction"]=audit
+		if audit.violations!=0 or audit.applied!=maxi(0,audit.submitted-reaction_ticks) or audit.pending!=mini(audit.submitted,reaction_ticks) or (audit.applied>0 and (audit.first_applied_tick!=reaction_ticks or audit.min_delay!=reaction_ticks or audit.max_delay!=reaction_ticks)):
+			result.error+=" invalid reaction command timing"
+	return result
 
 func verify()->void:
 	root.size=Vector2i(720,960)

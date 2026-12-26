@@ -76,6 +76,14 @@ func verify()->void:
 	if revision not in [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17]:
 		printerr("L22 unsupported pressure revision: ",revision);quit(1);return
 	var source_only:=option("--source-only","0")=="1"
+	var reaction_ms_arg:=option("--reaction-ms","0")
+	if reaction_ms_arg not in ["0","150","300"]:
+		printerr("L22 unsupported reaction latency: ",reaction_ms_arg);quit(1);return
+	var reaction_ticks:=roundi(float(reaction_ms_arg)/1000.0/STEP)
+	if reaction_ticks>0:
+		if not ReactionBuffer.new(reaction_ticks).check_contract():
+			printerr("L40 reaction FIFO self-test failed");quit(1);return
+		print("L40 reaction FIFO contract passed: 9 and 18 ticks")
 	if shards<1 or shard<0 or shard>=shards or plan.modes!=MODES or plan.contexts.size()!=36 or plan.primaries!=FitContract.Modules.SLOT_MODULES.primary:quit(1);return
 	roster_geometry_aim=true
 	var lab:=Lab.fresh();lab.set_meta("starfall_rc3_lab_strategy",true)
@@ -116,7 +124,7 @@ func verify()->void:
 					var tuning:=source_tuning(scene,StringName(scenario.packet)) if revision>=9 else []
 					var observation:=attach_hazard_observation(scene) if revision>=13 else {}
 					var hazards:=hazard_census(scene,StringName(scenario.packet)) if revision>=13 else {}
-					var row:=flight(scene,"threat")
+					var row:=flight(scene,"threat",0,reaction_ticks)
 					if revision>=13:
 						row.hazard_census=hazards
 						row.hazard_observation=observation
