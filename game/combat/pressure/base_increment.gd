@@ -23,6 +23,14 @@ const Enemy:=preload("res://combat/encounters/enemy_definition.gd")
 static func hp(value:int,key:StringName=&"",revision:=9)->int:
 	# Full uniform +5% from the prior nominal step. The new sector
 	# ledger no longer rejects the resulting correctly priced hulls.
+	# Revision 20: a uniform integer-health increment on the actual prior
+	# hull baseline. Odd points round up inside the previously paid two-HP
+	# bracket; even values are already at its top. The same rule applies
+	# to every actor and leaves exact variant debit invariant. Across the
+	# archived 300 ms cohort this adds approximately 5% actual hull HP.
+	if revision==20:
+		var prior:=hp(value,key,19)
+		return prior+(prior%2)
 	var factor:=1.551328215978515625 if revision==19 else (1.4774554437890625 if revision>=17 else (1.40710042265625 if revision>=16 else (1.340095640625 if revision>=15 else (1.2762815625 if revision>=14 else (1.21550625 if revision>=12 else (1.157625 if revision>=11 else (HEALTH_FACTOR*HEALTH_FACTOR if revision>=10 else HEALTH_FACTOR)))))))
 	var bucket:=((value+1) >> 1)
 	var scaled_bucket:=roundi(bucket*factor)
@@ -60,7 +68,9 @@ static func apply_actor(actor:SpawnEvent,behavior:int,revision:=9,wave_id:String
 		scale=.4782969
 	if revision>=17 and scale==.4782969 and wave_id not in EIGHTH_CLOCK_EXCEPTIONS:
 		scale=.43046721
-	if revision==19 and scale==.43046721:scale=.387420489
+	if revision>=19 and scale==.43046721:scale=.387420489
+	if revision==20 and scale==.387420489:scale=.3486784401
+	if behavior==Enemy.Behavior.BASTION and scale==.3486784401 and (actor.core_open_seconds>=actor.attack_interval_seconds*scale or actor.attack_interval_seconds*scale*.5<=.95):scale=.387420489
 	if behavior==Enemy.Behavior.BASTION and scale==.387420489 and (actor.core_open_seconds>=actor.attack_interval_seconds*scale or actor.attack_interval_seconds*scale*.5<=.95):scale=.43046721
 	if behavior==Enemy.Behavior.BASTION and scale==.43046721 and (actor.core_open_seconds>=actor.attack_interval_seconds*scale or actor.attack_interval_seconds*scale*.5<=.95):scale=.4782969
 	if behavior==Enemy.Behavior.BASTION and scale==.4782969 and (actor.core_open_seconds>=actor.attack_interval_seconds*scale or actor.attack_interval_seconds*scale*.5<=.95):scale=.531441
