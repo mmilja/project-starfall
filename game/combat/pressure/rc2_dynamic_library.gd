@@ -48,6 +48,7 @@ const THIRD_BUDGET_LAYOUTS:=preload("res://combat/pressure/budget_increment_3_la
 const FOURTH_BUDGET_LAYOUTS:=preload("res://combat/pressure/budget_increment_4_layouts.gd")
 const FIFTH_BUDGET_LAYOUTS:=preload("res://combat/pressure/budget_increment_5_layouts.gd")
 const SIXTH_BUDGET_LAYOUTS:=preload("res://combat/pressure/budget_increment_6_layouts.gd")
+const SEVENTH_BUDGET_LAYOUTS:=preload("res://combat/pressure/budget_increment_7_layouts.gd")
 # Per-packet price and all geometry caps remain unchanged. Revision 8 is
 # a bounded private sector experiment with more paid authored entries.
 const COUNT_SECTOR_LIMIT:=6144
@@ -1223,6 +1224,7 @@ static func apply_pressure_revision(enc:CombatEncounter,w:WaveDefinition,route:S
 	if revision>=16:layouts.append_array(FOURTH_BUDGET_LAYOUTS.LAYOUTS.get(w.id,[]))
 	if revision>=17:layouts.append_array(FIFTH_BUDGET_LAYOUTS.LAYOUTS.get(w.id,[]))
 	if revision>=19:layouts.append_array(SIXTH_BUDGET_LAYOUTS.LAYOUTS.get(w.id,[]))
+	if revision>=20:layouts.append_array(SEVENTH_BUDGET_LAYOUTS.LAYOUTS.get(w.id,[]))
 	for i in layouts.size():
 		if not _add_count_actor(enc,w,"%s_count_%d"%[w.id,i],right,route,layouts[i]):return _bad("Missing extra physical source")
 	baseline.extra_count=layouts.size()
