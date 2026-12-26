@@ -31,8 +31,9 @@ sector tier floors, and mode multipliers.
   On re-entry renew the eligible local attack schedule, movement warning,
   dive contact eligibility, and per-cycle finite attack indices. Do not reset
   health or duplicate actor/reward records. Keep shields and repair windows
-  readable, with exposure windows even at Expert. Demonstrations and
-  reinforcements are one-shot rewards/arrivals unless explicitly priced anew.
+  readable, with exposure windows even at Expert. Demonstration entitlement, reward and reinforcement arrival claims remain
+  one-shot. The same fitted demonstration ship may repeat its actual weapon
+  signature without adding actors, panels or additional entitlement.
 * Formation membership means an actual authored coordinator/escort,
   convoy/release, or reinforcement formation relationship. It is not a
   model name, a count slot or an incidental nearby ship. Deliberate formation
@@ -132,3 +133,53 @@ also reproduced their exact expected summaries, zero failures.
 
 Rail, curve, tether, and other globally scheduled mechanics still require
 cycle-aware emission and exact physical proof; the profile remains off.
+
+### Recurring physical hazards and formation lifecycle (development)
+
+The latest draft re-arms exact autonomous Lens curves, remote Rail Tender
+charges, paired Pylon/Lens curves and Grappler tethers from real physical
+sources with fresh original tells. New circuit contact IDs distinguish
+committed rails/tethers/mines without adding objective credit. Existing rail
+projector and lane are reused; if two rail windows overlap, the new circuit
+does not create an invisible second rail and tries again on its next cycle.
+Loss of a linked recipient cancels the later attempt, not the already
+committed tail. Actual fixture witnesses for each of those mechanisms span
+three circuits, with canceled-recipient cases as well. Mine and Lens plans
+rebind to the exact original local schedule. Held moving approaches now
+complete a visible action round before looping; a held Rook emitted 11
+volleys through three circuits. Stationary continuous roles remain active.
+Visible volatile returns retrace their certified geometry, preserving their
+physical lethal-origin proof (one actual fuse and release from a return kill).
+
+A real Hive formation lost its coordinator, both actual escorts completed
+their withdrawal; its independent relief ship did not depart. A real Brood
+Carrier convoy had exactly one carrier, two paid children and one independent
+relief entrant. The three actual convoy participants exited; the relief
+repeated. Neither formation duplicated actor arrivals. All local Godot 4.7.2
+cyclic fixture assertions passed, as did the historical S02/S05 proofs.
+Existing return reserve can pay only an actual allowed departure: a
+persistent independent source cannot release its old conditional reserve.
+Physical withdrawal completion blocks new wave settlement in this candidate.
+
+Preliminary live verification (not qualification): a separately labeled
+workflow mounts actual revision-20 encounter packets in all six sectors in
+Normal, Bullet Hell, Bullet Hell ×2, Expert and Expert Bullet Hell, using
+the same 300 ms pilot policy and proper entry ranks. Its only motion prediction
+change is following the actual cycle pose rather than the old clamped route.
+The live probe reports source, actor fates, repeats, bolts, hit/defeat and
+plan evidence before enabling any candidate selector. No arbitrary gameplay
+cap or scalar changes are introduced. A missing, non-resolving, illegal
+or source-invalid case is reported rather than silently considered a clear.
+Recurring overlap/source geometry and full-sector verification remain
+separate acceptance gates; this is not yet a playable release.
+
+The same fitted Crossline demonstration hull also fired both original
+signature beats in each of two circuits, with exactly one actor arrival.
+No reward or equipment entitlement is reset; the existing demonstration
+receipt continues to require genuine evidence from its single admitted source.
+The first actual production Lab flight (Orbital Normal, r18_entry_patrol,
+seed 240001, Pulse Tier 3, 300 ms) cleared in 18.733 s: six entrants/six
+kills, zero exits, three repeat circuits, seven emitted bolts, zero accepted
+hits and zero source errors. That is one real observation, not a balance
+conclusion. Six-route/five-mode preliminary probes precede a broader
+recurring geometry and full campaign test.

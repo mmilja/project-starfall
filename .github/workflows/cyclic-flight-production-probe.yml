@@ -1,0 +1,77 @@
+name: Cyclic enemy flight paths preliminary live probe
+on:
+  pull_request:
+    types: [opened, labeled, synchronize]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  contract:
+    if: github.event_name == 'workflow_dispatch' || github.event.label.name == 'cyclic-flight-probe'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Exact editor and isolated fixture contracts
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/godot" "$RUNNER_TEMP/cycles"
+          curl -fsSL --retry 2 https://github.com/godotengine/godot-builds/releases/download/4.7.2-stable/Godot_v4.7.2-stable_linux.x86_64.zip -o "$RUNNER_TEMP/godot.zip"
+          unzip -q "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP/godot"
+          godot="$RUNNER_TEMP/godot/Godot_v4.7.2-stable_linux.x86_64"
+          "$godot" --headless --path game --editor --import --quit > "$RUNNER_TEMP/cycles/import.log" 2>&1
+          export XDG_DATA_HOME="$RUNNER_TEMP/cycles/data"
+          for test in cyclic_flight_contract_smoke cyclic_flight_live_smoke s02_class_plan_smoke s05_support_role_smoke; do
+            "$godot" --headless --path game --fixed-fps 60 --script "../tools/$test.gd" > "$RUNNER_TEMP/cycles/$test.log" 2>&1
+            if grep -E '^SCRIPT ERROR:|^ERROR:' "$RUNNER_TEMP/cycles/$test.log" | grep -v 'resources still in use at exit'; then exit 1; fi
+          done
+          grep -Fx 'CYCLIC FLIGHT CONTRACT: failures=0' "$RUNNER_TEMP/cycles/cyclic_flight_contract_smoke.log"
+          grep -Fx 'CYCLIC LIVE failures=0' "$RUNNER_TEMP/cycles/cyclic_flight_live_smoke.log"
+          grep -Fx 'S02 finite class plan roles=15 rejected=20 real_commits=1 real_cancels=1 support_commits=1 failures=0' "$RUNNER_TEMP/cycles/s02_class_plan_smoke.log"
+          grep -Fx 'S05 actual support cases=36 alive_commits=19 before=12 after=12 missing=2 failures=0' "$RUNNER_TEMP/cycles/s05_support_role_smoke.log"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cyclic-contract
+          path: ${{ runner.temp }}/cycles/*.log
+  live:
+    if: github.event_name == 'workflow_dispatch' || github.event.label.name == 'cyclic-flight-probe'
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      max-parallel: 6
+      matrix:
+        route: [orbital_defense, dead_colony, crimson_nebula, the_hive, event_horizon, final_armada]
+    env:
+      ROUTE: ${{ matrix.route }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Install exact editor and import
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/cycles" "$RUNNER_TEMP/godot"
+          curl -fsSL --retry 2 https://github.com/godotengine/godot-builds/releases/download/4.7.2-stable/Godot_v4.7.2-stable_linux.x86_64.zip -o "$RUNNER_TEMP/godot.zip"
+          unzip -q "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP/godot"
+          godot="$RUNNER_TEMP/godot/Godot_v4.7.2-stable_linux.x86_64"
+          test -x "$godot"
+          echo "GODOT=$godot" >> "$GITHUB_ENV"
+          "$godot" --headless --path game --editor --import --quit > "$RUNNER_TEMP/cycles/import.log" 2>&1
+          git rev-parse HEAD > "$RUNNER_TEMP/cycles/source.txt"
+          git rev-parse HEAD:game > "$RUNNER_TEMP/cycles/game-tree.txt"
+      - name: Observe actual persistent actors in 5 modes
+        run: |
+          set -euo pipefail
+          export XDG_DATA_HOME="$RUNNER_TEMP/cycles/data"
+          "$GODOT" --headless --path game --fixed-fps 60 --script ../tools/cyclic_production_probe.gd res://rc/private_core_entry.tscn -- --route="$ROUTE" > "$RUNNER_TEMP/cycles/probe.log" 2>&1
+          grep -Fx "CYCLE PROBE SUMMARY route=$ROUTE count=5 failures=0" "$RUNNER_TEMP/cycles/probe.log"
+          if grep -E '^SCRIPT ERROR:|^ERROR:' "$RUNNER_TEMP/cycles/probe.log" | grep -v 'resources still in use at exit'; then exit 1; fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cyclic-live-${{ matrix.route }}
+          path: |
+            ${{ runner.temp }}/cycles/*.log
+            ${{ runner.temp }}/cycles/*.txt

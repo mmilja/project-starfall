@@ -6,6 +6,7 @@ const RunState := preload("res://combat/run_state.gd")
 const Spawn := preload("res://combat/encounters/spawn_event.gd")
 const Enemy := preload("res://combat/encounters/enemy_definition.gd")
 const Intent := preload("res://combat/intent_presentation.gd")
+const Field := preload("res://combat/combat_field.gd")
 
 signal resolved(id: StringName, committed: bool, at: float)
 
@@ -28,6 +29,36 @@ func begin(wave: Resource, at: float) -> void:
 		releases.append({"event": event, "resolved": false, "committed": false, "origin": Vector2.ZERO})
 
 
+func repeat_tether(template:Tether,offset:float,serial:int,cycle:int)->void:
+	var event:=template.duplicate(false) as Tether
+	event.id=StringName("%s__cycle_%d"%[template.id,cycle])
+	event.warning_at+=offset
+	tethers.append({"event":event,"resolved":false,"committed":false,"cycle":cycle,
+		"serial":serial,"template_id":template.id,"warning_seen":-INF,"blocked":false})
+
+
+func _resolve_repeat_tether(state:Dictionary,age:float,time:float,member:Callable,permit:Callable)->void:
+	var event:Tether=state.event
+	var owner=member.call(event.owner_id)
+	if owner==null or owner.serial!=state.serial or owner.cycle_index!=state.cycle:
+		state.resolved=true
+		resolved.emit(event.id,false,time)
+		return
+	if age+RunState.TIME_EPSILON<event.warning_at:return
+	var anchor=member.call(event.anchor_id)
+	var present:bool=owner.visibility>=1.0 and Field.CLASSIC.has_point(owner.position) and anchor!=null and anchor.visibility>=1.0 and Field.CLASSIC.has_point(anchor.position)
+	if present and owner.definition.model_key()==&"grappler":
+		present=absf(owner.position.x-event.from_x)<=.01 and absf(anchor.position.x-event.to_x)<=.01
+	if not present:state.blocked=true
+	if not state.blocked and state.warning_seen==-INF:state.warning_seen=age
+	if age+RunState.TIME_EPSILON<event.active_at():return
+	var complete_warning:bool=not state.blocked and age-float(state.warning_seen)>=event.warning_seconds-1.0/60.0-RunState.TIME_EPSILON
+	var accepted:=complete_warning and present and (not permit.is_valid() or bool(permit.call(event.owner_id,state.template_id,&"tether",wave_started+event.active_at())))
+	state.resolved=true
+	state.committed=accepted
+	resolved.emit(event.id,accepted,wave_started+event.active_at() if accepted else time)
+
+
 func clear() -> void:
 	tethers.clear()
 	releases.clear()
@@ -40,10 +71,16 @@ func _missing(id: StringName, age: float, member: Callable) -> bool:
 
 func resolve(time: float, member: Callable, release: Callable, permit:Callable=Callable()) -> void:
 	var age := time - wave_started
+	for index in range(tethers.size()-1,-1,-1):
+		var old:Dictionary=tethers[index]
+		if old.get("cycle",0)>0 and old.resolved and (not old.committed or age>=old.event.ends_at()):tethers.remove_at(index)
 	for state in tethers:
 		if state.resolved:
 			continue
 		var event: Tether = state.event
+		if state.get("cycle",0)>0:
+			_resolve_repeat_tether(state,age,time,member,permit)
+			continue
 		var canceled := _missing(event.owner_id, age, member) or _missing(event.anchor_id, age, member)
 		if not canceled and age + RunState.TIME_EPSILON < event.active_at():
 			continue
@@ -98,7 +135,7 @@ func draw(canvas: CanvasItem, time: float, member: Callable, route_for: Callable
 	var age := time - wave_started
 	for state in tethers:
 		var event: Tether = state.event
-		if age < event.warning_at or age >= event.ends_at() or (state.resolved and not state.committed):
+		if age < event.warning_at or age >= event.ends_at() or (state.resolved and not state.committed) or state.get("blocked",false):
 			continue
 		event.draw(canvas, age, state.committed, visual)
 		if not state.committed:

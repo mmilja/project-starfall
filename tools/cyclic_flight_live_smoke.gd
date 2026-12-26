@@ -1,4 +1,6 @@
 extends SceneTree
+const Physical := preload("res://combat/strategy/physical_source_variants.gd")
+const Dynamic := preload("res://combat/pressure/rc2_dynamic_library.gd")
 const Director := preload("res://combat/wave_director.gd")
 const Seed := preload("res://combat/core_attempt_seed.gd")
 const Threats := preload("res://combat/enemy_threats.gd")
@@ -48,8 +50,11 @@ func fixture(behavior:int)->CombatEncounter:
 	enc.waves=[wave]
 	return enc
 
-func run(behavior:int,cyclic:bool,planned:=false)->void:
+func run(behavior:int,cyclic:bool,planned:=false,held:=false)->void:
 	var enc:=fixture(behavior)
+	if held:
+		enc.routes[0].exits_on_completion=false
+		enc.routes[0].points[-1]=Vector2(254,320)
 	var director:=Director.new(enc)
 	check(director.validation_errors.is_empty(),"Fixture is valid: "+str(director.validation_errors))
 	if not director.validation_errors.is_empty():return
@@ -145,6 +150,252 @@ func mine_support()->void:
 	check(director.support_plan_events().all(func(e):return e.reason not in [&"unconfirmed_commit",&"invalid_actor_or_clock",&"not_visible",&"source_fact_mismatch"]),"Recurring support plan clock remains valid")
 	print("CYCLIC SUPPORT mines=",seen.keys()," committed_cycles=",cycles.keys())
 
+func lens_support()->void:
+	var enc:=CombatEncounter.new()
+	enc.id=&"lens_cycle"
+	enc.waves.append(Dynamic.add_packet(enc,"lens","lens_escort","base",false))
+	var director:=Director.new(enc)
+	check(director.validation_errors.is_empty(),"Lens packet is valid: "+str(director.validation_errors))
+	if not director.validation_errors.is_empty():return
+	check(director.enable_cyclic_flight_fixture(),"Enable cyclic Lens packet")
+	director.reset()
+	check(director.install_support_role_plans(enc.id,Seed.derive("%032x"%19,Seed.NORMAL),{&"lens":[&"lens_lens0",&"lens_lens1"]}),"Admitted both real Lens plans")
+	var seen:={}
+	var first_warning:={}
+	var witness:=func(cue):
+		var owner=director._member(cue.visual_source_owner,director._time)
+		check(owner!=null and not owner.returning() and owner.serial==cue.threat_source.instance_serial and owner.position.is_equal_approx(cue.position_at(0.0)),"Actual Lens muzzle witness")
+		var key:="%s/%d"%[owner.spawn.id,owner.cycle_index]
+		check(first_warning.has(key) and cue.launched_at-float(first_warning.get(key,0.0))>=1.25-1.0/60.0-.00001,"Entire recurring physical curve tell")
+		seen[key]=owner.serial
+	director.curve_launched.connect(witness)
+	for tick in range(1,2700):
+		var time:=tick/60.0
+		director.advance(time)
+		for cue in director.visible_curve_warnings():
+			var owner=director._member(cue.visual_source_owner,time)
+			if owner!=null:
+				var key:="%s/%d"%[owner.spawn.id,owner.cycle_index]
+				if not first_warning.has(key):first_warning[key]=time
+		for live in director.live_enemies.duplicate():
+			if live.spawn.id not in [&"lens_lens0",&"lens_lens1"] or live.cycle_index>=2 and seen.has("%s/2"%live.spawn.id):
+				director.damage(live,999)
+		director.resolve_clear()
+		if director.wave_index>=enc.waves.size():break
+	var records:=director.support_plan_events()
+	var commits:=records.filter(func(e):return e.has("source_kind") and e.effect==&"curve")
+	check(seen.size()==6 and commits.size()==6 and director.wave_index==enc.waves.size(),"Six physical curves from two repeating sources and clear")
+	check(records.all(func(e):return e.reason not in [&"unconfirmed_commit",&"invalid_actor_or_clock",&"not_visible",&"source_fact_mismatch"]),"Recurring Lens support proof")
+	print("CYCLIC CURVES ",seen)
+	director.curve_launched.disconnect(witness)
+
+func controller_support(template:String,role:EnemyDefinition.Behavior,kill_recipient:=false)->void:
+	var enc:=CombatEncounter.new()
+	enc.id=&"controller_cycle"
+	enc.waves.append(Dynamic.add_packet(enc,"controller",template,"base",false))
+	var director:=Director.new(enc)
+	check(director.validation_errors.is_empty(),"Controller packet is valid: "+str(director.validation_errors))
+	if not director.validation_errors.is_empty():return
+	check(director.enable_cyclic_flight_fixture(),"Enable cyclic controller")
+	director.reset()
+	var actor_id:StringName
+	var recipient:StringName
+	for spawn in enc.waves[0].spawns:
+		if director._catalog.enemies[spawn.enemy_id].behavior==role:
+			actor_id=spawn.id
+			recipient=spawn.escort_id
+			break
+	check(director.install_support_role_plans(enc.id,Seed.derive("%032x"%20,Seed.NORMAL),{&"controller":[actor_id]}),"Admitted controller plan")
+	var seen:={}
+	var rail_slots:={}
+	var rendered:={}
+	var curves:=[0]
+	var cancelled:=[0]
+	var key_for:={}
+	var witness:=func(id,attack,committed,_at):
+		if not committed:
+			cancelled[0]+=1
+			return
+		var owner=director._member(id,director._time)
+		check(owner!=null and not owner.returning(),"Controller has real live source")
+		seen[owner.cycle_index]=owner.serial
+		key_for[attack]=true
+	var curve_witness:=func(cue):
+		var owner=director._member(cue.emitter_id,director._time)
+		check(owner!=null and not owner.returning() and owner.serial==cue.threat_source.instance_serial and owner.position.is_equal_approx(cue.position_at(0.0)),"Controller linked physical muzzle")
+		curves[0]+=1
+	director.controller_resolved.connect(witness)
+	director.curve_launched.connect(curve_witness)
+	for tick in range(1,2700):
+		var time:=tick/60.0
+		director.advance(time)
+		director.resolve_controllers()
+		var rail=director.current_rail()
+		if rail!=null:
+			var slot:=director.rail_contact_slot(rail)
+			rail_slots[slot]=true
+			check(slot>=0 and director.rail_projector(rail)==director.rail_projector(enc.waves[0].rails[0]),"Distinct contact slot retains actual projector")
+			if director.rail_active(rail):rendered[slot]=true
+		for live in director.live_enemies.duplicate():
+			var done:bool=live.cycle_index>=2 and (seen.has(2) or (kill_recipient and cancelled[0]>=2))
+			if live.spawn.id not in [actor_id,recipient] or (live.spawn.id==recipient and (done or kill_recipient and seen.has(0))) or (live.spawn.id==actor_id and done):
+				director.damage(live,999)
+		director.resolve_clear()
+		if director.wave_index>=enc.waves.size():break
+	var records:=director.support_plan_events()
+	var commits:=records.filter(func(e):return e.has("source_kind"))
+	if kill_recipient:check(seen.size()==1 and cancelled[0]>=2 and commits.size()==1,"Dead linked recipient cannot repeat attack")
+	else:
+		check(seen.has_all([0,1,2]) and commits.size()==3 and key_for.size()==3,"Three actual independent controller circuit witnesses")
+		if role==EnemyDefinition.Behavior.RAIL_TENDER:check(rail_slots.size()==3 and rendered.size()==3,"Three distinct real rail intervals")
+		else:check(curves[0]==3,"Three real linked curve launches")
+	check(director.wave_index==enc.waves.size(),"All committed controller tails settle")
+	check(records.all(func(e):return e.reason not in [&"unconfirmed_commit",&"invalid_actor_or_clock",&"not_visible",&"source_fact_mismatch"]),"Recurring controller support proof")
+	print("CYCLIC CONTROLLER ",template," killed_partner=",kill_recipient," cycles=",seen," cancellations=",cancelled[0])
+	director.controller_resolved.disconnect(witness)
+	director.curve_launched.disconnect(curve_witness)
+
+func tether_support(kill_anchor:=false)->void:
+	var enc:=CombatEncounter.new()
+	enc.id=&"tether_cycle"
+	enc.waves.append(Dynamic.add_packet(enc,"tether","horizon_grappler","base",false))
+	var director:=Director.new(enc)
+	check(director.validation_errors.is_empty(),"Tether packet is valid: "+str(director.validation_errors))
+	if not director.validation_errors.is_empty():return
+	check(director.enable_cyclic_flight_fixture(),"Enable cyclic Grappler")
+	director.reset()
+	var event:WaveDefinition.Tether=enc.waves[0].tethers[0]
+	check(director.install_support_role_plans(enc.id,Seed.derive("%032x"%21,Seed.NORMAL),{&"tether":[event.owner_id]}),"Admitted Grappler plan")
+	var seen:={}
+	var contacts:={}
+	var canceled:=[0]
+	var witness:=func(id,committed,_at):
+		if committed:seen[id]=true
+		else:canceled[0]+=1
+	director.belt.resolved.connect(witness)
+	for tick in range(1,2700):
+		var time:=tick/60.0
+		director.advance(time)
+		director.resolve_belt()
+		for id in director.belt.contact_sources(Vector2(300,864),Vector2(300,864),time-1.0/60.0,time,12.0):contacts[id]=true
+		for live in director.live_enemies.duplicate():
+			var done:bool=live.cycle_index>=2 and (seen.size()>=3 or kill_anchor and canceled[0]>=2)
+			if live.spawn.id not in [event.owner_id,event.anchor_id] or (live.spawn.id==event.anchor_id and (done or kill_anchor and seen.size()>0)) or (live.spawn.id==event.owner_id and done):
+				director.damage(live,999)
+		director.resolve_clear()
+		if director.wave_index>=enc.waves.size():break
+	var records:=director.support_plan_events()
+	var commits:=records.filter(func(e):return e.has("source_kind") and e.effect==&"tether")
+	if kill_anchor:check(seen.size()==1 and canceled[0]>=2 and commits.size()==1 and contacts.size()==1,"Anchor death cancels new tethers but not committed tail")
+	else:check(seen.size()==3 and commits.size()==3 and contacts.size()==3,"Three real tether commitments and swept contacts")
+	check(director.wave_index==enc.waves.size(),"All committed tether tails settle")
+	check(records.all(func(e):return e.reason not in [&"unconfirmed_commit",&"invalid_actor_or_clock",&"not_visible",&"source_fact_mismatch"]),"Recurring tether support proof")
+	print("CYCLIC TETHERS killed_anchor=",kill_anchor," commits=",seen.keys()," contacts=",contacts.keys()," canceled=",canceled[0])
+	director.belt.resolved.disconnect(witness)
+
+func volatile_return()->void:
+	var enc:=fixture(EnemyDefinition.Behavior.TARGET)
+	# End inside the visible certified envelope; reverse the same path
+	# during recovery, rather than invent a new out-of-envelope kill point.
+	enc.routes[0].points=PackedVector2Array([Vector2(185,-45),Vector2(185,180),Vector2(220,350),Vector2(220,350)])
+	enc.routes[0].travel_seconds=10.0
+	var director:=Director.new(enc)
+	check(director.validation_errors.is_empty(),"Volatile fixture source valid")
+	if not director.validation_errors.is_empty():return
+	check(director.enable_cyclic_flight_fixture(),"Enable cyclic volatile")
+	director.reset()
+	check(director.install_volatile_sources({&"wave":[&"independent"]},func():return false),"Admit original volatile proof")
+	var armed:=[]
+	var released:=[]
+	director.volatile_armed.connect(func(row):armed.append(row))
+	director.volatile_discharged.connect(func(row):released.append(row))
+	for tick in range(1,1800):
+		director.advance(tick/60.0)
+		for live in director.live_enemies.duplicate():
+			if live.returning() and live.position.y>180 and live.position.y<350:director.damage(live,999)
+		director.resolve_clear()
+		if director.wave_index==enc.waves.size():break
+	check(armed.size()==1 and released.size()==1 and director.validation_errors.is_empty() and director.wave_index==enc.waves.size(),"Visible return lethal source obeys original proof and discharges once")
+	print("CYCLIC VOLATILE armed=",armed.size()," released=",released.size())
+
+func formation_lifecycle(template:String)->void:
+	var enc:=CombatEncounter.new()
+	enc.id=&"formation_cycle"
+	enc.waves.append(Dynamic.add_packet(enc,"formation",template,"base",false))
+	var director:=Director.new(enc)
+	check(director.validation_errors.is_empty(),"Formation fixture valid")
+	if not director.validation_errors.is_empty():return
+	check(director.enable_cyclic_flight_fixture(),"Enable independent persistence")
+	director.reset()
+	var arrivals:={}
+	var exits:={}
+	var withdrawals:={}
+	var repeats:={}
+	var bad:=[0]
+	var wave:WaveDefinition=enc.waves[0]
+	var owner:StringName
+	if not wave.groups.is_empty():owner=wave.groups[0].coordinator
+	director.enemy_entered.connect(func(_w,actor):arrivals[actor.spawn.id]=int(arrivals.get(actor.spawn.id,0))+1)
+	director.authored_enemy_exited.connect(func(_w,id,_pos):exits[id]=true)
+	director.authored_enemy_withdrew.connect(func(_w,id,_serial,_pos):withdrawals[id]=true)
+	director.enemy_flight_repeated.connect(func(_w,id,_serial,_c):repeats[id]=true)
+	for tick in range(1,2700):
+		var time:=tick/60.0
+		director.advance(time)
+		director.resolve_groups()
+		director.resolve_specials()
+		for live in director.live_enemies.duplicate():
+			if live.spawn.id==owner and time>3.0 or live.cycle_index>=1 and live.position.y>50:
+				director.damage(live,999)
+		director.resolve_clear()
+		if director.wave_index==enc.waves.size():break
+	for id in exits.keys()+withdrawals.keys():
+		var spawn:SpawnEvent=wave.spawns.filter(func(s):return s.id==id)[0]
+		if preload("res://combat/strategy/cyclic_flight.gd").completion(wave,spawn,false)!=preload("res://combat/strategy/cyclic_flight.gd").Completion.FORMATION_RETREAT:bad[0]+=1
+	check(bad[0]==0 and arrivals.values().all(func(n):return n==1) and not repeats.is_empty() and director.wave_index==enc.waves.size(),"Only actual formation exits, no extra arrivals, independent repeats")
+	if template=="hive_assembly":check(withdrawals.size()>0,"Formation retreat completes physically")
+	if template=="brood_convoy":check(arrivals.size()==4 and exits.size()==3,"Exactly one convoy and two paid children")
+	print("CYCLIC FORMATION ",template," arrivals=",arrivals," exits=",exits.keys()," withdrawals=",withdrawals.keys()," repeats=",repeats.keys())
+
+func demonstration_repeat()->void:
+	var enc:=CombatEncounter.new()
+	enc.id=&"demo_cycle"
+	enc.waves.append(Dynamic.add_packet(enc,"demo","patrol_pair","base",false))
+	var catalog=preload("res://combat/encounters/encounter_catalog.gd").new(enc)
+	var source_id:StringName
+	for spawn in enc.waves[0].spawns:
+		if catalog.enemies[spawn.enemy_id].behavior==EnemyDefinition.Behavior.ROOK and spawn.attack_at_seconds>=1.5:
+			source_id=spawn.id
+			break
+	var prepared:=Physical.equipment_demo_source(enc,&"demo",source_id,&"crossline_cannon")
+	check(prepared.ok,"Exact original signature source available")
+	if not prepared.ok:return
+	var director:=Director.new(prepared.encounter)
+	check(director.validation_errors.is_empty(),"Signature source valid")
+	if not director.validation_errors.is_empty():return
+	check(director.enable_cyclic_flight_fixture(),"Enable recurring signature actor")
+	director.reset()
+	var threats:=Threats.new()
+	var cycles:={}
+	var entries:=[0]
+	director.enemy_entered.connect(func(_w,actor):if actor.spawn.id==source_id:entries[0]+=1)
+	threats.demonstration_fired.connect(func(at,module,index):
+		var source=threats.emitting_source
+		var owner=director._member(source_id,director._time)
+		check(module==&"crossline_cannon" and not owner.returning() and owner.serial==source.instance_serial and source.launch_anchor==at,"Repeat is actual same fitted ship signature")
+		cycles["%d/%d"%[owner.cycle_index,index]]=true)
+	for tick in range(1,2700):
+		var time:=tick/60.0
+		director.advance(time)
+		threats.advance(director.live_enemies,time,Vector2(360,864),Vector2(360,864))
+		for live in director.live_enemies.duplicate():
+			if live.spawn.id!=source_id or cycles.has("1/1"):
+				director.damage(live,999)
+		director.resolve_clear()
+		if director.wave_index==prepared.encounter.waves.size():break
+	check(entries[0]==1 and cycles.has_all(["0/0","0/1","1/0","1/1"]) and director.wave_index==prepared.encounter.waves.size(),"Two actual signature rounds, one source arrival")
+	print("CYCLIC SIGNATURE ",cycles.keys()," arrivals=",entries[0])
+
 func _initialize()->void:
 	run(EnemyDefinition.Behavior.ROOK,false)
 	run(EnemyDefinition.Behavior.ROOK,true)
@@ -152,5 +403,16 @@ func _initialize()->void:
 	run(EnemyDefinition.Behavior.ROOK,true,true)
 	run(EnemyDefinition.Behavior.NEEDLE,true,true)
 	mine_support()
+	lens_support()
+	controller_support("colony_tender",EnemyDefinition.Behavior.RAIL_TENDER)
+	controller_support("horizon_pylon",EnemyDefinition.Behavior.DRIFT_PYLON)
+	controller_support("horizon_pylon",EnemyDefinition.Behavior.DRIFT_PYLON,true)
+	tether_support()
+	tether_support(true)
+	run(EnemyDefinition.Behavior.ROOK,true,false,true)
+	volatile_return()
+	formation_lifecycle("hive_assembly")
+	formation_lifecycle("brood_convoy")
+	demonstration_repeat()
 	print("CYCLIC LIVE failures=",failures)
 	quit(0 if failures==0 else 1)

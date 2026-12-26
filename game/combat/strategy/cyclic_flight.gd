@@ -26,6 +26,47 @@ static func completion(wave: WaveDefinition, spawn: SpawnEvent, required: bool) 
 			return Completion.FORMATION_RETREAT
 	return Completion.REPEAT
 
+## Original finite sources keep their precise travel time. A held path
+## finishes its authored approach, then remains in its attack position for
+## a complete visible action round before returning. Stationary continuous
+## gunners/guards already persist; only finite stationary actions re-arm.
+static func circuit_seconds(wave:WaveDefinition,spawn:SpawnEvent,enemy:EnemyDefinition,route:FlightRoute)->float:
+	if route.exits_on_completion or (route.points.size()>1 and not Field.CLASSIC.has_point(route.points[-1])):return route.travel_seconds
+	var held_action:=false
+	var last:=0.0
+	for rail in wave.rails:
+		if rail.owned_by(spawn.controlled_attack_id):
+			held_action=true;last=maxf(last,rail.ends_at()-spawn.at_seconds)
+	for curve in wave.curves:
+		if curve.emitter==spawn.id and curve.physical_origin or curve.owned_by(spawn.controlled_attack_id):
+			held_action=true;last=maxf(last,curve.warning_at+curve.lead+1.5-spawn.at_seconds)
+	for tether in wave.tethers:
+		if tether.owner_id==spawn.id:
+			held_action=true;last=maxf(last,tether.ends_at()-spawn.at_seconds)
+	match enemy.behavior:
+		EnemyDefinition.Behavior.RELAY,EnemyDefinition.Behavior.BULWARK:
+			held_action=true;last=maxf(last,spawn.protection_starts_at_seconds+spawn.protection_seconds)
+		EnemyDefinition.Behavior.MENDER:
+			held_action=true;last=maxf(last,spawn.attack_at_seconds+.6)
+		EnemyDefinition.Behavior.MINE_LAYER:
+			held_action=true;last=maxf(last,spawn.second_mine_clock()+spawn.mine_fuse+spawn.mine_duration)
+		EnemyDefinition.Behavior.PICKET,EnemyDefinition.Behavior.GHOSTWING,EnemyDefinition.Behavior.DREADNOUGHT,EnemyDefinition.Behavior.WELLWRIGHT:
+			held_action=true;last=maxf(last,spawn.attack_at_seconds+6.0)
+		EnemyDefinition.Behavior.BASTION:
+			if spawn.expert_defense_cycles>0:
+				held_action=true;last=maxf(last,spawn.attack_at_seconds+spawn.attack_interval_seconds*spawn.expert_defense_cycles+spawn.core_open_seconds)
+	var moves:=Array(route.points).any(func(point):return not point.is_equal_approx(route.points[0]))
+	if not moves and not held_action:return 0.0
+	return maxf(route.travel_seconds+8.0,last+MIN_RECOVERY_SECONDS)
+
+## A volatile actor must remain inside its already certified visible
+## lethal-origin envelope. Retrace the exact path rather than cross new
+## visible geometry; it is not a diving/path-attack role.
+static func certified_return_path(route:FlightRoute)->PackedVector2Array:
+	var result:=route.points.duplicate()
+	result.reverse()
+	return result
+
 ## Keep the authored outbound route exactly intact. A return leg goes around
 ## the outside of the combat field, passing above the field before re-entry.
 ## A ship already back at its entry or stationed in place needs only recovery.

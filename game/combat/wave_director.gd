@@ -33,6 +33,8 @@ signal enemy_defeated(serial: int)
 signal authored_enemy_defeated(wave: int, source: StringName, position: Vector2)
 signal authored_enemy_exited(wave: int, source: StringName, position: Vector2)
 signal enemy_flight_repeated(wave: int, source: StringName, serial: int, cycle: int)
+signal authored_enemy_withdrew(wave:int,source:StringName,serial:int,position:Vector2)
+signal authored_panel_removed(wave:int,source:StringName,serial:int)
 signal authored_enemy_hit(wave: int, source: StringName, serial: int)
 signal priority_defeated(wave: StringName, source: StringName, before_first_attack: bool)
 signal pickup_spawned(kind: RunState.Pickup, position: Vector2)
@@ -98,6 +100,7 @@ class LiveEnemy:
 	var arrived_at: float
 	var cycle_index := 0
 	var cyclic := false
+	var cycle_seconds:=0.0
 	var return_started_at := -1.0
 	var return_points := PackedVector2Array()
 	func returning() -> bool:
@@ -232,6 +235,10 @@ const GravityCurve = preload("res://combat/encounters/gravity_curve.gd")
 signal curve_launched(curve: GravityCurve)
 var warning_curve: GravityCurve
 var _pending_physical_curves:Dictionary={}
+var _cycle_curves:Array[Dictionary]=[]
+var _cycle_curve_tail_until:=-INF
+var _cycle_rails:Array[WaveDefinition.Rail]=[]
+var _cycle_rail_slots:Dictionary={}
 var _next_curve := 0
 signal controller_resolved(controller_id: StringName, attack_id: StringName, committed: bool, at: float)
 
@@ -247,6 +254,10 @@ class Activation:
 	var committed := false
 	var disabled_by_hit := false
 	var guides: Array[GravityCurve] = []
+	var repeated_cycle:=0
+	var source_serial:=-1
+	var template_id:StringName
+	var blocked:=false
 
 var activations: Dictionary[StringName, Activation] = {}
 
@@ -258,12 +269,29 @@ func resolve_controllers() -> void:
 		var owner := activation.owner
 		var actual_id:StringName=activation.rail.attack_id if activation.rail!=null else activation.volley.attack_id
 		var present := not _due(_wave_started_at + owner.at_seconds) or _member(owner.id, _time) != null
+		var repeating:=activation.repeated_cycle>0
+		var plan_id:=activation.template_id if repeating else actual_id
+		var repeat_owner:LiveEnemy
+		if repeating:
+			if not _due(activation.start):continue
+			repeat_owner=_member(owner.id,_time)
+			present=repeat_owner!=null and repeat_owner.serial==activation.source_serial and repeat_owner.cycle_index==activation.repeated_cycle and repeat_owner.visibility>=1.0 and _field.has_point(repeat_owner.position)
+			if activation.blocked:present=false
 		var escort: LiveEnemy
 		if activation.volley != null:
 			escort = _member(owner.escort_id, _time)
 			# A later entrant can still arm the volley.
 			if _due(activation.escort_at):
 				present = present and escort != null
+			if repeating:
+				present=present and escort!=null and escort.visibility>=1.0 and _field.has_point(escort.position)
+		# Once a recurring cue loses a real participant, cancel that
+		# circuit. Never restart it late with a shortened warning.
+		if repeating and not present and repeat_owner!=null and repeat_owner.serial==activation.source_serial and repeat_owner.cycle_index==activation.repeated_cycle:
+			activation.blocked=true
+			activation.charging=false
+			activation.guides.clear()
+			if not _due(activation.boundary):continue
 		if present and not _due(activation.start):
 			continue
 		if present and not activation.charging:
@@ -286,7 +314,12 @@ func resolve_controllers() -> void:
 			continue
 		var live_owner:=_member(owner.id,_time)
 		var effect:=&"rail" if activation.rail!=null else &"curve"
-		if present and not _support_permits(live_owner,actual_id,effect,activation.boundary):present=false
+		if repeating and present and activation.volley!=null:
+			for guide in activation.guides:
+				if not escort.position.is_equal_approx(guide.position_at(0.0)):present=false
+		if present and not _support_permits(live_owner,plan_id,effect,activation.boundary):present=false
+		if repeating and not present and live_owner!=null and live_owner.cycle_index==activation.repeated_cycle and _due(activation.boundary):
+			_support_skip(live_owner,plan_id,effect,activation.boundary,&"effect_canceled")
 		activation.charging = false
 		activation.resolved = true
 		activation.committed = present
@@ -298,11 +331,11 @@ func resolve_controllers() -> void:
 				curve.launched_at = activation.boundary
 				curve_launched.emit(curve)
 			if activation.rail!=null:
-				_support_commit(live_owner,actual_id,effect,activation.boundary,[],{"attack_id":actual_id,"left":activation.rail.left,"right":activation.rail.right,"escape_x":activation.rail.escape_x,"ends_at":_wave_started_at+activation.rail.ends_at()})
+				_support_commit(live_owner,plan_id,effect,activation.boundary,[],{"attack_id":actual_id,"left":activation.rail.left,"right":activation.rail.right,"escape_x":activation.rail.escape_x,"ends_at":_wave_started_at+activation.rail.ends_at()})
 			else:
 				var origins:Array[Vector2]=[]
 				for curve in activation.guides:origins.append(curve.position_at(0.0))
-				_support_commit(live_owner,actual_id,effect,activation.boundary,[owner.escort_id],{"attack_id":actual_id,"origins":origins})
+				_support_commit(live_owner,plan_id,effect,activation.boundary,[owner.escort_id],{"attack_id":actual_id,"origins":origins})
 		activation.guides.clear()
 
 
@@ -924,7 +957,11 @@ func advance(time: float) -> void:
 		var carrier := _clear.required_carriers.has(spawn.id)
 		var entrant := LiveEnemy.new(_next_serial, spawn, definition, route, carrier,
 				_wave_started_at + spawn.at_seconds)
-		entrant.cyclic = _cyclic_flights and route.exits_on_completion and CyclicFlight.completion(_encounter.waves[wave_index],spawn,carrier)==CyclicFlight.Completion.REPEAT
+		if _cyclic_flights:
+			var nonretiring:=carrier or not sector_recovery(spawn.id).is_empty()
+			if CyclicFlight.completion(_encounter.waves[wave_index],spawn,nonretiring)==CyclicFlight.Completion.REPEAT:
+				entrant.cycle_seconds=CyclicFlight.circuit_seconds(_encounter.waves[wave_index],spawn,definition,route)
+				entrant.cyclic=entrant.cycle_seconds>0.0
 		entrant.ambush = _ambushes.get(spawn.id)
 		if entrant.ambush != null:
 			entrant.visibility = 0.0
@@ -952,9 +989,9 @@ func advance(time: float) -> void:
 			if enemy.class_plan!=null:enemy.class_plan.interrupt(&"withdrawn")
 			if enemy.support_plan!=null:enemy.support_plan.interrupt(&"withdrawn")
 			if _due(enemy.withdraw_at + WITHDRAW_SECONDS):
-				if _return_reserve!=null:
-					enemy.position=enemy.withdraw_to
-					_return_reserve.track_exit(enemy,_time,true)
+				if _return_reserve!=null or _cyclic_flights:enemy.position=enemy.withdraw_to
+				if _return_reserve!=null:_return_reserve.track_exit(enemy,_time,true)
+				if _cyclic_flights:authored_enemy_withdrew.emit(wave_index,enemy.spawn.id,enemy.serial,enemy.position)
 				live_enemies.remove_at(index)
 			else:
 				enemy.previous_position = enemy.position
@@ -978,7 +1015,7 @@ func advance(time: float) -> void:
 		if enemy.definition.behavior == Enemy.Behavior.MENDER:
 			# Hold the route clock for the same interval used by the repair cue.
 			age -= clampf(age - enemy.spawn.attack_at_seconds + SPECIAL_WARNING, 0, SPECIAL_WARNING)
-		if enemy.cyclic and age + RunState.TIME_EPSILON >= enemy.route.travel_seconds:
+		if enemy.cyclic and age + RunState.TIME_EPSILON >= enemy.cycle_seconds:
 			_begin_flight_return(enemy)
 			continue
 		if enemy.route.exits_on_completion and not enemy.required and age + RunState.TIME_EPSILON >= enemy.route.travel_seconds:
@@ -1001,6 +1038,26 @@ func advance(time: float) -> void:
 			if enemy.support_plan_selected:_support_role_plans.advance_actor(enemy,time,self)
 
 	_step_curves()
+	if _cyclic_flights:
+		_step_cycle_curves()
+		_prune_cycle_controllers()
+
+
+## The same actual movement clock is available to the isolated comparison
+## pilot. No additional target prediction is granted to the hostile actor.
+func cyclic_position_at(enemy:LiveEnemy,time:float)->Vector2:
+	if enemy.returning():
+		var elapsed:=time-enemy.return_started_at
+		var duration:=CyclicFlight.return_seconds(enemy.return_points)
+		if elapsed<=duration:return CyclicFlight.return_position(enemy.return_points,elapsed)
+		return enemy.route.position_at(maxf(0.0,elapsed-duration))
+	var age:=time-enemy.started_at
+	if enemy.ambush!=null:age=maxf(0.0,age-enemy.ambush.reveal_start)
+	if enemy.definition.behavior==Enemy.Behavior.MENDER:
+		age-=clampf(age-enemy.spawn.attack_at_seconds+SPECIAL_WARNING,0,SPECIAL_WARNING)
+	if not enemy.cyclic or age<enemy.cycle_seconds:return enemy.route.position_at(age)
+	var path:=CyclicFlight.certified_return_path(enemy.route) if enemy.volatile_selected else CyclicFlight.return_path(enemy.route,enemy.radius,_field)
+	return CyclicFlight.return_position(path,age-enemy.cycle_seconds)
 
 
 ## Recurring motion keeps the same actor and health. The initial candidate
@@ -1009,7 +1066,7 @@ func advance(time: float) -> void:
 func _begin_flight_return(enemy:LiveEnemy)->void:
 	enemy.previous_position=enemy.position
 	enemy.position=enemy.route.position_at(enemy.route.travel_seconds)
-	enemy.return_points=CyclicFlight.return_path(enemy.route,enemy.radius,_field)
+	enemy.return_points=CyclicFlight.certified_return_path(enemy.route) if enemy.volatile_selected else CyclicFlight.return_path(enemy.route,enemy.radius,_field)
 	enemy.return_started_at=_time
 	enemy.next_attack_at=INF
 	enemy.lane_locked=false
@@ -1041,9 +1098,11 @@ func _advance_flight_return(enemy:LiveEnemy)->void:
 	enemy.command_resume_at=-1.0
 	enemy.command_route=null
 	enemy.command_junction_at=-1.0
+	enemy.command_protected_ids.clear()
 	if not enemy.spawn.demonstration_module.is_empty():
-		# Equipment introduction remains one-shot.
-		enemy.next_attack_at=INF
+		# The same fitted ship can fire its signature again. The existing
+		# equipment receipt remains one-shot and no panel/child is respawned.
+		enemy.demonstration_index=0
 	if enemy.ambush!=null:
 		enemy.visibility=0.0
 		enemy.first_visible_at=-1.0
@@ -1054,7 +1113,116 @@ func _advance_flight_return(enemy:LiveEnemy)->void:
 	if _support_role_plans!=null and enemy.support_plan_selected and _support_role_plans.repeatable(enemy):
 		_support_role_plans.attach(enemy)
 		if enemy.support_plan==null:validation_errors.append("Cyclic support plan could not restart")
+	_schedule_cycle_curves(enemy)
+	_schedule_cycle_controllers(enemy)
+	for event in _encounter.waves[wave_index].tethers:
+		if event.owner_id==enemy.spawn.id:belt.repeat_tether(event,enemy.started_at-enemy.arrived_at,enemy.serial,enemy.cycle_index)
 	enemy_flight_repeated.emit(wave_index,enemy.spawn.id,enemy.serial,enemy.cycle_index)
+
+
+## Only a genuine autonomous physical Lens event can be repeated here.
+## Its original resource and first-wave schedule stay immutable.
+func _schedule_cycle_curves(enemy:LiveEnemy)->void:
+	var curves:=_encounter.waves[wave_index].curves
+	for i in curves.size():
+		var event:WaveDefinition.CurveEvent=curves[i]
+		if not event.physical_origin or event.emitter!=enemy.spawn.id or activations.has(event.attack_id):continue
+		var warning:=enemy.started_at+event.warning_at-enemy.spawn.at_seconds
+		_cycle_curves.append({"source":enemy.spawn.id,"serial":enemy.serial,"cycle":enemy.cycle_index,
+			"event":event,"key":StringName("curve_%d"%i),"warning":warning,"commit":warning+event.lead,"cue":null,"canceled":false})
+
+
+func _step_cycle_curves()->void:
+	for index in range(_cycle_curves.size()-1,-1,-1):
+		var state:Dictionary=_cycle_curves[index]
+		var owner:=_member(state.source,_time)
+		if owner==null or owner.serial!=state.serial or owner.cycle_index!=state.cycle:
+			_cycle_curves.remove_at(index)
+			continue
+		if not _due(state.warning):continue
+		var event:WaveDefinition.CurveEvent=state.event
+		if state.cue==null and not state.canceled:
+			if owner.visibility<1.0 or not _field.has_point(owner.position) or _time>state.warning+1.0/60.0+RunState.TIME_EPSILON:
+				state.canceled=true
+			else:
+				var cue:=GravityCurve.new(event.mirrored)
+				cue.visual_source_owner=owner.spawn.id
+				cue.emitter_id=owner.spawn.id
+				cue.origin=owner.position
+				if event.mirrored:cue.origin.x=GravityCurve.FIELD_WIDTH-cue.origin.x
+				state.cue=cue
+		if not _due(state.commit):continue
+		var cue:GravityCurve=state.cue
+		if not state.canceled and cue!=null and owner.visibility>=1.0 and owner.position.distance_to(cue.position_at(0.0))<=.001 and _support_permits(owner,state.key,&"curve",state.commit):
+			cue.launched_at=state.commit
+			cue.threat_source=ThreatSource.new(ThreatSource.Kind.ENEMY_MUZZLE,owner.spawn.id,owner.serial,cue.position_at(0.0),state.commit)
+			curve_launched.emit(cue)
+			_support_commit(owner,state.key,&"curve",state.commit,[],{"origin":cue.position_at(0.0),"emitter":owner.spawn.id})
+			_cycle_curve_tail_until=maxf(_cycle_curve_tail_until,state.commit+GravityCurve.DURATION)
+		else:
+			_support_skip(owner,state.key,&"curve",state.commit,&"effect_canceled")
+		_cycle_curves.remove_at(index)
+
+
+## Re-use the exact original charge/commit intervals and projector. New
+## activations have a distinct ID; immutable wave resources are not edited.
+## The existing single-rail lane contract is preserved: a subsequent
+## conflicting repeat misses that circuit instead of exposing an invisible
+## second rail. The next circuit can take the same physical opportunity.
+func _schedule_cycle_controllers(enemy:LiveEnemy)->void:
+	var wave:=_encounter.waves[wave_index]
+	var offset:=enemy.started_at-enemy.arrived_at
+	for id in activations.keys():
+		var original:Activation=activations[id]
+		if original.owner!=enemy.spawn or original.repeated_cycle!=0:continue
+		var repeat:=Activation.new()
+		repeat.owner=enemy.spawn
+		repeat.repeated_cycle=enemy.cycle_index
+		repeat.source_serial=enemy.serial
+		repeat.template_id=id
+		repeat.start=original.start+offset
+		repeat.boundary=original.boundary+offset
+		var key:=StringName("%s__cycle_%d"%[id,enemy.cycle_index])
+		if original.rail!=null:
+			var rail:=original.rail.duplicate(false) as WaveDefinition.Rail
+			rail.attack_id=key
+			rail.warning_at+=offset
+			for other in wave.rails+_cycle_rails:
+				var prior:Activation=activations.get(other.attack_id)
+				if prior!=null and (prior.blocked or prior.resolved and not prior.committed):continue
+				if rail.warning_at<other.ends_at()-RunState.TIME_EPSILON and other.warning_at<rail.ends_at()-RunState.TIME_EPSILON:
+					repeat.blocked=true
+			repeat.rail=rail
+			_cycle_rails.append(rail)
+			_cycle_rail_slots[rail]=wave.rails.size()*enemy.cycle_index+wave.rails.find(original.rail)
+			_rail_projector_by_resource[rail]=_rail_projector_by_resource.get(original.rail)
+		elif original.volley!=null:
+			var event:=original.volley.duplicate(false) as WaveDefinition.CurveEvent
+			event.attack_id=key
+			event.warning_at+=offset
+			repeat.volley=event
+			repeat.escort_at=original.escort_at+offset
+		else:continue
+		activations[key]=repeat
+
+
+func _prune_cycle_controllers()->void:
+	for id in activations.keys():
+		var activation:Activation=activations[id]
+		if activation.repeated_cycle<=0 or not activation.resolved:continue
+		var end:float=_wave_started_at+activation.rail.ends_at() if activation.rail!=null else activation.boundary+GravityCurve.DURATION
+		if activation.committed and not _due(end):continue
+		if activation.rail!=null:
+			_cycle_rails.erase(activation.rail)
+			_cycle_rail_slots.erase(activation.rail)
+			_rail_projector_by_resource.erase(activation.rail)
+		activations.erase(id)
+
+
+func rail_contact_slot(rail:WaveDefinition.Rail)->int:
+	if rail==null:return -1
+	if _cycle_rail_slots.has(rail):return _cycle_rail_slots[rail]
+	return _encounter.waves[wave_index].rails.find(rail)
 
 
 func _step_curves() -> void:
@@ -1116,6 +1284,8 @@ func visible_curve_warnings()->Array[GravityCurve]:
 	if not _pending_physical_curves.is_empty():
 		for cue in _pending_physical_curves.values():result.append(cue)
 	elif warning_curve!=null:result.append(warning_curve)
+	for state in _cycle_curves:
+		if state.cue!=null and not state.canceled:result.append(state.cue)
 	return result
 
 ## Overlapping independent physical Lens cues. Each pending curve has
@@ -1315,6 +1485,7 @@ func field_shield_active(enemy:LiveEnemy)->bool:
 	return not enemy.rail_panel_opened and enemy.spawn.field_shield_seconds>0.0 and _time<enemy.started_at+enemy.spawn.field_shield_seconds
 
 func can_damage(enemy: LiveEnemy) -> bool:
+	if enemy.returning() and not _field.has_point(enemy.position):return false
 	# Explicit physical source actors cannot be destroyed from below while the
 	# physical hull is still outside its visible field.
 	if enemy.definition.model_id in [&"barge",&"wellwright",&"pylon",&"grappler",&"scout",&"dreadnought",&"broadside",&"bulwark"] and not _field.has_point(enemy.position):return false
@@ -1336,7 +1507,9 @@ func damage_rail_panel(panel:LiveEnemy,source,amount:int)->bool:
 	panel.rail_panel_opened=true
 	if not can_damage(panel):return false
 	panel.health=maxi(0,panel.health-amount)
-	if panel.health==0:live_enemies.erase(panel)
+	if panel.health==0:
+		if _cyclic_flights:authored_panel_removed.emit(wave_index,panel.spawn.id,panel.serial)
+		live_enemies.erase(panel)
 	return true
 
 
@@ -1396,7 +1569,7 @@ func _begin_group_withdrawal(coordinator: LiveEnemy) -> void:
 			continue
 		var count := 0
 		for escort in live_enemies:
-			if escort.spawn.id not in group.withdraw_on_coordinator_loss or escort.spawn.id not in group.escorts or escort.required or escort.withdrawing() or (escort.route.exits_on_completion and not group.finite_exit_withdrawal) or not escort.spawn.reward_id.is_empty() or escort.definition.behavior != Enemy.Behavior.TARGET:
+			if escort.spawn.id not in group.withdraw_on_coordinator_loss or escort.spawn.id not in group.escorts or escort.required or escort.cyclic or escort.withdrawing() or (escort.route.exits_on_completion and not group.finite_exit_withdrawal) or not escort.spawn.reward_id.is_empty() or escort.definition.behavior != Enemy.Behavior.TARGET:
 				continue
 			escort.withdraw_at = _time
 			escort.withdraw_from = escort.position
@@ -1490,7 +1663,7 @@ func precommit_rail_width() -> WaveDefinition.Rail:
 
 func current_rail() -> WaveDefinition.Rail:
 	if wave_index < _encounter.waves.size():
-		for rail in _encounter.waves[wave_index].rails:
+		for rail in _encounter.waves[wave_index].rails+_cycle_rails:
 			if activations.has(rail.attack_id) and not activations[rail.attack_id].committed:
 				continue
 			if _due(_wave_started_at + rail.warning_at) and not _due(_wave_started_at + rail.ends_at()):
@@ -1508,6 +1681,7 @@ func resolve_clear(terminal_destroyed := false) -> void:
 	if terminal_scene() != null and not terminal_destroyed:
 		return
 	if _return_reserve!=null and _return_reserve.waiting_retreat(live_enemies):return
+	if _cyclic_flights and live_enemies.any(func(enemy):return enemy.withdrawing()):return
 	if not pending_pairs.is_empty() or _next_spawn < _spawns.size() or not clear_blockers().is_empty() or not mines.is_empty():
 		return
 
@@ -1544,6 +1718,11 @@ func resolve_clear(terminal_destroyed := false) -> void:
 
 # Single source of truth for both clear and the presentation-only hint.
 func _pending_authored_hazard() -> bool:
+	if _cyclic_flights and not _due(_cycle_curve_tail_until):return true
+	for activation:Activation in activations.values():
+		if activation.repeated_cycle>0 and activation.committed:
+			if activation.rail!=null and not _due(_wave_started_at+activation.rail.ends_at()):return true
+			if activation.volley!=null and not _due(activation.boundary+GravityCurve.DURATION):return true
 	if _volatile_deaths!=null and _volatile_deaths.blocks_clear():return true
 	if belt.blocks_clear(_time):
 		return true
@@ -1690,6 +1869,10 @@ func _begin_wave() -> void:
 	_next_curve = 0
 	warning_curve = null
 	_pending_physical_curves.clear()
+	_cycle_curves.clear()
+	_cycle_curve_tail_until=-INF
+	_cycle_rails.clear()
+	_cycle_rail_slots.clear()
 	for group in wave.groups:
 		if group.firing_rate_multiplier==2:
 			var members:={}
@@ -1765,9 +1948,15 @@ func resolve_belt() -> void:
 	var permit:=func(owner:StringName,id:StringName,effect:StringName,time:float):return _support_permits(_member(owner,_time),id,effect,time)
 	belt.resolve(_time,belt_member,_release_belt_escort,permit)
 	for state in belt.tethers:
-		if state.event.id in pending and state.committed:
-			var e=state.event
-			_support_commit(_member(e.owner_id,_time),e.id,&"tether",belt.wave_started+e.active_at(),[e.anchor_id],{"ends_at":belt.wave_started+e.ends_at(),"anchor":e.anchor_id})
+		if state.event.id not in pending or not state.resolved:continue
+		var e=state.event
+		var key:StringName=state.get("template_id",e.id)
+		if state.committed:
+			_support_commit(_member(e.owner_id,_time),key,&"tether",belt.wave_started+e.active_at(),[e.anchor_id],{"ends_at":belt.wave_started+e.ends_at(),"anchor":e.anchor_id})
+		elif state.get("cycle",0)>0:
+			var owner:=_member(e.owner_id,_time)
+			if owner!=null and owner.cycle_index==state.cycle and _due(belt.wave_started+e.active_at()):
+				_support_skip(owner,key,&"tether",belt.wave_started+e.active_at(),&"effect_canceled")
 	for state in belt.releases:
 		if state.event.id in pending and state.committed:
 			var e=state.event

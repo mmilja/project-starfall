@@ -69,7 +69,7 @@ func _event_time(actor:Director.LiveEnemy,event:Dictionary)->float:
 
 func repeatable(actor:Director.LiveEnemy)->bool:
 	var spec:Dictionary=_specs.get(_wave,{}).get(actor.spawn.id,{})
-	return not spec.is_empty() and spec.events.all(func(e):return e.effect in [&"protect",&"repair",&"mine",&"guard"])
+	return not spec.is_empty() and spec.events.all(func(e):return e.effect in [&"protect",&"repair",&"mine",&"guard",&"rail",&"curve",&"tether"])
 
 func _has_scheduled(actor:Director.LiveEnemy,id:StringName,effect:StringName,time:float)->bool:
 	for e in _specs.get(_wave,{}).get(actor.spawn.id,{}).get("events",[]):
