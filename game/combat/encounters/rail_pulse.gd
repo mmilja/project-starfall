@@ -93,3 +93,10 @@ func _draw_core_lane(canvas: CanvasItem, lane: Rect2, active: bool, visual: Dict
 	if active:
 		var center := lane.get_center().x
 		canvas.draw_line(Vector2(center,0),Vector2(center,lane.end.y),Color(ink,0.42),maxf(2.0, lane.size.x * 0.06),true)
+
+## Candidate second physical controller charge, same projector/lane.
+@export var cadence_parent_id:StringName
+@export var cadence_charge_seconds:=0.0
+
+func owned_by(id:StringName)->bool:
+	return not id.is_empty() and (attack_id==id or cadence_parent_id==id)

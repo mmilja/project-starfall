@@ -24,12 +24,13 @@ static func compile(wave:WaveDefinition,spawn:SpawnEvent,enemy:EnemyDefinition,r
 			events.append(event(&"repair",&"repair",spawn.at_seconds+spawn.attack_at_seconds,Director.SPECIAL_WARNING,[spawn.escort_id]))
 		Enemy.Behavior.MINE_LAYER:
 			events.append(event(&"mine",&"mine",spawn.at_seconds+spawn.attack_at_seconds,Director.SPECIAL_WARNING,[],spawn.mine_fuse+spawn.mine_duration))
+			if spawn.firing_rate_multiplier==2:events.append(event(&"mine_2",&"mine",spawn.at_seconds+spawn.second_mine_clock(),Director.SPECIAL_WARNING,[],spawn.mine_fuse+spawn.mine_duration))
 		Enemy.Behavior.RAIL_TENDER:
 			for rail in wave.rails:
-				if rail.attack_id==spawn.controlled_attack_id:events.append(event(rail.attack_id,&"rail",rail.warning_at,rail.warning_at-spawn.at_seconds-spawn.attack_at_seconds,[],rail.ends_at()-rail.warning_at))
+				if rail.owned_by(spawn.controlled_attack_id):events.append(event(rail.attack_id,&"rail",rail.warning_at,rail.warning_at-spawn.at_seconds-spawn.attack_at_seconds if rail.cadence_parent_id.is_empty() else rail.cadence_charge_seconds,[],rail.ends_at()-rail.warning_at))
 		Enemy.Behavior.DRIFT_PYLON,Enemy.Behavior.TARGET:
 			for curve in wave.curves:
-				if role==Enemy.Behavior.DRIFT_PYLON and curve.attack_id==spawn.controlled_attack_id and not spawn.controlled_attack_id.is_empty():
+				if role==Enemy.Behavior.DRIFT_PYLON and curve.owned_by(spawn.controlled_attack_id):
 					events.append(event(curve.attack_id,&"curve",curve.warning_at+curve.lead,curve.lead,[spawn.escort_id],Gravity.DURATION))
 				elif curve.emitter==spawn.id and curve.physical_origin:
 					events.append(event(StringName("curve_%d"%wave.curves.find(curve)),&"curve",curve.warning_at+curve.lead,curve.lead,[],Gravity.DURATION))

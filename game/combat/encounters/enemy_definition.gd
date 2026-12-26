@@ -13,6 +13,8 @@ const TARGET_MODELS := [&"scout",&"coordinator",&"escort",&"lens"]
 @export_range(1, 200, 1, "or_greater") var health := 3
 @export_range(1.0, 100.0, 1.0, "or_greater") var radius := 18.0
 @export var behavior: Behavior = Behavior.TARGET
+## Zero keeps the exact historical Picket direction. Nonzero is source-owned.
+@export var picket_aim_slope:=0.0
 @export var sprite: Texture2D
 @export_range(1.0, 150.0, 1.0, "or_greater") var sprite_size := 51.0
 

@@ -58,6 +58,8 @@ func _init(encounter: Encounter, field: Rect2 = CombatField.CLASSIC) -> void:
 			errors.append("Enemy '%s' has an unknown behavior." % enemy.id)
 		elif not enemy.model_compatible():
 			errors.append("Enemy '%s' has an incompatible explicit model." % enemy.id)
+		if not is_finite(enemy.picket_aim_slope) or (enemy.picket_aim_slope!=0.0 and (enemy.behavior!=Enemy.Behavior.PICKET or enemy.picket_aim_slope not in [0.20,0.35])):
+			errors.append("Enemy '%s' has an unadmitted Picket targeting profile." % enemy.id)
 	for route: Route in routes.values():
 		_validate_route(route)
 	for reward: Reward in rewards.values():
@@ -137,12 +139,22 @@ func _validate_wave(wave: Wave) -> void:
 			errors.append("Wave '%s' needs a reachable escape outside the rail." % wave.id)
 	var spawns := _index(wave.spawns, "Spawn in '%s'" % wave.id)
 	var last_launch := 0.0
+	var last_warning:=0.0
+	var repeated:=wave.curves.any(func(e):return e!=null and e.cadence_repeat)
 	for event in wave.curves:
 		if event == null:
 			errors.append("Wave '%s' has a missing curve." % wave.id)
 			continue
-		if not _valid_time(event.warning_at) or not _valid_time(event.lead) or event.lead <= 0 or event.warning_at < last_launch:
-			errors.append("Wave '%s' needs sequential curve warnings with positive lead." % wave.id)
+		if not _valid_time(event.warning_at) or not _valid_time(event.lead) or event.lead <= 0 or event.warning_at < last_warning or (not repeated and event.warning_at < last_launch):
+			errors.append("Wave '%s' needs ordered curve warnings with positive lead." % wave.id)
+		if event.cadence_repeat and not event.physical_origin and event.emitter.is_empty():
+			errors.append("A repeated remote projectile needs its actual named controller.")
+		if event.cadence_repeat:
+			var originals:=wave.curves.filter(func(a):return a!=null and not a.cadence_repeat and a.emitter==event.emitter and a.physical_origin==event.physical_origin and a.mirrored==event.mirrored and is_equal_approx(a.lead,event.lead) and is_equal_approx(a.warning_at+a.lead,event.warning_at))
+			var repeats:=wave.curves.filter(func(a):return a!=null and a.cadence_repeat and a.emitter==event.emitter)
+			if originals.size()!=1 or repeats.size()!=1:errors.append("Unmatched physical Lens repeat.")
+			elif event.cadence_parent_id!=originals[0].attack_id or (not event.cadence_parent_id.is_empty() and event.attack_id!=StringName(String(event.cadence_parent_id)+"__rate2")) or (event.cadence_parent_id.is_empty() and not event.attack_id.is_empty()):
+				errors.append("Unmatched physical controller repeat.")
 		if not event.emitter.is_empty() and not spawns.has(event.emitter):
 			errors.append("Wave '%s' references an unknown curve emitter." % wave.id)
 		if event.physical_origin:
@@ -154,6 +166,7 @@ func _validate_wave(wave: Wave) -> void:
 			elif route.position_at(event.warning_at-owner.at_seconds).distance_to(route.position_at(event.warning_at+event.lead-owner.at_seconds))>0.001:
 				errors.append("Physical emitter must hold its actual origin through commitment.")
 		last_launch = event.warning_at + event.lead
+		last_warning=event.warning_at
 	var marked := {}
 	for event in wave.ambushes:
 		if event == null or not spawns.has(event.spawn_id) or marked.has(event.spawn_id):
@@ -240,13 +253,29 @@ func _validate_wave(wave: Wave) -> void:
 						var fire:=spawn.attack_at_seconds+i*spawn.attack_interval_seconds
 						if not _field.has_point(path.position_at(fire-.95)) or not _field.has_point(path.position_at(fire)+Vector2(0,enemy.radius)):valid_defense=false
 				if not valid_defense:errors.append("Invalid finite Expert armored schedule %s."%spawn.id)
+			if spawn.firing_interval_scale not in [1.0,.9,.81,.729,.6561,.59049,.531441,.4782969,.43046721]:errors.append("Invalid shared firing interval scale %s."%spawn.id)
+			if spawn.firing_rate_multiplier!=1:
+				var clear:=clears.get(wave.clear_id) as Clear
+				var path:=routes.get(spawn.route_id) as Route
+				var ordinary:=enemy.behavior in [Enemy.Behavior.ROOK,Enemy.Behavior.BASTION]
+				var valid_rate:=spawn.firing_rate_multiplier==2 and (enemy.behavior in preload("res://combat/strategy/direct_cadence.gd").TYPES or enemy.behavior in [Enemy.Behavior.WELLWRIGHT,Enemy.Behavior.MINE_LAYER]) and path!=null and clear!=null and spawn.demonstration_module.is_empty() and not spawn.jammed_intent and (not marked.has(spawn.id) or enemy.behavior==Enemy.Behavior.ROOK)
+				if valid_rate and not ordinary:
+					valid_rate=path.exits_on_completion and spawn.id not in clear.required_carriers and spawn.reward_id.is_empty()
+				if valid_rate and enemy.behavior==Enemy.Behavior.BASTION:
+					valid_rate=spawn.attack_interval_seconds*.5>.95 and spawn.core_open_seconds>0
+				if valid_rate and enemy.behavior not in [Enemy.Behavior.ROOK,Enemy.Behavior.WELLWRIGHT,Enemy.Behavior.MINE_LAYER] and path.exits_on_completion and spawn.id not in clear.required_carriers:
+					valid_rate=preload("res://combat/strategy/direct_cadence.gd").valid(spawn,path,enemy.behavior,_field,enemy.radius)
+				if valid_rate and enemy.behavior==Enemy.Behavior.MINE_LAYER:
+					var fire:=spawn.second_mine_clock()
+					valid_rate=enemy.model_id==&"mine" and fire<path.travel_seconds and _field.has_point(path.position_at(fire-.6)) and _field.has_point(path.position_at(fire)+Vector2(0,enemy.radius+22))
+				if not valid_rate:errors.append("Invalid explicit firing-rate source %s."%spawn.id)
 			if spawn.rook_cadence_multiplier!=1:
 				var cadence:=preload("res://combat/strategy/rook_cadence.gd")
 				var path:=routes.get(spawn.route_id) as Route
 				var clear:=clears.get(wave.clear_id) as WaveClear
 				var valid_cadence:=spawn.rook_cadence_multiplier in [2,3] and enemy.behavior==Enemy.Behavior.ROOK and path!=null and path.exits_on_completion and clear!=null and spawn.id not in clear.required_carriers and spawn.reward_id.is_empty() and not spawn.jammed_intent and spawn.jammer_source_id.is_empty() and not marked.has(spawn.id) and spawn.demonstration_module.is_empty() and spawn.field_shield_seconds==0 and not wave.groups.any(func(g):return g.coordinator==spawn.id or spawn.id in g.escorts)
 				if valid_cadence:
-					var clocks:=cadence.clocks(spawn.attack_at_seconds,path.travel_seconds,spawn.rook_cadence_multiplier)
+					var clocks:=cadence.clocks(spawn.attack_at_seconds,path.travel_seconds,spawn.rook_cadence_multiplier,spawn.firing_interval_scale)
 					valid_cadence=not clocks.is_empty()
 					for fire in clocks:
 						if not _field.has_point(path.position_at(fire-cadence.WARNING)) or not _field.has_point(path.position_at(fire)+Vector2(0,enemy.radius)):valid_cadence=false
@@ -402,7 +431,13 @@ func _validate_belt(wave: Wave, spawns: Dictionary, clear: Clear) -> void:
 		var anchor := spawns.get(event.anchor_id) as Spawn
 		var owner_def := enemies.get(owner.enemy_id) as Enemy if owner else null
 		var anchor_def := enemies.get(anchor.enemy_id) as Enemy if anchor else null
-		if owner_def == null or owner_def.behavior != Enemy.Behavior.GRAPPLER or anchor_def == null or anchor_def.behavior != Enemy.Behavior.TARGET or owner == anchor or controlled.has(event.owner_id):
+		var repeat_ok:=false
+		if not event.cadence_parent_id.is_empty():
+			var originals:=wave.tethers.filter(func(t):return t!=null and t.id==event.cadence_parent_id and t.cadence_parent_id.is_empty())
+			if originals.size()==1:
+				var prior:TetherSweep=originals[0]
+				repeat_ok=event.id==StringName(String(prior.id)+"__rate2") and event.owner_id==prior.owner_id and event.anchor_id==prior.anchor_id and is_equal_approx(event.warning_at,prior.ends_at()) and event.warning_seconds==prior.warning_seconds and event.active_seconds==prior.active_seconds and event.from_x==prior.from_x and event.to_x==prior.to_x and event.top==prior.top and event.bottom==prior.bottom and event.width==prior.width and event.escape_x==prior.escape_x
+		if owner_def == null or owner_def.behavior != Enemy.Behavior.GRAPPLER or anchor_def == null or anchor_def.behavior != Enemy.Behavior.TARGET or owner == anchor or (controlled.has(event.owner_id) and not repeat_ok) or (not event.cadence_parent_id.is_empty() and not repeat_ok):
 			errors.append("Tether '%s' needs a Grappler and a separate visible anchor." % event.id)
 		else:
 			controlled[event.owner_id] = true
@@ -540,6 +575,8 @@ func _validate_groups(wave: Wave, spawns: Dictionary, ambushes: Dictionary) -> v
 			continue
 		if not _valid_time(group.first_cue) or not is_finite(group.lead) or group.lead <= RunState.TIME_EPSILON or not is_finite(group.rest) or group.rest <= 0.0:
 			errors.append("Conductor group needs valid cue, lead and rest times.")
+		if group.firing_rate_multiplier not in [1,2]:
+			errors.append("Invalid finite doubled conductor cadence.")
 		var members := group.escorts.duplicate()
 		members.push_front(group.coordinator)
 		for index in members.size():
@@ -553,6 +590,22 @@ func _validate_groups(wave: Wave, spawns: Dictionary, ambushes: Dictionary) -> v
 			var route := routes.get(spawn.route_id) as Route
 			if spawn.at_seconds > cue or (route != null and route.exits_on_completion and spawn.at_seconds + route.travel_seconds <= cue + group.lead + RunState.TIME_EPSILON):
 				errors.append("Conductor member '%s' misses its first turn." % id)
+			if group.firing_rate_multiplier==2 and index>0:
+				var leader:=spawns.get(group.coordinator) as Spawn
+				var leader_path:=routes.get(leader.route_id) as Route if leader!=null else null
+				if route==null or leader_path==null or route.exits_on_completion!=leader_path.exits_on_completion or group.finite_exit_withdrawal!=route.exits_on_completion:
+					errors.append("Doubled conductor requires matching finite or held living members.")
+					continue
+				var held:=not route.exits_on_completion
+				# Same authored hold reference; it does not cap a live held source.
+				var end_at:=minf(spawn.at_seconds+route.travel_seconds,leader.at_seconds+leader_path.travel_seconds)+(8.0 if held else 0.0)
+				var stock:=group.held_clocks(index-1,end_at,1) if held else group.clocks(index-1,end_at,1)
+				var faster:=group.held_clocks(index-1,end_at,2) if held else group.clocks(index-1,end_at,2)
+				if faster.size()<=stock.size():
+					errors.append("Doubled conductor escort lacks an extra visible firing opportunity.")
+				for fire in faster:
+					if fire-group.lead<spawn.at_seconds or fire-group.lead<leader.at_seconds or not _field.has_point(route.position_at(fire-group.lead-spawn.at_seconds)) or not _field.has_point(route.position_at(fire-spawn.at_seconds)):
+						errors.append("Doubled conductor cue or fire is hidden.")
 
 
 func _validate_controllers(wave: Wave, spawns: Dictionary) -> void:
@@ -588,5 +641,17 @@ func _validate_controllers(wave: Wave, spawns: Dictionary) -> void:
 			errors.append("Duplicate controller for attack '%s'." % id)
 		owners[id] = spawn
 	for id in attacks:
-		if not owners.has(id):
-			errors.append("Attack '%s' needs an owner." % id)
+		if owners.has(id):continue
+		var attack:Resource=attacks[id]
+		if attack is Wave.Rail and not attack.cadence_parent_id.is_empty() and owners.has(attack.cadence_parent_id):
+			var owner:Spawn=owners[attack.cadence_parent_id]
+			var prior:Resource=attacks[attack.cadence_parent_id]
+			if prior is Wave.Rail and enemies[owner.enemy_id].behavior==Enemy.Behavior.RAIL_TENDER and attack.attack_id==StringName(String(prior.attack_id)+"__rate2") and is_equal_approx(attack.cadence_charge_seconds,prior.warning_at-owner.at_seconds-owner.attack_at_seconds) and is_equal_approx(attack.warning_at,prior.ends_at()+attack.cadence_charge_seconds) and attack.left==prior.left and attack.right==prior.right and attack.escape_x==prior.escape_x and attack.warning_seconds==prior.warning_seconds and attack.active_seconds==prior.active_seconds:
+				owners[id]=owner
+				continue
+		if attack is Wave.CurveEvent and attack.cadence_repeat and owners.has(attack.cadence_parent_id):
+			var owner:Spawn=owners[attack.cadence_parent_id]
+			if enemies[owner.enemy_id].behavior==Enemy.Behavior.DRIFT_PYLON and owner.escort_id==attack.emitter and attack.warning_at>=owner.at_seconds:
+				owners[id]=owner
+				continue
+		errors.append("Attack '%s' needs an owner." % id)

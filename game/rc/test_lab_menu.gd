@@ -8,6 +8,7 @@ var store: Node
 var mode: OptionButton
 var sector: OptionButton
 var rank: SpinBox
+var calibration:CheckButton
 var boss: CheckButton
 var isolate:CheckButton
 var seed_text:LineEdit
@@ -60,6 +61,7 @@ func _ready() -> void:
 	_label("Encounter")
 	mode = _choice("Mode",Lab.MENU_MODES)
 	sector = _choice("Sector",Normal.CHAIN)
+	calibration=CheckButton.new();calibration.text="L37 calibrated encounters";page.add_child(calibration)
 	boss = CheckButton.new();boss.text="Boss only";page.add_child(boss)
 	isolate=CheckButton.new();isolate.text="Isolated encounter";page.add_child(isolate)
 	packet_controls=VBoxContainer.new();packet_controls.add_theme_constant_override("separation",6);page.add_child(packet_controls)
@@ -97,6 +99,7 @@ func _ready() -> void:
 	launch.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	back.pressed.connect(func():get_node("/root/PrivateCoreBoot").return_to_extras())
 	mode.item_selected.connect(func(_i):_mode_changed())
+	calibration.toggled.connect(func(_enabled):_mode_changed())
 	sector.item_selected.connect(func(_i):_selection_changed())
 	isolate.toggled.connect(func(enabled):
 		if enabled:boss.set_pressed_no_signal(false)
@@ -128,7 +131,7 @@ func _choice(title:String, ids:Array) -> OptionButton:
 
 func _mode_changed() -> void:
 	var selected:String=mode.get_selected_metadata()
-	boss.disabled=selected==Lab.STRESS_MODE
+	boss.disabled=selected==Lab.STRESS_MODE or calibration.button_pressed
 	if boss.disabled:boss.set_pressed_no_signal(false)
 	rank.max_value=30 if selected in ["Expert","Expert Bullet Hell"] else 20
 	sector.disabled=false
@@ -138,6 +141,9 @@ func _selection_changed()->void:
 	if isolate.button_pressed:_load_packets()
 	else:_refresh()
 
+func _pressure_revision()->int:
+	return Lab.CALIBRATED_REVISION if calibration.button_pressed else 0
+
 func _seed_number()->int:
 	return int(seed_text.text) if seed_text.text.is_valid_int() else 0
 
@@ -145,7 +151,7 @@ func _load_packets()->void:
 	var prior:StringName=packet.get_selected_metadata().wave if packet.selected>=0 else &""
 	packet.clear();packet_preview={}
 	if isolate.button_pressed:
-		packet_preview=EncounterLab.preview(mode.get_selected_metadata(),sector.get_selected_metadata(),_seed_number())
+		packet_preview=EncounterLab.preview(mode.get_selected_metadata(),sector.get_selected_metadata(),_seed_number(),_pressure_revision())
 		for row in packet_preview.get("rows",[]):
 			packet.add_item("%s · %s"%[String(row.wave).replace("_"," "),row.variant])
 			packet.set_item_metadata(packet.item_count-1,row)
@@ -163,6 +169,7 @@ func _restore_isolated()->void:
 	_select_metadata(mode,old.mode);_select_metadata(sector,old.route)
 	rank.max_value=30 if old.mode in ["Expert","Expert Bullet Hell"] else 20
 	rank.value=old.rank
+	calibration.set_pressed_no_signal(old.get("pressure_revision",0)==Lab.CALIBRATED_REVISION)
 	seed_text.text=str(old.number)
 	for slot in ["primary","secondary","utility"]:_select_metadata(pickers[slot],old.draft.gear[slot])
 	_select_metadata(pickers.secondary_path,old.draft.secondary_path)
@@ -192,7 +199,9 @@ func _refresh() -> void:
 			packet_hint.text="Load a valid seed to select a self-contained packet."
 			if info.ok:status.text="Choose an encounter first."
 	else:packet_hint.text=""
-	if mode.get_selected_metadata()==Lab.STRESS_MODE and info.ok and (not isolate.button_pressed or selected):
+	if calibration.button_pressed and info.ok and (not isolate.button_pressed or selected):
+		status.text="L37 calibrated source · full warnings and no records."
+	elif mode.get_selected_metadata()==Lab.STRESS_MODE and info.ok and (not isolate.button_pressed or selected):
 		status.text="Experimental pressure test · ordinary muzzle shots have a slower companion. No records."
 	status.visible=not status.text.is_empty()
 	launch.disabled=not info.ok or (isolate.button_pressed and not selected)
@@ -205,10 +214,10 @@ func _launch() -> void:
 	if isolate.button_pressed:
 		if packet.selected<0 or packet_preview.is_empty():return
 		var row:Dictionary=packet.get_selected_metadata()
-		scene=Lab.mount_encounter(store,chosen,route,int(rank.value),fitting,_seed_number(),row.wave)
-		if scene!=null:store.set_meta("starfall_encounter_lab_options",{"mode":chosen,"route":route,"rank":int(rank.value),"draft":fitting.duplicate(true),"number":_seed_number(),"wave":row.wave})
+		scene=Lab.mount_encounter(store,chosen,route,int(rank.value),fitting,_seed_number(),row.wave,_pressure_revision())
+		if scene!=null:store.set_meta("starfall_encounter_lab_options",{"mode":chosen,"route":route,"rank":int(rank.value),"draft":fitting.duplicate(true),"number":_seed_number(),"wave":row.wave,"pressure_revision":_pressure_revision()})
 	else:
-		scene=Lab.mount_current(store,chosen,route,int(rank.value),fitting,boss.button_pressed)
+		scene=Lab.mount_current(store,chosen,route,int(rank.value),fitting,boss.button_pressed,_pressure_revision())
 		if scene!=null:store.remove_meta("starfall_encounter_lab_options")
 	if scene==null:
 		status.text="Unavailable test fitting or source"

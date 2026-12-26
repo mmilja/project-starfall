@@ -114,7 +114,7 @@ static func _death_bins(spawn:SpawnEvent,route:FlightRoute,radius:float)->Array[
 		out.append({"source":spawn.id,"hazard":hazard,"tail":Vector2i(tick,tail_end),"bin":Vector2i(tick,end),"safe_x":proof.safe_x})
 	return out
 
-static func compile(source:CombatEncounter,route_id:StringName,wave_id:StringName,seed:Dictionary,spec:Dictionary,available_q:int,early:=false)->Dictionary:
+static func compile(source:CombatEncounter,route_id:StringName,wave_id:StringName,seed:Dictionary,spec:Dictionary,available_q:int,early:=false,compound_demo_safe_x:=-1.0)->Dictionary:
 	if source==null or route_id.is_empty() or Seed.reproduce(seed).is_empty() or available_q<1 or available_q>Price.MAX_Q:return _bad("Invalid packet source, seed or remaining budget")
 	for key in spec:
 		if key not in ["evasive","volatile","commander","expert_defense"]:return _bad("Unsupported strategy option")
@@ -209,6 +209,11 @@ static func compile(source:CombatEncounter,route_id:StringName,wave_id:StringNam
 				var proof:=Dynamic.legality(w,catalog,params)
 				if not proof.ok and death.has("safe_x"):
 					params.safe_x=death.safe_x
+					proof=Dynamic.legality(w,catalog,params)
+				# A compound demo may certify an alternative ingress corridor,
+				# without changing its safety proof, timing, price or branches.
+				if not proof.ok and compound_demo_safe_x>=72.0 and compound_demo_safe_x<=648.0:
+					params.safe_x=compound_demo_safe_x
 					proof=Dynamic.legality(w,catalog,params)
 				if not proof.ok:return _bad("Illegal branch %d/%d/%s: %s"%[choice,mask,str(death.get("bin",&"none")),proof.reason])
 				var price:=_price(w,catalog,proof.geometry,commander,mask,death)

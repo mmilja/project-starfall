@@ -1,0 +1,8 @@
+{"actual":[3.4,5.8],"expected":[3.4,5.8],"rate":1,"right":false,"template":"nebula_reentry"}
+{"actual":[3.4,4.6,5.8],"expected":[3.4,4.6,5.8],"rate":2,"right":false,"template":"nebula_reentry"}
+{"actual":[3.4,5.8],"expected":[3.4,5.8],"rate":1,"right":true,"template":"nebula_reentry"}
+{"actual":[3.4,4.6,5.8],"expected":[3.4,4.6,5.8],"rate":2,"right":true,"template":"nebula_reentry"}
+{"actual":[3.4,5.8],"expected":[3.4,5.8],"rate":1,"right":false,"template":"ghost_cross"}
+{"actual":[3.4,4.6,5.8],"expected":[3.4,4.6,5.8],"rate":2,"right":false,"template":"ghost_cross"}
+{"actual":[3.4,5.8],"expected":[3.4,5.8],"rate":1,"right":true,"template":"ghost_cross"}
+{"actual":[3.4,4.6,5.8],"expected":[3.4,4.6,5.8],"rate":2,"right":true,"template":"ghost_cross"}

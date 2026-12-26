@@ -1,0 +1,87 @@
+{
+  "routes": [
+    {
+      "candidate_actors": 77,
+      "candidate_q": 1519,
+      "new_actors": 4,
+      "new_hp": 6,
+      "new_paid_q": 103,
+      "prior_actors": 73,
+      "prior_hp": 838,
+      "prior_q": 1374,
+      "retained_hp": 886,
+      "route": "orbital_defense"
+    },
+    {
+      "candidate_actors": 173,
+      "candidate_q": 4635,
+      "new_actors": 15,
+      "new_hp": 112,
+      "new_paid_q": 471,
+      "prior_actors": 158,
+      "prior_hp": 1789,
+      "prior_q": 4070,
+      "retained_hp": 1879,
+      "route": "event_horizon"
+    },
+    {
+      "candidate_actors": 93,
+      "candidate_q": 2279,
+      "new_actors": 15,
+      "new_hp": 144,
+      "new_paid_q": 440,
+      "prior_actors": 78,
+      "prior_hp": 1138,
+      "prior_q": 1823,
+      "retained_hp": 1154,
+      "route": "dead_colony"
+    },
+    {
+      "candidate_actors": 132,
+      "candidate_q": 2737,
+      "new_actors": 8,
+      "new_hp": 38,
+      "new_paid_q": 210,
+      "prior_actors": 124,
+      "prior_hp": 1489,
+      "prior_q": 2448,
+      "retained_hp": 1549,
+      "route": "crimson_nebula"
+    },
+    {
+      "candidate_actors": 160,
+      "candidate_q": 2944,
+      "new_actors": 6,
+      "new_hp": 8,
+      "new_paid_q": 145,
+      "prior_actors": 154,
+      "prior_hp": 1310,
+      "prior_q": 2763,
+      "retained_hp": 1353,
+      "route": "the_hive"
+    },
+    {
+      "candidate_actors": 167,
+      "candidate_q": 4810,
+      "new_actors": 14,
+      "new_hp": 76,
+      "new_paid_q": 460,
+      "prior_actors": 153,
+      "prior_hp": 2558,
+      "prior_q": 4206,
+      "retained_hp": 2702,
+      "route": "final_armada"
+    }
+  ],
+  "totals": {
+    "candidate_actors": 802,
+    "candidate_q": 18924,
+    "new_actors": 62,
+    "new_hp": 384,
+    "new_paid_q": 1829,
+    "prior_actors": 740,
+    "prior_hp": 9122,
+    "prior_q": 16684,
+    "retained_hp": 9523
+  }
+}

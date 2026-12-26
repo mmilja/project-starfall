@@ -20,6 +20,13 @@ static func apply(terminal:Node,source:Dictionary)->bool:
 	var expert:=mode in ["expert","expert_bullet"]
 	if terminal.scene_file_path!=(EXPERT_SCENES if expert else NORMAL_SCENES)[index] or terminal.hp!=(EXPERT_BEFORE if expert else NORMAL_BEFORE)[index]:return false
 	terminal.hp=(EXPERT_HP if expert else NORMAL_HP)[index].duplicate()
+	# Grammar signs the actual regular-derived source for the private ×2
+	# calibration. Expert, ordinary Bullet and every legacy fixture stay 1.
+	var mode_source:Dictionary=source.get("base",{})
+	terminal.firing_rate_multiplier=2 if mode=="bullet" and mode_source.get("rate_profile",0)==2 else 1
+	if mode_source.get("pressure_revision",0)>=9:
+		for part in terminal.hp.size():terminal.hp[part]=roundi(terminal.hp[part]*(1.4774554437890625 if mode_source.pressure_revision>=17 else (1.40710042265625 if mode_source.pressure_revision>=16 else (1.340095640625 if mode_source.pressure_revision>=15 else (1.2762815625 if mode_source.pressure_revision>=14 else (1.21550625 if mode_source.pressure_revision>=12 else (1.157625 if mode_source.pressure_revision>=11 else (1.1025 if mode_source.pressure_revision>=10 else 1.05))))))))
+		terminal.firing_interval_scale=.43046721 if mode_source.pressure_revision>=17 and index!=0 else (.4782969 if mode_source.pressure_revision>=16 and index!=0 else (.531441 if mode_source.pressure_revision>=15 and index!=0 else (.59049 if mode_source.pressure_revision>=14 and index!=0 else (.6561 if mode_source.pressure_revision>=12 else (.729 if mode_source.pressure_revision>=11 else (.81 if mode_source.pressure_revision>=10 else .9))))))
 	# Destroying Veil's emitter grants more vulnerability than the intact
 	# 1.2s shutter, plus shorter covered transit. Preserve a reason to dodge.
 	if not expert and index==2:terminal.core_open_after_emitter=2.0

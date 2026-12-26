@@ -1,0 +1,107 @@
+{"ok":true,"rate_overlap":293,"rate_q":92,"reason":"","regular_overlap":88,"regular_q":83,"route":"orbital_defense","template":"picket_patrol","wave":"r18_entry_patrol"}
+{"ok":true,"rate_overlap":203,"rate_q":81,"reason":"","regular_overlap":88,"regular_q":75,"route":"orbital_defense","template":"picket_sweep","wave":"r18_entry_sweep"}
+{"ok":true,"rate_overlap":244,"rate_q":81,"reason":"","regular_overlap":85,"regular_q":71,"route":"orbital_defense","template":"pincer_dive","wave":"r18_dive_screen"}
+{"ok":true,"rate_overlap":497,"rate_q":92,"reason":"","regular_overlap":205,"regular_q":84,"route":"orbital_defense","template":"relay_tight","wave":"r18_relay_patrol"}
+{"ok":true,"rate_overlap":293,"rate_q":86,"reason":"","regular_overlap":88,"regular_q":76,"route":"orbital_defense","template":"side_pressure","wave":"r18_escort_sweep"}
+{"ok":true,"rate_overlap":241,"rate_q":76,"reason":"","regular_overlap":87,"regular_q":67,"route":"orbital_defense","template":"pincer_dive","wave":"r18_crossfire"}
+{"ok":true,"rate_overlap":236,"rate_q":95,"reason":"","regular_overlap":80,"regular_q":86,"route":"orbital_defense","template":"relay_tight","wave":"r18_protected_flank"}
+{"ok":true,"rate_overlap":368,"rate_q":107,"reason":"","regular_overlap":88,"regular_q":92,"route":"orbital_defense","template":"patrol_pair","wave":"r18_patrol_relief"}
+{"ok":true,"rate_overlap":278,"rate_q":91,"reason":"","regular_overlap":88,"regular_q":82,"route":"orbital_defense","template":"side_pressure","wave":"r18_last_sweep"}
+{"ok":true,"rate_overlap":355,"rate_q":101,"reason":"","regular_overlap":87,"regular_q":88,"route":"dead_colony","template":"patrol_pair","wave":"r19_approach_patrol"}
+{"ok":true,"rate_overlap":293,"rate_q":114,"reason":"","regular_overlap":88,"regular_q":105,"route":"dead_colony","template":"gantry_rail","wave":"r19_approach_rail"}
+{"ok":true,"rate_overlap":236,"rate_q":94,"reason":"","regular_overlap":85,"regular_q":86,"route":"dead_colony","template":"relay_tight","wave":"r19_salvage_link"}
+{"ok":true,"rate_overlap":618,"rate_q":76,"reason":"","regular_overlap":257,"regular_q":70,"route":"dead_colony","template":"colony_mine","wave":"r19_salvage_dive"}
+{"ok":true,"rate_overlap":264,"rate_q":113,"reason":"","regular_overlap":88,"regular_q":106,"route":"dead_colony","template":"gantry_rail","wave":"r19_salvage_rail"}
+{"ok":true,"rate_overlap":293,"rate_q":112,"reason":"","regular_overlap":88,"regular_q":103,"route":"dead_colony","template":"gantry_rail","wave":"r19_conveyor_rail"}
+{"ok":true,"rate_overlap":293,"rate_q":91,"reason":"","regular_overlap":88,"regular_q":82,"route":"dead_colony","template":"side_pressure","wave":"r19_conveyor_flank"}
+{"ok":true,"rate_overlap":278,"rate_q":123,"reason":"","regular_overlap":88,"regular_q":111,"route":"dead_colony","template":"gantry_rail","wave":"r19_loading_rail"}
+{"ok":true,"rate_overlap":398,"rate_q":108,"reason":"","regular_overlap":190,"regular_q":104,"route":"dead_colony","template":"colony_tender","wave":"r19_gantry_rail"}
+{"ok":true,"rate_overlap":618,"rate_q":82,"reason":"","regular_overlap":257,"regular_q":76,"route":"dead_colony","template":"colony_mender","wave":"r19_gantry_dive"}
+{"ok":true,"rate_overlap":278,"rate_q":119,"reason":"","regular_overlap":88,"regular_q":109,"route":"dead_colony","template":"gantry_rail","wave":"r19_furnace_rail"}
+{"ok":true,"rate_overlap":294,"rate_q":107,"reason":"","regular_overlap":79,"regular_q":98,"route":"dead_colony","template":"colony_barge","wave":"r19_furnace_flank"}
+{"ok":true,"rate_overlap":378,"rate_q":110,"reason":"","regular_overlap":88,"regular_q":97,"route":"crimson_nebula","template":"patrol_pair","wave":"r20_1_4"}
+{"ok":true,"rate_overlap":598,"rate_q":98,"reason":"","regular_overlap":322,"regular_q":95,"route":"crimson_nebula","template":"ghost_reentry","wave":"r20_1_1"}
+{"ok":true,"rate_overlap":179,"rate_q":103,"reason":"","regular_overlap":88,"regular_q":97,"route":"crimson_nebula","template":"nebula_cross","wave":"r20_1_3"}
+{"ok":true,"rate_overlap":241,"rate_q":84,"reason":"","regular_overlap":87,"regular_q":74,"route":"crimson_nebula","template":"pincer_dive","wave":"r20_1_2"}
+{"ok":true,"rate_overlap":244,"rate_q":89,"reason":"","regular_overlap":84,"regular_q":80,"route":"crimson_nebula","template":"pincer_dive","wave":"r20_2_4"}
+{"ok":false,"rate_overlap":0,"rate_q":0,"reason":"Unsafe concurrent pressure at tick 282","regular_overlap":70,"regular_q":100,"route":"crimson_nebula","template":"ghost_cross","wave":"r20_2_1"}
+{"ok":true,"rate_overlap":236,"rate_q":98,"reason":"","regular_overlap":84,"regular_q":89,"route":"crimson_nebula","template":"relay_tight","wave":"r20_2_3"}
+{"ok":true,"rate_overlap":465,"rate_q":91,"reason":"","regular_overlap":201,"regular_q":85,"route":"crimson_nebula","template":"nebula_reentry","wave":"r20_2_2"}
+{"ok":false,"rate_overlap":0,"rate_q":0,"reason":"Unsafe concurrent pressure at tick 282","regular_overlap":84,"regular_q":97,"route":"crimson_nebula","template":"nebula_cross","wave":"r20_3_4"}
+{"ok":true,"rate_overlap":293,"rate_q":95,"reason":"","regular_overlap":88,"regular_q":85,"route":"crimson_nebula","template":"side_pressure","wave":"r20_3_2"}
+{"ok":true,"rate_overlap":244,"rate_q":88,"reason":"","regular_overlap":85,"regular_q":78,"route":"crimson_nebula","template":"pincer_dive","wave":"r20_3_3"}
+{"ok":true,"rate_overlap":468,"rate_q":94,"reason":"","regular_overlap":205,"regular_q":88,"route":"crimson_nebula","template":"nebula_reentry","wave":"r20_3_1"}
+{"ok":true,"rate_overlap":236,"rate_q":105,"reason":"","regular_overlap":80,"regular_q":94,"route":"crimson_nebula","template":"relay_tight","wave":"r20_4_2"}
+{"ok":false,"rate_overlap":0,"rate_q":0,"reason":"Unsafe concurrent pressure at tick 282","regular_overlap":85,"regular_q":99,"route":"crimson_nebula","template":"nebula_cross","wave":"r20_4_1"}
+{"ok":true,"rate_overlap":278,"rate_q":104,"reason":"","regular_overlap":88,"regular_q":94,"route":"crimson_nebula","template":"side_pressure","wave":"r20_4_4"}
+{"ok":true,"rate_overlap":598,"rate_q":98,"reason":"","regular_overlap":322,"regular_q":95,"route":"crimson_nebula","template":"ghost_reentry","wave":"r20_4_3"}
+{"ok":true,"rate_overlap":411,"rate_q":103,"reason":"","regular_overlap":150,"regular_q":98,"route":"crimson_nebula","template":"nebula_cross","wave":"r20_5_2"}
+{"ok":true,"rate_overlap":236,"rate_q":106,"reason":"","regular_overlap":80,"regular_q":95,"route":"crimson_nebula","template":"relay_tight","wave":"r20_5_4"}
+{"ok":false,"rate_overlap":0,"rate_q":0,"reason":"Unsafe concurrent pressure at tick 282","regular_overlap":88,"regular_q":105,"route":"crimson_nebula","template":"nebula_cross","wave":"r20_final_cross"}
+{"ok":true,"rate_overlap":468,"rate_q":94,"reason":"","regular_overlap":205,"regular_q":88,"route":"crimson_nebula","template":"nebula_reentry","wave":"r20_5_1"}
+{"ok":false,"rate_overlap":0,"rate_q":0,"reason":"Unsafe concurrent pressure at tick 378","regular_overlap":85,"regular_q":139,"route":"the_hive","template":"brood_convoy","wave":"r21_1_2"}
+{"ok":true,"rate_overlap":171,"rate_q":89,"reason":"","regular_overlap":88,"regular_q":81,"route":"the_hive","template":"hive_assembly","wave":"r21_1_1"}
+{"ok":true,"rate_overlap":244,"rate_q":88,"reason":"","regular_overlap":85,"regular_q":78,"route":"the_hive","template":"pincer_dive","wave":"r21_1_3"}
+{"ok":true,"rate_overlap":171,"rate_q":89,"reason":"","regular_overlap":88,"regular_q":81,"route":"the_hive","template":"hive_assembly","wave":"r21_1_4"}
+{"ok":true,"rate_overlap":342,"rate_q":79,"reason":"","regular_overlap":166,"regular_q":77,"route":"the_hive","template":"hive_cross","wave":"r21_2_1"}
+{"ok":true,"rate_overlap":400,"rate_q":90,"reason":"","regular_overlap":195,"regular_q":83,"route":"the_hive","template":"hive_assembly","wave":"r21_2_3"}
+{"ok":true,"rate_overlap":370,"rate_q":81,"reason":"","regular_overlap":194,"regular_q":78,"route":"the_hive","template":"hive_cross","wave":"r21_2_4"}
+{"ok":true,"rate_overlap":236,"rate_q":98,"reason":"","regular_overlap":85,"regular_q":89,"route":"the_hive","template":"relay_tight","wave":"r21_2_2"}
+{"ok":true,"rate_overlap":171,"rate_q":89,"reason":"","regular_overlap":88,"regular_q":81,"route":"the_hive","template":"hive_assembly","wave":"r21_3_4"}
+{"ok":true,"rate_overlap":171,"rate_q":89,"reason":"","regular_overlap":88,"regular_q":81,"route":"the_hive","template":"hive_assembly","wave":"r21_3_1"}
+{"ok":true,"rate_overlap":370,"rate_q":81,"reason":"","regular_overlap":194,"regular_q":78,"route":"the_hive","template":"hive_cross","wave":"r21_3_2"}
+{"ok":true,"rate_overlap":293,"rate_q":98,"reason":"","regular_overlap":88,"regular_q":87,"route":"the_hive","template":"side_pressure","wave":"r21_3_3"}
+{"ok":true,"rate_overlap":236,"rate_q":98,"reason":"","regular_overlap":85,"regular_q":89,"route":"the_hive","template":"relay_tight","wave":"r21_4_3"}
+{"ok":false,"rate_overlap":0,"rate_q":0,"reason":"Unsafe concurrent pressure at tick 378","regular_overlap":85,"regular_q":145,"route":"the_hive","template":"brood_convoy","wave":"r21_4_2"}
+{"ok":true,"rate_overlap":370,"rate_q":81,"reason":"","regular_overlap":194,"regular_q":78,"route":"the_hive","template":"hive_cross","wave":"r21_4_1"}
+{"ok":true,"rate_overlap":370,"rate_q":81,"reason":"","regular_overlap":194,"regular_q":78,"route":"the_hive","template":"hive_cross","wave":"r21_4_4"}
+{"ok":true,"rate_overlap":400,"rate_q":91,"reason":"","regular_overlap":195,"regular_q":84,"route":"the_hive","template":"hive_assembly","wave":"r21_4_5"}
+{"ok":true,"rate_overlap":378,"rate_q":110,"reason":"","regular_overlap":88,"regular_q":97,"route":"the_hive","template":"patrol_pair","wave":"r21_5_3"}
+{"ok":true,"rate_overlap":370,"rate_q":82,"reason":"","regular_overlap":194,"regular_q":79,"route":"the_hive","template":"hive_cross","wave":"r21_5_5"}
+{"ok":true,"rate_overlap":171,"rate_q":89,"reason":"","regular_overlap":88,"regular_q":81,"route":"the_hive","template":"hive_assembly","wave":"r21_5_1"}
+{"ok":true,"rate_overlap":274,"rate_q":154,"reason":"","regular_overlap":88,"regular_q":139,"route":"the_hive","template":"brood_convoy","wave":"r21_5_4"}
+{"ok":true,"rate_overlap":370,"rate_q":81,"reason":"","regular_overlap":194,"regular_q":78,"route":"the_hive","template":"hive_cross","wave":"r21_5_2"}
+{"ok":true,"rate_overlap":221,"rate_q":113,"reason":"","regular_overlap":70,"regular_q":105,"route":"event_horizon","template":"lens_escort","wave":"r22_1_1"}
+{"ok":true,"rate_overlap":244,"rate_q":91,"reason":"","regular_overlap":84,"regular_q":83,"route":"event_horizon","template":"pincer_dive","wave":"r22_1_3"}
+{"ok":true,"rate_overlap":480,"rate_q":151,"reason":"","regular_overlap":186,"regular_q":143,"route":"event_horizon","template":"horizon_wellwright","wave":"r22_1_4"}
+{"ok":true,"rate_overlap":293,"rate_q":104,"reason":"","regular_overlap":88,"regular_q":94,"route":"event_horizon","template":"side_pressure","wave":"r22_1_5"}
+{"ok":true,"rate_overlap":357,"rate_q":102,"reason":"","regular_overlap":181,"regular_q":99,"route":"event_horizon","template":"lens_cross","wave":"r22_1_2"}
+{"ok":true,"rate_overlap":221,"rate_q":113,"reason":"","regular_overlap":70,"regular_q":105,"route":"event_horizon","template":"lens_escort","wave":"r22_2_2"}
+{"ok":true,"rate_overlap":221,"rate_q":113,"reason":"","regular_overlap":70,"regular_q":105,"route":"event_horizon","template":"lens_escort","wave":"r22_2_5"}
+{"ok":true,"rate_overlap":654,"rate_q":126,"reason":"","regular_overlap":293,"regular_q":118,"route":"event_horizon","template":"horizon_grappler","wave":"r22_2_4"}
+{"ok":true,"rate_overlap":581,"rate_q":128,"reason":"","regular_overlap":232,"regular_q":122,"route":"event_horizon","template":"horizon_pylon","wave":"r22_2_1"}
+{"ok":true,"rate_overlap":293,"rate_q":127,"reason":"","regular_overlap":88,"regular_q":117,"route":"event_horizon","template":"gantry_rail","wave":"r22_2_3"}
+{"ok":true,"rate_overlap":357,"rate_q":102,"reason":"","regular_overlap":181,"regular_q":99,"route":"event_horizon","template":"lens_cross","wave":"r22_3_2"}
+{"ok":true,"rate_overlap":221,"rate_q":113,"reason":"","regular_overlap":70,"regular_q":105,"route":"event_horizon","template":"lens_escort","wave":"r22_3_1"}
+{"ok":true,"rate_overlap":244,"rate_q":91,"reason":"","regular_overlap":85,"regular_q":83,"route":"event_horizon","template":"pincer_dive","wave":"r22_3_3"}
+{"ok":true,"rate_overlap":221,"rate_q":113,"reason":"","regular_overlap":70,"regular_q":105,"route":"event_horizon","template":"lens_escort","wave":"r22_3_4"}
+{"ok":true,"rate_overlap":357,"rate_q":102,"reason":"","regular_overlap":181,"regular_q":99,"route":"event_horizon","template":"lens_cross","wave":"r22_3_5"}
+{"ok":true,"rate_overlap":563,"rate_q":123,"reason":"","regular_overlap":287,"regular_q":118,"route":"event_horizon","template":"horizon_grappler","wave":"r22_4_4"}
+{"ok":true,"rate_overlap":293,"rate_q":127,"reason":"","regular_overlap":88,"regular_q":117,"route":"event_horizon","template":"gantry_rail","wave":"r22_4_3"}
+{"ok":true,"rate_overlap":332,"rate_q":119,"reason":"","regular_overlap":128,"regular_q":112,"route":"event_horizon","template":"lens_escort","wave":"r22_4_5"}
+{"ok":true,"rate_overlap":357,"rate_q":102,"reason":"","regular_overlap":181,"regular_q":99,"route":"event_horizon","template":"lens_cross","wave":"r22_4_1"}
+{"ok":true,"rate_overlap":447,"rate_q":149,"reason":"","regular_overlap":186,"regular_q":143,"route":"event_horizon","template":"horizon_wellwright","wave":"r22_4_2"}
+{"ok":true,"rate_overlap":293,"rate_q":104,"reason":"","regular_overlap":88,"regular_q":94,"route":"event_horizon","template":"side_pressure","wave":"r22_5_3"}
+{"ok":true,"rate_overlap":414,"rate_q":115,"reason":"","regular_overlap":149,"regular_q":108,"route":"event_horizon","template":"lens_escort","wave":"r22_5_1"}
+{"ok":false,"rate_overlap":0,"rate_q":0,"reason":"No same-time concurrent pressure gain","regular_overlap":88,"regular_q":98,"route":"event_horizon","template":"lens_cross","wave":"r22_5_5"}
+{"ok":true,"rate_overlap":506,"rate_q":125,"reason":"","regular_overlap":242,"regular_q":122,"route":"event_horizon","template":"horizon_pylon","wave":"r22_5_2"}
+{"ok":true,"rate_overlap":221,"rate_q":115,"reason":"","regular_overlap":70,"regular_q":108,"route":"event_horizon","template":"lens_escort","wave":"r22_5_4"}
+{"ok":true,"rate_overlap":293,"rate_q":105,"reason":"","regular_overlap":88,"regular_q":95,"route":"final_armada","template":"side_pressure","wave":"r23_1_6"}
+{"ok":true,"rate_overlap":171,"rate_q":91,"reason":"","regular_overlap":88,"regular_q":83,"route":"final_armada","template":"hive_assembly","wave":"r23_1_4"}
+{"ok":true,"rate_overlap":497,"rate_q":103,"reason":"","regular_overlap":205,"regular_q":92,"route":"final_armada","template":"relay_choice","wave":"r23_1_2"}
+{"ok":true,"rate_overlap":469,"rate_q":121,"reason":"","regular_overlap":276,"regular_q":110,"route":"final_armada","template":"armada_bulwark","wave":"r23_1_3"}
+{"ok":true,"rate_overlap":415,"rate_q":112,"reason":"","regular_overlap":239,"regular_q":109,"route":"final_armada","template":"armada_broadside","wave":"r23_1_7"}
+{"ok":true,"rate_overlap":370,"rate_q":169,"reason":"","regular_overlap":82,"regular_q":156,"route":"final_armada","template":"fleet_orders","wave":"r23_2_2"}
+{"ok":true,"rate_overlap":417,"rate_q":118,"reason":"","regular_overlap":276,"regular_q":110,"route":"final_armada","template":"armada_bulwark","wave":"r23_2_4"}
+{"ok":true,"rate_overlap":370,"rate_q":169,"reason":"","regular_overlap":82,"regular_q":156,"route":"final_armada","template":"fleet_orders","wave":"r23_2_6"}
+{"ok":true,"rate_overlap":293,"rate_q":128,"reason":"","regular_overlap":88,"regular_q":118,"route":"final_armada","template":"gantry_rail","wave":"r23_2_5"}
+{"ok":true,"rate_overlap":370,"rate_q":169,"reason":"","regular_overlap":82,"regular_q":156,"route":"final_armada","template":"fleet_orders","wave":"r23_2_8"}
+{"ok":true,"rate_overlap":236,"rate_q":104,"reason":"","regular_overlap":84,"regular_q":93,"route":"final_armada","template":"relay_tight","wave":"r23_2_3"}
+{"ok":true,"rate_overlap":370,"rate_q":86,"reason":"","regular_overlap":194,"regular_q":82,"route":"final_armada","template":"hive_cross","wave":"r23_2_7"}
+{"ok":false,"rate_overlap":0,"rate_q":0,"reason":"Unsafe concurrent pressure at tick 405","regular_overlap":88,"regular_q":131,"route":"final_armada","template":"armada_dreadnought","wave":"r23_2_1"}
+{"ok":false,"rate_overlap":0,"rate_q":0,"reason":"Unsafe concurrent pressure at tick 405","regular_overlap":88,"regular_q":131,"route":"final_armada","template":"armada_dreadnought","wave":"r23_3_4"}
+{"ok":true,"rate_overlap":693,"rate_q":159,"reason":"","regular_overlap":267,"regular_q":148,"route":"final_armada","template":"fleet_screen","wave":"r23_3_6"}
+{"ok":false,"rate_overlap":0,"rate_q":0,"reason":"Unsafe concurrent pressure at tick 405","regular_overlap":88,"regular_q":131,"route":"final_armada","template":"armada_dreadnought","wave":"r23_3_8"}
+{"ok":true,"rate_overlap":500,"rate_q":115,"reason":"","regular_overlap":239,"regular_q":109,"route":"final_armada","template":"armada_broadside","wave":"r23_3_2"}
+{"ok":true,"rate_overlap":370,"rate_q":86,"reason":"","regular_overlap":194,"regular_q":82,"route":"final_armada","template":"hive_cross","wave":"r23_3_5"}
+{"ok":true,"rate_overlap":236,"rate_q":102,"reason":"","regular_overlap":84,"regular_q":90,"route":"final_armada","template":"relay_choice","wave":"r23_3_3"}

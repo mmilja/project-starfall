@@ -34,11 +34,25 @@ const Dreadnought:=preload("res://combat/strategy/dreadnought_pattern.gd")
 const Ghostwing:=preload("res://combat/strategy/ghostwing_pattern.gd")
 const Picket:=preload("res://combat/strategy/picket_pattern.gd")
 const Shared:=preload("res://combat/pressure/shared_base_pressure.gd")
+const Calibration:=preload("res://combat/pressure/base_increment.gd")
+const DirectCadence:=preload("res://combat/strategy/direct_cadence.gd")
 const Threat:=preload("res://combat/enemy_threats.gd")
 const VARIANTS:=["base","light_shape","light_health","fast_path","light","heavy_shape","heavy_health","slow_path","heavy"]
 const TEMPLATES:=["armada_dreadnought","armada_broadside","armada_bulwark","horizon_wellwright","horizon_pylon","horizon_grappler","brood_convoy","ghost_reentry","ghost_cross","colony_mender","colony_mine","colony_tender","colony_barge","picket_patrol","picket_sweep","patrol_pair","pincer_dive","relay_choice","relay_tight","side_pressure","gantry_rail","nebula_reentry","nebula_cross","hive_assembly","hive_cross","lens_escort","lens_cross","fleet_orders","fleet_screen","bullet_wings","bullet_curve"]
 const ROLES:=[&"rook",&"needle",&"relay",&"wraith",&"signal",&"escort",&"lens",&"guard",&"courier"]
 const MOTION_SPEED:=400.0
+const COUNT_LAYOUTS:=preload("res://combat/pressure/count_pressure_layouts.gd")
+const BUDGET_LAYOUTS:=preload("res://combat/pressure/budget_increment_layouts.gd")
+const NEXT_BUDGET_LAYOUTS:=preload("res://combat/pressure/budget_increment_2_layouts.gd")
+const THIRD_BUDGET_LAYOUTS:=preload("res://combat/pressure/budget_increment_3_layouts.gd")
+const FOURTH_BUDGET_LAYOUTS:=preload("res://combat/pressure/budget_increment_4_layouts.gd")
+const FIFTH_BUDGET_LAYOUTS:=preload("res://combat/pressure/budget_increment_5_layouts.gd")
+# Per-packet price and all geometry caps remain unchanged. Revision 8 is
+# a bounded private sector experiment with more paid authored entries.
+const COUNT_SECTOR_LIMIT:=6144
+const BUDGET_SECTOR_LIMIT:=8192
+static func sector_q_limit(revision:int)->int:
+	return BUDGET_SECTOR_LIMIT if revision in [12,13,14,15,16,17] else (COUNT_SECTOR_LIMIT if revision in [8,9,10,11] else Price.MAX_Q)
 
 static func _bad(reason:String)->Dictionary:return {"ok":false,"reason":reason}
 
@@ -409,9 +423,12 @@ static func _sweep(spawn:SpawnEvent,route:FlightRoute,enemy:EnemyDefinition)->Di
 ## A Rook's moving barrel reserves its entire telegraph-width sweep, and
 ## real projectile travel through the field; no synthetic safe bands.
 static func legality(wave:WaveDefinition,catalog:Catalog,strategy:Dictionary={})->Dictionary:
+	if not clean_count_ingress(wave,catalog):return _bad("Additional physical sources overlap their hulls for a quarter second")
 	var hazards:Array[Dictionary]=[];var meaningful:Array[Vector2i]=[];var duration:=0
 	var group_count:=wave.groups.size()
 	var safe_x:=360.0
+	var wide_picket:=false
+	var moving_picket:=false
 	var ambushes:={}
 	for a in wave.ambushes:ambushes[a.spawn_id]=a
 	for spawn in wave.spawns:
@@ -446,9 +463,11 @@ static func legality(wave:WaveDefinition,catalog:Catalog,strategy:Dictionary={})
 			Enemy.Behavior.BROADSIDE:
 				if enemy.model_id!=&"broadside" or spawn.broadside_lanes.size()!=2 or spawn.attack_at_seconds<Threat.ROOK_WARNING+.5 or ambush!=null:return _bad("Broadside needs two visible fitted lane ports")
 				var count:=0;var fire:=spawn.attack_at_seconds
+				var rate:=spawn.firing_rate_multiplier
+				var clocks:=DirectCadence.clocks(spawn,route,enemy.behavior,rate)
 				while fire<route.travel_seconds-.000001:
-					if count>=2:return _bad("Broadside has more than two finite volleys")
-					var lane:=spawn.broadside_lanes[count]
+					if count>=clocks.size():return _bad("Broadside has more than its finite volleys")
+					var lane:=spawn.broadside_lanes[DirectCadence.pattern_index(count,rate)]
 					if absf(lane.x)+lane.y*.5>enemy.radius:return _bad("Broadside warning or muzzle outside fitted hull")
 					var at:=route.position_at(fire)
 					var muzzle:=at+Vector2(lane.x,enemy.radius)
@@ -457,74 +476,89 @@ static func legality(wave:WaveDefinition,catalog:Catalog,strategy:Dictionary={})
 						if route.position_at(float(tick)/60).distance_to(at)>.01:return _bad("Broadside moves during committed warning")
 					var f:=roundi((spawn.at_seconds+fire)*60.0);var cue:=roundi((spawn.at_seconds+fire-Threat.ROOK_WARNING)*60.0)
 					var e:=f+ceili(maxf(0.0,960+strategy.get("tail_margin",0.0)-muzzle.y)/440.0*60)+1
-					hazards.append({"id":StringName("%s:broadside%d"%[spawn.id,count]),"kind":&"projectile","span":Vector2i(f,e),"band":Vector2(muzzle.x-lane.y*.5,muzzle.x+lane.y*.5),"cue":cue,"independent":true,"closure":false})
+					var hazard:={"id":StringName("%s:broadside%d"%[spawn.id,count]),"kind":&"projectile","span":Vector2i(f,e),"band":Vector2(muzzle.x-lane.y*.5,muzzle.x+lane.y*.5),"cue":cue,"independent":true,"closure":false}
+					if rate==2:hazard.channel=spawn.id
+					hazards.append(hazard)
 					meaningful.append(Vector2i(cue,e));duration=maxi(duration,e)
-					count+=1;fire+=Threat.ROOK_INTERVAL
-				if count!=2 or route.travel_seconds<fire-Threat.ROOK_INTERVAL+.5:return _bad("Broadside requires two alternating visible commitments and recovery")
+					count+=1;fire=(clocks[count] if count<clocks.size() else INF) if rate==2 or spawn.firing_interval_scale<1.0 else fire+Threat.ROOK_INTERVAL
+				if count!=clocks.size() or route.travel_seconds<clocks.back()+.5:return _bad("Broadside requires finite alternating visible commitments and recovery")
 			Enemy.Behavior.DRIFT_PYLON:
-				var owned:=wave.curves.filter(func(ev):return ev.attack_id==spawn.controlled_attack_id and not ev.attack_id.is_empty())
-				if enemy.model_id!=&"pylon" or owned.size()!=1:return _bad("Pylon lacks exact owned curve")
-				var event:WaveDefinition.CurveEvent=owned[0]
-				if not event.physical_origin or not event.additional_mirrors.is_empty() or event.emitter!=spawn.escort_id or event.lead<.6:return _bad("Pylon must assist one physical visible Lens")
-				var local_start:=event.warning_at-spawn.at_seconds
-				var local_commit:=local_start+event.lead
-				if local_start<.5 or local_commit>=route.travel_seconds:return _bad("Pylon cannot charge outside its lifetime")
-				var at:=route.position_at(local_start)
-				if not Field.CLASSIC.has_point(at):return _bad("Pylon hidden during charge")
-				for tick in range(floori(local_start*60),ceili(local_commit*60)+1):
-					if route.position_at(float(tick)/60).distance_to(at)>.01:return _bad("Pylon moves during physical charge")
+				var owned:=wave.curves.filter(func(ev):return ev.owned_by(spawn.controlled_attack_id))
+				if enemy.model_id!=&"pylon" or owned.size() not in [1,2]:return _bad("Pylon lacks exact owned curves")
+				for event:WaveDefinition.CurveEvent in owned:
+					if not event.physical_origin or not event.additional_mirrors.is_empty() or event.emitter!=spawn.escort_id or event.lead<.6:return _bad("Pylon must assist one physical visible Lens")
+					var local_start:=event.warning_at-spawn.at_seconds
+					var local_commit:=local_start+event.lead
+					if local_start<.5 or local_commit>=route.travel_seconds:return _bad("Pylon cannot charge outside its lifetime")
+					var at:=route.position_at(local_start)
+					if not Field.CLASSIC.has_point(at):return _bad("Pylon hidden during charge")
+					for tick in range(floori(local_start*60),ceili(local_commit*60)+1):
+						if route.position_at(float(tick)/60).distance_to(at)>.01:return _bad("Pylon moves during physical charge")
 			Enemy.Behavior.GRAPPLER:
 				var owned:=wave.tethers.filter(func(t):return t.owner_id==spawn.id)
-				if enemy.model_id!=&"grappler" or owned.size()!=1:return _bad("Grappler lacks exact finite tether")
+				if enemy.model_id!=&"grappler" or owned.size() not in [1,2]:return _bad("Grappler lacks exact finite tether")
 			Enemy.Behavior.WELLWRIGHT:
-				for index in Wellwright.COUNT:
-					var fire:=spawn.attack_at_seconds+index*Wellwright.INTERVAL
+				for index in Wellwright.count(spawn.firing_rate_multiplier):
+					var fire:=Wellwright.clock(spawn.attack_at_seconds,index,spawn.firing_rate_multiplier,spawn.firing_interval_scale)
 					var f:=roundi((spawn.at_seconds+fire)*60.0)
 					var cue:=roundi((spawn.at_seconds+fire-Wellwright.WARNING)*60.0)
 					var e:=ceili((spawn.at_seconds+fire+Wellwright.DURATION)*60.0)
-					var lens:=Wellwright.lens(route.position_at(fire),enemy.radius,index)
+					var lens:=Wellwright.lens(route.position_at(fire),enemy.radius,Wellwright.phase(index,spawn.firing_rate_multiplier))
 					hazards.append({"id":StringName("%s:well%d"%[spawn.id,index]),"kind":&"rail","span":Vector2i(f,e),"band":Vector2(lens.x-Wellwright.WIDTH*.5,lens.x+Wellwright.WIDTH*.5),"cue":cue,"independent":true,"closure":true})
 					meaningful.append(Vector2i(cue,e));duration=maxi(duration,e)
-			Enemy.Behavior.DREADNOUGHT:
-				for index in Dreadnought.COUNT:
-					var fire:=spawn.attack_at_seconds+index*Dreadnought.INTERVAL
+			Enemy.Behavior.DREADNOUGHT,Enemy.Behavior.GHOSTWING,Enemy.Behavior.PICKET:
+				var rate:=spawn.firing_rate_multiplier
+				var clocks:=DirectCadence.clocks(spawn,route,enemy.behavior,rate)
+				for index in clocks.size():
+					var fire:=clocks[index]
 					var f:=roundi((spawn.at_seconds+fire)*60.0)
-					var cue:=roundi((spawn.at_seconds+fire-Dreadnought.WARNING)*60.0)
-					var envelope:=Dreadnought.envelope(route.position_at(fire),enemy.radius,index,960.0+strategy.get("tail_margin",0.0))
+					var cue:=roundi((spawn.at_seconds+fire-DirectCadence.warning(enemy.behavior))*60.0)
+					var muzzle:=route.position_at(fire)+Vector2(0,enemy.radius)
+					var bottom:=960.0+float(strategy.get("tail_margin",0.0))
+					var envelope:Dictionary
+					var kind:String
+					match enemy.behavior:
+						Enemy.Behavior.DREADNOUGHT:
+							envelope=Dreadnought.envelope(route.position_at(fire),enemy.radius,DirectCadence.pattern_index(index,rate),bottom)
+							kind="dreadnought%d"%index
+						Enemy.Behavior.GHOSTWING:
+							envelope=Ghostwing.envelope(muzzle,bottom)
+							kind="ghostwing" if rate==1 else "ghostwing%d"%index
+						Enemy.Behavior.PICKET:
+							envelope=Picket.envelope(muzzle,bottom,enemy.picket_aim_slope)
+							wide_picket=wide_picket or enemy.picket_aim_slope>0.0
+							moving_picket=moving_picket or enemy.picket_aim_slope>=.35
+							kind="picket" if rate==1 else "picket%d"%index
 					var e:=f+ceili(envelope.seconds*60)+1
-					hazards.append({"id":StringName("%s:dreadnought%d"%[spawn.id,index]),"kind":&"projectile","span":Vector2i(f,e),"band":envelope.band,"cue":cue,"independent":true,"closure":false})
+					var hazard:={"id":StringName("%s:%s"%[spawn.id,kind]),"kind":&"projectile","span":Vector2i(f,e),"band":envelope.band,"cue":cue,"independent":true,"closure":false}
+					if rate==2:hazard.channel=spawn.id
+					hazards.append(hazard)
 					meaningful.append(Vector2i(cue,e));duration=maxi(duration,e)
-			Enemy.Behavior.GHOSTWING:
-				var fire:=spawn.attack_at_seconds
-				var f:=roundi((spawn.at_seconds+fire)*60.0)
-				var cue:=roundi((spawn.at_seconds+fire-Ghostwing.WARNING)*60.0)
-				var muzzle:=route.position_at(fire)+Vector2(0,enemy.radius)
-				var envelope:=Ghostwing.envelope(muzzle,960.0+strategy.get("tail_margin",0.0))
-				var e:=f+ceili(envelope.seconds*60)+1
-				hazards.append({"id":StringName("%s:ghostwing"%spawn.id),"kind":&"projectile","span":Vector2i(f,e),"band":envelope.band,"cue":cue,"independent":true,"closure":false})
-				meaningful.append(Vector2i(cue,e));duration=maxi(duration,e)
-			Enemy.Behavior.PICKET:
-				var fire:=spawn.attack_at_seconds
-				var f:=roundi((spawn.at_seconds+fire)*60.0)
-				var cue:=roundi((spawn.at_seconds+fire-Picket.WARNING)*60.0)
-				var muzzle:=route.position_at(fire)+Vector2(0,enemy.radius)
-				var envelope:=Picket.envelope(muzzle,960.0+strategy.get("tail_margin",0.0))
-				var e:=f+ceili(envelope.seconds*60)+1
-				hazards.append({"id":StringName("%s:picket"%spawn.id),"kind":&"projectile","span":Vector2i(f,e),"band":envelope.band,"cue":cue,"independent":true,"closure":false})
-				meaningful.append(Vector2i(cue,e));duration=maxi(duration,e)
 			Enemy.Behavior.ROOK:
 				var fire:=spawn.attack_at_seconds if ambush==null else ambush.first_attack
 				var first_override:float=strategy.get("rook_first",{}).get(spawn.id,-1.0)
-				var original_next:=fire+Threat.ROOK_INTERVAL
+				var original_next:=fire+Threat.ROOK_INTERVAL*spawn.firing_interval_scale
+				var fast:=spawn.firing_rate_multiplier==2
+				var interval:=Threat.ROOK_INTERVAL*spawn.firing_interval_scale/float(spawn.rook_cadence_multiplier*spawn.firing_rate_multiplier) if fast else Threat.ROOK_INTERVAL*spawn.firing_interval_scale
 				var cadence:=preload("res://combat/strategy/rook_cadence.gd")
 				var clocks:Array[float]=[]
-				if spawn.rook_cadence_multiplier>1:
+				var rate_last:=INF
+				if (fast or spawn.firing_interval_scale<1.0) and first_override>=0.0:
+					var finite:=cadence.visible_clocks(fire,route,spawn.rook_cadence_multiplier,spawn.firing_rate_multiplier,reveal_shift,spawn.firing_interval_scale)
+					if finite.is_empty():return _bad("No commanded doubled clocks")
+					rate_last=finite.back()
+				if (fast or spawn.firing_interval_scale<1.0) and first_override<0.0:
+					clocks=cadence.visible_clocks(fire,route,spawn.rook_cadence_multiplier,spawn.firing_rate_multiplier,reveal_shift,spawn.firing_interval_scale)
+					if clocks.is_empty():return _bad("Missing doubled finite Rook clocks")
+					fire=clocks[0]
+				elif spawn.rook_cadence_multiplier>1:
 					if first_override>=0.0 or ambush!=null:return _bad("Conflicting finite Rook cadence")
-					clocks=cadence.clocks(spawn.attack_at_seconds,route.travel_seconds,spawn.rook_cadence_multiplier)
+					clocks=cadence.clocks(spawn.attack_at_seconds,route.travel_seconds,spawn.rook_cadence_multiplier,spawn.firing_interval_scale)
 					if clocks.is_empty():return _bad("Missing finite cadence clocks")
 				if first_override>=0.0:
 					if ambush!=null or first_override>=original_next-Threat.ROOK_WARNING:return _bad("Invalid uncommitted first Rook clock")
 					fire=first_override
+					if fast:original_next=maxf(spawn.attack_at_seconds+interval,first_override+interval)
 				var count:=0
 				while fire<route.travel_seconds+reveal_shift-0.000001:
 					var f:=roundi((spawn.at_seconds+fire)*60.0)
@@ -536,12 +570,15 @@ static func legality(wave:WaveDefinition,catalog:Catalog,strategy:Dictionary={})
 						var pos:=route.position_at(float(i)/60-spawn.at_seconds-reveal_shift)
 						low=minf(low,pos.x);high=maxf(high,pos.x)
 					var e:=f+ceili(maxf(0.0,960+strategy.get("tail_margin",0.0)-muzzle.y)/440.0*60)+1
-					hazards.append({"id":StringName("%s:%d"%[spawn.id,count]),"kind":&"projectile","span":Vector2i(f,e),"band":Vector2(low-14,high+14),"cue":cue,"independent":true,"closure":false})
+					var hazard:={"id":StringName("%s:%d"%[spawn.id,count]),"kind":&"projectile","span":Vector2i(f,e),"band":Vector2(low-14,high+14),"cue":cue,"independent":true,"closure":false}
+					if fast:hazard.channel=spawn.id
+					hazards.append(hazard)
 					meaningful.append(Vector2i(cue,e));duration=maxi(duration,e)
 					count+=1
-					if spawn.rook_cadence_multiplier>1:fire=clocks[count] if count<clocks.size() else INF
+					if ((fast or spawn.firing_interval_scale<1.0) and first_override<0.0) or spawn.rook_cadence_multiplier>1:fire=clocks[count] if count<clocks.size() else INF
 					elif count==1 and first_override>=0.0:fire=original_next
-					else:fire+=Threat.ROOK_INTERVAL
+					else:fire+=interval
+					if fire>rate_last+.000001:fire=INF
 				if count==0:return _bad("Rook never presents a real threat")
 			Enemy.Behavior.NEEDLE:
 				if route.position_at(spawn.attack_at_seconds-Threat.NEEDLE_WARNING).y<0.0:return _bad("Hidden Needle cue")
@@ -567,19 +604,23 @@ static func legality(wave:WaveDefinition,catalog:Catalog,strategy:Dictionary={})
 			Enemy.Behavior.MINE_LAYER:
 				if spawn.id not in strategy.get("volatile_roles",[]) and enemy.model_id!=&"mine":return _bad("No verified role envelope")
 				if enemy.model_id==&"mine" and (spawn.attack_at_seconds<.85 or spawn.mine_fuse<.6 or spawn.mine_duration>.75 or spawn.mine_width>84.0 or not Field.CLASSIC.has_point(route.position_at(spawn.attack_at_seconds)+Vector2(0,enemy.radius+22))):return _bad("Invalid finite source-visible Colony mine")
-				var fire:=spawn.attack_at_seconds
-				var cue:=roundi((spawn.at_seconds+fire-Threat.ROOK_WARNING)*60.0)
-				var origin:=route.position_at(fire)+Vector2(0,enemy.radius+22)
-				if fire>=route.travel_seconds or route.position_at(fire-Threat.ROOK_WARNING).y<0 or origin.y>864.0+12.0:return _bad("Hidden or nonthreatening finite mine")
-				var f:=roundi((spawn.at_seconds+fire+spawn.mine_fuse)*60.0)
-				var e:=ceili((spawn.at_seconds+fire+spawn.mine_fuse+spawn.mine_duration)*60.0)
-				hazards.append({"id":StringName("%s:mine"%spawn.id),"kind":&"mine","span":Vector2i(f,e),"band":Vector2(origin.x-spawn.mine_width*.5,origin.x+spawn.mine_width*.5),"cue":cue,"independent":true,"closure":true})
-				meaningful.append(Vector2i(cue,e));duration=maxi(duration,e)
+				for index in spawn.firing_rate_multiplier:
+					var fire:=spawn.attack_at_seconds if index==0 else spawn.second_mine_clock()
+					var cue:=roundi((spawn.at_seconds+fire-Threat.ROOK_WARNING)*60.0)
+					var origin:=route.position_at(fire)+Vector2(0,enemy.radius+22)
+					if fire>=route.travel_seconds or route.position_at(fire-Threat.ROOK_WARNING).y<0 or origin.y>864.0+12.0:return _bad("Hidden or nonthreatening finite mine")
+					var f:=roundi((spawn.at_seconds+fire+spawn.mine_fuse)*60.0)
+					var e:=ceili((spawn.at_seconds+fire+spawn.mine_fuse+spawn.mine_duration)*60.0)
+					var id:=StringName("%s:mine"%spawn.id if index==0 else "%s:mine2"%spawn.id)
+					hazards.append({"id":id,"kind":&"mine","span":Vector2i(f,e),"band":Vector2(origin.x-spawn.mine_width*.5,origin.x+spawn.mine_width*.5),"cue":cue,"independent":true,"closure":true})
+					meaningful.append(Vector2i(cue,e));duration=maxi(duration,e)
 			Enemy.Behavior.BASTION:
 				if spawn.id not in strategy.get("volatile_roles",[]):return _bad("No verified role envelope")
 				var fire:=spawn.attack_at_seconds
 				var count:=0
-				while fire<route.travel_seconds-0.000001 and (spawn.expert_defense_cycles==0 or count<spawn.expert_defense_cycles):
+				var rate:=spawn.firing_rate_multiplier
+				var clocks:=DirectCadence.clocks(spawn,route,enemy.behavior,rate)
+				while fire<route.travel_seconds-0.000001 and (rate==2 or spawn.expert_defense_cycles==0 or count<spawn.expert_defense_cycles):
 					var f:=roundi((spawn.at_seconds+fire)*60.0)
 					var cue:=roundi((spawn.at_seconds+fire-Threat.BASTION_WARNING)*60.0)
 					var muzzle:=route.position_at(fire)+Vector2(0,enemy.radius)
@@ -589,9 +630,11 @@ static func legality(wave:WaveDefinition,catalog:Catalog,strategy:Dictionary={})
 						var pos:=route.position_at(float(i)/60-spawn.at_seconds)
 						low=minf(low,pos.x);high=maxf(high,pos.x)
 					var e:=f+ceili(maxf(0.0,960+strategy.get("tail_margin",0.0)-muzzle.y)/480.0*60)+1
-					hazards.append({"id":StringName("%s:heavy%d"%[spawn.id,count]),"kind":&"projectile","span":Vector2i(f,e),"band":Vector2(low-Threat.HEAVY_RADIUS,high+Threat.HEAVY_RADIUS),"cue":cue,"independent":true,"closure":false})
+					var hazard:={"id":StringName("%s:heavy%d"%[spawn.id,count]),"kind":&"projectile","span":Vector2i(f,e),"band":Vector2(low-Threat.HEAVY_RADIUS,high+Threat.HEAVY_RADIUS),"cue":cue,"independent":true,"closure":false}
+					if rate==2:hazard.channel=spawn.id
+					hazards.append(hazard)
 					meaningful.append(Vector2i(cue,e));duration=maxi(duration,e)
-					count+=1;fire+=spawn.attack_interval_seconds
+					count+=1;fire=(clocks[count] if count<clocks.size() else INF) if rate==2 else fire+spawn.attack_interval_seconds
 				if count==0:return _bad("Heavy never presents a real threat")
 			Enemy.Behavior.SCREEN_GUARD:
 				if spawn.plate_normals.size()!=2 or spawn.plate_recovery_seconds<=0.0 or not wave.spawns.any(func(a):return not a.reinforcement_ids.is_empty()):return _bad("Unpriced independent Guard")
@@ -607,18 +650,15 @@ static func legality(wave:WaveDefinition,catalog:Catalog,strategy:Dictionary={})
 			Enemy.Behavior.TARGET:
 				if not wave.groups.any(func(g):return g.coordinator==spawn.id or spawn.id in g.escorts) and not wave.curves.any(func(ev):return ev.physical_origin and ev.emitter==spawn.id) and not wave.tethers.any(func(t):return t.anchor_id==spawn.id) and spawn.id not in strategy.get("paid_passive",[]) and spawn.demo_rail_panel_for.is_empty():return _bad("Passive unpriced free target")
 			Enemy.Behavior.RAIL_TENDER:
-				# The real rail projector is owned by a visible finite controller.
-				# It commits at warning_at; killing before that cancels, afterwards
-				# the physical machine retains the already paid rail.
-				var owned:=wave.rails.filter(func(r):return r.attack_id==spawn.controlled_attack_id and not r.attack_id.is_empty())
-				if enemy.model_id!=&"rail" or owned.size()!=1:return _bad("Missing exact finite Tender rail")
-				var rail:WaveDefinition.Rail=owned[0]
-				var local_start:=spawn.attack_at_seconds
-				var local_commit:=rail.warning_at-spawn.at_seconds
-				var at:=route.position_at(local_start)
-				if local_commit-local_start<.6 or local_commit>=route.travel_seconds or not Field.CLASSIC.has_point(at):return _bad("Hidden or too short Tender charge")
-				for tick in range(floori(local_start*60),ceili(local_commit*60)+1):
-					if route.position_at(float(tick)/60).distance_to(at)>.01:return _bad("Tender moves during physical charge")
+				var owned:=wave.rails.filter(func(r):return r.owned_by(spawn.controlled_attack_id))
+				if enemy.model_id!=&"rail" or owned.size() not in [1,2]:return _bad("Missing exact finite Tender rails")
+				for rail:WaveDefinition.Rail in owned:
+					var local_start:=spawn.attack_at_seconds if rail.cadence_parent_id.is_empty() else rail.warning_at-spawn.at_seconds-rail.cadence_charge_seconds
+					var local_commit:=rail.warning_at-spawn.at_seconds
+					var at:=route.position_at(local_start)
+					if local_commit-local_start<.6 or local_commit>=route.travel_seconds or not Field.CLASSIC.has_point(at):return _bad("Hidden or too short Tender charge")
+					for tick in range(floori(local_start*60),ceili(local_commit*60)+1):
+						if route.position_at(float(tick)/60).distance_to(at)>.01:return _bad("Tender moves during physical charge")
 			Enemy.Behavior.SALVAGE_BARGE:
 				var releases:=wave.escort_releases.filter(func(r):return r.owner_id==spawn.id)
 				if enemy.model_id!=&"barge" or releases.size()!=2:return _bad("Missing exact two paid finite Barge bays")
@@ -664,7 +704,9 @@ static func legality(wave:WaveDefinition,catalog:Catalog,strategy:Dictionary={})
 			start=mini(start,f+tick-1);finish=maxi(finish,f+tick)
 			band.x=minf(band.x,minf(a.x,b.x)-5);band.y=maxf(band.y,maxf(a.x,b.x)+5)
 		if finish<0:return _bad("Missing actual curve contact geometry")
-		hazards.append({"id":StringName("curve:%d"%index),"kind":&"curve","span":Vector2i(start,finish),"band":band,"cue":c,"independent":true,"closure":false})
+		var hazard:={"id":StringName("curve:%d"%index),"kind":&"curve","span":Vector2i(start,finish),"band":band,"cue":c,"independent":true,"closure":false}
+		if wave.curves.any(func(other):return other.cadence_repeat and other.emitter==event.emitter):hazard.channel=owner.id
+		hazards.append(hazard)
 		meaningful.append(Vector2i(c,f+90));duration=maxi(duration,f+90)
 	for group in wave.groups:
 		var members:={}
@@ -673,6 +715,28 @@ static func legality(wave:WaveDefinition,catalog:Catalog,strategy:Dictionary={})
 		var leader:SpawnEvent=members[group.coordinator]
 		var leader_route:FlightRoute=catalog.routes[leader.route_id]
 		var end_at:=leader.at_seconds+leader_route.travel_seconds
+		if group.firing_rate_multiplier==2:
+			for idx in group.escorts.size():
+				var id:StringName=group.escorts[idx]
+				var escort:SpawnEvent=members.get(id)
+				if escort==null:return _bad("Missing conductor escort")
+				var path:FlightRoute=catalog.routes[escort.route_id]
+				var def:EnemyDefinition=catalog.enemies[escort.enemy_id]
+				var clocks:=group.clocks(idx,minf(end_at,escort.at_seconds+path.travel_seconds),2)
+				for index in clocks.size():
+					var fire:=clocks[index]
+					var cue:=fire-group.lead
+					var f:=roundi(fire*60);var c:=roundi(cue*60)
+					var muzzle:=path.position_at(fire-escort.at_seconds)+Vector2(0,def.radius)
+					if path.position_at(cue-escort.at_seconds).y<0:return _bad("Conductor warning hidden")
+					var low:=INF;var high:=-INF
+					for i in range(c,f+1):
+						var point:=path.position_at(float(i)/60-escort.at_seconds)
+						low=minf(low,point.x);high=maxf(high,point.x)
+					var e:=f+ceili(maxf(0.0,960+strategy.get("tail_margin",0.0)-muzzle.y)/440.0*60)+1
+					hazards.append({"id":StringName("%s:group%d"%[id,index]),"channel":id,"kind":&"projectile","span":Vector2i(f,e),"band":Vector2(low-5,high+5),"cue":c,"independent":true,"closure":false})
+					meaningful.append(Vector2i(c,e));duration=maxi(duration,e)
+			continue
 		var cue:=group.first_cue;var count:=0
 		while cue<end_at:
 			for id in group.escorts:
@@ -726,17 +790,40 @@ static func legality(wave:WaveDefinition,catalog:Catalog,strategy:Dictionary={})
 	for tail in strategy.get("extra_tails",[]):
 		meaningful.append(tail);duration=maxi(duration,tail.y)
 	if strategy.has("safe_x"):safe_x=strategy.safe_x
-	var witnesses:Array[Dictionary]=[]
-	for ingress in [72.0,648.0]:
-		var move_ticks:=ceili(absf(safe_x-ingress)/MOTION_SPEED*60.0)
-		var points:Array[Vector2]=[Vector2(0,ingress),Vector2(15,ingress)]
-		if move_ticks>0:points.append(Vector2(15+move_ticks,safe_x))
-		points.append(Vector2(duration,safe_x))
-		witnesses.append({"ingress":&"left" if ingress==72 else &"right","start_band":Vector2(ingress,ingress),"end_band":Vector2(safe_x,safe_x),"points":points})
-	var data:={"duration":duration,"envelopes_complete":true,"introduces":[&"strategic_role"] if strategy.get("early",false) else [],"carriers":0,"groups":group_count,"meaningful":meaningful,"hazards":hazards,"witnesses":witnesses,"ingress":[&"left",&"right"]}
-	var check:=Legality.validate(data,Vector2(72,648),MOTION_SPEED,12)
-	if not check.ok:return check
-	return {"ok":true,"geometry":data}
+	# A wider real aimed source can cross the previously hardcoded center.
+	# Only unconstrained packets may choose another reachable safe lane.
+	# The exact same ingress, reaction, speed, hazard and closure checks
+	# must pass for BOTH sides. This is not a reduction in proof coverage.
+	var safe_candidates:Array[float]=[safe_x]
+	if wide_picket and safe_x==360.0 and wave.rails.is_empty() and wave.tethers.is_empty() and not strategy.has("safe_x"):
+		safe_candidates.append_array([288.0,432.0,216.0,504.0,144.0,576.0,110.0,610.0])
+	var last_failure:Dictionary={}
+	for selected_x:float in safe_candidates:
+		var witnesses:Array[Dictionary]=[]
+		for ingress in [72.0,648.0]:
+			var move_ticks:=ceili(absf(selected_x-ingress)/MOTION_SPEED*60.0)
+			var points:Array[Vector2]=[Vector2(0,ingress),Vector2(15,ingress)]
+			if move_ticks>0:points.append(Vector2(15+move_ticks,selected_x))
+			points.append(Vector2(duration,selected_x))
+			witnesses.append({"ingress":&"left" if ingress==72 else &"right","start_band":Vector2(ingress,ingress),"end_band":Vector2(selected_x,selected_x),"points":points})
+		var data:={"duration":duration,"envelopes_complete":true,"introduces":[&"strategic_role"] if strategy.get("early",false) else [],"carriers":0,"groups":group_count,"meaningful":meaningful,"hazards":hazards,"witnesses":witnesses,"ingress":[&"left",&"right"]}
+		var check:=Legality.validate(data,Vector2(72,648),MOTION_SPEED,12)
+		if check.ok:return {"ok":true,"geometry":data}
+		last_failure=check
+	# A wider aimed commitment may require a genuine timed flank change.
+	# Search ONLY if the static proof failed on its corridor, not pressure
+	# caps, reaction, or source geometry. Validate the entire new witness.
+	if moving_picket and String(last_failure.get("reason","")).begins_with("Unreachable safe corridor"):
+		var witnesses:Array[Dictionary]=[]
+		for ingress in [72.0,648.0]:
+			var witness:=Legality.find_witness(hazards,duration,Vector2(72,648),MOTION_SPEED,12,ingress,safe_x,wave.rails.size()>0 or wave.tethers.size()>0 or strategy.has("safe_x"))
+			if witness.is_empty():return last_failure
+			witnesses.append(witness)
+		var data:={ "duration":duration,"envelopes_complete":true,"introduces":[&"strategic_role"] if strategy.get("early",false) else [],"carriers":0,"groups":group_count,"meaningful":meaningful,"hazards":hazards,"witnesses":witnesses,"ingress":[&"left",&"right"] }
+		var check:=Legality.validate(data,Vector2(72,648),MOTION_SPEED,12)
+		if check.ok:return {"ok":true,"geometry":data}
+	return last_failure
+
 
 static func source_price_facts(wave:WaveDefinition,catalog:Catalog)->Dictionary:
 	var facts:=Reference.wave_facts(wave,catalog)
@@ -744,7 +831,7 @@ static func source_price_facts(wave:WaveDefinition,catalog:Catalog)->Dictionary:
 		var def:EnemyDefinition=catalog.enemies[actor.enemy_id]
 		if def.behavior==Enemy.Behavior.BROADSIDE and def.model_id==&"broadside":
 			var route:FlightRoute=catalog.routes[actor.route_id]
-			var last:=actor.attack_at_seconds+Threat.ROOK_INTERVAL
+			var last:=actor.attack_at_seconds+Threat.ROOK_INTERVAL*actor.firing_interval_scale
 			var end:=last+maxf(0.0,960.0-route.position_at(last).y-def.radius)/440.0
 			for row in facts.rows:
 				if row.id==actor.id:
@@ -753,17 +840,23 @@ static func source_price_facts(wave:WaveDefinition,catalog:Catalog)->Dictionary:
 			continue
 		if def.behavior==Enemy.Behavior.DREADNOUGHT:
 			var route:FlightRoute=catalog.routes[actor.route_id]
-			var last:=actor.attack_at_seconds+(Dreadnought.COUNT-1)*Dreadnought.INTERVAL
+			var last:=actor.attack_at_seconds+(Dreadnought.COUNT-1)*Dreadnought.INTERVAL*actor.firing_interval_scale
 			var end:=last+float(Dreadnought.envelope(route.position_at(last),def.radius,Dreadnought.COUNT-1,960.0).seconds)
 			for row in facts.rows:
 				if row.id==actor.id:row.spans=[Reference.seconds(actor.at_seconds,actor.at_seconds+maxf(route.travel_seconds,end))]
 			continue
 		if def.behavior not in [Enemy.Behavior.PICKET,Enemy.Behavior.GHOSTWING]:continue
 		var path:FlightRoute=catalog.routes[actor.route_id]
-		var muzzle:=path.position_at(actor.attack_at_seconds)+Vector2(0,def.radius)
-		var tail:float=(Picket.envelope(muzzle,960.0) if def.behavior==Enemy.Behavior.PICKET else Ghostwing.envelope(muzzle,960.0)).seconds
+		var last:=DirectCadence.clocks(actor,path,def.behavior,actor.firing_rate_multiplier).back() as float
+		var muzzle:=path.position_at(last)+Vector2(0,def.radius)
+		var tail:float=(Picket.envelope(muzzle,960.0,def.picket_aim_slope) if def.behavior==Enemy.Behavior.PICKET else Ghostwing.envelope(muzzle,960.0)).seconds
 		for row in facts.rows:
-			if row.id==actor.id:row.spans=[Reference.seconds(actor.at_seconds,actor.at_seconds+maxf(path.travel_seconds,actor.attack_at_seconds+tail))]
+			if row.id==actor.id:
+				row.spans=[Reference.seconds(actor.at_seconds,actor.at_seconds+maxf(path.travel_seconds,last+tail))]
+				if def.behavior==Enemy.Behavior.PICKET and def.picket_aim_slope>0.0:
+					var old_band:Vector2=Picket.envelope(muzzle,960.0).band
+					var new_band:Vector2=Picket.envelope(muzzle,960.0,def.picket_aim_slope).band
+					row.q+=ceili(float(Reference.QUARTERS[Enemy.Behavior.PICKET])*maxf(0.0,(new_band.y-new_band.x)/(old_band.y-old_band.x)-1.0))
 	# Production controller and transport links reserve actual physical effects
 	# (including a released pod's ingress and complete later actor lifetime).
 	for actor in wave.spawns:
@@ -771,13 +864,13 @@ static func source_price_facts(wave:WaveDefinition,catalog:Catalog)->Dictionary:
 		if def.model_id==&"mender":facts.links.append({"a":actor.id,"b":actor.escort_id,"kind":&"repair"})
 		if def.model_id==&"pylon":
 			for i in wave.curves.size():
-				if wave.curves[i].attack_id==actor.controlled_attack_id:facts.links.append({"a":actor.id,"b":StringName("curve:%d"%i),"kind":&"owned_attack"})
+				if wave.curves[i].owned_by(actor.controlled_attack_id):facts.links.append({"a":actor.id,"b":StringName("curve:%d"%i),"kind":&"owned_attack"})
 		if def.model_id==&"grappler":
 			for tether in wave.tethers:
 				if tether.owner_id==actor.id:facts.links.append({"a":tether.anchor_id,"b":StringName("tether:%s"%tether.id),"kind":&"owned_attack"})
 		if def.model_id==&"rail":
 			for i in wave.rails.size():
-				if wave.rails[i].attack_id==actor.controlled_attack_id:facts.links.append({"a":actor.id,"b":StringName("rail:%d"%i),"kind":&"owned_attack"})
+				if wave.rails[i].owned_by(actor.controlled_attack_id):facts.links.append({"a":actor.id,"b":StringName("rail:%d"%i),"kind":&"owned_attack"})
 		if def.model_id==&"barge":
 			for event in wave.escort_releases:
 				if event.owner_id!=actor.id:continue
@@ -812,12 +905,42 @@ static func source_price_facts(wave:WaveDefinition,catalog:Catalog)->Dictionary:
 		if actor.rook_cadence_multiplier<=1:continue
 		var cadence:=preload("res://combat/strategy/rook_cadence.gd")
 		var route:FlightRoute=catalog.routes[actor.route_id]
-		var normal_count:=cadence.clocks(actor.attack_at_seconds,route.travel_seconds,1).size()
-		var actual_count:=cadence.clocks(actor.attack_at_seconds,route.travel_seconds,actor.rook_cadence_multiplier).size()
+		var normal_count:=cadence.clocks(actor.attack_at_seconds,route.travel_seconds,1,actor.firing_interval_scale).size()
+		var actual_count:=cadence.clocks(actor.attack_at_seconds,route.travel_seconds,actor.rook_cadence_multiplier,actor.firing_interval_scale).size()
 		if normal_count<=0:continue
 		var premium:=ceili(float(Reference.QUARTERS[Enemy.Behavior.ROOK])*float(actual_count-normal_count)/normal_count)
 		for row in facts.rows:
 			if row.id==actor.id:row.q+=premium
+	for actor in wave.spawns:
+		if actor.firing_rate_multiplier!=2:continue
+		var route:FlightRoute=catalog.routes[actor.route_id]
+		var behavior:int=catalog.enemies[actor.enemy_id].behavior
+		var normal_count:=DirectCadence.clocks(actor,route,behavior,1).size()
+		var double_count:=DirectCadence.clocks(actor,route,behavior,2).size()
+		for mark in wave.ambushes:
+			if actor.id!=mark.spawn_id:continue
+			var rate_clock:=preload("res://combat/strategy/rook_cadence.gd")
+			normal_count=rate_clock.visible_clocks(mark.first_attack,route,actor.rook_cadence_multiplier,1,mark.reveal_start,actor.firing_interval_scale).size()
+			double_count=rate_clock.visible_clocks(mark.first_attack,route,actor.rook_cadence_multiplier,2,mark.reveal_start,actor.firing_interval_scale).size()
+		var premium:=ceili(float(Reference.QUARTERS[behavior])*maxi(0,double_count-normal_count)/maxi(1,normal_count))
+		if behavior==Enemy.Behavior.MINE_LAYER:premium=Reference.QUARTERS[behavior]
+		for row in facts.rows:
+			if row.id==actor.id:row.q+=premium
+	for group in wave.groups:
+		if group.firing_rate_multiplier!=2:continue
+		var members:={}
+		for spawn in wave.spawns:members[spawn.id]=spawn
+		var leader:SpawnEvent=members[group.coordinator]
+		var leader_path:FlightRoute=catalog.routes[leader.route_id]
+		for index in group.escorts.size():
+			var actor:SpawnEvent=members[group.escorts[index]]
+			var path:FlightRoute=catalog.routes[actor.route_id]
+			var end_at:=minf(leader.at_seconds+leader_path.travel_seconds,actor.at_seconds+path.travel_seconds)
+			var stock:=group.clocks(index,end_at,1).size()
+			var faster:=group.clocks(index,end_at,2).size()
+			var premium:=ceili(float(Reference.QUARTERS[Enemy.Behavior.ROOK])*.5*maxi(0,faster-stock))
+			for row in facts.rows:
+				if row.id==actor.id:row.q+=premium
 	# One channel per owner, not per ray. Charge additional ray-time
 	# relative to the stock Rook pair at its existing speed. Never discount
 	# a distinct angled signature or its actual protected occupancy.
@@ -999,6 +1122,158 @@ static func recipe_for(route:String,recipe:String,historical:=false)->Array[Dict
 		return result
 	return []
 
+## Revision 3: complementary aimed source in the common packet, rather
+## than blindly stacking a third independent lane on the dense profile.
+## Source-probed ordinary slots only; preserve exact actor identity and
+## all authored links. No changes to protected or strategy-owned roles.
+const MIXED_PRESSURE_SLOTS:={
+	&"r19_salvage_rail":&"r19_salvage_rail_relief",&"r20_1_3":&"r20_1_3_lead",
+	&"r21_5_4":&"r21_5_4_relief",&"r22_4_2":&"r22_4_2_relief",&"r22_4_4":&"r22_4_4_relief",&"r22_5_2":&"r22_5_2_relief",
+	&"r23_1_7":&"r23_1_7_flank",&"r23_2_4":&"r23_2_4_relief",&"r23_3_8":&"r23_3_8_relief"}
+
+# Candidate 7: independent relief roles in actual linked formations.
+# Leave commander pair relief, equipment demos and Expert transformation
+# slots alone. A regular source substitution is inherited by BOTH modes.
+const COMPLEMENTARY_PRESSURE_SLOTS:={
+	&"r21_2_2":[&"r21_2_2_relief",&"picket",true],
+	&"r22_1_1":[&"r22_1_1_relief",&"picket",true],
+	&"r22_3_1":[&"r22_3_1_relief",&"ghostwing",false],
+	&"r23_1_4":[&"r23_1_4_relief",&"picket",false],
+	&"r23_3_1":[&"r23_3_1_relief",&"ghostwing",false]}
+
+static func _apply_mixed_pressure(enc:CombatEncounter,w:WaveDefinition,route:String,revision:int,right:bool,baseline:Dictionary)->Dictionary:
+	if not baseline.ok or revision<3:return baseline
+	var option:Array=COMPLEMENTARY_PRESSURE_SLOTS.get(w.id,[]) if revision>=7 else []
+	if option.is_empty() and not MIXED_PRESSURE_SLOTS.has(w.id):return baseline
+	var id:StringName=MIXED_PRESSURE_SLOTS[w.id] if option.is_empty() else option[0]
+	var role:StringName=&"picket" if option.is_empty() else option[1]
+	var opposite:bool=false if option.is_empty() else option[2]
+	var entries:=w.spawns.filter(func(a):return a.id==id)
+	if entries.size()!=1:return _bad("Missing exact mixed-role source")
+	var cat:=Catalog.new(enc);var a:SpawnEvent=entries[0];var e:EnemyDefinition=cat.enemies[a.enemy_id];var path:FlightRoute=cat.routes[a.route_id]
+	if e.model_key()!=&"rook" or not a.reward_id.is_empty() or not a.demonstration_module.is_empty() or not a.controlled_attack_id.is_empty() or not a.escort_id.is_empty() or a.field_shield_seconds>0 or a.protection_seconds>0 or a.starting_damage!=0 or a.id in cat.clears[w.clear_id].required_carriers:return _bad("Mixed-role slot changed")
+	for member in enc.waves:
+		if member==w:continue
+		if member.spawns.any(func(other):return other.enemy_id==a.enemy_id or other.route_id==a.route_id):return _bad("Nonlocal mixed-role resource")
+	if w.spawns.any(func(other):return other!=a and (other.enemy_id==a.enemy_id or other.route_id==a.route_id or a.id in other.protected_spawn_ids or other.escort_id==a.id or a.id in other.reinforcement_ids)):return _bad("Mixed-role attached to existing source")
+	if w.groups.any(func(g):return g.coordinator==a.id or a.id in g.escorts):return _bad("Mixed-role attached to a group plan")
+	if w.ambushes.any(func(g):return g.spawn_id==a.id) or w.escort_releases.any(func(g):return g.owner_id==a.id or g.escort_id==a.id):return _bad("Mixed-role attached to a physical arrival")
+	var actor_index:int=w.spawns.find(a)
+	w.spawns.erase(a);enc.enemies.erase(e);enc.routes.erase(path)
+	var actor:=_picket(enc,w,String(id),"base",a.at_seconds,right,opposite) if role==&"picket" else _ghostwing(enc,w,String(id),"base",a.at_seconds,right)
+	if actor==null:return _bad("Unable to materialize actual Picket source")
+	w.spawns.erase(actor);w.spawns.insert(actor_index,actor)
+	var hull:EnemyDefinition=enc.enemies.back();hull.health+=Shared.exposure_increment(role,route,revision)
+	baseline.mixed={"actor":id,"from":&"rook","to":role}
+	return baseline
+
+static func _add_count_actor(enc:CombatEncounter,w:WaveDefinition,id:String,right:bool,route:String,layout:Array)->bool:
+	var role:String=layout[0];var x:float=layout[1];var at:float=layout[2];var fire:float=layout[3];var travel:float=layout[4]
+	var a:SpawnEvent
+	if role=="needle":
+		a=_needle(enc,w,id,"light",at,right if x<360 else not right)
+	elif role=="picket":
+		var points:=PackedVector2Array([Vector2(x,-50),Vector2(x,250),Vector2(x,250),Vector2(x,250),Vector2(x,-50)])
+		a=_industrial(enc,w,id,&"picket",Enemy.Behavior.PICKET,7,18.0,points,travel,at,fire,right)
+		enc.enemies.back().picket_aim_slope=.20
+	elif role=="rook":
+		var points:=PackedVector2Array([Vector2(x,-45),Vector2(x,300),Vector2(x,300),Vector2(x,300),Vector2(x,-45)])
+		a=_actor(enc,w,id,&"rook","base",points,travel,at,fire,right)
+	else:return false
+	if a==null or String(a.id)!=id:return false
+	if role in ["picket","rook"]:enc.enemies.back().health+=Shared.exposure_increment(StringName(role),route,8)
+	return true
+
+static func clean_count_ingress(w:WaveDefinition,cat:Catalog)->bool:
+	for a:SpawnEvent in w.spawns:
+		if not String(a.id).begins_with(String(w.id)+"_count_"):continue
+		var ap:FlightRoute=cat.routes[a.route_id];var ae:EnemyDefinition=cat.enemies[a.enemy_id]
+		for b:SpawnEvent in w.spawns:
+			if a==b:continue
+			var bp:FlightRoute=cat.routes[b.route_id];var be:EnemyDefinition=cat.enemies[b.enemy_id]
+			var b_enter:=b.at_seconds
+			for marked in w.ambushes:
+				if marked.spawn_id==b.id:b_enter+=marked.reveal_start
+			var begin:=maxf(a.at_seconds,b_enter);var end:=minf(a.at_seconds+ap.travel_seconds,b_enter+bp.travel_seconds)
+			var overlap:=0
+			for i in range(ceili(begin*60),floori(end*60)):
+				var pa:=ap.position_at(float(i)/60-a.at_seconds);var pb:=bp.position_at(float(i)/60-b_enter)
+				if Field.CLASSIC.has_point(pa) and Field.CLASSIC.has_point(pb) and pa.distance_to(pb)<ae.radius+be.radius:
+					overlap+=1
+					if overlap>=15:return false
+				else:overlap=0
+	return true
+
+static func apply_pressure_revision(enc:CombatEncounter,w:WaveDefinition,route:String,revision:int,right:bool)->Dictionary:
+	var baseline:=_apply_pressure_revision_base(enc,w,route,revision,right)
+	if not baseline.ok or revision<8:return baseline
+	var layouts:Array=COUNT_LAYOUTS.LAYOUTS.get(w.id,[]).duplicate(true)
+	if revision>=12:layouts.append_array(BUDGET_LAYOUTS.LAYOUTS.get(w.id,[]))
+	if revision>=14:layouts.append_array(NEXT_BUDGET_LAYOUTS.LAYOUTS.get(w.id,[]))
+	if revision>=15:layouts.append_array(THIRD_BUDGET_LAYOUTS.LAYOUTS.get(w.id,[]))
+	if revision>=16:layouts.append_array(FOURTH_BUDGET_LAYOUTS.LAYOUTS.get(w.id,[]))
+	if revision>=17:layouts.append_array(FIFTH_BUDGET_LAYOUTS.LAYOUTS.get(w.id,[]))
+	for i in layouts.size():
+		if not _add_count_actor(enc,w,"%s_count_%d"%[w.id,i],right,route,layouts[i]):return _bad("Missing extra physical source")
+	baseline.extra_count=layouts.size()
+	if revision>=9:Calibration.apply_packet(enc,w,revision)
+	return baseline
+
+static func _apply_pressure_revision_base(enc:CombatEncounter,w:WaveDefinition,route:String,revision:int,right:bool)->Dictionary:
+	var baseline:=_apply_mixed_pressure(enc,w,route,revision,right,Shared.apply_packet(enc,w,route,mini(revision,2)))
+	if not baseline.ok or revision<4:return baseline
+	# The shared Lens route holds its real station through both full cues,
+	# without extending flight duration, changing start/end or stock fire.
+	if revision>=5:
+		for event in w.curves:
+			if not event.physical_origin or not event.attack_id.is_empty():continue
+			var owner:SpawnEvent
+			for actor in w.spawns:
+				if actor.id==event.emitter:owner=actor;break
+			if owner==null:return _bad("Missing autonomous physical Lens")
+			for i in enc.routes.size():
+				var path:FlightRoute=enc.routes[i]
+				if path.id!=owner.route_id:continue
+				if path.points.size()!=5 or path.points[0]!=path.points[1] or path.points[1]!=path.points[2]:return _bad("Unexpected Lens hold source")
+				var moved:=path.duplicate(false) as FlightRoute
+				moved.points=path.points.duplicate();moved.points.insert(3,path.points[2])
+				enc.routes[i]=moved
+				break
+	# The protected equipment teaching formation must keep its exact
+	# demonstrated source geometry in EVERY derived mode, not just Normal.
+	var recipe:=load("res://combat/strategy/campaign_strategy_recipe.gd")
+	var domain:=preload("res://combat/core_attempt_seed.gd").NORMAL
+	for rule in recipe.demo_rules(route,domain):
+		if rule.wave==w.id:return baseline
+	var cat:=Catalog.new(enc)
+	var aimed:Array[StringName]=[]
+	for a in w.spawns:
+		var def:EnemyDefinition=cat.enemies[a.enemy_id]
+		if def.model_key()!=&"picket":continue
+		if not a.reward_id.is_empty() or not a.demonstration_module.is_empty() or not a.controlled_attack_id.is_empty() or a.id in cat.clears[w.clear_id].required_carriers:return _bad("Wide aim source owned by another mechanic")
+		for member in enc.waves:
+			if member!=w and member.spawns.any(func(other):return other.enemy_id==a.enemy_id):return _bad("Nonlocal Picket aim source")
+		var wide:=def.duplicate(false) as EnemyDefinition;wide.picket_aim_slope=0.35 if revision>=6 and w.id!=&"r23_3_8" else 0.20
+		enc.enemies[enc.enemies.find(def)]=wide;aimed.append(a.id)
+	baseline.aimed=aimed
+	# Keep the entire marked ambush and its original warning clock. Shift
+	# the shared ordinary Wraith arrival so the extra direct volley does
+	# not coincide with three other independent physical sources.
+	if revision>=5 and route=="crimson_nebula" and not w.ambushes.is_empty():
+		for actor in w.spawns:
+			if cat.enemies[actor.enemy_id].behavior==Enemy.Behavior.WRAITH:
+				actor.at_seconds+=.6
+	# A cross formation's second half-cycle used to commit while retreating
+	# through the only escape lane. Shorten the shared idle rest, not the
+	# individual visible warning; both modes retain the same first cue.
+	if revision>=5 and not w.groups.is_empty():
+		for group in w.groups:
+			if is_equal_approx(group.rest,4.8):
+				group.rest=3.0
+				for actor in w.spawns:
+					if String(actor.id).ends_with("_sweep"):actor.at_seconds+=.6
+	return baseline
+
 ## Each randomized slot's alternatives have the same proven source debit.
 ## This preserves fixed tranche thresholds across seeds; selection never
 ## consults rank, pickups, score or player performance.
@@ -1013,13 +1288,13 @@ static func _pool(template:String,variants:Array,route:="",wave_id:="pool",press
 			if wave==null:return _bad("Invalid pool template")
 			enc.waves.append(wave)
 			if pressure_revision!=0:
-				var applied:=Shared.apply_packet(enc,wave,route)
+				var applied:=apply_pressure_revision(enc,wave,route,pressure_revision,right)
 				if not applied.ok:return _bad(applied.reason)
 			var catalog:=Catalog.new(enc,Field.CLASSIC)
 			if not catalog.errors.is_empty():return _bad(str(catalog.errors))
 			var price:=new_price(wave,catalog)
 			var proof:=legality(wave,catalog)
-			if not price.ok or not proof.ok:return _bad("Unsafe pool alternative")
+			if not price.ok or not proof.ok:return _bad("Unsafe pool alternative %s/%s: %s; %s"%[wave_id,variant,price.get("reason","priced"),proof.get("reason","legal")]) if pressure_revision>=15 else _bad("Unsafe pool alternative")
 			if total<0:total=price.total
 			if price.total!=total:return _bad("Pool alternatives have unequal source debit")
 		prices[variant]=total
@@ -1027,7 +1302,7 @@ static func _pool(template:String,variants:Array,route:="",wave_id:="pool",press
 
 
 static func compile(route:String,seed:String,recipe:String,historical_normal:=false,historical_paced:=false,pressure_revision:=0)->Dictionary:
-	if pressure_revision not in [0,Shared.VERSION] or (pressure_revision!=0 and (historical_normal or historical_paced)):return _bad("Unknown or historical shared base revision")
+	if pressure_revision not in [0,Shared.VERSION,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17] or (pressure_revision!=0 and (historical_normal or historical_paced)):return _bad("Unknown or historical shared base revision")
 	if historical_paced and (recipe!="r38_expert" or historical_normal):return _bad("Historical paced source requires exact released Expert recipe")
 	if historical_normal and recipe!=NormalRecipes.get(route):return _bad("Historical Normal source requires exact route recipe")
 	var specs:=recipe_for(route,recipe,historical_normal or historical_paced)
@@ -1064,7 +1339,7 @@ static func compile(route:String,seed:String,recipe:String,historical_normal:=fa
 			added[wave.id]={"template":spec.template,"variant":variant,"right":right}
 			enc.waves.append(wave)
 			if pressure_revision!=0:
-				var applied:=Shared.apply_packet(enc,wave,route)
+				var applied:=apply_pressure_revision(enc,wave,route,pressure_revision,right)
 				if not applied.ok:return _bad(applied.reason)
 		wave_map[enc.waves.size()]=i
 		mapping[i]=enc.waves.size()
@@ -1149,7 +1424,31 @@ static func compile(route:String,seed:String,recipe:String,historical_normal:=fa
 			if not found or copy.drops.size()!=1 or not is_equal_approx(copy.drops[0].at_seconds,6.0):return _bad("Missing exact Beacon supply")
 			var supply:=copy.drops[0].duplicate(false) as WaveDefinition.Drop;supply.at_seconds=4.8;copy.drops[0]=supply
 			tuned[copy.id]={"actor":"beacon_bastion","from":7.0,"to":5.4,"cache_from":6.0,"cache_to":4.8}
+		# The original Signal wing and marked Rook used to commit at the
+		# very edge/after the visible body exited. Shared first-clock
+		# changes leave both modes the same real visible flight path.
+		if pressure_revision>=5 and copy.id in [&"split_signal",&"picket_line"]:
+			var changed_wave:=copy.duplicate(false) as WaveDefinition
+			changed_wave.spawns=copy.spawns.duplicate();changed_wave.ambushes=copy.ambushes.duplicate()
+			for j in changed_wave.spawns.size():
+				var actor:=changed_wave.spawns[j]
+				if actor.id!=&"signal_wing":continue
+				var adjusted:=actor.duplicate(false) as SpawnEvent
+				adjusted.attack_at_seconds=2.4
+				changed_wave.spawns[j]=adjusted
+			for j in changed_wave.ambushes.size():
+				var mark:=changed_wave.ambushes[j]
+				if mark.spawn_id!=&"signal_rook":continue
+				var adjusted:=mark.duplicate(false) as AmbushEvent
+				adjusted.first_attack=3.2
+				changed_wave.ambushes[j]=adjusted
+			copy=changed_wave
+			tuned[copy.id]={"original_direct_clock":true,"old_signature":Pacing.signature(original),"new_signature":Pacing.signature(copy)}
+		if pressure_revision>=9 and copy.terminal_encounter==null:
+			copy=Calibration.original_wave(copy,enc,pressure_revision)
+			tuned[copy.id]={"base_increment":true}
 		enc.waves.append(copy)
+	if pressure_revision>=9:Calibration.apply_original_hulls(enc,base.encounter,pressure_revision)
 	if added.size()!=specs.size():return _bad("Missing recipe insertion")
 	var catalog:=Catalog.new(enc,Field.CLASSIC)
 	if not catalog.errors.is_empty():return _bad(str(catalog.errors))
@@ -1178,7 +1477,7 @@ static func compile(route:String,seed:String,recipe:String,historical_normal:=fa
 		row.start_q=total;total+=cost;row.end_q=total;row.debit_q=cost
 		if row.kind=="gate":gates[wave.id]=row.start_q
 		row.make_read_only();receipts.append(row)
-	if gates.size()!=2 or receipts.back().kind!="terminal" or total>4096:return _bad("Bad gates or finite total")
+	if gates.size()!=2 or receipts.back().kind!="terminal" or total>sector_q_limit(pressure_revision):return _bad("Bad gates or finite total")
 	receipts.make_read_only()
 	var manifest:={"ok":true,"version":VERSION,"route":route,"seed":seed,"recipe":recipe,"encounter":enc,"base":base,"base_signature":Pacing.signature(base.encounter),"source_signature":Pacing.signature(enc),"receipts":receipts,"total_q":total,"gates":gates,"wave_map":wave_map,"old_to_new":mapping,"added":added,"pools":pools,"tuned":tuned,"proofs":proofs}
 	if pressure_revision!=0:manifest.pressure_revision=pressure_revision

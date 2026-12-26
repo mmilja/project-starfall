@@ -11,6 +11,7 @@ const Recovery := preload("res://combat/pressure/manifest_recovery.gd")
 const MODES := ["Normal","Expert","Bullet Hell"] # historical source fixture
 const DISPLAY_MODES := ["Normal","Expert","Bullet Hell","Expert Bullet Hell"]
 const STRESS_MODE := "Bullet Hell ×2"
+const CALIBRATED_REVISION:=17
 const MENU_MODES := ["Normal","Expert","Bullet Hell","Expert Bullet Hell",STRESS_MODE]
 
 static func fresh() -> Node:
@@ -71,8 +72,9 @@ static func mount(store: Node, mode: String, route: String, rank: int, draft: Di
 # Full modes select the corresponding actual Normal/Expert base and overlay
 # the exact densified source. The historical 1-sector fixture remains callable
 # by previous source tests, never by the private RC menu.
-static func mount_current(store:Node,mode:String,route:String,rank:int,draft:Dictionary,boss_only:=false)->Node:
-	if not Scope.lab_store(store) or mode not in MENU_MODES:return null
+static func mount_current(store:Node,mode:String,route:String,rank:int,draft:Dictionary,boss_only:=false,calibration_revision:=0)->Node:
+	if not Scope.lab_store(store) or mode not in MENU_MODES or calibration_revision not in [0,CALIBRATED_REVISION]:return null
+	if calibration_revision!=0 and (boss_only or not bool(store.get_meta("starfall_rc3_lab_strategy",false))):return null
 	if mode==STRESS_MODE and (boss_only or not bool(store.get_meta("starfall_rc3_lab_strategy",false))):return null
 	var expert:=mode in ["Expert","Expert Bullet Hell"]
 	var dense:=mode in ["Bullet Hell","Expert Bullet Hell",STRESS_MODE]
@@ -83,6 +85,7 @@ static func mount_current(store:Node,mode:String,route:String,rank:int,draft:Dic
 	scene._rc2_integrated_recovery=not boss_only
 	scene._rc2_boss_practice=boss_only and not expert
 	scene._private_lab_mode_label=mode
+	scene._lab_pressure_revision=calibration_revision
 	if not boss_only and bool(store.get_meta("starfall_rc3_lab_strategy",false)):
 		scene._strategy_lab_current=true
 		if expert:scene._expert_foundation._lab_strategy_domain=Seed.EXPERT_BULLET_CAMPAIGN if dense else Seed.EXPERT
@@ -90,9 +93,9 @@ static func mount_current(store:Node,mode:String,route:String,rank:int,draft:Dic
 	return scene
 
 
-static func mount_encounter(store:Node,mode:String,route:String,rank:int,draft:Dictionary,number:int,wave:StringName)->Node:
+static func mount_encounter(store:Node,mode:String,route:String,rank:int,draft:Dictionary,number:int,wave:StringName,calibration_revision:=0)->Node:
 	if not Scope.lab_store(store) or not bool(store.get_meta("starfall_rc3_lab_strategy",false)):return null
-	var spec:Dictionary=preload("res://rc/encounter_lab.gd").choose(mode,route,number,wave)
+	var spec:Dictionary=preload("res://rc/encounter_lab.gd").choose(mode,route,number,wave,calibration_revision)
 	return mount_encounter_spec(store,rank,draft,spec)
 
 # A comparison matrix may reuse a preview instead of compiling it again
@@ -105,6 +108,9 @@ static func mount_encounter_spec(store:Node,rank:int,draft:Dictionary,spec:Dicti
 	if preload("res://rc/encounter_lab.gd").attempt_seed(mode,int(spec.get("number",0)))!=spec.get("seed") or not spec.has("row") or not spec.has("signature"):return null
 	var scene:=mount_current(store,mode,route,rank,draft,false)
 	if scene==null:return null
+	var revision:int=spec.get("pressure_revision",0)
+	if revision not in [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17]:scene.free();return null
+	scene._lab_pressure_revision=revision
 	scene._lab_packet_spec=spec.duplicate(true)
 	scene._lab_packet_draft=draft.duplicate(true)
 	scene._lab_packet_rank=rank

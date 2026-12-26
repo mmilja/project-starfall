@@ -1,0 +1,680 @@
+[
+  {
+    "wave": "r20_1_4",
+    "route": "crimson_nebula",
+    "layout": [
+      [
+        "needle",
+        140.0,
+        0.15,
+        0.0,
+        0.0
+      ]
+    ],
+    "reason": "first exact directed reject"
+  },
+  {
+    "wave": "r20_4_2",
+    "route": "crimson_nebula",
+    "layout": [
+      [
+        "needle",
+        580.0,
+        1.35,
+        0.0,
+        0.0
+      ]
+    ],
+    "reason": "first exact directed reject"
+  },
+  {
+    "wave": "r19_loading_rail",
+    "route": "dead_colony",
+    "layout": [
+      [
+        "needle",
+        580.0,
+        1.35,
+        0.0,
+        0.0
+      ]
+    ],
+    "reason": "first exact directed reject"
+  },
+  {
+    "wave": "r19_furnace_flank",
+    "route": "dead_colony",
+    "layout": [
+      [
+        "needle",
+        140.0,
+        1.35,
+        0.0,
+        0.0
+      ]
+    ],
+    "reason": "first exact directed reject"
+  },
+  {
+    "wave": "r22_1_1",
+    "route": "event_horizon",
+    "layout": [
+      [
+        "needle",
+        140.0,
+        0.15,
+        0.0,
+        0.0
+      ]
+    ],
+    "reason": "Horizon unchanged 8192 source cap; isolate scalar baseline"
+  },
+  {
+    "wave": "r22_1_3",
+    "route": "event_horizon",
+    "layout": [
+      [
+        "rook",
+        140.0,
+        4.35,
+        2.1,
+        4.3
+      ]
+    ],
+    "reason": "Horizon unchanged 8192 source cap; isolate scalar baseline"
+  },
+  {
+    "wave": "r22_2_2",
+    "route": "event_horizon",
+    "layout": [
+      [
+        "rook",
+        580.0,
+        0.15,
+        2.1,
+        4.3
+      ]
+    ],
+    "reason": "Horizon unchanged 8192 source cap; isolate scalar baseline"
+  },
+  {
+    "wave": "r22_2_5",
+    "route": "event_horizon",
+    "layout": [
+      [
+        "rook",
+        580.0,
+        0.15,
+        2.1,
+        4.3
+      ]
+    ],
+    "reason": "Horizon unchanged 8192 source cap; isolate scalar baseline"
+  },
+  {
+    "wave": "r22_3_1",
+    "route": "event_horizon",
+    "layout": [
+      [
+        "needle",
+        140.0,
+        0.15,
+        0.0,
+        0.0
+      ]
+    ],
+    "reason": "Horizon unchanged 8192 source cap; isolate scalar baseline"
+  },
+  {
+    "wave": "r22_3_3",
+    "route": "event_horizon",
+    "layout": [
+      [
+        "rook",
+        140.0,
+        4.35,
+        2.1,
+        4.3
+      ]
+    ],
+    "reason": "Horizon unchanged 8192 source cap; isolate scalar baseline"
+  },
+  {
+    "wave": "r22_4_5",
+    "route": "event_horizon",
+    "layout": [
+      [
+        "needle",
+        580.0,
+        0.15,
+        0.0,
+        0.0
+      ]
+    ],
+    "reason": "Horizon unchanged 8192 source cap; isolate scalar baseline"
+  },
+  {
+    "wave": "r22_5_3",
+    "route": "event_horizon",
+    "layout": [
+      [
+        "rook",
+        140.0,
+        4.35,
+        2.1,
+        4.3
+      ]
+    ],
+    "reason": "first exact directed reject"
+  },
+  {
+    "wave": "r23_2_3",
+    "route": "final_armada",
+    "layout": [
+      [
+        "rook",
+        580.0,
+        4.35,
+        2.1,
+        4.3
+      ]
+    ],
+    "reason": "first exact directed reject"
+  },
+  {
+    "wave": "r23_3_5",
+    "route": "final_armada",
+    "layout": [
+      [
+        "needle",
+        580.0,
+        0.75,
+        0.0,
+        0.0
+      ]
+    ],
+    "reason": "first exact directed reject"
+  },
+  {
+    "wave": "r23_3_3",
+    "route": "final_armada",
+    "layout": [
+      [
+        "needle",
+        140.0,
+        1.35,
+        0.0,
+        0.0
+      ]
+    ],
+    "reason": "first exact directed reject"
+  },
+  {
+    "wave": "r18_entry_patrol",
+    "route": "orbital_defense",
+    "layout": [
+      [
+        "rook",
+        580.0,
+        4.35,
+        2.1,
+        4.3
+      ]
+    ],
+    "reason": "first exact directed reject"
+  },
+  {
+    "wave": "r18_dive_screen",
+    "route": "orbital_defense",
+    "layout": [
+      [
+        "needle",
+        580.0,
+        1.95,
+        0.0,
+        0.0
+      ]
+    ],
+    "reason": "first exact directed reject"
+  },
+  {
+    "wave": "r18_protected_flank",
+    "route": "orbital_defense",
+    "layout": [
+      [
+        "rook",
+        580.0,
+        4.35,
+        2.1,
+        4.3
+      ]
+    ],
+    "reason": "first exact directed reject"
+  },
+  {
+    "wave": "r18_last_sweep",
+    "route": "orbital_defense",
+    "layout": [
+      [
+        "needle",
+        580.0,
+        4.35,
+        0.0,
+        0.0
+      ]
+    ],
+    "reason": "first exact directed reject"
+  },
+  {
+    "wave": "r21_1_2",
+    "route": "the_hive",
+    "layout": [
+      [
+        "needle",
+        140.0,
+        2.55,
+        0.0,
+        0.0
+      ]
+    ],
+    "reason": "first exact directed reject"
+  },
+  {
+    "wave": "r21_3_3",
+    "route": "the_hive",
+    "layout": [
+      [
+        "rook",
+        140.0,
+        4.35,
+        2.1,
+        4.3
+      ]
+    ],
+    "reason": "first exact directed reject"
+  },
+  {
+    "wave": "r21_4_3",
+    "route": "the_hive",
+    "layout": [
+      [
+        "needle",
+        140.0,
+        1.35,
+        0.0,
+        0.0
+      ]
+    ],
+    "reason": "first exact directed reject"
+  },
+  {
+    "wave": "r21_5_3",
+    "route": "the_hive",
+    "layout": [
+      [
+        "needle",
+        140.0,
+        0.15,
+        0.0,
+        0.0
+      ]
+    ],
+    "reason": "first exact directed reject"
+  },
+  {
+    "wave": "r22_1_1",
+    "route": "event_horizon",
+    "layout": [
+      [
+        "rook",
+        580.0,
+        1.65,
+        2.1,
+        4.3
+      ]
+    ],
+    "reason": "Horizon unchanged 8192 source cap; isolate scalar baseline"
+  },
+  {
+    "wave": "r22_1_3",
+    "route": "event_horizon",
+    "layout": [
+      [
+        "rook",
+        580.0,
+        2.85,
+        2.1,
+        4.3
+      ]
+    ],
+    "reason": "Horizon unchanged 8192 source cap; isolate scalar baseline"
+  },
+  {
+    "wave": "r22_1_5",
+    "route": "event_horizon",
+    "layout": [
+      [
+        "needle",
+        580.0,
+        1.05,
+        0.0,
+        0.0
+      ]
+    ],
+    "reason": "Horizon unchanged 8192 source cap; isolate scalar baseline"
+  },
+  {
+    "wave": "r22_1_2",
+    "route": "event_horizon",
+    "layout": [
+      [
+        "rook",
+        540.0,
+        0.45,
+        2.1,
+        4.3
+      ]
+    ],
+    "reason": "Horizon unchanged 8192 source cap; isolate scalar baseline"
+  },
+  {
+    "wave": "r22_2_2",
+    "route": "event_horizon",
+    "layout": [
+      [
+        "needle",
+        580.0,
+        4.05,
+        0.0,
+        0.0
+      ]
+    ],
+    "reason": "Horizon unchanged 8192 source cap; isolate scalar baseline"
+  },
+  {
+    "wave": "r22_2_5",
+    "route": "event_horizon",
+    "layout": [
+      [
+        "needle",
+        580.0,
+        4.05,
+        0.0,
+        0.0
+      ]
+    ],
+    "reason": "Horizon unchanged 8192 source cap; isolate scalar baseline"
+  },
+  {
+    "wave": "r22_2_3",
+    "route": "event_horizon",
+    "layout": [
+      [
+        "needle",
+        580.0,
+        1.05,
+        0.0,
+        0.0
+      ]
+    ],
+    "reason": "Horizon unchanged 8192 source cap; isolate scalar baseline"
+  },
+  {
+    "wave": "r22_3_2",
+    "route": "event_horizon",
+    "layout": [
+      [
+        "rook",
+        540.0,
+        0.45,
+        2.1,
+        4.3
+      ]
+    ],
+    "reason": "Horizon unchanged 8192 source cap; isolate scalar baseline"
+  },
+  {
+    "wave": "r22_3_1",
+    "route": "event_horizon",
+    "layout": [
+      [
+        "rook",
+        580.0,
+        1.65,
+        2.1,
+        4.3
+      ]
+    ],
+    "reason": "Horizon unchanged 8192 source cap; isolate scalar baseline"
+  },
+  {
+    "wave": "r22_3_3",
+    "route": "event_horizon",
+    "layout": [
+      [
+        "rook",
+        580.0,
+        2.85,
+        2.1,
+        4.3
+      ]
+    ],
+    "reason": "Horizon unchanged 8192 source cap; isolate scalar baseline"
+  },
+  {
+    "wave": "r22_3_5",
+    "route": "event_horizon",
+    "layout": [
+      [
+        "rook",
+        540.0,
+        0.45,
+        2.1,
+        4.3
+      ]
+    ],
+    "reason": "Horizon unchanged 8192 source cap; isolate scalar baseline"
+  },
+  {
+    "wave": "r22_4_4",
+    "route": "event_horizon",
+    "layout": [
+      [
+        "needle",
+        140.0,
+        3.45,
+        0.0,
+        0.0
+      ]
+    ],
+    "reason": "Horizon unchanged 8192 source cap; isolate scalar baseline"
+  },
+  {
+    "wave": "r22_4_3",
+    "route": "event_horizon",
+    "layout": [
+      [
+        "needle",
+        580.0,
+        1.05,
+        0.0,
+        0.0
+      ]
+    ],
+    "reason": "Horizon unchanged 8192 source cap; isolate scalar baseline"
+  },
+  {
+    "wave": "r22_4_5",
+    "route": "event_horizon",
+    "layout": [
+      [
+        "needle",
+        140.0,
+        2.25,
+        0.0,
+        0.0
+      ]
+    ],
+    "reason": "Horizon unchanged 8192 source cap; isolate scalar baseline"
+  },
+  {
+    "wave": "r22_4_1",
+    "route": "event_horizon",
+    "layout": [
+      [
+        "rook",
+        540.0,
+        0.45,
+        2.1,
+        4.3
+      ]
+    ],
+    "reason": "Horizon unchanged 8192 source cap; isolate scalar baseline"
+  },
+  {
+    "wave": "r22_5_1",
+    "route": "event_horizon",
+    "layout": [
+      [
+        "needle",
+        140.0,
+        4.65,
+        0.0,
+        0.0
+      ]
+    ],
+    "reason": "Horizon unchanged 8192 source cap; isolate scalar baseline"
+  },
+  {
+    "wave": "r22_5_5",
+    "route": "event_horizon",
+    "layout": [
+      [
+        "rook",
+        540.0,
+        0.45,
+        2.1,
+        4.3
+      ]
+    ],
+    "reason": "Horizon unchanged 8192 source cap; isolate scalar baseline"
+  },
+  {
+    "wave": "r18_entry_patrol",
+    "layout": [
+      [
+        "needle",
+        580.0,
+        1.05,
+        0.0,
+        0.0
+      ]
+    ],
+    "reason": "Unpaid or unsafe actual demo pool branch r18_entry_patrol"
+  },
+  {
+    "wave": "r18_relay_patrol",
+    "layout": [
+      [
+        "rook",
+        580.0,
+        4.35,
+        2.1,
+        4.3
+      ],
+      [
+        "needle",
+        580.0,
+        1.05,
+        0.0,
+        0.0
+      ]
+    ],
+    "reason": "Unpaid or unsafe actual demo pool branch r18_relay_patrol"
+  },
+  {
+    "wave": "r18_dive_screen",
+    "layout": [
+      [
+        "rook",
+        140.0,
+        4.65,
+        2.1,
+        4.3
+      ]
+    ],
+    "reason": "Pool variant base false: Illegal branch 0/0/none: Unsafe concurrent pressure at tick 411"
+  },
+  {
+    "wave": "r18_patrol_relief",
+    "layout": [
+      [
+        "needle",
+        580.0,
+        4.65,
+        0.0,
+        0.0
+      ]
+    ],
+    "reason": "Pool variant heavy false: Illegal branch 0/0/none: Additional physical sources overlap their hulls for a quarter second"
+  },
+  {
+    "wave": "r20_5_4",
+    "layout": [
+      [
+        "needle",
+        140.0,
+        2.55,
+        0.0,
+        0.0
+      ],
+      [
+        "needle",
+        140.0,
+        1.65,
+        0.0,
+        0.0
+      ]
+    ],
+    "reason": "Pool variant heavy false: Illegal branch 0/0/(150, 165): Unsafe concurrent pressure at tick 296"
+  },
+  {
+    "wave": "r19_salvage_dive",
+    "layout": [
+      [
+        "needle",
+        580.0,
+        4.65,
+        0.0,
+        0.0
+      ]
+    ],
+    "reason": "Unpaid or unsafe actual demo pool branch r19_salvage_dive"
+  },
+  {
+    "wave": "r23_2_3",
+    "layout": [
+      [
+        "rook",
+        140.0,
+        2.85,
+        2.1,
+        4.3
+      ]
+    ],
+    "reason": "Final Armada Expert optional density budget 8124 after 12 reductions"
+  },
+  {
+    "wave": "r23_3_7",
+    "layout": [
+      [
+        "rook",
+        580.0,
+        3.15,
+        2.1,
+        4.3
+      ]
+    ],
+    "reason": "Final Armada Expert optional density budget 8124 after 12 reductions"
+  }
+]

@@ -1,0 +1,12 @@
+{"actual":[3.5],"cancel":"none","expected":[3.5],"ok":true,"rate":1,"resolved":{"pylon_rate_curve":true},"right":false}
+{"actual":[3.5],"cancel":"pylon","expected":[3.5],"ok":true,"rate":1,"resolved":{"pylon_rate_curve":true},"right":false}
+{"actual":[3.5],"cancel":"lens","expected":[3.5],"ok":true,"rate":1,"resolved":{"pylon_rate_curve":true},"right":false}
+{"actual":[3.5,4.5],"cancel":"none","expected":[3.5,4.5],"ok":true,"rate":2,"resolved":{"pylon_rate_curve":true,"pylon_rate_curve__rate2":true},"right":false}
+{"actual":[3.5],"cancel":"pylon","expected":[3.5],"ok":true,"rate":2,"resolved":{"pylon_rate_curve":true,"pylon_rate_curve__rate2":false},"right":false}
+{"actual":[3.5],"cancel":"lens","expected":[3.5],"ok":true,"rate":2,"resolved":{"pylon_rate_curve":true,"pylon_rate_curve__rate2":false},"right":false}
+{"actual":[3.5],"cancel":"none","expected":[3.5],"ok":true,"rate":1,"resolved":{"pylon_rate_curve":true},"right":true}
+{"actual":[3.5],"cancel":"pylon","expected":[3.5],"ok":true,"rate":1,"resolved":{"pylon_rate_curve":true},"right":true}
+{"actual":[3.5],"cancel":"lens","expected":[3.5],"ok":true,"rate":1,"resolved":{"pylon_rate_curve":true},"right":true}
+{"actual":[3.5,4.5],"cancel":"none","expected":[3.5,4.5],"ok":true,"rate":2,"resolved":{"pylon_rate_curve":true,"pylon_rate_curve__rate2":true},"right":true}
+{"actual":[3.5],"cancel":"pylon","expected":[3.5],"ok":true,"rate":2,"resolved":{"pylon_rate_curve":true,"pylon_rate_curve__rate2":false},"right":true}
+{"actual":[3.5],"cancel":"lens","expected":[3.5],"ok":true,"rate":2,"resolved":{"pylon_rate_curve":true,"pylon_rate_curve__rate2":false},"right":true}

@@ -1,0 +1,10 @@
+{"result":{"checks":12,"moving":0,"ok":true,"present":true,"prices":{"0":51,"1":80,"2":88}},"route":"orbital_defense","template":"picket_sweep","wave":"r18_entry_sweep"}
+{"result":{"checks":24,"moving":0,"ok":true,"present":true,"prices":{"0":74,"1":109,"2":120}},"route":"dead_colony","template":"gantry_rail","wave":"r19_salvage_rail"}
+{"result":{"checks":24,"moving":0,"ok":true,"present":true,"prices":{"0":66,"1":99,"2":109}},"route":"crimson_nebula","template":"nebula_cross","wave":"r20_1_3"}
+{"result":{"checks":18,"moving":0,"ok":true,"present":true,"prices":{"0":104,"1":141,"2":157}},"route":"the_hive","template":"brood_convoy","wave":"r21_5_4"}
+{"result":{"checks":18,"moving":0,"ok":true,"present":true,"prices":{"0":74,"1":123,"2":162}},"route":"event_horizon","template":"horizon_grappler","wave":"r22_4_4"}
+{"result":{"checks":18,"moving":0,"ok":true,"present":true,"prices":{"0":97,"1":148,"2":184}},"route":"event_horizon","template":"horizon_wellwright","wave":"r22_4_2"}
+{"result":{"checks":18,"moving":0,"ok":true,"present":true,"prices":{"0":76,"1":126,"2":162}},"route":"event_horizon","template":"horizon_pylon","wave":"r22_5_2"}
+{"result":{"checks":18,"moving":0,"ok":true,"present":true,"prices":{"0":71,"1":114,"2":123}},"route":"final_armada","template":"armada_broadside","wave":"r23_1_7"}
+{"result":{"checks":6,"moving":0,"ok":true,"present":true,"prices":{"0":70,"1":115,"2":125}},"route":"final_armada","template":"armada_bulwark","wave":"r23_2_4"}
+{"result":{"mode":0,"ok":false,"present":true,"reason":"Unreachable safe corridor at r23_3_8_dread:dreadnought1 on tick 300","right":false,"variant":"base"},"route":"final_armada","template":"armada_dreadnought","wave":"r23_3_8"}

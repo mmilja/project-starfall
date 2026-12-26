@@ -1,0 +1,36 @@
+{"mode":"bullet_campaign_contract_v1","ok":false,"reason":"Pool variant base false: Illegal branch 0/1/none: Unsafe concurrent pressure at tick 197","route":"crimson_nebula","wave":"r20_1_4"}
+{"mode":"bullet_campaign_contract_v1","ok":false,"reason":"Pool variant heavy false: Illegal branch 0/0/(15, 30): Unsafe concurrent pressure at tick 198","route":"crimson_nebula","wave":"r20_5_4"}
+{"mode":"stress","ok":false,"reason":"Pool variant base false: Illegal branch 0/1/none: Unsafe concurrent pressure at tick 197","route":"crimson_nebula","wave":"r20_1_4"}
+{"mode":"stress","ok":false,"reason":"Pool variant heavy false: Illegal branch 0/0/(15, 30): Unsafe concurrent pressure at tick 198","route":"crimson_nebula","wave":"r20_5_4"}
+{"mode":"expert_bullet_campaign_contract_v1","ok":false,"reason":"Pool variant base false: Illegal branch 0/1/none: Unsafe concurrent pressure at tick 197","route":"crimson_nebula","wave":"r20_1_4"}
+{"mode":"bullet_campaign_contract_v1","ok":false,"reason":"Pool variant fast_path false: Illegal branch 0/1/none: Unsafe concurrent pressure at tick 197","route":"dead_colony","wave":"r19_approach_patrol"}
+{"mode":"stress","ok":false,"reason":"Pool variant fast_path false: Illegal branch 0/1/none: Unsafe concurrent pressure at tick 197","route":"dead_colony","wave":"r19_approach_patrol"}
+{"mode":"expert_bullet_campaign_contract_v1","ok":false,"reason":"No legal derived layout r19_salvage_link","route":"dead_colony","wave":"__compile"}
+{"mode":"normal_campaign_contract_v1","ok":false,"reason":"Pool variant base false: Unchanged support source is not legal or paid: Unsafe concurrent pressure at tick 423","route":"final_armada","wave":"r23_1_4"}
+{"mode":"bullet_campaign_contract_v1","ok":false,"reason":"Pool variant base false: Unchanged support source is not legal or paid: Unsafe concurrent pressure at tick 423","route":"final_armada","wave":"r23_1_4"}
+{"mode":"bullet_campaign_contract_v1","ok":false,"reason":"Pool variant base false: Illegal branch 0/0/(15, 30): Unsafe concurrent pressure at tick 171","route":"final_armada","wave":"r23_3_3"}
+{"mode":"stress","ok":false,"reason":"Pool variant base false: Unchanged support source is not legal or paid: Unsafe concurrent pressure at tick 423","route":"final_armada","wave":"r23_1_4"}
+{"mode":"stress","ok":false,"reason":"Pool variant base false: Illegal branch 0/0/(15, 30): Unsafe concurrent pressure at tick 171","route":"final_armada","wave":"r23_3_3"}
+{"mode":"expert_foundation_contract_v1","ok":false,"reason":"Pool variant base false: Unchanged support source is not legal or paid: Unsafe concurrent pressure at tick 423","route":"final_armada","wave":"r23_1_4"}
+{"mode":"expert_bullet_campaign_contract_v1","ok":false,"reason":"No legal derived layout r23_2_7","route":"final_armada","wave":"__compile"}
+{"mode":"normal_campaign_contract_v1","ok":false,"reason":"Unpaid or unsafe actual demo pool branch r18_entry_patrol","route":"orbital_defense","wave":"r18_entry_patrol"}
+{"mode":"bullet_campaign_contract_v1","ok":false,"reason":"Pool variant heavy false: Illegal branch 0/0/(15, 30): Unsafe concurrent pressure at tick 198","route":"orbital_defense","wave":"r18_protected_flank"}
+{"mode":"bullet_campaign_contract_v1","ok":false,"reason":"Pool variant heavy false: Illegal branch 0/1/none: Unsafe concurrent pressure at tick 198","route":"orbital_defense","wave":"r18_patrol_relief"}
+{"mode":"stress","ok":false,"reason":"Pool variant base false: Illegal branch 0/0/none: Unsafe concurrent pressure at tick 266","route":"orbital_defense","wave":"r18_dive_screen"}
+{"mode":"stress","ok":false,"reason":"Pool variant heavy false: Illegal branch 0/0/(15, 30): Unsafe concurrent pressure at tick 198","route":"orbital_defense","wave":"r18_protected_flank"}
+{"mode":"stress","ok":false,"reason":"Pool variant heavy false: Illegal branch 0/1/none: Unsafe concurrent pressure at tick 198","route":"orbital_defense","wave":"r18_patrol_relief"}
+{"mode":"expert_bullet_campaign_contract_v1","ok":false,"reason":"Pool variant base false: Illegal branch 0/0/none: Unsafe concurrent pressure at tick 342","route":"orbital_defense","wave":"r18_dive_screen"}
+{"mode":"normal_campaign_contract_v1","ok":false,"reason":"Pool variant base false: Unchanged support source is not legal or paid: Unsafe concurrent pressure at tick 423","route":"the_hive","wave":"r21_1_1"}
+{"mode":"normal_campaign_contract_v1","ok":false,"reason":"Illegal returned/absent pool variant","route":"the_hive","wave":"r21_3_1"}
+{"mode":"normal_campaign_contract_v1","ok":false,"reason":"Illegal returned/absent pool variant","route":"the_hive","wave":"r21_3_4"}
+{"mode":"bullet_campaign_contract_v1","ok":false,"reason":"Pool variant base false: Unchanged support source is not legal or paid: Unsafe concurrent pressure at tick 423","route":"the_hive","wave":"r21_1_1"}
+{"mode":"bullet_campaign_contract_v1","ok":false,"reason":"Pool variant base false: Illegal branch 0/1/none: Unsafe concurrent pressure at tick 197","route":"the_hive","wave":"r21_5_3"}
+{"mode":"bullet_campaign_contract_v1","ok":false,"reason":"Pool variant base false: Illegal branch 0/0/(15, 30): Unsafe concurrent pressure at tick 171","route":"the_hive","wave":"r21_4_3"}
+{"mode":"stress","ok":false,"reason":"Pool variant base false: Unchanged support source is not legal or paid: Unsafe concurrent pressure at tick 423","route":"the_hive","wave":"r21_1_1"}
+{"mode":"stress","ok":false,"reason":"Pool variant base false: Illegal branch 0/1/none: Unsafe concurrent pressure at tick 197","route":"the_hive","wave":"r21_5_3"}
+{"mode":"stress","ok":false,"reason":"Pool variant base false: Illegal branch 0/0/(15, 30): Unsafe concurrent pressure at tick 171","route":"the_hive","wave":"r21_4_3"}
+{"mode":"expert_foundation_contract_v1","ok":false,"reason":"Pool variant base false: Unchanged support source is not legal or paid: Unsafe concurrent pressure at tick 423","route":"the_hive","wave":"r21_1_1"}
+{"mode":"expert_foundation_contract_v1","ok":false,"reason":"Pool variant base false: Illegal branch 0/0/none: Additional physical sources overlap their hulls for a quarter second","route":"the_hive","wave":"r21_1_2"}
+{"mode":"expert_foundation_contract_v1","ok":false,"reason":"Illegal returned/absent pool variant","route":"the_hive","wave":"r21_3_4"}
+{"mode":"expert_foundation_contract_v1","ok":false,"reason":"Illegal returned/absent pool variant","route":"the_hive","wave":"r21_3_1"}
+{"mode":"expert_bullet_campaign_contract_v1","ok":false,"reason":"No legal derived layout r21_2_4","route":"the_hive","wave":"__compile"}

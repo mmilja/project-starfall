@@ -58,18 +58,23 @@ static func _source_actor(wave:WaveDefinition,id:StringName)->SpawnEvent:
 		if actor.id==id:return actor
 	return null
 
-static func _role_asset(enc:CombatEncounter,id:StringName)->EnemyDefinition:
+static func _role_asset(enc:CombatEncounter,id:StringName,pressure_revision:=0)->EnemyDefinition:
 	var original:EnemyDefinition
 	for e in HIVE.enemies:
 		if e.id==id:original=e;break
 	if original==null:return null
+	if pressure_revision>=12:
+		# Verify the exact same authored model with the revision-authorized HP.
+		var calibrated:=original.duplicate(false) as EnemyDefinition
+		calibrated.health=Dynamic.Calibration.hp(original.health,id,pressure_revision)
+		original=calibrated
 	for e in enc.enemies:
 		if e.id==id:
 			return e if Pacing.signature(e)==Pacing.signature(original) else null
 	enc.enemies.append(original)
 	return original
 
-static func _prepare(enc:CombatEncounter,wave_id:StringName,kind:StringName,right:bool)->Dictionary:
+static func _prepare(enc:CombatEncounter,wave_id:StringName,kind:StringName,right:bool,pressure_revision:=0)->Dictionary:
 	var copy:=_copy(enc)
 	var index:=_wave_index(copy,wave_id)
 	if index<0:return _bad("Unknown packet")
@@ -136,7 +141,7 @@ static func _prepare(enc:CombatEncounter,wave_id:StringName,kind:StringName,righ
 				var adjusted:=slot.duplicate(false) as SpawnEvent
 				adjusted.attack_at_seconds=2.65
 				w.spawns[w.spawns.find(slot)]=adjusted
-			var def:=_role_asset(copy,&"signal")
+			var def:=_role_asset(copy,&"signal",pressure_revision)
 			if def==null:return _bad("Physical Signal asset mismatch")
 			var route:=FlightRoute.new();route.id=StringName(String(w.id)+"_commander_path")
 			var owner:=SpawnEvent.new();owner.id=StringName(String(w.id)+"_commander")
@@ -161,8 +166,9 @@ static func _prepare(enc:CombatEncounter,wave_id:StringName,kind:StringName,righ
 			if relay==null or relay.protection_seconds<=0.0:return _bad("No actual protection source")
 			support.append(id)
 		&"lens_control":
-			if w.curves.size()!=2:return _bad("Physical lens pair required")
-			for curve in w.curves:
+			var originals:=w.curves.filter(func(c):return not c.cadence_repeat)
+			if originals.size()!=2 or w.curves.size() not in [2,4]:return _bad("Physical lens pair required")
+			for curve in originals:
 				var actor:=_source_actor(w,curve.emitter)
 				if actor==null or not curve.physical_origin or actor.reward_id!=&"":return _bad("Actual owned lens required")
 				var route:FlightRoute
@@ -222,7 +228,7 @@ static func _prepare(enc:CombatEncounter,wave_id:StringName,kind:StringName,righ
 			group.first_cue=2.45
 			support.append(protected.id)
 		&"volatile_target",&"bullet_volatile_late",&"bullet_volatile_tail":
-			var def:=_role_asset(copy,&"escort")
+			var def:=_role_asset(copy,&"escort",pressure_revision)
 			if def==null:return _bad("Physical cell chassis mismatch")
 			var route:=FlightRoute.new();route.id=StringName(String(w.id)+"_cell_path")
 			var cell:=SpawnEvent.new();cell.id=StringName(String(w.id)+"_cell")
@@ -250,7 +256,44 @@ static func _prove(packet:Dictionary,route:StringName,wave:StringName,seed:Dicti
 	if not proof.ok or not price.ok or price.total>available:return _bad("Unchanged support source is not legal or paid: "+str(proof.get("reason",price.get("reason","price"))))
 	return {"ok":true,"debit_q":price.total,"rows":[],"spec_signature":Pacing.signature(packet.spec),"encounter":enc}
 
-static func _pool(base:Dictionary,root:Dictionary,wave_id:StringName,rule:Dictionary,seed:Dictionary)->Dictionary:
+# Non-acquisition combat reprises: the ordinary cadence is replaced by the
+# already-authored special pattern on that exact actor only, and the full
+# compound strategy compiler still proves every volatile/evasive branch.
+static func _plain_packet(enc:CombatEncounter)->Dictionary:
+	return {"ok":true,"encounter":enc,"spec":{},"existing":{},"support":[],"reserved":[]}
+
+static func _reprise_prove(packet:Dictionary,route:StringName,wave:StringName,seed:Dictionary,available:int,early:bool,reprise:Dictionary)->Dictionary:
+	if reprise.is_empty():return _prove(packet,route,wave,seed,available,early)
+	var physical:=preload("res://combat/strategy/physical_source_variants.gd")
+	var selected:=physical._packet(packet.encounter,wave)
+	if selected.is_empty():return _bad("Missing combat reprise packet")
+	var owner:=physical._actor(selected.wave,reprise.owner)
+	if owner==null:return _bad("Missing combat reprise owner")
+	owner=physical._clone_actor(selected.wave,owner)
+	owner.firing_rate_multiplier=1;owner.rook_cadence_multiplier=1
+	var source:CombatEncounter=selected.encounter
+	if reprise.module==&"warden_plasma_cannon":
+		source=_warden_demo_role(source,wave,reprise.owner)
+		if source==null:return _bad("Missing exact armored reprise role")
+	if packet.spec.is_empty():
+		var actual:=physical.equipment_demo(source,wave,reprise.owner,reprise.module,available)
+		if not actual.ok or not _demo_proof(actual.encounter,wave,actual,early):return _bad("Unpaid or unsafe combat reprise "+String(wave))
+		return {"ok":true,"debit_q":actual.debit_q,"rows":[],"spec_signature":Pacing.signature(reprise),"encounter":actual.encounter}
+	var generated:=physical.equipment_demo_source(source,wave,reprise.owner,reprise.module)
+	if not generated.ok:return generated
+	var compound:=packet.duplicate()
+	compound.encounter=generated.encounter
+	var proof:=_prove(compound,route,wave,seed,available,early)
+	if proof.ok:return proof
+	# The original physical demo independently certifies either opposite
+	# side or center. Re-run every actual compound branch on that corridor.
+	var point:Vector2=generated.point
+	for safe:float in [648.0 if point.x<360.0 else 72.0,360.0]:
+		var alternate:=Compiler.compile(compound.encounter,route,wave,seed,compound.spec,available,early,safe)
+		if alternate.ok:return alternate
+	return proof
+
+static func _pool(base:Dictionary,root:Dictionary,wave_id:StringName,rule:Dictionary,seed:Dictionary,reprise:Dictionary={})->Dictionary:
 	var meta:Dictionary=root.added.get(wave_id,{})
 	if meta.is_empty():return _bad("Only actual dynamic source packet can be transformed")
 	var variants:Array=root.pools[wave_id].prices.keys() if root.pools.has(wave_id) else [meta.variant]
@@ -268,22 +311,23 @@ static func _pool(base:Dictionary,root:Dictionary,wave_id:StringName,rule:Dictio
 			if w==null:return _bad("Invalid actual alternative packet")
 			enc.waves.append(w)
 			if root.has("pressure_revision"):
-				var applied:=Dynamic.Shared.apply_packet(enc,w,root.route)
+				var applied:=Dynamic.apply_pressure_revision(enc,w,root.route,root.pressure_revision,right)
 				if not applied.ok:return _bad(applied.reason)
 			if not density.is_empty():
-				for i in density.wings.size():Bullet.add_wing(enc,w,String(w.id)+"_bh_"+str(i),right,density.wings[i])
+				for i in density.wings.size():Bullet.add_wing(enc,w,String(w.id)+"_bh_"+str(i),right,density.wings[i],root.route,root.get("pressure_revision",0))
+			if base.get("rate_profile",0)==2:Bullet.apply_double_rate(enc,w)
 			var before:=Catalog.new(enc)
 			if not before.errors.is_empty():return _bad("Malformed pool source")
 			var original:=Dynamic.new_price(w,before)
 			if not original.ok:return _bad("Missing base source cost")
-			var candidate:=_prepare(enc,wave_id,rule.kind,right)
+			var candidate:=_plain_packet(enc) if rule.kind==&"" else _prepare(enc,wave_id,rule.kind,right,root.get("pressure_revision",0))
 			if not candidate.ok:return candidate
 			if String(rule.kind).begins_with("bullet_cadence"):
 				var old_legal:=Dynamic.legality(w,before)
 				var newer:CombatEncounter=candidate.encounter
 				var new_legal:=Dynamic.legality(newer.waves[0],Catalog.new(newer))
 				if not old_legal.ok or not new_legal.ok or old_legal.geometry.duration!=new_legal.geometry.duration:return _bad("No matched finite Bullet cadence")
-			var proof:=_prove(candidate,StringName(base.route),wave_id,seed,Price.MAX_Q,rule.early)
+			var proof:=_reprise_prove(candidate,StringName(base.route),wave_id,seed,Price.MAX_Q,rule.early,reprise)
 			if not proof.ok:return _bad("Pool variant "+String(v)+" "+str(right)+": "+proof.reason)
 			maximum=maxi(maximum,maxi(original.total,proof.debit_q))
 			evidence.append({"variant":v,"right":right,"debit":proof.debit_q,"base":original.total})
@@ -332,15 +376,16 @@ static func _return_pool(root:Dictionary,wave_id:StringName,ids:Array,mode_sourc
 			var w:=Dynamic.add_packet(enc,String(wave_id),meta.template,v,right)
 			if w==null:return _bad("Missing return pool source")
 			if root.has("pressure_revision"):
-				var applied:=Dynamic.Shared.apply_packet(enc,w,root.route)
+				var applied:=Dynamic.apply_pressure_revision(enc,w,root.route,root.pressure_revision,right)
 				if not applied.ok:return _bad(applied.reason)
 			if mode_source.has("mode") and mode_source.get("evidence",{}).has(wave_id):
 				var density:Dictionary={"wings":mode_source.evidence[wave_id].wings} if mode_source.has("pressure_revision") else Bullet.profile_for(Bullet.group_key(meta.template,variants),mode_source.mode=="expert_bullet_campaign",wave_id,mode_source.version==2)
 				if density.is_empty():return _bad("Missing actual dense return reserve")
-				for i in density.wings.size():Bullet.add_wing(enc,w,String(w.id)+"_bh_"+str(i),right,density.wings[i])
+				for i in density.wings.size():Bullet.add_wing(enc,w,String(w.id)+"_bh_"+str(i),right,density.wings[i],root.route,root.get("pressure_revision",0))
 			if ids.size()==3:w=_group_return_relief(w)
 			if w==null:return _bad("Missing always-present relief")
 			enc.waves.append(w)
+			if mode_source.get("rate_profile",0)==2:Bullet.apply_double_rate(enc,w)
 			for id in ids:
 				if not _strengthen_return(enc,w,id):return _bad("Invalid reserve hull")
 			var absent:=Returns._branch(enc,w,ids)
@@ -398,7 +443,7 @@ static func _demo_pool(root:Dictionary,rule:Dictionary,strategic:Dictionary)->Di
 			if w==null:return _bad("Missing actual demo pool source")
 			enc.waves.append(w)
 			if root.has("pressure_revision"):
-				var applied:=Dynamic.Shared.apply_packet(enc,w,root.route)
+				var applied:=Dynamic.apply_pressure_revision(enc,w,root.route,root.pressure_revision,right)
 				if not applied.ok:return _bad(applied.reason)
 			var options:Array=[enc]
 			if strategic.get("kind")==&"evasive":
@@ -434,20 +479,26 @@ static func compile(base:Dictionary,seed:Dictionary,rules:Dictionary,lab_seed:=f
 	var commanders:={}
 	var cells:={}
 	var processed:={}
+	var reprises:={}
+	var reprise_receipts:={}
+	if lab_seed and root.get("pressure_revision",0)>=13 and mode==&"bullet":
+		var recipe:=load("res://combat/strategy/campaign_strategy_recipe.gd")
+		for special in recipe.demo_rules(base.route,Seed.NORMAL):reprises[special.wave]=special
 	for wave in source.waves:
-		if not rules.has(wave.id):continue
-		var rule:Variant=rules[wave.id]
-		if not rule is Dictionary or rule.size()!=2 or not rule.has_all(["kind","early"]) or rule.kind not in KINDS or not rule.early is bool:return _bad("Malformed strategy rule")
+		if not rules.has(wave.id) and not reprises.has(wave.id):continue
+		var reprise:Dictionary=reprises.get(wave.id,{})
+		var rule:Variant=rules.get(wave.id,{"kind":&"","early":reprise.get("early",false)})
+		if not rule is Dictionary or rule.size()!=2 or not rule.has_all(["kind","early"]) or (rule.kind not in KINDS and (rule.kind!=&"" or reprise.is_empty() or rules.has(wave.id))) or not rule.early is bool:return _bad("Malformed strategy rule")
 		if String(rule.kind).begins_with("expert_") and mode not in [&"expert",&"expert_bullet"]:return _bad("Expert strategy outside Expert mode")
 		if rule.kind==&"expert_defense_tight" and mode not in [&"expert",&"expert_bullet"]:return _bad("Tighter shield cycle belongs to Expert modes")
 		if String(rule.kind).begins_with("bullet_") and mode not in [&"bullet",&"expert_bullet"]:return _bad("Bullet cadence outside Bullet mode")
 		var meta:Dictionary=root.added.get(wave.id,{})
 		if meta.is_empty() or wave.terminal_encounter!=null:return _bad("No gate or terminal replacement")
-		var pool:=_pool(base,root,wave.id,rule,seed)
+		var pool:=_pool(base,root,wave.id,rule,seed,reprise)
 		if not pool.ok:return pool
-		var packet:=_prepare(runtime,wave.id,rule.kind,meta.right)
+		var packet:=_plain_packet(runtime) if rule.kind==&"" else _prepare(runtime,wave.id,rule.kind,meta.right,root.get("pressure_revision",0))
 		if not packet.ok:return packet
-		var actual:=_prove(packet,StringName(base.route),wave.id,seed,pool.maximum,rule.early)
+		var actual:=_reprise_prove(packet,StringName(base.route),wave.id,seed,pool.maximum,rule.early,reprise)
 		if not actual.ok:return _bad("Actual selected packet disagrees with pool: "+actual.reason)
 		runtime=actual.encounter
 		proofs[wave.id]={"debit":pool.maximum,"selected":actual.debit_q,"pool":pool.evidence,"rows":actual.rows,"spec_signature":actual.spec_signature}
@@ -455,7 +506,9 @@ static func compile(base:Dictionary,seed:Dictionary,rules:Dictionary,lab_seed:=f
 		if not packet.support.is_empty():support[wave.id]=packet.support
 		if packet.spec.has("commander"):commanders[wave.id]=packet.spec.commander
 		if packet.spec.has("volatile"):cells[wave.id]=[packet.spec.volatile]
-		processed[wave.id]=true
+		if rules.has(wave.id):processed[wave.id]=true
+		if not reprise.is_empty():reprise_receipts[wave.id]=reprise
+	if reprise_receipts.size()!=reprises.size():return _bad("Foreign reprise recipe")
 	if processed.size()!=rules.size():return _bad("Foreign recipe wave")
 	# S10b explicit one-route normal candidate; no changes to gate
 	# identities, mandatory reward slots, or already planned actors.
@@ -534,7 +587,12 @@ static func compile(base:Dictionary,seed:Dictionary,rules:Dictionary,lab_seed:=f
 			seen_waves[rule.wave]=true;seen_modules[rule.module]=true
 	# Instantiate actual class/admitted support/controller policies against
 	# the final materialized source before any runtime budget is accepted.
-	if not existing.is_empty() and not Existing.new(runtime,StringName(base.route),seed,existing).valid:return _bad("Class policy incompatible with admitted source")
+	if not existing.is_empty() and not Existing.new(runtime,StringName(base.route),seed,existing).valid:
+		for wave_id in existing:
+			for actor_id in existing[wave_id]:
+				if not Existing.new(runtime,StringName(base.route),seed,{wave_id:[actor_id]}).valid:
+					return _bad("Class policy incompatible with admitted source %s/%s"%[wave_id,actor_id])
+		return _bad("Class policy incompatible with admitted source")
 	if not support.is_empty() and not Support.new(runtime,StringName(base.route),seed,support,Pacing.signature(runtime)).valid:return _bad("Support policy incompatible")
 	if not commanders.is_empty() and not Command.new(runtime,commanders).valid:return _bad("Scoped command mismatch")
 	if not cells.is_empty() and not Volatile.new(runtime,cells,func():return false).valid:return _bad("Volatile source mismatch")
@@ -553,11 +611,11 @@ static func compile(base:Dictionary,seed:Dictionary,rules:Dictionary,lab_seed:=f
 		row.start_q=total;total+=cost;row.end_q=total;row.debit_q=cost
 		if row.kind=="gate":gates[w.id]=row.start_q
 		row.make_read_only();receipts.append(row)
-	if gates.keys()!=base.gates.keys() or receipts.back().kind!="terminal" or total>Price.MAX_Q:return _bad("Gate identity, terminal or bounded budget mismatch")
+	if gates.keys()!=base.gates.keys() or receipts.back().kind!="terminal" or total>Dynamic.sector_q_limit(root.get("pressure_revision",0)):return _bad("Gate identity, terminal or bounded budget mismatch")
 	receipts.make_read_only()
 	var manifest:={"ok":true,"version":VERSION,"base":base,"mode":mode,"route":base.route,"seed":seed,"lab_seed":lab_seed,"rules":rules.duplicate(true),"encounter":runtime,"base_signature":Pacing.signature(source),"source_signature":Pacing.signature(runtime),"receipts":receipts,"total_q":total,"gates":gates,"proofs":proofs,"existing":existing,"support":support,"commanders":commanders,"cells":cells}
 	if not return_rules.is_empty():
-		var certificate:=Returns.compile(runtime,receipts,return_rules)
+		var certificate:=Returns.compile(runtime,receipts,return_rules,Dynamic.sector_q_limit(root.get("pressure_revision",0)))
 		if not certificate.ok:return certificate
 		manifest.return_rules=return_rules.duplicate(true)
 		manifest.return_certificate=certificate
@@ -566,6 +624,7 @@ static func compile(base:Dictionary,seed:Dictionary,rules:Dictionary,lab_seed:=f
 		manifest.demo_specs=demo_specs
 		manifest.demo_base=demo_base
 		manifest.demo_base_signature=Pacing.signature(demo_base)
+	if not reprise_receipts.is_empty():manifest.reprise_rules=reprise_receipts
 	if normal_ramp:manifest.normal_ramp=ramp_receipt
 	manifest.make_read_only()
 	return manifest

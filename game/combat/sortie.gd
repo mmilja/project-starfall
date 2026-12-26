@@ -431,6 +431,7 @@ var _extended_lab_cap:=0
 var _extended_rank_cap:=0
 var _rc2_boss_practice:=false
 var _private_lab_mode_label:=""
+var _lab_pressure_revision:=0
 var _full_bullet_lab:=false
 var _historical_normal_lab:=false
 var _full_bullet_manifest:Dictionary={}
@@ -907,7 +908,7 @@ func retry() -> void:
 
 func _retry_lab_packet()->void:
 	if not is_private_lab() or _lab_packet_spec.is_empty():return
-	var scene:Node=load("res://rc/test_lab.gd").mount_encounter(_core_record_probe_store,_lab_packet_spec.mode,_lab_packet_spec.route,_lab_packet_rank,_lab_packet_draft,_lab_packet_spec.number,_lab_packet_spec.row.wave)
+	var scene:Node=load("res://rc/test_lab.gd").mount_encounter_spec(_core_record_probe_store,_lab_packet_rank,_lab_packet_draft,_lab_packet_spec)
 	if scene==null:
 		_lab_retry_pending=false
 		_final_score.text="Same encounter unavailable; return to Test Lab."
@@ -1270,7 +1271,7 @@ func _restart_attempt(reproduced: Dictionary) -> void:
 		# Legacy unstrategic R38 receipts are a distinct source authority.
 		# Current Lab and live strategic campaigns keep the RC7 authored prefix.
 		var historical_paced:bool=_private_rc2_recipe=="r38_expert" and ((_private_lab_mode_label.is_empty() and is_private_lab()) or (not is_private_lab() and authority!=null and authority.has_method("historical_paced_expert") and authority.historical_paced_expert()))
-		var candidate:=RC2Dynamic.compile(sector_id,"%016x"%_attempt_seed.enemy,_private_rc2_recipe,historical_normal,historical_paced)
+		var candidate:=RC2Dynamic.compile(sector_id,"%016x"%_attempt_seed.enemy,_private_rc2_recipe,historical_normal,historical_paced,_lab_pressure_revision if is_private_lab() else 0)
 		if not _waves.install_private_rc2(candidate,_manifest_safe_boundary,_core_record_probe_store,authority,self):
 			_wave_label.text="Dynamic candidate unavailable: "+String(candidate.get("reason","source mismatch"))
 			set_physics_process(false);_ship.set_physics_process(false);return
@@ -1293,7 +1294,7 @@ func _restart_attempt(reproduced: Dictionary) -> void:
 			_manifest_recovery=recovery
 			if extension>0:_activate_extended_ranks(extension)
 		if _full_bullet_lab or (authority!=null and authority.has_method("authorizes_bullet_campaign")):
-			var pressure:=preload("res://combat/pressure/bullet_campaign_library.gd").compile(sector_id,"%016x"%_attempt_seed.enemy,_private_rc2_recipe in ["r30_expert","r38_expert"],_private_rc2_recipe=="r38_expert",historical_normal,historical_paced)
+			var pressure:=preload("res://combat/pressure/bullet_campaign_library.gd").compile(sector_id,"%016x"%_attempt_seed.enemy,_private_rc2_recipe in ["r30_expert","r38_expert"],_private_rc2_recipe=="r38_expert",historical_normal,historical_paced,_lab_pressure_revision if is_private_lab() else 0,2 if is_private_lab() and _lab_pressure_revision!=0 and _private_lab_mode_label=="Bullet Hell ×2" else 1)
 			if not _waves.install_bullet_campaign_lab(pressure,_manifest_safe_boundary,_core_record_probe_store,authority,self):
 				_wave_label.text="Full Bullet Lab source unavailable"
 				set_physics_process(false);_ship.set_physics_process(false);return
@@ -1324,7 +1325,7 @@ func _restart_attempt(reproduced: Dictionary) -> void:
 		var lab_rules:Dictionary=recipe.rules(sector_id,strategy_seed.get("director",&"")) if _strategy_lab_current else _strategy_lab_rules
 		var lab_returns:Array=recipe.return_rules(strategy_base,strategy_seed.get("director",&"")) if _strategy_lab_current else []
 		var lab_demos:Array=recipe.demo_rules(sector_id,strategy_seed.get("director",&"")) if _strategy_lab_current else []
-		var candidate:Dictionary=load("res://combat/strategy/strategy_grammar.gd").compile(strategy_base,strategy_seed,lab_rules,true,lab_returns,lab_demos,_strategy_lab_current and strategy_seed.get("director",&"")==AttemptSeed.NORMAL) if is_private_lab() else {}
+		var candidate:Dictionary=load("res://combat/strategy/strategy_grammar.gd").compile(strategy_base,strategy_seed,lab_rules,true,lab_returns,lab_demos,_strategy_lab_current and strategy_seed.get("director",&"")==AttemptSeed.NORMAL and _lab_pressure_revision==0) if is_private_lab() else {}
 		var migrated:ManifestRecovery
 		if candidate.get("ok",false):migrated=load("res://combat/pressure/rc2_integrated_recovery.gd").rebase_strategy(_manifest_recovery,candidate)
 		if migrated==null or not _waves.install_strategy_grammar(candidate,_core_record_probe_store,_volatile_tail_active):
@@ -2463,7 +2464,7 @@ func _launch_demonstration(at:Vector2,module:StringName,index:int)->void:
 ## unblockable projectile or boss attack is modified.
 func _append_ordinary_muzzle_bolt(bolt:HostileBolt)->void:
 	_append_bolt(bolt)
-	if _private_lab_mode_label!="Bullet Hell ×2" or not is_private_lab() or not _full_bullet_lab:return
+	if _lab_pressure_revision!=0 or _private_lab_mode_label!="Bullet Hell ×2" or not is_private_lab() or not _full_bullet_lab:return
 	if bolt.threat_source==null or bolt.threat_source.kind!=ThreatSource.Kind.ENEMY_MUZZLE or not bolt.threat_source.is_valid() or not bolt.shieldable:return
 	var companion:=HostileBolt.new(bolt.position,bolt.velocity*.65,bolt.radius,bolt.shieldable)
 	companion.threat_source=bolt.threat_source.at_muzzle(bolt.position)
@@ -2956,7 +2957,9 @@ func _show_lab_packet_result(cleared:bool)->void:
 	_show_results()
 	%ResultTitle.text="Encounter cleared" if cleared else "Encounter lost"
 	var row:Dictionary=_lab_packet_spec.row
-	_final_score.text="%s · seed %d · %s\n%.1fs · Tier %d → %d · %d contacts · %d shields spent\n%s q · Practice only · No progress"%[String(row.wave),_lab_packet_spec.number,row.variant,run.elapsed_time,_lab_packet_rank,run.primary_tier,run.core_unshielded_contacts,_core_absorbed,row.debit_q]
+	var chain:Array=_lab_packet_spec.get("chain_rows",[])
+	var label:String=String(row.wave) if chain.is_empty() else "%s → %s (%d receipts)"%[row.wave,chain.back().wave,chain.size()]
+	_final_score.text="%s · seed %d · %s\n%.1fs · Tier %d → %d · %d contacts · %d shields spent\n%s q · Practice only · No progress"%[label,_lab_packet_spec.number,row.variant,run.elapsed_time,_lab_packet_rank,run.primary_tier,run.core_unshielded_contacts,_core_absorbed,row.debit_q]
 	%SaveRetry.hide();%NextSector.hide();%SectorSelect.hide();_recovery_label.hide()
 	_retry_button.text="Repeat encounter"
 	_retry_button.tooltip_text="Repeat the same seed, packet and fitting."
@@ -3146,13 +3149,13 @@ func _draw() -> void:
 					projector.draw(self, visual.get("High contrast", false), Color("ff956f") if _waves.rail_active(rail) else Color("ffe399"))
 			if sector_id == SectorCatalog.HORIZON.id and not visual.get("Core threat sources", false):
 				draw_texture(preload("res://art/event_horizon/gap.svg"), Vector2(rail.escape_x - 30, 794))
-	if _waves != null and run.is_alive() and _waves.warning_curve != null:
-		var cue := _waves.warning_curve
-		if visual.get("Core threat sources", false) and not cue.visual_source_owner.is_empty():
-			var source := _waves._member(cue.visual_source_owner, run.elapsed_time)
-			if source != null:
-				draw_dashed_line(source.position, cue.position_at(0.0), Color.WHITE if visual.get("High contrast", false) else Color("ffe3a0"), 2, 8)
-		cue.draw_warning(self, visual)
+	if _waves != null and run.is_alive():
+		for cue in _waves.visible_curve_warnings():
+			if visual.get("Core threat sources", false) and not cue.visual_source_owner.is_empty():
+				var source := _waves._member(cue.visual_source_owner, run.elapsed_time)
+				if source != null:
+					draw_dashed_line(source.position, cue.position_at(0.0), Color.WHITE if visual.get("High contrast", false) else Color("ffe3a0"), 2, 8)
+			cue.draw_warning(self, visual)
 	if run.is_alive() and fixture_hazards and run.elapsed_time >= _next_burst_at - WARNING_SECONDS:
 		var width: float = 2.0 * (BOLT_X_OFFSETS.back() + BOLT_RADIUS)
 		var lane := Rect2(BURST_ORIGIN.x - width * 0.5, BURST_ORIGIN.y,
@@ -3327,7 +3330,12 @@ func _draw_specials() -> void:
 	for enemy in _waves.live_enemies:
 		var lead := enemy.next_attack_at - run.elapsed_time
 		if enemy.definition.behavior==EnemyDefinition.Behavior.WELLWRIGHT:
-			if enemy.lane_locked and lead<=WaveDirector.Wellwright.WARNING:
+			if enemy.spawn.firing_rate_multiplier==2:
+				for cue in enemy.well_pending:
+					var lens:=WaveDirector.Wellwright.lens(cue.center,enemy.radius,cue.index)
+					draw_arc(lens,10,0,TAU,24,hazard_ink,2+extra,true)
+					draw_line(lens,Vector2(lens.x,bottom),Color(hazard_ink,.45),2+extra,true)
+			elif enemy.lane_locked and lead<=WaveDirector.Wellwright.WARNING:
 				var lens:=WaveDirector.Wellwright.lens(enemy.lane_origin,enemy.radius,enemy.lane_index)
 				draw_arc(lens,10,0,TAU,24,hazard_ink,2+extra,true)
 				draw_line(lens,Vector2(lens.x,bottom),Color(hazard_ink,.45),2+extra,true)
@@ -3348,7 +3356,7 @@ func _draw_specials() -> void:
 			EnemyDefinition.Behavior.BROADSIDE:
 				if enemy.lane_locked:
 					var origin := enemy.lane_origin
-					var width := enemy.spawn.broadside_lanes[enemy.lane_index].y
+					var width := enemy.spawn.broadside_lanes[EnemyThreats.DirectCadence.pattern_index(enemy.lane_index,enemy.spawn.firing_rate_multiplier)].y
 					draw_line(enemy.position, enemy.position.lerp(origin, 0.4 + 0.6 * progress), EnemyThreats.ROOK_COLOR, 6)
 					draw_rect(Rect2(origin - Vector2(width/2, 0), Vector2(width, bottom-origin.y)), broadside_ink, false, 2 + extra)
 	for mine in _waves.mines:

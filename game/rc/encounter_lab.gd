@@ -28,29 +28,55 @@ static func eligible(candidate:Dictionary)->Array[Dictionary]:
 		rows.append({"index":i,"wave":row.wave,"variant":row.variant,"debit_q":row.debit_q,"start_q":row.start_q,"end_q":row.end_q})
 	return rows
 
-static func preview(mode:String,route:String,number:int)->Dictionary:
+static func preview(mode:String,route:String,number:int,pressure_revision:=0)->Dictionary:
 	if not Dynamic.NormalRecipes.has(route):return {}
 	var seed:=attempt_seed(mode,number)
 	if seed.is_empty():return {}
 	var expert:=mode in ["Expert","Expert Bullet Hell"]
 	var dense:=mode in ["Bullet Hell","Expert Bullet Hell",STRESS_MODE]
 	var enemy_seed:="%016x"%seed.enemy
-	var base:Dictionary=Density.compile(route,enemy_seed,expert,expert) if dense else Dynamic.compile(route,enemy_seed,"r38_expert" if expert else Dynamic.NormalRecipes[route])
+	var setting:=2 if pressure_revision!=0 and mode==STRESS_MODE else 1
+	var base:Dictionary=Density.compile(route,enemy_seed,expert,expert,false,false,pressure_revision,setting) if dense else Dynamic.compile(route,enemy_seed,"r38_expert" if expert else Dynamic.NormalRecipes[route],false,false,pressure_revision)
 	if not base.get("ok",false):return {}
-	var candidate:=Grammar.compile(base,seed,Recipe.rules(route,seed.director),true,Recipe.return_rules(base,seed.director),Recipe.demo_rules(route,seed.director),seed.director==Seed.NORMAL)
+	var candidate:=Grammar.compile(base,seed,Recipe.rules(route,seed.director),true,Recipe.return_rules(base,seed.director),Recipe.demo_rules(route,seed.director),seed.director==Seed.NORMAL and pressure_revision==0)
 	if not candidate.get("ok",false):return {}
 	var rows:=eligible(candidate)
 	if rows.is_empty():return {}
-	return {"seed":seed,"signature":candidate.source_signature,"rows":rows}
+	var result:={"seed":seed,"signature":candidate.source_signature,"rows":rows}
+	if pressure_revision!=0:
+		result.pressure_revision=pressure_revision
+		result.base_signature=base.base.source_signature if dense else base.source_signature
+	return result
 
-static func choose(mode:String,route:String,number:int,wave:StringName)->Dictionary:
-	var offer:=preview(mode,route,number)
+static func choose(mode:String,route:String,number:int,wave:StringName,pressure_revision:=0)->Dictionary:
+	var offer:=preview(mode,route,number,pressure_revision)
 	if offer.is_empty():return {}
 	for row in offer.rows:
 		if row.wave==wave:
-			return {"mode":mode,"route":route,"number":number,"seed":offer.seed,"signature":offer.signature,"row":row}
+			var spec:={"mode":mode,"route":route,"number":number,"seed":offer.seed,"signature":offer.signature,"row":row}
+			if pressure_revision!=0:
+				spec.pressure_revision=pressure_revision
+				spec.base_signature=offer.base_signature
+			return spec
 	return {}
 
 static func matches(candidate:Dictionary,spec:Dictionary)->bool:
 	if spec.is_empty() or not candidate.get("ok",false) or not candidate.get("lab_seed",false) or candidate.get("route")!=spec.get("route") or candidate.get("seed")!=spec.get("seed") or candidate.get("source_signature")!=spec.get("signature"):return false
-	return eligible(candidate).has(spec.get("row",{}))
+	var source:Dictionary=candidate.base
+	if source.get("pressure_revision",0)!=spec.get("pressure_revision",0):return false
+	if spec.get("pressure_revision",0)!=0:
+		var expected:int=2 if spec.mode==STRESS_MODE else 1
+		if source.get("density_level",1)!=expected:return false
+		var actual_parent:String=source.base.source_signature if source.has("mode") else source.source_signature
+		if spec.get("base_signature","")!=actual_parent:return false
+	var legal:=eligible(candidate)
+	if not legal.has(spec.get("row",{})):return false
+	var chain:Variant=spec.get("chain_rows",[])
+	if not chain is Array:return false
+	if chain.is_empty():return true
+	# Diagnostic window only: contiguous actual ordinary receipts, no
+	# skipped return source, terminal, or synthetic encounter inventory.
+	if chain.size()<2 or chain.size()>5 or chain[0]!=spec.row:return false
+	for i in chain.size():
+		if chain[i] is not Dictionary or not legal.has(chain[i]) or int(chain[i].index)!=int(spec.row.index)+i:return false
+	return true
