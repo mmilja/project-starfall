@@ -1,0 +1,539 @@
+[
+  {
+    "layout": [],
+    "original_reason": "bullet_campaign_contract_v1 x2 fast_path false strategy Illegal branch 0/1/none: Unsafe concurrent pressure at tick 229",
+    "status": "unadmitted_addition",
+    "wave": "r19_approach_patrol"
+  },
+  {
+    "layout": [
+      "needle",
+      580,
+      4.525,
+      0,
+      0
+    ],
+    "status": "retained",
+    "wave": "r19_conveyor_rail"
+  },
+  {
+    "layout": [
+      "needle",
+      140,
+      3.525,
+      0,
+      0
+    ],
+    "status": "retained",
+    "wave": "r19_furnace_flank"
+  },
+  {
+    "layout": [],
+    "original_reason": "normal_campaign_contract_v1 x1 base true demo unsafe",
+    "status": "unadmitted_addition",
+    "wave": "r19_salvage_dive"
+  },
+  {
+    "layout": [
+      "needle",
+      580,
+      4.925,
+      0,
+      0
+    ],
+    "status": "retained",
+    "wave": "r19_salvage_link"
+  },
+  {
+    "layout": [
+      "needle",
+      580,
+      4.525,
+      0,
+      0
+    ],
+    "status": "retained",
+    "wave": "r22_1_1"
+  },
+  {
+    "layout": [
+      "needle",
+      140,
+      4.925,
+      0,
+      0
+    ],
+    "status": "retained",
+    "wave": "r22_1_3"
+  },
+  {
+    "layout": [
+      "rook",
+      580,
+      4.925,
+      2.1,
+      4.3
+    ],
+    "status": "retained",
+    "wave": "r22_1_4"
+  },
+  {
+    "layout": [
+      "needle",
+      140,
+      4.525,
+      0,
+      0
+    ],
+    "status": "retained",
+    "wave": "r22_2_2"
+  },
+  {
+    "layout": [
+      "needle",
+      140,
+      4.525,
+      0,
+      0
+    ],
+    "status": "retained",
+    "wave": "r22_2_5"
+  },
+  {
+    "layout": [
+      "needle",
+      140,
+      4.525,
+      0,
+      0
+    ],
+    "status": "retained",
+    "wave": "r22_3_1"
+  },
+  {
+    "layout": [
+      "needle",
+      140,
+      4.925,
+      0,
+      0
+    ],
+    "status": "retained",
+    "wave": "r22_3_3"
+  },
+  {
+    "layout": [
+      "needle",
+      580,
+      4.125,
+      0,
+      0
+    ],
+    "status": "retained",
+    "wave": "r22_4_5"
+  },
+  {
+    "layout": [
+      "needle",
+      140,
+      4.925,
+      0,
+      0
+    ],
+    "status": "retained",
+    "wave": "r22_5_1"
+  },
+  {
+    "layout": [
+      "rook",
+      140,
+      3.525,
+      2.1,
+      4.3
+    ],
+    "original_reason": "normal_campaign_contract_v1 x1 base false strategy Illegal branch 0/0/(285, 300): Unsafe concurrent pressure at tick 449",
+    "status": "replaced",
+    "wave": "r22_5_3"
+  },
+  {
+    "layout": [
+      "needle",
+      140,
+      4.925,
+      0,
+      0
+    ],
+    "status": "retained",
+    "wave": "r23_1_3"
+  },
+  {
+    "layout": [
+      "needle",
+      580,
+      4.125,
+      0,
+      0
+    ],
+    "status": "retained",
+    "wave": "r23_2_3"
+  },
+  {
+    "layout": [
+      "needle",
+      140,
+      4.925,
+      0,
+      0
+    ],
+    "status": "retained",
+    "wave": "r23_2_4"
+  },
+  {
+    "layout": [
+      "needle",
+      140,
+      0.125,
+      0,
+      0
+    ],
+    "status": "retained",
+    "wave": "r23_3_1"
+  },
+  {
+    "layout": [
+      "needle",
+      140,
+      4.925,
+      0,
+      0
+    ],
+    "status": "retained",
+    "wave": "r23_3_3"
+  },
+  {
+    "layout": [
+      "needle",
+      580,
+      2.325,
+      0,
+      0
+    ],
+    "original_reason": "expert_bullet_campaign_contract_v1 x1 base false strategy Illegal branch 0/0/(315, 330): Unsafe concurrent pressure at tick 493",
+    "status": "replaced",
+    "wave": "r23_3_7"
+  },
+  {
+    "layout": [
+      "needle",
+      140,
+      4.925,
+      0,
+      0
+    ],
+    "status": "retained",
+    "wave": "r21_1_1"
+  },
+  {
+    "layout": [
+      "needle",
+      580,
+      0.125,
+      0,
+      0
+    ],
+    "status": "retained",
+    "wave": "r21_1_2"
+  },
+  {
+    "layout": [
+      "needle",
+      580,
+      4.525,
+      0,
+      0
+    ],
+    "status": "retained",
+    "wave": "r21_1_3"
+  },
+  {
+    "layout": [
+      "needle",
+      140,
+      4.925,
+      0,
+      0
+    ],
+    "status": "retained",
+    "wave": "r21_1_4"
+  },
+  {
+    "layout": [
+      "needle",
+      140,
+      4.925,
+      0,
+      0
+    ],
+    "status": "retained",
+    "wave": "r21_2_3"
+  },
+  {
+    "layout": [
+      "needle",
+      140,
+      4.925,
+      0,
+      0
+    ],
+    "status": "retained",
+    "wave": "r21_3_1"
+  },
+  {
+    "layout": [],
+    "original_reason": "normal_campaign_contract_v1 x1 base false strategy Illegal branch 0/0/(300, 315): Unsafe concurrent pressure at tick 476",
+    "status": "unadmitted_addition",
+    "wave": "r21_3_3"
+  },
+  {
+    "layout": [
+      "needle",
+      140,
+      4.925,
+      0,
+      0
+    ],
+    "status": "retained",
+    "wave": "r21_3_4"
+  },
+  {
+    "layout": [
+      "needle",
+      580,
+      4.925,
+      0,
+      0
+    ],
+    "status": "retained",
+    "wave": "r21_4_2"
+  },
+  {
+    "layout": [
+      "needle",
+      580,
+      4.525,
+      0,
+      0
+    ],
+    "original_reason": "expert_foundation_contract_v1 x1 base false strategy Illegal branch 0/0/none: Additional physical sources overlap their hulls for a quarter second",
+    "status": "replaced",
+    "wave": "r21_4_3"
+  },
+  {
+    "layout": [
+      "needle",
+      140,
+      4.925,
+      0,
+      0
+    ],
+    "status": "retained",
+    "wave": "r21_4_5"
+  },
+  {
+    "layout": [
+      "needle",
+      140,
+      4.925,
+      0,
+      0
+    ],
+    "status": "retained",
+    "wave": "r21_5_1"
+  },
+  {
+    "layout": [
+      "needle",
+      580,
+      4.925,
+      0,
+      0
+    ],
+    "original_reason": "bullet_campaign_contract_v1 x1 base false strategy Illegal branch 0/1/none: Unsafe concurrent pressure at tick 205",
+    "status": "replaced",
+    "wave": "r21_5_3"
+  },
+  {
+    "layout": [
+      "needle",
+      580,
+      4.925,
+      0,
+      0
+    ],
+    "status": "retained",
+    "wave": "r21_5_4"
+  },
+  {
+    "layout": [
+      "needle",
+      580,
+      4.925,
+      0,
+      0
+    ],
+    "status": "retained",
+    "wave": "r20_1_2"
+  },
+  {
+    "layout": [
+      "needle",
+      580,
+      4.925,
+      0,
+      0
+    ],
+    "original_reason": "bullet_campaign_contract_v1 x1 base false strategy Illegal branch 0/1/none: Unsafe concurrent pressure at tick 205",
+    "status": "replaced",
+    "wave": "r20_1_4"
+  },
+  {
+    "layout": [
+      "needle",
+      580,
+      4.925,
+      0,
+      0
+    ],
+    "status": "retained",
+    "wave": "r20_2_3"
+  },
+  {
+    "layout": [],
+    "original_reason": "expert_foundation_contract_v1 x1 base false strategy Illegal branch 0/0/none: Additional physical sources overlap their hulls for a quarter second",
+    "status": "unadmitted_addition",
+    "wave": "r20_2_4"
+  },
+  {
+    "layout": [
+      "needle",
+      580,
+      4.525,
+      0,
+      0
+    ],
+    "status": "retained",
+    "wave": "r20_3_1"
+  },
+  {
+    "layout": [
+      "needle",
+      140,
+      4.925,
+      0,
+      0
+    ],
+    "status": "retained",
+    "wave": "r20_3_3"
+  },
+  {
+    "layout": [
+      "needle",
+      140,
+      4.925,
+      0,
+      0
+    ],
+    "status": "retained",
+    "wave": "r20_4_2"
+  },
+  {
+    "layout": [
+      "needle",
+      580,
+      4.525,
+      0,
+      0
+    ],
+    "status": "retained",
+    "wave": "r20_5_1"
+  },
+  {
+    "layout": [
+      "needle",
+      140,
+      4.925,
+      0,
+      0
+    ],
+    "status": "retained",
+    "wave": "r20_5_4"
+  },
+  {
+    "layout": [
+      "needle",
+      140,
+      4.925,
+      0,
+      0
+    ],
+    "status": "retained",
+    "wave": "r18_dive_screen"
+  },
+  {
+    "layout": [
+      "needle",
+      580,
+      4.925,
+      0,
+      0
+    ],
+    "original_reason": "normal_campaign_contract_v1 x1 base false demo unsafe",
+    "status": "replaced",
+    "wave": "r18_entry_patrol"
+  },
+  {
+    "layout": [],
+    "original_reason": "expert_foundation_contract_v1 x1 fast_path false strategy Illegal branch 0/0/none: Additional physical sources overlap their hulls for a quarter second",
+    "status": "unadmitted_addition",
+    "wave": "r18_entry_sweep"
+  },
+  {
+    "layout": [
+      "needle",
+      580,
+      4.925,
+      0,
+      0
+    ],
+    "status": "retained",
+    "wave": "r18_last_sweep"
+  },
+  {
+    "layout": [],
+    "original_reason": "expert_bullet_campaign_contract_v1 x1 heavy false strategy Illegal branch 0/0/none: Additional physical sources overlap their hulls for a quarter second",
+    "status": "unadmitted_addition",
+    "wave": "r18_patrol_relief"
+  },
+  {
+    "layout": [
+      "needle",
+      140,
+      4.925,
+      0,
+      0
+    ],
+    "status": "retained",
+    "wave": "r18_protected_flank"
+  },
+  {
+    "layout": [
+      "needle",
+      140,
+      4.525,
+      0,
+      0
+    ],
+    "status": "retained",
+    "wave": "r18_relay_patrol"
+  }
+]

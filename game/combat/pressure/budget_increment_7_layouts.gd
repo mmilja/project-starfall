@@ -1,5 +1,5 @@
 extends RefCounted
-## L42 globally selected source-paid physical arrivals; final exact admission required.
+## L42 directed-branch-tested source-paid physical arrivals; final exact admission required.
 const LAYOUTS:Dictionary={
  "r18_dive_screen": [
   [
@@ -13,31 +13,13 @@ const LAYOUTS:Dictionary={
  "r18_entry_patrol": [
   [
    "needle",
-   140,
-   4.925,
-   0,
-   0
-  ]
- ],
- "r18_entry_sweep": [
-  [
-   "needle",
-   140,
-   4.925,
-   0,
-   0
-  ]
- ],
- "r18_last_sweep": [
-  [
-   "needle",
    580,
    4.925,
    0,
    0
   ]
  ],
- "r18_patrol_relief": [
+ "r18_last_sweep": [
   [
    "needle",
    580,
@@ -64,15 +46,6 @@ const LAYOUTS:Dictionary={
    0
   ]
  ],
- "r19_approach_patrol": [
-  [
-   "needle",
-   140,
-   0.525,
-   0,
-   0
-  ]
- ],
  "r19_conveyor_rail": [
   [
    "needle",
@@ -87,15 +60,6 @@ const LAYOUTS:Dictionary={
    "needle",
    140,
    3.525,
-   0,
-   0
-  ]
- ],
- "r19_salvage_dive": [
-  [
-   "needle",
-   580,
-   4.525,
    0,
    0
   ]
@@ -121,8 +85,8 @@ const LAYOUTS:Dictionary={
  "r20_1_4": [
   [
    "needle",
-   140,
-   0.125,
+   580,
+   4.925,
    0,
    0
   ]
@@ -131,15 +95,6 @@ const LAYOUTS:Dictionary={
   [
    "needle",
    580,
-   4.925,
-   0,
-   0
-  ]
- ],
- "r20_2_4": [
-  [
-   "needle",
-   140,
    4.925,
    0,
    0
@@ -244,15 +199,6 @@ const LAYOUTS:Dictionary={
    0
   ]
  ],
- "r21_3_3": [
-  [
-   "rook",
-   140,
-   4.925,
-   2.1,
-   4.3
-  ]
- ],
  "r21_3_4": [
   [
    "needle",
@@ -274,8 +220,8 @@ const LAYOUTS:Dictionary={
  "r21_4_3": [
   [
    "needle",
-   140,
-   4.925,
+   580,
+   4.525,
    0,
    0
   ]
@@ -301,8 +247,8 @@ const LAYOUTS:Dictionary={
  "r21_5_3": [
   [
    "needle",
-   140,
-   0.125,
+   580,
+   4.925,
    0,
    0
   ]
@@ -400,8 +346,8 @@ const LAYOUTS:Dictionary={
  "r22_5_3": [
   [
    "rook",
-   200,
-   4.925,
+   140,
+   3.525,
    2.1,
    4.3
   ]
@@ -455,7 +401,7 @@ const LAYOUTS:Dictionary={
   [
    "needle",
    580,
-   4.925,
+   2.325,
    0,
    0
   ]
