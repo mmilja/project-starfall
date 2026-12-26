@@ -9,3 +9,23 @@ The full combined increment uses nominal health ×1.05 over L37 (cumulative 1.55
 Revision 19 is deliberately distinct from rejected revision 18. The selector remains L37 revision 17; revision 19 is isolated/nonbanking test-only until a candidate is qualified and explicitly promoted. Normal is the shared source; Bullet Hell and ×2 derive from it. Existing player stats, ranks, damage, pickups, support, pilot decisions and duration are unchanged.
 
 Run 18 source-matched shards at 300 ms, 72 flights each. Report actual defeat, unfinished, source HP/arrivals, firing intervals, ordinary projectile commits and accepted contacts by cause at each mode and per-primary loss rate. No match against instant or 150 ms profiles for tuning decisions. Verify every delayed command receipt and same seed/rank/fit. Do not equate any hit with a defeat. Final promotion requires full qualification and owner's decision.
+
+## Completed exact benchmark (26 December)
+
+All 19 comparison jobs in [run 51945516717](https://github.com/mmilja/project-starfall/actions/runs/51945516717) passed. Exact tested source `28ff06d772df3f6b415a811a925e02de507d55cb`, game tree `c74b8ab68a567427cfa35eee5b6c8409baabc83a`. All 18 raw shards were independently verified with `tools/l41_delayed_entry_report.py` against the pinned L40 300 ms control; the resulting summary, contexts and rows matched the remote aggregate byte for byte.
+
+| Mode | Bolts | Contacts | Defeats | Unfinished |
+|---|---:|---:|---:|---:|
+| Normal | 2,530 → 2,593 | 61 → 68 | 0 → 0 | 0 → 0 |
+| Bullet Hell | 4,165 → 4,214 | 88 → 80 | 0 → 0 | 0 → 0 |
+| Bullet Hell ×2 | 7,022 → 7,143 | 122 → 121 | 0 → 0 | 0 → 0 |
+
+All six primaries cleared 72/72 ×2 flights. All 24 models appeared in each mode. The defeat target **was not reached**. No human difficulty or balance claim follows. Source census: actual retained hull HP +11.44%, paid source budget +9.02%, 11 added actors. The direct interval reduction remains conditional on existing source constraints.
+
+Evidence:
+- [Complete summary](evidence/base-difficulty/L41-Completed-Summary.md)
+- [Complete actual rows](evidence/base-difficulty/L41-Completed-rows.jsonl.gz)
+- [Complete source contexts](evidence/base-difficulty/L41-Completed-contexts.jsonl.gz)
+- [Exact GitHub evidence](https://github.com/mmilja/project-starfall/actions/runs/51945516717/artifacts/17919304117)
+
+L41 is still an experimental profile, not a balance sign-off. The proposed Windows prerelease is an explicitly isolated, full-game human playtest candidate, requiring a new exact-source campaign admission and native qualification before publication. No existing campaign save or historical Lab control should be silently migrated. Release notes must state the open automated difficulty target and human feedback requirement.
