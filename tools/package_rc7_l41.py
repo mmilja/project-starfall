@@ -1,0 +1,140 @@
+"""Build the isolated RC7 L41 human-playtest candidate, never publish it.
+
+Supply the exact qualified checkout. Windows produces the native EXE and PCK;
+--pack-only is a local matching-editor smoke/inventory path, not a Windows
+release. This tool verifies a real exported campaign launch before packaging.
+"""
+import argparse
+import hashlib
+import io
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import tempfile
+import urllib.request
+import zipfile
+
+ROOT = Path(__file__).resolve().parents[1]
+VERSION = "4.7.2"
+NAME = "Project Starfall RC7 L41"
+MARKER = "RC7 L41 exported real Normal entry revision=19"
+SENTINEL = b"ordinary-and-prior-private-profile-must-not-change"
+
+def git(*args):
+    return subprocess.check_output(["git", *args], cwd=ROOT, text=True).strip()
+
+def sha(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+def stage_project(stage, commit):
+    p = stage / "project.godot"
+    text = p.read_text(encoding="utf-8")
+    old = 'config/name="Project Starfall"\nrun/main_scene="res://rc/core_entry.tscn"\nconfig/version="RC5"'
+    if text.count(old) != 1:
+        raise ValueError("Unexpected ordinary game identity")
+    p.write_text(text.replace(old, f'config/name="{NAME}"\nrun/main_scene="res://rc/private_core_entry.tscn"\nconfig/version="RC7-L41-{commit[:7]}"'), encoding="utf-8")
+    p = stage / "export_presets.cfg"
+    text = p.read_text(encoding="utf-8")
+    if text.count('custom_features=""') != 1:
+        raise ValueError("Unexpected export preset")
+    p.write_text(text.replace('custom_features=""', 'custom_features="starfall_private_rc,starfall_rc7_l41"'), encoding="utf-8")
+
+def run(command, env, log, cwd):
+    with log.open("wb") as stream:
+        result = subprocess.run([str(x) for x in command], cwd=cwd, env=env,
+                                stdout=stream, stderr=subprocess.STDOUT, check=False)
+    if result.returncode:
+        raise RuntimeError(log.read_text(encoding="utf-8", errors="replace")[-6000:])
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--godot", required=True, type=Path)
+    parser.add_argument("--output-dir", required=True, type=Path)
+    parser.add_argument("--pack-only", action="store_true")
+    args = parser.parse_args()
+    godot = args.godot.resolve()
+    out = args.output_dir.resolve()
+    out.mkdir(parents=True, exist_ok=True)
+    if not args.pack_only and os.name != "nt":
+        raise RuntimeError("Native Windows candidate must be verified on Windows")
+    engine = subprocess.check_output([godot, "--version"], text=True).strip()
+    if not engine.startswith(VERSION + ".stable"):
+        raise ValueError(f"Incorrect editor: {engine}")
+    commit, tree, game_tree = git("rev-parse","HEAD"), git("rev-parse","HEAD^{tree}"), git("rev-parse","HEAD:game")
+    with tempfile.TemporaryDirectory(prefix="starfall-rc7-l41-") as workdir:
+        work = Path(workdir)
+        with zipfile.ZipFile(io.BytesIO(subprocess.check_output(["git","archive","--format=zip","HEAD","game"],cwd=ROOT))) as z:
+            z.extractall(work)
+        stage = work/"game"
+        stage_project(stage, commit)
+        dist = work/"dist"
+        dist.mkdir()
+        data = work/"data"
+        env = os.environ.copy()
+        env.update(APPDATA=str(data), XDG_DATA_HOME=str(data), XDG_CONFIG_HOME=str(work/"config"), XDG_CACHE_HOME=str(work/"cache"))
+        if os.name == "nt":
+            env["LOCALAPPDATA"] = str(work/"local")
+        for path in (data, work/"config", work/"cache", work/"local"):
+            path.mkdir()
+        godot_root = data/("Godot" if os.name=="nt" else "godot")/"app_userdata"
+        protected = [godot_root/"Project Starfall"/"core"/"campaign.save",godot_root/"Project Starfall RC2"/"c16-probe"/"rc2"/"human-session.save"]
+        for path in protected:
+            path.parent.mkdir(parents=True,exist_ok=True)
+            path.write_bytes(SENTINEL)
+        # Use the actual installed export-template directory for editor tasks.
+        # Only the extracted executable gets fresh app-data directories.
+        editor_env=os.environ.copy()
+        if os.name!="nt":
+            editor_env.update(XDG_CONFIG_HOME=env["XDG_CONFIG_HOME"],XDG_CACHE_HOME=env["XDG_CACHE_HOME"],XDG_DATA_HOME=env["XDG_DATA_HOME"])
+        run([godot,"--headless","--path",stage,"--editor","--import","--quit"],editor_env,out/"import.log",work)
+        exe=dist/"ProjectStarfall.exe"
+        pack=dist/"ProjectStarfall.pck"
+        run([godot,"--headless","--path",stage,"--export-pack" if args.pack_only else "--export-release","Windows Desktop",pack if args.pack_only else exe],editor_env,out/"export.log",work)
+        if not pack.is_file() or (not args.pack_only and not exe.is_file()):
+            raise RuntimeError("Incomplete export")
+        proof={"commit":commit,"tree":tree,"game_tree":game_tree,"engine":engine,
+               "candidate":"RC7-L41","pressure_revision":19,"banking_profile":NAME,
+               "pack_sha256":sha(pack),"native_windows_entry_verified":False,
+               "balance_target_met":False,"human_balance_qualified":False}
+        if not args.pack_only:
+            proof["exe_sha256"]=sha(exe)
+        # Verify the same files that will be shipped. No explicit time limit.
+        extracted=work/"extracted"
+        extracted.mkdir()
+        for p in ([pack] if args.pack_only else [pack,exe]):
+            shutil.copyfile(p,extracted/p.name)
+            if sha(extracted/p.name)!=sha(p):raise RuntimeError("Copy checksum mismatch")
+        command=[godot,"--main-pack",extracted/pack.name,"--headless"] if args.pack_only else [extracted/exe.name]
+        run([*command,"--fixed-fps","60","--log-file",out/"native-entry.log","--","--verify-rc7-l41-entry"],env,out/"console.log",extracted)
+        logs=(out/"native-entry.log").read_text(encoding="utf-8",errors="replace")
+        if MARKER not in logs or any(line.startswith(("SCRIPT ERROR:", "ERROR:")) and "resources still in use at exit" not in line for line in logs.splitlines()):
+            raise RuntimeError(logs[-6000:])
+        if not all(p.read_bytes()==SENTINEL for p in protected):
+            raise RuntimeError("An existing profile was overwritten")
+        proof["isolated_export_entry_verified"]=True
+        proof["native_windows_entry_verified"]=not args.pack_only
+        if args.pack_only:
+            shutil.copyfile(pack,out/pack.name)
+            (out/"Build.json").write_text(json.dumps(proof,indent=2)+"\n",encoding="utf-8")
+            print("RC7 L41 matching-editor pack smoke passed; not a native Windows build")
+            return
+        for source,name in [("LICENSE.txt","Godot-LICENSE.txt"),("COPYRIGHT.txt","Godot-COPYRIGHT.txt")]:
+            with urllib.request.urlopen(f"https://raw.githubusercontent.com/godotengine/godot/{VERSION}-stable/{source}",timeout=60) as response:
+                (dist/name).write_bytes(response.read())
+        (dist/"Credits.txt").write_text("Project Starfall: original project-created art and sound, AI-led development guided by human design and playtesting. Engine: Godot Engine contributors; see the bundled license and copyright notices.\n",encoding="utf-8")
+        (dist/"Readme.txt").write_text("Project Starfall RC7 L41 - experimental Windows x86-64 candidate\n\nExtract all files and launch ProjectStarfall.exe. Choose Campaign. This candidate uses the L41 balance in its own save namespace; it does not overwrite ordinary or prior private saves. Extras / Test Lab includes the calibrated nonbanking stress mode.\nThe L41 benchmark cleared 1,296/1,296 isolated automated flights with a 300 ms reaction pilot; the 50-60% defeat objective is unmet. This candidate is for human testing, not final balance or native reference-PC performance sign-off.\n",encoding="utf-8")
+        (dist/"Build.json").write_text(json.dumps(proof,indent=2)+"\n",encoding="utf-8")
+        archive=out/f"ProjectStarfall-RC7-L41-{commit[:12]}-Windows-x86_64.zip"
+        with zipfile.ZipFile(archive,"w",zipfile.ZIP_DEFLATED) as z:
+            for path in sorted(dist.iterdir()):
+                z.write(path,path.name)
+        with zipfile.ZipFile(archive) as z:
+            if z.testzip() is not None or hashlib.sha256(z.read(pack.name)).hexdigest()!=proof["pack_sha256"] or hashlib.sha256(z.read(exe.name)).hexdigest()!=proof["exe_sha256"]:
+                raise RuntimeError("Final archive identity mismatch")
+        archive.with_suffix(".zip.sha256").write_text(f"{sha(archive)}  {archive.name}\n",encoding="ascii")
+        print("RC7 L41 native Windows extracted entry verified:",archive.name)
+
+if __name__=="__main__":
+    main()

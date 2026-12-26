@@ -45,10 +45,42 @@ func _start() -> void:
 		return
 	print("R01 PRIVATE CORE READY: isolated settings and campaign; live Core entry")
 	if Scope.default_requested(): print("R40b CORE DEFAULT READY: production settings and campaign; no Legacy entry")
+	if "--verify-rc7-l41-entry" in OS.get_cmdline_user_args():
+		await _verify_rc7_l41_entry(title)
+		return
 	if "--verify-private-rc" in OS.get_cmdline_user_args():
 		await _verify(title)
 		return
 	get_tree().process_frame.connect(_offer_modes)
+
+# Candidate verifier enters through the real title, not a crafted scene or
+# a fake profile. Packaging invokes it only with a fresh isolated data root.
+func _verify_rc7_l41_entry(title:Node)->void:
+	if not Scope.rc7_active() or Scope.campaign_pressure(_store)!=19 or Lab.selected_calibration()!=19 or Session.unlocked(_store,Session.CHAIN[1]):
+		_fail("RC7 L41 isolated entry/authority mismatch");return
+	if not String(ProjectSettings.get_setting("application/config/version","")).begins_with("RC7-L41-"):
+		_fail("RC7 L41 version mismatch");return
+	title.options.get_node("Campaign").pressed.emit()
+	await get_tree().process_frame
+	title.options.get_node("StartNormalRouteQualification").pressed.emit()
+	await get_tree().scene_changed
+	var briefing:=get_tree().current_scene
+	if briefing==null or briefing._normal_campaign==null or not briefing.options.has_node("LaunchLiveRoute"):
+		_fail("RC7 campaign briefing missing");return
+	briefing.options.get_node("LaunchLiveRoute").pressed.emit()
+	await get_tree().scene_changed
+	await get_tree().process_frame
+	var sortie:=get_tree().current_scene
+	if sortie==null or sortie._normal_campaign==null or not sortie._normal_campaign.is_rc2_candidate() or sortie.is_private_lab():
+		_fail("RC7 real campaign sortie missing");return
+	var base:Dictionary=sortie.private_rc2_manifest()
+	var strategy:Dictionary=sortie.private_strategy_manifest()
+	if base.get("pressure_revision",0)!=19 or not strategy.get("ok",false) or not sortie._normal_campaign.authorizes_strategy(strategy,sortie) or sortie._waves.budget==null or sortie._waves.budget._total_q!=strategy.total_q or not sortie._waves.validation_errors.is_empty():
+		_fail("RC7 live campaign source receipt missing");return
+	if sortie.run.primary_tier!=3 or sortie.run.passive_shields!=0 or sortie.field_name()!="Classic":
+		_fail("RC7 L41 progression unexpectedly changed");return
+	print("RC7 L41 exported real Normal entry revision=19 q=%d rank=3 Classic isolated=true"%strategy.total_q)
+	get_tree().quit()
 
 func lab_store() -> Node:
 	if not is_instance_valid(_lab):

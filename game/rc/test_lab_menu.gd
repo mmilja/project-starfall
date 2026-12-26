@@ -61,7 +61,7 @@ func _ready() -> void:
 	_label("Encounter")
 	mode = _choice("Mode",Lab.MENU_MODES)
 	sector = _choice("Sector",Normal.CHAIN)
-	calibration=CheckButton.new();calibration.text="L37 calibrated encounters";page.add_child(calibration)
+	calibration=CheckButton.new();calibration.text=("L41" if Lab.selected_calibration()==19 else "L37")+" calibrated encounters";calibration.button_pressed=Lab.selected_calibration()==19;page.add_child(calibration)
 	boss = CheckButton.new();boss.text="Boss only";page.add_child(boss)
 	isolate=CheckButton.new();isolate.text="Isolated encounter";page.add_child(isolate)
 	packet_controls=VBoxContainer.new();packet_controls.add_theme_constant_override("separation",6);page.add_child(packet_controls)
@@ -142,7 +142,7 @@ func _selection_changed()->void:
 	else:_refresh()
 
 func _pressure_revision()->int:
-	return Lab.CALIBRATED_REVISION if calibration.button_pressed else 0
+	return Lab.selected_calibration() if calibration.button_pressed else 0
 
 func _seed_number()->int:
 	return int(seed_text.text) if seed_text.text.is_valid_int() else 0
@@ -169,7 +169,7 @@ func _restore_isolated()->void:
 	_select_metadata(mode,old.mode);_select_metadata(sector,old.route)
 	rank.max_value=30 if old.mode in ["Expert","Expert Bullet Hell"] else 20
 	rank.value=old.rank
-	calibration.set_pressed_no_signal(old.get("pressure_revision",0)==Lab.CALIBRATED_REVISION)
+	calibration.set_pressed_no_signal(old.get("pressure_revision",0)==Lab.selected_calibration())
 	seed_text.text=str(old.number)
 	for slot in ["primary","secondary","utility"]:_select_metadata(pickers[slot],old.draft.gear[slot])
 	_select_metadata(pickers.secondary_path,old.draft.secondary_path)
@@ -200,7 +200,7 @@ func _refresh() -> void:
 			if info.ok:status.text="Choose an encounter first."
 	else:packet_hint.text=""
 	if calibration.button_pressed and info.ok and (not isolate.button_pressed or selected):
-		status.text="L37 calibrated source · full warnings and no records."
+		status.text=("L41" if Lab.selected_calibration()==19 else "L37")+" calibrated source · full warnings and no records."
 	elif mode.get_selected_metadata()==Lab.STRESS_MODE and info.ok and (not isolate.button_pressed or selected):
 		status.text="Experimental pressure test · ordinary muzzle shots have a slower companion. No records."
 	status.visible=not status.text.is_empty()

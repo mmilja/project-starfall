@@ -6,6 +6,21 @@ const DEFAULT_SETTINGS := "user://core/settings.save"
 const DEFAULT_CAMPAIGN := "user://core/campaign.save"
 const FEATURE := "starfall_private_rc"
 const NAME := "Project Starfall RC2"
+const RC7_FEATURE := "starfall_rc7_l41"
+const RC7_NAME := "Project Starfall RC7 L41"
+const RC7_PRESSURE := 19
+
+# Only this exported playtest identity may opt a banking campaign into L41.
+# Ordinary Core, historical private exports and editor fixtures remain unchanged.
+static func rc7_requested()->bool:
+	return OS.has_feature(FEATURE) and OS.has_feature(RC7_FEATURE)
+
+static func rc7_active()->bool:
+	return rc7_requested() and valid()
+
+static func campaign_pressure(store:Node)->int:
+	return RC7_PRESSURE if rc7_active() and integrated_identity(store) else 0
+
 
 static func editor_requested() -> bool:
 	if not OS.has_feature("editor"):
@@ -40,7 +55,8 @@ static func requested() -> bool:
 
 static func valid() -> bool:
 	if OS.has_feature(FEATURE):
-		return ProjectSettings.get_setting("application/config/name") == NAME and OS.get_user_data_dir().replace("\\", "/").to_lower().ends_with("/project starfall rc2")
+		var expected_name:=RC7_NAME if rc7_requested() else NAME
+		return ProjectSettings.get_setting("application/config/name") == expected_name and OS.get_user_data_dir().replace("\\", "/").to_lower().ends_with("/"+expected_name.to_lower())
 	return editor_requested() or default_requested()
 
 static func settings_path() -> String:
