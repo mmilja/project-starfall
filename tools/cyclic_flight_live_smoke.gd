@@ -396,6 +396,97 @@ func demonstration_repeat()->void:
 	check(entries[0]==1 and cycles.has_all(["0/0","0/1","1/0","1/1"]) and director.wave_index==prepared.encounter.waves.size(),"Two actual signature rounds, one source arrival")
 	print("CYCLIC SIGNATURE ",cycles.keys()," arrivals=",entries[0])
 
+func commander_repeat(aligned:bool)->void:
+	var enc:=CombatEncounter.new()
+	enc.id=&"command_cycle"
+	var wave:=Dynamic.add_packet(enc,"command","patrol_pair","base",false)
+	enc.waves.append(wave)
+	var hive:=load("res://combat/encounters/hive.tres") as CombatEncounter
+	var model:EnemyDefinition=hive.enemies.filter(func(e):return e.id==&"signal")[0]
+	enc.enemies.append(model)
+	var path:=FlightRoute.new()
+	path.id=&"commander_return"
+	path.points=PackedVector2Array([Vector2(350,-50),Vector2(350,150),Vector2(350,210),Vector2(350,210),Vector2(350,-50)])
+	path.travel_seconds=6.0 if aligned else 8.0
+	path.exits_on_completion=true
+	enc.routes.append(path)
+	var owner:=SpawnEvent.new()
+	owner.id=&"commander";owner.enemy_id=model.id;owner.route_id=path.id
+	wave.spawns.append(owner)
+	var order:={"id":&"first","kind":&"sync","warning":1.65,"commit":1.95,"expiry":4.0,
+		"targets":[{"id":&"command_lead","at":2.8},{"id":&"command_flank","at":2.8}]}
+	var policy:={"owner":owner.id,"members":[&"command_lead",&"command_flank"],"orders":[order]}
+	var director:=Director.new(enc)
+	check(director.validation_errors.is_empty(),"Commander fixture valid")
+	if not director.validation_errors.is_empty():return
+	check(director.enable_cyclic_flight_fixture(),"Enable cyclic commander")
+	director.reset()
+	check(director.install_commander_orders({wave.id:policy}),"Admitted actual sync order")
+	var threat:=Threats.new()
+	var observed:={}
+	var witness:=func(_at):
+		var source=threat.emitting_source
+		if source.authored_id in [&"command_lead",&"command_flank"]:
+			var actor=director._member(source.authored_id,director._time)
+			if actor!=null and absf(source.committed_at-(actor.started_at-actor.spawn.at_seconds+2.8))<.02:
+				observed["%d/%s"%[actor.cycle_index,actor.spawn.id]]=true
+	threat.lane_fired.connect(witness)
+	for tick in range(1,1801):
+		var time:=tick/60.0
+		director.advance(time)
+		threat.advance(director.live_enemies,time,Vector2(360,864),Vector2(360,864))
+	var commits:=director.commander_events().filter(func(e):return e.state==&"committed")
+	var canceled:=director.commander_events().filter(func(e):return e.state==&"cancelled")
+	check(commits.size()>=1 and commits[0].owner_serial>=0,"Initial command remains actual")
+	if aligned:
+		check(commits.size()>=3 and observed.has_all(["1/command_lead","1/command_flank","2/command_lead","2/command_flank"]),"Aligned recurrence retimes actual muzzles")
+		check(commits.all(func(e):return e.owner_serial==commits[0].owner_serial),"Same commander serial")
+	else:
+		check(commits.size()==1 and canceled.any(func(e):return e.get("cycle",0)>0),"Unaligned repeat explicitly cancels")
+	threat.lane_fired.disconnect(witness)
+	print("CYCLIC COMMAND aligned=",aligned," commits=",commits.size()," canceled=",canceled.size())
+	director.close_active_strategy()
+
+func pincer_return()->void:
+	var enc:=CombatEncounter.new()
+	enc.id=&"pincer_cycle"
+	var wave:=Dynamic.add_packet(enc,"pincer","pincer_dive","base",false)
+	enc.waves.append(wave)
+	var hive:=load("res://combat/encounters/hive.tres") as CombatEncounter
+	var model:EnemyDefinition=hive.enemies.filter(func(e):return e.id==&"signal")[0]
+	enc.enemies.append(model)
+	var path:=FlightRoute.new()
+	path.id=&"commander_return"
+	path.points=PackedVector2Array([Vector2(350,150),Vector2(350,210),Vector2(350,210),Vector2(350,-60)])
+	path.travel_seconds=8.0;path.exits_on_completion=true
+	enc.routes.append(path)
+	var owner:=SpawnEvent.new()
+	owner.id=&"commander";owner.enemy_id=model.id;owner.route_id=path.id
+	wave.spawns.append(owner)
+	var target:SpawnEvent=wave.spawns.filter(func(a):return a.id==&"pincer_needle")[0]
+	var original:FlightRoute=enc.routes.filter(func(r):return r.id==target.route_id)[0]
+	var points:=original.points.duplicate();points[3].x-=30.0
+	var order:={"id":&"first","kind":&"pincer","warning":1.65,"commit":1.95,"expiry":4.0,
+		"targets":[{"id":target.id,"junction":1,"points":points}]}
+	var policy:={"owner":owner.id,"members":[target.id],"orders":[order]}
+	var director:=Director.new(enc)
+	check(director.validation_errors.is_empty(),"Pincer fixture valid")
+	if not director.validation_errors.is_empty():return
+	check(director.enable_cyclic_flight_fixture(),"Enable cyclic pincer")
+	director.reset()
+	check(director.install_commander_orders({wave.id:policy}),"Admitted actual pincer order")
+	var alternate_observed:=false
+	var restored:=false
+	for tick in range(1,1801):
+		director.advance(tick/60.0)
+		for actor in director.live_enemies:
+			if actor.spawn.id!=target.id:continue
+			if actor.cycle_index==0 and actor.route!=original:alternate_observed=true
+			if actor.cycle_index==1 and actor.route==original:restored=true
+	check(alternate_observed and restored,"Committed alternate repeats only after a new command, otherwise original path restored")
+	print("CYCLIC PINCER original_restored=",restored)
+	director.close_active_strategy()
+
 func _initialize()->void:
 	run(EnemyDefinition.Behavior.ROOK,false)
 	run(EnemyDefinition.Behavior.ROOK,true)
@@ -414,5 +505,8 @@ func _initialize()->void:
 	formation_lifecycle("hive_assembly")
 	formation_lifecycle("brood_convoy")
 	demonstration_repeat()
+	commander_repeat(true)
+	commander_repeat(false)
+	pincer_return()
 	print("CYCLIC LIVE failures=",failures)
 	quit(0 if failures==0 else 1)

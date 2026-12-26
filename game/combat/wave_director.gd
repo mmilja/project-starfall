@@ -92,6 +92,7 @@ class LiveEnemy:
 	var spawn: Spawn
 	var definition: Enemy
 	var route: Route
+	var admitted_route:Route
 	var radius: float
 	var health: int
 	var max_health: int
@@ -142,6 +143,7 @@ class LiveEnemy:
 		spawn = event
 		definition = enemy
 		route = flight
+		admitted_route = flight
 		radius = enemy.radius
 		health = enemy.health - spawn.starting_damage
 		max_health = enemy.health
@@ -1050,7 +1052,7 @@ func cyclic_position_at(enemy:LiveEnemy,time:float)->Vector2:
 		var elapsed:=time-enemy.return_started_at
 		var duration:=CyclicFlight.return_seconds(enemy.return_points)
 		if elapsed<=duration:return CyclicFlight.return_position(enemy.return_points,elapsed)
-		return enemy.route.position_at(maxf(0.0,elapsed-duration))
+		return enemy.admitted_route.position_at(maxf(0.0,elapsed-duration))
 	var age:=time-enemy.started_at
 	if enemy.ambush!=null:age=maxf(0.0,age-enemy.ambush.reveal_start)
 	if enemy.definition.behavior==Enemy.Behavior.MENDER:
@@ -1083,6 +1085,9 @@ func _advance_flight_return(enemy:LiveEnemy)->void:
 	enemy.return_started_at=-1.0
 	enemy.return_points.clear()
 	enemy.cycle_index+=1
+	# A prior commander-selected alternate has identical endpoints;
+	# its committed motion is not a permanent replacement of the route.
+	enemy.route=enemy.admitted_route
 	enemy.started_at=_time
 	enemy.next_attack_at=_time+(enemy.ambush.first_attack if enemy.ambush!=null else enemy.spawn.attack_at_seconds)
 	enemy.warned_attack_at=-INF

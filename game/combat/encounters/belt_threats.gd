@@ -73,7 +73,7 @@ func resolve(time: float, member: Callable, release: Callable, permit:Callable=C
 	var age := time - wave_started
 	for index in range(tethers.size()-1,-1,-1):
 		var old:Dictionary=tethers[index]
-		if old.get("cycle",0)>0 and old.resolved and (not old.committed or age>=old.event.ends_at()):tethers.remove_at(index)
+		if old.get("cycle",0)>0 and old.resolved and (not old.committed or age>old.event.ends_at()+1.0/60.0+RunState.TIME_EPSILON):tethers.remove_at(index)
 	for state in tethers:
 		if state.resolved:
 			continue

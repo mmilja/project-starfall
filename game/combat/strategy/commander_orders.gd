@@ -12,6 +12,7 @@ var _warned_at:={}
 var _wave:StringName
 var _start:=0.0
 var _owner_serial:=-1
+var _owner_cycle:=0
 var _tells:Array=[]
 
 func _init(encounter:CombatEncounter,selected:Dictionary)->void:
@@ -38,6 +39,7 @@ func close()->void:
 	_states.clear()
 	_warned_at.clear()
 	_owner_serial=-1
+	_owner_cycle=0
 
 func reset()->void:
 	close()
@@ -57,15 +59,24 @@ func _fact(order:Dictionary,state:StringName,at:float,source:int,serials:Array=[
 	var recorded:=serials.duplicate()
 	recorded.make_read_only()
 	var event:={"wave":_wave,"id":order.id,"kind":order.kind,"state":state,"time":at,"owner_serial":source,"recipients":recorded}
+	if _owner_cycle>0:event["cycle"]=_owner_cycle
 	event.make_read_only()
 	events.append(event)
 
 func advance(live:Array,time:float)->void:
 	if _active.is_empty():return
 	_clear_tells()
-	var age:=time-_start
 	var owner=_member(live,_active.owner.id)
-	if owner!=null and owner.spawn==_active.owner:_owner_serial=owner.serial
+	if owner!=null and owner.spawn==_active.owner:
+		if _owner_serial>=0 and owner.serial==_owner_serial and owner.cyclic and owner.cycle_index>_owner_cycle:
+			# Same living commander, next physical circuit. Preserve old
+			# immutable witnesses, and re-use only its exact authored orders.
+			_owner_cycle=owner.cycle_index
+			_start=owner.started_at-owner.spawn.at_seconds
+			_warned_at.clear()
+			for order in _active.orders:_states[order.id]=&"queued"
+		_owner_serial=owner.serial
+	var age:=time-_start
 	for order in _active.orders:
 		var state:StringName=_states[order.id]
 		if state in [&"committed",&"cancelled"]:continue
@@ -80,6 +91,10 @@ func advance(live:Array,time:float)->void:
 			var actor=_member(live,target.id)
 			if actor==null or actor.spawn!=target.spawn or actor.route!=target.route or actor.class_plan_selected or actor.support_plan_selected:
 				missing=true;break
+			if _owner_cycle>0 and absf(actor.started_at-(_start+target.spawn.at_seconds))>1.0/60.0+EPS:
+				# Independent circuits need not remain synchronized. Refuse
+				# to retime an actor whose actual current beat no longer matches.
+				missing=true;break
 			if verify_source and (Pacing.signature(actor.route)!=target.route_signature or Pacing.signature(actor.definition)!=target.definition_signature):
 				missing=true;break
 			if order.kind in [&"sync",&"alternate",&"call"] and (not is_equal_approx(actor.next_attack_at,_start+target.original) or actor.lane_locked or actor.spent):
@@ -88,6 +103,7 @@ func advance(live:Array,time:float)->void:
 				for id in target.recipients:
 					var recipient=_member(live,id)
 					if recipient==null or recipient.spawn!=_active.slots[id]:missing=true
+					elif _owner_cycle>0 and absf(recipient.started_at-(_start+recipient.spawn.at_seconds))>1.0/60.0+EPS:missing=true
 			actors.append(actor)
 			serials.append(actor.serial)
 		if missing or age>order.expiry+EPS:

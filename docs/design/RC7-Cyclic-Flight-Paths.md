@@ -253,3 +253,27 @@ complete matched L42 difficulty comparison. The Windows focused gate
 rejected missing full-workflow registration of the two new smokes before
 running Godot; both checks are now explicitly registered with the same
 failure assertions. The independent Ubuntu contract CI already passed.
+
+Hive r21_1_1 root240004 all-five-mode probe also passed, exact same
+e65218d0 game tree (artifact17935188510). 54 actual hull arrivals, 47
+player kills and 7 genuine completed formation withdrawals; no ordinary
+route exits, unclassified dispositions, hits or defeats. Normal/Bullet
+Hell/×2 emitted 2/6/9 bolts, and cleared in 11.383/12.650/12.650s. Expert
+and Expert Bullet Hell cleared 11.383/12.750s with 2/6 bolts. This
+independently exercises physical formation retirement in the actual game.
+
+### Scoped repeat command and tether-tail refinement
+
+Same commander may attempt its admitted order again on its next circuit,
+but only with the same actual source actor, immutable policy, original
+full warning, and phase-aligned actual recipients at the certified beats.
+Asynchronous recipient or missing owner cancels that attempt; no silently
+retimed or recreated group. A prior committed pincer alternative returns
+to the original admitted route for a fresh circuit; it is not a permanent
+overwrite. A recurring tether remains registered past its last swept
+contact step, including if its owner already died. Local exact Godot
+4.7.2 fixtures: aligned sync committed five actual rounds from the same
+source, asynchronous sync committed initial only and canceled three
+later attempts, actual alternate pincer restored original on the next
+circuit; full cyclic fixture zero failures. Historical S07 still matches
+five kinds, 30 pairs, six malformed rejected and zero failures.
