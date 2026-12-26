@@ -6,6 +6,7 @@ const Encounter = preload("res://combat/encounters/combat_encounter.gd")
 const Enemy = preload("res://combat/encounters/enemy_definition.gd")
 const Route = preload("res://combat/encounters/flight_route.gd")
 const CyclicFlight = preload("res://combat/strategy/cyclic_flight.gd")
+const CyclicPressureProof = preload("res://combat/strategy/cyclic_pressure_proof.gd")
 const Reward = preload("res://combat/encounters/encounter_reward.gd")
 const Spawn = preload("res://combat/encounters/spawn_event.gd")
 const Drop = preload("res://combat/encounters/timed_drop.gd")
@@ -33,6 +34,7 @@ signal enemy_defeated(serial: int)
 signal authored_enemy_defeated(wave: int, source: StringName, position: Vector2)
 signal authored_enemy_exited(wave: int, source: StringName, position: Vector2)
 signal enemy_flight_repeated(wave: int, source: StringName, serial: int, cycle: int)
+signal cyclic_pressure_unlocked(wave:int,serial:int,allowance:int,time:float)
 signal authored_enemy_withdrew(wave:int,source:StringName,serial:int,position:Vector2)
 signal authored_panel_removed(wave:int,source:StringName,serial:int)
 signal authored_enemy_hit(wave: int, source: StringName, serial: int)
@@ -58,10 +60,25 @@ var _field: Rect2
 ## Experimental candidate only. No ordinary campaign or Lab selector opts in
 ## until the recurring role and budget proofs have been qualified.
 var _cyclic_flights := false
+var _cyclic_periods:Dictionary={}
+var cycle_pressure_allowance:=CyclicPressureProof.BASE
 
-func enable_cyclic_flight_fixture() -> bool:
+func certify_cyclic_lab_packet(store:Node)->Dictionary:
+	if not preload("res://rc/private_scope.gd").lab_store(store) or _time!=0.0 or not live_enemies.is_empty() or _strategy_manifest.is_empty() or _lab_packet_index<0 or _lab_packet_index!=_lab_packet_end or not validation_errors.is_empty():
+		return {"ok":false,"reason":"Exact isolated packet authority required"}
+	var id:=_encounter.waves[_lab_packet_index].id
+	var result:Dictionary=preload("res://combat/strategy/cyclic_source_plan.gd").build(_strategy_manifest,id,core_sector_rewards.get(id,{}))
+	if not result.ok:return result
+	_cyclic_flights=true
+	_cyclic_periods[id]=result.proof.periods.duplicate(true)
+	return result
+
+func enable_cyclic_flight_fixture(periods:Dictionary={}) -> bool:
 	if _time != 0.0 or not live_enemies.is_empty():return false
 	_cyclic_flights = true
+	# Explicit harness-only schedule. Production/nonbanking admission will
+	# bind a separately verified exact source certificate, not raw input.
+	_cyclic_periods=periods.duplicate(true)
 	return true
 
 
@@ -102,6 +119,9 @@ class LiveEnemy:
 	var cycle_index := 0
 	var cyclic := false
 	var cycle_seconds:=0.0
+	var first_cycle_completed_at:=-1.0
+	var cycle_period_ticks:=0
+	var return_duration:=0.0
 	var return_started_at := -1.0
 	var return_points := PackedVector2Array()
 	func returning() -> bool:
@@ -964,6 +984,10 @@ func advance(time: float) -> void:
 			if CyclicFlight.completion(_encounter.waves[wave_index],spawn,nonretiring)==CyclicFlight.Completion.REPEAT:
 				entrant.cycle_seconds=CyclicFlight.circuit_seconds(_encounter.waves[wave_index],spawn,definition,route)
 				entrant.cyclic=entrant.cycle_seconds>0.0
+				if entrant.cyclic and _cyclic_periods.has(_encounter.waves[wave_index].id):
+					var scheduled:Dictionary=_cyclic_periods[_encounter.waves[wave_index].id]
+					entrant.cycle_period_ticks=int(scheduled.get(spawn.id,0))
+					if entrant.cycle_period_ticks<=0:validation_errors.append("Missing recurring actor phase certificate")
 		entrant.ambush = _ambushes.get(spawn.id)
 		if entrant.ambush != null:
 			entrant.visibility = 0.0
@@ -1041,6 +1065,7 @@ func advance(time: float) -> void:
 
 	_step_curves()
 	if _cyclic_flights:
+		_update_cyclic_pressure()
 		_step_cycle_curves()
 		_prune_cycle_controllers()
 
@@ -1050,8 +1075,8 @@ func advance(time: float) -> void:
 func cyclic_position_at(enemy:LiveEnemy,time:float)->Vector2:
 	if enemy.returning():
 		var elapsed:=time-enemy.return_started_at
-		var duration:=CyclicFlight.return_seconds(enemy.return_points)
-		if elapsed<=duration:return CyclicFlight.return_position(enemy.return_points,elapsed)
+		var duration:=enemy.return_duration
+		if elapsed<=duration:return CyclicFlight.return_position(enemy.return_points,elapsed,duration)
 		return enemy.admitted_route.position_at(maxf(0.0,elapsed-duration))
 	var age:=time-enemy.started_at
 	if enemy.ambush!=null:age=maxf(0.0,age-enemy.ambush.reveal_start)
@@ -1070,6 +1095,14 @@ func _begin_flight_return(enemy:LiveEnemy)->void:
 	enemy.position=enemy.route.position_at(enemy.route.travel_seconds)
 	enemy.return_points=CyclicFlight.certified_return_path(enemy.route) if enemy.volatile_selected else CyclicFlight.return_path(enemy.route,enemy.radius,_field)
 	enemy.return_started_at=_time
+	if enemy.first_cycle_completed_at<0.0:enemy.first_cycle_completed_at=_time
+	enemy.return_duration=CyclicFlight.return_seconds(enemy.return_points)
+	if enemy.cycle_period_ticks>0:
+		var anchor:=ceili((enemy.arrived_at-_wave_started_at)*60.0-RunState.TIME_EPSILON)
+		var next_at:=_wave_started_at+float(anchor+(enemy.cycle_index+1)*enemy.cycle_period_ticks)/60.0
+		if next_at-_time+RunState.TIME_EPSILON<enemy.return_duration:
+			validation_errors.append("Proven recurring phase shorter than actual physical return")
+		else:enemy.return_duration=maxf(enemy.return_duration,next_at-_time)
 	enemy.next_attack_at=INF
 	enemy.lane_locked=false
 	enemy.well_pending.clear()
@@ -1080,8 +1113,8 @@ func _begin_flight_return(enemy:LiveEnemy)->void:
 func _advance_flight_return(enemy:LiveEnemy)->void:
 	var elapsed:=_time-enemy.return_started_at
 	enemy.previous_position=enemy.position
-	enemy.position=CyclicFlight.return_position(enemy.return_points,elapsed)
-	if elapsed+RunState.TIME_EPSILON<CyclicFlight.return_seconds(enemy.return_points):return
+	enemy.position=CyclicFlight.return_position(enemy.return_points,elapsed,enemy.return_duration)
+	if elapsed+RunState.TIME_EPSILON<enemy.return_duration:return
 	enemy.return_started_at=-1.0
 	enemy.return_points.clear()
 	enemy.cycle_index+=1
@@ -1228,6 +1261,20 @@ func rail_contact_slot(rail:WaveDefinition.Rail)->int:
 	if rail==null:return -1
 	if _cycle_rail_slots.has(rail):return _cycle_rail_slots[rail]
 	return _encounter.waves[wave_index].rails.find(rail)
+
+
+## Only actual surviving independent hulls earn each monotonic wave-stage
+## unlock. Returning is not a new arrival; it cannot reset this clock.
+func _update_cyclic_pressure()->void:
+	var oldest:LiveEnemy
+	for actor in live_enemies:
+		if actor.cyclic and actor.health>0 and not actor.withdrawing() and actor.first_cycle_completed_at>=0.0:
+			if oldest==null or actor.first_cycle_completed_at<oldest.first_cycle_completed_at:oldest=actor
+	if oldest==null:return
+	var desired:=CyclicPressureProof.allowance(_time-oldest.first_cycle_completed_at+RunState.TIME_EPSILON)
+	while cycle_pressure_allowance<desired:
+		cycle_pressure_allowance+=1
+		cyclic_pressure_unlocked.emit(wave_index,oldest.serial,cycle_pressure_allowance,_time)
 
 
 func _step_curves() -> void:
@@ -1825,6 +1872,7 @@ func rail_projector(rail: WaveDefinition.Rail) -> WorldProjector:
 
 
 func _begin_wave() -> void:
+	cycle_pressure_allowance=CyclicPressureProof.BASE
 	var wave := _encounter.waves[wave_index]
 	if _return_reserve!=null:wave=_return_reserve.begin(wave,_time)
 	if _existing_class_plans!=null:_existing_class_plans.begin(wave)
@@ -1997,7 +2045,7 @@ func _member(id: StringName, time: float) -> LiveEnemy:
 	for enemy in live_enemies:
 		if enemy.withdrawing() or enemy.returning() or enemy.spawn.id != id or time + RunState.TIME_EPSILON < enemy.started_at:
 			continue
-		if enemy.route.exits_on_completion and not enemy.cyclic and time + RunState.TIME_EPSILON >= enemy.started_at + enemy.route.travel_seconds:
+		if enemy.route.exits_on_completion and time + RunState.TIME_EPSILON >= enemy.started_at + enemy.route.travel_seconds:
 			continue
 		return enemy
 	return null

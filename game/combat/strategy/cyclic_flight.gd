@@ -112,9 +112,9 @@ static func return_seconds(points: PackedVector2Array) -> float:
 	# Round up to fixed simulation ticks; no sub-tick jump at restart.
 	return ceilf(maxf(MIN_RECOVERY_SECONDS, distance(points) / RETURN_SPEED) * 60.0) / 60.0
 
-static func return_position(points: PackedVector2Array, elapsed: float) -> Vector2:
+static func return_position(points: PackedVector2Array, elapsed: float,duration:float=-1.0) -> Vector2:
 	assert(not points.is_empty())
-	var remaining := clampf(elapsed / return_seconds(points), 0.0, 1.0) * distance(points)
+	var remaining := clampf(elapsed / maxf(return_seconds(points),duration), 0.0, 1.0) * distance(points)
 	for i in range(1, points.size()):
 		var span := points[i - 1].distance_to(points[i])
 		if remaining <= span and span > 0.0:

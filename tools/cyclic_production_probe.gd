@@ -31,7 +31,7 @@ func verify()->void:
 		var offer:Dictionary=ELab.preview(mode,route,seed_number,20)
 		if offer.is_empty():printerr("CYCLE PROBE unavailable ",route," ",mode);failures+=1;continue
 		var rows:Array=offer.rows
-		var packet:=StringName(ROUTE_PACKETS[idx])
+		var packet:=StringName(option("--packet",String(ROUTE_PACKETS[idx])))
 		var matching:=rows.filter(func(r):return r.wave==packet)
 		if matching.size()!=1 and expert:
 			rows.sort_custom(func(a,b):return a.debit_q>b.debit_q)
@@ -43,8 +43,16 @@ func verify()->void:
 		if scene==null:printerr("CYCLE PROBE mount failed ",route," ",mode);failures+=1;continue
 		prep(scene);await process_frame
 		var d:=scene._waves
-		if not ELab.matches(scene.private_strategy_manifest(),spec) or not d.validation_errors.is_empty() or scene.run.primary_tier!=rank or not d.enable_cyclic_flight_fixture():
+		if not ELab.matches(scene.private_strategy_manifest(),spec) or not d.validation_errors.is_empty() or scene.run.primary_tier!=rank:
 			printerr("CYCLE PROBE source admission failed ",route," ",mode);failures+=1;await close_scene(scene);continue
+		var certificate:={}
+		if option("--certified","0")=="1":
+			certificate=d.certify_cyclic_lab_packet(lab)
+			if not certificate.ok:
+				printerr("CYCLE PROBE recurring proof rejected ",route," ",mode," ",certificate.get("reason",""));failures+=1;await close_scene(scene);continue
+			print("CYCLE CERTIFIED "+JSON.stringify(certificate))
+		elif not d.enable_cyclic_flight_fixture():
+			printerr("CYCLE PROBE fixture admission failed ",route," ",mode);failures+=1;await close_scene(scene);continue
 		var arrivals:={}
 		var by_id:={}
 		var outcomes:={}
@@ -89,7 +97,7 @@ func verify()->void:
 		if not planned_errors.is_empty():errors.append("unconfirmed plan "+JSON.stringify(planned_errors))
 		print("CYCLE PROBE "+JSON.stringify({"mode":mode,"route":route,"packet":spec.row.wave,"seed":seed_number,"rank":rank,"primary":primary,"source":spec.signature,"revision":20,
 			"seconds":result.seconds,"clear":result.clear,"alive":result.alive,"unfinished":result.unfinished,"bolts":result.bolt_commits,"hits":result.unshielded_contacts,"shields":result.shields_spent,
-			"arrivals":arrivals.size(),"dispositions":census,"repeats":repeat_count,"models":models.keys(),"errors":errors,"reaction":result.reaction,"hazards":observation}))
+			"arrivals":arrivals.size(),"dispositions":census,"repeats":repeat_count,"models":models.keys(),"errors":errors,"reaction":result.reaction,"hazards":observation,"certificate":certificate,"pressure_allowance":d.cycle_pressure_allowance}))
 		if not errors.is_empty():failures+=1
 		selected+=1
 		d.enemy_entered.disconnect(arrived);d.enemy_defeated.disconnect(kill);d.authored_enemy_exited.disconnect(depart);d.authored_enemy_withdrew.disconnect(withdraw);d.authored_panel_removed.disconnect(panel);d.enemy_flight_repeated.disconnect(repeated)

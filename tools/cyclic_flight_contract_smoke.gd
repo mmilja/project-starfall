@@ -1,4 +1,5 @@
 extends SceneTree
+const Proof := preload("res://combat/strategy/cyclic_pressure_proof.gd")
 const Cycle := preload("res://combat/strategy/cyclic_flight.gd")
 var failures := 0
 
@@ -11,6 +12,35 @@ func actor(id: StringName) -> SpawnEvent:
 	var value:=SpawnEvent.new()
 	value.id=id
 	return value
+
+func staged_pressure_proof()->void:
+	for row in [[0.0,5],[14.999,5],[15.0,6],[29.999,6],[30.0,7],[44.999,7],[45.0,8],[100.0,8]]:
+		check(Proof.allowance(row[0])==row[1],"Time-dependent allowance")
+	var hazards:=[]
+	var minima:={}
+	var periods:={}
+	var source_periods:=[360,720,150,144,200,180,120,600]
+	var contact:=[38,398,128,110,78,38,38,278]
+	for i in 8:
+		var id:=StringName("source%d"%i)
+		var p:int=source_periods[i]
+		var f:int=contact[i]
+		minima[id]={"minimum":p,"first_completed":mini(p,f+20)}
+		periods[id]=p
+		hazards.append({"id":id,"channel":id,"span":Vector2i(f,f+3),"cue":f-15,"band":Vector2(350,355),"independent":true,"closure":false,"source":id})
+	var proof:=Proof.prove(hazards,minima,periods,3600)
+	check(proof.ok and proof.peak==8 and proof.sustainable_cells>0,"All-phase staged proof permits all eight only after witnessed survival")
+	var early:=minima.duplicate(true)
+	for id in early:early[id].first_completed=7200
+	var invalid:=Proof.prove(hazards,early,periods,3600)
+	check(not invalid.ok and String(invalid.reason).begins_with("Conditional"),"Do not assume higher allowance just because time has elapsed")
+	var blocked:=hazards.duplicate(true)
+	blocked[0].band=Vector2(0,720)
+	check(not Proof.prove(blocked,minima,periods,3600).ok,"Even one unavoidable channel fails corridor proof")
+	var short:=hazards.duplicate(true)
+	short[0].cue=short[0].span.x-1
+	check(not Proof.prove(short,minima,periods,3600).ok,"No shortened warning")
+	print("CYCLIC PHASE proof=",proof," early=",invalid)
 
 func _initialize() -> void:
 	var wave := WaveDefinition.new()
@@ -56,5 +86,6 @@ func _initialize() -> void:
 			previous=at
 		if not points[0].is_equal_approx(points[-1]):
 			check(Array(path).any(func(p):return p.y<0),"Return travels above combat field")
+	staged_pressure_proof()
 	print("CYCLIC FLIGHT CONTRACT: failures=",failures)
 	quit(0 if failures==0 else 1)

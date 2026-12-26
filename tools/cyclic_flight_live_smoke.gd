@@ -487,6 +487,47 @@ func pincer_return()->void:
 	print("CYCLIC PINCER original_restored=",restored)
 	director.close_active_strategy()
 
+func staged_live(survive:bool)->void:
+	var enc:=fixture(EnemyDefinition.Behavior.ROOK)
+	var second:=enc.waves[0].duplicate(false) as WaveDefinition
+	second.id=&"next_wave"
+	enc.waves.append(second)
+	var director:=Director.new(enc)
+	check(director.validation_errors.is_empty(),"Staged live fixture source valid")
+	if not director.validation_errors.is_empty():return
+	check(director.enable_cyclic_flight_fixture({&"wave":{&"independent":480}}),"Explicit phase test switch")
+	director.reset()
+	var unlocks:=[]
+	var starts:=[]
+	var first_done:=[-1.0]
+	var reached_next:=false
+	director.cyclic_pressure_unlocked.connect(func(w,serial,limit,time):unlocks.append([w,serial,limit,time]))
+	var on_repeat:=func(w,_id,_serial,cycle):if w==0:starts.append([cycle,director._time])
+	director.enemy_flight_repeated.connect(on_repeat)
+	for tick in range(1,4201):
+		var time:=tick/60.0
+		director.advance(time)
+		for actor in director.live_enemies.duplicate():
+			if director.wave_index==0:
+				if actor.first_cycle_completed_at>=0:first_done[0]=actor.first_cycle_completed_at
+				if actor.cycle_index>=1 and actor.position.y>100 and (not survive or director.cycle_pressure_allowance==8):director.damage(actor,999)
+			else:
+				check(director.cycle_pressure_allowance==5,"Allowance reset in next actual wave")
+				reached_next=true
+				director.damage(actor,999)
+		director.resolve_clear()
+		if director.wave_index==enc.waves.size():break
+	check(reached_next,"Both physical waves settled")
+	if survive:
+		check(unlocks.size()==3,"Exactly three actual late-survival unlocks")
+		for i in unlocks.size():
+			var row:Array=unlocks[i]
+			check(row[0]==0 and row[1]==0 and row[2]==6+i and absf(row[3]-first_done[0]-15.0*(i+1))<.02,"Same survivor crosses exact staged threshold")
+	else:check(unlocks.is_empty(),"Killed actor cannot earn later allowance")
+	for row in starts:check(absf(row[1]-8.0*row[0])<.02,"Real physical circuit starts at proven integral phase")
+	director.enemy_flight_repeated.disconnect(on_repeat)
+	print("CYCLIC STAGED survive=",survive," unlocks=",unlocks," phase_starts=",starts)
+
 func _initialize()->void:
 	run(EnemyDefinition.Behavior.ROOK,false)
 	run(EnemyDefinition.Behavior.ROOK,true)
@@ -508,5 +549,7 @@ func _initialize()->void:
 	commander_repeat(true)
 	commander_repeat(false)
 	pincer_return()
+	staged_live(true)
+	staged_live(false)
 	print("CYCLIC LIVE failures=",failures)
 	quit(0 if failures==0 else 1)

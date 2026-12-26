@@ -102,7 +102,7 @@ func play_row(scene:Sortie,mouse:bool,rank:int,style:String,ceiling_ticks:=MAX_T
 				var travel:=primary_travel(scene,ship.position.y-enemy.position.y)
 				var age:=scene.run.elapsed_time-enemy.started_at+travel
 				if enemy.ambush!=null:age-=enemy.ambush.reveal_start
-				var future:=enemy.route.position_at(age)
+				var future:=waves.cyclic_position_at(enemy,scene.run.elapsed_time+travel) if enemy.cyclic else enemy.route.position_at(age)
 				var aim_x:=primary_target_x(scene,future)
 				var distance:=absf(ship.position.x-aim_x)-(720.0 if enemy.required else 0.0)
 				if style=="n04_priority":

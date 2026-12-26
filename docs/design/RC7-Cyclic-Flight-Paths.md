@@ -277,3 +277,102 @@ source, asynchronous sync committed initial only and canceled three
 later attempts, actual alternate pincer restored original on the next
 circuit; full cyclic fixture zero failures. Historical S07 still matches
 five kinds, 30 pairs, six malformed rejected and zero failures.
+
+## Owner-approved escalating recurring pressure (26 December)
+
+Retain the original initial-wave source checks. For actual continuing
+circuits use 5 independent hazard channels, monotonically unlocking 6, 7,
+and 8 when a real independent, still living actor survives at least 15,
+30, or 45 further seconds after its first completed circuit. Reset at each
+new wave. A removed actor cannot earn a future unlock; an already
+committed tail is not undone by a subsequent kill. This is permission for
+additional safe pressure, not extra simulated ships, HP or automatic
+attacks. Full warning windows, physical ownership, at most one strong
+closure envelope and proven reachable gameplay corridors remain required.
+
+A conditional proof cannot assume all previously authored actors survived.
+Each active threat must be attributed to an actual source; only a cue
+after an owner's actual earliest qualifying survival can guarantee that
+higher monotonic allowance. For each stage check the active channel subset
+that could exist without a higher stage being earned. Duplicate channels
+retain the most conservative (lowest eligible) stage. Require <=8 even in
+the final stage. Actual fixture held one real Rook alive: first path
+completed at 6s, unlock receipts 6/7/8 at 21/36/51s, same serial. Its
+phase-certified physical circuits were 8s apart. Killing it on its first
+repeat produced no unlock. Next wave reset to 5. Both tests completed.
+
+The new typed periodic proof in cyclic_pressure_proof.gd binds integral
+source-relative periods with a common lattice, preserves natural flight
+and minimum physical return, and tests the complete transient followed
+by one steady full period. It finds a greatest sustainable invariant set
+of player positions in the periodic field at the conservative 6px/tick
+grid and verifies that both original ingress paths can reach that set.
+It therefore does not mistake an arbitrary short survival sample for
+infinite safe recurrence. It searches phase periods with minimal total
+extra return time; a new circuit may use a longer physically continuous
+return, not a despawn or teleport.
+
+Synthetic proof tests: real conditional counts can reach 8 only after
+the survival thresholds; changing the eligibility times to be too late
+is rejected at the 5-channel limit. A full-width unavoidable band and a
+short cue are rejected even with fewer than five channels.
+
+Four-route diagnostics extended to Crimson Normal and Hive Bullet Hell
+×2. All six selected materialized sources cover 1,057 authored hull slots,
+all 24 nonboss visual models. 98/144 finite geometries reconstructed,
+67/98 exceed the original three-channel bound on sampled recurrence,
+only two exceed five. All 98 retained bounded escape paths; 97 have a
+reachable permanent safe cell, Hive r21_2_2 needs a moving corridor.
+The periodic planning diagnostic found a feasible schedule on all 98
+reconstructed envelopes (mean extra recovery ~0.98s, largest ~7.72s).
+Three typed Godot cross-checks reproduced the Python schedules exactly:
+Orbital entry sweep/crossfire and Hive r21_2_2, including the moving
+periodic witness. No max closure exceedance. 46 unreconstructed source
+waves and all omitted branch alternatives remain explicitly open.
+
+The actual isolated Lab packet admission now computes a source-bound
+certificate before enabling certified recurrence. It refuses held,
+compound command/volatile and unsupported formation branches until
+covered; neither the ordinary campaign nor menu enables it. A first
+certified real Orbital r18_entry_sweep L42 source flight (seed240001,
+Pulse Tier3, 300ms) used exactly the computed 930-tick common phase
+period and eight actor-specific periods. The proof peak is four with 63
+sustainable cells; actual flight 83.3s, eight arrivals/eight kills, 15
+repeat circuits, 21 bolts, zero exits, zero hits, no source errors,
+actual staged allowance reached 8. This does not claim that eight
+channels were all used in that flight or that the remaining packets
+are qualified. Held/source branch coverage and full-source safe proof
+remain required before enabling a real play selector.
+
+### Full native-reference technical comparison, first complete sector
+
+Dead Colony Normal, root1502, Tier6, same actual L42 source signature
+07d45b660df482e1f81f6ba9a07255195de64db4395f779caa7e3fbca8882e73,
+same fit and established native reference pilot. Natural-cycle precursor
+before phase approval vs frozen old lifecycle, not 300ms entry benchmark:
+
+| Metric | Old lifecycle | Cyclic |
+|---|---:|---:|
+| Full clear | 222.017s | 372.167s |
+| Preboss | 183.400s | 333.550s |
+| Boss | 38.617s | 38.617s |
+| Authored realized arrivals | 120 | 120 |
+| Player kills | 59 | 119 |
+| Independent route exits | 60 | 0 |
+| Physical panel removal | 1 | 1 |
+| Repeat circuits | 0 | 78 |
+| Emitted hostile bolts | 98 | 124 |
+| Accepted hits | 0 | 1 |
+| Paid and settled q | 3648 | 3648 |
+
+Both clears, no source errors, both exact nonbanking authority. The old
+panel was not instrumented by the newly opt-in panel event, so one old
+disposition was outside that event counter; this is the known actual rail
+demonstration removal, not a missing enemy in the cyclic result.
+
+First broad five-mode probe (natural-cycle predecessor e65218d0) now
+has successful Orbital, Colony, Crimson, Hive, and Armada shards; all
+25 isolated flights cleared and no independent exits occurred. Event
+Horizon remains in progress at the time of this archive. This is not
+the staged-pressure, phase-certified verification; the new strict
+certificate requires its own live source proof.
