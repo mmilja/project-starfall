@@ -16,6 +16,9 @@ const EXPERT_TUNED_TERMINALS := [[80,10,10],[105,12,12],[90,10,10],[130,12,12],[
 func actual(scene:Sortie, mouse:bool)->Dictionary:
 	await quiet(scene)
 	var strategy:=scene.private_strategy_manifest()
+	if Scope.rc7_active():
+		check(strategy.get("base",{}).get("pressure_revision",0)==19 and scene.private_rc2_manifest().get("pressure_revision",0)==19,"Exact isolated RC7 campaign pressure")
+
 	check(strategy.get("ok",false) and Grammar.verify(strategy) and strategy.has("return_certificate"),"Authentic strategic source and return certificate")
 	var before := source_bolts
 	var on_commit := func(bolt):
@@ -43,6 +46,8 @@ func actual(scene:Sortie, mouse:bool)->Dictionary:
 		if route_index<0:return
 		var initial:Array=scene._terminal.hp.duplicate()
 		var expected:Array=(NORMAL_TUNED_TERMINALS if mode in [&"normal",&"bullet"] else EXPERT_TUNED_TERMINALS)[route_index]
+		if Scope.rc7_active():expected=expected.map(func(h):return roundi(h*1.5513282159785157))
+
 		var key:="%s/%s"%[mode,scene.sector_id]
 		check(initial==expected and not tuned_hull_witnesses.has(key),"Exact fixed route flagship hull and parts "+key)
 		tuned_hull_witnesses[key]=initial

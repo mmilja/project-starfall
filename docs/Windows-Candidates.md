@@ -2,6 +2,19 @@
 
 Use this page to pick a build and see what it has actually proved. Update it when a new phase candidate is verified. Record the PR, exact build source SHA, run, artifact, inner ZIP SHA-256 and which validation is still open. Do not equate a green Actions run or an artifact labeled “candidate” with a release.
 
+## Current published Windows playtest: RC7-L41
+
+[Download the Windows x86-64 ZIP](https://github.com/mmilja/project-starfall/releases/download/rc7-l41-ebc3faa2be23/ProjectStarfall-RC7-L41-ebc3faa2be23-Windows-x86_64.zip) from the [GitHub prerelease](https://github.com/mmilja/project-starfall/releases/tag/rc7-l41-ebc3faa2be23) (release ID 498740402). Extract both executable and PCK together; the build uses a separate RC7 L41 profile. Ordinary Core remains unchanged.
+
+| Item | Exact evidence |
+| --- | --- |
+| Source | `ebc3faa2be23e74a3cb98a80e0e2528148ac440d` (game tree `520dee42a9473bf0c188e7f64ce25b0f94f2c07f`), PR #476 |
+| ZIP SHA-256 | `394097b9fb6ff73648688ecea9dbdbd5955c90f3df7745844817c187ee734394` |
+| Native qualification | [Run 51973088412](https://github.com/mmilja/project-starfall/actions/runs/51973088412), [artifact 17928513465](https://github.com/mmilja/project-starfall/actions/runs/51973088412/artifacts/17928513465): 24/24 real four-mode full campaign clears, 20 progression links, zero failures, verified extracted native entry and 48 source proofs. |
+| Full / focused | [21/21 full Windows jobs](https://github.com/mmilja/project-starfall/actions/runs/51973088466); [focused Windows gate](https://github.com/mmilja/project-starfall/actions/runs/51973061062). |
+| Generated-only art/audio | [Source review](art/RC7-Generated-Asset-Review.json) and [exact origin receipt](art/RC7-L41-Generated-Origin-Receipt.json); all 1,042 shipped media imports match reviewed project-generated originals/derivatives. Godot notices included. Independent recomputation matches CI inventory. [Publication run](https://github.com/mmilja/project-starfall/actions/runs/51991771820) rechecked the identical ZIP and origin gate. |
+| Open | L41 300 ms automated benchmark 1,296/1,296 clears; the target of 50–60% defeats per starting-rank primary in Bullet Hell ×2 remains unmet. Human difficulty, readability, audio comfort and reference-PC performance remain open. This is not a stable release or balance sign-off. |
+
 ## Current Core engineering candidates
 
 RC2 final owner build was pinned to main `1924ac30c25d4e27b737a50be1029f05cb8d437a` (accepted PR #291), SHA-256 `b6bab0987c08faf3dce654cba18963dcdc2c9e8154f46182aa59c5e99cf6912e`, with the exact native 15-job gate and three evidence artifacts. Its executable was provided to the owner privately, not as a GitHub release. The RC3 candidate follows the [current owner run sheet](prototype/RC3-Core/Run-sheet.md). Its exact build identity is in the delivered ZIP's Build.txt and checksum; native verification and the owner playtest are separate. GitHub CI proof artifacts contain captures/logs, not an ordinary downloadable public game release.
@@ -84,7 +97,7 @@ GitHub reported the I05 artifact expires on **8 March 2027 at 21:29 UTC**. After
 
 ## Release check: inventory the shipped game pack
 
-**Open.** Complete this check on the exact candidate proposed for public release. The [Windows export preset](../game/export_presets.cfg#L8-L10) currently selects all project resources. The [archive verifier](../tools/check_windows_candidate.py) checks the files in the outer ZIP; that inventory does not enumerate the resources inside `ProjectStarfall.pck`.
+**Required for every future candidate.** RC7-L41 has completed the exact generated-only inventory check above. Complete this check on each new candidate proposed for public release. The [Windows export preset](../game/export_presets.cfg#L8-L10) currently selects all project resources. The [archive verifier](../tools/check_windows_candidate.py) checks the files in the outer ZIP; that inventory does not enumerate the resources inside `ProjectStarfall.pck`.
 
 1. Record the candidate source SHA, artifact ID, and inner ZIP SHA-256. Enumerate the contents of the actual `ProjectStarfall.pck` from that artifact, not just files referenced by public scenes. Retain the full list with the candidate evidence.
 2. Map each shipped art, audio, font, or other asset family to its source, creator or provider, redistribution permission or applicable terms, and required notice. Group files only if their source and terms match. Start with the [Orbital manifest](../assets/catalogs/orbital-defense/asset_manifest.json), [Dead Colony provenance](../game/art/dead_colony/PROVENANCE.md), [Crimson provenance](../game/art/crimson_nebula/PROVENANCE.md), [Vanguard kit notes](../game/art/vanguard/README.md), and [I05 credits](prototype/I05/Credits.txt). Prioritize later-sector and remix assets and imported style kits where the packaged credits are collective rather than file-specific.

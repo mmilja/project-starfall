@@ -1271,7 +1271,8 @@ func _restart_attempt(reproduced: Dictionary) -> void:
 		# Legacy unstrategic R38 receipts are a distinct source authority.
 		# Current Lab and live strategic campaigns keep the RC7 authored prefix.
 		var historical_paced:bool=_private_rc2_recipe=="r38_expert" and ((_private_lab_mode_label.is_empty() and is_private_lab()) or (not is_private_lab() and authority!=null and authority.has_method("historical_paced_expert") and authority.historical_paced_expert()))
-		var candidate:=RC2Dynamic.compile(sector_id,"%016x"%_attempt_seed.enemy,_private_rc2_recipe,historical_normal,historical_paced,_lab_pressure_revision if is_private_lab() else 0)
+		var pressure_revision:=_lab_pressure_revision if is_private_lab() else preload("res://rc/private_scope.gd").campaign_pressure(_core_record_probe_store)
+		var candidate:=RC2Dynamic.compile(sector_id,"%016x"%_attempt_seed.enemy,_private_rc2_recipe,historical_normal,historical_paced,pressure_revision)
 		if not _waves.install_private_rc2(candidate,_manifest_safe_boundary,_core_record_probe_store,authority,self):
 			_wave_label.text="Dynamic candidate unavailable: "+String(candidate.get("reason","source mismatch"))
 			set_physics_process(false);_ship.set_physics_process(false);return
@@ -1294,7 +1295,7 @@ func _restart_attempt(reproduced: Dictionary) -> void:
 			_manifest_recovery=recovery
 			if extension>0:_activate_extended_ranks(extension)
 		if _full_bullet_lab or (authority!=null and authority.has_method("authorizes_bullet_campaign")):
-			var pressure:=preload("res://combat/pressure/bullet_campaign_library.gd").compile(sector_id,"%016x"%_attempt_seed.enemy,_private_rc2_recipe in ["r30_expert","r38_expert"],_private_rc2_recipe=="r38_expert",historical_normal,historical_paced,_lab_pressure_revision if is_private_lab() else 0,2 if is_private_lab() and _lab_pressure_revision!=0 and _private_lab_mode_label=="Bullet Hell ×2" else 1)
+			var pressure:=preload("res://combat/pressure/bullet_campaign_library.gd").compile(sector_id,"%016x"%_attempt_seed.enemy,_private_rc2_recipe in ["r30_expert","r38_expert"],_private_rc2_recipe=="r38_expert",historical_normal,historical_paced,pressure_revision,2 if is_private_lab() and _lab_pressure_revision!=0 and _private_lab_mode_label=="Bullet Hell ×2" else 1)
 			if not _waves.install_bullet_campaign_lab(pressure,_manifest_safe_boundary,_core_record_probe_store,authority,self):
 				_wave_label.text="Full Bullet Lab source unavailable"
 				set_physics_process(false);_ship.set_physics_process(false);return
