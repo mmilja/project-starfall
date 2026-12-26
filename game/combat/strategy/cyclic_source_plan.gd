@@ -10,7 +10,8 @@ const Proof:=preload("res://combat/strategy/cyclic_pressure_proof.gd")
 const RangeTool:=preload("res://combat/weapon_range.gd")
 const Commander:=preload("res://combat/strategy/commander_policy.gd")
 const Compiler:=preload("res://combat/strategy/strategy_packet_compiler.gd")
-const VERSION:=2
+const Volatile:=preload("res://combat/strategy/volatile_death.gd")
+const VERSION:=3
 
 static func _bad(reason:String)->Dictionary:return {"ok":false,"reason":reason}
 
@@ -42,14 +43,16 @@ static func build(manifest:Dictionary,wave_id:StringName,recovery:Dictionary)->D
 	var encounter:CombatEncounter=manifest.encounter
 	var matches:=encounter.waves.filter(func(w):return w.id==wave_id)
 	if matches.size()!=1 or matches[0].terminal_encounter!=null:return _bad("Expected one ordinary actual wave")
-	if manifest.get("cells",{}).has(wave_id):
-		return _bad("Volatile death-time alternative coverage required")
+	var volatile_slots:Array=manifest.get("cells",{}).get(wave_id,[])
+	if volatile_slots.size()>1:return _bad("Multiple volatile death reserves")
 	var w:WaveDefinition=matches[0]
 	var catalog:=Catalog.new(encounter)
 	if not catalog.errors.is_empty():return _bad("Invalid exact wave source")
 	var clear:WaveClear=catalog.clears[w.clear_id]
 	var minima:={}
 	var physical_rewards:Array[StringName]=[]
+	var death_bins:Array[Dictionary]=[{}]
+	var death_reserve:Dictionary={}
 	for spawn in w.spawns:
 		var route:FlightRoute=catalog.routes[spawn.route_id]
 		var enemy:EnemyDefinition=catalog.enemies[spawn.enemy_id]
@@ -63,9 +66,28 @@ static func build(manifest:Dictionary,wave_id:StringName,recovery:Dictionary)->D
 		for ambush in w.ambushes:
 			if ambush.spawn_id==spawn.id:delay+=ambush.reveal_start
 		var outbound_ticks:=ceili((cycle_seconds+delay)*60.0)
-		var return_ticks:=roundi(Cycle.return_seconds(Cycle.return_path(route,enemy.radius))*60.0)
+		var return_path:=Cycle.certified_return_path(route) if spawn.id in volatile_slots else Cycle.return_path(route,enemy.radius)
+		var return_ticks:=roundi(Cycle.return_seconds(return_path)*60.0)
+		if spawn.id in volatile_slots:
+			death_bins=Compiler._death_bins(spawn,route,enemy.radius)
+			if death_bins.size()<2 or not Volatile.ROLES.has(enemy.behavior):return _bad("Unadmitted volatile return source")
+			# Reverse return retraces the exact finite outward path.
+			# Reserve the union of ALL accepted death positions from the
+			# earliest possible contact onward, forever. This is intentionally
+			# stricter than a single actual lethal pulse at any later phase.
+			for death in death_bins:
+				if not death.has("hazard"):continue
+				var h:Dictionary=death.hazard
+				if death_reserve.is_empty():death_reserve=h.duplicate(true)
+				else:
+					death_reserve.span=Vector2i(mini(death_reserve.span.x,h.span.x),maxi(death_reserve.span.y,h.span.y))
+					death_reserve.band=Vector2(minf(death_reserve.band.x,h.band.x),maxf(death_reserve.band.y,h.band.y))
+					death_reserve.cue=mini(death_reserve.cue,h.cue)
+			if death_reserve.is_empty():return _bad("No physical volatile death reserve")
+			death_reserve.source=&"";death_reserve.channel=death_reserve.id;death_reserve.persistent_reserve=true
 		minima[spawn.id]={"minimum":outbound_ticks+return_ticks,"first_completed":ceili(spawn.at_seconds*60.0)+outbound_ticks}
 	if minima.is_empty():return _bad("No independent cyclic source")
+	if not volatile_slots.is_empty() and death_reserve.is_empty():return _bad("Volatile source not bound to recurring actor")
 	for group in w.groups:
 		if minima.has(group.coordinator) or group.escorts.any(func(id):return minima.has(id)):return _bad("Persistent required formation source needs explicit branch coverage")
 	# Every legal commander subset can commit or cancel independently on
@@ -99,10 +121,24 @@ static func build(manifest:Dictionary,wave_id:StringName,recovery:Dictionary)->D
 		# This is the actual already selected Expert armor contract, not
 		# a blanket license for arbitrary heavy actors in the dynamic gate.
 		var defense:Array[StringName]=[]
+		defense.assign(volatile_slots)
+		for id in volatile_slots:
+			if bc.enemies[Compiler._actor(bw,id).enemy_id].behavior==EnemyDefinition.Behavior.TARGET:options.paid_passive.append(id)
 		for actor in bw.spawns:
 			if actor.expert_defense_cycles in [2,3] and bc.enemies[actor.enemy_id].behavior==EnemyDefinition.Behavior.BASTION:
 				defense.append(actor.id)
 		options.volatile_roles=defense
+		# Recheck the exact finite original branch for every accepted death
+		# bin; only the union reserve enters the subsequent recurring proof.
+		for death in death_bins:
+			if not death.has("hazard"):continue
+			var death_options:=options.duplicate(true)
+			death_options.extra_hazards=[death.hazard];death_options.extra_tails=[death.tail]
+			var admitted:=_finite_geometry(bw,bc,death_options)
+			if not admitted.ok:
+				death_options.safe_x=death.safe_x
+				admitted=_finite_geometry(bw,bc,death_options)
+			if not admitted.ok:return _bad("Original volatile branch rejected: "+str(admitted.get("reason","")))
 		var original:=_finite_geometry(bw,bc,options)
 		if not original.ok:return _bad("Exact original finite geometry not reconstructed (branch %d): %s"%[mask,original.get("reason","")])
 		for h in original.geometry.hazards:
@@ -120,10 +156,11 @@ static func build(manifest:Dictionary,wave_id:StringName,recovery:Dictionary)->D
 				old.band=Vector2(minf(old.band.x,envelope.band.x),maxf(old.band.y,envelope.band.y))
 				old.cue=mini(old.cue,envelope.cue)
 	var hazards:Array=union.values()
+	if not death_reserve.is_empty():hazards.append(death_reserve)
 	var result:=Proof.choose(hazards,minima)
 	if not result.ok:return result
 	var certificate:={"ok":true,"version":VERSION,"source_signature":manifest.source_signature,
-		"wave":wave_id,"minimums":minima,"proof":result,"command_branches":count,"geometry_signature":Pacing.signature(hazards)}
+		"wave":wave_id,"minimums":minima,"proof":result,"command_branches":count,"death_bins":death_bins.size(),"volatile_reserve":death_reserve,"geometry_signature":Pacing.signature(hazards)}
 	certificate.make_read_only()
 	return certificate
 

@@ -40,6 +40,16 @@ func staged_pressure_proof()->void:
 	var short:=hazards.duplicate(true)
 	short[0].cue=short[0].span.x-1
 	check(not Proof.prove(short,minima,periods,3600).ok,"No shortened warning")
+	# A once-only death at an arbitrary later phase is covered by a
+	# conservative permanent reserve. It must not vanish at the original
+	# finite tail boundary, nor be mistaken for an emitting live actor.
+	var one:={"a":{"minimum":360,"first_completed":120}}
+	var one_period:={"a":360}
+	var death_hazard:={"id":&"death","channel":&"death","span":Vector2i(250,260),"cue":100,"band":Vector2(72,360),"independent":true,"closure":false,"source":&"","persistent_reserve":true}
+	var late:={"id":&"late","channel":&"a","span":Vector2i(340,350),"cue":300,"band":Vector2(360,648),"independent":true,"closure":false,"source":&"a"}
+	check(not Proof.prove([death_hazard,late],one,one_period,360).ok,"Persistent death reserve cannot vanish before a later repeat")
+	death_hazard.band=Vector2(72,180)
+	check(Proof.prove([death_hazard,late],one,one_period,360).ok,"Real conservative death reserve leaves a sustainable escape corridor")
 	print("CYCLIC PHASE proof=",proof," early=",invalid)
 
 func _initialize() -> void:

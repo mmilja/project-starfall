@@ -2,6 +2,7 @@ extends "l22_sector_entry_matrix.gd"
 ## Separate preliminary candidate live probe. L42's frozen workflow, fixtures,
 ## source revision and results remain independent. This calls the existing
 ## actual nonbanking mount, not a bespoke enemy or surrogate combat model.
+const PressureObserver:=preload("cyclic_pressure_observer.gd")
 const FlightPolicy:=preload("res://combat/strategy/cyclic_flight.gd")
 const PROBE_MODES:=["Normal","Bullet Hell","Bullet Hell ×2","Expert","Expert Bullet Hell"]
 const ROUTE_PACKETS:=[&"r18_entry_patrol",&"r19_approach_rail",&"r20_1_2",&"r21_1_1",&"r22_1_1",&"r23_1_2"]
@@ -81,7 +82,8 @@ func verify()->void:
 			repeat_count[serial]=cycle
 		d.enemy_entered.connect(arrived);d.enemy_defeated.connect(kill);d.authored_enemy_exited.connect(depart);d.authored_enemy_withdrew.connect(withdraw);d.authored_panel_removed.connect(panel);d.enemy_flight_repeated.connect(repeated)
 		var observation:=attach_hazard_observation(scene)
-		var result:=flight(scene,"threat",0,18)
+		var crowd:=PressureObserver.new()
+		var result:=flight(scene,"threat",0,18,crowd.sample)
 		if not result.has("clear"):
 			printerr("CYCLE PROBE incomplete flight result");quit(1);return
 		for actor in d.live_enemies:
@@ -97,7 +99,7 @@ func verify()->void:
 		if not planned_errors.is_empty():errors.append("unconfirmed plan "+JSON.stringify(planned_errors))
 		print("CYCLE PROBE "+JSON.stringify({"mode":mode,"route":route,"packet":spec.row.wave,"seed":seed_number,"rank":rank,"primary":primary,"source":spec.signature,"revision":20,
 			"seconds":result.seconds,"clear":result.clear,"alive":result.alive,"unfinished":result.unfinished,"bolts":result.bolt_commits,"hits":result.unshielded_contacts,"shields":result.shields_spent,
-			"arrivals":arrivals.size(),"dispositions":census,"repeats":repeat_count,"models":models.keys(),"errors":errors,"reaction":result.reaction,"hazards":observation,"certificate":certificate,"pressure_allowance":d.cycle_pressure_allowance}))
+			"arrivals":arrivals.size(),"dispositions":census,"repeats":repeat_count,"models":models.keys(),"errors":errors,"reaction":result.reaction,"hazards":observation,"certificate":certificate,"pressure_allowance":d.cycle_pressure_allowance,"crowd":crowd.report()}))
 		if not errors.is_empty():failures+=1
 		selected+=1
 		d.enemy_entered.disconnect(arrived);d.enemy_defeated.disconnect(kill);d.authored_enemy_exited.disconnect(depart);d.authored_enemy_withdrew.disconnect(withdraw);d.authored_panel_removed.disconnect(panel);d.enemy_flight_repeated.disconnect(repeated)

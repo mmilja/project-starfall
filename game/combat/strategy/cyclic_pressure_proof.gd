@@ -61,6 +61,7 @@ static func prove(hazards:Array,minima:Dictionary,periods:Dictionary,common:int)
 		var band:Vector2=h.band
 		if String(h.id).is_empty() or ids.has(h.id) or not band.is_finite() or band.y<band.x or h.cue<0 or span.x-h.cue<REACTION_TICKS or span.y<=span.x:return _bad("Invalid source geometry or warning")
 		if not String(h.source).is_empty() and not minima.has(h.source):return _bad("Unadmitted recurring hazard source")
+		if h.get("persistent_reserve",false) and (not String(h.source).is_empty() or h.closure):return _bad("Invalid conservative one-death reserve")
 		ids[h.id]=true
 		first_end=maxi(first_end,span.y)
 		max_tail=maxi(max_tail,span.y-int(h.cue)+2)
@@ -78,7 +79,7 @@ static func prove(hazards:Array,minima:Dictionary,periods:Dictionary,common:int)
 			var padding:=int(cycle>0)
 			var offset:=cycle*period
 			var start:=maxi(0,span.x+offset-padding)
-			var stop:=mini(horizon,span.y+offset+padding)
+			var stop:=horizon if h.get("persistent_reserve",false) else mini(horizon,span.y+offset+padding)
 			if start>=stop:continue
 			var level:=BASE
 			if cycle>0:

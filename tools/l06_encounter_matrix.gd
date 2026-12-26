@@ -32,7 +32,7 @@ func median(values:Array)->Variant:
 	var mid:=values.size()/2
 	return snappedf(float(values[mid]) if values.size()%2==1 else (values[mid-1]+values[mid])/2.0,.001)
 
-func flight(scene:Sortie,policy:String,observation_hold_ticks:=0,reaction_ticks:=0)->Dictionary:
+func flight(scene:Sortie,policy:String,observation_hold_ticks:=0,reaction_ticks:=0,observer:Callable=Callable())->Dictionary:
 	var waves:=scene._waves;var ship:=scene._ship;var action:=scene.control_action(&"primary_fire")
 	var wave:WaveDefinition=scene.encounter.waves[waves.wave_index]
 	var chain:Array=scene._lab_packet_spec.get("chain_rows",[])
@@ -145,6 +145,7 @@ func flight(scene:Sortie,policy:String,observation_hold_ticks:=0,reaction_ticks:
 					if scene._secondary!="interceptor_pod":ammo_spent+=maxi(0,before-scene.run.missile_charges)
 		var old_x:=ship.position.x;var before_step_ammo:=scene.run.missile_charges
 		steer(scene,target,true);scene._physics_process(STEP)
+		if observer.is_valid():observer.call(scene,tick)
 		if scene._beam_enemy!=null:beam_ticks+=1
 		if scene._secondary=="interceptor_pod":ammo_spent+=maxi(0,before_step_ammo-scene.run.missile_charges)
 		var active:=waves.current_rail()

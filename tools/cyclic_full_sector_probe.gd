@@ -2,6 +2,7 @@ extends "r16_core_balance_baseline.gd"
 ## Complete real nonbanking sector routes, with the established native
 ## full-stage reference policy. This is technical completion/relative
 ## duration evidence, not the 300 ms entry calibration.
+const PressureObserver:=preload("cyclic_pressure_observer.gd")
 const Cycle:=preload("res://combat/strategy/cyclic_flight.gd")
 const Carry:=preload("res://profile/campaign_rank_carry.gd")
 const ELab:=preload("res://rc/encounter_lab.gd")
@@ -98,7 +99,8 @@ func verify()->void:
 			# Vastly longer observation window than ordinary reference
 			# route timings; any still live is an explicit unfinished outcome,
 			# never a defeat or false clear. No CI job timeout is introduced.
-			var row:=play_row(scene,true,rank,"careful",72000,false,false,false,true)
+			var crowd:=PressureObserver.new()
+			var row:=play_row(scene,true,rank,"careful",72000,false,false,false,true,&"",crowd.sample)
 			if not d.validation_errors.is_empty():errors.append_array(d.validation_errors)
 			if bolts[1]>0:errors.append("missing hostile source")
 			if enabled and row.clear:
@@ -110,7 +112,7 @@ func verify()->void:
 			if not bad.is_empty():errors.append("plan source "+JSON.stringify(bad))
 			var dispositions:={}
 			for outcome in outcomes.values():dispositions[outcome]=int(dispositions.get(outcome,0))+1
-			row.merge({"mode":mode,"cyclic":enabled,"pressure_revision":20,"source_signature":manifest.source_signature,"arrivals":arrivals.size(),"dispositions":dispositions,"unclassified":arrivals.size()-outcomes.size(),"repeat_count":repeat_count,"bolts":bolts[0],"errors":errors,"pilot":"native-reference-careful"})
+			row.merge({"mode":mode,"cyclic":enabled,"pressure_revision":20,"source_signature":manifest.source_signature,"arrivals":arrivals.size(),"dispositions":dispositions,"unclassified":arrivals.size()-outcomes.size(),"repeat_count":repeat_count,"bolts":bolts[0],"errors":errors,"pilot":"native-reference-careful","crowd":crowd.report()})
 			print("CYCLE SECTOR "+JSON.stringify(row))
 			if not errors.is_empty():failures+=1
 			d.enemy_entered.disconnect(entered);d.enemy_defeated.disconnect(killed);d.authored_enemy_exited.disconnect(departed);d.authored_enemy_withdrew.disconnect(withdrew);d.authored_panel_removed.disconnect(panel);d.enemy_flight_repeated.disconnect(repeated);d.wave_cleared.disconnect(settled_wave);scene.hostile_bolt_committed.disconnect(bolt)

@@ -409,3 +409,65 @@ reference pilot on old and natural cyclic lifecycles in all 24 sector/mode
 pairs. It measures completion, dispositions and duration, not staged
 certificate readiness or the matched 300-ms entry benchmark. Up to two
 route shards run concurrently while the L42 benchmark is active.
+
+### Physical threat utilization, measured separately from capacity
+
+Selected actual L42 materialized sources, six routes (144 nonterminal waves):
+97 reconstructed by the v2 typed runtime certificate. Counts of conservative
+peak independent channels across those 97: two=8, three=44, four=35,
+five=10; no certificates need six or more. Remaining 47 are explicitly
+unqualified (21 held, six volatile, two no independent cyclic source, 18
+original finite geometry reconstruction failures). Different coverage from
+the earlier 98-wave diagnostic: do not equate the cohorts. The earlier
+natural-cycle sample had two waves peaking six, while phase schedules
+peaked at five. Keep current 5+3 timed allowance; no further scalar buff.
+
+Read-only fixed-tick observer records visible hulls (partially visible
+included), all living hulls, visible hostile bolts, and live physical source
+keys (projectiles, active defensive-field contacts, beams, tethers, mines,
+and diving hulls). Source keys are **not** identical to the conservative
+independent-channel proof; captured after actual simulation steps, no
+pilot decisions or combat data are changed. Old control has no staged
+allowance. This observation is not a difficulty threshold.
+
+| Certified 300ms L42 packet | Peak visible/living hulls | Peak visible bolts | Peak physical sources | Peak proof channels | Allowance reached |
+|---|---:|---:|---:|---:|---:|
+| Orbital Normal commander | 6/6 | 6 | 3 | 3 | 6 |
+| Dead Colony Bullet Hell ×2 approach rail | 8/9 | 14 | 4 | 5 | 8 |
+| Orbital Normal volatile protected flank | 5/5 | 5 | 3 | 4 | 5 |
+
+First two rows are v2 local observer evidence (initial body opportunity
+counter included all close hulls; current refinement counts only active
+Needle/Wraith, while visible/living counts are identical). The last row
+uses v3. Dead Colony cleared in 83.4s, nine kills plus physical panel,
+26 repeated circuits, 60 bolts and two accepted hits. All three clear,
+no unresolved independent route exits. Unlocking eight is NOT using eight.
+Marko confirmed to retain five initial channels and the timed unlocks.
+
+### Volatile recurrence proof (v3)
+
+The original finite branch compiler checks all accepted lethal-position
+bins. The cyclic version rechecks each exact bin under the existing
+validator, then conservatively reserves the union of the possible lethal
+fan contact bands, permanently from earliest possible contact. Actual
+death remains once-only, and reverse transit retraces exactly the same
+source geometry. This is intentionally more restrictive than any
+single actual lethal discharge at an arbitrary later phase. It counts
+one extra channel, never an extra real spawn or attack. A synthetic
+contract proves that a permanent reserve cannot disappear after its
+first finite tail; a valid narrow band still admits an infinite path.
+
+Orbital Normal `r18_protected_flank`: exact source root240001, 22 bins
+(including no-death), 480 tick common period, proof peak4, 48 sustainable
+cells. Actual certified 300ms flight 23.467s, 7/7 kills, five repeat
+circuits, 13 bolts, two hits, no source errors. Orbital source coverage
+10/18 with v3; remaining seven held sources and one unreconstructed
+legacy finite sweep. Full route and all variants are not qualified yet.
+
+The earlier natural-cycle 30-flight probe on e65218d0 is complete,
+all six sectors and five modes clear: 302 arrivals, 292 kills, seven
+actual formation withdrawals, three physical panel removals, zero
+generic independent exits, zero defeats, ten accepted hits. Shot totals
+Normal45, BH79, BH×2 122, Expert48, Expert BH105. This is precursor
+evidence, not a fully staged production benchmark. Focused Windows
+CI for v2 passed; the six-route native full-sector comparison is running.
