@@ -1,0 +1,1795 @@
+{
+  "ordinary": [
+    {
+      "authored": 58,
+      "boss_seconds": 43.133,
+      "by_model": {
+        "bastion": {
+          "player_kill": 3,
+          "route_exit": 1
+        },
+        "coordinator": {
+          "player_kill": 1
+        },
+        "escort": {
+          "player_kill": 1
+        },
+        "needle": {
+          "player_kill": 12
+        },
+        "picket": {
+          "player_kill": 2
+        },
+        "relay": {
+          "player_kill": 4
+        },
+        "rook": {
+          "player_kill": 24
+        },
+        "wraith": {
+          "player_kill": 7,
+          "route_exit": 2
+        }
+      },
+      "by_origin": {
+        "other": {
+          "player_kill": 54,
+          "route_exit": 3
+        }
+      },
+      "by_wave": {
+        "bastion_lane": {
+          "player_kill": 1
+        },
+        "center_flanks": {
+          "player_kill": 3,
+          "route_exit": 1
+        },
+        "guarded_dives": {
+          "player_kill": 4
+        },
+        "offset_passes": {
+          "player_kill": 4,
+          "route_exit": 1
+        },
+        "r18_crossfire": {
+          "player_kill": 3
+        },
+        "r18_dive_screen": {
+          "player_kill": 3
+        },
+        "r18_entry_patrol": {
+          "player_kill": 3
+        },
+        "r18_entry_sweep": {
+          "player_kill": 3
+        },
+        "r18_escort_sweep": {
+          "player_kill": 2
+        },
+        "r18_last_sweep": {
+          "player_kill": 2,
+          "route_exit": 1
+        },
+        "r18_patrol_relief": {
+          "player_kill": 4
+        },
+        "r18_protected_flank": {
+          "player_kill": 4
+        },
+        "r18_relay_patrol": {
+          "player_kill": 3
+        },
+        "relay_formation": {
+          "player_kill": 3
+        },
+        "rook_lanes": {
+          "player_kill": 3
+        },
+        "scout_entries": {
+          "player_kill": 4
+        },
+        "staggered_dives": {
+          "player_kill": 3
+        },
+        "wraith_sweeps": {
+          "player_kill": 2
+        }
+      },
+      "clear": true,
+      "dispositions": {
+        "player_kill": 54,
+        "route_exit": 3
+      },
+      "end_tier": 7,
+      "kill_count": 54,
+      "preboss": 135.767,
+      "rank": 3,
+      "realized": 57,
+      "revision": 0,
+      "route": "orbital_defense",
+      "seconds": 178.9,
+      "seed": "000000000000000000000000000005dd",
+      "source_q": 720
+    },
+    {
+      "authored": 57,
+      "boss_seconds": 25.617,
+      "by_model": {
+        "barge": {
+          "player_kill": 1
+        },
+        "bastion": {
+          "player_kill": 1
+        },
+        "coordinator": {
+          "player_kill": 1
+        },
+        "escort": {
+          "hostile_demo_panel_removed": 1,
+          "player_kill": 1
+        },
+        "mender": {
+          "player_kill": 1
+        },
+        "mine": {
+          "player_kill": 1
+        },
+        "needle": {
+          "player_kill": 5
+        },
+        "rail": {
+          "player_kill": 1
+        },
+        "relay": {
+          "player_kill": 3
+        },
+        "rook": {
+          "player_kill": 28,
+          "route_exit": 1
+        },
+        "wraith": {
+          "player_kill": 9
+        }
+      },
+      "by_origin": {
+        "other": {
+          "hostile_demo_panel_removed": 1,
+          "player_kill": 52,
+          "route_exit": 1
+        }
+      },
+      "by_wave": {
+        "p00_approach": {
+          "player_kill": 3
+        },
+        "p01_salvage_line_c26_tail": {
+          "player_kill": 4
+        },
+        "p02_broken_conveyor": {
+          "player_kill": 3
+        },
+        "p03_loading_bay_eastbound_pass": {
+          "player_kill": 2
+        },
+        "p04_relay_gantry": {
+          "player_kill": 4
+        },
+        "p05_furnace_approach_rook_east_n02_early": {
+          "player_kill": 2
+        },
+        "r19_approach_patrol": {
+          "player_kill": 4
+        },
+        "r19_approach_rail": {
+          "hostile_demo_panel_removed": 1,
+          "player_kill": 2,
+          "route_exit": 1
+        },
+        "r19_conveyor_flank": {
+          "player_kill": 3
+        },
+        "r19_conveyor_rail": {
+          "player_kill": 2
+        },
+        "r19_furnace_flank": {
+          "player_kill": 2
+        },
+        "r19_furnace_rail": {
+          "player_kill": 3
+        },
+        "r19_gantry_dive": {
+          "player_kill": 3
+        },
+        "r19_gantry_rail": {
+          "player_kill": 3
+        },
+        "r19_loading_rail": {
+          "player_kill": 3
+        },
+        "r19_salvage_dive": {
+          "player_kill": 3
+        },
+        "r19_salvage_link": {
+          "player_kill": 3
+        },
+        "r19_salvage_rail": {
+          "player_kill": 3
+        }
+      },
+      "clear": true,
+      "dispositions": {
+        "hostile_demo_panel_removed": 1,
+        "player_kill": 52,
+        "route_exit": 1
+      },
+      "end_tier": 8,
+      "kill_count": 52,
+      "preboss": 159.65,
+      "rank": 7,
+      "realized": 54,
+      "revision": 0,
+      "route": "dead_colony",
+      "seconds": 185.267,
+      "seed": "000000000000000000000000000005de",
+      "source_q": 859
+    },
+    {
+      "authored": 74,
+      "boss_seconds": 32.25,
+      "by_model": {
+        "bastion": {
+          "player_kill": 1
+        },
+        "coordinator": {
+          "player_kill": 1
+        },
+        "escort": {
+          "route_exit": 1
+        },
+        "ghostwing": {
+          "player_kill": 3
+        },
+        "needle": {
+          "player_kill": 13
+        },
+        "relay": {
+          "player_kill": 4
+        },
+        "rook": {
+          "player_kill": 35,
+          "route_exit": 6
+        },
+        "wraith": {
+          "player_kill": 9
+        }
+      },
+      "by_origin": {
+        "other": {
+          "player_kill": 66,
+          "route_exit": 7
+        }
+      },
+      "by_wave": {
+        "beacon_approach": {
+          "player_kill": 2
+        },
+        "crosswind": {
+          "player_kill": 2
+        },
+        "escort_blind": {
+          "player_kill": 2
+        },
+        "r20_1_1": {
+          "player_kill": 3
+        },
+        "r20_1_2": {
+          "player_kill": 3
+        },
+        "r20_1_3": {
+          "player_kill": 2,
+          "route_exit": 1
+        },
+        "r20_1_4": {
+          "player_kill": 4
+        },
+        "r20_2_1": {
+          "player_kill": 2,
+          "route_exit": 1
+        },
+        "r20_2_2": {
+          "player_kill": 3
+        },
+        "r20_2_3": {
+          "player_kill": 3
+        },
+        "r20_2_4": {
+          "player_kill": 3
+        },
+        "r20_3_1": {
+          "player_kill": 3
+        },
+        "r20_3_2": {
+          "player_kill": 3
+        },
+        "r20_3_3": {
+          "player_kill": 2
+        },
+        "r20_3_4": {
+          "player_kill": 2,
+          "route_exit": 1
+        },
+        "r20_4_1": {
+          "player_kill": 2,
+          "route_exit": 1
+        },
+        "r20_4_2": {
+          "player_kill": 3
+        },
+        "r20_4_3": {
+          "player_kill": 3
+        },
+        "r20_4_4": {
+          "player_kill": 3,
+          "route_exit": 1
+        },
+        "r20_5_1": {
+          "player_kill": 3
+        },
+        "r20_5_2": {
+          "player_kill": 2,
+          "route_exit": 1
+        },
+        "r20_5_4": {
+          "player_kill": 3
+        },
+        "r20_final_cross": {
+          "player_kill": 2,
+          "route_exit": 1
+        },
+        "red_inlet": {
+          "player_kill": 2
+        },
+        "split_signal": {
+          "player_kill": 4
+        }
+      },
+      "clear": true,
+      "dispositions": {
+        "player_kill": 66,
+        "route_exit": 7
+      },
+      "end_tier": 10,
+      "kill_count": 66,
+      "preboss": 166.183,
+      "rank": 8,
+      "realized": 73,
+      "revision": 0,
+      "route": "crimson_nebula",
+      "seconds": 198.433,
+      "seed": "000000000000000000000000000005df",
+      "source_q": 841
+    },
+    {
+      "authored": 107,
+      "boss_seconds": 15.267,
+      "by_model": {
+        "bastion": {
+          "player_kill": 1
+        },
+        "brood_carrier": {
+          "player_kill": 3
+        },
+        "coordinator": {
+          "player_kill": 21
+        },
+        "escort": {
+          "player_kill": 21,
+          "route_exit": 1,
+          "wave_clear_removal": 2,
+          "withdrawal_completed": 17
+        },
+        "needle": {
+          "player_kill": 2
+        },
+        "relay": {
+          "player_kill": 3
+        },
+        "rook": {
+          "player_kill": 28
+        },
+        "wraith": {
+          "player_kill": 8
+        }
+      },
+      "by_origin": {
+        "other": {
+          "player_kill": 87,
+          "route_exit": 1,
+          "wave_clear_removal": 2,
+          "withdrawal_completed": 17
+        }
+      },
+      "by_wave": {
+        "feeding_lane": {
+          "player_kill": 4
+        },
+        "outer_comb": {
+          "player_kill": 3
+        },
+        "queens_corridor": {
+          "player_kill": 5
+        },
+        "r21_1_1": {
+          "player_kill": 2,
+          "withdrawal_completed": 2
+        },
+        "r21_1_2": {
+          "player_kill": 4
+        },
+        "r21_1_3": {
+          "player_kill": 3
+        },
+        "r21_1_4": {
+          "player_kill": 3,
+          "withdrawal_completed": 1
+        },
+        "r21_2_1": {
+          "player_kill": 3,
+          "withdrawal_completed": 1
+        },
+        "r21_2_2": {
+          "player_kill": 3
+        },
+        "r21_2_3": {
+          "player_kill": 3,
+          "withdrawal_completed": 1
+        },
+        "r21_2_4": {
+          "player_kill": 3,
+          "withdrawal_completed": 1
+        },
+        "r21_3_1": {
+          "player_kill": 3,
+          "withdrawal_completed": 1
+        },
+        "r21_3_2": {
+          "player_kill": 2,
+          "withdrawal_completed": 2
+        },
+        "r21_3_3": {
+          "player_kill": 3,
+          "route_exit": 1
+        },
+        "r21_3_4": {
+          "player_kill": 3,
+          "wave_clear_removal": 1
+        },
+        "r21_4_1": {
+          "player_kill": 2,
+          "withdrawal_completed": 2
+        },
+        "r21_4_2": {
+          "player_kill": 4
+        },
+        "r21_4_3": {
+          "player_kill": 3
+        },
+        "r21_4_4": {
+          "player_kill": 3,
+          "withdrawal_completed": 1
+        },
+        "r21_4_5": {
+          "player_kill": 3,
+          "withdrawal_completed": 1
+        },
+        "r21_5_1": {
+          "player_kill": 3,
+          "withdrawal_completed": 1
+        },
+        "r21_5_2": {
+          "player_kill": 3,
+          "withdrawal_completed": 1
+        },
+        "r21_5_3": {
+          "player_kill": 4
+        },
+        "r21_5_4": {
+          "player_kill": 4
+        },
+        "r21_5_5": {
+          "player_kill": 3,
+          "withdrawal_completed": 1
+        },
+        "shedding_chamber": {
+          "player_kill": 4
+        },
+        "split_brood": {
+          "player_kill": 4,
+          "wave_clear_removal": 1,
+          "withdrawal_completed": 1
+        }
+      },
+      "clear": true,
+      "dispositions": {
+        "player_kill": 87,
+        "route_exit": 1,
+        "wave_clear_removal": 2,
+        "withdrawal_completed": 17
+      },
+      "end_tier": 11,
+      "kill_count": 87,
+      "preboss": 166.45,
+      "rank": 10,
+      "realized": 107,
+      "revision": 0,
+      "route": "the_hive",
+      "seconds": 181.717,
+      "seed": "000000000000000000000000000005e0",
+      "source_q": 1195
+    },
+    {
+      "authored": 80,
+      "boss_seconds": 37.283,
+      "by_model": {
+        "escort": {
+          "route_exit": 1
+        },
+        "grappler": {
+          "player_kill": 2
+        },
+        "lens": {
+          "player_kill": 30
+        },
+        "needle": {
+          "player_kill": 2
+        },
+        "pylon": {
+          "player_kill": 2
+        },
+        "rook": {
+          "player_kill": 29
+        },
+        "scout": {
+          "player_kill": 2
+        },
+        "wellwright": {
+          "player_kill": 2
+        },
+        "wraith": {
+          "player_kill": 9
+        }
+      },
+      "by_origin": {
+        "other": {
+          "player_kill": 78,
+          "route_exit": 1
+        }
+      },
+      "by_wave": {
+        "flyby": {
+          "player_kill": 1
+        },
+        "lagrange_pocket": {
+          "player_kill": 1
+        },
+        "lens_array": {
+          "player_kill": 2
+        },
+        "r22_1_1": {
+          "player_kill": 3
+        },
+        "r22_1_2": {
+          "player_kill": 3
+        },
+        "r22_1_3": {
+          "player_kill": 3
+        },
+        "r22_1_4": {
+          "player_kill": 3
+        },
+        "r22_1_5": {
+          "player_kill": 3
+        },
+        "r22_2_1": {
+          "player_kill": 3
+        },
+        "r22_2_2": {
+          "player_kill": 3
+        },
+        "r22_2_3": {
+          "player_kill": 3
+        },
+        "r22_2_4": {
+          "player_kill": 3
+        },
+        "r22_2_5": {
+          "player_kill": 2
+        },
+        "r22_3_1": {
+          "player_kill": 3
+        },
+        "r22_3_2": {
+          "player_kill": 3
+        },
+        "r22_3_3": {
+          "player_kill": 3
+        },
+        "r22_3_4": {
+          "player_kill": 3
+        },
+        "r22_3_5": {
+          "player_kill": 3
+        },
+        "r22_4_1": {
+          "player_kill": 3
+        },
+        "r22_4_2": {
+          "player_kill": 3
+        },
+        "r22_4_3": {
+          "player_kill": 3
+        },
+        "r22_4_4": {
+          "player_kill": 3
+        },
+        "r22_4_5": {
+          "player_kill": 3
+        },
+        "r22_5_1": {
+          "player_kill": 3
+        },
+        "r22_5_2": {
+          "player_kill": 3
+        },
+        "r22_5_3": {
+          "player_kill": 3,
+          "route_exit": 1
+        },
+        "r22_5_4": {
+          "player_kill": 3
+        },
+        "r22_5_5": {
+          "player_kill": 3
+        }
+      },
+      "clear": true,
+      "dispositions": {
+        "player_kill": 78,
+        "route_exit": 1
+      },
+      "end_tier": 13,
+      "kill_count": 78,
+      "preboss": 183.917,
+      "rank": 11,
+      "realized": 79,
+      "revision": 0,
+      "route": "event_horizon",
+      "seconds": 221.2,
+      "seed": "000000000000000000000000000005e1",
+      "source_q": 1394
+    },
+    {
+      "authored": 96,
+      "boss_seconds": 31.167,
+      "by_model": {
+        "bastion": {
+          "player_kill": 1
+        },
+        "broadside": {
+          "player_kill": 2
+        },
+        "bulwark": {
+          "player_kill": 2
+        },
+        "coordinator": {
+          "player_kill": 4
+        },
+        "courier": {
+          "player_kill": 8
+        },
+        "dreadnought": {
+          "player_kill": 3
+        },
+        "escort": {
+          "player_kill": 4,
+          "withdrawal_completed": 5
+        },
+        "guard": {
+          "player_kill": 8
+        },
+        "lens": {
+          "player_kill": 1
+        },
+        "needle": {
+          "player_kill": 2
+        },
+        "relay": {
+          "player_kill": 3
+        },
+        "rook": {
+          "player_kill": 31
+        },
+        "wraith": {
+          "player_kill": 5
+        }
+      },
+      "by_origin": {
+        "other": {
+          "player_kill": 74,
+          "withdrawal_completed": 5
+        }
+      },
+      "by_wave": {
+        "fleet_gate": {
+          "player_kill": 1
+        },
+        "picket_line": {
+          "player_kill": 2
+        },
+        "r23_1_1": {
+          "player_kill": 3
+        },
+        "r23_1_2": {
+          "player_kill": 3
+        },
+        "r23_1_3": {
+          "player_kill": 3
+        },
+        "r23_1_4": {
+          "player_kill": 2,
+          "withdrawal_completed": 2
+        },
+        "r23_1_5": {
+          "player_kill": 3
+        },
+        "r23_1_6": {
+          "player_kill": 3
+        },
+        "r23_1_7": {
+          "player_kill": 3
+        },
+        "r23_2_1": {
+          "player_kill": 3
+        },
+        "r23_2_2": {
+          "player_kill": 3
+        },
+        "r23_2_3": {
+          "player_kill": 3
+        },
+        "r23_2_4": {
+          "player_kill": 3
+        },
+        "r23_2_5": {
+          "player_kill": 3
+        },
+        "r23_2_6": {
+          "player_kill": 3
+        },
+        "r23_2_7": {
+          "player_kill": 3,
+          "withdrawal_completed": 1
+        },
+        "r23_2_8": {
+          "player_kill": 2
+        },
+        "r23_3_1": {
+          "player_kill": 3
+        },
+        "r23_3_2": {
+          "player_kill": 3
+        },
+        "r23_3_3": {
+          "player_kill": 3
+        },
+        "r23_3_4": {
+          "player_kill": 3
+        },
+        "r23_3_5": {
+          "player_kill": 3,
+          "withdrawal_completed": 2
+        },
+        "r23_3_6": {
+          "player_kill": 3
+        },
+        "r23_3_7": {
+          "player_kill": 3
+        },
+        "r23_3_8": {
+          "player_kill": 3
+        },
+        "relay_wall": {
+          "player_kill": 4
+        }
+      },
+      "clear": true,
+      "dispositions": {
+        "player_kill": 74,
+        "withdrawal_completed": 5
+      },
+      "end_tier": 14,
+      "kill_count": 74,
+      "preboss": 137.4,
+      "rank": 13,
+      "realized": 79,
+      "revision": 0,
+      "route": "final_armada",
+      "seconds": 168.567,
+      "seed": "000000000000000000000000000005e2",
+      "source_q": 1312
+    }
+  ],
+  "l41": [
+    {
+      "authored": 89,
+      "boss_seconds": 61.383,
+      "by_model": {
+        "bastion": {
+          "player_kill": 3,
+          "route_exit": 1
+        },
+        "coordinator": {
+          "player_kill": 1
+        },
+        "escort": {
+          "player_kill": 1
+        },
+        "needle": {
+          "player_kill": 20,
+          "route_exit": 13
+        },
+        "picket": {
+          "player_kill": 1,
+          "route_exit": 1
+        },
+        "relay": {
+          "player_kill": 4
+        },
+        "rook": {
+          "player_kill": 25,
+          "route_exit": 9
+        },
+        "wraith": {
+          "player_kill": 4,
+          "route_exit": 5
+        }
+      },
+      "by_origin": {
+        "added_count_slot": {
+          "player_kill": 12,
+          "route_exit": 19
+        },
+        "other": {
+          "player_kill": 47,
+          "route_exit": 10
+        }
+      },
+      "by_wave": {
+        "bastion_lane": {
+          "player_kill": 1
+        },
+        "center_flanks": {
+          "player_kill": 3,
+          "route_exit": 1
+        },
+        "guarded_dives": {
+          "player_kill": 4
+        },
+        "offset_passes": {
+          "player_kill": 4,
+          "route_exit": 1
+        },
+        "r18_crossfire": {
+          "player_kill": 5,
+          "route_exit": 7
+        },
+        "r18_dive_screen": {
+          "player_kill": 2,
+          "route_exit": 1
+        },
+        "r18_entry_patrol": {
+          "player_kill": 2,
+          "route_exit": 3
+        },
+        "r18_entry_sweep": {
+          "player_kill": 2,
+          "route_exit": 6
+        },
+        "r18_escort_sweep": {
+          "player_kill": 2,
+          "route_exit": 5
+        },
+        "r18_last_sweep": {
+          "player_kill": 1,
+          "route_exit": 4
+        },
+        "r18_patrol_relief": {
+          "player_kill": 7,
+          "route_exit": 1
+        },
+        "r18_protected_flank": {
+          "player_kill": 6
+        },
+        "r18_relay_patrol": {
+          "player_kill": 5
+        },
+        "relay_formation": {
+          "player_kill": 3
+        },
+        "rook_lanes": {
+          "player_kill": 3
+        },
+        "scout_entries": {
+          "player_kill": 4
+        },
+        "staggered_dives": {
+          "player_kill": 3
+        },
+        "wraith_sweeps": {
+          "player_kill": 2
+        }
+      },
+      "clear": true,
+      "dispositions": {
+        "player_kill": 59,
+        "route_exit": 29
+      },
+      "end_tier": 7,
+      "kill_count": 59,
+      "preboss": 161.7,
+      "rank": 3,
+      "realized": 88,
+      "revision": 19,
+      "route": "orbital_defense",
+      "seconds": 223.083,
+      "seed": "000000000000000000000000000005dd",
+      "source_q": 2126
+    },
+    {
+      "authored": 120,
+      "boss_seconds": 30.367,
+      "by_model": {
+        "barge": {
+          "player_kill": 1
+        },
+        "bastion": {
+          "player_kill": 1
+        },
+        "coordinator": {
+          "player_kill": 1
+        },
+        "escort": {
+          "hostile_demo_panel_removed": 1,
+          "player_kill": 1
+        },
+        "mender": {
+          "player_kill": 1
+        },
+        "mine": {
+          "player_kill": 1
+        },
+        "needle": {
+          "player_kill": 18,
+          "route_exit": 32
+        },
+        "picket": {
+          "route_exit": 1
+        },
+        "rail": {
+          "player_kill": 1
+        },
+        "relay": {
+          "player_kill": 3
+        },
+        "rook": {
+          "player_kill": 28,
+          "route_exit": 18
+        },
+        "wraith": {
+          "player_kill": 2,
+          "route_exit": 7
+        }
+      },
+      "by_origin": {
+        "added_count_slot": {
+          "player_kill": 20,
+          "route_exit": 43
+        },
+        "other": {
+          "hostile_demo_panel_removed": 1,
+          "player_kill": 38,
+          "route_exit": 15
+        }
+      },
+      "by_wave": {
+        "p00_approach": {
+          "player_kill": 3
+        },
+        "p01_salvage_line_c26_tail": {
+          "player_kill": 4
+        },
+        "p02_broken_conveyor": {
+          "player_kill": 3
+        },
+        "p03_loading_bay_eastbound_pass": {
+          "player_kill": 2
+        },
+        "p04_relay_gantry": {
+          "player_kill": 4
+        },
+        "p05_furnace_approach_rook_east_n02_early": {
+          "player_kill": 2
+        },
+        "r19_approach_patrol": {
+          "player_kill": 7,
+          "route_exit": 5
+        },
+        "r19_approach_rail": {
+          "hostile_demo_panel_removed": 1,
+          "player_kill": 1,
+          "route_exit": 7
+        },
+        "r19_conveyor_flank": {
+          "player_kill": 2,
+          "route_exit": 6
+        },
+        "r19_conveyor_rail": {
+          "route_exit": 6
+        },
+        "r19_furnace_flank": {
+          "player_kill": 4,
+          "route_exit": 4
+        },
+        "r19_furnace_rail": {
+          "player_kill": 1,
+          "route_exit": 6
+        },
+        "r19_gantry_dive": {
+          "player_kill": 5,
+          "route_exit": 4
+        },
+        "r19_gantry_rail": {
+          "player_kill": 2,
+          "route_exit": 6
+        },
+        "r19_loading_rail": {
+          "player_kill": 1,
+          "route_exit": 6
+        },
+        "r19_salvage_dive": {
+          "player_kill": 4,
+          "route_exit": 2
+        },
+        "r19_salvage_link": {
+          "player_kill": 8,
+          "route_exit": 1
+        },
+        "r19_salvage_rail": {
+          "player_kill": 5,
+          "route_exit": 5
+        }
+      },
+      "clear": true,
+      "dispositions": {
+        "hostile_demo_panel_removed": 1,
+        "player_kill": 58,
+        "route_exit": 58
+      },
+      "end_tier": 9,
+      "kill_count": 58,
+      "preboss": 183.117,
+      "rank": 7,
+      "realized": 117,
+      "revision": 19,
+      "route": "dead_colony",
+      "seconds": 213.483,
+      "seed": "000000000000000000000000000005de",
+      "source_q": 3546
+    },
+    {
+      "authored": 167,
+      "boss_seconds": 51.3,
+      "by_model": {
+        "bastion": {
+          "player_kill": 1
+        },
+        "coordinator": {
+          "player_kill": 1
+        },
+        "escort": {
+          "player_kill": 1
+        },
+        "ghostwing": {
+          "player_kill": 3
+        },
+        "needle": {
+          "player_kill": 60,
+          "route_exit": 32
+        },
+        "picket": {
+          "player_kill": 1
+        },
+        "relay": {
+          "player_kill": 4
+        },
+        "rook": {
+          "player_kill": 34,
+          "route_exit": 20
+        },
+        "wraith": {
+          "player_kill": 1,
+          "route_exit": 8
+        }
+      },
+      "by_origin": {
+        "added_count_slot": {
+          "player_kill": 57,
+          "route_exit": 36
+        },
+        "other": {
+          "player_kill": 49,
+          "route_exit": 24
+        }
+      },
+      "by_wave": {
+        "beacon_approach": {
+          "player_kill": 2
+        },
+        "crosswind": {
+          "player_kill": 2
+        },
+        "escort_blind": {
+          "player_kill": 2
+        },
+        "r20_1_1": {
+          "player_kill": 6,
+          "route_exit": 1
+        },
+        "r20_1_2": {
+          "player_kill": 6,
+          "route_exit": 5
+        },
+        "r20_1_3": {
+          "player_kill": 4,
+          "route_exit": 3
+        },
+        "r20_1_4": {
+          "player_kill": 5,
+          "route_exit": 3
+        },
+        "r20_2_1": {
+          "player_kill": 2,
+          "route_exit": 2
+        },
+        "r20_2_2": {
+          "player_kill": 8,
+          "route_exit": 2
+        },
+        "r20_2_3": {
+          "player_kill": 5,
+          "route_exit": 6
+        },
+        "r20_2_4": {
+          "player_kill": 6,
+          "route_exit": 4
+        },
+        "r20_3_1": {
+          "player_kill": 4,
+          "route_exit": 5
+        },
+        "r20_3_2": {
+          "player_kill": 2,
+          "route_exit": 6
+        },
+        "r20_3_3": {
+          "player_kill": 6,
+          "route_exit": 4
+        },
+        "r20_3_4": {
+          "player_kill": 4,
+          "route_exit": 2
+        },
+        "r20_4_1": {
+          "player_kill": 4,
+          "route_exit": 2
+        },
+        "r20_4_2": {
+          "player_kill": 4,
+          "route_exit": 2
+        },
+        "r20_4_3": {
+          "player_kill": 6,
+          "route_exit": 1
+        },
+        "r20_4_4": {
+          "player_kill": 3,
+          "route_exit": 4
+        },
+        "r20_5_1": {
+          "player_kill": 7,
+          "route_exit": 3
+        },
+        "r20_5_2": {
+          "player_kill": 4,
+          "route_exit": 2
+        },
+        "r20_5_4": {
+          "player_kill": 5,
+          "route_exit": 1
+        },
+        "r20_final_cross": {
+          "player_kill": 3,
+          "route_exit": 2
+        },
+        "red_inlet": {
+          "player_kill": 2
+        },
+        "split_signal": {
+          "player_kill": 4
+        }
+      },
+      "clear": true,
+      "dispositions": {
+        "player_kill": 106,
+        "route_exit": 60
+      },
+      "end_tier": 10,
+      "kill_count": 106,
+      "preboss": 203.833,
+      "rank": 9,
+      "realized": 166,
+      "revision": 19,
+      "route": "crimson_nebula",
+      "seconds": 255.133,
+      "seed": "000000000000000000000000000005df",
+      "source_q": 4408
+    },
+    {
+      "authored": 199,
+      "boss_seconds": 30.3,
+      "by_model": {
+        "bastion": {
+          "player_kill": 1
+        },
+        "brood_carrier": {
+          "player_kill": 2,
+          "route_exit": 1
+        },
+        "coordinator": {
+          "player_kill": 21
+        },
+        "escort": {
+          "player_kill": 22,
+          "route_exit": 1,
+          "wave_clear_removal": 1,
+          "withdrawal_completed": 17
+        },
+        "needle": {
+          "player_kill": 57,
+          "route_exit": 29
+        },
+        "picket": {
+          "player_kill": 2
+        },
+        "relay": {
+          "player_kill": 2,
+          "route_exit": 1
+        },
+        "rook": {
+          "player_kill": 25,
+          "route_exit": 9
+        },
+        "wraith": {
+          "route_exit": 8
+        }
+      },
+      "by_origin": {
+        "added_count_slot": {
+          "player_kill": 61,
+          "route_exit": 31
+        },
+        "other": {
+          "player_kill": 71,
+          "route_exit": 18,
+          "wave_clear_removal": 1,
+          "withdrawal_completed": 17
+        }
+      },
+      "by_wave": {
+        "feeding_lane": {
+          "player_kill": 4
+        },
+        "outer_comb": {
+          "player_kill": 3
+        },
+        "queens_corridor": {
+          "player_kill": 5
+        },
+        "r21_1_1": {
+          "player_kill": 6,
+          "route_exit": 1,
+          "withdrawal_completed": 2
+        },
+        "r21_1_2": {
+          "player_kill": 4,
+          "route_exit": 2
+        },
+        "r21_1_3": {
+          "player_kill": 8,
+          "route_exit": 2
+        },
+        "r21_1_4": {
+          "player_kill": 8,
+          "route_exit": 1,
+          "withdrawal_completed": 1
+        },
+        "r21_2_1": {
+          "player_kill": 4,
+          "route_exit": 1,
+          "withdrawal_completed": 1
+        },
+        "r21_2_2": {
+          "player_kill": 6,
+          "route_exit": 4
+        },
+        "r21_2_3": {
+          "player_kill": 5,
+          "route_exit": 1,
+          "withdrawal_completed": 1
+        },
+        "r21_2_4": {
+          "player_kill": 4,
+          "route_exit": 2,
+          "withdrawal_completed": 1
+        },
+        "r21_3_1": {
+          "player_kill": 6,
+          "route_exit": 2,
+          "withdrawal_completed": 1
+        },
+        "r21_3_2": {
+          "player_kill": 3,
+          "route_exit": 2,
+          "withdrawal_completed": 2
+        },
+        "r21_3_3": {
+          "player_kill": 1,
+          "route_exit": 6
+        },
+        "r21_3_4": {
+          "player_kill": 8,
+          "withdrawal_completed": 1
+        },
+        "r21_4_1": {
+          "player_kill": 4,
+          "route_exit": 2,
+          "withdrawal_completed": 1
+        },
+        "r21_4_2": {
+          "player_kill": 5,
+          "route_exit": 5
+        },
+        "r21_4_3": {
+          "player_kill": 5,
+          "route_exit": 1
+        },
+        "r21_4_4": {
+          "player_kill": 4,
+          "route_exit": 2,
+          "withdrawal_completed": 1
+        },
+        "r21_4_5": {
+          "player_kill": 5,
+          "route_exit": 1,
+          "withdrawal_completed": 1
+        },
+        "r21_5_1": {
+          "player_kill": 7,
+          "route_exit": 2,
+          "withdrawal_completed": 1
+        },
+        "r21_5_2": {
+          "player_kill": 4,
+          "route_exit": 2,
+          "withdrawal_completed": 1
+        },
+        "r21_5_3": {
+          "player_kill": 5,
+          "route_exit": 3
+        },
+        "r21_5_4": {
+          "player_kill": 6,
+          "route_exit": 5
+        },
+        "r21_5_5": {
+          "player_kill": 4,
+          "route_exit": 2,
+          "withdrawal_completed": 1
+        },
+        "shedding_chamber": {
+          "player_kill": 4
+        },
+        "split_brood": {
+          "player_kill": 4,
+          "wave_clear_removal": 1,
+          "withdrawal_completed": 1
+        }
+      },
+      "clear": true,
+      "dispositions": {
+        "player_kill": 132,
+        "route_exit": 49,
+        "wave_clear_removal": 1,
+        "withdrawal_completed": 17
+      },
+      "end_tier": 9,
+      "kill_count": 132,
+      "preboss": 217.7,
+      "rank": 10,
+      "realized": 199,
+      "revision": 19,
+      "route": "the_hive",
+      "seconds": 248.0,
+      "seed": "000000000000000000000000000005e0",
+      "source_q": 4509
+    },
+    {
+      "authored": 179,
+      "boss_seconds": 90.933,
+      "by_model": {
+        "escort": {
+          "route_exit": 1
+        },
+        "ghostwing": {
+          "player_kill": 1
+        },
+        "grappler": {
+          "player_kill": 2
+        },
+        "lens": {
+          "player_kill": 30
+        },
+        "needle": {
+          "player_kill": 55,
+          "route_exit": 27
+        },
+        "picket": {
+          "player_kill": 4
+        },
+        "pylon": {
+          "player_kill": 2
+        },
+        "rook": {
+          "player_kill": 34,
+          "route_exit": 9
+        },
+        "scout": {
+          "player_kill": 2
+        },
+        "wellwright": {
+          "player_kill": 2
+        },
+        "wraith": {
+          "route_exit": 9
+        }
+      },
+      "by_origin": {
+        "added_count_slot": {
+          "player_kill": 68,
+          "route_exit": 31
+        },
+        "other": {
+          "player_kill": 64,
+          "route_exit": 15
+        }
+      },
+      "by_wave": {
+        "flyby": {
+          "player_kill": 1
+        },
+        "lagrange_pocket": {
+          "player_kill": 1
+        },
+        "lens_array": {
+          "player_kill": 2
+        },
+        "r22_1_1": {
+          "player_kill": 6,
+          "route_exit": 2
+        },
+        "r22_1_2": {
+          "player_kill": 7,
+          "route_exit": 1
+        },
+        "r22_1_3": {
+          "player_kill": 5,
+          "route_exit": 3
+        },
+        "r22_1_4": {
+          "player_kill": 6,
+          "route_exit": 1
+        },
+        "r22_1_5": {
+          "player_kill": 1,
+          "route_exit": 6
+        },
+        "r22_2_1": {
+          "player_kill": 7
+        },
+        "r22_2_2": {
+          "player_kill": 6,
+          "route_exit": 2
+        },
+        "r22_2_3": {
+          "player_kill": 1,
+          "route_exit": 6
+        },
+        "r22_2_4": {
+          "player_kill": 4,
+          "route_exit": 2
+        },
+        "r22_2_5": {
+          "player_kill": 6,
+          "route_exit": 1
+        },
+        "r22_3_1": {
+          "player_kill": 6,
+          "route_exit": 2
+        },
+        "r22_3_2": {
+          "player_kill": 6,
+          "route_exit": 2
+        },
+        "r22_3_3": {
+          "player_kill": 7,
+          "route_exit": 1
+        },
+        "r22_3_4": {
+          "player_kill": 4
+        },
+        "r22_3_5": {
+          "player_kill": 7,
+          "route_exit": 1
+        },
+        "r22_4_1": {
+          "player_kill": 7,
+          "route_exit": 1
+        },
+        "r22_4_2": {
+          "player_kill": 6
+        },
+        "r22_4_3": {
+          "player_kill": 1,
+          "route_exit": 6
+        },
+        "r22_4_4": {
+          "player_kill": 5
+        },
+        "r22_4_5": {
+          "player_kill": 7,
+          "route_exit": 1
+        },
+        "r22_5_1": {
+          "player_kill": 6,
+          "route_exit": 2
+        },
+        "r22_5_2": {
+          "player_kill": 6
+        },
+        "r22_5_3": {
+          "player_kill": 1,
+          "route_exit": 5
+        },
+        "r22_5_4": {
+          "player_kill": 4
+        },
+        "r22_5_5": {
+          "player_kill": 6,
+          "route_exit": 1
+        }
+      },
+      "clear": true,
+      "dispositions": {
+        "player_kill": 132,
+        "route_exit": 46
+      },
+      "end_tier": 12,
+      "kill_count": 132,
+      "preboss": 229.5,
+      "rank": 9,
+      "realized": 178,
+      "revision": 19,
+      "route": "event_horizon",
+      "seconds": 320.433,
+      "seed": "000000000000000000000000000005e1",
+      "source_q": 5226
+    },
+    {
+      "authored": 199,
+      "boss_seconds": 36.75,
+      "by_model": {
+        "bastion": {
+          "player_kill": 1
+        },
+        "broadside": {
+          "player_kill": 2
+        },
+        "bulwark": {
+          "player_kill": 2
+        },
+        "coordinator": {
+          "player_kill": 4
+        },
+        "courier": {
+          "player_kill": 7,
+          "route_exit": 1
+        },
+        "dreadnought": {
+          "player_kill": 3
+        },
+        "escort": {
+          "player_kill": 4,
+          "withdrawal_completed": 5
+        },
+        "ghostwing": {
+          "route_exit": 1
+        },
+        "guard": {
+          "player_kill": 8
+        },
+        "lens": {
+          "player_kill": 1
+        },
+        "needle": {
+          "player_kill": 48,
+          "route_exit": 33
+        },
+        "picket": {
+          "player_kill": 4
+        },
+        "relay": {
+          "player_kill": 3
+        },
+        "rook": {
+          "player_kill": 35,
+          "route_exit": 19
+        },
+        "wraith": {
+          "route_exit": 5
+        }
+      },
+      "by_origin": {
+        "added_count_slot": {
+          "player_kill": 54,
+          "route_exit": 49
+        },
+        "other": {
+          "player_kill": 68,
+          "route_exit": 10,
+          "withdrawal_completed": 5
+        }
+      },
+      "by_wave": {
+        "fleet_gate": {
+          "player_kill": 1
+        },
+        "picket_line": {
+          "player_kill": 2
+        },
+        "r23_1_1": {
+          "player_kill": 4,
+          "route_exit": 3
+        },
+        "r23_1_2": {
+          "player_kill": 6,
+          "route_exit": 4
+        },
+        "r23_1_3": {
+          "player_kill": 5,
+          "route_exit": 4
+        },
+        "r23_1_4": {
+          "player_kill": 7,
+          "withdrawal_completed": 2
+        },
+        "r23_1_5": {
+          "player_kill": 6,
+          "route_exit": 3
+        },
+        "r23_1_6": {
+          "player_kill": 2,
+          "route_exit": 6
+        },
+        "r23_1_7": {
+          "player_kill": 3,
+          "route_exit": 1
+        },
+        "r23_2_1": {
+          "player_kill": 5,
+          "route_exit": 1
+        },
+        "r23_2_2": {
+          "player_kill": 8,
+          "route_exit": 2
+        },
+        "r23_2_3": {
+          "player_kill": 4,
+          "route_exit": 3
+        },
+        "r23_2_4": {
+          "player_kill": 7,
+          "route_exit": 4
+        },
+        "r23_2_5": {
+          "player_kill": 1,
+          "route_exit": 7
+        },
+        "r23_2_6": {
+          "player_kill": 8,
+          "route_exit": 2
+        },
+        "r23_2_7": {
+          "player_kill": 4,
+          "route_exit": 2,
+          "withdrawal_completed": 1
+        },
+        "r23_2_8": {
+          "player_kill": 7,
+          "route_exit": 2
+        },
+        "r23_3_1": {
+          "player_kill": 10,
+          "route_exit": 3
+        },
+        "r23_3_2": {
+          "player_kill": 4
+        },
+        "r23_3_3": {
+          "player_kill": 5,
+          "route_exit": 1
+        },
+        "r23_3_4": {
+          "player_kill": 5,
+          "route_exit": 1
+        },
+        "r23_3_5": {
+          "player_kill": 3,
+          "route_exit": 2,
+          "withdrawal_completed": 2
+        },
+        "r23_3_6": {
+          "player_kill": 3,
+          "route_exit": 4
+        },
+        "r23_3_7": {
+          "player_kill": 4,
+          "route_exit": 3
+        },
+        "r23_3_8": {
+          "player_kill": 4,
+          "route_exit": 1
+        },
+        "relay_wall": {
+          "player_kill": 4
+        }
+      },
+      "clear": true,
+      "dispositions": {
+        "player_kill": 122,
+        "route_exit": 59,
+        "withdrawal_completed": 5
+      },
+      "end_tier": 14,
+      "kill_count": 122,
+      "preboss": 210.45,
+      "rank": 12,
+      "realized": 186,
+      "revision": 19,
+      "route": "final_armada",
+      "seconds": 247.2,
+      "seed": "000000000000000000000000000005e2",
+      "source_q": 6522
+    }
+  ]
+}

@@ -115,7 +115,7 @@ def main():
         for r in raw:
             k=context_key(r); rows=r.get("actual_source_tuning",[])
             require(bool(rows) and len({x["slot"] for x in rows})==len(rows),"Missing actual source tuning")
-            require(all(x["interval_scale"] in (1.0,0.9,0.81,0.729,0.6561,0.59049,0.531441,0.4782969,0.43046721) and x["rate"] in (1,2) and x["health"]>=0 for x in rows),"Invalid tuning source")
+            require(all(x["interval_scale"] in (1.0,0.9,0.81,0.729,0.6561,0.59049,0.531441,0.4782969,0.43046721,0.387420489) and x["rate"] in (1,2) and x["health"]>=0 for x in rows),"Invalid tuning source")
             if k not in by_context: by_context[k]=rows
             require(by_context[k]==rows,"Tuning changed across fittings")
         for k,rows in by_context.items():

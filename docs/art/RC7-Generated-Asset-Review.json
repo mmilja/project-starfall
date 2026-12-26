@@ -1,0 +1,36 @@
+{
+  "reviewed_commit": "ebc3faa2be23e74a3cb98a80e0e2528148ac440d",
+  "reviewed_game_tree": "520dee42a9473bf0c188e7f64ce25b0f94f2c07f",
+  "import_count": 1042,
+  "manifest_sha256": "449fa6f8c432fac24c8d4885077e00e7a460c1e52f24abd42461c6019d73e533",
+  "families": {
+    "art/crimson_nebula": 1,
+    "art/dead_colony": 10,
+    "art/derelict_belt": 4,
+    "art/enemies": 6,
+    "art/event_horizon": 3,
+    "art/final_armada": 1,
+    "art/hive": 1,
+    "art/orbital": 18,
+    "art/remix": 9,
+    "art/vanguard": 899,
+    "rc/art/ceramic_console.svg": 1,
+    "rc/art/enemy_roles": 42,
+    "rc/art/flagships": 26,
+    "rc/art/flight_console.svg": 1,
+    "rc/art/pickups": 2,
+    "rc/art/sectors": 12,
+    "rc/art/world_sources": 6
+  },
+  "exact_original_archive_matches": 490,
+  "source_derivations_or_in_project_authored": 552,
+  "evidence": {
+    "original packs": "Eight original Starfall archives; verified split hashes and internal READMEs/source prompts. docs/art/C07-orbital-assets.md; assets/packs/README.md; game/art/vanguard/README.md.",
+    "vanguard derived": "Original per-style fitting and cue vectors, derivative geometry and livery art; game/art/vanguard/README.md; docs/art/L03-mastery-liveries.md; docs/prototype/O04/Credits.txt; docs/art/RC5-Vanguard-Mounts.md; docs/prototype/N04/Anchor-Shot.md.",
+    "campaign and historical authored vector/audio": "game/art/dead_colony/PROVENANCE.md; game/art/crimson_nebula/PROVENANCE.md; docs/prototype/O04/Credits.txt (Phase I, N original contributor art and sound); docs/prototype/Final-Armada-waves.md; docs/prototype/RC2-R11/README.md. Orbital original synthesized loop/cues in original pack.",
+    "role hulls": "game/rc/art/enemy_roles/README.md; game/rc/art/enemy_roles/ceramic/README.md; docs/design/RC7-V04-Picket.md; V05-Bulwark, V07-Ghostwing, V08-Brood-Carrier, V09-Fitted-Lens-Artillery-and-Recognition (approved generated six-hull source).",
+    "flagships and scenery": "game/rc/art/flagships/README.md and subfamily READMEs; game/rc/art/sectors/README.md; game/rc/art/world_sources/README.md; docs/art/ceramic-armada/README.md; RC5 sector integration documents.",
+    "interface and pickups": "docs/prototype/RC2-R02/README.md; docs/prototype/RC2-R14/README.md; docs/art/RC5-Interface-Integration.md; docs/art/RC5-Ceramic-Drops.md; docs/art/Ceramic-Reset-Plan.md."
+  },
+  "limitations": "Source records substantiate project origin; no third-party media identified. All 790 SVG files checked for no external or embedded image references. File hash pins reviewed sources, does not itself prove authorship. Engine terms are separate. Any new/changed imported file requires reviewed source evidence and updated fingerprint; no automatic blessing."
+}

@@ -73,7 +73,7 @@ func verify()->void:
 	var shards:=int(option("--shards","1"));var shard:=int(option("--shard","0"))
 	var limit:=int(option("--limit","0"))
 	var revision:=int(option("--revision","2"))
-	if revision not in [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17]:
+	if revision not in [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,19]:
 		printerr("L22 unsupported pressure revision: ",revision);quit(1);return
 	var source_only:=option("--source-only","0")=="1"
 	var reaction_ms_arg:=option("--reaction-ms","0")

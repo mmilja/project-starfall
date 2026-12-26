@@ -47,12 +47,21 @@ const NEXT_BUDGET_LAYOUTS:=preload("res://combat/pressure/budget_increment_2_lay
 const THIRD_BUDGET_LAYOUTS:=preload("res://combat/pressure/budget_increment_3_layouts.gd")
 const FOURTH_BUDGET_LAYOUTS:=preload("res://combat/pressure/budget_increment_4_layouts.gd")
 const FIFTH_BUDGET_LAYOUTS:=preload("res://combat/pressure/budget_increment_5_layouts.gd")
+const SIXTH_BUDGET_LAYOUTS:=preload("res://combat/pressure/budget_increment_6_layouts.gd")
 # Per-packet price and all geometry caps remain unchanged. Revision 8 is
 # a bounded private sector experiment with more paid authored entries.
 const COUNT_SECTOR_LIMIT:=6144
 const BUDGET_SECTOR_LIMIT:=8192
+# Zero is an explicitly uncapped sector ledger for the new nonbanking
+# calibration revision. Historical signed profiles retain their old limits.
+const UNCAPPED_SECTOR_LIMIT:=0
 static func sector_q_limit(revision:int)->int:
+	if revision==19:return UNCAPPED_SECTOR_LIMIT
 	return BUDGET_SECTOR_LIMIT if revision in [12,13,14,15,16,17] else (COUNT_SECTOR_LIMIT if revision in [8,9,10,11] else Price.MAX_Q)
+
+static func sector_q_fits(revision:int,total:int)->bool:
+	var limit:=sector_q_limit(revision)
+	return total>0 and (limit==UNCAPPED_SECTOR_LIMIT or total<=limit)
 
 static func _bad(reason:String)->Dictionary:return {"ok":false,"reason":reason}
 
@@ -1213,6 +1222,7 @@ static func apply_pressure_revision(enc:CombatEncounter,w:WaveDefinition,route:S
 	if revision>=15:layouts.append_array(THIRD_BUDGET_LAYOUTS.LAYOUTS.get(w.id,[]))
 	if revision>=16:layouts.append_array(FOURTH_BUDGET_LAYOUTS.LAYOUTS.get(w.id,[]))
 	if revision>=17:layouts.append_array(FIFTH_BUDGET_LAYOUTS.LAYOUTS.get(w.id,[]))
+	if revision==19:layouts.append_array(SIXTH_BUDGET_LAYOUTS.LAYOUTS.get(w.id,[]))
 	for i in layouts.size():
 		if not _add_count_actor(enc,w,"%s_count_%d"%[w.id,i],right,route,layouts[i]):return _bad("Missing extra physical source")
 	baseline.extra_count=layouts.size()
@@ -1302,7 +1312,7 @@ static func _pool(template:String,variants:Array,route:="",wave_id:="pool",press
 
 
 static func compile(route:String,seed:String,recipe:String,historical_normal:=false,historical_paced:=false,pressure_revision:=0)->Dictionary:
-	if pressure_revision not in [0,Shared.VERSION,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17] or (pressure_revision!=0 and (historical_normal or historical_paced)):return _bad("Unknown or historical shared base revision")
+	if pressure_revision not in [0,Shared.VERSION,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,19] or (pressure_revision!=0 and (historical_normal or historical_paced)):return _bad("Unknown or historical shared base revision")
 	if historical_paced and (recipe!="r38_expert" or historical_normal):return _bad("Historical paced source requires exact released Expert recipe")
 	if historical_normal and recipe!=NormalRecipes.get(route):return _bad("Historical Normal source requires exact route recipe")
 	var specs:=recipe_for(route,recipe,historical_normal or historical_paced)
@@ -1477,7 +1487,7 @@ static func compile(route:String,seed:String,recipe:String,historical_normal:=fa
 		row.start_q=total;total+=cost;row.end_q=total;row.debit_q=cost
 		if row.kind=="gate":gates[wave.id]=row.start_q
 		row.make_read_only();receipts.append(row)
-	if gates.size()!=2 or receipts.back().kind!="terminal" or total>sector_q_limit(pressure_revision):return _bad("Bad gates or finite total")
+	if gates.size()!=2 or receipts.back().kind!="terminal" or not sector_q_fits(pressure_revision,total):return _bad("Bad gates or finite total")
 	receipts.make_read_only()
 	var manifest:={"ok":true,"version":VERSION,"route":route,"seed":seed,"recipe":recipe,"encounter":enc,"base":base,"base_signature":Pacing.signature(base.encounter),"source_signature":Pacing.signature(enc),"receipts":receipts,"total_q":total,"gates":gates,"wave_map":wave_map,"old_to_new":mapping,"added":added,"pools":pools,"tuned":tuned,"proofs":proofs}
 	if pressure_revision!=0:manifest.pressure_revision=pressure_revision

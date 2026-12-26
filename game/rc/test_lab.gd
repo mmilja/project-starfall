@@ -12,6 +12,9 @@ const MODES := ["Normal","Expert","Bullet Hell"] # historical source fixture
 const DISPLAY_MODES := ["Normal","Expert","Bullet Hell","Expert Bullet Hell"]
 const STRESS_MODE := "Bullet Hell ×2"
 const CALIBRATED_REVISION:=17
+static func selected_calibration()->int:
+	return Scope.RC7_PRESSURE if Scope.rc7_active() else CALIBRATED_REVISION
+
 const MENU_MODES := ["Normal","Expert","Bullet Hell","Expert Bullet Hell",STRESS_MODE]
 
 static func fresh() -> Node:
@@ -73,7 +76,7 @@ static func mount(store: Node, mode: String, route: String, rank: int, draft: Di
 # the exact densified source. The historical 1-sector fixture remains callable
 # by previous source tests, never by the private RC menu.
 static func mount_current(store:Node,mode:String,route:String,rank:int,draft:Dictionary,boss_only:=false,calibration_revision:=0)->Node:
-	if not Scope.lab_store(store) or mode not in MENU_MODES or calibration_revision not in [0,CALIBRATED_REVISION]:return null
+	if not Scope.lab_store(store) or mode not in MENU_MODES or calibration_revision not in [0,CALIBRATED_REVISION,selected_calibration()]:return null
 	if calibration_revision!=0 and (boss_only or not bool(store.get_meta("starfall_rc3_lab_strategy",false))):return null
 	if mode==STRESS_MODE and (boss_only or not bool(store.get_meta("starfall_rc3_lab_strategy",false))):return null
 	var expert:=mode in ["Expert","Expert Bullet Hell"]
@@ -109,7 +112,7 @@ static func mount_encounter_spec(store:Node,rank:int,draft:Dictionary,spec:Dicti
 	var scene:=mount_current(store,mode,route,rank,draft,false)
 	if scene==null:return null
 	var revision:int=spec.get("pressure_revision",0)
-	if revision not in [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17]:scene.free();return null
+	if revision not in [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,19]:scene.free();return null
 	scene._lab_pressure_revision=revision
 	scene._lab_packet_spec=spec.duplicate(true)
 	scene._lab_packet_draft=draft.duplicate(true)
