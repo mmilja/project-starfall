@@ -114,6 +114,14 @@ jobs:
           $commit = (git rev-parse HEAD).Trim()
           python tools/rc7_l41_pck_inventory.py $zip --archive-sha256 $digest --source $commit --source-checkout . --out (Join-Path $out 'inventory')
           if ($LASTEXITCODE -ne 0) { throw 'Candidate pack inventory failed' }
+      - name: Enforce generated-only source review before ZIP distribution
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $out = Join-Path $env:RUNNER_TEMP 'rc7-l41'
+          $zip = (Get-ChildItem $out -Filter '*.zip' | Select-Object -First 1).FullName
+          python tools/rc7_generated_asset_gate.py $zip (Join-Path $out 'inventory') docs/art/RC7-Generated-Asset-Review.json --receipt (Join-Path $out 'inventory/generated-origin-receipt.json')
+          if ($LASTEXITCODE -ne 0) { throw 'Generated-only asset gate failed; candidate will not be uploaded' }
       - name: Upload native technical candidate and verification
         uses: actions/upload-artifact@v4
         with:
