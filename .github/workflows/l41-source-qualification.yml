@@ -1,0 +1,62 @@
+name: L41 shared-base source qualification
+on:
+  pull_request:
+    types: [opened, synchronize]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  source:
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.head.ref == 'lab/l41-delayed-base'
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        route: [orbital_defense, dead_colony, crimson_nebula, the_hive, event_horizon, final_armada, clocks]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Install exact editor and import
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/l41" "$RUNNER_TEMP/godot"
+          curl -fsSL --retry 2 https://github.com/godotengine/godot-builds/releases/download/4.7.2-stable/Godot_v4.7.2-stable_linux.x86_64.zip -o "$RUNNER_TEMP/godot.zip"
+          unzip -q "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP/godot"
+          godot="$RUNNER_TEMP/godot/Godot_v4.7.2-stable_linux.x86_64"
+          chmod +x "$godot"
+          echo "GODOT=$godot" >> "$GITHUB_ENV"
+          "$godot" --headless --path game --editor --import --quit > "$RUNNER_TEMP/l41/import.log" 2>&1
+          git rev-parse HEAD > "$RUNNER_TEMP/l41/source.txt"
+          git rev-parse HEAD:game > "$RUNNER_TEMP/l41/game-tree.txt"
+      - name: Exact source and directed proofs
+        env:
+          ROUTE: ${{ matrix.route }}
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/l41"
+          export XDG_DATA_HOME="$out/data"
+          if [ "$ROUTE" = clocks ]; then
+            "$GODOT" --headless --path game --script ../tools/l41_direct_interval_audit.gd > "$out/direct.log" 2>&1
+            grep -Fx 'L41 actual direct failures=0' "$out/direct.log"
+            "$GODOT" --headless --path game --script ../tools/l41_group_cadence_audit.gd > "$out/group.log" 2>&1
+            grep -Fx 'L41 actual group failures=0' "$out/group.log"
+            "$GODOT" --headless --path game --script ../tools/l41_terminal_rate_audit.gd > "$out/terminal.log" 2>&1
+            grep -Fx 'L41 boss checked=12 failures=0' "$out/terminal.log"
+            grep -Fx 'L41 boss cancellation checked=4' "$out/terminal.log"
+          else
+            "$GODOT" --headless --path game --script ../tools/l41_paid_budget_audit.gd -- "$ROUTE" > "$out/paid.log" 2>&1
+            grep -Fx 'L41 paid source failures=0' "$out/paid.log"
+            "$GODOT" --headless --path game --script ../tools/l41_increment_modes_audit.gd -- "$ROUTE" > "$out/source.log" 2>&1
+          grep -Fx 'L41 derived checked=2 stress=1 failures=0' "$out/source.log"
+          "$GODOT" --headless --path game --script ../tools/l41_reprise_source_probe.gd -- "$ROUTE" > "$out/reprise.log" 2>&1
+          grep -Fx 'L41 SUMMARY count=3 failures=0' "$out/reprise.log"
+          fi
+          if grep -E 'SCRIPT ERROR:|^ERROR:' "$out"/*.log | grep -v 'resources still in use at exit'; then exit 1; fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: l41-source-${{ matrix.route }}
+          path: |
+            ${{ runner.temp }}/l41/*.log
+            ${{ runner.temp }}/l41/*.txt
