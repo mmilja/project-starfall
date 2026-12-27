@@ -1,0 +1,20 @@
+{
+  "checks": {
+    "exact_native_build_receipt": true,
+    "exact_archive_components": true,
+    "exact_engine_notice_hashes": true,
+    "exact_reviewed_import_count": true,
+    "exact_reviewed_asset_fingerprint": true,
+    "candidate_archive_matches_inventory": true,
+    "engine_notices_in_inventory": true,
+    "all_source_families_reviewed": true
+  },
+  "archive_sha256": "b73f51841bb8866d486579fd8d903c3868c482139110fe54f0a77e290f3dd6aa",
+  "commit": "ce59c95793b1e68ed25870a6572e30959dd8ca00",
+  "game_tree": "f88ae3b0e51aadf80b2a043db747ed433ea604e8",
+  "pck_sha256": "31fc76d10647a2cd118f5e4d0fdb8b91ccbd4c88d4db2bf6ed81ff277f83bbad",
+  "source_review_sha256": "c2f49dae7cda0d6b7c1ab1f67d59d21b15cddc9efa1cb39c68b4ff41905a5308",
+  "manifest_sha256": "515ebd1efc0732d1e502304b7e1aa398869d10adb84406aff68e85cf3b343d36",
+  "imports": 1055,
+  "review_scope": "Original project-created media and derivatives; engine dependency notices separately bundled."
+}

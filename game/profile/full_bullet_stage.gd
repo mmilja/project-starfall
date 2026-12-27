@@ -48,7 +48,11 @@ func begin_attempt(store:Node,scene:Node)->Dictionary:
 	if not _active or store!=_store or not Scope.integrated_identity(store) or not is_instance_valid(scene) or scene.get_instance_id()!=_issued_scene:return {}
 	var seed:=_allocator.allocate(FullRecords.domain(_mode)) if _diagnostic_seed.is_empty() else _diagnostic_seed
 	_diagnostic_seed={}
-	while seed.root==_attempt.get("receipt","") or _prior_stages.any(func(row):return row.core.receipt==seed.root):seed=_allocator.allocate(FullRecords.domain(_mode))
+	if Scope.campaign_pressure(store)==20:
+		seed=load("res://rc/rc7_cyclic_seed_bank.gd").choose(stage_route(),FullRecords.domain(_mode),[_attempt.get("receipt","")]+_prior_stages.map(func(row):return row.core.receipt))
+		if seed.is_empty():return {}
+	else:
+		while seed.root==_attempt.get("receipt","") or _prior_stages.any(func(row):return row.core.receipt==seed.root):seed=_allocator.allocate(FullRecords.domain(_mode))
 	_attempt=Expanded.deep_freeze({"origin":_origin,"route":stage_route(),"entry":_entry,"seed":seed,"receipt":seed.root,"revision":_prior_stages.size()})
 	_snapshot={};_banked_receipt=""
 	return _attempt

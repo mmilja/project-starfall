@@ -1,0 +1,162 @@
+name: RC7 L42 cyclic isolated Windows candidate
+on:
+  pull_request:
+    types: [labeled]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  source:
+    if: github.event_name == 'workflow_dispatch' || github.event.label.name == 'rc7-l42-cyclic-verify'
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        route: [orbital_defense, dead_colony, crimson_nebula, the_hive, event_horizon, final_armada]
+        mode: [normal_campaign_contract_v1, expert_foundation_contract_v1, bullet_campaign_contract_v1, expert_bullet_campaign_contract_v1]
+      max-parallel: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Install exact Godot editor and import
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/editor" "$RUNNER_TEMP/data" "$RUNNER_TEMP/config" "$RUNNER_TEMP/cache"
+          curl -fsSL --retry 2 https://github.com/godotengine/godot-builds/releases/download/4.7.2-stable/Godot_v4.7.2-stable_linux.x86_64.zip -o "$RUNNER_TEMP/editor.zip"
+          unzip -q "$RUNNER_TEMP/editor.zip" -d "$RUNNER_TEMP/editor"
+          godot="$RUNNER_TEMP/editor/Godot_v4.7.2-stable_linux.x86_64"
+          chmod +x "$godot"
+          echo "GODOT=$godot" >> "$GITHUB_ENV"
+          echo "XDG_DATA_HOME=$RUNNER_TEMP/data" >> "$GITHUB_ENV"
+          echo "XDG_CONFIG_HOME=$RUNNER_TEMP/config" >> "$GITHUB_ENV"
+          echo "XDG_CACHE_HOME=$RUNNER_TEMP/cache" >> "$GITHUB_ENV"
+          "$godot" --headless --path game --editor --import --quit > "$RUNNER_TEMP/import.log" 2>&1
+          if grep '^SCRIPT ERROR:' "$RUNNER_TEMP/import.log"; then exit 1; fi
+      - name: Reproduce actual certified seed pair and compare shipped bank
+        env:
+          ROUTE: ${{ matrix.route }}
+          MODE: ${{ matrix.mode }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/certificates"
+          python tools/rc7_l42_verify_seed_bank.py roots "$ROUTE" "$MODE" > "$RUNNER_TEMP/roots.txt"
+          while read -r seed; do
+            "$GODOT" --headless --path game --script ../tools/rc7_l42_certificate_probe.gd -- "$ROUTE" "$MODE" "$seed" > "$RUNNER_TEMP/certificates/$seed.log" 2>&1
+            grep -Fx 'RC7 L42 CYCLIC BANK CERTIFIED' "$RUNNER_TEMP/certificates/$seed.log"
+            grep -Fx 'RC7 L42 runtime admission and rejection verified' "$RUNNER_TEMP/certificates/$seed.log"
+            if grep -E '^SCRIPT ERROR:|^ERROR:' "$RUNNER_TEMP/certificates/$seed.log"; then exit 1; fi
+          done < "$RUNNER_TEMP/roots.txt"
+          python tools/rc7_l42_verify_seed_bank.py verify "$ROUTE" "$MODE" --logs "$RUNNER_TEMP/certificates"
+          git rev-parse HEAD > "$RUNNER_TEMP/source.txt"
+          git rev-parse HEAD:game > "$RUNNER_TEMP/game-tree.txt"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rc7-l42-source-${{ matrix.route }}-${{ matrix.mode }}
+          path: |
+            ${{ runner.temp }}/certificates/*.log
+            ${{ runner.temp }}/source.txt
+            ${{ runner.temp }}/game-tree.txt
+  native:
+    if: github.event_name == 'workflow_dispatch' || github.event.label.name == 'rc7-l42-cyclic-verify'
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Install exact Godot editor and export template
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $version = '4.7.2'
+          $release = "https://github.com/godotengine/godot-builds/releases/download/$version-stable"
+          $editorZip = Join-Path $env:RUNNER_TEMP 'godot.zip'
+          $templates = Join-Path $env:RUNNER_TEMP 'templates.tpz'
+          curl.exe --fail --silent --show-error --location --retry 2 "$release/Godot_v$version-stable_win64.exe.zip" --output $editorZip
+          if ($LASTEXITCODE -ne 0) { throw 'Editor download failed' }
+          curl.exe --fail --silent --show-error --location --retry 2 "$release/Godot_v$version-stable_export_templates.tpz" --output $templates
+          if ($LASTEXITCODE -ne 0) { throw 'Template download failed' }
+          Expand-Archive $editorZip (Join-Path $env:RUNNER_TEMP 'godot')
+          $editor = (Get-ChildItem (Join-Path $env:RUNNER_TEMP 'godot') -Recurse -Filter '*_console.exe' | Select-Object -First 1).FullName
+          if (-not $editor) { throw 'Console editor absent' }
+          $templateDir = Join-Path $env:APPDATA "Godot/export_templates/$version.stable"
+          New-Item -ItemType Directory -Force $templateDir | Out-Null
+          python -c "import shutil,sys,zipfile; from pathlib import Path; z=zipfile.ZipFile(sys.argv[1]); n='windows_release_x86_64.exe'; shutil.copyfileobj(z.open('templates/'+n),(Path(sys.argv[2])/n).open('wb'))" $templates $templateDir
+          if ($LASTEXITCODE -ne 0) { throw 'Template extraction failed' }
+          "GODOT_EDITOR=$editor" | Out-File $env:GITHUB_ENV -Append
+      - name: Native exported real RC7 entry
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $out = Join-Path $env:RUNNER_TEMP 'rc7-l42-cyclic'
+          python tools/package_rc7_l42_cyclic.py --godot "$env:GODOT_EDITOR" --output-dir $out
+          if ($LASTEXITCODE -ne 0) { throw 'RC7 native package verification failed' }
+      - name: Verify soundtrack and effects from actual exported pack
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $out = Join-Path $env:RUNNER_TEMP 'rc7-l42-cyclic'
+          $zip = (Get-ChildItem $out -Filter '*.zip' | Select-Object -First 1).FullName
+          Expand-Archive $zip (Join-Path $out 'audio-extracted')
+          $pack = Join-Path $out 'audio-extracted/ProjectStarfall.pck'
+          $script = (Resolve-Path tools/rc7_audio_score_smoke.gd).Path
+          $log = & "$env:GODOT_EDITOR" --headless --main-pack $pack --script $script 2>&1
+          $code = $LASTEXITCODE
+          $log | Set-Content (Join-Path $out 'audio.log')
+          if ($code -ne 0 -or -not ($log | Select-String '^RC7 AUDIO score_tracks=13 variants=10 failures=0$') -or ($log | Select-String '^SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)')) { throw 'Exact RC7 audio verification failed' }
+          $script = (Resolve-Path tools/rc7_audio_transition_smoke.gd).Path
+          $log = & "$env:GODOT_EDITOR" --headless --main-pack $pack --fixed-fps 60 --script $script 2>&1
+          $code = $LASTEXITCODE
+          $log | Set-Content (Join-Path $out 'audio-transition.log')
+          if ($code -ne 0 -or -not ($log | Select-String '^RC7 AUDIO live sector and flagship transition failures=0$') -or ($log | Select-String '^SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)')) { throw 'Exact RC7 audio transition failed' }
+      - name: Verify full four-mode campaign from exact exported candidate pack
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $out = Join-Path $env:RUNNER_TEMP 'rc7-l42-cyclic'
+          $zip = (Get-ChildItem $out -Filter '*.zip' | Select-Object -First 1).FullName
+          Expand-Archive $zip (Join-Path $out 'extracted')
+          $pack = Join-Path $out 'extracted/ProjectStarfall.pck'
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'rc7-full-data'
+          $env:LOCALAPPDATA = Join-Path $env:RUNNER_TEMP 'rc7-full-local'
+          New-Item -ItemType Directory -Force $env:APPDATA,$env:LOCALAPPDATA | Out-Null
+          $script = (Resolve-Path tools/rc7_l42_four_modes_smoke.gd).Path
+          $log = & "$env:GODOT_EDITOR" --headless --main-pack $pack --fixed-fps 60 --script $script 2>&1
+          $code = $LASTEXITCODE
+          $log | Set-Content (Join-Path $out 'campaign.log')
+          $log | Select-Object -Last 25 | Write-Output
+          if ($code -ne 0 -or -not ($log | Select-String '^RC7 L42 actual four mode strategy clears=24 .*failures=0$') -or ($log | Select-String '^SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)')) { throw 'Exact RC7 full campaign verification failed' }
+      - name: Inventory the exact shipped PCK and map source assets
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $out = Join-Path $env:RUNNER_TEMP 'rc7-l42-cyclic'
+          $zip = (Get-ChildItem $out -Filter '*.zip' | Select-Object -First 1).FullName
+          $digest = (Get-FileHash $zip -Algorithm SHA256).Hash.ToLowerInvariant()
+          $commit = (git rev-parse HEAD).Trim()
+          python tools/rc7_l42_pck_inventory.py $zip --archive-sha256 $digest --source $commit --source-checkout . --out (Join-Path $out 'inventory')
+          if ($LASTEXITCODE -ne 0) { throw 'Candidate pack inventory failed' }
+      - name: Enforce generated-only source review before ZIP distribution
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $out = Join-Path $env:RUNNER_TEMP 'rc7-l42-cyclic'
+          $zip = (Get-ChildItem $out -Filter '*.zip' | Select-Object -First 1).FullName
+          python tools/rc7_generated_asset_gate.py $zip (Join-Path $out 'inventory') docs/art/RC7-L42-Audio-Generated-Asset-Review.json --receipt (Join-Path $out 'inventory/generated-origin-receipt.json')
+          if ($LASTEXITCODE -ne 0) { throw 'Generated-only asset gate failed; candidate will not be uploaded' }
+      - name: Upload native technical candidate and verification
+        uses: actions/upload-artifact@v4
+        with:
+          name: rc7-l42-cyclic-windows-${{ github.event.pull_request.head.sha || github.sha }}
+          path: |
+            ${{ runner.temp }}/rc7-l42-cyclic/*.zip
+            ${{ runner.temp }}/rc7-l42-cyclic/*.sha256
+            ${{ runner.temp }}/rc7-l42-cyclic/*.log
+            ${{ runner.temp }}/rc7-l42-cyclic/inventory/*
+      - name: Upload failed verification logs only
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rc7-l42-cyclic-windows-failed-${{ github.event.pull_request.head.sha || github.sha }}
+          path: ${{ runner.temp }}/rc7-l42-cyclic/*.log

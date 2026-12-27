@@ -2,7 +2,20 @@
 
 Use this page to pick a build and see what it has actually proved. Update it when a new phase candidate is verified. Record the PR, exact build source SHA, run, artifact, inner ZIP SHA-256 and which validation is still open. Do not equate a green Actions run or an artifact labeled “candidate” with a release.
 
-## Current published Windows playtest: RC7-L41
+## Current published Windows playtest: RC7-L42-Cyclic
+
+[Download the Windows x86-64 ZIP](https://github.com/mmilja/project-starfall/releases/download/rc7-l42-cyclic-ce59c95793b1/ProjectStarfall-RC7-L42-Cyclic-ce59c95793b1-Windows-x86_64.zip) from the [GitHub prerelease](https://github.com/mmilja/project-starfall/releases/tag/rc7-l42-cyclic-ce59c95793b1) (release ID 500012412). Extract the complete ZIP and open `ProjectStarfall.exe`. This candidate uses a separate RC7 L42 Cyclic profile; ordinary Core and earlier saves remain unchanged.
+
+| Item | Exact evidence |
+| --- | --- |
+| Source | `ce59c95793b1e68ed25870a6572e30959dd8ca00` (game tree `f88ae3b0e51aadf80b2a043db747ed433ea604e8`), [PR #481](https://github.com/mmilja/project-starfall/pull/481). |
+| ZIP SHA-256 | `b73f51841bb8866d486579fd8d903c3868c482139110fe54f0a77e290f3dd6aa` (actual public download independently verified). |
+| Native qualification | [Run 52143252783](https://github.com/mmilja/project-starfall/actions/runs/52143252783), [artifact 18000033631](https://github.com/mmilja/project-starfall/actions/runs/52143252783/artifacts/18000033631): 24/24 actual exported full-sector clears, 20 progression links, 48 exact source proofs; native launch, Retry, soundtrack and transition checks passed. [Qualification details](design/RC7-L42-Cyclic-Windows-Qualification.md). |
+| Full / focused | [21/21 full Windows jobs](https://github.com/mmilja/project-starfall/actions/runs/52143252883); [focused Windows gate](https://github.com/mmilja/project-starfall/actions/runs/52143232883). |
+| Generated-only art/audio | [Source review](art/RC7-L42-Audio-Generated-Asset-Review.json) and [exact origin receipt](art/RC7-L42-Cyclic-Generated-Origin-Receipt.json): all 1,055 imported media match reviewed project-generated sources. Godot notices included. [Publication run](https://github.com/mmilja/project-starfall/actions/runs/52172192513) independently reproduced the inventory and receipt. |
+| Open | Frozen 300 ms isolated benchmark: Normal 419/432 clear, Bullet Hell 421/432, ×2 414/432 (16 defeats, two unfinished). The agreed 50–60% stress target is not met. Human enjoyment, difficulty, readability, sound comfort and reference-PC performance remain open. |
+
+## Previous published Windows playtest: RC7-L41
 
 [Download the Windows x86-64 ZIP](https://github.com/mmilja/project-starfall/releases/download/rc7-l41-ebc3faa2be23/ProjectStarfall-RC7-L41-ebc3faa2be23-Windows-x86_64.zip) from the [GitHub prerelease](https://github.com/mmilja/project-starfall/releases/tag/rc7-l41-ebc3faa2be23) (release ID 498740402). Extract both executable and PCK together; the build uses a separate RC7 L41 profile. Ordinary Core remains unchanged.
 
@@ -97,7 +110,7 @@ GitHub reported the I05 artifact expires on **8 March 2027 at 21:29 UTC**. After
 
 ## Release check: inventory the shipped game pack
 
-**Required for every future candidate.** RC7-L41 has completed the exact generated-only inventory check above. Complete this check on each new candidate proposed for public release. The [Windows export preset](../game/export_presets.cfg#L8-L10) currently selects all project resources. The [archive verifier](../tools/check_windows_candidate.py) checks the files in the outer ZIP; that inventory does not enumerate the resources inside `ProjectStarfall.pck`.
+**Required for every future candidate.** RC7-L42-Cyclic and the earlier RC7-L41 have completed the exact generated-only inventory checks above. Complete this check on each new candidate proposed for public release. The [Windows export preset](../game/export_presets.cfg#L8-L10) currently selects all project resources. The [native packaging verifier](../tools/package_rc7_l42_cyclic.py) checks the outer ZIP and extracted entry; the [PCK inventory verifier](../tools/rc7_l42_pck_inventory.py) enumerates the resources inside `ProjectStarfall.pck`.
 
 1. Record the candidate source SHA, artifact ID, and inner ZIP SHA-256. Enumerate the contents of the actual `ProjectStarfall.pck` from that artifact, not just files referenced by public scenes. Retain the full list with the candidate evidence.
 2. Map each shipped art, audio, font, or other asset family to its source, creator or provider, redistribution permission or applicable terms, and required notice. Group files only if their source and terms match. Start with the [Orbital manifest](../assets/catalogs/orbital-defense/asset_manifest.json), [Dead Colony provenance](../game/art/dead_colony/PROVENANCE.md), [Crimson provenance](../game/art/crimson_nebula/PROVENANCE.md), [Vanguard kit notes](../game/art/vanguard/README.md), and [I05 credits](prototype/I05/Credits.txt). Prioritize later-sector and remix assets and imported style kits where the packaged credits are collective rather than file-specific.

@@ -88,6 +88,17 @@ func certify_cyclic_lab_route(store:Node)->Dictionary:
 	_cyclic_periods=periods
 	return result
 
+# Banked candidate: authenticated newly installed actual campaign source.
+# The scene may be a Retry, so old time/actors are reset by the existing
+# restart transaction, not used as authority for the newly compiled source.
+func admit_cyclic_campaign(store:Node,authority:RefCounted,scene:Node)->bool:
+	if preload("res://rc/private_scope.gd").campaign_pressure(store)!=20 or authority==null or not is_instance_valid(scene) or not authority.authorizes_strategy(_strategy_manifest,scene) or not is_same(_strategy_manifest,scene.private_strategy_manifest()) or not validation_errors.is_empty() or _lab_packet_index>=0:return false
+	var receipt:Dictionary=load("res://rc/rc7_cyclic_seed_bank.gd").admit(_strategy_manifest,core_sector_rewards)
+	if receipt.is_empty():return false
+	_cyclic_flights=true
+	_cyclic_periods=receipt.periods
+	return true
+
 func enable_cyclic_flight_fixture(periods:Dictionary={}) -> bool:
 	if _time != 0.0 or not live_enemies.is_empty():return false
 	_cyclic_flights = true
@@ -485,6 +496,9 @@ func configure_lab_packet(store:Node,spec:Dictionary)->bool:
 
 
 func detach_private_rc2()->void:
+	var discard_cyclic_attempt:=_cyclic_flights
+	_cyclic_flights=false
+	_cyclic_periods.clear()
 	_lab_packet_index=-1;_lab_packet_end=-1;lab_packet_finished=false
 	if _rc2_base.is_empty():return
 	if _return_reserve!=null:_return_reserve.reset()
@@ -498,6 +512,19 @@ func detach_private_rc2()->void:
 		if _volatile_deaths!=null:_volatile_deaths.reset()
 		_existing_class_plans=null;_support_role_plans=null;_commander_orders=null;_volatile_deaths=null
 		_strategy_manifest={}
+	if discard_cyclic_attempt:
+		# Retry abandons the old physical attempt before installing a
+		# different certified seed. Never admit new grammar over live actors.
+		live_enemies.clear()
+		withdrawal_notices.clear()
+		mines.clear()
+		belt.clear()
+		activations.clear()
+		_cycle_curves.clear()
+		_cycle_rails.clear()
+		_cycle_rail_slots.clear()
+		_cycle_curve_tail_until=-INF
+		_time=0.0
 	_encounter=_rc2_base.encounter
 	_catalog=EncounterCatalog.new(_encounter,_field)
 	validation_errors=_catalog.errors
@@ -731,7 +758,7 @@ func install_return_reserve(certificate:Dictionary,store:Node,recovery:RefCounte
 	var registry=load("res://combat/strategy/return_reserve.gd")
 	if certificate.has("budget_limit"):
 		var revision:int=_strategy_manifest.get("base",{}).get("pressure_revision",0)
-		var authenticated_rc7:=scope.campaign_pressure(store)==19 and revision==19
+		var authenticated_rc7:=revision in [19,20] and scope.campaign_pressure(store)==revision
 		if not (scope.lab_store(store) or authenticated_rc7) or _strategy_manifest.is_empty() or revision not in [8,9,10,11,12,13,14,15,16,17,19,20] or _strategy_manifest.get("return_certificate",{})!=certificate:return false
 		# Only admitted revision-19/20 Lab or isolated revision-19 RC7
 		# campaign manifests may use uncapped sector debit; retain old receipts.
