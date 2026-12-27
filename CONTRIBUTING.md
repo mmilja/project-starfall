@@ -1,6 +1,6 @@
 # Contributing to Project Starfall
 
-Start with the [README](README.md), the [documentation index](docs/README.md), and [current design decisions](docs/design/CURRENT.md). From the repo root, use the same Godot **4.7.2 stable** editor as [Windows playtest CI](.github/workflows/windows-playtest.yml). Import once after a fresh checkout:
+Start with the [README](README.md), the [documentation index](docs/README.md), and [current design decisions](docs/design/CURRENT.md). From the repo root, use the same Godot **4.7.2 stable** editor as [Windows playtest CI](.github/workflows/windows-playtest.yml). Use the [documentation standard](docs/Documentation-Standard.md) when adding or revising specifications; decisions and restrictions link to [the register](docs/high-level/Decisions-and-Restrictions.md). Import once after a fresh checkout:
 
 ```sh
 godot --headless --path game --editor --import --quit

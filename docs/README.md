@@ -12,6 +12,17 @@ Start here instead of browsing every historical phase. This index distinguishes 
 | Contribute or run tests | [Contribution guide](../CONTRIBUTING.md), [CI checkpoint policy](prototype/CI-Five-PR-Checkpoint-Policy.md) |
 | Find an earlier phase, task, or test run | [Prototype and historical index](prototype/README.md) |
 
+## Documentation by level
+
+| Level | Purpose | Entry point |
+| --- | --- | --- |
+| High-level | Vision, scope, approved decisions and restrictions | [High-level](high-level/README.md) · [Decision register](high-level/Decisions-and-Restrictions.md) |
+| Mid-level | Player-visible system contracts and acceptance | [Mid-level](mid-level/README.md) |
+| Low-level | Code, implementation plans, tests, interfaces and operational checks | [Low-level](low-level/README.md) |
+| Evidence and history | Exact measured results and superseded phase records | [Evidence](design/evidence/README.md) · [Historical records](prototype/README.md) |
+
+Use the [documentation standard](Documentation-Standard.md) for tone, terminology, decision traceability and document structure. Existing reports retain their original file paths to preserve links; the four entry points are the logical groups.
+
 ## How to read the history
 
 The main branch contains several kinds of Markdown: approved design contracts, proposals, implementation plans, historical phase reports and empirical evidence. A plan describes intent, not proof of implementation. A passing test is not a human playtest. A prepared candidate is not a published download.

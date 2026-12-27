@@ -2,6 +2,8 @@
 
 **Decision snapshot: 27 December 2026.** This is a navigation and reconciliation layer, not a new game design or balance approval. Read source-specific specifications and exact commit receipts for details. The current published Windows playtest is described in [Windows candidates](../Windows-Candidates.md); newer experimental work is not automatically part of the ordinary Core profile.
 
+Read the [high-level decision register](../high-level/Decisions-and-Restrictions.md) for numbered decisions and restrictions, and the [system map](../mid-level/README.md) or [implementation map](../low-level/README.md) for detail.
+
 ## Game identity and scope
 
 Starfall is a Classic top-down arcade shooter where firepower is survivability, player decisions about what to shoot matter, and recovered enemy technology changes the available fitting choices. The six current sectors are vertical slices, not the final campaign length. Prove fun, readability and meaningful challenge before adding further regions, a branching star map or a longer campaign.
