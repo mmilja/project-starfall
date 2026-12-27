@@ -1,6 +1,6 @@
 # Starfall field guide
 
-**Historical Legacy/prototype guide.** The controls, tier caps, Wide option, active shield and route names illustrated below predate current Core. Do not treat them as current player instructions. The latest visual source of truth is the [unified art direction bible](Starfall-Art-Direction-Bible.md); current gameplay/progression and presentation revisions are defined in the [RC3–RC5 follow-up](../design/Starfall-RC3-RC5-Playtest-Followup-Design.md). Update these explainer illustrations with the corresponding current presentation/asset work rather than silently mixing generations.
+> **Historical guide.** The controls, tier caps, Wide option, active shield/reflection and optional route names illustrated below predate current Core. Do not treat them as current player instructions. See [current decisions](../design/CURRENT.md), [the README](../../README.md) and [current art direction](README.md). Original illustrations and descriptions are retained as historical reference; update illustrations only against the corresponding accepted current presentation.
 
 A visual quick-start for the current prototype. These diagrams explain game rules; they aren't screenshots or a public release announcement. See the [Windows candidate index](../Windows-Candidates.md) for what was verified on each downloadable build.
 

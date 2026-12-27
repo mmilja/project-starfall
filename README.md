@@ -13,9 +13,11 @@ Project Starfall is a fast-paced arcade space shooter where every upgrade makes 
 - **Six distinct sectors.** Face 24 enemy types, coordinated formations, armor, gravity hazards and multi-part flagships. Randomized encounters make each run different.
 - **Four ways to play.** Progress through the campaign, replay unlocked sectors, or test your skills in Expert, Bullet Hell and Expert Bullet Hell.
 
-## Play from source
+## Play
 
-Starfall is in active development. RC7 is the current qualified gameplay foundation; difficulty and encounter tuning are ongoing. No public executable release is available yet.
+Starfall is in active development. Download a verified Windows playtest ZIP from [GitHub Releases](https://github.com/mmilja/project-starfall/releases) or see [exact build and qualification evidence](docs/Windows-Candidates.md). These are prerelease playtests, not final balance or stable releases.
+
+To play from source:
 
 1. Clone this repository.
 2. Install **Godot 4.7.2 stable** and import [game/project.godot](game/project.godot).
@@ -34,6 +36,5 @@ Ideas, bug reports, playtest feedback and focused contributions are welcome.
 
 ## Development
 
-- [Current game design](docs/design/RC7-Combat-Vertical-Slice-Design.md) · [RC7 qualification](docs/design/RC7-Final-Qualification.md)
-- [Encounter Lab and balance testing](docs/design/Encounter-Lab-Automated-Balance-Plan.md)
-- [Art direction and concepts](docs/art/) · [All design documents](docs/design/)
+- [Documentation index](docs/README.md) · [Current design decisions](docs/design/CURRENT.md)
+- [Balance and verification evidence](docs/design/evidence/README.md) · [Art and audio direction](docs/art/README.md)

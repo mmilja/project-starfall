@@ -1,6 +1,6 @@
 # RC7 — persistent enemies and cyclical flight paths
 
-Status: implementation in progress; separate experimental branch.
+Status: implemented and merged in [PR #480](https://github.com/mmilja/project-starfall/pull/480); the isolated playtest build requires separate qualification. The original L42 control remains immutable. See [V9 matched evidence](evidence/cyclic-flight/V9-Completed-entry-summary.md) and [current decisions](CURRENT.md).
 Control: exact L42 benchmark commit `fba5e4b068004223aaf7d194d9af68e3f8e0d525`.
 Owner decision, 26 December: independent ships stay and fight; ships whose
 attack is their path execute the whole flight, return to the top, then repeat
