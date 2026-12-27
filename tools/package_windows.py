@@ -4,6 +4,8 @@ import argparse
 import hashlib
 import subprocess
 import tempfile
+import time
+import urllib.error
 import urllib.request
 import zipfile
 from pathlib import Path
@@ -42,6 +44,22 @@ This is an engineering candidate, not a public release.
 """
 
 
+def read_engine_notice(url):
+    # The official source occasionally responds with transient 429/5xx errors.
+    # Never substitute a different notice or continue without the exact file.
+    for attempt in range(5):
+        try:
+            with urllib.request.urlopen(url, timeout=60) as response:
+                return response.read()
+        except urllib.error.HTTPError as error:
+            if error.code not in (429, 500, 502, 503, 504) or attempt == 4:
+                raise
+        except urllib.error.URLError:
+            if attempt == 4:
+                raise
+        time.sleep(2 ** attempt)
+
+
 def package(godot: str, output_dir: Path) -> Path:
     version = subprocess.check_output([godot, "--version"], text=True).strip()
     if not version.startswith(f"{GODOT_VERSION}.stable"):
@@ -70,8 +88,7 @@ def package(godot: str, output_dir: Path) -> Path:
             for name in ("Release-notes.txt", "Performance.md"):
                 zipped.write(PROJECT_ROOT / "docs/prototype/RC5-Core" / name, name)
             for source, name in [("LICENSE.txt", "Godot-LICENSE.txt"), ("COPYRIGHT.txt", "Godot-COPYRIGHT.txt")]:
-                with urllib.request.urlopen(f"{GODOT_SOURCE}/{source}", timeout=30) as response:
-                    zipped.writestr(name, response.read())
+                zipped.writestr(name, read_engine_notice(f"{GODOT_SOURCE}/{source}"))
         result = archive.replace(output_dir / archive.name)
         digest = hashlib.sha256(result.read_bytes()).hexdigest()
         result.with_suffix(".zip.sha256").write_text(f"{digest}  {result.name}\n", encoding="ascii")

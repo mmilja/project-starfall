@@ -153,7 +153,7 @@ static func demo_rules(route:String,mode:StringName)->Array:
 static func compile(base:Dictionary,seed:Dictionary)->Dictionary:
 	var selected:=rules(base.get("route",""),seed.get("director",&""))
 	if selected.is_empty():return {}
-	return Grammar.compile(base,seed,selected,false,return_rules(base,seed.get("director",&"")),demo_rules(base.get("route",""),seed.get("director",&"")),seed.get("director",&"")==Seed.NORMAL)
+	return Grammar.compile(base,seed,selected,false,return_rules(base,seed.get("director",&"")),demo_rules(base.get("route",""),seed.get("director",&"")),(seed.get("director",&"")==Seed.NORMAL and base.get("pressure_revision",0)==0))
 
 static func verify(candidate:Dictionary,base:Dictionary,seed:Dictionary)->bool:
-	return not candidate.is_empty() and not candidate.get("lab_seed",true) and is_same(candidate.get("base"),base) and candidate.get("seed")==seed and candidate.get("rules")==rules(base.get("route",""),seed.get("director",&"")) and candidate.get("return_rules",[])==return_rules(base,seed.get("director",&"")) and candidate.get("demo_rules",[])==demo_rules(base.get("route",""),seed.get("director",&"")) and candidate.has("normal_ramp")== (seed.get("director",&"")==Seed.NORMAL) and Grammar.verify(candidate)
+	return not candidate.is_empty() and not candidate.get("lab_seed",true) and is_same(candidate.get("base"),base) and candidate.get("seed")==seed and candidate.get("rules")==rules(base.get("route",""),seed.get("director",&"")) and candidate.get("return_rules",[])==return_rules(base,seed.get("director",&"")) and candidate.get("demo_rules",[])==demo_rules(base.get("route",""),seed.get("director",&"")) and candidate.has("normal_ramp")== ((seed.get("director",&"")==Seed.NORMAL and base.get("pressure_revision",0)==0)) and Grammar.verify(candidate)

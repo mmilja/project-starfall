@@ -1,0 +1,115 @@
+{
+  "shards": [
+    {
+      "shard": 0,
+      "source": "88a868e18fd22a53807346025f04858ea6fa0343",
+      "game_tree": "d603a0e65cd82a32db172c6b3661321ed42fdd5b",
+      "log_sha256": "173579b9b1a034ae797ed9536a685713b36dc14acaa43246ac82386114f881cd"
+    },
+    {
+      "shard": 1,
+      "source": "88a868e18fd22a53807346025f04858ea6fa0343",
+      "game_tree": "d603a0e65cd82a32db172c6b3661321ed42fdd5b",
+      "log_sha256": "190408f87cc7720de1f210f1dd5efc29185d77d28d4281185395701f103fa208"
+    },
+    {
+      "shard": 2,
+      "source": "88a868e18fd22a53807346025f04858ea6fa0343",
+      "game_tree": "d603a0e65cd82a32db172c6b3661321ed42fdd5b",
+      "log_sha256": "266d677dd49d490494db49c6835cc3ed4b89e0cc29933a4e0075698302f114a5"
+    },
+    {
+      "shard": 3,
+      "source": "88a868e18fd22a53807346025f04858ea6fa0343",
+      "game_tree": "d603a0e65cd82a32db172c6b3661321ed42fdd5b",
+      "log_sha256": "9cd1192768826c7e8ae6fbed8b3625ddb4c7b1c5e3591c4451c24698f0c69f1b"
+    },
+    {
+      "shard": 4,
+      "source": "88a868e18fd22a53807346025f04858ea6fa0343",
+      "game_tree": "d603a0e65cd82a32db172c6b3661321ed42fdd5b",
+      "log_sha256": "f7e9c46792927f99240c3a8f872df016d55bc16dbb8d55ebcc487b4e11b39e8b"
+    },
+    {
+      "shard": 5,
+      "source": "88a868e18fd22a53807346025f04858ea6fa0343",
+      "game_tree": "d603a0e65cd82a32db172c6b3661321ed42fdd5b",
+      "log_sha256": "13a369c4f4f53b7c7384c677d3d9d70c0ae647013619862960d83fed64051fa2"
+    },
+    {
+      "shard": 6,
+      "source": "88a868e18fd22a53807346025f04858ea6fa0343",
+      "game_tree": "d603a0e65cd82a32db172c6b3661321ed42fdd5b",
+      "log_sha256": "a43067b4f751b35989f68db904a423e14437b2af89a727120dda23a481168f37"
+    },
+    {
+      "shard": 7,
+      "source": "88a868e18fd22a53807346025f04858ea6fa0343",
+      "game_tree": "d603a0e65cd82a32db172c6b3661321ed42fdd5b",
+      "log_sha256": "0d5dd6ba71c089db1298a93d51b2127b960ddeb145c89483a0610587fd4abd9e"
+    },
+    {
+      "shard": 8,
+      "source": "88a868e18fd22a53807346025f04858ea6fa0343",
+      "game_tree": "d603a0e65cd82a32db172c6b3661321ed42fdd5b",
+      "log_sha256": "ee19d6a226950e3c7fecc0761e052557cfe750da8613b3e8a228b0d2e6a760fc"
+    },
+    {
+      "shard": 9,
+      "source": "88a868e18fd22a53807346025f04858ea6fa0343",
+      "game_tree": "d603a0e65cd82a32db172c6b3661321ed42fdd5b",
+      "log_sha256": "84fb4d3d84097a619c464c66db3362442c94f663bc8a942d5f61457df22f6df1"
+    },
+    {
+      "shard": 10,
+      "source": "88a868e18fd22a53807346025f04858ea6fa0343",
+      "game_tree": "d603a0e65cd82a32db172c6b3661321ed42fdd5b",
+      "log_sha256": "cae11a53ddc1aa75471e82cc2e462beb808b0c4a6c845750073d622ea858229b"
+    },
+    {
+      "shard": 11,
+      "source": "88a868e18fd22a53807346025f04858ea6fa0343",
+      "game_tree": "d603a0e65cd82a32db172c6b3661321ed42fdd5b",
+      "log_sha256": "1f65d2390f348fd5a0698bb734961d117b4376c8a64589e491ed2f11f8f2f5fb"
+    },
+    {
+      "shard": 12,
+      "source": "88a868e18fd22a53807346025f04858ea6fa0343",
+      "game_tree": "d603a0e65cd82a32db172c6b3661321ed42fdd5b",
+      "log_sha256": "ef524ad05be5a9b9542d33f725d1521ff768643cb886e04ed4e113cec4bfb336"
+    },
+    {
+      "shard": 13,
+      "source": "88a868e18fd22a53807346025f04858ea6fa0343",
+      "game_tree": "d603a0e65cd82a32db172c6b3661321ed42fdd5b",
+      "log_sha256": "15aab66d3ac77e0bc4408ad37bc82c621e8db709f0d50bf130682cd520295822"
+    },
+    {
+      "shard": 14,
+      "source": "88a868e18fd22a53807346025f04858ea6fa0343",
+      "game_tree": "d603a0e65cd82a32db172c6b3661321ed42fdd5b",
+      "log_sha256": "8dcfacf2b05dda5235973b6286326e60ca841feafde4ac3a85330fd16a725023"
+    },
+    {
+      "shard": 15,
+      "source": "e2b7d791ebb6532cac674890ebe73417c4f8083a",
+      "game_tree": "d603a0e65cd82a32db172c6b3661321ed42fdd5b",
+      "log_sha256": "705db3f3236188c7172e0b3217244437cbc7a07bd95ec451c01e0053fb57cfd1"
+    },
+    {
+      "shard": 16,
+      "source": "88a868e18fd22a53807346025f04858ea6fa0343",
+      "game_tree": "d603a0e65cd82a32db172c6b3661321ed42fdd5b",
+      "log_sha256": "7b64e90f72e6b0476a0ee2e60815f9bff81d3c4a9bec237225dab6c7e6f04fe9"
+    },
+    {
+      "shard": 17,
+      "source": "e2b7d791ebb6532cac674890ebe73417c4f8083a",
+      "game_tree": "d603a0e65cd82a32db172c6b3661321ed42fdd5b",
+      "log_sha256": "eb44eb0e611cbac27cdcb4a3131bab984d1bd9a38c89397413cb0936cf651d29"
+    }
+  ],
+  "overlap_source": "e2b7d791ebb6532cac674890ebe73417c4f8083a",
+  "overlap_sha256": "08d68eadf890369683d5805a387c4facad6b8ab6f2c3868626e86bfb376954f2",
+  "overlap_rows": 72
+}

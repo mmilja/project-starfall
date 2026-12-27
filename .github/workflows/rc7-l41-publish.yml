@@ -1,0 +1,83 @@
+name: Publish verified RC7 L41 Windows prerelease
+on:
+  pull_request:
+    types: [labeled]
+permissions:
+  contents: write
+  actions: read
+jobs:
+  publish:
+    if: github.event.label.name == 'rc7-l41-publish' && github.event.pull_request.number == 477 && github.event.pull_request.head.ref == 'audit/rc7-l41-generated-origin' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    env:
+      GH_TOKEN: ${{ github.token }}
+      SOURCE: ebc3faa2be23e74a3cb98a80e0e2528148ac440d
+      ZIP_SHA: 394097b9fb6ff73648688ecea9dbdbd5955c90f3df7745844817c187ee734394
+      ARTIFACT_ID: '17928513465'
+      TAG: rc7-l41-ebc3faa2be23
+    steps:
+      - name: Checkout exact review gate
+        uses: actions/checkout@v4
+        with:
+          ref: cc12c484917174d89ca39bad25f839386e334dc9
+          path: review
+          persist-credentials: false
+      - name: Checkout verified candidate source
+        uses: actions/checkout@v4
+        with:
+          ref: ebc3faa2be23e74a3cb98a80e0e2528148ac440d
+          path: source
+          persist-credentials: false
+      - name: Check all exact run receipts
+        run: |
+          set -euo pipefail
+          for id in 51973088412 51973061062 51973088466; do
+            [[ $(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$id" --jq '.head_sha') == "$SOURCE" ]]
+            [[ $(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$id" --jq '.conclusion') == success ]]
+          done
+          [[ $(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$ARTIFACT_ID" --jq '.workflow_run.id') == 51973088412 ]]
+          [[ $(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$ARTIFACT_ID" --jq '.name') == "rc7-l41-windows-$SOURCE" ]]
+      - uses: actions/download-artifact@v4
+        with:
+          name: rc7-l41-windows-ebc3faa2be23e74a3cb98a80e0e2528148ac440d
+          run-id: 51973088412
+          github-token: ${{ github.token }}
+          path: candidate
+      - name: Recompute archive and generated-only provenance receipts
+        run: |
+          set -euo pipefail
+          archive="candidate/ProjectStarfall-RC7-L41-ebc3faa2be23-Windows-x86_64.zip"
+          [[ $(sha256sum "$archive" | cut -d' ' -f1) == "$ZIP_SHA" ]]
+          (cd candidate && sha256sum -c *.zip.sha256)
+          grep -Fx 'RC7 L41 exported real Normal entry revision=19 q=2126 rank=3 Classic isolated=true' <(tr -d '\r' < candidate/native-entry.log)
+          grep -E '^S19c actual four mode strategy clears=24 .*failures=0$' <(tr -d '\r' < candidate/campaign.log)
+          python source/tools/rc7_l41_pck_inventory.py "$archive" --archive-sha256 "$ZIP_SHA" --source "$SOURCE" --source-checkout source --out verified
+          python review/tools/rc7_generated_asset_gate.py "$archive" verified review/docs/art/RC7-Generated-Asset-Review.json --receipt verified/generated-origin-receipt.json
+          python - <<'PY'
+          import json, csv
+          from pathlib import Path
+          a, b = Path('candidate/inventory'), Path('verified')
+          assert json.loads((a/'summary.json').read_text()) == json.loads((b/'summary.json').read_text())
+          for name in ('imports.csv','pack-directory.csv'):
+              with (a/name).open(newline='') as x, (b/name).open(newline='') as y:
+                  assert list(csv.DictReader(x)) == list(csv.DictReader(y)), name
+          PY
+      - name: Publish only the previously verified bytes
+        run: |
+          set -euo pipefail
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo 'Release already exists; refusing to overwrite.' >&2
+            exit 1
+          fi
+          cat > notes.md <<'EOF'
+          ## Project Starfall RC7 L41 — Windows playtest
+          Extract the ZIP and open ProjectStarfall.exe. Separate RC7-L41 saves; existing ordinary and earlier private saves are not changed. All six sectors and four campaign modes use the isolated L41 pressure revision. Extras / Test Lab includes the nonbanking stress profile.
+
+          - Verified native launch and all 24 full campaign stages (four modes × six sectors); 21/21 full Windows CI checks passed.
+          - 1,296 matched 300 ms automated encounter flights all cleared. The 50–60% Bullet Hell ×2 defeat target is **not met**. This is an experimental playtest candidate, not final balance sign-off. Human readability, audio comfort and reference-PC performance still need testing.
+          - All 1,042 shipped media imports match the reviewed original Starfall art/audio and documented project-derived sources; no foreign game assets identified. Godot license and copyright notices are included. The attached origin receipt binds the checked ZIP to its source.
+
+          Exact source: `ebc3faa2be23e74a3cb98a80e0e2528148ac440d`.
+          EOF
+          gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --target "$SOURCE" --prerelease --title 'Project Starfall RC7 L41 — Windows Playtest' --notes-file notes.md candidate/*.zip candidate/*.zip.sha256 verified/generated-origin-receipt.json
+          gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json url,isPrerelease,tagName,assets

@@ -730,10 +730,12 @@ func install_return_reserve(certificate:Dictionary,store:Node,recovery:RefCounte
 	if not admitted or _time!=0.0 or not live_enemies.is_empty() or _return_reserve!=null or private_lab_terminal_only or not validation_errors.is_empty() or _field!=CombatField.CLASSIC or budget==null:return false
 	var registry=load("res://combat/strategy/return_reserve.gd")
 	if certificate.has("budget_limit"):
-		if not scope.lab_store(store) or _strategy_manifest.is_empty() or _strategy_manifest.base.get("pressure_revision",0) not in [8,9,10,11,12,13,14,15,16,17,19,20] or _strategy_manifest.get("return_certificate",{})!=certificate:return false
-		# Only the explicitly authorized new nonbanking manifest may
-		# use an uncapped sector debit; old signed receipts remain intact.
-		if certificate.budget_limit==0 and _strategy_manifest.base.get("pressure_revision",0) not in [19,20]:return false
+		var revision:int=_strategy_manifest.get("base",{}).get("pressure_revision",0)
+		var authenticated_rc7:=scope.campaign_pressure(store)==19 and revision==19
+		if not (scope.lab_store(store) or authenticated_rc7) or _strategy_manifest.is_empty() or revision not in [8,9,10,11,12,13,14,15,16,17,19,20] or _strategy_manifest.get("return_certificate",{})!=certificate:return false
+		# Only admitted revision-19/20 Lab or isolated revision-19 RC7
+		# campaign manifests may use uncapped sector debit; retain old receipts.
+		if certificate.budget_limit==0 and revision not in [19,20]:return false
 	if not _strategy_manifest.is_empty() and recovery==null:return false
 	if recovery!=null and (preload("res://combat/pressure/hardening_pacing.gd").signature(recovery._encounter)!=preload("res://combat/pressure/hardening_pacing.gd").signature(_encounter) or not registry.recovery_compatible(_encounter,certificate,recovery._slots)):return false
 	var adapter=registry.new(_encounter,budget._receipts,certificate)
