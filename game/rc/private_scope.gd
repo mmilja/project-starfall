@@ -9,6 +9,9 @@ const NAME := "Project Starfall RC2"
 const RC7_FEATURE := "starfall_rc7_l41"
 const RC7_NAME := "Project Starfall RC7 L41"
 const RC7_PRESSURE := 19
+const CYCLIC_FEATURE := "starfall_rc7_l42_cyclic"
+const CYCLIC_NAME := "Project Starfall RC7 L42 Cyclic"
+const CYCLIC_PRESSURE := 20
 
 # Only this exported playtest identity may opt a banking campaign into L41.
 # Ordinary Core, historical private exports and editor fixtures remain unchanged.
@@ -18,8 +21,15 @@ static func rc7_requested()->bool:
 static func rc7_active()->bool:
 	return rc7_requested() and valid()
 
+static func cyclic_requested()->bool:
+	return OS.has_feature(FEATURE) and OS.has_feature(CYCLIC_FEATURE)
+
+static func cyclic_active()->bool:
+	return cyclic_requested() and valid()
+
 static func campaign_pressure(store:Node)->int:
-	return RC7_PRESSURE if rc7_active() and integrated_identity(store) else 0
+	if not integrated_identity(store):return 0
+	return CYCLIC_PRESSURE if cyclic_active() else (RC7_PRESSURE if rc7_active() else 0)
 
 
 static func editor_requested() -> bool:
@@ -55,7 +65,8 @@ static func requested() -> bool:
 
 static func valid() -> bool:
 	if OS.has_feature(FEATURE):
-		var expected_name:=RC7_NAME if rc7_requested() else NAME
+		if rc7_requested() and cyclic_requested():return false
+		var expected_name:=CYCLIC_NAME if cyclic_requested() else (RC7_NAME if rc7_requested() else NAME)
 		return ProjectSettings.get_setting("application/config/name") == expected_name and OS.get_user_data_dir().replace("\\", "/").to_lower().ends_with("/"+expected_name.to_lower())
 	return editor_requested() or default_requested()
 

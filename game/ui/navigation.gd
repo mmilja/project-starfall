@@ -240,6 +240,10 @@ func _private_rc_title(store: Node) -> void:
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	if not combat:
+		var score := preload("res://rc/starfall_soundtrack.gd").new()
+		add_child(score)
+		score.select("menu")
 	display.preview_finished.connect(_display_finished)
 	layer = 5
 	add_child(panel)

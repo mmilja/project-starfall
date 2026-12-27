@@ -61,7 +61,7 @@ func _ready() -> void:
 	_label("Encounter")
 	mode = _choice("Mode",Lab.MENU_MODES)
 	sector = _choice("Sector",Normal.CHAIN)
-	calibration=CheckButton.new();calibration.text=("L41" if Lab.selected_calibration()==19 else "L37")+" calibrated encounters";calibration.button_pressed=Lab.selected_calibration()==19;page.add_child(calibration)
+	calibration=CheckButton.new();calibration.text=_calibration_name()+" calibrated encounters";calibration.button_pressed=Lab.selected_calibration() in [19,20];page.add_child(calibration)
 	boss = CheckButton.new();boss.text="Boss only";page.add_child(boss)
 	isolate=CheckButton.new();isolate.text="Isolated encounter";page.add_child(isolate)
 	packet_controls=VBoxContainer.new();packet_controls.add_theme_constant_override("separation",6);page.add_child(packet_controls)
@@ -141,6 +141,12 @@ func _selection_changed()->void:
 	if isolate.button_pressed:_load_packets()
 	else:_refresh()
 
+func _calibration_name()->String:
+	match Lab.selected_calibration():
+		20:return "L42 (finite comparison)"
+		19:return "L41"
+		_:return "L37"
+
 func _pressure_revision()->int:
 	return Lab.selected_calibration() if calibration.button_pressed else 0
 
@@ -200,7 +206,7 @@ func _refresh() -> void:
 			if info.ok:status.text="Choose an encounter first."
 	else:packet_hint.text=""
 	if calibration.button_pressed and info.ok and (not isolate.button_pressed or selected):
-		status.text=("L41" if Lab.selected_calibration()==19 else "L37")+" calibrated source · full warnings and no records."
+		status.text=_calibration_name()+" calibrated source · full warnings and no records."
 	elif mode.get_selected_metadata()==Lab.STRESS_MODE and info.ok and (not isolate.button_pressed or selected):
 		status.text="Experimental pressure test · ordinary muzzle shots have a slower companion. No records."
 	status.visible=not status.text.is_empty()
