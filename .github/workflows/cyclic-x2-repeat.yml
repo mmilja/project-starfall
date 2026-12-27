@@ -1,0 +1,54 @@
+name: Cyclic full-sector Bullet Hell x2 repeat seeds
+on:
+  pull_request:
+    types: [labeled]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  live:
+    if: github.event_name == 'workflow_dispatch' || github.event.label.name == 'cyclic-x2-repeat'
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        batch: [1, 2]
+        route: [orbital_defense, dead_colony, crimson_nebula, the_hive, event_horizon, final_armada]
+        include:
+          - batch: 0
+            route: the_hive
+    env:
+      ROUTE: ${{ matrix.route }}
+      BATCH: ${{ matrix.batch }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Install exact editor and import
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/cycles" "$RUNNER_TEMP/godot"
+          curl -fsSL --retry 2 https://github.com/godotengine/godot-builds/releases/download/4.7.2-stable/Godot_v4.7.2-stable_linux.x86_64.zip -o "$RUNNER_TEMP/godot.zip"
+          unzip -q "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP/godot"
+          godot="$RUNNER_TEMP/godot/Godot_v4.7.2-stable_linux.x86_64"
+          chmod +x "$godot"
+          echo "GODOT=$godot" >> "$GITHUB_ENV"
+          "$godot" --headless --path game --editor --import --quit > "$RUNNER_TEMP/cycles/import.log" 2>&1
+          git rev-parse HEAD > "$RUNNER_TEMP/cycles/source.txt"
+          git rev-parse HEAD:game > "$RUNNER_TEMP/cycles/game-tree.txt"
+          sha256sum tools/{cyclic_full_sector_probe,r16_core_balance_baseline,l40_reaction_buffer}.gd > "$RUNNER_TEMP/cycles/pilots.txt"
+      - name: Reproduce matched native x2 sectors with independent seeds
+        run: |
+          set -euo pipefail
+          export XDG_DATA_HOME="$RUNNER_TEMP/cycles/data"
+          "$GODOT" --headless --path game --fixed-fps 60 --script ../tools/cyclic_full_sector_probe.gd res://rc/private_core_entry.tscn -- --route="$ROUTE" '--mode=Bullet Hell ×2' --certified=1 --reaction-ms=300 --boss-fire=hold --observation-seconds=2400 --seed-batch="$BATCH" --stall-risk=allow > "$RUNNER_TEMP/cycles/probe.log" 2>&1
+          grep -Fx "CYCLE SECTOR SUMMARY route=$ROUTE count=2 failures=0" "$RUNNER_TEMP/cycles/probe.log"
+          if grep -E '^SCRIPT ERROR:|^ERROR:' "$RUNNER_TEMP/cycles/probe.log" | grep -v 'resources still in use at exit'; then exit 1; fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cyclic-x2-repeat-${{ matrix.batch }}-${{ matrix.route }}
+          path: |
+            ${{ runner.temp }}/cycles/*.log
+            ${{ runner.temp }}/cycles/*.txt

@@ -13,6 +13,59 @@ func option(name:String,default_value:String)->String:
 		if arg.begins_with(name+"="):return arg.trim_prefix(name+"=")
 	return default_value
 
+# Test-only progress policy. A 30-second observed stalemate with one
+# damageable target and >=90% avoid-vetoed aim commands permits a finite
+# 1.6-second aimed commitment. The existing reaction FIFO still delays
+# every command; contacts/damage are real. No game state is overridden.
+var allow_stall_risk:=false
+var risk_serial:=-1
+var risk_hp:=-1
+var risk_ticks:=0
+var risk_blocked:=0
+var risk_remaining:=0
+var risk_events:Array[Dictionary]=[]
+
+func reset_stall_risk()->void:
+	risk_serial=-1;risk_hp=-1;risk_ticks=0;risk_blocked=0;risk_remaining=0
+	risk_events.clear()
+
+func curve_safe_target(scene:Sortie,desired:float)->float:
+	var safe:=super.curve_safe_target(scene,desired)
+	if not allow_stall_risk:return safe
+	var w=scene._waves
+	if scene._terminal!=null or w.live_enemies.size()!=1 or w.current_rail()!=null:
+		risk_serial=-1;risk_ticks=0;risk_blocked=0;risk_remaining=0
+		return safe
+	var e=w.live_enemies[0]
+	if not w.can_damage(e) or e.position.y<0 or e.position.y>scene._ship.position.y:
+		risk_serial=-1;risk_ticks=0;risk_blocked=0;risk_remaining=0
+		return safe
+	var ahead:=primary_travel(scene,scene._ship.position.y-e.position.y)
+	var age:float=scene.run.elapsed_time-e.started_at+ahead
+	if e.ambush!=null:age-=e.ambush.reveal_start
+	var future:Vector2=w.cyclic_position_at(e,scene.run.elapsed_time+ahead) if e.cyclic else e.route.position_at(age)
+	var aim:=primary_target_x(scene,future)
+	if risk_serial!=e.serial:
+		risk_serial=e.serial;risk_hp=e.health;risk_ticks=0;risk_blocked=0;risk_remaining=0
+	if risk_remaining>0:
+		risk_remaining-=1
+		if risk_remaining==0:
+			risk_hp=e.health;risk_ticks=0;risk_blocked=0
+		return aim
+	# Do not steal a deliberate pickup/recovery/other tactic target.
+	if absf(desired-aim)>1.0 or e.health!=risk_hp:
+		risk_hp=e.health;risk_ticks=0;risk_blocked=0
+		return safe
+	risk_ticks+=1
+	if absf(safe-aim)>20.0:risk_blocked+=1
+	if risk_ticks>=1800:
+		if risk_blocked*10>=risk_ticks*9:
+			risk_events.append({"time":scene.run.elapsed_time,"wave":scene.encounter.waves[w.wave_index].id,"serial":e.serial,"actor":e.spawn.id,"hp":e.health,"observed_ticks":risk_ticks,"avoid_veto_ticks":risk_blocked,"aim":aim,"safe":safe,"commit_ticks":96})
+			risk_remaining=95
+			return aim
+		risk_ticks=0;risk_blocked=0
+	return safe
+
 func close_sector(scene:Sortie)->void:
 	scene._core_sfx.reset()
 	for audio in scene.find_children("*","AudioStreamPlayer",true,false):audio.stop();audio.stream=null
@@ -40,6 +93,11 @@ func verify()->void:
 	var boss_fire:=option("--boss-fire","window")
 	if boss_fire not in ["window","hold"]:quit(1);return
 	hold_boss_primary=boss_fire=="hold"
+	var seed_batch:=int(option("--seed-batch","0"))
+	if seed_batch not in [0,1,2]:quit(1);return
+	var stall_risk:=option("--stall-risk","never")
+	if stall_risk not in ["never","allow"]:quit(1);return
+	allow_stall_risk=stall_risk=="allow"
 	if selected not in ["both","old","cyclic"]:quit(1);return
 	var lab:=Lab.fresh()
 	lab.set_meta("starfall_rc3_lab_strategy",true)
@@ -54,7 +112,7 @@ func verify()->void:
 	for mode in modes:
 		if not requested.is_empty() and mode!=requested:continue
 		var rank:int=(Carry.EXPERT_BASE if mode in ["Expert","Expert Bullet Hell"] else Carry.NORMAL_BASE)[idx]
-		var seed:=ELab.attempt_seed(mode,1501+idx)
+		var seed:=ELab.attempt_seed(mode,1501+idx+seed_batch*10000)
 		for enabled in [false,true]:
 			if selected=="old" and enabled or selected=="cyclic" and not enabled:continue
 			var draft:=Fit.current_draft(lab)
@@ -127,6 +185,7 @@ func verify()->void:
 				contact_detail.append(actual)
 			scene.run.core_damage_accepted.connect(detail)
 			var crowd:=PressureObserver.new()
+			reset_stall_risk()
 			var row:=play_row(scene,true,rank,"careful",observation_seconds*60,false,false,false,true,&"",crowd.sample,&"",&"",&"",reaction_ticks)
 			scene.run.core_damage_accepted.disconnect(detail)
 			var boss_hp:Array=Array(scene._terminal.hp).duplicate() if scene._terminal!=null else []
@@ -146,6 +205,8 @@ func verify()->void:
 			var dispositions:={}
 			for outcome in outcomes.values():dispositions[outcome]=int(dispositions.get(outcome,0))+1
 			row.merge({"mode":mode,"cyclic":enabled,"pressure_revision":20,"source_signature":manifest.source_signature,"arrivals":arrivals.size(),"dispositions":dispositions,"unclassified":arrivals.size()-outcomes.size(),"repeat_count":repeat_count,"bolts":bolts[0],"errors":errors,"pilot":("native-reference-careful-delayed" if reaction_ticks>0 else "native-reference-careful")+("-boss-hold" if hold_boss_primary else ""),"boss_fire":boss_fire,"contact_detail":contact_detail,"boss_hp":boss_hp,"crowd":crowd.report(),"certified":not certificate.is_empty(),"remaining":remaining,"observation_limit_seconds":observation_seconds,"design_duration_limit_seconds":1200,"over_design_duration":row.seconds>1200.0,"last_wave":current_wave,"ship_position":scene._ship.position})
+			if allow_stall_risk:row.merge({"stall_risk":stall_risk,"stall_risk_events":risk_events.duplicate(true)})
+			if seed_batch>0:row.seed_batch=seed_batch
 			over_limit+=int(row.over_design_duration)
 			defeats+=int(not row.alive)
 			unfinished+=int(row.alive and not row.clear)
