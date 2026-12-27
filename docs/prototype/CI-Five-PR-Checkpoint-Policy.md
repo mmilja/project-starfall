@@ -1,5 +1,7 @@
 # Starfall CI: fast required gate and five-PR full checkpoints
 
+> **Current note (27 December 2026):** The policy below records its original 15-job migration. The current [full workflow](../../.github/workflows/windows-full-playtest.yml) contains 20 verification jobs plus the fail-closed aggregate (21 total). The original five-implementation-PR cadence, focused required status, high-risk/release full checkpoints, exact-source evidence and no coverage waiver remain in force. Do not introduce a custom timeout on a full verification run; measure and optimize its stages without discarding results. See [current documentation](../README.md).
+
 Owner-approved 16 December 2026 after RC2 playtesting. The prior full native gate is still the release and batch checkpoint. All existing Windows test jobs, test commands, marker assertions and artifacts stay intact. The policy changes when they run, not what establishes a full pass. Do not equate a skipped full workflow with a passing full suite.
 
 ## Exact required fast check on every PR

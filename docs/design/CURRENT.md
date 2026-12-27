@@ -1,0 +1,39 @@
+# Current gameplay and design decisions
+
+**Decision snapshot: 27 December 2026.** This is a navigation and reconciliation layer, not a new game design or balance approval. Read source-specific specifications and exact commit receipts for details. The current published Windows playtest is described in [Windows candidates](../Windows-Candidates.md); newer experimental work is not automatically part of the ordinary Core profile.
+
+Read the [product](../high-level/Decisions-and-Restrictions.md), [system](../mid-level/Decisions-and-Restrictions.md) and [technical](../low-level/Decisions-and-Restrictions.md) decision registers for numbered decisions and restrictions at each level, and the [system map](../mid-level/README.md) or [implementation map](../low-level/README.md) for detail.
+
+## Game identity and scope
+
+Starfall is a Classic top-down arcade shooter where firepower is survivability, player decisions about what to shoot matter, and recovered enemy technology changes the available fitting choices. The six current sectors are vertical slices, not the final campaign length. Prove fun, readability and meaningful challenge before adding further regions, a branching star map or a longer campaign.
+
+The [RC7 combat design](RC7-Combat-Vertical-Slice-Design.md) and [implementation plan](RC7-Vertical-Slice-Implementation-Plan.md) cover the six distinct sector experiences and the 24 actual nonboss enemy models. The [production roster and recognition evidence](RC7-V23-Production-Roster-and-Recognition.md) supersedes the earlier census of hulls alone. Every model needs a distinct readable silhouette and gameplay behavior; an art reskin does not qualify as a new model.
+
+## Active decisions
+
+| Area | Current rule | Detail or evidence |
+| --- | --- | --- |
+| Field and controls | Classic only for current Core. A/D or mouse steering; left click/Space primary; right click/X secondary; passive shields, no active shield button. Hold and tapping respect the same weapon timing. | [Core rules](Starfall-Core-Rules-Design.md), [Core retirement](Starfall-RC2-Core-Only-Retirement.md), [RC4 tier mechanics](RC4-Mechanical-Weapon-Tiers-and-Hold-Setpoint.md) |
+| Survival and rank | Up to three passive shields. An accepted unshielded hit loses one primary tier; at tier 1 without a shield the next accepted hit is fatal. Normal/Bullet Hell cap 20, Expert variants cap 30; intended typical upper reach around 10/15, not automatic ceilings at those ranks. | [Extended tiers](Starfall-RC2-Extended-Weapon-Tiers.md), [RC7 design](RC7-Combat-Vertical-Slice-Design.md) |
+| Campaign progression | Six original sectors; eligible continuous campaigns carry the higher earned tier or sector entry floor. Standalones use their fixed entry tier. Records and unlocks stay mode-specific. No adaptive enemy HP tied to actual player tier. | [Campaign progression](Starfall-Campaign-Progression-Design.md), [RC7 equipment entry](RC7-V16-Sector-Equipment-Entry-Audit.md) |
+| Equipment | Six primaries, eight secondaries and six selectable utilities, plus two Rig recovery components in the recovery catalogue; 22 entries including starters. Persistent owned fitting and valid A/B choices are independent of temporary weapon tiers. Physical recovery and legitimate settlement are required. | [Utilities](RC6-Utility-Extension.md), [persistent fittings/discovery](RC6-Persistent-Fittings-and-Discovery.md), [recovery audit](RC7-V17-Recovery-and-Progression-Audit.md) |
+| Enemy behavior | Every danger has an actual source and a readable commitment or interruption window. Independent enemies in the newer cyclic experiment stay alive and repeat their full flight path; only authored formation withdrawals and explicitly finite demonstration mechanisms may depart. No duplicate health resets or rewards. | [Cyclic flight contract](RC7-Cyclic-Flight-Paths.md), [arrival evidence](RC7-Arrival-Outcomes.md) |
+| Threat overlap | Cyclic revision starts with five eligible concurrent hazard channels; a qualifying survivor beyond its first circuit can unlock one more each at 15, 30 and 45 seconds, up to eight, with proof of a safe route. These are simultaneous threat allowances, not fixed spawn lanes or a cap on living enemies. | [Cyclic flight contract](RC7-Cyclic-Flight-Paths.md) |
+| Modes | Normal emphasizes priority and readable danger; Expert adds bounded tactical decisions; Bullet Hell adds projectile pressure; Expert Bullet Hell combines both. Bullet Hell ×2 is a nonbanking diagnostic stress profile, not a fifth campaign. | [Expert tactics](RC7-V20-Expert-Tactical-Pressure.md), [Bullet pressure](RC7-V21-Bullet-Projectile-Pressure.md), [Expert Bullet hybrid](RC7-V22-Expert-Bullet-Hybrid.md), [stress methodology](L12-Bullet-Stress-Calibrating-Difficulty.md) |
+| Balance | Tune the shared base, derive modes from it, preserve fixed sector progression and avoid sector-specific calibration holds. The target is all Normal and regular Bullet Hell clears, with 50–60% genuine defeats **per primary** in ×2 at actual sector entry tier using the 300 ms pilot. A timeout is not a defeat. | [Shared base design](L20-Shared-Base-Difficulty-Design.md), [L42](L42-Uniform-Next-Round.md), [reaction model](L40-Human-Reaction-Pilot.md), [latest matched isolated outcomes](evidence/cyclic-flight/V9-Completed-entry-summary.md) |
+| Presentation | Ceramics/hard-surface top-down identity, meaningful silhouettes, coherent mounted equipment, unobtrusive warnings and distinct drops. Generated-only media; trace actual shipped source assets before any public release. | [Art and audio index](../art/README.md), [published origin receipts](../Windows-Candidates.md) |
+
+## Current evidence is not final balance
+
+L42 and cyclic flight paths are implemented and merged. The matched cyclic 300 ms entry comparison contains 1,296 isolated fights: 432 per Normal, Bullet Hell and Bullet Hell ×2. Normal cleared 419 (7 defeats, 6 unfinished), Bullet Hell cleared 421 (9 defeats, 2 unfinished) and ×2 cleared 414 (16 defeats, 2 unfinished). The agreed balance target is **not met**. A separate full-sector ×2 repeat sample recorded 8 defeats in 12 runs; its denominator is not interchangeable with the isolated per-primary benchmark.
+
+The [RC7 L42 cyclic Windows/audio candidate](https://github.com/mmilja/project-starfall/releases/tag/rc7-l42-cyclic-ce59c95793b1) is published and verified. Its [qualification receipt](RC7-L42-Cyclic-Windows-Qualification.md) records 24/24 real exported campaign clears and all 20 progression links. Its owner-approved [RC-specific pacing acceptance](RC7-L42-Cyclic-Pacing-Acceptance.md) retains 2–20 minute per-sector clearance, with up to 25% paired-mode duration difference and 6 seconds without counted pre-boss threats. This does not measure boss downtime or useful targets, and does not replace ordinary regression thresholds. Use [Windows candidates](../Windows-Candidates.md) for the exact download and origin evidence.
+
+No further scalar tuning or campaign expansion before the requested owner playtest of the current candidate. Read [human playtest questions](RC7-Human-Playtest-Brief.md) for what automation cannot establish: enjoyment, actual reaction/readability, controls, sound balance and real-PC performance.
+
+## Deferred / historical
+
+- [Optional weapon evolution proposal](Starfall-Optional-Weapon-Evolution-Proposal.md) is a design idea only. A future implementation needs a deliberate pickup and fitting progression redesign.
+- Older Wide, active shield/reflection, trial/legacy progression and fixed three-tier guides are historical, not current Core instructions.
+- Earlier art studies and numerical experiments remain evidence of their own revision; they neither authorize new gameplay nor override the current Ceramic visual style and the latest explicit design decisions.
