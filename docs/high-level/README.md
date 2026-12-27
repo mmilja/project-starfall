@@ -10,7 +10,7 @@ The six existing sectors are the current vertical slice. Each should offer disti
 
 ## Authoritative reading
 
-- [Decisions and restrictions](Decisions-and-Restrictions.md): agreed policies, scope and open decisions. Start here before proposing changes.
+- [Decisions and restrictions](Decisions-and-Restrictions.md): product-level decisions, scope and open proposals. Start here before proposing changes; [system decisions](../mid-level/Decisions-and-Restrictions.md) and [technical decisions](../low-level/Decisions-and-Restrictions.md) refine these constraints.
 - [Current gameplay decisions](../design/CURRENT.md): implementation-facing summary and sources.
 - [RC7 vertical-slice design](../design/RC7-Combat-Vertical-Slice-Design.md): detailed product intent for all six sectors.
 - [Art direction](../art/README.md): visual and audio identity.

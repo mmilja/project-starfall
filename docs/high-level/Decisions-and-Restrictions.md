@@ -1,34 +1,35 @@
-# Starfall decisions and restrictions
+# High-level decisions and restrictions
 
-**Decision snapshot: 27 December 2026.** This register distinguishes approved restrictions, design goals and proposals. Identifiers remain stable so a system specification, PR or test can cite the relevant decision. A restriction can be changed only by an explicit new decision; the previous record remains available.
+**Decision snapshot: 27 December 2026.** This register contains product-level decisions: strategic direction, scope, player experience boundaries and publication policy. Stable IDs are referenced across the documentation. System-level design decisions and technical implementation decisions belong at their own levels, not in this register.
 
-## Approved decisions and restrictions
+## Decision hierarchy
+
+- **High-level** (this page): why we build it, what is allowed, and which constraints govern the whole project.
+- **[Mid-level decisions](../mid-level/Decisions-and-Restrictions.md)**: how system mechanics behave and interact. They must satisfy applicable high-level decisions.
+- **[Low-level decisions](../low-level/Decisions-and-Restrictions.md)**: technical choices, verification rules and implementation restrictions. They must satisfy both higher levels.
+
+A lower-level decision may refine a higher-level one but cannot contradict or silently relax it. Decisions can exist without a parent when they do not conflict with any higher contract. Approved product/system restrictions require an explicit replacement decision before they change; routine implementation choices may be revised within those boundaries, documenting rationale and tests.
+
+## Approved product decisions and restrictions
 
 | ID | Decision / restriction | Applies to | Why and detailed source |
 | --- | --- | --- | --- |
 | D-01 | **Prove the six-sector vertical slice first.** No new sector, universe or branching-map implementation until the core gameplay is validated through human playtesting. | Product scope | Avoid multiplying balance and maintenance cost. [RC7 combat design](../design/RC7-Combat-Vertical-Slice-Design.md), [playtest](../design/RC7-Human-Playtest-Brief.md). |
 | D-02 | **Current Core is Classic.** No Wide layout or obsolete alternative gameplay loop. Preserve historical fixtures/records where needed, not as current player options. | Playfield and migration | One consistent experience. [Core-only retirement](../design/Starfall-RC2-Core-Only-Retirement.md). |
-| D-03 | **Firepower is survivability.** Three passive shield slots at most; an unshielded hit removes a tier above tier 1, and is fatal at tier 1. No hidden life buffer; no extra shield/secondary capacity or unearned auto-refill. | Combat and fitting system | Meaningful recovery without obscuring danger. [Core rules](../design/Starfall-Core-Rules-Design.md), [utility scope](../design/RC6-Utility-Extension.md). |
-| D-04 | **Use fixed progression.** Keep authored sector entry floors and a fixed enemy progression ladder; earned higher rank carries on eligible continuous campaigns. Enemy strength does not scale with actual player rank. Twenty Normal/Bullet Hell and thirty Expert/Expert Bullet Hell primary tiers; intended ordinary reach around 10/15. | Progression and difficulty | The player should feel stronger as they progress. [Extended tiers](../design/Starfall-RC2-Extended-Weapon-Tiers.md), [RC7 design](../design/RC7-Combat-Vertical-Slice-Design.md), [rank carry evidence](../design/RC7-V16-Sector-Equipment-Entry-Audit.md). |
-| D-05 | **Gear must be earned and choices meaningful.** Equipment recovered from actual enemy or boss sources, banked only through eligible completion. Loaned Lab gear cannot confer ownership. A/B choices must describe a real tradeoff; holding primary fire must not be weaker than tapping. | Recovery, weapons, fitting | Fair ownership and readable differentiation. [RC4 tier mechanics](../design/RC4-Mechanical-Weapon-Tiers-and-Hold-Setpoint.md), [RC6 fittings](../design/RC6-Persistent-Fittings-and-Discovery.md), [RC7 recovery audit](../design/RC7-V17-Recovery-and-Progression-Audit.md). |
 | D-06 | **At least 24 distinct actual nonboss models.** No recolored duplicate, floating label, placeholder geometry or size alone counts as a recognizable new type. Every danger must have a physical source and a readable commitment/counter. | Enemy design and art | Behavior and silhouette communicate the decision. [RC7 roster](../design/RC7-V23-Production-Roster-and-Recognition.md), [art bible](../art/Starfall-Art-Direction-Bible.md). |
-| D-07 | **Cyclic experimental enemies do not simply disappear.** Independent hulls repeat their flight path with persistent health/identity. Only legitimate formation withdrawal and explicitly finite demonstration mechanisms may depart. Start with five concurrent hazard allowances; unlock six, seven and eight at qualifying 15/30/45s stalls only when the safe-path proof admits them. | L42 cyclic playtest only | Increased threat persistence without unfair, untraceable overlap. [Cyclic contract](../design/RC7-Cyclic-Flight-Paths.md). |
-| D-08 | **Base-first balance.** Change shared base properties and derive modes from them, without new sector-specific calibration holds. Keep exact per-encounter geometry, source, warning and safe-route constraints even though the old sector-wide budget ceiling was removed. | Difficulty tuning | Measurable comparisons and clear rules. [L42 calibration](../design/L42-Uniform-Next-Round.md). |
 | D-09 | **Four campaign modes, separate records.** Normal is tactical priority; Expert adds bounded strategy; Bullet Hell adds projectile pressure; Expert Bullet Hell combines both. ×2 is an isolated nonbanking stress profile, not a fifth campaign. | Mode authority | Comparable difficulty without duplicated progress. [Bullet design](../design/Starfall-Bullet-Hell-Campaign-Design.md), [Expert Bullet hybrid](../design/RC7-V22-Expert-Bullet-Hybrid.md), [stress methodology](../design/L12-Bullet-Stress-Calibrating-Difficulty.md). |
 | D-10 | **Generated-only non-engine media.** No third-party artwork, music, recordings or samples in shipped game media. Prove each actually shipped media source is project-generated and reviewed; report any exception. Engine dependencies and notices are separate. | Art, audio and publishing | Consistent identity and traceable provenance. [Art policy](../art/README.md), [release receipts](../Windows-Candidates.md). |
-| D-11 | **Keep every required verification.** Focused pass per PR, full Windows after every five implementation PRs and for high-risk changes/releases; no custom full-verification timeout or passing a skipped run. Exact source, export and asset proof before publication. | Development and release | Faster iteration without losing meaningful coverage. [CI policy](../prototype/CI-Five-PR-Checkpoint-Policy.md). |
 | D-12 | **Only approved, verified release identities are published.** Preserve previous released bytes and save isolation. Do not equate an archived build, green unrelated CI, or a proposed change with publication. | Release | Reproducible downloads and no profile contamination. [Windows candidates](../Windows-Candidates.md). |
 
-## Targets and open decisions
+## Goals and proposals
 
 | ID | Goal or proposal | Status / acceptance |
 | --- | --- | --- |
 | G-01 | Engaging, readable six-sector gameplay | Open: owner human playtest before campaign expansion, with meaningful target priorities, distinct fittings and responsive controls. |
-| G-02 | Normal and Bullet Hell all clear in matched testing; ×2 yields 50–60% genuine defeats **per primary** at actual sector entry tier, with 300 ms reaction delay. | Not met in the latest isolated benchmark. Never count unfinished cases as deaths. [V9 evidence](../design/evidence/cyclic-flight/V9-Completed-entry-summary.md). Further tuning paused for owner playtest. |
-| G-03 | RC7 cyclic native qualification: each cleared sector 2–20 minutes, maximum relative paired-mode duration difference 25%, maximum quiet interval 6s. | Owner-approved 27 December **only for this candidate**; mandatory exact new-head verification and all historical regression checks remain. [Candidate PR #481](https://github.com/mmilja/project-starfall/pull/481). |
-| P-01 | Optional weapon evolution with temporary power tradeoff and greater future potential. | Deferred proposal, not implementation scope. Requires redesign of item drops, upgrades and sidegrades. [Proposal](../design/Starfall-Optional-Weapon-Evolution-Proposal.md). |
 | P-02 | Larger branching sector map and themed regions/universes. | Deferred until G-01; no campaign-length padding to claim progress. |
 
-## Updating the register
+The other current goals and proposals are listed with their owning system/technical level: [mid-level](../mid-level/Decisions-and-Restrictions.md) and [low-level](../low-level/Decisions-and-Restrictions.md).
 
-When a decision changes, give the old ID and date, state the replacement and scope, and explain why. Mark proposals as proposed/deferred; mark implemented decisions with source/PR and qualified claims with exact evidence. Never silently change a restriction or historical benchmark. Link the corresponding system specifications and technical checks; update important contradictions instead of copying the whole register into each page.
+## Change policy
+
+For a revised decision, retain its stable ID or explicitly link to its replacement. Record scope, status, date, how it follows parent decisions, and the reason and evidence. Keep historical evidence immutable. See the [documentation standard](../Documentation-Standard.md).

@@ -2,6 +2,8 @@
 
 **Read this level when implementing, debugging or validating a specific change.** A technical document should identify the exact source, domain, invariants, paths, input/output behavior, tests and evidence. It does not override higher-level decisions.
 
+The [low-level decision and restriction register](Decisions-and-Restrictions.md) records operational requirements and precise implementation choices with governing decision IDs.
+
 | Area | Source locations or technical references | Verification |
 | --- | --- | --- |
 | Live combat and independent enemy lifecycle | [Combat scripts](../../game/combat/), [cyclic flight contract](../design/RC7-Cyclic-Flight-Paths.md), [wave strategy](../../game/combat/strategy/) | [Contract smoke](../../tools/cyclic_flight_contract_smoke.gd), [live cyclic smoke](../../tools/cyclic_flight_live_smoke.gd), [arrival evidence](../design/RC7-Arrival-Outcomes.md) |

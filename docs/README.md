@@ -16,9 +16,9 @@ Start here instead of browsing every historical phase. This index distinguishes 
 
 | Level | Purpose | Entry point |
 | --- | --- | --- |
-| High-level | Vision, scope, approved decisions and restrictions | [High-level](high-level/README.md) · [Decision register](high-level/Decisions-and-Restrictions.md) |
-| Mid-level | Player-visible system contracts and acceptance | [Mid-level](mid-level/README.md) |
-| Low-level | Code, implementation plans, tests, interfaces and operational checks | [Low-level](low-level/README.md) |
+| High-level | Vision, scope, approved decisions and restrictions | [High-level](high-level/README.md) · [Product decisions](high-level/Decisions-and-Restrictions.md) |
+| Mid-level | Player-visible system contracts and acceptance | [Mid-level](mid-level/README.md) · [System decisions](mid-level/Decisions-and-Restrictions.md) |
+| Low-level | Code, implementation plans, tests, interfaces and operational checks | [Low-level](low-level/README.md) · [Technical decisions](low-level/Decisions-and-Restrictions.md) |
 | Evidence and history | Exact measured results and superseded phase records | [Evidence](design/evidence/README.md) · [Historical records](prototype/README.md) |
 
 Use the [documentation standard](Documentation-Standard.md) for tone, terminology, decision traceability and document structure. Existing reports retain their original file paths to preserve links; the four entry points are the logical groups.

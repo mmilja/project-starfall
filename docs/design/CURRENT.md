@@ -2,7 +2,7 @@
 
 **Decision snapshot: 27 December 2026.** This is a navigation and reconciliation layer, not a new game design or balance approval. Read source-specific specifications and exact commit receipts for details. The current published Windows playtest is described in [Windows candidates](../Windows-Candidates.md); newer experimental work is not automatically part of the ordinary Core profile.
 
-Read the [high-level decision register](../high-level/Decisions-and-Restrictions.md) for numbered decisions and restrictions, and the [system map](../mid-level/README.md) or [implementation map](../low-level/README.md) for detail.
+Read the [product](../high-level/Decisions-and-Restrictions.md), [system](../mid-level/Decisions-and-Restrictions.md) and [technical](../low-level/Decisions-and-Restrictions.md) decision registers for numbered decisions and restrictions at each level, and the [system map](../mid-level/README.md) or [implementation map](../low-level/README.md) for detail.
 
 ## Game identity and scope
 

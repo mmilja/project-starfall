@@ -9,7 +9,7 @@
 3. **Low-level**: implementation plan, file and symbol references, test commands, interfaces and failure handling. How is it implemented and verified?
 4. **Evidence and history**: source-bound results, archived decisions, prior experiments, historical plans and release receipts. What did we observe at that revision?
 
-Start with the appropriate level. Link down to detail and back to the governing decision (for example D-07). Keep a single authoritative explanation of a concept; link it, rather than repeating it in several places. Existing document locations remain stable; use the levels as navigation groups. New records belong at their natural level, with smaller, focused sections rather than another giant all-project plan.
+Start with the appropriate level. A decision belongs at the level where it is made, with stable IDs for cross-level links. Higher-level restrictions constrain lower-level choices; a lower-level decision may refine its parents, but not silently change them. Link to applicable parent IDs and down to implementation or evidence. Keep a single authoritative explanation of a concept; link it, rather than repeating it in several places. Existing document locations remain stable; use the levels as navigation groups. New records belong at their natural level, with smaller, focused sections rather than another giant all-project plan.
 
 ## Writing style
 
@@ -36,6 +36,6 @@ Use the relevant sections only; don't pad a concise note to match the template.
 
 ## Maintenance and review
 
-When approving a change, update [the decision register](high-level/Decisions-and-Restrictions.md), affected current system index and implementation link. When only evidence changes, update the evidence record instead. Keep dated historical decisions and measurements intact; add a clear supersession or historical label where readers might mistake one for current guidance. Check links and test commands on the actual branch. Do not change gameplay, CI thresholds, or release acceptance through a documentation-only change.
+When approving a change, update the appropriate decision register ([high](high-level/Decisions-and-Restrictions.md), [mid](mid-level/Decisions-and-Restrictions.md), [low](low-level/Decisions-and-Restrictions.md)), its parent/child decision links, affected system index and implementation link. When only evidence changes, update the evidence record instead. Keep dated historical decisions and measurements intact; add a clear supersession or historical label where readers might mistake one for current guidance. Check links and test commands on the actual branch. Do not change gameplay, CI thresholds, or release acceptance through a documentation-only change.
 
 For a new PR, confirm: applicable decision IDs and restrictions are explicit; concepts and wording are consistent; provisional claims are labeled; the correct source/evidence is linked; there are no broken newly introduced links; no unrelated historical files are removed.

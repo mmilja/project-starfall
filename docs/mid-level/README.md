@@ -2,6 +2,8 @@
 
 **Read this level to design or modify a feature.** A system contract explains the player-visible behavior, state transitions, choices, constraints and acceptance criteria. The [high-level decision register](../high-level/Decisions-and-Restrictions.md) defines its boundaries; the [low-level index](../low-level/README.md) points to code and validation.
 
+The [mid-level decision and restriction register](Decisions-and-Restrictions.md) contains the actual system decisions, with links to their high-level parents.
+
 ## Active system map
 
 | System | Decisions | Read the current specification |

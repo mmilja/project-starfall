@@ -1,0 +1,31 @@
+# Low-level decisions and restrictions
+
+**Decision snapshot: 27 December 2026.** Technical decisions define the implementation and verification contracts. They inherit [high-level](../high-level/Decisions-and-Restrictions.md) and applicable [mid-level decisions](../mid-level/Decisions-and-Restrictions.md). This register distinguishes approved operational constraints from specific implementation choices so routine technical changes do not become product-level decisions.
+
+## Approved operational restrictions
+
+| ID | Decision / restriction | Applies to | Why and detailed source |
+| --- | --- | --- | --- |
+| D-11 | **Keep every required verification.** Focused pass per PR, full Windows after every five implementation PRs and for high-risk changes/releases; no custom full-verification timeout or passing a skipped run. Exact source, export and asset proof before publication. | Development and release | Faster iteration without losing meaningful coverage. [CI policy](../prototype/CI-Five-PR-Checkpoint-Policy.md). |
+
+## Technical implementation decisions
+
+These are the current recorded implementation choices. Their details may evolve within the governing restrictions with scoped review and evidence. Exact thresholds, source authority and release guarantees cannot be bypassed.
+
+| ID | Current technical choice | Parent decisions | Verification or source |
+| --- | --- | --- | --- |
+| T-01 | Cyclic actors preserve unique serial, health and reward identity through physically continuous reentry; new attack commitments are disabled during return transit. | D-06, D-07 | [Cyclic contract](../design/RC7-Cyclic-Flight-Paths.md), [live smoke](../../tools/cyclic_flight_live_smoke.gd). |
+| T-02 | The 300 ms entry pilot queues already-computed steering, aim and firing decisions through an 18-tick FIFO at 60 Hz. Continuous primary fire is continuous; passive responses are not delayed. | D-08, G-02 | [Reaction model](../design/L40-Human-Reaction-Pilot.md), [comparison report](../design/evidence/base-difficulty/L40-Completed-Summary.md). |
+| T-03 | The isolated cyclic candidate admits two certified roots per route and mode, checks immutable source receipts and uses a separate save profile. Unproven roots are rejected rather than quietly reverting gameplay. | D-07, D-11, D-12 | [Candidate PR #481](https://github.com/mmilja/project-starfall/pull/481), [cyclic contract](../design/RC7-Cyclic-Flight-Paths.md). |
+| T-04 | Match actual imported media to reviewed source provenance and exact exported PCK inventory, then pin ZIP/source hashes and retain engine notices. | D-10, D-11, D-12 | [Published evidence](../Windows-Candidates.md), [generated asset gate](../../tools/rc7_generated_asset_gate.py). |
+| T-05 | Fast CI selects changed-scope checks and critical invariants from the canonical full workflow, using exact PR heads; docs-only changes still validate the selector and diff. | D-11 | [Selector](../../tools/ci_fast_checks.py), [checkpoint policy](../prototype/CI-Five-PR-Checkpoint-Policy.md). |
+
+## Candidate-specific acceptance
+
+| ID | Goal or proposal | Status / acceptance |
+| --- | --- | --- |
+| G-03 | RC7 cyclic native qualification: each cleared sector 2–20 minutes, maximum relative paired-mode duration difference 25%, maximum quiet interval 6s. | Owner-approved 27 December **only for this candidate**; mandatory exact new-head verification and all historical regression checks remain. [Candidate PR #481](https://github.com/mmilja/project-starfall/pull/481). |
+
+D-11 and T-05 refine D-12: releases need exact verified builds and cannot be qualified by a skipped or unrelated job. G-03 is only the owner's explicitly approved RC7 cyclic pacing criterion; it does not change mode identity, the general CI thresholds or ordinary gameplay.
+
+Use the [implementation map](README.md) for active sources and the [evidence index](../design/evidence/README.md) for archived results.
