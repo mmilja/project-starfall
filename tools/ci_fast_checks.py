@@ -22,6 +22,8 @@ RC7_NATIVE = Path(".github/workflows/rc7-l42-cyclic-windows.yml")
 RC7_NATIVE_SMOKE = "rc7_l42_four_modes_smoke.gd"
 RC7_PARALLEL = Path(".github/workflows/rc7-parallel-native-sector-probe.yml")
 RC7_PARALLEL_SMOKE = "rc7_parallel_sector_smoke.gd"
+RC7_PROGRESSION = Path(".github/workflows/rc7-parallel-progression-probe.yml")
+RC7_PROGRESSION_SMOKE = "rc7_parallel_progression_smoke.gd"
 BASE = (
     "c01_core_survival_smoke.gd", "c02_passive_shield_smoke.gd",
     "c05_attempt_seed_smoke.gd", "c19_static_pressure_smoke.gd",
@@ -106,7 +108,7 @@ NATIVE_CHECKPOINT_ONLY = frozenset((
     "r37_full_mode_ui_smoke.gd", "s18_expert_bullet_strategy_campaign_smoke.gd",
     "l02_encounter_lab_smoke.gd",
     "s19_strategy_rank_matrix_smoke.gd", "s19_strategy_four_modes_smoke.gd",
-    RC7_NATIVE_SMOKE, RC7_PARALLEL_SMOKE,
+    RC7_NATIVE_SMOKE, RC7_PARALLEL_SMOKE, RC7_PROGRESSION_SMOKE,
 ))
 PROFILE_DIR = re.compile(r"""(?im)^\s*\$env:APPDATA\s*=\s*Join-Path\s+\$env:RUNNER_TEMP\s+['"]([a-z0-9_-]+)['"]\s*$""")
 TOOL = re.compile(r"\btools/([A-Za-z0-9_]+\.gd)\b")
@@ -204,6 +206,36 @@ def rc7_parallel_registry(text: str):
     )
     if names != {RC7_PARALLEL_SMOKE} or not all(token in cmd for token in required_proof):
         raise ValueError("RC7 parallel sector diagnostic assertions missing")
+    return [(title, names, cmd, True)]
+
+
+
+def rc7_progression_registry(text: str):
+    """Recognize the independent actual progression contract probe."""
+    required = (
+        "github.event.label.name == 'rc7-parallel-progression-probe'",
+        "runs-on: windows-latest",
+        "mode: [contracts, normal, expert, bullet, expert_bullet]",
+        "run-id: 52179212467",
+        "Historical reference not qualified",
+        "Wrong fixture source",
+        "Invalid release ZIP",
+    )
+    if not all(token in text for token in required):
+        raise ValueError("RC7 progression diagnostic missing exact fixture contract")
+    matches = [(title, names, cmd) for title, names, cmd, _ in read_blocks(text)
+               if RC7_PROGRESSION_SMOKE in names]
+    if len(matches) != 1:
+        raise ValueError("RC7 progression proof missing or duplicated")
+    title, names, cmd = matches[0]
+    required_proof = (
+        "--headless --main-pack $pack --fixed-fps 60 --script $script -- $env:MODE $fixture",
+        "Actual progression probe failed",
+        "RC7 PROGRESSION RECEIPT",
+        "Actual progression receipt failed",
+    )
+    if names != {RC7_PROGRESSION_SMOKE} or not all(token in cmd for token in required_proof):
+        raise ValueError("RC7 progression diagnostic assertions missing")
     return [(title, names, cmd, True)]
 
 
@@ -555,6 +587,8 @@ def main():
         steps += rc7_native_registry(RC7_NATIVE.read_text(encoding="utf-8"))
     if RC7_PARALLEL.exists():
         steps += rc7_parallel_registry(RC7_PARALLEL.read_text(encoding="utf-8"))
+    if RC7_PROGRESSION.exists():
+        steps += rc7_progression_registry(RC7_PROGRESSION.read_text(encoding="utf-8"))
     if args.self_test:
         assert sys.stdout.encoding.lower().replace("-", "") == "utf8"
         check_full_conditions(FULL.read_text(encoding="utf-8"))

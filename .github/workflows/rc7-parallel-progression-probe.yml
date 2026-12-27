@@ -1,0 +1,81 @@
+name: Parallel native progression contract probe
+on:
+  pull_request:
+    types: [labeled]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  progression:
+    if: github.event.label.name == 'rc7-parallel-progression-probe' && github.event.pull_request.number == 483 && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [contracts, normal, expert, bullet, expert_bullet]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - name: Confirm unchanged published game tree and historical reference
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ((git rev-parse HEAD:game).Trim() -ne 'f88ae3b0e51aadf80b2a043db747ed433ea604e8') { throw 'Published game tree changed' }
+          $r = gh api "repos/$env:GITHUB_REPOSITORY/actions/runs/52179212467" | ConvertFrom-Json
+          if ($LASTEXITCODE -ne 0 -or $r.conclusion -ne 'success' -or $r.head_sha -ne '04a417a9032812b97bee85357cd4a07aa49edf4e') { throw 'Historical reference not qualified' }
+      - uses: actions/download-artifact@v4
+        with:
+          name: rc7-historical-progression-fixture-ce59c95793b1
+          run-id: 52179212467
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/reference
+      - name: Download exact published archive and matching editor
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $out = Join-Path $env:RUNNER_TEMP 'progression'
+          New-Item -ItemType Directory -Force $out | Out-Null
+          $ref = Join-Path $env:RUNNER_TEMP 'reference'
+          if ((Get-Content (Join-Path $ref 'source.txt') -Raw).Trim() -ne 'ce59c95793b1e68ed25870a6572e30959dd8ca00') { throw 'Wrong fixture source' }
+          if (-not (Get-Content (Join-Path $ref 'campaign.log') | Select-String '^RC7 L42 actual four mode strategy clears=24 .*failures=0$')) { throw 'Incomplete historical fixture run' }
+          $zip = Join-Path $out 'candidate.zip'
+          curl.exe --fail --silent --show-error --location --retry 2 'https://github.com/mmilja/project-starfall/releases/download/rc7-l42-cyclic-ce59c95793b1/ProjectStarfall-RC7-L42-Cyclic-ce59c95793b1-Windows-x86_64.zip' --output $zip
+          if ($LASTEXITCODE -ne 0 -or (Get-FileHash $zip -Algorithm SHA256).Hash.ToLowerInvariant() -ne 'b73f51841bb8866d486579fd8d903c3868c482139110fe54f0a77e290f3dd6aa') { throw 'Invalid release ZIP' }
+          Expand-Archive $zip (Join-Path $out 'pack')
+          $editorZip = Join-Path $out 'godot.zip'
+          curl.exe --fail --silent --show-error --location --retry 2 'https://github.com/godotengine/godot-builds/releases/download/4.7.2-stable/Godot_v4.7.2-stable_win64.exe.zip' --output $editorZip
+          if ($LASTEXITCODE -ne 0) { throw 'Editor download failed' }
+          Expand-Archive $editorZip (Join-Path $out 'godot')
+          $editor = (Get-ChildItem (Join-Path $out 'godot') -Recurse -Filter '*_console.exe' | Select-Object -First 1).FullName
+          if (-not $editor) { throw 'Console editor absent' }
+          "GODOT_EDITOR=$editor" | Out-File $env:GITHUB_ENV -Append
+      - name: Verify actual progression contract case
+        shell: pwsh
+        env:
+          MODE: ${{ matrix.mode }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $out = Join-Path $env:RUNNER_TEMP 'progression'
+          $ref = Join-Path $env:RUNNER_TEMP 'reference'
+          $fixture = Join-Path $ref 'historical-profile.save'
+          $pack = Join-Path $out 'pack/ProjectStarfall.pck'
+          $env:APPDATA = Join-Path $out 'profile'
+          $env:LOCALAPPDATA = Join-Path $out 'local'
+          New-Item -ItemType Directory -Force $env:APPDATA,$env:LOCALAPPDATA | Out-Null
+          $script = (Resolve-Path tools/rc7_parallel_progression_smoke.gd).Path
+          $log = Join-Path $out "$env:MODE.log"
+          & "$env:GODOT_EDITOR" --headless --main-pack $pack --fixed-fps 60 --script $script -- $env:MODE $fixture 2>&1 | Tee-Object -FilePath $log
+          $code = $LASTEXITCODE
+          if ($code -ne 0 -or (Get-Content $log | Select-String '^SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)')) { throw 'Actual progression probe failed' }
+          python -c "import json,sys,pathlib; p=pathlib.Path(sys.argv[1]); rows=[json.loads(s.split('RECEIPT ',1)[1]) for s in p.read_text(encoding='utf-8-sig').splitlines() if s.startswith('RC7 PROGRESSION RECEIPT ')]; assert len(rows)==1 and rows[0]['failures']==0 and rows[0]['mode']==sys.argv[2]; pathlib.Path(sys.argv[3]).write_text(json.dumps(rows[0],indent=2))" $log $env:MODE (Join-Path $out "$env:MODE.json")
+          if ($LASTEXITCODE -ne 0) { throw 'Actual progression receipt failed' }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: progression-${{ matrix.mode }}
+          path: |
+            ${{ runner.temp }}/progression/*.log
+            ${{ runner.temp }}/progression/*.json
