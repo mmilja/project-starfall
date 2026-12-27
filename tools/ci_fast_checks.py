@@ -20,6 +20,8 @@ import time
 FULL = Path(".github/workflows/windows-full-playtest.yml")
 RC7_NATIVE = Path(".github/workflows/rc7-l42-cyclic-windows.yml")
 RC7_NATIVE_SMOKE = "rc7_l42_four_modes_smoke.gd"
+RC7_PARALLEL = Path(".github/workflows/rc7-parallel-native-sector-probe.yml")
+RC7_PARALLEL_SMOKE = "rc7_parallel_sector_smoke.gd"
 BASE = (
     "c01_core_survival_smoke.gd", "c02_passive_shield_smoke.gd",
     "c05_attempt_seed_smoke.gd", "c19_static_pressure_smoke.gd",
@@ -104,7 +106,7 @@ NATIVE_CHECKPOINT_ONLY = frozenset((
     "r37_full_mode_ui_smoke.gd", "s18_expert_bullet_strategy_campaign_smoke.gd",
     "l02_encounter_lab_smoke.gd",
     "s19_strategy_rank_matrix_smoke.gd", "s19_strategy_four_modes_smoke.gd",
-    RC7_NATIVE_SMOKE,
+    RC7_NATIVE_SMOKE, RC7_PARALLEL_SMOKE,
 ))
 PROFILE_DIR = re.compile(r"""(?im)^\s*\$env:APPDATA\s*=\s*Join-Path\s+\$env:RUNNER_TEMP\s+['"]([a-z0-9_-]+)['"]\s*$""")
 TOOL = re.compile(r"\btools/([A-Za-z0-9_]+\.gd)\b")
@@ -167,6 +169,42 @@ def rc7_native_registry(text: str):
     # runnable from the focused source checkout; the release workflow runs
     # the complete proof from its actual exported PCK.
     return [(title,names,cmd,True)]
+
+
+
+def rc7_parallel_registry(text: str):
+    """Recognize the separate exported-pack sector diagnostic.
+
+    Registration makes the focused selector enforce its presence, but does
+    not replace the original full campaign/progression gate.
+    """
+    required = (
+        "github.event.label.name == 'rc7-parallel-minimum-probe'",
+        "runs-on: windows-latest",
+        "route: [orbital_defense, dead_colony, crimson_nebula, the_hive, event_horizon, final_armada]",
+        "mode: [normal, expert, bullet, expert_bullet]",
+        "needs: package",
+        "python tools/package_rc7_l42_cyclic.py",
+        "python tools/rc7_generated_asset_gate.py",
+        "python tools/rc7_parallel_campaign_receipts.py --diagnostic-only",
+    )
+    if not all(token in text for token in required):
+        raise ValueError("RC7 parallel exported-sector diagnostic missing exact contract")
+    matches = [(title, names, cmd) for title, names, cmd, _ in read_blocks(text)
+               if RC7_PARALLEL_SMOKE in names]
+    if len(matches) != 1:
+        raise ValueError("RC7 parallel native sector proof missing or duplicated")
+    title, names, cmd = matches[0]
+    required_proof = (
+        "--headless --main-pack $pack --fixed-fps 60 --script $script",
+        "python tools/rc7_parallel_sector_receipt.py",
+        "--exit-code $code",
+        "Actual sector receipt failed",
+        "$env:ZIP_SHA",
+    )
+    if names != {RC7_PARALLEL_SMOKE} or not all(token in cmd for token in required_proof):
+        raise ValueError("RC7 parallel sector diagnostic assertions missing")
+    return [(title, names, cmd, True)]
 
 
 def additive_registry_only(before: str, after: str) -> bool:
@@ -515,6 +553,8 @@ def main():
     steps = read_blocks(FULL.read_text(encoding="utf-8"))
     if RC7_NATIVE.exists():
         steps += rc7_native_registry(RC7_NATIVE.read_text(encoding="utf-8"))
+    if RC7_PARALLEL.exists():
+        steps += rc7_parallel_registry(RC7_PARALLEL.read_text(encoding="utf-8"))
     if args.self_test:
         assert sys.stdout.encoding.lower().replace("-", "") == "utf8"
         check_full_conditions(FULL.read_text(encoding="utf-8"))
