@@ -43,3 +43,7 @@ Exact run: [52176204936](https://github.com/mmilja/project-starfall/actions/runs
 ## Next step
 
 Maintain the current pacing restriction and investigate the Hive result without changing the shipped game. Complete the separate actual progression-contract fixture verification and a second measured parallel benchmark before switching any required gate.
+
+## Hive quiet-interval follow-up
+
+Read-only replay of the exact published Windows PCK with matching Linux 4.7.2 editor, first certified Hive Bullet Hell root `0000000000000000000000000000070b`, entry tier 8, unchanged pilot and per-tick observer. Result matched the Windows case exactly: 369.400 seconds, 8.017 seconds quiet, 72 cyclic repeats, 142 attributed bolts, source/settlement 6211, one pacing failure. During the longest quiet interval in `r21_1_3` from simulation time about 36.35 to 44.37, the only surviving actor was `r21_1_3_relief`. It moved from y=-8.7 to y=-50, then remained there through the sampled 37–44 second interval with 33 HP and no counted threat. Its certified recurrence period is 930 ticks (15.5 seconds). Thus the failure is a real off-screen pause, not simply hit-count or timing variance. Preserve the 6-second restriction and current release unchanged. Gameplay adjustment awaits owner direction/human playtest.
