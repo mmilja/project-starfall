@@ -99,7 +99,7 @@ def checks(receipt, required):
     require(isinstance(actual, dict) and set(actual) == required
             and all(value is True for value in actual.values()), "missing or failed check")
 
-def aggregate(case_files, progression_file, expected, source, tree, archive):
+def validate_sectors(case_files, expected, source, tree, archive):
     digest(source, 40); digest(tree, 40); digest(archive, 64)
     rows = {}
     kinds = set()
@@ -135,6 +135,19 @@ def aggregate(case_files, progression_file, expected, source, tree, archive):
             require(delta <= .25, f"mode duration difference exceeds 25%: {route}/{second}")
             require(b["total_q"] / b["seconds"] > a["total_q"] / a["seconds"],
                     f"mode density not greater: {route}/{second}")
+    return {
+        "schema_version": 1, "source": source, "game_tree": tree, "archive_sha256": archive,
+        "full_sector_cases": len(rows),
+        "max_duration_delta": max_delta, "max_quiet": max(r["quiet"] for r in rows.values()),
+        "longest_case_wall_seconds": max(r["wall_seconds"] for r in rows.values()),
+        "sum_case_wall_seconds": sum(r["wall_seconds"] for r in rows.values()),
+        "source_kinds": sorted(kinds),
+        "case_receipt_sha256": {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in case_files},
+        "failures": 0, "qualification": False,
+    }
+
+def aggregate(case_files, progression_file, expected, source, tree, archive):
+    result = validate_sectors(case_files, expected, source, tree, archive)
     progression = json.loads(progression_file.read_text(encoding="utf-8"))
     identity(progression, source, tree, archive)
     require(progression.get("evidence_kind") == "actual_progression_integration_with_explicit_fixtures",
@@ -143,23 +156,20 @@ def aggregate(case_files, progression_file, expected, source, tree, archive):
     require(progression.get("transitions_by_mode") == dict.fromkeys(MODES, 5),
             "missing actual campaign transition coverage")
     number(progression["wall_seconds"], 0.001)
-    return {
-        "schema_version": 1, "source": source, "game_tree": tree, "archive_sha256": archive,
-        "full_sector_cases": len(rows), "actual_progression_transitions": 20,
-        "max_duration_delta": max_delta, "max_quiet": max(r["quiet"] for r in rows.values()),
-        "longest_case_wall_seconds": max(r["wall_seconds"] for r in rows.values()),
-        "sum_case_wall_seconds": sum(r["wall_seconds"] for r in rows.values()),
+    result.update({
+        "actual_progression_transitions": 20,
         "progression_wall_seconds": progression["wall_seconds"],
-        "source_kinds": sorted(kinds),
-        "case_receipt_sha256": {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in case_files},
         "progression_receipt_sha256": hashlib.sha256(progression_file.read_bytes()).hexdigest(),
-        "failures": 0,
-    }
+        "qualification": True,
+    })
+    return result
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--cases", required=True, type=pathlib.Path)
-    parser.add_argument("--progression", required=True, type=pathlib.Path)
+    group = parser.add_mutually_exclusive_group(required=True)
+    group.add_argument("--progression", type=pathlib.Path)
+    group.add_argument("--diagnostic-only", action="store_true", help="sector benchmark only; never release qualification")
     parser.add_argument("--bank", required=True, type=pathlib.Path)
     parser.add_argument("--ranks", required=True, type=pathlib.Path)
     parser.add_argument("--source", required=True)
@@ -169,10 +179,13 @@ def main():
     args = parser.parse_args()
     require(not args.out.exists(), "refusing to overwrite an existing receipt")
     files = sorted(args.cases.glob("*.json"))
-    result = aggregate(files, args.progression, load_expected(args.bank, args.ranks),
-                       args.source, args.game_tree, args.archive_sha256)
+    expected = load_expected(args.bank, args.ranks)
+    if args.diagnostic_only:
+        result = validate_sectors(files, expected, args.source, args.game_tree, args.archive_sha256)
+    else:
+        result = aggregate(files, args.progression, expected, args.source, args.game_tree, args.archive_sha256)
     args.out.write_text(json.dumps(result, indent=2, sort_keys=True) + "\n", encoding="utf-8")
-    print("Parallel native qualification: 24 exact sectors, 20 progression transitions, failures=0")
+    print("Parallel native qualification: 24 exact sectors, 20 progression transitions, failures=0" if result["qualification"] else "Sector diagnostic only: 24 exact sectors, failures=0; not release qualification")
 
 if __name__ == "__main__":
     main()
