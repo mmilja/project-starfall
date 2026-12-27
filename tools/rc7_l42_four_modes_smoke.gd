@@ -258,9 +258,10 @@ func verify()->void:
 			var a:Dictionary=times[labels[0]][i];var b:Dictionary=times[labels[1]][i]
 			max_delta=maxf(max_delta,absf(float(b.seconds)/a.seconds-1.0))
 			check(float(b.source_q)/b.seconds>float(a.source_q)/a.seconds,"Higher actual density per second "+String(a.route))
-	check(max_delta<=.15,"Configured entry four-mode durations broadly matched")
+	# RC7 L42 cyclic playtest only: owner-approved pacing bounds, 2026-12-27.
+	check(max_delta<=.25,"Configured entry four-mode durations broadly matched (RC7 cyclic 25%)")
 	check(FR.valid(store.profile[FR.KEY],store.profile,store) and ER.valid(store.profile[ER.KEY],store.profile,store) and live.profile==untouched and not Records.publicly_eligible(store.profile),"Actual four cold records and no ordinary mutation")
-	check(clears==24 and worst_quiet<=4.0,"Complete four-mode gameplay and bounded measured quiet")
+	check(clears==24 and worst_quiet<=6.0,"Complete four-mode gameplay and bounded measured quiet (RC7 cyclic 6s)")
 	check(source_stages == 24 and source_bolts > 0 and source_kinds.size() >= 6, "All actual current modes demonstrate at least six attributable projectile source kinds")
 	var forged:Dictionary=store.profile.duplicate(true)
 	forged[ER.KEY].campaigns.back().stages[1].rank_carry.prior="f".repeat(32)
