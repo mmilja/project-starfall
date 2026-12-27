@@ -644,10 +644,10 @@ func install_return_reserve(certificate:Dictionary,store:Node,recovery:RefCounte
 	if certificate.has("budget_limit"):
 		var revision:int=_strategy_manifest.get("base",{}).get("pressure_revision",0)
 		var authenticated_rc7:=scope.campaign_pressure(store)==19 and revision==19
-		if not (scope.lab_store(store) or authenticated_rc7) or _strategy_manifest.is_empty() or revision not in [8,9,10,11,12,13,14,15,16,17,19] or _strategy_manifest.get("return_certificate",{})!=certificate:return false
-		# Only the admitted revision-19 Lab or isolated RC7 campaign
-		# manifest may use an uncapped sector debit; retain old signed receipts.
-		if certificate.budget_limit==0 and _strategy_manifest.base.get("pressure_revision",0)!=19:return false
+		if not (scope.lab_store(store) or authenticated_rc7) or _strategy_manifest.is_empty() or revision not in [8,9,10,11,12,13,14,15,16,17,19,20] or _strategy_manifest.get("return_certificate",{})!=certificate:return false
+		# Only admitted revision-19/20 Lab or isolated revision-19 RC7
+		# campaign manifests may use uncapped sector debit; retain old receipts.
+		if certificate.budget_limit==0 and revision not in [19,20]:return false
 	if not _strategy_manifest.is_empty() and recovery==null:return false
 	if recovery!=null and (preload("res://combat/pressure/hardening_pacing.gd").signature(recovery._encounter)!=preload("res://combat/pressure/hardening_pacing.gd").signature(_encounter) or not registry.recovery_compatible(_encounter,certificate,recovery._slots)):return false
 	var adapter=registry.new(_encounter,budget._receipts,certificate)

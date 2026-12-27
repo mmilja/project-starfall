@@ -48,6 +48,7 @@ const THIRD_BUDGET_LAYOUTS:=preload("res://combat/pressure/budget_increment_3_la
 const FOURTH_BUDGET_LAYOUTS:=preload("res://combat/pressure/budget_increment_4_layouts.gd")
 const FIFTH_BUDGET_LAYOUTS:=preload("res://combat/pressure/budget_increment_5_layouts.gd")
 const SIXTH_BUDGET_LAYOUTS:=preload("res://combat/pressure/budget_increment_6_layouts.gd")
+const SEVENTH_BUDGET_LAYOUTS:=preload("res://combat/pressure/budget_increment_7_layouts.gd")
 # Per-packet price and all geometry caps remain unchanged. Revision 8 is
 # a bounded private sector experiment with more paid authored entries.
 const COUNT_SECTOR_LIMIT:=6144
@@ -56,7 +57,7 @@ const BUDGET_SECTOR_LIMIT:=8192
 # calibration revision. Historical signed profiles retain their old limits.
 const UNCAPPED_SECTOR_LIMIT:=0
 static func sector_q_limit(revision:int)->int:
-	if revision==19:return UNCAPPED_SECTOR_LIMIT
+	if revision in [19,20]:return UNCAPPED_SECTOR_LIMIT
 	return BUDGET_SECTOR_LIMIT if revision in [12,13,14,15,16,17] else (COUNT_SECTOR_LIMIT if revision in [8,9,10,11] else Price.MAX_Q)
 
 static func sector_q_fits(revision:int,total:int)->bool:
@@ -1222,7 +1223,8 @@ static func apply_pressure_revision(enc:CombatEncounter,w:WaveDefinition,route:S
 	if revision>=15:layouts.append_array(THIRD_BUDGET_LAYOUTS.LAYOUTS.get(w.id,[]))
 	if revision>=16:layouts.append_array(FOURTH_BUDGET_LAYOUTS.LAYOUTS.get(w.id,[]))
 	if revision>=17:layouts.append_array(FIFTH_BUDGET_LAYOUTS.LAYOUTS.get(w.id,[]))
-	if revision==19:layouts.append_array(SIXTH_BUDGET_LAYOUTS.LAYOUTS.get(w.id,[]))
+	if revision>=19:layouts.append_array(SIXTH_BUDGET_LAYOUTS.LAYOUTS.get(w.id,[]))
+	if revision>=20:layouts.append_array(SEVENTH_BUDGET_LAYOUTS.LAYOUTS.get(w.id,[]))
 	for i in layouts.size():
 		if not _add_count_actor(enc,w,"%s_count_%d"%[w.id,i],right,route,layouts[i]):return _bad("Missing extra physical source")
 	baseline.extra_count=layouts.size()
@@ -1312,7 +1314,7 @@ static func _pool(template:String,variants:Array,route:="",wave_id:="pool",press
 
 
 static func compile(route:String,seed:String,recipe:String,historical_normal:=false,historical_paced:=false,pressure_revision:=0)->Dictionary:
-	if pressure_revision not in [0,Shared.VERSION,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,19] or (pressure_revision!=0 and (historical_normal or historical_paced)):return _bad("Unknown or historical shared base revision")
+	if pressure_revision not in [0,Shared.VERSION,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,19,20] or (pressure_revision!=0 and (historical_normal or historical_paced)):return _bad("Unknown or historical shared base revision")
 	if historical_paced and (recipe!="r38_expert" or historical_normal):return _bad("Historical paced source requires exact released Expert recipe")
 	if historical_normal and recipe!=NormalRecipes.get(route):return _bad("Historical Normal source requires exact route recipe")
 	var specs:=recipe_for(route,recipe,historical_normal or historical_paced)
