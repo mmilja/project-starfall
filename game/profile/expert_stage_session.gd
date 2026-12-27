@@ -150,7 +150,11 @@ func begin_attempt(store:Node,scene:Node)->Dictionary:
 	if domain!=Seed.EXPERT and seed.get("director")!=domain:seed=Seed.derive(seed.root,domain)
 	_diagnostic_seed={}
 	var old:String=_attempt.get("receipt","")
-	while seed.root==old or _prior_stages.any(func(row):return row.core.receipt==seed.root):seed=_allocator.allocate(domain)
+	if preload("res://rc/private_scope.gd").campaign_pressure(store)==20:
+		seed=load("res://rc/rc7_cyclic_seed_bank.gd").choose(stage_route(),domain,[old]+_prior_stages.map(func(row):return row.core.receipt))
+		if seed.is_empty():return {}
+	else:
+		while seed.root==old or _prior_stages.any(func(row):return row.core.receipt==seed.root):seed=_allocator.allocate(domain)
 	_attempt={"origin":_origin,"route":stage_route(),"entry":_entry,"seed":seed,"receipt":seed.root,"revision":_prior_stages.size()}
 	_attempt.make_read_only();_snapshot={};_banked_receipt=""
 	return _attempt

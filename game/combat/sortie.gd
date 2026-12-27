@@ -1371,6 +1371,10 @@ func _restart_attempt(reproduced: Dictionary) -> void:
 	if active_demo_strategy.has("demo_specs") and not _waves.install_equipment_demo_gates(active_demo_strategy.demo_base,active_demo_strategy.demo_specs,_core_record_probe_store,_normal_campaign,self):
 		_wave_label.text="Campaign equipment demonstration unavailable"
 		set_physics_process(false);_ship.set_physics_process(false);return
+	if preload("res://rc/private_scope.gd").campaign_pressure(_core_record_probe_store)==20 and not _waves.admit_cyclic_campaign(_core_record_probe_store,strategy_authority,self):
+		_wave_label.text="Cyclic candidate source unavailable; return to sector selection"
+		push_error("RC7 L42 cyclic source certificate rejected")
+		set_physics_process(false);_ship.set_physics_process(false);return
 	if not _lab_packet_spec.is_empty() and not _waves.configure_lab_packet(_core_record_probe_store,_lab_packet_spec):
 		_wave_label.text="Isolated encounter source mismatch"
 		set_physics_process(false);_ship.set_physics_process(false);return

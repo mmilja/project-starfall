@@ -13,7 +13,7 @@ const DISPLAY_MODES := ["Normal","Expert","Bullet Hell","Expert Bullet Hell"]
 const STRESS_MODE := "Bullet Hell ×2"
 const CALIBRATED_REVISION:=17
 static func selected_calibration()->int:
-	return Scope.RC7_PRESSURE if Scope.rc7_active() else CALIBRATED_REVISION
+	return Scope.CYCLIC_PRESSURE if Scope.cyclic_active() else (Scope.RC7_PRESSURE if Scope.rc7_active() else CALIBRATED_REVISION)
 
 const MENU_MODES := ["Normal","Expert","Bullet Hell","Expert Bullet Hell",STRESS_MODE]
 

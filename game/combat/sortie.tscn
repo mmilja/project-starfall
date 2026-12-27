@@ -1,7 +1,8 @@
-[gd_scene load_steps=13 format=3]
+[gd_scene load_steps=14 format=3]
 
 [ext_resource type="Script" path="res://ui/navigation.gd" id="5_navigation"]
 [ext_resource type="Script" path="res://combat/sortie.gd" id="1_sortie"]
+[ext_resource type="Script" path="res://rc/sortie_score_player.gd" id="rc7_score"]
 [ext_resource type="PackedScene" path="res://art/vanguard/fittings.tscn" id="fittings"]
 [ext_resource type="Texture2D" path="res://art/orbital/effects/engine_plume.svg" id="plume"]
 [ext_resource type="Texture2D" path="res://art/orbital/backgrounds/orbital_defense.png" id="orbit"]
@@ -61,6 +62,7 @@ texture = ExtResource("plume")
 [node name="Fittings" parent="Vanguard" instance=ExtResource("fittings")]
 
 [node name="Music" type="AudioStreamPlayer" parent="."]
+script = ExtResource("rc7_score")
 stream = ExtResource("orbital_defense_loop")
 bus = &"Music"
 volume_db = -15.0
