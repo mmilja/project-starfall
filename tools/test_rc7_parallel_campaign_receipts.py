@@ -6,7 +6,7 @@ import tempfile
 import unittest
 
 from rc7_parallel_campaign_receipts import (
-    CASE_CHECKS, MODES, PROGRESSION_CHECKS, ROUTES, aggregate, load_expected,
+    CASE_CHECKS, MODES, CONTRACT_CHECKS, TRANSITION_CHECKS, NORMAL_TRANSITION_CHECKS, HISTORICAL_SOURCE, ROUTES, aggregate, load_expected,
 )
 
 SOURCE, TREE, ARCHIVE = "a"*40, "b"*40, "c"*64
@@ -38,10 +38,14 @@ class ReceiptTests(unittest.TestCase):
                                  checks=dict.fromkeys(CASE_CHECKS, True), seconds=150,
                                  quiet=2, wall_seconds=20, source_bolts=1,
                                  cyclic_repeats=1, source_kinds=[0,1,2,3,4,5]))
-        self.progress = dict(identity,
-                             evidence_kind="actual_progression_integration_with_explicit_fixtures",
-                             checks=dict.fromkeys(PROGRESSION_CHECKS,True),
-                             transitions_by_mode=dict.fromkeys(MODES,5),wall_seconds=20)
+        ref = dict(identity, evidence_kind="actual_progression_contract_with_historical_fixture",
+                   historical_source=HISTORICAL_SOURCE, historical_fixture_sha256="e"*64,
+                   actual_log_sha256="f"*64, historical_log_sha256="d"*64, test_source=SOURCE, wall_seconds=20)
+        self.progress = [dict(ref, mode="contracts", checks=dict.fromkeys(CONTRACT_CHECKS,True),
+                              historical_rank_links=dict.fromkeys(MODES,5))]
+        for mode in MODES:
+            self.progress.append(dict(ref, mode=mode, actual_current_transitions=1,
+                                      checks=dict.fromkeys(NORMAL_TRANSITION_CHECKS if mode=="normal" else TRANSITION_CHECKS,True)))
         bank_path = self.root/"bank.gd"
         rank_path = self.root/"ranks.gd"
         bank_path.write_text('const DATA := """'+json.dumps(bank)+'"""')
@@ -55,13 +59,18 @@ class ReceiptTests(unittest.TestCase):
             path = self.root/f"{i:02}.json"
             path.write_text(json.dumps(row))
             paths.append(path)
-        path = self.root/"progress.json"
-        path.write_text(json.dumps(self.progress if progress is None else progress))
-        return aggregate(paths,path,self.expected,SOURCE,TREE,ARCHIVE)
+        progress_paths = []
+        for i,row in enumerate(self.progress if progress is None else progress):
+            path = self.root/f"progress-{i}.json"
+            path.write_text(json.dumps(row))
+            progress_paths.append(path)
+        return aggregate(paths,progress_paths,self.expected,SOURCE,TREE,ARCHIVE)
 
     def test_complete(self):
         result = self.run_aggregate()
-        self.assertEqual((24,20,0),(result["full_sector_cases"],result["actual_progression_transitions"],result["failures"]))
+        self.assertEqual((24,4,20,0),(result["full_sector_cases"],result["actual_current_progression_transitions"],result["historical_rank_links_validated"],result["failures"]))
+        self.assertTrue(result["parallel_candidate_checks_passed"])
+        self.assertFalse(result["qualification"])
 
     def test_missing_and_duplicate(self):
         for rows in (self.rows[:-1],self.rows+[self.rows[0]]):
@@ -98,12 +107,52 @@ class ReceiptTests(unittest.TestCase):
         with self.assertRaises(ValueError): self.run_aggregate(rows)
 
     def test_progression_incomplete(self):
-        for key,value in (("evidence_kind","actual_sector"),
-                          ("transitions_by_mode",{"normal":5}),
-                          ("checks",{}),("failures",1)):
+        for index,key,value in ((0,"evidence_kind","actual_sector"),
+                                (0,"historical_rank_links",{"normal":5}),
+                                (0,"checks",{}),(0,"failures",1),
+                                (1,"actual_current_transitions",5),
+                                (1,"historical_fixture_sha256","d"*64),
+                                (1,"archive_sha256","d"*64),
+                                (1,"historical_rank_links",dict.fromkeys(MODES,5)),
+                                (0,"actual_current_transitions",20)):
             with self.subTest(key=key):
-                p=copy.deepcopy(self.progress);p[key]=value
+                p=copy.deepcopy(self.progress);p[index][key]=value
                 with self.assertRaises(ValueError): self.run_aggregate(progress=p)
+        for p in (self.progress[:-1], self.progress+[self.progress[0]]):
+            with self.assertRaises(ValueError): self.run_aggregate(progress=p)
+
+class ProgressionLogTests(unittest.TestCase):
+    def setUp(self):
+        self.row = dict(schema_version=1, mode="normal", failures=0,
+                        evidence_kind="actual_progression_contract_with_historical_fixture",
+                        checks=dict.fromkeys(NORMAL_TRANSITION_CHECKS, True),
+                        actual_current_transitions=1, wall_seconds=10)
+        self.history = ("RC7 L42 actual four mode strategy clears=24 max_delta=0.1 worst_quiet=5.0 failures=0\n"
+                        "S09d2 actual four-mode rank carry stages=24 links=20 failures=0\n")
+
+    def parse(self, row=None, log_suffix="", history=None, exit_code=0):
+        from rc7_parallel_progression_receipt import extract, MARKER
+        return extract(MARKER+json.dumps(self.row if row is None else row)+"\n"+log_suffix,
+                       self.history if history is None else history,
+                       HISTORICAL_SOURCE,"e"*64,dict(commit=SOURCE,game_tree=TREE),
+                       ARCHIVE,"normal",exit_code,SOURCE)
+
+    def test_binds_actual_identity(self):
+        row=self.parse()
+        self.assertEqual((SOURCE,TREE,ARCHIVE,HISTORICAL_SOURCE,"e"*64),
+                         (row["source"],row["game_tree"],row["archive_sha256"],
+                          row["historical_source"],row["historical_fixture_sha256"]))
+
+    def test_rejects_bad_logs_and_fake_identity(self):
+        for kwargs in ({"exit_code":1},{"log_suffix":"SCRIPT ERROR: bad"},
+                       {"history":"only a clear"},
+                       {"history":self.history+"ERROR: bad"},
+                       {"log_suffix":"RC7 PROGRESSION RECEIPT "+json.dumps(self.row)},
+                       {"row":dict(self.row,source=SOURCE)},
+                       {"row":dict(self.row,actual_current_transitions=20)}):
+            with self.subTest(kwargs=kwargs):
+                with self.assertRaises(ValueError): self.parse(**kwargs)
+
 
 if __name__ == "__main__":
     unittest.main()

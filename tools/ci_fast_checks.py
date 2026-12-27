@@ -231,7 +231,7 @@ def rc7_progression_registry(text: str):
     required_proof = (
         "--headless --main-pack $pack --fixed-fps 60 --script $script -- $env:MODE $fixture",
         "Actual progression probe failed",
-        "RC7 PROGRESSION RECEIPT",
+        "python tools/rc7_parallel_progression_receipt.py",
         "Actual progression receipt failed",
     )
     if names != {RC7_PROGRESSION_SMOKE} or not all(token in cmd for token in required_proof):

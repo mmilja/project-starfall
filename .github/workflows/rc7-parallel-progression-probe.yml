@@ -70,7 +70,8 @@ jobs:
           & "$env:GODOT_EDITOR" --headless --main-pack $pack --fixed-fps 60 --script $script -- $env:MODE $fixture 2>&1 | Tee-Object -FilePath $log
           $code = $LASTEXITCODE
           if ($code -ne 0 -or (Get-Content $log | Select-String '^SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)')) { throw 'Actual progression probe failed' }
-          python -c "import json,sys,pathlib; p=pathlib.Path(sys.argv[1]); rows=[json.loads(s.split('RECEIPT ',1)[1]) for s in p.read_text(encoding='utf-8-sig').splitlines() if s.startswith('RC7 PROGRESSION RECEIPT ')]; assert len(rows)==1 and rows[0]['failures']==0 and rows[0]['mode']==sys.argv[2]; pathlib.Path(sys.argv[3]).write_text(json.dumps(rows[0],indent=2))" $log $env:MODE (Join-Path $out "$env:MODE.json")
+          $testSource = (git rev-parse HEAD).Trim()
+          python tools/rc7_parallel_progression_receipt.py --archive (Join-Path $out 'candidate.zip') --pack $pack --log $log --fixture $fixture --history-log (Join-Path $ref 'campaign.log') --history-source (Join-Path $ref 'source.txt') --source 'ce59c95793b1e68ed25870a6572e30959dd8ca00' --game-tree 'f88ae3b0e51aadf80b2a043db747ed433ea604e8' --archive-sha256 'b73f51841bb8866d486579fd8d903c3868c482139110fe54f0a77e290f3dd6aa' --mode $env:MODE --test-source $testSource --exit-code $code --out (Join-Path $out "$env:MODE.json")
           if ($LASTEXITCODE -ne 0) { throw 'Actual progression receipt failed' }
       - uses: actions/upload-artifact@v4
         if: always()

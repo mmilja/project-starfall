@@ -22,17 +22,20 @@ MODES = {
     "bullet": "bullet_campaign_contract_v1",
     "expert_bullet": "expert_bullet_campaign_contract_v1",
 }
-PROGRESSION_CHECKS = {
+CONTRACT_CHECKS = {
     "fresh_modes_locked", "normal_unlocks_independent_modes",
-    "expert_bullet_unlock_independent_of_normal_bullet",
-    "same_origin_continuation", "retry_new_certified_source",
-    "minimum_and_carried_rank", "shield_reset", "failed_save_retry",
-    "normal_contiguous_completion", "cold_reload",
+    "expert_bullet_unlock_independent_of_normal_bullet", "cold_reload",
     "all_records_valid", "ordinary_profile_untouched",
     "forged_expert_predecessor_rejected",
     "forged_bullet_predecessor_rejected", "malformed_expert_bullet_rejected",
-    "standalone_cannot_unlock",
 }
+TRANSITION_CHECKS = {
+    "same_origin_continuation", "retry_new_certified_source",
+    "minimum_and_carried_rank", "shield_reset", "ordinary_profile_untouched",
+}
+NORMAL_TRANSITION_CHECKS = TRANSITION_CHECKS | {"failed_save_retry", "standalone_cannot_unlock"}
+PROGRESSION_MODES = ("contracts", *MODES)
+HISTORICAL_SOURCE = "ce59c95793b1e68ed25870a6572e30959dd8ca00"
 CASE_CHECKS = {
     "actual_export", "isolated_profile", "certified_source",
     "return_certificate", "actual_source_settlement",
@@ -146,29 +149,73 @@ def validate_sectors(case_files, expected, source, tree, archive):
         "failures": 0, "qualification": False,
     }
 
-def aggregate(case_files, progression_file, expected, source, tree, archive):
+def validate_progression(receipt_files, source, tree, archive):
+    """Validate five current probes, plus explicitly historical link evidence.
+
+    Four current transitions are not twenty newly flown transitions. The
+    historical source and bytes must agree across all independent probes.
+    """
+    digest(source, 40); digest(tree, 40); digest(archive, 64)
+    rows = {}
+    fixtures = set()
+    references = set()
+    test_sources = set()
+    for path in receipt_files:
+        row = json.loads(path.read_text(encoding="utf-8"))
+        identity(row, source, tree, archive)
+        require(row.get("evidence_kind") == "actual_progression_contract_with_historical_fixture",
+                "wrong progression evidence kind")
+        mode = row.get("mode")
+        require(mode in PROGRESSION_MODES and mode not in rows,
+                "unexpected or duplicate progression case")
+        require(row.get("historical_source") == HISTORICAL_SOURCE,
+                "wrong historical fixture source")
+        fixtures.add(digest(row.get("historical_fixture_sha256"), 64))
+        digest(row.get("actual_log_sha256"), 64)
+        references.add(digest(row.get("historical_log_sha256"), 64))
+        test_sources.add(digest(row.get("test_source"), 40))
+        number(row["wall_seconds"], .001)
+        if mode == "contracts":
+            checks(row, CONTRACT_CHECKS)
+            require(row.get("historical_rank_links") == dict.fromkeys(MODES, 5),
+                    "missing historical rank links")
+            require("actual_current_transitions" not in row,
+                    "historical records cannot count as current transitions")
+        else:
+            checks(row, NORMAL_TRANSITION_CHECKS if mode == "normal" else TRANSITION_CHECKS)
+            require(type(row.get("actual_current_transitions")) is int
+                    and row["actual_current_transitions"] == 1
+                    and "historical_rank_links" not in row, "missing actual current transition")
+        rows[mode] = row
+    require(set(rows) == set(PROGRESSION_MODES) and len(fixtures) == len(references) == len(test_sources) == 1,
+            "incomplete progression cases or inconsistent reference fixture")
+    return {
+        "historical_source": HISTORICAL_SOURCE,
+        "historical_fixture_sha256": next(iter(fixtures)),
+        "historical_log_sha256": next(iter(references)),
+        "progression_test_source": next(iter(test_sources)),
+        "historical_rank_links_validated": 20,
+        "actual_current_progression_transitions": 4,
+        "progression_wall_seconds": max(row["wall_seconds"] for row in rows.values()),
+        "progression_runner_seconds": sum(row["wall_seconds"] for row in rows.values()),
+        "progression_receipt_sha256": {
+            p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in receipt_files
+        },
+    }
+
+def aggregate(case_files, progression_files, expected, source, tree, archive):
     result = validate_sectors(case_files, expected, source, tree, archive)
-    progression = json.loads(progression_file.read_text(encoding="utf-8"))
-    identity(progression, source, tree, archive)
-    require(progression.get("evidence_kind") == "actual_progression_integration_with_explicit_fixtures",
-            "progression evidence must identify fixture scope")
-    checks(progression, PROGRESSION_CHECKS)
-    require(progression.get("transitions_by_mode") == dict.fromkeys(MODES, 5),
-            "missing actual campaign transition coverage")
-    number(progression["wall_seconds"], 0.001)
-    result.update({
-        "actual_progression_transitions": 20,
-        "progression_wall_seconds": progression["wall_seconds"],
-        "progression_receipt_sha256": hashlib.sha256(progression_file.read_bytes()).hexdigest(),
-        "qualification": True,
-    })
+    result.update(validate_progression(progression_files, source, tree, archive))
+    # Opt-in validation only. The existing serial release gate remains
+    # authoritative until the replacement protocol is reviewed and adopted.
+    result["parallel_candidate_checks_passed"] = True
     return result
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--cases", required=True, type=pathlib.Path)
     group = parser.add_mutually_exclusive_group(required=True)
-    group.add_argument("--progression", type=pathlib.Path)
+    group.add_argument("--progression", type=pathlib.Path, help="directory with five progression receipts")
     group.add_argument("--diagnostic-only", action="store_true", help="sector benchmark only; never release qualification")
     parser.add_argument("--bank", required=True, type=pathlib.Path)
     parser.add_argument("--ranks", required=True, type=pathlib.Path)
@@ -183,9 +230,9 @@ def main():
     if args.diagnostic_only:
         result = validate_sectors(files, expected, args.source, args.game_tree, args.archive_sha256)
     else:
-        result = aggregate(files, args.progression, expected, args.source, args.game_tree, args.archive_sha256)
+        result = aggregate(files, sorted(args.progression.glob("*.json")), expected, args.source, args.game_tree, args.archive_sha256)
     args.out.write_text(json.dumps(result, indent=2, sort_keys=True) + "\n", encoding="utf-8")
-    print("Parallel native qualification: 24 exact sectors, 20 progression transitions, failures=0" if result["qualification"] else "Sector diagnostic only: 24 exact sectors, failures=0; not release qualification")
+    print("Parallel candidate checks: 24 exact sectors, 4 actual current transitions, 20 historical rank links; not release qualification" if result.get("parallel_candidate_checks_passed") else "Sector diagnostic only: 24 exact sectors, failures=0; not release qualification")
 
 if __name__ == "__main__":
     main()
