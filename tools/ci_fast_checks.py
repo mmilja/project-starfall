@@ -18,6 +18,8 @@ import tempfile
 import time
 
 FULL = Path(".github/workflows/windows-full-playtest.yml")
+RC7_NATIVE = Path(".github/workflows/rc7-l42-cyclic-windows.yml")
+RC7_NATIVE_SMOKE = "rc7_l42_four_modes_smoke.gd"
 BASE = (
     "c01_core_survival_smoke.gd", "c02_passive_shield_smoke.gd",
     "c05_attempt_seed_smoke.gd", "c19_static_pressure_smoke.gd",
@@ -102,6 +104,7 @@ NATIVE_CHECKPOINT_ONLY = frozenset((
     "r37_full_mode_ui_smoke.gd", "s18_expert_bullet_strategy_campaign_smoke.gd",
     "l02_encounter_lab_smoke.gd",
     "s19_strategy_rank_matrix_smoke.gd", "s19_strategy_four_modes_smoke.gd",
+    RC7_NATIVE_SMOKE,
 ))
 PROFILE_DIR = re.compile(r"""(?im)^\s*\$env:APPDATA\s*=\s*Join-Path\s+\$env:RUNNER_TEMP\s+['"]([a-z0-9_-]+)['"]\s*$""")
 TOOL = re.compile(r"\btools/([A-Za-z0-9_]+\.gd)\b")
@@ -131,6 +134,39 @@ def read_blocks(text: str):
                     and not re.search(r"\b(?:builds/|--export|export_templates)\b", command))
         steps.append((m.group(1), names, command, eligible))
     return steps
+
+
+def rc7_native_registry(text: str):
+    """The RC7 exported-pack campaign is a dedicated mandatory native gate.
+    Admit only the exact independently runnable release step, never execute
+    a second 24-flight native run in the short focused gate.
+    """
+    required = (
+        "github.event.label.name == 'rc7-l42-cyclic-verify'",
+        "runs-on: windows-latest",
+        "ref: ${{ github.event.pull_request.head.sha || github.sha }}",
+        "python tools/package_rc7_l42_cyclic.py",
+        "python tools/rc7_generated_asset_gate.py",
+    )
+    if not all(token in text for token in required):
+        raise ValueError("RC7 dedicated native gate missing exact release contract")
+    matches = [(title,names,cmd) for title,names,cmd,_ in read_blocks(text)
+               if RC7_NATIVE_SMOKE in names]
+    if len(matches) != 1:
+        raise ValueError("RC7 dedicated native campaign proof missing or duplicated")
+    title,names,cmd=matches[0]
+    required_proof = (
+        "--headless --main-pack $pack --fixed-fps 60 --script $script",
+        "^RC7 L42 actual four mode strategy clears=24 .*failures=0$",
+        "$code -ne 0",
+        "Exact RC7 full campaign verification failed",
+    )
+    if names != {RC7_NATIVE_SMOKE} or not all(token in cmd for token in required_proof):
+        raise ValueError("RC7 dedicated native campaign assertions missing")
+    # This entry is recognized only for native-only admission. It is not
+    # runnable from the focused source checkout; the release workflow runs
+    # the complete proof from its actual exported PCK.
+    return [(title,names,cmd,True)]
 
 
 def additive_registry_only(before: str, after: str) -> bool:
@@ -477,6 +513,8 @@ def main():
     mode.add_argument("--run", action="store_true")
     args = parser.parse_args()
     steps = read_blocks(FULL.read_text(encoding="utf-8"))
+    if RC7_NATIVE.exists():
+        steps += rc7_native_registry(RC7_NATIVE.read_text(encoding="utf-8"))
     if args.self_test:
         assert sys.stdout.encoding.lower().replace("-", "") == "utf8"
         check_full_conditions(FULL.read_text(encoding="utf-8"))

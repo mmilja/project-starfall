@@ -1507,6 +1507,26 @@ jobs:
           $log | Write-Output
           if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^R15 actual accepted audio cues, mute parity and rate limit primary=[0-9]+ failures=0$')) { throw "R15 sound feedback failed" }
 
+      - name: Verify RC7 original soundtrack and distinct audio cues on Windows
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'rc7-original-score'
+          $pilot = (Resolve-Path tools/rc7_audio_score_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --script $pilot 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^RC7 AUDIO score_tracks=13 variants=10 failures=0$')) { throw "RC7 original soundtrack checks failed" }
+
+      - name: Verify RC7 actual sector and flagship audio transitions on Windows
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'rc7-audio-transition'
+          $pilot = (Resolve-Path tools/rc7_audio_transition_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot res://rc/private_core_entry.tscn 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^RC7 AUDIO live sector and flagship transition failures=0$')) { throw "RC7 actual sound transition failed" }
+
       - name: Verify B03 private visual controls and mode parity on Windows
         shell: pwsh
         run: |

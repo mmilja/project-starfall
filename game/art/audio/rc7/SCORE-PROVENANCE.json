@@ -1,0 +1,83 @@
+{
+  "origin": "Original AI-authored synthesis; no samples, source recordings, or external music. See tools/generate_rc7_soundtrack.py.",
+  "tracks": [
+    {
+      "path": "menu.ogg",
+      "bpm": 86,
+      "seconds": 66.97675,
+      "sha256": "80e7b4d9d7b7f38cbc48d1b555c1fb5707722251e706a1401baaa24e40d8088b"
+    },
+    {
+      "path": "orbital_defense.ogg",
+      "bpm": 126,
+      "seconds": 45.71428125,
+      "sha256": "f3534edb3a7162e8308a2b4c31377cd434207bfa788b1bb841219bd59f08f4f5"
+    },
+    {
+      "path": "orbital_defense_boss.ogg",
+      "bpm": 140,
+      "seconds": 41.14284375,
+      "sha256": "eb9ca2cc4b5ed085084a2eec177d73f32d130806769cc8bafa61b26f0fcd5070"
+    },
+    {
+      "path": "dead_colony.ogg",
+      "bpm": 112,
+      "seconds": 51.4285625,
+      "sha256": "6ad4ee82c909422387a0627acc7598a73329a63292764c0cc295b87227ac95e9"
+    },
+    {
+      "path": "dead_colony_boss.ogg",
+      "bpm": 126,
+      "seconds": 45.71428125,
+      "sha256": "f68be0ce23ec16732365108b51accd523415d6342fe61e3c8e2b30d6301e7d67"
+    },
+    {
+      "path": "crimson_nebula.ogg",
+      "bpm": 138,
+      "seconds": 41.739125,
+      "sha256": "a498dbe845159bfccef9b437a1d6dd807e4f5c2b615ca4479501312044dffa5b"
+    },
+    {
+      "path": "crimson_nebula_boss.ogg",
+      "bpm": 152,
+      "seconds": 37.89475,
+      "sha256": "98454d86ccba9a4c184bc3dcd4a25369c7ee82fddb511c80304174333da4f4d1"
+    },
+    {
+      "path": "the_hive.ogg",
+      "bpm": 132,
+      "seconds": 43.636375,
+      "sha256": "d03efafd4f44bb68d038d9a94cbf0c7ee762f2aaf9994d51a702e5ba35767b33"
+    },
+    {
+      "path": "the_hive_boss.ogg",
+      "bpm": 146,
+      "seconds": 39.4520625,
+      "sha256": "82bd89d35d7b78771c4a859b51f84c94d345f8baac8da3fc297b61827be7de52"
+    },
+    {
+      "path": "event_horizon.ogg",
+      "bpm": 104,
+      "seconds": 55.384625,
+      "sha256": "7bfc3fd8cb0d576e6ec3bb1a25243f0c15c15b3ffd040879f242fef5383cc306"
+    },
+    {
+      "path": "event_horizon_boss.ogg",
+      "bpm": 118,
+      "seconds": 48.8135625,
+      "sha256": "f71b39efa50c49e38d5ccb3449c6fc0b29b25f14d4702516d361e61f3b2909df"
+    },
+    {
+      "path": "final_armada.ogg",
+      "bpm": 144,
+      "seconds": 40.0,
+      "sha256": "eee4d3f24c5ab671165e8b12600f333f4377f1f469c03be52d6b1e857a77810d"
+    },
+    {
+      "path": "final_armada_boss.ogg",
+      "bpm": 158,
+      "seconds": 36.4556875,
+      "sha256": "d9a0c82744df7ae93303945a164cd7e87469db60b0b7c770e09a9e92272b7374"
+    }
+  ]
+}

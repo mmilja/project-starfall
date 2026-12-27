@@ -1,12 +1,14 @@
 # RC7 — human vertical-slice playtest brief
 
-This is the next private playtest, not a release approval. Pin an exact qualified commit SHA and executable/build identity when one exists. Automated pilots verify source correctness, finite threats, receipt settlement, actual campaign unlock and recovery authority, recoverability and comparative measurements. They cannot establish fun, fairness, readability, responsiveness or real-PC performance.
+Use the verified [RC7 L42 Cyclic Windows playtest](https://github.com/mmilja/project-starfall/releases/tag/rc7-l42-cyclic-ce59c95793b1) (source `ce59c95793b1e68ed25870a6572e30959dd8ca00`). This is not a final balance or human qualification. Automated pilots verify source correctness, finite threats, receipt settlement, actual campaign unlock and recovery authority, recoverability and comparative measurements. They cannot establish fun, fairness, readability, responsiveness or real-PC performance.
 
 ## The question
 
 Would you willingly replay the current six-sector route because each encounter has its own strategic decisions and different tools matter? Do not extend the campaign map until the answer is convincing. Record whether a failed approach teaches what to change; do not infer fun from clearing.
 
 ### First pass: sequential Normal campaign
+
+Start with Campaign → Normal → Orbital Defense. Play naturally before consulting the detailed questions; a rough timestamp and an impression are useful feedback. Immediate Retry selects the other certified source, so it is not an exact replay.
 
 | Sector | What to notice / deliberately try |
 |---|---|
@@ -21,7 +23,9 @@ When a new weapon is introduced, note whether you saw how its enemy source behav
 
 ### Second pass: modes
 
-Use the unlocked standalone sectors or Test Lab for direct comparisons without contaminating campaign records. Normal is tactical prioritization; Expert adds actual bounded defensive/lateral choices; Bullet Hell adds projectile cadence and concurrent pressure without extending authored wave duration; Expert Bullet combines both independently. If Bullet Hell still feels like more enemies rather than more bullets, identify the sector and timeframe. In particular Orbital's measured extra projectile pressure was limited under targeted play, while Horizon/Armada had more observed commits. Do not simply increase all health or all projectile frequency.
+Use the unlocked standalone sectors for comparisons of the cyclic campaign. Extras → Test Lab is the separate, finite L42 comparison, not the cyclic campaign. Its nonbanking results must not be interpreted as campaign results. Normal is tactical prioritization; Expert adds actual bounded defensive/lateral choices; Bullet Hell adds projectile cadence and concurrent pressure without extending authored wave duration; Expert Bullet combines both independently. If Bullet Hell still feels like more enemies rather than more bullets, identify the sector and timeframe. In particular Orbital's measured extra projectile pressure was limited under targeted play, while Horizon/Armada had more observed commits. Do not simply increase all health or all projectile frequency.
+
+The 6-second technical quiet bound measures pre-boss intervals without counted threats, not boss downtime or the availability of useful targets. Report either if it feels wrong.
 
 At least one low-tier boss attempt and one strong-tier boss attempt per selected sector. Is a weaker build able to learn and earn recovery by breaking parts? Does a stronger build still see multiple readable openings without padding or artificial invulnerability? Are all failed hits explainable by an actual source?
 

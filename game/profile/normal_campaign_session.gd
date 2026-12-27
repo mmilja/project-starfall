@@ -293,8 +293,12 @@ func begin_attempt(store: Node, route: String, scene: Node) -> Dictionary:
 	var seed := _allocator.allocate(domain) if _diagnostic_seed.is_empty() else _diagnostic_seed
 	if domain!=Seed.NORMAL and seed.get("director")!=domain:seed=Seed.derive(seed.root,domain)
 	_diagnostic_seed = {}
-	while seed.root == previous_root:
-		seed = _allocator.allocate(domain)
+	if preload("res://rc/private_scope.gd").campaign_pressure(store)==20:
+		seed=load("res://rc/rc7_cyclic_seed_bank.gd").choose(route,domain,[previous_root])
+		if seed.is_empty():return {}
+	else:
+		while seed.root == previous_root:
+			seed = _allocator.allocate(domain)
 	_attempt = {"origin": _origin, "route": route, "entry": _entry, "seed": seed,
 		"receipt": seed.root, "revision": store.core_revision()}
 	_attempt.make_read_only()

@@ -24,7 +24,7 @@ These are the current recorded implementation choices. Their details may evolve 
 
 | ID | Goal or proposal | Status / acceptance |
 | --- | --- | --- |
-| G-03 | RC7 cyclic native qualification: each cleared sector 2–20 minutes, maximum relative paired-mode duration difference 25%, maximum quiet interval 6s. | Owner-approved 27 December **only for this candidate**; mandatory exact new-head verification and all historical regression checks remain. [Candidate PR #481](https://github.com/mmilja/project-starfall/pull/481). |
+| G-03 | RC7 cyclic native qualification: each cleared sector 2–20 minutes, maximum relative paired-mode duration difference 25%, maximum pre-boss counted-threat quiet interval 6s (not boss downtime or useful target availability). | Owner-approved 27 December **only for this candidate**; exact-head verification passed and all historical regression checks remain. [Qualification](../design/RC7-L42-Cyclic-Windows-Qualification.md). |
 
 D-11 and T-05 refine D-12: releases need exact verified builds and cannot be qualified by a skipped or unrelated job. G-03 is only the owner's explicitly approved RC7 cyclic pacing criterion; it does not change mode identity, the general CI thresholds or ordinary gameplay.
 

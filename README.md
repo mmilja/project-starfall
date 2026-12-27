@@ -15,7 +15,7 @@ Project Starfall is a fast-paced arcade space shooter where every upgrade makes 
 
 ## Play
 
-Starfall is in active development. Download a verified Windows playtest ZIP from [GitHub Releases](https://github.com/mmilja/project-starfall/releases) or see [exact build and qualification evidence](docs/Windows-Candidates.md). These are prerelease playtests, not final balance or stable releases.
+Starfall is in active development. Download the [verified RC7 L42 Cyclic Windows playtest](https://github.com/mmilja/project-starfall/releases/tag/rc7-l42-cyclic-ce59c95793b1) or see [exact build and qualification evidence](docs/Windows-Candidates.md). These are prerelease playtests, not final balance or stable releases.
 
 To play from source:
 

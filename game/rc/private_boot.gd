@@ -45,6 +45,9 @@ func _start() -> void:
 		return
 	print("R01 PRIVATE CORE READY: isolated settings and campaign; live Core entry")
 	if Scope.default_requested(): print("R40b CORE DEFAULT READY: production settings and campaign; no Legacy entry")
+	if "--verify-rc7-l42-cyclic-entry" in OS.get_cmdline_user_args():
+		await _verify_rc7_l42_cyclic_entry(title)
+		return
 	if "--verify-rc7-l41-entry" in OS.get_cmdline_user_args():
 		await _verify_rc7_l41_entry(title)
 		return
@@ -80,6 +83,40 @@ func _verify_rc7_l41_entry(title:Node)->void:
 	if sortie.run.primary_tier!=3 or sortie.run.passive_shields!=0 or sortie.field_name()!="Classic":
 		_fail("RC7 L41 progression unexpectedly changed");return
 	print("RC7 L41 exported real Normal entry revision=19 q=%d rank=3 Classic isolated=true"%strategy.total_q)
+	get_tree().quit()
+
+func _verify_rc7_l42_cyclic_entry(title:Node)->void:
+	if not Scope.cyclic_active() or Scope.campaign_pressure(_store)!=20 or Lab.selected_calibration()!=20 or Session.unlocked(_store,Session.CHAIN[1]):
+		_fail("RC7 L42 cyclic isolated entry/authority mismatch");return
+	if not String(ProjectSettings.get_setting("application/config/version","")).begins_with("RC7-L42-Cyclic-"):
+		_fail("RC7 L42 cyclic version mismatch");return
+	title.options.get_node("Campaign").pressed.emit()
+	await get_tree().process_frame
+	title.options.get_node("StartNormalRouteQualification").pressed.emit()
+	await get_tree().scene_changed
+	var briefing:=get_tree().current_scene
+	if briefing==null or briefing._normal_campaign==null or not briefing.options.has_node("LaunchLiveRoute"):
+		_fail("RC7 campaign briefing missing");return
+	briefing.options.get_node("LaunchLiveRoute").pressed.emit()
+	await get_tree().scene_changed
+	await get_tree().process_frame
+	var sortie:=get_tree().current_scene
+	if sortie==null or sortie._normal_campaign==null or not sortie._normal_campaign.is_rc2_candidate() or sortie.is_private_lab():
+		_fail("RC7 real campaign sortie missing");return
+	var base:Dictionary=sortie.private_rc2_manifest()
+	var strategy:Dictionary=sortie.private_strategy_manifest()
+	if base.get("pressure_revision",0)!=20 or not strategy.get("ok",false) or not sortie._normal_campaign.authorizes_strategy(strategy,sortie) or sortie._waves.budget==null or sortie._waves.budget._total_q!=strategy.total_q or not sortie._waves.validation_errors.is_empty():
+		_fail("RC7 live campaign source receipt missing");return
+	if sortie.run.primary_tier!=3 or sortie.run.passive_shields!=0 or sortie.field_name()!="Classic":
+		_fail("RC7 L42 cyclic progression unexpectedly changed");return
+	if not sortie._waves._cyclic_flights or sortie._waves._cyclic_periods.is_empty():
+		_fail("RC7 L42 missing actual cyclic source certificate");return
+	var original_root:String=sortie._qualified_attempt.seed.root
+	sortie.retry()
+	await get_tree().process_frame
+	if not sortie._waves._cyclic_flights or sortie._waves._cyclic_periods.is_empty() or sortie._qualified_attempt.seed.root==original_root or not sortie._waves.validation_errors.is_empty():
+		_fail("RC7 L42 cyclic Retry did not admit another certified source");return
+	print("RC7 L42 cyclic exported real Normal entry revision=20 q=%d rank=3 Classic isolated=true retry=true"%strategy.total_q)
 	get_tree().quit()
 
 func lab_store() -> Node:

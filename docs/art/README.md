@@ -10,7 +10,7 @@ Starfall's sustained direction is the original Ceramic Patrol top-down hard-surf
 - [Vanguard fittings](RC5-Vanguard-Mounts.md), [secondaries I](RC5-Secondary-Visuals-I.md), [secondaries II](RC5-Secondary-Visuals-II.md), [utilities](RC5-Utility-Visuals.md), [drops](RC5-Ceramic-Drops.md), [combat feedback](RC5-Combat-Feedback.md), [UI integration](RC5-Interface-Integration.md).
 - Sector-specific integration: [Orbital](RC5-Orbital-Integration.md), [Dead Colony](RC5-Dead-Colony-Integration.md), [Crimson](RC5-Crimson-Integration.md), [Hive](RC5-Hive-Integration.md), [Event Horizon](RC5-Event-Horizon-Integration.md), [Final Armada](RC5-Armada-Integration.md).
 
-The new original RC7 score and effects are included in [the L42 cyclic candidate PR](https://github.com/mmilja/project-starfall/pull/481). Its music covers the menu and six combat/flagship pairs. Technical cue verification is separate from listening comfort and actual physical-PC mix validation.
+The [original RC7 score and effects direction](RC7-Audio-Direction.md) is shipped in the [verified L42 cyclic Windows candidate](https://github.com/mmilja/project-starfall/releases/tag/rc7-l42-cyclic-ce59c95793b1). Its 13 original music loops cover the menu and six combat/flagship pairs. Technical cue verification is separate from listening comfort and actual physical-PC mix validation.
 
 ## Asset policy
 

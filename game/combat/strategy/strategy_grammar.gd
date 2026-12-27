@@ -482,7 +482,7 @@ static func compile(base:Dictionary,seed:Dictionary,rules:Dictionary,lab_seed:=f
 	var reprises:={}
 	var reprise_receipts:={}
 	# L41 isolated campaign retains the same special attacks as its Lab receipt.
-	if (lab_seed or root.get("pressure_revision",0)==19) and root.get("pressure_revision",0)>=13 and mode==&"bullet":
+	if (lab_seed or root.get("pressure_revision",0) in [19,20]) and root.get("pressure_revision",0)>=13 and mode==&"bullet":
 		var recipe:=load("res://combat/strategy/campaign_strategy_recipe.gd")
 		for special in recipe.demo_rules(base.route,Seed.NORMAL):reprises[special.wave]=special
 	for wave in source.waves:
