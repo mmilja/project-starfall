@@ -49,7 +49,7 @@ func attach(actor:Director.LiveEnemy)->void:
 	var spec:Dictionary=_specs.get(_wave,{}).get(actor.spawn.id,{})
 	if spec.is_empty():return
 	actor.support_plan_selected=true
-	actor.support_plan=_active.attach(spec.plan,actor)
+	actor.support_plan=_active.restart(spec.plan,actor) if actor.cycle_index>0 else _active.attach(spec.plan,actor)
 	if actor.support_plan==null:return
 	actor.support_plan.phase_entered.connect(func(e):events.append(e))
 	actor.support_plan.committed.connect(func(e):events.append(e))
@@ -62,21 +62,31 @@ func _advance_to(actor:Director.LiveEnemy,time:float)->void:
 	if instance._tick==-1 and tick==1:instance.tick(0,actor)
 	if tick>instance._tick:instance.tick(tick,actor)
 
+func _event_time(actor:Director.LiveEnemy,event:Dictionary)->float:
+	# The original absolute wave schedule is untouched. Repeated local
+	# effects share the same source-relative beat, now from re-entry.
+	return _wave_start+event.at if actor.cycle_index==0 else actor.started_at+event.at-actor.spawn.at_seconds
+
+func repeatable(actor:Director.LiveEnemy)->bool:
+	var spec:Dictionary=_specs.get(_wave,{}).get(actor.spawn.id,{})
+	return not spec.is_empty() and spec.events.all(func(e):return e.effect in [&"protect",&"repair",&"mine",&"guard",&"rail",&"curve",&"tether"])
+
 func _has_scheduled(actor:Director.LiveEnemy,id:StringName,effect:StringName,time:float)->bool:
 	for e in _specs.get(_wave,{}).get(actor.spawn.id,{}).get("events",[]):
-		if e.id==id and e.effect==effect and absf(time-(_wave_start+e.at))<=1.0/60.0+0.00001:return true
+		if e.id==id and e.effect==effect and absf(time-_event_time(actor,e))<=1.0/60.0+0.00001:return true
 	return false
 
 # Unselected/unscheduled existing effects are unchanged base behavior.
 # Selected finite plan slot must have a matching open commit phase.
 func permits(actor:Director.LiveEnemy,id:StringName,effect:StringName,time:float)->bool:
 	if actor==null or not actor.support_plan_selected:return true
+	if actor.returning():return false
 	if not _has_scheduled(actor,id,effect,time):
 		var matched:=false
 		var last:=-INF
 		for e in _specs.get(_wave,{}).get(actor.spawn.id,{}).get("events",[]):
 			if e.id==id and e.effect==effect:matched=true
-			last=maxf(last,_wave_start+e.at)
+			last=maxf(last,_event_time(actor,e))
 		# Held historical formations retain their own ordinary fallback
 		# only AFTER the independently finite round admitted in S05.
 		if not matched:return true
@@ -98,7 +108,7 @@ func skip(actor:Director.LiveEnemy,id:StringName,effect:StringName,time:float,re
 
 func advance_actor(actor:Director.LiveEnemy,time:float,director:Director)->void:
 	var instance=actor.support_plan
-	if instance==null or instance.is_finished():return
+	if instance==null or instance.is_finished() or actor.returning():return
 	# Existing continuous support/plate state is already evaluated by the
 	# original director. Observe the actual active state at its plan window.
 	if instance.phase()==&"commit" and instance._remaining==0 and not instance._committed:

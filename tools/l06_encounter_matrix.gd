@@ -32,7 +32,7 @@ func median(values:Array)->Variant:
 	var mid:=values.size()/2
 	return snappedf(float(values[mid]) if values.size()%2==1 else (values[mid-1]+values[mid])/2.0,.001)
 
-func flight(scene:Sortie,policy:String,observation_hold_ticks:=0,reaction_ticks:=0)->Dictionary:
+func flight(scene:Sortie,policy:String,observation_hold_ticks:=0,reaction_ticks:=0,observer:Callable=Callable(),ceiling_ticks:=MAX_FLIGHT_TICKS)->Dictionary:
 	var waves:=scene._waves;var ship:=scene._ship;var action:=scene.control_action(&"primary_fire")
 	var wave:WaveDefinition=scene.encounter.waves[waves.wave_index]
 	var chain:Array=scene._lab_packet_spec.get("chain_rows",[])
@@ -77,7 +77,7 @@ func flight(scene:Sortie,policy:String,observation_hold_ticks:=0,reaction_ticks:
 	waves.enemy_entered.connect(register);waves.authored_enemy_hit.connect(hit);waves.authored_enemy_defeated.connect(kill);waves.authored_enemy_exited.connect(leave);scene.hostile_bolt_committed.connect(bolt)
 	var reaction=ReactionBuffer.new(reaction_ticks) if reaction_ticks>0 else null
 	var peak:=0;var occupancy:=0.0;var rail_safe:=0;var rail_contact:=0;var ammo_spent:=0;var last_secondary_tick:=-180;var shot_ticks:=0
-	for tick in MAX_FLIGHT_TICKS:
+	for tick in ceiling_ticks:
 		if scene._trial_finished or not scene.run.is_alive():break
 		if not chain.is_empty():wave=scene.encounter.waves[waves.wave_index]
 		var target:=360.0;var cost:=INF;var visible:=false
@@ -95,7 +95,7 @@ func flight(scene:Sortie,policy:String,observation_hold_ticks:=0,reaction_ticks:
 			var travel:=primary_travel(scene,ship.position.y-enemy.position.y)
 			var age:=scene.run.elapsed_time-enemy.started_at+travel
 			if enemy.ambush!=null:age-=enemy.ambush.reveal_start
-			var future:Vector2=enemy.route.position_at(age)
+			var future:Vector2=waves.cyclic_position_at(enemy,scene.run.elapsed_time+travel) if enemy.cyclic else enemy.route.position_at(age)
 			var aim_x:=primary_target_x(scene,future)
 			var distance:=absf(ship.position.x-aim_x)-(720.0 if enemy.required else 0.0)
 			if effective=="commander" and commanders.has(enemy.spawn.id):distance-=1500.0
@@ -145,6 +145,7 @@ func flight(scene:Sortie,policy:String,observation_hold_ticks:=0,reaction_ticks:
 					if scene._secondary!="interceptor_pod":ammo_spent+=maxi(0,before-scene.run.missile_charges)
 		var old_x:=ship.position.x;var before_step_ammo:=scene.run.missile_charges
 		steer(scene,target,true);scene._physics_process(STEP)
+		if observer.is_valid():observer.call(scene,tick)
 		if scene._beam_enemy!=null:beam_ticks+=1
 		if scene._secondary=="interceptor_pod":ammo_spent+=maxi(0,before_step_ammo-scene.run.missile_charges)
 		var active:=waves.current_rail()

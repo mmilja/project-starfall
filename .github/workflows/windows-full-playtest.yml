@@ -106,6 +106,26 @@ jobs:
           $log | Write-Output
           if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^R48a exact source snapshots and actual Rook emissions=1 failures=0$')) { throw "R48a actual source checks failed" }
 
+      - name: Verify cyclic flight source and continuous return contract
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'cyclic_flight_contract_smoke'
+          $pilot = (Resolve-Path tools/cyclic_flight_contract_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^CYCLIC FLIGHT CONTRACT: failures=0$')) { throw "Cyclic flight checks failed" }
+
+      - name: Verify actual recurring actors, source attacks and formation retirement
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'cyclic_flight_live_smoke'
+          $pilot = (Resolve-Path tools/cyclic_flight_live_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^CYCLIC LIVE failures=0$')) { throw "Cyclic flight checks failed" }
+
       - name: Verify S02 finite class plan and actual existing role sources
         shell: pwsh
         run: |

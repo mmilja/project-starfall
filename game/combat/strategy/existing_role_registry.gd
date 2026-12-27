@@ -47,7 +47,7 @@ func begin(wave: WaveDefinition) -> void:
 func attach(actor: Director.LiveEnemy) -> void:
 	var plan: Plan=_plans.get(_wave,{}).get(actor.spawn.id)
 	if plan==null:return
-	actor.class_plan=_active.attach(plan,actor)
+	actor.class_plan=_active.restart(plan,actor) if actor.cycle_index>0 else _active.attach(plan,actor)
 	actor.class_plan_selected=true
 	if actor.class_plan==null:return
 	actor.class_plan.phase_entered.connect(func(e):events.append(e))

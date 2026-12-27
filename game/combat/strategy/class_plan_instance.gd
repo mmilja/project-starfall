@@ -16,6 +16,7 @@ signal finished(event: Dictionary)
 var _actor: Director.LiveEnemy
 var _source_id: StringName
 var _serial: int
+var _cycle := 0
 var _route: StringName
 var _wave: StringName
 var _branch: Dictionary
@@ -39,6 +40,7 @@ static func bind(authoring: Plan, actor: Director.LiveEnemy, route: StringName, 
 	instance._actor = actor
 	instance._source_id = actor.spawn.id
 	instance._serial = actor.serial
+	instance._cycle = actor.cycle_index
 	instance._route = route
 	instance._wave = wave
 	instance._branch = admitted.branches[index]
@@ -55,6 +57,7 @@ func commitments() -> Array[Dictionary]: return _records.duplicate()
 func _event(reason: StringName = &"") -> Dictionary:
 	var action: Dictionary = _branch.actions[mini(_action_index, _branch.actions.size()-1)]
 	var value := {"route":_route, "wave":_wave,"source":_source_id,"serial":_serial,"branch":_branch.id,"action":action.id,"effect":action.effect,"tell":action.tell,"phase":phase(),"tick":_tick,"reason":reason}
+	if _cycle>0:value["cycle"]=_cycle
 	value.make_read_only()
 	return value
 
@@ -72,7 +75,7 @@ func _enter() -> void:
 # window. Caller owns the existing actor lifetime and finite route.
 func tick(local_tick: int, live_actor: Director.LiveEnemy) -> bool:
 	if _done: return false
-	if live_actor != _actor or live_actor.serial != _serial or live_actor.spawn.id != _source_id or local_tick != _tick + 1:
+	if live_actor != _actor or live_actor.serial != _serial or live_actor.spawn.id != _source_id or live_actor.cycle_index != _cycle or local_tick != _tick + 1:
 		interrupt(&"invalid_actor_or_clock")
 		return false
 	_tick = local_tick

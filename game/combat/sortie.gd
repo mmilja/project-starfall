@@ -1558,6 +1558,7 @@ func _physics_process(delta: float) -> void:
 			_rail_audio.play()
 	var rail_active := rail != null and _waves.rail_active(rail)
 	var rail_slot: int = encounter.waves[_waves.wave_index].rails.find(rail) if rail != null else -1
+	var rail_contact_slot:int=_waves.rail_contact_slot(rail)
 	var rail_inside := false
 	if rail_active:
 		var left := minf(ship_position.x, _previous_ship_position.x) - Vanguard.CONTACT_RADIUS
@@ -1565,7 +1566,7 @@ func _physics_process(delta: float) -> void:
 		rail_inside = left <= rail.right and right >= rail.left
 		if rail_inside:
 			var cause := &"Debris passage" if rail.debris_passage else &"Rail"
-			_ship_contact(RunState.ContactSource.RAIL, rail_slot, StringName("rail:%d:%d" % [_waves.wave_index, rail_slot]), cause)
+			_ship_contact(RunState.ContactSource.RAIL, rail_contact_slot, StringName("rail:%d:%d" % [_waves.wave_index, rail_contact_slot]), cause)
 	if _manifest_tactics != null:
 		_manifest_tactics.rail_step(_waves.wave_index, rail_slot, rail_active, rail_inside)
 		_manifest_tactics.gantry_step(_waves)

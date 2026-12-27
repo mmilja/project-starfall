@@ -8,6 +8,7 @@ var _wave: StringName
 var _slots: Array = []
 var _seed: Dictionary
 var _instances := {}
+var _bindings := {}
 var _spawns: Array[SpawnEvent] = []
 var _closed := false
 
@@ -27,7 +28,22 @@ func attach(plan: Plan, actor: Director.LiveEnemy):
 	if _closed or actor == null or actor.spawn == null or actor.spawn not in _spawns or actor.spawn.id not in _slots or _instances.has(actor.serial):
 		return null
 	var instance = Runtime.bind(plan, actor, _route, _wave, _slots, _seed)
-	if instance != null: _instances[actor.serial] = instance
+	if instance != null:
+		_instances[actor.serial] = instance
+		_bindings[actor.serial] = {"actor":weakref(actor),"plan":plan,"cycle":actor.cycle_index}
+	return instance
+
+## Restart an admitted plan only for the same living actor after its next
+## physical return. This is not a second arrival or a new source receipt.
+func restart(plan:Plan,actor:Director.LiveEnemy):
+	if _closed or actor==null or not actor.cyclic or actor.returning() or actor.withdrawing() or actor.health<=0:return null
+	var binding:Dictionary=_bindings.get(actor.serial,{})
+	var previous=_instances.get(actor.serial)
+	if binding.is_empty() or binding.actor.get_ref()!=actor or binding.plan!=plan or actor.cycle_index!=binding.cycle+1 or previous==null or not previous.is_finished():return null
+	var instance=Runtime.bind(plan,actor,_route,_wave,_slots,_seed)
+	if instance!=null:
+		_instances[actor.serial]=instance
+		binding.cycle=actor.cycle_index
 	return instance
 
 func get_instance(serial: int):
@@ -39,3 +55,4 @@ func close() -> void:
 	# The owner may retain snapshots/physical tails from the old instance.
 	# Nothing here deletes or mutates emitted projectiles.
 	_instances.clear()
+	_bindings.clear()

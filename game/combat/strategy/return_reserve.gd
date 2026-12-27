@@ -226,6 +226,9 @@ func observe(actor)->void:
 		_seen_sources[key]=actor.serial
 
 func track_exit(actor,at:float,retreated:bool)->void:
+	# A repeated independent flight is never a reserve escape. The real
+	# formation-only retirement path can still settle the original rule.
+	if actor.cyclic:return
 	if actor.health<=0 or actor.required or (not retreated and actor.withdrawing()) or Field.CLASSIC.has_point(actor.position):return
 	var key:=_key(actor.spawn.id)
 	if _states.get(key)!=&"pending" or _expected_sources.get(key)!=actor.spawn or _registered_serials.get(key,-1)!=actor.serial or _seen_sources.get(key,-1)!=actor.serial:return
