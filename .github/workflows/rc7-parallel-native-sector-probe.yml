@@ -7,7 +7,7 @@ permissions:
   actions: read
 jobs:
   package:
-    if: github.event.label.name == 'rc7-parallel-minimum-probe' && github.event.pull_request.number == 483 && github.event.pull_request.head.repo.full_name == github.repository
+    if: (github.event.label.name == 'rc7-parallel-minimum-probe' || github.event.label.name == 'rc7-parallel-candidate-probe') && github.event.pull_request.head.repo.full_name == github.repository
     runs-on: windows-latest
     outputs:
       source: ${{ steps.identity.outputs.source }}
@@ -154,9 +154,77 @@ jobs:
           path: |
             ${{ runner.temp }}/case/*.json
             ${{ runner.temp }}/case/*.log
+  progression:
+    needs: package
+    if: github.event.label.name == 'rc7-parallel-candidate-probe'
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [contracts, normal, expert, bullet, expert_bullet]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.package.outputs.source }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: parallel-export-${{ needs.package.outputs.source }}
+          path: ${{ runner.temp }}/export
+      - name: Install matching editor only
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $archive = Join-Path $env:RUNNER_TEMP 'godot.zip'
+          curl.exe --fail --silent --show-error --location --retry 2 https://github.com/godotengine/godot-builds/releases/download/4.7.2-stable/Godot_v4.7.2-stable_win64.exe.zip --output $archive
+          if ($LASTEXITCODE -ne 0) { throw 'Editor download failed' }
+          Expand-Archive $archive (Join-Path $env:RUNNER_TEMP 'godot')
+          $editor = (Get-ChildItem (Join-Path $env:RUNNER_TEMP 'godot') -Recurse -Filter '*_console.exe' | Select-Object -First 1).FullName
+          if (-not $editor) { throw 'Console editor absent' }
+          "GODOT_EDITOR=$editor" | Out-File $env:GITHUB_ENV -Append
+      - name: Verify actual progression contract case
+        shell: pwsh
+        env:
+          MODE: ${{ matrix.mode }}
+          SOURCE: ${{ needs.package.outputs.source }}
+          GAME_TREE: ${{ needs.package.outputs.game_tree }}
+          ZIP_SHA: ${{ needs.package.outputs.zip_sha }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $out = Join-Path $env:RUNNER_TEMP 'progression'
+          New-Item -ItemType Directory -Force $out | Out-Null
+          $referenceArchive = (Resolve-Path tools/fixtures/rc7-l42-historical-progression.zip).Path
+          if ((Get-FileHash $referenceArchive -Algorithm SHA256).Hash.ToLowerInvariant() -ne 'd47503250c0d395c93528f2edd1a93363ba6acdbfc9c9bfec236115dd975b0dd') { throw 'Wrong historical fixture archive' }
+          $ref = Join-Path $env:RUNNER_TEMP 'reference'
+          Expand-Archive $referenceArchive $ref
+          $export = Join-Path $env:RUNNER_TEMP 'export'
+          $zips = @(Get-ChildItem $export -Filter '*.zip')
+          if ($zips.Count -ne 1) { throw 'Expected one native ZIP' }
+          $zip = $zips[0].FullName
+          if ((Get-FileHash $zip -Algorithm SHA256).Hash.ToLowerInvariant() -ne $env:ZIP_SHA) { throw 'Wrong exported ZIP' }
+          Expand-Archive $zip (Join-Path $out 'pack')
+          $fixture = Join-Path $ref 'historical-profile.save'
+          $pack = Join-Path $out 'pack/ProjectStarfall.pck'
+          $env:APPDATA = Join-Path $out 'profile'
+          $env:LOCALAPPDATA = Join-Path $out 'local'
+          New-Item -ItemType Directory -Force $env:APPDATA,$env:LOCALAPPDATA | Out-Null
+          $script = (Resolve-Path tools/rc7_parallel_progression_smoke.gd).Path
+          $log = Join-Path $out "$env:MODE.log"
+          & "$env:GODOT_EDITOR" --headless --main-pack $pack --fixed-fps 60 --script $script -- $env:MODE $fixture 2>&1 | Tee-Object -FilePath $log
+          $code = $LASTEXITCODE
+          if ($code -ne 0 -or (Get-Content $log | Select-String '^SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)')) { throw 'Actual progression probe failed' }
+          $testSource = (git rev-parse HEAD).Trim()
+          python tools/rc7_parallel_progression_receipt.py --archive $zip --pack $pack --log $log --fixture $fixture --history-log (Join-Path $ref 'campaign.log') --history-source (Join-Path $ref 'source.txt') --source $env:SOURCE --game-tree $env:GAME_TREE --archive-sha256 $env:ZIP_SHA --mode $env:MODE --test-source $testSource --exit-code $code --out (Join-Path $out "$env:MODE.json")
+          if ($LASTEXITCODE -ne 0) { throw 'Actual progression receipt failed' }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: combined-progression-${{ matrix.mode }}
+          path: |
+            ${{ runner.temp }}/progression/*.json
+            ${{ runner.temp }}/progression/*.log
   diagnostic-aggregate:
     needs: [package, sector]
-    if: always() && needs.package.result == 'success'
+    if: always() && needs.package.result == 'success' && github.event.label.name == 'rc7-parallel-minimum-probe'
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
@@ -181,3 +249,36 @@ jobs:
         with:
           name: minimum-sector-diagnostic-summary
           path: sector-diagnostic-summary.json
+
+  candidate-aggregate:
+    needs: [package, sector, progression]
+    if: always() && needs.package.result == 'success' && github.event.label.name == 'rc7-parallel-candidate-probe'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.package.outputs.source }}
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: minimum-*
+          merge-multiple: true
+          path: cases
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: combined-progression-*
+          merge-multiple: true
+          path: progression
+      - name: Validate exact combined diagnostic evidence
+        env:
+          SOURCE: ${{ needs.package.outputs.source }}
+          GAME_TREE: ${{ needs.package.outputs.game_tree }}
+          ZIP_SHA: ${{ needs.package.outputs.zip_sha }}
+        run: |
+          python -m unittest discover -s tools -p test_rc7_parallel_campaign_receipts.py
+          python tools/rc7_parallel_campaign_receipts.py --cases cases --progression progression --bank game/rc/rc7_cyclic_seed_bank_data.gd --ranks game/profile/campaign_rank_carry.gd --source "$SOURCE" --game-tree "$GAME_TREE" --archive-sha256 "$ZIP_SHA" --out combined-diagnostic-summary.json
+          cat combined-diagnostic-summary.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: combined-diagnostic-summary
+          path: combined-diagnostic-summary.json

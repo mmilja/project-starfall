@@ -36,6 +36,8 @@ TRANSITION_CHECKS = {
 NORMAL_TRANSITION_CHECKS = TRANSITION_CHECKS | {"failed_save_retry", "standalone_cannot_unlock"}
 PROGRESSION_MODES = ("contracts", *MODES)
 HISTORICAL_SOURCE = "ce59c95793b1e68ed25870a6572e30959dd8ca00"
+HISTORICAL_FIXTURE_SHA = "183aeaf6c3b7c8edd3bbfd0b718fa1324ca622dfab71092e4c4d51277fc5a25b"
+HISTORICAL_LOG_SHA = "6caa01ff41268c817da2185aad0add16bf135345876aaa1f724e521ed3ece8bc"
 CASE_CHECKS = {
     "actual_export", "isolated_profile", "certified_source",
     "return_certificate", "actual_source_settlement",
@@ -170,8 +172,12 @@ def validate_progression(receipt_files, source, tree, archive):
                 "unexpected or duplicate progression case")
         require(row.get("historical_source") == HISTORICAL_SOURCE,
                 "wrong historical fixture source")
+        require(row.get("historical_fixture_sha256") == HISTORICAL_FIXTURE_SHA,
+                "historical fixture differs from verified reference")
         fixtures.add(digest(row.get("historical_fixture_sha256"), 64))
         digest(row.get("actual_log_sha256"), 64)
+        require(row.get("historical_log_sha256") == HISTORICAL_LOG_SHA,
+                "historical log differs from verified reference")
         references.add(digest(row.get("historical_log_sha256"), 64))
         test_sources.add(digest(row.get("test_source"), 40))
         number(row["wall_seconds"], .001)
@@ -206,6 +212,8 @@ def validate_progression(receipt_files, source, tree, archive):
 def aggregate(case_files, progression_files, expected, source, tree, archive):
     result = validate_sectors(case_files, expected, source, tree, archive)
     result.update(validate_progression(progression_files, source, tree, archive))
+    require(result["progression_test_source"] == source,
+            "combined progression test checkout must match exported package source")
     # Opt-in validation only. The existing serial release gate remains
     # authoritative until the replacement protocol is reviewed and adopted.
     result["parallel_candidate_checks_passed"] = True

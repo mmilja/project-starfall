@@ -6,7 +6,7 @@ import tempfile
 import unittest
 
 from rc7_parallel_campaign_receipts import (
-    CASE_CHECKS, MODES, CONTRACT_CHECKS, TRANSITION_CHECKS, NORMAL_TRANSITION_CHECKS, HISTORICAL_SOURCE, ROUTES, aggregate, load_expected,
+    CASE_CHECKS, MODES, CONTRACT_CHECKS, TRANSITION_CHECKS, NORMAL_TRANSITION_CHECKS, HISTORICAL_SOURCE, HISTORICAL_FIXTURE_SHA, HISTORICAL_LOG_SHA, ROUTES, aggregate, load_expected,
 )
 
 SOURCE, TREE, ARCHIVE = "a"*40, "b"*40, "c"*64
@@ -39,8 +39,8 @@ class ReceiptTests(unittest.TestCase):
                                  quiet=2, wall_seconds=20, source_bolts=1,
                                  cyclic_repeats=1, source_kinds=[0,1,2,3,4,5]))
         ref = dict(identity, evidence_kind="actual_progression_contract_with_historical_fixture",
-                   historical_source=HISTORICAL_SOURCE, historical_fixture_sha256="e"*64,
-                   actual_log_sha256="f"*64, historical_log_sha256="d"*64, test_source=SOURCE, wall_seconds=20)
+                   historical_source=HISTORICAL_SOURCE, historical_fixture_sha256=HISTORICAL_FIXTURE_SHA,
+                   actual_log_sha256="f"*64, historical_log_sha256=HISTORICAL_LOG_SHA, test_source=SOURCE, wall_seconds=20)
         self.progress = [dict(ref, mode="contracts", checks=dict.fromkeys(CONTRACT_CHECKS,True),
                               historical_rank_links=dict.fromkeys(MODES,5))]
         for mode in MODES:
@@ -113,6 +113,8 @@ class ReceiptTests(unittest.TestCase):
                                 (1,"actual_current_transitions",5),
                                 (1,"historical_fixture_sha256","d"*64),
                                 (1,"archive_sha256","d"*64),
+                                (1,"historical_log_sha256","d"*64),
+                                (1,"test_source","d"*40),
                                 (1,"historical_rank_links",dict.fromkeys(MODES,5)),
                                 (0,"actual_current_transitions",20)):
             with self.subTest(key=key):

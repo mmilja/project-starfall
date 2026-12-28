@@ -8,7 +8,7 @@ import sys
 import zipfile
 
 from rc7_parallel_campaign_receipts import (
-    CONTRACT_CHECKS, HISTORICAL_SOURCE, MODES, NORMAL_TRANSITION_CHECKS,
+    CONTRACT_CHECKS, HISTORICAL_SOURCE, HISTORICAL_FIXTURE_SHA, HISTORICAL_LOG_SHA, MODES, NORMAL_TRANSITION_CHECKS,
     PROGRESSION_MODES, TRANSITION_CHECKS, checks, digest, number, require,
 )
 
@@ -64,6 +64,8 @@ def main():
     a=p.parse_args()
     require(not a.out.exists(), "refusing to overwrite receipt")
     require(sha(a.archive)==a.archive_sha256, "archive digest mismatch")
+    require(sha(a.fixture)==HISTORICAL_FIXTURE_SHA and sha(a.history_log)==HISTORICAL_LOG_SHA,
+            "historical reference bytes differ from verified source")
     with zipfile.ZipFile(a.archive) as z:
         build=json.loads(z.read("Build.json"))
         require(build["commit"]==a.source and build["game_tree"]==a.game_tree

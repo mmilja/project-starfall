@@ -189,6 +189,12 @@ def rc7_parallel_registry(text: str):
         "python tools/package_rc7_l42_cyclic.py",
         "python tools/rc7_generated_asset_gate.py",
         "python tools/rc7_parallel_campaign_receipts.py --diagnostic-only",
+        "github.event.label.name == 'rc7-parallel-candidate-probe'",
+        "needs: [package, sector, progression]",
+        "mode: [contracts, normal, expert, bullet, expert_bullet]",
+        "d47503250c0d395c93528f2edd1a93363ba6acdbfc9c9bfec236115dd975b0dd",
+        "--cases cases --progression progression",
+        "combined-progression-*",
     )
     if not all(token in text for token in required):
         raise ValueError("RC7 parallel exported-sector diagnostic missing exact contract")
@@ -206,6 +212,19 @@ def rc7_parallel_registry(text: str):
     )
     if names != {RC7_PARALLEL_SMOKE} or not all(token in cmd for token in required_proof):
         raise ValueError("RC7 parallel sector diagnostic assertions missing")
+    progression = [(t, n, c) for t, n, c, _ in read_blocks(text)
+                   if RC7_PROGRESSION_SMOKE in n]
+    if len(progression) != 1 or progression[0][1] != {RC7_PROGRESSION_SMOKE}:
+        raise ValueError("RC7 combined progression proof missing or duplicated")
+    if not all(token in progression[0][2] for token in (
+        "--headless --main-pack $pack --fixed-fps 60 --script $script -- $env:MODE $fixture",
+        "python tools/rc7_parallel_progression_receipt.py",
+        "--source $env:SOURCE --game-tree $env:GAME_TREE --archive-sha256 $env:ZIP_SHA",
+        "Wrong historical fixture archive",
+        "Actual progression receipt failed",
+    )):
+        raise ValueError("RC7 combined progression diagnostic assertions missing")
+    # Standalone registry already registers this same progression script.
     return [(title, names, cmd, True)]
 
 

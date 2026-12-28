@@ -137,9 +137,16 @@ func transition_check(store:Node,history:Dictionary,mode:String)->Dictionary:
 		var standalone:=Session.from_title(store,Fit.COLONY,false,false,true,"",false,{},true) as Session
 		var replay:=Fit.scene_for(fitting).instantiate() as Sortie
 		replay.sector_id=Fit.COLONY;replay.encounter=store.catalog.sectors[Fit.COLONY].encounter
-		flags.standalone_cannot_unlock=standalone!=null and replay.configure_core_campaign_sortie(store,"",{},standalone,fitting) and standalone.origin().kind=="standalone" and standalone.next_route(store).is_empty() and not Session.unlocked(store,Fit.CRIMSON)
-		check(flags.standalone_cannot_unlock,"Standalone cannot grant continuation or the next entitlement")
-		replay.free()
+		var admitted:=standalone!=null and replay.configure_core_campaign_sortie(store,"",{},standalone,fitting)
+		check(admitted,"Standalone source admitted after actual first clear")
+		# Enter the real scene tree before cleanup: an unentered scene can
+		# retain pre-ready UI resources. Exercise an actual standalone clear.
+		root.add_child(replay)
+		await quiet(replay)
+		var replay_row:=await actual(replay,false)
+		flags.standalone_cannot_unlock=admitted and replay_row.clear and replay._victory_saved and standalone.origin().kind=="standalone" and standalone.next_route(store).is_empty() and not Session.unlocked(store,Fit.CRIMSON) and not replay.get_node("%NextSector").visible
+		check(flags.standalone_cannot_unlock,"Actual standalone clear cannot grant continuation or the next entitlement")
+		await close_scene(replay)
 		scene.get_node("%NextSector").pressed.emit();await scene_changed
 		current_scene.options.get_node("LaunchLiveRoute").pressed.emit();await scene_changed
 	else:
@@ -186,5 +193,6 @@ func verify()->void:
 	check(evidence.checks.ordinary_profile_untouched,"Ordinary profile unchanged")
 	evidence.schema_version=1;evidence.evidence_kind="actual_progression_contract_with_historical_fixture";evidence.mode=mode;evidence.failures=failures;evidence.wall_seconds=float(Time.get_ticks_msec()-started)/1000.0
 	print("RC7 PROGRESSION RECEIPT ",JSON.stringify(evidence))
+	await process_frame
 	await process_frame
 	quit(int(failures>0))
