@@ -1,0 +1,51 @@
+name: One-time RC7 historical progression fixture reference
+on:
+  pull_request:
+    types: [labeled]
+permissions:
+  contents: read
+jobs:
+  reference:
+    if: github.event.label.name == 'rc7-progression-fixture-reference' && github.event.pull_request.number == 483 && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ce59c95793b1e68ed25870a6572e30959dd8ca00
+      - name: Fetch previously verified public package and matching editor
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/reference" "$RUNNER_TEMP/reference-data" "$RUNNER_TEMP/reference-config" "$RUNNER_TEMP/reference-cache"
+          curl -fsSL --retry 2 'https://github.com/mmilja/project-starfall/releases/download/rc7-l42-cyclic-ce59c95793b1/ProjectStarfall-RC7-L42-Cyclic-ce59c95793b1-Windows-x86_64.zip' -o "$RUNNER_TEMP/reference/candidate.zip"
+          echo "b73f51841bb8866d486579fd8d903c3868c482139110fe54f0a77e290f3dd6aa  $RUNNER_TEMP/reference/candidate.zip" | sha256sum -c
+          unzip -q "$RUNNER_TEMP/reference/candidate.zip" ProjectStarfall.pck -d "$RUNNER_TEMP/reference"
+          curl -fsSL --retry 2 'https://github.com/godotengine/godot-builds/releases/download/4.7.2-stable/Godot_v4.7.2-stable_linux.x86_64.zip' -o "$RUNNER_TEMP/reference/editor.zip"
+          unzip -q "$RUNNER_TEMP/reference/editor.zip" -d "$RUNNER_TEMP/reference"
+      - name: Produce historical actual completed profile once
+        run: |
+          set -euo pipefail
+          export XDG_DATA_HOME="$RUNNER_TEMP/reference-data"
+          export XDG_CONFIG_HOME="$RUNNER_TEMP/reference-config"
+          export XDG_CACHE_HOME="$RUNNER_TEMP/reference-cache"
+          "$RUNNER_TEMP/reference/Godot_v4.7.2-stable_linux.x86_64" --headless --main-pack "$RUNNER_TEMP/reference/ProjectStarfall.pck" --fixed-fps 60 --script "$(realpath tools/rc7_l42_four_modes_smoke.gd)" 2>&1 | tee "$RUNNER_TEMP/reference/campaign.log"
+          grep -E '^RC7 L42 actual four mode strategy clears=24 .*failures=0$' "$RUNNER_TEMP/reference/campaign.log"
+          if grep -P '^SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)' "$RUNNER_TEMP/reference/campaign.log"; then exit 1; fi
+          profile="$XDG_DATA_HOME/godot/app_userdata/Project Starfall RC7 L42 Cyclic/c16-probe/rc2/human-session.save"
+          test -s "$profile"
+          # This is generated CI test data from the pinned historical candidate,
+          # not a user save or a substitute for results on a future revision.
+          cp "$profile" "$RUNNER_TEMP/reference/historical-profile.save"
+          sha256sum "$RUNNER_TEMP/reference/historical-profile.save"
+          git rev-parse HEAD > "$RUNNER_TEMP/reference/source.txt"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rc7-historical-progression-fixture-ce59c95793b1
+          path: |
+            ${{ runner.temp }}/reference/historical-profile.save
+            ${{ runner.temp }}/reference/campaign.log
+            ${{ runner.temp }}/reference/source.txt
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: rc7-historical-progression-fixture-failed
+          path: ${{ runner.temp }}/reference/campaign.log
