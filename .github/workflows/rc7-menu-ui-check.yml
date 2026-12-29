@@ -5,7 +5,9 @@ on:
     types: [labeled, synchronize, reopened]
 
 concurrency:
-  group: rc7-menu-ui-${{ github.event.pull_request.number }}
+  # Skipped label events get an isolated group: workflow concurrency
+  # acts before job-level if, so they cannot cancel an active exact-head proof.
+  group: rc7-menu-ui-${{ (github.event.pull_request.head.repo.full_name == github.repository && contains(github.event.pull_request.labels.*.name, 'rc7-menu-ui-check') && (github.event.action != 'labeled' || github.event.label.name == 'rc7-menu-ui-check')) && (github.event.pull_request.number) || format('ignored-{0}', github.run_id) }}
   cancel-in-progress: true
 
 permissions:
@@ -14,7 +16,7 @@ permissions:
 # Fresh local pack for actual headless UI assertions. No PCK upload.
 jobs:
   menu-ui:
-    if: github.event.pull_request.head.repo.full_name == github.repository && contains(github.event.pull_request.labels.*.name, 'rc7-menu-ui-check')
+    if: github.event.pull_request.head.repo.full_name == github.repository && contains(github.event.pull_request.labels.*.name, 'rc7-menu-ui-check') && (github.event.action != 'labeled' || github.event.label.name == 'rc7-menu-ui-check')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

@@ -459,16 +459,17 @@ def plan(paths: list[str], steps, exists=lambda p: Path(p).exists(), additive_fu
 def check_full_conditions(text: str):
     """Every native checkpoint job (including digits in its name) is gated."""
     starts = list(re.finditer(r"(?m)^  (windows-[A-Za-z0-9_-]+):\n", text))
-    expected_jobs = {"windows-package", "windows-legacy", "windows-core", "windows-normal-core",
+    expected_jobs = {"windows-package", "windows-legacy", "windows-core",
+                     "windows-core-authored-sources", "windows-core-mode-presentation", "windows-normal-core",
                      "windows-expert-early", "windows-expert-late", "windows-campaign", "windows-private-package",
-                     "windows-expert-profiles", "windows-rc2-integration", "windows-bullet-normal",
+                     "windows-expert-profiles", "windows-rc2-integration", "windows-rc2-lab-sources", "windows-bullet-normal",
                      "windows-bullet-expert", "windows-paced-expert", "windows-full-campaign",
                      "windows-rc3-orbital", "windows-rc3-colony", "windows-rc3-crimson-hive",
                      "windows-rc3-horizon-armada", "windows-rc3-armada", "windows-rc3-modes", "windows-full-playtest"}
     names = {m.group(1) for m in starts}
     if len(starts) != len(expected_jobs) or names != expected_jobs:
         raise ValueError(f"Full checkpoint job registry differs: {sorted(names ^ expected_jobs)}")
-    expected = "github.event_name == 'workflow_dispatch' || contains(github.event.pull_request.labels.*.name, 'full-checkpoint')"
+    expected = "github.event_name == 'workflow_dispatch' || contains(github.event.pull_request.labels.*.name, 'full-checkpoint') && (github.event.action != 'labeled' || github.event.label.name == 'full-checkpoint')"
     for i, match in enumerate(starts):
         end = starts[i+1].start() if i+1 < len(starts) else len(text)
         block = text[match.end():end]
@@ -613,6 +614,8 @@ def self_test(steps):
             pass
         else:
             raise AssertionError("missing native-only proof did not fail closed")
+    from ci_label_triggers_check import main as verify_label_triggers
+    verify_label_triggers()
     print("FAST SELECTOR self-test passed")
 
 

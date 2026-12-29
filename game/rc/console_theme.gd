@@ -147,9 +147,11 @@ static func action(button: Button, scale: int, role := "secondary", icon_kind :=
 
 # Fixed navigation must reserve the real caption plus the expanded glyph.
 # Godot's expanded icon is not included in the intrinsic caption minimum.
-static func require_full_caption(button:Button)->void:
+static func require_full_caption(button:Button,alternate_caption:="")->void:
 	button.text_overrun_behavior=TextServer.OVERRUN_NO_TRIMMING
-	var width:=button.get_theme_font("font").get_string_size(button.text,HORIZONTAL_ALIGNMENT_LEFT,-1,button.get_theme_font_size("font_size")).x+button.get_theme_stylebox("normal").get_minimum_size().x
+	var font:=button.get_theme_font("font")
+	var font_size:=button.get_theme_font_size("font_size")
+	var width:=maxf(font.get_string_size(button.text,HORIZONTAL_ALIGNMENT_LEFT,-1,font_size).x,font.get_string_size(alternate_caption,HORIZONTAL_ALIGNMENT_LEFT,-1,font_size).x)+button.get_theme_stylebox("normal").get_minimum_size().x
 	if button.icon!=null:width+=button.get_theme_constant("icon_max_width")+button.get_theme_constant("h_separation")
 	button.custom_minimum_size.x=ceilf(width)
 
