@@ -264,7 +264,11 @@ func verify()->void:
 			var viewport:=Rect2(Vector2.ZERO,root.get_visible_rect().size)
 			var before:=retry.get_global_rect()
 			check(viewport.encloses(before) and viewport.encloses(back.get_global_rect()) and retry.has_focus(),"Visible Retry and Back with valid default focus")
+			caption_visible(retry);caption_visible(back)
+			check(not retry.get_global_rect().intersects(back.get_global_rect()),"Result actions never overlap")
 			if detail!=null:
+				if scale==100:
+					check(detail.get_v_scroll_bar().max_value<=detail.get_v_scroll_bar().page+1.0,"Ordinary resource and recovery lines fit without vertical scroll at 100%")
 				detail.scroll_vertical=int(detail.get_v_scroll_bar().max_value);await process_frame
 				check(retry.get_global_rect()==before and not detail.is_ancestor_of(retry),"Scrolling details never moves Retry")
 			var advance:=sortie.get_node("%NextSector") as Button
@@ -272,7 +276,17 @@ func verify()->void:
 			for preferred:Button in [advance,save]:
 				preferred.show();sortie._private_result_actions();sortie._focus_visible_result_action();await process_frame;await process_frame
 				check(preferred.has_focus() and viewport.encloses(preferred.get_global_rect()) and preferred.pressed.has_connections(),"Actual Continue / Save control fixed, focused and connected")
+				caption_visible(preferred);caption_visible(retry);caption_visible(back)
+				check(viewport.encloses(retry.get_global_rect()) and viewport.encloses(back.get_global_rect()),"Onward action preserves Retry and Back bounds")
 				preferred.hide()
+			# Presentation-only stubs exercise the same dynamically entered mode
+			# offer controls without forging unlocks or a bank receipt.
+			for offer_name in ["StartExpertBriefing","ExpertReplay","StartBulletHellBriefing","StartExpertBulletBriefing"]:
+				var offer:=Button.new();offer.name=offer_name;retry.get_parent().add_child(offer)
+				await process_frame;await process_frame
+				caption_visible(offer)
+				check(viewport.encloses(offer.get_global_rect()) and viewport.encloses(back.get_global_rect()),"Dynamic result offer and return remain readable and within viewport")
+				offer.free()
 			check(store.profile==career_before,"Result presentation cannot mutate campaign records")
 	sortie.queue_free();await process_frame;await process_frame
 	# The real boot's Lab store is separate and never inherits the campaign fit.
@@ -299,6 +313,9 @@ func verify()->void:
 				check(picker.get_item_text(i)==preload("res://rc/campaign_fit_view.gd").module_label(picker.get_item_metadata(i)),"Lab module caption matches catalog")
 		var launch:Button=lab.launch
 		check(Rect2(Vector2.ZERO,root.get_visible_rect().size).encloses(launch.get_global_rect()) and not lab.page.is_ancestor_of(launch),"Visible fixed Lab launch action scale=%d rect=%s viewport=%s"%[scale,launch.get_global_rect(),root.get_visible_rect()])
+		var back_action:Button=launch.get_parent().get_child(0)
+		caption_visible(launch);caption_visible(back_action)
+		check(Rect2(Vector2.ZERO,root.get_visible_rect().size).encloses(back_action.get_global_rect()) and not lab.page.is_ancestor_of(back_action) and not launch.get_global_rect().intersects(back_action.get_global_rect()),"Both Lab actions remain distinctly visible and pinned")
 		if scale in [100,175]:await capture_panel("test-lab-%d"%scale)
 		if scale==100:
 			var lab_before:Dictionary=lab.store.profile.duplicate(true)
