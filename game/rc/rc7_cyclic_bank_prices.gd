@@ -25,4 +25,3 @@ static func price(route:String,mode:String)->int:
 		_price_index.make_read_only()
 		_price_index_ready=true
 	return int(_price_index.get("%s/%s" % [route,String(domains[mode])],0))
-
