@@ -943,22 +943,29 @@ func _menu(focus_settings := false) -> void:
 	resume_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	options.add_child(resume_hint)
 	var settings := _button("Settings", _settings)
+	var ceramic:bool=get_parent().private_core_ui()
+	if ceramic:RCConsole.action(settings,_scale_percent,"secondary","settings",true)
 	if focus_settings:
 		settings.grab_focus()
 	if combat:
 		var sortie := get_parent()
 		if sortie.is_core_practice():
-			_button("Restart practice", func():
+			var restart:=_button("Restart practice", func():
 				_resume()
 				sortie.retry()
 			)
-			_button("Back to practice briefing", _go.bind("res://ui/c14_practice_briefing.tscn"))
+			var back:=_button("Back to practice briefing", _go.bind("res://ui/c14_practice_briefing.tscn"))
+			if ceramic:
+				RCConsole.action(restart,_scale_percent,"secondary","restart",true)
+				RCConsole.action(back,_scale_percent,"back","",true)
 		elif sortie.is_core_cohesive_pilot():
-			_button("Back to Core briefing", _go.bind(COHESIVE_BRIEFING))
-		elif preload("res://rc/private_scope.gd").valid() and sortie.private_core_ui():
+			var back:=_button("Back to Core briefing", _go.bind(COHESIVE_BRIEFING))
+			if ceramic:RCConsole.action(back,_scale_percent,"back","",true)
+		elif preload("res://rc/private_scope.gd").valid() and ceramic:
 			RCConsole.action(_button("Back to Campaign", _go.bind(context.TITLE)), _scale_percent, "back", "", true)
 		else:
-			_button("Quit",func(): get_tree().quit())
+			var leave:=_button("Quit",func(): get_tree().quit())
+			if ceramic:RCConsole.action(leave,_scale_percent,"back","exit",true)
 
 
 func _settings(page: String = "", focus_name: String = "") -> void:
