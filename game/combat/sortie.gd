@@ -268,6 +268,11 @@ var _attempt_fittings: Dictionary = {}
 @export var deep_weapon_pilot := false
 
 @onready var _ship: Vanguard = %Vanguard
+@onready var _port_plume: Sprite2D = %Vanguard/PortPlume
+@onready var _starboard_plume: Sprite2D = %Vanguard/StarboardPlume
+@onready var _backdrop: Node2D = $Backdrop
+@onready var _planet: TextureRect = $Backdrop/Planet
+@onready var _salvage_status: Label = %SalvageStatus
 @onready var _muzzle: Marker2D = %Vanguard/Muzzle
 @onready var _wave_label: Label = %WaveStatus
 @onready var _loadout_label: Label = %Loadout
@@ -2902,31 +2907,36 @@ func _show_damage_feedback() -> void:
 	var invulnerable := run.invulnerability_remaining > 0.0
 	var settings: Dictionary = get_node("/root/LocalProfile").profile.settings
 	var low: bool = settings.get("Gameplay Effects", "Standard") == "Low"
-	_fittings.set_reduced_effects(settings.get("Reduced flash", false) or low)
-	_ship.get_node("PortPlume").visible = not settings.get("Reduced flash", false) and not low
-	_ship.get_node("StarboardPlume").visible = not settings.get("Reduced flash", false) and not low
+	var reduced_flash:bool = settings.get("Reduced flash", false)
+	var reduced:bool = reduced_flash or low
+	_fittings.set_reduced_effects(reduced)
+	_port_plume.visible = not reduced
+	_starboard_plume.visible = not reduced
 	_apply_scenery(settings)
-	_ship.modulate = INVULNERABLE_TINT if invulnerable and not settings.get("Reduced flash", false) else Color.WHITE
+	_ship.modulate = INVULNERABLE_TINT if invulnerable and not reduced_flash else Color.WHITE
 	var impact := maxf(0, run.invulnerability_remaining - (run._core_grace - 0.16))
 	var offset_y := sin(impact * 70) * impact * 16 if not settings.get("Reduced shake", false) else 0.0
 	# Move only the decorative backdrop. Aim, warnings and HUD use stable coordinates.
-	$Backdrop.position.y = offset_y
+	_backdrop.position.y = offset_y
 	# Background motion is decorative; its setting never changes hit feedback or cues.
-	$Backdrop/Planet.position.y = sin(run.elapsed_time * 0.3) * 2.0 if settings.get("Background Motion", true) else 0.0
 	if _core_backdrop != null:
 		# Base art fills the field; only the separate dim depth layer moves.
-		$Backdrop/Planet.position.y = 0.0
+		_planet.position.y = 0.0
 		_core_backdrop.compose(run.elapsed_time, settings)
+	else:
+		_planet.position.y = sin(run.elapsed_time * 0.3) * 2.0 if settings.get("Background Motion", true) else 0.0
+	var salvage_visible := false
 	if _terminal != null and _terminal.outcome == Terminal.Outcome.FIGHTING:
 		var salvage := PackedStringArray()
 		var intact := 0
 		for part in _terminal.salvage_names():
 			intact += int(_terminal.hp[part] > 0)
 			salvage.append("%s %s" % [_terminal.part_name(part), "intact" if _terminal.hp[part] > 0 else "lost"])
-		%SalvageStatus.tooltip_text = "Salvage: " + " / ".join(salvage)
-		%SalvageStatus.text = ("Salvage %d/%d intact" % [intact, salvage.size()] if private_core_ui() else
+		_salvage_status.tooltip_text = "Salvage: " + " / ".join(salvage)
+		_salvage_status.text = ("Salvage %d/%d intact" % [intact, salvage.size()] if private_core_ui() else
 			"Salvage   " + "   /   ".join(salvage))
-	%SalvageStatus.visible = _terminal != null and _terminal.outcome == Terminal.Outcome.FIGHTING and not _terminal.salvage_names().is_empty()
+		salvage_visible = not salvage.is_empty()
+	_salvage_status.visible = salvage_visible
 	_invulnerability_label.visible = invulnerable
 
 

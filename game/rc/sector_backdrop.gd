@@ -32,8 +32,11 @@ func configure(sector: String, size: Vector2) -> void:
 	queue_redraw()
 
 func compose(time: float, settings: Dictionary) -> void:
-	scroll_clock=time if settings.get("Background Motion",true) else 0.0
-	density=24 if settings.get("Gameplay Effects","Standard")=="Low" else 48
+	var next_clock:float = time if settings.get("Background Motion",true) else 0.0
+	var next_density:int = 24 if settings.get("Gameplay Effects","Standard")=="Low" else 48
+	if next_clock==scroll_clock and next_density==density:return
+	scroll_clock=next_clock
+	density=next_density
 	queue_redraw()
 
 func particle_position(i: int) -> Vector2:
@@ -54,10 +57,11 @@ func _draw_orbital_trusses() -> void:
 		var gain := .50 if depth==0 else .78
 		var edge := 38.0 if depth==0 else 21.0
 		var size := Vector2(26.0,72.0) if depth==0 else Vector2(36.0,96.0)
+		var offset:=orbital_truss_offset(depth)
 		for side in [-1,1]:
 			var x := edge if side==1 else extent.x-edge
 			for i in range(-1,int(extent.y/240.0)+1):
-				var top := float(i*240)+orbital_truss_offset(depth)
+				var top := float(i*240)+offset
 				var bounds := Rect2(Vector2(x-size.x*.5,top+36.0),size)
 				draw_texture_rect(_orbital_truss,bounds,false,Color(1,1,1,gain))
 
@@ -66,10 +70,11 @@ func _draw_depth_detail(art: Texture2D, period: float, base_size: Vector2, gain:
 	for depth in (1 if density==24 else 2):
 		var size := base_size*(.72 if depth==0 else 1.0)
 		var ink := Color(1,1,1,gain*(.72 if depth==0 else 1.0))
+		var phase:=float(offset.call(depth))
 		for edge in [0,1]:
 			var x := inset if edge==0 else extent.x-inset
 			for i in range(-1,int(extent.y/period)+1):
-				var y := period*i+float(offset.call(depth))+side_phase*float(edge)+depth_phase*depth
+				var y := period*i+phase+side_phase*float(edge)+depth_phase*depth
 				var bounds := Rect2(Vector2(x-size.x*.5,y),size)
 				if edge==1:
 					draw_set_transform(Vector2(2.0*x,0),0,Vector2(-1,1))
