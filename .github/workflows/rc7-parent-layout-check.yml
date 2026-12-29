@@ -1,0 +1,62 @@
+name: RC7 predecessor layout parity
+on:
+  pull_request:
+    types: [labeled, synchronize, reopened]
+concurrency:
+  group: rc7-parent-layout-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  historical-layout-and-root-parity:
+    if: github.event.pull_request.head.repo.full_name == github.repository && contains(github.event.pull_request.labels.*.name, 'rc7-parent-layout-check')
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        route: [orbital_defense, dead_colony, crimson_nebula, the_hive, event_horizon, final_armada]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - uses: actions/checkout@v4
+        with:
+          ref: e3808dd0fa2490856bc3ddd585aecf499d031903
+          path: cycle-one-baseline
+      - name: Install exact matching editor
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 2 https://github.com/godotengine/godot-builds/releases/download/4.7.2-stable/Godot_v4.7.2-stable_linux.x86_64.zip -o "$RUNNER_TEMP/godot.zip"
+          unzip -q "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP/godot"
+          godot="$RUNNER_TEMP/godot/Godot_v4.7.2-stable_linux.x86_64"
+          "$godot" --version | grep -q '^4\.7\.2\.stable\.official\.ed1daf0bf'
+          echo "GODOT_EXACT=$godot" >> "$GITHUB_ENV"
+      - name: Export exact isolated baseline and candidate packs locally
+        env:
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$HEAD_SHA"
+          test "$(git -C cycle-one-baseline rev-parse HEAD)" = e3808dd0fa2490856bc3ddd585aecf499d031903
+          python cycle-one-baseline/tools/package_rc7_l42_cyclic.py --godot "$GODOT_EXACT" --output-dir "$RUNNER_TEMP/baseline" --pack-only
+          python tools/package_rc7_l42_cyclic.py --godot "$GODOT_EXACT" --output-dir "$RUNNER_TEMP/candidate" --pack-only
+      - name: Independently rederive historical layouts and compare every certified root
+        env:
+          ROUTE: ${{ matrix.route }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          for phase in historical baseline candidate; do mkdir -p "$RUNNER_TEMP/$phase-profile"; done
+          XDG_DATA_HOME="$RUNNER_TEMP/historical-profile" XDG_CONFIG_HOME="$RUNNER_TEMP/historical-profile" XDG_CACHE_HOME="$RUNNER_TEMP/historical-profile" \
+            "$GODOT_EXACT" --headless --main-pack "$RUNNER_TEMP/candidate/ProjectStarfall.pck" --script "$GITHUB_WORKSPACE/tools/rc7_parent_layout_probe.gd" -- "$ROUTE" 2>&1 | tee "$RUNNER_TEMP/historical.log"
+          grep -Eq '^HINT GENERATOR DONE roots=4 rows=[0-9]+ duplicate_consistency_checks=[0-9]+$' "$RUNNER_TEMP/historical.log"
+          if grep -Eq '^SCRIPT ERROR:|^ERROR:' "$RUNNER_TEMP/historical.log"; then exit 1; fi
+          for phase in baseline candidate; do
+            XDG_DATA_HOME="$RUNNER_TEMP/$phase-profile" XDG_CONFIG_HOME="$RUNNER_TEMP/$phase-profile" XDG_CACHE_HOME="$RUNNER_TEMP/$phase-profile" \
+              "$GODOT_EXACT" --headless --main-pack "$RUNNER_TEMP/$phase/ProjectStarfall.pck" --script "$GITHUB_WORKSPACE/tools/rc7_parent_layout_parity.gd" -- "$ROUTE" 2>&1 | tee "$RUNNER_TEMP/$phase.log"
+          done
+          python tools/rc7_parent_layout_compare.py "$RUNNER_TEMP/baseline.log" "$RUNNER_TEMP/candidate.log" "$ROUTE"
+      # No package artifacts or user data are uploaded. Exact source/proof
+      # digests remain in the job log; all ordinary required gates stay intact.

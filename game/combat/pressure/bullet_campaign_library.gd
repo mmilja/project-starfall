@@ -6,6 +6,7 @@ extends RefCounted
 const Dynamic:=preload("res://combat/pressure/rc2_dynamic_library.gd")
 const Catalog:=preload("res://combat/encounters/encounter_catalog.gd")
 const Signature:=preload("res://combat/pressure/hardening_pacing.gd")
+const CyclicParentLayouts:=preload("res://combat/pressure/rc7_parent_layout_data.gd")
 const VERSION:=1
 const ID:=&"rc2_full_bullet_campaign_v1"
 # Offline verified against both mirrors and every allowed shape/path variant.
@@ -292,11 +293,19 @@ static func verify_profile(template:String,variants:Array,wings:Array,route:="",
 ## Reprice each admitted wing layout against the tuning revision. An unsafe
 ## original layout may be replaced only by a deterministic finite layout
 ## that proves the same duration, overlap gain, and equal pool debit.
-static func derive_profile(base:Dictionary,meta:Dictionary,variants:Array,wave_id:StringName,stock:Dictionary,require_double:=false)->Dictionary:
+static func derive_profile(base:Dictionary,meta:Dictionary,variants:Array,wave_id:StringName,stock:Dictionary,require_double:=false,allow_parent_layout:=true)->Dictionary:
 	var candidates:Array=[stock.wings]
 	if base.pressure_revision>=9:
 		var parent:=base.duplicate(false);parent.pressure_revision=base.pressure_revision-1
-		var previous:=derive_profile(parent,meta,variants,wave_id,stock,require_double)
+		var previous:Dictionary={}
+		# The recorded predecessor is only the starting layout, not a legality
+		# result. Keep the entire revision-20 search and independent proof.
+		# Unknown inputs, other revisions and ordinary historical profiles
+		# retain the original exhaustive recursion.
+		if allow_parent_layout and base.pressure_revision==20 and load("res://rc/private_scope.gd").cyclic_active():
+			var hint:=CyclicParentLayouts.lookup(base.route,String(meta.template),variants,wave_id,stock.wings,require_double)
+			if not hint.is_empty():previous={"wings":hint}
+		if previous.is_empty():previous=derive_profile(parent,meta,variants,wave_id,stock,require_double,allow_parent_layout)
 		if previous.is_empty():return {}
 		stock={"wings":previous.wings};candidates=[previous.wings]
 	# These two actual route slots also have directed branch hazards. Choose
