@@ -19,6 +19,17 @@ func activate(button:Button)->void:
 	Input.parse_input_event(event);await process_frame
 	event=InputEventAction.new();event.action=&"ui_accept";event.pressed=false
 	Input.parse_input_event(event);await process_frame;await process_frame
+func click(button:Button)->void:
+	check(button!=null and button.is_visible_in_tree() and not button.disabled,"Visible enabled pointer action")
+	if button==null or not button.is_visible_in_tree() or button.disabled:return
+	var point:=button.get_global_rect().get_center()
+	var motion:=InputEventMouseMotion.new();motion.position=point;motion.global_position=point
+	Input.parse_input_event(motion);await process_frame
+	var press:=InputEventMouseButton.new();press.button_index=MOUSE_BUTTON_LEFT;press.position=point;press.global_position=point;press.pressed=true
+	Input.parse_input_event(press);await process_frame
+	var release:=InputEventMouseButton.new();release.button_index=MOUSE_BUTTON_LEFT;release.position=point;release.global_position=point;release.pressed=false
+	Input.parse_input_event(release);await process_frame;await process_frame
+
 func title_for()->Node:
 	Route.open_normal_title(self,store);await scene_changed;await process_frame
 	var title:=current_scene
@@ -85,6 +96,23 @@ func check_cards(shell:Node,normal:bool,scroll:ScrollContainer)->void:
 					await activate(group.get_node("Choice"+chosen+"/Select"+chosen))
 
 
+func check_fixed_header(shell:Node,launch:Button,back:Button,scroll:ScrollContainer)->void:
+	check(launch!=null and back!=null and not scroll.is_ancestor_of(launch) and not scroll.is_ancestor_of(back),"Launch and Back outside the fitting scroller")
+	if launch==null or back==null:return
+	var viewport:=root.get_visible_rect()
+	var launch_before:=launch.get_global_rect()
+	var back_before:=back.get_global_rect()
+	check(viewport.encloses(launch_before) and viewport.encloses(back_before),"Both complete header actions visible within viewport")
+	var preview:=shell.find_child("FitPreview",true,false) as Control
+	var primary:=shell.find_child("PrimaryEquipmentCard",true,false) as Control
+	check(preview!=null and primary!=null and primary.get_global_rect().position.y>=preview.get_global_rect().end.y and primary.size.x>scroll.size.x*.85,"Equipment cards use full-width row below preview")
+	scroll.scroll_vertical=int(scroll.get_v_scroll_bar().max_value)
+	await process_frame;await process_frame
+	check(launch.get_global_rect()==launch_before and back.get_global_rect()==back_before,"Header does not move while fitting body scrolls")
+	scroll.scroll_vertical=0
+	await process_frame
+
+
 func verify()->void:
 	if not Scope.cyclic_active():printerr("Expected isolated RC7 export");quit(2);return
 	root.size=Vector2i(720,960)
@@ -117,15 +145,26 @@ func verify()->void:
 						var launch:Button=panel.find_child("LaunchExpertStage" if mode=="expert" else "LaunchFullBulletStage",true,false)
 						check(launch!=null and launch.get_index()==2,"Launch prominent before fitting controls")
 						var scroll:ScrollContainer=panel.find_children("*","ScrollContainer",true,false)[0]
+						var back:Button=panel.find_child("Back",true,false)
+						var surface:ColorRect=panel.find_child("HangarSurface",true,false)
+						check(surface!=null and surface.color.a==1.0 and surface.get_global_rect()==root.get_visible_rect() and surface.mouse_filter==Control.MOUSE_FILTER_STOP,"Opaque full-viewport surface blocks mouse through")
+						check(not menu.is_processing_input() and menu.options.get_node(MODES[mode]).focus_mode==Control.FOCUS_NONE,"Underlying mode input and focus suspended")
+						await check_fixed_header(panel,launch,back,scroll)
 						await check_cards(panel,false,scroll)
-						var back:Button=panel.find_children("*","Button",true,false).filter(func(b):return b.text=="Back")[0]
-						await activate(back)
-						check(menu.options.get_node(MODES[mode]).has_focus(),"Return focus to exact mode action")
+						if mode=="expert_bullet_campaign":
+							var cancel:=InputEventAction.new();cancel.action=&"ui_cancel";cancel.pressed=true
+							Input.parse_input_event(cancel);await process_frame
+							cancel=InputEventAction.new();cancel.action=&"ui_cancel";cancel.pressed=false
+							Input.parse_input_event(cancel);await process_frame;await process_frame
+						elif mode=="bullet_campaign":await click(back)
+						else:await activate(back)
+						check(menu.is_processing_input() and menu.options.get_node(MODES[mode]).has_focus(),"Return restores input and exact mode action focus")
 			await activate(menu.options.get_node("CampaignModeTabs/CampaignTabNormal"))
 			await activate(menu.options.get_node("StartNormalRouteQualification"))
 			var normal_hangar:=current_scene
 			check(normal_hangar!=menu and normal_hangar.options.has_node("LaunchLiveRoute"),"Actual Normal Hangar at every scale")
 			if normal_hangar!=menu and normal_hangar.options.has_node("LaunchLiveRoute"):
+				await check_fixed_header(normal_hangar.options,normal_hangar.options.get_node("LaunchLiveRoute"),normal_hangar.options.get_node("BackToCampaign"),normal_hangar._menu_scroll)
 				await check_cards(normal_hangar.options,true,normal_hangar._menu_scroll)
 			current_scene.queue_free();await process_frame;await process_frame
 		check(store.profile==before,"Menu actions preserve career records")
@@ -142,8 +181,8 @@ func verify()->void:
 		for slot in ["Primary","Secondary","Utility"]:
 			var picker:OptionButton=hangar.options.find_child("Fit"+slot,true,false)
 			check(picker!=null and picker.get_item_icon(picker.selected)!=null,"Existing gear symbol used in "+slot)
-		var opener:Button=hangar.options.get_node("RecoveryRoadmap")
-		var panel:VBoxContainer=hangar.options.get_node("RecoveryRoadmapPanel")
+		var opener:Button=hangar.options.find_child("RecoveryRoadmap",true,false)
+		var panel:VBoxContainer=hangar.options.find_child("RecoveryRoadmapPanel",true,false)
 		check(not panel.visible and panel.get_child_count()==0,"Collapsed recovery roadmap is not eagerly constructed")
 		await activate(opener)
 		check(panel.visible and panel.get_child_count()>22,"Recovery rows constructed on first actual open")
@@ -152,5 +191,12 @@ func verify()->void:
 		check(not panel.visible,"Recovery roadmap collapses")
 		await activate(opener)
 		check(panel.visible and panel.get_child_count()==row_count,"Reopening does not duplicate rows")
+		await activate(opener)
+		var draft:Dictionary=hangar._fit_draft.duplicate(true)
+		await activate(hangar.options.find_child("Settings",true,false))
+		check(hangar.settings_open and hangar.options.get_parent()==hangar._menu_scroll,"Settings restores ordinary page scroller")
+		await activate(hangar.options.get_node("Back"))
+		check(not hangar.settings_open and hangar._fit_draft==draft and hangar.options.find_child("Settings",true,false).has_focus(),"Hangar restored after Settings with exact fit and focus")
+		await check_fixed_header(hangar.options,hangar.options.get_node("LaunchLiveRoute"),hangar.options.get_node("BackToCampaign"),hangar._menu_scroll)
 	hangar.queue_free();await process_frame;await process_frame
 	store.free();print("CAMPAIGN TABS checks=",checks," failures=",failures);quit(int(failures>0))
