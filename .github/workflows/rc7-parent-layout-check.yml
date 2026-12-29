@@ -60,6 +60,10 @@ jobs:
             "$GODOT_EXACT" --headless --main-pack "$RUNNER_TEMP/candidate/ProjectStarfall.pck" --script "$GITHUB_WORKSPACE/tools/l27_moving_witness_audit.gd" 2>&1 | tee "$RUNNER_TEMP/witness.log"
           grep -Eq '^L27 moving witness audit:.*failures=0$' "$RUNNER_TEMP/witness.log"
           if grep -Eq '^SCRIPT ERROR:|^ERROR:' "$RUNNER_TEMP/ingress.log" "$RUNNER_TEMP/witness.log"; then exit 1; fi
+          XDG_DATA_HOME="$RUNNER_TEMP/candidate-profile" XDG_CONFIG_HOME="$RUNNER_TEMP/candidate-profile" XDG_CACHE_HOME="$RUNNER_TEMP/candidate-profile" \
+            "$GODOT_EXACT" --headless --main-pack "$RUNNER_TEMP/candidate/ProjectStarfall.pck" --script "$GITHUB_WORKSPACE/tools/rc7_source_fact_parity.gd" 2>&1 | tee "$RUNNER_TEMP/source-facts.log"
+          grep -q '^RC7 SOURCE FACT PARITY checks=16 failures=0$' "$RUNNER_TEMP/source-facts.log"
+          if grep -Eq '^SCRIPT ERROR:|^ERROR:' "$RUNNER_TEMP/source-facts.log"; then exit 1; fi
           for phase in baseline candidate; do
             XDG_DATA_HOME="$RUNNER_TEMP/$phase-profile" XDG_CONFIG_HOME="$RUNNER_TEMP/$phase-profile" XDG_CACHE_HOME="$RUNNER_TEMP/$phase-profile" \
               "$GODOT_EXACT" --headless --main-pack "$RUNNER_TEMP/$phase/ProjectStarfall.pck" --script "$GITHUB_WORKSPACE/tools/rc7_parent_layout_parity.gd" -- "$ROUTE" 2>&1 | tee "$RUNNER_TEMP/$phase.log"
