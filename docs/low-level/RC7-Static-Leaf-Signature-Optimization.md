@@ -71,3 +71,19 @@ the source for end-to-end performance claims.
   actual menu checks, and native paired certified/missing/corrupt fallback
   entry verification. Do not remove any previous tests or treat a locally
   improved serialization microbenchmark as sub-second game startup.
+
+### Exact local candidate results
+
+The production snapshot candidate passed the original 63 static schema
+checks and all 199 additional direct-leaf checks in Godot 4.7.2. All 48
+actual bank roots across six sectors and four directors reproduced their
+exact source signatures and receipt quantities: 384 direct graph/subgraph
+canonical byte comparisons matched, and all 48 original envelopes decoded
+and matched the generic canonical bytes. This is a local parity diagnostic,
+not a replacement for the build generator's independent verification.
+
+Twelve historical Normal/Expert sources (six sectors) independently
+verified and matched canonical bytes. The actual existing calibrated
+Encounter Lab full-entry, isolated-entry, and retry test passed with no
+banking; its full and isolated manifests also matched the generic canonical
+bytes. Native Windows qualification remains mandatory.
