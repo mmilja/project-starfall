@@ -1233,6 +1233,11 @@ static func clean_count_ingress(w:WaveDefinition,cat:Catalog)->bool:
 			var end:int=mini(ap.last,bp.last)
 			var overlap:=0
 			var ar:float=radii[ai]+radii[bi]
+			if end-begin<15 or not ap.has_visible or not bp.has_visible:continue
+			# Bounds contain the exact sampled visible poses. A conservative
+			# extra pixel avoids skipping a radius-boundary pair on floating
+			# point roundoff; all near pairs retain the previous exact loop.
+			if maxf(ap.min_x-bp.max_x,bp.min_x-ap.max_x)>ar+1.0 or maxf(ap.min_y-bp.max_y,bp.min_y-ap.max_y)>ar+1.0:continue
 			var a_positions:PackedVector2Array=ap.positions;var b_positions:PackedVector2Array=bp.positions
 			var a_visible:PackedByteArray=ap.visible;var b_visible:PackedByteArray=bp.visible
 			for tick in range(begin,end):
@@ -1248,11 +1253,17 @@ static func _ingress_pose_samples(path:FlightRoute,start:float)->Dictionary:
 	var count:=maxi(0,last-first)
 	var positions:=PackedVector2Array();positions.resize(count)
 	var visible:=PackedByteArray();visible.resize(count)
+	var min_x:=INF;var max_x:=-INF;var min_y:=INF;var max_y:=-INF
+	var has_visible:=false
 	for tick in range(first,last):
 		var pose:=path.position_at(float(tick)/60-start)
 		positions[tick-first]=pose
 		visible[tick-first]=int(Field.CLASSIC.has_point(pose))
-	return {"first":first,"last":last,"positions":positions,"visible":visible}
+		if visible[tick-first]!=0:
+			has_visible=true
+			min_x=minf(min_x,pose.x);max_x=maxf(max_x,pose.x)
+			min_y=minf(min_y,pose.y);max_y=maxf(max_y,pose.y)
+	return {"first":first,"last":last,"positions":positions,"visible":visible,"has_visible":has_visible,"min_x":min_x,"max_x":max_x,"min_y":min_y,"max_y":max_y}
 
 # Exact prior implementation serves as malformed/unbounded input fallback
 # and a separately callable reference for equivalence tests.
