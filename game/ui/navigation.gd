@@ -963,12 +963,13 @@ func _setting_row(parent: Control, title: String, help: String, widget: Control)
 	label_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	if _scale_percent <= 125: label_box.custom_minimum_size.x = 230
 	row.add_child(label_box)
+	var high: bool = get_node("/root/LocalProfile").profile.settings.get("High contrast",false)
 	var label := _display_label(label_box, title)
-	label.add_theme_color_override("font_color", RCConsole.TEXT)
+	label.add_theme_color_override("font_color", Color.WHITE if high else RCConsole.TEXT)
 	if not help.is_empty():
 		var hint := _display_label(label_box, help)
 		hint.add_theme_font_size_override("font_size", roundi(14 * _scale_percent / 100.0))
-		hint.add_theme_color_override("font_color", RCConsole.MUTED)
+		hint.add_theme_color_override("font_color", Color.WHITE if high else RCConsole.MUTED)
 	widget.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	widget.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	if widget is OptionButton: widget.fit_to_longest_item = false
@@ -993,6 +994,8 @@ func _setting_slider(parent: Control, key: String, help: String, value: float, m
 	readout.text = "%d%%" % roundi(value)
 	readout.custom_minimum_size.x = roundi(52 * _scale_percent / 100.0)
 	readout.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	readout.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	readout.add_theme_color_override("font_color",Color.WHITE if get_node("/root/LocalProfile").profile.settings.get("High contrast",false) else RCConsole.CYAN)
 	var slider := HSlider.new()
 	slider.name = key.to_pascal_case()
 	slider.min_value = minimum
@@ -1057,10 +1060,12 @@ func _private_settings(page: String, focus_name: String) -> void:
 	for name_text: String in pages:
 		var tab := _button(name_text, _settings.bind(name_text), tabs)
 		tab.name = "OptionsPage" + name_text
-		RCConsole.action(tab, _scale_percent,"secondary",RCConsole.action_glyph(tab.name,""),true)
+		RCConsole.action(tab, _scale_percent,"primary" if name_text==settings_page else "secondary",RCConsole.action_glyph(tab.name,""),true)
 		tab.alignment=HORIZONTAL_ALIGNMENT_CENTER
 		tab.toggle_mode = true
 		tab.button_pressed = name_text == settings_page
+	# Navigation remains available before long accessibility/control lists.
+	RCConsole.action(_button("Back",_menu.bind(true)), _scale_percent, "back", "", _is_private_title() or _is_private_fit())
 	var body := VBoxContainer.new()
 	body.name = "PageContent"
 	body.add_theme_constant_override("separation", 9)
@@ -1069,11 +1074,13 @@ func _private_settings(page: String, focus_name: String) -> void:
 		"Display":
 			_display_page(body)
 		"Controls":
+			_settings_section(body,"Firing","controls")
 			var mode := _display_choice(body, "Primary firing", "PrimaryFireMode", ["Hold", "Toggle"], values.get("Primary fire mode", "Hold"))
 			mode.item_selected.connect(func(index: int):
 				if not _set_value("Primary fire mode", mode.get_item_text(index)):
 					mode.select(1 if get_node("/root/LocalProfile").profile.settings.get("Primary fire mode", "Hold") == "Toggle" else 0))
 			mode.tooltip_text = "Pause and retry stop toggle fire."
+			_settings_section(body,"Bindings","controls")
 			var names := {"steer_left":"Move left", "steer_right":"Move right", "primary_fire":"Primary weapon", "secondary_fire":"Secondary weapon", "drill_pause":"Pause / Resume"}
 			for action: String in names:
 				var binding := Button.new()
@@ -1082,11 +1089,9 @@ func _private_settings(page: String, focus_name: String) -> void:
 				binding.pressed.connect(_capture.bind(action))
 				_setting_row(body, names[action], "", binding)
 		"Accessibility":
-			var descriptions := {"Reduced flash":"", "Reduced shake":"", "High contrast":"", "Warning outlines":"", "Background Motion":""}
-			for key: String in descriptions:
-				var flags := values.duplicate()
-				flags[key] = values.get(key, access.Preferences.DEFAULTS[key])
-				_setting_toggle(body, key, descriptions[key], flags)
+			_settings_section(body,"HUD & warnings","accessibility")
+			for key: String in ["High contrast","Warning outlines"]:
+				_setting_toggle(body,key,"",values)
 			var scale := _display_choice(body, "UI and HUD scale", "UIScale", ["100%", "125%", "150%", "175%"], "%d%%" % values.get("UI scale",100))
 			scale.item_selected.connect(func(index: int):
 				if _set_value("UI scale", [100,125,150,175][index]):
@@ -1095,15 +1100,21 @@ func _private_settings(page: String, focus_name: String) -> void:
 						get_parent().apply_ui_scale()
 						apply_pause_scale()
 				else: _settings("Accessibility", "UIScale"))
-			_setting_slider(body,"Background Brightness","Dim scenery without hiding threats.",values.get("Background Brightness",100),20.0)
-			_display_choice(body,"Gameplay effects","GameplayEffects",["Standard","Low"],values.get("Gameplay Effects","Standard")).item_selected.connect(func(index: int):
-				if not _set_value("Gameplay Effects",["Standard","Low"][index]): _settings("Accessibility","GameplayEffects"))
 			var sample := VBoxContainer.new()
 			var preview := _button("Preview warnings", func(): sample.visible = not sample.visible, body)
 			preview.name = "WarningSampleToggle"
+			RCConsole.action(preview,_scale_percent,"secondary","accessibility",true)
 			body.add_child(sample)
 			_add_warning_preview(sample,values)
 			sample.hide()
+			_settings_section(body,"Motion & effects","display")
+			for key: String in ["Reduced flash","Reduced shake","Background Motion"]:
+				var flags := values.duplicate()
+				flags[key] = values.get(key, access.Preferences.DEFAULTS[key])
+				_setting_toggle(body,key,"",flags)
+			_setting_slider(body,"Background Brightness","Dim scenery without hiding threats.",values.get("Background Brightness",100),20.0)
+			_display_choice(body,"Gameplay effects","GameplayEffects",["Standard","Low"],values.get("Gameplay Effects","Standard")).item_selected.connect(func(index: int):
+				if not _set_value("Gameplay Effects",["Standard","Low"][index]): _settings("Accessibility","GameplayEffects"))
 		"Audio":
 			var help := {"Music":"","Effects":"","Warning Signals":"Independent of effects."}
 			for bus: String in access.BUSES:
@@ -1112,11 +1123,26 @@ func _private_settings(page: String, focus_name: String) -> void:
 	reset.name = ("Restore " + settings_page + " defaults").to_pascal_case()
 	RCConsole.action(reset,_scale_percent,"secondary","restart",true)
 	reset.disabled = settings_page == "Display" and not display.available()
-	RCConsole.action(_button("Back",_menu.bind(true)), _scale_percent, "back", "", _is_private_title() or _is_private_fit())
 	options.add_child(message)
 	var focus := body.find_child(focus_name,true,false) as Control if not focus_name.is_empty() else null
 	if focus == null: focus = tabs.get_node("OptionsPage" + settings_page) as Control
 	focus.grab_focus()
+
+
+func _settings_section(parent:Control,title:String,kind:String)->void:
+	var row:=HBoxContainer.new()
+	row.name="SettingsSection"+title.to_pascal_case().replace("&","").replace(" ","")
+	row.add_theme_constant_override("separation",8)
+	parent.add_child(row)
+	var icon:=TextureRect.new()
+	icon.texture=RCConsole.glyph(kind)
+	icon.custom_minimum_size=Vector2.ONE*roundi(19*_scale_percent/100.0)
+	icon.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
+	icon.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	row.add_child(icon)
+	var label:=_display_label(row,title)
+	label.add_theme_color_override("font_color",Color.WHITE if get_node("/root/LocalProfile").profile.settings.get("High contrast",false) else RCConsole.CYAN)
+	label.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 
 
 func _add_warning_preview(body: Control, values: Dictionary) -> void:
@@ -1180,6 +1206,7 @@ func _display_page(body: Control) -> void:
 	if not display.available():
 		return
 	display_draft = display.effective()
+	_settings_section(body,"Window","display")
 	var mode := _display_choice(body, "Window mode", "DisplayMode", display.Policy.MODES, display_draft.mode)
 	var screens := OptionButton.new()
 	screens.name = "DisplayScreen"
@@ -1212,6 +1239,7 @@ func _display_page(body: Control) -> void:
 			display_draft.window_size = display_sizes.get_item_metadata(index)
 			display_draft.has_position = false)
 	_refresh_display_sizes()
+	_settings_section(body,"Performance","settings")
 	var sync := CheckButton.new()
 	sync.name = "DisplayVSync"
 	sync.text = "VSync"
@@ -1221,9 +1249,10 @@ func _display_page(body: Control) -> void:
 	else: body.add_child(sync)
 	var cap := _display_choice(body, "Frame limit", "DisplayFrameCap", display.Policy.CAPS, display_draft.frame_cap)
 	cap.item_selected.connect(func(index: int): display_draft.frame_cap = cap.get_item_metadata(index))
-	_display_label(body, "Windowed can be resized. Fullscreen uses the selected display's current desktop resolution. Apply to preview; only Keep saves.")
+	_display_label(body, "Apply to preview. Keep to save.")
 	var apply_button := _button("Apply display settings", func(): _apply_display(display_draft.duplicate(true)), body)
 	apply_button.name = "ApplyDisplay"
+	RCConsole.action(apply_button,_scale_percent,"primary","display",true)
 
 
 func _refresh_display_sizes() -> void:

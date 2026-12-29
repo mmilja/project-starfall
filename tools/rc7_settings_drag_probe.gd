@@ -75,4 +75,25 @@ func measure()->void:
 	check(live.profile.settings.get("Background Brightness",100)==original,"Brightness drag stays unsaved")
 	brightness.drag_ended.emit(true)
 	check(live.profile.settings.get("Background Brightness")==60,"Brightness release commits")
+	for scale in [100,125,150,175]:
+		live.profile.settings["UI scale"]=scale
+		for page in ["Display","Controls","Accessibility","Audio"]:
+			menu._settings(page);await process_frame;await process_frame
+			var tabs:Control=menu.options.get_node("OptionsPages")
+			var body:Control=menu.options.get_node("PageContent")
+			var back:Button=menu.options.get_node("Back")
+			check(back.get_index()<body.get_index(),"Back available before the lengthy settings list")
+			var active:=0
+			for tab in tabs.get_children():
+				if tab.button_pressed:active+=1
+			check(active==1 and tabs.get_node("OptionsPage"+page).button_pressed,"Exactly one active settings tab")
+			var bounds:Rect2=menu._menu_scroll.get_global_rect()
+			for child in [tabs,body,back]+body.find_children("*","Control",true,false):
+				if not child.is_visible_in_tree():continue
+				var rect:Rect2=child.get_global_rect()
+				check(rect.position.x>=bounds.position.x-1.0 and rect.end.x<=bounds.end.x+1.0,"Settings control fits at %d%%: %s"%[scale,child.name])
+			if page=="Accessibility":
+				var warning_sample:Button=body.find_child("WarningSampleToggle",true,false)
+				var background:Control=body.find_child("BackgroundBrightness",true,false)
+				check(warning_sample!=null and background!=null and warning_sample.get_index()<background.get_parent().get_parent().get_parent().get_index(),"Warning sample is grouped with visibility before scenery")
 	current_scene.queue_free();await process_frame;await process_frame;store.free();print("SETTINGS DRAG failures=%d"%failures);quit(int(failures>0))
