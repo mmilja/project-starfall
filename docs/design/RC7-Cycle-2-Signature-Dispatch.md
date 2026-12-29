@@ -1,0 +1,5 @@
+# Cycle two: exact signature fact dispatch
+
+The existing source signature recursively inspects script variables, excluding a small, historically defined set of default-valued fields. Every typical field previously ran multiple class checks before checking the property name. This changes only the evaluation order: exact property name first, then the same resource-class and default-value predicates. The same property keys, script paths, recursively visited values, sorted JSON and SHA-256 remain. No signature cache, changed authority, or omitted new default is introduced.
+
+The local Godot 4.7.2 cyclic pack passed 16 exact comparisons against the original recursive facts implementation: six default resource classes, six nondefault variants, two nested structures, live mutation and its changed digest. Six-route exact old/new source and manifest parity remains mandatory with the already-registered integrity matrix. This is a compute optimization, not a balance change or a change to any gameplay validation.

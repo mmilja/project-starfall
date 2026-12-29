@@ -69,14 +69,24 @@ static func _facts(value:Variant)->Variant:
 			if (int(property.usage)&PROPERTY_USAGE_SCRIPT_VARIABLE)==0:continue
 			# The exact old resource facts remain unchanged for unannotated
 			# historical definitions. Explicit model identity is authenticated.
-			if value is EnemyDefinition and property.name==&"model_id" and value.model_id.is_empty():continue
-			if value is EnemyDefinition and property.name==&"picket_aim_slope" and value.picket_aim_slope==0.0:continue
-			if value is WaveDefinition.CurveEvent and property.name==&"cadence_repeat" and not value.cadence_repeat:continue
-			if value is WaveDefinition.CurveEvent and property.name==&"cadence_parent_id" and value.cadence_parent_id.is_empty():continue
-			if (value is WaveDefinition.Rail or value is TetherSweep) and property.name==&"cadence_parent_id" and value.cadence_parent_id.is_empty():continue
-			if value is WaveDefinition.Rail and property.name==&"cadence_charge_seconds" and value.cadence_charge_seconds==0:continue
-			if (value is SpawnEvent or value is ConductorGroup) and property.name==&"firing_rate_multiplier" and value.firing_rate_multiplier==1:continue
-			if (value is SpawnEvent or value is ConductorGroup) and property.name==&"firing_interval_scale" and value.firing_interval_scale==1.0:continue
+			# Most script variables are ordinary fields. Dispatch by exact field
+			# name before checking the resource class; keep the same default
+			# exclusions, recursive values and serialized property keys.
+			match property.name:
+				&"model_id":
+					if value is EnemyDefinition and value.model_id.is_empty():continue
+				&"picket_aim_slope":
+					if value is EnemyDefinition and value.picket_aim_slope==0.0:continue
+				&"cadence_repeat":
+					if value is WaveDefinition.CurveEvent and not value.cadence_repeat:continue
+				&"cadence_parent_id":
+					if (value is WaveDefinition.CurveEvent or value is WaveDefinition.Rail or value is TetherSweep) and value.cadence_parent_id.is_empty():continue
+				&"cadence_charge_seconds":
+					if value is WaveDefinition.Rail and value.cadence_charge_seconds==0:continue
+				&"firing_rate_multiplier":
+					if (value is SpawnEvent or value is ConductorGroup) and value.firing_rate_multiplier==1:continue
+				&"firing_interval_scale":
+					if (value is SpawnEvent or value is ConductorGroup) and value.firing_interval_scale==1.0:continue
 			result[property.name]=_facts(value.get(property.name))
 		return result
 	if value is Array:

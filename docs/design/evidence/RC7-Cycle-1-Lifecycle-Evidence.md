@@ -1,6 +1,6 @@
-# Cycle 1 interim performance and UI evidence
+# Cycle 1 performance and UI evidence
 
-This is not cycle completion, a Windows release or a claim about a player's own hardware. The final checkpoint must include exact integrated CI and the paired native lifecycle results. No game rules, balance, media or release constraints change.
+Cycle one completed on both tracks at main `e3808dd0fa2490856bc3ddd585aecf499d031903` (tree `c349f26ad742be75df298edb5a4b511ae65a70f1`). This is not a Windows release or a claim about a player's own hardware. No game rules, balance, media or release constraints changed.
 
 ## Matched baseline and provisional comparison
 
@@ -42,3 +42,35 @@ Temporary experiment on Bullet Hell Orbital only: same-call path sample/visibili
 ## UI observations and next-cycle backlog
 
 Actual RC7 title has clear four navigation rows but substantial blank lower area; use existing static Ceramic ship art rather than new media. Campaign originally mixes modes and replay lists, corrected in #486. Actual legacy native package initially showed blank tabs despite preceding bounds tests; corrected proof artifact 18147621069 showed all four full captions, verified 21/21 full CI and merged. The legacy RC5 label is correct for that particular historical test artifact. Original actual Hangar has overly long detached path stack and buried launch; grouped actual equipment cards and prominent launch await integrated native capture. Original display settings show current resolution and proposed safe window sizes; groupings and captions first, clarify current/proposed labels without altering safe sizing or Keep/Revert. Practice uses plain dense briefing paragraphs, heading and redundant physical keys, and inconsistent pause opener; improve canonical vocabulary, visual hierarchy and icon-led guidance while keeping actual remap, skip/back, practice and Lab isolation. Current results and pause changes retain exact save/Retry/return and recovery behavior. Review the final exact native captures before further revisions, across modes, UI scales and accessibility options.
+
+
+## Final integrated qualification
+
+The five-scope integration [#495](https://github.com/mmilja/project-starfall/pull/495) passed [21/21 Windows checks](https://github.com/mmilja/project-starfall/actions/runs/52530843749). Final integration [#496](https://github.com/mmilja/project-starfall/pull/496) passed [21/21 Windows checks](https://github.com/mmilja/project-starfall/actions/runs/52534202005) after an isolated native Godot asset import access violation was retried without changes. Focused, actual UI and exact 48-root integrity checks also passed; no gate bypass. All ten original scopes #485–494 merged through the verified integration commits.
+
+### Integrated native evidence
+
+Candidate: exact head `7bc1b004945510382b7b614c7e0085b1c7cf4f9e`. Baseline: published RC7 L42 cyclic `ce59c95793b1e68ed25870a6572e30959dd8ca00`. Same hosted Windows machine per pair, Godot 4.7.2, software ANGLE renderer, generated history fixture. Not a measurement on the player’s hardware. No release produced.
+
+Native run [52534202752](https://github.com/mmilja/project-starfall/actions/runs/52534202752) passed four of four shards, matching source signatures, entry tier, retry roots and signatures, and profile isolation for all eight pairs.
+
+| Mode / sector | Tier | Launch (s), before → after | Retry (s), before → after | Menu callback (ms), before → after | Return (ms), before → after | Early-sector frame p95 (ms) |
+|---|---:|---:|---:|---:|---:|---:|
+| Normal / Orbital Defense | 3 | 15.7 → 5.3 | 15.3 → 4.8 | 547.4 → 27.4 | 662.7 → 59.9 | 22.2 → 22.1 |
+| Normal / Final Armada | 9 | 28.4 → 8.4 | 28.4 → 8.0 | 545.6 → 30.3 | 585.9 → 75.1 | 21.1 → 21.6 |
+| Expert / Orbital Defense | 8 | 16.1 → 5.5 | 15.0 → 4.8 | 599.3 → 27.5 | 649.5 → 84.4 | 22.8 → 23.5 |
+| Expert / Final Armada | 14 | 42.7 → 12.0 | 41.2 → 11.6 | 599.8 → 27.9 | 658.2 → 78.4 | 22.4 → 23.1 |
+| Bullet Hell / Orbital Defense | 3 | 149.3 → 42.4 | 142.3 → 40.3 | 776.9 → 37.8 | 815.3 → 86.1 | 21.1 → 21.1 |
+| Bullet Hell / Final Armada | 9 | 465.5 → 119.8 | 462.4 → 118.6 | 862.7 → 37.6 | 806.0 → 90.3 | 25.3 → 25.7 |
+| Expert Bullet Hell / Orbital Defense | 8 | 81.6 → 23.2 | 79.8 → 20.9 | 592.2 → 27.2 | 645.6 → 66.0 | 23.9 → 24.0 |
+| Expert Bullet Hell / Final Armada | 14 | 241.8 → 63.3 | 240.3 → 62.1 | 596.6 → 27.2 | 654.9 → 69.1 | 23.3 → 23.1 |
+
+The launch gain is real, but the worst Bullet Hell Final Armada pair is still nearly two minutes. Frame p95 is broadly unchanged in the early capped sample; no FPS improvement or leak conclusion. Startup is not substantially improved. Investigate actual source preparation, not display settings or decreasing gameplay complexity.
+
+## Native presentation review
+
+Campaign tabs and actionable captions are visible, and the equipment cards, settings grouping, practice HUD and pause actions are readable. The alternative-mode Hangar still floats over the previous Campaign screen, with a large scroll column and visible background controls at the edges. This is a cycle-two defect, not a fully polished UI. The title and pause screens have excess empty space; the practice key label still exposes the physical-key suffix. All four mode screens require better consistent shell/layout and scale/focus review.
+
+## Next cycle performance direction
+
+Historical recursive predecessor layout reconstruction is the next major bottleneck. Offline prototype used exact original historical layout data, preserved current revision search/proofs, and cut local Bullet Hell Orbital launch to roughly 9s and Expert Bullet Hell Final Armada to roughly 21.4s. These are exploratory Linux results, not merged or qualified. Recompute the table independently, verify duplicate keys across roots, compare all 48 original source and receipt manifests, preserve live validation and fallback. Optimize geometry only with identical witness ordering/thresholds. No changes to gameplay, safety checks, qualification limits, or asset provenance.

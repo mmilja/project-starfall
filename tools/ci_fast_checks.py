@@ -24,14 +24,17 @@ RC7_PARALLEL = Path(".github/workflows/rc7-parallel-native-sector-probe.yml")
 RC7_PARALLEL_SMOKE = "rc7_parallel_sector_smoke.gd"
 RC7_PROGRESSION = Path(".github/workflows/rc7-parallel-progression-probe.yml")
 RC7_PROGRESSION_SMOKE = "rc7_parallel_progression_smoke.gd"
-RC7_LOCAL_SMOKES = {
-    Path(".github/workflows/rc7-menu-ui-check.yml"): (
+RC7_LOCAL_SMOKES = (
+    (Path(".github/workflows/rc7-menu-ui-check.yml"), (
         "rc7_campaign_tabs_smoke.gd", "rc7-menu-ui-check", "CAMPAIGN TABS checks=",
-        ("d47503250c0d395c93528f2edd1a93363ba6acdbfc9c9bfec236115dd975b0dd", "sha256sum -c -", "set -euo pipefail")),
-    Path(".github/workflows/rc7-reference-cache-check.yml"): (
+        ("d47503250c0d395c93528f2edd1a93363ba6acdbfc9c9bfec236115dd975b0dd", "sha256sum -c -", "set -euo pipefail"))),
+    (Path(".github/workflows/rc7-menu-ui-check.yml"), (
+        "rc7_console_identity_smoke.gd", "rc7-menu-ui-check", "IDENTITY checks=",
+        ("mkdir -p \"$RUNNER_TEMP/identity-profile\"", "set -euo pipefail"))),
+    (Path(".github/workflows/rc7-reference-cache-check.yml"), (
         "rc7_reference_cache_smoke.gd", "rc7-reference-cache-check", "REFERENCE CACHE checks=",
-        ("route: [orbital_defense, dead_colony, crimson_nebula, the_hive, event_horizon, final_armada]", "expert_bullet_campaign_contract_v1", 'wait "${pids[$i]}"', 'exit "$status"')),
-}
+        ("route: [orbital_defense, dead_colony, crimson_nebula, the_hive, event_horizon, final_armada]", "expert_bullet_campaign_contract_v1", 'wait "${pids[$i]}"', 'exit "$status"'))),
+)
 BASE = (
     "c01_core_survival_smoke.gd", "c02_passive_shield_smoke.gd",
     "c05_attempt_seed_smoke.gd", "c19_static_pressure_smoke.gd",
@@ -117,7 +120,7 @@ NATIVE_CHECKPOINT_ONLY = frozenset((
     "l02_encounter_lab_smoke.gd",
     "s19_strategy_rank_matrix_smoke.gd", "s19_strategy_four_modes_smoke.gd",
     RC7_NATIVE_SMOKE, RC7_PARALLEL_SMOKE, RC7_PROGRESSION_SMOKE,
-    *(entry[0] for entry in RC7_LOCAL_SMOKES.values()),
+    *(entry[0] for _, entry in RC7_LOCAL_SMOKES),
 ))
 PROFILE_DIR = re.compile(r"""(?im)^\s*\$env:APPDATA\s*=\s*Join-Path\s+\$env:RUNNER_TEMP\s+['"]([a-z0-9_-]+)['"]\s*$""")
 TOOL = re.compile(r"\btools/([A-Za-z0-9_]+\.gd)\b")
@@ -635,7 +638,7 @@ def main():
         steps += rc7_parallel_registry(RC7_PARALLEL.read_text(encoding="utf-8"))
     if RC7_PROGRESSION.exists():
         steps += rc7_progression_registry(RC7_PROGRESSION.read_text(encoding="utf-8"))
-    for workflow, spec in RC7_LOCAL_SMOKES.items():
+    for workflow, spec in RC7_LOCAL_SMOKES:
         if workflow.exists():
             steps += rc7_local_pack_registry(workflow.read_text(encoding="utf-8"), *spec)
     if args.self_test:

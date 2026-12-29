@@ -252,7 +252,10 @@ func _show() -> void:
 	var access := get_node("/root/Access")
 	match lesson:
 		Lesson.STEER:
-			_label.text = "Fly to either marker. Move the mouse or use %s / %s." % [access.binding_label(&"steer_left"), access.binding_label(&"steer_right")]
+			if PrivateScope.cyclic_active():
+				_label.text = "Reach a marker. Mouse or keys: %s · %s." % [access.binding_label(&"steer_left"), access.binding_label(&"steer_right")]
+			else:
+				_label.text = "Fly to either marker. Move the mouse or use %s / %s." % [access.binding_label(&"steer_left"), access.binding_label(&"steer_right")]
 		Lesson.AIM:
 			_label.text = "Hit both drones: " + access.binding_label(_sortie.control_action(&"primary_fire")) + "."
 		Lesson.SECONDARY:

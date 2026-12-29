@@ -23,6 +23,10 @@ jobs:
   native-lifecycle:
     if: github.event_name == 'workflow_dispatch' || (github.event.pull_request.head.repo.full_name == github.repository && contains(github.event.pull_request.labels.*.name, 'rc7-lifecycle-benchmark'))
     runs-on: windows-latest
+    env:
+      # Cycle-two PR comparisons use the exact verified cycle-one tree;
+      # manual dispatch still supports the published baseline or any SHA.
+      PERF_BASELINE_COMMIT: ${{ github.event_name == 'pull_request' && 'e3808dd0fa2490856bc3ddd585aecf499d031903' || inputs.baseline_commit || '' }}
     strategy:
       fail-fast: false
       matrix:
@@ -46,29 +50,29 @@ jobs:
           if ($LASTEXITCODE -ne 0 -or $version -notmatch '^4\.7\.2\.stable\.official\.ed1daf0bf') { throw 'Incorrect editor version' }
           "GODOT_EXACT=$($editor.FullName)" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
       - name: Validate requested comparison revision
-        if: github.event_name == 'workflow_dispatch' && inputs.baseline_commit != ''
+        if: env.PERF_BASELINE_COMMIT != ''
         shell: pwsh
         env:
-          BASELINE_COMMIT: ${{ inputs.baseline_commit }}
+          BASELINE_COMMIT: ${{ env.PERF_BASELINE_COMMIT }}
         run: |
           if ($env:BASELINE_COMMIT -notmatch '^[0-9a-f]{40}$') { throw 'Baseline must be an exact commit SHA' }
       - uses: actions/checkout@v4
-        if: github.event_name == 'workflow_dispatch' && inputs.baseline_commit != ''
+        if: env.PERF_BASELINE_COMMIT != ''
         with:
-          ref: ${{ inputs.baseline_commit }}
+          ref: ${{ env.PERF_BASELINE_COMMIT }}
           path: lifecycle-baseline-source
       - name: Build prior verified comparison commit locally
-        if: github.event_name == 'workflow_dispatch' && inputs.baseline_commit != ''
+        if: env.PERF_BASELINE_COMMIT != ''
         shell: pwsh
         env:
-          BASELINE_COMMIT: ${{ inputs.baseline_commit }}
+          BASELINE_COMMIT: ${{ env.PERF_BASELINE_COMMIT }}
         run: |
           if ((git -C lifecycle-baseline-source rev-parse HEAD).Trim() -ne $env:BASELINE_COMMIT) { throw 'Wrong prior commit' }
           python lifecycle-baseline-source/tools/package_rc7_l42_cyclic.py --godot "$env:GODOT_EXACT" --output-dir "$env:RUNNER_TEMP/lifecycle-baseline" --pack-only
           if ($LASTEXITCODE -ne 0) { throw 'Baseline pack failed' }
           "PERF_BASELINE=$env:RUNNER_TEMP/lifecycle-baseline/ProjectStarfall.pck" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
       - name: Verify published comparison pack
-        if: github.event_name != 'workflow_dispatch' || inputs.baseline_commit == ''
+        if: env.PERF_BASELINE_COMMIT == ''
         shell: pwsh
         run: |
           $zip = Join-Path $env:RUNNER_TEMP 'published-rc7.zip'

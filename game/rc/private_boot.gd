@@ -373,16 +373,22 @@ func _verify(title: Node) -> void:
 		return
 	rank_preview.value=3
 	print("R12 actual fitting tier control and preview-only authority passed")
-	var compare := brief.options.get_node("CompareEquippedFit") as Button
+	var compare := brief.options.find_child("CompareEquippedFit", true, false) as Button
+	if compare == null or not compare.is_visible_in_tree() or compare.disabled:
+		_fail("Fit comparison action missing or unavailable");return
 	compare.pressed.emit()
 	if not brief._private_fit_compare.visible or _store.profile != before:
 		_fail("Fit comparison changed profile or did not display")
 		return
-	brief.options.get_node("Settings").pressed.emit()
+	var fit_settings := brief.options.find_child("Settings", true, false) as Button
+	if fit_settings == null or not fit_settings.is_visible_in_tree() or fit_settings.disabled:
+		_fail("Fit settings action missing or unavailable");return
+	fit_settings.pressed.emit()
 	await get_tree().process_frame
 	brief._menu(true)
 	await get_tree().process_frame
-	if brief._fit_draft != original or not brief.options.get_node("Settings").has_focus() or _store.profile != before:
+	fit_settings = brief.options.find_child("Settings", true, false) as Button
+	if fit_settings == null or not fit_settings.has_focus() or brief._fit_draft != original or _store.profile != before:
 		_fail("Fit settings return lost draft or changed profile")
 		return
 	await _capture_core_default("hangar")

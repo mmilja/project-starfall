@@ -230,27 +230,46 @@ func _picker(box:VBoxContainer,name:String,label:String,ids:Array,selected:Strin
 
 func _build_briefing(scene:Node,route:String,draft:Dictionary,admit:Callable,opener:Button=null,descriptor:Dictionary={})->bool:
 	if not Normal.isolated(_store) or is_instance_valid(_panel) or route not in Normal.CHAIN:return false
-	_panel=CanvasLayer.new();_panel.name=descriptor.get("panel","ExpertJourneyBriefing");_panel.layer=20;scene.add_child(_panel)
-	var frame:=PanelContainer.new();frame.position=Vector2(36,80);frame.size=Vector2(648,800);_panel.add_child(frame)
-	var scroll:=ScrollContainer.new();scroll.custom_minimum_size=Vector2(620,740);scroll.follow_focus=true;frame.add_child(scroll)
-	var box:=VBoxContainer.new();box.size_flags_horizontal=Control.SIZE_EXPAND_FILL;box.add_theme_constant_override("separation",10);scroll.add_child(box)
-	var title:=Label.new();title.text="%s · %s"%[descriptor.get("label","Expert briefing"),_store.catalog.sectors[route].display_name];title.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;box.add_child(title)
 	var scale:=_briefing_scale_override if _briefing_scale_override>0 else int(scene.get_node("/root/LocalProfile").profile.settings.get("UI scale",100))
 	var current:=Scope.integrated_store(_store)
+	# A next-sector result briefing has no explicit opener. Capture the
+	# actual focused action before suspending the underlying scene.
+	var prior_focus:Control=scene.get_viewport().gui_get_focus_owner() if current else null
+	if prior_focus!=null and not scene.is_ancestor_of(prior_focus):prior_focus=null
+	var shell:Dictionary={}
+	var box:VBoxContainer
+	var header:VBoxContainer
+	if current:
+		var overlay:=preload("res://rc/fit_overlay.gd").new()
+		_panel=overlay
+		_panel.name=descriptor.get("panel","ExpertJourneyBriefing");_panel.layer=20;scene.add_child(_panel)
+		shell=overlay.build(scene,scale)
+		box=shell.body;header=shell.header
+	else:
+		_panel=CanvasLayer.new();_panel.name=descriptor.get("panel","ExpertJourneyBriefing");_panel.layer=20;scene.add_child(_panel)
+		var frame:=PanelContainer.new();frame.position=Vector2(36,80);frame.size=Vector2(648,800);_panel.add_child(frame)
+		var scroll:=ScrollContainer.new();scroll.custom_minimum_size=Vector2(620,740);scroll.follow_focus=true;frame.add_child(scroll)
+		box=VBoxContainer.new();box.size_flags_horizontal=Control.SIZE_EXPAND_FILL;box.add_theme_constant_override("separation",10);scroll.add_child(box)
+		header=box
+	var title:=Label.new();title.name="HangarTitle";title.text="%s · %s"%[descriptor.get("label","Expert briefing"),_store.catalog.sectors[route].display_name];title.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;header.add_child(title)
+	if current:
+		title.text=_store.catalog.sectors[route].display_name
+		title.add_theme_font_size_override("font_size",roundi(32*scale/100.0))
+		title.add_theme_color_override("font_color",ConsoleSkin.TEXT)
+		header.move_child(title,0)
 	var rows:=box
 	var view:Dictionary={}
 	var source:OptionButton
 	var carried:Dictionary={}
 	var previous:Dictionary={}
 	if current:
-		ConsoleSkin.ceramic_surface(frame, "panel", ConsoleSkin.CERAMIC_PANEL, ConsoleSkin.CERAMIC_EDGE)
-		view=CampaignFitView.preview_row(box,scale,int(descriptor.get("entry",Records.ENTRIES[Normal.CHAIN.find(route)])))
+		view=CampaignFitView.preview_row(box,scale,int(descriptor.get("entry",Records.ENTRIES[Normal.CHAIN.find(route)])),Callable(),true)
 		rows=view.equipment
 		if draft!=Fit.current_draft(_store):carried=draft.duplicate(true)
 		previous=Fit.last_valid_draft(_store,route)
 		if carried.is_empty() and not previous.is_empty():draft=previous.duplicate(true)
 		source=CampaignFitView.fit_source(_store,carried,-2 if not carried.is_empty() else (-3 if not previous.is_empty() else -1),previous)
-		rows.add_child(source)
+		view.source_slot.add_child(source)
 	var pickers:={}
 	var cards:Dictionary={}
 	for slot in ["primary","secondary","utility"]:
@@ -284,13 +303,16 @@ func _build_briefing(scene:Node,route:String,draft:Dictionary,admit:Callable,ope
 		secondary=_picker(rows,"ExpertSecondaryPath","Secondary path",Fit.PATHS,draft.secondary_path)
 		utility=_picker(rows,"ExpertUtilityPath","Utility path",Fit.PATHS,draft.utility_path)
 
-	var info:=Label.new();info.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;box.add_child(info)
-	var launch:=Button.new();launch.name=descriptor.get("launch_name","LaunchExpertStage");launch.text=descriptor.get("launch_label","Launch Expert sector");box.add_child(launch)
-	var back:=Button.new();back.text="Back";box.add_child(back)
+	var info:=Label.new();info.name="FitStatus";info.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;header.add_child(info)
+	var launch:=Button.new();launch.name=descriptor.get("launch_name","LaunchExpertStage");launch.text=descriptor.get("launch_label","Launch Expert sector");header.add_child(launch)
+	var back:=Button.new();back.name="Back";back.text="Back";header.add_child(back)
 	if current:
-		# Same launch admission and controls, now visible before the fitting form.
-		box.move_child(info,1)
-		box.move_child(launch,2)
+		# Keep the original action and callback outside the independently scrollable fitting body.
+		launch.text="Launch sortie"
+		header.move_child(info,1);header.move_child(launch,2);header.move_child(back,3)
+		ConsoleSkin.action(launch,scale,"primary","forward",true)
+		ConsoleSkin.action(back,scale,"back","back",true)
+		info.add_theme_color_override("font_color",ConsoleSkin.CYAN)
 	var compare:Button
 	var comparison:Label
 	if current:
@@ -319,6 +341,10 @@ func _build_briefing(scene:Node,route:String,draft:Dictionary,admit:Callable,ope
 		if current and proof.ok:Fit.remember_valid_draft(_store,route,next)
 		launch.disabled=not proof.ok
 		info.text="Entry tier %d · cap %d · zero shields · selected owned fitting"%[descriptor.get("entry",Records.ENTRIES[Normal.CHAIN.find(route)]),descriptor.get("cap",30 if bool(_store.get_meta("starfall_rc2_paced_expert",false)) else 15)] if proof.ok else (CampaignFitView.utility_incompatibility(next,proof.reason) if current else proof.reason)
+		if current:
+			var mode:String=String(descriptor.get("label","Expert briefing")).trim_suffix(" briefing")
+			info.text=("%s · tier %d / %d · ready"%[mode,descriptor.get("entry",Records.ENTRIES[Normal.CHAIN.find(route)]),descriptor.get("cap",30 if bool(_store.get_meta("starfall_rc2_paced_expert",false)) else 15)]) if proof.ok else info.text
+			info.add_theme_color_override("font_color",ConsoleSkin.CYAN if proof.ok else ConsoleSkin.AMBER)
 		return proof
 	if current:
 		compare.pressed.connect(func():
@@ -340,6 +366,9 @@ func _build_briefing(scene:Node,route:String,draft:Dictionary,admit:Callable,ope
 
 	var controls:=box.get_children()
 	if rows!=box:controls.append_array(rows.get_children())
+	if current:
+		controls.append_array(header.get_children().filter(func(node):return node!=title and node!=launch and node!=back))
+		controls.append(source)
 	if current:
 		for card in cards.values():controls.append_array(card.get_children())
 	for child in controls:
@@ -373,11 +402,28 @@ func _build_briefing(scene:Node,route:String,draft:Dictionary,admit:Callable,ope
 			return
 		if scene.has_method("leave_normal_campaign"):scene._normal_transition=true
 		scene.get_tree().change_scene_to_node(next))
-	back.pressed.connect(func():
+	var close:=func():
+		if not is_instance_valid(_panel):return
+		if current:_panel.call("release_underlay")
 		_panel.queue_free();_panel=null
-		if is_instance_valid(opener):opener.grab_focus()
-		else:scene.get_node("%RetryButton").grab_focus())
+		if current:
+			var target:Control=opener if is_instance_valid(opener) else prior_focus
+			if not is_instance_valid(target) or not target.is_visible_in_tree() or target.focus_mode==Control.FOCUS_NONE or (target is BaseButton and target.disabled):
+				target=null
+				# Continuing a cleared stage returns to Continue, never to the
+				# hidden Retry action from an already settled result.
+				for key in ["%NextSector","%RetryButton","%SaveRetry","%SectorSelect"]:
+					var action:=scene.get_node_or_null(key) as Button
+					if action!=null and action.is_visible_in_tree() and not action.disabled and action.focus_mode!=Control.FOCUS_NONE:
+						target=action;break
+			if is_instance_valid(target):target.grab_focus()
+			scene.get_node("/root/Access").require_fresh_confirm()
+		elif is_instance_valid(opener):opener.grab_focus()
+		else:scene.get_node("%RetryButton").grab_focus()
+	back.pressed.connect(close)
+	if current:_panel.call("set_close",close)
 	validate.call()
+	if current:scene.get_node("/root/Access").require_fresh_confirm()
 	if is_instance_valid(source):source.grab_focus()
 	else:pickers.primary.grab_focus()
 	return true

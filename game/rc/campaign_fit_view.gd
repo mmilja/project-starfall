@@ -20,12 +20,14 @@ const RECOVERY_ROUTES := {
 const BOSS_RECOVERY := ["warden_plasma_cannon","warden_missile_rack","warden_shield_core","induction_coil","flare_cannon","relay_pod","flux_regulator"]
 
 
-static func preview_row(parent: BoxContainer, scale_percent: int, rank: int, on_rank: Callable = Callable()) -> Dictionary:
-	var arrangement: BoxContainer = HBoxContainer.new() if scale_percent == 100 else VBoxContainer.new()
+static func preview_row(parent: BoxContainer, scale_percent: int, rank: int, on_rank: Callable = Callable(), compact:=false) -> Dictionary:
+	# Current Hangars put the controls beside the fitted ship, then give every
+	# equipment card the full page width. Older shells retain the prior row.
+	var arrangement: BoxContainer = HBoxContainer.new() if compact or scale_percent == 100 else VBoxContainer.new()
 	arrangement.add_theme_constant_override("separation",14)
 	parent.add_child(arrangement)
 	var visual := VBoxContainer.new()
-	visual.custom_minimum_size.x = 240 if scale_percent==100 else 0
+	visual.custom_minimum_size.x = 240 if compact or scale_percent==100 else 0
 	visual.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	arrangement.add_child(visual)
 	var heading := _label(visual,"Fitted ship",scale_percent)
@@ -33,24 +35,36 @@ static func preview_row(parent: BoxContainer, scale_percent: int, rank: int, on_
 	var fitted := Preview.new()
 	fitted.name = "FitPreview"
 	visual.add_child(fitted)
+	var controls:=visual
+	if compact:
+		controls=VBoxContainer.new()
+		controls.name="FitPreviewControls"
+		controls.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+		controls.add_theme_constant_override("separation",8)
+		arrangement.add_child(controls)
+		var title:=_label(controls,"Preview only · weapon tier",scale_percent)
+		title.add_theme_color_override("font_color",Console.CYAN)
 	var spinner := SpinBox.new()
 	spinner.name = "PreviewWeaponTier"
 	spinner.min_value = 1
 	spinner.max_value = 30
 	spinner.value = clampi(rank,1,30)
-	visual.add_child(spinner)
-	_label(visual,"Preview only",scale_percent)
-	var feature := _label(visual,"",scale_percent)
+	controls.add_child(spinner)
+	if not compact:_label(controls,"Preview only",scale_percent)
+	var feature := _label(controls,"",scale_percent)
 	fitted.tier_preview_changed.connect(func(value:String):feature.text=value)
 	fitted.set_preview_tier(int(spinner.value))
 	spinner.value_changed.connect(func(value:float):
 		fitted.set_preview_tier(int(value))
 		if on_rank.is_valid():on_rank.call(int(value)))
-	_label(visual,"Dashed = delayed fire",scale_percent)
+	_label(controls,"Dashed = delayed fire",scale_percent)
 	var equipment:=VBoxContainer.new()
 	equipment.size_flags_horizontal=Control.SIZE_EXPAND_FILL
-	arrangement.add_child(equipment)
-	return {"preview":fitted,"equipment":equipment,"rank_control":spinner}
+	(parent if compact else arrangement).add_child(equipment)
+	if compact:
+		var fitting:=_label(controls,"Fitting source",scale_percent)
+		fitting.add_theme_color_override("font_color",Console.CYAN)
+	return {"preview":fitted,"equipment":equipment,"rank_control":spinner,"source_slot":controls if compact else equipment}
 
 ## Shared, collapsed by default so the launch controls remain prominent.
 static func recovery_roadmap(parent:BoxContainer,store:Node,scale_percent:int)->Button:
