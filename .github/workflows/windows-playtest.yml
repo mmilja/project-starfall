@@ -43,6 +43,10 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "Fast selector contract failed" }
           python tools/test_staged_import_retry.py
           if ($LASTEXITCODE -ne 0) { throw "Staged import retry contract failed" }
+          python tools/test_rc7_certified_sources_package.py
+          if ($LASTEXITCODE -ne 0) { throw "Certified package contract failed" }
+          python tools/test_rc7_certified_entry_gate.py
+          if ($LASTEXITCODE -ne 0) { throw "Certified entry gate contract failed" }
           python tools/ci_fast_checks.py --base $env:BASE_SHA --head $env:HEAD_SHA --plan
           if ($LASTEXITCODE -ne 0) { throw "Targeted check admission failed" }
 

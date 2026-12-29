@@ -206,6 +206,12 @@ def main():
         logs=(out/"native-entry.log").read_text(encoding="utf-8",errors="replace")
         if MARKER not in logs or any(line.startswith(("SCRIPT ERROR:", "ERROR:")) and "resources still in use at exit" not in line for line in logs.splitlines()):
             raise RuntimeError(logs[-6000:])
+        if certificate is not None:
+            roots = sorted(row["root"] for row in index["entries"] if row["route"] == "orbital_defense" and row["mode"] == "normal")
+            markers = sorted(line.strip() for line in logs.splitlines() if line.startswith("RC7 CERTIFIED SOURCE "))
+            if len(roots) != 2 or markers != [f"RC7 CERTIFIED SOURCE READY orbital_defense {root}" for root in roots]:
+                raise RuntimeError("Native certified source entries not observed: " + str(markers))
+            proof["certified_sources"]["actual_native_entry_roots_verified"] = roots
         if not all(p.read_bytes()==SENTINEL for p in protected):
             raise RuntimeError("An existing profile was overwritten")
         proof["isolated_export_entry_verified"]=True
