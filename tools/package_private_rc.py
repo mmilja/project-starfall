@@ -11,6 +11,10 @@ import tempfile
 import time
 import urllib.request
 import zipfile
+if __package__:
+    from .staged_import_retry import run_staged_import
+else:
+    from staged_import_retry import run_staged_import
 
 ROOT = Path(__file__).resolve().parents[1]
 VERSION = '4.7.2'
@@ -129,14 +133,14 @@ def package(godot, output, pack_only, verify, verify_phase='both'):
         stage = work / 'game'
         args = [godot, '--headless', '--path', stage]
         # Import exact committed project before the source/editor entry test.
-        run([*args, '--editor','--import','--quit'])
+        run_staged_import(lambda: run([*args, '--editor','--import','--quit']), stage, work)
         if source_verify:
             report = verify_entry([godot, '--path', stage, ENTRY], work / 'editor-data', work / 'editor.log', work, True, True)
             print('R01 source editor entry and ordinary save isolation passed')
         if verify_phase == 'source':
             return  # No export or archive is created by the source-only lane.
         overlay(stage, commit)
-        run([*args, '--editor','--import','--quit'])
+        run_staged_import(lambda: run([*args, '--editor','--import','--quit']), stage, work)
         dist = work / 'dist'; dist.mkdir()
         exe = dist / 'ProjectStarfall.exe'; pack = exe.with_suffix('.pck')
         run([*args, '--export-pack' if pack_only else '--export-release', 'Windows Desktop', pack if pack_only else exe])
