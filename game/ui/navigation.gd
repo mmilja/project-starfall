@@ -264,7 +264,7 @@ func _console_rule(icon_name:String, text:String)->void:
 func _private_rc_title(store: Node) -> void:
 	var first: Button
 	if _private_page == "campaign":
-		_private_text("CAMPAIGN", 32, RCConsole.CYAN)
+		_private_text("Campaign" if _current_ceramic() else "CAMPAIGN", 32, RCConsole.CYAN)
 		var full:=preload("res://rc/private_scope.gd").integrated_store(store)
 		_campaign_tabs(full)
 		var section:=options.get_child_count()
@@ -342,7 +342,10 @@ func _private_rc_title(store: Node) -> void:
 					card.disabled=not replay_available
 					_campaign_card(card,replay_route)
 				_campaign_tag(section,replay_mode)
-		_private_action("Back", "", _private_open.bind("title", "Campaign"), "Back", "back")
+		var back:=_private_action("Back", "", _private_open.bind("title", "Campaign"), "Back", "back")
+		if _current_ceramic():
+			options.move_child(back,2)
+			back.accessibility_name="Back to main menu"
 		var focus:=options.get_node_or_null(_private_focus) as Button
 		if focus!=null and focus.has_meta("campaign_mode"):_campaign_mode=focus.get_meta("campaign_mode")
 		if not full and _campaign_mode=="expert_bullet_campaign":_campaign_mode="normal"
@@ -350,7 +353,7 @@ func _private_rc_title(store: Node) -> void:
 		if _campaign_mode!="normal":
 			first=options.get_node("CampaignModeTabs/CampaignTab"+_campaign_mode.to_pascal_case()) as Button
 	elif _private_page == "extras":
-		_private_text("EXTRAS", 32, RCConsole.CYAN)
+		_private_text("Extras" if _current_ceramic() else "EXTRAS", 32, RCConsole.CYAN)
 		if _current_ceramic():
 			_private_text("Training & testing", 20, RCConsole.TEXT)
 			_ceramic_identity(150)
@@ -365,7 +368,8 @@ func _private_rc_title(store: Node) -> void:
 	else:
 		_private_text("STARFALL", 52, RCConsole.TEXT)
 		_private_text("FLIGHT CONTROL  /  CORE", 19, RCConsole.CYAN)
-		_private_text("Classic · " + String(ProjectSettings.get_setting("application/config/version", "Editor")), 16, RCConsole.MUTED)
+		var build_text:="Classic · " + String(ProjectSettings.get_setting("application/config/version", "Editor"))
+		if not _current_ceramic():_private_text(build_text, 16, RCConsole.MUTED)
 		if _current_ceramic():
 			_ceramic_identity(230)
 		else:
@@ -376,6 +380,10 @@ func _private_rc_title(store: Node) -> void:
 		_private_action("Settings", "", _settings, "Settings")
 		_private_action("Extras", "", _private_open.bind("extras"), "Extras")
 		_private_action("Exit", "", func(): get_tree().quit(), "ExitGame")
+		if _current_ceramic():
+			var build:=_private_text(build_text, 14, RCConsole.MUTED)
+			build.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+			build.name="BuildIdentity"
 	get_node("/root/Access").require_fresh_confirm()
 	var requested := options.get_node_or_null(_private_focus) as Button
 	(requested if requested != null and requested.visible and not requested.disabled else first).grab_focus()
@@ -1112,6 +1120,18 @@ func _setting_row(parent: Control, title: String, help: String, widget: Control)
 	row.add_child(label_box)
 	var high: bool = get_node("/root/LocalProfile").profile.settings.get("High contrast",false)
 	var label := _display_label(label_box, title)
+	if _current_ceramic():
+		# The value widgets otherwise announce "On", "Hold" or a number with
+		# no context when reached with keyboard/controller or accessibility.
+		label.name="SettingLabel"
+		var target:=widget
+		if not widget is BaseButton and not widget is Range:
+			var slider:=widget.find_children("*","HSlider",true,false)
+			if not slider.is_empty():target=slider[0]
+		target.accessibility_name=title
+		target.accessibility_description=help
+		if target.tooltip_text.is_empty():
+			target.tooltip_text=title+(" — "+help if not help.is_empty() else "")
 	label.add_theme_color_override("font_color", Color.WHITE if high else RCConsole.TEXT)
 	if not help.is_empty():
 		var hint := _display_label(label_box, help)
@@ -1269,7 +1289,7 @@ func _private_settings(page: String, focus_name: String) -> void:
 			var help := {"Music":"","Effects":"","Warning Signals":"Independent of effects."}
 			for bus: String in access.BUSES:
 				_setting_slider(body,bus,help.get(bus,""),access.Preferences.effective(values,bus))
-	var reset := _button("Restore defaults",_restore)
+	var reset := _button("Restore %s defaults"%settings_page if _current_ceramic() else "Restore defaults",_restore)
 	reset.name = ("Restore " + settings_page + " defaults").to_pascal_case()
 	RCConsole.action(reset,_scale_percent,"secondary","restart",true)
 	reset.disabled = settings_page == "Display" and not display.available()
@@ -1394,9 +1414,11 @@ func _display_page(body: Control) -> void:
 	_settings_section(body,"Proposed performance" if _current_ceramic() else "Performance","settings")
 	var sync := CheckButton.new()
 	sync.name = "DisplayVSync"
-	sync.text = "VSync"
 	sync.button_pressed = display_draft.vsync
-	sync.toggled.connect(func(on: bool): display_draft.vsync = on)
+	sync.text = ("On" if sync.button_pressed else "Off") if _current_ceramic() else "VSync"
+	sync.toggled.connect(func(on: bool):
+		display_draft.vsync = on
+		if _current_ceramic():sync.text="On" if on else "Off")
 	if private: _setting_row(body, "Vertical sync", "Reduce screen tearing.", sync)
 	else: body.add_child(sync)
 	var cap := _display_choice(body, "Frame limit", "DisplayFrameCap", display.Policy.CAPS, display_draft.frame_cap)
@@ -1479,7 +1501,7 @@ func _display_finished() -> void:
 
 func _capture(action: String) -> void:
 	capture = action
-	message.text = "Press a key or mouse button. Escape cancels."
+	message.text = "Press a key or mouse button. Esc or controller B cancels." if _current_ceramic() else "Press a key or mouse button. Escape cancels."
 	if _current_ceramic():
 		var binding:=options.find_child("Binding"+action.to_pascal_case(),true,false) as Button
 		if binding!=null:
@@ -1518,12 +1540,15 @@ func _set_value(key: String, value: Variant) -> bool:
 
 
 func _input(event: InputEvent) -> void:
+	# B is a menu action, never a new steering, firing or unpaused-flight
+	# binding. A popup gets first refusal, just like Escape.
+	var menu_cancel:bool=_current_ceramic() and event is InputEventJoypadButton and event.is_action_pressed("ui_cancel")
 	if _current_ceramic() and capture.is_empty() and event.is_pressed() and not event.is_echo() and (event.is_action("ui_cancel") or event.is_action("drill_pause")):
 		# Escape closes a picker first, not its entire Hangar/settings page.
 		for picker in options.find_children("*","OptionButton",true,false):
 			if picker.get_popup().visible:return
 	if settings_open and (display.previewing or display.busy):
-		if event is InputEventKey and event.pressed and not event.is_echo() and (event.keycode == KEY_ESCAPE or event.physical_keycode == KEY_ESCAPE):
+		if menu_cancel or (event is InputEventKey and event.pressed and not event.is_echo() and (event.keycode == KEY_ESCAPE or event.physical_keycode == KEY_ESCAPE)):
 			get_viewport().set_input_as_handled()
 			if display.previewing:
 				display.revert()
@@ -1531,6 +1556,14 @@ func _input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 		return
 	if capture != "":
+		if _current_ceramic() and event is InputEventJoypadButton:
+			# Capture remains keyboard/mouse only. Do not let A activate a
+			# second control or bind B to a gameplay command.
+			get_viewport().set_input_as_handled()
+			if menu_cancel:
+				capture=""
+				message.text=""
+			return
 		if not (event is InputEventKey or event is InputEventMouseButton):
 			return
 		get_viewport().set_input_as_handled()
@@ -1557,10 +1590,14 @@ func _input(event: InputEvent) -> void:
 				get_parent()._refresh_fire_mode()
 			get_node("/root/Access").require_fresh_confirm()
 			_settings("Controls", "Binding" + capture.to_pascal_case())
-	elif settings_open and panel.visible and event is InputEventKey and event.pressed and not event.is_echo() and (event.keycode == KEY_ESCAPE or event.physical_keycode == KEY_ESCAPE):
+	elif settings_open and panel.visible and (menu_cancel or (event is InputEventKey and event.pressed and not event.is_echo() and (event.keycode == KEY_ESCAPE or event.physical_keycode == KEY_ESCAPE))):
 		get_viewport().set_input_as_handled()
 		_menu(true)
-	elif event.is_action_pressed("drill_pause"):
+	elif event.is_action_pressed("drill_pause") or (menu_cancel and (_is_private_title() or selector or internal_practice_briefing or (combat and panel.visible))):
+		if menu_cancel and internal_practice_briefing:
+			get_viewport().set_input_as_handled()
+			_leave_practice()
+			return
 		if _is_private_title() and not settings_open and _private_page != "title":
 			get_viewport().set_input_as_handled()
 			_private_open("title", "Campaign" if _private_page == "campaign" else "Extras")

@@ -83,6 +83,15 @@ func measure()->void:
 			var body:Control=menu.options.get_node("PageContent")
 			var back:Button=menu.options.get_node("Back")
 			check(back.get_index()<body.get_index(),"Back available before the lengthy settings list")
+			var reset:Button=menu.options.get_node(("Restore "+page+" defaults").to_pascal_case())
+			check(reset.text=="Restore %s defaults"%page,"Restore action names exact settings page")
+			for label in body.find_children("SettingLabel","Label",true,false):
+				var row:=label.get_parent().get_parent()
+				var widget:Control=row.get_child(1)
+				if not widget is BaseButton and not widget is Range:
+					var slider_children:=widget.find_children("*","HSlider",true,false)
+					if not slider_children.is_empty():widget=slider_children[0]
+				check(widget.accessibility_name==label.text and not widget.tooltip_text.is_empty(),"Accessible settings value "+label.text)
 			var active:=0
 			for tab in tabs.get_children():
 				if tab.button_pressed:active+=1
