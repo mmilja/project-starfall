@@ -9,7 +9,7 @@ import re
 
 ROOT = Path(__file__).resolve().parents[1]
 CONFIG = {
-    "windows-full-playtest.yml": ("full-checkpoint", True, False, "Windows full playtest", 23),
+    "windows-full-playtest.yml": ("full-checkpoint", True, False, "Windows full playtest", 24),
     "rc7-menu-ui-check.yml": ("rc7-menu-ui-check", False, True, "rc7-menu-ui", 1),
     "rc7-native-lifecycle-benchmark.yml": ("rc7-lifecycle-benchmark", True, True, "rc7-lifecycle", 1),
     "rc7-reference-cache-check.yml": ("rc7-reference-cache-check", False, True, "rc7-reference-cache", 1),
