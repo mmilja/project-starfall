@@ -433,7 +433,21 @@ func _go(path: String) -> void:
 	get_tree().change_scene_to_file(path)
 
 
+func _restore_fit_scroll() -> void:
+	if _menu_scroll.get_parent()!=options:return
+	# The current Hangar owns a fixed header and the usual scrolling body.
+	# Return the normal page scroll to its original place before rebuilding.
+	for child in _menu_scroll.get_children():
+		_menu_scroll.remove_child(child)
+		child.queue_free()
+	_menu_scroll.reparent(panel,false)
+	_menu_scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_menu_scroll.offset_left=28;_menu_scroll.offset_right=-28
+	_menu_scroll.offset_top=18;_menu_scroll.offset_bottom=-18
+
+
 func _clear() -> void:
+	_restore_fit_scroll()
 	# Detach the old screen before changing theme/scale. Avoid restyling a
 	# complete outgoing menu that will be discarded in the same frame.
 	for child in options.get_children():
@@ -673,7 +687,9 @@ func _private_fit_briefing() -> void:
 	_clear()
 	settings_open = false
 	var store := _core_campaign_store
-	_private_text(store.catalog.sectors[_core_campaign_route].display_name, 32, RCConsole.TEXT)
+	var title:=_private_text(store.catalog.sectors[_core_campaign_route].display_name, 32, RCConsole.TEXT)
+	title.name="HangarTitle"
+	var integrated:bool=preload("res://rc/private_scope.gd").integrated_store(store)
 	if _normal_campaign.origin().kind == "standalone":
 		_private_text("Standalone replay · no new sector unlocks", 16, RCConsole.AMBER)
 	var carried := _normal_campaign.carried_fit_draft()
@@ -686,15 +702,16 @@ func _private_fit_briefing() -> void:
 			_fit_source=-3
 			_fit_draft=previous.duplicate(true)
 		else: _fit_draft = CoreFit.current_draft(store)
-	var view:=CampaignFitView.preview_row(options,_scale_percent,_private_preview_tier,func(rank:int):
+	var rank_changed:=func(rank:int):
 		_private_preview_tier=rank
 		CampaignFitView.refresh_equipment_cards(options,_fit_draft,rank)
-		if _compare_open: _refresh_compare_stats())
+		if _compare_open: _refresh_compare_stats()
+	var view:=CampaignFitView.preview_row(options,_scale_percent,_private_preview_tier,rank_changed,integrated)
 	_private_fit_preview=view.preview
 	var rows:VBoxContainer=view.equipment
 	_private_fit_heading(rows, "Equipment")
 	var source:=CampaignFitView.fit_source(store,carried,_fit_source,previous)
-	rows.add_child(source)
+	view.source_slot.add_child(source)
 	var gear_pickers:Dictionary={}
 	var cards:Dictionary={}
 	for key: String in ["primary", "secondary", "utility"]:
@@ -792,10 +809,33 @@ func _private_fit_briefing() -> void:
 	options.move_child(_fit_launch,action_index+1)
 	CampaignFitView.recovery_roadmap(options,store,_scale_percent)
 	RCConsole.action(_button("Settings", _settings),_scale_percent,"secondary","settings",true)
-	RCConsole.action(_button("Back to Campaign", _go.bind(context.TITLE)),_scale_percent,"back","",true)
+	var back:=_button("Back to Campaign", _go.bind(context.TITLE))
+	RCConsole.action(back,_scale_percent,"back","",true)
+	if integrated:
+		options.move_child(back,action_index+2)
+		_pin_fit_header(action_index+3)
 	_refresh_fit()
 	get_node("/root/Access").require_fresh_confirm()
 	source.grab_focus()
+
+
+func _pin_fit_header(count:int)->void:
+	# Preserve the original direct LaunchLiveRoute/Back nodes, but keep the
+	# equipment body independently scrollable at every supported UI scale.
+	var content:=options.get_children().slice(count)
+	options.reparent(panel,false)
+	options.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	options.offset_left=28;options.offset_right=-28
+	options.offset_top=18;options.offset_bottom=-18
+	_menu_scroll.reparent(options,false)
+	_menu_scroll.size_flags_vertical=Control.SIZE_EXPAND_FILL
+	_menu_scroll.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	_menu_scroll.scroll_vertical=0
+	var body:=VBoxContainer.new();body.name="HangarBody"
+	body.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	body.add_theme_constant_override("separation",12)
+	_menu_scroll.add_child(body)
+	for child in content:child.reparent(body,false)
 
 
 func _restore_fit_launch(error:String="")->void:
@@ -831,7 +871,7 @@ func _refresh_fit() -> void:
 	_fit_status.text = selected.reason + "\nAppearance: " + String(_fit_draft.style).capitalize()
 	if _is_private_fit():
 		if selected.ok:CoreFit.remember_valid_draft(_core_campaign_store,_core_campaign_route,_fit_draft)
-		_fit_status.text = "Ready to launch" if selected.ok else selected.reason
+		_fit_status.text = ("Normal · ready to launch" if preload("res://rc/private_scope.gd").integrated_store(_core_campaign_store) else "Ready to launch") if selected.ok else selected.reason
 		_fit_status.add_theme_color_override("font_color",RCConsole.CYAN if selected.ok else RCConsole.AMBER)
 		CampaignFitView.utility_options(_fit_utility_path, _core_campaign_store, _core_campaign_route, _fit_draft)
 		CampaignFitView.refresh_path_cards(_fit_secondary_path,_fit_draft,false)
@@ -919,7 +959,9 @@ func _menu(focus_settings := false) -> void:
 		return
 	if _is_private_fit():
 		_private_fit_briefing()
-		if focus_settings: options.get_node("Settings").grab_focus()
+		if focus_settings:
+			var button:=options.find_child("Settings",true,false) as Button
+			if button!=null:button.grab_focus()
 		return
 	_clear()
 	if internal_practice_briefing:

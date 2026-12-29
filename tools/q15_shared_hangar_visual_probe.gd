@@ -364,6 +364,9 @@ func verify()->void:
 	check("preview tier 7" in comparison.text, "Comparison follows preview without changing the actual fit")
 	var scene:=Node.new()
 	root.add_child(scene)
+	var result_action:=Button.new()
+	result_action.text="Continue to next sector"
+	scene.add_child(result_action)
 	for spec in [["ExpertJourneyBriefing","LaunchExpertStage",8],["FullBulletBriefing","LaunchFullBulletStage",3],["ExpertBulletShell","LaunchExpertBulletShell",8]]:
 		# Exercise the common live shell without inventing record or unlock
 		# authority. R37 and the full campaign cover the real mode admissions.
@@ -373,9 +376,11 @@ func verify()->void:
 		holder._briefing_scale_override=130
 		var calls:=[0,{}]
 		var admit:=func(fit:Dictionary):calls[0]+=1;calls[1]=fit;return null
+		result_action.grab_focus()
 		check(holder._build_briefing(scene,Fit.ROUTE,Fit.current_draft(store),admit,null,{"panel":spec[0],"launch_name":spec[1],"entry":spec[2]}),"Current shared mode briefing")
 		var panel:=scene.get_node_or_null(spec[0])
 		if panel==null:continue
+		check(result_action.focus_mode==Control.FOCUS_NONE,"Underlying result action cannot receive focus during fitting")
 		var launch:=launch_shell(panel,spec[1])
 		var fit_source:OptionButton=panel.find_child("FitSource",true,false)
 		var prev_utility:OptionButton=panel.find_child("ExpertFitUtility",true,false)
@@ -426,7 +431,9 @@ func verify()->void:
 		check(launch.disabled and path.is_item_disabled(1), "Induction cannot attach to a ranked secondary")
 		_select_value(secondary_path, "Stock")
 		check(not launch.disabled and not path.is_item_disabled(1), "Stock compatible secondary restores admitted Induction")
-		panel.free()
+		panel.find_child("Back",true,false).pressed.emit()
+		await process_frame
+		check(result_action.has_focus() and result_action.focus_mode==Control.FOCUS_ALL,"Back without explicit opener restores actual focused result action")
 	check(store.profile==before,"Hangar does not mutate career save")
 	check(Fit.Modules.ACTIVE_UTILITIES.size()==6 and Fit.Modules.RIG_UPGRADES.size()==2,"Six active utility bodies and two distinct recovery upgrades")
 	await verify_rig_upgrade_admission()
