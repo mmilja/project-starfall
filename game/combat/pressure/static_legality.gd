@@ -65,10 +65,14 @@ static func validate(packet: Dictionary, field: Vector2, speed: float, hull_radi
 				return _bad("Duplicate overlapping contact identity: %s" % id)
 			occupancy[tick][id] = envelope
 	var limit := 2 if not introduced.is_empty() else 3
+	var ordered_envelopes:Dictionary={}
 	for tick: int in occupancy:
+		# Keep identical insertion order and identity checks, but materialize the
+		# per-tick envelope list once for every witness that traverses it.
+		ordered_envelopes[tick]=occupancy[tick].values()
 		var channels:Dictionary={}
 		var strong := 0
-		for envelope in occupancy[tick].values():
+		for envelope in ordered_envelopes[tick]:
 			if bool(envelope.get("independent",true)):channels[envelope.get("channel",envelope.id)]=true
 			strong += int(bool(envelope.get("closure", false)))
 		var independent:=channels.size()
@@ -81,7 +85,7 @@ static func validate(packet: Dictionary, field: Vector2, speed: float, hull_radi
 	var proven := {}
 	for witness in witnesses:
 		var name := StringName(witness.get("ingress", &""))
-		var accepted := _witness(witness, field, speed, hull_radius, duration, occupancy)
+		var accepted := _witness(witness, field, speed, hull_radius, duration, ordered_envelopes)
 		if not accepted.ok:
 			return accepted
 		proven[name] = true
@@ -118,9 +122,10 @@ static func _witness(witness: Dictionary, field: Vector2, speed: float, radius: 
 				continue
 			var x0 := lerpf(from.y, to.y, (tick - from.x) / count)
 			var x1 := lerpf(from.y, to.y, (tick + 1 - from.x) / count)
-			for envelope in occupied[tick].values():
+			var low:=minf(x0,x1);var high:=maxf(x0,x1)
+			for envelope in occupied[tick]:
 				var band: Vector2 = envelope.band
-				if maxf(x0, x1) >= band.x - margin and minf(x0, x1) <= band.y + margin:
+				if high >= band.x - margin and low <= band.y + margin:
 					return _bad("Unreachable safe corridor at %s on tick %d" % [envelope.id, tick])
 	return {"ok": true}
 
@@ -156,6 +161,15 @@ static func _find_witness_uncached(hazards:Array,duration:int,field:Vector2,spee
 	var size:=grid.size()
 	var initial:=grid.find(ingress)
 	var wanted:=grid.find(preferred)
+	# Precompute exactly the previous ordered neighbor candidates and
+	# floating-point bounds. Do not change distance/threshold comparisons.
+	var neighbors:Array=[]
+	for a in size:
+		var row:Array=[]
+		for b in range(maxi(0,a-2),mini(size,a+3)):
+			if absf(grid[a]-grid[b])>speed/Price.TICK_RATE+.000001:continue
+			row.append([b,minf(grid[a],grid[b]),maxf(grid[a],grid[b])])
+		neighbors.append(row)
 	var active:Array=[]
 	active.resize(duration)
 	for i in duration:active[i]=[]
@@ -169,11 +183,12 @@ static func _find_witness_uncached(hazards:Array,duration:int,field:Vector2,spee
 		var next:=PackedByteArray();next.resize(size)
 		for a in size:
 			if reachable[a]==0:continue
-			for b in range(maxi(0,a-2),mini(size,a+3)):
-				if next[b]!=0 or absf(grid[a]-grid[b])>speed/Price.TICK_RATE+.000001 or (tick<REACTION_TICKS and a!=b):continue
+			for neighbor in neighbors[a]:
+				var b:int=neighbor[0]
+				if next[b]!=0 or (tick<REACTION_TICKS and a!=b):continue
 				var clear:=true
 				for band:Vector2 in active[tick]:
-					if maxf(grid[a],grid[b])>=band.x-margin and minf(grid[a],grid[b])<=band.y+margin:clear=false;break
+					if neighbor[2]>=band.x-margin and neighbor[1]<=band.y+margin:clear=false;break
 				if clear:next[b]=1;parent[b]=a
 		if next.count(1)==0:return {}
 		history.append(parent);reachable=next

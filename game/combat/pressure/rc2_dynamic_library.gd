@@ -1194,7 +1194,69 @@ static func _add_count_actor(enc:CombatEncounter,w:WaveDefinition,id:String,righ
 	if role in ["picket","rook"]:enc.enemies.back().health+=Shared.exposure_increment(StringName(role),route,8)
 	return true
 
+# Preserve the original point samples and ordered pair/tick traversal. A
+# per-call pose cache avoids recalculating the same route at the same tick
+# for each pair; no result/approval is cached across independent checks.
 static func clean_count_ingress(w:WaveDefinition,cat:Catalog)->bool:
+	var prefix:=String(w.id)+"_count_"
+	if not w.spawns.any(func(a):return a!=null and String(a.id).begins_with(prefix)):return _clean_count_ingress_reference(w,cat)
+	if w.spawns.size()>128:return _clean_count_ingress_reference(w,cat)
+	var raw:Array=[]
+	var revealed:Array=[]
+	var radii:Array[float]=[]
+	for a:SpawnEvent in w.spawns:
+		if a==null or not cat.routes.has(a.route_id) or not cat.enemies.has(a.enemy_id):return _clean_count_ingress_reference(w,cat)
+		var path:FlightRoute=cat.routes[a.route_id]
+		var def:EnemyDefinition=cat.enemies[a.enemy_id]
+		if path==null or def==null or path.points.is_empty() or not is_finite(path.travel_seconds) or path.travel_seconds<=0.0 or path.travel_seconds>120.0 or not is_finite(a.at_seconds) or not is_finite(def.radius):return _clean_count_ingress_reference(w,cat)
+		for point in path.points:
+			if not point.is_finite():return _clean_count_ingress_reference(w,cat)
+		var b_enter:=a.at_seconds
+		for marked in w.ambushes:
+			if marked==null:return _clean_count_ingress_reference(w,cat)
+			if marked.spawn_id==a.id:b_enter+=marked.reveal_start
+		if not is_finite(b_enter) or absf(a.at_seconds)>360.0 or absf(b_enter)>360.0:return _clean_count_ingress_reference(w,cat)
+		var b_rows:=_ingress_pose_samples(path,b_enter)
+		radii.append(def.radius)
+		revealed.append(b_rows)
+		if String(a.id).begins_with(prefix):
+			raw.append(b_rows if b_enter==a.at_seconds else _ingress_pose_samples(path,a.at_seconds))
+		else:raw.append({})
+	for ai in w.spawns.size():
+		if raw[ai].is_empty():continue
+		var a:SpawnEvent=w.spawns[ai]
+		var ap:Dictionary=raw[ai]
+		for bi in w.spawns.size():
+			if a==w.spawns[bi]:continue
+			var bp:Dictionary=revealed[bi]
+			var begin:int=maxi(ap.first,bp.first)
+			var end:int=mini(ap.last,bp.last)
+			var overlap:=0
+			var ar:float=radii[ai]+radii[bi]
+			var a_positions:PackedVector2Array=ap.positions;var b_positions:PackedVector2Array=bp.positions
+			var a_visible:PackedByteArray=ap.visible;var b_visible:PackedByteArray=bp.visible
+			for tick in range(begin,end):
+				var ia:int=tick-ap.first;var ib:int=tick-bp.first
+				if a_visible[ia]!=0 and b_visible[ib]!=0 and a_positions[ia].distance_to(b_positions[ib])<ar:
+					overlap+=1
+					if overlap>=15:return false
+				else:overlap=0
+	return true
+
+static func _ingress_pose_samples(path:FlightRoute,start:float)->Dictionary:
+	var first:=ceili(start*60);var last:=floori((start+path.travel_seconds)*60)
+	var count:=maxi(0,last-first)
+	var positions:=PackedVector2Array();positions.resize(count)
+	var visible:=PackedByteArray();visible.resize(count)
+	for tick in range(first,last):
+		var pose:=path.position_at(float(tick)/60-start)
+		positions[tick-first]=pose
+		visible[tick-first]=int(Field.CLASSIC.has_point(pose))
+	return {"first":first,"last":last,"positions":positions,"visible":visible}
+
+# Exact prior implementation serves as malformed/unbounded input fallback
+# and a separately callable reference for equivalence tests.
+static func _clean_count_ingress_reference(w:WaveDefinition,cat:Catalog)->bool:
 	for a:SpawnEvent in w.spawns:
 		if not String(a.id).begins_with(String(w.id)+"_count_"):continue
 		var ap:FlightRoute=cat.routes[a.route_id];var ae:EnemyDefinition=cat.enemies[a.enemy_id]
