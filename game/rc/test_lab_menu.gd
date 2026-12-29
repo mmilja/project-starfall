@@ -109,6 +109,11 @@ func _ready() -> void:
 	actions.add_child(back)
 	actions.move_child(back, 0)
 	launch.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	if Scope.cyclic_active():
+		# Ellipsis removes the text from minimum-size calculation. Both actual
+		# actions must reserve their captions; the flow can wrap at large scales.
+		back.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+		for button in [back,launch]:ThemeRC.require_full_caption(button)
 	back.pressed.connect(func():get_node("/root/PrivateCoreBoot").return_to_extras())
 	mode.item_selected.connect(func(_i):_mode_changed())
 	calibration.toggled.connect(func(_enabled):_mode_changed())
