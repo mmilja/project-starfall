@@ -70,7 +70,11 @@ func save(settings: Dictionary) -> bool:
 func binding_label(action: StringName) -> String:
 	var labels := PackedStringArray()
 	for event: InputEvent in InputMap.action_get_events(action):
-		var label := event.as_text().replace(" (Physical)", "")
+		var label := event.as_text()
+		# Godot versions use either spelling for physical keyboard events.
+		# Keep the entire actual key/chord name; this is presentation only.
+		if event is InputEventKey:
+			label = label.trim_suffix(" (Physical)").trim_suffix(" - Physical")
 		if event is InputEventMouseButton:
 			match event.button_index:
 				MOUSE_BUTTON_LEFT: label = "Left mouse"
@@ -78,6 +82,10 @@ func binding_label(action: StringName) -> String:
 				MOUSE_BUTTON_MIDDLE: label = "Middle mouse"
 				MOUSE_BUTTON_XBUTTON1: label = "Mouse side button 1"
 				MOUSE_BUTTON_XBUTTON2: label = "Mouse side button 2"
+				MOUSE_BUTTON_WHEEL_UP: label = "Mouse wheel up"
+				MOUSE_BUTTON_WHEEL_DOWN: label = "Mouse wheel down"
+				MOUSE_BUTTON_WHEEL_LEFT: label = "Mouse wheel left"
+				MOUSE_BUTTON_WHEEL_RIGHT: label = "Mouse wheel right"
 		if label not in labels:
 			labels.append(label)
 	return "Unbound" if labels.is_empty() else " / ".join(labels)

@@ -216,6 +216,50 @@ func _campaign_tabs(full:bool) -> void:
 		_fit_tab_caption(tab)
 
 
+# Current playtest presentation only. Earlier private/editor screens keep
+# their historical layouts and all navigation callbacks remain unchanged.
+func _current_ceramic() -> bool:
+	return preload("res://rc/private_scope.gd").cyclic_active()
+
+
+# A bounded, noninteractive portrait reuses the already-generated Ceramic
+# Vanguard hull. The hero never introduces a new asset or preview simulation.
+static var _ceramic_identity_texture:Texture2D
+func _ceramic_identity(height: int) -> void:
+	var frame := PanelContainer.new()
+	frame.name = "CeramicIdentity"
+	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	options.add_child(frame)
+	var hull := TextureRect.new()
+	hull.name = "VanguardPortrait"
+	if _ceramic_identity_texture==null:
+		_ceramic_identity_texture=load("res://art/vanguard/ceramic_patrol/hull/vanguard.png") as Texture2D
+	hull.texture = _ceramic_identity_texture
+	hull.custom_minimum_size.y = height if _scale_percent <= 125 else mini(height, 128)
+	hull.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	hull.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	hull.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hull.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	frame.add_child(hull)
+
+
+func _console_rule(icon_name:String, text:String)->void:
+	var row:=HBoxContainer.new()
+	row.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	row.add_theme_constant_override("separation",10)
+	options.add_child(row)
+	var icon:=TextureRect.new()
+	icon.texture=RCConsole.glyph(icon_name)
+	icon.custom_minimum_size=Vector2.ONE*roundi(23*_scale_percent/100.0)
+	icon.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
+	icon.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	icon.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	row.add_child(icon)
+	var label:=_display_label(row,text)
+	label.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	label.add_theme_color_override("font_color",RCConsole.TEXT)
+
+
 func _private_rc_title(store: Node) -> void:
 	var first: Button
 	if _private_page == "campaign":
@@ -306,6 +350,9 @@ func _private_rc_title(store: Node) -> void:
 			first=options.get_node("CampaignModeTabs/CampaignTab"+_campaign_mode.to_pascal_case()) as Button
 	elif _private_page == "extras":
 		_private_text("EXTRAS", 32, RCConsole.CYAN)
+		if _current_ceramic():
+			_private_text("Training & testing", 20, RCConsole.TEXT)
+			_ceramic_identity(150)
 		first = _private_action("Learn to Fly", "Flight and combat basics.", func():
 			context.set_meta(&"c25r_practice_return_store", store)
 			store.set_meta("rc2_return_page", "extras")
@@ -318,9 +365,12 @@ func _private_rc_title(store: Node) -> void:
 		_private_text("STARFALL", 52, RCConsole.TEXT)
 		_private_text("FLIGHT CONTROL  /  CORE", 19, RCConsole.CYAN)
 		_private_text("Classic · " + String(ProjectSettings.get_setting("application/config/version", "Editor")), 16, RCConsole.MUTED)
-		var space := Control.new()
-		space.custom_minimum_size.y = roundi(28 * _scale_percent / 100.0)
-		options.add_child(space)
+		if _current_ceramic():
+			_ceramic_identity(230)
+		else:
+			var space := Control.new()
+			space.custom_minimum_size.y = roundi(28 * _scale_percent / 100.0)
+			options.add_child(space)
 		first = _private_action("Campaign", "", _private_open.bind("campaign"), "Campaign", "primary")
 		_private_action("Settings", "", _settings, "Settings")
 		_private_action("Extras", "", _private_open.bind("extras"), "Extras")
@@ -452,7 +502,12 @@ func _clear() -> void:
 	options.custom_minimum_size.x = 0 if scroll else 420
 	UIScale.apply(options, _scale_percent)
 	if private:
-		RCConsole.apply(options, _scale_percent, _is_private_title() or _is_private_fit() or (combat and get_parent().private_core_ui()))
+		var ceramic:bool = _is_private_title() or _is_private_fit() or (combat and get_parent().private_core_ui())
+		if _current_ceramic() and (internal_practice_briefing or (combat and ceramic)):
+			ceramic = true
+			if not panel.has_node("PrivateConsoleBackdrop"):
+				RCConsole.backdrop(panel, true)
+		RCConsole.apply(options, _scale_percent, ceramic)
 		options.add_theme_constant_override("separation", 12)
 	capture = ""
 	display_countdown = null
@@ -897,18 +952,29 @@ func _leave_practice() -> void:
 
 func _practice_briefing(focus_settings: bool) -> void:
 	_heading("Learn to Fly" if preload("res://rc/private_scope.gd").valid() else "Learn to fly · internal")
-	_display_label(options, "Optional. Practise with loaner Pulse Cannon and Missile Burst. No gear, score, or progress carries out of practice.")
-	_display_label(options, "Shield pickups absorb hits automatically. Unshielded hits reduce weapon tier. At Tier 1, the next unshielded hit ends the sortie.")
+	if _current_ceramic():
+		_private_text("Pulse Cannon / Missile Burst", 18, RCConsole.CYAN)
+		_console_rule("shield", "Shields absorb hits automatically.")
+		_console_rule("rank", "Unshielded hits cost a tier. At Tier 1, the next unshielded hit ends the sortie.")
+		_private_text("Optional training. No gear, score or progress carries over.", 16, RCConsole.MUTED)
+	else:
+		_display_label(options, "Optional. Practise with loaner Pulse Cannon and Missile Burst. No gear, score, or progress carries out of practice.")
+		_display_label(options, "Shield pickups absorb hits automatically. Unshielded hits reduce weapon tier. At Tier 1, the next unshielded hit ends the sortie.")
 	var learn := _button("Learn rules in practice", func():
 		get_node("/root/Access").require_fresh_confirm()
 		_go("res://combat/c14_practice_fixture.tscn"))
-	_button("Skip practice", func():
+	var skip := _button("Skip practice", func():
 		var seen: Dictionary = context.get_meta(&"core_practice_seen", {})
 		if seen.get("status") != "completed":
 			context.set_meta(&"core_practice_seen", {"version": 1, "status": "skipped"})
 		_leave_practice())
 	var settings := _button("Settings", _settings)
-	_button("Back", _leave_practice)
+	var back := _button("Back", _leave_practice)
+	if _current_ceramic():
+		RCConsole.action(learn,_scale_percent,"primary","controls",true)
+		RCConsole.action(skip,_scale_percent,"secondary","forward",true)
+		RCConsole.action(settings,_scale_percent,"secondary","settings",true)
+		RCConsole.action(back,_scale_percent,"back","",true)
 	(settings if focus_settings else learn).grab_focus()
 
 
@@ -932,12 +998,15 @@ func _menu(focus_settings := false) -> void:
 		_retired_entry()
 		return
 	_heading("Flight paused" if get_parent().is_core_practice() else "Paused")
+	if _current_ceramic() and get_parent().private_core_ui():
+		_private_text("FLIGHT CONTROL", 19, RCConsole.CYAN)
 	var resume := _button("Resume", _resume)
 	if get_parent().private_core_ui(): RCConsole.action(resume, _scale_percent, "primary", "", true)
 	resume.grab_focus()
 	var access := get_node("/root/Access")
 	var resume_hint := Label.new()
 	resume_hint.text = "Pause / resume: " + access.binding_label(&"drill_pause")
+	if _current_ceramic(): resume_hint.add_theme_color_override("font_color",RCConsole.MUTED)
 	if _core_controls_active():
 		resume_hint.tooltip_text = get_parent().core_control_hint()
 	resume_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -966,6 +1035,8 @@ func _menu(focus_settings := false) -> void:
 		else:
 			var leave:=_button("Quit",func(): get_tree().quit())
 			if ceramic:RCConsole.action(leave,_scale_percent,"back","exit",true)
+	if _current_ceramic() and ceramic:
+		_ceramic_identity(175)
 
 
 func _settings(page: String = "", focus_name: String = "") -> void:
@@ -1219,6 +1290,8 @@ func _display_choice(parent: Control, title: String, node_name: String, choices:
 
 
 func _display_page(body: Control) -> void:
+	if _current_ceramic():
+		_settings_section(body,"Current display","display")
 	display_effective = _display_label(body, display.effective_label())
 	display_effective.name = "DisplayEffective"
 	if not display.message.is_empty():
@@ -1226,7 +1299,7 @@ func _display_page(body: Control) -> void:
 	if not display.available():
 		return
 	display_draft = display.effective()
-	_settings_section(body,"Window","display")
+	_settings_section(body,"Proposed window" if _current_ceramic() else "Window","display")
 	var mode := _display_choice(body, "Window mode", "DisplayMode", display.Policy.MODES, display_draft.mode)
 	var screens := OptionButton.new()
 	screens.name = "DisplayScreen"
@@ -1259,7 +1332,7 @@ func _display_page(body: Control) -> void:
 			display_draft.window_size = display_sizes.get_item_metadata(index)
 			display_draft.has_position = false)
 	_refresh_display_sizes()
-	_settings_section(body,"Performance","settings")
+	_settings_section(body,"Proposed performance" if _current_ceramic() else "Performance","settings")
 	var sync := CheckButton.new()
 	sync.name = "DisplayVSync"
 	sync.text = "VSync"
@@ -1269,7 +1342,7 @@ func _display_page(body: Control) -> void:
 	else: body.add_child(sync)
 	var cap := _display_choice(body, "Frame limit", "DisplayFrameCap", display.Policy.CAPS, display_draft.frame_cap)
 	cap.item_selected.connect(func(index: int): display_draft.frame_cap = cap.get_item_metadata(index))
-	_display_label(body, "Apply to preview. Keep to save.")
+	_display_label(body, "Apply previews your choices. Keep saves; Revert restores." if _current_ceramic() else "Apply to preview. Keep to save.")
 	var apply_button := _button("Apply display settings", func(): _apply_display(display_draft.duplicate(true)), body)
 	apply_button.name = "ApplyDisplay"
 	RCConsole.action(apply_button,_scale_percent,"primary","display",true)
@@ -1319,19 +1392,25 @@ func _apply_display(candidate: Dictionary) -> void:
 	# Disable old controls immediately; the asynchronous OS transition may
 	# take several frames and must not let the player leave the paused menu.
 	_clear()
-	_heading("Options")
+	_heading("Settings" if _current_ceramic() else "Options")
 	_display_label(options, "Applying display settings…")
 	await display.begin(candidate)
 	_settings("Display")
 
 
 func _display_confirmation() -> void:
+	if _current_ceramic(): _private_text("PREVIEW · NOT SAVED",20,RCConsole.AMBER)
 	_display_label(options, display.effective_label())
 	_display_label(options, "Keep these display settings?")
 	display_countdown = _display_label(options, "Revert in %d seconds" % display.remaining_seconds())
 	display_countdown.name = "DisplayCountdown"
-	_button("Keep Display Settings", display.keep)
-	_button("Revert", display.revert).grab_focus()
+	var keep:=_button("Keep Display Settings", display.keep)
+	var revert:=_button("Revert", display.revert)
+	if _current_ceramic():
+		RCConsole.action(keep,_scale_percent,"primary","confirm",true)
+		RCConsole.action(revert,_scale_percent,"back","",true)
+	# Safe fallback remains the default keyboard focus.
+	revert.grab_focus()
 
 
 func _display_finished() -> void:
