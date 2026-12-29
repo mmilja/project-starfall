@@ -1003,11 +1003,35 @@ func _setting_slider(parent: Control, key: String, help: String, value: float, m
 	controls.add_child(slider)
 	controls.add_child(readout)
 	_setting_row(parent, key, help, controls)
+	var drag := {"active": false}
+	var access := get_node("/root/Access")
+	var profile := get_node("/root/LocalProfile")
+	var audio: bool = key in access.BUSES
+	var restore := func():
+		var committed: Dictionary = profile.profile.settings
+		slider.set_value_no_signal(access.Preferences.effective(committed, key))
+		readout.text = "%d%%" % roundi(slider.value)
+		if audio: access.preview_audio(committed)
+	slider.drag_started.connect(func(): drag.active = true)
 	slider.value_changed.connect(func(level: float):
-		if not _set_value(key, level):
-			var preferences = get_node("/root/Access").Preferences
-			slider.set_value_no_signal(preferences.effective(get_node("/root/LocalProfile").profile.settings,key))
+		if drag.active:
+			if audio:
+				var preview: Dictionary = profile.profile.settings.duplicate()
+				preview[key] = level
+				access.preview_audio(preview)
+		elif not _set_value(key, level):
+			restore.call()
 		readout.text = "%d%%" % roundi(slider.value))
+	slider.drag_ended.connect(func(changed: bool):
+		if not drag.active: return
+		drag.active = false
+		if not changed or slider.value == access.Preferences.effective(profile.profile.settings, key) or not _set_value(key, slider.value):
+			restore.call())
+	slider.tree_exiting.connect(func():
+		# Leaving settings during an unfinished drag discards only the preview.
+		if drag.active and audio and is_instance_valid(access) and is_instance_valid(profile) and access.is_inside_tree() and profile.is_inside_tree():
+			access.preview_audio(profile.profile.settings)
+		drag.active = false)
 
 
 func _private_settings(page: String, focus_name: String) -> void:
