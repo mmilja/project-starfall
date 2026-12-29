@@ -14,11 +14,6 @@ const CRIMSON := Catalog.CRIMSON.id
 const HIVE := Catalog.HIVE.id
 const HORIZON := Catalog.HORIZON.id
 const ARMADA := Catalog.ARMADA.id
-const ArmadaLibrary := preload("res://combat/pressure/armada_trial_library.gd")
-const HorizonLibrary := preload("res://combat/pressure/horizon_trial_library.gd")
-const HiveLibrary := preload("res://combat/pressure/hive_trial_library.gd")
-const CrimsonLibrary := preload("res://combat/pressure/crimson_trial_library.gd")
-const ColonyLibrary := preload("res://combat/pressure/dead_colony_trial_library.gd")
 const PATHS := ["Stock", "A", "B"]
 const SCENES := {
 	"missile_burst": "res://combat/e01_missile_specialization_fixture.tscn",
@@ -198,7 +193,7 @@ static func secondary_enum(path: String) -> Ledger.Path:
 ## Colony manifest can supply these distinct source roles. No prefix stripping
 ## or copying the Orbital marks to a different encounter.
 static func colony_proofs(manifest: Dictionary) -> Dictionary:
-	if not ColonyLibrary.verify_live(manifest): return _deny("Unverified Colony proof manifest")
+	if not load("res://combat/pressure/dead_colony_trial_library.gd").verify_live(manifest): return _deny("Unverified Colony proof manifest")
 	var encounter: CombatEncounter = manifest.encounter
 	if encounter.waves.size() != 7: return _deny("Colony proof wave count")
 	for i in [0, 1, 2, 3, 4, 5]:
@@ -230,7 +225,7 @@ static func _fit_status(route: String) -> String:
 ## Actual independent source marks for the original Crimson route. Priority
 ## marks are named actors, never an arbitrary kill count or reused Orbital IDs.
 static func crimson_proofs(manifest: Dictionary) -> Dictionary:
-	if not CrimsonLibrary.verify(manifest): return _deny("Unverified Crimson proof manifest")
+	if not load("res://combat/pressure/crimson_trial_library.gd").verify(manifest): return _deny("Unverified Crimson proof manifest")
 	var encounter: CombatEncounter = manifest.encounter
 	for fact in [[2, &"escort_relay", false], [4, &"beacon_bastion", false], [0, &"inlet_lead", true], [1, &"signal_needle", true]]:
 		if not encounter.waves[fact[0]].spawns.any(func(actor) -> bool: return actor.id == fact[1] and (not fact[2] or actor.attack_at_seconds > 0.0)): return _deny("Missing Crimson proof actor")
@@ -248,7 +243,7 @@ static func crimson_proofs(manifest: Dictionary) -> Dictionary:
 
 
 static func hive_proofs(manifest: Dictionary) -> Dictionary:
-	if not HiveLibrary.verify(manifest): return _deny("Unverified Hive proof manifest")
+	if not load("res://combat/pressure/hive_trial_library.gd").verify(manifest): return _deny("Unverified Hive proof manifest")
 	var encounter: CombatEncounter = manifest.encounter
 	for fact in [[1, &"left_signal", false], [4, &"corridor_signal", false], [2, &"center", true], [3, &"diver", true]]:
 		if not encounter.waves[fact[0]].spawns.any(func(actor) -> bool: return actor.id == fact[1] and (not fact[2] or actor.attack_at_seconds > 0.0)): return _deny("Missing Hive proof actor")
@@ -266,7 +261,7 @@ static func hive_proofs(manifest: Dictionary) -> Dictionary:
 
 
 static func horizon_proofs(manifest:Dictionary)->Dictionary:
-	if not HorizonLibrary.verify(manifest):return _deny("Unverified Horizon proof manifest")
+	if not load("res://combat/pressure/horizon_trial_library.gd").verify(manifest):return _deny("Unverified Horizon proof manifest")
 	var encounter:CombatEncounter=manifest.encounter
 	for fact in [[1,&"flyby_rook",true],[2,&"pocket_rook",true],[3,&"east_lens",false]]:
 		if not encounter.waves[fact[0]].spawns.any(func(actor)->bool:return actor.id==fact[1] and (not fact[2] or actor.attack_at_seconds>0.0)):return _deny("Missing Horizon proof actor")
@@ -284,7 +279,7 @@ static func horizon_proofs(manifest:Dictionary)->Dictionary:
 
 
 static func armada_proofs(manifest:Dictionary)->Dictionary:
-	if not ArmadaLibrary.verify(manifest):return _deny("Unverified Armada proof manifest")
+	if not load("res://combat/pressure/armada_trial_library.gd").verify(manifest):return _deny("Unverified Armada proof manifest")
 	var encounter:CombatEncounter=manifest.encounter
 	for fact in [[1,&"outer_signal",false],[1,&"beacon_bastion",true],[0,&"signal_wing",true]]:
 		if not encounter.waves[fact[0]].spawns.any(func(actor)->bool:return actor.id==fact[1] and (not fact[2] or actor.attack_at_seconds>0.0)):return _deny("Missing Armada proof actor")

@@ -7,13 +7,19 @@ const NormalRecords := preload("res://profile/core_mode_records.gd")
 const Fit := preload("res://profile/core_fit_contract.gd")
 const Seed := preload("res://combat/core_attempt_seed.gd")
 const Records := preload("res://profile/expert_campaign_records.gd")
-const Stage := preload("res://profile/expert_stage_session.gd")
 const Scope := preload("res://rc/private_scope.gd")
 const CampaignFitView := preload("res://rc/campaign_fit_view.gd")
 const ConsoleSkin := preload("res://rc/console_theme.gd")
 
 var _store:Node
-var _stage:Stage
+# Keep the former Stage-typed assignment restriction at the actual
+# live-session boundary without loading that script on title entry.
+var _stage:RefCounted:
+	set(value):
+		if value==null or is_instance_of(value,Records.stage_script(0)):
+			_stage=value
+		else:
+			push_error("Invalid Expert journey stage identity")
 var _scene_id:=0
 var _roots:Dictionary={}
 var _record_revision:=0
@@ -28,16 +34,16 @@ static func campaign(store:Node,normal:RefCounted,fit:Dictionary,diagnostic_root
 	if normal==null or not Normal.isolated(store) or not Fit.verify(store,Fit.ROUTE,fit,true):return null
 	for route in diagnostic_roots:
 		if route not in Normal.CHAIN or diagnostic_roots[route] is not String or Seed.derive(diagnostic_roots[route],Seed.EXPERT).is_empty():return null
-	var next:=Stage.start_orbital(store,normal,fit,diagnostic_roots.get(Fit.ROUTE,"")) as Stage
-	if next==null:return null
+	var next:RefCounted=Records.stage_script(0).start_orbital(store,normal,fit,diagnostic_roots.get(Fit.ROUTE,""))
+	if next==null or not is_instance_of(next,Records.stage_script(0)):return null
 	var journey:=new()
 	journey._store=store;journey._stage=next;journey._roots=diagnostic_roots.duplicate();journey._record_revision=int(store.profile.get(Records.KEY,{}).get("revision",0))
 	return journey
 
 
 static func from_saved_normal(store:Node,fit:Dictionary)->RefCounted:
-	var next:=Stage.start_saved_normal(store,fit) as Stage
-	if next==null:return null
+	var next:RefCounted=Records.stage_script(0).start_saved_normal(store,fit)
+	if next==null or not is_instance_of(next,Records.stage_script(0)):return null
 	var journey:=new()
 	journey._store=store;journey._stage=next;journey._record_revision=int(store.profile.get(Records.KEY,{}).get("revision",0))
 	return journey
@@ -66,9 +72,10 @@ static func standalone(store:Node,route:String,fit:Dictionary,root_id:="")->RefC
 	var index:=Normal.CHAIN.find(route)
 	var seed:=Seed.derive(root_id,Seed.EXPERT) if not root_id.is_empty() else {}
 	if not root_id.is_empty() and seed.is_empty():return null
-	var stage:=Records.STAGES[index].new() as Stage
+	var stage:RefCounted=Records.stage_script(index).new()
+	if not is_instance_of(stage,Records.stage_script(0)):return null
 	stage._store=store;stage._normal_witness=Records.deep_freeze(source.normal_witness);stage._armed_module=fit.gear.primary;stage._diagnostic_seed=seed
-	var witness:=stage._normal_witness
+	var witness:Dictionary=stage._normal_witness
 	stage._origin=Records.deep_freeze({"version":Records.VERSION,"id":Crypto.new().generate_random_bytes(16).hex_encode(),"mode":"expert","kind":"standalone","qualification":Records.CLASS,"public_eligible":false,"normal_origin":witness.origin_id,"normal_final_receipt":witness.ordered_receipts.back().receipt})
 	stage._entry=Records.deep_freeze({"route":route,"gear":fit.gear,"owned":store.profile.owned_modules.duplicate(),"style":fit.style,"choices":fit.choices,"recovery":Records.entry(index,fit,bool(store.get_meta("starfall_rc2_paced_expert",false))),"fitting":fit})
 	var journey:=new()
@@ -83,7 +90,8 @@ func completed_rows()->Array:return _stage._prior_stages.duplicate() if _stage!=
 func _matches(scene:Node)->bool:
 	return not _closed and Normal.isolated(_store) and is_instance_valid(scene) and scene.get_instance_id()==_scene_id and scene._expert_journey==self and scene._expert_foundation==_stage
 
-func _mount(stage:Stage)->Node:
+func _mount(stage:RefCounted)->Node:
+	if not is_instance_of(stage,Records.stage_script(0)):return null
 	var fit:Dictionary=stage._entry.fitting
 	var scene:=Fit.scene_for(fit).instantiate()
 	scene.sector_id=stage.stage_route();scene.encounter=stage.stage_source()
@@ -106,8 +114,8 @@ func next_scene(scene:Node,fit:Dictionary)->Node:
 	var route:=next_route(scene)
 	if route.is_empty() or not Fit.verify(_store,route,fit,true):return null
 	var index:=Normal.CHAIN.find(route)
-	var next=Records.STAGES[index].from_previous(_store,_stage,scene,fit,_roots.get(route,""))
-	if next==null:return null
+	var next=Records.stage_script(index).from_previous(_store,_stage,scene,fit,_roots.get(route,""))
+	if next==null or not is_instance_of(next,Records.stage_script(0)):return null
 	return _mount(next)
 
 func can_retry_combat(scene:Node)->bool:
@@ -130,10 +138,10 @@ func on_stage_result(scene:Node,valid:bool)->void:
 			scene._final_score.text = scene.private_result_summary() + "\nContinue the campaign to save the full run."
 			scene._private_result_actions()
 		return
-	var current:=_stage.stage_receipt()
+	var current:Dictionary=_stage.stage_receipt()
 	if current.is_empty() or not _stage.diagnostic_completed(scene,scene._terminal,scene._core_record_probe_context):return
 	if _frozen.is_empty():
-		var rows:=_stage._prior_stages.duplicate();rows.append(current)
+		var rows:Array=_stage._prior_stages.duplicate();rows.append(current)
 		if rows.size()!=(6 if origin().kind=="campaign" else 1):return
 		_frozen=Records.deep_freeze({"version":Records.VERSION,"revision":_record_revision,"origin":origin(),"normal_witness":_stage._normal_witness,"qualification":Records.CLASS,"parent":_parent,"stages":rows,"public_eligible":false})
 	retry_save(scene)

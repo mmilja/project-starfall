@@ -47,7 +47,7 @@ static func current_version(mode:String,index:int)->int:
 static func expected(mode:String,index:int,version:int)->int:
 	var m:=MODES.find(mode)
 	if m<0 or index<0 or index>=ROUTES.size():return 0
-	if version==5:return load("res://rc/rc7_cyclic_seed_bank.gd").price(ROUTES[index],mode)
+	if version==5:return preload("res://rc/rc7_cyclic_bank_prices.gd").price(ROUTES[index],mode)
 	return V1[m][index] if version==1 else (V2[m][index] if version==2 else (V3[m][index] if version==3 else (V4[m][index] if version==4 else 0)))
 
 static func valid(evidence:Variant,mode:String,index:int)->bool:

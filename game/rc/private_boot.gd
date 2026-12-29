@@ -3,10 +3,8 @@ const Scope := preload("res://rc/private_scope.gd")
 const Store := preload("res://profile/local_profile.gd")
 const Route := preload("res://profile/campaign_route_contract.gd")
 const Session := preload("res://profile/normal_campaign_session.gd")
-const Offer := preload("res://rc/mode_offer.gd")
 var _store: Node
 var _lab: Node
-const Lab := preload("res://rc/test_lab.gd")
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -59,7 +57,7 @@ func _start() -> void:
 # Candidate verifier enters through the real title, not a crafted scene or
 # a fake profile. Packaging invokes it only with a fresh isolated data root.
 func _verify_rc7_l41_entry(title:Node)->void:
-	if not Scope.rc7_active() or Scope.campaign_pressure(_store)!=19 or Lab.selected_calibration()!=19 or Session.unlocked(_store,Session.CHAIN[1]):
+	if not Scope.rc7_active() or Scope.campaign_pressure(_store)!=19 or load("res://rc/test_lab.gd").selected_calibration()!=19 or Session.unlocked(_store,Session.CHAIN[1]):
 		_fail("RC7 L41 isolated entry/authority mismatch");return
 	if not String(ProjectSettings.get_setting("application/config/version","")).begins_with("RC7-L41-"):
 		_fail("RC7 L41 version mismatch");return
@@ -86,7 +84,7 @@ func _verify_rc7_l41_entry(title:Node)->void:
 	get_tree().quit()
 
 func _verify_rc7_l42_cyclic_entry(title:Node)->void:
-	if not Scope.cyclic_active() or Scope.campaign_pressure(_store)!=20 or Lab.selected_calibration()!=20 or Session.unlocked(_store,Session.CHAIN[1]):
+	if not Scope.cyclic_active() or Scope.campaign_pressure(_store)!=20 or load("res://rc/test_lab.gd").selected_calibration()!=20 or Session.unlocked(_store,Session.CHAIN[1]):
 		_fail("RC7 L42 cyclic isolated entry/authority mismatch");return
 	if not String(ProjectSettings.get_setting("application/config/version","")).begins_with("RC7-L42-Cyclic-"):
 		_fail("RC7 L42 cyclic version mismatch");return
@@ -121,7 +119,7 @@ func _verify_rc7_l42_cyclic_entry(title:Node)->void:
 
 func lab_store() -> Node:
 	if not is_instance_valid(_lab):
-		_lab = Lab.fresh()
+		_lab = load("res://rc/test_lab.gd").fresh()
 		_lab.set_meta("starfall_rc3_lab_strategy",true)
 	return _lab
 
@@ -137,7 +135,7 @@ func return_to_extras() -> void:
 
 
 func _offer_modes() -> void:
-	Offer.attach(get_tree().current_scene, _store)
+	load("res://rc/mode_offer.gd").attach(get_tree().current_scene, _store)
 
 func _capture_core_default(label: String) -> void:
 	var folder := OS.get_environment("STARFALL_CORE_CAPTURES")
@@ -169,10 +167,10 @@ func _current_lab_compact_hud(scene: Node) -> bool:
 
 
 func _verify_rc5_art(title: Node) -> bool:
-	const Fittings := preload("res://combat/enemy_presentation.gd")
+	var Fittings:Script = load("res://combat/enemy_presentation.gd")
 	var role_paths := {}
 	for role in Fittings.PRIMARY_ROLE_KEYS+Fittings.SUPPORT_ROLE_KEYS+Fittings.NEW_MODEL_KEYS:
-		var texture := Fittings.role_hull_by_key(role)
+		var texture:Texture2D = Fittings.role_hull_by_key(role)
 		if texture==null or role_paths.has(texture.resource_path): return false
 		role_paths[texture.resource_path]=true
 	var names := ["iron_warden","foundry_sentinel","veil_frigate","brood_regent","gravity_custodian","command_bastion","expert_orbital_command","expert_foundry_overseer","expert_veil_marshal","expert_hive_sovereign","expert_horizon_warden","expert_armada_admiral"]
@@ -512,7 +510,7 @@ func _verify(title: Node) -> void:
 	practice._physics_process(1.0/60.0)
 	motion.position = get_tree().root.get_final_transform() * Vector2(360,500)
 	get_tree().root.push_input(motion)
-	var Coach := preload("res://combat/core_practice_coach.gd")
+	var Coach:Script = load("res://combat/core_practice_coach.gd")
 	for i in 160:
 		if coach._emitter.charging: break
 		practice._ship._physics_process(1.0/60.0)
@@ -557,8 +555,8 @@ func _verify(title: Node) -> void:
 	if lab_menu.page.is_ancestor_of(lab_menu.launch) or not lab_menu.launch.has_theme_stylebox_override("normal"):
 		_fail("R45 Lab actions must remain outside the scrolling form")
 		return
-	for index in range(Lab.DISPLAY_MODES.size()):
-		if lab_menu.mode.get_item_text(index) != Lab.DISPLAY_MODES[index] or lab_menu.mode.get_item_metadata(index) != Lab.DISPLAY_MODES[index]:
+	for index in range(load("res://rc/test_lab.gd").DISPLAY_MODES.size()):
+		if lab_menu.mode.get_item_text(index) != load("res://rc/test_lab.gd").DISPLAY_MODES[index] or lab_menu.mode.get_item_metadata(index) != load("res://rc/test_lab.gd").DISPLAY_MODES[index]:
 			_fail("R45 Lab mode display or dispatch metadata drift")
 			return
 	var viewport_rect := get_viewport().get_visible_rect()
@@ -658,7 +656,7 @@ func _verify(title: Node) -> void:
 		return
 	var fire: StringName = boss_scene.control_action(&"primary_fire")
 	Input.action_press(fire)
-	var Warden:=preload("res://combat/iron_warden.gd")
+	var Warden:Script=load("res://combat/iron_warden.gd")
 	for i in 2100:
 		var goal:=360.0
 		var terminal= boss_scene._terminal

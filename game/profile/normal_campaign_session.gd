@@ -1,4 +1,5 @@
 extends RefCounted
+const Facts := preload("res://profile/recovery_record_facts.gd")
 
 ## N04 private in-process campaign provenance. No saved active session or
 ## public launch entry. Only the guarded title's explicit actions mint origins.
@@ -9,22 +10,12 @@ const Run := preload("res://combat/run_state.gd")
 const CoreOutcome := preload("res://profile/core_outcome.gd")
 const Terminal := preload("res://combat/terminal_encounter.gd")
 const Fit := preload("res://profile/core_fit_contract.gd")
-const OrbitalLibrary := preload("res://combat/pressure/orbital_trial_library.gd")
-const OrbitalRecovery := preload("res://combat/orbital_recovery_pilot.gd")
-const ColonyLibrary := preload("res://combat/pressure/dead_colony_trial_library.gd")
-const ColonyRecovery := preload("res://combat/pressure/manifest_recovery.gd")
-const ArmadaLibrary := preload("res://combat/pressure/armada_trial_library.gd")
-const HorizonLibrary := preload("res://combat/pressure/horizon_trial_library.gd")
-const HiveLibrary := preload("res://combat/pressure/hive_trial_library.gd")
-const CrimsonLibrary := preload("res://combat/pressure/crimson_trial_library.gd")
-const StrategyRecipe := preload("res://combat/strategy/campaign_strategy_recipe.gd")
 const RankCarry := preload("res://profile/campaign_rank_carry.gd")
 const VERSION := 1
 const RECORD_CLASS := "guarded_terminal_probe_v1"
 const LIVE_RECORD_CLASS := "guarded_normal_live_candidate_v1"
 const HARDENED_RECORD_CLASS := "guarded_normal_live_candidate_v2"
 const RC2_RECORD_CLASS := "guarded_normal_live_candidate_v3"
-const RC2Source:=preload("res://combat/pressure/rc2_dynamic_library.gd")
 const CHAIN := [Catalog.ORBITAL.id, Catalog.DEAD_COLONY.id, Catalog.CRIMSON.id, Catalog.HIVE.id, Catalog.HORIZON.id, Catalog.ARMADA.id]
 const PROGRESS_KEY := "normal_campaign_unlocks"
 
@@ -133,18 +124,18 @@ func is_rc2_candidate()->bool:
 func rc2_source_admitted()->bool:return _rc2_candidate
 
 func authorizes_rc2(source:Dictionary,scene:Node)->bool:
-	return source.get("pressure_revision",0)==preload("res://rc/private_scope.gd").campaign_pressure(_store) and _rc2_candidate and preload("res://rc/private_scope.gd").integrated_identity(_store) and _active and is_instance_valid(scene) and scene.get_instance_id()==_issued_scene and scene._normal_campaign==self and not _attempt.is_empty() and not source.get("historical_normal",false) and not source.get("historical_paced",false) and source.get("route")==_route and source.get("recipe")==RC2Source.NormalRecipes.get(_route) and source.get("seed")=="%016x"%_attempt.seed.enemy
+	return source.get("pressure_revision",0)==preload("res://rc/private_scope.gd").campaign_pressure(_store) and _rc2_candidate and preload("res://rc/private_scope.gd").integrated_identity(_store) and _active and is_instance_valid(scene) and scene.get_instance_id()==_issued_scene and scene._normal_campaign==self and not _attempt.is_empty() and not source.get("historical_normal",false) and not source.get("historical_paced",false) and source.get("route")==_route and source.get("recipe")==load("res://combat/pressure/rc2_dynamic_library.gd").NormalRecipes.get(_route) and source.get("seed")=="%016x"%_attempt.seed.enemy
 
 
 
 func strategy_rules()->Dictionary:
-	return StrategyRecipe.rules(_route,Seed.NORMAL) if _rc3_strategy_candidate else {}
+	return load("res://combat/strategy/campaign_strategy_recipe.gd").rules(_route,Seed.NORMAL) if _rc3_strategy_candidate else {}
 
 
 func authorizes_strategy(candidate:Dictionary,scene:Node)->bool:
 	if strategy_rules().is_empty() or not is_instance_valid(scene):return false
 	var base:Dictionary=scene.private_rc2_manifest()
-	return authorizes_rc2(base,scene) and StrategyRecipe.verify(candidate,base,_attempt.seed)
+	return authorizes_rc2(base,scene) and load("res://combat/strategy/campaign_strategy_recipe.gd").verify(candidate,base,_attempt.seed)
 
 
 func authorizes_return(certificate:Dictionary,scene:Node)->bool:
@@ -222,46 +213,46 @@ func bind_sortie(store: Node, route: String, scene: Node, fit: Dictionary = {}) 
 		if _hardening_pacing:recovery.pacing_version=1
 		if route == Fit.ROUTE:
 			# Existing C04 paper candidate, not final balance.
-			recovery.entry_tier = OrbitalRecovery.ENTRY_TIER
-			recovery.expected_finish_tier = OrbitalRecovery.EXPECTED_FINISH_TIER
-			recovery.adaptive_drop_profile = OrbitalRecovery.CALIBRATION_PROFILE_ID if _recovery_comparison else OrbitalRecovery.PROFILE_ID
-			recovery.base_chance = OrbitalRecovery.CALIBRATION_BASE if _recovery_comparison else OrbitalRecovery.Drop.BASE
+			recovery.entry_tier = Facts.ORBITAL_ENTRY_TIER
+			recovery.expected_finish_tier = Facts.ORBITAL_EXPECTED_FINISH_TIER
+			recovery.adaptive_drop_profile = Facts.ORBITAL_CALIBRATION_PROFILE_ID if _recovery_comparison else Facts.ORBITAL_PROFILE_ID
+			recovery.base_chance = Facts.ORBITAL_CALIBRATION_BASE if _recovery_comparison else preload("res://combat/adaptive_recovery.gd").BASE
 		elif route == Fit.COLONY:
 			# Candidate uses measured preceding T6 median and the existing
 			# C23 relative progression curve. Only private comparisons vary it.
 			var entry_mode: String = _colony_options.get("entry", "carryover")
 			recovery.entry_tier = 3 if entry_mode == "baseline" else 6
 			recovery.expected_finish_tier = 8
-			recovery.adaptive_drop_profile = ColonyRecovery.BASELINE_PROFILE if entry_mode == "baseline" else ColonyRecovery.CARRYOVER_PROFILE
+			recovery.adaptive_drop_profile = Facts.RECOVERY_BASELINE_PROFILE if entry_mode == "baseline" else Facts.RECOVERY_CARRYOVER_PROFILE
 			recovery.pace = _colony_options.get("pace", "combined")
-			recovery.base_chance = OrbitalRecovery.Drop.BASE
+			recovery.base_chance = preload("res://combat/adaptive_recovery.gd").BASE
 		elif route == Fit.CRIMSON:
 			# C26 measured 24 T6 entries finish median T8.5; round down
 			# to retain ordinary headroom rather than promise permanent power.
 			recovery.entry_tier = 8
 			recovery.expected_finish_tier = 9
-			recovery.adaptive_drop_profile = ColonyRecovery.CRIMSON_PROFILE
-			recovery.base_chance = OrbitalRecovery.Drop.BASE
+			recovery.adaptive_drop_profile = Facts.RECOVERY_CRIMSON_PROFILE
+			recovery.base_chance = preload("res://combat/adaptive_recovery.gd").BASE
 		elif route == Fit.HIVE:
 			# C27's ordinary paired median was T8, not the paper T9.
 			# Keep that actual entry plateau while the pressure ramp is held.
 			recovery.entry_tier = 8
 			recovery.expected_finish_tier = 9
-			recovery.adaptive_drop_profile = ColonyRecovery.HIVE_PROFILE
-			recovery.base_chance = OrbitalRecovery.Drop.BASE
+			recovery.adaptive_drop_profile = Facts.RECOVERY_HIVE_PROFILE
+			recovery.base_chance = preload("res://combat/adaptive_recovery.gd").BASE
 		elif route == Fit.HORIZON:
 			# Actual C28 median T9; retain headroom to T10, not protected power.
 			recovery.entry_tier = 9
 			recovery.expected_finish_tier = 10
-			recovery.adaptive_drop_profile = ColonyRecovery.HORIZON_PROFILE
-			recovery.base_chance = OrbitalRecovery.Drop.BASE
+			recovery.adaptive_drop_profile = Facts.RECOVERY_HORIZON_PROFILE
+			recovery.base_chance = preload("res://combat/adaptive_recovery.gd").BASE
 		else:
 			# Actual C29 ordinary median T9; final T10 expectation remains
 			# provisional and is not a guaranteed floor or free boss power.
 			recovery.entry_tier = 9
 			recovery.expected_finish_tier = 10
-			recovery.adaptive_drop_profile = ColonyRecovery.ARMADA_PROFILE
-			recovery.base_chance = OrbitalRecovery.Drop.BASE
+			recovery.adaptive_drop_profile = Facts.RECOVERY_ARMADA_PROFILE
+			recovery.base_chance = preload("res://combat/adaptive_recovery.gd").BASE
 	if _lab_rank > 0: recovery.entry_tier = _lab_rank
 	if (_rc2_candidate and bool(store.get_meta("starfall_rc2_paced_expert",false))) or (_lab_rank>0 and scene._extended_lab_cap==20):recovery.supported_cap=20
 	if _rank_carry_enabled():
@@ -341,7 +332,7 @@ func capture_terminal(scene: Node, terminal: Terminal, context: Dictionary, goal
 		# terminal, disconnected source, partial budget or fabricated seed.
 		var expanded:Dictionary=scene.private_rc2_manifest()
 		var budget=scene._waves.budget
-		if not authorizes_rc2(expanded,scene) or not RC2Source.verify(expanded):return {}
+		if not authorizes_rc2(expanded,scene) or not load("res://combat/pressure/rc2_dynamic_library.gd").verify(expanded):return {}
 		var admitted:Dictionary=expanded
 		var strategy:Dictionary=scene.private_strategy_manifest()
 		if not strategy_rules().is_empty():
@@ -361,22 +352,22 @@ func capture_terminal(scene: Node, terminal: Terminal, context: Dictionary, goal
 		if not live_route_supported(_route) or budget == null or not budget.ended or budget.failed or scene._waves.wave_index != source.waves.size(): return {}
 		if _route == Fit.ROUTE:
 			var manifest: Dictionary = scene.orbital_qualification_manifest()
-			if budget.resolved_q != (365 if _hardening_pacing else OrbitalLibrary.TOTAL) or manifest.has("pacing_version")!=_hardening_pacing or manifest.get("seed") != "%016x" % _attempt.seed.enemy or not OrbitalLibrary.verify(manifest): return {}
+			if budget.resolved_q != (365 if _hardening_pacing else load("res://combat/pressure/orbital_trial_library.gd").TOTAL) or manifest.has("pacing_version")!=_hardening_pacing or manifest.get("seed") != "%016x" % _attempt.seed.enemy or not load("res://combat/pressure/orbital_trial_library.gd").verify(manifest): return {}
 		elif _route == Fit.COLONY:
 			var manifest: Dictionary = scene.colony_qualification_manifest()
-			if budget.resolved_q != (291 if _hardening_pacing else 266) or manifest.has("pacing_version")!=_hardening_pacing or manifest.get("qualification_seed") != "%016x" % _attempt.seed.enemy or manifest.get("pace") != _entry.recovery.pace or not ColonyLibrary.verify_live(manifest): return {}
+			if budget.resolved_q != (291 if _hardening_pacing else 266) or manifest.has("pacing_version")!=_hardening_pacing or manifest.get("qualification_seed") != "%016x" % _attempt.seed.enemy or manifest.get("pace") != _entry.recovery.pace or not load("res://combat/pressure/dead_colony_trial_library.gd").verify_live(manifest): return {}
 		elif _route == Fit.CRIMSON:
 			var manifest: Dictionary = scene.crimson_qualification_manifest()
-			if budget.resolved_q != CrimsonLibrary.TOTAL or manifest.has("pacing_version")!=_hardening_pacing or manifest.get("seed") != "%016x" % _attempt.seed.enemy or not CrimsonLibrary.verify(manifest): return {}
+			if budget.resolved_q != load("res://combat/pressure/crimson_trial_library.gd").TOTAL or manifest.has("pacing_version")!=_hardening_pacing or manifest.get("seed") != "%016x" % _attempt.seed.enemy or not load("res://combat/pressure/crimson_trial_library.gd").verify(manifest): return {}
 		elif _route == Fit.HIVE:
 			var manifest: Dictionary = scene.hive_qualification_manifest()
-			if budget.resolved_q != HiveLibrary.TOTAL or manifest.get("seed") != "%016x" % _attempt.seed.enemy or not HiveLibrary.verify(manifest): return {}
+			if budget.resolved_q != load("res://combat/pressure/hive_trial_library.gd").TOTAL or manifest.get("seed") != "%016x" % _attempt.seed.enemy or not load("res://combat/pressure/hive_trial_library.gd").verify(manifest): return {}
 		elif _route == Fit.HORIZON:
 			var manifest: Dictionary = scene.horizon_qualification_manifest()
-			if budget.resolved_q != HorizonLibrary.TOTAL or manifest.get("seed") != "%016x" % _attempt.seed.enemy or not HorizonLibrary.verify(manifest): return {}
+			if budget.resolved_q != load("res://combat/pressure/horizon_trial_library.gd").TOTAL or manifest.get("seed") != "%016x" % _attempt.seed.enemy or not load("res://combat/pressure/horizon_trial_library.gd").verify(manifest): return {}
 		else:
 			var manifest: Dictionary = scene.armada_qualification_manifest()
-			if budget.resolved_q != ArmadaLibrary.TOTAL or manifest.get("seed") != "%016x" % _attempt.seed.enemy or not ArmadaLibrary.verify(manifest): return {}
+			if budget.resolved_q != load("res://combat/pressure/armada_trial_library.gd").TOTAL or manifest.get("seed") != "%016x" % _attempt.seed.enemy or not load("res://combat/pressure/armada_trial_library.gd").verify(manifest): return {}
 	if _terminal_snapshot.is_empty():
 		var captured:=CoreOutcome.capture(terminal, context, goal, score,self)
 		if captured.is_empty():return {}

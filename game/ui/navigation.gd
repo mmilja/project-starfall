@@ -300,7 +300,7 @@ func _private_rc_title(store: Node) -> void:
 		section=options.get_child_count()
 		_private_text("Expert campaign",20,RCConsole.TEXT)
 		var expert:=_private_action("Start Expert", "" if qualified else "Clear Normal to unlock.", func():
-			preload("res://profile/expert_journey.gd").open_saved_campaign(self,store,options.get_node("ExpertCampaign")), "ExpertCampaign", "primary")
+			load("res://profile/expert_journey.gd").open_saved_campaign(self,store,options.get_node("ExpertCampaign")), "ExpertCampaign", "primary")
 		expert.disabled=not qualified
 		_private_text("Sector replay",22,RCConsole.TEXT)
 		var expert_replay:=qualified and expert_records.unlocked(store,NormalCampaign.CHAIN[0])
@@ -309,15 +309,15 @@ func _private_rc_title(store: Node) -> void:
 			var replay_route:=route_id
 			var label: String = "ExpertReplay" + replay_route.to_pascal_case()
 			var replay:=_private_action("%02d  %s  ·  %s" % [NormalCampaign.CHAIN.find(replay_route)+1,store.catalog.sectors[replay_route].display_name,"Unlocked" if expert_replay else "Locked"], "", func():
-				preload("res://profile/expert_journey.gd").open_saved_replay(self,store,replay_route,options.get_node(label)), label)
+				load("res://profile/expert_journey.gd").open_saved_replay(self,store,replay_route,options.get_node(label)), label)
 			replay.disabled=not expert_replay
 			_campaign_card(replay,replay_route)
 		_campaign_tag(section,"expert")
 		section=options.get_child_count()
 		_private_text("Bullet Hell campaign",20,RCConsole.TEXT)
 		var bullet:=_private_action("Start Bullet Hell", ("" if full else "Final Armada preview.") if qualified else "Clear Normal to unlock.", func():
-			if full:preload("res://profile/full_bullet_journey.gd").open_saved_campaign(self,store,"bullet_campaign",options.get_node("BulletHellCampaign"))
-			else:preload("res://profile/bullet_hell_journey.gd").open_saved_campaign(self,store,options.get_node("BulletHellCampaign")), "BulletHellCampaign", "primary")
+			if full:load("res://profile/full_bullet_journey.gd").open_saved_campaign(self,store,"bullet_campaign",options.get_node("BulletHellCampaign"))
+			else:load("res://profile/bullet_hell_journey.gd").open_saved_campaign(self,store,options.get_node("BulletHellCampaign")), "BulletHellCampaign", "primary")
 		bullet.disabled=not qualified
 		_campaign_tag(section,"bullet_campaign")
 		if full:
@@ -325,7 +325,7 @@ func _private_rc_title(store: Node) -> void:
 			_private_text("Expert Bullet Hell campaign",20,RCConsole.TEXT)
 			var eb_ready:bool=not full_records.parent_witness(store,"expert_bullet_campaign").is_empty()
 			var expert_bullet:=_private_action("Start Expert Bullet Hell", "" if eb_ready else "Clear Expert to unlock.", func():
-				preload("res://profile/full_bullet_journey.gd").open_saved_campaign(self,store,"expert_bullet_campaign",options.get_node("ExpertBulletHellCampaign")), "ExpertBulletHellCampaign", "primary")
+				load("res://profile/full_bullet_journey.gd").open_saved_campaign(self,store,"expert_bullet_campaign",options.get_node("ExpertBulletHellCampaign")), "ExpertBulletHellCampaign", "primary")
 			expert_bullet.disabled=not eb_ready
 			_campaign_tag(section,"expert_bullet_campaign")
 			for mode_id in full_records.MODES:
@@ -338,7 +338,7 @@ func _private_rc_title(store: Node) -> void:
 					var replay_route:=route_id
 					var name: String = replay_mode.to_pascal_case()+"Replay"+replay_route.to_pascal_case()
 					var card:=_private_action("%02d  %s  ·  %s" % [NormalCampaign.CHAIN.find(replay_route)+1,store.catalog.sectors[replay_route].display_name,"Unlocked" if replay_available else "Locked"],"",func():
-						preload("res://profile/full_bullet_journey.gd").open_saved_replay(self,store,replay_mode,replay_route,options.get_node(name)),name)
+						load("res://profile/full_bullet_journey.gd").open_saved_replay(self,store,replay_mode,replay_route,options.get_node(name)),name)
 					card.disabled=not replay_available
 					_campaign_card(card,replay_route)
 				_campaign_tag(section,replay_mode)
