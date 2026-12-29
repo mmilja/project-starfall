@@ -29,15 +29,28 @@ static func _row(parent:BoxContainer,texture:Texture2D,ink:Color,text:String,sca
 	_text(row,text,scale,Console.TEXT if ink!=Color.WHITE else Color.WHITE)
 	return row
 
-static func render(parent:VBoxContainer,stats:Dictionary,rewards:Array,previous_owned:Array,owned_now:Array,remaining:Array,normal:bool,banked:bool,practice:bool,scale:int,high:bool)->void:
+static func render(parent:VBoxContainer,stats:Dictionary,rewards:Array,previous_owned:Array,owned_now:Array,remaining:Array,normal:bool,banked:bool,practice:bool,scale:int,high:bool,scroll_height:=0)->void:
 	var old:=parent.get_node_or_null("ResultsProgress")
 	if old!=null:
 		parent.remove_child(old)
 		old.free()
 	var panel:=VBoxContainer.new()
-	panel.name="ResultsProgress"
-	panel.add_theme_constant_override("separation",3)
-	parent.add_child(panel)
+	panel.add_theme_constant_override("separation",4)
+	if scroll_height>0:
+		# The title, status and real actions remain in the outer fixed card.
+		# Only the informational resources/recovery panel scrolls.
+		var scroll:=ScrollContainer.new()
+		scroll.name="ResultsProgress"
+		scroll.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED
+		scroll.custom_minimum_size.y=scroll_height
+		scroll.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+		parent.add_child(scroll)
+		panel.name="ResultDetails"
+		panel.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+		scroll.add_child(panel)
+	else:
+		panel.name="ResultsProgress"
+		parent.add_child(panel)
 	# The result's onward/retry/return action flow comes first. Appending
 	# also preserves this order when the result panel is rendered again.
 	var tint:=Color.WHITE if high else Console.CYAN

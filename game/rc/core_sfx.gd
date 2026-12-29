@@ -57,24 +57,38 @@ static func _synth(spec:Array,cue: StringName)->AudioStreamWAV:
 	var duration:float=spec[0]
 	var samples:=ceili(duration*RATE)
 	var data:=PackedByteArray();data.resize(samples*2)
+	# Each cue keeps its exact original envelope and oscillator arithmetic.
+	# Decide its timbre once, not for every sample. The deterministic noise
+	# term is needed only for the two timbres that actually consume it.
+	var timbre:=0
+	if cue in [&"fatal",&"rank_loss",&"secondary",&"warden_plasma_cannon"]:timbre=1
+	elif cue in [&"enemy_hit",&"hostile",&"plasma_spreader",&"flare_cannon"]:timbre=2
+	elif cue in [&"shield",&"capsule",&"pickup",&"weapon",&"missile",&"score"]:timbre=3
+	elif cue in [&"crossline_cannon",&"beam",&"volatile_fuse"]:timbre=4
+	var start_frequency:float=spec[1]
+	var end_frequency:float=spec[2]
 	for i in samples:
 		var t:=float(i)/RATE
 		var u:=clampf(t/duration,0,1)
 		var envelope:=minf(t/.004,1.0)*pow(1.0-u,1.35)
-		var phase:=TAU*(float(spec[1])*t+(float(spec[2])-float(spec[1]))*t*t/(2.0*duration))
+		var phase:=TAU*(start_frequency*t+(end_frequency-start_frequency)*t*t/(2.0*duration))
 		# Distinct synthetic timbres; deterministic texture without shared RNG.
-		var noise:=sin(i*12.9898+78.233)*43758.5453
-		noise=(noise-floor(noise))*2.0-1.0
-		var signal_value:=sin(phase)+.18*sin(phase*2.0)
-		if cue in [&"fatal",&"rank_loss",&"secondary",&"warden_plasma_cannon"]:
+		var noise:=0.0
+		if timbre==1 or timbre==2:
+			noise=sin(i*12.9898+78.233)*43758.5453
+			noise=(noise-floor(noise))*2.0-1.0
+		var signal_value:=0.0
+		if timbre==1:
 			signal_value=.85*sin(phase)+.30*sin(phase*.5)+.19*noise*exp(-5*u)
-		elif cue in [&"enemy_hit",&"hostile",&"plasma_spreader",&"flare_cannon"]:
+		elif timbre==2:
 			signal_value=.85*sin(phase+.48*sin(phase*3.0)*exp(-4*u))+.25*noise*exp(-8*u)
-		elif cue in [&"shield",&"capsule",&"pickup",&"weapon",&"missile",&"score"]:
+		elif timbre==3:
 			signal_value=.68*sin(phase)+.31*sin(phase*1.5)+.18*sin(phase*2.0)
 			envelope*=.72+.28*sin(TAU*2.0*u)*sin(TAU*2.0*u)
-		elif cue in [&"crossline_cannon",&"beam",&"volatile_fuse"]:
+		elif timbre==4:
 			signal_value=.8*sin(phase+.65*sin(phase*2))+.28*sin(phase*1.005)
+		else:
+			signal_value=sin(phase)+.18*sin(phase*2.0)
 		var sample:=.31*envelope*signal_value
 		data.encode_s16(i*2,roundi(clampf(sample,-1,1)*32767))
 	var stream:=AudioStreamWAV.new()

@@ -64,6 +64,13 @@ jobs:
             "$GODOT_EXACT" --headless --main-pack "$RUNNER_TEMP/candidate/ProjectStarfall.pck" --script "$GITHUB_WORKSPACE/tools/rc7_source_fact_parity.gd" 2>&1 | tee "$RUNNER_TEMP/source-facts.log"
           grep -q '^RC7 SOURCE FACT PARITY checks=16 failures=0$' "$RUNNER_TEMP/source-facts.log"
           if grep -Eq '^SCRIPT ERROR:|^ERROR:' "$RUNNER_TEMP/source-facts.log"; then exit 1; fi
+          XDG_DATA_HOME="$RUNNER_TEMP/candidate-profile" XDG_CONFIG_HOME="$RUNNER_TEMP/candidate-profile" XDG_CACHE_HOME="$RUNNER_TEMP/candidate-profile" \
+            "$GODOT_EXACT" --headless --main-pack "$RUNNER_TEMP/candidate/ProjectStarfall.pck" --script "$GITHUB_WORKSPACE/tools/rc7_static_interval_parity.gd" 2>&1 | tee "$RUNNER_TEMP/static-interval.log"
+          grep -q '^STATIC INTERVAL PARITY cases=321 valid=142 digest=c490ecbbe4455b2df03232f388ec1511e5236fc3e561c045b9ee9a53d598dc61 ' "$RUNNER_TEMP/static-interval.log"
+          XDG_DATA_HOME="$RUNNER_TEMP/candidate-profile" XDG_CONFIG_HOME="$RUNNER_TEMP/candidate-profile" XDG_CACHE_HOME="$RUNNER_TEMP/candidate-profile" \
+            "$GODOT_EXACT" --headless --main-pack "$RUNNER_TEMP/candidate/ProjectStarfall.pck" --script "$GITHUB_WORKSPACE/tools/rc7_ingress_bounds_parity.gd" 2>&1 | tee "$RUNNER_TEMP/ingress-bounds.log"
+          grep -q '^RC7 INGRESS BOUNDS cases=500 valid=484 failures=0 ' "$RUNNER_TEMP/ingress-bounds.log"
+          if grep -Eq '^SCRIPT ERROR:|^ERROR:' "$RUNNER_TEMP/static-interval.log" "$RUNNER_TEMP/ingress-bounds.log"; then exit 1; fi
           for phase in baseline candidate; do
             XDG_DATA_HOME="$RUNNER_TEMP/$phase-profile" XDG_CONFIG_HOME="$RUNNER_TEMP/$phase-profile" XDG_CACHE_HOME="$RUNNER_TEMP/$phase-profile" \
               "$GODOT_EXACT" --headless --main-pack "$RUNNER_TEMP/$phase/ProjectStarfall.pck" --script "$GITHUB_WORKSPACE/tools/rc7_parent_layout_parity.gd" -- "$ROUTE" 2>&1 | tee "$RUNNER_TEMP/$phase.log"
