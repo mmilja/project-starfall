@@ -837,36 +837,37 @@ static func legality(wave:WaveDefinition,catalog:Catalog,strategy:Dictionary={})
 
 static func source_price_facts(wave:WaveDefinition,catalog:Catalog)->Dictionary:
 	var facts:=Reference.wave_facts(wave,catalog)
+	var rows_by_id:Dictionary={}
+	for row in facts.rows:
+		if not rows_by_id.has(row.id):rows_by_id[row.id]=[]
+		rows_by_id[row.id].append(row)
 	for actor in wave.spawns:
 		var def:EnemyDefinition=catalog.enemies[actor.enemy_id]
 		if def.behavior==Enemy.Behavior.BROADSIDE and def.model_id==&"broadside":
 			var route:FlightRoute=catalog.routes[actor.route_id]
 			var last:=actor.attack_at_seconds+Threat.ROOK_INTERVAL*actor.firing_interval_scale
 			var end:=last+maxf(0.0,960.0-route.position_at(last).y-def.radius)/440.0
-			for row in facts.rows:
-				if row.id==actor.id:
-					row.q+=Reference.QUARTERS[Enemy.Behavior.ROOK]
-					row.spans=[Reference.seconds(actor.at_seconds,actor.at_seconds+maxf(route.travel_seconds,end))]
+			for row in rows_by_id.get(actor.id,[]):
+				row.q+=Reference.QUARTERS[Enemy.Behavior.ROOK]
+				row.spans=[Reference.seconds(actor.at_seconds,actor.at_seconds+maxf(route.travel_seconds,end))]
 			continue
 		if def.behavior==Enemy.Behavior.DREADNOUGHT:
 			var route:FlightRoute=catalog.routes[actor.route_id]
 			var last:=actor.attack_at_seconds+(Dreadnought.COUNT-1)*Dreadnought.INTERVAL*actor.firing_interval_scale
 			var end:=last+float(Dreadnought.envelope(route.position_at(last),def.radius,Dreadnought.COUNT-1,960.0).seconds)
-			for row in facts.rows:
-				if row.id==actor.id:row.spans=[Reference.seconds(actor.at_seconds,actor.at_seconds+maxf(route.travel_seconds,end))]
+			for row in rows_by_id.get(actor.id,[]):row.spans=[Reference.seconds(actor.at_seconds,actor.at_seconds+maxf(route.travel_seconds,end))]
 			continue
 		if def.behavior not in [Enemy.Behavior.PICKET,Enemy.Behavior.GHOSTWING]:continue
 		var path:FlightRoute=catalog.routes[actor.route_id]
 		var last:=DirectCadence.clocks(actor,path,def.behavior,actor.firing_rate_multiplier).back() as float
 		var muzzle:=path.position_at(last)+Vector2(0,def.radius)
 		var tail:float=(Picket.envelope(muzzle,960.0,def.picket_aim_slope) if def.behavior==Enemy.Behavior.PICKET else Ghostwing.envelope(muzzle,960.0)).seconds
-		for row in facts.rows:
-			if row.id==actor.id:
-				row.spans=[Reference.seconds(actor.at_seconds,actor.at_seconds+maxf(path.travel_seconds,last+tail))]
-				if def.behavior==Enemy.Behavior.PICKET and def.picket_aim_slope>0.0:
-					var old_band:Vector2=Picket.envelope(muzzle,960.0).band
-					var new_band:Vector2=Picket.envelope(muzzle,960.0,def.picket_aim_slope).band
-					row.q+=ceili(float(Reference.QUARTERS[Enemy.Behavior.PICKET])*maxf(0.0,(new_band.y-new_band.x)/(old_band.y-old_band.x)-1.0))
+		for row in rows_by_id.get(actor.id,[]):
+			row.spans=[Reference.seconds(actor.at_seconds,actor.at_seconds+maxf(path.travel_seconds,last+tail))]
+			if def.behavior==Enemy.Behavior.PICKET and def.picket_aim_slope>0.0:
+				var old_band:Vector2=Picket.envelope(muzzle,960.0).band
+				var new_band:Vector2=Picket.envelope(muzzle,960.0,def.picket_aim_slope).band
+				row.q+=ceili(float(Reference.QUARTERS[Enemy.Behavior.PICKET])*maxf(0.0,(new_band.y-new_band.x)/(old_band.y-old_band.x)-1.0))
 	# Production controller and transport links reserve actual physical effects
 	# (including a released pod's ingress and complete later actor lifetime).
 	for actor in wave.spawns:
@@ -886,16 +887,13 @@ static func source_price_facts(wave:WaveDefinition,catalog:Catalog)->Dictionary:
 				if event.owner_id!=actor.id:continue
 				var child:SpawnEvent=wave.spawns.filter(func(a):return a.id==event.escort_id)[0]
 				var path:FlightRoute=catalog.routes[child.route_id]
-				for row in facts.rows:
-					if row.id==child.id:row.spans=[Reference.seconds(event.release_at,child.at_seconds+path.travel_seconds)]
+				for row in rows_by_id.get(child.id,[]):row.spans=[Reference.seconds(event.release_at,child.at_seconds+path.travel_seconds)]
 				facts.links.append({"a":actor.id,"b":child.id,"kind":&"firing_order"})
 		if def.model_id==&"mine":
 			var path:FlightRoute=catalog.routes[actor.route_id]
-			for row in facts.rows:
-				if row.id==actor.id:row.spans=[Reference.seconds(actor.at_seconds,actor.at_seconds+maxf(path.travel_seconds,actor.attack_at_seconds+actor.mine_fuse+actor.mine_duration))]
+			for row in rows_by_id.get(actor.id,[]):row.spans=[Reference.seconds(actor.at_seconds,actor.at_seconds+maxf(path.travel_seconds,actor.attack_at_seconds+actor.mine_fuse+actor.mine_duration))]
 	for mark in wave.ambushes:
-		for row in facts.rows:
-			if row.id!=mark.spawn_id:continue
+		for row in rows_by_id.get(mark.spawn_id,[]):
 			for actor in wave.spawns:
 				if actor.id!=mark.spawn_id:continue
 				var route:FlightRoute=catalog.routes[actor.route_id]
@@ -907,8 +905,7 @@ static func source_price_facts(wave:WaveDefinition,catalog:Catalog)->Dictionary:
 		if actor.expert_defense_cycles>0:shield_time=actor.attack_at_seconds+(actor.expert_defense_cycles-1)*(actor.attack_interval_seconds-actor.core_open_seconds)
 		if shield_time<=0:continue
 		var route:FlightRoute=catalog.routes[actor.route_id]
-		for row in facts.rows:
-			if row.id==actor.id:row.q+=ceili(float(Reference.QUARTERS[Enemy.Behavior.RELAY])*shield_time/route.travel_seconds)
+		for row in rows_by_id.get(actor.id,[]):row.q+=ceili(float(Reference.QUARTERS[Enemy.Behavior.RELAY])*shield_time/route.travel_seconds)
 	# Extra actual volleys charge the existing source row proportionally
 	# to the stock authored volley count. No duplicate child actor/channel.
 	for actor in wave.spawns:
@@ -919,8 +916,7 @@ static func source_price_facts(wave:WaveDefinition,catalog:Catalog)->Dictionary:
 		var actual_count:=cadence.clocks(actor.attack_at_seconds,route.travel_seconds,actor.rook_cadence_multiplier,actor.firing_interval_scale).size()
 		if normal_count<=0:continue
 		var premium:=ceili(float(Reference.QUARTERS[Enemy.Behavior.ROOK])*float(actual_count-normal_count)/normal_count)
-		for row in facts.rows:
-			if row.id==actor.id:row.q+=premium
+		for row in rows_by_id.get(actor.id,[]):row.q+=premium
 	for actor in wave.spawns:
 		if actor.firing_rate_multiplier!=2:continue
 		var route:FlightRoute=catalog.routes[actor.route_id]
@@ -934,8 +930,7 @@ static func source_price_facts(wave:WaveDefinition,catalog:Catalog)->Dictionary:
 			double_count=rate_clock.visible_clocks(mark.first_attack,route,actor.rook_cadence_multiplier,2,mark.reveal_start,actor.firing_interval_scale).size()
 		var premium:=ceili(float(Reference.QUARTERS[behavior])*maxi(0,double_count-normal_count)/maxi(1,normal_count))
 		if behavior==Enemy.Behavior.MINE_LAYER:premium=Reference.QUARTERS[behavior]
-		for row in facts.rows:
-			if row.id==actor.id:row.q+=premium
+		for row in rows_by_id.get(actor.id,[]):row.q+=premium
 	for group in wave.groups:
 		if group.firing_rate_multiplier!=2:continue
 		var members:={}
@@ -949,8 +944,7 @@ static func source_price_facts(wave:WaveDefinition,catalog:Catalog)->Dictionary:
 			var stock:=group.clocks(index,end_at,1).size()
 			var faster:=group.clocks(index,end_at,2).size()
 			var premium:=ceili(float(Reference.QUARTERS[Enemy.Behavior.ROOK])*.5*maxi(0,faster-stock))
-			for row in facts.rows:
-				if row.id==actor.id:row.q+=premium
+			for row in rows_by_id.get(actor.id,[]):row.q+=premium
 	# One channel per owner, not per ray. Charge additional ray-time
 	# relative to the stock Rook pair at its existing speed. Never discount
 	# a distinct angled signature or its actual protected occupancy.
@@ -971,8 +965,7 @@ static func source_price_facts(wave:WaveDefinition,catalog:Catalog)->Dictionary:
 		if module==Demo.RACK:premium+=ceili(float(Reference.QUARTERS[Enemy.Behavior.ROOK])*.5)
 		if module==Demo.RELAY:premium+=ceili(float(Reference.QUARTERS[Enemy.Behavior.ROOK])*3.0/2.0+float(Reference.QUARTERS[Enemy.Behavior.RELAY])*Demo.POD_DELAY/Threat.ROOK_INTERVAL)
 		if module==Demo.SWEEP:premium+=ceili(float(Reference.QUARTERS[Enemy.Behavior.ROOK])*Demo.disc_length()/Demo.DISC_SPEED/Threat.ROOK_INTERVAL)
-		for row in facts.rows:
-			if row.id==actor.id:row.q+=premium
+		for row in rows_by_id.get(actor.id,[]):row.q+=premium
 	# TARGET role itself owns no contact channel. A real linked escort fires
 	# one bolt versus a Rook's pair; reserve ceil(3q/2) for that actual
 	# firing role on its existing actor row, without a duplicate channel.
@@ -1160,7 +1153,7 @@ static func _apply_mixed_pressure(enc:CombatEncounter,w:WaveDefinition,route:Str
 	var opposite:bool=false if option.is_empty() else option[2]
 	var entries:=w.spawns.filter(func(a):return a.id==id)
 	if entries.size()!=1:return _bad("Missing exact mixed-role source")
-	var cat:=Catalog.new(enc);var a:SpawnEvent=entries[0];var e:EnemyDefinition=cat.enemies[a.enemy_id];var path:FlightRoute=cat.routes[a.route_id]
+	var cat:=Catalog.construction_indexes(enc);var a:SpawnEvent=entries[0];var e:EnemyDefinition=cat.enemies[a.enemy_id];var path:FlightRoute=cat.routes[a.route_id]
 	if e.model_key()!=&"rook" or not a.reward_id.is_empty() or not a.demonstration_module.is_empty() or not a.controlled_attack_id.is_empty() or not a.escort_id.is_empty() or a.field_shield_seconds>0 or a.protection_seconds>0 or a.starting_damage!=0 or a.id in cat.clears[w.clear_id].required_carriers:return _bad("Mixed-role slot changed")
 	for member in enc.waves:
 		if member==w:continue
@@ -1372,7 +1365,7 @@ static func _apply_pressure_revision_base(enc:CombatEncounter,w:WaveDefinition,r
 	var domain:=preload("res://combat/core_attempt_seed.gd").NORMAL
 	for rule in recipe.demo_rules(route,domain):
 		if rule.wave==w.id:return baseline
-	var cat:=Catalog.new(enc)
+	var cat:=Catalog.construction_indexes(enc)
 	var aimed:Array[StringName]=[]
 	for a in w.spawns:
 		var def:EnemyDefinition=cat.enemies[a.enemy_id]
@@ -1586,8 +1579,11 @@ static func compile(route:String,seed:String,recipe:String,historical_normal:=fa
 		var wave:=enc.waves[i]
 		var cost:=0
 		if wave.terminal_encounter==null:
-			var facts:=Reference.wave_facts(wave,catalog)
-			var price:=Price.price(facts.rows,facts.links) if wave_map.has(i) else new_price(wave,catalog)
+			var price:Dictionary
+			if wave_map.has(i):
+				var facts:=Reference.wave_facts(wave,catalog)
+				price=Price.price(facts.rows,facts.links)
+			else:price=new_price(wave,catalog)
 			if not price.ok or price.total<=0:return _bad("Missing source debit")
 			cost=price.total
 		var row:Dictionary

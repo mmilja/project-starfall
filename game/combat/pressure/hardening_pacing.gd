@@ -60,19 +60,46 @@ static func map_progress(q:int,old_rows:Array,new_rows:Array)->int:
 		return next.start_q+mini(next.debit_q-1,roundi(float(q-old.start_q)*next.debit_q/old.debit_q))
 	return new_rows.back().end_q if q==old_rows.back().end_q else -1
 
-static func signature(value:Variant)->String:return JSON.stringify(_facts(value),"",true).sha256_text()
-static func _facts(value:Variant)->Variant:
+# The current exported game uses immutable script metadata. Reuse only the
+# exact ordered script-variable property names of ordinary encounter
+# Resources; no resource value, fact dictionary, serialized JSON or hash is
+# cached. Other exports/editor or dynamic/native subclasses retain live names.
+const MAX_STATIC_SCHEMAS:=64
+static var _static_property_schemas:Dictionary={}
+static func _live_property_names(value:Resource)->Array[StringName]:
+	var names:Array[StringName]=[]
+	for property in value.get_property_list():
+		if (int(property.usage)&PROPERTY_USAGE_SCRIPT_VARIABLE)!=0:names.append(property.name)
+	return names
+
+static func _property_names(value:Resource,allow_schema:bool)->Array[StringName]:
+	var script:Script=value.get_script()
+	if not allow_schema or value.get_class()!="Resource" or script==null or not script.resource_path.begins_with("res://combat/encounters/"):return _live_property_names(value)
+	if _static_property_schemas.has(script):return _static_property_schemas[script]
+	var names:=_live_property_names(value)
+	if value.has_method("_get_property_list") or value.has_method("_validate_property"):return names
+	var declared:Array[StringName]=[]
+	for property in script.get_script_property_list():
+		if (int(property.usage)&PROPERTY_USAGE_SCRIPT_VARIABLE)!=0:declared.append(property.name)
+	if names==declared and _static_property_schemas.size()<MAX_STATIC_SCHEMAS:
+		names.make_read_only()
+		_static_property_schemas[script]=names
+	return names
+
+static func signature(value:Variant)->String:
+	var allow_schema:=OS.has_feature("starfall_rc7_l42_cyclic") and not OS.has_feature("editor")
+	return JSON.stringify(_facts(value,allow_schema),"",true).sha256_text()
+static func _facts(value:Variant,allow_schema:=false)->Variant:
 	if value is Resource:
 		if value.get_script()==null:return {"resource_path":value.resource_path,"class":value.get_class()}
 		var result:Dictionary={"script":value.get_script().resource_path}
-		for property in value.get_property_list():
-			if (int(property.usage)&PROPERTY_USAGE_SCRIPT_VARIABLE)==0:continue
+		for property_name in _property_names(value,allow_schema):
 			# The exact old resource facts remain unchanged for unannotated
 			# historical definitions. Explicit model identity is authenticated.
 			# Most script variables are ordinary fields. Dispatch by exact field
 			# name before checking the resource class; keep the same default
 			# exclusions, recursive values and serialized property keys.
-			match property.name:
+			match property_name:
 				&"model_id":
 					if value is EnemyDefinition and value.model_id.is_empty():continue
 				&"picket_aim_slope":
@@ -87,15 +114,15 @@ static func _facts(value:Variant)->Variant:
 					if (value is SpawnEvent or value is ConductorGroup) and value.firing_rate_multiplier==1:continue
 				&"firing_interval_scale":
 					if (value is SpawnEvent or value is ConductorGroup) and value.firing_interval_scale==1.0:continue
-			result[property.name]=_facts(value.get(property.name))
+			result[property_name]=_facts(value.get(property_name),allow_schema)
 		return result
 	if value is Array:
 		var rows:Array=[]
-		for row in value:rows.append(_facts(row))
+		for row in value:rows.append(_facts(row,allow_schema))
 		return rows
 	if value is Dictionary:
 		var rows:Dictionary={}
-		for key in value:rows[key]=_facts(value[key])
+		for key in value:rows[key]=_facts(value[key],allow_schema)
 		return rows
 	return value
 
