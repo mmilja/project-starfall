@@ -78,7 +78,9 @@ jobs:
           $baseline = Join-Path $env:RUNNER_TEMP 'published-rc7'
           Expand-Archive -LiteralPath $zip -DestinationPath $baseline
           $pack = Get-ChildItem $baseline -Filter 'ProjectStarfall.pck' -File -Recurse | Select-Object -First 1
-          if (-not $pack -or (Get-FileHash $pack.FullName -Algorithm SHA256).Hash.ToLowerInvariant() -ne '56e40058c31bc213a9bcc7d0bb71501c58107601561dbf6c24f47aa93fb3d969') { throw 'Published pack checksum mismatch' }
+          if (-not $pack -or (Get-FileHash $pack.FullName -Algorithm SHA256).Hash.ToLowerInvariant() -ne '31fc76d10647a2cd118f5e4d0fdb8b91ccbd4c88d4db2bf6ed81ff277f83bbad') { throw 'Published pack checksum mismatch' }
+          $manifest = Get-Content (Join-Path $pack.DirectoryName 'Build.json') -Raw | ConvertFrom-Json
+          if ($manifest.commit -ne 'ce59c95793b1e68ed25870a6572e30959dd8ca00' -or $manifest.pack_sha256 -ne '31fc76d10647a2cd118f5e4d0fdb8b91ccbd4c88d4db2bf6ed81ff277f83bbad' -or -not $manifest.native_windows_entry_verified) { throw 'Published build provenance mismatch' }
           "PERF_BASELINE=$($pack.FullName)" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
       - name: Verify pinned generated profile
         shell: pwsh
