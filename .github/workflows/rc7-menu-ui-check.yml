@@ -49,3 +49,12 @@ jobs:
             "$GODOT_EXACT" --headless --main-pack "$RUNNER_TEMP/menu-pack/ProjectStarfall.pck" --script "$GITHUB_WORKSPACE/tools/rc7_campaign_tabs_smoke.gd" 2>&1 | tee "$RUNNER_TEMP/menu-ui.log"
           grep -Eq '^CAMPAIGN TABS checks=[0-9]+ failures=0$' "$RUNNER_TEMP/menu-ui.log"
           if grep -Eq '^SCRIPT ERROR:|^ERROR:' "$RUNNER_TEMP/menu-ui.log"; then exit 1; fi
+      - name: Verify actual settings slider preview and persistence
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/slider-profile"
+          XDG_DATA_HOME="$RUNNER_TEMP/slider-profile" XDG_CONFIG_HOME="$RUNNER_TEMP/slider-profile" XDG_CACHE_HOME="$RUNNER_TEMP/slider-profile" \
+            "$GODOT_EXACT" --headless --main-pack "$RUNNER_TEMP/menu-pack/ProjectStarfall.pck" --script "$GITHUB_WORKSPACE/tools/rc7_settings_drag_probe.gd" 2>&1 | tee "$RUNNER_TEMP/slider.log"
+          grep -q '^SETTINGS DRAG failures=0$' "$RUNNER_TEMP/slider.log"
+          if grep -Eq '^SCRIPT ERROR:|^ERROR:' "$RUNNER_TEMP/slider.log"; then exit 1; fi

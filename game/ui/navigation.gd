@@ -50,7 +50,6 @@ var _fit_launch: Button
 var _fit_launch_pending:=false
 var _private_fit_preview: Control
 var _private_preview_tier := 3
-var _private_fit_detail: Label
 var _private_fit_compare: Label
 var _compare_open := false
 const CampaignFitView := preload("res://rc/campaign_fit_view.gd")
@@ -689,6 +688,7 @@ func _private_fit_briefing() -> void:
 		else: _fit_draft = CoreFit.current_draft(store)
 	var view:=CampaignFitView.preview_row(options,_scale_percent,_private_preview_tier,func(rank:int):
 		_private_preview_tier=rank
+		CampaignFitView.refresh_equipment_cards(options,_fit_draft,rank)
 		if _compare_open: _refresh_compare_stats())
 	_private_fit_preview=view.preview
 	var rows:VBoxContainer=view.equipment
@@ -696,29 +696,29 @@ func _private_fit_briefing() -> void:
 	var source:=CampaignFitView.fit_source(store,carried,_fit_source,previous)
 	rows.add_child(source)
 	var gear_pickers:Dictionary={}
+	var cards:Dictionary={}
 	for key: String in ["primary", "secondary", "utility"]:
 		var slot := key
-		_private_fit_heading(rows, slot.capitalize())
+		var card:=CampaignFitView.equipment_card(rows,slot,_scale_percent)
+		cards[slot]=card
 		var picker := OptionButton.new()
 		picker.name = "Fit" + slot.capitalize()
 		CampaignFitView.owned_options(picker,slot,store.profile.owned_modules,_fit_draft.gear[slot])
-		rows.add_child(picker)
+		card.add_child(picker)
 		gear_pickers[slot]=picker
 		picker.item_selected.connect(func(index: int):
 			if picker.is_item_disabled(index): return
 			_fit_draft.gear[slot] = picker.get_item_metadata(index)
 			_refresh_fit())
-	_private_fit_heading(rows, "Secondary path")
 	_fit_secondary_path = OptionButton.new()
 	_fit_secondary_path.name = "FitSecondaryPath"
 	_fit_secondary_path.fit_to_longest_item = false
-	rows.add_child(_fit_secondary_path)
+	cards.secondary.add_child(_fit_secondary_path)
 	CampaignFitView.attach_path_cards(_fit_secondary_path,_scale_percent)
-	_private_fit_heading(rows, "Utility path")
 	_fit_utility_path = OptionButton.new()
 	_fit_utility_path.name = "FitUtilityPath"
 	_fit_utility_path.fit_to_longest_item = false
-	rows.add_child(_fit_utility_path)
+	cards.utility.add_child(_fit_utility_path)
 	CampaignFitView.attach_path_cards(_fit_utility_path,_scale_percent)
 	for path in CoreFit.PATHS:
 		for picker in [_fit_secondary_path,_fit_utility_path]:
@@ -742,8 +742,6 @@ func _private_fit_briefing() -> void:
 		_fit_secondary_path.select(CoreFit.PATHS.find(next.secondary_path))
 		_fit_utility_path.select(CoreFit.PATHS.find(next.utility_path))
 		_refresh_fit())
-	_private_fit_detail = _private_text("", 17, RCConsole.TEXT)
-	_private_fit_detail.name = "FitDetails"
 	_button("Compare with equipped", func():
 		_compare_open = not _compare_open
 		_refresh_fit()).name = "CompareEquippedFit"
@@ -809,12 +807,9 @@ func _restore_fit_launch(error:String="")->void:
 
 
 func _private_fit_details() -> void:
-	if not is_instance_valid(_private_fit_preview) or not is_instance_valid(_private_fit_detail): return
-	var gear: Dictionary = _fit_draft.gear
+	if not is_instance_valid(_private_fit_preview): return
 	_private_fit_preview.set_draft(_fit_draft)
-	var utility: String = gear.utility
-	var path: String = _fit_draft.utility_path
-	_private_fit_detail.text = CampaignFitView.short_secondary_help(gear.secondary) + "\n" + CampaignFitView.utility_path_help(utility, path)
+	CampaignFitView.refresh_equipment_cards(options,_fit_draft,_private_preview_tier)
 	_refresh_compare_stats()
 
 
@@ -980,12 +975,13 @@ func _setting_row(parent: Control, title: String, help: String, widget: Control)
 	label_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	if _scale_percent <= 125: label_box.custom_minimum_size.x = 230
 	row.add_child(label_box)
+	var high: bool = get_node("/root/LocalProfile").profile.settings.get("High contrast",false)
 	var label := _display_label(label_box, title)
-	label.add_theme_color_override("font_color", RCConsole.TEXT)
+	label.add_theme_color_override("font_color", Color.WHITE if high else RCConsole.TEXT)
 	if not help.is_empty():
 		var hint := _display_label(label_box, help)
 		hint.add_theme_font_size_override("font_size", roundi(14 * _scale_percent / 100.0))
-		hint.add_theme_color_override("font_color", RCConsole.MUTED)
+		hint.add_theme_color_override("font_color", Color.WHITE if high else RCConsole.MUTED)
 	widget.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	widget.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	if widget is OptionButton: widget.fit_to_longest_item = false
@@ -1010,6 +1006,8 @@ func _setting_slider(parent: Control, key: String, help: String, value: float, m
 	readout.text = "%d%%" % roundi(value)
 	readout.custom_minimum_size.x = roundi(52 * _scale_percent / 100.0)
 	readout.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	readout.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	readout.add_theme_color_override("font_color",Color.WHITE if get_node("/root/LocalProfile").profile.settings.get("High contrast",false) else RCConsole.CYAN)
 	var slider := HSlider.new()
 	slider.name = key.to_pascal_case()
 	slider.min_value = minimum
@@ -1020,11 +1018,35 @@ func _setting_slider(parent: Control, key: String, help: String, value: float, m
 	controls.add_child(slider)
 	controls.add_child(readout)
 	_setting_row(parent, key, help, controls)
+	var drag := {"active": false}
+	var access := get_node("/root/Access")
+	var profile := get_node("/root/LocalProfile")
+	var audio: bool = key in access.BUSES
+	var restore := func():
+		var committed: Dictionary = profile.profile.settings
+		slider.set_value_no_signal(access.Preferences.effective(committed, key))
+		readout.text = "%d%%" % roundi(slider.value)
+		if audio: access.preview_audio(committed)
+	slider.drag_started.connect(func(): drag.active = true)
 	slider.value_changed.connect(func(level: float):
-		if not _set_value(key, level):
-			var preferences = get_node("/root/Access").Preferences
-			slider.set_value_no_signal(preferences.effective(get_node("/root/LocalProfile").profile.settings,key))
+		if drag.active:
+			if audio:
+				var preview: Dictionary = profile.profile.settings.duplicate()
+				preview[key] = level
+				access.preview_audio(preview)
+		elif not _set_value(key, level):
+			restore.call()
 		readout.text = "%d%%" % roundi(slider.value))
+	slider.drag_ended.connect(func(changed: bool):
+		if not drag.active: return
+		drag.active = false
+		if not changed or slider.value == access.Preferences.effective(profile.profile.settings, key) or not _set_value(key, slider.value):
+			restore.call())
+	slider.tree_exiting.connect(func():
+		# Leaving settings during an unfinished drag discards only the preview.
+		if drag.active and audio and is_instance_valid(access) and is_instance_valid(profile) and access.is_inside_tree() and profile.is_inside_tree():
+			access.preview_audio(profile.profile.settings)
+		drag.active = false)
 
 
 func _private_settings(page: String, focus_name: String) -> void:
@@ -1050,11 +1072,13 @@ func _private_settings(page: String, focus_name: String) -> void:
 	for name_text: String in pages:
 		var tab := _button(name_text, _settings.bind(name_text), tabs)
 		tab.name = "OptionsPage" + name_text
-		RCConsole.action(tab, _scale_percent,"secondary",RCConsole.action_glyph(tab.name,""),true)
+		RCConsole.action(tab, _scale_percent,"primary" if name_text==settings_page else "secondary",RCConsole.action_glyph(tab.name,""),true)
 		tab.alignment=HORIZONTAL_ALIGNMENT_CENTER
 		_fit_tab_caption(tab)
 		tab.toggle_mode = true
 		tab.button_pressed = name_text == settings_page
+	# Navigation remains available before long accessibility/control lists.
+	RCConsole.action(_button("Back",_menu.bind(true)), _scale_percent, "back", "", _is_private_title() or _is_private_fit())
 	var body := VBoxContainer.new()
 	body.name = "PageContent"
 	body.add_theme_constant_override("separation", 9)
@@ -1063,11 +1087,13 @@ func _private_settings(page: String, focus_name: String) -> void:
 		"Display":
 			_display_page(body)
 		"Controls":
+			_settings_section(body,"Firing","controls")
 			var mode := _display_choice(body, "Primary firing", "PrimaryFireMode", ["Hold", "Toggle"], values.get("Primary fire mode", "Hold"))
 			mode.item_selected.connect(func(index: int):
 				if not _set_value("Primary fire mode", mode.get_item_text(index)):
 					mode.select(1 if get_node("/root/LocalProfile").profile.settings.get("Primary fire mode", "Hold") == "Toggle" else 0))
 			mode.tooltip_text = "Pause and retry stop toggle fire."
+			_settings_section(body,"Bindings","controls")
 			var names := {"steer_left":"Move left", "steer_right":"Move right", "primary_fire":"Primary weapon", "secondary_fire":"Secondary weapon", "drill_pause":"Pause / Resume"}
 			for action: String in names:
 				var binding := Button.new()
@@ -1076,11 +1102,9 @@ func _private_settings(page: String, focus_name: String) -> void:
 				binding.pressed.connect(_capture.bind(action))
 				_setting_row(body, names[action], "", binding)
 		"Accessibility":
-			var descriptions := {"Reduced flash":"", "Reduced shake":"", "High contrast":"", "Warning outlines":"", "Background Motion":""}
-			for key: String in descriptions:
-				var flags := values.duplicate()
-				flags[key] = values.get(key, access.Preferences.DEFAULTS[key])
-				_setting_toggle(body, key, descriptions[key], flags)
+			_settings_section(body,"HUD & warnings","accessibility")
+			for key: String in ["High contrast","Warning outlines"]:
+				_setting_toggle(body,key,"",values)
 			var scale := _display_choice(body, "UI and HUD scale", "UIScale", ["100%", "125%", "150%", "175%"], "%d%%" % values.get("UI scale",100))
 			scale.item_selected.connect(func(index: int):
 				if _set_value("UI scale", [100,125,150,175][index]):
@@ -1089,15 +1113,21 @@ func _private_settings(page: String, focus_name: String) -> void:
 						get_parent().apply_ui_scale()
 						apply_pause_scale()
 				else: _settings("Accessibility", "UIScale"))
-			_setting_slider(body,"Background Brightness","Dim scenery without hiding threats.",values.get("Background Brightness",100),20.0)
-			_display_choice(body,"Gameplay effects","GameplayEffects",["Standard","Low"],values.get("Gameplay Effects","Standard")).item_selected.connect(func(index: int):
-				if not _set_value("Gameplay Effects",["Standard","Low"][index]): _settings("Accessibility","GameplayEffects"))
 			var sample := VBoxContainer.new()
 			var preview := _button("Preview warnings", func(): sample.visible = not sample.visible, body)
 			preview.name = "WarningSampleToggle"
+			RCConsole.action(preview,_scale_percent,"secondary","accessibility",true)
 			body.add_child(sample)
 			_add_warning_preview(sample,values)
 			sample.hide()
+			_settings_section(body,"Motion & effects","display")
+			for key: String in ["Reduced flash","Reduced shake","Background Motion"]:
+				var flags := values.duplicate()
+				flags[key] = values.get(key, access.Preferences.DEFAULTS[key])
+				_setting_toggle(body,key,"",flags)
+			_setting_slider(body,"Background Brightness","Dim scenery without hiding threats.",values.get("Background Brightness",100),20.0)
+			_display_choice(body,"Gameplay effects","GameplayEffects",["Standard","Low"],values.get("Gameplay Effects","Standard")).item_selected.connect(func(index: int):
+				if not _set_value("Gameplay Effects",["Standard","Low"][index]): _settings("Accessibility","GameplayEffects"))
 		"Audio":
 			var help := {"Music":"","Effects":"","Warning Signals":"Independent of effects."}
 			for bus: String in access.BUSES:
@@ -1106,11 +1136,26 @@ func _private_settings(page: String, focus_name: String) -> void:
 	reset.name = ("Restore " + settings_page + " defaults").to_pascal_case()
 	RCConsole.action(reset,_scale_percent,"secondary","restart",true)
 	reset.disabled = settings_page == "Display" and not display.available()
-	RCConsole.action(_button("Back",_menu.bind(true)), _scale_percent, "back", "", _is_private_title() or _is_private_fit())
 	options.add_child(message)
 	var focus := body.find_child(focus_name,true,false) as Control if not focus_name.is_empty() else null
 	if focus == null: focus = tabs.get_node("OptionsPage" + settings_page) as Control
 	focus.grab_focus()
+
+
+func _settings_section(parent:Control,title:String,kind:String)->void:
+	var row:=HBoxContainer.new()
+	row.name="SettingsSection"+title.to_pascal_case().replace("&","").replace(" ","")
+	row.add_theme_constant_override("separation",8)
+	parent.add_child(row)
+	var icon:=TextureRect.new()
+	icon.texture=RCConsole.glyph(kind)
+	icon.custom_minimum_size=Vector2.ONE*roundi(19*_scale_percent/100.0)
+	icon.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
+	icon.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	row.add_child(icon)
+	var label:=_display_label(row,title)
+	label.add_theme_color_override("font_color",Color.WHITE if get_node("/root/LocalProfile").profile.settings.get("High contrast",false) else RCConsole.CYAN)
+	label.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 
 
 func _add_warning_preview(body: Control, values: Dictionary) -> void:
@@ -1174,6 +1219,7 @@ func _display_page(body: Control) -> void:
 	if not display.available():
 		return
 	display_draft = display.effective()
+	_settings_section(body,"Window","display")
 	var mode := _display_choice(body, "Window mode", "DisplayMode", display.Policy.MODES, display_draft.mode)
 	var screens := OptionButton.new()
 	screens.name = "DisplayScreen"
@@ -1206,6 +1252,7 @@ func _display_page(body: Control) -> void:
 			display_draft.window_size = display_sizes.get_item_metadata(index)
 			display_draft.has_position = false)
 	_refresh_display_sizes()
+	_settings_section(body,"Performance","settings")
 	var sync := CheckButton.new()
 	sync.name = "DisplayVSync"
 	sync.text = "VSync"
@@ -1215,9 +1262,10 @@ func _display_page(body: Control) -> void:
 	else: body.add_child(sync)
 	var cap := _display_choice(body, "Frame limit", "DisplayFrameCap", display.Policy.CAPS, display_draft.frame_cap)
 	cap.item_selected.connect(func(index: int): display_draft.frame_cap = cap.get_item_metadata(index))
-	_display_label(body, "Windowed can be resized. Fullscreen uses the selected display's current desktop resolution. Apply to preview; only Keep saves.")
+	_display_label(body, "Apply to preview. Keep to save.")
 	var apply_button := _button("Apply display settings", func(): _apply_display(display_draft.duplicate(true)), body)
 	apply_button.name = "ApplyDisplay"
+	RCConsole.action(apply_button,_scale_percent,"primary","display",true)
 
 
 func _refresh_display_sizes() -> void:

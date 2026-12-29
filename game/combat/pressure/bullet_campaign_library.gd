@@ -540,13 +540,20 @@ static func compile(route:String,seed:String,expert:=false,paced_expert:=false,h
 	manifest.make_read_only()
 	return manifest
 
+# Independently reconstructed reference, restricted to the fixed RC7 bank.
+static var _reference_cache := preload("res://shared/verification_reference_cache.gd").new()
+
 static func verify(candidate:Dictionary)->bool:
 	if not candidate.is_read_only() or not candidate.get("ok",false) or candidate.get("version") not in [VERSION,2] or candidate.get("mode") not in ["bullet_campaign","expert_bullet_campaign"] or candidate.get("route") is not String or candidate.get("seed") is not String or candidate.get("base") is not Dictionary or candidate.get("encounter") is not CombatEncounter or candidate.get("receipts") is not Array or not candidate.receipts.is_read_only():return false
 	for row in candidate.receipts:
 		if row is not Dictionary or not row.is_read_only():return false
 	if candidate.has("historical_normal") and candidate.historical_normal!=true:return false
 	if candidate.has("historical_paced") and candidate.historical_paced!=true:return false
-	var expected:=compile(candidate.route,candidate.seed,candidate.mode=="expert_bullet_campaign",candidate.version==2,candidate.get("historical_normal",false),candidate.get("historical_paced",false),candidate.get("pressure_revision",0),candidate.get("density_level",1))
+	var eligible:bool=load("res://rc/private_scope.gd").cyclic_active() and candidate.get("pressure_revision",0)==20
+	var expected:Dictionary=_reference_cache.get_reference(candidate) if eligible else {}
+	if expected.is_empty():
+		expected=compile(candidate.route,candidate.seed,candidate.mode=="expert_bullet_campaign",candidate.version==2,candidate.get("historical_normal",false),candidate.get("historical_paced",false),candidate.get("pressure_revision",0),candidate.get("density_level",1))
+		if eligible:_reference_cache.remember(candidate,expected,["base","encounter"])
 	if not expected.ok or expected.size()!=candidate.size():return false
 	for key in expected:
 		if key not in ["base","encounter"] and expected[key]!=candidate.get(key):return false

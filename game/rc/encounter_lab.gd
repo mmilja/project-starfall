@@ -42,18 +42,26 @@ static func preview(mode:String,route:String,number:int,pressure_revision:=0)->D
 	if not candidate.get("ok",false):return {}
 	var rows:=eligible(candidate)
 	if rows.is_empty():return {}
-	var result:={"seed":seed,"signature":candidate.source_signature,"rows":rows}
+	var result:={"mode":mode,"route":route,"seed":seed,"signature":candidate.source_signature,"rows":rows}
 	if pressure_revision!=0:
 		result.pressure_revision=pressure_revision
 		result.base_signature=base.base.source_signature if dense else base.source_signature
 	return result
 
 static func choose(mode:String,route:String,number:int,wave:StringName,pressure_revision:=0)->Dictionary:
-	var offer:=preview(mode,route,number,pressure_revision)
-	if offer.is_empty():return {}
+	return choose_preview(preview(mode,route,number,pressure_revision),mode,route,number,wave,pressure_revision)
+
+
+# A menu already displaying the exact selected preview need not compile it
+# again just to copy a row. This is a nonbanking request only: the live
+# director still independently recompiles and checks matches() on entry.
+static func choose_preview(offer:Dictionary,mode:String,route:String,number:int,wave:StringName,pressure_revision:=0)->Dictionary:
+	var expected_seed:=attempt_seed(mode,number)
+	if offer.is_empty() or not Dynamic.NormalRecipes.has(route) or expected_seed.is_empty() or offer.get("mode")!=mode or offer.get("route")!=route or offer.get("seed")!=expected_seed or offer.get("pressure_revision",0)!=pressure_revision or offer.get("signature") is not String or offer.signature.length()!=64 or offer.get("rows") is not Array:return {}
+	if pressure_revision!=0 and (offer.get("base_signature") is not String or offer.base_signature.length()!=64):return {}
 	for row in offer.rows:
-		if row.wave==wave:
-			var spec:={"mode":mode,"route":route,"number":number,"seed":offer.seed,"signature":offer.signature,"row":row}
+		if row is Dictionary and row.get("wave")==wave:
+			var spec:={"mode":mode,"route":route,"number":number,"seed":expected_seed,"signature":offer.signature,"row":row.duplicate(true)}
 			if pressure_revision!=0:
 				spec.pressure_revision=pressure_revision
 				spec.base_signature=offer.base_signature

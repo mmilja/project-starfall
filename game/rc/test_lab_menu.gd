@@ -17,6 +17,9 @@ var packet_controls:VBoxContainer
 var packet_hint:Label
 var load_packets:Button
 var packet_preview:Dictionary={}
+var _packet_preview_key:Array=[]
+const PACKET_CACHE_META:=&"starfall_lab_packet_preview_cache"
+const PACKET_CACHE_LIMIT:=4
 var pickers := {}
 var status: Label
 var launch: Button
@@ -108,7 +111,7 @@ func _ready() -> void:
 	boss.toggled.connect(func(enabled):
 		if enabled:isolate.set_pressed_no_signal(false);packet_controls.hide()
 		_refresh())
-	seed_text.text_changed.connect(func(_value):packet_preview={};packet.clear();_refresh())
+	seed_text.text_changed.connect(func(_value):packet_preview={};_packet_preview_key=[];packet.clear();_refresh())
 	seed_text.text_submitted.connect(func(_value):_load_packets())
 	load_packets.pressed.connect(_load_packets)
 	packet.item_selected.connect(func(_i):_refresh())
@@ -153,17 +156,39 @@ func _pressure_revision()->int:
 func _seed_number()->int:
 	return int(seed_text.text) if seed_text.text.is_valid_int() else 0
 
+func _preview_key()->Array:
+	return [mode.get_selected_metadata(),sector.get_selected_metadata(),_seed_number(),_pressure_revision()]
+
+
 func _load_packets()->void:
+	var key:=_preview_key()
+	if isolate.button_pressed and key==_packet_preview_key and not packet_preview.is_empty() and packet.item_count>0:
+		_refresh()
+		return
 	var prior:StringName=packet.get_selected_metadata().wave if packet.selected>=0 else &""
-	packet.clear();packet_preview={}
+	packet.clear();packet_preview={};_packet_preview_key=[]
 	if isolate.button_pressed:
-		packet_preview=EncounterLab.preview(mode.get_selected_metadata(),sector.get_selected_metadata(),_seed_number(),_pressure_revision())
+		# Store only disposable preview facts, never live nodes/resources or
+		# authorization. A bounded cache survives return to the Test Lab.
+		var cached:Array=store.get_meta(PACKET_CACHE_META,[])
+		for entry in cached:
+			if entry.key==key:
+				packet_preview=entry.preview.duplicate(true)
+				break
+		if packet_preview.is_empty():
+			packet_preview=EncounterLab.preview(key[0],key[1],key[2],key[3])
+			if not packet_preview.is_empty():
+				if cached.size()>=PACKET_CACHE_LIMIT:cached.pop_front()
+				cached.append({"key":key.duplicate(),"preview":packet_preview.duplicate(true)})
+				store.set_meta(PACKET_CACHE_META,cached)
+		if not packet_preview.is_empty():_packet_preview_key=key
 		for row in packet_preview.get("rows",[]):
 			packet.add_item("%s · %s"%[String(row.wave).replace("_"," "),row.variant])
-			packet.set_item_metadata(packet.item_count-1,row)
+			packet.set_item_metadata(packet.item_count-1,row.duplicate(true))
 			if row.wave==prior:packet.select(packet.item_count-1)
-		if packet.selected<0 and packet.item_count>0:packet.select(0)
+	if packet.selected<0 and packet.item_count>0:packet.select(0)
 	_refresh()
+
 
 func _select_metadata(picker:OptionButton,value)->void:
 	for i in picker.item_count:
@@ -196,7 +221,7 @@ func draft() -> Dictionary:
 func _refresh() -> void:
 	var info:=Fit.inspect(store,sector.get_selected_metadata(),draft(),true)
 	status.text="" if info.ok else info.reason
-	var selected:=isolate.button_pressed and packet.selected>=0 and not packet_preview.is_empty()
+	var selected:=isolate.button_pressed and packet.selected>=0 and not packet_preview.is_empty() and _packet_preview_key==_preview_key()
 	if isolate.button_pressed:
 		if selected:
 			var row:Dictionary=packet.get_selected_metadata()
@@ -218,9 +243,11 @@ func _launch() -> void:
 	var fitting:=draft()
 	var scene:Node
 	if isolate.button_pressed:
-		if packet.selected<0 or packet_preview.is_empty():return
+		if packet.selected<0 or packet_preview.is_empty() or _packet_preview_key!=_preview_key():return
 		var row:Dictionary=packet.get_selected_metadata()
-		scene=Lab.mount_encounter(store,chosen,route,int(rank.value),fitting,_seed_number(),row.wave,_pressure_revision())
+		var spec:=EncounterLab.choose_preview(packet_preview,chosen,route,_seed_number(),row.wave,_pressure_revision())
+		if spec.is_empty():return
+		scene=Lab.mount_encounter_spec(store,int(rank.value),fitting,spec)
 		if scene!=null:store.set_meta("starfall_encounter_lab_options",{"mode":chosen,"route":route,"rank":int(rank.value),"draft":fitting.duplicate(true),"number":_seed_number(),"wave":row.wave,"pressure_revision":_pressure_revision()})
 	else:
 		scene=Lab.mount_current(store,chosen,route,int(rank.value),fitting,boss.button_pressed,_pressure_revision())
