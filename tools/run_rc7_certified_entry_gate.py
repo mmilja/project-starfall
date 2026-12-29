@@ -17,6 +17,7 @@ from hardening_pck_inventory import pack_directory, require, sha
 from rc7_certified_sources_package import INDEX_DIR, load_seed_bank
 from run_rc7_lifecycle_benchmark import MODES, FIXTURE_SHA, run_one, verify_transition_evidence
 from rc7_native_boot_measurement import measure_native_boot
+from rc7_render_floor_probe import compare_renderer_floor
 
 ROOT = Path(__file__).resolve().parents[1]
 ROUTE = "final_armada"
@@ -91,7 +92,10 @@ def main():
     for name in ("godot", "archive", "fixture", "output"):
         parser.add_argument("--"+name, type=Path, required=True)
     parser.add_argument("--measure-native-boot", action="store_true", help="Measure exact standalone title startup in disposable profiles")
+    parser.add_argument("--measure-render-floor", action="store_true", help="Optional same-EXE synthetic renderer comparison")
     args = parser.parse_args()
+    if args.measure_render_floor and not args.measure_native_boot:
+        parser.error("--measure-render-floor requires --measure-native-boot")
     args.headless = False
     args.transition_frames = True
     args.probe = ROOT / "tools/rc7_lifecycle_probe.gd"
@@ -123,8 +127,11 @@ def main():
             with zipfile.ZipFile(args.archive) as z:
                 for name in ("ProjectStarfall.exe", "ProjectStarfall.pck"):
                     (native / name).write_bytes(z.read(name))
-            measure_native_boot(native / "ProjectStarfall.exe", native / "ProjectStarfall.pck", proof,
-                                args.fixture, FIXTURE_SHA, args.output / "native-boot")
+            boot = measure_native_boot(native / "ProjectStarfall.exe", native / "ProjectStarfall.pck", proof,
+                                       args.fixture, FIXTURE_SHA, args.output / "native-boot")
+            if args.measure_render_floor:
+                compare_renderer_floor(args.godot, native / "ProjectStarfall.exe", native / "ProjectStarfall.pck",
+                                       proof, boot, ROOT, args.output / "renderer-floor")
         args.certified = Path(work) / "matching.pck"
         args.fallback = Path(work) / "damaged.pck"
         args.certified.write_bytes(data)
