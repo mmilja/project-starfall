@@ -18,12 +18,28 @@ static func choose(route:String,domain:StringName,excluded:Array)->Dictionary:
 	if options.is_empty():return {}
 	return Seed.derive(options[0].root,domain)
 
+# Saved-record validation asks for the same fixed price many times when
+# opening a populated campaign menu. Parse the shipped bank once for this
+# scalar lookup; keep rows()/choose()/admit() independent of the cache.
+static var _price_index: Dictionary = {}
+static var _price_index_ready := false
+
 static func price(route:String,mode:String)->int:
 	var domains:={"normal":Seed.NORMAL,"expert":Seed.EXPERT,"bullet":Seed.BULLET_CAMPAIGN,"expert_bullet":Seed.EXPERT_BULLET_CAMPAIGN}
-	var chosen:=rows().filter(func(row):return row.route==route and row.director==String(domains.get(mode,"")))
-	if chosen.size()<2:return 0
-	var q:=int(chosen[0].total_q)
-	return q if q>0 and chosen.all(func(row):return int(row.total_q)==q) else 0
+	if not domains.has(mode):return 0
+	if not _price_index_ready:
+		var groups: Dictionary = {}
+		for row in rows():
+			var key: String = "%s/%s" % [row.route,row.director]
+			if not groups.has(key):groups[key]=[]
+			groups[key].append(int(row.total_q))
+		for key in groups:
+			var prices: Array = groups[key]
+			var q: int = prices[0]
+			_price_index[key] = q if prices.size()>=2 and q>0 and prices.all(func(v):return v==q) else 0
+		_price_index.make_read_only()
+		_price_index_ready=true
+	return int(_price_index.get("%s/%s" % [route,String(domains[mode])],0))
 
 static func admit(manifest:Dictionary,recoveries:Dictionary)->Dictionary:
 	var seed:Dictionary=manifest.get("seed",{})
