@@ -14,6 +14,15 @@ func _ready() -> void:
 				right.button_index = MOUSE_BUTTON_RIGHT
 				InputMap.action_erase_event(&"secondary_fire", event)
 				InputMap.action_add_event(&"secondary_fire", right)
+	if preload("res://rc/private_scope.gd").cyclic_active():
+		# Godot's default direction actions already support D-pad and stick.
+		# This project's accept/cancel defaults contain only keyboard events.
+		# Add UI actions only; do not bind or remap a combat action or save.
+		for action in {"ui_accept":JOY_BUTTON_A,"ui_cancel":JOY_BUTTON_B}:
+			var button:=InputEventJoypadButton.new()
+			button.device=-1
+			button.button_index={"ui_accept":JOY_BUTTON_A,"ui_cancel":JOY_BUTTON_B}[action]
+			if not InputMap.action_has_event(action,button):InputMap.action_add_event(action,button)
 	for action in ACTIONS:
 		defaults[action] = InputMap.action_get_events(action)
 	for bus in BUSES:

@@ -11,6 +11,11 @@ var shields := 0
 var shield_cap := 0
 var high_contrast := false
 var ui_scale := 1.0
+var _current_layout:=false
+
+func _ready()->void:
+	_current_layout=preload("res://rc/private_scope.gd").cyclic_active()
+	accessibility_name="Flight status"
 # Last requested visual state; never hold gameplay objects or skip a change.
 # Direct contrast assignment before apply_scale() is covered as well.
 var _visual_state := PackedInt32Array()
@@ -20,6 +25,7 @@ func _refresh_visual() -> void:
 	if _visual_state.size() == 8 and _visual_state[0] == tier and _visual_state[1] == tier_cap and _visual_state[2] == charges and _visual_state[3] == charge_cap and _visual_state[4] == shields and _visual_state[5] == shield_cap and _visual_state[6] == int(high_contrast) and _visual_state[7] == scale_percent:
 		return
 	_visual_state = PackedInt32Array([tier, tier_cap, charges, charge_cap, shields, shield_cap, int(high_contrast), scale_percent])
+	accessibility_description="Weapon tier %d of %d; secondary charges %d of %d; shields %d of %d."%[tier,tier_cap,charges,charge_cap,shields,shield_cap]
 	queue_redraw()
 
 func configure(rank: int, rank_cap: int, ammo: int, ammo_cap: int, stock: int, stock_cap: int, contrast: bool) -> void:
@@ -34,13 +40,16 @@ func configure(rank: int, rank_cap: int, ammo: int, ammo_cap: int, stock: int, s
 
 func apply_scale(percent: int) -> void:
 	ui_scale = percent / 100.0
-	var next_minimum := Vector2(220, 28) * ui_scale
+	var next_minimum := (Vector2(252,32) if _current_layout else Vector2(220, 28)) * ui_scale
 	if custom_minimum_size != next_minimum:
 		custom_minimum_size = next_minimum
 	_refresh_visual()
 
 func _draw() -> void:
 	draw_set_transform(Vector2.ZERO, 0, Vector2.ONE * ui_scale)
+	if _current_layout:
+		_draw_current()
+		return
 	var ink := Color.WHITE if high_contrast else Color("d2eef4")
 	var quiet := Color("bdc9d1") if high_contrast else Color("668396")
 	var tint := Color.WHITE if high_contrast else Color("9ee8d7")
@@ -65,6 +74,39 @@ func _draw() -> void:
 	for index in mini(shield_cap, 4):
 		var x := 159.0 + index * 13.0
 		_slot(PackedVector2Array([Vector2(x-5,8),Vector2(x+5,8),Vector2(x+4,15),Vector2(x,19),Vector2(x-4,15)]), index < shields, tint, quiet)
+
+
+# Larger glyphs and pips remain a single bounded noninteractive strip.
+# Shape and fill (not color alone) distinguish the three resource groups.
+func _draw_current()->void:
+	var ink:=Color.WHITE if high_contrast else Color("d2eef4")
+	var quiet:=Color("d4dee5") if high_contrast else Color("93acbb")
+	var tint:=Color.WHITE if high_contrast else Color("9ee8d7")
+	var panel:=PackedVector2Array([Vector2(4,0),Vector2(246,0),Vector2(250,4),Vector2(250,26),Vector2(246,30),Vector2(4,30),Vector2(0,26),Vector2(0,4)])
+	draw_colored_polygon(panel,CombatConsole.PANEL)
+	panel.append(panel[0])
+	draw_polyline(panel,Color.WHITE if high_contrast else CombatConsole.EDGE,1.0,true)
+	var rank_icon:=Console.glyph("rank")
+	if rank_icon!=null:draw_texture_rect(rank_icon,Rect2(5,6,18,18),false,tint)
+	draw_string(ThemeDB.fallback_font,Vector2(25,21),"%d/%d"%[tier,tier_cap],HORIZONTAL_ALIGNMENT_LEFT,-1,18,ink)
+	for x in [85.0,166.0]:
+		draw_line(Vector2(x,5),Vector2(x,25),quiet,1)
+	if charge_cap>4:
+		var ammo_icon:=Console.glyph("ammo")
+		if ammo_icon!=null:draw_texture_rect(ammo_icon,Rect2(92,6,18,18),false,ink)
+		draw_string(ThemeDB.fallback_font,Vector2(112,21),"%d/%d"%[charges,charge_cap],HORIZONTAL_ALIGNMENT_LEFT,-1,17,ink)
+	else:
+		for index in mini(charge_cap,4):
+			var x:=96.0+index*18.0
+			_slot(PackedVector2Array([Vector2(x,6),Vector2(x+6,15),Vector2(x,24),Vector2(x-6,15)]),index<charges,ink,quiet)
+	if shield_cap>4:
+		var shield_icon:=Console.glyph("shield")
+		if shield_icon!=null:draw_texture_rect(shield_icon,Rect2(172,6,18,18),false,tint)
+		draw_string(ThemeDB.fallback_font,Vector2(194,21),"%d/%d"%[shields,shield_cap],HORIZONTAL_ALIGNMENT_LEFT,-1,17,ink)
+	else:
+		for index in mini(shield_cap,4):
+			var x:=177.0+index*18.0
+			_slot(PackedVector2Array([Vector2(x-7,6),Vector2(x+7,6),Vector2(x+5,19),Vector2(x,24),Vector2(x-5,19)]),index<shields,tint,quiet)
 
 func _slot(points: PackedVector2Array, filled: bool, ink: Color, quiet: Color) -> void:
 	if filled:

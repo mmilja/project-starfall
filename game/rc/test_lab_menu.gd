@@ -48,7 +48,7 @@ func _ready() -> void:
 	var scale: int = get_node("/root/LocalProfile").profile.settings.get("UI scale",100)
 	ThemeRC.apply(frame, scale,Scope.cyclic_active())
 	var title := Label.new()
-	title.text = "TEST LAB"
+	title.text = "Test Lab" if Scope.cyclic_active() else "TEST LAB"
 	title.add_theme_font_size_override("font_size", roundi(28 * scale / 100.0))
 	title.add_theme_color_override("font_color", ThemeRC.CYAN)
 	frame.add_child(title)
@@ -113,6 +113,10 @@ func _ready() -> void:
 	actions.move_child(back, 0)
 	launch.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	if Scope.cyclic_active():
+		rank.accessibility_name="Entry weapon tier"
+		seed_text.accessibility_name="Repeatable encounter seed"
+		seed_text.accessibility_description="Whole number from 1 to 999999999."
+		packet.accessibility_name="Encounter packet"
 		# Ellipsis removes the text from minimum-size calculation. Both actual
 		# actions must reserve their captions; the flow can wrap at large scales.
 		back.size_flags_horizontal=Control.SIZE_EXPAND_FILL
@@ -141,6 +145,15 @@ func _ready() -> void:
 	_restore_isolated()
 	_mode_changed();mode.grab_focus()
 
+func _input(event:InputEvent)->void:
+	if not Scope.cyclic_active() or not event.is_action_pressed("ui_cancel") or event.is_echo():return
+	# Preserve native popup cancellation before leaving the Lab.
+	for picker in page.find_children("*","OptionButton",true,false):
+		if picker.get_popup().visible:return
+	get_viewport().set_input_as_handled()
+	get_node("/root/PrivateCoreBoot").return_to_extras()
+
+
 func _section(text:String,glyph:String,scale:int)->void:
 	if not Scope.cyclic_active():_label(text);return
 	var row:=HBoxContainer.new();row.add_theme_constant_override("separation",8);page.add_child(row)
@@ -153,7 +166,9 @@ func _label(text:String) -> void:
 func _choice(title:String, ids:Array) -> OptionButton:
 	_label(title)
 	var picker:=OptionButton.new();picker.fit_to_longest_item=false
-	if Scope.cyclic_active():picker.get_popup().add_theme_font_size_override("font_size",roundi(18*int(get_node("/root/LocalProfile").profile.settings.get("UI scale",100))/100.0))
+	if Scope.cyclic_active():
+		picker.accessibility_name=title
+		picker.get_popup().add_theme_font_size_override("font_size",roundi(18*int(get_node("/root/LocalProfile").profile.settings.get("UI scale",100))/100.0))
 	for id in ids:
 		var label_text := String(id) if ids == Lab.MENU_MODES else String(id).capitalize()
 		if Scope.cyclic_active():

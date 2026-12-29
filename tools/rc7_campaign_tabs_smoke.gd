@@ -19,10 +19,34 @@ func activate(button:Button)->void:
 	Input.parse_input_event(event);await process_frame
 	event=InputEventAction.new();event.action=&"ui_accept";event.pressed=false
 	Input.parse_input_event(event);await process_frame;await process_frame
+func joy(button_index:JoyButton)->void:
+	var event:=InputEventJoypadButton.new()
+	event.device=0;event.button_index=button_index;event.pressed=true
+	Input.parse_input_event(event);await process_frame
+	event=InputEventJoypadButton.new()
+	event.device=0;event.button_index=button_index;event.pressed=false
+	Input.parse_input_event(event);await process_frame;await process_frame
+
+func joy_activate(button:Button)->void:
+	check(button!=null and button.is_visible_in_tree() and not button.disabled,"Controller action visible and enabled")
+	if button==null or not button.is_visible_in_tree() or button.disabled:return
+	button.grab_focus();await joy(JOY_BUTTON_A)
+
+func keyboard_activate(button:Button)->void:
+	check(button!=null and button.is_visible_in_tree() and not button.disabled,"Keyboard action visible and enabled")
+	if button==null or not button.is_visible_in_tree() or button.disabled:return
+	button.grab_focus()
+	var event:=InputEventKey.new();event.keycode=KEY_ENTER;event.physical_keycode=KEY_ENTER;event.pressed=true
+	Input.parse_input_event(event);await process_frame
+	event=InputEventKey.new();event.keycode=KEY_ENTER;event.physical_keycode=KEY_ENTER;event.pressed=false
+	Input.parse_input_event(event);await process_frame;await process_frame
+
 func click(button:Button)->void:
 	check(button!=null and button.is_visible_in_tree() and not button.disabled,"Visible enabled pointer action")
 	if button==null or not button.is_visible_in_tree() or button.disabled:return
-	var point:=button.get_global_rect().get_center()
+	# Synthetic pointer events use window coordinates, not logical canvas
+	# coordinates. The native display preview can change the stretch transform.
+	var point:=button.get_viewport().get_screen_transform()*button.get_global_transform_with_canvas()*(button.size*0.5)
 	var motion:=InputEventMouseMotion.new();motion.position=point;motion.global_position=point
 	Input.parse_input_event(motion);await process_frame
 	var press:=InputEventMouseButton.new();press.button_index=MOUSE_BUTTON_LEFT;press.position=point;press.global_position=point;press.pressed=true
@@ -60,6 +84,8 @@ func layout(menu:Node,mode:String,known:bool)->void:
 		if child is Control and child.visible:
 			var area:Rect2=child.get_global_rect()
 			check(area.position.x>=width.position.x-1.0 and area.end.x<=width.end.x+1.0,"Visible row fits horizontally: "+str(child.name))
+	var back:=menu.options.get_node_or_null("Back") as Button
+	check(back!=null and back.get_index()==2 and back.accessibility_name=="Back to main menu","Campaign Back immediately after mode tabs")
 	var count:=0
 	for key in MODES:
 		var button:Button=menu.options.get_node(MODES[key])
@@ -83,6 +109,8 @@ func check_cards(shell:Node,normal:bool,scroll:ScrollContainer)->void:
 		var summary:Label=card.get_node("CardBody/RoleSummary")
 		var icon:TextureRect=card.find_child("SlotIcon",true,false)
 		check(not summary.text.is_empty() and icon.texture!=null,"Visible role and slot glyph "+slot)
+		check(summary.get_index()>picker.get_index(),"Equipment selector precedes explanatory text "+slot)
+		check(not picker.accessibility_name.is_empty() and not picker.accessibility_description.is_empty(),"Accessible selected equipment "+slot)
 		check(picker.get_item_icon(picker.selected)!=null,"Selected actual module gear icon "+slot)
 		var scale:int=root.get_node("LocalProfile").profile.settings.get("UI scale",100)
 		check(picker.get_popup().get_theme_font_size("font_size")==roundi(18*scale/100.0),"Actual gear popup respects accessible UI scale "+slot)
@@ -95,6 +123,9 @@ func check_cards(shell:Node,normal:bool,scroll:ScrollContainer)->void:
 		var adapter:=shell.find_child(adapter_name,true,false) as OptionButton
 		var group:=shell.find_child(adapter_name+"Cards",true,false)
 		check(adapter!=null and group!=null and card.is_ancestor_of(adapter) and card.is_ancestor_of(group) and not adapter.visible,"Specialization belongs to same card; adapter hidden "+slot)
+		if group!=null:
+			for choice in group.find_children("*","Button",true,false):
+				check(not choice.accessibility_name.is_empty() and not choice.accessibility_description.is_empty(),"Accessible specialization "+slot)
 		if slot=="Secondary" and adapter!=null and group!=null:
 			var a:Button=group.get_node("ChoiceA/SelectA")
 			var stock:Button=group.get_node("ChoiceStock/SelectStock")
@@ -119,6 +150,17 @@ func check_fixed_header(shell:Node,launch:Button,back:Button,scroll:ScrollContai
 	var preview:=shell.find_child("FitPreview",true,false) as Control
 	var primary:=shell.find_child("PrimaryEquipmentCard",true,false) as Control
 	check(preview!=null and primary!=null and primary.get_global_rect().position.y>=preview.get_global_rect().end.y and primary.size.x>scroll.size.x*.85,"Equipment cards use full-width row below preview")
+	var rank:=shell.find_child("PreviewWeaponTier",true,false) as SpinBox
+	var source:=shell.find_child("FitSource",true,false) as OptionButton
+	check(preview!=null and not preview.accessibility_name.is_empty() and not preview.accessibility_description.is_empty(),"Fitting preview has accessible state")
+	check(source!=null and rank!=null and source.get_global_rect().position.y<rank.get_global_rect().position.y,"Fitting source before artwork-only tier")
+	check(source!=null and source.accessibility_name=="Fitting source" and rank!=null and "preview" in rank.accessibility_name.to_lower(),"Fitting and artwork-only controls distinct")
+	var scale:int=root.get_node("LocalProfile").profile.settings.get("UI scale",100)
+	if scale==100:
+		var primary_picker:=shell.find_child("FitPrimary",true,false) as OptionButton
+		if primary_picker==null:primary_picker=shell.find_child("ExpertFitPrimary",true,false) as OptionButton
+		check(primary_picker!=null and scroll.get_global_rect().encloses(primary_picker.get_global_rect()),"Primary selector visible without scrolling at default scale")
+
 	scroll.scroll_vertical=int(scroll.get_v_scroll_bar().max_value)
 	await process_frame;await process_frame
 	check(launch.get_global_rect()==launch_before and back.get_global_rect()==back_before,"Header does not move while fitting body scrolls")
@@ -134,6 +176,77 @@ func verify()->void:
 	var history:Dictionary=store._read_valid(OS.get_environment("PERF_FIXTURE"))
 	if history.is_empty():printerr("Missing generated historical profile");quit(2);return
 	var live:=root.get_node("LocalProfile")
+	store.profile=history.duplicate(true)
+	var mapping_before:Dictionary={}
+	for action in root.get_node("Access").ACTIONS:
+		mapping_before[action]=InputMap.action_get_events(action).duplicate()
+	var a:=InputEventJoypadButton.new();a.button_index=JOY_BUTTON_A;a.device=0;a.pressed=true
+	var b:=InputEventJoypadButton.new();b.button_index=JOY_BUTTON_B;b.device=0;b.pressed=true
+	check(a.is_action("ui_accept") and b.is_action("ui_cancel"),"Real A/B map to UI accept and cancel")
+	for action in mapping_before:
+		check(not a.is_action(action) and not b.is_action(action),"No controller menu event bound to combat "+action)
+	for scale in [100,175]:
+		live.profile.settings["UI scale"]=scale
+		Route.open_normal_title(self,store);await scene_changed;await process_frame
+		var identity:=current_scene
+		check(identity.options.has_node("BuildIdentity") and identity.options.get_node("BuildIdentity").get_index()>identity.options.get_node("ExitGame").get_index(),"Build identity stays subordinate to main actions")
+		await capture_panel("main-title-%d"%scale)
+		if scale==100:await joy_activate(identity.options.get_node("Campaign"))
+		else:await keyboard_activate(identity.options.get_node("Campaign"))
+		check(identity.options.has_node("CampaignModeTabs"),"Actual A or Enter opens campaign")
+		await joy(JOY_BUTTON_B)
+		check(identity.options.has_node("Campaign") and identity.options.get_node("Campaign").has_focus(),"Controller B returns to main menu with focus")
+		identity._settings("Controls");await process_frame;await process_frame
+		var bindings:Dictionary=live.profile.settings.duplicate(true)
+		identity._capture("primary_fire")
+		check(identity.capture=="primary_fire","Binding capture active")
+		await joy(JOY_BUTTON_A)
+		check(identity.capture=="primary_fire" and live.profile.settings==bindings,"A during capture never binds or activates a second action")
+		await joy(JOY_BUTTON_B)
+		check(identity.capture.is_empty() and live.profile.settings==bindings,"B cancels capture without modifying saved mappings")
+		await capture_panel("settings-controls-%d"%scale)
+		identity._settings("Display");await process_frame;await process_frame
+		await capture_panel("settings-display-%d"%scale)
+		if scale==100 and identity.display.available():
+			# The fixed portrait layout may exceed the CI desktop's usable
+			# area. Preview must start with a genuinely restorable native
+			# window, otherwise the runtime correctly chooses a safe fallback.
+			var layout_size:=root.size
+			var layout_position:=root.position
+			var saved:Dictionary=live.profile.settings.duplicate(true)
+			var original:Dictionary=identity.display.effective()
+			var safe:Dictionary=identity.display.default_config()
+			safe.frame_cap=original.frame_cap
+			safe.vsync=original.vsync
+			var placed:bool=await identity.display._apply(safe)
+			var previous:Dictionary=identity.display.effective()
+			check(placed and identity.display._matches(previous,previous.screen),"Native preview starts from a restorable work-area window")
+			check(live.profile.settings==saved,"Native test fixture placement does not save settings")
+			identity._settings("Display");await process_frame;await process_frame
+			var cap:=identity.options.find_child("DisplayFrameCap",true,false) as OptionButton
+			var apply:Button=identity.options.find_child("ApplyDisplay",true,false)
+			check(cap!=null and cap.item_count>1 and apply!=null and not apply.disabled,"Native reversible display controls available")
+			if cap!=null and cap.item_count>1 and apply!=null and not apply.disabled:
+				var choice:=(cap.selected+1)%cap.item_count
+				var next_cap:int=cap.get_item_metadata(choice)
+				cap.select(choice);cap.item_selected.emit(choice)
+				check(next_cap!=previous.frame_cap and identity.display_draft.frame_cap==next_cap,"Native frame limit proposal genuinely changes")
+				await joy_activate(apply)
+				var until:=Time.get_ticks_msec()+7000
+				while (not identity.display.previewing or identity.display.busy) and Time.get_ticks_msec()<until:await process_frame
+				check(identity.display.previewing and not identity.display.busy and Engine.max_fps==next_cap,"Native Apply enters reversible preview")
+				await joy(JOY_BUTTON_B)
+				until=Time.get_ticks_msec()+7000
+				while (identity.display.previewing or identity.display.busy) and Time.get_ticks_msec()<until:await process_frame
+				var restored:Dictionary=identity.display.effective()
+				check(not identity.display.previewing and not identity.display.busy and restored==previous and live.profile.settings==saved,"Native B reverts preview without saving")
+				if restored!=previous:print("Native display expected=",previous," actual=",restored," message=",identity.display.message)
+			# Restore the portrait geometry for all original layout assertions.
+			root.size=layout_size
+			root.position=layout_position
+			await process_frame;await process_frame
+			check(root.size==layout_size,"Native display test restores portrait layout fixture")
+		identity.queue_free();await process_frame;await process_frame
 	for known in [false,true]:
 		store.profile=history.duplicate(true) if known else store.fresh_profile()
 		var before:Dictionary=store.profile.duplicate(true)
@@ -167,6 +280,8 @@ func verify()->void:
 						check(not menu.is_processing_input() and menu.options.get_node(MODES[mode]).focus_mode==Control.FOCUS_NONE,"Underlying mode input and focus suspended")
 						await check_fixed_header(panel,launch,back,scroll)
 						await check_cards(panel,false,scroll)
+						if scale in [100,175]:await capture_panel("hangar-%s-%d"%[mode,scale])
+
 						if mode=="expert_bullet_campaign":
 							var cancel:=InputEventAction.new();cancel.action=&"ui_cancel";cancel.pressed=true
 							Input.parse_input_event(cancel);await process_frame
@@ -182,6 +297,8 @@ func verify()->void:
 			if normal_hangar!=menu and normal_hangar.options.has_node("LaunchLiveRoute"):
 				await check_fixed_header(normal_hangar.options,normal_hangar.options.get_node("LaunchLiveRoute"),normal_hangar.options.get_node("BackToCampaign"),normal_hangar._menu_scroll)
 				await check_cards(normal_hangar.options,true,normal_hangar._menu_scroll)
+				if known and scale in [100,175]:await capture_panel("hangar-normal-%d"%scale)
+
 			current_scene.queue_free();await process_frame;await process_frame
 		check(store.profile==before,"Menu actions preserve career records")
 		print("CAMPAIGN TABS "+("populated" if known else "fresh")+" complete scales=4")
@@ -252,6 +369,29 @@ func verify()->void:
 	check(sortie!=hangar and sortie.has_method("_show_results"),"Actual exported Normal sortie")
 	if sortie!=hangar and sortie.has_method("_show_results"):
 		sortie.set_physics_process(false);sortie._ship.set_physics_process(false)
+		var before_ammo:int=sortie.run.missile_charges
+		await joy(JOY_BUTTON_A);await joy(JOY_BUTTON_B)
+		check(sortie.run.missile_charges==before_ammo and not paused,"Active flight A/B does not spend charge or pause")
+		for scale in [100,125,150,175]:
+			live.profile.settings["UI scale"]=scale
+			sortie.apply_ui_scale();sortie._show_loadout();await process_frame;await process_frame
+			var strip:=sortie.find_child("CoreStatusStrip",true,false) as Control
+			check(strip!=null and strip.mouse_filter==Control.MOUSE_FILTER_IGNORE and strip.accessibility_name=="Flight status","Visible noninteractive accessible HUD")
+			if strip!=null:
+				check(strip.custom_minimum_size==Vector2(252,32)*scale/100.0 and root.get_visible_rect().encloses(strip.get_global_rect()),"HUD fits current scale")
+				check("Weapon tier %d of %d"%[sortie.run.primary_tier,sortie.run.primary_tier_cap] in strip.accessibility_description and "secondary charges" in strip.accessibility_description and "shields" in strip.accessibility_description,"HUD announces current exact resources")
+			if scale in [100,175]:await capture_panel("flight-hud-%d"%scale)
+			var nav:=sortie.get_node("Navigation")
+			nav._pause();await process_frame;await process_frame
+			check(paused and nav.panel.visible,"Actual pause panel opens")
+			var resume:Button=nav.options.find_child("Resume",true,false)
+			if resume==null:
+				for button in nav.options.find_children("*","Button",true,false):
+					if button.text=="Resume":resume=button;break
+			check(resume!=null and resume.has_focus() and root.get_visible_rect().encloses(resume.get_global_rect()),"Pause Resume is clearly visible and focused")
+			if scale in [100,175]:await capture_panel("flight-pause-%d"%scale)
+			await joy(JOY_BUTTON_B)
+			check(not paused and not nav.panel.visible,"Controller B resumes paused sortie")
 		for scale in [100,125,150,175]:
 			live.profile.settings["UI scale"]=scale
 			sortie.apply_ui_scale();sortie._show_results()
@@ -363,7 +503,9 @@ func verify()->void:
 			lab=current_scene;launch=lab.launch
 			check(lab.isolate.button_pressed and lab.seed_text.text=="3" and lab.packet.get_selected_metadata().wave==expected_wave and int(lab.rank.value)==expected_rank,"Actual return restores current exact packet selection")
 		var back:Button=launch.get_parent().get_child(0)
-		await activate(back);await process_frame;await process_frame
+		if scale==175:await joy(JOY_BUTTON_B)
+		else:await activate(back)
+		await process_frame;await process_frame
 		check(current_scene!=lab and current_scene.options.has_node("TestLab") and current_scene.options.get_node("TestLab").has_focus(),"Actual Lab Back restores Extras focus")
 	current_scene.queue_free();await process_frame;await process_frame
 	boot.free()

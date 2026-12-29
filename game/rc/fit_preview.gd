@@ -19,13 +19,22 @@ var _draft: Dictionary = {}
 var _valid := false
 var preview_tier := 3
 var tier_model: Dictionary = {}
+var _compact := false
+var _ui_percent := 100
+
+# Only the current campaign asks for the more concise visual panel.
+func configure_compact(scale_percent:int)->void:
+	_compact=true
+	_ui_percent=scale_percent
 const TierVisual := preload("res://art/vanguard/tier_visual.gd")
 
 func _ready() -> void:
 	_aim_target=load(AIM_TARGET_PATH) as Texture2D
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	clip_contents = true
-	custom_minimum_size = Vector2(220, 339)
+	custom_minimum_size = Vector2(220, 270 if _compact else 339)
+	if _compact and _ui_percent>=150:custom_minimum_size.y=290
+	accessibility_name="Fitted ship and representative weapon pattern"
 	_fittings = Hull.instantiate()
 	_fittings.name = "ActualFittings"
 	add_child(_fittings)
@@ -38,6 +47,8 @@ func _ready() -> void:
 func _layout() -> void:
 	if is_instance_valid(_fittings):
 		_fittings.position = Vector2(size.x * 0.5, _body_height() * 0.64)
+		if _compact:
+			_fittings.scale=Vector2.ONE*clampf(_body_height()/92.0,1.9,3.0)
 	queue_redraw()
 
 func set_draft(draft: Dictionary) -> void:
@@ -53,6 +64,7 @@ func set_draft(draft: Dictionary) -> void:
 		tier_model=TierVisual.describe(draft.gear.primary,preview_tier)
 		_valid = _fittings._gear == draft.gear
 	_fittings.visible = _valid
+	accessibility_description=("Tier %d artwork preview. Primary %s; secondary %s, path %s; utility %s, path %s."%[preview_tier,_draft.gear.primary.replace("_"," ").capitalize(),_draft.gear.secondary.replace("_"," ").capitalize(),_draft.get("secondary_path","Stock"),_draft.gear.utility.replace("_"," ").capitalize(),_draft.get("utility_path","Stock")]) if _valid else "Unavailable fitting."
 	tier_preview_changed.emit(String(tier_model.get("label","Unavailable")) if _valid else "Unavailable")
 	_layout()
 
@@ -190,9 +202,9 @@ func _draw_secondary_sample() -> void:
 			var at := point+Vector2.UP*depth
 			SecondaryArt.anchor_link(self,at-Vector2.RIGHT*span,at+Vector2.RIGHT*span,false,false,false,true)
 			readout = "  %.2f s" % float(sample.firing.arm)
-	draw_string(ThemeDB.fallback_font,box.position+Vector2(62,17),"Secondary preview",HORIZONTAL_ALIGNMENT_LEFT,width-65,13,ink)
-	var label := "Stock" if path=="Stock" else "Path %s · rank 5 sample"%path
-	draw_string(ThemeDB.fallback_font,box.position+Vector2(62,33),label+readout,HORIZONTAL_ALIGNMENT_LEFT,width-65,11,Color("e0edf5"))
+	draw_string(ThemeDB.fallback_font,box.position+Vector2(62,17),"Secondary" if _compact else "Secondary preview",HORIZONTAL_ALIGNMENT_LEFT,width-65,15 if _compact else 13,ink)
+	var label := "Stock" if path=="Stock" else ("Path %s · R5"%path if _compact else "Path %s · rank 5 sample"%path)
+	draw_string(ThemeDB.fallback_font,box.position+Vector2(62,34),label+readout,HORIZONTAL_ALIGNMENT_LEFT,width-65,14 if _compact else 11,Color("e0edf5"))
 
 
 func _draw_utility_sample() -> void:
@@ -205,4 +217,4 @@ func _draw_utility_sample() -> void:
 	draw_rect(box,Color("476575"),false,1)
 	var ink := Color("a6e7d8")
 	UtilityArt.glyph(self,box.position+Vector2(16,12),id,path,ink)
-	draw_string(ThemeDB.fallback_font,box.position+Vector2(34,17),"%s · %s"%[UtilityArt.LABELS[id],path],HORIZONTAL_ALIGNMENT_LEFT,width-36,12,ink)
+	draw_string(ThemeDB.fallback_font,box.position+Vector2(34,17),"%s · %s"%[UtilityArt.LABELS[id],path],HORIZONTAL_ALIGNMENT_LEFT,width-36,14 if _compact else 12,ink)

@@ -23,26 +23,37 @@ const BOSS_RECOVERY := ["warden_plasma_cannon","warden_missile_rack","warden_shi
 static func preview_row(parent: BoxContainer, scale_percent: int, rank: int, on_rank: Callable = Callable(), compact:=false) -> Dictionary:
 	# Current Hangars put the controls beside the fitted ship, then give every
 	# equipment card the full page width. Older shells retain the prior row.
+	var current:=compact and preload("res://rc/private_scope.gd").cyclic_active()
+	# Keep the visual schematic shallow enough to expose the actual fitting
+	# choices at the top of the scroll, without moving the fixed launch header.
 	var arrangement: BoxContainer = HBoxContainer.new() if compact or scale_percent == 100 else VBoxContainer.new()
 	arrangement.add_theme_constant_override("separation",14)
 	parent.add_child(arrangement)
 	var visual := VBoxContainer.new()
-	visual.custom_minimum_size.x = 240 if compact or scale_percent==100 else 0
+	visual.custom_minimum_size.x = 250 if current else (240 if compact or scale_percent==100 else 0)
 	visual.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	arrangement.add_child(visual)
 	var heading := _label(visual,"Fitted ship",scale_percent)
 	heading.add_theme_color_override("font_color",Console.CYAN)
 	var fitted := Preview.new()
 	fitted.name = "FitPreview"
+	if current:fitted.configure_compact(scale_percent)
 	visual.add_child(fitted)
 	var controls:=visual
+	var source_slot:VBoxContainer
 	if compact:
 		controls=VBoxContainer.new()
 		controls.name="FitPreviewControls"
 		controls.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 		controls.add_theme_constant_override("separation",8)
 		arrangement.add_child(controls)
-		var title:=_label(controls,"Preview only · weapon tier",scale_percent)
+		if current:
+			source_slot=VBoxContainer.new()
+			source_slot.name="FittingSourceControls"
+			controls.add_child(source_slot)
+			var fitting:=_label(source_slot,"Fitting source",scale_percent)
+			fitting.add_theme_color_override("font_color",Console.CYAN)
+		var title:=_label(controls,"Weapon tier · preview only" if current else "Preview only · weapon tier",scale_percent)
 		title.add_theme_color_override("font_color",Console.CYAN)
 	var spinner := SpinBox.new()
 	spinner.name = "PreviewWeaponTier"
@@ -51,6 +62,8 @@ static func preview_row(parent: BoxContainer, scale_percent: int, rank: int, on_
 	spinner.value = clampi(rank,1,30)
 	if preload("res://rc/private_scope.gd").cyclic_active():
 		spinner.tooltip_text="Art preview, tiers 1–30 across all modes. Changing this does not change your sortie entry tier."
+		spinner.accessibility_name="Weapon tier artwork preview"
+		spinner.accessibility_description=spinner.tooltip_text
 	controls.add_child(spinner)
 	if not compact:_label(controls,"Preview only",scale_percent)
 	var feature := _label(controls,"",scale_percent)
@@ -59,14 +72,17 @@ static func preview_row(parent: BoxContainer, scale_percent: int, rank: int, on_
 	spinner.value_changed.connect(func(value:float):
 		fitted.set_preview_tier(int(value))
 		if on_rank.is_valid():on_rank.call(int(value)))
-	_label(controls,"Dashed = delayed fire",scale_percent)
+	var legend:=_label(controls,"Dashed = delayed fire",scale_percent)
+	if current:
+		legend.add_theme_color_override("font_color",Console.MUTED)
+		legend.add_theme_font_size_override("font_size",roundi(14*scale_percent/100.0))
 	var equipment:=VBoxContainer.new()
 	equipment.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	(parent if compact else arrangement).add_child(equipment)
-	if compact:
+	if compact and not current:
 		var fitting:=_label(controls,"Fitting source",scale_percent)
 		fitting.add_theme_color_override("font_color",Console.CYAN)
-	return {"preview":fitted,"equipment":equipment,"rank_control":spinner,"source_slot":controls if compact else equipment}
+	return {"preview":fitted,"equipment":equipment,"rank_control":spinner,"source_slot":source_slot if current else (controls if compact else equipment)}
 
 ## Shared, collapsed by default so the launch controls remain prominent.
 static func recovery_roadmap(parent:BoxContainer,store:Node,scale_percent:int)->Button:
@@ -78,6 +94,8 @@ static func recovery_roadmap(parent:BoxContainer,store:Node,scale_percent:int)->
 			if id in store.profile.owned_modules:owned_count+=1
 	var overview:="Equipment recovery · %d/22 owned"%owned_count
 	opener.text=overview
+	opener.accessibility_name="Equipment recovery"
+	opener.accessibility_description=overview
 	Console.ceramic_briefing_button(opener,false)
 	opener.add_theme_font_size_override("font_size",int(18*scale_percent/100.0))
 	parent.add_child(opener)
@@ -187,7 +205,7 @@ static func equipment_card(parent:VBoxContainer,slot:String,scale:int)->VBoxCont
 	parent.add_child(frame)
 	var body:=VBoxContainer.new()
 	body.name="CardBody"
-	body.add_theme_constant_override("separation",6)
+	body.add_theme_constant_override("separation",5 if preload("res://rc/private_scope.gd").cyclic_active() else 6)
 	frame.add_child(body)
 	var heading:=HBoxContainer.new()
 	body.add_child(heading)
@@ -209,10 +227,19 @@ static func equipment_card(parent:VBoxContainer,slot:String,scale:int)->VBoxCont
 
 
 static func refresh_equipment_cards(parent:Node,draft:Dictionary,rank:int)->void:
+	var current:=preload("res://rc/private_scope.gd").cyclic_active()
 	for slot:String in ["primary","secondary","utility"]:
 		var frame:=parent.find_child(slot.capitalize()+"EquipmentCard",true,false)
 		if frame==null:continue
 		var summary:=frame.get_node("CardBody/RoleSummary") as Label
+		var body:=summary.get_parent()
+		var picker:OptionButton
+		for child in body.get_children():
+			if child is OptionButton and not String(child.name).ends_with("Path"):
+				picker=child
+				break
+		if current and picker!=null and summary.get_index()<picker.get_index():
+			body.move_child(summary,picker.get_index())
 		var id:String=draft.gear.get(slot,"")
 		if id not in Fit.Modules.active_slot(slot):
 			summary.text="Unavailable saved module"
@@ -221,12 +248,15 @@ static func refresh_equipment_cards(parent:Node,draft:Dictionary,rank:int)->void
 			"primary":summary.text=Fit.Modules.EFFECTS.get(id,"")+"\nPreview: "+_primary_stats(id,rank)
 			"secondary":summary.text=short_secondary_help(id)+" · %d charge%s"%[_secondary_stock(id),"" if _secondary_stock(id)==1 else "s"]
 			"utility":summary.text=Fit.Modules.EFFECTS.get(id,"")
+		if is_instance_valid(picker) and current:
+			picker.accessibility_description=summary.text.replace("\n",". ")
 
 
 static func owned_options(picker:OptionButton,slot:String,owned:Array,selected:String,scale:=100)->void:
 	picker.clear()
 	picker.fit_to_longest_item=false
 	var current:=preload("res://rc/private_scope.gd").cyclic_active()
+	if current:picker.accessibility_name={"primary":"Primary weapon","secondary":"Secondary weapon","utility":"Utility"}[slot]
 	var icon_width:=roundi(24*scale/100.0) if current else 24
 	picker.add_theme_constant_override("icon_max_width",icon_width)
 	picker.get_popup().add_theme_constant_override("icon_max_width",icon_width)
@@ -250,6 +280,8 @@ static func fit_source(store:Node,carried:Dictionary,selected:int,last_draft:Dic
 	var picker:=OptionButton.new()
 	picker.name="FitSource"
 	picker.fit_to_longest_item=false
+	picker.accessibility_name="Fitting source"
+	picker.accessibility_description="Choose equipped gear, a carried or last fit, or a saved preset."
 	if preload("res://rc/private_scope.gd").cyclic_active():picker.get_popup().add_theme_font_size_override("font_size",roundi(18*scale/100.0))
 	picker.add_item("Equipped gear")
 	picker.set_item_metadata(0,-1)
@@ -346,6 +378,7 @@ static func refresh_path_cards(picker:OptionButton,draft:Dictionary,utility:bool
 		button.set_pressed_no_signal(selected)
 		button.text=path+(" ✓" if selected else "")
 		button.disabled=picker.is_item_disabled(i)
+		button.accessibility_name=("%s specialization: %s"%["Utility" if utility else "Secondary weapon",path])
 		var caption:String=("Fixed steering" if id==Fit.Utility.ENGINE else "No bonus") if utility and i==0 else ("Standard pattern" if i==0 else labels[i-1])
 		var value:String=_utility_stats(id,candidate,owned) if utility else _secondary_stats(id,path)
 		var prefix:=module_label(id)+" "+path
@@ -358,6 +391,7 @@ static func refresh_path_cards(picker:OptionButton,draft:Dictionary,utility:bool
 		else:
 			button.tooltip_text=utility_path_help(id,path) if utility else label.text
 			label.tooltip_text=button.tooltip_text
+		button.accessibility_description=label.text.replace("\n",". ")+(". "+button.tooltip_text if button.tooltip_text!=label.text else "")
 		label.add_theme_color_override("font_color",Console.MUTED if button.disabled else (Console.CYAN if selected else Console.TEXT))
 static func module_label(id: String) -> String:
 	return Fit.Utility.LABELS.get(id, id.replace("_", " ").capitalize())
