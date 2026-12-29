@@ -34,7 +34,7 @@ static func _apply_existing(enc:CombatEncounter,w:WaveDefinition,route:String)->
 	var id:StringName=floor[w.id][0] if floor.has(w.id) else hw[w.id]
 	var slots:=w.spawns.filter(func(a):return a.id==id)
 	if slots.size()!=1:return {"ok":false,"reason":"missing selected actor"}
-	var catalog:=Catalog.new(enc)
+	var catalog:=Catalog.construction_indexes(enc)
 	var a:SpawnEvent=slots[0];var e:EnemyDefinition=catalog.enemies[a.enemy_id]
 	var clear:WaveClear=catalog.clears[w.clear_id]
 	var uses:=0
@@ -64,7 +64,7 @@ static func apply_packet(enc:CombatEncounter,w:WaveDefinition,route:String,revis
 	if revision not in [VERSION,2]:return {"ok":false,"reason":"unknown source revision"}
 	var baseline:=_apply_existing(enc,w,route)
 	if not baseline.ok or revision==VERSION:return baseline
-	var cat:=Catalog.new(enc);var clear:WaveClear=cat.clears[w.clear_id]
+	var cat:=Catalog.construction_indexes(enc);var clear:WaveClear=cat.clears[w.clear_id]
 	var changes:Array[Dictionary]=[]
 	for a:SpawnEvent in w.spawns:
 		var def:EnemyDefinition=cat.enemies[a.enemy_id]

@@ -83,6 +83,20 @@ func _init(encounter: Encounter, field: Rect2 = CombatField.CLASSIC) -> void:
 			errors.append("Timed drop '%s' must be a pickup." % drop.reward_id)
 
 
+# Construction helpers sometimes only need exact first-by-ID lookup while
+# building a candidate that is not yet a complete encounter. This is NOT a
+# Catalog validation result and carries no acceptance/error status. Every
+# authored/admitted candidate must still build its full validating Catalog.
+static func construction_indexes(encounter:Encounter)->Dictionary:
+	return {"enemies":_construction_index(encounter.enemies),"routes":_construction_index(encounter.routes),"clears":_construction_index(encounter.clear_conditions)}
+
+static func _construction_index(resources:Array)->Dictionary[StringName,Resource]:
+	var result:Dictionary[StringName,Resource]={}
+	for item in resources:
+		if item!=null and not String(item.id).strip_edges().is_empty() and not result.has(item.id):result[item.id]=item
+	return result
+
+
 func _index(resources: Array, label: String) -> Dictionary[StringName, Resource]:
 	var result: Dictionary[StringName, Resource] = {}
 	for item in resources:
