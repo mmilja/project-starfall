@@ -630,9 +630,39 @@ static func compile(base:Dictionary,seed:Dictionary,rules:Dictionary,lab_seed:=f
 	manifest.make_read_only()
 	return manifest
 
+# Independently reconstructed reference, restricted to the fixed RC7 bank.
+static var _reference_cache := preload("res://shared/verification_reference_cache.gd").new()
+
 static func verify(candidate:Dictionary)->bool:
 	if not candidate.is_read_only() or not candidate.get("ok",false) or not candidate.get("encounter") is CombatEncounter:return false
-	var expected:=compile(candidate.base,candidate.seed,candidate.rules,candidate.get("lab_seed",false),candidate.get("return_rules",[]),candidate.get("demo_rules",[]),candidate.has("normal_ramp"))
+	var eligible:bool=load("res://rc/private_scope.gd").cyclic_active() and not candidate.get("lab_seed",true) and candidate.get("base") is Dictionary and candidate.base.get("pressure_revision",0)==20
+	var expected:Dictionary=_reference_cache.get_reference(candidate) if eligible else {}
+	if expected.is_empty():
+		expected=compile(candidate.base,candidate.seed,candidate.rules,candidate.get("lab_seed",false),candidate.get("return_rules",[]),candidate.get("demo_rules",[]),candidate.has("normal_ramp"))
+		if eligible and expected.get("ok",false):
+			var snapshot:=expected.duplicate()
+			if expected.has("demo_specs"):
+				# Every reconstructed spec references the exact verified base;
+				# store only its independent scalar facts in the reference cache.
+				var specs:Array[Dictionary]=[]
+				for spec in expected.demo_specs:
+					var plain:Dictionary=spec.duplicate()
+					plain.erase("reference")
+					specs.append(plain)
+				snapshot.demo_specs=specs
+			_reference_cache.remember(candidate,snapshot,["base","encounter","demo_base"])
+	else:
+		if _mode(candidate.base,candidate.seed,candidate.get("lab_seed",false)).is_empty():return false
+		if expected.has("demo_specs"):
+			# Recreate the same reference comparison after base revalidation.
+			var restored:=expected.duplicate()
+			var specs:Array[Dictionary]=[]
+			for spec in expected.demo_specs:
+				var bound:Dictionary=spec.duplicate()
+				bound.reference=candidate.base
+				specs.append(bound)
+			restored.demo_specs=specs
+			expected=restored
 	if not expected.ok or expected.size()!=candidate.size():return false
 	for key in expected:
 		if key not in ["base","encounter","demo_base"] and candidate.get(key)!=expected[key]:return false

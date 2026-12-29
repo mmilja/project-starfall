@@ -1,0 +1,70 @@
+name: RC7 verification reference integrity
+
+on:
+  pull_request:
+    types: [labeled, synchronize, reopened]
+
+concurrency:
+  group: rc7-reference-cache-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+# Opt-in candidate test only. Keep the existing required Windows release
+# verifier and full checkpoint. No upload of candidate PCK or user data.
+jobs:
+  source-reference-integrity:
+    if: github.event.pull_request.head.repo.full_name == github.repository && contains(github.event.pull_request.labels.*.name, 'rc7-reference-cache-check')
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        route: [orbital_defense, dead_colony, crimson_nebula, the_hive, event_horizon, final_armada]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - name: Install exact matching editor
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 2 https://github.com/godotengine/godot-builds/releases/download/4.7.2-stable/Godot_v4.7.2-stable_linux.x86_64.zip -o "$RUNNER_TEMP/godot.zip"
+          unzip -q "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP/godot"
+          godot="$RUNNER_TEMP/godot/Godot_v4.7.2-stable_linux.x86_64"
+          "$godot" --version | grep -q '^4\.7\.2\.stable\.official\.ed1daf0bf'
+          echo "GODOT_EXACT=$godot" >> "$GITHUB_ENV"
+      - name: Export isolated local pack and verify real entry and Retry
+        env:
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$HEAD_SHA"
+          python tools/package_rc7_l42_cyclic.py --godot "$GODOT_EXACT" --output-dir "$RUNNER_TEMP/reference-pack" --pack-only
+      - name: Verify both source roots per mode with independent profile directories
+        env:
+          ROUTE: ${{ matrix.route }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          modes=(normal_campaign_contract_v1 expert_foundation_contract_v1 bullet_campaign_contract_v1 expert_bullet_campaign_contract_v1)
+          pids=()
+          for mode in "${modes[@]}"; do
+            mkdir -p "$RUNNER_TEMP/ref-$mode"
+            (
+              XDG_DATA_HOME="$RUNNER_TEMP/ref-$mode" XDG_CONFIG_HOME="$RUNNER_TEMP/ref-$mode" XDG_CACHE_HOME="$RUNNER_TEMP/ref-$mode" \
+                "$GODOT_EXACT" --headless --main-pack "$RUNNER_TEMP/reference-pack/ProjectStarfall.pck" --script "$GITHUB_WORKSPACE/tools/rc7_reference_cache_smoke.gd" -- "$ROUTE" "$mode" \
+                > "$RUNNER_TEMP/ref-$mode.log" 2>&1
+            ) &
+            pids+=("$!")
+          done
+          status=0
+          for i in "${!pids[@]}"; do
+            mode="${modes[$i]}"
+            if ! wait "${pids[$i]}"; then status=1; fi
+            cat "$RUNNER_TEMP/ref-$mode.log"
+            if ! grep -Eq '^REFERENCE CACHE checks=[0-9]+ failures=0$' "$RUNNER_TEMP/ref-$mode.log"; then status=1; fi
+            if grep -Eq '^SCRIPT ERROR:|^ERROR:' "$RUNNER_TEMP/ref-$mode.log"; then status=1; fi
+          done
+          exit "$status"
