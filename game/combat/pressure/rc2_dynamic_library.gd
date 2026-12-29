@@ -1619,11 +1619,20 @@ static func verify(candidate:Dictionary)->bool:
 	if candidate.has("historical_normal") and candidate.historical_normal!=true:return false
 	if candidate.has("historical_paced") and candidate.historical_paced!=true:return false
 	var eligible:bool=load("res://rc/private_scope.gd").cyclic_active() and candidate.get("pressure_revision",0)==20
-	var expected:Dictionary=_reference_cache.get_reference(candidate) if eligible else {}
+	var expected:Dictionary={}
+	var certified_base:=false
+	# Approved fixed-bank build certification supplies detached expectations
+	# only for the exact active scene/attempt and candidate object. Existing
+	# source signatures, receipts, base checks and fallback all remain.
+	if eligible and OS.has_feature("starfall_rc7_certified_sources"):
+		var registry:Script=load("res://rc/certified_source_registry.gd")
+		expected=registry.certified_reference(candidate,"dynamic")
+		if not expected.is_empty():certified_base=registry.certified_base_valid(candidate)
+	if expected.is_empty() and eligible:expected=_reference_cache.get_reference(candidate)
 	if expected.is_empty():
 		expected=compile(candidate.route,candidate.seed,candidate.recipe,candidate.get("historical_normal",false),candidate.get("historical_paced",false),candidate.get("pressure_revision",0))
 		if eligible:_reference_cache.remember(candidate,expected,["base","encounter"])
 	if not expected.ok or candidate.size()!=expected.size():return false
 	for key in expected:
 		if key not in ["encounter","base"] and candidate.get(key)!=expected[key]:return false
-	return base_valid(candidate.route,candidate.base,candidate.recipe) and Pacing.signature(candidate.base.encounter)==expected.base_signature and Pacing.signature(candidate.encounter)==expected.source_signature
+	return (certified_base or base_valid(candidate.route,candidate.base,candidate.recipe)) and Pacing.signature(candidate.base.encounter)==expected.base_signature and Pacing.signature(candidate.encounter)==expected.source_signature

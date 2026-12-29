@@ -51,7 +51,7 @@ def verify_transition_evidence(measurements):
         raise RuntimeError("Invalid repeated-root evidence")
 
 
-def run_one(args, variant, mode, route):
+def run_one(args, variant, mode, route, expectation=None):
     pack = getattr(args, variant).resolve()
     root = args.output.resolve() / f"{mode}-{route}" / variant
     root.mkdir(parents=True, exist_ok=True)
@@ -72,6 +72,8 @@ def run_one(args, variant, mode, route):
         command += ["--", mode, route]
         if args.transition_frames:
             command.append("--transition-frames")
+        if expectation:
+            command.append("--expect-" + expectation)
         print(f"Starting {mode}/{route} {variant}", flush=True)
         # Stream stage receipts instead of hiding long transitions until exit.
         proc = subprocess.Popen(command, env=env, stdout=subprocess.PIPE,
