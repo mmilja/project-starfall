@@ -13,7 +13,8 @@ import subprocess
 import tempfile
 import time
 
-READY = "R01 PRIVATE CORE READY: isolated settings and campaign; live Core entry"
+ENTRY_READY = "R01 PRIVATE CORE READY: isolated settings and campaign; live Core entry"
+READY = "RC7 TITLE FRAME READY: deferred combat offer"
 PROFILE_NAMESPACE = Path("Godot/app_userdata/Project Starfall RC7 L42 Cyclic/c16-probe/rc2/human-session.save")
 POLL_SECONDS = 0.02
 
@@ -29,7 +30,7 @@ def observe_logged_process(command, env, cwd, log, marker=READY):
     live title timing. No artificial process timeout is introduced.
     """
     start = time.monotonic_ns()
-    first_log_ms = renderer_ms = ready_ms = None
+    first_log_ms = renderer_ms = entry_ms = ready_ms = None
     renderer_line = None
     ready_live = False
     with subprocess.Popen(command, env=env, cwd=cwd,
@@ -52,6 +53,8 @@ def observe_logged_process(command, env, cwd, log, marker=READY):
                     if line.startswith("OpenGL API "):
                         renderer_ms, renderer_line = elapsed, line
                         break
+            if ENTRY_READY in output and entry_ms is None:
+                entry_ms = elapsed
             if marker in output and ready_ms is None:
                 ready_ms = elapsed
                 ready_live = not finished and proc.poll() is None
@@ -64,6 +67,7 @@ def observe_logged_process(command, env, cwd, log, marker=READY):
     if code or output.count(marker) != 1 or errors:
         raise RuntimeError(f"Native title boot failed (exit={code}): {output[-1800:]}")
     return {"first_log_observed_ms": first_log_ms, "renderer_observed_ms": renderer_ms,
+            "entry_observed_ms": entry_ms,
             "renderer_line": renderer_line, "angle_fallback": "switching to ANGLE" in output,
             "ready_observed_ms": ready_ms,
             "ready_observed_while_running": ready_live, "exit_observed_ms": elapsed}
@@ -102,6 +106,8 @@ def measure_native_boot(exe, pack, proof, fixture, fixture_sha, output):
                 if headless:
                     command.insert(1, "--headless")
                 row = observe_logged_process(command, env, exe.parent, log)
+                if row["entry_observed_ms"] is None:
+                    raise RuntimeError("Initial title entry marker missing")
                 if populated and digest(profile) != fixture_sha:
                     raise RuntimeError("Native title boot modified the generated historical profile")
                 row["populated_profile_unchanged"] = True if populated else None
@@ -114,6 +120,6 @@ def measure_native_boot(exe, pack, proof, fixture, fixture_sha, output):
     receipt = {"commit": proof["commit"], "tree": proof["tree"], "game_tree": proof["game_tree"],
                "exe_sha256": proof["exe_sha256"], "pack_sha256": proof["pack_sha256"],
                "fixture_sha256": fixture_sha, "audio_driver": "Dummy", "poll_seconds": POLL_SECONDS,
-               "time_basis": "process start to observed native title log; an upper bound, not first-pixel timing", "results": results}
+               "time_basis": "process start to deferred-combat idle-title marker after a complete process frame; an upper bound, not first-pixel timing", "results": results}
     (output / "native-startup.json").write_text(json.dumps(receipt, indent=2) + "\n", encoding="utf-8")
     return receipt
