@@ -1248,7 +1248,28 @@ static func clean_count_ingress(w:WaveDefinition,cat:Catalog)->bool:
 				else:overlap=0
 	return true
 
+# Pure sample cache: canonical exact binary inputs contain the actual path
+# coordinates, duration and start, never a resource identity or approval.
+const MAX_INGRESS_SAMPLE_CACHE:=256
+const MAX_CACHED_INGRESS_TICKS:=1024
+static var _ingress_sample_cache:Dictionary={}
+static func _copy_ingress_samples(source:Dictionary)->Dictionary:
+	var copy:=source.duplicate(false)
+	copy.positions=source.positions.duplicate()
+	copy.visible=source.visible.duplicate()
+	return copy
+
 static func _ingress_pose_samples(path:FlightRoute,start:float)->Dictionary:
+	var count:=maxi(0,floori((start+path.travel_seconds)*60)-ceili(start*60))
+	if count>MAX_CACHED_INGRESS_TICKS or path.points.size()>32:return _ingress_pose_samples_uncached(path,start)
+	var key:=var_to_bytes([path.points,path.travel_seconds,start]).hex_encode()
+	if _ingress_sample_cache.has(key):return _copy_ingress_samples(_ingress_sample_cache[key])
+	var result:=_ingress_pose_samples_uncached(path,start)
+	if _ingress_sample_cache.size()>=MAX_INGRESS_SAMPLE_CACHE:_ingress_sample_cache.erase(_ingress_sample_cache.keys()[0])
+	_ingress_sample_cache[key]=_copy_ingress_samples(result)
+	return result
+
+static func _ingress_pose_samples_uncached(path:FlightRoute,start:float)->Dictionary:
 	var first:=ceili(start*60);var last:=floori((start+path.travel_seconds)*60)
 	var count:=maxi(0,last-first)
 	var positions:=PackedVector2Array();positions.resize(count)
