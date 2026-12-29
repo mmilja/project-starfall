@@ -30,6 +30,17 @@ func click(button:Button)->void:
 	var release:=InputEventMouseButton.new();release.button_index=MOUSE_BUTTON_LEFT;release.position=point;release.global_position=point;release.pressed=false
 	Input.parse_input_event(release);await process_frame;await process_frame
 
+# Optional native panel-only evidence. The caller must pass an explicit
+# output directory. Headless checks never depend on the renderer or image IO.
+func capture_panel(name:String)->void:
+	var folder:=OS.get_environment("RC7_UI_CAPTURE_DIR")
+	if folder.is_empty() or DisplayServer.get_name()=="headless":return
+	await RenderingServer.frame_post_draw
+	var image:=root.get_texture().get_image()
+	var result:=DirAccess.make_dir_recursive_absolute(folder)
+	check(result==OK and image!=null and not image.is_empty() and image.save_png(folder.path_join(name+".png"))==OK,"Native panel capture "+name)
+
+
 func title_for()->Node:
 	Route.open_normal_title(self,store);await scene_changed;await process_frame
 	var title:=current_scene
@@ -169,7 +180,31 @@ func verify()->void:
 			current_scene.queue_free();await process_frame;await process_frame
 		check(store.profile==before,"Menu actions preserve career records")
 		print("CAMPAIGN TABS "+("populated" if known else "fresh")+" complete scales=4")
-	# Check actual Normal Hangar at default scale; opening does not launch a sortie.
+	# The populated fixture exposes all real standalone replays. Their initial
+	# preview is the actual authored entry, even when the previous view was T30.
+	live.profile.settings["UI scale"]=100
+	var base_ranks:Array=preload("res://profile/campaign_rank_carry.gd").NORMAL_BASE
+	for i in Route.CHAIN.size():
+		var replay_menu:=await title_for()
+		var route:String=Route.CHAIN[i]
+		await activate(replay_menu.options.get_node("Replay"+route.to_pascal_case()))
+		var replay:=current_scene
+		var preview:=replay.options.find_child("PreviewWeaponTier",true,false) as SpinBox
+		var status:=replay.options.get_node("FitStatus") as Label
+		check(int(preview.value)==base_ranks[i] and "entry T%d / 20"%base_ranks[i] in status.text,"Actual route preview and visible status use true entry "+route)
+		preview.value=30
+		check("entry T%d / 20"%base_ranks[i] in status.text and "Art preview" in preview.tooltip_text,"T30 art-only view does not change entry")
+		if i==Route.CHAIN.size()-1:
+			preview.value=base_ranks[i]
+			await capture_panel("normal-final-armada-entry")
+			preview.value=30
+			await activate(replay.options.get_node("LaunchLiveRoute"));await process_frame;await process_frame
+			check(current_scene!=replay and current_scene.run.primary_tier==base_ranks[i] and current_scene.run.primary_tier_cap==20,"Actual Final Armada launch uses entry T9 despite preview T30")
+		else:
+			await activate(replay.options.get_node("BackToCampaign"));await process_frame
+			check(current_scene.options.get_node("Replay"+route.to_pascal_case()).has_focus(),"Replay Back restores original focus")
+		current_scene.queue_free();await process_frame;await process_frame
+	# Check actual Normal Hangar at default scale.
 	live.profile.settings["UI scale"]=100
 	var menu:=await title_for()
 	await activate(menu.options.get_node("StartNormalRouteQualification"))
@@ -211,6 +246,7 @@ func verify()->void:
 			live.profile.settings["UI scale"]=scale
 			sortie.apply_ui_scale();sortie._show_results()
 			await process_frame;await process_frame
+			if scale in [100,175]:await capture_panel("result-layout-fixture-%d"%scale)
 			var retry:=sortie.get_node("%RetryButton") as Button
 			var back:=sortie.get_node("%DefeatReturnButton") as Button
 			var detail:=sortie.get_node("%FinalScore").get_parent().get_node("ResultsProgress") as ScrollContainer
@@ -251,6 +287,7 @@ func verify()->void:
 				check(picker.get_item_text(i)==preload("res://rc/campaign_fit_view.gd").module_label(picker.get_item_metadata(i)),"Lab module caption matches catalog")
 		var launch:Button=lab.launch
 		check(Rect2(Vector2.ZERO,root.get_visible_rect().size).encloses(launch.get_global_rect()) and not lab.page.is_ancestor_of(launch),"Visible fixed Lab launch action scale=%d rect=%s viewport=%s"%[scale,launch.get_global_rect(),root.get_visible_rect()])
+		if scale in [100,175]:await capture_panel("test-lab-%d"%scale)
 		var back:Button=launch.get_parent().get_child(0)
 		await activate(back);await process_frame;await process_frame
 		check(current_scene!=lab and current_scene.options.has_node("TestLab") and current_scene.options.get_node("TestLab").has_focus(),"Actual Lab Back restores Extras focus")

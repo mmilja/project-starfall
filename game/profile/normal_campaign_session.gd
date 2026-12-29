@@ -265,13 +265,9 @@ func bind_sortie(store: Node, route: String, scene: Node, fit: Dictionary = {}) 
 	if _lab_rank > 0: recovery.entry_tier = _lab_rank
 	if (_rc2_candidate and bool(store.get_meta("starfall_rc2_paced_expert",false))) or (_lab_rank>0 and scene._extended_lab_cap==20):recovery.supported_cap=20
 	if _rank_carry_enabled():
-		var index:=CHAIN.find(route)
-		if index<0 or recovery.entry_tier!=RankCarry.NORMAL_BASE[index]:return false
-		if index>0:
-			if _accepted_chain.size()<index:return false
-			var prior:Dictionary=_accepted_chain[index-1]
-			if prior.origin_id!=_origin.id or prior.route!=CHAIN[index-1] or not RankCarry.valid(prior.get("rank_carry"),RankCarry.NORMAL_BASE[index-1],20):return false
-			recovery.entry_tier=maxi(recovery.entry_tier,prior.rank_carry.end)
+		var carried_tier:=_entry_with_rank_carry(route,recovery.entry_tier)
+		if carried_tier<0:return false
+		recovery.entry_tier=carried_tier
 	recovery.make_read_only()
 	_entry = {"route": route, "gear": gear, "owned": owned, "style": style, "choices": choices, "recovery": recovery}
 	if selected_mode:
@@ -279,6 +275,27 @@ func bind_sortie(store: Node, route: String, scene: Node, fit: Dictionary = {}) 
 	_entry.make_read_only()
 	_issued_scene = scene.get_instance_id()
 	return true
+
+
+# Read-only briefing fact. Admission continues through bind_sortie and
+# independently evaluates the same rank-carry rule. This does not create
+# a receipt, allocate a seed, select equipment or mutate the session.
+func briefing_entry_tier(store:Node,route:String)->int:
+	if not can_brief(store,route) or not _rc2_candidate:return -1
+	var index:=CHAIN.find(route)
+	if index<0:return -1
+	return _entry_with_rank_carry(route,RankCarry.NORMAL_BASE[index])
+
+
+func _entry_with_rank_carry(route:String,authored:int)->int:
+	if not _rank_carry_enabled():return authored
+	var index:=CHAIN.find(route)
+	if index<0 or authored!=RankCarry.NORMAL_BASE[index]:return -1
+	if index==0:return authored
+	if _accepted_chain.size()<index:return -1
+	var prior:Dictionary=_accepted_chain[index-1]
+	if prior.origin_id!=_origin.id or prior.route!=CHAIN[index-1] or not RankCarry.valid(prior.get("rank_carry"),RankCarry.NORMAL_BASE[index-1],20):return -1
+	return maxi(authored,prior.rank_carry.end)
 
 
 func _rank_carry_enabled()->bool:

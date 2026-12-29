@@ -24,9 +24,9 @@ jobs:
     if: github.event_name == 'workflow_dispatch' || (github.event.pull_request.head.repo.full_name == github.repository && contains(github.event.pull_request.labels.*.name, 'rc7-lifecycle-benchmark'))
     runs-on: windows-latest
     env:
-      # Cycle-two PR comparisons use the exact verified cycle-one tree;
+      # Extended-pass PR comparisons use the exact prior integration tree;
       # manual dispatch still supports the published baseline or any SHA.
-      PERF_BASELINE_COMMIT: ${{ github.event_name == 'pull_request' && 'e3808dd0fa2490856bc3ddd585aecf499d031903' || inputs.baseline_commit || '' }}
+      PERF_BASELINE_COMMIT: ${{ github.event_name == 'pull_request' && 'd857011763121539395cfa9f4534b87d2b771f6c' || inputs.baseline_commit || '' }}
     strategy:
       fail-fast: false
       matrix:
@@ -110,6 +110,36 @@ jobs:
           if ('${{ matrix.mode }}' -eq 'normal') { $boot += '--boot' }
           python tools/run_rc7_lifecycle_benchmark.py --godot "$env:GODOT_EXACT" --baseline "$env:PERF_BASELINE" --candidate "$env:RUNNER_TEMP/lifecycle-pack/ProjectStarfall.pck" --fixture "$env:PERF_GENERATED_PROFILE" --mode '${{ matrix.mode }}' --output $out @boot
           if ($LASTEXITCODE -ne 0) { throw 'Lifecycle pairing failed' }
+      - name: Capture actual result, Lab and late Normal briefing panels
+        if: matrix.mode == 'normal'
+        shell: pwsh
+        run: |
+          $profile = Join-Path $env:RUNNER_TEMP 'native-ui-generated-profile'
+          $env:APPDATA = $profile
+          $env:XDG_DATA_HOME = $profile
+          $env:PERF_FIXTURE = $env:PERF_GENERATED_PROFILE
+          $capture = Join-Path $env:RUNNER_TEMP 'lifecycle-evidence/native-ui'
+          $env:RC7_UI_CAPTURE_DIR = $capture
+          New-Item -ItemType Directory -Force $profile, $capture | Out-Null
+          $script = (Resolve-Path tools/rc7_campaign_tabs_smoke.gd).Path
+          $pack = Join-Path $env:RUNNER_TEMP 'lifecycle-pack/ProjectStarfall.pck'
+          $log = & "$env:GODOT_EXACT" --audio-driver Dummy --main-pack $pack --fixed-fps 60 --script $script 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          $log | Out-File (Join-Path $capture 'verification.log') -Encoding utf8
+          if ($code -ne 0 -or -not ($log | Select-String '^CAMPAIGN TABS checks=[0-9]+ failures=0
+        with:
+          name: rc7-lifecycle-${{ matrix.mode }}-${{ github.event.pull_request.head.sha || github.sha }}
+          path: |
+            ${{ runner.temp }}/lifecycle-evidence/**/*.json
+            ${{ runner.temp }}/lifecycle-evidence/**/*.png
+            ${{ runner.temp }}/lifecycle-evidence/**/*.log
+          if-no-files-found: error
+          retention-days: 7
+) -or ($log | Select-String '^SCRIPT ERROR:|^ERROR:')) { throw 'Native result/Lab UI verification failed' }
+          foreach ($name in @('normal-final-armada-entry.png','result-layout-fixture-100.png','result-layout-fixture-175.png','test-lab-100.png','test-lab-175.png')) {
+            if (-not (Test-Path (Join-Path $capture $name))) { throw "Missing native UI capture: $name" }
+          }
       - uses: actions/upload-artifact@v4
         with:
           name: rc7-lifecycle-${{ matrix.mode }}-${{ github.event.pull_request.head.sha || github.sha }}
