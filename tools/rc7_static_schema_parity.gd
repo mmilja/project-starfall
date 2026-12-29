@@ -39,4 +39,50 @@ func _initialize()->void:
 	for i in 1000:Sig._facts(nested,true)
 	var candidate_ms:=float(Time.get_ticks_usec()-before_us)/1000.0
 	print("RC7 STATIC SCHEMA checks=",checks," failures=",failures," baseline_ms=",baseline_ms," candidate_ms=",candidate_ms)
-	quit(int(failures>0))
+	var prior_failures:=failures
+	checks=0;failures=0
+	check_static_leaves()
+	print("RC7 STATIC LEAF checks=",checks," failures=",failures)
+	quit(int(prior_failures+failures>0))
+
+
+# Every specialized field is observed independently after a live mutation.
+# This includes mutable arrays, optional default fields, alias references and
+# dynamic/unknown script fallback. The generic facts path is the oracle.
+func leaf_bytes(v:Variant,allow_schema:bool)->String:
+	return JSON.stringify(Sig._facts(v,allow_schema),"",true)
+
+func check_static_leaves()->void:
+	var leaves:Array[Resource]=[SpawnEvent.new(),FlightRoute.new(),EncounterReward.new(),WaveClear.new(),TimedDrop.new(),AmbushEvent.new(),ConductorGroup.new(),TetherSweep.new(),EscortRelease.new()]
+	for obj in leaves:
+		var script:Script=obj.get_script()
+		var label:=script.resource_path
+		check(not Sig._static_leaf_facts(obj,script).is_empty(),label+" exact fast path")
+		check(leaf_bytes(obj,true)==leaf_bytes(obj,false),label+" default bytes")
+		for prop in obj.get_property_list():
+			if (int(prop.usage)&PROPERTY_USAGE_SCRIPT_VARIABLE)==0:continue
+			var key:StringName=prop.name
+			var before:=leaf_bytes(obj,false)
+			var value:Variant=obj.get(key)
+			match typeof(value):
+				TYPE_BOOL:obj.set(key,not value)
+				TYPE_INT:obj.set(key,value+1)
+				TYPE_FLOAT:obj.set(key,value+0.125)
+				TYPE_STRING:obj.set(key,value+"-mutation")
+				TYPE_STRING_NAME:obj.set(key,StringName(String(value)+"-mutation"))
+				TYPE_VECTOR2:obj.set(key,value+Vector2(2.5,-1.25))
+				TYPE_PACKED_VECTOR2_ARRAY:
+					value.append(Vector2(5.5,-2.25));obj.set(key,value)
+				TYPE_ARRAY:
+					check(value.get_typed_builtin()==TYPE_STRING_NAME,label+" typed plain array "+String(key))
+					value.append(&"mutation")
+				_:check(false,label+" unsupported field "+String(key));continue
+			var expected:=leaf_bytes(obj,false)
+			check(expected!=before,label+" mutation observed "+String(key))
+			check(leaf_bytes(obj,true)==expected,label+" mutated bytes "+String(key))
+		check(leaf_bytes([obj,obj],true)==leaf_bytes([obj,obj],false),label+" alias snapshot")
+	var dyn:=DynamicResource.new()
+	check(Sig._static_leaf_facts(dyn,dyn.get_script()).is_empty(),"unknown script cannot enter fixed leaf")
+	check(leaf_bytes([dyn,leaves],true)==leaf_bytes([dyn,leaves],false),"mixed dynamic graph")
+	dyn.current=2
+	check(leaf_bytes([dyn,leaves],true)==leaf_bytes([dyn,leaves],false),"mixed dynamic change")
