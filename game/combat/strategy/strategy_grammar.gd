@@ -636,7 +636,13 @@ static var _reference_cache := preload("res://shared/verification_reference_cach
 static func verify(candidate:Dictionary)->bool:
 	if not candidate.is_read_only() or not candidate.get("ok",false) or not candidate.get("encounter") is CombatEncounter:return false
 	var eligible:bool=load("res://rc/private_scope.gd").cyclic_active() and not candidate.get("lab_seed",true) and candidate.get("base") is Dictionary and candidate.base.get("pressure_revision",0)==20
-	var expected:Dictionary=_reference_cache.get_reference(candidate) if eligible else {}
+	var expected:Dictionary={}
+	# Approved fixed-bank build certification supplies detached expectations
+	# only for the exact active scene/attempt and candidate object. Existing
+	# source signatures, receipts, base checks and fallback all remain.
+	if eligible and OS.has_feature("starfall_rc7_certified_sources"):
+		expected=load("res://rc/certified_source_registry.gd").certified_reference(candidate,"strategy")
+	if expected.is_empty() and eligible:expected=_reference_cache.get_reference(candidate)
 	if expected.is_empty():
 		expected=compile(candidate.base,candidate.seed,candidate.rules,candidate.get("lab_seed",false),candidate.get("return_rules",[]),candidate.get("demo_rules",[]),candidate.has("normal_ramp"))
 		if eligible and expected.get("ok",false):

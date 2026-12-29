@@ -894,6 +894,7 @@ func _frame_field() -> void:
 
 
 func _exit_tree() -> void:
+	if OS.has_feature("starfall_rc7_certified_sources"):load("res://rc/certified_source_registry.gd").clear(self)
 	if _waves!=null:_waves.close_active_strategy()
 	if _expert_foundation!=null and not _normal_transition:_expert_foundation.abandon()
 	if _normal_campaign != null and not _normal_transition:
@@ -968,6 +969,7 @@ func _restart_attempt(reproduced: Dictionary) -> void:
 	if _expert_journey!=null and not _expert_journey.can_retry_combat(self):return
 	if %SaveRetry.visible:
 		return
+	if OS.has_feature("starfall_rc7_certified_sources"):load("res://rc/certified_source_registry.gd").clear(self)
 	if not _private_rc2_manifest.is_empty():
 		encounter=_private_rc2_manifest.base.encounter
 		_waves.detach_private_rc2()
@@ -1266,6 +1268,7 @@ func _restart_attempt(reproduced: Dictionary) -> void:
 			return
 		encounter = _armada_manifest.encounter
 	var strict_pickup_origins := false
+	var certified:Dictionary={}
 	if not _private_rc2_recipe.is_empty():
 		if (_normal_campaign==null and _expert_foundation==null) or _private_lab_boss_only:
 			_wave_label.text="Dynamic candidate requires private source authority"
@@ -1277,8 +1280,17 @@ func _restart_attempt(reproduced: Dictionary) -> void:
 		# Current Lab and live strategic campaigns keep the RC7 authored prefix.
 		var historical_paced:bool=_private_rc2_recipe=="r38_expert" and ((_private_lab_mode_label.is_empty() and is_private_lab()) or (not is_private_lab() and authority!=null and authority.has_method("historical_paced_expert") and authority.historical_paced_expert()))
 		var pressure_revision:=_lab_pressure_revision if is_private_lab() else preload("res://rc/private_scope.gd").campaign_pressure(_core_record_probe_store)
-		var candidate:=RC2Dynamic.compile(sector_id,"%016x"%_attempt_seed.enemy,_private_rc2_recipe,historical_normal,historical_paced,pressure_revision)
-		if not _waves.install_private_rc2(candidate,_manifest_safe_boundary,_core_record_probe_store,authority,self):
+		if OS.has_feature("starfall_rc7_certified_sources") and pressure_revision==20 and not historical_normal and not historical_paced and not is_private_lab():
+			certified=load("res://rc/certified_source_registry.gd").prepare(self,authority,_core_record_probe_store,_qualified_attempt,_private_rc2_recipe)
+			if certified.is_empty():print("RC7 CERTIFIED SOURCE FALLBACK ",sector_id," ",_attempt_seed.root," artifact")
+		var candidate:Dictionary=certified.dynamic if not certified.is_empty() else RC2Dynamic.compile(sector_id,"%016x"%_attempt_seed.enemy,_private_rc2_recipe,historical_normal,historical_paced,pressure_revision)
+		var dynamic_installed:bool=_waves.install_private_rc2(candidate,_manifest_safe_boundary,_core_record_probe_store,authority,self)
+		if not dynamic_installed and not certified.is_empty():
+			load("res://rc/certified_source_registry.gd").clear(self);certified={}
+			print("RC7 CERTIFIED SOURCE FALLBACK ",sector_id," ",_attempt_seed.root," dynamic")
+			candidate=RC2Dynamic.compile(sector_id,"%016x"%_attempt_seed.enemy,_private_rc2_recipe,historical_normal,historical_paced,pressure_revision)
+			dynamic_installed=_waves.install_private_rc2(candidate,_manifest_safe_boundary,_core_record_probe_store,authority,self)
+		if not dynamic_installed:
 			_wave_label.text="Dynamic candidate unavailable: "+String(candidate.get("reason","source mismatch"))
 			set_physics_process(false);_ship.set_physics_process(false);return
 		_private_rc2_manifest=candidate
@@ -1300,8 +1312,14 @@ func _restart_attempt(reproduced: Dictionary) -> void:
 			_manifest_recovery=recovery
 			if extension>0:_activate_extended_ranks(extension)
 		if _full_bullet_lab or (authority!=null and authority.has_method("authorizes_bullet_campaign")):
-			var pressure:=preload("res://combat/pressure/bullet_campaign_library.gd").compile(sector_id,"%016x"%_attempt_seed.enemy,_private_rc2_recipe in ["r30_expert","r38_expert"],_private_rc2_recipe=="r38_expert",historical_normal,historical_paced,pressure_revision,2 if is_private_lab() and _lab_pressure_revision!=0 and _private_lab_mode_label=="Bullet Hell ×2" else 1)
-			if not _waves.install_bullet_campaign_lab(pressure,_manifest_safe_boundary,_core_record_probe_store,authority,self):
+			var pressure:Dictionary=certified.density if not certified.is_empty() else preload("res://combat/pressure/bullet_campaign_library.gd").compile(sector_id,"%016x"%_attempt_seed.enemy,_private_rc2_recipe in ["r30_expert","r38_expert"],_private_rc2_recipe=="r38_expert",historical_normal,historical_paced,pressure_revision,2 if is_private_lab() and _lab_pressure_revision!=0 and _private_lab_mode_label=="Bullet Hell ×2" else 1)
+			var density_installed:bool=_waves.install_bullet_campaign_lab(pressure,_manifest_safe_boundary,_core_record_probe_store,authority,self)
+			if not density_installed and not certified.is_empty():
+				load("res://rc/certified_source_registry.gd").clear(self);certified={}
+				print("RC7 CERTIFIED SOURCE FALLBACK ",sector_id," ",_attempt_seed.root," density")
+				pressure=preload("res://combat/pressure/bullet_campaign_library.gd").compile(sector_id,"%016x"%_attempt_seed.enemy,_private_rc2_recipe in ["r30_expert","r38_expert"],_private_rc2_recipe=="r38_expert",historical_normal,historical_paced,pressure_revision)
+				density_installed=_waves.install_bullet_campaign_lab(pressure,_manifest_safe_boundary,_core_record_probe_store,authority,self)
+			if not density_installed:
 				_wave_label.text="Full Bullet Lab source unavailable"
 				set_physics_process(false);_ship.set_physics_process(false);return
 			_full_bullet_manifest=pressure
@@ -1312,10 +1330,17 @@ func _restart_attempt(reproduced: Dictionary) -> void:
 	var campaign_rules:Dictionary=strategy_authority.strategy_rules() if strategy_authority!=null and strategy_authority.has_method("strategy_rules") else {}
 	if not campaign_rules.is_empty():
 		var strategy_base:Dictionary=_full_bullet_manifest if not _full_bullet_manifest.is_empty() else _private_rc2_manifest
-		var strategy:Dictionary=load("res://combat/strategy/campaign_strategy_recipe.gd").compile(strategy_base,_qualified_attempt.get("seed",{}))
+		var strategy:Dictionary=certified.strategy if not certified.is_empty() else load("res://combat/strategy/campaign_strategy_recipe.gd").compile(strategy_base,_qualified_attempt.get("seed",{}))
 		var migrated:ManifestRecovery
 		if strategy.get("ok",false):migrated=load("res://combat/pressure/rc2_integrated_recovery.gd").rebase_strategy(_manifest_recovery,strategy)
-		if migrated==null or not _waves.install_strategy_grammar(strategy,_core_record_probe_store,_volatile_tail_active,strategy_authority,self):
+		var strategy_installed:bool=migrated!=null and _waves.install_strategy_grammar(strategy,_core_record_probe_store,_volatile_tail_active,strategy_authority,self)
+		if not strategy_installed and not certified.is_empty():
+			load("res://rc/certified_source_registry.gd").clear(self);certified={}
+			print("RC7 CERTIFIED SOURCE FALLBACK ",sector_id," ",_attempt_seed.root," strategy")
+			strategy=load("res://combat/strategy/campaign_strategy_recipe.gd").compile(strategy_base,_qualified_attempt.get("seed",{}))
+			migrated=load("res://combat/pressure/rc2_integrated_recovery.gd").rebase_strategy(_manifest_recovery,strategy) if strategy.get("ok",false) else null
+			strategy_installed=migrated!=null and _waves.install_strategy_grammar(strategy,_core_record_probe_store,_volatile_tail_active,strategy_authority,self)
+		if not strategy_installed:
 			_wave_label.text="Campaign strategy unavailable: "+String(strategy.get("reason","source admission"))
 			set_physics_process(false);_ship.set_physics_process(false);return
 		_manifest_recovery=migrated
@@ -1380,6 +1405,7 @@ func _restart_attempt(reproduced: Dictionary) -> void:
 		_wave_label.text="Cyclic candidate source unavailable; return to sector selection"
 		push_error("RC7 L42 cyclic source certificate rejected")
 		set_physics_process(false);_ship.set_physics_process(false);return
+	if not certified.is_empty():print("RC7 CERTIFIED SOURCE READY ",sector_id," ",_attempt_seed.root)
 	if not _lab_packet_spec.is_empty() and not _waves.configure_lab_packet(_core_record_probe_store,_lab_packet_spec):
 		_wave_label.text="Isolated encounter source mismatch"
 		set_physics_process(false);_ship.set_physics_process(false);return

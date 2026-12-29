@@ -16,8 +16,13 @@ var transition_enabled:=false
 var last_process_tick:=0
 var transition:Dictionary={}
 var ack_button:WeakRef
+var certified_expectation:=""
+var prior_source_ids:Array[int]=[]
+var prior_dynamic_ids:Array[int]=[]
 func _initialize()->void:
 	transition_enabled=OS.get_cmdline_user_args().has("--transition-frames")
+	if OS.get_cmdline_user_args().has("--expect-certified"):certified_expectation="certified"
+	if OS.get_cmdline_user_args().has("--expect-certified-fallback"):certified_expectation="fallback"
 	if transition_enabled:process_frame.connect(_observe_process_frame)
 	call_deferred("measure")
 func _observe_process_frame()->void:
@@ -54,6 +59,19 @@ func finish_transition(scene:Node)->void:
 	result.receipts_sha256=JSON.stringify(manifest.receipts).sha256_text()
 	result.total_q=manifest.total_q
 	result.entry_tier=scene.run.primary_tier
+	if not certified_expectation.is_empty():
+		var dynamic:Dictionary=scene.private_rc2_manifest()
+		var density:Dictionary=scene.full_bullet_manifest()
+		var live_base:Dictionary=dynamic if density.is_empty() else density
+		var registry:Script=load("res://rc/certified_source_registry.gd")
+		var active:bool=not registry.certified_reference(dynamic,"dynamic").is_empty() and not registry.certified_reference(manifest,"strategy").is_empty() and (density.is_empty() or not registry.certified_reference(density,"density").is_empty())
+		var source_id:int=scene.encounter.get_instance_id();var dynamic_id:int=dynamic.encounter.get_instance_id()
+		var source_sig:String=load("res://combat/pressure/hardening_pacing.gd").signature(scene.encounter)
+		var alias_ok:bool=is_same(manifest.base,live_base) and (density.is_empty() or (not is_same(density.base,dynamic) and not is_same(density.base.encounter,dynamic.encounter)))
+		var fresh:bool=source_id not in prior_source_ids and dynamic_id not in prior_dynamic_ids
+		if not require(active==(certified_expectation=="certified") and alias_ok and fresh and source_sig==result.source_signature,"Actual certified/fallback source, root, distinct graph and live signature"):return
+		prior_source_ids.append(source_id);prior_dynamic_ids.append(dynamic_id)
+		result.certified_active=active;result.alias_ok=alias_ok;result.fresh_attempt_graph=fresh;result.live_source_signature=source_sig
 	if not require(Bank.rows().any(func(row):return row.root==result.root and row.source_signature==result.source_signature and int(row.total_q)==result.total_q),"Exact bank transition identity"):return
 	if not measurements.has("transitions"):measurements.transitions=[]
 	measurements.transitions.append(result)
@@ -116,6 +134,7 @@ func frame_sample(n:int)->Dictionary:
 	return result
 func measure()->void:
 	if not require(Scope.cyclic_active(),"Expected isolated export"):return
+	if not require(certified_expectation.is_empty() or transition_enabled,"Certified evidence requires transition sampling"):return
 	root.size=Vector2i(540,720)
 	var args:=OS.get_cmdline_user_args()
 	var mode:String=args[0] if args.size()>0 else "normal"

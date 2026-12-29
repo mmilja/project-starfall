@@ -19,8 +19,14 @@ import urllib.request
 import zipfile
 if __package__:
     from .staged_import_retry import GodotCommandError, run_staged_import
+    from .rc7_certified_sources_package import (
+        stage_certified_sources, bind_project_settings, verify_final_pack,
+    )
 else:
     from staged_import_retry import GodotCommandError, run_staged_import
+    from rc7_certified_sources_package import (
+        stage_certified_sources, bind_project_settings, verify_final_pack,
+    )
 
 ROOT = Path(__file__).resolve().parents[1]
 VERSION = "4.7.2"
@@ -76,6 +82,10 @@ def main():
     parser.add_argument("--godot", required=True, type=Path)
     parser.add_argument("--output-dir", required=True, type=Path)
     parser.add_argument("--pack-only", action="store_true")
+    parser.add_argument("--certified-pack", action="store_true",
+                        help="Include freshly verified sources in pack-only diagnostics; native release always requires them")
+    parser.add_argument("--certified-workers", type=int, choices=range(1, 7), default=2,
+                        metavar="1..6", help="Independent route-shard workers (default: 2)")
     args = parser.parse_args()
     godot = args.godot.resolve()
     out = args.output_dir.resolve()
@@ -86,6 +96,15 @@ def main():
     if not engine.startswith(VERSION + ".stable"):
         raise ValueError(f"Incorrect editor: {engine}")
     commit, tree, game_tree = git("rev-parse","HEAD"), git("rev-parse","HEAD^{tree}"), git("rev-parse","HEAD:game")
+    certified = not args.pack_only or args.certified_pack
+    if certified:
+        # Native qualification cannot execute tooling from a dirty working
+        # tree while claiming the exact committed game source. Permit Git's
+        # normal checkout newline conversion, but no substantive tool changes.
+        for name in ("package_rc7_l42_cyclic.py", "rc7_certified_sources_package.py", "hardening_pck_inventory.py", "staged_import_retry.py"):
+            committed = subprocess.check_output(["git", "show", f"{commit}:tools/{name}"], cwd=ROOT)
+            if (ROOT / "tools" / name).read_bytes().replace(b"\r\n", b"\n") != committed.replace(b"\r\n", b"\n"):
+                raise RuntimeError(f"Dirty packaging tool: {name}")
     with tempfile.TemporaryDirectory(prefix="starfall-rc7-l42-cyclic-") as workdir:
         work = Path(workdir)
         with zipfile.ZipFile(io.BytesIO(subprocess.check_output(["git","archive","--format=zip","HEAD","game"],cwd=ROOT))) as z:
@@ -116,6 +135,27 @@ def main():
                         editor_env,out/"import.log",work), stage, work, log=out/"import.log")
         exe=dist/"ProjectStarfall.exe"
         pack=dist/"ProjectStarfall.pck"
+        index = certificate = None
+        if certified:
+            # The generator runs against a real export of the exact staged
+            # game WITHOUT any certified artifacts. Thus no runtime shortcut
+            # can replace the independent source derivation at build time.
+            # Exporting a second time binds the generated data into the pack.
+            base_pack = work / "generator-base.pck"
+            # Match the final export mode so release-specific program/resource
+            # bytes are compared like-for-like. For native builds the interim
+            # Windows EXE is temporary and never executed or packaged.
+            base_export = base_pack if args.pack_only else base_pack.with_suffix(".exe")
+            run([godot,"--headless","--path",stage,"--export-pack" if args.pack_only else "--export-release","Windows Desktop",base_export],
+                editor_env,out/"certified-base-export.log",work)
+            if not base_pack.is_file():
+                raise RuntimeError("Missing exact generator base pack")
+            generator = work / "rc7_certified_sources_generate.gd"
+            generator.write_bytes(subprocess.check_output(["git", "show", f"{commit}:tools/{generator.name}"], cwd=ROOT))
+            index, certificate = stage_certified_sources(godot, base_pack, generator, stage,
+                work / "certified-shards", out, commit=commit, tree=tree, game_tree=game_tree,
+                engine=engine, workers=args.certified_workers)
+            bind_project_settings(stage, index, certificate)
         run([godot,"--headless","--path",stage,"--export-pack" if args.pack_only else "--export-release","Windows Desktop",pack if args.pack_only else exe],editor_env,out/"export.log",work)
         if not pack.is_file() or (not args.pack_only and not exe.is_file()):
             raise RuntimeError("Incomplete export")
@@ -123,6 +163,34 @@ def main():
                "candidate":"RC7-L42-Cyclic","pressure_revision":20,"banking_profile":NAME,
                "pack_sha256":sha(pack),"native_windows_entry_verified":False,
                "balance_target_met":False,"human_balance_qualified":False}
+        if certificate is not None:
+            packed = verify_final_pack(pack, index, certificate, base_pack=base_pack)
+            if packed["final_pack_sha256"] != proof["pack_sha256"]:
+                raise RuntimeError("Final certified PCK changed")
+            # Independently observe actual project settings and feature flags
+            # from that final export, not only the staged text or pack listing.
+            binding = work / "rc7_certified_package_binding_probe.gd"
+            binding.write_bytes(subprocess.check_output(["git", "show", f"{commit}:tools/{binding.name}"], cwd=ROOT))
+            binding_root = work / "binding-profile"
+            binding_root.mkdir()
+            binding_env = os.environ.copy()
+            for name in ("data", "config", "cache", "local"):
+                (binding_root / name).mkdir()
+            binding_env.update(APPDATA=str(binding_root / "data"), LOCALAPPDATA=str(binding_root / "local"),
+                               XDG_DATA_HOME=str(binding_root / "data"), XDG_CONFIG_HOME=str(binding_root / "config"),
+                               XDG_CACHE_HOME=str(binding_root / "cache"), RC7_CERTIFIED_GENERATOR="isolated-exact-build")
+            binding_log = out / "certified-package-binding.log"
+            run([godot,"--headless","--main-pack",pack,"--audio-driver","Dummy","--script",binding,"--",
+                 certificate["index_sha256"],commit,tree,game_tree,engine,certificate["bank_sha256"]],
+                binding_env,binding_log,binding_root)
+            binding_lines = binding_log.read_text(encoding="utf-8", errors="replace").splitlines()
+            if (f"RC7 CERTIFIED PACKAGE BINDING VERIFIED {certificate['index_sha256']}" not in binding_lines or
+                    any(line.startswith(("SCRIPT ERROR:", "ERROR:")) and "resources still in use at exit" not in line for line in binding_lines)):
+                raise RuntimeError("Actual certified export binding failed: " + "\n".join(binding_lines)[-6000:])
+            proof["certified_sources"] = {key: value for key, value in certificate.items() if key != "timings"}
+            proof["certified_sources"].update(packed, actual_export_binding_verified=True)
+        else:
+            proof["certified_sources"] = None
         if not args.pack_only:
             proof["exe_sha256"]=sha(exe)
         # Verify the same files that will be shipped. No explicit time limit.
