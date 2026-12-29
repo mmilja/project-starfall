@@ -75,6 +75,10 @@ jobs:
             "$GODOT_EXACT" --headless --main-pack "$RUNNER_TEMP/candidate/ProjectStarfall.pck" --script "$GITHUB_WORKSPACE/tools/rc7_pose_cache_parity.gd" 2>&1 | tee "$RUNNER_TEMP/pose-cache.log"
           grep -q '^RC7 POSE CACHE checks=310 failures=0$' "$RUNNER_TEMP/pose-cache.log"
           if grep -Eq '^SCRIPT ERROR:|^ERROR:' "$RUNNER_TEMP/pose-cache.log"; then exit 1; fi
+          XDG_DATA_HOME="$RUNNER_TEMP/candidate-profile" XDG_CONFIG_HOME="$RUNNER_TEMP/candidate-profile" XDG_CACHE_HOME="$RUNNER_TEMP/candidate-profile" \
+            "$GODOT_EXACT" --headless --main-pack "$RUNNER_TEMP/candidate/ProjectStarfall.pck" --script "$GITHUB_WORKSPACE/tools/rc7_distance_cache_parity.gd" 2>&1 | tee "$RUNNER_TEMP/distance-cache.log"
+          grep -q '^RC7 DISTANCE CACHE checks=564 failures=0$' "$RUNNER_TEMP/distance-cache.log"
+          if grep -Eq '^SCRIPT ERROR:|^ERROR:' "$RUNNER_TEMP/distance-cache.log"; then exit 1; fi
           for phase in baseline candidate; do
             XDG_DATA_HOME="$RUNNER_TEMP/$phase-profile" XDG_CONFIG_HOME="$RUNNER_TEMP/$phase-profile" XDG_CACHE_HOME="$RUNNER_TEMP/$phase-profile" \
               "$GODOT_EXACT" --headless --main-pack "$RUNNER_TEMP/$phase/ProjectStarfall.pck" --script "$GITHUB_WORKSPACE/tools/rc7_parent_layout_parity.gd" -- "$ROUTE" 2>&1 | tee "$RUNNER_TEMP/$phase.log"
