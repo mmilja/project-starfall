@@ -234,7 +234,7 @@ func _build_briefing(scene:Node,route:String,draft:Dictionary,admit:Callable,ope
 	var frame:=PanelContainer.new();frame.position=Vector2(36,80);frame.size=Vector2(648,800);_panel.add_child(frame)
 	var scroll:=ScrollContainer.new();scroll.custom_minimum_size=Vector2(620,740);scroll.follow_focus=true;frame.add_child(scroll)
 	var box:=VBoxContainer.new();box.size_flags_horizontal=Control.SIZE_EXPAND_FILL;box.add_theme_constant_override("separation",10);scroll.add_child(box)
-	var title:=Label.new();title.text="%s · %s"%[descriptor.get("label","Private Expert briefing"),_store.catalog.sectors[route].display_name];title.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;box.add_child(title)
+	var title:=Label.new();title.text="%s · %s"%[descriptor.get("label","Expert briefing"),_store.catalog.sectors[route].display_name];title.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;box.add_child(title)
 	var scale:=_briefing_scale_override if _briefing_scale_override>0 else int(scene.get_node("/root/LocalProfile").profile.settings.get("UI scale",100))
 	var current:=Scope.integrated_store(_store)
 	var rows:=box
@@ -264,8 +264,12 @@ func _build_briefing(scene:Node,route:String,draft:Dictionary,admit:Callable,ope
 		CampaignFitView.attach_path_cards(utility,scale)
 
 	var info:=Label.new();info.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;box.add_child(info)
-	var launch:=Button.new();launch.name=descriptor.get("launch_name","LaunchExpertStage");launch.text=descriptor.get("launch_label","Launch Expert stage (internal)");box.add_child(launch)
+	var launch:=Button.new();launch.name=descriptor.get("launch_name","LaunchExpertStage");launch.text=descriptor.get("launch_label","Launch Expert sector");box.add_child(launch)
 	var back:=Button.new();back.text="Back";box.add_child(back)
+	if current:
+		# Same launch admission and controls, now visible before the fitting form.
+		box.move_child(info,1)
+		box.move_child(launch,2)
 	var compare:Button
 	var comparison:Label
 	if current:

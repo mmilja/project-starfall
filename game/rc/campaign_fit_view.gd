@@ -69,6 +69,15 @@ static func recovery_roadmap(parent:BoxContainer,store:Node,scale_percent:int)->
 	panel.name="RecoveryRoadmapPanel"
 	panel.visible=false
 	parent.add_child(panel)
+	# The collapsed roadmap has no layout or texture work until requested.
+	opener.pressed.connect(func():
+		if panel.get_child_count()==0:_populate_recovery_roadmap(panel,store,scale_percent)
+		panel.visible=not panel.visible
+		opener.text="Hide equipment recovery" if panel.visible else overview)
+	return opener
+
+
+static func _populate_recovery_roadmap(panel:VBoxContainer,store:Node,scale_percent:int)->void:
 	_label(panel,"Normal campaign · collect and clear, or choose intact boss salvage.",scale_percent)
 	var filter:=OptionButton.new()
 	filter.name="RecoveryFilter"
@@ -121,11 +130,6 @@ static func recovery_roadmap(parent:BoxContainer,store:Node,scale_percent:int)->
 				info.row.visible=index==0 or info.state==index
 				any_visible=any_visible or info.row.visible
 			group.heading.visible=any_visible)
-	opener.pressed.connect(func():
-		panel.visible=not panel.visible
-		opener.text="Hide equipment recovery" if panel.visible else overview)
-	return opener
-
 
 static func _label(box:BoxContainer,text:String,scale_percent:int)->Label:
 	var label:=Label.new()
