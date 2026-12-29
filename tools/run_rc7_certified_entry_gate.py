@@ -16,6 +16,7 @@ import zipfile
 from hardening_pck_inventory import pack_directory, require, sha
 from rc7_certified_sources_package import INDEX_DIR, load_seed_bank
 from run_rc7_lifecycle_benchmark import MODES, FIXTURE_SHA, run_one, verify_transition_evidence
+from rc7_native_boot_measurement import measure_native_boot
 
 ROOT = Path(__file__).resolve().parents[1]
 ROUTE = "final_armada"
@@ -89,6 +90,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("godot", "archive", "fixture", "output"):
         parser.add_argument("--"+name, type=Path, required=True)
+    parser.add_argument("--measure-native-boot", action="store_true", help="Measure exact standalone title startup in disposable profiles")
     args = parser.parse_args()
     args.headless = False
     args.transition_frames = True
@@ -115,6 +117,14 @@ def main():
     require(all(len(p) == 2 for p in pairs.values()), "Wrong bank pairs")
     (args.output / "Build.json").write_text(json.dumps(proof, indent=2)+"\n", encoding="utf-8")
     with tempfile.TemporaryDirectory(prefix="rc7-certified-entry-") as work:
+        if args.measure_native_boot:
+            native = Path(work) / "native"
+            native.mkdir()
+            with zipfile.ZipFile(args.archive) as z:
+                for name in ("ProjectStarfall.exe", "ProjectStarfall.pck"):
+                    (native / name).write_bytes(z.read(name))
+            measure_native_boot(native / "ProjectStarfall.exe", native / "ProjectStarfall.pck", proof,
+                                args.fixture, FIXTURE_SHA, args.output / "native-boot")
         args.certified = Path(work) / "matching.pck"
         args.fallback = Path(work) / "damaged.pck"
         args.certified.write_bytes(data)
