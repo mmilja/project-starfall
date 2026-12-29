@@ -84,6 +84,8 @@ func check_cards(shell:Node,normal:bool,scroll:ScrollContainer)->void:
 		var icon:TextureRect=card.find_child("SlotIcon",true,false)
 		check(not summary.text.is_empty() and icon.texture!=null,"Visible role and slot glyph "+slot)
 		check(picker.get_item_icon(picker.selected)!=null,"Selected actual module gear icon "+slot)
+		var scale:int=root.get_node("LocalProfile").profile.settings.get("UI scale",100)
+		check(picker.get_popup().get_theme_font_size("font_size")==roundi(18*scale/100.0),"Actual gear popup respects accessible UI scale "+slot)
 		for control in [card]+card.find_children("*","Control",true,false):
 			if not control.is_visible_in_tree():continue
 			var rect:Rect2=control.get_global_rect()
@@ -139,6 +141,9 @@ func verify()->void:
 			live.profile.settings["UI scale"]=scale
 			var menu:=await title_for()
 			if not menu.options.has_node("CampaignModeTabs"):quit(1);return
+			menu._settings("Controls");await process_frame;await process_frame
+			for item in menu.options.find_children("*","OptionButton",true,false):
+				check(item.get_popup().get_theme_font_size("font_size")==roundi(18*scale/100.0),"Settings popup follows accessible UI scale")
 			menu._settings("Audio");await process_frame;await process_frame
 			for tab in menu.options.get_node("OptionsPages").get_children():caption_visible(tab)
 			menu._private_open("campaign","CampaignTabNormal");await process_frame;await process_frame
@@ -219,8 +224,13 @@ func verify()->void:
 		var opener:Button=hangar.options.find_child("RecoveryRoadmap",true,false)
 		var panel:VBoxContainer=hangar.options.find_child("RecoveryRoadmapPanel",true,false)
 		check(not panel.visible and panel.get_child_count()==0,"Collapsed recovery roadmap is not eagerly constructed")
+		var contrast:bool=live.profile.settings.get("High contrast",false)
+		live.profile.settings["High contrast"]=true
 		await activate(opener)
 		check(panel.visible and panel.get_child_count()>22,"Recovery rows constructed on first actual open")
+		var recovery:=panel.find_child("Recovery_pulse_cannon",true,false)
+		check(recovery!=null and recovery.get_child(0).modulate==Color.WHITE and recovery.get_child(1).get_theme_color("font_color")==Color.WHITE,"Recovery uses live high contrast, not isolated career settings")
+		live.profile.settings["High contrast"]=contrast
 		var row_count:=panel.get_child_count()
 		await activate(opener)
 		check(not panel.visible,"Recovery roadmap collapses")
@@ -278,6 +288,8 @@ func verify()->void:
 		check(lab!=title and lab.has_method("draft") and lab.has_method("_launch"),"Actual Test Lab entry")
 		if lab==title:break
 		check(Scope.lab_store(lab.store) and lab.store!=store,"Actual Lab remains isolated from career")
+		for item in [lab.mode,lab.sector,lab.packet]+lab.pickers.values():
+			check(item.get_popup().get_theme_font_size("font_size")==roundi(18*scale/100.0),"Actual Lab popup follows accessible UI scale")
 		for i in lab.sector.item_count:
 			var route:String=Route.CHAIN[i]
 			check(lab.sector.get_item_metadata(i)==route and lab.sector.get_item_text(i)==lab.store.catalog.sectors[route].display_name,"Lab actual sector labels preserve ID")
@@ -288,6 +300,39 @@ func verify()->void:
 		var launch:Button=lab.launch
 		check(Rect2(Vector2.ZERO,root.get_visible_rect().size).encloses(launch.get_global_rect()) and not lab.page.is_ancestor_of(launch),"Visible fixed Lab launch action scale=%d rect=%s viewport=%s"%[scale,launch.get_global_rect(),root.get_visible_rect()])
 		if scale in [100,175]:await capture_panel("test-lab-%d"%scale)
+		if scale==100:
+			var lab_before:Dictionary=lab.store.profile.duplicate(true)
+			await activate(lab.isolate)
+			check(lab.packet_preview.is_empty() and lab.launch.disabled and not lab._packet_load_pending,"Switching to isolated mode never compiles a source before explicit Load")
+			lab.sector.select(1);lab.sector.item_selected.emit(1)
+			check(lab.packet_preview.is_empty() and lab.launch.disabled,"Sector selection does not compile stale encounter preview")
+			lab.sector.select(0);lab.sector.item_selected.emit(0)
+			lab.seed_text.text="2";lab.seed_text.text_changed.emit("2")
+			lab.load_packets.pressed.emit()
+			check(lab._packet_load_pending and lab.load_packets.disabled and lab.launch.disabled,"Explicit Load shows preparing before source work")
+			lab.seed_text.text="3";lab.seed_text.text_changed.emit("3")
+			await process_frame;await process_frame;await process_frame
+			check(not lab._packet_load_pending and lab.packet_preview.is_empty() and lab.launch.disabled,"Changed seed cancels stale load request")
+			lab.load_packets.pressed.emit();await process_frame;await process_frame;await process_frame
+			check(not lab._packet_load_pending and not lab.packet_preview.is_empty() and lab.packet.item_count>0 and not lab.launch.disabled,"Explicit load produces selectable exact current source")
+			var preview:Dictionary=lab.packet_preview
+			lab.load_packets.pressed.emit()
+			check(is_same(preview,lab.packet_preview) and not lab._packet_load_pending,"Reload same exact preview does not rebuild")
+			if not lab.packet_preview.is_empty():
+				await capture_panel("test-lab-loaded-encounter")
+				lab.launch.pressed.emit()
+				check(lab._launch_pending and lab.launch.disabled,"Actual Launch shows preparation and prevents duplicate input")
+				lab.rank.value+=1
+				await process_frame;await process_frame;await process_frame
+				check(current_scene==lab and not lab._launch_pending and not lab.launch.disabled,"Changed rank cancels stale launch before admission")
+				var expected_wave=lab.packet.get_selected_metadata().wave
+				var expected_rank:int=int(lab.rank.value)
+				lab.launch.pressed.emit();await scene_changed;await process_frame
+				var sortie_lab:=current_scene
+				check(sortie_lab.is_private_lab() and sortie_lab._lab_packet_spec.number==3 and sortie_lab._lab_packet_spec.row.wave==expected_wave and sortie_lab.run.primary_tier==expected_rank and lab_before==sortie_lab._core_record_probe_store.profile,"Actual selected exact packet and rank launch, nonbanking profile")
+				sortie_lab.leave_normal_campaign();await scene_changed;await process_frame
+				lab=current_scene;launch=lab.launch
+				check(lab.isolate.button_pressed and lab.seed_text.text=="3" and lab.packet.get_selected_metadata().wave==expected_wave and int(lab.rank.value)==expected_rank,"Actual return restores current exact packet selection")
 		var back:Button=launch.get_parent().get_child(0)
 		await activate(back);await process_frame;await process_frame
 		check(current_scene!=lab and current_scene.options.has_node("TestLab") and current_scene.options.get_node("TestLab").has_focus(),"Actual Lab Back restores Extras focus")

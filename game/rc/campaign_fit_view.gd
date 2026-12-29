@@ -98,6 +98,7 @@ static func _populate_recovery_roadmap(panel:VBoxContainer,store:Node,scale_perc
 	var filter:=OptionButton.new()
 	filter.name="RecoveryFilter"
 	filter.fit_to_longest_item=false
+	if preload("res://rc/private_scope.gd").cyclic_active():filter.get_popup().add_theme_font_size_override("font_size",roundi(18*scale_percent/100.0))
 	filter.add_item("All equipment")
 	filter.add_item("Recoverable now")
 	filter.add_item("Owned")
@@ -105,12 +106,16 @@ static func _populate_recovery_roadmap(panel:VBoxContainer,store:Node,scale_perc
 	panel.add_child(filter)
 	var groups:Array=[]
 	var high:bool=bool(store.profile.settings.get("High contrast",false))
+	# The current career save is isolated from the live accessibility profile.
+	if preload("res://rc/private_scope.gd").cyclic_active() and panel.is_inside_tree():
+		var live:=panel.get_node_or_null("/root/LocalProfile")
+		if live!=null:high=bool(live.profile.settings.get("High contrast",false))
 	var normal=load("res://profile/normal_campaign_session.gd")
 	for group in ["starter"]+RECOVERY_ROUTES.keys():
 		var starter:bool=group=="starter"
 		var accessible:bool=starter or normal.unlocked(store,group)
 		var heading:=_label(panel,"Starter equipment" if starter else store.catalog.sectors[group].display_name,scale_percent)
-		heading.add_theme_color_override("font_color",Console.CYAN)
+		heading.add_theme_color_override("font_color",Color.WHITE if high else Console.CYAN)
 		var group_rows:Array=[]
 		groups.append({"heading":heading,"rows":group_rows})
 		var ids:Array=["pulse_cannon","missile_burst","standard_shield"] if starter else RECOVERY_ROUTES[group]
@@ -137,6 +142,7 @@ static func _populate_recovery_roadmap(panel:VBoxContainer,store:Node,scale_perc
 			var text:=_label(row,(module_label(id) if upgrade.is_empty() else upgrade+" upgrade")+" · "+state+detail,scale_percent)
 			group_rows.append({"row":row,"state":2 if owned else (1 if accessible else 3)})
 			text.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+			if high:text.add_theme_color_override("font_color",Color.WHITE)
 			text.tooltip_text=Fit.Modules.ACQUISITION.get(id,"") if discoverable else "Unlock this Normal sector first."
 			icon.tooltip_text=text.tooltip_text
 	filter.item_selected.connect(func(index:int):
@@ -217,11 +223,14 @@ static func refresh_equipment_cards(parent:Node,draft:Dictionary,rank:int)->void
 			"utility":summary.text=Fit.Modules.EFFECTS.get(id,"")
 
 
-static func owned_options(picker:OptionButton,slot:String,owned:Array,selected:String)->void:
+static func owned_options(picker:OptionButton,slot:String,owned:Array,selected:String,scale:=100)->void:
 	picker.clear()
 	picker.fit_to_longest_item=false
-	picker.add_theme_constant_override("icon_max_width",24)
-	picker.get_popup().add_theme_constant_override("icon_max_width",24)
+	var current:=preload("res://rc/private_scope.gd").cyclic_active()
+	var icon_width:=roundi(24*scale/100.0) if current else 24
+	picker.add_theme_constant_override("icon_max_width",icon_width)
+	picker.get_popup().add_theme_constant_override("icon_max_width",icon_width)
+	if current:picker.get_popup().add_theme_font_size_override("font_size",roundi(18*scale/100.0))
 	for id in Fit.Modules.active_slot(slot):
 		var unlocked:bool=id in owned
 		picker.add_icon_item(_equipment_icon(id),module_label(id)+("" if unlocked else " · locked"))
@@ -237,10 +246,11 @@ static func owned_options(picker:OptionButton,slot:String,owned:Array,selected:S
 		picker.set_item_disabled(last,true)
 		picker.select(last)
 
-static func fit_source(store:Node,carried:Dictionary,selected:int,last_draft:Dictionary={})->OptionButton:
+static func fit_source(store:Node,carried:Dictionary,selected:int,last_draft:Dictionary={},scale:=100)->OptionButton:
 	var picker:=OptionButton.new()
 	picker.name="FitSource"
 	picker.fit_to_longest_item=false
+	if preload("res://rc/private_scope.gd").cyclic_active():picker.get_popup().add_theme_font_size_override("font_size",roundi(18*scale/100.0))
 	picker.add_item("Equipped gear")
 	picker.set_item_metadata(0,-1)
 	if not carried.is_empty():
