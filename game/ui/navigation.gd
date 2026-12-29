@@ -50,7 +50,6 @@ var _fit_launch: Button
 var _fit_launch_pending:=false
 var _private_fit_preview: Control
 var _private_preview_tier := 3
-var _private_fit_detail: Label
 var _private_fit_compare: Label
 var _compare_open := false
 const CampaignFitView := preload("res://rc/campaign_fit_view.gd")
@@ -677,6 +676,7 @@ func _private_fit_briefing() -> void:
 		else: _fit_draft = CoreFit.current_draft(store)
 	var view:=CampaignFitView.preview_row(options,_scale_percent,_private_preview_tier,func(rank:int):
 		_private_preview_tier=rank
+		CampaignFitView.refresh_equipment_cards(options,_fit_draft,rank)
 		if _compare_open: _refresh_compare_stats())
 	_private_fit_preview=view.preview
 	var rows:VBoxContainer=view.equipment
@@ -684,29 +684,29 @@ func _private_fit_briefing() -> void:
 	var source:=CampaignFitView.fit_source(store,carried,_fit_source,previous)
 	rows.add_child(source)
 	var gear_pickers:Dictionary={}
+	var cards:Dictionary={}
 	for key: String in ["primary", "secondary", "utility"]:
 		var slot := key
-		_private_fit_heading(rows, slot.capitalize())
+		var card:=CampaignFitView.equipment_card(rows,slot,_scale_percent)
+		cards[slot]=card
 		var picker := OptionButton.new()
 		picker.name = "Fit" + slot.capitalize()
 		CampaignFitView.owned_options(picker,slot,store.profile.owned_modules,_fit_draft.gear[slot])
-		rows.add_child(picker)
+		card.add_child(picker)
 		gear_pickers[slot]=picker
 		picker.item_selected.connect(func(index: int):
 			if picker.is_item_disabled(index): return
 			_fit_draft.gear[slot] = picker.get_item_metadata(index)
 			_refresh_fit())
-	_private_fit_heading(rows, "Secondary path")
 	_fit_secondary_path = OptionButton.new()
 	_fit_secondary_path.name = "FitSecondaryPath"
 	_fit_secondary_path.fit_to_longest_item = false
-	rows.add_child(_fit_secondary_path)
+	cards.secondary.add_child(_fit_secondary_path)
 	CampaignFitView.attach_path_cards(_fit_secondary_path,_scale_percent)
-	_private_fit_heading(rows, "Utility path")
 	_fit_utility_path = OptionButton.new()
 	_fit_utility_path.name = "FitUtilityPath"
 	_fit_utility_path.fit_to_longest_item = false
-	rows.add_child(_fit_utility_path)
+	cards.utility.add_child(_fit_utility_path)
 	CampaignFitView.attach_path_cards(_fit_utility_path,_scale_percent)
 	for path in CoreFit.PATHS:
 		for picker in [_fit_secondary_path,_fit_utility_path]:
@@ -730,8 +730,6 @@ func _private_fit_briefing() -> void:
 		_fit_secondary_path.select(CoreFit.PATHS.find(next.secondary_path))
 		_fit_utility_path.select(CoreFit.PATHS.find(next.utility_path))
 		_refresh_fit())
-	_private_fit_detail = _private_text("", 17, RCConsole.TEXT)
-	_private_fit_detail.name = "FitDetails"
 	_button("Compare with equipped", func():
 		_compare_open = not _compare_open
 		_refresh_fit()).name = "CompareEquippedFit"
@@ -797,12 +795,9 @@ func _restore_fit_launch(error:String="")->void:
 
 
 func _private_fit_details() -> void:
-	if not is_instance_valid(_private_fit_preview) or not is_instance_valid(_private_fit_detail): return
-	var gear: Dictionary = _fit_draft.gear
+	if not is_instance_valid(_private_fit_preview): return
 	_private_fit_preview.set_draft(_fit_draft)
-	var utility: String = gear.utility
-	var path: String = _fit_draft.utility_path
-	_private_fit_detail.text = CampaignFitView.short_secondary_help(gear.secondary) + "\n" + CampaignFitView.utility_path_help(utility, path)
+	CampaignFitView.refresh_equipment_cards(options,_fit_draft,_private_preview_tier)
 	_refresh_compare_stats()
 
 

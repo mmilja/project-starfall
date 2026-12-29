@@ -252,16 +252,37 @@ func _build_briefing(scene:Node,route:String,draft:Dictionary,admit:Callable,ope
 		source=CampaignFitView.fit_source(_store,carried,-2 if not carried.is_empty() else (-3 if not previous.is_empty() else -1),previous)
 		rows.add_child(source)
 	var pickers:={}
+	var cards:Dictionary={}
 	for slot in ["primary","secondary","utility"]:
-		var ids:Array=Fit.Modules.SLOT_MODULES[slot].filter(func(id):return id in _store.profile.owned_modules)
-		var picker:=_picker(rows,"ExpertFit"+slot.capitalize(),slot.capitalize(),ids,draft.gear[slot])
-		if current:CampaignFitView.owned_options(picker,slot,_store.profile.owned_modules,draft.gear[slot])
+		var picker:OptionButton
+		if current:
+			var card:=CampaignFitView.equipment_card(rows,slot,scale)
+			cards[slot]=card
+			picker=OptionButton.new()
+			picker.name="ExpertFit"+slot.capitalize()
+			card.add_child(picker)
+			CampaignFitView.owned_options(picker,slot,_store.profile.owned_modules,draft.gear[slot])
+		else:
+			var ids:Array=Fit.Modules.SLOT_MODULES[slot].filter(func(id):return id in _store.profile.owned_modules)
+			picker=_picker(rows,"ExpertFit"+slot.capitalize(),slot.capitalize(),ids,draft.gear[slot])
 		pickers[slot]=picker
-	var secondary:=_picker(rows,"ExpertSecondaryPath","Secondary path",Fit.PATHS,draft.secondary_path)
-	var utility:=_picker(rows,"ExpertUtilityPath","Utility path",Fit.PATHS,draft.utility_path)
+	var secondary:OptionButton
+	var utility:OptionButton
 	if current:
-		CampaignFitView.attach_path_cards(secondary,scale)
-		CampaignFitView.attach_path_cards(utility,scale)
+		for slot in ["secondary","utility"]:
+			var picker:=OptionButton.new()
+			picker.name="Expert"+slot.capitalize()+"Path"
+			cards[slot].add_child(picker)
+			for path in Fit.PATHS:
+				picker.add_item(path)
+				picker.set_item_metadata(picker.item_count-1,path)
+				if path==draft[slot+"_path"]:picker.select(picker.item_count-1)
+			if slot=="secondary":secondary=picker
+			else:utility=picker
+			CampaignFitView.attach_path_cards(picker,scale)
+	else:
+		secondary=_picker(rows,"ExpertSecondaryPath","Secondary path",Fit.PATHS,draft.secondary_path)
+		utility=_picker(rows,"ExpertUtilityPath","Utility path",Fit.PATHS,draft.utility_path)
 
 	var info:=Label.new();info.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;box.add_child(info)
 	var launch:=Button.new();launch.name=descriptor.get("launch_name","LaunchExpertStage");launch.text=descriptor.get("launch_label","Launch Expert sector");box.add_child(launch)
@@ -290,6 +311,7 @@ func _build_briefing(scene:Node,route:String,draft:Dictionary,admit:Callable,ope
 			CampaignFitView.utility_options(utility,_store,route,next)
 			CampaignFitView.refresh_path_cards(secondary,next,false)
 			CampaignFitView.refresh_path_cards(utility,next,true,_store.profile.owned_modules)
+			CampaignFitView.refresh_equipment_cards(rows,next,int(view.rank_control.value))
 		if not view.is_empty():
 			view.preview.set_draft(next)
 			if comparison.visible:comparison.text=CampaignFitView.compare_at_rank(Fit.current_draft(_store),next,int(view.rank_control.value),_store.profile.owned_modules)
@@ -318,6 +340,8 @@ func _build_briefing(scene:Node,route:String,draft:Dictionary,admit:Callable,ope
 
 	var controls:=box.get_children()
 	if rows!=box:controls.append_array(rows.get_children())
+	if current:
+		for card in cards.values():controls.append_array(card.get_children())
 	for child in controls:
 		if current and child is Button: ConsoleSkin.ceramic_briefing_button(child, child==launch)
 		if child is Label or child is Button:

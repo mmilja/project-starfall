@@ -149,6 +149,58 @@ static func _equipment_icon(id:String)->AtlasTexture:
 		_equipment_icons[id]=icon
 	return _equipment_icons[id]
 
+## One visual equipment card per actual slot, reused by every current mode.
+## Selection signals and hidden specialization adapters remain authoritative.
+static func equipment_card(parent:VBoxContainer,slot:String,scale:int)->VBoxContainer:
+	var frame:=PanelContainer.new()
+	frame.name=slot.capitalize()+"EquipmentCard"
+	frame.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	var face:=Console.box(Console.CERAMIC_PANEL,Console.CERAMIC_EDGE)
+	face.content_margin_left=9
+	face.content_margin_right=9
+	face.content_margin_top=7
+	face.content_margin_bottom=7
+	face.set_corner_radius_all(3)
+	frame.add_theme_stylebox_override("panel",face)
+	parent.add_child(frame)
+	var body:=VBoxContainer.new()
+	body.name="CardBody"
+	body.add_theme_constant_override("separation",6)
+	frame.add_child(body)
+	var heading:=HBoxContainer.new()
+	body.add_child(heading)
+	var icon:=TextureRect.new()
+	icon.name="SlotIcon"
+	icon.custom_minimum_size=Vector2.ONE*roundi(20*scale/100.0)
+	icon.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
+	icon.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	icon.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	icon.texture=Console.glyph({"primary":"aim","secondary":"ammo","utility":"shield"}[slot])
+	heading.add_child(icon)
+	var title:=_label(heading,{"primary":"Primary weapon","secondary":"Secondary weapon","utility":"Utility"}[slot],scale)
+	title.add_theme_color_override("font_color",Console.CYAN)
+	title.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	var summary:=_label(body,"",scale)
+	summary.name="RoleSummary"
+	summary.add_theme_color_override("font_color",Console.TEXT)
+	return body
+
+
+static func refresh_equipment_cards(parent:Node,draft:Dictionary,rank:int)->void:
+	for slot:String in ["primary","secondary","utility"]:
+		var frame:=parent.find_child(slot.capitalize()+"EquipmentCard",true,false)
+		if frame==null:continue
+		var summary:=frame.get_node("CardBody/RoleSummary") as Label
+		var id:String=draft.gear.get(slot,"")
+		if id not in Fit.Modules.active_slot(slot):
+			summary.text="Unavailable saved module"
+			continue
+		match slot:
+			"primary":summary.text=Fit.Modules.EFFECTS.get(id,"")+"\nPreview: "+_primary_stats(id,rank)
+			"secondary":summary.text=short_secondary_help(id)+" · %d charge%s"%[_secondary_stock(id),"" if _secondary_stock(id)==1 else "s"]
+			"utility":summary.text=Fit.Modules.EFFECTS.get(id,"")
+
+
 static func owned_options(picker:OptionButton,slot:String,owned:Array,selected:String)->void:
 	picker.clear()
 	picker.fit_to_longest_item=false
@@ -226,6 +278,9 @@ static func attach_path_cards(picker:OptionButton,scale_percent:int)->void:
 	group.add_theme_constant_override("separation",4)
 	parent.add_child(group)
 	parent.move_child(group,picker.get_index()+1)
+	var heading:=_label(group,"Specialization · A/B rank 5 preview",scale_percent)
+	heading.name="SpecializationHeading"
+	heading.add_theme_color_override("font_color",Console.MUTED)
 	picker.hide()
 	picker.focus_mode=Control.FOCUS_NONE
 	for i in Fit.PATHS.size():
@@ -234,7 +289,7 @@ static func attach_path_cards(picker:OptionButton,scale_percent:int)->void:
 		group.add_child(row)
 		var button:=Button.new()
 		button.name="Select"+Fit.PATHS[i]
-		button.custom_minimum_size=Vector2(76,38)*scale_percent/100.0
+		button.custom_minimum_size=Vector2(76,44)*scale_percent/100.0
 		button.add_theme_font_size_override("font_size",int(16*scale_percent/100.0))
 		button.toggle_mode=true
 		Console.ceramic_briefing_button(button,false)
@@ -269,7 +324,7 @@ static func refresh_path_cards(picker:OptionButton,draft:Dictionary,utility:bool
 		var value:String=_utility_stats(id,candidate,owned) if utility else _secondary_stats(id,path)
 		var prefix:=module_label(id)+" "+path
 		value=value.trim_prefix(prefix).strip_edges()
-		label.text=caption+(" · R5 preview" if i>0 else "")+(" "+value if not value.is_empty() else "")
+		label.text=caption+("\n"+value if not value.is_empty() else "")
 		if button.disabled:
 			label.text=caption+" · unavailable"
 			button.tooltip_text=picker.get_popup().get_item_tooltip(i)
@@ -277,7 +332,7 @@ static func refresh_path_cards(picker:OptionButton,draft:Dictionary,utility:bool
 		else:
 			button.tooltip_text=utility_path_help(id,path) if utility else label.text
 			label.tooltip_text=button.tooltip_text
-		label.modulate=Color.WHITE if not button.disabled else Color(0.65,0.65,0.65)
+		label.add_theme_color_override("font_color",Console.MUTED if button.disabled else (Console.CYAN if selected else Console.TEXT))
 static func module_label(id: String) -> String:
 	return Fit.Utility.LABELS.get(id, id.replace("_", " ").capitalize())
 
