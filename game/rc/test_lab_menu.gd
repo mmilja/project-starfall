@@ -53,7 +53,7 @@ func _ready() -> void:
 	title.add_theme_color_override("font_color", ThemeRC.CYAN)
 	frame.add_child(title)
 	var badge := Label.new()
-	badge.text = "Practice only · no campaign progress or records"
+	badge.text = "Practice · no progress or records" if Scope.cyclic_active() else "Practice only · no campaign progress or records"
 	badge.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	badge.add_theme_color_override("font_color", ThemeRC.MUTED)
 	frame.add_child(badge)
@@ -308,7 +308,7 @@ func _refresh() -> void:
 			if info.ok:status.text="Choose an encounter first."
 	else:packet_hint.text=""
 	if calibration.button_pressed and info.ok and (not isolate.button_pressed or selected):
-		status.text=_calibration_name()+" calibrated source · full warnings and no records."
+		status.text="Calibrated L42 · full warnings" if Scope.cyclic_active() and _pressure_revision()==20 else _calibration_name()+" calibrated source · full warnings and no records."
 	elif mode.get_selected_metadata()==Lab.STRESS_MODE and info.ok and (not isolate.button_pressed or selected):
 		status.text="Experimental pressure test · ordinary muzzle shots have a slower companion. No records."
 	if _packet_load_pending:status.text="Preparing encounter list…"

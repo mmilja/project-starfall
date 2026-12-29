@@ -356,7 +356,7 @@ func verify()->void:
 		await activate(opener)
 		var draft:Dictionary=hangar._fit_draft.duplicate(true)
 		await activate(hangar.options.find_child("Settings",true,false))
-		check(hangar.settings_open and hangar.options.get_parent()==hangar._menu_scroll,"Settings restores ordinary page scroller")
+		check(hangar.settings_open and hangar._menu_scroll.get_parent()==hangar.options and hangar._menu_scroll.has_node("SettingsBody/PageContent") and not hangar._menu_scroll.has_node("HangarBody") and not hangar._menu_scroll.is_ancestor_of(hangar.options.get_node("OptionsPages")),"Settings replaces Hangar scroller body and keeps navigation pinned")
 		await activate(hangar.options.get_node("Back"))
 		check(not hangar.settings_open and hangar._fit_draft==draft and hangar.options.find_child("Settings",true,false).has_focus(),"Hangar restored after Settings with exact fit and focus")
 		await check_fixed_header(hangar.options,hangar.options.get_node("LaunchLiveRoute"),hangar.options.get_node("BackToCampaign"),hangar._menu_scroll)
