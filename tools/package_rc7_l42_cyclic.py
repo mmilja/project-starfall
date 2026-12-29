@@ -17,6 +17,10 @@ import time
 import urllib.error
 import urllib.request
 import zipfile
+if __package__:
+    from .staged_import_retry import GodotCommandError, run_staged_import
+else:
+    from staged_import_retry import GodotCommandError, run_staged_import
 
 ROOT = Path(__file__).resolve().parents[1]
 VERSION = "4.7.2"
@@ -48,7 +52,8 @@ def run(command, env, log, cwd):
         result = subprocess.run([str(x) for x in command], cwd=cwd, env=env,
                                 stdout=stream, stderr=subprocess.STDOUT, check=False)
     if result.returncode:
-        raise RuntimeError(log.read_text(encoding="utf-8", errors="replace")[-6000:])
+        raise GodotCommandError(result.returncode, command,
+                                output=log.read_text(encoding="utf-8", errors="replace")[-6000:])
 
 def read_engine_notice(url):
     # The official source occasionally responds with transient 429/5xx errors.
@@ -106,7 +111,9 @@ def main():
         editor_env=os.environ.copy()
         if os.name!="nt":
             editor_env.update(XDG_CONFIG_HOME=env["XDG_CONFIG_HOME"],XDG_CACHE_HOME=env["XDG_CACHE_HOME"],XDG_DATA_HOME=env["XDG_DATA_HOME"])
-        run([godot,"--headless","--path",stage,"--editor","--import","--quit"],editor_env,out/"import.log",work)
+        run_staged_import(
+            lambda: run([godot,"--headless","--path",stage,"--editor","--import","--quit"],
+                        editor_env,out/"import.log",work), stage, work, log=out/"import.log")
         exe=dist/"ProjectStarfall.exe"
         pack=dist/"ProjectStarfall.pck"
         run([godot,"--headless","--path",stage,"--export-pack" if args.pack_only else "--export-release","Windows Desktop",pack if args.pack_only else exe],editor_env,out/"export.log",work)
