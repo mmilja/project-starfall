@@ -6,6 +6,7 @@ EXE. No campaign progress is banked; capture outputs contain no playable build.
 import argparse
 import hashlib
 import json
+import math
 import os
 from pathlib import Path
 import subprocess
@@ -17,6 +18,37 @@ import time
 FIXTURE_SHA = "183aeaf6c3b7c8edd3bbfd0b718fa1324ca622dfab71092e4c4d51277fc5a25b"
 MODES = ("normal", "expert", "bullet_campaign", "expert_bullet_campaign")
 ROUTES = ("orbital_defense", "final_armada")
+
+
+TRANSITION_LABELS = ("launch_fresh_process", "retry_other_root", "retry_warm_root_1", "retry_warm_root_2")
+
+
+def verify_transition_evidence(measurements):
+    """Check measurement integrity, not a performance threshold."""
+    transitions = measurements.get("transitions", [])
+    if (not measurements.get("transition_profile_unchanged") or measurements.get("fixture_sha256") != FIXTURE_SHA
+            or tuple(row.get("label") for row in transitions) != TRANSITION_LABELS):
+        raise RuntimeError("Missing transition/profile evidence")
+    for row in transitions:
+        intervals = row.get("intervals_ms", [])
+        if not intervals or row.get("frame_count") != len(intervals) or not all(math.isfinite(x) and x >= 0 for x in intervals):
+            raise RuntimeError("Invalid delivered process-frame samples")
+        ordered = sorted(intervals)
+        stats = {f"p{int(p*100)}_ms": ordered[max(0, math.ceil(len(ordered)*p)-1)] for p in (.50, .95, .99)}
+        stats["max_ms"] = ordered[-1]
+        if any(not math.isclose(stats[k], row["wall"][k], rel_tol=1e-10, abs_tol=1e-8) for k in stats):
+            raise RuntimeError("Inconsistent transition percentiles")
+        for threshold in (33, 100, 1000):
+            if row[f"intervals_over_{threshold}ms"] != sum(x > threshold for x in intervals):
+                raise RuntimeError("Inconsistent transition gap counts")
+        if not all(math.isfinite(row[k]) and row[k] >= 0 for k in ("elapsed_ms", "callback_ms", "first_process_frame_ms")):
+            raise RuntimeError("Invalid transition timestamps")
+        if not all(math.isfinite(row[k]) and (row[k] == -1 or row[k] >= 0) for k in ("ack_control_ms", "ack_process_frame_ms")):
+            raise RuntimeError("Invalid acknowledgement timestamps")
+    keys = ("root", "source_signature", "receipts_sha256", "total_q", "entry_tier")
+    if transitions[0]["root"] == transitions[1]["root"] or any(
+            any(transitions[i][k] != transitions[i+2][k] for k in keys) for i in range(2)):
+        raise RuntimeError("Invalid repeated-root evidence")
 
 
 def run_one(args, variant, mode, route):
@@ -38,6 +70,8 @@ def run_one(args, variant, mode, route):
         if args.headless:
             command.insert(1, "--headless")
         command += ["--", mode, route]
+        if args.transition_frames:
+            command.append("--transition-frames")
         print(f"Starting {mode}/{route} {variant}", flush=True)
         # Stream stage receipts instead of hiding long transitions until exit.
         proc = subprocess.Popen(command, env=env, stdout=subprocess.PIPE,
@@ -113,6 +147,7 @@ def main():
     parser.add_argument("--mode", choices=MODES, required=True)
     parser.add_argument("--route", choices=ROUTES, action="append")
     parser.add_argument("--headless", action="store_true")
+    parser.add_argument("--transition-frames", action="store_true", help="Measure every delivered process-frame gap on Launch and three Retries (including both warm roots)")
     parser.add_argument("--boot", action="store_true", help="Also record three fresh and three populated unmodified application boots per pack")
     args = parser.parse_args()
     if hashlib.sha256(args.fixture.read_bytes()).hexdigest() != FIXTURE_SHA:
@@ -132,6 +167,12 @@ def main():
         keys = ("source_root", "source_signature", "retry_root", "retry_signature", "entry_tier")
         if any(a[k] != b[k] for k in keys) or before["renderer"] != after["renderer"] or before["engine"] != after["engine"]:
             raise RuntimeError("Not a matched real source/renderer pair")
+        if args.transition_frames:
+            evidence_keys = ("label", "root", "source_signature", "receipts_sha256", "total_q", "entry_tier")
+            for measurements in (a, b):
+                verify_transition_evidence(measurements)
+            if any(any(x[k] != y[k] for k in evidence_keys) for x, y in zip(a["transitions"], b["transitions"])):
+                raise RuntimeError("Warm/cold transition roots or receipts mismatch")
         scalar = {k: {"before": a[k], "after": b[k]} for k in sorted(a.keys() & b.keys())
                   if k.endswith("_ms") and isinstance(a[k], (int, float)) and isinstance(b[k], (int, float))}
         pairs.append({"mode": args.mode, "route": route, "engine": before["engine"], "renderer": before["renderer"],
