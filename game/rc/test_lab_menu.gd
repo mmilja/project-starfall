@@ -80,6 +80,9 @@ func _ready() -> void:
 	var seed_row:=HFlowContainer.new();packet_controls.add_child(seed_row)
 	seed_text=LineEdit.new();seed_text.text="1";seed_text.max_length=9;seed_text.custom_minimum_size.x=125;seed_text.size_flags_horizontal=Control.SIZE_EXPAND_FILL;seed_row.add_child(seed_text)
 	load_packets=Button.new();load_packets.text="Load packets";ThemeRC.action(load_packets,scale,"secondary","restart",Scope.cyclic_active());seed_row.add_child(load_packets)
+	if Scope.cyclic_active():
+		# Reserve both captions up front, avoiding a clipped or shifting row.
+		ThemeRC.require_full_caption(load_packets,"Preparing encounters…")
 	packet=OptionButton.new();packet.fit_to_longest_item=false;packet_controls.add_child(packet)
 	if Scope.cyclic_active():packet.get_popup().add_theme_font_size_override("font_size",roundi(18*scale/100.0))
 	packet_hint=Label.new();packet_hint.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;packet_hint.add_theme_color_override("font_color",ThemeRC.MUTED);packet_controls.add_child(packet_hint)
@@ -113,7 +116,8 @@ func _ready() -> void:
 		# Ellipsis removes the text from minimum-size calculation. Both actual
 		# actions must reserve their captions; the flow can wrap at large scales.
 		back.size_flags_horizontal=Control.SIZE_EXPAND_FILL
-		for button in [back,launch]:ThemeRC.require_full_caption(button)
+		ThemeRC.require_full_caption(back)
+		ThemeRC.require_full_caption(launch,"Preparing test…")
 	back.pressed.connect(func():get_node("/root/PrivateCoreBoot").return_to_extras())
 	mode.item_selected.connect(func(_i):_mode_changed())
 	calibration.toggled.connect(func(_enabled):_mode_changed())
