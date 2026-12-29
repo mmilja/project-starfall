@@ -5,7 +5,7 @@ import sys
 import tempfile
 import unittest
 from unittest.mock import patch, MagicMock
-from rc7_native_boot_measurement import READY, observe_logged_process
+from rc7_native_boot_measurement import ENTRY_READY, READY, observe_logged_process
 from rc7_render_floor_probe import MINIMAL_READY, display_render_sections
 
 
@@ -59,7 +59,7 @@ class NativeBootObservationTest(unittest.TestCase):
             display_render_sections("[rendering]\nrenderer/test=1\n")
 
     def test_missing_duplicate_error_and_nonzero_reject(self):
-        for contents, code in (("Engine only", 0), (READY + "\n" + READY, 0), (READY + "\nSCRIPT ERROR: bad", 0), (READY, 1)):
+        for contents, code in (("Engine only", 0), (ENTRY_READY, 0), (READY + "\n" + READY, 0), (READY + "\nSCRIPT ERROR: bad", 0), (READY, 1)):
             with self.subTest(contents=contents, code=code), self.assertRaises(RuntimeError):
                 self.run_writer(f"import pathlib,sys; pathlib.Path(sys.argv[1]).write_text({contents!r}); sys.exit({code})")
 

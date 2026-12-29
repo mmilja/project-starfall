@@ -49,7 +49,7 @@ def build_minimal_pack(godot, source_config, export_presets, work, output):
     (project / "comparison.gd").write_text(
         'extends Control\n\nfunc _ready() -> void:\n\tvar button := Button.new()\n'
         '\tbutton.text = "Renderer comparison"\n\tadd_child(button)\n\tbutton.grab_focus()\n'
-        '\tawait get_tree().process_frame\n\tprint("' + MINIMAL_READY + '")\n', encoding="utf-8")
+        '\tawait get_tree().process_frame\n\tawait get_tree().process_frame\n\tprint("' + MINIMAL_READY + '")\n', encoding="utf-8")
     (project / "comparison.tscn").write_text(
         '[gd_scene load_steps=2 format=3]\n\n[ext_resource type="Script" path="res://comparison.gd" id="1"]\n\n'
         '[node name="Comparison" type="Control"]\nlayout_mode = 0\nscript = ExtResource("1")\n', encoding="utf-8")
@@ -98,6 +98,8 @@ def compare_renderer_floor(godot, exe, pack, proof, native_boot, root, output):
                         elif name == "explicit_angle":
                             command[1:1] = ["--rendering-driver", "opengl3_angle"]
                         row = observe_logged_process(command, isolated_env(home), run_exe.parent, log, marker)
+                        if kind == "game" and row["entry_observed_ms"] is None:
+                            raise RuntimeError("Initial game title entry marker missing")
                         shutil.copyfile(log, output / f"{name}-{kind}-{index}.log")
                         rows[name][kind].append(row)
                         print(f"RENDER FLOOR {name} {kind} {index} {row['ready_observed_ms']:.1f}ms live={row['ready_observed_while_running']}", flush=True)

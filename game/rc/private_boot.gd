@@ -53,6 +53,12 @@ func _start() -> void:
 		await _verify(title)
 		return
 	get_tree().process_frame.connect(_offer_modes)
+	# The entry marker above precedes the first normal frame. Certify the
+	# subsequent idle title as well, without eagerly compiling its combat offer.
+	await get_tree().process_frame
+	await get_tree().process_frame
+	if get_tree().current_scene == title and not ResourceLoader.has_cached("res://rc/mode_offer.gd"):
+		print("RC7 TITLE FRAME READY: deferred combat offer")
 
 # Candidate verifier enters through the real title, not a crafted scene or
 # a fake profile. Packaging invokes it only with a fresh isolated data root.
@@ -135,7 +141,13 @@ func return_to_extras() -> void:
 
 
 func _offer_modes() -> void:
-	load("res://rc/mode_offer.gd").attach(get_tree().current_scene, _store)
+	var candidate := get_tree().current_scene
+	# Sortie and every inherited Sortie are Node2D; title/Hangar are
+	# CanvasLayer. The actual offer still performs the original Sortie
+	# cast and live completion/record/identity checks.
+	if not candidate is Node2D:
+		return
+	load("res://rc/mode_offer.gd").attach(candidate, _store)
 
 func _capture_core_default(label: String) -> void:
 	var folder := OS.get_environment("STARFALL_CORE_CAPTURES")
