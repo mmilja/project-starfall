@@ -50,6 +50,41 @@ func layout(menu:Node,mode:String,known:bool)->void:
 		var node:Button=menu.options.get_node(replay_prefix+Route.CHAIN[i].to_pascal_case())
 		check(node.visible and node.disabled==(not known and (mode!="normal" or i>0)),"Visible replay state "+str(node.name))
 		check(node.icon!=null and node.icon.get_size()==Vector2(100,100),"Distinct original sector art "+str(node.name))
+func check_cards(shell:Node,normal:bool,scroll:ScrollContainer)->void:
+	var frame_rect:Rect2=scroll.get_global_rect()
+	var prefix:="Fit" if normal else "ExpertFit"
+	for slot in ["Primary","Secondary","Utility"]:
+		var card:=shell.find_child(slot+"EquipmentCard",true,false) as PanelContainer
+		var picker:=shell.find_child(prefix+slot,true,false) as OptionButton
+		check(card!=null and picker!=null and card.is_ancestor_of(picker),"Each actual selector belongs to its equipment card "+slot)
+		if card==null or picker==null:continue
+		var summary:Label=card.get_node("CardBody/RoleSummary")
+		var icon:TextureRect=card.find_child("SlotIcon",true,false)
+		check(not summary.text.is_empty() and icon.texture!=null,"Visible role and slot glyph "+slot)
+		check(picker.get_item_icon(picker.selected)!=null,"Selected actual module gear icon "+slot)
+		for control in [card]+card.find_children("*","Control",true,false):
+			if not control.is_visible_in_tree():continue
+			var rect:Rect2=control.get_global_rect()
+			check(rect.position.x>=frame_rect.position.x-1.0 and rect.end.x<=frame_rect.end.x+1.0,"Equipment card control fits "+str(control.name))
+		if slot=="Primary":continue
+		var adapter_name:String="Fit"+slot+"Path" if normal else "Expert"+slot+"Path"
+		var adapter:=shell.find_child(adapter_name,true,false) as OptionButton
+		var group:=shell.find_child(adapter_name+"Cards",true,false)
+		check(adapter!=null and group!=null and card.is_ancestor_of(adapter) and card.is_ancestor_of(group) and not adapter.visible,"Specialization belongs to same card; adapter hidden "+slot)
+		if slot=="Secondary" and adapter!=null and group!=null:
+			var a:Button=group.get_node("ChoiceA/SelectA")
+			var stock:Button=group.get_node("ChoiceStock/SelectStock")
+			if not a.disabled and not stock.disabled:
+				var original:int=adapter.selected
+				await activate(a)
+				check(adapter.get_selected_metadata()=="A" and a.button_pressed and not stock.button_pressed,"Real keyboard selects A, one active path")
+				await activate(stock)
+				check(adapter.get_selected_metadata()=="Stock" and stock.button_pressed,"Real keyboard restores Stock")
+				if original!=0:
+					var chosen:String=adapter.get_item_metadata(original)
+					await activate(group.get_node("Choice"+chosen+"/Select"+chosen))
+
+
 func verify()->void:
 	if not Scope.cyclic_active():printerr("Expected isolated RC7 export");quit(2);return
 	root.size=Vector2i(720,960)
@@ -74,17 +109,25 @@ func verify()->void:
 				caption_visible(tab)
 				check(tab.button_pressed and menu._campaign_mode==mode,"Actual focus activates mode tab "+mode)
 				layout(menu,mode,known)
-				if scale==100 and known and mode!="normal":
+				if known and mode!="normal":
 					await activate(menu.options.get_node(MODES[mode]))
 					var panel:Node=menu.get_node_or_null("ExpertJourneyBriefing" if mode=="expert" else "FullBulletBriefing")
 					check(panel!=null,"Visible real mode opens Hangar "+mode)
 					if panel!=null:
 						var launch:Button=panel.find_child("LaunchExpertStage" if mode=="expert" else "LaunchFullBulletStage",true,false)
 						check(launch!=null and launch.get_index()==2,"Launch prominent before fitting controls")
+						var scroll:ScrollContainer=panel.find_children("*","ScrollContainer",true,false)[0]
+						await check_cards(panel,false,scroll)
 						var back:Button=panel.find_children("*","Button",true,false).filter(func(b):return b.text=="Back")[0]
 						await activate(back)
 						check(menu.options.get_node(MODES[mode]).has_focus(),"Return focus to exact mode action")
-			menu.queue_free();await process_frame;await process_frame
+			await activate(menu.options.get_node("CampaignModeTabs/CampaignTabNormal"))
+			await activate(menu.options.get_node("StartNormalRouteQualification"))
+			var normal_hangar:=current_scene
+			check(normal_hangar!=menu and normal_hangar.options.has_node("LaunchLiveRoute"),"Actual Normal Hangar at every scale")
+			if normal_hangar!=menu and normal_hangar.options.has_node("LaunchLiveRoute"):
+				await check_cards(normal_hangar.options,true,normal_hangar._menu_scroll)
+			current_scene.queue_free();await process_frame;await process_frame
 		check(store.profile==before,"Menu actions preserve career records")
 		print("CAMPAIGN TABS "+("populated" if known else "fresh")+" complete scales=4")
 	# Check actual Normal Hangar at default scale; opening does not launch a sortie.

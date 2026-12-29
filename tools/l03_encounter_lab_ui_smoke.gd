@@ -20,6 +20,14 @@ func verify()->void:
 	menu.isolate.button_pressed=true
 	menu.seed_text.text="2";menu.load_packets.pressed.emit()
 	check(menu.packet_controls.visible and not menu.boss.button_pressed and not menu.launch.disabled,"Actual isolated selection controls")
+	var preview:Dictionary=menu.packet_preview
+	var selection_count:=menu.packet.item_count
+	menu.load_packets.pressed.emit()
+	check(is_same(preview,menu.packet_preview) and menu.packet.item_count==selection_count,"Reloading identical preview does not compile or rebuild")
+	var wave:StringName=preview.rows[0].wave
+	var spec_from_preview:=ELab.choose_preview(preview,"Normal",Fit.COLONY,2,wave)
+	check(not spec_from_preview.is_empty() and spec_from_preview.signature==preview.signature and spec_from_preview.row==preview.rows[0],"Exact visible row becomes nonbanking request")
+	check(ELab.choose_preview(preview,"Normal",Fit.COLONY,3,wave).is_empty() and ELab.choose_preview(preview,"Normal",Fit.COLONY,2,&"missing").is_empty() and ELab.choose_preview(preview,"Normal","orbital_defense",2,wave).is_empty() and ELab.choose_preview(preview,"Expert",Fit.COLONY,2,wave).is_empty(),"Stale seed, mode, route and missing row rejected")
 	for i in menu.packet.item_count:
 		if menu.packet.get_item_metadata(i).wave==&"r19_approach_rail":menu.packet.select(i);break
 	menu.packet.item_selected.emit(menu.packet.selected)

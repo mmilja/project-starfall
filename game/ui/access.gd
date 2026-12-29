@@ -23,13 +23,19 @@ func _ready() -> void:
 	apply()
 
 
-func apply() -> void:
-	var settings: Dictionary = Preferences.sanitized(get_node("/root/LocalProfile").profile.settings)
+# Preview only the audio buses. Dragging a slider must not write a profile
+# or release and re-register every input action for each pointer movement.
+func preview_audio(settings: Dictionary) -> void:
 	for bus in BUSES:
 		var volume := clampf(float(Preferences.effective(settings, bus)), 0, 100)
 		var index := AudioServer.get_bus_index(bus)
 		AudioServer.set_bus_mute(index, volume == 0)
 		AudioServer.set_bus_volume_db(index, linear_to_db(maxf(volume, 0.01) / 100))
+
+
+func apply() -> void:
+	var settings: Dictionary = Preferences.sanitized(get_node("/root/LocalProfile").profile.settings)
+	preview_audio(settings)
 	for action in ACTIONS:
 		Input.action_release(action)
 		InputMap.action_erase_events(action)
