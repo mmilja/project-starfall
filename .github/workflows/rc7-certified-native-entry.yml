@@ -66,7 +66,7 @@ jobs:
         run: |
           $archives = @(Get-ChildItem "$env:RUNNER_TEMP/certified-native-package" -Filter '*.zip')
           if ($archives.Count -ne 1) { throw 'Expected one native archive' }
-          python tools/run_rc7_certified_entry_gate.py --godot "$env:GODOT_EDITOR" --archive "$($archives[0].FullName)" --fixture "$env:PERF_GENERATED_PROFILE" --output "$env:RUNNER_TEMP/certified-entry-evidence"
+          python tools/run_rc7_certified_entry_gate.py --godot "$env:GODOT_EDITOR" --archive "$($archives[0].FullName)" --fixture "$env:PERF_GENERATED_PROFILE" --output "$env:RUNNER_TEMP/certified-entry-evidence" --measure-native-boot
           if ($LASTEXITCODE -ne 0) { throw 'Certified/fallback entry proof failed' }
       - uses: actions/upload-artifact@v4
         if: always()

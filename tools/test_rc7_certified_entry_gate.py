@@ -4,6 +4,7 @@ import struct
 import unittest
 from hardening_pck_inventory import pack_directory
 from run_rc7_certified_entry_gate import damaged_pack, INDEX_DIR, ROUTE
+from test_rc7_native_boot_measurement import NativeBootObservationTest
 
 
 def pack(entries):
