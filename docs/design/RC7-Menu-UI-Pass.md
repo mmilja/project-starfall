@@ -17,3 +17,7 @@ A complete pass should include graphical capture/test of all menus at 100–175%
 ## Verification
 
 `tools/rc7_campaign_tabs_smoke.gd` uses the real exported RC7 pack and the generated historical fixture. It uses focused `ui_accept` input press/release rather than emitting Button signals directly. Cases include fresh and fully populated profiles, every tab at 100%, 125%, 150% and 175%, horizontal control bounds, one visible start, locked and unlocked replay rows, actual Expert/Bullet/Expert Bullet Hangars, return focus and Normal Hangar launch prominence. The exact existing Q15 shared Hangar test exercises all four fitting views, recovery, loadouts and actual preview contracts. Use the procedure and isolation in `evidence/RC7-Menu-Responsiveness-1.md` (once merged) with the new smoke script name. The opt-in `rc7-menu-ui-check` workflow exports locally, validates the historical fixture digest, executes the actual UI smoke and never uploads the candidate pack. No native Windows visual or human responsiveness claim based on headless checks alone.
+
+## Native capture correction
+
+The full Windows proof revealed Settings tabs collapsing to blank, icon-width rectangles despite horizontal containment. Campaign tabs used the same sizing pattern. Both now preserve the text width plus style padding and existing icon allowance in the flow container; captions are never trimmed. The exported check explicitly measures full caption widths at every UI scale. Verify the corrected native capture before merge.

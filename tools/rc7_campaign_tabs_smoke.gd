@@ -26,6 +26,12 @@ func title_for()->Node:
 		await activate(title.options.get_node("Campaign"))
 	check(title.options.has_node("CampaignModeTabs"),"Campaign shown by actual focused UI action")
 	return title
+func caption_visible(tab:Button)->void:
+	var minimum:float=tab.get_theme_font("font").get_string_size(tab.text,HORIZONTAL_ALIGNMENT_LEFT,-1,tab.get_theme_font_size("font_size")).x+tab.get_theme_stylebox("normal").get_minimum_size().x
+	if tab.icon!=null:minimum+=tab.get_theme_constant("icon_max_width")+tab.get_theme_constant("h_separation")
+	check(tab.text_overrun_behavior==TextServer.OVERRUN_NO_TRIMMING and tab.size.x>=minimum-1.0,"Full visible tab caption: "+tab.text)
+
+
 func layout(menu:Node,mode:String,known:bool)->void:
 	var width:Rect2=menu._menu_scroll.get_global_rect()
 	for child in menu.options.get_children():
@@ -59,9 +65,13 @@ func verify()->void:
 			live.profile.settings["UI scale"]=scale
 			var menu:=await title_for()
 			if not menu.options.has_node("CampaignModeTabs"):quit(1);return
+			menu._settings("Audio");await process_frame;await process_frame
+			for tab in menu.options.get_node("OptionsPages").get_children():caption_visible(tab)
+			menu._private_open("campaign","CampaignTabNormal");await process_frame;await process_frame
 			for mode in MODES:
 				var tab:Button=menu.options.get_node("CampaignModeTabs/CampaignTab"+mode.to_pascal_case())
 				await activate(tab)
+				caption_visible(tab)
 				check(tab.button_pressed and menu._campaign_mode==mode,"Actual focus activates mode tab "+mode)
 				layout(menu,mode,known)
 				if scale==100 and known and mode!="normal":

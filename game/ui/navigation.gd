@@ -188,6 +188,17 @@ func _campaign_card(button:Button,route:String)->void:
 	button.custom_minimum_size.y=roundi(56*_scale_percent/100.0)
 
 
+# Flow containers shrink buttons to their measured minimum. Preserve
+# the complete tab caption rather than letting ellipsis collapse to an
+# empty icon-width rectangle on the native 540px window.
+func _fit_tab_caption(tab:Button)->void:
+	tab.text_overrun_behavior=TextServer.OVERRUN_NO_TRIMMING
+	var width:float=tab.get_theme_font("font").get_string_size(tab.text,HORIZONTAL_ALIGNMENT_LEFT,-1,tab.get_theme_font_size("font_size")).x
+	width+=tab.get_theme_stylebox("normal").get_minimum_size().x+4.0
+	if tab.icon!=null:width+=tab.get_theme_constant("icon_max_width")+tab.get_theme_constant("h_separation")
+	tab.custom_minimum_size.x=ceilf(width)
+
+
 func _campaign_tabs(full:bool) -> void:
 	var tabs := HFlowContainer.new()
 	tabs.name = "CampaignModeTabs"
@@ -203,6 +214,7 @@ func _campaign_tabs(full:bool) -> void:
 		tab.set_meta("campaign_tab", mode)
 		RCConsole.action(tab,_scale_percent,"secondary","",true)
 		tab.alignment=HORIZONTAL_ALIGNMENT_CENTER
+		_fit_tab_caption(tab)
 
 
 func _private_rc_title(store: Node) -> void:
@@ -1040,6 +1052,7 @@ func _private_settings(page: String, focus_name: String) -> void:
 		tab.name = "OptionsPage" + name_text
 		RCConsole.action(tab, _scale_percent,"secondary",RCConsole.action_glyph(tab.name,""),true)
 		tab.alignment=HORIZONTAL_ALIGNMENT_CENTER
+		_fit_tab_caption(tab)
 		tab.toggle_mode = true
 		tab.button_pressed = name_text == settings_page
 	var body := VBoxContainer.new()
