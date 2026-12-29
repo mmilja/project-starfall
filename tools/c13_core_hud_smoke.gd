@@ -12,7 +12,42 @@ var scene: Sortie
 var nav: Node
 var store: Node
 
+# Count real CanvasItem.draw events; don't substitute a private flag or
+# infer rendering performance from the number of configure() calls.
+func verify_status_dirty_draw() -> void:
+	var strip := preload("res://ui/core_status_strip.gd").new()
+	var emissions := [0]
+	root.add_child(strip)
+	strip.draw.connect(func(): emissions[0] += 1)
+	strip.apply_scale(100)
+	strip.configure(3,20,2,2,1,3,false)
+	await process_frame; await process_frame
+	var before: int = emissions[0]
+	for frame in 240:
+		strip.apply_scale(100)
+		strip.configure(3,20,2,2,1,3,false)
+		await process_frame
+	check(emissions[0] == before,"Unchanged HUD state across 240 process frames makes no new draw requests")
+	var states := [[4,20,2,2,1,3,false], [4,30,2,2,1,3,false], [4,30,1,2,1,3,false], [4,30,1,4,1,3,false], [4,30,1,4,2,3,false], [4,30,1,4,2,4,false], [4,30,1,4,2,4,true]]
+	for state in states:
+		before = emissions[0]
+		strip.configure.callv(state)
+		await process_frame; await process_frame
+		check(emissions[0] == before + 1,"Actual change redraws once: " + str(state))
+	before = emissions[0]
+	strip.high_contrast = false
+	strip.apply_scale(100)
+	await process_frame; await process_frame
+	check(emissions[0] == before + 1,"Direct contrast update through apply_scale redraws")
+	before = emissions[0]
+	strip.apply_scale(175)
+	await process_frame; await process_frame
+	check(emissions[0] == before + 1 and strip.custom_minimum_size == Vector2(385,49),"175 percent scale redraws and grows exact footprint")
+	strip.queue_free()
+	await process_frame
+
 func verify() -> void:
+	await verify_status_dirty_draw()
 	var visual_rows := {}
 	for rank in range(1,31):
 		var row := PulseVisual.row(rank)

@@ -11,6 +11,16 @@ var shields := 0
 var shield_cap := 0
 var high_contrast := false
 var ui_scale := 1.0
+# Last requested visual state; never hold gameplay objects or skip a change.
+# Direct contrast assignment before apply_scale() is covered as well.
+var _visual_state := PackedInt32Array()
+
+func _refresh_visual() -> void:
+	var scale_percent := roundi(ui_scale * 100.0)
+	if _visual_state.size() == 8 and _visual_state[0] == tier and _visual_state[1] == tier_cap and _visual_state[2] == charges and _visual_state[3] == charge_cap and _visual_state[4] == shields and _visual_state[5] == shield_cap and _visual_state[6] == int(high_contrast) and _visual_state[7] == scale_percent:
+		return
+	_visual_state = PackedInt32Array([tier, tier_cap, charges, charge_cap, shields, shield_cap, int(high_contrast), scale_percent])
+	queue_redraw()
 
 func configure(rank: int, rank_cap: int, ammo: int, ammo_cap: int, stock: int, stock_cap: int, contrast: bool) -> void:
 	tier = rank
@@ -20,12 +30,14 @@ func configure(rank: int, rank_cap: int, ammo: int, ammo_cap: int, stock: int, s
 	shields = stock
 	shield_cap = stock_cap
 	high_contrast = contrast
-	queue_redraw()
+	_refresh_visual()
 
 func apply_scale(percent: int) -> void:
 	ui_scale = percent / 100.0
-	custom_minimum_size = Vector2(220, 28) * ui_scale
-	queue_redraw()
+	var next_minimum := Vector2(220, 28) * ui_scale
+	if custom_minimum_size != next_minimum:
+		custom_minimum_size = next_minimum
+	_refresh_visual()
 
 func _draw() -> void:
 	draw_set_transform(Vector2.ZERO, 0, Vector2.ONE * ui_scale)
