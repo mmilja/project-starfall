@@ -86,12 +86,214 @@ static func _property_names(value:Resource,allow_schema:bool)->Array[StringName]
 		_static_property_schemas[script]=names
 	return names
 
+# Fixed plain Resource leaves: exact scripts and complete ordered property
+# schemas, never an identity-based value cache. All field reads are current.
+# Primitive typed arrays still pass through the original recursive snapshot;
+# every other resource (including subclasses and changed schemas) uses the
+# generic path. The historical/editor reference path remains unchanged.
+const SPAWN_EVENT_SCRIPT := preload("res://combat/encounters/spawn_event.gd")
+const SPAWN_EVENT_FIELDS := [
+	&"id",&"at_seconds",&"enemy_id",&"route_id",&"reward_id",&"jammed_intent",
+	&"jammer_source_id",&"attack_at_seconds",&"dive_seconds",&"protection_starts_at_seconds",&"protection_seconds",&"protected_spawn_ids",
+	&"attack_interval_seconds",&"core_open_seconds",&"controlled_attack_id",&"escort_id",&"repair_fraction",&"repair_range",
+	&"mine_fuse",&"mine_duration",&"mine_width",&"broadside_lanes",&"starting_damage",&"plate_normals",
+	&"plate_hold_seconds",&"plate_recovery_seconds",&"plate_phase_seconds",&"reinforcement_ids",&"field_shield_seconds",&"convoy_deployment",
+	&"demonstration_module",&"demo_rail_panel_for",&"expert_defense_cycles",&"rook_cadence_multiplier",&"firing_rate_multiplier",&"firing_interval_scale",
+]
+const FLIGHT_ROUTE_SCRIPT := preload("res://combat/encounters/flight_route.gd")
+const FLIGHT_ROUTE_FIELDS := [
+	&"id",&"points",&"travel_seconds",&"exits_on_completion",
+]
+const ENCOUNTER_REWARD_SCRIPT := preload("res://combat/encounters/encounter_reward.gd")
+const ENCOUNTER_REWARD_FIELDS := [
+	&"id",&"kind",&"unlock_id",&"unlock_name",&"drops_pickup_with_recovery",
+]
+const WAVE_CLEAR_SCRIPT := preload("res://combat/encounters/wave_clear.gd")
+const WAVE_CLEAR_FIELDS := [
+	&"id",&"required_carriers",
+]
+const TIMED_DROP_SCRIPT := preload("res://combat/encounters/timed_drop.gd")
+const TIMED_DROP_FIELDS := [
+	&"at_seconds",&"reward_id",&"position",
+]
+const AMBUSH_EVENT_SCRIPT := preload("res://combat/encounters/ambush_event.gd")
+const AMBUSH_EVENT_FIELDS := [
+	&"spawn_id",&"side",&"reveal_start",&"reveal_end",&"first_attack",
+]
+const CONDUCTOR_GROUP_SCRIPT := preload("res://combat/encounters/conductor_group.gd")
+const CONDUCTOR_GROUP_FIELDS := [
+	&"coordinator",&"escorts",&"first_cue",&"lead",&"rest",&"withdraw_on_coordinator_loss",
+	&"finite_exit_withdrawal",&"firing_rate_multiplier",&"firing_interval_scale",
+]
+const TETHER_SWEEP_SCRIPT := preload("res://combat/encounters/tether_sweep.gd")
+const TETHER_SWEEP_FIELDS := [
+	&"id",&"owner_id",&"anchor_id",&"warning_at",&"warning_seconds",&"active_seconds",
+	&"from_x",&"to_x",&"top",&"bottom",&"width",&"escape_x",
+	&"cadence_parent_id",
+]
+const ESCORT_RELEASE_SCRIPT := preload("res://combat/encounters/escort_release.gd")
+const ESCORT_RELEASE_FIELDS := [
+	&"id",&"owner_id",&"escort_id",&"warning_at",&"release_at",
+]
+
+static func _static_leaf_facts(value:Resource,script:Script)->Dictionary:
+	match script:
+		SPAWN_EVENT_SCRIPT:
+			if _property_names(value,true)==SPAWN_EVENT_FIELDS:
+				var obj:SpawnEvent=value
+				var result:Dictionary={
+					"script":script.resource_path,
+					&"id":obj.id,
+					&"at_seconds":obj.at_seconds,
+					&"enemy_id":obj.enemy_id,
+					&"route_id":obj.route_id,
+					&"reward_id":obj.reward_id,
+					&"jammed_intent":obj.jammed_intent,
+					&"jammer_source_id":obj.jammer_source_id,
+					&"attack_at_seconds":obj.attack_at_seconds,
+					&"dive_seconds":obj.dive_seconds,
+					&"protection_starts_at_seconds":obj.protection_starts_at_seconds,
+					&"protection_seconds":obj.protection_seconds,
+					&"protected_spawn_ids":_facts(obj.protected_spawn_ids,true),
+					&"attack_interval_seconds":obj.attack_interval_seconds,
+					&"core_open_seconds":obj.core_open_seconds,
+					&"controlled_attack_id":obj.controlled_attack_id,
+					&"escort_id":obj.escort_id,
+					&"repair_fraction":obj.repair_fraction,
+					&"repair_range":obj.repair_range,
+					&"mine_fuse":obj.mine_fuse,
+					&"mine_duration":obj.mine_duration,
+					&"mine_width":obj.mine_width,
+					&"broadside_lanes":obj.broadside_lanes,
+					&"starting_damage":obj.starting_damage,
+					&"plate_normals":obj.plate_normals,
+					&"plate_hold_seconds":obj.plate_hold_seconds,
+					&"plate_recovery_seconds":obj.plate_recovery_seconds,
+					&"plate_phase_seconds":obj.plate_phase_seconds,
+					&"reinforcement_ids":_facts(obj.reinforcement_ids,true),
+					&"field_shield_seconds":obj.field_shield_seconds,
+					&"convoy_deployment":obj.convoy_deployment,
+					&"demonstration_module":obj.demonstration_module,
+					&"demo_rail_panel_for":obj.demo_rail_panel_for,
+					&"expert_defense_cycles":obj.expert_defense_cycles,
+					&"rook_cadence_multiplier":obj.rook_cadence_multiplier
+				}
+				if obj.firing_rate_multiplier!=1:result[&"firing_rate_multiplier"]=obj.firing_rate_multiplier
+				if obj.firing_interval_scale!=1.0:result[&"firing_interval_scale"]=obj.firing_interval_scale
+				return result
+		FLIGHT_ROUTE_SCRIPT:
+			if _property_names(value,true)==FLIGHT_ROUTE_FIELDS:
+				var obj:FlightRoute=value
+				var result:Dictionary={
+					"script":script.resource_path,
+					&"id":obj.id,
+					&"points":obj.points,
+					&"travel_seconds":obj.travel_seconds,
+					&"exits_on_completion":obj.exits_on_completion
+				}
+				return result
+		ENCOUNTER_REWARD_SCRIPT:
+			if _property_names(value,true)==ENCOUNTER_REWARD_FIELDS:
+				var obj:EncounterReward=value
+				var result:Dictionary={
+					"script":script.resource_path,
+					&"id":obj.id,
+					&"kind":obj.kind,
+					&"unlock_id":obj.unlock_id,
+					&"unlock_name":obj.unlock_name,
+					&"drops_pickup_with_recovery":obj.drops_pickup_with_recovery
+				}
+				return result
+		WAVE_CLEAR_SCRIPT:
+			if _property_names(value,true)==WAVE_CLEAR_FIELDS:
+				var obj:WaveClear=value
+				var result:Dictionary={
+					"script":script.resource_path,
+					&"id":obj.id,
+					&"required_carriers":_facts(obj.required_carriers,true)
+				}
+				return result
+		TIMED_DROP_SCRIPT:
+			if _property_names(value,true)==TIMED_DROP_FIELDS:
+				var obj:TimedDrop=value
+				var result:Dictionary={
+					"script":script.resource_path,
+					&"at_seconds":obj.at_seconds,
+					&"reward_id":obj.reward_id,
+					&"position":obj.position
+				}
+				return result
+		AMBUSH_EVENT_SCRIPT:
+			if _property_names(value,true)==AMBUSH_EVENT_FIELDS:
+				var obj:AmbushEvent=value
+				var result:Dictionary={
+					"script":script.resource_path,
+					&"spawn_id":obj.spawn_id,
+					&"side":obj.side,
+					&"reveal_start":obj.reveal_start,
+					&"reveal_end":obj.reveal_end,
+					&"first_attack":obj.first_attack
+				}
+				return result
+		CONDUCTOR_GROUP_SCRIPT:
+			if _property_names(value,true)==CONDUCTOR_GROUP_FIELDS:
+				var obj:ConductorGroup=value
+				var result:Dictionary={
+					"script":script.resource_path,
+					&"coordinator":obj.coordinator,
+					&"escorts":_facts(obj.escorts,true),
+					&"first_cue":obj.first_cue,
+					&"lead":obj.lead,
+					&"rest":obj.rest,
+					&"withdraw_on_coordinator_loss":_facts(obj.withdraw_on_coordinator_loss,true),
+					&"finite_exit_withdrawal":obj.finite_exit_withdrawal
+				}
+				if obj.firing_rate_multiplier!=1:result[&"firing_rate_multiplier"]=obj.firing_rate_multiplier
+				if obj.firing_interval_scale!=1.0:result[&"firing_interval_scale"]=obj.firing_interval_scale
+				return result
+		TETHER_SWEEP_SCRIPT:
+			if _property_names(value,true)==TETHER_SWEEP_FIELDS:
+				var obj:TetherSweep=value
+				var result:Dictionary={
+					"script":script.resource_path,
+					&"id":obj.id,
+					&"owner_id":obj.owner_id,
+					&"anchor_id":obj.anchor_id,
+					&"warning_at":obj.warning_at,
+					&"warning_seconds":obj.warning_seconds,
+					&"active_seconds":obj.active_seconds,
+					&"from_x":obj.from_x,
+					&"to_x":obj.to_x,
+					&"top":obj.top,
+					&"bottom":obj.bottom,
+					&"width":obj.width,
+					&"escape_x":obj.escape_x
+				}
+				if not obj.cadence_parent_id.is_empty():result[&"cadence_parent_id"]=obj.cadence_parent_id
+				return result
+		ESCORT_RELEASE_SCRIPT:
+			if _property_names(value,true)==ESCORT_RELEASE_FIELDS:
+				var obj:EscortRelease=value
+				var result:Dictionary={
+					"script":script.resource_path,
+					&"id":obj.id,
+					&"owner_id":obj.owner_id,
+					&"escort_id":obj.escort_id,
+					&"warning_at":obj.warning_at,
+					&"release_at":obj.release_at
+				}
+				return result
+	return {}
+
 static func signature(value:Variant)->String:
 	var allow_schema:=OS.has_feature("starfall_rc7_l42_cyclic") and not OS.has_feature("editor")
 	return JSON.stringify(_facts(value,allow_schema),"",true).sha256_text()
 static func _facts(value:Variant,allow_schema:=false)->Variant:
 	if value is Resource:
 		if value.get_script()==null:return {"resource_path":value.resource_path,"class":value.get_class()}
+		if allow_schema and value.get_class()=="Resource":
+			var leaf:=_static_leaf_facts(value,value.get_script())
+			if not leaf.is_empty():return leaf
 		var result:Dictionary={"script":value.get_script().resource_path}
 		for property_name in _property_names(value,allow_schema):
 			# The exact old resource facts remain unchanged for unannotated
