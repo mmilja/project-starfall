@@ -1,0 +1,135 @@
+"""Run paired, disposable-profile RC7 lifecycle benchmarks on one machine.
+
+An exported PCK is opened with the matching Godot editor, not the standalone
+EXE. No campaign progress is banked; capture outputs contain no playable build.
+"""
+import argparse
+import hashlib
+import json
+import os
+from pathlib import Path
+import subprocess
+import tempfile
+import shutil
+import statistics
+import time
+
+FIXTURE_SHA = "183aeaf6c3b7c8edd3bbfd0b718fa1324ca622dfab71092e4c4d51277fc5a25b"
+MODES = ("normal", "expert", "bullet_campaign", "expert_bullet_campaign")
+ROUTES = ("orbital_defense", "final_armada")
+
+
+def run_one(args, variant, mode, route):
+    pack = getattr(args, variant).resolve()
+    root = args.output.resolve() / f"{mode}-{route}" / variant
+    root.mkdir(parents=True, exist_ok=True)
+    captures = root / "captures"
+    captures.mkdir(exist_ok=True)
+    with tempfile.TemporaryDirectory(prefix="starfall-lifecycle-") as temp:
+        temp = Path(temp)
+        for name in ("data", "config", "cache", "local"):
+            (temp / name).mkdir()
+        env = dict(os.environ, APPDATA=str(temp / "data"), LOCALAPPDATA=str(temp / "local"),
+                   XDG_DATA_HOME=str(temp / "data"), XDG_CONFIG_HOME=str(temp / "config"),
+                   XDG_CACHE_HOME=str(temp / "cache"), PERF_FIXTURE=str(args.fixture.resolve()),
+                   PERF_CAPTURE_DIR=str(captures) if not args.headless else "")
+        command = [str(args.godot.resolve()), "--main-pack", str(pack), "--audio-driver", "Dummy",
+                   "--max-fps", "120", "--script", str(args.probe.resolve())]
+        if args.headless:
+            command.insert(1, "--headless")
+        command += ["--", mode, route]
+        print(f"Starting {mode}/{route} {variant}", flush=True)
+        result = subprocess.run(command, env=env, stdout=subprocess.PIPE,
+                                stderr=subprocess.STDOUT, text=True, errors="replace", check=False)
+        (root / "run.log").write_text(result.stdout, encoding="utf-8")
+        prefix = "LIFECYCLE RESULT "
+        rows = [json.loads(line[len(prefix):]) for line in result.stdout.splitlines() if line.startswith(prefix)]
+        errors = [line for line in result.stdout.splitlines() if line.startswith("ERROR:") and "resources still in use at exit" not in line]
+        if result.returncode or len(rows) != 1 or errors or "SCRIPT ERROR:" in result.stdout or "LIFECYCLE FAIL" in result.stdout:
+            raise RuntimeError(f"{mode}/{route} {variant}: {result.stdout[-3000:]}")
+        row = rows[0]
+        if (row["mode"], row["route"], row["headless"]) != (mode, route, args.headless):
+            raise RuntimeError(f"Unexpected benchmark scope: {row}")
+        (root / "result.json").write_text(json.dumps(row, indent=2) + "\n", encoding="utf-8")
+        print(f"{variant} launch={row['measurements']['launch_scene_ready_ms']:.1f}ms "
+              f"retry={row['measurements']['retry_ms']:.1f}ms", flush=True)
+        return row
+
+
+def boot_sample(args, variant, populated):
+    pack = getattr(args, variant).resolve()
+    root = args.output.resolve() / "startup" / variant / ("populated" if populated else "fresh")
+    root.mkdir(parents=True, exist_ok=True)
+    values = []
+    for index in range(3):
+        with tempfile.TemporaryDirectory(prefix="starfall-startup-") as temp:
+            temp = Path(temp)
+            for name in ("data", "config", "cache", "local"):
+                (temp / name).mkdir()
+            if populated:
+                profile = temp / "data" / ("Godot" if os.name == "nt" else "godot") / "app_userdata" / "Project Starfall RC7 L42 Cyclic" / "c16-probe" / "rc2" / "human-session.save"
+                profile.parent.mkdir(parents=True)
+                shutil.copyfile(args.fixture, profile)
+            env = dict(os.environ, APPDATA=str(temp / "data"), LOCALAPPDATA=str(temp / "local"),
+                       XDG_DATA_HOME=str(temp / "data"), XDG_CONFIG_HOME=str(temp / "config"), XDG_CACHE_HOME=str(temp / "cache"))
+            command = [str(args.godot.resolve()), "--main-pack", str(pack), "--audio-driver", "Dummy", "--quit-after", "12"]
+            if args.headless:
+                command.insert(1, "--headless")
+            start = time.monotonic()
+            proc = subprocess.Popen(command, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                                    text=True, errors="replace")
+            marker_ms, lines = None, []
+            for line in proc.stdout:
+                lines.append(line)
+                if "R01 PRIVATE CORE READY:" in line and marker_ms is None:
+                    marker_ms = (time.monotonic() - start) * 1000
+            code = proc.wait()
+            output = "".join(lines)
+            (root / f"run-{index}.log").write_text(output, encoding="utf-8")
+            if code or marker_ms is None or "SCRIPT ERROR:" in output:
+                raise RuntimeError(f"Startup probe {variant}/{populated}: {output[-2000:]}")
+            if populated and hashlib.sha256(profile.read_bytes()).hexdigest() != FIXTURE_SHA:
+                raise RuntimeError("Startup changed the pinned generated profile")
+            values.append(marker_ms)
+            print(f"STARTUP {variant} {'populated' if populated else 'fresh'} {index} {marker_ms:.1f}ms", flush=True)
+    return {"samples_ms": values, "median_ms": statistics.median(values)}
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    for arg in ("godot", "baseline", "candidate", "fixture", "output"):
+        parser.add_argument(f"--{arg}", required=True, type=Path)
+    parser.add_argument("--probe", type=Path, default=Path(__file__).with_name("rc7_lifecycle_probe.gd"))
+    parser.add_argument("--mode", choices=MODES, required=True)
+    parser.add_argument("--route", choices=ROUTES, action="append")
+    parser.add_argument("--headless", action="store_true")
+    parser.add_argument("--boot", action="store_true", help="Also record three fresh and three populated unmodified application boots per pack")
+    args = parser.parse_args()
+    if hashlib.sha256(args.fixture.read_bytes()).hexdigest() != FIXTURE_SHA:
+        raise ValueError("Not the pinned generated historic profile")
+    args.output.mkdir(parents=True, exist_ok=True)
+    # Counterbalance order between modes, on the same runner, using a fresh
+    # disposable data folder per invocation. Fixed caps are not FPS targets.
+    order = ["baseline", "candidate"] if args.mode in ("normal", "bullet_campaign") else ["candidate", "baseline"]
+    if args.boot:
+        bootstrap = {variant: {"fresh": boot_sample(args, variant, False), "populated": boot_sample(args, variant, True)} for variant in order}
+        (args.output / "startup.json").write_text(json.dumps({"headless": args.headless, "time_basis": "process start to observed ready log line", "samples": bootstrap}, indent=2) + "\n", encoding="utf-8")
+    pairs = []
+    for route in args.route or ROUTES:
+        results = {variant: run_one(args, variant, args.mode, route) for variant in order}
+        before, after = results["baseline"], results["candidate"]
+        a, b = before["measurements"], after["measurements"]
+        keys = ("source_root", "source_signature", "retry_root", "retry_signature", "entry_tier")
+        if any(a[k] != b[k] for k in keys) or before["renderer"] != after["renderer"] or before["engine"] != after["engine"]:
+            raise RuntimeError("Not a matched real source/renderer pair")
+        scalar = {k: {"before": a[k], "after": b[k]} for k in sorted(a.keys() & b.keys())
+                  if k.endswith("_ms") and isinstance(a[k], (int, float)) and isinstance(b[k], (int, float))}
+        pairs.append({"mode": args.mode, "route": route, "engine": before["engine"], "renderer": before["renderer"],
+                      "headless": args.headless, "matched_source": {k: a[k] for k in keys}, "callback_ms": scalar,
+                      "samples": {"baseline": a, "candidate": b}})
+    (args.output / f"paired-{args.mode}.json").write_text(json.dumps(pairs, indent=2) + "\n", encoding="utf-8")
+    print(f"LIFECYCLE PAIRS {len(pairs)} verified", flush=True)
+
+
+if __name__ == "__main__":
+    main()

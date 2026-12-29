@@ -1,0 +1,115 @@
+name: RC7 native lifecycle benchmark
+
+on:
+  workflow_dispatch:
+    inputs:
+      baseline_commit:
+        description: 'Exact prior verified 40-character commit (blank = published RC7 L42)'
+        required: false
+        type: string
+  pull_request:
+    types: [labeled, synchronize, reopened]
+
+concurrency:
+  group: rc7-lifecycle-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+# Optional diagnostic only. This never publishes any candidate game binary,
+# changes merge/release qualification gates, or substitutes native gameplay proof.
+jobs:
+  native-lifecycle:
+    if: github.event_name == 'workflow_dispatch' || (github.event.pull_request.head.repo.full_name == github.repository && contains(github.event.pull_request.labels.*.name, 'rc7-lifecycle-benchmark'))
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [normal, expert, bullet_campaign, expert_bullet_campaign]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Install exact matching console editor
+        shell: pwsh
+        run: |
+          $release = 'https://github.com/godotengine/godot-builds/releases/download/4.7.2-stable'
+          $zip = Join-Path $env:RUNNER_TEMP 'godot-editor.zip'
+          curl.exe --fail --silent --show-error --location --retry 2 "$release/Godot_v4.7.2-stable_win64.exe.zip" --output $zip
+          if ($LASTEXITCODE -ne 0) { throw 'Editor download failed' }
+          $editorDir = Join-Path $env:RUNNER_TEMP 'godot-editor'
+          Expand-Archive -LiteralPath $zip -DestinationPath $editorDir
+          $editor = Get-ChildItem -Path $editorDir -Filter '*_console.exe' -File -Recurse | Select-Object -First 1
+          if (-not $editor) { throw 'Missing console editor' }
+          $version = & $editor.FullName --version
+          if ($LASTEXITCODE -ne 0 -or $version -notmatch '^4\.7\.2\.stable\.official\.ed1daf0bf') { throw 'Incorrect editor version' }
+          "GODOT_EXACT=$($editor.FullName)" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+      - name: Validate requested comparison revision
+        if: github.event_name == 'workflow_dispatch' && inputs.baseline_commit != ''
+        shell: pwsh
+        env:
+          BASELINE_COMMIT: ${{ inputs.baseline_commit }}
+        run: |
+          if ($env:BASELINE_COMMIT -notmatch '^[0-9a-f]{40}$') { throw 'Baseline must be an exact commit SHA' }
+      - uses: actions/checkout@v4
+        if: github.event_name == 'workflow_dispatch' && inputs.baseline_commit != ''
+        with:
+          ref: ${{ inputs.baseline_commit }}
+          path: lifecycle-baseline-source
+      - name: Build prior verified comparison commit locally
+        if: github.event_name == 'workflow_dispatch' && inputs.baseline_commit != ''
+        shell: pwsh
+        env:
+          BASELINE_COMMIT: ${{ inputs.baseline_commit }}
+        run: |
+          if ((git -C lifecycle-baseline-source rev-parse HEAD).Trim() -ne $env:BASELINE_COMMIT) { throw 'Wrong prior commit' }
+          python lifecycle-baseline-source/tools/package_rc7_l42_cyclic.py --godot "$env:GODOT_EXACT" --output-dir "$env:RUNNER_TEMP/lifecycle-baseline" --pack-only
+          if ($LASTEXITCODE -ne 0) { throw 'Baseline pack failed' }
+          "PERF_BASELINE=$env:RUNNER_TEMP/lifecycle-baseline/ProjectStarfall.pck" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+      - name: Verify published comparison pack
+        if: github.event_name != 'workflow_dispatch' || inputs.baseline_commit == ''
+        shell: pwsh
+        run: |
+          $zip = Join-Path $env:RUNNER_TEMP 'published-rc7.zip'
+          curl.exe --fail --silent --show-error --location --retry 2 'https://github.com/mmilja/project-starfall/releases/download/rc7-l42-cyclic-ce59c95793b1/ProjectStarfall-RC7-L42-Cyclic-ce59c95793b1-Windows-x86_64.zip' --output $zip
+          if ($LASTEXITCODE -ne 0) { throw 'Published comparison download failed' }
+          if ((Get-FileHash $zip -Algorithm SHA256).Hash.ToLowerInvariant() -ne 'b73f51841bb8866d486579fd8d903c3868c482139110fe54f0a77e290f3dd6aa') { throw 'Published zip checksum mismatch' }
+          $baseline = Join-Path $env:RUNNER_TEMP 'published-rc7'
+          Expand-Archive -LiteralPath $zip -DestinationPath $baseline
+          $pack = Get-ChildItem $baseline -Filter 'ProjectStarfall.pck' -File -Recurse | Select-Object -First 1
+          if (-not $pack -or (Get-FileHash $pack.FullName -Algorithm SHA256).Hash.ToLowerInvariant() -ne '56e40058c31bc213a9bcc7d0bb71501c58107601561dbf6c24f47aa93fb3d969') { throw 'Published pack checksum mismatch' }
+          "PERF_BASELINE=$($pack.FullName)" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+      - name: Verify pinned generated profile
+        shell: pwsh
+        run: |
+          $fixtureZip = 'tools/fixtures/rc7-l42-historical-progression.zip'
+          if ((Get-FileHash $fixtureZip -Algorithm SHA256).Hash.ToLowerInvariant() -ne 'd47503250c0d395c93528f2edd1a93363ba6acdbfc9c9bfec236115dd975b0dd') { throw 'Generated fixture archive checksum mismatch' }
+          $fixtureDir = Join-Path $env:RUNNER_TEMP 'generated-profile'
+          Expand-Archive -LiteralPath $fixtureZip -DestinationPath $fixtureDir
+          "PERF_GENERATED_PROFILE=$(Join-Path $fixtureDir 'historical-profile.save')" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+      - name: Build exact local-only candidate pack; verify actual entry and Retry
+        shell: pwsh
+        env:
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          if ((git rev-parse HEAD).Trim() -ne $env:HEAD_SHA) { throw 'Wrong candidate commit' }
+          python tools/package_rc7_l42_cyclic.py --godot "$env:GODOT_EXACT" --output-dir "$env:RUNNER_TEMP/lifecycle-pack" --pack-only
+          if ($LASTEXITCODE -ne 0) { throw 'Candidate pack verification failed' }
+      - name: Compare two matched routes on same graphical Windows runner
+        shell: pwsh
+        run: |
+          $out = Join-Path $env:RUNNER_TEMP 'lifecycle-evidence'
+          $boot = @()
+          if ('${{ matrix.mode }}' -eq 'normal') { $boot += '--boot' }
+          python tools/run_rc7_lifecycle_benchmark.py --godot "$env:GODOT_EXACT" --baseline "$env:PERF_BASELINE" --candidate "$env:RUNNER_TEMP/lifecycle-pack/ProjectStarfall.pck" --fixture "$env:PERF_GENERATED_PROFILE" --mode '${{ matrix.mode }}' --output $out @boot
+          if ($LASTEXITCODE -ne 0) { throw 'Lifecycle pairing failed' }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rc7-lifecycle-${{ matrix.mode }}-${{ github.event.pull_request.head.sha || github.sha }}
+          path: |
+            ${{ runner.temp }}/lifecycle-evidence/**/*.json
+            ${{ runner.temp }}/lifecycle-evidence/**/*.png
+            ${{ runner.temp }}/lifecycle-evidence/**/*.log
+          if-no-files-found: error
+          retention-days: 7
