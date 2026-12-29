@@ -20,6 +20,9 @@ var packet_hint:Label
 var load_packets:Button
 var packet_preview:Dictionary={}
 var _packet_preview_key:Array=[]
+var _packet_load_pending:=false
+var _packet_load_generation:=0
+var _launch_pending:=false
 const PACKET_CACHE_META:=&"starfall_lab_packet_preview_cache"
 const PACKET_CACHE_LIMIT:=4
 var pickers := {}
@@ -78,6 +81,7 @@ func _ready() -> void:
 	seed_text=LineEdit.new();seed_text.text="1";seed_text.max_length=9;seed_text.custom_minimum_size.x=125;seed_text.size_flags_horizontal=Control.SIZE_EXPAND_FILL;seed_row.add_child(seed_text)
 	load_packets=Button.new();load_packets.text="Load packets";ThemeRC.action(load_packets,scale,"secondary","restart",Scope.cyclic_active());seed_row.add_child(load_packets)
 	packet=OptionButton.new();packet.fit_to_longest_item=false;packet_controls.add_child(packet)
+	if Scope.cyclic_active():packet.get_popup().add_theme_font_size_override("font_size",roundi(18*scale/100.0))
 	packet_hint=Label.new();packet_hint.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;packet_hint.add_theme_color_override("font_color",ThemeRC.MUTED);packet_controls.add_child(packet_hint)
 	packet_controls.hide()
 	_section("Entry weapon tier", "rank", scale)
@@ -98,13 +102,18 @@ func _ready() -> void:
 	launch.text = "Launch test"
 	ThemeRC.action(launch, scale, "primary", "forward",Scope.cyclic_active())
 	actions.add_child(launch)
-	launch.pressed.connect(_launch)
+	launch.pressed.connect(_request_launch if Scope.cyclic_active() else _launch)
 	var back := Button.new()
 	back.text = "Back to Extras"
 	ThemeRC.action(back, scale, "back", "back",Scope.cyclic_active())
 	actions.add_child(back)
 	actions.move_child(back, 0)
 	launch.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	if Scope.cyclic_active():
+		# Ellipsis removes the text from minimum-size calculation. Both actual
+		# actions must reserve their captions; the flow can wrap at large scales.
+		back.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+		for button in [back,launch]:ThemeRC.require_full_caption(button)
 	back.pressed.connect(func():get_node("/root/PrivateCoreBoot").return_to_extras())
 	mode.item_selected.connect(func(_i):_mode_changed())
 	calibration.toggled.connect(func(_enabled):_mode_changed())
@@ -114,11 +123,15 @@ func _ready() -> void:
 		packet_controls.visible=enabled
 		_selection_changed())
 	boss.toggled.connect(func(enabled):
-		if enabled:isolate.set_pressed_no_signal(false);packet_controls.hide()
+		if enabled:
+			isolate.set_pressed_no_signal(false);packet_controls.hide()
+			if Scope.cyclic_active():_invalidate_packet_preview()
 		_refresh())
-	seed_text.text_changed.connect(func(_value):packet_preview={};_packet_preview_key=[];packet.clear();_refresh())
-	seed_text.text_submitted.connect(func(_value):_load_packets())
-	load_packets.pressed.connect(_load_packets)
+	seed_text.text_changed.connect(func(_value):
+		_invalidate_packet_preview()
+		_refresh())
+	seed_text.text_submitted.connect(func(_value):_request_packets() if Scope.cyclic_active() else _load_packets())
+	load_packets.pressed.connect(_request_packets if Scope.cyclic_active() else _load_packets)
 	packet.item_selected.connect(func(_i):_refresh())
 	for picker in pickers.values():picker.item_selected.connect(func(_i):_refresh())
 	_restore_isolated()
@@ -136,6 +149,7 @@ func _label(text:String) -> void:
 func _choice(title:String, ids:Array) -> OptionButton:
 	_label(title)
 	var picker:=OptionButton.new();picker.fit_to_longest_item=false
+	if Scope.cyclic_active():picker.get_popup().add_theme_font_size_override("font_size",roundi(18*int(get_node("/root/LocalProfile").profile.settings.get("UI scale",100))/100.0))
 	for id in ids:
 		var label_text := String(id) if ids == Lab.MENU_MODES else String(id).capitalize()
 		if Scope.cyclic_active():
@@ -155,8 +169,38 @@ func _mode_changed() -> void:
 	_selection_changed()
 
 func _selection_changed()->void:
-	if isolate.button_pressed:_load_packets()
+	if Scope.cyclic_active():
+		# Selecting a route/mode must be cheap. The explicit Load action
+		# already communicates the exact source-preparation boundary.
+		if not isolate.button_pressed or _packet_preview_key!=_preview_key():_invalidate_packet_preview()
+		_refresh()
+	elif isolate.button_pressed:_load_packets()
 	else:_refresh()
+
+func _invalidate_packet_preview()->void:
+	_packet_load_generation+=1
+	_packet_load_pending=false
+	if Scope.cyclic_active() and is_instance_valid(load_packets):
+		load_packets.disabled=false;load_packets.text="Load packets"
+	packet_preview={};_packet_preview_key=[];packet.clear()
+
+func _request_packets()->void:
+	if not isolate.button_pressed or _packet_load_pending:return
+	var requested:=_preview_key()
+	if requested==_packet_preview_key and not packet_preview.is_empty() and packet.item_count>0:
+		_refresh();return
+	_packet_load_generation+=1
+	var generation:=_packet_load_generation
+	_packet_load_pending=true
+	load_packets.text="Preparing encounters…";load_packets.disabled=true
+	_refresh()
+	# Show the acknowledgement before the existing synchronous source proof.
+	await get_tree().process_frame
+	await get_tree().process_frame
+	if not is_inside_tree() or generation!=_packet_load_generation or not isolate.button_pressed or requested!=_preview_key():return
+	_packet_load_pending=false
+	load_packets.text="Load packets";load_packets.disabled=false
+	_load_packets()
 
 func _calibration_name()->String:
 	match Lab.selected_calibration():
@@ -248,8 +292,28 @@ func _refresh() -> void:
 		status.text=_calibration_name()+" calibrated source · full warnings and no records."
 	elif mode.get_selected_metadata()==Lab.STRESS_MODE and info.ok and (not isolate.button_pressed or selected):
 		status.text="Experimental pressure test · ordinary muzzle shots have a slower companion. No records."
+	if _packet_load_pending:status.text="Preparing encounter list…"
+	elif _launch_pending:status.text="Preparing test…"
 	status.visible=not status.text.is_empty()
-	launch.disabled=not info.ok or (isolate.button_pressed and not selected)
+	launch.disabled=_launch_pending or _packet_load_pending or not info.ok or (isolate.button_pressed and not selected)
+
+func _launch_selection()->Array:
+	return [_preview_key(),int(rank.value),draft(),boss.button_pressed,isolate.button_pressed,packet.get_selected_metadata() if packet.selected>=0 else null]
+
+func _request_launch()->void:
+	if launch.disabled or _launch_pending:return
+	var requested:=_launch_selection()
+	_launch_pending=true
+	launch.text="Preparing test…"
+	_refresh()
+	await get_tree().process_frame
+	await get_tree().process_frame
+	if not is_inside_tree():return
+	_launch_pending=false
+	launch.text="Launch test"
+	_refresh()
+	if requested!=_launch_selection() or launch.disabled:return
+	_launch()
 
 func _launch() -> void:
 	var chosen:String=mode.get_selected_metadata()

@@ -3051,7 +3051,7 @@ func _refresh_result_progress(content:VBoxContainer,percent:int)->void:
 			if id not in owned:remaining.append(id)
 	var rewards:Array=_core_record_probe_snapshot.get("rewards",[]) if normal else []
 	var stats:={"tier":run.primary_tier,"peak":_core_peak,"ammo":run.missile_charges,"ammo_cap":run.missile_capacity,"shield":run.passive_shields,"shield_cap":run.passive_shield_cap,"spent":_core_absorbed}
-	preload("res://rc/results_progress.gd").render(content,stats,rewards,_core_campaign_owned,owned,remaining,normal,_victory_saved,is_private_lab(),percent,bool(get_node("/root/LocalProfile").profile.settings.get("High contrast",false)),roundi(178*percent/100.0) if _cyclic_result_layout() else 0)
+	preload("res://rc/results_progress.gd").render(content,stats,rewards,_core_campaign_owned,owned,remaining,normal,_victory_saved,is_private_lab(),percent,bool(get_node("/root/LocalProfile").profile.settings.get("High contrast",false)),maxi(220,roundi(178*percent/100.0)) if _cyclic_result_layout() else 0)
 
 
 func _private_result_actions() -> void:
@@ -3096,6 +3096,10 @@ func _private_result_actions() -> void:
 	console.action(%DefeatReturnButton, percent, return_role, "back", _cyclic_result_layout())
 	CombatConsole.paint_action(%DefeatReturnButton, return_role)
 	if _cyclic_result_layout():
+		# Result captions are navigation, not decorative labels. Their intrinsic
+		# minimum width must drive the flow rather than adding an ellipsis.
+		for button in [_retry_button,onward,save,%DefeatReturnButton]:
+			console.require_full_caption(button)
 		for child in actions.get_children():_style_result_offer(child)
 	if save.visible and not save.has_focus(): save.grab_focus()
 	elif onward.visible and not onward.has_focus(): onward.grab_focus()
@@ -3109,6 +3113,7 @@ func _style_result_offer(child:Node)->void:
 	button.tooltip_text=button.text
 	button.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	preload("res://rc/console_theme.gd").action(button,int(get_node("/root/LocalProfile").profile.settings.get("UI scale",100)),"secondary","forward",true)
+	preload("res://rc/console_theme.gd").require_full_caption(button)
 
 
 func private_result_summary() -> String:

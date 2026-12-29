@@ -79,6 +79,20 @@ jobs:
             "$GODOT_EXACT" --headless --main-pack "$RUNNER_TEMP/candidate/ProjectStarfall.pck" --script "$GITHUB_WORKSPACE/tools/rc7_distance_cache_parity.gd" 2>&1 | tee "$RUNNER_TEMP/distance-cache.log"
           grep -q '^RC7 DISTANCE CACHE checks=564 failures=0$' "$RUNNER_TEMP/distance-cache.log"
           if grep -Eq '^SCRIPT ERROR:|^ERROR:' "$RUNNER_TEMP/distance-cache.log"; then exit 1; fi
+          # These are complete cross-campaign fixture matrices, not route-specific.
+          # Run them once in the Orbital shard rather than six identical times.
+          if [ "$ROUTE" = orbital_defense ]; then
+            XDG_DATA_HOME="$RUNNER_TEMP/candidate-profile" XDG_CONFIG_HOME="$RUNNER_TEMP/candidate-profile" XDG_CACHE_HOME="$RUNNER_TEMP/candidate-profile" \
+              "$GODOT_EXACT" --headless --main-pack "$RUNNER_TEMP/candidate/ProjectStarfall.pck" --script "$GITHUB_WORKSPACE/tools/rc7_construction_index_parity.gd" 2>&1 | tee "$RUNNER_TEMP/construction-index.log"
+            grep -q '^RC7 CONSTRUCTION INDEX checks=23 failures=0$' "$RUNNER_TEMP/construction-index.log"
+            XDG_DATA_HOME="$RUNNER_TEMP/candidate-profile" XDG_CONFIG_HOME="$RUNNER_TEMP/candidate-profile" XDG_CACHE_HOME="$RUNNER_TEMP/candidate-profile" \
+              "$GODOT_EXACT" --headless --main-pack "$RUNNER_TEMP/candidate/ProjectStarfall.pck" --script "$GITHUB_WORKSPACE/tools/rc7_pressure_materialization_parity.gd" 2>&1 | tee "$RUNNER_TEMP/materialization.log"
+            grep -q '^RC7 PRESSURE MATERIALIZATION cases=1878 valid=1878 digest=acc06452490184c5215adfe73a6146f961c6ee39a53d14b91b25e58de7aec5a8 ' "$RUNNER_TEMP/materialization.log"
+            XDG_DATA_HOME="$RUNNER_TEMP/candidate-profile" XDG_CONFIG_HOME="$RUNNER_TEMP/candidate-profile" XDG_CACHE_HOME="$RUNNER_TEMP/candidate-profile" \
+              "$GODOT_EXACT" --headless --main-pack "$RUNNER_TEMP/candidate/ProjectStarfall.pck" --script "$GITHUB_WORKSPACE/tools/rc7_static_schema_parity.gd" 2>&1 | tee "$RUNNER_TEMP/static-schema.log"
+            grep -q '^RC7 STATIC SCHEMA checks=63 failures=0 ' "$RUNNER_TEMP/static-schema.log"
+            if grep -Eq '^SCRIPT ERROR:|^ERROR:' "$RUNNER_TEMP/construction-index.log" "$RUNNER_TEMP/materialization.log" "$RUNNER_TEMP/static-schema.log"; then exit 1; fi
+          fi
           for phase in baseline candidate; do
             XDG_DATA_HOME="$RUNNER_TEMP/$phase-profile" XDG_CONFIG_HOME="$RUNNER_TEMP/$phase-profile" XDG_CACHE_HOME="$RUNNER_TEMP/$phase-profile" \
               "$GODOT_EXACT" --headless --main-pack "$RUNNER_TEMP/$phase/ProjectStarfall.pck" --script "$GITHUB_WORKSPACE/tools/rc7_parent_layout_parity.gd" -- "$ROUTE" 2>&1 | tee "$RUNNER_TEMP/$phase.log"

@@ -777,7 +777,7 @@ func _private_fit_briefing() -> void:
 	_private_fit_preview=view.preview
 	var rows:VBoxContainer=view.equipment
 	_private_fit_heading(rows, "Equipment")
-	var source:=CampaignFitView.fit_source(store,carried,_fit_source,previous)
+	var source:=CampaignFitView.fit_source(store,carried,_fit_source,previous,_scale_percent)
 	view.source_slot.add_child(source)
 	var gear_pickers:Dictionary={}
 	var cards:Dictionary={}
@@ -787,7 +787,7 @@ func _private_fit_briefing() -> void:
 		cards[slot]=card
 		var picker := OptionButton.new()
 		picker.name = "Fit" + slot.capitalize()
-		CampaignFitView.owned_options(picker,slot,store.profile.owned_modules,_fit_draft.gear[slot])
+		CampaignFitView.owned_options(picker,slot,store.profile.owned_modules,_fit_draft.gear[slot],_scale_percent)
 		card.add_child(picker)
 		gear_pickers[slot]=picker
 		picker.item_selected.connect(func(index: int):
@@ -822,7 +822,7 @@ func _private_fit_briefing() -> void:
 		if next.is_empty():return
 		_fit_source=source.get_item_metadata(index)
 		_fit_draft=next
-		for slot in gear_pickers:CampaignFitView.owned_options(gear_pickers[slot],slot,store.profile.owned_modules,next.gear[slot])
+		for slot in gear_pickers:CampaignFitView.owned_options(gear_pickers[slot],slot,store.profile.owned_modules,next.gear[slot],_scale_percent)
 		_fit_secondary_path.select(CoreFit.PATHS.find(next.secondary_path))
 		_fit_utility_path.select(CoreFit.PATHS.find(next.utility_path))
 		_refresh_fit())
@@ -1119,7 +1119,9 @@ func _setting_row(parent: Control, title: String, help: String, widget: Control)
 		hint.add_theme_color_override("font_color", Color.WHITE if high else RCConsole.MUTED)
 	widget.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	widget.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	if widget is OptionButton: widget.fit_to_longest_item = false
+	if widget is OptionButton:
+		widget.fit_to_longest_item = false
+		if _current_ceramic():widget.get_popup().add_theme_font_size_override("font_size",roundi(18*_scale_percent/100.0))
 	if widget is Button: widget.custom_minimum_size.y = roundi(40 * _scale_percent / 100.0)
 	row.add_child(widget)
 

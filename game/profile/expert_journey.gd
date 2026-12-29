@@ -268,7 +268,7 @@ func _build_briefing(scene:Node,route:String,draft:Dictionary,admit:Callable,ope
 		if draft!=Fit.current_draft(_store):carried=draft.duplicate(true)
 		previous=Fit.last_valid_draft(_store,route)
 		if carried.is_empty() and not previous.is_empty():draft=previous.duplicate(true)
-		source=CampaignFitView.fit_source(_store,carried,-2 if not carried.is_empty() else (-3 if not previous.is_empty() else -1),previous)
+		source=CampaignFitView.fit_source(_store,carried,-2 if not carried.is_empty() else (-3 if not previous.is_empty() else -1),previous,scale)
 		view.source_slot.add_child(source)
 	var pickers:={}
 	var cards:Dictionary={}
@@ -280,7 +280,7 @@ func _build_briefing(scene:Node,route:String,draft:Dictionary,admit:Callable,ope
 			picker=OptionButton.new()
 			picker.name="ExpertFit"+slot.capitalize()
 			card.add_child(picker)
-			CampaignFitView.owned_options(picker,slot,_store.profile.owned_modules,draft.gear[slot])
+			CampaignFitView.owned_options(picker,slot,_store.profile.owned_modules,draft.gear[slot],scale)
 		else:
 			var ids:Array=Fit.Modules.SLOT_MODULES[slot].filter(func(id):return id in _store.profile.owned_modules)
 			picker=_picker(rows,"ExpertFit"+slot.capitalize(),slot.capitalize(),ids,draft.gear[slot])
@@ -360,7 +360,7 @@ func _build_briefing(scene:Node,route:String,draft:Dictionary,admit:Callable,ope
 			if fit.is_empty():return
 			draft.clear()
 			draft.merge(fit,true)
-			for slot in pickers:CampaignFitView.owned_options(pickers[slot],slot,_store.profile.owned_modules,draft.gear[slot])
+			for slot in pickers:CampaignFitView.owned_options(pickers[slot],slot,_store.profile.owned_modules,draft.gear[slot],scale)
 			secondary.select(Fit.PATHS.find(draft.secondary_path))
 			utility.select(Fit.PATHS.find(draft.utility_path))
 			validate.call())
@@ -377,7 +377,7 @@ func _build_briefing(scene:Node,route:String,draft:Dictionary,admit:Callable,ope
 		if child is Label or child is Button:
 			child.add_theme_font_size_override("font_size",int(18*scale/100.0))
 		if child is OptionButton:
-			child.get_popup().add_theme_font_size_override("font_size",int(18*scale/100.0))
+			child.get_popup().add_theme_font_size_override("font_size",roundi(18*scale/100.0) if Scope.cyclic_active() else int(18*scale/100.0))
 	var launch_text:=launch.text
 	launch.pressed.connect(func():
 		if pending[0]:return

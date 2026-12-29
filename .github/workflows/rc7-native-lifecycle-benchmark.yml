@@ -26,7 +26,7 @@ jobs:
     env:
       # Extended-pass PR comparisons use the exact prior integration tree;
       # manual dispatch still supports the published baseline or any SHA.
-      PERF_BASELINE_COMMIT: ${{ github.event_name == 'pull_request' && 'd857011763121539395cfa9f4534b87d2b771f6c' || inputs.baseline_commit || '' }}
+      PERF_BASELINE_COMMIT: ${{ github.event_name == 'pull_request' && '95b1fc70be7ef1a5876d6d2727c631ed9e1a3b1d' || inputs.baseline_commit || '' }}
     strategy:
       fail-fast: false
       matrix:
@@ -128,7 +128,7 @@ jobs:
           $log | Write-Output
           $log | Out-File (Join-Path $capture 'verification.log') -Encoding utf8
           if ($code -ne 0 -or -not ($log | Select-String '^CAMPAIGN TABS checks=[0-9]+ failures=0$') -or ($log | Select-String '^SCRIPT ERROR:|^ERROR:')) { throw 'Native result/Lab UI verification failed' }
-          foreach ($name in @('normal-final-armada-entry.png','result-layout-fixture-100.png','result-layout-fixture-175.png','test-lab-100.png','test-lab-175.png')) {
+          foreach ($name in @('normal-final-armada-entry.png','result-layout-fixture-100.png','result-layout-fixture-175.png','test-lab-100.png','test-lab-175.png','test-lab-loaded-encounter.png')) {
             if (-not (Test-Path (Join-Path $capture $name))) { throw "Missing native UI capture: $name" }
           }
       - uses: actions/upload-artifact@v4
