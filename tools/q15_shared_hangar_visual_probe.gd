@@ -385,6 +385,9 @@ func verify()->void:
 			primary.select(locked[0]);primary.item_selected.emit(locked[0]);launch.pressed.emit()
 			check(launch.disabled and calls[0]==0,"Disabled choice cannot reach mode admission")
 		primary.select(owned);primary.item_selected.emit(owned);launch.pressed.emit()
+		check(launch.disabled and launch.text=="Preparing sector…" and calls[0]==0,"Immediate preparation feedback before any expensive admission")
+		launch.pressed.emit() # repeated confirm cannot start another admission
+		await process_frame;await process_frame;await process_frame
 		check(calls[0]==1 and calls[1].gear==Fit.current_draft(store).gear,"Shared preview does not rewrite the exact admitted gear")
 		var utility: OptionButton = panel.find_child("ExpertFitUtility",true,false)
 		var path: OptionButton = panel.find_child("ExpertUtilityPath",true,false)

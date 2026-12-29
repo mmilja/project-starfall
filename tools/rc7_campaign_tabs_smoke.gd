@@ -43,6 +43,7 @@ func layout(menu:Node,mode:String,known:bool)->void:
 	for i in Route.CHAIN.size():
 		var node:Button=menu.options.get_node(replay_prefix+Route.CHAIN[i].to_pascal_case())
 		check(node.visible and node.disabled==(not known and (mode!="normal" or i>0)),"Visible replay state "+str(node.name))
+		check(node.icon!=null and node.icon.get_size()==Vector2(100,100),"Distinct original sector art "+str(node.name))
 func verify()->void:
 	if not Scope.cyclic_active():printerr("Expected isolated RC7 export");quit(2);return
 	root.size=Vector2i(720,960)
@@ -85,6 +86,9 @@ func verify()->void:
 	check(hangar!=menu and hangar.options.has_node("LaunchLiveRoute"),"Visible Normal button opens exact Hangar")
 	if hangar!=menu and hangar.options.has_node("LaunchLiveRoute"):
 		check(hangar.options.get_node("LaunchLiveRoute").get_index()==2,"Normal launch immediately after title/status")
+		for slot in ["Primary","Secondary","Utility"]:
+			var picker:OptionButton=hangar.options.find_child("Fit"+slot,true,false)
+			check(picker!=null and picker.get_item_icon(picker.selected)!=null,"Existing gear symbol used in "+slot)
 		var opener:Button=hangar.options.get_node("RecoveryRoadmap")
 		var panel:VBoxContainer=hangar.options.get_node("RecoveryRoadmapPanel")
 		check(not panel.visible and panel.get_child_count()==0,"Collapsed recovery roadmap is not eagerly constructed")

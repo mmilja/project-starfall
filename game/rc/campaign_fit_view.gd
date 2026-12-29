@@ -139,12 +139,24 @@ static func _label(box:BoxContainer,text:String,scale_percent:int)->Label:
 	box.add_child(label)
 	return label
 
+static var _equipment_icons:Dictionary={}
+
+static func _equipment_icon(id:String)->AtlasTexture:
+	if not _equipment_icons.has(id):
+		var icon:=AtlasTexture.new()
+		icon.atlas=GearArt.gear_atlas()
+		icon.region=Rect2(GearArt.gear_symbol_source(id))
+		_equipment_icons[id]=icon
+	return _equipment_icons[id]
+
 static func owned_options(picker:OptionButton,slot:String,owned:Array,selected:String)->void:
 	picker.clear()
 	picker.fit_to_longest_item=false
+	picker.add_theme_constant_override("icon_max_width",24)
+	picker.get_popup().add_theme_constant_override("icon_max_width",24)
 	for id in Fit.Modules.active_slot(slot):
 		var unlocked:bool=id in owned
-		picker.add_item(module_label(id)+("" if unlocked else " · locked"))
+		picker.add_icon_item(_equipment_icon(id),module_label(id)+("" if unlocked else " · locked"))
 		var last:=picker.item_count-1
 		picker.set_item_metadata(last,id)
 		picker.set_item_disabled(last,not unlocked)

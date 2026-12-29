@@ -47,6 +47,7 @@ var _fit_secondary_path: OptionButton
 var _fit_utility_path: OptionButton
 var _fit_status: Label
 var _fit_launch: Button
+var _fit_launch_pending:=false
 var _private_fit_preview: Control
 var _private_preview_tier := 3
 var _private_fit_detail: Label
@@ -171,6 +172,22 @@ func _campaign_show(mode:String) -> void:
 		tab.set_pressed_no_signal(tab == selected)
 
 
+# Reuse small original enemy portraits as a visual sector identity, not
+# another set of placeholder symbols or large decorative background textures.
+const SECTOR_PORTRAITS := {"orbital_defense":"rook", "dead_colony":"bastion", "crimson_nebula":"wraith", "the_hive":"brood_carrier", "event_horizon":"wellwright", "final_armada":"dreadnought"}
+static var _sector_portrait_cache: Dictionary = {}
+
+func _campaign_card(button:Button,route:String)->void:
+	if not SECTOR_PORTRAITS.has(route):return
+	if not _sector_portrait_cache.has(route):
+		_sector_portrait_cache[route]=load("res://rc/art/enemy_roles/ceramic/"+SECTOR_PORTRAITS[route]+".png") as Texture2D
+	button.icon=_sector_portrait_cache[route]
+	button.expand_icon=true
+	button.add_theme_constant_override("icon_max_width",roundi(38*_scale_percent/100.0))
+	button.add_theme_constant_override("h_separation",roundi(12*_scale_percent/100.0))
+	button.custom_minimum_size.y=roundi(56*_scale_percent/100.0)
+
+
 func _campaign_tabs(full:bool) -> void:
 	var tabs := HFlowContainer.new()
 	tabs.name = "CampaignModeTabs"
@@ -218,6 +235,7 @@ func _private_rc_title(store: Node) -> void:
 					store.set_meta("rc2_return_focus", "Replay" + route.to_pascal_case())
 					CoreCampaign.open_briefing(get_tree(), store, route, session), "Replay" + route.to_pascal_case())
 			button.disabled = not available
+			_campaign_card(button,route)
 		_campaign_tag(section,"normal")
 		var mode_records := preload("res://profile/core_mode_records.gd")
 		var qualified: bool = mode_records.private_live_candidate_completed(store)
@@ -237,6 +255,7 @@ func _private_rc_title(store: Node) -> void:
 			var replay:=_private_action("%02d  %s  ·  %s" % [NormalCampaign.CHAIN.find(replay_route)+1,store.catalog.sectors[replay_route].display_name,"Unlocked" if expert_replay else "Locked"], "", func():
 				preload("res://profile/expert_journey.gd").open_saved_replay(self,store,replay_route,options.get_node(label)), label)
 			replay.disabled=not expert_replay
+			_campaign_card(replay,replay_route)
 		_campaign_tag(section,"expert")
 		section=options.get_child_count()
 		_private_text("Bullet Hell campaign",20,RCConsole.TEXT)
@@ -265,6 +284,7 @@ func _private_rc_title(store: Node) -> void:
 					var card:=_private_action("%02d  %s  ·  %s" % [NormalCampaign.CHAIN.find(replay_route)+1,store.catalog.sectors[replay_route].display_name,"Unlocked" if replay_available else "Locked"],"",func():
 						preload("res://profile/full_bullet_journey.gd").open_saved_replay(self,store,replay_mode,replay_route,options.get_node(name)),name)
 					card.disabled=not replay_available
+					_campaign_card(card,replay_route)
 				_campaign_tag(section,replay_mode)
 		_private_action("Back", "", _private_open.bind("title", "Campaign"), "Back", "back")
 		var focus:=options.get_node_or_null(_private_focus) as Button
@@ -720,21 +740,41 @@ func _private_fit_briefing() -> void:
 	_fit_status = _private_text("", 17, RCConsole.AMBER)
 	_fit_status.name = "FitStatus"
 	_fit_launch = _private_action("Launch sortie", "", func():
-		if not _normal_campaign.can_brief(store, _core_campaign_route): return
-		var selected := CoreFit.inspect(store, _core_campaign_route, _fit_draft, true)
-		if not selected.ok:
+		if _fit_launch_pending or not _normal_campaign.can_brief(store, _core_campaign_route): return
+		var requested:=CoreFit.inspect(store,_core_campaign_route,_fit_draft,true)
+		if not requested.ok:
 			_refresh_fit()
 			return
+		_fit_launch_pending=true
+		var launch_button:=_fit_launch
+		launch_button.disabled=true
+		launch_button.text="Preparing sector…"
+		# Give the visible acknowledgement a frame before the existing
+		# synchronous preparation begins. No validation is bypassed.
+		await get_tree().process_frame
+		await get_tree().process_frame
+		if not is_instance_valid(launch_button) or launch_button!=_fit_launch or not _normal_campaign.can_brief(store,_core_campaign_route):
+			_fit_launch_pending=false
+			return
+		var selected := CoreFit.inspect(store, _core_campaign_route, _fit_draft, true)
+		if not selected.ok or selected.fit!=requested.fit:
+			_restore_fit_launch()
+			return
 		var packed := CoreFit.scene_for(selected.fit)
-		if packed == null: return
+		if packed == null:
+			_restore_fit_launch("Sector unavailable. Try again.")
+			return
 		var fixture := packed.instantiate()
 		fixture.sector_id = _core_campaign_route
 		fixture.encounter = store.catalog.sectors[_core_campaign_route].encounter
 		fixture.internal_route_label = store.catalog.sectors[_core_campaign_route].display_name
 		if not fixture.configure_core_campaign_sortie(store, "", {}, _normal_campaign, selected.fit):
 			fixture.free()
+			_restore_fit_launch("Sector unavailable. Try again.")
 			return
-		get_tree().change_scene_to_node(fixture), "LaunchLiveRoute", "primary")
+		if get_tree().change_scene_to_node(fixture)!=OK:
+			fixture.free()
+			_restore_fit_launch("Sector unavailable. Try again."), "LaunchLiveRoute", "primary")
 	# The primary action must not be buried below the scrollable fitting
 	# controls. Keep the existing validation/session callback and its ID.
 	var action_index:=2 if _normal_campaign.origin().kind=="standalone" else 1
@@ -746,6 +786,14 @@ func _private_fit_briefing() -> void:
 	_refresh_fit()
 	get_node("/root/Access").require_fresh_confirm()
 	source.grab_focus()
+
+
+func _restore_fit_launch(error:String="")->void:
+	_fit_launch_pending=false
+	if not is_instance_valid(_fit_launch):return
+	_fit_launch.text="Launch sortie"
+	_refresh_fit()
+	if not error.is_empty():_fit_status.text=error
 
 
 func _private_fit_details() -> void:
@@ -783,7 +831,7 @@ func _refresh_fit() -> void:
 		CampaignFitView.refresh_path_cards(_fit_utility_path,_fit_draft,true,_core_campaign_store.profile.owned_modules)
 		if not selected.ok: _fit_status.text = CampaignFitView.utility_incompatibility(_fit_draft, selected.reason)
 		_private_fit_details()
-	_fit_launch.disabled = not selected.ok or not _normal_campaign.can_brief(_core_campaign_store, _core_campaign_route)
+	_fit_launch.disabled = _fit_launch_pending or not selected.ok or not _normal_campaign.can_brief(_core_campaign_store, _core_campaign_route)
 
 
 func _core_controls_active() -> bool:
