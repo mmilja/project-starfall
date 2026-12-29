@@ -36,6 +36,7 @@ var _normal_title_store: Node
 const RCConsole := preload("res://rc/console_theme.gd")
 var _private_page := "title"
 var _private_focus := "Campaign"
+var _campaign_mode := "normal"
 var _normal_campaign: NormalCampaign
 var _core_campaign_store: Node
 var _core_campaign_route := ""
@@ -46,6 +47,7 @@ var _fit_secondary_path: OptionButton
 var _fit_utility_path: OptionButton
 var _fit_status: Label
 var _fit_launch: Button
+var _fit_launch_pending:=false
 var _private_fit_preview: Control
 var _private_preview_tier := 3
 var _private_fit_detail: Label
@@ -148,10 +150,80 @@ func _private_action(label: String, detail: String, callback: Callable, name_ove
 	return button
 
 
+# One mode per page with stable direct action IDs. Switching tabs changes
+# presentation only: the existing guarded callbacks still own every launch.
+func _campaign_tag(from_index:int, mode:String) -> void:
+	for i in range(from_index, options.get_child_count()):
+		options.get_child(i).set_meta("campaign_mode", mode)
+
+
+func _campaign_show(mode:String) -> void:
+	var tabs := options.get_node_or_null("CampaignModeTabs")
+	if tabs == null: return
+	var selected: Button
+	for tab in tabs.get_children():
+		if tab.get_meta("campaign_tab") == mode: selected = tab
+	if selected == null: return
+	_campaign_mode = mode
+	for child in options.get_children():
+		if child.has_meta("campaign_mode"):
+			child.visible = child.get_meta("campaign_mode") == mode
+	for tab in tabs.get_children():
+		tab.set_pressed_no_signal(tab == selected)
+
+
+# Reuse small original enemy portraits as a visual sector identity, not
+# another set of placeholder symbols or large decorative background textures.
+const SECTOR_PORTRAITS := {"orbital_defense":"rook", "dead_colony":"bastion", "crimson_nebula":"wraith", "the_hive":"brood_carrier", "event_horizon":"wellwright", "final_armada":"dreadnought"}
+static var _sector_portrait_cache: Dictionary = {}
+
+func _campaign_card(button:Button,route:String)->void:
+	if not SECTOR_PORTRAITS.has(route):return
+	if not _sector_portrait_cache.has(route):
+		_sector_portrait_cache[route]=load("res://rc/art/enemy_roles/ceramic/"+SECTOR_PORTRAITS[route]+".png") as Texture2D
+	button.icon=_sector_portrait_cache[route]
+	button.expand_icon=true
+	button.add_theme_constant_override("icon_max_width",roundi(38*_scale_percent/100.0))
+	button.add_theme_constant_override("h_separation",roundi(12*_scale_percent/100.0))
+	button.custom_minimum_size.y=roundi(56*_scale_percent/100.0)
+
+
+# Flow containers shrink buttons to their measured minimum. Preserve
+# the complete tab caption rather than letting ellipsis collapse to an
+# empty icon-width rectangle on the native 540px window.
+func _fit_tab_caption(tab:Button)->void:
+	tab.text_overrun_behavior=TextServer.OVERRUN_NO_TRIMMING
+	var width:float=tab.get_theme_font("font").get_string_size(tab.text,HORIZONTAL_ALIGNMENT_LEFT,-1,tab.get_theme_font_size("font_size")).x
+	width+=tab.get_theme_stylebox("normal").get_minimum_size().x+4.0
+	if tab.icon!=null:width+=tab.get_theme_constant("icon_max_width")+tab.get_theme_constant("h_separation")
+	tab.custom_minimum_size.x=ceilf(width)
+
+
+func _campaign_tabs(full:bool) -> void:
+	var tabs := HFlowContainer.new()
+	tabs.name = "CampaignModeTabs"
+	tabs.add_theme_constant_override("h_separation", 8)
+	tabs.add_theme_constant_override("v_separation", 8)
+	options.add_child(tabs)
+	var names := {"normal":"Normal", "expert":"Expert", "bullet_campaign":"Bullet Hell", "expert_bullet_campaign":"Expert Bullet Hell"}
+	for mode:String in names:
+		if mode == "expert_bullet_campaign" and not full: continue
+		var tab := _button(names[mode], _campaign_show.bind(mode), tabs)
+		tab.name = "CampaignTab" + mode.to_pascal_case()
+		tab.toggle_mode = true
+		tab.set_meta("campaign_tab", mode)
+		RCConsole.action(tab,_scale_percent,"secondary","",true)
+		tab.alignment=HORIZONTAL_ALIGNMENT_CENTER
+		_fit_tab_caption(tab)
+
+
 func _private_rc_title(store: Node) -> void:
 	var first: Button
 	if _private_page == "campaign":
 		_private_text("CAMPAIGN", 32, RCConsole.CYAN)
+		var full:=preload("res://rc/private_scope.gd").integrated_store(store)
+		_campaign_tabs(full)
+		var section:=options.get_child_count()
 		_private_text("Normal campaign", 20, RCConsole.TEXT)
 		first = _private_action("Start campaign", "", func():
 			var session := NormalCampaign.from_title(store, CoreFit.ROUTE, true, false, true, "", false, {}, true)
@@ -175,43 +247,64 @@ func _private_rc_title(store: Node) -> void:
 					store.set_meta("rc2_return_focus", "Replay" + route.to_pascal_case())
 					CoreCampaign.open_briefing(get_tree(), store, route, session), "Replay" + route.to_pascal_case())
 			button.disabled = not available
+			_campaign_card(button,route)
+		_campaign_tag(section,"normal")
 		var mode_records := preload("res://profile/core_mode_records.gd")
 		var qualified: bool = mode_records.private_live_candidate_completed(store)
-		_private_text("Expert and Bullet Hell", 22, RCConsole.TEXT)
-		_private_text("Unlocked by your complete Normal campaign." if qualified else "Locked until a full Normal campaign clear.", 16, RCConsole.MUTED)
-		var expert:=_private_action("Start Expert", "", func():
-			preload("res://profile/expert_journey.gd").open_saved_campaign(self,store,options.get_node("ExpertCampaign")), "ExpertCampaign")
-		expert.disabled=not qualified
-		var full:=preload("res://rc/private_scope.gd").integrated_store(store)
+		var expert_records:=preload("res://profile/expert_campaign_records.gd")
 		var full_records:=preload("res://profile/full_bullet_records.gd")
-		var bullet:=_private_action("Start Bullet Hell", "" if full else "Final Armada preview.", func():
+		section=options.get_child_count()
+		_private_text("Expert campaign",20,RCConsole.TEXT)
+		var expert:=_private_action("Start Expert", "" if qualified else "Clear Normal to unlock.", func():
+			preload("res://profile/expert_journey.gd").open_saved_campaign(self,store,options.get_node("ExpertCampaign")), "ExpertCampaign", "primary")
+		expert.disabled=not qualified
+		_private_text("Sector replay",22,RCConsole.TEXT)
+		var expert_replay:=qualified and expert_records.unlocked(store,NormalCampaign.CHAIN[0])
+		if not expert_replay:_private_text("Clear Expert to unlock its sector replays.",16,RCConsole.MUTED)
+		for route_id: String in NormalCampaign.CHAIN:
+			var replay_route:=route_id
+			var label: String = "ExpertReplay" + replay_route.to_pascal_case()
+			var replay:=_private_action("%02d  %s  ·  %s" % [NormalCampaign.CHAIN.find(replay_route)+1,store.catalog.sectors[replay_route].display_name,"Unlocked" if expert_replay else "Locked"], "", func():
+				preload("res://profile/expert_journey.gd").open_saved_replay(self,store,replay_route,options.get_node(label)), label)
+			replay.disabled=not expert_replay
+			_campaign_card(replay,replay_route)
+		_campaign_tag(section,"expert")
+		section=options.get_child_count()
+		_private_text("Bullet Hell campaign",20,RCConsole.TEXT)
+		var bullet:=_private_action("Start Bullet Hell", ("" if full else "Final Armada preview.") if qualified else "Clear Normal to unlock.", func():
 			if full:preload("res://profile/full_bullet_journey.gd").open_saved_campaign(self,store,"bullet_campaign",options.get_node("BulletHellCampaign"))
-			else:preload("res://profile/bullet_hell_journey.gd").open_saved_campaign(self,store,options.get_node("BulletHellCampaign")), "BulletHellCampaign")
+			else:preload("res://profile/bullet_hell_journey.gd").open_saved_campaign(self,store,options.get_node("BulletHellCampaign")), "BulletHellCampaign", "primary")
 		bullet.disabled=not qualified
+		_campaign_tag(section,"bullet_campaign")
 		if full:
+			section=options.get_child_count()
+			_private_text("Expert Bullet Hell campaign",20,RCConsole.TEXT)
 			var eb_ready:bool=not full_records.parent_witness(store,"expert_bullet_campaign").is_empty()
-			var expert_bullet:=_private_action("Start Expert Bullet Hell", "" if eb_ready else "Unlocks after Expert.", func():
-				preload("res://profile/full_bullet_journey.gd").open_saved_campaign(self,store,"expert_bullet_campaign",options.get_node("ExpertBulletHellCampaign")), "ExpertBulletHellCampaign")
+			var expert_bullet:=_private_action("Start Expert Bullet Hell", "" if eb_ready else "Clear Expert to unlock.", func():
+				preload("res://profile/full_bullet_journey.gd").open_saved_campaign(self,store,"expert_bullet_campaign",options.get_node("ExpertBulletHellCampaign")), "ExpertBulletHellCampaign", "primary")
 			expert_bullet.disabled=not eb_ready
+			_campaign_tag(section,"expert_bullet_campaign")
 			for mode_id in full_records.MODES:
 				var replay_mode:String=mode_id
-				if not full_records.unlocked(store,replay_mode,NormalCampaign.CHAIN[0]):continue
-				var mode_label:="Expert Bullet Hell" if replay_mode=="expert_bullet_campaign" else "Bullet Hell"
-				_private_text(mode_label+" replay",20,RCConsole.TEXT)
+				section=options.get_child_count()
+				var replay_available:bool=full_records.unlocked(store,replay_mode,NormalCampaign.CHAIN[0])
+				_private_text("Sector replay",22,RCConsole.TEXT)
+				if not replay_available:_private_text("Clear this campaign to unlock its sector replays.",16,RCConsole.MUTED)
 				for route_id: String in NormalCampaign.CHAIN:
 					var replay_route:=route_id
 					var name: String = replay_mode.to_pascal_case()+"Replay"+replay_route.to_pascal_case()
-					_private_action(store.catalog.sectors[replay_route].display_name,"",func():
+					var card:=_private_action("%02d  %s  ·  %s" % [NormalCampaign.CHAIN.find(replay_route)+1,store.catalog.sectors[replay_route].display_name,"Unlocked" if replay_available else "Locked"],"",func():
 						preload("res://profile/full_bullet_journey.gd").open_saved_replay(self,store,replay_mode,replay_route,options.get_node(name)),name)
-		var expert_records:=preload("res://profile/expert_campaign_records.gd")
-		if qualified and expert_records.unlocked(store,NormalCampaign.CHAIN[0]):
-			_private_text("Expert replay", 20, RCConsole.TEXT)
-			for route_id: String in NormalCampaign.CHAIN:
-				var replay_route:=route_id
-				var label: String = "ExpertReplay" + replay_route.to_pascal_case()
-				_private_action(store.catalog.sectors[replay_route].display_name, "", func():
-					preload("res://profile/expert_journey.gd").open_saved_replay(self,store,replay_route,options.get_node(label)), label)
+					card.disabled=not replay_available
+					_campaign_card(card,replay_route)
+				_campaign_tag(section,replay_mode)
 		_private_action("Back", "", _private_open.bind("title", "Campaign"), "Back", "back")
+		var focus:=options.get_node_or_null(_private_focus) as Button
+		if focus!=null and focus.has_meta("campaign_mode"):_campaign_mode=focus.get_meta("campaign_mode")
+		if not full and _campaign_mode=="expert_bullet_campaign":_campaign_mode="normal"
+		_campaign_show(_campaign_mode)
+		if _campaign_mode!="normal":
+			first=options.get_node("CampaignModeTabs/CampaignTab"+_campaign_mode.to_pascal_case()) as Button
 	elif _private_page == "extras":
 		_private_text("EXTRAS", 32, RCConsole.CYAN)
 		first = _private_action("Learn to Fly", "Flight and combat basics.", func():
@@ -225,7 +318,7 @@ func _private_rc_title(store: Node) -> void:
 	else:
 		_private_text("STARFALL", 52, RCConsole.TEXT)
 		_private_text("FLIGHT CONTROL  /  CORE", 19, RCConsole.CYAN)
-		_private_text("Private playtest · Classic · " + String(ProjectSettings.get_setting("application/config/version", "Editor")), 16, RCConsole.MUTED)
+		_private_text("Classic · " + String(ProjectSettings.get_setting("application/config/version", "Editor")), 16, RCConsole.MUTED)
 		var space := Control.new()
 		space.custom_minimum_size.y = roundi(28 * _scale_percent / 100.0)
 		options.add_child(space)
@@ -235,7 +328,7 @@ func _private_rc_title(store: Node) -> void:
 		_private_action("Exit", "", func(): get_tree().quit(), "ExitGame")
 	get_node("/root/Access").require_fresh_confirm()
 	var requested := options.get_node_or_null(_private_focus) as Button
-	(requested if requested != null and not requested.disabled else first).grab_focus()
+	(requested if requested != null and requested.visible and not requested.disabled else first).grab_focus()
 
 
 func _ready() -> void:
@@ -342,6 +435,12 @@ func _go(path: String) -> void:
 
 
 func _clear() -> void:
+	# Detach the old screen before changing theme/scale. Avoid restyling a
+	# complete outgoing menu that will be discarded in the same frame.
+	for child in options.get_children():
+		options.remove_child(child)
+		if child != message:
+			child.queue_free()
 	_scale_percent = get_node("/root/LocalProfile").profile.settings.get("UI scale", 100)
 	var private := _is_private_title() or _is_private_fit() or preload("res://rc/private_scope.gd").valid()
 	var scroll := _scale_percent > 100 or private
@@ -359,10 +458,6 @@ func _clear() -> void:
 	capture = ""
 	display_countdown = null
 	display_effective = null
-	for child in options.get_children():
-		options.remove_child(child)
-		if child != message:
-			child.queue_free()
 	message.text = ""
 
 
@@ -657,27 +752,60 @@ func _private_fit_briefing() -> void:
 	_fit_status = _private_text("", 17, RCConsole.AMBER)
 	_fit_status.name = "FitStatus"
 	_fit_launch = _private_action("Launch sortie", "", func():
-		if not _normal_campaign.can_brief(store, _core_campaign_route): return
-		var selected := CoreFit.inspect(store, _core_campaign_route, _fit_draft, true)
-		if not selected.ok:
+		if _fit_launch_pending or not _normal_campaign.can_brief(store, _core_campaign_route): return
+		var requested:=CoreFit.inspect(store,_core_campaign_route,_fit_draft,true)
+		if not requested.ok:
 			_refresh_fit()
 			return
+		_fit_launch_pending=true
+		var launch_button:=_fit_launch
+		launch_button.disabled=true
+		launch_button.text="Preparing sector…"
+		# Give the visible acknowledgement a frame before the existing
+		# synchronous preparation begins. No validation is bypassed.
+		await get_tree().process_frame
+		await get_tree().process_frame
+		if not is_instance_valid(launch_button) or launch_button!=_fit_launch or not _normal_campaign.can_brief(store,_core_campaign_route):
+			_fit_launch_pending=false
+			return
+		var selected := CoreFit.inspect(store, _core_campaign_route, _fit_draft, true)
+		if not selected.ok or selected.fit!=requested.fit:
+			_restore_fit_launch()
+			return
 		var packed := CoreFit.scene_for(selected.fit)
-		if packed == null: return
+		if packed == null:
+			_restore_fit_launch("Sector unavailable. Try again.")
+			return
 		var fixture := packed.instantiate()
 		fixture.sector_id = _core_campaign_route
 		fixture.encounter = store.catalog.sectors[_core_campaign_route].encounter
 		fixture.internal_route_label = store.catalog.sectors[_core_campaign_route].display_name
 		if not fixture.configure_core_campaign_sortie(store, "", {}, _normal_campaign, selected.fit):
 			fixture.free()
+			_restore_fit_launch("Sector unavailable. Try again.")
 			return
-		get_tree().change_scene_to_node(fixture), "LaunchLiveRoute", "primary")
+		if get_tree().change_scene_to_node(fixture)!=OK:
+			fixture.free()
+			_restore_fit_launch("Sector unavailable. Try again."), "LaunchLiveRoute", "primary")
+	# The primary action must not be buried below the scrollable fitting
+	# controls. Keep the existing validation/session callback and its ID.
+	var action_index:=2 if _normal_campaign.origin().kind=="standalone" else 1
+	options.move_child(_fit_status,action_index)
+	options.move_child(_fit_launch,action_index+1)
 	CampaignFitView.recovery_roadmap(options,store,_scale_percent)
-	_button("Settings", _settings)
-	_button("Back to Campaign", _go.bind(context.TITLE))
+	RCConsole.action(_button("Settings", _settings),_scale_percent,"secondary","settings",true)
+	RCConsole.action(_button("Back to Campaign", _go.bind(context.TITLE)),_scale_percent,"back","",true)
 	_refresh_fit()
 	get_node("/root/Access").require_fresh_confirm()
 	source.grab_focus()
+
+
+func _restore_fit_launch(error:String="")->void:
+	_fit_launch_pending=false
+	if not is_instance_valid(_fit_launch):return
+	_fit_launch.text="Launch sortie"
+	_refresh_fit()
+	if not error.is_empty():_fit_status.text=error
 
 
 func _private_fit_details() -> void:
@@ -708,13 +836,14 @@ func _refresh_fit() -> void:
 	_fit_status.text = selected.reason + "\nAppearance: " + String(_fit_draft.style).capitalize()
 	if _is_private_fit():
 		if selected.ok:CoreFit.remember_valid_draft(_core_campaign_store,_core_campaign_route,_fit_draft)
-		_fit_status.text = "Ready to launch · " + String(_fit_draft.style).capitalize() if selected.ok else selected.reason
+		_fit_status.text = "Ready to launch" if selected.ok else selected.reason
+		_fit_status.add_theme_color_override("font_color",RCConsole.CYAN if selected.ok else RCConsole.AMBER)
 		CampaignFitView.utility_options(_fit_utility_path, _core_campaign_store, _core_campaign_route, _fit_draft)
 		CampaignFitView.refresh_path_cards(_fit_secondary_path,_fit_draft,false)
 		CampaignFitView.refresh_path_cards(_fit_utility_path,_fit_draft,true,_core_campaign_store.profile.owned_modules)
 		if not selected.ok: _fit_status.text = CampaignFitView.utility_incompatibility(_fit_draft, selected.reason)
 		_private_fit_details()
-	_fit_launch.disabled = not selected.ok or not _normal_campaign.can_brief(_core_campaign_store, _core_campaign_route)
+	_fit_launch.disabled = _fit_launch_pending or not selected.ok or not _normal_campaign.can_brief(_core_campaign_store, _core_campaign_route)
 
 
 func _core_controls_active() -> bool:
@@ -789,7 +918,6 @@ func _practice_briefing(focus_settings: bool) -> void:
 
 
 func _menu(focus_settings := false) -> void:
-	_clear()
 	settings_open = false
 	if _normal_title_store != null:
 		_normal_title(focus_settings)
@@ -798,6 +926,7 @@ func _menu(focus_settings := false) -> void:
 		_private_fit_briefing()
 		if focus_settings: options.get_node("Settings").grab_focus()
 		return
+	_clear()
 	if internal_practice_briefing:
 		_practice_briefing(focus_settings)
 		return
@@ -921,7 +1050,9 @@ func _private_settings(page: String, focus_name: String) -> void:
 	for name_text: String in pages:
 		var tab := _button(name_text, _settings.bind(name_text), tabs)
 		tab.name = "OptionsPage" + name_text
-		RCConsole.decorate(tab, _scale_percent, RCConsole.action_glyph(tab.name, ""))
+		RCConsole.action(tab, _scale_percent,"secondary",RCConsole.action_glyph(tab.name,""),true)
+		tab.alignment=HORIZONTAL_ALIGNMENT_CENTER
+		_fit_tab_caption(tab)
 		tab.toggle_mode = true
 		tab.button_pressed = name_text == settings_page
 	var body := VBoxContainer.new()
@@ -973,6 +1104,7 @@ func _private_settings(page: String, focus_name: String) -> void:
 				_setting_slider(body,bus,help.get(bus,""),access.Preferences.effective(values,bus))
 	var reset := _button("Restore defaults",_restore)
 	reset.name = ("Restore " + settings_page + " defaults").to_pascal_case()
+	RCConsole.action(reset,_scale_percent,"secondary","restart",true)
 	reset.disabled = settings_page == "Display" and not display.available()
 	RCConsole.action(_button("Back",_menu.bind(true)), _scale_percent, "back", "", _is_private_title() or _is_private_fit())
 	options.add_child(message)

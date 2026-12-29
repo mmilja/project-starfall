@@ -24,6 +24,14 @@ RC7_PARALLEL = Path(".github/workflows/rc7-parallel-native-sector-probe.yml")
 RC7_PARALLEL_SMOKE = "rc7_parallel_sector_smoke.gd"
 RC7_PROGRESSION = Path(".github/workflows/rc7-parallel-progression-probe.yml")
 RC7_PROGRESSION_SMOKE = "rc7_parallel_progression_smoke.gd"
+RC7_LOCAL_SMOKES = {
+    Path(".github/workflows/rc7-menu-ui-check.yml"): (
+        "rc7_campaign_tabs_smoke.gd", "rc7-menu-ui-check", "CAMPAIGN TABS checks=",
+        ("d47503250c0d395c93528f2edd1a93363ba6acdbfc9c9bfec236115dd975b0dd", "sha256sum -c -", "set -euo pipefail")),
+    Path(".github/workflows/rc7-reference-cache-check.yml"): (
+        "rc7_reference_cache_smoke.gd", "rc7-reference-cache-check", "REFERENCE CACHE checks=",
+        ("route: [orbital_defense, dead_colony, crimson_nebula, the_hive, event_horizon, final_armada]", "expert_bullet_campaign_contract_v1", 'wait "${pids[$i]}"', 'exit "$status"')),
+}
 BASE = (
     "c01_core_survival_smoke.gd", "c02_passive_shield_smoke.gd",
     "c05_attempt_seed_smoke.gd", "c19_static_pressure_smoke.gd",
@@ -109,6 +117,7 @@ NATIVE_CHECKPOINT_ONLY = frozenset((
     "l02_encounter_lab_smoke.gd",
     "s19_strategy_rank_matrix_smoke.gd", "s19_strategy_four_modes_smoke.gd",
     RC7_NATIVE_SMOKE, RC7_PARALLEL_SMOKE, RC7_PROGRESSION_SMOKE,
+    *(entry[0] for entry in RC7_LOCAL_SMOKES.values()),
 ))
 PROFILE_DIR = re.compile(r"""(?im)^\s*\$env:APPDATA\s*=\s*Join-Path\s+\$env:RUNNER_TEMP\s+['"]([a-z0-9_-]+)['"]\s*$""")
 TOOL = re.compile(r"\btools/([A-Za-z0-9_]+\.gd)\b")
@@ -255,6 +264,24 @@ def rc7_progression_registry(text: str):
     )
     if names != {RC7_PROGRESSION_SMOKE} or not all(token in cmd for token in required_proof):
         raise ValueError("RC7 progression diagnostic assertions missing")
+    return [(title, names, cmd, True)]
+
+
+def rc7_local_pack_registry(text: str, smoke: str, label: str, marker: str, extra: tuple[str, ...]):
+    """Register a separately qualified exported-pack diagnostic, not a
+    substitute for the full check. The focused runner cannot execute this
+    native-export-only script and the dedicated labeled workflow must run.
+    """
+    required = (label, "runs-on: ubuntu-latest", "ref: ${{ github.event.pull_request.head.sha }}",
+                "python tools/package_rc7_l42_cyclic.py", "--pack-only", *extra)
+    if not all(token in text for token in required) or "actions/upload-artifact" in text:
+        raise ValueError(f"RC7 local pack diagnostic contract missing: {smoke}")
+    matches = [(title, names, cmd) for title, names, cmd, _ in read_blocks(text) if smoke in names]
+    if len(matches) != 1 or matches[0][1] != {smoke}:
+        raise ValueError(f"RC7 local pack proof missing or duplicated: {smoke}")
+    title, names, cmd = matches[0]
+    if not all(token in cmd for token in ("--headless --main-pack", "--script", marker, "failures=0", "SCRIPT ERROR:|^ERROR:")):
+        raise ValueError(f"RC7 local pack assertions missing: {smoke}")
     return [(title, names, cmd, True)]
 
 
@@ -608,6 +635,9 @@ def main():
         steps += rc7_parallel_registry(RC7_PARALLEL.read_text(encoding="utf-8"))
     if RC7_PROGRESSION.exists():
         steps += rc7_progression_registry(RC7_PROGRESSION.read_text(encoding="utf-8"))
+    for workflow, spec in RC7_LOCAL_SMOKES.items():
+        if workflow.exists():
+            steps += rc7_local_pack_registry(workflow.read_text(encoding="utf-8"), *spec)
     if args.self_test:
         assert sys.stdout.encoding.lower().replace("-", "") == "utf8"
         check_full_conditions(FULL.read_text(encoding="utf-8"))

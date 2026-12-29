@@ -69,6 +69,15 @@ static func recovery_roadmap(parent:BoxContainer,store:Node,scale_percent:int)->
 	panel.name="RecoveryRoadmapPanel"
 	panel.visible=false
 	parent.add_child(panel)
+	# The collapsed roadmap has no layout or texture work until requested.
+	opener.pressed.connect(func():
+		if panel.get_child_count()==0:_populate_recovery_roadmap(panel,store,scale_percent)
+		panel.visible=not panel.visible
+		opener.text="Hide equipment recovery" if panel.visible else overview)
+	return opener
+
+
+static func _populate_recovery_roadmap(panel:VBoxContainer,store:Node,scale_percent:int)->void:
 	_label(panel,"Normal campaign · collect and clear, or choose intact boss salvage.",scale_percent)
 	var filter:=OptionButton.new()
 	filter.name="RecoveryFilter"
@@ -121,11 +130,6 @@ static func recovery_roadmap(parent:BoxContainer,store:Node,scale_percent:int)->
 				info.row.visible=index==0 or info.state==index
 				any_visible=any_visible or info.row.visible
 			group.heading.visible=any_visible)
-	opener.pressed.connect(func():
-		panel.visible=not panel.visible
-		opener.text="Hide equipment recovery" if panel.visible else overview)
-	return opener
-
 
 static func _label(box:BoxContainer,text:String,scale_percent:int)->Label:
 	var label:=Label.new()
@@ -135,12 +139,24 @@ static func _label(box:BoxContainer,text:String,scale_percent:int)->Label:
 	box.add_child(label)
 	return label
 
+static var _equipment_icons:Dictionary={}
+
+static func _equipment_icon(id:String)->AtlasTexture:
+	if not _equipment_icons.has(id):
+		var icon:=AtlasTexture.new()
+		icon.atlas=GearArt.gear_atlas()
+		icon.region=Rect2(GearArt.gear_symbol_source(id))
+		_equipment_icons[id]=icon
+	return _equipment_icons[id]
+
 static func owned_options(picker:OptionButton,slot:String,owned:Array,selected:String)->void:
 	picker.clear()
 	picker.fit_to_longest_item=false
+	picker.add_theme_constant_override("icon_max_width",24)
+	picker.get_popup().add_theme_constant_override("icon_max_width",24)
 	for id in Fit.Modules.active_slot(slot):
 		var unlocked:bool=id in owned
-		picker.add_item(module_label(id)+("" if unlocked else " · locked"))
+		picker.add_icon_item(_equipment_icon(id),module_label(id)+("" if unlocked else " · locked"))
 		var last:=picker.item_count-1
 		picker.set_item_metadata(last,id)
 		picker.set_item_disabled(last,not unlocked)
