@@ -38,19 +38,21 @@ static func render(parent:VBoxContainer,stats:Dictionary,rewards:Array,previous_
 	panel.name="ResultsProgress"
 	panel.add_theme_constant_override("separation",3)
 	parent.add_child(panel)
-	parent.move_child(panel,parent.get_node("FinalScore").get_index()+1)
+	# The result's onward/retry/return action flow comes first. Appending
+	# also preserves this order when the result panel is rendered again.
 	var tint:=Color.WHITE if high else Console.CYAN
+	var body_ink:=Color.WHITE if high else Console.TEXT
 	_text(panel,"Run resources",scale,tint)
 	_row(panel,Console.glyph("rank"),tint,"Weapon tier %d · peak %d"%[stats.tier,stats.peak],scale).name="RunRank"
 	_row(panel,Console.glyph("ammo"),tint,"Secondary %d/%d"%[stats.ammo,stats.ammo_cap],scale).name="RunAmmo"
 	_row(panel,Console.glyph("shield"),tint,"Shield %d/%d · %d spent"%[stats.shield,stats.shield_cap,stats.spent],scale).name="RunShield"
 	_text(panel,"Permanent recovery",scale,tint)
 	if practice:
-		_text(panel,"Practice only · no permanent rewards",scale,Console.TEXT)
+		_text(panel,"Practice only · no permanent rewards",scale,body_ink)
 	elif not normal:
-		_text(panel,"Gear recovery belongs to Normal campaign",scale,Console.TEXT)
+		_text(panel,"Gear recovery belongs to Normal campaign",scale,body_ink)
 	elif rewards.is_empty():
-		_text(panel,"No gear recovered",scale,Console.TEXT)
+		_text(panel,"No gear recovered",scale,body_ink)
 	else:
 		for id in rewards:
 			var atlas:=AtlasTexture.new()
@@ -67,6 +69,6 @@ static func render(parent:VBoxContainer,stats:Dictionary,rewards:Array,previous_
 		for id in remaining:
 			var upgrade:=Gear.Modules.rig_upgrade_label(id)
 			names.append(View.module_label(id) if upgrade.is_empty() else upgrade+" upgrade")
-		var more:=_text(panel,"%d sector recoveries remain · see Hangar"%remaining.size(),scale,Console.TEXT)
+		var more:=_text(panel,"%d sector recoveries remain · see Hangar"%remaining.size(),scale,body_ink)
 		more.name="RemainingRecovery"
 		more.tooltip_text="\n".join(names)
