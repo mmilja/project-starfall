@@ -2,6 +2,12 @@ name: RC7 certified native entry
 
 on:
   workflow_dispatch:
+    inputs:
+      measure_render_floor:
+        description: Compare synthetic renderer floor and actual standalone title
+        required: false
+        type: boolean
+        default: false
   pull_request:
     types: [labeled, synchronize, reopened]
 
@@ -63,10 +69,14 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Native certification failed' }
       - name: Verify four-mode real entry and fallback on the same pack
         shell: pwsh
+        env:
+          MEASURE_RENDER_FLOOR: ${{ (github.event_name == 'workflow_dispatch' && inputs.measure_render_floor) || contains(github.event.pull_request.labels.*.name, 'rc7-render-timing') }}
         run: |
           $archives = @(Get-ChildItem "$env:RUNNER_TEMP/certified-native-package" -Filter '*.zip')
           if ($archives.Count -ne 1) { throw 'Expected one native archive' }
-          python tools/run_rc7_certified_entry_gate.py --godot "$env:GODOT_EDITOR" --archive "$($archives[0].FullName)" --fixture "$env:PERF_GENERATED_PROFILE" --output "$env:RUNNER_TEMP/certified-entry-evidence" --measure-native-boot
+          $renderFloor = @()
+          if ($env:MEASURE_RENDER_FLOOR -eq 'true') { $renderFloor += '--measure-render-floor' }
+          python tools/run_rc7_certified_entry_gate.py --godot "$env:GODOT_EDITOR" --archive "$($archives[0].FullName)" --fixture "$env:PERF_GENERATED_PROFILE" --output "$env:RUNNER_TEMP/certified-entry-evidence" --measure-native-boot @renderFloor
           if ($LASTEXITCODE -ne 0) { throw 'Certified/fallback entry proof failed' }
       - uses: actions/upload-artifact@v4
         if: always()

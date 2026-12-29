@@ -22,14 +22,15 @@ def digest(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def observe_logged_process(command, env, cwd, log):
+def observe_logged_process(command, env, cwd, log, marker=READY):
     """Use log observations as upper bounds, including observation latency.
 
     If the marker is first visible only at process exit, do not claim a
     live title timing. No artificial process timeout is introduced.
     """
     start = time.monotonic_ns()
-    first_log_ms = ready_ms = None
+    first_log_ms = renderer_ms = ready_ms = None
+    renderer_line = None
     ready_live = False
     with subprocess.Popen(command, env=env, cwd=cwd,
                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL) as proc:
@@ -46,7 +47,12 @@ def observe_logged_process(command, env, cwd, log):
             elapsed = (time.monotonic_ns() - start) / 1e6
             if output and first_log_ms is None:
                 first_log_ms = elapsed
-            if READY in output and ready_ms is None:
+            if renderer_ms is None:
+                for line in output.splitlines():
+                    if line.startswith("OpenGL API "):
+                        renderer_ms, renderer_line = elapsed, line
+                        break
+            if marker in output and ready_ms is None:
                 ready_ms = elapsed
                 ready_live = not finished and proc.poll() is None
             if finished:
@@ -55,9 +61,11 @@ def observe_logged_process(command, env, cwd, log):
         code = proc.wait()
     errors = [line for line in output.splitlines() if line.startswith(("SCRIPT ERROR:", "ERROR:"))
               and "resources still in use at exit" not in line]
-    if code or output.count(READY) != 1 or errors:
+    if code or output.count(marker) != 1 or errors:
         raise RuntimeError(f"Native title boot failed (exit={code}): {output[-1800:]}")
-    return {"first_log_observed_ms": first_log_ms, "ready_observed_ms": ready_ms,
+    return {"first_log_observed_ms": first_log_ms, "renderer_observed_ms": renderer_ms,
+            "renderer_line": renderer_line, "angle_fallback": "switching to ANGLE" in output,
+            "ready_observed_ms": ready_ms,
             "ready_observed_while_running": ready_live, "exit_observed_ms": elapsed}
 
 
