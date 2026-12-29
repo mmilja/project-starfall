@@ -48,3 +48,18 @@ Exact Godot 4.7.2, isolated exported current RC7 pack, generated fixture:
   qualification or graphical readability sign-off.
 
 No tests were removed. The prior broad UI attempt was not published.
+
+### Native display fixture correction
+
+The first Windows lifecycle run passed three mode jobs but the Normal UI job
+reported 59 failures, beginning with display restoration. The initial test
+forced a portrait window that need not fit the runner work area. Restoration
+can legitimately choose a safe window in that case, changing the stretch
+transform. The corrected test starts the native preview from a verified
+work-area-contained configuration, proposes a different frame cap through the
+actual selector, uses controller B to revert, checks effective and saved
+settings, then restores the portrait layout fixture. Pointer clicks convert
+canvas to window coordinates; native asynchronous waits use elapsed time.
+The corrected isolated Godot 4.7.2 headless run again passed 3,423 checks.
+Native display restoration, pointer input and screenshots remain unverified
+until the subsequent exact-head Windows run succeeds.

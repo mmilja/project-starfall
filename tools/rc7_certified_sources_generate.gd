@@ -59,6 +59,11 @@ func checked(env:Dictionary,seed:Dictionary,row:Dictionary)->bool:
  for manifest in [env.dynamic,base,env.strategy]:
   if not Catalog.new(manifest.encounter,Field.CLASSIC).errors.is_empty():return false
  return true
+# The runtime's optimized plain-resource snapshots must produce byte-for-
+# byte identical sorted canonical facts, even when the editor running this
+# independent package generator normally takes the generic reference path.
+func leaf_parity(graph:Dictionary)->bool:
+ return JSON.stringify(Sig._facts(graph,true),"",true)==JSON.stringify(Sig._facts(graph,false),"",true)
 func measure()->void:
  if not Scope.cyclic_active() or OS.get_environment("RC7_CERTIFIED_GENERATOR")!="isolated-exact-build":fail("Expected isolated generator");return
  var args:=OS.get_cmdline_user_args()
@@ -80,6 +85,7 @@ func measure()->void:
   if not strategy.get("ok",false):fail("Strategy "+row.root);return
   var envelope:={"dynamic":dynamic,"density":density,"strategy":strategy};envelope.make_read_only()
   if not checked(envelope,seed,row):fail("Independent source verification "+row.root);return
+  if not leaf_parity(envelope):fail("Original static leaf facts "+row.root);return
   var proof_ms:=ms(t);t=Time.get_ticks_usec()
   var graph:=Codec.new();var bytes:=graph.encode(envelope)
   if bytes.is_empty():fail("Encode "+row.root+": "+graph.error);return
@@ -92,6 +98,7 @@ func measure()->void:
   var manifest_signature:=Sig.signature(envelope)
   var topology_before:=topology(envelope);var topology_after:=topology(decoded)
   if Sig.signature(decoded)!=manifest_signature or topology_before!=topology_after or not checked(decoded,seed,row):fail("Independent decoded graph proof "+row.root);return
+  if not leaf_parity(decoded):fail("Decoded static leaf facts "+row.root);return
   # Re-encode decoded canonical graph, checking byte determinism in addition
   # to exact aliases, types, freezes and independent source signatures.
   var reencode:=Codec.new();var rebuilt:=reencode.encode(decoded)

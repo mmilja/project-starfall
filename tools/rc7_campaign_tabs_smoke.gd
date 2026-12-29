@@ -44,7 +44,9 @@ func keyboard_activate(button:Button)->void:
 func click(button:Button)->void:
 	check(button!=null and button.is_visible_in_tree() and not button.disabled,"Visible enabled pointer action")
 	if button==null or not button.is_visible_in_tree() or button.disabled:return
-	var point:=button.get_global_rect().get_center()
+	# Synthetic pointer events use window coordinates, not logical canvas
+	# coordinates. The native display preview can change the stretch transform.
+	var point:=button.get_viewport().get_screen_transform()*button.get_global_transform_with_canvas()*(button.size*0.5)
 	var motion:=InputEventMouseMotion.new();motion.position=point;motion.global_position=point
 	Input.parse_input_event(motion);await process_frame
 	var press:=InputEventMouseButton.new();press.button_index=MOUSE_BUTTON_LEFT;press.position=point;press.global_position=point;press.pressed=true
@@ -206,19 +208,44 @@ func verify()->void:
 		identity._settings("Display");await process_frame;await process_frame
 		await capture_panel("settings-display-%d"%scale)
 		if scale==100 and identity.display.available():
+			# The fixed portrait layout may exceed the CI desktop's usable
+			# area. Preview must start with a genuinely restorable native
+			# window, otherwise the runtime correctly chooses a safe fallback.
+			var layout_size:=root.size
+			var layout_position:=root.position
+			var saved:Dictionary=live.profile.settings.duplicate(true)
+			var original:Dictionary=identity.display.effective()
+			var safe:Dictionary=identity.display.default_config()
+			safe.frame_cap=original.frame_cap
+			safe.vsync=original.vsync
+			var placed:bool=await identity.display._apply(safe)
 			var previous:Dictionary=identity.display.effective()
+			check(placed and identity.display._matches(previous,previous.screen),"Native preview starts from a restorable work-area window")
+			check(live.profile.settings==saved,"Native test fixture placement does not save settings")
+			identity._settings("Display");await process_frame;await process_frame
+			var cap:=identity.options.find_child("DisplayFrameCap",true,false) as OptionButton
 			var apply:Button=identity.options.find_child("ApplyDisplay",true,false)
-			if apply!=null and not apply.disabled:
+			check(cap!=null and cap.item_count>1 and apply!=null and not apply.disabled,"Native reversible display controls available")
+			if cap!=null and cap.item_count>1 and apply!=null and not apply.disabled:
+				var choice:=(cap.selected+1)%cap.item_count
+				var next_cap:int=cap.get_item_metadata(choice)
+				cap.select(choice);cap.item_selected.emit(choice)
+				check(next_cap!=previous.frame_cap and identity.display_draft.frame_cap==next_cap,"Native frame limit proposal genuinely changes")
 				await joy_activate(apply)
-				for frame in 120:
-					if identity.display.previewing and not identity.display.busy:break
-					await process_frame
-				check(identity.display.previewing,"Native Apply enters reversible preview")
+				var until:=Time.get_ticks_msec()+7000
+				while (not identity.display.previewing or identity.display.busy) and Time.get_ticks_msec()<until:await process_frame
+				check(identity.display.previewing and not identity.display.busy and Engine.max_fps==next_cap,"Native Apply enters reversible preview")
 				await joy(JOY_BUTTON_B)
-				for frame in 120:
-					if not identity.display.previewing and not identity.display.busy:break
-					await process_frame
-				check(not identity.display.previewing and not identity.display.busy and identity.display.effective()==previous,"Native B reverts preview without saving")
+				until=Time.get_ticks_msec()+7000
+				while (identity.display.previewing or identity.display.busy) and Time.get_ticks_msec()<until:await process_frame
+				var restored:Dictionary=identity.display.effective()
+				check(not identity.display.previewing and not identity.display.busy and restored==previous and live.profile.settings==saved,"Native B reverts preview without saving")
+				if restored!=previous:print("Native display expected=",previous," actual=",restored," message=",identity.display.message)
+			# Restore the portrait geometry for all original layout assertions.
+			root.size=layout_size
+			root.position=layout_position
+			await process_frame;await process_frame
+			check(root.size==layout_size,"Native display test restores portrait layout fixture")
 		identity.queue_free();await process_frame;await process_frame
 	for known in [false,true]:
 		store.profile=history.duplicate(true) if known else store.fresh_profile()
