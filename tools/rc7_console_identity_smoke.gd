@@ -75,13 +75,13 @@ func verify()->void:
 		portrait(title,"Title");layout(title,"Title")
 		check(title.options.get_node("Campaign").has_focus(),"Campaign is primary title focus")
 		await activate(title.options.get_node("Settings"))
-		check(title.options.has_node("PageContent/DisplayEffective") and title.options.has_node("PageContent/SettingsSectionCurrentDisplay"),"Display current state is explicitly labelled")
+		check(title.options.find_child("DisplayEffective",true,false)!=null and title.options.find_child("SettingsSectionCurrentDisplay",true,false)!=null,"Display current state is explicitly labelled")
 		if title.display.available():
-			check(title.options.has_node("PageContent/SettingsSectionProposedWindow") and title.options.has_node("PageContent/SettingsSectionProposedPerformance"),"Draft groups separate proposed values")
+			check(title.options.find_child("SettingsSectionProposedWindow",true,false)!=null and title.options.find_child("SettingsSectionProposedPerformance",true,false)!=null,"Draft groups separate proposed values")
 		await activate(title.options.get_node("OptionsPages/OptionsPageControls"))
 		var binding:=title.options.find_child("BindingSecondaryFire",true,false) as Button
 		await activate(binding)
-		check(title.capture=="secondary_fire" and title.message.get_parent()==title.options.get_node("PageContent"),"Binding capture feedback directly follows the chosen control row")
+		check(title.capture=="secondary_fire" and title.message.get_parent()==title.options.find_child("PageContent",true,false),"Binding capture feedback directly follows the chosen control row")
 		var key_event:=InputEventKey.new();key_event.physical_keycode=KEY_A;key_event.pressed=true
 		Input.parse_input_event(key_event);await process_frame
 		key_event=InputEventKey.new();key_event.physical_keycode=KEY_A;key_event.pressed=false;Input.parse_input_event(key_event);await process_frame

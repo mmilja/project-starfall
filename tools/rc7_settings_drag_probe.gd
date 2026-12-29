@@ -80,10 +80,10 @@ func measure()->void:
 		for page in ["Display","Controls","Accessibility","Audio"]:
 			menu._settings(page);await process_frame;await process_frame
 			var tabs:Control=menu.options.get_node("OptionsPages")
-			var body:Control=menu.options.get_node("PageContent")
+			var body:Control=menu.options.find_child("PageContent",true,false)
 			var back:Button=menu.options.get_node("Back")
-			check(back.get_index()<body.get_index(),"Back available before the lengthy settings list")
-			var reset:Button=menu.options.get_node(("Restore "+page+" defaults").to_pascal_case())
+			check(back.get_index()<menu._menu_scroll.get_index() and menu._menu_scroll.is_ancestor_of(body),"Back available before the lengthy settings list")
+			var reset:Button=menu.options.find_child(("Restore "+page+" defaults").to_pascal_case(),true,false)
 			check(reset.text=="Restore %s defaults"%page,"Restore action names exact settings page")
 			for label in body.find_children("SettingLabel","Label",true,false):
 				var row:=label.get_parent().get_parent()
@@ -96,7 +96,15 @@ func measure()->void:
 			for tab in tabs.get_children():
 				if tab.button_pressed:active+=1
 			check(active==1 and tabs.get_node("OptionsPage"+page).button_pressed,"Exactly one active settings tab")
-			var bounds:Rect2=menu._menu_scroll.get_global_rect()
+			var header_before:Rect2=tabs.get_global_rect()
+			var back_before:Rect2=back.get_global_rect()
+			var viewport:Rect2=root.get_visible_rect()
+			check(viewport.encloses(header_before) and viewport.encloses(back_before),"Settings header fully on screen")
+			check(not menu._menu_scroll.is_ancestor_of(tabs) and not menu._menu_scroll.is_ancestor_of(back),"Settings tabs and Back pinned outside scroll")
+			menu._menu_scroll.scroll_vertical=int(menu._menu_scroll.get_v_scroll_bar().max_value)
+			await process_frame;await process_frame
+			check(tabs.get_global_rect()==header_before and back.get_global_rect()==back_before,"Settings navigation remains fixed at deepest scroll")
+			var bounds:Rect2=menu.options.get_global_rect()
 			for child in [tabs,body,back]+body.find_children("*","Control",true,false):
 				if not child.is_visible_in_tree():continue
 				var rect:Rect2=child.get_global_rect()

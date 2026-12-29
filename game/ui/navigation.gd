@@ -894,7 +894,7 @@ func _private_fit_briefing() -> void:
 	source.grab_focus()
 
 
-func _pin_fit_header(count:int)->void:
+func _pin_fit_header(count:int, body_name:String="HangarBody")->void:
 	# Preserve the original direct LaunchLiveRoute/Back nodes, but keep the
 	# equipment body independently scrollable at every supported UI scale.
 	var content:=options.get_children().slice(count)
@@ -906,7 +906,7 @@ func _pin_fit_header(count:int)->void:
 	_menu_scroll.size_flags_vertical=Control.SIZE_EXPAND_FILL
 	_menu_scroll.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	_menu_scroll.scroll_vertical=0
-	var body:=VBoxContainer.new();body.name="HangarBody"
+	var body:=VBoxContainer.new();body.name=body_name
 	body.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	body.add_theme_constant_override("separation",12)
 	_menu_scroll.add_child(body)
@@ -1294,6 +1294,9 @@ func _private_settings(page: String, focus_name: String) -> void:
 	RCConsole.action(reset,_scale_percent,"secondary","restart",true)
 	reset.disabled = settings_page == "Display" and not display.available()
 	options.add_child(message)
+	if _current_ceramic():
+		# Keep page navigation and Back reachable while large-scale settings scroll.
+		_pin_fit_header(3,"SettingsBody")
 	var focus := body.find_child(focus_name,true,false) as Control if not focus_name.is_empty() else null
 	if focus == null: focus = tabs.get_node("OptionsPage" + settings_page) as Control
 	focus.grab_focus()
