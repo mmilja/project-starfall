@@ -55,4 +55,3 @@ static func _reference_facts(value:Variant)->Variant:
 		for key in value:rows[key]=_reference_facts(value[key])
 		return rows
 	return value
-
