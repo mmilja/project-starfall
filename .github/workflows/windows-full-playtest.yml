@@ -852,6 +852,16 @@ jobs:
           $log | Write-Output
           if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:') -or -not ($log | Select-String 'AH08 manifest mutations=264 failures=0')) { throw "AH08 malformed manifest fail-closed regression" }
 
+      - name: Verify exact certified graph round trip and fail-closed mutations
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'certified-graph-profile'
+          $pilot = (Resolve-Path tools/rc7_certified_graph_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^CERTIFIED GRAPH checks=23 failures=0$')) { throw "Certified graph round-trip or mutation regression" }
+
       - name: Verify hardened paced source and actual complete private campaign on Windows
         shell: pwsh
         run: |
