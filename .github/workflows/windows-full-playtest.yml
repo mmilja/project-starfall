@@ -2348,6 +2348,38 @@ jobs:
           $log | Write-Output
           if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^S13c actual Hive demo clears=2 collected=1 banked=1 failures=0$')) { throw "S11c actual Colony equipment demonstration failed" }
 
+  windows-rc2-lab-sources:
+    if: ${{ github.event_name == 'workflow_dispatch' || contains(github.event.pull_request.labels.*.name, 'full-checkpoint') && (github.event.action != 'labeled' || github.event.label.name == 'full-checkpoint') }}
+    runs-on: windows-2022
+    env:
+      GODOT_VERSION: '4.7.2'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+
+      - name: Install matching Godot editor
+        shell: pwsh
+        run: |
+          $version = $env:GODOT_VERSION
+          $release = "https://github.com/godotengine/godot-builds/releases/download/$version-stable"
+          $editorZip = Join-Path $env:RUNNER_TEMP "godot-editor.zip"
+          curl.exe --fail --silent --show-error --location --retry 2 "$release/Godot_v$version-stable_win64.exe.zip" --output $editorZip
+          if ($LASTEXITCODE -ne 0) { throw "Godot editor download failed" }
+          $editorDir = Join-Path $env:RUNNER_TEMP "godot-editor"
+          Expand-Archive -LiteralPath $editorZip -DestinationPath $editorDir
+          $editor = Get-ChildItem -Path $editorDir -Filter '*_console.exe' -File -Recurse | Select-Object -First 1
+          if (-not $editor) { throw "Godot console editor was not found" }
+          "GODOT_EDITOR=$($editor.FullName)" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+
+      - name: Import source project on this runner
+        shell: pwsh
+        run: |
+          $log = & $env:GODOT_EDITOR --headless --path game --editor --import --quit 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:')) { throw "Godot source import failed" }
+
       - name: Verify L02 real isolated encounter receipts across all six sectors and four modes
         shell: pwsh
         run: |
@@ -3166,7 +3198,7 @@ jobs:
     # Only the checkpoint runs this complete gate; never accept skipped jobs
     # as a successful full checkpoint.
     if: ${{ always() && (github.event_name == 'workflow_dispatch' || contains(github.event.pull_request.labels.*.name, 'full-checkpoint') && (github.event.action != 'labeled' || github.event.label.name == 'full-checkpoint')) }}
-    needs: [windows-package, windows-legacy, windows-core, windows-core-authored-sources, windows-core-mode-presentation, windows-normal-core, windows-expert-early, windows-expert-late, windows-campaign, windows-private-package, windows-expert-profiles, windows-rc2-integration, windows-bullet-normal, windows-bullet-expert, windows-paced-expert, windows-full-campaign, windows-rc3-orbital, windows-rc3-colony, windows-rc3-crimson-hive, windows-rc3-horizon-armada, windows-rc3-armada, windows-rc3-modes]
+    needs: [windows-package, windows-legacy, windows-core, windows-core-authored-sources, windows-core-mode-presentation, windows-normal-core, windows-expert-early, windows-expert-late, windows-campaign, windows-private-package, windows-expert-profiles, windows-rc2-integration, windows-rc2-lab-sources, windows-bullet-normal, windows-bullet-expert, windows-paced-expert, windows-full-campaign, windows-rc3-orbital, windows-rc3-colony, windows-rc3-crimson-hive, windows-rc3-horizon-armada, windows-rc3-armada, windows-rc3-modes]
     runs-on: ubuntu-latest
     steps:
       - name: Require every Windows job to pass
@@ -3183,6 +3215,7 @@ jobs:
           PRIVATE_PACKAGE: ${{ needs.windows-private-package.result }}
           EXPERT_PROFILES: ${{ needs.windows-expert-profiles.result }}
           RC2_INTEGRATION: ${{ needs.windows-rc2-integration.result }}
+          RC2_LAB_SOURCES: ${{ needs.windows-rc2-lab-sources.result }}
           BULLET_NORMAL: ${{ needs.windows-bullet-normal.result }}
           BULLET_EXPERT: ${{ needs.windows-bullet-expert.result }}
           PACED_EXPERT: ${{ needs.windows-paced-expert.result }}
@@ -3194,6 +3227,6 @@ jobs:
           RC3_ARMADA: ${{ needs.windows-rc3-armada.result }}
           RC3_MODES: ${{ needs.windows-rc3-modes.result }}
         run: |
-          for result in "$PACKAGE" "$LEGACY" "$CORE" "$CORE_AUTHORED" "$CORE_PRESENTATION" "$CAMPAIGN" "$NORMAL_CORE" "$EXPERT_EARLY" "$EXPERT_LATE" "$PRIVATE_PACKAGE" "$EXPERT_PROFILES" "$RC2_INTEGRATION" "$BULLET_NORMAL" "$BULLET_EXPERT" "$PACED_EXPERT" "$FULL_CAMPAIGN" "$RC3_ORBITAL" "$RC3_COLONY" "$RC3_CRIMSON_HIVE" "$RC3_HORIZON_ARMADA" "$RC3_ARMADA" "$RC3_MODES"; do
+          for result in "$PACKAGE" "$LEGACY" "$CORE" "$CORE_AUTHORED" "$CORE_PRESENTATION" "$CAMPAIGN" "$NORMAL_CORE" "$EXPERT_EARLY" "$EXPERT_LATE" "$PRIVATE_PACKAGE" "$EXPERT_PROFILES" "$RC2_INTEGRATION" "$RC2_LAB_SOURCES" "$BULLET_NORMAL" "$BULLET_EXPERT" "$PACED_EXPERT" "$FULL_CAMPAIGN" "$RC3_ORBITAL" "$RC3_COLONY" "$RC3_CRIMSON_HIVE" "$RC3_HORIZON_ARMADA" "$RC3_ARMADA" "$RC3_MODES"; do
             test "$result" = success || exit 1
           done
