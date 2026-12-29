@@ -317,39 +317,51 @@ func verify()->void:
 		caption_visible(launch);caption_visible(back_action)
 		check(Rect2(Vector2.ZERO,root.get_visible_rect().size).encloses(back_action.get_global_rect()) and not lab.page.is_ancestor_of(back_action) and not launch.get_global_rect().intersects(back_action.get_global_rect()),"Both Lab actions remain distinctly visible and pinned")
 		if scale in [100,175]:await capture_panel("test-lab-%d"%scale)
-		if scale==100:
-			var lab_before:Dictionary=lab.store.profile.duplicate(true)
-			await activate(lab.isolate)
-			check(lab.packet_preview.is_empty() and lab.launch.disabled and not lab._packet_load_pending,"Switching to isolated mode never compiles a source before explicit Load")
-			lab.sector.select(1);lab.sector.item_selected.emit(1)
-			check(lab.packet_preview.is_empty() and lab.launch.disabled,"Sector selection does not compile stale encounter preview")
-			lab.sector.select(0);lab.sector.item_selected.emit(0)
-			lab.seed_text.text="2";lab.seed_text.text_changed.emit("2")
-			lab.load_packets.pressed.emit()
-			check(lab._packet_load_pending and lab.load_packets.disabled and lab.launch.disabled,"Explicit Load shows preparing before source work")
-			lab.seed_text.text="3";lab.seed_text.text_changed.emit("3")
+		var lab_before:Dictionary=lab.store.profile.duplicate(true)
+		if lab.isolate.button_pressed:await activate(lab.isolate)
+		await activate(lab.isolate)
+		lab.load_packets.grab_focus();await process_frame;await process_frame
+		var seed_frame:Rect2=lab.page.get_global_rect()
+		var load_before:Rect2=lab.load_packets.get_global_rect()
+		caption_visible(lab.load_packets)
+		check(Rect2(Vector2.ZERO,root.get_visible_rect().size).encloses(load_before) and load_before.position.x>=seed_frame.position.x and load_before.end.x<=seed_frame.end.x and not lab.seed_text.get_global_rect().intersects(load_before),"Focused explicit Load action fits beside seed at every scale")
+		if scale in [100,175]:await capture_panel("test-lab-isolated-ready-%d"%scale)
+		check(lab.packet_preview.is_empty() and lab.launch.disabled and not lab._packet_load_pending,"Switching to isolated mode never compiles a source before explicit Load")
+		lab.sector.select(1);lab.sector.item_selected.emit(1)
+		check(lab.packet_preview.is_empty() and lab.launch.disabled,"Sector selection does not compile stale encounter preview")
+		lab.sector.select(0);lab.sector.item_selected.emit(0)
+		lab.seed_text.text="2";lab.seed_text.text_changed.emit("2")
+		lab.load_packets.pressed.emit()
+		check(lab._packet_load_pending and lab.load_packets.disabled and lab.launch.disabled,"Explicit Load shows preparing before source work")
+		caption_visible(lab.load_packets)
+		check(is_equal_approx(lab.load_packets.get_global_rect().size.x,load_before.size.x),"Preparing caption reserves same seed row width")
+		lab.seed_text.text="3";lab.seed_text.text_changed.emit("3")
+		await process_frame;await process_frame;await process_frame
+		check(not lab._packet_load_pending and lab.packet_preview.is_empty() and lab.launch.disabled,"Changed seed cancels stale load request")
+		lab.load_packets.pressed.emit();await process_frame;await process_frame;await process_frame
+		check(not lab._packet_load_pending and not lab.packet_preview.is_empty() and lab.packet.item_count>0 and not lab.launch.disabled,"Explicit load produces selectable exact current source")
+		var preview:Dictionary=lab.packet_preview
+		lab.load_packets.pressed.emit()
+		check(is_same(preview,lab.packet_preview) and not lab._packet_load_pending,"Reload same exact preview does not rebuild")
+		if not lab.packet_preview.is_empty():
+			lab.load_packets.grab_focus();await process_frame;await process_frame
+			caption_visible(lab.load_packets)
+			if scale in [100,175]:await capture_panel("test-lab-loaded-encounter" if scale==100 else "test-lab-loaded-encounter-175")
+		if scale==100 and not lab.packet_preview.is_empty():
+			lab.launch.pressed.emit()
+			check(lab._launch_pending and lab.launch.disabled,"Actual Launch shows preparation and prevents duplicate input")
+			caption_visible(lab.launch)
+			lab.rank.value+=1
 			await process_frame;await process_frame;await process_frame
-			check(not lab._packet_load_pending and lab.packet_preview.is_empty() and lab.launch.disabled,"Changed seed cancels stale load request")
-			lab.load_packets.pressed.emit();await process_frame;await process_frame;await process_frame
-			check(not lab._packet_load_pending and not lab.packet_preview.is_empty() and lab.packet.item_count>0 and not lab.launch.disabled,"Explicit load produces selectable exact current source")
-			var preview:Dictionary=lab.packet_preview
-			lab.load_packets.pressed.emit()
-			check(is_same(preview,lab.packet_preview) and not lab._packet_load_pending,"Reload same exact preview does not rebuild")
-			if not lab.packet_preview.is_empty():
-				await capture_panel("test-lab-loaded-encounter")
-				lab.launch.pressed.emit()
-				check(lab._launch_pending and lab.launch.disabled,"Actual Launch shows preparation and prevents duplicate input")
-				lab.rank.value+=1
-				await process_frame;await process_frame;await process_frame
-				check(current_scene==lab and not lab._launch_pending and not lab.launch.disabled,"Changed rank cancels stale launch before admission")
-				var expected_wave=lab.packet.get_selected_metadata().wave
-				var expected_rank:int=int(lab.rank.value)
-				lab.launch.pressed.emit();await scene_changed;await process_frame
-				var sortie_lab:=current_scene
-				check(sortie_lab.is_private_lab() and sortie_lab._lab_packet_spec.number==3 and sortie_lab._lab_packet_spec.row.wave==expected_wave and sortie_lab.run.primary_tier==expected_rank and lab_before==sortie_lab._core_record_probe_store.profile,"Actual selected exact packet and rank launch, nonbanking profile")
-				sortie_lab.leave_normal_campaign();await scene_changed;await process_frame
-				lab=current_scene;launch=lab.launch
-				check(lab.isolate.button_pressed and lab.seed_text.text=="3" and lab.packet.get_selected_metadata().wave==expected_wave and int(lab.rank.value)==expected_rank,"Actual return restores current exact packet selection")
+			check(current_scene==lab and not lab._launch_pending and not lab.launch.disabled,"Changed rank cancels stale launch before admission")
+			var expected_wave=lab.packet.get_selected_metadata().wave
+			var expected_rank:int=int(lab.rank.value)
+			lab.launch.pressed.emit();await scene_changed;await process_frame
+			var sortie_lab:=current_scene
+			check(sortie_lab.is_private_lab() and sortie_lab._lab_packet_spec.number==3 and sortie_lab._lab_packet_spec.row.wave==expected_wave and sortie_lab.run.primary_tier==expected_rank and lab_before==sortie_lab._core_record_probe_store.profile,"Actual selected exact packet and rank launch, nonbanking profile")
+			sortie_lab.leave_normal_campaign();await scene_changed;await process_frame
+			lab=current_scene;launch=lab.launch
+			check(lab.isolate.button_pressed and lab.seed_text.text=="3" and lab.packet.get_selected_metadata().wave==expected_wave and int(lab.rank.value)==expected_rank,"Actual return restores current exact packet selection")
 		var back:Button=launch.get_parent().get_child(0)
 		await activate(back);await process_frame;await process_frame
 		check(current_scene!=lab and current_scene.options.has_node("TestLab") and current_scene.options.get_node("TestLab").has_focus(),"Actual Lab Back restores Extras focus")
