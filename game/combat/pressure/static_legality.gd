@@ -48,7 +48,10 @@ static func validate(packet: Dictionary, field: Vector2, speed: float, hull_radi
 	if duration - last > MAX_QUIET_TICKS:
 		return _bad("Unexplained quiet interval over three seconds")
 	var envelopes: Array = packet.get("hazards", [])
-	var occupancy := {}
+	# Validate all input envelopes in the original order. Duplicate contact
+	# identity is an interval intersection, not a per-tick dictionary test.
+	var spans_by_id:Dictionary={}
+	var boundaries:Array[int]=[]
 	for envelope in envelopes:
 		var id := StringName(envelope.get("id", &""))
 		var span: Vector2i = envelope.get("span", Vector2i(-1, -1))
@@ -58,26 +61,38 @@ static func validate(packet: Dictionary, field: Vector2, speed: float, hull_radi
 			return _bad("Unknown contact geometry: %s" % id)
 		if cue < 0 or span.x - cue < REACTION_TICKS or span.y <= span.x or span.y > duration:
 			return _bad("No readable reaction window: %s" % id)
-		for tick in range(span.x, span.y):
-			if not occupancy.has(tick):
-				occupancy[tick] = {}
-			if occupancy[tick].has(id):
-				return _bad("Duplicate overlapping contact identity: %s" % id)
-			occupancy[tick][id] = envelope
+		if not spans_by_id.has(id):spans_by_id[id]=[]
+		for prior:Vector2i in spans_by_id[id]:
+			if maxi(span.x,prior.x)<mini(span.y,prior.y):return _bad("Duplicate overlapping contact identity: %s" % id)
+		spans_by_id[id].append(span)
+		if span.x not in boundaries:boundaries.append(span.x)
+		if span.y not in boundaries:boundaries.append(span.y)
+	boundaries.sort()
 	var limit := 2 if not introduced.is_empty() else 3
-	var ordered_envelopes:Dictionary={}
-	for tick: int in occupancy:
-		# Keep identical insertion order and identity checks, but materialize the
-		# per-tick envelope list once for every witness that traverses it.
-		ordered_envelopes[tick]=occupancy[tick].values()
-		var channels:Dictionary={}
-		var strong := 0
-		for envelope in ordered_envelopes[tick]:
+	var ordered_envelopes:Array=[]
+	var unsafe:Array[Vector2i]=[]
+	# Between adjacent boundaries the ordered active envelope set is exactly
+	# constant. Independently validate each distinct interval, then share its
+	# ordered list across the constituent ticks for witness checks.
+	for index in range(boundaries.size()-1):
+		var first:int=boundaries[index];var finish:int=boundaries[index+1]
+		var active:Array=[];var channels:Dictionary={};var strong:=0
+		for envelope in envelopes:
+			var span:Vector2i=envelope.span
+			if span.x>first or span.y<=first:continue
+			active.append(envelope)
 			if bool(envelope.get("independent",true)):channels[envelope.get("channel",envelope.id)]=true
-			strong += int(bool(envelope.get("closure", false)))
-		var independent:=channels.size()
-		if independent > limit or strong > 1:
-			return _bad("Unsafe concurrent pressure at tick %d" % tick)
+			strong+=int(bool(envelope.get("closure",false)))
+		if active.is_empty():continue
+		if channels.size()>limit or strong>1:unsafe.append(Vector2i(first,finish))
+		ordered_envelopes.append({"start":first,"finish":finish,"active":active})
+	# Previously ticks were inserted in author envelope order, not necessarily
+	# chronologically. Preserve the exact first reported unsafe tick.
+	if not unsafe.is_empty():
+		for envelope in envelopes:
+			var span:Vector2i=envelope.span
+			for bad:Vector2i in unsafe:
+				if maxi(span.x,bad.x)<mini(span.y,bad.y):return _bad("Unsafe concurrent pressure at tick %d" % maxi(span.x,bad.x))
 	var witnesses: Array = packet.get("witnesses", [])
 	var ingress: Array = packet.get("ingress", [])
 	if witnesses.is_empty() or ingress.is_empty():
@@ -95,7 +110,7 @@ static func validate(packet: Dictionary, field: Vector2, speed: float, hull_radi
 	return {"ok": true, "version": Price.VERSION, "meaning": "Static conservative witness only"}
 
 
-static func _witness(witness: Dictionary, field: Vector2, speed: float, radius: float, duration: int, occupied: Dictionary) -> Dictionary:
+static func _witness(witness: Dictionary, field: Vector2, speed: float, radius: float, duration: int, occupied: Array) -> Dictionary:
 	var points: Array = witness.get("points", [])
 	var start_band: Vector2 = witness.get("start_band", Vector2.INF)
 	var end_band: Vector2 = witness.get("end_band", Vector2.INF)
@@ -117,16 +132,22 @@ static func _witness(witness: Dictionary, field: Vector2, speed: float, radius: 
 			return _bad("Witness exceeds verified steering speed")
 		if from.y != to.y and from.x < motion_after:
 			return _bad("Witness moves before allowed reaction time")
-		for tick in range(int(from.x), int(to.x)):
-			if not occupied.has(tick):
-				continue
-			var x0 := lerpf(from.y, to.y, (tick - from.x) / count)
-			var x1 := lerpf(from.y, to.y, (tick + 1 - from.x) / count)
-			var low:=minf(x0,x1);var high:=maxf(x0,x1)
-			for envelope in occupied[tick]:
-				var band: Vector2 = envelope.band
-				if high >= band.x - margin and low <= band.y + margin:
-					return _bad("Unreachable safe corridor at %s on tick %d" % [envelope.id, tick])
+		for interval in occupied:
+			var begin:int=maxi(int(from.x),interval.start)
+			var finish:int=mini(int(to.x),interval.finish)
+			if finish<=begin:continue
+			# Stationary witness coordinates and active hazards are invariant
+			# across this exact interval. The first tick is still the first
+			# possible failure. Moving segments retain every original sample.
+			if from.y==to.y:finish=begin+1
+			for tick in range(begin,finish):
+				var x0 := lerpf(from.y, to.y, (tick - from.x) / count)
+				var x1 := lerpf(from.y, to.y, (tick + 1 - from.x) / count)
+				var low:=minf(x0,x1);var high:=maxf(x0,x1)
+				for envelope in interval.active:
+					var band: Vector2 = envelope.band
+					if high >= band.x - margin and low <= band.y + margin:
+						return _bad("Unreachable safe corridor at %s on tick %d" % [envelope.id, tick])
 	return {"ok": true}
 
 ## Find a conservative moving witness when a later physical source sweeps

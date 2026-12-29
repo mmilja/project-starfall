@@ -49,6 +49,8 @@ static func preview_row(parent: BoxContainer, scale_percent: int, rank: int, on_
 	spinner.min_value = 1
 	spinner.max_value = 30
 	spinner.value = clampi(rank,1,30)
+	if preload("res://rc/private_scope.gd").cyclic_active():
+		spinner.tooltip_text="Art preview, tiers 1–30 across all modes. Changing this does not change your sortie entry tier."
 	controls.add_child(spinner)
 	if not compact:_label(controls,"Preview only",scale_percent)
 	var feature := _label(controls,"",scale_percent)

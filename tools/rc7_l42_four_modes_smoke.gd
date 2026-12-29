@@ -178,11 +178,14 @@ func verify()->void:
 	var Carry=preload("res://profile/campaign_rank_carry.gd")
 	for i in Session.CHAIN.size():
 		var route:String=Session.CHAIN[i]
+		var expected:int=Carry.NORMAL_BASE[i] if i==0 else maxi(Carry.NORMAL_BASE[i],int(normal_rows.back().end_tier))
+		var preview:=current_scene.options.find_child("PreviewWeaponTier",true,false) as SpinBox
+		check(session.briefing_entry_tier(store,route)==expected and int(preview.value)==expected,"Actual carried briefing entry "+route)
+		check("entry T%d / 20"%expected in current_scene.options.get_node("FitStatus").text,"Actual carried briefing caption "+route)
 		session._diagnostic_seed=Seed.derive("%032x"%(1501+i),Seed.NORMAL)
 		current_scene.options.get_node("LaunchLiveRoute").pressed.emit();await scene_changed
 		var scene:=current_scene as Sortie;await quiet(scene)
 		check(proof(scene,Dynamic.NormalRecipes[route]) and scene._normal_campaign==session and scene.run.primary_tier_cap==20,"Actual final Normal source "+route)
-		var expected:int=Carry.NORMAL_BASE[i] if i==0 else maxi(Carry.NORMAL_BASE[i],int(normal_rows.back().end_tier))
 		check(scene.run.primary_tier==expected and scene.run.passive_shields==0,"Actual Normal incoming rank and reset")
 		var row:=await actual(scene,i%2==1)
 		check(row.clear and row.seconds>=120 and scene._victory_saved,"Actual Normal full sector "+route)

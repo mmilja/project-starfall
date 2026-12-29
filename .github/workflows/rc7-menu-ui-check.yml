@@ -67,3 +67,21 @@ jobs:
             "$GODOT_EXACT" --headless --main-pack "$RUNNER_TEMP/menu-pack/ProjectStarfall.pck" --script "$GITHUB_WORKSPACE/tools/rc7_console_identity_smoke.gd" 2>&1 | tee "$RUNNER_TEMP/identity.log"
           grep -Eq '^IDENTITY checks=[0-9]+ failures=0$' "$RUNNER_TEMP/identity.log"
           if grep -Eq '^SCRIPT ERROR:|^ERROR:' "$RUNNER_TEMP/identity.log"; then exit 1; fi
+      - name: Verify identical synthesized sound cues
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/sfx-profile"
+          XDG_DATA_HOME="$RUNNER_TEMP/sfx-profile" XDG_CONFIG_HOME="$RUNNER_TEMP/sfx-profile" XDG_CACHE_HOME="$RUNNER_TEMP/sfx-profile" \
+            "$GODOT_EXACT" --headless --main-pack "$RUNNER_TEMP/menu-pack/ProjectStarfall.pck" --script "$GITHUB_WORKSPACE/tools/rc7_sfx_synthesis_parity.gd" 2>&1 | tee "$RUNNER_TEMP/sfx.log"
+          grep -Eq '^RUNTIME SFX .* comparisons=105 failures=0$' "$RUNNER_TEMP/sfx.log"
+          if grep -Eq '^SCRIPT ERROR:|^ERROR:' "$RUNNER_TEMP/sfx.log"; then exit 1; fi
+      - name: Verify live combat presentation and profile isolation
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/runtime-profile"
+          XDG_DATA_HOME="$RUNNER_TEMP/runtime-profile" XDG_CONFIG_HOME="$RUNNER_TEMP/runtime-profile" XDG_CACHE_HOME="$RUNNER_TEMP/runtime-profile" \
+            "$GODOT_EXACT" --headless --main-pack "$RUNNER_TEMP/menu-pack/ProjectStarfall.pck" --fixed-fps 60 --script "$GITHUB_WORKSPACE/tools/runtime_feedback_probe.gd" 2>&1 | tee "$RUNNER_TEMP/runtime.log"
+          grep -Eq '^RUNTIME FEEDBACK .* comparisons=192 failures=0$' "$RUNNER_TEMP/runtime.log"
+          if grep -Eq '^SCRIPT ERROR:|^ERROR:' "$RUNNER_TEMP/runtime.log"; then exit 1; fi

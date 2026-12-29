@@ -50,6 +50,7 @@ var _fit_launch: Button
 var _fit_launch_pending:=false
 var _private_fit_preview: Control
 var _private_preview_tier := 3
+var _briefing_preview_ready:=false
 var _private_fit_compare: Label
 var _compare_open := false
 const CampaignFitView := preload("res://rc/campaign_fit_view.gd")
@@ -497,6 +498,9 @@ func _restore_fit_scroll() -> void:
 
 
 func _clear() -> void:
+	# Capture feedback can live directly below its binding row. Detach it
+	# before freeing that settings page so the reusable label stays valid.
+	if message.get_parent()!=null and message.get_parent()!=options:message.get_parent().remove_child(message)
 	_restore_fit_scroll()
 	# Detach the old screen before changing theme/scale. Avoid restyling a
 	# complete outgoing menu that will be discarded in the same frame.
@@ -740,6 +744,14 @@ func _private_fit_heading(parent: Control, text: String) -> void:
 
 func _private_fit_briefing() -> void:
 	_clear()
+	if _current_ceramic():
+		# Rebuilding the Hangar after Settings abandons any old UI launch
+		# acknowledgement; it never binds an old pending fitting.
+		_fit_launch_pending=false
+		if not _briefing_preview_ready:
+			var entry:=_normal_campaign.briefing_entry_tier(_core_campaign_store,_core_campaign_route)
+			if entry>0:_private_preview_tier=entry
+			_briefing_preview_ready=true
 	settings_open = false
 	var store := _core_campaign_store
 	var title:=_private_text(store.catalog.sectors[_core_campaign_route].display_name, 32, RCConsole.TEXT)
@@ -927,6 +939,9 @@ func _refresh_fit() -> void:
 	if _is_private_fit():
 		if selected.ok:CoreFit.remember_valid_draft(_core_campaign_store,_core_campaign_route,_fit_draft)
 		_fit_status.text = ("Normal · ready to launch" if preload("res://rc/private_scope.gd").integrated_store(_core_campaign_store) else "Ready to launch") if selected.ok else selected.reason
+		if _current_ceramic() and selected.ok:
+			var entry:=_normal_campaign.briefing_entry_tier(_core_campaign_store,_core_campaign_route)
+			_fit_status.text="Normal · entry T%d / 20 · ready"%entry if entry>0 else "Normal · entry unavailable"
 		_fit_status.add_theme_color_override("font_color",RCConsole.CYAN if selected.ok else RCConsole.AMBER)
 		CampaignFitView.utility_options(_fit_utility_path, _core_campaign_store, _core_campaign_route, _fit_draft)
 		CampaignFitView.refresh_path_cards(_fit_secondary_path,_fit_draft,false)
@@ -1463,6 +1478,18 @@ func _display_finished() -> void:
 func _capture(action: String) -> void:
 	capture = action
 	message.text = "Press a key or mouse button. Escape cancels."
+	if _current_ceramic():
+		var binding:=options.find_child("Binding"+action.to_pascal_case(),true,false) as Button
+		if binding!=null:
+			var card:=binding.get_parent().get_parent() as PanelContainer
+			if card!=null:
+				var body:=card.get_parent()
+				message.reparent(body,false)
+				body.move_child(message,card.get_index()+1)
+				message.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+				message.add_theme_color_override("font_color",RCConsole.AMBER)
+				message.add_theme_font_size_override("font_size",roundi(16*_scale_percent/100.0))
+				_menu_scroll.ensure_control_visible.call_deferred(message)
 
 
 func _restore() -> void:
@@ -1489,6 +1516,10 @@ func _set_value(key: String, value: Variant) -> bool:
 
 
 func _input(event: InputEvent) -> void:
+	if _current_ceramic() and capture.is_empty() and event.is_pressed() and not event.is_echo() and (event.is_action("ui_cancel") or event.is_action("drill_pause")):
+		# Escape closes a picker first, not its entire Hangar/settings page.
+		for picker in options.find_children("*","OptionButton",true,false):
+			if picker.get_popup().visible:return
 	if settings_open and (display.previewing or display.busy):
 		if event is InputEventKey and event.pressed and not event.is_echo() and (event.keycode == KEY_ESCAPE or event.physical_keycode == KEY_ESCAPE):
 			get_viewport().set_input_as_handled()
@@ -1510,7 +1541,8 @@ func _input(event: InputEvent) -> void:
 		var core_controls := _core_controls_active()
 		for action in get_node("/root/Access").ACTIONS:
 			if action != capture and event.is_action(_controls_action(action)):
-				message.text = "Already used by %s. Choose another input." % action.capitalize()
+				var caption:String={"steer_left":"Move left","steer_right":"Move right","primary_fire":"Primary weapon","secondary_fire":"Secondary weapon","drill_pause":"Pause / Resume"}.get(action,action.capitalize()) if _current_ceramic() else action.capitalize()
+				message.text = "Already used by %s. Choose another input." % caption
 				return
 		var settings: Dictionary = get_node("/root/Access").Preferences.sanitized(get_node("/root/LocalProfile").profile.settings)
 		var bindings: Dictionary = settings.get(capture, {}).duplicate()

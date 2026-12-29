@@ -268,6 +268,11 @@ var _attempt_fittings: Dictionary = {}
 @export var deep_weapon_pilot := false
 
 @onready var _ship: Vanguard = %Vanguard
+@onready var _port_plume: Sprite2D = %Vanguard/PortPlume
+@onready var _starboard_plume: Sprite2D = %Vanguard/StarboardPlume
+@onready var _backdrop: Node2D = $Backdrop
+@onready var _planet: TextureRect = $Backdrop/Planet
+@onready var _salvage_status: Label = %SalvageStatus
 @onready var _muzzle: Marker2D = %Vanguard/Muzzle
 @onready var _wave_label: Label = %WaveStatus
 @onready var _loadout_label: Label = %Loadout
@@ -2875,7 +2880,7 @@ func apply_ui_scale() -> void:
 		recovery.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 		var content := get_node_or_null("%FinalScore").get_parent() as VBoxContainer
 		var scroll := panel.get_node_or_null("PrivateResultScroll") as ScrollContainer
-		if scroll == null:
+		if scroll == null and not _cyclic_result_layout():
 			scroll = ScrollContainer.new()
 			scroll.name = "PrivateResultScroll"
 			scroll.follow_focus = true
@@ -2883,7 +2888,12 @@ func apply_ui_scale() -> void:
 			panel.add_child(scroll)
 			content.reparent(scroll)
 			content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		scroll.custom_minimum_size = Vector2(0, minf(700, 360 * percent / 100.0))
+		if scroll != null:
+			scroll.custom_minimum_size = Vector2(0, minf(700, 360 * percent / 100.0))
+		elif _cyclic_result_layout():
+			content.add_theme_constant_override("separation", 8)
+			panel.custom_minimum_size.x = field_rect.size.x - 56
+			%ResultTitle.add_theme_font_size_override("font_size",roundi(27*percent/100.0))
 		preload("res://rc/console_theme.gd").apply(panel, percent)
 		CombatConsole.paint_local_theme(panel)
 	if is_instance_valid(_terminal):
@@ -2902,31 +2912,36 @@ func _show_damage_feedback() -> void:
 	var invulnerable := run.invulnerability_remaining > 0.0
 	var settings: Dictionary = get_node("/root/LocalProfile").profile.settings
 	var low: bool = settings.get("Gameplay Effects", "Standard") == "Low"
-	_fittings.set_reduced_effects(settings.get("Reduced flash", false) or low)
-	_ship.get_node("PortPlume").visible = not settings.get("Reduced flash", false) and not low
-	_ship.get_node("StarboardPlume").visible = not settings.get("Reduced flash", false) and not low
+	var reduced_flash:bool = settings.get("Reduced flash", false)
+	var reduced:bool = reduced_flash or low
+	_fittings.set_reduced_effects(reduced)
+	_port_plume.visible = not reduced
+	_starboard_plume.visible = not reduced
 	_apply_scenery(settings)
-	_ship.modulate = INVULNERABLE_TINT if invulnerable and not settings.get("Reduced flash", false) else Color.WHITE
+	_ship.modulate = INVULNERABLE_TINT if invulnerable and not reduced_flash else Color.WHITE
 	var impact := maxf(0, run.invulnerability_remaining - (run._core_grace - 0.16))
 	var offset_y := sin(impact * 70) * impact * 16 if not settings.get("Reduced shake", false) else 0.0
 	# Move only the decorative backdrop. Aim, warnings and HUD use stable coordinates.
-	$Backdrop.position.y = offset_y
+	_backdrop.position.y = offset_y
 	# Background motion is decorative; its setting never changes hit feedback or cues.
-	$Backdrop/Planet.position.y = sin(run.elapsed_time * 0.3) * 2.0 if settings.get("Background Motion", true) else 0.0
 	if _core_backdrop != null:
 		# Base art fills the field; only the separate dim depth layer moves.
-		$Backdrop/Planet.position.y = 0.0
+		_planet.position.y = 0.0
 		_core_backdrop.compose(run.elapsed_time, settings)
+	else:
+		_planet.position.y = sin(run.elapsed_time * 0.3) * 2.0 if settings.get("Background Motion", true) else 0.0
+	var salvage_visible := false
 	if _terminal != null and _terminal.outcome == Terminal.Outcome.FIGHTING:
 		var salvage := PackedStringArray()
 		var intact := 0
 		for part in _terminal.salvage_names():
 			intact += int(_terminal.hp[part] > 0)
 			salvage.append("%s %s" % [_terminal.part_name(part), "intact" if _terminal.hp[part] > 0 else "lost"])
-		%SalvageStatus.tooltip_text = "Salvage: " + " / ".join(salvage)
-		%SalvageStatus.text = ("Salvage %d/%d intact" % [intact, salvage.size()] if private_core_ui() else
+		_salvage_status.tooltip_text = "Salvage: " + " / ".join(salvage)
+		_salvage_status.text = ("Salvage %d/%d intact" % [intact, salvage.size()] if private_core_ui() else
 			"Salvage   " + "   /   ".join(salvage))
-	%SalvageStatus.visible = _terminal != null and _terminal.outcome == Terminal.Outcome.FIGHTING and not _terminal.salvage_names().is_empty()
+		salvage_visible = not salvage.is_empty()
+	_salvage_status.visible = salvage_visible
 	_invulnerability_label.visible = invulnerable
 
 
@@ -3004,7 +3019,21 @@ func _show_results() -> void:
 		_private_result_actions()
 	%SectorSelect.visible = not private_core_ui()
 	_defeat_menu.show()
-	_retry_button.grab_focus()
+	if _cyclic_result_layout():
+		_focus_visible_result_action()
+	else:
+		_retry_button.grab_focus()
+
+
+func _cyclic_result_layout()->bool:
+	return private_core_ui() and preload("res://rc/private_scope.gd").cyclic_active()
+
+
+func _focus_visible_result_action()->void:
+	for action:Button in [%SaveRetry, %NextSector, _retry_button, %DefeatReturnButton]:
+		if action.is_visible_in_tree() and not action.disabled:
+			action.grab_focus()
+			return
 
 
 func _current_result_progress()->bool:
@@ -3022,7 +3051,7 @@ func _refresh_result_progress(content:VBoxContainer,percent:int)->void:
 			if id not in owned:remaining.append(id)
 	var rewards:Array=_core_record_probe_snapshot.get("rewards",[]) if normal else []
 	var stats:={"tier":run.primary_tier,"peak":_core_peak,"ammo":run.missile_charges,"ammo_cap":run.missile_capacity,"shield":run.passive_shields,"shield_cap":run.passive_shield_cap,"spent":_core_absorbed}
-	preload("res://rc/results_progress.gd").render(content,stats,rewards,_core_campaign_owned,owned,remaining,normal,_victory_saved,is_private_lab(),percent,bool(get_node("/root/LocalProfile").profile.settings.get("High contrast",false)))
+	preload("res://rc/results_progress.gd").render(content,stats,rewards,_core_campaign_owned,owned,remaining,normal,_victory_saved,is_private_lab(),percent,bool(get_node("/root/LocalProfile").profile.settings.get("High contrast",false)),roundi(178*percent/100.0) if _cyclic_result_layout() else 0)
 
 
 func _private_result_actions() -> void:
@@ -3031,6 +3060,8 @@ func _private_result_actions() -> void:
 	var actions := _retry_button.get_parent() as HFlowContainer
 	var content := actions.get_parent()
 	_refresh_result_progress(content,percent)
+	if _cyclic_result_layout() and not actions.child_entered_tree.is_connected(_style_result_offer):
+		actions.child_entered_tree.connect(_style_result_offer)
 	var main := content.get_node_or_null("ResultsPrimaryAction") as VBoxContainer
 	if main == null:
 		main = VBoxContainer.new()
@@ -3061,10 +3092,23 @@ func _private_result_actions() -> void:
 	CombatConsole.paint_action(onward, "primary")
 	console.action(save, percent, "primary")
 	CombatConsole.paint_action(save, "primary")
-	console.action(%DefeatReturnButton, percent, "back")
-	CombatConsole.paint_action(%DefeatReturnButton, "back")
+	var return_role := "primary" if _cyclic_result_layout() and not onward.visible and not save.visible and not _retry_button.visible else "back"
+	console.action(%DefeatReturnButton, percent, return_role, "back", _cyclic_result_layout())
+	CombatConsole.paint_action(%DefeatReturnButton, return_role)
+	if _cyclic_result_layout():
+		for child in actions.get_children():_style_result_offer(child)
 	if save.visible and not save.has_focus(): save.grab_focus()
 	elif onward.visible and not onward.has_focus(): onward.grab_focus()
+
+
+func _style_result_offer(child:Node)->void:
+	if not child is Button or child.name not in ["StartExpertBriefing","ExpertReplay","StartBulletHellBriefing","StartExpertBulletBriefing"]:return
+	var button:=child as Button
+	var captions:={"StartExpertBriefing":"Start Expert campaign","ExpertReplay":"Replay Expert sector","StartBulletHellBriefing":"Start Bullet Hell campaign","StartExpertBulletBriefing":"Start Expert Bullet Hell campaign"}
+	button.text=captions[button.name]
+	button.tooltip_text=button.text
+	button.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	preload("res://rc/console_theme.gd").action(button,int(get_node("/root/LocalProfile").profile.settings.get("UI scale",100)),"secondary","forward",true)
 
 
 func private_result_summary() -> String:

@@ -1233,26 +1233,79 @@ static func clean_count_ingress(w:WaveDefinition,cat:Catalog)->bool:
 			var end:int=mini(ap.last,bp.last)
 			var overlap:=0
 			var ar:float=radii[ai]+radii[bi]
-			var a_positions:PackedVector2Array=ap.positions;var b_positions:PackedVector2Array=bp.positions
-			var a_visible:PackedByteArray=ap.visible;var b_visible:PackedByteArray=bp.visible
-			for tick in range(begin,end):
-				var ia:int=tick-ap.first;var ib:int=tick-bp.first
-				if a_visible[ia]!=0 and b_visible[ib]!=0 and a_positions[ia].distance_to(b_positions[ib])<ar:
+			if end-begin<15 or not ap.has_visible or not bp.has_visible:continue
+			# Bounds contain the exact sampled visible poses. A conservative
+			# extra pixel avoids skipping a radius-boundary pair on floating
+			# point roundoff; all near pairs retain the previous exact loop.
+			if maxf(ap.min_x-bp.max_x,bp.min_x-ap.max_x)>ar+1.0 or maxf(ap.min_y-bp.max_y,bp.min_y-ap.max_y)>ar+1.0:continue
+			var b_enter:float=w.spawns[bi].at_seconds
+			for marked in w.ambushes:
+				if marked.spawn_id==w.spawns[bi].id:b_enter+=marked.reveal_start
+			var distances:=_ingress_pair_distances(cat.routes[a.route_id],a.at_seconds,cat.routes[w.spawns[bi].route_id],b_enter,begin,end)
+			for distance in distances:
+				if distance<ar:
 					overlap+=1
 					if overlap>=15:return false
 				else:overlap=0
 	return true
 
+# Pure sample cache: canonical exact binary inputs contain the actual path
+# coordinates, duration and start, never a resource identity or approval.
+const MAX_INGRESS_SAMPLE_CACHE:=256
+const MAX_CACHED_INGRESS_TICKS:=1024
+static var _ingress_sample_cache:Dictionary={}
+# Distances are pure numeric samples, not a legality result or overlap count.
+# Visibility uses INF, which never passes the original strict radius check.
+# Keys derive from live path values, never callers' mutable sample arrays.
+const MAX_PAIR_DISTANCE_CACHE:=512
+static var _ingress_distance_cache:Dictionary={}
+static func _ingress_pair_distances(a:FlightRoute,a_start:float,b:FlightRoute,b_start:float,begin:int,end:int)->PackedFloat64Array:
+	var eligible:=end-begin<=MAX_CACHED_INGRESS_TICKS and a.points.size()<=32 and b.points.size()<=32
+	var key:=var_to_bytes([a.points,a.travel_seconds,a_start,b.points,b.travel_seconds,b_start,begin,end]).hex_encode() if eligible else ""
+	if eligible and _ingress_distance_cache.has(key):return _ingress_distance_cache[key].duplicate()
+	var ap:=_ingress_pose_samples(a,a_start);var bp:=_ingress_pose_samples(b,b_start)
+	var a_positions:PackedVector2Array=ap.positions;var b_positions:PackedVector2Array=bp.positions
+	var a_visible:PackedByteArray=ap.visible;var b_visible:PackedByteArray=bp.visible
+	var values:=PackedFloat64Array();values.resize(maxi(0,end-begin));values.fill(INF)
+	for tick in range(begin,end):
+		var ia:int=tick-ap.first;var ib:int=tick-bp.first
+		if a_visible[ia]!=0 and b_visible[ib]!=0:values[tick-begin]=a_positions[ia].distance_to(b_positions[ib])
+	if eligible:
+		if _ingress_distance_cache.size()>=MAX_PAIR_DISTANCE_CACHE:_ingress_distance_cache.erase(_ingress_distance_cache.keys()[0])
+		_ingress_distance_cache[key]=values.duplicate()
+	return values
+static func _copy_ingress_samples(source:Dictionary)->Dictionary:
+	var copy:=source.duplicate(false)
+	copy.positions=source.positions.duplicate()
+	copy.visible=source.visible.duplicate()
+	return copy
+
 static func _ingress_pose_samples(path:FlightRoute,start:float)->Dictionary:
+	var count:=maxi(0,floori((start+path.travel_seconds)*60)-ceili(start*60))
+	if count>MAX_CACHED_INGRESS_TICKS or path.points.size()>32:return _ingress_pose_samples_uncached(path,start)
+	var key:=var_to_bytes([path.points,path.travel_seconds,start]).hex_encode()
+	if _ingress_sample_cache.has(key):return _copy_ingress_samples(_ingress_sample_cache[key])
+	var result:=_ingress_pose_samples_uncached(path,start)
+	if _ingress_sample_cache.size()>=MAX_INGRESS_SAMPLE_CACHE:_ingress_sample_cache.erase(_ingress_sample_cache.keys()[0])
+	_ingress_sample_cache[key]=_copy_ingress_samples(result)
+	return result
+
+static func _ingress_pose_samples_uncached(path:FlightRoute,start:float)->Dictionary:
 	var first:=ceili(start*60);var last:=floori((start+path.travel_seconds)*60)
 	var count:=maxi(0,last-first)
 	var positions:=PackedVector2Array();positions.resize(count)
 	var visible:=PackedByteArray();visible.resize(count)
+	var min_x:=INF;var max_x:=-INF;var min_y:=INF;var max_y:=-INF
+	var has_visible:=false
 	for tick in range(first,last):
 		var pose:=path.position_at(float(tick)/60-start)
 		positions[tick-first]=pose
 		visible[tick-first]=int(Field.CLASSIC.has_point(pose))
-	return {"first":first,"last":last,"positions":positions,"visible":visible}
+		if visible[tick-first]!=0:
+			has_visible=true
+			min_x=minf(min_x,pose.x);max_x=maxf(max_x,pose.x)
+			min_y=minf(min_y,pose.y);max_y=maxf(max_y,pose.y)
+	return {"first":first,"last":last,"positions":positions,"visible":visible,"has_visible":has_visible,"min_x":min_x,"max_x":max_x,"min_y":min_y,"max_y":max_y}
 
 # Exact prior implementation serves as malformed/unbounded input fallback
 # and a separately callable reference for equivalence tests.

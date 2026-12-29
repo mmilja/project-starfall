@@ -4,6 +4,8 @@ const Fit := preload("res://profile/core_fit_contract.gd")
 const Normal := preload("res://profile/normal_campaign_session.gd")
 const EncounterLab:=preload("res://rc/encounter_lab.gd")
 const ThemeRC := preload("res://rc/console_theme.gd")
+const Scope := preload("res://rc/private_scope.gd")
+const FitView := preload("res://rc/campaign_fit_view.gd")
 var store: Node
 var mode: OptionButton
 var sector: OptionButton
@@ -31,7 +33,7 @@ func _ready() -> void:
 		get_tree().quit(2)
 		return
 	var base := ColorRect.new();base.color=Color("08131f");add_child(base);base.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	ThemeRC.backdrop(base)
+	ThemeRC.backdrop(base,Scope.cyclic_active())
 	var frame := VBoxContainer.new()
 	frame.add_theme_constant_override("separation", 10)
 	base.add_child(frame)
@@ -41,7 +43,7 @@ func _ready() -> void:
 	frame.offset_right = -28
 	frame.offset_bottom = -20
 	var scale: int = get_node("/root/LocalProfile").profile.settings.get("UI scale",100)
-	ThemeRC.apply(frame, scale)
+	ThemeRC.apply(frame, scale,Scope.cyclic_active())
 	var title := Label.new()
 	title.text = "TEST LAB"
 	title.add_theme_font_size_override("font_size", roundi(28 * scale / 100.0))
@@ -61,23 +63,26 @@ func _ready() -> void:
 	page.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	page.add_theme_constant_override("separation", 8)
 	scroll.add_child(page)
-	_label("Encounter")
+	_section("Encounter", "lab", scale)
 	mode = _choice("Mode",Lab.MENU_MODES)
 	sector = _choice("Sector",Normal.CHAIN)
 	calibration=CheckButton.new();calibration.text=_calibration_name()+" calibrated encounters";calibration.button_pressed=Lab.selected_calibration() in [19,20];page.add_child(calibration)
+	if Scope.cyclic_active():
+		calibration.text="Calibrated "+("L42" if Lab.selected_calibration()==20 else _calibration_name())
+		calibration.tooltip_text=_calibration_name()+" calibrated encounters"
 	boss = CheckButton.new();boss.text="Boss only";page.add_child(boss)
 	isolate=CheckButton.new();isolate.text="Isolated encounter";page.add_child(isolate)
 	packet_controls=VBoxContainer.new();packet_controls.add_theme_constant_override("separation",6);page.add_child(packet_controls)
 	var seed_label:=Label.new();seed_label.text="Repeatable seed (1–999999999)";seed_label.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;packet_controls.add_child(seed_label)
 	var seed_row:=HFlowContainer.new();packet_controls.add_child(seed_row)
 	seed_text=LineEdit.new();seed_text.text="1";seed_text.max_length=9;seed_text.custom_minimum_size.x=125;seed_text.size_flags_horizontal=Control.SIZE_EXPAND_FILL;seed_row.add_child(seed_text)
-	load_packets=Button.new();load_packets.text="Load packets";ThemeRC.action(load_packets,scale,"secondary","restart");seed_row.add_child(load_packets)
+	load_packets=Button.new();load_packets.text="Load packets";ThemeRC.action(load_packets,scale,"secondary","restart",Scope.cyclic_active());seed_row.add_child(load_packets)
 	packet=OptionButton.new();packet.fit_to_longest_item=false;packet_controls.add_child(packet)
 	packet_hint=Label.new();packet_hint.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;packet_hint.add_theme_color_override("font_color",ThemeRC.MUTED);packet_controls.add_child(packet_hint)
 	packet_controls.hide()
-	_label("Entry weapon tier")
+	_section("Entry weapon tier", "rank", scale)
 	rank=SpinBox.new();rank.min_value=1;rank.max_value=20;rank.value=3;rank.step=1;page.add_child(rank)
-	_label("Loaner equipment")
+	_section("Loaner equipment", "hangar", scale)
 	for slot in ["primary","secondary","utility"]:
 		pickers[slot] = _choice(slot.capitalize(),Fit.Modules.active_slot(slot))
 	pickers.secondary_path = _choice("Secondary path",Fit.PATHS)
@@ -91,12 +96,12 @@ func _ready() -> void:
 	frame.add_child(actions)
 	launch = Button.new()
 	launch.text = "Launch test"
-	ThemeRC.action(launch, scale, "primary", "forward")
+	ThemeRC.action(launch, scale, "primary", "forward",Scope.cyclic_active())
 	actions.add_child(launch)
 	launch.pressed.connect(_launch)
 	var back := Button.new()
 	back.text = "Back to Extras"
-	ThemeRC.action(back, scale, "back")
+	ThemeRC.action(back, scale, "back", "back",Scope.cyclic_active())
 	actions.add_child(back)
 	actions.move_child(back, 0)
 	launch.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -119,6 +124,12 @@ func _ready() -> void:
 	_restore_isolated()
 	_mode_changed();mode.grab_focus()
 
+func _section(text:String,glyph:String,scale:int)->void:
+	if not Scope.cyclic_active():_label(text);return
+	var row:=HBoxContainer.new();row.add_theme_constant_override("separation",8);page.add_child(row)
+	var icon:=TextureRect.new();icon.texture=ThemeRC.glyph(glyph);icon.custom_minimum_size=Vector2.ONE*roundi(20*scale/100.0);icon.expand_mode=TextureRect.EXPAND_IGNORE_SIZE;icon.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED;icon.mouse_filter=Control.MOUSE_FILTER_IGNORE;row.add_child(icon)
+	var label:=Label.new();label.text=text;label.add_theme_color_override("font_color",ThemeRC.CYAN);label.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;label.size_flags_horizontal=Control.SIZE_EXPAND_FILL;row.add_child(label)
+
 func _label(text:String) -> void:
 	var label:=Label.new();label.text=text;label.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;page.add_child(label)
 
@@ -127,6 +138,9 @@ func _choice(title:String, ids:Array) -> OptionButton:
 	var picker:=OptionButton.new();picker.fit_to_longest_item=false
 	for id in ids:
 		var label_text := String(id) if ids == Lab.MENU_MODES else String(id).capitalize()
+		if Scope.cyclic_active():
+			if ids == Normal.CHAIN:label_text=store.catalog.sectors[id].display_name
+			elif title in ["Primary","Secondary","Utility"]:label_text=FitView.module_label(id)
 		picker.add_item(label_text)
 		picker.set_item_metadata(picker.item_count-1,id)
 	page.add_child(picker)
