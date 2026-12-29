@@ -198,5 +198,62 @@ func verify()->void:
 		await activate(hangar.options.get_node("Back"))
 		check(not hangar.settings_open and hangar._fit_draft==draft and hangar.options.find_child("Settings",true,false).has_focus(),"Hangar restored after Settings with exact fit and focus")
 		await check_fixed_header(hangar.options,hangar.options.get_node("LaunchLiveRoute"),hangar.options.get_node("BackToCampaign"),hangar._menu_scroll)
-	hangar.queue_free();await process_frame;await process_frame
+	# Run through the actual Normal launcher. The result presentation fixture
+	# does not bank or invent a qualified completion; exercise only controls.
+	var career_before:Dictionary=store.profile.duplicate(true)
+	await activate(hangar.options.get_node("LaunchLiveRoute"))
+	await process_frame;await process_frame
+	var sortie:=current_scene
+	check(sortie!=hangar and sortie.has_method("_show_results"),"Actual exported Normal sortie")
+	if sortie!=hangar and sortie.has_method("_show_results"):
+		sortie.set_physics_process(false);sortie._ship.set_physics_process(false)
+		for scale in [100,125,150,175]:
+			live.profile.settings["UI scale"]=scale
+			sortie.apply_ui_scale();sortie._show_results()
+			await process_frame;await process_frame
+			var retry:=sortie.get_node("%RetryButton") as Button
+			var back:=sortie.get_node("%DefeatReturnButton") as Button
+			var detail:=sortie.get_node("%FinalScore").get_parent().get_node("ResultsProgress") as ScrollContainer
+			check(detail!=null and detail.find_child("RunRank",true,false)!=null,"Resource and recovery details use their own scroll")
+			var viewport:=Rect2(Vector2.ZERO,root.get_visible_rect().size)
+			var before:=retry.get_global_rect()
+			check(viewport.encloses(before) and viewport.encloses(back.get_global_rect()) and retry.has_focus(),"Visible Retry and Back with valid default focus")
+			if detail!=null:
+				detail.scroll_vertical=int(detail.get_v_scroll_bar().max_value);await process_frame
+				check(retry.get_global_rect()==before and not detail.is_ancestor_of(retry),"Scrolling details never moves Retry")
+			var advance:=sortie.get_node("%NextSector") as Button
+			var save:=sortie.get_node("%SaveRetry") as Button
+			for preferred:Button in [advance,save]:
+				preferred.show();sortie._private_result_actions();sortie._focus_visible_result_action();await process_frame;await process_frame
+				check(preferred.has_focus() and viewport.encloses(preferred.get_global_rect()) and preferred.pressed.has_connections(),"Actual Continue / Save control fixed, focused and connected")
+				preferred.hide()
+			check(store.profile==career_before,"Result presentation cannot mutate campaign records")
+	sortie.queue_free();await process_frame;await process_frame
+	# The real boot's Lab store is separate and never inherits the campaign fit.
+	var boot:=preload("res://rc/private_boot.gd").new();boot.name="PrivateCoreBoot";root.add_child(boot)
+	await scene_changed;await process_frame
+	for scale in [100,125,150,175]:
+		live.profile.settings["UI scale"]=scale
+		var title:=current_scene
+		if title.options.has_node("Extras"):await activate(title.options.get_node("Extras"))
+		await activate(title.options.get_node("TestLab"))
+		await process_frame;await process_frame
+		var lab:=current_scene
+		check(lab!=title and lab.has_method("draft") and lab.has_method("_launch"),"Actual Test Lab entry")
+		if lab==title:break
+		check(Scope.lab_store(lab.store) and lab.store!=store,"Actual Lab remains isolated from career")
+		for i in lab.sector.item_count:
+			var route:String=Route.CHAIN[i]
+			check(lab.sector.get_item_metadata(i)==route and lab.sector.get_item_text(i)==lab.store.catalog.sectors[route].display_name,"Lab actual sector labels preserve ID")
+		for slot in ["primary","secondary","utility"]:
+			var picker:OptionButton=lab.pickers[slot]
+			for i in picker.item_count:
+				check(picker.get_item_text(i)==preload("res://rc/campaign_fit_view.gd").module_label(picker.get_item_metadata(i)),"Lab module caption matches catalog")
+		var launch:Button=lab.launch
+		check(Rect2(Vector2.ZERO,root.get_visible_rect().size).encloses(launch.get_global_rect()) and not lab.page.is_ancestor_of(launch),"Visible fixed Lab launch action scale=%d rect=%s viewport=%s"%[scale,launch.get_global_rect(),root.get_visible_rect()])
+		var back:Button=launch.get_parent().get_child(0)
+		await activate(back);await process_frame;await process_frame
+		check(current_scene!=lab and current_scene.options.has_node("TestLab") and current_scene.options.get_node("TestLab").has_focus(),"Actual Lab Back restores Extras focus")
+	current_scene.queue_free();await process_frame;await process_frame
+	boot.free()
 	store.free();print("CAMPAIGN TABS checks=",checks," failures=",failures);quit(int(failures>0))
