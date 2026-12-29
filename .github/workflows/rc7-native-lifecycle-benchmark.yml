@@ -127,16 +127,7 @@ jobs:
           $code = $LASTEXITCODE
           $log | Write-Output
           $log | Out-File (Join-Path $capture 'verification.log') -Encoding utf8
-          if ($code -ne 0 -or -not ($log | Select-String '^CAMPAIGN TABS checks=[0-9]+ failures=0
-        with:
-          name: rc7-lifecycle-${{ matrix.mode }}-${{ github.event.pull_request.head.sha || github.sha }}
-          path: |
-            ${{ runner.temp }}/lifecycle-evidence/**/*.json
-            ${{ runner.temp }}/lifecycle-evidence/**/*.png
-            ${{ runner.temp }}/lifecycle-evidence/**/*.log
-          if-no-files-found: error
-          retention-days: 7
-) -or ($log | Select-String '^SCRIPT ERROR:|^ERROR:')) { throw 'Native result/Lab UI verification failed' }
+          if ($code -ne 0 -or -not ($log | Select-String '^CAMPAIGN TABS checks=[0-9]+ failures=0$') -or ($log | Select-String '^SCRIPT ERROR:|^ERROR:')) { throw 'Native result/Lab UI verification failed' }
           foreach ($name in @('normal-final-armada-entry.png','result-layout-fixture-100.png','result-layout-fixture-175.png','test-lab-100.png','test-lab-175.png')) {
             if (-not (Test-Path (Join-Path $capture $name))) { throw "Missing native UI capture: $name" }
           }
