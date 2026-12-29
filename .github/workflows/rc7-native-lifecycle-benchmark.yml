@@ -7,6 +7,11 @@ on:
         description: 'Exact prior verified 40-character commit (blank = published RC7 L42)'
         required: false
         type: string
+      transition_frames:
+        description: 'Opt-in raw Launch/Retry frame gaps and both repeated warm roots'
+        required: false
+        default: false
+        type: boolean
   pull_request:
     types: [labeled, synchronize, reopened]
 
@@ -108,6 +113,7 @@ jobs:
           $out = Join-Path $env:RUNNER_TEMP 'lifecycle-evidence'
           $boot = @()
           if ('${{ matrix.mode }}' -eq 'normal') { $boot += '--boot' }
+          if ('${{ inputs.transition_frames }}' -eq 'true') { $boot += '--transition-frames' }
           python tools/run_rc7_lifecycle_benchmark.py --godot "$env:GODOT_EXACT" --baseline "$env:PERF_BASELINE" --candidate "$env:RUNNER_TEMP/lifecycle-pack/ProjectStarfall.pck" --fixture "$env:PERF_GENERATED_PROFILE" --mode '${{ matrix.mode }}' --output $out @boot
           if ($LASTEXITCODE -ne 0) { throw 'Lifecycle pairing failed' }
       - name: Capture actual result, Lab and late Normal briefing panels
