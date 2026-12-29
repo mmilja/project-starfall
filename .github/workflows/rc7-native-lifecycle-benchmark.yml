@@ -33,7 +33,7 @@ jobs:
     env:
       # Extended-pass PR comparisons use the exact prior integration tree;
       # manual dispatch still supports the published baseline or any SHA.
-      PERF_BASELINE_COMMIT: ${{ github.event_name == 'pull_request' && '5721fa5452ab8b53ab323c08fb92d3fb67daf24b' || inputs.baseline_commit || '' }}
+      PERF_BASELINE_COMMIT: ${{ github.event_name == 'pull_request' && 'e92eb1df78cd909558ab8d0b49fea3553e359468' || inputs.baseline_commit || '' }}
     strategy:
       fail-fast: false
       matrix:

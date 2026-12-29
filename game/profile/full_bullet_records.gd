@@ -1,4 +1,5 @@
 extends RefCounted
+const Facts := preload("res://profile/recovery_record_facts.gd")
 
 ## Separate private full-campaign records. Neither historic one-sector
 ## Bullet records nor test-Lab outcomes grant these mode entitlements.
@@ -14,11 +15,9 @@ const NormalRecords := preload("res://profile/core_mode_records.gd")
 const ExpertRecords := preload("res://profile/expert_campaign_records.gd")
 const Seed := preload("res://combat/core_attempt_seed.gd")
 const Fit := preload("res://profile/core_fit_contract.gd")
-const Recovery := preload("res://combat/pressure/manifest_recovery.gd")
-const OrbitalRecovery := preload("res://combat/orbital_recovery_pilot.gd")
 const NORMAL_ENTRY := [3,6,8,8,9,9]
 const NORMAL_EXPECTED := [8,8,9,9,10,10]
-const PROFILES := [OrbitalRecovery.PROFILE_ID,Recovery.CARRYOVER_PROFILE,Recovery.CRIMSON_PROFILE,Recovery.HIVE_PROFILE,Recovery.HORIZON_PROFILE,Recovery.ARMADA_PROFILE]
+const PROFILES := [Facts.ORBITAL_PROFILE_ID,Facts.RECOVERY_CARRYOVER_PROFILE,Facts.RECOVERY_CRIMSON_PROFILE,Facts.RECOVERY_HIVE_PROFILE,Facts.RECOVERY_HORIZON_PROFILE,Facts.RECOVERY_ARMADA_PROFILE]
 const QUARTERS := [[812,979,1114,1479,1838,1841],[1051,1260,1584,2060,2522,2386]]
 const PACED_EXPERT_QUARTERS := [1058,1290,1586,2060,2522,2386]
 const STRATEGIC_NORMAL_QUARTERS := [875,1033,1180,1542,1891,1896]
@@ -32,7 +31,7 @@ static func domain(mode:String)->StringName:
 
 static func entry(mode:String,index:int,fit:Dictionary,extended:=false)->Dictionary:
 	var cap:=15 if mode==MODES[1] else 10
-	var e:Dictionary=ExpertRecords.entry(index,fit).duplicate() if cap==15 else {"version":VERSION,"entry_tier":NORMAL_ENTRY[index],"expected_finish_tier":NORMAL_EXPECTED[index],"adaptive_drop_profile":PROFILES[index],"base_chance":Recovery.Drop.BASE,"shield_start":0,"shield_cap":3,"effective_cap":10,"prospective_cap":10,"secondary_stock":1 if fit.gear.secondary in ["rail_capacitor","warden_missile_rack","interceptor_pod","sweep_disc"] else 2}
+	var e:Dictionary=ExpertRecords.entry(index,fit).duplicate() if cap==15 else {"version":VERSION,"entry_tier":NORMAL_ENTRY[index],"expected_finish_tier":NORMAL_EXPECTED[index],"adaptive_drop_profile":PROFILES[index],"base_chance":preload("res://combat/adaptive_recovery.gd").BASE,"shield_start":0,"shield_cap":3,"effective_cap":10,"prospective_cap":10,"secondary_stock":1 if fit.gear.secondary in ["rail_capacitor","warden_missile_rack","interceptor_pod","sweep_disc"] else 2}
 	e.id=mode+":"+Normal.CHAIN[index]+":v1"
 	if extended:e.supported_cap=30 if mode==MODES[1] else 20
 	return ExpertRecords.deep_freeze(e)
@@ -118,18 +117,4 @@ static func _row(row:Variant,mode:String,kind:String,profile:Dictionary,store:No
 	return true
 
 static func _expert_boss(proof:Dictionary,index:int)->bool:
-	if proof.get("hp") is not Array or proof.hp.is_empty() or proof.hp[0]!=0 or proof.hp.any(func(v):return v is not int or v<0):return false
-	for key in proof:
-		if key=="regulator_destroyed":
-			if proof[key] is not bool:return false
-		elif key!="hp" and (proof[key] is not int or proof[key]<0):return false
-	var required:Array=[
-		["openings","early_volleys","committed_volleys"],
-		["openings","early_heat_rails","committed_rails","early_interrupts"],
-		["openings","committed_volleys","early_interrupts"],
-		["openings","committed_volleys","early_interrupts","fallback_volleys"],
-		["openings","independent_curves","support_curves","regulator_destroyed"],
-		["openings","flank_openings","command_volleys","relay_volleys","hull_volleys","early_interrupts"]][index]
-	for key in required:
-		if not proof.has(key):return false
-	return ExpertRecords.STAGES[index].new().stage_boss_proof(proof)
+	return ExpertRecords.saved_boss_proof(index,proof)

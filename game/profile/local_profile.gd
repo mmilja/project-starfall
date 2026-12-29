@@ -1,4 +1,5 @@
 extends Node
+const Facts := preload("res://profile/recovery_record_facts.gd")
 
 const PROFILE_PATH := "user://profile.save"
 const Objectives := preload("res://combat/objective_rules.gd")
@@ -7,7 +8,6 @@ const VERSION := 3
 const CoreOutcome := preload("res://profile/core_outcome.gd")
 const NormalCampaign := preload("res://profile/normal_campaign_session.gd")
 const ModeRecords := preload("res://profile/core_mode_records.gd")
-const ExpertFoundation := preload("res://profile/expert_foundation_session.gd")
 const ExpertRecords := preload("res://profile/expert_foundation_records.gd")
 const BulletRecords := preload("res://profile/bullet_hell_records.gd")
 const FullBulletRecords := preload("res://profile/full_bullet_records.gd")
@@ -291,18 +291,18 @@ func bank_core_outcome(snapshot: Dictionary, session: NormalCampaign = null) -> 
 ## Bank the isolated Expert control result in its own bounded sidecar.
 ## Do not write Normal progression, shared records, permanent rewards or
 ## public entitlement. One authoritative atomic write and exact replay.
-func bank_expert_foundation(snapshot:Dictionary,session:ExpertFoundation)->Error:
-	if session==null or not snapshot.is_read_only() or not session.authorized(self,snapshot):return ERR_INVALID_DATA
+func bank_expert_foundation(snapshot:Dictionary,session:RefCounted)->Error:
+	if session==null or not is_instance_of(session, load("res://profile/expert_foundation_session.gd")) or not snapshot.is_read_only() or not session.authorized(self,snapshot):return ERR_INVALID_DATA
 	var candidate:=profile.duplicate(true)
-	var records:Dictionary=candidate.get(ExpertFoundation.KEY,ExpertRecords.fresh())
+	var records:Dictionary=candidate.get(Facts.FOUNDATION_KEY,ExpertRecords.fresh())
 	for row in records.campaign:
 		if row.core.receipt==snapshot.core.receipt:
 			return OK if row==snapshot and session.accepted(self,snapshot) else ERR_INVALID_DATA
 	if snapshot.core.revision!=records.revision:return ERR_INVALID_DATA
 	records.campaign.append(snapshot.duplicate(true))
-	if records.campaign.size()>ExpertFoundation.RECENT_LIMIT:records.campaign.pop_front()
+	if records.campaign.size()>Facts.FOUNDATION_RECENT_LIMIT:records.campaign.pop_front()
 	records.revision+=1
-	candidate[ExpertFoundation.KEY]=records
+	candidate[Facts.FOUNDATION_KEY]=records
 	var saved:=save_profile(candidate)
 	if saved==OK:assert(session.accepted(self,snapshot),"Actual Expert foundation bank must settle exact receipt")
 	return saved
@@ -517,8 +517,8 @@ func _valid(value: Dictionary) -> bool:
 				if not ModeRecords.valid(value[ModeRecords.KEY], value):
 					return false
 				extra += 1
-			if value.version==VERSION and value.has(ExpertFoundation.KEY):
-				if not ExpertRecords.valid(value[ExpertFoundation.KEY],value,self):return false
+			if value.version==VERSION and value.has(Facts.FOUNDATION_KEY):
+				if not ExpertRecords.valid(value[Facts.FOUNDATION_KEY],value,self):return false
 				extra+=1
 			if value.version==VERSION and value.has(ExpandedExpertRecords.KEY):
 				if not ExpandedExpertRecords.valid(value[ExpandedExpertRecords.KEY],value,self):return false
