@@ -78,6 +78,17 @@ func verify()->void:
 		check(title.options.has_node("PageContent/DisplayEffective") and title.options.has_node("PageContent/SettingsSectionCurrentDisplay"),"Display current state is explicitly labelled")
 		if title.display.available():
 			check(title.options.has_node("PageContent/SettingsSectionProposedWindow") and title.options.has_node("PageContent/SettingsSectionProposedPerformance"),"Draft groups separate proposed values")
+		await activate(title.options.get_node("OptionsPages/OptionsPageControls"))
+		var binding:=title.options.find_child("BindingSecondaryFire",true,false) as Button
+		await activate(binding)
+		check(title.capture=="secondary_fire" and title.message.get_parent()==title.options.get_node("PageContent"),"Binding capture feedback directly follows the chosen control row")
+		var key_event:=InputEventKey.new();key_event.physical_keycode=KEY_A;key_event.pressed=true
+		Input.parse_input_event(key_event);await process_frame
+		key_event=InputEventKey.new();key_event.physical_keycode=KEY_A;key_event.pressed=false;Input.parse_input_event(key_event);await process_frame
+		check("Already used by Move left" in title.message.text and title.capture=="secondary_fire","Conflict shows readable current binding name")
+		var escape:=InputEventKey.new();escape.physical_keycode=KEY_ESCAPE;escape.pressed=true;Input.parse_input_event(escape);await process_frame
+		escape=InputEventKey.new();escape.physical_keycode=KEY_ESCAPE;escape.pressed=false;Input.parse_input_event(escape);await process_frame
+		check(title.capture.is_empty() and title.settings_open and title.settings_page=="Controls","Escape cancels capture, not Settings")
 		await activate(title.options.get_node("Back"));portrait(title,"Title after Settings")
 		await activate(title.options.get_node("Extras"));portrait(title,"Extras");layout(title,"Extras")
 		check(title.options.get_node("OptionalCorePractice").has_focus(),"Learn to Fly is initial Extras focus")

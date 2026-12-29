@@ -321,6 +321,7 @@ func _build_briefing(scene:Node,route:String,draft:Dictionary,admit:Callable,ope
 		compare.name="CompareEquippedFit";compare.text="Compare with equipped";box.add_child(compare)
 		comparison.name="FitComparison";comparison.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;comparison.visible=false;box.add_child(comparison)
 		CampaignFitView.recovery_roadmap(box,_store,scale)
+	var pending:=[false]
 	var validate:=func():
 		var next:=draft.duplicate(true)
 		for slot in pickers:
@@ -339,11 +340,11 @@ func _build_briefing(scene:Node,route:String,draft:Dictionary,admit:Callable,ope
 			if comparison.visible:comparison.text=CampaignFitView.compare_at_rank(Fit.current_draft(_store),next,int(view.rank_control.value),_store.profile.owned_modules)
 		var proof:=Fit.inspect(_store,route,next,true)
 		if current and proof.ok:Fit.remember_valid_draft(_store,route,next)
-		launch.disabled=not proof.ok
+		launch.disabled=pending[0] or not proof.ok
 		info.text="Entry tier %d · cap %d · zero shields · selected owned fitting"%[descriptor.get("entry",Records.ENTRIES[Normal.CHAIN.find(route)]),descriptor.get("cap",30 if bool(_store.get_meta("starfall_rc2_paced_expert",false)) else 15)] if proof.ok else (CampaignFitView.utility_incompatibility(next,proof.reason) if current else proof.reason)
 		if current:
 			var mode:String=String(descriptor.get("label","Expert briefing")).trim_suffix(" briefing")
-			info.text=("%s · tier %d / %d · ready"%[mode,descriptor.get("entry",Records.ENTRIES[Normal.CHAIN.find(route)]),descriptor.get("cap",30 if bool(_store.get_meta("starfall_rc2_paced_expert",false)) else 15)]) if proof.ok else info.text
+			info.text=("%s · entry T%d / %d · ready"%[mode,descriptor.get("entry",Records.ENTRIES[Normal.CHAIN.find(route)]),descriptor.get("cap",30 if bool(_store.get_meta("starfall_rc2_paced_expert",false)) else 15)]) if proof.ok else info.text
 			info.add_theme_color_override("font_color",ConsoleSkin.CYAN if proof.ok else ConsoleSkin.AMBER)
 		return proof
 	if current:
@@ -377,7 +378,6 @@ func _build_briefing(scene:Node,route:String,draft:Dictionary,admit:Callable,ope
 			child.add_theme_font_size_override("font_size",int(18*scale/100.0))
 		if child is OptionButton:
 			child.get_popup().add_theme_font_size_override("font_size",int(18*scale/100.0))
-	var pending:=[false]
 	var launch_text:=launch.text
 	launch.pressed.connect(func():
 		if pending[0]:return
@@ -392,11 +392,13 @@ func _build_briefing(scene:Node,route:String,draft:Dictionary,admit:Callable,ope
 		var proof:Dictionary=validate.call()
 		if not proof.get("ok",false) or proof.fit!=requested.fit:
 			pending[0]=false
+			launch.disabled=not proof.get("ok",false)
 			launch.text=launch_text
 			return
 		var next:Node=admit.call(proof.fit)
 		if next==null:
 			pending[0]=false
+			launch.disabled=false
 			launch.text=launch_text
 			info.text="Sector unavailable. Try again."
 			return
