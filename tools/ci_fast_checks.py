@@ -459,7 +459,8 @@ def plan(paths: list[str], steps, exists=lambda p: Path(p).exists(), additive_fu
 def check_full_conditions(text: str):
     """Every native checkpoint job (including digits in its name) is gated."""
     starts = list(re.finditer(r"(?m)^  (windows-[A-Za-z0-9_-]+):\n", text))
-    expected_jobs = {"windows-package", "windows-legacy", "windows-core", "windows-normal-core",
+    expected_jobs = {"windows-package", "windows-legacy", "windows-core",
+                     "windows-core-authored-sources", "windows-core-mode-presentation", "windows-normal-core",
                      "windows-expert-early", "windows-expert-late", "windows-campaign", "windows-private-package",
                      "windows-expert-profiles", "windows-rc2-integration", "windows-bullet-normal",
                      "windows-bullet-expert", "windows-paced-expert", "windows-full-campaign",
