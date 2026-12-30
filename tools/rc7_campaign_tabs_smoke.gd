@@ -338,7 +338,40 @@ func verify()->void:
 		await joy(JOY_BUTTON_B)
 		check(identity.capture.is_empty() and live.profile.settings==bindings,"B cancels capture without modifying saved mappings")
 		check(not identity.message.visible and identity.message.get_parent()==identity.options,"Capture cancellation clears and restores pinned feedback slot")
+		var binding:=identity.options.find_child("BindingPrimaryFire",true,false) as Button
+		identity._menu_scroll.ensure_control_visible(binding);await process_frame;await process_frame
+		var original_mapping:String=root.get_node("Access").binding_label(&"primary_fire")
+		await click(binding)
+		var cancel:=identity.options.get_node("Back") as Button
+		check(identity.capture=="primary_fire" and cancel.text=="Cancel binding","Actual mouse capture exposes pointer cancellation")
+		if scale==175:await capture_panel("settings-binding-cancel-175")
+		var point:=cancel.get_viewport().get_screen_transform()*cancel.get_global_transform_with_canvas()*(cancel.size*0.5)
+		var mouse:=InputEventMouseButton.new();mouse.button_index=MOUSE_BUTTON_LEFT;mouse.position=point;mouse.global_position=point;mouse.pressed=true
+		Input.parse_input_event(mouse);await process_frame
+		check(identity.capture.is_empty() and identity.settings_open and cancel.text=="Back" and binding.has_focus(),"Mouse-down cancels capture, restores original action and binding focus")
+		mouse=InputEventMouseButton.new();mouse.button_index=MOUSE_BUTTON_LEFT;mouse.position=point;mouse.global_position=point;mouse.pressed=false
+		Input.parse_input_event(mouse);await process_frame;await process_frame
+		check(identity.settings_open and live.profile.settings==bindings and root.get_node("Access").binding_label(&"primary_fire")==original_mapping,"Cancel release cannot navigate or modify mapping")
+		# When run against a predecessor, failed cancellation can rebuild the
+		# settings page; restore the fixture and reacquire its real control.
+		if not is_instance_valid(binding) or not identity.capture.is_empty():
+			check(root.get_node("Access").save(bindings),"Restore fixture after failed predecessor cancellation")
+			identity._settings("Controls");await process_frame;await process_frame
+			binding=identity.options.find_child("BindingPrimaryFire",true,false) as Button
+			identity._menu_scroll.ensure_control_visible(binding);await process_frame;await process_frame
+		# Verify normal binding remains possible after the cancellation.
+		await click(binding)
+		var side:=InputEventMouseButton.new();side.button_index=MOUSE_BUTTON_XBUTTON1;side.pressed=true
+		Input.parse_input_event(side);await process_frame;await process_frame
+		side=InputEventMouseButton.new();side.button_index=MOUSE_BUTTON_XBUTTON1;side.pressed=false
+		Input.parse_input_event(side);await process_frame
+		check(identity.capture.is_empty() and int(live.profile.settings.get("primary_fire",{}).get("mouse",0))==MOUSE_BUTTON_XBUTTON1 and "Mouse side button 1" in root.get_node("Access").binding_label(&"primary_fire"),"Genuine side-button binding still saves after capture cancellation")
+		check(root.get_node("Access").save(bindings),"Restore exact generated original settings")
+		identity._settings("Controls");await process_frame;await process_frame
 		await capture_panel("settings-controls-%d"%scale)
+		await click(identity.options.get_node("Back"))
+		check(not identity.settings_open,"Ordinary Back still navigates on pointer release")
+		identity._settings("Controls");await process_frame;await process_frame
 		if scale==175:
 			identity._settings("Audio");await process_frame;await process_frame
 			var saved_audio:Dictionary=live.profile.settings.duplicate(true)

@@ -16,6 +16,7 @@ var panel := ColorRect.new()
 var options := VBoxContainer.new()
 var message := Label.new()
 var capture := ""
+var _capture_cancel_mouse_held:=false
 var settings_open := false
 var settings_page := "Display"
 var opener: Button
@@ -433,6 +434,8 @@ func _ready() -> void:
 	options.add_theme_constant_override("separation", 8)
 	if combat:
 		get_window().focus_exited.connect(_focus_lost)
+		if _current_ceramic():
+			get_parent().child_entered_tree.connect(_bind_terminal_salvage_ui)
 		opener = Button.new()
 		add_child(opener)
 		opener.position = Vector2(572, 70)
@@ -449,6 +452,55 @@ func _ready() -> void:
 	else:
 		_menu()
 
+
+# Present only the existing terminal choices; the terminal retains every
+# offered part, confirmation callback and settlement decision.
+func _bind_terminal_salvage_ui(child:Node)->void:
+	if not child.has_method("salvage_names") or not child.has_method("salvage_ids"):return
+	var results:=child.get_node_or_null("Results") as VBoxContainer
+	if results==null:return
+	var hook:=_style_terminal_salvage_choice.bind(child)
+	if not results.child_entered_tree.is_connected(hook):results.child_entered_tree.connect(hook)
+
+func _style_terminal_salvage_choice(child:Node,terminal:Node)->void:
+	if not child is Button:return
+	var source:=get_parent()
+	if not source.has_method("private_core_ui") or not source.private_core_ui():return
+	var button:=child as Button
+	var names:Dictionary=terminal.salvage_names()
+	var ids:Dictionary=terminal.salvage_ids()
+	var id:=""
+	# Use only the original label assigned by the terminal before add_child.
+	# Skip an ambiguous match rather than presenting the wrong reward.
+	for part in names:
+		if names[part]!=button.text:continue
+		if not id.is_empty():return
+		id=String(ids.get(part,""))
+	if id.is_empty() or not CoreFit.Modules.EFFECTS.has(id) and CoreFit.Modules.rig_upgrade_label(id).is_empty():return
+	var percent:int=get_node("/root/LocalProfile").profile.settings.get("UI scale",100)
+	var upgrade:=CoreFit.Modules.rig_upgrade_label(id)
+	button.text=upgrade if not upgrade.is_empty() else CampaignFitView.module_label(id)
+	button.accessibility_name=button.text
+	var effect:String=CoreFit.Modules.EFFECTS.get(id,button.text)
+	if not upgrade.is_empty():effect="Standard Rig upgrade. "+effect
+	button.tooltip_text=effect
+	button.accessibility_description=effect
+	var results:=button.get_parent() as VBoxContainer
+	if results==null:return
+	if not results.has_meta("current_salvage_presentation"):
+		results.set_meta("current_salvage_presentation",true)
+		RCConsole.apply(results,percent,true)
+		var title:=results.get_node_or_null("Title") as Label
+		if title!=null:
+			if source.has_method("is_private_lab") and source.is_private_lab():
+				title.text="Practice salvage · select one"
+			title.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	RCConsole.action(button,percent,"secondary","",true)
+	button.icon=CampaignFitView._equipment_icon(id)
+	button.expand_icon=true
+	button.add_theme_constant_override("icon_max_width",roundi(24*percent/100.0))
+	button.add_theme_constant_override("h_separation",roundi(9*percent/100.0))
+	RCConsole.require_full_caption(button)
 
 func apply_pause_scale() -> void:
 	if not is_instance_valid(opener):
@@ -1612,6 +1664,13 @@ func _capture(action: String) -> void:
 	capture = action
 	_settings_feedback("Press a key or mouse button. Esc or controller B cancels." if _current_ceramic() else "Press a key or mouse button. Escape cancels.")
 	if _current_ceramic():
+		var back:=options.get_node_or_null("Back") as Button
+		if back!=null and not back.has_meta("capture_original_ui"):
+			back.set_meta("capture_original_ui",{"text":back.text,"tooltip":back.tooltip_text,"name":back.accessibility_name,"description":back.accessibility_description})
+			back.text="Cancel binding"
+			back.tooltip_text="Cancel this binding capture without saving."
+			back.accessibility_name=back.text
+			back.accessibility_description=back.tooltip_text
 		var binding:=options.find_child("Binding"+action.to_pascal_case(),true,false) as Button
 		if binding!=null:
 			var card:=binding.get_parent().get_parent() as PanelContainer
@@ -1624,6 +1683,19 @@ func _capture(action: String) -> void:
 				message.add_theme_font_size_override("font_size",roundi(16*_scale_percent/100.0))
 				_ensure_settings_feedback_visible.call_deferred()
 
+
+func _cancel_binding_capture()->void:
+	var action:=capture
+	capture=""
+	_settings_feedback("")
+	if not _current_ceramic():return
+	var back:=options.get_node_or_null("Back") as Button
+	if back!=null and back.has_meta("capture_original_ui"):
+		var old:Dictionary=back.get_meta("capture_original_ui")
+		back.text=old.text;back.tooltip_text=old.tooltip;back.accessibility_name=old.name;back.accessibility_description=old.description
+		back.remove_meta("capture_original_ui")
+	var binding:=options.find_child("Binding"+action.to_pascal_case(),true,false) as Button
+	if is_instance_valid(binding) and binding.is_visible_in_tree():binding.grab_focus()
 
 func _ensure_settings_feedback_visible()->void:
 	if is_instance_valid(message) and message.visible and _menu_scroll.is_ancestor_of(message):
@@ -1655,6 +1727,11 @@ func _set_value(key: String, value: Variant) -> bool:
 
 
 func _input(event: InputEvent) -> void:
+	if _capture_cancel_mouse_held and event is InputEventMouseButton and event.button_index==MOUSE_BUTTON_LEFT:
+		_capture_cancel_mouse_held=false
+		if not event.pressed:
+			get_viewport().set_input_as_handled()
+			return
 	# B is a menu action, never a new steering, firing or unpaused-flight
 	# binding. A popup gets first refusal, just like Escape.
 	var menu_cancel:bool=_current_ceramic() and (event is InputEventJoypadButton or event is InputEventKey) and event.is_action_pressed("ui_cancel") and not event.is_echo()
@@ -1671,13 +1748,21 @@ func _input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 		return
 	if capture != "":
+		if _current_ceramic() and event is InputEventMouseButton and event.button_index==MOUSE_BUTTON_LEFT and event.pressed:
+			var back:=options.get_node_or_null("Back") as Button
+			if back!=null and back.is_visible_in_tree():
+				var local:=back.make_input_local(event) as InputEventMouseButton
+				if Rect2(Vector2.ZERO,back.size).has_point(local.position):
+					get_viewport().set_input_as_handled()
+					_capture_cancel_mouse_held=true
+					_cancel_binding_capture()
+					return
 		if _current_ceramic() and event is InputEventJoypadButton:
 			# Capture remains keyboard/mouse only. Do not let A activate a
 			# second control or bind B to a gameplay command.
 			get_viewport().set_input_as_handled()
 			if menu_cancel:
-				capture=""
-				_settings_feedback("")
+				_cancel_binding_capture()
 			return
 		if not (event is InputEventKey or event is InputEventMouseButton):
 			return
@@ -1685,8 +1770,7 @@ func _input(event: InputEvent) -> void:
 		if not event.is_pressed() or event.is_echo():
 			return
 		if event is InputEventKey and (event.keycode == KEY_ESCAPE or event.physical_keycode == KEY_ESCAPE):
-			capture = ""
-			_settings_feedback("")
+			_cancel_binding_capture()
 			return
 		var core_controls := _core_controls_active()
 		for action in get_node("/root/Access").ACTIONS:
