@@ -229,8 +229,26 @@ func check_cards(shell:Node,normal:bool,scroll:ScrollContainer)->void:
 	var comparison:=shell.find_child("FitComparison",true,false) as Label
 	check(compare!=null and comparison!=null and compare.text=="Compare with equipped" and not comparison.visible and "Collapsed" in compare.accessibility_description,"Equipment comparison is clearly collapsed")
 	if compare!=null and comparison!=null:
+		# Place the actual collapsed action at the lower edge so the first
+		# comparison rows would otherwise be below the scroll viewport.
+		compare.grab_focus();await process_frame;await process_frame
+		scroll.scroll_vertical+=roundi(compare.get_global_rect().end.y-scroll.get_global_rect().end.y)
+		await process_frame;await process_frame
+		check(scroll.get_global_rect().grow(1.0).encloses(compare.get_global_rect()),"Actual comparison opener fully visible before disclosure")
 		await activate(compare)
+		await process_frame;await process_frame
 		check(compare.text=="Hide comparison" and comparison.visible and "Expanded" in compare.accessibility_description and not comparison.text.is_empty(),"Actual comparison discloses expanded content")
+		var compare_text_bounds:=comparison.get_global_rect()
+		var compare_viewport:=scroll.get_global_rect()
+		var first_height:=minf(compare_text_bounds.size.y,ceilf(2.0*comparison.get_theme_font("font").get_height(comparison.get_theme_font_size("font_size"))+comparison.get_theme_constant("line_spacing")))
+		var open_begin:=Rect2(compare_text_bounds.position,Vector2(compare_text_bounds.size.x,first_height))
+		check(compare_viewport.grow(1.0).encloses(open_begin) and compare.has_focus(),"Actual comparison automatically reveals its first two lines and keeps the opener focused")
+		var fixed_launch:=shell.find_child("LaunchLiveRoute" if normal else "LaunchExpertStage",true,false) as Button
+		if fixed_launch==null:fixed_launch=shell.find_child("LaunchFullBulletStage",true,false) as Button
+		var fixed_back:=shell.find_child("BackToCampaign" if normal else "Back",true,false) as Button
+		check(fixed_launch!=null and fixed_back!=null and not scroll.is_ancestor_of(fixed_launch) and not scroll.is_ancestor_of(fixed_back) and root.get_visible_rect().encloses(fixed_launch.get_global_rect()) and root.get_visible_rect().encloses(fixed_back.get_global_rect()),"Both fixed fitting actions remain visible after automatic disclosure")
+		var first_scale:int=root.get_node("LocalProfile").profile.settings.get("UI scale",100)
+		if normal and first_scale in [100,175]:await capture_panel("hangar-comparison-auto-%d"%first_scale)
 		var rank:=shell.find_child("PreviewWeaponTier",true,false) as SpinBox
 		var original_rank:=rank.value
 		var primary:=shell.find_child(prefix+"Primary",true,false) as OptionButton
@@ -319,6 +337,13 @@ func check_cards(shell:Node,normal:bool,scroll:ScrollContainer)->void:
 		check(store.profile==saved_profile and primary.selected==old_primary,"Preview comparisons leave profile and actual fitting unchanged")
 		await activate(compare)
 		check(compare.text=="Compare with equipped" and not comparison.visible and "Collapsed" in compare.accessibility_description,"Actual comparison collapses consistently")
+		# A quick collapse may occur before deferred layout. It must not
+		# produce a late scroll into now-hidden details.
+		compare.grab_focus();await process_frame;await process_frame
+		var before_rapid:int=scroll.scroll_vertical
+		compare.pressed.emit();compare.pressed.emit()
+		await process_frame;await process_frame;await process_frame
+		check(not comparison.visible and compare.has_focus() and scroll.scroll_vertical==before_rapid,"Rapid open/collapse never scrolls to hidden comparison")
 
 
 

@@ -415,7 +415,8 @@ func _build_briefing(scene:Node,route:String,draft:Dictionary,admit:Callable,ope
 		compare.pressed.connect(func():
 			comparison.visible=not comparison.visible
 			if preload("res://rc/private_scope.gd").cyclic_active():CampaignFitView.refresh_comparison_disclosure(compare,comparison.visible)
-			validate.call())
+			validate.call()
+			if preload("res://rc/private_scope.gd").cyclic_active() and comparison.visible:CampaignFitView.reveal_comparison_start(compare,comparison))
 		view.rank_control.value_changed.connect(func(_v):validate.call())
 	for p in pickers.values():p.item_selected.connect(func(_i):validate.call())
 	secondary.item_selected.connect(func(_i):validate.call());utility.item_selected.connect(func(_i):validate.call())

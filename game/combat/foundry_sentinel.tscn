@@ -27,6 +27,7 @@ bus = &"Warning Signals"
 [node name="CoilBolt" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("CoilBolt")
 bus = &"Effects"
+volume_db = -12.0
 
 [node name="CoreOpen" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("CoreOpen")

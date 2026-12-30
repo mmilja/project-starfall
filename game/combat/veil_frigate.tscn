@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://combat/veil_frigate.gd" id="frigate"]
+[ext_resource type="Script" path="res://rc/veil_vulnerability_audio.gd" id="opening_audio"]
 
 [node name="VeilFrigate" type="Node2D"]
 script = ExtResource("frigate")
@@ -13,3 +14,8 @@ offset_right = 620.0
 
 [node name="Title" type="Label" parent="Results"]
 horizontal_alignment = 1
+
+[node name="VeilOpeningCue" type="AudioStreamPlayer" parent="."]
+bus = &"Effects"
+volume_db = -12.0
+script = ExtResource("opening_audio")
