@@ -55,6 +55,15 @@ def run_batch(actions, workers):
             "passed": all(row["passed"] for row in rows)}
 
 
+
+def case_actions(godot, pair, output, prefix, root=ROOT):
+    actions = []
+    for script, marker in PAIRS[pair]:
+        cmd = [str(godot.resolve()), "--headless", "--path", "game", "--fixed-fps", "60", "--script", str(root / "tools" / script), "res://rc/private_core_entry.tscn"]
+        log = output / f"{prefix}-{Path(script).stem}.log"
+        actions.append(lambda cmd=cmd, marker=marker, log=log: run_command(cmd, marker, log, root))
+    return actions
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--godot", type=Path, required=True)
@@ -78,11 +87,7 @@ def main():
         order = ("serial", "parallel") if (index + (args.pair == "lab")) % 2 == 0 else ("parallel", "serial")
         trial = {"index": index, "order": list(order)}
         for variant in order:
-            actions = []
-            for script, marker in PAIRS[args.pair]:
-                cmd = [str(args.godot.resolve()), "--headless", "--path", "game", "--fixed-fps", "60", "--script", str(ROOT / "tools" / script), "res://rc/private_core_entry.tscn"]
-                log = args.output / f"{index}-{variant}-{Path(script).stem}.log"
-                actions.append(lambda cmd=cmd, marker=marker, log=log: run_command(cmd, marker, log, ROOT))
+            actions = case_actions(args.godot, args.pair, args.output, f"{index}-{variant}")
             trial[variant] = run_batch(actions, 1 if variant == "serial" else 2)
         trial["ratio_serial_over_parallel"] = trial["serial"]["wall_seconds"] / trial["parallel"]["wall_seconds"]
         receipt["samples"].append(trial)
