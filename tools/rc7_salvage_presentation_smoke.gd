@@ -42,6 +42,22 @@ func capture_panel(name:String)->void:
 	var image:=root.get_texture().get_image()
 	check(DirAccess.make_dir_recursive_absolute(folder)==OK and image!=null and not image.is_empty() and image.save_png(folder.path_join(name+".png"))==OK,"Native "+name)
 
+# This is a fixed-step presentation test, so process frames may finish
+# before the native mixer has retired the short victory/warning voices.
+# Stop running audio only after each real choice has been checked, let the
+# mixer acknowledge the stop before dropping streams, then free the scene.
+func dispose_sortie(scene:Node)->void:
+	var players:=scene.find_children("*","AudioStreamPlayer",true,false)
+	for player in players:
+		player.stop()
+	await process_frame
+	OS.delay_msec(75)
+	await process_frame
+	for player in players:
+		if is_instance_valid(player):player.stream=null
+	scene.queue_free()
+	await process_frame;await process_frame
+
 func verify()->void:
 	if not Scope.cyclic_active():
 		printerr("Current RC7 PCK required");quit(2);return
@@ -67,7 +83,7 @@ func verify()->void:
 			var boss:=scene._terminal as Terminal
 			check(boss!=null and scene.is_private_lab(),"Real terminal mounted "+route)
 			if boss==null:
-				scene.queue_free();await process_frame;continue
+				await dispose_sortie(scene);continue
 			boss.damage_part(0,boss.hp[0])
 			scene._physics_process(STEP)
 			await process_frame;await process_frame
@@ -95,10 +111,14 @@ func verify()->void:
 				await select_actual(chosen,percent==175)
 				check(boss.confirmed_id==StringName(target) and boss.confirmed_module==boss.salvage_names()[chosen_part] and scene.run.pending_unlocks.has(StringName(target)) and not scene._victory_saved and lab.profile==before,"Original real confirmation and no bank "+target)
 				cases+=1
-			scene.queue_free();await process_frame;await process_frame
+			await dispose_sortie(scene)
 	live.profile=untouched
 	check(cases==4 and lab.profile==before and live.profile==untouched,"Four exact choice fixtures and profiles unchanged")
 	lab.free()
-	await process_frame;await process_frame
+	# Match other fixed-step sortie fixtures: give the mixer actual wall
+	# time after all scenes are freed, not just two simulated frames.
+	var deadline:=Time.get_ticks_msec()+350
+	while Time.get_ticks_msec()<deadline:
+		await process_frame
 	print("RC7 SALVAGE UI offers=%d failures=%d"%[cases,failures])
 	quit(int(failures!=0))
