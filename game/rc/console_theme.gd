@@ -113,13 +113,6 @@ static func apply(options: Control, scale: int, ceramic := false) -> void:
 	theme.set_color("font_hover_color", "Button", CYAN)
 	theme.set_color("font_focus_color", "Button", CYAN)
 	theme.set_color("font_disabled_color", "Button", Color("899ba5"))
-	theme.set_stylebox("normal", "Button", box(Color("142b3c"), Color("3c6277")))
-	theme.set_stylebox("hover", "Button", box(Color("214356"), CYAN, 2))
-	theme.set_stylebox("pressed", "Button", box(Color("1c5260"), CYAN, 2))
-	theme.set_stylebox("disabled", "Button", box(Color("101e2b"), Color("38505f")))
-	var focus := box(Color(0,0,0,0), CYAN, 2)
-	theme.set_stylebox("focus", "Button", focus)
-	theme.set_stylebox("panel", "PanelContainer", box(Color("0d1e2c"), Color("314b5d")))
 	if ceramic:
 		theme.set_stylebox("normal", "Button", _ceramic_box(CERAMIC_INACTIVE, CERAMIC_EDGE))
 		theme.set_stylebox("hover", "Button", _ceramic_box(CERAMIC_COBALT, CYAN, 2))
@@ -127,6 +120,14 @@ static func apply(options: Control, scale: int, ceramic := false) -> void:
 		theme.set_stylebox("disabled", "Button", _ceramic_box(Color("101a26"), CERAMIC_EDGE))
 		theme.set_stylebox("focus", "Button", _ceramic_box(Color.TRANSPARENT, CERAMIC_FOCUS, 2))
 		theme.set_stylebox("panel", "PanelContainer", _ceramic_box(CERAMIC_PANEL, CERAMIC_EDGE))
+	else:
+		theme.set_stylebox("normal", "Button", box(Color("142b3c"), Color("3c6277")))
+		theme.set_stylebox("hover", "Button", box(Color("214356"), CYAN, 2))
+		theme.set_stylebox("pressed", "Button", box(Color("1c5260"), CYAN, 2))
+		theme.set_stylebox("disabled", "Button", box(Color("101e2b"), Color("38505f")))
+		var focus := box(Color(0,0,0,0), CYAN, 2)
+		theme.set_stylebox("focus", "Button", focus)
+		theme.set_stylebox("panel", "PanelContainer", box(Color("0d1e2c"), Color("314b5d")))
 	options.theme = theme
 
 # Shared roles for Core console actions. The label is independent of route IDs.
