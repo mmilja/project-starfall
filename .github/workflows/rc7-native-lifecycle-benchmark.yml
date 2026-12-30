@@ -34,7 +34,7 @@ jobs:
       # Extended-pass PR comparisons use the exact prior integration tree;
       # manual dispatch still supports the published baseline or any SHA.
       STARFALL_PACKAGE_TIMINGS: "1"
-      PERF_BASELINE_COMMIT: ${{ github.event_name == 'pull_request' && '0c221a009dbef98c97376d2a338fa82b9c7e7684' || inputs.baseline_commit || '' }}
+      PERF_BASELINE_COMMIT: ${{ github.event_name == 'pull_request' && 'e79fcd81d4ede22c09907f789cb032778f0e12dc' || inputs.baseline_commit || '' }}
     strategy:
       fail-fast: false
       matrix:
@@ -143,7 +143,7 @@ jobs:
           $log | Write-Output
           $log | Out-File (Join-Path $capture 'verification.log') -Encoding utf8
           if ($code -ne 0 -or -not ($log | Select-String '^CAMPAIGN TABS checks=[0-9]+ failures=0$') -or ($log | Select-String '^SCRIPT ERROR:|^ERROR:')) { throw 'Native result/Lab UI verification failed' }
-          foreach ($name in @('normal-final-armada-entry.png','result-layout-fixture-100.png','result-layout-fixture-175.png','test-lab-100.png','test-lab-175.png','test-lab-loaded-encounter.png','test-lab-isolated-ready-100.png','test-lab-isolated-ready-175.png','test-lab-loaded-encounter-175.png','main-title-100.png','main-title-175.png','settings-controls-100.png','settings-controls-175.png','settings-display-100.png','settings-display-175.png','hangar-normal-100.png','hangar-normal-175.png','hangar-expert-100.png','hangar-expert-175.png','hangar-bullet_campaign-100.png','hangar-bullet_campaign-175.png','hangar-expert_bullet_campaign-100.png','hangar-expert_bullet_campaign-175.png','flight-hud-100.png','flight-hud-175.png','flight-pause-100.png','flight-pause-175.png','hangar-normal-entry-100.png','hangar-normal-entry-175.png','hangar-expert-entry-100.png','hangar-expert-entry-175.png','hangar-bullet_campaign-entry-100.png','hangar-bullet_campaign-entry-175.png','hangar-expert_bullet_campaign-entry-100.png','hangar-expert_bullet_campaign-entry-175.png','result-long-details-175.png','lab-stress-calibrated-175.png','lab-result-175.png','hangar-unavailable-utility-175.png','settings-save-failure-175.png','settings-firing-help-175.png','settings-accessibility-failure-175.png')) {
+          foreach ($name in @('normal-final-armada-entry.png','result-layout-fixture-100.png','result-layout-fixture-175.png','test-lab-100.png','test-lab-175.png','test-lab-loaded-encounter.png','test-lab-isolated-ready-100.png','test-lab-isolated-ready-175.png','test-lab-loaded-encounter-175.png','main-title-100.png','main-title-175.png','settings-controls-100.png','settings-controls-175.png','settings-display-100.png','settings-display-175.png','hangar-normal-100.png','hangar-normal-175.png','hangar-expert-100.png','hangar-expert-175.png','hangar-bullet_campaign-100.png','hangar-bullet_campaign-175.png','hangar-expert_bullet_campaign-100.png','hangar-expert_bullet_campaign-175.png','flight-hud-100.png','flight-hud-175.png','flight-pause-100.png','flight-pause-175.png','hangar-normal-entry-100.png','hangar-normal-entry-175.png','hangar-expert-entry-100.png','hangar-expert-entry-175.png','hangar-bullet_campaign-entry-100.png','hangar-bullet_campaign-entry-175.png','hangar-expert_bullet_campaign-entry-100.png','hangar-expert_bullet_campaign-entry-175.png','result-long-details-175.png','lab-stress-calibrated-175.png','lab-result-175.png','hangar-unavailable-utility-175.png','settings-save-failure-175.png','settings-firing-help-175.png','settings-accessibility-failure-175.png','hangar-sample-comparison-100.png','hangar-sample-comparison-175.png','flight-hud-contrast-175.png','settings-binding-cancel-175.png')) {
             if (-not (Test-Path (Join-Path $capture $name))) { throw "Missing native UI capture: $name" }
           }
       - name: Capture actual high-scale practice HUD and contact feedback
@@ -165,6 +165,26 @@ jobs:
           if ($code -ne 0 -or -not ($log | Select-String '^Q16 hands-on practice timed source, shield impact, rail and pause passed$') -or -not ($log | Select-String '^C14 optional briefing, all live Core practice beats, skip and no bank passed$') -or ($log | Select-String '^SCRIPT ERROR:|^ERROR:')) { throw 'Native practice UI verification failed' }
           foreach ($name in @('practice-coach-steer-175.png','practice-coach-shield-feedback-175.png')) {
             if (-not (Test-Path (Join-Path $capture $name))) { throw "Missing native practice capture: $name" }
+          }
+      - name: Capture actual current boss salvage choice panels
+        if: matrix.mode == 'normal'
+        shell: pwsh
+        run: |
+          $profile = Join-Path $env:RUNNER_TEMP 'native-salvage-generated-profile'
+          $env:APPDATA = $profile
+          $env:XDG_DATA_HOME = $profile
+          $capture = Join-Path $env:RUNNER_TEMP 'lifecycle-evidence/native-ui'
+          $env:RC7_UI_CAPTURE_DIR = $capture
+          New-Item -ItemType Directory -Force $profile, $capture | Out-Null
+          $script = (Resolve-Path tools/rc7_salvage_presentation_smoke.gd).Path
+          $pack = Join-Path $env:RUNNER_TEMP 'lifecycle-pack/ProjectStarfall.pck'
+          $log = & "$env:GODOT_EXACT" --audio-driver Dummy --main-pack $pack --fixed-fps 60 --script $script 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          $log | Out-File (Join-Path $capture 'salvage-verification.log') -Encoding utf8
+          if ($code -ne 0 -or -not ($log | Select-String '^RC7 SALVAGE UI offers=4 failures=0$') -or ($log | Select-String '^SCRIPT ERROR:|^ERROR:')) { throw 'Native salvage UI verification failed' }
+          foreach ($name in @('salvage-orbital_defense-175.png','salvage-event_horizon-175.png')) {
+            if (-not (Test-Path (Join-Path $capture $name))) { throw "Missing native salvage capture: $name" }
           }
       - uses: actions/upload-artifact@v4
         with:
