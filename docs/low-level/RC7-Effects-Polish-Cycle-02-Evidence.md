@@ -1,0 +1,26 @@
+# RC7 effects polish cycle 02 — readable arrival and impact cues
+
+## Scope and restrictions
+
+Initial predecessor: effects cycle 01 candidate `d3b00c7ffcd9d754c82217254640d733a9217874` (#557). All changes are local presentation and additive verification. No gameplay timing, target radius, banked progression, loot eligibility, enemy behavior, source proof, hazard geometry, warning duration, or release change. No external media or new generated raster assets.
+
+## Fresh findings and fixes
+
+- Side-entry guide was a directionless short line and Low effects did not reduce arrival brightness/motion. Keep its exact scheduled cue, origin clamp, length and warning interval: add an inward-pointing compact 7×10 px arrowhead aligned with the actual scheduled route segment (including mirrored side entrants), with a narrow dark backing. Reduced Flash and Low share steady brightness and suppress decorative entrant engine traces; Standard retains its previous brightness progression.
+- Low effects still emitted temporary mounted-weapon flashes and animated volatile-fuse color. Suppress optional short fitting pulses under Low as well as Reduced Flash, preserving Crossline's meaningful side indicator, actual fire cadence and projectile appearance. Volatile cell stays visible and steady, without changing fuse duration, source or danger.
+- Friendly target mark and hostile signal-mark ring ignored High Contrast. Use the existing white High Contrast ink with the original distinct marker shapes.
+- The previous bright white shield ring already contained white impact glints in High Contrast, making the color change alone ineffective. Add two isolated 4px radial impact sparks at the existing shield perimeter, only on an actual recent blocked shot in Standard/High Contrast. No new ring, radius or damage; Low and Reduced Flash omit them.
+
+## Actual optional native graphical witness
+
+Add `tools/rc7_combat_feedback_capture.gd` under the separate label `rc7-vfx-feedback-probe` in the existing exact-head native lifecycle workflow's Bullet Campaign worker. It runs only when opted in, after the existing lifecycle command; no original checks, assertions, job names, pack/source verification, or required gates are replaced. The generated historical profile archive is hash-verified by the existing workflow, the native witness separately confirms its inner file SHA-256, uses a fresh private profile, and launches the exact candidate package through the actual Campaign and Hangar buttons. No user save or synthetic combat outcome is introduced.
+
+The pilot advances actual ship movement/fire and projectile, collection, and shield authority. Once the actual event occurs, physics is frozen only for evidence rendering. For each of Standard, High Contrast, Reduced Flash and Low, A/B/A compares the local pixel crop with the single actual cosmetic event temporarily absent and restored; compare actual ROI hashes, require visible pixels for real death/collection in all four, and require shield glint pixels only in Standard and High Contrast. Verify actual actor positions/health, run values, pending recovery, loot positions, budget debit/receipt hash, source signature, and effect state unchanged after restoration. Return using the real nonbanking sortie action. Verify fixture, memory and profile save bytes unchanged. The diagnostic must produce all 12 exact pixel cases and 27 actual gameplay screenshots (24 paired outcome/impact frames plus 3 arrival frames); a missing or failed optional result is not native evidence even though existing lifecycle artifacts are still uploaded.
+
+## Local verification and limitations
+
+Pinned Godot `4.7.2.stable.official.ed1daf0bf`, headless Linux. Initial matching-editor `--pack-only` local candidate built and passed isolated RC7 cyclic entry, with fallback certified-bank source admission. It is not a native Windows qualification.
+
+The actual exported logic-only optional witness ran twice using the same real menu/Hangar path. Final logical search (no pixels claimed) admitted original first-bank roots: Orbital `000000000000000000000000000005dd`, q2236; Hive `000000000000000000000000000005e0`, q4898. It witnessed actual scheduled first-left arrival (origin 286/-40, lead .233s), lethal impact (286/96.77, t1.933s), actual weapon tier 2→3 recovery (489.49/836.51, t52.15s), and fully in-field shield impact on real protected Hive carrier `r21_1_2_carrier` (360/82.5, HP12, impact t2.75s). Original source and receipts were admitted with no fabricated actors/pickups or changed save/profile. Both logical witness runs reported zero failures. R10 original living actor and role checks plus new route-direction/arrow-bound and steady accessibility assertions passed 13 real mounted rows, 42 cues, 40 arrivals, 1354 concealed observations and 8 roles with zero failures.
+
+A local Xorg dummy display failed to establish sockets; no local graphical capture is claimed. Cloud computer reset in final rebuild after the final 4px high-contrast spark source addition; the tested pre-spark local package and logical witness evidence is diagnostic only. The final candidate requires exact CI and the opt-in native proof. All candidate files were recovered from durable shared copies, with only the final additive receipt hash assertion and optional artifact-preserving step behavior added after recovery. No release.

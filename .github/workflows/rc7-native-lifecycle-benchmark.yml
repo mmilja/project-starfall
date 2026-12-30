@@ -215,6 +215,48 @@ jobs:
           if ($result.display -ne 'Windows' -or $result.cases.Count -ne 4 -or -not $result.profile_unchanged -or $result.failures.Count -ne 0) { throw 'Optional underlay diagnostic incomplete; do not infer a candidate optimization' }
           $result | ConvertTo-Json -Depth 20 | Out-File (Join-Path $out 'underlay-diagnostic.json') -Encoding utf8
           if (-not $result.parity) { Write-Warning 'Underlay pixel/focus parity was not established; reject optimization' }
+      # Separate opt-in graphical witness. No synthetic combat event or
+      # changes to the earlier lifecycle/progression/qualification steps.
+      - name: Capture actual accepted combat feedback and accessibility pixels
+        if: matrix.mode == 'bullet_campaign' && contains(github.event.pull_request.labels.*.name, 'rc7-vfx-feedback-probe')
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          $profile = Join-Path $env:RUNNER_TEMP 'native-vfx-generated-profile'
+          $env:APPDATA = $profile
+          $env:LOCALAPPDATA = Join-Path $profile 'local'
+          $env:XDG_DATA_HOME = $profile
+          $env:XDG_CONFIG_HOME = Join-Path $profile 'config'
+          $env:XDG_CACHE_HOME = Join-Path $profile 'cache'
+          $env:PERF_FIXTURE = $env:PERF_GENERATED_PROFILE
+          $out = Join-Path $env:RUNNER_TEMP 'lifecycle-evidence/native-vfx'
+          $env:RC7_VFX_CAPTURE_DIR = $out
+          New-Item -ItemType Directory -Force $profile, $out | Out-Null
+          $script = (Resolve-Path tools/rc7_combat_feedback_capture.gd).Path
+          $pack = Join-Path $env:RUNNER_TEMP 'lifecycle-pack/ProjectStarfall.pck'
+          $log = & "$env:GODOT_EXACT" --audio-driver Dummy --main-pack $pack --fixed-fps 60 --script $script 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          $log | Out-File (Join-Path $out 'verification.log') -Encoding utf8
+          $markers = @($log | Select-String '^VFX WITNESS ')
+          if ($code -ne 0 -or $markers.Count -ne 1 -or ($log | Select-String '^SCRIPT ERROR:|^ERROR:')) { throw 'Opt-in actual feedback witness failed' }
+          $result = $markers[0].Line.Substring('VFX WITNESS '.Length) | ConvertFrom-Json
+          if ($result.display -ne 'Windows' -or $result.logic_only -or $result.sources.Count -ne 2 -or $result.receipts.Count -lt 4 -or $result.pixels.Count -ne 12 -or -not $result.profile_unchanged -or $result.failures.Count -ne 0) { throw 'Actual graphical witness incomplete' }
+          foreach ($kind in @('death','pickup','shield')) {
+            foreach ($style in @('standard','contrast','reduced','low')) {
+              $row = @($result.pixels | Where-Object { $_.kind -eq $kind -and $_.style -eq $style })
+              $visible = $kind -ne 'shield' -or $style -in @('standard','contrast')
+              if ($row.Count -ne 1 -or -not $row[0].restored -or (($row[0].changed_pixels -gt 0) -ne $visible)) { throw "Feedback pixels mismatch: $kind $style" }
+              $suffix = if ($kind -eq 'shield') { 'without-glints' } else { 'without-event' }
+              foreach ($image in @("$kind-$style.png","$kind-$style-$suffix.png")) {
+                if (-not (Test-Path (Join-Path $out $image))) { throw "Missing real gameplay capture: $image" }
+              }
+            }
+          }
+          foreach ($style in @('standard','contrast','low')) {
+            if (-not (Test-Path (Join-Path $out "arrival-$style.png"))) { throw "Missing real arrival witness: $style" }
+          }
+          $result | ConvertTo-Json -Depth 20 | Out-File (Join-Path $out 'feedback-witness.json') -Encoding utf8
       - uses: actions/upload-artifact@v4
         with:
           name: rc7-lifecycle-${{ matrix.mode }}-${{ github.event.pull_request.head.sha || github.sha }}

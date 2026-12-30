@@ -2119,7 +2119,8 @@ func _primary_fired() -> void:
 
 
 func _pulse_fitting(slot: String) -> void:
-	if not get_node("/root/LocalProfile").profile.settings.get("Reduced flash", false):
+	var visual: Dictionary = get_node("/root/LocalProfile").profile.settings
+	if not visual.get("Reduced flash", false) and visual.get("Gameplay Effects", "Standard") != "Low":
 		_fittings.pulse(slot)
 
 
@@ -3220,7 +3221,7 @@ func _draw() -> void:
 						draw_line(center + Vector2(26 * side, y), center + Vector2(32 * side, y - 5), Color.WHEAT, 3)
 		for fuse in _waves.volatile_fuses():
 			var progress:=clampf(inverse_lerp(float(fuse.armed_at),float(fuse.commit_at),run.elapsed_time),0.0,1.0)
-			var ink:=Color.WHITE if visual.get("High contrast",false) else (Color("ffd28b") if visual.get("Reduced flash",false) else Color("d98b6f").lerp(Color("fff0d6"),progress))
+			var ink:=Color.WHITE if visual.get("High contrast",false) else (Color("ffd28b") if visual.get("Reduced flash",false) or visual.get("Gameplay Effects","Standard")=="Low" else Color("d98b6f").lerp(Color("fff0d6"),progress))
 			# Physical detached cells retain the actual death anchor. The
 			# steady bright charge is not a full-screen danger overlay.
 			draw_texture_rect(VolatileIntent.volatile_cell_texture(),Rect2(fuse.origin-Vector2(22,16),Vector2(44,32)),false,ink)
@@ -3347,7 +3348,7 @@ func _draw() -> void:
 		if bolt.curve != null and visual.get("Core threat sources", false) and bolt.age <= 0.18:
 			bolt.curve.draw_source(self, visual, true)
 		if bolt.demonstration_effect==&"mark":
-			draw_arc(bolt.position,7.0,0.0,TAU,16,Color("f7c888"),2.0,true)
+			draw_arc(bolt.position,7.0,0.0,TAU,16,Color.WHITE if visual.get("High contrast",false) else Color("f7c888"),2.0,true)
 		elif bolt.shieldable:
 			var ink := Color.WHITE if visual.get("High contrast",false) else BOLT_COLOR
 			if visual.get("Core threat sources",false):

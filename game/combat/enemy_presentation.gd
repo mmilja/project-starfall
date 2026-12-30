@@ -147,9 +147,21 @@ static func arrivals(director: Wave) -> Array[Dictionary]:
 		result.append({"id":event.id,"origin":at,"lead":lead,"direction":direction})
 	return result
 
+# These are local presentation points, never an authored route or collision
+# path. A fixed-size arrow indicates the direction, including side entry.
+static func arrival_arrow(at: Vector2, forward: Vector2) -> PackedVector2Array:
+	var rear := at - forward * 7.0
+	var side := forward.orthogonal() * 5.0
+	return PackedVector2Array([rear + side, at, rear - side])
+
+static func arrival_strength(lead: float, visual: Dictionary) -> float:
+	if visual.get("High contrast", false): return .68
+	if visual.get("Reduced flash",false) or visual.get("Gameplay Effects","Standard")=="Low": return .48
+	return lerpf(.20,.53,1.0-clampf(lead/ARRIVAL_LEAD,0.0,1.0))
+
 static func draw_arrivals(canvas: Node2D, director: Wave, visual: Dictionary) -> void:
 	var high:bool = visual.get("High contrast",false)
-	var reduced:bool = visual.get("Reduced flash",false)
+	var reduced:bool = visual.get("Reduced flash",false) or visual.get("Gameplay Effects","Standard")=="Low"
 	var ink := Color.WHITE if high else Color("b4c6de")
 	var field := director._field
 	for cue in arrivals(director):
@@ -157,8 +169,15 @@ static func draw_arrivals(canvas: Node2D, director: Wave, visual: Dictionary) ->
 		# Reduced flash keeps a still luminance, not pulsing or migrating.
 		var at:Vector2 = cue.origin.clamp(field.position+Vector2(24,30),field.end-Vector2(24,30))
 		var forward:Vector2 = cue.direction
-		var strength:float = .68 if high else (.48 if reduced else lerpf(.20,.53,1.0-cue.lead/ARRIVAL_LEAD))
-		canvas.draw_line(at-forward*17.0,at,Color(ink,strength),2.0,true)
+		var strength := arrival_strength(cue.lead, visual)
+		var tail := at-forward*17.0
+		var arrow := arrival_arrow(at,forward)
+		# A compact dark backing maintains readability on pale clouds;
+		# all strokes stay inside the original clamped entrance margin.
+		canvas.draw_line(tail,at,Color("172330"),4.0,true)
+		canvas.draw_polyline(arrow,Color("172330"),4.0,true)
+		canvas.draw_line(tail,at,Color(ink,strength),2.0,true)
+		canvas.draw_polyline(arrow,Color(ink,strength),2.0,true)
 	if reduced:return
 	# Local engine traces indicate actual motion, avoiding replacement paths
 	# or an unearned glimpse of a concealed enemy. No hit body is faded.
