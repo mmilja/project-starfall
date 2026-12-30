@@ -33,7 +33,7 @@ class TrialStrip:
 			for index in mini(shield_cap,4):
 				var x:=177.0+index*18.0
 				_slot(PackedVector2Array([Vector2(x-7,6),Vector2(x+7,6),Vector2(x+5,19),Vector2(x,24),Vector2(x-5,19)]),index<shields,tint,quiet)
-	
+
 
 const TRIAL_ALPHA:=0.82
 const PANEL_INK:=Color("101c2a")

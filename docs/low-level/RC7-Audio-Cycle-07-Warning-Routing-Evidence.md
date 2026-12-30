@@ -1,6 +1,6 @@
 # RC7 audio cycle 07 — independent warning routing
 
-**Status:** implementation candidate; not yet qualified.  
+**Status:** implementation candidate; not yet qualified.
 **Decision:** retain the existing warning, effects and music mix and authored cues. Correct export-time bus availability, not attack timing, gameplay or the volume control.
 
 ## Confirmed predecessor defect (cycle 06)
