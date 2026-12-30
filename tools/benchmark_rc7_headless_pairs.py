@@ -24,15 +24,13 @@ PAIRS = {
         ("r34_bullet_campaign_smoke.gd", r"^R34 full Bullet actual pairs=12 min=[0-9.]+ max_delta=[0-9.]+ entry=6 pressure_hits=[0-9]+ failures=0$"),
         ("s13a_hive_strategy_campaign_smoke.gd", r"^S13a actual Hive strategic clears=2 failures=0$"),
     ),
-}
-# The counterbalanced timing workflow remains independently opt-in.
-BENCHMARK_PAIRS = {
-    **PAIRS,
     "orbital-colony-qualification": (
         ("c25r_orbital_qualification_smoke.gd", r"^C25r Orbital qualification rows=64 paid_fits=2 failures=0$"),
         ("c26r_colony_qualification_smoke.gd", r"^C26r Colony qualification rows=44 slow=8 alternate=2 failures=0$"),
     ),
 }
+# The counterbalanced timing workflow remains independently opt-in.
+BENCHMARK_PAIRS = {**PAIRS}
 # These two original Windows commands do not specify a scene argument.
 # Every existing mandatory pair retains its original trailing scene.
 NO_SCENE_PAIRS = {"orbital-colony-qualification"}
@@ -213,6 +211,44 @@ def verify_orbital_live_parity(samples, output):
             "aggregate_marker_sha256": {
                 str(k): hashlib.sha256(v[1]).hexdigest() for k, v in fixed.items()},
             "distinct_live_roots": len(live_roots), "live_rows": live_rows}
+
+
+def verify_required_orbital_live(result, output):
+    """Validate single original qualification; no synthetic parity."""
+    if not result["passed"] or len(result["cases"]) != 2:
+        raise ValueError("Missing or failed original qualification")
+    roots = set()
+    evidence = []
+    for index, case in enumerate(result["cases"]):
+        script, marker = PAIRS["orbital-colony-qualification"][index]
+        name = f"required-{Path(script).stem}.log"
+        if case["log"] != name or not case["passed"] or case["returncode"] != 0:
+            raise ValueError("Wrong or failed original qualification log")
+        raw = (output / name).read_bytes()
+        if hashlib.sha256(raw).hexdigest() != case["log_sha256"]:
+            raise ValueError("Retained raw log hash mismatch")
+        if not verify(case["returncode"], raw.decode("utf-8-sig").replace("\r\n", "\n"), marker):
+            raise ValueError("Original marker/error check failed")
+        lines = raw.splitlines(keepends=True)
+        count, start, kinds, decision = LIVE_LAYOUTS[index]
+        if len(lines) != count or len(kinds) != count - start - 2:
+            raise ValueError("Unexpected original qualification log layout")
+        if not lines[-2].startswith((decision + " decision ").encode()) or not re.fullmatch(marker.encode(), lines[-1].rstrip(b"\r\n")):
+            raise ValueError("Unexpected aggregate decision/marker")
+        aggregate = json.loads(lines[-2].split(b" decision ", 1)[1], object_pairs_hook=unique_json_pairs)
+        if aggregate.get("public_hold") is not True:
+            raise ValueError("Public completion hold missing")
+        for i, kind in enumerate(kinds):
+            row = require_live_row(lines[start + i], kind, index == 0)
+            if row["seed_root"] in roots:
+                raise ValueError("Authenticated seed reused across independent attempts")
+            roots.add(row["seed_root"])
+        evidence.append({"script": script,
+                         "deterministic_prefix_sha256": hashlib.sha256(b"".join(lines[:start])).hexdigest(),
+                         "aggregate_marker_sha256": hashlib.sha256(b"".join(lines[-2:])).hexdigest()})
+    if len(roots) != 3:
+        raise ValueError("Missing authenticated route proof")
+    return {"passed": True, "distinct_live_roots": 3, "cases": evidence}
 
 
 def main():

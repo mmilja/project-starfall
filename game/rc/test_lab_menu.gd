@@ -92,7 +92,7 @@ func _ready() -> void:
 	var seed_label:=Label.new();seed_label.text="Repeatable seed (1–999999999)";seed_label.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;packet_controls.add_child(seed_label)
 	var seed_row:=HFlowContainer.new();packet_controls.add_child(seed_row)
 	seed_text=LineEdit.new();seed_text.text="1";seed_text.max_length=9;seed_text.custom_minimum_size.x=125;seed_text.size_flags_horizontal=Control.SIZE_EXPAND_FILL;seed_row.add_child(seed_text)
-	load_packets=Button.new();load_packets.text="Load packets";ThemeRC.action(load_packets,scale,"secondary","restart",Scope.cyclic_active());seed_row.add_child(load_packets)
+	load_packets=Button.new();load_packets.text="Load encounters" if Scope.cyclic_active() else "Load packets";ThemeRC.action(load_packets,scale,"secondary","restart",Scope.cyclic_active());seed_row.add_child(load_packets)
 	if Scope.cyclic_active():
 		# Reserve both captions up front, avoiding a clipped or shifting row.
 		ThemeRC.require_full_caption(load_packets,"Preparing encounters…")
@@ -136,8 +136,8 @@ func _ready() -> void:
 		rank.accessibility_name="Entry weapon tier"
 		seed_text.accessibility_name="Repeatable encounter seed"
 		seed_text.accessibility_description="Whole number from 1 to 999999999."
-		packet.accessibility_name="Encounter packet"
-		load_packets.accessibility_name="Load packets"
+		packet.accessibility_name="Encounter"
+		load_packets.accessibility_name="Load encounters"
 		launch.accessibility_name="Launch test"
 		status.accessibility_name="Test readiness"
 		# Ellipsis removes the text from minimum-size calculation. Both actual
@@ -314,7 +314,7 @@ func _invalidate_packet_preview()->void:
 	_packet_load_generation+=1
 	_packet_load_pending=false
 	if Scope.cyclic_active() and is_instance_valid(load_packets):
-		load_packets.disabled=false;load_packets.text="Load packets"
+		load_packets.disabled=false;load_packets.text="Load encounters"
 	packet_preview={};_packet_preview_key=[];packet.clear()
 
 func _request_packets()->void:
@@ -332,7 +332,7 @@ func _request_packets()->void:
 	await get_tree().process_frame
 	if not is_inside_tree() or generation!=_packet_load_generation or not isolate.button_pressed or requested!=_preview_key():return
 	_packet_load_pending=false
-	load_packets.text="Load packets";load_packets.disabled=false
+	load_packets.text="Load encounters" if Scope.cyclic_active() else "Load packets";load_packets.disabled=false
 	_load_packets()
 
 func _calibration_name()->String:
@@ -480,18 +480,29 @@ func _refresh() -> void:
 	if Scope.cyclic_active():
 		load_packets.disabled=_packet_load_pending or not _seed_valid()
 		packet.disabled=_packet_load_pending or not selected
-		packet.accessibility_description="Choose an encounter packet." if not packet.disabled else "Load packets for a valid seed first."
+		# A disabled, empty selector formerly looked broken. Show a literal
+		# placeholder only when there are no real rows; never inject metadata.
+		if packet.item_count==0:
+			packet.text="Preparing encounters…" if _packet_load_pending else ("Enter a valid seed first" if not _seed_valid() else "Load encounters first")
+		packet.accessibility_description="Choose an encounter to practice." if not packet.disabled else packet.text+". No encounters available to select."
+		packet.tooltip_text=packet.accessibility_description
 		load_packets.accessibility_description="Preparing encounter list." if _packet_load_pending else ("Enter a whole number from 1 to 999999999." if not _seed_valid() else ("The current seed and route are loaded." if selected else "Prepare encounters for the selected route and repeatable seed."))
 		load_packets.tooltip_text=load_packets.accessibility_description
+	if Scope.cyclic_active():
+		packet_hint.tooltip_text=""
+		packet_hint.accessibility_description=""
 	if isolate.button_pressed:
 		if Scope.cyclic_active() and not _seed_valid():
 			packet_hint.text="Enter a whole number from 1 to 999999999."
 			if info.ok:status.text="Enter a valid encounter seed."
 		elif selected:
 			var row:Dictionary=packet.get_selected_metadata()
-			packet_hint.text="%d quarter-points · exact repeat · practice only"%row.debit_q
+			packet_hint.text="Same seed, same encounter · practice only" if Scope.cyclic_active() else "%d quarter-points · exact repeat · practice only"%row.debit_q
+			if Scope.cyclic_active():
+				packet_hint.tooltip_text="%d quarter-points · exact repeat · practice only"%row.debit_q
+				packet_hint.accessibility_description=packet_hint.tooltip_text
 		else:
-			packet_hint.text="Load a valid seed to select a self-contained packet."
+			packet_hint.text=("Preparing the encounter list…" if _packet_load_pending else "Choose a seed, then load encounters.") if Scope.cyclic_active() else "Load a valid seed to select a self-contained packet."
 			if info.ok:status.text="Choose an encounter first."
 	else:packet_hint.text=""
 	if Scope.cyclic_active():

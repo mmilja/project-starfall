@@ -166,8 +166,8 @@ def read_blocks(text: str):
 
 
 def required_pair_registry(text: str, direct_steps):
-    """Expand only the four exact reviewed full-checkpoint pairs for focused selection."""
-    from benchmark_rc7_headless_pairs import PAIRS, ERROR
+    """Expand only the five exact reviewed full-checkpoint pairs for focused selection."""
+    from benchmark_rc7_headless_pairs import PAIRS, ERROR, NO_SCENE_PAIRS
     gate = 'tools/run_rc7_headless_pair_gate.py'
     specs = {
         'hive': ('windows-rc2-integration',
@@ -186,6 +186,10 @@ def required_pair_registry(text: str, direct_steps):
                                'Verify R34 and S13a actual matched Normal Bullet and Hive strategic campaigns on Windows',
                                (('r34_bullet_campaign_smoke.gd','Verify R34 actual six matched Normal Bullet sectors and pressure on Windows','r34-full-bullet-campaign'),
                                 ('s13a_hive_strategy_campaign_smoke.gd','Verify S13a actual Hive strategic campaign authority on Windows','s13a-hive-strategy'))),
+        'orbital-colony-qualification': ('windows-normal-core',
+                         'Verify C25r and C26r actual Orbital and Colony qualification on Windows',
+                         (('c25r_orbital_qualification_smoke.gd','Verify C25r actual Orbital Core candidate and measured recovery on Windows','c25r-orbital-qualification-profile'),
+                          ('c26r_colony_qualification_smoke.gd','Verify C26r actual Colony Core candidate and measured recovery on Windows','c26r-colony-qualification-profile'))),
     }
     if set(PAIRS) != set(specs) or len(re.findall(r'(?i)\brun_rc7_headless_pair_gate\.py\b', text)) != len(specs):
         raise ValueError('Required measured pair contract missing or duplicated')
@@ -220,7 +224,7 @@ def required_pair_registry(text: str, direct_steps):
             command='\n'.join([
                 f"$env:APPDATA = Join-Path $env:RUNNER_TEMP '{profile}'",
                 f'$pilot = (Resolve-Path tools/{script}).Path',
-                '$log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot res://rc/private_core_entry.tscn 2>&1',
+                '$log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot' + ('' if pair in NO_SCENE_PAIRS else ' res://rc/private_core_entry.tscn') + ' 2>&1',
                 '$code = $LASTEXITCODE',
                 '$log | Write-Output',
                 f'if ($code -ne 0 -or ($log | Select-String \'{ERROR.pattern}\') -or -not ($log | Select-String \'{marker}\')) {{ throw "Required {script} focused verification failed" }}',
@@ -233,7 +237,7 @@ def required_pair_registry(text: str, direct_steps):
 def self_test_required_pairs(text, steps):
     from benchmark_rc7_headless_pairs import PAIRS
     pairs = required_pair_registry(text, read_blocks(text))
-    assert len(pairs) == 8 and {next(iter(names)) for _,names,_,_ in pairs} == {script for pair in PAIRS.values() for script,_ in pair}
+    assert len(pairs) == 10 and {next(iter(names)) for _,names,_,_ in pairs} == {script for pair in PAIRS.values() for script,_ in pair}
     for _,names,command,eligible in pairs:
         assert eligible and len(names)==1
         script=next(iter(names))
@@ -242,7 +246,14 @@ def self_test_required_pairs(text, steps):
     hive_block=re.search(r'(?ms)^      - name: Verify S13b2 and S13c.*?(?=^  windows-|\Z)',text).group(0)
     paced_block=re.search(r'(?ms)^      - name: Verify R38 and S16.*?(?=^  windows-|\Z)',text).group(0)
     bullet_block=re.search(r'(?ms)^      - name: Verify R34 and S13a.*?(?=^      - name: Verify private Core RC source editor entry and ordinary save isolation)',text).group(0)
+    orbital_block=re.search(r'(?ms)^      - name: Verify C25r and C26r.*?(?=^      - name: Verify C27r actual Crimson)',text).group(0)
     mutations = [
+        text.replace(orbital_block,'',1),
+        text.replace(orbital_block,orbital_block+orbital_block,1),
+        text.replace('--pair orbital-colony-qualification','--pair wrong',1),
+        text.replace("throw 'Required orbital-colony-qualification source verification failed'","Write-Host ignored",1),
+        text + "\n      - name: Duplicate C25r\n        shell: pwsh\n        run: |\n          $pilot = (Resolve-Path tools/c25r_orbital_qualification_smoke.gd).Path\n          & $env:GODOT_EDITOR --headless --path game --script $pilot\n",
+        text + "\n      - name: Duplicate C26r\n        shell: pwsh\n        run: |\n          $pilot = (Resolve-Path tools/c26r_colony_qualification_smoke.gd).Path\n          & $env:GODOT_EDITOR --headless --path game --script $pilot\n",
         text.replace(bullet_block,'',1),
         text.replace(bullet_block,bullet_block+bullet_block,1),
         text.replace('--pair bullet-normal-hive','--pair wrong',1),
@@ -275,6 +286,12 @@ def self_test_required_pairs(text, steps):
         assert engine and full and not any(native in cmd or companion in cmd for _,cmd in selected)
         selected,engine,_=plan(["tools/"+companion],steps,lambda _:True)
         assert engine and any(companion in cmd for _,cmd in selected) and not any(native in cmd for _,cmd in selected)
+
+    for script,companion in [("c25r_orbital_qualification_smoke.gd","c26r_colony_qualification_smoke.gd"),("c26r_colony_qualification_smoke.gd","c25r_orbital_qualification_smoke.gd")]:
+        selected,engine,_=plan(["tools/"+script],steps,lambda _:True)
+        assert engine and sum(script in cmd for _,cmd in selected)==1 and not any(companion in cmd for _,cmd in selected)
+        command=next(cmd for _,cmd in selected if script in cmd)
+        assert '--script $pilot 2>&1' in command and 'res://rc/private_core_entry.tscn' not in command
 
 
 def rc7_native_registry(text: str):

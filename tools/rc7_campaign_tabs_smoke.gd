@@ -1907,6 +1907,8 @@ func verify()->void:
 		var load_before:Rect2=lab.load_packets.get_global_rect()
 		caption_visible(lab.load_packets)
 		check(Rect2(Vector2.ZERO,root.get_visible_rect().size).encloses(load_before) and load_before.position.x>=seed_frame.position.x and load_before.end.x<=seed_frame.end.x and not lab.seed_text.get_global_rect().intersects(load_before),"Focused explicit Load action fits beside seed at every scale")
+		check(lab.load_packets.text=="Load encounters" and lab.load_packets.accessibility_name=="Load encounters" and lab.packet.text=="Load encounters first" and lab.packet.item_count==0 and lab.packet.selected==-1 and lab.packet.accessibility_name=="Encounter" and lab.packet_hint.text=="Choose a seed, then load encounters.","Empty isolated encounter explicitly shows what to load without a fake row")
+		check(lab.packet.size.x>=lab.packet.get_theme_font("font").get_string_size(lab.packet.text,HORIZONTAL_ALIGNMENT_LEFT,-1,lab.packet.get_theme_font_size("font_size")).x+lab.packet.get_theme_stylebox("normal").get_minimum_size().x+32.0,"Empty encounter placeholder fits its selector")
 		if scale in [100,175]:await capture_panel("test-lab-isolated-ready-%d"%scale)
 		check(lab.packet_preview.is_empty() and lab.packet.disabled and lab.launch.disabled and not lab._packet_load_pending,"Switching to isolated mode never compiles a source before explicit Load")
 		lab.sector.select(1);lab.sector.item_selected.emit(1)
@@ -1917,21 +1919,27 @@ func verify()->void:
 			lab.seed_text.text=bad;lab.seed_text.text_changed.emit(bad)
 			check(lab.load_packets.disabled and lab.packet.disabled and lab.launch.disabled and "valid encounter seed" in lab.status.text,"Invalid input visibly rejected")
 			check("whole number" in lab.load_packets.accessibility_description and lab.load_packets.tooltip_text==lab.load_packets.accessibility_description and lab.launch.accessibility_description==lab.status.text,"Unavailable Load and Launch explain valid seed before action")
+			check(lab.packet.text=="Enter a valid seed first" and lab.packet.item_count==0 and lab.packet.selected==-1 and "valid seed" in lab.packet.accessibility_description,"Invalid seed explains empty encounter selector without fake metadata")
+			check(lab.packet.size.x>=lab.packet.get_theme_font("font").get_string_size(lab.packet.text,HORIZONTAL_ALIGNMENT_LEFT,-1,lab.packet.get_theme_font_size("font_size")).x+lab.packet.get_theme_stylebox("normal").get_minimum_size().x+32.0,"Empty encounter placeholder fits its selector")
 			var generation:int=lab._packet_load_generation
 			lab.seed_text.text_submitted.emit(bad);await process_frame;await process_frame
 			check(lab._packet_load_generation==generation and not lab._packet_load_pending and lab.packet_preview.is_empty(),"Invalid submitted seed never prepares a source")
 		lab.seed_text.text="2";lab.seed_text.text_changed.emit("2")
 		lab.load_packets.pressed.emit()
 		check(lab._packet_load_pending and lab.load_packets.disabled and lab.packet.disabled and lab.launch.disabled,"Explicit Load shows preparing before source work")
+		check(lab.packet.text=="Preparing encounters…" and lab.packet.item_count==0 and lab.packet.selected==-1 and lab.packet_hint.text=="Preparing the encounter list…","Pending encounter preparation visibly explains disabled empty selector")
+		check(lab.packet.size.x>=lab.packet.get_theme_font("font").get_string_size(lab.packet.text,HORIZONTAL_ALIGNMENT_LEFT,-1,lab.packet.get_theme_font_size("font_size")).x+lab.packet.get_theme_stylebox("normal").get_minimum_size().x+32.0,"Empty encounter placeholder fits its selector")
 		caption_visible(lab.load_packets)
 		check(is_equal_approx(lab.load_packets.get_global_rect().size.x,load_before.size.x),"Preparing caption reserves same seed row width")
 		lab.seed_text.text="3";lab.seed_text.text_changed.emit("3")
 		await process_frame;await process_frame;await process_frame
 		check(not lab._packet_load_pending and lab.packet_preview.is_empty() and lab.packet.disabled and lab.launch.disabled,"Changed seed cancels stale load request")
+		check(lab.load_packets.text=="Load encounters" and lab.packet.text=="Load encounters first" and lab.packet.item_count==0 and lab.packet.selected==-1 and lab.packet_hint.text=="Choose a seed, then load encounters.","Invalidated preview restores the empty explained selector")
 		lab.load_packets.pressed.emit();await process_frame;await process_frame;await process_frame
 		check(not lab._packet_load_pending and not lab.packet_preview.is_empty() and lab.packet.item_count>0 and not lab.packet.disabled and not lab.launch.disabled,"Explicit load produces selectable exact current source")
 		var preview:Dictionary=lab.packet_preview
 		check(lab.packet.item_count==preview.get("rows",[]).size(),"Exactly one player-facing label per original packet row")
+		check(lab.load_packets.text=="Load encounters" and lab.packet.text==lab.packet.get_item_text(lab.packet.selected) and lab.packet_hint.text=="Same seed, same encounter · practice only" and lab.packet_hint.tooltip_text=="%d quarter-points · exact repeat · practice only"%lab.packet.get_selected_metadata().debit_q and lab.packet_hint.accessibility_description==lab.packet_hint.tooltip_text,"Loaded encounter restores real row label and retains diagnostic quarter-points")
 		for i in lab.packet.item_count:
 			var row:Dictionary=lab.packet.get_item_metadata(i)
 			check(row==preview.rows[i],"Human-readable packet label preserves exact metadata")
