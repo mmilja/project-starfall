@@ -778,11 +778,46 @@ func check_audio_audition(live:Node,scale:int)->void:
 		menu._menu_scroll.ensure_control_visible(warning);await process_frame;await process_frame
 		await activate(warning)
 		check(audition.get("play_count")==3 and player!=null and player.bus==&"Warning Signals" and audition.get("last_bus")==&"Warning Signals" and audio_bus_facts()==buses and live.profile==untouched and FileAccess.get_file_as_bytes(live.save_path)==bytes,"Independent audible warning preview leaves Effects muted and profile unchanged")
+		var follow:=menu.options.find_child("WarningSignalsFollowEffects",true,false) as Button
+		check(follow!=null and follow.text=="Follow Effects" and "without resetting" in follow.accessibility_description,"Independent warning exposes a dedicated re-link with clear purpose")
+		if follow!=null:
+			menu._menu_scroll.ensure_control_visible(follow);await process_frame;await process_frame
+			caption_visible(follow)
+			check(menu._menu_scroll.get_global_rect().encloses(follow.get_global_rect()),"Re-link control fully visible at %d%%"%scale)
+			await capture_panel("settings-warning-relink-independent-%d"%scale)
+			var path:String=live.save_path
+			var previous:Dictionary=live.profile.duplicate(true)
+			var previous_bytes:=FileAccess.get_file_as_bytes(path)
+			var previous_buses:=audio_bus_facts()
+			live.save_path="user://nonexistent-settings-drag-directory/settings.save"
+			await click(follow)
+			live.save_path=path
+			check(live.profile==previous and FileAccess.get_file_as_bytes(path)==previous_bytes and audio_bus_facts()==previous_buses and follow.text=="Follow Effects" and warning_slider.value==65 and menu.message.visible and menu.message.text=="Save failed. Try again." and root.gui_get_focus_owner()==follow,"Failed warning re-link preserves data, audio, caption, focus and reports error")
+			if scale==100:await keyboard_activate(follow)
+			else:await joy_activate(follow)
+			var expected:=previous.duplicate(true)
+			expected.settings.erase("Warning Signals")
+			check(live.profile==expected and live.profile.settings.get("Effects")==0 and warning_slider.value==0 and warning_readout.text=="0%" and warning_hint.text=="Follows Effects until adjusted." and follow.text=="Following Effects" and root.gui_get_focus_owner()==follow and not menu.message.visible and FileAccess.get_file_as_bytes(path)!=previous_bytes and AudioServer.is_bus_mute(AudioServer.get_bus_index("Warning Signals")) and audition.get("play_count")==3 and store.profile==career,"Re-link removes only Warning override, restores linked mute, preserves focus, no autoplay")
+			menu._menu_scroll.ensure_control_visible(follow);await process_frame;await process_frame
+			await capture_panel("settings-warning-relink-linked-%d"%scale)
+			var linked_bytes:=FileAccess.get_file_as_bytes(path)
+			await activate(follow)
+			check(live.profile==expected and FileAccess.get_file_as_bytes(path)==linked_bytes and audition.get("play_count")==3,"Already linked action remains idempotent and silent")
+			effects_slider.value=40
+			await process_frame
+			# HSlider.value_changed supplies a float, and Access preserves valid numeric types.
+			expected.settings["Effects"]=40.0
+			check(live.profile==expected and not live.profile.settings.has("Warning Signals"),"Later Effects change writes only the exact float slider value; actual type=%s value=%s"%[type_string(typeof(live.profile.settings.get("Effects"))),live.profile.settings.get("Effects")])
+			check(warning_slider.value==40 and warning_readout.text=="40%" and follow.text=="Following Effects","Later Effects change reaches inherited Warning slider and caption; actual value=%s readout=%s caption=%s"%[warning_slider.value,warning_readout.text,follow.text])
+			check(not AudioServer.is_bus_mute(AudioServer.get_bus_index("Warning Signals")) and audition.get("play_count")==3,"Later Effects change reaches inherited Warning bus without autoplay; mute=%s play_count=%s"%[AudioServer.is_bus_mute(AudioServer.get_bus_index("Warning Signals")),audition.get("play_count")])
 		await activate(menu.options.get_node("OptionsPages/OptionsPageControls"))
 		check(not is_instance_valid(audition) and not is_instance_valid(player),"Leaving Audio frees actual preview player")
 		await activate(menu.options.get_node("OptionsPages/OptionsPageAudio"))
 		var reentered:Node=menu.options.find_child("AudioAudition",true,false)
 		check(reentered!=null and reentered.get("play_count")==0,"Returning to Audio creates fresh silent audition owner")
+		var reopened_follow:=menu.options.find_child("WarningSignalsFollowEffects",true,false) as Button
+		var reopened_warning:=menu.options.find_child("WarningSignals",true,false) as HSlider
+		check(reopened_follow!=null and reopened_follow.text=="Following Effects" and reopened_warning!=null and reopened_warning.value==40 and not live.profile.settings.has("Warning Signals"),"Reopened actual Audio retains inherited Warning state and value")
 	check(store.profile==career,"Auditions preserve exact campaign profile")
 	check(root.get_node("Access").save(original),"Restore exact generated audition settings")
 	if is_instance_valid(current_scene):current_scene.queue_free()

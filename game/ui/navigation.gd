@@ -1288,6 +1288,12 @@ func _refresh_warning_slider_display(values:Dictionary)->void:
 	if hint!=null:hint.text=help
 	warning.accessibility_description=help
 	warning.tooltip_text="Warning Signals — "+help
+	var follow:=options.find_child("WarningSignalsFollowEffects",true,false) as Button
+	if follow!=null:
+		follow.text="Following Effects" if linked else "Follow Effects"
+		follow.accessibility_name=follow.text
+		follow.accessibility_description="Warning volume already follows Effects." if linked else "Link warning volume to Effects without resetting other audio settings."
+		follow.tooltip_text=follow.accessibility_description
 	# A formerly muted bus may have become audible, including a linked
 	# Warning volume changed through Effects. Clear only audition feedback.
 	var access:=get_node("/root/Access")
@@ -1299,6 +1305,18 @@ func _refresh_warning_slider_display(values:Dictionary)->void:
 			status.hide()
 			status.text=""
 			if button!=null:button.accessibility_description=_audition_description(key);button.tooltip_text=button.accessibility_description
+
+func _follow_effects_volume()->void:
+	var profile:=get_node("/root/LocalProfile")
+	var values:Dictionary=profile.profile.settings.duplicate(true)
+	if not values.has("Warning Signals"):return
+	values.erase("Warning Signals")
+	if not get_node("/root/Access").save(values):
+		_settings_feedback("Save failed. Try again.")
+		return
+	_settings_feedback("")
+	_refresh_warning_slider_display(profile.profile.settings)
+
 
 func _audition_description(key:String)->String:
 	return ("Play a representative shield impact at the current Effects volume." if key=="Effects" else "Play a representative incoming Broadside warning at the current Warning Signals volume.")+" Does not save or change settings."
@@ -1324,6 +1342,7 @@ func _setting_slider(parent: Control, key: String, help: String, value: float, m
 	var widget:Control=controls
 	var sample:Button
 	var sample_status:Label
+	var follow:Button
 	if _current_ceramic() and is_instance_valid(audition) and key in ["Effects","Warning Signals"]:
 		var wrapper:=VBoxContainer.new()
 		wrapper.name=key.to_pascal_case()+"AuditionControls"
@@ -1344,6 +1363,15 @@ func _setting_slider(parent: Control, key: String, help: String, value: float, m
 		sample_status.add_theme_color_override("font_color",Color.WHITE if get_node("/root/LocalProfile").profile.settings.get("High contrast",false) else RCConsole.MUTED)
 		wrapper.add_child(sample_status)
 		sample_status.hide()
+		if key=="Warning Signals":
+			follow=Button.new()
+			follow.name="WarningSignalsFollowEffects"
+			var linked:bool=not get_node("/root/LocalProfile").profile.settings.has("Warning Signals")
+			follow.text="Following Effects" if linked else "Follow Effects"
+			follow.accessibility_name=follow.text
+			follow.accessibility_description="Warning volume already follows Effects." if linked else "Link warning volume to Effects without resetting other audio settings."
+			follow.tooltip_text=follow.accessibility_description
+			wrapper.add_child(follow)
 		widget=wrapper
 	_setting_row(parent, key, help, widget)
 	if is_instance_valid(sample):
@@ -1359,6 +1387,10 @@ func _setting_slider(parent: Control, key: String, help: String, value: float, m
 			if not audible:_ensure_audition_feedback_visible.call_deferred(sample_status)
 			sample.accessibility_description=_audition_description(key)+(" "+sample_status.text if not audible else "")
 			sample.tooltip_text=sample.accessibility_description)
+	if is_instance_valid(follow):
+		RCConsole.action(follow,_scale_percent,"secondary","audio",true)
+		RCConsole.require_full_caption(follow,"Following Effects")
+		follow.pressed.connect(_follow_effects_volume)
 	var drag := {"active": false}
 	var access := get_node("/root/Access")
 	var profile := get_node("/root/LocalProfile")

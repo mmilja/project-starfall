@@ -39,7 +39,7 @@ jobs:
       # Extended-pass PR comparisons use the exact prior integration tree;
       # manual dispatch still supports the published baseline or any SHA.
       STARFALL_PACKAGE_TIMINGS: "1"
-      PERF_BASELINE_COMMIT: ${{ github.event_name == 'pull_request' && 'df461c0c73592f0bb1140b57994f9fb76f1127f9' || inputs.baseline_commit || '' }}
+      PERF_BASELINE_COMMIT: ${{ github.event_name == 'pull_request' && '08a3bebf606fba02e2d678c763157b6d6ab9f33e' || inputs.baseline_commit || '' }}
     strategy:
       fail-fast: false
       matrix:
@@ -316,10 +316,21 @@ jobs:
         run: |
           $proof = Join-Path $env:RUNNER_TEMP 'lifecycle-evidence/native-dense-vfx'
           New-Item -ItemType Directory -Force $proof | Out-Null
-          $script = (Resolve-Path tools/rc7_dense_effects_readability_probe.gd).Path
+          $script = (Resolve-Path tools/rc7_hud_backing_readability_probe.gd).Path
+          $dense = Join-Path (Split-Path -Parent $script) 'rc7_dense_effects_readability_probe.gd'
           $helper = Join-Path (Split-Path -Parent $script) 'rc7_combat_feedback_capture.gd'
-          if (-not (Test-Path -LiteralPath $helper -PathType Leaf)) { throw 'Adjacent real-entry capture helper unavailable' }
-          if ((Get-Content -LiteralPath $script -TotalCount 1).Trim() -ne 'extends "rc7_combat_feedback_capture.gd"') { throw 'Dense probe must inherit the adjacent exact real-entry helper' }
+          if (-not (Test-Path -LiteralPath $dense -PathType Leaf) -or -not (Test-Path -LiteralPath $helper -PathType Leaf)) { throw 'Adjacent dense and real-entry capture helpers unavailable' }
+          if ((Get-Content -LiteralPath $script -TotalCount 1).Trim() -ne 'extends "rc7_dense_effects_readability_probe.gd"') { throw 'HUD probe must inherit the adjacent exact dense probe' }
+          if ((Get-Content -LiteralPath $dense -TotalCount 1).Trim() -ne 'extends "rc7_combat_feedback_capture.gd"') { throw 'Dense probe must inherit the adjacent exact real-entry helper' }
+          $probeBlobs = [ordered]@{}
+          foreach ($path in @($script,$dense,$helper)) {
+            $name = Split-Path -Leaf $path
+            $actualBlob = (git hash-object -- $path).Trim()
+            if ($LASTEXITCODE -ne 0 -or $actualBlob -notmatch '^[0-9a-f]{40}$') { throw "Cannot bind exact probe blob: $name" }
+            $treeBlob = (git rev-parse "HEAD:tools/$name").Trim()
+            if ($LASTEXITCODE -ne 0 -or $treeBlob -ne $actualBlob) { throw "Probe checkout does not match exact candidate tree: $name" }
+            $probeBlobs[$name] = $actualBlob
+          }
           $commit = (git rev-parse HEAD).Trim()
           if ($LASTEXITCODE -ne 0 -or $commit -notmatch '^[0-9a-f]{40}$' -or $env:PERF_BASELINE_COMMIT -notmatch '^[0-9a-f]{40}$') { throw 'Exact candidate and pinned predecessor required for dense evidence' }
           $env:PERF_FIXTURE = $env:PERF_GENERATED_PROFILE
@@ -329,6 +340,7 @@ jobs:
           $expected = @{ candidate = $commit; baseline = $env:PERF_BASELINE_COMMIT }
           $bindings = @{}
           $results = @{}
+          $hudResults = @{}
           foreach ($kind in @('baseline','candidate')) {
             $folder = if ($kind -eq 'baseline') { 'lifecycle-baseline' } else { 'lifecycle-pack' }
             $timing = Get-Content -LiteralPath (Join-Path $env:RUNNER_TEMP "$folder/packaging-timing.json") -Raw | ConvertFrom-Json
@@ -380,6 +392,29 @@ jobs:
                 $minFriendly = if ($state -eq 'dense') { 8 } else { 3 }
                 $minHostile = if ($state -eq 'dense') { 6 } else { 1 }
                 if ($row.friendly -lt $minFriendly -or $row.hostile -lt $minHostile -or $row.styles.Count -ne 4 -or $row.source -ne $source[0].source -or $row.receipts_sha256 -notmatch '^[0-9a-f]{64}$' -or $row.state_sha256 -notmatch '^[0-9a-f]{64}$' -or $row.semantic_state_sha256 -notmatch '^[0-9a-f]{64}$' -or $null -eq $row.semantic_state -or $row.actual_state.game.receipts_sha256 -ne $row.receipts_sha256 -or $row.actual_state.game.signature -ne $row.source -or $row.actual_state.game.time -ne $row.time -or $row.actual_state.primary -ne 'pulse_cannon' -or $row.actual_state.friendly.Count -lt $row.friendly -or $row.actual_state.hostile.Count -lt $row.hostile) { throw "Dense $kind real event/source/state mismatch: $mode $state" }
+                if ($mode -eq 'normal' -and $state -eq 'dense') {
+                  if (@($row.hud_backing_trial).Count -ne 4) { throw "Actual $kind HUD backing trial missing four style observations" }
+                  foreach ($hudStyle in @('standard','contrast','reduced','low')) {
+                    $hud = @($row.hud_backing_trial | Where-Object { $_.style -eq $hudStyle })
+                    if ($hud.Count -ne 1) { throw "Actual $kind HUD trial missing style: $hudStyle" }
+                    $view = $hud[0]
+                    $original = @($row.styles | Where-Object { $_.style -eq $hudStyle })
+                    if ($original.Count -ne 1 -or $view.opaque_sha256 -ne $original[0].full_sha256 -or $view.opaque_sha256 -notmatch '^[0-9a-f]{64}$' -or $view.alternative_sha256 -notmatch '^[0-9a-f]{64}$' -or $view.clear_sha256 -notmatch '^[0-9a-f]{64}$' -or -not $view.opaque_clone_equal -or -not $view.restored_equal -or -not $view.geometry_equal -or $view.outside_changes -ne 0 -or $view.trial_alpha -ne 0.82) { throw "Actual $kind HUD baseline/control/restore/geometry proof mismatch: $hudStyle" }
+                    if ($view.changed_pixels -lt 0 -or $view.core_ink_pixels -le 0 -or $view.core_ink_changed_pixels -lt 0 -or $view.core_ink_changed_pixels -gt $view.core_ink_pixels -or $view.contrast_samples -le 0 -or $view.min_opaque_neighbor_contrast -lt 1 -or $view.min_opaque_neighbor_contrast -gt 21 -or $view.min_trial_neighbor_contrast -lt 1 -or $view.min_trial_neighbor_contrast -gt 21 -or $view.meets_sampled_4_5_to_1 -ne ($view.min_trial_neighbor_contrast -ge 4.5) -or $view.human_readability_qualified -ne $false -or $view.overlapping_actor_roi_revealable_backing_pixels -lt 0 -or $view.overlapping_actor_roi_revealed_backing_pixels -lt 0 -or $view.overlapping_actor_roi_revealed_backing_pixels -gt $view.overlapping_actor_roi_revealable_backing_pixels) { throw "Actual $kind HUD contrast/reveal measurement schema invalid: $hudStyle" }
+                    if ($view.source_actor_id) {
+                      $owner = @($row.actual_state.game.actors | Where-Object { $_[1] -eq $view.source_actor_id })
+                      if ($owner.Count -ne 1 -or -not $view.actor_roi -or -not $view.panel_rect) { throw "Actual $kind HUD source actor ROI not tied to unique live actor: $hudStyle" }
+                    } elseif ($view.overlapping_actor_roi_revealable_backing_pixels -ne 0 -or $view.overlapping_actor_roi_revealed_backing_pixels -ne 0) { throw "Actual $kind HUD revealed pixels claimed without actor ROI: $hudStyle" }
+                    foreach ($variant in @('opaque','trial','clear-backing','restored')) {
+                      $file = Join-Path $out "normal-hud-$hudStyle-$variant.png"
+                      if (-not (Test-Path -LiteralPath $file -PathType Leaf) -or (Get-Item -LiteralPath $file).Length -le 0) { throw "Actual $kind HUD screenshot absent: $hudStyle $variant" }
+                    }
+                    $opaqueFile = Join-Path $out "normal-hud-$hudStyle-opaque.png"
+                    $restoredFile = Join-Path $out "normal-hud-$hudStyle-restored.png"
+                    if ((Get-FileHash -LiteralPath $opaqueFile -Algorithm SHA256).Hash -ne (Get-FileHash -LiteralPath $restoredFile -Algorithm SHA256).Hash) { throw "Actual $kind HUD opaque/restored PNG mismatch: $hudStyle" }
+                  }
+                  $hudResults[$kind] = [ordered]@{ status='observed'; source=$row.source; receipts_sha256=$row.receipts_sha256; semantic_state_sha256=$row.semantic_state_sha256; time=$row.time; observations=$row.hud_backing_trial }
+                }
                 foreach ($style in @('standard','contrast','reduced','low')) {
                   $view = @($row.styles | Where-Object { $_.style -eq $style })
                   if ($view.Count -ne 1 -or -not $view[0].restored -or $view[0].full_sha256 -notmatch '^[0-9a-f]{64}$' -or $view[0].draw_calls.samples -ne 30 -or $view[0].draw_calls.p50 -le 0 -or $view[0].draw_calls.p50 -gt $view[0].draw_calls.p95 -or $view[0].draw_calls.p95 -gt $view[0].draw_calls.max -or -not (Test-Path -LiteralPath (Join-Path $out "$mode-$state-$style.png"))) { throw "Dense $kind actual style/restore/draw samples incomplete: $mode $state $style" }
@@ -387,6 +422,10 @@ jobs:
                 }
               }
               if (-not $pressure[0].dense_witness) { Write-Warning "Dense threshold not observed for $kind $mode; sampled peaks friendly=$($pressure[0].sampled_peak_friendly), hostile=$($pressure[0].sampled_peak_hostile). No dense-proof claim." }
+            }
+            if (-not $hudResults.ContainsKey($kind)) {
+              $hudResults[$kind] = [ordered]@{ status='not_observed'; observations=@() }
+              Write-Warning "Actual $kind Normal dense HUD comparison not observed; no HUD backing conclusion."
             }
             if ((Get-FileHash -LiteralPath $env:PERF_FIXTURE -Algorithm SHA256).Hash.ToLowerInvariant() -ne $fixtureSha) { throw 'Dense witness fixture mutated' }
             $results[$kind] = $result
@@ -428,6 +467,17 @@ jobs:
             physical_gpu_measurement=$false
             human_readability_qualified=$false
           } | ConvertTo-Json -Depth 60 | Out-File (Join-Path $proof 'paired-dense-witness.json') -Encoding utf8
+          [ordered]@{
+            schema=1
+            bindings=$bindings
+            probe_blobs=$probeBlobs
+            fixture_sha256=$fixtureSha
+            baseline=$hudResults.baseline
+            candidate=$hudResults.candidate
+            opaque_layout_and_restoration_verified=($hudResults.baseline.status -eq 'observed' -and $hudResults.candidate.status -eq 'observed')
+            production_mutation=$false
+            human_readability_qualified=$false
+          } | ConvertTo-Json -Depth 60 | Out-File (Join-Path $proof 'paired-hud-backing-witness.json') -Encoding utf8
       # Optional audio mixer diagnosis, on the separate Expert Bullet worker.
       # Never substitute for the earlier lifecycle/progression/qualification gates.
       - name: Capture actual authored combat audio bus mix
@@ -526,8 +576,8 @@ jobs:
       # Separate causal source-editor/export boss routing witness; dense mix
       # remains independently opt-in on its own label.
       - name: Compare actual boss warning routing in source and packaged runtime
-        if: matrix.mode == 'expert_bullet_campaign' && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && contains(github.event.pull_request.labels.*.name, 'rc7-boss-routing-probe')
-        continue-on-error: true
+        if: matrix.mode == 'expert_bullet_campaign' && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && (contains(github.event.pull_request.labels.*.name, 'rc7-boss-routing-probe') || contains(github.event.pull_request.labels.*.name, 'rc7-boss-routing-strict'))
+        continue-on-error: ${{ !contains(github.event.pull_request.labels.*.name, 'rc7-boss-routing-strict') }}
         shell: pwsh
         run: |
           $out = Join-Path $env:RUNNER_TEMP 'lifecycle-evidence/native-boss-routing'
@@ -553,13 +603,16 @@ jobs:
           $tree = (git rev-parse 'HEAD^{tree}').Trim()
           $packHash = (Get-FileHash -LiteralPath $pack -Algorithm SHA256).Hash.ToLowerInvariant()
           $marker = 'RC7 AUDIO C07 BOSS ROUTING '
+          $strict = '${{ contains(github.event.pull_request.labels.*.name, 'rc7-boss-routing-strict') }}' -eq 'true'
+          [string[]]$strictArgs = @()
+          if ($strict) { $strictArgs = @('--','--require-correct-routing') }
           Use-IsolatedAudioProfile 'native-boss-routing-source-profile'
-          $sourceLog = & "$env:GODOT_EXACT" --audio-driver Dummy --path game --max-fps 60 --script $script res://rc/private_core_entry.tscn 2>&1
+          $sourceLog = & "$env:GODOT_EXACT" --audio-driver Dummy --path game --max-fps 60 --script $script res://rc/private_core_entry.tscn @strictArgs 2>&1
           $sourceCode = $LASTEXITCODE
           $sourceLog | Write-Output
           $sourceLog | Out-File (Join-Path $out 'source-verification.log') -Encoding utf8
           Use-IsolatedAudioProfile 'native-boss-routing-export-profile'
-          $exportLog = & "$env:GODOT_EXACT" --audio-driver Dummy --main-pack $pack --max-fps 60 --script $script 2>&1
+          $exportLog = & "$env:GODOT_EXACT" --audio-driver Dummy --main-pack $pack --max-fps 60 --script $script @strictArgs 2>&1
           $exportCode = $LASTEXITCODE
           $exportLog | Write-Output
           $exportLog | Out-File (Join-Path $out 'export-verification.log') -Encoding utf8
@@ -568,7 +621,7 @@ jobs:
           $source = if ($sourceMarkers.Count -eq 1) { $sourceMarkers[0].Line.Substring($marker.Length) | ConvertFrom-Json } else { $null }
           $export = if ($exportMarkers.Count -eq 1) { $exportMarkers[0].Line.Substring($marker.Length) | ConvertFrom-Json } else { $null }
           $errors = @(($sourceLog + $exportLog) | Select-String 'SCRIPT ERROR:|^ERROR:|ObjectDB instances were leaked at exit|resources still in use at exit')
-          $valid = $sourceCode -eq 0 -and $exportCode -eq 0 -and $sourceMarkers.Count -eq 1 -and $exportMarkers.Count -eq 1 -and $errors.Count -eq 0 -and $source.display -eq 'Windows' -and $export.display -eq 'Windows' -and $source.editor_source -and -not $source.cyclic_export -and $export.cyclic_export -and -not $source.strict -and -not $export.strict -and $source.profile_unchanged -and $export.profile_unchanged -and $source.failures -eq 0 -and $export.failures -eq 0 -and $source.mix_rate -gt 0 -and $source.mix_rate -eq $export.mix_rate -and $source.cases.Count -eq 3 -and $export.cases.Count -eq 3
+          $valid = $sourceCode -eq 0 -and $exportCode -eq 0 -and $sourceMarkers.Count -eq 1 -and $exportMarkers.Count -eq 1 -and $errors.Count -eq 0 -and $source.display -eq 'Windows' -and $export.display -eq 'Windows' -and $source.editor_source -and -not $source.cyclic_export -and $export.cyclic_export -and $source.strict -eq $strict -and $export.strict -eq $strict -and $source.profile_unchanged -and $export.profile_unchanged -and $source.failures -eq 0 -and $export.failures -eq 0 -and $source.mix_rate -gt 0 -and $source.mix_rate -eq $export.mix_rate -and $source.cases.Count -eq 3 -and $export.cases.Count -eq 3
           foreach ($level in @(100,0,25)) {
             $a = @($source.cases | Where-Object { $_.warning_level -eq $level })
             $b = @($export.cases | Where-Object { $_.warning_level -eq $level })
@@ -597,6 +650,50 @@ jobs:
           $sourceAllRouted = @($source.cases | Where-Object { $_.routing_correct }).Count -eq 3
           $exportHasFallback = @($export.cases | Where-Object { $_.source_cues.Warning.bus -eq 'Master' -or $_.source_cues.RailWarning.bus -eq 'Master' }).Count -gt 0
           $observedMismatch = $valid -and $sourceAllRouted -and $sourceMute.Count -eq 1 -and $sourceMute[0].master_silent -and $exportHasFallback -and $exportMute.Count -eq 1 -and -not $exportMute[0].master_silent
+          $strictPassed = $false
+          $prior = $null
+          $priorPackSha = ''
+          if ($strict) {
+            $priorTiming = Get-Content -LiteralPath (Join-Path $env:RUNNER_TEMP 'lifecycle-baseline/packaging-timing.json') -Raw | ConvertFrom-Json
+            $priorPackSha = (Get-FileHash -LiteralPath "$env:PERF_BASELINE" -Algorithm SHA256).Hash.ToLowerInvariant()
+            if ($env:PERF_BASELINE_COMMIT -notmatch '^[0-9a-f]{40}$' -or $priorTiming.commit -ne $env:PERF_BASELINE_COMMIT -or $priorTiming.pack_sha256 -ne $priorPackSha -or $priorTiming.engine -ne '4.7.2.stable.official.ed1daf0bf') { throw 'Exact preceding mismatch pack required' }
+            Use-IsolatedAudioProfile 'native-boss-routing-prior-export-profile'
+            $priorLog = & "$env:GODOT_EXACT" --audio-driver Dummy --main-pack "$env:PERF_BASELINE" --max-fps 60 --script $script 2>&1
+            $priorCode = $LASTEXITCODE
+            $priorLog | Write-Output
+            $priorLog | Out-File (Join-Path $out 'prior-export-verification.log') -Encoding utf8
+            $priorMarkers = @($priorLog | Select-String ('^' + $marker))
+            $prior = if ($priorMarkers.Count -eq 1) { $priorMarkers[0].Line.Substring($marker.Length) | ConvertFrom-Json } else { $null }
+            $priorErrors = @($priorLog | Select-String 'SCRIPT ERROR:|^ERROR:|ObjectDB instances were leaked at exit|resources still in use at exit')
+            $strictPassed = $valid -and $priorCode -eq 0 -and $priorMarkers.Count -eq 1 -and $priorErrors.Count -eq 0 -and $prior.cyclic_export -and -not $prior.strict -and $prior.profile_unchanged -and $prior.failures -eq 0 -and $prior.cases.Count -eq 3 -and $prior.mix_rate -eq $source.mix_rate
+            foreach ($level in @(100,0,25)) {
+              $p = @($prior.cases | Where-Object { $_.warning_level -eq $level })
+              $a = @($source.cases | Where-Object { $_.warning_level -eq $level })
+              $b = @($export.cases | Where-Object { $_.warning_level -eq $level })
+              if ($p.Count -ne 1 -or $a.Count -ne 1 -or $b.Count -ne 1) { $strictPassed = $false; continue }
+              if ($p[0].route -ne $b[0].route -or $p[0].entry_rank -ne $b[0].entry_rank -or $p[0].terminal_script -ne $b[0].terminal_script -or @($p[0].other_active_master_players.PSObject.Properties).Count -ne 0) { $strictPassed = $false }
+              foreach ($cue in @('Warning','RailWarning')) {
+                $x = $p[0].source_cues.PSObject.Properties[$cue].Value
+                $y = $b[0].source_cues.PSObject.Properties[$cue].Value
+                if ($null -eq $x -or $null -eq $y -or $x.bus -ne 'Master' -or $y.bus -ne 'Warning Signals' -or $x.stream -ne $y.stream -or $x.volume_db -ne $y.volume_db -or [math]::Abs([double]$x.game_time-[double]$y.game_time) -gt .10) { $strictPassed = $false }
+              }
+              foreach ($row in @($p[0],$a[0],$b[0])) {
+                foreach ($bus in @('Master','Music','Effects','Warning Signals')) {
+                  $m = $row.buses.PSObject.Properties[$bus].Value
+                  if ($null -eq $m -or $m.frames -le 0 -or $m.discarded_frames -ne 0 -or $m.over_full_scale_samples -ne 0) { $strictPassed = $false }
+                }
+              }
+              foreach ($row in @($a[0],$b[0])) {
+                if (-not $row.routing_correct -or $row.buses.'Warning Signals'.nonzero_frames -le 0 -or $row.master_silent -ne ($level -eq 0)) { $strictPassed = $false }
+              }
+              if ($p[0].master_silent -or $p[0].buses.'Warning Signals'.nonzero_frames -ne 0 -or $p[0].buses.Master.nonzero_frames -le 0) { $strictPassed = $false }
+              if ($level -eq 100 -and ([math]::Abs([double]$p[0].buses.Master.peak-[double]$b[0].buses.Master.peak) -gt .005 -or [math]::Abs([double]$a[0].buses.Master.peak-[double]$b[0].buses.Master.peak) -gt .005)) { $strictPassed = $false }
+            }
+            if ($prior.master_peak_ratio_mute_to_100 -lt .98 -or $prior.master_peak_ratio_25_to_100 -lt .98 -or $prior.master_peak_ratio_mute_to_100 -gt 1.02 -or $prior.master_peak_ratio_25_to_100 -gt 1.02) { $strictPassed = $false }
+            foreach ($row in @($source,$export)) {
+              if ($row.master_peak_ratio_mute_to_100 -gt .001 -or $row.master_peak_ratio_25_to_100 -lt .19 -or $row.master_peak_ratio_25_to_100 -gt .33) { $strictPassed = $false }
+            }
+          }
           [ordered]@{
             schema = 1
             commit = $commit
@@ -605,6 +702,11 @@ jobs:
             audio_driver = 'Dummy'
             physical_audio = $false
             diagnostic_passed = [bool]$valid
+            strict_requested = [bool]$strict
+            strict_comparison_passed = [bool]$strictPassed
+            prior_commit = if ($strict) { $env:PERF_BASELINE_COMMIT } else { '' }
+            prior_pack_sha256 = $priorPackSha
+            prior_export = $prior
             observed_export_warning_bus_mismatch = [bool]$observedMismatch
             source_exit_code = $sourceCode
             export_exit_code = $exportCode
@@ -613,7 +715,9 @@ jobs:
             errors = @($errors | ForEach-Object { $_.Line })
           } | ConvertTo-Json -Depth 30 | Out-File (Join-Path $out 'verification.json') -Encoding utf8
           if (-not $valid) { throw 'Opt-in causal warning probe incomplete; do not infer a routing fix' }
-          if (-not $observedMismatch) { Write-Warning 'No causal export-only warning mute mismatch established; do not infer a routing fix' }
+          if ($strict) {
+            if (-not $strictPassed) { throw 'Strict matched source/export warning routing regression or prior mismatch not reproduced' }
+          } elseif (-not $observedMismatch) { Write-Warning 'No causal export-only warning mute mismatch established; do not infer a routing fix' }
       - uses: actions/upload-artifact@v4
         with:
           name: rc7-lifecycle-${{ matrix.mode }}-${{ github.event.pull_request.head.sha || github.sha }}
