@@ -45,7 +45,8 @@ def selected_cases(full):
 
 
 def schedules(selected):
-    baseline = fast.partition(selected)
+    with patch.object(fast, "PARALLEL_SCRIPTS", fast.PARALLEL_SCRIPTS - ADMIT):
+        baseline = fast.partition(selected)
     with patch.object(fast, "PARALLEL_SCRIPTS", fast.PARALLEL_SCRIPTS | ADMIT):
         candidate = fast.partition(selected)
     if [len(x) for x in baseline] != [2, 1] or [len(x) for x in candidate] != [0, 3]:

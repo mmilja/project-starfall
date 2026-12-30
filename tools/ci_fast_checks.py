@@ -71,6 +71,7 @@ RISK = (
 # captures, shared outputs or unreviewed novel test in the concurrent pool.
 PARALLEL_SCRIPTS = frozenset(BASE+SAVE+STRATEGY+(
     "r47_physical_pickups_smoke.gd", "r48a_threat_source_smoke.gd",
+    "l03_encounter_lab_ui_smoke.gd", "l12_bullet_stress_smoke.gd",
     "s08_strategy_compiler_smoke.gd", "s09_strategy_grammar_smoke.gd",
     "s09a_return_reserve_smoke.gd",
     "s10a_orbital_strategy_campaign_smoke.gd",

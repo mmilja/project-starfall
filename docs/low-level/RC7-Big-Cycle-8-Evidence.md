@@ -1,6 +1,6 @@
 # RC7 big cycle 8: flight feedback, pointer responsiveness, source preparation
 
-Candidate against integrated cycle 7; previous qualification must complete first. No campaign, game rules, authority, input bindings, media or release changes.
+Candidate against verified and integrated cycle 7. No campaign, game rules, authority, input bindings, media or release changes.
 
 ## Runtime: remaining bottleneck
 
@@ -19,7 +19,7 @@ Matching local exported RC7 passed all original C14 markers, additive pointer/ge
 
 ## CI: exact focused timing and certification subphases
 
-Cycle 6 focused UI/Lab gate had approximately 25 seconds of serial L03 and L12 execution despite independent user-data directories; C16 already participates in the three-worker schedule. New optional counterbalanced same-run three-case benchmark uses the actual existing singleton focused commands and original marker/exit/error conditions in fresh profile directories, baseline partition two serial then one concurrent vs proposed three concurrent. Both repetitions must preserve identical normalized stdout and save >15% wall time before adoption. No change to production partition in this candidate. Only detached JSON and test logs are uploaded.
+Cycle 6 focused UI/Lab gate had approximately 25 seconds of serial L03 and L12 execution despite independent user-data directories; C16 already participates in the three-worker schedule. New optional counterbalanced same-run three-case benchmark uses the actual existing singleton focused commands and original marker/exit/error conditions in fresh profile directories, baseline partition two serial then one concurrent vs proposed three concurrent. Both repetitions must preserve identical normalized stdout and save >15% wall time before adoption. Actual Windows optional run [52666980315](https://github.com/mmilja/project-starfall/actions/runs/52666980315) on `c69a41ebfdd684035dc51b1bb53a7f6bae5fe97c` proved 42.851→22.816 s and 42.041→23.041 s (46.75% and 45.20% reductions in three-case execution wall, not whole CI). All 12 processes passed, every original marker present, and independently recalculated normalized stdout SHA-256 matches across both schedules/repetitions for each case. The production focused partition now admits only these two newly measured independent scripts; original commands, profile directories, test selection, full-checkpoint conditions and coverage are unchanged. The optional helper explicitly constructs the pre-adoption baseline and remains reproducible. Only detached JSON and test logs are uploaded. Integrated verification pending.
 
 Existing certification timing attributed approximately 92% of generator phase work to original and decoded proof operations rather than encode/decode. Add opt-in detailed numeric phase logs, original CERTIFIED TIME schema and exact independent operations unchanged; parse only detached timing rows for the same 48 successful root identities. Native certification uses the ordinary preexisting workflow, no extra heavy runner. No algorithm or proof removal, no playable artifacts. Actual independently regenerated Final Armada eight roots in 124.326s with the added phase flag and verified every graph filename and SHA-256 equal to the original unmodified generator output on the same base. All eight phase rows emitted; full 48-root detached receipt pending native proof.
 
