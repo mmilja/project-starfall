@@ -44,5 +44,6 @@ func _launch_missiles() -> void:
 	captured["charge_cost"] = 1
 	captured["accepted_at"] = run.elapsed_time
 	_pulse_fitting("Secondary")
-	$Launch.play()
+	if _core_sfx!=null:_core_sfx.play(&"secondary",run.elapsed_time)
+	else:$Launch.play()
 	_anchors.append(AnchorLine.new(muzzle.origin, forward, run.elapsed_time, captured, endpoints))

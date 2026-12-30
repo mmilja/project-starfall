@@ -51,7 +51,8 @@ func _launch_missiles() -> void:
 			_append_secondary_shot(shot)
 		else:
 			_missiles.append(shot)
-		$Launch.play()
+		if _core_sfx!=null:_core_sfx.play(&"secondary",run.elapsed_time)
+		else:$Launch.play()
 
 func _advance_contact_shots(travel: float, bounds: Rect2, delta := 0.0) -> void:
 	if _pending_rail != null and run.is_alive() and run.elapsed_time >= _rail_fire_at:
@@ -59,7 +60,8 @@ func _advance_contact_shots(travel: float, bounds: Rect2, delta := 0.0) -> void:
 		_pending_rail.first_step_fraction = clampf((run.elapsed_time - _rail_fire_at) / step_seconds, 0.0, 1.0) if step_seconds > 0.0 else 0.0
 		_missiles.append(_pending_rail)
 		_pending_rail = null
-		$Launch.play()
+		if _core_sfx!=null:_core_sfx.play(&"secondary",run.elapsed_time)
+		else:$Launch.play()
 	super._advance_contact_shots(travel, bounds, delta)
 
 func _physics_process(delta: float) -> void:
