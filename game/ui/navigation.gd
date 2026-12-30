@@ -1096,7 +1096,7 @@ func _menu(focus_settings := false) -> void:
 			var back:=_button("Back to Core briefing", _go.bind(COHESIVE_BRIEFING))
 			if ceramic:RCConsole.action(back,_scale_percent,"back","",true)
 		elif preload("res://rc/private_scope.gd").valid() and ceramic:
-			RCConsole.action(_button("Back to Campaign", _go.bind(context.TITLE)), _scale_percent, "back", "", true)
+			RCConsole.action(_button("Back to Test Lab" if sortie.is_private_lab() else "Back to Campaign", _go.bind(context.TITLE)), _scale_percent, "back", "", true)
 		else:
 			var leave:=_button("Quit",func(): get_tree().quit())
 			if ceramic:RCConsole.action(leave,_scale_percent,"back","exit",true)
@@ -1135,6 +1135,7 @@ func _setting_row(parent: Control, title: String, help: String, widget: Control)
 	label.add_theme_color_override("font_color", Color.WHITE if high else RCConsole.TEXT)
 	if not help.is_empty():
 		var hint := _display_label(label_box, help)
+		if _current_ceramic():hint.name="SettingHelp"
 		hint.add_theme_font_size_override("font_size", roundi(14 * _scale_percent / 100.0))
 		hint.add_theme_color_override("font_color", Color.WHITE if high else RCConsole.MUTED)
 	widget.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -1153,13 +1154,26 @@ func _setting_toggle(parent: Control, key: String, help: String, values: Diction
 	toggle.text = "On" if toggle.button_pressed else "Off"
 	_setting_row(parent, key, help, toggle)
 	toggle.toggled.connect(func(on: bool):
-		if not _set_value(key, on): toggle.set_pressed_no_signal(not on)
+		var saved:=_set_value(key, on)
+		if not saved: toggle.set_pressed_no_signal(not on)
+		elif _current_ceramic() and key=="High contrast":
+			_refresh_settings_contrast(on)
 		toggle.text = "On" if toggle.button_pressed else "Off")
+
+
+func _refresh_settings_contrast(high:bool)->void:
+	# Recolor only actual settings labels; do not rebuild the page or
+	# overwrite the independent warning sample, input focus or scroll.
+	var colors:={"SettingLabel":RCConsole.TEXT,"SettingHelp":RCConsole.MUTED,"SettingReadout":RCConsole.CYAN,"SettingSectionLabel":RCConsole.CYAN}
+	for role in colors:
+		for label in options.find_children(role,"Label",true,false):
+			label.add_theme_color_override("font_color",Color.WHITE if high else colors[role])
 
 
 func _setting_slider(parent: Control, key: String, help: String, value: float, minimum := 0.0) -> void:
 	var controls := HBoxContainer.new()
 	var readout := Label.new()
+	if _current_ceramic():readout.name="SettingReadout"
 	readout.text = "%d%%" % roundi(value)
 	readout.custom_minimum_size.x = roundi(52 * _scale_percent / 100.0)
 	readout.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -1314,6 +1328,7 @@ func _settings_section(parent:Control,title:String,kind:String)->void:
 	icon.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	row.add_child(icon)
 	var label:=_display_label(row,title)
+	if _current_ceramic():label.name="SettingSectionLabel"
 	label.add_theme_color_override("font_color",Color.WHITE if get_node("/root/LocalProfile").profile.settings.get("High contrast",false) else RCConsole.CYAN)
 	label.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 
@@ -1334,6 +1349,10 @@ func _add_warning_preview(body: Control, values: Dictionary) -> void:
 			preview.queue_redraw())
 	var sample := HSlider.new()
 	sample.name = "PreviewBrightness"
+	if _current_ceramic():
+		sample.accessibility_name="Warning preview brightness"
+		sample.accessibility_description="Changes the warning sample only; not saved."
+		sample.tooltip_text=sample.accessibility_description
 	sample.min_value = 20
 	sample.max_value = 100
 	sample.value = values.get("Background Brightness", 100)
@@ -1597,7 +1616,7 @@ func _input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		_menu(true)
 	elif event.is_action_pressed("drill_pause") or (menu_cancel and (_is_private_title() or selector or internal_practice_briefing or (combat and panel.visible))):
-		if menu_cancel and internal_practice_briefing:
+		if _current_ceramic() and internal_practice_briefing and not settings_open:
 			get_viewport().set_input_as_handled()
 			_leave_practice()
 			return

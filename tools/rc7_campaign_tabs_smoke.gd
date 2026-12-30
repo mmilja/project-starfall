@@ -154,7 +154,7 @@ func check_fixed_header(shell:Node,launch:Button,back:Button,scroll:ScrollContai
 	var source:=shell.find_child("FitSource",true,false) as OptionButton
 	check(preview!=null and not preview.accessibility_name.is_empty() and not preview.accessibility_description.is_empty(),"Fitting preview has accessible state")
 	check(source!=null and rank!=null and source.get_global_rect().position.y<rank.get_global_rect().position.y,"Fitting source before artwork-only tier")
-	check(source!=null and source.accessibility_name=="Fitting source" and rank!=null and "preview" in rank.accessibility_name.to_lower(),"Fitting and artwork-only controls distinct")
+	check(source!=null and source.accessibility_name=="Fitting source" and source.allow_reselect and rank!=null and "preview" in rank.accessibility_name.to_lower(),"Fitting and artwork-only controls distinct")
 	var scale:int=root.get_node("LocalProfile").profile.settings.get("UI scale",100)
 	if scale==100:
 		var primary_picker:=shell.find_child("FitPrimary",true,false) as OptionButton
@@ -205,6 +205,29 @@ func verify()->void:
 		await joy(JOY_BUTTON_B)
 		check(identity.capture.is_empty() and live.profile.settings==bindings,"B cancels capture without modifying saved mappings")
 		await capture_panel("settings-controls-%d"%scale)
+		# Actual saved high-contrast control recolors this page immediately,
+		# preserving the independently adjusted warning preview and focus.
+		identity._settings("Accessibility");await process_frame;await process_frame
+		var saved_contrast:Dictionary=live.profile.settings.duplicate(true)
+		var hc:=identity.options.find_child("HighContrast",true,false) as CheckButton
+		var warning_button:=identity.options.find_child("WarningSampleToggle",true,false) as Button
+		await activate(warning_button)
+		var sample_slider:=identity.options.find_child("PreviewBrightness",true,false) as HSlider
+		var sample=identity.options.find_child("RailPreview",true,false)
+		check(sample_slider.accessibility_name=="Warning preview brightness" and not sample_slider.accessibility_description.is_empty(),"Independent warning brightness has an accessible name")
+		sample_slider.value=45
+		var sample_before:Dictionary=sample.visual.duplicate(true)
+		for enabled in [true,false]:
+			if hc.button_pressed!=enabled:await activate(hc)
+			else:hc.grab_focus();await process_frame
+			check(live.profile.settings.get("High contrast",false)==enabled and hc.has_focus(),"Actual contrast save preserves focused control")
+			for role in {"SettingLabel":preload("res://rc/console_theme.gd").TEXT,"SettingHelp":preload("res://rc/console_theme.gd").MUTED,"SettingReadout":preload("res://rc/console_theme.gd").CYAN,"SettingSectionLabel":preload("res://rc/console_theme.gd").CYAN}:
+				var labels:Array=identity.options.find_children(role,"Label",true,false)
+				check(not labels.is_empty(),"Actual settings contrast label class exists "+role)
+				for label in labels:
+					check(label.get_theme_color("font_color")==(Color.WHITE if enabled else {"SettingLabel":preload("res://rc/console_theme.gd").TEXT,"SettingHelp":preload("res://rc/console_theme.gd").MUTED,"SettingReadout":preload("res://rc/console_theme.gd").CYAN,"SettingSectionLabel":preload("res://rc/console_theme.gd").CYAN}[role]),"Actual contrast changes current label "+role)
+			check(is_instance_valid(sample) and sample.visual==sample_before and sample_slider.value==45,"Contrast does not rebuild or overwrite independent preview")
+		check(root.get_node("Access").save(saved_contrast),"Restore exact generated settings after contrast check")
 		identity._settings("Display");await process_frame;await process_frame
 		await capture_panel("settings-display-%d"%scale)
 		if scale==100 and identity.display.available():
@@ -338,6 +361,16 @@ func verify()->void:
 		for slot in ["Primary","Secondary","Utility"]:
 			var picker:OptionButton=hangar.options.find_child("Fit"+slot,true,false)
 			check(picker!=null and picker.get_item_icon(picker.selected)!=null,"Existing gear symbol used in "+slot)
+		var source:=hangar.options.find_child("FitSource",true,false) as OptionButton
+		var secondary_path:=hangar.options.find_child("FitSecondaryPath",true,false) as OptionButton
+		var original_fit:Dictionary=hangar._fit_draft.duplicate(true)
+		var changed_path:=(secondary_path.selected+1)%secondary_path.item_count
+		secondary_path.select(changed_path);secondary_path.item_selected.emit(changed_path)
+		check(hangar._fit_draft.secondary_path!=original_fit.secondary_path,"Modify an actual fitting path before reselection")
+		# Exercise the PopupMenu's real OptionButton selection connection,
+		# rather than emitting the downstream item_selected directly.
+		source.get_popup().index_pressed.emit(source.selected)
+		check(hangar._fit_draft==original_fit,"Reselect current fitting source restores its draft")
 		var opener:Button=hangar.options.find_child("RecoveryRoadmap",true,false)
 		var panel:VBoxContainer=hangar.options.find_child("RecoveryRoadmapPanel",true,false)
 		check(not panel.visible and panel.get_child_count()==0,"Collapsed recovery roadmap is not eagerly constructed")
@@ -429,6 +462,28 @@ func verify()->void:
 				offer.free()
 			check(store.profile==career_before,"Result presentation cannot mutate campaign records")
 	sortie.queue_free();await process_frame;await process_frame
+	# Practice briefing is a menu; keyboard Escape and controller B return
+	# to the same actual Extras focus, without changing any input binding.
+	live.profile.settings["UI scale"]=100
+	for use_controller in [false,true]:
+		Route.open_normal_title(self,store);await scene_changed;await process_frame
+		var practice_title:=current_scene
+		# The actual title can restore a prior campaign/Extras subpage.
+		if not practice_title.options.has_node("Extras") and not practice_title.options.has_node("OptionalCorePractice"):
+			await activate(practice_title.options.get_node_or_null("Back"))
+		if practice_title.options.has_node("Extras"):
+			await activate(practice_title.options.get_node("Extras"))
+		await activate(practice_title.options.get_node_or_null("OptionalCorePractice"))
+		await process_frame;await process_frame
+		check(current_scene!=practice_title and current_scene.internal_practice_briefing,"Actual practice briefing entered")
+		if use_controller:await joy(JOY_BUTTON_B)
+		else:
+			var escape:=InputEventKey.new();escape.keycode=KEY_ESCAPE;escape.physical_keycode=KEY_ESCAPE;escape.pressed=true
+			Input.parse_input_event(escape);await process_frame
+			escape=InputEventKey.new();escape.keycode=KEY_ESCAPE;escape.physical_keycode=KEY_ESCAPE;escape.pressed=false
+			Input.parse_input_event(escape);await process_frame;await process_frame
+		check(current_scene.options.has_node("OptionalCorePractice") and current_scene.options.get_node("OptionalCorePractice").has_focus(),"Practice cancel restores Extras focus")
+		current_scene.queue_free();await process_frame;await process_frame
 	# The real boot's Lab store is separate and never inherits the campaign fit.
 	var boot:=preload("res://rc/private_boot.gd").new();boot.name="PrivateCoreBoot";root.add_child(boot)
 	await scene_changed;await process_frame
@@ -451,6 +506,32 @@ func verify()->void:
 			var picker:OptionButton=lab.pickers[slot]
 			for i in picker.item_count:
 				check(picker.get_item_text(i)==preload("res://rc/campaign_fit_view.gd").module_label(picker.get_item_metadata(i)),"Lab module caption matches catalog")
+		var initial_draft:Dictionary=lab.draft()
+		var second:OptionButton=lab.pickers.secondary
+		var original_second:int=second.selected
+		var original_paths:Array=[lab.pickers.secondary_path.get_selected_metadata(),lab.pickers.utility_path.get_selected_metadata()]
+		for choice in [original_second,(original_second+1)%second.item_count]:
+			second.select(choice);second.item_selected.emit(choice)
+			var contract=preload("res://profile/core_fit_contract.gd")
+			var captions:Array=contract.SECONDARY_LABELS.get(second.get_selected_metadata(),["Unavailable","Unavailable"])
+			for i in contract.PATHS.size():
+				check(lab.pickers.secondary_path.get_item_metadata(i)==contract.PATHS[i] and lab.pickers.utility_path.get_item_metadata(i)==contract.PATHS[i],"Lab fitting path identity retained")
+				if i>0:check(captions[i-1] in lab.pickers.secondary_path.get_item_text(i),"Lab secondary path describes selected module")
+			check([lab.pickers.secondary_path.get_selected_metadata(),lab.pickers.utility_path.get_selected_metadata()]==original_paths,"Lab label refresh does not change choices")
+		second.select(original_second);second.item_selected.emit(original_second)
+		var utility:OptionButton=lab.pickers.utility
+		var original_utility:int=utility.selected
+		for choice in [original_utility,(original_utility+1)%utility.item_count]:
+			utility.select(choice);utility.item_selected.emit(choice)
+			var contract=preload("res://profile/core_fit_contract.gd")
+			var captions:Array=contract.UTILITY_LABELS.get(utility.get_selected_metadata(),["Unavailable","Unavailable"])
+			for i in [1,2]:
+				check(captions[i-1] in lab.pickers.utility_path.get_item_text(i),"Lab utility path describes selected module")
+				check(not lab.pickers.utility_path.get_popup().get_item_tooltip(i).is_empty(),"Lab utility explains selected path effect")
+			check([lab.pickers.secondary_path.get_selected_metadata(),lab.pickers.utility_path.get_selected_metadata()]==original_paths,"Lab utility label refresh preserves choices")
+		utility.select(original_utility);utility.item_selected.emit(original_utility)
+		check(lab.draft()==initial_draft,"Lab temporary caption check restores exact draft")
+		check(not lab.boss.disabled or not lab.boss.tooltip_text.is_empty(),"Unavailable boss-only option explains reason")
 		var launch:Button=lab.launch
 		check(Rect2(Vector2.ZERO,root.get_visible_rect().size).encloses(launch.get_global_rect()) and not lab.page.is_ancestor_of(launch),"Visible fixed Lab launch action scale=%d rect=%s viewport=%s"%[scale,launch.get_global_rect(),root.get_visible_rect()])
 		var back_action:Button=launch.get_parent().get_child(0)
@@ -499,7 +580,15 @@ func verify()->void:
 			lab.launch.pressed.emit();await scene_changed;await process_frame
 			var sortie_lab:=current_scene
 			check(sortie_lab.is_private_lab() and sortie_lab._lab_packet_spec.number==3 and sortie_lab._lab_packet_spec.row.wave==expected_wave and sortie_lab.run.primary_tier==expected_rank and lab_before==sortie_lab._core_record_probe_store.profile,"Actual selected exact packet and rank launch, nonbanking profile")
-			sortie_lab.leave_normal_campaign();await scene_changed;await process_frame
+			var lab_nav:=sortie_lab.get_node("Navigation")
+			lab_nav._pause();await process_frame;await process_frame
+			var lab_return:Button
+			for control in lab_nav.options.find_children("*","Button",true,false):
+				if control.text=="Back to Test Lab":lab_return=control;break
+			check(lab_return!=null,"Lab pause names its real destination")
+			if lab_return!=null:await activate(lab_return)
+			else:sortie_lab.leave_normal_campaign()
+			await process_frame;await process_frame
 			lab=current_scene;launch=lab.launch
 			check(lab.isolate.button_pressed and lab.seed_text.text=="3" and lab.packet.get_selected_metadata().wave==expected_wave and int(lab.rank.value)==expected_rank,"Actual return restores current exact packet selection")
 		var back:Button=launch.get_parent().get_child(0)

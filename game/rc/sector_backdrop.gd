@@ -1,22 +1,26 @@
 extends Node2D
 ## Decorative private layer only. No game RNG or collision objects.
-@onready var _orbital_truss := load("res://rc/art/sectors/orbital_truss.svg") as Texture2D
-@onready var _depth_detail: Array[Texture2D] = [
-	load("res://rc/art/sectors/colony_edge.svg") as Texture2D,
-	load("res://rc/art/sectors/crimson_edge.svg") as Texture2D,
-	load("res://rc/art/sectors/hive_edge.svg") as Texture2D,
-	load("res://rc/art/sectors/horizon_edge.svg") as Texture2D,
-	load("res://rc/art/sectors/armada_edge.svg") as Texture2D,
-]
 const Catalog := preload("res://profile/sector_catalog.gd")
-const TEXTURES := [
-	preload("res://rc/art/sectors/orbital.webp"),
-	preload("res://rc/art/sectors/colony.webp"),
-	preload("res://rc/art/sectors/crimson.webp"),
-	preload("res://rc/art/sectors/hive.webp"),
-	preload("res://rc/art/sectors/horizon.webp"),
-	preload("res://rc/art/sectors/armada.webp")
+# Keep only the actual route’s art resident. ResourceLoader retains shared
+# texture identity while an active scene references it; unused routes do not
+# enter the script’s eager dependency graph.
+const TEXTURE_PATHS := [
+	"res://rc/art/sectors/orbital.webp",
+	"res://rc/art/sectors/colony.webp",
+	"res://rc/art/sectors/crimson.webp",
+	"res://rc/art/sectors/hive.webp",
+	"res://rc/art/sectors/horizon.webp",
+	"res://rc/art/sectors/armada.webp",
 ]
+const DETAIL_PATHS := [
+	"res://rc/art/sectors/orbital_truss.svg",
+	"res://rc/art/sectors/colony_edge.svg",
+	"res://rc/art/sectors/crimson_edge.svg",
+	"res://rc/art/sectors/hive_edge.svg",
+	"res://rc/art/sectors/horizon_edge.svg",
+	"res://rc/art/sectors/armada_edge.svg",
+]
+var _detail: Texture2D
 const SECTORS := [Catalog.ORBITAL.id,Catalog.DEAD_COLONY.id,Catalog.CRIMSON.id,Catalog.HIVE.id,Catalog.HORIZON.id,Catalog.ARMADA.id]
 const TINTS := [Color("365367"),Color("464b46"),Color("574253"),Color("54463d"),Color("48425c"),Color("3c5066")]
 var index := 0
@@ -25,10 +29,15 @@ var scroll_clock := 0.0
 var density := 48
 
 static func texture_for(sector: String) -> Texture2D:
-	return TEXTURES[maxi(0,SECTORS.find(sector))]
+	return load(TEXTURE_PATHS[maxi(0,SECTORS.find(sector))]) as Texture2D
+
+func _ready() -> void:
+	_detail=load(DETAIL_PATHS[index]) as Texture2D
 
 func configure(sector: String, size: Vector2) -> void:
 	index=maxi(0,SECTORS.find(sector));extent=size
+	if is_node_ready():
+		_detail=load(DETAIL_PATHS[index]) as Texture2D
 	queue_redraw()
 
 func compose(time: float, settings: Dictionary) -> void:
@@ -63,7 +72,7 @@ func _draw_orbital_trusses() -> void:
 			for i in range(-1,int(extent.y/240.0)+1):
 				var top := float(i*240)+offset
 				var bounds := Rect2(Vector2(x-size.x*.5,top+36.0),size)
-				draw_texture_rect(_orbital_truss,bounds,false,Color(1,1,1,gain))
+				draw_texture_rect(_detail,bounds,false,Color(1,1,1,gain))
 
 
 func _draw_depth_detail(art: Texture2D, period: float, base_size: Vector2, gain: float, inset: float, offset: Callable, side_phase: float = 0.0, depth_phase: float = 0.0) -> void:
@@ -98,11 +107,11 @@ func armada_fleet_offset(depth: int) -> float:
 
 func _draw() -> void:
 	if index==0: _draw_orbital_trusses()
-	elif index==1: _draw_depth_detail(_depth_detail[0],180.0,Vector2(45,96),.55,27.0,colony_conveyor_offset)
-	elif index==2: _draw_depth_detail(_depth_detail[1],360.0,Vector2(94,106),.45,22.0,crimson_filament_offset,43.0)
-	elif index==3: _draw_depth_detail(_depth_detail[2],300.0,Vector2(60,120),.45,18.0,hive_rib_offset,46.0)
-	elif index==4: _draw_depth_detail(_depth_detail[3],420.0,Vector2(78,150),.37,25.0,horizon_echo_offset)
-	elif index==5: _draw_depth_detail(_depth_detail[4],320.0,Vector2(48,74),.56,31.0,armada_fleet_offset,108.0,110.0)
+	elif index==1: _draw_depth_detail(_detail,180.0,Vector2(45,96),.55,27.0,colony_conveyor_offset)
+	elif index==2: _draw_depth_detail(_detail,360.0,Vector2(94,106),.45,22.0,crimson_filament_offset,43.0)
+	elif index==3: _draw_depth_detail(_detail,300.0,Vector2(60,120),.45,18.0,hive_rib_offset,46.0)
+	elif index==4: _draw_depth_detail(_detail,420.0,Vector2(78,150),.37,25.0,horizon_echo_offset)
+	elif index==5: _draw_depth_detail(_detail,320.0,Vector2(48,74),.56,31.0,armada_fleet_offset,108.0,110.0)
 	for i in density:
 		var at:=particle_position(i)
 		var ink:=Color(TINTS[index],0.46 if i%3==0 else 0.32)

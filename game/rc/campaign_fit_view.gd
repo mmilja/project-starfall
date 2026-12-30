@@ -282,7 +282,11 @@ static func fit_source(store:Node,carried:Dictionary,selected:int,last_draft:Dic
 	picker.fit_to_longest_item=false
 	picker.accessibility_name="Fitting source"
 	picker.accessibility_description="Choose equipped gear, a carried or last fit, or a saved preset."
-	if preload("res://rc/private_scope.gd").cyclic_active():picker.get_popup().add_theme_font_size_override("font_size",roundi(18*scale/100.0))
+	if preload("res://rc/private_scope.gd").cyclic_active():
+		picker.allow_reselect=true
+		picker.accessibility_description="Choose a starting fit; select it again to restore its original values."
+		picker.tooltip_text=picker.accessibility_description
+		picker.get_popup().add_theme_font_size_override("font_size",roundi(18*scale/100.0))
 	picker.add_item("Equipped gear")
 	picker.set_item_metadata(0,-1)
 	if not carried.is_empty():

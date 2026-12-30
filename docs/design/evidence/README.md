@@ -13,6 +13,7 @@ Evidence is versioned by source SHA, seed cohort, pilot, rank/fit, mode and deno
 | What changed before cyclic paths? | [L42 qualification](base-difficulty/L42-Qualification-Receipt.md), [L42 outcome](base-difficulty/L42-Completed-summary.md), [L41 outcome](base-difficulty/L41-Completed-Summary.md) |
 | What difference did reaction time make? | [L40 matched reaction pilot](base-difficulty/L40-Completed-Summary.md), [model contract](../L40-Human-Reaction-Pilot.md) |
 | Why are hits not a monotone difficulty metric? | [L35 hit-variance audit](base-difficulty/L35-Hit-Variance-Audit.md) |
+| What was changed or rejected during the second large performance/UI audit? | [Big cycle 2 evidence](../../low-level/RC7-Big-Cycle-2-Evidence.md) |
 | What is the release/package proof? | [Windows candidates](../../Windows-Candidates.md) |
 
 ## Method and interpretation
