@@ -34,3 +34,41 @@ makes the entire YAML structure equal to the candidate (313 total
 configured steps). L10 is present once. Pinned actionlint 1.7.7 passes.
 Exact focused and full Windows checks must pass before merging; inspect
 actual timings using the CI timing report.
+
+## Big cycle 2: re-evaluate the measured worker tail
+
+The previous relocation was a scoped scheduling improvement at the time.
+Using the three latest clean exact full-run job and step timestamps,
+rebalance four unchanged independent test processes:
+
+| Test | From | To |
+|---|---|---|
+| L10 recovery order | Expert early | Normal Core |
+| V23 roster (sector 2) | RC3 Colony | RC3 Armada |
+| S13b1 Hive delivery | Campaign | Expert profiles |
+| R30 full-mode duration and danger | Campaign | RC3 modes |
+
+All four keep their original commands, isolated APPDATA directories,
+arguments, failure handling and success markers. Job names, existing setup,
+triggers, dependencies, aggregate conditions and all 314 configured steps
+remain unchanged. The S19c serial four-mode campaign proof remains intact.
+
+The latest exact worker tail, measured from first job start to last worker
+end, was 750s (aggregate complete 759s). Fixed start-time replay predicts
+1096→1083s, 927.5→927.5s, and 750→652s for the three latest clean runs.
+These are counterfactual projections, not measured speedups. Runner
+availability and per-test durations vary, so the exact full gate must run
+and be compared with its worker timing receipt before claiming benefit.
+
+### Certified source workers
+
+The current certified build's independent route shards used two workers.
+Exact #536 and #537 source proof receipts show Hive, Horizon and Armada
+are the longest, while Orbital and Colony are the shortest. Submit the
+longest measured group first, without changing worker limits or any
+proof, index or payload validation. Fixed-duration two-worker replay
+predicts approximately 11 seconds less elapsed proof time in both runs.
+The existing canonical-index invariance test now also checks the actual
+single-worker submission sequence; the index bytes remain identical
+across one and six workers. Exact native certification must pass before
+claiming qualification, and actual wall time must be measured separately.

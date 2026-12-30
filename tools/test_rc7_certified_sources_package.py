@@ -131,7 +131,7 @@ class CertificatePackagingTests(unittest.TestCase):
         logs.mkdir()
         identity = dict(commit="1" * 40, tree="2" * 40, game_tree="3" * 40,
                         engine="4.7.2.stable.official.ed1daf0bf")
-        with patch.object(cert, "generate_shard", side_effect=fixture_shard):
+        with patch.object(cert, "generate_shard", side_effect=fixture_shard) as generate:
             index, receipt = cert.stage_certified_sources(None, base_pack, generator, stage,
                 self.work / "shards", logs, workers=6, **identity)
             self.assertEqual(receipt["roots"], 48)
@@ -146,8 +146,11 @@ class CertificatePackagingTests(unittest.TestCase):
                     self.work / "shards2", logs, workers=1, **identity)
             import shutil
             shutil.rmtree(stage / cert.INDEX_DIR)
+            generate.reset_mock()
             second, receipt_second = cert.stage_certified_sources(None, base_pack, generator, stage,
                 self.work / "shards2", logs, workers=1, **identity)
+            self.assertEqual([call.args[3] for call in generate.call_args_list], list(cert.SHARD_START_ORDER))
+            self.assertCountEqual(cert.SHARD_START_ORDER, cert.ROUTES.keys())
             self.assertEqual(first, (stage / cert.INDEX_DIR / cert.INDEX_NAME).read_bytes())
             self.assertEqual(index, second)
             self.assertEqual(receipt["index_sha256"], receipt_second["index_sha256"])
