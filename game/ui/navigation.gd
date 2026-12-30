@@ -21,6 +21,7 @@ var settings_page := "Display"
 var opener: Button
 var _menu_scroll: ScrollContainer
 var _menu_center: CenterContainer
+var _campaign_frame: VBoxContainer
 var _scale_percent := 100
 @onready var display := get_node("/root/DisplayRuntime")
 var display_draft: Dictionary = {}
@@ -157,14 +158,25 @@ func _campaign_tag(from_index:int, mode:String) -> void:
 		options.get_child(i).set_meta("campaign_mode", mode)
 
 
+# Keep actual launch/replay nodes directly under options for both the
+# historical and current launch contracts. Only the three header controls
+# move into the pinned frame; they remain the same original Control nodes.
+func campaign_tabs_control()->Control:
+	return _campaign_frame.get_node_or_null("CampaignModeTabs") if is_instance_valid(_campaign_frame) else options.get_node_or_null("CampaignModeTabs")
+
+func campaign_back_control()->Button:
+	return _campaign_frame.get_node_or_null("Back") if is_instance_valid(_campaign_frame) else options.get_node_or_null("Back")
+
 func _campaign_show(mode:String) -> void:
-	var tabs := options.get_node_or_null("CampaignModeTabs")
+	var tabs := campaign_tabs_control()
 	if tabs == null: return
 	var selected: Button
 	for tab in tabs.get_children():
 		if tab.get_meta("campaign_tab") == mode: selected = tab
 	if selected == null: return
+	var changed:=_campaign_mode!=mode
 	_campaign_mode = mode
+	if changed and is_instance_valid(_campaign_frame):_menu_scroll.scroll_vertical=0
 	for child in options.get_children():
 		if child.has_meta("campaign_mode"):
 			child.visible = child.get_meta("campaign_mode") == mode
@@ -386,6 +398,8 @@ func _private_rc_title(store: Node) -> void:
 			build.name="BuildIdentity"
 	get_node("/root/Access").require_fresh_confirm()
 	var requested := options.get_node_or_null(_private_focus) as Button
+	if _current_ceramic() and _private_page=="campaign":
+		_pin_campaign_header()
 	(requested if requested != null and requested.visible and not requested.disabled else first).grab_focus()
 
 
@@ -492,6 +506,36 @@ func _go(path: String) -> void:
 	get_tree().change_scene_to_file(path)
 
 
+func _pin_campaign_header()->void:
+	var header_controls:=options.get_children().slice(0,3)
+	_campaign_frame=VBoxContainer.new()
+	_campaign_frame.name="CampaignFrame"
+	_campaign_frame.theme=options.theme
+	_campaign_frame.add_theme_constant_override("separation",12)
+	panel.add_child(_campaign_frame)
+	_campaign_frame.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_campaign_frame.offset_left=28;_campaign_frame.offset_right=-28
+	_campaign_frame.offset_top=18;_campaign_frame.offset_bottom=-18
+	for child in header_controls:child.reparent(_campaign_frame,false)
+	_menu_scroll.reparent(_campaign_frame,false)
+	_menu_scroll.size_flags_vertical=Control.SIZE_EXPAND_FILL
+	_menu_scroll.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	_menu_scroll.scroll_vertical=0
+
+func _restore_campaign_scroll()->void:
+	if not is_instance_valid(_campaign_frame):return
+	# Return the live body scroll (and options) before disposing of the
+	# header. The next page rebuild retains the original scroll owner.
+	_menu_scroll.reparent(panel,false)
+	_menu_scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_menu_scroll.offset_left=28;_menu_scroll.offset_right=-28
+	_menu_scroll.offset_top=18;_menu_scroll.offset_bottom=-18
+	_menu_scroll.scroll_vertical=0
+	panel.remove_child(_campaign_frame)
+	_campaign_frame.queue_free()
+	_campaign_frame=null
+
+
 func _restore_fit_scroll() -> void:
 	if _menu_scroll.get_parent()!=options:return
 	# The current Hangar owns a fixed header and the usual scrolling body.
@@ -509,6 +553,7 @@ func _clear() -> void:
 	# Capture feedback can live directly below its binding row. Detach it
 	# before freeing that settings page so the reusable label stays valid.
 	if message.get_parent()!=null and message.get_parent()!=options:message.get_parent().remove_child(message)
+	_restore_campaign_scroll()
 	_restore_fit_scroll()
 	# Detach the old screen before changing theme/scale. Avoid restyling a
 	# complete outgoing menu that will be discarded in the same frame.

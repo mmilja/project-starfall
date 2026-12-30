@@ -157,8 +157,9 @@ func measure()->void:
 	await capture("title")
 	measurements.title_cpu=await frame_sample(120)
 	t=Time.get_ticks_usec();measurements.campaign_callback_ms=button_press(menu.options,"Campaign");await frames(2);measurements.campaign_ready_ms=elapsed(t)
-	if menu.options.has_node("CampaignModeTabs") and mode!="normal":
-		t=Time.get_ticks_usec();button_press(menu.options,"CampaignTab"+mode.to_pascal_case());await frames(2);measurements.tab_ready_ms=elapsed(t)
+	var mode_tabs:Node=menu.campaign_tabs_control() if menu.has_method("campaign_tabs_control") else menu.options.get_node_or_null("CampaignModeTabs")
+	if mode_tabs!=null and mode!="normal":
+		t=Time.get_ticks_usec();button_press(mode_tabs,"CampaignTab"+mode.to_pascal_case());await frames(2);measurements.tab_ready_ms=elapsed(t)
 	await capture("campaign")
 	measurements.campaign_cpu=await frame_sample(120)
 	var start_name:String=MODES[mode]

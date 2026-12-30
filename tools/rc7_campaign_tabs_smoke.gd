@@ -70,7 +70,7 @@ func title_for()->Node:
 	var title:=current_scene
 	if title.options.has_node("Campaign"):
 		await activate(title.options.get_node("Campaign"))
-	check(title.options.has_node("CampaignModeTabs"),"Campaign shown by actual focused UI action")
+	check(title.campaign_tabs_control()!=null,"Campaign shown by actual focused UI action")
 	return title
 func caption_visible(tab:Button)->void:
 	var minimum:float=tab.get_theme_font("font").get_string_size(tab.text,HORIZONTAL_ALIGNMENT_LEFT,-1,tab.get_theme_font_size("font_size")).x+tab.get_theme_stylebox("normal").get_minimum_size().x
@@ -84,8 +84,13 @@ func layout(menu:Node,mode:String,known:bool)->void:
 		if child is Control and child.visible:
 			var area:Rect2=child.get_global_rect()
 			check(area.position.x>=width.position.x-1.0 and area.end.x<=width.end.x+1.0,"Visible row fits horizontally: "+str(child.name))
-	var back:=menu.options.get_node_or_null("Back") as Button
+	var back:=menu.campaign_back_control() as Button
 	check(back!=null and back.get_index()==2 and back.accessibility_name=="Back to main menu","Campaign Back immediately after mode tabs")
+	var tabs:=menu.campaign_tabs_control() as Control
+	var frame:Rect2=root.get_visible_rect()
+	check(tabs!=null and not menu._menu_scroll.is_ancestor_of(tabs) and not menu._menu_scroll.is_ancestor_of(back),"Campaign tabs and Back outside body scroll")
+	check(frame.encloses(tabs.get_global_rect()) and frame.encloses(back.get_global_rect()),"Campaign tabs and Back visible inside viewport")
+	for tab:Button in tabs.get_children():caption_visible(tab)
 	var count:=0
 	for key in MODES:
 		var button:Button=menu.options.get_node(MODES[key])
@@ -193,7 +198,7 @@ func verify()->void:
 		await capture_panel("main-title-%d"%scale)
 		if scale==100:await joy_activate(identity.options.get_node("Campaign"))
 		else:await keyboard_activate(identity.options.get_node("Campaign"))
-		check(identity.options.has_node("CampaignModeTabs"),"Actual A or Enter opens campaign")
+		check(identity.campaign_tabs_control()!=null,"Actual A or Enter opens campaign")
 		await joy(JOY_BUTTON_B)
 		check(identity.options.has_node("Campaign") and identity.options.get_node("Campaign").has_focus(),"Controller B returns to main menu with focus")
 		identity._settings("Controls");await process_frame;await process_frame
@@ -276,7 +281,7 @@ func verify()->void:
 		for scale in [100,125,150,175]:
 			live.profile.settings["UI scale"]=scale
 			var menu:=await title_for()
-			if not menu.options.has_node("CampaignModeTabs"):quit(1);return
+			if menu.campaign_tabs_control()==null:quit(1);return
 			menu._settings("Controls");await process_frame;await process_frame
 			for item in menu.options.find_children("*","OptionButton",true,false):
 				check(item.get_popup().get_theme_font_size("font_size")==roundi(18*scale/100.0),"Settings popup follows accessible UI scale")
@@ -284,11 +289,16 @@ func verify()->void:
 			for tab in menu.options.get_node("OptionsPages").get_children():caption_visible(tab)
 			menu._private_open("campaign","CampaignTabNormal");await process_frame;await process_frame
 			for mode in MODES:
-				var tab:Button=menu.options.get_node("CampaignModeTabs/CampaignTab"+mode.to_pascal_case())
+				var tab:Button=menu.campaign_tabs_control().get_node("CampaignTab"+mode.to_pascal_case())
 				await activate(tab)
 				caption_visible(tab)
 				check(tab.button_pressed and menu._campaign_mode==mode,"Actual focus activates mode tab "+mode)
 				layout(menu,mode,known)
+				var pinned_tabs:Rect2=menu.campaign_tabs_control().get_global_rect()
+				var pinned_back:Rect2=menu.campaign_back_control().get_global_rect()
+				menu._menu_scroll.scroll_vertical=int(menu._menu_scroll.get_v_scroll_bar().max_value)
+				await process_frame;await process_frame
+				check(menu.campaign_tabs_control().get_global_rect()==pinned_tabs and menu.campaign_back_control().get_global_rect()==pinned_back,"Campaign header remains fixed during deep body scroll")
 				if known and mode!="normal":
 					await activate(menu.options.get_node(MODES[mode]))
 					var panel:Node=menu.get_node_or_null("ExpertJourneyBriefing" if mode=="expert" else "FullBulletBriefing")
@@ -300,7 +310,7 @@ func verify()->void:
 						var back:Button=panel.find_child("Back",true,false)
 						var surface:ColorRect=panel.find_child("HangarSurface",true,false)
 						check(surface!=null and surface.color.a==1.0 and surface.get_global_rect()==root.get_visible_rect() and surface.mouse_filter==Control.MOUSE_FILTER_STOP,"Opaque full-viewport surface blocks mouse through")
-						check(not menu.is_processing_input() and menu.options.get_node(MODES[mode]).focus_mode==Control.FOCUS_NONE,"Underlying mode input and focus suspended")
+						check(not menu.is_processing_input() and menu.options.get_node(MODES[mode]).focus_mode==Control.FOCUS_NONE and menu.campaign_back_control().focus_mode==Control.FOCUS_NONE and tab.focus_mode==Control.FOCUS_NONE,"Underlying mode input and pinned header focus suspended")
 						await check_fixed_header(panel,launch,back,scroll)
 						await check_cards(panel,false,scroll)
 						if scale in [100,175]:await capture_panel("hangar-%s-%d"%[mode,scale])
@@ -312,8 +322,13 @@ func verify()->void:
 							Input.parse_input_event(cancel);await process_frame;await process_frame
 						elif mode=="bullet_campaign":await click(back)
 						else:await activate(back)
-						check(menu.is_processing_input() and menu.options.get_node(MODES[mode]).has_focus(),"Return restores input and exact mode action focus")
-			await activate(menu.options.get_node("CampaignModeTabs/CampaignTabNormal"))
+						check(menu.is_processing_input() and menu.options.get_node(MODES[mode]).has_focus() and menu.campaign_back_control().focus_mode!=Control.FOCUS_NONE and tab.focus_mode!=Control.FOCUS_NONE,"Return restores input, pinned controls and exact mode action focus")
+			await activate(menu.campaign_tabs_control().get_node("CampaignTabNormal"))
+			menu._menu_scroll.scroll_vertical=int(menu._menu_scroll.get_v_scroll_bar().max_value)
+			await process_frame;await process_frame
+			await activate(menu.campaign_back_control())
+			check(menu.options.has_node("Campaign") and menu.options.get_node("Campaign").has_focus(),"Pinned Back returns from deep scroll with correct focus")
+			await activate(menu.options.get_node("Campaign"))
 			await activate(menu.options.get_node("StartNormalRouteQualification"))
 			var normal_hangar:=current_scene
 			check(normal_hangar!=menu and normal_hangar.options.has_node("LaunchLiveRoute"),"Actual Normal Hangar at every scale")
@@ -470,7 +485,7 @@ func verify()->void:
 		var practice_title:=current_scene
 		# The actual title can restore a prior campaign/Extras subpage.
 		if not practice_title.options.has_node("Extras") and not practice_title.options.has_node("OptionalCorePractice"):
-			await activate(practice_title.options.get_node_or_null("Back"))
+			await activate(practice_title.campaign_back_control())
 		if practice_title.options.has_node("Extras"):
 			await activate(practice_title.options.get_node("Extras"))
 		await activate(practice_title.options.get_node_or_null("OptionalCorePractice"))

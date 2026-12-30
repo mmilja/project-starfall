@@ -78,3 +78,32 @@ See [CI scheduling](RC7-CI-Recovery-Proof-Scheduling.md) for the separate
 concurrent scheduling change, its exact structural equality, and
 projection limitations. A new cold-process residency regression is
 additive to the complete Windows gate.
+
+### Follow-up: keep campaign navigation visible
+
+At 175% scale, scrolling through the sector list previously moved the
+campaign mode tabs and Back control out of view. The current cyclic
+screen now pins the original heading, mode tabs and Back in a sibling
+frame around the existing body scroller. The actual Start and Replay
+buttons stay directly under the original options container: no duplicate
+buttons, new authority, hidden forwarder or changed launch callbacks.
+Switching mode returns the body to the beginning. Returning from a
+modal alternate-mode Hangar restores exact focus and unlock state;
+the overlay already suppresses the complete underlying scene, including
+the new pinned header. Historical non-cyclic layouts retain their
+original hierarchy and the lifecycle probe still checks both old and new
+entry paths.
+
+The follow-up integrated exported headless UI test passed 3,766 checks
+at four scales. It adds full tab-caption bounds, pinned-header
+coordinates while scrolling deeply, actual Back and mode interactions,
+and suppression/restoration of the new header on each modal Hangar.
+The earlier 3,614-check result remains the prior local scope evidence.
+Native graphical checks are still required.
+A local headless compatibility run also exercised the updated lifecycle
+probe against the previous and pinned exports, actual Expert Orbital
+Launch/Retry and return. Both used entry tier 8, roots ending 0640/2d50,
+identical source signatures and unchanged in-memory career profile.
+The paired one-off timings (concurrently running, not graphical) were
+3.390→3.455s Launch and 2.891→2.835s Retry; the header is a UI consistency
+fix, not a sector speed claim.
