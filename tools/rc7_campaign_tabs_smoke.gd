@@ -883,6 +883,9 @@ func verify()->void:
 						check(launch!=null and launch.get_index()==2,"Launch prominent before fitting controls")
 						var scroll:ScrollContainer=panel.find_children("*","ScrollContainer",true,false)[0]
 						var back:Button=panel.find_child("Back",true,false)
+						check(back!=null and back.text=="Back to Campaign" and back.accessibility_name==back.text,"Actual alternate-mode Hangar names its Campaign destination")
+						if back!=null:caption_visible(back)
+						if launch!=null:caption_visible(launch)
 						var surface:ColorRect=panel.find_child("HangarSurface",true,false)
 						check(surface!=null and surface.color.a==1.0 and surface.get_global_rect()==root.get_visible_rect() and surface.mouse_filter==Control.MOUSE_FILTER_STOP,"Opaque full-viewport surface blocks mouse through")
 						check(not menu.panel.visible and not menu.panel.is_visible_in_tree(),"Current opaque Hangar hides only its menu underlay")
@@ -1126,6 +1129,45 @@ func verify()->void:
 					check(detail.get_v_scroll_bar().max_value<=detail.get_v_scroll_bar().page+1.0,"Ordinary resource and recovery lines fit without vertical scroll at 100%")
 				detail.scroll_vertical=int(detail.get_v_scroll_bar().max_value);await process_frame
 				check(retry.get_global_rect()==before and not detail.is_ancestor_of(retry),"Scrolling details never moves Retry")
+				# Actual current result contains only existing unrecovered gear.
+				# No receipt, ownership, or reward is produced by opening details.
+				var remaining_ids:Array=[]
+				for id in FitView.RECOVERY_ROUTES.get(sortie.sector_id,[]):
+					if id not in store.profile.owned_modules:remaining_ids.append(id)
+				if not remaining_ids.is_empty():
+					var more:=detail.find_child("RemainingRecovery",true,false) as Button
+					var rows:=detail.find_child("RemainingRecoveryItems",true,false) as VBoxContainer
+					check(more!=null and rows!=null and not rows.visible and rows.get_child_count()==0,"Actual result provides collapsed lazy recovery disclosure instead of hover-only names")
+					if more!=null and rows!=null:
+						var snapshot:Dictionary=store.profile.duplicate(true)
+						detail.ensure_control_visible(more);await process_frame;await process_frame
+						caption_visible(more)
+						check(detail.get_global_rect().encloses(more.get_global_rect()) and "Collapsed." in more.accessibility_description,"Actual recovery action fits and announces collapsed state")
+						if scale==100:await keyboard_activate(more)
+						elif scale==125:await joy_activate(more)
+						else:await click(more)
+						check(rows.visible and more.button_pressed and rows.get_child_count()==remaining_ids.size() and "Expanded." in more.accessibility_description,"Actual keyboard/controller/pointer disclosure shows existing remaining gear")
+						var result_modules:=preload("res://profile/core_fit_contract.gd").Modules
+						for id in remaining_ids:
+							var row:=rows.get_node_or_null("Remaining_"+id)
+							var upgrade:String=result_modules.rig_upgrade_label(id)
+							var expected:String=FitView.module_label(id) if upgrade.is_empty() else upgrade+" upgrade"
+							var icon:=row.get_child(0) as TextureRect if row!=null else null
+							var label:=row.get_child(1) as Label if row!=null else null
+							check(icon!=null and icon.texture is AtlasTexture and label!=null and label.text==expected,"Original gear icon and actual recovery identity "+id)
+						check(store.profile==snapshot and retry.get_global_rect()==before and viewport.encloses(back.get_global_rect()),"Expanded recoveries never bank gear or move fixed actions")
+						var room:float=detail.get_v_scroll_bar().max_value-detail.get_v_scroll_bar().page-detail.scroll_vertical
+						if scale==175 and room>1.0:
+							var previous_scroll:=detail.scroll_vertical
+							await joy(JOY_BUTTON_DPAD_DOWN)
+							check(detail.has_focus() and detail.scroll_vertical>previous_scroll,"Controller enters and scrolls the actual expanded recovery list")
+						if scale in [100,175]:await capture_panel("result-remaining-recovery-%d"%scale)
+						more.grab_focus();await process_frame;await process_frame
+						await activate(more)
+						check(not rows.visible and not more.button_pressed and "Collapsed." in more.accessibility_description,"Actual recovery disclosure collapses again")
+						check(store.profile==snapshot and retry.get_global_rect()==before and viewport.encloses(back.get_global_rect()),"Collapse preserves exact profile and pinned actions")
+						detail.scroll_vertical=0;retry.grab_focus();await process_frame
+
 			if scale==175 and detail!=null:
 				preload("res://rc/results_progress.gd").render(detail.get_parent(),{"tier":3,"peak":3,"ammo":2,"ammo_cap":2,"shield":0,"shield_cap":3,"spent":0},["plasma_spreader","engine_accelerator","reflection_lens","crossline_cannon","warden_plasma_cannon","warden_missile_rack","warden_shield_core"],[],[],[],true,false,false,scale,false,int(detail.custom_minimum_size.y))
 				detail=sortie.get_node("%FinalScore").get_parent().get_node("ResultsProgress") as ScrollContainer
@@ -1471,6 +1513,11 @@ func verify()->void:
 			check(repeat.text=="Repeat encounter" and return_button.text=="Back to Test Lab" and repeat.tooltip_text=="Repeat the same seed, packet and fitting.","Actual isolated result names precise repeat and return actions")
 			caption_visible(repeat);caption_visible(return_button)
 			check(viewport.encloses(repeat.get_global_rect()) and viewport.encloses(return_button.get_global_rect()) and not repeat.get_global_rect().intersects(return_button.get_global_rect()),"Isolated Lab result actions fit at 175%")
+			var practice_progress:=sortie_lab.get_node("%FinalScore").get_parent().get_node("ResultsProgress")
+			var practice_text:=PackedStringArray()
+			for label in practice_progress.find_children("*","Label",true,false):practice_text.append(label.text)
+			check("Practice only · no permanent rewards" in practice_text and "Permanent recovery" not in practice_text and practice_progress.find_child("RemainingRecovery",true,false)==null,"Actual practice result keeps one no-rewards fact without implying gear banking")
+			check(sortie_lab._core_record_probe_store.profile==lab_before,"Practice-only presentation does not bank any result gear")
 			check("seed 3" in sortie_lab.get_node("%FinalScore").text and String(expected_wave) in sortie_lab.get_node("%FinalScore").text,"Isolated result describes exact seed and wave")
 			await capture_panel("lab-result-175")
 			var exact_draft:Dictionary=sortie_lab._lab_packet_draft.duplicate(true)
