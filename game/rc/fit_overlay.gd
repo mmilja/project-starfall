@@ -8,6 +8,7 @@ var _focus:Array[Dictionary]=[]
 var _surface:ColorRect
 var _close:Callable
 var _released:=false
+var _occluded_menu_panel:ColorRect
 
 func build(underlay:Node,scale:int)->Dictionary:
 	process_mode=Node.PROCESS_MODE_ALWAYS
@@ -18,6 +19,7 @@ func build(underlay:Node,scale:int)->Dictionary:
 	add_child(_surface)
 	_surface.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	Console.backdrop(_surface,true)
+	_hide_occluded_menu(underlay)
 	var frame:=MarginContainer.new();frame.name="HangarFrame"
 	_surface.add_child(frame)
 	frame.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -36,6 +38,19 @@ func build(underlay:Node,scale:int)->Dictionary:
 	box.add_theme_constant_override("separation",12)
 	scroll.add_child(box)
 	return {"header":header,"body":box,"scroll":scroll}
+
+# Only the measured current menu-origin Hangar. Do not hide a live or
+# completed Sortie, other modal overlays, or any legacy presentation.
+func _hide_occluded_menu(underlay:Node)->void:
+	if not preload("res://rc/private_scope.gd").cyclic_active() or name not in [&"ExpertJourneyBriefing",&"FullBulletBriefing"]:return
+	if underlay!=get_tree().current_scene or not underlay is CanvasLayer:return
+	var script:Script=underlay.get_script()
+	if script==null or script.resource_path!="res://ui/navigation.gd":return
+	if underlay.get("_private_page")!="campaign":return
+	var panel:=underlay.get("panel") as ColorRect
+	if panel==null or panel.get_parent()!=underlay or not panel.visible or not panel.is_visible_in_tree() or panel.is_ancestor_of(self):return
+	_occluded_menu_panel=panel
+	panel.hide()
 
 func _suppress(node:Node)->void:
 	if node==self:return
@@ -80,6 +95,10 @@ func _input(event:InputEvent)->void:
 func release_underlay()->void:
 	if _released:return
 	_released=true
+	# Restore before the owning journey re-enables/returns focus. On launch
+	# exit this is also safe and idempotent while the old scene is freed.
+	if is_instance_valid(_occluded_menu_panel):_occluded_menu_panel.show()
+	_occluded_menu_panel=null
 	for row in _inputs:
 		if not is_instance_valid(row.node):continue
 		row.node.set_process_input(row.input);row.node.set_process_shortcut_input(row.shortcut)

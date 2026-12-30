@@ -762,6 +762,7 @@ func verify()->void:
 						var back:Button=panel.find_child("Back",true,false)
 						var surface:ColorRect=panel.find_child("HangarSurface",true,false)
 						check(surface!=null and surface.color.a==1.0 and surface.get_global_rect()==root.get_visible_rect() and surface.mouse_filter==Control.MOUSE_FILTER_STOP,"Opaque full-viewport surface blocks mouse through")
+						check(not menu.panel.visible and not menu.panel.is_visible_in_tree(),"Current opaque Hangar hides only its menu underlay")
 						check(not menu.is_processing_input() and menu.options.get_node(MODES[mode]).focus_mode==Control.FOCUS_NONE and menu.campaign_back_control().focus_mode==Control.FOCUS_NONE and tab.focus_mode==Control.FOCUS_NONE,"Underlying mode input and pinned header focus suspended")
 						if scale in [100,175]:await capture_panel("hangar-%s-entry-%d"%[mode,scale])
 						await check_fixed_header(panel,launch,back,scroll)
@@ -775,6 +776,7 @@ func verify()->void:
 							Input.parse_input_event(cancel);await process_frame;await process_frame
 						elif mode=="bullet_campaign":await click(back)
 						else:await activate(back)
+						check(menu.panel.visible and menu.panel.is_visible_in_tree(),"Actual Back restores original menu visibility")
 						check(menu.is_processing_input() and menu.options.get_node(MODES[mode]).has_focus() and menu.campaign_back_control().focus_mode!=Control.FOCUS_NONE and tab.focus_mode!=Control.FOCUS_NONE,"Return restores input, pinned controls and exact mode action focus")
 			await activate(menu.campaign_tabs_control().get_node("CampaignTabNormal"))
 			menu._menu_scroll.scroll_vertical=int(menu._menu_scroll.get_v_scroll_bar().max_value)
