@@ -656,6 +656,53 @@ func audio_bus_facts()->Array:
 		facts.append([bus,AudioServer.get_bus_volume_db(bus),AudioServer.is_bus_mute(bus)])
 	return facts
 
+func check_pinned_display_action(menu:Node,scale:int)->void:
+	if not menu.display.available():return
+	var apply:=menu.options.find_child("ApplyDisplay",true,false) as Button
+	var tabs:=menu.options.get_node("OptionsPages") as Control
+	var back:=menu.options.get_node("Back") as Button
+	var scroll:ScrollContainer=menu._menu_scroll
+	var viewport:=root.get_visible_rect()
+	check(apply!=null and not scroll.is_ancestor_of(apply),"Actual native Apply is outside Display scroller at %d%%"%scale)
+	if apply==null:return
+	var rect:=apply.get_global_rect()
+	var tabs_rect:=tabs.get_global_rect()
+	var back_rect:=back.get_global_rect()
+	check(viewport.encloses(rect) and viewport.encloses(tabs_rect) and viewport.encloses(back_rect) and not rect.intersects(tabs_rect) and not rect.intersects(back_rect),"Native Apply, tabs and Back all visibly distinct at %d%%"%scale)
+	check("Keep saves" in apply.accessibility_description and "Revert restores" in apply.accessibility_description,"Native Apply explains reversible preview")
+	caption_visible(apply)
+	var before:int=scroll.scroll_vertical
+	var draft:Dictionary=menu.display_draft.duplicate(true)
+	var live:=root.get_node("LocalProfile")
+	var settings:Dictionary=live.profile.settings.duplicate(true)
+	scroll.scroll_vertical=roundi(scroll.get_v_scroll_bar().max_value)
+	await process_frame;await process_frame
+	check(apply.get_global_rect()==rect and tabs.get_global_rect()==tabs_rect and back.get_global_rect()==back_rect and menu.display_draft==draft and live.profile.settings==settings,"Display scroll preserves fixed navigation, native proposal and profile at %d%%"%scale)
+	if scale in [100,175]:await capture_panel("settings-display-fixed-bottom-%d"%scale)
+	scroll.scroll_vertical=before
+	await process_frame;await process_frame
+
+
+func check_decorative_effects_guidance(menu:Node,scale:int)->void:
+	var picker:=menu.options.find_child("GameplayEffects",true,false) as OptionButton
+	check(picker!=null and picker.accessibility_name=="Decorative effects" and picker.item_count==2 and picker.get_item_metadata(0)=="Standard" and picker.get_item_metadata(1)=="Low","Decorative effects has contextual name and exact original options")
+	if picker==null:return
+	var card:=picker.get_parent().get_parent() as PanelContainer
+	var help:=card.find_child("SettingHelp",true,false) as Label
+	var label:=card.find_child("SettingLabel",true,false) as Label
+	check(label!=null and label.text=="Decorative effects" and help!=null and help.text=="Low reduces decoration; attack warnings stay." and picker.accessibility_description==help.text,"Actual visible and accessible Low-effects explanation preserves warning promise")
+	var scroll:ScrollContainer=menu._menu_scroll
+	var before:int=scroll.scroll_vertical
+	var live:=root.get_node("LocalProfile")
+	var settings:Dictionary=live.profile.settings.duplicate(true)
+	scroll.ensure_control_visible(card);await process_frame;await process_frame
+	check(help!=null and scroll.get_global_rect().encloses(help.get_global_rect()) and scroll.get_global_rect().encloses(picker.get_global_rect()),"Actual Decorative effects helpful text and picker both readable at %d%%"%scale)
+	if scale in [100,175]:await capture_panel("settings-decorative-effects-%d"%scale)
+	check(live.profile.settings==settings,"Reading actual effects help never changes saved settings")
+	scroll.scroll_vertical=before
+	await process_frame;await process_frame
+
+
 func check_audio_audition(live:Node,scale:int)->void:
 	var original:Dictionary=live.profile.settings.duplicate(true)
 	var values:=original.duplicate(true)
@@ -938,6 +985,7 @@ func verify()->void:
 		# Actual saved high-contrast control recolors this page immediately,
 		# preserving the independently adjusted warning preview and focus.
 		identity._settings("Accessibility");await process_frame;await process_frame
+		await check_decorative_effects_guidance(identity,scale)
 		if scale==175:
 			var prior_settings:Dictionary=live.profile.settings.duplicate(true)
 			var original_save_path:String=live.save_path
@@ -1005,7 +1053,17 @@ func verify()->void:
 			check(sample_readout!=null and sample_readout.get_theme_color("font_color")==(Color.WHITE if enabled else preload("res://rc/console_theme.gd").TEXT),"Live contrast recolors visible sample brightness caption without changing sample")
 		check(root.get_node("Access").save(saved_contrast),"Restore exact generated settings after contrast check")
 		identity._settings("Display");await process_frame;await process_frame
+		await check_pinned_display_action(identity,scale)
 		await capture_panel("settings-display-%d"%scale)
+		if scale==100:
+			for middle in [125,150]:
+				live.profile.settings["UI scale"]=middle
+				identity._settings("Display");await process_frame;await process_frame
+				await check_pinned_display_action(identity,middle)
+				identity._settings("Accessibility");await process_frame;await process_frame
+				await check_decorative_effects_guidance(identity,middle)
+			live.profile.settings["UI scale"]=scale
+			identity._settings("Display");await process_frame;await process_frame
 		if scale==100 and identity.display.available():
 			# The fixed portrait layout may exceed the CI desktop's usable
 			# area. Preview must start with a genuinely restorable native
@@ -1094,7 +1152,8 @@ func verify()->void:
 				var pointer_choice:=(pointer_cap.selected+1)%pointer_cap.item_count
 				var pointer_next:int=pointer_cap.get_item_metadata(pointer_choice)
 				pointer_cap.select(pointer_choice);pointer_cap.item_selected.emit(pointer_choice)
-				identity._menu_scroll.ensure_control_visible(pointer_apply);await process_frame;await process_frame
+				check(root.get_visible_rect().encloses(pointer_apply.get_global_rect()) and not identity._menu_scroll.is_ancestor_of(pointer_apply),"Native pointer Apply remains visible outside scroll")
+				await process_frame;await process_frame
 				await click(pointer_apply)
 				var pointer_until:=Time.get_ticks_msec()+7000
 				while (not identity.display.previewing or identity.display.busy) and Time.get_ticks_msec()<pointer_until:await process_frame
