@@ -321,7 +321,7 @@ func _private_rc_title(store: Node) -> void:
 		for route_id: String in NormalCampaign.CHAIN:
 			var replay_route:=route_id
 			var label: String = "ExpertReplay" + replay_route.to_pascal_case()
-			var replay:=_private_action("%02d  %s  ·  %s" % [NormalCampaign.CHAIN.find(replay_route)+1,store.catalog.sectors[replay_route].display_name,"Unlocked" if expert_replay else "Locked"], "", func():
+			var replay:=_private_action("%02d  %s  ·  %s" % [NormalCampaign.CHAIN.find(replay_route)+1,store.catalog.sectors[replay_route].display_name,("Cleared" if _current_ceramic() else "Unlocked") if expert_replay else "Locked"], "", func():
 				load("res://profile/expert_journey.gd").open_saved_replay(self,store,replay_route,options.get_node(label)), label)
 			replay.disabled=not expert_replay
 			_campaign_card(replay,replay_route)
@@ -350,7 +350,7 @@ func _private_rc_title(store: Node) -> void:
 				for route_id: String in NormalCampaign.CHAIN:
 					var replay_route:=route_id
 					var name: String = replay_mode.to_pascal_case()+"Replay"+replay_route.to_pascal_case()
-					var card:=_private_action("%02d  %s  ·  %s" % [NormalCampaign.CHAIN.find(replay_route)+1,store.catalog.sectors[replay_route].display_name,"Unlocked" if replay_available else "Locked"],"",func():
+					var card:=_private_action("%02d  %s  ·  %s" % [NormalCampaign.CHAIN.find(replay_route)+1,store.catalog.sectors[replay_route].display_name,("Cleared" if _current_ceramic() else "Unlocked") if replay_available else "Locked"],"",func():
 						load("res://profile/full_bullet_journey.gd").open_saved_replay(self,store,replay_mode,replay_route,options.get_node(name)),name)
 					card.disabled=not replay_available
 					_campaign_card(card,replay_route)
@@ -1752,6 +1752,12 @@ func _input(event: InputEvent) -> void:
 	# B is a menu action, never a new steering, firing or unpaused-flight
 	# binding. A popup gets first refusal, just like Escape.
 	var menu_cancel:bool=_current_ceramic() and (event is InputEventJoypadButton or event is InputEventKey) and event.is_action_pressed("ui_cancel") and not event.is_echo()
+	# Native keyboard focus movement and real menu pointer targets also
+	# take priority over a matching flight shortcut. Capture and a live
+	# unpaused sortie retain their original input authority.
+	if _current_ceramic() and capture.is_empty() and panel.visible and not menu_cancel and event.is_action("drill_pause"):
+		var menu_input:=preload("res://ui/menu_input.gd")
+		if menu_input.owns_navigation_key(panel,event) or menu_input.owns_left_pointer(panel,event):return
 	# A valid remapped pause key may also be UI Accept (e.g. Enter).
 	# A real focused button in the open menu owns both Accept press and
 	# release; native confirmation consumes other pause events while pending.
