@@ -21,6 +21,7 @@ var settings_page := "Display"
 var opener: Button
 var _menu_scroll: ScrollContainer
 var _menu_center: CenterContainer
+var _campaign_frame: VBoxContainer
 var _scale_percent := 100
 @onready var display := get_node("/root/DisplayRuntime")
 var display_draft: Dictionary = {}
@@ -157,14 +158,25 @@ func _campaign_tag(from_index:int, mode:String) -> void:
 		options.get_child(i).set_meta("campaign_mode", mode)
 
 
+# Keep actual launch/replay nodes directly under options for both the
+# historical and current launch contracts. Only the three header controls
+# move into the pinned frame; they remain the same original Control nodes.
+func campaign_tabs_control()->Control:
+	return _campaign_frame.get_node_or_null("CampaignModeTabs") if is_instance_valid(_campaign_frame) else options.get_node_or_null("CampaignModeTabs")
+
+func campaign_back_control()->Button:
+	return _campaign_frame.get_node_or_null("Back") if is_instance_valid(_campaign_frame) else options.get_node_or_null("Back")
+
 func _campaign_show(mode:String) -> void:
-	var tabs := options.get_node_or_null("CampaignModeTabs")
+	var tabs := campaign_tabs_control()
 	if tabs == null: return
 	var selected: Button
 	for tab in tabs.get_children():
 		if tab.get_meta("campaign_tab") == mode: selected = tab
 	if selected == null: return
+	var changed:=_campaign_mode!=mode
 	_campaign_mode = mode
+	if changed and is_instance_valid(_campaign_frame):_menu_scroll.scroll_vertical=0
 	for child in options.get_children():
 		if child.has_meta("campaign_mode"):
 			child.visible = child.get_meta("campaign_mode") == mode
@@ -386,6 +398,8 @@ func _private_rc_title(store: Node) -> void:
 			build.name="BuildIdentity"
 	get_node("/root/Access").require_fresh_confirm()
 	var requested := options.get_node_or_null(_private_focus) as Button
+	if _current_ceramic() and _private_page=="campaign":
+		_pin_campaign_header()
 	(requested if requested != null and requested.visible and not requested.disabled else first).grab_focus()
 
 
@@ -492,6 +506,36 @@ func _go(path: String) -> void:
 	get_tree().change_scene_to_file(path)
 
 
+func _pin_campaign_header()->void:
+	var header_controls:=options.get_children().slice(0,3)
+	_campaign_frame=VBoxContainer.new()
+	_campaign_frame.name="CampaignFrame"
+	_campaign_frame.theme=options.theme
+	_campaign_frame.add_theme_constant_override("separation",12)
+	panel.add_child(_campaign_frame)
+	_campaign_frame.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_campaign_frame.offset_left=28;_campaign_frame.offset_right=-28
+	_campaign_frame.offset_top=18;_campaign_frame.offset_bottom=-18
+	for child in header_controls:child.reparent(_campaign_frame,false)
+	_menu_scroll.reparent(_campaign_frame,false)
+	_menu_scroll.size_flags_vertical=Control.SIZE_EXPAND_FILL
+	_menu_scroll.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	_menu_scroll.scroll_vertical=0
+
+func _restore_campaign_scroll()->void:
+	if not is_instance_valid(_campaign_frame):return
+	# Return the live body scroll (and options) before disposing of the
+	# header. The next page rebuild retains the original scroll owner.
+	_menu_scroll.reparent(panel,false)
+	_menu_scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_menu_scroll.offset_left=28;_menu_scroll.offset_right=-28
+	_menu_scroll.offset_top=18;_menu_scroll.offset_bottom=-18
+	_menu_scroll.scroll_vertical=0
+	panel.remove_child(_campaign_frame)
+	_campaign_frame.queue_free()
+	_campaign_frame=null
+
+
 func _restore_fit_scroll() -> void:
 	if _menu_scroll.get_parent()!=options:return
 	# The current Hangar owns a fixed header and the usual scrolling body.
@@ -509,6 +553,7 @@ func _clear() -> void:
 	# Capture feedback can live directly below its binding row. Detach it
 	# before freeing that settings page so the reusable label stays valid.
 	if message.get_parent()!=null and message.get_parent()!=options:message.get_parent().remove_child(message)
+	_restore_campaign_scroll()
 	_restore_fit_scroll()
 	# Detach the old screen before changing theme/scale. Avoid restyling a
 	# complete outgoing menu that will be discarded in the same frame.
@@ -1096,7 +1141,7 @@ func _menu(focus_settings := false) -> void:
 			var back:=_button("Back to Core briefing", _go.bind(COHESIVE_BRIEFING))
 			if ceramic:RCConsole.action(back,_scale_percent,"back","",true)
 		elif preload("res://rc/private_scope.gd").valid() and ceramic:
-			RCConsole.action(_button("Back to Campaign", _go.bind(context.TITLE)), _scale_percent, "back", "", true)
+			RCConsole.action(_button("Back to Test Lab" if sortie.is_private_lab() else "Back to Campaign", _go.bind(context.TITLE)), _scale_percent, "back", "", true)
 		else:
 			var leave:=_button("Quit",func(): get_tree().quit())
 			if ceramic:RCConsole.action(leave,_scale_percent,"back","exit",true)
@@ -1135,6 +1180,7 @@ func _setting_row(parent: Control, title: String, help: String, widget: Control)
 	label.add_theme_color_override("font_color", Color.WHITE if high else RCConsole.TEXT)
 	if not help.is_empty():
 		var hint := _display_label(label_box, help)
+		if _current_ceramic():hint.name="SettingHelp"
 		hint.add_theme_font_size_override("font_size", roundi(14 * _scale_percent / 100.0))
 		hint.add_theme_color_override("font_color", Color.WHITE if high else RCConsole.MUTED)
 	widget.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -1153,13 +1199,26 @@ func _setting_toggle(parent: Control, key: String, help: String, values: Diction
 	toggle.text = "On" if toggle.button_pressed else "Off"
 	_setting_row(parent, key, help, toggle)
 	toggle.toggled.connect(func(on: bool):
-		if not _set_value(key, on): toggle.set_pressed_no_signal(not on)
+		var saved:=_set_value(key, on)
+		if not saved: toggle.set_pressed_no_signal(not on)
+		elif _current_ceramic() and key=="High contrast":
+			_refresh_settings_contrast(on)
 		toggle.text = "On" if toggle.button_pressed else "Off")
+
+
+func _refresh_settings_contrast(high:bool)->void:
+	# Recolor only actual settings labels; do not rebuild the page or
+	# overwrite the independent warning sample, input focus or scroll.
+	var colors:={"SettingLabel":RCConsole.TEXT,"SettingHelp":RCConsole.MUTED,"SettingReadout":RCConsole.CYAN,"SettingSectionLabel":RCConsole.CYAN}
+	for role in colors:
+		for label in options.find_children(role,"Label",true,false):
+			label.add_theme_color_override("font_color",Color.WHITE if high else colors[role])
 
 
 func _setting_slider(parent: Control, key: String, help: String, value: float, minimum := 0.0) -> void:
 	var controls := HBoxContainer.new()
 	var readout := Label.new()
+	if _current_ceramic():readout.name="SettingReadout"
 	readout.text = "%d%%" % roundi(value)
 	readout.custom_minimum_size.x = roundi(52 * _scale_percent / 100.0)
 	readout.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -1314,6 +1373,7 @@ func _settings_section(parent:Control,title:String,kind:String)->void:
 	icon.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	row.add_child(icon)
 	var label:=_display_label(row,title)
+	if _current_ceramic():label.name="SettingSectionLabel"
 	label.add_theme_color_override("font_color",Color.WHITE if get_node("/root/LocalProfile").profile.settings.get("High contrast",false) else RCConsole.CYAN)
 	label.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 
@@ -1334,6 +1394,10 @@ func _add_warning_preview(body: Control, values: Dictionary) -> void:
 			preview.queue_redraw())
 	var sample := HSlider.new()
 	sample.name = "PreviewBrightness"
+	if _current_ceramic():
+		sample.accessibility_name="Warning preview brightness"
+		sample.accessibility_description="Changes the warning sample only; not saved."
+		sample.tooltip_text=sample.accessibility_description
 	sample.min_value = 20
 	sample.max_value = 100
 	sample.value = values.get("Background Brightness", 100)
@@ -1597,7 +1661,7 @@ func _input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		_menu(true)
 	elif event.is_action_pressed("drill_pause") or (menu_cancel and (_is_private_title() or selector or internal_practice_briefing or (combat and panel.visible))):
-		if menu_cancel and internal_practice_briefing:
+		if _current_ceramic() and internal_practice_briefing and not settings_open:
 			get_viewport().set_input_as_handled()
 			_leave_practice()
 			return

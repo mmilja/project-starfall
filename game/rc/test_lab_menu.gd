@@ -182,6 +182,7 @@ func _choice(title:String, ids:Array) -> OptionButton:
 func _mode_changed() -> void:
 	var selected:String=mode.get_selected_metadata()
 	boss.disabled=selected==Lab.STRESS_MODE or calibration.button_pressed
+	if Scope.cyclic_active():boss.tooltip_text=("Turn off calibrated encounters to practice only the boss." if calibration.button_pressed else "Boss-only practice is unavailable in the experimental pressure test.") if boss.disabled else "Practice the sector boss without earlier waves."
 	if boss.disabled:boss.set_pressed_no_signal(false)
 	rank.max_value=30 if selected in ["Expert","Expert Bullet Hell"] else 20
 	sector.disabled=false
@@ -295,9 +296,23 @@ func draft() -> Dictionary:
 	next.utility_path=pickers.utility_path.get_selected_metadata()
 	return next
 
+func _refresh_path_labels(next:Dictionary)->void:
+	var secondary_labels:Array=Fit.SECONDARY_LABELS.get(next.gear.secondary,["Unavailable","Unavailable"])
+	var utility_labels:Array=Fit.UTILITY_LABELS.get(next.gear.utility,["Unavailable","Unavailable"])
+	for i in Fit.PATHS.size():
+		var path:String=Fit.PATHS[i]
+		var secondary_caption:String="Standard pattern" if i==0 else secondary_labels[i-1]
+		var utility_caption:String=("Fixed steering" if next.gear.utility==Fit.Utility.ENGINE else "No bonus") if i==0 else utility_labels[i-1]
+		pickers.secondary_path.set_item_text(i,path+" · "+secondary_caption)
+		pickers.secondary_path.get_popup().set_item_tooltip(i,secondary_caption)
+		pickers.utility_path.set_item_text(i,path+" · "+utility_caption)
+		pickers.utility_path.get_popup().set_item_tooltip(i,FitView.utility_path_help(next.gear.utility,path))
+
 func _refresh() -> void:
-	var info:=Fit.inspect(store,sector.get_selected_metadata(),draft(),true)
-	status.text="" if info.ok else info.reason
+	var next:=draft()
+	var info:=Fit.inspect(store,sector.get_selected_metadata(),next,true)
+	if Scope.cyclic_active():_refresh_path_labels(next)
+	status.text="" if info.ok else (FitView.utility_incompatibility(next,info.reason) if Scope.cyclic_active() else info.reason)
 	var selected:=isolate.button_pressed and packet.selected>=0 and not packet_preview.is_empty() and _packet_preview_key==_preview_key()
 	if isolate.button_pressed:
 		if selected:
