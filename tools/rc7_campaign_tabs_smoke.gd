@@ -412,10 +412,36 @@ func verify()->void:
 		var saved_contrast:Dictionary=live.profile.settings.duplicate(true)
 		var hc:=identity.options.find_child("HighContrast",true,false) as CheckButton
 		var warning_button:=identity.options.find_child("WarningSampleToggle",true,false) as Button
+		check(warning_button.text=="Preview warnings" and warning_button.accessibility_description.begins_with("Collapsed"),"Warning disclosure announces collapsed state")
 		await activate(warning_button)
 		var sample_slider:=identity.options.find_child("PreviewBrightness",true,false) as HSlider
 		var sample=identity.options.find_child("RailPreview",true,false)
 		check(sample_slider.accessibility_name=="Warning preview brightness" and not sample_slider.accessibility_description.is_empty(),"Independent warning brightness has an accessible name")
+		var sample_readout:=identity.options.find_child("WarningPreviewBrightnessReadout",true,false) as Label
+		check(warning_button.text=="Hide warning preview" and warning_button.accessibility_description.begins_with("Expanded") and sample.is_visible_in_tree(),"Warning disclosure announces genuine expanded state")
+		check(sample_readout!=null and sample_readout.is_visible_in_tree() and sample_readout.text=="Sample brightness · %d%%"%roundi(sample_slider.value),"Sample brightness has visible numeric caption")
+		sample_slider.value=45
+		if scale in [100,175]:
+			sample_slider.grab_focus();await process_frame;await process_frame
+			await key(KEY_RIGHT)
+			check(sample_slider.value>45 and sample.visual["Background Brightness"]==sample_slider.value and sample_slider.has_focus(),"Actual keyboard changes independent sample brightness")
+			check(sample_readout!=null and sample_readout.text=="Sample brightness · %d%%"%roundi(sample_slider.value),"Keyboard sample brightness updates visible value")
+			var prior:float=sample_slider.value
+			await joy(JOY_BUTTON_DPAD_LEFT)
+			check(sample_slider.value<prior and sample.visual["Background Brightness"]==sample_slider.value and sample_slider.has_focus(),"Actual controller changes independent sample brightness")
+			check(sample_readout!=null and sample_readout.text=="Sample brightness · %d%%"%roundi(sample_slider.value),"Controller sample brightness updates visible value")
+			if sample_readout!=null:
+				identity._menu_scroll.ensure_control_visible(sample_readout)
+				await process_frame;await process_frame
+				var bounds:Rect2=identity._menu_scroll.get_global_rect()
+				check(bounds.encloses(sample_readout.get_global_rect()) and bounds.encloses(sample_slider.get_global_rect()),"Actual sample caption and slider both visible at scale %d"%scale)
+				await capture_panel("settings-warning-preview-%d"%scale)
+		if scale==100:await keyboard_activate(warning_button)
+		else:await joy_activate(warning_button)
+		check(not sample.is_visible_in_tree() and warning_button.text=="Preview warnings" and warning_button.accessibility_description.begins_with("Collapsed"),"Actual warning disclosure closes with correct state")
+		await activate(warning_button)
+		check(sample.is_visible_in_tree(),"Actual warning disclosure reopens")
+		check(live.profile.settings==saved_contrast,"Sample interactions do not change saved preferences")
 		sample_slider.value=45
 		var sample_before:Dictionary=sample.visual.duplicate(true)
 		for enabled in [true,false]:
@@ -428,6 +454,7 @@ func verify()->void:
 				for label in labels:
 					check(label.get_theme_color("font_color")==(Color.WHITE if enabled else {"SettingLabel":preload("res://rc/console_theme.gd").TEXT,"SettingHelp":preload("res://rc/console_theme.gd").MUTED,"SettingReadout":preload("res://rc/console_theme.gd").CYAN,"SettingSectionLabel":preload("res://rc/console_theme.gd").CYAN}[role]),"Actual contrast changes current label "+role)
 			check(is_instance_valid(sample) and sample.visual==sample_before and sample_slider.value==45,"Contrast does not rebuild or overwrite independent preview")
+			check(sample_readout!=null and sample_readout.get_theme_color("font_color")==(Color.WHITE if enabled else preload("res://rc/console_theme.gd").TEXT),"Live contrast recolors visible sample brightness caption without changing sample")
 		check(root.get_node("Access").save(saved_contrast),"Restore exact generated settings after contrast check")
 		identity._settings("Display");await process_frame;await process_frame
 		await capture_panel("settings-display-%d"%scale)
