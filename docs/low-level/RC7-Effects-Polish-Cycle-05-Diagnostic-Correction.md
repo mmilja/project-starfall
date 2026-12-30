@@ -1,0 +1,15 @@
+# C05 native graphical diagnostic correction
+
+Evidence: exact C05 candidate 489edac08b2cb949fc779f691ba8e47403f2ab33; native Bullet artifact 18247013114 SHA-256 df86f86479f2e8e461d0d3356b1617335dcbd10ceb88cdefaa21f4da1ddcf2c8, exact C04 earlier artifact 18245164129 SHA-256 b5d6c66b36ae8f2a0ac87df361e0f18af470004ec52507c219459da0f5677826.
+
+The C05 candidate's complete native feedback record is identical to verified C04. All 35 C05 images, including the four predecessor ambush images, are pixel-identical to C04's reviewed corresponding candidate images. Twelve actual outcome A/B/A cases restored, with observed changed pixels death 60/60/43/43; pickup 92/130/94/94; shield 137/88/0/0 (Standard, High Contrast, Reduced, Low). Actual Final Armada signal_rook serial 0, root 05e2/q6712/T9, position (45,280), side left, age .016667, visibility 0, reveal 1–2, first attack 3.2 and exact source/receipt SHA/profile are identical. In all four styles old and new current comparison images have zero former fog pixels and exactly 290 amber marker pixels, full-frame pixel equality. No production VFX regression.
+
+The optional predecessor process nevertheless exited with four failures because its historic `--ambush-baseline` mode always required a pre-C04 positive fog witness. Its actual baseline was already C04. All four PNGs and witness log were saved; baseline summary JSON was not written because the exit check correctly stopped the step. The optional job's green conclusion was not a passing diagnostic.
+
+Minimal diagnostic-only repair:
+- Preserve `--ambush-baseline` as explicit historical removal proof requiring fog present. Add mutually exclusive `--ambush-predecessor` for current predecessor regression, requiring fog absent. Default still runs the original full 12 A/B/A, 27 earlier images and four current ambush captures. Either baseline mode runs the same four actual Final Armada screenshots, exact source and profile checks.
+- Workflow validates exact configured predecessor commit, matching package SHA and engine. Only the known pre-C04 exact verified f5f955f55e968751bdb4a770a3c75d392bbe1678 comparison selects historical removal. Other exact pinned current predecessors select regression mode and must demonstrate zero fog; no permissive fallback or assertion skip. Historical fog must remain positive, candidate zero, and actual marker present in both.
+- Add actual amber marker crop SHA-256 to all four style records. Compare actual marker and old-fog region geometry in both modes; current regression additionally requires both zero fog and identical actual marker pixel count/hash. Retain all source/root/time/actor/receipt/profile, event, and capture checks.
+- No production edits or changes to required CI/qualification. The existing pre-C04 removal proof remains available; this is a test expectation correction, not removal of useful coverage. C05 corrected exact native run still required. C06 dense optional measurement can add its independent step after this correction.
+
+No gameplay, warning geometry, asset, source authority, or denied Rack scope changes. No branch or release made.

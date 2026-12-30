@@ -108,8 +108,34 @@ static func recovery_roadmap(parent:BoxContainer,store:Node,scale_percent:int)->
 		if panel.get_child_count()==0:_populate_recovery_roadmap(panel,store,scale_percent)
 		panel.visible=not panel.visible
 		opener.text="Hide equipment recovery" if panel.visible else overview
-		if preload("res://rc/private_scope.gd").cyclic_active():opener.accessibility_description=overview+(" · expanded" if panel.visible else " · collapsed"))
+		if preload("res://rc/private_scope.gd").cyclic_active():
+			opener.accessibility_description=overview+(" · expanded" if panel.visible else " · collapsed")
+			if panel.visible:
+				var ancestor:Node=opener.get_parent()
+				while ancestor!=null and not ancestor is ScrollContainer:ancestor=ancestor.get_parent()
+				var first:Control
+				for row in panel.find_children("Recovery_*","HBoxContainer",true,false):
+					if row.is_visible_in_tree():
+						first=row as Control
+						break
+				if first==null:first=panel.find_child("RecoveryEmpty",true,false) as Control
+				if ancestor is ScrollContainer and first!=null:reveal_disclosure_item(ancestor,opener,first))
 	return opener
+
+
+# A newly mounted disclosure has stale item bounds until containers
+# finish sorting. Scroll only enough to reveal its first item, without
+# grabbing focus or moving the fixed outer actions. A rapid collapse
+# or navigation away invalidates the deferred request.
+static func reveal_disclosure_item(scroll:ScrollContainer,opener:Button,item:Control)->void:
+	if not is_instance_valid(scroll) or not is_instance_valid(opener) or not is_instance_valid(item):return
+	var tree:=scroll.get_tree()
+	if tree==null:return
+	await tree.process_frame
+	await tree.process_frame
+	if not is_instance_valid(scroll) or not is_instance_valid(opener) or not is_instance_valid(item):return
+	if item.is_visible_in_tree() and opener.is_visible_in_tree() and scroll.is_ancestor_of(item) and scroll.is_ancestor_of(opener):
+		scroll.ensure_control_visible(item)
 
 
 static func _populate_recovery_roadmap(panel:VBoxContainer,store:Node,scale_percent:int)->void:
