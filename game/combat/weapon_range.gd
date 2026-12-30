@@ -5,6 +5,7 @@ signal adaptive_offer_removed(id: StringName, reason: StringName)
 signal equipment_collected(id: StringName, display_name: String)
 const Bulwark:=preload("res://combat/strategy/bulwark_pattern.gd")
 const PickupArt := preload("res://combat/pickup_presentation.gd")
+const FeedbackVisual := preload("res://combat/combat_feedback_visual.gd")
 
 const Intent := preload("res://combat/intent_presentation.gd")
 const Presentation := preload("res://combat/enemy_presentation.gd")
@@ -66,6 +67,7 @@ var owned_recovery: Array = []
 var _run: RunState
 var _director: WaveDirector
 var _pickups: Array[FallingPickup] = []
+var _visual_events: Array[Dictionary] = []
 var utility_playfield := Rect2()
 var suppress_authored_weapon_pickups := false
 var physical_drop_origins := false
@@ -77,6 +79,7 @@ func _init(run: RunState, director: WaveDirector) -> void:
 	_director = director
 	_director.pickup_spawned.connect(_add_pickup)
 	_director.recovery_capsule_spawned.connect(_spawn_capsule)
+	_director.authored_enemy_defeated.connect(_defeat_visual)
 
 
 const MARK_SECONDS := 2.0
@@ -119,8 +122,31 @@ func resolve_contact(target: Object, part: int, damage: int, primary: bool, dart
 	update_mark()
 
 
+func _defeat_visual(_wave: int, source: StringName, at: Vector2) -> void:
+	if not physical_drop_origins or not _run.is_alive():
+		return
+	# The real volatile cell is the important readable information after
+	# its owner's death; never decorate or obscure that live hazard.
+	for fuse in _director.volatile_fuses():
+		if fuse.source == source and fuse.origin == at:
+			return
+	FeedbackVisual.add(_visual_events, at, _run.elapsed_time, Color("e6c6a1"), false, _director._field)
+
+
+func _pickup_visual(kind: int, before: Dictionary, at: Vector2, bounds: Rect2) -> void:
+	if not physical_drop_origins:
+		return
+	var actual_kind := kind
+	if kind == RunState.Pickup.WEAPON and _run.primary_tier == int(before.primary):
+		actual_kind = RunState.Pickup.SCORE
+	if _run.pickup_values() == before:
+		return # capped ammo consumed without any benefit
+	FeedbackVisual.add(_visual_events, at, _run.elapsed_time, PICKUP_COLORS[actual_kind], true, bounds)
+
+
 func reset() -> void:
 	_pickups.clear()
+	_visual_events.clear()
 	_capsules.clear()
 	capsule_trace.clear()
 	clear_mark()
@@ -200,7 +226,12 @@ func advance_pickups(delta: float, bounds: Rect2, ship_from: Vector2, ship_to: V
 				pickup.position - ship_from, next_position - ship_to)
 		var bonus := _pickup_bonus(pickup) if bounds.has_point(pickup.position) else 0.0
 		var collect_radius := stock_radius + bonus
-		var collected := closest.length_squared() <= collect_radius * collect_radius and _run.collect_pickup(pickup.kind)
+		var collected := false
+		if closest.length_squared() <= collect_radius * collect_radius:
+			var before := _run.pickup_values() if physical_drop_origins else {}
+			collected = _run.collect_pickup(pickup.kind)
+			if collected:
+				_pickup_visual(pickup.kind, before, pickup.position, bounds)
 		if collected or (next_position.y>bounds.end.y if pickup.physical else not bounds.has_point(next_position)):
 			_pickups.remove_at(index)
 			if not pickup.adaptive_id.is_empty():
@@ -230,7 +261,10 @@ func _advance_capsules(delta: float,bounds: Rect2,ship_from: Vector2,ship_to: Ve
 		next.x=move_toward(capsule.position.x,reachable,PICKUP_EDGE_DRIFT*delta)
 		var closest:=Geometry2D.get_closest_point_to_segment(Vector2.ZERO,capsule.position-ship_from,next-ship_to)
 		if closest.length_squared()<=(Vanguard.CONTACT_RADIUS+PICKUP_RADIUS)**2:
+			var already_pending := _run.pending_unlocks.has(capsule.id)
 			_run.record_recovery(capsule.id,capsule.display_name)
+			if not already_pending and _run.pending_unlocks.has(capsule.id):
+				FeedbackVisual.add(_visual_events, capsule.position, _run.elapsed_time, PickupArt.gear_ink(capsule.id,false), true, bounds)
 			capsule_trace.append({"id":capsule.id,"outcome":"collected","position":capsule.position})
 			_capsules.remove_at(index)
 			equipment_collected.emit(capsule.id,capsule.display_name)
@@ -307,6 +341,7 @@ func expire_adaptive_offers(cleared_wave: int, reason: StringName) -> void:
 
 func draw(canvas: Node2D, visual: Dictionary = {}) -> void:
 	if visual.get("Core threat sources", false) and _run.is_alive():
+		FeedbackVisual.draw(canvas, _visual_events, _run.elapsed_time, visual)
 		Presentation.draw_arrivals(canvas, _director, visual)
 	for enemy in _director.live_enemies:
 		if enemy.visibility < 1.0:
@@ -318,7 +353,7 @@ func draw(canvas: Node2D, visual: Dictionary = {}) -> void:
 				link_ink.a=0.65 if visual.get("High contrast",false) else 0.35
 			canvas.draw_line(relay.position, enemy.position, link_ink, 1.0 if visual.get("Core threat sources",false) else 2.0, true)
 			var ring := maxf(enemy.radius, enemy.definition.sprite_size * 0.5)
-			canvas.draw_circle(enemy.position, ring, RELAY_COLOR, false, 2.0, true)
+			canvas.draw_circle(enemy.position, ring, Color.WHITE if visual.get("High contrast",false) else RELAY_COLOR, false, 2.0, true)
 	for enemy in _director.live_enemies:
 		if enemy.visibility > 0.0:
 			_draw_enemy(canvas, enemy, visual)
@@ -334,13 +369,16 @@ func draw(canvas: Node2D, visual: Dictionary = {}) -> void:
 			if enemy.volatile_selected and enemy.visibility>=1.0:
 				var ink:=Color.WHITE if visual.get("High contrast",false) else Color("fff0d6")
 				canvas.draw_texture_rect(Intent.volatile_cell_texture(),Rect2(enemy.position+Vector2(-16,-9),Vector2(32,24)),false,ink)
-			if visual.get("Core threat sources",false) and _director.field_shield_active(enemy):
-				if core_support: Presentation.draw_support_fitting(canvas,enemy,&"protected",visual)
+			if core_support and _director.field_shield_active(enemy):
+				Presentation.draw_support_fitting(canvas,enemy,&"protected",visual)
 				var ink:=Color.WHITE if visual.get("High contrast",false) else Color("addfff")
 				var edge:=maxf(enemy.radius,enemy.definition.sprite_size*.5)+5.0
 				canvas.draw_arc(enemy.position,edge,0,TAU,32,ink,3,true)
-				if _director._time-enemy.field_shield_hit_at<.18:
-					canvas.draw_arc(enemy.position,edge+3.0,0,TAU,32,Color.WHITE if visual.get("High contrast",false) else Color("def8ff"),2,true)
+				if _director._time-enemy.field_shield_hit_at<.18 and not FeedbackVisual.reduced(visual):
+					# Localized glints on the actual barrier, not a second
+					# full bright ring or wider apparent collision radius.
+					for angle in [PI*.25, PI*.75]:
+						canvas.draw_arc(enemy.position,edge,angle-.12,angle+.12,5,Color.WHITE if visual.get("High contrast",false) else Color("def8ff"),3,true)
 				# A protected hull is self-explanatory through its continuous
 				# barrier and actual impact response, not a countdown label.
 			if enemy.withdrawing():
@@ -432,7 +470,7 @@ func draw(canvas: Node2D, visual: Dictionary = {}) -> void:
 					PICKUP_MARKS[pickup.kind], HORIZONTAL_ALIGNMENT_CENTER, 24, 17, color)
 	for capsule in _capsules:
 		var ink:=PickupArt.gear_ink(capsule.id,visual.get("High contrast",false))
-		PickupArt.capsule(canvas,capsule.position,ink,_run.elapsed_time-capsule.birth_time,visual.get("Reduced flash",false),capsule.id)
+		PickupArt.capsule(canvas,capsule.position,ink,_run.elapsed_time-capsule.birth_time,FeedbackVisual.reduced(visual),capsule.id)
 		canvas.draw_string(ThemeDB.fallback_font,capsule.position+Vector2(-80,-21),capsule.display_name,HORIZONTAL_ALIGNMENT_CENTER,160,14,ink)
 
 
