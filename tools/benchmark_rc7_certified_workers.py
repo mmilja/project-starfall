@@ -17,6 +17,7 @@ from hardening_pck_inventory import pack_directory
 
 BANK = "rc/rc7_cyclic_seed_bank_data.gd"
 ENGINE = "4.7.2.stable.official.ed1daf0bf"
+WORK_PREFIX = "starfall-rc7-l42-cyclic-worker-benchmark-"
 
 
 def clean_tree():
@@ -84,7 +85,7 @@ def main():
         receipt["trials"].append(row)
         save()
 
-    with tempfile.TemporaryDirectory(prefix="starfall-certified-worker-") as tmp:
+    with tempfile.TemporaryDirectory(prefix=WORK_PREFIX) as tmp:
         work = Path(tmp)
         with zipfile.ZipFile(io.BytesIO(subprocess.check_output(
                 ["git","archive","--format=zip","HEAD","game"],cwd=ROOT))) as z:

@@ -3,7 +3,7 @@ from pathlib import Path
 import tempfile
 import unittest
 
-from benchmark_rc7_certified_workers import compare_trials, snapshot
+from benchmark_rc7_certified_workers import WORK_PREFIX, compare_trials, snapshot, run_staged_import
 from rc7_certified_sources_package import INDEX_DIR, INDEX_NAME, canonical_json
 
 
@@ -44,6 +44,14 @@ class TestCertifiedWorkerBenchmark(unittest.TestCase):
         with self.assertRaises(RuntimeError):
             compare_trials(trial, calls.append)
         self.assertEqual(len(calls), 1)
+
+    def test_disposable_stage_matches_existing_import_guard(self):
+        with tempfile.TemporaryDirectory(prefix=WORK_PREFIX) as d:
+            work = Path(d)
+            stage = work/"game"
+            stage.mkdir()
+            (stage/"project.godot").touch()
+            self.assertEqual(run_staged_import(lambda: "imported", stage, work), "imported")
 
     def test_snapshot_actual_bytes_and_inventory(self):
         with tempfile.TemporaryDirectory() as d:
