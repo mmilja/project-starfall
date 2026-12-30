@@ -107,11 +107,16 @@ func layout(menu:Node,mode:String,known:bool)->void:
 	check(frame.encloses(tabs.get_global_rect()) and frame.encloses(back.get_global_rect()),"Campaign tabs and Back visible inside viewport")
 	for tab:Button in tabs.get_children():caption_visible(tab)
 	var count:=0
+	var mode_names:={"normal":"Normal","expert":"Expert","bullet_campaign":"Bullet Hell","expert_bullet_campaign":"Expert Bullet Hell"}
+	var campaign_glyph:=preload("res://rc/console_theme.gd").glyph("campaign")
 	for key in MODES:
 		var button:Button=menu.options.get_node(MODES[key])
 		check(button.visible==(key==mode),"Selected mode only "+key)
 		check(button.disabled==(key!="normal" and not known),"Unlock state "+key)
-		if button.visible:count+=1
+		check(button.text=="Start "+mode_names[key] and button.accessibility_name=="Start "+mode_names[key]+" campaign" and button.icon==campaign_glyph,"Campaign start uses consistent visible caption, accessible mode name and existing campaign glyph "+key)
+		if button.visible:
+			count+=1
+			caption_visible(button)
 	check(count==1,"Exactly one visible primary start")
 	var replay_heading_count:=0
 	for key in MODES:
@@ -1258,7 +1263,9 @@ func verify()->void:
 						var back:Button=panel.find_child("Back",true,false)
 						check(back!=null and back.text=="Back to Campaign" and back.accessibility_name==back.text,"Actual alternate-mode Hangar names its Campaign destination")
 						if back!=null:caption_visible(back)
-						if launch!=null:caption_visible(launch)
+						if launch!=null:
+							caption_visible(launch)
+							check(launch.text=="Launch sortie" and launch.icon==preload("res://rc/console_theme.gd").glyph("forward"),"Alternative Hangar launch retains the shared forward action glyph "+mode)
 						var surface:ColorRect=panel.find_child("HangarSurface",true,false)
 						check(surface!=null and surface.color.a==1.0 and surface.get_global_rect()==root.get_visible_rect() and surface.mouse_filter==Control.MOUSE_FILTER_STOP,"Opaque full-viewport surface blocks mouse through")
 						check(not menu.panel.visible and not menu.panel.is_visible_in_tree(),"Current opaque Hangar hides only its menu underlay")
@@ -1288,7 +1295,10 @@ func verify()->void:
 			check(normal_hangar!=menu and normal_hangar.options.has_node("LaunchLiveRoute"),"Actual Normal Hangar at every scale")
 			if normal_hangar!=menu and normal_hangar.options.has_node("LaunchLiveRoute"):
 				if known and scale in [100,175]:await capture_panel("hangar-normal-entry-%d"%scale)
-				await check_fixed_header(normal_hangar.options,normal_hangar.options.get_node("LaunchLiveRoute"),normal_hangar.options.get_node("BackToCampaign"),normal_hangar._menu_scroll)
+				var normal_launch:Button=normal_hangar.options.get_node("LaunchLiveRoute")
+				check(normal_launch.text=="Launch sortie" and normal_launch.icon==preload("res://rc/console_theme.gd").glyph("forward"),"Normal Hangar uses the same forward launch action glyph as alternate modes")
+				caption_visible(normal_launch)
+				await check_fixed_header(normal_hangar.options,normal_launch,normal_hangar.options.get_node("BackToCampaign"),normal_hangar._menu_scroll)
 				await check_cards(normal_hangar.options,true,normal_hangar._menu_scroll)
 				if known and scale in [100,175]:await capture_panel("hangar-normal-%d"%scale)
 

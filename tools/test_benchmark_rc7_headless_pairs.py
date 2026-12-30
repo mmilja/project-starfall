@@ -1,11 +1,12 @@
 import sys
+import hashlib
 import itertools
 import json
 import re
 import tempfile
 import unittest
 from pathlib import Path
-from benchmark_rc7_headless_pairs import BENCHMARK_PAIRS, PAIRS, ROOT, case_actions, paired_log_hashes_match, run_batch, run_command, verify
+from benchmark_rc7_headless_pairs import BENCHMARK_PAIRS, PAIRS, ROOT, case_actions, paired_log_hashes_match, run_batch, run_command, verify, verify_orbital_live_parity, LIVE_KEYS, LIVE_LAYOUTS
 from run_rc7_headless_pair_gate import require_passed, run_required_pair
 from unittest.mock import patch
 
@@ -99,6 +100,92 @@ class HeadlessPairBenchmarkTest(unittest.TestCase):
         self.assertTrue(paired_log_hashes_match({"serial": serial, "parallel": result(["a", "b"])}))
         for parallel in (result(["a", "c"]), result(["b", "a"]), result(["a"]), result(["a", "b"], False)):
             self.assertFalse(paired_log_hashes_match({"serial": serial, "parallel": parallel}))
+
+
+    def test_optional_orbital_live_proof_exact_boundaries_and_negative_cases(self):
+        def row(kind, standalone, seed):
+            r = dict.fromkeys(LIVE_KEYS[kind], 0)
+            r.update(alive=True, banked=True, complete=True, movement=True,
+                     diagnostic=False, primary="pulse_cannon", initial_tier=3,
+                     wave=10, ledger=20, resolved_q=358, save_retry_exercised=standalone,
+                     selected_paid_probe=False, paid_rank=0, paid_secondary=0,
+                     recovery_base=2500, salvage="warden_missile_rack",
+                     carriers=["plasma_spreader", "engine_accelerator", "reflection_lens"],
+                     finish_tier=6, peak_tier=7, offered=4, collected=3,
+                     seconds=90.0, preboss_seconds=80.0, mouse=False, seed_root=f"{seed:032x}")
+            if kind == "C26r":
+                r.update(initial_tier=6, wave=7, ledger=14, resolved_q=266,
+                         save_retry=True, carrier=True, salvage="induction_coil",
+                         paid=True, paid_rank=5, secondary_rank=5, utility_rank=5,
+                         clear_corridors=5, safe_crossings=5, crossings=5,
+                         rail_contacts=0, pace="combined", preserve_coil=False,
+                         slow_carrier=False, profile="colony_c26r_carryover_candidate_v1")
+            return {k: v for k, v in r.items() if k in LIVE_KEYS[kind]}
+
+        def write_cases(work, mutate=None):
+            seed = 0
+            samples = []
+            for index in range(2):
+                order = ["serial", "parallel"] if index == 0 else ["parallel", "serial"]
+                sample = {"index": index, "order": order}
+                for variant in order:
+                    cases = []
+                    for case_index, (count, start, kinds, decision) in enumerate(LIVE_LAYOUTS):
+                        script, marker = BENCHMARK_PAIRS["orbital-colony-qualification"][case_index]
+                        name = f"{index}-{variant}-{Path(script).stem}.log"
+                        lines = [f"fixed {i}" for i in range(start)]
+                        for kind in kinds:
+                            seed += 1
+                            lines.append(f"{kind} trace " + json.dumps(row(kind, case_index == 0, seed)))
+                        lines += [f'{decision} decision {{"public_hold":true}}', marker[1:-1]]
+                        if mutate and index == 1 and variant == "serial" and case_index == 0:
+                            mutate(lines, start)
+                        raw = ("\r\n".join(lines) + "\r\n").encode()
+                        (work / name).write_bytes(raw)
+                        cases.append({"log": name, "passed": True, "returncode": 0,
+                                      "log_sha256": hashlib.sha256(raw).hexdigest()})
+                    sample[variant] = {"passed": True, "cases": cases}
+                samples.append(sample)
+            return samples
+
+        def change_live(lines, start, key, value):
+            prefix, payload = lines[start].split(" trace ", 1)
+            data = json.loads(payload)
+            data[key] = value
+            lines[start] = prefix + " trace " + json.dumps(data)
+
+        with tempfile.TemporaryDirectory() as work:
+            work = Path(work)
+            samples = write_cases(work)
+            proof = verify_orbital_live_parity(samples, work)
+            self.assertTrue(proof["passed"])
+            self.assertEqual(proof["distinct_live_roots"], 12)
+            self.assertEqual(len(proof["live_rows"]), 12)
+            self.assertEqual(len(proof["deterministic_prefix_sha256"]), 2)
+            self.assertEqual(len(proof["aggregate_marker_sha256"]), 2)
+            self.assertFalse(paired_log_hashes_match(samples[0]))
+            for mutate in (
+                lambda l, i: l.__setitem__(3, "changed deterministic row"),
+                lambda l, i: l.insert(i, "unexpected retry"),
+                lambda l, i: l.__setitem__(i, "unexpected row"),
+                lambda l, i: l.__setitem__(-2, 'C25r decision {"public_hold":true,"changed":1}'),
+                lambda l, i: l.__setitem__(-1, l[-1].replace("failures=0", "failures=1")),
+                lambda l, i: change_live(l, i, "banked", False),
+                lambda l, i: change_live(l, i, "save_retry_exercised", False),
+                lambda l, i: change_live(l, i, "seed_root", f"{1:032x}"),
+                lambda l, i: change_live(l, i, "unrecognized_field", 1),
+                lambda l, i: change_live(l, i, "complete", 1),
+                lambda l, i: change_live(l, i, "collected", 999),
+            ):
+                with self.subTest(mutate=mutate), self.assertRaises(ValueError):
+                    verify_orbital_live_parity(write_cases(work, mutate), work)
+            samples = write_cases(work)
+            name = samples[0]["serial"]["cases"][0]["log"]
+            (work / name).write_bytes((work / name).read_bytes() + b"\n")
+            with self.assertRaises(ValueError):
+                verify_orbital_live_parity(samples, work)
+            with self.assertRaises(ValueError):
+                verify_orbital_live_parity(samples[:1], work)
 
     def test_optional_bullet_hive_label_selection(self):
         from ci_label_triggers_check import evaluate, group_value, unwrap

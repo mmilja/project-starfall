@@ -147,7 +147,22 @@ func _private_text(text: String, size: int, color: Color) -> Label:
 func _private_action(label: String, detail: String, callback: Callable, name_override := "", role := "secondary") -> Button:
 	var button := _button(label, callback)
 	if not name_override.is_empty(): button.name = name_override
-	RCConsole.action(button, _scale_percent, role, "", _is_private_title() or _is_private_fit())
+	var glyph:=""
+	var mode_name:=""
+	if _current_ceramic():
+		match name_override:
+			"StartNormalRouteQualification":mode_name="Normal"
+			"ExpertCampaign":mode_name="Expert"
+			"BulletHellCampaign":mode_name="Bullet Hell"
+			"ExpertBulletHellCampaign":mode_name="Expert Bullet Hell"
+		if not mode_name.is_empty():glyph="campaign"
+		elif name_override=="LaunchLiveRoute":glyph="forward"
+	RCConsole.action(button, _scale_percent, role, glyph, _is_private_title() or _is_private_fit())
+	if not mode_name.is_empty():
+		button.accessibility_name="Start "+mode_name+" campaign"
+		RCConsole.require_full_caption(button)
+	elif glyph=="forward":
+		RCConsole.require_full_caption(button,"Preparing sector…")
 	if not detail.is_empty(): _private_text(detail, 16, RCConsole.MUTED)
 	return button
 
@@ -290,7 +305,7 @@ func _private_rc_title(store: Node) -> void:
 		_campaign_tabs(full)
 		var section:=options.get_child_count()
 		_private_text("Normal campaign", 20, RCConsole.TEXT)
-		first = _private_action("Start campaign", "", func():
+		first = _private_action("Start Normal" if _current_ceramic() else "Start campaign", "", func():
 			var session := NormalCampaign.from_title(store, CoreFit.ROUTE, true, false, true, "", false, {}, true)
 			if session != null:
 				store.set_meta("rc2_return_page", "campaign")

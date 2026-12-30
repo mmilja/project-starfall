@@ -39,7 +39,7 @@ jobs:
       # Extended-pass PR comparisons use the exact prior integration tree;
       # manual dispatch still supports the published baseline or any SHA.
       STARFALL_PACKAGE_TIMINGS: "1"
-      PERF_BASELINE_COMMIT: ${{ github.event_name == 'pull_request' && '9ab0e7e657878c04b08df5b927deeeb5c4d9644b' || inputs.baseline_commit || '' }}
+      PERF_BASELINE_COMMIT: ${{ github.event_name == 'pull_request' && 'aa749c8b72bdd986efca8952bcaf0ce45756bf1e' || inputs.baseline_commit || '' }}
     strategy:
       fail-fast: false
       matrix:
@@ -1450,6 +1450,194 @@ jobs:
             production_mutation=$false
             human_recognition_qualified=$false
           } | ConvertTo-Json -Depth 60 | Out-File (Join-Path $out 'verified-pickup-identity-witness.json') -Encoding utf8
+      # Optional native actual physical pickup sound identity (no test-inserted drops).
+      - name: Observe actual physical pickup voice and silent receipts
+        if: matrix.mode == 'expert_bullet_campaign' && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && contains(github.event.pull_request.labels.*.name, 'rc7-pickup-audio-probe')
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          $out=Join-Path $env:RUNNER_TEMP 'lifecycle-evidence/native-pickup-audio'
+          New-Item -ItemType Directory -Force $out | Out-Null
+          $probeBlobs=[ordered]@{}
+          foreach ($name in @('tools/rc7_physical_pickup_audio_probe.gd','tools/rc7_combat_feedback_capture.gd','game/rc/core_sfx.gd')) {
+            $blob=(git hash-object -- (Resolve-Path $name).Path).Trim()
+            if ($LASTEXITCODE -ne 0 -or $blob -notmatch '^[0-9a-f]{40}$') { throw "Cannot bind exact pickup audio source: $name" }
+            $treeBlob=(git rev-parse "HEAD:$name").Trim()
+            if ($LASTEXITCODE -ne 0 -or $blob -ne $treeBlob) { throw "Pickup audio checkout changed: $name" }
+            $probeBlobs[$name]=$blob
+          }
+          $script=(Resolve-Path 'tools/rc7_physical_pickup_audio_probe.gd').Path
+          if ((Get-Content -LiteralPath $script -TotalCount 1).Trim() -ne 'extends "rc7_combat_feedback_capture.gd"') { throw 'Pickup audio real route dependency mismatch' }
+          $commit=(git rev-parse HEAD).Trim(); $tree=(git rev-parse 'HEAD^{tree}').Trim()
+          $pack=Join-Path $env:RUNNER_TEMP 'lifecycle-pack/ProjectStarfall.pck'
+          $packHash=(Get-FileHash -LiteralPath $pack -Algorithm SHA256).Hash.ToLowerInvariant()
+          $timing=Get-Content -LiteralPath (Join-Path $env:RUNNER_TEMP 'lifecycle-pack/packaging-timing.json') -Raw | ConvertFrom-Json
+          if ($timing.commit -ne $commit -or $timing.tree -ne $tree -or $timing.pack_sha256 -ne $packHash -or $timing.engine -ne '4.7.2.stable.official.ed1daf0bf') { throw 'Exact current pickup audio candidate pack identity required' }
+          $env:PERF_FIXTURE=$env:PERF_GENERATED_PROFILE
+          $fixtureSha=(Get-FileHash -LiteralPath $env:PERF_FIXTURE -Algorithm SHA256).Hash.ToLowerInvariant()
+          if ($fixtureSha -ne '183aeaf6c3b7c8edd3bbfd0b718fa1324ca622dfab71092e4c4d51277fc5a25b') { throw 'Pickup audio fixture checksum mismatch' }
+          $parseProfile=Join-Path $env:RUNNER_TEMP 'pickup-audio-preflight-profile'
+          if (Test-Path $parseProfile) { throw 'Pickup audio parse profile must be new' }
+          New-Item -ItemType Directory $parseProfile | Out-Null
+          $env:APPDATA=$parseProfile; $env:LOCALAPPDATA=Join-Path $parseProfile 'local'
+          $env:XDG_DATA_HOME=$parseProfile; $env:XDG_CONFIG_HOME=Join-Path $parseProfile 'config'; $env:XDG_CACHE_HOME=Join-Path $parseProfile 'cache'
+          $preflight=& "$env:GODOT_EXACT" --headless --audio-driver Dummy --main-pack $pack --check-only --script $script 2>&1
+          $parseCode=$LASTEXITCODE; $preflight | Write-Output; $preflight | Out-File (Join-Path $out 'preflight.log') -Encoding utf8
+          if ($parseCode -ne 0 -or ($preflight | Select-String 'SCRIPT ERROR:|Parse Error:|Failed to load script')) { throw 'Pickup audio script parse failed' }
+          $profile=Join-Path $env:RUNNER_TEMP 'native-pickup-audio-profile'
+          if (Test-Path $profile) { throw 'Pickup audio profile must be new' }
+          New-Item -ItemType Directory $profile | Out-Null
+          $env:APPDATA=$profile; $env:LOCALAPPDATA=Join-Path $profile 'local'
+          $env:XDG_DATA_HOME=$profile; $env:XDG_CONFIG_HOME=Join-Path $profile 'config'; $env:XDG_CACHE_HOME=Join-Path $profile 'cache'
+          $log=& "$env:GODOT_EXACT" --audio-driver Dummy --main-pack $pack --fixed-fps 60 --script $script 2>&1
+          $code=$LASTEXITCODE; $log | Write-Output; $log | Out-File (Join-Path $out 'verification.log') -Encoding utf8
+          $marker='RC7 AUDIO C11 PHYSICAL PICKUP '
+          $markers=@($log | Select-String ('^'+$marker))
+          $errors=@($log | Select-String 'SCRIPT ERROR:|^ERROR:|ObjectDB instances were leaked at exit|resources still in use at exit')
+          $r=if ($markers.Count -eq 1) { $markers[0].Line.Substring($marker.Length) | ConvertFrom-Json } else { $null }
+          $valid=$code -eq 0 -and $markers.Count -eq 1 -and $errors.Count -eq 0 -and $r.display -eq 'Windows' -and $r.cyclic_export -and $r.mix_rate -gt 0 -and $r.profile_unchanged -and $r.failures.Count -eq 0 -and $r.sources.Count -eq 4 -and $r.coverage.Count -eq 4 -and $r.human_listening_qualified -eq $false
+          if (($r.profile_before | ConvertTo-Json -Depth 20 -Compress) -ne ($r.profile_after | ConvertTo-Json -Depth 20 -Compress)) { $valid=$false }
+          foreach ($route in @('orbital_defense','dead_colony','the_hive','final_armada')) {
+            $source=@($r.sources | Where-Object { $_.route -eq $route }); $coverage=@($r.coverage | Where-Object { $_.route -eq $route })
+            if ($source.Count -ne 1 -or $coverage.Count -ne 1 -or $source[0].root -notmatch '^[0-9a-f]{32}$' -or $source[0].source -notmatch '^[0-9a-f]{64}$' -or $source[0].entry_tier -le 0 -or $source[0].total_q -le 0 -or $coverage[0].actual_receipts -lt 0 -or $coverage[0].ambiguous -lt 0) { $valid=$false }
+          }
+          $names=@('weapon','shield','missile','score')
+          $gains=@(-22,-23,-23,-26)
+          $voices=@()
+          $observed=@()
+          foreach ($row in $r.cases) {
+            $source=@($r.sources | Where-Object { $_.route -eq $row.route -and $_.source -eq $row.source })
+            if ($source.Count -ne 1 -or -not $row.proof -or -not $row.origin_id -or $row.receipts_sha256 -notmatch '^[0-9a-f]{64}$' -or $row.kind -notin @(0,1,2,3) -or $row.time -lt 0) { $valid=$false; continue }
+            $actual=($row.after.primary -gt $row.before.primary) -or ($row.after.shield -gt $row.before.shield) -or ($row.after.missiles -gt $row.before.missiles) -or ($row.kind -eq 3 -and $row.after.score -gt $row.before.score)
+            if ($actual) {
+              if ($row.label -ne $names[$row.kind] -or $row.cue_delta -ne 1 -or $row.voice_sha256 -notmatch '^[0-9a-f]{64}$' -or $row.voice_duration -le 0 -or $row.voice_duration -ge .16 -or $row.voice_db -ne $gains[$row.kind] -or $row.isolated_cue -ne $false) { $valid=$false }
+              foreach ($bus in @('Effects','Master')) {
+                $m=$row.buses.PSObject.Properties[$bus].Value
+                if ($null -eq $m -or $m.frames -le 0 -or $m.nonzero_frames -le 0 -or $m.over_full_scale_samples -ne 0 -or $m.discarded_frames -ne 0) { $valid=$false }
+              }
+              $voices+=@($row.voice_sha256); $observed+=@($row.label)
+            } else {
+              $label=if ($row.kind -eq 0 -and $row.after.score -gt $row.before.score) { 'converted_weapon' } else { 'no_benefit_'+$names[$row.kind] }
+              if ($row.label -ne $label -or $row.cue_delta -ne 0 -or $r.observed_silent -notcontains $row.label) { $valid=$false }
+            }
+          }
+          $missing=@($names | Where-Object { $observed -notcontains $_ })
+          if ($voices.Count -lt 1 -or @($voices | Sort-Object -Unique).Count -ne $voices.Count -or @($observed | Sort-Object -Unique).Count -ne $observed.Count -or ((@($observed | Sort-Object) -join ',') -ne (@($r.emitted_kinds | Sort-Object) -join ',')) -or ((@($missing | Sort-Object) -join ',') -ne (@($r.missing_kinds | Sort-Object) -join ','))) { $valid=$false }
+          if ((Get-FileHash -LiteralPath $env:PERF_FIXTURE -Algorithm SHA256).Hash.ToLowerInvariant() -ne $fixtureSha) { $valid=$false }
+          [ordered]@{
+            schema=1
+            commit=$commit
+            tree=$tree
+            game_tree=$timing.game_tree
+            pack_sha256=$packHash
+            engine=$timing.engine
+            probe_blobs=$probeBlobs
+            fixture_sha256=$fixtureSha
+            audio_driver='Dummy'
+            physical_audio=$false
+            diagnostic_passed=[bool]$valid
+            exit_code=$code
+            result=$r
+            errors=@($errors | ForEach-Object { $_.Line })
+          } | ConvertTo-Json -Depth 40 | Out-File (Join-Path $out 'verification.json') -Encoding utf8
+          if (-not $valid) { throw 'Actual physical pickup voice/receipt witness incomplete; do not infer a production defect or missing type coverage' }
+      # Optional actual six-route decorative motion witness, no production redraw.
+      - name: Observe actual parallax and frozen foreground readability
+        if: matrix.mode == 'normal' && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && contains(github.event.pull_request.labels.*.name, 'rc7-parallax-probe')
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          $out=Join-Path $env:RUNNER_TEMP 'lifecycle-evidence/native-parallax'
+          New-Item -ItemType Directory -Force $out | Out-Null
+          $probeBlobs=[ordered]@{}
+          foreach ($name in @('tools/rc7_parallax_readability_probe.gd','tools/rc7_arrival_lead_readability_probe.gd','tools/rc7_combat_feedback_capture.gd','game/rc/sector_backdrop.gd','game/combat/enemy_presentation.gd')) {
+            $blob=(git hash-object -- (Resolve-Path $name).Path).Trim()
+            if ($LASTEXITCODE -ne 0 -or $blob -notmatch '^[0-9a-f]{40}$') { throw "Cannot bind exact parallax source: $name" }
+            $treeBlob=(git rev-parse "HEAD:$name").Trim()
+            if ($LASTEXITCODE -ne 0 -or $blob -ne $treeBlob) { throw "Parallax checkout changed: $name" }
+            $probeBlobs[$name]=$blob
+          }
+          $script=(Resolve-Path 'tools/rc7_parallax_readability_probe.gd').Path
+          if ((Get-Content -LiteralPath $script -TotalCount 1).Trim() -ne 'extends "rc7_arrival_lead_readability_probe.gd"') { throw 'Parallax probe real route dependency mismatch' }
+          $commit=(git rev-parse HEAD).Trim(); $tree=(git rev-parse 'HEAD^{tree}').Trim()
+          $pack=Join-Path $env:RUNNER_TEMP 'lifecycle-pack/ProjectStarfall.pck'
+          $packHash=(Get-FileHash -LiteralPath $pack -Algorithm SHA256).Hash.ToLowerInvariant()
+          $timing=Get-Content -LiteralPath (Join-Path $env:RUNNER_TEMP 'lifecycle-pack/packaging-timing.json') -Raw | ConvertFrom-Json
+          if ($timing.commit -ne $commit -or $timing.tree -ne $tree -or $timing.pack_sha256 -ne $packHash -or $timing.engine -ne '4.7.2.stable.official.ed1daf0bf') { throw 'Exact current parallax candidate pack identity required' }
+          $env:PERF_FIXTURE=$env:PERF_GENERATED_PROFILE
+          $fixtureSha=(Get-FileHash -LiteralPath $env:PERF_FIXTURE -Algorithm SHA256).Hash.ToLowerInvariant()
+          if ($fixtureSha -ne '183aeaf6c3b7c8edd3bbfd0b718fa1324ca622dfab71092e4c4d51277fc5a25b') { throw 'Parallax fixture checksum mismatch' }
+          $parseProfile=Join-Path $env:RUNNER_TEMP 'parallax-preflight-profile'
+          if (Test-Path $parseProfile) { throw 'Parallax parse profile must be new' }
+          New-Item -ItemType Directory $parseProfile | Out-Null
+          $env:APPDATA=$parseProfile; $env:LOCALAPPDATA=Join-Path $parseProfile 'local'
+          $env:XDG_DATA_HOME=$parseProfile; $env:XDG_CONFIG_HOME=Join-Path $parseProfile 'config'; $env:XDG_CACHE_HOME=Join-Path $parseProfile 'cache'
+          $preflight=& "$env:GODOT_EXACT" --headless --audio-driver Dummy --main-pack $pack --check-only --script $script 2>&1
+          $parseCode=$LASTEXITCODE; $preflight | Write-Output; $preflight | Out-File (Join-Path $out 'preflight.log') -Encoding utf8
+          if ($parseCode -ne 0 -or ($preflight | Select-String 'SCRIPT ERROR:|Parse Error:|Failed to load script')) { throw 'Parallax script parse failed' }
+          $profile=Join-Path $env:RUNNER_TEMP 'native-parallax-profile'
+          if (Test-Path $profile) { throw 'Parallax native profile must be new' }
+          New-Item -ItemType Directory $profile | Out-Null
+          $env:APPDATA=$profile; $env:LOCALAPPDATA=Join-Path $profile 'local'
+          $env:XDG_DATA_HOME=$profile; $env:XDG_CONFIG_HOME=Join-Path $profile 'config'; $env:XDG_CACHE_HOME=Join-Path $profile 'cache'
+          $env:RC7_PARALLAX_CAPTURE_DIR=$out
+          $log=& "$env:GODOT_EXACT" --audio-driver Dummy --main-pack $pack --fixed-fps 60 --script $script 2>&1
+          $code=$LASTEXITCODE; $log | Write-Output; $log | Out-File (Join-Path $out 'verification.log') -Encoding utf8
+          $marker='PARALLAX WITNESS '
+          $markers=@($log | Select-String ('^'+$marker))
+          $errors=@($log | Select-String 'SCRIPT ERROR:|^ERROR:|ObjectDB instances were leaked at exit|resources still in use at exit')
+          if ($code -ne 0 -or $markers.Count -ne 1 -or $errors.Count -ne 0) { throw 'Parallax native process/marker/errors failed' }
+          $r=$markers[0].Line.Substring($marker.Length) | ConvertFrom-Json
+          $r | ConvertTo-Json -Depth 60 | Out-File (Join-Path $out 'parallax-witness.json') -Encoding utf8
+          if ($r.display -ne 'Windows' -or $r.logic_only -or -not $r.profile_unchanged -or $r.failures.Count -ne 0 -or $r.sources.Count -ne 6 -or $r.coverage.Count -ne 6 -or $r.production_mutation -ne $false -or $r.human_readability_qualified -ne $false) { throw 'Actual six-route parallax proof incomplete' }
+          $art=@();$detail=@()
+          foreach ($route in @('orbital_defense','dead_colony','crimson_nebula','the_hive','event_horizon','final_armada')) {
+            $source=@($r.sources | Where-Object { $_.route -eq $route }); $coverage=@($r.coverage | Where-Object { $_.route -eq $route }); $rows=@($r.witnesses | Where-Object { $_.route -eq $route })
+            if ($source.Count -ne 1 -or $coverage.Count -ne 1 -or $source[0].root -notmatch '^[0-9a-f]{32}$' -or $source[0].source -notmatch '^[0-9a-f]{64}$' -or $source[0].entry_tier -le 0 -or $source[0].total_q -le 0) { throw "Actual route source/coverage missing: $route" }
+            if ($coverage[0].status -eq 'not_observed') {
+              if ($rows.Count -ne 0 -or -not $coverage[0].reason) { throw 'Absent route witness must not manufacture foreground' }
+              continue
+            }
+            if ($coverage[0].status -ne 'observed' -or $rows.Count -ne 1) { throw 'Actual observed route witness missing' }
+            $row=$rows[0]
+            if ($row.source -ne $source[0].source -or $row.actual_state.root -ne $source[0].root -or $row.actual_state.game.signature -ne $row.source -or $row.actual_state.game.receipts_sha256 -notmatch '^[0-9a-f]{64}$' -or $row.raw_state_sha256 -notmatch '^[0-9a-f]{64}$' -or $row.baseline_sha256 -notmatch '^[0-9a-f]{64}$' -or -not $row.art -or -not $row.detail -or $row.variants.Count -ne 6) { throw 'Actual parallax source/frozen authority invalid' }
+            $art+=@($row.art);$detail+=@($row.detail)
+            if ([bool]$row.arrival_id -ne [bool]$coverage[0].arrival_observed) { throw 'Arrival absence must be explicit' }
+            foreach ($variant in @('standard-off','standard-on','standard-on-phase12','low-off','low-on','low-on-phase12')) {
+              $v=@($row.variants | Where-Object { $_.variant -eq $variant })
+              if ($v.Count -ne 1) { throw 'Actual motion variant missing' }
+              $m=$v[0];$moving=$variant -notlike '*-off';$low=$variant -like 'low-*'
+              if ($m.motion -ne $moving -or $m.style -ne $(if ($low) {'low'} else {'standard'}) -or $m.density -ne $(if ($low) {24} else {48}) -or $m.full_sha256 -notmatch '^[0-9a-f]{64}$' -or $m.restored_sha256 -ne $row.baseline_sha256 -or $m.offsets.Count -ne 2 -or -not $m.particle_1) { throw 'Actual visual mode/clock/restore invalid' }
+              if ($moving) {
+                if ([Math]::Abs($m.actual_clock-$m.decorative_phase) -gt .00001 -or $m.changed_pixels_vs_static_same_style -lt 0) { throw 'Actual native moving backdrop clock or pixel observation invalid' }
+                if ($variant -like '*-phase12' -and $m.changed_pixels_vs_static_same_style -le 0) { throw 'Actual +12s moving backdrop not distinct from fixed backdrop' }
+              } elseif ($m.actual_clock -ne 0) { throw 'Actual static backdrop clock not zero' }
+              if ($m.expected_offsets.Count -ne 2 -or [Math]::Abs($m.offsets[0]-$m.expected_offsets[0]) -gt .00001 -or [Math]::Abs($m.offsets[1]-$m.expected_offsets[1]) -gt .00001) { throw 'Actual independent backdrop offsets do not match clock contract' }
+              if ($m.ship.roi_sha256 -notmatch '^[0-9a-f]{64}$' -or $m.ship.inner_samples -le 0 -or $m.ship.backing_samples -le 0 -or $m.ship.human_readability_qualified -ne $false) { throw 'Actual ship ROI samples missing' }
+              if ($row.actor_id -and ($m.actor.roi_sha256 -notmatch '^[0-9a-f]{64}$' -or $m.actor.position -ne $row.actual_actor_position -or $m.actor.inner_samples -le 0 -or $m.actor.backing_samples -le 0)) { throw 'Actual visible actor ROI samples missing' }
+              if ($row.arrival_id -and ($m.arrival.sample_count -ne 4 -or $m.arrival.samples.Count -ne 4 -or $m.arrival.min_ratio -le 0 -or $m.arrival.human_readability_qualified -ne $false)) { throw 'Actual arrival shaft sample missing' }
+              $file=Join-Path $out "$route-$variant.png"
+              if (-not (Test-Path -LiteralPath $file -PathType Leaf) -or (Get-Item -LiteralPath $file).Length -le 0) { throw 'Actual native parallax PNG absent' }
+            }
+            $control=Join-Path $out "$route-static-control.png";$standard=Join-Path $out "$route-standard-off.png"
+            if (-not (Test-Path -LiteralPath $control -PathType Leaf) -or (Get-FileHash -LiteralPath $control -Algorithm SHA256).Hash -ne (Get-FileHash -LiteralPath $standard -Algorithm SHA256).Hash) { throw 'Actual static control PNG mismatch' }
+          }
+          if ($art.Count -ne $r.witnesses.Count -or @($art | Sort-Object -Unique).Count -ne $art.Count -or @($detail | Sort-Object -Unique).Count -ne $detail.Count) { throw 'Actual observed route art/detail identities not distinct' }
+          if ((Get-FileHash -LiteralPath $env:PERF_FIXTURE -Algorithm SHA256).Hash.ToLowerInvariant() -ne $fixtureSha) { throw 'Actual parallax generated profile mutated' }
+          [ordered]@{
+            schema=1
+            commit=$commit
+            tree=$tree
+            game_tree=$timing.game_tree
+            pack_sha256=$packHash
+            engine=$timing.engine
+            probe_blobs=$probeBlobs
+            fixture_sha256=$fixtureSha
+            actual_native_diagnostic_passed=$true
+            production_mutation=$false
+            human_readability_qualified=$false
+            result=$r
+          } | ConvertTo-Json -Depth 60 | Out-File (Join-Path $out 'verified-parallax-witness.json') -Encoding utf8
       - uses: actions/upload-artifact@v4
         with:
           name: rc7-lifecycle-${{ matrix.mode }}-${{ github.event.pull_request.head.sha || github.sha }}
