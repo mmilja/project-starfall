@@ -17,7 +17,7 @@ Baseline: `f6e4b51918d0fc88ca516a078d75ad530ee83645` (all prior 15 runtime/UI/CI
 | Cycle | Audio | Effects | Parallel UI | Integration |
 |---|---|---|---|---|
 | 01 | [Score fades, fitted voices and cue priority](RC7-Audio-Cycle-01-Evidence.md) | [Accepted feedback and shield clarity](RC7-Effects-Polish-Cycle-01-Evidence.md) | [Menu interaction and replay status](RC7-UI-Polish-Cycle-01-Evidence.md) | Candidate; exact combined verification pending |
-| 02 | Prepared separately | Prepared separately | Prepared separately | Pending |
+| 02 | [Visible-source warning cues](RC7-Audio-Cycle-02-Evidence.md), [approved fitted routing](RC7-Audio-Cycle-01-Fitted-Routing-Evidence.md) | [Arrival clarity and actual graphical witness](RC7-Effects-Polish-Cycle-02-Evidence.md) | [Test Lab path and readiness](RC7-UI-Polish-Cycle-02-Evidence.md) | Candidate; exact combined verification pending |
 | 03 | Prepared separately | Prepared separately | Prepared separately | Pending |
 | 04 | Pending | Pending | Pending | Pending |
 | 05 | Pending | Pending | Pending | Pending |
@@ -33,3 +33,5 @@ Baseline: `f6e4b51918d0fc88ca516a078d75ad530ee83645` (all prior 15 runtime/UI/CI
 | 15 | Pending | Pending | Pending | Pending |
 
 The first integration candidate combines three independently authored, disjoint source/test patches (#557 effects, #558 UI, #559 audio). Each original head remains part of the commit ancestry. Verify the exact combined tree, not simply the individual focused results. Later cycles remain separate until their predecessor is qualified.
+
+Cycle 02 combines exact #560, #561, #563 and #565 source/test changes after the Cycle 01 combined content. The explicit owner-approved eight existing audio call-site substitutions preserve every nonaudio line, including historical fallback; exact E01–E08 behavior and R15 fitted-path assertions remain mandatory. The opt-in native feedback witness independently must pass; optional step status alone is not proof.

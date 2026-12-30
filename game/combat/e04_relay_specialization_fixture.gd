@@ -64,7 +64,8 @@ func _launch_missiles() -> void:
 		super._launch_missiles()
 		return
 	_pulse_fitting("Secondary")
-	$Launch.play()
+	if _core_sfx!=null:_core_sfx.play(&"secondary",run.elapsed_time)
+	else:$Launch.play()
 	var muzzle := global_transform.affine_inverse() * _muzzle.global_transform
 	var forward := -muzzle.y.normalized()
 	var context := _ledger.launch_context()

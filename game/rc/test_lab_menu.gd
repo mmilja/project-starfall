@@ -30,6 +30,8 @@ const PACKET_CACHE_LIMIT:=4
 var pickers := {}
 var gear_effects:Dictionary={}
 var path_effects:Dictionary={}
+var path_buttons:Dictionary={}
+var _path_validity_key:Array=[]
 var _loaner_copy_key:Array=[]
 var status: Label
 var launch: Button
@@ -53,14 +55,16 @@ func _ready() -> void:
 	var scale: int = get_node("/root/LocalProfile").profile.settings.get("UI scale",100)
 	ThemeRC.apply(frame, scale,Scope.cyclic_active())
 	var title := Label.new()
+	title.name="LabTitle"
 	title.text = "Test Lab" if Scope.cyclic_active() else "TEST LAB"
 	title.add_theme_font_size_override("font_size", roundi(28 * scale / 100.0))
-	title.add_theme_color_override("font_color", ThemeRC.CYAN)
+	title.add_theme_color_override("font_color", _lab_copy_color(ThemeRC.CYAN))
 	frame.add_child(title)
 	var badge := Label.new()
+	badge.name="LabPracticeBadge"
 	badge.text = "Practice · no progress or records" if Scope.cyclic_active() else "Practice only · no campaign progress or records"
 	badge.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	badge.add_theme_color_override("font_color", ThemeRC.MUTED)
+	badge.add_theme_color_override("font_color", _lab_copy_color(ThemeRC.MUTED))
 	frame.add_child(badge)
 	var scroll := ScrollContainer.new()
 	scroll.follow_focus = true
@@ -80,7 +84,7 @@ func _ready() -> void:
 		calibration.tooltip_text=_calibration_name()+" calibrated encounters"
 	boss = CheckButton.new();boss.text="Boss only";page.add_child(boss)
 	if Scope.cyclic_active():
-		boss_hint=Label.new();boss_hint.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;boss_hint.add_theme_color_override("font_color",ThemeRC.MUTED);page.add_child(boss_hint)
+		boss_hint=Label.new();boss_hint.name="LabBossHint";boss_hint.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;boss_hint.add_theme_color_override("font_color",_lab_copy_color(ThemeRC.MUTED));page.add_child(boss_hint)
 	isolate=CheckButton.new();isolate.text="Isolated encounter";page.add_child(isolate)
 	packet_controls=VBoxContainer.new();packet_controls.add_theme_constant_override("separation",6);page.add_child(packet_controls)
 	var seed_label:=Label.new();seed_label.text="Repeatable seed (1–999999999)";seed_label.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;packet_controls.add_child(seed_label)
@@ -92,7 +96,7 @@ func _ready() -> void:
 		ThemeRC.require_full_caption(load_packets,"Preparing encounters…")
 	packet=OptionButton.new();packet.fit_to_longest_item=false;packet_controls.add_child(packet)
 	if Scope.cyclic_active():packet.get_popup().add_theme_font_size_override("font_size",roundi(18*scale/100.0))
-	packet_hint=Label.new();packet_hint.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;packet_hint.add_theme_color_override("font_color",ThemeRC.MUTED);packet_controls.add_child(packet_hint)
+	packet_hint=Label.new();packet_hint.name="LabPacketHint";packet_hint.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;packet_hint.add_theme_color_override("font_color",_lab_copy_color(ThemeRC.MUTED));packet_controls.add_child(packet_hint)
 	packet_controls.hide()
 	_section("Entry weapon tier", "rank", scale)
 	rank=SpinBox.new();rank.min_value=1;rank.max_value=20;rank.value=3;rank.step=1;page.add_child(rank)
@@ -101,9 +105,13 @@ func _ready() -> void:
 		pickers[slot] = _choice(slot.capitalize(),Fit.Modules.active_slot(slot))
 		if Scope.cyclic_active():gear_effects[slot]=_effect_label("LoanerEffect"+slot.capitalize())
 	pickers.secondary_path = _choice("Secondary path",Fit.PATHS)
-	if Scope.cyclic_active():path_effects.secondary=_effect_label("LoanerSecondaryPathEffect")
+	if Scope.cyclic_active():
+		_add_path_buttons("secondary",pickers.secondary_path,scale)
+		path_effects.secondary=_effect_label("LoanerSecondaryPathEffect")
 	pickers.utility_path = _choice("Utility path",Fit.PATHS)
-	if Scope.cyclic_active():path_effects.utility=_effect_label("LoanerUtilityPathEffect")
+	if Scope.cyclic_active():
+		_add_path_buttons("utility",pickers.utility_path,scale)
+		path_effects.utility=_effect_label("LoanerUtilityPathEffect")
 	status = Label.new()
 	status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	status.add_theme_color_override("font_color", ThemeRC.AMBER)
@@ -127,6 +135,9 @@ func _ready() -> void:
 		seed_text.accessibility_name="Repeatable encounter seed"
 		seed_text.accessibility_description="Whole number from 1 to 999999999."
 		packet.accessibility_name="Encounter packet"
+		load_packets.accessibility_name="Load packets"
+		launch.accessibility_name="Launch test"
+		status.accessibility_name="Test readiness"
 		# Ellipsis removes the text from minimum-size calculation. Both actual
 		# actions must reserve their captions; the flow can wrap at large scales.
 		back.size_flags_horizontal=Control.SIZE_EXPAND_FILL
@@ -165,11 +176,14 @@ func _input(event:InputEvent)->void:
 	get_node("/root/PrivateCoreBoot").return_to_extras()
 
 
+func _lab_copy_color(normal:Color)->Color:
+	return Color.WHITE if Scope.cyclic_active() and get_node("/root/LocalProfile").profile.settings.get("High contrast",false) else normal
+
 func _section(text:String,glyph:String,scale:int)->void:
 	if not Scope.cyclic_active():_label(text);return
 	var row:=HBoxContainer.new();row.add_theme_constant_override("separation",8);page.add_child(row)
 	var icon:=TextureRect.new();icon.texture=ThemeRC.glyph(glyph);icon.custom_minimum_size=Vector2.ONE*roundi(20*scale/100.0);icon.expand_mode=TextureRect.EXPAND_IGNORE_SIZE;icon.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED;icon.mouse_filter=Control.MOUSE_FILTER_IGNORE;row.add_child(icon)
-	var label:=Label.new();label.text=text;label.add_theme_color_override("font_color",ThemeRC.CYAN);label.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;label.size_flags_horizontal=Control.SIZE_EXPAND_FILL;row.add_child(label)
+	var label:=Label.new();label.name="LabSection"+glyph.to_pascal_case();label.text=text;label.add_theme_color_override("font_color",_lab_copy_color(ThemeRC.CYAN));label.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;label.size_flags_horizontal=Control.SIZE_EXPAND_FILL;row.add_child(label)
 
 func _label(text:String) -> void:
 	var label:=Label.new();label.text=text;label.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;page.add_child(label)
@@ -207,6 +221,64 @@ func _choice(title:String, ids:Array) -> OptionButton:
 		picker.set_item_metadata(picker.item_count-1,id)
 	page.add_child(picker)
 	return picker
+
+# The original path picker remains the single metadata/signal adapter.
+# Present three short direct choices instead of another popup and keep a
+# single selected-effect line, using the existing equipment catalog copy.
+func _add_path_buttons(slot:String,picker:OptionButton,scale:int)->void:
+	var row:=HFlowContainer.new()
+	row.name="Lab"+slot.capitalize()+"PathChoices"
+	row.add_theme_constant_override("h_separation",6)
+	row.add_theme_constant_override("v_separation",6)
+	page.add_child(row)
+	picker.hide()
+	picker.focus_mode=Control.FOCUS_NONE
+	var buttons:Array[Button]=[]
+	for i in Fit.PATHS.size():
+		var path:String=Fit.PATHS[i]
+		var button:=Button.new()
+		button.name="Lab"+slot.capitalize()+"Path"+path
+		button.text=path
+		button.toggle_mode=true
+		ThemeRC.action(button,scale,"secondary","",true)
+		button.alignment=HORIZONTAL_ALIGNMENT_CENTER
+		button.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+		row.add_child(button)
+		ThemeRC.require_full_caption(button,path+" ✓")
+		button.accessibility_name=("%s path %s"%["Secondary weapon" if slot=="secondary" else "Utility",path])
+		button.pressed.connect(func():
+			if button.disabled:return
+			picker.select(i)
+			picker.item_selected.emit(i))
+		buttons.append(button)
+	path_buttons[slot]=buttons
+
+func _refresh_path_buttons(next:Dictionary)->void:
+	var route:String=sector.get_selected_metadata()
+	var key:=[route,next.gear.duplicate(),next.secondary_path,next.utility_path]
+	var changed:=key!=_path_validity_key
+	_path_validity_key=key
+	for slot in ["secondary","utility"]:
+		var picker:OptionButton=pickers[slot+"_path"]
+		var buttons:Array=path_buttons[slot]
+		for i in Fit.PATHS.size():
+			var path:String=Fit.PATHS[i]
+			var button:Button=buttons[i]
+			var selected:=picker.selected==i
+			button.set_pressed_no_signal(selected)
+			button.text=path+(" ✓" if selected else "")
+			if changed:
+				var available:=true
+				var help:=picker.get_popup().get_item_tooltip(i)
+				if slot=="utility":
+					var candidate:=next.duplicate(true)
+					candidate.utility_path=path
+					var proof:=Fit.inspect(store,route,candidate,true)
+					available=proof.ok
+					if not available:help=FitView.utility_incompatibility(candidate,proof.reason)
+				button.disabled=not available
+				button.tooltip_text=help
+				button.accessibility_description=("Unavailable. " if not available else "")+help
 
 func _mode_changed() -> void:
 	var selected:String=mode.get_selected_metadata()
@@ -389,13 +461,17 @@ func _refresh_path_labels(next:Dictionary)->void:
 func _refresh() -> void:
 	var next:=draft()
 	var info:=Fit.inspect(store,sector.get_selected_metadata(),next,true)
-	if Scope.cyclic_active():_refresh_path_labels(next)
+	if Scope.cyclic_active():
+		_refresh_path_labels(next)
+		_refresh_path_buttons(next)
 	status.text="" if info.ok else (FitView.utility_incompatibility(next,info.reason) if Scope.cyclic_active() else info.reason)
 	var selected:=isolate.button_pressed and packet.selected>=0 and not packet_preview.is_empty() and _packet_preview_key==_preview_key()
 	if Scope.cyclic_active():
 		load_packets.disabled=_packet_load_pending or not _seed_valid()
 		packet.disabled=_packet_load_pending or not selected
 		packet.accessibility_description="Choose an encounter packet." if not packet.disabled else "Load packets for a valid seed first."
+		load_packets.accessibility_description="Preparing encounter list." if _packet_load_pending else ("Enter a whole number from 1 to 999999999." if not _seed_valid() else ("The current seed and route are loaded." if selected else "Prepare encounters for the selected route and repeatable seed."))
+		load_packets.tooltip_text=load_packets.accessibility_description
 	if isolate.button_pressed:
 		if Scope.cyclic_active() and not _seed_valid():
 			packet_hint.text="Enter a whole number from 1 to 999999999."
@@ -423,6 +499,9 @@ func _refresh() -> void:
 	elif _launch_pending:status.text="Preparing test…"
 	status.visible=not status.text.is_empty()
 	launch.disabled=_launch_pending or _packet_load_pending or not info.ok or (isolate.button_pressed and not selected)
+	if Scope.cyclic_active():
+		launch.accessibility_description=status.text if launch.disabled else "Launch the selected practice without saving campaign records."
+		launch.tooltip_text=launch.accessibility_description
 
 func _launch_selection()->Array:
 	return [_preview_key(),int(rank.value),draft(),boss.button_pressed,isolate.button_pressed,packet.get_selected_metadata() if packet.selected>=0 else null]

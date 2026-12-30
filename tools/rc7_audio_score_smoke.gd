@@ -2,6 +2,13 @@ extends SceneTree
 const Score := preload("res://rc/starfall_soundtrack.gd")
 const Sfx := preload("res://rc/core_sfx.gd")
 const Catalog := preload("res://profile/module_catalog.gd")
+const WarningAudio := preload("res://rc/core_warning_audio.gd")
+const WarningEnemy := preload("res://combat/encounters/enemy_definition.gd")
+const WarningDirector := preload("res://combat/wave_director.gd")
+const WarningRun := preload("res://combat/run_state.gd")
+const WarningEncounter := preload("res://combat/encounters/combat_encounter.gd")
+const WarningLibrary := preload("res://combat/pressure/rc2_dynamic_library.gd")
+const WarningField := preload("res://combat/combat_field.gd")
 # Exercise the exact graphical-player path through the dummy audio driver on
 # mandatory headless CI; ordinary headless simulation still avoids score I/O.
 class PlaybackScore extends Score:
@@ -104,6 +111,137 @@ func verify_secondaries(sfx: Node)->void:
 	check(sfx.play(&"fatal",0.04) and not sfx.play(&"rank_loss",0.05),"Fatal accepted feedback takes precedence over all lesser events")
 	print("RC7 AUDIO C01 secondary voices=",hashes.size()," pcm_bytes=",bytes," peak=",min_peak,"..",max_peak," rms=",min_rms,"..",max_rms)
 
+func warning_packet(behavior:int,template:String,state:String)->Dictionary:
+	# Use the actual authored packet constructor and real warning emitter,
+	# without changing or banking any campaign attempt. Inject hidden/
+	# offscreen presentation only in explicitly isolated negative cases.
+	var encounter:=WarningEncounter.new()
+	encounter.id=&"c02_warning_fixture"
+	var wave:=WarningLibrary.add_packet(encounter,"c02_warning",template,"base",true)
+	check(wave!=null,"Actual authored warning packet "+template)
+	if wave==null:return {}
+	encounter.waves.append(wave)
+	var waves:=WarningDirector.new(encounter,WarningField.CLASSIC)
+	check(waves.validation_errors.is_empty(),"Validated authored warning packet "+template+" "+str(waves.validation_errors))
+	if not waves.validation_errors.is_empty():return {}
+	var clock:=WarningRun.new()
+	clock.reset()
+	var audio:=WarningAudio.new()
+	root.add_child(audio)
+	audio.bind(waves,clock,WarningField.CLASSIC)
+	waves.reset()
+	var raw:=[0]
+	waves.special_warning.connect(func(kind:int):
+		if kind==behavior:raw[0]+=1)
+	var bus:=AudioServer.get_bus_index(&"Warning Signals")
+	AudioServer.set_bus_mute(bus,state=="muted")
+	var injected:=false
+	var actor_serial:=-1
+	var attack_at:=0.0
+	for tick in 480:
+		clock.advance(1.0/60.0)
+		waves.advance(clock.elapsed_time)
+		for actor in waves.live_enemies:
+			if actor.definition.behavior!=behavior:continue
+			var lead:float=actor.next_attack_at-clock.elapsed_time
+			if not injected and actor.visibility>=1.0 and WarningField.CLASSIC.has_point(actor.position) and lead>WarningDirector.SPECIAL_WARNING+.05:
+				# A signal without the director's actual marked warning fact
+				# must never create a cue or disclose the future warning.
+				waves.special_warning.emit(behavior)
+				check(audio.counts.is_empty(),"Rejected premature signal "+template)
+				raw[0]=0
+				injected=true
+			if lead<=WarningDirector.SPECIAL_WARNING+.000001 and lead>=0.0:
+				actor_serial=actor.serial
+				attack_at=actor.next_attack_at
+				if state=="hidden":actor.visibility=.5
+				elif state=="offscreen":actor.position=Vector2(-30,-30)
+				elif state=="paused":paused=true
+		waves.resolve_specials()
+		if raw[0]>0:break
+	var played:int=audio.counts.get(behavior,0)
+	var should_play:=state in ["standard","low"]
+	check(injected and raw[0]==1 and actor_serial>=0 and attack_at>clock.elapsed_time,"Actual precommit warning event "+template+" "+state)
+	check(played==int(should_play),"Visible/independent audio policy "+template+" "+state)
+	check(audio.get_child_count()==1 and audio.player.bus==&"Warning Signals","Exactly one independent warning voice")
+	var actual_stream:AudioStreamWAV=audio.streams[behavior]
+	if should_play:
+		check(audio.last_source==actor_serial and audio.player.stream==actual_stream and audio.player.playing,"Actual live actor selected exact warning signal "+template)
+	else:
+		check(audio.player.stream==null,"No invisible, muted or paused playback "+template)
+	paused=false
+	AudioServer.set_bus_mute(bus,false)
+	# Re-emitting an already-consumed authored mark cannot reveal a hidden
+	# warning or create a missed warning late after unmute/resume.
+	for actor in waves.live_enemies:
+		if actor.serial==actor_serial:
+			actor.visibility=1.0
+			actor.position=Vector2(360,250)
+	waves.special_warning.emit(behavior)
+	check(audio.counts.get(behavior,0)==played,"No stale replay of a consumed mark "+template+" "+state)
+	var row:={"warning_at":clock.elapsed_time,"attack_at":attack_at,"played":played,"hash":actual_stream.data.hex_encode().sha256_text()}
+	audio.reset()
+	check(audio.counts.is_empty() and audio._seen.is_empty() and not audio.player.playing and audio.player.stream==null,"Retry clears audio-only warning residency")
+	actual_stream=null
+	audio.queue_free();await process_frame
+	return row
+
+func verify_warning_audio()->void:
+	var rows:=0
+	var effects_bus:=AudioServer.get_bus_index(&"Effects")
+	var music_bus:=AudioServer.get_bus_index(&"Music")
+	var warning_bus:=AudioServer.get_bus_index(&"Warning Signals")
+	var old_effects:=AudioServer.is_bus_mute(effects_bus)
+	var old_warning:=AudioServer.is_bus_mute(warning_bus)
+	var old_music:=[AudioServer.is_bus_mute(music_bus),AudioServer.get_bus_volume_db(music_bus)]
+	var old_warning_volume:=AudioServer.get_bus_volume_db(warning_bus)
+	var live:=root.get_node("LocalProfile")
+	var old_visual:Dictionary=live.profile.settings.duplicate(true)
+	AudioServer.set_bus_mute(effects_bus,true)
+	AudioServer.set_bus_volume_db(warning_bus,-12.0)
+	var cases:=[
+		[WarningEnemy.Behavior.MENDER,"colony_mender"],
+		[WarningEnemy.Behavior.MINE_LAYER,"colony_mine"],
+		[WarningEnemy.Behavior.BROADSIDE,"armada_broadside"]]
+	var hashes:Dictionary={}
+	for case in cases:
+		var standard:Dictionary={}
+		for state in ["standard","low","hidden","offscreen","muted","paused"]:
+			live.profile.settings["Reduced flash"]=state=="low"
+			live.profile.settings["Gameplay Effects"]="Low" if state=="low" else "Standard"
+			var row:=await warning_packet(int(case[0]),String(case[1]),state)
+			if row.is_empty():continue
+			rows+=1
+			if state=="standard":standard=row;hashes[row.hash]=true
+			elif state=="low":check(row==standard,"Reduced visual effects preserve exact warning cue and timing "+String(case[1]))
+	check(rows==18 and hashes.size()==3,"All eighteen actual authored warning cases and three identities")
+	var audio:=WarningAudio.new();root.add_child(audio)
+	var second:=WarningAudio.new();root.add_child(second)
+	var bytes:=0
+	for behavior in WarningAudio.SPECS:
+		var stream:AudioStreamWAV=audio.streams[behavior]
+		var peak:=0
+		for i in range(0,stream.data.size(),2):
+			peak=maxi(peak,absi(stream.data.decode_s16(i)))
+		check(peak>4000 and peak<16384 and stream.get_length()<=.241 and not stream.stereo and stream.mix_rate==WarningAudio.RATE,"Bounded original warning PCM")
+		check(second.streams[behavior]==stream,"Immutable warning PCM resource reused")
+		bytes+=stream.data.size()
+	AudioServer.set_bus_mute(warning_bus,false)
+	check(audio._play_warning(WarningEnemy.Behavior.MENDER,0.0,1),"Repair warning playback")
+	check(audio._play_warning(WarningEnemy.Behavior.MINE_LAYER,.01,2),"Physical hazard preempts softer repair cue")
+	check(audio._play_warning(WarningEnemy.Behavior.BROADSIDE,.02,3),"Highest-priority warning preempts lower warning")
+	check(not audio._play_warning(WarningEnemy.Behavior.MINE_LAYER,.03,4) and audio.last_source==3,"Bounded voice priority during overlapping warnings")
+	check(audio._play_warning(WarningEnemy.Behavior.MINE_LAYER,.27,4),"Later warning can play after rate limit")
+	check(AudioServer.is_bus_mute(effects_bus) and not AudioServer.is_bus_mute(warning_bus) and is_equal_approx(AudioServer.get_bus_volume_db(warning_bus),-12.0) and [AudioServer.is_bus_mute(music_bus),AudioServer.get_bus_volume_db(music_bus)]==old_music,"Warning playback leaves all independent user bus settings untouched")
+	audio.reset();second.reset()
+	audio.queue_free();second.queue_free();await process_frame
+	AudioServer.set_bus_mute(effects_bus,old_effects)
+	AudioServer.set_bus_mute(warning_bus,old_warning)
+	AudioServer.set_bus_volume_db(warning_bus,old_warning_volume)
+	live.profile.settings=old_visual
+	await create_timer(.35).timeout
+	print("RC7 AUDIO C02 actual warning cases=",rows," voices=",hashes.size()," pcm_bytes=",bytes)
+
 func verify()->void:
 	var score:=Score.new()
 	root.add_child(score)
@@ -122,6 +260,7 @@ func verify()->void:
 	check(title!=null and title.get_length()>40.0,"Actual main theme")
 	check(score.players.all(func(p):return p.bus==&"Music"),"Music bus ownership")
 	await verify_playback()
+	await verify_warning_audio()
 	score.select("orbital_defense");check(score.current_key=="orbital_defense","Retry restores sortie theme")
 	var sfx:=Sfx.new();root.add_child(sfx)
 	var distinct:Dictionary={}

@@ -2,6 +2,7 @@ extends Node
 ## Short original synthesized cues. Only accepted combat facts call play().
 ## All cues stay on Effects; warning/music buses are never modified here.
 const RATE:=22050
+const WarningAudio:=preload("res://rc/core_warning_audio.gd")
 const SPECS:={
 	&"primary":[0.052,740.0,430.0,-25.0],
 	&"beam":[0.100,410.0,690.0,-24.0],
@@ -49,6 +50,7 @@ static var _shared_secondary_streams: Dictionary={}
 var secondary_streams: Dictionary={}
 var variant_streams: Dictionary={}
 var hostile: AudioStreamPlayer
+var warning_audio: WarningAudio
 var _last_hostile := -INF
 var _pickup_variant: StringName = &""
 var streams:Dictionary={}
@@ -80,6 +82,14 @@ func _ready()->void:
 		scene.hostile_bolt_committed.connect(func(_bolt):play(&"hostile",scene.run.elapsed_time))
 		scene.run.pickup_applied.connect(func(kind:int,_before:Dictionary,_after:Dictionary):
 			_pickup_variant=StringName(["weapon","shield","missile","score"][kind]))
+		# Historical thread-probe fixtures already have an independent warning
+		# presentation. Current Core sorties attach to the same actual facts
+		# only after their parent has created the real director.
+		if not scene._core_thread_probe:
+			warning_audio=WarningAudio.new()
+			warning_audio.name="CoreWarningAudio"
+			add_child(warning_audio)
+			scene.ready.connect(func():warning_audio.bind(scene._waves,scene.run,scene.field_rect),CONNECT_ONE_SHOT)
 
 static func _synth(spec:Array,cue: StringName)->AudioStreamWAV:
 	var duration:float=spec[0]
@@ -141,6 +151,7 @@ static func _synth(spec:Array,cue: StringName)->AudioStreamWAV:
 
 func reset()->void:
 	shot.stop();feedback.stop();hostile.stop()
+	if is_instance_valid(warning_audio):warning_audio.reset()
 	counts.clear()
 	_last_shot=-INF;_last_impact=-INF;_last_focus=-INF;_last_hostile=-INF;_focus_priority=0
 	_pickup_variant=&""
