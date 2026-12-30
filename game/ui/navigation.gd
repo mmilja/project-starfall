@@ -1752,6 +1752,12 @@ func _input(event: InputEvent) -> void:
 	# B is a menu action, never a new steering, firing or unpaused-flight
 	# binding. A popup gets first refusal, just like Escape.
 	var menu_cancel:bool=_current_ceramic() and (event is InputEventJoypadButton or event is InputEventKey) and event.is_action_pressed("ui_cancel") and not event.is_echo()
+	# A remapped flight pause may be a digit or editing key. While the
+	# actual Hangar text editor owns focus, let that key reach the editor;
+	# Escape and controller B still explicitly cancel the fitting.
+	if _current_ceramic() and _is_private_fit() and not settings_open and capture.is_empty() and event is InputEventKey and not menu_cancel and event.is_action_pressed("drill_pause"):
+		var focused:=get_viewport().gui_get_focus_owner()
+		if focused is LineEdit and focused.editable and options.is_ancestor_of(focused):return
 	if _current_ceramic() and capture.is_empty() and event.is_pressed() and not event.is_echo() and (event.is_action("ui_cancel") or event.is_action("drill_pause")):
 		# Escape closes a picker first, not its entire Hangar/settings page.
 		for picker in options.find_children("*","OptionButton",true,false):

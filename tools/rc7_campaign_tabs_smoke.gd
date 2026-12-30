@@ -291,6 +291,64 @@ func check_fixed_header(shell:Node,launch:Button,back:Button,scroll:ScrollContai
 	await process_frame
 
 
+# Use the actual digit key with its text codepoint. A remapped pause
+# shortcut must not intercept numeric entry in the genuine SpinBox editor.
+func digit_seven()->void:
+	var event:=InputEventKey.new();event.keycode=KEY_7;event.physical_keycode=KEY_7;event.unicode=55;event.pressed=true
+	Input.parse_input_event(event);await process_frame
+	event=InputEventKey.new();event.keycode=KEY_7;event.physical_keycode=KEY_7;event.pressed=false
+	Input.parse_input_event(event);await process_frame;await process_frame
+
+func check_rank_editor_pause(live:Node,scale:int,alternate:bool)->void:
+	var prior:Dictionary=live.profile.settings.duplicate(true)
+	var remapped:=prior.duplicate(true);remapped["drill_pause"]={"key":KEY_7};remapped["UI scale"]=scale
+	check(root.get_node("Access").save(remapped),"Actual fixture remaps pause to digit 7")
+	var saved:Dictionary=live.profile.settings.duplicate(true)
+	var career:Dictionary=store.profile.duplicate(true)
+	var menu:=await title_for()
+	var shell:Node
+	if alternate:
+		await activate(menu.campaign_tabs_control().get_node("CampaignTabExpert"))
+		await activate(menu.options.get_node("ExpertCampaign"))
+		shell=menu.get_node_or_null("ExpertJourneyBriefing")
+	else:
+		await activate(menu.options.get_node("StartNormalRouteQualification"))
+		shell=current_scene
+	var tag:="%s %d%%"%["Expert" if alternate else "Normal",scale]
+	check(is_instance_valid(shell) and (shell!=menu),"Actual fitting editor opens "+tag)
+	if is_instance_valid(shell) and shell!=menu:
+		var rank:=shell.find_child("PreviewWeaponTier",true,false) as SpinBox
+		var status:=shell.find_child("FitStatus",true,false) as Label
+		var source:=shell.find_child("FitSource",true,false) as OptionButton
+		var primary:=shell.find_child("ExpertFitPrimary" if alternate else "FitPrimary",true,false) as OptionButton
+		var entry_text:=status.text
+		var original_gear:Variant=primary.get_selected_metadata()
+		rank.value=4
+		var editor:=rank.get_line_edit()
+		editor.grab_focus();await process_frame;await process_frame
+		editor.select_all()
+		await digit_seven()
+		var intact:=is_instance_valid(shell) and is_instance_valid(editor) and editor.is_inside_tree() and not shell.is_queued_for_deletion()
+		check(intact,"Digit remapped to pause remains actual editor input "+tag)
+		if intact:
+			check(editor.text=="7","Actual digit edits tier value rather than canceling "+tag)
+			await key(KEY_ENTER)
+			check(is_instance_valid(shell) and int(rank.value)==7 and status.text==entry_text and primary.get_selected_metadata()==original_gear,"Actual preview rank commits without changing entry or gear "+tag)
+			if scale==100:
+				# Away from the editor the same remapped pause still closes.
+				source.grab_focus();await process_frame
+				await digit_seven()
+			else:
+				# ESC/B retain their explicit menu cancel priority while editing.
+				editor.grab_focus();await process_frame
+				if alternate:await joy(JOY_BUTTON_B)
+				else:await key(KEY_ESCAPE)
+			check(not is_instance_valid(shell) or shell.is_queued_for_deletion(),"Actual explicit/nonediting cancel still closes fitting "+tag)
+	check(live.profile.settings==saved and store.profile==career,"Rank editing does not save/load/change career or settings "+tag)
+	check(root.get_node("Access").save(prior),"Restore exact digit remap fixture")
+	if is_instance_valid(current_scene):current_scene.queue_free()
+	await process_frame;await process_frame
+
 func verify()->void:
 	if not Scope.cyclic_active():printerr("Expected isolated RC7 export");quit(2);return
 	root.size=Vector2i(720,960)
@@ -300,6 +358,9 @@ func verify()->void:
 	if history.is_empty():printerr("Missing generated historical profile");quit(2);return
 	var live:=root.get_node("LocalProfile")
 	store.profile=history.duplicate(true)
+	for scale in [100,175]:
+		for alternate in [false,true]:
+			await check_rank_editor_pause(live,scale,alternate)
 	var mapping_before:Dictionary={}
 	for action in root.get_node("Access").ACTIONS:
 		mapping_before[action]=InputMap.action_get_events(action).duplicate()
