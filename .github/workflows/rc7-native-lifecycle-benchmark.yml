@@ -39,7 +39,7 @@ jobs:
       # Extended-pass PR comparisons use the exact prior integration tree;
       # manual dispatch still supports the published baseline or any SHA.
       STARFALL_PACKAGE_TIMINGS: "1"
-      PERF_BASELINE_COMMIT: ${{ github.event_name == 'pull_request' && 'b31c792231b59d20919c0b19c1d3a2d0b48e4eb8' || inputs.baseline_commit || '' }}
+      PERF_BASELINE_COMMIT: ${{ github.event_name == 'pull_request' && 'e633853465cf6f3cfe44c4c6a69a0c6578a25406' || inputs.baseline_commit || '' }}
     strategy:
       fail-fast: false
       matrix:
@@ -2281,6 +2281,171 @@ jobs:
             errors=$allErrors
           } | ConvertTo-Json -Depth 40 | Out-File (Join-Path $out 'verification.json') -Encoding utf8
           if (-not $valid) { throw 'Actual matched Brood opening cue/phase/authority witness incomplete' }
+      # Optional final cumulative current-pack audio witness; comparative original baselines remain historical.
+      - name: Verify cumulative current audio cues without replaying historical baselines
+        if: (matrix.mode == 'expert' || matrix.mode == 'expert_bullet_campaign') && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && contains(github.event.pull_request.labels.*.name, 'rc7-final-current-audio')
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          $out=Join-Path $env:RUNNER_TEMP 'lifecycle-evidence/native-final-current-audio'
+          New-Item -ItemType Directory -Force $out | Out-Null
+          $expectedBlobs=[ordered]@{
+            'tools/rc7_veil_opening_audio_probe.gd'='16cf0438622cea9c031d2133240b1c1222b46c99'
+            'tools/rc7_brood_opening_audio_probe.gd'='ed9188e3c91803a63c2bdd9b89c4701b8ac06c84'
+            'tools/rc7_foundry_tuned_mix_probe.gd'='a6d21b61f120f3907a20ee6dd0dcc402034b3df6'
+            'tools/rc7_foundry_effects_bus_probe.gd'='4708110efd3da8bb954b3d3189f561a11d2778ce'
+            'tools/rc7_foundry_mixed_gain_study.gd'='71ee743344f2c9e569744be8908e43c9887a7a84'
+            'game/rc/veil_vulnerability_audio.gd'='4c9e7e349ddfbbf488f022d32d84e0ba217859b2'
+            'game/rc/brood_vulnerability_audio.gd'='7e931a8d79503abecb3845094b7a48947c71b93b'
+            'game/combat/veil_frigate.gd'='f563b9a3abd3e5b6bcde948e622968d3ee8bcc63'
+            'game/combat/veil_frigate.tscn'='460f4c80717dde3ec030dfaedc65e5f535c504ea'
+            'game/combat/brood_regent.gd'='c3737150c2c17b1c882b5489ad97193eddf49002'
+            'game/combat/brood_regent.tscn'='ac21050d7fb131b0b8153b21a20e184f28a950a0'
+            'game/combat/foundry_sentinel.gd'='0c3e2be73bf216f5ee54413b9718b60d6a6323ec'
+            'game/combat/foundry_sentinel.tscn'='dc505b3e0066a14f0f1ab074976a6acde71e40f1'
+          }
+          $probeBlobs=[ordered]@{}
+          foreach ($name in $expectedBlobs.Keys) {
+            $blob=(git hash-object -- (Resolve-Path $name).Path).Trim()
+            $treeBlob=(git rev-parse "HEAD:$name").Trim()
+            if ($LASTEXITCODE -ne 0 -or $blob -ne $treeBlob -or $blob -ne $expectedBlobs[$name]) { throw "Final current audio source drift: $name" }
+            $probeBlobs[$name]=$blob
+          }
+          $assets=[ordered]@{
+            'coil_bolt.wav'='e3d272d12382747caad44f981d83f56a3930fd1c3507e0579db42d0d2764ba6c'
+            'core_open.wav'='27ee815507c75216a5e8924ec20e7ebb6f6d3422ca1674a09049ffa080bbfe07'
+            'rail_warning.wav'='af8554ade1adf64145d3f22395869dc746324324c5c7cac641b5541c339c5e48'
+          }
+          foreach ($name in $assets.Keys) {
+            if ((Get-FileHash -LiteralPath "game/art/dead_colony/$name" -Algorithm SHA256).Hash.ToLowerInvariant() -ne $assets[$name]) { throw "Final original Foundry audio asset changed: $name" }
+          }
+          $commit=(git rev-parse HEAD).Trim();$tree=(git rev-parse 'HEAD^{tree}').Trim();$gameTree=(git rev-parse 'HEAD:game').Trim()
+          $pack=Join-Path $env:RUNNER_TEMP 'lifecycle-pack/ProjectStarfall.pck'
+          $packHash=(Get-FileHash -LiteralPath $pack -Algorithm SHA256).Hash.ToLowerInvariant()
+          $timing=Get-Content -LiteralPath (Join-Path $env:RUNNER_TEMP 'lifecycle-pack/packaging-timing.json') -Raw | ConvertFrom-Json
+          if ($timing.commit -ne $commit -or $timing.tree -ne $tree -or $timing.game_tree -ne $gameTree -or $timing.pack_sha256 -ne $packHash -or $timing.engine -ne '4.7.2.stable.official.ed1daf0bf') { throw 'Final current exact pack identity required' }
+          function Use-IsolatedFinalAudioProfile([string]$name) {
+            $profile=Join-Path $env:RUNNER_TEMP $name
+            if (Test-Path $profile) { throw 'Final audio profile must be new' }
+            $env:APPDATA=$profile; $env:LOCALAPPDATA=Join-Path $profile 'local'
+            $env:XDG_DATA_HOME=$profile; $env:XDG_CONFIG_HOME=Join-Path $profile 'config'; $env:XDG_CACHE_HOME=Join-Path $profile 'cache'
+            New-Item -ItemType Directory $profile | Out-Null
+          }
+          $specs=[ordered]@{
+            veil=@{script='tools/rc7_veil_opening_audio_probe.gd';marker='RC7 AUDIO C13 VEIL OPENING ';route='crimson_nebula';terminal='veil_frigate';q=106;wave=5;phase=2;minimumPhases=9;openingTimes=@(4.5,9.316667,14.116667)}
+            brood=@{script='tools/rc7_brood_opening_audio_probe.gd';marker='RC7 AUDIO C14 BROOD OPENING ';route='the_hive';terminal='brood_regent';q=235;wave=5;phase=4;minimumPhases=16;openingTimes=@(4.6,9.7,14.816667)}
+            foundry=@{script='tools/rc7_foundry_tuned_mix_probe.gd';marker='RC7 AUDIO C13 FOUNDRY TUNED ';route='dead_colony';terminal='foundry_sentinel';q=291;wave=6}
+          }
+          $keys=@(if ('${{ matrix.mode }}' -eq 'expert') {'veil'} else {'brood';'foundry'})
+          $results=[ordered]@{};$codes=[ordered]@{};$errors=@();$valid=$true
+          foreach ($key in $keys) {
+            $spec=$specs[$key];$script=(Resolve-Path $spec.script).Path
+            Use-IsolatedFinalAudioProfile "native-final-audio-$key-preflight"
+            $pre=& "$env:GODOT_EXACT" --headless --audio-driver Dummy --main-pack $pack --check-only --script $script 2>&1
+            $parse=$LASTEXITCODE;$pre | Write-Output;$pre | Out-File (Join-Path $out "$key-preflight.log") -Encoding utf8
+            if ($parse -ne 0 -or ($pre | Select-String 'SCRIPT ERROR:|Parse Error:|Failed to load script')) { throw "Final current $key probe parser failed" }
+            Use-IsolatedFinalAudioProfile "native-final-audio-$key"
+            $log=& "$env:GODOT_EXACT" --audio-driver Dummy --main-pack $pack --max-fps 60 --script $script 2>&1
+            $codes[$key]=$LASTEXITCODE;$log | Write-Output;$log | Out-File (Join-Path $out "$key-verification.log") -Encoding utf8
+            $matches=@($log | Select-String ('^'+$spec.marker))
+            $r=if ($matches.Count -eq 1) {$matches[0].Line.Substring($spec.marker.Length) | ConvertFrom-Json} else {$null}
+            $results[$key]=$r
+            $errors+=@($log | Select-String 'SCRIPT ERROR:|^ERROR:|ObjectDB instances were leaked at exit|resources still in use at exit' | ForEach-Object {$_.Line})
+            if ($codes[$key] -ne 0 -or $null -eq $r -or $r.display -ne 'Windows' -or -not $r.cyclic_export -or $r.editor_source -or $r.logic_only -ne $false -or $r.failures -ne 0 -or -not $r.profile_unchanged -or $r.cases.Count -ne 2 -or ($r.profile_before | ConvertTo-Json -Depth 20 -Compress) -ne ($r.profile_after | ConvertTo-Json -Depth 20 -Compress)) {$valid=$false;continue}
+            foreach ($case in $r.cases) {
+              if ($case.route -ne $spec.route -or $case.entry_rank -ne 8 -or ($case.source_before | ConvertTo-Json -Depth 20 -Compress) -ne ($case.source_after | ConvertTo-Json -Depth 20 -Compress) -or -not $case.source_before.seed_present -or -not $case.source_before.budget_present -or $case.source_before.seed_hash -notmatch '^[0-9a-f]{64}$' -or $case.source_before.receipt_hash -notmatch '^[0-9a-f]{64}$' -or -not $case.source_before.seed_root -or $case.source_before.terminal_scene -ne "res://combat/$($spec.terminal).tscn" -or $case.source_before.total_q -ne $spec.q -or $case.source_before.wave_index -ne $spec.wave) {$valid=$false}
+            }
+            if ($key -ne 'foundry') {
+              if ($r.expect_original -or $r.physical_audio -ne $false) {$valid=$false}
+              foreach ($label in @('audible','mute_then_unmute')) {
+                $rows=@($r.cases | Where-Object { $_.label -eq $label })
+                if ($rows.Count -ne 1) {$valid=$false;continue}
+                $row=$rows[0];$muted=$label -eq 'mute_then_unmute'
+                $expectedPlayed=if ($muted) {2} else {3}
+                if (-not $row.alive -or $row.original_has_no_cue -or $row.initial_mute -ne $muted -or $row.unmuted_during_open -ne $muted -or $row.windows.Count -ne 3 -or $row.accepted_count -ne 3 -or $row.played_count -ne $expectedPlayed -or $row.phase_samples.Count -lt $spec.minimumPhases) {$valid=$false}
+                if ($key -eq 'brood') {
+                  if ($row.closure_witnesses.Count -ne 3) {$valid=$false}
+                  foreach ($close in $row.closure_witnesses) {
+                    $dt=[double]$close.checked_after-[double]$close.time
+                    if (-not $close.stopped -or $dt -lt 0 -or $dt -gt .051 -or (-not $close.observer_open_before -and $dt -gt .000001) -or (-not $close.observer_open_before -and $close.playing_before)) {$valid=$false}
+                  }
+                }
+                for ($i=0;$i -lt 3;$i++) {
+                  $w=$row.windows[$i];$muteAtOpen=$muted -and $i -eq 0
+                  $played=if ($muted) {$i} else {$i+1}
+                  if ($w.phase -ne $spec.phase -or -not $w.exposed -or $w.mute_at_open -ne $muteAtOpen -or $w.source -ne $row.source_before.seed_hash -or $w.observed_count -ne ($i+1) -or $w.played_count -ne $played -or [math]::Abs([double]$w.time-[double]$spec.openingTimes[$i]) -gt .10) {$valid=$false}
+                  foreach ($bus in @('Effects','Master')) {
+                    $m=$w.buses.PSObject.Properties[$bus].Value
+                    if ($null -eq $m -or $m.frames -le 0 -or $m.discarded_frames -ne 0 -or $m.over_full_scale_samples -ne 0) {$valid=$false}
+                  }
+                  if ($muteAtOpen) {
+                    if ($w.buses.Master.nonzero_frames -ne 0 -or $w.buses.Master.peak -ge .0001 -or @($w.voice.PSObject.Properties).Count -ne 0) {$valid=$false}
+                  } elseif ($w.voice.bus -ne 'Effects' -or $w.voice.db -ne -12 -or $w.voice.stream_sha256 -ne '8a1524e54c026ed86997ff3e4ce80fdb1aba8889a00e69149c4c6154cc432b6e' -or $w.voice.pcm_peak -ne 7795 -or $w.voice.duration -lt .144 -or $w.voice.duration -gt .146 -or $w.buses.Effects.nonzero_frames -le 0 -or $w.buses.Master.nonzero_frames -le 0) {$valid=$false}
+                }
+              }
+            } else {
+              if ($r.authored_coil_db -ne -12 -or $r.production_gain_overridden -ne $false -or $r.human_listening_qualified -ne $false -or $r.mix_rate -le 0) {$valid=$false}
+              $labels=@('tuned_first','tuned_second');$subCoil='C13 Coil Witness';$subCore='C13 Core Witness';$gain=[math]::Pow(10,-12/20.0)
+              for ($i=0;$i -lt 2;$i++) {
+                $row=$r.cases[$i]
+                if ($row.label -ne $labels[$i] -or $row.authored_coil_db -ne -12 -or $row.terminal_script -ne 'res://combat/foundry_sentinel.gd' -or $row.wall_seconds -le 0 -or $row.game_seconds -le 0 -or @($row.other_master.PSObject.Properties).Count -ne 0) {$valid=$false}
+                foreach ($bus in @('Master','Music','Effects','Warning Signals')) {
+                  $m=$row.mixed_faders.PSObject.Properties[$bus].Value
+                  if ($null -eq $m -or $m.mute -or [math]::Abs([double]$m.db) -ge .001) {$valid=$false}
+                }
+                foreach ($bus in @('Master','Music','Effects','Warning Signals',$subCoil,$subCore)) {
+                  $m=$row.buses.PSObject.Properties[$bus].Value
+                  if ($null -eq $m -or $m.frames -le 0 -or $m.nonzero_frames -le 0 -or $m.discarded_frames -ne 0 -or $m.over_full_scale_samples -ne 0 -or $m.energy -le 0 -or $m.peak -le 0) {$valid=$false}
+                }
+                foreach ($bus in @($subCoil,$subCore)) {
+                  $m=$row.coactive.PSObject.Properties[$bus].Value
+                  if ($null -eq $m -or $m.blocks -le 0 -or $m.cue_frames -le 0 -or $m.music_frames -le 0 -or $m.cue_energy -le 0 -or $m.music_energy -le 0) {$valid=$false;continue}
+                  $db=10*[math]::Log10(([double]$m.cue_energy/$m.cue_frames)/([double]$m.music_energy/$m.music_frames))
+                  if ([math]::Abs($db-[double]$m.rms_delta_db) -gt .001) {$valid=$false}
+                }
+                foreach ($cue in @('CoilBolt','CoreOpen')) {
+                  $original=$row.original_players.PSObject.Properties[$cue].Value
+                  $actual=$row.actual_cues.PSObject.Properties[$cue].Value
+                  $asset=if ($cue -eq 'CoilBolt') {'coil_bolt.wav'} else {'core_open.wav'}
+                  $bus=if ($cue -eq 'CoilBolt') {$subCoil} else {$subCore}
+                  $db=if ($cue -eq 'CoilBolt') {-12} else {0}
+                  if ($null -eq $original -or $null -eq $actual -or $original.bus -ne 'Effects' -or $original.volume_db -ne $db -or $original.duration -le 0 -or $original.stream -ne "res://art/dead_colony/$asset" -or $actual.stream -ne $original.stream -or $actual.bus -ne $bus -or $actual.volume_db -ne $db) {$valid=$false}
+                }
+                if ($row.actual_cues.CoilBolt.phase -ne 2 -or $row.actual_cues.CoilBolt.bolts_fired -ne 1 -or $row.actual_cues.CoilBolt.core_exposed -or $row.actual_cues.CoreOpen.phase -ne 3 -or $row.actual_cues.CoreOpen.bolts_fired -ne 2 -or -not $row.actual_cues.CoreOpen.core_exposed -or $row.actual_cues.CoreOpen.game_time -le $row.actual_cues.CoilBolt.game_time -or [math]::Abs([double]$row.actual_cues.CoilBolt.game_time-3.975) -gt .10 -or [math]::Abs([double]$row.actual_cues.CoreOpen.game_time-4.958) -gt .10) {$valid=$false}
+                $coilPeak=[double]$row.buses.PSObject.Properties[$subCoil].Value.peak/.244239628314972
+                $coilEnergy=[double]$row.buses.PSObject.Properties[$subCoil].Value.energy/256.115039947503
+                $corePeak=[double]$row.buses.PSObject.Properties[$subCore].Value.peak/.244083225727081
+                $coreEnergy=[double]$row.buses.PSObject.Properties[$subCore].Value.energy/413.739466227967
+                $warningPeak=[double]$row.buses.'Warning Signals'.peak/.244113743305206
+                if ([math]::Abs($coilPeak-$gain) -gt .02 -or [math]::Abs($coilEnergy-$gain*$gain) -gt .015 -or [math]::Abs($corePeak-1) -gt .035 -or [math]::Abs($coreEnergy-1) -gt .12 -or [math]::Abs($warningPeak-1) -gt .035 -or [double]$row.coactive.PSObject.Properties[$subCoil].Value.rms_delta_db -ge -3.0) {$valid=$false}
+                if ($row.rail.bus -ne 'Warning Signals' -or $row.rail.volume_db -ne 0 -or $row.rail.stream -ne 'res://art/dead_colony/rail_warning.wav' -or ($row.rail | ConvertTo-Json -Compress) -ne ($row.rail_seen | ConvertTo-Json -Compress)) {$valid=$false}
+              }
+            }
+          }
+          $valid=$valid -and $errors.Count -eq 0 -and $results.Count -eq $keys.Count
+          [ordered]@{
+            schema=1
+            commit=$commit
+            tree=$tree
+            game_tree=$gameTree
+            pack_sha256=$packHash
+            engine=$timing.engine
+            mode='${{ matrix.mode }}'
+            expected_keys=$keys
+            probe_blobs=$probeBlobs
+            original_asset_sha256=$assets
+            current_only=$true
+            comparative_parity_claimed=$false
+            c12_original_study_commit='0d66c007da76caf0ffc715a890272ec7231c29a4'
+            c12_reference_artifact=18276315976
+            audio_driver='Dummy'
+            physical_audio=$false
+            diagnostic_passed=[bool]$valid
+            exit_codes=$codes
+            results=$results
+            errors=$errors
+          } | ConvertTo-Json -Depth 50 | Out-File (Join-Path $out 'verification.json') -Encoding utf8
+          if (-not $valid) { throw 'Final cumulative current audio witness incomplete' }
       - uses: actions/upload-artifact@v4
         with:
           name: rc7-lifecycle-${{ matrix.mode }}-${{ github.event.pull_request.head.sha || github.sha }}
