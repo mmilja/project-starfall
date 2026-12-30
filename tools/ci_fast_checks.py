@@ -152,6 +152,96 @@ def read_blocks(text: str):
     return steps
 
 
+def required_pair_registry(text: str, direct_steps):
+    """Expand only the two exact reviewed full-checkpoint pairs for focused selection."""
+    from benchmark_rc7_headless_pairs import PAIRS, ERROR
+    gate = 'tools/run_rc7_headless_pair_gate.py'
+    specs = {
+        'hive': ('windows-rc2-integration',
+                 'Verify S13b2 and S13c actual Hive linked return and physical demonstration on Windows',
+                 (('s13b2_hive_return_campaign_smoke.gd','Verify S13b2 actual Hive linked reinforcement return on Windows','s13b2-hive-return'),
+                  ('s13c_hive_equipment_demo_smoke.gd','Verify S13c actual Hive physical and terminal demonstrations on Windows','s13c-hive-demo'))),
+        'lab': ('windows-rc2-lab-sources',
+                'Verify L02 and L39 actual isolated receipts and calibrated Lab entry on Windows',
+                (('l02_encounter_lab_smoke.gd','Verify L02 real isolated encounter receipts across all six sectors and four modes','l02-encounter-lab'),
+                 ('l39_calibrated_lab_smoke.gd','Verify L39 actual calibrated Test Lab menu, full entry, repeat and isolation','l39-calibrated-lab'))),
+    }
+    if set(PAIRS) != set(specs) or len(re.findall(r'(?i)\brun_rc7_headless_pair_gate\.py\b', text)) != 2:
+        raise ValueError('Required measured pair contract missing or duplicated')
+    job_matches = list(re.finditer(r'(?m)^  (windows-[A-Za-z0-9_-]+):\n', text))
+    jobs = {m.group(1):text[m.end():(job_matches[i+1].start() if i+1<len(job_matches) else len(text))] for i,m in enumerate(job_matches)}
+    registered = set().union(*(names for _,names,_,_ in direct_steps))
+    result = []
+    for pair,(job,title,entries) in specs.items():
+        if job not in jobs or tuple(script for script,_ in PAIRS[pair]) != tuple(e[0] for e in entries):
+            raise ValueError(f'Wrong required pair job or members: {pair}')
+        block = '\n'.join([
+            '      - name: '+title,
+            '        shell: pwsh',
+            '        env:',
+            '          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}',
+            '          PYTHONIOENCODING: utf-8',
+            '        run: |',
+            *(['          python -m unittest discover -s tools -p test_benchmark_rc7_headless_pairs.py',
+               '          if ($LASTEXITCODE -ne 0) { throw "Required pair runner tests failed" }'] if pair=='hive' else []),
+            f'          python {gate} --godot "$env:GODOT_EDITOR" --pair {pair} --output "$env:RUNNER_TEMP/required-headless-{pair}" --expected-head "$env:HEAD_SHA"',
+            f"          if ($LASTEXITCODE -ne 0) {{ throw 'Required {pair} source verification failed' }}",
+        ])
+        starts=list(re.finditer(r'(?m)^      - ',jobs[job]))
+        blocks=[jobs[job][m.start():(starts[i+1].start() if i+1<len(starts) else len(jobs[job]))].rstrip() for i,m in enumerate(starts)]
+        found=[b for b in blocks if gate in b or b.startswith('      - name: '+title+'\n')]
+        if found != [block]:
+            raise ValueError(f'Required pair invocation changed or duplicated: {pair}')
+        for (script,marker),(_,old_title,profile) in zip(PAIRS[pair],entries):
+            if script in registered or re.search(r'(?i)\btools[/\\]'+re.escape(script)+r'\b',text):
+                raise ValueError(f'Duplicate required pair case: {script}')
+            command='\n'.join([
+                f"$env:APPDATA = Join-Path $env:RUNNER_TEMP '{profile}'",
+                f'$pilot = (Resolve-Path tools/{script}).Path',
+                '$log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot res://rc/private_core_entry.tscn 2>&1',
+                '$code = $LASTEXITCODE',
+                '$log | Write-Output',
+                f'if ($code -ne 0 -or ($log | Select-String \'{ERROR.pattern}\') -or -not ($log | Select-String \'{marker}\')) {{ throw "Required {script} focused verification failed" }}',
+            ])
+            registered.add(script)
+            result.append((old_title,{script},command,True))
+    return result
+
+
+def self_test_required_pairs(text, steps):
+    from benchmark_rc7_headless_pairs import PAIRS
+    pairs = required_pair_registry(text, read_blocks(text))
+    assert len(pairs) == 4 and {next(iter(names)) for _,names,_,_ in pairs} == {script for pair in PAIRS.values() for script,_ in pair}
+    for _,names,command,eligible in pairs:
+        assert eligible and len(names)==1
+        script=next(iter(names))
+        marker=next(marker for pair in PAIRS.values() for n,marker in pair if n==script)
+        assert f'tools/{script}' in command and marker in command
+    hive_block=re.search(r'(?ms)^      - name: Verify S13b2 and S13c.*?(?=^  windows-|\Z)',text).group(0)
+    mutations = [
+        text.replace('--pair hive','--pair wrong',1),
+        text.replace(hive_block,'',1),
+        text.replace(hive_block,hive_block+hive_block,1),
+        text.replace('PYTHONIOENCODING: utf-8','PYTHONIOENCODING: ascii',1),
+        text.replace("throw 'Required hive source verification failed'","Write-Host ignored",1),
+        text.replace('        shell: pwsh\n        env:\n          HEAD_SHA:','        if: false\n        shell: pwsh\n        env:\n          HEAD_SHA:',1),
+        text + "\n      - name: Duplicate\n        shell: pwsh\n        run: |\n          $pilot = (Resolve-Path tools/s13c_hive_equipment_demo_smoke.gd).Path\n          & $env:GODOT_EDITOR --headless --path game --script $pilot\n",
+    ]
+    for bad in mutations:
+        assert bad != text
+        try:
+            required_pair_registry(bad,read_blocks(bad))
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("altered required pair registry accepted")
+    for native,companion in [("s13b2_hive_return_campaign_smoke.gd","s13c_hive_equipment_demo_smoke.gd"),("l02_encounter_lab_smoke.gd","l39_calibrated_lab_smoke.gd")]:
+        selected,engine,full=plan(["tools/"+native],steps,lambda _:True)
+        assert engine and full and not any(native in cmd or companion in cmd for _,cmd in selected)
+        selected,engine,_=plan(["tools/"+companion],steps,lambda _:True)
+        assert engine and any(companion in cmd for _,cmd in selected) and not any(native in cmd for _,cmd in selected)
+
+
 def rc7_native_registry(text: str):
     """The RC7 exported-pack campaign is a dedicated mandatory native gate.
     Admit only the exact independently runnable release step, never execute
@@ -634,7 +724,9 @@ def main():
     mode.add_argument("--plan", action="store_true")
     mode.add_argument("--run", action="store_true")
     args = parser.parse_args()
-    steps = read_blocks(FULL.read_text(encoding="utf-8"))
+    full_text = FULL.read_text(encoding="utf-8")
+    steps = read_blocks(full_text)
+    steps += required_pair_registry(full_text, steps)
     if RC7_NATIVE.exists():
         steps += rc7_native_registry(RC7_NATIVE.read_text(encoding="utf-8"))
     if RC7_PARALLEL.exists():
@@ -647,6 +739,7 @@ def main():
     if args.self_test:
         assert sys.stdout.encoding.lower().replace("-", "") == "utf8"
         check_full_conditions(FULL.read_text(encoding="utf-8"))
+        self_test_required_pairs(full_text, steps)
         self_test(steps)
         return
     if not args.base or not args.head or not all(re.fullmatch(r"[a-f0-9]{40}", x) for x in (args.base,args.head)):
