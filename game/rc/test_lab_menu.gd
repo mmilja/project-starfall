@@ -170,7 +170,25 @@ func _ready() -> void:
 	_mode_changed();mode.grab_focus()
 
 func _input(event:InputEvent)->void:
-	if not Scope.cyclic_active() or not event.is_action_pressed("ui_cancel") or event.is_echo():return
+	if not Scope.cyclic_active() or not event.is_pressed() or event.is_echo():return
+	var cancel:=event.is_action("ui_cancel")
+	var pause:=event.is_action("drill_pause")
+	if not cancel and not pause:return
+	# Same menu-cancel ownership contract as the current Hangars. A flight
+	# Pause remap must not steal real keyboard/pointer, editor or scroll input.
+	if pause and not cancel:
+		var menu_input:=preload("res://ui/menu_input.gd")
+		if menu_input.owns_navigation_key(self,event) or menu_input.owns_left_pointer(self,event):return
+		if event is InputEventKey:
+			var focused:=get_viewport().gui_get_focus_owner()
+			if focused is LineEdit and focused.editable and is_ancestor_of(focused):return
+			if event.is_action("ui_accept") and focused is BaseButton and not focused.disabled and focused.is_visible_in_tree() and is_ancestor_of(focused):return
+		if event is InputEventMouseButton and event.button_index in [MOUSE_BUTTON_WHEEL_UP,MOUSE_BUTTON_WHEEL_DOWN]:
+			var scroll:=page.get_parent() as ScrollContainer
+			if scroll!=null and scroll.is_visible_in_tree():
+				var local:=scroll.make_input_local(event) as InputEventMouseButton
+				var bar:=scroll.get_v_scroll_bar()
+				if bar.max_value>bar.page+1.0 and Rect2(Vector2.ZERO,scroll.size).has_point(local.position):return
 	# Preserve native popup cancellation before leaving the Lab.
 	for picker in page.find_children("*","OptionButton",true,false):
 		if picker.get_popup().visible:return
