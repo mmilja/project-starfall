@@ -8,8 +8,9 @@ const Fit:=preload("res://profile/core_fit_contract.gd")
 const Sortie:=preload("res://combat/sortie.gd")
 const Score:=preload("res://rc/starfall_soundtrack.gd")
 const Pacing:=preload("res://combat/pressure/hardening_pacing.gd")
+const IronWarden:=preload("res://combat/iron_warden.gd")
 const CASES:=[
-	["orbital_defense",3,"iron_warden"],
+	["orbital_defense",3,"warden_victory","warden_encounter"],
 	["dead_colony",6,"foundry_sentinel"],
 	["crimson_nebula",8,"veil_frigate"],
 	["the_hive",8,"brood_regent"],
@@ -212,6 +213,9 @@ func route(lab:Node,item:Array)->void:
 	var sector:String=item[0]
 	var rank:int=item[1]
 	var boss_file:String=item[2]
+	# Orbital uses the authored encounter wrapper; its script derives from
+	# IronWarden, while other routes use a same-stem scene and script.
+	var scene_file:String=item[3] if item.size()>3 else boss_file
 	var profile:Dictionary=lab.profile.duplicate(true)
 	var scene:Sortie=Lab.mount_current(lab,"Normal",sector,rank,Fit.current_draft(lab),true) as Sortie
 	if not check(scene!=null,"Admitted real current boss-only practice "+sector):return
@@ -222,10 +226,14 @@ func route(lab:Node,item:Array)->void:
 		await retire(scene)
 		return
 	var initial:Dictionary=attempt_facts(scene)
-	check(str(initial.terminal_scene).ends_with("/"+boss_file+".tscn") and initial.attempt_seed_present and not str(initial.seed_root).is_empty() and scene._waves.validation_errors.is_empty(),"Actual authored terminal scene/attempt seed "+sector)
+	check(str(initial.terminal_scene).ends_with("/"+scene_file+".tscn") and initial.attempt_seed_present and not str(initial.seed_root).is_empty() and scene._waves.validation_errors.is_empty(),"Actual authored terminal scene/attempt seed "+sector)
 	var phases:Array[Dictionary]=[]
+	var warden_identity:Array[bool]=[]
 	phases.append(await observe(scene,score,sector,"sector_entry",false,boss_file,false))
 	phases.append(await observe(scene,score,sector+"_boss","flagship_entry",true,boss_file,true))
+	if sector=="orbital_defense":
+		warden_identity.append(is_instance_valid(scene._terminal) and is_instance_of(scene._terminal,IronWarden))
+		check(warden_identity[0],"Actual first Orbital flagship is the authored Iron Warden subclass")
 	check(attempt_facts(scene)==initial and scene.run.is_alive(),"Source, existing receipts and route unchanged throughout first actual practice "+sector)
 	scene.retry()
 	check(scene._terminal==null and scene.run.primary_tier==rank and scene.run.is_alive(),"Actual Retry resets entry and terminal "+sector)
@@ -233,8 +241,11 @@ func route(lab:Node,item:Array)->void:
 	check(retry.route==initial.route and retry.terminal_scene==initial.terminal_scene and retry.nonbanking and retry.actual_boss_practice and retry.attempt_seed_present and not str(retry.seed_root).is_empty() and scene._waves.validation_errors.is_empty(),"Actual Retry same authored practice, permitted attempt seed "+sector)
 	phases.append(await observe(scene,score,sector,"retry_sector",false,boss_file,true))
 	phases.append(await observe(scene,score,sector+"_boss","retry_flagship",true,boss_file,true))
+	if sector=="orbital_defense":
+		warden_identity.append(is_instance_valid(scene._terminal) and is_instance_of(scene._terminal,IronWarden))
+		check(warden_identity[1],"Actual second Orbital flagship is the authored Iron Warden subclass")
 	check(attempt_facts(scene)==retry and lab.profile==profile and not FileAccess.file_exists(lab.save_path),"Actual repeated source/receipt and Lab profile bytes unchanged "+sector)
-	rows.append({"sector":sector,"rank":rank,"initial":initial,"retry":retry,"phases":phases})
+	rows.append({"sector":sector,"rank":rank,"initial":initial,"retry":retry,"phases":phases,"iron_warden_identity":warden_identity})
 	await retire(scene)
 
 func verify()->void:

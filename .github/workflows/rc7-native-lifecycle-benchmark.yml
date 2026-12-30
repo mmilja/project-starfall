@@ -799,7 +799,7 @@ jobs:
           $valid = $code -eq 0 -and $markers.Count -eq 1 -and $errors.Count -eq 0 -and $result.display -eq 'Windows' -and $result.cyclic_export -and $result.profile_unchanged -and $result.failures -eq 0 -and $result.mix_rate -gt 0 -and $result.routes.Count -eq 6
           if (($result.profile_before | ConvertTo-Json -Depth 10 -Compress) -ne ($result.profile_after | ConvertTo-Json -Depth 10 -Compress)) { $valid = $false }
           $expected = [ordered]@{
-            orbital_defense = @(3,'iron_warden')
+            orbital_defense = @(3,'warden_victory','warden_encounter')
             dead_colony = @(6,'foundry_sentinel')
             crimson_nebula = @(8,'veil_frigate')
             the_hive = @(8,'brood_regent')
@@ -814,9 +814,13 @@ jobs:
             $row = $matches[0]
             $rank = $expected[$route][0]
             $boss = $expected[$route][1]
+            $bossScene = if ($expected[$route].Count -gt 2) { $expected[$route][2] } else { $boss }
+            if ($route -eq 'orbital_defense') {
+              if (@($row.iron_warden_identity).Count -ne 2 -or @($row.iron_warden_identity | Where-Object { $_ -eq $true }).Count -ne 2) { $valid = $false }
+            } elseif (@($row.iron_warden_identity).Count -ne 0) { $valid = $false }
             if ($row.rank -ne $rank -or $row.phases.Count -ne 4) { $valid = $false; continue }
             foreach ($entry in @($row.initial,$row.retry)) {
-              if ($entry.route -ne $route -or -not $entry.nonbanking -or -not $entry.actual_boss_practice -or -not $entry.attempt_seed_present -or $entry.seed_hash -notmatch '^[0-9a-f]{64}$' -or [string]::IsNullOrEmpty($entry.seed_root) -or $entry.terminal_scene -notlike "*/$boss.tscn") { $valid = $false }
+              if ($entry.route -ne $route -or -not $entry.nonbanking -or -not $entry.actual_boss_practice -or -not $entry.attempt_seed_present -or $entry.seed_hash -notmatch '^[0-9a-f]{64}$' -or [string]::IsNullOrEmpty($entry.seed_root) -or $entry.terminal_scene -notlike "*/$bossScene.tscn") { $valid = $false }
               if ($entry.budget_present -and ($entry.budget_receipt_hash -notmatch '^[0-9a-f]{64}$' -or $entry.budget_total_q -lt 0)) { $valid = $false }
             }
             for ($i=0; $i -lt 4; $i++) {
