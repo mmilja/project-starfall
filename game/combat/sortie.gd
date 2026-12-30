@@ -3304,7 +3304,7 @@ func _draw() -> void:
 		if modern_secondary and _secondary in ["missile_burst","warden_missile_rack","relay_pod"]:
 			var delay := false
 			if missile is SecondaryArt.Rack.ProfileShot:
-				delay = missile.guidance_elapsed < float(missile.firing().guidance_delay)
+				delay = SecondaryArt.rack_waiting(missile)
 			SecondaryArt.missile(self,missile.position,missile.direction,_secondary=="warden_missile_rack",delay,low_secondary,high_secondary)
 		elif modern_secondary and _secondary=="rail_capacitor":
 			SecondaryArt.lance(self,missile.position,missile.direction,low_secondary,high_secondary)
@@ -3316,7 +3316,7 @@ func _draw() -> void:
 		if modern_secondary:
 			var target := disc.route[mini(disc.next,disc.route.size()-1)]
 			var direction := disc.position.direction_to(target)
-			SecondaryArt.disc(self,disc.position,direction,disc.next>=17,low_secondary,high_secondary)
+			SecondaryArt.disc(self,disc.position,direction,SecondaryArt.disc_returning(disc.next),low_secondary,high_secondary)
 		else:
 			draw_arc(disc.position, 7.0, 0.0, TAU, 16, Color.GOLD, 3.0)
 	if run.elapsed_time<_demo_intercept_until:

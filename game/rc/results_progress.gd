@@ -29,6 +29,55 @@ static func _row(parent:BoxContainer,texture:Texture2D,ink:Color,text:String,sca
 	_text(row,text,scale,Console.TEXT if ink!=Color.WHITE else Color.WHITE)
 	return row
 
+# Remaining gear was previously available only as a tooltip on a
+# non-interactive label. Keep the summary compact, and build the real
+# icon/name list only on an explicit disclosure action.
+static func _remaining_recovery(parent:VBoxContainer,remaining:Array,scale:int,high:bool,scroll:ScrollContainer)->void:
+	var names:=PackedStringArray()
+	for id in remaining:
+		var upgrade:=Gear.Modules.rig_upgrade_label(id)
+		names.append(View.module_label(id) if upgrade.is_empty() else upgrade+" upgrade")
+	var caption:="%d recoveries remain"%remaining.size()
+	var opener:=Button.new()
+	opener.name="RemainingRecovery"
+	opener.text=caption
+	opener.toggle_mode=true
+	opener.accessibility_name="Remaining sector recoveries"
+	opener.accessibility_description="Collapsed. "+", ".join(names)+". Not yet recovered."
+	opener.tooltip_text="\n".join(names)
+	opener.add_theme_font_size_override("font_size",int(16*scale/100.0))
+	parent.add_child(opener)
+	Console.ceramic_briefing_button(opener,false)
+	opener.alignment=HORIZONTAL_ALIGNMENT_LEFT
+	Console.require_full_caption(opener,"Hide recoveries")
+	var items:=VBoxContainer.new()
+	items.name="RemainingRecoveryItems"
+	items.add_theme_constant_override("separation",4)
+	parent.add_child(items)
+	items.hide()
+	opener.toggled.connect(func(expanded:bool):
+		if expanded and items.get_child_count()==0:
+			for i in remaining.size():
+				var id:String=String(remaining[i])
+				var atlas:=AtlasTexture.new()
+				atlas.atlas=Gear.gear_atlas()
+				atlas.region=Rect2(Gear.gear_symbol_source(id))
+				_row(items,atlas,Gear.gear_ink(id,high),names[i],scale).name="Remaining_"+id
+		items.visible=expanded
+		opener.text="Hide recoveries" if expanded else caption
+		opener.accessibility_description=("Expanded. " if expanded else "Collapsed. ")+", ".join(names)+". Not yet recovered.")
+	# A keyboard/controller player focused on the disclosure can enter the
+	# long details without moving away or relying on a mouse wheel.
+	if scroll!=null:
+		opener.gui_input.connect(func(event:InputEvent):
+			if not items.visible or not opener.has_focus() or not event.is_action_pressed("ui_down",true):return
+			var bar:=scroll.get_v_scroll_bar()
+			var target:=mini(scroll.scroll_vertical+roundi(48*scale/100.0),maxi(0,roundi(bar.max_value-bar.page)))
+			if target>scroll.scroll_vertical:
+				scroll.grab_focus()
+				scroll.scroll_vertical=target
+				opener.accept_event())
+
 static func render(parent:VBoxContainer,stats:Dictionary,rewards:Array,previous_owned:Array,owned_now:Array,remaining:Array,normal:bool,banked:bool,practice:bool,scale:int,high:bool,scroll_height:=0)->void:
 	var old:=parent.get_node_or_null("ResultsProgress")
 	if old!=null:
@@ -36,6 +85,8 @@ static func render(parent:VBoxContainer,stats:Dictionary,rewards:Array,previous_
 		old.free()
 	var panel:=VBoxContainer.new()
 	panel.add_theme_constant_override("separation",4)
+	var current:=preload("res://rc/private_scope.gd").cyclic_active()
+	var detail_scroll:ScrollContainer
 	if scroll_height>0:
 		# The title, status and real actions remain in the outer fixed card.
 		# Only the informational resources/recovery panel scrolls.
@@ -44,7 +95,9 @@ static func render(parent:VBoxContainer,stats:Dictionary,rewards:Array,previous_
 		scroll.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED
 		scroll.custom_minimum_size.y=scroll_height
 		scroll.size_flags_horizontal=Control.SIZE_EXPAND_FILL
-		if preload("res://rc/private_scope.gd").cyclic_active():
+		if current:
+			detail_scroll=scroll
+			scroll.follow_focus=true
 			scroll.focus_mode=Control.FOCUS_ALL
 			scroll.accessibility_name="Run resources and permanent recovery"
 			scroll.accessibility_description="Use Up and Down to scroll details."
@@ -74,7 +127,9 @@ static func render(parent:VBoxContainer,stats:Dictionary,rewards:Array,previous_
 	_row(panel,Console.glyph("rank"),tint,"Weapon tier %d · peak %d"%[stats.tier,stats.peak],scale).name="RunRank"
 	_row(panel,Console.glyph("ammo"),tint,"Secondary %d/%d"%[stats.ammo,stats.ammo_cap],scale).name="RunAmmo"
 	_row(panel,Console.glyph("shield"),tint,"Shield %d/%d · %d spent"%[stats.shield,stats.shield_cap,stats.spent],scale).name="RunShield"
-	_text(panel,"Permanent recovery",scale,tint)
+	# The nonbanking modes have only one factual line, not a second
+	# recovery heading followed by text saying there is no recovery.
+	if not current or (normal and not practice):_text(panel,"Permanent recovery",scale,tint)
 	if practice:
 		_text(panel,"Practice only · no permanent rewards",scale,body_ink)
 	elif not normal:
@@ -93,6 +148,9 @@ static func render(parent:VBoxContainer,stats:Dictionary,rewards:Array,previous_
 			var status:="Already owned" if id in previous_owned else ("Unlocked" if banked and id in owned_now else "Pending save")
 			_row(panel,atlas,Gear.gear_ink(id,high),label+" · "+status,scale).name="Result_"+id
 	if normal and not practice and not remaining.is_empty():
+		if current:
+			_remaining_recovery(panel,remaining,scale,high,detail_scroll)
+			return
 		var names:=PackedStringArray()
 		for id in remaining:
 			var upgrade:=Gear.Modules.rig_upgrade_label(id)

@@ -36,6 +36,31 @@ static func preview(id: String, path: String, rank: int) -> Dictionary:
 	return {}
 
 
+# These are compact physical state markers, not decorative trails. Their
+# geometry follows only the already resolved live guidance, route or fuse.
+static func rack_waiting(shot: Rack.ProfileShot) -> bool:
+	return shot.guidance_elapsed < float(shot.firing().guidance_delay)
+
+
+static func rack_guidance_segment(at: Vector2, heading: Vector2, delay: bool) -> PackedVector2Array:
+	var direction := heading.normalized()
+	var axis := direction.orthogonal()
+	var center := at-direction*3.0
+	return PackedVector2Array([center-axis*2.8, center if delay else center+axis*2.8])
+
+
+static func disc_returning(next_index: int) -> bool:
+	return next_index >= Sweep.POINTS_PER_LEG
+
+
+static func disc_state_center(at: Vector2, heading: Vector2, returning: bool) -> Vector2:
+	return at + Vector2.from_angle(heading.angle())*(2.2 if returning else -2.2)
+
+
+static func pod_charge_end(charge: float) -> float:
+	return -PI/2+TAU*clampf(charge,0.0,1.0)
+
+
 static func missile(canvas: CanvasItem, at: Vector2, heading: Vector2, rack: bool, delay: bool, reduced: bool, high: bool) -> void:
 	var direction := heading.normalized()
 	var axis := direction.orthogonal()
@@ -50,27 +75,28 @@ static func missile(canvas: CanvasItem, at: Vector2, heading: Vector2, rack: boo
 	canvas.draw_colored_polygon(craft.slice(0,5),Color("#20364a"))
 	canvas.draw_polyline(craft,ink,1.1,true)
 	canvas.draw_line(tail,center,edge,1.05,true)
+	# The half/full bar says whether the real guidance delay has elapsed.
+	# Keep it in Low/Reduced Flash; remove the decorative exhaust only.
+	if rack:
+		var guidance := rack_guidance_segment(at,heading,delay)
+		canvas.draw_line(guidance[0],guidance[1],edge,1.1 if delay else 1.4,true)
 	if not reduced:
 		canvas.draw_line(tail,tail-direction*5.0,Color(edge,.45),1.2,true)
-		if rack and not delay:
-			canvas.draw_line(center-axis*width,center+axis*width,edge,1.4,true)
-		elif rack:
-			canvas.draw_line(center-axis*width,center,edge,1.1,true)
 
 
-static func disc(canvas: CanvasItem, at: Vector2, heading: Vector2, returning: bool, reduced: bool, high: bool) -> void:
+static func disc(canvas: CanvasItem, at: Vector2, heading: Vector2, returning: bool, _reduced: bool, high: bool) -> void:
 	var face := heading.angle()
 	var ink := Color.WHITE if high else Color("a2efd4")
 	var edge := Color.WHITE if high else Color("ddfff1")
 	var radius := 5.2
 	canvas.draw_arc(at,radius,face-2.20,face+2.20,18,ink,2.4,true)
 	canvas.draw_line(at + Vector2.from_angle(face-2.20)*radius,at + Vector2.from_angle(face+2.20)*radius,edge,1.1,true)
-	if not reduced:
-		var tick := Vector2.from_angle(face)*(2.2 if returning else -2.2)
-		canvas.draw_arc(at+tick,2.7,face-1.6,face+1.6,9,Color(edge,.54),.9,true)
+	# The small inner arc identifies the actual outbound/return leg,
+	# with steady ink even when optional effects are reduced.
+	canvas.draw_arc(disc_state_center(at,heading,returning),2.7,face-1.6,face+1.6,9,Color(edge,.54),.9,true)
 
 
-static func pod(canvas: CanvasItem, at: Vector2, heading: Vector2, charge: float, reduced: bool, high: bool) -> void:
+static func pod(canvas: CanvasItem, at: Vector2, heading: Vector2, charge: float, _reduced: bool, high: bool) -> void:
 	var f := heading.normalized()
 	var n := f.orthogonal()
 	var ink := Color.WHITE if high else Color("d7f0ff")
@@ -79,8 +105,10 @@ static func pod(canvas: CanvasItem, at: Vector2, heading: Vector2, charge: float
 		at-f*6+n*5,at+f*2+n*6,at+f*7])
 	canvas.draw_colored_polygon(shell.slice(0,5),Color("20394a"))
 	canvas.draw_polyline(shell,ink,1.2,true)
-	if not reduced:
-		canvas.draw_arc(at,9,-PI/2,-PI/2+TAU*clampf(charge,0.0,1.0),24,edge,1.2,true)
+	# Readable real fuse progress is not a decorative flash. Use the
+	# same steady arc color and actual fraction in every effects setting.
+	if charge > 0.0:
+		canvas.draw_arc(at,9,-PI/2,pod_charge_end(charge),24,edge,1.2,true)
 
 
 static func _path_key(branch: int) -> StringName:

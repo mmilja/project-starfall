@@ -559,6 +559,185 @@ func check_pointer_pause(live:Node,scale:int,destination:String)->void:
 	if is_instance_valid(current_scene):current_scene.queue_free()
 	await process_frame;await process_frame
 
+# Auditioning is an explicit current-settings action. Native bus state,
+# settings bytes and gameplay are independent of the preview player.
+func audio_bus_facts()->Array:
+	var facts:Array=[]
+	for name in ["Music","Effects","Warning Signals"]:
+		var bus:=AudioServer.get_bus_index(name)
+		facts.append([bus,AudioServer.get_bus_volume_db(bus),AudioServer.is_bus_mute(bus)])
+	return facts
+
+func check_audio_audition(live:Node,scale:int)->void:
+	var original:Dictionary=live.profile.settings.duplicate(true)
+	var values:=original.duplicate(true)
+	values["UI scale"]=scale
+	values["Effects"]=70
+	values.erase("Warning Signals")
+	check(root.get_node("Access").save(values),"Save isolated audition fixture")
+	var career:Dictionary=store.profile.duplicate(true)
+	var menu:=await title_for()
+	await activate(menu.campaign_back_control())
+	await activate(menu.options.get_node("Settings"))
+	await activate(menu.options.get_node("OptionsPages/OptionsPageAudio"))
+	var audition:Node=menu.options.find_child("AudioAudition",true,false)
+	var effects:=menu.options.find_child("EffectsAudition",true,false) as Button
+	var warning:=menu.options.find_child("WarningSignalsAudition",true,false) as Button
+	var effect_status:=menu.options.find_child("EffectsAuditionStatus",true,false) as Label
+	var warning_status:=menu.options.find_child("WarningSignalsAuditionStatus",true,false) as Label
+	var effects_slider:=menu.options.find_child("Effects",true,false) as HSlider
+	var warning_slider:=menu.options.find_child("WarningSignals",true,false) as HSlider
+	check(audition!=null and effects!=null and warning!=null and effect_status!=null and warning_status!=null,"Actual Audio page exposes explicit two-bus auditions")
+	if audition!=null and effects!=null and warning!=null and effect_status!=null and warning_status!=null:
+		check(audition.get("play_count")==0 and not effect_status.visible and not warning_status.visible,"Opening Audio never autoplays")
+		var warning_hint:=warning_slider.get_parent().get_parent().get_parent().find_child("SettingHelp",true,false) as Label
+		var warning_readout:=warning_slider.get_parent().get_node("SettingReadout") as Label
+		check(warning_slider.value==effects_slider.value and not live.profile.settings.has("Warning Signals") and warning_hint!=null and warning_hint.text=="Follows Effects until adjusted." and warning_slider.accessibility_description==warning_hint.text and warning_readout.text=="70%","Actual audition layout retains saved inherited Warning volume and visible linkage/readout")
+		check(menu.options.find_child("MusicAudition",true,false)==null,"Already-playing music does not add a redundant audition control")
+		var untouched:Dictionary=live.profile.duplicate(true)
+		var bytes:=FileAccess.get_file_as_bytes(live.save_path)
+		check(not bytes.is_empty(),"Actual audition fixture has saved settings bytes")
+		var buses:=audio_bus_facts()
+		var tabs:=menu.options.get_node("OptionsPages") as Control
+		var back:=menu.options.get_node("Back") as Button
+		var tabs_rect:=tabs.get_global_rect()
+		var back_rect:=back.get_global_rect()
+		for button in [effects,warning]:
+			menu._menu_scroll.ensure_control_visible(button);await process_frame;await process_frame
+			caption_visible(button)
+			check(menu._menu_scroll.get_global_rect().encloses(button.get_global_rect()) and button.is_visible_in_tree() and button.text in ["Preview shield impact","Preview warning"] and "Does not save" in button.accessibility_description,"Actual audition full caption and accessible purpose at %d%%"%scale)
+			button.grab_focus();await process_frame
+		check(audition.get("play_count")==0,"Focus and scrolling never autoplay an audition")
+		check(root.get_visible_rect().encloses(tabs_rect) and root.get_visible_rect().encloses(back_rect) and tabs.get_global_rect()==tabs_rect and back.get_global_rect()==back_rect and not menu._menu_scroll.is_ancestor_of(tabs) and not menu._menu_scroll.is_ancestor_of(back),"Both audition controls scroll with fixed Settings navigation")
+		menu._menu_scroll.ensure_control_visible(effects);await process_frame;await process_frame
+		if scale==100:await keyboard_activate(effects)
+		else:await click(effects)
+		var player:=audition.get("player") as AudioStreamPlayer
+		check(player!=null and player.bus==&"Effects" and audition.get("last_bus")==&"Effects" and audition.get("play_count")==1,"Actual shield-impact preview reaches Effects bus once")
+		if scale==175:await capture_panel("settings-audition-effects-175")
+		menu._menu_scroll.ensure_control_visible(warning);await process_frame;await process_frame
+		if scale==100:await joy_activate(warning)
+		else:await click(warning)
+		check(player!=null and audition.get("player")==player and player.bus==&"Warning Signals" and audition.get("last_bus")==&"Warning Signals" and audition.get("play_count")==2,"Actual warning preview uses same bounded player on Warning bus")
+		check(live.profile==untouched and FileAccess.get_file_as_bytes(live.save_path)==bytes and audio_bus_facts()==buses and store.profile==career,"Audition alone changes no profile bytes, bus gains or mute")
+		await capture_panel("settings-audition-audio-%d"%scale)
+		effects_slider.drag_started.emit()
+		for level in [66,50,45,20,12,5,0]:effects_slider.value=level
+		check(audition.get("play_count")==2 and live.profile==untouched and FileAccess.get_file_as_bytes(live.save_path)==bytes and warning_slider.value==0 and warning_readout.text=="0%" and warning_hint.text=="Follows Effects until adjusted.","Multiple actual slider preview updates remain unsaved and do not audition")
+		effects_slider.drag_ended.emit(true)
+		await process_frame
+		check(audition.get("play_count")==2 and warning_slider.value==0 and AudioServer.is_bus_mute(AudioServer.get_bus_index("Effects")) and AudioServer.is_bus_mute(AudioServer.get_bus_index("Warning Signals")),"Linked mute and slider release never autoplay")
+		untouched=live.profile.duplicate(true);bytes=FileAccess.get_file_as_bytes(live.save_path);buses=audio_bus_facts()
+		menu._menu_scroll.ensure_control_visible(effects);await process_frame;await process_frame
+		await click(effects)
+		check(audition.get("play_count")==2 and audition.get("last_bus")==&"" and player!=null and player.stream==null and effect_status.visible and menu._menu_scroll.get_global_rect().encloses(effect_status.get_global_rect()) and "muted" in effect_status.text,"Muted Effects audition stays silent and states why")
+		menu._menu_scroll.ensure_control_visible(warning);await process_frame;await process_frame
+		await click(warning)
+		check(audition.get("play_count")==2 and audition.get("last_bus")==&"" and player!=null and player.stream==null and warning_status.visible and menu._menu_scroll.get_global_rect().encloses(warning_status.get_global_rect()) and "muted" in warning_status.text,"Muted Warning audition stays silent and states why")
+		check(live.profile==untouched and FileAccess.get_file_as_bytes(live.save_path)==bytes and audio_bus_facts()==buses,"Muted preview does not unmute or save anything")
+		if scale==175:await capture_panel("settings-audition-muted-175")
+		warning_slider.value=65
+		await process_frame
+		check(audition.get("play_count")==2 and effect_status.visible and not warning_status.visible and live.profile.settings.get("Effects")==0 and live.profile.settings.get("Warning Signals")==65 and warning_readout.text=="65%" and warning_hint.text=="Independent of effects." and warning_slider.accessibility_description==warning_hint.text and AudioServer.is_bus_mute(AudioServer.get_bus_index("Effects")) and not AudioServer.is_bus_mute(AudioServer.get_bus_index("Warning Signals")),"Independent Warning adjustment clears only its obsolete mute explanation")
+		untouched=live.profile.duplicate(true);bytes=FileAccess.get_file_as_bytes(live.save_path);buses=audio_bus_facts()
+		menu._menu_scroll.ensure_control_visible(warning);await process_frame;await process_frame
+		await activate(warning)
+		check(audition.get("play_count")==3 and player!=null and player.bus==&"Warning Signals" and audition.get("last_bus")==&"Warning Signals" and audio_bus_facts()==buses and live.profile==untouched and FileAccess.get_file_as_bytes(live.save_path)==bytes,"Independent audible warning preview leaves Effects muted and profile unchanged")
+		await activate(menu.options.get_node("OptionsPages/OptionsPageControls"))
+		check(not is_instance_valid(audition) and not is_instance_valid(player),"Leaving Audio frees actual preview player")
+		await activate(menu.options.get_node("OptionsPages/OptionsPageAudio"))
+		var reentered:Node=menu.options.find_child("AudioAudition",true,false)
+		check(reentered!=null and reentered.get("play_count")==0,"Returning to Audio creates fresh silent audition owner")
+	check(store.profile==career,"Auditions preserve exact campaign profile")
+	check(root.get_node("Access").save(original),"Restore exact generated audition settings")
+	if is_instance_valid(current_scene):current_scene.queue_free()
+	await process_frame;await process_frame
+
+func _menu_score_child(host:Node)->Node:
+	if not is_instance_valid(host):return null
+	for child in host.get_children():
+		if child.get_script()!=null and child.get_script().resource_path=="res://rc/starfall_soundtrack.gd":return child
+	return null
+
+func _wait_menu_cursor(score:Node)->bool:
+	var deadline:=Time.get_ticks_msec()+1800
+	while is_instance_valid(score) and score._menu_cursor<.15 and Time.get_ticks_msec()<deadline:
+		OS.delay_msec(30);await process_frame
+	return is_instance_valid(score) and score._menu_cursor>=.15
+
+func check_menu_score_handoff()->void:
+	if DisplayServer.get_name()=="headless":return
+	var career_before:Dictionary=store.profile.duplicate(true)
+	var live:=root.get_node("LocalProfile")
+	var settings_before:Dictionary=live.profile.settings.duplicate(true)
+	var menu:=await title_for()
+	var score:=_menu_score_child(menu)
+	check(score!=null and score.current_key=="menu" and score._handoff_role_value==1,"Native actual title owns menu score")
+	if score==null:return
+	check(await _wait_menu_cursor(score),"Native real menu playhead advances")
+	var prior:float=score._menu_cursor
+	var duration:float=score.players[score.active].stream.get_length()
+	var old_player:AudioStreamPlayer=score.players[score.active]
+	await activate(menu.campaign_tabs_control().get_node("CampaignTabNormal"))
+	await activate(menu.options.get_node("StartNormalRouteQualification"))
+	await process_frame
+	var hangar:=current_scene
+	var hanger_score:=_menu_score_child(hangar)
+	check(hangar!=menu and hanger_score!=null and not is_instance_valid(old_player),"Actual Normal Hangar retires previous menu player")
+	if hanger_score==null:return
+	check(hanger_score._started_from>.05 and absf(wrapf(hanger_score._started_from-prior,-duration*.5,duration*.5))<2.0,"Actual Normal Hangar resumes menu phrase")
+	prior=float(hanger_score._menu_cursor)
+	old_player=hanger_score.players[hanger_score.active]
+	await activate(hangar.options.get_node("BackToCampaign"));await process_frame
+	menu=current_scene;score=_menu_score_child(menu)
+	check(score!=null and not is_instance_valid(old_player) and score._started_from>.05 and absf(wrapf(score._started_from-prior,-duration*.5,duration*.5))<2.0,"Actual Hangar Back resumes rather than restarts menu")
+	if score==null:return
+	if menu.campaign_tabs_control()==null:await activate(menu.options.get_node("Campaign"))
+	for mode in ["expert","bullet_campaign","expert_bullet_campaign"]:
+		await activate(menu.campaign_tabs_control().get_node("CampaignTab"+mode.to_pascal_case()))
+		var playback:AudioStreamPlayback=score.players[score.active].get_stream_playback()
+		await activate(menu.options.get_node(MODES[mode]))
+		var panel:=menu.get_node_or_null("ExpertJourneyBriefing" if mode=="expert" else "FullBulletBriefing")
+		check(panel!=null and _menu_score_child(menu)==score and score.players[score.active].get_stream_playback()==playback,"Alternate Hangar retains exact menu audio "+mode)
+		if panel==null:break
+		await activate(panel.find_child("Back",true,false) as Button)
+		check(current_scene==menu and _menu_score_child(menu)==score and score.players[score.active].get_stream_playback()==playback,"Alternate Hangar Back retains menu audio "+mode)
+		playback=null
+	await activate(menu.campaign_tabs_control().get_node("CampaignTabNormal"))
+	await activate(menu.options.get_node("StartNormalRouteQualification"))
+	hangar=current_scene;hanger_score=_menu_score_child(hangar)
+	if hanger_score==null:return
+	old_player=hanger_score.players[hanger_score.active]
+	await activate(hangar.options.get_node("LaunchLiveRoute"));await process_frame;await process_frame
+	var sortie:=current_scene
+	check(sortie!=hangar and sortie.has_node("Music") and not is_instance_valid(old_player),"Actual launch retires menu player")
+	if sortie==hangar or not sortie.has_node("Music"):return
+	sortie.set_physics_process(false);sortie._ship.set_physics_process(false)
+	var combat_score:Node=sortie.get_node("Music").director
+	check(combat_score!=null and combat_score._handoff_role_value==2 and combat_score.current_key=="orbital_defense" and combat_score._started_from==0.0,"Actual launch starts sector score at opening, not menu cursor")
+	if combat_score==null:return
+	var playback:AudioStreamPlayback=combat_score.players[combat_score.active].get_stream_playback()
+	sortie.run.advance(.3)
+	var restart:=InputEventAction.new();restart.action=&"drill_restart";restart.pressed=true
+	Input.parse_input_event(restart);await process_frame
+	restart=InputEventAction.new();restart.action=&"drill_restart";restart.pressed=false
+	Input.parse_input_event(restart);await process_frame;await process_frame
+	sortie.set_physics_process(false);sortie._ship.set_physics_process(false)
+	check(sortie.run.elapsed_time<.3 and combat_score.current_key=="orbital_defense" and combat_score.players[combat_score.active].get_stream_playback()==playback,"Actual Retry keeps current sector music, never a menu cue")
+	playback=null
+	var nav:=sortie.get_node("Navigation")
+	await click(nav.opener)
+	check(paused and nav.panel.visible and _menu_score_child(nav)==null,"Actual pause menu has no second title theme")
+	if not paused:return
+	old_player=combat_score.players[combat_score.active]
+	await activate(nav.options.get_node("BackToCampaign"));await process_frame
+	menu=current_scene;score=_menu_score_child(menu)
+	check(not paused and score!=null and not is_instance_valid(old_player) and score.current_key=="menu" and score._started_from==0.0,"Actual return after combat starts fresh menu and retires sector player")
+	check(store.profile==career_before and live.profile.settings==settings_before,"Audio route actions preserve profiles")
+	if score!=null:score.silence();OS.delay_msec(75);await process_frame
+	if is_instance_valid(current_scene):current_scene.queue_free()
+	await process_frame;await process_frame
+
 func verify()->void:
 	if not Scope.cyclic_active():printerr("Expected isolated RC7 export");quit(2);return
 	root.size=Vector2i(720,960)
@@ -568,12 +747,14 @@ func verify()->void:
 	if history.is_empty():printerr("Missing generated historical profile");quit(2);return
 	var live:=root.get_node("LocalProfile")
 	store.profile=history.duplicate(true)
+	await check_menu_score_handoff()
 	for scale in [100,175]:
 		for alternate in [false,true]:
 			await check_rank_editor_pause(live,scale,alternate)
 	for destination in ["Settings","Normal","Expert"]:
 		await check_pause_wheel_scroll(live,destination)
 	for scale in [100,175]:await check_accept_pause(live,scale)
+	for scale in [100,175]:await check_audio_audition(live,scale)
 	for scale in [100,175]:
 		for destination in ["Campaign","Settings","Normal","Expert"]:
 			await check_navigation_pause(live,KEY_TAB,scale,destination)
@@ -883,6 +1064,9 @@ func verify()->void:
 						check(launch!=null and launch.get_index()==2,"Launch prominent before fitting controls")
 						var scroll:ScrollContainer=panel.find_children("*","ScrollContainer",true,false)[0]
 						var back:Button=panel.find_child("Back",true,false)
+						check(back!=null and back.text=="Back to Campaign" and back.accessibility_name==back.text,"Actual alternate-mode Hangar names its Campaign destination")
+						if back!=null:caption_visible(back)
+						if launch!=null:caption_visible(launch)
 						var surface:ColorRect=panel.find_child("HangarSurface",true,false)
 						check(surface!=null and surface.color.a==1.0 and surface.get_global_rect()==root.get_visible_rect() and surface.mouse_filter==Control.MOUSE_FILTER_STOP,"Opaque full-viewport surface blocks mouse through")
 						check(not menu.panel.visible and not menu.panel.is_visible_in_tree(),"Current opaque Hangar hides only its menu underlay")
@@ -1055,6 +1239,34 @@ func verify()->void:
 		if paused:await joy(JOY_BUTTON_B)
 		check(not paused,"Explicit B resumes after pointer pause")
 		check(root.get_node("Access").save(before_enter),"Restore exact new flight input fixtures")
+		# Explicit samples in paused settings must never invoke combat or
+		# change the accepted run resources, timing, or campaign record.
+		var audition_original:Dictionary=live.profile.settings.duplicate(true)
+		var audible_settings:=audition_original.duplicate(true);audible_settings["Effects"]=70;audible_settings["Warning Signals"]=50
+		check(root.get_node("Access").save(audible_settings),"Save isolated audible pause fixture")
+		var audio_nav:=sortie.get_node("Navigation")
+		audio_nav._pause();await process_frame;await process_frame
+		await activate(audio_nav.options.find_child("Settings",true,false))
+		await activate(audio_nav.options.find_child("OptionsPageAudio",true,false))
+		var paused_audition:Node=audio_nav.options.find_child("AudioAudition",true,false)
+		var paused_effect:=audio_nav.options.find_child("EffectsAudition",true,false) as Button
+		var paused_warning:=audio_nav.options.find_child("WarningSignalsAudition",true,false) as Button
+		var flight_facts:Array=[sortie.run.elapsed_time,sortie.run.primary_tier,sortie.run.missile_charges,sortie.run.passive_shields,sortie.run.score,sortie.run.core_unshielded_contacts]
+		var campaign_snapshot:Dictionary=store.profile.duplicate(true)
+		var settings_snapshot:Dictionary=live.profile.duplicate(true)
+		check(paused and paused_audition!=null and paused_effect!=null and paused_warning!=null,"Actual paused Audio settings offer explicit audition")
+		if paused_audition!=null and paused_effect!=null and paused_warning!=null:
+			audio_nav._menu_scroll.ensure_control_visible(paused_effect);await process_frame;await process_frame
+			await click(paused_effect)
+			audio_nav._menu_scroll.ensure_control_visible(paused_warning);await process_frame;await process_frame
+			await joy_activate(paused_warning)
+			check(paused_audition.get("play_count")==2 and paused_audition.get("last_bus")==&"Warning Signals" and paused,"Actual paused previews reach isolated player without resuming flight")
+			check(flight_facts==[sortie.run.elapsed_time,sortie.run.primary_tier,sortie.run.missile_charges,sortie.run.passive_shields,sortie.run.score,sortie.run.core_unshielded_contacts] and campaign_snapshot==store.profile and settings_snapshot==live.profile,"Paused audio auditions do not change run, profile or campaign")
+		await key(KEY_ESCAPE)
+		check(not is_instance_valid(paused_audition),"Leaving paused Audio retires the isolated audition")
+		if paused:await joy(JOY_BUTTON_B)
+		var restore_audition:bool=root.get_node("Access").save(audition_original)
+		check(not paused and restore_audition,"Restore pause audition fixture and actual flight")
 		var before_ammo:int=sortie.run.missile_charges
 		await joy(JOY_BUTTON_A);await joy(JOY_BUTTON_B)
 		check(sortie.run.missile_charges==before_ammo and not paused,"Active flight A/B does not spend charge or pause")
@@ -1126,6 +1338,45 @@ func verify()->void:
 					check(detail.get_v_scroll_bar().max_value<=detail.get_v_scroll_bar().page+1.0,"Ordinary resource and recovery lines fit without vertical scroll at 100%")
 				detail.scroll_vertical=int(detail.get_v_scroll_bar().max_value);await process_frame
 				check(retry.get_global_rect()==before and not detail.is_ancestor_of(retry),"Scrolling details never moves Retry")
+				# Actual current result contains only existing unrecovered gear.
+				# No receipt, ownership, or reward is produced by opening details.
+				var remaining_ids:Array=[]
+				for id in FitView.RECOVERY_ROUTES.get(sortie.sector_id,[]):
+					if id not in store.profile.owned_modules:remaining_ids.append(id)
+				if not remaining_ids.is_empty():
+					var more:=detail.find_child("RemainingRecovery",true,false) as Button
+					var rows:=detail.find_child("RemainingRecoveryItems",true,false) as VBoxContainer
+					check(more!=null and rows!=null and not rows.visible and rows.get_child_count()==0,"Actual result provides collapsed lazy recovery disclosure instead of hover-only names")
+					if more!=null and rows!=null:
+						var snapshot:Dictionary=store.profile.duplicate(true)
+						detail.ensure_control_visible(more);await process_frame;await process_frame
+						caption_visible(more)
+						check(detail.get_global_rect().encloses(more.get_global_rect()) and "Collapsed." in more.accessibility_description,"Actual recovery action fits and announces collapsed state")
+						if scale==100:await keyboard_activate(more)
+						elif scale==125:await joy_activate(more)
+						else:await click(more)
+						check(rows.visible and more.button_pressed and rows.get_child_count()==remaining_ids.size() and "Expanded." in more.accessibility_description,"Actual keyboard/controller/pointer disclosure shows existing remaining gear")
+						var result_modules:=preload("res://profile/core_fit_contract.gd").Modules
+						for id in remaining_ids:
+							var row:=rows.get_node_or_null("Remaining_"+id)
+							var upgrade:String=result_modules.rig_upgrade_label(id)
+							var expected:String=FitView.module_label(id) if upgrade.is_empty() else upgrade+" upgrade"
+							var icon:=row.get_child(0) as TextureRect if row!=null else null
+							var label:=row.get_child(1) as Label if row!=null else null
+							check(icon!=null and icon.texture is AtlasTexture and label!=null and label.text==expected,"Original gear icon and actual recovery identity "+id)
+						check(store.profile==snapshot and retry.get_global_rect()==before and viewport.encloses(back.get_global_rect()),"Expanded recoveries never bank gear or move fixed actions")
+						var room:float=detail.get_v_scroll_bar().max_value-detail.get_v_scroll_bar().page-detail.scroll_vertical
+						if scale==175 and room>1.0:
+							var previous_scroll:=detail.scroll_vertical
+							await joy(JOY_BUTTON_DPAD_DOWN)
+							check(detail.has_focus() and detail.scroll_vertical>previous_scroll,"Controller enters and scrolls the actual expanded recovery list")
+						if scale in [100,175]:await capture_panel("result-remaining-recovery-%d"%scale)
+						more.grab_focus();await process_frame;await process_frame
+						await activate(more)
+						check(not rows.visible and not more.button_pressed and "Collapsed." in more.accessibility_description,"Actual recovery disclosure collapses again")
+						check(store.profile==snapshot and retry.get_global_rect()==before and viewport.encloses(back.get_global_rect()),"Collapse preserves exact profile and pinned actions")
+						detail.scroll_vertical=0;retry.grab_focus();await process_frame
+
 			if scale==175 and detail!=null:
 				preload("res://rc/results_progress.gd").render(detail.get_parent(),{"tier":3,"peak":3,"ammo":2,"ammo_cap":2,"shield":0,"shield_cap":3,"spent":0},["plasma_spreader","engine_accelerator","reflection_lens","crossline_cannon","warden_plasma_cannon","warden_missile_rack","warden_shield_core"],[],[],[],true,false,false,scale,false,int(detail.custom_minimum_size.y))
 				detail=sortie.get_node("%FinalScore").get_parent().get_node("ResultsProgress") as ScrollContainer
@@ -1483,6 +1734,11 @@ func verify()->void:
 			check(repeat.text=="Repeat encounter" and return_button.text=="Back to Test Lab" and repeat.tooltip_text=="Repeat the same seed, packet and fitting.","Actual isolated result names precise repeat and return actions")
 			caption_visible(repeat);caption_visible(return_button)
 			check(viewport.encloses(repeat.get_global_rect()) and viewport.encloses(return_button.get_global_rect()) and not repeat.get_global_rect().intersects(return_button.get_global_rect()),"Isolated Lab result actions fit at 175%")
+			var practice_progress:=sortie_lab.get_node("%FinalScore").get_parent().get_node("ResultsProgress")
+			var practice_text:=PackedStringArray()
+			for label in practice_progress.find_children("*","Label",true,false):practice_text.append(label.text)
+			check("Practice only · no permanent rewards" in practice_text and "Permanent recovery" not in practice_text and practice_progress.find_child("RemainingRecovery",true,false)==null,"Actual practice result keeps one no-rewards fact without implying gear banking")
+			check(sortie_lab._core_record_probe_store.profile==lab_before,"Practice-only presentation does not bank any result gear")
 			check("seed 3" in sortie_lab.get_node("%FinalScore").text and String(expected_wave) in sortie_lab.get_node("%FinalScore").text,"Isolated result describes exact seed and wave")
 			await capture_panel("lab-result-175")
 			var exact_draft:Dictionary=sortie_lab._lab_packet_draft.duplicate(true)
