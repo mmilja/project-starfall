@@ -973,7 +973,8 @@ func _private_fit_briefing() -> void:
 		_refresh_fit())
 	_button("Compare with equipped", func():
 		_compare_open = not _compare_open
-		_refresh_fit()).name = "CompareEquippedFit"
+		_refresh_fit()
+		if _current_ceramic() and _compare_open:CampaignFitView.reveal_comparison_start(options.find_child("CompareEquippedFit",true,false) as Button,_private_fit_compare)).name = "CompareEquippedFit"
 	_private_fit_compare = _private_text("", 16, RCConsole.MUTED)
 	_private_fit_compare.name = "FitComparison"
 	_fit_status = _private_text("", 17, RCConsole.AMBER)

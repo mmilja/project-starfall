@@ -138,6 +138,34 @@ static func reveal_disclosure_item(scroll:ScrollContainer,opener:Button,item:Con
 		scroll.ensure_control_visible(item)
 
 
+# A long comparison can exceed the viewport. Reveal its beginning, not its
+# bottom, and leave the existing comparison action focused. Do not move
+# the fixed Launch/Back controls or reopen a collapsed disclosure.
+static func reveal_comparison_start(opener:Button,item:Label)->void:
+	if not is_instance_valid(opener) or not is_instance_valid(item):return
+	var ancestor:Node=opener.get_parent()
+	while ancestor!=null and not ancestor is ScrollContainer:ancestor=ancestor.get_parent()
+	if not ancestor is ScrollContainer:return
+	var scroll:=ancestor as ScrollContainer
+	var tree:=scroll.get_tree()
+	if tree==null:return
+	await tree.process_frame
+	await tree.process_frame
+	if not is_instance_valid(scroll) or not is_instance_valid(opener) or not is_instance_valid(item):return
+	if not item.is_visible_in_tree() or not opener.is_visible_in_tree() or not scroll.is_ancestor_of(item) or not scroll.is_ancestor_of(opener):return
+	if not opener.has_focus():return
+	var bounds:=scroll.get_global_rect()
+	var text_bounds:=item.get_global_rect()
+	var font:=item.get_theme_font("font")
+	var font_size:=item.get_theme_font_size("font_size")
+	var opening_height:=minf(text_bounds.size.y,ceilf(2.0*font.get_height(font_size)+item.get_theme_constant("line_spacing")))
+	var missing:=text_bounds.position.y+opening_height-bounds.end.y
+	if missing>0.0:
+		# The opener is directly before the comparison. Move only enough
+		# to reveal the heading and first line, rather than jumping past it.
+		scroll.scroll_vertical+=ceili(missing)
+
+
 static func _populate_recovery_roadmap(panel:VBoxContainer,store:Node,scale_percent:int)->void:
 	_label(panel,"Normal campaign · collect and clear, or choose intact boss salvage.",scale_percent)
 	var filter:=OptionButton.new()
