@@ -378,7 +378,13 @@ func draw(canvas: Node2D, visual: Dictionary = {}) -> void:
 					# Localized glints on the actual barrier, not a second
 					# full bright ring or wider apparent collision radius.
 					for angle in [PI*.25, PI*.75]:
-						canvas.draw_arc(enemy.position,edge,angle-.12,angle+.12,5,Color.WHITE if visual.get("High contrast",false) else Color("def8ff"),3,true)
+						var glint := Color.WHITE if visual.get("High contrast",false) else Color("def8ff")
+						canvas.draw_arc(enemy.position,edge,angle-.12,angle+.12,5,glint,3,true)
+						# The white High Contrast ring already has white
+						# strokes; an isolated 4px spark is a genuine shape
+						# change, not a second wider apparent barrier.
+						var normal := Vector2.from_angle(angle)
+						canvas.draw_line(enemy.position+normal*edge,enemy.position+normal*(edge+4.0),glint,2.0,true)
 				# A protected hull is self-explanatory through its continuous
 				# barrier and actual impact response, not a countdown label.
 			if enemy.withdrawing():
@@ -443,7 +449,7 @@ func draw(canvas: Node2D, visual: Dictionary = {}) -> void:
 			canvas.draw_circle(muzzle, 4.0, ink, true, -1.0, true)
 	if is_instance_valid(marked_target) and (marked_part >= 0 or marked_target in _director.live_enemies):
 		var point: Vector2 = marked_target.target_center(marked_part) if marked_part >= 0 else marked_target.position
-		canvas.draw_polyline(PackedVector2Array([point + Vector2(-8, -16), point + Vector2(0, -8), point + Vector2(8, -16)]), Color("8ee3ec"), 3, true)
+		canvas.draw_polyline(PackedVector2Array([point + Vector2(-8, -16), point + Vector2(0, -8), point + Vector2(8, -16)]), Color.WHITE if visual.get("High contrast",false) else Color("8ee3ec"), 3, true)
 	for pickup in _pickups:
 		var color: Color = PICKUP_COLORS[pickup.kind]
 		if pickup.physical and not pickup.provenance.is_empty() and _run.elapsed_time-pickup.birth_time<0.7:

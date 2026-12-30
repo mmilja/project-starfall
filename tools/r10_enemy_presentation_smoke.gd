@@ -48,6 +48,15 @@ func verify() -> void:
 		check(ModelPacing.signature(model)!=historical,"Explicit model participates in source signature")
 	model.model_id=&"rook"
 	check(not model.model_compatible(),"Incompatible model cannot impersonate another behavior")
+	# The exact authored direction determines a bounded entrance arrow;
+	# Low and Reduced Flash use the same steady luminance.
+	for direction in [Vector2.LEFT, Vector2.RIGHT, Vector2.UP, Vector2.DOWN, Vector2(1,1).normalized()]:
+		var origin := Vector2(100,100)
+		var points := Present.arrival_arrow(origin, direction)
+		check(points.size()==3 and points[1]==origin and absf((origin-points[0]).dot(direction)-7.0)<.001 and absf((origin-points[2]).dot(direction)-7.0)<.001 and absf((points[0]-points[2]).length()-10.0)<.001,"Compact arrow points toward the scheduled route, not a closed danger shape")
+	check(Present.arrival_strength(.1,{"Gameplay Effects":"Low"})==Present.arrival_strength(.6,{"Gameplay Effects":"Low"}) and Present.arrival_strength(.1,{"Reduced flash":true})==Present.arrival_strength(.6,{"Gameplay Effects":"Low"}),"Low and reduced entry guide use the same steady brightness")
+	check(Present.arrival_strength(.1,{"High contrast":true})==Present.arrival_strength(.6,{"High contrast":true,"Gameplay Effects":"Low"}),"High Contrast retains steady entry signal")
+	check(Present.arrival_strength(.1,{})>Present.arrival_strength(.6,{}),"Standard entry grows only in brightness, not timing")
 	var total_cues:=0
 	var actual_arrivals:=0
 	var hidden:=0
@@ -84,6 +93,10 @@ func verify() -> void:
 						check(not cues.any(func(c):return c.id==enemy.spawn.id),"Hidden ambush still hidden")
 					if pending.has(key) and not witnessed.has(key):
 						check(pending[key].origin==enemy.route.points[0],"Cue at exact real mirrored route origin")
+						var expected_direction:=Vector2.DOWN
+						if enemy.route.points.size()>1 and not enemy.route.points[1].is_equal_approx(enemy.route.points[0]):
+							expected_direction=enemy.route.points[0].direction_to(enemy.route.points[1])
+						check(pending[key].direction.is_equal_approx(expected_direction),"Actual cue direction matches the same mirrored route segment")
 						witnessed[key]=true;actual_arrivals+=1
 				var target:=360.0
 				for enemy in director.live_enemies:

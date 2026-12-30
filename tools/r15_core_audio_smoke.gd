@@ -1,6 +1,43 @@
 extends "r14_equipment_capsule_smoke.gd"
 const Audio:=preload("res://rc/core_sfx.gd")
 
+func fitted_secondary_voices(lab:Node)->void:
+	var voices:Dictionary={}
+	for id in Fit.Modules.SLOT_MODULES["secondary"]:
+		for path in ["Stock","A","B"]:
+			var draft:=Fit.current_draft(lab);draft.gear.secondary=id;draft.secondary_path=path
+			var scene:=Lab.mount(lab,"Normal",Fit.ROUTE,6,draft) as Sortie
+			check(scene!=null,"Mount actual secondary "+id+" "+path)
+			if scene==null:continue
+			root.add_child(scene);scene.set_physics_process(false);scene._ship.set_physics_process(false)
+			var sfx:=scene._core_sfx
+			check(scene._secondary==id,"Authoritative equipped secondary "+id)
+			scene.run.missile_charges=1;scene._secondary_held=false
+			var event:=InputEventAction.new();event.action=scene.control_action(&"secondary_fire");event.pressed=true
+			scene._unhandled_input(event)
+			if id=="interceptor_pod":scene._physics_process(STEP)
+			elif id=="rail_capacitor":
+				for i in 60:
+					if sfx.counts.get(&"secondary",0)>0:break
+					scene._physics_process(STEP)
+			var played:AudioStreamWAV=sfx.feedback.stream as AudioStreamWAV
+			check(scene.run.missile_charges==0 and sfx.counts.get(&"secondary",0)==1 and played==sfx.secondary_streams[StringName(id)],"Accepted actual paid activation chooses fitted voice "+id+" "+path)
+			if played!=null:voices[played.data.hex_encode().sha256_text()]=true
+			scene.run.advance(.3);scene._secondary_held=false
+			scene._unhandled_input(event)
+			if id=="interceptor_pod":scene._physics_process(STEP)
+			check(sfx.counts.get(&"secondary",0)==1,"Unpaid fitted activation remains silent "+id+" "+path)
+			played=null;sfx.reset()
+			# Rapid fixed-fps fixture destruction is not normal play. Let the
+			# real audio mixer acknowledge the stopped historical slot before
+			# teardown; this does not change the production score path.
+			var historical:=scene.get_node("Music") as AudioStreamPlayer
+			historical.stop();OS.delay_msec(75);await process_frame
+			historical.stream=null
+			scene.queue_free();await process_frame
+	check(voices.size()==8,"All actual accepted secondary paths select eight fitted waveforms")
+	print("RC7 AUDIO C01 actual secondary voices=",voices.size())
+
 func verify()->void:
 	root.size=Vector2i(720,960)
 	check(Scope.editor_requested(),"Private source scope")
@@ -24,6 +61,7 @@ func verify()->void:
 		root.add_child(scene);scene.set_physics_process(false);scene._ship.set_physics_process(false)
 		var sfx:=scene._core_sfx
 		check(sfx!=null and sfx.shot.bus==&"Effects" and sfx.feedback.bus==&"Effects","Actual effects bus cue players")
+		check(sfx.warning_audio!=null and sfx.warning_audio._waves==scene._waves and sfx.warning_audio._run==scene.run and sfx.warning_audio.player.bus==&"Warning Signals","Actual mounted sortie binds existing warning facts to independent audio")
 		for key in Audio.SPECS:
 			var stream:AudioStreamWAV=sfx.streams[key]
 			check(stream.mix_rate==Audio.RATE and stream.format==AudioStreamWAV.FORMAT_16_BITS and not stream.stereo and stream.get_length()<.16,"Short original bounded cue")
@@ -50,6 +88,7 @@ func verify()->void:
 		scene.queue_free();await process_frame
 	check(pair[0]==pair[1],"Audio mute has no actual gameplay delta")
 	AudioServer.set_bus_mute(effects,false)
+	await fitted_secondary_voices(lab)
 	var scene:=Lab.mount(lab,"Normal",Fit.ROUTE,6,Fit.current_draft(lab)) as Sortie
 	root.add_child(scene);scene.set_physics_process(false);scene._ship.set_physics_process(false)
 	var sfx:=scene._core_sfx
@@ -132,4 +171,5 @@ func verify()->void:
 	lab.free()
 	await process_frame
 	await process_frame
+	OS.delay_msec(350);await process_frame
 	quit(int(failures>0))

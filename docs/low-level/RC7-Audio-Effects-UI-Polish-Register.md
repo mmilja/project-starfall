@@ -16,8 +16,8 @@ Baseline: `f6e4b51918d0fc88ca516a078d75ad530ee83645` (all prior 15 runtime/UI/CI
 
 | Cycle | Audio | Effects | Parallel UI | Integration |
 |---|---|---|---|---|
-| 01 | [Score fades, fitted voices and cue priority](RC7-Audio-Cycle-01-Evidence.md) | [Accepted feedback and shield clarity](RC7-Effects-Polish-Cycle-01-Evidence.md) | [Menu interaction and replay status](RC7-UI-Polish-Cycle-01-Evidence.md) | Candidate; exact combined verification pending |
-| 02 | Prepared separately | Prepared separately | Prepared separately | Pending |
+| 01 | [Score fades, fitted voices and cue priority](RC7-Audio-Cycle-01-Evidence.md) | [Accepted feedback and shield clarity](RC7-Effects-Polish-Cycle-01-Evidence.md) | [Menu interaction and replay status](RC7-UI-Polish-Cycle-01-Evidence.md) | Verified and merged #566 |
+| 02 | [Visible-source warning cues](RC7-Audio-Cycle-02-Evidence.md), [approved fitted routing](RC7-Audio-Cycle-01-Fitted-Routing-Evidence.md) | [Arrival clarity and actual graphical witness](RC7-Effects-Polish-Cycle-02-Evidence.md) | [Test Lab path and readiness](RC7-UI-Polish-Cycle-02-Evidence.md) | Candidate; exact combined verification pending |
 | 03 | Prepared separately | Prepared separately | Prepared separately | Pending |
 | 04 | Pending | Pending | Pending | Pending |
 | 05 | Pending | Pending | Pending | Pending |
@@ -33,3 +33,13 @@ Baseline: `f6e4b51918d0fc88ca516a078d75ad530ee83645` (all prior 15 runtime/UI/CI
 | 15 | Pending | Pending | Pending | Pending |
 
 The first integration candidate combines three independently authored, disjoint source/test patches (#557 effects, #558 UI, #559 audio). Each original head remains part of the commit ancestry. Verify the exact combined tree, not simply the individual focused results. Later cycles remain separate until their predecessor is qualified.
+
+Cycle 02 combines exact #560, #561, #563 and #565 source/test changes after the Cycle 01 combined content. The explicit owner-approved eight existing audio call-site substitutions preserve every nonaudio line, including historical fallback; exact E01–E08 behavior and R15 fitted-path assertions remain mandatory. The opt-in native feedback witness independently must pass; optional step status alone is not proof.
+
+## Cycle 01 integrated evidence (merged 30 December 2026)
+
+- Exact head `8df222b13543e164d4c5ee00259ec30ff3a99aff` merged as `4ea99029c6413b03022ed63124c50d790edb7f80`, exact game/tree unchanged, candidate-to-main diff zero. GitHub recorded all #557–559 and #566 merged.
+- Full Windows run [52745749863](https://github.com/mmilja/project-starfall/actions/runs/52745749863): 24/24 jobs, wall 31m 58s including hosted runner waits. Exact focus 52745716261 (25/25 selected), menu 52745750209, native 52745750191 (4/4), reference 52745751423 (6/6), parent 52745750957 (6/6), certified entry 52745750031 all passed.
+- Exact native Normal artifact 18237809824 SHA-256 `b1a68127380191ab845cc898539f4e668934907d7c49b115bf29fcd062bc335d`: 5,269 UI checks, zero failures, four original salvage offers, 62 screenshots including eight new campaign status captures reviewed. 49/54 prior captures pixel-identical; five changed pairs visually reviewed, no blocking problem. Actual native display pointer remap, Keep/Revert, live flight input and all new UI checks passed.
+- Actual Windows audio checks: score 13 tracks, 10 original variants and eight new secondary voices, zero failures; R15 six primaries zero failures; actual sector/flagship transition passed. 105/105 original PCM checks matched. 21 original sources cached and reused. Fitted routing for remaining eight audio call sites is not part of C01; #565 is included in C02. Known older headless teardown signatures remain; do not claim clean shutdown or subjective physical-device sound quality.
+- Exact cert artifact 18240406306 SHA-256 `3f47f931924857e2f2525025666bd0117b395260be759f3be08c0e87fe757992`: 48 roots, 49 payloads, 48 exact phase rows, 32 paired transitions, nine boot markers. Source, signatures, receipts, entry ranks and profiles match. Native certified/fallback fresh Normal 3.539/6.312s, Expert 2.539/7.581s, BH 3.171/11.139s, EBH 3.598/14.496s; not an incremental C01 startup speed claim. VFX event logic passed; direct event pixel proof remains C02, as ordinary screenshots do not capture those events. No public release.
