@@ -39,7 +39,7 @@ jobs:
       # Extended-pass PR comparisons use the exact prior integration tree;
       # manual dispatch still supports the published baseline or any SHA.
       STARFALL_PACKAGE_TIMINGS: "1"
-      PERF_BASELINE_COMMIT: ${{ github.event_name == 'pull_request' && '669cbdb4f5ed3606cccfeb201a8917777f73561c' || inputs.baseline_commit || '' }}
+      PERF_BASELINE_COMMIT: ${{ github.event_name == 'pull_request' && 'df461c0c73592f0bb1140b57994f9fb76f1127f9' || inputs.baseline_commit || '' }}
     strategy:
       fail-fast: false
       matrix:
@@ -573,16 +573,7 @@ jobs:
             $b = @($export.cases | Where-Object { $_.warning_level -eq $level })
             if ($a.Count -ne 1 -or $b.Count -ne 1) { $valid = $false; continue }
             foreach ($row in @($a[0],$b[0])) {
-              if ($row.route -ne 'dead_colony' -or $row.entry_rank -ne 8 -or $row.terminal_script -notmatch '/foundry_sentinel\.gd
-        with:
-          name: rc7-lifecycle-${{ matrix.mode }}-${{ github.event.pull_request.head.sha || github.sha }}
-          path: |
-            ${{ runner.temp }}/lifecycle-evidence/**/*.json
-            ${{ runner.temp }}/lifecycle-evidence/**/*.png
-            ${{ runner.temp }}/lifecycle-evidence/**/*.log
-          if-no-files-found: error
-          retention-days: 7
- -or $row.game_seconds -le 0 -or $row.wall_seconds -le 0 -or $row.buses.Master.frames -le 0 -or @($row.other_active_master_players.PSObject.Properties).Count -ne 0) { $valid = $false }
+              if ($row.route -ne 'dead_colony' -or $row.entry_rank -ne 8 -or $row.terminal_script -notmatch '/foundry_sentinel\.gd$' -or $row.game_seconds -le 0 -or $row.wall_seconds -le 0 -or $row.buses.Master.frames -le 0 -or @($row.other_active_master_players.PSObject.Properties).Count -ne 0) { $valid = $false }
               foreach ($bus in @('Master','Music','Effects','Warning Signals')) {
                 $m = $row.buses.PSObject.Properties[$bus].Value
                 if ($null -eq $m -or $m.discarded_frames -ne 0) { $valid = $false }
