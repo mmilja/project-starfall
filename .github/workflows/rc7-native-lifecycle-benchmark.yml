@@ -246,7 +246,7 @@ jobs:
           $markers = @($log | Select-String '^VFX WITNESS ')
           if ($code -ne 0 -or $markers.Count -ne 1 -or ($log | Select-String '^SCRIPT ERROR:|^ERROR:')) { throw 'Opt-in actual feedback witness failed' }
           $result = $markers[0].Line.Substring('VFX WITNESS '.Length) | ConvertFrom-Json
-          if ($result.display -ne 'Windows' -or $result.logic_only -or $result.sources.Count -ne 3 -or $result.receipts.Count -lt 5 -or $result.pixels.Count -ne 12 -or $result.ambush_pixels.Count -ne 4 -or -not $result.profile_unchanged -or $result.failures.Count -ne 0) { throw 'Actual graphical witness incomplete' }
+          if ($result.display -ne 'Windows' -or $result.logic_only -or $result.ambush_baseline -or $result.ambush_predecessor -or $result.sources.Count -ne 3 -or $result.receipts.Count -lt 5 -or $result.pixels.Count -ne 12 -or $result.ambush_pixels.Count -ne 4 -or -not $result.profile_unchanged -or $result.failures.Count -ne 0) { throw 'Actual graphical witness incomplete' }
           foreach ($kind in @('death','pickup','shield')) {
             foreach ($style in @('standard','contrast','reduced','low')) {
               $row = @($result.pixels | Where-Object { $_.kind -eq $kind -and $_.style -eq $style })
@@ -263,7 +263,7 @@ jobs:
           }
           foreach ($style in @('standard','contrast','reduced','low')) {
             $row = @($result.ambush_pixels | Where-Object { $_.style -eq $style })
-            if ($row.Count -ne 1 -or $row[0].former_fog_pixels -ne 0 -or $row[0].marker_pixels -lt 1 -or -not (Test-Path (Join-Path $out "ambush-$style.png"))) { throw "Real concealed ambush witness incomplete: $style" }
+            if ($row.Count -ne 1 -or $row[0].former_fog_pixels -ne 0 -or $row[0].marker_pixels -lt 1 -or $row[0].marker_sha256 -notmatch '^[0-9a-f]{64}$' -or -not (Test-Path (Join-Path $out "ambush-$style.png"))) { throw "Real concealed ambush witness incomplete: $style" }
           }
           $result | ConvertTo-Json -Depth 20 | Out-File (Join-Path $out 'feedback-witness.json') -Encoding utf8
           # Freeze the equivalent actual first concealed entrant on the exact
@@ -277,7 +277,14 @@ jobs:
           $baselineOut = Join-Path $out 'ambush-baseline'
           $env:RC7_VFX_CAPTURE_DIR = $baselineOut
           New-Item -ItemType Directory -Force $baselineProfile, $baselineOut | Out-Null
-          $baselineLog = & "$env:GODOT_EXACT" --audio-driver Dummy --main-pack "$env:PERF_BASELINE" --fixed-fps 60 --script $script -- --ambush-baseline 2>&1
+          # Historical removal proof is ONLY the known pre-C04 exact build.
+          # Current pinned C04-or-later predecessor must also lack fog.
+          $priorTiming = Get-Content -LiteralPath (Join-Path $env:RUNNER_TEMP 'lifecycle-baseline/packaging-timing.json') -Raw | ConvertFrom-Json
+          $priorPackSha = (Get-FileHash -LiteralPath "$env:PERF_BASELINE" -Algorithm SHA256).Hash.ToLowerInvariant()
+          if ($env:PERF_BASELINE_COMMIT -notmatch '^[0-9a-f]{40}$' -or $priorTiming.commit -ne $env:PERF_BASELINE_COMMIT -or $priorTiming.pack_sha256 -ne $priorPackSha -or $priorTiming.engine -ne '4.7.2.stable.official.ed1daf0bf') { throw 'Exact predecessor pack identity required for ambush witness' }
+          $historicRemoval = $env:PERF_BASELINE_COMMIT -eq 'f5f955f55e968751bdb4a770a3c75d392bbe1678'
+          $ambushMode = if ($historicRemoval) { '--ambush-baseline' } else { '--ambush-predecessor' }
+          $baselineLog = & "$env:GODOT_EXACT" --audio-driver Dummy --main-pack "$env:PERF_BASELINE" --fixed-fps 60 --script $script -- $ambushMode 2>&1
           $baselineCode = $LASTEXITCODE
           $baselineLog | Write-Output
           $baselineLog | Out-File (Join-Path $baselineOut 'verification.log') -Encoding utf8
@@ -285,13 +292,20 @@ jobs:
           if ($baselineCode -ne 0 -or $baselineMarkers.Count -ne 1 -or ($baselineLog | Select-String '^SCRIPT ERROR:|^ERROR:')) { throw 'Opt-in actual predecessor ambush witness failed' }
           $before = $baselineMarkers[0].Line.Substring('VFX WITNESS '.Length) | ConvertFrom-Json
           $before | ConvertTo-Json -Depth 20 | Out-File (Join-Path $baselineOut 'feedback-witness.json') -Encoding utf8
-          if ($before.display -ne 'Windows' -or $before.logic_only -or -not $before.ambush_baseline -or -not $before.profile_unchanged -or $before.failures.Count -ne 0 -or $before.sources.Count -ne 1 -or $before.receipts.Count -ne 1 -or $before.ambush_pixels.Count -ne 4) { throw 'Predecessor ambush witness incomplete' }
+          if ($before.display -ne 'Windows' -or $before.logic_only -or $before.ambush_baseline -ne $historicRemoval -or $before.ambush_predecessor -ne (-not $historicRemoval) -or -not $before.profile_unchanged -or $before.failures.Count -ne 0 -or $before.sources.Count -ne 1 -or $before.receipts.Count -ne 1 -or $before.ambush_pixels.Count -ne 4) { throw 'Predecessor ambush witness incomplete' }
           $currentSource = @($result.sources | Where-Object { $_.route -eq 'final_armada' })
           $currentReceipt = @($result.receipts | Where-Object { $_.kind -eq 'ambush' })
           if ($currentSource.Count -ne 1 -or $currentReceipt.Count -ne 1 -or (($currentSource[0] | ConvertTo-Json -Depth 20 -Compress) -ne ($before.sources[0] | ConvertTo-Json -Depth 20 -Compress)) -or (($currentReceipt[0] | ConvertTo-Json -Depth 20 -Compress) -ne ($before.receipts[0] | ConvertTo-Json -Depth 20 -Compress))) { throw 'Paired ambush source/clock/actor/receipt parity failed' }
           foreach ($style in @('standard','contrast','reduced','low')) {
             $row = @($before.ambush_pixels | Where-Object { $_.style -eq $style })
-            if ($row.Count -ne 1 -or $row[0].former_fog_pixels -lt 1 -or $row[0].marker_pixels -lt 1 -or -not (Test-Path (Join-Path $baselineOut "ambush-$style.png"))) { throw "Real predecessor fog witness incomplete: $style" }
+            $current = @($result.ambush_pixels | Where-Object { $_.style -eq $style })
+            if ($row.Count -ne 1 -or $current.Count -ne 1 -or $row[0].marker_pixels -lt 1 -or $row[0].marker_sha256 -notmatch '^[0-9a-f]{64}$' -or -not (Test-Path (Join-Path $baselineOut "ambush-$style.png"))) { throw "Real predecessor ambush witness incomplete: $style" }
+            if ($row[0].former_fog_region -ne $current[0].former_fog_region -or $row[0].marker_region -ne $current[0].marker_region) { throw "Actual ambush cue geometry mismatch: $style" }
+            if ($historicRemoval) {
+              if ($row[0].former_fog_pixels -lt 1) { throw "Historic predecessor fog witness no longer present: $style" }
+            } else {
+              if ($row[0].former_fog_pixels -ne 0 -or $current[0].former_fog_pixels -ne 0 -or $row[0].marker_pixels -ne $current[0].marker_pixels -or $row[0].marker_sha256 -ne $current[0].marker_sha256) { throw "Current predecessor ambush no-fog/actual marker-pixels parity failed: $style" }
+            }
           }
       # Optional audio mixer diagnosis, on the separate Expert Bullet worker.
       # Never substitute for the earlier lifecycle/progression/qualification gates.

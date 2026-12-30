@@ -26,10 +26,12 @@ var receipts:Array[Dictionary]=[]
 var output_dir:=""
 var logic_only:=false
 var ambush_baseline:=false
+var ambush_predecessor:=false
 
 func _initialize()->void:
 	logic_only="--logic-only" in OS.get_cmdline_user_args()
 	ambush_baseline="--ambush-baseline" in OS.get_cmdline_user_args()
+	ambush_predecessor="--ambush-predecessor" in OS.get_cmdline_user_args()
 	call_deferred("verify")
 
 func check(ok:bool, detail:String)->bool:
@@ -316,8 +318,10 @@ func observe_ambush(scene:Sortie)->void:
 				var marker:=roi(scene,view,marker_center,24.0)
 				var fog_pixels:=ink_count(view,former_fog,Color("432448"),.02)
 				var marker_pixels:=ink_count(view,marker,Color("ffcf81"),.12)
-				check(former_fog.has_area() and marker.has_area() and ((fog_pixels>0)==ambush_baseline) and marker_pixels>0,"Expected former solid fog state and exact amber warning in "+style)
-				ambush_cases.append({"style":style,"former_fog_pixels":fog_pixels,"marker_pixels":marker_pixels,"former_fog_region":str(former_fog),"marker_region":str(marker)})
+				# Historical removal witness expects old fog; current predecessor
+				# regression mode (and current candidate) require it absent.
+				check(former_fog.has_area() and marker.has_area() and (fog_pixels>0 if ambush_baseline else fog_pixels==0) and marker_pixels>0,"Expected former solid fog state and exact amber warning in "+style)
+				ambush_cases.append({"style":style,"former_fog_pixels":fog_pixels,"marker_pixels":marker_pixels,"former_fog_region":str(former_fog),"marker_region":str(marker),"marker_sha256":region_hash(view,marker) if marker.has_area() else ""})
 				save_png(view,"ambush-"+style)
 			set_style(scene,"standard")
 			scene._fittings.set_process(was_processing)
@@ -341,6 +345,7 @@ func finish()->void:
 	if is_instance_valid(store):store.free()
 
 func verify()->void:
+	if not check(not (ambush_baseline and ambush_predecessor),"Choose either historic fog-removal baseline or current predecessor parity"):quit(2);return
 	if not check(Scope.cyclic_active() or (logic_only and Scope.editor_requested()),"Expected exact cyclic exported entry; only logic diagnostic permits editor"):quit(2);return
 	if not check(logic_only or DisplayServer.get_name()!="headless","Expected graphical renderer for pixel witness"):quit(2);return
 	var fixture:=OS.get_environment("PERF_FIXTURE")
@@ -356,7 +361,7 @@ func verify()->void:
 	profile_before=store.profile.duplicate(true)
 	save_existed=FileAccess.file_exists(store.save_path)
 	save_sha=FileAccess.get_sha256(store.save_path) if save_existed else ""
-	for route in (["final_armada"] if ambush_baseline else ["orbital_defense","the_hive","final_armada"]):
+	for route in (["final_armada"] if (ambush_baseline or ambush_predecessor) else ["orbital_defense","the_hive","final_armada"]):
 		var scene:=await open_route(route)
 		if scene==null:break
 		set_style(scene,"standard")
@@ -367,7 +372,7 @@ func verify()->void:
 	live.profile.settings=live_before.settings
 	var unchanged:bool=store.profile==profile_before and live.profile==live_before and FileAccess.file_exists(store.save_path)==save_existed and (not save_existed or FileAccess.get_sha256(store.save_path)==save_sha) and FileAccess.get_sha256(fixture)==FIXTURE_SHA
 	check(unchanged,"Fixture, save bytes and memory unchanged")
-	check((sources.size()==1 and receipts.size()==1 and (logic_only or ambush_cases.size()==4)) if ambush_baseline else (sources.size()==3 and receipts.size()>=5 and (logic_only or (pixel_cases.size()==12 and ambush_cases.size()==4))),"Exact actual routes and all requested graphical evidence cases")
-	print("VFX WITNESS "+JSON.stringify({"engine":Engine.get_version_info().string,"display":DisplayServer.get_name(),"logic_only":logic_only,"ambush_baseline":ambush_baseline,"sources":sources,"receipts":receipts,"pixels":pixel_cases,"ambush_pixels":ambush_cases,"profile_unchanged":unchanged,"failures":failures}))
+	check((sources.size()==1 and receipts.size()==1 and (logic_only or ambush_cases.size()==4)) if (ambush_baseline or ambush_predecessor) else (sources.size()==3 and receipts.size()>=5 and (logic_only or (pixel_cases.size()==12 and ambush_cases.size()==4))),"Exact actual routes and all requested graphical evidence cases")
+	print("VFX WITNESS "+JSON.stringify({"engine":Engine.get_version_info().string,"display":DisplayServer.get_name(),"logic_only":logic_only,"ambush_baseline":ambush_baseline,"ambush_predecessor":ambush_predecessor,"sources":sources,"receipts":receipts,"pixels":pixel_cases,"ambush_pixels":ambush_cases,"profile_unchanged":unchanged,"failures":failures}))
 	await finish()
 	quit(int(not failures.is_empty()))
