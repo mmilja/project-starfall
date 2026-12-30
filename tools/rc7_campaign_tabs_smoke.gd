@@ -1468,15 +1468,23 @@ func verify()->void:
 		check(sortie.run.missile_charges==before_ammo and not paused,"Active flight A/B does not spend charge or pause")
 		for scale in [100,125,150,175]:
 			live.profile.settings["UI scale"]=scale
-			sortie.apply_ui_scale();sortie._show_loadout();await process_frame;await process_frame
+			var nav:=sortie.get_node("Navigation")
+			# Mirror the actual accessibility settings save, which updates both
+			# the flight HUD and its independent Pause opener at the chosen scale.
+			sortie.apply_ui_scale();nav.apply_pause_scale();sortie._show_loadout();await process_frame;await process_frame
 			var strip:=sortie.find_child("CoreStatusStrip",true,false) as Control
 			check(strip!=null and strip.mouse_filter==Control.MOUSE_FILTER_IGNORE and strip.accessibility_name=="Flight status","Visible noninteractive accessible HUD")
 			if strip!=null:
 				check(strip.custom_minimum_size==Vector2(252,32)*scale/100.0 and root.get_visible_rect().encloses(strip.get_global_rect()),"HUD fits current scale")
 				check("Weapon tier %d of %d"%[sortie.run.primary_tier,sortie.run.primary_tier_cap] in strip.accessibility_description and "secondary charges" in strip.accessibility_description and "shields" in strip.accessibility_description,"HUD announces current exact resources")
+			var pause_opener:Button=nav.opener
+			check(pause_opener.is_visible_in_tree() and pause_opener.custom_minimum_size.x>=90*scale/100.0 and pause_opener.custom_minimum_size.y>=44*scale/100.0-0.5 and root.get_visible_rect().encloses(pause_opener.get_global_rect()),"Actual in-flight Pause target is large enough and fully visible at %d%%"%scale)
+			caption_visible(pause_opener)
+			check(pause_opener.accessibility_name=="Pause" and pause_opener.accessibility_description=="Pause the current sortie." and pause_opener.focus_mode==Control.FOCUS_NONE and pause_opener.action_mode==BaseButton.ACTION_MODE_BUTTON_PRESS,"Pause target keeps existing pointer-on-press authority and clear accessible purpose")
+			if strip!=null:check(not strip.get_global_rect().intersects(pause_opener.get_global_rect()),"Pause target does not overlap flight resource strip at %d%%; opener=%s strip=%s"%[scale,pause_opener.get_global_rect(),strip.get_global_rect()])
 			if scale in [100,175]:await capture_panel("flight-hud-%d"%scale)
-			var nav:=sortie.get_node("Navigation")
-			nav._pause();await process_frame;await process_frame
+			if scale in [100,175]:await click(pause_opener)
+			else:nav._pause();await process_frame;await process_frame
 			check(paused and nav.panel.visible,"Actual pause panel opens")
 			var resume:Button=nav.options.find_child("Resume",true,false)
 			if resume==null:

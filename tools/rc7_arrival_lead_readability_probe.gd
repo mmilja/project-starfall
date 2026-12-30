@@ -32,6 +32,25 @@ func cue_anchor(scene:Sortie,cue:Dictionary)->Vector2:
 	var field:Rect2=scene._waves._field
 	return origin.clamp(field.position+Vector2(24,30),field.end-Vector2(24,30))
 
+# Exact local pixel-scope envelope of the existing authored arrow and
+# tail, including dark backing width and raster antialias margin.
+func cue_scope(scene:Sortie,image:Image,cue:Dictionary)->Dictionary:
+	var at:Vector2=cue_anchor(scene,cue)
+	var f:Vector2=cue.direction
+	var tail:Vector2=at-f*17.0
+	var arrow:PackedVector2Array=Present.arrival_arrow(at,f)
+	var points:Array[Vector2i]=[view_point(scene,image,tail),view_point(scene,image,at)]
+	for point:Vector2 in arrow:points.append(view_point(scene,image,point))
+	var low:Vector2i=points[0]
+	var high:Vector2i=points[0]
+	for point:Vector2i in points:
+		low=low.min(point)
+		high=high.max(point)
+	var rect:=Rect2i(low-Vector2i(4,4),high-low+Vector2i(9,9)).intersection(Rect2i(Vector2i.ZERO,image.get_size()))
+	return {"id":str(cue.id),"origin":str(cue.origin),"direction":str(cue.direction),
+		"lead":cue.lead,"anchor":str(at),"tail":str(tail),"arrow":str(arrow),
+		"rect":[rect.position.x,rect.position.y,rect.size.x,rect.size.y]}
+
 func measure_shaft(scene:Sortie,img:Image,cue:Dictionary)->Dictionary:
 	# Measure actual shaft center and its adjacent rendered backing samples.
 	# Avoid tips, compare both sides conservatively, keep exact observed
@@ -81,6 +100,9 @@ func capture_arrival(scene:Sortie,cue:Dictionary,stage:String)->void:
 	var original:Image=await rendered(scene)
 	var full:=Rect2i(Vector2i.ZERO,original.get_size())
 	var standard_hash:String=region_hash(original,full)
+	var scopes:Array[Dictionary]=[]
+	for active:Dictionary in before_cues:scopes.append(cue_scope(scene,original,active))
+	row["active_cue_scopes"]=scopes
 	for style:String in ["standard","contrast","reduced","low"]:
 		set_style(scene,style)
 		var image:Image=await rendered(scene)

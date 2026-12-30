@@ -39,7 +39,7 @@ jobs:
       # Extended-pass PR comparisons use the exact prior integration tree;
       # manual dispatch still supports the published baseline or any SHA.
       STARFALL_PACKAGE_TIMINGS: "1"
-      PERF_BASELINE_COMMIT: ${{ github.event_name == 'pull_request' && '5ffdac3dfe85bccc1e0961117bf3d2f3a5cc68e2' || inputs.baseline_commit || '' }}
+      PERF_BASELINE_COMMIT: ${{ github.event_name == 'pull_request' && '9ab0e7e657878c04b08df5b927deeeb5c4d9644b' || inputs.baseline_commit || '' }}
     strategy:
       fail-fast: false
       matrix:
@@ -972,6 +972,26 @@ jobs:
           }
           $commit = (git rev-parse HEAD).Trim()
           if ($LASTEXITCODE -ne 0 -or $commit -notmatch '^[0-9a-f]{40}$' -or $env:PERF_BASELINE_COMMIT -notmatch '^[0-9a-f]{40}$') { throw 'Exact candidate and pinned predecessor required for arrival evidence' }
+          $presentationPath='game/combat/enemy_presentation.gd'
+          $priorRef=$env:PERF_BASELINE_COMMIT+':'+$presentationPath
+          $nextRef='HEAD:'+$presentationPath
+          $priorText=(git show $priorRef) -join "`n"
+          if ($LASTEXITCODE -ne 0 -or -not $priorText) { throw 'Exact predecessor arrival presentation source missing' }
+          $nextText=(git show $nextRef) -join "`n"
+          if ($LASTEXITCODE -ne 0 -or -not $nextText) { throw 'Exact candidate arrival presentation source missing' }
+          $oldFloor='return lerpf(.20,.53,1.0-clampf(lead/ARRIVAL_LEAD,0.0,1.0))'
+          $newFloor='return lerpf(.42,.53,1.0-clampf(lead/ARRIVAL_LEAD,0.0,1.0))'
+          if ($priorText -ceq $nextText) { $comparisonMode='same-authoring' }
+          elseif ($priorText.IndexOf($oldFloor) -ge 0 -and $priorText.IndexOf($oldFloor) -eq $priorText.LastIndexOf($oldFloor) -and $priorText.Replace($oldFloor,$newFloor) -ceq $nextText) { $comparisonMode='floor-improvement' }
+          else { throw 'Arrival presentation changed beyond the approved single Standard floor expression' }
+          $scopeVerifier=(Resolve-Path tools/rc7_arrival_pixel_scope_check.py).Path
+          $scopeBlob=(git hash-object -- $scopeVerifier).Trim()
+          if ($LASTEXITCODE -ne 0 -or $scopeBlob -notmatch '^[0-9a-f]{40}$') { throw 'Cannot bind exact arrival scope verifier' }
+          $scopeTree=(git rev-parse 'HEAD:tools/rc7_arrival_pixel_scope_check.py').Trim()
+          if ($LASTEXITCODE -ne 0 -or $scopeTree -ne $scopeBlob) { throw 'Arrival scope verifier checkout changed' }
+          $probeBlobs['rc7_arrival_pixel_scope_check.py']=$scopeBlob
+          python $scopeVerifier --self-test
+          if ($LASTEXITCODE -ne 0) { throw 'Arrival pixel-scope verifier unit checks failed' }
           $env:PERF_FIXTURE = $env:PERF_GENERATED_PROFILE
           $fixtureSha = (Get-FileHash -LiteralPath $env:PERF_FIXTURE -Algorithm SHA256).Hash.ToLowerInvariant()
           if ($fixtureSha -ne '183aeaf6c3b7c8edd3bbfd0b718fa1324ca622dfab71092e4c4d51277fc5a25b') { throw 'Arrival witness generated profile checksum mismatch' }
@@ -1027,6 +1047,10 @@ jobs:
                 $row = $rows[0]
                 if ($row.source -ne $source[0].source -or $row.source_id -ne $summary[0].source_id -or $row.wave_index -ne $summary[0].wave_index -or [math]::Abs($row.scheduled_at-$summary[0].scheduled_at) -gt 0.00001 -or $row.concealed_ambush -ne $false -or -not $row.origin -or -not $row.direction -or -not $row.anchor -or $row.cue_count -le 0 -or $row.receipts_sha256 -notmatch '^[0-9a-f]{64}$' -or $row.styles.Count -ne 4 -or $row.restored_full_sha256 -notmatch '^[0-9a-f]{64}$') { throw "Arrival $kind actual cue/source/receipt identity invalid: $route $stage" }
                 if (($stage -eq 'early' -and ($row.lead -lt 0.55 -or $row.lead -gt 0.650001 -or -not $row.isolated)) -or ($stage -eq 'mid' -and ($row.lead -le 0.12 -or $row.lead -gt 0.36)) -or ($stage -eq 'late' -and ($row.lead -le 0 -or $row.lead -gt 0.12))) { throw "Arrival $kind actual lead outside requested observation band: $route $stage" }
+                if (@($row.active_cue_scopes).Count -ne $row.cue_count -or @($row.active_cue_scopes | Where-Object { $_.id -eq $row.source_id }).Count -ne 1) { throw "Arrival $kind actual active cue scopes missing: $route $stage" }
+                foreach ($scope in $row.active_cue_scopes) {
+                  if (-not $scope.id -or -not $scope.origin -or -not $scope.direction -or -not $scope.anchor -or -not $scope.tail -or -not $scope.arrow -or $scope.lead -le 0 -or $scope.lead -gt 0.650001 -or $scope.rect.Count -ne 4 -or $scope.rect[0] -lt 0 -or $scope.rect[1] -lt 0 -or $scope.rect[2] -le 0 -or $scope.rect[3] -le 0 -or ($scope.rect[0]+$scope.rect[2]) -gt 720 -or ($scope.rect[1]+$scope.rect[3]) -gt 960) { throw "Arrival $kind actual cue pixel envelope invalid: $route $stage" }
+                }
                 foreach ($style in @('standard','contrast','reduced','low')) {
                   $view = @($row.styles | Where-Object { $_.style -eq $style })
                   if ($view.Count -ne 1) { throw "Arrival $kind actual style missing: $route $stage $style" }
@@ -1061,7 +1085,8 @@ jobs:
             foreach ($field in @('source','source_id','wave_index','scheduled_at','time','origin','direction','anchor','lead','cue_count','isolated','concealed_ambush','receipts_sha256')) {
               if ($next[0].$field -ne $prior.$field) { throw "Actual arrival matched $field parity failed" }
             }
-            $pairs += [ordered]@{ route=$prior.route; stage=$prior.stage; source_id=$prior.source_id; lead=$prior.lead; baseline_styles=$prior.styles; candidate_styles=$next[0].styles }
+            if (($prior.active_cue_scopes | ConvertTo-Json -Depth 20 -Compress) -ne ($next[0].active_cue_scopes | ConvertTo-Json -Depth 20 -Compress)) { throw 'Actual matched arrival cue geometry/pixel envelopes changed' }
+            $pairs += [ordered]@{ route=$prior.route; stage=$prior.stage; source_id=$prior.source_id; lead=$prior.lead; active_cue_scopes=$prior.active_cue_scopes; baseline_styles=$prior.styles; candidate_styles=$next[0].styles }
           }
           if ($results.baseline.witnesses.Count -ne $results.candidate.witnesses.Count) { throw 'Actual arrival matched witness count mismatch' }
           [ordered]@{
@@ -1075,6 +1100,8 @@ jobs:
             production_mutation=$false
             human_readability_qualified=$false
           } | ConvertTo-Json -Depth 60 | Out-File (Join-Path $proof 'paired-arrival-lead-witness.json') -Encoding utf8
+          python $scopeVerifier --proof $proof --mode $comparisonMode
+          if ($LASTEXITCODE -ne 0) { throw 'Actual scoped arrival pixel comparison failed' }
       # Optional broad native HUD backing comparison; within each real frozen frame.
       - name: Observe actual six-sector HUD backing at native scales
         if: matrix.mode == 'expert' && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && contains(github.event.pull_request.labels.*.name, 'rc7-broad-hud-backing-probe')
@@ -1190,6 +1217,233 @@ jobs:
             production_mutation=$false
             human_readability_qualified=$false
           } | ConvertTo-Json -Depth 60 | Out-File (Join-Path $out 'verified-broad-hud-witness.json') -Encoding utf8
+      - name: Capture actual menu and pause Music slider continuity
+        if: matrix.mode == 'expert' && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && contains(github.event.pull_request.labels.*.name, 'rc7-music-control-probe')
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          $out = Join-Path $env:RUNNER_TEMP 'lifecycle-evidence/native-music-control'
+          $profile = Join-Path $env:RUNNER_TEMP 'native-music-control-profile'
+          $env:APPDATA = $profile
+          $env:LOCALAPPDATA = Join-Path $profile 'local'
+          $env:XDG_DATA_HOME = $profile
+          $env:XDG_CONFIG_HOME = Join-Path $profile 'config'
+          $env:XDG_CACHE_HOME = Join-Path $profile 'cache'
+          $env:PERF_FIXTURE = $env:PERF_GENERATED_PROFILE
+          New-Item -ItemType Directory -Force $out, $profile | Out-Null
+          $script = (Resolve-Path tools/rc7_music_volume_continuity_probe.gd).Path
+          $pack = Join-Path $env:RUNNER_TEMP 'lifecycle-pack/ProjectStarfall.pck'
+          $commit = (git rev-parse HEAD).Trim()
+          $tree = (git rev-parse 'HEAD^{tree}').Trim()
+          $packHash = (Get-FileHash -LiteralPath $pack -Algorithm SHA256).Hash.ToLowerInvariant()
+          $fixtureHash = (Get-FileHash -LiteralPath $env:PERF_FIXTURE -Algorithm SHA256).Hash.ToLowerInvariant()
+          $timing = Get-Content -LiteralPath (Join-Path $env:RUNNER_TEMP 'lifecycle-pack/packaging-timing.json') -Raw | ConvertFrom-Json
+          if ($timing.commit -ne $commit -or $timing.tree -ne $tree -or $timing.pack_sha256 -ne $packHash -or $timing.engine -ne '4.7.2.stable.official.ed1daf0bf' -or $fixtureHash -notmatch '^[0-9a-f]{64}$') { throw 'Exact current Music-control candidate pack/profile identity required' }
+          $log = & "$env:GODOT_EXACT" --audio-driver Dummy --main-pack $pack --max-fps 60 --script $script 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          $log | Out-File (Join-Path $out 'verification.log') -Encoding utf8
+          $marker = 'RC7 AUDIO C10 MUSIC CONTROL '
+          $markers = @($log | Select-String ('^' + $marker))
+          $result = if ($markers.Count -eq 1) { $markers[0].Line.Substring($marker.Length) | ConvertFrom-Json } else { $null }
+          $errors = @($log | Select-String 'SCRIPT ERROR:|^ERROR:|ObjectDB instances were leaked at exit|resources still in use at exit')
+          $valid = $code -eq 0 -and $markers.Count -eq 1 -and $errors.Count -eq 0 -and $result.display -eq 'Windows' -and $result.cyclic_export -and $result.failures -eq 0 -and $result.checks -gt 0 -and $result.mix_rate -gt 0 -and $result.contexts.Count -eq 2 -and $result.fixture_bytes_unchanged_before_restore
+          $expected = [ordered]@{ title_settings = 'menu'; paused_settings = 'orbital_defense' }
+          $labels = @('_committed_100','_preview_0','_preview_25','_back_restored_100')
+          $levels = @(100,0,25,100)
+          $phaseCount = 0
+          foreach ($context in $expected.Keys) {
+            $matching = @($result.contexts | Where-Object { $_.context -eq $context })
+            if ($matching.Count -ne 1) { $valid = $false; continue }
+            $row = $matching[0]
+            $key = $expected[$context]
+            if ($row.key -ne $key -or $row.phases.Count -ne 4 -or -not $row.profile_unchanged -or ($row.profile_before | ConvertTo-Json -Depth 15 -Compress) -ne ($row.profile_after | ConvertTo-Json -Depth 15 -Compress)) { $valid = $false; continue }
+            if (($row.combat_before | ConvertTo-Json -Depth 15 -Compress) -ne ($row.combat_after | ConvertTo-Json -Depth 15 -Compress)) { $valid = $false }
+            if ($context -eq 'paused_settings') {
+              if (-not $row.combat_before.alive -or $row.combat_before.time -lt 0 -or $row.combat_before.tier -lt 1 -or $row.combat_before.missiles -lt 0 -or $row.combat_before.shields -lt 0 -or $row.combat_before.contacts -lt 0) { $valid = $false }
+            } elseif (@($row.combat_before.PSObject.Properties).Count -ne 0) { $valid = $false }
+            for ($i=0; $i -lt 4; $i++) {
+              $phaseCount++
+              $phase = $row.phases[$i]
+              $level = $levels[$i]
+              if ($phase.label -ne ($context+$labels[$i]) -or $phase.key -ne $key -or $phase.level -ne $level -or $phase.route_asset -ne "res://art/audio/rc7/$key.ogg" -or -not $phase.same_playback -or $phase.advanced_seconds -le .05 -or $phase.advanced_seconds -ge 3.0 -or $phase.wall_seconds -le 0 -or $phase.max_audible_music -ne 1 -or @($phase.other_active_master.PSObject.Properties).Count -ne 0) { $valid = $false }
+              if (-not $phase.bus_state.Effects.mute -or -not $phase.bus_state.'Warning Signals'.mute -or $phase.bus_state.Master.mute -or $phase.bus_state.Music.mute -ne ($level -eq 0)) { $valid = $false }
+              foreach ($bus in @('Master','Music')) {
+                $m = $phase.buses.PSObject.Properties[$bus].Value
+                if ($null -eq $m -or $m.frames -le 0 -or $m.discarded_frames -ne 0 -or $m.over_full_scale_samples -ne 0) { $valid = $false }
+              }
+              if ($phase.buses.Music.nonzero_frames -le 0) { $valid = $false }
+              if ($level -eq 0) {
+                if ($phase.buses.Master.nonzero_frames -ne 0 -or $phase.buses.Master.peak -ge .0001 -or $phase.master_to_music_rms_ratio -gt .001) { $valid = $false }
+              } else {
+                if ($phase.buses.Master.nonzero_frames -le 0 -or [math]::Abs([double]$phase.master_to_music_rms_ratio - $level/100.0) -gt .08 -or [math]::Abs([double]$phase.master_to_music_peak_ratio - $level/100.0) -gt .12 -or [math]::Abs([double]$phase.bus_state.Music.db - 20*[math]::Log10($level/100.0)) -gt .001) { $valid = $false }
+              }
+            }
+          }
+          if ($phaseCount -ne 8) { $valid = $false }
+          [ordered]@{
+            schema = 1
+            commit = $commit
+            tree = $tree
+            pack_sha256 = $packHash
+            generated_profile_sha256 = $fixtureHash
+            audio_driver = 'Dummy'
+            physical_audio = $false
+            real_time_max_fps = 60
+            diagnostic_passed = [bool]$valid
+            exit_code = $code
+            phases = $phaseCount
+            result = $result
+            errors = @($errors | ForEach-Object { $_.Line })
+          } | ConvertTo-Json -Depth 30 | Out-File (Join-Path $out 'verification.json') -Encoding utf8
+          if (-not $valid) { throw 'Actual menu and pause Music control witness incomplete; do not infer a production defect or fix' }
+      # Optional native genuine pickup identity/accepted outcome and renderer art gallery.
+      - name: Observe actual physical pickups and original artwork identity
+        if: matrix.mode == 'bullet_campaign' && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && contains(github.event.pull_request.labels.*.name, 'rc7-pickup-identity-probe')
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          $out=Join-Path $env:RUNNER_TEMP 'lifecycle-evidence/native-pickup-identity'
+          New-Item -ItemType Directory -Force $out | Out-Null
+          $names=@('rc7_pickup_identity_readability_probe.gd','rc7_dense_effects_readability_probe.gd','rc7_combat_feedback_capture.gd')
+          $probeBlobs=[ordered]@{}
+          for ($i=0; $i -lt $names.Count; $i++) {
+            $name=$names[$i]; $path=(Resolve-Path "tools/$name").Path
+            if ($i -lt ($names.Count-1) -and (Get-Content -LiteralPath $path -TotalCount 1).Trim() -ne ('extends "'+$names[$i+1]+'"')) { throw "Pickup probe dependency mismatch: $name" }
+            $blob=(git hash-object -- $path).Trim()
+            if ($LASTEXITCODE -ne 0 -or $blob -notmatch '^[0-9a-f]{40}$') { throw "Cannot bind exact pickup probe blob: $name" }
+            $treeBlob=(git rev-parse "HEAD:tools/$name").Trim()
+            if ($LASTEXITCODE -ne 0 -or $blob -ne $treeBlob) { throw "Pickup probe checkout changed: $name" }
+            $probeBlobs[$name]=$blob
+          }
+          $artBlobs=[ordered]@{}
+          foreach ($name in @('game/rc/art/pickups/ceramic_drops.svg','game/rc/art/pickups/gear_payload_symbols.svg','game/combat/pickup_presentation.gd','game/combat/combat_feedback_visual.gd')) {
+            $blob=(git hash-object -- (Resolve-Path $name).Path).Trim()
+            if ($LASTEXITCODE -ne 0 -or $blob -notmatch '^[0-9a-f]{40}$') { throw "Cannot bind original pickup artwork/presentation: $name" }
+            $treeBlob=(git rev-parse "HEAD:$name").Trim()
+            if ($LASTEXITCODE -ne 0 -or $blob -ne $treeBlob) { throw "Pickup artwork checkout changed: $name" }
+            $artBlobs[$name]=$blob
+          }
+          $script=(Resolve-Path "tools/$($names[0])").Path
+          $commit=(git rev-parse HEAD).Trim(); $tree=(git rev-parse 'HEAD^{tree}').Trim()
+          $pack=Join-Path $env:RUNNER_TEMP 'lifecycle-pack/ProjectStarfall.pck'
+          $packHash=(Get-FileHash -LiteralPath $pack -Algorithm SHA256).Hash.ToLowerInvariant()
+          $timing=Get-Content -LiteralPath (Join-Path $env:RUNNER_TEMP 'lifecycle-pack/packaging-timing.json') -Raw | ConvertFrom-Json
+          if ($timing.commit -ne $commit -or $timing.tree -ne $tree -or $timing.pack_sha256 -ne $packHash -or $timing.engine -ne '4.7.2.stable.official.ed1daf0bf') { throw 'Exact current pickup candidate pack identity required' }
+          $env:PERF_FIXTURE=$env:PERF_GENERATED_PROFILE
+          $fixtureSha=(Get-FileHash -LiteralPath $env:PERF_FIXTURE -Algorithm SHA256).Hash.ToLowerInvariant()
+          if ($fixtureSha -ne '183aeaf6c3b7c8edd3bbfd0b718fa1324ca622dfab71092e4c4d51277fc5a25b') { throw 'Pickup generated fixture checksum mismatch' }
+          $parseProfile=Join-Path $env:RUNNER_TEMP 'pickup-identity-preflight-profile'
+          if (Test-Path $parseProfile) { throw 'Pickup parse profile must be new' }
+          New-Item -ItemType Directory $parseProfile | Out-Null
+          $env:APPDATA=$parseProfile; $env:LOCALAPPDATA=Join-Path $parseProfile 'local'
+          $env:XDG_DATA_HOME=$parseProfile; $env:XDG_CONFIG_HOME=Join-Path $parseProfile 'config'; $env:XDG_CACHE_HOME=Join-Path $parseProfile 'cache'
+          $preflight=& "$env:GODOT_EXACT" --headless --audio-driver Dummy --main-pack $pack --check-only --script $script 2>&1
+          $parseCode=$LASTEXITCODE; $preflight | Write-Output; $preflight | Out-File (Join-Path $out 'preflight.log') -Encoding utf8
+          if ($parseCode -ne 0 -or ($preflight | Select-String 'SCRIPT ERROR:|Parse Error:|Failed to load script')) { throw 'Pickup identity script parse failed' }
+          $profile=Join-Path $env:RUNNER_TEMP 'native-pickup-identity-profile'
+          if (Test-Path $profile) { throw 'Pickup identity profile must be new' }
+          New-Item -ItemType Directory $profile | Out-Null
+          $env:APPDATA=$profile; $env:LOCALAPPDATA=Join-Path $profile 'local'
+          $env:XDG_DATA_HOME=$profile; $env:XDG_CONFIG_HOME=Join-Path $profile 'config'; $env:XDG_CACHE_HOME=Join-Path $profile 'cache'
+          $env:RC7_PICKUP_IDENTITY_CAPTURE_DIR=$out
+          $log=& "$env:GODOT_EXACT" --audio-driver Dummy --main-pack $pack --fixed-fps 60 --script $script 2>&1
+          $code=$LASTEXITCODE; $log | Write-Output; $log | Out-File (Join-Path $out 'verification.log') -Encoding utf8
+          $markers=@($log | Select-String '^PICKUP IDENTITY WITNESS ')
+          if ($code -ne 0 -or $markers.Count -ne 1 -or ($log | Select-String '^SCRIPT ERROR:|^ERROR:')) { throw 'Actual pickup identity witness failed' }
+          $r=$markers[0].Line.Substring('PICKUP IDENTITY WITNESS '.Length) | ConvertFrom-Json
+          $r | ConvertTo-Json -Depth 60 | Out-File (Join-Path $out 'pickup-identity-witness.json') -Encoding utf8
+          if ($r.display -ne 'Windows' -or $r.logic_only -or -not $r.profile_unchanged -or $r.failures.Count -ne 0 -or $r.sources.Count -ne 4 -or $r.coverage.Count -ne 4 -or $r.gallery.Count -ne 4 -or $r.production_mutation -ne $false -or $r.human_recognition_qualified -ne $false) { throw 'Actual pickup identity proof incomplete' }
+          foreach ($route in @('orbital_defense','dead_colony','the_hive','final_armada')) {
+            $source=@($r.sources | Where-Object { $_.route -eq $route }); $coverage=@($r.coverage | Where-Object { $_.route -eq $route })
+            if ($source.Count -ne 1 -or $coverage.Count -ne 1 -or $source[0].root -notmatch '^[0-9a-f]{32}$' -or $source[0].source -notmatch '^[0-9a-f]{64}$' -or $source[0].entry_tier -le 0 -or $source[0].total_q -le 0 -or $coverage[0].sampled_physical_pickups -lt 0) { throw "Pickup actual route source/coverage missing: $route" }
+          }
+          foreach ($row in $r.falling) {
+            $source=@($r.sources | Where-Object { $_.route -eq $row.route -and $_.source -eq $row.source })
+            if ($source.Count -ne 1 -or -not $row.proof -or -not $row.birth_at -or -not $row.at -or $row.birth_time -gt $row.time -or $row.receipts_sha256 -notmatch '^[0-9a-f]{64}$' -or $row.styles.Count -ne 4 -or $row.restored_full_sha256 -notmatch '^[0-9a-f]{64}$') { throw 'Actual falling source/provenance invalid' }
+            if ($row.gear) {
+              if (-not $row.gear_id -or $row.category -notin @(0,1,2)) { throw 'Actual falling equipment identity invalid' }
+              $label='gear-'+$row.gear_id
+            } else {
+              if (-not $row.physical -or -not $row.origin_id -or $row.kind -notin @(0,1,2,3)) { throw 'Actual ordinary falling pickup identity invalid' }
+              $label='kind-'+$row.kind
+            }
+            $prefix="$($row.route)-falling-$label"
+            foreach ($style in @('standard','contrast','reduced','low')) {
+              $v=@($row.styles | Where-Object { $_.style -eq $style })
+              if ($v.Count -ne 1 -or $v[0].full_sha256 -notmatch '^[0-9a-f]{64}$' -or $v[0].roi_sha256 -notmatch '^[0-9a-f]{64}$' -or -not $v[0].roi) { throw 'Actual falling style/ROI hash invalid' }
+              $file=Join-Path $out "$prefix-$style.png"
+              if (-not (Test-Path -LiteralPath $file -PathType Leaf) -or (Get-Item -LiteralPath $file).Length -le 0) { throw "Actual falling pickup screenshot absent: $prefix $style" }
+              if ($style -eq 'standard') {
+                if ($v[0].full_sha256 -ne $row.restored_full_sha256) { throw 'Actual falling Standard restore hash mismatch' }
+              } else {
+                $restored=Join-Path $out "$prefix-restored-$style.png"; $standard=Join-Path $out "$prefix-standard.png"
+                if (-not (Test-Path -LiteralPath $restored -PathType Leaf) -or (Get-FileHash -LiteralPath $restored -Algorithm SHA256).Hash -ne (Get-FileHash -LiteralPath $standard -Algorithm SHA256).Hash) { throw 'Actual falling Standard PNG restoration mismatch' }
+              }
+            }
+          }
+          foreach ($row in $r.benefits) {
+            $source=@($r.sources | Where-Object { $_.route -eq $row.route -and $_.source -eq $row.source })
+            if ($source.Count -ne 1 -or -not $row.proof -or -not $row.at -or -not $row.birth_at -or $row.receipts_sha256 -notmatch '^[0-9a-f]{64}$') { throw 'Actual accepted pickup identity/source invalid' }
+            if ($row.gear_id) {
+              if ($row.category -notin @(0,1,2) -or -not $row.feedback_present -or $row.before_pending.PSObject.Properties.Name -contains $row.gear_id -or $row.after_pending.PSObject.Properties.Name -notcontains $row.gear_id) { throw 'Actual accepted gear pending outcome invalid' }
+            } else {
+              if (-not $row.origin_id -or $row.kind -notin @(0,1,2,3) -or $row.actual_kind -notin @(0,1,2,3)) { throw 'Actual accepted ordinary pickup kind invalid' }
+              $changed=($row.before | ConvertTo-Json -Depth 20 -Compress) -ne ($row.after | ConvertTo-Json -Depth 20 -Compress)
+              $expectedKind=if ($row.kind -eq 0 -and $row.before.primary -eq $row.after.primary) {3} else {$row.kind}
+              if ($row.feedback_present -ne $changed -or $row.actual_kind -ne $expectedKind) { throw 'Actual accepted benefit/no-benefit classification invalid' }
+            }
+            if ($row.feedback_present) {
+              if (@($row.styles).Count -ne 4 -or -not $row.actual_ink) { throw 'Actual accepted feedback style proof missing' }
+              foreach ($style in @('standard','contrast','reduced','low')) {
+                $v=@($row.styles | Where-Object { $_.style -eq $style })
+                if ($v.Count -ne 1 -or $v[0].kind -ne $row.label -or -not $v[0].restored -or $v[0].changed_pixels -le 0) { throw 'Actual accepted localized feedback restoration invalid' }
+                foreach ($suffix in @('','-without-event')) {
+                  $file=Join-Path $out "$($row.label)-$style$suffix.png"
+                  if (-not (Test-Path -LiteralPath $file -PathType Leaf) -or (Get-Item -LiteralPath $file).Length -le 0) { throw 'Actual accepted feedback screenshot absent' }
+                }
+              }
+            } elseif (@($row.styles).Count -ne 0) { throw 'No-benefit pickup claimed actual visible benefit' }
+          }
+          foreach ($style in @('standard','contrast','reduced','low')) {
+            $rows=@($r.gallery | Where-Object { $_.style -eq $style })
+            if ($rows.Count -ne 1) { throw 'Original artwork gallery style absent' }
+            $g=$rows[0]
+            if (-not $g.art_only -or $g.human_recognition_qualified -ne $false -or $g.full_sha256 -notmatch '^[0-9a-f]{64}$' -or $g.ordinary.Count -ne 4 -or $g.gear.Count -ne 22 -or $g.pairs.Count -ne 231) { throw 'Original artwork gallery schema incomplete' }
+            foreach ($kind in @(0,1,2,3)) {
+              $v=@($g.ordinary | Where-Object { $_.kind -eq $kind })
+              if ($v.Count -ne 1 -or $v[0].sha256 -notmatch '^[0-9a-f]{64}$' -or $v[0].mask_pixels -le 0 -or -not $v[0].rect) { throw 'Original 32px ordinary sprite evidence invalid' }
+            }
+            if (@($g.gear.id | Sort-Object -Unique).Count -ne 22) { throw 'Original glyph identity list not unique' }
+            foreach ($v in $g.gear) {
+              if ($v.category -notin @(0,1,2) -or $v.glyph_sha256 -notmatch '^[0-9a-f]{64}$' -or $v.capsule_sha256 -notmatch '^[0-9a-f]{64}$' -or $v.mask_pixels -le 0 -or -not $v.glyph_rect -or -not $v.capsule_rect) { throw 'Original 16px glyph evidence invalid' }
+            }
+            foreach ($pair in $g.pairs) {
+              if ($pair.a -eq $pair.b -or $pair.a -notin $g.gear.id -or $pair.b -notin $g.gear.id -or $pair.mask_iou -lt 0 -or $pair.mask_iou -gt 1) { throw 'Original glyph pair measurement invalid' }
+            }
+            $file=Join-Path $out "original-pickup-art-$style.png"
+            if (-not (Test-Path -LiteralPath $file -PathType Leaf) -or (Get-Item -LiteralPath $file).Length -le 0) { throw 'Actual original artwork gallery PNG absent' }
+          }
+          if ((Get-FileHash -LiteralPath $env:PERF_FIXTURE -Algorithm SHA256).Hash.ToLowerInvariant() -ne $fixtureSha) { throw 'Pickup generated profile mutated' }
+          [ordered]@{
+            schema=1
+            commit=$commit
+            tree=$tree
+            game_tree=$timing.game_tree
+            pack_sha256=$packHash
+            engine=$timing.engine
+            probe_blobs=$probeBlobs
+            art_blobs=$artBlobs
+            fixture_sha256=$fixtureSha
+            actual_native_diagnostic_passed=$true
+            sources=$r.sources
+            coverage=$r.coverage
+            falling=$r.falling
+            benefits=$r.benefits
+            gallery=$r.gallery
+            production_mutation=$false
+            human_recognition_qualified=$false
+          } | ConvertTo-Json -Depth 60 | Out-File (Join-Path $out 'verified-pickup-identity-witness.json') -Encoding utf8
       - uses: actions/upload-artifact@v4
         with:
           name: rc7-lifecycle-${{ matrix.mode }}-${{ github.event.pull_request.head.sha || github.sha }}

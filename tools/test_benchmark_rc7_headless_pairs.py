@@ -39,7 +39,7 @@ class HeadlessPairBenchmarkTest(unittest.TestCase):
     def test_bullet_normal_hive_required_and_optional_exact_contract(self):
         pair = "bullet-normal-hive"
         self.assertIn(pair, PAIRS)
-        self.assertEqual(set(BENCHMARK_PAIRS), set(PAIRS))
+        self.assertEqual(set(BENCHMARK_PAIRS), set(PAIRS) | {"orbital-colony-qualification"})
         expected = (
             ("r34_bullet_campaign_smoke.gd", r"^R34 full Bullet actual pairs=12 min=[0-9.]+ max_delta=[0-9.]+ entry=6 pressure_hits=[0-9]+ failures=0$"),
             ("s13a_hive_strategy_campaign_smoke.gd", r"^S13a actual Hive strategic clears=2 failures=0$"),
@@ -64,6 +64,33 @@ class HeadlessPairBenchmarkTest(unittest.TestCase):
                     self.assertTrue(run_batch(case_actions(godot, pair, work, "optional"), workers)["passed"])
                     self.assertCountEqual([c.args for c in run.call_args_list],
                         [([str(godot.resolve()), "--headless", "--path", "game", "--fixed-fps", "60", "--script", str(ROOT / "tools" / script), "res://rc/private_core_entry.tscn"], marker, work / f"optional-{Path(script).stem}.log", ROOT) for script, marker in expected])
+
+    def test_optional_orbital_colony_preserves_no_scene_argv_and_exact_markers(self):
+        pair = "orbital-colony-qualification"
+        self.assertNotIn(pair, PAIRS)
+        expected = (
+            ("c25r_orbital_qualification_smoke.gd", r"^C25r Orbital qualification rows=64 paid_fits=2 failures=0$"),
+            ("c26r_colony_qualification_smoke.gd", r"^C26r Colony qualification rows=44 slow=8 alternate=2 failures=0$"),
+        )
+        self.assertEqual(BENCHMARK_PAIRS[pair], expected)
+        for (_, marker), line in zip(expected, [
+            "C25r Orbital qualification rows=64 paid_fits=2 failures=0",
+            "C26r Colony qualification rows=44 slow=8 alternate=2 failures=0",
+        ]):
+            self.assertTrue(verify(0, line, marker))
+            self.assertFalse(verify(1, line, marker))
+            self.assertFalse(verify(0, line.replace("failures=0", "failures=1"), marker))
+            self.assertFalse(verify(0, line + "\nSCRIPT ERROR: bad", marker))
+            self.assertFalse(verify(0, line + "\nERROR: bad", marker))
+        with tempfile.TemporaryDirectory() as work:
+            work = Path(work)
+            godot = work / "godot-console.exe"
+            for workers in (1, 2):
+                with patch("benchmark_rc7_headless_pairs.run_command") as run:
+                    run.return_value = {"passed": True}
+                    self.assertTrue(run_batch(case_actions(godot, pair, work, "optional"), workers)["passed"])
+                    self.assertCountEqual([c.args for c in run.call_args_list],
+                        [([str(godot.resolve()), "--headless", "--path", "game", "--fixed-fps", "60", "--script", str(ROOT / "tools" / script)], marker, work / f"optional-{Path(script).stem}.log", ROOT) for script, marker in expected])
 
     def test_optional_exact_output_parity_requires_every_successful_row(self):
         def result(hashes, passed=True):
@@ -95,6 +122,30 @@ class HeadlessPairBenchmarkTest(unittest.TestCase):
             valid = dispatch or (own and label in labels and (event != "labeled" or added == label))
             self.assertEqual(bool(evaluate(unwrap(condition), context)), valid)
             self.assertEqual(group_value(group, context), "rc7-bullet-normal-hive-" +
+                             ((context["github.ref"] if dispatch else "573") if valid else "ignored-9865"))
+
+    def test_optional_orbital_colony_label_selection(self):
+        from ci_label_triggers_check import evaluate, group_value, unwrap
+        source = (ROOT / ".github/workflows/rc7-orbital-colony-qualification-benchmark.yml").read_text()
+        condition, = re.findall(r"^    if: (.+)$", source, re.M)
+        group, = re.findall(r"^  group: (.+)$", source, re.M)
+        label = "rc7-headless-orbital-colony"
+        for labels, event, own, added in itertools.product(
+            [[], [label], ["rc7-headless-pair-benchmark"], [label, "rc7-headless-pair-benchmark"]],
+            ["labeled", "synchronize", "reopened", "workflow_dispatch"], [False, True], [label, "other"],
+        ):
+            dispatch = event == "workflow_dispatch"
+            context = {"github.event_name": "workflow_dispatch" if dispatch else "pull_request",
+                "github.event.action": None if dispatch else event,
+                "github.event.label.name": added if event == "labeled" else None,
+                "github.event.pull_request.labels.*.name": None if dispatch else labels,
+                "github.event.pull_request.head.repo.full_name": None if dispatch else ("mmilja/project-starfall" if own else "fork/project-starfall"),
+                "github.event.pull_request.number": None if dispatch else 573,
+                "github.repository": "mmilja/project-starfall", "github.ref": "refs/heads/cycle8", "github.run_id": 9865,
+            }
+            valid = dispatch or (own and label in labels and (event != "labeled" or added == label))
+            self.assertEqual(bool(evaluate(unwrap(condition), context)), valid)
+            self.assertEqual(group_value(group, context), "rc7-orbital-colony-qualification-" +
                              ((context["github.ref"] if dispatch else "573") if valid else "ignored-9865"))
 
     def test_optional_label_selection(self):

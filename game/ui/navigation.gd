@@ -514,8 +514,21 @@ func apply_pause_scale() -> void:
 	if not is_instance_valid(opener):
 		return
 	var percent: int = get_node("/root/LocalProfile").profile.settings.get("UI scale", 100)
-	UIScale.apply(opener, percent)
-	opener.position.x = get_viewport().get_visible_rect().size.x - maxf(148, 105 * percent / 100.0)
+	if _current_ceramic():
+		# Keep the only in-flight menu target consistent with the console's
+		# current 44px action height and the player's selected UI scale.
+		RCConsole.apply(opener,percent,true)
+		RCConsole.action(opener,percent,"secondary","",true)
+		RCConsole.require_full_caption(opener)
+		opener.custom_minimum_size.x=maxf(opener.custom_minimum_size.x,roundi(90*percent/100.0))
+		opener.size=opener.get_combined_minimum_size()
+		opener.alignment=HORIZONTAL_ALIGNMENT_CENTER
+		opener.accessibility_name="Pause"
+		opener.accessibility_description="Pause the current sortie."
+		opener.position.x=get_viewport().get_visible_rect().size.x-opener.size.x-24
+	else:
+		UIScale.apply(opener, percent)
+		opener.position.x = get_viewport().get_visible_rect().size.x - maxf(148, 105 * percent / 100.0)
 	opener.position.y = 70
 
 
