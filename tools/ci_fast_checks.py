@@ -153,7 +153,7 @@ def read_blocks(text: str):
 
 
 def required_pair_registry(text: str, direct_steps):
-    """Expand only the two exact reviewed full-checkpoint pairs for focused selection."""
+    """Expand only the three exact reviewed full-checkpoint pairs for focused selection."""
     from benchmark_rc7_headless_pairs import PAIRS, ERROR
     gate = 'tools/run_rc7_headless_pair_gate.py'
     specs = {
@@ -165,8 +165,12 @@ def required_pair_registry(text: str, direct_steps):
                 'Verify L02 and L39 actual isolated receipts and calibrated Lab entry on Windows',
                 (('l02_encounter_lab_smoke.gd','Verify L02 real isolated encounter receipts across all six sectors and four modes','l02-encounter-lab'),
                  ('l39_calibrated_lab_smoke.gd','Verify L39 actual calibrated Test Lab menu, full entry, repeat and isolation','l39-calibrated-lab'))),
+        'paced-expert': ('windows-paced-expert',
+                         'Verify R38 and S16 actual paced Expert and six-sector strategic campaign on Windows',
+                         (('r38_expert_pacing_smoke.gd','Verify R38 paced Expert and Expert Bullet actual matched duration on Windows','r38-paced-expert'),
+                          ('s16_expert_strategy_campaign_smoke.gd','Verify S16 actual six-sector Expert strategic campaign on Windows','s16-expert-strategy'))),
     }
-    if set(PAIRS) != set(specs) or len(re.findall(r'(?i)\brun_rc7_headless_pair_gate\.py\b', text)) != 2:
+    if set(PAIRS) != set(specs) or len(re.findall(r'(?i)\brun_rc7_headless_pair_gate\.py\b', text)) != 3:
         raise ValueError('Required measured pair contract missing or duplicated')
     job_matches = list(re.finditer(r'(?m)^  (windows-[A-Za-z0-9_-]+):\n', text))
     jobs = {m.group(1):text[m.end():(job_matches[i+1].start() if i+1<len(job_matches) else len(text))] for i,m in enumerate(job_matches)}
@@ -211,15 +215,20 @@ def required_pair_registry(text: str, direct_steps):
 def self_test_required_pairs(text, steps):
     from benchmark_rc7_headless_pairs import PAIRS
     pairs = required_pair_registry(text, read_blocks(text))
-    assert len(pairs) == 4 and {next(iter(names)) for _,names,_,_ in pairs} == {script for pair in PAIRS.values() for script,_ in pair}
+    assert len(pairs) == 6 and {next(iter(names)) for _,names,_,_ in pairs} == {script for pair in PAIRS.values() for script,_ in pair}
     for _,names,command,eligible in pairs:
         assert eligible and len(names)==1
         script=next(iter(names))
         marker=next(marker for pair in PAIRS.values() for n,marker in pair if n==script)
         assert f'tools/{script}' in command and marker in command
     hive_block=re.search(r'(?ms)^      - name: Verify S13b2 and S13c.*?(?=^  windows-|\Z)',text).group(0)
+    paced_block=re.search(r'(?ms)^      - name: Verify R38 and S16.*?(?=^  windows-|\Z)',text).group(0)
     mutations = [
+        text.replace(paced_block,'',1),
+        text.replace(paced_block,paced_block+paced_block,1),
+        text + "\n      - name: Duplicate paced Expert\n        shell: pwsh\n        run: |\n          $pilot = (Resolve-Path tools/s16_expert_strategy_campaign_smoke.gd).Path\n          & $env:GODOT_EDITOR --headless --path game --script $pilot\n",
         text.replace('--pair hive','--pair wrong',1),
+        text.replace('--pair paced-expert','--pair wrong',1),
         text.replace(hive_block,'',1),
         text.replace(hive_block,hive_block+hive_block,1),
         text.replace('PYTHONIOENCODING: utf-8','PYTHONIOENCODING: ascii',1),
@@ -235,7 +244,7 @@ def self_test_required_pairs(text, steps):
             pass
         else:
             raise AssertionError("altered required pair registry accepted")
-    for native,companion in [("s13b2_hive_return_campaign_smoke.gd","s13c_hive_equipment_demo_smoke.gd"),("l02_encounter_lab_smoke.gd","l39_calibrated_lab_smoke.gd")]:
+    for native,companion in [("s13b2_hive_return_campaign_smoke.gd","s13c_hive_equipment_demo_smoke.gd"),("l02_encounter_lab_smoke.gd","l39_calibrated_lab_smoke.gd"),("r38_expert_pacing_smoke.gd","s16_expert_strategy_campaign_smoke.gd")]:
         selected,engine,full=plan(["tools/"+native],steps,lambda _:True)
         assert engine and full and not any(native in cmd or companion in cmd for _,cmd in selected)
         selected,engine,_=plan(["tools/"+companion],steps,lambda _:True)

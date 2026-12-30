@@ -34,7 +34,7 @@ jobs:
       # Extended-pass PR comparisons use the exact prior integration tree;
       # manual dispatch still supports the published baseline or any SHA.
       STARFALL_PACKAGE_TIMINGS: "1"
-      PERF_BASELINE_COMMIT: ${{ github.event_name == 'pull_request' && '89595cafc71a5508cb9539148d93a4737004f402' || inputs.baseline_commit || '' }}
+      PERF_BASELINE_COMMIT: ${{ github.event_name == 'pull_request' && '42f92d981fc64bbead456f83ff6820c5aa30de4c' || inputs.baseline_commit || '' }}
     strategy:
       fail-fast: false
       matrix:
