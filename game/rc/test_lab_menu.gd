@@ -80,8 +80,10 @@ func _ready() -> void:
 	sector = _choice("Sector",Normal.CHAIN)
 	calibration=CheckButton.new();calibration.text=_calibration_name()+" calibrated encounters";calibration.button_pressed=Lab.selected_calibration() in [19,20];page.add_child(calibration)
 	if Scope.cyclic_active():
-		calibration.text="L42 finite test" if Lab.selected_calibration()==20 else "Calibrated "+_calibration_name()
-		calibration.tooltip_text=_calibration_name()+" calibrated encounters"
+		calibration.text="Calibrated encounters" if Lab.selected_calibration()==20 else "Calibrated "+_calibration_name()
+		calibration.tooltip_text=_calibration_name()+" calibrated encounters · full warnings · practice only."
+		calibration.accessibility_name=calibration.text
+		calibration.accessibility_description=calibration.tooltip_text
 	boss = CheckButton.new();boss.text="Boss only";page.add_child(boss)
 	if Scope.cyclic_active():
 		boss_hint=Label.new();boss_hint.name="LabBossHint";boss_hint.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;boss_hint.add_theme_color_override("font_color",_lab_copy_color(ThemeRC.MUTED));page.add_child(boss_hint)
@@ -497,11 +499,15 @@ func _refresh() -> void:
 		status.accessibility_description=""
 	if Scope.cyclic_active() and mode.get_selected_metadata()==Lab.STRESS_MODE and info.ok and (not isolate.button_pressed or selected):
 		var stress_help:="Eligible ordinary muzzle shots have a slower companion; other attacks are unchanged. Practice only."
-		status.text=("L42 finite" if _pressure_revision()==20 else _calibration_name())+" · full warnings · double eligible shots" if calibration.button_pressed else "Bullet Hell ×2 · double eligible shots"
-		status.tooltip_text=stress_help
-		status.accessibility_description=stress_help
+		status.text=("Calibrated L42" if _pressure_revision()==20 else _calibration_name())+" · full warnings · double eligible shots" if calibration.button_pressed else "Bullet Hell ×2 · double eligible shots"
+		var detail:=_calibration_name()+" calibrated source. "+stress_help if calibration.button_pressed else stress_help
+		status.tooltip_text=detail
+		status.accessibility_description=detail
 	elif calibration.button_pressed and info.ok and (not isolate.button_pressed or selected):
-		status.text="L42 finite comparison · full warnings" if Scope.cyclic_active() and _pressure_revision()==20 else _calibration_name()+" calibrated source · full warnings and no records."
+		status.text="Calibrated L42 · full warnings" if Scope.cyclic_active() and _pressure_revision()==20 else _calibration_name()+" calibrated source · full warnings and no records."
+		if Scope.cyclic_active():
+			status.tooltip_text=_calibration_name()+" calibrated source · full warnings · practice only."
+			status.accessibility_description=status.tooltip_text
 	elif mode.get_selected_metadata()==Lab.STRESS_MODE and info.ok and (not isolate.button_pressed or selected):
 		status.text="Experimental pressure test · ordinary muzzle shots have a slower companion. No records."
 	if _packet_load_pending:status.text="Preparing encounter list…"

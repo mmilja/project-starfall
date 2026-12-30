@@ -20,7 +20,14 @@ PAIRS = {
     "paced-expert": (("r38_expert_pacing_smoke.gd", r"^R38 paced full Expert Bullet actual pairs=12 min=[0-9.]+ max_delta=[0-9.]+ entry=6 pressure_hits=[0-9]+ failures=0$"),
                      ("s16_expert_strategy_campaign_smoke.gd", r"^S16 actual Expert strategic clears=6 defense_cycles=2 lateral_routes=6 failures=0$")),
 }
-BENCHMARK_PAIRS = PAIRS
+# This experiment is optional only: PAIRS and the required runner choices remain unchanged.
+BENCHMARK_PAIRS = {
+    **PAIRS,
+    "bullet-normal-hive": (
+        ("r34_bullet_campaign_smoke.gd", r"^R34 full Bullet actual pairs=12 min=[0-9.]+ max_delta=[0-9.]+ entry=6 pressure_hits=[0-9]+ failures=0$"),
+        ("s13a_hive_strategy_campaign_smoke.gd", r"^S13a actual Hive strategic clears=2 failures=0$"),
+    ),
+}
 ERROR = re.compile(r"SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)", re.MULTILINE | re.IGNORECASE)
 
 
@@ -67,6 +74,16 @@ def case_actions(godot, pair, output, prefix, root=ROOT):
         actions.append(lambda cmd=cmd, marker=marker, log=log: run_command(cmd, marker, log, root))
     return actions
 
+def paired_log_hashes_match(trial):
+    # The script order is identical in each arm, and neither a missing
+    # row nor a failed marker can be mistaken for matched output.
+    serial, parallel = trial["serial"], trial["parallel"]
+    return (serial["passed"] and parallel["passed"] and
+            len(serial["cases"]) == len(parallel["cases"]) == 2 and
+            all(a["log_sha256"] == b["log_sha256"]
+                for a, b in zip(serial["cases"], parallel["cases"])))
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--godot", type=Path, required=True)
@@ -93,12 +110,25 @@ def main():
             actions = case_actions(args.godot, args.pair, args.output, f"{index}-{variant}")
             trial[variant] = run_batch(actions, 1 if variant == "serial" else 2)
         trial["ratio_serial_over_parallel"] = trial["serial"]["wall_seconds"] / trial["parallel"]["wall_seconds"]
+        if args.pair == "bullet-normal-hive":
+            trial["matched_serial_parallel_logs"] = paired_log_hashes_match(trial)
         receipt["samples"].append(trial)
         out.write_text(json.dumps(receipt, indent=2) + "\n", encoding="utf-8")
         print(json.dumps(trial), flush=True)
     subprocess.run(["git", "diff", "--exit-code", "HEAD", "--", "game", "tools"], cwd=ROOT, check=True)
     if not all(sample[v]["passed"] for sample in receipt["samples"] for v in sample["order"]):
         raise RuntimeError("A source verification failed; see retained original logs")
+    if args.pair == "bullet-normal-hive":
+        # Strict raw parity is a promotion criterion, not a way of skipping
+        # a result. A mismatch retains every log and fails this optional run.
+        hashes = [[row["log_sha256"] for row in sample["serial"]["cases"]]
+                  for sample in receipt["samples"]]
+        receipt["matched_all_serial_parallel_logs"] = all(sample["matched_serial_parallel_logs"]
+                                                          for sample in receipt["samples"]) and all(
+            row == hashes[0] for row in hashes)
+        out.write_text(json.dumps(receipt, indent=2) + "\n", encoding="utf-8")
+        if not receipt["matched_all_serial_parallel_logs"]:
+            raise RuntimeError("Optional serial/parallel raw outputs differ; inspect original logs")
 
 
 if __name__ == "__main__":

@@ -39,7 +39,7 @@ jobs:
       # Extended-pass PR comparisons use the exact prior integration tree;
       # manual dispatch still supports the published baseline or any SHA.
       STARFALL_PACKAGE_TIMINGS: "1"
-      PERF_BASELINE_COMMIT: ${{ github.event_name == 'pull_request' && '08a3bebf606fba02e2d678c763157b6d6ab9f33e' || inputs.baseline_commit || '' }}
+      PERF_BASELINE_COMMIT: ${{ github.event_name == 'pull_request' && '0dad2a204e3a922feca973d09fc4abd498bc64c8' || inputs.baseline_commit || '' }}
     strategy:
       fail-fast: false
       matrix:
@@ -316,14 +316,16 @@ jobs:
         run: |
           $proof = Join-Path $env:RUNNER_TEMP 'lifecycle-evidence/native-dense-vfx'
           New-Item -ItemType Directory -Force $proof | Out-Null
-          $script = (Resolve-Path tools/rc7_hud_backing_readability_probe.gd).Path
+          $script = (Resolve-Path tools/rc7_hud_palette_alpha_sweep_probe.gd).Path
+          $paletteBase = Join-Path (Split-Path -Parent $script) 'rc7_hud_backing_readability_probe.gd'
           $dense = Join-Path (Split-Path -Parent $script) 'rc7_dense_effects_readability_probe.gd'
           $helper = Join-Path (Split-Path -Parent $script) 'rc7_combat_feedback_capture.gd'
-          if (-not (Test-Path -LiteralPath $dense -PathType Leaf) -or -not (Test-Path -LiteralPath $helper -PathType Leaf)) { throw 'Adjacent dense and real-entry capture helpers unavailable' }
-          if ((Get-Content -LiteralPath $script -TotalCount 1).Trim() -ne 'extends "rc7_dense_effects_readability_probe.gd"') { throw 'HUD probe must inherit the adjacent exact dense probe' }
+          if (-not (Test-Path -LiteralPath $paletteBase -PathType Leaf) -or -not (Test-Path -LiteralPath $dense -PathType Leaf) -or -not (Test-Path -LiteralPath $helper -PathType Leaf)) { throw 'Adjacent HUD, dense and real-entry capture helpers unavailable' }
+          if ((Get-Content -LiteralPath $script -TotalCount 1).Trim() -ne 'extends "rc7_hud_backing_readability_probe.gd"') { throw 'Palette sweep must inherit the adjacent exact C07 HUD probe' }
+          if ((Get-Content -LiteralPath $paletteBase -TotalCount 1).Trim() -ne 'extends "rc7_dense_effects_readability_probe.gd"') { throw 'HUD probe must inherit the adjacent exact dense probe' }
           if ((Get-Content -LiteralPath $dense -TotalCount 1).Trim() -ne 'extends "rc7_combat_feedback_capture.gd"') { throw 'Dense probe must inherit the adjacent exact real-entry helper' }
           $probeBlobs = [ordered]@{}
-          foreach ($path in @($script,$dense,$helper)) {
+          foreach ($path in @($script,$paletteBase,$dense,$helper)) {
             $name = Split-Path -Leaf $path
             $actualBlob = (git hash-object -- $path).Trim()
             if ($LASTEXITCODE -ne 0 -or $actualBlob -notmatch '^[0-9a-f]{40}$') { throw "Cannot bind exact probe blob: $name" }
@@ -341,6 +343,7 @@ jobs:
           $bindings = @{}
           $results = @{}
           $hudResults = @{}
+          $paletteResults = @{}
           foreach ($kind in @('baseline','candidate')) {
             $folder = if ($kind -eq 'baseline') { 'lifecycle-baseline' } else { 'lifecycle-pack' }
             $timing = Get-Content -LiteralPath (Join-Path $env:RUNNER_TEMP "$folder/packaging-timing.json") -Raw | ConvertFrom-Json
@@ -414,6 +417,38 @@ jobs:
                     if ((Get-FileHash -LiteralPath $opaqueFile -Algorithm SHA256).Hash -ne (Get-FileHash -LiteralPath $restoredFile -Algorithm SHA256).Hash) { throw "Actual $kind HUD opaque/restored PNG mismatch: $hudStyle" }
                   }
                   $hudResults[$kind] = [ordered]@{ status='observed'; source=$row.source; receipts_sha256=$row.receipts_sha256; semantic_state_sha256=$row.semantic_state_sha256; time=$row.time; observations=$row.hud_backing_trial }
+                  $sweep = $row.hud_palette_alpha_sweep
+                  if ($null -eq $sweep -or @($sweep.styles).Count -ne 4 -or -not $sweep.all_restored -or $sweep.production_mutation -ne $false -or $sweep.human_readability_qualified -ne $false) { throw "Actual $kind HUD palette sweep missing or not restored" }
+                  foreach ($paletteStyle in @('standard','contrast','reduced','low')) {
+                    $paletteRows = @($sweep.styles | Where-Object { $_.style -eq $paletteStyle })
+                    if ($paletteRows.Count -ne 1) { throw "Actual $kind HUD palette sweep missing style: $paletteStyle" }
+                    $paletteRow = $paletteRows[0]
+                    if ($paletteRow.actual_hud_high_contrast -ne ($paletteStyle -eq 'contrast') -or -not $paletteRow.opaque_clone_equal -or -not $paletteRow.restored_equal -or -not $paletteRow.geometry_equal -or $paletteRow.opaque_sha256 -notmatch '^[0-9a-f]{64}$' -or $paletteRow.clear_sha256 -notmatch '^[0-9a-f]{64}$' -or $paletteRow.restored_sha256 -ne $paletteRow.opaque_sha256 -or $paletteRow.opaque_panel_sha256 -notmatch '^[0-9a-f]{64}$' -or $paletteRow.palette_pixels.white -lt 0 -or $paletteRow.palette_pixels.cyan -lt 0 -or @($paletteRow.trials).Count -ne 3) { throw "Actual $kind HUD palette config, geometry or restoration incomplete: $paletteStyle" }
+                    $oldHud = @($row.hud_backing_trial | Where-Object { $_.style -eq $paletteStyle })[0]
+                    if ($paletteRow.source_actor_id -ne $oldHud.source_actor_id -or $paletteRow.actor_roi -ne $oldHud.actor_roi -or $paletteRow.panel_rect -ne $oldHud.panel_rect) { throw "Actual $kind HUD sweep changed prior actual actor ROI/geometry: $paletteStyle" }
+                    if ($paletteRow.source_actor_id -and @($row.actual_state.game.actors | Where-Object { $_[1] -eq $paletteRow.source_actor_id }).Count -ne 1) { throw "Actual $kind HUD sweep actor ownership mismatch: $paletteStyle" }
+                    foreach ($alpha in @(0.60,0.70,0.82)) {
+                      $alphaRows = @($paletteRow.trials | Where-Object { [double]$_.alpha -eq $alpha })
+                      if ($alphaRows.Count -ne 1) { throw "Actual $kind HUD sweep missing opacity: $paletteStyle $alpha" }
+                      $trialRow = $alphaRows[0]
+                      if ($trialRow.alternative_sha256 -notmatch '^[0-9a-f]{64}$' -or $trialRow.outside_changes -ne 0 -or $trialRow.changed_pixels -lt 0 -or $trialRow.core_ink_pixels -le 0 -or $trialRow.core_ink_changed_pixels -lt 0 -or $trialRow.core_ink_changed_pixels -gt $trialRow.core_ink_pixels -or $trialRow.contrast_samples -le 0 -or $trialRow.min_opaque_neighbor_contrast -lt 1 -or $trialRow.min_opaque_neighbor_contrast -gt 21 -or $trialRow.min_trial_neighbor_contrast -lt 1 -or $trialRow.min_trial_neighbor_contrast -gt 21 -or $trialRow.meets_sampled_4_5_to_1 -ne ($trialRow.min_trial_neighbor_contrast -ge 4.5) -or $trialRow.human_readability_qualified -ne $false -or $trialRow.overlapping_actor_roi_revealable_backing_pixels -lt 0 -or $trialRow.overlapping_actor_roi_revealed_backing_pixels -lt 0 -or $trialRow.overlapping_actor_roi_revealed_backing_pixels -gt $trialRow.overlapping_actor_roi_revealable_backing_pixels -or $trialRow.salient_backing_pixels -lt 0 -or $trialRow.salient_reference_delta -lt 0 -or $trialRow.salient_trial_delta -lt 0 -or $trialRow.salient_reveal_fraction -lt 0 -or $trialRow.salient_reveal_fraction -gt 1.05) { throw "Actual $kind HUD sweep contrast/reveal schema invalid: $paletteStyle $alpha" }
+                      if ($trialRow.salient_reference_delta -gt 0) {
+                        if ([math]::Abs($trialRow.salient_reveal_fraction - ($trialRow.salient_trial_delta / $trialRow.salient_reference_delta)) -gt 0.000001 -or $trialRow.salient_backing_pixels -le 0) { throw "Actual $kind HUD sweep measured reveal ratio invalid: $paletteStyle $alpha" }
+                      } elseif ($trialRow.salient_backing_pixels -ne 0 -or $trialRow.salient_trial_delta -ne 0 -or $trialRow.salient_reveal_fraction -ne 0) { throw "Actual $kind HUD sweep claims salient reveal without a reference: $paletteStyle $alpha" }
+                      if (-not $paletteRow.source_actor_id -and ($trialRow.overlapping_actor_roi_revealable_backing_pixels -ne 0 -or $trialRow.overlapping_actor_roi_revealed_backing_pixels -ne 0 -or $trialRow.salient_backing_pixels -ne 0)) { throw "Actual $kind HUD sweep source-associated reveal claimed without actor: $paletteStyle $alpha" }
+                    }
+                    foreach ($variant in @('opaque','clear-backing','alpha-60','alpha-70','alpha-82','restored')) {
+                      $file = Join-Path $out "normal-hud-palette-$paletteStyle-$variant.png"
+                      if (-not (Test-Path -LiteralPath $file -PathType Leaf) -or (Get-Item -LiteralPath $file).Length -le 0) { throw "Actual $kind HUD sweep screenshot absent: $paletteStyle $variant" }
+                    }
+                    $opaqueFile = Join-Path $out "normal-hud-palette-$paletteStyle-opaque.png"
+                    $restoredFile = Join-Path $out "normal-hud-palette-$paletteStyle-restored.png"
+                    if ((Get-FileHash -LiteralPath $opaqueFile -Algorithm SHA256).Hash -ne (Get-FileHash -LiteralPath $restoredFile -Algorithm SHA256).Hash) { throw "Actual $kind HUD sweep opaque/restored PNG mismatch: $paletteStyle" }
+                  }
+                  $standardPalette = @($sweep.styles | Where-Object { $_.style -eq 'standard' })[0]
+                  $contrastPalette = @($sweep.styles | Where-Object { $_.style -eq 'contrast' })[0]
+                  if ($contrastPalette.palette_pixels.white -le $standardPalette.palette_pixels.white -or $contrastPalette.palette_pixels.cyan -ge $standardPalette.palette_pixels.cyan -or $contrastPalette.opaque_panel_sha256 -eq $standardPalette.opaque_panel_sha256) { throw "Actual $kind High Contrast HUD palette pixel difference missing" }
+                  $paletteResults[$kind] = [ordered]@{ status='observed'; source=$row.source; receipts_sha256=$row.receipts_sha256; semantic_state_sha256=$row.semantic_state_sha256; time=$row.time; sweep=$sweep }
                 }
                 foreach ($style in @('standard','contrast','reduced','low')) {
                   $view = @($row.styles | Where-Object { $_.style -eq $style })
@@ -426,6 +461,10 @@ jobs:
             if (-not $hudResults.ContainsKey($kind)) {
               $hudResults[$kind] = [ordered]@{ status='not_observed'; observations=@() }
               Write-Warning "Actual $kind Normal dense HUD comparison not observed; no HUD backing conclusion."
+            }
+            if (-not $paletteResults.ContainsKey($kind)) {
+              $paletteResults[$kind] = [ordered]@{ status='not_observed' }
+              Write-Warning "Actual $kind Normal dense HUD palette sweep not observed; no production opacity conclusion."
             }
             if ((Get-FileHash -LiteralPath $env:PERF_FIXTURE -Algorithm SHA256).Hash.ToLowerInvariant() -ne $fixtureSha) { throw 'Dense witness fixture mutated' }
             $results[$kind] = $result
@@ -478,6 +517,17 @@ jobs:
             production_mutation=$false
             human_readability_qualified=$false
           } | ConvertTo-Json -Depth 60 | Out-File (Join-Path $proof 'paired-hud-backing-witness.json') -Encoding utf8
+          [ordered]@{
+            schema=1
+            bindings=$bindings
+            probe_blobs=$probeBlobs
+            fixture_sha256=$fixtureSha
+            baseline=$paletteResults.baseline
+            candidate=$paletteResults.candidate
+            actual_palette_layout_restoration_verified=($paletteResults.baseline.status -eq 'observed' -and $paletteResults.candidate.status -eq 'observed')
+            production_mutation=$false
+            human_readability_qualified=$false
+          } | ConvertTo-Json -Depth 60 | Out-File (Join-Path $proof 'paired-hud-palette-alpha-sweep.json') -Encoding utf8
       # Optional audio mixer diagnosis, on the separate Expert Bullet worker.
       # Never substitute for the earlier lifecycle/progression/qualification gates.
       - name: Capture actual authored combat audio bus mix
@@ -718,6 +768,95 @@ jobs:
           if ($strict) {
             if (-not $strictPassed) { throw 'Strict matched source/export warning routing regression or prior mismatch not reproduced' }
           } elseif (-not $observedMismatch) { Write-Warning 'No causal export-only warning mute mismatch established; do not infer a routing fix' }
+      - name: Capture actual six-sector flagship score and Retry
+        if: matrix.mode == 'expert' && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && contains(github.event.pull_request.labels.*.name, 'rc7-flagship-score-probe')
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          $out = Join-Path $env:RUNNER_TEMP 'lifecycle-evidence/native-flagship-score'
+          $profile = Join-Path $env:RUNNER_TEMP 'native-flagship-score-profile'
+          $env:APPDATA = $profile
+          $env:LOCALAPPDATA = Join-Path $profile 'local'
+          $env:XDG_DATA_HOME = $profile
+          $env:XDG_CONFIG_HOME = Join-Path $profile 'config'
+          $env:XDG_CACHE_HOME = Join-Path $profile 'cache'
+          New-Item -ItemType Directory -Force $out, $profile | Out-Null
+          $script = (Resolve-Path tools/rc7_flagship_score_route_probe.gd).Path
+          $pack = Join-Path $env:RUNNER_TEMP 'lifecycle-pack/ProjectStarfall.pck'
+          $commit = (git rev-parse HEAD).Trim()
+          $tree = (git rev-parse 'HEAD^{tree}').Trim()
+          $packHash = (Get-FileHash -LiteralPath $pack -Algorithm SHA256).Hash.ToLowerInvariant()
+          $timing = Get-Content -LiteralPath (Join-Path $env:RUNNER_TEMP 'lifecycle-pack/packaging-timing.json') -Raw | ConvertFrom-Json
+          if ($timing.commit -ne $commit -or $timing.tree -ne $tree -or $timing.pack_sha256 -ne $packHash -or $timing.engine -ne '4.7.2.stable.official.ed1daf0bf') { throw 'Exact current candidate pack identity required' }
+          $log = & "$env:GODOT_EXACT" --audio-driver Dummy --main-pack $pack --max-fps 60 --script $script 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          $log | Out-File (Join-Path $out 'verification.log') -Encoding utf8
+          $marker = 'RC7 AUDIO C08 FLAGSHIP SCORE '
+          $markers = @($log | Select-String ('^' + $marker))
+          $result = if ($markers.Count -eq 1) { $markers[0].Line.Substring($marker.Length) | ConvertFrom-Json } else { $null }
+          $errors = @($log | Select-String 'SCRIPT ERROR:|^ERROR:|ObjectDB instances were leaked at exit|resources still in use at exit')
+          $valid = $code -eq 0 -and $markers.Count -eq 1 -and $errors.Count -eq 0 -and $result.display -eq 'Windows' -and $result.cyclic_export -and $result.profile_unchanged -and $result.failures -eq 0 -and $result.mix_rate -gt 0 -and $result.routes.Count -eq 6
+          if (($result.profile_before | ConvertTo-Json -Depth 10 -Compress) -ne ($result.profile_after | ConvertTo-Json -Depth 10 -Compress)) { $valid = $false }
+          $expected = [ordered]@{
+            orbital_defense = @(3,'warden_victory','warden_encounter')
+            dead_colony = @(6,'foundry_sentinel')
+            crimson_nebula = @(8,'veil_frigate')
+            the_hive = @(8,'brood_regent')
+            event_horizon = @(9,'gravity_custodian')
+            final_armada = @(9,'command_bastion')
+          }
+          $labels = @('sector_entry','flagship_entry','retry_sector','retry_flagship')
+          $phaseCount = 0
+          foreach ($route in $expected.Keys) {
+            $matches = @($result.routes | Where-Object { $_.sector -eq $route })
+            if ($matches.Count -ne 1) { $valid = $false; continue }
+            $row = $matches[0]
+            $rank = $expected[$route][0]
+            $boss = $expected[$route][1]
+            $bossScene = if ($expected[$route].Count -gt 2) { $expected[$route][2] } else { $boss }
+            if ($route -eq 'orbital_defense') {
+              if (@($row.iron_warden_identity).Count -ne 2 -or @($row.iron_warden_identity | Where-Object { $_ -eq $true }).Count -ne 2) { $valid = $false }
+            } elseif (@($row.iron_warden_identity).Count -ne 0) { $valid = $false }
+            if ($row.rank -ne $rank -or $row.phases.Count -ne 4) { $valid = $false; continue }
+            foreach ($entry in @($row.initial,$row.retry)) {
+              if ($entry.route -ne $route -or -not $entry.nonbanking -or -not $entry.actual_boss_practice -or -not $entry.attempt_seed_present -or $entry.seed_hash -notmatch '^[0-9a-f]{64}$' -or [string]::IsNullOrEmpty($entry.seed_root) -or $entry.terminal_scene -notlike "*/$bossScene.tscn") { $valid = $false }
+              if ($entry.budget_present -and ($entry.budget_receipt_hash -notmatch '^[0-9a-f]{64}$' -or $entry.budget_total_q -lt 0)) { $valid = $false }
+            }
+            for ($i=0; $i -lt 4; $i++) {
+              $phaseCount++
+              $phase = $row.phases[$i]
+              $isBoss = $i % 2 -eq 1
+              $key = if ($isBoss) { $route + '_boss' } else { $route }
+              if ($phase.label -ne $labels[$i] -or $phase.key -ne $key -or $phase.key_observed_ms -lt 0 -or $phase.selected_frames -le 0 -or $phase.wall_seconds -le 0 -or $phase.last_game_time -lt $phase.first_game_time) { $valid = $false }
+              if ($isBoss) {
+                if ($phase.terminal_script -notlike "*/$boss.gd" -or $phase.terminal_observed_ms -lt 0 -or $phase.key_observed_ms + 40 -lt $phase.terminal_observed_ms) { $valid = $false }
+              } elseif (-not [string]::IsNullOrEmpty($phase.terminal_script)) { $valid = $false }
+              if ($phase.max_audible_score_voices -gt 2 -or $phase.max_other_music_voices -ne 0 -or $phase.settled.selected -ne $key -or $phase.settled.active_key -ne $key -or $phase.settled.active_bus -ne 'Music' -or $phase.settled.active_stream -ne "res://art/audio/rc7/$key.ogg" -or -not $phase.settled.playing -or $phase.settled.position -le 0 -or -not [string]::IsNullOrEmpty($phase.settled.other_key) -or $phase.settled.other_playing -or [math]::Abs([double]$phase.settled.active_gain_db + 9.0) -gt .02) { $valid = $false }
+              if ($i -gt 0 -and ($phase.overlap_frames -le 0 -or $phase.max_overlap_power_error -ge .025)) { $valid = $false }
+              foreach ($bus in @('Master','Music','Effects','Warning Signals')) {
+                $m = $phase.buses.PSObject.Properties[$bus].Value
+                if ($null -eq $m -or $m.discarded_frames -ne 0 -or $m.over_full_scale_samples -ne 0) { $valid = $false }
+              }
+              if ($phase.buses.Music.nonzero_frames -le 0 -or $phase.buses.Master.nonzero_frames -le 0) { $valid = $false }
+            }
+          }
+          if ($phaseCount -ne 24) { $valid = $false }
+          [ordered]@{
+            schema = 1
+            commit = $commit
+            tree = $tree
+            pack_sha256 = $packHash
+            audio_driver = 'Dummy'
+            physical_audio = $false
+            real_time_max_fps = 60
+            diagnostic_passed = [bool]$valid
+            exit_code = $code
+            phases = $phaseCount
+            result = $result
+            errors = @($errors | ForEach-Object { $_.Line })
+          } | ConvertTo-Json -Depth 30 | Out-File (Join-Path $out 'verification.json') -Encoding utf8
+          if (-not $valid) { throw 'Actual six-sector flagship score diagnostic incomplete; do not infer a production defect or fix' }
       - uses: actions/upload-artifact@v4
         with:
           name: rc7-lifecycle-${{ matrix.mode }}-${{ github.event.pull_request.head.sha || github.sha }}

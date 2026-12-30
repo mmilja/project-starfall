@@ -5,7 +5,7 @@ import re
 import tempfile
 import unittest
 from pathlib import Path
-from benchmark_rc7_headless_pairs import PAIRS, ROOT, case_actions, run_batch, run_command, verify
+from benchmark_rc7_headless_pairs import BENCHMARK_PAIRS, PAIRS, ROOT, case_actions, paired_log_hashes_match, run_batch, run_command, verify
 from run_rc7_headless_pair_gate import require_passed, run_required_pair
 from unittest.mock import patch
 
@@ -35,6 +35,66 @@ class HeadlessPairBenchmarkTest(unittest.TestCase):
                 self.assertTrue(run_batch(case_actions(godot, "paced-expert", work, "optional"), 2)["passed"])
                 self.assertCountEqual([c.args for c in run.call_args_list],
                     [([str(godot.resolve()), "--headless", "--path", "game", "--fixed-fps", "60", "--script", str(ROOT / "tools" / script), "res://rc/private_core_entry.tscn"], marker, work / f"optional-{Path(script).stem}.log", ROOT) for script, marker in expected])
+
+    def test_bullet_normal_hive_optional_only_exact_contract(self):
+        pair = "bullet-normal-hive"
+        self.assertNotIn(pair, PAIRS)
+        self.assertEqual(set(BENCHMARK_PAIRS), set(PAIRS) | {pair})
+        expected = (
+            ("r34_bullet_campaign_smoke.gd", r"^R34 full Bullet actual pairs=12 min=[0-9.]+ max_delta=[0-9.]+ entry=6 pressure_hits=[0-9]+ failures=0$"),
+            ("s13a_hive_strategy_campaign_smoke.gd", r"^S13a actual Hive strategic clears=2 failures=0$"),
+        )
+        self.assertEqual(BENCHMARK_PAIRS[pair], expected)
+        for (_, marker), line in zip(expected, [
+            "R34 full Bullet actual pairs=12 min=121.300 max_delta=0.062 entry=6 pressure_hits=1 failures=0",
+            "S13a actual Hive strategic clears=2 failures=0",
+        ]):
+            self.assertTrue(verify(0, line, marker))
+            self.assertFalse(verify(1, line, marker))
+            self.assertFalse(verify(0, line.replace("failures=0", "failures=1"), marker))
+            self.assertFalse(verify(0, line + "\nSCRIPT ERROR: bad", marker))
+            self.assertFalse(verify(0, line + "\nERROR: bad", marker))
+        with tempfile.TemporaryDirectory() as work:
+            work = Path(work)
+            godot = work / "godot-console.exe"
+            for workers in (1, 2):
+                with patch("benchmark_rc7_headless_pairs.run_command") as run:
+                    run.return_value = {"passed": True}
+                    self.assertTrue(run_batch(case_actions(godot, pair, work, "optional"), workers)["passed"])
+                    self.assertCountEqual([c.args for c in run.call_args_list],
+                        [([str(godot.resolve()), "--headless", "--path", "game", "--fixed-fps", "60", "--script", str(ROOT / "tools" / script), "res://rc/private_core_entry.tscn"], marker, work / f"optional-{Path(script).stem}.log", ROOT) for script, marker in expected])
+
+    def test_optional_exact_output_parity_requires_every_successful_row(self):
+        def result(hashes, passed=True):
+            return {"passed": passed, "cases": [{"log_sha256": value} for value in hashes]}
+        serial = result(["a", "b"])
+        self.assertTrue(paired_log_hashes_match({"serial": serial, "parallel": result(["a", "b"])}))
+        for parallel in (result(["a", "c"]), result(["b", "a"]), result(["a"]), result(["a", "b"], False)):
+            self.assertFalse(paired_log_hashes_match({"serial": serial, "parallel": parallel}))
+
+    def test_optional_bullet_hive_label_selection(self):
+        from ci_label_triggers_check import evaluate, group_value, unwrap
+        source = (ROOT / ".github/workflows/rc7-bullet-normal-hive-benchmark.yml").read_text()
+        condition, = re.findall(r"^    if: (.+)$", source, re.M)
+        group, = re.findall(r"^  group: (.+)$", source, re.M)
+        label = "rc7-headless-bullet-normal-hive"
+        for labels, event, own, added in itertools.product(
+            [[], [label], ["rc7-headless-pair-benchmark"], [label, "rc7-headless-pair-benchmark"]],
+            ["labeled", "synchronize", "reopened", "workflow_dispatch"], [False, True], [label, "other"],
+        ):
+            dispatch = event == "workflow_dispatch"
+            context = {"github.event_name": "workflow_dispatch" if dispatch else "pull_request",
+                "github.event.action": None if dispatch else event,
+                "github.event.label.name": added if event == "labeled" else None,
+                "github.event.pull_request.labels.*.name": None if dispatch else labels,
+                "github.event.pull_request.head.repo.full_name": None if dispatch else ("mmilja/project-starfall" if own else "fork/project-starfall"),
+                "github.event.pull_request.number": None if dispatch else 573,
+                "github.repository": "mmilja/project-starfall", "github.ref": "refs/heads/cycle8", "github.run_id": 9865,
+            }
+            valid = dispatch or (own and label in labels and (event != "labeled" or added == label))
+            self.assertEqual(bool(evaluate(unwrap(condition), context)), valid)
+            self.assertEqual(group_value(group, context), "rc7-bullet-normal-hive-" +
+                             ((context["github.ref"] if dispatch else "573") if valid else "ignored-9865"))
 
     def test_optional_label_selection(self):
         from ci_label_triggers_check import evaluate, group_value, unwrap
