@@ -115,3 +115,14 @@ jobs:
             "$GODOT_EXACT" --headless --main-pack "$RUNNER_TEMP/menu-pack/ProjectStarfall.pck" --fixed-fps 60 --script "$GITHUB_WORKSPACE/tools/runtime_feedback_probe.gd" 2>&1 | tee "$RUNNER_TEMP/runtime.log"
           grep -Eq '^RUNTIME FEEDBACK .* comparisons=192 failures=0$' "$RUNNER_TEMP/runtime.log"
           if grep -Eq '^SCRIPT ERROR:|^ERROR:' "$RUNNER_TEMP/runtime.log"; then exit 1; fi
+
+      - name: Verify real current Lab and campaign recovery captions
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/lab-recovery-profile"
+          XDG_DATA_HOME="$RUNNER_TEMP/lab-recovery-profile" XDG_CONFIG_HOME="$RUNNER_TEMP/lab-recovery-profile" XDG_CACHE_HOME="$RUNNER_TEMP/lab-recovery-profile" \
+            "$GODOT_EXACT" --headless --main-pack "$RUNNER_TEMP/menu-pack/ProjectStarfall.pck" --fixed-fps 60 --script "$GITHUB_WORKSPACE/tools/rc7_lab_recovery_caption_smoke.gd" 2>&1 | tee "$RUNNER_TEMP/lab-recovery.log"
+          grep -q '^RC7 LAB RECOVERY actual_collections=5 failures=0$' "$RUNNER_TEMP/lab-recovery.log"
+          if grep -Eq '^SCRIPT ERROR:|^ERROR:' "$RUNNER_TEMP/lab-recovery.log"; then exit 1; fi
+

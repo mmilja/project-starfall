@@ -70,22 +70,31 @@ func measure()->void:
  if args.size()!=2 or not Dynamic.NormalRecipes.has(args[0]):fail("Expected route and output directory");return
  var route:String=args[0];var out:String=args[1]
  var count:=0
+ var profile_detail:=OS.get_environment("STARFALL_CERT_PHASE_TIMINGS")=="1"
  for row in Bank.rows():
   if row.route!=route:continue
   var t:=Time.get_ticks_usec()
+  var point:=t
+  var details:Dictionary={}
   var seed:=Seed.derive(row.root,StringName(row.director))
   var expert:bool=seed.director in [Seed.EXPERT,Seed.EXPERT_BULLET_CAMPAIGN]
   var dense:bool=seed.director in [Seed.BULLET_CAMPAIGN,Seed.EXPERT_BULLET_CAMPAIGN]
   var enemy:="%016x"%seed.enemy
+  if profile_detail:details["seed_setup_ms"]=ms(point);point=Time.get_ticks_usec()
   var dynamic:=Dynamic.compile(route,enemy,"r38_expert" if expert else Dynamic.NormalRecipes[route],false,false,20)
   if not dynamic.get("ok",false):fail("Dynamic "+row.root);return
+  if profile_detail:details["dynamic_compile_ms"]=ms(point);point=Time.get_ticks_usec()
   var density:=Density.compile(route,enemy,expert,expert,false,false,20) if dense else {}
   if dense and not density.get("ok",false):fail("Density "+row.root);return
+  if profile_detail:details["density_compile_ms"]=ms(point);point=Time.get_ticks_usec()
   var strategy:=Recipe.compile(density if dense else dynamic,seed)
   if not strategy.get("ok",false):fail("Strategy "+row.root);return
+  if profile_detail:details["strategy_compile_ms"]=ms(point);point=Time.get_ticks_usec()
   var envelope:={"dynamic":dynamic,"density":density,"strategy":strategy};envelope.make_read_only()
   if not checked(envelope,seed,row):fail("Independent source verification "+row.root);return
+  if profile_detail:details["original_checked_ms"]=ms(point);point=Time.get_ticks_usec()
   if not leaf_parity(envelope):fail("Original static leaf facts "+row.root);return
+  if profile_detail:details["original_leaf_ms"]=ms(point);point=Time.get_ticks_usec()
   var proof_ms:=ms(t);t=Time.get_ticks_usec()
   var graph:=Codec.new();var bytes:=graph.encode(envelope)
   if bytes.is_empty():fail("Encode "+row.root+": "+graph.error);return
@@ -95,14 +104,19 @@ func measure()->void:
   if decoded.is_empty():fail("Decode "+row.root+": "+loader.error);return
   loader=null
   var decode_ms:=ms(t);t=Time.get_ticks_usec()
+  if profile_detail:point=Time.get_ticks_usec()
   var manifest_signature:=Sig.signature(envelope)
   var topology_before:=topology(envelope);var topology_after:=topology(decoded)
+  if profile_detail:details["decoded_signature_topology_ms"]=ms(point);point=Time.get_ticks_usec()
   if Sig.signature(decoded)!=manifest_signature or topology_before!=topology_after or not checked(decoded,seed,row):fail("Independent decoded graph proof "+row.root);return
+  if profile_detail:details["decoded_checked_ms"]=ms(point);point=Time.get_ticks_usec()
   if not leaf_parity(decoded):fail("Decoded static leaf facts "+row.root);return
+  if profile_detail:details["decoded_leaf_ms"]=ms(point);point=Time.get_ticks_usec()
   # Re-encode decoded canonical graph, checking byte determinism in addition
   # to exact aliases, types, freezes and independent source signatures.
   var reencode:=Codec.new();var rebuilt:=reencode.encode(decoded)
   if rebuilt!=bytes:fail("Noncanonical graph encoding "+row.root+": "+reencode.error);return
+  if profile_detail:details["reencode_ms"]=ms(point);point=Time.get_ticks_usec()
   var decoded_proof_ms:=ms(t)
   var file_name:String=route+"-"+row.root+".cgraph"
   var file:=FileAccess.open(out.path_join(file_name),FileAccess.WRITE)
@@ -112,6 +126,7 @@ func measure()->void:
   count+=1
   print("CERTIFIED ROW ",JSON.stringify(index_row))
   print("CERTIFIED TIME ",JSON.stringify({"route":route,"root":seed.root,"proof_ms":proof_ms,"encode_ms":encode_ms,"decode_ms":decode_ms,"decoded_proof_ms":decoded_proof_ms}))
+  if profile_detail:print("CERTIFIED PHASES ",JSON.stringify({"route":route,"root":seed.root,"phases_ms":details}))
   graph=null;loader=null;reencode=null
  print("CERTIFIED DONE ",route," count=",count)
  quit(int(count!=8))

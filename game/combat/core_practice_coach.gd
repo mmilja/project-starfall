@@ -12,6 +12,8 @@ var lesson := Lesson.STEER
 var proof: Dictionary = {}
 var _sortie: Node
 var _panel: PanelContainer
+var _readout: VBoxContainer
+var _prompt_layout_pending:=false
 const Console := preload("res://rc/console_theme.gd")
 const CombatConsole := preload("res://rc/combat_console_skin.gd")
 var _lesson_icon: TextureRect
@@ -41,6 +43,10 @@ func _ready() -> void:
 	_panel.custom_minimum_size.x = 668
 	_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	hud.add_child(_panel)
+	if PrivateScope.cyclic_active():
+		_readout=hud.get_node("Readout") as VBoxContainer
+		_readout.sort_children.connect(_queue_prompt_layout)
+		_panel.minimum_size_changed.connect(_queue_prompt_layout)
 	_label = Label.new()
 	_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -72,6 +78,26 @@ func _apply_scale() -> void:
 	if PrivateScope.valid():
 		Console.apply(_panel,scale)
 		CombatConsole.paint_local_theme(_panel)
+	if PrivateScope.cyclic_active():_queue_prompt_layout()
+
+# Current HUD feedback rows appear and disappear between lessons. Anchor
+# below measured, visible content after its VBox layout, not a fixed y.
+func _queue_prompt_layout()->void:
+	if _prompt_layout_pending or not is_instance_valid(_readout):return
+	_prompt_layout_pending=true
+	_position_prompt.call_deferred()
+
+func _position_prompt()->void:
+	_prompt_layout_pending=false
+	if not is_instance_valid(_panel) or not is_instance_valid(_readout):return
+	var hud:=_panel.get_parent() as Control
+	var y:=132.0
+	for child in _readout.get_children():
+		if child is Control and child.is_visible_in_tree():
+			y=maxf(y,child.get_global_rect().end.y-hud.get_global_rect().position.y+8.0)
+	if not is_equal_approx(_panel.position.y,y):_panel.position.y=y
+	var wanted_height:=_panel.get_combined_minimum_size().y
+	if not is_equal_approx(_panel.size.y,wanted_height):_panel.size.y=wanted_height
 
 func _process(_delta: float) -> void:
 	_panel.visible = not get_tree().paused and not _sortie._defeat_menu.visible
@@ -266,9 +292,9 @@ func _show() -> void:
 		Lesson.SHIELD:
 			_label.text = "Fly into the falling shield."
 		Lesson.ABSORB:
-			_label.text = "Let a practice shot hit your shield."
+			_label.text = "Let a shot hit your shield." if PrivateScope.cyclic_active() else "Let a practice shot hit your shield."
 		Lesson.RANK_LOSS:
-			_label.text = "Let a shot hit the ship. Notice the lost tier."
+			_label.text = "Take one hit to lose a tier." if PrivateScope.cyclic_active() else "Let a shot hit the ship. Notice the lost tier."
 		Lesson.RECOVER:
 			_label.text = "Collect the falling upgrade to regain a tier."
 		Lesson.RAIL:
