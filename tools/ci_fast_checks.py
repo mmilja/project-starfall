@@ -25,6 +25,12 @@ RC7_PARALLEL_SMOKE = "rc7_parallel_sector_smoke.gd"
 RC7_PROGRESSION = Path(".github/workflows/rc7-parallel-progression-probe.yml")
 RC7_PROGRESSION_SMOKE = "rc7_parallel_progression_smoke.gd"
 RC7_LOCAL_SMOKES = (
+    (Path(".github/workflows/rc7-result-navigation-check.yml"), (
+        "rc7_result_navigation_smoke.gd", "rc7-result-navigation-check", "RC7 RESULT NAVIGATION actual_expert_replay=1 actual_bullet_replays=2",
+        ("scenario: [replays, expert, bullet]", "matrix.scenario == 'replays'", "d47503250c0d395c93528f2edd1a93363ba6acdbfc9c9bfec236115dd975b0dd", "sha256sum -c -", "set -euo pipefail"))),
+    (Path(".github/workflows/rc7-result-navigation-check.yml"), (
+        "rc7_campaign_offer_navigation_smoke.gd", "rc7-result-navigation-check", "RC7 CAMPAIGN OFFER mode=$MODE clears=6",
+        ("scenario: [replays, expert, bullet]", "matrix.scenario != 'replays'", "MODE: ${{ matrix.scenario }}", "set -euo pipefail"))),
     (Path(".github/workflows/rc7-menu-ui-check.yml"), (
         "rc7_campaign_tabs_smoke.gd", "rc7-menu-ui-check", "CAMPAIGN TABS checks=",
         ("d47503250c0d395c93528f2edd1a93363ba6acdbfc9c9bfec236115dd975b0dd", "sha256sum -c -", "set -euo pipefail"))),
