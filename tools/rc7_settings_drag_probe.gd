@@ -63,10 +63,16 @@ func measure()->void:
 	var effects:HSlider=menu.options.find_child("Effects",true,false)
 	var warning:HSlider=menu.options.find_child("WarningSignals",true,false)
 	if not live.profile.settings.has("Warning Signals"):
+		var initial_warning:float=warning.value
+		var warning_readout:Label=warning.get_parent().get_node("SettingReadout")
+		check(warning.accessibility_description=="Follows Effects until adjusted.","Inherited warning slider explains its actual linkage")
 		effects.drag_started.emit();effects.value=64
+		check(warning.value==64 and warning_readout.text=="64%","Inherited warning slider and readout follow actual preview")
 		check(absf(AudioServer.get_bus_volume_db(AudioServer.get_bus_index("Warning Signals"))-linear_to_db(.64))<.01 and not live.profile.settings.has("Warning Signals"),"Legacy warning fallback previews without persisting an explicit warning preference")
 		effects.drag_ended.emit(false)
+		check(warning.value==initial_warning and warning_readout.text=="%d%%"%roundi(initial_warning) and not live.profile.settings.has("Warning Signals"),"Canceled preview restores inherited slider and readout")
 	warning.value=75;effects.value=40
+	check(warning.value==75 and warning.get_parent().get_node("SettingReadout").text=="75%" and warning.accessibility_description=="Independent of effects.","Explicit warning remains independent in actual UI")
 	check(live.profile.settings.get("Warning Signals")==75 and live.profile.settings.get("Effects")==40 and absf(AudioServer.get_bus_volume_db(AudioServer.get_bus_index("Warning Signals"))-linear_to_db(.75))<.01,"Independent warning and effects sliders")
 	menu._settings("Accessibility");await process_frame
 	var brightness:HSlider=menu.options.find_child("BackgroundBrightness",true,false)

@@ -329,7 +329,15 @@ func _refresh() -> void:
 			packet_hint.text="Load a valid seed to select a self-contained packet."
 			if info.ok:status.text="Choose an encounter first."
 	else:packet_hint.text=""
-	if calibration.button_pressed and info.ok and (not isolate.button_pressed or selected):
+	if Scope.cyclic_active():
+		status.tooltip_text=""
+		status.accessibility_description=""
+	if Scope.cyclic_active() and mode.get_selected_metadata()==Lab.STRESS_MODE and info.ok and (not isolate.button_pressed or selected):
+		var stress_help:="Eligible ordinary muzzle shots have a slower companion; other attacks are unchanged. Practice only."
+		status.text=("L42 finite" if _pressure_revision()==20 else _calibration_name())+" · full warnings · double eligible shots" if calibration.button_pressed else "Bullet Hell ×2 · double eligible shots"
+		status.tooltip_text=stress_help
+		status.accessibility_description=stress_help
+	elif calibration.button_pressed and info.ok and (not isolate.button_pressed or selected):
 		status.text="L42 finite comparison · full warnings" if Scope.cyclic_active() and _pressure_revision()==20 else _calibration_name()+" calibrated source · full warnings and no records."
 	elif mode.get_selected_metadata()==Lab.STRESS_MODE and info.ok and (not isolate.button_pressed or selected):
 		status.text="Experimental pressure test · ordinary muzzle shots have a slower companion. No records."

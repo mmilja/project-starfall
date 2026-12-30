@@ -2090,6 +2090,7 @@ jobs:
       - name: Verify native extracted private Core RC (no private artifact upload)
         shell: pwsh
         run: |
+          $env:STARFALL_PACKAGE_TIMINGS = '1'
           $log = python tools/package_private_rc.py --godot "$env:GODOT_EDITOR" --output-dir "$env:RUNNER_TEMP/private-core-rc" --verify --verify-phase pack 2>&1
           $code = $LASTEXITCODE
           $log | Write-Output
@@ -3042,6 +3043,7 @@ jobs:
       - name: Verify private Core RC source editor entry and ordinary save isolation
         shell: pwsh
         run: |
+          $env:STARFALL_PACKAGE_TIMINGS = '1'
           $log = python tools/package_private_rc.py --godot "$env:GODOT_EDITOR" --output-dir "$env:RUNNER_TEMP/private-core-source" --verify --verify-phase source 2>&1
           $code = $LASTEXITCODE
           $log | Write-Output

@@ -129,6 +129,24 @@ func check_cards(shell:Node,normal:bool,scroll:ScrollContainer)->void:
 		check(summary.get_index()>picker.get_index(),"Equipment selector precedes explanatory text "+slot)
 		check(not picker.accessibility_name.is_empty() and not picker.accessibility_description.is_empty(),"Accessible selected equipment "+slot)
 		check(picker.get_item_icon(picker.selected)!=null,"Selected actual module gear icon "+slot)
+		var preview:=shell.find_child("FitPreview",true,false) as Control
+		var module_label:String=preload("res://rc/campaign_fit_view.gd").module_label(picker.get_selected_metadata())
+		check(module_label in preview.accessibility_description,"Preview announces visible catalog name "+slot)
+		if slot=="Utility" and picker.item_count>1:
+			var original_utility:=picker.selected
+			var alternate:=-1
+			for index in picker.item_count:
+				if index!=original_utility and not picker.is_item_disabled(index):alternate=index;break
+			# A fresh profile can list only disabled locked options. Never
+			# forge their selection; exercise the real popup only if available.
+			if alternate>=0:
+				picker.get_popup().index_pressed.emit(alternate)
+				check(picker.selected==alternate,"Actual selectable owned utility is fitted")
+				var label:String=preload("res://rc/campaign_fit_view.gd").module_label(picker.get_selected_metadata())
+				check(label in preview.accessibility_description,"Changing actual utility refreshes canonical accessible name")
+				picker.get_popup().index_pressed.emit(original_utility)
+				check(module_label in preview.accessibility_description,"Restored utility restores accessible name")
+
 		var scale:int=root.get_node("LocalProfile").profile.settings.get("UI scale",100)
 		check(picker.get_popup().get_theme_font_size("font_size")==roundi(18*scale/100.0),"Actual gear popup respects accessible UI scale "+slot)
 		for control in [card]+card.find_children("*","Control",true,false):
@@ -172,6 +190,12 @@ func check_fixed_header(shell:Node,launch:Button,back:Button,scroll:ScrollContai
 	check(preview!=null and not preview.accessibility_name.is_empty() and not preview.accessibility_description.is_empty(),"Fitting preview has accessible state")
 	check(source!=null and rank!=null and source.get_global_rect().position.y<rank.get_global_rect().position.y,"Fitting source before artwork-only tier")
 	check(source!=null and source.accessibility_name=="Fitting source" and source.allow_reselect and rank!=null and "preview" in rank.accessibility_name.to_lower(),"Fitting and artwork-only controls distinct")
+	var original_rank:=rank.value
+	rank.value=30
+	check("Tier 30 artwork preview" in preview.accessibility_description,"Rank preview announces actual displayed tier")
+	rank.value=original_rank
+	check("Tier %d artwork preview"%roundi(original_rank) in preview.accessibility_description,"Restored preview announces original tier")
+
 	var scale:int=root.get_node("LocalProfile").profile.settings.get("UI scale",100)
 	if scale==100:
 		var primary_picker:=shell.find_child("FitPrimary",true,false) as OptionButton
@@ -617,6 +641,23 @@ func verify()->void:
 		utility.select(original_utility);utility.item_selected.emit(original_utility)
 		check(lab.draft()==initial_draft,"Lab temporary caption check restores exact draft")
 		check(not lab.boss.disabled or not lab.boss.tooltip_text.is_empty(),"Unavailable boss-only option explains reason")
+		var saved_mode:int=lab.mode.selected
+		var saved_calibration:bool=lab.calibration.button_pressed
+		var saved_isolate:bool=lab.isolate.button_pressed
+		if saved_isolate:await activate(lab.isolate)
+		for index in lab.mode.item_count:
+			if lab.mode.get_item_metadata(index)=="Bullet Hell ×2":
+				lab.mode.select(index);lab.mode.item_selected.emit(index);break
+		if not lab.calibration.button_pressed:await activate(lab.calibration)
+		check("L42 finite" in lab.status.text and "double eligible shots" in lab.status.text and "slower companion" in lab.status.accessibility_description,"Calibrated stress mode discloses both mechanics")
+		if scale==175:await capture_panel("lab-stress-calibrated-175")
+		await activate(lab.calibration)
+		check("Bullet Hell ×2" in lab.status.text and "double eligible shots" in lab.status.text,"Uncalibrated stress explains eligible companion shots")
+		if lab.calibration.button_pressed!=saved_calibration:await activate(lab.calibration)
+		lab.mode.select(saved_mode);lab.mode.item_selected.emit(saved_mode)
+		if lab.isolate.button_pressed!=saved_isolate:await activate(lab.isolate)
+		check(not lab._packet_load_pending,"Mode and calibration caption checks never prepare a source")
+
 		var launch:Button=lab.launch
 		check(Rect2(Vector2.ZERO,root.get_visible_rect().size).encloses(launch.get_global_rect()) and not lab.page.is_ancestor_of(launch),"Visible fixed Lab launch action scale=%d rect=%s viewport=%s"%[scale,launch.get_global_rect(),root.get_visible_rect()])
 		var back_action:Button=launch.get_parent().get_child(0)
@@ -672,6 +713,22 @@ func verify()->void:
 			lab.launch.pressed.emit();await scene_changed;await process_frame
 			var sortie_lab:=current_scene
 			check(sortie_lab.is_private_lab() and sortie_lab._lab_packet_spec.number==3 and sortie_lab._lab_packet_spec.row.wave==expected_wave and sortie_lab.run.primary_tier==expected_rank and lab_before==sortie_lab._core_record_probe_store.profile,"Actual selected exact packet and rank launch, nonbanking profile")
+			live.profile.settings["UI scale"]=175
+			sortie_lab.apply_ui_scale();sortie_lab._show_lab_packet_result(false)
+			await process_frame;await process_frame
+			var repeat:=sortie_lab.get_node("%RetryButton") as Button
+			var return_button:=sortie_lab.get_node("%DefeatReturnButton") as Button
+			var viewport:=root.get_visible_rect()
+			check(repeat.text=="Repeat encounter" and return_button.text=="Back to Test Lab" and repeat.tooltip_text=="Repeat the same seed, packet and fitting.","Actual isolated result names precise repeat and return actions")
+			caption_visible(repeat);caption_visible(return_button)
+			check(viewport.encloses(repeat.get_global_rect()) and viewport.encloses(return_button.get_global_rect()) and not repeat.get_global_rect().intersects(return_button.get_global_rect()),"Isolated Lab result actions fit at 175%")
+			check("seed 3" in sortie_lab.get_node("%FinalScore").text and String(expected_wave) in sortie_lab.get_node("%FinalScore").text,"Isolated result describes exact seed and wave")
+			await capture_panel("lab-result-175")
+			var exact_draft:Dictionary=sortie_lab._lab_packet_draft.duplicate(true)
+			repeat.pressed.emit();await scene_changed;await process_frame;await process_frame
+			sortie_lab=current_scene
+			check(sortie_lab.is_private_lab() and sortie_lab._lab_packet_spec.number==3 and sortie_lab._lab_packet_spec.row.wave==expected_wave and sortie_lab.run.primary_tier==expected_rank and sortie_lab._lab_packet_draft==exact_draft and lab_before==sortie_lab._core_record_probe_store.profile,"Actual Repeat preserves exact lab seed, packet, rank, draft and nonbanking profile")
+			live.profile.settings["UI scale"]=100;sortie_lab.apply_ui_scale()
 			var lab_nav:=sortie_lab.get_node("Navigation")
 			lab_nav._pause();await process_frame;await process_frame
 			var lab_return:Button

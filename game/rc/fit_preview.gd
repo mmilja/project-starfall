@@ -64,7 +64,7 @@ func set_draft(draft: Dictionary) -> void:
 		tier_model=TierVisual.describe(draft.gear.primary,preview_tier)
 		_valid = _fittings._gear == draft.gear
 	_fittings.visible = _valid
-	accessibility_description=("Tier %d artwork preview. Primary %s; secondary %s, path %s; utility %s, path %s."%[preview_tier,_draft.gear.primary.replace("_"," ").capitalize(),_draft.gear.secondary.replace("_"," ").capitalize(),_draft.get("secondary_path","Stock"),_draft.gear.utility.replace("_"," ").capitalize(),_draft.get("utility_path","Stock")]) if _valid else "Unavailable fitting."
+	accessibility_description=("Tier %d artwork preview. Primary %s; secondary %s, path %s; utility %s, path %s."%[preview_tier,_draft.gear.primary.replace("_"," ").capitalize(),_draft.gear.secondary.replace("_"," ").capitalize(),_draft.get("secondary_path","Stock"),Fit.Utility.LABELS.get(_draft.gear.utility,_draft.gear.utility.replace("_"," ").capitalize()) if preload("res://rc/private_scope.gd").cyclic_active() else _draft.gear.utility.replace("_"," ").capitalize(),_draft.get("utility_path","Stock")]) if _valid else "Unavailable fitting."
 	tier_preview_changed.emit(String(tier_model.get("label","Unavailable")) if _valid else "Unavailable")
 	_layout()
 

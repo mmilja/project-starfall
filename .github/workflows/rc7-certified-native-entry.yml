@@ -65,6 +65,7 @@ jobs:
           if ((git rev-parse HEAD).Trim() -ne $env:HEAD_SHA) { throw 'Wrong candidate commit' }
           $version = & $env:GODOT_EDITOR --version
           if ($LASTEXITCODE -ne 0 -or $version -notmatch '^4\.7\.2\.stable\.official\.ed1daf0bf') { throw 'Incorrect editor version' }
+          $env:STARFALL_PACKAGE_TIMINGS = '1'
           python tools/package_rc7_l42_cyclic.py --godot "$env:GODOT_EDITOR" --output-dir "$env:RUNNER_TEMP/certified-native-package" --certified-workers 2
           if ($LASTEXITCODE -ne 0) { throw 'Native certification failed' }
       - name: Verify four-mode real entry and fallback on the same pack
@@ -87,5 +88,6 @@ jobs:
             ${{ runner.temp }}/certified-entry-evidence/**/*.log
             ${{ runner.temp }}/certified-native-package/**/*.log
             ${{ runner.temp }}/certified-native-package/certified-source-proof.json
+            ${{ runner.temp }}/certified-native-package/packaging-timing.json
           if-no-files-found: warn
           retention-days: 7

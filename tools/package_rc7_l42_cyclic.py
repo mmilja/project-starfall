@@ -19,11 +19,13 @@ import urllib.request
 import zipfile
 if __package__:
     from .staged_import_retry import GodotCommandError, run_staged_import
+    from .packaging_timing import PackagingTiming
     from .rc7_certified_sources_package import (
         stage_certified_sources, bind_project_settings, verify_final_pack,
     )
 else:
     from staged_import_retry import GodotCommandError, run_staged_import
+    from packaging_timing import PackagingTiming
     from rc7_certified_sources_package import (
         stage_certified_sources, bind_project_settings, verify_final_pack,
     )
@@ -97,11 +99,13 @@ def main():
         raise ValueError(f"Incorrect editor: {engine}")
     commit, tree, game_tree = git("rev-parse","HEAD"), git("rev-parse","HEAD^{tree}"), git("rev-parse","HEAD:game")
     certified = not args.pack_only or args.certified_pack
+    timer = PackagingTiming("rc7_native_certified" if not args.pack_only else ("rc7_pack_certified" if certified else "rc7_pack_only"),
+                            {"commit":commit,"tree":tree,"game_tree":game_tree,"engine":engine})
     if certified:
         # Native qualification cannot execute tooling from a dirty working
         # tree while claiming the exact committed game source. Permit Git's
         # normal checkout newline conversion, but no substantive tool changes.
-        for name in ("package_rc7_l42_cyclic.py", "rc7_certified_sources_package.py", "hardening_pck_inventory.py", "staged_import_retry.py"):
+        for name in ("package_rc7_l42_cyclic.py", "rc7_certified_sources_package.py", "hardening_pck_inventory.py", "staged_import_retry.py", "packaging_timing.py"):
             committed = subprocess.check_output(["git", "show", f"{commit}:tools/{name}"], cwd=ROOT)
             if (ROOT / "tools" / name).read_bytes().replace(b"\r\n", b"\n") != committed.replace(b"\r\n", b"\n"):
                 raise RuntimeError(f"Dirty packaging tool: {name}")
@@ -109,6 +113,7 @@ def main():
         work = Path(workdir)
         with zipfile.ZipFile(io.BytesIO(subprocess.check_output(["git","archive","--format=zip","HEAD","game"],cwd=ROOT))) as z:
             z.extractall(work)
+        timer.mark("archive_and_extract")
         stage = work/"game"
         stage_project(stage, commit)
         dist = work/"dist"
@@ -130,9 +135,11 @@ def main():
         editor_env=os.environ.copy()
         if os.name!="nt":
             editor_env.update(XDG_CONFIG_HOME=env["XDG_CONFIG_HOME"],XDG_CACHE_HOME=env["XDG_CACHE_HOME"],XDG_DATA_HOME=env["XDG_DATA_HOME"])
+        timer.mark("stage_and_profile_setup")
         run_staged_import(
             lambda: run([godot,"--headless","--path",stage,"--editor","--import","--quit"],
                         editor_env,out/"import.log",work), stage, work, log=out/"import.log")
+        timer.mark("staged_import")
         exe=dist/"ProjectStarfall.exe"
         pack=dist/"ProjectStarfall.pck"
         index = certificate = None
@@ -150,15 +157,19 @@ def main():
                 editor_env,out/"certified-base-export.log",work)
             if not base_pack.is_file():
                 raise RuntimeError("Missing exact generator base pack")
+            timer.mark("certified_base_export")
             generator = work / "rc7_certified_sources_generate.gd"
             generator.write_bytes(subprocess.check_output(["git", "show", f"{commit}:tools/{generator.name}"], cwd=ROOT))
             index, certificate = stage_certified_sources(godot, base_pack, generator, stage,
                 work / "certified-shards", out, commit=commit, tree=tree, game_tree=game_tree,
                 engine=engine, workers=args.certified_workers)
+            timer.mark("certified_source_generation")
             bind_project_settings(stage, index, certificate)
+            timer.mark("bind_certified_settings")
         run([godot,"--headless","--path",stage,"--export-pack" if args.pack_only else "--export-release","Windows Desktop",pack if args.pack_only else exe],editor_env,out/"export.log",work)
         if not pack.is_file() or (not args.pack_only and not exe.is_file()):
             raise RuntimeError("Incomplete export")
+        timer.mark("final_export")
         proof={"commit":commit,"tree":tree,"game_tree":game_tree,"engine":engine,
                "candidate":"RC7-L42-Cyclic","pressure_revision":20,"banking_profile":NAME,
                "pack_sha256":sha(pack),"native_windows_entry_verified":False,
@@ -167,6 +178,7 @@ def main():
             packed = verify_final_pack(pack, index, certificate, base_pack=base_pack)
             if packed["final_pack_sha256"] != proof["pack_sha256"]:
                 raise RuntimeError("Final certified PCK changed")
+            timer.mark("verify_final_pack")
             # Independently observe actual project settings and feature flags
             # from that final export, not only the staged text or pack listing.
             binding = work / "rc7_certified_package_binding_probe.gd"
@@ -189,6 +201,7 @@ def main():
                 raise RuntimeError("Actual certified export binding failed: " + "\n".join(binding_lines)[-6000:])
             proof["certified_sources"] = {key: value for key, value in certificate.items() if key != "timings"}
             proof["certified_sources"].update(packed, actual_export_binding_verified=True)
+            timer.mark("actual_export_binding")
         else:
             proof["certified_sources"] = None
         if not args.pack_only:
@@ -216,16 +229,20 @@ def main():
             raise RuntimeError("An existing profile was overwritten")
         proof["isolated_export_entry_verified"]=True
         proof["native_windows_entry_verified"]=not args.pack_only
+        timer.mark("extracted_entry_and_profile_proof")
         if args.pack_only:
             shutil.copyfile(pack,out/pack.name)
             (out/"Build.json").write_text(json.dumps(proof,indent=2)+"\n",encoding="utf-8")
             print("RC7 L42 cyclic matching-editor pack smoke passed; not a native Windows build")
+            timer.mark("copy_pack_and_manifest")
+            timer.emit(out,proof)
             return
         for source,name in [("LICENSE.txt","Godot-LICENSE.txt"),("COPYRIGHT.txt","Godot-COPYRIGHT.txt")]:
             (dist/name).write_bytes(read_engine_notice(f"https://raw.githubusercontent.com/godotengine/godot/{VERSION}-stable/{source}"))
         (dist/"Credits.txt").write_text("Project Starfall: original project-created art and sound, AI-led development guided by human design and playtesting. Engine: Godot Engine contributors; see the bundled license and copyright notices.\n",encoding="utf-8")
         (dist/"Readme.txt").write_text("Project Starfall RC7 L42 Cyclic - experimental Windows x86-64 candidate\n\nExtract all files and launch ProjectStarfall.exe. Choose Campaign. This candidate uses L42 shared-base balance and certified recurring independent enemy flights in its own save namespace. Ordinary and prior private saves are untouched. For reproducible playtesting, campaign routes select from a bounded bank of qualified source seeds; this is not unrestricted random seed support. Extras / Test Lab offers nonbanking L42 balance comparison.\nThis candidate is for human testing, not final balance or native reference-PC performance sign-off.\n",encoding="utf-8")
         (dist/"Build.json").write_text(json.dumps(proof,indent=2)+"\n",encoding="utf-8")
+        timer.mark("notices_and_manifest")
         archive=out/f"ProjectStarfall-RC7-L42-Cyclic-{commit[:12]}-Windows-x86_64.zip"
         with zipfile.ZipFile(archive,"w",zipfile.ZIP_DEFLATED) as z:
             for path in sorted(dist.iterdir()):
@@ -234,6 +251,8 @@ def main():
             if z.testzip() is not None or hashlib.sha256(z.read(pack.name)).hexdigest()!=proof["pack_sha256"] or hashlib.sha256(z.read(exe.name)).hexdigest()!=proof["exe_sha256"]:
                 raise RuntimeError("Final archive identity mismatch")
         archive.with_suffix(".zip.sha256").write_text(f"{sha(archive)}  {archive.name}\n",encoding="ascii")
+        timer.mark("archive_and_checksum")
+        timer.emit(out,proof)
         print("RC7 L42 cyclic native Windows extracted entry verified:",archive.name)
 
 if __name__=="__main__":
