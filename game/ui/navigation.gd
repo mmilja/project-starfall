@@ -1215,6 +1215,20 @@ func _refresh_settings_contrast(high:bool)->void:
 			label.add_theme_color_override("font_color",Color.WHITE if high else colors[role])
 
 
+func _refresh_warning_slider_display(values:Dictionary)->void:
+	if not _current_ceramic() or not settings_open or settings_page!="Audio":return
+	var warning:=options.find_child("WarningSignals",true,false) as HSlider
+	if warning==null:return
+	var linked:=not values.has("Warning Signals")
+	if linked:warning.set_value_no_signal(get_node("/root/Access").Preferences.effective(values,"Warning Signals"))
+	var readout:=warning.get_parent().get_node_or_null("SettingReadout") as Label
+	if readout!=null:readout.text="%d%%"%roundi(warning.value)
+	var hint:=warning.get_parent().get_parent().find_child("SettingHelp",true,false) as Label
+	var help:="Follows Effects until adjusted." if linked else "Independent of effects."
+	if hint!=null:hint.text=help
+	warning.accessibility_description=help
+	warning.tooltip_text="Warning Signals — "+help
+
 func _setting_slider(parent: Control, key: String, help: String, value: float, minimum := 0.0) -> void:
 	var controls := HBoxContainer.new()
 	var readout := Label.new()
@@ -1243,6 +1257,7 @@ func _setting_slider(parent: Control, key: String, help: String, value: float, m
 		slider.set_value_no_signal(access.Preferences.effective(committed, key))
 		readout.text = "%d%%" % roundi(slider.value)
 		if audio: access.preview_audio(committed)
+		if key in ["Effects","Warning Signals"]:_refresh_warning_slider_display(committed)
 	slider.drag_started.connect(func(): drag.active = true)
 	slider.value_changed.connect(func(level: float):
 		if drag.active:
@@ -1250,14 +1265,17 @@ func _setting_slider(parent: Control, key: String, help: String, value: float, m
 				var preview: Dictionary = profile.profile.settings.duplicate()
 				preview[key] = level
 				access.preview_audio(preview)
+				if key in ["Effects","Warning Signals"]:_refresh_warning_slider_display(preview)
 		elif not _set_value(key, level):
 			restore.call()
+		elif key in ["Effects","Warning Signals"]:_refresh_warning_slider_display(profile.profile.settings)
 		readout.text = "%d%%" % roundi(slider.value))
 	slider.drag_ended.connect(func(changed: bool):
 		if not drag.active: return
 		drag.active = false
 		if not changed or slider.value == access.Preferences.effective(profile.profile.settings, key) or not _set_value(key, slider.value):
-			restore.call())
+			restore.call()
+		elif key in ["Effects","Warning Signals"]:_refresh_warning_slider_display(profile.profile.settings))
 	slider.tree_exiting.connect(func():
 		# Leaving settings during an unfinished drag discards only the preview.
 		if drag.active and audio and is_instance_valid(access) and is_instance_valid(profile) and access.is_inside_tree() and profile.is_inside_tree():
@@ -1345,7 +1363,7 @@ func _private_settings(page: String, focus_name: String) -> void:
 			_display_choice(body,"Gameplay effects","GameplayEffects",["Standard","Low"],values.get("Gameplay Effects","Standard")).item_selected.connect(func(index: int):
 				if not _set_value("Gameplay Effects",["Standard","Low"][index]): _settings("Accessibility","GameplayEffects"))
 		"Audio":
-			var help := {"Music":"","Effects":"","Warning Signals":"Independent of effects."}
+			var help := {"Music":"","Effects":"","Warning Signals":"Follows Effects until adjusted." if _current_ceramic() and not values.has("Warning Signals") else "Independent of effects."}
 			for bus: String in access.BUSES:
 				_setting_slider(body,bus,help.get(bus,""),access.Preferences.effective(values,bus))
 	var reset := _button("Restore %s defaults"%settings_page if _current_ceramic() else "Restore defaults",_restore)

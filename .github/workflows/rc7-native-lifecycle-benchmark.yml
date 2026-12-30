@@ -33,7 +33,8 @@ jobs:
     env:
       # Extended-pass PR comparisons use the exact prior integration tree;
       # manual dispatch still supports the published baseline or any SHA.
-      PERF_BASELINE_COMMIT: ${{ github.event_name == 'pull_request' && '1ba881602c5b8b0fd2ac995d9d7dbeac8bd15881' || inputs.baseline_commit || '' }}
+      STARFALL_PACKAGE_TIMINGS: "1"
+      PERF_BASELINE_COMMIT: ${{ github.event_name == 'pull_request' && '89595cafc71a5508cb9539148d93a4737004f402' || inputs.baseline_commit || '' }}
     strategy:
       fail-fast: false
       matrix:
@@ -118,6 +119,12 @@ jobs:
           if ('${{ inputs.transition_frames }}' -eq 'true') { $boot += '--transition-frames' }
           python tools/run_rc7_lifecycle_benchmark.py --godot "$env:GODOT_EXACT" --baseline "$env:PERF_BASELINE" --candidate "$env:RUNNER_TEMP/lifecycle-pack/ProjectStarfall.pck" --fixture "$env:PERF_GENERATED_PROFILE" --mode '${{ matrix.mode }}' --output $out @boot
           if ($LASTEXITCODE -ne 0) { throw 'Lifecycle pairing failed' }
+          # Numeric diagnostics only: never copy either playable pack.
+          foreach ($kind in @('baseline','candidate')) {
+            $folder = if ($kind -eq 'baseline') { 'lifecycle-baseline' } else { 'lifecycle-pack' }
+            $timing = Join-Path $env:RUNNER_TEMP "$folder/packaging-timing.json"
+            if (Test-Path $timing) { Copy-Item -LiteralPath $timing -Destination (Join-Path $out "packaging-$kind.json") }
+          }
       - name: Capture actual result, Lab and late Normal briefing panels
         if: matrix.mode == 'normal'
         shell: pwsh
@@ -136,7 +143,7 @@ jobs:
           $log | Write-Output
           $log | Out-File (Join-Path $capture 'verification.log') -Encoding utf8
           if ($code -ne 0 -or -not ($log | Select-String '^CAMPAIGN TABS checks=[0-9]+ failures=0$') -or ($log | Select-String '^SCRIPT ERROR:|^ERROR:')) { throw 'Native result/Lab UI verification failed' }
-          foreach ($name in @('normal-final-armada-entry.png','result-layout-fixture-100.png','result-layout-fixture-175.png','test-lab-100.png','test-lab-175.png','test-lab-loaded-encounter.png','test-lab-isolated-ready-100.png','test-lab-isolated-ready-175.png','test-lab-loaded-encounter-175.png','main-title-100.png','main-title-175.png','settings-controls-100.png','settings-controls-175.png','settings-display-100.png','settings-display-175.png','hangar-normal-100.png','hangar-normal-175.png','hangar-expert-100.png','hangar-expert-175.png','hangar-bullet_campaign-100.png','hangar-bullet_campaign-175.png','hangar-expert_bullet_campaign-100.png','hangar-expert_bullet_campaign-175.png','flight-hud-100.png','flight-hud-175.png','flight-pause-100.png','flight-pause-175.png','hangar-normal-entry-100.png','hangar-normal-entry-175.png','hangar-expert-entry-100.png','hangar-expert-entry-175.png','hangar-bullet_campaign-entry-100.png','hangar-bullet_campaign-entry-175.png','hangar-expert_bullet_campaign-entry-100.png','hangar-expert_bullet_campaign-entry-175.png','result-long-details-175.png')) {
+          foreach ($name in @('normal-final-armada-entry.png','result-layout-fixture-100.png','result-layout-fixture-175.png','test-lab-100.png','test-lab-175.png','test-lab-loaded-encounter.png','test-lab-isolated-ready-100.png','test-lab-isolated-ready-175.png','test-lab-loaded-encounter-175.png','main-title-100.png','main-title-175.png','settings-controls-100.png','settings-controls-175.png','settings-display-100.png','settings-display-175.png','hangar-normal-100.png','hangar-normal-175.png','hangar-expert-100.png','hangar-expert-175.png','hangar-bullet_campaign-100.png','hangar-bullet_campaign-175.png','hangar-expert_bullet_campaign-100.png','hangar-expert_bullet_campaign-175.png','flight-hud-100.png','flight-hud-175.png','flight-pause-100.png','flight-pause-175.png','hangar-normal-entry-100.png','hangar-normal-entry-175.png','hangar-expert-entry-100.png','hangar-expert-entry-175.png','hangar-bullet_campaign-entry-100.png','hangar-bullet_campaign-entry-175.png','hangar-expert_bullet_campaign-entry-100.png','hangar-expert_bullet_campaign-entry-175.png','result-long-details-175.png','lab-stress-calibrated-175.png','lab-result-175.png')) {
             if (-not (Test-Path (Join-Path $capture $name))) { throw "Missing native UI capture: $name" }
           }
       - uses: actions/upload-artifact@v4

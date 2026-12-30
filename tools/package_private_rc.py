@@ -13,8 +13,10 @@ import urllib.request
 import zipfile
 if __package__:
     from .staged_import_retry import run_staged_import
+    from .packaging_timing import PackagingTiming
 else:
     from staged_import_retry import run_staged_import
+    from packaging_timing import PackagingTiming
 
 ROOT = Path(__file__).resolve().parents[1]
 VERSION = '4.7.2'
@@ -126,26 +128,36 @@ def package(godot, output, pack_only, verify, verify_phase='both'):
         raise ValueError(f'Use Godot {VERSION} stable, found {version}')
     commit, tree = git('rev-parse', 'HEAD'), git('rev-parse', 'HEAD^{tree}')
     output.mkdir(parents=True, exist_ok=True)
+    identity = {'commit':commit,'tree':tree,'engine':version,'pack_only':pack_only}
+    if os.getenv('STARFALL_PACKAGE_TIMINGS') == '1':
+        identity['game_tree'] = git('rev-parse','HEAD:game')
+    timer = PackagingTiming('private_'+verify_phase, identity)
     with tempfile.TemporaryDirectory(prefix='starfall-private-rc-') as name:
         work = Path(name)
         with zipfile.ZipFile(io.BytesIO(subprocess.check_output(['git','archive','--format=zip','HEAD','game'],cwd=ROOT))) as z:
             z.extractall(work)
+        timer.mark('archive_and_extract')
         stage = work / 'game'
         args = [godot, '--headless', '--path', stage]
         # Import exact committed project before the source/editor entry test.
         run_staged_import(lambda: run([*args, '--editor','--import','--quit']), stage, work)
+        timer.mark('ordinary_import')
         if source_verify:
             report = verify_entry([godot, '--path', stage, ENTRY], work / 'editor-data', work / 'editor.log', work, True, True)
             print('R01 source editor entry and ordinary save isolation passed')
+            timer.mark('source_entry_proof')
         if verify_phase == 'source':
+            timer.emit(output)
             return  # No export or archive is created by the source-only lane.
         overlay(stage, commit)
         run_staged_import(lambda: run([*args, '--editor','--import','--quit']), stage, work)
+        timer.mark('overlaid_import')
         dist = work / 'dist'; dist.mkdir()
         exe = dist / 'ProjectStarfall.exe'; pack = exe.with_suffix('.pck')
         run([*args, '--export-pack' if pack_only else '--export-release', 'Windows Desktop', pack if pack_only else exe])
         if not pack.is_file() or (not pack_only and not exe.is_file()):
             raise RuntimeError('Private export missing required files')
+        timer.mark('final_export')
         if pack_only:
             shutil.copyfile(pack, output / pack.name)
         else:
@@ -155,6 +167,7 @@ def package(godot, output, pack_only, verify, verify_phase='both'):
                 with urllib.request.urlopen(f'https://raw.githubusercontent.com/godotengine/godot/{VERSION}-stable/{source}',timeout=30) as response:
                     (dist / filename).write_bytes(response.read())
             (dist / 'Readme.txt').write_text('Private Starfall RC5 isolated engineering candidate (separate diagnostic save namespace). Extract everything, open ProjectStarfall.exe, choose Campaign, then Start campaign. Core rules only. Separate saves. Extras > Test Lab allows all six sectors in Normal, Expert, Bullet Hell and Expert Bullet Hell, with temporary gear and boss-only practice; nothing banks there. Campaign unlocks full Expert and full Bullet Hell after a complete Normal clear, and Expert Bullet Hell after a complete Expert clear. No public release or redistribution. This is not a claim of human balance or rights clearance.\n', encoding='utf-8')
+        timer.mark('copy_pack_or_notices')
         proof = {'commit':commit,'tree':tree,'version':version,'pack_sha256':digest(pack),'private':True,'source_qualification':'guarded_normal_live_candidate_v3','native_windows_verified':False}
         if not pack_only:
             proof['exe_sha256'] = digest(exe)
@@ -172,6 +185,7 @@ def package(godot, output, pack_only, verify, verify_phase='both'):
             assert digest(extracted / exe.name) == proof['exe_sha256']
         else:
             extracted = output
+        timer.mark('archive_extract_and_hashes')
         if pack_verify:
             if not pack_only and os.name != 'nt':
                 raise RuntimeError('Native Windows verification requires Windows; use pack-only for local pack proof')
@@ -182,11 +196,15 @@ def package(godot, output, pack_only, verify, verify_phase='both'):
             if not pack_only:
                 print('R01 native Windows private candidate verified')
                 print(f'R32 native verified component hashes commit={commit} tree={tree} pack_sha256={proof["pack_sha256"]} exe_sha256={proof["exe_sha256"]} archive_sha256={digest(archive)}')
+        if pack_verify:
+            timer.mark('extracted_entry_proof')
         if not pack_only:
             archive.with_suffix('.zip.sha256').write_text(f'{digest(archive)}  {archive.name}\n',encoding='ascii')
             print(archive)
         else:
             print(output/pack.name)
+        timer.mark('archive_checksum_or_pack_path')
+        timer.emit(output,proof)
 
 
 if __name__ == '__main__':

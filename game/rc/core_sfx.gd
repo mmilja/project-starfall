@@ -27,6 +27,11 @@ const VARIANTS:={
 	&"missile": [0.083,380.0,620.0,-23.0],
 	&"score": [0.068,780.0,930.0,-26.0]
 }
+# Synthesized PCM and format are immutable after construction. Share the
+# exact resources across sortie lifetimes; playback players and cue
+# dispatch/rate-limit state remain local to each scene.
+static var _shared_streams: Dictionary={}
+static var _shared_variant_streams: Dictionary={}
 var variant_streams: Dictionary={}
 var hostile: AudioStreamPlayer
 var _last_hostile := -INF
@@ -44,8 +49,13 @@ func _ready()->void:
 	shot=AudioStreamPlayer.new();shot.name="PrimaryCue";shot.bus=&"Effects";add_child(shot)
 	feedback=AudioStreamPlayer.new();feedback.name="FeedbackCue";feedback.bus=&"Effects";add_child(feedback)
 	hostile=AudioStreamPlayer.new();hostile.name="HostileCue";hostile.bus=&"Effects";add_child(hostile)
-	for cue in SPECS:streams[cue]=_synth(SPECS[cue],cue)
-	for cue in VARIANTS:variant_streams[cue]=_synth(VARIANTS[cue],cue)
+	if _shared_streams.is_empty():
+		for cue in SPECS:_shared_streams[cue]=_synth(SPECS[cue],cue)
+	if _shared_variant_streams.is_empty():
+		for cue in VARIANTS:_shared_variant_streams[cue]=_synth(VARIANTS[cue],cue)
+	# Keep dictionaries per instance: _exit_tree clears only these references.
+	streams=_shared_streams.duplicate()
+	variant_streams=_shared_variant_streams.duplicate()
 	# Observe existing accepted facts; never mutate the owning combat scene.
 	var scene := get_parent()
 	if scene.has_signal("hostile_bolt_committed"):
