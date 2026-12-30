@@ -1208,6 +1208,7 @@ func _setting_toggle(parent: Control, key: String, help: String, values: Diction
 		if not saved: toggle.set_pressed_no_signal(not on)
 		elif _current_ceramic() and key=="High contrast":
 			_refresh_settings_contrast(on)
+			if combat: get_parent().apply_ui_scale()
 		toggle.text = "On" if toggle.button_pressed else "Off")
 
 
