@@ -70,6 +70,9 @@ func set_close(callback:Callable)->void:
 func _input(event:InputEvent)->void:
 	if _released or not _close.is_valid():return
 	if event.is_pressed() and not event.is_echo() and (event.is_action("ui_cancel") or event.is_action("drill_pause")):
+		if preload("res://rc/private_scope.gd").cyclic_active() and event.is_action("drill_pause") and not event.is_action("ui_cancel"):
+			var menu_input:=preload("res://ui/menu_input.gd")
+			if menu_input.owns_navigation_key(self,event) or menu_input.owns_left_pointer(self,event):return
 		# Match the Normal Hangar: the actual scrollable body receives wheel
 		# scrolling, not a remapped gameplay pause, while under the pointer.
 		if preload("res://rc/private_scope.gd").cyclic_active() and event is InputEventMouseButton and event.button_index in [MOUSE_BUTTON_WHEEL_UP,MOUSE_BUTTON_WHEEL_DOWN] and event.is_action("drill_pause"):

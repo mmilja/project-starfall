@@ -8,6 +8,9 @@ const Pacing := preload("res://combat/pressure/hardening_pacing.gd")
 const Director := preload("res://combat/wave_director.gd")
 const Pickups := preload("res://combat/pickup_presentation.gd")
 const Modules := preload("res://profile/module_catalog.gd")
+const WeaponRange := preload("res://combat/weapon_range.gd")
+const State := preload("res://combat/run_state.gd")
+const Feedback := preload("res://combat/combat_feedback_visual.gd")
 
 func _initialize() -> void:
 	if not _art() or not _gear_art():
@@ -19,6 +22,10 @@ func _initialize() -> void:
 		quit(1)
 		return
 	print("R47 lethal source, timed/clear suppression and no duplicate passed")
+	if not _feedback():
+		printerr("R47 actual combat feedback event mismatch")
+		quit(1)
+		return
 	if "--runtime-only" in OS.get_cmdline_user_args():
 		quit()
 		return
@@ -131,3 +138,93 @@ func _runtime() -> bool:
 	director.damage(carrier, 1)
 	for row in director.pickup_spawned.get_connections(): director.pickup_spawned.disconnect(row.callable)
 	return events.size() == 1 and events[0] == {"proof":&"kill", "source":&"second_right", "position":location, "wave_id":&"scout_entries"}
+
+# Use the actual encounter's accepted lethal signal, pickup collision and
+# recovery collection paths, rather than fabricating event records.
+func _feedback() -> bool:
+	var original: CombatEncounter = load("res://combat/encounters/opening_waves.tres")
+	var director := Director.new(original)
+	var state := State.new()
+	state.configure_rules(State.Rules.CORE_V1, State.TerminalTie.FATAL_CONTACT, 3)
+	state.reset()
+	var range_visual := WeaponRange.new(state, director)
+	var legacy_range := WeaponRange.new(state, director)
+	range_visual.physical_drop_origins = true
+	director.reset()
+	var target: Director.LiveEnemy
+	for step in range(1,1200):
+		state.advance(1.0/60.0)
+		director.advance(state.elapsed_time)
+		for actor in director.live_enemies:
+			if actor.spawn.id == &"second_right" and director.can_damage(actor) and director._field.has_point(actor.position):
+				target = actor
+				break
+		if target != null:
+			break
+	if target == null or not range_visual._visual_events.is_empty():
+		return false
+	var location := target.position
+	director.damage(target, 0)
+	if not range_visual._visual_events.is_empty():
+		return false
+	director.damage(target, target.health)
+	director.damage(target, 1)
+	if range_visual._visual_events.size() != 1 or not legacy_range._visual_events.is_empty():
+		return false
+	var lethal := range_visual._visual_events[0]
+	if lethal.at != location or lethal.recovery or lethal.time != state.elapsed_time or target in director.live_enemies:
+		return false
+	var field := director._field
+	var ship := Vector2(field.get_center().x, field.end.y-80)
+	# Isolate collections from any real kill loot which remains falling.
+	range_visual._pickups.clear()
+	range_visual._add_pickup(State.Pickup.WEAPON, ship)
+	range_visual.advance_pickups(1.0/60.0,field,ship,ship)
+	if state.primary_tier != State.CORE_ENTRY_TIER+1 or range_visual._visual_events.size()!=2 or range_visual._visual_events.back().ink!=WeaponRange.PICKUP_COLORS[State.Pickup.WEAPON] or not range_visual._visual_events.back().recovery:
+		return false
+	# Weapon at its tier cap is actually a score benefit, not a rank-up.
+	state.primary_tier = state.primary_tier_cap
+	var score_before := state.score
+	range_visual._add_pickup(State.Pickup.WEAPON, ship)
+	range_visual.advance_pickups(1.0/60.0,field,ship,ship)
+	if state.score!=score_before+State.WEAPON_CAP_POINTS or range_visual._visual_events.size()!=3 or range_visual._visual_events.back().ink!=WeaponRange.PICKUP_COLORS[State.Pickup.SCORE]:
+		return false
+	range_visual._add_pickup(State.Pickup.MISSILE, ship)
+	range_visual.advance_pickups(1.0/60.0,field,ship,ship)
+	if not range_visual._pickups.is_empty() or range_visual._visual_events.size()!=3:
+		return false # already full; no benefit presentation.
+	state.passive_shields=state.passive_shield_cap
+	range_visual._add_pickup(State.Pickup.SHIELD, ship)
+	range_visual.advance_pickups(1.0/60.0,field,ship,ship)
+	if range_visual._pickups.size()!=1 or range_visual._visual_events.size()!=3:
+		return false # capped shield remains falling; no false collection visual.
+	range_visual._pickups.clear()
+	range_visual._spawn_capsule(&"threadbeam","Threadbeam",ship,&"kill")
+	range_visual.advance_pickups(1.0/60.0,field,ship,ship)
+	if not state.pending_unlocks.has(&"threadbeam") or range_visual._visual_events.size()!=4 or range_visual._visual_events.back().at!=ship or not range_visual._visual_events.back().recovery:
+		return false
+	# Time windows are simulation-relative, bounded independently of draw
+	# frequency, and reset on Retry. Out-of-field event cannot be shown.
+	var now := state.elapsed_time
+	if Feedback.visible_events(range_visual._visual_events,now+.1).size()!=4 or not Feedback.visible_events(range_visual._visual_events,now+.35).is_empty():
+		return false
+	for i in Feedback.MAX_EVENTS + 5:
+		Feedback.add(range_visual._visual_events,ship,now+.4,Color.WHITE,true,field)
+	if range_visual._visual_events.size()!=Feedback.MAX_EVENTS:
+		return false
+	Feedback.add(range_visual._visual_events,field.end+Vector2.ONE,now+.4,Color.WHITE,true,field)
+	if range_visual._visual_events.back().at!=ship or Feedback.visible_events(range_visual._visual_events,now+.4).size()!=Feedback.MAX_EVENTS:
+		return false
+	# Low effects must use the same steady shape as reduced flash.
+	if Feedback.reduced({}) or not Feedback.reduced({"Reduced flash":true}) or not Feedback.reduced({"Gameplay Effects":"Low"}):
+		return false
+	for high in [false,true]:
+		if Feedback.draw_parameters(.05,true,high)!=Feedback.draw_parameters(.25,true,high):
+			return false
+	if Feedback.draw_parameters(.05,false,false)==Feedback.draw_parameters(.25,false,false):
+		return false
+	range_visual.reset()
+	if not range_visual._visual_events.is_empty():
+		return false
+	print("R47 combat feedback: actual lethal, rank, capped score, reject capped shield/ammo, capsule, lifetime, capacity, reduced, reset")
+	return true

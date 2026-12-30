@@ -58,6 +58,7 @@ func verify()->void:
 	scene._range._pickups.append(scene._range._pickup_at(Run.Pickup.SHIELD,at))
 	scene._range.advance_pickups(STEP,scene.field_rect,at,at)
 	check(scene.run.passive_shields==1 and sfx.counts.get(&"pickup",0)==1,"Actual shield pickup subtle cue")
+	check(sfx.feedback.stream==sfx.variant_streams[&"shield"] and sfx._pickup_variant.is_empty(),"Accepted physical shield receipt selects shield pickup without retaining stale cue identity")
 	scene.run.advance(.3)
 	scene.run.queue_core_contact(Run.ContactSource.BOLT,1,&"r15-first",&"Diagnostic")
 	scene.run.settle_core_contacts()
@@ -90,6 +91,7 @@ func verify()->void:
 	secondary_action.pressed=true
 	scene._unhandled_input(secondary_action)
 	check(scene.run.missile_charges==0 and sfx.counts.get(&"secondary",0)==1,"Accepted secondary activation spends one charge and plays one cue")
+	check(sfx.feedback.stream==sfx.secondary_streams[&"missile_burst"],"Actual paid Stock Burst selects authoritative secondary voice")
 	scene._secondary_held=false
 	scene.run.advance(.3)
 	scene._unhandled_input(secondary_action)

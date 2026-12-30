@@ -1,0 +1,23 @@
+# RC7 effects polish cycle 01 — truthful local combat feedback
+
+## Scope and restrictions
+
+Baseline: `f6e4b51918d0fc88ca516a078d75ad530ee83645`. Visual effects track of the parallel audio/effects and UI program. Keep the approved Ceramic Patrol art, existing difficulty, hit geometry, timing, damage, loot eligibility, progression and authored source contracts. No external assets, no new audio, no change to the release. All new visual shapes are original project-authored draw commands.
+
+## Audit and fixes
+
+- **Destroying an enemy lacked a local confirmation distinct from the sudden disappearance of its hull.** The range now observes the existing accepted authored defeat signal and presents a short cluster of metal fragments at its exact in-field death position. This is not a new hazard or target. Volatile deaths keep their physical fuse unobscured. Off-field sources and repeated rejected damage cannot add an effect.
+- **A collected pickup abruptly disappeared.** Two small latch-corner accents mark an accepted collection at the real pickup position, using the existing recovery category ink. This does not add a pickup or affect collection range. A capped weapon converted to score uses score ink, not upgrade ink. A shield at cap remains falling; full secondary stock consumes an item without a success flourish. An already recovered capsule cannot produce another success effect. The historical nonphysical path is unchanged for these new event cues.
+- **The field shield had a second complete bright ring on a blocked hit.** The normal setting now gives two small glints on the actual existing shield perimeter, leaving its continuous outline and size intact. Reduced Flash and Low effects omit these additional glints. A partially concealed shielded actor no longer exposes the shield ring before full visibility.
+- **High contrast was inconsistent on a relay-protected target.** The shield outline now follows the same white high-contrast ink as its relay link. Equipment capsule bobbing now respects Low effects as well as Reduced Flash.
+- **Runtime cost and visual safety.** New events expire after 0.34 simulation seconds, are capped at 24, and reset on Retry. Rendering skips expired events without per-frame state mutation or event-copy allocation. Reduced Flash and Low use steady positions and luminance; High Contrast uses white silhouettes and a dark recovery accent backing. No physics particle nodes, sustained screen-wide flash, new warning lines, or changes to collision/authority.
+
+## Local verification
+
+Pinned Godot `4.7.2.stable.official.ed1daf0bf`, headless Linux. Source import completed with no script or engine errors when the isolated writable data/cache/config paths were supplied.
+
+- Existing R47 physical pickup test extended without removing assertions. Actual accepted lethal event matched the actor position and simulation time; zero damage and duplicate lethal attempt rejected; nonphysical path did not capture the effect. Actual pickup collisions verified rank increment, score conversion at rank cap, rejected capped shield, consumed full ammo without success flourish, and actual pending equipment capsule. Also checked time window, reset, capacity and fixed reduced/low renderer parameters. Existing four pickup silhouettes, 22 gear symbols, three category colors and 24 source variants passed.
+- R10 actual Core route presentation smoke: 13 live mounted route rows, 41 arrival cues/39 arrivals, 1,354 hidden actor observations, eight roles; zero assertion failures. Original actor footprints and source proof checks retained. Earlier same-scope run passed without warnings; final run emitted an ObjectDB warning at quit, no resource error; verbose rerun interrupted by the cloud computer reconnect.
+- Existing C02 passive shield fixture assertions passed on both candidate and exact predecessor. Intermittent legacy OGG teardown warnings were reproduced on both exact variants. Verbose baseline and candidate named the same four audio objects and the same two resources in `art/orbital/audio/music/orbital_defense_loop.ogg`. This is not an effects-object leak; the audio track is investigating the unused legacy playback. One candidate verbose run completed without teardown warnings. C02 is supplementary local evidence, not a clean all-runs qualification.
+
+The cloud computer reset after local verification; candidate files were reconstructed from exact base and tested edits, so exact remote-head requalification is required. Graphical rendering, actual contrast/readability against dense live hostile fire, and native Windows qualification remain to be verified. No native GPU or performance-speedup claim. The integrated gate must still pass.
