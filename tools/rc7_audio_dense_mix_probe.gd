@@ -261,7 +261,7 @@ func witness_case(lab:Node,item:Array)->void:
 	check(counts.Master.nonzero_frames>0 and counts.Music.nonzero_frames>0 and counts.Effects.nonzero_frames>0,"Real audible mixer samples on Master/Music/Effects")
 	check(counts.Master.frames>=int(AudioServer.get_mix_rate()*minf(wall,3.0)*.8),"Actual mixer output clock advances")
 	check(not bool(item[3]) or observed_boss,"Actual boss cue observed")
-	var profile_unchanged:=lab.profile==profile and not FileAccess.file_exists(lab.save_path)
+	var profile_unchanged:bool=lab.profile==profile and not FileAccess.file_exists(lab.save_path)
 	check(profile_unchanged,"Lab remains nonbanking")
 	mounted.profile_unchanged=profile_unchanged
 	mounted.buses=counts
@@ -274,7 +274,7 @@ func witness_case(lab:Node,item:Array)->void:
 	OS.delay_msec(75)
 	for i in 2:await process_frame
 	for p in scene.find_children("*","AudioStreamPlayer",true,false):p.stream=null
-	var weak:=weakref(scene)
+	var weak:WeakRef=weakref(scene)
 	scene.queue_free();await process_frame;await process_frame
 	check(weak.get_ref()==null,"Actual sortie/player tree released")
 
@@ -295,7 +295,7 @@ func verify()->void:
 	for item in TEST_CASES:
 		await witness_case(lab,item)
 	remove_taps()
-	var same_profile:=live.profile==untouched and profile_disk=={"local":disk_state(live.save_path),"campaign":disk_state(Scope.campaign_path()),"settings":disk_state(Scope.settings_path())}
+	var same_profile:bool=live.profile==untouched and profile_disk=={"local":disk_state(live.save_path),"campaign":disk_state(Scope.campaign_path()),"settings":disk_state(Scope.settings_path())}
 	check(same_profile,"Live profile/settings bytes unchanged")
 	check(results.size()==TEST_CASES.size(),"All real authored diagnostic cases captured")
 	# If no warning bus output overlaps actual combat, this run has not
