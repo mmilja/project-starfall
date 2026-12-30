@@ -129,7 +129,7 @@ func on_stage_result(scene:Node,valid:bool)->void:
 	if not _matches(scene) or not valid:return
 	var route:=next_route(scene)
 	if not route.is_empty():
-		scene.get_node("%NextSector").text="Continue to Expert %s briefing"%_store.catalog.sectors[route].display_name
+		scene.get_node("%NextSector").text=("Continue to %s" if Scope.cyclic_active() else "Continue to Expert %s briefing")%_store.catalog.sectors[route].display_name
 		scene.get_node("%NextSector").show();scene.get_node("%NextSector").grab_focus()
 		scene._final_score.text="Actual stage complete · same campaign origin · No bank until final stage"
 		if scene.private_core_ui():
@@ -157,7 +157,7 @@ func retry_save(scene:Node)->void:
 	scene.get_node("%SectorSelect").visible=scene._victory_saved
 	scene._final_score.text="Private %s · Exact record banked"%origin().kind if scene._victory_saved else "Exact result pending · Retry Save only"
 	if scene.private_core_ui():
-		scene.get_node("%ResultTitle").text = "Expert complete"
+		scene.get_node("%ResultTitle").text = "Expert sector cleared" if Scope.cyclic_active() and origin().kind=="standalone" else "Expert complete"
 		scene.get_node("%ResultTitle").add_theme_color_override("font_color", Color("9be7e2"))
 		scene._final_score.text = scene.private_result_summary() + ("\nProgress saved" if scene._victory_saved else "\nSave pending · Retry Save")
 		scene.get_node("%SectorSelect").hide()
@@ -198,7 +198,10 @@ static func offer_campaign(candidate:Node,store:Node,normal:RefCounted,diagnosti
 			var journey:=campaign(store,normal,fit,diagnostic_roots)
 			if journey==null:return null
 			journey._briefing_scale_override=diagnostic_scale
-			return journey.first_scene()))
+			var next:Node=journey.first_scene()
+			if next!=null and Scope.cyclic_active():
+				store.set_meta("rc2_return_page","campaign");store.set_meta("rc2_return_focus","ExpertCampaign")
+			return next))
 	return button
 
 func _offer_standalone(scene:Node)->void:
@@ -207,6 +210,9 @@ func _offer_standalone(scene:Node)->void:
 	var button:=Button.new();button.name="ExpertReplay";button.text="Replay Expert sector (internal)";parent.add_child(button);button.grab_focus()
 	button.pressed.connect(func():
 		if not _matches(scene) or not settled() or is_instance_valid(_panel):return
+		if Scope.cyclic_active():
+			_open_current_replay_picker(scene,button)
+			return
 		_panel=CanvasLayer.new();_panel.name="ExpertReplayPicker";_panel.layer=20;scene.add_child(_panel)
 		var frame:=PanelContainer.new();frame.position=Vector2(50,200);frame.size=Vector2(620,300);_panel.add_child(frame)
 		var box:=VBoxContainer.new();frame.add_child(box)
@@ -223,6 +229,46 @@ func _offer_standalone(scene:Node)->void:
 				return null if journey==null else journey.first_scene()))
 		var back:=Button.new();back.text="Back";box.add_child(back);back.pressed.connect(func():_panel.queue_free();_panel=null;button.grab_focus())
 		picker.grab_focus())
+
+func _open_current_replay_picker(scene:Node,opener:Button)->void:
+	var scale:int=scene.get_node("/root/LocalProfile").profile.settings.get("UI scale",100)
+	var overlay:=preload("res://rc/fit_overlay.gd").new()
+	_panel=overlay;_panel.name="ExpertReplayPicker";_panel.layer=20;scene.add_child(_panel)
+	var shell:Dictionary=overlay.build(scene,scale)
+	var header:VBoxContainer=shell.header
+	var title:=Label.new();title.text="Replay Expert sector";title.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	title.add_theme_font_size_override("font_size",roundi(32*scale/100.0));title.add_theme_color_override("font_color",ConsoleSkin.TEXT)
+	header.add_child(title);header.move_child(title,0)
+	var launch:=Button.new();launch.name="OpenReplayBriefing";launch.text="Open replay briefing"
+	header.add_child(launch);header.move_child(launch,1);ConsoleSkin.action(launch,scale,"primary","forward",true);ConsoleSkin.require_full_caption(launch)
+	var back:=Button.new();back.name="Back";back.text="Back"
+	header.add_child(back);header.move_child(back,2);ConsoleSkin.action(back,scale,"back","back",true);ConsoleSkin.require_full_caption(back)
+	var picker:=OptionButton.new();picker.name="ExpertReplayRoute"
+	picker.accessibility_name="Replay sector";picker.fit_to_longest_item=false
+	picker.get_popup().add_theme_font_size_override("font_size",roundi(18*scale/100.0))
+	shell.body.add_child(picker)
+	for route in Normal.CHAIN:
+		if Records.unlocked(_store,route):picker.add_item(_store.catalog.sectors[route].display_name);picker.set_item_metadata(picker.item_count-1,route)
+	launch.disabled=picker.selected<0
+	var close:=func():
+		if not is_instance_valid(_panel) or _panel!=overlay:return
+		overlay.release_underlay();overlay.queue_free();_panel=null
+		opener.grab_focus();scene.get_node("/root/Access").require_fresh_confirm()
+	back.pressed.connect(close);overlay.set_close(close)
+	launch.pressed.connect(func():
+		if picker.selected<0:return
+		var route:String=picker.get_item_metadata(picker.selected)
+		close.call()
+		_build_briefing(scene,route,_draft_from_fit(_stage._entry.fitting),func(fit:Dictionary):
+			var journey:=standalone(_store,route,fit)
+			if journey==null:return null
+			var next:Node=journey.first_scene()
+			if next!=null:
+				_store.set_meta("rc2_return_page","campaign");_store.set_meta("rc2_return_focus","ExpertReplay"+route.to_pascal_case())
+			return next,opener))
+	scene.get_node("/root/Access").require_fresh_confirm()
+	if picker.selected>=0:picker.grab_focus()
+	else:back.grab_focus()
 
 static func _draft_from_fit(fit:Dictionary)->Dictionary:
 	return {"gear":fit.gear.duplicate(true),"style":fit.style,"choices":fit.choices.duplicate(true),"secondary_path":fit.secondary_path,"utility_path":fit.utility_path}

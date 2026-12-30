@@ -100,7 +100,7 @@ func retry_save(scene:Node)->void:
 	scene.get_node("%NextSector").hide();scene.get_node("%RetryButton").hide();scene.get_node("%SectorSelect").hide()
 	scene.get_node("%DefeatReturnButton").visible=scene._victory_saved
 	scene.get_node("%DefeatReturnButton").text="Back to Campaign"
-	scene.get_node("%ResultTitle").text=_stage.diagnostic_label()+" complete"
+	scene.get_node("%ResultTitle").text=_stage.diagnostic_label()+(" sector cleared" if Scope.cyclic_active() and origin().kind=="standalone" else " complete")
 	scene._final_score.text=scene.private_result_summary()+("\nProgress saved" if scene._victory_saved else "\nSave pending · Retry Save")
 	if not scene._victory_saved:scene.get_node("%SaveRetry").grab_focus()
 	elif origin().kind=="standalone":
@@ -109,6 +109,7 @@ func retry_save(scene:Node)->void:
 			scene.get_node("%NextSector").text="Replay next unlocked sector"
 			scene.get_node("%NextSector").show()
 	if scene.private_core_ui():scene._private_result_actions()
+	if scene._cyclic_result_layout():scene._focus_visible_result_action()
 
 func authorized(store:Node,snapshot:Dictionary)->bool:
 	return store==_store and Scope.integrated_identity(store) and not _closed and not _frozen.is_empty() and is_same(snapshot,_frozen) and snapshot.origin==origin() and _stage.stage_receipt()==snapshot.stages.back() and _stage._active
@@ -132,6 +133,11 @@ static func open_saved_campaign(scene:Node,store:Node,mode:String,opener:Button)
 	return _briefing(scene,store,mode,Fit.ROUTE,Fit.current_draft(store),func(fit:Dictionary):
 		var j:=campaign(store,mode,fit)
 		if j==null:return null
+		if Scope.cyclic_active():
+			var next:Node=j.first_scene()
+			if next!=null:
+				store.set_meta("rc2_return_page","campaign");store.set_meta("rc2_return_focus","ExpertBulletHellCampaign" if mode==Records.MODES[1] else "BulletHellCampaign")
+			return next
 		store.set_meta("rc2_return_page","campaign");store.set_meta("rc2_return_focus",String(opener.name))
 		return j.first_scene(),opener)
 
@@ -164,4 +170,8 @@ func show_next_briefing(scene:Node)->bool:
 	return _briefing(scene,_store,origin().mode,route,draft,func(next_fit:Dictionary):
 		if not replay:return next_scene(scene,next_fit)
 		var j:=standalone(_store,origin().mode,route,next_fit)
-		return null if j==null else j.first_scene(),scene.get_node("%NextSector"),0 if replay or not _stage.rank_carry_enabled() else int(_stage.stage_receipt().get("rank_carry",{}).get("end",0)))
+		if j==null:return null
+		var next:Node=j.first_scene()
+		if next!=null and Scope.cyclic_active():
+			_store.set_meta("rc2_return_page","campaign");_store.set_meta("rc2_return_focus",origin().mode.to_pascal_case()+"Replay"+route.to_pascal_case())
+		return next,scene.get_node("%NextSector"),0 if replay or not _stage.rank_carry_enabled() else int(_stage.stage_receipt().get("rank_carry",{}).get("end",0)))
