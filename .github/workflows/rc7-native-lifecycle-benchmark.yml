@@ -39,7 +39,7 @@ jobs:
       # Extended-pass PR comparisons use the exact prior integration tree;
       # manual dispatch still supports the published baseline or any SHA.
       STARFALL_PACKAGE_TIMINGS: "1"
-      PERF_BASELINE_COMMIT: ${{ github.event_name == 'pull_request' && '0dad2a204e3a922feca973d09fc4abd498bc64c8' || inputs.baseline_commit || '' }}
+      PERF_BASELINE_COMMIT: ${{ github.event_name == 'pull_request' && '5ffdac3dfe85bccc1e0961117bf3d2f3a5cc68e2' || inputs.baseline_commit || '' }}
     strategy:
       fail-fast: false
       matrix:
@@ -857,6 +857,339 @@ jobs:
             errors = @($errors | ForEach-Object { $_.Line })
           } | ConvertTo-Json -Depth 30 | Out-File (Join-Path $out 'verification.json') -Encoding utf8
           if (-not $valid) { throw 'Actual six-sector flagship score diagnostic incomplete; do not infer a production defect or fix' }
+      - name: Compare actual Foundry Effects volume in source and packaged runtime
+        if: matrix.mode == 'expert_bullet_campaign' && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && contains(github.event.pull_request.labels.*.name, 'rc7-foundry-effects-probe')
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          $out = Join-Path $env:RUNNER_TEMP 'lifecycle-evidence/native-foundry-effects'
+          New-Item -ItemType Directory -Force $out | Out-Null
+          function Use-IsolatedFoundryProfile([string]$name) {
+            $profile = Join-Path $env:RUNNER_TEMP $name
+            $env:APPDATA = $profile
+            $env:LOCALAPPDATA = Join-Path $profile 'local'
+            $env:XDG_DATA_HOME = $profile
+            $env:XDG_CONFIG_HOME = Join-Path $profile 'config'
+            $env:XDG_CACHE_HOME = Join-Path $profile 'cache'
+            New-Item -ItemType Directory -Force $profile | Out-Null
+          }
+          $script = (Resolve-Path tools/rc7_foundry_effects_bus_probe.gd).Path
+          $pack = Join-Path $env:RUNNER_TEMP 'lifecycle-pack/ProjectStarfall.pck'
+          $commit = (git rev-parse HEAD).Trim()
+          $tree = (git rev-parse 'HEAD^{tree}').Trim()
+          $packHash = (Get-FileHash -LiteralPath $pack -Algorithm SHA256).Hash.ToLowerInvariant()
+          $timing = Get-Content -LiteralPath (Join-Path $env:RUNNER_TEMP 'lifecycle-pack/packaging-timing.json') -Raw | ConvertFrom-Json
+          if ($timing.commit -ne $commit -or $timing.tree -ne $tree -or $timing.pack_sha256 -ne $packHash -or $timing.engine -ne '4.7.2.stable.official.ed1daf0bf') { throw 'Exact current Foundry Effects candidate pack identity required' }
+          Use-IsolatedFoundryProfile 'native-foundry-effects-import'
+          $import = & "$env:GODOT_EXACT" --headless --path game --editor --import --quit 2>&1
+          $importCode = $LASTEXITCODE
+          $import | Write-Output
+          $import | Out-File (Join-Path $out 'source-import.log') -Encoding utf8
+          if ($importCode -ne 0 -or ($import | Select-String 'SCRIPT ERROR:|^ERROR:')) { throw 'Actual Foundry Effects source import failed' }
+          $marker = 'RC7 AUDIO C09 FOUNDRY EFFECTS '
+          Use-IsolatedFoundryProfile 'native-foundry-effects-source'
+          $sourceLog = & "$env:GODOT_EXACT" --audio-driver Dummy --path game --max-fps 60 --script $script res://rc/private_core_entry.tscn 2>&1
+          $sourceCode = $LASTEXITCODE
+          $sourceLog | Write-Output
+          $sourceLog | Out-File (Join-Path $out 'source-verification.log') -Encoding utf8
+          Use-IsolatedFoundryProfile 'native-foundry-effects-export'
+          $exportLog = & "$env:GODOT_EXACT" --audio-driver Dummy --main-pack $pack --max-fps 60 --script $script 2>&1
+          $exportCode = $LASTEXITCODE
+          $exportLog | Write-Output
+          $exportLog | Out-File (Join-Path $out 'export-verification.log') -Encoding utf8
+          $sourceMarkers = @($sourceLog | Select-String ('^' + $marker))
+          $exportMarkers = @($exportLog | Select-String ('^' + $marker))
+          $source = if ($sourceMarkers.Count -eq 1) { $sourceMarkers[0].Line.Substring($marker.Length) | ConvertFrom-Json } else { $null }
+          $export = if ($exportMarkers.Count -eq 1) { $exportMarkers[0].Line.Substring($marker.Length) | ConvertFrom-Json } else { $null }
+          $errors = @(($sourceLog + $exportLog) | Select-String 'SCRIPT ERROR:|^ERROR:|ObjectDB instances were leaked at exit|resources still in use at exit')
+          $valid = $sourceCode -eq 0 -and $exportCode -eq 0 -and $sourceMarkers.Count -eq 1 -and $exportMarkers.Count -eq 1 -and $errors.Count -eq 0 -and $source.display -eq 'Windows' -and $export.display -eq 'Windows' -and $source.editor_source -and -not $source.cyclic_export -and -not $export.editor_source -and $export.cyclic_export -and $source.profile_unchanged -and $export.profile_unchanged -and $source.failures -eq 0 -and $export.failures -eq 0 -and $source.mix_rate -gt 0 -and $source.mix_rate -eq $export.mix_rate -and $source.cases.Count -eq 3 -and $export.cases.Count -eq 3
+          foreach ($capture in @($source,$export)) {
+            if (($capture.profile_before | ConvertTo-Json -Depth 10 -Compress) -ne ($capture.profile_after | ConvertTo-Json -Depth 10 -Compress)) { $valid = $false }
+            if ($capture.master_peak_ratio_mute_to_100 -lt 0 -or $capture.master_peak_ratio_mute_to_100 -gt .001 -or $capture.master_peak_ratio_25_to_100 -lt .19 -or $capture.master_peak_ratio_25_to_100 -gt .33) { $valid = $false }
+          }
+          foreach ($level in @(100,0,25)) {
+            $a = @($source.cases | Where-Object { $_.effects_level -eq $level })
+            $b = @($export.cases | Where-Object { $_.effects_level -eq $level })
+            if ($a.Count -ne 1 -or $b.Count -ne 1) { $valid = $false; continue }
+            foreach ($row in @($a[0],$b[0])) {
+              if ($row.route -ne 'dead_colony' -or $row.entry_rank -ne 8 -or $row.terminal_script -notmatch '/foundry_sentinel\.gd$' -or $row.game_seconds -le 0 -or $row.wall_seconds -le 0 -or -not $row.routing_correct -or @($row.other_active_master_players.PSObject.Properties).Count -ne 0) { $valid = $false }
+              if (($row.source_before | ConvertTo-Json -Depth 15 -Compress) -ne ($row.source_after | ConvertTo-Json -Depth 15 -Compress) -or -not $row.source_before.seed_present -or $row.source_before.seed_hash -notmatch '^[0-9a-f]{64}$' -or [string]::IsNullOrEmpty($row.source_before.seed_root) -or $row.source_before.terminal_scene -notlike '*/foundry_sentinel.tscn') { $valid = $false }
+              if ($row.source_before.budget_present -and ($row.source_before.receipt_hash -notmatch '^[0-9a-f]{64}$' -or $row.source_before.total_q -lt 0)) { $valid = $false }
+              foreach ($bus in @('Master','Music','Effects','Warning Signals')) {
+                $m = $row.buses.PSObject.Properties[$bus].Value
+                if ($null -eq $m -or $m.frames -le 0 -or $m.discarded_frames -ne 0 -or $m.over_full_scale_samples -ne 0) { $valid = $false }
+              }
+              if (-not $row.bus_state.Music.mute -or -not $row.bus_state.'Warning Signals'.mute -or $row.bus_state.Effects.mute -ne ($level -eq 0) -or $row.buses.Effects.nonzero_frames -le 0 -or $row.master_silent -ne ($level -eq 0)) { $valid = $false }
+              if ($level -eq 0 -and ($row.buses.Master.nonzero_frames -ne 0 -or $row.buses.Master.peak -ge .0001)) { $valid = $false }
+              if ($level -gt 0 -and ($row.buses.Master.nonzero_frames -le 0 -or [math]::Abs([double]$row.bus_state.Effects.db - 20*[math]::Log10($level/100.0)) -gt .001)) { $valid = $false }
+              $coil = $row.source_cues.CoilBolt
+              $opened = $row.source_cues.CoreOpen
+              if ($null -eq $coil -or $null -eq $opened -or $coil.phase -ne 2 -or $coil.bolts_fired -le 0 -or $opened.phase -ne 3 -or -not $opened.core_exposed -or $opened.game_time -le $coil.game_time) { $valid = $false }
+            }
+            foreach ($cue in @('CoilBolt','CoreOpen')) {
+              $x = $a[0].source_cues.PSObject.Properties[$cue].Value
+              $y = $b[0].source_cues.PSObject.Properties[$cue].Value
+              if ($null -eq $x -or $null -eq $y) { $valid = $false; continue }
+              $asset = if ($cue -eq 'CoilBolt') { '/coil_bolt.wav' } else { '/core_open.wav' }
+              if ($x.bus -ne 'Effects' -or $y.bus -ne 'Effects' -or $x.stream -ne $y.stream -or -not ([string]$x.stream).EndsWith($asset) -or [math]::Abs([double]$x.volume_db) -gt .001 -or [math]::Abs([double]$y.volume_db) -gt .001 -or [math]::Abs([double]$x.game_time - [double]$y.game_time) -gt .10) { $valid = $false }
+            }
+          }
+          [ordered]@{
+            schema = 1
+            commit = $commit
+            tree = $tree
+            pack_sha256 = $packHash
+            audio_driver = 'Dummy'
+            physical_audio = $false
+            real_time_max_fps = 60
+            diagnostic_passed = [bool]$valid
+            source_exit_code = $sourceCode
+            export_exit_code = $exportCode
+            source = $source
+            export = $export
+            errors = @($errors | ForEach-Object { $_.Line })
+          } | ConvertTo-Json -Depth 30 | Out-File (Join-Path $out 'verification.json') -Encoding utf8
+          if (-not $valid) { throw 'Actual source/export Foundry Effects witness incomplete; do not infer a production defect or fix' }
+      # Optional actual arrival readability lead sweep. Independent of mandatory gates.
+      - name: Observe actual authored arrival cue visibility over time
+        if: matrix.mode == 'normal' && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && contains(github.event.pull_request.labels.*.name, 'rc7-arrival-lead-probe')
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          $proof = Join-Path $env:RUNNER_TEMP 'lifecycle-evidence/native-arrival-lead'
+          New-Item -ItemType Directory -Force $proof | Out-Null
+          $script = (Resolve-Path tools/rc7_arrival_lead_readability_probe.gd).Path
+          $helper = Join-Path (Split-Path -Parent $script) 'rc7_combat_feedback_capture.gd'
+          if (-not (Test-Path -LiteralPath $helper -PathType Leaf) -or (Get-Content -LiteralPath $script -TotalCount 1).Trim() -ne 'extends "rc7_combat_feedback_capture.gd"') { throw 'Arrival probe must inherit the adjacent exact real-entry helper' }
+          $probeBlobs = [ordered]@{}
+          foreach ($path in @($script,$helper)) {
+            $name = Split-Path -Leaf $path
+            $blob = (git hash-object -- $path).Trim()
+            if ($LASTEXITCODE -ne 0 -or $blob -notmatch '^[0-9a-f]{40}$') { throw "Cannot bind exact arrival probe blob: $name" }
+            $treeBlob = (git rev-parse "HEAD:tools/$name").Trim()
+            if ($LASTEXITCODE -ne 0 -or $blob -ne $treeBlob) { throw "Arrival probe checkout does not match candidate tree: $name" }
+            $probeBlobs[$name] = $blob
+          }
+          $commit = (git rev-parse HEAD).Trim()
+          if ($LASTEXITCODE -ne 0 -or $commit -notmatch '^[0-9a-f]{40}$' -or $env:PERF_BASELINE_COMMIT -notmatch '^[0-9a-f]{40}$') { throw 'Exact candidate and pinned predecessor required for arrival evidence' }
+          $env:PERF_FIXTURE = $env:PERF_GENERATED_PROFILE
+          $fixtureSha = (Get-FileHash -LiteralPath $env:PERF_FIXTURE -Algorithm SHA256).Hash.ToLowerInvariant()
+          if ($fixtureSha -ne '183aeaf6c3b7c8edd3bbfd0b718fa1324ca622dfab71092e4c4d51277fc5a25b') { throw 'Arrival witness generated profile checksum mismatch' }
+          $packs = @{ candidate=(Join-Path $env:RUNNER_TEMP 'lifecycle-pack/ProjectStarfall.pck'); baseline="$env:PERF_BASELINE" }
+          $expected = @{ candidate=$commit; baseline=$env:PERF_BASELINE_COMMIT }
+          $bindings = @{}
+          $results = @{}
+          foreach ($kind in @('baseline','candidate')) {
+            $folder = if ($kind -eq 'baseline') { 'lifecycle-baseline' } else { 'lifecycle-pack' }
+            $timing = Get-Content -LiteralPath (Join-Path $env:RUNNER_TEMP "$folder/packaging-timing.json") -Raw | ConvertFrom-Json
+            $pack = $packs[$kind]
+            $hash = (Get-FileHash -LiteralPath $pack -Algorithm SHA256).Hash.ToLowerInvariant()
+            if ($timing.commit -ne $expected[$kind] -or $timing.pack_sha256 -ne $hash -or $timing.engine -ne '4.7.2.stable.official.ed1daf0bf') { throw "Arrival $kind exported pack identity mismatch" }
+            $bindings[$kind] = @{ commit=$timing.commit; tree=$timing.tree; game_tree=$timing.game_tree; pack_sha256=$hash; engine=$timing.engine }
+            $out = Join-Path $proof $kind
+            New-Item -ItemType Directory -Force $out | Out-Null
+            $parseProfile = Join-Path $env:RUNNER_TEMP "arrival-lead-preflight-$kind"
+            if (Test-Path $parseProfile) { throw 'Arrival parse profile must be new' }
+            New-Item -ItemType Directory $parseProfile | Out-Null
+            $env:APPDATA=$parseProfile; $env:LOCALAPPDATA=Join-Path $parseProfile 'local'
+            $env:XDG_DATA_HOME=$parseProfile; $env:XDG_CONFIG_HOME=Join-Path $parseProfile 'config'; $env:XDG_CACHE_HOME=Join-Path $parseProfile 'cache'
+            $preflight = & "$env:GODOT_EXACT" --headless --audio-driver Dummy --main-pack $pack --check-only --script $script 2>&1
+            $parseCode = $LASTEXITCODE
+            $preflight | Write-Output
+            $preflight | Out-File (Join-Path $out 'preflight.log') -Encoding utf8
+            if ($parseCode -ne 0 -or ($preflight | Select-String 'SCRIPT ERROR:|Parse Error:|Failed to load script')) { throw "Arrival $kind script preflight failed" }
+            $profile = Join-Path $env:RUNNER_TEMP "arrival-lead-profile-$kind"
+            if (Test-Path $profile) { throw 'Arrival witness profile must be new' }
+            New-Item -ItemType Directory $profile | Out-Null
+            $env:APPDATA=$profile; $env:LOCALAPPDATA=Join-Path $profile 'local'
+            $env:XDG_DATA_HOME=$profile; $env:XDG_CONFIG_HOME=Join-Path $profile 'config'; $env:XDG_CACHE_HOME=Join-Path $profile 'cache'
+            $env:RC7_ARRIVAL_LEAD_CAPTURE_DIR=$out
+            $log = & "$env:GODOT_EXACT" --audio-driver Dummy --main-pack $pack --fixed-fps 60 --script $script 2>&1
+            $code = $LASTEXITCODE
+            $log | Write-Output
+            $log | Out-File (Join-Path $out 'verification.log') -Encoding utf8
+            $markers = @($log | Select-String '^ARRIVAL LEAD WITNESS ')
+            if ($code -ne 0 -or $markers.Count -ne 1 -or ($log | Select-String '^SCRIPT ERROR:|^ERROR:')) { throw "Actual arrival $kind witness failed" }
+            $result = $markers[0].Line.Substring('ARRIVAL LEAD WITNESS '.Length) | ConvertFrom-Json
+            $result | ConvertTo-Json -Depth 60 | Out-File (Join-Path $out 'arrival-lead-witness.json') -Encoding utf8
+            if ($result.display -ne 'Windows' -or $result.logic_only -or -not $result.profile_unchanged -or $result.failures.Count -ne 0 -or $result.sources.Count -ne 2 -or $result.route_sweeps.Count -ne 2) { throw "Actual arrival $kind proof incomplete" }
+            foreach ($route in @('orbital_defense','final_armada')) {
+              $source = @($result.sources | Where-Object { $_.route -eq $route })
+              $summary = @($result.route_sweeps | Where-Object { $_.route -eq $route })
+              if ($source.Count -ne 1 -or $summary.Count -ne 1 -or $source[0].root -notmatch '^[0-9a-f]{32}$' -or $source[0].source -notmatch '^[0-9a-f]{64}$' -or $source[0].entry_tier -le 0 -or $source[0].total_q -le 0 -or $summary[0].sampled_cues -lt 0 -or $summary[0].sampled_peak_lead -lt 0 -or $summary[0].sampled_peak_lead -gt 0.650001) { throw "Arrival $kind actual route source/observations invalid: $route" }
+              $frames = @($result.witnesses | Where-Object { $_.route -eq $route })
+              if ($frames.Count -ne ([int]$summary[0].early + [int]$summary[0].mid + [int]$summary[0].late) -or ($summary[0].mid -and -not $summary[0].early) -or ($summary[0].late -and -not $summary[0].mid)) { throw "Arrival $kind stage counts inconsistent: $route" }
+              if (-not $summary[0].late) { Write-Warning "Arrival $kind full lead sweep not observed for $route; no full-lead visibility conclusion." }
+              foreach ($stage in @('early','mid','late')) {
+                $rows = @($frames | Where-Object { $_.stage -eq $stage })
+                if ($rows.Count -ne [int]$summary[0].$stage) { throw "Arrival $kind actual stage absent: $route $stage" }
+                if ($rows.Count -eq 0) { continue }
+                $row = $rows[0]
+                if ($row.source -ne $source[0].source -or $row.source_id -ne $summary[0].source_id -or $row.wave_index -ne $summary[0].wave_index -or [math]::Abs($row.scheduled_at-$summary[0].scheduled_at) -gt 0.00001 -or $row.concealed_ambush -ne $false -or -not $row.origin -or -not $row.direction -or -not $row.anchor -or $row.cue_count -le 0 -or $row.receipts_sha256 -notmatch '^[0-9a-f]{64}$' -or $row.styles.Count -ne 4 -or $row.restored_full_sha256 -notmatch '^[0-9a-f]{64}$') { throw "Arrival $kind actual cue/source/receipt identity invalid: $route $stage" }
+                if (($stage -eq 'early' -and ($row.lead -lt 0.55 -or $row.lead -gt 0.650001 -or -not $row.isolated)) -or ($stage -eq 'mid' -and ($row.lead -le 0.12 -or $row.lead -gt 0.36)) -or ($stage -eq 'late' -and ($row.lead -le 0 -or $row.lead -gt 0.12))) { throw "Arrival $kind actual lead outside requested observation band: $route $stage" }
+                foreach ($style in @('standard','contrast','reduced','low')) {
+                  $view = @($row.styles | Where-Object { $_.style -eq $style })
+                  if ($view.Count -ne 1) { throw "Arrival $kind actual style missing: $route $stage $style" }
+                  $v = $view[0]
+                  if ($v.full_sha256 -notmatch '^[0-9a-f]{64}$' -or $v.roi_sha256 -notmatch '^[0-9a-f]{64}$' -or $v.sample_count -ne 4 -or $v.samples.Count -ne 4 -or $v.min_ratio -lt 1 -or $v.max_ratio -gt 21 -or $v.min_ratio -gt $v.median_ratio -or $v.median_ratio -gt $v.max_ratio -or $v.below_3_to_1_reference -ne ($v.min_ratio -lt 3) -or $v.human_readability_qualified -ne $false) { throw "Arrival $kind actual contrast samples invalid: $route $stage $style" }
+                  foreach ($pixel in $v.samples) {
+                    if ($pixel.shaft_rgb.Count -ne 3 -or $pixel.backing_a_rgb.Count -ne 3 -or $pixel.backing_b_rgb.Count -ne 3 -or -not $pixel.shaft_at -or -not $pixel.backing_a_at -or -not $pixel.backing_b_at -or $pixel.conservative_ratio -lt 1 -or $pixel.conservative_ratio -gt 21) { throw "Arrival $kind actual shaft RGB samples invalid: $route $stage $style" }
+                  }
+                  $file=Join-Path $out "$route-$stage-$style.png"
+                  if (-not (Test-Path -LiteralPath $file -PathType Leaf) -or (Get-Item -LiteralPath $file).Length -le 0) { throw "Arrival $kind actual PNG absent: $route $stage $style" }
+                  if ($style -eq 'standard') {
+                    if ($v.full_sha256 -ne $row.restored_full_sha256 -or $v.actual_strength -lt 0.20 -or $v.actual_strength -gt 0.53) { throw 'Actual arrival Standard restore/strength mismatch' }
+                  } else {
+                    $restore=Join-Path $out "$route-$stage-restored-$style.png"
+                    $standard=Join-Path $out "$route-$stage-standard.png"
+                    if (-not (Test-Path -LiteralPath $restore -PathType Leaf) -or (Get-FileHash -LiteralPath $restore -Algorithm SHA256).Hash -ne (Get-FileHash -LiteralPath $standard -Algorithm SHA256).Hash) { throw "Actual arrival $kind full frozen Standard restore mismatch: $route $stage $style" }
+                    $expectedStrength = if ($style -eq 'contrast') { 0.68 } else { 0.48 }
+                    if ([math]::Abs($v.actual_strength-$expectedStrength) -gt 0.000001) { throw "Actual arrival $kind fixed accessibility strength mismatch: $style" }
+                  }
+                }
+              }
+            }
+            if ((Get-FileHash -LiteralPath $env:PERF_FIXTURE -Algorithm SHA256).Hash.ToLowerInvariant() -ne $fixtureSha) { throw 'Arrival witness fixture mutated' }
+            $results[$kind] = $result
+          }
+          if (($results.baseline.sources | ConvertTo-Json -Depth 60 -Compress) -ne ($results.candidate.sources | ConvertTo-Json -Depth 60 -Compress)) { throw 'Actual arrival source parity failed' }
+          if (($results.baseline.route_sweeps | ConvertTo-Json -Depth 60 -Compress) -ne ($results.candidate.route_sweeps | ConvertTo-Json -Depth 60 -Compress)) { throw 'Actual arrival observation parity failed' }
+          $pairs = @()
+          foreach ($prior in @($results.baseline.witnesses)) {
+            $next=@($results.candidate.witnesses | Where-Object { $_.route -eq $prior.route -and $_.stage -eq $prior.stage })
+            if ($next.Count -ne 1) { throw 'Actual arrival matched stage missing' }
+            foreach ($field in @('source','source_id','wave_index','scheduled_at','time','origin','direction','anchor','lead','cue_count','isolated','concealed_ambush','receipts_sha256')) {
+              if ($next[0].$field -ne $prior.$field) { throw "Actual arrival matched $field parity failed" }
+            }
+            $pairs += [ordered]@{ route=$prior.route; stage=$prior.stage; source_id=$prior.source_id; lead=$prior.lead; baseline_styles=$prior.styles; candidate_styles=$next[0].styles }
+          }
+          if ($results.baseline.witnesses.Count -ne $results.candidate.witnesses.Count) { throw 'Actual arrival matched witness count mismatch' }
+          [ordered]@{
+            schema=1
+            bindings=$bindings
+            probe_blobs=$probeBlobs
+            fixture_sha256=$fixtureSha
+            matched_source_receipt_profile=$true
+            routes=$results.candidate.route_sweeps
+            pairs=$pairs
+            production_mutation=$false
+            human_readability_qualified=$false
+          } | ConvertTo-Json -Depth 60 | Out-File (Join-Path $proof 'paired-arrival-lead-witness.json') -Encoding utf8
+      # Optional broad native HUD backing comparison; within each real frozen frame.
+      - name: Observe actual six-sector HUD backing at native scales
+        if: matrix.mode == 'expert' && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && contains(github.event.pull_request.labels.*.name, 'rc7-broad-hud-backing-probe')
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          $out = Join-Path $env:RUNNER_TEMP 'lifecycle-evidence/native-broad-hud'
+          New-Item -ItemType Directory -Force $out | Out-Null
+          $names = @('rc7_broad_hud_backing_probe.gd','rc7_hud_palette_alpha_sweep_probe.gd','rc7_hud_backing_readability_probe.gd','rc7_dense_effects_readability_probe.gd','rc7_combat_feedback_capture.gd')
+          $probeBlobs = [ordered]@{}
+          for ($i=0; $i -lt $names.Count; $i++) {
+            $name=$names[$i]
+            $path=(Resolve-Path "tools/$name").Path
+            if ($i -lt ($names.Count-1) -and (Get-Content -LiteralPath $path -TotalCount 1).Trim() -ne ('extends "'+$names[$i+1]+'"')) { throw "Broad HUD probe dependency mismatch: $name" }
+            $blob=(git hash-object -- $path).Trim()
+            if ($LASTEXITCODE -ne 0 -or $blob -notmatch '^[0-9a-f]{40}$') { throw "Cannot bind exact broad HUD probe blob: $name" }
+            $treeBlob=(git rev-parse "HEAD:tools/$name").Trim()
+            if ($LASTEXITCODE -ne 0 -or $blob -ne $treeBlob) { throw "Broad HUD probe checkout changed: $name" }
+            $probeBlobs[$name]=$blob
+          }
+          $script=(Resolve-Path "tools/$($names[0])").Path
+          $commit=(git rev-parse HEAD).Trim()
+          $tree=(git rev-parse 'HEAD^{tree}').Trim()
+          $pack=Join-Path $env:RUNNER_TEMP 'lifecycle-pack/ProjectStarfall.pck'
+          $packHash=(Get-FileHash -LiteralPath $pack -Algorithm SHA256).Hash.ToLowerInvariant()
+          $timing=Get-Content -LiteralPath (Join-Path $env:RUNNER_TEMP 'lifecycle-pack/packaging-timing.json') -Raw | ConvertFrom-Json
+          if ($timing.commit -ne $commit -or $timing.tree -ne $tree -or $timing.pack_sha256 -ne $packHash -or $timing.engine -ne '4.7.2.stable.official.ed1daf0bf') { throw 'Exact current broad HUD candidate pack identity required' }
+          $env:PERF_FIXTURE=$env:PERF_GENERATED_PROFILE
+          $fixtureSha=(Get-FileHash -LiteralPath $env:PERF_FIXTURE -Algorithm SHA256).Hash.ToLowerInvariant()
+          if ($fixtureSha -ne '183aeaf6c3b7c8edd3bbfd0b718fa1324ca622dfab71092e4c4d51277fc5a25b') { throw 'Broad HUD generated fixture checksum mismatch' }
+          $parseProfile=Join-Path $env:RUNNER_TEMP 'broad-hud-preflight-profile'
+          if (Test-Path $parseProfile) { throw 'Broad HUD parse profile must be new' }
+          New-Item -ItemType Directory $parseProfile | Out-Null
+          $env:APPDATA=$parseProfile; $env:LOCALAPPDATA=Join-Path $parseProfile 'local'
+          $env:XDG_DATA_HOME=$parseProfile; $env:XDG_CONFIG_HOME=Join-Path $parseProfile 'config'; $env:XDG_CACHE_HOME=Join-Path $parseProfile 'cache'
+          $preflight=& "$env:GODOT_EXACT" --headless --audio-driver Dummy --main-pack $pack --check-only --script $script 2>&1
+          $parseCode=$LASTEXITCODE
+          $preflight | Write-Output
+          $preflight | Out-File (Join-Path $out 'preflight.log') -Encoding utf8
+          if ($parseCode -ne 0 -or ($preflight | Select-String 'SCRIPT ERROR:|Parse Error:|Failed to load script')) { throw 'Broad HUD script parse failed' }
+          $profile=Join-Path $env:RUNNER_TEMP 'native-broad-hud-profile'
+          if (Test-Path $profile) { throw 'Broad HUD witness profile must be new' }
+          New-Item -ItemType Directory $profile | Out-Null
+          $env:APPDATA=$profile; $env:LOCALAPPDATA=Join-Path $profile 'local'
+          $env:XDG_DATA_HOME=$profile; $env:XDG_CONFIG_HOME=Join-Path $profile 'config'; $env:XDG_CACHE_HOME=Join-Path $profile 'cache'
+          $env:RC7_BROAD_HUD_CAPTURE_DIR=$out
+          $log=& "$env:GODOT_EXACT" --audio-driver Dummy --main-pack $pack --fixed-fps 60 --script $script 2>&1
+          $code=$LASTEXITCODE
+          $log | Write-Output
+          $log | Out-File (Join-Path $out 'verification.log') -Encoding utf8
+          $markers=@($log | Select-String '^BROAD HUD WITNESS ')
+          if ($code -ne 0 -or $markers.Count -ne 1 -or ($log | Select-String '^SCRIPT ERROR:|^ERROR:')) { throw 'Actual broad HUD witness failed' }
+          $r=$markers[0].Line.Substring('BROAD HUD WITNESS '.Length) | ConvertFrom-Json
+          $r | ConvertTo-Json -Depth 60 | Out-File (Join-Path $out 'broad-hud-witness.json') -Encoding utf8
+          if ($r.display -ne 'Windows' -or $r.logic_only -or -not $r.profile_unchanged -or $r.failures.Count -ne 0 -or $r.sources.Count -ne 6 -or $r.coverage.Count -ne 12 -or $r.production_mutation -ne $false -or $r.human_readability_qualified -ne $false) { throw 'Actual broad HUD proof incomplete' }
+          foreach ($route in @('orbital_defense','dead_colony','crimson_nebula','the_hive','event_horizon','final_armada')) {
+            $source=@($r.sources | Where-Object { $_.route -eq $route })
+            if ($source.Count -ne 1 -or $source[0].root -notmatch '^[0-9a-f]{32}$' -or $source[0].source -notmatch '^[0-9a-f]{64}$' -or $source[0].entry_tier -le 0 -or $source[0].total_q -le 0) { throw "Broad HUD actual route source missing: $route" }
+            foreach ($scale in @(100,175)) {
+              $coverage=@($r.coverage | Where-Object { $_.route -eq $route -and $_.scale -eq $scale })
+              if ($coverage.Count -ne 1 -or $coverage[0].status -notin @('observed','not_observed')) { throw "Broad HUD actual coverage missing: $route $scale" }
+              $rows=@($r.witnesses | Where-Object { $_.route -eq $route -and $_.scale -eq $scale })
+              if ($coverage[0].status -eq 'not_observed') {
+                if ($rows.Count -ne 0 -or -not $coverage[0].reason) { throw "Broad HUD unobserved coverage invalid: $route $scale" }
+                Write-Warning "Broad HUD $route $scale not observed: $($coverage[0].reason). No production conclusion from that case."
+                continue
+              }
+              if ($rows.Count -ne 1) { throw "Broad HUD actual route/scale row missing: $route $scale" }
+              $row=$rows[0]
+              if ($row.source -ne $source[0].source -or $row.receipts_sha256 -notmatch '^[0-9a-f]{64}$' -or $row.raw_state_sha256 -notmatch '^[0-9a-f]{64}$' -or $row.actual_state.game.signature -ne $row.source -or $row.actual_state.game.receipts_sha256 -ne $row.receipts_sha256 -or $row.actual_state.game.time -ne $row.time -or $row.found_overlap -ne $coverage[0].found_overlap -or $row.search_ticks -ne $coverage[0].search_ticks -or $row.styles.Count -ne 2) { throw "Broad HUD actual state/source/receipt mismatch: $route $scale" }
+              foreach ($style in @('standard','contrast')) {
+                $styles=@($row.styles | Where-Object { $_.style -eq $style })
+                if ($styles.Count -ne 1) { throw "Broad HUD actual palette missing: $route $scale $style" }
+                $v=$styles[0]
+                if ($v.actual_hud_high_contrast -ne ($style -eq 'contrast') -or $v.alpha -ne 0.60 -or -not $v.opaque_clone_equal -or -not $v.geometry_equal -or -not $v.restored_equal -or $v.outside_changes -ne 0 -or $v.opaque_sha256 -notmatch '^[0-9a-f]{64}$' -or $v.alternative_sha256 -notmatch '^[0-9a-f]{64}$' -or $v.clear_sha256 -notmatch '^[0-9a-f]{64}$' -or $v.restored_sha256 -ne $v.opaque_sha256 -or $v.opaque_panel_sha256 -notmatch '^[0-9a-f]{64}$' -or $v.palette_pixels.white -lt 0 -or $v.palette_pixels.cyan -lt 0) { throw "Broad HUD actual bitmap/palette/geometry restore mismatch: $route $scale $style" }
+                if ($v.contrast_samples -le 0 -or $v.core_ink_pixels -le 0 -or $v.core_ink_changed_pixels -lt 0 -or $v.core_ink_changed_pixels -gt $v.core_ink_pixels -or $v.min_opaque_neighbor_contrast -lt 1 -or $v.min_opaque_neighbor_contrast -gt 21 -or $v.min_trial_neighbor_contrast -lt 1 -or $v.min_trial_neighbor_contrast -gt 21 -or $v.meets_sampled_4_5_to_1 -ne ($v.min_trial_neighbor_contrast -ge 4.5) -or $v.human_readability_qualified -ne $false -or $v.actor_overlap_area -lt 0 -or $v.overlapping_actor_roi_revealable_backing_pixels -lt 0 -or $v.overlapping_actor_roi_revealed_backing_pixels -lt 0 -or $v.overlapping_actor_roi_revealed_backing_pixels -gt $v.overlapping_actor_roi_revealable_backing_pixels -or $v.salient_backing_pixels -lt 0 -or $v.salient_reference_delta -lt 0 -or $v.salient_trial_delta -lt 0 -or $v.salient_reveal_fraction -lt 0 -or $v.salient_reveal_fraction -gt 1.05) { throw "Broad HUD actual contrast/reveal schema invalid: $route $scale $style" }
+                if ($v.salient_reference_delta -gt 0) {
+                  if ([math]::Abs($v.salient_reveal_fraction-($v.salient_trial_delta/$v.salient_reference_delta)) -gt 0.000001 -or $v.salient_backing_pixels -le 0) { throw "Broad HUD actual reveal ratio invalid: $route $scale $style" }
+                } elseif ($v.salient_backing_pixels -ne 0 -or $v.salient_trial_delta -ne 0 -or $v.salient_reveal_fraction -ne 0) { throw "Broad HUD actual reveal without reference: $route $scale $style" }
+                if ($v.source_actor_id) {
+                  $actors=@($row.actual_state.game.actors | Where-Object { $_[0] -eq $v.actor_serial -and $_[1] -eq $v.source_actor_id -and $_[3] -eq $v.actor_position })
+                  if ($actors.Count -ne 1 -or $v.actor_overlap_area -le 0 -or -not $v.actor_roi -or -not $v.panel_rect) { throw "Broad HUD live actor/ROI ownership mismatch: $route $scale $style" }
+                } elseif ($v.actor_overlap_area -ne 0 -or $v.actor_serial -ne -1 -or $v.overlapping_actor_roi_revealable_backing_pixels -ne 0 -or $v.overlapping_actor_roi_revealed_backing_pixels -ne 0 -or $v.salient_backing_pixels -ne 0) { throw "Broad HUD scene detail claimed without an actor ROI: $route $scale $style" }
+                foreach ($variant in @('opaque','alpha60','clear-backing','restored')) {
+                  $file=Join-Path $out "$route-$scale-$style-$variant.png"
+                  if (-not (Test-Path -LiteralPath $file -PathType Leaf) -or (Get-Item -LiteralPath $file).Length -le 0) { throw "Broad HUD actual PNG absent: $route $scale $style $variant" }
+                }
+                $opaqueFile=Join-Path $out "$route-$scale-$style-opaque.png"
+                $restoredFile=Join-Path $out "$route-$scale-$style-restored.png"
+                if ((Get-FileHash -LiteralPath $opaqueFile -Algorithm SHA256).Hash -ne (Get-FileHash -LiteralPath $restoredFile -Algorithm SHA256).Hash) { throw "Broad HUD actual opaque/restored PNG mismatch: $route $scale $style" }
+              }
+              $standard=@($row.styles | Where-Object { $_.style -eq 'standard' })[0]
+              $contrast=@($row.styles | Where-Object { $_.style -eq 'contrast' })[0]
+              if ($contrast.palette_pixels.white -le $standard.palette_pixels.white -or $contrast.palette_pixels.cyan -ge $standard.palette_pixels.cyan -or $contrast.opaque_panel_sha256 -eq $standard.opaque_panel_sha256) { throw "Broad actual High Contrast palette not exercised: $route $scale" }
+              if ($row.found_overlap -and $standard.actor_overlap_area -lt 64) { throw "Broad HUD claimed actor overlap not reproduced: $route $scale" }
+            }
+          }
+          if (@($r.witnesses).Count -ne @($r.coverage | Where-Object { $_.status -eq 'observed' }).Count -or (Get-FileHash -LiteralPath $env:PERF_FIXTURE -Algorithm SHA256).Hash.ToLowerInvariant() -ne $fixtureSha) { throw 'Broad HUD witness coverage or generated profile parity failed' }
+          [ordered]@{
+            schema=1
+            commit=$commit
+            tree=$tree
+            game_tree=$timing.game_tree
+            pack_sha256=$packHash
+            engine=$timing.engine
+            probe_blobs=$probeBlobs
+            fixture_sha256=$fixtureSha
+            actual_native_diagnostic_passed=$true
+            within_frozen_frame_comparison=$true
+            sources=$r.sources
+            coverage=$r.coverage
+            witnesses=$r.witnesses
+            production_mutation=$false
+            human_readability_qualified=$false
+          } | ConvertTo-Json -Depth 60 | Out-File (Join-Path $out 'verified-broad-hud-witness.json') -Encoding utf8
       - uses: actions/upload-artifact@v4
         with:
           name: rc7-lifecycle-${{ matrix.mode }}-${{ github.event.pull_request.head.sha || github.sha }}

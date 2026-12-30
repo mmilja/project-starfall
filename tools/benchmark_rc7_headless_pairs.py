@@ -19,15 +19,13 @@ PAIRS = {
             ("l39_calibrated_lab_smoke.gd", r"^L39 calibrated menu full=1 isolated=1 repeat=1 no_bank=1 failures=0$")),
     "paced-expert": (("r38_expert_pacing_smoke.gd", r"^R38 paced full Expert Bullet actual pairs=12 min=[0-9.]+ max_delta=[0-9.]+ entry=6 pressure_hits=[0-9]+ failures=0$"),
                      ("s16_expert_strategy_campaign_smoke.gd", r"^S16 actual Expert strategic clears=6 defense_cycles=2 lateral_routes=6 failures=0$")),
-}
-# This experiment is optional only: PAIRS and the required runner choices remain unchanged.
-BENCHMARK_PAIRS = {
-    **PAIRS,
     "bullet-normal-hive": (
         ("r34_bullet_campaign_smoke.gd", r"^R34 full Bullet actual pairs=12 min=[0-9.]+ max_delta=[0-9.]+ entry=6 pressure_hits=[0-9]+ failures=0$"),
         ("s13a_hive_strategy_campaign_smoke.gd", r"^S13a actual Hive strategic clears=2 failures=0$"),
     ),
 }
+# The counterbalanced timing workflow remains independently opt-in.
+BENCHMARK_PAIRS = PAIRS
 ERROR = re.compile(r"SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)", re.MULTILINE | re.IGNORECASE)
 
 
