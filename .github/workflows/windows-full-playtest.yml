@@ -3145,26 +3145,14 @@ jobs:
           $log | Write-Output
           if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:')) { throw "Godot source import failed" }
 
-      - name: Verify R38 paced Expert and Expert Bullet actual matched duration on Windows
+      - name: Verify R38 and S16 actual paced Expert and six-sector strategic campaign on Windows
         shell: pwsh
+        env:
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          PYTHONIOENCODING: utf-8
         run: |
-          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'r38-paced-expert'
-          $pilot = (Resolve-Path tools/r38_expert_pacing_smoke.gd).Path
-          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot res://rc/private_core_entry.tscn 2>&1
-          $code = $LASTEXITCODE
-          $log | Write-Output
-          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^R38 paced full Expert Bullet actual pairs=12 min=[0-9.]+ max_delta=[0-9.]+ entry=6 pressure_hits=[0-9]+ failures=0$')) { throw "R38 paced actual matched Expert Bullet failed" }
-
-
-      - name: Verify S16 actual six-sector Expert strategic campaign on Windows
-        shell: pwsh
-        run: |
-          $env:APPDATA = Join-Path $env:RUNNER_TEMP 's16-expert-strategy'
-          $pilot = (Resolve-Path tools/s16_expert_strategy_campaign_smoke.gd).Path
-          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot res://rc/private_core_entry.tscn 2>&1
-          $code = $LASTEXITCODE
-          $log | Write-Output
-          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^S16 actual Expert strategic clears=6 defense_cycles=2 lateral_routes=6 failures=0$')) { throw "S16 actual Expert strategy failed" }
+          python tools/run_rc7_headless_pair_gate.py --godot "$env:GODOT_EDITOR" --pair paced-expert --output "$env:RUNNER_TEMP/required-headless-paced-expert" --expected-head "$env:HEAD_SHA"
+          if ($LASTEXITCODE -ne 0) { throw 'Required paced-expert source verification failed' }
 
   windows-full-campaign:
     if: ${{ github.event_name == 'workflow_dispatch' || contains(github.event.pull_request.labels.*.name, 'full-checkpoint') && (github.event.action != 'labeled' || github.event.label.name == 'full-checkpoint') }}

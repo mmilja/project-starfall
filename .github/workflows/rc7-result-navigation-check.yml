@@ -1,0 +1,71 @@
+name: RC7 result navigation checks
+
+on:
+  pull_request:
+    types: [labeled, synchronize, reopened]
+
+concurrency:
+  # Skipped label events get an isolated group: workflow concurrency
+  # acts before job-level if, so they cannot cancel an active exact-head proof.
+  group: rc7-result-navigation-${{ (github.event.pull_request.head.repo.full_name == github.repository && contains(github.event.pull_request.labels.*.name, 'rc7-result-navigation-check') && (github.event.action != 'labeled' || github.event.label.name == 'rc7-result-navigation-check')) && (github.event.pull_request.number) || format('ignored-{0}', github.run_id) }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+# Fresh local pack for actual headless UI assertions. No PCK upload.
+jobs:
+  result-navigation:
+    if: github.event.pull_request.head.repo.full_name == github.repository && contains(github.event.pull_request.labels.*.name, 'rc7-result-navigation-check') && (github.event.action != 'labeled' || github.event.label.name == 'rc7-result-navigation-check')
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        scenario: [replays, expert, bullet]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - name: Install exact matching editor
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 2 https://github.com/godotengine/godot-builds/releases/download/4.7.2-stable/Godot_v4.7.2-stable_linux.x86_64.zip -o "$RUNNER_TEMP/godot.zip"
+          unzip -q "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP/godot"
+          godot="$RUNNER_TEMP/godot/Godot_v4.7.2-stable_linux.x86_64"
+          "$godot" --version | grep -q '^4\.7\.2\.stable\.official\.ed1daf0bf'
+          echo "GODOT_EXACT=$godot" >> "$GITHUB_ENV"
+      - name: Export isolated local pack and verify real entry and Retry
+        env:
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$HEAD_SHA"
+          python tools/package_rc7_l42_cyclic.py --godot "$GODOT_EXACT" --output-dir "$RUNNER_TEMP/menu-pack" --pack-only
+
+      - name: Verify actual Expert and Bullet replay result routes
+        if: matrix.scenario == 'replays'
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo 'd47503250c0d395c93528f2edd1a93363ba6acdbfc9c9bfec236115dd975b0dd  tools/fixtures/rc7-l42-historical-progression.zip' | sha256sum -c -
+          unzip -p tools/fixtures/rc7-l42-historical-progression.zip historical-profile.save > "$RUNNER_TEMP/menu-history.save"
+          echo "183aeaf6c3b7c8edd3bbfd0b718fa1324ca622dfab71092e4c4d51277fc5a25b  $RUNNER_TEMP/menu-history.save" | sha256sum -c -
+          mkdir -p "$RUNNER_TEMP/replay-profile"
+          PERF_FIXTURE="$RUNNER_TEMP/menu-history.save" XDG_DATA_HOME="$RUNNER_TEMP/replay-profile" XDG_CONFIG_HOME="$RUNNER_TEMP/replay-profile" XDG_CACHE_HOME="$RUNNER_TEMP/replay-profile" \
+            "$GODOT_EXACT" --headless --main-pack "$RUNNER_TEMP/menu-pack/ProjectStarfall.pck" --fixed-fps 60 --script "$GITHUB_WORKSPACE/tools/rc7_result_navigation_smoke.gd" 2>&1 | tee "$RUNNER_TEMP/replay-result.log"
+          grep -Eq '^RC7 RESULT NAVIGATION actual_expert_replay=1 actual_bullet_replays=2 ui_checks=[0-9]+ failures=0$' "$RUNNER_TEMP/replay-result.log"
+          if grep -Eq '^SCRIPT ERROR:|^ERROR:' "$RUNNER_TEMP/replay-result.log"; then exit 1; fi
+      - name: Verify genuine Normal completion and selected alternate campaign return
+        if: matrix.scenario != 'replays'
+        shell: bash
+        env:
+          MODE: ${{ matrix.scenario }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/offer-profile"
+          XDG_DATA_HOME="$RUNNER_TEMP/offer-profile" XDG_CONFIG_HOME="$RUNNER_TEMP/offer-profile" XDG_CACHE_HOME="$RUNNER_TEMP/offer-profile" \
+            "$GODOT_EXACT" --headless --main-pack "$RUNNER_TEMP/menu-pack/ProjectStarfall.pck" --fixed-fps 60 --script "$GITHUB_WORKSPACE/tools/rc7_campaign_offer_navigation_smoke.gd" -- "$MODE" 2>&1 | tee "$RUNNER_TEMP/offer-result.log"
+          grep -Eq "^RC7 CAMPAIGN OFFER mode=$MODE clears=6 failures=0$" "$RUNNER_TEMP/offer-result.log"
+          if grep -Eq '^SCRIPT ERROR:|^ERROR:' "$RUNNER_TEMP/offer-result.log"; then exit 1; fi
