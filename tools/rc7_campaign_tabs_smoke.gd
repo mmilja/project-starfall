@@ -307,6 +307,27 @@ func check_cards(shell:Node,normal:bool,scroll:ScrollContainer)->void:
 
 
 
+	var roadmap_scale:int=root.get_node("LocalProfile").profile.settings.get("UI scale",100)
+	if normal and roadmap_scale==175:
+		var roadmap:=shell.find_child("RecoveryRoadmap",true,false) as Button
+		var panel:=shell.find_child("RecoveryRoadmapPanel",true,false) as VBoxContainer
+		var opening_profile:Dictionary=store.profile.duplicate(true)
+		check(roadmap!=null and panel!=null and not panel.visible,"Actual 175% recovery roadmap starts compact")
+		if roadmap!=null and panel!=null:
+			scroll.ensure_control_visible(roadmap);await process_frame;await process_frame
+			await click(roadmap);await process_frame;await process_frame
+			var first:=panel.find_child("Recovery_pulse_cannon",true,false) as Control
+			var filter:=panel.find_child("RecoveryFilter",true,false) as OptionButton
+			check(panel.visible and first!=null and scroll.get_global_rect().encloses(first.get_global_rect()) and roadmap.has_focus(),"Actual pointer roadmap open reveals first gear and retains focus at 175%")
+			check(filter!=null and scroll.get_global_rect().encloses(filter.get_global_rect()),"Roadmap reveals filter with first gear")
+			var launch:=shell.find_child("LaunchLiveRoute",true,false) as Button
+			var back:=shell.find_child("BackToCampaign",true,false) as Button
+			check(launch!=null and back!=null and root.get_visible_rect().encloses(launch.get_global_rect()) and root.get_visible_rect().encloses(back.get_global_rect()),"Actual 175% roadmap keeps fixed launch and back visible")
+			await capture_panel("hangar-recovery-roadmap-175")
+			await activate(roadmap)
+			check(not panel.visible and store.profile==opening_profile,"Recovery roadmap collapse leaves exact profile unchanged")
+
+
 func check_comparison_slots(text:String,equipped:Dictionary,selected:Dictionary,owned:Array)->void:
 	var sections:=text.split("\n\n")
 	check(sections.size()==3,"Comparison uses three separately readable slot groups")
@@ -1225,6 +1246,10 @@ func verify()->void:
 		check(panel.visible and panel.get_child_count()>22,"Recovery rows constructed on first actual open")
 		var recovery:=panel.find_child("Recovery_pulse_cannon",true,false)
 		check(recovery!=null and recovery.get_child(0).modulate==Color.WHITE and recovery.get_child(1).get_theme_color("font_color")==Color.WHITE,"Recovery uses live high contrast, not isolated career settings")
+		await process_frame;await process_frame
+		check(recovery!=null and hangar._menu_scroll.get_global_rect().encloses((recovery as Control).get_global_rect()) and opener.has_focus(),"Actual roadmap open reveals first gear while retaining focus at 100%")
+		check(root.get_visible_rect().encloses(hangar.options.get_node("LaunchLiveRoute").get_global_rect()) and root.get_visible_rect().encloses(hangar.options.get_node("BackToCampaign").get_global_rect()),"Actual roadmap open keeps fixed actions visible")
+		await capture_panel("hangar-recovery-roadmap-100")
 		live.profile.settings["High contrast"]=contrast
 		var filter:=panel.get_node("RecoveryFilter") as OptionButton
 		var empty:=panel.get_node("RecoveryEmpty") as Label
@@ -1419,10 +1444,16 @@ func verify()->void:
 						detail.ensure_control_visible(more);await process_frame;await process_frame
 						caption_visible(more)
 						check(detail.get_global_rect().encloses(more.get_global_rect()) and "Collapsed." in more.accessibility_description,"Actual recovery action fits and announces collapsed state")
+						check("Show " in more.text and str(remaining_ids.size()) in more.text,"Collapsed recovery action names count and action")
 						if scale==100:await keyboard_activate(more)
 						elif scale==125:await joy_activate(more)
 						else:await click(more)
 						check(rows.visible and more.button_pressed and rows.get_child_count()==remaining_ids.size() and "Expanded." in more.accessibility_description,"Actual keyboard/controller/pointer disclosure shows existing remaining gear")
+						await process_frame;await process_frame
+						var first_recovery:Control=rows.get_child(0) as Control if rows.get_child_count()>0 else null
+						check(first_recovery!=null and detail.get_global_rect().encloses(first_recovery.get_global_rect()) and detail.get_global_rect().encloses(more.get_global_rect()) and more.has_focus(),"Actual open reveals first recovery and retains visible focus at %d%%"%scale)
+						check("Hide " in more.text and str(remaining_ids.size()) in more.text,"Expanded recovery action names count and action")
+						caption_visible(more)
 						var result_modules:=preload("res://profile/core_fit_contract.gd").Modules
 						for id in remaining_ids:
 							var row:=rows.get_node_or_null("Remaining_"+id)

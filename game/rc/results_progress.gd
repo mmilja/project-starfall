@@ -37,7 +37,9 @@ static func _remaining_recovery(parent:VBoxContainer,remaining:Array,scale:int,h
 	for id in remaining:
 		var upgrade:=Gear.Modules.rig_upgrade_label(id)
 		names.append(View.module_label(id) if upgrade.is_empty() else upgrade+" upgrade")
-	var caption:="%d recoveries remain"%remaining.size()
+	var count_label:="%d remaining %s"%[remaining.size(),"recovery" if remaining.size()==1 else "recoveries"]
+	var caption:="Show "+count_label
+	var expanded_caption:="Hide "+count_label
 	var opener:=Button.new()
 	opener.name="RemainingRecovery"
 	opener.text=caption
@@ -49,7 +51,7 @@ static func _remaining_recovery(parent:VBoxContainer,remaining:Array,scale:int,h
 	parent.add_child(opener)
 	Console.ceramic_briefing_button(opener,false)
 	opener.alignment=HORIZONTAL_ALIGNMENT_LEFT
-	Console.require_full_caption(opener,"Hide recoveries")
+	Console.require_full_caption(opener,expanded_caption)
 	var items:=VBoxContainer.new()
 	items.name="RemainingRecoveryItems"
 	items.add_theme_constant_override("separation",4)
@@ -64,8 +66,10 @@ static func _remaining_recovery(parent:VBoxContainer,remaining:Array,scale:int,h
 				atlas.region=Rect2(Gear.gear_symbol_source(id))
 				_row(items,atlas,Gear.gear_ink(id,high),names[i],scale).name="Remaining_"+id
 		items.visible=expanded
-		opener.text="Hide recoveries" if expanded else caption
-		opener.accessibility_description=("Expanded. " if expanded else "Collapsed. ")+", ".join(names)+". Not yet recovered.")
+		opener.text=expanded_caption if expanded else caption
+		opener.accessibility_description=("Expanded. " if expanded else "Collapsed. ")+", ".join(names)+". Not yet recovered."
+		if expanded and scroll!=null and items.get_child_count()>0:
+			View.reveal_disclosure_item(scroll,opener,items.get_child(0) as Control))
 	# A keyboard/controller player focused on the disclosure can enter the
 	# long details without moving away or relying on a mouse wheel.
 	if scroll!=null:

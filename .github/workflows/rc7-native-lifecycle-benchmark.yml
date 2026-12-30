@@ -12,6 +12,11 @@ on:
         required: false
         default: false
         type: boolean
+      audio_mix_probe:
+        description: 'Opt-in real authored combat bus capture (native Dummy mixer)'
+        required: false
+        default: false
+        type: boolean
   pull_request:
     types: [labeled, synchronize, reopened]
 
@@ -34,7 +39,7 @@ jobs:
       # Extended-pass PR comparisons use the exact prior integration tree;
       # manual dispatch still supports the published baseline or any SHA.
       STARFALL_PACKAGE_TIMINGS: "1"
-      PERF_BASELINE_COMMIT: ${{ github.event_name == 'pull_request' && 'f5f955f55e968751bdb4a770a3c75d392bbe1678' || inputs.baseline_commit || '' }}
+      PERF_BASELINE_COMMIT: ${{ github.event_name == 'pull_request' && 'c7b64174a8e21dce0786fa62a767432f143cb739' || inputs.baseline_commit || '' }}
     strategy:
       fail-fast: false
       matrix:
@@ -288,6 +293,69 @@ jobs:
             $row = @($before.ambush_pixels | Where-Object { $_.style -eq $style })
             if ($row.Count -ne 1 -or $row[0].former_fog_pixels -lt 1 -or $row[0].marker_pixels -lt 1 -or -not (Test-Path (Join-Path $baselineOut "ambush-$style.png"))) { throw "Real predecessor fog witness incomplete: $style" }
           }
+      # Optional audio mixer diagnosis, on the separate Expert Bullet worker.
+      # Never substitute for the earlier lifecycle/progression/qualification gates.
+      - name: Capture actual authored combat audio bus mix
+        if: matrix.mode == 'expert_bullet_campaign' && ((github.event_name == 'workflow_dispatch' && inputs.audio_mix_probe) || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && contains(github.event.pull_request.labels.*.name, 'rc7-audio-mix-probe')))
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          $profile = Join-Path $env:RUNNER_TEMP 'native-audio-mix-generated-profile'
+          $env:APPDATA = $profile
+          $env:LOCALAPPDATA = Join-Path $profile 'local'
+          $env:XDG_DATA_HOME = $profile
+          $env:XDG_CONFIG_HOME = Join-Path $profile 'config'
+          $env:XDG_CACHE_HOME = Join-Path $profile 'cache'
+          $out = Join-Path $env:RUNNER_TEMP 'lifecycle-evidence/native-audio'
+          New-Item -ItemType Directory -Force $profile, $out | Out-Null
+          $script = (Resolve-Path tools/rc7_audio_dense_mix_probe.gd).Path
+          $pack = Join-Path $env:RUNNER_TEMP 'lifecycle-pack/ProjectStarfall.pck'
+          $commit = (git rev-parse HEAD).Trim()
+          if ($LASTEXITCODE -ne 0 -or $commit -notmatch '^[0-9a-f]{40}$') { throw 'Exact candidate revision unavailable' }
+          $packHash = (Get-FileHash -LiteralPath $pack -Algorithm SHA256).Hash.ToLowerInvariant()
+          # Real elapsed mixer and game time, not an accelerated fixed-fps replay.
+          # A graphical Dummy driver measures the actual engine bus samples,
+          # not physical audio hardware or subjective audibility.
+          $log = & "$env:GODOT_EXACT" --audio-driver Dummy --main-pack $pack --max-fps 60 --script $script 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          $log | Out-File (Join-Path $out 'verification.log') -Encoding utf8
+          $markers = @($log | Select-String '^RC7 AUDIO C05 MIX ')
+          $summaryMarkers = @($log | Select-String '^RC7 AUDIO C05 RESULT ')
+          $cases = @($markers | ForEach-Object { $_.Line.Substring('RC7 AUDIO C05 MIX '.Length) | ConvertFrom-Json })
+          $summary = if ($summaryMarkers.Count -eq 1) { $summaryMarkers[0].Line.Substring('RC7 AUDIO C05 RESULT '.Length) | ConvertFrom-Json } else { $null }
+          $errors = @($log | Select-String 'SCRIPT ERROR:|^ERROR:|ObjectDB instances were leaked at exit|resources still in use at exit')
+          $valid = $code -eq 0 -and $markers.Count -eq 4 -and $summaryMarkers.Count -eq 1 -and $null -ne $summary -and $summary.display -eq 'Windows' -and $summary.cyclic_export -and $summary.cases -eq 4 -and $summary.failures -eq 0 -and $summary.profile_unchanged -and $summary.mix_rate -gt 0 -and $errors.Count -eq 0
+          foreach ($case in $cases) {
+            if ($case.renderer -ne 'Windows' -or -not $case.cyclic_export -or -not $case.profile_unchanged -or $case.mix_rate -ne $summary.mix_rate -or $case.wall_seconds -le 0 -or $case.game_seconds -le 0) { $valid = $false }
+            foreach ($bus in @('Master','Music','Effects','Warning Signals')) {
+              $metric = $case.buses.PSObject.Properties[$bus].Value
+              if ($null -eq $metric -or $metric.discarded_frames -ne 0 -or $metric.frames -lt 0 -or $metric.over_full_scale_samples -lt 0) { $valid = $false }
+              if ($bus -ne 'Warning Signals' -and ($metric.nonzero_frames -le 0 -or $metric.peak -le 0)) { $valid = $false }
+            }
+            if ($case.kind -eq 'authored calibrated packet' -and ($case.source -ne $case.source_signature -or $case.peak_actors -le 0)) { $valid = $false }
+          }
+          foreach ($expected in @('Bullet Hell|dead_colony','Expert Bullet Hell|final_armada','Bullet Hell ×2|final_armada','Normal|dead_colony')) {
+            $matching = @($cases | Where-Object { "$($_.mode)|$($_.route)" -eq $expected })
+            if ($matching.Count -ne 1) { $valid = $false }
+          }
+          $bossCase = @($cases | Where-Object { $_.kind -eq 'authored flagship practice' -and $_.observed_boss })
+          $warningCases = @($cases | Where-Object { $_.buses.'Warning Signals'.nonzero_frames -gt 0 -and $_.warnings_with_music_process_frames -gt 0 })
+          if ($bossCase.Count -ne 1 -or $warningCases.Count -lt 1) { $valid = $false }
+          [ordered]@{
+            schema = 1
+            commit = $commit
+            pack_sha256 = $packHash
+            audio_driver = 'Dummy'
+            physical_audio = $false
+            real_time_max_fps = 60
+            diagnostic_passed = [bool]$valid
+            exit_code = $code
+            summary = $summary
+            cases = $cases
+            errors = @($errors | ForEach-Object { $_.Line })
+          } | ConvertTo-Json -Depth 30 | Out-File (Join-Path $out 'verification.json') -Encoding utf8
+          if (-not $valid) { throw 'Opt-in actual audio mix diagnostic incomplete; do not infer audibility or clipping behavior from this run' }
       - uses: actions/upload-artifact@v4
         with:
           name: rc7-lifecycle-${{ matrix.mode }}-${{ github.event.pull_request.head.sha || github.sha }}
