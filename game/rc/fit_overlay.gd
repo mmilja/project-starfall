@@ -55,6 +55,14 @@ func set_close(callback:Callable)->void:
 func _input(event:InputEvent)->void:
 	if _released or not _close.is_valid():return
 	if event.is_pressed() and not event.is_echo() and (event.is_action("ui_cancel") or event.is_action("drill_pause")):
+		# Match the Normal Hangar: the actual scrollable body receives wheel
+		# scrolling, not a remapped gameplay pause, while under the pointer.
+		if preload("res://rc/private_scope.gd").cyclic_active() and event is InputEventMouseButton and event.button_index in [MOUSE_BUTTON_WHEEL_UP,MOUSE_BUTTON_WHEEL_DOWN] and event.is_action("drill_pause"):
+			var scroll:=find_child("HangarBodyScroll",true,false) as ScrollContainer
+			if scroll!=null and scroll.is_visible_in_tree():
+				var wheel_local:=scroll.make_input_local(event) as InputEventMouseButton
+				var bar:=scroll.get_v_scroll_bar()
+				if bar.max_value>bar.page+1.0 and Rect2(Vector2.ZERO,scroll.size).has_point(wheel_local.position):return
 		# Match the Normal Hangar: remapped pause keys are ordinary text
 		# input while an editable field owns focus; Escape/B still cancel.
 		if preload("res://rc/private_scope.gd").cyclic_active() and event is InputEventKey and not event.is_action("ui_cancel"):
