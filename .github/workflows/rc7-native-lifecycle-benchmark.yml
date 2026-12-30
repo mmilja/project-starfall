@@ -34,7 +34,7 @@ jobs:
       # Extended-pass PR comparisons use the exact prior integration tree;
       # manual dispatch still supports the published baseline or any SHA.
       STARFALL_PACKAGE_TIMINGS: "1"
-      PERF_BASELINE_COMMIT: ${{ github.event_name == 'pull_request' && '23c3369bd3004ed95d90747362422afd6c3b9ba3' || inputs.baseline_commit || '' }}
+      PERF_BASELINE_COMMIT: ${{ github.event_name == 'pull_request' && 'f5f955f55e968751bdb4a770a3c75d392bbe1678' || inputs.baseline_commit || '' }}
     strategy:
       fail-fast: false
       matrix:
@@ -241,7 +241,7 @@ jobs:
           $markers = @($log | Select-String '^VFX WITNESS ')
           if ($code -ne 0 -or $markers.Count -ne 1 -or ($log | Select-String '^SCRIPT ERROR:|^ERROR:')) { throw 'Opt-in actual feedback witness failed' }
           $result = $markers[0].Line.Substring('VFX WITNESS '.Length) | ConvertFrom-Json
-          if ($result.display -ne 'Windows' -or $result.logic_only -or $result.sources.Count -ne 2 -or $result.receipts.Count -lt 4 -or $result.pixels.Count -ne 12 -or -not $result.profile_unchanged -or $result.failures.Count -ne 0) { throw 'Actual graphical witness incomplete' }
+          if ($result.display -ne 'Windows' -or $result.logic_only -or $result.sources.Count -ne 3 -or $result.receipts.Count -lt 5 -or $result.pixels.Count -ne 12 -or $result.ambush_pixels.Count -ne 4 -or -not $result.profile_unchanged -or $result.failures.Count -ne 0) { throw 'Actual graphical witness incomplete' }
           foreach ($kind in @('death','pickup','shield')) {
             foreach ($style in @('standard','contrast','reduced','low')) {
               $row = @($result.pixels | Where-Object { $_.kind -eq $kind -and $_.style -eq $style })
@@ -256,7 +256,38 @@ jobs:
           foreach ($style in @('standard','contrast','low')) {
             if (-not (Test-Path (Join-Path $out "arrival-$style.png"))) { throw "Missing real arrival witness: $style" }
           }
+          foreach ($style in @('standard','contrast','reduced','low')) {
+            $row = @($result.ambush_pixels | Where-Object { $_.style -eq $style })
+            if ($row.Count -ne 1 -or $row[0].former_fog_pixels -ne 0 -or $row[0].marker_pixels -lt 1 -or -not (Test-Path (Join-Path $out "ambush-$style.png"))) { throw "Real concealed ambush witness incomplete: $style" }
+          }
           $result | ConvertTo-Json -Depth 20 | Out-File (Join-Path $out 'feedback-witness.json') -Encoding utf8
+          # Freeze the equivalent actual first concealed entrant on the exact
+          # existing predecessor package; no production test flags or actor mutation.
+          $baselineProfile = Join-Path $env:RUNNER_TEMP 'native-vfx-baseline-profile'
+          $env:APPDATA = $baselineProfile
+          $env:LOCALAPPDATA = Join-Path $baselineProfile 'local'
+          $env:XDG_DATA_HOME = $baselineProfile
+          $env:XDG_CONFIG_HOME = Join-Path $baselineProfile 'config'
+          $env:XDG_CACHE_HOME = Join-Path $baselineProfile 'cache'
+          $baselineOut = Join-Path $out 'ambush-baseline'
+          $env:RC7_VFX_CAPTURE_DIR = $baselineOut
+          New-Item -ItemType Directory -Force $baselineProfile, $baselineOut | Out-Null
+          $baselineLog = & "$env:GODOT_EXACT" --audio-driver Dummy --main-pack "$env:PERF_BASELINE" --fixed-fps 60 --script $script -- --ambush-baseline 2>&1
+          $baselineCode = $LASTEXITCODE
+          $baselineLog | Write-Output
+          $baselineLog | Out-File (Join-Path $baselineOut 'verification.log') -Encoding utf8
+          $baselineMarkers = @($baselineLog | Select-String '^VFX WITNESS ')
+          if ($baselineCode -ne 0 -or $baselineMarkers.Count -ne 1 -or ($baselineLog | Select-String '^SCRIPT ERROR:|^ERROR:')) { throw 'Opt-in actual predecessor ambush witness failed' }
+          $before = $baselineMarkers[0].Line.Substring('VFX WITNESS '.Length) | ConvertFrom-Json
+          $before | ConvertTo-Json -Depth 20 | Out-File (Join-Path $baselineOut 'feedback-witness.json') -Encoding utf8
+          if ($before.display -ne 'Windows' -or $before.logic_only -or -not $before.ambush_baseline -or -not $before.profile_unchanged -or $before.failures.Count -ne 0 -or $before.sources.Count -ne 1 -or $before.receipts.Count -ne 1 -or $before.ambush_pixels.Count -ne 4) { throw 'Predecessor ambush witness incomplete' }
+          $currentSource = @($result.sources | Where-Object { $_.route -eq 'final_armada' })
+          $currentReceipt = @($result.receipts | Where-Object { $_.kind -eq 'ambush' })
+          if ($currentSource.Count -ne 1 -or $currentReceipt.Count -ne 1 -or (($currentSource[0] | ConvertTo-Json -Depth 20 -Compress) -ne ($before.sources[0] | ConvertTo-Json -Depth 20 -Compress)) -or (($currentReceipt[0] | ConvertTo-Json -Depth 20 -Compress) -ne ($before.receipts[0] | ConvertTo-Json -Depth 20 -Compress))) { throw 'Paired ambush source/clock/actor/receipt parity failed' }
+          foreach ($style in @('standard','contrast','reduced','low')) {
+            $row = @($before.ambush_pixels | Where-Object { $_.style -eq $style })
+            if ($row.Count -ne 1 -or $row[0].former_fog_pixels -lt 1 -or $row[0].marker_pixels -lt 1 -or -not (Test-Path (Join-Path $baselineOut "ambush-$style.png"))) { throw "Real predecessor fog witness incomplete: $style" }
+          }
       - uses: actions/upload-artifact@v4
         with:
           name: rc7-lifecycle-${{ matrix.mode }}-${{ github.event.pull_request.head.sha || github.sha }}

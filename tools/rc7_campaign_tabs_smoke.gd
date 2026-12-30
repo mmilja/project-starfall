@@ -225,8 +225,37 @@ func check_cards(shell:Node,normal:bool,scroll:ScrollContainer)->void:
 		var saved_profile:Dictionary=store.profile.duplicate(true)
 		rank.value=30;await process_frame
 		check(comparison.visible and not comparison.text.is_empty(),"Visible comparison refreshes on preview tier selection")
-		check("Selected sample: "+FitView.representative_detail(selected_id,30) in comparison.text and
-			"Equipped sample: "+FitView.representative_detail(equipped_id,30) in comparison.text,"Comparison shows exact selected and equipped authored samples")
+		var selected_sample:=FitView.representative_detail(selected_id,30)
+		var equipped_sample:=FitView.representative_detail(equipped_id,30)
+		check("Primary · preview tier 30" in comparison.text and "Secondary · Stock or rank 5 preview" in comparison.text and "Utility · Stock or rank 5 preview" in comparison.text,"Comparison groups exact primary/secondary/utility details")
+		if selected_id==equipped_id:
+			check(selected_sample==equipped_sample and "Shared sample: "+equipped_sample in comparison.text and comparison.text.count(equipped_sample)==1 and "Equipped = Selected: "+FitView.module_label(equipped_id) in comparison.text,"Identical primaries report exact equipped and selected authored sample once")
+		else:
+			check("Selected sample: "+selected_sample in comparison.text and "Equipped sample: "+equipped_sample in comparison.text,"Comparison shows exact selected and equipped authored samples")
+		var equipped_draft:Dictionary=FitView.Fit.current_draft(store)
+		var secondary:=shell.find_child(prefix+"Secondary",true,false) as OptionButton
+		var secondary_path:=shell.find_child("FitSecondaryPath" if normal else "ExpertSecondaryPath",true,false) as OptionButton
+		var utility:=shell.find_child(prefix+"Utility",true,false) as OptionButton
+		var utility_path:=shell.find_child("FitUtilityPath" if normal else "ExpertUtilityPath",true,false) as OptionButton
+		var chosen_draft:Dictionary=equipped_draft.duplicate(true)
+		chosen_draft.gear.primary=selected_id
+		chosen_draft.gear.secondary=secondary.get_selected_metadata()
+		chosen_draft.gear.utility=utility.get_selected_metadata()
+		chosen_draft.secondary_path=secondary_path.get_selected_metadata()
+		chosen_draft.utility_path=utility_path.get_selected_metadata()
+		check_comparison_slots(comparison.text,equipped_draft,chosen_draft,store.profile.owned_modules)
+		var old_secondary:=secondary.selected
+		for i in secondary.item_count:
+			if i==old_secondary or secondary.is_item_disabled(i):continue
+			secondary.get_popup().index_pressed.emit(i)
+			check(secondary.selected==i,"Actual selectable secondary changes comparison")
+			chosen_draft.gear.secondary=secondary.get_selected_metadata()
+			chosen_draft.secondary_path=secondary_path.get_selected_metadata()
+			chosen_draft.utility_path=utility_path.get_selected_metadata()
+			check_comparison_slots(comparison.text,equipped_draft,chosen_draft,store.profile.owned_modules)
+			secondary.get_popup().index_pressed.emit(old_secondary)
+			chosen_draft.gear.secondary=secondary.get_selected_metadata()
+			break
 		var alternate:=-1
 		for i in primary.item_count:
 			if primary.is_item_disabled(i) or i==old_primary: continue
@@ -239,10 +268,13 @@ func check_cards(shell:Node,normal:bool,scroll:ScrollContainer)->void:
 			var item_id:String=primary.get_selected_metadata()
 			rank.value=4;await process_frame
 			var detail_a:=FitView.representative_detail(item_id,4)
-			check("Selected sample: "+detail_a in comparison.text and "Equipped sample: "+FitView.representative_detail(equipped_id,4) in comparison.text,"Actual primary change updates comparison samples")
+			if item_id==equipped_id:
+				check(detail_a==FitView.representative_detail(equipped_id,4) and "Shared sample: "+detail_a in comparison.text and comparison.text.count(detail_a)==1,"Actual primary change matches equipped preview exactly once")
+			else:
+				check("Selected sample: "+detail_a in comparison.text and "Equipped sample: "+FitView.representative_detail(equipped_id,4) in comparison.text,"Actual primary change updates comparison samples")
 			rank.value=5;await process_frame
 			var detail_b:=FitView.representative_detail(item_id,5)
-			check("Selected sample: "+detail_b in comparison.text,"Actual rank change updates comparison sample")
+			check(("Shared sample: " if item_id==equipped_id else "Selected sample: ")+detail_b in comparison.text,"Actual rank change updates comparison sample")
 			if item_id=="threadbeam":
 				comparison_beams+=1
 				check("0.550s ramp" in detail_a and "±45° lock" in detail_a and "0.500s ramp" in detail_b and "±40° lock" in detail_b,"Known Threadbeam ranks show distinct concrete preview characteristics")
@@ -253,12 +285,47 @@ func check_cards(shell:Node,normal:bool,scroll:ScrollContainer)->void:
 				var text_bounds:=comparison.get_global_rect()
 				check(text_bounds.position.x>=bounds.position.x-1.0 and text_bounds.end.x<=bounds.end.x+1.0 and text_bounds.intersects(bounds),"Expanded sample comparison fits horizontal scroller")
 				await capture_panel("hangar-sample-comparison-%d"%scale)
+				if scale==175:
+					# Inspect both ends of a long accessible comparison without
+					# moving the fixed launch/back controls out of the viewport.
+					var launch:=shell.find_child("LaunchLiveRoute",true,false) as Button
+					var back:=shell.find_child("BackToCampaign",true,false) as Button
+					scroll.scroll_vertical+=roundi(comparison.get_global_rect().position.y-scroll.get_global_rect().position.y)
+					await process_frame;await process_frame
+					check(comparison.get_global_rect().position.y>=scroll.get_global_rect().position.y-1 and comparison.get_global_rect().position.y<scroll.get_global_rect().end.y,"Actual comparison opening is reachable at 175%")
+					await capture_panel("hangar-comparison-start-175")
+					scroll.scroll_vertical+=roundi(comparison.get_global_rect().end.y-scroll.get_global_rect().end.y)
+					await process_frame;await process_frame
+					check(comparison.get_global_rect().end.y<=scroll.get_global_rect().end.y+1 and comparison.get_global_rect().end.y>scroll.get_global_rect().position.y,"Actual comparison ending is reachable at 175%")
+					check(launch!=null and back!=null and root.get_visible_rect().encloses(launch.get_global_rect()) and root.get_visible_rect().encloses(back.get_global_rect()) and not scroll.is_ancestor_of(launch) and not scroll.is_ancestor_of(back),"Both fixed fitting actions remain visible while reading comparison")
+					await capture_panel("hangar-comparison-end-175")
 			primary.get_popup().index_pressed.emit(old_primary)
 		rank.value=original_rank
 		check(store.profile==saved_profile and primary.selected==old_primary,"Preview comparisons leave profile and actual fitting unchanged")
 		await activate(compare)
 		check(compare.text=="Compare with equipped" and not comparison.visible and "Collapsed" in compare.accessibility_description,"Actual comparison collapses consistently")
 
+
+
+func check_comparison_slots(text:String,equipped:Dictionary,selected:Dictionary,owned:Array)->void:
+	var sections:=text.split("\n\n")
+	check(sections.size()==3,"Comparison uses three separately readable slot groups")
+	if sections.size()!=3:return
+	var old_stock:=FitView._secondary_stock(equipped.gear.secondary)
+	var new_stock:=FitView._secondary_stock(selected.gear.secondary)
+	var a:="%s · %d charge%s"%[FitView._secondary_stats(equipped.gear.secondary,equipped.secondary_path),old_stock,"" if old_stock==1 else "s"]
+	var b:="%s · %d charge%s"%[FitView._secondary_stats(selected.gear.secondary,selected.secondary_path),new_stock,"" if new_stock==1 else "s"]
+	check_comparison_pair(sections[1],a,b,"secondary path and charge")
+	a=FitView._utility_stats(equipped.gear.utility,equipped,owned)
+	b=FitView._utility_stats(selected.gear.utility,selected,owned)
+	check_comparison_pair(sections[2],a,b,"utility path")
+
+
+func check_comparison_pair(section:String,equipped:String,selected:String,kind:String)->void:
+	if equipped==selected:
+		check("Equipped = Selected: "+equipped in section and section.count(equipped)==1,"Exact unchanged "+kind+" appears once")
+	else:
+		check("Equipped: "+equipped in section and "Selected: "+selected in section,"Both distinct "+kind+" values retain explicit owner")
 
 
 func check_fixed_header(shell:Node,launch:Button,back:Button,scroll:ScrollContainer)->void:
@@ -1707,6 +1774,14 @@ func verify()->void:
 		lab.load_packets.pressed.emit();await process_frame;await process_frame;await process_frame
 		check(not lab._packet_load_pending and not lab.packet_preview.is_empty() and lab.packet.item_count>0 and not lab.packet.disabled and not lab.launch.disabled,"Explicit load produces selectable exact current source")
 		var preview:Dictionary=lab.packet_preview
+		check(lab.packet.item_count==preview.get("rows",[]).size(),"Exactly one player-facing label per original packet row")
+		for i in lab.packet.item_count:
+			var row:Dictionary=lab.packet.get_item_metadata(i)
+			check(row==preview.rows[i],"Human-readable packet label preserves exact metadata")
+			var wave:=String(row.wave).replace("_"," ").strip_edges()
+			var variant:=String(row.variant).replace("_"," ").strip_edges()
+			var expected:=wave.capitalize() if variant.is_empty() or variant.to_lower()==wave.to_lower() else "%s · %s"%[wave.capitalize(),variant.capitalize()]
+			check(lab.packet.get_item_text(i)==expected,"Original distinct packet variant preserved without raw or duplicated label")
 		lab.load_packets.pressed.emit()
 		check(is_same(preview,lab.packet_preview) and not lab._packet_load_pending,"Reload same exact preview does not rebuild")
 		if not lab.packet_preview.is_empty():

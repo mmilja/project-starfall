@@ -32,6 +32,12 @@ static func visible_events(events: Array[Dictionary], now: float) -> Array[Dicti
 			visible.append(event)
 	return visible
 
+# The two tips face the collected item's real center; retain the
+# same footprint and accessibility brightness contract.
+static func recovery_corner(at: Vector2, distance: float, side: float) -> PackedVector2Array:
+	var edge := at + Vector2(side * (distance - 4.0), -3.0)
+	return PackedVector2Array([edge + Vector2(4.0 * side, -4.0), edge, edge + Vector2(4.0 * side, 4.0)])
+
 static func draw(canvas: Node2D, events: Array[Dictionary], now: float, visual: Dictionary) -> void:
 	var still := reduced(visual)
 	var high: bool = visual.get("High contrast", false)
@@ -47,8 +53,7 @@ static func draw(canvas: Node2D, events: Array[Dictionary], now: float, visual: 
 			# Two inward-facing latch corners confirm a real collected
 			# capsule or pickup, never a new collectible.
 			for side in [-1.0, 1.0]:
-				var edge := at + Vector2(side * distance, -3.0)
-				var points := PackedVector2Array([edge + Vector2(-4.0 * side, -4.0), edge, edge + Vector2(-4.0 * side, 4.0)])
+				var points := recovery_corner(at, distance, side)
 				if high:
 					canvas.draw_polyline(points, Color("172330"), 4.0, true)
 				canvas.draw_polyline(points, ink, 2.0, true)

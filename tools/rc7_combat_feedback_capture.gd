@@ -20,13 +20,16 @@ var save_existed:=false
 var save_sha:=""
 var failures:Array[String]=[]
 var pixel_cases:Array[Dictionary]=[]
+var ambush_cases:Array[Dictionary]=[]
 var sources:Array[Dictionary]=[]
 var receipts:Array[Dictionary]=[]
 var output_dir:=""
 var logic_only:=false
+var ambush_baseline:=false
 
 func _initialize()->void:
 	logic_only="--logic-only" in OS.get_cmdline_user_args()
+	ambush_baseline="--ambush-baseline" in OS.get_cmdline_user_args()
 	call_deferred("verify")
 
 func check(ok:bool, detail:String)->bool:
@@ -275,6 +278,56 @@ func observe_route(scene:Sortie,shield_focus:bool)->void:
 	scene.run.pickup_applied.disconnect(on_pickup)
 	check(shield_done if shield_focus else (kill_done and pickup_done and arrival_done),"Actual live witness found on "+scene.sector_id)
 
+# C04: use the actual Final Armada replay, never a fabricated or mutated
+# actor. The previously oversized fog used RGB 432448 at full concealment.
+# It must be gone while the exact existing amber edge warning stays visible.
+func ink_count(image:Image,rect:Rect2i,ink:Color,tolerance:float)->int:
+	var count:=0
+	var target:=Vector3(ink.r,ink.g,ink.b)
+	for y in range(rect.position.y,rect.end.y):
+		for x in range(rect.position.x,rect.end.x):
+			var color:=image.get_pixel(x,y)
+			if Vector3(color.r,color.g,color.b).distance_to(target)<tolerance:count+=1
+	return count
+
+func observe_ambush(scene:Sortie)->void:
+	var seen:=false
+	for _tick in 1800: # only a deterministic witness search, not a sector cap
+		if not scene.run.is_alive() or scene._terminal!=null:break
+		pilot_step(scene,false)
+		for actor in scene._waves.live_enemies:
+			if actor.ambush==null or actor.visibility!=0.0:continue
+			var radius:float=maxf(actor.radius,actor.definition.sprite_size)+8.0
+			if not scene.field_rect.grow(radius).has_point(actor.position):continue
+			var before:=snapshot(scene)
+			var left:bool=actor.ambush.side==AmbushEvent.Side.LEFT
+			var age:float=scene.run.elapsed_time-actor.started_at
+			var marker_center:=Vector2(scene.field_rect.position.x+21.0 if left else scene.field_rect.end.x-21.0,actor.position.y)
+			check(scene.private_core_ui() and not scene._waves.can_damage(actor) and age<actor.ambush.reveal_start and age<actor.ambush.first_attack,"Real hidden, unhittable, pre-reveal/pre-attack authored ambush")
+			receipts.append({"kind":"ambush","source":actor.spawn.id,"serial":actor.serial,"side":"left" if left else "right","at":str(actor.position),"marker_center":str(marker_center),"age":age,"visibility":actor.visibility,"reveal_start":actor.ambush.reveal_start,"reveal_end":actor.ambush.reveal_end,"first_attack":actor.ambush.first_attack,"receipt_hash":before.receipts_sha256})
+			var was_processing:bool=scene._fittings.is_processing()
+			scene._fittings.set_process(false)
+			for style in STYLES:
+				set_style(scene,style)
+				if logic_only:continue
+				var view:=await rendered(scene)
+				if not check(view!=null and not view.is_empty(),"Actual ambush image"):break
+				var former_fog:=roi(scene,view,actor.position,radius)
+				var marker:=roi(scene,view,marker_center,24.0)
+				var fog_pixels:=ink_count(view,former_fog,Color("432448"),.02)
+				var marker_pixels:=ink_count(view,marker,Color("ffcf81"),.12)
+				check(former_fog.has_area() and marker.has_area() and ((fog_pixels>0)==ambush_baseline) and marker_pixels>0,"Expected former solid fog state and exact amber warning in "+style)
+				ambush_cases.append({"style":style,"former_fog_pixels":fog_pixels,"marker_pixels":marker_pixels,"former_fog_region":str(former_fog),"marker_region":str(marker)})
+				save_png(view,"ambush-"+style)
+			set_style(scene,"standard")
+			scene._fittings.set_process(was_processing)
+			check(snapshot(scene)==before and actor.visibility==0.0,"Frozen ambush screenshots preserve actual actor, time, source and receipts")
+			seen=true
+			break
+		if seen:break
+	release_controls(scene)
+	check(seen,"Actual concealed Final Armada entrant found")
+
 func leave(scene:Sortie)->void:
 	var prior:=current_scene
 	check(scene.leave_normal_campaign(),"Actual nonbanking return from sortie")
@@ -303,17 +356,18 @@ func verify()->void:
 	profile_before=store.profile.duplicate(true)
 	save_existed=FileAccess.file_exists(store.save_path)
 	save_sha=FileAccess.get_sha256(store.save_path) if save_existed else ""
-	for route in ["orbital_defense","the_hive"]:
+	for route in (["final_armada"] if ambush_baseline else ["orbital_defense","the_hive","final_armada"]):
 		var scene:=await open_route(route)
 		if scene==null:break
 		set_style(scene,"standard")
-		await observe_route(scene,route=="the_hive")
+		if route=="final_armada":await observe_ambush(scene)
+		else:await observe_route(scene,route=="the_hive")
 		await leave(scene)
 		if not failures.is_empty():break
 	live.profile.settings=live_before.settings
 	var unchanged:bool=store.profile==profile_before and live.profile==live_before and FileAccess.file_exists(store.save_path)==save_existed and (not save_existed or FileAccess.get_sha256(store.save_path)==save_sha) and FileAccess.get_sha256(fixture)==FIXTURE_SHA
 	check(unchanged,"Fixture, save bytes and memory unchanged")
-	check(sources.size()==2 and receipts.size()>=4 and (logic_only or pixel_cases.size()==12),"Both exact actual routes and all graphical evidence cases")
-	print("VFX WITNESS "+JSON.stringify({"engine":Engine.get_version_info().string,"display":DisplayServer.get_name(),"logic_only":logic_only,"sources":sources,"receipts":receipts,"pixels":pixel_cases,"profile_unchanged":unchanged,"failures":failures}))
+	check((sources.size()==1 and receipts.size()==1 and (logic_only or ambush_cases.size()==4)) if ambush_baseline else (sources.size()==3 and receipts.size()>=5 and (logic_only or (pixel_cases.size()==12 and ambush_cases.size()==4))),"Exact actual routes and all requested graphical evidence cases")
+	print("VFX WITNESS "+JSON.stringify({"engine":Engine.get_version_info().string,"display":DisplayServer.get_name(),"logic_only":logic_only,"ambush_baseline":ambush_baseline,"sources":sources,"receipts":receipts,"pixels":pixel_cases,"ambush_pixels":ambush_cases,"profile_unchanged":unchanged,"failures":failures}))
 	await finish()
 	quit(int(not failures.is_empty()))

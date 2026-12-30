@@ -463,6 +463,27 @@ static func compare_at_rank(equipped: Dictionary, draft: Dictionary, rank: int, 
 	var b := _primary_stats_from_model(new_model)
 	var stock_a := _secondary_stock(old.secondary)
 	var stock_b := _secondary_stock(new.secondary)
+	if preload("res://rc/private_scope.gd").cyclic_active():
+		# Group by slot and name both sides when they differ; a shared value
+		# is shown once. Keep the exact authored sample/stats, not a DPS claim.
+		var current_rows:Array[String]=["Primary · preview tier %d"%rank]
+		if old.primary==new.primary:
+			current_rows.append("Equipped = Selected: %s · %s"%[module_label(old.primary),a])
+			current_rows.append("Shared sample: "+_representative_detail(old_model))
+		else:
+			current_rows.append("Equipped: %s · %s"%[module_label(old.primary),a])
+			current_rows.append("Equipped sample: "+_representative_detail(old_model))
+			current_rows.append("Selected: %s · %s"%[module_label(new.primary),b])
+			current_rows.append("Selected sample: "+_representative_detail(new_model))
+		current_rows.append("")
+		current_rows.append("Secondary · Stock or rank 5 preview")
+		var secondary_a:=" %s · %d charge%s"%[_secondary_stats(old.secondary,equipped.get("secondary_path","Stock")),stock_a,"" if stock_a==1 else "s"]
+		var secondary_b:=" %s · %d charge%s"%[_secondary_stats(new.secondary,draft.get("secondary_path","Stock")),stock_b,"" if stock_b==1 else "s"]
+		_append_comparison_pair(current_rows,secondary_a,secondary_b)
+		current_rows.append("")
+		current_rows.append("Utility · Stock or rank 5 preview")
+		_append_comparison_pair(current_rows," "+_utility_stats(old.utility,equipped,owned)," "+_utility_stats(new.utility,draft,owned))
+		return "\n".join(current_rows)
 	var rows: Array[String] = [
 		"Equipped → Selected · preview tier %d" % rank,
 		"%s → %s" % [module_label(old.primary), module_label(new.primary)],
@@ -471,10 +492,15 @@ static func compare_at_rank(equipped: Dictionary, draft: Dictionary, rank: int, 
 		"Path stats · Stock or rank 5 preview",
 		"%s → %s" % [_secondary_stats(old.secondary,equipped.get("secondary_path","Stock")), _secondary_stats(new.secondary,draft.get("secondary_path","Stock"))],
 		"Utility: %s → %s" % [_utility_stats(old.utility,equipped,owned),_utility_stats(new.utility,draft,owned)]]
-	if preload("res://rc/private_scope.gd").cyclic_active():
-		rows.insert(3, "Equipped sample: " + _representative_detail(old_model))
-		rows.insert(4, "Selected sample: " + _representative_detail(new_model))
 	return "\n".join(rows)
+
+
+static func _append_comparison_pair(rows:Array[String],equipped:String,selected:String)->void:
+	if equipped==selected:
+		rows.append("Equipped = Selected:"+equipped)
+	else:
+		rows.append("Equipped:"+equipped)
+		rows.append("Selected:"+selected)
 
 
 # Display the same authored sample shown in the schematic. It is not the
