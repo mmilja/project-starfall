@@ -38,6 +38,10 @@ ROUTES = {
     "event_horizon": "r22_horizon",
     "final_armada": "r23_armada",
 }
+# Longest previously measured independent route proofs start first. This
+# affects scheduling only; canonical bank/index order remains ROUTES/sorted.
+SHARD_START_ORDER = ("the_hive", "event_horizon", "final_armada",
+                     "crimson_nebula", "dead_colony", "orbital_defense")
 MODES = {
     "normal_campaign_contract_v1": ("normal", ""),
     "expert_foundation_contract_v1": ("expert", "expert:"),
@@ -239,6 +243,7 @@ def generate_shard(godot, base_pack, generator, route, work, logs, expected):
 
 def stage_certified_sources(godot, base_pack, generator, stage, work, logs, *, commit, tree, game_tree, engine, workers):
     require(type(workers) is int and 1 <= workers <= len(ROUTES), "Certified workers must be 1..6")
+    require(Counter(SHARD_START_ORDER) == Counter(ROUTES.keys()), "Invalid shard scheduling order")
     require(re.fullmatch(r"[0-9a-f]{40}", commit) and re.fullmatch(r"[0-9a-f]{40}", tree) and
             re.fullmatch(r"[0-9a-f]{40}", game_tree), "Wrong source identity")
     require(engine == "4.7.2.stable.official.ed1daf0bf", "Certification requires exact engine identity")
@@ -253,7 +258,7 @@ def stage_certified_sources(godot, base_pack, generator, stage, work, logs, *, c
     # the whole index and package from being produced.
     with ThreadPoolExecutor(max_workers=workers) as pool:
         futures = {pool.submit(generate_shard, godot, base_pack, generator, route, work, logs, expected): route
-                   for route in ROUTES}
+                   for route in SHARD_START_ORDER}
         for future in as_completed(futures):
             route = futures[future]
             files, rows, times, elapsed_ms = future.result()
