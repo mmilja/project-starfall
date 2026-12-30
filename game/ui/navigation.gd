@@ -1267,7 +1267,7 @@ func _setting_toggle(parent: Control, key: String, help: String, values: Diction
 func _refresh_settings_contrast(high:bool)->void:
 	# Recolor only actual settings labels; do not rebuild the page or
 	# overwrite the independent warning sample, input focus or scroll.
-	var colors:={"SettingLabel":RCConsole.TEXT,"SettingHelp":RCConsole.MUTED,"SettingReadout":RCConsole.CYAN,"SettingSectionLabel":RCConsole.CYAN}
+	var colors:={"SettingLabel":RCConsole.TEXT,"SettingHelp":RCConsole.MUTED,"SettingReadout":RCConsole.CYAN,"SettingSectionLabel":RCConsole.CYAN,"WarningPreviewBrightnessReadout":RCConsole.TEXT}
 	for role in colors:
 		for label in options.find_children(role,"Label",true,false):
 			label.add_theme_color_override("font_color",Color.WHITE if high else colors[role])
@@ -1413,6 +1413,17 @@ func _private_settings(page: String, focus_name: String) -> void:
 			body.add_child(sample)
 			_add_warning_preview(sample,values)
 			sample.hide()
+			# Keep the existing sample independent from the saved preferences.
+			# Expose the disclosure state without a second focus target.
+			if _current_ceramic():
+				preview.accessibility_name="Warning preview"
+				preview.accessibility_description="Collapsed · sample only; not saved."
+				preview.tooltip_text=preview.accessibility_description
+			preview.pressed.connect(func():
+				if _current_ceramic():
+					preview.text="Hide warning preview" if sample.visible else "Preview warnings"
+					preview.accessibility_description=("Expanded" if sample.visible else "Collapsed")+" · sample only; not saved."
+					preview.tooltip_text=preview.accessibility_description)
 			_settings_section(body,"Motion & effects","display")
 			for key: String in ["Reduced flash","Reduced shake","Background Motion"]:
 				var flags := values.duplicate()
@@ -1484,8 +1495,14 @@ func _add_warning_preview(body: Control, values: Dictionary) -> void:
 	sample.min_value = 20
 	sample.max_value = 100
 	sample.value = values.get("Background Brightness", 100)
+	var readout:Label
+	if _current_ceramic():
+		readout=_display_label(body,"Sample brightness · %d%%"%roundi(sample.value))
+		readout.name="WarningPreviewBrightnessReadout"
+		readout.add_theme_color_override("font_color",Color.WHITE if values.get("High contrast",false) else RCConsole.TEXT)
 	body.add_child(sample)
 	sample.value_changed.connect(func(level: float):
+		if is_instance_valid(readout):readout.text="Sample brightness · %d%%"%roundi(level)
 		preview.visual["Background Brightness"] = level
 		preview.queue_redraw())
 
