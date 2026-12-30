@@ -1487,7 +1487,7 @@ func _private_settings(page: String, focus_name: String) -> void:
 				flags[key] = values.get(key, access.Preferences.DEFAULTS[key])
 				_setting_toggle(body,key,"",flags)
 			_setting_slider(body,"Background Brightness","Dim scenery without hiding threats.",values.get("Background Brightness",100),20.0)
-			var effects:=_display_choice(body,"Gameplay effects","GameplayEffects",["Standard","Low"],values.get("Gameplay Effects","Standard"))
+			var effects:=_display_choice(body,"Decorative effects" if _current_ceramic() else "Gameplay effects","GameplayEffects",["Standard","Low"],values.get("Gameplay Effects","Standard"),"Low reduces decoration; attack warnings stay." if _current_ceramic() else "")
 			effects.item_selected.connect(func(index: int):
 				if not _set_value("Gameplay Effects",["Standard","Low"][index]):
 					if _current_ceramic():effects.select(["Standard","Low"].find(get_node("/root/LocalProfile").profile.settings.get("Gameplay Effects","Standard")))
@@ -1511,7 +1511,15 @@ func _private_settings(page: String, focus_name: String) -> void:
 		options.move_child(message,3)
 		message.name="SettingsFeedback"
 		_settings_feedback("")
-		_pin_fit_header(4,"SettingsBody")
+		# Display proposals must not require scrolling past every field
+		# to reach their existing reversible Apply action.
+		var pinned_count:=4
+		var display_apply:=body.find_child("ApplyDisplay",true,false) as Button
+		if settings_page=="Display" and display_apply!=null:
+			display_apply.reparent(options,false)
+			options.move_child(display_apply,4)
+			pinned_count+=1
+		_pin_fit_header(pinned_count,"SettingsBody")
 	var focus := body.find_child(focus_name,true,false) as Control if not focus_name.is_empty() else null
 	if focus == null: focus = tabs.get_node("OptionsPage" + settings_page) as Control
 	focus.grab_focus()
@@ -1656,6 +1664,11 @@ func _display_page(body: Control) -> void:
 	var apply_button := _button("Apply display settings", func(): _apply_display(display_draft.duplicate(true)), body)
 	apply_button.name = "ApplyDisplay"
 	RCConsole.action(apply_button,_scale_percent,"primary","display",true)
+	if _current_ceramic():
+		apply_button.accessibility_name="Apply display settings"
+		apply_button.accessibility_description="Preview proposed settings. Keep saves; Revert restores."
+		apply_button.tooltip_text=apply_button.accessibility_description
+		RCConsole.require_full_caption(apply_button)
 
 
 func _refresh_display_sizes() -> void:
