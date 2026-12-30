@@ -11,6 +11,7 @@ ROOT = Path(__file__).resolve().parents[1]
 CONFIG = {
     "windows-full-playtest.yml": ("full-checkpoint", True, False, "Windows full playtest", 24),
     "rc7-menu-ui-check.yml": ("rc7-menu-ui-check", False, True, "rc7-menu-ui", 1),
+    "rc7-focused-lab-benchmark.yml": ("rc7-focused-lab-pair", True, True, "rc7-focused-lab-pair", 1),
     "rc7-result-navigation-check.yml": ("rc7-result-navigation-check", False, True, "rc7-result-navigation", 1),
     "rc7-certified-worker-benchmark.yml": ("rc7-cert-worker-benchmark", True, True, "rc7-cert-worker-benchmark", 1),
     "rc7-native-lifecycle-benchmark.yml": ("rc7-lifecycle-benchmark", True, True, "rc7-lifecycle", 1),

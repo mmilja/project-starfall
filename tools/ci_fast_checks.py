@@ -25,6 +25,9 @@ RC7_PARALLEL_SMOKE = "rc7_parallel_sector_smoke.gd"
 RC7_PROGRESSION = Path(".github/workflows/rc7-parallel-progression-probe.yml")
 RC7_PROGRESSION_SMOKE = "rc7_parallel_progression_smoke.gd"
 RC7_LOCAL_SMOKES = (
+    (Path(".github/workflows/rc7-menu-ui-check.yml"), (
+        "rc7_lab_recovery_caption_smoke.gd", "rc7-menu-ui-check", "RC7 LAB RECOVERY actual_collections=5",
+        ("mkdir -p \"$RUNNER_TEMP/lab-recovery-profile\"", "set -euo pipefail"))),
     (Path(".github/workflows/rc7-result-navigation-check.yml"), (
         "rc7_result_navigation_smoke.gd", "rc7-result-navigation-check", "RC7 RESULT NAVIGATION actual_expert_replay=1 actual_bullet_replays=2",
         ("scenario: [replays, expert, bullet]", "matrix.scenario == 'replays'", "d47503250c0d395c93528f2edd1a93363ba6acdbfc9c9bfec236115dd975b0dd", "sha256sum -c -", "set -euo pipefail"))),
@@ -68,6 +71,7 @@ RISK = (
 # captures, shared outputs or unreviewed novel test in the concurrent pool.
 PARALLEL_SCRIPTS = frozenset(BASE+SAVE+STRATEGY+(
     "r47_physical_pickups_smoke.gd", "r48a_threat_source_smoke.gd",
+    "l03_encounter_lab_ui_smoke.gd", "l12_bullet_stress_smoke.gd",
     "s08_strategy_compiler_smoke.gd", "s09_strategy_grammar_smoke.gd",
     "s09a_return_reserve_smoke.gd",
     "s10a_orbital_strategy_campaign_smoke.gd",

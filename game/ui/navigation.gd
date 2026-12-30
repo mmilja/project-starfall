@@ -438,6 +438,9 @@ func _ready() -> void:
 		opener.position = Vector2(572, 70)
 		opener.text = "Pause"
 		opener.focus_mode = Control.FOCUS_NONE
+		# A left-mouse Hold firing binding is globally visible to the
+		# cannon. Pause on press, before any subsequent live physics tick.
+		if _current_ceramic():opener.action_mode=BaseButton.ACTION_MODE_BUTTON_PRESS
 		opener.pressed.connect(_pause)
 		apply_pause_scale()
 		panel.hide()

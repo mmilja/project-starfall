@@ -7,6 +7,55 @@ const STEP := 1.0 / 60.0
 var scene: Sortie
 var coach: Coach
 
+func prompt_geometry(tag:String)->void:
+	await process_frame
+	await process_frame
+	var readout:Control=scene.get_node("Overlay/Hud/Readout")
+	var rect:Rect2=coach._panel.get_global_rect()
+	var intersected:Array[String]=[]
+	for child in readout.get_children():
+		if child is Control and child.is_visible_in_tree() and rect.intersects(child.get_global_rect()):
+			intersected.append(String(child.name))
+	check(intersected.is_empty(),"Practice coach independent of live HUD rows "+tag+": "+str(intersected))
+	check(Rect2(Vector2.ZERO,root.get_visible_rect().size).encloses(rect),"Practice coach remains in view "+tag)
+	if is_instance_valid(coach._emitter) and coach._emitter.active:
+		var top:float=coach._emitter.origin.y-15.0-coach.Emitter.SHIELD_RADIUS
+		check(rect.end.y<top,"Practice coach stays clear of actual shielded emitter "+tag)
+	print("PRACTICE GEOMETRY ",tag," scale=",root.get_node("LocalProfile").profile.settings.get("UI scale",100)," coach=",rect," overlaps=",intersected)
+	var folder:=OS.get_environment("RC7_UI_CAPTURE_DIR")
+	if not folder.is_empty() and DisplayServer.get_name()!="headless" and tag in ["steer","shield_absorb"]:
+		await RenderingServer.frame_post_draw
+		var image:=root.get_texture().get_image()
+		check(image!=null and not image.is_empty(),"Native practice capture image "+tag)
+		if image!=null and not image.is_empty():
+			var name:="practice-coach-steer-175" if tag=="steer" else "practice-coach-shield-feedback-175"
+			check(image.save_png(folder.path_join(name+".png"))==OK,"Native practice capture saved "+tag)
+
+
+func pause_pointer_check(tag:String)->void:
+	var nav:=scene.get_node("Navigation")
+	await process_frame
+	var point:Vector2=root.get_screen_transform()*nav.opener.get_global_transform_with_canvas()*(nav.opener.size*0.5)
+	var mouse:=InputEventMouseMotion.new();mouse.position=point;mouse.global_position=point
+	Input.parse_input_event(mouse);await process_frame
+	var before_time:=scene.run.elapsed_time
+	var before_pulses:=scene._cannon.pulses.size()
+	var button:=InputEventMouseButton.new();button.button_index=MOUSE_BUTTON_LEFT;button.position=point;button.global_position=point;button.pressed=true
+	Input.parse_input_event(button);await process_frame
+	check(paused and nav.panel.visible and not nav.opener.visible,"Actual pointer Pause activates on press "+tag)
+	# If admission failed, allow the same six live ticks as a held input.
+	if not paused:steps(6)
+	else:
+		for i in 6:await process_frame
+	check(scene.run.elapsed_time==before_time and scene._cannon.pulses.size()==before_pulses,"Pause press cannot advance live time or emit shots "+tag)
+	check(is_equal_approx(scene._ship._mouse_target,scene._ship._distance),"Pause drops active pointer target "+tag)
+	button=InputEventMouseButton.new();button.button_index=MOUSE_BUTTON_LEFT;button.position=point;button.global_position=point;button.pressed=false
+	Input.parse_input_event(button);await process_frame;await process_frame
+	check(paused and nav.panel.visible,"Pointer release does not activate a pause-menu item "+tag)
+	key(KEY_ESCAPE);await process_frame;await process_frame
+	check(not paused and not scene._cannon.fire_held(),"Actual Escape resumes with released primary control "+tag)
+	print("PRACTICE PAUSE POINTER ",tag," paused_on_press=true")
+
 func verify() -> void:
 	root.size = Vector2i(540, 720)
 	AudioServer.set_bus_mute(0, true)
@@ -42,6 +91,7 @@ func verify() -> void:
 	await process_frame
 	check(Rect2(Vector2.ZERO, root.get_visible_rect().size).encloses(coach._panel.get_global_rect()), "Large practice controls inside Classic client")
 
+	if Scope.cyclic_active():await prompt_geometry("steer")
 	key_event(KEY_A, true)
 	steps(24, true)
 	key_event(KEY_A, false)
@@ -63,8 +113,21 @@ func verify() -> void:
 		check(access.save(banked.settings),"Restore exact generated original settings")
 		nav._menu(true);nav._resume();await process_frame
 		check(not scene._cannon.toggle_mode_enabled() and "Hold" in coach._label.text,"Restored Hold setting refreshes actual AIM prompt")
+		# Change the actual Accessibility control in the practice pause menu.
+		for index in [0,3]:
+			nav._pause();nav._settings("Accessibility");await process_frame
+			var chooser:=nav.options.find_child("UIScale",true,false) as OptionButton
+			chooser.get_popup().index_pressed.emit(index)
+			await process_frame
+			nav._menu(true);nav._resume();await process_frame
+			check(store.profile.settings.get("UI scale",100)==[100,125,150,175][index],"Actual practice scale change")
+			await prompt_geometry("actual_scale_"+str(index))
+			await pause_pointer_check("actual_scale_"+str(index))
+		check(access.save(banked.settings),"Restore exact scale fixture before lesson proof")
 
 
+
+	if Scope.cyclic_active():await prompt_geometry("aim")
 	var fire := scene.control_action(&"primary_fire")
 	move_mouse(360)
 	steps(26, true)
@@ -86,6 +149,7 @@ func verify() -> void:
 	steps(36, true)
 	check(coach.lesson == Coach.Lesson.ABSORB and scene.run.passive_shields == 1, "Real falling shield pickup collected")
 	check(coach._panel.find_children("*", "Button", true, false).is_empty() and coach._panel.mouse_filter == Control.MOUSE_FILTER_IGNORE, "Flight instruction has no click targets")
+	if Scope.cyclic_active():await prompt_geometry("shield_pickup")
 	steps(50)
 	check(coach._emitter.active and coach._emitter.charging and scene._bolts.is_empty(), "Visible shielded emitter warns without a click")
 	Input.action_press(fire)
@@ -102,13 +166,16 @@ func verify() -> void:
 		if coach.lesson != Coach.Lesson.ABSORB: break
 		steps(1)
 	check(coach.lesson == Coach.Lesson.RANK_LOSS and scene.run.passive_shields == 0 and scene.run.primary_tier == 3, "Recurring live shot proves unchanged tier through shield")
+	if Scope.cyclic_active():await prompt_geometry("shield_absorb")
 	for _frame in 150:
 		if coach.lesson != Coach.Lesson.RANK_LOSS: break
 		steps(1)
 	check(coach.lesson == Coach.Lesson.RECOVER and scene.run.primary_tier == 2, "Unshielded contact really lowers rank")
+	if Scope.cyclic_active():await prompt_geometry("rank_loss")
 	move_mouse(360)
 	steps(44, true)
 	check(coach.lesson == Coach.Lesson.RAIL and scene.run.primary_tier == 3, "Collect actual guaranteed sandbox upgrade for +1")
+	if Scope.cyclic_active():await prompt_geometry("tier_recovered")
 	for _frame in 60:
 		if scene._waves.current_rail() == coach._rail(): break
 		steps(1)
@@ -117,6 +184,7 @@ func verify() -> void:
 		if coach._rail_failed: break
 		steps(1)
 	check(coach._rail_failed and scene.run.primary_tier == 2 and not coach.proof.has(&"rail_safe"), "Unsafe pass costs a tier and retries without false credit")
+	if Scope.cyclic_active():await prompt_geometry("rail_fail")
 	move_mouse(155)
 	steps(310, true)
 	check(coach.lesson == Coach.Lesson.COMPLETE and coach.proof.has(&"rail_safe") and scene.run.primary_tier == 2 and scene.run.is_alive(),

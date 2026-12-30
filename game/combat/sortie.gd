@@ -797,7 +797,8 @@ func _ready() -> void:
 	_range.equipment_collected.connect(func(_id:StringName,label:String):
 		if _core_sfx!=null:_core_sfx.play(&"capsule",run.elapsed_time)
 		var upgrade:=preload("res://profile/module_catalog.gd").rig_upgrade_label(String(_id)) if private_core_ui() else ""
-		%PickupFact.text="Recovered "+(label if upgrade.is_empty() else upgrade)+( " · practice only" if not _lab_packet_spec.is_empty() and is_private_lab() else " · bank on victory")
+		var practice_only:bool=is_private_lab() and (not _lab_packet_spec.is_empty() or preload("res://rc/private_scope.gd").cyclic_active())
+		%PickupFact.text="Recovered "+(label if upgrade.is_empty() else upgrade)+(" · practice only" if practice_only else " · bank on victory")
 		_pickup_until=run.elapsed_time+1.25
 		%PickupFact.show())
 	_range.adaptive_offer_removed.connect(func(id: StringName, reason: StringName) -> void:
@@ -2763,7 +2764,7 @@ func _show_loadout() -> void:
 			_loadout_label.text = "Critical · next hit ends sortie" if critical else ""
 			_loadout_label.visible = critical
 			_recovery_label.visible = not run.pending_unlocks.is_empty()
-			_recovery_label.text = "Recovery pending: %d" % run.pending_unlocks.size()
+			_recovery_label.text = ("Practice recoveries: %d" if is_private_lab() and preload("res://rc/private_scope.gd").cyclic_active() else "Recovery pending: %d") % run.pending_unlocks.size()
 			return
 		_loadout_label.show()
 		if _core_status != null: _core_status.hide()
@@ -2820,7 +2821,9 @@ func _core_contact_feedback(event: Dictionary) -> void:
 	_contact_position = _ship.position
 	_contact_kind = &"Absorbed" if event.absorbed else &"Core contact"
 	_contact_until = run.elapsed_time + 0.9
-	%ContactFact.text = "%s · %s" % [event.cause, "Shield spent" if event.absorbed else
+	var cause:String=String(event.cause)
+	if is_core_practice() and preload("res://rc/private_scope.gd").cyclic_active() and cause=="Incoming shot":cause="Shot"
+	%ContactFact.text = "%s · %s" % [cause, "Shield spent" if event.absorbed else
 		("Ship destroyed" if event.fatal else "Tier %d → %d" % [event.before, event.after])]
 	%ContactFact.visible = not event.fatal
 
