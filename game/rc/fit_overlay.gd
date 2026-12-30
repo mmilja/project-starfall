@@ -55,6 +55,11 @@ func set_close(callback:Callable)->void:
 func _input(event:InputEvent)->void:
 	if _released or not _close.is_valid():return
 	if event.is_pressed() and not event.is_echo() and (event.is_action("ui_cancel") or event.is_action("drill_pause")):
+		# Match the Normal Hangar: remapped pause keys are ordinary text
+		# input while an editable field owns focus; Escape/B still cancel.
+		if preload("res://rc/private_scope.gd").cyclic_active() and event is InputEventKey and not event.is_action("ui_cancel"):
+			var focused:=get_viewport().gui_get_focus_owner()
+			if focused is LineEdit and focused.editable and is_ancestor_of(focused):return
 		# Let an open OptionButton popup consume Escape first.
 		for picker in find_children("*","OptionButton",true,false):
 			if picker.get_popup().visible:return
