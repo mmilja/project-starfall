@@ -1233,8 +1233,12 @@ func verify()->void:
 		check(ordinary.store.profile==ordinary_profile and ordinary.packet_preview.is_empty() and not ordinary._packet_load_pending,"Ordinary return stays nonbanking and does not prepare an isolated packet")
 	ordinary.store.remove_meta(ordinary.ORDINARY_DRAFT_META)
 	await activate(ordinary.launch.get_parent().get_child(0));await process_frame
+	var lab_settings_before:Dictionary=live.profile.settings.duplicate(true)
 	for scale in [100,125,150,175]:
-		live.profile.settings["UI scale"]=scale
+		var lab_settings:=lab_settings_before.duplicate(true)
+		lab_settings["UI scale"]=scale
+		lab_settings["High contrast"]=scale==175
+		check(root.get_node("Access").save(lab_settings),"Save actual generated Lab contrast and scale fixture")
 		var title:=current_scene
 		if title.options.has_node("Extras"):await activate(title.options.get_node("Extras"))
 		await activate(title.options.get_node("TestLab"))
@@ -1243,6 +1247,12 @@ func verify()->void:
 		check(lab!=title and lab.has_method("draft") and lab.has_method("_launch"),"Actual Test Lab entry")
 		if lab==title:break
 		check(Scope.lab_store(lab.store) and lab.store!=store,"Actual Lab remains isolated from career")
+		# Enter the real Lab with the saved high-contrast preference, not
+		# a separate preview sample. All contextual copy must follow it.
+		var lab_theme:=preload("res://rc/console_theme.gd")
+		for pair in [["LabTitle",lab_theme.CYAN],["LabPracticeBadge",lab_theme.MUTED],["LabBossHint",lab_theme.MUTED],["LabPacketHint",lab_theme.MUTED],["LabSectionLab",lab_theme.CYAN],["LabSectionRank",lab_theme.CYAN],["LabSectionHangar",lab_theme.CYAN]]:
+			var copy:=lab.find_child(pair[0],true,false) as Label
+			check(copy!=null and copy.get_theme_color("font_color")==(Color.WHITE if scale==175 else pair[1]),"Real Lab contextual copy follows contrast "+String(pair[0]))
 		for item in [lab.mode,lab.sector,lab.packet]+lab.pickers.values():
 			check(item.get_popup().get_theme_font_size("font_size")==roundi(18*scale/100.0),"Actual Lab popup follows accessible UI scale")
 		for i in lab.sector.item_count:
@@ -1288,6 +1298,64 @@ func verify()->void:
 				var detail:Label=path_labels.get(slot)
 				check(picker.selected==choice and picker.accessibility_description==expected and detail!=null and detail.visible and detail.text==expected,"Actual selected Lab specialization explains shared effect")
 		check(lab.draft()==initial_draft and lab.store.profile==lab_profile_before and not lab._packet_load_pending,"Loaner path restore preserves exact fit/profile/source boundary")
+		# Current Lab exposes all three path choices directly using the
+		# same original adapter; actual keyboard/pointer choices need no popup.
+		var direct_paths:Dictionary=lab.get("path_buttons") if lab.get_property_list().any(func(row):return row.name=="path_buttons") else {}
+		check(direct_paths.size()==2,"Direct specialization controls exist for both equipment slots")
+		for slot in ["secondary","utility"]:
+			var picker:OptionButton=lab.pickers[slot+"_path"]
+			var buttons:Array=direct_paths.get(slot,[])
+			check(buttons.size()==3 and not picker.visible and picker.focus_mode==Control.FOCUS_NONE,"Direct choices replace duplicate popup "+slot)
+			if buttons.size()!=3:continue
+			var initial:int=picker.selected
+			var alternate:Button
+			var alternate_index:int=-1
+			for i in buttons.size():
+				var path:String=loaner_contract.PATHS[i]
+				var button:Button=buttons[i]
+				var allowed:=true
+				if slot=="utility":
+					var draft:Dictionary=lab.draft()
+					draft.utility_path=path
+					allowed=loaner_contract.inspect(lab.store,lab.sector.get_selected_metadata(),draft,true).ok
+				check(button.is_visible_in_tree() and button.disabled==(not allowed) and button.button_pressed==(initial==i) and not button.accessibility_description.is_empty(),"Direct choice matches actual path and availability "+slot+" "+path)
+				check(button.accessibility_name.ends_with(path) and button.tooltip_text in button.accessibility_description,"Direct choice announces actual path effect "+path)
+				if allowed and initial!=i and alternate==null:alternate=button;alternate_index=i
+			if alternate!=null:
+				lab_scroll.ensure_control_visible(alternate);await process_frame;await process_frame
+				caption_visible(alternate)
+				check(lab_scroll.get_global_rect().encloses(alternate.get_global_rect()),"Actual direct path action fits at "+str(scale))
+				if scale<=125:await keyboard_activate(alternate)
+				else:await click(alternate)
+				check(picker.selected==alternate_index and alternate.button_pressed and not buttons[initial].button_pressed and not picker.get_popup().visible,"Actual direct path action switches without opening popup "+slot)
+				check(path_labels[slot].text==picker.accessibility_description,"Selected effect remains visible after direct path change "+slot)
+				var original:Button=buttons[initial]
+				lab_scroll.ensure_control_visible(original);await process_frame;await process_frame
+				if not original.disabled:await activate(original)
+				else:picker.select(initial);picker.item_selected.emit(initial)
+				check(picker.selected==initial and original.button_pressed,"Direct choice restores original fitting "+slot)
+		check(lab.draft()==initial_draft and lab.store.profile==lab_profile_before and not lab._packet_load_pending,"Direct choices preserve exact nonbanking profile and source boundary")
+		if direct_paths.has("utility") and direct_paths.utility.size()==3:
+			var utility:OptionButton=lab.pickers.utility
+			var previous_utility:int=utility.selected
+			var previous_path:int=lab.pickers.utility_path.selected
+			for i in utility.item_count:
+				if utility.get_item_metadata(i)==loaner_contract.Utility.SHIELD:
+					utility.select(i);utility.item_selected.emit(i);break
+			var unavailable:Button=direct_paths.utility[1]
+			var retrieval:Button=direct_paths.utility[2]
+			check(unavailable.disabled and not retrieval.disabled and "Unavailable." in unavailable.accessibility_description and "cap" in unavailable.tooltip_text.to_lower(),"Shield A cannot be chosen while B remains available with a clear reason")
+			var untouched:int=lab.pickers.utility_path.selected
+			unavailable.pressed.emit()
+			check(lab.pickers.utility_path.selected==untouched,"Disabled direct path action cannot mutate the adapter")
+			lab_scroll.ensure_control_visible(retrieval);await process_frame;await process_frame
+			await click(retrieval)
+			check(lab.pickers.utility_path.get_selected_metadata()=="B" and retrieval.button_pressed and loaner_contract.inspect(lab.store,lab.sector.get_selected_metadata(),lab.draft(),true).ok,"Actual Shield retrieval choice is admitted by unchanged fitting checks")
+			if scale in [100,175]:await capture_panel("test-lab-direct-paths-%d"%scale)
+			utility.select(previous_utility);utility.item_selected.emit(previous_utility)
+			lab.pickers.utility_path.select(previous_path);lab.pickers.utility_path.item_selected.emit(previous_path)
+			check(lab.draft()==initial_draft and lab.store.profile==lab_profile_before,"Direct path restriction test restores exact initial draft")
+		check(lab.launch.accessibility_name=="Launch test" and not lab.launch.accessibility_description.is_empty() and lab.launch.tooltip_text==lab.launch.accessibility_description,"Actual fixed Launch action exposes readiness accessibly")
 		var second:OptionButton=lab.pickers.secondary
 		var original_second:int=second.selected
 		var original_paths:Array=[lab.pickers.secondary_path.get_selected_metadata(),lab.pickers.utility_path.get_selected_metadata()]
@@ -1361,6 +1429,7 @@ func verify()->void:
 		for bad in ["","abc","0","-1"]:
 			lab.seed_text.text=bad;lab.seed_text.text_changed.emit(bad)
 			check(lab.load_packets.disabled and lab.packet.disabled and lab.launch.disabled and "valid encounter seed" in lab.status.text,"Invalid input visibly rejected")
+			check("whole number" in lab.load_packets.accessibility_description and lab.load_packets.tooltip_text==lab.load_packets.accessibility_description and lab.launch.accessibility_description==lab.status.text,"Unavailable Load and Launch explain valid seed before action")
 			var generation:int=lab._packet_load_generation
 			lab.seed_text.text_submitted.emit(bad);await process_frame;await process_frame
 			check(lab._packet_load_generation==generation and not lab._packet_load_pending and lab.packet_preview.is_empty(),"Invalid submitted seed never prepares a source")
@@ -1425,6 +1494,7 @@ func verify()->void:
 		else:await activate(back)
 		await process_frame;await process_frame
 		check(current_scene!=lab and current_scene.options.has_node("TestLab") and current_scene.options.get_node("TestLab").has_focus(),"Actual Lab Back restores Extras focus")
+	check(root.get_node("Access").save(lab_settings_before),"Restore exact generated Lab settings after contrast fixtures")
 	check(not ResourceLoader.has_cached("res://rc/art/flight_console.svg"),"Legacy artwork remains unloaded after current UI paths")
 	current_scene.queue_free();await process_frame;await process_frame
 	boot.free()
