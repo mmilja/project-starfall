@@ -109,17 +109,58 @@ def compare_pixels(left,right,scopes,selected):
     return {"changed_pixels":changed,"selected_cue_changed_pixels":inside,"outside_cue_scope_changed_pixels":outside}
 
 
+def verify_pause_isolation(directory, row):
+    """Prove the independently changed real Pause control is isolated.
+
+    This mask applies ONLY to the real control's visible/isolated A/B.
+    The arrow candidate/predecessor comparison remains full-frame strict.
+    """
+    info = row["pause_isolation"]
+    if (info["control"] != "Navigation.opener" or info["caption"] != "Pause"
+            or info["original_visible"] is not True or not info["control_rect"]
+            or info["original_alpha"] <= 0 or info["changed_pixels"] <= 0
+            or info["outside_control_changed_pixels"] != 0
+            or info["visible_restored_sha256"] != info["visible_sha256"]):
+        raise ValueError("actual Pause isolation metadata incomplete")
+    prefix = f"{row['route']}-{row['stage']}"
+    visible_bytes = (directory/f"{prefix}-visible-pause.png").read_bytes()
+    restored_bytes = (directory/f"{prefix}-visible-pause-restored.png").read_bytes()
+    if visible_bytes != restored_bytes:
+        raise ValueError("actual visible Pause restore PNG mismatch")
+    visible = decode_png(visible_bytes)
+    isolated = decode_png((directory/f"{prefix}-standard.png").read_bytes())
+    if (hashlib.sha256(visible[2]).hexdigest() != info["visible_sha256"]
+            or hashlib.sha256(isolated[2]).hexdigest() != info["isolated_sha256"]
+            or info["isolated_sha256"] != row["restored_full_sha256"]):
+        raise ValueError("actual Pause control frame hash mismatch")
+    control = {"rect":info["pixel_rect"]}
+    observed = compare_pixels(visible, isolated, [control], control)
+    if (observed["changed_pixels"] != info["changed_pixels"]
+            or observed["outside_cue_scope_changed_pixels"] != 0
+            or observed["selected_cue_changed_pixels"] != observed["changed_pixels"]):
+        raise ValueError("actual Pause isolation altered pixels outside its own control")
+    return {"route":row["route"],"stage":row["stage"],"control":info["control"],
+            "control_rect":info["control_rect"],"pixel_rect":info["pixel_rect"],
+            "visible_sha256":info["visible_sha256"],"isolated_sha256":info["isolated_sha256"],
+            "restored_exact":True,"changed_pixels":observed["changed_pixels"],"outside_control_changed_pixels":0}
+
+
 def compare(proof, mode):
     load=lambda kind: json.loads((proof/kind/"arrival-lead-witness.json").read_text(encoding="utf-8-sig"))
     baseline,candidate=load("baseline"),load("candidate")
     if baseline["sources"] != candidate["sources"] or baseline["route_sweeps"] != candidate["route_sweeps"] or not baseline["profile_unchanged"] or not candidate["profile_unchanged"] or baseline["failures"] or candidate["failures"]:
         raise ValueError("actual arrival source/coverage/profile mismatch")
     rows=[]
+    pause_controls=[]
     for old in baseline["witnesses"]:
         matches=[new for new in candidate["witnesses"] if (new["route"],new["stage"]) == (old["route"],old["stage"])]
         if len(matches)!=1:
             raise ValueError("actual matched cue missing")
         new=matches[0]
+        # Verify the separate UI constituent on each pack before any
+        # whole-frame arrival comparison. Never ignore a non-cue pixel.
+        for pack,row in (("baseline",old),("candidate",new)):
+            pause_controls.append({"pack":pack,**verify_pause_isolation(proof/pack,row)})
         keys=("route","stage","source","source_id","wave_index","scheduled_at","time","origin","direction","anchor","lead","cue_count","isolated","concealed_ambush","receipts_sha256","active_cue_scopes")
         if any(old[k]!=new[k] for k in keys) or old["concealed_ambush"] or len(old["active_cue_scopes"])!=old["cue_count"]:
             raise ValueError("actual arrival source or geometry changed")
@@ -162,7 +203,8 @@ def compare(proof, mode):
     if mode=="floor-improvement" and (not complete or len(rows)!=24):
         raise ValueError("the proposed floor needs both actual complete lead sweeps")
     return {"schema":1,"comparison_mode":mode,"exact_source_geometry_receipt_profile":True,
-            "complete_actual_lead_coverage":complete,"human_readability_qualified":False,"rows":rows}
+            "complete_actual_lead_coverage":complete,"human_readability_qualified":False,
+            "actual_pause_control_isolation":pause_controls,"rows":rows}
 
 
 def self_test():

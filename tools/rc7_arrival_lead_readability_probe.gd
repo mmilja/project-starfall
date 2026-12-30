@@ -97,9 +97,36 @@ func capture_arrival(scene:Sortie,cue:Dictionary,stage:String)->void:
 		"cue_count":before_cues.size(),"isolated":isolated_cue(scene,before_cues,cue),"concealed_ambush":scene._waves._ambushes.has(cue.id),
 		"styles":[]}
 	set_style(scene,"standard")
+	# The integrated UI track deliberately changes the actual Pause opener.
+	# Isolate only its draw alpha (not layout, visibility, input or authority)
+	# on BOTH packs, and retain actual visible A/B/A evidence independently.
+	var nav:Node=scene.get_node("Navigation")
+	var opener:Button=nav.opener
+	if not check(opener!=null and opener.get_parent()==nav and opener.text=="Pause" and opener.is_visible_in_tree() and not opener.disabled and opener.get_child_count()==0,"Actual single flight Pause opener"):return
+	var old_modulate:Color=opener.self_modulate
+	var old_rect:Rect2=opener.get_global_rect()
+	var old_visible:bool=opener.visible
+	var old_focus:int=opener.focus_mode
+	var old_action:int=opener.action_mode
+	var visible_frame:Image=await rendered(scene)
+	var full:=Rect2i(Vector2i.ZERO,visible_frame.get_size())
+	var scale:Vector2=Vector2(visible_frame.get_size())/root.get_visible_rect().size
+	# Actual control bounds plus one antialias fringe; this local bound
+	# checks the control's own A/B only, never masks arrow comparisons.
+	var start:Vector2=(old_rect.position*scale).floor()
+	var end:Vector2=(old_rect.end*scale).ceil()
+	var pause_rect:=Rect2i(Vector2i(start)-Vector2i.ONE,Vector2i(end-start)+Vector2i(2,2)).intersection(full)
+	var visible_sha:String=region_hash(visible_frame,full)
+	opener.self_modulate=Color(old_modulate.r,old_modulate.g,old_modulate.b,0.0)
 	var original:Image=await rendered(scene)
-	var full:=Rect2i(Vector2i.ZERO,original.get_size())
 	var standard_hash:String=region_hash(original,full)
+	var pause_delta:int=count_changed(visible_frame,original,full)
+	var pause_outside:int=pause_delta-count_changed(visible_frame,original,pause_rect)
+	check(pause_delta>0 and pause_outside==0 and opener.get_global_rect()==old_rect and opener.visible==old_visible,"Only actual Pause drawing isolated; layout and visibility retained")
+	save_png(visible_frame,scene.sector_id+"-"+stage+"-visible-pause")
+	row["pause_isolation"]={"control":"Navigation.opener","caption":opener.text,"control_rect":str(old_rect),"pixel_rect":[pause_rect.position.x,pause_rect.position.y,pause_rect.size.x,pause_rect.size.y],
+		"original_visible":old_visible,"original_alpha":old_modulate.a,"focus_mode":old_focus,"action_mode":old_action,
+		"visible_sha256":visible_sha,"isolated_sha256":standard_hash,"changed_pixels":pause_delta,"outside_control_changed_pixels":pause_outside}
 	var scopes:Array[Dictionary]=[]
 	for active:Dictionary in before_cues:scopes.append(cue_scope(scene,original,active))
 	row["active_cue_scopes"]=scopes
@@ -121,6 +148,12 @@ func capture_arrival(scene:Sortie,cue:Dictionary,stage:String)->void:
 		check(region_hash(restored,full)==standard_hash,"Actual arrival Standard frozen frame restored after "+style)
 		if style!="standard":save_png(restored,scene.sector_id+"-"+stage+"-restored-"+style)
 	set_style(scene,"standard")
+	opener.self_modulate=old_modulate
+	var visible_restored:Image=await rendered(scene)
+	var visible_restored_sha:String=region_hash(visible_restored,full)
+	check(visible_restored_sha==visible_sha and opener.self_modulate==old_modulate and opener.get_global_rect()==old_rect and opener.visible==old_visible and opener.focus_mode==old_focus and opener.action_mode==old_action,"Exact real visible Pause A/B/A restore and original control state")
+	row.pause_isolation["visible_restored_sha256"]=visible_restored_sha
+	save_png(visible_restored,scene.sector_id+"-"+stage+"-visible-pause-restored")
 	scene._fittings.set_process(was_processing)
 	check(snapshot(scene)==before and Present.arrivals(scene._waves)==before_cues,"Actual arrival source, accepted receipts, live state and cues unchanged by style sampling")
 	check(row.styles.size()==4,"Four real graphical arrival styles")
