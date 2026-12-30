@@ -1,0 +1,15 @@
+# RC7 UI polish — cycle 12 evidence
+
+## Observed player-facing defect
+
+Exact C10 native Windows Normal artifact 18271249889, final head `79a19d06a02318b8b50babfec97d28a4413156f8`, shows the Test Lab isolated encounter form at 100% and 175%. In `native-ui/test-lab-isolated-ready-100.png` and `native-ui/test-lab-isolated-ready-175.png`, the valid seed is already present, yet the disabled selector is visibly blank and the button reads “Load packets”. Below that blank row, “Load a valid seed to select a self-contained packet” misidentifies the missing action: the seed is valid; the player must load the encounter list. “Packet” is internal verification terminology, not a player-facing combat concept.
+
+## Current presentation-only change
+
+Use “Load encounters” consistently on the action and its accessible name; the preparation action retains its existing “Preparing encounters…” acknowledgement. In the actual empty disabled OptionButton, present an explicit placeholder (no item is added, selected index remains -1): “Load encounters first”, “Enter a valid seed first” or “Preparing encounters…”, reflecting the existing state. The visible hint explains selecting a seed and loading encounters. After successful preparation, display the actual authored encounter name/variant exactly as before and a compact “Same seed, same encounter · practice only” hint. Preserve the exact quarter-point budget and original repeat/practice semantics as accessible/tooltip detail. All current mode applicability is unchanged; historical presentation remains unchanged.
+
+## Guardrails and tests
+
+Only `game/rc/test_lab_menu.gd` and existing actual UI smoke test `tools/rc7_campaign_tabs_smoke.gd` change. This is presentation only: no changed encounter generation, seed validation, packet rows or metadata, source/cache keys, load cancellation, launch admission, calibration authority, profile, reward or progression. The existing controls and callbacks are untouched. No synthetic rows may be admitted or selected.
+
+The existing actual menu smoke at all four scales now checks explicit placeholder text, zero rows/selection, accessible intent, valid and invalid seed, pending load, changed seed cancellation, real selected row after loading, diagnostic tooltip and visible width. Existing exact packet metadata/variant, stale-load cancellation, current preview identity, actual launch/rank, Retry/no-bank profile and prior UI tests are preserved. Native Windows confirmation is pending. Local official Godot 4.7.2 matching-editor exported pack and actual headless smoke passed 6,493 checks, zero failures, four fresh and populated scales and all 16 sample-comparison alternatives/beams. The exact C11 proposed UI predecessor pack with the same new test reproduced **32 failures**, eight per scale (empty selector, four invalid seeds, pending, stale cancellation and loaded detail), with no preceding tests lost. Candidate and predecessor both passed the separate pack-only entry/Retry proof. Local packs are not native Windows visual proof. The actual old screenshot evidence is native; new native captures are pending.

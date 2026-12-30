@@ -4,7 +4,7 @@ import json
 import os
 from pathlib import Path
 import subprocess
-from benchmark_rc7_headless_pairs import ROOT, PAIRS, case_actions, run_batch
+from benchmark_rc7_headless_pairs import ROOT, PAIRS, case_actions, run_batch, verify_required_orbital_live
 
 
 def run_required_pair(godot, pair, output, batch=run_batch, actions=case_actions):
@@ -47,6 +47,10 @@ def main():
     print("REQUIRED HEADLESS PAIR " + json.dumps(receipt, separators=(",", ":")), flush=True)
     subprocess.run(["git", "diff", "--exit-code", "HEAD", "--", "game", "tools"], cwd=ROOT, check=True)
     require_passed(result)
+    if args.pair == "orbital-colony-qualification":
+        receipt["orbital_live_proof"] = verify_required_orbital_live(result, output)
+        (output / "timing.json").write_text(json.dumps(receipt, indent=2) + "\n", encoding="utf-8")
+        print("REQUIRED ORBITAL COLONY LIVE PROOF " + json.dumps(receipt["orbital_live_proof"], separators=(",", ":")), flush=True)
     print("REQUIRED HEADLESS PAIR PASSED " + args.pair, flush=True)
 
 

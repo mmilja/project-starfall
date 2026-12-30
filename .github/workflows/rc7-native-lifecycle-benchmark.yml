@@ -39,7 +39,7 @@ jobs:
       # Extended-pass PR comparisons use the exact prior integration tree;
       # manual dispatch still supports the published baseline or any SHA.
       STARFALL_PACKAGE_TIMINGS: "1"
-      PERF_BASELINE_COMMIT: ${{ github.event_name == 'pull_request' && 'aa749c8b72bdd986efca8952bcaf0ce45756bf1e' || inputs.baseline_commit || '' }}
+      PERF_BASELINE_COMMIT: ${{ github.event_name == 'pull_request' && 'cc35df2db8f07c1e02e6c993dd11731ad54f7a28' || inputs.baseline_commit || '' }}
     strategy:
       fail-fast: false
       matrix:
@@ -1638,6 +1638,245 @@ jobs:
             human_readability_qualified=$false
             result=$r
           } | ConvertTo-Json -Depth 60 | Out-File (Join-Path $out 'verified-parallax-witness.json') -Encoding utf8
+      # Optional actual per-cue Foundry routine-volume study; no production gain change.
+      - name: Measure independent natural Foundry coil and core-open mix
+        if: matrix.mode == 'expert_bullet_campaign' && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && contains(github.event.pull_request.labels.*.name, 'rc7-foundry-mix-study')
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          $out = Join-Path $env:RUNNER_TEMP 'lifecycle-evidence/native-foundry-mix-study'
+          New-Item -ItemType Directory -Force $out | Out-Null
+          function Use-IsolatedFoundryMixProfile([string]$name) {
+            $profile = Join-Path $env:RUNNER_TEMP $name
+            if (Test-Path $profile) { throw 'Foundry mix profile must be new' }
+            $env:APPDATA=$profile; $env:LOCALAPPDATA=Join-Path $profile 'local'
+            $env:XDG_DATA_HOME=$profile; $env:XDG_CONFIG_HOME=Join-Path $profile 'config'; $env:XDG_CACHE_HOME=Join-Path $profile 'cache'
+            New-Item -ItemType Directory $profile | Out-Null
+          }
+          $probeBlobs=[ordered]@{}
+          foreach ($name in @('tools/rc7_foundry_mixed_gain_study.gd','tools/rc7_foundry_effects_bus_probe.gd','game/combat/foundry_sentinel.tscn','game/combat/foundry_sentinel.gd')) {
+            $blob=(git hash-object -- (Resolve-Path $name).Path).Trim()
+            if ($LASTEXITCODE -ne 0 -or $blob -notmatch '^[0-9a-f]{40}$') { throw "Cannot bind exact Foundry mix source: $name" }
+            $treeBlob=(git rev-parse "HEAD:$name").Trim()
+            if ($LASTEXITCODE -ne 0 -or $blob -ne $treeBlob) { throw "Foundry mix checkout changed: $name" }
+            $probeBlobs[$name]=$blob
+          }
+          $script=(Resolve-Path 'tools/rc7_foundry_mixed_gain_study.gd').Path
+          if ((Get-Content -LiteralPath $script -TotalCount 1).Trim() -ne 'extends "rc7_foundry_effects_bus_probe.gd"') { throw 'Foundry mix real source helper mismatch' }
+          $assetShas=[ordered]@{
+            'coil_bolt.wav'='e3d272d12382747caad44f981d83f56a3930fd1c3507e0579db42d0d2764ba6c'
+            'core_open.wav'='27ee815507c75216a5e8924ec20e7ebb6f6d3422ca1674a09049ffa080bbfe07'
+            'rail_warning.wav'='af8554ade1adf64145d3f22395869dc746324324c5c7cac641b5541c339c5e48'
+          }
+          foreach ($asset in $assetShas.Keys) {
+            if ((Get-FileHash -LiteralPath "game/art/dead_colony/$asset" -Algorithm SHA256).Hash.ToLowerInvariant() -ne $assetShas[$asset]) { throw "Original Foundry audio asset changed: $asset" }
+          }
+          $pack=Join-Path $env:RUNNER_TEMP 'lifecycle-pack/ProjectStarfall.pck'
+          $commit=(git rev-parse HEAD).Trim(); $tree=(git rev-parse 'HEAD^{tree}').Trim()
+          $packHash=(Get-FileHash -LiteralPath $pack -Algorithm SHA256).Hash.ToLowerInvariant()
+          $timing=Get-Content -LiteralPath (Join-Path $env:RUNNER_TEMP 'lifecycle-pack/packaging-timing.json') -Raw | ConvertFrom-Json
+          if ($timing.commit -ne $commit -or $timing.tree -ne $tree -or $timing.pack_sha256 -ne $packHash -or $timing.engine -ne '4.7.2.stable.official.ed1daf0bf') { throw 'Exact current Foundry mix candidate pack identity required' }
+          Use-IsolatedFoundryMixProfile 'native-foundry-mix-import'
+          $import=& "$env:GODOT_EXACT" --headless --path game --editor --import --quit 2>&1
+          $importCode=$LASTEXITCODE; $import | Write-Output; $import | Out-File (Join-Path $out 'source-import.log') -Encoding utf8
+          if ($importCode -ne 0 -or ($import | Select-String 'SCRIPT ERROR:|^ERROR:')) { throw 'Actual Foundry mix source import failed' }
+          Use-IsolatedFoundryMixProfile 'native-foundry-mix-preflight'
+          $preflight=& "$env:GODOT_EXACT" --headless --audio-driver Dummy --main-pack $pack --check-only --script $script 2>&1
+          $parseCode=$LASTEXITCODE; $preflight | Write-Output; $preflight | Out-File (Join-Path $out 'preflight.log') -Encoding utf8
+          if ($parseCode -ne 0 -or ($preflight | Select-String 'SCRIPT ERROR:|Parse Error:|Failed to load script')) { throw 'Foundry mix script parse failed' }
+          $marker='RC7 AUDIO C12 FOUNDRY MIX STUDY '
+          Use-IsolatedFoundryMixProfile 'native-foundry-mix-source'
+          $sourceLog=& "$env:GODOT_EXACT" --audio-driver Dummy --path game --max-fps 60 --script $script res://rc/private_core_entry.tscn 2>&1
+          $sourceCode=$LASTEXITCODE; $sourceLog | Write-Output; $sourceLog | Out-File (Join-Path $out 'source-verification.log') -Encoding utf8
+          Use-IsolatedFoundryMixProfile 'native-foundry-mix-export'
+          $exportLog=& "$env:GODOT_EXACT" --audio-driver Dummy --main-pack $pack --max-fps 60 --script $script 2>&1
+          $exportCode=$LASTEXITCODE; $exportLog | Write-Output; $exportLog | Out-File (Join-Path $out 'export-verification.log') -Encoding utf8
+          $sourceMarkers=@($sourceLog | Select-String ('^'+$marker)); $exportMarkers=@($exportLog | Select-String ('^'+$marker))
+          $source=if ($sourceMarkers.Count -eq 1) { $sourceMarkers[0].Line.Substring($marker.Length) | ConvertFrom-Json } else { $null }
+          $export=if ($exportMarkers.Count -eq 1) { $exportMarkers[0].Line.Substring($marker.Length) | ConvertFrom-Json } else { $null }
+          $errors=@(($sourceLog+$exportLog) | Select-String 'SCRIPT ERROR:|^ERROR:|ObjectDB instances were leaked at exit|resources still in use at exit')
+          $valid=$sourceCode -eq 0 -and $exportCode -eq 0 -and $sourceMarkers.Count -eq 1 -and $exportMarkers.Count -eq 1 -and $errors.Count -eq 0 -and $source.display -eq 'Windows' -and $export.display -eq 'Windows' -and $source.editor_source -and -not $source.cyclic_export -and -not $export.editor_source -and $export.cyclic_export -and $source.mix_rate -gt 0 -and $source.mix_rate -eq $export.mix_rate
+          $labels=@('original_first','gentle_first','strong_first','strong_second','gentle_second','original_second')
+          $gains=@(0,-6,-12,-12,-6,0)
+          $subCoil='C12 Coil Witness'; $subCore='C12 Core Witness'
+          $qualified=[ordered]@{'source'=@{'-6'=$true;'-12'=$true};'export'=@{'-6'=$true;'-12'=$true}}
+          foreach ($environment in @('source','export')) {
+            $r=if ($environment -eq 'source') {$source} else {$export}
+            if (-not $r.profile_unchanged -or $r.failures -ne 0 -or $r.cases.Count -ne 6 -or $r.comparisons.Count -ne 4 -or $r.production_mutated -ne $false -or $r.human_listening_qualified -ne $false -or ($r.profile_before | ConvertTo-Json -Depth 20 -Compress) -ne ($r.profile_after | ConvertTo-Json -Depth 20 -Compress)) { $valid=$false; continue }
+            for ($i=0; $i -lt 6; $i++) {
+              $row=$r.cases[$i]
+              if ($row.label -ne $labels[$i] -or $row.candidate_coil_db -ne $gains[$i] -or $row.route -ne 'dead_colony' -or $row.entry_rank -ne 8 -or $row.terminal_script -ne 'res://combat/foundry_sentinel.gd' -or $row.wall_seconds -le 0 -or $row.game_seconds -le 0 -or @($row.other_master.PSObject.Properties).Count -ne 0) { $valid=$false }
+              if (($row.source_before | ConvertTo-Json -Depth 20 -Compress) -ne ($row.source_after | ConvertTo-Json -Depth 20 -Compress) -or -not $row.source_before.seed_present -or -not $row.source_before.budget_present -or $row.source_before.seed_hash -notmatch '^[0-9a-f]{64}$' -or $row.source_before.receipt_hash -notmatch '^[0-9a-f]{64}$' -or -not $row.source_before.seed_root -or $row.source_before.terminal_scene -ne 'res://combat/foundry_sentinel.tscn' -or $row.source_before.total_q -ne 291 -or $row.source_before.wave_index -ne 6) { $valid=$false }
+              foreach ($bus in @('Master','Music','Effects','Warning Signals')) {
+                $m=$row.mixed_faders.PSObject.Properties[$bus].Value
+                if ($null -eq $m -or $m.mute -or [math]::Abs([double]$m.db) -ge .001) { $valid=$false }
+              }
+              foreach ($bus in @('Master','Music','Effects','Warning Signals',$subCoil,$subCore)) {
+                $m=$row.buses.PSObject.Properties[$bus].Value
+                if ($null -eq $m -or $m.frames -le 0 -or $m.nonzero_frames -le 0 -or $m.discarded_frames -ne 0 -or $m.over_full_scale_samples -ne 0 -or $m.energy -le 0 -or $m.peak -le 0) { $valid=$false }
+              }
+              foreach ($bus in @($subCoil,$subCore)) {
+                $m=$row.coactive.PSObject.Properties[$bus].Value
+                if ($null -eq $m -or $m.blocks -le 0 -or $m.cue_frames -le 0 -or $m.music_frames -le 0 -or $m.cue_energy -le 0 -or $m.music_energy -le 0) { $valid=$false; continue }
+                $db=10*[math]::Log10(([double]$m.cue_energy/$m.cue_frames)/([double]$m.music_energy/$m.music_frames))
+                if ([math]::Abs($db-[double]$m.rms_delta_db) -gt .001) { $valid=$false }
+              }
+              foreach ($key in @('CoilBolt','CoreOpen')) {
+                $original=$row.original_players.PSObject.Properties[$key].Value
+                $actual=$row.actual_cues.PSObject.Properties[$key].Value
+                $asset=if ($key -eq 'CoilBolt') {'coil_bolt.wav'} else {'core_open.wav'}
+                $bus=if ($key -eq 'CoilBolt') {$subCoil} else {$subCore}
+                $gain=if ($key -eq 'CoilBolt') {$gains[$i]} else {0}
+                if ($null -eq $original -or $null -eq $actual -or $original.bus -ne 'Effects' -or $original.volume_db -ne 0 -or $original.duration -le 0 -or $original.stream -ne "res://art/dead_colony/$asset" -or $actual.stream -ne $original.stream -or $actual.bus -ne $bus -or $actual.volume_db -ne $gain) { $valid=$false }
+              }
+              if ($row.actual_cues.CoilBolt.phase -ne 2 -or $row.actual_cues.CoilBolt.bolts_fired -le 0 -or $row.actual_cues.CoreOpen.phase -ne 3 -or -not $row.actual_cues.CoreOpen.core_exposed -or $row.actual_cues.CoreOpen.game_time -le $row.actual_cues.CoilBolt.game_time) { $valid=$false }
+            }
+            foreach ($match in @(@(0,1),@(5,4),@(0,2),@(5,3))) {
+              $a=$r.cases[$match[0]]; $b=$r.cases[$match[1]]
+              $gainDb=[int]$b.candidate_coil_db; $gain=[math]::Pow(10,$gainDb/20.0)
+              $comp=@($r.comparisons | Where-Object { $_.original -eq $a.label -and $_.candidate -eq $b.label })
+              if ($comp.Count -ne 1 -or $comp[0].candidate_coil_db -ne $gainDb) { $valid=$false; continue }
+              $m=$comp[0]
+              $coilPeak=[double]$b.buses.PSObject.Properties[$subCoil].Value.peak/[double]$a.buses.PSObject.Properties[$subCoil].Value.peak
+              $coilEnergy=[double]$b.buses.PSObject.Properties[$subCoil].Value.energy/[double]$a.buses.PSObject.Properties[$subCoil].Value.energy
+              $corePeak=[double]$b.buses.PSObject.Properties[$subCore].Value.peak/[double]$a.buses.PSObject.Properties[$subCore].Value.peak
+              $coreEnergy=[double]$b.buses.PSObject.Properties[$subCore].Value.energy/[double]$a.buses.PSObject.Properties[$subCore].Value.energy
+              $warningPeak=[double]$b.buses.'Warning Signals'.peak/[double]$a.buses.'Warning Signals'.peak
+              foreach ($pair in @(@($coilPeak,$m.coil_peak_ratio),@($coilEnergy,$m.coil_energy_ratio),@($corePeak,$m.core_peak_ratio),@($coreEnergy,$m.core_energy_ratio),@($warningPeak,$m.warning_peak_ratio))) {
+                if ([math]::Abs([double]$pair[0]-[double]$pair[1]) -gt .00001) { $valid=$false }
+              }
+              if ([math]::Abs($coilPeak-$gain) -gt .02 -or [math]::Abs($coilEnergy-$gain*$gain) -gt [math]::Max(.015,$gain*$gain*.2) -or [math]::Abs($corePeak-1) -gt .035 -or [math]::Abs($coreEnergy-1) -gt .12 -or [math]::Abs($warningPeak-1) -gt .035) { $valid=$false }
+              $originalDb=[double]$a.coactive.PSObject.Properties[$subCoil].Value.rms_delta_db
+              $candidateDb=[double]$b.coactive.PSObject.Properties[$subCoil].Value.rms_delta_db
+              $useful=$originalDb -ge -3.0 -and $candidateDb -lt -3.0 -and $candidateDb -le ($originalDb-3.0)
+              if ([math]::Abs($originalDb-$m.original_coactive_coil_to_music_db) -gt .001 -or [math]::Abs($candidateDb-$m.candidate_coactive_coil_to_music_db) -gt .001 -or $m.routine_effect_below_music_improved -ne $useful) { $valid=$false }
+              if (-not $useful) { $qualified[$environment]["$gainDb"]=$false }
+              foreach ($key in @('CoilBolt','CoreOpen')) {
+                $x=$a.actual_cues.PSObject.Properties[$key].Value; $y=$b.actual_cues.PSObject.Properties[$key].Value
+                if ($x.phase -ne $y.phase -or $x.bolts_fired -ne $y.bolts_fired -or $x.core_exposed -ne $y.core_exposed -or [math]::Abs([double]$x.game_time-[double]$y.game_time) -gt .10) { $valid=$false }
+              }
+            }
+            foreach ($g in @('-6','-12')) {
+              if ($r.candidate_gain_justified_by_coarse_mix.PSObject.Properties[$g].Value -ne $qualified[$environment][$g]) { $valid=$false }
+            }
+            $expectedRecommendation=if ($qualified[$environment]['-6']) {-6} elseif ($qualified[$environment]['-12']) {-12} else {$null}
+            if ($r.recommended_candidate_coil_db -ne $expectedRecommendation) { $valid=$false }
+          }
+          for ($i=0; $i -lt 6; $i++) {
+            $a=$source.cases[$i]; $b=$export.cases[$i]
+            foreach ($key in @('CoilBolt','CoreOpen')) {
+              $x=$a.actual_cues.PSObject.Properties[$key].Value; $y=$b.actual_cues.PSObject.Properties[$key].Value
+              if ($x.stream -ne $y.stream -or $x.volume_db -ne $y.volume_db -or $x.phase -ne $y.phase -or $x.bolts_fired -ne $y.bolts_fired -or $x.core_exposed -ne $y.core_exposed -or [math]::Abs([double]$x.game_time-[double]$y.game_time) -gt .10) { $valid=$false }
+            }
+          }
+          $recommendation=if ($valid -and $qualified.source['-6'] -and $qualified.export['-6']) {-6} elseif ($valid -and $qualified.source['-12'] -and $qualified.export['-12']) {-12} else {$null}
+          [ordered]@{
+            schema=1
+            commit=$commit
+            tree=$tree
+            game_tree=$timing.game_tree
+            pack_sha256=$packHash
+            engine=$timing.engine
+            probe_blobs=$probeBlobs
+            original_asset_sha256=$assetShas
+            audio_driver='Dummy'
+            physical_audio=$false
+            diagnostic_passed=[bool]$valid
+            recommended_production_candidate_coil_db=$recommendation
+            source_exit_code=$sourceCode
+            export_exit_code=$exportCode
+            source=$source
+            export=$export
+            errors=@($errors | ForEach-Object { $_.Line })
+          } | ConvertTo-Json -Depth 40 | Out-File (Join-Path $out 'verification.json') -Encoding utf8
+          if (-not $valid) { throw 'Actual source/export per-cue mix study incomplete; no production gain justified' }
+      # Optional genuine rail warning/live visual witness, no forced hazard.
+      - name: Observe actual committed rail warning and safe gap readability
+        if: matrix.mode == 'normal' && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && contains(github.event.pull_request.labels.*.name, 'rc7-rail-readability-probe')
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          $out=Join-Path $env:RUNNER_TEMP 'lifecycle-evidence/native-rail-readability'
+          New-Item -ItemType Directory -Force $out | Out-Null
+          $probeBlobs=[ordered]@{}
+          foreach ($name in @('tools/rc7_rail_readability_probe.gd','tools/rc7_parallax_readability_probe.gd','tools/rc7_arrival_lead_readability_probe.gd','tools/rc7_combat_feedback_capture.gd','game/combat/encounters/rail_pulse.gd','game/combat/wave_director.gd')) {
+            $blob=(git hash-object -- (Resolve-Path $name).Path).Trim()
+            if ($LASTEXITCODE -ne 0 -or $blob -notmatch '^[0-9a-f]{40}$') { throw "Cannot bind exact rail readability source: $name" }
+            $treeBlob=(git rev-parse "HEAD:$name").Trim()
+            if ($LASTEXITCODE -ne 0 -or $blob -ne $treeBlob) { throw "Rail readability checkout changed: $name" }
+            $probeBlobs[$name]=$blob
+          }
+          $script=(Resolve-Path 'tools/rc7_rail_readability_probe.gd').Path
+          if ((Get-Content -LiteralPath $script -TotalCount 1).Trim() -ne 'extends "rc7_parallax_readability_probe.gd"') { throw 'Rail readability probe actual route dependency mismatch' }
+          $commit=(git rev-parse HEAD).Trim(); $tree=(git rev-parse 'HEAD^{tree}').Trim()
+          $pack=Join-Path $env:RUNNER_TEMP 'lifecycle-pack/ProjectStarfall.pck'
+          $packHash=(Get-FileHash -LiteralPath $pack -Algorithm SHA256).Hash.ToLowerInvariant()
+          $timing=Get-Content -LiteralPath (Join-Path $env:RUNNER_TEMP 'lifecycle-pack/packaging-timing.json') -Raw | ConvertFrom-Json
+          if ($timing.commit -ne $commit -or $timing.tree -ne $tree -or $timing.pack_sha256 -ne $packHash -or $timing.engine -ne '4.7.2.stable.official.ed1daf0bf') { throw 'Exact current rail readability candidate pack identity required' }
+          $env:PERF_FIXTURE=$env:PERF_GENERATED_PROFILE
+          $fixtureSha=(Get-FileHash -LiteralPath $env:PERF_FIXTURE -Algorithm SHA256).Hash.ToLowerInvariant()
+          if ($fixtureSha -ne '183aeaf6c3b7c8edd3bbfd0b718fa1324ca622dfab71092e4c4d51277fc5a25b') { throw 'Rail readability fixture checksum mismatch' }
+          $parseProfile=Join-Path $env:RUNNER_TEMP 'rail-readability-preflight-profile'
+          if (Test-Path $parseProfile) { throw 'Rail readability parse profile must be new' }
+          New-Item -ItemType Directory $parseProfile | Out-Null
+          $env:APPDATA=$parseProfile; $env:LOCALAPPDATA=Join-Path $parseProfile 'local'
+          $env:XDG_DATA_HOME=$parseProfile; $env:XDG_CONFIG_HOME=Join-Path $parseProfile 'config'; $env:XDG_CACHE_HOME=Join-Path $parseProfile 'cache'
+          $preflight=& "$env:GODOT_EXACT" --headless --audio-driver Dummy --main-pack $pack --check-only --script $script 2>&1
+          $parseCode=$LASTEXITCODE; $preflight | Write-Output; $preflight | Out-File (Join-Path $out 'preflight.log') -Encoding utf8
+          if ($parseCode -ne 0 -or ($preflight | Select-String 'SCRIPT ERROR:|Parse Error:|Failed to load script')) { throw 'Rail readability script parse failed' }
+          $profile=Join-Path $env:RUNNER_TEMP 'native-rail-readability-profile'
+          if (Test-Path $profile) { throw 'Rail readability native profile must be new' }
+          New-Item -ItemType Directory $profile | Out-Null
+          $env:APPDATA=$profile; $env:LOCALAPPDATA=Join-Path $profile 'local'
+          $env:XDG_DATA_HOME=$profile; $env:XDG_CONFIG_HOME=Join-Path $profile 'config'; $env:XDG_CACHE_HOME=Join-Path $profile 'cache'
+          $env:RC7_RAIL_CAPTURE_DIR=$out
+          $log=& "$env:GODOT_EXACT" --audio-driver Dummy --main-pack $pack --fixed-fps 60 --script $script 2>&1
+          $code=$LASTEXITCODE; $log | Write-Output; $log | Out-File (Join-Path $out 'verification.log') -Encoding utf8
+          $marker='RAIL READABILITY WITNESS '
+          $markers=@($log | Select-String ('^'+$marker))
+          $errors=@($log | Select-String 'SCRIPT ERROR:|^ERROR:|ObjectDB instances were leaked at exit|resources still in use at exit')
+          if ($code -ne 0 -or $markers.Count -ne 1 -or $errors.Count -ne 0) { throw 'Rail readability native process/marker/errors failed' }
+          $r=$markers[0].Line.Substring($marker.Length) | ConvertFrom-Json
+          $r | ConvertTo-Json -Depth 60 | Out-File (Join-Path $out 'rail-readability-witness.json') -Encoding utf8
+          if ($r.display -ne 'Windows' -or $r.logic_only -or -not $r.profile_unchanged -or $r.failures.Count -ne 0 -or $r.sources.Count -ne 2 -or $r.coverage.Count -ne 2 -or $r.production_mutation -ne $false -or $r.human_readability_qualified -ne $false) { throw 'Actual two-route rail readability proof incomplete' }
+          foreach ($route in @('dead_colony','event_horizon')) {
+            $source=@($r.sources | Where-Object { $_.route -eq $route }); $coverage=@($r.coverage | Where-Object { $_.route -eq $route }); $rows=@($r.witnesses | Where-Object { $_.route -eq $route })
+            if ($source.Count -ne 1 -or $coverage.Count -ne 1 -or $source[0].root -notmatch '^[0-9a-f]{32}$' -or $source[0].source -notmatch '^[0-9a-f]{64}$' -or $source[0].entry_tier -le 0 -or $source[0].total_q -le 0 -or $coverage[0].pending_width_samples -lt 0 -or $coverage[0].warning_samples -lt 0) { throw "Actual route source/coverage missing: $route" }
+            $warning=@($rows | Where-Object {$_.stage -eq 'warning'});$active=@($rows | Where-Object {$_.stage -eq 'active'})
+            if ($warning.Count -ne [int]$coverage[0].warning -or $active.Count -ne [int]$coverage[0].active -or ($coverage[0].active -and -not $coverage[0].warning) -or $coverage[0].complete_authentic_pair -ne ($coverage[0].warning -and $coverage[0].active)) { throw 'Actual rail phase coverage incorrect' }
+            if ($coverage[0].complete_authentic_pair -and (($warning[0].identity | ConvertTo-Json -Depth 10 -Compress) -ne ($active[0].identity | ConvertTo-Json -Depth 10 -Compress))) { throw 'Actual warning/live rail source/width/schedule changed' }
+            foreach ($row in $rows) {
+              $id=$row.identity;$state=$row.actual_state
+              if ($row.source -ne $source[0].source -or $state.root -ne $source[0].root -or $state.game.signature -ne $row.source -or $state.game.receipts_sha256 -notmatch '^[0-9a-f]{64}$' -or $row.raw_state_sha256 -notmatch '^[0-9a-f]{64}$' -or $row.baseline_sha256 -notmatch '^[0-9a-f]{64}$' -or $row.styles.Count -ne 5) { throw 'Actual rail source/frozen authority invalid' }
+              if ($id.left -ge $id.right -or ($id.escape_x -ge $id.left -and $id.escape_x -le $id.right) -or $id.warning_at -ge $id.active_at -or $id.active_at -ge $id.ends_at -or ($state.wave_time + .000001) -lt $id.warning_at -or ($state.wave_time + .000001) -ge $id.ends_at -or $row.active -ne ($row.stage -eq 'active') -or $state.active -ne $row.active) { throw 'Actual committed rail width, gap, phase or schedule invalid' }
+              foreach ($style in @('standard','contrast','reduced','low','outlines')) {
+                $m=@($row.styles | Where-Object {$_.style -eq $style})
+                if ($m.Count -ne 1 -or $m[0].full_sha256 -notmatch '^[0-9a-f]{64}$' -or $m[0].restored_sha256 -ne $row.baseline_sha256 -or $m[0].samples.Count -ne 6 -or $m[0].gap_sample_count -ne 6 -or $m[0].edge_sample_count -le 0 -or $m[0].human_readability_qualified -ne $false -or $m[0].ship.roi_sha256 -notmatch '^[0-9a-f]{64}$') { throw 'Actual native rail style, gap and frozen restoration missing' }
+                if ($row.actor_id -and ($m[0].actor.roi_sha256 -notmatch '^[0-9a-f]{64}$' -or $m[0].actor.position -ne $row.actual_actor_position)) { throw 'Actual visible lane actor ROI missing' }
+                if ($row.projectile_observed -and ($m[0].projectile.roi_sha256 -notmatch '^[0-9a-f]{64}$' -or $m[0].projectile.position -ne $row.actual_projectile_position)) { throw 'Actual lane projectile ROI missing' }
+                if ($id.projector_id -and ($m[0].projector_sha256 -notmatch '^[0-9a-f]{64}$' -or -not $m[0].projector_roi -or -not $id.projector_muzzle)) { throw 'Actual rail projector ROI missing' }
+                $file=Join-Path $out "$route-$($row.stage)-$style.png"
+                if (-not (Test-Path -LiteralPath $file -PathType Leaf) -or (Get-Item -LiteralPath $file).Length -le 0) { throw 'Actual native rail screenshot missing' }
+              }
+              $control=Join-Path $out "$route-$($row.stage)-standard-control.png";$standard=Join-Path $out "$route-$($row.stage)-standard.png"
+              if (-not (Test-Path -LiteralPath $control -PathType Leaf) -or (Get-FileHash -LiteralPath $control -Algorithm SHA256).Hash -ne (Get-FileHash -LiteralPath $standard -Algorithm SHA256).Hash) { throw 'Actual native rail static control PNG mismatch' }
+            }
+          }
+          if ((Get-FileHash -LiteralPath $env:PERF_FIXTURE -Algorithm SHA256).Hash.ToLowerInvariant() -ne $fixtureSha) { throw 'Rail readability generated profile mutated' }
+          [ordered]@{
+            schema=1
+            commit=$commit
+            tree=$tree
+            game_tree=$timing.game_tree
+            pack_sha256=$packHash
+            engine=$timing.engine
+            probe_blobs=$probeBlobs
+            fixture_sha256=$fixtureSha
+            actual_native_diagnostic_passed=$true
+            production_mutation=$false
+            human_readability_qualified=$false
+            result=$r
+          } | ConvertTo-Json -Depth 60 | Out-File (Join-Path $out 'verified-rail-readability-witness.json') -Encoding utf8
       - uses: actions/upload-artifact@v4
         with:
           name: rc7-lifecycle-${{ matrix.mode }}-${{ github.event.pull_request.head.sha || github.sha }}

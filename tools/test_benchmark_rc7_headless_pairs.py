@@ -6,14 +6,14 @@ import re
 import tempfile
 import unittest
 from pathlib import Path
-from benchmark_rc7_headless_pairs import BENCHMARK_PAIRS, PAIRS, ROOT, case_actions, paired_log_hashes_match, run_batch, run_command, verify, verify_orbital_live_parity, LIVE_KEYS, LIVE_LAYOUTS
+from benchmark_rc7_headless_pairs import BENCHMARK_PAIRS, PAIRS, ROOT, case_actions, paired_log_hashes_match, run_batch, run_command, verify, verify_orbital_live_parity, verify_required_orbital_live, LIVE_KEYS, LIVE_LAYOUTS, NO_SCENE_PAIRS
 from run_rc7_headless_pair_gate import require_passed, run_required_pair
 from unittest.mock import patch
 
 
 class HeadlessPairBenchmarkTest(unittest.TestCase):
     def test_required_paced_expert_exact_contract(self):
-        self.assertEqual(set(PAIRS), {"hive", "lab", "paced-expert", "bullet-normal-hive"})
+        self.assertEqual(set(PAIRS), {"hive", "lab", "paced-expert", "bullet-normal-hive", "orbital-colony-qualification"})
         expected = (
             ("r38_expert_pacing_smoke.gd", r"^R38 paced full Expert Bullet actual pairs=12 min=[0-9.]+ max_delta=[0-9.]+ entry=6 pressure_hits=[0-9]+ failures=0$"),
             ("s16_expert_strategy_campaign_smoke.gd", r"^S16 actual Expert strategic clears=6 defense_cycles=2 lateral_routes=6 failures=0$"),
@@ -40,7 +40,7 @@ class HeadlessPairBenchmarkTest(unittest.TestCase):
     def test_bullet_normal_hive_required_and_optional_exact_contract(self):
         pair = "bullet-normal-hive"
         self.assertIn(pair, PAIRS)
-        self.assertEqual(set(BENCHMARK_PAIRS), set(PAIRS) | {"orbital-colony-qualification"})
+        self.assertEqual(set(BENCHMARK_PAIRS), set(PAIRS))
         expected = (
             ("r34_bullet_campaign_smoke.gd", r"^R34 full Bullet actual pairs=12 min=[0-9.]+ max_delta=[0-9.]+ entry=6 pressure_hits=[0-9]+ failures=0$"),
             ("s13a_hive_strategy_campaign_smoke.gd", r"^S13a actual Hive strategic clears=2 failures=0$"),
@@ -68,7 +68,7 @@ class HeadlessPairBenchmarkTest(unittest.TestCase):
 
     def test_optional_orbital_colony_preserves_no_scene_argv_and_exact_markers(self):
         pair = "orbital-colony-qualification"
-        self.assertNotIn(pair, PAIRS)
+        self.assertIn(pair, PAIRS)
         expected = (
             ("c25r_orbital_qualification_smoke.gd", r"^C25r Orbital qualification rows=64 paid_fits=2 failures=0$"),
             ("c26r_colony_qualification_smoke.gd", r"^C26r Colony qualification rows=44 slow=8 alternate=2 failures=0$"),
@@ -164,6 +164,48 @@ class HeadlessPairBenchmarkTest(unittest.TestCase):
             self.assertEqual(len(proof["deterministic_prefix_sha256"]), 2)
             self.assertEqual(len(proof["aggregate_marker_sha256"]), 2)
             self.assertFalse(paired_log_hashes_match(samples[0]))
+            # A required pair validates its own independent live rows, never
+            # claims comparison with a second execution.
+            def required_batch():
+                result = {"passed": True, "cases": []}
+                for case in samples[0]["serial"]["cases"]:
+                    name = case["log"].replace("0-serial-", "required-", 1)
+                    raw = (work / case["log"]).read_bytes()
+                    (work / name).write_bytes(raw)
+                    result["cases"].append({**case, "log": name})
+                return result
+            result = required_batch()
+            self.assertEqual(verify_required_orbital_live(result, work)["distinct_live_roots"], 3)
+            for mutate in (
+                lambda l, i: l.insert(i, "unexpected retry"),
+                lambda l, i: l.__setitem__(i, "unexpected row"),
+                lambda l, i: l.__setitem__(-2, 'C25r decision {"public_hold":false}'),
+                lambda l, i: l.__setitem__(-1, l[-1].replace("failures=0", "failures=1")),
+                lambda l, i: change_live(l, i, "banked", False),
+                lambda l, i: change_live(l, i, "save_retry_exercised", False),
+                lambda l, i: change_live(l, i, "seed_root", f"{2:032x}"),
+                lambda l, i: change_live(l, i, "unrecognized_field", 1),
+                lambda l, i: change_live(l, i, "complete", 1),
+                lambda l, i: change_live(l, i, "collected", 999),
+            ):
+                result = required_batch()
+                case = result["cases"][0]
+                path = work / case["log"]
+                lines = path.read_text().splitlines()
+                mutate(lines, LIVE_LAYOUTS[0][1])
+                raw = ("\r\n".join(lines) + "\r\n").encode()
+                path.write_bytes(raw)
+                case["log_sha256"] = hashlib.sha256(raw).hexdigest()
+                with self.subTest(required_mutation=mutate), self.assertRaises(ValueError):
+                    verify_required_orbital_live(result, work)
+            result = required_batch()
+            (work / result["cases"][0]["log"]).write_bytes(b"corrupt")
+            with self.assertRaises(ValueError):
+                verify_required_orbital_live(result, work)
+            result = required_batch()
+            result["cases"].pop()
+            with self.assertRaises(ValueError):
+                verify_required_orbital_live(result, work)
             for mutate in (
                 lambda l, i: l.__setitem__(3, "changed deterministic row"),
                 lambda l, i: l.insert(i, "unexpected retry"),
@@ -274,7 +316,9 @@ class HeadlessPairBenchmarkTest(unittest.TestCase):
                 'R38 paced full Expert Bullet actual pairs=12 min=160.117 max_delta=0.092 entry=6 pressure_hits=1 failures=0',
                 'S16 actual Expert strategic clears=6 defense_cycles=2 lateral_routes=6 failures=0',
                 'R34 full Bullet actual pairs=12 min=136.783 max_delta=0.096 entry=6 pressure_hits=1 failures=0',
-                'S13a actual Hive strategic clears=2 failures=0')
+                'S13a actual Hive strategic clears=2 failures=0',
+                'C25r Orbital qualification rows=64 paid_fits=2 failures=0',
+                'C26r Colony qualification rows=44 slow=8 alternate=2 failures=0')
         markers = [m for pair in PAIRS.values() for _, m in pair]
         self.assertEqual(len(markers),len(good))
         for marker, line in zip(markers, good):
@@ -332,6 +376,7 @@ class RequiredHeadlessPairTest(unittest.TestCase):
             "lab": [("l02_encounter_lab_smoke.gd", "^L02 encounter actual clears=24 visible=[1-9][0-9]* bolt_peak_sum=[1-9][0-9]* failures=0$"), ("l39_calibrated_lab_smoke.gd", "^L39 calibrated menu full=1 isolated=1 repeat=1 no_bank=1 failures=0$")],
             "paced-expert": [("r38_expert_pacing_smoke.gd", "^R38 paced full Expert Bullet actual pairs=12 min=[0-9.]+ max_delta=[0-9.]+ entry=6 pressure_hits=[0-9]+ failures=0$"), ("s16_expert_strategy_campaign_smoke.gd", "^S16 actual Expert strategic clears=6 defense_cycles=2 lateral_routes=6 failures=0$")],
             "bullet-normal-hive": [("r34_bullet_campaign_smoke.gd", "^R34 full Bullet actual pairs=12 min=[0-9.]+ max_delta=[0-9.]+ entry=6 pressure_hits=[0-9]+ failures=0$"), ("s13a_hive_strategy_campaign_smoke.gd", "^S13a actual Hive strategic clears=2 failures=0$")],
+            "orbital-colony-qualification": [("c25r_orbital_qualification_smoke.gd", "^C25r Orbital qualification rows=64 paid_fits=2 failures=0$"), ("c26r_colony_qualification_smoke.gd", "^C26r Colony qualification rows=44 slow=8 alternate=2 failures=0$")],
         }
         with tempfile.TemporaryDirectory() as work:
             work = Path(work)
@@ -342,7 +387,7 @@ class RequiredHeadlessPairTest(unittest.TestCase):
                     result = run_batch(case_actions(godot, pair, work, "required"), 2)
                     self.assertTrue(result["passed"])
                     self.assertCountEqual([c.args for c in run.call_args_list],
-                        [([str(godot.resolve()), "--headless", "--path", "game", "--fixed-fps", "60", "--script", str(ROOT / "tools" / script), "res://rc/private_core_entry.tscn"], marker, work / f"required-{Path(script).stem}.log", ROOT) for script, marker in entries])
+                        [([str(godot.resolve()), "--headless", "--path", "game", "--fixed-fps", "60", "--script", str(ROOT / "tools" / script)] + ([] if pair in NO_SCENE_PAIRS else ["res://rc/private_core_entry.tscn"]), marker, work / f"required-{Path(script).stem}.log", ROOT) for script, marker in entries])
 
     def test_required_pair_both_execute_and_emit_logs_on_failure(self):
         with tempfile.TemporaryDirectory() as work:
