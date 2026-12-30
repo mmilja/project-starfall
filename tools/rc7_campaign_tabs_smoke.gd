@@ -349,6 +349,67 @@ func check_rank_editor_pause(live:Node,scale:int,alternate:bool)->void:
 	if is_instance_valid(current_scene):current_scene.queue_free()
 	await process_frame;await process_frame
 
+# Use the genuine wheel event in window coordinates, including motion
+# for native pointer routing. A scrolling menu body takes precedence over
+# a remapped gameplay pause on that same wheel.
+func wheel_down_at(control:Control,fraction:Vector2)->void:
+	var point:=control.get_viewport().get_screen_transform()*control.get_global_transform_with_canvas()*(control.size*fraction)
+	var motion:=InputEventMouseMotion.new();motion.position=point;motion.global_position=point
+	Input.parse_input_event(motion);await process_frame
+	var event:=InputEventMouseButton.new();event.button_index=MOUSE_BUTTON_WHEEL_DOWN;event.position=point;event.global_position=point;event.factor=1.0;event.pressed=true
+	Input.parse_input_event(event);await process_frame
+	event=InputEventMouseButton.new();event.button_index=MOUSE_BUTTON_WHEEL_DOWN;event.position=point;event.global_position=point;event.pressed=false
+	Input.parse_input_event(event);await process_frame;await process_frame
+
+func check_pause_wheel_scroll(live:Node,destination:String)->void:
+	var prior:Dictionary=live.profile.settings.duplicate(true)
+	var remapped:=prior.duplicate(true);remapped["drill_pause"]={"mouse":MOUSE_BUTTON_WHEEL_DOWN};remapped["UI scale"]=175
+	check(root.get_node("Access").save(remapped),"Actual fixture remaps pause to mouse wheel")
+	var saved:Dictionary=live.profile.settings.duplicate(true)
+	var career:Dictionary=store.profile.duplicate(true)
+	var menu:=await title_for()
+	var shell:Node
+	var scroll:ScrollContainer
+	var outside:Button
+	if destination=="Settings":
+		await activate(menu.campaign_back_control())
+		await activate(menu.options.get_node("Settings"))
+		await activate(menu.options.get_node("OptionsPages/OptionsPageAccessibility"))
+		shell=menu;scroll=menu._menu_scroll;outside=menu.options.get_node("Back")
+	elif destination=="Normal":
+		await activate(menu.options.get_node("StartNormalRouteQualification"))
+		shell=current_scene;scroll=shell._menu_scroll;outside=shell.options.get_node("BackToCampaign")
+	else:
+		await activate(menu.campaign_tabs_control().get_node("CampaignTabExpert"))
+		await activate(menu.options.get_node("ExpertCampaign"))
+		shell=menu.get_node_or_null("ExpertJourneyBriefing")
+		if is_instance_valid(shell):
+			scroll=shell.find_child("HangarBodyScroll",true,false);outside=shell.find_child("Back",true,false)
+	check(is_instance_valid(shell) and is_instance_valid(scroll) and is_instance_valid(outside),"Actual scrollable menu opens "+destination)
+	if is_instance_valid(scroll):
+		scroll.scroll_vertical=0;await process_frame;await process_frame
+		var bar:=scroll.get_v_scroll_bar()
+		var before:=scroll.scroll_vertical
+		check(bar.max_value>bar.page+1.0 and bar.max_value-bar.page>before,"Actual body has remaining scroll room "+destination)
+		var primary:=shell.find_child("ExpertFitPrimary" if destination=="Expert" else "FitPrimary",true,false) as OptionButton
+		var gear:Variant=primary.get_selected_metadata() if primary!=null else null
+		var rank:=shell.find_child("PreviewWeaponTier",true,false) as SpinBox
+		var preview_rank:float=rank.value if rank!=null else 0
+		# Use the left edge of the actual body, not an interactive value
+		# widget or an unrelated title region.
+		await wheel_down_at(scroll,Vector2(.01,.5))
+		var intact:bool=is_instance_valid(scroll) and scroll.is_visible_in_tree() and is_instance_valid(shell) and not shell.is_queued_for_deletion() and (destination!="Settings" or menu.settings_open)
+		check(intact,"Wheel in actual scroller does not trigger pause cancel "+destination)
+		if intact:
+			check(scroll.scroll_vertical>before,"Actual wheel scrolls body "+destination)
+			check((primary==null or primary.get_selected_metadata()==gear) and (rank==null or rank.value==preview_rank),"Scrolling preserves selected gear and preview rank "+destination)
+			await wheel_down_at(outside,Vector2(.5,.5))
+			check((destination=="Settings" and not menu.settings_open) or (destination!="Settings" and (not is_instance_valid(shell) or shell.is_queued_for_deletion())),"Remapped mouse pause still works outside scroll body "+destination)
+	check(live.profile.settings==saved and store.profile==career,"Scroll input preserves saved profiles "+destination)
+	check(root.get_node("Access").save(prior),"Restore exact mouse wheel remap fixture")
+	if is_instance_valid(current_scene):current_scene.queue_free()
+	await process_frame;await process_frame
+
 func verify()->void:
 	if not Scope.cyclic_active():printerr("Expected isolated RC7 export");quit(2);return
 	root.size=Vector2i(720,960)
@@ -361,6 +422,8 @@ func verify()->void:
 	for scale in [100,175]:
 		for alternate in [false,true]:
 			await check_rank_editor_pause(live,scale,alternate)
+	for destination in ["Settings","Normal","Expert"]:
+		await check_pause_wheel_scroll(live,destination)
 	var mapping_before:Dictionary={}
 	for action in root.get_node("Access").ACTIONS:
 		mapping_before[action]=InputMap.action_get_events(action).duplicate()

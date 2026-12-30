@@ -1752,6 +1752,13 @@ func _input(event: InputEvent) -> void:
 	# B is a menu action, never a new steering, firing or unpaused-flight
 	# binding. A popup gets first refusal, just like Escape.
 	var menu_cancel:bool=_current_ceramic() and (event is InputEventJoypadButton or event is InputEventKey) and event.is_action_pressed("ui_cancel") and not event.is_echo()
+	# The wheel is a valid gameplay pause binding, but a visible overflowing
+	# menu body must receive wheel scrolling before that binding can cancel
+	# a fitting, leave Settings, or resume a paused flight.
+	if _current_ceramic() and capture.is_empty() and not (settings_open and (display.previewing or display.busy)) and panel.visible and event is InputEventMouseButton and event.button_index in [MOUSE_BUTTON_WHEEL_UP,MOUSE_BUTTON_WHEEL_DOWN] and event.is_action_pressed("drill_pause") and _menu_scroll.is_visible_in_tree():
+		var wheel_local:=_menu_scroll.make_input_local(event) as InputEventMouseButton
+		var bar:=_menu_scroll.get_v_scroll_bar()
+		if bar.max_value>bar.page+1.0 and Rect2(Vector2.ZERO,_menu_scroll.size).has_point(wheel_local.position):return
 	# A remapped flight pause may be a digit or editing key. While the
 	# actual Hangar text editor owns focus, let that key reach the editor;
 	# Escape and controller B still explicitly cancel the fitting.

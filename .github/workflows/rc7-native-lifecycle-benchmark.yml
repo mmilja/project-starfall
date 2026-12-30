@@ -186,6 +186,34 @@ jobs:
           foreach ($name in @('salvage-orbital_defense-175.png','salvage-event_horizon-175.png')) {
             if (-not (Test-Path (Join-Path $capture $name))) { throw "Missing native salvage capture: $name" }
           }
+      # Optional native diagnosis, after the original matched lifecycle command.
+      # A/B changes only isolated presentation in this separate process.
+      - name: Diagnose obscured Expert and Bullet Hell Hangar rendering
+        if: matrix.mode == 'expert' && contains(github.event.pull_request.labels.*.name, 'rc7-hangar-underlay-probe')
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          $profile = Join-Path $env:RUNNER_TEMP 'native-underlay-generated-profile'
+          $env:APPDATA = $profile
+          $env:LOCALAPPDATA = Join-Path $profile 'local'
+          $env:XDG_DATA_HOME = $profile
+          $env:XDG_CONFIG_HOME = Join-Path $profile 'config'
+          $env:XDG_CACHE_HOME = Join-Path $profile 'cache'
+          $env:PERF_FIXTURE = $env:PERF_GENERATED_PROFILE
+          $out = Join-Path $env:RUNNER_TEMP 'lifecycle-evidence'
+          New-Item -ItemType Directory -Force $profile, $out | Out-Null
+          $script = (Resolve-Path tools/rc7_hangar_underlay_probe.gd).Path
+          $pack = Join-Path $env:RUNNER_TEMP 'lifecycle-pack/ProjectStarfall.pck'
+          $log = & "$env:GODOT_EXACT" --audio-driver Dummy --main-pack $pack --max-fps 120 --script $script 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          $log | Out-File (Join-Path $out 'underlay-diagnostic.log') -Encoding utf8
+          $markers = @($log | Select-String '^UNDERLAY RESULT ')
+          if ($code -ne 0 -or $markers.Count -ne 1 -or ($log | Select-String '^SCRIPT ERROR:|^ERROR:')) { throw 'Optional underlay diagnostic unavailable; original lifecycle evidence remains independent' }
+          $result = $markers[0].Line.Substring('UNDERLAY RESULT '.Length) | ConvertFrom-Json
+          if ($result.display -ne 'Windows' -or $result.cases.Count -ne 4 -or -not $result.profile_unchanged -or $result.failures.Count -ne 0) { throw 'Optional underlay diagnostic incomplete; do not infer a candidate optimization' }
+          $result | ConvertTo-Json -Depth 20 | Out-File (Join-Path $out 'underlay-diagnostic.json') -Encoding utf8
+          if (-not $result.parity) { Write-Warning 'Underlay pixel/focus parity was not established; reject optimization' }
       - uses: actions/upload-artifact@v4
         with:
           name: rc7-lifecycle-${{ matrix.mode }}-${{ github.event.pull_request.head.sha || github.sha }}

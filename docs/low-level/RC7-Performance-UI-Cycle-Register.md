@@ -16,7 +16,8 @@ The owner requests 15 big cycles. A cycle is a fresh broad audit, all warranted 
 | 10 | [#550](https://github.com/mmilja/project-starfall/pull/550) candidate in verification | [Evidence](RC7-Big-Cycle-10-Evidence.md): pointer-only binding cancellation and actual boss salvage UI; varied-route memory residency and CI audit. |
 | 11 | [#551](https://github.com/mmilja/project-starfall/pull/551) candidate in verification | [Evidence](RC7-Big-Cycle-11-Evidence.md): Lab loaner equipment and actual path details, accurate combined mode restriction; native launch attribution and CI critical-path audit. |
 | 12 | [#552](https://github.com/mmilja/project-starfall/pull/552) candidate in verification | [Evidence](RC7-Big-Cycle-12-Evidence.md): visible warning preview brightness and disclosure, actual input throughput audit and additive CI timing reporting. |
-| 13 | Candidate in verification | [Evidence](RC7-Big-Cycle-13-Evidence.md): actual editing versus remapped pause priority, runtime population audit and moving CI critical path. |
-| 14–15 | Planned | Fresh substantive audit and implementation after earlier verified baseline. |
+| 13 | [#553](https://github.com/mmilja/project-starfall/pull/553) candidate in verification | [Evidence](RC7-Big-Cycle-13-Evidence.md): actual editing versus remapped pause priority, runtime population audit and moving CI critical path. |
+| 14 | Candidate in verification | [Evidence](RC7-Big-Cycle-14-Evidence.md): actual wheel-remap scroll conflict, optional native underlay experiment, PR throughput measurements. |
+| 15 | Planned | Fresh substantive audit and implementation after earlier verified baseline. |
 
 Report each completed cycle to the owner, including concrete fixes, measured impact and verification. Retain all required gates; continue independent development while CI runs. If a substantial audit yields no justified change in a track, explicitly record what was checked, rather than inventing a fix.
