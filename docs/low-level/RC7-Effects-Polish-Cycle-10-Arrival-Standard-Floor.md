@@ -46,3 +46,7 @@ Initial combined C10 workflow blob `789189208f4c62f20ed1035a250250ec586851a1` ex
 The C09 six-sector broad HUD diagnostic is separate: its 0.60 backing candidate failed three actual sampled contrast cases, including real shield ring/pip interference at Hive 175% High Contrast. Keep the production HUD opaque; the present candidate affects arrival-marker brightness only.
 
 Actual new helper/probe parser, matched Windows native execution, independent artifact verification and all integrated required gates remain pending. A real failure in an optional diagnostic is not a successful check merely because its parent job passes.
+
+### Initial native preflight correction
+
+Exact draft `6182f0d32b6334dfb6343dd7acb221c914174afc`, native run 52817339097, Normal job163494010995. Actual corrected menu and practice/salvage checks passed; the new isolated arrival comparison stopped before any rendered witness because the exact predecessor commit was not available in the shallow candidate checkout. The workflow already independently checked out and built `lifecycle-baseline-source`. Read the pinned predecessor presentation source from that exact checkout (verify HEAD and blob identity); keep the exact one-expression scope comparison, all physical/pixel/contrast/restore checks and production source unchanged. No native arrival improvement is claimed until the corrected actual comparison passes.

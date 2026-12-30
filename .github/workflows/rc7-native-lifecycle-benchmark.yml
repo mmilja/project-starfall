@@ -975,7 +975,13 @@ jobs:
           $presentationPath='game/combat/enemy_presentation.gd'
           $priorRef=$env:PERF_BASELINE_COMMIT+':'+$presentationPath
           $nextRef='HEAD:'+$presentationPath
-          $priorText=(git show $priorRef) -join "`n"
+          # The comparison commit is checked out separately, not available in
+          # the shallow candidate repository. Read only the pinned baseline.
+          $baselineHead=(git -C lifecycle-baseline-source rev-parse HEAD).Trim()
+          if ($LASTEXITCODE -ne 0 -or $baselineHead -ne $env:PERF_BASELINE_COMMIT) { throw 'Wrong exact predecessor arrival checkout' }
+          $priorPresentationBlob=(git -C lifecycle-baseline-source rev-parse $priorRef).Trim()
+          if ($LASTEXITCODE -ne 0 -or $priorPresentationBlob -notmatch '^[0-9a-f]{40}$') { throw 'Exact predecessor arrival presentation blob missing' }
+          $priorText=(git -C lifecycle-baseline-source show $priorRef) -join "`n"
           if ($LASTEXITCODE -ne 0 -or -not $priorText) { throw 'Exact predecessor arrival presentation source missing' }
           $nextText=(git show $nextRef) -join "`n"
           if ($LASTEXITCODE -ne 0 -or -not $nextText) { throw 'Exact candidate arrival presentation source missing' }
