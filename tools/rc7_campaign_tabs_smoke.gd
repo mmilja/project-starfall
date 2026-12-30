@@ -118,6 +118,10 @@ func layout(menu:Node,mode:String,known:bool)->void:
 		var node:Button=menu.options.get_node(replay_prefix+Route.CHAIN[i].to_pascal_case())
 		check(node.visible and node.disabled==(not known and (mode!="normal" or i>0)),"Visible replay state "+str(node.name))
 		check(node.icon!=null and node.icon.get_size()==Vector2(100,100),"Distinct original sector art "+str(node.name))
+		# Alternate mode replays are enabled only by a validated complete
+		# six-sector campaign, so their current badge should say Cleared.
+		var status: String="Cleared" if known else ("Unlocked" if mode=="normal" and i==0 else "Locked")
+		check(node.text.get_slice("·",1).strip_edges()==status,"Accurate replay completion status "+str(node.name)+" expected="+status+" actual="+node.text)
 func check_cards(shell:Node,normal:bool,scroll:ScrollContainer)->void:
 	var frame_rect:Rect2=scroll.get_global_rect()
 	var prefix:="Fit" if normal else "ExpertFit"
@@ -472,6 +476,89 @@ func check_accept_pause(live:Node,scale:int)->void:
 	if is_instance_valid(current_scene):current_scene.queue_free()
 	await process_frame;await process_frame
 
+# Tab and navigation keys are valid bindings too. Verify their normal UI
+# role in the real Campaign, Settings, and both fitting shells.
+func check_navigation_pause(live:Node,code:Key,scale:int,destination:String)->void:
+	var prior:Dictionary=live.profile.settings.duplicate(true)
+	var remapped:=prior.duplicate(true);remapped["drill_pause"]={"key":code};remapped["UI scale"]=scale
+	check(root.get_node("Access").save(remapped),"Actual fixture remaps pause to navigation key")
+	var saved:Dictionary=live.profile.settings.duplicate(true)
+	var career:Dictionary=store.profile.duplicate(true)
+	var menu:=await title_for()
+	var shell:Node=menu
+	var focused:Control
+	if destination=="Campaign":
+		focused=menu.campaign_tabs_control().get_node("CampaignTabNormal") if code==KEY_TAB else menu.options.get_node("StartNormalRouteQualification")
+	elif destination=="Settings":
+		await activate(menu.campaign_back_control())
+		await activate(menu.options.get_node("Settings"))
+		focused=menu.options.get_node("OptionsPages/OptionsPageDisplay")
+	elif destination=="Normal":
+		await activate(menu.options.get_node("StartNormalRouteQualification"));shell=current_scene
+		focused=shell.find_child("FitSource",true,false) as Control
+	else:
+		await activate(menu.campaign_tabs_control().get_node("CampaignTabExpert"))
+		await activate(menu.options.get_node("ExpertCampaign"))
+		shell=menu.get_node_or_null("ExpertJourneyBriefing")
+		if is_instance_valid(shell):focused=shell.find_child("FitSource",true,false) as Control
+	var tag:="%s %d%% %s"%[destination,scale,OS.get_keycode_string(code)]
+	check(is_instance_valid(focused),"Actual navigation starting focus "+tag)
+	if is_instance_valid(focused):
+		focused.grab_focus();await process_frame
+		var expected:=focused.find_next_valid_focus() if code==KEY_TAB else focused.find_valid_focus_neighbor(SIDE_BOTTOM)
+		check(is_instance_valid(expected) and expected!=focused,"Actual next focus exists "+tag)
+		await key(code)
+		var intact:bool=is_instance_valid(shell) and not shell.is_queued_for_deletion() and is_instance_valid(focused) and focused.is_inside_tree() and (destination!="Settings" or menu.settings_open) and (destination!="Campaign" or menu.campaign_tabs_control()!=null)
+		check(intact,"Remapped navigation key does not cancel actual menu "+tag)
+		if intact:
+			check(is_instance_valid(expected) and expected.has_focus(),"Actual navigation focus advances "+tag)
+			await key(KEY_ESCAPE)
+			check((destination=="Settings" and not menu.settings_open) or (destination=="Campaign" and menu.campaign_tabs_control()==null) or (destination in ["Normal","Expert"] and (not is_instance_valid(shell) or shell.is_queued_for_deletion())),"Explicit Escape still cancels "+tag)
+	check(live.profile.settings==saved and store.profile==career,"Navigation preserves profiles "+tag)
+	check(root.get_node("Access").save(prior),"Restore actual navigation remap fixture")
+	if is_instance_valid(current_scene):current_scene.queue_free()
+	await process_frame;await process_frame
+
+# Left click can be assigned to flight pause after changing primary fire's
+# mouse binding; it must still activate actual interactive menu controls.
+func check_pointer_pause(live:Node,scale:int,destination:String)->void:
+	var prior:Dictionary=live.profile.settings.duplicate(true)
+	var remapped:=prior.duplicate(true);remapped["primary_fire"]={"mouse":MOUSE_BUTTON_XBUTTON1};remapped["drill_pause"]={"mouse":MOUSE_BUTTON_LEFT};remapped["UI scale"]=scale
+	check(root.get_node("Access").save(remapped),"Actual fixture assigns pause to left mouse")
+	var saved:Dictionary=live.profile.settings.duplicate(true)
+	var career:Dictionary=store.profile.duplicate(true)
+	var menu:=await title_for()
+	var shell:Node=menu
+	if destination=="Settings":
+		await activate(menu.campaign_back_control());await activate(menu.options.get_node("Settings"))
+		await click(menu.options.get_node("OptionsPages/OptionsPageAudio"))
+		check(menu.settings_open and menu.settings_page=="Audio","Remapped pointer activates real Audio settings tab %d%%"%scale)
+		if menu.settings_open:await key(KEY_ESCAPE)
+	elif destination=="Campaign":
+		await click(menu.campaign_tabs_control().get_node("CampaignTabExpert"))
+		check(menu.campaign_tabs_control()!=null and menu._campaign_mode=="expert","Remapped pointer activates actual Campaign tab %d%%"%scale)
+		if menu.campaign_tabs_control()!=null:await key(KEY_ESCAPE)
+	else:
+		if destination=="Expert":
+			await activate(menu.campaign_tabs_control().get_node("CampaignTabExpert"));await activate(menu.options.get_node("ExpertCampaign"))
+			shell=menu.get_node_or_null("ExpertJourneyBriefing")
+		else:
+			await activate(menu.options.get_node("StartNormalRouteQualification"));shell=current_scene
+		if is_instance_valid(shell) and shell!=menu:
+			var compare:=shell.find_child("CompareEquippedFit",true,false) as Button
+			var detail:=shell.find_child("FitComparison",true,false) as Label
+			var scroll:=shell.find_child("HangarBodyScroll",true,false) as ScrollContainer if destination=="Expert" else shell._menu_scroll as ScrollContainer
+			scroll.ensure_control_visible(compare);await process_frame;await process_frame
+			await click(compare)
+			var intact:=is_instance_valid(shell) and not shell.is_queued_for_deletion() and is_instance_valid(detail)
+			check(intact and detail.visible,"Remapped pointer opens actual fitting comparison %s %d%%"%[destination,scale])
+			if intact:await key(KEY_ESCAPE)
+		else:check(false,"Pointer remap actual fitting opened")
+	check(live.profile.settings==saved and store.profile==career,"Pointer navigation preserves profiles")
+	check(root.get_node("Access").save(prior),"Restore actual pointer remap fixture")
+	if is_instance_valid(current_scene):current_scene.queue_free()
+	await process_frame;await process_frame
+
 func verify()->void:
 	if not Scope.cyclic_active():printerr("Expected isolated RC7 export");quit(2);return
 	root.size=Vector2i(720,960)
@@ -487,6 +574,11 @@ func verify()->void:
 	for destination in ["Settings","Normal","Expert"]:
 		await check_pause_wheel_scroll(live,destination)
 	for scale in [100,175]:await check_accept_pause(live,scale)
+	for scale in [100,175]:
+		for destination in ["Campaign","Settings","Normal","Expert"]:
+			await check_navigation_pause(live,KEY_TAB,scale,destination)
+			await check_pointer_pause(live,scale,destination)
+		await check_navigation_pause(live,KEY_DOWN,scale,"Campaign")
 	var mapping_before:Dictionary={}
 	for action in root.get_node("Access").ACTIONS:
 		mapping_before[action]=InputMap.action_get_events(action).duplicate()
@@ -721,6 +813,36 @@ func verify()->void:
 						check(restored_fixture and identity.display._matches(previous,previous.screen),"Restore actual prior display after native Keep")
 					check(root.get_node("Access").save(saved),"Restore exact native Enter remap fixture")
 					check(identity.display.effective()==previous and live.profile.settings==saved,"Native Enter fixture leaves original display and settings unchanged")
+			# Physical left-click on actual native display confirmation must
+			# deliver both halves of GUI input when remapped to flight Pause.
+			var pointer_remap:=saved.duplicate(true);pointer_remap["primary_fire"]={"mouse":MOUSE_BUTTON_XBUTTON1};pointer_remap["drill_pause"]={"mouse":MOUSE_BUTTON_LEFT}
+			check(root.get_node("Access").save(pointer_remap),"Native display fixture remaps Pause to left mouse")
+			var pointer_saved:Dictionary=live.profile.settings.duplicate(true)
+			for keep in [false,true]:
+				identity._settings("Display");await process_frame;await process_frame
+				var pointer_cap:=identity.options.find_child("DisplayFrameCap",true,false) as OptionButton
+				var pointer_apply:=identity.options.find_child("ApplyDisplay",true,false) as Button
+				var pointer_choice:=(pointer_cap.selected+1)%pointer_cap.item_count
+				var pointer_next:int=pointer_cap.get_item_metadata(pointer_choice)
+				pointer_cap.select(pointer_choice);pointer_cap.item_selected.emit(pointer_choice)
+				identity._menu_scroll.ensure_control_visible(pointer_apply);await process_frame;await process_frame
+				await click(pointer_apply)
+				var pointer_until:=Time.get_ticks_msec()+7000
+				while (not identity.display.previewing or identity.display.busy) and Time.get_ticks_msec()<pointer_until:await process_frame
+				check(identity.display.previewing and not identity.display.busy,"Native actual pointer Apply starts preview")
+				if identity.display.previewing:
+					await click(identity.options.get_node("KeepDisplaySettings" if keep else "Revert") as Button)
+					check(not identity.display.previewing,"Native remapped pointer activates "+("Keep" if keep else "Revert"))
+					if identity.display.previewing:await joy(JOY_BUTTON_B)
+				pointer_until=Time.get_ticks_msec()+7000
+				while (identity.display.previewing or identity.display.busy) and Time.get_ticks_msec()<pointer_until:await process_frame
+				if keep:
+					check(live.profile.settings.get("display",{}).get("frame_cap",-1)==pointer_next and identity.display.effective().frame_cap==pointer_next,"Native actual pointer Keep commits selected cap")
+					check(await identity.display._apply(previous),"Restore prior fixture display after pointer Keep")
+				else:
+					check(identity.display.effective()==previous and live.profile.settings==pointer_saved,"Actual pointer Revert restores without saving")
+			check(root.get_node("Access").save(saved),"Restore exact native pointer fixture")
+			check(identity.display.effective()==previous and live.profile.settings==saved,"Native pointer fixture leaves profile and display unchanged")
 			# Restore the portrait geometry for all original layout assertions.
 			root.size=layout_size
 			root.position=layout_position
@@ -746,6 +868,7 @@ func verify()->void:
 				caption_visible(tab)
 				check(tab.button_pressed and menu._campaign_mode==mode,"Actual focus activates mode tab "+mode)
 				layout(menu,mode,known)
+				if known and scale in [100,175]:await capture_panel("campaign-replay-status-%s-%d"%[mode,scale])
 				var pinned_tabs:Rect2=menu.campaign_tabs_control().get_global_rect()
 				var pinned_back:Rect2=menu.campaign_back_control().get_global_rect()
 				menu._menu_scroll.scroll_vertical=int(menu._menu_scroll.get_v_scroll_bar().max_value)
@@ -915,6 +1038,23 @@ func verify()->void:
 			if paused:await joy(JOY_BUTTON_B)
 			check(not paused,"Explicit cancel resumes actual flight after menu accept")
 		check(root.get_node("Access").save(before_enter),"Restore exact Enter flight fixture")
+		# The new menu ownership does not acquire Tab/left-click in active flight.
+		var tab_remap:=before_enter.duplicate(true);tab_remap["drill_pause"]={"key":KEY_TAB}
+		check(root.get_node("Access").save(tab_remap),"Actual sortie remaps Pause to Tab")
+		await key(KEY_TAB)
+		check(paused and enter_nav.panel.visible,"Remapped Tab still pauses real unpaused flight")
+		if paused:await key(KEY_ESCAPE)
+		check(not paused,"Explicit Escape resumes after Tab pause")
+		var pointer_remap:=before_enter.duplicate(true);pointer_remap["drill_pause"]={"mouse":MOUSE_BUTTON_LEFT};pointer_remap["primary_fire"]={"mouse":MOUSE_BUTTON_XBUTTON1}
+		check(root.get_node("Access").save(pointer_remap),"Actual sortie remaps Pause to left mouse")
+		var flight_click:=InputEventMouseButton.new();flight_click.button_index=MOUSE_BUTTON_LEFT;flight_click.pressed=true
+		Input.parse_input_event(flight_click);await process_frame
+		flight_click=InputEventMouseButton.new();flight_click.button_index=MOUSE_BUTTON_LEFT;flight_click.pressed=false
+		Input.parse_input_event(flight_click);await process_frame;await process_frame
+		check(paused and enter_nav.panel.visible,"Remapped left mouse still pauses real unpaused flight")
+		if paused:await joy(JOY_BUTTON_B)
+		check(not paused,"Explicit B resumes after pointer pause")
+		check(root.get_node("Access").save(before_enter),"Restore exact new flight input fixtures")
 		var before_ammo:int=sortie.run.missile_charges
 		await joy(JOY_BUTTON_A);await joy(JOY_BUTTON_B)
 		check(sortie.run.missile_charges==before_ammo and not paused,"Active flight A/B does not spend charge or pause")
