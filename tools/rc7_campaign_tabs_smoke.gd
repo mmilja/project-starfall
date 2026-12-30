@@ -2022,6 +2022,65 @@ func verify()->void:
 			await process_frame;await process_frame
 			lab=current_scene;launch=lab.launch
 			check(lab.isolate.button_pressed and lab.seed_text.text=="3" and lab.packet.get_selected_metadata().wave==expected_wave and int(lab.rank.value)==expected_rank,"Actual return restores current exact packet selection")
+		# Current Test Lab must use the same remapped Pause/Back contract as
+		# every other menu without stealing editing, Accept or scroll input.
+		if scale in [100,125,150,175]:
+			var lab_input_settings:Dictionary=live.profile.settings.duplicate(true)
+			var lab_input_profile:Dictionary=lab.store.profile.duplicate(true)
+			var digit_map:=lab_input_settings.duplicate(true);digit_map["drill_pause"]={"key":KEY_7}
+			check(root.get_node("Access").save(digit_map),"Lab actual fixture remaps Pause to digit")
+			lab.seed_text.grab_focus();await process_frame;await process_frame
+			var saved_seed:String=lab.seed_text.text
+			lab.seed_text.select_all();await digit_seven()
+			check(current_scene==lab and lab.seed_text.text=="7","Lab remapped Pause digit remains actual seed editor input")
+			lab.seed_text.text=saved_seed;lab.seed_text.text_changed.emit(saved_seed)
+			var saved_rank:float=lab.rank.value
+			var rank_editor:LineEdit=lab.rank.get_line_edit()
+			rank_editor.grab_focus();await process_frame;await process_frame
+			rank_editor.select_all();await digit_seven()
+			check(current_scene==lab and rank_editor.text=="7","Lab remapped Pause digit remains actual rank editor input")
+			await key(KEY_ENTER)
+			check(current_scene==lab and int(lab.rank.value)==7,"Lab genuine rank editor commits value under Pause remap")
+			lab.rank.value=saved_rank
+			var enter_map:=lab_input_settings.duplicate(true);enter_map["drill_pause"]={"key":KEY_ENTER}
+			check(root.get_node("Access").save(enter_map),"Lab actual fixture remaps Pause to Enter")
+			var isolated_before:bool=lab.isolate.button_pressed
+			await keyboard_activate(lab.isolate)
+			check(current_scene==lab and lab.isolate.button_pressed!=isolated_before,"Lab focused Accept toggles actual encounter control under Pause remap")
+			await keyboard_activate(lab.isolate)
+			check(current_scene==lab and lab.isolate.button_pressed==isolated_before,"Lab focused Accept restores encounter control")
+			var pointer_map:=lab_input_settings.duplicate(true);pointer_map["primary_fire"]={"mouse":MOUSE_BUTTON_XBUTTON1};pointer_map["drill_pause"]={"mouse":MOUSE_BUTTON_LEFT}
+			check(root.get_node("Access").save(pointer_map),"Lab actual fixture remaps Pause to pointer")
+			var lab_input_scroll:=lab.page.get_parent() as ScrollContainer
+			lab_input_scroll.ensure_control_visible(lab.isolate);await process_frame;await process_frame
+			await click(lab.isolate)
+			check(current_scene==lab and lab.isolate.button_pressed!=isolated_before,"Lab pointer activates actual encounter control under Pause remap")
+			await click(lab.isolate)
+			check(current_scene==lab and lab.isolate.button_pressed==isolated_before,"Lab pointer restores encounter control")
+			if scale==175:
+				var wheel_map:=lab_input_settings.duplicate(true);wheel_map["drill_pause"]={"mouse":MOUSE_BUTTON_WHEEL_DOWN}
+				check(root.get_node("Access").save(wheel_map),"Lab actual fixture remaps Pause to wheel")
+				lab.mode.grab_focus();lab_input_scroll.scroll_vertical=0;await process_frame;await process_frame
+				var wheel_before:int=lab_input_scroll.scroll_vertical
+				await wheel_down_at(lab_input_scroll,Vector2(0.03,0.6))
+				check(current_scene==lab and lab_input_scroll.scroll_vertical>wheel_before,"Lab wheel scroll takes priority over remapped Pause in its overflowing body")
+			# An open real picker still owns Escape before menu cancellation.
+			lab.mode.grab_focus();await process_frame
+			lab.mode.show_popup();await process_frame;await process_frame
+			check(lab.mode.get_popup().visible,"Actual Lab picker popup visible before explicit Escape")
+			await key(KEY_ESCAPE)
+			check(current_scene==lab and not lab.mode.get_popup().visible,"Lab physical Escape closes picker before returning")
+			var p_map:=lab_input_settings.duplicate(true);p_map["drill_pause"]={"key":KEY_P}
+			check(root.get_node("Access").save(p_map),"Lab actual fixture remaps Pause to nonediting key")
+			lab.mode.grab_focus();await process_frame
+			await key(KEY_P)
+			var returned:bool=current_scene!=lab and current_scene.options.has_node("TestLab") and current_scene.options.get_node("TestLab").has_focus()
+			check(returned,"Lab remapped nonediting Pause returns to Extras and restores actual opener focus")
+			check(root.get_node("Access").save(lab_input_settings),"Restore exact Lab input remap fixture")
+			if returned:
+				await activate(current_scene.options.get_node("TestLab"));await process_frame;await process_frame
+				lab=current_scene;launch=lab.launch
+			check(live.profile.settings==lab_input_settings and lab.store.profile==lab_input_profile,"Lab remapped navigation leaves profile and settings unchanged")
 		var back:Button=launch.get_parent().get_child(0)
 		if scale==175:await joy(JOY_BUTTON_B)
 		else:await activate(back)
