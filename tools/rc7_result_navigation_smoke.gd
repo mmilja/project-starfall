@@ -57,6 +57,7 @@ func verify()->void:
 		var picker:=panel.find_child("ExpertReplayRoute",true,false) as OptionButton
 		var launch:=panel.find_child("OpenReplayBriefing",true,false) as Button
 		var back:=panel.find_child("Back",true,false) as Button
+		ui_check(back!=null and back.text=="Back to results" and back.accessibility_name==back.text,"Actual replay picker names its result destination")
 		ui_check(picker.item_count==6 and picker.get_item_metadata(1)==Session.CHAIN[1] and picker.get_popup().get_theme_font_size("font_size")==roundi(18*scale/100.0),"Actual route metadata and scaled popup")
 		ui_check(root.get_visible_rect().encloses(launch.get_global_rect()) and root.get_visible_rect().encloses(back.get_global_rect()) and not launch.get_global_rect().intersects(back.get_global_rect()),"Actual fixed visible replay actions")
 		if scale==100:
@@ -73,7 +74,9 @@ func verify()->void:
 	panel=scene.get_node_or_null("ExpertJourneyBriefing")
 	ui_check(panel!=null and panel.find_child("HangarTitle",true,false).text==store.catalog.sectors[Session.CHAIN[1]].display_name,"Exact selected replay opens genuine briefing")
 	if panel==null:quit(1);return
-	panel.find_child("Back",true,false).pressed.emit();await process_frame;await process_frame
+	var result_back:=panel.find_child("Back",true,false) as Button
+	ui_check(result_back!=null and result_back.text=="Back to results" and result_back.accessibility_name==result_back.text,"Actual result-origin Hangar names the result destination")
+	result_back.pressed.emit();await process_frame;await process_frame
 	ui_check(replay.has_focus() and store.profile==snapshot,"Cancel actual Hangar returns to result without writing profile")
 	replay.pressed.emit();await process_frame;await process_frame
 	panel=scene.get_node("ExpertReplayPicker")
@@ -128,6 +131,8 @@ func verify()->void:
 			scene.get_node("%NextSector").pressed.emit();await process_frame;await process_frame
 			panel=scene.get_node_or_null("FullBulletBriefing")
 			if panel==null:ui_check(false,"Actual next replay briefing");quit(1);return
+			var next_back:=panel.find_child("Back",true,false) as Button
+			ui_check(next_back!=null and next_back.text=="Back to results" and next_back.accessibility_name==next_back.text,"Actual next-sector overlay names the underlying results destination")
 			panel.find_child("LaunchFullBulletStage",true,false).pressed.emit();await scene_changed
 			scene=current_scene as Sortie;await quiet(scene)
 			ui_check(scene.sector_id==Session.CHAIN[1] and store.get_meta("rc2_return_focus","")=="BulletCampaignReplayDeadColony","Actual next Bullet replay sets canonical new route")

@@ -241,7 +241,8 @@ func _open_current_replay_picker(scene:Node,opener:Button)->void:
 	header.add_child(title);header.move_child(title,0)
 	var launch:=Button.new();launch.name="OpenReplayBriefing";launch.text="Open replay briefing"
 	header.add_child(launch);header.move_child(launch,1);ConsoleSkin.action(launch,scale,"primary","forward",true);ConsoleSkin.require_full_caption(launch)
-	var back:=Button.new();back.name="Back";back.text="Back"
+	var back:=Button.new();back.name="Back";back.text="Back to results"
+	back.accessibility_name=back.text
 	header.add_child(back);header.move_child(back,2);ConsoleSkin.action(back,scale,"back","back",true);ConsoleSkin.require_full_caption(back)
 	var picker:=OptionButton.new();picker.name="ExpertReplayRoute"
 	picker.accessibility_name="Replay sector";picker.fit_to_longest_item=false
@@ -365,7 +366,15 @@ func _build_briefing(scene:Node,route:String,draft:Dictionary,admit:Callable,ope
 		launch.text="Launch sortie"
 		header.move_child(info,1);header.move_child(launch,2);header.move_child(back,3)
 		ConsoleSkin.action(launch,scale,"primary","forward",true)
+		if Scope.cyclic_active():
+			# The same actual overlay returns to a different visible screen
+			# depending on its origin. Name that destination consistently.
+			back.text="Back to results" if scene.has_method("leave_normal_campaign") else "Back to Campaign"
+			back.accessibility_name=back.text
 		ConsoleSkin.action(back,scale,"back","back",true)
+		if Scope.cyclic_active():
+			ConsoleSkin.require_full_caption(launch,"Preparing sector…")
+			ConsoleSkin.require_full_caption(back)
 		info.add_theme_color_override("font_color",ConsoleSkin.CYAN)
 	var compare:Button
 	var comparison:Label

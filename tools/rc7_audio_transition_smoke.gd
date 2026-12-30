@@ -16,6 +16,12 @@ func verify()->void:
 	check(scene._terminal!=null,"Actual flagship entered")
 	music._process(0)
 	check(music.director!=null and music.director.current_key=="orbital_defense_boss","Real flagship selects distinct music")
+	# Actual diagnostic Retry reinitializes the live attempt through its
+	# existing route and observer, not by manually selecting a score key.
+	scene.retry()
+	scene.set_physics_process(false);scene._ship.set_physics_process(false)
+	music._process(0)
+	check(scene._terminal==null and music.director.current_key=="orbital_defense","Actual flagship Retry restores sector score")
 	scene.queue_free();await process_frame
 	lab.free()
 	print("RC7 AUDIO live sector and flagship transition failures=%d"%failures)

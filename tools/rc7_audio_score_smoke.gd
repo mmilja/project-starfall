@@ -1,6 +1,7 @@
 extends SceneTree
 const Score := preload("res://rc/starfall_soundtrack.gd")
 const Sfx := preload("res://rc/core_sfx.gd")
+const Audition := preload("res://rc/audio_audition.gd")
 const Catalog := preload("res://profile/module_catalog.gd")
 const WarningAudio := preload("res://rc/core_warning_audio.gd")
 const WarningEnemy := preload("res://combat/encounters/enemy_definition.gd")
@@ -13,6 +14,10 @@ const WarningField := preload("res://combat/combat_field.gd")
 # mandatory headless CI; ordinary headless simulation still avoids score I/O.
 class PlaybackScore extends Score:
 	func _playback_enabled() -> bool: return true
+class HandoffScore extends Score:
+	var test_role := Score.HANDOFF_MENU
+	func _playback_enabled() -> bool: return true
+	func _handoff_role() -> int: return test_role
 var failures := 0
 func _initialize() -> void: call_deferred("verify")
 func check(v:bool,msg:String)->void:
@@ -242,6 +247,100 @@ func verify_warning_audio()->void:
 	await create_timer(.35).timeout
 	print("RC7 AUDIO C02 actual warning cases=",rows," voices=",hashes.size()," pcm_bytes=",bytes)
 
+func wait_menu_audio_cursor(score: HandoffScore, minimum: float) -> bool:
+	var deadline := Time.get_ticks_msec()+1800
+	while is_instance_valid(score) and score._menu_cursor < minimum and Time.get_ticks_msec()<deadline:
+		OS.delay_msec(30)
+		await process_frame
+	return is_instance_valid(score) and score._menu_cursor>=minimum
+
+func verify_menu_handoff()->void:
+	# The actual current graphical navigation/sortie classification is
+	# witnessed by the native UI route probe. This isolated dummy-driver
+	# test exercises the real audio playback and bounded cursor transfer.
+	Score._menu_handoff_position=-1.0
+	Score._menu_handoff_owner=0
+	var first:=HandoffScore.new();root.add_child(first)
+	first.select("menu")
+	check(first._started_from==0.0 and first.players.size()==2,"Fresh menu starts the original opening")
+	check(await wait_menu_audio_cursor(first,.15),"Actual dummy-driver menu playhead advances")
+	var before:=first._menu_cursor
+	var retired:AudioStreamPlayer=first.players[first.active]
+	first.queue_free();await process_frame
+	var saved:float=Score._menu_handoff_position
+	check(not is_instance_valid(retired) and saved>=before and saved>.05 and Score._menu_handoff_owner==0,"Menu scene retirement keeps only the last actual playhead")
+	# An unowned/historical host must neither consume nor replay that cursor.
+	var historical:=PlaybackScore.new();root.add_child(historical)
+	historical.select("menu")
+	check(historical._handoff_role_value==Score.HANDOFF_NONE and historical._started_from==0.0 and Score._menu_handoff_position==saved,"Historical score starts unchanged and cannot consume current menu cursor")
+	historical.silence();OS.delay_msec(75);await process_frame;historical.queue_free();await process_frame
+	var resumed:=HandoffScore.new();root.add_child(resumed)
+	resumed.select("menu")
+	var asset:=resumed.players[resumed.active].stream
+	check(asset!=null and asset.resource_path.ends_with("menu.ogg") and is_equal_approx(resumed._started_from,fposmod(saved,asset.get_length())) and Score._menu_handoff_position<0.0,"Next actual menu plays exact transferred position in original menu asset")
+	var start_position:=resumed._started_from
+	check(await wait_menu_audio_cursor(resumed,start_position+.05),"Resumed actual playback advances beyond transferred cursor")
+	if resumed.transition!=null:resumed.transition.custom_step(Score.FADE)
+	check(absf(resumed.players[resumed.active].volume_db-Score.LEVEL_DB)<.001 and resumed.player_keys[1-resumed.active].is_empty(),"Resumed menu returns to exact prior source gain with one active player")
+	asset=null
+	resumed.queue_free();await process_frame
+	check(Score._menu_handoff_position>=start_position,"Next menu transfer has actual ongoing position")
+	var combat:=HandoffScore.new();combat.test_role=Score.HANDOFF_SORTIE;root.add_child(combat)
+	combat.select("orbital_defense")
+	check(combat._started_from==0.0 and combat.player_keys[combat.active]=="orbital_defense" and Score._menu_handoff_position<0.0,"Current sortie clears pending menu cursor and starts true sector opening")
+	combat.select("orbital_defense",true)
+	check(combat._started_from==0.0 and combat.player_keys[combat.active]=="orbital_defense_boss","Real flagship source unaffected by menu cursor")
+	combat.silence();OS.delay_msec(75);await process_frame;combat.queue_free();await process_frame
+	var returned:=HandoffScore.new();root.add_child(returned)
+	returned.select("menu")
+	check(returned._started_from==0.0 and returned.player_keys[returned.active]=="menu","Menu after sortie starts original opening")
+	returned.silence();OS.delay_msec(75);await process_frame;returned.queue_free();await process_frame
+	check(Score._menu_handoff_owner==0 and Score._menu_handoff_position<0.0,"Explicit audio shutdown cannot retain stale menu cursor")
+	await create_timer(.35).timeout
+	print("RC7 AUDIO C03 menu handoff actual transferred=",saved," restored=",start_position)
+
+func verify_audition()->void:
+	var host:=Node.new();root.add_child(host)
+	var second_host:=Node.new();root.add_child(second_host)
+	var demo:=Audition.new();host.add_child(demo)
+	var e:=AudioServer.get_bus_index(&"Effects")
+	var w:=AudioServer.get_bus_index(&"Warning Signals")
+	var m:=AudioServer.get_bus_index(&"Music")
+	var original:=[AudioServer.is_bus_mute(e),AudioServer.get_bus_volume_db(e),AudioServer.is_bus_mute(w),AudioServer.get_bus_volume_db(w)]
+	var music_state:=[AudioServer.is_bus_mute(m),AudioServer.get_bus_volume_db(m)]
+	var profile:Dictionary=root.get_node("LocalProfile").profile.duplicate(true)
+	check(demo.get_child_count()==1 and demo.play_count==0 and not demo.player.playing and demo.player.stream==null,"Settings audio audition is silent until explicit activation")
+	var allowed_player:=demo.player
+	AudioServer.set_bus_mute(e,false)
+	AudioServer.set_bus_volume_db(e,-13.5)
+	AudioServer.set_bus_mute(w,true)
+	AudioServer.set_bus_volume_db(w,-6.0)
+	check(demo.play(&"Effects") and demo.last_bus==&"Effects" and demo.player.bus==&"Effects" and demo.play_count==1 and demo.player.playing,"Explicit Effects audition uses its actual bus even when Warning Signals muted")
+	var shield:AudioStreamWAV=demo.player.stream
+	check(shield!=null and shield.data==Sfx._synth(Sfx.SPECS[&"shield"],&"shield").data and demo.player.volume_db==float(Sfx.SPECS[&"shield"][3]),"Audition exact existing shield-impact PCM and gain")
+	check(not demo.play(&"Warning Signals") and demo.last_bus.is_empty() and demo.play_count==1 and not demo.player.playing and demo.player.stream==null,"Muted warning audition never unmutes or overlaps effect")
+	AudioServer.set_bus_mute(e,true)
+	AudioServer.set_bus_mute(w,false)
+	paused=true
+	check(demo.play(&"Warning Signals") and demo.last_bus==&"Warning Signals" and demo.player.bus==&"Warning Signals" and demo.player.playing,"Explicit warning audition works independently from muted Effects in pause settings")
+	paused=false
+	var warning:AudioStreamWAV=demo.player.stream
+	check(warning!=null and warning.data==WarningAudio._synth(WarningEnemy.Behavior.BROADSIDE).data and demo.player.volume_db==float(WarningAudio.SPECS[WarningEnemy.Behavior.BROADSIDE][3]),"Audition exact existing Broadside warning PCM and gain")
+	check(demo.player==allowed_player and demo.get_child_count()==1 and demo.player.max_polyphony==1,"Exactly one reusable audition player")
+	demo.stop()
+	demo.reparent(second_host)
+	check(demo.player==allowed_player and demo.play(&"Warning Signals") and demo.player.stream==warning and demo.play_count==3,"Settings body reparent retains usable cached audition")
+	check(not demo.play(&"Effects") and demo.play_count==3 and demo.last_bus.is_empty() and not demo.player.playing,"Muted Effects never plays even when warning bus active")
+	check([AudioServer.is_bus_mute(e),AudioServer.get_bus_volume_db(e),AudioServer.is_bus_mute(w),AudioServer.get_bus_volume_db(w)]==[true,-13.5,false,-6.0] and [AudioServer.is_bus_mute(m),AudioServer.get_bus_volume_db(m)]==music_state,"Audition changes no user audio settings")
+	check(root.get_node("LocalProfile").profile==profile,"Audition changes no profile fields")
+	demo.stop();shield=null;warning=null
+	host.queue_free();second_host.queue_free();OS.delay_msec(75);await process_frame;await process_frame
+	check(not is_instance_valid(allowed_player),"Settings teardown retires its audition player")
+	AudioServer.set_bus_mute(e,original[0]);AudioServer.set_bus_volume_db(e,original[1])
+	AudioServer.set_bus_mute(w,original[2]);AudioServer.set_bus_volume_db(w,original[3])
+	await create_timer(.35).timeout
+	print("RC7 AUDIO C03 explicit audition buses=2 voices=1 profile unchanged")
+
 func verify()->void:
 	var score:=Score.new()
 	root.add_child(score)
@@ -261,6 +360,8 @@ func verify()->void:
 	check(score.players.all(func(p):return p.bus==&"Music"),"Music bus ownership")
 	await verify_playback()
 	await verify_warning_audio()
+	await verify_menu_handoff()
+	await verify_audition()
 	score.select("orbital_defense");check(score.current_key=="orbital_defense","Retry restores sortie theme")
 	var sfx:=Sfx.new();root.add_child(sfx)
 	var distinct:Dictionary={}

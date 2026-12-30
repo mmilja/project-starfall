@@ -6,6 +6,7 @@ const Case := preload("res://combat/e04_relay_specialization_fixture.gd")
 const Ledger := preload("res://combat/secondary_specialization.gd")
 const Relay := preload("res://shared/relay_pod_rank_profile.gd")
 const Director := preload("res://combat/wave_director.gd")
+const SecondaryArt := preload("res://art/vanguard/friendly_secondary_art.gd")
 var failures := 0
 var scene: Case
 
@@ -95,8 +96,12 @@ func capture_and_pause() -> void:
 		and immutable.is_read_only() and immutable.anchor == 72.0 and immutable.delay == 0.65
 		and immutable.seed_root == context.attempt.root and pod.cue_fraction() == 0.0,
 		"Actual deploy stamps one immutable anchor/fuse from the matched seed")
+	check(is_equal_approx(SecondaryArt.pod_charge_end(pod.cue_fraction()),-PI/2),
+		"Actual newly paid Relay Pod starts with an empty countdown arc")
 	scene._advance_pods(0.325)
 	check(is_equal_approx(pod.cue_fraction(), 0.5), "Visible countdown uses the actual B4 fuse")
+	check(is_equal_approx(SecondaryArt.pod_charge_end(pod.cue_fraction()),PI/2),
+		"Actual half-charge produces exactly half the steady countdown arc, independent of decorative effects")
 	scene.set_physics_process(true)
 	paused = true
 	await physics_frame
@@ -104,6 +109,7 @@ func capture_and_pause() -> void:
 	scene.set_physics_process(false)
 	paused = false
 	check(is_equal_approx(pod.remaining, 0.325), "Real paused SceneTree does not tick a deployed pod")
+	check(is_equal_approx(SecondaryArt.pod_charge_end(pod.cue_fraction()),PI/2),"Paused real pod retains the same visible progress")
 	action(true)
 	check(scene._pods.size() == 1 and scene.run.missile_charges == 1, "Held gesture on resume cannot deploy a second pod")
 	action(false)

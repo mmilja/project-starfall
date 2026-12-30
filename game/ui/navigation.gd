@@ -1281,13 +1281,29 @@ func _refresh_warning_slider_display(values:Dictionary)->void:
 	if linked:warning.set_value_no_signal(get_node("/root/Access").Preferences.effective(values,"Warning Signals"))
 	var readout:=warning.get_parent().get_node_or_null("SettingReadout") as Label
 	if readout!=null:readout.text="%d%%"%roundi(warning.value)
-	var hint:=warning.get_parent().get_parent().find_child("SettingHelp",true,false) as Label
+	var row:=warning.get_parent().get_parent()
+	if row.has_meta("audio_audition_controls"):row=row.get_parent()
+	var hint:=row.find_child("SettingHelp",true,false) as Label
 	var help:="Follows Effects until adjusted." if linked else "Independent of effects."
 	if hint!=null:hint.text=help
 	warning.accessibility_description=help
 	warning.tooltip_text="Warning Signals — "+help
+	# A formerly muted bus may have become audible, including a linked
+	# Warning volume changed through Effects. Clear only audition feedback.
+	var access:=get_node("/root/Access")
+	for key in ["Effects","Warning Signals"]:
+		if access.Preferences.effective(values,key)<=0:continue
+		var status:=options.find_child(key.to_pascal_case()+"AuditionStatus",true,false) as Label
+		var button:=options.find_child(key.to_pascal_case()+"Audition",true,false) as Button
+		if status!=null and status.visible:
+			status.hide()
+			status.text=""
+			if button!=null:button.accessibility_description=_audition_description(key);button.tooltip_text=button.accessibility_description
 
-func _setting_slider(parent: Control, key: String, help: String, value: float, minimum := 0.0) -> void:
+func _audition_description(key:String)->String:
+	return ("Play a representative shield impact at the current Effects volume." if key=="Effects" else "Play a representative incoming Broadside warning at the current Warning Signals volume.")+" Does not save or change settings."
+
+func _setting_slider(parent: Control, key: String, help: String, value: float, minimum := 0.0, audition:Node=null) -> void:
 	var controls := HBoxContainer.new()
 	var readout := Label.new()
 	if _current_ceramic():readout.name="SettingReadout"
@@ -1305,7 +1321,44 @@ func _setting_slider(parent: Control, key: String, help: String, value: float, m
 	slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	controls.add_child(slider)
 	controls.add_child(readout)
-	_setting_row(parent, key, help, controls)
+	var widget:Control=controls
+	var sample:Button
+	var sample_status:Label
+	if _current_ceramic() and is_instance_valid(audition) and key in ["Effects","Warning Signals"]:
+		var wrapper:=VBoxContainer.new()
+		wrapper.name=key.to_pascal_case()+"AuditionControls"
+		wrapper.set_meta("audio_audition_controls",true)
+		wrapper.add_theme_constant_override("separation",6)
+		wrapper.add_child(controls)
+		sample=Button.new()
+		sample.name=key.to_pascal_case()+"Audition"
+		sample.text="Preview shield impact" if key=="Effects" else "Preview warning"
+		sample.accessibility_name=("Preview Effects shield impact" if key=="Effects" else "Preview Warning Signals")
+		sample.accessibility_description=_audition_description(key)
+		sample.tooltip_text=sample.accessibility_description
+		wrapper.add_child(sample)
+		sample_status=Label.new()
+		sample_status.name=key.to_pascal_case()+"AuditionStatus"
+		sample_status.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+		sample_status.add_theme_font_size_override("font_size",roundi(14*_scale_percent/100.0))
+		sample_status.add_theme_color_override("font_color",Color.WHITE if get_node("/root/LocalProfile").profile.settings.get("High contrast",false) else RCConsole.MUTED)
+		wrapper.add_child(sample_status)
+		sample_status.hide()
+		widget=wrapper
+	_setting_row(parent, key, help, widget)
+	if is_instance_valid(sample):
+		RCConsole.action(sample,_scale_percent,"secondary","audio",true)
+		RCConsole.require_full_caption(sample)
+		sample.pressed.connect(func():
+			if not is_instance_valid(audition):return
+			var audible:bool=audition.call("play",StringName(key))
+			var bus:=AudioServer.get_bus_index(key)
+			var muted:=bus>=0 and AudioServer.is_bus_mute(bus)
+			sample_status.text="" if audible else ("Volume muted. Raise it to hear the sample." if muted else "Sample unavailable.")
+			sample_status.visible=not audible
+			if not audible:_ensure_audition_feedback_visible.call_deferred(sample_status)
+			sample.accessibility_description=_audition_description(key)+(" "+sample_status.text if not audible else "")
+			sample.tooltip_text=sample.accessibility_description)
 	var drag := {"active": false}
 	var access := get_node("/root/Access")
 	var profile := get_node("/root/LocalProfile")
@@ -1339,6 +1392,10 @@ func _setting_slider(parent: Control, key: String, help: String, value: float, m
 		if drag.active and audio and is_instance_valid(access) and is_instance_valid(profile) and access.is_inside_tree() and profile.is_inside_tree():
 			access.preview_audio(profile.profile.settings)
 		drag.active = false)
+
+
+func _ensure_audition_feedback_visible(status:Label)->void:
+	if is_instance_valid(status) and status.visible and _menu_scroll.is_ancestor_of(status):_menu_scroll.ensure_control_visible(status)
 
 
 func _private_settings(page: String, focus_name: String) -> void:
@@ -1437,8 +1494,13 @@ func _private_settings(page: String, focus_name: String) -> void:
 					else:_settings("Accessibility","GameplayEffects"))
 		"Audio":
 			var help := {"Music":"","Effects":"","Warning Signals":"Follows Effects until adjusted." if _current_ceramic() and not values.has("Warning Signals") else "Independent of effects."}
+			var audition:Node
+			if _current_ceramic():
+				audition=preload("res://rc/audio_audition.gd").new()
+				audition.name="AudioAudition"
+				body.add_child(audition)
 			for bus: String in access.BUSES:
-				_setting_slider(body,bus,help.get(bus,""),access.Preferences.effective(values,bus))
+				_setting_slider(body,bus,help.get(bus,""),access.Preferences.effective(values,bus),0.0,audition)
 	var reset := _button("Restore %s defaults"%settings_page if _current_ceramic() else "Restore defaults",_restore)
 	reset.name = ("Restore " + settings_page + " defaults").to_pascal_case()
 	RCConsole.action(reset,_scale_percent,"secondary","restart",true)

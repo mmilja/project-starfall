@@ -9,6 +9,7 @@ const Stream := preload("res://shared/projectile_stream.gd")
 const Director := preload("res://combat/wave_director.gd")
 const Terminal := preload("res://combat/command_bastion.tscn")
 const State := preload("res://combat/run_state.gd")
+const SecondaryArt := preload("res://art/vanguard/friendly_secondary_art.gd")
 var failures := 0
 var scene: Case
 
@@ -126,10 +127,17 @@ func phase_and_identity() -> void:
 	action(false)
 	var missile := scene._missiles[0] as Rack.ProfileShot
 	var before := missile.position
+	var initial_marker := SecondaryArt.rack_guidance_segment(missile.position,missile.direction,SecondaryArt.rack_waiting(missile))
+	check(SecondaryArt.rack_waiting(missile) and initial_marker.size()==2 and absf(initial_marker[0].distance_to(initial_marker[1])-2.8)<.001,
+		"Actual paid Rack launch retains the small steady half-bar for its real delay, independent of decorative effects")
 	scene._advance_profiled_warden_rack(0.15, scene.field_rect)
 	check(missile.position.is_equal_approx(before + Vector2.UP * 126.0) and missile.direction == Vector2.UP,
 		"Patient rank 5 travels its initial 150 ms straight at snapshot speed")
+	check(SecondaryArt.rack_waiting(missile),"Actual 150 ms straight phase still exposes the waiting marker")
 	scene._advance_profiled_warden_rack(0.02, scene.field_rect)
+	var guided_marker := SecondaryArt.rack_guidance_segment(missile.position,missile.direction,SecondaryArt.rack_waiting(missile))
+	check(not SecondaryArt.rack_waiting(missile) and guided_marker.size()==2 and absf(guided_marker[0].distance_to(guided_marker[1])-5.6)<.001,
+		"Actual guided remainder switches to full-width state marker without changing travel or firing")
 	check(is_equal_approx(Vector2.UP.angle_to(missile.direction), TAU * 0.01),
 		"Delay-crossing step splits straight/turned travel; only the guided remainder may turn")
 	var saved_dir := missile.direction
