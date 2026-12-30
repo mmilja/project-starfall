@@ -34,7 +34,7 @@ jobs:
       # Extended-pass PR comparisons use the exact prior integration tree;
       # manual dispatch still supports the published baseline or any SHA.
       STARFALL_PACKAGE_TIMINGS: "1"
-      PERF_BASELINE_COMMIT: ${{ github.event_name == 'pull_request' && '11285ae9b73c7bf450758f303baef9eccaee919c' || inputs.baseline_commit || '' }}
+      PERF_BASELINE_COMMIT: ${{ github.event_name == 'pull_request' && 'd188462fe57c7f250204998b52d867084c0b10d0' || inputs.baseline_commit || '' }}
     strategy:
       fail-fast: false
       matrix:
@@ -200,6 +200,7 @@ jobs:
           $env:XDG_CONFIG_HOME = Join-Path $profile 'config'
           $env:XDG_CACHE_HOME = Join-Path $profile 'cache'
           $env:PERF_FIXTURE = $env:PERF_GENERATED_PROFILE
+          $env:PERF_UNDERLAY_EXPECT_HIDDEN = '1'
           $out = Join-Path $env:RUNNER_TEMP 'lifecycle-evidence'
           New-Item -ItemType Directory -Force $profile, $out | Out-Null
           $script = (Resolve-Path tools/rc7_hangar_underlay_probe.gd).Path

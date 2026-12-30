@@ -72,7 +72,8 @@ func overlay_sample(scale:int,mode:String)->Dictionary:
 	# Only the known visible navigation root. Never hide the menu's CanvasLayer,
 	# an ancestor of the overlay, or mutate scene/input/process ownership.
 	panel=menu.panel as ColorRect
-	if not check(is_instance_valid(panel) and panel.get_parent()==menu and panel.visible and panel.is_visible_in_tree() and not panel.is_ancestor_of(overlay),"Known isolated underlay root"):panel=null;return {}
+	var expect_hidden:=OS.get_environment("PERF_UNDERLAY_EXPECT_HIDDEN")=="1"
+	if not check(is_instance_valid(panel) and panel.get_parent()==menu and panel.visible!=expect_hidden and panel.is_visible_in_tree()!=expect_hidden and not panel.is_ancestor_of(overlay),"Known isolated underlay root and expected production visibility"):panel=null;return {}
 	original_visible=panel.visible
 	var launch:=button(overlay,launch_name);var back:=button(overlay,"Back")
 	if not check(launch!=null and back!=null,"Actual visible actions"):restore();return {}
@@ -87,13 +88,13 @@ func overlay_sample(scale:int,mode:String)->Dictionary:
 		focus_unchanged=focus_unchanged and root.gui_get_focus_owner()==launch and launch.is_visible_in_tree() and not launch.disabled and back.is_visible_in_tree() and overlay.visible and panel.visible==visible
 		samples.append({"underlay_visible":visible,"metrics":sample,"pixels":signature})
 	restore();await frames(4)
-	var restored:bool=menu.panel.visible and menu.panel.is_visible_in_tree()
+	var restored:bool=menu.panel.visible!=expect_hidden and menu.panel.is_visible_in_tree()!=expect_hidden
 	var stable:=hashes.size()==4 and not hashes[0].is_empty() and hashes.all(func(value):return value==hashes[0])
 	# Regardless of A/B outcome, exercise the actual Back callback after restoring.
 	var closed:=press(back);await frames(6)
 	var back_ok:bool=closed and not is_instance_valid(overlay) and menu.panel.visible and menu.panel.is_visible_in_tree() and is_instance_valid(opener) and root.gui_get_focus_owner()==opener
-	check(restored and back_ok,"Exact visibility and Back focus restored")
-	return {"scale":scale,"mode":mode,"samples":samples,"identical_pixels":stable,"focus_unchanged":focus_unchanged,"restored":restored,"back_focus_ok":back_ok}
+	check(restored and back_ok,"Original production visibility restored after A/B, then actual Back shows menu and restores focus")
+	return {"scale":scale,"mode":mode,"production_hidden":expect_hidden,"samples":samples,"identical_pixels":stable,"focus_unchanged":focus_unchanged,"restored":restored,"back_focus_ok":back_ok}
 func finish()->void:
 	restore()
 	if is_instance_valid(live) and not live_before.is_empty():live.profile.settings=live_before.settings
