@@ -44,6 +44,21 @@ static func render(parent:VBoxContainer,stats:Dictionary,rewards:Array,previous_
 		scroll.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED
 		scroll.custom_minimum_size.y=scroll_height
 		scroll.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+		if preload("res://rc/private_scope.gd").cyclic_active():
+			scroll.focus_mode=Control.FOCUS_ALL
+			scroll.accessibility_name="Run resources and permanent recovery"
+			scroll.accessibility_description="Use Up and Down to scroll details."
+			scroll.draw_focus_border=true
+			scroll.gui_input.connect(func(event:InputEvent):
+				if not scroll.has_focus() or not event.is_pressed():return
+				var direction:=int(event.is_action_pressed("ui_down",true))-int(event.is_action_pressed("ui_up",true))
+				if direction==0:return
+				var bar:=scroll.get_v_scroll_bar()
+				var delta:=roundi(48*scale/100.0)
+				var target:=clampi(scroll.scroll_vertical+direction*delta,0,maxi(0,roundi(bar.max_value-bar.page)))
+				if target!=scroll.scroll_vertical:
+					scroll.scroll_vertical=target
+					scroll.accept_event())
 		parent.add_child(scroll)
 		panel.name="ResultDetails"
 		panel.size_flags_horizontal=Control.SIZE_EXPAND_FILL
@@ -85,3 +100,4 @@ static func render(parent:VBoxContainer,stats:Dictionary,rewards:Array,previous_
 		var more:=_text(panel,"%d sector recoveries remain · see Hangar"%remaining.size(),scale,body_ink)
 		more.name="RemainingRecovery"
 		more.tooltip_text="\n".join(names)
+		more.accessibility_description=more.tooltip_text

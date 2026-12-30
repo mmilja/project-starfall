@@ -1609,7 +1609,7 @@ func _set_value(key: String, value: Variant) -> bool:
 func _input(event: InputEvent) -> void:
 	# B is a menu action, never a new steering, firing or unpaused-flight
 	# binding. A popup gets first refusal, just like Escape.
-	var menu_cancel:bool=_current_ceramic() and event is InputEventJoypadButton and event.is_action_pressed("ui_cancel")
+	var menu_cancel:bool=_current_ceramic() and (event is InputEventJoypadButton or event is InputEventKey) and event.is_action_pressed("ui_cancel") and not event.is_echo()
 	if _current_ceramic() and capture.is_empty() and event.is_pressed() and not event.is_echo() and (event.is_action("ui_cancel") or event.is_action("drill_pause")):
 		# Escape closes a picker first, not its entire Hangar/settings page.
 		for picker in options.find_children("*","OptionButton",true,false):
@@ -1657,7 +1657,7 @@ func _input(event: InputEvent) -> void:
 				get_parent()._refresh_fire_mode()
 			get_node("/root/Access").require_fresh_confirm()
 			_settings("Controls", "Binding" + capture.to_pascal_case())
-	elif settings_open and panel.visible and (menu_cancel or (event is InputEventKey and event.pressed and not event.is_echo() and (event.keycode == KEY_ESCAPE or event.physical_keycode == KEY_ESCAPE))):
+	elif settings_open and panel.visible and (menu_cancel or (_current_ceramic() and event.is_action_pressed("drill_pause") and not event.is_echo()) or (event is InputEventKey and event.pressed and not event.is_echo() and (event.keycode == KEY_ESCAPE or event.physical_keycode == KEY_ESCAPE))):
 		get_viewport().set_input_as_handled()
 		_menu(true)
 	elif event.is_action_pressed("drill_pause") or (menu_cancel and (_is_private_title() or selector or internal_practice_briefing or (combat and panel.visible))):

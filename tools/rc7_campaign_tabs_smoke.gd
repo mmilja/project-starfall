@@ -41,6 +41,18 @@ func keyboard_activate(button:Button)->void:
 	event=InputEventKey.new();event.keycode=KEY_ENTER;event.physical_keycode=KEY_ENTER;event.pressed=false
 	Input.parse_input_event(event);await process_frame;await process_frame
 
+func key(code:Key)->void:
+	var event:=InputEventKey.new();event.keycode=code;event.physical_keycode=code;event.pressed=true
+	Input.parse_input_event(event);await process_frame
+	event=InputEventKey.new();event.keycode=code;event.physical_keycode=code;event.pressed=false
+	Input.parse_input_event(event);await process_frame;await process_frame
+
+func remap_pause(live:Node)->Dictionary:
+	var original:Dictionary=live.profile.settings.duplicate(true)
+	var remapped:=original.duplicate(true);remapped["drill_pause"]={"key":KEY_P}
+	check(root.get_node("Access").save(remapped),"Fixture remaps pause")
+	return original
+
 func click(button:Button)->void:
 	check(button!=null and button.is_visible_in_tree() and not button.disabled,"Visible enabled pointer action")
 	if button==null or not button.is_visible_in_tree() or button.disabled:return
@@ -199,6 +211,11 @@ func verify()->void:
 		if scale==100:await joy_activate(identity.options.get_node("Campaign"))
 		else:await keyboard_activate(identity.options.get_node("Campaign"))
 		check(identity.campaign_tabs_control()!=null,"Actual A or Enter opens campaign")
+		var pause_before:=remap_pause(live)
+		await key(KEY_ESCAPE)
+		check(identity.options.has_node("Campaign") and identity.options.get_node("Campaign").has_focus(),"Escape returns from Campaign independent of custom pause binding")
+		check(root.get_node("Access").save(pause_before),"Restore exact fixture settings")
+		await activate(identity.options.get_node("Campaign"))
 		await joy(JOY_BUTTON_B)
 		check(identity.options.has_node("Campaign") and identity.options.get_node("Campaign").has_focus(),"Controller B returns to main menu with focus")
 		identity._settings("Controls");await process_frame;await process_frame
@@ -311,6 +328,7 @@ func verify()->void:
 						var surface:ColorRect=panel.find_child("HangarSurface",true,false)
 						check(surface!=null and surface.color.a==1.0 and surface.get_global_rect()==root.get_visible_rect() and surface.mouse_filter==Control.MOUSE_FILTER_STOP,"Opaque full-viewport surface blocks mouse through")
 						check(not menu.is_processing_input() and menu.options.get_node(MODES[mode]).focus_mode==Control.FOCUS_NONE and menu.campaign_back_control().focus_mode==Control.FOCUS_NONE and tab.focus_mode==Control.FOCUS_NONE,"Underlying mode input and pinned header focus suspended")
+						if scale in [100,175]:await capture_panel("hangar-%s-entry-%d"%[mode,scale])
 						await check_fixed_header(panel,launch,back,scroll)
 						await check_cards(panel,false,scroll)
 						if scale in [100,175]:await capture_panel("hangar-%s-%d"%[mode,scale])
@@ -333,6 +351,7 @@ func verify()->void:
 			var normal_hangar:=current_scene
 			check(normal_hangar!=menu and normal_hangar.options.has_node("LaunchLiveRoute"),"Actual Normal Hangar at every scale")
 			if normal_hangar!=menu and normal_hangar.options.has_node("LaunchLiveRoute"):
+				if known and scale in [100,175]:await capture_panel("hangar-normal-entry-%d"%scale)
 				await check_fixed_header(normal_hangar.options,normal_hangar.options.get_node("LaunchLiveRoute"),normal_hangar.options.get_node("BackToCampaign"),normal_hangar._menu_scroll)
 				await check_cards(normal_hangar.options,true,normal_hangar._menu_scroll)
 				if known and scale in [100,175]:await capture_panel("hangar-normal-%d"%scale)
@@ -396,6 +415,20 @@ func verify()->void:
 		var recovery:=panel.find_child("Recovery_pulse_cannon",true,false)
 		check(recovery!=null and recovery.get_child(0).modulate==Color.WHITE and recovery.get_child(1).get_theme_color("font_color")==Color.WHITE,"Recovery uses live high contrast, not isolated career settings")
 		live.profile.settings["High contrast"]=contrast
+		var filter:=panel.get_node("RecoveryFilter") as OptionButton
+		var empty:=panel.get_node("RecoveryEmpty") as Label
+		check(filter.accessibility_name=="Filter equipment recovery" and not filter.tooltip_text.is_empty(),"Recovery filter explains its purpose")
+		for index in [1,2,3]:
+			filter.get_popup().index_pressed.emit(index)
+			var visible_count:=0
+			for row in panel.find_children("Recovery_*","HBoxContainer",true,false):
+				var id:String=row.name.trim_prefix("Recovery_")
+				var owned:bool=id in store.profile.owned_modules
+				check(row.visible==(not owned if index==1 else (owned if index==2 else false)),"Populated recovery filter uses actual unlocked ownership "+id)
+				if row.visible:visible_count+=1
+			check(empty.visible==(visible_count==0) and (not empty.visible or not empty.text.is_empty()),"Recovery filter has clear empty feedback")
+		filter.get_popup().index_pressed.emit(0)
+		check(not empty.visible,"All equipment hides empty placeholder")
 		var row_count:=panel.get_child_count()
 		await activate(opener)
 		check(not panel.visible,"Recovery roadmap collapses")
@@ -407,6 +440,12 @@ func verify()->void:
 		check(hangar.settings_open and hangar._menu_scroll.get_parent()==hangar.options and hangar._menu_scroll.has_node("SettingsBody/PageContent") and not hangar._menu_scroll.has_node("HangarBody") and not hangar._menu_scroll.is_ancestor_of(hangar.options.get_node("OptionsPages")),"Settings replaces Hangar scroller body and keeps navigation pinned")
 		await activate(hangar.options.get_node("Back"))
 		check(not hangar.settings_open and hangar._fit_draft==draft and hangar.options.find_child("Settings",true,false).has_focus(),"Hangar restored after Settings with exact fit and focus")
+		var custom_pause:=remap_pause(live)
+		await activate(hangar.options.find_child("Settings",true,false))
+		await key(KEY_P)
+		check(current_scene==hangar and not hangar.settings_open and hangar._fit_draft==draft and hangar.options.find_child("Settings",true,false).has_focus(),"Custom pause returns Settings to same fitting")
+		check(root.get_node("Access").save(custom_pause),"Restore exact fixture settings")
+
 		await check_fixed_header(hangar.options,hangar.options.get_node("LaunchLiveRoute"),hangar.options.get_node("BackToCampaign"),hangar._menu_scroll)
 	# Run through the actual Normal launcher. The result presentation fixture
 	# does not bank or invent a qualified completion; exercise only controls.
@@ -417,6 +456,10 @@ func verify()->void:
 	check(sortie!=hangar and sortie.has_method("_show_results"),"Actual exported Normal sortie")
 	if sortie!=hangar and sortie.has_method("_show_results"):
 		sortie.set_physics_process(false);sortie._ship.set_physics_process(false)
+		var custom_pause:=remap_pause(live)
+		await key(KEY_ESCAPE)
+		check(not paused and not sortie.get_node("Navigation").panel.visible,"Escape does not acquire a new unpaused-flight binding")
+		check(root.get_node("Access").save(custom_pause),"Restore exact fixture settings")
 		var before_ammo:int=sortie.run.missile_charges
 		await joy(JOY_BUTTON_A);await joy(JOY_BUTTON_B)
 		check(sortie.run.missile_charges==before_ammo and not paused,"Active flight A/B does not spend charge or pause")
@@ -459,6 +502,31 @@ func verify()->void:
 					check(detail.get_v_scroll_bar().max_value<=detail.get_v_scroll_bar().page+1.0,"Ordinary resource and recovery lines fit without vertical scroll at 100%")
 				detail.scroll_vertical=int(detail.get_v_scroll_bar().max_value);await process_frame
 				check(retry.get_global_rect()==before and not detail.is_ancestor_of(retry),"Scrolling details never moves Retry")
+			if scale==175 and detail!=null:
+				preload("res://rc/results_progress.gd").render(detail.get_parent(),{"tier":3,"peak":3,"ammo":2,"ammo_cap":2,"shield":0,"shield_cap":3,"spent":0},["plasma_spreader","engine_accelerator","reflection_lens","crossline_cannon","warden_plasma_cannon","warden_missile_rack","warden_shield_core"],[],[],[],true,false,false,scale,false,int(detail.custom_minimum_size.y))
+				detail=sortie.get_node("%FinalScore").get_parent().get_node("ResultsProgress") as ScrollContainer
+				await process_frame;await process_frame
+				var bar:=detail.get_v_scroll_bar()
+				check(bar.max_value>bar.page and detail.focus_mode==Control.FOCUS_ALL and not detail.accessibility_name.is_empty(),"Long result details have real accessible scroll focus")
+				retry.grab_focus()
+				for i in 8:
+					if detail.has_focus():break
+					await key(KEY_TAB)
+				check(detail.has_focus(),"Keyboard Tab reaches long result details")
+				await key(KEY_DOWN)
+				var first_scroll:=detail.scroll_vertical
+				check(first_scroll>0,"Keyboard scrolls long result details")
+				await joy(JOY_BUTTON_DPAD_DOWN)
+				check(detail.scroll_vertical>first_scroll,"Controller scrolls long result details")
+				for i in 24:
+					if detail.scroll_vertical==0:break
+					await key(KEY_UP)
+				check(detail.scroll_vertical==0,"Keyboard returns to top of result details")
+				await key(KEY_UP)
+				check(not detail.has_focus() and (retry.has_focus() or back.has_focus()),"Up at top returns focus to fixed result actions")
+				check(retry.get_global_rect()==before and viewport.encloses(back.get_global_rect()),"Long result scrolling preserves fixed actions")
+				await capture_panel("result-long-details-175")
+				sortie._show_results();await process_frame;await process_frame
 			var advance:=sortie.get_node("%NextSector") as Button
 			var save:=sortie.get_node("%SaveRetry") as Button
 			for preferred:Button in [advance,save]:
@@ -493,10 +561,12 @@ func verify()->void:
 		check(current_scene!=practice_title and current_scene.internal_practice_briefing,"Actual practice briefing entered")
 		if use_controller:await joy(JOY_BUTTON_B)
 		else:
+			var custom_pause:=remap_pause(live)
 			var escape:=InputEventKey.new();escape.keycode=KEY_ESCAPE;escape.physical_keycode=KEY_ESCAPE;escape.pressed=true
 			Input.parse_input_event(escape);await process_frame
 			escape=InputEventKey.new();escape.keycode=KEY_ESCAPE;escape.physical_keycode=KEY_ESCAPE;escape.pressed=false
 			Input.parse_input_event(escape);await process_frame;await process_frame
+			check(root.get_node("Access").save(custom_pause),"Restore exact fixture settings")
 		check(current_scene.options.has_node("OptionalCorePractice") and current_scene.options.get_node("OptionalCorePractice").has_focus(),"Practice cancel restores Extras focus")
 		current_scene.queue_free();await process_frame;await process_frame
 	# The real boot's Lab store is separate and never inherits the campaign fit.
@@ -566,6 +636,13 @@ func verify()->void:
 		lab.sector.select(1);lab.sector.item_selected.emit(1)
 		check(lab.packet_preview.is_empty() and lab.launch.disabled,"Sector selection does not compile stale encounter preview")
 		lab.sector.select(0);lab.sector.item_selected.emit(0)
+		check(lab.calibration.text=="L42 finite test" and "finite comparison" in lab.calibration.tooltip_text,"L42 finite comparison visibly distinct")
+		for bad in ["","abc","0","-1"]:
+			lab.seed_text.text=bad;lab.seed_text.text_changed.emit(bad)
+			check(lab.load_packets.disabled and lab.launch.disabled and "valid encounter seed" in lab.status.text,"Invalid input visibly rejected")
+			var generation:int=lab._packet_load_generation
+			lab.seed_text.text_submitted.emit(bad);await process_frame;await process_frame
+			check(lab._packet_load_generation==generation and not lab._packet_load_pending and lab.packet_preview.is_empty(),"Invalid submitted seed never prepares a source")
 		lab.seed_text.text="2";lab.seed_text.text_changed.emit("2")
 		lab.load_packets.pressed.emit()
 		check(lab._packet_load_pending and lab.load_packets.disabled and lab.launch.disabled,"Explicit Load shows preparing before source work")

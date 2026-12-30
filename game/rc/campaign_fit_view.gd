@@ -95,7 +95,7 @@ static func recovery_roadmap(parent:BoxContainer,store:Node,scale_percent:int)->
 	var overview:="Equipment recovery · %d/22 owned"%owned_count
 	opener.text=overview
 	opener.accessibility_name="Equipment recovery"
-	opener.accessibility_description=overview
+	opener.accessibility_description=overview+(" · collapsed" if preload("res://rc/private_scope.gd").cyclic_active() else "")
 	Console.ceramic_briefing_button(opener,false)
 	opener.add_theme_font_size_override("font_size",int(18*scale_percent/100.0))
 	parent.add_child(opener)
@@ -107,7 +107,8 @@ static func recovery_roadmap(parent:BoxContainer,store:Node,scale_percent:int)->
 	opener.pressed.connect(func():
 		if panel.get_child_count()==0:_populate_recovery_roadmap(panel,store,scale_percent)
 		panel.visible=not panel.visible
-		opener.text="Hide equipment recovery" if panel.visible else overview)
+		opener.text="Hide equipment recovery" if panel.visible else overview
+		if preload("res://rc/private_scope.gd").cyclic_active():opener.accessibility_description=overview+(" · expanded" if panel.visible else " · collapsed"))
 	return opener
 
 
@@ -117,6 +118,9 @@ static func _populate_recovery_roadmap(panel:VBoxContainer,store:Node,scale_perc
 	filter.name="RecoveryFilter"
 	filter.fit_to_longest_item=false
 	if preload("res://rc/private_scope.gd").cyclic_active():filter.get_popup().add_theme_font_size_override("font_size",roundi(18*scale_percent/100.0))
+	if preload("res://rc/private_scope.gd").cyclic_active():
+		filter.accessibility_name="Filter equipment recovery"
+		filter.tooltip_text="Show all, recoverable, owned or sector-locked equipment."
 	filter.add_item("All equipment")
 	filter.add_item("Recoverable now")
 	filter.add_item("Owned")
@@ -163,13 +167,23 @@ static func _populate_recovery_roadmap(panel:VBoxContainer,store:Node,scale_perc
 			if high:text.add_theme_color_override("font_color",Color.WHITE)
 			text.tooltip_text=Fit.Modules.ACQUISITION.get(id,"") if discoverable else "Unlock this Normal sector first."
 			icon.tooltip_text=text.tooltip_text
+	var empty:Label=null
+	if preload("res://rc/private_scope.gd").cyclic_active():
+		empty=_label(panel,"",scale_percent)
+		empty.name="RecoveryEmpty";empty.hide()
+		if high:empty.add_theme_color_override("font_color",Color.WHITE)
 	filter.item_selected.connect(func(index:int):
+		var has_rows:=false
 		for group in groups:
 			var any_visible:=false
 			for info in group.rows:
 				info.row.visible=index==0 or info.state==index
 				any_visible=any_visible or info.row.visible
-			group.heading.visible=any_visible)
+			group.heading.visible=any_visible
+			has_rows=has_rows or any_visible
+		if empty!=null:
+			empty.text={1:"No gear recoverable in currently unlocked sectors.",2:"No owned equipment.",3:"No sector-locked equipment."}.get(index,"")
+			empty.visible=not has_rows and index!=0)
 
 static func _label(box:BoxContainer,text:String,scale_percent:int)->Label:
 	var label:=Label.new()

@@ -71,7 +71,7 @@ func _ready() -> void:
 	sector = _choice("Sector",Normal.CHAIN)
 	calibration=CheckButton.new();calibration.text=_calibration_name()+" calibrated encounters";calibration.button_pressed=Lab.selected_calibration() in [19,20];page.add_child(calibration)
 	if Scope.cyclic_active():
-		calibration.text="Calibrated "+("L42" if Lab.selected_calibration()==20 else _calibration_name())
+		calibration.text="L42 finite test" if Lab.selected_calibration()==20 else "Calibrated "+_calibration_name()
 		calibration.tooltip_text=_calibration_name()+" calibrated encounters"
 	boss = CheckButton.new();boss.text="Boss only";page.add_child(boss)
 	isolate=CheckButton.new();isolate.text="Isolated encounter";page.add_child(isolate)
@@ -205,7 +205,7 @@ func _invalidate_packet_preview()->void:
 	packet_preview={};_packet_preview_key=[];packet.clear()
 
 func _request_packets()->void:
-	if not isolate.button_pressed or _packet_load_pending:return
+	if not isolate.button_pressed or _packet_load_pending or (Scope.cyclic_active() and not _seed_valid()):return
 	var requested:=_preview_key()
 	if requested==_packet_preview_key and not packet_preview.is_empty() and packet.item_count>0:
 		_refresh();return
@@ -233,6 +233,9 @@ func _pressure_revision()->int:
 
 func _seed_number()->int:
 	return int(seed_text.text) if seed_text.text.is_valid_int() else 0
+
+func _seed_valid()->bool:
+	return seed_text.text.is_valid_int() and _seed_number()>=1 and _seed_number()<=999999999
 
 func _preview_key()->Array:
 	return [mode.get_selected_metadata(),sector.get_selected_metadata(),_seed_number(),_pressure_revision()]
@@ -314,8 +317,12 @@ func _refresh() -> void:
 	if Scope.cyclic_active():_refresh_path_labels(next)
 	status.text="" if info.ok else (FitView.utility_incompatibility(next,info.reason) if Scope.cyclic_active() else info.reason)
 	var selected:=isolate.button_pressed and packet.selected>=0 and not packet_preview.is_empty() and _packet_preview_key==_preview_key()
+	if Scope.cyclic_active():load_packets.disabled=_packet_load_pending or not _seed_valid()
 	if isolate.button_pressed:
-		if selected:
+		if Scope.cyclic_active() and not _seed_valid():
+			packet_hint.text="Enter a whole number from 1 to 999999999."
+			if info.ok:status.text="Enter a valid encounter seed."
+		elif selected:
 			var row:Dictionary=packet.get_selected_metadata()
 			packet_hint.text="%d quarter-points · exact repeat · practice only"%row.debit_q
 		else:
@@ -323,7 +330,7 @@ func _refresh() -> void:
 			if info.ok:status.text="Choose an encounter first."
 	else:packet_hint.text=""
 	if calibration.button_pressed and info.ok and (not isolate.button_pressed or selected):
-		status.text="Calibrated L42 · full warnings" if Scope.cyclic_active() and _pressure_revision()==20 else _calibration_name()+" calibrated source · full warnings and no records."
+		status.text="L42 finite comparison · full warnings" if Scope.cyclic_active() and _pressure_revision()==20 else _calibration_name()+" calibrated source · full warnings and no records."
 	elif mode.get_selected_metadata()==Lab.STRESS_MODE and info.ok and (not isolate.button_pressed or selected):
 		status.text="Experimental pressure test · ordinary muzzle shots have a slower companion. No records."
 	if _packet_load_pending:status.text="Preparing encounter list…"
