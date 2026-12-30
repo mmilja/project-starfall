@@ -327,6 +327,7 @@ func _build_briefing(scene:Node,route:String,draft:Dictionary,admit:Callable,ope
 		compare=Button.new()
 		comparison=Label.new()
 		compare.name="CompareEquippedFit";compare.text="Compare with equipped";box.add_child(compare)
+		if preload("res://rc/private_scope.gd").cyclic_active():CampaignFitView.refresh_comparison_disclosure(compare,false)
 		comparison.name="FitComparison";comparison.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;comparison.visible=false;box.add_child(comparison)
 		CampaignFitView.recovery_roadmap(box,_store,scale)
 	var pending:=[false]
@@ -358,6 +359,7 @@ func _build_briefing(scene:Node,route:String,draft:Dictionary,admit:Callable,ope
 	if current:
 		compare.pressed.connect(func():
 			comparison.visible=not comparison.visible
+			if preload("res://rc/private_scope.gd").cyclic_active():CampaignFitView.refresh_comparison_disclosure(compare,comparison.visible)
 			validate.call())
 		view.rank_control.value_changed.connect(func(_v):validate.call())
 	for p in pickers.values():p.item_selected.connect(func(_i):validate.call())

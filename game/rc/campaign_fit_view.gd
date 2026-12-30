@@ -405,12 +405,19 @@ static func refresh_path_cards(picker:OptionButton,draft:Dictionary,utility:bool
 		if button.disabled:
 			label.text=caption+" · unavailable"
 			button.tooltip_text=picker.get_popup().get_item_tooltip(i)
+			if preload("res://rc/private_scope.gd").cyclic_active() and not button.tooltip_text.is_empty():label.text+="\n"+button.tooltip_text
 			label.tooltip_text=button.tooltip_text
 		else:
 			button.tooltip_text=utility_path_help(id,path) if utility else label.text
 			label.tooltip_text=button.tooltip_text
-		button.accessibility_description=label.text.replace("\n",". ")+(". "+button.tooltip_text if button.tooltip_text!=label.text else "")
+		button.accessibility_description=label.text.replace("\n",". ")+(". "+button.tooltip_text if not button.tooltip_text.is_empty() and button.tooltip_text not in label.text else "")
 		label.add_theme_color_override("font_color",Console.MUTED if button.disabled else (Console.CYAN if selected else Console.TEXT))
+static func refresh_comparison_disclosure(button:Button,expanded:bool)->void:
+	if button==null:return
+	button.text="Hide comparison" if expanded else "Compare with equipped"
+	button.accessibility_name="Equipment comparison"
+	button.accessibility_description="Expanded. Hide comparison." if expanded else "Collapsed. Show comparison."
+
 static func module_label(id: String) -> String:
 	return Fit.Utility.LABELS.get(id, id.replace("_", " ").capitalize())
 

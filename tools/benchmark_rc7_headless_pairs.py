@@ -18,6 +18,12 @@ PAIRS = {
     "lab": (("l02_encounter_lab_smoke.gd", r"^L02 encounter actual clears=24 visible=[1-9][0-9]* bolt_peak_sum=[1-9][0-9]* failures=0$"),
             ("l39_calibrated_lab_smoke.gd", r"^L39 calibrated menu full=1 isolated=1 repeat=1 no_bank=1 failures=0$")),
 }
+# Additional opt-in probes are not part of the mandatory runner/selector PAIRS.
+OPTIONAL_PAIRS = {
+    "paced-expert": (("r38_expert_pacing_smoke.gd", r"^R38 paced full Expert Bullet actual pairs=12 min=[0-9.]+ max_delta=[0-9.]+ entry=6 pressure_hits=[0-9]+ failures=0$"),
+                     ("s16_expert_strategy_campaign_smoke.gd", r"^S16 actual Expert strategic clears=6 defense_cycles=2 lateral_routes=6 failures=0$")),
+}
+BENCHMARK_PAIRS = {**PAIRS, **OPTIONAL_PAIRS}
 ERROR = re.compile(r"SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)", re.MULTILINE | re.IGNORECASE)
 
 
@@ -58,7 +64,7 @@ def run_batch(actions, workers):
 
 def case_actions(godot, pair, output, prefix, root=ROOT):
     actions = []
-    for script, marker in PAIRS[pair]:
+    for script, marker in BENCHMARK_PAIRS[pair]:
         cmd = [str(godot.resolve()), "--headless", "--path", "game", "--fixed-fps", "60", "--script", str(root / "tools" / script), "res://rc/private_core_entry.tscn"]
         log = output / f"{prefix}-{Path(script).stem}.log"
         actions.append(lambda cmd=cmd, marker=marker, log=log: run_command(cmd, marker, log, root))
@@ -67,7 +73,7 @@ def case_actions(godot, pair, output, prefix, root=ROOT):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--godot", type=Path, required=True)
-    parser.add_argument("--pair", choices=tuple(PAIRS), required=True)
+    parser.add_argument("--pair", choices=tuple(BENCHMARK_PAIRS), required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--repeats", type=int, choices=(1, 2), default=1)
     args = parser.parse_args()

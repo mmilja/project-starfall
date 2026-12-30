@@ -1,5 +1,6 @@
 extends RefCounted
-const BACKDROP := preload("res://rc/art/flight_console.svg")
+# Current Ceramic menus never need the legacy artwork. Resolve it only for legacy.
+const LEGACY_BACKDROP_PATH := "res://rc/art/flight_console.svg"
 const CERAMIC_BACKDROP_PATH := "res://rc/art/ceramic_console.svg"
 const CERAMIC_INACTIVE := Color("162538")
 const CERAMIC_PANEL := Color("101c2a")
@@ -159,7 +160,7 @@ static func require_full_caption(button:Button,alternate_caption:="")->void:
 static func backdrop(parent: Control, ceramic := false) -> void:
 	var image := TextureRect.new()
 	image.name = "PrivateConsoleBackdrop"
-	image.texture = load(CERAMIC_BACKDROP_PATH) as Texture2D if ceramic else BACKDROP
+	image.texture = load(CERAMIC_BACKDROP_PATH if ceramic else LEGACY_BACKDROP_PATH) as Texture2D
 	image.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	image.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	image.mouse_filter = Control.MOUSE_FILTER_IGNORE

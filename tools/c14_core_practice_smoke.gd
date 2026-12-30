@@ -1,6 +1,7 @@
 extends "access_smoke.gd"
 const Sortie := preload("res://combat/sortie.gd")
 const Coach := preload("res://combat/core_practice_coach.gd")
+const Scope := preload("res://rc/private_scope.gd")
 const BRIEFING := "res://ui/c14_practice_briefing.tscn"
 const STEP := 1.0 / 60.0
 var scene: Sortie
@@ -45,6 +46,24 @@ func verify() -> void:
 	steps(24, true)
 	key_event(KEY_A, false)
 	check(coach.lesson == Coach.Lesson.AIM and coach.proof.has(&"moved"), "Actual keyboard flight reaches one lane marker")
+	if Scope.cyclic_active():
+		var access:=root.get_node("Access")
+		var real_binding:String=access.binding_label(scene.control_action(&"primary_fire"))
+		check("Hold" in coach._label.text and real_binding in coach._label.text,"Actual Hold lesson names current firing binding")
+		var nav:=scene.get_node("Navigation")
+		nav._pause();nav._settings("Controls");await process_frame
+		var mode:=nav.options.find_child("PrimaryFireMode",true,false) as OptionButton
+		mode.get_popup().index_pressed.emit(1)
+		nav._menu(true);nav._resume();await process_frame
+		check(scene._cannon.toggle_mode_enabled() and "Press" in coach._label.text and "start / stop" in coach._label.text and real_binding in coach._label.text,"Actual Toggle setting refreshes AIM prompt on resume")
+		check(Rect2(Vector2.ZERO,root.get_visible_rect().size).encloses(coach._panel.get_global_rect()) and coach._panel.mouse_filter==Control.MOUSE_FILTER_IGNORE,"Remapped prompt fits Classic client and stays noninteractive")
+		nav._pause();nav._settings("Controls");await process_frame
+		mode=nav.options.find_child("PrimaryFireMode",true,false) as OptionButton
+		mode.get_popup().index_pressed.emit(0)
+		check(access.save(banked.settings),"Restore exact generated original settings")
+		nav._menu(true);nav._resume();await process_frame
+		check(not scene._cannon.toggle_mode_enabled() and "Hold" in coach._label.text,"Restored Hold setting refreshes actual AIM prompt")
+
 
 	var fire := scene.control_action(&"primary_fire")
 	move_mouse(360)
@@ -103,6 +122,16 @@ func verify() -> void:
 	check(coach.lesson == Coach.Lesson.COMPLETE and coach.proof.has(&"rail_safe") and scene.run.primary_tier == 2 and scene.run.is_alive(),
 		"Actual gap traversal survives full real rail interval")
 	check(context.get_meta(&"core_practice_seen", {}) == {"version": 1, "status": "completed"}, "Completed beats retained only in versioned session status")
+	if Scope.cyclic_active():
+		var access:=root.get_node("Access")
+		var nav:=scene.get_node("Navigation")
+		nav._pause();nav._settings("Controls");await process_frame
+		nav._capture("drill_pause");key(KEY_P);await process_frame
+		nav._menu(true);nav._resume();await process_frame
+		check(access.binding_label(&"drill_pause") in coach._label.text and "restart" in coach._label.text,"Actual completed lesson names remapped pause control")
+		check(access.save(banked.settings),"Restore exact generated original bindings")
+		nav._pause();nav._resume();await process_frame
+
 	check(scene.run.pending_unlocks.is_empty() and store.load_profile() == OK and store.profile == banked, "No score, gear, ammo or completion is saved")
 
 	var nav := scene.get_node("Navigation")

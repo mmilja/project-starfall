@@ -257,7 +257,10 @@ func _show() -> void:
 			else:
 				_label.text = "Fly to either marker. Move the mouse or use %s / %s." % [access.binding_label(&"steer_left"), access.binding_label(&"steer_right")]
 		Lesson.AIM:
-			_label.text = "Hit both drones: " + access.binding_label(_sortie.control_action(&"primary_fire")) + "."
+			var binding:String=access.binding_label(_sortie.control_action(&"primary_fire"))
+			if PrivateScope.cyclic_active():
+				_label.text = ("Press %s to start / stop firing; hit both drones." if _sortie._cannon.toggle_mode_enabled() else "Hold %s to hit both drones.")%binding
+			else:_label.text = "Hit both drones: " + binding + "."
 		Lesson.SECONDARY:
 			_label.text = "Fire your secondary: " + access.binding_label(_sortie.control_action(&"secondary_fire")) + "."
 		Lesson.SHIELD:
@@ -271,4 +274,4 @@ func _show() -> void:
 		Lesson.RAIL:
 			_label.text = "Try the open lane again." if _rail_failed else "Watch the charging rail. Move into the gap."
 		Lesson.COMPLETE:
-			_label.text = "Practice complete. Pause to leave or restart."
+			_label.text = "Practice complete. Pause with %s to leave or restart."%access.binding_label(&"drill_pause") if PrivateScope.cyclic_active() else "Practice complete. Pause to leave or restart."
