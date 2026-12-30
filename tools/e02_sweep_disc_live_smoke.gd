@@ -2,6 +2,7 @@ extends "e01_missile_specialization_smoke.gd"
 const SweepFixture := preload("res://combat/e02_sweep_specialization_fixture.tscn")
 const SweepProfiles := preload("res://shared/sweep_disc_profile.gd")
 const Sortie := preload("res://combat/sortie.gd")
+const SecondaryArt := preload("res://art/vanguard/friendly_secondary_art.gd")
 
 class ExposedBoss extends Sortie.Terminal:
 	var part_center := Vector2.ZERO
@@ -134,14 +135,25 @@ func compare_live(path: Ledger.Path) -> Dictionary:
 	command_action(false)
 	var disc := scene._discs[0]
 	var near_step := -1
+	var outbound_marker_seen := false
+	var return_marker_seen := false
 	for tick in 180:
 		if scene._discs.is_empty():
 			break
+		var heading := disc.position.direction_to(disc.route[mini(disc.next,disc.route.size()-1)])
+		if not heading.is_zero_approx():
+			var returning := SecondaryArt.disc_returning(disc.next)
+			var marker := SecondaryArt.disc_state_center(disc.position,heading,returning)
+			check(absf((marker-disc.position).dot(heading)-(2.2 if returning else -2.2))<.001,
+				"Actual live disc route leg determines the small steady marker, independent of decorative effects")
+			if returning:return_marker_seen=true
+			else:outbound_marker_seen=true
 		near.previous_position = near.position
 		near.position.x = muzzle.origin.x + 52.0 - 20.0 * minf(1.0, tick / 50.0)
 		scene._advance_discs(STEP)
 		if near.health < 100 and near_step == -1:
 			near_step = tick
+	check(outbound_marker_seen and return_marker_seen,"Actual paid Sweep Disc displays both real leg states")
 	for target in [near, formation_left, formation_right]:
 		check(target.health in [97, 100], "Actual outbound/return collision gives no second hit on one serial")
 	check(scene._discs.is_empty() and disc.firing().rank == 5 and scene.run.missile_charges == 0
