@@ -805,8 +805,11 @@ func check_audio_audition(live:Node,scale:int)->void:
 			check(live.profile==expected and FileAccess.get_file_as_bytes(path)==linked_bytes and audition.get("play_count")==3,"Already linked action remains idempotent and silent")
 			effects_slider.value=40
 			await process_frame
-			expected.settings["Effects"]=40
-			check(live.profile==expected and warning_slider.value==40 and warning_readout.text=="40%" and follow.text=="Following Effects" and not AudioServer.is_bus_mute(AudioServer.get_bus_index("Warning Signals")) and audition.get("play_count")==3,"Later Effects change reaches inherited Warning without writing separate override")
+			# HSlider.value_changed supplies a float, and Access preserves valid numeric types.
+			expected.settings["Effects"]=40.0
+			check(live.profile==expected and not live.profile.settings.has("Warning Signals"),"Later Effects change writes only the exact float slider value; actual type=%s value=%s"%[type_string(typeof(live.profile.settings.get("Effects"))),live.profile.settings.get("Effects")])
+			check(warning_slider.value==40 and warning_readout.text=="40%" and follow.text=="Following Effects","Later Effects change reaches inherited Warning slider and caption; actual value=%s readout=%s caption=%s"%[warning_slider.value,warning_readout.text,follow.text])
+			check(not AudioServer.is_bus_mute(AudioServer.get_bus_index("Warning Signals")) and audition.get("play_count")==3,"Later Effects change reaches inherited Warning bus without autoplay; mute=%s play_count=%s"%[AudioServer.is_bus_mute(AudioServer.get_bus_index("Warning Signals")),audition.get("play_count")])
 		await activate(menu.options.get_node("OptionsPages/OptionsPageControls"))
 		check(not is_instance_valid(audition) and not is_instance_valid(player),"Leaving Audio frees actual preview player")
 		await activate(menu.options.get_node("OptionsPages/OptionsPageAudio"))
