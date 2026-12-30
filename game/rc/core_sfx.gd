@@ -27,11 +27,26 @@ const VARIANTS:={
 	&"missile": [0.083,380.0,620.0,-23.0],
 	&"score": [0.068,780.0,930.0,-26.0]
 }
+# Authored short voices for all eight fitted secondaries. Their names are
+# authoritative module IDs from the live sortie, not UI labels or paths.
+# Generic fallback remains for historic/standalone callers.
+const SECONDARY_VARIANTS:={
+	&"missile_burst": [0.126,245.0,110.0,-22.0],
+	&"sweep_disc": [0.138,690.0,350.0,-22.0],
+	&"warden_missile_rack": [0.148,190.0,80.0,-21.0],
+	&"relay_pod": [0.135,410.0,720.0,-22.0],
+	&"rail_capacitor": [0.092,1100.0,290.0,-22.0],
+	&"interceptor_pod": [0.115,810.0,460.0,-22.0],
+	&"signal_dart": [0.086,950.0,1450.0,-24.0],
+	&"anchor_shot": [0.145,325.0,170.0,-22.0]
+}
 # Synthesized PCM and format are immutable after construction. Share the
 # exact resources across sortie lifetimes; playback players and cue
 # dispatch/rate-limit state remain local to each scene.
 static var _shared_streams: Dictionary={}
 static var _shared_variant_streams: Dictionary={}
+static var _shared_secondary_streams: Dictionary={}
+var secondary_streams: Dictionary={}
 var variant_streams: Dictionary={}
 var hostile: AudioStreamPlayer
 var _last_hostile := -INF
@@ -53,9 +68,12 @@ func _ready()->void:
 		for cue in SPECS:_shared_streams[cue]=_synth(SPECS[cue],cue)
 	if _shared_variant_streams.is_empty():
 		for cue in VARIANTS:_shared_variant_streams[cue]=_synth(VARIANTS[cue],cue)
+	if _shared_secondary_streams.is_empty():
+		for cue in SECONDARY_VARIANTS:_shared_secondary_streams[cue]=_synth(SECONDARY_VARIANTS[cue],cue)
 	# Keep dictionaries per instance: _exit_tree clears only these references.
 	streams=_shared_streams.duplicate()
 	variant_streams=_shared_variant_streams.duplicate()
+	secondary_streams=_shared_secondary_streams.duplicate()
 	# Observe existing accepted facts; never mutate the owning combat scene.
 	var scene := get_parent()
 	if scene.has_signal("hostile_bolt_committed"):
@@ -71,12 +89,13 @@ static func _synth(spec:Array,cue: StringName)->AudioStreamWAV:
 	# Decide its timbre once, not for every sample. The deterministic noise
 	# term is needed only for the two timbres that actually consume it.
 	var timbre:=0
-	if cue in [&"fatal",&"rank_loss",&"secondary",&"warden_plasma_cannon"]:timbre=1
-	elif cue in [&"enemy_hit",&"hostile",&"plasma_spreader",&"flare_cannon"]:timbre=2
-	elif cue in [&"shield",&"capsule",&"pickup",&"weapon",&"missile",&"score"]:timbre=3
-	elif cue in [&"crossline_cannon",&"beam",&"volatile_fuse"]:timbre=4
+	if cue in [&"fatal",&"rank_loss",&"secondary",&"warden_plasma_cannon",&"missile_burst",&"warden_missile_rack",&"anchor_shot"]:timbre=1
+	elif cue in [&"enemy_hit",&"hostile",&"plasma_spreader",&"flare_cannon",&"rail_capacitor",&"interceptor_pod"]:timbre=2
+	elif cue in [&"shield",&"capsule",&"pickup",&"weapon",&"missile",&"score",&"relay_pod",&"signal_dart"]:timbre=3
+	elif cue in [&"crossline_cannon",&"beam",&"volatile_fuse",&"sweep_disc"]:timbre=4
 	var start_frequency:float=spec[1]
 	var end_frequency:float=spec[2]
+	var secondary_voice:=SECONDARY_VARIANTS.has(cue)
 	for i in samples:
 		var t:=float(i)/RATE
 		var u:=clampf(t/duration,0,1)
@@ -99,6 +118,18 @@ static func _synth(spec:Array,cue: StringName)->AudioStreamWAV:
 			signal_value=.8*sin(phase+.65*sin(phase*2))+.28*sin(phase*1.005)
 		else:
 			signal_value=sin(phase)+.18*sin(phase*2.0)
+		# Secondary identities differ in texture and envelope as well as pitch.
+		# No other cue takes this path; the existing 21 PCM assets stay exact.
+		if secondary_voice:
+			match cue:
+				&"missile_burst": envelope*=.68+.32*absf(sin(TAU*2.5*u))
+				&"sweep_disc": signal_value+=.16*sin(phase*1.5+sin(TAU*u))
+				&"warden_missile_rack": signal_value+=.11*sin(phase*.75)
+				&"relay_pod": envelope*=.54+.46*absf(sin(TAU*1.5*u))
+				&"rail_capacitor": envelope*=exp(-2.2*u)
+				&"interceptor_pod": envelope*=.55+.45*absf(sin(TAU*3.0*u))
+				&"signal_dart": signal_value*=.78
+				&"anchor_shot": signal_value+=.20*sin(phase*.8)*u
 		var sample:=.31*envelope*signal_value
 		data.encode_s16(i*2,roundi(clampf(sample,-1,1)*32767))
 	var stream:=AudioStreamWAV.new()
@@ -112,13 +143,18 @@ func reset()->void:
 	shot.stop();feedback.stop();hostile.stop()
 	counts.clear()
 	_last_shot=-INF;_last_impact=-INF;_last_focus=-INF;_last_hostile=-INF;_focus_priority=0
+	_pickup_variant=&""
 
 func play(cue:StringName,time:float,variant: StringName=&"")->bool:
 	# The existing accepted-event dispatch supplies the cue. Choose only
 	# its sound from the current fitting or the accepted pickup receipt.
 	if variant.is_empty() and cue==&"primary" and get_parent().has_signal("hostile_bolt_committed"):
 		variant=StringName(get_parent()._cannon.module_id)
-	if variant.is_empty() and cue==&"pickup":variant=_pickup_variant
+	if variant.is_empty() and cue==&"secondary" and get_parent().has_signal("hostile_bolt_committed"):
+		variant=StringName(get_parent()._secondary)
+	if cue==&"pickup":
+		if variant.is_empty():variant=_pickup_variant
+		_pickup_variant=&""
 	var bus:=AudioServer.get_bus_index(&"Effects")
 	if bus<0 or AudioServer.is_bus_mute(bus) or not streams.has(cue):return false
 	var channel:=feedback
@@ -134,13 +170,21 @@ func play(cue:StringName,time:float,variant: StringName=&"")->bool:
 		if time-_last_impact<.15 or time-_last_focus<.15:return false
 		_last_impact=time
 	else:
-		var priority:=3 if cue in [&"shield",&"rank_loss",&"fatal"] else 2
+		var priority:=2
+		match cue:
+			&"capsule":priority=3
+			&"shield",&"rank_loss":priority=4
+			&"fatal":priority=5
 		# Contact takes priority over a simultaneous pickup. Later
 		# accepted strong feedback may replace a low-level impact.
 		if time-_last_focus<.08 and priority<=_focus_priority:return false
 		_last_focus=time;_focus_priority=priority
-	channel.stream=variant_streams.get(variant,streams[cue])
-	channel.volume_db=float(VARIANTS[variant][3]) if VARIANTS.has(variant) else float(SPECS[cue][3])
+	if cue==&"secondary" and SECONDARY_VARIANTS.has(variant):
+		channel.stream=secondary_streams[variant]
+		channel.volume_db=float(SECONDARY_VARIANTS[variant][3])
+	else:
+		channel.stream=variant_streams.get(variant,streams[cue])
+		channel.volume_db=float(VARIANTS[variant][3]) if VARIANTS.has(variant) else float(SPECS[cue][3])
 	channel.play()
 	counts[cue]=int(counts.get(cue,0))+1
 	return true
@@ -154,3 +198,4 @@ func _exit_tree()->void:
 		hostile.stop();hostile.stream=null
 	streams.clear()
 	variant_streams.clear()
+	secondary_streams.clear()
