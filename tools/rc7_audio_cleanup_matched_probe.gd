@@ -82,15 +82,47 @@ func route(mode:String)->void:
 	lab.free()
 	rows.append(row)
 
+# An explicit source scene starts deferred PrivateCoreBoot after SceneTree
+# _initialize. Wait for the ordinary fresh campaign file and real title
+# before measuring nonbanking practice; never include startup in the
+# before/after witness. Retire only that title's own audio in both variants
+# so title mixer activity cannot masquerade as an encounter teardown leak.
+func settle_explicit_source_boot()->bool:
+	if not Scope.editor_requested():return true
+	for i in 120:
+		await process_frame
+		if FileAccess.file_exists(Scope.campaign_path()) and is_instance_valid(current_scene) and current_scene.has_method("_private_open"):break
+	var title:Node=current_scene
+	if not check(FileAccess.file_exists(Scope.campaign_path()) and is_instance_valid(title) and title.has_method("_private_open") and is_instance_valid(root.get_node_or_null("PrivateCoreBoot")),"Actual deferred source title/campaign boot settled"):return false
+	var players:Array[Node]=title.find_children("*","AudioStreamPlayer",true,false)
+	for p:Node in players:
+		var player:AudioStreamPlayer=p as AudioStreamPlayer
+		player.stop()
+	for i in 3:await process_frame
+	OS.delay_msec(75)
+	for i in 2:await process_frame
+	for p:Node in players:
+		var player:AudioStreamPlayer=p as AudioStreamPlayer
+		player.stream=null
+	players.clear()
+	var weak:WeakRef=weakref(title)
+	title.queue_free()
+	await process_frame
+	await process_frame
+	return check(weak.get_ref()==null,"Only ordinary source title retired before audio witness")
+
 func verify()->void:
 	if not check(Scope.valid(),"Explicit isolated source scope"):quit(1);return
 	var live:Node=root.get_node("LocalProfile")
 	var profile:Dictionary=live.profile.duplicate(true)
+	var startup_before:Dictionary=disk_facts(live)
+	if not await settle_explicit_source_boot():quit(1);return
 	var before:Dictionary=disk_facts(live)
+	check(live.profile==profile and before[live.save_path]==startup_before[live.save_path] and before[Scope.settings_path()]==startup_before[Scope.settings_path()],"Deferred source boot leaves live profile/settings bytes unchanged")
 	for mode:String in Lab.DISPLAY_MODES:
 		await route(mode)
 	var unchanged:bool=live.profile==profile and disk_facts(live)==before
 	check(unchanged and rows.size()==4,"Live profile and save bytes unchanged; all four actual routes")
 	print("RC7 AUDIO C06 MATCHED ",JSON.stringify({"drained":drained,"routes":rows,
-		"profile_unchanged":unchanged,"failures":failures}))
+		"startup_before":startup_before,"profile_before":before,"profile_after":disk_facts(live),"profile_unchanged":unchanged,"failures":failures}))
 	quit(int(failures>0))

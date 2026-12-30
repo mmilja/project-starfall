@@ -59,6 +59,44 @@ func projectile_state(scene:Sortie)->Dictionary:
 			"age":bolt.age,"radius":bolt.radius,"shieldable":bolt.shieldable,"source":owner})
 	return {"game":snapshot(scene),"friendly":friendly,"hostile":hostile,"primary":scene._cannon.module_id}
 
+# Separate run-local instance allocator order from the exact authored
+# actor and projectile state. Raw state and frozen-state checks remain.
+# Every captured hostile must link to its actual unique live source.
+func semantic_state(raw:Dictionary)->Dictionary:
+	var canonical:Dictionary=raw.duplicate(true)
+	var actor_ids:Dictionary={}
+	var actor_serials:Dictionary={}
+	var canonical_actors:Array=[]
+	for actor:Array in raw.game.actors:
+		var serial:int=actor[0]
+		var authored_id:String=actor[1]
+		check(not authored_id.is_empty() and not actor_ids.has(authored_id) and not actor_serials.has(serial),"Unique authored actor and run-local serial bijection")
+		actor_ids[authored_id]=serial
+		actor_serials[serial]=authored_id
+		canonical_actors.append(actor.slice(1))
+	canonical_actors.sort_custom(func(a:Array,b:Array)->bool:return JSON.stringify(a)<JSON.stringify(b))
+	canonical.game.actors=canonical_actors
+	var bolt_serials:Dictionary={}
+	var canonical_bolts:Array=[]
+	for bolt:Dictionary in raw.hostile:
+		var serial:int=bolt.serial
+		check(not bolt_serials.has(serial),"Unique actual hostile projectile serial")
+		bolt_serials[serial]=true
+		var owner:Dictionary=bolt.source
+		check(not owner.is_empty() and actor_serials.has(owner.get("serial",-1)) and actor_serials.get(owner.get("serial",-1),"")==owner.get("id",""),"Actual hostile authored source agrees with unique live actor serial")
+		var stable:Dictionary=bolt.duplicate(true)
+		stable.erase("serial")
+		stable.source.erase("serial")
+		canonical_bolts.append(stable)
+	canonical_bolts.sort_custom(func(a:Dictionary,b:Dictionary)->bool:return JSON.stringify(a)<JSON.stringify(b))
+	canonical.hostile=canonical_bolts
+	# Projectile serial values are observed separately: a paired run must
+	# still carry the same serial set, even if simultaneous owners swap.
+	var serial_set:Array=bolt_serials.keys()
+	serial_set.sort()
+	canonical.hostile_serial_set=serial_set
+	return canonical
+
 func active_points(scene:Sortie)->Dictionary:
 	var friendly:Array[Vector2]=[]
 	var hostile:Array[Vector2]=[]
@@ -85,6 +123,7 @@ func draw_sample(scene:Sortie)->Dictionary:
 
 func capture_dense_state(scene:Sortie,mode:String,kind:String,points:Dictionary)->void:
 	var before:Dictionary=projectile_state(scene)
+	var semantic:Dictionary=semantic_state(before)
 	var friendly:Array=points.friendly
 	var hostile:Array=points.hostile
 	var near_pairs:=0
@@ -99,7 +138,7 @@ func capture_dense_state(scene:Sortie,mode:String,kind:String,points:Dictionary)
 		"minimum_center_distance":min_separation,"unowned_visible_hostile":points.unowned,
 		"source":scene.private_strategy_manifest().source_signature,
 		"receipts_sha256":before.game.receipts_sha256,"state_sha256":JSON.stringify(before).sha256_text(),
-		"actual_state":before,"styles":[]}
+		"actual_state":before,"semantic_state":semantic,"semantic_state_sha256":JSON.stringify(semantic).sha256_text(),"styles":[]}
 	if logic_only:
 		dense_rows.append(row);return
 	var was_processing:bool=scene._fittings.is_processing()

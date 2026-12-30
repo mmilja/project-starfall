@@ -158,13 +158,45 @@ func witness(lab:Node,access:Node,settings:Dictionary,warning_level:int)->void:
 		player.stream=null
 	scene.queue_free();await process_frame;await process_frame
 
+# An explicit source scene starts deferred PrivateCoreBoot after SceneTree
+# _initialize. Wait for the ordinary fresh campaign file and real title
+# before measuring nonbanking practice; never include startup in the
+# before/after witness. Retire only that title's own audio in both variants
+# so title mixer activity cannot masquerade as an encounter teardown leak.
+func settle_explicit_source_boot()->bool:
+	if not Scope.editor_requested():return true
+	for i in 120:
+		await process_frame
+		if FileAccess.file_exists(Scope.campaign_path()) and is_instance_valid(current_scene) and current_scene.has_method("_private_open"):break
+	var title:Node=current_scene
+	if not check(FileAccess.file_exists(Scope.campaign_path()) and is_instance_valid(title) and title.has_method("_private_open") and is_instance_valid(root.get_node_or_null("PrivateCoreBoot")),"Actual deferred source title/campaign boot settled"):return false
+	var players:Array[Node]=title.find_children("*","AudioStreamPlayer",true,false)
+	for p:Node in players:
+		var player:AudioStreamPlayer=p as AudioStreamPlayer
+		player.stop()
+	for i in 3:await process_frame
+	OS.delay_msec(75)
+	for i in 2:await process_frame
+	for p:Node in players:
+		var player:AudioStreamPlayer=p as AudioStreamPlayer
+		player.stream=null
+	players.clear()
+	var weak:WeakRef=weakref(title)
+	title.queue_free()
+	await process_frame
+	await process_frame
+	return check(weak.get_ref()==null,"Only ordinary source title retired before audio witness")
+
 func verify()->void:
 	root.size=Vector2i(720,960)
 	if not check(DisplayServer.get_name()!="headless" and Scope.valid() and (Scope.editor_requested() or Scope.cyclic_active()),"Actual native graphical isolated source/export scope"):quit(1);return
 	var live:Node=root.get_node("LocalProfile")
 	var access:Node=root.get_node("Access")
 	var profile:Dictionary=live.profile.duplicate(true)
+	var startup_before:Dictionary=disk_facts(live)
+	if not await settle_explicit_source_boot():quit(1);return
 	var before:Dictionary=disk_facts(live)
+	check(live.profile==profile and before[live.save_path]==startup_before[live.save_path] and before[Scope.settings_path()]==startup_before[Scope.settings_path()],"Deferred source boot leaves live profile/settings bytes unchanged")
 	var settings:Dictionary=profile.settings.duplicate(true)
 	var lab:Node=Lab.fresh()
 	if not check(lab!=null,"Actual Lab"):quit(1);return
@@ -183,5 +215,5 @@ func verify()->void:
 	var unchanged:bool=live.profile==profile and disk_facts(live)==before
 	check(unchanged and rows.size()==3,"All real cases preserve actual saved settings/profile bytes")
 	lab.free()
-	print("RC7 AUDIO C07 BOSS ROUTING ",JSON.stringify({"display":DisplayServer.get_name(),"cyclic_export":Scope.cyclic_active(),"editor_source":Scope.editor_requested(),"strict":strict,"mix_rate":AudioServer.get_mix_rate(),"master_peak_ratio_25_to_100":ratio_25,"master_peak_ratio_mute_to_100":ratio_mute,"cases":rows,"profile_unchanged":unchanged,"failures":failures}))
+	print("RC7 AUDIO C07 BOSS ROUTING ",JSON.stringify({"display":DisplayServer.get_name(),"cyclic_export":Scope.cyclic_active(),"editor_source":Scope.editor_requested(),"strict":strict,"mix_rate":AudioServer.get_mix_rate(),"master_peak_ratio_25_to_100":ratio_25,"master_peak_ratio_mute_to_100":ratio_mute,"cases":rows,"startup_before":startup_before,"profile_before":before,"profile_after":disk_facts(live),"profile_unchanged":unchanged,"failures":failures}))
 	quit(int(failures>0))

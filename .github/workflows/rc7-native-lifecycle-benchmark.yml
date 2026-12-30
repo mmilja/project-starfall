@@ -379,7 +379,7 @@ jobs:
                 $row = $rows[0]
                 $minFriendly = if ($state -eq 'dense') { 8 } else { 3 }
                 $minHostile = if ($state -eq 'dense') { 6 } else { 1 }
-                if ($row.friendly -lt $minFriendly -or $row.hostile -lt $minHostile -or $row.styles.Count -ne 4 -or $row.source -ne $source[0].source -or $row.receipts_sha256 -notmatch '^[0-9a-f]{64}$' -or $row.state_sha256 -notmatch '^[0-9a-f]{64}$' -or $row.actual_state.game.receipts_sha256 -ne $row.receipts_sha256 -or $row.actual_state.game.signature -ne $row.source -or $row.actual_state.game.time -ne $row.time -or $row.actual_state.primary -ne 'pulse_cannon' -or $row.actual_state.friendly.Count -lt $row.friendly -or $row.actual_state.hostile.Count -lt $row.hostile) { throw "Dense $kind real event/source/state mismatch: $mode $state" }
+                if ($row.friendly -lt $minFriendly -or $row.hostile -lt $minHostile -or $row.styles.Count -ne 4 -or $row.source -ne $source[0].source -or $row.receipts_sha256 -notmatch '^[0-9a-f]{64}$' -or $row.state_sha256 -notmatch '^[0-9a-f]{64}$' -or $row.semantic_state_sha256 -notmatch '^[0-9a-f]{64}$' -or $null -eq $row.semantic_state -or $row.actual_state.game.receipts_sha256 -ne $row.receipts_sha256 -or $row.actual_state.game.signature -ne $row.source -or $row.actual_state.game.time -ne $row.time -or $row.actual_state.primary -ne 'pulse_cannon' -or $row.actual_state.friendly.Count -lt $row.friendly -or $row.actual_state.hostile.Count -lt $row.hostile) { throw "Dense $kind real event/source/state mismatch: $mode $state" }
                 foreach ($style in @('standard','contrast','reduced','low')) {
                   $view = @($row.styles | Where-Object { $_.style -eq $style })
                   if ($view.Count -ne 1 -or -not $view[0].restored -or $view[0].full_sha256 -notmatch '^[0-9a-f]{64}$' -or $view[0].draw_calls.samples -ne 30 -or $view[0].draw_calls.p50 -le 0 -or $view[0].draw_calls.p50 -gt $view[0].draw_calls.p95 -or $view[0].draw_calls.p95 -gt $view[0].draw_calls.max -or -not (Test-Path -LiteralPath (Join-Path $out "$mode-$state-$style.png"))) { throw "Dense $kind actual style/restore/draw samples incomplete: $mode $state $style" }
@@ -398,15 +398,16 @@ jobs:
           foreach ($before in @($results.baseline.witnesses)) {
             $after = @($results.candidate.witnesses | Where-Object { $_.mode -eq $before.mode -and $_.kind -eq $before.kind })
             if ($after.Count -ne 1) { throw 'Actual dense matched event missing' }
-            foreach ($field in @('time','friendly','hostile','near_pairs_24px','minimum_center_distance','unowned_visible_hostile','source','receipts_sha256','state_sha256')) {
+            foreach ($field in @('time','friendly','hostile','near_pairs_24px','minimum_center_distance','unowned_visible_hostile','source','receipts_sha256','semantic_state_sha256')) {
               if ($before.$field -ne $after[0].$field) { throw "Actual dense matched event $field parity failed" }
             }
-            if (($before.actual_state | ConvertTo-Json -Depth 60 -Compress) -ne ($after[0].actual_state | ConvertTo-Json -Depth 60 -Compress)) { throw 'Actual dense matched actor/projectile state parity failed' }
+            if (($before.semantic_state | ConvertTo-Json -Depth 60 -Compress) -ne ($after[0].semantic_state | ConvertTo-Json -Depth 60 -Compress)) { throw 'Actual dense matched semantic actor/projectile state parity failed' }
             foreach ($style in @('standard','contrast','reduced','low')) {
               $priorView = @($before.styles | Where-Object { $_.style -eq $style })[0]
               $nextView = @($after[0].styles | Where-Object { $_.style -eq $style })[0]
               $pairs += @{ mode=$before.mode; kind=$before.kind; style=$style;
                 same_full_frame_pixels=($priorView.full_sha256 -eq $nextView.full_sha256);
+                raw_serial_state_equal=($before.state_sha256 -eq $after[0].state_sha256);
                 baseline_draw_p95=$priorView.draw_calls.p95; candidate_draw_p95=$nextView.draw_calls.p95 }
             }
           }
@@ -416,12 +417,12 @@ jobs:
             $denseStatus[$pressure.mode] = if ($pressure.dense_witness) { 'observed' } else { 'not_observed' }
           }
           [ordered]@{
-            schema=1
+            schema=2
             diagnostic_passed=$true
             bindings=$bindings
             fixture_sha256=$fixtureSha
             dense_threshold_status=$denseStatus
-            matched_source_receipt_profile_state=$true
+            matched_source_receipt_profile_semantic_state=$true
             pressure=$results.candidate.pressure
             paired_style_pixels_and_draw_calls=$pairs
             physical_gpu_measurement=$false
