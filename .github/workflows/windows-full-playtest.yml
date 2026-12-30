@@ -3019,26 +3019,16 @@ jobs:
           $log | Write-Output
           if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:')) { throw "Godot source import failed" }
 
-      - name: Verify R34 actual six matched Normal Bullet sectors and pressure on Windows
+      - name: Verify R34 and S13a actual matched Normal Bullet and Hive strategic campaigns on Windows
         shell: pwsh
+        env:
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          PYTHONIOENCODING: utf-8
         run: |
-          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'r34-full-bullet-campaign'
-          $pilot = (Resolve-Path tools/r34_bullet_campaign_smoke.gd).Path
-          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot res://rc/private_core_entry.tscn 2>&1
-          $code = $LASTEXITCODE
-          $log | Write-Output
-          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^R34 full Bullet actual pairs=12 min=[0-9.]+ max_delta=[0-9.]+ entry=6 pressure_hits=[0-9]+ failures=0$')) { throw "R34 full matched Normal Bullet source failed" }
-
-
-      - name: Verify S13a actual Hive strategic campaign authority on Windows
-        shell: pwsh
-        run: |
-          $env:APPDATA = Join-Path $env:RUNNER_TEMP 's13a-hive-strategy'
-          $pilot = (Resolve-Path tools/s13a_hive_strategy_campaign_smoke.gd).Path
-          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot res://rc/private_core_entry.tscn 2>&1
-          $code = $LASTEXITCODE
-          $log | Write-Output
-          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^S13a actual Hive strategic clears=2 failures=0$')) { throw "S11c actual Colony equipment demonstration failed" }
+          python -m unittest discover -s tools -p test_benchmark_rc7_headless_pairs.py
+          if ($LASTEXITCODE -ne 0) { throw "Required pair runner tests failed" }
+          python tools/run_rc7_headless_pair_gate.py --godot "$env:GODOT_EDITOR" --pair bullet-normal-hive --output "$env:RUNNER_TEMP/required-headless-bullet-normal-hive" --expected-head "$env:HEAD_SHA"
+          if ($LASTEXITCODE -ne 0) { throw "Required R34 and S13a source verification failed" }
 
       - name: Verify private Core RC source editor entry and ordinary save isolation
         shell: pwsh

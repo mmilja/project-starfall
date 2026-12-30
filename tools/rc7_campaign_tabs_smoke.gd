@@ -113,6 +113,16 @@ func layout(menu:Node,mode:String,known:bool)->void:
 		check(button.disabled==(key!="normal" and not known),"Unlock state "+key)
 		if button.visible:count+=1
 	check(count==1,"Exactly one visible primary start")
+	var replay_heading_count:=0
+	for key in MODES:
+		var heading:=menu.options.get_node_or_null("ReplayHeading"+key.to_pascal_case()) as Label
+		check(heading!=null and heading.visible==(key==mode),"Exactly the selected mode shows its standalone replay restriction "+key)
+		if heading!=null:
+			check(heading.text=="Replay · no sector unlocks" and heading.accessibility_name=="Sector replay" and heading.accessibility_description=="Standalone replays do not unlock later campaign sectors.","Same concise replay restriction and exact accessible meaning "+key)
+			if heading.visible:
+				replay_heading_count+=1
+				check(width.encloses(heading.get_global_rect()),"Actual selected replay heading fully visible within campaign body "+key)
+	check(replay_heading_count==1,"One visible no-sector-unlocks heading in every campaign mode")
 	var replay_prefix: String = "Replay" if mode=="normal" else ("ExpertReplay" if mode=="expert" else mode.to_pascal_case()+"Replay")
 	for i in Route.CHAIN.size():
 		var node:Button=menu.options.get_node(replay_prefix+Route.CHAIN[i].to_pascal_case())

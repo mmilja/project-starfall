@@ -12,7 +12,7 @@ from unittest.mock import patch
 
 class HeadlessPairBenchmarkTest(unittest.TestCase):
     def test_required_paced_expert_exact_contract(self):
-        self.assertEqual(set(PAIRS), {"hive", "lab", "paced-expert"})
+        self.assertEqual(set(PAIRS), {"hive", "lab", "paced-expert", "bullet-normal-hive"})
         expected = (
             ("r38_expert_pacing_smoke.gd", r"^R38 paced full Expert Bullet actual pairs=12 min=[0-9.]+ max_delta=[0-9.]+ entry=6 pressure_hits=[0-9]+ failures=0$"),
             ("s16_expert_strategy_campaign_smoke.gd", r"^S16 actual Expert strategic clears=6 defense_cycles=2 lateral_routes=6 failures=0$"),
@@ -36,14 +36,15 @@ class HeadlessPairBenchmarkTest(unittest.TestCase):
                 self.assertCountEqual([c.args for c in run.call_args_list],
                     [([str(godot.resolve()), "--headless", "--path", "game", "--fixed-fps", "60", "--script", str(ROOT / "tools" / script), "res://rc/private_core_entry.tscn"], marker, work / f"optional-{Path(script).stem}.log", ROOT) for script, marker in expected])
 
-    def test_bullet_normal_hive_optional_only_exact_contract(self):
+    def test_bullet_normal_hive_required_and_optional_exact_contract(self):
         pair = "bullet-normal-hive"
-        self.assertNotIn(pair, PAIRS)
-        self.assertEqual(set(BENCHMARK_PAIRS), set(PAIRS) | {pair})
+        self.assertIn(pair, PAIRS)
+        self.assertEqual(set(BENCHMARK_PAIRS), set(PAIRS))
         expected = (
             ("r34_bullet_campaign_smoke.gd", r"^R34 full Bullet actual pairs=12 min=[0-9.]+ max_delta=[0-9.]+ entry=6 pressure_hits=[0-9]+ failures=0$"),
             ("s13a_hive_strategy_campaign_smoke.gd", r"^S13a actual Hive strategic clears=2 failures=0$"),
         )
+        self.assertEqual(PAIRS[pair], expected)
         self.assertEqual(BENCHMARK_PAIRS[pair], expected)
         for (_, marker), line in zip(expected, [
             "R34 full Bullet actual pairs=12 min=121.300 max_delta=0.062 entry=6 pressure_hits=1 failures=0",
@@ -133,7 +134,9 @@ class HeadlessPairBenchmarkTest(unittest.TestCase):
                 'L02 encounter actual clears=24 visible=11 bolt_peak_sum=9 failures=0',
                 'L39 calibrated menu full=1 isolated=1 repeat=1 no_bank=1 failures=0',
                 'R38 paced full Expert Bullet actual pairs=12 min=160.117 max_delta=0.092 entry=6 pressure_hits=1 failures=0',
-                'S16 actual Expert strategic clears=6 defense_cycles=2 lateral_routes=6 failures=0')
+                'S16 actual Expert strategic clears=6 defense_cycles=2 lateral_routes=6 failures=0',
+                'R34 full Bullet actual pairs=12 min=136.783 max_delta=0.096 entry=6 pressure_hits=1 failures=0',
+                'S13a actual Hive strategic clears=2 failures=0')
         markers = [m for pair in PAIRS.values() for _, m in pair]
         self.assertEqual(len(markers),len(good))
         for marker, line in zip(markers, good):
@@ -171,11 +174,26 @@ class HeadlessPairBenchmarkTest(unittest.TestCase):
 
 
 class RequiredHeadlessPairTest(unittest.TestCase):
+    def test_required_bullet_normal_job_preserves_private_source_gate(self):
+        source = (ROOT / ".github/workflows/windows-full-playtest.yml").read_text()
+        job, = re.findall(r"^  windows-bullet-normal:\n(.*?)(?=^  [\w-]+:)", source, re.M | re.S)
+        self.assertEqual(job.count('--pair bullet-normal-hive'), 1)
+        self.assertIn('tools/run_rc7_headless_pair_gate.py --godot "$env:GODOT_EDITOR"', job)
+        self.assertIn('--expected-head "$env:HEAD_SHA"', job)
+        self.assertIn('Verify private Core RC source editor entry and ordinary save isolation', job)
+        self.assertIn('--verify --verify-phase source', job)
+        self.assertIn('^CI private deterministic verification source passed$', job)
+        self.assertIn('^R01 source editor entry and ordinary save isolation passed$', job)
+        self.assertLess(job.index('--pair bullet-normal-hive'), job.index('--verify --verify-phase source'))
+        self.assertNotIn('continue-on-error', job)
+        self.assertNotIn('timeout-minutes', job)
+
     def test_exact_argv_marker_mapping(self):
         expected = {
             "hive": [("s13b2_hive_return_campaign_smoke.gd", "^S13b2 actual Hive return clears=2 failures=0$"), ("s13c_hive_equipment_demo_smoke.gd", "^S13c actual Hive demo clears=2 collected=1 banked=1 failures=0$")],
             "lab": [("l02_encounter_lab_smoke.gd", "^L02 encounter actual clears=24 visible=[1-9][0-9]* bolt_peak_sum=[1-9][0-9]* failures=0$"), ("l39_calibrated_lab_smoke.gd", "^L39 calibrated menu full=1 isolated=1 repeat=1 no_bank=1 failures=0$")],
             "paced-expert": [("r38_expert_pacing_smoke.gd", "^R38 paced full Expert Bullet actual pairs=12 min=[0-9.]+ max_delta=[0-9.]+ entry=6 pressure_hits=[0-9]+ failures=0$"), ("s16_expert_strategy_campaign_smoke.gd", "^S16 actual Expert strategic clears=6 defense_cycles=2 lateral_routes=6 failures=0$")],
+            "bullet-normal-hive": [("r34_bullet_campaign_smoke.gd", "^R34 full Bullet actual pairs=12 min=[0-9.]+ max_delta=[0-9.]+ entry=6 pressure_hits=[0-9]+ failures=0$"), ("s13a_hive_strategy_campaign_smoke.gd", "^S13a actual Hive strategic clears=2 failures=0$")],
         }
         with tempfile.TemporaryDirectory() as work:
             work = Path(work)

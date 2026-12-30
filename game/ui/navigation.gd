@@ -274,6 +274,14 @@ func _console_rule(icon_name:String, text:String)->void:
 	label.add_theme_color_override("font_color",RCConsole.TEXT)
 
 
+func _campaign_replay_heading(mode:String)->void:
+	var heading:=_private_text("Replay · no sector unlocks" if _current_ceramic() else "Sector replay",22,RCConsole.TEXT)
+	if _current_ceramic():
+		heading.name="ReplayHeading"+mode.to_pascal_case()
+		heading.accessibility_name="Sector replay"
+		heading.accessibility_description="Standalone replays do not unlock later campaign sectors."
+
+
 func _private_rc_title(store: Node) -> void:
 	var first: Button
 	if _private_page == "campaign":
@@ -288,8 +296,8 @@ func _private_rc_title(store: Node) -> void:
 				store.set_meta("rc2_return_page", "campaign")
 				store.set_meta("rc2_return_focus", "StartNormalRouteQualification")
 				CoreCampaign.open_briefing(get_tree(), store, CoreFit.ROUTE, session), "StartNormalRouteQualification", "primary")
-		_private_text("Sector replay", 22, RCConsole.TEXT)
-		_private_text("Replays do not unlock sectors.", 16, RCConsole.MUTED)
+		_campaign_replay_heading("normal")
+		if not _current_ceramic():_private_text("Replays do not unlock sectors.", 16, RCConsole.MUTED)
 		var index := 0
 		for candidate: String in NormalCampaign.CHAIN:
 			var route := candidate
@@ -315,7 +323,7 @@ func _private_rc_title(store: Node) -> void:
 		var expert:=_private_action("Start Expert", "" if qualified else "Clear Normal to unlock.", func():
 			load("res://profile/expert_journey.gd").open_saved_campaign(self,store,options.get_node("ExpertCampaign")), "ExpertCampaign", "primary")
 		expert.disabled=not qualified
-		_private_text("Sector replay",22,RCConsole.TEXT)
+		_campaign_replay_heading("expert")
 		var expert_replay:=qualified and expert_records.unlocked(store,NormalCampaign.CHAIN[0])
 		if not expert_replay:_private_text("Clear Expert to unlock its sector replays.",16,RCConsole.MUTED)
 		for route_id: String in NormalCampaign.CHAIN:
@@ -345,7 +353,7 @@ func _private_rc_title(store: Node) -> void:
 				var replay_mode:String=mode_id
 				section=options.get_child_count()
 				var replay_available:bool=full_records.unlocked(store,replay_mode,NormalCampaign.CHAIN[0])
-				_private_text("Sector replay",22,RCConsole.TEXT)
+				_campaign_replay_heading(replay_mode)
 				if not replay_available:_private_text("Clear this campaign to unlock its sector replays.",16,RCConsole.MUTED)
 				for route_id: String in NormalCampaign.CHAIN:
 					var replay_route:=route_id
