@@ -5,19 +5,19 @@ import re
 import tempfile
 import unittest
 from pathlib import Path
-from benchmark_rc7_headless_pairs import PAIRS, OPTIONAL_PAIRS, ROOT, case_actions, run_batch, run_command, verify
+from benchmark_rc7_headless_pairs import PAIRS, ROOT, case_actions, run_batch, run_command, verify
 from run_rc7_headless_pair_gate import require_passed, run_required_pair
 from unittest.mock import patch
 
 
 class HeadlessPairBenchmarkTest(unittest.TestCase):
-    def test_optional_paced_expert_exact_contract(self):
-        self.assertEqual(set(PAIRS), {"hive", "lab"})
+    def test_required_paced_expert_exact_contract(self):
+        self.assertEqual(set(PAIRS), {"hive", "lab", "paced-expert"})
         expected = (
             ("r38_expert_pacing_smoke.gd", r"^R38 paced full Expert Bullet actual pairs=12 min=[0-9.]+ max_delta=[0-9.]+ entry=6 pressure_hits=[0-9]+ failures=0$"),
             ("s16_expert_strategy_campaign_smoke.gd", r"^S16 actual Expert strategic clears=6 defense_cycles=2 lateral_routes=6 failures=0$"),
         )
-        self.assertEqual(OPTIONAL_PAIRS, {"paced-expert": expected})
+        self.assertEqual(PAIRS["paced-expert"], expected)
         for (_, marker), line in zip(expected, [
             "R38 paced full Expert Bullet actual pairs=12 min=121.300 max_delta=0.062 entry=6 pressure_hits=1 failures=0",
             "S16 actual Expert strategic clears=6 defense_cycles=2 lateral_routes=6 failures=0",
@@ -71,8 +71,11 @@ class HeadlessPairBenchmarkTest(unittest.TestCase):
         good = ('S13b2 actual Hive return clears=2 failures=0',
                 'S13c actual Hive demo clears=2 collected=1 banked=1 failures=0',
                 'L02 encounter actual clears=24 visible=11 bolt_peak_sum=9 failures=0',
-                'L39 calibrated menu full=1 isolated=1 repeat=1 no_bank=1 failures=0')
+                'L39 calibrated menu full=1 isolated=1 repeat=1 no_bank=1 failures=0',
+                'R38 paced full Expert Bullet actual pairs=12 min=160.117 max_delta=0.092 entry=6 pressure_hits=1 failures=0',
+                'S16 actual Expert strategic clears=6 defense_cycles=2 lateral_routes=6 failures=0')
         markers = [m for pair in PAIRS.values() for _, m in pair]
+        self.assertEqual(len(markers),len(good))
         for marker, line in zip(markers, good):
             self.assertTrue(verify(0, line + '\nERROR: 2 resources still in use at exit\n', marker))
             self.assertFalse(verify(1, line, marker))
@@ -112,6 +115,7 @@ class RequiredHeadlessPairTest(unittest.TestCase):
         expected = {
             "hive": [("s13b2_hive_return_campaign_smoke.gd", "^S13b2 actual Hive return clears=2 failures=0$"), ("s13c_hive_equipment_demo_smoke.gd", "^S13c actual Hive demo clears=2 collected=1 banked=1 failures=0$")],
             "lab": [("l02_encounter_lab_smoke.gd", "^L02 encounter actual clears=24 visible=[1-9][0-9]* bolt_peak_sum=[1-9][0-9]* failures=0$"), ("l39_calibrated_lab_smoke.gd", "^L39 calibrated menu full=1 isolated=1 repeat=1 no_bank=1 failures=0$")],
+            "paced-expert": [("r38_expert_pacing_smoke.gd", "^R38 paced full Expert Bullet actual pairs=12 min=[0-9.]+ max_delta=[0-9.]+ entry=6 pressure_hits=[0-9]+ failures=0$"), ("s16_expert_strategy_campaign_smoke.gd", "^S16 actual Expert strategic clears=6 defense_cycles=2 lateral_routes=6 failures=0$")],
         }
         with tempfile.TemporaryDirectory() as work:
             work = Path(work)
