@@ -410,6 +410,68 @@ func check_pause_wheel_scroll(live:Node,destination:String)->void:
 	if is_instance_valid(current_scene):current_scene.queue_free()
 	await process_frame;await process_frame
 
+# Enter is a valid gameplay pause binding and the ordinary keyboard
+# accept action. Use actual Settings capture, then physical Enter on real
+# focused menu buttons. The menu, not the flight shortcut, owns accept.
+func check_accept_pause(live:Node,scale:int)->void:
+	var prior:Dictionary=live.profile.settings.duplicate(true)
+	live.profile.settings["UI scale"]=scale
+	var career:Dictionary=store.profile.duplicate(true)
+	var menu:=await title_for()
+	await activate(menu.campaign_back_control())
+	await activate(menu.options.get_node("Settings"))
+	await activate(menu.options.get_node("OptionsPages/OptionsPageControls"))
+	var binding:=menu.options.find_child("BindingDrillPause",true,false) as Button
+	await keyboard_activate(binding)
+	check(menu.capture=="drill_pause","Actual Pause binding capture opens")
+	await key(KEY_ENTER)
+	var mapped:bool=menu.capture.is_empty() and live.profile.settings.get("drill_pause",{}).get("key",0)==KEY_ENTER
+	check(mapped,"Valid physical Enter captured as Pause through real Settings")
+	if not mapped:
+		check(root.get_node("Access").save(prior),"Restore rejected Enter fixture")
+		current_scene.queue_free();await process_frame;await process_frame
+		return
+	var saved:Dictionary=live.profile.settings.duplicate(true)
+	await keyboard_activate(menu.options.get_node("OptionsPages/OptionsPageAudio"))
+	check(menu.settings_open and menu.settings_page=="Audio","Remapped Enter activates actual focused Settings tab %d%%"%scale)
+	if menu.settings_open:
+		await key(KEY_ESCAPE)
+		check(not menu.settings_open,"Explicit Escape still leaves Settings with Enter remapped")
+	# Test actual campaign action and actual fitting disclosure in both
+	# shells. Use the existing UI accept helper only to restore the
+	# fixture if the predecessor's physical Enter wrongly canceled.
+	for alternate in [false,true]:
+		menu=await title_for()
+		var tag:="%s %d%%"%["Expert" if alternate else "Normal",scale]
+		if alternate:await activate(menu.campaign_tabs_control().get_node("CampaignTabExpert"))
+		var action:="ExpertCampaign" if alternate else "StartNormalRouteQualification"
+		await keyboard_activate(menu.options.get_node(action))
+		var shell:Node=menu.get_node_or_null("ExpertJourneyBriefing") if alternate else current_scene
+		var opened:=is_instance_valid(shell) and shell!=menu
+		check(opened,"Remapped Enter activates actual campaign start "+tag)
+		if not opened:
+			menu=await title_for()
+			if alternate:await activate(menu.campaign_tabs_control().get_node("CampaignTabExpert"))
+			await activate(menu.options.get_node(action))
+			shell=menu.get_node_or_null("ExpertJourneyBriefing") if alternate else current_scene
+		if is_instance_valid(shell) and shell!=menu:
+			var compare:=shell.find_child("CompareEquippedFit",true,false) as Button
+			var detail:=shell.find_child("FitComparison",true,false) as Label
+			var status:=shell.find_child("FitStatus",true,false) as Label
+			var entry_text:=status.text
+			await keyboard_activate(compare)
+			var intact:=is_instance_valid(shell) and not shell.is_queued_for_deletion() and is_instance_valid(detail)
+			check(intact and detail.visible,"Remapped Enter activates actual fitting comparison "+tag)
+			if intact:
+				check(status.text==entry_text,"Accept action leaves actual entry unchanged "+tag)
+				if alternate:await joy(JOY_BUTTON_B)
+				else:await key(KEY_ESCAPE)
+				check(not is_instance_valid(shell) or shell.is_queued_for_deletion(),"Explicit ESC/B still leaves actual fitting "+tag)
+		check(live.profile.settings==saved and store.profile==career,"Menu accept leaves career and settings unchanged "+tag)
+	check(root.get_node("Access").save(prior),"Restore exact Enter remap fixture")
+	if is_instance_valid(current_scene):current_scene.queue_free()
+	await process_frame;await process_frame
+
 func verify()->void:
 	if not Scope.cyclic_active():printerr("Expected isolated RC7 export");quit(2);return
 	root.size=Vector2i(720,960)
@@ -424,6 +486,7 @@ func verify()->void:
 			await check_rank_editor_pause(live,scale,alternate)
 	for destination in ["Settings","Normal","Expert"]:
 		await check_pause_wheel_scroll(live,destination)
+	for scale in [100,175]:await check_accept_pause(live,scale)
 	var mapping_before:Dictionary={}
 	for action in root.get_node("Access").ACTIONS:
 		mapping_before[action]=InputMap.action_get_events(action).duplicate()
@@ -616,6 +679,48 @@ func verify()->void:
 				var restored:Dictionary=identity.display.effective()
 				check(not identity.display.previewing and not identity.display.busy and restored==previous and live.profile.settings==saved,"Native B reverts preview without saving")
 				if restored!=previous:print("Native display expected=",previous," actual=",restored," message=",identity.display.message)
+				if restored==previous and not identity.display.previewing and not identity.display.busy:
+					var native_remap:=saved.duplicate(true);native_remap["drill_pause"]={"key":KEY_ENTER}
+					check(root.get_node("Access").save(native_remap),"Native display fixture remaps Pause to Enter")
+					var native_saved:Dictionary=live.profile.settings.duplicate(true)
+					identity._settings("Display");await process_frame;await process_frame
+					cap=identity.options.find_child("DisplayFrameCap",true,false) as OptionButton
+					apply=identity.options.find_child("ApplyDisplay",true,false) as Button
+					cap.select(choice);cap.item_selected.emit(choice)
+					await joy_activate(apply)
+					until=Time.get_ticks_msec()+7000
+					while (not identity.display.previewing or identity.display.busy) and Time.get_ticks_msec()<until:await process_frame
+					check(identity.display.previewing and not identity.display.busy,"Native actual confirmation available with Enter remapped")
+					if identity.display.previewing:
+						await keyboard_activate(identity.options.get_node("Revert") as Button)
+						check(not identity.display.previewing,"Native remapped Enter activates actual focused Revert")
+						# Unchanged predecessor needs ordinary B to restore safely.
+						if identity.display.previewing:await joy(JOY_BUTTON_B)
+					until=Time.get_ticks_msec()+7000
+					while (identity.display.previewing or identity.display.busy) and Time.get_ticks_msec()<until:await process_frame
+					var reverted_with_enter:bool=not identity.display.previewing and not identity.display.busy and identity.display.effective()==previous and live.profile.settings==native_saved
+					check(reverted_with_enter,"Native Enter Revert restores display without saving")
+					if reverted_with_enter:
+						# Independently exercise Keep with the same remapped key,
+						# then restore the original actual window and test profile.
+						identity._settings("Display");await process_frame;await process_frame
+						cap=identity.options.find_child("DisplayFrameCap",true,false) as OptionButton
+						apply=identity.options.find_child("ApplyDisplay",true,false) as Button
+						cap.select(choice);cap.item_selected.emit(choice)
+						await joy_activate(apply)
+						until=Time.get_ticks_msec()+7000
+						while (not identity.display.previewing or identity.display.busy) and Time.get_ticks_msec()<until:await process_frame
+						check(identity.display.previewing and not identity.display.busy,"Native actual Keep confirmation available with Enter remapped")
+						if identity.display.previewing:
+							await keyboard_activate(identity.options.get_node("KeepDisplaySettings") as Button)
+							check(not identity.display.previewing and not identity.display.busy and live.profile.settings.get("display",{}).get("frame_cap",-1)==next_cap,"Native remapped Enter activates actual focused Keep and saves chosen setting")
+							if identity.display.previewing:await joy(JOY_BUTTON_B)
+						until=Time.get_ticks_msec()+7000
+						while (identity.display.previewing or identity.display.busy) and Time.get_ticks_msec()<until:await process_frame
+						var restored_fixture:bool=await identity.display._apply(previous)
+						check(restored_fixture and identity.display._matches(previous,previous.screen),"Restore actual prior display after native Keep")
+					check(root.get_node("Access").save(saved),"Restore exact native Enter remap fixture")
+					check(identity.display.effective()==previous and live.profile.settings==saved,"Native Enter fixture leaves original display and settings unchanged")
 			# Restore the portrait geometry for all original layout assertions.
 			root.size=layout_size
 			root.position=layout_position
@@ -795,6 +900,19 @@ func verify()->void:
 		await key(KEY_ESCAPE)
 		check(not paused and not sortie.get_node("Navigation").panel.visible,"Escape does not acquire a new unpaused-flight binding")
 		check(root.get_node("Access").save(custom_pause),"Restore exact fixture settings")
+		var before_enter:Dictionary=live.profile.settings.duplicate(true)
+		var enter_remap:=before_enter.duplicate(true);enter_remap["drill_pause"]={"key":KEY_ENTER}
+		check(root.get_node("Access").save(enter_remap),"Fixture remaps actual flight Pause to Enter")
+		await key(KEY_ENTER)
+		var enter_nav:=sortie.get_node("Navigation")
+		check(paused and enter_nav.panel.visible,"Remapped Enter still pauses real unpaused flight")
+		if paused:
+			await keyboard_activate(enter_nav.options.find_child("Settings",true,false) as Button)
+			check(paused and enter_nav.settings_open,"Remapped Enter activates actual paused Settings rather than resuming")
+			if paused and enter_nav.settings_open:await key(KEY_ESCAPE)
+			if paused:await joy(JOY_BUTTON_B)
+			check(not paused,"Explicit cancel resumes actual flight after menu accept")
+		check(root.get_node("Access").save(before_enter),"Restore exact Enter flight fixture")
 		var before_ammo:int=sortie.run.missile_charges
 		await joy(JOY_BUTTON_A);await joy(JOY_BUTTON_B)
 		check(sortie.run.missile_charges==before_ammo and not paused,"Active flight A/B does not spend charge or pause")

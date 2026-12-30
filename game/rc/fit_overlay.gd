@@ -68,6 +68,9 @@ func _input(event:InputEvent)->void:
 		if preload("res://rc/private_scope.gd").cyclic_active() and event is InputEventKey and not event.is_action("ui_cancel"):
 			var focused:=get_viewport().gui_get_focus_owner()
 			if focused is LineEdit and focused.editable and is_ancestor_of(focused):return
+			# As in the Normal Hangar, an enabled focused button owns UI
+			# Accept even when the same key is assigned to flight pause.
+			if event.is_action("ui_accept") and focused is BaseButton and not focused.disabled and focused.is_visible_in_tree() and is_ancestor_of(focused):return
 		# Let an open OptionButton popup consume Escape first.
 		for picker in find_children("*","OptionButton",true,false):
 			if picker.get_popup().visible:return

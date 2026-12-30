@@ -1752,6 +1752,12 @@ func _input(event: InputEvent) -> void:
 	# B is a menu action, never a new steering, firing or unpaused-flight
 	# binding. A popup gets first refusal, just like Escape.
 	var menu_cancel:bool=_current_ceramic() and (event is InputEventJoypadButton or event is InputEventKey) and event.is_action_pressed("ui_cancel") and not event.is_echo()
+	# A valid remapped pause key may also be UI Accept (e.g. Enter).
+	# A real focused button in the open menu owns Accept; never give
+	# binding capture or an unpaused sortie a new input behavior.
+	if _current_ceramic() and capture.is_empty() and panel.visible and event is InputEventKey and not menu_cancel and event.is_action_pressed("drill_pause") and event.is_action_pressed("ui_accept"):
+		var accept_focus:=get_viewport().gui_get_focus_owner()
+		if accept_focus is BaseButton and not accept_focus.disabled and accept_focus.is_visible_in_tree() and panel.is_ancestor_of(accept_focus):return
 	# The wheel is a valid gameplay pause binding, but a visible overflowing
 	# menu body must receive wheel scrolling before that binding can cancel
 	# a fitting, leave Settings, or resume a paused flight.
