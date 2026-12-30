@@ -24,6 +24,7 @@ func verify()->void:
 		root.add_child(scene);scene.set_physics_process(false);scene._ship.set_physics_process(false)
 		var sfx:=scene._core_sfx
 		check(sfx!=null and sfx.shot.bus==&"Effects" and sfx.feedback.bus==&"Effects","Actual effects bus cue players")
+		check(sfx.warning_audio!=null and sfx.warning_audio._waves==scene._waves and sfx.warning_audio._run==scene.run and sfx.warning_audio.player.bus==&"Warning Signals","Actual mounted sortie binds existing warning facts to independent audio")
 		for key in Audio.SPECS:
 			var stream:AudioStreamWAV=sfx.streams[key]
 			check(stream.mix_rate==Audio.RATE and stream.format==AudioStreamWAV.FORMAT_16_BITS and not stream.stereo and stream.get_length()<.16,"Short original bounded cue")
