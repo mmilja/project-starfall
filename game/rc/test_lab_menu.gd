@@ -352,6 +352,15 @@ func _preview_key()->Array:
 	return [mode.get_selected_metadata(),sector.get_selected_metadata(),_seed_number(),_pressure_revision()]
 
 
+# Only the player-facing label changes; selection and exact repeat use
+# the unmodified wave/variant metadata from EncounterLab.
+static func _packet_display_label(row:Dictionary)->String:
+	var wave:=String(row.wave).replace("_"," ").strip_edges()
+	var variant:=String(row.variant).replace("_"," ").strip_edges()
+	if variant.is_empty() or variant.to_lower()==wave.to_lower():return wave.capitalize()
+	return "%s · %s"%[wave.capitalize(),variant.capitalize()]
+
+
 func _load_packets()->void:
 	var key:=_preview_key()
 	if isolate.button_pressed and key==_packet_preview_key and not packet_preview.is_empty() and packet.item_count>0:
@@ -375,7 +384,7 @@ func _load_packets()->void:
 				store.set_meta(PACKET_CACHE_META,cached)
 		if not packet_preview.is_empty():_packet_preview_key=key
 		for row in packet_preview.get("rows",[]):
-			packet.add_item("%s · %s"%[String(row.wave).replace("_"," "),row.variant])
+			packet.add_item(_packet_display_label(row) if Scope.cyclic_active() else "%s · %s"%[String(row.wave).replace("_"," "),row.variant])
 			packet.set_item_metadata(packet.item_count-1,row.duplicate(true))
 			if row.wave==prior:packet.select(packet.item_count-1)
 	if packet.selected<0 and packet.item_count>0:packet.select(0)

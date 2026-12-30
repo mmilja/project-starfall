@@ -3267,7 +3267,11 @@ func _draw() -> void:
 			UtilityArt.glyph(self,point,utility_effect.id,utility_effect.path,ink)
 	_range.draw(self, visual)
 	if draw_threats and _waves.has_ambushes():
-		_draw_ambush_fog()
+		# Current concealed entrants already have an authored side cue and
+		# reveal by actual hull opacity. A solid disk leaks hull size/location
+		# and reads as an unrelated hazard; preserve only the legacy fog.
+		if not visual.get("Core threat sources", false):
+			_draw_ambush_fog()
 		_threats.draw(self, _waves.live_enemies, run.elapsed_time, field_rect.end.y, field_rect.position.x, field_rect.end.x, visual)
 		_draw_ambush_markers()
 	var expert_lane:=_cannon.expert_crossline_preview(run.primary_tier)

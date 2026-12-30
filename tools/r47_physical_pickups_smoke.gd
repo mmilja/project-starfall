@@ -226,5 +226,9 @@ func _feedback() -> bool:
 	range_visual.reset()
 	if not range_visual._visual_events.is_empty():
 		return false
+	for side in [-1.0,1.0]:
+		var points:=Feedback.recovery_corner(ship,15.0,side)
+		if not (absf(points[1].x-ship.x)<absf(points[0].x-ship.x) and points[0].x==points[2].x and is_equal_approx(absf(points[0].x-ship.x),15.0)):
+			return false
 	print("R47 combat feedback: actual lethal, rank, capped score, reject capped shield/ammo, capsule, lifetime, capacity, reduced, reset")
 	return true
