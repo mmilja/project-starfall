@@ -580,7 +580,7 @@ func check_audio_audition(live:Node,scale:int)->void:
 	await activate(menu.campaign_back_control())
 	await activate(menu.options.get_node("Settings"))
 	await activate(menu.options.get_node("OptionsPages/OptionsPageAudio"))
-	var audition:=menu.options.find_child("AudioAudition",true,false)
+	var audition:Node=menu.options.find_child("AudioAudition",true,false)
 	var effects:=menu.options.find_child("EffectsAudition",true,false) as Button
 	var warning:=menu.options.find_child("WarningSignalsAudition",true,false) as Button
 	var effect_status:=menu.options.find_child("EffectsAuditionStatus",true,false) as Label
@@ -646,7 +646,7 @@ func check_audio_audition(live:Node,scale:int)->void:
 		await activate(menu.options.get_node("OptionsPages/OptionsPageControls"))
 		check(not is_instance_valid(audition) and not is_instance_valid(player),"Leaving Audio frees actual preview player")
 		await activate(menu.options.get_node("OptionsPages/OptionsPageAudio"))
-		var reentered:=menu.options.find_child("AudioAudition",true,false)
+		var reentered:Node=menu.options.find_child("AudioAudition",true,false)
 		check(reentered!=null and reentered.get("play_count")==0,"Returning to Audio creates fresh silent audition owner")
 	check(store.profile==career,"Auditions preserve exact campaign profile")
 	check(root.get_node("Access").save(original),"Restore exact generated audition settings")
@@ -1248,7 +1248,7 @@ func verify()->void:
 		audio_nav._pause();await process_frame;await process_frame
 		await activate(audio_nav.options.find_child("Settings",true,false))
 		await activate(audio_nav.options.find_child("OptionsPageAudio",true,false))
-		var paused_audition:=audio_nav.options.find_child("AudioAudition",true,false)
+		var paused_audition:Node=audio_nav.options.find_child("AudioAudition",true,false)
 		var paused_effect:=audio_nav.options.find_child("EffectsAudition",true,false) as Button
 		var paused_warning:=audio_nav.options.find_child("WarningSignalsAudition",true,false) as Button
 		var flight_facts:Array=[sortie.run.elapsed_time,sortie.run.primary_tier,sortie.run.missile_charges,sortie.run.passive_shields,sortie.run.score,sortie.run.core_unshielded_contacts]
