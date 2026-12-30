@@ -31,6 +31,13 @@ func motion_offsets(layer)->Array:
 		5:values=[layer.armada_fleet_offset(0),layer.armada_fleet_offset(1)]
 	return values
 
+# Exact current independent decorative speed/period contract from the
+# original layer. This verifies actual offsets even at subpixel phase.
+func expected_motion_offsets(index:int,clock:float)->Array:
+	var contracts:Array=[[1.8,4.1,240.0],[1.15,3.15,180.0],[.8,2.6,360.0],[1.0,2.2,300.0],[.70,1.65,420.0],[1.3,3.25,320.0]]
+	var rates:Array=contracts[index]
+	return [fposmod(clock*float(rates[0]),float(rates[2])),fposmod(clock*float(rates[1]),float(rates[2]))]
+
 func motion_style(scene:Sortie,style:String,moving:bool,phase:float)->void:
 	set_style(scene,style)
 	var settings:Dictionary=live.profile.settings
@@ -72,7 +79,7 @@ func local_ship_metric(scene:Sortie,img:Image,point:Vector2,radius:float)->Dicti
 func capture_motion(scene:Sortie,cue:Dictionary,ticks:int)->void:
 	var layer=scene._core_backdrop
 	var backdrop:Node2D=scene.get_node("Backdrop")
-	var planet:Sprite2D=scene.get_node("Backdrop/Planet")
+	var planet:TextureRect=scene.get_node("Backdrop/Planet")
 	if not check(layer!=null and layer.get_parent()==backdrop and backdrop.z_index<0,"Actual decorative layer behind combat"):return
 	var before:Dictionary=motion_state(scene)
 	var was_processing:bool=scene._fittings.is_processing()
@@ -106,13 +113,21 @@ func capture_motion(scene:Sortie,cue:Dictionary,ticks:int)->void:
 			"density":layer.density,"offsets":motion_offsets(layer),"particle_1":str(layer.particle_position(1)),
 			"full_sha256":region_hash(img,full),"ship":local_ship_metric(scene,img,scene._ship.position,15.0)}
 		check(is_equal_approx(layer.scroll_clock,float(case[3]) if case[2] else 0.0) and layer.density==(24 if case[1]=="low" else 48),"Actual background clock/density "+case[0])
+		var offsets_expected:Array=expected_motion_offsets(layer.index,layer.scroll_clock)
+		check(is_equal_approx(float(metrics.offsets[0]),float(offsets_expected[0])) and is_equal_approx(float(metrics.offsets[1]),float(offsets_expected[1])),"Actual exact independent decorative offsets "+case[0])
+		metrics["expected_offsets"]=offsets_expected
 		# Compare within identical effects style. No claims that Low-vs-
 		# Standard differences are exclusively background changes.
 		if not case[2]:prior_by_style[case[1]]=img
 		else:
 			var static_img:Image=prior_by_style[case[1]]
 			metrics["changed_pixels_vs_static_same_style"]=count_changed(static_img,img,full)
-			check(metrics.changed_pixels_vs_static_same_style>0,"Actual rendered motion differs from static same style")
+			# The actual first Orbital cue is at 1/60s; its fractional
+			# offsets may quantize to zero raster changes. Keep this
+			# sample descriptive, require actual movement at the separately
+			# declared +12s phase in every route and both effects modes.
+			if String(case[0]).ends_with("-phase12"):
+				check(metrics.changed_pixels_vs_static_same_style>0,"Actual +12s moving backdrop differs from static same style")
 		if not cue.is_empty():
 			var arrow:Dictionary=measure_shaft(scene,img,cue)
 			check(arrow.sample_count==4,"Actual authored arrival shaft and backing samples")
@@ -160,7 +175,10 @@ func observe_motion(scene:Sortie)->void:
 	if not scene.run.is_alive() or scene._terminal!=null:
 		motion_coverage.append({"route":scene.sector_id,"status":"not_observed","reason":"left_live_combat_during_search","search_ticks":ticks})
 		return
+	var before_rows:int=motion_rows.size()
 	await capture_motion(scene,selected,ticks)
+	# A runtime-aborted or failed capture cannot claim observed pixels.
+	if not check(motion_rows.size()==before_rows+1,"Actual native route capture completed"):return
 	motion_coverage.append({"route":scene.sector_id,"status":"observed","arrival_observed":not selected.is_empty(),"search_ticks":ticks,"elapsed":scene.run.elapsed_time})
 
 func verify()->void:

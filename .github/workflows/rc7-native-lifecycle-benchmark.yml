@@ -1609,8 +1609,10 @@ jobs:
               $m=$v[0];$moving=$variant -notlike '*-off';$low=$variant -like 'low-*'
               if ($m.motion -ne $moving -or $m.style -ne $(if ($low) {'low'} else {'standard'}) -or $m.density -ne $(if ($low) {24} else {48}) -or $m.full_sha256 -notmatch '^[0-9a-f]{64}$' -or $m.restored_sha256 -ne $row.baseline_sha256 -or $m.offsets.Count -ne 2 -or -not $m.particle_1) { throw 'Actual visual mode/clock/restore invalid' }
               if ($moving) {
-                if ([Math]::Abs($m.actual_clock-$m.decorative_phase) -gt .00001 -or $m.changed_pixels_vs_static_same_style -le 0) { throw 'Actual native moving backdrop not distinct from fixed backdrop' }
+                if ([Math]::Abs($m.actual_clock-$m.decorative_phase) -gt .00001 -or $m.changed_pixels_vs_static_same_style -lt 0) { throw 'Actual native moving backdrop clock or pixel observation invalid' }
+                if ($variant -like '*-phase12' -and $m.changed_pixels_vs_static_same_style -le 0) { throw 'Actual +12s moving backdrop not distinct from fixed backdrop' }
               } elseif ($m.actual_clock -ne 0) { throw 'Actual static backdrop clock not zero' }
+              if ($m.expected_offsets.Count -ne 2 -or [Math]::Abs($m.offsets[0]-$m.expected_offsets[0]) -gt .00001 -or [Math]::Abs($m.offsets[1]-$m.expected_offsets[1]) -gt .00001) { throw 'Actual independent backdrop offsets do not match clock contract' }
               if ($m.ship.roi_sha256 -notmatch '^[0-9a-f]{64}$' -or $m.ship.inner_samples -le 0 -or $m.ship.backing_samples -le 0 -or $m.ship.human_readability_qualified -ne $false) { throw 'Actual ship ROI samples missing' }
               if ($row.actor_id -and ($m.actor.roi_sha256 -notmatch '^[0-9a-f]{64}$' -or $m.actor.position -ne $row.actual_actor_position -or $m.actor.inner_samples -le 0 -or $m.actor.backing_samples -le 0)) { throw 'Actual visible actor ROI samples missing' }
               if ($row.arrival_id -and ($m.arrival.sample_count -ne 4 -or $m.arrival.samples.Count -ne 4 -or $m.arrival.min_ratio -le 0 -or $m.arrival.human_readability_qualified -ne $false)) { throw 'Actual arrival shaft sample missing' }
