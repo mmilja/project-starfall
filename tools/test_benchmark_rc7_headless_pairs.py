@@ -1,13 +1,72 @@
 import sys
+import itertools
+import json
+import re
 import tempfile
 import unittest
 from pathlib import Path
-from benchmark_rc7_headless_pairs import PAIRS, ROOT, case_actions, run_batch, run_command, verify
+from benchmark_rc7_headless_pairs import PAIRS, OPTIONAL_PAIRS, ROOT, case_actions, run_batch, run_command, verify
 from run_rc7_headless_pair_gate import require_passed, run_required_pair
 from unittest.mock import patch
 
 
 class HeadlessPairBenchmarkTest(unittest.TestCase):
+    def test_optional_paced_expert_exact_contract(self):
+        self.assertEqual(set(PAIRS), {"hive", "lab"})
+        expected = (
+            ("r38_expert_pacing_smoke.gd", r"^R38 paced full Expert Bullet actual pairs=12 min=[0-9.]+ max_delta=[0-9.]+ entry=6 pressure_hits=[0-9]+ failures=0$"),
+            ("s16_expert_strategy_campaign_smoke.gd", r"^S16 actual Expert strategic clears=6 defense_cycles=2 lateral_routes=6 failures=0$"),
+        )
+        self.assertEqual(OPTIONAL_PAIRS, {"paced-expert": expected})
+        for (_, marker), line in zip(expected, [
+            "R38 paced full Expert Bullet actual pairs=12 min=121.300 max_delta=0.062 entry=6 pressure_hits=1 failures=0",
+            "S16 actual Expert strategic clears=6 defense_cycles=2 lateral_routes=6 failures=0",
+        ]):
+            self.assertTrue(verify(0, line, marker))
+            self.assertFalse(verify(1, line, marker))
+            self.assertFalse(verify(0, line.replace("failures=0", "failures=1"), marker))
+            self.assertFalse(verify(0, line + "\nSCRIPT ERROR: bad", marker))
+            self.assertFalse(verify(0, line + "\nERROR: bad", marker))
+        with tempfile.TemporaryDirectory() as work:
+            work = Path(work)
+            godot = work / "godot-console.exe"
+            with patch("benchmark_rc7_headless_pairs.run_command") as run:
+                run.return_value = {"passed": True}
+                self.assertTrue(run_batch(case_actions(godot, "paced-expert", work, "optional"), 2)["passed"])
+                self.assertCountEqual([c.args for c in run.call_args_list],
+                    [([str(godot.resolve()), "--headless", "--path", "game", "--fixed-fps", "60", "--script", str(ROOT / "tools" / script), "res://rc/private_core_entry.tscn"], marker, work / f"optional-{Path(script).stem}.log", ROOT) for script, marker in expected])
+
+    def test_optional_label_selection(self):
+        from ci_label_triggers_check import evaluate, group_value, unwrap
+        source = (ROOT / ".github/workflows/rc7-headless-pair-benchmark.yml").read_text()
+        condition, = re.findall(r"^    if: (.+)$", source, re.M)
+        group, = re.findall(r"^  group: (.+)$", source, re.M)
+        matrix, = re.findall(r"^        pair: (.+)$", source, re.M)
+        expression = unwrap(matrix)
+        self.assertTrue(expression.startswith("fromJSON(") and expression.endswith(")"))
+        original, paced = "rc7-headless-pair-benchmark", "rc7-headless-paced-expert"
+        for labels, event, own, added, manual in itertools.product(
+            [[], [original], [paced], [original, paced]], ["labeled", "synchronize", "reopened", "workflow_dispatch"], [False, True],
+            [original, paced, "other"], ["original", "paced-expert"],
+        ):
+            dispatch = event=="workflow_dispatch"
+            context = {"github.event_name":"workflow_dispatch" if dispatch else "pull_request",
+                "github.event.action":None if dispatch else event,
+                "github.event.label.name":added if event=="labeled" else None,
+                "github.event.pull_request.labels.*.name":None if dispatch else labels,
+                "github.event.pull_request.head.repo.full_name":None if dispatch else ("mmilja/project-starfall" if own else "fork/project-starfall"),
+                "github.event.pull_request.number":None if dispatch else 516,
+                "github.repository":"mmilja/project-starfall", "github.ref":"refs/heads/cycle5", "github.run_id":9865,
+            }
+            valid = dispatch or (own and ((original in labels and (event!="labeled" or added==original)) or (paced in labels and (event!="labeled" or added==paced))))
+            self.assertEqual(bool(evaluate(unwrap(condition),context)), valid)
+            key=group_value(group,context)
+            self.assertEqual(key,"rc7-headless-pair-"+(context["github.ref"] if dispatch else "516") if valid else "rc7-headless-pair-ignored-9865")
+            if valid:
+                actual = json.loads(evaluate(expression[len("fromJSON("):-1].replace("inputs.pair_set",repr(manual)),context))
+                expected = (["paced-expert"] if manual=="paced-expert" else ["hive","lab"]) if dispatch else (["paced-expert"] if event=="labeled" and added==paced else ["hive","lab"] if event=="labeled" else (["hive","lab"] if original in labels else []) + (["paced-expert"] if paced in labels else []))
+                self.assertEqual(actual,expected)
+
     def test_exact_gate_markers(self):
         good = ('S13b2 actual Hive return clears=2 failures=0',
                 'S13c actual Hive demo clears=2 collected=1 banked=1 failures=0',

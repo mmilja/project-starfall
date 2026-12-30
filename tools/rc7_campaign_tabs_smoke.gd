@@ -161,6 +161,35 @@ func check_cards(shell:Node,normal:bool,scroll:ScrollContainer)->void:
 		if group!=null:
 			for choice in group.find_children("*","Button",true,false):
 				check(not choice.accessibility_name.is_empty() and not choice.accessibility_description.is_empty(),"Accessible specialization "+slot)
+			for path in ["Stock","A","B"]:
+				var choice:=group.get_node("Choice"+path+"/Select"+path) as Button
+				var effect:=group.get_node("Choice"+path+"/Effect") as Label
+				if choice.disabled:
+					check(not choice.tooltip_text.is_empty() and choice.tooltip_text in effect.text,"Unavailable path reason visible without hover")
+					var before_path:=adapter.selected
+					choice.pressed.emit()
+					check(adapter.selected==before_path,"Disabled specialization cannot change selected draft")
+			if slot=="Utility":
+				var original_utility:=picker.selected
+				var original_path:=adapter.selected
+				var focus_idx:=-1
+				for i in picker.item_count:
+					if picker.get_item_metadata(i)=="reflection_lens" and not picker.is_item_disabled(i):focus_idx=i;break
+				if focus_idx>=0:
+					picker.get_popup().index_pressed.emit(focus_idx)
+					var unavailable:=group.get_node("ChoiceStock/SelectStock") as Button
+					var effect:=group.get_node("ChoiceStock/Effect") as Label
+					check(unavailable.disabled and unavailable.tooltip_text in effect.text and effect.visible,"Actual owned Focus Lens exposes unavailable Stock reason")
+					var before:=adapter.selected
+					unavailable.pressed.emit()
+					check(adapter.selected==before,"Actual disabled Focus path cannot be selected")
+					if normal and scale==175:
+						scroll.ensure_control_visible(effect);await process_frame;await process_frame
+						check(scroll.get_global_rect().encloses(effect.get_global_rect()),"Actual unavailable reason fully visible at 175%")
+						await capture_panel("hangar-unavailable-utility-175")
+					picker.get_popup().index_pressed.emit(original_utility)
+					if not adapter.is_item_disabled(original_path):adapter.select(original_path);adapter.item_selected.emit(original_path)
+
 		if slot=="Secondary" and adapter!=null and group!=null:
 			var a:Button=group.get_node("ChoiceA/SelectA")
 			var stock:Button=group.get_node("ChoiceStock/SelectStock")
@@ -173,6 +202,21 @@ func check_cards(shell:Node,normal:bool,scroll:ScrollContainer)->void:
 				if original!=0:
 					var chosen:String=adapter.get_item_metadata(original)
 					await activate(group.get_node("Choice"+chosen+"/Select"+chosen))
+
+	var compare:=shell.find_child("CompareEquippedFit",true,false) as Button
+	var comparison:=shell.find_child("FitComparison",true,false) as Label
+	check(compare!=null and comparison!=null and compare.text=="Compare with equipped" and not comparison.visible and "Collapsed" in compare.accessibility_description,"Equipment comparison is clearly collapsed")
+	if compare!=null and comparison!=null:
+		await activate(compare)
+		check(compare.text=="Hide comparison" and comparison.visible and "Expanded" in compare.accessibility_description and not comparison.text.is_empty(),"Actual comparison discloses expanded content")
+		var rank:=shell.find_child("PreviewWeaponTier",true,false) as SpinBox
+		var original_rank:=rank.value
+		rank.value=30;await process_frame
+		check(comparison.visible and not comparison.text.is_empty(),"Visible comparison refreshes on preview tier selection")
+		rank.value=original_rank
+		await activate(compare)
+		check(compare.text=="Compare with equipped" and not comparison.visible and "Collapsed" in compare.accessibility_description,"Actual comparison collapses consistently")
+
 
 
 func check_fixed_header(shell:Node,launch:Button,back:Button,scroll:ScrollContainer)->void:
@@ -246,11 +290,28 @@ func verify()->void:
 		var bindings:Dictionary=live.profile.settings.duplicate(true)
 		identity._capture("primary_fire")
 		check(identity.capture=="primary_fire","Binding capture active")
+		check(identity.message.visible and identity._menu_scroll.is_ancestor_of(identity.message),"Binding feedback remains visible near the actual binding row")
 		await joy(JOY_BUTTON_A)
 		check(identity.capture=="primary_fire" and live.profile.settings==bindings,"A during capture never binds or activates a second action")
 		await joy(JOY_BUTTON_B)
 		check(identity.capture.is_empty() and live.profile.settings==bindings,"B cancels capture without modifying saved mappings")
+		check(not identity.message.visible and identity.message.get_parent()==identity.options,"Capture cancellation clears and restores pinned feedback slot")
 		await capture_panel("settings-controls-%d"%scale)
+		if scale==175:
+			identity._settings("Audio");await process_frame;await process_frame
+			var saved_audio:Dictionary=live.profile.settings.duplicate(true)
+			var music:=identity.options.find_child("Music",true,false) as HSlider
+			var previous:=music.value
+			var path:String=live.save_path
+			live.save_path="user://nonexistent-settings-drag-directory/settings.save"
+			music.value=22.0 if previous!=22.0 else 23.0
+			live.save_path=path
+			await process_frame;await process_frame
+			check(identity.message.visible and root.get_visible_rect().encloses(identity.message.get_global_rect()) and not identity._menu_scroll.is_ancestor_of(identity.message) and music.value==previous,"Native-scale failure is pinned and rolls back")
+			await capture_panel("settings-save-failure-175")
+			music.value=25.0 if previous!=25.0 else 26.0
+			check(not identity.message.visible and identity.message.text.is_empty(),"Retry clears pinned save failure")
+			check(root.get_node("Access").save(saved_audio),"Restore generated audio settings")
 		# Actual saved high-contrast control recolors this page immediately,
 		# preserving the independently adjusted warning preview and focus.
 		identity._settings("Accessibility");await process_frame;await process_frame
@@ -745,6 +806,7 @@ func verify()->void:
 		else:await activate(back)
 		await process_frame;await process_frame
 		check(current_scene!=lab and current_scene.options.has_node("TestLab") and current_scene.options.get_node("TestLab").has_focus(),"Actual Lab Back restores Extras focus")
+	check(not ResourceLoader.has_cached("res://rc/art/flight_console.svg"),"Legacy artwork remains unloaded after current UI paths")
 	current_scene.queue_free();await process_frame;await process_frame
 	boot.free()
 	store.free();print("CAMPAIGN TABS checks=",checks," failures=",failures);quit(int(failures>0))

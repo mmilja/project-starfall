@@ -69,6 +69,25 @@ jobs:
             "$GODOT_EXACT" --headless --main-pack "$RUNNER_TEMP/menu-pack/ProjectStarfall.pck" --script "$GITHUB_WORKSPACE/tools/rc7_console_identity_smoke.gd" 2>&1 | tee "$RUNNER_TEMP/identity.log"
           grep -Eq '^IDENTITY checks=[0-9]+ failures=0$' "$RUNNER_TEMP/identity.log"
           if grep -Eq '^SCRIPT ERROR:|^ERROR:' "$RUNNER_TEMP/identity.log"; then exit 1; fi
+      - name: Verify current and legacy console backdrop branches
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/console-backdrop-profile"
+          XDG_DATA_HOME="$RUNNER_TEMP/console-backdrop-profile" XDG_CONFIG_HOME="$RUNNER_TEMP/console-backdrop-profile" XDG_CACHE_HOME="$RUNNER_TEMP/console-backdrop-profile" \
+            "$GODOT_EXACT" --headless --main-pack "$RUNNER_TEMP/menu-pack/ProjectStarfall.pck" --script "$GITHUB_WORKSPACE/tools/rc7_console_backdrop_probe.gd" 2>&1 | tee "$RUNNER_TEMP/console-backdrop.log"
+          grep -q '^RC7 CONSOLE BACKDROP branches=2 failures=0$' "$RUNNER_TEMP/console-backdrop.log"
+          if grep -Eq '^SCRIPT ERROR:|^ERROR:' "$RUNNER_TEMP/console-backdrop.log"; then exit 1; fi
+      - name: Verify actual current nine-beat practice and prompt changes
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/current-practice-profile"
+          XDG_DATA_HOME="$RUNNER_TEMP/current-practice-profile" XDG_CONFIG_HOME="$RUNNER_TEMP/current-practice-profile" XDG_CACHE_HOME="$RUNNER_TEMP/current-practice-profile" \
+            "$GODOT_EXACT" --headless --main-pack "$RUNNER_TEMP/menu-pack/ProjectStarfall.pck" --fixed-fps 60 --script "$GITHUB_WORKSPACE/tools/c14_core_practice_smoke.gd" 2>&1 | tee "$RUNNER_TEMP/current-practice.log"
+          grep -q '^Q16 hands-on practice timed source, shield impact, rail and pause passed$' "$RUNNER_TEMP/current-practice.log"
+          grep -q '^C14 optional briefing, all live Core practice beats, skip and no bank passed$' "$RUNNER_TEMP/current-practice.log"
+          if grep -Eq '^SCRIPT ERROR:|^ERROR:' "$RUNNER_TEMP/current-practice.log"; then exit 1; fi
       - name: Verify identical synthesized sound cues
         shell: bash
         run: |

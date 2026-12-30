@@ -119,4 +119,20 @@ func measure()->void:
 				var warning_sample:Button=body.find_child("WarningSampleToggle",true,false)
 				var background:Control=body.find_child("BackgroundBrightness",true,false)
 				check(warning_sample!=null and background!=null and warning_sample.get_index()<background.get_parent().get_parent().get_parent().get_index(),"Warning sample is grouped with visibility before scenery")
+
+	live.profile.settings["UI scale"]=175
+	menu._settings("Audio");await process_frame;await process_frame
+	var music:=menu.options.find_child("Music",true,false) as HSlider
+	var prior:float=music.value
+	var original_path:String=live.save_path
+	live.save_path="user://nonexistent-settings-drag-directory/settings.save"
+	music.drag_started.emit();music.value=20.0 if prior!=20.0 else 21.0;music.drag_ended.emit(true)
+	live.save_path=original_path
+	await process_frame;await process_frame
+	check(menu.message.visible and "Save failed" in menu.message.text and root.get_visible_rect().encloses(menu.message.get_global_rect()) and not menu._menu_scroll.is_ancestor_of(menu.message),"Actual save failure remains pinned and visible at 175%")
+	check(music.value==prior and live.profile.settings.get("Music")==prior,"High-scale save failure restores exact committed value")
+	var new_level:=25.0 if prior!=25.0 else 26.0
+	music.value=new_level
+	check(not menu.message.visible and menu.message.text.is_empty() and live.profile.settings.get("Music")==new_level,"Successful retry clears stale feedback")
+	check(absf(AudioServer.get_bus_volume_db(bus)-linear_to_db(new_level/100.0))<.01 and live.load_profile()==OK and live.profile.settings.get("Music")==new_level,"Successful retry retains exact audio and disk state")
 	current_scene.queue_free();await process_frame;await process_frame;store.free();print("SETTINGS DRAG failures=%d"%failures);quit(int(failures>0))

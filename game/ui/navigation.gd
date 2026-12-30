@@ -584,6 +584,7 @@ func _clear() -> void:
 	display_countdown = null
 	display_effective = null
 	message.text = ""
+	message.visible = true
 
 
 func _button(label: String, callback: Callable, parent: Control = null) -> Button:
@@ -976,6 +977,7 @@ func _private_fit_details() -> void:
 func _refresh_compare_stats() -> void:
 	if not is_instance_valid(_private_fit_compare): return
 	_private_fit_compare.visible = _compare_open
+	if _current_ceramic():CampaignFitView.refresh_comparison_disclosure(options.find_child("CompareEquippedFit",true,false) as Button,_compare_open)
 	if _compare_open:
 		_private_fit_compare.text = CampaignFitView.compare_at_rank(CoreFit.current_draft(_core_campaign_store), _fit_draft, _private_preview_tier,_core_campaign_store.profile.owned_modules)
 
@@ -1372,8 +1374,11 @@ func _private_settings(page: String, focus_name: String) -> void:
 	reset.disabled = settings_page == "Display" and not display.available()
 	options.add_child(message)
 	if _current_ceramic():
-		# Keep page navigation and Back reachable while large-scale settings scroll.
-		_pin_fit_header(3,"SettingsBody")
+		# Keep page navigation, Back and save feedback reachable while large-scale settings scroll.
+		options.move_child(message,3)
+		message.name="SettingsFeedback"
+		_settings_feedback("")
+		_pin_fit_header(4,"SettingsBody")
 	var focus := body.find_child(focus_name,true,false) as Control if not focus_name.is_empty() else null
 	if focus == null: focus = tabs.get_node("OptionsPage" + settings_page) as Control
 	focus.grab_focus()
@@ -1584,9 +1589,20 @@ func _display_finished() -> void:
 		_settings("Display")
 
 
+func _settings_feedback(text:String)->void:
+	message.text=text
+	if not _current_ceramic() or not settings_open:return
+	if capture.is_empty() and message.get_parent()!=options:
+		message.reparent(options,false)
+		options.move_child(message,3)
+	message.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	message.add_theme_color_override("font_color",RCConsole.AMBER)
+	message.add_theme_font_size_override("font_size",roundi(16*_scale_percent/100.0))
+	message.visible=not text.is_empty()
+
 func _capture(action: String) -> void:
 	capture = action
-	message.text = "Press a key or mouse button. Esc or controller B cancels." if _current_ceramic() else "Press a key or mouse button. Escape cancels."
+	_settings_feedback("Press a key or mouse button. Esc or controller B cancels." if _current_ceramic() else "Press a key or mouse button. Escape cancels.")
 	if _current_ceramic():
 		var binding:=options.find_child("Binding"+action.to_pascal_case(),true,false) as Button
 		if binding!=null:
@@ -1598,7 +1614,12 @@ func _capture(action: String) -> void:
 				message.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 				message.add_theme_color_override("font_color",RCConsole.AMBER)
 				message.add_theme_font_size_override("font_size",roundi(16*_scale_percent/100.0))
-				_menu_scroll.ensure_control_visible.call_deferred(message)
+				_ensure_settings_feedback_visible.call_deferred()
+
+
+func _ensure_settings_feedback_visible()->void:
+	if is_instance_valid(message) and message.visible and _menu_scroll.is_ancestor_of(message):
+		_menu_scroll.ensure_control_visible(message)
 
 
 func _restore() -> void:
@@ -1613,14 +1634,15 @@ func _restore() -> void:
 			apply_pause_scale()
 		_settings(settings_page)
 	else:
-		message.text = "Save failed. Try again."
+		_settings_feedback("Save failed. Try again.")
 
 func _set_value(key: String, value: Variant) -> bool:
 	var values: Dictionary = get_node("/root/LocalProfile").profile.settings.duplicate()
 	values[key] = value
 	if get_node("/root/Access").save(values):
+		if _current_ceramic() and settings_open:_settings_feedback("")
 		return true
-	message.text = "Save failed. Try again."
+	_settings_feedback("Save failed. Try again.")
 	return false
 
 
@@ -1647,7 +1669,7 @@ func _input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 			if menu_cancel:
 				capture=""
-				message.text=""
+				_settings_feedback("")
 			return
 		if not (event is InputEventKey or event is InputEventMouseButton):
 			return
@@ -1656,13 +1678,13 @@ func _input(event: InputEvent) -> void:
 			return
 		if event is InputEventKey and (event.keycode == KEY_ESCAPE or event.physical_keycode == KEY_ESCAPE):
 			capture = ""
-			message.text = ""
+			_settings_feedback("")
 			return
 		var core_controls := _core_controls_active()
 		for action in get_node("/root/Access").ACTIONS:
 			if action != capture and event.is_action(_controls_action(action)):
 				var caption:String={"steer_left":"Move left","steer_right":"Move right","primary_fire":"Primary weapon","secondary_fire":"Secondary weapon","drill_pause":"Pause / Resume"}.get(action,action.capitalize()) if _current_ceramic() else action.capitalize()
-				message.text = "Already used by %s. Choose another input." % caption
+				_settings_feedback("Already used by %s. Choose another input." % caption)
 				return
 		var settings: Dictionary = get_node("/root/Access").Preferences.sanitized(get_node("/root/LocalProfile").profile.settings)
 		var bindings: Dictionary = settings.get(capture, {}).duplicate()

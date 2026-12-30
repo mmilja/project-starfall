@@ -3,6 +3,11 @@ name: RC7 headless pair benchmark
 on:
   workflow_dispatch:
     inputs:
+      pair_set:
+        description: Optional pair group
+        type: choice
+        options: ['original', 'paced-expert']
+        default: 'original'
       repeats:
         description: Counterbalanced repeats per pair
         type: choice
@@ -12,7 +17,7 @@ on:
     types: [labeled, synchronize, reopened]
 
 concurrency:
-  group: rc7-headless-pair-${{ (github.event_name == 'workflow_dispatch' || (github.event.pull_request.head.repo.full_name == github.repository && contains(github.event.pull_request.labels.*.name, 'rc7-headless-pair-benchmark') && (github.event.action != 'labeled' || github.event.label.name == 'rc7-headless-pair-benchmark'))) && (github.event.pull_request.number || github.ref) || format('ignored-{0}', github.run_id) }}
+  group: rc7-headless-pair-${{ (github.event_name == 'workflow_dispatch' || (github.event.pull_request.head.repo.full_name == github.repository && ((contains(github.event.pull_request.labels.*.name, 'rc7-headless-pair-benchmark') && (github.event.action != 'labeled' || github.event.label.name == 'rc7-headless-pair-benchmark')) || (contains(github.event.pull_request.labels.*.name, 'rc7-headless-paced-expert') && (github.event.action != 'labeled' || github.event.label.name == 'rc7-headless-paced-expert'))))) && (github.event.pull_request.number || github.ref) || format('ignored-{0}', github.run_id) }}
   cancel-in-progress: true
 
 permissions:
@@ -21,12 +26,12 @@ permissions:
 # Opt-in source verification timing only. Not a mandatory gate or a package workflow.
 jobs:
   headless-pair:
-    if: github.event_name == 'workflow_dispatch' || (github.event.pull_request.head.repo.full_name == github.repository && contains(github.event.pull_request.labels.*.name, 'rc7-headless-pair-benchmark') && (github.event.action != 'labeled' || github.event.label.name == 'rc7-headless-pair-benchmark'))
+    if: github.event_name == 'workflow_dispatch' || (github.event.pull_request.head.repo.full_name == github.repository && ((contains(github.event.pull_request.labels.*.name, 'rc7-headless-pair-benchmark') && (github.event.action != 'labeled' || github.event.label.name == 'rc7-headless-pair-benchmark')) || (contains(github.event.pull_request.labels.*.name, 'rc7-headless-paced-expert') && (github.event.action != 'labeled' || github.event.label.name == 'rc7-headless-paced-expert'))))
     runs-on: windows-2022
     strategy:
       fail-fast: false
       matrix:
-        pair: [hive, lab]
+        pair: ${{ fromJSON((github.event_name == 'workflow_dispatch' && inputs.pair_set == 'paced-expert' && '["paced-expert"]') || (github.event_name == 'pull_request' && github.event.action == 'labeled' && github.event.label.name == 'rc7-headless-paced-expert' && '["paced-expert"]') || (github.event_name == 'pull_request' && github.event.action != 'labeled' && contains(github.event.pull_request.labels.*.name, 'rc7-headless-paced-expert') && contains(github.event.pull_request.labels.*.name, 'rc7-headless-pair-benchmark') && '["hive","lab","paced-expert"]') || (github.event_name == 'pull_request' && github.event.action != 'labeled' && contains(github.event.pull_request.labels.*.name, 'rc7-headless-paced-expert') && '["paced-expert"]') || '["hive","lab"]') }}
     env:
       GODOT_VERSION: '4.7.2'
     steps:
