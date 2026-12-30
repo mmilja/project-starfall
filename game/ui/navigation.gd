@@ -1324,11 +1324,11 @@ func _private_settings(page: String, focus_name: String) -> void:
 			_display_page(body)
 		"Controls":
 			_settings_section(body,"Firing","controls")
-			var mode := _display_choice(body, "Primary firing", "PrimaryFireMode", ["Hold", "Toggle"], values.get("Primary fire mode", "Hold"))
+			var mode := _display_choice(body, "Primary firing", "PrimaryFireMode", ["Hold", "Toggle"], values.get("Primary fire mode", "Hold"), "Hold: keep pressed. Toggle: press to start or stop. Pause and retry stop fire." if _current_ceramic() else "")
 			mode.item_selected.connect(func(index: int):
 				if not _set_value("Primary fire mode", mode.get_item_text(index)):
 					mode.select(1 if get_node("/root/LocalProfile").profile.settings.get("Primary fire mode", "Hold") == "Toggle" else 0))
-			mode.tooltip_text = "Pause and retry stop toggle fire."
+			if not _current_ceramic():mode.tooltip_text = "Pause and retry stop toggle fire."
 			_settings_section(body,"Bindings","controls")
 			var names := {"steer_left":"Move left", "steer_right":"Move right", "primary_fire":"Primary weapon", "secondary_fire":"Secondary weapon", "drill_pause":"Pause / Resume"}
 			for action: String in names:
@@ -1348,6 +1348,7 @@ func _private_settings(page: String, focus_name: String) -> void:
 					if combat:
 						get_parent().apply_ui_scale()
 						apply_pause_scale()
+				elif _current_ceramic():scale.select([100,125,150,175].find(get_node("/root/LocalProfile").profile.settings.get("UI scale",100)))
 				else: _settings("Accessibility", "UIScale"))
 			var sample := VBoxContainer.new()
 			var preview := _button("Preview warnings", func(): sample.visible = not sample.visible, body)
@@ -1362,8 +1363,11 @@ func _private_settings(page: String, focus_name: String) -> void:
 				flags[key] = values.get(key, access.Preferences.DEFAULTS[key])
 				_setting_toggle(body,key,"",flags)
 			_setting_slider(body,"Background Brightness","Dim scenery without hiding threats.",values.get("Background Brightness",100),20.0)
-			_display_choice(body,"Gameplay effects","GameplayEffects",["Standard","Low"],values.get("Gameplay Effects","Standard")).item_selected.connect(func(index: int):
-				if not _set_value("Gameplay Effects",["Standard","Low"][index]): _settings("Accessibility","GameplayEffects"))
+			var effects:=_display_choice(body,"Gameplay effects","GameplayEffects",["Standard","Low"],values.get("Gameplay Effects","Standard"))
+			effects.item_selected.connect(func(index: int):
+				if not _set_value("Gameplay Effects",["Standard","Low"][index]):
+					if _current_ceramic():effects.select(["Standard","Low"].find(get_node("/root/LocalProfile").profile.settings.get("Gameplay Effects","Standard")))
+					else:_settings("Accessibility","GameplayEffects"))
 		"Audio":
 			var help := {"Music":"","Effects":"","Warning Signals":"Follows Effects until adjusted." if _current_ceramic() and not values.has("Warning Signals") else "Independent of effects."}
 			for bus: String in access.BUSES:
@@ -1438,7 +1442,7 @@ func _display_label(parent: Control, content: String) -> Label:
 	return label
 
 
-func _display_choice(parent: Control, title: String, node_name: String, choices: Array, selected: Variant) -> OptionButton:
+func _display_choice(parent: Control, title: String, node_name: String, choices: Array, selected: Variant, help := "") -> OptionButton:
 	var private := preload("res://rc/private_scope.gd").valid() and settings_open
 	if not private: _display_label(parent, title)
 	var item := OptionButton.new()
@@ -1453,7 +1457,7 @@ func _display_choice(parent: Control, title: String, node_name: String, choices:
 		item.set_item_metadata(item.item_count - 1, value)
 		if value == selected:
 			item.select(item.item_count - 1)
-	if private: _setting_row(parent, title, "", item)
+	if private: _setting_row(parent, title, help, item)
 	else: parent.add_child(item)
 	return item
 

@@ -1,0 +1,59 @@
+name: RC7 certified worker benchmark
+
+on:
+  workflow_dispatch:
+  pull_request:
+    types: [labeled, synchronize, reopened]
+
+concurrency:
+  # Skipped label events get an isolated group: workflow concurrency
+  # acts before job-level if, so they cannot cancel an active exact-head proof.
+  group: rc7-cert-worker-benchmark-${{ (github.event_name == 'workflow_dispatch' || (github.event.pull_request.head.repo.full_name == github.repository && contains(github.event.pull_request.labels.*.name, 'rc7-cert-worker-benchmark') && (github.event.action != 'labeled' || github.event.label.name == 'rc7-cert-worker-benchmark'))) && (github.event.pull_request.number || github.ref) || format('ignored-{0}', github.run_id) }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+# Opt-in measurement only. All graph bytes and temporary packs stay on the runner.
+jobs:
+  certified-worker-benchmark:
+    if: github.event_name == 'workflow_dispatch' || (github.event.pull_request.head.repo.full_name == github.repository && contains(github.event.pull_request.labels.*.name, 'rc7-cert-worker-benchmark') && (github.event.action != 'labeled' || github.event.label.name == 'rc7-cert-worker-benchmark'))
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Install exact Godot editor and export template
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $version = '4.7.2'
+          $release = "https://github.com/godotengine/godot-builds/releases/download/$version-stable"
+          $editorZip = Join-Path $env:RUNNER_TEMP 'godot.zip'
+          $templates = Join-Path $env:RUNNER_TEMP 'templates.tpz'
+          curl.exe --fail --silent --show-error --location --retry 2 "$release/Godot_v$version-stable_win64.exe.zip" --output $editorZip
+          if ($LASTEXITCODE -ne 0) { throw 'Editor download failed' }
+          curl.exe --fail --silent --show-error --location --retry 2 "$release/Godot_v$version-stable_export_templates.tpz" --output $templates
+          if ($LASTEXITCODE -ne 0) { throw 'Template download failed' }
+          Expand-Archive $editorZip (Join-Path $env:RUNNER_TEMP 'godot')
+          $editor = (Get-ChildItem (Join-Path $env:RUNNER_TEMP 'godot') -Recurse -Filter '*_console.exe' | Select-Object -First 1).FullName
+          if (-not $editor) { throw 'Console editor absent' }
+          $templateDir = Join-Path $env:APPDATA "Godot/export_templates/$version.stable"
+          New-Item -ItemType Directory -Force $templateDir | Out-Null
+          python -c "import shutil,sys,zipfile; from pathlib import Path; z=zipfile.ZipFile(sys.argv[1]); n='windows_release_x86_64.exe'; shutil.copyfileobj(z.open('templates/'+n),(Path(sys.argv[2])/n).open('wb'))" $templates $templateDir
+          if ($LASTEXITCODE -ne 0) { throw 'Template extraction failed' }
+          "GODOT_EDITOR=$editor" | Out-File $env:GITHUB_ENV -Append
+      - name: Compare exact certified generation with two and four workers
+        shell: pwsh
+        env:
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          python tools/benchmark_rc7_certified_workers.py --godot "$env:GODOT_EDITOR" --expected-head "$env:HEAD_SHA" --output "$env:RUNNER_TEMP/cert-worker-evidence"
+          if ($LASTEXITCODE -ne 0) { throw 'Worker timing proof failed' }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rc7-cert-worker-timing-${{ github.event.pull_request.head.sha || github.sha }}
+          path: ${{ runner.temp }}/cert-worker-evidence/worker-timing.json
+          if-no-files-found: warn
+          retention-days: 7

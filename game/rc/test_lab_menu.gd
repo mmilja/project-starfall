@@ -12,6 +12,7 @@ var sector: OptionButton
 var rank: SpinBox
 var calibration:CheckButton
 var boss: CheckButton
+var boss_hint:Label
 var isolate:CheckButton
 var seed_text:LineEdit
 var packet:OptionButton
@@ -23,6 +24,7 @@ var _packet_preview_key:Array=[]
 var _packet_load_pending:=false
 var _packet_load_generation:=0
 var _launch_pending:=false
+const ORDINARY_DRAFT_META:=&"starfall_lab_ordinary_menu_draft"
 const PACKET_CACHE_META:=&"starfall_lab_packet_preview_cache"
 const PACKET_CACHE_LIMIT:=4
 var pickers := {}
@@ -74,6 +76,8 @@ func _ready() -> void:
 		calibration.text="L42 finite test" if Lab.selected_calibration()==20 else "Calibrated "+_calibration_name()
 		calibration.tooltip_text=_calibration_name()+" calibrated encounters"
 	boss = CheckButton.new();boss.text="Boss only";page.add_child(boss)
+	if Scope.cyclic_active():
+		boss_hint=Label.new();boss_hint.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;boss_hint.add_theme_color_override("font_color",ThemeRC.MUTED);page.add_child(boss_hint)
 	isolate=CheckButton.new();isolate.text="Isolated encounter";page.add_child(isolate)
 	packet_controls=VBoxContainer.new();packet_controls.add_theme_constant_override("separation",6);page.add_child(packet_controls)
 	var seed_label:=Label.new();seed_label.text="Repeatable seed (1–999999999)";seed_label.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;packet_controls.add_child(seed_label)
@@ -142,7 +146,8 @@ func _ready() -> void:
 	load_packets.pressed.connect(_request_packets if Scope.cyclic_active() else _load_packets)
 	packet.item_selected.connect(func(_i):_refresh())
 	for picker in pickers.values():picker.item_selected.connect(func(_i):_refresh())
-	_restore_isolated()
+	if Scope.cyclic_active() and not store.has_meta("starfall_encounter_lab_options"):_restore_ordinary()
+	else:_restore_isolated()
 	_mode_changed();mode.grab_focus()
 
 func _input(event:InputEvent)->void:
@@ -182,7 +187,11 @@ func _choice(title:String, ids:Array) -> OptionButton:
 func _mode_changed() -> void:
 	var selected:String=mode.get_selected_metadata()
 	boss.disabled=selected==Lab.STRESS_MODE or calibration.button_pressed
-	if Scope.cyclic_active():boss.tooltip_text=("Turn off calibrated encounters to practice only the boss." if calibration.button_pressed else "Boss-only practice is unavailable in the experimental pressure test.") if boss.disabled else "Practice the sector boss without earlier waves."
+	if Scope.cyclic_active():
+		boss.tooltip_text=("Turn off calibrated encounters to practice only the boss." if calibration.button_pressed else "Boss-only practice is unavailable in the experimental pressure test.") if boss.disabled else "Practice the sector boss without earlier waves."
+		boss_hint.text=boss.tooltip_text
+		boss_hint.visible=boss.disabled
+		boss.accessibility_description=boss.tooltip_text
 	if boss.disabled:boss.set_pressed_no_signal(false)
 	rank.max_value=30 if selected in ["Expert","Expert Bullet Hell"] else 20
 	sector.disabled=false
@@ -275,6 +284,21 @@ func _select_metadata(picker:OptionButton,value)->void:
 	for i in picker.item_count:
 		if picker.get_item_metadata(i)==value:picker.select(i);return
 
+func _restore_ordinary()->void:
+	# Presentation-only selections on the disposable Lab store. Launch still
+	# uses the ordinary fitting, source and admission checks.
+	var old:Dictionary=store.get_meta(ORDINARY_DRAFT_META,{})
+	if old.is_empty():return
+	_select_metadata(mode,old.mode);_select_metadata(sector,old.route)
+	rank.max_value=30 if old.mode in ["Expert","Expert Bullet Hell"] else 20
+	rank.value=old.rank
+	calibration.set_pressed_no_signal(old.get("pressure_revision",0)==Lab.selected_calibration())
+	boss.set_pressed_no_signal(old.boss)
+	seed_text.text=old.seed
+	for slot in ["primary","secondary","utility"]:_select_metadata(pickers[slot],old.draft.gear[slot])
+	_select_metadata(pickers.secondary_path,old.draft.secondary_path)
+	_select_metadata(pickers.utility_path,old.draft.utility_path)
+
 func _restore_isolated()->void:
 	var old:Dictionary=store.get_meta("starfall_encounter_lab_options",{})
 	if old.is_empty():return
@@ -317,7 +341,10 @@ func _refresh() -> void:
 	if Scope.cyclic_active():_refresh_path_labels(next)
 	status.text="" if info.ok else (FitView.utility_incompatibility(next,info.reason) if Scope.cyclic_active() else info.reason)
 	var selected:=isolate.button_pressed and packet.selected>=0 and not packet_preview.is_empty() and _packet_preview_key==_preview_key()
-	if Scope.cyclic_active():load_packets.disabled=_packet_load_pending or not _seed_valid()
+	if Scope.cyclic_active():
+		load_packets.disabled=_packet_load_pending or not _seed_valid()
+		packet.disabled=_packet_load_pending or not selected
+		packet.accessibility_description="Choose an encounter packet." if not packet.disabled else "Load packets for a valid seed first."
 	if isolate.button_pressed:
 		if Scope.cyclic_active() and not _seed_valid():
 			packet_hint.text="Enter a whole number from 1 to 999999999."
@@ -375,10 +402,14 @@ func _launch() -> void:
 		var spec:=EncounterLab.choose_preview(packet_preview,chosen,route,_seed_number(),row.wave,_pressure_revision())
 		if spec.is_empty():return
 		scene=Lab.mount_encounter_spec(store,int(rank.value),fitting,spec)
-		if scene!=null:store.set_meta("starfall_encounter_lab_options",{"mode":chosen,"route":route,"rank":int(rank.value),"draft":fitting.duplicate(true),"number":_seed_number(),"wave":row.wave,"pressure_revision":_pressure_revision()})
+		if scene!=null:
+			if Scope.cyclic_active() and store.has_meta(ORDINARY_DRAFT_META):store.remove_meta(ORDINARY_DRAFT_META)
+			store.set_meta("starfall_encounter_lab_options",{"mode":chosen,"route":route,"rank":int(rank.value),"draft":fitting.duplicate(true),"number":_seed_number(),"wave":row.wave,"pressure_revision":_pressure_revision()})
 	else:
 		scene=Lab.mount_current(store,chosen,route,int(rank.value),fitting,boss.button_pressed,_pressure_revision())
-		if scene!=null:store.remove_meta("starfall_encounter_lab_options")
+		if scene!=null:
+			store.remove_meta("starfall_encounter_lab_options")
+			if Scope.cyclic_active():store.set_meta(ORDINARY_DRAFT_META,{"mode":chosen,"route":route,"rank":int(rank.value),"draft":fitting.duplicate(true),"seed":seed_text.text,"boss":boss.button_pressed,"pressure_revision":_pressure_revision()})
 	if scene==null:
 		status.text="Unavailable test fitting or source"
 		status.show()

@@ -287,6 +287,10 @@ func verify()->void:
 		await joy(JOY_BUTTON_B)
 		check(identity.options.has_node("Campaign") and identity.options.get_node("Campaign").has_focus(),"Controller B returns to main menu with focus")
 		identity._settings("Controls");await process_frame;await process_frame
+		var firing:=identity.options.find_child("PrimaryFireMode",true,false) as OptionButton
+		check("Hold: keep pressed." in firing.accessibility_description and "Toggle: press to start or stop." in firing.accessibility_description,"Visible accessible firing behavior")
+		check(not firing.get_parent().find_children("SettingHelp","Label",true,false).is_empty(),"Firing guidance is not hover-only")
+		if scale==175:await capture_panel("settings-firing-help-175")
 		var bindings:Dictionary=live.profile.settings.duplicate(true)
 		identity._capture("primary_fire")
 		check(identity.capture=="primary_fire","Binding capture active")
@@ -315,6 +319,25 @@ func verify()->void:
 		# Actual saved high-contrast control recolors this page immediately,
 		# preserving the independently adjusted warning preview and focus.
 		identity._settings("Accessibility");await process_frame;await process_frame
+		if scale==175:
+			var prior_settings:Dictionary=live.profile.settings.duplicate(true)
+			var original_save_path:String=live.save_path
+			for picker_name in ["UIScale","GameplayEffects"]:
+				var picker:=identity.options.find_child(picker_name,true,false) as OptionButton
+				var previous_index:int=picker.selected
+				var next_index:int=(previous_index+1)%picker.item_count
+				picker.grab_focus();await process_frame
+				live.save_path="user://nonexistent-settings-drag-directory/settings.save"
+				picker.select(next_index);picker.item_selected.emit(next_index)
+				live.save_path=original_save_path
+				await process_frame;await process_frame
+				check(identity.options.find_child(picker_name,true,false)==picker and picker.selected==previous_index and picker.has_focus(),"Failed accessibility save preserves actual control and selection "+picker_name)
+				check(identity.message.visible and identity.message.text=="Save failed. Try again." and root.get_visible_rect().encloses(identity.message.get_global_rect()) and live.profile.settings==prior_settings,"Failed accessibility save feedback and rollback "+picker_name)
+				if picker_name=="UIScale":await capture_panel("settings-accessibility-failure-175")
+				if picker_name=="GameplayEffects":
+					picker.select(next_index);picker.item_selected.emit(next_index)
+					check(not identity.message.visible and identity.message.text.is_empty(),"Effects retry clears pinned feedback")
+					check(root.get_node("Access").save(prior_settings),"Restore exact accessibility fixture")
 		var saved_contrast:Dictionary=live.profile.settings.duplicate(true)
 		var hc:=identity.options.find_child("HighContrast",true,false) as CheckButton
 		var warning_button:=identity.options.find_child("WarningSampleToggle",true,false) as Button
@@ -657,6 +680,43 @@ func verify()->void:
 	# The real boot's Lab store is separate and never inherits the campaign fit.
 	var boot:=preload("res://rc/private_boot.gd").new();boot.name="PrivateCoreBoot";root.add_child(boot)
 	await scene_changed;await process_frame
+	# Real full-sector and boss-only launches return to the same transient
+	# menu fitting, without bank/record or isolated packet changes.
+	live.profile.settings["UI scale"]=100
+	var ordinary_title:=current_scene
+	if ordinary_title.options.has_node("Extras"):await activate(ordinary_title.options.get_node("Extras"))
+	await activate(ordinary_title.options.get_node("TestLab"))
+	await process_frame;await process_frame
+	var ordinary:=current_scene
+	if ordinary.calibration.button_pressed:await activate(ordinary.calibration)
+	ordinary._select_metadata(ordinary.mode,"Expert");ordinary._mode_changed()
+	ordinary.sector.select(1);ordinary.sector.item_selected.emit(1)
+	ordinary.rank.value=12
+	ordinary.pickers.primary.select(1);ordinary.pickers.primary.item_selected.emit(1)
+	var ordinary_profile:Dictionary=ordinary.store.profile.duplicate(true)
+	for boss_only in [false,true]:
+		if ordinary.boss.button_pressed!=boss_only:await activate(ordinary.boss)
+		var ordinary_draft:Dictionary=ordinary.draft()
+		var ordinary_route:String=ordinary.sector.get_selected_metadata()
+		check(not ordinary.launch.disabled,"Real ordinary Lab fitting available")
+		ordinary.launch.pressed.emit();await scene_changed;await process_frame
+		var actual:=current_scene
+		check(actual.is_private_lab() and actual._private_lab_mode_label=="Expert" and actual.sector_id==ordinary_route and actual.run.primary_tier==12 and actual._private_lab_boss_only==boss_only and actual._lab_packet_spec.is_empty(),"Actual ordinary/boss Lab launch preserves selected mode and tier")
+		check(actual._core_record_probe_store.profile==ordinary_profile,"Ordinary Lab launch never writes profile")
+		var actual_nav:=actual.get_node("Navigation")
+		actual_nav._pause();await process_frame;await process_frame
+		var return_action:Button
+		for candidate in actual_nav.options.find_children("*","Button",true,false):
+			if candidate.text=="Back to Test Lab":return_action=candidate;break
+		check(return_action!=null,"Actual ordinary Lab pause return")
+		if return_action!=null:await activate(return_action)
+		else:actual.leave_normal_campaign()
+		await process_frame;await process_frame
+		ordinary=current_scene
+		check(ordinary.mode.get_selected_metadata()=="Expert" and ordinary.sector.get_selected_metadata()==ordinary_route and ordinary.rank.value==12 and ordinary.draft()==ordinary_draft and ordinary.boss.button_pressed==boss_only and not ordinary.isolate.button_pressed and not ordinary.calibration.button_pressed,"Ordinary/boss return restores exact transient menu selections")
+		check(ordinary.store.profile==ordinary_profile and ordinary.packet_preview.is_empty() and not ordinary._packet_load_pending,"Ordinary return stays nonbanking and does not prepare an isolated packet")
+	ordinary.store.remove_meta(ordinary.ORDINARY_DRAFT_META)
+	await activate(ordinary.launch.get_parent().get_child(0));await process_frame
 	for scale in [100,125,150,175]:
 		live.profile.settings["UI scale"]=scale
 		var title:=current_scene
@@ -701,7 +761,7 @@ func verify()->void:
 			check([lab.pickers.secondary_path.get_selected_metadata(),lab.pickers.utility_path.get_selected_metadata()]==original_paths,"Lab utility label refresh preserves choices")
 		utility.select(original_utility);utility.item_selected.emit(original_utility)
 		check(lab.draft()==initial_draft,"Lab temporary caption check restores exact draft")
-		check(not lab.boss.disabled or not lab.boss.tooltip_text.is_empty(),"Unavailable boss-only option explains reason")
+		check(not lab.boss.disabled or (lab.boss_hint.visible and lab.boss_hint.text==lab.boss.tooltip_text and lab.boss.accessibility_description==lab.boss_hint.text),"Unavailable boss-only option visibly explains reason")
 		var saved_mode:int=lab.mode.selected
 		var saved_calibration:bool=lab.calibration.button_pressed
 		var saved_isolate:bool=lab.isolate.button_pressed
@@ -710,9 +770,11 @@ func verify()->void:
 			if lab.mode.get_item_metadata(index)=="Bullet Hell ×2":
 				lab.mode.select(index);lab.mode.item_selected.emit(index);break
 		if not lab.calibration.button_pressed:await activate(lab.calibration)
+		check(lab.boss.disabled and lab.boss_hint.visible and "Turn off calibrated" in lab.boss_hint.text,"Calibrated boss-only limitation visible")
 		check("L42 finite" in lab.status.text and "double eligible shots" in lab.status.text and "slower companion" in lab.status.accessibility_description,"Calibrated stress mode discloses both mechanics")
 		if scale==175:await capture_panel("lab-stress-calibrated-175")
 		await activate(lab.calibration)
+		check(lab.boss.disabled and lab.boss_hint.visible and "experimental pressure test" in lab.boss_hint.text,"Stress mode boss-only limitation visible")
 		check("Bullet Hell ×2" in lab.status.text and "double eligible shots" in lab.status.text,"Uncalibrated stress explains eligible companion shots")
 		if lab.calibration.button_pressed!=saved_calibration:await activate(lab.calibration)
 		lab.mode.select(saved_mode);lab.mode.item_selected.emit(saved_mode)
@@ -734,27 +796,27 @@ func verify()->void:
 		caption_visible(lab.load_packets)
 		check(Rect2(Vector2.ZERO,root.get_visible_rect().size).encloses(load_before) and load_before.position.x>=seed_frame.position.x and load_before.end.x<=seed_frame.end.x and not lab.seed_text.get_global_rect().intersects(load_before),"Focused explicit Load action fits beside seed at every scale")
 		if scale in [100,175]:await capture_panel("test-lab-isolated-ready-%d"%scale)
-		check(lab.packet_preview.is_empty() and lab.launch.disabled and not lab._packet_load_pending,"Switching to isolated mode never compiles a source before explicit Load")
+		check(lab.packet_preview.is_empty() and lab.packet.disabled and lab.launch.disabled and not lab._packet_load_pending,"Switching to isolated mode never compiles a source before explicit Load")
 		lab.sector.select(1);lab.sector.item_selected.emit(1)
 		check(lab.packet_preview.is_empty() and lab.launch.disabled,"Sector selection does not compile stale encounter preview")
 		lab.sector.select(0);lab.sector.item_selected.emit(0)
 		check(lab.calibration.text=="L42 finite test" and "finite comparison" in lab.calibration.tooltip_text,"L42 finite comparison visibly distinct")
 		for bad in ["","abc","0","-1"]:
 			lab.seed_text.text=bad;lab.seed_text.text_changed.emit(bad)
-			check(lab.load_packets.disabled and lab.launch.disabled and "valid encounter seed" in lab.status.text,"Invalid input visibly rejected")
+			check(lab.load_packets.disabled and lab.packet.disabled and lab.launch.disabled and "valid encounter seed" in lab.status.text,"Invalid input visibly rejected")
 			var generation:int=lab._packet_load_generation
 			lab.seed_text.text_submitted.emit(bad);await process_frame;await process_frame
 			check(lab._packet_load_generation==generation and not lab._packet_load_pending and lab.packet_preview.is_empty(),"Invalid submitted seed never prepares a source")
 		lab.seed_text.text="2";lab.seed_text.text_changed.emit("2")
 		lab.load_packets.pressed.emit()
-		check(lab._packet_load_pending and lab.load_packets.disabled and lab.launch.disabled,"Explicit Load shows preparing before source work")
+		check(lab._packet_load_pending and lab.load_packets.disabled and lab.packet.disabled and lab.launch.disabled,"Explicit Load shows preparing before source work")
 		caption_visible(lab.load_packets)
 		check(is_equal_approx(lab.load_packets.get_global_rect().size.x,load_before.size.x),"Preparing caption reserves same seed row width")
 		lab.seed_text.text="3";lab.seed_text.text_changed.emit("3")
 		await process_frame;await process_frame;await process_frame
-		check(not lab._packet_load_pending and lab.packet_preview.is_empty() and lab.launch.disabled,"Changed seed cancels stale load request")
+		check(not lab._packet_load_pending and lab.packet_preview.is_empty() and lab.packet.disabled and lab.launch.disabled,"Changed seed cancels stale load request")
 		lab.load_packets.pressed.emit();await process_frame;await process_frame;await process_frame
-		check(not lab._packet_load_pending and not lab.packet_preview.is_empty() and lab.packet.item_count>0 and not lab.launch.disabled,"Explicit load produces selectable exact current source")
+		check(not lab._packet_load_pending and not lab.packet_preview.is_empty() and lab.packet.item_count>0 and not lab.packet.disabled and not lab.launch.disabled,"Explicit load produces selectable exact current source")
 		var preview:Dictionary=lab.packet_preview
 		lab.load_packets.pressed.emit()
 		check(is_same(preview,lab.packet_preview) and not lab._packet_load_pending,"Reload same exact preview does not rebuild")
