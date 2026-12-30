@@ -837,11 +837,46 @@ func verify()->void:
 		for i in lab.sector.item_count:
 			var route:String=Route.CHAIN[i]
 			check(lab.sector.get_item_metadata(i)==route and lab.sector.get_item_text(i)==lab.store.catalog.sectors[route].display_name,"Lab actual sector labels preserve ID")
+		var loaner_contract=preload("res://profile/core_fit_contract.gd")
+		var loaner_view=preload("res://rc/campaign_fit_view.gd")
+		var lab_profile_before:Dictionary=lab.store.profile.duplicate(true)
+		var initial_draft:Dictionary=lab.draft()
+		var lab_scroll:=lab.page.get_parent() as ScrollContainer
+		var gear_labels:Dictionary=lab.get("gear_effects") if lab.get_property_list().any(func(row):return row.name=="gear_effects") else {}
+		var path_labels:Dictionary=lab.get("path_effects") if lab.get_property_list().any(func(row):return row.name=="path_effects") else {}
+		check(gear_labels.size()==3 and path_labels.size()==2,"Actual loaner and selected path effect labels exist")
 		for slot in ["primary","secondary","utility"]:
 			var picker:OptionButton=lab.pickers[slot]
 			for i in picker.item_count:
-				check(picker.get_item_text(i)==preload("res://rc/campaign_fit_view.gd").module_label(picker.get_item_metadata(i)),"Lab module caption matches catalog")
-		var initial_draft:Dictionary=lab.draft()
+				var module_id:String=picker.get_item_metadata(i)
+				check(picker.get_item_text(i)==loaner_view.module_label(module_id),"Lab module caption matches catalog")
+				check(picker.get_item_icon(i)!=null and picker.get_popup().get_item_tooltip(i)==loaner_contract.Modules.EFFECTS.get(module_id,""),"Actual loaner uses original gear icon and catalog tooltip")
+			var original:int=picker.selected
+			var detail:Label=gear_labels.get(slot)
+			for choice in [(original+1)%picker.item_count,original]:
+				picker.get_popup().index_pressed.emit(choice)
+				var module_id:String=picker.get_selected_metadata()
+				var expected:String=loaner_contract.Modules.EFFECTS.get(module_id,"")
+				if slot=="secondary":
+					var charges:int=loaner_view._secondary_stock(module_id)
+					expected=loaner_view.short_secondary_help(module_id)+" · %d charge%s"%[charges,"" if charges==1 else "s"]
+				check(picker.selected==choice and detail!=null and detail.visible and detail.text==expected and picker.accessibility_description==expected and picker.tooltip_text==expected,"Actual selectable loaner updates visible and accessible role")
+			if detail!=null:
+				lab_scroll.ensure_control_visible(detail);await process_frame;await process_frame
+				check(lab_scroll.get_global_rect().encloses(detail.get_global_rect()),"Loaner selected effect fully readable at "+str(scale))
+		if scale in [100,175]:await capture_panel("test-lab-loaner-%d"%scale)
+		check(lab.draft()==initial_draft and lab.store.profile==lab_profile_before and not lab._packet_load_pending,"Loaner selection restore does not change profile or prepare source")
+		for slot in ["secondary","utility"]:
+			var picker:OptionButton=lab.pickers[slot+"_path"]
+			var original:int=picker.selected
+			for choice in [(original+1)%picker.item_count,original]:
+				picker.get_popup().index_pressed.emit(choice)
+				var path:String=picker.get_selected_metadata()
+				var module_id:String=lab.pickers[slot].get_selected_metadata()
+				var expected:String=loaner_view._secondary_stats(module_id,path) if slot=="secondary" else loaner_view.utility_path_help(module_id,path)
+				var detail:Label=path_labels.get(slot)
+				check(picker.selected==choice and picker.accessibility_description==expected and detail!=null and detail.visible and detail.text==expected,"Actual selected Lab specialization explains shared effect")
+		check(lab.draft()==initial_draft and lab.store.profile==lab_profile_before and not lab._packet_load_pending,"Loaner path restore preserves exact fit/profile/source boundary")
 		var second:OptionButton=lab.pickers.secondary
 		var original_second:int=second.selected
 		var original_paths:Array=[lab.pickers.secondary_path.get_selected_metadata(),lab.pickers.utility_path.get_selected_metadata()]
@@ -875,7 +910,7 @@ func verify()->void:
 			if lab.mode.get_item_metadata(index)=="Bullet Hell ×2":
 				lab.mode.select(index);lab.mode.item_selected.emit(index);break
 		if not lab.calibration.button_pressed:await activate(lab.calibration)
-		check(lab.boss.disabled and lab.boss_hint.visible and "Turn off calibrated" in lab.boss_hint.text,"Calibrated boss-only limitation visible")
+		check(lab.boss.disabled and lab.boss_hint.visible and "calibration off" in lab.boss_hint.text and "other than Bullet Hell ×2" in lab.boss_hint.text,"Combined restrictions accurately explain both changes needed")
 		check("L42 finite" in lab.status.text and "double eligible shots" in lab.status.text and "slower companion" in lab.status.accessibility_description,"Calibrated stress mode discloses both mechanics")
 		if scale==175:await capture_panel("lab-stress-calibrated-175")
 		await activate(lab.calibration)
@@ -883,6 +918,12 @@ func verify()->void:
 		check("Bullet Hell ×2" in lab.status.text and "double eligible shots" in lab.status.text,"Uncalibrated stress explains eligible companion shots")
 		if lab.calibration.button_pressed!=saved_calibration:await activate(lab.calibration)
 		lab.mode.select(saved_mode);lab.mode.item_selected.emit(saved_mode)
+		if lab.mode.get_selected_metadata()!="Bullet Hell ×2":
+			if not lab.calibration.button_pressed:await activate(lab.calibration)
+			check(lab.boss.disabled and lab.boss_hint.visible and "Turn off calibrated" in lab.boss_hint.text,"Calibration alone accurately explains its restriction")
+			await activate(lab.calibration)
+			check(not lab.boss.disabled and not lab.boss_hint.visible,"Ordinary uncalibrated mode allows boss-only")
+			if lab.calibration.button_pressed!=saved_calibration:await activate(lab.calibration)
 		if lab.isolate.button_pressed!=saved_isolate:await activate(lab.isolate)
 		check(not lab._packet_load_pending,"Mode and calibration caption checks never prepare a source")
 

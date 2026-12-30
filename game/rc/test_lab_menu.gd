@@ -28,6 +28,9 @@ const ORDINARY_DRAFT_META:=&"starfall_lab_ordinary_menu_draft"
 const PACKET_CACHE_META:=&"starfall_lab_packet_preview_cache"
 const PACKET_CACHE_LIMIT:=4
 var pickers := {}
+var gear_effects:Dictionary={}
+var path_effects:Dictionary={}
+var _loaner_copy_key:Array=[]
 var status: Label
 var launch: Button
 var page: VBoxContainer
@@ -96,8 +99,11 @@ func _ready() -> void:
 	_section("Loaner equipment", "hangar", scale)
 	for slot in ["primary","secondary","utility"]:
 		pickers[slot] = _choice(slot.capitalize(),Fit.Modules.active_slot(slot))
+		if Scope.cyclic_active():gear_effects[slot]=_effect_label("LoanerEffect"+slot.capitalize())
 	pickers.secondary_path = _choice("Secondary path",Fit.PATHS)
+	if Scope.cyclic_active():path_effects.secondary=_effect_label("LoanerSecondaryPathEffect")
 	pickers.utility_path = _choice("Utility path",Fit.PATHS)
+	if Scope.cyclic_active():path_effects.utility=_effect_label("LoanerUtilityPathEffect")
 	status = Label.new()
 	status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	status.add_theme_color_override("font_color", ThemeRC.AMBER)
@@ -168,18 +174,36 @@ func _section(text:String,glyph:String,scale:int)->void:
 func _label(text:String) -> void:
 	var label:=Label.new();label.text=text;label.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;page.add_child(label)
 
+func _effect_label(node_name:String)->Label:
+	var label:=Label.new()
+	label.name=node_name
+	label.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	label.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	label.add_theme_color_override("font_color",Color.WHITE if get_node("/root/LocalProfile").profile.settings.get("High contrast",false) else ThemeRC.MUTED)
+	page.add_child(label)
+	return label
+
 func _choice(title:String, ids:Array) -> OptionButton:
 	_label(title)
 	var picker:=OptionButton.new();picker.fit_to_longest_item=false
+	var gear_choice:=Scope.cyclic_active() and title in ["Primary","Secondary","Utility"]
 	if Scope.cyclic_active():
 		picker.accessibility_name=title
-		picker.get_popup().add_theme_font_size_override("font_size",roundi(18*int(get_node("/root/LocalProfile").profile.settings.get("UI scale",100))/100.0))
+		var scale:int=get_node("/root/LocalProfile").profile.settings.get("UI scale",100)
+		picker.get_popup().add_theme_font_size_override("font_size",roundi(18*scale/100.0))
+		if gear_choice:
+			var width:=roundi(24*scale/100.0)
+			picker.add_theme_constant_override("icon_max_width",width)
+			picker.get_popup().add_theme_constant_override("icon_max_width",width)
 	for id in ids:
 		var label_text := String(id) if ids == Lab.MENU_MODES else String(id).capitalize()
 		if Scope.cyclic_active():
 			if ids == Normal.CHAIN:label_text=store.catalog.sectors[id].display_name
-			elif title in ["Primary","Secondary","Utility"]:label_text=FitView.module_label(id)
-		picker.add_item(label_text)
+			elif gear_choice:label_text=FitView.module_label(id)
+		if gear_choice:
+			picker.add_icon_item(FitView._equipment_icon(id),label_text)
+			picker.get_popup().set_item_tooltip(picker.item_count-1,Fit.Modules.EFFECTS.get(id,""))
+		else:picker.add_item(label_text)
 		picker.set_item_metadata(picker.item_count-1,id)
 	page.add_child(picker)
 	return picker
@@ -188,7 +212,13 @@ func _mode_changed() -> void:
 	var selected:String=mode.get_selected_metadata()
 	boss.disabled=selected==Lab.STRESS_MODE or calibration.button_pressed
 	if Scope.cyclic_active():
-		boss.tooltip_text=("Turn off calibrated encounters to practice only the boss." if calibration.button_pressed else "Boss-only practice is unavailable in the experimental pressure test.") if boss.disabled else "Practice the sector boss without earlier waves."
+		if calibration.button_pressed and selected==Lab.STRESS_MODE:
+			boss.tooltip_text="Boss only needs calibration off and a mode other than Bullet Hell ×2."
+		elif calibration.button_pressed:
+			boss.tooltip_text="Turn off calibrated encounters to practice only the boss."
+		elif selected==Lab.STRESS_MODE:
+			boss.tooltip_text="Boss-only practice is unavailable in the experimental pressure test."
+		else:boss.tooltip_text="Practice the sector boss without earlier waves."
 		boss_hint.text=boss.tooltip_text
 		boss_hint.visible=boss.disabled
 		boss.accessibility_description=boss.tooltip_text
@@ -324,6 +354,10 @@ func draft() -> Dictionary:
 	return next
 
 func _refresh_path_labels(next:Dictionary)->void:
+	# Seed editing and source status changes do not change this copy.
+	var key:=[next.gear.primary,next.gear.secondary,next.gear.utility,next.secondary_path,next.utility_path]
+	if key==_loaner_copy_key:return
+	_loaner_copy_key=key
 	var secondary_labels:Array=Fit.SECONDARY_LABELS.get(next.gear.secondary,["Unavailable","Unavailable"])
 	var utility_labels:Array=Fit.UTILITY_LABELS.get(next.gear.utility,["Unavailable","Unavailable"])
 	for i in Fit.PATHS.size():
@@ -331,9 +365,26 @@ func _refresh_path_labels(next:Dictionary)->void:
 		var secondary_caption:String="Standard pattern" if i==0 else secondary_labels[i-1]
 		var utility_caption:String=("Fixed steering" if next.gear.utility==Fit.Utility.ENGINE else "No bonus") if i==0 else utility_labels[i-1]
 		pickers.secondary_path.set_item_text(i,path+" · "+secondary_caption)
-		pickers.secondary_path.get_popup().set_item_tooltip(i,secondary_caption)
+		pickers.secondary_path.get_popup().set_item_tooltip(i,FitView._secondary_stats(next.gear.secondary,path))
 		pickers.utility_path.set_item_text(i,path+" · "+utility_caption)
 		pickers.utility_path.get_popup().set_item_tooltip(i,FitView.utility_path_help(next.gear.utility,path))
+	# Keep selected role/effect close to each actual loaner selector. The
+	# existing shared catalog owns this copy; nothing here selects a fit.
+	for slot in ["primary","secondary","utility"]:
+		var id:String=next.gear[slot]
+		var effect:String=Fit.Modules.EFFECTS.get(id,"")
+		if slot=="secondary":
+			var count:=FitView._secondary_stock(id)
+			effect=FitView.short_secondary_help(id)+" · %d charge%s"%[count,"" if count==1 else "s"]
+		gear_effects[slot].text=effect
+		pickers[slot].accessibility_description=effect
+		pickers[slot].tooltip_text=effect
+	for slot in ["secondary","utility"]:
+		var picker:OptionButton=pickers[slot+"_path"]
+		var effect:=picker.get_popup().get_item_tooltip(picker.selected) if picker.selected>=0 else ""
+		path_effects[slot].text=effect
+		picker.accessibility_description=effect
+		picker.tooltip_text=effect
 
 func _refresh() -> void:
 	var next:=draft()
