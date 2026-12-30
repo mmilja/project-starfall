@@ -25,7 +25,17 @@ PAIRS = {
     ),
 }
 # The counterbalanced timing workflow remains independently opt-in.
-BENCHMARK_PAIRS = PAIRS
+BENCHMARK_PAIRS = {
+    **PAIRS,
+    "orbital-colony-qualification": (
+        ("c25r_orbital_qualification_smoke.gd", r"^C25r Orbital qualification rows=64 paid_fits=2 failures=0$"),
+        ("c26r_colony_qualification_smoke.gd", r"^C26r Colony qualification rows=44 slow=8 alternate=2 failures=0$"),
+    ),
+}
+# These two original Windows commands do not specify a scene argument.
+# Every existing mandatory pair retains its original trailing scene.
+NO_SCENE_PAIRS = {"orbital-colony-qualification"}
+EXACT_RAW_PARITY_PAIRS = {"bullet-normal-hive", "orbital-colony-qualification"}
 ERROR = re.compile(r"SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)", re.MULTILINE | re.IGNORECASE)
 
 
@@ -67,7 +77,9 @@ def run_batch(actions, workers):
 def case_actions(godot, pair, output, prefix, root=ROOT):
     actions = []
     for script, marker in BENCHMARK_PAIRS[pair]:
-        cmd = [str(godot.resolve()), "--headless", "--path", "game", "--fixed-fps", "60", "--script", str(root / "tools" / script), "res://rc/private_core_entry.tscn"]
+        cmd = [str(godot.resolve()), "--headless", "--path", "game", "--fixed-fps", "60", "--script", str(root / "tools" / script)]
+        if pair not in NO_SCENE_PAIRS:
+            cmd.append("res://rc/private_core_entry.tscn")
         log = output / f"{prefix}-{Path(script).stem}.log"
         actions.append(lambda cmd=cmd, marker=marker, log=log: run_command(cmd, marker, log, root))
     return actions
@@ -108,7 +120,7 @@ def main():
             actions = case_actions(args.godot, args.pair, args.output, f"{index}-{variant}")
             trial[variant] = run_batch(actions, 1 if variant == "serial" else 2)
         trial["ratio_serial_over_parallel"] = trial["serial"]["wall_seconds"] / trial["parallel"]["wall_seconds"]
-        if args.pair == "bullet-normal-hive":
+        if args.pair in EXACT_RAW_PARITY_PAIRS:
             trial["matched_serial_parallel_logs"] = paired_log_hashes_match(trial)
         receipt["samples"].append(trial)
         out.write_text(json.dumps(receipt, indent=2) + "\n", encoding="utf-8")
@@ -116,7 +128,7 @@ def main():
     subprocess.run(["git", "diff", "--exit-code", "HEAD", "--", "game", "tools"], cwd=ROOT, check=True)
     if not all(sample[v]["passed"] for sample in receipt["samples"] for v in sample["order"]):
         raise RuntimeError("A source verification failed; see retained original logs")
-    if args.pair == "bullet-normal-hive":
+    if args.pair in EXACT_RAW_PARITY_PAIRS:
         # Strict raw parity is a promotion criterion, not a way of skipping
         # a result. A mismatch retains every log and fails this optional run.
         hashes = [[row["log_sha256"] for row in sample["serial"]["cases"]]

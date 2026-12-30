@@ -157,7 +157,7 @@ static func arrival_arrow(at: Vector2, forward: Vector2) -> PackedVector2Array:
 static func arrival_strength(lead: float, visual: Dictionary) -> float:
 	if visual.get("High contrast", false): return .68
 	if visual.get("Reduced flash",false) or visual.get("Gameplay Effects","Standard")=="Low": return .48
-	return lerpf(.20,.53,1.0-clampf(lead/ARRIVAL_LEAD,0.0,1.0))
+	return lerpf(.42,.53,1.0-clampf(lead/ARRIVAL_LEAD,0.0,1.0))
 
 static func draw_arrivals(canvas: Node2D, director: Wave, visual: Dictionary) -> void:
 	var high:bool = visual.get("High contrast",false)

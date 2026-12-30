@@ -57,6 +57,8 @@ func verify() -> void:
 	check(Present.arrival_strength(.1,{"Gameplay Effects":"Low"})==Present.arrival_strength(.6,{"Gameplay Effects":"Low"}) and Present.arrival_strength(.1,{"Reduced flash":true})==Present.arrival_strength(.6,{"Gameplay Effects":"Low"}),"Low and reduced entry guide use the same steady brightness")
 	check(Present.arrival_strength(.1,{"High contrast":true})==Present.arrival_strength(.6,{"High contrast":true,"Gameplay Effects":"Low"}),"High Contrast retains steady entry signal")
 	check(Present.arrival_strength(.1,{})>Present.arrival_strength(.6,{}),"Standard entry grows only in brightness, not timing")
+	check(is_equal_approx(Present.arrival_strength(Present.ARRIVAL_LEAD,{}),.42) and is_equal_approx(Present.arrival_strength(0.0,{}),.53),"Standard arrival floor and original peak")
+	check(is_equal_approx(Present.arrival_strength(.35,{"Gameplay Effects":"Low"}),.48) and is_equal_approx(Present.arrival_strength(.35,{"Reduced flash":true}),.48) and is_equal_approx(Present.arrival_strength(.35,{"High contrast":true}),.68),"Original static accessibility brightness retained")
 	var total_cues:=0
 	var actual_arrivals:=0
 	var hidden:=0
