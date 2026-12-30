@@ -31,3 +31,7 @@ The expanded existing actual exported UI smoke retains all prior assertions and 
 - Native direct-choice captures at 100% and 175%.
 
 Run the full exact-head exported UI and graphical/native gates and inspect those captures before integration. No test coverage has been weakened and no public candidate is published.
+
+### Exact integration fixture correction
+
+Initial exact C02 exported menu check (run 52751268346) recorded 5,369 checks and four failures in the combined Shield retrieval selection/admission assertion, one per scale. The earlier disabled-A/available-B assertions passed. The fixture requested visibility before the gear-dependent wrapped text and HFlow had settled. The candidate correction waits two frames for reflow, ensures the actual B button is visible, waits two further frames, asserts its complete viewport/scroller hitbox, performs the original real pointer click, then independently verifies focus, selected B metadata, pressed state and unchanged Fit.inspect admission with detailed diagnostics. No production code, fallback activation, fixture state assignment or gate relaxation. Exact rerun is required; the suspected layout-order cause is not declared proven until it passes.

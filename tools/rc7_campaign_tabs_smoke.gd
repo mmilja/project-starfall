@@ -1348,9 +1348,21 @@ func verify()->void:
 			var untouched:int=lab.pickers.utility_path.selected
 			unavailable.pressed.emit()
 			check(lab.pickers.utility_path.selected==untouched,"Disabled direct path action cannot mutate the adapter")
+			# Selecting Shield changes the preceding wrapping effect/status
+			# copy and can move the HFlow row. Wait for the actual containers
+			# to reflow before using its pointer hitbox, then prove it is on
+			# screen. Do not silently fall back to a synthetic activation.
+			await process_frame;await process_frame
 			lab_scroll.ensure_control_visible(retrieval);await process_frame;await process_frame
+			var retrieval_rect:=retrieval.get_global_rect()
+			check(lab_scroll.get_global_rect().encloses(retrieval_rect) and root.get_visible_rect().encloses(retrieval_rect),"Shield retrieval pointer target is visible at %d%% rect=%s scroll=%s"%[scale,retrieval_rect,lab_scroll.get_global_rect()])
 			await click(retrieval)
-			check(lab.pickers.utility_path.get_selected_metadata()=="B" and retrieval.button_pressed and loaner_contract.inspect(lab.store,lab.sector.get_selected_metadata(),lab.draft(),true).ok,"Actual Shield retrieval choice is admitted by unchanged fitting checks")
+			var selected_retrieval:String=lab.pickers.utility_path.get_selected_metadata()
+			var retrieval_proof:Dictionary=loaner_contract.inspect(lab.store,lab.sector.get_selected_metadata(),lab.draft(),true)
+			check(retrieval.has_focus(),"Actual Shield retrieval pointer focuses B at %d%% rect=%s"%[scale,retrieval_rect])
+			check(selected_retrieval=="B","Actual Shield retrieval pointer selects B at %d%% selected=%s"%[scale,selected_retrieval])
+			check(retrieval.button_pressed,"Actual Shield retrieval B is pressed at %d%% selected=%s"%[scale,selected_retrieval])
+			check(retrieval_proof.ok,"Actual Shield retrieval choice is admitted by unchanged fitting checks at %d%% selected=%s reason=%s"%[scale,selected_retrieval,retrieval_proof.reason])
 			if scale in [100,175]:await capture_panel("test-lab-direct-paths-%d"%scale)
 			utility.select(previous_utility);utility.item_selected.emit(previous_utility)
 			lab.pickers.utility_path.select(previous_path);lab.pickers.utility_path.item_selected.emit(previous_path)
