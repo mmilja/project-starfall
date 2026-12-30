@@ -15,3 +15,16 @@ The lifecycle benchmark PR comparison is pinned to the exact verified big cycle 
 ## Verification
 
 Three local Python tests exercise exact marker and error gates, isolated application-data paths, and retention of both processes' results even when one fails. Windows timing is pending; this optional diagnostic does not establish a performance improvement or replace release qualification.
+
+## Completed measured comparison and adoption
+
+Exact benchmark head `1c0682b78191c0ba97bd739d6fa2b42c7e2fd7ee`, game tree `18d1f493446f98ec0c3d6049578c4754bc22788b`, Windows workflow [52648058385](https://github.com/mmilja/project-starfall/actions/runs/52648058385), matching Godot 4.7.2, four logical CPUs. Both matrix jobs passed. Every original subprocess exited zero and met its unchanged success/error checks. The SHA-256 values of raw output logs were independently recomputed and match all receipts; each individual source test produced byte-identical logs across all four executions.
+
+| Pair and repeat | Serial wall | Concurrent wall | Wall reduction |
+| --- | ---: | ---: | ---: |
+| Hive 1 | 125.125 s | 64.495 s | 48.5% |
+| Hive 2 | 122.243 s | 65.994 s | 46.0% |
+| Lab 1 | 404.781 s | 238.903 s | 41.0% |
+| Lab 2 | 407.602 s | 231.091 s | 43.3% |
+
+The follow-up integrates those **two independently demonstrated pairs** into the existing mandatory Windows worker jobs, using the same tested process helper. No script, assertion, marker, exit validation, job name, job dependency, or unrelated step changes. Each process has five independent application data/cache/config paths, logs are retained and printed in the original job, and there is no custom timeout. Each job still fails if either original case fails. Added exact argv/marker mapping and synthetic failure/dual-success regression tests (six Python tests total pass locally). The workflow retains all 24 jobs and 315 original step blocks minus four original single-case steps plus two combined steps (313 total); all other steps retain order. The measurable pair speedups are not predictions for aggregate workflow time, which depends on runner scheduling. Final exact integrated Windows verification remains required.

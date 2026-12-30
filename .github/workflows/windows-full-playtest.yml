@@ -2361,24 +2361,16 @@ jobs:
           $log | Write-Output
           if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^S09d1 actual Normal rank carry stages=2 retry_save=1 standalone=1 failures=0$')) { throw "S09d1 actual carry authority failed" }
 
-      - name: Verify S13b2 actual Hive linked reinforcement return on Windows
+      - name: Verify S13b2 and S13c actual Hive linked return and physical demonstration on Windows
         shell: pwsh
+        env:
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          PYTHONIOENCODING: utf-8
         run: |
-          $env:APPDATA = Join-Path $env:RUNNER_TEMP 's13b2-hive-return'
-          $pilot = (Resolve-Path tools/s13b2_hive_return_campaign_smoke.gd).Path
-          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot res://rc/private_core_entry.tscn 2>&1
-          $code = $LASTEXITCODE
-          $log | Write-Output
-          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^S13b2 actual Hive return clears=2 failures=0$')) { throw "S11c actual Colony equipment demonstration failed" }
-      - name: Verify S13c actual Hive physical and terminal demonstrations on Windows
-        shell: pwsh
-        run: |
-          $env:APPDATA = Join-Path $env:RUNNER_TEMP 's13c-hive-demo'
-          $pilot = (Resolve-Path tools/s13c_hive_equipment_demo_smoke.gd).Path
-          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot res://rc/private_core_entry.tscn 2>&1
-          $code = $LASTEXITCODE
-          $log | Write-Output
-          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^S13c actual Hive demo clears=2 collected=1 banked=1 failures=0$')) { throw "S11c actual Colony equipment demonstration failed" }
+          python -m unittest discover -s tools -p test_benchmark_rc7_headless_pairs.py
+          if ($LASTEXITCODE -ne 0) { throw "Required pair runner tests failed" }
+          python tools/run_rc7_headless_pair_gate.py --godot "$env:GODOT_EDITOR" --pair hive --output "$env:RUNNER_TEMP/required-headless-hive" --expected-head "$env:HEAD_SHA"
+          if ($LASTEXITCODE -ne 0) { throw 'Required hive source verification failed' }
 
   windows-rc2-lab-sources:
     if: ${{ github.event_name == 'workflow_dispatch' || contains(github.event.pull_request.labels.*.name, 'full-checkpoint') && (github.event.action != 'labeled' || github.event.label.name == 'full-checkpoint') }}
@@ -2412,15 +2404,15 @@ jobs:
           $log | Write-Output
           if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:')) { throw "Godot source import failed" }
 
-      - name: Verify L02 real isolated encounter receipts across all six sectors and four modes
+      - name: Verify L02 and L39 actual isolated receipts and calibrated Lab entry on Windows
         shell: pwsh
+        env:
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          PYTHONIOENCODING: utf-8
         run: |
-          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'l02-encounter-lab'
-          $pilot = (Resolve-Path tools/l02_encounter_lab_smoke.gd).Path
-          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot res://rc/private_core_entry.tscn 2>&1
-          $code = $LASTEXITCODE
-          $log | Write-Output
-          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^L02 encounter actual clears=24 visible=[1-9][0-9]* bolt_peak_sum=[1-9][0-9]* failures=0$')) { throw "L02 isolated encounter receipt verification failed" }
+          python tools/run_rc7_headless_pair_gate.py --godot "$env:GODOT_EDITOR" --pair lab --output "$env:RUNNER_TEMP/required-headless-lab" --expected-head "$env:HEAD_SHA"
+          if ($LASTEXITCODE -ne 0) { throw 'Required lab source verification failed' }
+
       - name: Verify L03 actual Test Lab menu, exact repeat, loss and profile isolation
         shell: pwsh
         run: |
@@ -2440,16 +2432,6 @@ jobs:
           $code = $LASTEXITCODE
           $log | Write-Output
           if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^L12 actual stress companions=[1-9][0-9]* base_bolts=[1-9][0-9]* stress_bolts=[1-9][0-9]* failures=0$')) { throw "L12 experimental pressure verification failed" }
-
-      - name: Verify L39 actual calibrated Test Lab menu, full entry, repeat and isolation
-        shell: pwsh
-        run: |
-          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'l39-calibrated-lab'
-          $pilot = (Resolve-Path tools/l39_calibrated_lab_smoke.gd).Path
-          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot res://rc/private_core_entry.tscn 2>&1
-          $code = $LASTEXITCODE
-          $log | Write-Output
-          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^L39 calibrated menu full=1 isolated=1 repeat=1 no_bank=1 failures=0$')) { throw "L39 calibrated Lab verification failed" }
 
       - name: Verify L13 natural stress defeat releases active plan ownership
         shell: pwsh
