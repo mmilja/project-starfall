@@ -1845,7 +1845,7 @@ func verify()->void:
 				lab.mode.select(index);lab.mode.item_selected.emit(index);break
 		if not lab.calibration.button_pressed:await activate(lab.calibration)
 		check(lab.boss.disabled and lab.boss_hint.visible and "calibration off" in lab.boss_hint.text and "other than Bullet Hell ×2" in lab.boss_hint.text,"Combined restrictions accurately explain both changes needed")
-		check("L42 finite" in lab.status.text and "double eligible shots" in lab.status.text and "slower companion" in lab.status.accessibility_description,"Calibrated stress mode discloses both mechanics")
+		check("Calibrated L42" in lab.status.text and "full warnings" in lab.status.text and "double eligible shots" in lab.status.text and "L42 (finite comparison)" in lab.status.accessibility_description and "slower companion" in lab.status.accessibility_description and lab._pressure_revision()==20,"Calibrated stress retains exact revision and visibly discloses both mechanics")
 		if scale==175:await capture_panel("lab-stress-calibrated-175")
 		await activate(lab.calibration)
 		check(lab.boss.disabled and lab.boss_hint.visible and "experimental pressure test" in lab.boss_hint.text,"Stress mode boss-only limitation visible")
@@ -1854,9 +1854,13 @@ func verify()->void:
 		lab.mode.select(saved_mode);lab.mode.item_selected.emit(saved_mode)
 		if lab.mode.get_selected_metadata()!="Bullet Hell ×2":
 			if not lab.calibration.button_pressed:await activate(lab.calibration)
-			check(lab.boss.disabled and lab.boss_hint.visible and "Turn off calibrated" in lab.boss_hint.text,"Calibration alone accurately explains its restriction")
+			check(lab.calibration.text=="Calibrated encounters" and lab.calibration.accessibility_name==lab.calibration.text and "L42 (finite comparison)" in lab.calibration.tooltip_text and lab.calibration.accessibility_description==lab.calibration.tooltip_text and lab.boss.disabled and lab.boss_hint.visible and "Turn off calibrated encounters" in lab.boss_hint.text and lab._pressure_revision()==20,"Calibration toggle and restriction use the same term and retain exact revision")
+			check("Calibrated L42" in lab.status.text and "full warnings" in lab.status.text and "L42 (finite comparison)" in lab.status.accessibility_description,"Ordinary calibrated readiness preserves visible full warnings and accessible revision")
+			lab.calibration.grab_focus();await process_frame;await process_frame
+			check(Rect2(Vector2.ZERO,root.get_visible_rect().size).encloses(lab.calibration.get_global_rect()),"Focused calibration control visible at every scale")
+			if scale in [100,175]:await capture_panel("lab-calibration-caption-%d"%scale)
 			await activate(lab.calibration)
-			check(not lab.boss.disabled and not lab.boss_hint.visible,"Ordinary uncalibrated mode allows boss-only")
+			check(not lab.boss.disabled and not lab.boss_hint.visible and lab._pressure_revision()==0,"Ordinary uncalibrated mode allows boss-only and retains revision zero")
 			if lab.calibration.button_pressed!=saved_calibration:await activate(lab.calibration)
 		if lab.isolate.button_pressed!=saved_isolate:await activate(lab.isolate)
 		check(not lab._packet_load_pending,"Mode and calibration caption checks never prepare a source")
@@ -1880,7 +1884,7 @@ func verify()->void:
 		lab.sector.select(1);lab.sector.item_selected.emit(1)
 		check(lab.packet_preview.is_empty() and lab.launch.disabled,"Sector selection does not compile stale encounter preview")
 		lab.sector.select(0);lab.sector.item_selected.emit(0)
-		check(lab.calibration.text=="L42 finite test" and "finite comparison" in lab.calibration.tooltip_text,"L42 finite comparison visibly distinct")
+		check(lab.calibration.text=="Calibrated encounters" and "L42 (finite comparison)" in lab.calibration.tooltip_text and lab.calibration.accessibility_description==lab.calibration.tooltip_text,"Calibrated encounters consistent visible caption retains L42 finite comparison identity")
 		for bad in ["","abc","0","-1"]:
 			lab.seed_text.text=bad;lab.seed_text.text_changed.emit(bad)
 			check(lab.load_packets.disabled and lab.packet.disabled and lab.launch.disabled and "valid encounter seed" in lab.status.text,"Invalid input visibly rejected")
