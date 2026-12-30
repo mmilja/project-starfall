@@ -3,9 +3,12 @@ extends SceneTree
 const Store:=preload("res://profile/local_profile.gd")
 const Scope:=preload("res://rc/private_scope.gd")
 const Route:=preload("res://profile/campaign_route_contract.gd")
+const FitView:=preload("res://rc/campaign_fit_view.gd")
 const MODES:={"normal":"StartNormalRouteQualification","expert":"ExpertCampaign","bullet_campaign":"BulletHellCampaign","expert_bullet_campaign":"ExpertBulletHellCampaign"}
 var failures:=0
 var checks:=0
+var comparison_alternates:=0
+var comparison_beams:=0
 var store:Node
 func _initialize()->void:call_deferred("verify")
 func check(ok:bool,detail:String)->void:
@@ -211,9 +214,44 @@ func check_cards(shell:Node,normal:bool,scroll:ScrollContainer)->void:
 		check(compare.text=="Hide comparison" and comparison.visible and "Expanded" in compare.accessibility_description and not comparison.text.is_empty(),"Actual comparison discloses expanded content")
 		var rank:=shell.find_child("PreviewWeaponTier",true,false) as SpinBox
 		var original_rank:=rank.value
+		var primary:=shell.find_child(prefix+"Primary",true,false) as OptionButton
+		var old_primary:=primary.selected
+		var selected_id:String=primary.get_selected_metadata()
+		var equipped_id:String=store.profile.equipment.primary
+		var saved_profile:Dictionary=store.profile.duplicate(true)
 		rank.value=30;await process_frame
 		check(comparison.visible and not comparison.text.is_empty(),"Visible comparison refreshes on preview tier selection")
+		check("Selected sample: "+FitView.representative_detail(selected_id,30) in comparison.text and
+			"Equipped sample: "+FitView.representative_detail(equipped_id,30) in comparison.text,"Comparison shows exact selected and equipped authored samples")
+		var alternate:=-1
+		for i in primary.item_count:
+			if primary.is_item_disabled(i) or i==old_primary: continue
+			if alternate<0: alternate=i
+			if primary.get_item_metadata(i)=="threadbeam": alternate=i;break
+		if alternate>=0:
+			comparison_alternates+=1
+			primary.get_popup().index_pressed.emit(alternate)
+			check(primary.selected==alternate,"Actual owned alternate primary can be compared")
+			var item_id:String=primary.get_selected_metadata()
+			rank.value=4;await process_frame
+			var detail_a:=FitView.representative_detail(item_id,4)
+			check("Selected sample: "+detail_a in comparison.text and "Equipped sample: "+FitView.representative_detail(equipped_id,4) in comparison.text,"Actual primary change updates comparison samples")
+			rank.value=5;await process_frame
+			var detail_b:=FitView.representative_detail(item_id,5)
+			check("Selected sample: "+detail_b in comparison.text,"Actual rank change updates comparison sample")
+			if item_id=="threadbeam":
+				comparison_beams+=1
+				check("0.550s ramp" in detail_a and "±45° lock" in detail_a and "0.500s ramp" in detail_b and "±40° lock" in detail_b,"Known Threadbeam ranks show distinct concrete preview characteristics")
+			var scale:int=root.get_node("LocalProfile").profile.settings.get("UI scale",100)
+			if normal and scale in [100,175]:
+				scroll.ensure_control_visible(comparison);await process_frame;await process_frame
+				var bounds:=scroll.get_global_rect()
+				var text_bounds:=comparison.get_global_rect()
+				check(text_bounds.position.x>=bounds.position.x-1.0 and text_bounds.end.x<=bounds.end.x+1.0 and text_bounds.intersects(bounds),"Expanded sample comparison fits horizontal scroller")
+				await capture_panel("hangar-sample-comparison-%d"%scale)
+			primary.get_popup().index_pressed.emit(old_primary)
 		rank.value=original_rank
+		check(store.profile==saved_profile and primary.selected==old_primary,"Preview comparisons leave profile and actual fitting unchanged")
 		await activate(compare)
 		check(compare.text=="Compare with equipped" and not comparison.visible and "Collapsed" in compare.accessibility_description,"Actual comparison collapses consistently")
 
@@ -555,6 +593,11 @@ func verify()->void:
 		check(root.get_node("Access").save(custom_pause),"Restore exact fixture settings")
 
 		await check_fixed_header(hangar.options,hangar.options.get_node("LaunchLiveRoute"),hangar.options.get_node("BackToCampaign"),hangar._menu_scroll)
+	# Independent authored anchor values, not just a self-match to the label formatter.
+	check(FitView.representative_detail("threadbeam",3)=="Base beam","Base Threadbeam does not invent advanced stats")
+	var late:=FitView.representative_detail("threadbeam",30)
+	check("0.317s ramp" in late and "+44px reach" in late and "+48% held" in late and "100ms reacquire" in late,"Tier 30 Threadbeam actual authored traits")
+	check("Straight" in FitView.representative_detail("pulse_cannon",3) and "-24.0° to +24.0°" in FitView.representative_detail("plasma_spreader",3),"Equal preview families show different authored geometry")
 	# Run through the actual Normal launcher. The result presentation fixture
 	# does not bank or invent a qualified completion; exercise only controls.
 	var career_before:Dictionary=store.profile.duplicate(true)
@@ -589,6 +632,35 @@ func verify()->void:
 					if button.text=="Resume":resume=button;break
 			check(resume!=null and resume.has_focus() and root.get_visible_rect().encloses(resume.get_global_rect()),"Pause Resume is clearly visible and focused")
 			if scale in [100,175]:await capture_panel("flight-pause-%d"%scale)
+			if scale in [100,175] and strip!=null:
+				var prior:bool=strip.high_contrast
+				var resources:PackedInt32Array=strip._visual_state.slice(0,6)
+				var clock:float=sortie.run.elapsed_time
+				var previous_settings:Dictionary=live.profile.settings.duplicate(true)
+				await activate(nav.options.find_child("Settings",true,false))
+				await activate(nav.options.find_child("OptionsPageAccessibility",true,false))
+				var hc:=nav.options.find_child("HighContrast",true,false) as CheckButton
+				check(hc!=null and hc.button_pressed==prior,"Paused Settings starts from the actual HUD contrast")
+				var original_path:String=live.save_path
+				live.save_path="user://nonexistent-settings-drag-directory/settings.save"
+				await activate(hc)
+				live.save_path=original_path
+				check(hc.button_pressed==prior and strip.high_contrast==prior and strip._visual_state[6]==int(prior) and live.profile.settings==previous_settings,"Failed paused contrast save rolls back existing HUD and control")
+				if scale==175:await click(hc)
+				else:await activate(hc)
+				check(hc.button_pressed!=prior and strip.high_contrast!=prior and strip._visual_state[6]==int(not prior),"Saved contrast immediately refreshes actual paused HUD")
+				check(strip._visual_state.slice(0,6)==resources and sortie.run.elapsed_time==clock,"Contrast refresh changes no flight resources or clock")
+				await activate(nav.options.get_node("Back"))
+				await joy(JOY_BUTTON_B)
+				check(not paused and strip.high_contrast!=prior and strip._visual_state[6]==int(not prior),"Resumed combat shows new contrast without a hit or pickup")
+				if scale==175:await capture_panel("flight-hud-contrast-175")
+				nav._pause();await process_frame;await process_frame
+				await activate(nav.options.find_child("Settings",true,false))
+				await activate(nav.options.find_child("OptionsPageAccessibility",true,false))
+				hc=nav.options.find_child("HighContrast",true,false) as CheckButton
+				await activate(hc)
+				check(strip.high_contrast==prior and strip._visual_state[6]==int(prior),"Restore contrast using actual paused control")
+				await activate(nav.options.get_node("Back"))
 			await joy(JOY_BUTTON_B)
 			check(not paused and not nav.panel.visible,"Controller B resumes paused sortie")
 		for scale in [100,125,150,175]:
@@ -871,4 +943,6 @@ func verify()->void:
 	check(not ResourceLoader.has_cached("res://rc/art/flight_console.svg"),"Legacy artwork remains unloaded after current UI paths")
 	current_scene.queue_free();await process_frame;await process_frame
 	boot.free()
+	check(comparison_alternates>0 and comparison_beams>0,"Real owned alternates and Threadbeam comparison were exercised")
+	print("CAMPAIGN SAMPLE COMPARISON alternates=",comparison_alternates," beams=",comparison_beams)
 	store.free();print("CAMPAIGN TABS checks=",checks," failures=",failures);quit(int(failures>0))

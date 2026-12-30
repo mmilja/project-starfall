@@ -457,18 +457,60 @@ static func utility_path_help(id: String, path: String) -> String:
 static func compare_at_rank(equipped: Dictionary, draft: Dictionary, rank: int, owned:Array=[]) -> String:
 	var old: Dictionary = equipped.gear
 	var new: Dictionary = draft.gear
-	var a := _primary_stats(old.primary, rank)
-	var b := _primary_stats(new.primary, rank)
+	var old_model := Preview.TierVisual.describe(old.primary, rank)
+	var new_model := old_model if old.primary == new.primary else Preview.TierVisual.describe(new.primary, rank)
+	var a := _primary_stats_from_model(old_model)
+	var b := _primary_stats_from_model(new_model)
 	var stock_a := _secondary_stock(old.secondary)
 	var stock_b := _secondary_stock(new.secondary)
-	return "\n".join([
+	var rows: Array[String] = [
 		"Equipped → Selected · preview tier %d" % rank,
 		"%s → %s" % [module_label(old.primary), module_label(new.primary)],
 		"Pattern: %s → %s" % [a, b],
 		"Secondary stock: %d → %d" % [stock_a,stock_b],
 		"Path stats · Stock or rank 5 preview",
 		"%s → %s" % [_secondary_stats(old.secondary,equipped.get("secondary_path","Stock")), _secondary_stats(new.secondary,draft.get("secondary_path","Stock"))],
-		"Utility: %s → %s" % [_utility_stats(old.utility,equipped,owned),_utility_stats(new.utility,draft,owned)]])
+		"Utility: %s → %s" % [_utility_stats(old.utility,equipped,owned),_utility_stats(new.utility,draft,owned)]]
+	if preload("res://rc/private_scope.gd").cyclic_active():
+		rows.insert(3, "Equipped sample: " + _representative_detail(old_model))
+		rows.insert(4, "Selected sample: " + _representative_detail(new_model))
+	return "\n".join(rows)
+
+
+# Display the same authored sample shown in the schematic. It is not the
+# next live volley: fitting modifiers, target, cadence and damage may vary.
+static func representative_detail(id: String, rank: int) -> String:
+	return _representative_detail(Preview.TierVisual.describe(id, rank))
+
+
+static func _representative_detail(model: Dictionary) -> String:
+	if model.has("beam"):
+		var beam: Dictionary = model.beam
+		if beam.is_empty(): return "Base beam"
+		var parts: Array[String] = ["%.3fs ramp" % float(beam.ramp),
+			"±%.0f° lock" % rad_to_deg(acos(clampf(float(beam.aim_cos), -1.0, 1.0)))]
+		if int(beam.reach_delta) > 0: parts.append("+%dpx reach" % int(beam.reach_delta))
+		if float(beam.hold_bonus) > 1.0: parts.append("+%.0f%% held" % (100.0 * (float(beam.hold_bonus) - 1.0)))
+		if float(beam.grace) > 0.0: parts.append("%dms reacquire" % roundi(float(beam.grace) * 1000.0))
+		return " · ".join(parts)
+	var events: Array = model.events
+	if events.is_empty(): return "Unavailable"
+	var min_angle: float = rad_to_deg(float(events[0].angle))
+	var max_angle := min_angle
+	var min_offset: float = float(events[0].offset)
+	var max_offset := min_offset
+	var last := 0.0
+	for event in events:
+		var angle := rad_to_deg(float(event.angle))
+		var offset := float(event.offset)
+		min_angle = minf(min_angle, angle); max_angle = maxf(max_angle, angle)
+		min_offset = minf(min_offset, offset); max_offset = maxf(max_offset, offset)
+		last = maxf(last, float(event.delay))
+	var heading := "%+.1f° to %+.1f°" % [min_angle, max_angle]
+	if is_equal_approx(min_angle, max_angle):
+		heading = "Straight" if is_zero_approx(min_angle) else "%+.1f° heading" % min_angle
+	var timing := "Immediate" if is_zero_approx(last) else "last +%dms" % roundi(last * 1000.0)
+	return "%s · %.0fpx lane span · %s" % [heading, max_offset - min_offset, timing]
 
 static func _secondary_stats(id:String,path:String)->String:
 	var model:=SecondaryArt.preview(id,path,1 if path=="Stock" else 5)
@@ -514,7 +556,10 @@ static func _utility_stats(id:String,draft:Dictionary,owned:Array=[])->String:
 
 
 static func _primary_stats(id: String, rank: int) -> String:
-	var model := Preview.TierVisual.describe(id,rank)
+	return _primary_stats_from_model(Preview.TierVisual.describe(id,rank))
+
+
+static func _primary_stats_from_model(model: Dictionary) -> String:
 	if model.has("beam"):
 		return "tracking beam"
 	var events: Array = model.events

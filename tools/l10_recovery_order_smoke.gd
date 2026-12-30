@@ -15,7 +15,12 @@ func verify()->void:
 			var number:=19001+ELab.MODES.find(mode)*100+Routes.find(route)
 			var offer:=ELab.preview(mode,route,number)
 			if offer.is_empty():check(false,"L10 missing authored offer");continue
-			var spec:=ELab.choose(mode,route,number,offer.rows[0].wave)
+			var spec:=ELab.choose_preview(offer,mode,route,number,offer.rows[0].wave)
+			check(not spec.is_empty() and spec.signature==offer.signature and spec.seed==offer.seed and spec.row==offer.rows[0],"L10 displayed exact offer selected")
+			# Preserve a direct independent wrapper comparison in every mode;
+			# all 24 actual mounted scenes still recompile and match.
+			if route==Routes[0]:
+				check(ELab.choose(mode,route,number,offer.rows[0].wave)==spec,"L10 direct selection matches displayed exact offer")
 			var scene:=Lab.mount_encounter_spec(lab,8,Fit.current_draft(lab),spec) as Sortie
 			if scene==null:check(false,"L10 missing real Lab entry");continue
 			prep(scene);await process_frame
