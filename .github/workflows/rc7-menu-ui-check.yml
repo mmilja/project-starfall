@@ -53,6 +53,25 @@ jobs:
           test "$(grep -c '^RANK WHEEL ' "$RUNNER_TEMP/menu-ui.log")" -eq 104
           test "$(grep -c '^LAB SHIELD CHOICE scale=' "$RUNNER_TEMP/menu-ui.log")" -eq 4
           if grep -Eq '^SCRIPT ERROR:|^ERROR:' "$RUNNER_TEMP/menu-ui.log"; then exit 1; fi
+      - name: Verify first-open warning preview uses current saved settings
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/warning-first-open-profile"
+          PERF_FIXTURE="$RUNNER_TEMP/menu-history.save" XDG_DATA_HOME="$RUNNER_TEMP/warning-first-open-profile" XDG_CONFIG_HOME="$RUNNER_TEMP/warning-first-open-profile" XDG_CACHE_HOME="$RUNNER_TEMP/warning-first-open-profile" \
+            "$GODOT_EXACT" --headless --main-pack "$RUNNER_TEMP/menu-pack/ProjectStarfall.pck" --script "$GITHUB_WORKSPACE/tools/rc7_warning_first_open_probe.gd" 2>&1 | tee "$RUNNER_TEMP/warning-first-open.log"
+          grep -q '^C24 WARNING FIRST cases=12 checks=218 failures=0$' "$RUNNER_TEMP/warning-first-open.log"
+          test "$(grep -c '^C24 WARNING FIRST .*flags=true brightness=true$' "$RUNNER_TEMP/warning-first-open.log")" -eq 12
+          if grep -Eq '^SCRIPT ERROR:|^ERROR:' "$RUNNER_TEMP/warning-first-open.log"; then exit 1; fi
+      - name: Verify actual specialist secondary path effects
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/specialist-preview-profile"
+          XDG_DATA_HOME="$RUNNER_TEMP/specialist-preview-profile" XDG_CONFIG_HOME="$RUNNER_TEMP/specialist-preview-profile" XDG_CACHE_HOME="$RUNNER_TEMP/specialist-preview-profile" \
+            "$GODOT_EXACT" --headless --main-pack "$RUNNER_TEMP/menu-pack/ProjectStarfall.pck" --fixed-fps 60 --script "$GITHUB_WORKSPACE/tools/rc7_specialist_preview_probe.gd" 2>&1 | tee "$RUNNER_TEMP/specialist-preview.log"
+          grep -q '^RC7 SPECIALIST PREVIEW failures=0$' "$RUNNER_TEMP/specialist-preview.log"
+          if grep -Eq '^SCRIPT ERROR:|^ERROR:' "$RUNNER_TEMP/specialist-preview.log"; then exit 1; fi
       - name: Verify actual rebuilt comparison reading after Settings
         shell: bash
         run: |

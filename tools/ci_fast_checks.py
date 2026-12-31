@@ -26,6 +26,12 @@ RC7_PROGRESSION = Path(".github/workflows/rc7-parallel-progression-probe.yml")
 RC7_PROGRESSION_SMOKE = "rc7_parallel_progression_smoke.gd"
 RC7_LOCAL_SMOKES = (
     (Path(".github/workflows/rc7-menu-ui-check.yml"), (
+        "rc7_specialist_preview_probe.gd", "rc7-menu-ui-check", "RC7 SPECIALIST PREVIEW",
+        ('mkdir -p "$RUNNER_TEMP/specialist-preview-profile"', "set -euo pipefail"))),
+    (Path(".github/workflows/rc7-menu-ui-check.yml"), (
+        "rc7_warning_first_open_probe.gd", "rc7-menu-ui-check", "C24 WARNING FIRST cases=12 checks=218",
+        ('mkdir -p "$RUNNER_TEMP/warning-first-open-profile"', "set -euo pipefail"))),
+    (Path(".github/workflows/rc7-menu-ui-check.yml"), (
         "rc7_comparison_settings_return_probe.gd", "rc7-menu-ui-check", "C23 COMPARISON RETURN cases=8 checks=143",
         ('mkdir -p "$RUNNER_TEMP/comparison-return-profile"', "set -euo pipefail"))),
     (Path(".github/workflows/rc7-menu-ui-check.yml"), (

@@ -1709,11 +1709,15 @@ func _add_warning_preview(body: Control, values: Dictionary) -> void:
 	preview.name = "RailPreview"
 	preview.visual = values.duplicate(true)
 	body.add_child(preview)
+	var sample_flags:Dictionary={}
 	for key in ["High contrast", "Warning outlines"]:
 		var toggle := CheckButton.new()
 		toggle.text = "Preview " + key.to_lower()
 		toggle.button_pressed = values.get(key, false)
 		body.add_child(toggle)
+		if _current_ceramic():
+			toggle.name="Preview"+key.to_pascal_case()
+			sample_flags[key]=toggle
 		toggle.toggled.connect(func(on: bool):
 			preview.visual[key] = on
 			preview.queue_redraw())
@@ -1737,6 +1741,25 @@ func _add_warning_preview(body: Control, values: Dictionary) -> void:
 		if is_instance_valid(readout):readout.text="Sample brightness · %d%%"%roundi(level)
 		preview.visual["Background Brightness"] = level
 		preview.queue_redraw())
+
+	if _current_ceramic():
+		# First disclosure follows the actually saved settings. After that,
+		# sample-only controls remain independent, including across reopen.
+		var first_open:={"pending":true}
+		body.visibility_changed.connect(func():
+			if not body.visible or not body.is_visible_in_tree() or not first_open.pending:return
+			first_open.pending=false
+			var access:=get_node("/root/Access")
+			var saved:Dictionary=access.Preferences.sanitized(get_node("/root/LocalProfile").profile.settings)
+			for key:String in sample_flags:
+				var on:bool=access.Preferences.effective(saved,key)
+				(sample_flags[key] as CheckButton).set_pressed_no_signal(on)
+				preview.visual[key]=on
+			var brightness:float=access.Preferences.effective(saved,"Background Brightness")
+			sample.set_value_no_signal(brightness)
+			preview.visual["Background Brightness"]=brightness
+			if is_instance_valid(readout):readout.text="Sample brightness · %d%%"%roundi(brightness)
+			preview.queue_redraw())
 
 
 func _display_label(parent: Control, content: String) -> Label:
