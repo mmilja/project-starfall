@@ -611,19 +611,20 @@ static func module_label(id: String) -> String:
 	return Fit.Utility.LABELS.get(id, id.replace("_", " ").capitalize())
 
 static func utility_incompatibility(draft: Dictionary, fallback: String) -> String:
-	var id: String = draft.gear.utility
-	var path: String = draft.utility_path
-	if id == Fit.Utility.Focus.ID and draft.gear.primary == "threadbeam":
-		return "Focus Lens changes projectile spread. It cannot change Threadbeam’s ray."
-	if id == Fit.Utility.Vector.ID and draft.gear.primary == "threadbeam":
-		return "Vector Lens steers projectiles. It cannot change Threadbeam’s ray."
-	if id == Fit.Utility.Induction.ID and (draft.secondary_path != "Stock" or not Fit.Utility.Induction.supports(draft.gear.secondary)):
-		return "Induction Coil needs Stock Missile Burst, Warden Rack, Rail Capacitor or Signal Dart."
-	if path not in Fit.UTILITY_PATHS.get(id, []):
-		if id == Fit.Utility.SHIELD:
+	# Translate only the authoritative first denial. Do not mask an
+	# unavailable fit or appearance with a later compatibility warning.
+	match fallback:
+		"Focus Lens cannot alter Threadbeam's actual ray":
+			return "Focus Lens changes projectile spread. It cannot change Threadbeam’s ray."
+		"Vector Lens cannot steer Threadbeam's actual ray":
+			return "Vector Lens steers projectiles. It cannot change Threadbeam’s ray."
+		"Induction admits only stock Burst, Rack, Rail or Signal Dart, never their ranked streams":
+			return "Induction Coil needs Stock Missile Burst, Warden Rack, Rail Capacitor or Signal Dart."
+		"Shield Carrier A opens a fourth slot; rejected. Retrieval B retains the cap of three.":
 			return "Choose B for easier shield pickup collection. Shield capacity stays at three."
-		if path == "Stock" and id in Fit.UTILITY_PATHS:
-			return "Choose A or B to use " + module_label(id) + " in Core."
+		"This utility has no admitted Core role for that path. Select its candidate A/B or a compatible stock utility.":
+			if draft.utility_path=="Stock" and draft.gear.utility in Fit.UTILITY_PATHS:
+				return "Choose A or B to use " + module_label(draft.gear.utility) + " in Core."
 	return fallback
 
 static func utility_path_help(id: String, path: String) -> String:

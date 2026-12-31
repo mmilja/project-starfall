@@ -1220,6 +1220,80 @@ func check_hangar_keyboard_reading(live:Node)->void:
 			await process_frame;await process_frame
 	check(root.get_node("Access").save(original),"Restore exact original reading fixture")
 
+func lab_held_confirm_return(button:Button,controller:bool,tag:String)->void:
+	var prior:=current_scene
+	var focused:=root.gui_get_focus_owner()
+	if focused!=null:focused.release_focus()
+	var held:InputEvent
+	var release:InputEvent
+	if controller:
+		var a:=InputEventJoypadButton.new();a.device=0;a.button_index=JOY_BUTTON_A;a.pressed=true;held=a
+		var b:=InputEventJoypadButton.new();b.device=0;b.button_index=JOY_BUTTON_A;b.pressed=false;release=b
+	else:
+		var a:=InputEventKey.new();a.keycode=KEY_ENTER;a.physical_keycode=KEY_ENTER;a.pressed=true;held=a
+		var b:=InputEventKey.new();b.keycode=KEY_ENTER;b.physical_keycode=KEY_ENTER;b.pressed=false;release=b
+	Input.parse_input_event(held);await process_frame
+	check(current_scene==prior and Input.is_action_pressed("ui_accept"),"Actual confirmation is held before pointer Back "+tag)
+	await click(button)
+	var lab:=current_scene
+	check(lab!=prior and lab.has_method("_launch") and Input.is_action_pressed("ui_accept"),"Actual pointer Back returns with hardware confirmation still held "+tag)
+	if lab!=prior and lab.has_method("_launch"):
+		check(lab.launch.has_focus() and not lab.launch.disabled and not lab._launch_pending and root.get_node("Access")._confirm_held,"Actual return restores Launch and fresh-confirm guard "+tag)
+		# Only the intended return focus can prove protection against held
+		# relaunch. On the baseline Mode focus, avoid opening its popup.
+		if lab.launch.has_focus():
+			var repeated:=held.duplicate() as InputEvent
+			if repeated is InputEventKey:repeated.echo=true
+			Input.parse_input_event(repeated);await process_frame;await process_frame
+			check(current_scene==lab and not lab._launch_pending,"Held repeated confirmation cannot relaunch "+tag)
+	Input.parse_input_event(release);await process_frame;await process_frame;await process_frame
+	check(current_scene==lab and not Input.is_action_pressed("ui_accept") and not root.get_node("Access")._confirm_held,"Actual confirmation release does not launch and clears guard "+tag)
+	if current_scene==lab and lab.has_method("_launch"):check(not lab._launch_pending,"No pending admission after release "+tag)
+
+func select_actual_fit_source(menu:Node,metadata:int)->void:
+	var source:=menu.options.find_child("FitSource",true,false) as OptionButton
+	var index:=-1
+	for i in source.item_count:
+		if source.get_item_metadata(i)==metadata:index=i
+	check(index>=0,"Actual source metadata available "+str(metadata))
+	if index<0:return
+	menu._menu_scroll.ensure_control_visible(source);await process_frame;await process_frame
+	check(root.get_visible_rect().encloses(source.get_global_rect()),"Actual source picker visible")
+	await keyboard_activate(source)
+	var popup:=source.get_popup()
+	check(popup.visible,"Physical keyboard opens stale-preset picker")
+	if popup.visible:popup.set_focused_item(index);await process_frame;await key(KEY_ENTER)
+	await process_frame;await process_frame
+	check(source.get_selected_metadata()==metadata,"Actual popup selects requested source metadata")
+
+func check_stale_preset_reason(live:Node)->void:
+	var previous:Dictionary=store.profile.duplicate(true)
+	var settings:Dictionary=live.profile.settings.duplicate(true)
+	store.profile=store.fresh_profile()
+	store.profile.preset_slots[0]={"name":"Stale fit","gear":{"primary":"threadbeam","secondary":"missile_burst","utility":"reflection_lens"},"style":"orbital_standard","choices":{}}
+	check(store._valid(store.profile) and "threadbeam" not in store.profile.owned_modules and "reflection_lens" not in store.profile.owned_modules,"Valid generated stale preset with unowned gear")
+	var fixture:Dictionary=store.profile.duplicate(true)
+	var title:=await title_for()
+	await activate(title.options.get_node("StartNormalRouteQualification"))
+	var hangar:=current_scene
+	check(hangar!=title and hangar.options.find_child("FitSource",true,false)!=null,"Actual Normal stale-preset Hangar")
+	if hangar==title or hangar.options.find_child("FitSource",true,false)==null:store.profile=previous;return
+	await select_actual_fit_source(hangar,0)
+	var launch:=hangar.options.find_child("LaunchLiveRoute",true,false) as Button
+	var status:=hangar.options.find_child("FitStatus",true,false) as Label
+	var primary:=hangar.options.find_child("FitPrimary",true,false) as OptionButton
+	var utility:=hangar.options.find_child("FitUtility",true,false) as OptionButton
+	check(hangar._fit_draft.gear==fixture.preset_slots[0].gear and primary.get_selected_metadata()=="threadbeam" and utility.get_selected_metadata()=="reflection_lens" and primary.is_item_disabled(primary.selected) and utility.is_item_disabled(utility.selected) and launch.disabled,"Actual stale choices remain locked, launch denied")
+	var denial:Dictionary=FitView.Fit.inspect(store,"orbital_defense",hangar._fit_draft,true)
+	check(not denial.ok and denial.reason=="Unavailable or unowned primary: threadbeam. Select explicitly.","Actual first ownership admission denial")
+	print("STALE FIT reason=",denial.reason," status=",status.text)
+	check(status.text==denial.reason and status.is_visible_in_tree(),"Actual Hangar displays first admission failure rather than later utility issue")
+	await capture_panel("stale-preset-first-denial")
+	check(store.profile==fixture and live.profile.settings==settings,"Actual stale fit preserves profile and settings")
+	await select_actual_fit_source(hangar,-1)
+	check(not launch.disabled and hangar._fit_draft.gear==FitView.Fit.current_draft(store).gear and store.profile==fixture and live.profile.settings==settings,"Actual current equipped source restores launch without modifying stale preset")
+	store.profile=previous
+
 func verify()->void:
 	if not Scope.cyclic_active():printerr("Expected isolated RC7 export");quit(2);return
 	root.size=Vector2i(720,960)
@@ -2023,6 +2097,7 @@ func verify()->void:
 	await activate(ordinary_title.options.get_node("TestLab"))
 	await process_frame;await process_frame
 	var ordinary:=current_scene
+	check(ordinary.mode.has_focus() and not ordinary._launch_pending,"Fresh actual Lab enters with Mode focus")
 	if ordinary.calibration.button_pressed:await activate(ordinary.calibration)
 	ordinary._select_metadata(ordinary.mode,"Expert");ordinary._mode_changed()
 	ordinary.sector.select(1);ordinary.sector.item_selected.emit(1)
@@ -2034,7 +2109,11 @@ func verify()->void:
 		var ordinary_draft:Dictionary=ordinary.draft()
 		var ordinary_route:String=ordinary.sector.get_selected_metadata()
 		check(not ordinary.launch.disabled,"Real ordinary Lab fitting available")
-		ordinary.launch.pressed.emit();await scene_changed;await process_frame
+		if boss_only:
+			await keyboard_activate(ordinary.launch)
+			if current_scene==ordinary:await scene_changed
+		else:ordinary.launch.pressed.emit();await scene_changed
+		await process_frame
 		var actual:=current_scene
 		check(actual.is_private_lab() and actual._private_lab_mode_label=="Expert" and actual.sector_id==ordinary_route and actual.run.primary_tier==12 and actual._private_lab_boss_only==boss_only and actual._lab_packet_spec.is_empty(),"Actual ordinary/boss Lab launch preserves selected mode and tier")
 		check(actual._core_record_probe_store.profile==ordinary_profile,"Ordinary Lab launch never writes profile")
@@ -2044,10 +2123,11 @@ func verify()->void:
 		for candidate in actual_nav.options.find_children("*","Button",true,false):
 			if candidate.text=="Back to Test Lab":return_action=candidate;break
 		check(return_action!=null,"Actual ordinary Lab pause return")
-		if return_action!=null:await activate(return_action)
+		if return_action!=null:await lab_held_confirm_return(return_action,boss_only,"boss-only" if boss_only else "ordinary")
 		else:actual.leave_normal_campaign()
 		await process_frame;await process_frame
 		ordinary=current_scene
+		check(ordinary.launch.has_focus() and not ordinary._launch_pending and root.get_visible_rect().encloses(ordinary.launch.get_global_rect()),"Actual ordinary and boss return restores pinned Launch focus")
 		check(ordinary.mode.get_selected_metadata()=="Expert" and ordinary.sector.get_selected_metadata()==ordinary_route and ordinary.rank.value==12 and ordinary.draft()==ordinary_draft and ordinary.boss.button_pressed==boss_only and not ordinary.isolate.button_pressed and not ordinary.calibration.button_pressed,"Ordinary/boss return restores exact transient menu selections")
 		check(ordinary.store.profile==ordinary_profile and ordinary.packet_preview.is_empty() and not ordinary._packet_load_pending,"Ordinary return stays nonbanking and does not prepare an isolated packet")
 	ordinary.store.remove_meta(ordinary.ORDINARY_DRAFT_META)
@@ -2065,6 +2145,7 @@ func verify()->void:
 		var lab:=current_scene
 		check(lab!=title and lab.has_method("draft") and lab.has_method("_launch"),"Actual Test Lab entry")
 		if lab==title:break
+		check(lab.mode.has_focus() and not lab._launch_pending,"Fresh actual Lab Mode focus at scale "+str(scale))
 		check(Scope.lab_store(lab.store) and lab.store!=store,"Actual Lab remains isolated from career")
 		check(lab.seed_text.max_length==10 and lab.seed_text.accessibility_description=="Whole number from 1 to 999999999.","Actual seed field domain and full accessibility description")
 		var original_seed_text:String=lab.seed_text.text
@@ -2393,10 +2474,11 @@ func verify()->void:
 			for control in lab_nav.options.find_children("*","Button",true,false):
 				if control.text=="Back to Test Lab":lab_return=control;break
 			check(lab_return!=null,"Lab pause names its real destination")
-			if lab_return!=null:await activate(lab_return)
+			if lab_return!=null:await joy_activate(lab_return)
 			else:sortie_lab.leave_normal_campaign()
 			await process_frame;await process_frame
 			lab=current_scene;launch=lab.launch
+			check(launch.has_focus() and not lab._launch_pending and root.get_visible_rect().encloses(launch.get_global_rect()),"Actual repeated isolated encounter return restores Launch focus")
 			check(lab.isolate.button_pressed and lab.seed_text.text=="3" and lab.packet.get_selected_metadata().wave==expected_wave and int(lab.rank.value)==expected_rank,"Actual return restores current exact packet selection")
 		# Current Test Lab must use the same remapped Pause/Back contract as
 		# every other menu without stealing editing, Accept or scroll input.
@@ -2463,6 +2545,7 @@ func verify()->void:
 		await process_frame;await process_frame
 		check(current_scene!=lab and current_scene.options.has_node("TestLab") and current_scene.options.get_node("TestLab").has_focus(),"Actual Lab Back restores Extras focus")
 	check(root.get_node("Access").save(lab_settings_before),"Restore exact generated Lab settings after contrast fixtures")
+	await check_stale_preset_reason(live)
 	check(not ResourceLoader.has_cached("res://rc/art/flight_console.svg"),"Legacy artwork remains unloaded after current UI paths")
 	current_scene.queue_free();await process_frame;await process_frame
 	boot.free()
