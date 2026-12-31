@@ -121,6 +121,12 @@ Exact candidate bbf5e494d9452c9a25b1e436e382371197b9e068 merged as 0d0b703669ec7
 
 Exact candidate 15ef30d9b3fadc1a152e09c583a184c7dcbb9918 merged as e7289b8fbe69f000cdb6ae3ae8fe5431d79cdf4c, exact main tree 59cd76209484ee4c0c7d8afacd1d07429e11f156. [PR #595](https://github.com/mmilja/project-starfall/pull/595): 43/43 mandatory jobs including24/24 full Windows, focus53034059471 full53034068564 menu53034068887 native53034069051 cert53034069014 predecessor53034069115 reference53034069024. Native UI8098/0, exported7908/0, real rank-five Rig A140px/s B245px/s reach8/2, timing failures0, native A/B175 screenshot guard, Results77/0, 48 roots and32 entries. Selector9538/0, ten exact CI receipt mutation tests and all14 focused checks. Full dispatch-to-completion16m48s. No release.
 
-### Cycle 16 — candidate, qualification pending
+### Cycle 16 — verified and merged #596
 
 [Five-track evidence](RC7-Integrated-Cycle-16-Evidence.md): actual pending Accept/Cancel input ownership with Enter mapped to Pause, fourteen repeat/cancel cases; truthful unavailable Shield Stock fitting and B guidance; rejected slower signature alternatives. Exported7936/0. Combined label qualifies 43 mandatory jobs. No tuning or release change.
+
+Exact candidate 086bf92997bac7abac01144fb8bf1de640b905c6 merged as d6c57cc08bd42c435fe4ef1297a0ad205d8ef7dd, exact main tree 5aa5b59fbc1ed3d7a43be7635ae3905b6c7812da. [PR #596](https://github.com/mmilja/project-starfall/pull/596): 43/43 mandatory jobs including24/24 full Windows, focus53037965257 full53037975242 menu53037975369 native53037975372 cert53037975574 predecessor53037975428 reference53037975450. Native UI8127/0, exported7936/0, fourteen actual pending acceptance/cancellation outcomes, four truthful Shield choice denied/restored markers, native175 screenshot guard, Results77/0, 48 roots and32 entries. Selector9538/0, all15 focused checks. Full dispatch-to-completion16m54s. No release.
+
+### Cycle 17 — candidate, qualification pending
+
+[Five-track evidence](RC7-Integrated-Cycle-17-Evidence.md): truthful nonbanking result reader names across all modes, 24 actual markers; three alternate stale preset amber denial markers with exact profile and authority preserved; rejected variable graph decode diagnostic. Exported7936/0. Combined label qualifies 43 mandatory jobs; no tuning or release change.

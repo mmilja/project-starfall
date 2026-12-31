@@ -26,3 +26,5 @@ Selected Shield Carrier Stock is invalid. The prior visible effect still said ne
 ## Gameplay and CI
 
 Boss component/hazard/source/retreat audit found no additional demonstrable defect. No tuning. Optional [Expert profile tail experiment](RC7-C16-Expert-Profile-Tail-Experiment.md): only ten original independent deterministic commands studied, X01–05 random fresh campaign proofs stay sequential. Four guard units and actual local ten-command two-lane feasibility pass, 118.974s observed, 20 paid clears, 24 unbanked weapon control flights and 90 rank markers; no matched native speed claim or additional hosted worker. Required pipeline unchanged except targeted actual menu regression tests in existing jobs. No release.
+
+Exact qualification: PR #596 head086bf92997bac7abac01144fb8bf1de640b905c6 merged d6c57cc08bd42c435fe4ef1297a0ad205d8ef7dd. 43/43 jobs, native UI8127/0, exported7936/0, 14 actual pending acceptance and cancellation cases, four real Shield choice markers denied/restored, native175 screenshot guard, Results77/0, 48 roots and32 entries. Full Windows dispatch-to-completion16m54s. No release.

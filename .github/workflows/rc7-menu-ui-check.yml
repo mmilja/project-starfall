@@ -64,6 +64,17 @@ jobs:
           test "$(grep -c '^ENTER RESULT ' "$RUNNER_TEMP/pending-accept.log")" -eq 8
           test "$(grep -c '^ENTER LAB RESULT ' "$RUNNER_TEMP/pending-accept.log")" -eq 6
           if grep -Eq '^SCRIPT ERROR:|^ERROR:' "$RUNNER_TEMP/pending-accept.log"; then exit 1; fi
+      - name: Verify actual nonbanking results and locked alternate presets
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/result-preset-profile"
+          PERF_FIXTURE="$RUNNER_TEMP/menu-history.save" XDG_DATA_HOME="$RUNNER_TEMP/result-preset-profile" XDG_CONFIG_HOME="$RUNNER_TEMP/result-preset-profile" XDG_CACHE_HOME="$RUNNER_TEMP/result-preset-profile" \
+            "$GODOT_EXACT" --headless --main-pack "$RUNNER_TEMP/menu-pack/ProjectStarfall.pck" --script "$GITHUB_WORKSPACE/tools/rc7_result_and_preset_probe.gd" 2>&1 | tee "$RUNNER_TEMP/result-preset.log"
+          grep -q '^RC7 RESULT AND PRESET failures=0$' "$RUNNER_TEMP/result-preset.log"
+          test "$(grep -c '^C17 RESULT .*name_ok=true$' "$RUNNER_TEMP/result-preset.log")" -eq 24
+          test "$(grep -c '^C17 STALE .*truthful=true' "$RUNNER_TEMP/result-preset.log")" -eq 3
+          if grep -Eq '^SCRIPT ERROR:|^ERROR:' "$RUNNER_TEMP/result-preset.log"; then exit 1; fi
       - name: Verify actual settings slider preview and persistence
         shell: bash
         run: |

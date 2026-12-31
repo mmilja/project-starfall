@@ -105,7 +105,7 @@ static func render(parent:VBoxContainer,stats:Dictionary,rewards:Array,previous_
 			detail_scroll=scroll
 			scroll.follow_focus=true
 			scroll.focus_mode=Control.FOCUS_ALL
-			scroll.accessibility_name="Run resources and permanent recovery"
+			scroll.accessibility_name="Run resources and permanent recovery" if normal and not practice else "Run resources"
 			scroll.accessibility_description="Use Up and Down to scroll details."
 			scroll.draw_focus_border=true
 			scroll.gui_input.connect(func(event:InputEvent):

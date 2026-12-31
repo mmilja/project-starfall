@@ -389,12 +389,27 @@ func _build_briefing(scene:Node,route:String,draft:Dictionary,admit:Callable,ope
 	var pending:=[false]
 	var validate:=func():
 		var next:=draft.duplicate(true)
+		var locked:=false
 		for slot in pickers:
 			var p:OptionButton=pickers[slot]
-			if p.selected<0 or p.is_item_disabled(p.selected):launch.disabled=true;return {}
+			if p.selected<0:
+				launch.disabled=true
+				if current:
+					info.text="Select all three owned equipment IDs and appearance."
+					info.add_theme_color_override("font_color",ConsoleSkin.AMBER)
+				return {}
+			if p.is_item_disabled(p.selected):
+				if not current:launch.disabled=true;return {}
+				locked=true
 			next.gear[slot]=p.get_item_metadata(p.selected)
 		next.secondary_path=secondary.get_item_metadata(secondary.selected)
 		next.utility_path=utility.get_item_metadata(utility.selected)
+		if locked:
+			launch.disabled=true
+			var denial:=Fit.inspect(_store,route,next,true)
+			info.text=CampaignFitView.utility_incompatibility(next,denial.reason) if not denial.ok else "Unavailable selected equipment. Select explicitly."
+			info.add_theme_color_override("font_color",ConsoleSkin.AMBER)
+			return {}
 		if current:
 			CampaignFitView.utility_options(utility,_store,route,next)
 			CampaignFitView.refresh_path_cards(secondary,next,false)
