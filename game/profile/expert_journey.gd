@@ -325,6 +325,7 @@ func _build_briefing(scene:Node,route:String,draft:Dictionary,admit:Callable,ope
 		if carried.is_empty() and not previous.is_empty():draft=previous.duplicate(true)
 		source=CampaignFitView.fit_source(_store,carried,-2 if not carried.is_empty() else (-3 if not previous.is_empty() else -1),previous,scale)
 		view.source_slot.add_child(source)
+		CampaignFitView.attach_fit_source_details(view.source_slot,source,scale)
 	var pickers:={}
 	var cards:Dictionary={}
 	for slot in ["primary","secondary","utility"]:

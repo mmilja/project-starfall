@@ -99,24 +99,31 @@ static func prove(hazards:Array,minima:Dictionary,periods:Dictionary,common:int)
 	var clear_masks:Array[PackedInt64Array]=[]
 	var peak:=0
 	var closures_peak:=0
+	# The active source set and its allowance, closure and blocked masks are
+	# constant between event boundaries. Recompute at the exact first tick
+	# and every actual start/stop, in the original stops-before-starts order.
+	# Every transient and sustainable per-tick steering step remains below.
+	var clear:PackedInt64Array=PackedInt64Array()
 	for tick in horizon:
-		for index in stops.get(tick,[]):active.erase(index)
-		for index in starts.get(tick,[]):active[index]=true
-		var channels:={}
-		var closures:=0
-		var lo:=0;var hi:=0
-		for i in active:
-			var event:Dictionary=events[i]
-			closures+=int(event.closure)
-			lo|=int(event.mask[0]);hi|=int(event.mask[1])
-			if event.independent:channels[event.channel]=mini(int(channels.get(event.channel,MAX)),int(event.level))
-		peak=maxi(peak,channels.size());closures_peak=maxi(closures_peak,closures)
-		if closures>1:return _bad("Overlapping strong closure envelopes",tick)
-		for limit in range(BASE,MAX+1):
-			var count:=0
-			for level in channels.values():count+=int(level<=limit)
-			if count>limit:return _bad("Conditional %d-channel allowance exceeded"%limit,tick)
-		clear_masks.append(PackedInt64Array([LO_MASK&~lo,HI_MASK&~hi]))
+		if tick==0 or starts.has(tick) or stops.has(tick):
+			for index in stops.get(tick,[]):active.erase(index)
+			for index in starts.get(tick,[]):active[index]=true
+			var channels:={}
+			var closures:=0
+			var lo:=0;var hi:=0
+			for i in active:
+				var event:Dictionary=events[i]
+				closures+=int(event.closure)
+				lo|=int(event.mask[0]);hi|=int(event.mask[1])
+				if event.independent:channels[event.channel]=mini(int(channels.get(event.channel,MAX)),int(event.level))
+			peak=maxi(peak,channels.size());closures_peak=maxi(closures_peak,closures)
+			if closures>1:return _bad("Overlapping strong closure envelopes",tick)
+			for limit in range(BASE,MAX+1):
+				var count:=0
+				for level in channels.values():count+=int(level<=limit)
+				if count>limit:return _bad("Conditional %d-channel allowance exceeded"%limit,tick)
+			clear=PackedInt64Array([LO_MASK&~lo,HI_MASK&~hi])
+		clear_masks.append(clear)
 	# Greatest invariant set on the complete steady-state period: every
 	# included position can return to the invariant set through one real
 	# period and therefore has an infinite witness, not a sampled horizon.

@@ -179,3 +179,16 @@ jobs:
             test "$(grep -c 'seen=22 total=22 focus=22 reverse=true filter=true fixed=true profile=true' "$p/probe.log")" = 8
             if grep -Eq '^SCRIPT ERROR:|^ERROR:' "$p/probe.log"; then exit 1; fi
           done
+      - name: Verify genuine long fitting presets remain bounded, distinguishable and accessible
+        shell: bash
+        run: |
+          set -euo pipefail
+          for scale in 100 125 150 175; do
+            p="$RUNNER_TEMP/fit-source-reading-$scale"
+            mkdir -p "$p"
+            PERF_FIXTURE="$RUNNER_TEMP/menu-history.save" XDG_DATA_HOME="$p" XDG_CONFIG_HOME="$p" XDG_CACHE_HOME="$p" \
+              "$GODOT_EXACT" --headless --main-pack "$RUNNER_TEMP/menu-pack/ProjectStarfall.pck" --script "$GITHUB_WORKSPACE/tools/rc7_fit_source_reading_probe.gd" -- "$scale" 2>&1 | tee "$p/probe.log"
+            grep -q '^FIT SOURCE READ failures=0$' "$p/probe.log"
+            test "$(grep -c 'popup=true input_selected=true .* visible=true accessible=true bounds=true arrangement=true .* profile=true' "$p/probe.log")" = 16
+            if grep -Eq '^SCRIPT ERROR:|^ERROR:' "$p/probe.log"; then exit 1; fi
+          done

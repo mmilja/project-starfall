@@ -973,6 +973,7 @@ func _private_fit_briefing() -> void:
 	_private_fit_heading(rows, "Equipment")
 	var source:=CampaignFitView.fit_source(store,carried,_fit_source,previous,_scale_percent)
 	view.source_slot.add_child(source)
+	CampaignFitView.attach_fit_source_details(view.source_slot,source,_scale_percent)
 	var gear_pickers:Dictionary={}
 	var cards:Dictionary={}
 	for key: String in ["primary", "secondary", "utility"]:

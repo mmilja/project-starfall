@@ -69,10 +69,11 @@ func _advance_profiled_warden_rack(delta: float, bounds: Rect2) -> void:
 		var snapshot := missile.firing()
 		var straight := clampf(snapshot.guidance_delay - missile.guidance_elapsed, 0.0, delta)
 		var guided := delta - straight
+		var split:=straight>0.0 and guided>0.000001
 		missile.guidance_elapsed += delta
 		var one: Array[ProjectileStream.Shot] = [missile]
 		if straight > 0.0:
-			ProjectileStream.advance_profiled(one, straight, bounds, _hit_profiled_burst)
+			ProjectileStream.advance_profiled(one, straight, bounds, _hit_rack_slice.bind(0.0,straight/delta,delta) if split else _hit_profiled_burst)
 		if not one.is_empty() and guided > 0.000001:
 			var desired := Vector2.ZERO
 			if missile.enemy != null and missile.enemy in _waves.live_enemies:
@@ -85,6 +86,13 @@ func _advance_profiled_warden_rack(delta: float, bounds: Rect2) -> void:
 				else:
 					var bound := float(snapshot.turn_rate) * guided
 					missile.direction = missile.direction.rotated(clampf(missile.direction.angle_to(desired), -bound, bound))
-			ProjectileStream.advance_profiled(one, guided, bounds, _hit_profiled_burst)
+			ProjectileStream.advance_profiled(one, guided, bounds, _hit_rack_slice.bind(straight/delta,1.0,delta) if split else _hit_profiled_burst)
 		if one.is_empty():
 			_missiles.remove_at(index)
+
+
+func _hit_rack_slice(shot:ProjectileStream.Shot,from:Vector2,to:Vector2,t0:float,t1:float,delta:float)->bool:
+	# The profiled stream may stop at its remaining range before this slice
+	# ends. Preserve the actual traveled portion's time, not the full tick.
+	var end_fraction:=minf(t1,t0+from.distance_to(to)/(shot.profile_speed*delta))
+	return _range.hit_target(from,to,shot.profile_payload,_terminal,false,false,null,WeaponRange.MARK_SECONDS,t0,end_fraction)
