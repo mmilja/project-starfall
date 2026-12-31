@@ -11,3 +11,5 @@
 **Maintainability:** human playtest brief now explains verified existing separate uncalibrated boss-only practice sources without changing difficulty, campaign or published build identity.
 
 Final exact local pack entry pass and actual full exported UI 7,522/0. Independent native, full and source qualification still required.
+
+Exact native qualification: PR #593 head9f4d36e7c726d55e8b086c035074c0d26d331f1d, merged f7d83fd94e2843a5fe8d0d5ac7ee0594368d26db. 43/43 jobs, native UI7710/0, exported7522/0, actual E05 moved unowned carrier follower unchanged and owned follower damaged, original shield control passed, Results77/0, 48 roots and32 entries. All seven exact runs in the integrated register. Full Windows dispatch-to-completion18m09s.
