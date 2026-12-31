@@ -53,6 +53,16 @@ jobs:
           test "$(grep -c '^RANK WHEEL ' "$RUNNER_TEMP/menu-ui.log")" -eq 104
           test "$(grep -c '^LAB SHIELD CHOICE scale=' "$RUNNER_TEMP/menu-ui.log")" -eq 4
           if grep -Eq '^SCRIPT ERROR:|^ERROR:' "$RUNNER_TEMP/menu-ui.log"; then exit 1; fi
+      - name: Verify actual locked alternate presets never retain stale fit presentation
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/alternate-stale-presentation-profile"
+          PERF_FIXTURE="$RUNNER_TEMP/menu-history.save" XDG_DATA_HOME="$RUNNER_TEMP/alternate-stale-presentation-profile" XDG_CONFIG_HOME="$RUNNER_TEMP/alternate-stale-presentation-profile" XDG_CACHE_HOME="$RUNNER_TEMP/alternate-stale-presentation-profile" \
+            "$GODOT_EXACT" --headless --main-pack "$RUNNER_TEMP/menu-pack/ProjectStarfall.pck" --script "$GITHUB_WORKSPACE/tools/rc7_alternate_stale_preset_probe.gd" 2>&1 | tee "$RUNNER_TEMP/alternate-stale-presentation.log"
+          grep -q '^C25 LOCKED FIT cases=12 checks=319 failures=0$' "$RUNNER_TEMP/alternate-stale-presentation.log"
+          test "$(grep -c '^C25 LOCKED FIT .*art=true info=true comparison=true$' "$RUNNER_TEMP/alternate-stale-presentation.log")" -eq 12
+          if grep -Eq '^SCRIPT ERROR:|^ERROR:' "$RUNNER_TEMP/alternate-stale-presentation.log"; then exit 1; fi
       - name: Verify first-open warning preview uses current saved settings
         shell: bash
         run: |

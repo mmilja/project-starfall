@@ -422,6 +422,7 @@ static func refresh_equipment_cards(parent:Node,draft:Dictionary,rank:int)->void
 		var id:String=draft.gear.get(slot,"")
 		if id not in Fit.Modules.active_slot(slot):
 			summary.text="Unavailable saved module"
+			if is_instance_valid(picker) and current:picker.accessibility_description=summary.text
 			continue
 		match slot:
 			"primary":summary.text=Fit.Modules.EFFECTS.get(id,"")+"\nPreview: "+_primary_stats(id,rank)

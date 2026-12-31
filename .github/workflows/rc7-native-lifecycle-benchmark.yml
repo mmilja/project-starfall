@@ -248,6 +248,25 @@ jobs:
               if (-not (Test-Path (Join-Path $capture "salvage-effect-$route-$scale.png"))) { throw "Missing effect capture: $route $scale" }
             }
           }
+      - name: Capture actual locked alternate preset presentation
+        if: matrix.mode == 'normal'
+        shell: pwsh
+        run: |
+          $profile = Join-Path $env:RUNNER_TEMP 'native-alternate-stale-profile'
+          $env:APPDATA=$profile; $env:XDG_DATA_HOME=$profile
+          $capture = Join-Path $env:RUNNER_TEMP 'lifecycle-evidence/native-ui'
+          $env:RC7_UI_CAPTURE_DIR=$capture; $env:PERF_FIXTURE=$env:PERF_GENERATED_PROFILE
+          New-Item -ItemType Directory -Force $profile,$capture | Out-Null
+          $script = (Resolve-Path tools/rc7_alternate_stale_preset_probe.gd).Path
+          $pack = Join-Path $env:RUNNER_TEMP 'lifecycle-pack/ProjectStarfall.pck'
+          $log = & "$env:GODOT_EXACT" --audio-driver Dummy --main-pack $pack --fixed-fps 60 --script $script 2>&1
+          $code=$LASTEXITCODE
+          $log | Write-Output
+          $log | Out-File (Join-Path $capture 'alternate-stale.log') -Encoding utf8
+          if ($code -ne 0 -or -not ($log | Select-String '^C25 LOCKED FIT cases=12 checks=322 failures=0$') -or ($log | Select-String '^SCRIPT ERROR:|^ERROR:')) { throw 'Native alternate locked preset verification failed' }
+          foreach ($kind in @('expert','bullet_campaign','expert_bullet_campaign')) {
+            if (-not (Test-Path (Join-Path $capture "alternate-stale-$kind.png"))) { throw "Missing locked preset capture: $kind" }
+          }
       - name: Capture actual first-open warning preview after saved preference changes
         if: matrix.mode == 'normal'
         shell: pwsh

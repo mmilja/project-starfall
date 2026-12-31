@@ -26,6 +26,9 @@ RC7_PROGRESSION = Path(".github/workflows/rc7-parallel-progression-probe.yml")
 RC7_PROGRESSION_SMOKE = "rc7_parallel_progression_smoke.gd"
 RC7_LOCAL_SMOKES = (
     (Path(".github/workflows/rc7-menu-ui-check.yml"), (
+        "rc7_alternate_stale_preset_probe.gd", "rc7-menu-ui-check", "C25 LOCKED FIT cases=12 checks=319",
+        ('mkdir -p "$RUNNER_TEMP/alternate-stale-presentation-profile"', "set -euo pipefail"))),
+    (Path(".github/workflows/rc7-menu-ui-check.yml"), (
         "rc7_specialist_preview_probe.gd", "rc7-menu-ui-check", "RC7 SPECIALIST PREVIEW",
         ('mkdir -p "$RUNNER_TEMP/specialist-preview-profile"', "set -euo pipefail"))),
     (Path(".github/workflows/rc7-menu-ui-check.yml"), (
