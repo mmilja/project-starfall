@@ -77,7 +77,47 @@ def run_rows(payload, head, workflow):
     return rows
 
 
-def inspect(workflow, head, runs, jobs, expected, requested_id=None):
+def bind_native_jobs(payload, jobs, selected, head, workflow):
+    """Validate a complete exact REST jobs?filter=latest observation.
+
+    Failed-job reruns can legitimately retain earlier successful job receipts.
+    Require evidence of the selected current attempt, but preserve those
+    earlier successes instead of requiring duplicate execution. The caller
+    still owns authentication and exact endpoint selection.
+    """
+    pages = payload if isinstance(payload, list) else [payload]
+    require(bool(pages) and all(type(p.get("total_count")) is int and p["total_count"] >= 0 for p in pages),
+            f"{workflow}: complete REST job-page count required")
+    require({p["total_count"] for p in pages} == {len(jobs)}, f"{workflow}: incomplete job-page count")
+    attempt = selected.get("run_attempt")
+    require(type(attempt) is int and attempt > 0, f"{workflow}: missing exact run attempt")
+    require(isinstance(selected.get("name"), str) and selected["name"] and
+            isinstance(selected.get("head_branch"), str) and selected["head_branch"],
+            f"{workflow}: missing workflow/branch identity")
+    current, carried = [], []
+    for row in jobs:
+        number = row.get("run_attempt")
+        require(type(row.get("id")) is int and row["id"] > 0 and
+                row.get("head_sha") == head and row.get("head_branch") == selected["head_branch"] and
+                row.get("workflow_name") == selected["name"] and
+                row.get("run_url") == f"https://api.github.com/repos/{REPO}/actions/runs/{selected['id']}",
+                f"{workflow}: wrong native job head/branch/workflow/run identity")
+        require(type(number) is int and 1 <= number <= attempt, f"{workflow}: invalid native job attempt")
+        if number == attempt:
+            current.append(row["name"])
+        else:
+            require(row.get("status") == "completed" and row.get("conclusion") == "success",
+                    f"{workflow}: earlier attempt carries a non-success job")
+            carried.append(row["name"])
+    # Empty observations are expected while a run is queued. A nonempty
+    # list from an entirely earlier attempt is stale, never a success.
+    if jobs and not current:
+        return {"binding":"stale_attempt", "current_attempt_jobs":[], "carried_prior_attempt_jobs":sorted(carried)}
+    return {"binding":"native_exact_head_attempt", "current_attempt_jobs":sorted(current),
+            "carried_prior_attempt_jobs":sorted(carried)}
+
+
+def inspect(workflow, head, runs, jobs, expected, requested_id=None, strict_job_receipts=False):
     rows = run_rows(runs,head,workflow)
     skipped = [r for r in rows if r.get("status") == "completed" and r.get("conclusion") == "skipped"]
     active = [r for r in rows if r not in skipped]
@@ -101,9 +141,12 @@ def inspect(workflow, head, runs, jobs, expected, requested_id=None):
     non_success=sorted(row["name"] for row in actual if row.get("status")=="completed" and row.get("conclusion")!="success")
     pending=sorted(row["name"] for row in actual if row.get("status")!="completed")
     missing=sorted(expected-set(names))
+    binding=bind_native_jobs(jobs,actual,selected,head,workflow) if strict_job_receipts else {"binding":"compact_exact_run_only"}
     status=selected.get("status");conclusion=selected.get("conclusion")
     if non_success or status=="completed" and conclusion not in ("success",None):
         state="failed_or_non_success"
+    elif binding["binding"]=="stale_attempt":
+        state="incomplete_or_stale_job_receipt"
     elif status=="completed" and conclusion=="success" and not pending and not missing and len(success)==len(expected):
         state="confirmed_success"
     elif status=="completed":
@@ -115,6 +158,7 @@ def inspect(workflow, head, runs, jobs, expected, requested_id=None):
     return {
         "workflow":workflow,"head_sha":head,"run_id":run_id,
         "run_status":status,"run_conclusion":conclusion,"run_attempt":selected.get("run_attempt"),
+        "job_receipt_binding":binding,
         "selection_basis":"explicit_launch_id" if requested_id is not None else "unique_non_skipped_exact_run",
         "other_non_skipped_run_ids":sorted(r["id"] for r in active if r["id"]!=run_id),
         "skipped_fanout_rows":len(skipped),"workflow_rows_seen":len(rows),
@@ -124,7 +168,7 @@ def inspect(workflow, head, runs, jobs, expected, requested_id=None):
     }
 
 
-def analyze(head, exports, required_ids=None, expected_registry=None):
+def analyze(head, exports, required_ids=None, expected_registry=None, strict_job_receipts=False):
     require(isinstance(head,str) and re.fullmatch("[0-9a-f]{40}",head), "Exact candidate head SHA required")
     require(bool(exports), "Explicit nonempty workflow set required")
     expected = registry() if expected_registry is None else expected_registry
@@ -136,7 +180,7 @@ def analyze(head, exports, required_ids=None, expected_registry=None):
     result=[]
     for workflow, pair in exports.items():
         result.append(inspect(workflow,head,pair["runs"],pair["jobs"],expected[workflow],
-                              required_ids[workflow] if required_ids is not None else None))
+                              required_ids[workflow] if required_ids is not None else None, strict_job_receipts))
     ids=[row["run_id"] for row in result]
     require(len(ids)==len(set(ids)),"Same workflow run selected more than once")
     counts={state:sum(row["state"]==state for row in result)
@@ -144,11 +188,13 @@ def analyze(head, exports, required_ids=None, expected_registry=None):
                            "incomplete_or_stale_job_receipt","failed_or_non_success")}
     return {
         "head_sha":head,"selected_workflows":len(result),"states":counts,
+        "strict_job_receipts":strict_job_receipts,
         "all_selected_complete_success":counts["confirmed_success"]==len(result),
         "ignored_skipped_fanout_rows":sum(row["skipped_fanout_rows"] for row in result),
         "workflows":result,
         "limitations":[
             "Only explicitly selected workflow and exact run/job observations are summarized.",
+            "Native binding requires complete authenticated REST jobs?filter=latest exports; compact connector receipts do not independently bind head or attempt.",
             "Run listings and job receipts may be fetched at different times; inconsistent completion is not treated as success.",
             "This is not proof of test coverage, artifact/source integrity, merge authorization, or complete repository CI policy.",
         ]
@@ -162,6 +208,7 @@ def main():
     parser.add_argument("--workflow",action="append",choices=tuple(registry()),help="Explicit workflow plan, default standard seven")
     parser.add_argument("--include-art",action="store_true",help="Include the target-specific matched flagship art test")
     parser.add_argument("--expected-run-ids",type=Path,help="Exact launch-time workflow file to run ID JSON map")
+    parser.add_argument("--strict-job-receipts",action="store_true",help="Require complete native exact-head/attempt jobs?filter=latest REST exports")
     parser.add_argument("--output",type=Path)
     args=parser.parse_args()
     files=list(args.workflow or STANDARD)
@@ -170,7 +217,7 @@ def main():
     exports={w:{kind:json.loads((args.directory/f"{w}.{kind}.json").read_text(encoding="utf-8-sig"))
                 for kind in ("runs","jobs")} for w in files}
     expected=json.loads(args.expected_run_ids.read_text(encoding="utf-8-sig")) if args.expected_run_ids else None
-    report=json.dumps(analyze(args.head,exports,expected),indent=2)+"\n"
+    report=json.dumps(analyze(args.head,exports,expected,strict_job_receipts=args.strict_job_receipts),indent=2)+"\n"
     if args.output: args.output.write_text(report,encoding="utf-8")
     else: print(report,end="")
 
