@@ -83,6 +83,13 @@ Integrated local import with exact 4.7.2 succeeded; actual recurring contact, cy
 
 Exact candidate `764d1d686fcdee3a8fcad293bceb2ae949b55ef1` merged as `541f8d31918e7a62dbdbe163ac118a672e9d50ce`, exact main tree `fa33bab26b4b181e4c75b27d54b03103b76bc4dc`. [PR #589](https://github.com/mmilja/project-starfall/pull/589): all seven exact mandatory workflows passed (focused53014126673, reference53014126697, menu53014126651, certified53014126696, parent53014126653, full53014126751, native53014126635), 43/43 jobs including 24/24 full Windows. Exported menu 7,415/0; controlled Results 77/0; 48 roots and 16 certified +16 fallback native transitions. Both stale 71-count markers corrected to 77, preserving original assertions. Optional aggregate timing telemetry unavailable; no timing improvement claimed.
 
-### Cycle 10 — candidate, qualification pending
+### Cycle 10 — verified and merged #590
 
 [Five-track evidence](RC7-Integrated-Cycle-10-Evidence.md): exact cyclic endpoint settlement, measured local route sweep reuse, actionable unbound-control practice guidance, current Rig B supply-cell caption parity, and additive verification. Native qualification pending. All seven original mandatory workflows required; no release or balance change.
+
+
+Exact candidate 3526616727b79a42c7c5659d22f26471522a4b86 merged as d09fa3ad05537cbd98acf555e2ea2d85072cd6d2, exact main tree 5be90859e27e76f72330014770f8c72f2291b155. [PR #590](https://github.com/mmilja/project-starfall/pull/590): all seven required workflow runs passed (focused53017864130 full53017874236 menu53017875293 native53017876860 cert53017874357 predecessor53017876362 reference53017877665), 43/43 including 24/24 full Windows. Native UI 7600/0, exported7415/0, Results77/0, actual sweep126/0 (Needle2/Wraith2/Evasive6), actual native Rig caption2/0, actual practice 175% unbound prompt geometry passed, 48 roots and 16 certified +16 original fallback entries. Aggregate timing summary recorded for exact own attempt. No native whole-game speed claim.
+
+### Cycle 11 — candidate, qualification pending
+
+[Five-track evidence](RC7-Integrated-Cycle-11-Evidence.md): actual blocked Rail contact feedback, safe Test Lab return/fresh confirm, exact first fitting denial, two offline CI timing analyses. Local exported 7456/0; seven mandatory workflows required before merge. No balance or release change.

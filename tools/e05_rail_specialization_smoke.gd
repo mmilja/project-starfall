@@ -161,6 +161,25 @@ func contact_cases() -> void:
 	run_frames(13)
 	check(protected_target.health == 100 and behind.health == 100 and rail._missiles.is_empty(), "Closed core stops without penetrating")
 
+	for mode in ["ordinary","rail","miss","unshielded"]:
+		start=armed_position()
+		var field_target:=actor(start+Vector2(35.0 if mode=="miss" else 0.0,-70.0),717)
+		field_target.spawn.field_shield_seconds=0.0 if mode=="unshielded" else 2.0
+		field_target.started_at=rail._waves._time
+		var after_target:=actor(start+Vector2.UP*110,718)
+		check(not is_finite(field_target.field_shield_hit_at),"No phantom field shield impact before contact")
+		if mode=="ordinary":
+			rail._range.hit_target(start,start+Vector2.UP*100,3)
+		else:run_frames(13)
+		if mode in ["ordinary","rail"]:
+			check(is_finite(field_target.field_shield_hit_at) and field_target.field_shield_hit_at==rail._waves._time and field_target.health==100 and after_target.health==100,"Actual "+mode+" shield impact timestamp; blocks without damage")
+			if mode=="rail":check(rail._missiles.is_empty(),"Paid ranked Rail consumed at shield")
+		elif mode=="miss":
+			check(not is_finite(field_target.field_shield_hit_at) and field_target.health==100 and after_target.health==97,"Actual miss does not report phantom impact, later body hit")
+		else:
+			check(not is_finite(field_target.field_shield_hit_at) and field_target.health==97 and after_target.health==97,"Unshielded contact preserves ordinary ranked pierce")
+		print("E05 FIELD SHIELD ",mode," stamp=",field_target.field_shield_hit_at," time=",rail._waves._time," hp=",field_target.health," behind=",after_target.health)
+
 	start = armed_position()
 	var mine := Director.Mine.new()
 	mine.origin = start + Vector2.UP * 65

@@ -49,6 +49,10 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "Native flagship capture evidence contract failed" }
           python -m unittest discover -s tools -p test_ci_exact_run_index.py
           if ($LASTEXITCODE -ne 0) { throw "Exact-head CI observation index contract failed" }
+          python -m unittest discover -s tools -p test_benchmark_rc7_modes_chain.py
+          if ($LASTEXITCODE -ne 0) { throw "Offline modes-chain timing contract failed" }
+          python -m unittest discover -s tools -p test_benchmark_rc7_bullet_expert_tail.py
+          if ($LASTEXITCODE -ne 0) { throw "Offline Bullet Expert timing contract failed" }
           python -m unittest discover -s tools -p test_benchmark_rc7_focused_lab.py
           if ($LASTEXITCODE -ne 0) { throw "Focused Lab scheduling contract failed" }
           python -m unittest discover -s tools -p test_rc7_cert_phase_report.py

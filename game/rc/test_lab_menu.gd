@@ -25,6 +25,7 @@ var _packet_load_pending:=false
 var _packet_load_generation:=0
 var _launch_pending:=false
 const ORDINARY_DRAFT_META:=&"starfall_lab_ordinary_menu_draft"
+const RETURN_FOCUS_META:=&"starfall_lab_return_launch_focus"
 const PACKET_CACHE_META:=&"starfall_lab_packet_preview_cache"
 const PACKET_CACHE_LIMIT:=4
 var pickers := {}
@@ -171,7 +172,14 @@ func _ready() -> void:
 	for picker in pickers.values():picker.item_selected.connect(func(_i):_refresh())
 	if Scope.cyclic_active() and not store.has_meta("starfall_encounter_lab_options"):_restore_ordinary()
 	else:_restore_isolated()
-	_mode_changed();mode.grab_focus()
+	_mode_changed()
+	# Only a successfully admitted Lab sortie grants one return-focus hint.
+	# Fresh Extras entry (including previously selected settings) stays Mode.
+	if Scope.cyclic_active() and store.has_meta(RETURN_FOCUS_META):
+		store.remove_meta(RETURN_FOCUS_META)
+		get_node("/root/Access").require_fresh_confirm()
+		(launch if not launch.disabled else mode).grab_focus()
+	else:mode.grab_focus()
 
 func _input(event:InputEvent)->void:
 	if not Scope.cyclic_active() or not event.is_pressed() or event.is_echo():return
@@ -610,4 +618,5 @@ func _launch() -> void:
 		status.text="Unavailable test fitting or source"
 		status.show()
 		return
-	get_tree().change_scene_to_node(scene)
+	if get_tree().change_scene_to_node(scene)==OK and Scope.cyclic_active():
+		store.set_meta(RETURN_FOCUS_META,true)

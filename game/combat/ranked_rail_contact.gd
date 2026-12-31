@@ -58,6 +58,9 @@ static func advance(shot, delta: float, field: Rect2, director: Director, termin
 			return true
 		var enemy: Director.LiveEnemy = contact.enemy
 		if not director.can_damage(enemy):
+			# Reuse ordinary rejected-contact feedback (field shield flash).
+			# WaveDirector still owns rejection and cannot admit damage here.
+			director.damage(enemy, shot.firing().payload)
 			return true
 		director.damage(enemy, shot.firing().payload)
 		var reward = director._catalog.rewards.get(enemy.spawn.reward_id)
