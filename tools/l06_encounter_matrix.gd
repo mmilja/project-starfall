@@ -9,6 +9,9 @@ const ReactionBuffer:=preload("l40_reaction_buffer.gd")
 const POLICIES:=["commander","escort","threat","center"]
 const MAX_FLIGHT_TICKS:=5400 # per-packet evidence ceiling (90 simulated s), not a full verification timeout
 
+# Optional matched diagnostic only. The existing pilot policy is unchanged unless explicitly supplied by a study.
+var diagnostic_aim_projection:Callable
+
 func option(name:String,default_value:String)->String:
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with(name+"="):return arg.trim_prefix(name+"=")
@@ -96,6 +99,7 @@ func flight(scene:Sortie,policy:String,observation_hold_ticks:=0,reaction_ticks:
 			var age:=scene.run.elapsed_time-enemy.started_at+travel
 			if enemy.ambush!=null:age-=enemy.ambush.reveal_start
 			var future:Vector2=waves.cyclic_position_at(enemy,scene.run.elapsed_time+travel) if enemy.cyclic else enemy.route.position_at(age)
+			if diagnostic_aim_projection.is_valid():future=diagnostic_aim_projection.call(scene,enemy,travel,future)
 			var aim_x:=primary_target_x(scene,future)
 			var distance:=absf(ship.position.x-aim_x)-(720.0 if enemy.required else 0.0)
 			if effective=="commander" and commanders.has(enemy.spawn.id):distance-=1500.0

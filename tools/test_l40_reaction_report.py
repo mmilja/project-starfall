@@ -65,9 +65,9 @@ class ReactionReceiptTests(unittest.TestCase):
                 validate_timing(timing_row(), delay)
 
     def test_archived_matched_rows_are_unchanged_and_accepted(self):
-        evidence = Path(__file__).resolve().parents[1] / "docs/design/evidence/base-difficulty"
-        for name in ("L40-300ms-Completed-rows.jsonl.gz", "L41-Completed-rows.jsonl.gz",
-                     "L42-Completed-rows.jsonl.gz"):
+        evidence = Path(__file__).resolve().parents[1] / "docs/design/evidence"
+        for name in ("base-difficulty/L40-300ms-Completed-rows.jsonl.gz", "base-difficulty/L41-Completed-rows.jsonl.gz",
+                     "base-difficulty/L42-Completed-rows.jsonl.gz", "cyclic-flight/V9-Completed-entry-rows.jsonl.gz"):
             with self.subTest(archive=name), gzip.open(evidence / name, "rt", encoding="utf-8") as source:
                 rows = [json.loads(line) for line in source]
                 self.assertEqual(len(rows), 1296)

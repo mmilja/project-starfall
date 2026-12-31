@@ -78,17 +78,23 @@ def create_trials(output):
 
 class TailBenchmarkTests(unittest.TestCase):
     def test_exact_arguments_and_unchanged_gate(self):
-        for script, marker, _ in bench.CASES:
-            path = Path("/godot")
-            argv = bench.command(path, script)
-            self.assertEqual(argv[:7], [str(path), "--headless", "--path", "game",
-                                        "--fixed-fps", "60", "--script"])
-            self.assertEqual(Path(argv[7]).name, script)
-            self.assertEqual(argv[8:], ["res://rc/private_core_entry.tscn"] if
-                             script == bench.RECOVERY[0] else [])
-            source = (bench.ROOT / ".github/workflows/windows-full-playtest.yml").read_text()
-            self.assertIn("tools/" + script, source)
-            self.assertIn(marker, source)
+        # A Windows root-relative path ("/godot") is not fully qualified;
+        # command() correctly resolves it to the runner drive. Use a real
+        # absolute fixture path, with spaces, on every platform.
+        with tempfile.TemporaryDirectory() as temp:
+            path = (Path(temp) / "Godot editor.exe").resolve()
+            path.touch()
+            self.assertTrue(path.is_absolute() and path.is_file())
+            for script, marker, _ in bench.CASES:
+                argv = bench.command(path, script)
+                self.assertEqual(argv[:7], [str(path), "--headless", "--path", "game",
+                                            "--fixed-fps", "60", "--script"])
+                self.assertEqual(Path(argv[7]).name, script)
+                self.assertEqual(argv[8:], ["res://rc/private_core_entry.tscn"] if
+                                 script == bench.RECOVERY[0] else [])
+                source = (bench.ROOT / ".github/workflows/windows-full-playtest.yml").read_text()
+                self.assertIn("tools/" + script, source)
+                self.assertIn(marker, source)
 
     def test_counterbalanced_proofs_and_mutations(self):
         with tempfile.TemporaryDirectory() as temp:

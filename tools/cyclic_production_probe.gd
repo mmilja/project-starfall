@@ -2,7 +2,6 @@ extends "l22_sector_entry_matrix.gd"
 ## Separate preliminary candidate live probe. L42's frozen workflow, fixtures,
 ## source revision and results remain independent. This calls the existing
 ## actual nonbanking mount, not a bespoke enemy or surrogate combat model.
-const PressureObserver:=preload("cyclic_pressure_observer.gd")
 const FlightPolicy:=preload("res://combat/strategy/cyclic_flight.gd")
 const PROBE_MODES:=["Normal","Bullet Hell","Bullet Hell ×2","Expert","Expert Bullet Hell"]
 const ROUTE_PACKETS:=[&"r18_entry_patrol",&"r19_approach_rail",&"r20_1_2",&"r21_1_1",&"r22_1_1",&"r23_1_2"]

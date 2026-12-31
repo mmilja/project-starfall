@@ -1666,7 +1666,18 @@ func _physics_process(delta: float) -> void:
 			var extent := width * 0.5 + Vanguard.CONTACT_RADIUS
 			if minf(ship_position.x, _previous_ship_position.x) <= mine.origin.x + extent and maxf(ship_position.x, _previous_ship_position.x) >= mine.origin.x - extent:
 				if mine.field_pulse_index>=0:
-					_ship_contact(RunState.ContactSource.RAIL,0,StringName("well:%d:%s:%d"%[_waves.wave_index,mine.spawn.id,mine.field_pulse_index]),&"Lens pulse")
+					var id := StringName("well:%d:%s:%d" % [_waves.wave_index, mine.spawn.id, mine.field_pulse_index])
+					# The lens index is a physical position, not an attack ID:
+					# rate-two/interleaved and recurring pulses reuse the lens.
+					# Keep the original first pulse of each lens's receipt,
+					# but identify later actual commitments by their fixed-step
+					# physical source clock (even if the owner has since died).
+					if mine.threat_source != null:
+						var rate := mine.spawn.firing_rate_multiplier
+						var first_at := _waves._wave_started_at + mine.spawn.at_seconds + WaveDirector.Wellwright.clock(mine.spawn.attack_at_seconds, mine.field_pulse_index * rate, rate, mine.spawn.firing_interval_scale)
+						if absf(mine.threat_source.committed_at - first_at) > 1.0 / 60.0 + RunState.TIME_EPSILON:
+							id = StringName("well-event:%d:%s:%d" % [_waves.wave_index, mine.spawn.id, roundi(mine.threat_source.committed_at * 60.0)])
+					_ship_contact(RunState.ContactSource.RAIL, 0, id, &"Lens pulse")
 				else:
 					var id := StringName("mine:%d:%s" % [_waves.wave_index, mine.spawn.id])
 					# Recurring and rate-two mines already carry distinct physical

@@ -107,6 +107,7 @@ PARALLEL_SCRIPTS = frozenset(BASE+SAVE+STRATEGY+(
 # full-workflow job. Its isolated Hangar counterpart does not mint authority.
 HANGAR_PROBE = "q15_shared_hangar_visual_probe.gd"
 GP_CONTACT = "gp_cycle1_contact_witness.gd"
+GP_WELLWRIGHT = "gp_cycle2_wellwright_contact_witness.gd"
 NATIVE_CHECKPOINT_ONLY = frozenset((
     "r32_integrated_candidate_smoke.gd", "r36_full_bullet_authority_smoke.gd",
     # Native-checkpoint source flights already run in the full registered
@@ -539,6 +540,13 @@ def plan(paths: list[str], steps, exists=lambda p: Path(p).exists(), additive_fu
         if len(matching) != 1 or not matching[0][3]:
             raise ValueError("Required cyclic contact witness missing, duplicate or not independently runnable")
         wanted.add(GP_CONTACT)
+    if any(p.startswith("game/combat/") for p in changed) or changed.intersection({
+            "tools/" + GP_WELLWRIGHT, "tools/v09_wellwright_smoke.gd",
+            "game/rc/private_scope.gd"}):
+        matching = [(t,n,c,e) for t,n,c,e in steps if GP_WELLWRIGHT in n]
+        if len(matching) != 1 or not matching[0][3]:
+            raise ValueError("Required Wellwright contact witness missing, duplicate or not independently runnable")
+        wanted.add(GP_WELLWRIGHT)
     if any(p.startswith(("game/ui/", "game/rc/")) for p in changed):
         wanted.update(UI)
     if any(p.startswith("game/art/") for p in changed):
@@ -736,6 +744,24 @@ def self_test(steps):
             pass
         else:
             raise AssertionError("Missing or duplicate recurring-contact proof did not fail closed")
+    for path in ("game/combat/sortie.gd", "game/combat/weapon_range.gd",
+                 "tools/" + GP_WELLWRIGHT, "tools/v09_wellwright_smoke.gd",
+                 "game/rc/private_scope.gd"):
+        selected, engine, _ = plan([path], steps, lambda _: True)
+        witnesses = [command for _, command in selected if GP_WELLWRIGHT in command]
+        assert engine and len(witnesses) == 1
+        assert "^GP WELLWRIGHT WITNESS failures=0$" in witnesses[0]
+        assert "--script $pilot 2>&1" in witnesses[0]
+        assert "res://rc/private_core_entry.tscn" not in witnesses[0]
+    wellwright_block = [step for step in steps if GP_WELLWRIGHT in step[1]]
+    assert len(wellwright_block) == 1
+    for altered in ([step for step in steps if GP_WELLWRIGHT not in step[1]], steps + wellwright_block):
+        try:
+            plan(["game/combat/sortie.gd"], altered, lambda _: True)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("Missing or duplicate Wellwright contact proof did not fail closed")
     # Route-only eligibility is deliberately narrow; SAVE tests still run.
     a="extends RefCounted\nconst VERSION:=1\nfunc authorizes_demo():\n\treturn false\nfunc record_evidence():\n\treturn {}\n"
     assert route_authority_only(ROUTE_SESSION,a,a.replace("return false","return true"))

@@ -32,7 +32,7 @@ At #580, 24/24 full Windows jobs passed, with 48 certified roots, 32 matched tra
 
 Record each completed cycle's actual findings, changes or justified no-change, exact local and hosted evidence, merged pull request, and remaining limitations here or in its linked evidence note. Report only completed integrated cycles as verified.
 
-### Cycle 01 — candidate, qualification pending
+### Cycle 01 — verified and merged #581
 
 Exact predecessor: `4a87ae86a04e05f486d9c02f7431a9eb97d4a413`.
 
@@ -42,4 +42,8 @@ Exact predecessor: `4a87ae86a04e05f486d9c02f7431a9eb97d4a413`.
 - **CI:** [optional matched Normal Core tail benchmark](RC7-Normal-Core-Tail-Timing-Experiment.md) for existing C27–C30 serial chain and independent L10, with preserved raw logs and per-script markers. Required contact regression added to existing full and focused verification, and the receipt validator tests added to the existing focused Python check. Existing mandatory tests/job names remain intact. No measured native optional speedup yet.
 - **Maintainability:** seven active docs aligned with the actual 24 full job keys, current build identities, #580 completion and startup target. Link audit 361 relative links/18 active pages; 2,426 original label trigger comparisons all pass. Static audit of 836 scripts found no exact duplicates. Candidate obsolete helper requires separately verified removal rather than deletion by name alone.
 
-Integrated local import with exact 4.7.2 succeeded; actual recurring contact, cyclic live, Core survival and passive shield probes exit 0. Core survival retains existing teardown warning. Exact Windows/full cert and native UI proof required before reporting merged.
+Integrated local import with exact 4.7.2 succeeded; actual recurring contact, cyclic live, Core survival and passive shield probes exit 0. Core survival retains existing teardown warning. Exact candidate `9336d4ed479e4d69aaa44a65bb1eaac8cf4600ff` merged as `4daddcaff30e3b0b02aef39c48980d93b8039670`; confirmed exact tree `8700edcfd0865039cb85d06c71fdea5c61cbd455`. [PR #581](https://github.com/mmilja/project-starfall/pull/581), all seven exact mandatory/independent production verification workflows passed (focused 52985539927, full 52985571184 24/24, menu 52985578993, ref 52985583996 6/6, parent 52985588550 6/6, native 52985599375 4/4, cert 52985565723). Actual full campaign 24 clears and native UI 6,996/0, 48 roots and 32 entry transitions. Full CI dispatch-to-completion 13m57s. Optional tail benchmark 52985604924 failed the Windows unit path fixture before benchmark commands: native speed gain not established. Corrected fixture in C2, retest optional there. No required check waived or failed; no release.
+
+### Cycle 02 — candidate, qualification pending
+
+[Five-track evidence](RC7-Integrated-Cycle-02-Evidence.md): release detached verification-reference rows after actual scene departure; correct Wellwright unique lens pulse contact IDs; keep long binding captions accessible and reset focus/retry visible; fix optional Windows benchmark fixture and add opt-in campaign phase timing; remove confirmed unreferenced helper and correct contributor commands. Reconstructed exact integrated source was locally compiled and exported, real cyclic contact witnesses passed (C1 9/9 and C2 24/24), actual UI suite 7,029/0 and Python tests passed. Native/independent qualification and optional benchmark pending. No new release or balance-parameter changes.

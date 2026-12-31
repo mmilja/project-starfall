@@ -1008,6 +1008,110 @@ func check_warning_disclosure_reveal(live:Node)->void:
 			menu.queue_free();await process_frame;await process_frame
 	live.profile.settings=prior
 
+func check_settings_binding_layout(live:Node)->void:
+	var original:Dictionary=live.profile.settings.duplicate(true)
+	var career:Dictionary=store.profile.duplicate(true)
+	var access:=root.get_node("Access")
+	var media_key:Key=KEY_MEDIAPREVIOUS
+	var long_key:Key=OS.find_keycode_from_string("On-screen keyboard")
+	check(long_key!=0 and access.Preferences._valid_key(media_key) and access.Preferences._valid_key(long_key),"Actual engine supports both long remap fixture keys")
+	for scale in [100,125,150,175]:
+		var settings:Dictionary=original.duplicate(true)
+		settings["UI scale"]=scale
+		settings.erase("secondary_fire")
+		check(access.save(settings),"Save generated actual binding layout fixture")
+		Route.open_normal_title(self,store);await scene_changed;await process_frame
+		var menu:=current_scene
+		await keyboard_activate(menu.options.get_node("Settings"))
+		await keyboard_activate(menu.options.get_node("OptionsPages/OptionsPageControls"))
+		var binding:=menu.options.find_child("BindingSecondaryFire",true,false) as Button
+		check((binding.get_parent() is HBoxContainer)==(scale<=125),"Ordinary fitting label retains existing settings row direction")
+		var scroll:=menu._menu_scroll as ScrollContainer
+		binding.grab_focus();await process_frame;await process_frame
+		await keyboard_activate(binding)
+		check(menu.capture=="secondary_fire","Actual secondary control enters binding capture")
+		var pointer:=InputEventMouseButton.new();pointer.button_index=MOUSE_BUTTON_XBUTTON2;pointer.pressed=true
+		Input.parse_input_event(pointer);await process_frame;await process_frame
+		pointer=InputEventMouseButton.new();pointer.button_index=MOUSE_BUTTON_XBUTTON2;pointer.pressed=false
+		Input.parse_input_event(pointer);await process_frame
+		check(menu.capture.is_empty() and live.profile.settings.get("secondary_fire",{}).get("mouse",0)==MOUSE_BUTTON_XBUTTON2,"Actual mouse side button binding is saved")
+		for code:Key in [media_key,long_key]:
+			binding=menu.options.find_child("BindingSecondaryFire",true,false) as Button
+			await keyboard_activate(binding)
+			check(menu.capture=="secondary_fire","Actual remap capture reopened")
+			await key(code)
+			binding=menu.options.find_child("BindingSecondaryFire",true,false) as Button
+			scroll.ensure_control_visible(binding);await process_frame;await process_frame
+			var actual:String=access.binding_label(&"secondary_fire")
+			var tag:="%d%% %s"%[scale,OS.get_keycode_string(code)]
+			var viewport:=root.get_visible_rect()
+			var bounds:=scroll.get_global_rect()
+			check(menu.capture.is_empty() and live.profile.settings.secondary_fire=={"key":code,"mouse":MOUSE_BUTTON_XBUTTON2},"Actual valid keyboard plus mouse mapping saved "+tag)
+			check(binding.has_focus() and viewport.encloses(bounds) and viewport.encloses(binding.get_global_rect()) and bounds.encloses(binding.get_global_rect()),"Long actual binding keeps body and focused button inside Classic viewport "+tag)
+			check(viewport.encloses(menu.options.get_node("OptionsPages").get_global_rect()) and viewport.encloses(menu.options.get_node("Back").get_global_rect()),"Long binding never expands pinned navigation "+tag)
+			check(binding.text.replace("\n"," ")==actual and binding.accessibility_name=="Secondary weapon" and actual in binding.accessibility_description and actual in binding.tooltip_text,"Full genuine binding stays visible and accessible without changing identifiers "+tag)
+			var widest:=0.0
+			for line in binding.text.split("\n"):
+				widest=maxf(widest,binding.get_theme_font("font").get_string_size(line,HORIZONTAL_ALIGNMENT_LEFT,-1,binding.get_theme_font_size("font_size")).x)
+			check(binding.size.x>=widest+binding.get_theme_stylebox("normal").get_minimum_size().x-1.0,"Every actual binding text line fits without ellipsis "+tag)
+			if scale==125 and code==media_key:await capture_panel("settings-long-binding-125")
+			if scale==175 and code==long_key:await capture_panel("settings-long-binding-175")
+		check(store.profile==career,"Actual binding changes no campaign records")
+		menu.queue_free();await process_frame;await process_frame
+	check(access.save(original),"Restore exact generated original binding fixture")
+
+func check_settings_reset_actions(live:Node)->void:
+	var original:Dictionary=live.profile.settings.duplicate(true)
+	var career:Dictionary=store.profile.duplicate(true)
+	var access:=root.get_node("Access")
+	var scales:=[100,125,150,175]
+	var pages:=["Controls","Accessibility","Audio"]
+	for i in scales.size():
+		var scale:int=scales[i]
+		for j in pages.size():
+			var page:String=pages[j]
+			var settings:Dictionary=original.duplicate(true)
+			settings.merge({"UI scale":scale,"High contrast":true,"Reduced flash":true,"Reduced shake":true,"Warning outlines":true,"Background Brightness":55,"Background Motion":false,"Gameplay Effects":"Low","Music":25,"Effects":42,"Warning Signals":13,"Primary fire mode":"Toggle","secondary_fire":{"key":KEY_MEDIAPREVIOUS,"mouse":MOUSE_BUTTON_XBUTTON2}},true)
+			check(access.save(settings),"Save generated exact page reset fixture")
+			var before:Dictionary=live.profile.settings.duplicate(true)
+			var expected:Dictionary=access.Preferences.page_reset(before,page)
+			var save_path:String=live.save_path
+			var bytes:=FileAccess.get_file_as_bytes(save_path)
+			Route.open_normal_title(self,store);await scene_changed;await process_frame
+			var menu:=current_scene
+			await activate(menu.options.get_node("Settings"))
+			await activate(menu.options.get_node("OptionsPages/OptionsPage"+page))
+			var reset_name:String=("Restore "+page+" defaults").to_pascal_case()
+			var reset:=menu.options.find_child(reset_name,true,false) as Button
+			var scroll:=menu._menu_scroll as ScrollContainer
+			reset.grab_focus();await process_frame;await process_frame
+			scroll.ensure_control_visible(reset);await process_frame;await process_frame
+			var tag:="%d%% %s"%[scale,page]
+			live.save_path="user://nonexistent-reset-rejection-fixture/settings.save"
+			match (i+j)%3:
+				0:await keyboard_activate(reset)
+				1:await joy_activate(reset)
+				2:await click(reset)
+			live.save_path=save_path
+			await process_frame;await process_frame
+			check(reset.has_focus() and menu.settings_open and menu.settings_page==page and live.profile.settings==before and FileAccess.get_file_as_bytes(save_path)==bytes,"Actual failed reset preserves focus, save bytes and settings "+tag)
+			check(scroll.get_global_rect().encloses(reset.get_global_rect()) and menu.message.visible and menu.message.text=="Save failed. Try again." and root.get_visible_rect().encloses(menu.message.get_global_rect()) and menu.message.get_theme_color("font_color")==preload("res://rc/console_theme.gd").AMBER,"Actual failed reset preserves visible pointer retry and pinned error "+tag)
+			if scale==175 and page=="Accessibility":await capture_panel("settings-reset-failed-175")
+			match (i+j)%3:
+				0:await keyboard_activate(reset)
+				1:await joy_activate(reset)
+				2:await click(reset)
+			await process_frame;await process_frame
+			reset=menu.options.find_child(reset_name,true,false) as Button
+			scroll=menu._menu_scroll as ScrollContainer
+			var viewport:=root.get_visible_rect()
+			check(reset.has_focus() and viewport.encloses(reset.get_global_rect()) and scroll.get_global_rect().encloses(reset.get_global_rect()),"Actual saved reset preserves visible initiating action "+tag)
+			check(menu.message.visible and menu.message.text==page+" defaults restored." and viewport.encloses(menu.message.get_global_rect()) and not scroll.is_ancestor_of(menu.message) and menu.message.get_theme_color("font_color")==preload("res://rc/console_theme.gd").CYAN,"Actual page reset confirms success in pinned feedback "+tag)
+			check(menu.settings_open and menu.settings_page==page and live.profile.settings==expected and live._read_valid(save_path).settings==expected and store.profile==career,"Page-only reset retains exact settings/save and career "+tag)
+			if scale==175 and page=="Accessibility":await capture_panel("settings-reset-success-175")
+			menu.queue_free();await process_frame;await process_frame
+	check(access.save(original),"Restore exact generated original reset fixture")
+
 func verify()->void:
 	if not Scope.cyclic_active():printerr("Expected isolated RC7 export");quit(2);return
 	root.size=Vector2i(720,960)
@@ -1019,6 +1123,8 @@ func verify()->void:
 	store.profile=history.duplicate(true)
 	await check_menu_score_handoff()
 	await check_warning_disclosure_reveal(live)
+	await check_settings_binding_layout(live)
+	await check_settings_reset_actions(live)
 	for scale in [100,175]:
 		for alternate in [false,true]:
 			await check_rank_editor_pause(live,scale,alternate)
@@ -1554,6 +1660,13 @@ func verify()->void:
 			await joy_activate(paused_warning)
 			check(paused_audition.get("play_count")==2 and paused_audition.get("last_bus")==&"Warning Signals" and paused,"Actual paused previews reach isolated player without resuming flight")
 			check(flight_facts==[sortie.run.elapsed_time,sortie.run.primary_tier,sortie.run.missile_charges,sortie.run.passive_shields,sortie.run.score,sortie.run.core_unshielded_contacts] and campaign_snapshot==store.profile and settings_snapshot==live.profile,"Paused audio auditions do not change run, profile or campaign")
+			# The same reset action is also reachable inside a real paused sortie.
+			var expected_reset:Dictionary=root.get_node("Access").Preferences.page_reset(settings_snapshot.settings,"Audio")
+			var reset_audio:=audio_nav.options.find_child("RestoreAudioDefaults",true,false) as Button
+			await joy_activate(reset_audio);await process_frame;await process_frame
+			reset_audio=audio_nav.options.find_child("RestoreAudioDefaults",true,false) as Button
+			check(reset_audio.has_focus() and audio_nav._menu_scroll.get_global_rect().encloses(reset_audio.get_global_rect()) and audio_nav.message.text=="Audio defaults restored.","Actual paused Audio reset preserves focused visible action and confirmation")
+			check(paused and flight_facts==[sortie.run.elapsed_time,sortie.run.primary_tier,sortie.run.missile_charges,sortie.run.passive_shields,sortie.run.score,sortie.run.core_unshielded_contacts] and campaign_snapshot==store.profile and live.profile.settings==expected_reset,"Actual paused Audio reset changes only intended settings, never run or career")
 		await key(KEY_ESCAPE)
 		check(not is_instance_valid(paused_audition),"Leaving paused Audio retires the isolated audition")
 		if paused:await joy(JOY_BUTTON_B)
