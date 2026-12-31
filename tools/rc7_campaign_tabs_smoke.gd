@@ -2130,6 +2130,47 @@ func verify()->void:
 		check(ordinary.launch.has_focus() and not ordinary._launch_pending and root.get_visible_rect().encloses(ordinary.launch.get_global_rect()),"Actual ordinary and boss return restores pinned Launch focus")
 		check(ordinary.mode.get_selected_metadata()=="Expert" and ordinary.sector.get_selected_metadata()==ordinary_route and ordinary.rank.value==12 and ordinary.draft()==ordinary_draft and ordinary.boss.button_pressed==boss_only and not ordinary.isolate.button_pressed and not ordinary.calibration.button_pressed,"Ordinary/boss return restores exact transient menu selections")
 		check(ordinary.store.profile==ordinary_profile and ordinary.packet_preview.is_empty() and not ordinary._packet_load_pending,"Ordinary return stays nonbanking and does not prepare an isolated packet")
+	# Verify the actual separate boss-only source before describing dense modes.
+	for mode_name in ["Normal","Bullet Hell","Expert","Expert Bullet Hell"]:
+		ordinary._select_metadata(ordinary.mode,mode_name);ordinary.mode.item_selected.emit(ordinary.mode.selected)
+		if ordinary.boss.button_pressed:await keyboard_activate(ordinary.boss)
+		check(not ordinary.boss_hint.visible,"Unselected uncalibrated boss hint hidden "+mode_name)
+		ordinary.page.get_parent().ensure_control_visible(ordinary.boss);await process_frame;await process_frame
+		await keyboard_activate(ordinary.boss)
+		var expected_expert:bool=mode_name in ["Expert","Expert Bullet Hell"]
+		var dense:bool=mode_name in ["Bullet Hell","Expert Bullet Hell"]
+		var text_expected:String=("Uses the Expert boss fixture, without full-sector Bullet Hell pressure." if expected_expert else "Uses the Normal boss fixture, without full-sector Bullet Hell pressure.") if dense else "Practice the sector boss without earlier waves."
+		check(not ordinary.boss.disabled and ordinary.boss.button_pressed and ordinary.boss.tooltip_text==text_expected and ordinary.boss.accessibility_description==text_expected and ordinary.boss_hint.visible==dense,"Actual selected boss-only disclosure "+mode_name)
+		if dense and ordinary.boss_hint.visible:
+			ordinary.page.get_parent().ensure_control_visible(ordinary.boss_hint);await process_frame;await process_frame
+			check(ordinary.page.get_parent().get_global_rect().encloses(ordinary.boss_hint.get_global_rect()),"Actual dense boss source disclosure visible")
+			await capture_panel("boss-only-source-"+mode_name.to_lower().replace(" ","-")+"-100")
+		await keyboard_activate(ordinary.launch)
+		if current_scene==ordinary:await scene_changed
+		await process_frame;await process_frame
+		var actual:=current_scene
+		var expected_path:String="res://combat/expert_foundry_overseer.tscn" if expected_expert else "res://combat/foundry_sentinel.tscn"
+		# Wait for the original two-second warning and the actual normal mount.
+		for tick in 180:
+			if actual._terminal!=null:break
+			await physics_frame
+		check(actual._terminal!=null and actual._terminal.scene_file_path==expected_path,"Actual visible mounted boss matches existing fixture source "+mode_name)
+		check(actual.is_private_lab() and actual._private_lab_mode_label==mode_name and actual._private_lab_boss_only and not actual._full_bullet_lab and actual._private_rc2_recipe.is_empty() and actual._waves.private_lab_terminal_only and actual._waves.wave_index==actual.encounter.waves.size()-1,"Actual separate boss source, not dense full-sector encounter "+mode_name)
+		print("LAB BOSS SOURCE ",mode_name," path=",actual.encounter.waves[-1].terminal_encounter.resource_path," terminal=",actual._terminal.scene_file_path if actual._terminal!=null else "pending")
+		check(actual.encounter.waves[-1].terminal_encounter.resource_path==expected_path and actual.run.primary_tier==12 and actual.run.primary_tier_cap==(30 if expected_expert else 20) and (actual._expert_foundation!=null if expected_expert else actual._normal_campaign!=null) and actual.private_strategy_manifest().is_empty(),"Exact authored boss source and current rank domain "+mode_name)
+		check(actual._core_record_probe_store.profile==ordinary_profile,"Actual boss-only profile untouched "+mode_name)
+		var actual_nav:=actual.get_node("Navigation")
+		actual_nav._pause();await process_frame;await process_frame
+		var return_action:Button
+		for candidate in actual_nav.options.find_children("*","Button",true,false):
+			if candidate.text=="Back to Test Lab":return_action=candidate;break
+		check(return_action!=null,"Actual boss-only return "+mode_name)
+		if return_action!=null:await keyboard_activate(return_action)
+		else:actual.leave_normal_campaign()
+		await process_frame;await process_frame
+		ordinary=current_scene
+		check(ordinary.mode.get_selected_metadata()==mode_name and ordinary.rank.value==12 and ordinary.boss.button_pressed and ordinary.boss_hint.visible==dense and ordinary.launch.has_focus() and ordinary.store.profile==ordinary_profile and ordinary.packet_preview.is_empty(),"Actual return retains selection and disclosure "+mode_name)
+	ordinary._select_metadata(ordinary.mode,"Expert");ordinary.mode.item_selected.emit(ordinary.mode.selected)
 	ordinary.store.remove_meta(ordinary.ORDINARY_DRAFT_META)
 	await activate(ordinary.launch.get_parent().get_child(0));await process_frame
 	var lab_settings_before:Dictionary=live.profile.settings.duplicate(true)

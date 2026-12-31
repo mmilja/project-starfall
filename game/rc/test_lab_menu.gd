@@ -152,6 +152,7 @@ func _ready() -> void:
 	sector.item_selected.connect(func(_i):_selection_changed())
 	isolate.toggled.connect(func(enabled):
 		if enabled:boss.set_pressed_no_signal(false)
+		_refresh_boss_hint()
 		packet_controls.visible=enabled
 		_selection_changed()
 		# Expanding the current isolated encounter setup must expose the
@@ -162,6 +163,7 @@ func _ready() -> void:
 		if enabled:
 			isolate.set_pressed_no_signal(false);packet_controls.hide()
 			if Scope.cyclic_active():_invalidate_packet_preview()
+		_refresh_boss_hint()
 		_refresh())
 	seed_text.text_changed.connect(func(_value):
 		_invalidate_packet_preview()
@@ -312,21 +314,29 @@ func _refresh_path_buttons(next:Dictionary)->void:
 				button.tooltip_text=help
 				button.accessibility_description=("Unavailable. " if not available else "")+help
 
+func _refresh_boss_hint()->void:
+	if not Scope.cyclic_active():return
+	var selected:String=mode.get_selected_metadata()
+	if calibration.button_pressed and selected==Lab.STRESS_MODE:
+		boss.tooltip_text="Boss only needs calibration off and a mode other than Bullet Hell ×2."
+	elif calibration.button_pressed:
+		boss.tooltip_text="Turn off calibrated encounters to practice only the boss."
+	elif selected==Lab.STRESS_MODE:
+		boss.tooltip_text="Boss-only practice is unavailable in the experimental pressure test."
+	elif selected=="Bullet Hell":
+		boss.tooltip_text="Uses the Normal boss fixture, without full-sector Bullet Hell pressure."
+	elif selected=="Expert Bullet Hell":
+		boss.tooltip_text="Uses the Expert boss fixture, without full-sector Bullet Hell pressure."
+	else:boss.tooltip_text="Practice the sector boss without earlier waves."
+	boss_hint.text=boss.tooltip_text
+	boss_hint.visible=boss.disabled or (boss.button_pressed and selected in ["Bullet Hell","Expert Bullet Hell"])
+	boss.accessibility_description=boss.tooltip_text
+
 func _mode_changed() -> void:
 	var selected:String=mode.get_selected_metadata()
 	boss.disabled=selected==Lab.STRESS_MODE or calibration.button_pressed
-	if Scope.cyclic_active():
-		if calibration.button_pressed and selected==Lab.STRESS_MODE:
-			boss.tooltip_text="Boss only needs calibration off and a mode other than Bullet Hell ×2."
-		elif calibration.button_pressed:
-			boss.tooltip_text="Turn off calibrated encounters to practice only the boss."
-		elif selected==Lab.STRESS_MODE:
-			boss.tooltip_text="Boss-only practice is unavailable in the experimental pressure test."
-		else:boss.tooltip_text="Practice the sector boss without earlier waves."
-		boss_hint.text=boss.tooltip_text
-		boss_hint.visible=boss.disabled
-		boss.accessibility_description=boss.tooltip_text
 	if boss.disabled:boss.set_pressed_no_signal(false)
+	_refresh_boss_hint()
 	rank.max_value=Lab.current_rank_cap(selected)
 	sector.disabled=false
 	_selection_changed()
