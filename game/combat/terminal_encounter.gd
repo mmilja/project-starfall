@@ -116,7 +116,12 @@ func first_contact(start: Vector2, end: Vector2) -> Vector2:
 	for part in hp.size():
 		if not exposed(part):
 			continue
-		var fraction := Geometry2D.segment_intersects_circle(start, end, target_center(part), target_radius(part))
+		var center:=target_center(part)
+		var radius:=target_radius(part)
+		# Current Core stationary bosses must accept an already-overlapping
+		# projectile when an exposed part opens, like the moving solver.
+		# Preserve historical standalone/old-export contact semantics.
+		var fraction:=0.0 if core_threat_sources and start.distance_squared_to(center)<=radius*radius and OS.has_feature("starfall_rc7_l42_cyclic") else Geometry2D.segment_intersects_circle(start,end,center,radius)
 		if fraction >= 0 and fraction < nearest:
 			nearest = fraction
 			target = part

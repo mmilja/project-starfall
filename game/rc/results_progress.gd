@@ -69,15 +69,17 @@ static func _remaining_recovery(parent:VBoxContainer,remaining:Array,scale:int,h
 		opener.text=expanded_caption if expanded else caption
 		opener.accessibility_description=("Expanded. " if expanded else "Collapsed. ")+", ".join(names)+". Not yet recovered."
 		if expanded and scroll!=null and items.get_child_count()>0:
-			View.reveal_disclosure_item(scroll,opener,items.get_child(0) as Control))
+			View.reveal_disclosure_item(scroll,opener,items.get_child(0) as Control,true))
 	# A keyboard/controller player focused on the disclosure can enter the
 	# long details without moving away or relying on a mouse wheel.
 	if scroll!=null:
 		opener.gui_input.connect(func(event:InputEvent):
-			if not items.visible or not opener.has_focus() or not event.is_action_pressed("ui_down",true):return
+			if not opener.has_focus() or not event.is_pressed():return
+			var direction:=int(event.is_action_pressed("ui_down",true))-int(event.is_action_pressed("ui_up",true))
+			if direction==0 or (direction>0 and not items.visible):return
 			var bar:=scroll.get_v_scroll_bar()
-			var target:=mini(scroll.scroll_vertical+roundi(48*scale/100.0),maxi(0,roundi(bar.max_value-bar.page)))
-			if target>scroll.scroll_vertical:
+			var target:=clampi(scroll.scroll_vertical+direction*roundi(48*scale/100.0),0,maxi(0,roundi(bar.max_value-bar.page)))
+			if target!=scroll.scroll_vertical:
 				scroll.grab_focus()
 				scroll.scroll_vertical=target
 				opener.accept_event())
@@ -115,7 +117,12 @@ static func render(parent:VBoxContainer,stats:Dictionary,rewards:Array,previous_
 				var target:=clampi(scroll.scroll_vertical+direction*delta,0,maxi(0,roundi(bar.max_value-bar.page)))
 				if target!=scroll.scroll_vertical:
 					scroll.scroll_vertical=target
-					scroll.accept_event())
+					scroll.accept_event()
+				elif direction>0:
+					var more:=scroll.find_child("RemainingRecovery",true,false) as Button
+					if more!=null and more.is_visible_in_tree() and not more.disabled:
+						scroll.accept_event()
+						more.grab_focus())
 		parent.add_child(scroll)
 		panel.name="ResultDetails"
 		panel.size_flags_horizontal=Control.SIZE_EXPAND_FILL

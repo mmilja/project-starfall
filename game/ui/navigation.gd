@@ -1487,11 +1487,11 @@ func _ensure_audition_feedback_visible(status:Label)->void:
 func _private_settings(page: String, focus_name: String) -> void:
 	_clear()
 	settings_open = true
-	var pages := ["Display", "Controls", "Accessibility", "Audio"]
+	var access := get_node("/root/Access")
+	var pages: Array = access.Preferences.PAGES
 	if page in pages: settings_page = page
 	if settings_page not in pages: settings_page = "Display"
 	_heading("Settings")
-	var access := get_node("/root/Access")
 	access.require_fresh_confirm()
 	if display.previewing:
 		_display_confirmation()

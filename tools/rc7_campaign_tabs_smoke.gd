@@ -1525,7 +1525,12 @@ func verify()->void:
 			for item in menu.options.find_children("*","OptionButton",true,false):
 				check(item.get_popup().get_theme_font_size("font_size")==roundi(18*scale/100.0),"Settings popup follows accessible UI scale")
 			menu._settings("Audio");await process_frame;await process_frame
-			for tab in menu.options.get_node("OptionsPages").get_children():caption_visible(tab)
+			var actual_tab_ids:Array[String]=[]
+			var actual_tab_text:Array[String]=[]
+			for tab in menu.options.get_node("OptionsPages").get_children():
+				actual_tab_ids.append(str(tab.name));actual_tab_text.append(tab.text);caption_visible(tab)
+			check(actual_tab_ids==["OptionsPageDisplay","OptionsPageControls","OptionsPageAccessibility","OptionsPageAudio"],"Canonical Settings tab identity and order")
+			check(actual_tab_text==["Display","Controls","Accessibility","Audio"],"Canonical Settings tab captions and order")
 			menu._private_open("campaign","CampaignTabNormal");await process_frame;await process_frame
 			for mode in MODES:
 				var tab:Button=menu.campaign_tabs_control().get_node("CampaignTab"+mode.to_pascal_case())
@@ -1857,6 +1862,12 @@ func verify()->void:
 					check(more!=null and rows!=null and not rows.visible and rows.get_child_count()==0,"Actual result provides collapsed lazy recovery disclosure instead of hover-only names")
 					if more!=null and rows!=null:
 						var snapshot:Dictionary=store.profile.duplicate(true)
+						detail.scroll_vertical=0;retry.grab_focus();await process_frame;await process_frame
+						for read_step in 30:
+							if more.has_focus():break
+							if scale in [100,150]:await key(KEY_DOWN)
+							else:await joy(JOY_BUTTON_DPAD_DOWN)
+						check(more.has_focus(),"Actual Down navigation reaches recovery disclosure at %d%%"%scale)
 						detail.ensure_control_visible(more);await process_frame;await process_frame
 						caption_visible(more)
 						check(detail.get_global_rect().encloses(more.get_global_rect()) and "Collapsed." in more.accessibility_description,"Actual recovery action fits and announces collapsed state")
@@ -1885,10 +1896,30 @@ func verify()->void:
 							await joy(JOY_BUTTON_DPAD_DOWN)
 							check(detail.has_focus() and detail.scroll_vertical>previous_scroll,"Controller enters and scrolls the actual expanded recovery list")
 						if scale in [100,175]:await capture_panel("result-remaining-recovery-%d"%scale)
+						if room>1.0:
+							for read_step in 30:
+								if detail.get_v_scroll_bar().max_value-detail.get_v_scroll_bar().page-detail.scroll_vertical<=1:break
+								if scale in [100,150]:await key(KEY_DOWN)
+								else:await joy(JOY_BUTTON_DPAD_DOWN)
+							check(detail.scroll_vertical>=detail.get_v_scroll_bar().max_value-detail.get_v_scroll_bar().page-1,"Actual expanded end reachable")
+							if scale in [100,150]:await key(KEY_DOWN)
+							else:await joy(JOY_BUTTON_DPAD_DOWN)
+							check(more.has_focus(),"Down at expanded end returns to disclosure")
 						more.grab_focus();await process_frame;await process_frame
 						await activate(more)
 						check(not rows.visible and not more.button_pressed and "Collapsed." in more.accessibility_description,"Actual recovery disclosure collapses again")
 						check(store.profile==snapshot and retry.get_global_rect()==before and viewport.encloses(back.get_global_rect()),"Collapse preserves exact profile and pinned actions")
+						if detail.scroll_vertical>1:
+							var collapsed_scroll:=detail.scroll_vertical
+							if scale in [100,150]:await key(KEY_UP)
+							else:await joy(JOY_BUTTON_DPAD_UP)
+							check(detail.has_focus() and detail.scroll_vertical<collapsed_scroll,"Up from disclosure reads earlier resources")
+						more.grab_focus();await process_frame;await process_frame
+						detail.ensure_control_visible(more);await process_frame;await process_frame
+						var stale_scroll:=detail.scroll_vertical
+						more.button_pressed=true;retry.grab_focus();await process_frame;await process_frame;await process_frame
+						check(retry.has_focus() and detail.scroll_vertical==stale_scroll,"Deferred reveal respects moved fixed focus")
+						more.button_pressed=false;await process_frame;await process_frame
 						detail.scroll_vertical=0;retry.grab_focus();await process_frame
 
 			if scale==175 and detail!=null:

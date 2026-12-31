@@ -14,7 +14,7 @@ The [original RC7 score and effects direction](RC7-Audio-Direction.md) is shippe
 
 ## Asset policy
 
-All non-engine media shipped with Starfall must be project-generated and traceable to reviewed originals or derivatives. No unapproved external music, artwork, recordings or samples; no unexplained asset additions. Godot notices and permitted engine dependencies remain separate. Use the actual imported PCK inventory, source hash verification and generated-only receipt in [Windows candidate evidence](../Windows-Candidates.md). A pretty concept or a hash alone is not provenance or permission to ship.
+All non-engine media shipped with Starfall must be project-generated and traceable to reviewed originals or derivatives. No third-party artwork, music, recordings or samples may ship as game media, even when licensed; no unexplained asset additions. See [D-10](../high-level/Decisions-and-Restrictions.md). Godot notices and permitted engine dependencies remain separate. Use the actual imported PCK inventory, source hash verification and generated-only receipt in [Windows candidate evidence](../Windows-Candidates.md). A pretty concept or a hash alone is not provenance or permission to ship.
 
 ## Historical studies
 

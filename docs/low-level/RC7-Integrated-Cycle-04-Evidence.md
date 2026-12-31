@@ -1,0 +1,7 @@
+# Cycle 04 candidate: Resources, result navigation and consistency
+
+Runtime: [matched flagship texture residency](RC7-Integrated-Cycle-04-Runtime-Evidence.md), six actual current routes, each 2,320,789 fewer monitored title static bytes. Native graphical and historical parity pending. No wall-time performance claim.
+
+UI: current Results reading reproduced 30 failures in 71 actual predecessor checks across four UI scales with keyboard and Dpad. Shared result body now reaches the recovery disclosure at the bottom, permits continuous reading and return to collapsed disclosure, and ignores deferred reveal after the player's focus moves to a fixed action. Actual exported identical standalone fixture (`tools/rc7_results_reading_probe.gd`) 71 checks zero failures, unchanged profile/frozen run/fixed action geometry. Full actual exported UI regression 7,287 checks, zero failures, preserving existing pointer and label assertions and adding continuous reading, disclosure traversal and moved-focus checks.
+
+Maintenance: use canonical `Preferences.PAGES` instead of duplicated literal; assert actual independent expected ID and caption sequence across four scales/fresh and populated profiles. Art documentation explicitly prohibits third-party non-engine media even when licensed, consistent with the previously approved restriction; link current integrated register. No new asset or design changes.
