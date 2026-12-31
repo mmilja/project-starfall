@@ -72,3 +72,15 @@ comparisons meet a material threshold of at least 10% lower worker
 execution with complete proof parity. Even then, retain all 24 required
 job names and exact original assertions. No whole-checkpoint speedup
 is inferred from one worker.
+
+The original complete package-source command also ran on the exact
+cycle 03 candidate `28600888489a4ee050dae25850beb3b82af53ad7`, game
+tree `58b1d97c62cb0e637b290d028fbfa6285ff7d91b`, matching Linux Godot
+4.7.2. It exited zero, with original source and ordinary-save isolation
+success markers, 273.134s actual verification and the same marker
+digest. The tracked game remained unchanged. The local staged editor
+import reported an editor-settings save-path warning/error in the
+restricted cloud environment, but the original import command and
+subsequent complete private source proof were successful. This is
+local command/receipt preflight only, not a clean native import result
+or a serial/concurrent speed comparison.

@@ -9,3 +9,5 @@
 **CI:** new optional two counterbalanced R34/S13a plus independent staged package-source proof scheduling experiment. Preserve both original commands and all actual raw proof and ordinary-save isolation; no promotion without two material native wins. [Experiment](RC7-Bullet-Package-Source-Timing-Experiment.md).
 
 **Maintainability:** use canonical starter equipment order and independently assert 22 actual rows and original first-three IDs in four modes and both input schemes. Exact 22 equipment entries/19 recoveries/7 boss salvage sources agree across maps. Document already approved recurring physical contact and ranked Rail rules as technical decisions T-07/T-08; no new balance decision. 951 files and 377 active doc links checked, no further removal justified.
+
+Exact actual exported full UI 7,295 checks, zero failures, including the independent starter order/roadmap checks. Exact integrated local pack real entry passed. Current branch still requires native/full/certification qualification and review of actual graphical captures.
