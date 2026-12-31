@@ -1995,6 +1995,9 @@ func _input(event: InputEvent) -> void:
 	# Never give binding capture or an unpaused sortie a new input behavior.
 	if _current_ceramic() and capture.is_empty() and panel.visible and event is InputEventKey and not menu_cancel and not event.is_echo() and event.is_action("drill_pause") and event.is_action("ui_accept"):
 		var accept_focus:=get_viewport().gui_get_focus_owner()
+		if _fit_launch_pending and accept_focus==_fit_launch:
+			get_viewport().set_input_as_handled()
+			return
 		if accept_focus is BaseButton and not accept_focus.disabled and accept_focus.is_visible_in_tree() and panel.is_ancestor_of(accept_focus):return
 	# The wheel is a valid gameplay pause binding, but a visible overflowing
 	# menu body must receive wheel scrolling before that binding can cancel

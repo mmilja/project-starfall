@@ -2305,6 +2305,9 @@ func verify()->void:
 				var expected:String=loaner_view._secondary_stats(module_id,path) if slot=="secondary" else loaner_view.utility_path_help(module_id,path)
 				if slot=="utility" and module_id==loaner_contract.Utility.RIG and path in ["A","B"]:
 					expected=rig_loaner_expected(path)
+				if slot=="utility":
+					var raw:Dictionary=loaner_contract.inspect(lab.store,lab.sector.get_selected_metadata(),lab.draft(),true)
+					if not raw.ok:expected="Unavailable. "+loaner_view.utility_incompatibility(lab.draft(),raw.reason)
 				var detail:Label=path_labels.get(slot)
 				check(picker.selected==choice and picker.accessibility_description==expected and detail!=null and detail.visible and detail.text==expected,"Actual selected Lab specialization explains shared effect")
 		check(lab.draft()==initial_draft and lab.store.profile==lab_profile_before and not lab._packet_load_pending,"Loaner path restore preserves exact fit/profile/source boundary")
@@ -2377,8 +2380,25 @@ func verify()->void:
 			var previous_utility:int=utility.selected
 			var previous_path:int=lab.pickers.utility_path.selected
 			for i in utility.item_count:
+				if utility.get_item_metadata(i)==loaner_contract.Utility.RIG:
+					utility.get_popup().index_pressed.emit(i);break
+			var stock:Button=direct_paths.utility[0]
+			lab_scroll.ensure_control_visible(stock);await process_frame;await process_frame
+			await keyboard_activate(stock)
+			check(lab.pickers.utility_path.get_selected_metadata()=="Stock" and loaner_contract.inspect(lab.store,lab.sector.get_selected_metadata(),lab.draft(),true).ok,"Actual Rig Stock choice valid before selecting Shield")
+			for i in utility.item_count:
 				if utility.get_item_metadata(i)==loaner_contract.Utility.SHIELD:
-					utility.select(i);utility.item_selected.emit(i);break
+					utility.get_popup().index_pressed.emit(i);break
+			await process_frame;await process_frame
+			var raw:Dictionary=loaner_contract.inspect(lab.store,lab.sector.get_selected_metadata(),lab.draft(),true)
+			var expected_denial:="Choose B for easier shield pickup collection. Shield capacity stays at three."
+			var selected_effect:Label=lab.path_effects.utility
+			check(not raw.ok and raw.reason=="This utility has no admitted Core role for that path. Select its candidate A/B or a compatible stock utility.","Actual Shield Stock authority denial unchanged")
+			check(stock.disabled and stock.button_pressed and lab.pickers.utility_path.get_selected_metadata()=="Stock" and lab.launch.disabled and lab.status.text==expected_denial,"Actual Shield Stock stays selected and explains the one admitted path")
+			check(selected_effect.text=="Unavailable. "+expected_denial and lab.pickers.utility_path.tooltip_text==selected_effect.text and lab.pickers.utility_path.accessibility_description==selected_effect.text and stock.accessibility_description==selected_effect.text,"Actual unavailable selected Shield Stock effect agrees with authority and accessibility")
+			lab_scroll.ensure_control_visible(selected_effect);await process_frame;await process_frame
+			check(lab_scroll.get_global_rect().encloses(selected_effect.get_global_rect()),"Actual Shield Stock denial detail fully visible")
+			if scale==175:await capture_panel("test-lab-shield-stock-175")
 			var unavailable:Button=direct_paths.utility[1]
 			var retrieval:Button=direct_paths.utility[2]
 			check(unavailable.disabled and not retrieval.disabled and "Unavailable." in unavailable.accessibility_description and "cap" in unavailable.tooltip_text.to_lower(),"Shield A cannot be chosen while B remains available with a clear reason")
@@ -2400,6 +2420,8 @@ func verify()->void:
 			check(selected_retrieval=="B","Actual Shield retrieval pointer selects B at %d%% selected=%s"%[scale,selected_retrieval])
 			check(retrieval.button_pressed,"Actual Shield retrieval B is pressed at %d%% selected=%s"%[scale,selected_retrieval])
 			check(retrieval_proof.ok,"Actual Shield retrieval choice is admitted by unchanged fitting checks at %d%% selected=%s reason=%s"%[scale,selected_retrieval,retrieval_proof.reason])
+			check(selected_effect.text=="Collect shield pickups from farther away. No extra slot." and lab.pickers.utility_path.tooltip_text==selected_effect.text and lab.pickers.utility_path.accessibility_description==selected_effect.text,"Actual B selection clears denial and explains its admitted effect")
+			print("LAB SHIELD CHOICE scale=",scale," denied=",not raw.ok," restored=",retrieval_proof.ok)
 			if scale in [100,175]:await capture_panel("test-lab-direct-paths-%d"%scale)
 			utility.select(previous_utility);utility.item_selected.emit(previous_utility)
 			lab.pickers.utility_path.select(previous_path);lab.pickers.utility_path.item_selected.emit(previous_path)
