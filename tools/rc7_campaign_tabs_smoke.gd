@@ -194,6 +194,16 @@ func check_cards(shell:Node,normal:bool,scroll:ScrollContainer)->void:
 			if slot=="Utility":
 				var original_utility:=picker.selected
 				var original_path:=adapter.selected
+				var engine_idx:=-1
+				for i in picker.item_count:
+					if picker.get_item_metadata(i)=="engine_accelerator" and not picker.is_item_disabled(i):engine_idx=i;break
+				if engine_idx>=0:
+					picker.get_popup().index_pressed.emit(engine_idx)
+					var engine_effect:=group.get_node("ChoiceStock/Effect") as Label
+					check(adapter.get_item_metadata(0)=="Stock" and adapter.get_item_text(0)=="Stock · Fixed steering" and not adapter.is_item_disabled(0),"Actual stock Engine caption and metadata")
+					check(adapter.get_popup().get_item_tooltip(0)=="Fixed 25% faster steering; no rank specialization." and engine_effect.text.begins_with("Fixed steering\n") and "125% steering" in engine_effect.text,"Actual stock Engine tooltip and existing steering effect agree")
+					picker.get_popup().index_pressed.emit(original_utility)
+					if not adapter.is_item_disabled(original_path):adapter.select(original_path);adapter.item_selected.emit(original_path)
 				var focus_idx:=-1
 				for i in picker.item_count:
 					if picker.get_item_metadata(i)=="reflection_lens" and not picker.is_item_disabled(i):focus_idx=i;break
@@ -2056,7 +2066,7 @@ func verify()->void:
 		check(lab!=title and lab.has_method("draft") and lab.has_method("_launch"),"Actual Test Lab entry")
 		if lab==title:break
 		check(Scope.lab_store(lab.store) and lab.store!=store,"Actual Lab remains isolated from career")
-		check(lab.seed_text.max_length==9 and lab.seed_text.accessibility_description=="Whole number from 1 to 999999999.","Actual seed field domain and full accessibility description")
+		check(lab.seed_text.max_length==10 and lab.seed_text.accessibility_description=="Whole number from 1 to 999999999.","Actual seed field domain and full accessibility description")
 		var original_seed_text:String=lab.seed_text.text
 		for boundary in [["0",false],["1",true],["999999999",true],["bad",false]]:
 			lab.seed_text.text=boundary[0]
@@ -2208,6 +2218,14 @@ func verify()->void:
 		second.select(original_second);second.item_selected.emit(original_second)
 		var utility:OptionButton=lab.pickers.utility
 		var original_utility:int=utility.selected
+		var engine_index:=-1
+		for i in utility.item_count:
+			if utility.get_item_metadata(i)=="engine_accelerator":engine_index=i;break
+		if engine_index>=0:
+			utility.select(engine_index);utility.item_selected.emit(engine_index)
+			check(lab.pickers.utility_path.get_item_metadata(0)=="Stock" and lab.pickers.utility_path.get_item_text(0)=="Stock · Fixed steering" and lab.pickers.utility_path.get_popup().get_item_tooltip(0)=="Fixed 25% faster steering; no rank specialization.","Actual Lab stock Engine exact existing effect")
+			check([lab.pickers.secondary_path.get_selected_metadata(),lab.pickers.utility_path.get_selected_metadata()]==original_paths,"Lab stock caption preserves path selection")
+			utility.select(original_utility);utility.item_selected.emit(original_utility)
 		for choice in [original_utility,(original_utility+1)%utility.item_count]:
 			utility.select(choice);utility.item_selected.emit(choice)
 			var contract=preload("res://profile/core_fit_contract.gd")

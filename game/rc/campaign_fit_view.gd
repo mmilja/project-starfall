@@ -512,6 +512,10 @@ static func source_draft(store:Node,source:int,carried:Dictionary,last:Dictionar
 	if source==-1:return Fit.current_draft(store)
 	return Fit.preset_draft(store,source)
 
+# Stock describes the actual fitted utility, not the absence of a path.
+static func utility_stock_caption(id:String)->String:
+	return "Fixed steering" if id==Fit.Utility.ENGINE else "No bonus"
+
 ## Derive disabled rows from the exact launch contract; never replace the
 ## selected path or rewrite carried gear when a pair becomes incompatible.
 static func utility_options(picker: OptionButton, store: Node, route: String, draft: Dictionary) -> void:
@@ -523,7 +527,7 @@ static func utility_options(picker: OptionButton, store: Node, route: String, dr
 		var candidate := draft.duplicate(true)
 		candidate.utility_path = path
 		var proof := Fit.inspect(store, route, candidate, true)
-		var desc: String = "No utility bonus" if i == 0 else descriptors[i-1]
+		var desc: String = utility_stock_caption(utility) if i == 0 else descriptors[i-1]
 		picker.set_item_disabled(i, not proof.ok)
 		picker.set_item_text(i, path + " · " + desc + ("" if proof.ok else " · unavailable"))
 		picker.get_popup().set_item_tooltip(i, utility_path_help(utility, path) if proof.ok else utility_incompatibility(candidate, proof.reason))
@@ -582,7 +586,7 @@ static func refresh_path_cards(picker:OptionButton,draft:Dictionary,utility:bool
 		button.text=path+(" ✓" if selected else "")
 		button.disabled=picker.is_item_disabled(i)
 		button.accessibility_name=("%s specialization: %s"%["Utility" if utility else "Secondary weapon",path])
-		var caption:String=("Fixed steering" if id==Fit.Utility.ENGINE else "No bonus") if utility and i==0 else ("Standard pattern" if i==0 else labels[i-1])
+		var caption:String=utility_stock_caption(id) if utility and i==0 else ("Standard pattern" if i==0 else labels[i-1])
 		var value:String=_utility_stats(id,candidate,owned) if utility else _secondary_stats(id,path)
 		var prefix:=module_label(id)+" "+path
 		value=value.trim_prefix(prefix).strip_edges()

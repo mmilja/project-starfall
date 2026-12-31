@@ -15,6 +15,9 @@ class Shot:
 	var profile_pierces := 0
 	var pierced_serials: Array[int] = []
 	var launch_tier := 0
+	# Physical callback interval for this step only; not a launch profile.
+	var contact_t0:=0.0
+	var contact_t1:=1.0
 	# Visual-only fact: identify an actual fork child without interpreting
 	# a negative split distance (which also describes original single shots).
 	var drawn_as_fork_child := false
@@ -60,6 +63,7 @@ static func _stopped(start: Vector2, end: Vector2, bounds: Rect2, hit_test: Call
 static func advance_profiled(shots: Array[Shot], delta: float, bounds: Rect2, hit_test: Callable) -> void:
 	for index in range(shots.size()-1,-1,-1):
 		var shot := shots[index]
+		shot.contact_t0=0.0;shot.contact_t1=1.0
 		var travel := minf(shot.profile_speed * delta, shot.profile_range)
 		if travel <= 0.0:
 			shots.remove_at(index)
@@ -67,6 +71,7 @@ static func advance_profiled(shots: Array[Shot], delta: float, bounds: Rect2, hi
 		if shot.split_remaining >= 0.0 and travel >= shot.split_remaining:
 			var fork := shot.position + shot.direction * shot.split_remaining
 			shots.remove_at(index)
+			shot.contact_t1=clampf(shot.split_remaining/(shot.profile_speed*delta),0.0,1.0)
 			if _profile_stopped(shot, shot.position, fork, bounds, hit_test):
 				continue
 			var residual := travel - shot.split_remaining
@@ -80,6 +85,8 @@ static func advance_profiled(shots: Array[Shot], delta: float, bounds: Rect2, hi
 				child.profile_pierces = shot.profile_pierces
 				child.pierced_serials.assign(shot.pierced_serials)
 				child.launch_tier = shot.launch_tier
+				child.contact_t0=shot.contact_t1
+				child.contact_t1=clampf(travel/(shot.profile_speed*delta),0.0,1.0)
 				var end := fork + child.direction * residual
 				if (end != fork and _profile_stopped(child,fork,end,bounds,hit_test)) or child.profile_range <= 0.0:
 					continue
