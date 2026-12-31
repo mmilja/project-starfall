@@ -26,7 +26,7 @@ The [full workflow](.github/workflows/windows-full-playtest.yml) is the source o
 
 The hosted job uses an isolated runner. For a local Windows session that starts the actual game or deliberately exercises saving, use a separate Windows test account or isolate Godot's app-data path before launching. CI sets `APPDATA` to a disposable directory for rendered profile tests. Confirm the selected profile path before running any destructive save test. Keep test profiles separate between runs meant to compare fresh and migrated behavior.
 
-For human-facing verification, start with the [RC7 human playtest brief](docs/design/RC7-Human-Playtest-Brief.md). Older prototype checklists are historical, not current player instructions. For art, music and sound, follow the [generated-only asset policy](docs/art/README.md) and actual imported package inventory; never substitute unverified third-party media.
+For human-facing verification, start with the [RC7 human playtest brief](docs/design/RC7-Human-Playtest-Brief.md). Older prototype checklists are historical, not current player instructions. For art, music and sound, follow the [generated-only asset policy](docs/art/README.md) and actual imported package inventory; never substitute third-party non-engine media, even when licensed.
 
 ## Report evidence someone else can reproduce
 

@@ -26,6 +26,12 @@ RC7_PROGRESSION = Path(".github/workflows/rc7-parallel-progression-probe.yml")
 RC7_PROGRESSION_SMOKE = "rc7_parallel_progression_smoke.gd"
 RC7_LOCAL_SMOKES = (
     (Path(".github/workflows/rc7-menu-ui-check.yml"), (
+        "rc7_results_reading_probe.gd", "rc7-menu-ui-check", "RESULT READING checks=71 failures=0",
+        ('mkdir -p "$RUNNER_TEMP/results-reading-profile"', "set -euo pipefail"))),
+    (Path(".github/workflows/rc7-menu-ui-check.yml"), (
+        "rc7_exposed_terminal_contact_probe.gd", "rc7-menu-ui-check", "TERMINAL CONTACT $route",
+        ("for route in orbital_defense dead_colony the_hive", "checks=8 failures=0", "set -euo pipefail"))),
+    (Path(".github/workflows/rc7-menu-ui-check.yml"), (
         "rc7_salvage_presentation_smoke.gd", "rc7-menu-ui-check", "RC7 SALVAGE UI offers=4",
         ('mkdir -p "$RUNNER_TEMP/salvage-profile"', "set -euo pipefail"))),
     (Path(".github/workflows/rc7-menu-ui-check.yml"), (
@@ -65,7 +71,8 @@ SAVE = ("c16_core_outcome_smoke.gd", "c17_core_compatibility_smoke.gd", "c18_cam
 # checks still run whenever any authority file changes.
 RISK = (
     ".github/workflows/", "tools/ci_fast_checks.py", "tools/package_windows.py",
-    "tools/check_core_candidate.py", "game/project.godot", "game/export_presets.cfg",
+    "tools/check_core_candidate.py", "tools/run_rc7_normal_core_tail_gate.py",
+    "tools/benchmark_rc7_normal_core_tail.py", "game/project.godot", "game/export_presets.cfg",
     "game/profile/", "game/combat/run_state.gd", "game/combat/core_mode_records.gd",
     "game/combat/core_campaign", "game/rc/private_scope.gd",
     "game/combat/pressure/manifest_encounter.gd", "game/combat/pressure/budget_run.gd",
@@ -236,6 +243,86 @@ def required_pair_registry(text: str, direct_steps):
     return result
 
 
+def required_normal_tail_registry(text, direct_steps):
+    """Expand only the exact reviewed five-case required Normal Core tail."""
+    from benchmark_rc7_normal_core_tail import CASES, RECOVERY
+    from benchmark_rc7_headless_pairs import ERROR
+    gate = "tools/run_rc7_normal_core_tail_gate.py"
+    title = "Verify C27r C28r C29r C30r and L10 actual independent Normal Core proofs on Windows"
+    specs = (
+        ("c27r_crimson_qualification_smoke.gd", "Verify C27r actual Crimson Core candidate and measured recovery on Windows", "c27r-crimson-qualification-profile"),
+        ("c28r_hive_qualification_smoke.gd", "Verify C28r actual Hive Core candidate and measured recovery on Windows", "c28r-hive-qualification-profile"),
+        ("c29r_horizon_qualification_smoke.gd", "Verify C29r actual Horizon Core candidate and measured recovery on Windows", "c29r-horizon-qualification-profile"),
+        ("c30r_armada_qualification_smoke.gd", "Verify C30r actual Armada Core candidate and six-route technical completion on Windows", "c30r-armada-qualification-profile"),
+        ("l10_recovery_order_smoke.gd", "Verify L10 canonical recovery source order in all modes and sectors", "l10-recovery-order"),
+    )
+    if tuple(script for script, _, _ in CASES) != tuple(e[0] for e in specs) or len(re.findall(r"(?i)\brun_rc7_normal_core_tail_gate\.py\b", text)) != 1:
+        raise ValueError("Required Normal Core tail registry missing or duplicated")
+    job = re.search(r"(?ms)^  windows-normal-core:\n(.*?)(?=^  windows-|\Z)", text)
+    if not job:
+        raise ValueError("Missing Normal Core job")
+    expected = "\n".join([
+        "      - name: "+title,
+        "        shell: pwsh",
+        "        env:",
+        "          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}",
+        "          PYTHONIOENCODING: utf-8",
+        "        run: |",
+        '          python '+gate+' --godot "$env:GODOT_EDITOR" --output "$env:RUNNER_TEMP/required-normal-core-tail" --expected-head "$env:HEAD_SHA"',
+        "          if ($LASTEXITCODE -ne 0) { throw 'Required Normal Core tail source verification failed' }",
+    ])
+    section = job.group(1)
+    starts = list(re.finditer(r"(?m)^      - ", section))
+    blocks = [section[m.start():(starts[i+1].start() if i+1<len(starts) else len(section))].rstrip()
+              for i,m in enumerate(starts)]
+    found = [block for block in blocks if gate in block or block.startswith("      - name: "+title+"\n")]
+    if found != [expected]:
+        raise ValueError("Required Normal Core tail invocation changed or duplicated")
+    registered = set().union(*(names for _, names, _, _ in direct_steps))
+    result = []
+    for (script, marker, _), (_, old_title, profile) in zip(CASES, specs):
+        if script in registered or re.search(r"(?i)\btools[/\\]"+re.escape(script)+r"\b", text):
+            raise ValueError("Duplicate required Normal Core tail case: "+script)
+        command = "\n".join([
+            f"$env:APPDATA = Join-Path $env:RUNNER_TEMP '{profile}'",
+            f"$pilot = (Resolve-Path tools/{script}).Path",
+            "$log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot"+(" res://rc/private_core_entry.tscn" if script == RECOVERY[0] else "")+" 2>&1",
+            "$code = $LASTEXITCODE",
+            "$log | Write-Output",
+            f'if ($code -ne 0 -or ($log | Select-String \'{ERROR.pattern}\') -or -not ($log | Select-String \'{marker}\')) {{ throw "Required {script} focused verification failed" }}',
+        ])
+        result.append((old_title, {script}, command, True))
+    return result
+
+
+def self_test_required_normal_tail(text, steps):
+    from benchmark_rc7_normal_core_tail import CASES, RECOVERY
+    expanded = required_normal_tail_registry(text, read_blocks(text))
+    assert len(expanded) == len(CASES) == 5
+    for runner in ("tools/run_rc7_normal_core_tail_gate.py", "tools/benchmark_rc7_normal_core_tail.py"):
+        assert plan([runner], steps, lambda _: True)[2], "Required runner edit must trigger early full"
+    for script, marker, _ in CASES:
+        selected, engine, _ = plan(["tools/"+script], steps, lambda _: True)
+        commands = [cmd for _,cmd in selected if script in cmd]
+        assert engine and len(commands) == 1 and marker in commands[0]
+        assert ("res://rc/private_core_entry.tscn" in commands[0]) == (script == RECOVERY[0])
+        assert all(other == script or not any(other in cmd for _,cmd in selected) for other,_,_ in CASES)
+    block = re.search(r"(?ms)^      - name: Verify C27r C28r C29r C30r and L10.*?(?=^  windows-|\Z)", text).group(0)
+    for altered in (
+            text.replace(block,"",1), text.replace(block,block+block,1),
+            text.replace("--output \"$env:RUNNER_TEMP/required-normal-core-tail\"", "--output wrong",1),
+            text.replace("throw 'Required Normal Core tail source verification failed'", "Write-Host ignored",1),
+            text.replace(block,block.replace("        shell: pwsh","        if: false\n        shell: pwsh"),1),
+            text + "\n      - name: Duplicate L10\n        shell: pwsh\n        run: |\n          $pilot = (Resolve-Path tools/l10_recovery_order_smoke.gd).Path\n          & $env:GODOT_EDITOR --headless --path game --script $pilot\n"):
+        assert altered != text
+        try:
+            required_normal_tail_registry(altered, read_blocks(altered))
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("altered required Normal Core tail accepted")
+
+
 def self_test_required_pairs(text, steps):
     from benchmark_rc7_headless_pairs import PAIRS
     pairs = required_pair_registry(text, read_blocks(text))
@@ -248,7 +335,7 @@ def self_test_required_pairs(text, steps):
     hive_block=re.search(r'(?ms)^      - name: Verify S13b2 and S13c.*?(?=^  windows-|\Z)',text).group(0)
     paced_block=re.search(r'(?ms)^      - name: Verify R38 and S16.*?(?=^  windows-|\Z)',text).group(0)
     bullet_block=re.search(r'(?ms)^      - name: Verify R34 and S13a.*?(?=^      - name: Verify private Core RC source editor entry and ordinary save isolation)',text).group(0)
-    orbital_block=re.search(r'(?ms)^      - name: Verify C25r and C26r.*?(?=^      - name: Verify C27r actual Crimson)',text).group(0)
+    orbital_block=re.search(r'(?ms)^      - name: Verify C25r and C26r.*?(?=^      - name: Verify C27r C28r C29r C30r and L10)',text).group(0)
     mutations = [
         text.replace(orbital_block,'',1),
         text.replace(orbital_block,orbital_block+orbital_block,1),
@@ -570,7 +657,7 @@ def plan(paths: list[str], steps, exists=lambda p: Path(p).exists(), additive_fu
         wanted.add("s09_rc7_density_pool_smoke.gd")
     native_only = set()
     for p in changed:
-        if p.startswith("tools/") and p.endswith("_smoke.gd"):
+        if p.startswith("tools/") and (p.endswith("_smoke.gd") or Path(p).name in NATIVE_CHECKPOINT_ONLY):
             if not exists(p):
                 full_required = True
                 continue
@@ -832,6 +919,7 @@ def main():
     full_text = FULL.read_text(encoding="utf-8")
     steps = read_blocks(full_text)
     steps += required_pair_registry(full_text, steps)
+    steps += required_normal_tail_registry(full_text, steps)
     if RC7_NATIVE.exists():
         steps += rc7_native_registry(RC7_NATIVE.read_text(encoding="utf-8"))
     if RC7_PARALLEL.exists():
@@ -845,6 +933,7 @@ def main():
         assert sys.stdout.encoding.lower().replace("-", "") == "utf8"
         check_full_conditions(FULL.read_text(encoding="utf-8"))
         self_test_required_pairs(full_text, steps)
+        self_test_required_normal_tail(full_text, steps)
         self_test(steps)
         return
     if not args.base or not args.head or not all(re.fullmatch(r"[a-f0-9]{40}", x) for x in (args.base,args.head)):

@@ -1,7 +1,7 @@
 extends "res://combat/terminal_encounter.gd"
 
 const Ceramic := preload("res://rc/ceramic_hardpoints.gd")
-const CERAMIC_HULL := preload("res://rc/art/flagships/iron_warden.webp")
+@onready var _ceramic_hull := load("res://rc/art/flagships/iron_warden.webp") as Texture2D
 const Cannon = preload("res://shared/pulse_cannon.gd")
 enum Part { CORE, PLASMA, MISSILE, SHIELD }
 enum Beat { PLASMA_WARNING, SWEEP, REST_ONE, MISSILE_WARNING, VOLLEY, REST_TWO, PROTECT, OPEN }
@@ -208,7 +208,7 @@ func _draw() -> void:
 
 
 func _draw_rc2_flagship()->void:
-	draw_texture_rect(CERAMIC_HULL,Rect2(Vector2(230.0+rc2_offset,192.0),Vector2(260.0,213.0)),false)
+	draw_texture_rect(_ceramic_hull,Rect2(Vector2(230.0+rc2_offset,192.0),Vector2(260.0,213.0)),false)
 
 
 func _draw_band(left: float, right: float, color: Color, light_warning := false) -> void:

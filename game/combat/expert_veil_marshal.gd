@@ -1,5 +1,7 @@
 extends "res://combat/terminal_encounter.gd"
 
+@onready var _ceramic_hull := load("res://rc/art/flagships/expert_veil_marshal.webp") as Texture2D
+
 const VeilFittings := preload("res://rc/veil_fittings.gd")
 
 ## X10 independent moving terminal. Decoy is a visual, never a target.
@@ -116,9 +118,9 @@ func _draw()->void:
 	var decoy:=decoy_center()
 	# False return from the same hull family, not a geometric target or a new actor.
 	var ghost:=Color(0.66,0.81,1.0,0.50) if visual.get("High contrast",false) else Color(0.55,0.72,0.95,0.34)
-	draw_texture_rect(preload("res://rc/art/flagships/expert_veil_marshal.webp"),Rect2(decoy+Vector2(-68,-46),Vector2(136,86)),false,ghost)
+	draw_texture_rect(_ceramic_hull,Rect2(decoy+Vector2(-68,-46),Vector2(136,86)),false,ghost)
 	draw_string(ThemeDB.fallback_font,decoy+Vector2(-50,53),"DECOY",HORIZONTAL_ALIGNMENT_CENTER,100,14,ink)
-	draw_texture_rect(preload("res://rc/art/flagships/expert_veil_marshal.webp"),Rect2(body+Vector2(-84,-62),Vector2(168,107)),false)
+	draw_texture_rect(_ceramic_hull,Rect2(body+Vector2(-84,-62),Vector2(168,107)),false)
 	for part in [1,2]:
 		var at:=target_center(part)
 		VeilFittings.draw_mount(self,at,target_radius(part),false,hp[part]>0,phase==Phase.REVEAL and hp[part]>0,ink)

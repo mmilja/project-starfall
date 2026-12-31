@@ -93,8 +93,12 @@ class TailBenchmarkTests(unittest.TestCase):
                 self.assertEqual(argv[8:], ["res://rc/private_core_entry.tscn"] if
                                  script == bench.RECOVERY[0] else [])
                 source = (bench.ROOT / ".github/workflows/windows-full-playtest.yml").read_text()
-                self.assertIn("tools/" + script, source)
-                self.assertIn(marker, source)
+                from ci_fast_checks import required_normal_tail_registry, read_blocks
+                registry = required_normal_tail_registry(source, read_blocks(source))
+                selected = [cmd for _, scripts, cmd, _ in registry if script in scripts]
+                self.assertEqual(len(selected), 1)
+                self.assertIn("tools/" + script, selected[0])
+                self.assertIn(marker, selected[0])
 
     def test_counterbalanced_proofs_and_mutations(self):
         with tempfile.TemporaryDirectory() as temp:
@@ -145,6 +149,47 @@ class TailBenchmarkTests(unittest.TestCase):
             mutate("serial", 3, b'"public_eligible": false', b'"public_eligible": true')
             mutate("serial", 3, b'"revision": 0', b'"revision": 4')
             mutate("serial", 4, b'"seed": 19001', b'"seed": 19002')
+
+    def test_required_single_arm_proof_and_reject_missing_marker(self):
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp)
+            batch = create_trials(path)[0]["parallel"]
+            for row in batch["cases"]:
+                old = path / row["log"]
+                row["log"] = row["log"].replace("0-parallel-", "required-")
+                old.rename(path / row["log"])
+            proof = bench.verify_required_arm(batch, path)
+            self.assertEqual(proof["distinct_live_roots"], 18)
+            self.assertEqual(proof["distinct_armada_origins"], 1)
+            bad = copy.deepcopy(batch)
+            bad["cases"][0]["returncode"] = 1
+            with self.assertRaises(ValueError):
+                bench.verify_required_arm(bad, path)
+            row = batch["cases"][0]
+            logfile = path / row["log"]
+            raw = logfile.read_bytes().replace(b"rows=32 failures=0", b"rows=32 failures=1")
+            logfile.write_bytes(raw)
+            row["log_sha256"] = hashlib.sha256(raw).hexdigest()
+            with self.assertRaises(ValueError):
+                bench.verify_required_arm(batch, path)
+
+    def test_required_wrapper_prints_logs_even_on_failure(self):
+        import contextlib
+        import io
+        from run_rc7_normal_core_tail_gate import run_required
+        with tempfile.TemporaryDirectory() as temp:
+            output = Path(temp) / "evidence"
+            def failing_runner(godot, output, label, parallel):
+                self.assertEqual(label, "required")
+                self.assertTrue(parallel)
+                for script, _, _ in bench.CASES:
+                    (output / ("required-" + Path(script).stem + ".log")).write_text(script)
+                raise ValueError("fixture failure")
+            capture = io.StringIO()
+            with contextlib.redirect_stdout(capture), self.assertRaises(ValueError):
+                run_required(Path(temp) / "Godot editor.exe", output, failing_runner)
+            for script, _, _ in bench.CASES:
+                self.assertIn(script, capture.getvalue())
 
     def test_parallel_runs_every_original_command_in_declared_order(self):
         import threading

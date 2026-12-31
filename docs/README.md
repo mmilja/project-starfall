@@ -9,7 +9,7 @@ Start here instead of browsing every historical phase. This index distinguishes 
 | Understand what changed in RC7 | [Six-sector design](design/RC7-Combat-Vertical-Slice-Design.md), [implementation plan](design/RC7-Vertical-Slice-Implementation-Plan.md), [cyclical flight paths](design/RC7-Cyclic-Flight-Paths.md) |
 | Review visuals and audio | [Art and audio index](art/README.md) |
 | Check balance and regression measurements | [Evidence index](design/evidence/README.md), [Encounter Lab methodology](design/Encounter-Lab-Automated-Balance-Plan.md) |
-| Review recent performance, UI and audiovisual engineering | [Performance, UI and CI cycle register](low-level/RC7-Performance-UI-Cycle-Register.md), [audio, effects and UI cycle register](low-level/RC7-Audio-Effects-UI-Polish-Register.md) |
+| Review recent performance, UI and audiovisual engineering | [Performance, UI and CI cycle register](low-level/RC7-Performance-UI-Cycle-Register.md), [audio, effects and UI cycle register](low-level/RC7-Audio-Effects-UI-Polish-Register.md), [25 integrated improvement cycles](low-level/Starfall-25-Integrated-Cycle-Register.md) |
 | Contribute or run tests | [Contribution guide](../CONTRIBUTING.md), [CI checkpoint policy](prototype/CI-Five-PR-Checkpoint-Policy.md) |
 | Find an earlier phase, task, or test run | [Prototype and historical index](prototype/README.md) |
 

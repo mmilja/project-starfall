@@ -30,3 +30,6 @@ Clean exact C2 predecessor exported standalone four-mode 175% keyboard/Dpad prob
 
 
 Two actual counterbalanced local Expert Early worker comparisons: 207.947→112.270 s (46.01% faster) and 207.770→116.096 s (44.12% faster). Eight original 17/0 tests and 48 independent Normal authenticated roots preserved, exact X10 aggregate hash `1cd9c7224180665bfb9fdd3c75522cb5588321be46302a88293176de037cd3fb` and X11 `a8cb189cf85cb45d800a750d64fa3c9b87780e0b46a3ffff42006cf84bf4cbd6`. Shared Linux timings only. Native Windows benchmark remains optional and mandatory scheduling unchanged. C2 merged predecessor `d8e7c8a4f4189bc6527e393df435d0c87664a126` independently verified exact expected tree.
+
+
+Exact full Windows C3 S19c timing observation passed on native job 164075166504: actual 24 rows, all 54 original marker lines match predecessor byte-for-byte, exact source preparation 463.579/616.893s (75.145%); flight/bank151.804s, postflight0.947s. Original 24 clears and pacing .124/3.717 unchanged. Native 7,437 UI checks zero failures; full 24/24 jobs and 48 source roots/32 entry transitions. Separate local-capability results are not human gameplay or platform speed guarantees.
