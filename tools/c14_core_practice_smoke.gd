@@ -98,6 +98,52 @@ func conflict_guidance(action:StringName,banked:Dictionary)->void:
 		key_event(new_key,true);check(Input.is_action_pressed(alias),"Actual remapped primary input reaches existing action");key_event(new_key,false)
 		key(KEY_ESCAPE);await process_frame;check(access.save(banked.settings),"Restore exact primary conflict fixture");key(KEY_ESCAPE);await process_frame;await process_frame
 
+func wheel_primary_gesture()->void:
+	for down in [true,false]:
+		var event:=InputEventMouseButton.new()
+		event.button_index=MOUSE_BUTTON_WHEEL_DOWN
+		event.pressed=down
+		event.factor=1.0
+		Input.parse_input_event(event);Input.flush_buffered_events()
+
+func wheel_primary_guidance(banked:Dictionary)->void:
+	var store:=root.get_node("LocalProfile")
+	var access:=root.get_node("Access")
+	var nav:=scene.get_node("Navigation")
+	var before:=[coach.lesson,coach.proof.duplicate(true),scene.run.elapsed_time,scene.run.primary_tier,scene.run.missile_charges,scene.run.passive_shields,scene.run.score]
+	nav._pause();nav._settings("Controls");await process_frame
+	var binding:=nav.options.find_child("BindingPrimaryFire",true,false) as Button
+	binding.grab_focus();await process_frame;key(KEY_ENTER);await process_frame
+	check(nav.capture=="primary_fire","Actual focused Primary capture")
+	wheel_primary_gesture();await process_frame;await process_frame
+	var alias:StringName=scene.control_action(&"primary_fire")
+	var label:String=access.binding_label(alias)
+	check(nav.capture.is_empty() and store.profile.settings.get("primary_fire",{}).get("mouse",0)==MOUSE_BUTTON_WHEEL_DOWN and "Mouse wheel down" in label,"Actual permitted Primary wheel capture retained")
+	binding=nav.options.find_child("BindingPrimaryFire",true,false) as Button
+	var honest_controls:bool="Wheel turns firing on/off in Toggle. Hold needs a held key or button." in binding.accessibility_description and "Wheel turns firing on/off in Toggle. Hold needs a held key or button." in binding.tooltip_text
+	check(honest_controls,"Actual Controls distinguishes discrete wheel and held input")
+	nav._menu(true);nav._resume();await process_frame
+	check(not scene._cannon.toggle_mode_enabled(),"Actual Hold remains selected")
+	var held_guidance:bool="Hold" in coach._label.text and "Mouse wheel" not in coach._label.text and "Space" in coach._label.text
+	check(held_guidance,"Actual Hold lesson names held key not wheel")
+	wheel_primary_gesture();await process_frame
+	check(not scene._cannon.fire_held(),"Real wheel gesture is not a sustained Hold")
+	key_event(KEY_SPACE,true);check(scene._cannon.fire_held(),"Actual Space remains a held firing input");key_event(KEY_SPACE,false)
+	nav._pause();nav._settings("Controls");await process_frame
+	var mode:=nav.options.find_child("PrimaryFireMode",true,false) as OptionButton
+	mode.get_popup().index_pressed.emit(1)
+	nav._menu(true);nav._resume();await process_frame
+	check(scene._cannon.toggle_mode_enabled() and "Mouse wheel down" in coach._label.text and "start / stop" in coach._label.text,"Actual Toggle continues to name wheel")
+	wheel_primary_gesture();await process_frame
+	check(scene._cannon.fire_held(),"Real Primary wheel starts Toggle")
+	wheel_primary_gesture();await process_frame
+	check(not scene._cannon.fire_held(),"Real Primary wheel stops Toggle")
+	nav._pause()
+	check(access.save(banked.settings),"Restore exact original binding and Hold")
+	nav._resume();await process_frame;await process_frame
+	check([coach.lesson,coach.proof,scene.run.elapsed_time,scene.run.primary_tier,scene.run.missile_charges,scene.run.passive_shields,scene.run.score]==before and store.profile==banked,"Wheel guidance exercise preserves actual flight state and profile")
+	print("C19 PRIMARY WHEEL controls=",honest_controls," hold=",held_guidance)
+
 func verify() -> void:
 	root.size = Vector2i(540, 720)
 	AudioServer.set_bus_mute(0, true)
@@ -169,6 +215,7 @@ func verify() -> void:
 
 
 
+	if Scope.cyclic_active():await wheel_primary_guidance(banked)
 	if Scope.cyclic_active():await conflict_guidance(&"primary_fire",banked)
 	if Scope.cyclic_active():await prompt_geometry("aim")
 	var fire := scene.control_action(&"primary_fire")

@@ -516,10 +516,12 @@ func _refresh_path_labels(next:Dictionary)->void:
 		pickers.secondary_path.get_popup().set_item_tooltip(i,FitView._secondary_stats(next.gear.secondary,path))
 		pickers.utility_path.set_item_text(i,path+" · "+utility_caption)
 		var utility_help:=FitView.utility_path_help(next.gear.utility,path)
-		if next.gear.utility==Fit.Utility.RIG and path in ["A","B"]:
+		if next.gear.utility in [Fit.Utility.RIG,Fit.Utility.Induction.ID] and path in ["A","B"]:
 			var candidate:=next.duplicate(true);candidate.utility_path=path
-			var preview:=FitView._utility_stats(Fit.Utility.RIG,candidate,store.profile.owned_modules).trim_prefix(FitView.module_label(Fit.Utility.RIG)+" "+path).strip_edges()
-			utility_help+="\nRank 5 preview: "+preview
+			var id:String=next.gear.utility
+			if id==Fit.Utility.RIG or Fit.inspect(store,sector.get_selected_metadata(),candidate,true).ok:
+				var preview:=FitView._utility_stats(id,candidate,store.profile.owned_modules).trim_prefix(FitView.module_label(id)+" "+path).strip_edges()
+				utility_help+="\nRank 5 preview: "+preview
 		pickers.utility_path.get_popup().set_item_tooltip(i,utility_help)
 	# Keep selected role/effect close to each actual loaner selector. The
 	# existing shared catalog owns this copy; nothing here selects a fit.

@@ -1347,8 +1347,8 @@ func _setting_row(parent: Control, title: String, help: String, widget: Control)
 	if widget is Button: widget.custom_minimum_size.y = roundi(40 * _scale_percent / 100.0)
 	row.add_child(widget)
 	if not binding_caption.is_empty():
-		widget.accessibility_description="Current binding: "+binding_caption+". Press to change."
-		widget.tooltip_text=title+" — "+binding_caption
+		widget.accessibility_description="Current binding: "+binding_caption+". Press to change."+(" "+help if not help.is_empty() else "")
+		widget.tooltip_text=title+" — "+binding_caption+(" — "+help if not help.is_empty() else "")
 		if widget.get_combined_minimum_size().x>binding_width:
 			UIScale.wrap_text(widget as Button,maxf(1.0,binding_width-widget.get_theme_stylebox("normal").get_minimum_size().x))
 
@@ -1589,7 +1589,10 @@ func _private_settings(page: String, focus_name: String) -> void:
 				binding.name = "Binding" + action.to_pascal_case()
 				binding.text = access.binding_label(_controls_action(action))
 				binding.pressed.connect(_capture.bind(action))
-				_setting_row(body, names[action], "", binding)
+				var binding_help:=""
+				if _current_ceramic() and action=="primary_fire" and binding.text!=access.binding_label(_controls_action(action),true):
+					binding_help="Wheel turns firing on/off in Toggle. Hold needs a held key or button."
+				_setting_row(body, names[action], binding_help, binding)
 		"Accessibility":
 			_settings_section(body,"HUD & warnings","accessibility")
 			for key: String in ["High contrast","Warning outlines"]:

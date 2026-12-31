@@ -287,7 +287,11 @@ func _show() -> void:
 			if PrivateScope.cyclic_active() and InputMap.action_get_events(_sortie.control_action(&"primary_fire")).is_empty():
 				_label.text = "Primary weapon is unbound. Pause, then Settings → Controls to assign it."
 			elif PrivateScope.cyclic_active():
-				_label.text = ("Press %s to start / stop firing; hit both drones." if _sortie._cannon.toggle_mode_enabled() else "Hold %s to hit both drones.")%binding
+				if _sortie._cannon.toggle_mode_enabled():
+					_label.text = "Press %s to start / stop firing; hit both drones."%binding
+				else:
+					var held_binding:String=access.binding_label(_sortie.control_action(&"primary_fire"),true)
+					_label.text = "Primary Hold needs a held key or button. Pause, then Settings → Controls to select Toggle or assign one." if held_binding=="Unbound" else "Hold %s to hit both drones."%held_binding
 			else:_label.text = "Hit both drones: " + binding + "."
 		Lesson.SECONDARY:
 			if PrivateScope.cyclic_active() and InputMap.action_get_events(_sortie.control_action(&"secondary_fire")).is_empty():

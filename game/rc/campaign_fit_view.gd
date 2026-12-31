@@ -639,7 +639,9 @@ static func utility_path_help(id: String, path: String) -> String:
 		Fit.Utility.Focus.ID: return "Tighten your projectile spread." if first else "Widen projectile spread as the utility ranks up."
 		Fit.Utility.Vector.ID: return "Bias projectiles with your sideways motion." if first else "Bias projectiles against your motion at higher utility ranks."
 		Fit.Utility.SHIELD: return "Collect shield pickups from farther away. No extra slot."
-		Fit.Utility.Induction.ID: return "Compatible stock secondary shots fly faster but lose reach at higher ranks." if first else "Compatible stock secondary shots gain reach but slow down at higher ranks."
+		Fit.Utility.Induction.ID:
+			if preload("res://rc/private_scope.gd").cyclic_active():return "At higher utility ranks, fast Stock shots have a shorter travel cap than B." if first else "At higher utility ranks, slower Stock shots have a longer travel cap than A."
+			return "Compatible stock secondary shots fly faster but lose reach at higher ranks." if first else "Compatible stock secondary shots gain reach but slow down at higher ranks."
 		Fit.Utility.FLUX: return "Weapon upgrades fall more slowly as the utility ranks up." if first else "Weapon upgrades fall faster at higher ranks."
 		Fit.Utility.SUPPLY: return "Secondary ammo falls more slowly." if first else "Secondary ammo falls faster and gains pickup reach as the utility ranks up."
 	return "No Core utility effect."
@@ -767,7 +769,7 @@ static func _utility_stats(id:String,draft:Dictionary,owned:Array=[])->String:
 		Fit.Utility.SHIELD:label+=" (+%dpx shield reach)"%Fit.Utility.SHIELD_REACH_B[4]
 		Fit.Utility.Induction.ID:
 			var t:=Fit.Utility.Induction.snapshot(draft.gear.secondary,5,path)
-			label+=" (%dpx/s, %dpx reach)"%[int(t.speed),int(t.range)]
+			label+=(" (%dpx/s, %dpx travel cap)" if preload("res://rc/private_scope.gd").cyclic_active() else " (%dpx/s, %dpx reach)")%[int(t.speed),int(t.range)]
 		Fit.Utility.FLUX:label+=" (%dpx/s weapon pickup)"%int((Fit.Utility.FLUX_A if path=="A" else Fit.Utility.FLUX_B)[4])
 		Fit.Utility.SUPPLY:label+=" (%dpx/s ammo pickup)"%int((Fit.Utility.SUPPLY_A if path=="A" else Fit.Utility.SUPPLY_B)[4])
 	return label
