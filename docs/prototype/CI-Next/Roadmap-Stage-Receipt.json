@@ -1,0 +1,53 @@
+{
+  "commit": "1a4ea3a23766e04773c96ba390f9a2f0dba76723",
+  "tree": "28668c6c764eeae4d47c6b45ac587808db4ffd2e",
+  "game_tree": "5897e2180acefe8c4491aa557a865d309faa361f",
+  "engine": "4.7.2.stable.official.ed1daf0bf",
+  "pack_sha256": "23013e18d187979195735677bc5e8d00ef92af00f48febd56ee51085c6a67eba",
+  "fixture_sha256": "183aeaf6c3b7c8edd3bbfd0b718fa1324ca622dfab71092e4c4d51277fc5a25b",
+  "id": "roadmap",
+  "workers": 2,
+  "elapsed": 39.527131040000086,
+  "records": [
+    {
+      "case": [
+        "roadmap",
+        100
+      ],
+      "elapsed": 19.795962229999986,
+      "raw": "6de946dec234a4f29cf7a5d71f85871b64e7cbc0e2239e92b6af5d961b296ee1",
+      "normalized": "de7b252860b05756c04f6705ac165620065a21a6dc3aee4ab82285d82f85b3d1",
+      "n": 8
+    },
+    {
+      "case": [
+        "roadmap",
+        125
+      ],
+      "elapsed": 19.80499053899996,
+      "raw": "f7cacd0d1cc46fe7d92faa782b275297bc86ef8417ab987df88861ab9037b362",
+      "normalized": "d4cf47f56620f5fd8967aaebc8a5079db2612213f0fe0dd8d848c8a58a718139",
+      "n": 8
+    },
+    {
+      "case": [
+        "roadmap",
+        150
+      ],
+      "elapsed": 19.727883559999896,
+      "raw": "dc92ad629d3222c0911ec986e795bb25f517e7a7266dfb05a05f4ff48a561646",
+      "normalized": "e2c49b892647d28512cb8c9e6284ee1cc6a22dd853220e8abe89ee57995f706c",
+      "n": 8
+    },
+    {
+      "case": [
+        "roadmap",
+        175
+      ],
+      "elapsed": 19.621061748999978,
+      "raw": "da5a29df0215998a68aedafed9d8a8bf138c9abb450c6839f5730d83d1e395df",
+      "normalized": "4063a27ed738b0ab12c2c0dbb67edbca4206a7014471a4d355f1c9ecdb7be35c",
+      "n": 8
+    }
+  ]
+}

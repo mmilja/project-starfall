@@ -43,7 +43,7 @@ def read_identity(godot: Path, pack: Path, expected_head: str) -> dict:
         raise ValueError("Wrong engine")
     build = json.loads(pack.with_name("Build.json").read_text(encoding="utf-8-sig"))
     identity["pack_sha256"] = sha(pack.read_bytes())
-    if (build["game_tree"] != identity["game_tree"] or build["engine"] != ENGINE_VERSION
+    if (any(build[key] != identity[key] for key in ("commit", "tree", "game_tree")) or build["engine"] != ENGINE_VERSION
             or build["pack_sha256"] != identity["pack_sha256"] or build["isolated_export_entry_verified"] is not True):
         raise ValueError("Wrong or unverified exported game package")
     return identity
@@ -61,14 +61,17 @@ def verify(text: str, kind: str, scale: int) -> tuple[int,str]:
     return n, sha("\n".join(rows).encode("utf-8"))
 
 
-def run_trial(godot, pack, fixture, out, arm, workers):
+def run_trial(godot, pack, fixture, out, arm, workers, cases=CASES):
+    if workers not in (1, 2) or not cases or len(set(cases)) != len(cases) or list(cases) != [c for c in CASES if c in cases]:
+        raise ValueError("Invalid bounded worker count or ordered case inventory")
     def run(case):
         kind, scale = case
         p = out / arm / f"{kind}-{scale}"
         p.mkdir(parents=True, exist_ok=False)
         env = os.environ.copy()
-        env.update(PERF_FIXTURE=str(fixture), XDG_DATA_HOME=str(p), XDG_CONFIG_HOME=str(p), XDG_CACHE_HOME=str(p),
-                   APPDATA=str(p))
+        env.update(PERF_FIXTURE=str(fixture), XDG_DATA_HOME=str(p), XDG_CONFIG_HOME=str(p),
+                   XDG_CACHE_HOME=str(p), APPDATA=str(p), LOCALAPPDATA=str(p))
+        # Both original stages require the same pinned fixture. No capture files.
         env.pop("RC7_UI_CAPTURE_DIR", None)
         script = ROOT / "tools" / ("rc7_roadmap_reading_probe.gd" if kind == "roadmap"
                                    else "rc7_fit_source_reading_probe.gd")
@@ -85,16 +88,20 @@ def run_trial(godot, pack, fixture, out, arm, workers):
     records = []
     with ThreadPoolExecutor(max_workers=workers) as pool:
         # Keep the original workflow's roadmap/fitting step barrier.
-        for i in (0,4):
-            records.extend(pool.map(run,CASES[i:i+4]))
+        for kind in ("roadmap", "fit-source"):
+            records.extend(pool.map(run, [case for case in cases if case[0] == kind]))
     return dict(id=arm,workers=workers,elapsed=time.monotonic()-t,records=records)
 
 
 def require_parity(reference, trial):
     def entries(arm):
-        return [(tuple(row["case"]),row["normalized"],row["n"]) for row in arm["records"]]
-    if [tuple(row["case"]) for row in trial["records"]] != CASES or entries(reference) != entries(trial):
-        raise ValueError("Exact successful probe inventory changed")
+        return [(tuple(row["case"]), row["normalized"], row["raw"], row["n"]) for row in arm["records"]]
+    for arm in (reference, trial):
+        if ([tuple(row["case"]) for row in arm["records"]] != CASES
+                or any(row["n"] != (8 if row["case"][0] == "roadmap" else 16) for row in arm["records"])):
+            raise ValueError("Incomplete exact successful probe inventory")
+    if entries(reference) != entries(trial):
+        raise ValueError("Exact successful probe inventory or raw output changed")
 
 
 def main():
@@ -115,7 +122,10 @@ def main():
         fixture.write_bytes(z.read("historical-profile.save"))
     if sha(fixture.read_bytes()) != FIXTURE_HASH:
         raise ValueError("Historical fixture differs")
-    receipt = {**identity,"fixture_sha256":FIXTURE_HASH,"cpu_count":os.cpu_count(),"complete":False,"arms":[]}
+    cpu_count = os.cpu_count()
+    if cpu_count is None or cpu_count < 2:
+        raise ValueError("Expected at least two logical CPUs for bounded comparison")
+    receipt = {**identity,"fixture_sha256":FIXTURE_HASH,"cpu_count":cpu_count,"complete":False,"arms":[]}
     path = out/"receipt.json"
     for arm, workers in ARMS:
         trial = run_trial(godot,pack,fixture,out,arm,workers)
@@ -128,8 +138,10 @@ def main():
     receipt["complete"] = True
     receipt["gain"] = [1-receipt["arms"][1]["elapsed"]/receipt["arms"][0]["elapsed"],
                        1-receipt["arms"][2]["elapsed"]/receipt["arms"][3]["elapsed"]]
+    receipt["recommend_two"] = all(gain >= .10 for gain in receipt["gain"])
     path.write_text(json.dumps(receipt,indent=2)+"\n")
-    print("All 32 actual subprocesses and 384 cases exact; paired gains",receipt["gain"],flush=True)
+    print("All 32 actual subprocesses and 384 cases exact; paired gains",receipt["gain"],
+          "recommend_two",receipt["recommend_two"],flush=True)
 
 
 if __name__ == "__main__":
