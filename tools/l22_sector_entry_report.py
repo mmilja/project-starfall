@@ -6,6 +6,23 @@ from l12_bullet_stress_report import require, read_rows
 MODES=("Normal","Bullet Hell","Bullet Hell ×2")
 def context_key(r):
     return r["route"],r["packet"],r["root"],r["mode"]
+def validate_contact_receipts(r):
+    require(all(type(r.get(k)) is bool for k in ('clear','alive','unfinished')) and sum((r['clear'],not r['alive'],r['unfinished']))==1,'Invalid flight outcome')
+    require(type(r.get('seconds')) in (int,float) and math.isfinite(r['seconds']) and r['seconds']>=0,'Invalid flight time')
+    require(all(type(r.get(k)) is int and r[k]>=0 for k in ('unshielded_contacts','shields_spent')),'Invalid contact counters')
+    cs=r['hazard_observation']['accepted_contacts']
+    require(isinstance(cs,list),'Invalid contact receipt list')
+    ids=set(); previous=0
+    for c in cs:
+        require(isinstance(c,dict) and all(type(c.get(k)) is int for k in ('step','source','serial','before','after','shield_before','shield_after')) and all(type(c.get(k)) is bool for k in ('absorbed','fatal')),'Invalid contact receipt types')
+        require(all(isinstance(c.get(k),str) and c[k] for k in ('id','cause')) and c['id'] not in ids and previous<c['step']<=round(r['seconds']*60),'Reused or out-of-order contact')
+        require(c['source'] in range(6) and c['serial']>=0 and type(c.get('fraction')) in (int,float) and math.isfinite(c['fraction']) and -1<=c['fraction']<=1,'Unclassified damage source')
+        require(1<=c['before']<=30 and 1<=c['after']<=30 and 0<=c['shield_before']<=3 and 0<=c['shield_after']<=3,'Impossible rank or shield counter')
+        require((c['shield_before']>0 and c['shield_after']==c['shield_before']-1 and c['after']==c['before'] and not c['fatal']) if c['absorbed'] else (c['shield_before']==c['shield_after']==0 and c['after']==max(1,c['before']-1) and c['fatal']==(c['before']==1)), 'Impossible contact outcome')
+        ids.add(c['id']);previous=c['step']
+    require(not any(c['fatal'] for c in cs[:-1]) and (not r['alive'])==bool(cs and cs[-1]['fatal']),'Fatal receipt disagrees with flight outcome')
+    require(sum(not c['absorbed'] for c in cs)==r['unshielded_contacts'] and sum(c['absorbed'] for c in cs)==r['shields_spent'],'Accepted-contact receipt mismatch')
+
 def main():
     p=argparse.ArgumentParser()
     p.add_argument("--root",type=Path,required=True)
@@ -152,9 +169,7 @@ def main():
             require(len({x["slot"] for x in h["demonstrations"]})==len(h["demonstrations"]),"Duplicate special attack owner")
             if k not in hazard_contexts: hazard_contexts[k]=h
             require(hazard_contexts[k]==h,"Hazard roster changed across fittings")
-            contacts=o["accepted_contacts"]
-            require(sum(not c["absorbed"] for c in contacts)==r["unshielded_contacts"] and sum(c["absorbed"] for c in contacts)==r["shields_spent"],"Accepted-contact receipt mismatch")
-            require(all(c["cause"] and c["id"] and c["source"] in range(6) for c in contacts),"Unclassified damage source")
+            validate_contact_receipts(r)
             require(all(v>=0 for v in o["nonbolt_attacks"].values()),"Invalid nonbolt count")
         for k,h in hazard_contexts.items():
             if k[-1]=="Bullet Hell ×2":

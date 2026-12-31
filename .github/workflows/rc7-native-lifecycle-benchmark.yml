@@ -191,6 +191,28 @@ jobs:
           foreach ($name in @('salvage-orbital_defense-175.png','salvage-event_horizon-175.png')) {
             if (-not (Test-Path (Join-Path $capture $name))) { throw "Missing native salvage capture: $name" }
           }
+      - name: Capture actual visible salvage effects at all four scales
+        if: matrix.mode == 'normal'
+        shell: pwsh
+        run: |
+          $profile = Join-Path $env:RUNNER_TEMP 'native-salvage-effect-generated-profile'
+          $env:APPDATA = $profile
+          $env:XDG_DATA_HOME = $profile
+          $capture = Join-Path $env:RUNNER_TEMP 'lifecycle-evidence/native-ui'
+          $env:RC7_UI_CAPTURE_DIR = $capture
+          New-Item -ItemType Directory -Force $profile, $capture | Out-Null
+          $script = (Resolve-Path tools/rc7_salvage_effect_probe.gd).Path
+          $pack = Join-Path $env:RUNNER_TEMP 'lifecycle-pack/ProjectStarfall.pck'
+          $log = & "$env:GODOT_EXACT" --audio-driver Dummy --main-pack $pack --fixed-fps 60 --script $script 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          $log | Out-File (Join-Path $capture 'salvage-effect-verification.log') -Encoding utf8
+          if ($code -ne 0 -or -not ($log | Select-String '^RC7 SALVAGE EFFECT UI offers=8 failures=0$') -or ($log | Select-String '^SCRIPT ERROR:|^ERROR:')) { throw 'Native salvage effect UI verification failed' }
+          foreach ($route in @('orbital_defense','event_horizon')) {
+            foreach ($scale in @(100,125,150,175)) {
+              if (-not (Test-Path (Join-Path $capture "salvage-effect-$route-$scale.png"))) { throw "Missing effect capture: $route $scale" }
+            }
+          }
       # Optional native diagnosis, after the original matched lifecycle command.
       # A/B changes only isolated presentation in this separate process.
       - name: Diagnose obscured Expert and Bullet Hell Hangar rendering

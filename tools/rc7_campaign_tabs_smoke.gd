@@ -1185,6 +1185,10 @@ func check_hangar_keyboard_reading(live:Node)->void:
 			check([primary.get_selected_metadata(),secondary.get_selected_metadata(),utility.get_selected_metadata(),rank.value,status.text]==facts and [launch.get_global_rect(),back.get_global_rect()]==fixed,"Comparison reading preserves actual fitting and fixed actions "+tag)
 			var panel:=shell.find_child("RecoveryRoadmapPanel",true,false) as VBoxContainer
 			if not panel.visible:await activate(roadmap)
+			var roadmap_rows:Array=[]
+			for child in panel.get_children():
+				if String(child.name).begins_with("Recovery_"):roadmap_rows.append(String(child.name))
+			check(roadmap_rows.size()==22 and roadmap_rows.slice(0,3)==["Recovery_pulse_cannon","Recovery_missile_burst","Recovery_standard_shield"],"Exact original starter equipment order and full roadmap "+tag)
 			var filter:=panel.find_child("RecoveryFilter",true,false) as OptionButton
 			for index in [2,3]:
 				filter.get_popup().index_pressed.emit(0);filter.grab_focus();await process_frame;await process_frame

@@ -5,7 +5,7 @@ import gzip
 import json
 import sys
 from pathlib import Path
-from l22_sector_entry_report import main as entry_report
+from l22_sector_entry_report import main as entry_report, validate_contact_receipts
 from l40_reaction_report import key, validate_timing
 from l12_bullet_stress_report import require
 
@@ -20,6 +20,7 @@ def main():
     baseline = {key(r): r for r in base_rows}
     require(len(base_rows)==len(baseline)==1296, "Invalid 300 ms control")
     for r in base_rows:
+        validate_contact_receipts(r)
         validate_timing(r,300)
         require(r["pressure_revision"]==19 and not r["error"] and not r["policy_fallback"], "Invalid baseline identity")
     sys.argv = [sys.argv[0], "--root", str(a.root), "--out", str(a.out), "--plan", str(a.plan),

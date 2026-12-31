@@ -33,3 +33,6 @@ Two actual counterbalanced local Expert Early worker comparisons: 207.947→112.
 
 
 Exact full Windows C3 S19c timing observation passed on native job 164075166504: actual 24 rows, all 54 original marker lines match predecessor byte-for-byte, exact source preparation 463.579/616.893s (75.145%); flight/bank151.804s, postflight0.947s. Original 24 clears and pacing .124/3.717 unchanged. Native 7,437 UI checks zero failures; full 24/24 jobs and 48 source roots/32 entry transitions. Separate local-capability results are not human gameplay or platform speed guarantees.
+
+
+The optional native Expert Early comparison subsequently passed 52991593914 with two counterbalanced material results (224.754→137.928 s and 225.209→132.306 s, 38.631% and 41.252% worker execution savings), independently authenticated 48 roots; planned C6 promotion only. These are native worker timings, not a whole-gate claim.
