@@ -2,6 +2,24 @@ extends "rc7_campaign_tabs_smoke.gd"
 func chosen(button:Button,controller:bool)->void:
 	if controller:await joy_activate(button)
 	else:await keyboard_activate(button)
+# Functional evidence and native captures precede all cleanup. Stop the
+# actual title mixer players, wait for the mixer, then clear the streams and
+# retire the scene. The strict hosted error check and original count stay intact.
+func retire_completed_menu(menu:Node)->bool:
+	var witness:WeakRef=weakref(menu)
+	var players:Array[Node]=menu.find_children("*","AudioStreamPlayer",true,false)
+	for player in players:
+		(player as AudioStreamPlayer).stop()
+	for i in 4:await process_frame
+	OS.delay_msec(75)
+	for i in 4:await process_frame
+	for player in players:
+		(player as AudioStreamPlayer).stream=null
+	players.clear()
+	menu.queue_free()
+	for i in 4:await process_frame
+	return witness.get_ref()==null
+
 func verify()->void:
 	if not Scope.cyclic_active():quit(2);return
 	root.size=Vector2i(720,960)
@@ -14,6 +32,7 @@ func verify()->void:
 	var original:Dictionary=live.profile.settings.duplicate(true)
 	var career:Dictionary=store.profile.duplicate(true)
 	var cases:=0
+	var retired:=0
 	for scale in [100,125,150,175]:
 		for controller in [false,true]:
 			var tag:="%d/%s"%[scale,"controller" if controller else "keyboard"]
@@ -93,9 +112,12 @@ func verify()->void:
 			check(hangar._fit_draft==draft and status.text==status_text and rank.value==30 and [launch.get_global_rect(),back.get_global_rect()]==fixed and live.profile==profile and FileAccess.get_file_as_bytes(live.save_path)==bytes and store.profile==career,"Actual fitting, pinned controls, profiles unchanged "+tag)
 			print("C23 COMPARISON RETURN scale=",scale," controller=",controller," installed=",installed," long=",long_read," contiguous=",contiguous," covered=",covered," size=",detail.size.y)
 			cases+=1
-			hangar.queue_free();await process_frame;await process_frame
+			if await retire_completed_menu(hangar):retired+=1
+			else:failures+=1;printerr("Actual completed menu did not retire")
 	check(root.get_node("Access").save(original),"Restore exact isolated settings")
 	check(cases==8 and store.profile==career,"Eight actual Settings round trips")
 	store.free()
+	for i in 4:await process_frame
+	print("C23 COMPARISON RETIREMENT cases=",cases," retired=",retired)
 	print("C23 COMPARISON RETURN cases=",cases," checks=",checks," failures=",failures)
 	quit(int(failures!=0))
