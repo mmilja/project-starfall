@@ -89,3 +89,39 @@ starts. Record this as scheduling evidence, not proof of GitHub scheduling
 policy. Avoid treating YAML job ordering as a priority guarantee. The
 existing fast/fifth-PR, full Windows, certified entry and native lifecycle
 requirements stay unchanged.
+
+## Observed occupancy and setup breakdown
+
+The report also emits the worker window, average observed active workers,
+time spent with each observed concurrency count, last worker execution
+and its start offset from the first worker. This measures only worker
+intervals supplied in the exact run. Zero occupancy is retained when
+there is an actual gap; tied end/start times do not fabricate additional
+overlap. The maximum is not a runner capacity claim: other workflows
+may be using available slots and partial runs omit untimed workers.
+
+Observed checkout, editor install, source import and runner setup are
+reported separately by API-step or log-group timing basis, with counts,
+total observed seconds, median and range. Never combine observations
+across incompatible timing bases. These are execution observations,
+not billable minutes or a causal estimate of what setup caching would
+save.
+
+Integrated cycle 02 required full run 52988414637 (24/24) gives a
+reference from complete mapped runner-log intervals: 23 workers occupied
+a 928.437s window, with 9,150.825 summed worker-seconds, average 9.856
+and observed peak 18. The last worker, Bullet Normal, started 467.731s
+after first worker start and executed 460.706s. The aggregate completed
+at +939.669s. This does not establish a per-job queue time.
+
+| Observed setup component | Count | Sum (worker s) | Median (s) | Range (s) |
+| --- | ---: | ---: | ---: | ---: |
+| Checkout | 23 | 207.851 | 8.778 | 7.681–13.299 |
+| Godot editor install | 23 | 57.563 | 1.927 | 1.585–10.227 |
+| Source import | 22 | 405.241 | 19.331 | 10.451–21.945 |
+
+Mapped setup components total 670.655 worker-seconds, 7.33% of total
+observed worker duration. The report's derived numbers were
+independently rechecked against all 23 actual mapped job spans. The
+large delayed last worker matters more than a speculative editor
+download optimization; no setup, import or proof was skipped.

@@ -114,6 +114,21 @@ def validate_fixed(lines, case_idx, marker, expected_counts, roots):
     return b"".join(line for i, line in enumerate(lines) if i not in dynamic)
 
 
+def verify_arm(batch, output, prefix, fixed, roots):
+    require(batch["passed"] and len(batch["cases"]) == len(CASES), "Original Expert test failed or missing")
+    for idx, ((script, marker, expected), case) in enumerate(zip(CASES, batch["cases"])):
+        name = f"{prefix}-{Path(script).stem}.log"
+        require(case["log"] == name and case["passed"] and case["returncode"] == 0,
+                "Wrong/failed original Expert test log")
+        raw = (output / name).read_bytes()
+        require(hashlib.sha256(raw).hexdigest() == case["log_sha256"], "Raw log hash differs")
+        require(verify(0, raw.decode("utf-8-sig").replace("\r\n", "\n"), marker),
+                "Original marker/error contract failed")
+        comparable = validate_fixed(raw.splitlines(keepends=True), idx, marker, expected, roots)
+        digest = hashlib.sha256(comparable).hexdigest()
+        require(fixed.setdefault(script, digest) == digest, f"Fixed Expert trial proof differs: {script}")
+
+
 def verify_trials(samples, output):
     require(len(samples) == 2 and [s["order"] for s in samples] ==
             [["serial", "parallel"], ["parallel", "serial"]], "Two counterbalanced trials required")
@@ -121,20 +136,16 @@ def verify_trials(samples, output):
     for i, sample in enumerate(samples):
         require(sample["index"] == i, "Wrong repeat index")
         for arm in sample["order"]:
-            batch = sample[arm]
-            require(batch["passed"] and len(batch["cases"]) == len(CASES), "Original Expert test failed or missing")
-            for idx, ((script, marker, expected), case) in enumerate(zip(CASES, batch["cases"])):
-                name = f"{i}-{arm}-{Path(script).stem}.log"
-                require(case["log"] == name and case["passed"] and case["returncode"] == 0,
-                        "Wrong/failed original Expert test log")
-                raw = (output / name).read_bytes()
-                require(hashlib.sha256(raw).hexdigest() == case["log_sha256"], "Raw log hash differs")
-                require(verify(0, raw.decode("utf-8-sig").replace("\r\n", "\n"), marker),
-                        "Original marker/error contract failed")
-                comparable = validate_fixed(raw.splitlines(keepends=True), idx, marker, expected, roots)
-                digest = hashlib.sha256(comparable).hexdigest()
-                require(fixed.setdefault(script, digest) == digest, f"Fixed Expert trial proof differs: {script}")
-    require(len(roots) == 48, "Missing or reused actual Normal authorization rows")
+            verify_arm(sample[arm], output, f"{i}-{arm}", fixed, roots)
+    require(len(roots) == 48, "Missing independent authentic Normal roots")
+    return {"passed": True, "distinct_normal_live_roots": len(roots),
+            "fixed_and_aggregate_sha256": fixed}
+
+
+def verify_required_arm(batch, output):
+    fixed, roots = {}, set()
+    verify_arm(batch, output, "required", fixed, roots)
+    require(len(roots) == 12, "Missing required independent authentic Normal roots")
     return {"passed": True, "distinct_normal_live_roots": len(roots),
             "fixed_and_aggregate_sha256": fixed}
 

@@ -22,6 +22,15 @@ class TimingTests(unittest.TestCase):
         self.assertEqual(s["observed_worker_peak_concurrency"],2)
         self.assertEqual(s["last_worker_name"],"slow")
         self.assertEqual(s["aggregate"]["after_last_worker_seconds"],3)
+        self.assertEqual(s["last_worker_seconds"],25)
+        self.assertEqual(s["last_worker_start_after_first_worker_seconds"],5)
+        self.assertEqual(s["observed_worker_occupancy"], {
+            "window_seconds":30.0,"average_active":1.167,"peak_active":2,
+            "duration_by_active_workers_seconds":{"1":25.0,"2":5.0}})
+        self.assertEqual(s["observed_setup_component_intervals"], {
+            "api_step:editor_install":{"observations":1,"sum_seconds":3.0,"median_seconds":3.0,
+                                      "min_seconds":3.0,"max_seconds":3.0}})
+
         slow=next(j for j in out["jobs"] if j["id"]==1)
         self.assertEqual(slow["job_created_to_start_seconds"],4)
         self.assertEqual(slow["phase_totals_seconds"],{"api_step:setup":3,"api_step:checks_or_other":22})
@@ -39,6 +48,9 @@ class TimingTests(unittest.TestCase):
         self.assertEqual(a["basis"],"log_observed")
         self.assertEqual(a["steps"][0]["name"],"Run actions/checkout@v4")
         self.assertEqual(a["phase_totals_seconds"],{"log_group_interval:checks_or_other":7,"log_group_interval:setup":2})
+        self.assertEqual(out["summary"]["observed_setup_component_intervals"], {
+            "log_group_interval:checkout":{"observations":1,"sum_seconds":2.0,"median_seconds":2.0,
+                                           "min_seconds":2.0,"max_seconds":2.0}})
         self.assertNotIn("secret_cmd",str(out))
         self.assertNotIn("secret aggregate",str(out))
 
@@ -58,6 +70,28 @@ class TimingTests(unittest.TestCase):
         out=analyze({"jobs":rows})
         self.assertIn("Mixed job attempts",out["warnings"][0])
         self.assertFalse(out["summary"]["all_reported_timed_jobs_succeeded"])
+        self.assertEqual(out["summary"]["observed_worker_occupancy"]["duration_by_active_workers_seconds"],
+                         {"0":15.0,"1":15.0})
+        self.assertEqual(out["summary"]["observed_worker_occupancy"]["average_active"],.5)
+
+
+    def test_zero_duration_ties_and_distinct_timestamp_bases(self):
+        rows=[job(1,"a",t(0),t(10),steps=[
+            {"name":"Import source project on this runner","started_at":t(1),"completed_at":t(3),"conclusion":"success"}]),
+            job(2,"b",steps=[{"name":"Import source project on this runner"}]),
+            job(3,"c",t(10),t(10)), job(4,"windows-full-playtest",t(21),t(22))]
+        logs={2:t(10)+" ##[group]Run import command\n"+t(20)+" end"}
+        s=analyze({"jobs":rows},logs)["summary"]
+        self.assertEqual(s["observed_worker_occupancy"], {
+            "window_seconds":20.0,"average_active":1.0,"peak_active":1,
+            "duration_by_active_workers_seconds":{"1":20.0}})
+        self.assertEqual(set(s["observed_setup_component_intervals"]),{
+            "api_step:source_import","log_group_interval:source_import"})
+        self.assertEqual(s["observed_setup_component_intervals"]["api_step:source_import"]["sum_seconds"],2)
+        self.assertEqual(s["observed_setup_component_intervals"]["log_group_interval:source_import"]["sum_seconds"],10)
+        non=analyze({"jobs":[job(5,"same",t(5),t(5))]})["summary"]
+        self.assertIsNone(non["observed_worker_occupancy"])
+        self.assertEqual(non["observed_worker_peak_concurrency"],0)
 
     def test_duplicate_and_pagination_mismatch(self):
         with self.assertRaises(ValueError): job_rows({"jobs":[job(1,"x"),job(1,"y")]})

@@ -66,8 +66,12 @@ class ExpertEarlyBenchmarkTests(unittest.TestCase):
                 self.assertEqual(Path(argv[7]).name, script)
                 self.assertEqual(argv[8:], [])
                 source = (bench.ROOT / ".github/workflows/windows-full-playtest.yml").read_text()
-                self.assertIn("tools/" + script, source)
-                self.assertIn(marker, source)
+                from ci_fast_checks import required_expert_early_registry, read_blocks
+                registry = required_expert_early_registry(source, read_blocks(source))
+                selected = [cmd for _, scripts, cmd, _ in registry if script in scripts]
+                self.assertEqual(len(selected), 1)
+                self.assertIn("tools/" + script, selected[0])
+                self.assertIn(marker, selected[0])
 
     def test_counterbalanced_parity_and_corrupt_evidence(self):
         with tempfile.TemporaryDirectory() as temp:
@@ -109,6 +113,45 @@ class ExpertEarlyBenchmarkTests(unittest.TestCase):
             mutate("serial", 1, b'X11 actual stages ', b'Unknown aggregate ')
             mutate("serial", 1, b'"fixed_metric": 0', b'"fixed_metric": NaN')
             mutate("serial", 1, b'"accepted": true', b'"accepted": false')
+
+    def test_required_single_arm(self):
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp)
+            batch = create_trials(path)[0]["parallel"]
+            for row in batch["cases"]:
+                old = path / row["log"]
+                row["log"] = row["log"].replace("0-parallel-", "required-")
+                old.rename(path / row["log"])
+            self.assertEqual(bench.verify_required_arm(batch,path)["distinct_normal_live_roots"],12)
+            candidate=copy.deepcopy(batch)
+            candidate["cases"][0]["returncode"]=1
+            with self.assertRaises(ValueError):
+                bench.verify_required_arm(candidate,path)
+            row=batch["cases"][0]
+            logfile=path/row["log"]
+            changed=logfile.read_bytes().replace(b"rows=17 failures=0",b"rows=17 failures=1")
+            logfile.write_bytes(changed)
+            row["log_sha256"]=hashlib.sha256(changed).hexdigest()
+            with self.assertRaises(ValueError):
+                bench.verify_required_arm(batch,path)
+
+    def test_required_wrapper_prints_both_logs_when_process_failed(self):
+        import contextlib
+        import io
+        from run_rc7_expert_early_pair_gate import run_required
+        with tempfile.TemporaryDirectory() as temp:
+            output=Path(temp)/"evidence"
+            def failing_runner(actions, workers):
+                self.assertEqual(len(actions),2)
+                self.assertEqual(workers,2)
+                for script,_,_ in bench.CASES:
+                    (output/("required-"+Path(script).stem+".log")).write_text(script)
+                raise ValueError("fixture failure")
+            capture=io.StringIO()
+            with contextlib.redirect_stdout(capture), self.assertRaises(ValueError):
+                run_required(Path(temp)/"Godot editor.exe",output,failing_runner)
+            for script,_,_ in bench.CASES:
+                self.assertIn(script,capture.getvalue())
 
     def test_two_original_commands_execute_in_isolated_logs(self):
         calls = []

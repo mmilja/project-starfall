@@ -292,10 +292,13 @@ static func _populate_recovery_roadmap(panel:VBoxContainer,store:Node,scale_perc
 			if high:text.add_theme_color_override("font_color",Color.WHITE)
 			text.tooltip_text=Fit.Modules.ACQUISITION.get(id,"") if discoverable else "Unlock this Normal sector first."
 			icon.tooltip_text=text.tooltip_text
+			if preload("res://rc/private_scope.gd").cyclic_active():
+				_read_only_recovery_focus(row,text.text,text.tooltip_text,high)
 	var empty:Label=null
 	if preload("res://rc/private_scope.gd").cyclic_active():
 		empty=_label(panel,"",scale_percent)
 		empty.name="RecoveryEmpty";empty.hide()
+		_read_only_recovery_focus(empty,"No recovery entries","",high)
 		if high:empty.add_theme_color_override("font_color",Color.WHITE)
 	filter.item_selected.connect(func(index:int):
 		var has_rows:=false
@@ -311,11 +314,36 @@ static func _populate_recovery_roadmap(panel:VBoxContainer,store:Node,scale_perc
 		if empty!=null:
 			empty.text={1:"No gear recoverable in currently unlocked sectors.",2:"No owned equipment.",3:"No sector-locked equipment."}.get(index,"")
 			empty.visible=not has_rows and index!=0
-			if empty.visible:first=empty
+			if empty.visible:
+				first=empty;empty.accessibility_name=empty.text
+		if preload("res://rc/private_scope.gd").cyclic_active():
+			_recovery_focus_order(panel,filter)
 		if preload("res://rc/private_scope.gd").cyclic_active() and first!=null:
 			var ancestor:Node=filter.get_parent()
 			while ancestor!=null and not ancestor is ScrollContainer:ancestor=ancestor.get_parent()
 			if ancestor is ScrollContainer:reveal_disclosure_item(ancestor,filter,first,true,index))
+	if preload("res://rc/private_scope.gd").cyclic_active():_recovery_focus_order(panel,filter)
+
+# Read-only focus is navigation, never equipment selection or a claim.
+static func _read_only_recovery_focus(row:Control,name:String,description:String,high:bool)->void:
+	row.focus_mode=Control.FOCUS_ALL;row.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	row.accessibility_name=name;row.accessibility_description=description
+	row.focus_entered.connect(row.queue_redraw);row.focus_exited.connect(row.queue_redraw)
+	row.draw.connect(func():
+		if row.has_focus():row.draw_rect(Rect2(Vector2(1,1),row.size-Vector2(2,2)),Color.WHITE if high else Console.CERAMIC_FOCUS,false,2.0))
+
+static func _recovery_focus_order(panel:VBoxContainer,filter:OptionButton)->void:
+	var available:Array[Control]=[]
+	for child in panel.get_children():
+		if child is Control and child.focus_mode==Control.FOCUS_ALL and (String(child.name).begins_with("Recovery_") or child.name=="RecoveryEmpty"):
+			child.focus_neighbor_top=NodePath();child.focus_neighbor_bottom=NodePath();child.focus_previous=NodePath();child.focus_next=NodePath()
+			if child.visible:available.append(child)
+	filter.focus_neighbor_bottom=NodePath();filter.focus_next=NodePath()
+	var previous:Control=filter
+	for row in available:
+		previous.focus_neighbor_bottom=previous.get_path_to(row);previous.focus_next=previous.get_path_to(row)
+		row.focus_neighbor_top=row.get_path_to(previous);row.focus_previous=row.get_path_to(previous)
+		previous=row
 
 static func _label(box:BoxContainer,text:String,scale_percent:int)->Label:
 	var label:=Label.new()

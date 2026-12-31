@@ -5,6 +5,9 @@ const ACTIONS := ["steer_left", "steer_right", "primary_fire", "secondary_fire",
 const BUSES := ["Music", "Effects", "Warning Signals"]
 const DisplayPolicy := preload("res://ui/display_policy.gd")
 const PAGES := ["Display", "Controls", "Accessibility", "Audio"]
+const UI_SCALES := [100, 125, 150, 175]
+const FIRE_MODES := ["Hold", "Toggle"]
+const EFFECT_LEVELS := ["Standard", "Low"]
 
 # Only existing M01 preferences are implemented here. M02/M04/M05 add the
 # preferences they own without changing unrelated values during migration.
@@ -27,7 +30,7 @@ static func sanitized(raw: Dictionary) -> Dictionary:
 	for flag in ["Reduced flash", "Reduced shake", "High contrast", "Warning outlines", "Background Motion"]:
 		if values.has(flag) and values[flag] is not bool:
 			values.erase(flag)
-	if values.has("UI scale") and (values["UI scale"] is not int or values["UI scale"] not in [100, 125, 150, 175]):
+	if values.has("UI scale") and (values["UI scale"] is not int or values["UI scale"] not in UI_SCALES):
 		values.erase("UI scale")
 	if values.has("Background Brightness"):
 		var level: Variant = values["Background Brightness"]
@@ -35,9 +38,9 @@ static func sanitized(raw: Dictionary) -> Dictionary:
 			values.erase("Background Brightness")
 		else:
 			values["Background Brightness"] = clampf(float(level), 20.0, 100.0)
-	if values.has("Primary fire mode") and values["Primary fire mode"] not in ["Hold", "Toggle"]:
+	if values.has("Primary fire mode") and values["Primary fire mode"] not in FIRE_MODES:
 		values.erase("Primary fire mode")
-	if values.has("Gameplay Effects") and values["Gameplay Effects"] not in ["Low", "Standard"]:
+	if values.has("Gameplay Effects") and values["Gameplay Effects"] not in EFFECT_LEVELS:
 		values.erase("Gameplay Effects")
 	values.erase("Playfield")
 	values.erase("active_shield")

@@ -1,7 +1,8 @@
 # RC7 Expert Early pair timing experiment
 
-Status: opt-in comparative test only. No required check changed, and
-no native Windows speedup is claimed before measured native evidence.
+Status: both native comparative trials passed. Proposed required
+execution changes only scheduling of the original X10 and X11 commands
+in the same job; exact full native integration is still necessary.
 
 ## Measured critical-path candidate
 
@@ -73,3 +74,46 @@ original markers and strict parity, with a reproducible material
 execution reduction. Keep all original Windows job names and checks,
 including the genuine complete X14 Expert campaign, S19c four-mode
 progression, source certifications and native lifecycle checks.
+
+
+## Exact cycle 03 native comparison
+
+Run 52991593914, job 164075272022, exact candidate commit
+`28600888489a4ee050dae25850beb3b82af53ad7`, game tree
+`58b1d97c62cb0e637b290d028fbfa6285ff7d91b`, four logical CPUs and
+official Windows Godot 4.7.2. Both counterbalanced actual tests passed:
+
+| Order | Serial (s) | Parallel (s) | Worker execution reduction |
+| --- | ---: | ---: | ---: |
+| Serial then concurrent | 224.754 | 137.928 | 38.631% |
+| Concurrent then serial | 225.209 | 132.306 | 41.252% |
+
+Original 62,606-byte artifact 18341912294 verified against SHA-256
+`86ac7c273baf336a0ca016fd63518d59d4b982d585127abe8cf935b8c5157b19`.
+Its exact timing JSON has SHA-256
+`4115e68c0ed0af4635127e1ed8ee204606ad75837b66126f0898b9fbb330831b`.
+Independent strict revalidation of all eight original raw logs confirmed
+48 distinct authenticated Normal authorization roots, the same exact
+17-row X10/X11 stage proofs, all inherited original helper rows, and
+byte-identical fixed/aggregate digests:
+
+- X10: `2ed3853ab4bb2de1b23c8721801b9a4d2c966854966c529ff03159753b7eafbe`
+- X11: `3bf36c1c3911830d643125d58b78f02ff25e458aff2f51114d9e52d871a9c27e`
+
+Both actual parallel arms also passed the proposed required single-arm
+validator independently (12 authentic fresh roots per arm, same fixed
+digests). The proposed wrapper executes the original X10/X11 source
+commands exactly once each with separate fresh profiles, prints both
+original logs even if a process fails, and keeps the existing required
+Windows job. The original X08/X09 standalone stage tests and complete
+X14 Expert campaign/replay are unchanged; X14 follows the independent
+pair. The fast selector expands both original exact commands, validates
+the wrapper and rejects missing/duplicate/altered invocation guards.
+Runner changes require early full proof. The existing required Normal
+Core tail scheduler remains unchanged.
+
+Measured worker execution fell by 87–93s. These are native paired
+execution savings, not estimated complete checkpoint wall savings.
+Runner-start scheduling can shift the critical tail, as the cycle 03
+required full run showed. All 24 original required Windows jobs and
+original assertions remain mandatory.
