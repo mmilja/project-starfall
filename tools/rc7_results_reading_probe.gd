@@ -88,6 +88,33 @@ func verify()->void:
 			check(retry.has_focus() and scroll.scroll_vertical==original_scroll,"Deferred reveal does not move after user chooses fixed focus "+tag)
 			check([retry.get_global_rect(),back.get_global_rect()]==fixed and store.profile==career and live.profile.settings==settings and facts(scene)==frozen,"Result reading preserves pinned actions, profile, frozen run "+tag)
 			more.button_pressed=false;await frames()
+	# Controlled presentation boundary: pending rewards overlap the unowned
+	# roadmap on failed saves. Render the actual current Results component,
+	# separately from the natural fresh campaign launch above.
+	var fixture:=VBoxContainer.new()
+	root.add_child(fixture)
+	var presentation:=preload("res://rc/results_progress.gd")
+	var pending:="flux_regulator"
+	var other:="rail_capacitor"
+	var stats:={"tier":7,"peak":9,"ammo":1,"ammo_cap":2,"shield":0,"shield_cap":3,"spent":2}
+	var rewards:Array=[pending];var remaining:Array=[pending,other]
+	presentation.render(fixture,stats,rewards,[],[],remaining,true,false,false,175,true,220)
+	var result:=fixture.get_node("ResultsProgress")
+	var pending_row:=result.find_child("Result_"+pending,true,false)
+	var disclosure:=result.find_child("RemainingRecovery",true,false) as Button
+	check(pending_row!=null and "Pending save" in pending_row.get_child(1).text,"Pending result explicitly remains unsaved")
+	check(disclosure!=null and disclosure.text=="Show 1 remaining recovery","Pending reward excluded from remaining count")
+	if disclosure!=null:
+		disclosure.button_pressed=true;await frames()
+		check(result.find_child("Remaining_"+pending,true,false)==null and result.find_child("Remaining_"+other,true,false)!=null,"Expanded list excludes pending reward and retains real missing gear")
+	check(rewards==[pending] and remaining==[pending,other],"Presentation never mutates reward or remaining input")
+	presentation.render(fixture,stats,rewards,[],[],[pending],true,false,false,175,true,220)
+	result=fixture.get_node("ResultsProgress")
+	check(result.find_child("RemainingRecovery",true,false)==null and result.find_child("Result_"+pending,true,false)!=null,"Pending-only result has no contradictory remaining disclosure")
+	presentation.render(fixture,stats,rewards,[],[pending],[other],true,true,false,175,true,220)
+	result=fixture.get_node("ResultsProgress");pending_row=result.find_child("Result_"+pending,true,false)
+	check(pending_row!=null and "Unlocked" in pending_row.get_child(1).text and result.find_child("RemainingRecovery",true,false).text=="Show 1 remaining recovery","Authenticated ownership distinct after bank")
+	fixture.queue_free();await frames()
 	scene.queue_free();await frames();store.free()
 	print("RESULT READING checks=",checks," failures=",failures)
 	quit(failures)

@@ -158,9 +158,12 @@ static func render(parent:VBoxContainer,stats:Dictionary,rewards:Array,previous_
 			# a permanent "unlocked" label. A failed save remains pending.
 			var status:="Already owned" if id in previous_owned else ("Unlocked" if banked and id in owned_now else "Pending save")
 			_row(panel,atlas,Gear.gear_ink(id,high),label+" · "+status,scale).name="Result_"+id
-	if normal and not practice and not remaining.is_empty():
+	# A collected but unbanked reward is pending, not still to recover.
+	# Keep snapshot and ownership authority with the caller; this is presentation only.
+	var still_to_recover:Array=remaining.filter(func(id):return id not in rewards) if current else remaining
+	if normal and not practice and not still_to_recover.is_empty():
 		if current:
-			_remaining_recovery(panel,remaining,scale,high,detail_scroll)
+			_remaining_recovery(panel,still_to_recover,scale,high,detail_scroll)
 			return
 		var names:=PackedStringArray()
 		for id in remaining:
