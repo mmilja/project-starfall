@@ -186,7 +186,7 @@ jobs:
           $code = $LASTEXITCODE
           $log | Write-Output
           $log | Out-File (Join-Path $capture 'practice-verification.log') -Encoding utf8
-          if ($code -ne 0 -or -not ($log | Select-String '^Q16 hands-on practice timed source, shield impact, rail and pause passed$') -or -not ($log | Select-String '^C14 optional briefing, all live Core practice beats, skip and no bank passed$') -or -not ($log | Select-String '^C19 PRIMARY WHEEL controls=true hold=true$') -or ($log | Select-String '^SCRIPT ERROR:|^ERROR:')) { throw 'Native practice UI verification failed' }
+          if ($code -ne 0 -or -not ($log | Select-String '^Q16 hands-on practice timed source, shield impact, rail and pause passed$') -or -not ($log | Select-String '^C14 optional briefing, all live Core practice beats, skip and no bank passed$') -or -not ($log | Select-String '^C19 PRIMARY WHEEL controls=true hold=true$') -or -not ($log | Select-String '^C20 STEERING wheel_controls=true wheel_coach=true conflict_controls=true conflict_coach=true$') -or ($log | Select-String '^SCRIPT ERROR:|^ERROR:')) { throw 'Native practice UI verification failed' }
           foreach ($name in @('practice-coach-steer-175.png','practice-coach-shield-feedback-175.png','practice-coach-conflict_primary_fire-175.png','practice-coach-conflict_secondary_fire-175.png')) {
             if (-not (Test-Path (Join-Path $capture $name))) { throw "Missing native practice capture: $name" }
           }

@@ -599,6 +599,60 @@ def rc7_progression_registry(text: str):
     return [(title, names, cmd, True)]
 
 
+def check_results_reading_count(probe: str, workflow: str, registry_marker: str):
+    """Bind the explicit Results assertion count to both admission checks.
+
+    A source test adding assertions must update its declared count, the
+    mandatory exported-menu marker and the focused registry together.
+    Do not infer the count statically from conditional check() calls, and
+    never relax the fixed count to a generic failures=0 marker.
+    """
+    declarations = re.findall(r"(?m)^const EXPECTED_RESULT_READING_CHECKS\s*:=\s*([1-9][0-9]*)$", probe)
+    if len(declarations) != 1:
+        raise ValueError("Results reading assertion count must be declared exactly once")
+    expected = int(declarations[0])
+    guard = "\n".join((
+        "\tif checks!=EXPECTED_RESULT_READING_CHECKS:",
+        "\t\tfailures+=1",
+        '\t\tprinterr("RESULT READING FAIL exact assertion inventory expected=",EXPECTED_RESULT_READING_CHECKS," actual=",checks)',
+    ))
+    print_line = '\tprint("RESULT READING checks=",checks," failures=",failures)'
+    exit_line = "\tquit(failures)"
+    if (probe.count(guard) != 1 or probe.count(print_line) != 1 or probe.count(exit_line) != 1
+            or not probe.index(guard) < probe.index(print_line) < probe.index(exit_line)):
+        raise ValueError("Results reading explicit count must fail before its actual marker and exit")
+    workflow_markers = re.findall(
+        r"""(?m)^\s*grep -q '\^RESULT READING checks=([1-9][0-9]*) failures=0\$' "\$RUNNER_TEMP/results-reading\.log"$""", workflow)
+    registry = re.fullmatch(r"RESULT READING checks=([1-9][0-9]*) failures=0", registry_marker)
+    if len(workflow_markers) != 1 or registry is None:
+        raise ValueError("Results reading requires one exact mandatory marker and registry marker")
+    if int(workflow_markers[0]) != expected or int(registry[1]) != expected:
+        raise ValueError(f"Results reading assertion count mismatch: probe={expected}, exported-menu={workflow_markers[0]}, focused-registry={registry[1]}")
+    return expected
+
+
+def self_test_results_reading_count(probe, workflow, marker):
+    expected = check_results_reading_count(probe, workflow, marker)
+    old = f"checks={expected}"
+    wrong = f"checks={expected-6}"
+    cases = (
+        (probe, workflow.replace(old, wrong), marker),
+        (probe, workflow, marker.replace(old, wrong)),
+        (probe.replace(f"EXPECTED_RESULT_READING_CHECKS := {expected}", f"EXPECTED_RESULT_READING_CHECKS := {expected-6}"), workflow, marker),
+        (probe.replace("\tif checks!=EXPECTED_RESULT_READING_CHECKS:", "\tif checks==EXPECTED_RESULT_READING_CHECKS:"), workflow, marker),
+        (probe, workflow.replace(f"'^RESULT READING {old} failures=0$'", "'^RESULT READING checks=[0-9]+ failures=0$'"), marker),
+        (probe, workflow+"\n"+next(line for line in workflow.splitlines() if f"RESULT READING {old}" in line)+"\n", marker),
+    )
+    for source, menu, registry in cases:
+        try:
+            check_results_reading_count(source, menu, registry)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("Mismatched Results reading cardinality did not fail closed")
+    print(f"RESULT READ MARKER CONTRACT count={expected} negative_cases={len(cases)} failures=0")
+
+
 def rc7_local_pack_registry(text: str, smoke: str, label: str, marker: str, extra: tuple[str, ...]):
     """Register a separately qualified exported-pack diagnostic, not a
     substitute for the full check. The focused runner cannot execute this
@@ -1028,6 +1082,15 @@ def main():
         steps += rc7_parallel_registry(RC7_PARALLEL.read_text(encoding="utf-8"))
     if RC7_PROGRESSION.exists():
         steps += rc7_progression_registry(RC7_PROGRESSION.read_text(encoding="utf-8"))
+    results_specs = [(workflow,spec) for workflow,spec in RC7_LOCAL_SMOKES if spec[0] == "rc7_results_reading_probe.gd"]
+    if len(results_specs) != 1:
+        raise ValueError("Results reading focused registry must be unique")
+    result_workflow,result_spec = results_specs[0]
+    result_probe = Path("tools/rc7_results_reading_probe.gd").read_text(encoding="utf-8")
+    result_menu = result_workflow.read_text(encoding="utf-8")
+    check_results_reading_count(result_probe,result_menu,result_spec[2])
+    if args.self_test:
+        self_test_results_reading_count(result_probe,result_menu,result_spec[2])
     for workflow, spec in RC7_LOCAL_SMOKES:
         if workflow.exists():
             steps += rc7_local_pack_registry(workflow.read_text(encoding="utf-8"), *spec)

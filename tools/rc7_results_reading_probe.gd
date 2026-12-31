@@ -5,6 +5,8 @@ const Route:=preload("res://profile/campaign_route_contract.gd")
 var store:Node
 var failures:=0
 var checks:=0
+# Original 71 reading assertions plus six controlled pending/banked controls.
+const EXPECTED_RESULT_READING_CHECKS := 77
 func _initialize()->void:call_deferred("verify")
 func frames()->void:
 	await process_frame;await process_frame;await process_frame;await process_frame
@@ -116,5 +118,8 @@ func verify()->void:
 	check(pending_row!=null and "Unlocked" in pending_row.get_child(1).text and result.find_child("RemainingRecovery",true,false).text=="Show 1 remaining recovery","Authenticated ownership distinct after bank")
 	fixture.queue_free();await frames()
 	scene.queue_free();await frames();store.free()
+	if checks!=EXPECTED_RESULT_READING_CHECKS:
+		failures+=1
+		printerr("RESULT READING FAIL exact assertion inventory expected=",EXPECTED_RESULT_READING_CHECKS," actual=",checks)
 	print("RESULT READING checks=",checks," failures=",failures)
 	quit(failures)

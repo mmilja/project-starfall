@@ -144,6 +144,67 @@ func wheel_primary_guidance(banked:Dictionary)->void:
 	check([coach.lesson,coach.proof,scene.run.elapsed_time,scene.run.primary_tier,scene.run.missile_charges,scene.run.passive_shields,scene.run.score]==before and store.profile==banked,"Wheel guidance exercise preserves actual flight state and profile")
 	print("C19 PRIMARY WHEEL controls=",honest_controls," hold=",held_guidance)
 
+func capture_steering_wheel(action:String,index:MouseButton)->void:
+	var nav:=scene.get_node("Navigation")
+	var control:=nav.options.find_child("Binding"+action.to_pascal_case(),true,false) as Button
+	control.grab_focus();await process_frame;key(KEY_ENTER);await process_frame
+	check(nav.capture==action,"Actual focused steering capture "+action)
+	for down in [true,false]:
+		var event:=InputEventMouseButton.new()
+		event.button_index=index;event.pressed=down;event.factor=1.0
+		Input.parse_input_event(event);Input.flush_buffered_events()
+	await process_frame;await process_frame
+	check(nav.capture.is_empty() and root.get_node("LocalProfile").profile.settings.get(action,{}).get("mouse",0)==index,"Actual permitted steering wheel mapping retained "+action)
+
+func steering_guidance(banked:Dictionary)->void:
+	var store:=root.get_node("LocalProfile")
+	var access:=root.get_node("Access")
+	var nav:=scene.get_node("Navigation")
+	var before:=[coach.lesson,coach.proof.duplicate(true),scene.run.primary_tier,scene.run.missile_charges,scene.run.passive_shields,scene.run.score]
+	nav._pause();nav._settings("Controls");await process_frame
+	await capture_steering_wheel("steer_left",MOUSE_BUTTON_WHEEL_DOWN)
+	await capture_steering_wheel("steer_right",MOUSE_BUTTON_WHEEL_UP)
+	var controls_ok:=true
+	for direction in ["SteerLeft","SteerRight"]:
+		var button:=nav.options.find_child("Binding"+direction,true,false) as Button
+		controls_ok=controls_ok and "Steering needs a held key or button." in button.accessibility_description
+	check(controls_ok,"Actual Controls distinguishes wheel from held steering")
+	nav._menu(true);nav._resume();await process_frame
+	var wheel_ok:bool="Mouse wheel" not in coach._label.text and "A" in coach._label.text
+	check(wheel_ok,"Actual STEER prompt names only held controls")
+	var at:float=scene._ship._distance
+	wheel_primary_gesture();await process_frame
+	for i in 12:scene._ship._physics_process(STEP)
+	check(is_equal_approx(scene._ship._distance,at),"Real isolated wheel gesture does not sustain left steering")
+	nav._pause()
+	var legacy:Dictionary=banked.settings.duplicate(true)
+	legacy["steer_left"]={"key":KEY_Z,"mouse":MOUSE_BUTTON_XBUTTON1}
+	legacy["steer_right"]={"key":KEY_Z,"mouse":MOUSE_BUTTON_XBUTTON1}
+	check(access.save(legacy),"Actual valid legacy opposing shared bindings")
+	nav._settings("Controls");await process_frame
+	var left:=nav.options.find_child("BindingSteerLeft",true,false) as Button
+	var right:=nav.options.find_child("BindingSteerRight",true,false) as Button
+	var conflict_controls:bool="Shared steering inputs cancel" in left.accessibility_description and "Shared steering inputs cancel" in right.accessibility_description
+	check(conflict_controls,"Actual Controls warns of opposing shared binding")
+	nav._menu(true);nav._resume();await process_frame
+	var conflict_coach:bool="Shared steering inputs cancel" in coach._label.text and "mouse" in coach._label.text and "Controls" in coach._label.text
+	check(conflict_coach,"Actual coach identifies impossible shared steering and mouse alternative")
+	await prompt_geometry("steer_conflict")
+	at=scene._ship._distance
+	key_event(KEY_Z,true)
+	check(Input.is_action_pressed("steer_left") and Input.is_action_pressed("steer_right"),"Actual held legacy input matches both actions")
+	for i in 12:scene._ship._physics_process(STEP)
+	check(is_equal_approx(scene._ship._distance,at),"Actual shared input cancels left/right")
+	key_event(KEY_Z,false)
+	move_mouse(scene._ship.position.x+18.0)
+	for i in 2:scene._ship._physics_process(STEP)
+	check(not is_equal_approx(scene._ship._distance,at),"Actual mouse steering still works")
+	nav._pause()
+	check(access.save(banked.settings),"Restore exact steering bindings")
+	nav._resume();await process_frame;await process_frame
+	check(before==[coach.lesson,coach.proof,scene.run.primary_tier,scene.run.missile_charges,scene.run.passive_shields,scene.run.score] and store.profile==banked,"Steering guidance preserves actual lesson, resources and profile")
+	print("C20 STEERING wheel_controls=",controls_ok," wheel_coach=",wheel_ok," conflict_controls=",conflict_controls," conflict_coach=",conflict_coach)
+
 func verify() -> void:
 	root.size = Vector2i(540, 720)
 	AudioServer.set_bus_mute(0, true)
@@ -180,6 +241,7 @@ func verify() -> void:
 	check(Rect2(Vector2.ZERO, root.get_visible_rect().size).encloses(coach._panel.get_global_rect()), "Large practice controls inside Classic client")
 
 	if Scope.cyclic_active():await prompt_geometry("steer")
+	if Scope.cyclic_active():await steering_guidance(banked)
 	key_event(KEY_A, true)
 	steps(24, true)
 	key_event(KEY_A, false)

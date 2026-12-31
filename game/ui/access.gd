@@ -101,6 +101,15 @@ func binding_label(action: StringName, holdable_only := false) -> String:
 	return "Unbound" if labels.is_empty() else " / ".join(labels)
 
 
+# Legacy profile inputs may overlap despite current capture preventing it.
+# Describe actual mapping only; never rewrite or suppress a binding.
+func steering_inputs_overlap()->bool:
+	for a:InputEvent in InputMap.action_get_events(&"steer_left"):
+		for b:InputEvent in InputMap.action_get_events(&"steer_right"):
+			if a.is_match(b,true) or b.is_match(a,true):return true
+	return false
+
+
 func reset_page(page: String) -> bool:
 	var settings: Dictionary = get_node("/root/LocalProfile").profile.settings
 	return save(Preferences.page_reset(settings, page))

@@ -279,7 +279,14 @@ func _show() -> void:
 	match lesson:
 		Lesson.STEER:
 			if PrivateScope.cyclic_active():
-				_label.text = "Reach a marker. Mouse or keys: %s · %s." % [access.binding_label(&"steer_left"), access.binding_label(&"steer_right")]
+				var left:String=access.binding_label(&"steer_left",true)
+				var right:String=access.binding_label(&"steer_right",true)
+				if access.steering_inputs_overlap():
+					_label.text="Shared steering inputs cancel. Move the mouse or assign distinct controls in Settings → Controls."
+				elif left=="Unbound" or right=="Unbound":
+					_label.text="Move the mouse to a marker. Assign held steering controls in Settings → Controls."
+				else:
+					_label.text = "Reach a marker. Mouse or keys: %s · %s." % [left,right]
 			else:
 				_label.text = "Fly to either marker. Move the mouse or use %s / %s." % [access.binding_label(&"steer_left"), access.binding_label(&"steer_right")]
 		Lesson.AIM:

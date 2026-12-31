@@ -92,6 +92,16 @@ jobs:
           test "$(grep -c '^C18 STOCK .*unavailable=true$' "$RUNNER_TEMP/invalid_stock_comparison.log")" -eq 8
           grep -q '^RC7 ROADMAP FOCUS failures=0$' "$RUNNER_TEMP/roadmap_focus.log"
           test "$(grep -c '^C18 ROADMAP .*ok=true$' "$RUNNER_TEMP/roadmap_focus.log")" -eq 8
+      - name: Verify actual Relay Pod pulse-fan path preview
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/relay-fan-profile"
+          XDG_DATA_HOME="$RUNNER_TEMP/relay-fan-profile" XDG_CONFIG_HOME="$RUNNER_TEMP/relay-fan-profile" XDG_CACHE_HOME="$RUNNER_TEMP/relay-fan-profile" \
+            "$GODOT_EXACT" --headless --main-pack "$RUNNER_TEMP/menu-pack/ProjectStarfall.pck" --script "$GITHUB_WORKSPACE/tools/rc7_relay_fan_probe.gd" 2>&1 | tee "$RUNNER_TEMP/relay-fan.log"
+          grep -q '^RC7 RELAY FAN failures=0$' "$RUNNER_TEMP/relay-fan.log"
+          test "$(grep -c '^C20 RELAY .*truthful=true$' "$RUNNER_TEMP/relay-fan.log")" -eq 12
+          if grep -Eq '^SCRIPT ERROR:|^ERROR:' "$RUNNER_TEMP/relay-fan.log"; then exit 1; fi
       - name: Verify actual admitted Induction travel cap and speed preview
         shell: bash
         run: |
@@ -157,6 +167,7 @@ jobs:
           grep -q '^Q16 hands-on practice timed source, shield impact, rail and pause passed$' "$RUNNER_TEMP/current-practice.log"
           grep -q '^C14 optional briefing, all live Core practice beats, skip and no bank passed$' "$RUNNER_TEMP/current-practice.log"
           grep -q '^C19 PRIMARY WHEEL controls=true hold=true$' "$RUNNER_TEMP/current-practice.log"
+          grep -q '^C20 STEERING wheel_controls=true wheel_coach=true conflict_controls=true conflict_coach=true$' "$RUNNER_TEMP/current-practice.log"
           if grep -Eq '^SCRIPT ERROR:|^ERROR:' "$RUNNER_TEMP/current-practice.log"; then exit 1; fi
       - name: Verify identical synthesized sound cues
         shell: bash

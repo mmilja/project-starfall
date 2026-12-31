@@ -1592,6 +1592,9 @@ func _private_settings(page: String, focus_name: String) -> void:
 				var binding_help:=""
 				if _current_ceramic() and action=="primary_fire" and binding.text!=access.binding_label(_controls_action(action),true):
 					binding_help="Wheel turns firing on/off in Toggle. Hold needs a held key or button."
+				elif _current_ceramic() and action in ["steer_left","steer_right"]:
+					if access.steering_inputs_overlap():binding_help="Shared steering inputs cancel. Assign distinct inputs or move the mouse."
+					elif binding.text!=access.binding_label(_controls_action(action),true) or access.binding_label(_controls_action(action),true)=="Unbound":binding_help="Steering needs a held key or button. Moving the mouse also works."
 				_setting_row(body, names[action], binding_help, binding)
 		"Accessibility":
 			_settings_section(body,"HUD & warnings","accessibility")

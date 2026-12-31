@@ -741,7 +741,9 @@ static func _secondary_stats(id:String,path:String)->String:
 			if not model.is_empty():value+=" (±%d°, %dpx/s center)"%[int(model.rows[2].angle),int(model.rows[1].speed)]
 		"sweep_disc":value+=" (%dpx reach)"%int(model.get("reach",0))
 		"warden_missile_rack":value+=" (±%d° lock, %.2fs guidance)"%[int(f.get("half_angle",0)),float(f.get("guidance_delay",0))]
-		"relay_pod":value+=" (%dpx ahead, %.2fs delay)"%[int(f.get("anchor",0)),float(f.get("delay",0))]
+		"relay_pod":
+			value+=" (%dpx ahead, %.2fs delay)"%[int(f.get("anchor",0)),float(f.get("delay",0))]
+			if preload("res://rc/private_scope.gd").cyclic_active():value+=" · ±%.1f° fan"%rad_to_deg(float(f.get("spread",0)))
 		"rail_capacitor":value+=" (%dpx/s, %.2fs delay)"%[int(f.get("speed",0)),float(f.get("lead",0))]
 		"interceptor_pod":value+=" (%dpx, ±%d°, %d bolts)"%[int(f.get("range",0)),roundi(rad_to_deg(float(f.get("half_angle",0)))),int(f.get("cap",0))]
 		"signal_dart":value+=" (%.1fs mark, %dpx/s)"%[float(f.get("mark_seconds",0)),int(f.get("speed",0))]
