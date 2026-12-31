@@ -172,7 +172,7 @@ jobs:
           mkdir -p "$RUNNER_TEMP/results-reading-profile"
           XDG_DATA_HOME="$RUNNER_TEMP/results-reading-profile" XDG_CONFIG_HOME="$RUNNER_TEMP/results-reading-profile" XDG_CACHE_HOME="$RUNNER_TEMP/results-reading-profile" \
             "$GODOT_EXACT" --headless --main-pack "$RUNNER_TEMP/menu-pack/ProjectStarfall.pck" --script "$GITHUB_WORKSPACE/tools/rc7_results_reading_probe.gd" 2>&1 | tee "$RUNNER_TEMP/results-reading.log"
-          grep -q '^RESULT READING checks=71 failures=0$' "$RUNNER_TEMP/results-reading.log"
+          grep -q '^RESULT READING checks=77 failures=0$' "$RUNNER_TEMP/results-reading.log"
           if grep -Eq '^SCRIPT ERROR:|^ERROR:' "$RUNNER_TEMP/results-reading.log"; then exit 1; fi
       - name: Verify actual current stationary Expert terminal exposure contact
         shell: bash

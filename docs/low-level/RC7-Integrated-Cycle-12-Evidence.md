@@ -11,3 +11,5 @@
 **CI:** add exact exported and native settings wheel input probe to existing gates, retain 24 original full jobs and all present labels/other independent proofs. Native high-level integrated label fanout reduction is a separate proposed C13 audit, unpromoted.
 
 Final exported full UI baseline 7,500 checks / four disclosure failures; candidate 7,506 / zero. In addition to exact terminal wave identity, candidate waits for original two-second warning and verifies actual mounted Foundry Sentinel or Expert Foundry Overseer scene in each of the four selected modes. The additional six checks cover visible dense hints and four real mounts. Local pack entry and exact selector 3,110/0 passed; native qualification pending.
+
+Exact native qualification: PR #592 head 715546712d89397991b9ce69f4f58c182d5e75ab, merged 74670cf570876b6c1fb92c83cc6ed43dcd7c56a7. 43/43 jobs, native UI7694/0, exported7506/0, native and exported slider155/0, 20 physical wheel cases, four actual boss-source witnesses, Results77/0, 48 roots and 32 entries. All seven exact runs recorded in the integrated cycle register. Full Windows dispatch-to-completion13m06s.
