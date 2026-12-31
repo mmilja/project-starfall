@@ -136,3 +136,24 @@ jobs:
             "$GODOT_EXACT" --headless --main-pack "$RUNNER_TEMP/menu-pack/ProjectStarfall.pck" --fixed-fps 60 --script "$GITHUB_WORKSPACE/tools/rc7_salvage_presentation_smoke.gd" 2>&1 | tee "$RUNNER_TEMP/salvage.log"
           grep -q '^RC7 SALVAGE UI offers=4 failures=0$' "$RUNNER_TEMP/salvage.log"
           if grep -Eq '^SCRIPT ERROR:|^ERROR:' "$RUNNER_TEMP/salvage.log"; then exit 1; fi
+      - name: Verify actual Results continuous reading across keyboard and controller scales
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/results-reading-profile"
+          XDG_DATA_HOME="$RUNNER_TEMP/results-reading-profile" XDG_CONFIG_HOME="$RUNNER_TEMP/results-reading-profile" XDG_CACHE_HOME="$RUNNER_TEMP/results-reading-profile" \
+            "$GODOT_EXACT" --headless --main-pack "$RUNNER_TEMP/menu-pack/ProjectStarfall.pck" --script "$GITHUB_WORKSPACE/tools/rc7_results_reading_probe.gd" 2>&1 | tee "$RUNNER_TEMP/results-reading.log"
+          grep -q '^RESULT READING checks=71 failures=0$' "$RUNNER_TEMP/results-reading.log"
+          if grep -Eq '^SCRIPT ERROR:|^ERROR:' "$RUNNER_TEMP/results-reading.log"; then exit 1; fi
+      - name: Verify actual current stationary Expert terminal exposure contact
+        shell: bash
+        run: |
+          set -euo pipefail
+          for route in orbital_defense dead_colony the_hive; do
+            p="$RUNNER_TEMP/terminal-contact-$route"
+            mkdir -p "$p"
+            XDG_DATA_HOME="$p" XDG_CONFIG_HOME="$p" XDG_CACHE_HOME="$p" \
+              "$GODOT_EXACT" --headless --main-pack "$RUNNER_TEMP/menu-pack/ProjectStarfall.pck" --script "$GITHUB_WORKSPACE/tools/rc7_exposed_terminal_contact_probe.gd" -- "$route" 2>&1 | tee "$p/probe.log"
+            grep -q "^TERMINAL CONTACT $route .* checks=8 failures=0$" "$p/probe.log"
+            if grep -Eq '^SCRIPT ERROR:|^ERROR:' "$p/probe.log"; then exit 1; fi
+          done

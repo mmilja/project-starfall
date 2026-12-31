@@ -160,6 +160,51 @@ def run_arm(godot, output, prefix, parallel, runner=run_command, root=ROOT):
             "passed": all(row["passed"] for row in rows)}
 
 
+def verify_arm(batch, output, prefix, fixed, roots, origins):
+    require(batch["passed"] and len(batch["cases"]) == len(CASES), "Original test failed or missing")
+    for idx, ((script, marker, count), case) in enumerate(zip(CASES, batch["cases"])):
+        name = f"{prefix}-{Path(script).stem}.log"
+        require(case["log"] == name and case["passed"] and case["returncode"] == 0,
+                "Wrong/failed original test log")
+        raw = (output / name).read_bytes()
+        require(hashlib.sha256(raw).hexdigest() == case["log_sha256"], "Raw log hash differs")
+        require(verify(0, raw.decode("utf-8-sig").replace("\r\n", "\n"), marker),
+                "Original marker/error contract failed")
+        lines = raw.splitlines(keepends=True)
+        require(lines and re.fullmatch(marker.encode(), lines[-1].rstrip(b"\r\n")),
+                "Missing exact final marker")
+        if script == RECOVERY[0]:
+            # All L10 roots and recovery tokens are deterministic: no exceptions.
+            validate_recovery(lines)
+            comparable = raw
+        else:
+            name = f"C{27 + idx}r"
+            live_count = 3 + idx
+            witness_count = int(idx == 3)
+            start = len(lines) - (live_count + witness_count + 2)
+            require(start >= count and
+                    sum(line.startswith((name + " trace ").encode()) for line in lines[:start]) == count,
+                    "Wrong fixed qualification row count")
+            deterministic = [line for line in lines[:start] if line.startswith((name + " trace ").encode())]
+            for line in deterministic:
+                row = parse_trace(line, name)
+                require(set(row) == TRACE_KEYS[name] and row.get("diagnostic") is True,
+                        "Unexpected diagnostic row in fixed prefix")
+            # All originals run the real chained title/Continue/Retry,
+            # fresh-stream, salvage, cold-bank and no-public-mutation assertions.
+            # Only these fixed-position actual traces may vary between runs:
+            # retain raw bytes and check them instead of hiding them.
+            live_roots = [validate_live(lines[start + j], j, j == live_count - 1, roots)
+                          for j in range(live_count)]
+            if witness_count:
+                validate_armada_witness(lines[start + live_count], live_roots, origins)
+            decision = parse_trace(lines[-2], name, "decision")
+            require(decision.get("public_hold") is True and decision.get("rows") == count and
+                    decision.get("clears") == count, "Exact aggregate qualification failed")
+            comparable = b"".join(lines[:start] + lines[-2:])
+        digest = hashlib.sha256(comparable).hexdigest()
+        require(fixed.setdefault(script, digest) == digest, f"Fixed source proof differs: {script}")
+
 def verify_trials(samples, output):
     require(len(samples) == 2 and [s["order"] for s in samples] ==
             [["serial", "parallel"], ["parallel", "serial"]], "Two counterbalanced repeats required")
@@ -167,51 +212,16 @@ def verify_trials(samples, output):
     for i, sample in enumerate(samples):
         require(sample["index"] == i, "Wrong repeat index")
         for arm in sample["order"]:
-            batch = sample[arm]
-            require(batch["passed"] and len(batch["cases"]) == len(CASES), "Original test failed or missing")
-            for idx, ((script, marker, count), case) in enumerate(zip(CASES, batch["cases"])):
-                name = f"{i}-{arm}-{Path(script).stem}.log"
-                require(case["log"] == name and case["passed"] and case["returncode"] == 0,
-                        "Wrong/failed original test log")
-                raw = (output / name).read_bytes()
-                require(hashlib.sha256(raw).hexdigest() == case["log_sha256"], "Raw log hash differs")
-                require(verify(0, raw.decode("utf-8-sig").replace("\r\n", "\n"), marker),
-                        "Original marker/error contract failed")
-                lines = raw.splitlines(keepends=True)
-                require(lines and re.fullmatch(marker.encode(), lines[-1].rstrip(b"\r\n")),
-                        "Missing exact final marker")
-                if script == RECOVERY[0]:
-                    # All L10 roots and recovery tokens are deterministic: no exceptions.
-                    validate_recovery(lines)
-                    comparable = raw
-                else:
-                    name = f"C{27 + idx}r"
-                    live_count = 3 + idx
-                    witness_count = int(idx == 3)
-                    start = len(lines) - (live_count + witness_count + 2)
-                    require(start >= count and
-                            sum(line.startswith((name + " trace ").encode()) for line in lines[:start]) == count,
-                            "Wrong fixed qualification row count")
-                    deterministic = [line for line in lines[:start] if line.startswith((name + " trace ").encode())]
-                    for line in deterministic:
-                        row = parse_trace(line, name)
-                        require(set(row) == TRACE_KEYS[name] and row.get("diagnostic") is True,
-                                "Unexpected diagnostic row in fixed prefix")
-                    # All originals run the real chained title/Continue/Retry,
-                    # fresh-stream, salvage, cold-bank and no-public-mutation assertions.
-                    # Only these fixed-position actual traces may vary between runs:
-                    # retain raw bytes and check them instead of hiding them.
-                    live_roots = [validate_live(lines[start + j], j, j == live_count - 1, roots)
-                                  for j in range(live_count)]
-                    if witness_count:
-                        validate_armada_witness(lines[start + live_count], live_roots, origins)
-                    decision = parse_trace(lines[-2], name, "decision")
-                    require(decision.get("public_hold") is True and decision.get("rows") == count and
-                            decision.get("clears") == count, "Exact aggregate qualification failed")
-                    comparable = b"".join(lines[:start] + lines[-2:])
-                digest = hashlib.sha256(comparable).hexdigest()
-                require(fixed.setdefault(script, digest) == digest, f"Fixed source proof differs: {script}")
+            verify_arm(sample[arm], output, f"{i}-{arm}", fixed, roots, origins)
     require(len(roots) == 72 and len(origins) == 4, "Missing independent authenticated roots or origins")
+    return {"passed": True, "distinct_live_roots": len(roots), "distinct_armada_origins": len(origins),
+            "fixed_and_aggregate_sha256": fixed}
+
+
+def verify_required_arm(batch, output):
+    fixed, roots, origins = {}, set(), set()
+    verify_arm(batch, output, "required", fixed, roots, origins)
+    require(len(roots) == 18 and len(origins) == 1, "Missing required independent authenticated roots or origin")
     return {"passed": True, "distinct_live_roots": len(roots), "distinct_armada_origins": len(origins),
             "fixed_and_aggregate_sha256": fixed}
 

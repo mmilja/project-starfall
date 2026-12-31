@@ -1,7 +1,8 @@
 # RC7 Normal Core tail timing experiment
 
-Status: optional comparative test only. No required check changed, and no
-Windows speedup is claimed before measured native evidence.
+Status: measured native experiment passed; the proposed required two-lane
+runner retains all five original commands in the same Windows job. Exact
+integration must pass all required checks before adoption.
 
 ## Measured baseline
 
@@ -79,3 +80,41 @@ material reduction in execution time. Native integration must then
 remain exact-head and retain every mandatory Windows job name and
 original assertion. If the experiment fails or is slower, keep the
 current gate, retain evidence, and report the limitation.
+
+
+## Native Windows measurement (integrated cycle 02)
+
+Run 52988445760, exact candidate commit
+`c54125be33c6532cf749a151466f72d1fedc1f86`, game tree
+`61f04f6e4d56aea8842a6e2f4ce3b3ea7a22c594`, four logical CPUs,
+official Godot 4.7.2. Both counterbalanced trials passed and showed:
+
+| Order | Serial | Concurrent | Execution reduction |
+| --- | ---: | ---: | ---: |
+| Serial then concurrent | 347.923s | 213.108s | 38.748% |
+| Concurrent then serial | 343.432s | 211.388s | 38.448% |
+
+The 82,063-byte original artifact 18341665872 has SHA-256
+`2aa549228bdfaec65a4a76e3f59901ac714cc0b72218e12604c0868955501b00`.
+An independent revalidation of all 20 exact native raw logs confirmed
+72 distinct actual roots, four independent six-route Armada origins,
+all original marker/error/exit assertions, and identical fixed and
+aggregate proof hashes across all four arms:
+
+- C27r: `21cdee536b69b9aef66c3cbf6299d701454f670c51b0285bfa029e44907208f0`
+- C28r: `8323e60f6dc253a06ebe7845c161dc2bc6ad8c3c873ac2e71e49c447fbbce67f`
+- C29r: `ed4e64b3c7545ef4d5751f2bfa90ee4b483a12b6fe6d6817b64cdf846872a5c7`
+- C30r: `6d3549657f7cceffbd7929df606bbe397659884d255ceaa610e2cec23693a30c`
+- L10: `36bf191fd0e6636e6b2bafbda2696347565da1adee039c9371866378b9b5156e`
+
+The proposed required wrapper executes each original process exactly
+once, preserving the existing C25r/C26r pair. It reports every raw log,
+requires the genuine original success markers, and additionally checks
+18 fresh actual roots, one C30r ordered same-origin witness, and all 24
+L10 sources. The fast selector expands the exact wrapper back into the
+original five independent checks and rejects missing, duplicated or
+modified invocation guards; runner changes require early full proof.
+None of the original 24 required Windows jobs or gameplay assertions
+is removed. About 132–135 seconds of worker execution were saved in
+this measured comparison; whole-checkpoint savings depend on scheduling
+and are not inferred from these trials.

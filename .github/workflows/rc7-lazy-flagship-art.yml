@@ -1,0 +1,85 @@
+name: RC7 matched flagship art residency
+on:
+  pull_request:
+    types: [labeled, synchronize, reopened]
+concurrency:
+  group: rc7-lazy-flagship-${{ (github.event.pull_request.head.repo.full_name == github.repository && contains(github.event.pull_request.labels.*.name, 'rc7-lazy-flagship-art') && (github.event.action != 'labeled' || github.event.label.name == 'rc7-lazy-flagship-art')) && github.event.pull_request.number || format('ignored-{0}', github.run_id) }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  matched-native-art:
+    if: github.event.pull_request.head.repo.full_name == github.repository && contains(github.event.pull_request.labels.*.name, 'rc7-lazy-flagship-art') && (github.event.action != 'labeled' || github.event.label.name == 'rc7-lazy-flagship-art')
+    runs-on: windows-latest
+    env:
+      BASELINE: '28600888489a4ee050dae25850beb3b82af53ad7'
+      HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.BASELINE }}
+          path: art-baseline-source
+      - name: Install exact matching console editor
+        shell: pwsh
+        run: |
+          $release = 'https://github.com/godotengine/godot-builds/releases/download/4.7.2-stable'
+          $zip = Join-Path $env:RUNNER_TEMP 'godot-editor.zip'
+          curl.exe --fail --silent --show-error --location --retry 2 "$release/Godot_v4.7.2-stable_win64.exe.zip" --output $zip
+          if ($LASTEXITCODE -ne 0) { throw 'Editor download failed' }
+          $editorDir = Join-Path $env:RUNNER_TEMP 'godot-editor'
+          Expand-Archive -LiteralPath $zip -DestinationPath $editorDir
+          $editor = Get-ChildItem -Path $editorDir -Filter '*_console.exe' -File -Recurse | Select-Object -First 1
+          if (-not $editor) { throw 'Missing console editor' }
+          $version = & $editor.FullName --version
+          if ($LASTEXITCODE -ne 0 -or $version -notmatch '^4\.7\.2\.stable\.official\.ed1daf0bf') { throw 'Incorrect editor version' }
+          "GODOT_EXACT=$($editor.FullName)" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+      - name: Build exact isolated local-only predecessor and candidate packs
+        shell: pwsh
+        run: |
+          if ((git rev-parse HEAD).Trim() -ne $env:HEAD_SHA -or (git -C art-baseline-source rev-parse HEAD).Trim() -ne $env:BASELINE) { throw 'Wrong candidate or predecessor' }
+          python art-baseline-source/tools/package_rc7_l42_cyclic.py --godot "$env:GODOT_EXACT" --output-dir "$env:RUNNER_TEMP/art-baseline-pack" --pack-only
+          if ($LASTEXITCODE -ne 0) { throw 'Predecessor pack failed' }
+          python tools/package_rc7_l42_cyclic.py --godot "$env:GODOT_EXACT" --output-dir "$env:RUNNER_TEMP/art-candidate-pack" --pack-only
+          if ($LASTEXITCODE -ne 0) { throw 'Candidate pack failed' }
+          $fixtureZip = 'tools/fixtures/rc7-l42-historical-progression.zip'
+          if ((Get-FileHash $fixtureZip -Algorithm SHA256).Hash.ToLowerInvariant() -ne 'd47503250c0d395c93528f2edd1a93363ba6acdbfc9c9bfec236115dd975b0dd') { throw 'Generated fixture archive checksum mismatch' }
+          $fixtureDir = Join-Path $env:RUNNER_TEMP 'art-generated-profile'
+          Expand-Archive -LiteralPath $fixtureZip -DestinationPath $fixtureDir
+          "PERF_FIXTURE=$(Join-Path $fixtureDir 'historical-profile.save')" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+      - name: Compare exact natural boss mounts in current and legacy Normal practice
+        shell: pwsh
+        run: |
+          $out = Join-Path $env:RUNNER_TEMP 'art-evidence'
+          New-Item -ItemType Directory -Force $out | Out-Null
+          $script = (Resolve-Path tools/rc7_lazy_flagship_art_probe.gd).Path
+          foreach ($route in @('orbital_defense','crimson_nebula','final_armada')) {
+            foreach ($variant in @('Normal','Expert','Legacy-Normal')) {
+              $mode = if ($variant -eq 'Expert') { 'Expert' } else { 'Normal' }
+              foreach ($arm in @('baseline','candidate')) {
+                $env:APPDATA = Join-Path $env:RUNNER_TEMP "art-profile-$route-$variant-$arm"
+                $env:XDG_DATA_HOME = $env:APPDATA
+                $env:PERF_CAPTURE_DIR = Join-Path $out "$route/$variant/$arm"
+                New-Item -ItemType Directory -Force $env:APPDATA,$env:PERF_CAPTURE_DIR | Out-Null
+                $pack = "$env:RUNNER_TEMP/art-$arm-pack/ProjectStarfall.pck"
+                $extra = @()
+                if ($variant -eq 'Legacy-Normal') { $extra += '--legacy' }
+                if ($arm -eq 'baseline') { $extra += '--baseline' }
+                $log = & "$env:GODOT_EXACT" --audio-driver Dummy --main-pack $pack --fixed-fps 60 --script $script -- $mode $route @extra 2>&1
+                $code = $LASTEXITCODE
+                $log | Set-Content -Encoding utf8 (Join-Path $env:PERF_CAPTURE_DIR 'probe.log')
+                $log | Write-Output
+                if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:') -or -not ($log | Select-String '^LAZY FLAGSHIP checks=\d+ failures=0$')) { throw "Actual art fixture failed $route $variant $arm" }
+              }
+            }
+          }
+          python tools/verify_rc7_lazy_flagship_art.py --evidence $out --candidate "$env:HEAD_SHA" --baseline "$env:BASELINE"
+          if ($LASTEXITCODE -ne 0) { throw 'Matched actual art verification failed' }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rc7-lazy-flagship-native-evidence
+          path: ${{ runner.temp }}/art-evidence
+          if-no-files-found: error

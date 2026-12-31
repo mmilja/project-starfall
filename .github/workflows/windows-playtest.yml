@@ -41,6 +41,8 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "Changed whitespace error" }
           python -m unittest discover -s tools -p test_benchmark_rc7_headless_pairs.py
           if ($LASTEXITCODE -ne 0) { throw "Required pair runner tests failed" }
+          python -m unittest discover -s tools -p test_benchmark_rc7_normal_core_tail.py
+          if ($LASTEXITCODE -ne 0) { throw "Required Normal Core tail runner tests failed" }
           python -m unittest discover -s tools -p test_benchmark_rc7_focused_lab.py
           if ($LASTEXITCODE -ne 0) { throw "Focused Lab scheduling contract failed" }
           python -m unittest discover -s tools -p test_rc7_cert_phase_report.py
