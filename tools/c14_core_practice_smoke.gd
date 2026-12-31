@@ -18,6 +18,10 @@ func prompt_geometry(tag:String)->void:
 			intersected.append(String(child.name))
 	check(intersected.is_empty(),"Practice coach independent of live HUD rows "+tag+": "+str(intersected))
 	check(Rect2(Vector2.ZERO,root.get_visible_rect().size).encloses(rect),"Practice coach remains in view "+tag)
+	var opener:=scene.get_node("Navigation").opener as Button
+	var pause_rect:=opener.get_global_rect()
+	check(not opener.visible or not rect.intersects(pause_rect),"Practice coach avoids actual Pause control "+tag)
+	print("PRACTICE PAUSE GEOMETRY ",tag," coach=",rect," pause=",pause_rect," overlap=",rect.intersects(pause_rect))
 	if is_instance_valid(coach._emitter) and coach._emitter.active:
 		var top:float=coach._emitter.origin.y-15.0-coach.Emitter.SHIELD_RADIUS
 		check(rect.end.y<top,"Practice coach stays clear of actual shielded emitter "+tag)
@@ -114,7 +118,7 @@ func verify() -> void:
 		nav._menu(true);nav._resume();await process_frame
 		check(not scene._cannon.toggle_mode_enabled() and "Hold" in coach._label.text,"Restored Hold setting refreshes actual AIM prompt")
 		# Change the actual Accessibility control in the practice pause menu.
-		for index in [0,3]:
+		for index in [0,1,2,3]:
 			nav._pause();nav._settings("Accessibility");await process_frame
 			var chooser:=nav.options.find_child("UIScale",true,false) as OptionButton
 			chooser.get_popup().index_pressed.emit(index)
