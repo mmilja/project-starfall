@@ -10,6 +10,13 @@ var source_stages := 0
 var source_kinds := {}
 var orbital_hull_witnesses:Dictionary={}
 var tuned_hull_witnesses:Dictionary={}
+# Test-only monotonic wall-time observations. They neither advance simulation
+# nor alter accepted gameplay/source/record assertions.
+var timing_enabled:=OS.get_environment("STARFALL_S19C_TIMINGS")=="1"
+var timing_play_begin:int=0
+var timing_play_end:int=0
+var timing_rows:int=0
+var timing_stage_total:int=0
 const NORMAL_TUNED_TERMINALS := [[90,16,16,16],[60,12,12],[100,16],[120,16,16],[64,12],[140,16,16,16]]
 const EXPERT_TUNED_TERMINALS := [[80,10,10],[105,12,12],[90,10,10],[130,12,12],[120,12,12],[132,12,12]]
 
@@ -53,7 +60,9 @@ func actual(scene:Sortie, mouse:bool)->Dictionary:
 		tuned_hull_witnesses[key]=initial
 		if scene.sector_id=="orbital_defense":orbital_hull_witnesses[mode]=initial
 	scene.child_entered_tree.connect(on_terminal)
+	if timing_enabled:timing_play_begin=Time.get_ticks_usec()
 	var row := play_row(scene,mouse,scene.run.primary_tier,"careful",33000,false,false,false,false)
+	if timing_enabled:timing_play_end=Time.get_ticks_usec()
 	scene.child_entered_tree.disconnect(on_terminal)
 	check(row.source_q==strategy.total_q and row.source_q==row.settled_q and scene._waves.return_reserve_completed(strategy.return_certificate),"Actual paid strategic source and settlement")
 	if scene._expert_foundation!=null:check(scene._expert_foundation.stage_receipt().get("strategy_source",{}).get("source")==strategy.source_signature,"Actual banked source signature")
@@ -61,6 +70,22 @@ func actual(scene:Sortie, mouse:bool)->Dictionary:
 	check(source_bolts > before, "Stage exercised real sourced projectile emission")
 	source_stages += 1
 	return row
+
+# The original play_row includes automatic terminal salvage and banking.
+# Postflight separately measures original checks and navigation/explicit
+# Retry Save outside that call. No timing deadline is a success criterion.
+func timing_stage(mode_label:String,route:String,index:int,stage_begin:int,launch_end:int,retry_us:int,row:Dictionary)->void:
+	if not timing_enabled:return
+	var stage_end:=Time.get_ticks_usec()
+	var launch_us:=launch_end-stage_begin
+	var prep_us:=timing_play_begin-launch_end-retry_us
+	var flight_bank_us:=timing_play_end-timing_play_begin
+	var postflight_us:=stage_end-timing_play_end
+	var total_us:=stage_end-stage_begin
+	check(mini(mini(launch_us,retry_us),mini(prep_us,mini(flight_bank_us,postflight_us)))>=0 and total_us==launch_us+retry_us+prep_us+flight_bank_us+postflight_us,"Monotonic S19c timing partition")
+	print("S19c TIMING ROW "+JSON.stringify({"mode":mode_label,"route":route,"index":index,"seed":row.seed,"entry_rank":row.rank,"end_rank":row.end_tier,"seconds":row.seconds,"quiet":row.quiet,"source_q":row.source_q,"settled_q":row.settled_q,"launch_us":launch_us,"retry_us":retry_us,"prep_us":prep_us,"flight_bank_us":flight_bank_us,"postflight_us":postflight_us,"total_us":total_us}))
+	timing_rows+=1
+	timing_stage_total+=total_us
 
 func title_for(store:Node)->Node:
 	Route.open_normal_title(self,store);await scene_changed
@@ -77,6 +102,7 @@ func cold(store:Node)->Node:
 	return next
 
 func verify()->void:
+	var campaign_begin:=Time.get_ticks_usec() if timing_enabled else 0
 	root.size=Vector2i(720,960)
 	node_added.connect(func(node:Node):
 		if node is AudioStreamPlayer:node.stream=null)
@@ -96,8 +122,10 @@ func verify()->void:
 	for i in Session.CHAIN.size():
 		var route:String=Session.CHAIN[i]
 		session._diagnostic_seed=Seed.derive("%032x"%(1501+i),Seed.NORMAL)
+		var stage_begin:=Time.get_ticks_usec() if timing_enabled else 0
 		current_scene.options.get_node("LaunchLiveRoute").pressed.emit();await scene_changed
 		var scene:=current_scene as Sortie;await quiet(scene)
+		var launch_end:=Time.get_ticks_usec() if timing_enabled else 0
 		check(proof(scene,Dynamic.NormalRecipes[route]) and scene._normal_campaign==session and scene.run.primary_tier_cap==20,"Actual final Normal source "+route)
 		var expected:int=Carry.NORMAL_BASE[i] if i==0 else maxi(Carry.NORMAL_BASE[i],int(normal_rows.back().end_tier))
 		check(scene.run.primary_tier==expected and scene.run.passive_shields==0,"Actual Normal incoming rank and reset")
@@ -113,6 +141,7 @@ func verify()->void:
 		if i>0:actual_links+=1
 		normal_rows.append(row);worst_quiet=maxf(worst_quiet,row.quiet);clears+=1
 		if i<5:scene.get_node("%NextSector").pressed.emit();await scene_changed
+		timing_stage("Normal",route,i,stage_begin,launch_end,0,row)
 	times.Normal=normal_rows
 	check(session.attest_live_completion(store).get("qualification")==Session.RC2_RECORD_CLASS,"Actual Normal contiguous completion")
 	store=await cold(store)
@@ -128,15 +157,19 @@ func verify()->void:
 		var rows:=[];var origin:=""
 		for i in Session.CHAIN.size():
 			var route:String=Session.CHAIN[i]
+			var stage_begin:=Time.get_ticks_usec() if timing_enabled else 0
 			panel.find_child(spec[2],true,false).pressed.emit();await scene_changed
 			var scene:=current_scene as Sortie;await quiet(scene)
+			var launch_end:=Time.get_ticks_usec() if timing_enabled else 0
 			var journey:RefCounted=scene._expert_journey
 			if i==0:origin=journey.origin().id
 			check(journey.origin().id==origin and scene.sector_id==route,"Same live campaign origin "+label+" "+route)
 			var mode:StringName=Seed.EXPERT if label=="Expert" else (Seed.EXPERT_BULLET_CAMPAIGN if label=="Expert Bullet Hell" else Seed.BULLET_CAMPAIGN)
 			var rank_offset:=1600 if label=="Expert" else (1700 if label=="Expert Bullet Hell" else 1800)
 			scene._expert_foundation._diagnostic_seed=Seed.derive("%032x"%(rank_offset+i),mode)
+			var retry_begin:=Time.get_ticks_usec() if timing_enabled else 0
 			scene.retry();await quiet(scene)
+			var retry_us:=Time.get_ticks_usec()-retry_begin if timing_enabled else 0
 			var source:Dictionary=scene.private_rc2_manifest()
 			var expert:=label!="Bullet Hell"
 			check(source.recipe==("r38_expert" if expert else Dynamic.NormalRecipes[route]) and scene.run.primary_tier_cap==(30 if expert else 20),"Actual final source and cap "+label)
@@ -166,6 +199,7 @@ func verify()->void:
 				store.save_path=Scope.campaign_path();scene.get_node("%SaveRetry").pressed.emit()
 				check(journey.settled(),"Exact final bank "+label)
 				if not journey.settled():quit(1);return
+			timing_stage(label,route,i,stage_begin,launch_end,retry_us,row)
 		times[label]=rows
 		store=await cold(store);menu=await title_for(store)
 		if label=="Expert":check(not menu.options.get_node("ExpertBulletHellCampaign").disabled and store.profile.get(FR.KEY,{}).is_empty(),"Expert Bullet unlocked with no Normal Bullet completion")
@@ -197,4 +231,9 @@ func verify()->void:
 	print("R48b actual four mode source stages=%d bolts=%d kinds=%d failures=%d" % [source_stages, source_bolts, source_kinds.size(), failures])
 	print("R38 actual four mode clears=%d max_delta=%.3f worst_quiet=%.3f failures=%d"%[clears,max_delta,worst_quiet,failures])
 	print("S19c actual four mode strategy clears=%d max_delta=%.3f worst_quiet=%.3f failures=%d"%[clears,max_delta,worst_quiet,failures])
-	await close_scene(current_scene);store.free();await process_frame;await process_frame;quit(int(failures>0))
+	await close_scene(current_scene);store.free();await process_frame;await process_frame
+	if timing_enabled:
+		var campaign_us:=Time.get_ticks_usec()-campaign_begin
+		check(timing_rows==24 and campaign_us>=timing_stage_total,"Complete monotonic S19c timing observations")
+		print("S19c TIMING TOTAL "+JSON.stringify({"rows":timing_rows,"campaign_us":campaign_us,"stage_total_us":timing_stage_total,"other_us":campaign_us-timing_stage_total,"failures":failures}))
+	quit(int(failures>0))

@@ -83,9 +83,29 @@ static func target_fact(id: String, opportunity: Dictionary, snapshot: Dictionar
 static func open_normal_title(tree: SceneTree, store: Node) -> void:
 	if not Session.isolated(store):
 		return
+	var old := tree.current_scene
+	# Require the actual cyclic Sortie type, not a title or a similarly named
+	# node. Avoid bringing combat scripts into fresh startup just to clean up.
+	var departed: WeakRef
+	if preload("res://rc/private_scope.gd").cyclic_active() and old is Node2D and ResourceLoader.has_cached("res://combat/sortie.gd") and is_instance_of(old,load("res://combat/sortie.gd")):
+		departed = weakref(old)
 	var title := (load("res://ui/title.tscn") as PackedScene).instantiate()
 	title.configure_normal_campaign_title(store)
-	tree.change_scene_to_node(title)
+	if tree.change_scene_to_node(title)==OK and departed!=null:
+		_release_departed_verification_references(tree,title,departed)
+
+
+static func _release_departed_verification_references(tree:SceneTree,title:Node,departed:WeakRef)->void:
+	# Only after the old scene has actually been deleted and the requested
+	# title is current. Do not clear any in-flight, Retry, live certified
+	# registry or geometry cache. Fallback verifiers independently reconstruct
+	# whenever their identical-candidate reference is absent.
+	await tree.scene_changed
+	if not is_instance_valid(title) or tree.current_scene!=title or is_instance_valid(departed.get_ref()):return
+	for path in ["res://combat/pressure/rc2_dynamic_library.gd","res://combat/pressure/bullet_campaign_library.gd","res://combat/strategy/strategy_grammar.gd"]:
+		if ResourceLoader.has_cached(path):
+			var library:Script=load(path)
+			library._reference_cache.clear()
 
 
 static func open_briefing(tree: SceneTree, store: Node, route: String, session: Session = null) -> void:

@@ -4,6 +4,11 @@ extends RefCounted
 var _rows: Array[Dictionary] = []
 const LIMIT := 2
 
+# Leaving a completed/abandoned scene does not need its strong candidate
+# references. A later verification always reconstructs when no row matches.
+func clear() -> void:
+	_rows.clear()
+
 func get_reference(candidate:Dictionary)->Dictionary:
 	for row in _rows:
 		if is_same(row.candidate,candidate):return row.reference

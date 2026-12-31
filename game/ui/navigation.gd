@@ -1250,12 +1250,24 @@ func _settings(page: String = "", focus_name: String = "") -> void:
 func _setting_row(parent: Control, title: String, help: String, widget: Control) -> void:
 	var card := PanelContainer.new()
 	parent.add_child(card)
-	var row: BoxContainer = HBoxContainer.new() if _scale_percent <= 125 else VBoxContainer.new()
+	var horizontal:=_scale_percent<=125
+	var binding_caption:=""
+	var binding_width:=0.0
+	# A long real key/mouse mapping must not widen the settings viewport.
+	if _current_ceramic() and widget is Button and String(widget.name).begins_with("Binding"):
+		binding_caption=widget.text
+		var font:=options.get_theme_font("font","Button")
+		var font_size:=options.get_theme_font_size("font_size","Button")
+		var button_margin:=options.get_theme_stylebox("normal","Button").get_minimum_size().x
+		var caption_width:=font.get_string_size(binding_caption,HORIZONTAL_ALIGNMENT_LEFT,-1,font_size).x+button_margin
+		binding_width=get_viewport().get_visible_rect().size.x-56.0-_menu_scroll.get_v_scroll_bar().get_combined_minimum_size().x-options.get_theme_stylebox("panel","PanelContainer").get_minimum_size().x
+		if horizontal and caption_width+230.0+14.0>binding_width:horizontal=false
+	var row: BoxContainer = HBoxContainer.new() if horizontal else VBoxContainer.new()
 	row.add_theme_constant_override("separation", 14)
 	card.add_child(row)
 	var label_box := VBoxContainer.new()
 	label_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	if _scale_percent <= 125: label_box.custom_minimum_size.x = 230
+	if horizontal: label_box.custom_minimum_size.x = 230
 	row.add_child(label_box)
 	var high: bool = get_node("/root/LocalProfile").profile.settings.get("High contrast",false)
 	var label := _display_label(label_box, title)
@@ -1284,6 +1296,11 @@ func _setting_row(parent: Control, title: String, help: String, widget: Control)
 		if _current_ceramic():widget.get_popup().add_theme_font_size_override("font_size",roundi(18*_scale_percent/100.0))
 	if widget is Button: widget.custom_minimum_size.y = roundi(40 * _scale_percent / 100.0)
 	row.add_child(widget)
+	if not binding_caption.is_empty():
+		widget.accessibility_description="Current binding: "+binding_caption+". Press to change."
+		widget.tooltip_text=title+" — "+binding_caption
+		if widget.get_combined_minimum_size().x>binding_width:
+			UIScale.wrap_text(widget as Button,maxf(1.0,binding_width-widget.get_theme_stylebox("normal").get_minimum_size().x))
 
 
 func _setting_toggle(parent: Control, key: String, help: String, values: Dictionary) -> void:
@@ -1595,6 +1612,7 @@ func _private_settings(page: String, focus_name: String) -> void:
 			pinned_count+=1
 		_pin_fit_header(pinned_count,"SettingsBody")
 	var focus := body.find_child(focus_name,true,false) as Control if not focus_name.is_empty() else null
+	if focus==null and _current_ceramic() and focus_name==String(reset.name):focus=reset
 	if focus == null: focus = tabs.get_node("OptionsPage" + settings_page) as Control
 	focus.grab_focus()
 
@@ -1815,14 +1833,14 @@ func _display_finished() -> void:
 		_settings("Display")
 
 
-func _settings_feedback(text:String)->void:
+func _settings_feedback(text:String,success:=false)->void:
 	message.text=text
 	if not _current_ceramic() or not settings_open:return
 	if capture.is_empty() and message.get_parent()!=options:
 		message.reparent(options,false)
 		options.move_child(message,3)
 	message.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
-	message.add_theme_color_override("font_color",RCConsole.AMBER)
+	message.add_theme_color_override("font_color",RCConsole.CYAN if success else RCConsole.AMBER)
 	message.add_theme_font_size_override("font_size",roundi(16*_scale_percent/100.0))
 	message.visible=not text.is_empty()
 
@@ -1872,15 +1890,20 @@ func _restore() -> void:
 	if settings_page == "Display":
 		_apply_display(display.default_config())
 		return
+	var reset_name:=("Restore "+settings_page+" defaults").to_pascal_case() if _current_ceramic() else ""
 	if get_node("/root/Access").reset_page(settings_page):
 		if settings_page == "Controls" and _core_controls_active():
 			get_parent()._refresh_fire_mode()
 		if settings_page == "Accessibility" and combat:
 			get_parent().apply_ui_scale()
 			apply_pause_scale()
-		_settings(settings_page)
+		_settings(settings_page,reset_name)
+		if _current_ceramic():_settings_feedback(settings_page+" defaults restored.",true)
 	else:
 		_settings_feedback("Save failed. Try again.")
+	if _current_ceramic():
+		var reset:=options.find_child(reset_name,true,false) as Button
+		if reset!=null:CampaignFitView.reveal_disclosure_item(_menu_scroll,reset,reset,true)
 
 func _set_value(key: String, value: Variant) -> bool:
 	var values: Dictionary = get_node("/root/LocalProfile").profile.settings.duplicate()

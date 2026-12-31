@@ -53,6 +53,8 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "Fast selector contract failed" }
           python -m unittest discover -s tools -p test_packaging_timing.py
           if ($LASTEXITCODE -ne 0) { throw "Packaging timing contract failed" }
+          python -m unittest discover -s tools -p test_s19c_timing_report.py
+          if ($LASTEXITCODE -ne 0) { throw "S19c full campaign timing contract failed" }
           python tools/test_staged_import_retry.py
           if ($LASTEXITCODE -ne 0) { throw "Staged import retry contract failed" }
           python tools/test_rc7_certified_sources_package.py

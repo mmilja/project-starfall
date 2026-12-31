@@ -28,9 +28,13 @@ Use this page to pick a build and see what it has actually proved. Update it whe
 | Generated-only art/audio | [Source review](art/RC7-Generated-Asset-Review.json) and [exact origin receipt](art/RC7-L41-Generated-Origin-Receipt.json); all 1,042 shipped media imports match reviewed project-generated originals/derivatives. Godot notices included. Independent recomputation matches CI inventory. [Publication run](https://github.com/mmilja/project-starfall/actions/runs/51991771820) rechecked the identical ZIP and origin gate. |
 | Open | L41 300 ms automated benchmark 1,296/1,296 clears; the target of 50–60% defeats per starting-rank primary in Bullet Hell ×2 remains unmet. Human difficulty, readability, audio comfort and reference-PC performance remain open. This is not a stable release or balance sign-off. |
 
-## Current Core engineering candidates
+## Later engineering source qualification (no new public download)
 
-RC2 final owner build was pinned to main `1924ac30c25d4e27b737a50be1029f05cb8d437a` (accepted PR #291), SHA-256 `b6bab0987c08faf3dce654cba18963dcdc2c9e8154f46182aa59c5e99cf6912e`, with the exact native 15-job gate and three evidence artifacts. Its executable was provided to the owner privately, not as a GitHub release. The RC3 candidate follows the [current owner run sheet](prototype/RC3-Core/Run-sheet.md). Its exact build identity is in the delivered ZIP's Build.txt and checksum; native verification and the owner playtest are separate. GitHub CI proof artifacts contain captures/logs, not an ordinary downloadable public game release.
+The L42 Cyclic download above remains the published playtest. Subsequent source changes and exact CI-passed engineering exports are tracked in the [performance/UI/CI cycle register](low-level/RC7-Performance-UI-Cycle-Register.md) and [audio/effects/UI cycle register](low-level/RC7-Audio-Effects-UI-Polish-Register.md). [Current build identities](design/CURRENT.md#current-build-identities-and-evidence) explains how the ordinary editor entry, published candidate and later certified engineering exports differ. A green run or merged PR does not replace the public ZIP.
+
+## Earlier private Core engineering candidates
+
+RC2 final owner build was pinned to main `1924ac30c25d4e27b737a50be1029f05cb8d437a` (accepted PR #291), SHA-256 `b6bab0987c08faf3dce654cba18963dcdc2c9e8154f46182aa59c5e99cf6912e`, with the exact native 15-job gate and three evidence artifacts. Its executable was provided to the owner privately, not as a GitHub release. The RC3 candidate follows its [historical owner run sheet](prototype/RC3-Core/Run-sheet.md). Its exact build identity is in the delivered ZIP's Build.txt and checksum; native verification and the owner playtest are separate. GitHub CI proof artifacts contain captures/logs, not an ordinary downloadable public game release.
 
 RC5 assembly and owner verification use the [RC5 run sheet](prototype/RC5-Core/Run-sheet.md). Verify the exact archive commit and checksum when the owner build is delivered; do not infer delivery, public availability, physical performance or rights clearance from this source change.
 
