@@ -140,9 +140,9 @@ static func reveal_disclosure_item(scroll:ScrollContainer,opener:Button,item:Con
 		scroll.ensure_control_visible(item)
 
 
-# A long comparison can exceed the viewport. Reveal its beginning, not its
-# bottom, and leave the existing comparison action focused. Do not move
-# the fixed Launch/Back controls or reopen a collapsed disclosure.
+# Explicit Down temporarily grants reading focus to the existing body.
+# Restore its exact prior focus/accessibility scope on exit; Normal can
+# reuse the scroll for other screens, so disconnect on opener teardown.
 static func _install_comparison_reader(scroll:ScrollContainer,opener:Button,item:Label)->void:
 	if not preload("res://rc/private_scope.gd").cyclic_active() or opener.has_meta("comparison_reader_installed"):return
 	opener.set_meta("comparison_reader_installed",true)
@@ -209,6 +209,8 @@ static func _install_comparison_reader(scroll:ScrollContainer,opener:Button,item
 		restore.call())
 
 
+# Reveal the start of a long comparison without stealing opener focus.
+# Do not move the fixed Launch/Back actions or reopen a collapsed disclosure.
 static func reveal_comparison_start(opener:Button,item:Label)->void:
 	if not is_instance_valid(opener) or not is_instance_valid(item):return
 	var ancestor:Node=opener.get_parent()
