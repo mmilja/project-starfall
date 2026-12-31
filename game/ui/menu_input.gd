@@ -25,3 +25,24 @@ static func owns_left_pointer(scope:Node,event:InputEvent)->bool:
 			return Rect2(Vector2.ZERO,control.size).has_point(local.position)
 		control=control.get_parent_control()
 	return false
+
+# A focused native SpinBox consumes wheel input before the ScrollContainer
+# and silently changes rank. Route only actual wheel hits on this numeric
+# menu control to the owning vertical scroll bar; ordinary unfocused GUI
+# routing, deliberate pointer arrows and keyboard editing remain native.
+static func route_rank_wheel(scope:Node,scroll:ScrollContainer,rank:SpinBox,event:InputEvent)->bool:
+	if not event is InputEventMouseButton or not event.pressed or event.button_index not in [MOUSE_BUTTON_WHEEL_UP,MOUSE_BUTTON_WHEEL_DOWN]:return false
+	if not is_instance_valid(scroll) or not is_instance_valid(rank) or not scroll.is_visible_in_tree() or not rank.is_visible_in_tree():return false
+	if not scope.is_ancestor_of(rank) or not scroll.is_ancestor_of(rank) or not rank.get_line_edit().has_focus():return false
+	var hover:=scope.get_viewport().gui_get_hovered_control()
+	if hover==null or (hover!=rank and not rank.is_ancestor_of(hover)):return false
+	var rank_event:=rank.make_input_local(event) as InputEventMouseButton
+	var scroll_event:=scroll.make_input_local(event) as InputEventMouseButton
+	if not Rect2(Vector2.ZERO,rank.size).has_point(rank_event.position) or not Rect2(Vector2.ZERO,scroll.size).has_point(scroll_event.position):return false
+	var bar:=scroll.get_v_scroll_bar()
+	# Match the ordinary native vertical scrolling step (page / eight)
+	# and wheel factor; the real scrollbar still clamps the destination.
+	var direction:=1.0 if event.button_index==MOUSE_BUTTON_WHEEL_DOWN else -1.0
+	if is_finite(event.factor) and event.factor>0.0:bar.value+=direction*bar.page*event.factor/8.0
+	scope.get_viewport().set_input_as_handled()
+	return true

@@ -69,6 +69,7 @@ static func _current_utility_draft(store:Node,draft:Dictionary)->Dictionary:
 ## Optional current-profile preference only. Neither selecting a fitting nor
 ## reading this sidecar may modify career equipment, presets, or rewards.
 const LAST_FIT_META := &"core_last_valid_fit"
+const LAST_FIT_WRITE_PENDING_META := &"core_last_fit_write_pending"
 const FIT_PREFERENCE_VERSION := 1
 const FIT_PREFERENCE_MAX_BYTES := 16384
 
@@ -127,10 +128,18 @@ static func preferred_draft(store:Node,route:String)->Dictionary:
 
 static func remember_valid_draft(store:Node,route:String,draft:Dictionary)->void:
 	if not Scope.integrated_identity(store) or not inspect(store,route,draft,true).ok:return
-	if store.get_meta(LAST_FIT_META,{})==draft:return
-	store.set_meta(LAST_FIT_META,draft.duplicate(true))
+	var same:bool=store.get_meta(LAST_FIT_META,{})==draft
+	if same and not bool(store.get_meta(LAST_FIT_WRITE_PENDING_META,false)):return
+	if not same:store.set_meta(LAST_FIT_META,draft.duplicate(true))
 	var path:=preference_path(store)
-	if not path.is_empty() and _read_preference(path)!=draft:_write_preference(path,draft)
+	if path.is_empty():
+		store.set_meta(LAST_FIT_WRITE_PENDING_META,true)
+		return
+	# A transient optional sidecar failure must not make identical future
+	# valid selections permanently skip persistence. No career writes.
+	if _read_preference(path)==draft or _write_preference(path,draft):
+		if store.has_meta(LAST_FIT_WRITE_PENDING_META):store.remove_meta(LAST_FIT_WRITE_PENDING_META)
+	else:store.set_meta(LAST_FIT_WRITE_PENDING_META,true)
 
 static func inspect(store: Node, route: String, draft: Dictionary, live_route := false) -> Dictionary:
 	if not is_instance_valid(store) or store.is_inside_tree() or (not store.save_path.begins_with("user://c16-probe/") and not preload("res://rc/private_scope.gd").default_store(store)):
