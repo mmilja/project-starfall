@@ -284,11 +284,16 @@ func _show() -> void:
 				_label.text = "Fly to either marker. Move the mouse or use %s / %s." % [access.binding_label(&"steer_left"), access.binding_label(&"steer_right")]
 		Lesson.AIM:
 			var binding:String=access.binding_label(_sortie.control_action(&"primary_fire"))
-			if PrivateScope.cyclic_active():
+			if PrivateScope.cyclic_active() and InputMap.action_get_events(_sortie.control_action(&"primary_fire")).is_empty():
+				_label.text = "Primary weapon is unbound. Pause, then Settings → Controls to assign it."
+			elif PrivateScope.cyclic_active():
 				_label.text = ("Press %s to start / stop firing; hit both drones." if _sortie._cannon.toggle_mode_enabled() else "Hold %s to hit both drones.")%binding
 			else:_label.text = "Hit both drones: " + binding + "."
 		Lesson.SECONDARY:
-			_label.text = "Fire your secondary: " + access.binding_label(_sortie.control_action(&"secondary_fire")) + "."
+			if PrivateScope.cyclic_active() and InputMap.action_get_events(_sortie.control_action(&"secondary_fire")).is_empty():
+				_label.text = "Secondary weapon is unbound. Pause, then Settings → Controls to assign it."
+			else:
+				_label.text = "Fire your secondary: " + access.binding_label(_sortie.control_action(&"secondary_fire")) + "."
 		Lesson.SHIELD:
 			_label.text = "Fly into the falling shield."
 		Lesson.ABSORB:

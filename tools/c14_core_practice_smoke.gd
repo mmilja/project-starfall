@@ -27,12 +27,12 @@ func prompt_geometry(tag:String)->void:
 		check(rect.end.y<top,"Practice coach stays clear of actual shielded emitter "+tag)
 	print("PRACTICE GEOMETRY ",tag," scale=",root.get_node("LocalProfile").profile.settings.get("UI scale",100)," coach=",rect," overlaps=",intersected)
 	var folder:=OS.get_environment("RC7_UI_CAPTURE_DIR")
-	if not folder.is_empty() and DisplayServer.get_name()!="headless" and tag in ["steer","shield_absorb"]:
+	if not folder.is_empty() and DisplayServer.get_name()!="headless" and tag in ["steer","shield_absorb","conflict_primary_fire","conflict_secondary_fire"]:
 		await RenderingServer.frame_post_draw
 		var image:=root.get_texture().get_image()
 		check(image!=null and not image.is_empty(),"Native practice capture image "+tag)
 		if image!=null and not image.is_empty():
-			var name:="practice-coach-steer-175" if tag=="steer" else "practice-coach-shield-feedback-175"
+			var name:="practice-coach-steer-175" if tag=="steer" else ("practice-coach-shield-feedback-175" if tag=="shield_absorb" else "practice-coach-"+tag+"-175")
 			check(image.save_png(folder.path_join(name+".png"))==OK,"Native practice capture saved "+tag)
 
 
@@ -59,6 +59,44 @@ func pause_pointer_check(tag:String)->void:
 	key(KEY_ESCAPE);await process_frame;await process_frame
 	check(not paused and not scene._cannon.fire_held(),"Actual Escape resumes with released primary control "+tag)
 	print("PRACTICE PAUSE POINTER ",tag," paused_on_press=true")
+
+func conflict_guidance(action:StringName,banked:Dictionary)->void:
+	var store:=root.get_node("LocalProfile")
+	var access:=root.get_node("Access")
+	var nav:=scene.get_node("Navigation")
+	var before:=[coach.lesson,coach.proof.duplicate(true),scene.run.elapsed_time,scene.run.primary_tier,scene.run.missile_charges,scene.run.passive_shields,scene.run.score]
+	var legacy:Dictionary=banked.settings.duplicate(true)
+	legacy.erase("primary_fire")
+	legacy["secondary_fire"]={"key":KEY_SPACE,"mouse":MOUSE_BUTTON_LEFT}
+	if action==&"secondary_fire":legacy["primary_fire"]=legacy.secondary_fire.duplicate(true)
+	nav._pause()
+	check(access.save(legacy),"Actual validated legacy conflicting firing settings")
+	nav._resume();await process_frame;await process_frame
+	var alias:StringName=scene.control_action(action)
+	check(scene._core_bindings.conflict and InputMap.action_get_events(alias).is_empty() and access.binding_label(alias)=="Unbound","Actual legacy resolver leaves " + String(action) + " unbound")
+	var word:="Primary" if action==&"primary_fire" else "Secondary"
+	print("PRACTICE CONFLICT ",action," prompt=",coach._label.text)
+	check("unbound" in coach._label.text.to_lower() and "Pause" in coach._label.text and "Settings" in coach._label.text and "Controls" in coach._label.text and word in coach._label.text,"Actual practice offers recovery from unbound "+word)
+	await prompt_geometry("conflict_"+String(action))
+	key(KEY_ESCAPE);await process_frame;await process_frame
+	check(paused and nav.panel.visible,"Actual Escape opens practice pause for conflict")
+	activate("Settings",true);await process_frame;await process_frame
+	activate("Controls",true);await process_frame;await process_frame
+	var binding:=nav.options.find_child("Binding"+String(action).to_pascal_case(),true,false) as Button
+	check(binding!=null and binding.text=="Unbound","Actual Controls reports unbound action")
+	if binding==null:return
+	binding.grab_focus();await process_frame;key(KEY_ENTER);await process_frame
+	check(nav.capture==String(action),"Actual focused Enter starts conflict binding capture")
+	var new_key:Key=KEY_Z if action==&"primary_fire" else KEY_X
+	key(new_key);await process_frame;await process_frame
+	check(nav.capture.is_empty() and store.profile.settings.get(action,{}).get("key",0)==new_key,"Actual keyboard capture saves new nonconflicting key")
+	key(KEY_ESCAPE);await process_frame;await process_frame
+	key(KEY_ESCAPE);await process_frame;await process_frame
+	check(not paused and access.binding_label(alias)!="Unbound" and access.binding_label(alias) in coach._label.text,"Actual resume refreshes repaired lesson without restart")
+	check([coach.lesson,coach.proof,scene.run.elapsed_time,scene.run.primary_tier,scene.run.missile_charges,scene.run.passive_shields,scene.run.score]==before,"Recovery guidance and binding capture preserve flight state")
+	if action==&"primary_fire":
+		key_event(new_key,true);check(Input.is_action_pressed(alias),"Actual remapped primary input reaches existing action");key_event(new_key,false)
+		key(KEY_ESCAPE);await process_frame;check(access.save(banked.settings),"Restore exact primary conflict fixture");key(KEY_ESCAPE);await process_frame;await process_frame
 
 func verify() -> void:
 	root.size = Vector2i(540, 720)
@@ -131,6 +169,7 @@ func verify() -> void:
 
 
 
+	if Scope.cyclic_active():await conflict_guidance(&"primary_fire",banked)
 	if Scope.cyclic_active():await prompt_geometry("aim")
 	var fire := scene.control_action(&"primary_fire")
 	move_mouse(360)
@@ -146,9 +185,12 @@ func verify() -> void:
 		steps(1, true)
 	Input.action_release(fire)
 	check(coach.lesson == Coach.Lesson.SECONDARY and coach._stationary_hit and coach._moving_hit, "Actual primary contacts reach both authored drones")
+	if Scope.cyclic_active():await conflict_guidance(&"secondary_fire",banked)
 	key(KEY_X)
 	steps(1)
 	check(coach.lesson == Coach.Lesson.SHIELD and coach.proof.has(&"secondary_spent"), "An actual secondary shot consumes a charge before teaching shield")
+	if Scope.cyclic_active():
+		key(KEY_ESCAPE);await process_frame;check(root.get_node("Access").save(banked.settings),"Restore exact secondary conflict fixture");key(KEY_ESCAPE);await process_frame;await process_frame
 	move_mouse(360)
 	steps(36, true)
 	check(coach.lesson == Coach.Lesson.ABSORB and scene.run.passive_shields == 1, "Real falling shield pickup collected")

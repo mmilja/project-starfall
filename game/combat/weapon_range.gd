@@ -480,7 +480,7 @@ func draw(canvas: Node2D, visual: Dictionary = {}) -> void:
 	for capsule in _capsules:
 		var ink:=PickupArt.gear_ink(capsule.id,visual.get("High contrast",false))
 		PickupArt.capsule(canvas,capsule.position,ink,_run.elapsed_time-capsule.birth_time,FeedbackVisual.reduced(visual),capsule.id)
-		canvas.draw_string(ThemeDB.fallback_font,capsule.position+Vector2(-80,-21),capsule.display_name,HORIZONTAL_ALIGNMENT_CENTER,160,14,ink)
+		canvas.draw_string(ThemeDB.fallback_font,capsule.position+Vector2(-80,-21),PickupArt.recovery_caption(capsule.id,capsule.display_name,visual.get("Core threat sources",false)),HORIZONTAL_ALIGNMENT_CENTER,160,14,ink)
 
 
 func _draw_enemy(canvas: Node2D, enemy: WaveDirector.LiveEnemy, visual: Dictionary = {}) -> void:
@@ -523,7 +523,7 @@ func _draw_enemy(canvas: Node2D, enemy: WaveDirector.LiveEnemy, visual: Dictiona
 		canvas.draw_line(left, left + Vector2(enemy.radius * fraction, 0.0), color, 3.0, true)
 	if marked:
 		canvas.draw_string(ThemeDB.fallback_font, enemy.position + Vector2(-100, -edge - 6),
-				"Carrier" if recovery.is_empty() else recovery.label, HORIZONTAL_ALIGNMENT_CENTER, 200, 16, color)
+				"Carrier" if recovery.is_empty() else PickupArt.recovery_caption(recovery.id,recovery.label,visual.get("Core threat sources",false)), HORIZONTAL_ALIGNMENT_CENTER, 200, 16, color)
 	if enemy.definition.behavior == Enemy.Behavior.BASTION:
 		_draw_bastion_armor(canvas, enemy, edge)
 

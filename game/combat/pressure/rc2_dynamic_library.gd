@@ -415,7 +415,31 @@ static func add_packet(enc:CombatEncounter,id:String,template:String,variant:Str
 			_rook(enc,wave,id+"_relief","base",3.55 if template=="relay_tight" else 4.0,right,true)
 	return wave
 
+const SWEEP_FLIGHT_SCRIPT:=preload("res://combat/encounters/flight_route.gd")
+
 static func _sweep(spawn:SpawnEvent,route:FlightRoute,enemy:EnemyDefinition)->Dictionary:
+	var start:=99999;var finish:=-1;var band:=Vector2(INF,-INF)
+	var is_wraith:=enemy.behavior==Enemy.Behavior.WRAITH
+	var from_tick:=0 if is_wraith else floori(spawn.attack_at_seconds*60.0)
+	var to_tick:=ceili(route.travel_seconds*60.0) if is_wraith else ceili((spawn.attack_at_seconds+spawn.dive_seconds)*60.0)
+	# The exact authored route samples the same pose at adjacent tick boundaries.
+	# Reuse only within this call; unknown script variants retain the reference.
+	if route.get_script()!=SWEEP_FLIGHT_SCRIPT or route.points.size()<2 or not is_finite(route.travel_seconds) or route.travel_seconds<=0.0:return _sweep_reference(spawn,route,enemy)
+	for point in route.points:
+		if not point.is_finite():return _sweep_reference(spawn,route,enemy)
+	if to_tick<=from_tick:return {}
+	var previous:=route.position_at(float(from_tick)/60.0)
+	for tick in range(from_tick,maxi(from_tick,to_tick)):
+		var a:=previous;var b:=route.position_at(float(tick+1)/60.0)
+		previous=b
+		if minf(a.y,b.y)>864.0+enemy.radius+12.0 or maxf(a.y,b.y)<864.0-enemy.radius-12.0:continue
+		if maxf(a.x,b.x)<72.0-enemy.radius-12.0 or minf(a.x,b.x)>648.0+enemy.radius+12.0:continue
+		start=mini(start,roundi(spawn.at_seconds*60)+tick);finish=maxi(finish,roundi(spawn.at_seconds*60)+tick+1)
+		band.x=minf(band.x,minf(a.x,b.x)-enemy.radius);band.y=maxf(band.y,maxf(a.x,b.x)+enemy.radius)
+	if finish<0:return {}
+	return {"id":spawn.id,"kind":&"dive","span":Vector2i(start,finish),"band":band,"cue":roundi(spawn.at_seconds*60) if is_wraith else roundi((spawn.at_seconds+spawn.attack_at_seconds-Threat.NEEDLE_WARNING)*60),"independent":true,"closure":false}
+
+static func _sweep_reference(spawn:SpawnEvent,route:FlightRoute,enemy:EnemyDefinition)->Dictionary:
 	var start:=99999;var finish:=-1;var band:=Vector2(INF,-INF)
 	var is_wraith:=enemy.behavior==Enemy.Behavior.WRAITH
 	var from_tick:=0 if is_wraith else floori(spawn.attack_at_seconds*60.0)

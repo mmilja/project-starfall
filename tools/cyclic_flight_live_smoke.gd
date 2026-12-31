@@ -66,7 +66,15 @@ func run(behavior:int,cyclic:bool,planned:=false,held:=false)->void:
 	var fire_cycles:={}
 	var dive_cycles:={}
 	director.enemy_entered.connect(func(_w,_actor):counts[0]+=1)
-	director.authored_enemy_exited.connect(func(_w,_s,_p):counts[1]+=1)
+	director.authored_enemy_exited.connect(func(_w,id,pos):
+		counts[1]+=1
+		var actors:=director.live_enemies.filter(func(e):return e.spawn.id==id)
+		check(actors.size()==1,"Finite exit retains actual actor at signal")
+		if actors.size()==1:
+			var actor:Director.LiveEnemy=actors[0]
+			var endpoint:=actor.route.position_at(actor.route.travel_seconds)
+			print("CYCLIC EXIT ",id," actual=",pos," endpoint=",endpoint)
+			check(pos.is_equal_approx(endpoint) and actor.position.is_equal_approx(endpoint),"Legacy finite exit exact endpoint"))
 	director.enemy_flight_repeated.connect(func(_w,_s,_serial,_cycle):counts[2]+=1)
 	director.enemy_defeated.connect(func(_serial):counts[4]+=1)
 	director.pickup_spawned.connect(func(_kind,_pos):counts[5]+=1)
@@ -336,7 +344,15 @@ func formation_lifecycle(template:String)->void:
 	var owner:StringName
 	if not wave.groups.is_empty():owner=wave.groups[0].coordinator
 	director.enemy_entered.connect(func(_w,actor):arrivals[actor.spawn.id]=int(arrivals.get(actor.spawn.id,0))+1)
-	director.authored_enemy_exited.connect(func(_w,id,_pos):exits[id]=true)
+	director.authored_enemy_exited.connect(func(_w,id,pos):
+		exits[id]=true
+		var actors:=director.live_enemies.filter(func(e):return e.spawn.id==id)
+		check(actors.size()==1,"Finite formation exit retains actual actor at signal")
+		if actors.size()==1:
+			var actor:Director.LiveEnemy=actors[0]
+			var endpoint:=actor.route.position_at(actor.route.travel_seconds)
+			print("CYCLIC FORMATION EXIT ",id," actual=",pos," endpoint=",endpoint)
+			check(pos.is_equal_approx(endpoint) and actor.position.is_equal_approx(endpoint),"Finite actual formation exit exact endpoint"))
 	director.authored_enemy_withdrew.connect(func(_w,id,_serial,_pos):withdrawals[id]=true)
 	director.enemy_flight_repeated.connect(func(_w,id,_serial,_c):repeats[id]=true)
 	for tick in range(1,2700):

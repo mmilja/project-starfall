@@ -30,7 +30,7 @@ Use this page to pick a build and see what it has actually proved. Update it whe
 
 ## Later engineering source qualification (no new public download)
 
-The L42 Cyclic download above remains the published playtest. Subsequent source changes and exact CI-passed engineering exports are tracked in the [performance/UI/CI cycle register](low-level/RC7-Performance-UI-Cycle-Register.md) and [audio/effects/UI cycle register](low-level/RC7-Audio-Effects-UI-Polish-Register.md). [Current build identities](design/CURRENT.md#current-build-identities-and-evidence) explains how the ordinary editor entry, published candidate and later certified engineering exports differ. A green run or merged PR does not replace the public ZIP.
+The L42 Cyclic download above remains the published playtest. Subsequent source changes and exact CI-passed engineering exports are tracked in the [performance/UI/CI cycle register](low-level/RC7-Performance-UI-Cycle-Register.md), [audio/effects/UI cycle register](low-level/RC7-Audio-Effects-UI-Polish-Register.md), and the [ongoing 25 integrated improvement cycles](low-level/Starfall-25-Integrated-Cycle-Register.md). [Current build identities](design/CURRENT.md#current-build-identities-and-evidence) explains how the ordinary editor entry, published candidate and later certified engineering exports differ. A green run or merged PR does not replace the public ZIP.
 
 ## Earlier private Core engineering candidates
 
