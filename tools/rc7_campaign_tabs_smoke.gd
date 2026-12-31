@@ -1340,6 +1340,9 @@ func check_stale_preset_reason(live:Node)->void:
 	check(not launch.disabled and hangar._fit_draft.gear==FitView.Fit.current_draft(store).gear and store.profile==fixture and live.profile.settings==settings,"Actual current equipped source restores launch without modifying stale preset")
 	store.profile=previous
 
+func rig_loaner_expected(path:String)->String:
+	return "Reach weapon upgrades from farther away.\nRank 5 preview: (+8px weapon, +2px ammo/score) · weapon fall 140px/s" if path=="A" else "Reach ammo and score pickups from farther away.\nRank 5 preview: (+2px weapon, +8px ammo/score) · ammo fall 245px/s"
+
 func verify()->void:
 	if not Scope.cyclic_active():printerr("Expected isolated RC7 export");quit(2);return
 	root.size=Vector2i(720,960)
@@ -2300,6 +2303,8 @@ func verify()->void:
 				var path:String=picker.get_selected_metadata()
 				var module_id:String=lab.pickers[slot].get_selected_metadata()
 				var expected:String=loaner_view._secondary_stats(module_id,path) if slot=="secondary" else loaner_view.utility_path_help(module_id,path)
+				if slot=="utility" and module_id==loaner_contract.Utility.RIG and path in ["A","B"]:
+					expected=rig_loaner_expected(path)
 				var detail:Label=path_labels.get(slot)
 				check(picker.selected==choice and picker.accessibility_description==expected and detail!=null and detail.visible and detail.text==expected,"Actual selected Lab specialization explains shared effect")
 		check(lab.draft()==initial_draft and lab.store.profile==lab_profile_before and not lab._packet_load_pending,"Loaner path restore preserves exact fit/profile/source boundary")
@@ -2340,6 +2345,33 @@ func verify()->void:
 				else:picker.select(initial);picker.item_selected.emit(initial)
 				check(picker.selected==initial and original.button_pressed,"Direct choice restores original fitting "+slot)
 		check(lab.draft()==initial_draft and lab.store.profile==lab_profile_before and not lab._packet_load_pending,"Direct choices preserve exact nonbanking profile and source boundary")
+		# Both components are actual current nonbanking loaners. Teach the
+		# rank-five pickup timing as well as reach for either direct Rig path.
+		var rig_picker:OptionButton=lab.pickers.utility
+		var rig_path:OptionButton=lab.pickers.utility_path
+		var rig_original_utility:=rig_picker.selected
+		var rig_original_path:=rig_path.selected
+		check("flux_regulator" in lab.store.profile.owned_modules and "quick_charge_cell" in lab.store.profile.owned_modules,"Both Rig timing components are actual Lab loaners")
+		for i in rig_picker.item_count:
+			if rig_picker.get_item_metadata(i)==loaner_contract.Utility.RIG:
+				rig_picker.get_popup().index_pressed.emit(i);break
+		for i in [1,2]:
+			var path:String=loaner_contract.PATHS[i]
+			var direct:Button=lab.path_buttons.utility[i]
+			lab_scroll.ensure_control_visible(direct);await process_frame;await process_frame
+			check(not direct.disabled and lab_scroll.get_global_rect().encloses(direct.get_global_rect()),"Actual loaned Rig path selectable and visible "+path)
+			if scale in [100,150]:await keyboard_activate(direct)
+			else:await click(direct)
+			var detail:Label=lab.path_effects.utility
+			var expected:=rig_loaner_expected(path)
+			check(rig_path.get_selected_metadata()==path and direct.button_pressed and detail.text==expected and rig_path.tooltip_text==expected and rig_path.accessibility_description==expected and direct.tooltip_text==expected and direct.accessibility_description==expected,"Actual loaned Rig "+path+" shows its distinct reach and rank-five timing")
+			lab_scroll.ensure_control_visible(detail);await process_frame;await process_frame
+			check(lab_scroll.get_global_rect().encloses(detail.get_global_rect()),"Actual loaned Rig effect fully readable "+path)
+			if scale==175:await capture_panel("test-lab-rig-"+path+"-175")
+			check(lab.store.profile==lab_profile_before and not lab._packet_load_pending and lab.packet_preview.is_empty(),"Actual Rig selection only changes prospective practice fitting")
+		rig_picker.get_popup().index_pressed.emit(rig_original_utility)
+		rig_path.get_popup().index_pressed.emit(rig_original_path)
+		check(lab.draft()==initial_draft and lab.store.profile==lab_profile_before,"Actual Rig selection restores exact original draft and profile")
 		if direct_paths.has("utility") and direct_paths.utility.size()==3:
 			var utility:OptionButton=lab.pickers.utility
 			var previous_utility:int=utility.selected

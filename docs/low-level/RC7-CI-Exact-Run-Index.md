@@ -83,3 +83,34 @@ run job identity, duplicate jobs, multiple active runs, missing
 aggregates, failed/skipped jobs, and stale completion observations.
 The existing fast Python step checks this observation contract;
 no new mandatory Windows job or test reduction.
+
+## Native exact-head job receipt binding (cycle 15)
+
+For a stronger independent observation, export each selected run's complete
+authenticated REST job list from
+`/repos/mmilja/project-starfall/actions/runs/<exact-run-id>/jobs?filter=latest&per_page=100`.
+Retain the complete `total_count` and every page if needed. Run the existing
+index with `--strict-job-receipts` and the same exact selected run-ID map.
+It verifies the full native job count, positive unique job IDs, exact run
+URL, head SHA, head branch, workflow name and numbered run attempt. A newer
+attempt with only earlier-attempt job rows cannot confirm success. A complete
+latest list may retain earlier successful job receipts during a partial
+rerun, provided at least one receipt belongs to the selected current attempt;
+earlier non-success receipts are rejected. This is a conservative observation
+of the supplied authenticated list, not authorization to rerun or merge. No
+additional test execution or workflow mutation is requested. Compact connector
+exports remain supported but explicitly report `compact_exact_run_only`:
+there is no independent head or attempt binding when those fields are absent.
+
+Cycle 6 exact historical main candidate head
+`360fd8bd3d24af8ce18b2ffc01e7bb02f210ba7b` replayed with full public
+REST job lists: all seven selected workflows, 43 of 43 original job receipts,
+every receipt at the exact head, branch, workflow, URL and first run attempt;
+seven confirmed successes. In an intermediate refresh the certification run
+list was stale while its job had succeeded, correctly reported as awaiting
+run confirmation until a fresh exact list was fetched. Ten focused tests pass,
+including native identity/count/duplicates, old-attempt stale evidence,
+partial-rerun receipt cases, complete pagination, queued empty observations,
+and all previous gap/ambiguity/failure tests. The partial-rerun cases are
+unit fixtures, not a claim that a real rerun was performed. No proof is
+duplicated or removed.

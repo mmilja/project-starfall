@@ -157,6 +157,17 @@ jobs:
           test "$(grep -c '^E05 MOVED CARRIER owned=' "$RUNNER_TEMP/ranked-carrier.log")" -eq 2
           if grep -Eq '^SCRIPT ERROR:|^ERROR:' "$RUNNER_TEMP/ranked-carrier.log"; then exit 1; fi
 
+      - name: Verify actual loaned Standard Rig physical rank-five pickup timing
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/lab-rig-timing-profile"
+          XDG_DATA_HOME="$RUNNER_TEMP/lab-rig-timing-profile" XDG_CONFIG_HOME="$RUNNER_TEMP/lab-rig-timing-profile" XDG_CACHE_HOME="$RUNNER_TEMP/lab-rig-timing-profile" \
+            "$GODOT_EXACT" --headless --main-pack "$RUNNER_TEMP/menu-pack/ProjectStarfall.pck" --fixed-fps 60 --script "$GITHUB_WORKSPACE/tools/rc7_lab_rig_timing_probe.gd" 2>&1 | tee "$RUNNER_TEMP/lab-rig-timing.log"
+          grep -q '^RC7 LAB RIG TIMING failures=0$' "$RUNNER_TEMP/lab-rig-timing.log"
+          test "$(grep -c '^RC7 LAB RIG [AB] fall=' "$RUNNER_TEMP/lab-rig-timing.log")" -eq 2
+          if grep -Eq '^SCRIPT ERROR:|^ERROR:' "$RUNNER_TEMP/lab-rig-timing.log"; then exit 1; fi
+
       - name: Verify genuine current Hive rig carrier and recovery captions
         shell: bash
         run: |
