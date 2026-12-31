@@ -1491,7 +1491,7 @@ func _setting_slider(parent: Control, key: String, help: String, value: float, m
 			var muted:=bus>=0 and AudioServer.is_bus_mute(bus)
 			sample_status.text="" if audible else ("Volume muted. Raise it to hear the sample." if muted else "Sample unavailable.")
 			sample_status.visible=not audible
-			if not audible:_ensure_audition_feedback_visible.call_deferred(sample_status)
+			if not audible:_ensure_audition_feedback_visible.call_deferred(sample_status,sample)
 			sample.accessibility_description=_audition_description(key)+(" "+sample_status.text if not audible else "")
 			sample.tooltip_text=sample.accessibility_description)
 	if is_instance_valid(follow):
@@ -1533,8 +1533,8 @@ func _setting_slider(parent: Control, key: String, help: String, value: float, m
 		drag.active = false)
 
 
-func _ensure_audition_feedback_visible(status:Label)->void:
-	if is_instance_valid(status) and status.visible and _menu_scroll.is_ancestor_of(status):_menu_scroll.ensure_control_visible(status)
+func _ensure_audition_feedback_visible(status:Label,origin:Button)->void:
+	if is_instance_valid(status) and status.visible and _menu_scroll.is_ancestor_of(status) and is_instance_valid(origin) and origin.has_focus() and settings_open and settings_page=="Audio":_menu_scroll.ensure_control_visible(status)
 
 
 func _private_settings(page: String, focus_name: String) -> void:

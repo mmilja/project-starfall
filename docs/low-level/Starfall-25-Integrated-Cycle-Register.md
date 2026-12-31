@@ -127,6 +127,12 @@ Exact candidate 15ef30d9b3fadc1a152e09c583a184c7dcbb9918 merged as e7289b8fbe69f
 
 Exact candidate 086bf92997bac7abac01144fb8bf1de640b905c6 merged as d6c57cc08bd42c435fe4ef1297a0ad205d8ef7dd, exact main tree 5aa5b59fbc1ed3d7a43be7635ae3905b6c7812da. [PR #596](https://github.com/mmilja/project-starfall/pull/596): 43/43 mandatory jobs including24/24 full Windows, focus53037965257 full53037975242 menu53037975369 native53037975372 cert53037975574 predecessor53037975428 reference53037975450. Native UI8127/0, exported7936/0, fourteen actual pending acceptance/cancellation outcomes, four truthful Shield choice denied/restored markers, native175 screenshot guard, Results77/0, 48 roots and32 entries. Selector9538/0, all15 focused checks. Full dispatch-to-completion16m54s. No release.
 
-### Cycle 17 — candidate, qualification pending
+### Cycle 17 — verified and merged #597
 
 [Five-track evidence](RC7-Integrated-Cycle-17-Evidence.md): truthful nonbanking result reader names across all modes, 24 actual markers; three alternate stale preset amber denial markers with exact profile and authority preserved; rejected variable graph decode diagnostic. Exported7936/0. Combined label qualifies 43 mandatory jobs; no tuning or release change.
+
+Exact corrected candidate 038dac0d7c6d930b8ad0295042f908f22312a55a merged as bc82ec0dd37300d0d47194ff2e83e87bf7c8dda1, exact main tree8b26b13e2ed61310a880da337ad7a724c99c3128. [PR #597](https://github.com/mmilja/project-starfall/pull/597): first attempt42/43 (native shutdown leak with all functional checks passed); test-only completed audio/final title/boot retirement corrected and strict gate preserved. Exact corrected 43/43 jobs including24/24 full, focus53045685190 full53045685233 menu53045685224 native53045685227 cert53045685182 predecessor53045685189 reference53045685220. Native8127/0, exported7936/0, 24 actual names, three truthful stale preset markers, eight native captures, both retirement checks true, Results77/0, 48 roots and32 entries. Selector9538/0, all13 focused checks. Full gate completed22:23 UTC. No release.
+
+### Cycle 18 — candidate, qualification pending
+
+[Five-track evidence](RC7-Integrated-Cycle-18-Evidence.md): correct deferred audition and roadmap focus scroll, unavailable Shield/Focus Stock comparisons; 16 targeted baseline defects corrected, exported7936/0. C17 verified test-only cleanup retained. Rejected startup deferral that worsened first Hangar latency. Combined label qualifies all43 jobs. No tuning or release change.

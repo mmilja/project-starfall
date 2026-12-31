@@ -119,7 +119,7 @@ static func recovery_roadmap(parent:BoxContainer,store:Node,scale_percent:int)->
 						first=row as Control
 						break
 				if first==null:first=panel.find_child("RecoveryEmpty",true,false) as Control
-				if ancestor is ScrollContainer and first!=null:reveal_disclosure_item(ancestor,opener,first))
+				if ancestor is ScrollContainer and first!=null:reveal_disclosure_item(ancestor,opener,first,true))
 	return opener
 
 
@@ -749,8 +749,8 @@ static func _secondary_stats(id:String,path:String)->String:
 static func _utility_stats(id:String,draft:Dictionary,owned:Array=[])->String:
 	var path:String=draft.get("utility_path","Stock")
 	var label:=module_label(id)+" "+path
-	if path=="Stock":return label+" (%d%% steering)"%roundi(Fit.Utility.ENGINE_A[0]*100) if id==Fit.Utility.ENGINE else label
 	if path not in Fit.UTILITY_PATHS.get(id,[]):return label+" (unavailable)"
+	if path=="Stock":return label+" (%d%% steering)"%roundi(Fit.Utility.ENGINE_A[0]*100) if id==Fit.Utility.ENGINE else label
 	if id in [Fit.Utility.Focus.ID,Fit.Utility.Vector.ID] and draft.gear.primary=="threadbeam":return label+" (incompatible)"
 	if id==Fit.Utility.Induction.ID and (draft.get("secondary_path","Stock")!="Stock" or not Fit.Utility.Induction.supports(draft.gear.secondary)):return label+" (incompatible)"
 	match id:
