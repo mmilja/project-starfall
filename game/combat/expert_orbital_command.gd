@@ -3,7 +3,7 @@ extends "res://combat/terminal_encounter.gd"
 ## X08 dual-flank command craft. Center is exposed only after an actual
 ## optional support interrupt or a real committed side-lane attack.
 const Ceramic := preload("res://rc/ceramic_hardpoints.gd")
-const CERAMIC_HULL := preload("res://rc/art/flagships/expert_orbital_command.webp")
+@onready var _ceramic_hull := load("res://rc/art/flagships/expert_orbital_command.webp") as Texture2D
 
 enum Phase { TELL, EARLY_APPROACH, COMMITTED, OPEN }
 const CORE_CENTER := Vector2(360,330)
@@ -101,7 +101,7 @@ func proof()->Dictionary:
 
 func _draw()->void:
 	var high: bool = threat_visual().get("High contrast", false)
-	draw_texture_rect(CERAMIC_HULL,Rect2(Vector2(130,225),Vector2(460,177)),false)
+	draw_texture_rect(_ceramic_hull,Rect2(Vector2(130,225),Vector2(460,177)),false)
 	for i in 2:
 		var at:Vector2=SUPPORTS[i]
 		Ceramic.rack(self,at,target_radius(i+1),hp[i+1]>0,exposed(i+1),phase==Phase.TELL and i==active_side,high)

@@ -1,5 +1,7 @@
 extends "res://combat/terminal_encounter.gd"
 
+@onready var _ceramic_hull := load("res://rc/art/flagships/expert_armada_admiral.webp") as Texture2D
+
 const ArmadaFittings := preload("res://rc/armada_fittings.gd")
 
 ## New final command craft with an actual conditional flank opening.
@@ -133,7 +135,7 @@ func _draw()->void:
 	var visual:Dictionary=get_node("/root/LocalProfile").profile.settings if is_inside_tree() else {}
 	var ink:=Color.WHITE if visual.get("High contrast",false) else Color("ffcf81")
 	var core:=target_center(0)
-	draw_texture_rect(preload("res://rc/art/flagships/expert_armada_admiral.webp"),Rect2(Vector2(142,235),Vector2(436,225)),false)
+	draw_texture_rect(_ceramic_hull,Rect2(Vector2(142,235),Vector2(436,225)),false)
 	for part in [1,2]:
 		var at:=target_center(part)
 		var active:bool=(phase==Phase.COMMAND and part==side+1) or (phase==Phase.RELAY and part==2-side)

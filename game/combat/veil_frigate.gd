@@ -1,5 +1,7 @@
 extends "res://combat/terminal_encounter.gd"
 
+@onready var _ceramic_hull := load("res://rc/art/flagships/veil_frigate.webp") as Texture2D
+
 const VeilFittings := preload("res://rc/veil_fittings.gd")
 
 enum Part { CORE, EMITTER }
@@ -116,9 +118,9 @@ func _draw_rc2_frigate()->void:
 	# Covered remains non-targetable and visually subdued. Marked is
 	# a readable physical reveal at the actual selected beacon, not a decoy.
 	if phase==Phase.COVERED:
-		draw_texture_rect(preload("res://rc/art/flagships/veil_frigate.webp"),Rect2(core+Vector2(-104,-55),Vector2(208,94)),false,Color(0.7,0.65,0.87,0.26))
+		draw_texture_rect(_ceramic_hull,Rect2(core+Vector2(-104,-55),Vector2(208,94)),false,Color(0.7,0.65,0.87,0.26))
 		return
-	draw_texture_rect(preload("res://rc/art/flagships/veil_frigate.webp"),Rect2(core+Vector2(-104,-55),Vector2(208,94)),false)
+	draw_texture_rect(_ceramic_hull,Rect2(core+Vector2(-104,-55),Vector2(208,94)),false)
 	var target_color:=CORE if exposed(Part.CORE) else Color("7184a1")
 	var visual := threat_visual()
 	var fitting_ink := Color.WHITE if visual.get("High contrast",false) else CORE
