@@ -2092,6 +2092,7 @@ func _input(event: InputEvent) -> void:
 					return
 				var caption:String={"steer_left":"Move left","steer_right":"Move right","primary_fire":"Primary weapon","secondary_fire":"Secondary weapon","drill_pause":"Pause / Resume"}.get(action,action.capitalize()) if _current_ceramic() else action.capitalize()
 				_settings_feedback("Already used by %s. Choose another input." % caption)
+				if _current_ceramic():_ensure_settings_feedback_visible.call_deferred()
 				return
 		var settings: Dictionary = get_node("/root/Access").Preferences.sanitized(get_node("/root/LocalProfile").profile.settings)
 		var bindings: Dictionary = settings.get(capture, {}).duplicate()

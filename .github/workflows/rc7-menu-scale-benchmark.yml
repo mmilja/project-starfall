@@ -1,0 +1,58 @@
+name: RC7 optional menu scale scheduling benchmark
+
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: rc7-menu-scale-benchmark-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+# Manual comparative measurement only; no PR-label/event fanout.
+# The mandatory exported-menu step scheduling is untouched.
+jobs:
+  menu-scale-benchmark:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - name: Install exact matching editor
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 2 https://github.com/godotengine/godot-builds/releases/download/4.7.2-stable/Godot_v4.7.2-stable_linux.x86_64.zip -o "$RUNNER_TEMP/godot.zip"
+          unzip -q "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP/godot"
+          godot="$RUNNER_TEMP/godot/Godot_v4.7.2-stable_linux.x86_64"
+          "$godot" --version | grep -q '^4\.7\.2\.stable\.official\.ed1daf0bf$'
+          echo "GODOT_EXACT=$godot" >> "$GITHUB_ENV"
+      - name: Verify comparator and inventory negatives
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m unittest discover -s tools -p test_benchmark_rc7_menu_scale_inventory.py
+          python -m unittest discover -s tools -p test_verify_rc7_fit_source_inventory.py
+      - name: Export matching exact pack and verify original entry and Retry
+        env:
+          HEAD_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$HEAD_SHA"
+          python tools/package_rc7_l42_cyclic.py --godot "$GODOT_EXACT" --output-dir "$RUNNER_TEMP/menu-scale-pack" --pack-only
+      - name: Compare exact 96-case serial and bounded-worker stages in A B B A order
+        env:
+          HEAD_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          python tools/benchmark_rc7_menu_scale_inventory.py --godot "$GODOT_EXACT" --pack "$RUNNER_TEMP/menu-scale-pack/ProjectStarfall.pck" --output "$RUNNER_TEMP/menu-scale-evidence" --expected-head "$HEAD_SHA"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rc7-menu-scale-benchmark-${{ github.sha }}
+          path: |
+            ${{ runner.temp }}/menu-scale-evidence/receipt.json
+            ${{ runner.temp }}/menu-scale-evidence/**/probe.log
+          if-no-files-found: warn
+          retention-days: 7

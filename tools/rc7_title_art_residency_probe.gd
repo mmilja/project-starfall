@@ -40,6 +40,16 @@ func measure()->void:
 	Route.open_normal_title(self,store);await scene_changed;await frames()
 	var title:=current_scene
 	var at_title:=residency();var static_bytes:=Performance.get_monitor(Performance.MEMORY_STATIC)
+	# Optional next-phase check. Preserve the prior C1 diagnostic and its 19
+	# assertions when neither argument is supplied.
+	var args:=OS.get_cmdline_user_args()
+	var expect_deferred:=args.has("--check-default-hull-lazy")
+	var expect_eager:=args.has("--check-default-hull-eager")
+	if expect_deferred and expect_eager:printerr("Select one hull residency arm");quit(2);return
+	var check_hull_residency:=expect_deferred or expect_eager
+	var hull_path:="res://art/orbital/sprites/ships/vanguard.png"
+	var hull_cached:=ResourceLoader.has_cached(hull_path)
+	if check_hull_residency:check(hull_cached!=expect_deferred,"Default hull residency at actual title")
 	var expect_lazy:=not OS.get_cmdline_user_args().has("--baseline")
 	check(at_title==([false,false,false] if expect_lazy else [true,true,true]),"Correct unused art residency at actual title")
 	await enter(title.options.get_node_or_null("Settings") as Button)
@@ -60,7 +70,10 @@ func measure()->void:
 	await frames(3)
 	var after_settings:=residency()
 	check(after_settings==([false,false,false] if expect_lazy else [true,true,true]),"Unused actual warning art releases on Settings exit")
+	var menu_at:=Time.get_ticks_usec()
 	await enter(title.options.get_node_or_null("Campaign") as Button)
+	var menu_ms:float=(Time.get_ticks_usec()-menu_at)/1000.0
+	if check_hull_residency:check(ResourceLoader.has_cached(hull_path)!=expect_deferred,"Campaign overview still does not need the default fitted hull")
 	var open_at:=Time.get_ticks_usec()
 	await enter(title.options.get_node_or_null("StartNormalRouteQualification") as Button)
 	var hangar_ms:float=(Time.get_ticks_usec()-open_at)/1000.0
@@ -75,9 +88,10 @@ func measure()->void:
 	var hull_art:=facts(hull.texture) if hull!=null else {}
 	check(mount.get("path")==PATHS[2] and int(mount.get("rgba_bytes",0))>0,"Actual decoded mount bed")
 	check(mount.get("sha256")=="3acf7970b61f4245b65df70642b45a35aab0e7a4552a3ed58739d1d789fa15ee","Actual mount decoded hash unchanged")
+	if check_hull_residency:check(ResourceLoader.has_cached(hull_path),"Fitted scene acquires exact default texture")
 	check(hull_art.get("sha256")=="2d4fe5fb084505bfd67f11d632052f9e56013bb1509ac104896089d9aef37689","Actual decoded fitted standard hull exact")
 	check(store.profile==before and live.profile==settings_before,"No profile/gear changes during title/settings/Hangar inspection")
-	print("TITLE ART RESIDENCY ",JSON.stringify({"title":at_title,"title_static_bytes":static_bytes,"after_settings":after_settings,"warning":warning,"mount":mount,"hull":hull_art,"hangar_ms_including_frames":hangar_ms,"checks":checks,"failures":failures}))
+	print("TITLE ART RESIDENCY ",JSON.stringify({"title":at_title,"title_static_bytes":static_bytes,"default_hull_cached_at_title":hull_cached,"campaign_ms_including_frames":menu_ms,"after_settings":after_settings,"warning":warning,"mount":mount,"hull":hull_art,"hangar_ms_including_frames":hangar_ms,"checks":checks,"failures":failures}))
 	current_scene.queue_free();await frames();store.free();await frames()
 	print("TITLE ART checks=",checks," failures=",failures)
 	quit(int(failures>0))

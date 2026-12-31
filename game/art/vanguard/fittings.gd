@@ -2,7 +2,10 @@ extends Node2D
 
 const DEFAULT_STYLE := "orbital_standard"
 const STYLES := [DEFAULT_STYLE, "ceramic_patrol", "foundry_fleet", "carbon_circuit", "heatbloom_titanium", "glacier_stencil", "eclipse_wing", "prism_veil", "saffron_guard", "crimson_comet"]
-const STANDARD_HULL := preload("res://art/orbital/sprites/ships/vanguard.png")
+# The packed fittings scene already references this original texture. Keep
+# profile validation and the initial title from acquiring it through this
+# script dependency before an actual fitting panel or ship exists.
+const STANDARD_HULL_PATH := "res://art/orbital/sprites/ships/vanguard.png"
 var _style := ""
 const PRIMARY_SIZES := [Vector2(14, 17), Vector2(16, 19), Vector2(18, 21)]
 const CORE_HARDWARE_PATH := "res://art/vanguard/core_module_hardware.svg"
@@ -68,7 +71,7 @@ func _fit(style: String, gear: Dictionary, tier: int, choices: Dictionary, core_
 	var style_root := "res://art/vanguard/" + style + "/"
 	if _style == style and _gear == gear and _tier == tier and _choices == choices and _core_hardware_active == core_hardware:
 		return
-	var hull := STANDARD_HULL if style == DEFAULT_STYLE else _texture(style_root + "hull/vanguard.png")
+	var hull := _texture(STANDARD_HULL_PATH if style == DEFAULT_STYLE else style_root + "hull/vanguard.png")
 	var resolved := {}
 	for slot in gear:
 		var part: Sprite2D = get_node(str(slot).capitalize())
