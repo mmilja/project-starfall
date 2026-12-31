@@ -1,0 +1,19 @@
+# Cycle 17 preparation: accurate nonbanking results and alternate preset readiness
+
+## Runtime
+
+Actual eight certified Final Armada roots decoded in exact matching C15 diagnostic PCK with fresh original and candidate decoders. Candidate skips only unused pre-assignment read for non-container exact-typed properties, without changing type validation, descriptor checks or post-assignment checks. All original indexed graph signatures, canonical raw graph bytes and re-encoded bytes match; 32 matched ABBA panels, eight roots, zero mismatches. Base-first groups 7.245443s versus 7.753078s (7.01% slower), candidate-first 7.470580s versus 7.146626s (4.34% faster). Reject variable, immaterial speed advantage; no production graph/authority/cache change, no native claim.
+
+## UI
+
+Actual mounted campaign sorties through all four real Hangars and ordinary/isolated Test Lab, with the original presentation-only result entry (no forged outcome or bank). Four UI scales 100/125/150/175; 24 reader markers. The old actual reader falsely announced permanent recovery for all 20 nonbanking cases while visible text correctly denied rewards. Normal's four labels remained correct. Updated the existing reader name only when current and genuinely banking; retain visible text and navigation. Actual keyboard Tab, Down/Up, controller D-pad, pinned actions, profile, rank, gear, source authority all pass before/after. C17 baseline combined probe 23 failures (20 nonbanking labels, three stale presets); candidate 0, all 24 actual names correct. Eight graphical captures and original complete native/independent gate remain required; no release.
+
+## Maintainability
+
+Three actual alternate Hangars with historical generated valid profile and raw stale preset slot 2 containing unknown retired primary previously left green ready while actual launch was disabled. The original authority rejects the unowned ID, and still rejects it. Correct only locked choice early return to provide actual first Fit.inspect denial in amber before invalid preview, preference, or admission work. Actual physical popup keyboard selects the stale option and restores equipped, all locked primary/disabled Launch controls and profile preserved; three truthful statuses at 175%. Normal's existing stale preset test is unchanged. Current valid and historical paths unchanged; full exported candidate UI7,936/0, prior 14 physical preparation tests remain0.
+
+## Gameplay and CI
+
+Physical pickup/reinforcement audit found no independently demonstrated new defect; no gameplay or balance changes. Optional [mode-presentation scheduling experiment](RC7-C17-Mode-Presentation-Experiment.md): exact five V21/V22 source/tactics/cadence commands, same complete Linux log as normalized C7 native source after actual single two-lane observation 171.112s, 18 full clears and 18 bounded partials plus two source assertions. Three units passed. No matched serial/native gain or production schedule adoption; all required checks retained. No additional job; new exact result/preset regression in existing menu and graphical jobs.
+
+Native integration pending all seven original mandatory workflows. Candidate PCK real exported entry and local proofs pass. No protected assets, gameplay changes or public release.
