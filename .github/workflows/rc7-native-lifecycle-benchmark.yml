@@ -248,6 +248,25 @@ jobs:
               if (-not (Test-Path (Join-Path $capture "salvage-effect-$route-$scale.png"))) { throw "Missing effect capture: $route $scale" }
             }
           }
+      - name: Capture actual reserved control conflict feedback
+        if: matrix.mode == 'normal'
+        shell: pwsh
+        run: |
+          $profile = Join-Path $env:RUNNER_TEMP 'native-reserved-binding-profile'
+          $env:APPDATA=$profile; $env:XDG_DATA_HOME=$profile
+          $capture = Join-Path $env:RUNNER_TEMP 'lifecycle-evidence/native-ui'
+          $env:RC7_UI_CAPTURE_DIR=$capture; $env:PERF_FIXTURE=$env:PERF_GENERATED_PROFILE
+          New-Item -ItemType Directory -Force $profile,$capture | Out-Null
+          $script = (Resolve-Path tools/rc7_reserved_binding_probe.gd).Path
+          $pack = Join-Path $env:RUNNER_TEMP 'lifecycle-pack/ProjectStarfall.pck'
+          $log = & "$env:GODOT_EXACT" --audio-driver Dummy --main-pack $pack --fixed-fps 60 --script $script 2>&1
+          $code=$LASTEXITCODE
+          $log | Write-Output
+          $log | Out-File (Join-Path $capture 'reserved-binding.log') -Encoding utf8
+          if ($code -ne 0 -or -not ($log | Select-String '^C22 RESERVED BINDINGS cases=8 checks=84 failures=0$') -or ($log | Select-String '^SCRIPT ERROR:|^ERROR:')) { throw 'Native reserved binding verification failed' }
+          foreach ($kind in @('drill_restart','drill_hitboxes')) {
+            if (-not (Test-Path (Join-Path $capture "reserved-binding-$kind.png"))) { throw "Missing reserved binding capture: $kind" }
+          }
       - name: Capture actual mixed-input salvage identities
         if: matrix.mode == 'normal'
         shell: pwsh
@@ -304,6 +323,8 @@ jobs:
             $log | Write-Output
             $log | Out-File (Join-Path $capture "fit-source-$scale.log") -Encoding utf8
             if ($code -ne 0 -or -not ($log | Select-String '^FIT SOURCE READ failures=0$') -or ($log | Select-String '^SCRIPT ERROR:|^ERROR:') -or @($log | Select-String 'popup=true input_selected=true .* visible=true accessible=true bounds=true arrangement=true .* profile=true').Count -ne 16) { throw "Native fitting source proof failed at $scale" }
+            python tools/verify_rc7_fit_source_inventory.py --scale $scale (Join-Path $capture "fit-source-$scale.log")
+            if ($LASTEXITCODE -ne 0) { throw "Native fitting source inventory failed at $scale" }
           }
           foreach ($mode in @(0,1,2,3)) {
             foreach ($slot in @(0,1)) {

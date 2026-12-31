@@ -2061,6 +2061,10 @@ func _input(event: InputEvent) -> void:
 		var core_controls := _core_controls_active()
 		for action in get_node("/root/Access").ACTIONS:
 			if action != capture and event.is_action(_controls_action(action)):
+				if _current_ceramic() and action in ["drill_restart","drill_hitboxes"]:
+					_settings_feedback(("Restart sortie" if action=="drill_restart" else "Contact overlay")+" is reserved. Choose another input, or cancel with Esc / controller B.")
+					_ensure_settings_feedback_visible.call_deferred()
+					return
 				var caption:String={"steer_left":"Move left","steer_right":"Move right","primary_fire":"Primary weapon","secondary_fire":"Secondary weapon","drill_pause":"Pause / Resume"}.get(action,action.capitalize()) if _current_ceramic() else action.capitalize()
 				_settings_feedback("Already used by %s. Choose another input." % caption)
 				return

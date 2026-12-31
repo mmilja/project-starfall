@@ -516,7 +516,7 @@ func _refresh_path_labels(next:Dictionary)->void:
 		pickers.secondary_path.get_popup().set_item_tooltip(i,FitView._secondary_stats(next.gear.secondary,path))
 		pickers.utility_path.set_item_text(i,path+" · "+utility_caption)
 		var utility_help:=FitView.utility_path_help(next.gear.utility,path)
-		if next.gear.utility in [Fit.Utility.RIG,Fit.Utility.Induction.ID] and path in ["A","B"]:
+		if path in ["A","B"]:
 			var candidate:=next.duplicate(true);candidate.utility_path=path
 			var id:String=next.gear.utility
 			if id==Fit.Utility.RIG or Fit.inspect(store,sector.get_selected_metadata(),candidate,true).ok:

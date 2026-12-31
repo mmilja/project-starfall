@@ -771,7 +771,8 @@ static func _utility_stats(id:String,draft:Dictionary,owned:Array=[])->String:
 			label+=" (+%dpx weapon, +%dpx ammo/score)"%([Fit.Utility.REACH[4],2] if path=="A" else [2,Fit.Utility.REACH[4]])
 			if path=="A":label+= " · weapon fall %dpx/s"%int(Fit.Utility.FLUX_A[4]) if Fit.Utility.FLUX in owned else " · Flux upgrade recoverable"
 			else:label+= " · ammo fall %dpx/s"%int(Fit.Utility.SUPPLY_B[4]) if Fit.Utility.SUPPLY in owned else " · Supply upgrade recoverable"
-		Fit.Utility.Focus.ID:label+=" (%d%% pattern width)"%roundi(Fit.Utility.Focus.width(5,path)*100)
+		Fit.Utility.Focus.ID:
+			label+=(" (%d%% pattern-width factor)" if preload("res://rc/private_scope.gd").cyclic_active() else " (%d%% pattern width)")%roundi(Fit.Utility.Focus.width(5,path)*100)
 		Fit.Utility.Vector.ID:label+=" (%+.0f° heading at right steering)"%rad_to_deg(Fit.Utility.Vector.bias(5,path,1.0))
 		Fit.Utility.SHIELD:label+=" (+%dpx shield reach)"%Fit.Utility.SHIELD_REACH_B[4]
 		Fit.Utility.Induction.ID:

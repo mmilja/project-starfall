@@ -53,6 +53,25 @@ jobs:
           test "$(grep -c '^RANK WHEEL ' "$RUNNER_TEMP/menu-ui.log")" -eq 104
           test "$(grep -c '^LAB SHIELD CHOICE scale=' "$RUNNER_TEMP/menu-ui.log")" -eq 4
           if grep -Eq '^SCRIPT ERROR:|^ERROR:' "$RUNNER_TEMP/menu-ui.log"; then exit 1; fi
+      - name: Verify actual reserved control conflict and cancellation
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/reserved-binding-profile"
+          PERF_FIXTURE="$RUNNER_TEMP/menu-history.save" XDG_DATA_HOME="$RUNNER_TEMP/reserved-binding-profile" XDG_CONFIG_HOME="$RUNNER_TEMP/reserved-binding-profile" XDG_CACHE_HOME="$RUNNER_TEMP/reserved-binding-profile" \
+            "$GODOT_EXACT" --headless --main-pack "$RUNNER_TEMP/menu-pack/ProjectStarfall.pck" --script "$GITHUB_WORKSPACE/tools/rc7_reserved_binding_probe.gd" 2>&1 | tee "$RUNNER_TEMP/reserved-binding.log"
+          grep -q '^C22 RESERVED BINDINGS cases=8 checks=82 failures=0$' "$RUNNER_TEMP/reserved-binding.log"
+          test "$(grep -c '^C22 RESERVED .*truthful=true$' "$RUNNER_TEMP/reserved-binding.log")" -eq 8
+          if grep -Eq '^SCRIPT ERROR:|^ERROR:' "$RUNNER_TEMP/reserved-binding.log"; then exit 1; fi
+      - name: Verify actual four-scale utility preview effects
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/utility-preview-profile"
+          XDG_DATA_HOME="$RUNNER_TEMP/utility-preview-profile" XDG_CONFIG_HOME="$RUNNER_TEMP/utility-preview-profile" XDG_CACHE_HOME="$RUNNER_TEMP/utility-preview-profile" \
+            "$GODOT_EXACT" --headless --main-pack "$RUNNER_TEMP/menu-pack/ProjectStarfall.pck" --fixed-fps 60 --script "$GITHUB_WORKSPACE/tools/rc7_utility_preview_probe.gd" 2>&1 | tee "$RUNNER_TEMP/utility-preview.log"
+          grep -q '^RC7 UTILITY PREVIEW failures=0$' "$RUNNER_TEMP/utility-preview.log"
+          if grep -Eq '^SCRIPT ERROR:|^ERROR:' "$RUNNER_TEMP/utility-preview.log"; then exit 1; fi
       - name: Verify repeated physical acceptance during actual pending preparation
         shell: bash
         run: |
@@ -320,6 +339,7 @@ jobs:
               "$GODOT_EXACT" --headless --main-pack "$RUNNER_TEMP/menu-pack/ProjectStarfall.pck" --script "$GITHUB_WORKSPACE/tools/rc7_fit_source_reading_probe.gd" -- "$scale" 2>&1 | tee "$p/probe.log"
             grep -q '^FIT SOURCE READ failures=0$' "$p/probe.log"
             test "$(grep -c 'popup=true input_selected=true .* visible=true accessible=true bounds=true arrangement=true .* profile=true' "$p/probe.log")" = 16
+            python tools/verify_rc7_fit_source_inventory.py --scale "$scale" "$p/probe.log"
             if grep -Eq '^SCRIPT ERROR:|^ERROR:' "$p/probe.log"; then exit 1; fi
           done
       - name: Verify actual isolated Lab rejects silently truncated seed input

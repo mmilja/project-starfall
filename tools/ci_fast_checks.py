@@ -26,6 +26,12 @@ RC7_PROGRESSION = Path(".github/workflows/rc7-parallel-progression-probe.yml")
 RC7_PROGRESSION_SMOKE = "rc7_parallel_progression_smoke.gd"
 RC7_LOCAL_SMOKES = (
     (Path(".github/workflows/rc7-menu-ui-check.yml"), (
+        "rc7_reserved_binding_probe.gd", "rc7-menu-ui-check", "C22 RESERVED BINDINGS cases=8 checks=82 failures=0",
+        ('mkdir -p "$RUNNER_TEMP/reserved-binding-profile"', "set -euo pipefail"))),
+    (Path(".github/workflows/rc7-menu-ui-check.yml"), (
+        "rc7_utility_preview_probe.gd", "rc7-menu-ui-check", "RC7 UTILITY PREVIEW",
+        ('mkdir -p "$RUNNER_TEMP/utility-preview-profile"', "set -euo pipefail"))),
+    (Path(".github/workflows/rc7-menu-ui-check.yml"), (
         "rc7_seed_input_probe.gd", "rc7-menu-ui-check", "LAB SEED INPUT native_paste=false checks=7 failures=0",
         ('p="$RUNNER_TEMP/lab-seed-input"', "set -euo pipefail"))),
     (Path(".github/workflows/rc7-menu-ui-check.yml"), (
