@@ -115,6 +115,12 @@ Exact candidate 9f4d36e7c726d55e8b086c035074c0d26d331f1d merged as f7d83fd94e284
 
 Exact candidate bbf5e494d9452c9a25b1e436e382371197b9e068 merged as 0d0b703669ec763e56ef8e2994c2031d9c0d3298, exact main tree 3e92984ea047c8a58ae8493f1f426969fe0546a9. [PR #594](https://github.com/mmilja/project-starfall/pull/594): 43/43 mandatory jobs including 24/24 full Windows, focus53030131478 full53030141202 menu53030141492 native53030141509 cert53030141223 predecessor53030141436 reference53030141613. Native UI8048/0, exported7860/0, exactly104 actual rank-wheel cases each, actual fitting preference retry failures0, Results77/0, 48 roots and32 entries. Selector9538/0, all15 focused checks. First combined label:62 workflow records, seven required active successful workflows. Full dispatch-to-completion16m15s; no causal speed claim. No release.
 
-### Cycle 15 — candidate, qualification pending
+### Cycle 15 — verified and merged #595
 
 [Five-track evidence](RC7-Integrated-Cycle-15-Evidence.md): truthful Standard Rig timing in Lab, actual rank-five physical pickup probe, strict 43 CI receipts, nested source signature profiling with unchanged game source, exported7908/0. Combined label qualifies all mandatory jobs. No tuning or release change.
+
+Exact candidate 15ef30d9b3fadc1a152e09c583a184c7dcbb9918 merged as e7289b8fbe69f000cdb6ae3ae8fe5431d79cdf4c, exact main tree 59cd76209484ee4c0c7d8afacd1d07429e11f156. [PR #595](https://github.com/mmilja/project-starfall/pull/595): 43/43 mandatory jobs including24/24 full Windows, focus53034059471 full53034068564 menu53034068887 native53034069051 cert53034069014 predecessor53034069115 reference53034069024. Native UI8098/0, exported7908/0, real rank-five Rig A140px/s B245px/s reach8/2, timing failures0, native A/B175 screenshot guard, Results77/0, 48 roots and32 entries. Selector9538/0, ten exact CI receipt mutation tests and all14 focused checks. Full dispatch-to-completion16m48s. No release.
+
+### Cycle 16 — candidate, qualification pending
+
+[Five-track evidence](RC7-Integrated-Cycle-16-Evidence.md): actual pending Accept/Cancel input ownership with Enter mapped to Pause, fourteen repeat/cancel cases; truthful unavailable Shield Stock fitting and B guidance; rejected slower signature alternatives. Exported7936/0. Combined label qualifies 43 mandatory jobs. No tuning or release change.

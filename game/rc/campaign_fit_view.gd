@@ -623,6 +623,8 @@ static func utility_incompatibility(draft: Dictionary, fallback: String) -> Stri
 		"Shield Carrier A opens a fourth slot; rejected. Retrieval B retains the cap of three.":
 			return "Choose B for easier shield pickup collection. Shield capacity stays at three."
 		"This utility has no admitted Core role for that path. Select its candidate A/B or a compatible stock utility.":
+			if draft.utility_path=="Stock" and draft.gear.utility==Fit.Utility.SHIELD:
+				return "Choose B for easier shield pickup collection. Shield capacity stays at three."
 			if draft.utility_path=="Stock" and draft.gear.utility in Fit.UTILITY_PATHS:
 				return "Choose A or B to use " + module_label(draft.gear.utility) + " in Core."
 	return fallback

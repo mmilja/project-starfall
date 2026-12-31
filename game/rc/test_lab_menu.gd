@@ -195,6 +195,9 @@ func _input(event:InputEvent)->void:
 		if menu_input.owns_navigation_key(self,event) or menu_input.owns_left_pointer(self,event):return
 		if event is InputEventKey:
 			var focused:=get_viewport().gui_get_focus_owner()
+			if event.is_action("ui_accept") and ((_launch_pending and focused==launch) or (_packet_load_pending and focused==load_packets)):
+				get_viewport().set_input_as_handled()
+				return
 			if focused is LineEdit and focused.editable and is_ancestor_of(focused):return
 			if event.is_action("ui_accept") and focused is BaseButton and not focused.disabled and focused.is_visible_in_tree() and is_ancestor_of(focused):return
 		if event is InputEventMouseButton and event.button_index in [MOUSE_BUTTON_WHEEL_UP,MOUSE_BUTTON_WHEEL_DOWN]:
@@ -313,6 +316,10 @@ func _refresh_path_buttons(next:Dictionary)->void:
 				button.disabled=not available
 				button.tooltip_text=help
 				button.accessibility_description=("Unavailable. " if not available else "")+help
+				if slot=="utility" and selected:
+					path_effects[slot].text=button.accessibility_description
+					picker.accessibility_description=button.accessibility_description
+					picker.tooltip_text=button.accessibility_description
 
 func _refresh_boss_hint()->void:
 	if not Scope.cyclic_active():return

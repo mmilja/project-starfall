@@ -9,6 +9,8 @@ var _surface:ColorRect
 var _close:Callable
 var _released:=false
 var _occluded_menu_panel:ColorRect
+var _pending_accept:BaseButton
+var _is_accept_pending:Callable
 
 func build(underlay:Node,scale:int)->Dictionary:
 	process_mode=Node.PROCESS_MODE_ALWAYS
@@ -67,6 +69,10 @@ func _suppress(node:Node)->void:
 func set_close(callback:Callable)->void:
 	_close=callback
 
+func set_pending_accept(button:BaseButton,is_pending:Callable)->void:
+	_pending_accept=button
+	_is_accept_pending=is_pending
+
 func _input(event:InputEvent)->void:
 	if _released or not _close.is_valid():return
 	if event.is_pressed() and not event.is_echo() and (event.is_action("ui_cancel") or event.is_action("drill_pause")):
@@ -85,6 +91,9 @@ func _input(event:InputEvent)->void:
 		# input while an editable field owns focus; Escape/B still cancel.
 		if preload("res://rc/private_scope.gd").cyclic_active() and event is InputEventKey and not event.is_action("ui_cancel"):
 			var focused:=get_viewport().gui_get_focus_owner()
+			if event.is_action("ui_accept") and focused==_pending_accept and _is_accept_pending.is_valid() and _is_accept_pending.call():
+				get_viewport().set_input_as_handled()
+				return
 			if focused is LineEdit and focused.editable and is_ancestor_of(focused):return
 			# As in the Normal Hangar, an enabled focused button owns UI
 			# Accept even when the same key is assigned to flight pause.

@@ -446,6 +446,7 @@ func _build_briefing(scene:Node,route:String,draft:Dictionary,admit:Callable,ope
 		if child is OptionButton:
 			child.get_popup().add_theme_font_size_override("font_size",roundi(18*scale/100.0) if Scope.cyclic_active() else int(18*scale/100.0))
 	var launch_text:=launch.text
+	if current:_panel.call("set_pending_accept",launch,func():return pending[0])
 	launch.pressed.connect(func():
 		if pending[0]:return
 		var requested:Dictionary=validate.call()
