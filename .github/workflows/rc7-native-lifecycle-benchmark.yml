@@ -304,6 +304,8 @@ jobs:
             $log | Write-Output
             $log | Out-File (Join-Path $capture "fit-source-$scale.log") -Encoding utf8
             if ($code -ne 0 -or -not ($log | Select-String '^FIT SOURCE READ failures=0$') -or ($log | Select-String '^SCRIPT ERROR:|^ERROR:') -or @($log | Select-String 'popup=true input_selected=true .* visible=true accessible=true bounds=true arrangement=true .* profile=true').Count -ne 16) { throw "Native fitting source proof failed at $scale" }
+            python tools/verify_rc7_fit_source_inventory.py --scale $scale (Join-Path $capture "fit-source-$scale.log")
+            if ($LASTEXITCODE -ne 0) { throw "Native fitting source inventory failed at $scale" }
           }
           foreach ($mode in @(0,1,2,3)) {
             foreach ($slot in @(0,1)) {

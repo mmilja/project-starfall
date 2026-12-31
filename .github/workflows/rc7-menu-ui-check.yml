@@ -320,6 +320,7 @@ jobs:
               "$GODOT_EXACT" --headless --main-pack "$RUNNER_TEMP/menu-pack/ProjectStarfall.pck" --script "$GITHUB_WORKSPACE/tools/rc7_fit_source_reading_probe.gd" -- "$scale" 2>&1 | tee "$p/probe.log"
             grep -q '^FIT SOURCE READ failures=0$' "$p/probe.log"
             test "$(grep -c 'popup=true input_selected=true .* visible=true accessible=true bounds=true arrangement=true .* profile=true' "$p/probe.log")" = 16
+            python tools/verify_rc7_fit_source_inventory.py --scale "$scale" "$p/probe.log"
             if grep -Eq '^SCRIPT ERROR:|^ERROR:' "$p/probe.log"; then exit 1; fi
           done
       - name: Verify actual isolated Lab rejects silently truncated seed input
