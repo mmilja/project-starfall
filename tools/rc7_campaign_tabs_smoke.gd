@@ -419,6 +419,7 @@ func check_fixed_header(shell:Node,launch:Button,back:Button,scroll:ScrollContai
 	check("Tier 30 artwork preview" in preview.accessibility_description,"Rank preview announces actual displayed tier")
 	rank.value=original_rank
 	check("Tier %d artwork preview"%roundi(original_rank) in preview.accessibility_description,"Restored preview announces original tier")
+	await probe_rank_wheel(rank,scroll,back,func():return [preview.get("preview_tier"),preview.accessibility_description,source.get_selected_metadata(),primary.find_child("RoleSummary",true,false).text],"Hangar "+str(launch.name)+" scale "+str(root.get_node("LocalProfile").profile.settings.get("UI scale",100)))
 
 	var scale:int=root.get_node("LocalProfile").profile.settings.get("UI scale",100)
 	if scale==100:
@@ -494,14 +495,59 @@ func check_rank_editor_pause(live:Node,scale:int,alternate:bool)->void:
 # Use the genuine wheel event in window coordinates, including motion
 # for native pointer routing. A scrolling menu body takes precedence over
 # a remapped gameplay pause on that same wheel.
-func wheel_down_at(control:Control,fraction:Vector2)->void:
+func wheel_down_at(control:Control,fraction:Vector2,direction:MouseButton=MOUSE_BUTTON_WHEEL_DOWN)->void:
 	var point:=control.get_viewport().get_screen_transform()*control.get_global_transform_with_canvas()*(control.size*fraction)
 	var motion:=InputEventMouseMotion.new();motion.position=point;motion.global_position=point
 	Input.parse_input_event(motion);await process_frame
-	var event:=InputEventMouseButton.new();event.button_index=MOUSE_BUTTON_WHEEL_DOWN;event.position=point;event.global_position=point;event.factor=1.0;event.pressed=true
+	var event:=InputEventMouseButton.new();event.button_index=direction;event.position=point;event.global_position=point;event.factor=1.0;event.pressed=true
 	Input.parse_input_event(event);await process_frame
-	event=InputEventMouseButton.new();event.button_index=MOUSE_BUTTON_WHEEL_DOWN;event.position=point;event.global_position=point;event.pressed=false
+	event=InputEventMouseButton.new();event.button_index=direction;event.position=point;event.global_position=point;event.pressed=false
 	Input.parse_input_event(event);await process_frame;await process_frame
+
+
+func probe_rank_wheel(rank:SpinBox,scroll:ScrollContainer,outside:Button,facts:Callable,tag:String)->void:
+	var live:=root.get_node("LocalProfile")
+	var editor:=rank.get_line_edit()
+	var original_rank:=rank.value
+	var original_pos:=scroll.scroll_vertical
+	var original_focus:=root.gui_get_focus_owner()
+	var original_profile:Dictionary=live.profile.duplicate(true)
+	var original_bytes:=FileAccess.get_file_as_bytes(live.save_path)
+	var original_career:Dictionary=store.profile.duplicate(true)
+	var expected=facts.call()
+	rank.value=clampf(10,rank.min_value+1,rank.max_value-1)
+	await process_frame;await process_frame
+	var midpoint:=rank.value
+	for focused in [false,true]:
+		for arrow in [false,true]:
+			rank.value=midpoint
+			if focused:editor.grab_focus()
+			else:outside.grab_focus()
+			await process_frame;await process_frame
+			scroll.ensure_control_visible(rank);await process_frame;await process_frame
+			var editor_before:=editor.text
+			var actual_before=facts.call()
+			var bounds:=scroll.get_global_rect()
+			var target:Control=rank if arrow else editor
+			var fraction:=Vector2(.97,.5) if arrow else Vector2(.5,.5)
+			var point:=target.get_viewport().get_screen_transform()*target.get_global_transform_with_canvas()*(target.size*fraction)
+			var motion:=InputEventMouseMotion.new();motion.position=point;motion.global_position=point
+			Input.parse_input_event(motion);await process_frame;await process_frame
+			var hover:=root.gui_get_hovered_control()
+			var case_tag:=tag+" focus="+str(focused)+" arrow="+str(arrow)
+			check(bounds.encloses(rank.get_global_rect()) and editor.has_focus()==focused and hover!=null and (hover==rank or rank.is_ancestor_of(hover)),"Actual visible hovered rank input and focus "+case_tag)
+			var pos:=scroll.scroll_vertical;var bar:=scroll.get_v_scroll_bar();var maximum:=maxi(0,roundi(bar.max_value-bar.page));var room_down:=maximum-pos;var room_up:=pos
+			var direction:MouseButton=MOUSE_BUTTON_WHEEL_DOWN if room_down>=room_up else MOUSE_BUTTON_WHEEL_UP
+			await wheel_down_at(target,fraction,direction)
+			print("RANK WHEEL ",case_tag," value=",midpoint,"->",rank.value," text=",editor_before,"->",editor.text," pos=",pos,"->",scroll.scroll_vertical," room=",maxi(room_down,room_up)," hovered=",hover)
+			check(rank.value==midpoint and editor.text==editor_before and facts.call()==actual_before and editor.has_focus()==focused and live.profile==original_profile and FileAccess.get_file_as_bytes(live.save_path)==original_bytes and store.profile==original_career,"Actual rank wheel leaves reading/entry/selection and profile unchanged "+case_tag)
+			if maxi(room_down,room_up)>=2:check(scroll.scroll_vertical>pos if direction==MOUSE_BUTTON_WHEEL_DOWN else scroll.scroll_vertical<pos,"Actual wheel over visible rank scrolls overflowing body "+case_tag)
+	# Restore original preview/entry values and actual focus/layout so old suite stays exact.
+	rank.value=original_rank
+	if is_instance_valid(original_focus):original_focus.grab_focus()
+	await process_frame;await process_frame
+	scroll.scroll_vertical=original_pos;await process_frame;await process_frame
+	check(rank.value==original_rank and facts.call()==expected and live.profile==original_profile and store.profile==original_career,"Rank wheel witness restores original state "+tag)
 
 func check_pause_wheel_scroll(live:Node,destination:String)->void:
 	var prior:Dictionary=live.profile.settings.duplicate(true)
@@ -2188,6 +2234,7 @@ func verify()->void:
 		if lab==title:break
 		check(lab.mode.has_focus() and not lab._launch_pending,"Fresh actual Lab Mode focus at scale "+str(scale))
 		check(Scope.lab_store(lab.store) and lab.store!=store,"Actual Lab remains isolated from career")
+		await probe_rank_wheel(lab.rank,lab.page.get_parent() as ScrollContainer,lab.launch.get_parent().get_child(0) as Button,func():return [lab.rank.value,lab.mode.get_selected_metadata(),lab.sector.get_selected_metadata(),lab.draft().duplicate(true),lab.packet_preview.duplicate(true),lab.store.profile.duplicate(true),lab._launch_pending,lab.launch.disabled],"Lab scale "+str(scale))
 		check(lab.seed_text.max_length==10 and lab.seed_text.accessibility_description=="Whole number from 1 to 999999999.","Actual seed field domain and full accessibility description")
 		var original_seed_text:String=lab.seed_text.text
 		for boundary in [["0",false],["1",true],["999999999",true],["bad",false]]:
@@ -2484,6 +2531,8 @@ func verify()->void:
 			check(lab.packet.get_item_text(i)==expected,"Original distinct packet variant preserved without raw or duplicated label")
 		lab.load_packets.pressed.emit()
 		check(is_same(preview,lab.packet_preview) and not lab._packet_load_pending,"Reload same exact preview does not rebuild")
+		if scale==175 and not lab.packet_preview.is_empty():
+			await probe_rank_wheel(lab.rank,lab.page.get_parent() as ScrollContainer,lab.launch.get_parent().get_child(0) as Button,func():return [lab.rank.value,lab.mode.get_selected_metadata(),lab.sector.get_selected_metadata(),lab.draft().duplicate(true),lab.packet_preview.duplicate(true),lab.packet.get_selected_metadata().duplicate(true),lab.store.profile.duplicate(true),lab._launch_pending,lab.launch.disabled],"Lab loaded scale 175")
 		if not lab.packet_preview.is_empty():
 			lab.load_packets.grab_focus();await process_frame;await process_frame
 			caption_visible(lab.load_packets)

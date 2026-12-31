@@ -250,6 +250,31 @@ func verify_persistent_fit()->void:
 	isolated.profile=original.duplicate(true)
 	check(Fit.preference_path(isolated).is_empty() and Fit.last_valid_draft(isolated,Fit.ROUTE).is_empty(),"Noncanonical diagnostics cannot consume current saved fit")
 	isolated.free()
+	# Deliberately fail the real optional sidecar write, never the career.
+	var pending:=desired.duplicate(true);pending.secondary_path="B";pending.utility_path="A"
+	check(Fit.inspect(fresh_store,Fit.ROUTE,pending,true).ok,"Actual distinct owned fitting is admissible")
+	var temporary:="%s.%d.tmp"%[path,OS.get_process_id()]
+	var previous_hash:=FileAccess.get_sha256(path)
+	var blocked:=not FileAccess.file_exists(temporary) and not DirAccess.dir_exists_absolute(temporary) and DirAccess.make_dir_absolute(temporary)==OK
+	check(blocked,"Isolated fixture blocks exact temporary sidecar file with its own directory")
+	if blocked:
+		Fit.remember_valid_draft(fresh_store,Fit.ROUTE,pending)
+		check(Fit.last_valid_draft(fresh_store,Fit.ROUTE)==pending and FileAccess.get_sha256(path)==previous_hash and fresh_store.profile==original,"Actual failed preference retains memory, previous disk bytes and career")
+		check(DirAccess.remove_absolute(temporary)==OK,"Remove only isolated fixture's blocker")
+		Fit.remember_valid_draft(fresh_store,Fit.ROUTE,pending)
+		var retry_store:=Store.new();retry_store.save_path=Scope.campaign_path();set_integrated(retry_store);retry_store.profile=original.duplicate(true)
+		check(Fit.last_valid_draft(retry_store,Fit.ROUTE)==pending and retry_store.profile==original,"Actual later identical valid fitting retries sidecar and cold store recall")
+		retry_store.free()
+	var deferred:=Fit.current_draft(fresh_store)
+	var before_deferred:=FileAccess.get_sha256(path)
+	fresh_store.save_path="user://c16-probe/another-profile.save"
+	Fit.remember_valid_draft(fresh_store,Fit.ROUTE,deferred)
+	check(Fit.preference_path(fresh_store).is_empty() and FileAccess.get_sha256(path)==before_deferred and fresh_store.profile==original,"Temporary noncanonical fitting cannot write canonical sidecar")
+	fresh_store.save_path=Scope.campaign_path()
+	Fit.remember_valid_draft(fresh_store,Fit.ROUTE,deferred)
+	var deferred_store:=Store.new();deferred_store.save_path=Scope.campaign_path();set_integrated(deferred_store);deferred_store.profile=original.duplicate(true)
+	check(Fit.last_valid_draft(deferred_store,Fit.ROUTE)==deferred and deferred_store.profile==original,"Same valid selection persists after return to canonical path")
+	deferred_store.free()
 	var file:=FileAccess.open(path,FileAccess.WRITE)
 	file.store_string("{invalid")
 	file.close()

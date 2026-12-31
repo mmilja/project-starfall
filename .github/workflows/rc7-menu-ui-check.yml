@@ -50,6 +50,7 @@ jobs:
           PERF_FIXTURE="$RUNNER_TEMP/menu-history.save" XDG_DATA_HOME="$RUNNER_TEMP/menu-profile" XDG_CONFIG_HOME="$RUNNER_TEMP/menu-profile" XDG_CACHE_HOME="$RUNNER_TEMP/menu-profile" \
             "$GODOT_EXACT" --headless --main-pack "$RUNNER_TEMP/menu-pack/ProjectStarfall.pck" --script "$GITHUB_WORKSPACE/tools/rc7_campaign_tabs_smoke.gd" 2>&1 | tee "$RUNNER_TEMP/menu-ui.log"
           grep -Eq '^CAMPAIGN TABS checks=[0-9]+ failures=0$' "$RUNNER_TEMP/menu-ui.log"
+          test "$(grep -c '^RANK WHEEL ' "$RUNNER_TEMP/menu-ui.log")" -eq 104
           if grep -Eq '^SCRIPT ERROR:|^ERROR:' "$RUNNER_TEMP/menu-ui.log"; then exit 1; fi
       - name: Verify actual settings slider preview and persistence
         shell: bash
@@ -87,6 +88,15 @@ jobs:
             "$GODOT_EXACT" --headless --main-pack "$RUNNER_TEMP/menu-pack/ProjectStarfall.pck" --script "$GITHUB_WORKSPACE/tools/rc7_slider_wheel_probe.gd" 2>&1 | tee "$RUNNER_TEMP/slider-wheel.log"
           grep -q '^TARGET SLIDER WHEEL checks=155 failures=0$' "$RUNNER_TEMP/slider-wheel.log"
           if grep -Eq '^SCRIPT ERROR:|^ERROR:' "$RUNNER_TEMP/slider-wheel.log"; then exit 1; fi
+      - name: Verify optional fitting sidecar retry after actual isolated write failure
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/fit-preference-retry-profile"
+          XDG_DATA_HOME="$RUNNER_TEMP/fit-preference-retry-profile" XDG_CONFIG_HOME="$RUNNER_TEMP/fit-preference-retry-profile" XDG_CACHE_HOME="$RUNNER_TEMP/fit-preference-retry-profile" \
+            "$GODOT_EXACT" --headless --main-pack "$RUNNER_TEMP/menu-pack/ProjectStarfall.pck" --script "$GITHUB_WORKSPACE/tools/rc7_fit_preference_retry_probe.gd" 2>&1 | tee "$RUNNER_TEMP/fit-preference-retry.log"
+          grep -q '^RC7 FIT PREFERENCE RETRY failures=0$' "$RUNNER_TEMP/fit-preference-retry.log"
+          if grep -Eq '^SCRIPT ERROR:|^ERROR:' "$RUNNER_TEMP/fit-preference-retry.log"; then exit 1; fi
       - name: Verify actual current nine-beat practice and prompt changes
         shell: bash
         run: |

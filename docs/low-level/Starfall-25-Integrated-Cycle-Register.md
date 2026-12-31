@@ -103,6 +103,12 @@ Exact candidate ef2a5f5c5a4984c79f33c8f1147f764cf27dc05c merged as 2fee77e59c518
 
 Exact candidate 715546712d89397991b9ce69f4f58c182d5e75ab merged as 74670cf570876b6c1fb92c83cc6ed43dcd7c56a7, exact main tree 8c3ae6235e3408d927abbdf1e9ff0148d16bc4ee. [PR #592](https://github.com/mmilja/project-starfall/pull/592): 43/43 mandatory jobs including 24/24 full Windows, focus53023935081 full53023945329 menu53023947287 native53023947790 cert53023947057 predecessor53023947804 reference53023948062. Native UI7694/0, exported7506/0, actual physical slider155/0 across20 combinations, Results77/0, four real selected practice boss-source witnesses, cert48 roots and32 entries. Full dispatch-to-completion 13m06s; latest native worker artifact uploaded19:35:35Z. No release.
 
-### Cycle 13 — candidate, qualification pending
+### Cycle 13 — verified and merged #593
 
 [Five-track evidence](RC7-Integrated-Cycle-13-Evidence.md): corrected actual moved carrier contact for E05 Rail; accessible pending Lab launch/load; combined qualification label selector 9538/0, prior individual selectors retained, C13 qualified using original labels. Rejected inconsistent ingress diagnostic; no tuning. Local exported7522/0.
+
+Exact candidate 9f4d36e7c726d55e8b086c035074c0d26d331f1d merged as f7d83fd94e2843a5fe8d0d5ac7ee0594368d26db, exact main tree ea8b0375963ed3d356e655a9498341f4c63a94a9. [PR #593](https://github.com/mmilja/project-starfall/pull/593): 43/43 mandatory jobs including 24/24 full Windows, focus53026632901 full53026735490 menu53026736759 native53026736102 cert53026735511 predecessor53026737078 reference53026737729. Native UI7710/0, exported7522/0, Results77/0, actual E05 moved carrier unowned6→3/follower6→6 and owned6→3/follower6→3, 48 roots and32 entries. Selector9538/0, all 17 focused checks; full dispatch-to-completion18m09s. No release.
+
+### Cycle 14 — candidate, qualification pending
+
+[Five-track evidence](RC7-Integrated-Cycle-14-Evidence.md): actual focused rank editor wheel ownership 104 physical cases, canonical optional fitting preference sidecar retry, strict raw certified timing coverage; no gameplay or tuning change. Exported7860/0. Combined qualification label to run the same 43 jobs; optional renderer diagnostic omitted during backlog.

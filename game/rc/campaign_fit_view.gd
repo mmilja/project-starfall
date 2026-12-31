@@ -55,7 +55,7 @@ static func preview_row(parent: BoxContainer, scale_percent: int, rank: int, on_
 			fitting.add_theme_color_override("font_color",Console.CYAN)
 		var title:=_label(controls,"Weapon tier · preview only" if current else "Preview only · weapon tier",scale_percent)
 		title.add_theme_color_override("font_color",Console.CYAN)
-	var spinner := SpinBox.new()
+	var spinner:SpinBox = preload("res://ui/menu_rank_spin_box.gd").new() if preload("res://rc/private_scope.gd").cyclic_active() else SpinBox.new()
 	spinner.name = "PreviewWeaponTier"
 	spinner.min_value = 1
 	spinner.max_value = 30

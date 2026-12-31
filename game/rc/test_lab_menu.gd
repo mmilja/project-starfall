@@ -102,7 +102,7 @@ func _ready() -> void:
 	packet_hint=Label.new();packet_hint.name="LabPacketHint";packet_hint.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;packet_hint.add_theme_color_override("font_color",_lab_copy_color(ThemeRC.MUTED));packet_controls.add_child(packet_hint)
 	packet_controls.hide()
 	_section("Entry weapon tier", "rank", scale)
-	rank=SpinBox.new();rank.min_value=1;rank.max_value=Lab.current_rank_cap(mode.get_selected_metadata());rank.value=3;rank.step=1;page.add_child(rank)
+	rank=preload("res://ui/menu_rank_spin_box.gd").new() if Scope.cyclic_active() else SpinBox.new();rank.min_value=1;rank.max_value=Lab.current_rank_cap(mode.get_selected_metadata());rank.value=3;rank.step=1;page.add_child(rank)
 	_section("Loaner equipment", "hangar", scale)
 	for slot in ["primary","secondary","utility"]:
 		pickers[slot] = _choice(slot.capitalize(),Fit.Modules.active_slot(slot))
