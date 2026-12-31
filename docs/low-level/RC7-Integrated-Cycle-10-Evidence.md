@@ -11,3 +11,5 @@
 **CI:** new 126-control sweep proof fits existing required job; add actual headless and native rig caption proof and two native practice conflict captures without removing prior assertions, jobs or coverage. Selector 3,110/0; YAML parsed 24 full jobs unchanged. Do not claim optional native scheduler gain or launch extra timing jobs while required backlog exists.
 
 Final local exported integration using exact historical-profile fixture: Campaign Tabs 7,415 checks / 0 failures, isolated package entry passed. Same exact 126 sweep controls also pass through imported source editor (the full Windows job's entry path). Actual disposable Linux source import and documented local-profile smoke command exit zero with separate XDG roots.
+
+**Integrated qualification:** candidate3526616727b79a42c7c5659d22f26471522a4b86 merged d09fa3ad05537cbd98acf555e2ea2d85072cd6d2 with identical tree5be90859e27e76f72330014770f8c72f2291b155. All seven exact runs pass, 43 total jobs, 24/24 full Windows, menu7415/0, native7600/0, Results77/0, sweep126/0, native Rig2/0, 48 roots and 32 actual entries. Actual 175% practice conflict geometry pass. No whole-game speed claim.
