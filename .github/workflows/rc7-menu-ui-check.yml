@@ -75,6 +75,23 @@ jobs:
           test "$(grep -c '^C17 RESULT .*name_ok=true$' "$RUNNER_TEMP/result-preset.log")" -eq 24
           test "$(grep -c '^C17 STALE .*truthful=true' "$RUNNER_TEMP/result-preset.log")" -eq 3
           if grep -Eq '^SCRIPT ERROR:|^ERROR:' "$RUNNER_TEMP/result-preset.log"; then exit 1; fi
+      - name: Verify actual muted audition and roadmap focus and unavailable Stock comparison
+        shell: bash
+        run: |
+          set -euo pipefail
+          for probe in muted_audition_focus invalid_stock_comparison roadmap_focus; do
+            p="$RUNNER_TEMP/$probe-profile"
+            mkdir -p "$p"
+            PERF_FIXTURE="$RUNNER_TEMP/menu-history.save" XDG_DATA_HOME="$p" XDG_CONFIG_HOME="$p" XDG_CACHE_HOME="$p" \
+              "$GODOT_EXACT" --headless --main-pack "$RUNNER_TEMP/menu-pack/ProjectStarfall.pck" --script "$GITHUB_WORKSPACE/tools/rc7_${probe}_probe.gd" 2>&1 | tee "$RUNNER_TEMP/$probe.log"
+            if grep -Eq '^SCRIPT ERROR:|^ERROR:' "$RUNNER_TEMP/$probe.log"; then exit 1; fi
+          done
+          grep -q '^TARGET AUDITION checks=89 failures=0$' "$RUNNER_TEMP/muted_audition_focus.log"
+          test "$(grep -c '^AUDIO REVEAL ' "$RUNNER_TEMP/muted_audition_focus.log")" -eq 16
+          grep -q '^RC7 INVALID STOCK COMPARISON failures=0$' "$RUNNER_TEMP/invalid_stock_comparison.log"
+          test "$(grep -c '^C18 STOCK .*unavailable=true$' "$RUNNER_TEMP/invalid_stock_comparison.log")" -eq 8
+          grep -q '^RC7 ROADMAP FOCUS failures=0$' "$RUNNER_TEMP/roadmap_focus.log"
+          test "$(grep -c '^C18 ROADMAP .*ok=true$' "$RUNNER_TEMP/roadmap_focus.log")" -eq 8
       - name: Verify actual settings slider preview and persistence
         shell: bash
         run: |
