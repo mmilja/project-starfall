@@ -118,3 +118,21 @@ None of the original 24 required Windows jobs or gameplay assertions
 is removed. About 132–135 seconds of worker execution were saved in
 this measured comparison; whole-checkpoint savings depend on scheduling
 and are not inferred from these trials.
+
+## Exact integrated cycle 04 required execution
+
+Required full run 52994525850, windows-normal-core job 164085199126,
+exact candidate `bbe2cfcc17d6453b754cac824b3ff4d6a8c5c276`, game
+tree `255701806800408197ee7325737f55681321013f`: the unchanged
+C25r/C26r pair and new required two-lane Normal Core tail both
+completed successfully. The required wrapper actual receipt reported
+128.679s wall on this runner, with all five original commands exit zero,
+18 distinct live roots and one ordered actual Armada origin. All five
+fixed/aggregate SHA-256 digests match the cycle 02 controlled native
+comparison above; L10's complete 24-source raw hash also matches.
+The explicit `REQUIRED NORMAL CORE TAIL PASSED` marker was observed.
+This documents successful integration of the worker change only; the
+entire full checkpoint remains independently required. A faster native
+runner may explain some of the shorter absolute duration, so causal
+speedup remains the controlled 38.748/38.448% comparison rather than
+a comparison of the two unrelated wall times.

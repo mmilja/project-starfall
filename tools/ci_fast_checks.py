@@ -78,7 +78,8 @@ SAVE = ("c16_core_outcome_smoke.gd", "c17_core_compatibility_smoke.gd", "c18_cam
 RISK = (
     ".github/workflows/", "tools/ci_fast_checks.py", "tools/package_windows.py",
     "tools/check_core_candidate.py", "tools/run_rc7_normal_core_tail_gate.py",
-    "tools/benchmark_rc7_normal_core_tail.py", "game/project.godot", "game/export_presets.cfg",
+    "tools/benchmark_rc7_normal_core_tail.py", "tools/run_rc7_expert_early_pair_gate.py",
+    "tools/benchmark_rc7_expert_early_pair.py", "game/project.godot", "game/export_presets.cfg",
     "game/profile/", "game/combat/run_state.gd", "game/combat/core_mode_records.gd",
     "game/combat/core_campaign", "game/rc/private_scope.gd",
     "game/combat/pressure/manifest_encounter.gd", "game/combat/pressure/budget_run.gd",
@@ -327,6 +328,91 @@ def self_test_required_normal_tail(text, steps):
             pass
         else:
             raise AssertionError("altered required Normal Core tail accepted")
+
+
+def required_expert_early_registry(text, direct_steps):
+    """Expand only the exact reviewed two-case required Expert Early pair."""
+    from benchmark_rc7_expert_early_pair import CASES
+    from benchmark_rc7_headless_pairs import ERROR
+    gate = "tools/run_rc7_expert_early_pair_gate.py"
+    title = "Verify X10 and X11 actual independent Expert Crimson and Hive stages on Windows"
+    specs = (
+        ("x10_expert_crimson_stage_smoke.gd", "Verify X10 actual expanded Expert Crimson stage and Veil Marshal on Windows", "x10-expert-crimson-stage"),
+        ("x11_expert_hive_stage_smoke.gd", "Verify X11 actual expanded Expert Hive stage and Hive Sovereign on Windows", "x11-expert-hive-stage"),
+    )
+    if tuple(script for script, _, _ in CASES) != tuple(e[0] for e in specs) or len(re.findall(r"(?i)\brun_rc7_expert_early_pair_gate\.py\b", text)) != 1:
+        raise ValueError("Required Expert Early registry missing or duplicated")
+    job = re.search(r"(?ms)^  windows-expert-early:\n(.*?)(?=^  windows-|\Z)", text)
+    if not job:
+        raise ValueError("Missing Expert Early job")
+    expected = "\n".join([
+        "      - name: "+title,
+        "        shell: pwsh",
+        "        env:",
+        "          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}",
+        "          PYTHONIOENCODING: utf-8",
+        "        run: |",
+        '          python '+gate+' --godot "$env:GODOT_EDITOR" --output "$env:RUNNER_TEMP/required-expert-early-pair" --expected-head "$env:HEAD_SHA"',
+        "          if ($LASTEXITCODE -ne 0) { throw 'Required Expert Early source verification failed' }",
+    ])
+    section = job.group(1)
+    starts = list(re.finditer(r"(?m)^      - ", section))
+    blocks = [section[m.start():(starts[i+1].start() if i+1<len(starts) else len(section))].rstrip()
+              for i,m in enumerate(starts)]
+    found = [block for block in blocks if gate in block or block.startswith("      - name: "+title+"\n")]
+    if found != [expected]:
+        raise ValueError("Required Expert Early invocation changed or duplicated")
+    registered = set().union(*(names for _, names, _, _ in direct_steps))
+    result = []
+    for (script, marker, _), (_, old_title, profile) in zip(CASES, specs):
+        if script in registered or re.search(r"(?i)\btools[/\\]"+re.escape(script)+r"\b", text):
+            raise ValueError("Duplicate required Expert Early case: "+script)
+        command = "\n".join([
+            f"$env:APPDATA = Join-Path $env:RUNNER_TEMP '{profile}'",
+            f"$pilot = (Resolve-Path tools/{script}).Path",
+            "$log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot"+" 2>&1",
+            "$code = $LASTEXITCODE",
+            "$log | Write-Output",
+            f'if ($code -ne 0 -or ($log | Select-String \'{ERROR.pattern}\') -or -not ($log | Select-String \'{marker}\')) {{ throw "Required {script} focused verification failed" }}',
+        ])
+        result.append((old_title, {script}, command, True))
+    return result
+
+
+def self_test_required_expert_early(text, steps):
+    from benchmark_rc7_expert_early_pair import CASES
+    expanded = required_expert_early_registry(text, read_blocks(text))
+    assert len(expanded) == len(CASES) == 2
+    for script, marker in (
+        ("x08_expert_orbital_stage_smoke.gd", "^X08 Expert Orbital stage rows=28 failures=0$"),
+        ("x09_expert_colony_stage_smoke.gd", "^X09 Expert Colony stage rows=21 failures=0$"),
+        ("x14_expert_campaign_cohesion_smoke.gd", "^X14 expanded Expert campaign stages=6 standalone=1 failures=0$"),
+    ):
+        result=[cmd for _,names,cmd,eligible in read_blocks(text) if script in names and eligible]
+        assert len(result)==1 and marker in result[0]
+
+    for runner in ("tools/run_rc7_expert_early_pair_gate.py", "tools/benchmark_rc7_expert_early_pair.py"):
+        assert plan([runner], steps, lambda _: True)[2], "Required runner edit must trigger early full"
+    for script, marker, _ in CASES:
+        selected, engine, _ = plan(["tools/"+script], steps, lambda _: True)
+        commands = [cmd for _,cmd in selected if script in cmd]
+        assert engine and len(commands) == 1 and marker in commands[0]
+        assert "res://rc/private_core_entry.tscn" not in commands[0]
+        assert all(other == script or not any(other in cmd for _,cmd in selected) for other,_,_ in CASES)
+    block = re.search(r"(?ms)^      - name: Verify X10 and X11 actual independent Expert Crimson and Hive stages.*?(?=^      - name: Verify X14 actual expanded Expert campaign)", text).group(0)
+    for altered in (
+            text.replace(block,"",1), text.replace(block,block+block,1),
+            text.replace("--output \"$env:RUNNER_TEMP/required-expert-early-pair\"", "--output wrong",1),
+            text.replace("throw 'Required Expert Early source verification failed'", "Write-Host ignored",1),
+            text.replace(block,block.replace("        shell: pwsh","        if: false\n        shell: pwsh"),1),
+            text + "\n      - name: Duplicate X11\n        shell: pwsh\n        run: |\n          $pilot = (Resolve-Path tools/x11_expert_hive_stage_smoke.gd).Path\n          & $env:GODOT_EDITOR --headless --path game --script $pilot\n"):
+        assert altered != text
+        try:
+            required_expert_early_registry(altered, read_blocks(altered))
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("altered required Expert Early accepted")
 
 
 def self_test_required_pairs(text, steps):
@@ -926,6 +1012,7 @@ def main():
     steps = read_blocks(full_text)
     steps += required_pair_registry(full_text, steps)
     steps += required_normal_tail_registry(full_text, steps)
+    steps += required_expert_early_registry(full_text, steps)
     if RC7_NATIVE.exists():
         steps += rc7_native_registry(RC7_NATIVE.read_text(encoding="utf-8"))
     if RC7_PARALLEL.exists():
@@ -940,6 +1027,7 @@ def main():
         check_full_conditions(FULL.read_text(encoding="utf-8"))
         self_test_required_pairs(full_text, steps)
         self_test_required_normal_tail(full_text, steps)
+        self_test_required_expert_early(full_text, steps)
         self_test(steps)
         return
     if not args.base or not args.head or not all(re.fullmatch(r"[a-f0-9]{40}", x) for x in (args.base,args.head)):
