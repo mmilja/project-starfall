@@ -26,3 +26,5 @@ The selected real loaned Standard Rig A/B path provided only reach wording in La
 Strict native REST receipt binds exact run, head, branch, workflow, URL, attempt and each job; all 43 original job receipts checked on actual C6. Stale or incomplete certification is not treated as verified. Ten mutation fixtures pass; partial rerun is a unit fixture, not an observed hosted rerun. Connector compact observations remain explicitly non-strict, no gate or job removed, no speed claim.
 
 All local checks above use exact current game tree except diagnostic-only original-returning timers, whose identity and authority were independently checked. Native integrated qualification remains pending; no public release.
+
+Exact qualification: PR #595 head15ef30d9b3fadc1a152e09c583a184c7dcbb9918 merged e7289b8fbe69f000cdb6ae3ae8fe5431d79cdf4c. 43/43 jobs, native UI8098/0, exported7908/0, actual Rig A140 B245 active reach8 opposite2, timing failures0, native screenshot guard passed, Results77/0, 48 roots and32 entries. Strict exact CI receipt tests10/10; full Windows dispatch-to-completion16m48s. No release.

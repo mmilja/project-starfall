@@ -108,6 +108,21 @@ func result_reader(actual:Node,tag:String,normal:bool,practice:bool)->void:
 		check(actual._core_record_probe_store.profile==profile and actual.run.primary_tier==rank and actual._visual_gear==gear and actual.private_strategy_manifest()==authority,"Actual result preserves profile, rank, gear and authority "+tag)
 		print("C17 RESULT mode=",tag," scale=",scale," name_ok=",reader_name)
 		if scale==175 and not normal:await capture("c17-"+tag+"-result-175")
+# Retire only the completed exercise's real audio players. In graphical
+# fixed-fps runs the mixer may still own streams beyond the final process frame.
+# Keep the witnessed result/selection state intact until every assertion and
+# capture has run, then let the mixer acknowledge stop before clearing streams.
+func drain_completed_audio(scene:Node)->void:
+	var players:Array[Node]=scene.find_children("*","AudioStreamPlayer",true,false)
+	for p in players:
+		(p as AudioStreamPlayer).stop()
+	await frames()
+	OS.delay_msec(75)
+	await frames()
+	for p in players:
+		(p as AudioStreamPlayer).stream=null
+	players.clear()
+
 func verify()->void:
 	root.size=Vector2i(720,960)
 	if not Scope.cyclic_active():quit(2);return
@@ -153,7 +168,9 @@ func verify()->void:
 		if actual.has_method("_show_results"):
 			await result_reader(actual,["Normal","Expert","BH","EBH"][mode],mode==0,false)
 		check(store.profile==before,"Actual result doesn't mutate career")
-		if is_instance_valid(current_scene):current_scene.queue_free()
+		if is_instance_valid(current_scene):
+			await drain_completed_audio(current_scene)
+			current_scene.queue_free()
 		await frames()
 	var boot:=preload("res://rc/private_boot.gd").new();boot.name="PrivateCoreBoot";root.add_child(boot);await scene_changed;await frames()
 	for kind in ["ordinary","isolated"]:
@@ -174,7 +191,22 @@ func verify()->void:
 		if actual.has_method("is_private_lab") and actual.is_private_lab():
 			await result_reader(actual,kind,false,true)
 			check(actual._core_record_probe_store.profile==profile,"Actual practice does not bank")
+		await drain_completed_audio(current_scene)
 		boot.return_to_extras();await scene_changed;await frames()
 	check(root.get_node("Access").save(original),"Restore isolated settings")
+	# Retire the last actual Extras title and the test-created boot explicitly,
+	# following the existing campaign/Lab smoke lifecycle rather than quitting
+	# while the graphical score is still playing.
+	var last_scene:WeakRef=weakref(current_scene)
+	await drain_completed_audio(current_scene)
+	current_scene.queue_free()
+	await frames()
+	check(last_scene.get_ref()==null,"Actual final Extras title retired")
+	var last_boot:WeakRef=weakref(boot)
+	boot.free()
+	await frames()
+	check(last_boot.get_ref()==null,"Actual test-created campaign boot retired")
+	store.free()
+	await frames()
 	print("RC7 RESULT AND PRESET failures=",failed)
-	store.free();quit(failed)
+	quit(failed)
