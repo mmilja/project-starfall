@@ -326,6 +326,7 @@ jobs:
               "$GODOT_EXACT" --headless --main-pack "$RUNNER_TEMP/menu-pack/ProjectStarfall.pck" --script "$GITHUB_WORKSPACE/tools/rc7_roadmap_reading_probe.gd" -- "$scale" 2>&1 | tee "$p/probe.log"
             grep -q '^ROADMAP READ failures=0$' "$p/probe.log"
             test "$(grep -c 'seen=22 total=22 focus=22 reverse=true filter=true fixed=true profile=true' "$p/probe.log")" = 8
+            python tools/verify_rc7_fit_source_inventory.py --kind roadmap --scale "$scale" "$p/probe.log"
             if grep -Eq '^SCRIPT ERROR:|^ERROR:' "$p/probe.log"; then exit 1; fi
           done
       - name: Verify genuine long fitting presets remain bounded, distinguishable and accessible
