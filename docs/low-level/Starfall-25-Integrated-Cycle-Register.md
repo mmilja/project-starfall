@@ -1,0 +1,45 @@
+# Starfall: 25 integrated improvement cycles
+
+**Status:** approved and in progress, 31 December 2026. Baseline `4a87ae86a04e05f486d9c02f7431a9eb97d4a413`, the verified result of the [audio, effects and UI polish cycles](RC7-Audio-Effects-UI-Polish-Register.md). The published RC7 playtest is unchanged.
+
+## Purpose and scope
+
+Improve the current six-sector game without depending on a human playtest to discover objective problems. Audit broadly in parallel, fix every supported defect in the current pass, integrate the changes, and use the resulting source as the next pass's starting point. Twenty-five cycles are the requested number of reassessments, not a quota for code changes or pull requests. A verified no-change result is preferable to a speculative intervention.
+
+| Parallel track | Priority | Measure and verify |
+| --- | ---: | --- |
+| Performance and responsiveness | 40% | Fresh/populated startup, certified and fallback transitions, resource residency, input-to-action delay, frame-time distribution and dense combat. The native Windows startup goal remains under one second. |
+| Gameplay robustness | 30% | Source-owned attacks, shield and recovery behavior, formation and cyclic flight contracts, boss phases, weapon progression, and paired-seed encounter/pilot outcomes. |
+| UI consistency and accessibility | 15% | All entry paths, four campaign modes, Hangar, settings, practice and Test Lab, combat HUD, pause/results, focus/input and display scaling. |
+| CI and test performance | 10% | Actual queue and execution time, critical paths, matched workloads, independent source proofs and authenticated artifacts. |
+| Code and content consistency | 5% | Active decisions versus actual implementation, redundant definitions, obsolete paths, docs links and terminology, maintainability and provenance. |
+
+Priorities allocate audit effort, not a minimum number of mutations. Tracks use isolated candidate workspaces; coordinate overlap, combine only compatible changes and confirm the exact integrated head before merge. Begin independent work while CI runs, but revalidate a candidate if its predecessor changes.
+
+## Restrictions and acceptance
+
+- Follow the [current design decisions](../design/CURRENT.md), [documentation standard](../Documentation-Standard.md) and [low-level restrictions](Decisions-and-Restrictions.md). Do not introduce new campaign sectors, new balance parameters or arbitrary changes solely to meet a metric. The four playable modes and diagnostic Bullet Hell ×2 are distinct; evaluate starting tiers and the 300 ms pilot against the approved shared-base balance criteria.
+- Preserve source-owned threat fairness, cyclic flight design, save/progression authority and certified encounter proof/receipt relationships. Fix objective behavioral defects only with a reproducing witness and regression coverage. Human fun, aesthetics and physical-device feel remain unqualified by automation.
+- Preserve all required checks, independent proofs and the existing full checkpoint policy. High-risk integrated cycles require the full Windows gate. Report queue versus execution separately. Do not remove assertions, reinterpret failures as passes, or add artificial timeouts to full verification.
+- Preserve original authored art/audio provenance and accessibility. Do not change the public Windows release as part of this initiative.
+- Use matched predecessor and candidate observations. Separate local/headless results from native Windows software-renderer results and physical-device results; report the limitations. No unsupported speedup claim or forced change where evidence does not justify it.
+
+## Starting evidence
+
+At #580, 24/24 full Windows jobs passed, with 48 certified roots, 32 matched transitions and 6,837 native UI checks. The full-gate log span was 14m27s, including about 5m48s critical runner queue time. Native software-rendered title was 4.766s fresh and 4.782s populated; headless 1.297s. These are observed baseline times, not physical-GPU or human-feel results. See [final qualification](https://github.com/mmilja/project-starfall/pull/580).
+
+## Cycle results
+
+Record each completed cycle's actual findings, changes or justified no-change, exact local and hosted evidence, merged pull request, and remaining limitations here or in its linked evidence note. Report only completed integrated cycles as verified.
+
+### Cycle 01 — candidate, qualification pending
+
+Exact predecessor: `4a87ae86a04e05f486d9c02f7431a9eb97d4a413`.
+
+- **Runtime:** [matched title resource residency evidence](RC7-Integrated-Cycle-01-Runtime-Evidence.md). Two deferred presentation resource loads save 2,788,334 monitored static bytes (5.48%) at actual headless title; identical decoded artwork is loaded when needed. No Windows startup speed claim.
+- **Gameplay:** [actual recurring Needle and Mine Layer contact correction and pilot receipt proof](RC7-Integrated-Cycle-01-Gameplay-Robustness.md). Nine physical attacks across three independent fixtures, accepted contacts increase from 3/9 to 9/9 with identical attack times and no grace/damage/stat change. Same ongoing mine remains deduplicated. Five Python validation tests cover 3,888 archived rows; all pass. Deferred pilot-only prediction issue requires matched study.
+- **UI:** [actual high-scale disclosure evidence](RC7-Integrated-Cycle-01-UI-Evidence.md); actual high-scale warning and Test Lab disclosure fixes preserve focus, settings and encounter selection. Exact candidate targeted exported warning 49/49 (predecessor six failures) and Lab 85/85 (predecessor nine failures). Full exported local UI 6,815 checks, zero failures; integrated native qualification pending.
+- **CI:** [optional matched Normal Core tail benchmark](RC7-Normal-Core-Tail-Timing-Experiment.md) for existing C27–C30 serial chain and independent L10, with preserved raw logs and per-script markers. Required contact regression added to existing full and focused verification, and the receipt validator tests added to the existing focused Python check. Existing mandatory tests/job names remain intact. No measured native optional speedup yet.
+- **Maintainability:** seven active docs aligned with the actual 24 full job keys, current build identities, #580 completion and startup target. Link audit 361 relative links/18 active pages; 2,426 original label trigger comparisons all pass. Static audit of 836 scripts found no exact duplicates. Candidate obsolete helper requires separately verified removal rather than deletion by name alone.
+
+Integrated local import with exact 4.7.2 succeeded; actual recurring contact, cyclic live, Core survival and passive shield probes exit 0. Core survival retains existing teardown warning. Exact Windows/full cert and native UI proof required before reporting merged.

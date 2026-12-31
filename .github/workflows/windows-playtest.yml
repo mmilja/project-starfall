@@ -47,6 +47,8 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "Certification timing report contract failed" }
           python -m unittest discover -s tools -p test_ci_timing_summary.py
           if ($LASTEXITCODE -ne 0) { throw "CI timing summary contract failed" }
+          python -m unittest discover -s tools -p test_l40_reaction_report.py
+          if ($LASTEXITCODE -ne 0) { throw "Reaction calibration report contract failed" }
           python tools/ci_fast_checks.py --self-test
           if ($LASTEXITCODE -ne 0) { throw "Fast selector contract failed" }
           python -m unittest discover -s tools -p test_packaging_timing.py

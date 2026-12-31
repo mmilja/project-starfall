@@ -1549,7 +1549,12 @@ func _private_settings(page: String, focus_name: String) -> void:
 				if _current_ceramic():
 					preview.text="Hide warning preview" if sample.visible else "Preview warnings"
 					preview.accessibility_description=("Expanded" if sample.visible else "Collapsed")+" · sample only; not saved."
-					preview.tooltip_text=preview.accessibility_description)
+					preview.tooltip_text=preview.accessibility_description
+					# At the two largest UI scales the opener can be visible
+					# while the actual warning artwork is fully below the fold.
+					# Reveal the existing sample after layout without stealing
+					# focus, moving fixed navigation, or changing preferences.
+					if sample.visible:CampaignFitView.reveal_disclosure_item(_menu_scroll,preview,sample.get_node("RailPreview") as Control,true))
 			_settings_section(body,"Motion & effects","display")
 			for key: String in ["Reduced flash","Reduced shake","Background Motion"]:
 				var flags := values.duplicate()

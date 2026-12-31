@@ -9,7 +9,7 @@ const ThreadbeamVisual := preload("res://art/vanguard/friendly_threadbeam_visual
 const CrosslineVisual := preload("res://art/vanguard/friendly_crossline_visual.gd")
 const SecondaryArt := preload("res://art/vanguard/friendly_secondary_art.gd")
 const UtilityArt := preload("res://art/vanguard/core_utility_art.gd")
-const Hull := preload("res://art/vanguard/fittings.tscn")
+const HULL_PATH := "res://art/vanguard/fittings.tscn"
 const AIM_TARGET_PATH := "res://rc/art/enemy_roles/ceramic/scout.png"
 var _aim_target:Texture2D
 const Fit := preload("res://profile/core_fit_contract.gd")
@@ -35,7 +35,8 @@ func _ready() -> void:
 	custom_minimum_size = Vector2(220, 270 if _compact else 339)
 	if _compact and _ui_percent>=150:custom_minimum_size.y=290
 	accessibility_name="Fitted ship and representative weapon pattern"
-	_fittings = Hull.instantiate()
+	# Only a real fitting panel needs the packed hull and its mount artwork.
+	_fittings = (load(HULL_PATH) as PackedScene).instantiate()
 	_fittings.name = "ActualFittings"
 	add_child(_fittings)
 	_fittings.scale = Vector2(3.0, 3.0)

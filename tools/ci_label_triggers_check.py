@@ -17,6 +17,7 @@ CONFIG = {
     "rc7-native-lifecycle-benchmark.yml": ("rc7-lifecycle-benchmark", True, True, "rc7-lifecycle", 1),
     "rc7-reference-cache-check.yml": ("rc7-reference-cache-check", False, True, "rc7-reference-cache", 1),
     "rc7-parent-layout-check.yml": ("rc7-parent-layout-check", False, True, "rc7-parent-layout", 1),
+    "rc7-normal-core-tail-benchmark.yml": ("rc7-normal-core-tail-benchmark", True, True, "rc7-normal-core-tail", 1),
 }
 TOKEN = re.compile(r"\s*('(?:[^']|'')*'|[a-zA-Z_][\w.*]*|\d+|\|\||&&|==|!=|[(),])")
 
