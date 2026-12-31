@@ -1435,6 +1435,9 @@ func _setting_slider(parent: Control, key: String, help: String, value: float, m
 	readout.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	readout.add_theme_color_override("font_color",Color.WHITE if get_node("/root/LocalProfile").profile.settings.get("High contrast",false) else RCConsole.CYAN)
 	var slider := HSlider.new()
+	# Scrolling Settings must not also silently change/save a hovered value.
+	# Dragging and focus-based keyboard/controller adjustment remain live.
+	if _current_ceramic():slider.scrollable=false
 	slider.name = key.to_pascal_case()
 	slider.min_value = minimum
 	slider.max_value = 100.0
@@ -1704,6 +1707,7 @@ func _add_warning_preview(body: Control, values: Dictionary) -> void:
 			preview.visual[key] = on
 			preview.queue_redraw())
 	var sample := HSlider.new()
+	if _current_ceramic():sample.scrollable=false
 	sample.name = "PreviewBrightness"
 	if _current_ceramic():
 		sample.accessibility_name="Warning preview brightness"

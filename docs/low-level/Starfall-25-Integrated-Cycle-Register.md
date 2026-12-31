@@ -90,6 +90,13 @@ Exact candidate `764d1d686fcdee3a8fcad293bceb2ae949b55ef1` merged as `541f8d3191
 
 Exact candidate 3526616727b79a42c7c5659d22f26471522a4b86 merged as d09fa3ad05537cbd98acf555e2ea2d85072cd6d2, exact main tree 5be90859e27e76f72330014770f8c72f2291b155. [PR #590](https://github.com/mmilja/project-starfall/pull/590): all seven required workflow runs passed (focused53017864130 full53017874236 menu53017875293 native53017876860 cert53017874357 predecessor53017876362 reference53017877665), 43/43 including 24/24 full Windows. Native UI 7600/0, exported7415/0, Results77/0, actual sweep126/0 (Needle2/Wraith2/Evasive6), actual native Rig caption2/0, actual practice 175% unbound prompt geometry passed, 48 roots and 16 certified +16 original fallback entries. Aggregate timing summary recorded for exact own attempt. No native whole-game speed claim.
 
-### Cycle 11 — candidate, qualification pending
+### Cycle 11 — verified and merged #591
 
 [Five-track evidence](RC7-Integrated-Cycle-11-Evidence.md): actual blocked Rail contact feedback, safe Test Lab return/fresh confirm, exact first fitting denial, two offline CI timing analyses. Local exported 7456/0; seven mandatory workflows required before merge. No balance or release change.
+
+
+Exact candidate ef2a5f5c5a4984c79f33c8f1147f764cf27dc05c merged as 2fee77e59c518edcbb6d93b1db6c069e1ed581ce, exact main tree 3a7b2dc2315a4e1eeb2b0c98fd5e8c55cd677b04. [PR #591](https://github.com/mmilja/project-starfall/pull/591): all seven exact mandatory workflows passed (focused53020551700 full53020564396 menu53020566036 native53020566041 cert53020566061 predecessor53020565766 reference53020565924), 43/43 including 24/24 full Windows. Native UI7642/0, exported7456/0, Results77/0, actual E05 Rail and ordinary blocked shield stamps match exactly, all controls and E05 failures0, native stale fit first rejection exact. 48 roots and 16 certified +16 original fallback entries.
+
+### Cycle 12 — candidate, qualification pending
+
+[Five-track evidence](RC7-Integrated-Cycle-12-Evidence.md): deliberate audio and brightness slider input (20 physical hover-wheel cases), truthful dense Dead Colony boss source disclosure, pressure diagnostic rejected mixed performance. Local exported 7506/0, exact four source receipts, seven original mandatory workflows required. No balance or release change.
