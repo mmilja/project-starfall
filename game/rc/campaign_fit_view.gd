@@ -127,13 +127,14 @@ static func recovery_roadmap(parent:BoxContainer,store:Node,scale_percent:int)->
 # finish sorting. Scroll only enough to reveal its first item, without
 # grabbing focus or moving the fixed outer actions. A rapid collapse
 # or navigation away invalidates the deferred request.
-static func reveal_disclosure_item(scroll:ScrollContainer,opener:Button,item:Control)->void:
+static func reveal_disclosure_item(scroll:ScrollContainer,opener:Button,item:Control,require_opener_focus:=false)->void:
 	if not is_instance_valid(scroll) or not is_instance_valid(opener) or not is_instance_valid(item):return
 	var tree:=scroll.get_tree()
 	if tree==null:return
 	await tree.process_frame
 	await tree.process_frame
 	if not is_instance_valid(scroll) or not is_instance_valid(opener) or not is_instance_valid(item):return
+	if require_opener_focus and not opener.has_focus():return
 	if item.is_visible_in_tree() and opener.is_visible_in_tree() and scroll.is_ancestor_of(item) and scroll.is_ancestor_of(opener):
 		scroll.ensure_control_visible(item)
 

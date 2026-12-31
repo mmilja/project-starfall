@@ -1,6 +1,6 @@
 # Low-level decisions and restrictions
 
-**Decision snapshot: 27 December 2026.** Technical decisions define the implementation and verification contracts. They inherit [high-level](../high-level/Decisions-and-Restrictions.md) and applicable [mid-level decisions](../mid-level/Decisions-and-Restrictions.md). This register distinguishes approved operational constraints from specific implementation choices so routine technical changes do not become product-level decisions.
+**Decision snapshot: 31 December 2026.** Technical decisions define the implementation and verification contracts. They inherit [high-level](../high-level/Decisions-and-Restrictions.md) and applicable [mid-level decisions](../mid-level/Decisions-and-Restrictions.md). This register distinguishes approved operational constraints from specific implementation choices so routine technical changes do not become product-level decisions.
 
 ## Approved operational restrictions
 
@@ -19,6 +19,13 @@ These are the current recorded implementation choices. Their details may evolve 
 | T-03 | The isolated cyclic candidate admits two certified roots per route and mode, checks immutable source receipts and uses a separate save profile. Unproven roots are rejected rather than quietly reverting gameplay. | D-07, D-11, D-12 | [Candidate PR #481](https://github.com/mmilja/project-starfall/pull/481), [cyclic contract](../design/RC7-Cyclic-Flight-Paths.md). |
 | T-04 | Match actual imported media to reviewed source provenance and exact exported PCK inventory, then pin ZIP/source hashes and retain engine notices. | D-10, D-11, D-12 | [Published evidence](../Windows-Candidates.md), [generated asset gate](../../tools/rc7_generated_asset_gate.py). |
 | T-05 | Fast CI selects changed-scope checks and critical invariants from the canonical full workflow, using exact PR heads; docs-only changes still validate the selector and diff. | D-11 | [Selector](../../tools/ci_fast_checks.py), [checkpoint policy](../prototype/CI-Five-PR-Checkpoint-Policy.md). |
+| T-06 | Certified encounter graphs may supply exact-build precomputed expectations only in the authenticated L42 cyclic export. Source, session, receipt and live install checks remain; missing or invalid certification falls back to independent derivation of the same admitted attempt. No reused proof or unchecked graph. | D-07, D-11, D-12; T-03 | [Package contract](RC7-Certified-Package-Integration.md), [runtime code](../../game/rc/certified_source_registry.gd), [final integrated verification](https://github.com/mmilja/project-starfall/pull/580). |
+
+## Technical performance goal
+
+| ID | Goal | Status / acceptance |
+| --- | --- | --- |
+| G-04 | End-to-end startup and sector transitions in under one second. | Open; owner target, not a new test waiver or automated release threshold. Exact integrated [#580](https://github.com/mmilja/project-starfall/pull/580) measured hosted graphical startup 4.766 s fresh / 4.782 s populated, headless startup 1.297 s, and certified Final Armada entry 2.525–3.655 s across modes. None establishes a physical-PC under-one-second result. See the [performance cycle register](RC7-Performance-UI-Cycle-Register.md). |
 
 ## Candidate-specific acceptance
 

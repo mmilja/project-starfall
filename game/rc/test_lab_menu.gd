@@ -152,7 +152,11 @@ func _ready() -> void:
 	isolate.toggled.connect(func(enabled):
 		if enabled:boss.set_pressed_no_signal(false)
 		packet_controls.visible=enabled
-		_selection_changed())
+		_selection_changed()
+		# Expanding the current isolated encounter setup must expose the
+		# actual seed/load row, not just toggle it below the scroll viewport.
+		if enabled and Scope.cyclic_active() and isolate.has_focus():
+			_reveal_packet_control(load_packets,_packet_load_generation,isolate))
 	boss.toggled.connect(func(enabled):
 		if enabled:
 			isolate.set_pressed_no_signal(false);packet_controls.hide()
@@ -335,11 +339,25 @@ func _invalidate_packet_preview()->void:
 		load_packets.disabled=false;load_packets.text="Load encounters"
 	packet_preview={};_packet_preview_key=[];packet.clear()
 
+# Let container layout settle before revealing an explicit action's next
+# step. A seed/mode change, collapsed section or newly focused control
+# invalidates the request. This never changes the preview or its selection.
+func _reveal_packet_control(target:Control,generation:int,origin:Control)->void:
+	await get_tree().process_frame
+	await get_tree().process_frame
+	if not is_inside_tree() or generation!=_packet_load_generation or not isolate.button_pressed:return
+	if not is_instance_valid(origin) or not origin.has_focus() or not is_instance_valid(target) or not target.is_visible_in_tree():return
+	var scroll:=page.get_parent() as ScrollContainer
+	if scroll!=null and scroll.is_ancestor_of(target):scroll.ensure_control_visible(target)
+
 func _request_packets()->void:
 	if not isolate.button_pressed or _packet_load_pending or (Scope.cyclic_active() and not _seed_valid()):return
 	var requested:=_preview_key()
+	var origin:=get_viewport().gui_get_focus_owner()
 	if requested==_packet_preview_key and not packet_preview.is_empty() and packet.item_count>0:
-		_refresh();return
+		_refresh()
+		if Scope.cyclic_active() and origin in [load_packets,seed_text]:_reveal_packet_control(packet_hint,_packet_load_generation,origin)
+		return
 	_packet_load_generation+=1
 	var generation:=_packet_load_generation
 	_packet_load_pending=true
@@ -352,6 +370,10 @@ func _request_packets()->void:
 	_packet_load_pending=false
 	load_packets.text="Load encounters" if Scope.cyclic_active() else "Load packets";load_packets.disabled=false
 	_load_packets()
+	# Show the authentic loaded selector and its repeatability hint after
+	# explicit preparation. Preserve the seed/button focus and fixed actions.
+	if Scope.cyclic_active() and not packet.disabled and origin in [load_packets,seed_text]:
+		_reveal_packet_control(packet_hint,generation,origin)
 
 func _calibration_name()->String:
 	match Lab.selected_calibration():

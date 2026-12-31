@@ -948,6 +948,66 @@ func check_menu_score_handoff()->void:
 	if is_instance_valid(current_scene):current_scene.queue_free()
 	await process_frame;await process_frame
 
+# The existing accessibility disclosure must actually reveal the warning
+# artwork, not just toggle visibility below the scroll viewport. Use real
+# title/settings navigation and the same three input methods at every scale.
+func check_warning_disclosure_reveal(live:Node)->void:
+	var prior:Dictionary=live.profile.settings.duplicate(true)
+	var career:Dictionary=store.profile.duplicate(true)
+	for scale in [100,125,150,175]:
+		live.profile.settings["UI scale"]=scale
+		for kind in ["keyboard","controller","pointer"]:
+			Route.open_normal_title(self,store);await scene_changed;await process_frame
+			var menu:=current_scene
+			await activate(menu.options.get_node("Settings"))
+			await activate(menu.options.get_node("OptionsPages/OptionsPageAccessibility"))
+			var button:=menu.options.find_child("WarningSampleToggle",true,false) as Button
+			var sample:=menu.options.find_child("RailPreview",true,false) as Control
+			var scroll:=menu._menu_scroll as ScrollContainer
+			button.grab_focus();await process_frame;await process_frame
+			scroll.ensure_control_visible(button);await process_frame;await process_frame
+			var initial:int=scroll.scroll_vertical
+			var bounds:=scroll.get_global_rect()
+			scroll.scroll_vertical=maxi(0,roundi(initial+button.get_global_rect().end.y-bounds.end.y+2))
+			await process_frame;await process_frame
+			initial=scroll.scroll_vertical
+			var settings:Dictionary=live.profile.settings.duplicate(true)
+			var navigation_before:Rect2=menu.options.get_node("OptionsPages").get_global_rect()
+			var back_before:Rect2=menu.options.get_node("Back").get_global_rect()
+			var tag:="%d%% %s"%[scale,kind]
+			check(bounds.encloses(button.get_global_rect()),"Actual warning opener visible before expanding "+tag)
+			match kind:
+				"keyboard":await keyboard_activate(button)
+				"controller":await joy_activate(button)
+				"pointer":await click(button)
+			await process_frame;await process_frame
+			check(sample.is_visible_in_tree() and bounds.encloses(sample.get_global_rect()) and button.has_focus(),"Actual warning artwork fully revealed without losing focus "+tag)
+			check(bounds.encloses(button.get_global_rect()) and menu.options.get_node("OptionsPages").get_global_rect()==navigation_before and menu.options.get_node("Back").get_global_rect()==back_before,"Warning disclosure preserves the opener and pinned navigation "+tag)
+			if scale==175 and kind=="controller":await capture_panel("settings-warning-reveal-175")
+			match kind:
+				"keyboard":await keyboard_activate(button)
+				"controller":await joy_activate(button)
+				"pointer":await click(button)
+			check(not sample.is_visible_in_tree() and button.has_focus(),"Warning disclosure collapses with actual opener focus "+tag)
+			# Model an immediate open/close of the same visible control
+			# before the deferred layout callback can run.
+			var before_rapid:int=scroll.scroll_vertical
+			button.pressed.emit();button.pressed.emit()
+			await process_frame;await process_frame
+			check(not sample.is_visible_in_tree() and scroll.scroll_vertical==before_rapid,"Rapid collapse cannot trigger deferred reveal "+tag)
+			# A player can immediately navigate to a different actual action
+			# during the layout wait. Do not steal its viewport or focus.
+			button.grab_focus();await process_frame;await process_frame
+			var before_other:int=scroll.scroll_vertical
+			button.pressed.emit()
+			var pinned_back:=menu.options.get_node("Back") as Button
+			pinned_back.grab_focus();await process_frame;await process_frame
+			check(sample.is_visible_in_tree() and pinned_back.has_focus() and scroll.scroll_vertical==before_other,"New focus invalidates queued warning reveal "+tag)
+			button.pressed.emit()
+			check(live.profile.settings==settings and store.profile==career,"Warning disclosure does not change settings or campaign "+tag)
+			menu.queue_free();await process_frame;await process_frame
+	live.profile.settings=prior
+
 func verify()->void:
 	if not Scope.cyclic_active():printerr("Expected isolated RC7 export");quit(2);return
 	root.size=Vector2i(720,960)
@@ -958,6 +1018,7 @@ func verify()->void:
 	var live:=root.get_node("LocalProfile")
 	store.profile=history.duplicate(true)
 	await check_menu_score_handoff()
+	await check_warning_disclosure_reveal(live)
 	for scale in [100,175]:
 		for alternate in [false,true]:
 			await check_rank_editor_pause(live,scale,alternate)
@@ -1926,7 +1987,22 @@ func verify()->void:
 		if scale in [100,175]:await capture_panel("test-lab-%d"%scale)
 		var lab_before:Dictionary=lab.store.profile.duplicate(true)
 		if lab.isolate.button_pressed:await activate(lab.isolate)
-		await activate(lab.isolate)
+		var lab_reveal_settings:Dictionary=live.profile.settings.duplicate(true)
+		lab.isolate.grab_focus();await process_frame;await process_frame
+		lab_scroll.ensure_control_visible(lab.isolate);await process_frame;await process_frame
+		# Arrange the real disclosure at the bottom of the viewport when
+		# possible, exactly as with normal keyboard/controller navigation.
+		var lab_bounds:=lab_scroll.get_global_rect()
+		lab_scroll.scroll_vertical=maxi(0,roundi(lab_scroll.scroll_vertical+lab.isolate.get_global_rect().end.y-lab_bounds.end.y+2))
+		await process_frame;await process_frame
+		if scale in [100,150]:await keyboard_activate(lab.isolate)
+		elif scale==125:await joy_activate(lab.isolate)
+		else:await click(lab.isolate)
+		await process_frame;await process_frame
+		lab_bounds=lab_scroll.get_global_rect()
+		check(lab.isolate.has_focus() and lab_bounds.encloses(lab.seed_text.get_global_rect()) and lab_bounds.encloses(lab.load_packets.get_global_rect()),"Actual isolated setup reveals seed and Load row without stealing focus at %d%%"%scale)
+		if scale==175:await capture_panel("test-lab-isolated-disclosure-175")
+		check(live.profile.settings==lab_reveal_settings and lab.store.profile==lab_before,"Opening isolated setup preserves profiles")
 		lab.load_packets.grab_focus();await process_frame;await process_frame
 		var seed_frame:Rect2=lab.page.get_global_rect()
 		var load_before:Rect2=lab.load_packets.get_global_rect()
@@ -1960,8 +2036,21 @@ func verify()->void:
 		await process_frame;await process_frame;await process_frame
 		check(not lab._packet_load_pending and lab.packet_preview.is_empty() and lab.packet.disabled and lab.launch.disabled,"Changed seed cancels stale load request")
 		check(lab.load_packets.text=="Load encounters" and lab.packet.text=="Load encounters first" and lab.packet.item_count==0 and lab.packet.selected==-1 and lab.packet_hint.text=="Choose a seed, then load encounters.","Invalidated preview restores the empty explained selector")
-		lab.load_packets.pressed.emit();await process_frame;await process_frame;await process_frame
+		lab.load_packets.grab_focus();await process_frame;await process_frame
+		lab_scroll.ensure_control_visible(lab.load_packets);await process_frame;await process_frame
+		lab_bounds=lab_scroll.get_global_rect()
+		lab_scroll.scroll_vertical=maxi(0,roundi(lab_scroll.scroll_vertical+lab.load_packets.get_global_rect().end.y-lab_bounds.end.y+2))
+		await process_frame;await process_frame
+		check(lab_bounds.encloses(lab.load_packets.get_global_rect()),"Actual Load action visible before preparation")
+		if scale in [100,150]:await keyboard_activate(lab.load_packets)
+		elif scale==125:await joy_activate(lab.load_packets)
+		else:await click(lab.load_packets)
+		await process_frame;await process_frame;await process_frame
 		check(not lab._packet_load_pending and not lab.packet_preview.is_empty() and lab.packet.item_count>0 and not lab.packet.disabled and not lab.launch.disabled,"Explicit load produces selectable exact current source")
+		lab_bounds=lab_scroll.get_global_rect()
+		check(lab.load_packets.has_focus() and lab_bounds.encloses(lab.packet.get_global_rect()) and lab_bounds.encloses(lab.packet_hint.get_global_rect()),"Actual explicit Load reveals authentic selector and repeatability hint without moving focus at %d%%"%scale)
+		check(live.profile.settings==lab_reveal_settings and lab.store.profile==lab_before,"Explicit loaded selector reveal preserves profiles")
+		if scale==175:await capture_panel("test-lab-load-reveal-175")
 		var preview:Dictionary=lab.packet_preview
 		check(lab.packet.item_count==preview.get("rows",[]).size(),"Exactly one player-facing label per original packet row")
 		check(lab.load_packets.text=="Load encounters" and lab.packet.text==lab.packet.get_item_text(lab.packet.selected) and lab.packet_hint.text=="Same seed, same encounter · practice only" and lab.packet_hint.tooltip_text=="%d quarter-points · exact repeat · practice only"%lab.packet.get_selected_metadata().debit_q and lab.packet_hint.accessibility_description==lab.packet_hint.tooltip_text,"Loaded encounter restores real row label and retains diagnostic quarter-points")

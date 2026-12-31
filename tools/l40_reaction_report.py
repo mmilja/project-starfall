@@ -4,6 +4,7 @@ import argparse
 import gzip
 import itertools
 import json
+import math
 import statistics
 from collections import Counter
 from pathlib import Path
@@ -25,7 +26,20 @@ def context(r):
     return r["route"], r["packet"], r["root"], r["mode"]
 
 def validate_timing(r, ms):
+    require(type(ms) is int and ms in DELAYS, "Unsupported reaction profile")
     t = r["reaction"]
+    fields = ("delay_ticks", "submitted", "applied", "pending", "violations",
+              "first_applied_tick", "min_delay", "max_delay")
+    require(isinstance(t, dict) and all(type(t.get(k)) is int for k in fields),
+            "Noninteger command timing evidence")
+    require(t["submitted"] > 0 and t["applied"] >= 0 and t["pending"] >= 0,
+            "Invalid or empty flight command stream")
+    # The FIFO's internally consistent counts alone cannot prove that a
+    # command was submitted for every simulated 60 Hz flight frame. Use the
+    # independent elapsed-time observation as the denominator (rounded to ms).
+    require(type(r.get("seconds")) in (int, float) and math.isfinite(r["seconds"])
+            and abs(r["seconds"] - t["submitted"] / 60) <= .001,
+            "Flight duration does not match submitted commands")
     ticks = ms * 60 // 1000
     applied = max(0, t["submitted"] - ticks)
     require(t["delay_ticks"] == ticks and t["violations"] == 0
@@ -34,7 +48,9 @@ def validate_timing(r, ms):
     expected = ticks if applied else -1
     require(all(t[k] == expected for k in ("first_applied_tick", "min_delay", "max_delay")),
             "Incorrect observed delay")
-    require(abs(r["primary_fire_seconds"] - applied / 60) <= .001,
+    require(type(r.get("primary_fire_seconds")) in (int, float)
+            and math.isfinite(r["primary_fire_seconds"]) and r["primary_fire_seconds"] >= 0
+            and abs(r["primary_fire_seconds"] - applied / 60) <= .001,
             "Primary held-fire timing not delayed exactly")
 
 def main():

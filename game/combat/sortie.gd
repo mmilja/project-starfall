@@ -844,7 +844,14 @@ func _ready() -> void:
 	_threats.broadside_fired.connect(_launch_lane)
 	_threats.heavy_fired.connect(_launch_heavy)
 	_threats.dive_contact_source.connect(func(serial: int, fraction: float):
-		run.queue_core_contact(RunState.ContactSource.DIVE, serial, StringName("dive:%d" % serial), &"Enemy contact", fraction))
+		var id := StringName("dive:%d" % serial)
+		# One physical dive per circuit. Retain the original first-pass
+		# identity, but a re-armed living actor is a new committed attack.
+		for enemy in _waves.live_enemies:
+			if enemy.serial == serial and enemy.cycle_index > 0:
+				id = StringName("dive:%d:cycle:%d" % [serial, enemy.cycle_index])
+				break
+		run.queue_core_contact(RunState.ContactSource.DIVE, serial, id, &"Enemy contact", fraction))
 	%DefeatReturnButton.pressed.connect(func() -> void:
 		if leave_normal_campaign():
 			return
@@ -1660,7 +1667,15 @@ func _physics_process(delta: float) -> void:
 			if minf(ship_position.x, _previous_ship_position.x) <= mine.origin.x + extent and maxf(ship_position.x, _previous_ship_position.x) >= mine.origin.x - extent:
 				if mine.field_pulse_index>=0:
 					_ship_contact(RunState.ContactSource.RAIL,0,StringName("well:%d:%s:%d"%[_waves.wave_index,mine.spawn.id,mine.field_pulse_index]),&"Lens pulse")
-				else:_ship_contact(RunState.ContactSource.MINE, 0, StringName("mine:%d:%s" % [_waves.wave_index, mine.spawn.id]), &"Mine")
+				else:
+					var id := StringName("mine:%d:%s" % [_waves.wave_index, mine.spawn.id])
+					# Recurring and rate-two mines already carry distinct physical
+					# source identities. Use them without changing the historical
+					# first mine or legacy source-less fixture contact identity.
+					var original := StringName("%s/%d/mine/%s" % [_waves._encounter.id, _waves.wave_index, mine.spawn.id])
+					if mine.threat_source != null and mine.threat_source.authored_id != original:
+						id = StringName("mine-event:%s" % mine.threat_source.authored_id)
+					_ship_contact(RunState.ContactSource.MINE, 0, id, &"Mine")
 	_waves.resolve_groups()
 	if _terminal != null:
 		# Resolve the entire projectile step before freezing salvage eligibility.

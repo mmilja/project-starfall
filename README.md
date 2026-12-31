@@ -21,7 +21,9 @@ To play from source:
 
 1. Clone this repository.
 2. Install **Godot 4.7.2 stable** and import [game/project.godot](game/project.godot).
-3. Press **F5** to launch the Core game.
+3. Press **F5** to launch the ordinary Core game.
+
+The ordinary editor launch does not activate the isolated L42 Cyclic campaign or the later certified-encounter export. Use the published Windows candidate for that playtest; current main may include later engineering changes that have not been released. See [build identities and verification](docs/design/CURRENT.md#current-build-identities-and-evidence).
 
 Move with the mouse or A/D, fire your primary weapon with left click or Space, and use your secondary with right click or X. Shields are collected, not activated.
 

@@ -1,6 +1,6 @@
 # Current gameplay and design decisions
 
-**Decision snapshot: 27 December 2026.** This is a navigation and reconciliation layer, not a new game design or balance approval. Read source-specific specifications and exact commit receipts for details. The current published Windows playtest is described in [Windows candidates](../Windows-Candidates.md); newer experimental work is not automatically part of the ordinary Core profile.
+**Gameplay decision snapshot: 27 December 2026; engineering evidence through 30 December 2026.** This is a navigation and reconciliation layer, not a new game design or balance approval. Read source-specific specifications and exact commit receipts for details. The current published Windows playtest is described in [Windows candidates](../Windows-Candidates.md); newer experimental work is not automatically part of the ordinary Core profile.
 
 Read the [product](../high-level/Decisions-and-Restrictions.md), [system](../mid-level/Decisions-and-Restrictions.md) and [technical](../low-level/Decisions-and-Restrictions.md) decision registers for numbered decisions and restrictions at each level, and the [system map](../mid-level/README.md) or [implementation map](../low-level/README.md) for detail.
 
@@ -23,6 +23,20 @@ The [RC7 combat design](RC7-Combat-Vertical-Slice-Design.md) and [implementation
 | Modes | Normal emphasizes priority and readable danger; Expert adds bounded tactical decisions; Bullet Hell adds projectile pressure; Expert Bullet Hell combines both. Bullet Hell ×2 is a nonbanking diagnostic stress profile, not a fifth campaign. | [Expert tactics](RC7-V20-Expert-Tactical-Pressure.md), [Bullet pressure](RC7-V21-Bullet-Projectile-Pressure.md), [Expert Bullet hybrid](RC7-V22-Expert-Bullet-Hybrid.md), [stress methodology](L12-Bullet-Stress-Calibrating-Difficulty.md) |
 | Balance | Tune the shared base, derive modes from it, preserve fixed sector progression and avoid sector-specific calibration holds. The target is all Normal and regular Bullet Hell clears, with 50–60% genuine defeats **per primary** in ×2 at actual sector entry tier using the 300 ms pilot. A timeout is not a defeat. | [Shared base design](L20-Shared-Base-Difficulty-Design.md), [L42](L42-Uniform-Next-Round.md), [reaction model](L40-Human-Reaction-Pilot.md), [latest matched isolated outcomes](evidence/cyclic-flight/V9-Completed-entry-summary.md) |
 | Presentation | Ceramics/hard-surface top-down identity, meaningful silhouettes, coherent mounted equipment, unobtrusive warnings and distinct drops. Generated-only media; trace actual shipped source assets before any public release. | [Art and audio index](../art/README.md), [published origin receipts](../Windows-Candidates.md) |
+
+## Current build identities and evidence
+
+The published L42 cyclic playtest and the ordinary editor entry are different runtime identities, not interchangeable ways to test the same difficulty. The current source implements both. In particular:
+
+| Entry | Campaign pressure | Save and certification |
+| --- | --- | --- |
+| Ordinary Core (F5 from this repository) | Base revision 0; no L42 cyclic feature | Ordinary Core saves under `user://core/`; no certified graph admission. |
+| Published RC7 L42 Cyclic Windows playtest | Revision 20, isolated cyclic campaign | Separate application data directory; two admitted roots per route and mode. The public ZIP is frozen to its qualified source. |
+| Later certified L42 engineering export | Revision 20, same admitted roots | Same isolated candidate family, with prebuilt graphs authenticated against its own source, engine and package. A graph mismatch invokes the original independent compiler for that same attempt; no unverified seed or graph is accepted. |
+
+See the [runtime identity source](../../game/rc/private_scope.gd), [certified runtime registry](../../game/rc/certified_source_registry.gd) and [certified package integration](../low-level/RC7-Certified-Package-Integration.md). Ordinary source and diagnostic builds must not be reported as native candidate runs. Follow the [human playtest brief](RC7-Human-Playtest-Brief.md) for the published candidate and record the precise identity used.
+
+Two post-release engineering passes completed and merged: the [15 performance/UI/CI cycles](../low-level/RC7-Performance-UI-Cycle-Register.md) and the [15 audio/effects/UI cycles](../low-level/RC7-Audio-Effects-UI-Polish-Register.md). The latter ended at [PR #580](https://github.com/mmilja/project-starfall/pull/580), merge `4a87ae86a04e05f486d9c02f7431a9eb97d4a413`, with 24/24 full Windows jobs, 6,837 native UI checks, 48 encounter certifications and 32 matched transitions passed. Native graphical startup remained 4.766 s for a fresh profile in the hosted software renderer; the owner's under-one-second goal remains unmet. This is not a physical GPU measurement, a new balance decision or a published update to the L42 ZIP.
 
 ## Current evidence is not final balance
 
