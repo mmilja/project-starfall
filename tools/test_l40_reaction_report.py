@@ -1,10 +1,12 @@
 """Receipt integrity tests; never modify a flight or frozen balance evidence."""
+import copy
 import gzip
 import json
 from pathlib import Path
 import unittest
 
 from l40_reaction_report import validate_timing
+from l22_sector_entry_report import validate_contact_receipts
 
 
 def timing_row(ms=300, submitted=403):
@@ -73,6 +75,40 @@ class ReactionReceiptTests(unittest.TestCase):
                 self.assertEqual(len(rows), 1296)
                 for row in rows:
                     validate_timing(row, 300)
+
+    def test_actual_contact_receipts_and_mutated_legacy_false_accepts(self):
+        evidence = Path(__file__).resolve().parents[1] / "docs/design/evidence"
+        names = [f"base-difficulty/{name}-Completed-rows.jsonl.gz" for name in ("L33", "L34", "L35", "L36", "L37", "L38", "L40-300ms", "L41", "L42")] + ["cyclic-flight/V9-Completed-entry-rows.jsonl.gz"]
+        flights = contacts = 0
+        witness = None
+        for name in names:
+            with self.subTest(archive=name), gzip.open(evidence / name, "rt", encoding="utf-8") as source:
+                rows = [json.loads(line) for line in source]
+                self.assertEqual(len(rows), 1296)
+                for row in rows:
+                    validate_contact_receipts(row)
+                    cs = row["hazard_observation"]["accepted_contacts"]
+                    flights += 1
+                    contacts += len(cs)
+                    if row["alive"] and len(cs)==1 and not cs[0]["absorbed"] and name.startswith("cyclic-flight/"):
+                        witness = row
+        self.assertEqual((flights, contacts), (12960,2106))
+        self.assertIsNotNone(witness)
+        for fault in ("duplicate", "same step", "gain", "fatal", "late"):
+            row=copy.deepcopy(witness)
+            cs=row["hazard_observation"]["accepted_contacts"]
+            if fault in ("duplicate", "same step"):
+                cs.append(copy.deepcopy(cs[0])); row["unshielded_contacts"]+=1
+                if fault=="same step":cs[-1]["id"]+="-duplicate-step"
+            elif fault=="gain":cs[0]["after"]=cs[0]["before"]+1
+            elif fault=="fatal":cs[0]["fatal"]=True
+            else:cs[0]["step"]=round(row["seconds"]*60)+1
+            # These are precisely the prior predicates, not fabricated flights.
+            self.assertEqual(sum(not c["absorbed"] for c in cs),row["unshielded_contacts"])
+            self.assertEqual(sum(c["absorbed"] for c in cs),row["shields_spent"])
+            self.assertTrue(all(c["cause"] and c["id"] and c["source"] in range(6) for c in cs))
+            with self.subTest(fault=fault),self.assertRaises(ValueError):
+                validate_contact_receipts(row)
 
 
 if __name__ == "__main__":

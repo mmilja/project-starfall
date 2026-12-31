@@ -26,6 +26,9 @@ RC7_PROGRESSION = Path(".github/workflows/rc7-parallel-progression-probe.yml")
 RC7_PROGRESSION_SMOKE = "rc7_parallel_progression_smoke.gd"
 RC7_LOCAL_SMOKES = (
     (Path(".github/workflows/rc7-menu-ui-check.yml"), (
+        "rc7_salvage_effect_probe.gd", "rc7-menu-ui-check", "RC7 SALVAGE EFFECT UI offers=8",
+        ('mkdir -p "$RUNNER_TEMP/salvage-effect-profile"', "set -euo pipefail"))),
+    (Path(".github/workflows/rc7-menu-ui-check.yml"), (
         "rc7_results_reading_probe.gd", "rc7-menu-ui-check", "RESULT READING checks=71 failures=0",
         ('mkdir -p "$RUNNER_TEMP/results-reading-profile"', "set -euo pipefail"))),
     (Path(".github/workflows/rc7-menu-ui-check.yml"), (

@@ -524,6 +524,55 @@ func _style_terminal_salvage_choice(child:Node,terminal:Node)->void:
 	button.add_theme_constant_override("icon_max_width",roundi(24*percent/100.0))
 	button.add_theme_constant_override("h_separation",roundi(9*percent/100.0))
 	RCConsole.require_full_caption(button)
+	if preload("res://rc/private_scope.gd").cyclic_active():
+		_bind_salvage_effect(terminal,results,button)
+
+
+# A noninteractive sibling preserves the original choice list and callback
+# order. Read the already-authoritative effect, not a second catalog.
+func _bind_salvage_effect(terminal:Node,results:VBoxContainer,button:Button)->void:
+	var detail:=terminal.get_node_or_null("SalvageEffect") as PanelContainer
+	if detail==null:
+		detail=PanelContainer.new();detail.name="SalvageEffect";detail.theme=results.theme
+		detail.mouse_filter=Control.MOUSE_FILTER_IGNORE;detail.hide()
+		detail.size=Vector2(results.size.x,0)
+		var copy:=Label.new();copy.name="Effect";copy.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+		copy.mouse_filter=Control.MOUSE_FILTER_IGNORE;detail.add_child(copy)
+		terminal.add_child(detail)
+		results.resized.connect(_layout_salvage_effect.bind(results,detail),CONNECT_DEFERRED)
+		results.visibility_changed.connect(_refresh_salvage_effect.bind(results,detail))
+		detail.minimum_size_changed.connect(_layout_salvage_effect.bind(results,detail),CONNECT_DEFERRED)
+	button.focus_entered.connect(_show_salvage_effect.bind(results,detail,button))
+	button.mouse_entered.connect(_show_salvage_effect.bind(results,detail,button))
+	button.mouse_exited.connect(_restore_salvage_effect.bind(results,detail))
+	button.visibility_changed.connect(_refresh_salvage_effect.bind(results,detail))
+
+func _show_salvage_effect(results:VBoxContainer,detail:PanelContainer,button:Button)->void:
+	if not results.is_visible_in_tree() or not button.is_visible_in_tree() or button.disabled:return
+	var copy:=detail.get_node("Effect") as Label
+	var margin:=detail.get_theme_stylebox("panel").get_minimum_size().x
+	copy.size=Vector2(maxf(1,results.size.x-margin),0)
+	copy.text=button.accessibility_description
+	detail.show()
+	_layout_salvage_effect.call_deferred(results,detail)
+
+func _restore_salvage_effect(results:VBoxContainer,detail:PanelContainer)->void:
+	var owner:=get_viewport().gui_get_focus_owner() as Button
+	if owner!=null and owner.get_parent()==results and owner.is_visible_in_tree():_show_salvage_effect(results,detail,owner)
+
+func _refresh_salvage_effect(results:VBoxContainer,detail:PanelContainer)->void:
+	if not is_instance_valid(results) or not is_instance_valid(detail):return
+	if results.is_visible_in_tree():
+		for child in results.get_children():
+			if child is Button and child.is_visible_in_tree() and not child.disabled:return
+	detail.hide()
+
+func _layout_salvage_effect(results:VBoxContainer,detail:PanelContainer)->void:
+	if not is_instance_valid(results) or not is_instance_valid(detail) or not detail.visible:return
+	detail.size=Vector2(results.size.x,detail.get_combined_minimum_size().y)
+	var y:=results.position.y+results.size.y+8
+	if y+detail.size.y>get_viewport().get_visible_rect().end.y-12:y=results.position.y-detail.size.y-8
+	detail.position=Vector2(results.position.x,y)
 
 func apply_pause_scale() -> void:
 	if not is_instance_valid(opener):

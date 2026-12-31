@@ -9,6 +9,7 @@ import statistics
 from collections import Counter
 from pathlib import Path
 from l12_bullet_stress_report import require, read_rows
+from l22_sector_entry_report import validate_contact_receipts
 
 MODES = ("Normal", "Bullet Hell", "Bullet Hell ×2")
 DELAYS = (150, 300)
@@ -71,6 +72,8 @@ def main():
         baseline_rows = list(map(json.loads, f))
     baseline = {key(r): r for r in baseline_rows}
     require(len(baseline_rows) == len(baseline) and set(baseline) == expected_keys, "Bad frozen baseline")
+    for row in baseline_rows:
+        validate_contact_receipts(row)
     profiles = {0: baseline_rows}
     for ms in DELAYS:
         rows, contexts = [], []
@@ -103,9 +106,7 @@ def main():
                     "pressure_revision", "debit_q", "variant", "enemy_seed")) and c["rank"] == r["entry_rank"],
                     "Source context mismatch")
             require(sum((bool(r["clear"]), not r["alive"], bool(r["unfinished"]))) == 1, "Invalid outcome")
-            accepted = r["hazard_observation"]["accepted_contacts"]
-            require(sum(not c["absorbed"] for c in accepted) == r["unshielded_contacts"]
-                    and sum(c["absorbed"] for c in accepted) == r["shields_spent"], "Damage telemetry mismatch")
+            validate_contact_receipts(r)
             validate_timing(r, ms)
         profiles[ms] = rows
     report = ["# L40 matched reaction-delay comparison", "",

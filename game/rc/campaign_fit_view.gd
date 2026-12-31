@@ -265,7 +265,7 @@ static func _populate_recovery_roadmap(panel:VBoxContainer,store:Node,scale_perc
 		heading.add_theme_color_override("font_color",Color.WHITE if high else Console.CYAN)
 		var group_rows:Array=[]
 		groups.append({"heading":heading,"rows":group_rows})
-		var ids:Array=["pulse_cannon","missile_burst","standard_shield"] if starter else RECOVERY_ROUTES[group]
+		var ids:Array=store.STARTERS.values() if starter else RECOVERY_ROUTES[group]
 		for id in ids:
 			var row:=HBoxContainer.new()
 			row.name="Recovery_"+id
