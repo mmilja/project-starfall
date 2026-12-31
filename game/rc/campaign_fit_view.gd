@@ -127,7 +127,7 @@ static func recovery_roadmap(parent:BoxContainer,store:Node,scale_percent:int)->
 # finish sorting. Scroll only enough to reveal its first item, without
 # grabbing focus or moving the fixed outer actions. A rapid collapse
 # or navigation away invalidates the deferred request.
-static func reveal_disclosure_item(scroll:ScrollContainer,opener:Button,item:Control,require_opener_focus:=false)->void:
+static func reveal_disclosure_item(scroll:ScrollContainer,opener:Button,item:Control,require_opener_focus:=false,expected_filter_index:=-1)->void:
 	if not is_instance_valid(scroll) or not is_instance_valid(opener) or not is_instance_valid(item):return
 	var tree:=scroll.get_tree()
 	if tree==null:return
@@ -135,6 +135,7 @@ static func reveal_disclosure_item(scroll:ScrollContainer,opener:Button,item:Con
 	await tree.process_frame
 	if not is_instance_valid(scroll) or not is_instance_valid(opener) or not is_instance_valid(item):return
 	if require_opener_focus and not opener.has_focus():return
+	if expected_filter_index>=0 and (not opener is OptionButton or opener.selected!=expected_filter_index):return
 	if item.is_visible_in_tree() and opener.is_visible_in_tree() and scroll.is_ancestor_of(item) and scroll.is_ancestor_of(opener):
 		scroll.ensure_control_visible(item)
 
@@ -142,12 +143,79 @@ static func reveal_disclosure_item(scroll:ScrollContainer,opener:Button,item:Con
 # A long comparison can exceed the viewport. Reveal its beginning, not its
 # bottom, and leave the existing comparison action focused. Do not move
 # the fixed Launch/Back controls or reopen a collapsed disclosure.
+static func _install_comparison_reader(scroll:ScrollContainer,opener:Button,item:Label)->void:
+	if not preload("res://rc/private_scope.gd").cyclic_active() or opener.has_meta("comparison_reader_installed"):return
+	opener.set_meta("comparison_reader_installed",true)
+	var live:=scroll.get_node_or_null("/root/LocalProfile")
+	var scale:int=100 if live==null else live.profile.settings.get("UI scale",100)
+	var step:=roundi(48*scale/100.0)
+	var state:={"active":false,"original":{}}
+	var restore:=func():
+		if not state.active:return
+		state.active=false
+		if not is_instance_valid(scroll):return
+		var old:Dictionary=state.original
+		scroll.focus_mode=old.focus_mode
+		scroll.draw_focus_border=old.border
+		scroll.accessibility_name=old.name
+		scroll.accessibility_description=old.description
+	var read_input:=func(event:InputEvent):
+		if not state.active or not is_instance_valid(opener) or not is_instance_valid(item) or not item.is_visible_in_tree() or not scroll.has_focus() or not event.is_pressed():return
+		var direction:=int(event.is_action_pressed("ui_down",true))-int(event.is_action_pressed("ui_up",true))
+		if direction==0:return
+		var bounds:=scroll.get_global_rect()
+		if direction>0:
+			var missing:=ceili(item.get_global_rect().end.y-bounds.end.y)
+			if missing>1:
+				scroll.scroll_vertical+=mini(step,missing)
+				scroll.accept_event();return
+			# The real next action follows the shared comparison in every Hangar.
+			var next:=opener.get_parent().get_node_or_null("RecoveryRoadmap") as Button
+			scroll.accept_event()
+			if next!=null and next.is_visible_in_tree() and not next.disabled:next.grab_focus()
+			else:opener.grab_focus()
+		else:
+			var missing:=ceili(bounds.position.y-opener.get_global_rect().position.y)
+			if missing>1:
+				scroll.scroll_vertical-=mini(step,missing)
+				scroll.accept_event();return
+			scroll.accept_event();opener.grab_focus()
+	var begin_input:=func(event:InputEvent):
+		if not is_instance_valid(item) or not item.is_visible_in_tree() or not opener.has_focus() or not event.is_action_pressed("ui_down",true):return
+		var missing:=ceili(item.get_global_rect().end.y-scroll.get_global_rect().end.y)
+		if missing<=1:return
+		state.original={"focus_mode":scroll.focus_mode,"border":scroll.draw_focus_border,"name":scroll.accessibility_name,"description":scroll.accessibility_description}
+		state.active=true
+		scroll.focus_mode=Control.FOCUS_ALL
+		scroll.draw_focus_border=true
+		scroll.accessibility_name="Equipment comparison details"
+		scroll.accessibility_description="Use Up and Down to read details. Up at the start returns to the comparison. Down at the end returns to the next fitting action."
+		scroll.grab_focus()
+		scroll.scroll_vertical+=mini(step,missing)
+		opener.accept_event()
+	var hidden:=func():
+		if state.active and not item.is_visible_in_tree():
+			if is_instance_valid(opener) and opener.is_visible_in_tree() and scroll.has_focus():opener.grab_focus()
+			restore.call()
+	scroll.gui_input.connect(read_input)
+	scroll.focus_exited.connect(restore)
+	opener.gui_input.connect(begin_input)
+	item.visibility_changed.connect(hidden)
+	opener.tree_exiting.connect(func():
+		if is_instance_valid(scroll):
+			if scroll.gui_input.is_connected(read_input):scroll.gui_input.disconnect(read_input)
+			if scroll.focus_exited.is_connected(restore):scroll.focus_exited.disconnect(restore)
+		if is_instance_valid(item) and item.visibility_changed.is_connected(hidden):item.visibility_changed.disconnect(hidden)
+		restore.call())
+
+
 static func reveal_comparison_start(opener:Button,item:Label)->void:
 	if not is_instance_valid(opener) or not is_instance_valid(item):return
 	var ancestor:Node=opener.get_parent()
 	while ancestor!=null and not ancestor is ScrollContainer:ancestor=ancestor.get_parent()
 	if not ancestor is ScrollContainer:return
 	var scroll:=ancestor as ScrollContainer
+	_install_comparison_reader(scroll,opener,item)
 	var tree:=scroll.get_tree()
 	if tree==null:return
 	await tree.process_frame
@@ -229,16 +297,23 @@ static func _populate_recovery_roadmap(panel:VBoxContainer,store:Node,scale_perc
 		if high:empty.add_theme_color_override("font_color",Color.WHITE)
 	filter.item_selected.connect(func(index:int):
 		var has_rows:=false
+		var first:Control
 		for group in groups:
 			var any_visible:=false
 			for info in group.rows:
 				info.row.visible=index==0 or info.state==index
+				if first==null and info.row.visible:first=info.row as Control
 				any_visible=any_visible or info.row.visible
 			group.heading.visible=any_visible
 			has_rows=has_rows or any_visible
 		if empty!=null:
 			empty.text={1:"No gear recoverable in currently unlocked sectors.",2:"No owned equipment.",3:"No sector-locked equipment."}.get(index,"")
-			empty.visible=not has_rows and index!=0)
+			empty.visible=not has_rows and index!=0
+			if empty.visible:first=empty
+		if preload("res://rc/private_scope.gd").cyclic_active() and first!=null:
+			var ancestor:Node=filter.get_parent()
+			while ancestor!=null and not ancestor is ScrollContainer:ancestor=ancestor.get_parent()
+			if ancestor is ScrollContainer:reveal_disclosure_item(ancestor,filter,first,true,index))
 
 static func _label(box:BoxContainer,text:String,scale_percent:int)->Label:
 	var label:=Label.new()

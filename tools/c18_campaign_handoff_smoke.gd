@@ -49,6 +49,11 @@ func warden(scene: Sortie, fatal := false, lost_part := "") -> Terminal:
 	return boss
 
 func verify() -> void:
+	var expected_chain := ["orbital_defense", "dead_colony", "crimson_nebula", "the_hive", "event_horizon", "final_armada"]
+	check(Route.CHAIN == expected_chain, "Exact six-sector progression order")
+	for i in expected_chain.size():
+		check(Route.next_original(expected_chain[i]) == (expected_chain[i + 1] if i + 1 < expected_chain.size() else ""), "Exact next original at " + expected_chain[i])
+	check(Route.next_original("orbital_defense_remix").is_empty() and Route.next_original("unknown").is_empty(), "Retired and unknown routes have no next original")
 	var live := root.get_node("LocalProfile")
 	var untouched: Dictionary = live.profile.duplicate(true)
 	var store := Store.new()

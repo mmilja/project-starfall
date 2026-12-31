@@ -169,6 +169,34 @@ func contact_cases() -> void:
 	run_frames(13)
 	check(rail._waves.mines.is_empty() and behind.health == 100 and rail._missiles.is_empty(), "Arming mine defuses and blocks the rail")
 
+	for kind in ["active", "pulse"]:
+		start = armed_position()
+		var hazard := Director.Mine.new()
+		hazard.origin = start + Vector2.UP * 65
+		hazard.active = true
+		if kind == "pulse":hazard.field_pulse_index = 0
+		rail._waves.mines.append(hazard)
+		behind = actor(start + Vector2.UP * 105, 713)
+		var second := actor(start + Vector2.UP * 150, 714)
+		run_frames(13)
+		check(rail._waves.mines.has(hazard) and behind.health == 97 and second.health == 97 and rail._missiles.is_empty(), "Non-shootable %s effect remains; real ranked rail hits two ordinary bodies" % kind)
+
+	for flank in [false, true]:
+		start = armed_position()
+		var ally := actor(start + Vector2(-14.0 * 0.85 if flank else 0.0, -105.0), 715)
+		ally.radius = 14.0
+		var guard := actor(ally.position + Vector2(-42.0, 30.0), 716)
+		guard.radius = 22.0
+		guard.definition.behavior = EnemyDefinition.Behavior.BULWARK
+		guard.definition.model_id = &"bulwark"
+		guard.spawn.protected_spawn_ids = [ally.spawn.id]
+		guard.started_at = rail._waves._time
+		guard.spawn.protection_starts_at_seconds = 0.0
+		guard.spawn.protection_seconds = 2.0
+		check(rail._waves.bulwark_ally(guard) == ally and rail._waves.can_damage(ally), "Real V05 geometry screen active without global immunity")
+		run_frames(13)
+		check(guard.health == 100 and ally.health == (97 if flank else 100), "Ranked rail center blocked by actual Bulwark plate; exposed right flank remains hittable")
+
 	start = armed_position()
 	var boss := ExposedBoss.new()
 	boss.at = start + Vector2.UP * 70

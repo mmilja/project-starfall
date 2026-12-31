@@ -18,6 +18,7 @@ CONFIG = {
     "rc7-reference-cache-check.yml": ("rc7-reference-cache-check", False, True, "rc7-reference-cache", 1),
     "rc7-parent-layout-check.yml": ("rc7-parent-layout-check", False, True, "rc7-parent-layout", 1),
     "rc7-normal-core-tail-benchmark.yml": ("rc7-normal-core-tail-benchmark", True, True, "rc7-normal-core-tail", 1),
+    "rc7-expert-early-pair-benchmark.yml": ("rc7-expert-early-pair-benchmark", True, True, "rc7-expert-early-pair", 1),
 }
 TOKEN = re.compile(r"\s*('(?:[^']|'')*'|[a-zA-Z_][\w.*]*|\d+|\|\||&&|==|!=|[(),])")
 

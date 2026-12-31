@@ -54,6 +54,12 @@ required independent source, native, asset provenance, or full-release checks.
    contain only proof/timing metadata; the intermediate PCK/graph folders are
    temporary. No new public release is authorized by this build step.
 
+## Interpreting matched package comparisons
+
+The strict base-to-final payload comparison in step 6 is an exact same-stage check. Independently importing the same source into a fresh stage can generate different scene-local node IDs. Cycle 2's preparatory matching-engine audit (source `4a87ae86a04e05f486d9c02f7431a9eb97d4a413`) found 72 scene payloads and 376 engine-read `PackedScene._bundled.node_ids` values that varied between unchanged cold exports. Every other scene byte matched; same-stage A/A and rollback exports were byte-identical. See the [integrated cycle register](Starfall-25-Integrated-Cycle-Register.md).
+
+Do not treat that cold-export variation as permission to normalize or ignore differences in step 6. A separate cross-build maintenance comparison must demonstrate actual generated-field scope (or use matched same-stage A/B/A evidence), keep both raw identities, and retain every independent source, package and native verification requirement.
+
 ## Failure policy and trust boundary
 
 A native package must fail if any required independent generation, source

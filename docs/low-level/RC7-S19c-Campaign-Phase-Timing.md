@@ -71,3 +71,60 @@ all 24 R38 labeled mode rows and all six original aggregate markers.
 Only when these match exactly may an instrumented run be described as
 isolated telemetry. Different wall-clock results on shared hosted CPU
 or different runner scheduling cannot alone justify a speedup.
+
+## Matched actual local qualification (integrated cycle 02)
+
+Two actual full headless source proofs used matching Godot
+4.7.2.stable.official.ed1daf0bf and isolated fresh profiles. Both ran
+the unchanged original S19c command (fixed 60 fps, original private
+Core entry scene), one without the flag on exact cycle 01 candidate
+`9336d4ed479e4d69aaa44a65bb1eaac8cf4600ff`, the other with the flag
+and only test timing observations. The candidate and subsequently
+merged cycle 01 `4daddcaff30e3b0b02aef39c48980d93b8039670` have
+identical complete tree `8700edcfd0865039cb85d06c71fdea5c61cbd455`
+and game tree `e21018bbc3d1c764b68642bc297342eeaf652e2d` (zero
+source diff). Neither test changes tracked game source.
+
+Both processes exited zero. All 54 original proof lines matched
+byte-for-byte (24 R16 actual stages, 24 R38 labeled mode rows and six
+original aggregate markers), SHA-256
+`39029a20d44243bfbec5cad9e5508412602e9d499c4257ac5013e1bc3ddb6d86`.
+Both measured 24 actual clears, 20 contiguous rank links, 24 tuned
+flagship hull and four Orbital witnesses, 1,149 actual sourced bolts,
+six source kinds, 0.124 maximum mode delta, 3.717 worst quiet interval
+and zero failures. The additive timing parser accepted all 24
+observations with exact phase partitions and cumulative sums.
+
+Recovered instrumented local campaign timing:
+
+| Observed phase | Wall seconds |
+| --- | ---: |
+| Real launch/source preparation | 233.394 |
+| Real diagnostic Retry/rebuild | 163.144 |
+| Remaining source/rank/preflight verification | 42.127 |
+| Original flight and automatic bank | 145.843 |
+| Postflight proof/Continue/explicit Retry Save | 0.896 |
+| Other setup/cold teardown/observation overhead | 0.537 |
+| **Complete measured verify** | **585.940** |
+
+Launch, Retry and preflight accounted for 438.665s (74.865%) of measured
+test wall time. The most expensive stages were Expert Bullet Hell
+Hive (55.596s), Horizon (52.214s), Armada (45.175s), Crimson (44.516s).
+Normal summed 72.254s, Expert 117.234s, Expert Bullet Hell 256.686s,
+Bullet Hell 139.229s. These are local Linux shared-compute timings of
+the technical integration proof, not physical Windows/player startup.
+Original process wall was 583.30s, instrumented process wall 589.35s;
+because the runs competed on shared compute, neither a speedup nor a
+regression is established by that difference.
+
+Raw original log SHA-256:
+`a5b4da153a79a4bb680f0c4cfb457b0bdd929ae4f0a528ef128233d4c47c16f9`.
+Raw instrumented log SHA-256:
+`6d832869c5d52da4ea1e68c9545308c619d6d03c53efee3cc9c4a1d254403cf5`.
+Timing report SHA-256:
+`03c1d1ca4bc92d71aa0c0713d227c4d4c927fcc584b25b1f6733677af0f4a507`.
+All three exit statuses zero. The game source tree was unchanged.
+This establishes isolated telemetry parity and supports enabling the
+existing full Windows step's numeric timing observation in cycle 03.
+The original native Windows proof must still pass on the exact new
+integrated candidate; no CI runtime gain is claimed from instrumentation.
