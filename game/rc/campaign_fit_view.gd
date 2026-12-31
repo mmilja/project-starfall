@@ -758,9 +758,14 @@ static func _secondary_stats(id:String,path:String)->String:
 		"relay_pod":
 			value+=" (%dpx ahead, %.2fs delay)"%[int(f.get("anchor",0)),float(f.get("delay",0))]
 			if preload("res://rc/private_scope.gd").cyclic_active():value+=" · ±%.1f° fan"%rad_to_deg(float(f.get("spread",0)))
-		"rail_capacitor":value+=" (%dpx/s, %.2fs delay)"%[int(f.get("speed",0)),float(f.get("lead",0))]
-		"interceptor_pod":value+=" (%dpx, ±%d°, %d bolts)"%[int(f.get("range",0)),roundi(rad_to_deg(float(f.get("half_angle",0)))),int(f.get("cap",0))]
-		"signal_dart":value+=" (%.1fs mark, %dpx/s)"%[float(f.get("mark_seconds",0)),int(f.get("speed",0))]
+		"rail_capacitor":
+			value+=" (%dpx/s, %.2fs delay)"%[int(f.get("speed",0)),float(f.get("lead",0))]
+			if preload("res://rc/private_scope.gd").cyclic_active() and float(f.get("lead",0))>0.0:value+=" · position and aim fixed on press"
+		"interceptor_pod":
+			value+=(" (%dpx, ±%d°, up to %d bolts)" if preload("res://rc/private_scope.gd").cyclic_active() else " (%dpx, ±%d°, %d bolts)")%[int(f.get("range",0)),roundi(rad_to_deg(float(f.get("half_angle",0)))),int(f.get("cap",0))]
+		"signal_dart":
+			value+=" (%.1fs mark, %dpx/s)"%[float(f.get("mark_seconds",0)),int(f.get("speed",0))]
+			if preload("res://rc/private_scope.gd").cyclic_active():value+=" · %d impact damage · +%d next eligible primary hit"%[int(f.get("on_launch_damage",0)),int(f.get("max_bonus",0))]
 		"anchor_shot":
 			value+=" (%dpx ahead, %.2fs arm)"%[int(f.get("distance",0)),float(f.get("arm",0))]
 			if preload("res://rc/private_scope.gd").cyclic_active():
@@ -825,6 +830,6 @@ static func short_secondary_help(id: String) -> String:
 		"relay_pod": return "Deploys ahead, then fires three pulses."
 		"rail_capacitor": return "Pierces one ordinary enemy, stops on bosses."
 		"interceptor_pod": return "Clears nearby bolts in front of you."
-		"signal_dart": return "Marks a target for a follow-up primary hit."
+		"signal_dart": return "Marks one enemy or boss part for one eligible primary follow-up. Dart deals no damage." if preload("res://rc/private_scope.gd").cyclic_active() else "Marks a target for a follow-up primary hit."
 		"anchor_shot": return "An armed line catches the first enemy crossing."
 	return "Unavailable."
