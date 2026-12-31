@@ -542,17 +542,20 @@ func _bind_salvage_effect(terminal:Node,results:VBoxContainer,button:Button)->vo
 		results.resized.connect(_layout_salvage_effect.bind(results,detail),CONNECT_DEFERRED)
 		results.visibility_changed.connect(_refresh_salvage_effect.bind(results,detail))
 		detail.minimum_size_changed.connect(_layout_salvage_effect.bind(results,detail),CONNECT_DEFERRED)
-	button.focus_entered.connect(_show_salvage_effect.bind(results,detail,button))
-	button.mouse_entered.connect(_show_salvage_effect.bind(results,detail,button))
+	button.focus_entered.connect(_show_salvage_effect.bind(results,detail,button,false))
+	button.mouse_entered.connect(_show_salvage_effect.bind(results,detail,button,true))
 	button.mouse_exited.connect(_restore_salvage_effect.bind(results,detail))
 	button.visibility_changed.connect(_refresh_salvage_effect.bind(results,detail))
 
-func _show_salvage_effect(results:VBoxContainer,detail:PanelContainer,button:Button)->void:
+func _show_salvage_effect(results:VBoxContainer,detail:PanelContainer,button:Button,pointer_preview:=false)->void:
 	if not results.is_visible_in_tree() or not button.is_visible_in_tree() or button.disabled:return
 	var copy:=detail.get_node("Effect") as Label
 	var margin:=detail.get_theme_stylebox("panel").get_minimum_size().x
 	copy.size=Vector2(maxf(1,results.size.x-margin),0)
-	copy.text=button.accessibility_description
+	copy.text=button.text+"\n"+button.accessibility_description
+	var owner:=get_viewport().gui_get_focus_owner() as Button
+	if pointer_preview and owner!=null and owner!=button and owner.get_parent()==results and owner.is_visible_in_tree() and not owner.disabled:
+		copy.text="Pointer preview: "+button.text+"\n"+button.accessibility_description+"\nKeyboard/controller confirm: "+owner.text
 	detail.show()
 	_layout_salvage_effect.call_deferred(results,detail)
 

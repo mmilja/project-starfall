@@ -248,6 +248,25 @@ jobs:
               if (-not (Test-Path (Join-Path $capture "salvage-effect-$route-$scale.png"))) { throw "Missing effect capture: $route $scale" }
             }
           }
+      - name: Capture actual mixed-input salvage identities
+        if: matrix.mode == 'normal'
+        shell: pwsh
+        run: |
+          $profile = Join-Path $env:RUNNER_TEMP 'native-mixed-salvage-profile'
+          $env:APPDATA=$profile; $env:XDG_DATA_HOME=$profile
+          $capture = Join-Path $env:RUNNER_TEMP 'lifecycle-evidence/native-ui'
+          $env:RC7_UI_CAPTURE_DIR=$capture
+          New-Item -ItemType Directory -Force $profile,$capture | Out-Null
+          $script = (Resolve-Path tools/rc7_mixed_salvage_probe.gd).Path
+          $pack = Join-Path $env:RUNNER_TEMP 'lifecycle-pack/ProjectStarfall.pck'
+          $log = & "$env:GODOT_EXACT" --audio-driver Dummy --main-pack $pack --fixed-fps 60 --script $script 2>&1
+          $code=$LASTEXITCODE
+          $log | Write-Output
+          $log | Out-File (Join-Path $capture 'mixed-salvage.log') -Encoding utf8
+          if ($code -ne 0 -or -not ($log | Select-String '^C21 MIXED SALVAGE offers=12 failures=0$') -or ($log | Select-String '^SCRIPT ERROR:|^ERROR:')) { throw 'Native mixed-input salvage verification failed' }
+          foreach ($kind in @('keyboard','controller','pointer')) {
+            if (-not (Test-Path (Join-Path $capture "mixed-salvage-$kind.png"))) { throw "Missing mixed salvage capture: $kind" }
+          }
       - name: Capture actual Hive rig carrier and falling capsule captions
         if: matrix.mode == 'normal'
         shell: pwsh

@@ -48,7 +48,7 @@ func direction(controller:bool,down:bool)->void:
 func visible_effect(boss:Node,button:Button,tag:String)->void:
 	var detail:=boss.get_node_or_null("SalvageEffect") as PanelContainer
 	var copy:=detail.find_child("Effect",true,false) as Label if detail!=null else null
-	check(copy!=null and copy.is_visible_in_tree() and copy.text==button.accessibility_description and root.get_visible_rect().encloses(detail.get_global_rect()) and not detail.get_global_rect().intersects(boss.results.get_global_rect()),"Visible current effect "+tag)
+	check(copy!=null and copy.is_visible_in_tree() and (button.text+"\n"+button.accessibility_description) in copy.text and root.get_visible_rect().encloses(detail.get_global_rect()) and not detail.get_global_rect().intersects(boss.results.get_global_rect()),"Visible current effect "+tag)
 
 func capture_panel(name:String)->void:
 	var folder:=OS.get_environment("RC7_UI_CAPTURE_DIR")

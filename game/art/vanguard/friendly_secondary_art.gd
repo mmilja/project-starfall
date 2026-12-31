@@ -22,7 +22,7 @@ static func preview(id: String, path: String, rank: int) -> Dictionary:
 		"sweep_disc":
 			var fork: StringName = &"A" if branch==Ledger.Path.A else (&"B" if branch==Ledger.Path.B else &"stock")
 			var frame := Sweep.snapshot(fork,level)
-			return {"kind":"arc","route":Sweep.route(Vector2.ZERO,Vector2.UP,frame),"reach":frame.reach}
+			return {"kind":"arc","route":Sweep.route(Vector2.ZERO,Vector2.UP,frame),"reach":frame.reach,"speed":frame.speed}
 		"warden_missile_rack": return {"kind":"lock","firing":Rack.rank(branch,level)}
 		"relay_pod": return {"kind":"pod","firing":Relay.rank(branch,level)}
 		"rail_capacitor":
