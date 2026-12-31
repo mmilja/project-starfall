@@ -1,11 +1,10 @@
 extends RefCounted
 
 const Session := preload("res://profile/normal_campaign_session.gd")
-const Catalog := preload("res://profile/sector_catalog.gd")
 const Terminal := preload("res://combat/terminal_encounter.gd")
 const Modules := preload("res://profile/module_catalog.gd")
 const Compatibility := preload("res://combat/core_compatibility.gd")
-const CHAIN := [Catalog.ORBITAL.id, Catalog.DEAD_COLONY.id, Catalog.CRIMSON.id, Catalog.HIVE.id, Catalog.HORIZON.id, Catalog.ARMADA.id]
+const CHAIN := Session.CHAIN
 const BASE_SORTIE := "res://combat/c02_passive_shield_fixture.tscn"
 const SELECTOR := "res://ui/sector_select.tscn"
 

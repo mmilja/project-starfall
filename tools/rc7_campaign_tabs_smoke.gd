@@ -1112,6 +1112,100 @@ func check_settings_reset_actions(live:Node)->void:
 			menu.queue_free();await process_frame;await process_frame
 	check(access.save(original),"Restore exact generated original reset fixture")
 
+func comparison_interval(scroll:ScrollContainer,item:Control)->Vector2:
+	var b:=scroll.get_global_rect();var t:=item.get_global_rect()
+	return Vector2(clampf(b.position.y-t.position.y,0,t.size.y),clampf(b.end.y-t.position.y,0,t.size.y))
+func comparison_read_action(controller:bool,down:bool)->void:
+	if controller:await joy(JOY_BUTTON_DPAD_DOWN if down else JOY_BUTTON_DPAD_UP)
+	else:await key(KEY_DOWN if down else KEY_UP)
+func reading_scroll_state(scroll:ScrollContainer)->Array:
+	return [scroll.focus_mode,scroll.draw_focus_border,scroll.accessibility_name,scroll.accessibility_description]
+func select_owned_comparison_gear(picker:OptionButton,id:String)->void:
+	for i in picker.item_count:
+		if picker.get_item_metadata(i)==id and not picker.is_item_disabled(i):picker.get_popup().index_pressed.emit(i);return
+
+func check_hangar_keyboard_reading(live:Node)->void:
+	var original:Dictionary=live.profile.settings.duplicate(true)
+	var career:Dictionary=store.profile.duplicate(true)
+	var tabs:=["CampaignTabNormal","CampaignTabExpert","CampaignTabBulletCampaign","CampaignTabExpertBulletCampaign"]
+	var actions:=["StartNormalRouteQualification","ExpertCampaign","BulletHellCampaign","ExpertBulletHellCampaign"]
+	for mode in 4:
+		for controller in [false,true]:
+			var settings:Dictionary=original.duplicate(true);settings["UI scale"]=175
+			if not controller:settings["drill_pause"]={"key":KEY_DOWN}
+			check(root.get_node("Access").save(settings),"Save actual comparison reading fixture")
+			var saved:Dictionary=live.profile.settings.duplicate(true)
+			var menu:=await title_for()
+			await activate(menu.campaign_tabs_control().get_node(tabs[mode]))
+			await activate(menu.options.get_node(actions[mode]))
+			var shell:Node=current_scene if mode==0 else menu.get_node_or_null("ExpertJourneyBriefing" if mode==1 else "FullBulletBriefing")
+			var tag:="mode %d %s"%[mode,"controller" if controller else "keyboard"]
+			check(is_instance_valid(shell) and shell!=menu,"Actual fitting opened "+tag)
+			if not is_instance_valid(shell) or shell==menu:continue
+			var prefix:="Fit" if mode==0 else "ExpertFit"
+			var primary:=shell.find_child(prefix+"Primary",true,false) as OptionButton
+			var secondary:=shell.find_child(prefix+"Secondary",true,false) as OptionButton
+			var utility:=shell.find_child(prefix+"Utility",true,false) as OptionButton
+			select_owned_comparison_gear(primary,"threadbeam");select_owned_comparison_gear(secondary,"interceptor_pod");select_owned_comparison_gear(utility,"engine_accelerator")
+			var rank:=shell.find_child("PreviewWeaponTier",true,false) as SpinBox;rank.value=30
+			var compare:=shell.find_child("CompareEquippedFit",true,false) as Button
+			var detail:=shell.find_child("FitComparison",true,false) as Label
+			var status:=shell.find_child("FitStatus",true,false) as Label
+			var facts:Array=[primary.get_selected_metadata(),secondary.get_selected_metadata(),utility.get_selected_metadata(),rank.value,status.text]
+			var scroll:ScrollContainer=shell._menu_scroll if mode==0 else shell.find_child("HangarBodyScroll",true,false)
+			var launch:=shell.find_child("LaunchLiveRoute" if mode==0 else "LaunchExpertStage",true,false) as Button
+			if launch==null:launch=shell.find_child("LaunchFullBulletStage",true,false) as Button
+			var back:=shell.find_child("BackToCampaign" if mode==0 else "Back",true,false) as Button
+			var fixed:Array=[launch.get_global_rect(),back.get_global_rect()]
+			var old_scroll:=reading_scroll_state(scroll)
+			scroll.ensure_control_visible(compare);await process_frame;await process_frame
+			await activate(compare);await process_frame;await process_frame
+			var first:=comparison_interval(scroll,detail);var covered:=first.y
+			check(detail.visible and compare.has_focus() and first.x<=1 and covered<detail.size.y-1 and reading_scroll_state(scroll)==old_scroll,"Actual long comparison starts visible without focus theft "+tag)
+			for i in 24:
+				if covered>=detail.size.y-1:break
+				await comparison_read_action(controller,true)
+				var current:=comparison_interval(scroll,detail)
+				check(scroll.has_focus() and scroll.draw_focus_border and current.x<=covered+1,"Actual Down reads contiguous comparison text with visible focus "+tag)
+				if current.x>covered+1:break
+				covered=maxf(covered,current.y)
+			check(covered>=detail.size.y-1,"Actual keyboard/controller reaches comparison ending without skipped text "+tag)
+			await comparison_read_action(controller,true)
+			var roadmap:=shell.find_child("RecoveryRoadmap",true,false) as Button
+			check(roadmap.has_focus() and reading_scroll_state(scroll)==old_scroll,"Down at end returns to next actual fitting action "+tag)
+			compare.grab_focus();await process_frame;await process_frame
+			await comparison_read_action(controller,true)
+			for i in 24:
+				if compare.has_focus():break
+				await comparison_read_action(controller,false)
+			check(compare.has_focus() and reading_scroll_state(scroll)==old_scroll,"Up at beginning restores original comparison/action focus "+tag)
+			await comparison_read_action(controller,true)
+			if scroll.has_focus():await key(KEY_TAB)
+			check(not scroll.has_focus() and reading_scroll_state(scroll)==old_scroll,"Tab exits reading and restores normal focus contract "+tag)
+			check([primary.get_selected_metadata(),secondary.get_selected_metadata(),utility.get_selected_metadata(),rank.value,status.text]==facts and [launch.get_global_rect(),back.get_global_rect()]==fixed,"Comparison reading preserves actual fitting and fixed actions "+tag)
+			var panel:=shell.find_child("RecoveryRoadmapPanel",true,false) as VBoxContainer
+			if not panel.visible:await activate(roadmap)
+			var filter:=panel.find_child("RecoveryFilter",true,false) as OptionButton
+			for index in [2,3]:
+				filter.get_popup().index_pressed.emit(0);filter.grab_focus();await process_frame;await process_frame
+				scroll.ensure_control_visible(filter);await process_frame;await process_frame
+				var bounds:=scroll.get_global_rect()
+				scroll.scroll_vertical=maxi(0,roundi(scroll.scroll_vertical+filter.get_global_rect().end.y-bounds.end.y+2));await process_frame;await process_frame
+				filter.get_popup().index_pressed.emit(index);await process_frame;await process_frame;await process_frame;await process_frame
+				var result:Control
+				for row in panel.find_children("Recovery_*","HBoxContainer",true,false):
+					if row.is_visible_in_tree():result=row as Control;break
+				if result==null:result=panel.find_child("RecoveryEmpty",true,false) as Control
+				bounds=scroll.get_global_rect()
+				check(filter.selected==index and filter.has_focus() and result!=null and result.is_visible_in_tree() and bounds.encloses(result.get_global_rect()) and bounds.encloses(filter.get_global_rect()),"Actual filtered row or empty result visible, filter focused "+tag)
+			check(store.profile==career and live.profile.settings==saved and [launch.get_global_rect(),back.get_global_rect()]==fixed,"Reading and filtering preserve profiles and pinned actions "+tag)
+			if controller:await joy(JOY_BUTTON_B)
+			else:await key(KEY_ESCAPE)
+			check(not is_instance_valid(shell) or shell.is_queued_for_deletion(),"Explicit cancel still leaves actual fitting "+tag)
+			if is_instance_valid(current_scene):current_scene.queue_free()
+			await process_frame;await process_frame
+	check(root.get_node("Access").save(original),"Restore exact original reading fixture")
+
 func verify()->void:
 	if not Scope.cyclic_active():printerr("Expected isolated RC7 export");quit(2);return
 	root.size=Vector2i(720,960)
@@ -1125,6 +1219,7 @@ func verify()->void:
 	await check_warning_disclosure_reveal(live)
 	await check_settings_binding_layout(live)
 	await check_settings_reset_actions(live)
+	await check_hangar_keyboard_reading(live)
 	for scale in [100,175]:
 		for alternate in [false,true]:
 			await check_rank_editor_pause(live,scale,alternate)

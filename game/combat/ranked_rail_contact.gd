@@ -18,7 +18,7 @@ static func advance(shot, delta: float, field: Rect2, director: Director, termin
 	var boss := terminal.first_moving_contact(start, end,t0,t1) as Vector2 if terminal != null else Vector2(-1, INF)
 	var contacts: Array[Dictionary] = []
 	for mine: Director.Mine in director.mines:
-		var fraction := _circle_fraction(start - mine.origin, end - mine.origin, Director.Mine.RADIUS)
+		var fraction := mine.contact_fraction(start, end)
 		if fraction >= 0.0 and fraction < boss.y:
 			contacts.append({"fraction": fraction, "order": 0, "serial": 0, "mine": mine})
 	for enemy: Director.LiveEnemy in director.live_enemies:
@@ -34,6 +34,10 @@ static func advance(shot, delta: float, field: Rect2, director: Director, termin
 			var point: Variant = Geometry2D.segment_intersects_segment(from, to, center - edge, center + edge)
 			if point != null:
 				plate = from.distance_to(point) / from.distance_to(to)
+		elif enemy.definition.behavior==EnemyDefinition.Behavior.BULWARK and director.bulwark_ally(enemy)!=null:
+			var endpoints:=preload("res://combat/strategy/bulwark_pattern.gd").relative_endpoints(enemy.radius)
+			var point:Variant=Geometry2D.segment_intersects_segment(from,to,endpoints[0],endpoints[1])
+			if point!=null and from.distance_to(to)>0.000001:plate=from.distance_to(point)/from.distance_to(to)
 		if plate < boss.y and (body < 0.0 or plate <= body):
 			contacts.append({"fraction": plate, "order": 1, "serial": enemy.serial})
 		elif body >= 0.0 and body < boss.y:

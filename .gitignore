@@ -1,5 +1,6 @@
 .godot/
 .godot-mono/
+__pycache__/
 /builds/
 .DS_Store
 Thumbs.db

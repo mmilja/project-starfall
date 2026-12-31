@@ -3189,11 +3189,16 @@ jobs:
         shell: pwsh
         run: |
           $env:APPDATA = Join-Path $env:RUNNER_TEMP 's19c-final-current-four-modes'
+          $env:STARFALL_S19C_TIMINGS = '1'
           $pilot = (Resolve-Path tools/s19_strategy_four_modes_smoke.gd).Path
           $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot res://rc/private_core_entry.tscn 2>&1
           $code = $LASTEXITCODE
           $log | Write-Output
           if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^R38 actual four mode clears=24 max_delta=[0-9.]+ worst_quiet=[0-9.]+ failures=0$') -or -not ($log | Select-String '^R48b actual four mode source stages=24 bolts=[1-9][0-9]* kinds=[6-8] failures=0$') -or -not ($log | Select-String '^S09d2 actual four-mode rank carry stages=24 links=20 failures=0$') -or -not ($log | Select-String '^S19c actual four mode strategy clears=24 max_delta=[0-9.]+ worst_quiet=[0-9.]+ failures=0$')) { throw "S19c complete current four campaign modes failed" }
+          $timingLog = Join-Path $env:RUNNER_TEMP 's19c-current-complete.log'
+          [System.IO.File]::WriteAllLines($timingLog, [string[]]$log, [System.Text.UTF8Encoding]::new($false))
+          python tools/s19c_timing_report.py $timingLog
+          if ($LASTEXITCODE -ne 0) { throw "S19c complete campaign timing receipt failed" }
 
 
 

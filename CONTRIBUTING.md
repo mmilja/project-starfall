@@ -6,6 +6,8 @@ Start with the [README](README.md), the [documentation index](docs/README.md), a
 godot --headless --path game --editor --import --quit
 ```
 
+After importing or running tooling, review `git status --short` and stage only the intended changes. Godot can create `.uid` and `.import` sidecars even for existing resources; retain required asset/script metadata, but do not blanket-stage unrelated generated sidecars. Python bytecode caches are ignored.
+
 ## Test the change you made
 
 Run one focused check while iterating, then the matching workflow steps on the exact PR head. For a player-facing change, also launch through **Title** and reach the affected screen or sortie normally. A direct fixture is useful for isolating a case, but it does not prove the normal entry path. Use a disposable profile for smoke tests, migration and save-failure checks; do not attach real saves to an issue.
