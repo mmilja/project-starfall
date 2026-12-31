@@ -91,7 +91,7 @@ func _ready() -> void:
 	packet_controls=VBoxContainer.new();packet_controls.add_theme_constant_override("separation",6);page.add_child(packet_controls)
 	var seed_label:=Label.new();seed_label.text="Repeatable seed (1–%d)"%EncounterLab.MAX_SEED;seed_label.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;packet_controls.add_child(seed_label)
 	var seed_row:=HFlowContainer.new();packet_controls.add_child(seed_row)
-	seed_text=LineEdit.new();seed_text.text="1";seed_text.max_length=str(EncounterLab.MAX_SEED).length();seed_text.custom_minimum_size.x=125;seed_text.size_flags_horizontal=Control.SIZE_EXPAND_FILL;seed_row.add_child(seed_text)
+	seed_text=LineEdit.new();seed_text.text="1";seed_text.max_length=str(EncounterLab.MAX_SEED).length()+(1 if Scope.cyclic_active() else 0);seed_text.custom_minimum_size.x=125;seed_text.size_flags_horizontal=Control.SIZE_EXPAND_FILL;seed_row.add_child(seed_text)
 	load_packets=Button.new();load_packets.text="Load encounters" if Scope.cyclic_active() else "Load packets";ThemeRC.action(load_packets,scale,"secondary","restart",Scope.cyclic_active());seed_row.add_child(load_packets)
 	if Scope.cyclic_active():
 		# Reserve both captions up front, avoiding a clipped or shifting row.
@@ -388,7 +388,7 @@ func _seed_number()->int:
 	return int(seed_text.text) if seed_text.text.is_valid_int() else 0
 
 func _seed_valid()->bool:
-	return seed_text.text.is_valid_int() and _seed_number()>=1 and _seed_number()<=EncounterLab.MAX_SEED
+	return (not Scope.cyclic_active() or seed_text.text.length()<=str(EncounterLab.MAX_SEED).length()) and seed_text.text.is_valid_int() and _seed_number()>=1 and _seed_number()<=EncounterLab.MAX_SEED
 
 func _preview_key()->Array:
 	return [mode.get_selected_metadata(),sector.get_selected_metadata(),_seed_number(),_pressure_revision()]
@@ -486,7 +486,7 @@ func _refresh_path_labels(next:Dictionary)->void:
 	for i in Fit.PATHS.size():
 		var path:String=Fit.PATHS[i]
 		var secondary_caption:String="Standard pattern" if i==0 else secondary_labels[i-1]
-		var utility_caption:String=("Fixed steering" if next.gear.utility==Fit.Utility.ENGINE else "No bonus") if i==0 else utility_labels[i-1]
+		var utility_caption:String=FitView.utility_stock_caption(next.gear.utility) if i==0 else utility_labels[i-1]
 		pickers.secondary_path.set_item_text(i,path+" · "+secondary_caption)
 		pickers.secondary_path.get_popup().set_item_tooltip(i,FitView._secondary_stats(next.gear.secondary,path))
 		pickers.utility_path.set_item_text(i,path+" · "+utility_caption)

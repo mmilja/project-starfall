@@ -26,6 +26,9 @@ RC7_PROGRESSION = Path(".github/workflows/rc7-parallel-progression-probe.yml")
 RC7_PROGRESSION_SMOKE = "rc7_parallel_progression_smoke.gd"
 RC7_LOCAL_SMOKES = (
     (Path(".github/workflows/rc7-menu-ui-check.yml"), (
+        "rc7_seed_input_probe.gd", "rc7-menu-ui-check", "LAB SEED INPUT native_paste=false checks=7 failures=0",
+        ('p="$RUNNER_TEMP/lab-seed-input"', "set -euo pipefail"))),
+    (Path(".github/workflows/rc7-menu-ui-check.yml"), (
         "rc7_fit_source_reading_probe.gd", "rc7-menu-ui-check", "FIT SOURCE READ failures=0",
         ("for scale in 100 125 150 175", "popup=true input_selected=true", "set -euo pipefail"))),
     (Path(".github/workflows/rc7-menu-ui-check.yml"), (

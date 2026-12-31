@@ -106,7 +106,44 @@ func terminal_fork(row:Dictionary,age_ticks:int)->Dictionary:
 	boss.actual_part_damage.disconnect(on_hit);boss.free()
 	return result
 
+func fork_substep_contacts()->void:
+	for case in [0,1,2,3]:
+		var offset:float=[0.0,-2.0,2.0,0.0][case]
+		var source:=CombatEncounter.new();source.id=&"x05_substep_contact"
+		var wave:=WaveDefinition.new();wave.id=&"contact";wave.clear_id=&"clear"
+		var clear:=WaveClear.new();clear.id=&"clear";source.clear_conditions=[clear]
+		for definition in Library.Source.enemies:
+			if definition.id==&"needle":source.enemies.append(definition)
+		var route:=FlightRoute.new();route.id=&"path"
+		var origin:=Vector2(360.0+14.5+offset+45.0,596.0)
+		if case==3:route.points=PackedVector2Array([Vector2(374,588)])
+		else:route.points=PackedVector2Array([origin,origin+Vector2(-360,0)])
+		route.travel_seconds=2.0;source.routes=[route]
+		var spawn:=SpawnEvent.new();spawn.id=&"crossing";spawn.enemy_id=&"needle";spawn.route_id=route.id;spawn.attack_at_seconds=4.0;spawn.dive_seconds=2.0
+		wave.spawns=[spawn];source.waves=[wave]
+		var director:=Director.new(source,Field.CLASSIC)
+		check(director.validation_errors.is_empty(),"Real Needle source validates")
+		director.reset();director.advance(0.0)
+		var state:=Run.new();state.reset(4)
+		var range_node:=PickupRange.new(state,director)
+		var gun:=Cannon.new();gun.deep_profile_enabled=true;gun.flare_profile_enabled=true;gun.module_id=ExpertFlare.MODULE
+		var actor=director.live_enemies[0];var hp:int=actor.health
+		Input.action_press(&"primary_fire")
+		for tick in range(1,16):
+			director.advance(tick*STEP)
+			gun.advance(STEP,MUZZLE,BOUNDS,Callable(),4,range_node.hit_profiled)
+			Input.action_release(&"primary_fire")
+		check(gun.pulses.size()==1 and absf(gun.pulses[0].split_remaining-8.0)<0.001 and actor.health==hp and actor.radius==13.0,"Actual single parent advances 200px to 8px before fork")
+		if gun.pulses.size()!=1:continue
+		director.advance(16*STEP)
+		gun.advance(STEP,MUZZLE,BOUNDS,Callable(),4,range_node.hit_profiled)
+		var wanted_hp:=hp-(1 if case in [1,3] else 0)
+		var wanted_children:=0 if case==1 else (1 if case==3 else 2)
+		print("FLARE FORK CONTACT case=",case," hp=",actor.health," expected=",wanted_hp," children=",gun.pulses.size()," expected_children=",wanted_children)
+		check(actor.health==wanted_hp and gun.pulses.size()==wanted_children,"Actual timed fork body contact case %d, HP %d vs %d, children %d vs %d"%[case,actor.health,wanted_hp,gun.pulses.size(),wanted_children])
+
 func verify_flare_micro()->void:
+	fork_substep_contacts()
 	var samples:={}
 	for tier in range(10,16):
 		var sample:=flare_sample(tier);samples[tier]=sample

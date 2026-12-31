@@ -192,3 +192,13 @@ jobs:
             test "$(grep -c 'popup=true input_selected=true .* visible=true accessible=true bounds=true arrangement=true .* profile=true' "$p/probe.log")" = 16
             if grep -Eq '^SCRIPT ERROR:|^ERROR:' "$p/probe.log"; then exit 1; fi
           done
+      - name: Verify actual isolated Lab rejects silently truncated seed input
+        shell: bash
+        run: |
+          set -euo pipefail
+          p="$RUNNER_TEMP/lab-seed-input"
+          mkdir -p "$p"
+          XDG_DATA_HOME="$p" XDG_CONFIG_HOME="$p" XDG_CACHE_HOME="$p" \
+            "$GODOT_EXACT" --headless --main-pack "$RUNNER_TEMP/menu-pack/ProjectStarfall.pck" --script "$GITHUB_WORKSPACE/tools/rc7_seed_input_probe.gd" 2>&1 | tee "$p/probe.log"
+          grep -q '^LAB SEED INPUT native_paste=false checks=7 failures=0$' "$p/probe.log"
+          if grep -Eq '^SCRIPT ERROR:|^ERROR:' "$p/probe.log"; then exit 1; fi

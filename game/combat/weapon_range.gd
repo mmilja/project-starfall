@@ -153,7 +153,7 @@ func reset() -> void:
 
 
 func hit_profiled(shot: ProjectileStream.Shot, from: Vector2, to: Vector2, terminal = null) -> bool:
-	return hit_target(from,to,shot.profile_payload,terminal,true,false,shot)
+	return hit_target(from,to,shot.profile_payload,terminal,true,false,shot,MARK_SECONDS,shot.contact_t0,shot.contact_t1)
 
 
 func hit_target(from: Vector2, to: Vector2, damage: int, terminal = null, primary := false, dart := false,

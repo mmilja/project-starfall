@@ -45,6 +45,8 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "Required Normal Core tail runner tests failed" }
           python -m unittest discover -s tools -p test_benchmark_rc7_expert_early_pair.py
           if ($LASTEXITCODE -ne 0) { throw "Required Expert Early runner tests failed" }
+          python -m unittest discover -s tools -p test_verify_rc7_lazy_flagship_art.py
+          if ($LASTEXITCODE -ne 0) { throw "Native flagship capture evidence contract failed" }
           python -m unittest discover -s tools -p test_benchmark_rc7_focused_lab.py
           if ($LASTEXITCODE -ne 0) { throw "Focused Lab scheduling contract failed" }
           python -m unittest discover -s tools -p test_rc7_cert_phase_report.py
