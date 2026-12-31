@@ -2308,6 +2308,8 @@ func verify()->void:
 				if slot=="utility":
 					var raw:Dictionary=loaner_contract.inspect(lab.store,lab.sector.get_selected_metadata(),lab.draft(),true)
 					if not raw.ok:expected="Unavailable. "+loaner_view.utility_incompatibility(lab.draft(),raw.reason)
+					elif module_id!=loaner_contract.Utility.RIG and path in ["A","B"]:
+						expected+="\nRank 5 preview: "+loaner_view._utility_stats(module_id,lab.draft(),lab.store.profile.owned_modules).trim_prefix(loaner_view.module_label(module_id)+" "+path).strip_edges()
 				var detail:Label=path_labels.get(slot)
 				check(picker.selected==choice and picker.accessibility_description==expected and detail!=null and detail.visible and detail.text==expected,"Actual selected Lab specialization explains shared effect")
 		check(lab.draft()==initial_draft and lab.store.profile==lab_profile_before and not lab._packet_load_pending,"Loaner path restore preserves exact fit/profile/source boundary")
@@ -2420,7 +2422,7 @@ func verify()->void:
 			check(selected_retrieval=="B","Actual Shield retrieval pointer selects B at %d%% selected=%s"%[scale,selected_retrieval])
 			check(retrieval.button_pressed,"Actual Shield retrieval B is pressed at %d%% selected=%s"%[scale,selected_retrieval])
 			check(retrieval_proof.ok,"Actual Shield retrieval choice is admitted by unchanged fitting checks at %d%% selected=%s reason=%s"%[scale,selected_retrieval,retrieval_proof.reason])
-			check(selected_effect.text=="Collect shield pickups from farther away. No extra slot." and lab.pickers.utility_path.tooltip_text==selected_effect.text and lab.pickers.utility_path.accessibility_description==selected_effect.text,"Actual B selection clears denial and explains its admitted effect")
+			check(selected_effect.text=="Collect shield pickups from farther away. No extra slot.\nRank 5 preview: (+8px shield reach)" and lab.pickers.utility_path.tooltip_text==selected_effect.text and lab.pickers.utility_path.accessibility_description==selected_effect.text,"Actual B selection clears denial and explains its admitted effect")
 			print("LAB SHIELD CHOICE scale=",scale," denied=",not raw.ok," restored=",retrieval_proof.ok)
 			if scale in [100,175]:await capture_panel("test-lab-direct-paths-%d"%scale)
 			utility.select(previous_utility);utility.item_selected.emit(previous_utility)
