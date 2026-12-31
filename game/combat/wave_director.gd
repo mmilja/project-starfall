@@ -1091,9 +1091,11 @@ func advance(time: float) -> void:
 		if enemy.route.exits_on_completion and not enemy.required and age + RunState.TIME_EPSILON >= enemy.route.travel_seconds:
 			if enemy.class_plan!=null:enemy.class_plan.interrupt(&"source_exit")
 			if enemy.support_plan!=null:enemy.support_plan.interrupt(&"source_exit")
+			# Report the same authored exit endpoint used by finite return authority.
+			enemy.previous_position=enemy.position
+			enemy.position=enemy.route.position_at(enemy.route.travel_seconds)
 			authored_enemy_exited.emit(wave_index, enemy.spawn.id, enemy.position)
 			if _return_reserve!=null:
-				enemy.position=enemy.route.position_at(enemy.route.travel_seconds)
 				_return_reserve.track_exit(enemy,_time,false)
 			live_enemies.remove_at(index)
 		else:

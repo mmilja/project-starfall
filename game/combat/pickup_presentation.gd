@@ -76,6 +76,13 @@ const GEAR_COLORS := [Color("#a3e9b5"),Color("#f6d489"),Color("#9fdcfd")]
 const UNCLASSIFIED_GEAR := Color("#eadac0")
 static var _gear_art: Texture2D
 
+# Current display names never replace authored source/collection identities.
+static func recovery_caption(id:StringName,authored:String,current:bool)->String:
+	if current:
+		var upgrade:=Modules.rig_upgrade_label(String(id))
+		if not upgrade.is_empty():return upgrade
+	return authored
+
 static func gear_atlas() -> Texture2D:
 	if _gear_art == null: _gear_art=load(GEAR_ART_PATH) as Texture2D
 	return _gear_art

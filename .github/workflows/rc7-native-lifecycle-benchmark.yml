@@ -168,7 +168,7 @@ jobs:
           $log | Write-Output
           $log | Out-File (Join-Path $capture 'practice-verification.log') -Encoding utf8
           if ($code -ne 0 -or -not ($log | Select-String '^Q16 hands-on practice timed source, shield impact, rail and pause passed$') -or -not ($log | Select-String '^C14 optional briefing, all live Core practice beats, skip and no bank passed$') -or ($log | Select-String '^SCRIPT ERROR:|^ERROR:')) { throw 'Native practice UI verification failed' }
-          foreach ($name in @('practice-coach-steer-175.png','practice-coach-shield-feedback-175.png')) {
+          foreach ($name in @('practice-coach-steer-175.png','practice-coach-shield-feedback-175.png','practice-coach-conflict_primary_fire-175.png','practice-coach-conflict_secondary_fire-175.png')) {
             if (-not (Test-Path (Join-Path $capture $name))) { throw "Missing native practice capture: $name" }
           }
       - name: Capture actual current boss salvage choice panels
@@ -212,6 +212,25 @@ jobs:
             foreach ($scale in @(100,125,150,175)) {
               if (-not (Test-Path (Join-Path $capture "salvage-effect-$route-$scale.png"))) { throw "Missing effect capture: $route $scale" }
             }
+          }
+      - name: Capture actual Hive rig carrier and falling capsule captions
+        if: matrix.mode == 'normal'
+        shell: pwsh
+        run: |
+          $profile = Join-Path $env:RUNNER_TEMP 'native-rig-caption-profile'
+          $env:APPDATA=$profile; $env:XDG_DATA_HOME=$profile
+          $capture = Join-Path $env:RUNNER_TEMP 'lifecycle-evidence/native-ui'
+          $env:RC7_UI_CAPTURE_DIR=$capture
+          New-Item -ItemType Directory -Force $profile,$capture | Out-Null
+          $script = (Resolve-Path tools/rc7_rig_recovery_caption_probe.gd).Path
+          $pack = Join-Path $env:RUNNER_TEMP 'lifecycle-pack/ProjectStarfall.pck'
+          $log = & "$env:GODOT_EXACT" --audio-driver Dummy --main-pack $pack --fixed-fps 60 --script $script 2>&1
+          $code=$LASTEXITCODE
+          $log | Write-Output
+          $log | Out-File (Join-Path $capture 'rig-recovery-caption.log') -Encoding utf8
+          if ($code -ne 0 -or -not ($log | Select-String '^RC7 RIG RECOVERY CAPTION native=2 failures=0$') -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:')) { throw 'Native rig recovery caption proof failed' }
+          foreach ($kind in @('carrier','capsule')) {
+            if (-not (Test-Path (Join-Path $capture "rig-recovery-$kind.png"))) { throw "Missing actual rig caption capture: $kind" }
           }
       - name: Match actual long fitting preset navigation and bounded native captures
         if: matrix.mode == 'normal'

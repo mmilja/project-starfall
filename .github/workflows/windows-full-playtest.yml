@@ -128,6 +128,16 @@ jobs:
           $log | Write-Output
           if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^CYCLIC LIVE failures=0$')) { throw "Cyclic flight checks failed" }
 
+      - name: Verify exact authored sweep pose reuse and reference fallbacks
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'rc7-sweep-pose-parity'
+          $pilot = (Resolve-Path tools/rc7_sweep_pose_parity.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^RC7 SWEEP PARITY checks=126 failures=0 actual_needle=2 actual_wraith=2 actual_evasive=6$')) { throw "Exact sweep proof failed" }
+
       - name: Verify actual cyclic contact admission and fresh attack windows
         shell: pwsh
         run: |

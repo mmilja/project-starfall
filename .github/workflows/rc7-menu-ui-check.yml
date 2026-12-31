@@ -127,6 +127,15 @@ jobs:
           if grep -Eq '^SCRIPT ERROR:|^ERROR:' "$RUNNER_TEMP/lab-recovery.log"; then exit 1; fi
 
 
+      - name: Verify genuine current Hive rig carrier and recovery captions
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/rig-recovery-caption-profile"
+          XDG_DATA_HOME="$RUNNER_TEMP/rig-recovery-caption-profile" XDG_CONFIG_HOME="$RUNNER_TEMP/rig-recovery-caption-profile" XDG_CACHE_HOME="$RUNNER_TEMP/rig-recovery-caption-profile" \
+            "$GODOT_EXACT" --headless --main-pack "$RUNNER_TEMP/menu-pack/ProjectStarfall.pck" --fixed-fps 60 --script "$GITHUB_WORKSPACE/tools/rc7_rig_recovery_caption_probe.gd" 2>&1 | tee "$RUNNER_TEMP/rig-recovery-caption.log"
+          grep -q '^RC7 RIG RECOVERY CAPTION native=0 failures=0$' "$RUNNER_TEMP/rig-recovery-caption.log"
+          if grep -Eq '^SCRIPT ERROR:|^ERROR:' "$RUNNER_TEMP/rig-recovery-caption.log"; then exit 1; fi
       - name: Verify genuine current boss salvage choice presentation
         shell: bash
         run: |
