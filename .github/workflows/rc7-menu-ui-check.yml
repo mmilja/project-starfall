@@ -53,6 +53,25 @@ jobs:
           test "$(grep -c '^RANK WHEEL ' "$RUNNER_TEMP/menu-ui.log")" -eq 104
           test "$(grep -c '^LAB SHIELD CHOICE scale=' "$RUNNER_TEMP/menu-ui.log")" -eq 4
           if grep -Eq '^SCRIPT ERROR:|^ERROR:' "$RUNNER_TEMP/menu-ui.log"; then exit 1; fi
+      - name: Verify actual rebuilt comparison reading after Settings
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/comparison-return-profile"
+          PERF_FIXTURE="$RUNNER_TEMP/menu-history.save" XDG_DATA_HOME="$RUNNER_TEMP/comparison-return-profile" XDG_CONFIG_HOME="$RUNNER_TEMP/comparison-return-profile" XDG_CACHE_HOME="$RUNNER_TEMP/comparison-return-profile" \
+            "$GODOT_EXACT" --headless --main-pack "$RUNNER_TEMP/menu-pack/ProjectStarfall.pck" --script "$GITHUB_WORKSPACE/tools/rc7_comparison_settings_return_probe.gd" 2>&1 | tee "$RUNNER_TEMP/comparison-return.log"
+          grep -q '^C23 COMPARISON RETURN cases=8 checks=143 failures=0$' "$RUNNER_TEMP/comparison-return.log"
+          test "$(grep -c '^C23 COMPARISON RETURN .*installed=true long=true contiguous=true' "$RUNNER_TEMP/comparison-return.log")" -eq 8
+          if grep -Eq '^SCRIPT ERROR:|^ERROR:' "$RUNNER_TEMP/comparison-return.log"; then exit 1; fi
+      - name: Verify actual four-scale missile preview tradeoffs
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/missile-preview-profile"
+          XDG_DATA_HOME="$RUNNER_TEMP/missile-preview-profile" XDG_CONFIG_HOME="$RUNNER_TEMP/missile-preview-profile" XDG_CACHE_HOME="$RUNNER_TEMP/missile-preview-profile" \
+            "$GODOT_EXACT" --headless --main-pack "$RUNNER_TEMP/menu-pack/ProjectStarfall.pck" --fixed-fps 60 --script "$GITHUB_WORKSPACE/tools/rc7_missile_preview_probe.gd" 2>&1 | tee "$RUNNER_TEMP/missile-preview.log"
+          grep -q '^RC7 MISSILE PREVIEW failures=0$' "$RUNNER_TEMP/missile-preview.log"
+          if grep -Eq '^SCRIPT ERROR:|^ERROR:' "$RUNNER_TEMP/missile-preview.log"; then exit 1; fi
       - name: Verify actual reserved control conflict and cancellation
         shell: bash
         run: |
@@ -326,6 +345,7 @@ jobs:
               "$GODOT_EXACT" --headless --main-pack "$RUNNER_TEMP/menu-pack/ProjectStarfall.pck" --script "$GITHUB_WORKSPACE/tools/rc7_roadmap_reading_probe.gd" -- "$scale" 2>&1 | tee "$p/probe.log"
             grep -q '^ROADMAP READ failures=0$' "$p/probe.log"
             test "$(grep -c 'seen=22 total=22 focus=22 reverse=true filter=true fixed=true profile=true' "$p/probe.log")" = 8
+            python tools/verify_rc7_fit_source_inventory.py --kind roadmap --scale "$scale" "$p/probe.log"
             if grep -Eq '^SCRIPT ERROR:|^ERROR:' "$p/probe.log"; then exit 1; fi
           done
       - name: Verify genuine long fitting presets remain bounded, distinguishable and accessible

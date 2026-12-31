@@ -1081,6 +1081,8 @@ func _private_fit_briefing() -> void:
 		options.move_child(back,action_index+2)
 		_pin_fit_header(action_index+3)
 	_refresh_fit()
+	if _current_ceramic() and _compare_open:
+		CampaignFitView.ensure_comparison_reader(options.find_child("CompareEquippedFit",true,false) as Button,_private_fit_compare)
 	get_node("/root/Access").require_fresh_confirm()
 	source.grab_focus()
 

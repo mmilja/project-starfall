@@ -248,6 +248,25 @@ jobs:
               if (-not (Test-Path (Join-Path $capture "salvage-effect-$route-$scale.png"))) { throw "Missing effect capture: $route $scale" }
             }
           }
+      - name: Capture actual rebuilt comparison keyboard and controller reading
+        if: matrix.mode == 'normal'
+        shell: pwsh
+        run: |
+          $profile = Join-Path $env:RUNNER_TEMP 'native-comparison-return-profile'
+          $env:APPDATA=$profile; $env:XDG_DATA_HOME=$profile
+          $capture = Join-Path $env:RUNNER_TEMP 'lifecycle-evidence/native-ui'
+          $env:RC7_UI_CAPTURE_DIR=$capture; $env:PERF_FIXTURE=$env:PERF_GENERATED_PROFILE
+          New-Item -ItemType Directory -Force $profile,$capture | Out-Null
+          $script = (Resolve-Path tools/rc7_comparison_settings_return_probe.gd).Path
+          $pack = Join-Path $env:RUNNER_TEMP 'lifecycle-pack/ProjectStarfall.pck'
+          $log = & "$env:GODOT_EXACT" --audio-driver Dummy --main-pack $pack --fixed-fps 60 --script $script 2>&1
+          $code=$LASTEXITCODE
+          $log | Write-Output
+          $log | Out-File (Join-Path $capture 'comparison-return.log') -Encoding utf8
+          if ($code -ne 0 -or -not ($log | Select-String '^C23 COMPARISON RETURN cases=8 checks=145 failures=0$') -or ($log | Select-String '^SCRIPT ERROR:|^ERROR:')) { throw 'Native comparison return verification failed' }
+          foreach ($kind in @('keyboard','controller')) {
+            if (-not (Test-Path (Join-Path $capture "comparison-return-$kind.png"))) { throw "Missing comparison return capture: $kind" }
+          }
       - name: Capture actual reserved control conflict feedback
         if: matrix.mode == 'normal'
         shell: pwsh

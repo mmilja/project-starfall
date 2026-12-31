@@ -26,6 +26,12 @@ RC7_PROGRESSION = Path(".github/workflows/rc7-parallel-progression-probe.yml")
 RC7_PROGRESSION_SMOKE = "rc7_parallel_progression_smoke.gd"
 RC7_LOCAL_SMOKES = (
     (Path(".github/workflows/rc7-menu-ui-check.yml"), (
+        "rc7_comparison_settings_return_probe.gd", "rc7-menu-ui-check", "C23 COMPARISON RETURN cases=8 checks=143",
+        ('mkdir -p "$RUNNER_TEMP/comparison-return-profile"', "set -euo pipefail"))),
+    (Path(".github/workflows/rc7-menu-ui-check.yml"), (
+        "rc7_missile_preview_probe.gd", "rc7-menu-ui-check", "RC7 MISSILE PREVIEW",
+        ('mkdir -p "$RUNNER_TEMP/missile-preview-profile"', "set -euo pipefail"))),
+    (Path(".github/workflows/rc7-menu-ui-check.yml"), (
         "rc7_reserved_binding_probe.gd", "rc7-menu-ui-check", "C22 RESERVED BINDINGS cases=8 checks=82 failures=0",
         ('mkdir -p "$RUNNER_TEMP/reserved-binding-profile"', "set -euo pipefail"))),
     (Path(".github/workflows/rc7-menu-ui-check.yml"), (
@@ -724,6 +730,42 @@ def self_test_seed_input_count(probe, menu, native, marker):
     print(f"SEED INPUT MARKER CONTRACT headless={headless} native={graphical} negative_cases={len(cases)} failures=0")
 
 
+def check_fast_python_exit_guards(workflow: str) -> int:
+    """Do not allow a later successful native process to mask an earlier failure."""
+    blocks = re.findall(r"(?ms)^      - name: Validate exact head and select focused checks\n(.*?)(?=^      - name:|\Z)", workflow)
+    if len(blocks) != 1 or "shell: pwsh" not in blocks[0]:
+        raise ValueError("Exact focused selection PowerShell block missing or duplicate")
+    lines = blocks[0].splitlines()
+    commands = [(i, line) for i, line in enumerate(lines) if line.startswith("          python ")]
+    required = "          python -m unittest discover -s tools -p test_verify_rc7_fit_source_inventory.py"
+    if sum(command == required for _,command in commands) != 1:
+        raise ValueError("Required fitting/roadmap inventory unit test missing or duplicate")
+    for i, command in commands:
+        if i+1 >= len(lines) or not re.fullmatch(r'          if \(\$LASTEXITCODE -ne 0\) \{ throw "[^"]+" \}', lines[i+1]):
+            raise ValueError(f"Focused Python step missing immediate exit guard: {command.strip()}")
+    return len(commands)
+
+
+def self_test_fast_python_exit_guards(workflow: str):
+    count = check_fast_python_exit_guards(workflow)
+    guard = '          if ($LASTEXITCODE -ne 0) { throw "Required fitting and roadmap evidence inventory contract failed" }'
+    command = '          python -m unittest discover -s tools -p test_verify_rc7_fit_source_inventory.py'
+    cases = (
+        workflow.replace(guard + "\n", ""),
+        workflow.replace(guard, guard.replace("-ne", "-eq")),
+        workflow.replace(command + "\n", ""),
+        workflow.replace(command + "\n" + guard, command + "\n" + guard + "\n" + command + "\n" + guard),
+    )
+    for broken in cases:
+        try:
+            check_fast_python_exit_guards(broken)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("Ungated Python command did not fail closed")
+    print(f"FAST PYTHON EXIT CONTRACT commands={count} negative_cases={len(cases)} failures=0")
+
+
 def rc7_local_pack_registry(text: str, smoke: str, label: str, marker: str, extra: tuple[str, ...]):
     """Register a separately qualified exported-pack diagnostic, not a
     substitute for the full check. The focused runner cannot execute this
@@ -1175,7 +1217,10 @@ def main():
     for workflow, spec in RC7_LOCAL_SMOKES:
         if workflow.exists():
             steps += rc7_local_pack_registry(workflow.read_text(encoding="utf-8"), *spec)
+    fast_workflow = Path(".github/workflows/windows-playtest.yml").read_text(encoding="utf-8")
+    check_fast_python_exit_guards(fast_workflow)
     if args.self_test:
+        self_test_fast_python_exit_guards(fast_workflow)
         assert sys.stdout.encoding.lower().replace("-", "") == "utf8"
         check_full_conditions(FULL.read_text(encoding="utf-8"))
         self_test_required_pairs(full_text, steps)
