@@ -8,6 +8,24 @@ func sample_flag(body:Node,text:String)->CheckButton:
 	for child in body.get_children():
 		if child is CheckButton and child.text==text:return child
 	return null
+# Functional evidence and native captures precede all cleanup. Stop the
+# actual title mixer players, wait for the mixer, then clear the streams and
+# retire the scene. The strict hosted error check and original count stay intact.
+func retire_completed_menu(menu:Node)->bool:
+	var witness:WeakRef=weakref(menu)
+	var players:Array[Node]=menu.find_children("*","AudioStreamPlayer",true,false)
+	for player in players:
+		(player as AudioStreamPlayer).stop()
+	for i in 4:await process_frame
+	OS.delay_msec(75)
+	for i in 4:await process_frame
+	for player in players:
+		(player as AudioStreamPlayer).stream=null
+	players.clear()
+	menu.queue_free()
+	for i in 4:await process_frame
+	return witness.get_ref()==null
+
 func verify()->void:
 	if not Scope.cyclic_active():quit(2);return
 	root.size=Vector2i(720,960)
@@ -21,6 +39,7 @@ func verify()->void:
 	var access:=root.get_node("Access")
 	var original:Dictionary=live.profile.settings.duplicate(true)
 	var cases:=0
+	var retired:=0
 	for scale in [100,125,150,175]:
 		for kind in ["keyboard","controller","pointer"]:
 			var tag:="%d/%s"%[scale,kind]
@@ -76,9 +95,12 @@ func verify()->void:
 			check(body.visible and [preview.visual,hc.button_pressed,outlines.button_pressed,brightness.value,readout.text]==independent,"Independent sample survives later disclosure "+tag)
 			check(live.profile==saved and FileAccess.get_file_as_bytes(live.save_path)==settings_bytes and [nav.get_global_rect(),back.get_global_rect()]==fixed and store.profile==career,"Saved profile and pinned actions untouched by sample "+tag)
 			cases+=1
-			menu.queue_free();await process_frame;await process_frame
+			if await retire_completed_menu(menu):retired+=1
+			else:failures+=1;printerr("Actual warning menu did not retire "+tag)
 	check(access.save(original),"Restore exact isolated original")
 	check(cases==12 and store.profile==career,"Twelve actual first-open cases")
 	store.free()
+	for i in 4:await process_frame
+	print("C24 WARNING RETIREMENT cases=",cases," retired=",retired)
 	print("C24 WARNING FIRST cases=",cases," checks=",checks," failures=",failures)
 	quit(int(failures!=0))
