@@ -2369,6 +2369,17 @@ func verify()->void:
 		if not lab.calibration.button_pressed:await activate(lab.calibration)
 		check(lab.boss.disabled and lab.boss_hint.visible and "calibration off" in lab.boss_hint.text and "other than Bullet Hell ×2" in lab.boss_hint.text,"Combined restrictions accurately explain both changes needed")
 		check("Calibrated L42" in lab.status.text and "full warnings" in lab.status.text and "double eligible shots" in lab.status.text and "L42 (finite comparison)" in lab.status.accessibility_description and "slower companion" in lab.status.accessibility_description and lab._pressure_revision()==20,"Calibrated stress retains exact revision and visibly discloses both mechanics")
+		var stress_tip:String=lab.status.tooltip_text
+		var stress_access:String=lab.status.accessibility_description
+		var stress_rank:float=lab.rank.value
+		var stress_profile:Dictionary=lab.store.profile.duplicate(true)
+		check(not lab.launch.disabled,"Actual calibrated stress fixture ready")
+		lab.launch.pressed.emit()
+		check(lab._launch_pending and lab.status.text=="Preparing test…" and lab.status.tooltip_text==lab.status.text and lab.status.accessibility_description==lab.status.text and lab.launch.disabled and lab.launch.tooltip_text==lab.status.text and lab.launch.accessibility_description==lab.status.text,"Actual pending stress status visible and accessible")
+		lab.rank.value=stress_rank-1 if stress_rank>=lab.rank.max_value else stress_rank+1
+		await process_frame;await process_frame;await process_frame
+		check(current_scene==lab and not lab._launch_pending and not lab.launch.disabled and lab.status.tooltip_text==stress_tip and lab.status.accessibility_description==stress_access and lab.store.profile==stress_profile,"Cancelled actual stress launch restores exact readiness and profile")
+		lab.rank.value=stress_rank
 		if scale==175:await capture_panel("lab-stress-calibrated-175")
 		await activate(lab.calibration)
 		check(lab.boss.disabled and lab.boss_hint.visible and "experimental pressure test" in lab.boss_hint.text,"Stress mode boss-only limitation visible")
@@ -2437,6 +2448,7 @@ func verify()->void:
 		lab.seed_text.text="2";lab.seed_text.text_changed.emit("2")
 		lab.load_packets.pressed.emit()
 		check(lab._packet_load_pending and lab.load_packets.disabled and lab.packet.disabled and lab.launch.disabled,"Explicit Load shows preparing before source work")
+		check(lab.status.text=="Preparing encounter list…" and lab.status.tooltip_text==lab.status.text and lab.status.accessibility_description==lab.status.text and lab.launch.accessibility_description==lab.status.text,"Actual loading status visible and accessible")
 		check(lab.packet.text=="Preparing encounters…" and lab.packet.item_count==0 and lab.packet.selected==-1 and lab.packet_hint.text=="Preparing the encounter list…","Pending encounter preparation visibly explains disabled empty selector")
 		check(lab.packet.size.x>=lab.packet.get_theme_font("font").get_string_size(lab.packet.text,HORIZONTAL_ALIGNMENT_LEFT,-1,lab.packet.get_theme_font_size("font_size")).x+lab.packet.get_theme_stylebox("normal").get_minimum_size().x+32.0,"Empty encounter placeholder fits its selector")
 		caption_visible(lab.load_packets)

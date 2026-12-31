@@ -30,6 +30,7 @@ func verify() -> void:
 	tables_and_paid_launches()
 	delayed_launch()
 	contact_cases()
+	current_moved_carrier_contact()
 	var early_a := timing_case(Ledger.Path.A, 500.0 / 960.0)
 	var early_b := timing_case(Ledger.Path.B, 500.0 / 960.0)
 	var late_a := timing_case(Ledger.Path.A, 0.12 + 500.0 / 1080.0)
@@ -246,6 +247,53 @@ func timing_case(path: Ledger.Path, crossing: float) -> bool:
 		moving.position.x = center.x + 420.0 * (tick * STEP - crossing)
 		rail_step()
 	return moving.health == 97
+
+# Controlled collision positions, but the actor, clear, recovery entitlement
+# and paid ranked shot all come from real exact current sources.
+func current_moved_carrier_contact()->void:
+	var scope:=preload("res://rc/private_scope.gd")
+	if not scope.cyclic_active():return
+	var dynamic:=preload("res://combat/pressure/rc2_dynamic_library.gd")
+	var recipe:=preload("res://combat/strategy/campaign_strategy_recipe.gd")
+	var seed:=preload("res://rc/rc7_cyclic_seed_bank.gd").choose("crimson_nebula",preload("res://combat/core_attempt_seed.gd").NORMAL,[])
+	var base:Dictionary=dynamic.compile("crimson_nebula","%016x"%seed.enemy,dynamic.NormalRecipes["crimson_nebula"],false,false,20)
+	var campaign:Dictionary=recipe.compile(base,seed)
+	check(campaign.get("ok",false) and recipe.verify(campaign,base,seed),"Actual verified current Crimson source")
+	if not campaign.get("ok",false):return
+	var wave_index:=-1
+	for i in campaign.encounter.waves.size():
+		if campaign.encounter.waves[i].id==&"split_signal":wave_index=i;break
+	check(wave_index>=0,"Actual authored Threadbeam recovery wave")
+	if wave_index<0:return
+	var wave:WaveDefinition=campaign.encounter.waves[wave_index]
+	var moved:=preload("res://combat/core_sector_rewards.gd")
+	var resolver:=preload("res://combat/ranked_rail_contact.gd")
+	for owned in [[],["threadbeam"]]:
+		var d:=Director.new(campaign.encounter);d.reset();d.wave_index=wave_index;d._time=10.0
+		var bound:Dictionary=moved.bind("crimson_nebula",campaign.encounter,owned)
+		check(bound.ok,"Actual moved recovery binding")
+		if not bound.ok:continue
+		d.core_sector_rewards=bound.rows
+		var source:SpawnEvent=wave.spawns.filter(func(a):return a.id==&"signal_rook")[0]
+		var follower:SpawnEvent=wave.spawns.filter(func(a):return a.id!=source.id and a.id==&"signal_wing")[0]
+		var is_required:bool=d._catalog.clears[wave.clear_id].required_carriers.has(source.id)
+		check(not is_required and source.reward_id.is_empty() and (d.sector_recovery(source.id).get("id")==&"threadbeam" if owned.is_empty() else d.sector_recovery(source.id).is_empty()),"Actual migrated source is nonrequired and current carrier depends on ownership")
+		if is_required or not source.reward_id.is_empty():continue
+		var start:=armed_position()
+		var one:=Director.LiveEnemy.new(901,source,d._catalog.enemies[source.enemy_id],d._catalog.routes[source.route_id],false,0.0)
+		var two:=Director.LiveEnemy.new(902,follower,d._catalog.enemies[follower.enemy_id],d._catalog.routes[follower.route_id],false,0.0)
+		one.position=start+Vector2.UP*70;one.previous_position=one.position;one.visibility=1.0
+		two.position=start+Vector2.UP*120;two.previous_position=two.position;two.visibility=1.0
+		d.live_enemies.append(one);d.live_enemies.append(two)
+		var before_one:int=one.health;var before_two:int=two.health
+		check(d.can_damage(one) and d.can_damage(two) and before_one>3 and before_two>3,"Actual source actors damage eligible and nonlethal witness")
+		var shot=rail._missiles[0]
+		var consumed:=false
+		for tick in 20:
+			consumed=resolver.advance(shot,STEP,rail.field_rect,d,null)
+			if consumed:break
+		print("E05 MOVED CARRIER owned=",owned," first=",before_one,"->",one.health," follower=",before_two,"->",two.health," consumed=",consumed)
+		check(consumed and one.health==before_one-3 and two.health==before_two-(0 if owned.is_empty() else 3),"Actual ranked Rail stops at unowned moved carrier, owned ordinary hull may pierce")
 
 func armed_position() -> Vector2:
 	prepare_rail(Ledger.Path.A)

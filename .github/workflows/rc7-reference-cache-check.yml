@@ -7,7 +7,7 @@ on:
 concurrency:
   # Skipped label events get an isolated group: workflow concurrency
   # acts before job-level if, so they cannot cancel an active exact-head proof.
-  group: rc7-reference-cache-${{ (github.event.pull_request.head.repo.full_name == github.repository && contains(github.event.pull_request.labels.*.name, 'rc7-reference-cache-check') && (github.event.action != 'labeled' || github.event.label.name == 'rc7-reference-cache-check')) && (github.event.pull_request.number) || format('ignored-{0}', github.run_id) }}
+  group: rc7-reference-cache-${{ ((github.event.pull_request.head.repo.full_name == github.repository && contains(github.event.pull_request.labels.*.name, 'rc7-reference-cache-check') && (github.event.action != 'labeled' || github.event.label.name == 'rc7-reference-cache-check')) || (github.event.pull_request.head.repo.full_name == github.repository && contains(github.event.pull_request.labels.*.name, 'rc7-integrated-qualification') && (github.event.action != 'labeled' || github.event.label.name == 'rc7-integrated-qualification'))) && (github.event.pull_request.number) || format('ignored-{0}', github.run_id) }}
   cancel-in-progress: true
 
 permissions:
@@ -17,7 +17,7 @@ permissions:
 # verifier and full checkpoint. No upload of candidate PCK or user data.
 jobs:
   source-reference-integrity:
-    if: github.event.pull_request.head.repo.full_name == github.repository && contains(github.event.pull_request.labels.*.name, 'rc7-reference-cache-check') && (github.event.action != 'labeled' || github.event.label.name == 'rc7-reference-cache-check')
+    if: (github.event.pull_request.head.repo.full_name == github.repository && contains(github.event.pull_request.labels.*.name, 'rc7-reference-cache-check') && (github.event.action != 'labeled' || github.event.label.name == 'rc7-reference-cache-check')) || (github.event.pull_request.head.repo.full_name == github.repository && contains(github.event.pull_request.labels.*.name, 'rc7-integrated-qualification') && (github.event.action != 'labeled' || github.event.label.name == 'rc7-integrated-qualification'))
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false

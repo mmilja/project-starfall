@@ -815,11 +815,14 @@ def check_full_conditions(text: str):
     if len(starts) != len(expected_jobs) or names != expected_jobs:
         raise ValueError(f"Full checkpoint job registry differs: {sorted(names ^ expected_jobs)}")
     expected = "github.event_name == 'workflow_dispatch' || contains(github.event.pull_request.labels.*.name, 'full-checkpoint') && (github.event.action != 'labeled' || github.event.label.name == 'full-checkpoint')"
+    integrated = "(github.event.pull_request.head.repo.full_name == github.repository && contains(github.event.pull_request.labels.*.name, 'rc7-integrated-qualification') && (github.event.action != 'labeled' || github.event.label.name == 'rc7-integrated-qualification'))"
+    expected_worker = f"({expected}) || {integrated}"
     for i, match in enumerate(starts):
         end = starts[i+1].start() if i+1 < len(starts) else len(text)
         block = text[match.end():end]
         condition = re.search(r"(?m)^    if: (.+)$", block)
-        if not condition or expected not in condition.group(1):
+        expected_condition = f"always() && ({expected_worker})" if match.group(1) == "windows-full-playtest" else expected_worker
+        if not condition or condition.group(1) != "${{ " + expected_condition + " }}":
             raise ValueError("Full job not checkpoint-gated: " + match.group(1))
         if match.group(1) == "windows-full-playtest":
             if "always()" not in condition.group(1):

@@ -581,6 +581,9 @@ func _refresh() -> void:
 		status.text="Experimental pressure test · ordinary muzzle shots have a slower companion. No records."
 	if _packet_load_pending:status.text="Preparing encounter list…"
 	elif _launch_pending:status.text="Preparing test…"
+	if Scope.cyclic_active() and (_packet_load_pending or _launch_pending):
+		status.tooltip_text=status.text
+		status.accessibility_description=status.text
 	status.visible=not status.text.is_empty()
 	launch.disabled=_launch_pending or _packet_load_pending or not info.ok or (isolate.button_pressed and not selected)
 	if Scope.cyclic_active():

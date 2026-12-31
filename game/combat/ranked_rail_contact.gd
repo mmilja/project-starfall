@@ -64,7 +64,8 @@ static func advance(shot, delta: float, field: Rect2, director: Director, termin
 			return true
 		director.damage(enemy, shot.firing().payload)
 		var reward = director._catalog.rewards.get(enemy.spawn.reward_id)
-		var carrier: bool = enemy.required or (reward != null and not reward.unlock_id.is_empty())
+		# Current moved recoveries intentionally have an empty authored reward_id.
+		var carrier: bool = enemy.required or (reward != null and not reward.unlock_id.is_empty()) or not director.sector_recovery(enemy.spawn.id).is_empty()
 		if carrier or shot.pierced_serial >= 0:
 			return true
 		shot.pierced_serial = enemy.serial
