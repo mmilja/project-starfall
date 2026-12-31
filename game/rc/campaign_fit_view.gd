@@ -738,11 +738,18 @@ static func _secondary_stats(id:String,path:String)->String:
 	var f:Dictionary=model.get("firing",{})
 	match id:
 		"missile_burst":
-			if not model.is_empty():value+=" (±%d°, %dpx/s center)"%[int(model.rows[2].angle),int(model.rows[1].speed)]
+			if not model.is_empty():
+				value+=" (±%d°, %dpx/s center)"%[int(model.rows[2].angle),int(model.rows[1].speed)]
+				if preload("res://rc/private_scope.gd").cyclic_active():value+=" · %dpx/s outer"%int(model.rows[0].speed)
 		"sweep_disc":
 			value+=" (%dpx reach)"%int(model.get("reach",0))
 			if preload("res://rc/private_scope.gd").cyclic_active():value+=" · %dpx/s travel"%int(model.get("speed",0))
-		"warden_missile_rack":value+=" (±%d° lock, %.2fs guidance)"%[int(f.get("half_angle",0)),float(f.get("guidance_delay",0))]
+		"warden_missile_rack":
+			if preload("res://rc/private_scope.gd").cyclic_active():
+				var delay:=float(f.get("guidance_delay",0))
+				var turn:=float(f.get("turn_rate",INF))
+				value+=" (±%d° lock, %s) · %dpx/s · %s"%[int(f.get("half_angle",0)),"immediate guidance" if is_zero_approx(delay) else "%.2fs guidance delay"%delay,int(f.get("speed",0)),"uncapped turn" if is_inf(turn) else "%d°/s turn cap"%roundi(rad_to_deg(turn))]
+			else:value+=" (±%d° lock, %.2fs guidance)"%[int(f.get("half_angle",0)),float(f.get("guidance_delay",0))]
 		"relay_pod":
 			value+=" (%dpx ahead, %.2fs delay)"%[int(f.get("anchor",0)),float(f.get("delay",0))]
 			if preload("res://rc/private_scope.gd").cyclic_active():value+=" · ±%.1f° fan"%rad_to_deg(float(f.get("spread",0)))
