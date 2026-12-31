@@ -11,3 +11,6 @@
 **Maintainability:** use canonical starter equipment order and independently assert 22 actual rows and original first-three IDs in four modes and both input schemes. Exact 22 equipment entries/19 recoveries/7 boss salvage sources agree across maps. Document already approved recurring physical contact and ranked Rail rules as technical decisions T-07/T-08; no new balance decision. 951 files and 377 active doc links checked, no further removal justified.
 
 Exact actual exported full UI 7,295 checks, zero failures, including the independent starter order/roadmap checks. Exact integrated local pack real entry passed. Current branch still requires native/full/certification qualification and review of actual graphical captures.
+
+
+**Exact verified integration:** #585 merged as `4ff164507f7dcbc978659d57895935e2e9215185`, tree `d5a083e22c5022de4ced0b8d1ece42a48cfd329c`. Full 24/24, graphical UI 7,480/0, 48 roots /32 actual transitions, and extra eight actual native offer captures across all four scales (artifact 18343433002). All seven original workflow IDs and expected 43 job identities independently verified. Full gate 12m26s dispatch-to-completion, log-to-log 741.315s; critical worker delayed 341.052s relative to first start and ran 381.695s. No native performance or balance claim.
