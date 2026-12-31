@@ -36,6 +36,8 @@ The published L42 cyclic playtest and the ordinary editor entry are different ru
 
 See the [runtime identity source](../../game/rc/private_scope.gd), [certified runtime registry](../../game/rc/certified_source_registry.gd) and [certified package integration](../low-level/RC7-Certified-Package-Integration.md). Ordinary source and diagnostic builds must not be reported as native candidate runs. Follow the [human playtest brief](RC7-Human-Playtest-Brief.md) for the published candidate and record the precise identity used.
 
+The ordinary source title still displays `Classic · RC5`, the retained packaging baseline label, even on newer engineering commits. Use `git rev-parse HEAD` for precise source identity; isolated exports substitute the candidate and abbreviated commit in their title.
+
 Two post-release engineering passes completed and merged: the [15 performance/UI/CI cycles](../low-level/RC7-Performance-UI-Cycle-Register.md) and the [15 audio/effects/UI cycles](../low-level/RC7-Audio-Effects-UI-Polish-Register.md). The latter ended at [PR #580](https://github.com/mmilja/project-starfall/pull/580), merge `4a87ae86a04e05f486d9c02f7431a9eb97d4a413`, with 24/24 full Windows jobs, 6,837 native UI checks, 48 encounter certifications and 32 matched transitions passed. Native graphical startup remained 4.766 s for a fresh profile in the hosted software renderer; the owner's under-one-second goal remains unmet. This is not a physical GPU measurement, a new balance decision or a published update to the L42 ZIP. The ongoing [25 integrated improvement cycles](../low-level/Starfall-25-Integrated-Cycle-Register.md) track exact merged results and limitations.
 
 ## Current evidence is not final balance

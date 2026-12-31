@@ -107,6 +107,56 @@ def log_intervals(log: str, job: dict) -> tuple[float | None, float | None, list
     return points[0], points[-1], steps
 
 
+def worker_occupancy(workers):
+    """Integrate observed overlapping worker spans, never infer runner capacity."""
+    events = sorted((t, delta) for row in workers if row["_end"] > row["_start"]
+                    for t, delta in ((row["_start"], 1), (row["_end"], -1)))
+    if not events:
+        return None
+    active = peak = 0
+    previous = events[0][0]
+    by_active: dict[int, float] = {}
+    for now, delta in events:
+        by_active[active] = by_active.get(active, 0.0) + now - previous
+        active += delta
+        peak = max(peak, active)
+        previous = now
+    first, last = events[0][0], events[-1][0]
+    span = last - first
+    return {
+        "window_seconds": seconds(span),
+        "average_active": round(sum(count * duration for count, duration in by_active.items()) / span, 3),
+        "peak_active": peak,
+        "duration_by_active_workers_seconds": {str(count): seconds(duration)
+                                               for count, duration in sorted(by_active.items()) if duration > 0},
+    }
+
+
+def setup_observations(workers):
+    """Report observed setup component intervals separately by timestamp basis."""
+    groups: dict[str, list[float]] = {}
+    for row in workers:
+        for step in row["steps"]:
+            name = step["name"]
+            component = (
+                "checkout" if name.startswith("Run actions/checkout") else
+                "editor_install" if name.startswith("Install matching Godot") else
+                "source_import" if name.startswith("Import source project") else
+                "runner_setup" if name == "Set up job" else None
+            )
+            if component is not None:
+                groups.setdefault(f"{step['basis']}:{component}", []).append(step["seconds"])
+    result = {}
+    for label, durations in sorted(groups.items()):
+        durations.sort()
+        middle = len(durations) // 2
+        median = durations[middle] if len(durations) % 2 else (durations[middle-1] + durations[middle]) / 2
+        result[label] = {"observations": len(durations), "sum_seconds": seconds(sum(durations)),
+                         "median_seconds": seconds(median), "min_seconds": durations[0],
+                         "max_seconds": durations[-1]}
+    return result
+
+
 def analyze(payload: Any, logs: dict[int, str] | None = None,
             aggregate_name: str = "windows-full-playtest",
             workflow_created_at: str | None = None) -> dict:
@@ -193,6 +243,10 @@ def analyze(payload: Any, logs: dict[int, str] | None = None,
         "worker_last_finish_offset_seconds": None,
         "observed_worker_peak_concurrency": None,
         "last_worker_name": None,
+        "last_worker_seconds": None,
+        "last_worker_start_after_first_worker_seconds": None,
+        "observed_worker_occupancy": worker_occupancy(workers),
+        "observed_setup_component_intervals": setup_observations(workers),
     }
     if workers and origin is not None:
         start = min(r["_start"] for r in workers)
@@ -201,13 +255,10 @@ def analyze(payload: Any, logs: dict[int, str] | None = None,
         summary["worker_start_spread_seconds"] = seconds(max(r["_start"] for r in workers)-start)
         summary["worker_last_finish_offset_seconds"] = seconds(last_worker["_end"] - origin)
         summary["last_worker_name"] = last_worker["name"]
-        events = sorted((t, delta) for r in workers if r["_end"] > r["_start"]
-                        for t, delta in ((r["_start"], 1), (r["_end"], -1)))
-        active = peak = 0
-        for _, delta in events:
-            active += delta
-            peak = max(peak, active)
-        summary["observed_worker_peak_concurrency"] = peak
+        occupancy = summary["observed_worker_occupancy"]
+        summary["observed_worker_peak_concurrency"] = occupancy["peak_active"] if occupancy else 0
+        summary["last_worker_seconds"] = last_worker["seconds"]
+        summary["last_worker_start_after_first_worker_seconds"] = seconds(last_worker["_start"] - start)
         if len(aggregate) == 1:
             a = aggregate[0]
             summary["aggregate"] = {
@@ -226,6 +277,8 @@ def analyze(payload: Any, logs: dict[int, str] | None = None,
             "warnings": warnings, "limitations": [
                 "Start offset and start spread are observed scheduling offsets, not per-job queue times.",
                 "Worker seconds/minutes are sums of observed durations, not billed runner minutes.",
+                "Observed worker occupancy omits untimed/skipped jobs and other workflows; peak is not runner capacity.",
+                "Setup component observations are separated by API-step and log-group timestamp basis; do not combine incomparable intervals.",
                 "No assertion is made about test coverage, gate success, scheduling priority or causal speedup."
             ]}
 

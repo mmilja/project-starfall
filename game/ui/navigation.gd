@@ -1572,10 +1572,11 @@ func _private_settings(page: String, focus_name: String) -> void:
 			_display_page(body)
 		"Controls":
 			_settings_section(body,"Firing","controls")
-			var mode := _display_choice(body, "Primary firing", "PrimaryFireMode", ["Hold", "Toggle"], values.get("Primary fire mode", "Hold"), "Hold: keep pressed. Toggle: press to start or stop. Pause and retry stop fire." if _current_ceramic() else "")
+			var fire_modes:Array=access.Preferences.FIRE_MODES
+			var mode := _display_choice(body, "Primary firing", "PrimaryFireMode", fire_modes, values.get("Primary fire mode", "Hold"), "Hold: keep pressed. Toggle: press to start or stop. Pause and retry stop fire." if _current_ceramic() else "")
 			mode.item_selected.connect(func(index: int):
 				if not _set_value("Primary fire mode", mode.get_item_text(index)):
-					mode.select(1 if get_node("/root/LocalProfile").profile.settings.get("Primary fire mode", "Hold") == "Toggle" else 0))
+					mode.select(fire_modes.find(get_node("/root/LocalProfile").profile.settings.get("Primary fire mode", "Hold"))))
 			if not _current_ceramic():mode.tooltip_text = "Pause and retry stop toggle fire."
 			_settings_section(body,"Bindings","controls")
 			var names := {"steer_left":"Move left", "steer_right":"Move right", "primary_fire":"Primary weapon", "secondary_fire":"Secondary weapon", "drill_pause":"Pause / Resume"}
@@ -1589,14 +1590,17 @@ func _private_settings(page: String, focus_name: String) -> void:
 			_settings_section(body,"HUD & warnings","accessibility")
 			for key: String in ["High contrast","Warning outlines"]:
 				_setting_toggle(body,key,"",values)
-			var scale := _display_choice(body, "UI and HUD scale", "UIScale", ["100%", "125%", "150%", "175%"], "%d%%" % values.get("UI scale",100))
+			var scales:Array=access.Preferences.UI_SCALES
+			var scale_labels:Array=[]
+			for percent in scales:scale_labels.append("%d%%"%percent)
+			var scale := _display_choice(body, "UI and HUD scale", "UIScale", scale_labels, "%d%%" % values.get("UI scale",100))
 			scale.item_selected.connect(func(index: int):
-				if _set_value("UI scale", [100,125,150,175][index]):
+				if _set_value("UI scale", scales[index]):
 					_settings("Accessibility", "UIScale")
 					if combat:
 						get_parent().apply_ui_scale()
 						apply_pause_scale()
-				elif _current_ceramic():scale.select([100,125,150,175].find(get_node("/root/LocalProfile").profile.settings.get("UI scale",100)))
+				elif _current_ceramic():scale.select(scales.find(get_node("/root/LocalProfile").profile.settings.get("UI scale",100)))
 				else: _settings("Accessibility", "UIScale"))
 			var sample := VBoxContainer.new()
 			var preview := _button("Preview warnings", func(): sample.visible = not sample.visible, body)
@@ -1627,10 +1631,11 @@ func _private_settings(page: String, focus_name: String) -> void:
 				flags[key] = values.get(key, access.Preferences.DEFAULTS[key])
 				_setting_toggle(body,key,"",flags)
 			_setting_slider(body,"Background Brightness","Dim scenery without hiding threats.",values.get("Background Brightness",100),20.0)
-			var effects:=_display_choice(body,"Decorative effects" if _current_ceramic() else "Gameplay effects","GameplayEffects",["Standard","Low"],values.get("Gameplay Effects","Standard"),"Low reduces decoration; attack warnings stay." if _current_ceramic() else "")
+			var effect_levels:Array=access.Preferences.EFFECT_LEVELS
+			var effects:=_display_choice(body,"Decorative effects" if _current_ceramic() else "Gameplay effects","GameplayEffects",effect_levels,values.get("Gameplay Effects","Standard"),"Low reduces decoration; attack warnings stay." if _current_ceramic() else "")
 			effects.item_selected.connect(func(index: int):
-				if not _set_value("Gameplay Effects",["Standard","Low"][index]):
-					if _current_ceramic():effects.select(["Standard","Low"].find(get_node("/root/LocalProfile").profile.settings.get("Gameplay Effects","Standard")))
+				if not _set_value("Gameplay Effects",effect_levels[index]):
+					if _current_ceramic():effects.select(effect_levels.find(get_node("/root/LocalProfile").profile.settings.get("Gameplay Effects","Standard")))
 					else:_settings("Accessibility","GameplayEffects"))
 		"Audio":
 			var help := {"Music":"","Effects":"","Warning Signals":"Follows Effects until adjusted." if _current_ceramic() and not values.has("Warning Signals") else "Independent of effects."}

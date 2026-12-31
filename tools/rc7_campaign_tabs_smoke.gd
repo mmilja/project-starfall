@@ -1528,6 +1528,15 @@ func verify()->void:
 			menu._settings("Controls");await process_frame;await process_frame
 			for item in menu.options.find_children("*","OptionButton",true,false):
 				check(item.get_popup().get_theme_font_size("font_size")==roundi(18*scale/100.0),"Settings popup follows accessible UI scale")
+			var firing:=menu.options.find_child("PrimaryFireMode",true,false) as OptionButton
+			check(firing.item_count==2 and firing.get_item_metadata(0)=="Hold" and firing.get_item_metadata(1)=="Toggle","Actual primary firing domain order")
+			menu._settings("Accessibility");await process_frame;await process_frame
+			var scale_picker:=menu.options.find_child("UIScale",true,false) as OptionButton
+			var scale_items:Array[String]=[]
+			for i in scale_picker.item_count:scale_items.append(scale_picker.get_item_text(i))
+			check(scale_items==["100%","125%","150%","175%"] and scale_picker.get_item_text(scale_picker.selected)=="%d%%"%scale,"Actual scale choices and persisted selection")
+			var decorative:=menu.options.find_child("GameplayEffects",true,false) as OptionButton
+			check(decorative.item_count==2 and decorative.get_item_metadata(0)=="Standard" and decorative.get_item_metadata(1)=="Low","Actual decorative effect domain order")
 			menu._settings("Audio");await process_frame;await process_frame
 			var actual_tab_ids:Array[String]=[]
 			var actual_tab_text:Array[String]=[]
