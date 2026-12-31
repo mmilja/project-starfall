@@ -454,9 +454,11 @@ static func fit_source(store:Node,carried:Dictionary,selected:int,last_draft:Dic
 	var picker:=OptionButton.new()
 	picker.name="FitSource"
 	picker.fit_to_longest_item=false
+	var current:=preload("res://rc/private_scope.gd").cyclic_active()
+	if current:picker.text_overrun_behavior=TextServer.OVERRUN_TRIM_ELLIPSIS
 	picker.accessibility_name="Fitting source"
 	picker.accessibility_description="Choose equipped gear, a carried or last fit, or a saved preset."
-	if preload("res://rc/private_scope.gd").cyclic_active():
+	if current:
 		picker.allow_reselect=true
 		picker.accessibility_description="Choose a starting fit; select it again to restore its original values."
 		picker.tooltip_text=picker.accessibility_description
@@ -475,11 +477,34 @@ static func fit_source(store:Node,carried:Dictionary,selected:int,last_draft:Dic
 	for index in store.profile.preset_slots.size():
 		var preset:Variant=store.profile.preset_slots[index]
 		if preset==null:continue
-		picker.add_item("Preset: "+preset.name)
+		picker.add_item(("%d · "%[index+1] if current else "Preset: ")+preset.name)
 		var last:=picker.item_count-1
 		picker.set_item_metadata(last,index)
 		if selected==index:picker.select(last)
 	return picker
+
+# The current source picker shares a narrow row with the ship art. A long
+# valid preset keeps its distinguished slot and real popup caption without
+# expanding the entire Hangar. Full selected source is available visually
+# only when clipped, and always through the original accessibility/tooltip.
+static func attach_fit_source_details(parent:VBoxContainer,picker:OptionButton,scale:int)->void:
+	if not preload("res://rc/private_scope.gd").cyclic_active():return
+	var detail:=_label(parent,"",scale)
+	detail.name="FitSourceSelected";detail.add_theme_color_override("font_color",Console.MUTED)
+	detail.size_flags_horizontal=Control.SIZE_EXPAND_FILL;detail.hide()
+	var refresh:=func():
+		if not is_instance_valid(picker) or not is_instance_valid(detail) or picker.selected<0:return
+		var caption:=picker.get_item_text(picker.selected)
+		picker.accessibility_description="Selected: "+caption+". Select it again to restore its original values."
+		picker.tooltip_text=picker.accessibility_description
+		var arrow:=picker.get_theme_icon("arrow")
+		var available:=picker.size.x-picker.get_theme_stylebox("normal").get_minimum_size().x-(arrow.get_width() if arrow!=null else 0)-picker.get_theme_constant("h_separation")
+		var width:=picker.get_theme_font("font").get_string_size(caption,HORIZONTAL_ALIGNMENT_LEFT,-1,picker.get_theme_font_size("font_size")).x
+		detail.text=caption
+		detail.visible=int(picker.get_item_metadata(picker.selected))>=0 and width>available
+	picker.item_selected.connect(func(_index:int):refresh.call_deferred())
+	picker.resized.connect(refresh,CONNECT_DEFERRED)
+	refresh.call_deferred()
 
 static func source_draft(store:Node,source:int,carried:Dictionary,last:Dictionary={})->Dictionary:
 	if source==-3:return last.duplicate(true)

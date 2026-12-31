@@ -89,9 +89,9 @@ func _ready() -> void:
 		boss_hint=Label.new();boss_hint.name="LabBossHint";boss_hint.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;boss_hint.add_theme_color_override("font_color",_lab_copy_color(ThemeRC.MUTED));page.add_child(boss_hint)
 	isolate=CheckButton.new();isolate.text="Isolated encounter";page.add_child(isolate)
 	packet_controls=VBoxContainer.new();packet_controls.add_theme_constant_override("separation",6);page.add_child(packet_controls)
-	var seed_label:=Label.new();seed_label.text="Repeatable seed (1–999999999)";seed_label.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;packet_controls.add_child(seed_label)
+	var seed_label:=Label.new();seed_label.text="Repeatable seed (1–%d)"%EncounterLab.MAX_SEED;seed_label.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;packet_controls.add_child(seed_label)
 	var seed_row:=HFlowContainer.new();packet_controls.add_child(seed_row)
-	seed_text=LineEdit.new();seed_text.text="1";seed_text.max_length=9;seed_text.custom_minimum_size.x=125;seed_text.size_flags_horizontal=Control.SIZE_EXPAND_FILL;seed_row.add_child(seed_text)
+	seed_text=LineEdit.new();seed_text.text="1";seed_text.max_length=str(EncounterLab.MAX_SEED).length();seed_text.custom_minimum_size.x=125;seed_text.size_flags_horizontal=Control.SIZE_EXPAND_FILL;seed_row.add_child(seed_text)
 	load_packets=Button.new();load_packets.text="Load encounters" if Scope.cyclic_active() else "Load packets";ThemeRC.action(load_packets,scale,"secondary","restart",Scope.cyclic_active());seed_row.add_child(load_packets)
 	if Scope.cyclic_active():
 		# Reserve both captions up front, avoiding a clipped or shifting row.
@@ -101,7 +101,7 @@ func _ready() -> void:
 	packet_hint=Label.new();packet_hint.name="LabPacketHint";packet_hint.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;packet_hint.add_theme_color_override("font_color",_lab_copy_color(ThemeRC.MUTED));packet_controls.add_child(packet_hint)
 	packet_controls.hide()
 	_section("Entry weapon tier", "rank", scale)
-	rank=SpinBox.new();rank.min_value=1;rank.max_value=20;rank.value=3;rank.step=1;page.add_child(rank)
+	rank=SpinBox.new();rank.min_value=1;rank.max_value=Lab.current_rank_cap(mode.get_selected_metadata());rank.value=3;rank.step=1;page.add_child(rank)
 	_section("Loaner equipment", "hangar", scale)
 	for slot in ["primary","secondary","utility"]:
 		pickers[slot] = _choice(slot.capitalize(),Fit.Modules.active_slot(slot))
@@ -135,7 +135,7 @@ func _ready() -> void:
 	if Scope.cyclic_active():
 		rank.accessibility_name="Entry weapon tier"
 		seed_text.accessibility_name="Repeatable encounter seed"
-		seed_text.accessibility_description="Whole number from 1 to 999999999."
+		seed_text.accessibility_description="Whole number from 1 to %d."%EncounterLab.MAX_SEED
 		packet.accessibility_name="Encounter"
 		load_packets.accessibility_name="Load encounters"
 		launch.accessibility_name="Launch test"
@@ -319,7 +319,7 @@ func _mode_changed() -> void:
 		boss_hint.visible=boss.disabled
 		boss.accessibility_description=boss.tooltip_text
 	if boss.disabled:boss.set_pressed_no_signal(false)
-	rank.max_value=30 if selected in ["Expert","Expert Bullet Hell"] else 20
+	rank.max_value=Lab.current_rank_cap(selected)
 	sector.disabled=false
 	_selection_changed()
 
@@ -388,7 +388,7 @@ func _seed_number()->int:
 	return int(seed_text.text) if seed_text.text.is_valid_int() else 0
 
 func _seed_valid()->bool:
-	return seed_text.text.is_valid_int() and _seed_number()>=1 and _seed_number()<=999999999
+	return seed_text.text.is_valid_int() and _seed_number()>=1 and _seed_number()<=EncounterLab.MAX_SEED
 
 func _preview_key()->Array:
 	return [mode.get_selected_metadata(),sector.get_selected_metadata(),_seed_number(),_pressure_revision()]
@@ -443,7 +443,7 @@ func _restore_ordinary()->void:
 	var old:Dictionary=store.get_meta(ORDINARY_DRAFT_META,{})
 	if old.is_empty():return
 	_select_metadata(mode,old.mode);_select_metadata(sector,old.route)
-	rank.max_value=30 if old.mode in ["Expert","Expert Bullet Hell"] else 20
+	rank.max_value=Lab.current_rank_cap(old.mode)
 	rank.value=old.rank
 	calibration.set_pressed_no_signal(old.get("pressure_revision",0)==Lab.selected_calibration())
 	boss.set_pressed_no_signal(old.boss)
@@ -456,7 +456,7 @@ func _restore_isolated()->void:
 	var old:Dictionary=store.get_meta("starfall_encounter_lab_options",{})
 	if old.is_empty():return
 	_select_metadata(mode,old.mode);_select_metadata(sector,old.route)
-	rank.max_value=30 if old.mode in ["Expert","Expert Bullet Hell"] else 20
+	rank.max_value=Lab.current_rank_cap(old.mode)
 	rank.value=old.rank
 	calibration.set_pressed_no_signal(old.get("pressure_revision",0)==Lab.selected_calibration())
 	seed_text.text=str(old.number)
@@ -526,14 +526,14 @@ func _refresh() -> void:
 			packet.text="Preparing encounters…" if _packet_load_pending else ("Enter a valid seed first" if not _seed_valid() else "Load encounters first")
 		packet.accessibility_description="Choose an encounter to practice." if not packet.disabled else packet.text+". No encounters available to select."
 		packet.tooltip_text=packet.accessibility_description
-		load_packets.accessibility_description="Preparing encounter list." if _packet_load_pending else ("Enter a whole number from 1 to 999999999." if not _seed_valid() else ("The current seed and route are loaded." if selected else "Prepare encounters for the selected route and repeatable seed."))
+		load_packets.accessibility_description="Preparing encounter list." if _packet_load_pending else (("Enter a whole number from 1 to %d."%EncounterLab.MAX_SEED) if not _seed_valid() else ("The current seed and route are loaded." if selected else "Prepare encounters for the selected route and repeatable seed."))
 		load_packets.tooltip_text=load_packets.accessibility_description
 	if Scope.cyclic_active():
 		packet_hint.tooltip_text=""
 		packet_hint.accessibility_description=""
 	if isolate.button_pressed:
 		if Scope.cyclic_active() and not _seed_valid():
-			packet_hint.text="Enter a whole number from 1 to 999999999."
+			packet_hint.text=("Enter a whole number from 1 to %d."%EncounterLab.MAX_SEED)
 			if info.ok:status.text="Enter a valid encounter seed."
 		elif selected:
 			var row:Dictionary=packet.get_selected_metadata()

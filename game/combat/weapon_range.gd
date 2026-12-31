@@ -157,15 +157,18 @@ func hit_profiled(shot: ProjectileStream.Shot, from: Vector2, to: Vector2, termi
 
 
 func hit_target(from: Vector2, to: Vector2, damage: int, terminal = null, primary := false, dart := false,
-		shot: ProjectileStream.Shot = null, duration := MARK_SECONDS) -> bool:
-	var boss: Vector2 = terminal.first_moving_contact(from, to) if terminal != null else Vector2(-1, INF)
+		shot: ProjectileStream.Shot = null, duration := MARK_SECONDS, t0 := 0.0, t1 := 1.0) -> bool:
+	# A split movement step sees only the target motion during its own slice.
+	# The original whole-frame path retains its exact endpoints.
+	var sliced:=t0!=0.0 or t1!=1.0
+	var boss: Vector2 = terminal.first_moving_contact(from, to,t0,t1) if terminal != null else Vector2(-1, INF)
 	var first := boss.y
 	var target: WaveDirector.LiveEnemy
 	for enemy in _director.live_enemies:
 		if enemy.visibility < 1.0 or (dart and not _director.can_damage(enemy)) or (shot != null and enemy.serial in shot.pierced_serials):
 			continue
-		var start := from - enemy.previous_position
-		var end := to - enemy.position
+		var start := from - (enemy.previous_position.lerp(enemy.position,t0) if sliced else enemy.previous_position)
+		var end := to - (enemy.previous_position.lerp(enemy.position,t1) if sliced else enemy.position)
 		var body := 0.0 if start.length_squared() <= enemy.radius ** 2 else Geometry2D.segment_intersects_circle(start, end, Vector2.ZERO, enemy.radius)
 		var plate := INF
 		if not enemy.plate_normal.is_zero_approx():
@@ -208,7 +211,7 @@ func hit_target(from: Vector2, to: Vector2, damage: int, terminal = null, primar
 			shot.pierced_serials.append(target.serial)
 			# Re-query the same swept segment excluding the accepted
 			# target, so a second nearby contact is still resolved.
-			return hit_target(from,to,damage,terminal,primary,dart,shot,duration)
+			return hit_target(from,to,damage,terminal,primary,dart,shot,duration,t0,t1)
 	return first < INF
 
 

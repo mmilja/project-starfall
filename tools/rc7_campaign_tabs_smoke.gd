@@ -2056,6 +2056,23 @@ func verify()->void:
 		check(lab!=title and lab.has_method("draft") and lab.has_method("_launch"),"Actual Test Lab entry")
 		if lab==title:break
 		check(Scope.lab_store(lab.store) and lab.store!=store,"Actual Lab remains isolated from career")
+		check(lab.seed_text.max_length==9 and lab.seed_text.accessibility_description=="Whole number from 1 to 999999999.","Actual seed field domain and full accessibility description")
+		var original_seed_text:String=lab.seed_text.text
+		for boundary in [["0",false],["1",true],["999999999",true],["bad",false]]:
+			lab.seed_text.text=boundary[0]
+			check(lab._seed_valid()==boundary[1],"Actual seed input boundary "+boundary[0])
+		lab.seed_text.text=original_seed_text
+		var seed_contract:=preload("res://rc/encounter_lab.gd")
+		for boundary in [[0,false],[1,true],[999999999,true],[1000000000,false]]:
+			check(not seed_contract.attempt_seed("Normal",boundary[0]).is_empty()==boundary[1],"Independent exact compiler seed boundary")
+		var original_mode:int=lab.mode.selected
+		var original_rank:float=lab.rank.value
+		for index in lab.mode.item_count:
+			lab.mode.get_popup().index_pressed.emit(index);await process_frame;await process_frame
+			var mode_name:String=lab.mode.get_item_metadata(index)
+			check(lab.rank.max_value==(30 if mode_name in ["Expert","Expert Bullet Hell"] else 20),"Actual current Lab rank domain "+mode_name)
+		lab.mode.get_popup().index_pressed.emit(original_mode);lab.rank.value=original_rank
+		await process_frame;await process_frame
 		# Enter the real Lab with the saved high-contrast preference, not
 		# a separate preview sample. All contextual copy must follow it.
 		var lab_theme:=preload("res://rc/console_theme.gd")

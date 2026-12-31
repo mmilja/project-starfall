@@ -203,6 +203,23 @@ func boss_and_retry() -> void:
 	action(false)
 
 
+func delay_crossing_contacts() -> void:
+	for offset in [0.0, -2.0, 2.0]:
+		prepare(Ledger.Path.B, 5)
+		var locked:=actor(55,500,83)
+		action(true);action(false)
+		var missile:=scene._missiles[0] as Rack.ProfileShot
+		for i in 9:scene._advance_profiled_warden_rack(STEP,scene.field_rect)
+		check(missile.enemy==locked and is_equal_approx(missile.guidance_elapsed,0.15) and scene.run.missile_charges==0,"Paid B5 enters true delay crossing at tick 10")
+		var origin:=missile.position
+		var crossing:=actor(0,200,84,13.0)
+		crossing.previous_position=origin+Vector2(14.5+offset,-4.0)
+		crossing.position=origin+Vector2(11.5+offset,-4.0)
+		scene._advance_profiled_warden_rack(STEP,scene.field_rect)
+		print("E03 moving delay crossing offset=",offset," hp=",crossing.health," shots=",scene._missiles.size())
+		check(crossing.health==(97 if offset==-2.0 else 100) and scene._missiles.size()==(0 if offset==-2.0 else 1),"Time-clipped moving actor sweep offset %s"%offset)
+
+
 func verify() -> void:
 	rank_tables()
 	scene = Fixture.instantiate() as Case
@@ -214,6 +231,7 @@ func verify() -> void:
 	rank_one_parity()
 	candidate_selection()
 	phase_and_identity()
+	delay_crossing_contacts()
 	var stock := shot_at_obstruction(Ledger.Path.STOCK)
 	var patient := shot_at_obstruction(Ledger.Path.B)
 	check(stock == Vector2i(3, 0) and patient == Vector2i(0, 3),

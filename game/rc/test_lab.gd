@@ -17,6 +17,11 @@ static func selected_calibration()->int:
 
 const MENU_MODES := ["Normal","Expert","Bullet Hell","Expert Bullet Hell",STRESS_MODE]
 
+# Current menu and mounted extended Lab share one admitted tier domain.
+# Historical nonextended fixtures remain independently capped at 10/15.
+static func current_rank_cap(mode:String)->int:
+	return 30 if mode in ["Expert","Expert Bullet Hell"] else 20
+
 static func fresh() -> Node:
 	if not Scope.valid(): return null
 	var store := Store.new()
@@ -34,7 +39,7 @@ static func mount(store: Node, mode: String, route: String, rank: int, draft: Di
 		if mode=="Expert" and candidate_recipe not in ["r30_expert","r38_expert"]:return null
 		if mode=="Bullet Hell" and not candidate_recipe.begins_with("r30_bullet"):return null
 		if mode=="Normal" and candidate_recipe.begins_with("r30_"):return null
-	if not Scope.lab_store(store) or mode not in MODES or route not in Normal.CHAIN or (mode == "Bullet Hell" and route != Fit.ARMADA) or rank < 1 or rank > ((30 if mode == "Expert" else 20) if extended else (15 if mode == "Expert" else 10)): return null
+	if not Scope.lab_store(store) or mode not in MODES or route not in Normal.CHAIN or (mode == "Bullet Hell" and route != Fit.ARMADA) or rank < 1 or rank > (current_rank_cap(mode) if extended else (15 if mode == "Expert" else 10)): return null
 	var info := Fit.inspect(store,route,draft,true)
 	if not info.ok: return null
 	var fit: Dictionary = info.fit
@@ -69,7 +74,7 @@ static func mount(store: Node, mode: String, route: String, rank: int, draft: Di
 		return null
 	scene._private_lab_boss_only = boss_only
 	scene._private_rc2_recipe=candidate_recipe
-	if extended:scene._extended_lab_cap=30 if mode=="Expert" else 20
+	if extended:scene._extended_lab_cap=current_rank_cap(mode)
 	return scene
 
 # Full modes select the corresponding actual Normal/Expert base and overlay

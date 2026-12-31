@@ -1,0 +1,72 @@
+name: RC7 optional Armada three-check benchmark
+
+on:
+  workflow_dispatch:
+  pull_request:
+    types: [labeled, synchronize, reopened]
+
+concurrency:
+  group: rc7-armada-three-${{ (github.event_name == 'workflow_dispatch' || (github.event.pull_request.head.repo.full_name == github.repository && contains(github.event.pull_request.labels.*.name, 'rc7-armada-three-benchmark') && (github.event.action != 'labeled' || github.event.label.name == 'rc7-armada-three-benchmark'))) && (github.event.pull_request.number || github.ref) || format('ignored-{0}', github.run_id) }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+# Opt-in timing comparison only; never a required gate or a package workflow.
+jobs:
+  headless-armada-three:
+    if: github.event_name == 'workflow_dispatch' || (github.event.pull_request.head.repo.full_name == github.repository && contains(github.event.pull_request.labels.*.name, 'rc7-armada-three-benchmark') && (github.event.action != 'labeled' || github.event.label.name == 'rc7-armada-three-benchmark'))
+    runs-on: windows-2022
+    env:
+      GODOT_VERSION: '4.7.2'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+
+      - name: Install matching Godot editor
+        shell: pwsh
+        run: |
+          $version = $env:GODOT_VERSION
+          $release = "https://github.com/godotengine/godot-builds/releases/download/$version-stable"
+          $editorZip = Join-Path $env:RUNNER_TEMP "godot-editor.zip"
+          curl.exe --fail --silent --show-error --location --retry 2 "$release/Godot_v$version-stable_win64.exe.zip" --output $editorZip
+          if ($LASTEXITCODE -ne 0) { throw "Godot editor download failed" }
+          $editorDir = Join-Path $env:RUNNER_TEMP "godot-editor"
+          Expand-Archive -LiteralPath $editorZip -DestinationPath $editorDir
+          $editor = Get-ChildItem -Path $editorDir -Filter '*_console.exe' -File -Recurse | Select-Object -First 1
+          if (-not $editor) { throw "Godot console editor was not found" }
+          $installedVersion = & $editor.FullName --version
+          if ($LASTEXITCODE -ne 0 -or $installedVersion -notmatch '^4\.7\.2\.stable\.official\.ed1daf0bf') { throw 'Incorrect editor version' }
+          "GODOT_EDITOR=$($editor.FullName)" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+
+      - name: Import source project on this runner
+        shell: pwsh
+        run: |
+          $log = & $env:GODOT_EDITOR --headless --path game --editor --import --quit 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:')) { throw "Godot source import failed" }
+
+      - name: Test timing and marker verifier
+        shell: pwsh
+        run: |
+          python -m unittest discover -s tools -p test_benchmark_rc7_armada_three.py
+          if ($LASTEXITCODE -ne 0) { throw 'Benchmark verifier tests failed' }
+      - name: Validate exact source and compare serial/concurrent headless verification
+        shell: pwsh
+        env:
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          if ((git rev-parse HEAD).Trim() -ne $env:HEAD_SHA) { throw 'Wrong candidate commit' }
+          python tools/benchmark_rc7_armada_three.py --godot "$env:GODOT_EDITOR" --output "$env:RUNNER_TEMP/armada-three-evidence" --expected-head "$env:HEAD_SHA"
+          if ($LASTEXITCODE -ne 0) { throw 'Armada three-check benchmark failed' }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rc7-armada-three-benchmark-${{ github.event.pull_request.head.sha || github.sha }}
+          path: |
+            ${{ runner.temp }}/armada-three-evidence/*.json
+            ${{ runner.temp }}/armada-three-evidence/*.log
+          if-no-files-found: warn
+          retention-days: 7

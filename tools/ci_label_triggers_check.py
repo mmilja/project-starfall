@@ -21,6 +21,7 @@ CONFIG = {
     "rc7-bullet-package-source-benchmark.yml": ("rc7-bullet-package-source-benchmark", True, True, "rc7-bullet-package-source", 1),
     "rc7-lazy-flagship-art.yml": ("rc7-lazy-flagship-art", False, True, "rc7-lazy-flagship", 1),
     "rc7-expert-early-pair-benchmark.yml": ("rc7-expert-early-pair-benchmark", True, True, "rc7-expert-early-pair", 1),
+    "rc7-armada-three-benchmark.yml": ("rc7-armada-three-benchmark", True, True, "rc7-armada-three", 1),
 }
 TOKEN = re.compile(r"\s*('(?:[^']|'')*'|[a-zA-Z_][\w.*]*|\d+|\|\||&&|==|!=|[(),])")
 
