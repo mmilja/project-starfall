@@ -97,6 +97,12 @@ Exact candidate 3526616727b79a42c7c5659d22f26471522a4b86 merged as d09fa3ad05537
 
 Exact candidate ef2a5f5c5a4984c79f33c8f1147f764cf27dc05c merged as 2fee77e59c518edcbb6d93b1db6c069e1ed581ce, exact main tree 3a7b2dc2315a4e1eeb2b0c98fd5e8c55cd677b04. [PR #591](https://github.com/mmilja/project-starfall/pull/591): all seven exact mandatory workflows passed (focused53020551700 full53020564396 menu53020566036 native53020566041 cert53020566061 predecessor53020565766 reference53020565924), 43/43 including 24/24 full Windows. Native UI7642/0, exported7456/0, Results77/0, actual E05 Rail and ordinary blocked shield stamps match exactly, all controls and E05 failures0, native stale fit first rejection exact. 48 roots and 16 certified +16 original fallback entries.
 
-### Cycle 12 — candidate, qualification pending
+### Cycle 12 — verified and merged #592
 
 [Five-track evidence](RC7-Integrated-Cycle-12-Evidence.md): deliberate audio and brightness slider input (20 physical hover-wheel cases), truthful dense Dead Colony boss source disclosure, pressure diagnostic rejected mixed performance. Local exported 7506/0, exact four source receipts, seven original mandatory workflows required. No balance or release change.
+
+Exact candidate 715546712d89397991b9ce69f4f58c182d5e75ab merged as 74670cf570876b6c1fb92c83cc6ed43dcd7c56a7, exact main tree 8c3ae6235e3408d927abbdf1e9ff0148d16bc4ee. [PR #592](https://github.com/mmilja/project-starfall/pull/592): 43/43 mandatory jobs including 24/24 full Windows, focus53023935081 full53023945329 menu53023947287 native53023947790 cert53023947057 predecessor53023947804 reference53023948062. Native UI7694/0, exported7506/0, actual physical slider155/0 across20 combinations, Results77/0, four real selected practice boss-source witnesses, cert48 roots and32 entries. Full dispatch-to-completion 13m06s; latest native worker artifact uploaded19:35:35Z. No release.
+
+### Cycle 13 — candidate, qualification pending
+
+[Five-track evidence](RC7-Integrated-Cycle-13-Evidence.md): corrected actual moved carrier contact for E05 Rail; accessible pending Lab launch/load; combined qualification label selector 9538/0, prior individual selectors retained, C13 qualified using original labels. Rejected inconsistent ingress diagnostic; no tuning. Local exported7522/0.

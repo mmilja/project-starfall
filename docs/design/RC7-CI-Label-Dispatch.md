@@ -20,3 +20,35 @@ The first full-checkpoint label run [52547830505](https://github.com/mmilja/proj
 - Pinned actionlint 1.7.7 parsed all five changed workflow files with no errors.
 - Parsed YAML comparison to the exact input tree `91fbe913e4b80edfdd5f02fd8d669ca920b7de30`, removing only top-level job conditions and concurrency, was identical for every workflow. All triggers, permissions, test commands, matrix axes, dependencies, checks and output handling were retained.
 - `git diff --check` passes. Actual workflow event behavior requires the normal integrated exact-head CI run; no source or gameplay changes or published build are involved.
+
+## Integrated qualification opt-in (RC7 cycle 13)
+
+For a new same-repository integration candidate, attach **only**
+`rc7-integrated-qualification` to opt in to the six existing gated workflows:
+full Windows checkpoint, certified native entry, menu UI, reference cache,
+parent layout and native lifecycle. The focused Windows fast workflow remains
+unchanged and runs from its existing opened/synchronize/reopen/ready-for-review
+events, for seven required workflows in total. Individual labels and manual
+dispatch remain available, with their original repository/event restrictions.
+Do not add an individual qualification label as well to an already-running
+integrated qualification unless deliberately replacing that same-head run.
+Optional benchmarks, calibration and publishing retain their separate labels.
+A future synchronize/reopen retains normal exact-head qualification of a
+candidate carrying the integrated label. An unrelated label event cannot
+replace an admitted integrated run: it receives the ignored run-ID group.
+
+At cycle 6, the public API returned 319 run metadata rows on exact head
+`360fd8bd3d24af8ce18b2ffc01e7bb02f210ba7b` (seven required workflow paths).
+Separate per-workflow exports returned 44 rows across those seven paths.
+The current tree has 44 workflows listening for label events. Replacing six
+separate activation events with one projects 220 fewer metadata rows
+(5 × 44), not 220 fewer executing jobs or a measured wall-clock speedup.
+The combined event still produces skipped metadata for unrelated workflows.
+Measure actual exact-head row count and native qualification outcomes before
+claiming a throughput improvement.
+
+Offline validation exercises the extended label truth table, including fork
+contexts, all 44 label-triggered workflows, optional/publish exclusions,
+manual dispatch, duplicate-label contexts and independent ignored concurrency
+keys. No job name, command, matrix, dependency, checkout or proof assertion
+has changed; exact native qualification remains required.

@@ -8,7 +8,14 @@ import itertools
 import re
 
 ROOT = Path(__file__).resolve().parents[1]
+INTEGRATED_LABEL = "rc7-integrated-qualification"
+INTEGRATED = {
+    "windows-full-playtest.yml", "rc7-certified-native-entry.yml",
+    "rc7-menu-ui-check.yml", "rc7-reference-cache-check.yml",
+    "rc7-parent-layout-check.yml", "rc7-native-lifecycle-benchmark.yml",
+}
 CONFIG = {
+    "rc7-certified-native-entry.yml": ("rc7-certified-native-entry", True, True, "rc7-certified-entry", 1),
     "windows-full-playtest.yml": ("full-checkpoint", True, False, "Windows full playtest", 24),
     "rc7-menu-ui-check.yml": ("rc7-menu-ui-check", False, True, "rc7-menu-ui", 1),
     "rc7-focused-lab-benchmark.yml": ("rc7-focused-lab-pair", True, True, "rc7-focused-lab-pair", 1),
@@ -77,7 +84,7 @@ def evaluate(expression, context):
                 assert not args
                 return True
             raise AssertionError(f"Unsupported function: {token}")
-        assert token.startswith("github."), token
+        assert token.startswith("github.") or token == "needs.package.result", token
         return context.get(token)
 
     def compare():
@@ -124,9 +131,9 @@ def main():
         job_conditions = re.findall(r"^    if: (.+)$", source, re.M)
         group, = re.findall(r"^  group: (.+)$", source, re.M)
         assert len(job_conditions) == count, (filename, len(job_conditions))
-        for action, present, added, own in itertools.product(
+        for action, present, integrated, added, own in itertools.product(
             ["opened", "reopened", "synchronize", "labeled", "workflow_dispatch"],
-            [False, True], [None, label, "unrelated-label"], [False, True],
+            [False, True], [False, True], [None, label, INTEGRATED_LABEL, "unrelated-label"], [False, True],
         ):
             dispatch = action == "workflow_dispatch"
             if dispatch and not manual:
@@ -134,9 +141,12 @@ def main():
             if action == "opened" and filename != "windows-full-playtest.yml":
                 continue  # These workflows have no opened trigger.
             labels = [label] if present else []
-            if added and added != label:
+            if integrated:
+                labels.append(INTEGRATED_LABEL)
+            if added and added not in {label, INTEGRATED_LABEL}:
                 labels.append(added)
             expected = dispatch or (present and (own or not same_repo) and (action != "labeled" or added == label))
+            expected = expected or (filename in INTEGRATED and own and integrated and (action != "labeled" or added == INTEGRATED_LABEL))
             context = {
                 "github.event_name": "workflow_dispatch" if dispatch else "pull_request",
                 "github.event.action": None if dispatch else action,
@@ -167,6 +177,47 @@ def main():
             assert set(needs.split(", ")) == set(jobs) - {"windows-full-playtest"}
             assert any("always()" in expr for expr in job_conditions), "aggregate must run after failures"
             comparisons += 2
+    fast = (ROOT / ".github/workflows/windows-playtest.yml").read_text()
+    assert "    types: [opened, synchronize, reopened, ready_for_review]" in fast
+    assert INTEGRATED_LABEL not in fast
+    # Audit every label-triggered workflow, not just the registry above. An integrated
+    # event must not activate any optional or release job, even when other labels
+    # are already attached. The two parallel probe jobs additionally depend on
+    # package success; exercise both outcomes.
+    for path in sorted((ROOT / ".github/workflows").glob("*.yml")):
+        source = path.read_text()
+        if not re.search(r"^    types:.*labeled", source, re.M):
+            continue
+        conditions = re.findall(r"^    if: (.+)$", source, re.M)
+        assert conditions, (path.name, "unconditional labeled workflow")
+        other_labels = list(set(re.findall(r"github.event.label.name == '([^']+)'", source)) - {INTEGRATED_LABEL})
+        for own, package, labels in itertools.product(
+            [False, True], ["success", "failure"], [[INTEGRATED_LABEL], [INTEGRATED_LABEL, *other_labels]],
+        ):
+            context = {
+                "github.event_name": "pull_request",
+                "github.event.action": "labeled",
+                "github.event.label.name": INTEGRATED_LABEL,
+                "github.event.pull_request.labels.*.name": labels,
+                "github.event.pull_request.head.repo.full_name": "mmilja/project-starfall" if own else "fork/project-starfall",
+                "github.repository": "mmilja/project-starfall",
+                "needs.package.result": package,
+                "github.event.pull_request.number": 516,
+                "github.ref": "refs/pull/516/merge",
+                "github.run_id": 987654,
+                "github.workflow": "Windows full playtest",
+            }
+            for condition in conditions:
+                assert bool(evaluate(unwrap(condition), context)) == (path.name in INTEGRATED and own), (path.name, condition, own, labels)
+                comparisons += 1
+            groups = re.findall(r"^  group: (.+)$", source, re.M)
+            for group in groups:
+                expected_active = path.name in INTEGRATED and own
+                key = group_value(group, context)
+                assert key.endswith("-516" if expected_active else "-ignored-987654"), (path.name, key)
+                context["github.run_id"] = 987655
+                assert (group_value(group, context) == key) == expected_active, path.name
+                comparisons += 2
     print(f"CI LABEL TRIGGERS comparisons={comparisons} failures=0")
 
 

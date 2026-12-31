@@ -14,7 +14,7 @@ on:
 concurrency:
   # Skipped label events get an isolated group: workflow concurrency
   # acts before job-level if, so they cannot cancel an active exact-head proof.
-  group: rc7-certified-entry-${{ (github.event_name == 'workflow_dispatch' || (github.event.pull_request.head.repo.full_name == github.repository && contains(github.event.pull_request.labels.*.name, 'rc7-certified-native-entry') && (github.event.action != 'labeled' || github.event.label.name == 'rc7-certified-native-entry'))) && (github.event.pull_request.number || github.ref) || format('ignored-{0}', github.run_id) }}
+  group: rc7-certified-entry-${{ ((github.event_name == 'workflow_dispatch' || (github.event.pull_request.head.repo.full_name == github.repository && contains(github.event.pull_request.labels.*.name, 'rc7-certified-native-entry') && (github.event.action != 'labeled' || github.event.label.name == 'rc7-certified-native-entry'))) || (github.event.pull_request.head.repo.full_name == github.repository && contains(github.event.pull_request.labels.*.name, 'rc7-integrated-qualification') && (github.event.action != 'labeled' || github.event.label.name == 'rc7-integrated-qualification'))) && (github.event.pull_request.number || github.ref) || format('ignored-{0}', github.run_id) }}
   cancel-in-progress: true
 
 permissions:
@@ -23,7 +23,7 @@ permissions:
 # Independent exact fixed-bank package/entry proof. No playable build is uploaded.
 jobs:
   native-certified-entry:
-    if: github.event_name == 'workflow_dispatch' || (github.event.pull_request.head.repo.full_name == github.repository && contains(github.event.pull_request.labels.*.name, 'rc7-certified-native-entry') && (github.event.action != 'labeled' || github.event.label.name == 'rc7-certified-native-entry'))
+    if: (github.event_name == 'workflow_dispatch' || (github.event.pull_request.head.repo.full_name == github.repository && contains(github.event.pull_request.labels.*.name, 'rc7-certified-native-entry') && (github.event.action != 'labeled' || github.event.label.name == 'rc7-certified-native-entry'))) || (github.event.pull_request.head.repo.full_name == github.repository && contains(github.event.pull_request.labels.*.name, 'rc7-integrated-qualification') && (github.event.action != 'labeled' || github.event.label.name == 'rc7-integrated-qualification'))
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
