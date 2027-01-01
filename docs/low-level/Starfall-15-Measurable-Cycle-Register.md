@@ -593,6 +593,17 @@ CI actual #604 entire43 distinct prior native job receipt observation revalidate
 
 All73 CI unit method invocations passed (17 C13 targeted,56 previous incl4 original boot duplicate methods) plus3 gameplay;69 distinct CI methods. Selector9538 comparisons+11/5 controls; exact prepared #605 head68dbf9fe...→current cumulative C11–13 selects13 focus/full_required=true. Corrected #604 fixture and workflows, original tier smoke and retirement unchanged byte-for-byte. #605 separate qualification; no PR/hosted/release here. Final C13 locally verified.
 
+## Cycle 14 — independently measured scopes (integrated preparation; qualification pending)
+
+The exact three published scoped candidates based on C13 initial `ceb2c9f7f017a150a5a6400243772db280c6414f` are carried unchanged onto final C13 `b659b1a0af4ab9bd385f77b52c1ce684d44b11cd`. The workspace expired before fresh combined verification; this is a durable integration preparation, not a local or hosted qualification claim.
+
+- Runtime `839c2f34e9b1308aa6d309708f55d37780c89834`: six actual dense headless approach arms reached terminal mount at 21,042/22,695 fixed steps. Primary advance is about 48.5–49.1% of measured Sortie scope, with exact BH trajectory but intermediate EBH serial/order provenance variation retained explicitly. Original output/contact/pickup/source receipts and final state match; no cause or new speedup established. Evidence in [runtime report](Starfall-Measurable-Cycle-14-Runtime.md).
+- Gameplay `d39de2c5d26c5d05eb21f64da79a894b0d172f2a`: all 24 actual isolated group tests clear; Pulse 13.667–20.667s vs Crossline 38.783–101.700s. Focus A modest gains, Engine mixed. 160 kills and 3 accepted contacts, 1,624 sourced bolts, 3,220 enemy damage callbacks; no new balance or benchmark policy. [Gameplay report](Starfall-Measured-Cycle-14-Crossline-Fitting-Evidence.md).
+- UI `5d0e3827f4c659fe35692d929abf3e5c6a27cafb`: narrow Hangar Settings return focus reveal, six actual scale transitions baseline 260/6 → 260/0, full practice 187/0, comparison 143/0; 590 dedicated assertions passed in the exact scoped candidate. Existing full exported UI suite preserved original 7,936 assertions, added two direct restored focus assertions and restored the original top-of-list starting geometry before the original assertions; 7,938 passed. Fresh local candidate Entry/Retry passed on its own export. [UI report](Starfall-Measured-Cycle-14-Hangar-Scale-And-Practice-Completion-Evidence.md).
+- CI: investigated existing S18 worker receipt coverage and historical raw markers; the previous execution was interrupted before final receipt and durable scope, so no candidate changes are adopted and no completion claim is made. All existing CI gates and original assertions remain mandatory.
+
+Fresh combined exact source exports, probes and mandatory hosted qualification remain pending; inherited independent and historical receipts are not relabelled as fresh integration results.
+
 ## Remaining cycles
 
-Cycle 14–15: pending fresh audits and exact integration. Revisit priorities after each complete cycle and integrate in coherent batches only after exact retained verification, as requested. No speculative design changes or campaign expansion; continue to document observed findings and genuine blockers.
+Cycle 15: pending fresh audits on the C14 integrated preparation. Revisit priorities and integrate only after retained verification; no speculative design changes or campaign expansion.

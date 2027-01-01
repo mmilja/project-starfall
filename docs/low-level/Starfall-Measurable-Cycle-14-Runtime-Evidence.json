@@ -1,0 +1,2690 @@
+{
+  "scope": "Actual local headless original and local-only observer PCKs; no native, CPU-only, GPU, speedup or full EBH parity claim.",
+  "runs": {
+    "BulletCampaign": {
+      "exact_differing_fields": {
+        "observer": [],
+        "light": []
+      },
+      "arms": {
+        "base": {
+          "accepted_contacts": [
+            {
+              "absorbed": false,
+              "after": 8,
+              "before": 9,
+              "cause": "Enemy contact",
+              "fatal": false,
+              "fraction": 0.202900528907776,
+              "id": "dive:38",
+              "serial": 38,
+              "shield_after": 0,
+              "shield_before": 0,
+              "source": 5,
+              "step": 3197
+            },
+            {
+              "absorbed": false,
+              "after": 9,
+              "before": 10,
+              "cause": "Enemy contact",
+              "fatal": false,
+              "fraction": 0.228207260370255,
+              "id": "dive:75",
+              "serial": 75,
+              "shield_after": 0,
+              "shield_before": 0,
+              "source": 5,
+              "step": 6258
+            },
+            {
+              "absorbed": false,
+              "after": 8,
+              "before": 9,
+              "cause": "Enemy contact",
+              "fatal": false,
+              "fraction": 0.608883678913116,
+              "id": "dive:103",
+              "serial": 103,
+              "shield_after": 0,
+              "shield_before": 0,
+              "source": 5,
+              "step": 9030
+            },
+            {
+              "absorbed": false,
+              "after": 9,
+              "before": 10,
+              "cause": "Enemy contact",
+              "fatal": false,
+              "fraction": 0.472116410732269,
+              "id": "dive:177",
+              "serial": 177,
+              "shield_after": 0,
+              "shield_before": 0,
+              "source": 5,
+              "step": 17301
+            },
+            {
+              "absorbed": false,
+              "after": 8,
+              "before": 9,
+              "cause": "Enemy contact",
+              "fatal": false,
+              "fraction": 0.674525439739227,
+              "id": "dive:186",
+              "serial": 186,
+              "shield_after": 0,
+              "shield_before": 0,
+              "source": 5,
+              "step": 18215
+            }
+          ],
+          "alive": true,
+          "combined": {
+            "max_us": 30098,
+            "mean_us": 393.556886227545,
+            "p50_us": 231,
+            "p95_us": 497,
+            "p99_us": 4433,
+            "total_us": 8281224
+          },
+          "failures": [],
+          "fittings": {
+            "max_us": 13775,
+            "mean_us": 2.32687006938504,
+            "p50_us": 1,
+            "p95_us": 4,
+            "p99_us": 6,
+            "total_us": 48962
+          },
+          "last_state_sha": "b278a0e7a72d09ee9d16aff71ad878d06a105b8cf7d247f9bcfb0bf0666544b3",
+          "mode": "BulletCampaign",
+          "observed": false,
+          "peak_combined": 47,
+          "peak_enemies": 9,
+          "peak_friendly": 42,
+          "peak_hostile": 6,
+          "pickup_events": [
+            [
+              0,
+              {
+                "missiles": 2,
+                "primary": 8,
+                "score": 6700,
+                "shield": 0
+              },
+              {
+                "missiles": 2,
+                "primary": 9,
+                "score": 6700,
+                "shield": 0
+              }
+            ],
+            [
+              2,
+              {
+                "missiles": 2,
+                "primary": 9,
+                "score": 8600,
+                "shield": 0
+              },
+              {
+                "missiles": 2,
+                "primary": 9,
+                "score": 8600,
+                "shield": 0
+              }
+            ],
+            [
+              0,
+              {
+                "missiles": 2,
+                "primary": 9,
+                "score": 8600,
+                "shield": 0
+              },
+              {
+                "missiles": 2,
+                "primary": 10,
+                "score": 8600,
+                "shield": 0
+              }
+            ],
+            [
+              0,
+              {
+                "missiles": 2,
+                "primary": 8,
+                "score": 16650,
+                "shield": 0
+              },
+              {
+                "missiles": 2,
+                "primary": 9,
+                "score": 16650,
+                "shield": 0
+              }
+            ],
+            [
+              0,
+              {
+                "missiles": 2,
+                "primary": 9,
+                "score": 22650,
+                "shield": 0
+              },
+              {
+                "missiles": 2,
+                "primary": 10,
+                "score": 22650,
+                "shield": 0
+              }
+            ]
+          ],
+          "profile_unchanged": true,
+          "samples": 175,
+          "seconds": 350.70000000001,
+          "ship": {
+            "max_us": 4039,
+            "mean_us": 2.5590248075278,
+            "p50_us": 1,
+            "p95_us": 6,
+            "p99_us": 11,
+            "total_us": 53847
+          },
+          "sortie": {
+            "max_us": 30057,
+            "mean_us": 388.670991350632,
+            "p50_us": 228,
+            "p95_us": 491,
+            "p99_us": 4426,
+            "total_us": 8178415
+          },
+          "source": {
+            "entry_tier": 9,
+            "mode": "BulletCampaign",
+            "receipts_sha256": "9b3b1ac15c0db24ca31afbc9747376ff4b0cb5faba42b79f57c3c26e3b7c9184",
+            "root": "0000000000000000000000000000070d",
+            "route": "final_armada",
+            "source": "13f834a122ff7cb09fb143a8ada7be0fad95fbf41864d35e47edbf50ab8829aa",
+            "total_q": 8115
+          },
+          "state_sha": "d85e7849279267795328bc19c6e0cd867de8a35312e2684e100466df7fc8ebc5",
+          "terminal_mounted": true,
+          "ticks": 21042,
+          "wave": 26,
+          "raw_log_sha256": "074652806ccbf6851d8e1d7dbac5c8bdd3442c19d716fcd03ca00b7692d85281",
+          "sample_digest_vector_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "slow_over_4ms_count": 440,
+          "slow_over_4ms_vector_sha256": "645e5f86cf5f1c59f09371bcf44a3416af2191ea6e4ad1984f4afd649b9035d8",
+          "slow_over_4ms_largest": [
+            [
+              11009,
+              30098,
+              [
+                1,
+                30057,
+                40
+              ],
+              14,
+              6,
+              37,
+              2,
+              false
+            ],
+            [
+              10982,
+              25250,
+              [
+                2,
+                25042,
+                206
+              ],
+              14,
+              6,
+              39,
+              2,
+              false
+            ],
+            [
+              15099,
+              22007,
+              [
+                1,
+                22002,
+                4
+              ],
+              18,
+              1,
+              40,
+              0,
+              false
+            ],
+            [
+              78,
+              20759,
+              [
+                4,
+                20752,
+                3
+              ],
+              0,
+              2,
+              41,
+              0,
+              false
+            ],
+            [
+              5403,
+              20654,
+              [
+                5,
+                20647,
+                2
+              ],
+              7,
+              3,
+              36,
+              2,
+              false
+            ]
+          ],
+          "accepted_contacts_sha256": "43cc7413f543be4131bad5230999f148aa9b9d80860dd058342c33752cae3b3f",
+          "accepted_contacts_count": 5,
+          "pickup_events_sha256": "aa5653df0c0ae60f61828f3e48c28b82840e0ed7e0e8fbc388888b7a3ebaedfc",
+          "pickup_events_count": 5,
+          "phases_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+        },
+        "observer": {
+          "alive": true,
+          "combined": {
+            "max_us": 89511,
+            "mean_us": 567.483366600133,
+            "p50_us": 429,
+            "p95_us": 793,
+            "p99_us": 4243,
+            "total_us": 11940985
+          },
+          "failures": [],
+          "fittings": {
+            "max_us": 279,
+            "mean_us": 1.64100370687197,
+            "p50_us": 1,
+            "p95_us": 4,
+            "p99_us": 7,
+            "total_us": 34530
+          },
+          "last_state_sha": "b278a0e7a72d09ee9d16aff71ad878d06a105b8cf7d247f9bcfb0bf0666544b3",
+          "mode": "BulletCampaign",
+          "observed": true,
+          "peak_combined": 47,
+          "peak_enemies": 9,
+          "peak_friendly": 42,
+          "peak_hostile": 6,
+          "phases": {
+            "balanced": true,
+            "rows": {
+              "belt": {
+                "calls": 21042,
+                "inclusive_us": 99967,
+                "max_us": 10026,
+                "self_us": 99967
+              },
+              "clear_blockers": {
+                "calls": 29084,
+                "inclusive_us": 60083,
+                "max_us": 342,
+                "self_us": 60083
+              },
+              "clear_hint": {
+                "calls": 21042,
+                "inclusive_us": 276321,
+                "max_us": 14046,
+                "self_us": 102948
+              },
+              "contacts_settle": {
+                "calls": 21042,
+                "inclusive_us": 44186,
+                "max_us": 4036,
+                "self_us": 44186
+              },
+              "controllers": {
+                "calls": 21042,
+                "inclusive_us": 27401,
+                "max_us": 111,
+                "self_us": 27401
+              },
+              "curves": {
+                "calls": 21042,
+                "inclusive_us": 44823,
+                "max_us": 4034,
+                "self_us": 44823
+              },
+              "cyclic_pressure": {
+                "calls": 21042,
+                "inclusive_us": 54999,
+                "max_us": 257,
+                "self_us": 54999
+              },
+              "dive_sources": {
+                "calls": 21042,
+                "inclusive_us": 252741,
+                "max_us": 14134,
+                "self_us": 86830
+              },
+              "enemy_damage": {
+                "calls": 3932,
+                "inclusive_us": 94262,
+                "max_us": 4333,
+                "self_us": 94262
+              },
+              "enemy_threat_update": {
+                "calls": 21042,
+                "inclusive_us": 165911,
+                "max_us": 14120,
+                "self_us": 165911
+              },
+              "feedback": {
+                "calls": 21042,
+                "inclusive_us": 339157,
+                "max_us": 14320,
+                "self_us": 281427
+              },
+              "groups": {
+                "calls": 21042,
+                "inclusive_us": 27652,
+                "max_us": 299,
+                "self_us": 27652
+              },
+              "hostile_bolts": {
+                "calls": 21042,
+                "inclusive_us": 121893,
+                "max_us": 13833,
+                "self_us": 121893
+              },
+              "objective": {
+                "calls": 21042,
+                "inclusive_us": 32514,
+                "max_us": 4038,
+                "self_us": 32514
+              },
+              "pickups": {
+                "calls": 21042,
+                "inclusive_us": 50971,
+                "max_us": 10141,
+                "self_us": 50971
+              },
+              "primary_advance": {
+                "calls": 21042,
+                "inclusive_us": 7205875,
+                "max_us": 88870,
+                "self_us": 3692779
+              },
+              "primary_contact": {
+                "calls": 740848,
+                "inclusive_us": 3513226,
+                "max_us": 88215,
+                "self_us": 3411899
+              },
+              "scenery_settings": {
+                "calls": 21042,
+                "inclusive_us": 57730,
+                "max_us": 109,
+                "self_us": 57730
+              },
+              "secondary_anchors": {
+                "calls": 21042,
+                "inclusive_us": 22588,
+                "max_us": 313,
+                "self_us": 22588
+              },
+              "secondary_discs": {
+                "calls": 21042,
+                "inclusive_us": 33838,
+                "max_us": 10144,
+                "self_us": 33838
+              },
+              "secondary_projectiles": {
+                "calls": 21042,
+                "inclusive_us": 85894,
+                "max_us": 10089,
+                "self_us": 85894
+              },
+              "sortie": {
+                "calls": 21042,
+                "inclusive_us": 11598934,
+                "max_us": 89469,
+                "self_us": 1952739
+              },
+              "specials": {
+                "calls": 21042,
+                "inclusive_us": 127171,
+                "max_us": 10037,
+                "self_us": 127171
+              },
+              "tier_settle": {
+                "calls": 21042,
+                "inclusive_us": 30201,
+                "max_us": 239,
+                "self_us": 30201
+              },
+              "wave_advance": {
+                "calls": 21042,
+                "inclusive_us": 664676,
+                "max_us": 16288,
+                "self_us": 564854
+              },
+              "wave_clear": {
+                "calls": 21041,
+                "inclusive_us": 177986,
+                "max_us": 4067,
+                "self_us": 146014
+              },
+              "wave_clear_hint": {
+                "calls": 21042,
+                "inclusive_us": 173373,
+                "max_us": 4049,
+                "self_us": 145262
+              },
+              "weapon_mark": {
+                "calls": 24974,
+                "inclusive_us": 32098,
+                "max_us": 2880,
+                "self_us": 32098
+              }
+            },
+            "tracked_self_us": 11598934
+          },
+          "profile_unchanged": true,
+          "samples": 175,
+          "seconds": 350.70000000001,
+          "ship": {
+            "max_us": 13994,
+            "mean_us": 3.54115578367075,
+            "p50_us": 1,
+            "p95_us": 7,
+            "p99_us": 13,
+            "total_us": 74513
+          },
+          "sortie": {
+            "max_us": 89492,
+            "mean_us": 562.30120710959,
+            "p50_us": 425,
+            "p95_us": 787,
+            "p99_us": 3922,
+            "total_us": 11831942
+          },
+          "source": {
+            "entry_tier": 9,
+            "mode": "BulletCampaign",
+            "receipts_sha256": "9b3b1ac15c0db24ca31afbc9747376ff4b0cb5faba42b79f57c3c26e3b7c9184",
+            "root": "0000000000000000000000000000070d",
+            "route": "final_armada",
+            "source": "13f834a122ff7cb09fb143a8ada7be0fad95fbf41864d35e47edbf50ab8829aa",
+            "total_q": 8115
+          },
+          "state_sha": "d85e7849279267795328bc19c6e0cd867de8a35312e2684e100466df7fc8ebc5",
+          "terminal_mounted": true,
+          "ticks": 21042,
+          "wave": 26,
+          "raw_log_sha256": "a9c5c9bb20668802a9b7d53df422a4a49c39197570781dfd76e7e072ce05b52a",
+          "sample_digest_vector_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "slow_over_4ms_count": 213,
+          "slow_over_4ms_vector_sha256": "a76c11eb56ff53ff06f5e5ed5f41d7996e4e564765930422a1bb48e663142a51",
+          "slow_over_4ms_largest": [
+            [
+              7889,
+              89511,
+              [
+                1,
+                89492,
+                18
+              ],
+              11,
+              7,
+              36,
+              2,
+              false
+            ],
+            [
+              943,
+              21931,
+              [
+                1,
+                21922,
+                8
+              ],
+              1,
+              1,
+              36,
+              0,
+              false
+            ],
+            [
+              3938,
+              19271,
+              [
+                8,
+                19259,
+                4
+              ],
+              6,
+              4,
+              38,
+              2,
+              false
+            ],
+            [
+              132,
+              18454,
+              [
+                2,
+                18439,
+                13
+              ],
+              0,
+              1,
+              30,
+              0,
+              false
+            ],
+            [
+              4106,
+              17788,
+              [
+                2,
+                17784,
+                2
+              ],
+              6,
+              7,
+              35,
+              4,
+              false
+            ]
+          ],
+          "accepted_contacts_sha256": "43cc7413f543be4131bad5230999f148aa9b9d80860dd058342c33752cae3b3f",
+          "accepted_contacts_count": 5,
+          "pickup_events_sha256": "aa5653df0c0ae60f61828f3e48c28b82840e0ed7e0e8fbc388888b7a3ebaedfc",
+          "pickup_events_count": 5
+        },
+        "light": {
+          "alive": true,
+          "combined": {
+            "max_us": 4528,
+            "mean_us": 348.709723410322,
+            "p50_us": 317,
+            "p95_us": 585,
+            "p99_us": 744,
+            "total_us": 7337550
+          },
+          "failures": [],
+          "fittings": {
+            "max_us": 180,
+            "mean_us": 1.43840889649273,
+            "p50_us": 1,
+            "p95_us": 4,
+            "p99_us": 5,
+            "total_us": 30267
+          },
+          "last_state_sha": "b278a0e7a72d09ee9d16aff71ad878d06a105b8cf7d247f9bcfb0bf0666544b3",
+          "mode": "BulletCampaign",
+          "observed": true,
+          "peak_combined": 47,
+          "peak_enemies": 9,
+          "peak_friendly": 42,
+          "peak_hostile": 6,
+          "phases": {
+            "balanced": true,
+            "rows": {
+              "belt": {
+                "calls": 21042,
+                "inclusive_us": 69489,
+                "max_us": 680,
+                "self_us": 69489
+              },
+              "clear_blockers": {
+                "calls": 29084,
+                "inclusive_us": 59583,
+                "max_us": 2947,
+                "self_us": 59583
+              },
+              "clear_hint": {
+                "calls": 21042,
+                "inclusive_us": 242541,
+                "max_us": 2979,
+                "self_us": 77537
+              },
+              "contacts_settle": {
+                "calls": 21042,
+                "inclusive_us": 41974,
+                "max_us": 3824,
+                "self_us": 41974
+              },
+              "controllers": {
+                "calls": 21042,
+                "inclusive_us": 25957,
+                "max_us": 115,
+                "self_us": 25957
+              },
+              "curves": {
+                "calls": 21042,
+                "inclusive_us": 41390,
+                "max_us": 1906,
+                "self_us": 41390
+              },
+              "cyclic_pressure": {
+                "calls": 21042,
+                "inclusive_us": 52976,
+                "max_us": 169,
+                "self_us": 52976
+              },
+              "dive_sources": {
+                "calls": 21042,
+                "inclusive_us": 199161,
+                "max_us": 577,
+                "self_us": 78700
+              },
+              "enemy_damage": {
+                "calls": 3932,
+                "inclusive_us": 80939,
+                "max_us": 529,
+                "self_us": 80939
+              },
+              "enemy_threat_update": {
+                "calls": 21042,
+                "inclusive_us": 120461,
+                "max_us": 565,
+                "self_us": 120461
+              },
+              "feedback": {
+                "calls": 21042,
+                "inclusive_us": 270395,
+                "max_us": 384,
+                "self_us": 216354
+              },
+              "groups": {
+                "calls": 21042,
+                "inclusive_us": 25561,
+                "max_us": 157,
+                "self_us": 25561
+              },
+              "hostile_bolts": {
+                "calls": 21042,
+                "inclusive_us": 99562,
+                "max_us": 505,
+                "self_us": 99562
+              },
+              "objective": {
+                "calls": 21042,
+                "inclusive_us": 27288,
+                "max_us": 130,
+                "self_us": 27288
+              },
+              "pickups": {
+                "calls": 21042,
+                "inclusive_us": 39174,
+                "max_us": 406,
+                "self_us": 39174
+              },
+              "primary_advance": {
+                "calls": 21042,
+                "inclusive_us": 3520581,
+                "max_us": 3983,
+                "self_us": 3435877
+              },
+              "scenery_settings": {
+                "calls": 21042,
+                "inclusive_us": 54041,
+                "max_us": 171,
+                "self_us": 54041
+              },
+              "secondary_anchors": {
+                "calls": 21042,
+                "inclusive_us": 20663,
+                "max_us": 111,
+                "self_us": 20663
+              },
+              "secondary_discs": {
+                "calls": 21042,
+                "inclusive_us": 22695,
+                "max_us": 220,
+                "self_us": 22695
+              },
+              "secondary_projectiles": {
+                "calls": 21042,
+                "inclusive_us": 69425,
+                "max_us": 170,
+                "self_us": 69425
+              },
+              "sortie": {
+                "calls": 21042,
+                "inclusive_us": 7087287,
+                "max_us": 4512,
+                "self_us": 1557022
+              },
+              "specials": {
+                "calls": 21042,
+                "inclusive_us": 104807,
+                "max_us": 109,
+                "self_us": 104807
+              },
+              "tier_settle": {
+                "calls": 21042,
+                "inclusive_us": 28339,
+                "max_us": 65,
+                "self_us": 28339
+              },
+              "wave_advance": {
+                "calls": 21042,
+                "inclusive_us": 541755,
+                "max_us": 1952,
+                "self_us": 447389
+              },
+              "wave_clear": {
+                "calls": 21041,
+                "inclusive_us": 156833,
+                "max_us": 347,
+                "self_us": 127398
+              },
+              "wave_clear_hint": {
+                "calls": 21042,
+                "inclusive_us": 165004,
+                "max_us": 2968,
+                "self_us": 134856
+              },
+              "weapon_mark": {
+                "calls": 24974,
+                "inclusive_us": 27830,
+                "max_us": 97,
+                "self_us": 27830
+              }
+            },
+            "tracked_self_us": 7087287
+          },
+          "profile_unchanged": true,
+          "samples": 175,
+          "seconds": 350.70000000001,
+          "ship": {
+            "max_us": 177,
+            "mean_us": 2.49890694800874,
+            "p50_us": 1,
+            "p95_us": 7,
+            "p99_us": 10,
+            "total_us": 52582
+          },
+          "sortie": {
+            "max_us": 4522,
+            "mean_us": 344.772407565821,
+            "p50_us": 313,
+            "p95_us": 579,
+            "p99_us": 738,
+            "total_us": 7254701
+          },
+          "source": {
+            "entry_tier": 9,
+            "mode": "BulletCampaign",
+            "receipts_sha256": "9b3b1ac15c0db24ca31afbc9747376ff4b0cb5faba42b79f57c3c26e3b7c9184",
+            "root": "0000000000000000000000000000070d",
+            "route": "final_armada",
+            "source": "13f834a122ff7cb09fb143a8ada7be0fad95fbf41864d35e47edbf50ab8829aa",
+            "total_q": 8115
+          },
+          "state_sha": "d85e7849279267795328bc19c6e0cd867de8a35312e2684e100466df7fc8ebc5",
+          "terminal_mounted": true,
+          "ticks": 21042,
+          "wave": 26,
+          "raw_log_sha256": "6bfd572e0382863b2d6f5e507b9b1f18d94b3f046b0998fae0f603397c35c4cd",
+          "sample_digest_vector_sha256": "d4d856f396476d1bc71f4aab36b1f172542ae14a6433d9640bed5951d2538f1f",
+          "slow_over_4ms_count": 3,
+          "slow_over_4ms_vector_sha256": "b663f889a8db1bed21fb46555e2a8bc39c918c59a92fedc55001c877e94cbc31",
+          "slow_over_4ms_largest": [
+            [
+              21041,
+              4528,
+              [
+                1,
+                4522,
+                5
+              ],
+              26,
+              0,
+              38,
+              0,
+              true
+            ],
+            [
+              3196,
+              4277,
+              [
+                6,
+                4269,
+                2
+              ],
+              5,
+              3,
+              32,
+              2,
+              false
+            ],
+            [
+              4424,
+              4270,
+              [
+                2,
+                4266,
+                2
+              ],
+              6,
+              6,
+              41,
+              2,
+              false
+            ]
+          ],
+          "accepted_contacts_sha256": "43cc7413f543be4131bad5230999f148aa9b9d80860dd058342c33752cae3b3f",
+          "accepted_contacts_count": 5,
+          "pickup_events_sha256": "aa5653df0c0ae60f61828f3e48c28b82840e0ed7e0e8fbc388888b7a3ebaedfc",
+          "pickup_events_count": 5
+        }
+      }
+    },
+    "ExpertBulletCampaign": {
+      "exact_differing_fields": {
+        "observer": [
+          "state_sha"
+        ],
+        "light": [
+          "state_sha"
+        ]
+      },
+      "arms": {
+        "base": {
+          "accepted_contacts": [
+            {
+              "absorbed": false,
+              "after": 14,
+              "before": 15,
+              "cause": "Enemy contact",
+              "fatal": false,
+              "fraction": 0.0684947073459625,
+              "id": "dive:64",
+              "serial": 64,
+              "shield_after": 0,
+              "shield_before": 0,
+              "source": 5,
+              "step": 5597
+            },
+            {
+              "absorbed": false,
+              "after": 14,
+              "before": 15,
+              "cause": "Enemy contact",
+              "fatal": false,
+              "fraction": 0.608883678913116,
+              "id": "dive:106",
+              "serial": 106,
+              "shield_after": 0,
+              "shield_before": 0,
+              "source": 5,
+              "step": 8615
+            },
+            {
+              "absorbed": false,
+              "after": 13,
+              "before": 14,
+              "cause": "Enemy contact",
+              "fatal": false,
+              "fraction": 0.707581102848053,
+              "id": "dive:162",
+              "serial": 162,
+              "shield_after": 0,
+              "shield_before": 0,
+              "source": 5,
+              "step": 13632
+            },
+            {
+              "absorbed": false,
+              "after": 12,
+              "before": 13,
+              "cause": "Enemy contact",
+              "fatal": false,
+              "fraction": 0.871355652809143,
+              "id": "dive:177",
+              "serial": 177,
+              "shield_after": 0,
+              "shield_before": 0,
+              "source": 5,
+              "step": 15758
+            },
+            {
+              "absorbed": false,
+              "after": 12,
+              "before": 13,
+              "cause": "Enemy contact",
+              "fatal": false,
+              "fraction": 0.707581102848053,
+              "id": "dive:217",
+              "serial": 217,
+              "shield_after": 0,
+              "shield_before": 0,
+              "source": 5,
+              "step": 19422
+            }
+          ],
+          "alive": true,
+          "combined": {
+            "max_us": 49638,
+            "mean_us": 613.261819784093,
+            "p50_us": 262,
+            "p95_us": 4324,
+            "p99_us": 4985,
+            "total_us": 13917977
+          },
+          "failures": [],
+          "fittings": {
+            "max_us": 16034,
+            "mean_us": 4.93536021150033,
+            "p50_us": 1,
+            "p95_us": 5,
+            "p99_us": 7,
+            "total_us": 112008
+          },
+          "last_state_sha": "0dac7a7027b0e1161dd22b32037be050ba273b350192e865f96e9e881919a950",
+          "mode": "ExpertBulletCampaign",
+          "observed": false,
+          "peak_combined": 48,
+          "peak_enemies": 10,
+          "peak_friendly": 42,
+          "peak_hostile": 8,
+          "pickup_events": [
+            [
+              0,
+              {
+                "missiles": 2,
+                "primary": 14,
+                "score": 4800,
+                "shield": 0
+              },
+              {
+                "missiles": 2,
+                "primary": 15,
+                "score": 4800,
+                "shield": 0
+              }
+            ],
+            [
+              2,
+              {
+                "missiles": 2,
+                "primary": 14,
+                "score": 9300,
+                "shield": 0
+              },
+              {
+                "missiles": 2,
+                "primary": 14,
+                "score": 9300,
+                "shield": 0
+              }
+            ],
+            [
+              0,
+              {
+                "missiles": 2,
+                "primary": 14,
+                "score": 12000,
+                "shield": 0
+              },
+              {
+                "missiles": 2,
+                "primary": 15,
+                "score": 12000,
+                "shield": 0
+              }
+            ],
+            [
+              0,
+              {
+                "missiles": 2,
+                "primary": 12,
+                "score": 22900,
+                "shield": 0
+              },
+              {
+                "missiles": 2,
+                "primary": 13,
+                "score": 22900,
+                "shield": 0
+              }
+            ],
+            [
+              0,
+              {
+                "missiles": 2,
+                "primary": 12,
+                "score": 28350,
+                "shield": 0
+              },
+              {
+                "missiles": 2,
+                "primary": 13,
+                "score": 28350,
+                "shield": 0
+              }
+            ],
+            [
+              0,
+              {
+                "missiles": 2,
+                "primary": 13,
+                "score": 29750,
+                "shield": 0
+              },
+              {
+                "missiles": 2,
+                "primary": 14,
+                "score": 29750,
+                "shield": 0
+              }
+            ]
+          ],
+          "profile_unchanged": true,
+          "samples": 189,
+          "seconds": 378.249999999985,
+          "ship": {
+            "max_us": 21772,
+            "mean_us": 6.2393919365499,
+            "p50_us": 1,
+            "p95_us": 7,
+            "p99_us": 13,
+            "total_us": 141603
+          },
+          "sortie": {
+            "max_us": 49506,
+            "mean_us": 602.087067636043,
+            "p50_us": 257,
+            "p95_us": 4315,
+            "p99_us": 4873,
+            "total_us": 13664366
+          },
+          "source": {
+            "entry_tier": 14,
+            "mode": "ExpertBulletCampaign",
+            "receipts_sha256": "e28109e774c2bb9cd7ba4923211abb7d27a9032044fa4ac3f13f03cee59f77f4",
+            "root": "000000000000000000000000000006a9",
+            "route": "final_armada",
+            "source": "c519fea3fbf24397b73971149b0e60235d7e6e7924723677d38571cef53605ac",
+            "total_q": 9754
+          },
+          "state_sha": "bb1d8577876deea90c6868c99bebe80111b878c7d7cc16eae6480c0d56e779af",
+          "terminal_mounted": true,
+          "ticks": 22695,
+          "wave": 28,
+          "raw_log_sha256": "6339875c6ac0f71a34cea594df713ac5d1d3b4c3cc8d89056649f20d81d094fd",
+          "sample_digest_vector_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "slow_over_4ms_count": 1349,
+          "slow_over_4ms_vector_sha256": "998dd09ad618edfb34f020778c637600926a54795108db7293074ed340447e4a",
+          "slow_over_4ms_largest": [
+            [
+              6573,
+              49638,
+              [
+                1,
+                49506,
+                131
+              ],
+              9,
+              7,
+              35,
+              0,
+              false
+            ],
+            [
+              13873,
+              41335,
+              [
+                2,
+                41157,
+                176
+              ],
+              16,
+              1,
+              41,
+              2,
+              false
+            ],
+            [
+              6575,
+              38930,
+              [
+                4,
+                38869,
+                57
+              ],
+              9,
+              8,
+              37,
+              0,
+              false
+            ],
+            [
+              3463,
+              29770,
+              [
+                6,
+                29759,
+                5
+              ],
+              4,
+              3,
+              39,
+              0,
+              false
+            ],
+            [
+              13893,
+              26811,
+              [
+                1,
+                23556,
+                3254
+              ],
+              16,
+              1,
+              38,
+              0,
+              false
+            ]
+          ],
+          "accepted_contacts_sha256": "df5e57bedaac35a235672868897f0cefb5184831a59ecdfa3c46fa2431169cb9",
+          "accepted_contacts_count": 5,
+          "pickup_events_sha256": "8b1a67981d61e8c5a151e883e9bd9de8eedb744252b4233ea7b74f18c709d5ae",
+          "pickup_events_count": 6,
+          "phases_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+        },
+        "observer": {
+          "alive": true,
+          "combined": {
+            "max_us": 84315,
+            "mean_us": 560.127913637365,
+            "p50_us": 437,
+            "p95_us": 798,
+            "p99_us": 1594,
+            "total_us": 12712103
+          },
+          "failures": [],
+          "fittings": {
+            "max_us": 871,
+            "mean_us": 1.6787838730998,
+            "p50_us": 1,
+            "p95_us": 4,
+            "p99_us": 7,
+            "total_us": 38100
+          },
+          "last_state_sha": "0dac7a7027b0e1161dd22b32037be050ba273b350192e865f96e9e881919a950",
+          "mode": "ExpertBulletCampaign",
+          "observed": true,
+          "peak_combined": 48,
+          "peak_enemies": 10,
+          "peak_friendly": 42,
+          "peak_hostile": 8,
+          "phases": {
+            "balanced": true,
+            "rows": {
+              "belt": {
+                "calls": 22695,
+                "inclusive_us": 116104,
+                "max_us": 14078,
+                "self_us": 116104
+              },
+              "clear_blockers": {
+                "calls": 31416,
+                "inclusive_us": 85019,
+                "max_us": 16914,
+                "self_us": 85019
+              },
+              "clear_hint": {
+                "calls": 22695,
+                "inclusive_us": 289471,
+                "max_us": 10118,
+                "self_us": 94854
+              },
+              "contacts_settle": {
+                "calls": 22695,
+                "inclusive_us": 39955,
+                "max_us": 3423,
+                "self_us": 39955
+              },
+              "controllers": {
+                "calls": 22695,
+                "inclusive_us": 29093,
+                "max_us": 215,
+                "self_us": 29093
+              },
+              "curves": {
+                "calls": 22695,
+                "inclusive_us": 57721,
+                "max_us": 14088,
+                "self_us": 57721
+              },
+              "cyclic_pressure": {
+                "calls": 22695,
+                "inclusive_us": 85239,
+                "max_us": 13804,
+                "self_us": 85239
+              },
+              "dive_sources": {
+                "calls": 22695,
+                "inclusive_us": 236994,
+                "max_us": 4079,
+                "self_us": 91170
+              },
+              "enemy_damage": {
+                "calls": 5040,
+                "inclusive_us": 148676,
+                "max_us": 14214,
+                "self_us": 148676
+              },
+              "enemy_threat_update": {
+                "calls": 22695,
+                "inclusive_us": 145824,
+                "max_us": 1333,
+                "self_us": 145824
+              },
+              "feedback": {
+                "calls": 22695,
+                "inclusive_us": 364621,
+                "max_us": 9856,
+                "self_us": 289963
+              },
+              "groups": {
+                "calls": 22695,
+                "inclusive_us": 33317,
+                "max_us": 4033,
+                "self_us": 33317
+              },
+              "hostile_bolts": {
+                "calls": 22695,
+                "inclusive_us": 123777,
+                "max_us": 10319,
+                "self_us": 123777
+              },
+              "objective": {
+                "calls": 22695,
+                "inclusive_us": 30427,
+                "max_us": 754,
+                "self_us": 30427
+              },
+              "pickups": {
+                "calls": 22695,
+                "inclusive_us": 58821,
+                "max_us": 13773,
+                "self_us": 58821
+              },
+              "primary_advance": {
+                "calls": 22695,
+                "inclusive_us": 7712230,
+                "max_us": 83695,
+                "self_us": 3911983
+              },
+              "primary_contact": {
+                "calls": 808515,
+                "inclusive_us": 3800398,
+                "max_us": 20160,
+                "self_us": 3646407
+              },
+              "scenery_settings": {
+                "calls": 22695,
+                "inclusive_us": 74658,
+                "max_us": 9813,
+                "self_us": 74658
+              },
+              "secondary_anchors": {
+                "calls": 22695,
+                "inclusive_us": 25723,
+                "max_us": 467,
+                "self_us": 25723
+              },
+              "secondary_discs": {
+                "calls": 22695,
+                "inclusive_us": 40142,
+                "max_us": 14206,
+                "self_us": 40142
+              },
+              "secondary_projectiles": {
+                "calls": 22695,
+                "inclusive_us": 82601,
+                "max_us": 939,
+                "self_us": 82601
+              },
+              "sortie": {
+                "calls": 22695,
+                "inclusive_us": 12374966,
+                "max_us": 84285,
+                "self_us": 1999434
+              },
+              "specials": {
+                "calls": 22695,
+                "inclusive_us": 147387,
+                "max_us": 13827,
+                "self_us": 147387
+              },
+              "tier_settle": {
+                "calls": 22695,
+                "inclusive_us": 31667,
+                "max_us": 129,
+                "self_us": 31667
+              },
+              "wave_advance": {
+                "calls": 22695,
+                "inclusive_us": 744723,
+                "max_us": 16509,
+                "self_us": 601763
+              },
+              "wave_clear": {
+                "calls": 22694,
+                "inclusive_us": 241282,
+                "max_us": 16946,
+                "self_us": 187407
+              },
+              "wave_clear_hint": {
+                "calls": 22695,
+                "inclusive_us": 194617,
+                "max_us": 10112,
+                "self_us": 163473
+              },
+              "weapon_mark": {
+                "calls": 27735,
+                "inclusive_us": 32361,
+                "max_us": 373,
+                "self_us": 32361
+              }
+            },
+            "tracked_self_us": 12374966
+          },
+          "profile_unchanged": true,
+          "samples": 189,
+          "seconds": 378.249999999985,
+          "ship": {
+            "max_us": 13997,
+            "mean_us": 3.90107953293677,
+            "p50_us": 1,
+            "p95_us": 7,
+            "p99_us": 13,
+            "total_us": 88535
+          },
+          "sortie": {
+            "max_us": 84307,
+            "mean_us": 554.548050231328,
+            "p50_us": 434,
+            "p95_us": 792,
+            "p99_us": 1577,
+            "total_us": 12585468
+          },
+          "source": {
+            "entry_tier": 14,
+            "mode": "ExpertBulletCampaign",
+            "receipts_sha256": "e28109e774c2bb9cd7ba4923211abb7d27a9032044fa4ac3f13f03cee59f77f4",
+            "root": "000000000000000000000000000006a9",
+            "route": "final_armada",
+            "source": "c519fea3fbf24397b73971149b0e60235d7e6e7924723677d38571cef53605ac",
+            "total_q": 9754
+          },
+          "state_sha": "e3adb0382bf126560921dd11419071b3e7f38469eb3b6a598b0bf16fc0e17795",
+          "terminal_mounted": true,
+          "ticks": 22695,
+          "wave": 28,
+          "raw_log_sha256": "50a5b83c248fb3a090de3aabbc4b8cde35d34f7e273d328bcebe11bdceb01572",
+          "sample_digest_vector_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "slow_over_4ms_count": 165,
+          "slow_over_4ms_vector_sha256": "9c6973eba9f3274430b0f82ce2051e224d44d0b271a226dfd5311d046c4cc340",
+          "slow_over_4ms_largest": [
+            [
+              2987,
+              84315,
+              [
+                2,
+                84307,
+                6
+              ],
+              4,
+              7,
+              34,
+              2,
+              false
+            ],
+            [
+              21194,
+              21018,
+              [
+                1,
+                21013,
+                4
+              ],
+              25,
+              4,
+              29,
+              0,
+              false
+            ],
+            [
+              6620,
+              18667,
+              [
+                1,
+                18663,
+                3
+              ],
+              9,
+              9,
+              37,
+              2,
+              false
+            ],
+            [
+              20264,
+              18620,
+              [
+                6,
+                17743,
+                871
+              ],
+              24,
+              2,
+              25,
+              0,
+              false
+            ],
+            [
+              7271,
+              17763,
+              [
+                1,
+                17759,
+                3
+              ],
+              9,
+              1,
+              39,
+              0,
+              false
+            ]
+          ],
+          "accepted_contacts_sha256": "df5e57bedaac35a235672868897f0cefb5184831a59ecdfa3c46fa2431169cb9",
+          "accepted_contacts_count": 5,
+          "pickup_events_sha256": "8b1a67981d61e8c5a151e883e9bd9de8eedb744252b4233ea7b74f18c709d5ae",
+          "pickup_events_count": 6
+        },
+        "light": {
+          "alive": true,
+          "combined": {
+            "max_us": 38785,
+            "mean_us": 397.362679004186,
+            "p50_us": 348,
+            "p95_us": 695,
+            "p99_us": 928,
+            "total_us": 9018146
+          },
+          "failures": [],
+          "fittings": {
+            "max_us": 1949,
+            "mean_us": 1.75624586913417,
+            "p50_us": 1,
+            "p95_us": 4,
+            "p99_us": 7,
+            "total_us": 39858
+          },
+          "last_state_sha": "0dac7a7027b0e1161dd22b32037be050ba273b350192e865f96e9e881919a950",
+          "mode": "ExpertBulletCampaign",
+          "observed": true,
+          "peak_combined": 48,
+          "peak_enemies": 10,
+          "peak_friendly": 42,
+          "peak_hostile": 8,
+          "phases": {
+            "balanced": true,
+            "rows": {
+              "belt": {
+                "calls": 22695,
+                "inclusive_us": 82521,
+                "max_us": 873,
+                "self_us": 82521
+              },
+              "clear_blockers": {
+                "calls": 31416,
+                "inclusive_us": 70969,
+                "max_us": 1281,
+                "self_us": 70969
+              },
+              "clear_hint": {
+                "calls": 22695,
+                "inclusive_us": 280209,
+                "max_us": 1765,
+                "self_us": 90812
+              },
+              "contacts_settle": {
+                "calls": 22695,
+                "inclusive_us": 41589,
+                "max_us": 3472,
+                "self_us": 41589
+              },
+              "controllers": {
+                "calls": 22695,
+                "inclusive_us": 30378,
+                "max_us": 1271,
+                "self_us": 30378
+              },
+              "curves": {
+                "calls": 22695,
+                "inclusive_us": 45249,
+                "max_us": 509,
+                "self_us": 45249
+              },
+              "cyclic_pressure": {
+                "calls": 22695,
+                "inclusive_us": 66244,
+                "max_us": 316,
+                "self_us": 66244
+              },
+              "dive_sources": {
+                "calls": 22695,
+                "inclusive_us": 244140,
+                "max_us": 2304,
+                "self_us": 90051
+              },
+              "enemy_damage": {
+                "calls": 5040,
+                "inclusive_us": 109217,
+                "max_us": 3563,
+                "self_us": 109217
+              },
+              "enemy_threat_update": {
+                "calls": 22695,
+                "inclusive_us": 154089,
+                "max_us": 2292,
+                "self_us": 154089
+              },
+              "feedback": {
+                "calls": 22695,
+                "inclusive_us": 336403,
+                "max_us": 2735,
+                "self_us": 273718
+              },
+              "groups": {
+                "calls": 22695,
+                "inclusive_us": 30204,
+                "max_us": 154,
+                "self_us": 30204
+              },
+              "hostile_bolts": {
+                "calls": 22695,
+                "inclusive_us": 116994,
+                "max_us": 992,
+                "self_us": 116994
+              },
+              "objective": {
+                "calls": 22695,
+                "inclusive_us": 31149,
+                "max_us": 271,
+                "self_us": 31149
+              },
+              "pickups": {
+                "calls": 22695,
+                "inclusive_us": 47490,
+                "max_us": 1740,
+                "self_us": 47490
+              },
+              "primary_advance": {
+                "calls": 22695,
+                "inclusive_us": 4380348,
+                "max_us": 5584,
+                "self_us": 4265978
+              },
+              "scenery_settings": {
+                "calls": 22695,
+                "inclusive_us": 62685,
+                "max_us": 242,
+                "self_us": 62685
+              },
+              "secondary_anchors": {
+                "calls": 22695,
+                "inclusive_us": 24505,
+                "max_us": 99,
+                "self_us": 24505
+              },
+              "secondary_discs": {
+                "calls": 22695,
+                "inclusive_us": 26977,
+                "max_us": 212,
+                "self_us": 26977
+              },
+              "secondary_projectiles": {
+                "calls": 22695,
+                "inclusive_us": 82361,
+                "max_us": 376,
+                "self_us": 82361
+              },
+              "sortie": {
+                "calls": 22695,
+                "inclusive_us": 8714791,
+                "max_us": 35084,
+                "self_us": 1894539
+              },
+              "specials": {
+                "calls": 22695,
+                "inclusive_us": 130929,
+                "max_us": 490,
+                "self_us": 130929
+              },
+              "tier_settle": {
+                "calls": 22695,
+                "inclusive_us": 35903,
+                "max_us": 1885,
+                "self_us": 35903
+              },
+              "wave_advance": {
+                "calls": 22695,
+                "inclusive_us": 671679,
+                "max_us": 7047,
+                "self_us": 560186
+              },
+              "wave_clear": {
+                "calls": 22694,
+                "inclusive_us": 197636,
+                "max_us": 1480,
+                "self_us": 159669
+              },
+              "wave_clear_hint": {
+                "calls": 22695,
+                "inclusive_us": 189397,
+                "max_us": 383,
+                "self_us": 156395
+              },
+              "weapon_mark": {
+                "calls": 27735,
+                "inclusive_us": 33990,
+                "max_us": 872,
+                "self_us": 33990
+              }
+            },
+            "tracked_self_us": 8714791
+          },
+          "profile_unchanged": true,
+          "samples": 189,
+          "seconds": 378.249999999985,
+          "ship": {
+            "max_us": 875,
+            "mean_us": 2.60462656972902,
+            "p50_us": 1,
+            "p95_us": 7,
+            "p99_us": 12,
+            "total_us": 59112
+          },
+          "sortie": {
+            "max_us": 37781,
+            "mean_us": 393.001806565323,
+            "p50_us": 345,
+            "p95_us": 689,
+            "p99_us": 919,
+            "total_us": 8919176
+          },
+          "source": {
+            "entry_tier": 14,
+            "mode": "ExpertBulletCampaign",
+            "receipts_sha256": "e28109e774c2bb9cd7ba4923211abb7d27a9032044fa4ac3f13f03cee59f77f4",
+            "root": "000000000000000000000000000006a9",
+            "route": "final_armada",
+            "source": "c519fea3fbf24397b73971149b0e60235d7e6e7924723677d38571cef53605ac",
+            "total_q": 9754
+          },
+          "state_sha": "e3adb0382bf126560921dd11419071b3e7f38469eb3b6a598b0bf16fc0e17795",
+          "terminal_mounted": true,
+          "ticks": 22695,
+          "wave": 28,
+          "raw_log_sha256": "4758ef48af3807e860b4bd396a9f43ea98fffd319086767b35237f7f6cf16716",
+          "sample_digest_vector_sha256": "8d33f41484af316afe5621f22485c556d636a873487ba79bbd409361ef10f807",
+          "slow_over_4ms_count": 13,
+          "slow_over_4ms_vector_sha256": "3ebd4149249370fd396ee03e9af39ca3a009aac6c973b958d14ce3ec66a457f1",
+          "slow_over_4ms_largest": [
+            [
+              16926,
+              38785,
+              [
+                875,
+                37781,
+                129
+              ],
+              20,
+              3,
+              25,
+              2,
+              false
+            ],
+            [
+              13023,
+              18089,
+              [
+                1,
+                18081,
+                7
+              ],
+              15,
+              2,
+              41,
+              0,
+              false
+            ],
+            [
+              6309,
+              7650,
+              [
+                1,
+                7647,
+                2
+              ],
+              8,
+              1,
+              37,
+              0,
+              false
+            ],
+            [
+              22694,
+              6409,
+              [
+                1,
+                6406,
+                2
+              ],
+              28,
+              0,
+              37,
+              0,
+              true
+            ],
+            [
+              12177,
+              6113,
+              [
+                4,
+                6106,
+                3
+              ],
+              15,
+              5,
+              30,
+              0,
+              false
+            ]
+          ],
+          "accepted_contacts_sha256": "df5e57bedaac35a235672868897f0cefb5184831a59ecdfa3c46fa2431169cb9",
+          "accepted_contacts_count": 5,
+          "pickup_events_sha256": "8b1a67981d61e8c5a151e883e9bd9de8eedb744252b4233ea7b74f18c709d5ae",
+          "pickup_events_count": 6
+        }
+      }
+    }
+  },
+  "ebh_repeat_trace": {
+    "base": {
+      "alive": true,
+      "combined": {
+        "max_us": 23134,
+        "mean_us": 308.376867151355,
+        "p50_us": 255,
+        "p95_us": 523,
+        "p99_us": 731,
+        "total_us": 6998613
+      },
+      "failures": [],
+      "fittings": {
+        "max_us": 255,
+        "mean_us": 1.46662260409782,
+        "p50_us": 1,
+        "p95_us": 4,
+        "p99_us": 6,
+        "total_us": 33285
+      },
+      "last_state_sha": "0dac7a7027b0e1161dd22b32037be050ba273b350192e865f96e9e881919a950",
+      "mode": "ExpertBulletCampaign",
+      "observed": false,
+      "peak_combined": 48,
+      "peak_enemies": 10,
+      "peak_friendly": 42,
+      "peak_hostile": 8,
+      "profile_unchanged": true,
+      "samples": 189,
+      "seconds": 378.249999999985,
+      "ship": {
+        "max_us": 1213,
+        "mean_us": 2.39449217889403,
+        "p50_us": 1,
+        "p95_us": 7,
+        "p99_us": 11,
+        "total_us": 54343
+      },
+      "sortie": {
+        "max_us": 22994,
+        "mean_us": 304.515752368363,
+        "p50_us": 251,
+        "p95_us": 517,
+        "p99_us": 724,
+        "total_us": 6910985
+      },
+      "source": {
+        "entry_tier": 14,
+        "mode": "ExpertBulletCampaign",
+        "receipts_sha256": "e28109e774c2bb9cd7ba4923211abb7d27a9032044fa4ac3f13f03cee59f77f4",
+        "root": "000000000000000000000000000006a9",
+        "route": "final_armada",
+        "source": "c519fea3fbf24397b73971149b0e60235d7e6e7924723677d38571cef53605ac",
+        "total_q": 9754
+      },
+      "state_sha": "7fbb5f13520cb4f88db6ebaffcd17cf72f5cd8ff7a4c548e254feafcf6fb521f",
+      "terminal_mounted": true,
+      "ticks": 22695,
+      "wave": 28,
+      "raw_log_sha256": "965960973b4a5d8dcdd12a1ab2db5c5db80eb980485b05a7aae092db3038e603",
+      "sample_digest_vector_sha256": "bdce3571fb104154fa8ffd50177ea2d5d7423ae25c62aeb03a25f72a03fefee6",
+      "slow_over_4ms_count": 52,
+      "slow_over_4ms_vector_sha256": "cabee37c996de2c45a0a14137a93cb10a3d4268e7a563fb71a17375aac3af74a",
+      "slow_over_4ms_largest": [
+        [
+          4365,
+          23134,
+          [
+            3,
+            22994,
+            137
+          ],
+          5,
+          5,
+          40,
+          4,
+          false
+        ],
+        [
+          16701,
+          17557,
+          [
+            1,
+            17551,
+            5
+          ],
+          20,
+          5,
+          25,
+          1,
+          false
+        ],
+        [
+          3783,
+          16830,
+          [
+            1,
+            16826,
+            3
+          ],
+          4,
+          1,
+          40,
+          0,
+          false
+        ],
+        [
+          12816,
+          16108,
+          [
+            2,
+            16103,
+            3
+          ],
+          15,
+          3,
+          35,
+          0,
+          false
+        ],
+        [
+          4314,
+          14940,
+          [
+            5,
+            14930,
+            5
+          ],
+          5,
+          5,
+          29,
+          4,
+          false
+        ]
+      ],
+      "accepted_contacts_sha256": "df5e57bedaac35a235672868897f0cefb5184831a59ecdfa3c46fa2431169cb9",
+      "accepted_contacts_count": 5,
+      "pickup_events_sha256": "8b1a67981d61e8c5a151e883e9bd9de8eedb744252b4233ea7b74f18c709d5ae",
+      "pickup_events_count": 6,
+      "phases_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+    },
+    "observer": {
+      "alive": true,
+      "combined": {
+        "max_us": 37445,
+        "mean_us": 530.689226701917,
+        "p50_us": 460,
+        "p95_us": 839,
+        "p99_us": 1084,
+        "total_us": 12043992
+      },
+      "failures": [],
+      "fittings": {
+        "max_us": 506,
+        "mean_us": 1.68455606961886,
+        "p50_us": 1,
+        "p95_us": 5,
+        "p99_us": 8,
+        "total_us": 38231
+      },
+      "last_state_sha": "0dac7a7027b0e1161dd22b32037be050ba273b350192e865f96e9e881919a950",
+      "mode": "ExpertBulletCampaign",
+      "observed": true,
+      "peak_combined": 48,
+      "peak_enemies": 10,
+      "peak_friendly": 42,
+      "peak_hostile": 8,
+      "profile_unchanged": true,
+      "samples": 189,
+      "seconds": 378.249999999985,
+      "ship": {
+        "max_us": 9794,
+        "mean_us": 3.2728794888742,
+        "p50_us": 2,
+        "p95_us": 8,
+        "p99_us": 15,
+        "total_us": 74278
+      },
+      "sortie": {
+        "max_us": 37307,
+        "mean_us": 525.731791143424,
+        "p50_us": 456,
+        "p95_us": 833,
+        "p99_us": 1070,
+        "total_us": 11931483
+      },
+      "source": {
+        "entry_tier": 14,
+        "mode": "ExpertBulletCampaign",
+        "receipts_sha256": "e28109e774c2bb9cd7ba4923211abb7d27a9032044fa4ac3f13f03cee59f77f4",
+        "root": "000000000000000000000000000006a9",
+        "route": "final_armada",
+        "source": "c519fea3fbf24397b73971149b0e60235d7e6e7924723677d38571cef53605ac",
+        "total_q": 9754
+      },
+      "state_sha": "e3adb0382bf126560921dd11419071b3e7f38469eb3b6a598b0bf16fc0e17795",
+      "terminal_mounted": true,
+      "ticks": 22695,
+      "wave": 28,
+      "raw_log_sha256": "73b5e70eb1ce712eb724134493df8ad23829836a5958f17e9b33d24164bc32c9",
+      "sample_digest_vector_sha256": "8d33f41484af316afe5621f22485c556d636a873487ba79bbd409361ef10f807",
+      "slow_over_4ms_count": 51,
+      "slow_over_4ms_vector_sha256": "9acc699e7a968740452e0f3d805c45d85444e40977fc79d2057d755f24ab7998",
+      "slow_over_4ms_largest": [
+        [
+          22205,
+          37445,
+          [
+            132,
+            37307,
+            6
+          ],
+          27,
+          2,
+          38,
+          0,
+          false
+        ],
+        [
+          17626,
+          26702,
+          [
+            2,
+            26617,
+            83
+          ],
+          21,
+          5,
+          41,
+          2,
+          false
+        ],
+        [
+          22204,
+          25968,
+          [
+            2,
+            25857,
+            109
+          ],
+          27,
+          2,
+          37,
+          0,
+          false
+        ],
+        [
+          22099,
+          23697,
+          [
+            6,
+            23185,
+            506
+          ],
+          27,
+          1,
+          39,
+          1,
+          false
+        ],
+        [
+          1960,
+          15634,
+          [
+            2,
+            15379,
+            253
+          ],
+          3,
+          3,
+          38,
+          0,
+          false
+        ]
+      ],
+      "accepted_contacts_sha256": "df5e57bedaac35a235672868897f0cefb5184831a59ecdfa3c46fa2431169cb9",
+      "accepted_contacts_count": 5,
+      "pickup_events_sha256": "8b1a67981d61e8c5a151e883e9bd9de8eedb744252b4233ea7b74f18c709d5ae",
+      "pickup_events_count": 6,
+      "phases_sha256": "194f5dbf999caea198648df7f54e9c1b2a311f3866013a6ac4aa01f804fa4fba"
+    },
+    "differing_fields": [
+      "state_sha"
+    ],
+    "actual_component_differences": [
+      {
+        "sample": 7,
+        "fields": [
+          "actor_pose_damage",
+          "actors"
+        ]
+      },
+      {
+        "sample": 8,
+        "fields": [
+          "actor_pose_damage",
+          "actors",
+          "hostile"
+        ]
+      },
+      {
+        "sample": 9,
+        "fields": [
+          "actor_pose_damage",
+          "actors"
+        ]
+      },
+      {
+        "sample": 10,
+        "fields": [
+          "actor_pose_damage",
+          "actors"
+        ]
+      },
+      {
+        "sample": 11,
+        "fields": [
+          "actor_pose_damage",
+          "actors"
+        ]
+      },
+      {
+        "sample": 12,
+        "fields": [
+          "actor_pose_damage",
+          "actors"
+        ]
+      },
+      {
+        "sample": 13,
+        "fields": [
+          "actor_pose_damage",
+          "actors"
+        ]
+      },
+      {
+        "sample": 14,
+        "fields": [
+          "actor_pose_damage",
+          "actors"
+        ]
+      }
+    ],
+    "original_repeat_differing_fields": [
+      "state_sha"
+    ]
+  },
+  "ebh_raw_prefix": {
+    "arms": {
+      "raw-base-a": {
+        "alive": true,
+        "combined": {
+          "max_us": 3004,
+          "mean_us": 270.845833333333,
+          "p50_us": 257,
+          "p95_us": 429,
+          "p99_us": 522,
+          "total_us": 520024
+        },
+        "failures": [],
+        "fittings": {
+          "max_us": 29,
+          "mean_us": 1.42447916666667,
+          "p50_us": 1,
+          "p95_us": 4,
+          "p99_us": 6,
+          "total_us": 2735
+        },
+        "last_state_sha": "cc2ede24a2df9576db4156c159ea262a9f3ec78b1af8921647d984689a4a4b45",
+        "mode": "ExpertBulletCampaign",
+        "observed": false,
+        "peak_combined": 47,
+        "peak_enemies": 7,
+        "peak_friendly": 42,
+        "peak_hostile": 6,
+        "profile_unchanged": true,
+        "samples": 16,
+        "seconds": 31.9999999999995,
+        "ship": {
+          "max_us": 44,
+          "mean_us": 2.33645833333333,
+          "p50_us": 1,
+          "p95_us": 7,
+          "p99_us": 9,
+          "total_us": 4486
+        },
+        "sortie": {
+          "max_us": 2995,
+          "mean_us": 267.084895833333,
+          "p50_us": 253,
+          "p95_us": 426,
+          "p99_us": 513,
+          "total_us": 512803
+        },
+        "source": {
+          "entry_tier": 14,
+          "mode": "ExpertBulletCampaign",
+          "receipts_sha256": "e28109e774c2bb9cd7ba4923211abb7d27a9032044fa4ac3f13f03cee59f77f4",
+          "root": "000000000000000000000000000006a9",
+          "route": "final_armada",
+          "source": "c519fea3fbf24397b73971149b0e60235d7e6e7924723677d38571cef53605ac",
+          "total_q": 9754
+        },
+        "state_sha": "dea3ee685dd65326b1a55e45020cb60833cf1d03e41f4fd5314d2c2089a398c6",
+        "terminal_mounted": false,
+        "ticks": 1920,
+        "wave": 3,
+        "raw_log_sha256": "2ff3ebb73552a3160c9124b0d5f7145f6fb2c8b88f27fd37ecad66e5dcda33a1",
+        "sample_digest_vector_sha256": "74c3f080d9eb4b4ea77e750ada58206233df83c4207d0cebc9821003b8315882",
+        "slow_over_4ms_count": 0,
+        "slow_over_4ms_vector_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "slow_over_4ms_largest": [],
+        "accepted_contacts_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "accepted_contacts_count": 0,
+        "pickup_events_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "pickup_events_count": 0,
+        "phases_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+      },
+      "raw-base-b": {
+        "alive": true,
+        "combined": {
+          "max_us": 1333,
+          "mean_us": 285.0125,
+          "p50_us": 249,
+          "p95_us": 583,
+          "p99_us": 804,
+          "total_us": 547224
+        },
+        "failures": [],
+        "fittings": {
+          "max_us": 23,
+          "mean_us": 1.40572916666667,
+          "p50_us": 1,
+          "p95_us": 4,
+          "p99_us": 6,
+          "total_us": 2699
+        },
+        "last_state_sha": "cc2ede24a2df9576db4156c159ea262a9f3ec78b1af8921647d984689a4a4b45",
+        "mode": "ExpertBulletCampaign",
+        "observed": false,
+        "peak_combined": 47,
+        "peak_enemies": 7,
+        "peak_friendly": 42,
+        "peak_hostile": 6,
+        "profile_unchanged": true,
+        "samples": 16,
+        "seconds": 31.9999999999995,
+        "ship": {
+          "max_us": 97,
+          "mean_us": 2.32135416666667,
+          "p50_us": 1,
+          "p95_us": 6,
+          "p99_us": 11,
+          "total_us": 4457
+        },
+        "sortie": {
+          "max_us": 1324,
+          "mean_us": 281.285416666667,
+          "p50_us": 245,
+          "p95_us": 578,
+          "p99_us": 801,
+          "total_us": 540068
+        },
+        "source": {
+          "entry_tier": 14,
+          "mode": "ExpertBulletCampaign",
+          "receipts_sha256": "e28109e774c2bb9cd7ba4923211abb7d27a9032044fa4ac3f13f03cee59f77f4",
+          "root": "000000000000000000000000000006a9",
+          "route": "final_armada",
+          "source": "c519fea3fbf24397b73971149b0e60235d7e6e7924723677d38571cef53605ac",
+          "total_q": 9754
+        },
+        "state_sha": "dea3ee685dd65326b1a55e45020cb60833cf1d03e41f4fd5314d2c2089a398c6",
+        "terminal_mounted": false,
+        "ticks": 1920,
+        "wave": 3,
+        "raw_log_sha256": "9b47d732398f80729a184068d506855b5a3ae8a821ce999dae4fd1345453f90e",
+        "sample_digest_vector_sha256": "74c3f080d9eb4b4ea77e750ada58206233df83c4207d0cebc9821003b8315882",
+        "slow_over_4ms_count": 0,
+        "slow_over_4ms_vector_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "slow_over_4ms_largest": [],
+        "accepted_contacts_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "accepted_contacts_count": 0,
+        "pickup_events_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "pickup_events_count": 0,
+        "phases_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+      },
+      "raw-observer": {
+        "alive": true,
+        "combined": {
+          "max_us": 3573,
+          "mean_us": 456.778125,
+          "p50_us": 437,
+          "p95_us": 670,
+          "p99_us": 826,
+          "total_us": 877014
+        },
+        "failures": [],
+        "fittings": {
+          "max_us": 92,
+          "mean_us": 1.53125,
+          "p50_us": 1,
+          "p95_us": 4,
+          "p99_us": 5,
+          "total_us": 2940
+        },
+        "last_state_sha": "cc2ede24a2df9576db4156c159ea262a9f3ec78b1af8921647d984689a4a4b45",
+        "mode": "ExpertBulletCampaign",
+        "observed": true,
+        "peak_combined": 47,
+        "peak_enemies": 7,
+        "peak_friendly": 42,
+        "peak_hostile": 6,
+        "profile_unchanged": true,
+        "samples": 16,
+        "seconds": 31.9999999999995,
+        "ship": {
+          "max_us": 112,
+          "mean_us": 2.57291666666667,
+          "p50_us": 1,
+          "p95_us": 7,
+          "p99_us": 12,
+          "total_us": 4940
+        },
+        "sortie": {
+          "max_us": 3570,
+          "mean_us": 452.673958333333,
+          "p50_us": 433,
+          "p95_us": 666,
+          "p99_us": 818,
+          "total_us": 869134
+        },
+        "source": {
+          "entry_tier": 14,
+          "mode": "ExpertBulletCampaign",
+          "receipts_sha256": "e28109e774c2bb9cd7ba4923211abb7d27a9032044fa4ac3f13f03cee59f77f4",
+          "root": "000000000000000000000000000006a9",
+          "route": "final_armada",
+          "source": "c519fea3fbf24397b73971149b0e60235d7e6e7924723677d38571cef53605ac",
+          "total_q": 9754
+        },
+        "state_sha": "290d61c353cf1b6edf46bf0e9ea66d7fc6b133440f7889ce5418603c091e3571",
+        "terminal_mounted": false,
+        "ticks": 1920,
+        "wave": 3,
+        "raw_log_sha256": "02c3dc2623fe67c55b8b74edf375f40d54d02f12e816680ba7f094bbb21a8f8b",
+        "sample_digest_vector_sha256": "c9c84911d0604addaa1f60e1d822f64c821965fc9aeb367542a4c8c97a870648",
+        "slow_over_4ms_count": 0,
+        "slow_over_4ms_vector_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "slow_over_4ms_largest": [],
+        "accepted_contacts_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "accepted_contacts_count": 0,
+        "pickup_events_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "pickup_events_count": 0,
+        "phases_sha256": "5955cecba07776a748d64d56021ee33b2c17252d5c452a2228acbb1d06e6c48a"
+      }
+    },
+    "original_raw_prefix_equal": true,
+    "observed_differences": [
+      {
+        "sample": 1,
+        "fields": [
+          "actor_pose_damage",
+          "actors"
+        ],
+        "actors_authored_id_projection_equal_ignoring_serial": true,
+        "actor_pose_damage_authored_id_projection_equal_ignoring_serial": true,
+        "actual_left_actors": [
+          [
+            2,
+            "r23_1_7_count_0",
+            4,
+            "(543.8393, 237.6786)",
+            1.0
+          ],
+          [
+            3,
+            "r23_1_7_broadside",
+            27,
+            "(200.0, 184.7333)",
+            1.0
+          ],
+          [
+            4,
+            "r23_1_7_bh_1",
+            38,
+            "(500.0, 75.75)",
+            1.0
+          ],
+          [
+            5,
+            "r23_1_7_flank",
+            34,
+            "(536.0, 0.0)",
+            1.0
+          ]
+        ],
+        "actual_right_actors": [
+          [
+            2,
+            "r23_1_7_broadside",
+            27,
+            "(200.0, 184.7333)",
+            1.0
+          ],
+          [
+            3,
+            "r23_1_7_count_0",
+            4,
+            "(543.8393, 237.6786)",
+            1.0
+          ],
+          [
+            4,
+            "r23_1_7_bh_1",
+            38,
+            "(500.0, 75.75)",
+            1.0
+          ],
+          [
+            5,
+            "r23_1_7_flank",
+            34,
+            "(536.0, 0.0)",
+            1.0
+          ]
+        ]
+      },
+      {
+        "sample": 2,
+        "fields": [
+          "actor_pose_damage",
+          "actors"
+        ],
+        "actors_authored_id_projection_equal_ignoring_serial": true,
+        "actor_pose_damage_authored_id_projection_equal_ignoring_serial": true
+      },
+      {
+        "sample": 3,
+        "fields": [
+          "actor_pose_damage",
+          "actors"
+        ],
+        "actors_authored_id_projection_equal_ignoring_serial": true,
+        "actor_pose_damage_authored_id_projection_equal_ignoring_serial": true
+      },
+      {
+        "sample": 4,
+        "fields": [
+          "actor_pose_damage",
+          "actors"
+        ],
+        "actors_authored_id_projection_equal_ignoring_serial": true,
+        "actor_pose_damage_authored_id_projection_equal_ignoring_serial": true
+      },
+      {
+        "sample": 7,
+        "fields": [
+          "actor_pose_damage",
+          "actors"
+        ],
+        "actors_authored_id_projection_equal_ignoring_serial": true,
+        "actor_pose_damage_authored_id_projection_equal_ignoring_serial": true
+      },
+      {
+        "sample": 8,
+        "fields": [
+          "actor_pose_damage",
+          "actors",
+          "hostile"
+        ],
+        "actors_authored_id_projection_equal_ignoring_serial": true,
+        "actor_pose_damage_authored_id_projection_equal_ignoring_serial": true,
+        "actual_left_hostile": [
+          [
+            7,
+            "(571.0, 786.9995)",
+            "(0.0, 440.0)",
+            5.0,
+            1.05,
+            true,
+            [
+              0,
+              "r23_1_5_count_0",
+              8,
+              "(571.0, 325.0)",
+              16.9500000000003
+            ]
+          ],
+          [
+            8,
+            "(589.0, 786.9995)",
+            "(0.0, 440.0)",
+            5.0,
+            1.05,
+            true,
+            [
+              0,
+              "r23_1_5_count_0",
+              8,
+              "(589.0, 325.0)",
+              16.9500000000003
+            ]
+          ]
+        ],
+        "actual_right_hostile": [
+          [
+            7,
+            "(571.0, 786.9995)",
+            "(0.0, 440.0)",
+            5.0,
+            1.05,
+            true,
+            [
+              0,
+              "r23_1_5_count_0",
+              10,
+              "(571.0, 325.0)",
+              16.9500000000003
+            ]
+          ],
+          [
+            8,
+            "(589.0, 786.9995)",
+            "(0.0, 440.0)",
+            5.0,
+            1.05,
+            true,
+            [
+              0,
+              "r23_1_5_count_0",
+              10,
+              "(589.0, 325.0)",
+              16.9500000000003
+            ]
+          ]
+        ]
+      },
+      {
+        "sample": 9,
+        "fields": [
+          "actor_pose_damage",
+          "actors"
+        ],
+        "actors_authored_id_projection_equal_ignoring_serial": true,
+        "actor_pose_damage_authored_id_projection_equal_ignoring_serial": true
+      },
+      {
+        "sample": 10,
+        "fields": [
+          "actor_pose_damage",
+          "actors"
+        ],
+        "actors_authored_id_projection_equal_ignoring_serial": true,
+        "actor_pose_damage_authored_id_projection_equal_ignoring_serial": true
+      },
+      {
+        "sample": 11,
+        "fields": [
+          "actor_pose_damage",
+          "actors"
+        ],
+        "actors_authored_id_projection_equal_ignoring_serial": true,
+        "actor_pose_damage_authored_id_projection_equal_ignoring_serial": true
+      },
+      {
+        "sample": 12,
+        "fields": [
+          "actor_pose_damage",
+          "actors"
+        ],
+        "actors_authored_id_projection_equal_ignoring_serial": true,
+        "actor_pose_damage_authored_id_projection_equal_ignoring_serial": true
+      },
+      {
+        "sample": 13,
+        "fields": [
+          "actor_pose_damage",
+          "actors"
+        ],
+        "actors_authored_id_projection_equal_ignoring_serial": true,
+        "actor_pose_damage_authored_id_projection_equal_ignoring_serial": true
+      },
+      {
+        "sample": 14,
+        "fields": [
+          "actor_pose_damage",
+          "actors"
+        ],
+        "actors_authored_id_projection_equal_ignoring_serial": true,
+        "actor_pose_damage_authored_id_projection_equal_ignoring_serial": true
+      }
+    ],
+    "full_serial_parity": false,
+    "warning": "Authored-ID projection comparison is explanatory only; serial identity is authoritative, never normalized for parity."
+  },
+  "packs": {
+    "original": {
+      "commit": "ceb2c9f7f017a150a5a6400243772db280c6414f",
+      "tree": "893cb8bc06ac95013a69ca534aace802c37ed99f",
+      "game_tree": "7a404202fb776cbf29a44b0f836b8a6e694e3333",
+      "engine": "4.7.2.stable.official.ed1daf0bf",
+      "candidate": "RC7-L42-Cyclic",
+      "pressure_revision": 20,
+      "banking_profile": "Project Starfall RC7 L42 Cyclic",
+      "pack_sha256": "b89bcccf1385c51797d8a0d98f0eefc1db78e900f94235d6ea01871b6d40a584",
+      "native_windows_entry_verified": false,
+      "balance_target_met": false,
+      "human_balance_qualified": false,
+      "certified_sources": null,
+      "isolated_export_entry_verified": true
+    },
+    "heavy_local_only": {
+      "commit": "669fcb381e74ea314fba111813df5bda436b7644",
+      "tree": "7bd76db61cab2eafd2809e8a476bb28432c91239",
+      "game_tree": "ca0b981534415059910fd96618c09806f42f6a17",
+      "engine": "4.7.2.stable.official.ed1daf0bf",
+      "candidate": "RC7-L42-Cyclic",
+      "pressure_revision": 20,
+      "banking_profile": "Project Starfall RC7 L42 Cyclic",
+      "pack_sha256": "45f743df3c9f9afa4c697154a286e711aa36faae922ea6ab6f8b940512557688",
+      "native_windows_entry_verified": false,
+      "balance_target_met": false,
+      "human_balance_qualified": false,
+      "certified_sources": null,
+      "isolated_export_entry_verified": true
+    },
+    "light_local_only": {
+      "commit": "6f1f134818cec060ef45ca6a110eb978ba8ec3d3",
+      "tree": "97df1ffa38a92da7808dca12108e392710bce979",
+      "game_tree": "eec54742d617765bf98c482f130bc83d97755fbc",
+      "engine": "4.7.2.stable.official.ed1daf0bf",
+      "candidate": "RC7-L42-Cyclic",
+      "pressure_revision": 20,
+      "banking_profile": "Project Starfall RC7 L42 Cyclic",
+      "pack_sha256": "be19ccc92baaac71bfd125ee1d249435fc2c4b446f26d8fdebb50e2343464009",
+      "native_windows_entry_verified": false,
+      "balance_target_met": false,
+      "human_balance_qualified": false,
+      "certified_sources": null,
+      "isolated_export_entry_verified": true
+    }
+  },
+  "isolated_stringname_comparison_reconnaissance": [
+    {
+      "actual_name_lt": false,
+      "actual_string_lt": false,
+      "creation": "ab",
+      "fresh_name_lt": false,
+      "fresh_string_lt": false
+    },
+    {
+      "actual_name_lt": false,
+      "actual_string_lt": false,
+      "creation": "ba",
+      "fresh_name_lt": false,
+      "fresh_string_lt": false
+    }
+  ],
+  "decision": "Primary advance/contact is the distinct meaningful measured hot path; no production optimization. EBH full intermediate serial parity not established; source/final outcome exact and raw authored geometry matched, no authority serial normalization. Isolated StringName comparison did not support attribution to construction order. No game/CI change."
+}
