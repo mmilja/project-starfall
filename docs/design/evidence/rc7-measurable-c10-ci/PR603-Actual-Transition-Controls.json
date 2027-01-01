@@ -1,0 +1,109 @@
+{
+  "artifact_sha256": "9e65151c8b8a0568b03aaf4e9df4c1ed14e8fde71512c0380ee1727b8e1e7e79",
+  "source_raw_log_sha256": "7cd56ad634c8e6cf3bf912cd1152c14a9cbc9b60558418d629928482c0a52734",
+  "old_predicate_head": "334c6a0d1e10fd8cab1910d7b96d60da5b978bc8",
+  "controls": [
+    {
+      "control": "truthy_profile_integer",
+      "previous_accepted": true,
+      "candidate_rejected": true,
+      "error": "Missing transition/profile evidence"
+    },
+    {
+      "control": "frame_count_float",
+      "previous_accepted": true,
+      "candidate_rejected": true,
+      "error": "Invalid delivered process-frame samples"
+    },
+    {
+      "control": "boolean_frame_sample_recomputed_stats",
+      "previous_accepted": true,
+      "candidate_rejected": true,
+      "error": "Invalid delivered process-frame samples"
+    },
+    {
+      "control": "impossible_frame_span_recomputed_stats",
+      "previous_accepted": true,
+      "candidate_rejected": true,
+      "error": "Impossible transition callback/frame timing partition"
+    },
+    {
+      "control": "callback_after_elapsed",
+      "previous_accepted": true,
+      "candidate_rejected": true,
+      "error": "Impossible transition callback/frame timing partition"
+    },
+    {
+      "control": "acknowledgement_after_elapsed",
+      "previous_accepted": true,
+      "candidate_rejected": true,
+      "error": "Impossible transition acknowledgement order"
+    },
+    {
+      "control": "retry_claims_nonexistent_ack_button",
+      "previous_accepted": true,
+      "candidate_rejected": true,
+      "error": "Impossible transition acknowledgement order"
+    },
+    {
+      "control": "top_level_source_root_disagrees",
+      "previous_accepted": true,
+      "candidate_rejected": true,
+      "error": "Top-level launch/retry identity or timing differs from actual transition"
+    },
+    {
+      "control": "invalid_receipt_digest_repeated_root_consistent",
+      "previous_accepted": true,
+      "candidate_rejected": true,
+      "error": "Invalid exact transition source/rank receipt"
+    },
+    {
+      "control": "numeric_source_q_float",
+      "previous_accepted": true,
+      "candidate_rejected": true,
+      "error": "Invalid exact transition source/rank receipt"
+    },
+    {
+      "control": "numeric_entry_rank_float",
+      "previous_accepted": true,
+      "candidate_rejected": true,
+      "error": "Invalid exact transition source/rank receipt"
+    },
+    {
+      "control": "truthy_integer_certified_alias_fresh_flags",
+      "previous_accepted": true,
+      "candidate_rejected": true,
+      "error": "Invalid installed transition graph receipt"
+    },
+    {
+      "control": "matched_pair_forged_bank_total_q",
+      "previous_accepted": true,
+      "candidate_rejected": true,
+      "error": "Actual transition differs from exact committed bank/rank authority"
+    },
+    {
+      "control": "matched_pair_forged_bank_signature",
+      "previous_accepted": true,
+      "candidate_rejected": true,
+      "error": "Actual transition differs from exact committed bank/rank authority"
+    },
+    {
+      "control": "raw_frame_marker_count_mismatch",
+      "previous_accepted": true,
+      "candidate_rejected": true,
+      "error": "Malformed actual transition frame marker"
+    },
+    {
+      "control": "raw_result_vs_returned_row_mismatch",
+      "previous_accepted": true,
+      "candidate_rejected": true,
+      "error": "Raw lifecycle result and returned receipt differ"
+    },
+    {
+      "control": "duplicate_raw_json_key",
+      "previous_accepted": true,
+      "candidate_rejected": true,
+      "error": "Duplicate JSON key: engine"
+    }
+  ]
+}
