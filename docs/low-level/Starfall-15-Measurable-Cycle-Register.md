@@ -45,6 +45,37 @@ CI: [evidence](Starfall-Measurable-Cycle-02-CI-Evidence.md), measured local prep
 
 Integrated prep replay has already validated runtime archived180/0 +32 negatives, gameplay archived 4 ordinary +2 counter receipts and12 unit tests (not fresh integrated flights), and actually compared existing detached generator sets all49 files, exact48 graph bytes and index only generator_sha256; CI archive SHA256 match and selector self-test9538+9 positives+5 negatives results zero with24 new/existing tooling units. Full matching-export, UI and actual C2 probes pending; branch unqualified until those and independent full hosted gate pass. No release.
 
+## Cycle 2 — completed local verification; hosted qualification pending
+
+Durable integrated prep `52d522953c04faf5e25a423bda962cd91b6ce0ea`, tree `5151130fa6457436a8cf8567d708e3d5139a2ca1`, game `5826961014e4581aa51a78e8446dd16284524cac`, fetched from GitHub and verified byte-identical to local build commit `5d5ea6be67adc68eece2677778a34242553b15fa`. Durable CI prep `0bd50cd5e8d795efe977ac1c119b4bad7981191a` fetched and byte-identical to local CI prep above. Matching Godot `4.7.2.stable.official.ed1daf0bf`, isolated Linux pack SHA256 `a5dcbfbcb17d177d7fbaed84857aa4462e8c7217ab681720c6037905e4efe5dd`, historical generated fixture SHA256 `183aeaf6c3b7c8edd3bbfd0b718fa1324ca622dfab71092e4c4d51277fc5a25b`. All 15 actual independent exported probe invocations finished exit 0; strict logs no script/runtime errors or shutdown leak warnings.
+
+| Actual combined exported probe | Result | Raw log SHA256 |
+| --- | --- | --- |
+| Package Normal real entry / distinct Retry | revision20 q2236 rank3 Classic isolated=true retry=true | 5be2e62810fdff4c3aa9b94cc12ae1627472f0842751483875268ea9df5446f4 |
+| Full campaign tabs | 7,936/0 | abeccd9654739cecaead52e5efcb1e8bc305753fc3a1a929d49a85a7ca88a2d5 |
+| Unrecognized binding capture | 98/0 | 70cdadefa2109a98ddc6259b23d7c4cf29824552e682e693eb1417c034f9bfc3 |
+| Input viewport / recovery | 442/0 | 3aa06fefbe5116d9cf519d622a3515478cc6b98154ec6673391f1f50b0628888 |
+| Reserved binding | 82/0 | aadcc9be0c922e6a6429b2e648829edaff73c8a2f9daf6bac53b051a0ce0fa25 |
+| Actual title startup / profile recovery | 7/0 | 8e26921a59172500e9a36491b8e2c5311f85acd28297af9875ac985a4cce33a7 |
+| C1 actual rank editor | 350/0 | 58ca150d6b541f9b95a0715067d957d1fd9102cc6310f17d5ee958c32c20edee |
+| Inherited result/preset | 213/0 | 12458697a18cc46c31f79632006c8e12b6d86e1bb40212a1b23b5a70365048ae |
+| Inherited warning/retirement | 218/0, 12/12 retired | 76c33b8d258a65b6743c9349517d9d5549d39692159fea5bbec89a104f55b17b |
+| Lab seed | 7/0 | 2b2c84db9a5881393d465f28ab7234717e14909c82ff9efd5835d87012431d13 |
+| C1 natural curve and route | 355/0; 297584 paired samples | df0c7853752bf6d28dfbe5bebe23c9cf06ffcbad82e85ce37a648a587b2939c8 |
+| C1 moving boss warning | 324 frames; 0 failures | 5973b76caf04578fa27c01a61157f2a0422dec3a543e08fcb8bec220b01003de |
+| C2 actual Orbital current component | 21/0 | 96b8636b96310ca2a28ad00bec365c6a632a2b9adc8ac6a8ed62240494e90f5d |
+| C2 actual Orbital legacy component | 21/0 | 7f352d24d6d927d643a7b3686868d5fad5cc67a39d59cf75d9174441b9a125d1 |
+| C2 actual Colony current components | 24/0 | 4d3cd1f4800863da8779c811a7d4621a389734f276ad8543f2a51f3996b199bb |
+| C2 actual Colony legacy components | 24/0 | 3354fd85ff617afdfa6a57f7acbd343c075149a07e498d428d48902c0c04fb1b |
+
+The independently retained matched baseline logs paired with the four fresh combined-candidate probes again pass180/0 plus32 negative controls, exact decoded textures, source/receipt/clock/profile/geometry and state. Title resource count453→446; monitored title static bytes 468,772–468,780 lower, returned-title396,492–455,616 lower; raw comparison SHA256 `5e8cd4dfdda4c7a7d572a56c86fc95f1782f9e85f96c49590910431a73b1c9ea`. This is a new combined-candidate witness against original historical matched baseline, not a new fully counterbalanced run or a native speed claim.
+
+C1 archived gameplay summary `35a09c557907fb19a4f2d4b5e112295c8175cd5cfaff31cb07b684d9ee798218`; C1 exact CI report `aa1dc470ec65430869c7b801c723808d0371e0691a1f34e582f7990d968fc515`; C2 archived gameplay summary `2ef4a3684e3db7f4e4b3094a06afe5cb495d797941b1eb7e409a02429020f470`. Archived flights were revalidated, not freshly flown on C2. C2 12 gameplay +24 CI unit cases passed. Independent actual original and candidate C1-pack generator outputs still present locally were compared anew: exactly49 files each; all48 payloads byte-identical,1,769,608 bytes, only index changed and only generator_sha256 field differed. The archived numeric receipts' SHA256 matched their recorded values. Cumulative actual selector plan against #600 has requires_godot=true, checks=17, full_required=true. Native exact C2 independent source generation remains a mandatory future hosted witness.
+
+Historical separate #601 worker scheduling experiment completed on exact C1 head `85556e60024d6d0d73997111db70be87b3a4f457` and **old** generator `6e7a98a...`: raw actual two workers415.578s, four383.407s (7.741% faster), 48 roots /1,769,608 bytes, identical exact index `a335d901...`. [Hosted job](https://github.com/mmilja/project-starfall/actions/runs/53065209195/job/164319495853), artifact18372306405. Below existing15% promotion threshold, recommend_four=false. Retain required worker count and all mandatory gates, optional benchmark label removed. This is historical C1 timing rather than C2 generator measurement; do not combine improvements multiplicatively or advertise native speedup.
+
+Only this register was updated after actual local tests. No release produced. Full independent hosted qualification still required for consolidated C1+C2 exact integration; no physical Windows startup or human balance acceptance inferred.
+
 ## Remaining cycles
 
 Cycle 3–15: pending fresh audits and exact integration. Revisit priorities after each complete cycle and integrate in coherent batches only after exact retained verification, as requested. No speculative design changes or campaign expansion; continue to document observed findings and genuine blockers.
