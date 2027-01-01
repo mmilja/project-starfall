@@ -1,0 +1,329 @@
+{
+  "parent": "c3709eea1628b20a6716d098387b2dd7263cb8fa",
+  "actual_current_fallback": {
+    "build": {
+      "commit": "c3709eea1628b20a6716d098387b2dd7263cb8fa",
+      "tree": "adf84c1c455e64e19b64ce77ab686fb1fe460d48",
+      "game_tree": "6b8a0050a444ef72ce1ba5ff594ef84d48f50d89",
+      "engine": "4.7.2.stable.official.ed1daf0bf",
+      "candidate": "RC7-L42-Cyclic",
+      "pressure_revision": 20,
+      "banking_profile": "Project Starfall RC7 L42 Cyclic",
+      "pack_sha256": "440287e3250f04e27936d1df5a283c1a194def23e2b316703a7c46ba9fb7e810",
+      "native_windows_entry_verified": false,
+      "balance_target_met": false,
+      "human_balance_qualified": false,
+      "certified_sources": null,
+      "isolated_export_entry_verified": true
+    },
+    "pack_bytes": 14897788,
+    "payloads": 2842,
+    "unique_payload_sha256": 2795,
+    "exact_directory_sha256": "b4257ff40a580a7c9b62a05f919937760b2d14ff1a6896e3676ca25e7d429e2d",
+    "canonical_inventory_sha256": "7dc586296c09008dc00d4cfb0228a7bc882e3c21a858dc340764b88591fc6adc",
+    "raw_directory_base": 112,
+    "raw_directory_offset": 14608256,
+    "nonempty_ranges": 2842,
+    "overlap_pairs": 0,
+    "alignment_remainder": [
+      0
+    ],
+    "max_inter_payload_gap": 15,
+    "exact_prior_payload_and_metadata_parity": true
+  },
+  "actual_historical_certified": {
+    "build": {
+      "commit": "e0b41b96dec5a3dd3d2249fe0d27726391af288e",
+      "tree": "94b751115c4ff494fe9c2a1e690733ed64da6ba9",
+      "game_tree": "9603c620880fcefcf998a6c32e22f8cbf8f869f4",
+      "engine": "4.7.2.stable.official.ed1daf0bf",
+      "candidate": "RC7-L42-Cyclic",
+      "pressure_revision": 20,
+      "banking_profile": "Project Starfall RC7 L42 Cyclic",
+      "pack_sha256": "07f2a16ec92b76b21bea233d94eff41174f80577aeb14ccdaa94d8f25e938669",
+      "native_windows_entry_verified": false,
+      "balance_target_met": false,
+      "human_balance_qualified": false,
+      "certified_sources": {
+        "index_sha256": "f8048ab72bafcfe7a4f4e788f1a4df2c55a2e8afdd0106e97351dfdac2112ede",
+        "source_commit": "e0b41b96dec5a3dd3d2249fe0d27726391af288e",
+        "source_tree": "94b751115c4ff494fe9c2a1e690733ed64da6ba9",
+        "game_tree": "9603c620880fcefcf998a6c32e22f8cbf8f869f4",
+        "engine": "4.7.2.stable.official.ed1daf0bf",
+        "features": [
+          "starfall_private_rc",
+          "starfall_rc7_l42_cyclic",
+          "starfall_rc7_certified_sources"
+        ],
+        "schema": 1,
+        "codec": 1,
+        "pressure_revision": 20,
+        "bank_sha256": "96393d37319994f6eaea39a786c86aaaec7288eddad68c2546be8fce65bda123",
+        "bank_source_sha256": "65bd723b5f125a36a37af92d6005de06ccfa9ae426deac652e81e811cb4fcbd3",
+        "generator_sha256": "7dc16b905ce73eaacc2b83b027bc06963bd523613e6261d6e89a42f54c6cef2a",
+        "base_pack_sha256": "30969299ad6e2d1ff997bcd50a0f892e832ec07094451fe579c85c42fb316476",
+        "roots": 48,
+        "graph_bytes": 1769608,
+        "index_bytes": 55922,
+        "workers": 2,
+        "wall_ms": 279712.821,
+        "shard_ms": {
+          "crimson_nebula": 97594.384,
+          "dead_colony": 72486.78,
+          "event_horizon": 109984.84,
+          "final_armada": 97214.542,
+          "orbital_defense": 48297.454,
+          "the_hive": 119570.466
+        },
+        "verified_payloads": 49,
+        "final_pack_sha256": "07f2a16ec92b76b21bea233d94eff41174f80577aeb14ccdaa94d8f25e938669",
+        "base_program_payloads_verified": 2841,
+        "expected_changed_payloads": [
+          "project.binary"
+        ],
+        "actual_export_binding_verified": true,
+        "actual_native_entry_roots_verified": [
+          "000000000000000000000000000005dd",
+          "00000000000000000000000000002ced"
+        ]
+      },
+      "isolated_export_entry_verified": true
+    },
+    "pack_bytes": 16729652,
+    "payloads": 2891,
+    "unique_payload_sha256": 2844,
+    "exact_directory_sha256": "5e8af0a6c0bbbce1ae39e0c76bce7dca16cd61a412534f602a5681748c81ffc2",
+    "canonical_inventory_sha256": "c8057ce398c8b8aa77b499b7839b915bb5751d359823c2a1f74093d0d977afe2",
+    "raw_directory_base": 112,
+    "raw_directory_offset": 16434544,
+    "nonempty_ranges": 2891,
+    "overlap_pairs": 0,
+    "alignment_remainder": [
+      0
+    ],
+    "max_inter_payload_gap": 15,
+    "exact_prior_payload_and_metadata_parity": true,
+    "actual_verified_certificate_rows": 48,
+    "actual_verified_certificate_paths": 49,
+    "actual_certified_index_sha256": "f8048ab72bafcfe7a4f4e788f1a4df2c55a2e8afdd0106e97351dfdac2112ede",
+    "damaged_pack_sha256": "855e49be6fa0571edf2a398691b9d905d62960546ea3ff6cd4255dca8d84472d",
+    "damaged_exact_prior_payload_and_metadata_parity": true,
+    "damaged_root_pairs": {
+      "normal": [
+        "000000000000000000000000000005e2",
+        "00000000000000000000000000002cf2"
+      ],
+      "expert": [
+        "00000000000000000000000000000645",
+        "00000000000000000000000000002d55"
+      ],
+      "bullet_campaign": [
+        "0000000000000000000000000000070d",
+        "00000000000000000000000000002e1d"
+      ],
+      "expert_bullet_campaign": [
+        "000000000000000000000000000006a9",
+        "00000000000000000000000000002db9"
+      ]
+    }
+  },
+  "controls": [
+    {
+      "control": "duplicate_separator",
+      "prior_accepted_payloads": 2891,
+      "candidate_reject_reason": "Noncanonical or duplicate packed name",
+      "mutated_pack_sha256": "0e923b50913247b91b0ffa67f463c015a8a53c12b73ca4c60036597261f4757d"
+    },
+    {
+      "control": "dot_segment",
+      "prior_accepted_payloads": 2891,
+      "candidate_reject_reason": "Noncanonical or duplicate packed name",
+      "mutated_pack_sha256": "047514ac8bcf1ebbf303c9f2588b3d031ba3a17b1eaf73f617bb5e34a258a879"
+    },
+    {
+      "control": "windows_separator",
+      "prior_accepted_payloads": 2891,
+      "candidate_reject_reason": "Noncanonical or duplicate packed name",
+      "mutated_pack_sha256": "dcff0df1ffef56df16757ea68fb7b8d35392713461b9f9eaf97dfd877a330b65"
+    },
+    {
+      "control": "drive_prefix",
+      "prior_accepted_payloads": 2891,
+      "candidate_reject_reason": "Noncanonical or duplicate packed name",
+      "mutated_pack_sha256": "9cbd3cb7c0202544b09d320532ef79e2c0837e4717f705005a85f854f0a57be4"
+    },
+    {
+      "control": "embedded_nul",
+      "prior_accepted_payloads": 2891,
+      "candidate_reject_reason": "Noncanonical or duplicate packed name",
+      "mutated_pack_sha256": "af3ce8304720851b445770c9ba299ead5aa7b367f2e00ef76030580919fb4e6a"
+    },
+    {
+      "control": "empty_path",
+      "prior_accepted_payloads": 2891,
+      "candidate_reject_reason": "Noncanonical or duplicate packed name",
+      "mutated_pack_sha256": "0175c436ea763ed5eb418a7848556d307fdde5b53b00d43f0cd3c9d130b7ef5a"
+    },
+    {
+      "control": "trailing_separator",
+      "prior_accepted_payloads": 2891,
+      "candidate_reject_reason": "Noncanonical or duplicate packed name",
+      "mutated_pack_sha256": "e1e429019e63ff039170031d113cd3e2731f82170d7ccc8bd147e0a7c19ec9da"
+    },
+    {
+      "control": "dot_path",
+      "prior_accepted_payloads": 2891,
+      "candidate_reject_reason": "Noncanonical or duplicate packed name",
+      "mutated_pack_sha256": "197057e85cddd3ead8f1d665e0a2846e0e527637af1c554fa5fcbe5d0f8a7a42"
+    },
+    {
+      "control": "duplicate_nonempty_payload_range_with_recomputed_md5",
+      "prior_accepted_payloads": 2891,
+      "candidate_reject_reason": "Overlapping packed payload ranges: .godot/exported/133200997/export-0233e9b6479cbc74105f8bbfad023a2b-warden_victory.scn / .godot/exported/133200997/export-05a7a4f8fc03da580c274fb5765992a8-c12_classic_field_fixture.scn",
+      "mutated_pack_sha256": "2fc21edb181e61fd08d8c0fb408d6cd76eef40f8aabfabfef093fb37aa913df2"
+    },
+    {
+      "control": "partial_nonempty_payload_overlap_with_recomputed_md5",
+      "prior_accepted_payloads": 2891,
+      "candidate_reject_reason": "Overlapping packed payload ranges: .godot/exported/133200997/export-05a7a4f8fc03da580c274fb5765992a8-c12_classic_field_fixture.scn / .godot/exported/133200997/export-0233e9b6479cbc74105f8bbfad023a2b-warden_victory.scn",
+      "mutated_pack_sha256": "f03386d1ff4e2ecdfc0f210528723c9b13295a99608a38c0130d5ccaadf0be95"
+    },
+    {
+      "control": "payload_base_inside_fixed_header_with_compensated_offsets",
+      "prior_accepted_payloads": 2891,
+      "candidate_reject_reason": "Directory bounds",
+      "mutated_pack_sha256": "d992125edbc3842c7978c1ded47a840c86e90519319987c353f8a3ad2e738094"
+    }
+  ],
+  "limitations": [
+    "Actual locally exported matching-editor pack bytes, not Windows-native or game playtest. Historical 48-root proof is original exact C8 source identity, not current C11.",
+    "Detached controls change only directory records and recalculate MD5 where indicated; no malformed pack executed. No new hosted job or speed claim.",
+    "Exact old parser obtained from committed parent AST; candidate preserved all original actual payloads and receipts."
+  ],
+  "counterbalanced_local_parser_micro_measurement": [
+    {
+      "pack_sha256": "07f2a16ec92b76b21bea233d94eff41174f80577aeb14ccdaa94d8f25e938669",
+      "payloads": 2891,
+      "counterbalanced_groups": [
+        [
+          {
+            "variant": "prior",
+            "elapsed_ns": 117393605
+          },
+          {
+            "variant": "candidate",
+            "elapsed_ns": 229807878
+          },
+          {
+            "variant": "candidate",
+            "elapsed_ns": 122516177
+          },
+          {
+            "variant": "prior",
+            "elapsed_ns": 122518701
+          }
+        ],
+        [
+          {
+            "variant": "candidate",
+            "elapsed_ns": 139696284
+          },
+          {
+            "variant": "prior",
+            "elapsed_ns": 112906010
+          },
+          {
+            "variant": "prior",
+            "elapsed_ns": 103814911
+          },
+          {
+            "variant": "candidate",
+            "elapsed_ns": 115719660
+          }
+        ],
+        [
+          {
+            "variant": "prior",
+            "elapsed_ns": 103308953
+          },
+          {
+            "variant": "candidate",
+            "elapsed_ns": 131460589
+          },
+          {
+            "variant": "candidate",
+            "elapsed_ns": 115866226
+          },
+          {
+            "variant": "prior",
+            "elapsed_ns": 103194384
+          }
+        ]
+      ],
+      "prior_median_ms": 108.36046049999999,
+      "candidate_median_ms": 126.988383
+    },
+    {
+      "pack_sha256": "440287e3250f04e27936d1df5a283c1a194def23e2b316703a7c46ba9fb7e810",
+      "payloads": 2842,
+      "counterbalanced_groups": [
+        [
+          {
+            "variant": "prior",
+            "elapsed_ns": 105693287
+          },
+          {
+            "variant": "candidate",
+            "elapsed_ns": 113288435
+          },
+          {
+            "variant": "candidate",
+            "elapsed_ns": 111925240
+          },
+          {
+            "variant": "prior",
+            "elapsed_ns": 99461996
+          }
+        ],
+        [
+          {
+            "variant": "candidate",
+            "elapsed_ns": 111417660
+          },
+          {
+            "variant": "prior",
+            "elapsed_ns": 96000278
+          },
+          {
+            "variant": "prior",
+            "elapsed_ns": 98051461
+          },
+          {
+            "variant": "candidate",
+            "elapsed_ns": 124811420
+          }
+        ],
+        [
+          {
+            "variant": "prior",
+            "elapsed_ns": 179067643
+          },
+          {
+            "variant": "candidate",
+            "elapsed_ns": 211699763
+          },
+          {
+            "variant": "candidate",
+            "elapsed_ns": 121150158
+          },
+          {
+            "variant": "prior",
+            "elapsed_ns": 110908807
+          }
+        ]
+      ],
+      "prior_median_ms": 102.5776415,
+      "candidate_median_ms": 117.21929650000001
+    }
+  ]
+}

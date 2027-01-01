@@ -5,7 +5,9 @@ profile. Record only timing receipts and logs; never publish game binaries.
 """
 import hashlib
 import json
+import math
 import os
+import re
 from pathlib import Path
 import shutil
 import statistics
@@ -21,6 +23,52 @@ POLL_SECONDS = 0.02
 
 def digest(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def verify_observed_boot(output, row, marker=READY, *, headless=None, engine=None):
+    """Bind the final log and observed timestamps, without inferring live polls."""
+    lines = output.splitlines()
+    def ordered_marker(value):
+        exact = [i for i, line in enumerate(lines) if line == value]
+        if len(exact) != 1 or output.count(value) != 1:
+            raise RuntimeError("Missing or repeated exact native boot marker: " + value)
+        return exact[0]
+    ready_index = ordered_marker(marker)
+    entry_index = ordered_marker(ENTRY_READY) if marker == READY else None
+    if entry_index is not None and entry_index >= ready_index:
+        raise RuntimeError("Native title ready precedes Core entry")
+    # Keep only the existing exact ordinary shutdown diagnostic, never a
+    # script error or a different diagnostic containing its words.
+    errors = [line for line in lines if line.startswith(("SCRIPT ERROR:", "ERROR:"))
+              and not re.fullmatch(r"ERROR: [0-9]+ resources still in use at exit(?: \(run with (?:`--verbose`|--verbose) for details\))?\.?", line)]
+    if errors:
+        raise RuntimeError("Native boot reported errors: " + "; ".join(errors))
+    engine_lines = [line for line in lines if line.startswith("Godot Engine v")]
+    if engine is not None and (len(engine_lines) != 1 or not engine_lines[0].startswith(f"Godot Engine v{engine} - ")):
+        raise RuntimeError("Wrong exact native boot engine")
+    render = [(i, line) for i, line in enumerate(lines) if line.startswith("OpenGL API ")]
+    if (len(render) > 1 or (headless is True and render) or (headless is False and not render)
+            or (render and render[0][0] >= (entry_index if entry_index is not None else ready_index))
+            or row["renderer_line"] != (render[0][1] if render else None)
+            or row["angle_fallback"] is not ("switching to ANGLE" in output)
+            or type(row["ready_observed_while_running"]) is not bool):
+        raise RuntimeError("Wrong actual renderer/live boot identity")
+    def finite(value):
+        return type(value) in (int, float) and math.isfinite(value) and value >= 0
+    first, entry, ready, exit_ms, renderer = (row[k] for k in (
+        "first_log_observed_ms", "entry_observed_ms", "ready_observed_ms", "exit_observed_ms", "renderer_observed_ms"))
+    if not all(finite(v) for v in (first, ready, exit_ms)) or not first <= ready <= exit_ms:
+        raise RuntimeError("Impossible native ready/exit timestamps")
+    if marker == READY and (not finite(entry) or not first <= entry <= ready):
+        raise RuntimeError("Impossible native Core entry timestamps")
+    if renderer is not None and (not render or not finite(renderer)
+            or not first <= renderer <= (entry if marker == READY else ready)):
+        raise RuntimeError("Impossible native renderer timestamps")
+    if bool(render) != (renderer is not None):
+        raise RuntimeError("Observed renderer/log mismatch")
+    # A process can exit between reading a marker and polling it again.
+    # A false live flag is conservative; do not infer equality or liveness
+    # from final log timestamps or from an identical clock tick.
 
 
 def observe_logged_process(command, env, cwd, log, marker=READY):
@@ -53,24 +101,24 @@ def observe_logged_process(command, env, cwd, log, marker=READY):
                     if line.startswith("OpenGL API "):
                         renderer_ms, renderer_line = elapsed, line
                         break
-            if ENTRY_READY in output and entry_ms is None:
+            if ENTRY_READY in output.splitlines() and entry_ms is None:
                 entry_ms = elapsed
-            if marker in output and ready_ms is None:
+            if marker in output.splitlines() and ready_ms is None:
                 ready_ms = elapsed
                 ready_live = not finished and proc.poll() is None
             if finished:
                 break
             time.sleep(POLL_SECONDS)
         code = proc.wait()
-    errors = [line for line in output.splitlines() if line.startswith(("SCRIPT ERROR:", "ERROR:"))
-              and "resources still in use at exit" not in line]
-    if code or output.count(marker) != 1 or errors:
+    if code:
         raise RuntimeError(f"Native title boot failed (exit={code}): {output[-1800:]}")
-    return {"first_log_observed_ms": first_log_ms, "renderer_observed_ms": renderer_ms,
-            "entry_observed_ms": entry_ms,
-            "renderer_line": renderer_line, "angle_fallback": "switching to ANGLE" in output,
-            "ready_observed_ms": ready_ms,
-            "ready_observed_while_running": ready_live, "exit_observed_ms": elapsed}
+    row = {"first_log_observed_ms": first_log_ms, "renderer_observed_ms": renderer_ms,
+           "entry_observed_ms": entry_ms,
+           "renderer_line": renderer_line, "angle_fallback": "switching to ANGLE" in output,
+           "ready_observed_ms": ready_ms,
+           "ready_observed_while_running": ready_live, "exit_observed_ms": elapsed}
+    verify_observed_boot(output, row, marker, headless="--headless" in command)
+    return row
 
 
 def measure_native_boot(exe, pack, proof, fixture, fixture_sha, output):
@@ -106,8 +154,7 @@ def measure_native_boot(exe, pack, proof, fixture, fixture_sha, output):
                 if headless:
                     command.insert(1, "--headless")
                 row = observe_logged_process(command, env, exe.parent, log)
-                if row["entry_observed_ms"] is None:
-                    raise RuntimeError("Initial title entry marker missing")
+                verify_observed_boot(log.read_text(encoding="utf-8", errors="replace"), row, headless=headless, engine=proof["engine"])
                 if populated and digest(profile) != fixture_sha:
                     raise RuntimeError("Native title boot modified the generated historical profile")
                 row["populated_profile_unchanged"] = True if populated else None

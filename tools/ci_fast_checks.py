@@ -125,7 +125,8 @@ CERTIFICATE_RISK = frozenset((
     "game/rc/rc7_cyclic_seed_bank_data.gd", "tools/package_rc7_l42_cyclic.py",
     "tools/rc7_certified_sources_generate.gd", "tools/rc7_certified_sources_package.py",
     "tools/rc7_certified_package_binding_probe.gd", "tools/run_rc7_certified_entry_gate.py",
-    "tools/hardening_pck_inventory.py",
+    "tools/hardening_pck_inventory.py", "tools/rc7_native_boot_measurement.py",
+    "tools/run_rc7_lifecycle_benchmark.py",
 ))
 # Independently isolated headless scripts only; no native visual/UI
 # captures, shared outputs or unreviewed novel test in the concurrent pool.

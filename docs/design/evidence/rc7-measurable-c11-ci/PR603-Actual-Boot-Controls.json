@@ -1,0 +1,86 @@
+{
+  "prior_commit": "2e7ac46196b2b6d8ec31f05a1944623778c4a2e0",
+  "source_log_sha256": "287975230f1054e4e6e147a05b139d765b4f82beb799d390e721e9fb570cbbae",
+  "source_artifact": "9e65151c8b8a0568b03aaf4e9df4c1ed14e8fde71512c0380ee1727b8e1e7e79",
+  "controls": [
+    {
+      "control": "duplicate_core_entry",
+      "prior_final_log_and_caller_predicate_accepted": true,
+      "new_rejected": true,
+      "new_reason": "Missing or repeated exact native boot marker: R01 PRIVATE CORE READY: isolated settings and campaign; live Core entry"
+    },
+    {
+      "control": "entry_only_as_substring",
+      "prior_final_log_and_caller_predicate_accepted": true,
+      "new_rejected": true,
+      "new_reason": "Missing or repeated exact native boot marker: R01 PRIVATE CORE READY: isolated settings and campaign; live Core entry"
+    },
+    {
+      "control": "ready_only_as_substring",
+      "prior_final_log_and_caller_predicate_accepted": true,
+      "new_rejected": true,
+      "new_reason": "Missing or repeated exact native boot marker: RC7 TITLE FRAME READY: deferred combat offer"
+    },
+    {
+      "control": "ready_before_core",
+      "prior_final_log_and_caller_predicate_accepted": true,
+      "new_rejected": true,
+      "new_reason": "Native title ready precedes Core entry"
+    },
+    {
+      "control": "duplicate_renderer",
+      "prior_final_log_and_caller_predicate_accepted": true,
+      "new_rejected": true,
+      "new_reason": "Wrong actual renderer/live boot identity"
+    },
+    {
+      "control": "renderer_after_ready",
+      "prior_final_log_and_caller_predicate_accepted": true,
+      "new_rejected": true,
+      "new_reason": "Wrong actual renderer/live boot identity"
+    },
+    {
+      "control": "wrong_engine",
+      "prior_final_log_and_caller_predicate_accepted": true,
+      "new_rejected": true,
+      "new_reason": "Wrong exact native boot engine"
+    },
+    {
+      "control": "script_error_uses_shutdown_words",
+      "prior_final_log_and_caller_predicate_accepted": true,
+      "new_rejected": true,
+      "new_reason": "Native boot reported errors: SCRIPT ERROR: unrelated failure with resources still in use at exit"
+    },
+    {
+      "control": "unrelated_engine_error_uses_shutdown_words",
+      "prior_final_log_and_caller_predicate_accepted": true,
+      "new_rejected": true,
+      "new_reason": "Native boot reported errors: ERROR: unrelated failure with resources still in use at exit"
+    },
+    {
+      "control": "graphical_missing_renderer",
+      "prior_final_log_and_caller_predicate_accepted": true,
+      "new_rejected": true,
+      "new_reason": "Wrong actual renderer/live boot identity"
+    },
+    {
+      "control": "graphical_false_live_integer",
+      "prior_final_log_and_caller_predicate_accepted": true,
+      "new_rejected": true,
+      "new_reason": "Wrong actual renderer/live boot identity"
+    },
+    {
+      "control": "ready_before_first_log",
+      "prior_final_log_and_caller_predicate_accepted": true,
+      "new_rejected": true,
+      "new_reason": "Impossible native ready/exit timestamps"
+    },
+    {
+      "control": "renderer_timestamp_after_entry",
+      "prior_final_log_and_caller_predicate_accepted": true,
+      "new_rejected": true,
+      "new_reason": "Impossible native renderer timestamps"
+    }
+  ],
+  "limitations": "Detached malformed evidence; old production observation predicate mechanically extracted, not actual runtime failure. Timestamp mutations represent altered returned receipt, not executable output."
+}
