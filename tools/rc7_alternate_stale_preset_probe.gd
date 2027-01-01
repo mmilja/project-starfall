@@ -18,6 +18,24 @@ func select_source(source:OptionButton,scroll:ScrollContainer,metadata:int,contr
 		else:await key(KEY_ENTER)
 	await process_frame;await process_frame
 	check(source.get_selected_metadata()==metadata,"Actual requested source selected")
+# Functional evidence and native captures precede all cleanup. Stop the
+# actual title mixer players, wait for the mixer, then clear the streams and
+# retire the scene. The strict hosted error check and original count stay intact.
+func retire_completed_menu(menu:Node)->bool:
+	var witness:WeakRef=weakref(menu)
+	var players:Array[Node]=menu.find_children("*","AudioStreamPlayer",true,false)
+	for player in players:
+		(player as AudioStreamPlayer).stop()
+	for i in 4:await process_frame
+	OS.delay_msec(75)
+	for i in 4:await process_frame
+	for player in players:
+		(player as AudioStreamPlayer).stream=null
+	players.clear()
+	menu.queue_free()
+	for i in 4:await process_frame
+	return witness.get_ref()==null
+
 func verify()->void:
 	if not Scope.cyclic_active():quit(2);return
 	root.size=Vector2i(720,960)
@@ -35,6 +53,7 @@ func verify()->void:
 	var live:=root.get_node("LocalProfile")
 	var original:Dictionary=live.profile.settings.duplicate(true)
 	var cases:=0
+	var retired:=0
 	var modes:=[["expert","ExpertCampaign","ExpertJourneyBriefing","LaunchExpertStage"],["bullet_campaign","BulletHellCampaign","FullBulletBriefing","LaunchFullBulletStage"],["expert_bullet_campaign","ExpertBulletHellCampaign","FullBulletBriefing","LaunchFullBulletStage"]]
 	for scale in [100,125,150,175]:
 		var settings:Dictionary=original.duplicate(true);settings["UI scale"]=scale
@@ -88,9 +107,12 @@ func verify()->void:
 			await process_frame;await process_frame
 			check(menu.get_node_or_null(String(spec[2]))==null and opener.has_focus() and current_scene==menu and store.profile==career,"Actual Back restores original campaign opener "+tag)
 			cases+=1
-			menu.queue_free();await process_frame;await process_frame
+			if await retire_completed_menu(menu):retired+=1
+			else:failures+=1;printerr("Actual completed menu did not retire")
 	check(root.get_node("Access").save(original),"Restore exact isolated original")
 	check(cases==12 and store.profile==career,"Twelve actual locked source cases")
 	store.free()
+	for i in 4:await process_frame
+	print("C25 LOCKED FIT RETIREMENT cases=",cases," retired=",retired)
 	print("C25 LOCKED FIT cases=",cases," checks=",checks," failures=",failures)
 	quit(int(failures!=0))

@@ -6,6 +6,24 @@ func bindings_snapshot(access:Node)->Dictionary:
 		for e in InputMap.action_get_events(action):rows.append(e.as_text())
 		out[action]=rows
 	return out
+# Functional evidence and native captures precede all cleanup. Stop the
+# actual title mixer players, wait for the mixer, then clear the streams and
+# retire the scene. The strict hosted error check and original count stay intact.
+func retire_completed_menu(menu:Node)->bool:
+	var witness:WeakRef=weakref(menu)
+	var players:Array[Node]=menu.find_children("*","AudioStreamPlayer",true,false)
+	for player in players:
+		(player as AudioStreamPlayer).stop()
+	for i in 4:await process_frame
+	OS.delay_msec(75)
+	for i in 4:await process_frame
+	for player in players:
+		(player as AudioStreamPlayer).stream=null
+	players.clear()
+	menu.queue_free()
+	for i in 4:await process_frame
+	return witness.get_ref()==null
+
 func verify()->void:
 	if not Scope.cyclic_active():quit(2);return
 	root.size=Vector2i(720,960)
@@ -19,6 +37,7 @@ func verify()->void:
 	var access:=root.get_node("Access")
 	var original:Dictionary=live.profile.settings.duplicate(true)
 	var cases:=0
+	var retired:=0
 	for scale in [100,125,150,175]:
 		var settings:Dictionary=original.duplicate(true)
 		settings["UI scale"]=scale
@@ -63,9 +82,12 @@ func verify()->void:
 		var current_inputs:=bindings_snapshot(access)
 		expected_inputs["secondary_fire"]=current_inputs["secondary_fire"]
 		check(menu.capture.is_empty() and live.profile==expected and current_inputs==expected_inputs and store.profile==career,"Legal actual secondary Z changes only intended binding")
-		menu.queue_free();await process_frame;await process_frame
+		if await retire_completed_menu(menu):retired+=1
+		else:failures+=1;printerr("Actual completed menu did not retire")
 	check(access.save(original),"Restore exact isolated original settings")
 	check(cases==8 and store.profile==career,"Eight real reserved conflicts and campaign invariant")
 	store.free()
+	for i in 4:await process_frame
+	print("C22 RESERVED RETIREMENT menus=",4," retired=",retired)
 	print("C22 RESERVED BINDINGS cases=",cases," checks=",checks," failures=",failures)
 	quit(int(failures!=0))
