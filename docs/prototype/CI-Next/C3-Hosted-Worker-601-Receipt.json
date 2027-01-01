@@ -1,0 +1,831 @@
+{
+  "schema": 1,
+  "commit": "85556e60024d6d0d73997111db70be87b3a4f457",
+  "tree": "fb78a18318f0e276607f42055abbc598db4859fd",
+  "game_tree": "1e70518d0776b8d5fac5f7d94f263caa7a9589a8",
+  "engine": "4.7.2.stable.official.ed1daf0bf",
+  "cpu_count": 4,
+  "trials": [
+    {
+      "workers": 2,
+      "wall_ms": 415578,
+      "shard_ms": {
+        "crimson_nebula": 143766,
+        "dead_colony": 106938,
+        "event_horizon": 161718,
+        "final_armada": 146813,
+        "orbital_defense": 71406,
+        "the_hive": 173421
+      },
+      "timings": [
+        {
+          "decode_ms": 294.867,
+          "decoded_proof_ms": 9470.251,
+          "encode_ms": 1714.095,
+          "proof_ms": 9790.707,
+          "root": "0000000000000000000000000000070a",
+          "route": "crimson_nebula"
+        },
+        {
+          "decode_ms": 319.122,
+          "decoded_proof_ms": 9478.484,
+          "encode_ms": 1708.22,
+          "proof_ms": 9586.389,
+          "root": "00000000000000000000000000002e1a",
+          "route": "crimson_nebula"
+        },
+        {
+          "decode_ms": 346.747,
+          "decoded_proof_ms": 12071.356,
+          "encode_ms": 2022.827,
+          "proof_ms": 13322.419,
+          "root": "000000000000000000000000000006a6",
+          "route": "crimson_nebula"
+        },
+        {
+          "decode_ms": 337.817,
+          "decoded_proof_ms": 12189.055,
+          "encode_ms": 2015.774,
+          "proof_ms": 13282.631,
+          "root": "00000000000000000000000000002db6",
+          "route": "crimson_nebula"
+        },
+        {
+          "decode_ms": 114.069,
+          "decoded_proof_ms": 4335.232,
+          "encode_ms": 406.14,
+          "proof_ms": 5952.337,
+          "root": "00000000000000000000000000000642",
+          "route": "crimson_nebula"
+        },
+        {
+          "decode_ms": 150.471,
+          "decoded_proof_ms": 4180.498,
+          "encode_ms": 371.564,
+          "proof_ms": 5782.092,
+          "root": "00000000000000000000000000002d52",
+          "route": "crimson_nebula"
+        },
+        {
+          "decode_ms": 127.799,
+          "decoded_proof_ms": 4130.244,
+          "encode_ms": 369.033,
+          "proof_ms": 4800.037,
+          "root": "000000000000000000000000000005df",
+          "route": "crimson_nebula"
+        },
+        {
+          "decode_ms": 119.125,
+          "decoded_proof_ms": 4153.312,
+          "encode_ms": 347.233,
+          "proof_ms": 4725.455,
+          "root": "00000000000000000000000000002cef",
+          "route": "crimson_nebula"
+        },
+        {
+          "decode_ms": 236.627,
+          "decoded_proof_ms": 6478.877,
+          "encode_ms": 957.516,
+          "proof_ms": 7856.381,
+          "root": "00000000000000000000000000000709",
+          "route": "dead_colony"
+        },
+        {
+          "decode_ms": 219.593,
+          "decoded_proof_ms": 6525.065,
+          "encode_ms": 972.368,
+          "proof_ms": 7353.825,
+          "root": "00000000000000000000000000002e19",
+          "route": "dead_colony"
+        },
+        {
+          "decode_ms": 251.241,
+          "decoded_proof_ms": 7814.511,
+          "encode_ms": 1234.329,
+          "proof_ms": 10332.616,
+          "root": "000000000000000000000000000006a5",
+          "route": "dead_colony"
+        },
+        {
+          "decode_ms": 229.672,
+          "decoded_proof_ms": 7866.269,
+          "encode_ms": 1172.108,
+          "proof_ms": 8833.631,
+          "root": "00000000000000000000000000002db5",
+          "route": "dead_colony"
+        },
+        {
+          "decode_ms": 97.828,
+          "decoded_proof_ms": 3193.153,
+          "encode_ms": 271.333,
+          "proof_ms": 5229.555,
+          "root": "00000000000000000000000000000641",
+          "route": "dead_colony"
+        },
+        {
+          "decode_ms": 88.037,
+          "decoded_proof_ms": 3424.981,
+          "encode_ms": 287.452,
+          "proof_ms": 4584.008,
+          "root": "00000000000000000000000000002d51",
+          "route": "dead_colony"
+        },
+        {
+          "decode_ms": 90.885,
+          "decoded_proof_ms": 3519.165,
+          "encode_ms": 246.002,
+          "proof_ms": 4537.174,
+          "root": "000000000000000000000000000005de",
+          "route": "dead_colony"
+        },
+        {
+          "decode_ms": 114.726,
+          "decoded_proof_ms": 3491.864,
+          "encode_ms": 208.755,
+          "proof_ms": 4365.001,
+          "root": "00000000000000000000000000002cee",
+          "route": "dead_colony"
+        },
+        {
+          "decode_ms": 377.621,
+          "decoded_proof_ms": 11206.399,
+          "encode_ms": 2356.906,
+          "proof_ms": 11121.904,
+          "root": "0000000000000000000000000000070c",
+          "route": "event_horizon"
+        },
+        {
+          "decode_ms": 376.026,
+          "decoded_proof_ms": 11302.939,
+          "encode_ms": 2378.78,
+          "proof_ms": 10689.192,
+          "root": "00000000000000000000000000002e1c",
+          "route": "event_horizon"
+        },
+        {
+          "decode_ms": 396.161,
+          "decoded_proof_ms": 14122.046,
+          "encode_ms": 2798.03,
+          "proof_ms": 14704.826,
+          "root": "000000000000000000000000000006a8",
+          "route": "event_horizon"
+        },
+        {
+          "decode_ms": 414.205,
+          "decoded_proof_ms": 14114.998,
+          "encode_ms": 2747.69,
+          "proof_ms": 14110.347,
+          "root": "00000000000000000000000000002db8",
+          "route": "event_horizon"
+        },
+        {
+          "decode_ms": 147.579,
+          "decoded_proof_ms": 4702.934,
+          "encode_ms": 482.649,
+          "proof_ms": 6057.722,
+          "root": "00000000000000000000000000000644",
+          "route": "event_horizon"
+        },
+        {
+          "decode_ms": 145.282,
+          "decoded_proof_ms": 4797.263,
+          "encode_ms": 489.926,
+          "proof_ms": 6266.159,
+          "root": "00000000000000000000000000002d54",
+          "route": "event_horizon"
+        },
+        {
+          "decode_ms": 276.087,
+          "decoded_proof_ms": 4085.992,
+          "encode_ms": 828.673,
+          "proof_ms": 5723.538,
+          "root": "000000000000000000000000000005e1",
+          "route": "event_horizon"
+        },
+        {
+          "decode_ms": 154.771,
+          "decoded_proof_ms": 3436.535,
+          "encode_ms": 429.601,
+          "proof_ms": 4390.748,
+          "root": "00000000000000000000000000002cf1",
+          "route": "event_horizon"
+        },
+        {
+          "decode_ms": 345.313,
+          "decoded_proof_ms": 10188.572,
+          "encode_ms": 2014.035,
+          "proof_ms": 9648.298,
+          "root": "0000000000000000000000000000070d",
+          "route": "final_armada"
+        },
+        {
+          "decode_ms": 367.742,
+          "decoded_proof_ms": 10123.091,
+          "encode_ms": 2039.74,
+          "proof_ms": 9685.034,
+          "root": "00000000000000000000000000002e1d",
+          "route": "final_armada"
+        },
+        {
+          "decode_ms": 387.095,
+          "decoded_proof_ms": 13174.781,
+          "encode_ms": 2406.119,
+          "proof_ms": 13214.368,
+          "root": "000000000000000000000000000006a9",
+          "route": "final_armada"
+        },
+        {
+          "decode_ms": 404.785,
+          "decoded_proof_ms": 13013.433,
+          "encode_ms": 2369.582,
+          "proof_ms": 13056.649,
+          "root": "00000000000000000000000000002db9",
+          "route": "final_armada"
+        },
+        {
+          "decode_ms": 170.028,
+          "decoded_proof_ms": 4417.368,
+          "encode_ms": 449.372,
+          "proof_ms": 5540.015,
+          "root": "00000000000000000000000000000645",
+          "route": "final_armada"
+        },
+        {
+          "decode_ms": 170.372,
+          "decoded_proof_ms": 4514.751,
+          "encode_ms": 485.96,
+          "proof_ms": 5650.246,
+          "root": "00000000000000000000000000002d55",
+          "route": "final_armada"
+        },
+        {
+          "decode_ms": 149.061,
+          "decoded_proof_ms": 3850.601,
+          "encode_ms": 430.686,
+          "proof_ms": 4101.743,
+          "root": "000000000000000000000000000005e2",
+          "route": "final_armada"
+        },
+        {
+          "decode_ms": 152.548,
+          "decoded_proof_ms": 3906.725,
+          "encode_ms": 415.993,
+          "proof_ms": 4151.222,
+          "root": "00000000000000000000000000002cf2",
+          "route": "final_armada"
+        },
+        {
+          "decode_ms": 149.849,
+          "decoded_proof_ms": 4189.597,
+          "encode_ms": 563.935,
+          "proof_ms": 5951.927,
+          "root": "00000000000000000000000000000708",
+          "route": "orbital_defense"
+        },
+        {
+          "decode_ms": 154.781,
+          "decoded_proof_ms": 4185.561,
+          "encode_ms": 541.642,
+          "proof_ms": 4930.603,
+          "root": "00000000000000000000000000002e18",
+          "route": "orbital_defense"
+        },
+        {
+          "decode_ms": 160.64,
+          "decoded_proof_ms": 4900.766,
+          "encode_ms": 689.484,
+          "proof_ms": 6410.183,
+          "root": "000000000000000000000000000006a4",
+          "route": "orbital_defense"
+        },
+        {
+          "decode_ms": 149.09,
+          "decoded_proof_ms": 5049.074,
+          "encode_ms": 660.294,
+          "proof_ms": 5631.14,
+          "root": "00000000000000000000000000002db4",
+          "route": "orbital_defense"
+        },
+        {
+          "decode_ms": 63.248,
+          "decoded_proof_ms": 2039.117,
+          "encode_ms": 161.436,
+          "proof_ms": 3007.139,
+          "root": "00000000000000000000000000000640",
+          "route": "orbital_defense"
+        },
+        {
+          "decode_ms": 63.624,
+          "decoded_proof_ms": 2121.28,
+          "encode_ms": 196.192,
+          "proof_ms": 2834.991,
+          "root": "00000000000000000000000000002d50",
+          "route": "orbital_defense"
+        },
+        {
+          "decode_ms": 64.985,
+          "decoded_proof_ms": 2661.127,
+          "encode_ms": 179.438,
+          "proof_ms": 3346.987,
+          "root": "000000000000000000000000000005dd",
+          "route": "orbital_defense"
+        },
+        {
+          "decode_ms": 61.739,
+          "decoded_proof_ms": 2680.885,
+          "encode_ms": 153.871,
+          "proof_ms": 3123.786,
+          "root": "00000000000000000000000000002ced",
+          "route": "orbital_defense"
+        },
+        {
+          "decode_ms": 363.68,
+          "decoded_proof_ms": 11331.859,
+          "encode_ms": 2221.638,
+          "proof_ms": 11706.559,
+          "root": "0000000000000000000000000000070b",
+          "route": "the_hive"
+        },
+        {
+          "decode_ms": 381.617,
+          "decoded_proof_ms": 11280.696,
+          "encode_ms": 2213.039,
+          "proof_ms": 10810.919,
+          "root": "00000000000000000000000000002e1b",
+          "route": "the_hive"
+        },
+        {
+          "decode_ms": 385.959,
+          "decoded_proof_ms": 14423.175,
+          "encode_ms": 2665.324,
+          "proof_ms": 15549.102,
+          "root": "000000000000000000000000000006a7",
+          "route": "the_hive"
+        },
+        {
+          "decode_ms": 410.321,
+          "decoded_proof_ms": 14656.242,
+          "encode_ms": 2647.53,
+          "proof_ms": 14875.975,
+          "root": "00000000000000000000000000002db7",
+          "route": "the_hive"
+        },
+        {
+          "decode_ms": 149.327,
+          "decoded_proof_ms": 5016.68,
+          "encode_ms": 539.139,
+          "proof_ms": 6285.118,
+          "root": "00000000000000000000000000000643",
+          "route": "the_hive"
+        },
+        {
+          "decode_ms": 169.209,
+          "decoded_proof_ms": 4961.214,
+          "encode_ms": 530.217,
+          "proof_ms": 6416.932,
+          "root": "00000000000000000000000000002d53",
+          "route": "the_hive"
+        },
+        {
+          "decode_ms": 175.972,
+          "decoded_proof_ms": 5806.282,
+          "encode_ms": 498.956,
+          "proof_ms": 8266.603,
+          "root": "000000000000000000000000000005e0",
+          "route": "the_hive"
+        },
+        {
+          "decode_ms": 175.234,
+          "decoded_proof_ms": 4974.423,
+          "encode_ms": 451.508,
+          "proof_ms": 5876.27,
+          "root": "00000000000000000000000000002cf0",
+          "route": "the_hive"
+        }
+      ],
+      "roots": 48,
+      "graph_bytes": 1769608,
+      "index_sha256": "a335d901e009ef20d43aae519b2f0cde883159495a477c48aeca577c6f5a3d67",
+      "exact_bytes_equal": true
+    },
+    {
+      "workers": 4,
+      "wall_ms": 383407,
+      "shard_ms": {
+        "crimson_nebula": 263344,
+        "dead_colony": 119968,
+        "event_horizon": 284469,
+        "final_armada": 266453,
+        "orbital_defense": 83906,
+        "the_hive": 299844
+      },
+      "timings": [
+        {
+          "decode_ms": 727.122,
+          "decoded_proof_ms": 17582.476,
+          "encode_ms": 3825.099,
+          "proof_ms": 24437.792,
+          "root": "0000000000000000000000000000070a",
+          "route": "crimson_nebula"
+        },
+        {
+          "decode_ms": 494.948,
+          "decoded_proof_ms": 15434.29,
+          "encode_ms": 2699.783,
+          "proof_ms": 16203.791,
+          "root": "00000000000000000000000000002e1a",
+          "route": "crimson_nebula"
+        },
+        {
+          "decode_ms": 550.195,
+          "decoded_proof_ms": 19775.543,
+          "encode_ms": 3060.204,
+          "proof_ms": 22200.024,
+          "root": "000000000000000000000000000006a6",
+          "route": "crimson_nebula"
+        },
+        {
+          "decode_ms": 551.648,
+          "decoded_proof_ms": 19948.018,
+          "encode_ms": 3193.61,
+          "proof_ms": 28202.732,
+          "root": "00000000000000000000000000002db6",
+          "route": "crimson_nebula"
+        },
+        {
+          "decode_ms": 219.047,
+          "decoded_proof_ms": 7785.277,
+          "encode_ms": 654.607,
+          "proof_ms": 9642.306,
+          "root": "00000000000000000000000000000642",
+          "route": "crimson_nebula"
+        },
+        {
+          "decode_ms": 339.505,
+          "decoded_proof_ms": 10104.586,
+          "encode_ms": 948.433,
+          "proof_ms": 13089.546,
+          "root": "00000000000000000000000000002d52",
+          "route": "crimson_nebula"
+        },
+        {
+          "decode_ms": 188.53,
+          "decoded_proof_ms": 6949.59,
+          "encode_ms": 565.964,
+          "proof_ms": 8330.282,
+          "root": "000000000000000000000000000005df",
+          "route": "crimson_nebula"
+        },
+        {
+          "decode_ms": 215.529,
+          "decoded_proof_ms": 6949.768,
+          "encode_ms": 592.896,
+          "proof_ms": 7867.777,
+          "root": "00000000000000000000000000002cef",
+          "route": "crimson_nebula"
+        },
+        {
+          "decode_ms": 209.371,
+          "decoded_proof_ms": 6400.474,
+          "encode_ms": 964.787,
+          "proof_ms": 7817.143,
+          "root": "00000000000000000000000000000709",
+          "route": "dead_colony"
+        },
+        {
+          "decode_ms": 240.624,
+          "decoded_proof_ms": 8159.933,
+          "encode_ms": 947.79,
+          "proof_ms": 7310.293,
+          "root": "00000000000000000000000000002e19",
+          "route": "dead_colony"
+        },
+        {
+          "decode_ms": 234.118,
+          "decoded_proof_ms": 7827.509,
+          "encode_ms": 1197.816,
+          "proof_ms": 9891.557,
+          "root": "000000000000000000000000000006a5",
+          "route": "dead_colony"
+        },
+        {
+          "decode_ms": 249.092,
+          "decoded_proof_ms": 7821.172,
+          "encode_ms": 1167.299,
+          "proof_ms": 8987.255,
+          "root": "00000000000000000000000000002db5",
+          "route": "dead_colony"
+        },
+        {
+          "decode_ms": 102.543,
+          "decoded_proof_ms": 3230.497,
+          "encode_ms": 276.033,
+          "proof_ms": 7112.574,
+          "root": "00000000000000000000000000000641",
+          "route": "dead_colony"
+        },
+        {
+          "decode_ms": 98.694,
+          "decoded_proof_ms": 3275.289,
+          "encode_ms": 263.351,
+          "proof_ms": 4527.301,
+          "root": "00000000000000000000000000002d51",
+          "route": "dead_colony"
+        },
+        {
+          "decode_ms": 143.394,
+          "decoded_proof_ms": 5725.957,
+          "encode_ms": 349.475,
+          "proof_ms": 7676.128,
+          "root": "000000000000000000000000000005de",
+          "route": "dead_colony"
+        },
+        {
+          "decode_ms": 109.922,
+          "decoded_proof_ms": 4832.02,
+          "encode_ms": 239.846,
+          "proof_ms": 6234.169,
+          "root": "00000000000000000000000000002cee",
+          "route": "dead_colony"
+        },
+        {
+          "decode_ms": 793.398,
+          "decoded_proof_ms": 19672.318,
+          "encode_ms": 5022,
+          "proof_ms": 27000.336,
+          "root": "0000000000000000000000000000070c",
+          "route": "event_horizon"
+        },
+        {
+          "decode_ms": 580.924,
+          "decoded_proof_ms": 18151.909,
+          "encode_ms": 3773.159,
+          "proof_ms": 17439.201,
+          "root": "00000000000000000000000000002e1c",
+          "route": "event_horizon"
+        },
+        {
+          "decode_ms": 619.972,
+          "decoded_proof_ms": 28080.794,
+          "encode_ms": 4284.818,
+          "proof_ms": 23973.252,
+          "root": "000000000000000000000000000006a8",
+          "route": "event_horizon"
+        },
+        {
+          "decode_ms": 594.219,
+          "decoded_proof_ms": 22824.994,
+          "encode_ms": 4234.842,
+          "proof_ms": 24406.029,
+          "root": "00000000000000000000000000002db8",
+          "route": "event_horizon"
+        },
+        {
+          "decode_ms": 231.275,
+          "decoded_proof_ms": 7966.196,
+          "encode_ms": 802.918,
+          "proof_ms": 10395.113,
+          "root": "00000000000000000000000000000644",
+          "route": "event_horizon"
+        },
+        {
+          "decode_ms": 347.806,
+          "decoded_proof_ms": 11486.134,
+          "encode_ms": 1288.235,
+          "proof_ms": 13103.989,
+          "root": "00000000000000000000000000002d54",
+          "route": "event_horizon"
+        },
+        {
+          "decode_ms": 238.047,
+          "decoded_proof_ms": 5775.832,
+          "encode_ms": 701.392,
+          "proof_ms": 7348.123,
+          "root": "000000000000000000000000000005e1",
+          "route": "event_horizon"
+        },
+        {
+          "decode_ms": 231.959,
+          "decoded_proof_ms": 5779.053,
+          "encode_ms": 718.445,
+          "proof_ms": 6692.206,
+          "root": "00000000000000000000000000002cf1",
+          "route": "event_horizon"
+        },
+        {
+          "decode_ms": 765.268,
+          "decoded_proof_ms": 20145.525,
+          "encode_ms": 4814.217,
+          "proof_ms": 23496.416,
+          "root": "0000000000000000000000000000070d",
+          "route": "final_armada"
+        },
+        {
+          "decode_ms": 557.768,
+          "decoded_proof_ms": 16610.753,
+          "encode_ms": 3145.794,
+          "proof_ms": 15965.112,
+          "root": "00000000000000000000000000002e1d",
+          "route": "final_armada"
+        },
+        {
+          "decode_ms": 615.024,
+          "decoded_proof_ms": 21217.896,
+          "encode_ms": 3631.01,
+          "proof_ms": 21800.885,
+          "root": "000000000000000000000000000006a9",
+          "route": "final_armada"
+        },
+        {
+          "decode_ms": 605.333,
+          "decoded_proof_ms": 21092.223,
+          "encode_ms": 3667.554,
+          "proof_ms": 28137.193,
+          "root": "00000000000000000000000000002db9",
+          "route": "final_armada"
+        },
+        {
+          "decode_ms": 243.567,
+          "decoded_proof_ms": 7345.423,
+          "encode_ms": 792.935,
+          "proof_ms": 9228.947,
+          "root": "00000000000000000000000000000645",
+          "route": "final_armada"
+        },
+        {
+          "decode_ms": 391.81,
+          "decoded_proof_ms": 10749.909,
+          "encode_ms": 1199.984,
+          "proof_ms": 11310.694,
+          "root": "00000000000000000000000000002d55",
+          "route": "final_armada"
+        },
+        {
+          "decode_ms": 272.015,
+          "decoded_proof_ms": 6348.333,
+          "encode_ms": 679.056,
+          "proof_ms": 7133.506,
+          "root": "000000000000000000000000000005e2",
+          "route": "final_armada"
+        },
+        {
+          "decode_ms": 245.058,
+          "decoded_proof_ms": 6358.009,
+          "encode_ms": 685.898,
+          "proof_ms": 6725.672,
+          "root": "00000000000000000000000000002cf2",
+          "route": "final_armada"
+        },
+        {
+          "decode_ms": 139.469,
+          "decoded_proof_ms": 4150.253,
+          "encode_ms": 542.571,
+          "proof_ms": 5755.388,
+          "root": "00000000000000000000000000000708",
+          "route": "orbital_defense"
+        },
+        {
+          "decode_ms": 157.739,
+          "decoded_proof_ms": 4221.001,
+          "encode_ms": 565.518,
+          "proof_ms": 4933.515,
+          "root": "00000000000000000000000000002e18",
+          "route": "orbital_defense"
+        },
+        {
+          "decode_ms": 171.532,
+          "decoded_proof_ms": 4861.445,
+          "encode_ms": 642.282,
+          "proof_ms": 6287.798,
+          "root": "000000000000000000000000000006a4",
+          "route": "orbital_defense"
+        },
+        {
+          "decode_ms": 155.716,
+          "decoded_proof_ms": 4857.778,
+          "encode_ms": 623.827,
+          "proof_ms": 7652.129,
+          "root": "00000000000000000000000000002db4",
+          "route": "orbital_defense"
+        },
+        {
+          "decode_ms": 66.811,
+          "decoded_proof_ms": 2605.844,
+          "encode_ms": 201.086,
+          "proof_ms": 4264.956,
+          "root": "00000000000000000000000000000640",
+          "route": "orbital_defense"
+        },
+        {
+          "decode_ms": 62.975,
+          "decoded_proof_ms": 2084.8,
+          "encode_ms": 165.67,
+          "proof_ms": 3406.875,
+          "root": "00000000000000000000000000002d50",
+          "route": "orbital_defense"
+        },
+        {
+          "decode_ms": 105.083,
+          "decoded_proof_ms": 4396.161,
+          "encode_ms": 273.761,
+          "proof_ms": 5521.513,
+          "root": "000000000000000000000000000005dd",
+          "route": "orbital_defense"
+        },
+        {
+          "decode_ms": 115.959,
+          "decoded_proof_ms": 3593.433,
+          "encode_ms": 254.337,
+          "proof_ms": 4776.095,
+          "root": "00000000000000000000000000002ced",
+          "route": "orbital_defense"
+        },
+        {
+          "decode_ms": 571.557,
+          "decoded_proof_ms": 18290.166,
+          "encode_ms": 3425.405,
+          "proof_ms": 24711.075,
+          "root": "0000000000000000000000000000070b",
+          "route": "the_hive"
+        },
+        {
+          "decode_ms": 523.13,
+          "decoded_proof_ms": 18157.484,
+          "encode_ms": 3491.246,
+          "proof_ms": 17709.259,
+          "root": "00000000000000000000000000002e1b",
+          "route": "the_hive"
+        },
+        {
+          "decode_ms": 883.537,
+          "decoded_proof_ms": 27498.617,
+          "encode_ms": 5589.557,
+          "proof_ms": 26425.496,
+          "root": "000000000000000000000000000006a7",
+          "route": "the_hive"
+        },
+        {
+          "decode_ms": 616.657,
+          "decoded_proof_ms": 19916.334,
+          "encode_ms": 4006.029,
+          "proof_ms": 24847.868,
+          "root": "00000000000000000000000000002db7",
+          "route": "the_hive"
+        },
+        {
+          "decode_ms": 277.04,
+          "decoded_proof_ms": 11335.251,
+          "encode_ms": 895.724,
+          "proof_ms": 11111.269,
+          "root": "00000000000000000000000000000643",
+          "route": "the_hive"
+        },
+        {
+          "decode_ms": 424.897,
+          "decoded_proof_ms": 12562.591,
+          "encode_ms": 1216.992,
+          "proof_ms": 15172.098,
+          "root": "00000000000000000000000000002d53",
+          "route": "the_hive"
+        },
+        {
+          "decode_ms": 254.988,
+          "decoded_proof_ms": 8549.192,
+          "encode_ms": 753.387,
+          "proof_ms": 10138.013,
+          "root": "000000000000000000000000000005e0",
+          "route": "the_hive"
+        },
+        {
+          "decode_ms": 243.074,
+          "decoded_proof_ms": 8678.156,
+          "encode_ms": 763.364,
+          "proof_ms": 9893.224,
+          "root": "00000000000000000000000000002cf0",
+          "route": "the_hive"
+        }
+      ],
+      "roots": 48,
+      "graph_bytes": 1769608,
+      "index_sha256": "a335d901e009ef20d43aae519b2f0cde883159495a477c48aeca577c6f5a3d67",
+      "exact_bytes_equal": true
+    }
+  ],
+  "complete": true,
+  "base_pack_sha256": "45a5d3983623726fef2cbd845d49358513b1e023fb8d3d17b855dc63417dabfa",
+  "generator_sha256": "6e7a98a7d90f5cc04f4ed5cb84017ba942b1deda9a7190c8368773376aaa1b74",
+  "bank_source_sha256": "d98a824d0ca77201cee4a4317f2a036aa497e6973ee0f360e290245313dd9192",
+  "gains": [
+    0.0774126638079975
+  ],
+  "recommend_four": false,
+  "hosted_observation": {
+    "repository": "mmilja/project-starfall",
+    "run_id": 53065209195,
+    "job_id": 164319495853,
+    "artifact_id": 18372306405,
+    "artifact_sha256": "08fd8a852e920389b9c96d3122614a72500df14bf4481d60cefc9ad1e8a1fa94",
+    "job_conclusion": "success",
+    "source": "decoded actual GitHub job log CERTIFIED WORKER TIMING marker; artifact metadata observed, ZIP not downloaded"
+  }
+}

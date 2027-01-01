@@ -1,0 +1,621 @@
+{
+  "roots": 48,
+  "calls": 192,
+  "graph_bytes": 1769608,
+  "exact_bytes_equal": true,
+  "arm_totals_usec": [
+    40985465,
+    12711158,
+    12943542,
+    37669235
+  ],
+  "paired_reductions": [
+    0.6898618083264396,
+    0.6563895709589005
+  ],
+  "material_both_arms": true,
+  "rows": [
+    {
+      "arms_usec": [
+        1403500,
+        370338,
+        390772,
+        1305117
+      ],
+      "graph_bytes": 42887,
+      "root": "0000000000000000000000000000070a",
+      "route": "crimson_nebula",
+      "sha256": "298f3bf14495c4ed5dee88783d6467b4607c79b7406958470f8c535e54518e5d"
+    },
+    {
+      "arms_usec": [
+        1365062,
+        447005,
+        396398,
+        1258923
+      ],
+      "graph_bytes": 43727,
+      "root": "00000000000000000000000000002e1a",
+      "route": "crimson_nebula",
+      "sha256": "e7d3528feb3885b5dd5d8051a6ca052c502372c5059a3c442f7cf65817506831"
+    },
+    {
+      "arms_usec": [
+        1749697,
+        467064,
+        512374,
+        1522422
+      ],
+      "graph_bytes": 47581,
+      "root": "000000000000000000000000000006a6",
+      "route": "crimson_nebula",
+      "sha256": "45c18e8e8d37dd10de996f01b18242bac4afbbd3081a36d9395ddf14b842bb20"
+    },
+    {
+      "arms_usec": [
+        1578396,
+        476224,
+        483405,
+        1483153
+      ],
+      "graph_bytes": 47407,
+      "root": "00000000000000000000000000002db6",
+      "route": "crimson_nebula",
+      "sha256": "82d4880e0fd823955a6a1a5aa78ae64a362c8b7b03f2cf39e59a846a4595538a"
+    },
+    {
+      "arms_usec": [
+        325655,
+        123126,
+        129425,
+        279328
+      ],
+      "graph_bytes": 31225,
+      "root": "00000000000000000000000000000642",
+      "route": "crimson_nebula",
+      "sha256": "b0261f50f97c1a5eb2260574abd59637d17d2b4c05056c4727878185458d9997"
+    },
+    {
+      "arms_usec": [
+        261805,
+        137262,
+        116297,
+        263808
+      ],
+      "graph_bytes": 31278,
+      "root": "00000000000000000000000000002d52",
+      "route": "crimson_nebula",
+      "sha256": "0ec480f5d201034c6f3cb00b57391bd3d21d5316d89748c1afe380c99608e33d"
+    },
+    {
+      "arms_usec": [
+        240884,
+        100766,
+        102896,
+        236456
+      ],
+      "graph_bytes": 29799,
+      "root": "000000000000000000000000000005df",
+      "route": "crimson_nebula",
+      "sha256": "b05fa23d0349fb99aa2a64609d89269575a7352b277c6e36a4ed9a4d9fd4c13d"
+    },
+    {
+      "arms_usec": [
+        238285,
+        105895,
+        97887,
+        223897
+      ],
+      "graph_bytes": 29622,
+      "root": "00000000000000000000000000002cef",
+      "route": "crimson_nebula",
+      "sha256": "9cd62ea513a83e627e46a0fdf18a828227791d24265ff7dcb4c51f7adb3589ad"
+    },
+    {
+      "arms_usec": [
+        799991,
+        220448,
+        223545,
+        607035
+      ],
+      "graph_bytes": 37669,
+      "root": "00000000000000000000000000000709",
+      "route": "dead_colony",
+      "sha256": "4e501c2f70975752958ba3742b5bb067295be5a19c1481bfd8565a30172ed1ff"
+    },
+    {
+      "arms_usec": [
+        682779,
+        223214,
+        228101,
+        606312
+      ],
+      "graph_bytes": 37724,
+      "root": "00000000000000000000000000002e19",
+      "route": "dead_colony",
+      "sha256": "bc81c689bb670593ed5ca8ea62efc971750181530452940d5484150a97a9bf8c"
+    },
+    {
+      "arms_usec": [
+        952078,
+        278410,
+        287501,
+        899439
+      ],
+      "graph_bytes": 40017,
+      "root": "000000000000000000000000000006a5",
+      "route": "dead_colony",
+      "sha256": "9054c89ba94e6a043c42dbc64149e631058de7fea8012237c185d17153540ffa"
+    },
+    {
+      "arms_usec": [
+        884386,
+        306423,
+        312022,
+        909604
+      ],
+      "graph_bytes": 39970,
+      "root": "00000000000000000000000000002db5",
+      "route": "dead_colony",
+      "sha256": "f281e56f7747aa5041209b8a3f5276b2d4b1bd9e3523885f54362725b53394af"
+    },
+    {
+      "arms_usec": [
+        186094,
+        79974,
+        79366,
+        173769
+      ],
+      "graph_bytes": 30206,
+      "root": "00000000000000000000000000000641",
+      "route": "dead_colony",
+      "sha256": "550e804735a086e80b913088c1c445a46f5e98ef692a71db654937a2317f3bfb"
+    },
+    {
+      "arms_usec": [
+        180188,
+        83609,
+        129950,
+        179525
+      ],
+      "graph_bytes": 30183,
+      "root": "00000000000000000000000000002d51",
+      "route": "dead_colony",
+      "sha256": "5a3de34921df05d7031de1a213db29bfd928cd85fde464cbeefa6be377af85ce"
+    },
+    {
+      "arms_usec": [
+        151282,
+        70621,
+        76550,
+        147792
+      ],
+      "graph_bytes": 28969,
+      "root": "000000000000000000000000000005de",
+      "route": "dead_colony",
+      "sha256": "fda36ec2c729f21d1f3e82f3710b4bbec8cbd621209ee69c98807f6eee759a5a"
+    },
+    {
+      "arms_usec": [
+        176054,
+        74534,
+        74623,
+        145203
+      ],
+      "graph_bytes": 29203,
+      "root": "00000000000000000000000000002cee",
+      "route": "dead_colony",
+      "sha256": "1306d96457e12c400c04c82b4848ccc7e8efe83c43a1e93ab409e7bc453f6038"
+    },
+    {
+      "arms_usec": [
+        1984645,
+        482324,
+        474233,
+        1884972
+      ],
+      "graph_bytes": 46564,
+      "root": "0000000000000000000000000000070c",
+      "route": "event_horizon",
+      "sha256": "1f729e5abdfcca3041ac721a1496ca79fd03eb687c58900fda5c3642722b7afb"
+    },
+    {
+      "arms_usec": [
+        1832042,
+        552695,
+        510156,
+        1637150
+      ],
+      "graph_bytes": 46504,
+      "root": "00000000000000000000000000002e1c",
+      "route": "event_horizon",
+      "sha256": "8497a7b3e403f046b07b386d446ac8217a58d14eb7b161ec086ddf190737fbc5"
+    },
+    {
+      "arms_usec": [
+        2130791,
+        729240,
+        732003,
+        2298161
+      ],
+      "graph_bytes": 50773,
+      "root": "000000000000000000000000000006a8",
+      "route": "event_horizon",
+      "sha256": "304b9f211a0fc655b3437b2a8729c9e0a7d78a4f008a0bb390a5513b8f89e151"
+    },
+    {
+      "arms_usec": [
+        3063617,
+        694594,
+        710052,
+        2336741
+      ],
+      "graph_bytes": 49686,
+      "root": "00000000000000000000000000002db8",
+      "route": "event_horizon",
+      "sha256": "fe98ca54b6ace165229e6b36c24d5167444e3fb821d1838684e94322e33d8449"
+    },
+    {
+      "arms_usec": [
+        372733,
+        138708,
+        142541,
+        340242
+      ],
+      "graph_bytes": 32505,
+      "root": "00000000000000000000000000000644",
+      "route": "event_horizon",
+      "sha256": "01514fb9fb91e8a4a9e8b43747db69afb80699d7ac1dcfba9d37352d9bf9f07f"
+    },
+    {
+      "arms_usec": [
+        366919,
+        152859,
+        143825,
+        345631
+      ],
+      "graph_bytes": 32397,
+      "root": "00000000000000000000000000002d54",
+      "route": "event_horizon",
+      "sha256": "beca089dc4da1bc4d30ff2ab7117b777a2b9648dcf139a5c9a1d69bf23acd873"
+    },
+    {
+      "arms_usec": [
+        328232,
+        137732,
+        135450,
+        330077
+      ],
+      "graph_bytes": 29429,
+      "root": "000000000000000000000000000005e1",
+      "route": "event_horizon",
+      "sha256": "6f6a103bff8d9c1d0f89ff5f653fb1fc083c5bad90743d673abae0abfb031845"
+    },
+    {
+      "arms_usec": [
+        387373,
+        140939,
+        146408,
+        317247
+      ],
+      "graph_bytes": 29223,
+      "root": "00000000000000000000000000002cf1",
+      "route": "event_horizon",
+      "sha256": "a5933ccc843d6ca72e2ef03c8a280cb1894489a3aa40e25da2fca4c4b822f686"
+    },
+    {
+      "arms_usec": [
+        1738218,
+        445743,
+        560843,
+        1378605
+      ],
+      "graph_bytes": 44880,
+      "root": "0000000000000000000000000000070d",
+      "route": "final_armada",
+      "sha256": "ba07b2710bea59e98b5a8ea4fcaacf20bd752335d0a7180d902e136d31b68ad5"
+    },
+    {
+      "arms_usec": [
+        1535601,
+        491309,
+        500288,
+        1391213
+      ],
+      "graph_bytes": 46218,
+      "root": "00000000000000000000000000002e1d",
+      "route": "final_armada",
+      "sha256": "e0af691c81d7691836b6b561563948bf2e72693015c11cf752a2e070992c71b8"
+    },
+    {
+      "arms_usec": [
+        1901761,
+        551746,
+        519370,
+        1749071
+      ],
+      "graph_bytes": 49228,
+      "root": "000000000000000000000000000006a9",
+      "route": "final_armada",
+      "sha256": "8831bd6e613038bfbd94361213fb90eea35df9acda52385ccffb93dff3c86018"
+    },
+    {
+      "arms_usec": [
+        1802693,
+        486224,
+        500088,
+        1663051
+      ],
+      "graph_bytes": 49094,
+      "root": "00000000000000000000000000002db9",
+      "route": "final_armada",
+      "sha256": "ebc7e88185989af7f5cbcd3238e57228066ba5ac94a85c980e3faca334ffde52"
+    },
+    {
+      "arms_usec": [
+        324896,
+        189658,
+        130683,
+        317173
+      ],
+      "graph_bytes": 34525,
+      "root": "00000000000000000000000000000645",
+      "route": "final_armada",
+      "sha256": "56f72263d34223a96519bb7b73b0e62c473a3bb3b64cb46c81317881ca67be6e"
+    },
+    {
+      "arms_usec": [
+        346578,
+        138075,
+        143445,
+        306690
+      ],
+      "graph_bytes": 34407,
+      "root": "00000000000000000000000000002d55",
+      "route": "final_armada",
+      "sha256": "e90d1616448cbebbf9025ede2686d3caf83a75aa3ff200389b9ccdb79612cb7d"
+    },
+    {
+      "arms_usec": [
+        275024,
+        147035,
+        143173,
+        318502
+      ],
+      "graph_bytes": 31311,
+      "root": "000000000000000000000000000005e2",
+      "route": "final_armada",
+      "sha256": "8435e3303d12b2035f759a4a54fbe19a81958bb40bdc1d13eefee8245465eaa2"
+    },
+    {
+      "arms_usec": [
+        282049,
+        116865,
+        119523,
+        263619
+      ],
+      "graph_bytes": 31517,
+      "root": "00000000000000000000000000002cf2",
+      "route": "final_armada",
+      "sha256": "98a5722d10b4449910a698a1ed6c22de51c2cae3f781d91b6c438854fdce3152"
+    },
+    {
+      "arms_usec": [
+        359330,
+        171670,
+        138793,
+        347390
+      ],
+      "graph_bytes": 31581,
+      "root": "00000000000000000000000000000708",
+      "route": "orbital_defense",
+      "sha256": "231c7e09949bf73edec5443fc19977ac9a0747d7b4ed20c5dc8ab9462e09938e"
+    },
+    {
+      "arms_usec": [
+        372006,
+        149942,
+        152900,
+        353622
+      ],
+      "graph_bytes": 31747,
+      "root": "00000000000000000000000000002e18",
+      "route": "orbital_defense",
+      "sha256": "a4095f7355951f79a2ddde92c3ffa9b21331a70c8b7de348d06f47338ce2accc"
+    },
+    {
+      "arms_usec": [
+        551610,
+        161296,
+        184536,
+        418368
+      ],
+      "graph_bytes": 33768,
+      "root": "000000000000000000000000000006a4",
+      "route": "orbital_defense",
+      "sha256": "0a07bae7d83e44a01ad1e33b5d889f9bbb9940097d8024a55d3febb58f467ef0"
+    },
+    {
+      "arms_usec": [
+        426427,
+        159867,
+        206365,
+        513324
+      ],
+      "graph_bytes": 33536,
+      "root": "00000000000000000000000000002db4",
+      "route": "orbital_defense",
+      "sha256": "17adcaff4b9214863279494c155d67145ba78b4eb4e320c8dd4202a9e77f589b"
+    },
+    {
+      "arms_usec": [
+        177555,
+        61479,
+        59191,
+        117457
+      ],
+      "graph_bytes": 24949,
+      "root": "00000000000000000000000000000640",
+      "route": "orbital_defense",
+      "sha256": "29d86f73b4e63c1b4f0e948ea9ad382340186e349265211547947f756efcb236"
+    },
+    {
+      "arms_usec": [
+        128025,
+        58359,
+        60248,
+        142007
+      ],
+      "graph_bytes": 25009,
+      "root": "00000000000000000000000000002d50",
+      "route": "orbital_defense",
+      "sha256": "24cb25009e5fbc423b07ff1a98a3b2e78085adcc38435b46669f0b0bfbeeefe2"
+    },
+    {
+      "arms_usec": [
+        136061,
+        53353,
+        54621,
+        106857
+      ],
+      "graph_bytes": 24507,
+      "root": "000000000000000000000000000005dd",
+      "route": "orbital_defense",
+      "sha256": "4e0ebacdce6f91d5d17e93e813b7c6195b6efefe18b5dc35b31856dd0a4e2b39"
+    },
+    {
+      "arms_usec": [
+        112895,
+        54001,
+        53558,
+        107546
+      ],
+      "graph_bytes": 24582,
+      "root": "00000000000000000000000000002ced",
+      "route": "orbital_defense",
+      "sha256": "60a2d96923bc167a78a3ab94d4624559ef6a51dc99f366f5e4c35ff9d1eef29b"
+    },
+    {
+      "arms_usec": [
+        1657736,
+        457753,
+        517143,
+        1521726
+      ],
+      "graph_bytes": 46948,
+      "root": "0000000000000000000000000000070b",
+      "route": "the_hive",
+      "sha256": "c53bf6939a4ea809404cb1dd64c264d4cd16731567c9ad2948a7856c0ed3d439"
+    },
+    {
+      "arms_usec": [
+        1658051,
+        479430,
+        512482,
+        1530695
+      ],
+      "graph_bytes": 46712,
+      "root": "00000000000000000000000000002e1b",
+      "route": "the_hive",
+      "sha256": "7ec045d4b7b1a7acf6971d0c027c66f088a8c8550a7c657e8c525301acb349bd"
+    },
+    {
+      "arms_usec": [
+        2016285,
+        549644,
+        530093,
+        1901713
+      ],
+      "graph_bytes": 50997,
+      "root": "000000000000000000000000000006a7",
+      "route": "the_hive",
+      "sha256": "66de7265cb1f689109afd209f7b2c755c91f4c1498d4dca61ffc8abf699a08dc"
+    },
+    {
+      "arms_usec": [
+        2042047,
+        535431,
+        549013,
+        2065356
+      ],
+      "graph_bytes": 49896,
+      "root": "00000000000000000000000000002db7",
+      "route": "the_hive",
+      "sha256": "dae11f1d10e693d3bf430a8d2ee434db7133c178752dea49752f29a0e0ded5ea"
+    },
+    {
+      "arms_usec": [
+        427580,
+        172220,
+        164194,
+        397994
+      ],
+      "graph_bytes": 33584,
+      "root": "00000000000000000000000000000643",
+      "route": "the_hive",
+      "sha256": "8be6a268b7d7dbe9ccf27807f962502779000fdc9823400d2da8c00825b4f6f1"
+    },
+    {
+      "arms_usec": [
+        414536,
+        212973,
+        219661,
+        337917
+      ],
+      "graph_bytes": 34015,
+      "root": "00000000000000000000000000002d53",
+      "route": "the_hive",
+      "sha256": "7330e3f7b76558a46c76fd7f55d07eeba2f62b00c08f933a9d6127fbdc4879e7"
+    },
+    {
+      "arms_usec": [
+        313500,
+        131641,
+        151244,
+        329633
+      ],
+      "graph_bytes": 31172,
+      "root": "000000000000000000000000000005e0",
+      "route": "the_hive",
+      "sha256": "9e6d322a4e47278578b0ebd8a268ec46a1d7b6ddcfbcf467d3249795390f1916"
+    },
+    {
+      "arms_usec": [
+        342513,
+        141440,
+        136307,
+        357702
+      ],
+      "graph_bytes": 30877,
+      "root": "00000000000000000000000000002cf0",
+      "route": "the_hive",
+      "sha256": "3c41986587ae85ebba1f09af0d79a82628709119df06b0e756d9e38e6b03e658"
+    }
+  ],
+  "identity": {
+    "commit": "52d522953c04faf5e25a423bda962cd91b6ce0ea",
+    "tree": "5151130fa6457436a8cf8567d708e3d5139a2ca1",
+    "game_tree": "5826961014e4581aa51a78e8446dd16284524cac",
+    "engine": "4.7.2.stable.official.ed1daf0bf",
+    "candidate": "RC7-L42-Cyclic",
+    "pressure_revision": 20,
+    "banking_profile": "Project Starfall RC7 L42 Cyclic",
+    "pack_sha256": "c10f48bbc494f13849845e355c19d0037953275f6497623722e5d14b32610b40",
+    "native_windows_entry_verified": false,
+    "balance_target_met": false,
+    "human_balance_qualified": false,
+    "certified_sources": null,
+    "isolated_export_entry_verified": true
+  },
+  "prior_graph_identity": {
+    "commit": "c9bbfba273de0a6d246beeffec163c80386bb7d9",
+    "tree": "fe4c5caa0bff625b323b970417bddeb89f2c39f1",
+    "game_tree": "1e70518d0776b8d5fac5f7d94f263caa7a9589a8",
+    "engine": "4.7.2.stable.official.ed1daf0bf",
+    "pack_sha256": "81d4c942bfd7e02ea8cd72504b3f48c181873d03853925c89cc8c53e557797a4"
+  },
+  "prior_index_sha256": "660a3aeb8721591de588cd08d2006eaa653ab5044bdb50577fa9f2f031379bf9",
+  "original_codec_sha256": "5ab174311ab7887658e03357cf038001e0cbdbef3482a3de9541890deb298ecf",
+  "candidate_codec_sha256": "610ca25d4e3d8d9582fc7f8a4a0b6a0c6979650f08c4a54190cd4eb387e4877f",
+  "actual_log_sha256": "54dfc68b638ecf89beb62dbc7cf49cc405136d6d970ae6878bfa101cf342e595"
+}
