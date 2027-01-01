@@ -345,6 +345,15 @@ func _mode_changed() -> void:
 	if boss.disabled:boss.set_pressed_no_signal(false)
 	_refresh_boss_hint()
 	rank.max_value=Lab.current_rank_cap(selected)
+	if Scope.cyclic_active():
+		# This is the real practice entry tier, not the Hangar artwork preview.
+		var help:="Choose tier 1–%d at test entry. Practice only; this does not change campaign gear."%int(rank.max_value)
+		rank.accessibility_description=help
+		rank.tooltip_text=help
+		var editor:=rank.get_line_edit()
+		editor.accessibility_name=rank.accessibility_name
+		editor.accessibility_description=help
+		editor.tooltip_text=help
 	sector.disabled=false
 	_selection_changed()
 
