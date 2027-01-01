@@ -184,6 +184,33 @@ CI: [evidence](Starfall-Measurable-Cycle-05-CI-Evidence.md), prep `e6602a8dfc37e
 
 All exact scoped blobs preserved. Integrated matching pack Entry/Retry, fresh UI and new/inherited probes, gameplay archive, actual independent timing report and mutation replays, selector and unit checks pending. C6 may develop from durable candidate; exact cumulative mandatory hosted qualification is required under the established merge cadence. No PR or release here.
 
+
+## Cycle 5 — integrated local verification complete; exact hosted qualification pending
+
+Fresh exact remote C5 head `c5bc8e81c72ea89a2525bda41c43650b8aaae6f9`, tree `005e3b0ccfd25064789be6abe7e515cb80dc252b`, game unchanged `9603c620880fcefcf998a6c32e22f8cbf8f869f4`. Noncertified matching editor 4.7.2 stable official ed1daf0bf isolated PCK SHA256 `52edfabb06001845359bb5bc9ddb2ed65c8977e12605bab3f9f2923f5eb46325`; exact Build.json and independently hashed pack match, protected profile/fixture bytes check passed. The original packaging entry/Retry proof passed actual Normal revision20 q2236 rank3 Classic, distinct Retry, existing protected profiles; packaging console emitted four retained Godot ObjectDB instances and two resources at shutdown (raw SHA256 `389c0f06059673c6ca80291c6c51a6a4e990110c227e9ea26aa40a79d65cc764`), while native-entry.log was clean. This is the previously observed intermittent accelerated packaging-verifier shutdown signal, not a C5 source regression or newly observed production leak; C5 game tree is byte-identical. No suppression or acceptance-rule change; a fresh actual direct exact-pack invocation with the same Dummy/60fps entry verifier, isolated HOME/XDG directories, exited0 with both console and entry logs clean and matching SHA256 `5be2e62810fdff4c3aa9b94cc12ae1627472f0842751483875268ea9df5446f4`. No physical Windows/native certification claim.
+
+All thirteen fresh actual integrated PCK probe invocations exited0, no script error, runtime error, warning or shutdown resource marker. Fixture for previous probes is exact generated historical fixture SHA256 `183aeaf6c3b7c8edd3bbfd0b718fa1324ca622dfab71092e4c4d51277fc5a25b`. Earlier C1–C4 exact game and inherited diagnostic proofs retained; no game code change in C5.
+
+| Actual exported probe | Result | SHA256 raw log |
+| --- | --- | --- |
+| Full campaign tabs | 7,936/0; 104 rank-wheel and 4 shield-choice markers | 962e45f9435bffcc9525444218cfb5eb69d96abb1bcabcec9f4388d453993717 |
+| New Lab denial refresh | 2,256/0; 32 cases,128 refreshes | 8b0a332ebee7f1414c4c04888286d6db103f55cf09129b3cf727009594cdb4e7 |
+| New complete Lab focus traversal | 284/0;16 cases,32 traversals | 5265f70402e77e0dfd4a0997c4f27b6cc657e57c53bc86cdffe2dcae5a62cec3 |
+| Actual paused scale | 312/0 | 1626ec3838b52243682c7a8c6f3be86d42eee853369479518d8cb382d287d8ac |
+| Cosmetic rank cache | 924/0 cap8 | f6142ff280d58753087ec6a94c6cc1aab8d1fec21a8244ba060518c980657009 |
+| Strict graph roundtrip | 23/0 | 7414e9b78337e53ae5835e350438c0e70446d0c03537c29f212fe14ac8977ed5 |
+| Unsupported pointer capture | 98/0 | aed23348e075c5150e569f1dfd70851e62746c4c6934a5965468edee772b7db7 |
+| Popup cancel | 534/0 | 121099891b325c16a7c90d3e7c4a83f936bda94efd0a5f9a01a641ae2090fbc9 |
+| Unsupported keyboard binding | 98/0 | 70cdadefa2109a98ddc6259b23d7c4cf29824552e682e693eb1417c034f9bfc3 |
+| Input viewport / recovery | 442/0 | 3aa06fefbe5116d9cf519d622a3515478cc6b98154ec6673391f1f50b0628888 |
+| Warning/retirement | 218/0,12/12 retired | 76c33b8d258a65b6743c9349517d9d5549d39692159fea5bbec89a104f55b17b |
+| Result/preset | 213 true assertions;0 failures; both scenes retired | 12458697a18cc46c31f79632006c8e12b6d86e1bb40212a1b23b5a70365048ae |
+| Typed seed | 7/0 | 2b2c84db9a5881393d465f28ab7234717e14909c82ff9efd5835d87012431d13 |
+
+Independent current C5 archive replay: exact C5 gameplay 17 receipt rows (12 actual processes, 10 ordinary +5 restricted +2 counters), 26 unit tests; replay SHA256 `671dfea3ae0bee8c54b7a14ad2401c9b1880347283aedbf721993a3db77f90be`. Qualification report and S19c timing report both match the original archived #601 JSON byte-for-byte, respective SHA256 `540aab75dcac471740dd8e824555ee1e46b93e5e0d76ecb91835858df8d9a0ca` and `75c66ad3035ee8ab87d186d90913427f4a839ac91c1995e94fe2158cdfabfb1f`; S19c 24 rows verified, 6 timing units including the six real consistently rehashed receipt controls, and 5 qualification report units all passed. Total37 fresh new-track unit tests. Neither replay constitutes new integrated actual flights. Existing selector 9,538 comparisons plus 9 exact positive and 5 negative risk-path controls, all required count/exit guard self-tests pass. Exact merged-main `bfec9b9e...` to cumulative C3–5 diff selects17 focused checks, full_required=true. The standalone optional C5 delta selects6 core checks/full_required=false by existing unchanged rules; this does not waive the agreed eventual full cumulative qualification.
+
+Original C3 rank-cache mandatory smoke path/workflow and C2 retirement fix unchanged. All new C5 findings remain diagnosis/evidence or strengthening existing S19c report validation; no balance, gameplay or workflow reductions. Only this evidence register changes after actual local tests. Exact requisite full hosted gate on final cumulative source remains mandatory before merge. No PR or public release here.
+
 ## Remaining cycles
 
 Cycle 5–15: pending fresh audits and exact integration. Revisit priorities after each complete cycle and integrate in coherent batches only after exact retained verification, as requested. No speculative design changes or campaign expansion; continue to document observed findings and genuine blockers.
