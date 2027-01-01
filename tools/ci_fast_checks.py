@@ -26,6 +26,27 @@ RC7_PROGRESSION = Path(".github/workflows/rc7-parallel-progression-probe.yml")
 RC7_PROGRESSION_SMOKE = "rc7_parallel_progression_smoke.gd"
 RC7_LOCAL_SMOKES = (
     (Path(".github/workflows/rc7-menu-ui-check.yml"), (
+        "rc7_alternate_stale_preset_probe.gd", "rc7-menu-ui-check", "C25 LOCKED FIT cases=12 checks=319",
+        ('mkdir -p "$RUNNER_TEMP/alternate-stale-presentation-profile"', "set -euo pipefail"))),
+    (Path(".github/workflows/rc7-menu-ui-check.yml"), (
+        "rc7_specialist_preview_probe.gd", "rc7-menu-ui-check", "RC7 SPECIALIST PREVIEW",
+        ('mkdir -p "$RUNNER_TEMP/specialist-preview-profile"', "set -euo pipefail"))),
+    (Path(".github/workflows/rc7-menu-ui-check.yml"), (
+        "rc7_warning_first_open_probe.gd", "rc7-menu-ui-check", "C24 WARNING FIRST cases=12 checks=218",
+        ('mkdir -p "$RUNNER_TEMP/warning-first-open-profile"', "set -euo pipefail"))),
+    (Path(".github/workflows/rc7-menu-ui-check.yml"), (
+        "rc7_comparison_settings_return_probe.gd", "rc7-menu-ui-check", "C23 COMPARISON RETURN cases=8 checks=143",
+        ('mkdir -p "$RUNNER_TEMP/comparison-return-profile"', "set -euo pipefail"))),
+    (Path(".github/workflows/rc7-menu-ui-check.yml"), (
+        "rc7_missile_preview_probe.gd", "rc7-menu-ui-check", "RC7 MISSILE PREVIEW",
+        ('mkdir -p "$RUNNER_TEMP/missile-preview-profile"', "set -euo pipefail"))),
+    (Path(".github/workflows/rc7-menu-ui-check.yml"), (
+        "rc7_reserved_binding_probe.gd", "rc7-menu-ui-check", "C22 RESERVED BINDINGS cases=8 checks=82 failures=0",
+        ('mkdir -p "$RUNNER_TEMP/reserved-binding-profile"', "set -euo pipefail"))),
+    (Path(".github/workflows/rc7-menu-ui-check.yml"), (
+        "rc7_utility_preview_probe.gd", "rc7-menu-ui-check", "RC7 UTILITY PREVIEW",
+        ('mkdir -p "$RUNNER_TEMP/utility-preview-profile"', "set -euo pipefail"))),
+    (Path(".github/workflows/rc7-menu-ui-check.yml"), (
         "rc7_seed_input_probe.gd", "rc7-menu-ui-check", "LAB SEED INPUT native_paste=false checks=7 failures=0",
         ('p="$RUNNER_TEMP/lab-seed-input"', "set -euo pipefail"))),
     (Path(".github/workflows/rc7-menu-ui-check.yml"), (
@@ -34,6 +55,12 @@ RC7_LOCAL_SMOKES = (
     (Path(".github/workflows/rc7-menu-ui-check.yml"), (
         "rc7_roadmap_reading_probe.gd", "rc7-menu-ui-check", "ROADMAP READ failures=0",
         ("for scale in 100 125 150 175", "focus=22 reverse=true filter=true fixed=true profile=true", "set -euo pipefail"))),
+    (Path(".github/workflows/rc7-menu-ui-check.yml"), (
+        "rc7_mixed_salvage_probe.gd", "rc7-menu-ui-check", "C21 MIXED SALVAGE offers=12",
+        ('mkdir -p "$RUNNER_TEMP/mixed-salvage-profile"', "set -euo pipefail"))),
+    (Path(".github/workflows/rc7-menu-ui-check.yml"), (
+        "rc7_secondary_tradeoff_probe.gd", "rc7-menu-ui-check", "RC7 SECONDARY TRADEOFF",
+        ('mkdir -p "$RUNNER_TEMP/secondary-tradeoff-profile"', "set -euo pipefail"))),
     (Path(".github/workflows/rc7-menu-ui-check.yml"), (
         "rc7_salvage_effect_probe.gd", "rc7-menu-ui-check", "RC7 SALVAGE EFFECT UI offers=8",
         ('mkdir -p "$RUNNER_TEMP/salvage-effect-profile"', "set -euo pipefail"))),
@@ -599,6 +626,155 @@ def rc7_progression_registry(text: str):
     return [(title, names, cmd, True)]
 
 
+def check_results_reading_count(probe: str, workflow: str, registry_marker: str):
+    """Bind the explicit Results assertion count to both admission checks.
+
+    A source test adding assertions must update its declared count, the
+    mandatory exported-menu marker and the focused registry together.
+    Do not infer the count statically from conditional check() calls, and
+    never relax the fixed count to a generic failures=0 marker.
+    """
+    declarations = re.findall(r"(?m)^const EXPECTED_RESULT_READING_CHECKS\s*:=\s*([1-9][0-9]*)$", probe)
+    if len(declarations) != 1:
+        raise ValueError("Results reading assertion count must be declared exactly once")
+    expected = int(declarations[0])
+    guard = "\n".join((
+        "\tif checks!=EXPECTED_RESULT_READING_CHECKS:",
+        "\t\tfailures+=1",
+        '\t\tprinterr("RESULT READING FAIL exact assertion inventory expected=",EXPECTED_RESULT_READING_CHECKS," actual=",checks)',
+    ))
+    print_line = '\tprint("RESULT READING checks=",checks," failures=",failures)'
+    exit_line = "\tquit(failures)"
+    if (probe.count(guard) != 1 or probe.count(print_line) != 1 or probe.count(exit_line) != 1
+            or not probe.index(guard) < probe.index(print_line) < probe.index(exit_line)):
+        raise ValueError("Results reading explicit count must fail before its actual marker and exit")
+    workflow_markers = re.findall(
+        r"""(?m)^\s*grep -q '\^RESULT READING checks=([1-9][0-9]*) failures=0\$' "\$RUNNER_TEMP/results-reading\.log"$""", workflow)
+    registry = re.fullmatch(r"RESULT READING checks=([1-9][0-9]*) failures=0", registry_marker)
+    if len(workflow_markers) != 1 or registry is None:
+        raise ValueError("Results reading requires one exact mandatory marker and registry marker")
+    if int(workflow_markers[0]) != expected or int(registry[1]) != expected:
+        raise ValueError(f"Results reading assertion count mismatch: probe={expected}, exported-menu={workflow_markers[0]}, focused-registry={registry[1]}")
+    return expected
+
+
+def self_test_results_reading_count(probe, workflow, marker):
+    expected = check_results_reading_count(probe, workflow, marker)
+    old = f"checks={expected}"
+    wrong = f"checks={expected-6}"
+    cases = (
+        (probe, workflow.replace(old, wrong), marker),
+        (probe, workflow, marker.replace(old, wrong)),
+        (probe.replace(f"EXPECTED_RESULT_READING_CHECKS := {expected}", f"EXPECTED_RESULT_READING_CHECKS := {expected-6}"), workflow, marker),
+        (probe.replace("\tif checks!=EXPECTED_RESULT_READING_CHECKS:", "\tif checks==EXPECTED_RESULT_READING_CHECKS:"), workflow, marker),
+        (probe, workflow.replace(f"'^RESULT READING {old} failures=0$'", "'^RESULT READING checks=[0-9]+ failures=0$'"), marker),
+        (probe, workflow+"\n"+next(line for line in workflow.splitlines() if f"RESULT READING {old}" in line)+"\n", marker),
+    )
+    for source, menu, registry in cases:
+        try:
+            check_results_reading_count(source, menu, registry)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("Mismatched Results reading cardinality did not fail closed")
+    print(f"RESULT READ MARKER CONTRACT count={expected} negative_cases={len(cases)} failures=0")
+
+
+def check_seed_input_count(probe: str, menu: str, native: str, registry_marker: str):
+    """The actual display backend, not clipboard success, defines the inventory."""
+    def declared(name):
+        values = re.findall(r"(?m)^const " + name + r"\s*:=\s*([1-9][0-9]*)$", probe)
+        if len(values) != 1:
+            raise ValueError(f"Seed input count declaration must be unique: {name}")
+        return int(values[0])
+
+    headless = declared("EXPECTED_HEADLESS_SEED_CHECKS")
+    graphical = declared("EXPECTED_NATIVE_SEED_CHECKS")
+    guard = "\n".join((
+        '\tvar expected:=EXPECTED_HEADLESS_SEED_CHECKS if DisplayServer.get_name()=="headless" else EXPECTED_NATIVE_SEED_CHECKS',
+        "\tif checks!=expected:",
+        "\t\tfailures+=1",
+        '\t\tprinterr("LAB SEED INPUT FAIL exact assertion inventory expected=",expected," actual=",checks)',
+    ))
+    print_line = '\tprint("LAB SEED INPUT native_paste=",native_paste," checks=",checks," failures=",failures)'
+    exit_line = "quit(failures)"
+    if (probe.count(guard) != 1 or probe.count(print_line) != 1 or probe.count(exit_line) != 1
+            or not probe.index(guard) < probe.index(print_line) < probe.index(exit_line)):
+        raise ValueError("Seed input backend-specific count must fail before marker and exit")
+    menu_markers = re.findall(
+        r"""(?m)^\s*grep -q '\^LAB SEED INPUT native_paste=false checks=([1-9][0-9]*) failures=0\$' "\$p/probe\.log"$""", menu)
+    native_markers = re.findall(
+        r"""(?m)^\s*if \(\$code -ne 0 -or -not \(\$log \| Select-String '\^LAB SEED INPUT native_paste=true checks=([1-9][0-9]*) failures=0\$'\) -or \(\$log \| Select-String '\^SCRIPT ERROR:\|\^ERROR:'\)\) \{ throw 'Native typed and clipboard seed overflow proof failed' \}$""", native)
+    registry = re.fullmatch(r"LAB SEED INPUT native_paste=false checks=([1-9][0-9]*) failures=0", registry_marker)
+    if len(menu_markers) != 1 or len(native_markers) != 1 or registry is None:
+        raise ValueError("Seed input requires unique exact headless/native workflow markers and focused registry marker")
+    if int(menu_markers[0]) != headless or int(registry[1]) != headless or int(native_markers[0]) != graphical:
+        raise ValueError("Seed input assertion count mismatch between source, required workflows and focused registry")
+    return headless, graphical
+
+
+def self_test_seed_input_count(probe, menu, native, marker):
+    headless, graphical = check_seed_input_count(probe, menu, native, marker)
+    h, g = f"checks={headless}", f"checks={graphical}"
+    cases = (
+        (probe, menu.replace(f"native_paste=false {h}", f"native_paste=false checks={headless+1}"), native, marker),
+        (probe, menu, native.replace(f"native_paste=true {g}", f"native_paste=true checks={graphical+1}"), marker),
+        (probe, menu, native, marker.replace(h, f"checks={headless+1}")),
+        (probe.replace(f"EXPECTED_HEADLESS_SEED_CHECKS:={headless}", f"EXPECTED_HEADLESS_SEED_CHECKS:={headless+1}"), menu, native, marker),
+        (probe.replace(f"EXPECTED_NATIVE_SEED_CHECKS:={graphical}", f"EXPECTED_NATIVE_SEED_CHECKS:={graphical+1}"), menu, native, marker),
+        (probe.replace('if DisplayServer.get_name()=="headless" else', 'if not native_paste else'), menu, native, marker),
+        (probe.replace("if checks!=expected:", "if checks==expected:"), menu, native, marker),
+        (probe, menu.replace(f"native_paste=false {h}", "native_paste=false checks=[0-9]+"), native, marker),
+        (probe, menu, native.replace(f"native_paste=true {g}", "native_paste=true checks=[0-9]+"), marker),
+        (probe, menu+"\n"+next(line for line in menu.splitlines() if f"LAB SEED INPUT native_paste=false {h}" in line)+"\n", native, marker),
+        (probe, menu, native+"\n"+next(line for line in native.splitlines() if f"LAB SEED INPUT native_paste=true {g}" in line)+"\n", marker),
+    )
+    for source, headless_workflow, native_workflow, registry in cases:
+        try:
+            check_seed_input_count(source, headless_workflow, native_workflow, registry)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("Mismatched seed input cardinality did not fail closed")
+    print(f"SEED INPUT MARKER CONTRACT headless={headless} native={graphical} negative_cases={len(cases)} failures=0")
+
+
+def check_fast_python_exit_guards(workflow: str) -> int:
+    """Do not allow a later successful native process to mask an earlier failure."""
+    blocks = re.findall(r"(?ms)^      - name: Validate exact head and select focused checks\n(.*?)(?=^      - name:|\Z)", workflow)
+    if len(blocks) != 1 or "shell: pwsh" not in blocks[0]:
+        raise ValueError("Exact focused selection PowerShell block missing or duplicate")
+    lines = blocks[0].splitlines()
+    commands = [(i, line) for i, line in enumerate(lines) if line.startswith("          python ")]
+    required = "          python -m unittest discover -s tools -p test_verify_rc7_fit_source_inventory.py"
+    if sum(command == required for _,command in commands) != 1:
+        raise ValueError("Required fitting/roadmap inventory unit test missing or duplicate")
+    for i, command in commands:
+        if i+1 >= len(lines) or not re.fullmatch(r'          if \(\$LASTEXITCODE -ne 0\) \{ throw "[^"]+" \}', lines[i+1]):
+            raise ValueError(f"Focused Python step missing immediate exit guard: {command.strip()}")
+    return len(commands)
+
+
+def self_test_fast_python_exit_guards(workflow: str):
+    count = check_fast_python_exit_guards(workflow)
+    guard = '          if ($LASTEXITCODE -ne 0) { throw "Required fitting and roadmap evidence inventory contract failed" }'
+    command = '          python -m unittest discover -s tools -p test_verify_rc7_fit_source_inventory.py'
+    cases = (
+        workflow.replace(guard + "\n", ""),
+        workflow.replace(guard, guard.replace("-ne", "-eq")),
+        workflow.replace(command + "\n", ""),
+        workflow.replace(command + "\n" + guard, command + "\n" + guard + "\n" + command + "\n" + guard),
+    )
+    for broken in cases:
+        try:
+            check_fast_python_exit_guards(broken)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("Ungated Python command did not fail closed")
+    print(f"FAST PYTHON EXIT CONTRACT commands={count} negative_cases={len(cases)} failures=0")
+
+
 def rc7_local_pack_registry(text: str, smoke: str, label: str, marker: str, extra: tuple[str, ...]):
     """Register a separately qualified exported-pack diagnostic, not a
     substitute for the full check. The focused runner cannot execute this
@@ -1028,10 +1204,32 @@ def main():
         steps += rc7_parallel_registry(RC7_PARALLEL.read_text(encoding="utf-8"))
     if RC7_PROGRESSION.exists():
         steps += rc7_progression_registry(RC7_PROGRESSION.read_text(encoding="utf-8"))
+    results_specs = [(workflow,spec) for workflow,spec in RC7_LOCAL_SMOKES if spec[0] == "rc7_results_reading_probe.gd"]
+    if len(results_specs) != 1:
+        raise ValueError("Results reading focused registry must be unique")
+    result_workflow,result_spec = results_specs[0]
+    result_probe = Path("tools/rc7_results_reading_probe.gd").read_text(encoding="utf-8")
+    result_menu = result_workflow.read_text(encoding="utf-8")
+    check_results_reading_count(result_probe,result_menu,result_spec[2])
+    if args.self_test:
+        self_test_results_reading_count(result_probe,result_menu,result_spec[2])
+    seed_specs = [(workflow,spec) for workflow,spec in RC7_LOCAL_SMOKES if spec[0] == "rc7_seed_input_probe.gd"]
+    if len(seed_specs) != 1:
+        raise ValueError("Seed input focused registry must be unique")
+    seed_workflow,seed_spec = seed_specs[0]
+    seed_probe = Path("tools/rc7_seed_input_probe.gd").read_text(encoding="utf-8")
+    seed_menu = seed_workflow.read_text(encoding="utf-8")
+    seed_native = Path(".github/workflows/rc7-native-lifecycle-benchmark.yml").read_text(encoding="utf-8")
+    check_seed_input_count(seed_probe,seed_menu,seed_native,seed_spec[2])
+    if args.self_test:
+        self_test_seed_input_count(seed_probe,seed_menu,seed_native,seed_spec[2])
     for workflow, spec in RC7_LOCAL_SMOKES:
         if workflow.exists():
             steps += rc7_local_pack_registry(workflow.read_text(encoding="utf-8"), *spec)
+    fast_workflow = Path(".github/workflows/windows-playtest.yml").read_text(encoding="utf-8")
+    check_fast_python_exit_guards(fast_workflow)
     if args.self_test:
+        self_test_fast_python_exit_guards(fast_workflow)
         assert sys.stdout.encoding.lower().replace("-", "") == "utf8"
         check_full_conditions(FULL.read_text(encoding="utf-8"))
         self_test_required_pairs(full_text, steps)

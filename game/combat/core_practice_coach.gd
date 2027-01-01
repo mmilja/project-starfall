@@ -279,7 +279,14 @@ func _show() -> void:
 	match lesson:
 		Lesson.STEER:
 			if PrivateScope.cyclic_active():
-				_label.text = "Reach a marker. Mouse or keys: %s · %s." % [access.binding_label(&"steer_left"), access.binding_label(&"steer_right")]
+				var left:String=access.binding_label(&"steer_left",true)
+				var right:String=access.binding_label(&"steer_right",true)
+				if access.steering_inputs_overlap():
+					_label.text="Shared steering inputs cancel. Move the mouse or assign distinct controls in Settings → Controls."
+				elif left=="Unbound" or right=="Unbound":
+					_label.text="Move the mouse to a marker. Assign held steering controls in Settings → Controls."
+				else:
+					_label.text = "Reach a marker. Mouse or keys: %s · %s." % [left,right]
 			else:
 				_label.text = "Fly to either marker. Move the mouse or use %s / %s." % [access.binding_label(&"steer_left"), access.binding_label(&"steer_right")]
 		Lesson.AIM:
@@ -287,7 +294,11 @@ func _show() -> void:
 			if PrivateScope.cyclic_active() and InputMap.action_get_events(_sortie.control_action(&"primary_fire")).is_empty():
 				_label.text = "Primary weapon is unbound. Pause, then Settings → Controls to assign it."
 			elif PrivateScope.cyclic_active():
-				_label.text = ("Press %s to start / stop firing; hit both drones." if _sortie._cannon.toggle_mode_enabled() else "Hold %s to hit both drones.")%binding
+				if _sortie._cannon.toggle_mode_enabled():
+					_label.text = "Press %s to start / stop firing; hit both drones."%binding
+				else:
+					var held_binding:String=access.binding_label(_sortie.control_action(&"primary_fire"),true)
+					_label.text = "Primary Hold needs a held key or button. Pause, then Settings → Controls to select Toggle or assign one." if held_binding=="Unbound" else "Hold %s to hit both drones."%held_binding
 			else:_label.text = "Hit both drones: " + binding + "."
 		Lesson.SECONDARY:
 			if PrivateScope.cyclic_active() and InputMap.action_get_events(_sortie.control_action(&"secondary_fire")).is_empty():

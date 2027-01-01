@@ -133,6 +133,40 @@ Exact candidate 086bf92997bac7abac01144fb8bf1de640b905c6 merged as d6c57cc08bd42
 
 Exact corrected candidate 038dac0d7c6d930b8ad0295042f908f22312a55a merged as bc82ec0dd37300d0d47194ff2e83e87bf7c8dda1, exact main tree8b26b13e2ed61310a880da337ad7a724c99c3128. [PR #597](https://github.com/mmilja/project-starfall/pull/597): first attempt42/43 (native shutdown leak with all functional checks passed); test-only completed audio/final title/boot retirement corrected and strict gate preserved. Exact corrected 43/43 jobs including24/24 full, focus53045685190 full53045685233 menu53045685224 native53045685227 cert53045685182 predecessor53045685189 reference53045685220. Native8127/0, exported7936/0, 24 actual names, three truthful stale preset markers, eight native captures, both retirement checks true, Results77/0, 48 roots and32 entries. Selector9538/0, all13 focused checks. Full gate completed22:23 UTC. No release.
 
-### Cycle 18 — candidate, qualification pending
+### Cycle 18 — verified and merged #598
 
 [Five-track evidence](RC7-Integrated-Cycle-18-Evidence.md): correct deferred audition and roadmap focus scroll, unavailable Shield/Focus Stock comparisons; 16 targeted baseline defects corrected, exported7936/0. C17 verified test-only cleanup retained. Rejected startup deferral that worsened first Hangar latency. Combined label qualifies all43 jobs. No tuning or release change.
+
+Exact candidate `8480d1d10e5607c9f671c2a257a599253a32a0ee` merged as `56d4405a9fd07baa315285e54580f1705b651455`, exact main tree `27d054ada492fd0a6f4d0e399d4e265e913d3f07`. [PR #598](https://github.com/mmilja/project-starfall/pull/598): seven exact workflows passed (focused53049097529 full53049103209 menu53049103454 native53049103283 cert53049103530 parent53049103410 reference53049103471), 43/43 jobs including24/24 full Windows. Selector9538/0, focused13/13, exported7936/0, native8127/0, audition89/0, eight truthful unavailable comparisons and eight roadmap focus cases, Results77/0, exact C17 test retirement retained, 48 roots and 16 certified +16 original fallback transitions. Optional aggregate timing summary unavailable. No release.
+
+## Consolidated final qualification
+
+Owner approval, 31 December: cycles 19–25 retain separate development and locally tested evidence, but use one full exact qualification of the cumulative final source and one merged PR. This avoids six redundant full gates without dropping a test, weakening any required check or treating individual local results as hosted proof. The batch is pending; all original required checks and independent native proofs remain. The C17 verified test-only retirement correction is carried from main.
+
+### Cycle 19 — locally verified, in consolidated candidate
+
+[Five-track evidence](RC7-Integrated-Cycle-19-Evidence.md): truthful Induction A/B rank-five description across four scales, 8/0; actual primary wheel guidance, 2/0; full exported7936/0. No gameplay or balance mutation; no proven runtime speed gain.
+
+### Cycle 20 — locally verified, in consolidated candidate
+
+[Five-track evidence](RC7-Integrated-Cycle-20-Evidence.md): Relay fan preview 12/0, four real steering/shared binding control witnesses, full exported7936/0; Results77/0 guarded by exact source/workflow/registry marker checks and six negative mutations.
+
+### Cycle 21 — locally verified, in consolidated candidate
+
+[Five-track evidence](RC7-Integrated-Cycle-21-Evidence.md): mixed salvage12/0, secondary tradeoff137/0, actual exported7936/0 and typed seed7/0; exact typed/native clipboard counts and 11 negatives. Three native mixed captures required. Separately review-blocked completed Restart correction excluded.
+
+### Cycle 22 — locally verified, in consolidated candidate
+
+[Five-track evidence](RC7-Integrated-Cycle-22-Evidence.md): reserved binding82/0, truthful utility237/0, 128 existing fit-source rows and eight blocks, full exported7936/0; native reserved binding84 expected. No established runtime gain.
+
+### Cycle 23 — locally verified, in consolidated candidate
+
+[Five-track evidence](RC7-Integrated-Cycle-23-Evidence.md): comparison Settings return143/0, missile preview137/0, exact roadmap32/4 markers, Python invocation and exit guard, full exported7936/0; native comparison145 expected. Blocked fix register and neutral support technical report included, not rejected code.
+
+### Cycle 24 — locally verified, in consolidated candidate
+
+[Five-track evidence](RC7-Integrated-Cycle-24-Evidence.md): current warning first-open218/0, specialist205/0, E05–07 actual passed, full exported7936/0. Optional matched local two-worker menu workload 49.94–50.67% faster over 384 identical cases; not promoted to hosted gates. Native warning221 expected.
+
+### Cycle 25 — locally verified, in consolidated candidate
+
+[Five-track evidence](RC7-Integrated-Cycle-25-Evidence.md): locked alternate presentation319/0, optional consolidated fitting matrix1410/0, full exported7936/0, Results77/0 and seed7/0. Native locked alternate322 expected with three captures. No change to balance or public release; native sub-second startup goal remains unmet. Final exact cumulative game tree `5897e2180acefe8c4491aa557a865d309faa361f`.

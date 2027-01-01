@@ -1,0 +1,350 @@
+[
+  {
+    "id": "A1",
+    "workers": 1,
+    "elapsed": 106.69057078600008,
+    "records": [
+      {
+        "case": [
+          "roadmap",
+          100
+        ],
+        "elapsed": 20.423266932999923,
+        "raw": "6de946dec234a4f29cf7a5d71f85871b64e7cbc0e2239e92b6af5d961b296ee1",
+        "normalized": "de7b252860b05756c04f6705ac165620065a21a6dc3aee4ab82285d82f85b3d1",
+        "n": 8
+      },
+      {
+        "case": [
+          "roadmap",
+          125
+        ],
+        "elapsed": 19.819955972999878,
+        "raw": "f7cacd0d1cc46fe7d92faa782b275297bc86ef8417ab987df88861ab9037b362",
+        "normalized": "d4cf47f56620f5fd8967aaebc8a5079db2612213f0fe0dd8d848c8a58a718139",
+        "n": 8
+      },
+      {
+        "case": [
+          "roadmap",
+          150
+        ],
+        "elapsed": 19.746478490000072,
+        "raw": "dc92ad629d3222c0911ec986e795bb25f517e7a7266dfb05a05f4ff48a561646",
+        "normalized": "e2c49b892647d28512cb8c9e6284ee1cc6a22dd853220e8abe89ee57995f706c",
+        "n": 8
+      },
+      {
+        "case": [
+          "roadmap",
+          175
+        ],
+        "elapsed": 20.133884914999953,
+        "raw": "da5a29df0215998a68aedafed9d8a8bf138c9abb450c6839f5730d83d1e395df",
+        "normalized": "4063a27ed738b0ab12c2c0dbb67edbca4206a7014471a4d355f1c9ecdb7be35c",
+        "n": 8
+      },
+      {
+        "case": [
+          "fit-source",
+          100
+        ],
+        "elapsed": 6.81060829099988,
+        "raw": "2dd21a922be47bb7157423d11ee57a980202240f366befd80703279bcca88cd1",
+        "normalized": "d56febda2d62e89bbd570f413278f453e30a91003b4df4dd6e7f3afc7d50d126",
+        "n": 16
+      },
+      {
+        "case": [
+          "fit-source",
+          125
+        ],
+        "elapsed": 6.5155249899999035,
+        "raw": "1e164a659f3bc1d94fbffed8e08355837df2ee90d35ce35d4a752ca3abc5a34d",
+        "normalized": "3fbb63ee863573593e6f85ca815145cfda4d2c6c82b60a64e46903e7ac3d49c7",
+        "n": 16
+      },
+      {
+        "case": [
+          "fit-source",
+          150
+        ],
+        "elapsed": 6.423939606999966,
+        "raw": "3a3056d9f9145dca8c68658a0047eaa448a9dbaa651498febdb215097c080474",
+        "normalized": "d2cc979bd40f427f82d1b4c25fc15e6b8ad9c85cbfc80075567d508506bc4234",
+        "n": 16
+      },
+      {
+        "case": [
+          "fit-source",
+          175
+        ],
+        "elapsed": 6.801973242000031,
+        "raw": "8b6c91928424e93743014c85af835a5c1571c70f1e16b3cbb420860d33b4a4b0",
+        "normalized": "55d7582605c53fb1887c781adb54f9ad0dec8a467d6a87c653b5deb35d52f9b1",
+        "n": 16
+      }
+    ]
+  },
+  {
+    "id": "B1",
+    "workers": 2,
+    "elapsed": 53.41458707100014,
+    "records": [
+      {
+        "case": [
+          "roadmap",
+          100
+        ],
+        "elapsed": 20.07945040499999,
+        "raw": "6de946dec234a4f29cf7a5d71f85871b64e7cbc0e2239e92b6af5d961b296ee1",
+        "normalized": "de7b252860b05756c04f6705ac165620065a21a6dc3aee4ab82285d82f85b3d1",
+        "n": 8
+      },
+      {
+        "case": [
+          "roadmap",
+          125
+        ],
+        "elapsed": 20.261553366000044,
+        "raw": "f7cacd0d1cc46fe7d92faa782b275297bc86ef8417ab987df88861ab9037b362",
+        "normalized": "d4cf47f56620f5fd8967aaebc8a5079db2612213f0fe0dd8d848c8a58a718139",
+        "n": 8
+      },
+      {
+        "case": [
+          "roadmap",
+          150
+        ],
+        "elapsed": 20.211373964999893,
+        "raw": "dc92ad629d3222c0911ec986e795bb25f517e7a7266dfb05a05f4ff48a561646",
+        "normalized": "e2c49b892647d28512cb8c9e6284ee1cc6a22dd853220e8abe89ee57995f706c",
+        "n": 8
+      },
+      {
+        "case": [
+          "roadmap",
+          175
+        ],
+        "elapsed": 19.899834015000124,
+        "raw": "da5a29df0215998a68aedafed9d8a8bf138c9abb450c6839f5730d83d1e395df",
+        "normalized": "4063a27ed738b0ab12c2c0dbb67edbca4206a7014471a4d355f1c9ecdb7be35c",
+        "n": 8
+      },
+      {
+        "case": [
+          "fit-source",
+          100
+        ],
+        "elapsed": 6.683963209000012,
+        "raw": "2dd21a922be47bb7157423d11ee57a980202240f366befd80703279bcca88cd1",
+        "normalized": "d56febda2d62e89bbd570f413278f453e30a91003b4df4dd6e7f3afc7d50d126",
+        "n": 16
+      },
+      {
+        "case": [
+          "fit-source",
+          125
+        ],
+        "elapsed": 6.699571420999973,
+        "raw": "1e164a659f3bc1d94fbffed8e08355837df2ee90d35ce35d4a752ca3abc5a34d",
+        "normalized": "3fbb63ee863573593e6f85ca815145cfda4d2c6c82b60a64e46903e7ac3d49c7",
+        "n": 16
+      },
+      {
+        "case": [
+          "fit-source",
+          150
+        ],
+        "elapsed": 6.315645636999989,
+        "raw": "3a3056d9f9145dca8c68658a0047eaa448a9dbaa651498febdb215097c080474",
+        "normalized": "d2cc979bd40f427f82d1b4c25fc15e6b8ad9c85cbfc80075567d508506bc4234",
+        "n": 16
+      },
+      {
+        "case": [
+          "fit-source",
+          175
+        ],
+        "elapsed": 6.419386969000016,
+        "raw": "8b6c91928424e93743014c85af835a5c1571c70f1e16b3cbb420860d33b4a4b0",
+        "normalized": "55d7582605c53fb1887c781adb54f9ad0dec8a467d6a87c653b5deb35d52f9b1",
+        "n": 16
+      }
+    ]
+  },
+  {
+    "id": "B2",
+    "workers": 2,
+    "elapsed": 52.16374082700008,
+    "records": [
+      {
+        "case": [
+          "roadmap",
+          100
+        ],
+        "elapsed": 19.72062831800008,
+        "raw": "6de946dec234a4f29cf7a5d71f85871b64e7cbc0e2239e92b6af5d961b296ee1",
+        "normalized": "de7b252860b05756c04f6705ac165620065a21a6dc3aee4ab82285d82f85b3d1",
+        "n": 8
+      },
+      {
+        "case": [
+          "roadmap",
+          125
+        ],
+        "elapsed": 19.71099759899994,
+        "raw": "f7cacd0d1cc46fe7d92faa782b275297bc86ef8417ab987df88861ab9037b362",
+        "normalized": "d4cf47f56620f5fd8967aaebc8a5079db2612213f0fe0dd8d848c8a58a718139",
+        "n": 8
+      },
+      {
+        "case": [
+          "roadmap",
+          150
+        ],
+        "elapsed": 19.82535678399995,
+        "raw": "dc92ad629d3222c0911ec986e795bb25f517e7a7266dfb05a05f4ff48a561646",
+        "normalized": "e2c49b892647d28512cb8c9e6284ee1cc6a22dd853220e8abe89ee57995f706c",
+        "n": 8
+      },
+      {
+        "case": [
+          "roadmap",
+          175
+        ],
+        "elapsed": 19.89867082899991,
+        "raw": "da5a29df0215998a68aedafed9d8a8bf138c9abb450c6839f5730d83d1e395df",
+        "normalized": "4063a27ed738b0ab12c2c0dbb67edbca4206a7014471a4d355f1c9ecdb7be35c",
+        "n": 8
+      },
+      {
+        "case": [
+          "fit-source",
+          100
+        ],
+        "elapsed": 6.046877287999905,
+        "raw": "2dd21a922be47bb7157423d11ee57a980202240f366befd80703279bcca88cd1",
+        "normalized": "d56febda2d62e89bbd570f413278f453e30a91003b4df4dd6e7f3afc7d50d126",
+        "n": 16
+      },
+      {
+        "case": [
+          "fit-source",
+          125
+        ],
+        "elapsed": 6.233094686999948,
+        "raw": "1e164a659f3bc1d94fbffed8e08355837df2ee90d35ce35d4a752ca3abc5a34d",
+        "normalized": "3fbb63ee863573593e6f85ca815145cfda4d2c6c82b60a64e46903e7ac3d49c7",
+        "n": 16
+      },
+      {
+        "case": [
+          "fit-source",
+          150
+        ],
+        "elapsed": 6.321088017999955,
+        "raw": "3a3056d9f9145dca8c68658a0047eaa448a9dbaa651498febdb215097c080474",
+        "normalized": "d2cc979bd40f427f82d1b4c25fc15e6b8ad9c85cbfc80075567d508506bc4234",
+        "n": 16
+      },
+      {
+        "case": [
+          "fit-source",
+          175
+        ],
+        "elapsed": 6.306708409999828,
+        "raw": "8b6c91928424e93743014c85af835a5c1571c70f1e16b3cbb420860d33b4a4b0",
+        "normalized": "55d7582605c53fb1887c781adb54f9ad0dec8a467d6a87c653b5deb35d52f9b1",
+        "n": 16
+      }
+    ]
+  },
+  {
+    "id": "A2",
+    "workers": 1,
+    "elapsed": 105.73842869600003,
+    "records": [
+      {
+        "case": [
+          "roadmap",
+          100
+        ],
+        "elapsed": 19.997063746000094,
+        "raw": "6de946dec234a4f29cf7a5d71f85871b64e7cbc0e2239e92b6af5d961b296ee1",
+        "normalized": "de7b252860b05756c04f6705ac165620065a21a6dc3aee4ab82285d82f85b3d1",
+        "n": 8
+      },
+      {
+        "case": [
+          "roadmap",
+          125
+        ],
+        "elapsed": 19.92848196099999,
+        "raw": "f7cacd0d1cc46fe7d92faa782b275297bc86ef8417ab987df88861ab9037b362",
+        "normalized": "d4cf47f56620f5fd8967aaebc8a5079db2612213f0fe0dd8d848c8a58a718139",
+        "n": 8
+      },
+      {
+        "case": [
+          "roadmap",
+          150
+        ],
+        "elapsed": 20.002689564999855,
+        "raw": "dc92ad629d3222c0911ec986e795bb25f517e7a7266dfb05a05f4ff48a561646",
+        "normalized": "e2c49b892647d28512cb8c9e6284ee1cc6a22dd853220e8abe89ee57995f706c",
+        "n": 8
+      },
+      {
+        "case": [
+          "roadmap",
+          175
+        ],
+        "elapsed": 19.835097267000037,
+        "raw": "da5a29df0215998a68aedafed9d8a8bf138c9abb450c6839f5730d83d1e395df",
+        "normalized": "4063a27ed738b0ab12c2c0dbb67edbca4206a7014471a4d355f1c9ecdb7be35c",
+        "n": 8
+      },
+      {
+        "case": [
+          "fit-source",
+          100
+        ],
+        "elapsed": 6.608046641999863,
+        "raw": "2dd21a922be47bb7157423d11ee57a980202240f366befd80703279bcca88cd1",
+        "normalized": "d56febda2d62e89bbd570f413278f453e30a91003b4df4dd6e7f3afc7d50d126",
+        "n": 16
+      },
+      {
+        "case": [
+          "fit-source",
+          125
+        ],
+        "elapsed": 6.513774914000123,
+        "raw": "1e164a659f3bc1d94fbffed8e08355837df2ee90d35ce35d4a752ca3abc5a34d",
+        "normalized": "3fbb63ee863573593e6f85ca815145cfda4d2c6c82b60a64e46903e7ac3d49c7",
+        "n": 16
+      },
+      {
+        "case": [
+          "fit-source",
+          150
+        ],
+        "elapsed": 6.420713950999925,
+        "raw": "3a3056d9f9145dca8c68658a0047eaa448a9dbaa651498febdb215097c080474",
+        "normalized": "d2cc979bd40f427f82d1b4c25fc15e6b8ad9c85cbfc80075567d508506bc4234",
+        "n": 16
+      },
+      {
+        "case": [
+          "fit-source",
+          175
+        ],
+        "elapsed": 6.41863854799999,
+        "raw": "8b6c91928424e93743014c85af835a5c1571c70f1e16b3cbb420860d33b4a4b0",
+        "normalized": "55d7582605c53fb1887c781adb54f9ad0dec8a467d6a87c653b5deb35d52f9b1",
+        "n": 16
+      }
+    ]
+  }
+]

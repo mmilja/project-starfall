@@ -26,3 +26,7 @@ Inadmissible Stock utility shares early generic Stock stats branch, so actual Co
 ## Gameplay and CI
 
 No demonstrated secondary/terminal/reinforcement defect in audit, no balance or gameplay changes. Optional [authored sector lanes](RC7-C18-Authored-Sector-Lanes-Experiment.md): six original V10–V15 actual commands pass locally in 179.237s single two-lane observation, 24 paid clears + four bounded controls; five entire normalized logs match C7 native source, V12 differs only in recognized four Linux shutdown trailer lines (original exit permits resource warning, raw hash remains); no native or matched serial speedup claim. Three guard units pass. No extra hosted workflow or test removal. Native integrated qualification pending; no public release.
+
+## Exact hosted qualification and merge
+
+[PR #598](https://github.com/mmilja/project-starfall/pull/598) exact head `8480d1d10e5607c9f671c2a257a599253a32a0ee` merged as `56d4405a9fd07baa315285e54580f1705b651455`, exact main tree `27d054ada492fd0a6f4d0e399d4e265e913d3f07`. All seven required exact workflows, 43/43 jobs (24/24 full Windows), selector9538/0, focused13/13, exported7936/0, native8127/0, actual muted audition89/0, invalid Stock comparison8/8 and roadmap8/8, Results77/0, both actual C17 retirement checks true, 48 roots and 32 entry transitions. Optional aggregate timing telemetry unavailable; no timing claim. No new release.

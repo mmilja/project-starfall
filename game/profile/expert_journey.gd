@@ -409,6 +409,15 @@ func _build_briefing(scene:Node,route:String,draft:Dictionary,admit:Callable,ope
 			var denial:=Fit.inspect(_store,route,next,true)
 			info.text=CampaignFitView.utility_incompatibility(next,denial.reason) if not denial.ok else "Unavailable selected equipment. Select explicitly."
 			info.add_theme_color_override("font_color",ConsoleSkin.AMBER)
+			if Scope.cyclic_active():
+				# Refresh presentation from the actual locked selection, never
+				# the previous admitted fit. Admission and selected IDs stay.
+				CampaignFitView.utility_options(utility,_store,route,next)
+				CampaignFitView.refresh_path_cards(secondary,next,false)
+				CampaignFitView.refresh_path_cards(utility,next,true,_store.profile.owned_modules)
+				CampaignFitView.refresh_equipment_cards(rows,next,int(view.rank_control.value))
+				view.preview.set_draft(next)
+				if comparison.visible:comparison.text="Comparison unavailable: "+info.text
 			return {}
 		if current:
 			CampaignFitView.utility_options(utility,_store,route,next)

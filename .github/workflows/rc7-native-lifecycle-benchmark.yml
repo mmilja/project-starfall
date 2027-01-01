@@ -186,7 +186,7 @@ jobs:
           $code = $LASTEXITCODE
           $log | Write-Output
           $log | Out-File (Join-Path $capture 'practice-verification.log') -Encoding utf8
-          if ($code -ne 0 -or -not ($log | Select-String '^Q16 hands-on practice timed source, shield impact, rail and pause passed$') -or -not ($log | Select-String '^C14 optional briefing, all live Core practice beats, skip and no bank passed$') -or ($log | Select-String '^SCRIPT ERROR:|^ERROR:')) { throw 'Native practice UI verification failed' }
+          if ($code -ne 0 -or -not ($log | Select-String '^Q16 hands-on practice timed source, shield impact, rail and pause passed$') -or -not ($log | Select-String '^C14 optional briefing, all live Core practice beats, skip and no bank passed$') -or -not ($log | Select-String '^C19 PRIMARY WHEEL controls=true hold=true$') -or -not ($log | Select-String '^C20 STEERING wheel_controls=true wheel_coach=true conflict_controls=true conflict_coach=true$') -or ($log | Select-String '^SCRIPT ERROR:|^ERROR:')) { throw 'Native practice UI verification failed' }
           foreach ($name in @('practice-coach-steer-175.png','practice-coach-shield-feedback-175.png','practice-coach-conflict_primary_fire-175.png','practice-coach-conflict_secondary_fire-175.png')) {
             if (-not (Test-Path (Join-Path $capture $name))) { throw "Missing native practice capture: $name" }
           }
@@ -248,6 +248,101 @@ jobs:
               if (-not (Test-Path (Join-Path $capture "salvage-effect-$route-$scale.png"))) { throw "Missing effect capture: $route $scale" }
             }
           }
+      - name: Capture actual locked alternate preset presentation
+        if: matrix.mode == 'normal'
+        shell: pwsh
+        run: |
+          $profile = Join-Path $env:RUNNER_TEMP 'native-alternate-stale-profile'
+          $env:APPDATA=$profile; $env:XDG_DATA_HOME=$profile
+          $capture = Join-Path $env:RUNNER_TEMP 'lifecycle-evidence/native-ui'
+          $env:RC7_UI_CAPTURE_DIR=$capture; $env:PERF_FIXTURE=$env:PERF_GENERATED_PROFILE
+          New-Item -ItemType Directory -Force $profile,$capture | Out-Null
+          $script = (Resolve-Path tools/rc7_alternate_stale_preset_probe.gd).Path
+          $pack = Join-Path $env:RUNNER_TEMP 'lifecycle-pack/ProjectStarfall.pck'
+          $log = & "$env:GODOT_EXACT" --audio-driver Dummy --main-pack $pack --fixed-fps 60 --script $script 2>&1
+          $code=$LASTEXITCODE
+          $log | Write-Output
+          $log | Out-File (Join-Path $capture 'alternate-stale.log') -Encoding utf8
+          if ($code -ne 0 -or -not ($log | Select-String '^C25 LOCKED FIT cases=12 checks=322 failures=0$') -or ($log | Select-String '^SCRIPT ERROR:|^ERROR:')) { throw 'Native alternate locked preset verification failed' }
+          foreach ($kind in @('expert','bullet_campaign','expert_bullet_campaign')) {
+            if (-not (Test-Path (Join-Path $capture "alternate-stale-$kind.png"))) { throw "Missing locked preset capture: $kind" }
+          }
+      - name: Capture actual first-open warning preview after saved preference changes
+        if: matrix.mode == 'normal'
+        shell: pwsh
+        run: |
+          $profile = Join-Path $env:RUNNER_TEMP 'native-warning-first-open-profile'
+          $env:APPDATA=$profile; $env:XDG_DATA_HOME=$profile
+          $capture = Join-Path $env:RUNNER_TEMP 'lifecycle-evidence/native-ui'
+          $env:RC7_UI_CAPTURE_DIR=$capture; $env:PERF_FIXTURE=$env:PERF_GENERATED_PROFILE
+          New-Item -ItemType Directory -Force $profile,$capture | Out-Null
+          $script = (Resolve-Path tools/rc7_warning_first_open_probe.gd).Path
+          $pack = Join-Path $env:RUNNER_TEMP 'lifecycle-pack/ProjectStarfall.pck'
+          $log = & "$env:GODOT_EXACT" --audio-driver Dummy --main-pack $pack --fixed-fps 60 --script $script 2>&1
+          $code=$LASTEXITCODE
+          $log | Write-Output
+          $log | Out-File (Join-Path $capture 'warning-first-open.log') -Encoding utf8
+          if ($code -ne 0 -or -not ($log | Select-String '^C24 WARNING FIRST cases=12 checks=221 failures=0$') -or ($log | Select-String '^SCRIPT ERROR:|^ERROR:')) { throw 'Native warning first-open verification failed' }
+          foreach ($kind in @('keyboard','controller','pointer')) {
+            if (-not (Test-Path (Join-Path $capture "warning-first-open-$kind.png"))) { throw "Missing warning first-open capture: $kind" }
+          }
+      - name: Capture actual rebuilt comparison keyboard and controller reading
+        if: matrix.mode == 'normal'
+        shell: pwsh
+        run: |
+          $profile = Join-Path $env:RUNNER_TEMP 'native-comparison-return-profile'
+          $env:APPDATA=$profile; $env:XDG_DATA_HOME=$profile
+          $capture = Join-Path $env:RUNNER_TEMP 'lifecycle-evidence/native-ui'
+          $env:RC7_UI_CAPTURE_DIR=$capture; $env:PERF_FIXTURE=$env:PERF_GENERATED_PROFILE
+          New-Item -ItemType Directory -Force $profile,$capture | Out-Null
+          $script = (Resolve-Path tools/rc7_comparison_settings_return_probe.gd).Path
+          $pack = Join-Path $env:RUNNER_TEMP 'lifecycle-pack/ProjectStarfall.pck'
+          $log = & "$env:GODOT_EXACT" --audio-driver Dummy --main-pack $pack --fixed-fps 60 --script $script 2>&1
+          $code=$LASTEXITCODE
+          $log | Write-Output
+          $log | Out-File (Join-Path $capture 'comparison-return.log') -Encoding utf8
+          if ($code -ne 0 -or -not ($log | Select-String '^C23 COMPARISON RETURN cases=8 checks=145 failures=0$') -or ($log | Select-String '^SCRIPT ERROR:|^ERROR:')) { throw 'Native comparison return verification failed' }
+          foreach ($kind in @('keyboard','controller')) {
+            if (-not (Test-Path (Join-Path $capture "comparison-return-$kind.png"))) { throw "Missing comparison return capture: $kind" }
+          }
+      - name: Capture actual reserved control conflict feedback
+        if: matrix.mode == 'normal'
+        shell: pwsh
+        run: |
+          $profile = Join-Path $env:RUNNER_TEMP 'native-reserved-binding-profile'
+          $env:APPDATA=$profile; $env:XDG_DATA_HOME=$profile
+          $capture = Join-Path $env:RUNNER_TEMP 'lifecycle-evidence/native-ui'
+          $env:RC7_UI_CAPTURE_DIR=$capture; $env:PERF_FIXTURE=$env:PERF_GENERATED_PROFILE
+          New-Item -ItemType Directory -Force $profile,$capture | Out-Null
+          $script = (Resolve-Path tools/rc7_reserved_binding_probe.gd).Path
+          $pack = Join-Path $env:RUNNER_TEMP 'lifecycle-pack/ProjectStarfall.pck'
+          $log = & "$env:GODOT_EXACT" --audio-driver Dummy --main-pack $pack --fixed-fps 60 --script $script 2>&1
+          $code=$LASTEXITCODE
+          $log | Write-Output
+          $log | Out-File (Join-Path $capture 'reserved-binding.log') -Encoding utf8
+          if ($code -ne 0 -or -not ($log | Select-String '^C22 RESERVED BINDINGS cases=8 checks=84 failures=0$') -or ($log | Select-String '^SCRIPT ERROR:|^ERROR:')) { throw 'Native reserved binding verification failed' }
+          foreach ($kind in @('drill_restart','drill_hitboxes')) {
+            if (-not (Test-Path (Join-Path $capture "reserved-binding-$kind.png"))) { throw "Missing reserved binding capture: $kind" }
+          }
+      - name: Capture actual mixed-input salvage identities
+        if: matrix.mode == 'normal'
+        shell: pwsh
+        run: |
+          $profile = Join-Path $env:RUNNER_TEMP 'native-mixed-salvage-profile'
+          $env:APPDATA=$profile; $env:XDG_DATA_HOME=$profile
+          $capture = Join-Path $env:RUNNER_TEMP 'lifecycle-evidence/native-ui'
+          $env:RC7_UI_CAPTURE_DIR=$capture
+          New-Item -ItemType Directory -Force $profile,$capture | Out-Null
+          $script = (Resolve-Path tools/rc7_mixed_salvage_probe.gd).Path
+          $pack = Join-Path $env:RUNNER_TEMP 'lifecycle-pack/ProjectStarfall.pck'
+          $log = & "$env:GODOT_EXACT" --audio-driver Dummy --main-pack $pack --fixed-fps 60 --script $script 2>&1
+          $code=$LASTEXITCODE
+          $log | Write-Output
+          $log | Out-File (Join-Path $capture 'mixed-salvage.log') -Encoding utf8
+          if ($code -ne 0 -or -not ($log | Select-String '^C21 MIXED SALVAGE offers=12 failures=0$') -or ($log | Select-String '^SCRIPT ERROR:|^ERROR:')) { throw 'Native mixed-input salvage verification failed' }
+          foreach ($kind in @('keyboard','controller','pointer')) {
+            if (-not (Test-Path (Join-Path $capture "mixed-salvage-$kind.png"))) { throw "Missing mixed salvage capture: $kind" }
+          }
       - name: Capture actual Hive rig carrier and falling capsule captions
         if: matrix.mode == 'normal'
         shell: pwsh
@@ -285,6 +380,8 @@ jobs:
             $log | Write-Output
             $log | Out-File (Join-Path $capture "fit-source-$scale.log") -Encoding utf8
             if ($code -ne 0 -or -not ($log | Select-String '^FIT SOURCE READ failures=0$') -or ($log | Select-String '^SCRIPT ERROR:|^ERROR:') -or @($log | Select-String 'popup=true input_selected=true .* visible=true accessible=true bounds=true arrangement=true .* profile=true').Count -ne 16) { throw "Native fitting source proof failed at $scale" }
+            python tools/verify_rc7_fit_source_inventory.py --scale $scale (Join-Path $capture "fit-source-$scale.log")
+            if ($LASTEXITCODE -ne 0) { throw "Native fitting source inventory failed at $scale" }
           }
           foreach ($mode in @(0,1,2,3)) {
             foreach ($slot in @(0,1)) {

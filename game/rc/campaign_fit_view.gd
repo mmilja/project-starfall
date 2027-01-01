@@ -211,13 +211,18 @@ static func _install_comparison_reader(scroll:ScrollContainer,opener:Button,item
 
 # Reveal the start of a long comparison without stealing opener focus.
 # Do not move the fixed Launch/Back actions or reopen a collapsed disclosure.
-static func reveal_comparison_start(opener:Button,item:Label)->void:
-	if not is_instance_valid(opener) or not is_instance_valid(item):return
+static func ensure_comparison_reader(opener:Button,item:Label)->ScrollContainer:
+	if not is_instance_valid(opener) or not is_instance_valid(item):return null
 	var ancestor:Node=opener.get_parent()
 	while ancestor!=null and not ancestor is ScrollContainer:ancestor=ancestor.get_parent()
-	if not ancestor is ScrollContainer:return
+	if not ancestor is ScrollContainer:return null
 	var scroll:=ancestor as ScrollContainer
 	_install_comparison_reader(scroll,opener,item)
+	return scroll
+
+static func reveal_comparison_start(opener:Button,item:Label)->void:
+	var scroll:=ensure_comparison_reader(opener,item)
+	if scroll==null:return
 	var tree:=scroll.get_tree()
 	if tree==null:return
 	await tree.process_frame
@@ -417,6 +422,7 @@ static func refresh_equipment_cards(parent:Node,draft:Dictionary,rank:int)->void
 		var id:String=draft.gear.get(slot,"")
 		if id not in Fit.Modules.active_slot(slot):
 			summary.text="Unavailable saved module"
+			if is_instance_valid(picker) and current:picker.accessibility_description=summary.text
 			continue
 		match slot:
 			"primary":summary.text=Fit.Modules.EFFECTS.get(id,"")+"\nPreview: "+_primary_stats(id,rank)
@@ -639,7 +645,9 @@ static func utility_path_help(id: String, path: String) -> String:
 		Fit.Utility.Focus.ID: return "Tighten your projectile spread." if first else "Widen projectile spread as the utility ranks up."
 		Fit.Utility.Vector.ID: return "Bias projectiles with your sideways motion." if first else "Bias projectiles against your motion at higher utility ranks."
 		Fit.Utility.SHIELD: return "Collect shield pickups from farther away. No extra slot."
-		Fit.Utility.Induction.ID: return "Compatible stock secondary shots fly faster but lose reach at higher ranks." if first else "Compatible stock secondary shots gain reach but slow down at higher ranks."
+		Fit.Utility.Induction.ID:
+			if preload("res://rc/private_scope.gd").cyclic_active():return "At higher utility ranks, fast Stock shots have a shorter travel cap than B." if first else "At higher utility ranks, slower Stock shots have a longer travel cap than A."
+			return "Compatible stock secondary shots fly faster but lose reach at higher ranks." if first else "Compatible stock secondary shots gain reach but slow down at higher ranks."
 		Fit.Utility.FLUX: return "Weapon upgrades fall more slowly as the utility ranks up." if first else "Weapon upgrades fall faster at higher ranks."
 		Fit.Utility.SUPPLY: return "Secondary ammo falls more slowly." if first else "Secondary ammo falls faster and gains pickup reach as the utility ranks up."
 	return "No Core utility effect."
@@ -736,14 +744,33 @@ static func _secondary_stats(id:String,path:String)->String:
 	var f:Dictionary=model.get("firing",{})
 	match id:
 		"missile_burst":
-			if not model.is_empty():value+=" (±%d°, %dpx/s center)"%[int(model.rows[2].angle),int(model.rows[1].speed)]
-		"sweep_disc":value+=" (%dpx reach)"%int(model.get("reach",0))
-		"warden_missile_rack":value+=" (±%d° lock, %.2fs guidance)"%[int(f.get("half_angle",0)),float(f.get("guidance_delay",0))]
-		"relay_pod":value+=" (%dpx ahead, %.2fs delay)"%[int(f.get("anchor",0)),float(f.get("delay",0))]
-		"rail_capacitor":value+=" (%dpx/s, %.2fs delay)"%[int(f.get("speed",0)),float(f.get("lead",0))]
-		"interceptor_pod":value+=" (%dpx, ±%d°, %d bolts)"%[int(f.get("range",0)),roundi(rad_to_deg(float(f.get("half_angle",0)))),int(f.get("cap",0))]
-		"signal_dart":value+=" (%.1fs mark, %dpx/s)"%[float(f.get("mark_seconds",0)),int(f.get("speed",0))]
-		"anchor_shot":value+=" (%dpx ahead, %.2fs arm)"%[int(f.get("distance",0)),float(f.get("arm",0))]
+			if not model.is_empty():
+				value+=" (±%d°, %dpx/s center)"%[int(model.rows[2].angle),int(model.rows[1].speed)]
+				if preload("res://rc/private_scope.gd").cyclic_active():value+=" · %dpx/s outer"%int(model.rows[0].speed)
+		"sweep_disc":
+			value+=" (%dpx reach)"%int(model.get("reach",0))
+			if preload("res://rc/private_scope.gd").cyclic_active():value+=" · %dpx/s travel"%int(model.get("speed",0))
+		"warden_missile_rack":
+			if preload("res://rc/private_scope.gd").cyclic_active():
+				var delay:=float(f.get("guidance_delay",0))
+				var turn:=float(f.get("turn_rate",INF))
+				value+=" (±%d° lock, %s) · %dpx/s · %s"%[int(f.get("half_angle",0)),"immediate guidance" if is_zero_approx(delay) else "%.2fs guidance delay"%delay,int(f.get("speed",0)),"uncapped turn" if is_inf(turn) else "%d°/s turn cap"%roundi(rad_to_deg(turn))]
+			else:value+=" (±%d° lock, %.2fs guidance)"%[int(f.get("half_angle",0)),float(f.get("guidance_delay",0))]
+		"relay_pod":
+			value+=" (%dpx ahead, %.2fs delay)"%[int(f.get("anchor",0)),float(f.get("delay",0))]
+			if preload("res://rc/private_scope.gd").cyclic_active():value+=" · ±%.1f° fan"%rad_to_deg(float(f.get("spread",0)))
+		"rail_capacitor":
+			value+=" (%dpx/s, %.2fs delay)"%[int(f.get("speed",0)),float(f.get("lead",0))]
+			if preload("res://rc/private_scope.gd").cyclic_active() and float(f.get("lead",0))>0.0:value+=" · position and aim fixed on press"
+		"interceptor_pod":
+			value+=(" (%dpx, ±%d°, up to %d bolts)" if preload("res://rc/private_scope.gd").cyclic_active() else " (%dpx, ±%d°, %d bolts)")%[int(f.get("range",0)),roundi(rad_to_deg(float(f.get("half_angle",0)))),int(f.get("cap",0))]
+		"signal_dart":
+			value+=" (%.1fs mark, %dpx/s)"%[float(f.get("mark_seconds",0)),int(f.get("speed",0))]
+			if preload("res://rc/private_scope.gd").cyclic_active():value+=" · %d impact damage · +%d next eligible primary hit"%[int(f.get("on_launch_damage",0)),int(f.get("max_bonus",0))]
+		"anchor_shot":
+			value+=" (%dpx ahead, %.2fs arm)"%[int(f.get("distance",0)),float(f.get("arm",0))]
+			if preload("res://rc/private_scope.gd").cyclic_active():
+				value+=" · %.2fs active · %s%dpx line"%[float(f.get("active",0)),"up to " if f.get("bounded",false) else "",int(2.0*float(f.get("half_length",0)))]
 	return value
 
 static func _utility_stats(id:String,draft:Dictionary,owned:Array=[])->String:
@@ -762,12 +789,13 @@ static func _utility_stats(id:String,draft:Dictionary,owned:Array=[])->String:
 			label+=" (+%dpx weapon, +%dpx ammo/score)"%([Fit.Utility.REACH[4],2] if path=="A" else [2,Fit.Utility.REACH[4]])
 			if path=="A":label+= " · weapon fall %dpx/s"%int(Fit.Utility.FLUX_A[4]) if Fit.Utility.FLUX in owned else " · Flux upgrade recoverable"
 			else:label+= " · ammo fall %dpx/s"%int(Fit.Utility.SUPPLY_B[4]) if Fit.Utility.SUPPLY in owned else " · Supply upgrade recoverable"
-		Fit.Utility.Focus.ID:label+=" (%d%% pattern width)"%roundi(Fit.Utility.Focus.width(5,path)*100)
+		Fit.Utility.Focus.ID:
+			label+=(" (%d%% pattern-width factor)" if preload("res://rc/private_scope.gd").cyclic_active() else " (%d%% pattern width)")%roundi(Fit.Utility.Focus.width(5,path)*100)
 		Fit.Utility.Vector.ID:label+=" (%+.0f° heading at right steering)"%rad_to_deg(Fit.Utility.Vector.bias(5,path,1.0))
 		Fit.Utility.SHIELD:label+=" (+%dpx shield reach)"%Fit.Utility.SHIELD_REACH_B[4]
 		Fit.Utility.Induction.ID:
 			var t:=Fit.Utility.Induction.snapshot(draft.gear.secondary,5,path)
-			label+=" (%dpx/s, %dpx reach)"%[int(t.speed),int(t.range)]
+			label+=(" (%dpx/s, %dpx travel cap)" if preload("res://rc/private_scope.gd").cyclic_active() else " (%dpx/s, %dpx reach)")%[int(t.speed),int(t.range)]
 		Fit.Utility.FLUX:label+=" (%dpx/s weapon pickup)"%int((Fit.Utility.FLUX_A if path=="A" else Fit.Utility.FLUX_B)[4])
 		Fit.Utility.SUPPLY:label+=" (%dpx/s ammo pickup)"%int((Fit.Utility.SUPPLY_A if path=="A" else Fit.Utility.SUPPLY_B)[4])
 	return label
@@ -803,6 +831,6 @@ static func short_secondary_help(id: String) -> String:
 		"relay_pod": return "Deploys ahead, then fires three pulses."
 		"rail_capacitor": return "Pierces one ordinary enemy, stops on bosses."
 		"interceptor_pod": return "Clears nearby bolts in front of you."
-		"signal_dart": return "Marks a target for a follow-up primary hit."
+		"signal_dart": return "Marks one enemy or boss part for one eligible primary follow-up. Dart deals no damage." if preload("res://rc/private_scope.gd").cyclic_active() else "Marks a target for a follow-up primary hit."
 		"anchor_shot": return "An armed line catches the first enemy crossing."
 	return "Unavailable."

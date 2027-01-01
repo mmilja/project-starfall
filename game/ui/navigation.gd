@@ -542,17 +542,20 @@ func _bind_salvage_effect(terminal:Node,results:VBoxContainer,button:Button)->vo
 		results.resized.connect(_layout_salvage_effect.bind(results,detail),CONNECT_DEFERRED)
 		results.visibility_changed.connect(_refresh_salvage_effect.bind(results,detail))
 		detail.minimum_size_changed.connect(_layout_salvage_effect.bind(results,detail),CONNECT_DEFERRED)
-	button.focus_entered.connect(_show_salvage_effect.bind(results,detail,button))
-	button.mouse_entered.connect(_show_salvage_effect.bind(results,detail,button))
+	button.focus_entered.connect(_show_salvage_effect.bind(results,detail,button,false))
+	button.mouse_entered.connect(_show_salvage_effect.bind(results,detail,button,true))
 	button.mouse_exited.connect(_restore_salvage_effect.bind(results,detail))
 	button.visibility_changed.connect(_refresh_salvage_effect.bind(results,detail))
 
-func _show_salvage_effect(results:VBoxContainer,detail:PanelContainer,button:Button)->void:
+func _show_salvage_effect(results:VBoxContainer,detail:PanelContainer,button:Button,pointer_preview:=false)->void:
 	if not results.is_visible_in_tree() or not button.is_visible_in_tree() or button.disabled:return
 	var copy:=detail.get_node("Effect") as Label
 	var margin:=detail.get_theme_stylebox("panel").get_minimum_size().x
 	copy.size=Vector2(maxf(1,results.size.x-margin),0)
-	copy.text=button.accessibility_description
+	copy.text=button.text+"\n"+button.accessibility_description
+	var owner:=get_viewport().gui_get_focus_owner() as Button
+	if pointer_preview and owner!=null and owner!=button and owner.get_parent()==results and owner.is_visible_in_tree() and not owner.disabled:
+		copy.text="Pointer preview: "+button.text+"\n"+button.accessibility_description+"\nKeyboard/controller confirm: "+owner.text
 	detail.show()
 	_layout_salvage_effect.call_deferred(results,detail)
 
@@ -1078,6 +1081,8 @@ func _private_fit_briefing() -> void:
 		options.move_child(back,action_index+2)
 		_pin_fit_header(action_index+3)
 	_refresh_fit()
+	if _current_ceramic() and _compare_open:
+		CampaignFitView.ensure_comparison_reader(options.find_child("CompareEquippedFit",true,false) as Button,_private_fit_compare)
 	get_node("/root/Access").require_fresh_confirm()
 	source.grab_focus()
 
@@ -1347,8 +1352,8 @@ func _setting_row(parent: Control, title: String, help: String, widget: Control)
 	if widget is Button: widget.custom_minimum_size.y = roundi(40 * _scale_percent / 100.0)
 	row.add_child(widget)
 	if not binding_caption.is_empty():
-		widget.accessibility_description="Current binding: "+binding_caption+". Press to change."
-		widget.tooltip_text=title+" — "+binding_caption
+		widget.accessibility_description="Current binding: "+binding_caption+". Press to change."+(" "+help if not help.is_empty() else "")
+		widget.tooltip_text=title+" — "+binding_caption+(" — "+help if not help.is_empty() else "")
 		if widget.get_combined_minimum_size().x>binding_width:
 			UIScale.wrap_text(widget as Button,maxf(1.0,binding_width-widget.get_theme_stylebox("normal").get_minimum_size().x))
 
@@ -1589,7 +1594,13 @@ func _private_settings(page: String, focus_name: String) -> void:
 				binding.name = "Binding" + action.to_pascal_case()
 				binding.text = access.binding_label(_controls_action(action))
 				binding.pressed.connect(_capture.bind(action))
-				_setting_row(body, names[action], "", binding)
+				var binding_help:=""
+				if _current_ceramic() and action=="primary_fire" and binding.text!=access.binding_label(_controls_action(action),true):
+					binding_help="Wheel turns firing on/off in Toggle. Hold needs a held key or button."
+				elif _current_ceramic() and action in ["steer_left","steer_right"]:
+					if access.steering_inputs_overlap():binding_help="Shared steering inputs cancel. Assign distinct inputs or move the mouse."
+					elif binding.text!=access.binding_label(_controls_action(action),true) or access.binding_label(_controls_action(action),true)=="Unbound":binding_help="Steering needs a held key or button. Moving the mouse also works."
+				_setting_row(body, names[action], binding_help, binding)
 		"Accessibility":
 			_settings_section(body,"HUD & warnings","accessibility")
 			for key: String in ["High contrast","Warning outlines"]:
@@ -1698,11 +1709,15 @@ func _add_warning_preview(body: Control, values: Dictionary) -> void:
 	preview.name = "RailPreview"
 	preview.visual = values.duplicate(true)
 	body.add_child(preview)
+	var sample_flags:Dictionary={}
 	for key in ["High contrast", "Warning outlines"]:
 		var toggle := CheckButton.new()
 		toggle.text = "Preview " + key.to_lower()
 		toggle.button_pressed = values.get(key, false)
 		body.add_child(toggle)
+		if _current_ceramic():
+			toggle.name="Preview"+key.to_pascal_case()
+			sample_flags[key]=toggle
 		toggle.toggled.connect(func(on: bool):
 			preview.visual[key] = on
 			preview.queue_redraw())
@@ -1726,6 +1741,25 @@ func _add_warning_preview(body: Control, values: Dictionary) -> void:
 		if is_instance_valid(readout):readout.text="Sample brightness · %d%%"%roundi(level)
 		preview.visual["Background Brightness"] = level
 		preview.queue_redraw())
+
+	if _current_ceramic():
+		# First disclosure follows the actually saved settings. After that,
+		# sample-only controls remain independent, including across reopen.
+		var first_open:={"pending":true}
+		body.visibility_changed.connect(func():
+			if not body.visible or not body.is_visible_in_tree() or not first_open.pending:return
+			first_open.pending=false
+			var access:=get_node("/root/Access")
+			var saved:Dictionary=access.Preferences.sanitized(get_node("/root/LocalProfile").profile.settings)
+			for key:String in sample_flags:
+				var on:bool=access.Preferences.effective(saved,key)
+				(sample_flags[key] as CheckButton).set_pressed_no_signal(on)
+				preview.visual[key]=on
+			var brightness:float=access.Preferences.effective(saved,"Background Brightness")
+			sample.set_value_no_signal(brightness)
+			preview.visual["Background Brightness"]=brightness
+			if is_instance_valid(readout):readout.text="Sample brightness · %d%%"%roundi(brightness)
+			preview.queue_redraw())
 
 
 func _display_label(parent: Control, content: String) -> Label:
@@ -2052,6 +2086,10 @@ func _input(event: InputEvent) -> void:
 		var core_controls := _core_controls_active()
 		for action in get_node("/root/Access").ACTIONS:
 			if action != capture and event.is_action(_controls_action(action)):
+				if _current_ceramic() and action in ["drill_restart","drill_hitboxes"]:
+					_settings_feedback(("Restart sortie" if action=="drill_restart" else "Contact overlay")+" is reserved. Choose another input, or cancel with Esc / controller B.")
+					_ensure_settings_feedback_visible.call_deferred()
+					return
 				var caption:String={"steer_left":"Move left","steer_right":"Move right","primary_fire":"Primary weapon","secondary_fire":"Secondary weapon","drill_pause":"Pause / Resume"}.get(action,action.capitalize()) if _current_ceramic() else action.capitalize()
 				_settings_feedback("Already used by %s. Choose another input." % caption)
 				return

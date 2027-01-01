@@ -2,6 +2,8 @@ extends SceneTree
 const Store:=preload("res://profile/local_profile.gd")
 const Scope:=preload("res://rc/private_scope.gd")
 const Route:=preload("res://profile/campaign_route_contract.gd")
+const EXPECTED_HEADLESS_SEED_CHECKS:=7
+const EXPECTED_NATIVE_SEED_CHECKS:=9
 var failures:=0
 var checks:=0
 func _initialize()->void:call_deferred("verify")
@@ -67,5 +69,9 @@ func verify()->void:
 		DisplayServer.clipboard_set(old)
 		check(native_paste,"Actual native clipboard backend exercised")
 	check(store.profile==career and lab.store.profile==before,"Isolated typed and clipboard controls preserve profile")
+	var expected:=EXPECTED_HEADLESS_SEED_CHECKS if DisplayServer.get_name()=="headless" else EXPECTED_NATIVE_SEED_CHECKS
+	if checks!=expected:
+		failures+=1
+		printerr("LAB SEED INPUT FAIL exact assertion inventory expected=",expected," actual=",checks)
 	print("LAB SEED INPUT native_paste=",native_paste," checks=",checks," failures=",failures)
 	lab.queue_free();await frames();boot.queue_free();await frames();quit(failures)

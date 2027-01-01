@@ -53,6 +53,73 @@ jobs:
           test "$(grep -c '^RANK WHEEL ' "$RUNNER_TEMP/menu-ui.log")" -eq 104
           test "$(grep -c '^LAB SHIELD CHOICE scale=' "$RUNNER_TEMP/menu-ui.log")" -eq 4
           if grep -Eq '^SCRIPT ERROR:|^ERROR:' "$RUNNER_TEMP/menu-ui.log"; then exit 1; fi
+      - name: Verify actual locked alternate presets never retain stale fit presentation
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/alternate-stale-presentation-profile"
+          PERF_FIXTURE="$RUNNER_TEMP/menu-history.save" XDG_DATA_HOME="$RUNNER_TEMP/alternate-stale-presentation-profile" XDG_CONFIG_HOME="$RUNNER_TEMP/alternate-stale-presentation-profile" XDG_CACHE_HOME="$RUNNER_TEMP/alternate-stale-presentation-profile" \
+            "$GODOT_EXACT" --headless --main-pack "$RUNNER_TEMP/menu-pack/ProjectStarfall.pck" --script "$GITHUB_WORKSPACE/tools/rc7_alternate_stale_preset_probe.gd" 2>&1 | tee "$RUNNER_TEMP/alternate-stale-presentation.log"
+          grep -q '^C25 LOCKED FIT cases=12 checks=319 failures=0$' "$RUNNER_TEMP/alternate-stale-presentation.log"
+          test "$(grep -c '^C25 LOCKED FIT .*art=true info=true comparison=true$' "$RUNNER_TEMP/alternate-stale-presentation.log")" -eq 12
+          if grep -Eq '^SCRIPT ERROR:|^ERROR:' "$RUNNER_TEMP/alternate-stale-presentation.log"; then exit 1; fi
+      - name: Verify first-open warning preview uses current saved settings
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/warning-first-open-profile"
+          PERF_FIXTURE="$RUNNER_TEMP/menu-history.save" XDG_DATA_HOME="$RUNNER_TEMP/warning-first-open-profile" XDG_CONFIG_HOME="$RUNNER_TEMP/warning-first-open-profile" XDG_CACHE_HOME="$RUNNER_TEMP/warning-first-open-profile" \
+            "$GODOT_EXACT" --headless --main-pack "$RUNNER_TEMP/menu-pack/ProjectStarfall.pck" --script "$GITHUB_WORKSPACE/tools/rc7_warning_first_open_probe.gd" 2>&1 | tee "$RUNNER_TEMP/warning-first-open.log"
+          grep -q '^C24 WARNING FIRST cases=12 checks=218 failures=0$' "$RUNNER_TEMP/warning-first-open.log"
+          test "$(grep -c '^C24 WARNING FIRST .*flags=true brightness=true$' "$RUNNER_TEMP/warning-first-open.log")" -eq 12
+          if grep -Eq '^SCRIPT ERROR:|^ERROR:' "$RUNNER_TEMP/warning-first-open.log"; then exit 1; fi
+      - name: Verify actual specialist secondary path effects
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/specialist-preview-profile"
+          XDG_DATA_HOME="$RUNNER_TEMP/specialist-preview-profile" XDG_CONFIG_HOME="$RUNNER_TEMP/specialist-preview-profile" XDG_CACHE_HOME="$RUNNER_TEMP/specialist-preview-profile" \
+            "$GODOT_EXACT" --headless --main-pack "$RUNNER_TEMP/menu-pack/ProjectStarfall.pck" --fixed-fps 60 --script "$GITHUB_WORKSPACE/tools/rc7_specialist_preview_probe.gd" 2>&1 | tee "$RUNNER_TEMP/specialist-preview.log"
+          grep -q '^RC7 SPECIALIST PREVIEW failures=0$' "$RUNNER_TEMP/specialist-preview.log"
+          if grep -Eq '^SCRIPT ERROR:|^ERROR:' "$RUNNER_TEMP/specialist-preview.log"; then exit 1; fi
+      - name: Verify actual rebuilt comparison reading after Settings
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/comparison-return-profile"
+          PERF_FIXTURE="$RUNNER_TEMP/menu-history.save" XDG_DATA_HOME="$RUNNER_TEMP/comparison-return-profile" XDG_CONFIG_HOME="$RUNNER_TEMP/comparison-return-profile" XDG_CACHE_HOME="$RUNNER_TEMP/comparison-return-profile" \
+            "$GODOT_EXACT" --headless --main-pack "$RUNNER_TEMP/menu-pack/ProjectStarfall.pck" --script "$GITHUB_WORKSPACE/tools/rc7_comparison_settings_return_probe.gd" 2>&1 | tee "$RUNNER_TEMP/comparison-return.log"
+          grep -q '^C23 COMPARISON RETURN cases=8 checks=143 failures=0$' "$RUNNER_TEMP/comparison-return.log"
+          test "$(grep -c '^C23 COMPARISON RETURN .*installed=true long=true contiguous=true' "$RUNNER_TEMP/comparison-return.log")" -eq 8
+          if grep -Eq '^SCRIPT ERROR:|^ERROR:' "$RUNNER_TEMP/comparison-return.log"; then exit 1; fi
+      - name: Verify actual four-scale missile preview tradeoffs
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/missile-preview-profile"
+          XDG_DATA_HOME="$RUNNER_TEMP/missile-preview-profile" XDG_CONFIG_HOME="$RUNNER_TEMP/missile-preview-profile" XDG_CACHE_HOME="$RUNNER_TEMP/missile-preview-profile" \
+            "$GODOT_EXACT" --headless --main-pack "$RUNNER_TEMP/menu-pack/ProjectStarfall.pck" --fixed-fps 60 --script "$GITHUB_WORKSPACE/tools/rc7_missile_preview_probe.gd" 2>&1 | tee "$RUNNER_TEMP/missile-preview.log"
+          grep -q '^RC7 MISSILE PREVIEW failures=0$' "$RUNNER_TEMP/missile-preview.log"
+          if grep -Eq '^SCRIPT ERROR:|^ERROR:' "$RUNNER_TEMP/missile-preview.log"; then exit 1; fi
+      - name: Verify actual reserved control conflict and cancellation
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/reserved-binding-profile"
+          PERF_FIXTURE="$RUNNER_TEMP/menu-history.save" XDG_DATA_HOME="$RUNNER_TEMP/reserved-binding-profile" XDG_CONFIG_HOME="$RUNNER_TEMP/reserved-binding-profile" XDG_CACHE_HOME="$RUNNER_TEMP/reserved-binding-profile" \
+            "$GODOT_EXACT" --headless --main-pack "$RUNNER_TEMP/menu-pack/ProjectStarfall.pck" --script "$GITHUB_WORKSPACE/tools/rc7_reserved_binding_probe.gd" 2>&1 | tee "$RUNNER_TEMP/reserved-binding.log"
+          grep -q '^C22 RESERVED BINDINGS cases=8 checks=82 failures=0$' "$RUNNER_TEMP/reserved-binding.log"
+          test "$(grep -c '^C22 RESERVED .*truthful=true$' "$RUNNER_TEMP/reserved-binding.log")" -eq 8
+          if grep -Eq '^SCRIPT ERROR:|^ERROR:' "$RUNNER_TEMP/reserved-binding.log"; then exit 1; fi
+      - name: Verify actual four-scale utility preview effects
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/utility-preview-profile"
+          XDG_DATA_HOME="$RUNNER_TEMP/utility-preview-profile" XDG_CONFIG_HOME="$RUNNER_TEMP/utility-preview-profile" XDG_CACHE_HOME="$RUNNER_TEMP/utility-preview-profile" \
+            "$GODOT_EXACT" --headless --main-pack "$RUNNER_TEMP/menu-pack/ProjectStarfall.pck" --fixed-fps 60 --script "$GITHUB_WORKSPACE/tools/rc7_utility_preview_probe.gd" 2>&1 | tee "$RUNNER_TEMP/utility-preview.log"
+          grep -q '^RC7 UTILITY PREVIEW failures=0$' "$RUNNER_TEMP/utility-preview.log"
+          if grep -Eq '^SCRIPT ERROR:|^ERROR:' "$RUNNER_TEMP/utility-preview.log"; then exit 1; fi
       - name: Verify repeated physical acceptance during actual pending preparation
         shell: bash
         run: |
@@ -92,6 +159,26 @@ jobs:
           test "$(grep -c '^C18 STOCK .*unavailable=true$' "$RUNNER_TEMP/invalid_stock_comparison.log")" -eq 8
           grep -q '^RC7 ROADMAP FOCUS failures=0$' "$RUNNER_TEMP/roadmap_focus.log"
           test "$(grep -c '^C18 ROADMAP .*ok=true$' "$RUNNER_TEMP/roadmap_focus.log")" -eq 8
+      - name: Verify actual Relay Pod pulse-fan path preview
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/relay-fan-profile"
+          XDG_DATA_HOME="$RUNNER_TEMP/relay-fan-profile" XDG_CONFIG_HOME="$RUNNER_TEMP/relay-fan-profile" XDG_CACHE_HOME="$RUNNER_TEMP/relay-fan-profile" \
+            "$GODOT_EXACT" --headless --main-pack "$RUNNER_TEMP/menu-pack/ProjectStarfall.pck" --script "$GITHUB_WORKSPACE/tools/rc7_relay_fan_probe.gd" 2>&1 | tee "$RUNNER_TEMP/relay-fan.log"
+          grep -q '^RC7 RELAY FAN failures=0$' "$RUNNER_TEMP/relay-fan.log"
+          test "$(grep -c '^C20 RELAY .*truthful=true$' "$RUNNER_TEMP/relay-fan.log")" -eq 12
+          if grep -Eq '^SCRIPT ERROR:|^ERROR:' "$RUNNER_TEMP/relay-fan.log"; then exit 1; fi
+      - name: Verify actual admitted Induction travel cap and speed preview
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/induction-cap-profile"
+          XDG_DATA_HOME="$RUNNER_TEMP/induction-cap-profile" XDG_CONFIG_HOME="$RUNNER_TEMP/induction-cap-profile" XDG_CACHE_HOME="$RUNNER_TEMP/induction-cap-profile" \
+            "$GODOT_EXACT" --headless --main-pack "$RUNNER_TEMP/menu-pack/ProjectStarfall.pck" --script "$GITHUB_WORKSPACE/tools/rc7_induction_cap_probe.gd" 2>&1 | tee "$RUNNER_TEMP/induction-cap.log"
+          grep -q '^RC7 INDUCTION CAP failures=0$' "$RUNNER_TEMP/induction-cap.log"
+          test "$(grep -c '^C19 INDUCTION .*truthful=true$' "$RUNNER_TEMP/induction-cap.log")" -eq 8
+          if grep -Eq '^SCRIPT ERROR:|^ERROR:' "$RUNNER_TEMP/induction-cap.log"; then exit 1; fi
       - name: Verify actual settings slider preview and persistence
         shell: bash
         run: |
@@ -146,6 +233,8 @@ jobs:
             "$GODOT_EXACT" --headless --main-pack "$RUNNER_TEMP/menu-pack/ProjectStarfall.pck" --fixed-fps 60 --script "$GITHUB_WORKSPACE/tools/c14_core_practice_smoke.gd" 2>&1 | tee "$RUNNER_TEMP/current-practice.log"
           grep -q '^Q16 hands-on practice timed source, shield impact, rail and pause passed$' "$RUNNER_TEMP/current-practice.log"
           grep -q '^C14 optional briefing, all live Core practice beats, skip and no bank passed$' "$RUNNER_TEMP/current-practice.log"
+          grep -q '^C19 PRIMARY WHEEL controls=true hold=true$' "$RUNNER_TEMP/current-practice.log"
+          grep -q '^C20 STEERING wheel_controls=true wheel_coach=true conflict_controls=true conflict_coach=true$' "$RUNNER_TEMP/current-practice.log"
           if grep -Eq '^SCRIPT ERROR:|^ERROR:' "$RUNNER_TEMP/current-practice.log"; then exit 1; fi
       - name: Verify identical synthesized sound cues
         shell: bash
@@ -256,6 +345,24 @@ jobs:
             "$GODOT_EXACT" --headless --main-pack "$RUNNER_TEMP/menu-pack/ProjectStarfall.pck" --fixed-fps 60 --script "$GITHUB_WORKSPACE/tools/rc7_salvage_effect_probe.gd" 2>&1 | tee "$RUNNER_TEMP/salvage-effect.log"
           grep -q '^RC7 SALVAGE EFFECT UI offers=8 failures=0$' "$RUNNER_TEMP/salvage-effect.log"
           if grep -Eq '^SCRIPT ERROR:|^ERROR:' "$RUNNER_TEMP/salvage-effect.log"; then exit 1; fi
+      - name: Verify actual mixed-input salvage preview and confirm identities
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/mixed-salvage-profile"
+          XDG_DATA_HOME="$RUNNER_TEMP/mixed-salvage-profile" XDG_CONFIG_HOME="$RUNNER_TEMP/mixed-salvage-profile" XDG_CACHE_HOME="$RUNNER_TEMP/mixed-salvage-profile" \
+            "$GODOT_EXACT" --headless --main-pack "$RUNNER_TEMP/menu-pack/ProjectStarfall.pck" --fixed-fps 60 --script "$GITHUB_WORKSPACE/tools/rc7_mixed_salvage_probe.gd" 2>&1 | tee "$RUNNER_TEMP/mixed-salvage.log"
+          grep -q '^C21 MIXED SALVAGE offers=12 failures=0$' "$RUNNER_TEMP/mixed-salvage.log"
+          if grep -Eq '^SCRIPT ERROR:|^ERROR:' "$RUNNER_TEMP/mixed-salvage.log"; then exit 1; fi
+      - name: Verify actual four-scale secondary tradeoff details
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/secondary-tradeoff-profile"
+          XDG_DATA_HOME="$RUNNER_TEMP/secondary-tradeoff-profile" XDG_CONFIG_HOME="$RUNNER_TEMP/secondary-tradeoff-profile" XDG_CACHE_HOME="$RUNNER_TEMP/secondary-tradeoff-profile" \
+            "$GODOT_EXACT" --headless --main-pack "$RUNNER_TEMP/menu-pack/ProjectStarfall.pck" --fixed-fps 60 --script "$GITHUB_WORKSPACE/tools/rc7_secondary_tradeoff_probe.gd" 2>&1 | tee "$RUNNER_TEMP/secondary-tradeoff.log"
+          grep -q '^RC7 SECONDARY TRADEOFF failures=0$' "$RUNNER_TEMP/secondary-tradeoff.log"
+          if grep -Eq '^SCRIPT ERROR:|^ERROR:' "$RUNNER_TEMP/secondary-tradeoff.log"; then exit 1; fi
       - name: Verify all equipment recovery roadmap rows remain readable by keyboard and controller
         shell: bash
         run: |
@@ -267,6 +374,7 @@ jobs:
               "$GODOT_EXACT" --headless --main-pack "$RUNNER_TEMP/menu-pack/ProjectStarfall.pck" --script "$GITHUB_WORKSPACE/tools/rc7_roadmap_reading_probe.gd" -- "$scale" 2>&1 | tee "$p/probe.log"
             grep -q '^ROADMAP READ failures=0$' "$p/probe.log"
             test "$(grep -c 'seen=22 total=22 focus=22 reverse=true filter=true fixed=true profile=true' "$p/probe.log")" = 8
+            python tools/verify_rc7_fit_source_inventory.py --kind roadmap --scale "$scale" "$p/probe.log"
             if grep -Eq '^SCRIPT ERROR:|^ERROR:' "$p/probe.log"; then exit 1; fi
           done
       - name: Verify genuine long fitting presets remain bounded, distinguishable and accessible
@@ -280,6 +388,7 @@ jobs:
               "$GODOT_EXACT" --headless --main-pack "$RUNNER_TEMP/menu-pack/ProjectStarfall.pck" --script "$GITHUB_WORKSPACE/tools/rc7_fit_source_reading_probe.gd" -- "$scale" 2>&1 | tee "$p/probe.log"
             grep -q '^FIT SOURCE READ failures=0$' "$p/probe.log"
             test "$(grep -c 'popup=true input_selected=true .* visible=true accessible=true bounds=true arrangement=true .* profile=true' "$p/probe.log")" = 16
+            python tools/verify_rc7_fit_source_inventory.py --scale "$scale" "$p/probe.log"
             if grep -Eq '^SCRIPT ERROR:|^ERROR:' "$p/probe.log"; then exit 1; fi
           done
       - name: Verify actual isolated Lab rejects silently truncated seed input

@@ -76,7 +76,7 @@ func save(settings: Dictionary) -> bool:
 	return true
 
 
-func binding_label(action: StringName) -> String:
+func binding_label(action: StringName, holdable_only := false) -> String:
 	var labels := PackedStringArray()
 	for event: InputEvent in InputMap.action_get_events(action):
 		var label := event.as_text()
@@ -85,6 +85,7 @@ func binding_label(action: StringName) -> String:
 		if event is InputEventKey:
 			label = label.trim_suffix(" (Physical)").trim_suffix(" - Physical")
 		if event is InputEventMouseButton:
+			if holdable_only and event.button_index in [MOUSE_BUTTON_WHEEL_UP,MOUSE_BUTTON_WHEEL_DOWN,MOUSE_BUTTON_WHEEL_LEFT,MOUSE_BUTTON_WHEEL_RIGHT]:continue
 			match event.button_index:
 				MOUSE_BUTTON_LEFT: label = "Left mouse"
 				MOUSE_BUTTON_RIGHT: label = "Right mouse"
@@ -98,6 +99,15 @@ func binding_label(action: StringName) -> String:
 		if label not in labels:
 			labels.append(label)
 	return "Unbound" if labels.is_empty() else " / ".join(labels)
+
+
+# Legacy profile inputs may overlap despite current capture preventing it.
+# Describe actual mapping only; never rewrite or suppress a binding.
+func steering_inputs_overlap()->bool:
+	for a:InputEvent in InputMap.action_get_events(&"steer_left"):
+		for b:InputEvent in InputMap.action_get_events(&"steer_right"):
+			if a.is_match(b,true) or b.is_match(a,true):return true
+	return false
 
 
 func reset_page(page: String) -> bool:
