@@ -552,7 +552,7 @@ All56 CI method invocations passed (4 parser,9 boot,21 certificate including4 or
 
 ## Cycle 13 — actual source residency, Crossline lane controls, record-rejection feedback and timing integrity
 
-Status: exact cumulative preparation, **unqualified pending integrated local verification and later mandatory full gate**. Base C12 final 5f4e6bac1619729923a75566f8e2b3c706ceffcf, exact scoped child deltas from 968e0434d7f7119382a25b935c6224fcd18ac724. C11+C12 independent later qualification; C9+C10 #605 checkpoint not altered. Expected game 7a404202fb776cbf29a44b0f836b8a6e694e3333.
+Status: exact cumulative preparation, locally verified; **mandatory full gate pending**. Base C12 final 5f4e6bac1619729923a75566f8e2b3c706ceffcf, exact scoped child deltas from 968e0434d7f7119382a25b935c6224fcd18ac724. C11+C12 independent later qualification; C9+C10 #605 checkpoint not altered. Expected game 7a404202fb776cbf29a44b0f836b8a6e694e3333.
 
 - Runtime [actual lifecycle residency](Starfall-Measurable-Cycle-13-Runtime.md): eight actual repeated same-page fitting/launch/return transitions on genuine prior certified same-source pack; old scene/references retire, same visible Campaign state, stable late resource/object/texture counts. Normal settled static136.134MiB/RSS298.117MiB; EBH138.080/296.230; no accumulating sampled live source/scene leak nor justified cache purging. Initial static vs physical RSS scope differs; no allocator/physical hardware claim.
 - Gameplay [Crossline lane controls](Starfall-Measured-Cycle-13-Crossline-Lane-Evidence.md):12 genuine earlier clean selected flights all fatal, exact paired prior receipts; alternate geometry did not resolve failures. No retune or pilot policy promotion.
@@ -560,6 +560,38 @@ Status: exact cumulative preparation, **unqualified pending integrated local ver
 - CI [actual timing integrity](Starfall-Measurable-Cycle-13-CI-Evidence.md): all43 actual corrected #604 job receipt identities, strict 13-phase ordered package timing/containment, actual lifecycle marker windows,11 malformed prior accepted controls now reject. Prior actual #601–604 native reports exact. No mandatory scheduling/gate change or native speed improvement claim.
 
 Final integrated actual matching game export/verification follows; mandatory original gates remain independent.
+
+### C13 exact integrated local verification
+
+Fresh exact initial source `ceb2c9f7f017a150a5a6400243772db280c6414f`, tree `893cb8bc06ac95013a69ca534aace802c37ed99f`, game `7a404202fb776cbf29a44b0f836b8a6e694e3333`, matching official Godot 4.7.2 stable ed1daf0bf. Fresh actual isolated pack SHA256 `b89bcccf1385c51797d8a0d98f0eefc1db78e900f94235d6ea01871b6d40a584`; real Normal Entry+distinct Retry Q2236/rank3/Classic and exact isolated manifest pass; both console and entry clean SHA256 `5be2e62810fdff4c3aa9b94cc12ae1627472f0842751483875268ea9df5446f4`. No current native Windows claim.
+
+15 fresh actual clean integrated probe processes all exit0, no error/warning diagnostics, including all411 new dedicated checks, original full7936+104 rank-wheel/4 shield-choice and rank924/0 cap8. All seven C13 dedicated raw logs byte-identical independent C13 UI candidate. Exact actual genuine rejected historical root and true accepted storage recovery controls, unchanged authorization and original real receipt; no new persistent authority or eligibility. Actual prior C12 pending cancel303, C11 replay170 (all high-scale correctly visible), C9 repeat237/rebind358, C7 Results Return278 and actual preset/profile/retirement remain green. Other earlier inherited exact proofs explicitly historical on respective tested game, not fresh C13 runs.
+
+| Probe | Final actual marker | SHA256 |
+| --- | --- | --- |
+| reject-expert | ACTUAL COLLISION FEEDBACK mode=expert ui_checks=37 failures=0 full_source_q=2283 seconds=203.467 | e3bc98d5ab42c14ef3b2215bae8b1559491716769098d71cefc0383d26e54d42 |
+| reject-bullet_campaign | ACTUAL COLLISION FEEDBACK mode=bullet_campaign ui_checks=37 failures=0 full_source_q=2708 seconds=229.333 | 01744a383d4e27b11e10f45c46972d9bb05b4f79533496b27b43707e36bbc73a |
+| reject-expert_bullet_campaign | ACTUAL COLLISION FEEDBACK mode=expert_bullet_campaign ui_checks=37 failures=0 full_source_q=3209 seconds=242.083 | 7d0e6e7efe4fb11a7ef47ab6293223b396c8d593475e5c35cc3a886884c3817f |
+| modal-expert | ACTUAL ALT REPLAY BANK mode=expert ui_checks=56 failures=0 full_source_q=2283 seconds=202.383 | 3bf6dfda2eaf0215692c264876cecd2c63c1bc36c546013e80840a55934b2fac |
+| audio-cancel | ACTUAL PRACTICE PAUSE RETURN cases=4 checks=146 failures=0 | be090fcdb7fd49c765022826e99b08578fad4df288d672a2463aa4a14384de28 |
+| modal-bullet_campaign | ACTUAL ALT REPLAY BANK mode=bullet_campaign ui_checks=49 failures=0 full_source_q=2708 seconds=243.6 | 61965140d39d085a7cac4aab863dfcfc9932e64271dbafe9bef2335efaeca476 |
+| rank-cache | TIER VISUAL CACHE checks=924 failures=0 cache_size=8 | f6142ff280d58753087ec6a94c6cc1aab8d1fec21a8244ba060518c980657009 |
+| modal-expert_bullet_campaign | ACTUAL ALT REPLAY BANK mode=expert_bullet_campaign ui_checks=49 failures=0 full_source_q=3209 seconds=244.217 | 5f1d1700de1ba7c90b754a4168108f2887c1aefeccb7da7c65c62140258a9b60 |
+| pending-exit | ACTUAL LAB REPEAT RETURN cases=4 checks=303 failures=0 | 459eb9e5c2d2cd53b0c9f41b4329297fabb3a54e1ba5724f179bd58c80795d83 |
+| full-ui | CAMPAIGN TABS checks=7936 failures=0 | f3277e292f262d4ed659595e595cc566a153d36f024ab2bee51cfada8e2832f7 |
+| lab-repeat | ACTUAL LAB REPEAT RETURN cases=4 checks=237 failures=0 | e62814dc3c40045b6306451037153a3bd53f1a9edd6358127dbbfa419a720e8d |
+| replay-return | ACTUAL LATER REPLAY RETURN cases=10 checks=170 failures=0 | eef0ff60f5d4179ad0d056d1e0fcf5f4d1541443c7b9c4d65f5b4a5e621f0c86 |
+| paused-rebind | ACTUAL PAUSED REBIND RESUME cases=8 checks=358 failures=0 | d1dfb95b7ea3d5cb4fe81d03faf9b663faabe5ad0ecf5579bf40942efc5cd5ff |
+| result-return | ACTUAL RESULT RETURN cases=16 checks=278 failures=0 | 524ea493b8d16a361b32df298110c8635323007f1d1adb9c1434cda118bb7e6b |
+| results | RC7 RESULT AND PRESET failures=0 | 12458697a18cc46c31f79632006c8e12b6d86e1bb40212a1b23b5a70365048ae |
+
+Fresh current matching-pack two actual original runtime source arms (Normal Orbital and EBH Final Armada) exact prior root alternation/Q/rank/source/receipt/alias/profile and zero returned source references, strict clean logs `c406a87a44d42eaab9f066ea9bb38ba921cf2150db8d521f13284b05313e9d8d` and `6a3b30d188bb850371f434f77e127bfd9932ca8f98e7add795ab596a2a41cc18`. Prior independent real C13 diagnostic on authenticated C11 same-source certified pack (prior game tree, never relabelled): eight actual streamed same-visible-page lifecycles, exact fresh graph identities and receipts, same 15 visible controls/63 returned nodes, source references retired, sampled object/path/audio/cache counts stable. Fresh replay of those exact prior raw logs yields byte-identical full report SHA256 `854d57bf9ddff5bb7f3771d19771eaf3830035a1221f4c6f7eb4476bd8b8cdac`. C13 game change only result feedback; no reason to repeat costly full certified source generation for this optional local residency proof. All original full native qualification still required. No allocator cause or speed claim.
+
+Gameplay 12 earlier actual selected Crossline flights replay paired with prior C12 exact receipts, three unit methods pass, report SHA256 `676c53030dc219fff0a5a5cf2d3040721c9e21373e6d9da7d903793192cd799a`. Six pairs all fatal; no improved settled Q, no production retune or diagnostic policy promotion. Prior game evidence, not new C13 game flights.
+
+CI actual #604 entire43 distinct prior native job receipt observation revalidated with current optional report and exact prior summary, 4 original complete critical raw logs independently rehash byte-for-byte (native413 timestamp rows, Bullet Normal8249, full campaign3687, private package10019). Complete numeric receipt replay SHA256 `6e9bf827e4d32b3725039eda679de5043747719a3a99df8be2d5c15c76894eab`, exact #603/#604 comparison `ad7726afcb6c6c838323f082aab55916c612a7aee09adda79e5c3041c486deea`, exact raw #604 native observation `d8c3472c97e212e19808dd390543896da5356f0dcc0898d69cd1298b5e642d27`. Replayed actual original #601/#602/#603 decoded native logs with current stricter parser too; all prior fields exactly equal. Eleven actual receipt-derived malformed controls reject, no timing filter/gate removal. Four critical raw logs directly rechecked, not claim all43 raw log bodies reprocessed locally; earlier authorized connector collection supplies all43 distinct raw hashes and marker projections.
+
+All73 CI unit method invocations passed (17 C13 targeted,56 previous incl4 original boot duplicate methods) plus3 gameplay;69 distinct CI methods. Selector9538 comparisons+11/5 controls; exact prepared #605 head68dbf9fe...→current cumulative C11–13 selects13 focus/full_required=true. Corrected #604 fixture and workflows, original tier smoke and retirement unchanged byte-for-byte. #605 separate qualification; no PR/hosted/release here. Final C13 locally verified.
 
 ## Remaining cycles
 
