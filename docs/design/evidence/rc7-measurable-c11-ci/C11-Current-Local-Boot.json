@@ -1,0 +1,136 @@
+{
+  "build": {
+    "commit": "2e7ac46196b2b6d8ec31f05a1944623778c4a2e0",
+    "tree": "8aaf62f116ee613f1685620932c65e5f786eb5d8",
+    "game_tree": "d9e7211fc23a9e1ba411221d01476455a02081af",
+    "engine": "4.7.2.stable.official.ed1daf0bf",
+    "candidate": "RC7-L42-Cyclic",
+    "pressure_revision": 20,
+    "banking_profile": "Project Starfall RC7 L42 Cyclic",
+    "pack_sha256": "b166dcf9098fd68c69d1521ed95a4cedfb0722850e5b12c77b98aa2e4488d47a",
+    "native_windows_entry_verified": false,
+    "balance_target_met": false,
+    "human_balance_qualified": false,
+    "certified_sources": null,
+    "isolated_export_entry_verified": true
+  },
+  "engine_sha256": "8d106cbe6144c2dc7e881d61d2429c1a8a76e6b22ef48bd5e48dcf934953f71e",
+  "fixture_sha256": "183aeaf6c3b7c8edd3bbfd0b718fa1324ca622dfab71092e4c4d51277fc5a25b",
+  "scope": "Matching Linux headless editor fallback actual process boot; not Windows native timing; no speed claim.",
+  "samples": [
+    {
+      "index": 0,
+      "populated": false,
+      "populated_profile_unchanged": null,
+      "isolated_save_exists": true,
+      "isolated_save_sha256": "7ac494a831d46f35858ced925a5b5f2de0ed31812b737d53cc657ad8abec93a0",
+      "raw_log_sha256": "965918a381cddbe86d6fa9ad0d2ac1b3217c63286c2763fd04cdc1261b14029f",
+      "raw_log": "Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org\n\nR01 PRIVATE CORE READY: isolated settings and campaign; live Core entry\nRC7 TITLE FRAME READY: deferred combat offer\n",
+      "observation": {
+        "first_log_observed_ms": 113.117276,
+        "renderer_observed_ms": null,
+        "entry_observed_ms": 2398.253919,
+        "renderer_line": null,
+        "angle_fallback": false,
+        "ready_observed_ms": 2398.253919,
+        "ready_observed_while_running": true,
+        "exit_observed_ms": 2932.640588
+      }
+    },
+    {
+      "index": 1,
+      "populated": true,
+      "populated_profile_unchanged": true,
+      "isolated_save_exists": true,
+      "isolated_save_sha256": "183aeaf6c3b7c8edd3bbfd0b718fa1324ca622dfab71092e4c4d51277fc5a25b",
+      "raw_log_sha256": "965918a381cddbe86d6fa9ad0d2ac1b3217c63286c2763fd04cdc1261b14029f",
+      "raw_log": "Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org\n\nR01 PRIVATE CORE READY: isolated settings and campaign; live Core entry\nRC7 TITLE FRAME READY: deferred combat offer\n",
+      "observation": {
+        "first_log_observed_ms": 95.823864,
+        "renderer_observed_ms": null,
+        "entry_observed_ms": 980.819828,
+        "renderer_line": null,
+        "angle_fallback": false,
+        "ready_observed_ms": 980.819828,
+        "ready_observed_while_running": true,
+        "exit_observed_ms": 1433.282321
+      }
+    },
+    {
+      "index": 2,
+      "populated": false,
+      "populated_profile_unchanged": null,
+      "isolated_save_exists": true,
+      "isolated_save_sha256": "7ac494a831d46f35858ced925a5b5f2de0ed31812b737d53cc657ad8abec93a0",
+      "raw_log_sha256": "965918a381cddbe86d6fa9ad0d2ac1b3217c63286c2763fd04cdc1261b14029f",
+      "raw_log": "Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org\n\nR01 PRIVATE CORE READY: isolated settings and campaign; live Core entry\nRC7 TITLE FRAME READY: deferred combat offer\n",
+      "observation": {
+        "first_log_observed_ms": 45.383488,
+        "renderer_observed_ms": null,
+        "entry_observed_ms": 629.125871,
+        "renderer_line": null,
+        "angle_fallback": false,
+        "ready_observed_ms": 629.125871,
+        "ready_observed_while_running": true,
+        "exit_observed_ms": 1126.810715
+      }
+    },
+    {
+      "index": 3,
+      "populated": true,
+      "populated_profile_unchanged": true,
+      "isolated_save_exists": true,
+      "isolated_save_sha256": "183aeaf6c3b7c8edd3bbfd0b718fa1324ca622dfab71092e4c4d51277fc5a25b",
+      "raw_log_sha256": "965918a381cddbe86d6fa9ad0d2ac1b3217c63286c2763fd04cdc1261b14029f",
+      "raw_log": "Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org\n\nR01 PRIVATE CORE READY: isolated settings and campaign; live Core entry\nRC7 TITLE FRAME READY: deferred combat offer\n",
+      "observation": {
+        "first_log_observed_ms": 40.772982,
+        "renderer_observed_ms": null,
+        "entry_observed_ms": 724.774721,
+        "renderer_line": null,
+        "angle_fallback": false,
+        "ready_observed_ms": 744.924452,
+        "ready_observed_while_running": true,
+        "exit_observed_ms": 1208.860691
+      }
+    },
+    {
+      "index": 4,
+      "populated": false,
+      "populated_profile_unchanged": null,
+      "isolated_save_exists": true,
+      "isolated_save_sha256": "7ac494a831d46f35858ced925a5b5f2de0ed31812b737d53cc657ad8abec93a0",
+      "raw_log_sha256": "965918a381cddbe86d6fa9ad0d2ac1b3217c63286c2763fd04cdc1261b14029f",
+      "raw_log": "Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org\n\nR01 PRIVATE CORE READY: isolated settings and campaign; live Core entry\nRC7 TITLE FRAME READY: deferred combat offer\n",
+      "observation": {
+        "first_log_observed_ms": 41.061537,
+        "renderer_observed_ms": null,
+        "entry_observed_ms": 565.770002,
+        "renderer_line": null,
+        "angle_fallback": false,
+        "ready_observed_ms": 565.770002,
+        "ready_observed_while_running": true,
+        "exit_observed_ms": 1011.034679
+      }
+    },
+    {
+      "index": 5,
+      "populated": true,
+      "populated_profile_unchanged": true,
+      "isolated_save_exists": true,
+      "isolated_save_sha256": "183aeaf6c3b7c8edd3bbfd0b718fa1324ca622dfab71092e4c4d51277fc5a25b",
+      "raw_log_sha256": "965918a381cddbe86d6fa9ad0d2ac1b3217c63286c2763fd04cdc1261b14029f",
+      "raw_log": "Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org\n\nR01 PRIVATE CORE READY: isolated settings and campaign; live Core entry\nRC7 TITLE FRAME READY: deferred combat offer\n",
+      "observation": {
+        "first_log_observed_ms": 40.734613,
+        "renderer_observed_ms": null,
+        "entry_observed_ms": 632.876545,
+        "renderer_line": null,
+        "angle_fallback": false,
+        "ready_observed_ms": 632.876545,
+        "ready_observed_while_running": true,
+        "exit_observed_ms": 1122.228594
+      }
+    }
+  ]
+}

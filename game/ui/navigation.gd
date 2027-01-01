@@ -425,6 +425,11 @@ func _private_rc_title(store: Node) -> void:
 	if _current_ceramic() and _private_page=="campaign":
 		_pin_campaign_header()
 	(requested if requested != null and requested.visible and not requested.disabled else first).grab_focus()
+	# A deep replay return builds the campaign body before its final
+	# container layout. Restore the already-focused card's visibility
+	# without moving focus if the player navigates away meanwhile.
+	if _current_ceramic() and _private_page=="campaign" and is_instance_valid(requested) and requested.has_focus() and "Replay" in String(requested.name) and _menu_scroll.is_ancestor_of(requested):
+		CampaignFitView.reveal_disclosure_item(_menu_scroll,requested,requested,true)
 
 
 func _ready() -> void:

@@ -1,0 +1,358 @@
+{
+  "602": {
+    "build": {
+      "commit": "79a76fc1ab0455929116027d6bb440d5f0467613",
+      "tree": "dbb0ed30c8282a134f123bf0d2b68e3131c62cd9",
+      "game_tree": "9603c620880fcefcf998a6c32e22f8cbf8f869f4",
+      "exe_sha256": "d34d36f3be1a6c49c56525ae86469b92e4f417ddf0b43cf00dd80c385c4b0562",
+      "pack_sha256": "77f477071e5913db552693166fd2e7f8e968094ac490af2c2dff3db8ecf1f916",
+      "engine": "4.7.2.stable.official.ed1daf0bf"
+    },
+    "boot": {
+      "commit": "79a76fc1ab0455929116027d6bb440d5f0467613",
+      "tree": "dbb0ed30c8282a134f123bf0d2b68e3131c62cd9",
+      "game_tree": "9603c620880fcefcf998a6c32e22f8cbf8f869f4",
+      "exe_sha256": "d34d36f3be1a6c49c56525ae86469b92e4f417ddf0b43cf00dd80c385c4b0562",
+      "pack_sha256": "77f477071e5913db552693166fd2e7f8e968094ac490af2c2dff3db8ecf1f916",
+      "fixture_sha256": "183aeaf6c3b7c8edd3bbfd0b718fa1324ca622dfab71092e4c4d51277fc5a25b",
+      "audio_driver": "Dummy",
+      "poll_seconds": 0.02,
+      "time_basis": "process start to deferred-combat idle-title marker after a complete process frame; an upper bound, not first-pixel timing",
+      "results": {
+        "graphical_fresh": {
+          "samples": [
+            {
+              "first_log_observed_ms": 141.0,
+              "renderer_observed_ms": 3875.0,
+              "entry_observed_ms": 3875.0,
+              "renderer_line": "OpenGL API OpenGL ES 3.0 (ANGLE 2.1.1 git hash: aaebda1c5a40) - Compatibility - Using Device: Google Inc. (Microsoft) - ANGLE (Microsoft, Microsoft Basic Render Driver (0x0000008C) Direct3D11 vs_5_0 ps_5_0, D3D11-10.0.26100.33648)",
+              "angle_fallback": true,
+              "ready_observed_ms": 3875.0,
+              "ready_observed_while_running": true,
+              "exit_observed_ms": 3954.0,
+              "populated_profile_unchanged": null
+            },
+            {
+              "first_log_observed_ms": 78.0,
+              "renderer_observed_ms": 3453.0,
+              "entry_observed_ms": 3453.0,
+              "renderer_line": "OpenGL API OpenGL ES 3.0 (ANGLE 2.1.1 git hash: aaebda1c5a40) - Compatibility - Using Device: Google Inc. (Microsoft) - ANGLE (Microsoft, Microsoft Basic Render Driver (0x0000008C) Direct3D11 vs_5_0 ps_5_0, D3D11-10.0.26100.33648)",
+              "angle_fallback": true,
+              "ready_observed_ms": 3453.0,
+              "ready_observed_while_running": true,
+              "exit_observed_ms": 3515.0,
+              "populated_profile_unchanged": null
+            },
+            {
+              "first_log_observed_ms": 62.0,
+              "renderer_observed_ms": 3375.0,
+              "entry_observed_ms": 3375.0,
+              "renderer_line": "OpenGL API OpenGL ES 3.0 (ANGLE 2.1.1 git hash: aaebda1c5a40) - Compatibility - Using Device: Google Inc. (Microsoft) - ANGLE (Microsoft, Microsoft Basic Render Driver (0x0000008C) Direct3D11 vs_5_0 ps_5_0, D3D11-10.0.26100.33648)",
+              "angle_fallback": true,
+              "ready_observed_ms": 3375.0,
+              "ready_observed_while_running": true,
+              "exit_observed_ms": 3469.0,
+              "populated_profile_unchanged": null
+            }
+          ],
+          "all_ready_observed_while_running": true,
+          "median_live_ready_observed_ms": 3453.0
+        },
+        "graphical_populated": {
+          "samples": [
+            {
+              "first_log_observed_ms": 62.0,
+              "renderer_observed_ms": 3375.0,
+              "entry_observed_ms": 3375.0,
+              "renderer_line": "OpenGL API OpenGL ES 3.0 (ANGLE 2.1.1 git hash: aaebda1c5a40) - Compatibility - Using Device: Google Inc. (Microsoft) - ANGLE (Microsoft, Microsoft Basic Render Driver (0x0000008C) Direct3D11 vs_5_0 ps_5_0, D3D11-10.0.26100.33648)",
+              "angle_fallback": true,
+              "ready_observed_ms": 3375.0,
+              "ready_observed_while_running": true,
+              "exit_observed_ms": 3453.0,
+              "populated_profile_unchanged": true
+            },
+            {
+              "first_log_observed_ms": 63.0,
+              "renderer_observed_ms": 3438.0,
+              "entry_observed_ms": 3438.0,
+              "renderer_line": "OpenGL API OpenGL ES 3.0 (ANGLE 2.1.1 git hash: aaebda1c5a40) - Compatibility - Using Device: Google Inc. (Microsoft) - ANGLE (Microsoft, Microsoft Basic Render Driver (0x0000008C) Direct3D11 vs_5_0 ps_5_0, D3D11-10.0.26100.33648)",
+              "angle_fallback": true,
+              "ready_observed_ms": 3438.0,
+              "ready_observed_while_running": true,
+              "exit_observed_ms": 3516.0,
+              "populated_profile_unchanged": true
+            },
+            {
+              "first_log_observed_ms": 62.0,
+              "renderer_observed_ms": 3421.0,
+              "entry_observed_ms": 3421.0,
+              "renderer_line": "OpenGL API OpenGL ES 3.0 (ANGLE 2.1.1 git hash: aaebda1c5a40) - Compatibility - Using Device: Google Inc. (Microsoft) - ANGLE (Microsoft, Microsoft Basic Render Driver (0x0000008C) Direct3D11 vs_5_0 ps_5_0, D3D11-10.0.26100.33648)",
+              "angle_fallback": true,
+              "ready_observed_ms": 3421.0,
+              "ready_observed_while_running": true,
+              "exit_observed_ms": 3500.0,
+              "populated_profile_unchanged": true
+            }
+          ],
+          "all_ready_observed_while_running": true,
+          "median_live_ready_observed_ms": 3421.0
+        },
+        "headless_fresh": {
+          "samples": [
+            {
+              "first_log_observed_ms": 1094.0,
+              "renderer_observed_ms": null,
+              "entry_observed_ms": 1094.0,
+              "renderer_line": null,
+              "angle_fallback": false,
+              "ready_observed_ms": 1094.0,
+              "ready_observed_while_running": true,
+              "exit_observed_ms": 1110.0,
+              "populated_profile_unchanged": null
+            },
+            {
+              "first_log_observed_ms": 1015.0,
+              "renderer_observed_ms": null,
+              "entry_observed_ms": 1015.0,
+              "renderer_line": null,
+              "angle_fallback": false,
+              "ready_observed_ms": 1015.0,
+              "ready_observed_while_running": false,
+              "exit_observed_ms": 1015.0,
+              "populated_profile_unchanged": null
+            },
+            {
+              "first_log_observed_ms": 1000.0,
+              "renderer_observed_ms": null,
+              "entry_observed_ms": 1000.0,
+              "renderer_line": null,
+              "angle_fallback": false,
+              "ready_observed_ms": 1000.0,
+              "ready_observed_while_running": false,
+              "exit_observed_ms": 1000.0,
+              "populated_profile_unchanged": null
+            }
+          ],
+          "all_ready_observed_while_running": false,
+          "median_live_ready_observed_ms": null
+        }
+      }
+    },
+    "logs": {
+      "graphical_populated-2.log": {
+        "sha256": "287975230f1054e4e6e147a05b139d765b4f82beb799d390e721e9fb570cbbae",
+        "text": "Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org\nWARNING: Your video card drivers seem not to support the required OpenGL 3.3 version, switching to ANGLE.\n   at: DisplayServerWindows (platform/windows/display_server_windows.cpp:8227)\nOpenGL API OpenGL ES 3.0 (ANGLE 2.1.1 git hash: aaebda1c5a40) - Compatibility - Using Device: Google Inc. (Microsoft) - ANGLE (Microsoft, Microsoft Basic Render Driver (0x0000008C) Direct3D11 vs_5_0 ps_5_0, D3D11-10.0.26100.33648)\n\nR01 PRIVATE CORE READY: isolated settings and campaign; live Core entry\nRC7 TITLE FRAME READY: deferred combat offer\n"
+      },
+      "headless_fresh-0.log": {
+        "sha256": "965918a381cddbe86d6fa9ad0d2ac1b3217c63286c2763fd04cdc1261b14029f",
+        "text": "Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org\n\nR01 PRIVATE CORE READY: isolated settings and campaign; live Core entry\nRC7 TITLE FRAME READY: deferred combat offer\n"
+      },
+      "headless_fresh-1.log": {
+        "sha256": "965918a381cddbe86d6fa9ad0d2ac1b3217c63286c2763fd04cdc1261b14029f",
+        "text": "Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org\n\nR01 PRIVATE CORE READY: isolated settings and campaign; live Core entry\nRC7 TITLE FRAME READY: deferred combat offer\n"
+      },
+      "graphical_populated-1.log": {
+        "sha256": "287975230f1054e4e6e147a05b139d765b4f82beb799d390e721e9fb570cbbae",
+        "text": "Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org\nWARNING: Your video card drivers seem not to support the required OpenGL 3.3 version, switching to ANGLE.\n   at: DisplayServerWindows (platform/windows/display_server_windows.cpp:8227)\nOpenGL API OpenGL ES 3.0 (ANGLE 2.1.1 git hash: aaebda1c5a40) - Compatibility - Using Device: Google Inc. (Microsoft) - ANGLE (Microsoft, Microsoft Basic Render Driver (0x0000008C) Direct3D11 vs_5_0 ps_5_0, D3D11-10.0.26100.33648)\n\nR01 PRIVATE CORE READY: isolated settings and campaign; live Core entry\nRC7 TITLE FRAME READY: deferred combat offer\n"
+      },
+      "headless_fresh-2.log": {
+        "sha256": "965918a381cddbe86d6fa9ad0d2ac1b3217c63286c2763fd04cdc1261b14029f",
+        "text": "Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org\n\nR01 PRIVATE CORE READY: isolated settings and campaign; live Core entry\nRC7 TITLE FRAME READY: deferred combat offer\n"
+      },
+      "graphical_fresh-0.log": {
+        "sha256": "287975230f1054e4e6e147a05b139d765b4f82beb799d390e721e9fb570cbbae",
+        "text": "Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org\nWARNING: Your video card drivers seem not to support the required OpenGL 3.3 version, switching to ANGLE.\n   at: DisplayServerWindows (platform/windows/display_server_windows.cpp:8227)\nOpenGL API OpenGL ES 3.0 (ANGLE 2.1.1 git hash: aaebda1c5a40) - Compatibility - Using Device: Google Inc. (Microsoft) - ANGLE (Microsoft, Microsoft Basic Render Driver (0x0000008C) Direct3D11 vs_5_0 ps_5_0, D3D11-10.0.26100.33648)\n\nR01 PRIVATE CORE READY: isolated settings and campaign; live Core entry\nRC7 TITLE FRAME READY: deferred combat offer\n"
+      },
+      "graphical_populated-0.log": {
+        "sha256": "287975230f1054e4e6e147a05b139d765b4f82beb799d390e721e9fb570cbbae",
+        "text": "Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org\nWARNING: Your video card drivers seem not to support the required OpenGL 3.3 version, switching to ANGLE.\n   at: DisplayServerWindows (platform/windows/display_server_windows.cpp:8227)\nOpenGL API OpenGL ES 3.0 (ANGLE 2.1.1 git hash: aaebda1c5a40) - Compatibility - Using Device: Google Inc. (Microsoft) - ANGLE (Microsoft, Microsoft Basic Render Driver (0x0000008C) Direct3D11 vs_5_0 ps_5_0, D3D11-10.0.26100.33648)\n\nR01 PRIVATE CORE READY: isolated settings and campaign; live Core entry\nRC7 TITLE FRAME READY: deferred combat offer\n"
+      },
+      "graphical_fresh-1.log": {
+        "sha256": "287975230f1054e4e6e147a05b139d765b4f82beb799d390e721e9fb570cbbae",
+        "text": "Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org\nWARNING: Your video card drivers seem not to support the required OpenGL 3.3 version, switching to ANGLE.\n   at: DisplayServerWindows (platform/windows/display_server_windows.cpp:8227)\nOpenGL API OpenGL ES 3.0 (ANGLE 2.1.1 git hash: aaebda1c5a40) - Compatibility - Using Device: Google Inc. (Microsoft) - ANGLE (Microsoft, Microsoft Basic Render Driver (0x0000008C) Direct3D11 vs_5_0 ps_5_0, D3D11-10.0.26100.33648)\n\nR01 PRIVATE CORE READY: isolated settings and campaign; live Core entry\nRC7 TITLE FRAME READY: deferred combat offer\n"
+      },
+      "graphical_fresh-2.log": {
+        "sha256": "287975230f1054e4e6e147a05b139d765b4f82beb799d390e721e9fb570cbbae",
+        "text": "Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org\nWARNING: Your video card drivers seem not to support the required OpenGL 3.3 version, switching to ANGLE.\n   at: DisplayServerWindows (platform/windows/display_server_windows.cpp:8227)\nOpenGL API OpenGL ES 3.0 (ANGLE 2.1.1 git hash: aaebda1c5a40) - Compatibility - Using Device: Google Inc. (Microsoft) - ANGLE (Microsoft, Microsoft Basic Render Driver (0x0000008C) Direct3D11 vs_5_0 ps_5_0, D3D11-10.0.26100.33648)\n\nR01 PRIVATE CORE READY: isolated settings and campaign; live Core entry\nRC7 TITLE FRAME READY: deferred combat offer\n"
+      }
+    }
+  },
+  "603": {
+    "build": {
+      "commit": "a8bea87103d4b988209cc147e8fa5251232284ad",
+      "tree": "e00cecfc0103eeb55db2062ee981a2829b2c3995",
+      "game_tree": "9603c620880fcefcf998a6c32e22f8cbf8f869f4",
+      "exe_sha256": "d34d36f3be1a6c49c56525ae86469b92e4f417ddf0b43cf00dd80c385c4b0562",
+      "pack_sha256": "516fc1c89a6601729cd056f3684ce21de523f41d65c325cbbfb2c5523d9f3b42",
+      "engine": "4.7.2.stable.official.ed1daf0bf"
+    },
+    "boot": {
+      "commit": "a8bea87103d4b988209cc147e8fa5251232284ad",
+      "tree": "e00cecfc0103eeb55db2062ee981a2829b2c3995",
+      "game_tree": "9603c620880fcefcf998a6c32e22f8cbf8f869f4",
+      "exe_sha256": "d34d36f3be1a6c49c56525ae86469b92e4f417ddf0b43cf00dd80c385c4b0562",
+      "pack_sha256": "516fc1c89a6601729cd056f3684ce21de523f41d65c325cbbfb2c5523d9f3b42",
+      "fixture_sha256": "183aeaf6c3b7c8edd3bbfd0b718fa1324ca622dfab71092e4c4d51277fc5a25b",
+      "audio_driver": "Dummy",
+      "poll_seconds": 0.02,
+      "time_basis": "process start to deferred-combat idle-title marker after a complete process frame; an upper bound, not first-pixel timing",
+      "results": {
+        "graphical_fresh": {
+          "samples": [
+            {
+              "first_log_observed_ms": 204.0,
+              "renderer_observed_ms": 5329.0,
+              "entry_observed_ms": 5329.0,
+              "renderer_line": "OpenGL API OpenGL ES 3.0 (ANGLE 2.1.1 git hash: aaebda1c5a40) - Compatibility - Using Device: Google Inc. (Microsoft) - ANGLE (Microsoft, Microsoft Basic Render Driver (0x0000008C) Direct3D11 vs_5_0 ps_5_0, D3D11-10.0.26100.33648)",
+              "angle_fallback": true,
+              "ready_observed_ms": 5329.0,
+              "ready_observed_while_running": true,
+              "exit_observed_ms": 5422.0,
+              "populated_profile_unchanged": null
+            },
+            {
+              "first_log_observed_ms": 94.0,
+              "renderer_observed_ms": 5484.0,
+              "entry_observed_ms": 5484.0,
+              "renderer_line": "OpenGL API OpenGL ES 3.0 (ANGLE 2.1.1 git hash: aaebda1c5a40) - Compatibility - Using Device: Google Inc. (Microsoft) - ANGLE (Microsoft, Microsoft Basic Render Driver (0x0000008C) Direct3D11 vs_5_0 ps_5_0, D3D11-10.0.26100.33648)",
+              "angle_fallback": true,
+              "ready_observed_ms": 5484.0,
+              "ready_observed_while_running": true,
+              "exit_observed_ms": 5562.0,
+              "populated_profile_unchanged": null
+            },
+            {
+              "first_log_observed_ms": 94.0,
+              "renderer_observed_ms": 5266.0,
+              "entry_observed_ms": 5266.0,
+              "renderer_line": "OpenGL API OpenGL ES 3.0 (ANGLE 2.1.1 git hash: aaebda1c5a40) - Compatibility - Using Device: Google Inc. (Microsoft) - ANGLE (Microsoft, Microsoft Basic Render Driver (0x0000008C) Direct3D11 vs_5_0 ps_5_0, D3D11-10.0.26100.33648)",
+              "angle_fallback": true,
+              "ready_observed_ms": 5266.0,
+              "ready_observed_while_running": true,
+              "exit_observed_ms": 5344.0,
+              "populated_profile_unchanged": null
+            }
+          ],
+          "all_ready_observed_while_running": true,
+          "median_live_ready_observed_ms": 5329.0
+        },
+        "graphical_populated": {
+          "samples": [
+            {
+              "first_log_observed_ms": 78.0,
+              "renderer_observed_ms": 5234.0,
+              "entry_observed_ms": 5234.0,
+              "renderer_line": "OpenGL API OpenGL ES 3.0 (ANGLE 2.1.1 git hash: aaebda1c5a40) - Compatibility - Using Device: Google Inc. (Microsoft) - ANGLE (Microsoft, Microsoft Basic Render Driver (0x0000008C) Direct3D11 vs_5_0 ps_5_0, D3D11-10.0.26100.33648)",
+              "angle_fallback": true,
+              "ready_observed_ms": 5234.0,
+              "ready_observed_while_running": true,
+              "exit_observed_ms": 5344.0,
+              "populated_profile_unchanged": true
+            },
+            {
+              "first_log_observed_ms": 79.0,
+              "renderer_observed_ms": 5360.0,
+              "entry_observed_ms": 5360.0,
+              "renderer_line": "OpenGL API OpenGL ES 3.0 (ANGLE 2.1.1 git hash: aaebda1c5a40) - Compatibility - Using Device: Google Inc. (Microsoft) - ANGLE (Microsoft, Microsoft Basic Render Driver (0x0000008C) Direct3D11 vs_5_0 ps_5_0, D3D11-10.0.26100.33648)",
+              "angle_fallback": true,
+              "ready_observed_ms": 5360.0,
+              "ready_observed_while_running": true,
+              "exit_observed_ms": 5454.0,
+              "populated_profile_unchanged": true
+            },
+            {
+              "first_log_observed_ms": 78.0,
+              "renderer_observed_ms": 5297.0,
+              "entry_observed_ms": 5297.0,
+              "renderer_line": "OpenGL API OpenGL ES 3.0 (ANGLE 2.1.1 git hash: aaebda1c5a40) - Compatibility - Using Device: Google Inc. (Microsoft) - ANGLE (Microsoft, Microsoft Basic Render Driver (0x0000008C) Direct3D11 vs_5_0 ps_5_0, D3D11-10.0.26100.33648)",
+              "angle_fallback": true,
+              "ready_observed_ms": 5297.0,
+              "ready_observed_while_running": true,
+              "exit_observed_ms": 5375.0,
+              "populated_profile_unchanged": true
+            }
+          ],
+          "all_ready_observed_while_running": true,
+          "median_live_ready_observed_ms": 5297.0
+        },
+        "headless_fresh": {
+          "samples": [
+            {
+              "first_log_observed_ms": 1297.0,
+              "renderer_observed_ms": null,
+              "entry_observed_ms": 1297.0,
+              "renderer_line": null,
+              "angle_fallback": false,
+              "ready_observed_ms": 1297.0,
+              "ready_observed_while_running": true,
+              "exit_observed_ms": 1328.0,
+              "populated_profile_unchanged": null
+            },
+            {
+              "first_log_observed_ms": 1406.0,
+              "renderer_observed_ms": null,
+              "entry_observed_ms": 1406.0,
+              "renderer_line": null,
+              "angle_fallback": false,
+              "ready_observed_ms": 1406.0,
+              "ready_observed_while_running": false,
+              "exit_observed_ms": 1406.0,
+              "populated_profile_unchanged": null
+            },
+            {
+              "first_log_observed_ms": 1297.0,
+              "renderer_observed_ms": null,
+              "entry_observed_ms": 1297.0,
+              "renderer_line": null,
+              "angle_fallback": false,
+              "ready_observed_ms": 1297.0,
+              "ready_observed_while_running": true,
+              "exit_observed_ms": 1313.0,
+              "populated_profile_unchanged": null
+            }
+          ],
+          "all_ready_observed_while_running": false,
+          "median_live_ready_observed_ms": null
+        }
+      }
+    },
+    "logs": {
+      "graphical_populated-2.log": {
+        "sha256": "287975230f1054e4e6e147a05b139d765b4f82beb799d390e721e9fb570cbbae",
+        "text": "Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org\nWARNING: Your video card drivers seem not to support the required OpenGL 3.3 version, switching to ANGLE.\n   at: DisplayServerWindows (platform/windows/display_server_windows.cpp:8227)\nOpenGL API OpenGL ES 3.0 (ANGLE 2.1.1 git hash: aaebda1c5a40) - Compatibility - Using Device: Google Inc. (Microsoft) - ANGLE (Microsoft, Microsoft Basic Render Driver (0x0000008C) Direct3D11 vs_5_0 ps_5_0, D3D11-10.0.26100.33648)\n\nR01 PRIVATE CORE READY: isolated settings and campaign; live Core entry\nRC7 TITLE FRAME READY: deferred combat offer\n"
+      },
+      "headless_fresh-0.log": {
+        "sha256": "965918a381cddbe86d6fa9ad0d2ac1b3217c63286c2763fd04cdc1261b14029f",
+        "text": "Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org\n\nR01 PRIVATE CORE READY: isolated settings and campaign; live Core entry\nRC7 TITLE FRAME READY: deferred combat offer\n"
+      },
+      "headless_fresh-1.log": {
+        "sha256": "965918a381cddbe86d6fa9ad0d2ac1b3217c63286c2763fd04cdc1261b14029f",
+        "text": "Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org\n\nR01 PRIVATE CORE READY: isolated settings and campaign; live Core entry\nRC7 TITLE FRAME READY: deferred combat offer\n"
+      },
+      "graphical_populated-1.log": {
+        "sha256": "287975230f1054e4e6e147a05b139d765b4f82beb799d390e721e9fb570cbbae",
+        "text": "Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org\nWARNING: Your video card drivers seem not to support the required OpenGL 3.3 version, switching to ANGLE.\n   at: DisplayServerWindows (platform/windows/display_server_windows.cpp:8227)\nOpenGL API OpenGL ES 3.0 (ANGLE 2.1.1 git hash: aaebda1c5a40) - Compatibility - Using Device: Google Inc. (Microsoft) - ANGLE (Microsoft, Microsoft Basic Render Driver (0x0000008C) Direct3D11 vs_5_0 ps_5_0, D3D11-10.0.26100.33648)\n\nR01 PRIVATE CORE READY: isolated settings and campaign; live Core entry\nRC7 TITLE FRAME READY: deferred combat offer\n"
+      },
+      "headless_fresh-2.log": {
+        "sha256": "965918a381cddbe86d6fa9ad0d2ac1b3217c63286c2763fd04cdc1261b14029f",
+        "text": "Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org\n\nR01 PRIVATE CORE READY: isolated settings and campaign; live Core entry\nRC7 TITLE FRAME READY: deferred combat offer\n"
+      },
+      "graphical_fresh-0.log": {
+        "sha256": "287975230f1054e4e6e147a05b139d765b4f82beb799d390e721e9fb570cbbae",
+        "text": "Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org\nWARNING: Your video card drivers seem not to support the required OpenGL 3.3 version, switching to ANGLE.\n   at: DisplayServerWindows (platform/windows/display_server_windows.cpp:8227)\nOpenGL API OpenGL ES 3.0 (ANGLE 2.1.1 git hash: aaebda1c5a40) - Compatibility - Using Device: Google Inc. (Microsoft) - ANGLE (Microsoft, Microsoft Basic Render Driver (0x0000008C) Direct3D11 vs_5_0 ps_5_0, D3D11-10.0.26100.33648)\n\nR01 PRIVATE CORE READY: isolated settings and campaign; live Core entry\nRC7 TITLE FRAME READY: deferred combat offer\n"
+      },
+      "graphical_populated-0.log": {
+        "sha256": "287975230f1054e4e6e147a05b139d765b4f82beb799d390e721e9fb570cbbae",
+        "text": "Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org\nWARNING: Your video card drivers seem not to support the required OpenGL 3.3 version, switching to ANGLE.\n   at: DisplayServerWindows (platform/windows/display_server_windows.cpp:8227)\nOpenGL API OpenGL ES 3.0 (ANGLE 2.1.1 git hash: aaebda1c5a40) - Compatibility - Using Device: Google Inc. (Microsoft) - ANGLE (Microsoft, Microsoft Basic Render Driver (0x0000008C) Direct3D11 vs_5_0 ps_5_0, D3D11-10.0.26100.33648)\n\nR01 PRIVATE CORE READY: isolated settings and campaign; live Core entry\nRC7 TITLE FRAME READY: deferred combat offer\n"
+      },
+      "graphical_fresh-1.log": {
+        "sha256": "287975230f1054e4e6e147a05b139d765b4f82beb799d390e721e9fb570cbbae",
+        "text": "Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org\nWARNING: Your video card drivers seem not to support the required OpenGL 3.3 version, switching to ANGLE.\n   at: DisplayServerWindows (platform/windows/display_server_windows.cpp:8227)\nOpenGL API OpenGL ES 3.0 (ANGLE 2.1.1 git hash: aaebda1c5a40) - Compatibility - Using Device: Google Inc. (Microsoft) - ANGLE (Microsoft, Microsoft Basic Render Driver (0x0000008C) Direct3D11 vs_5_0 ps_5_0, D3D11-10.0.26100.33648)\n\nR01 PRIVATE CORE READY: isolated settings and campaign; live Core entry\nRC7 TITLE FRAME READY: deferred combat offer\n"
+      },
+      "graphical_fresh-2.log": {
+        "sha256": "287975230f1054e4e6e147a05b139d765b4f82beb799d390e721e9fb570cbbae",
+        "text": "Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org\nWARNING: Your video card drivers seem not to support the required OpenGL 3.3 version, switching to ANGLE.\n   at: DisplayServerWindows (platform/windows/display_server_windows.cpp:8227)\nOpenGL API OpenGL ES 3.0 (ANGLE 2.1.1 git hash: aaebda1c5a40) - Compatibility - Using Device: Google Inc. (Microsoft) - ANGLE (Microsoft, Microsoft Basic Render Driver (0x0000008C) Direct3D11 vs_5_0 ps_5_0, D3D11-10.0.26100.33648)\n\nR01 PRIVATE CORE READY: isolated settings and campaign; live Core entry\nRC7 TITLE FRAME READY: deferred combat offer\n"
+      }
+    }
+  }
+}
