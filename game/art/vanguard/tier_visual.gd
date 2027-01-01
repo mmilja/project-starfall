@@ -21,7 +21,26 @@ var reduced := false
 # One real authored representative sample, not the next live volley and not a
 # guarantee of unmodified equipment. Re-entry and trained cases only when
 # that canonical profile supports them; preview never advances the cannon.
+const MODEL_CACHE_MODULES := ["pulse_cannon","plasma_spreader","warden_plasma_cannon","flare_cannon","threadbeam","crossline_cannon"]
+const MODEL_CACHE_LIMIT := 8
+static var _model_cache: Dictionary = {}
+
 static func describe(module: String, rank: int) -> Dictionary:
+	# Bounded cosmetic-only snapshots. Return detached values because callers
+	# historically receive mutable dictionaries with nested event arrays.
+	var slot := MODEL_CACHE_MODULES.find(module)
+	if slot < 0:
+		return _describe_uncached(module, rank)
+	var key := slot * 30 + clampi(rank,1,30)
+	if _model_cache.has(key):
+		return _model_cache[key].duplicate(true)
+	var result := _describe_uncached(module, rank)
+	if _model_cache.size() >= MODEL_CACHE_LIMIT:
+		_model_cache.erase(_model_cache.keys()[0])
+	_model_cache[key] = result.duplicate(true)
+	return result
+
+static func _describe_uncached(module: String, rank: int) -> Dictionary:
 	var tier := clampi(rank,1,30)
 	var label := "Standard pattern"
 	var events: Array[Dictionary] = []

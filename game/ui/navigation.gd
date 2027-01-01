@@ -2107,7 +2107,14 @@ func _input(event: InputEvent) -> void:
 				return
 			bindings["key"] = captured_key
 		else:
-			bindings["mouse"] = event.button_index
+			var captured_button:int=event.button_index
+			# Extended button identities beyond the supported persisted range
+			# must not erase the existing pointer binding during sanitization.
+			if _current_ceramic() and (captured_button<=MOUSE_BUTTON_NONE or captured_button>MOUSE_BUTTON_XBUTTON2):
+				_settings_feedback("Input not recognized. Choose another key or mouse button.")
+				_ensure_settings_feedback_visible.call_deferred()
+				return
+			bindings["mouse"] = captured_button
 		if _set_value(capture, bindings):
 			if core_controls:
 				get_parent()._refresh_fire_mode()

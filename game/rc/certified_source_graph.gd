@@ -23,13 +23,13 @@ const SCALARS:=[TYPE_NIL,TYPE_BOOL,TYPE_INT,TYPE_FLOAT,TYPE_STRING,TYPE_STRING_N
 const TYPED_BUILTINS:=[TYPE_NIL,TYPE_BOOL,TYPE_INT,TYPE_FLOAT,TYPE_STRING,TYPE_STRING_NAME,TYPE_VECTOR2,TYPE_VECTOR2I,TYPE_RECT2,TYPE_RECT2I,TYPE_COLOR,TYPE_OBJECT,TYPE_DICTIONARY,TYPE_ARRAY]
 var error:=""
 var _objects:Dictionary={}
-var _containers:Array=[]
+var _containers:Dictionary={}
 var _nodes:Array=[]
 var _external_resources:Dictionary={}
-var _external_containers:Array=[]
+var _external_containers:Dictionary={}
 var _owners:Dictionary={}
 var _scanned:Dictionary={}
-var _walked:Array=[]
+var _walked:Dictionary={}
 var _decoded:Array=[]
 var _scripts:Dictionary={}
 var _properties:Dictionary={}
@@ -40,10 +40,16 @@ func _bad(reason:String)->bool:
  if error.is_empty():error=reason
  return false
 
-func _find_container(list:Array,value:Variant)->int:
- for i in list.size():
-  if is_same(list[i][0],value):return i
- return -1
+func _find_container(buckets:Dictionary,value:Variant)->Array:
+ var bucket:Array=buckets.get(Vector2i(typeof(value),value.size()),[])
+ for row in bucket:
+  if is_same(row[0],value):return row
+ return []
+
+func _remember_container(buckets:Dictionary,value:Variant,metadata:Variant)->void:
+ var key:=Vector2i(typeof(value),value.size())
+ var bucket:Array=buckets.get(key,[])
+ bucket.append([value,metadata]);buckets[key]=bucket
 
 func _script(path:String)->Script:
  if path not in SCRIPTS:_bad("Unlisted resource script");return null
@@ -106,8 +112,8 @@ func _discover(v:Variant)->void:
    if v.get_script().resource_path not in SCRIPTS:_bad("Unlisted resource class: "+v.get_script().resource_path);return
    for p in _fields(v):_discover(v.get(p))
  elif v is Dictionary or v is Array:
-  if _find_container(_walked,v)>=0:return
-  _walked.append([v,0])
+  if not _find_container(_walked,v).is_empty():return
+  _remember_container(_walked,v,0)
   if v is Dictionary:
    for key in v:_discover(key);_discover(v[key])
   else:
@@ -122,8 +128,8 @@ func _map_external(v:Variant,owner:String,steps:Array)->void:
   _external_resources[key]=[owner,steps]
   for p in _fields(v):_map_external(v.get(p),owner,steps+[["prop",p]])
  elif v is Dictionary or v is Array:
-  if _find_container(_external_containers,v)>=0:return
-  _external_containers.append([v,[owner,steps]])
+  if not _find_container(_external_containers,v).is_empty():return
+  _remember_container(_external_containers,v,[owner,steps])
   if v is Dictionary:
    for key in v:_map_external(v[key],owner,steps+[["index",key]])
   else:
@@ -142,10 +148,10 @@ func _encode(v:Variant)->Array:
   idx=_nodes.size();_objects[key]=idx;ext=_external_resources.get(key)
  elif v is Dictionary or v is Array:
   var existing:=_find_container(_containers,v)
-  if existing>=0:return ["ref",_containers[existing][1]]
-  idx=_nodes.size();_containers.append([v,idx])
+  if not existing.is_empty():return ["ref",existing[1]]
+  idx=_nodes.size();_remember_container(_containers,v,idx)
   var e:=_find_container(_external_containers,v)
-  if e>=0:ext=_external_containers[e][1]
+  if not e.is_empty():ext=e[1]
  elif _scalar(v):return ["value",v]
  else:_bad("Unsupported value");return ["value",null]
  if idx>=MAX_NODES:_bad("Graph size");return ["value",null]
