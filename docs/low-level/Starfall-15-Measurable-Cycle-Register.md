@@ -457,14 +457,62 @@ C9 producer/phase validation preserved and independently rechecked current exact
 
 ## Cycle 11 — measurable source-phase, mode counters, replay focus, native boot evidence
 
-Status: exact cumulative preparation, **unqualified pending integrated local verification and later mandatory full gate**. Based on final C10 a9de8601adcca5ee0d23b5fb34f1784bc1330119, scoped child deltas from 2e7ac46196b2b6d8ec31f05a1944623778c4a2e0. Corrected #604 verification-only Dummy audio fixture retained exactly; no new native claim.
+Status: exact cumulative preparation, locally verified; **mandatory full gate pending**. Based on final C10 a9de8601adcca5ee0d23b5fb34f1784bc1330119, scoped child deltas from 2e7ac46196b2b6d8ec31f05a1944623778c4a2e0. Corrected #604 verification-only Dummy audio fixture retained exactly; no new native claim.
 
 - Runtime [source-phase observation](Starfall-Measurable-Cycle-11-Runtime.md): real fresh fallback source phases attribute late Expert BH dynamic compile exclusive elapsed 2.765–2.822s and signature 3.618–4.298s across 935 calls. Exact root/Q/source/receipt/rank/archive/profile and actual return/teardown preserved. No production optimization; prior certified-source authority retained.
 - Gameplay [mode counter evidence](Starfall-Measured-Cycle-11-Mode-Evidence.md): 11 actual clean prior child flights, 4 clear/7 genuine defeat/0 censored. Same regular BH Pulse root +0.3s aiming forecast with 300ms lag converts early defeat to clear; BH×2 Pulse/Plasma/Crossline still genuinely defeated. No balance or automated pilot policy change.
 - UI [alternate handoff/replay focus](Starfall-Measured-Cycle-11-Alternate-Handoff-And-Replay-Focus-Evidence.md): reveal existing focused later Replay card after ceramic Campaign layout, preserving requested focus and respecting subsequent player navigation. Five narrowly scoped navigation lines; actual replay170 and alternate modal141 checks in child. No game progression/recovery/Retry eligibility change.
 - CI [actual native boot observer integrity](Starfall-Measurable-Cycle-11-CI-Evidence.md): exact ordered ready markers, renderer/engine identity and finite typed timestamps; exact ordinary resource-exit diagnostic only, historical replays strengthened. Two missing mandatory native observer paths now select full early; all previous gates preserved. Actual historical 18 boots and six current local previous-game fallback boots;13 malformed controls reject. No native speed or schedule claim.
 
-Initial expected game tree 6b8a0050a444ef72ce1ba5ff594ef84d48f50d89. Local current integrated tests and exact receipt replays follow; never substitute for mandatory hosted qualification.
+Initial expected game tree 6b8a0050a444ef72ce1ba5ff594ef84d48f50d89. Detailed actual integrated results below; never substitute for mandatory hosted qualification.
+
+### C11 exact integrated local verification
+
+Fresh actual head `c3709eea1628b20a6716d098387b2dd7263cb8fa` tree `adf84c1c455e64e19b64ce77ab686fb1fe460d48` game `6b8a0050a444ef72ce1ba5ff594ef84d48f50d89`; final register-only commit does not alter game or tested tools. Actual matching official 4.7.2 stable pack SHA256 `440287e3250f04e27936d1df5a283c1a194def23e2b316703a7c46ba9fb7e810`, isolated ordinary actual Normal Entry + distinct Retry passed with Q2236, rank3, Classic, exact manifest. Actual native-entry file clean SHA256 `5be2e62810fdff4c3aa9b94cc12ae1627472f0842751483875268ea9df5446f4`. Root console has the already-observed identical four ObjectDB/two resource accelerated shutdown diagnostic SHA256 `389c0f06059673c6ca80291c6c51a6a4e990110c227e9ea26aa40a79d65cc764`; preserved, not filtered or claimed clean. Import/export clean. Native Windows qualification remains mandatory.
+
+All29 fresh exact integrated probe processes exited0 with zero warning/error diagnostics. New 311 dedicated checks and all inherited actual input/route checks passed. Full UI includes104 rank-wheel and4 shield-choice markers. Raw exact log identities:
+
+| Probe | Final actual marker | SHA256 |
+| --- | --- | --- |
+| modal-expert | ACTUAL ALT CONTINUATION mode=expert ui_checks=47 failures=0 full_source_q=2283 seconds=203.467 carried_tier=12 | 6acf409c31c99067ce67ace0d833db39fa8a8ec82c253b916afdfa44461a0511 |
+| modal-bullet_campaign | ACTUAL ALT CONTINUATION mode=bullet_campaign ui_checks=47 failures=0 full_source_q=2708 seconds=229.333 carried_tier=8 | cff4dc0b15bcadd4112612e5696f6c60240964911e9bee167cf4c195f5fee124 |
+| practice-pause | ACTUAL PRACTICE PAUSE RETURN cases=4 checks=171 failures=0 | e935d4b2f763439f60beac9dad5192a29a59ff5e515f3ea630d680cd1dccfc5a |
+| modal-expert_bullet_campaign | ACTUAL ALT CONTINUATION mode=expert_bullet_campaign ui_checks=47 failures=0 full_source_q=3209 seconds=242.083 carried_tier=12 | 39a04689a7ddf19863473ea4d951e5ea316f9691bf975a01e07611de0c479dde |
+| hud-feedback | ACTUAL HUD FEEDBACK LIFECYCLE cases=8 transitions=72 checks=390 failures=0 | f0df31f40fe59dd6c49a367fddf6180ae536d7bdb5d8e2ccc918874196f416d8 |
+| replay-return | ACTUAL LATER REPLAY RETURN cases=10 checks=170 failures=0 | eef0ff60f5d4179ad0d056d1e0fcf5f4d1541443c7b9c4d65f5b4a5e621f0c86 |
+| paused-rebind | ACTUAL PAUSED REBIND RESUME cases=8 checks=358 failures=0 | d1dfb95b7ea3d5cb4fe81d03faf9b663faabe5ad0ecf5579bf40942efc5cd5ff |
+| save-100 | ACTUAL CAMPAIGN SAVE CONTINUE scale=100 ui_checks=48 failures=0 full_source_q=2236 seconds=223.317 carried_tier=7 | 281d955c6412b7a074ea63103898e689cb883505b0b5d041d7ccc382ff941205 |
+| save-125 | ACTUAL CAMPAIGN SAVE CONTINUE scale=125 ui_checks=48 failures=0 full_source_q=2236 seconds=223.317 carried_tier=7 | 491013e015fb69e12b4d019a1fa850cc71900407703f80a1a0ae690b73e3253f |
+| lab-repeat | ACTUAL LAB REPEAT RETURN cases=4 checks=237 failures=0 | e62814dc3c40045b6306451037153a3bd53f1a9edd6358127dbbfa419a720e8d |
+| campaign-lock | ACTUAL CAMPAIGN LOCK NAVIGATION cases=16 denials=104 checks=678 failures=0 | fb081098d72e39d227a73ba8f77eda65229f1f30d9be0d521b610de75cd30358 |
+| save-150 | ACTUAL CAMPAIGN SAVE CONTINUE scale=150 ui_checks=48 failures=0 full_source_q=2236 seconds=223.317 carried_tier=7 | c347301a7782865d6c65c1fe849262f272702ba2ad134d3aca4e5c14d6dfb9e3 |
+| save-175 | ACTUAL CAMPAIGN SAVE CONTINUE scale=175 ui_checks=48 failures=0 full_source_q=2236 seconds=223.317 carried_tier=7 | 75403af392d0b7476aae5c1ee6e8284db10768b4ce3f1de829f536d8137856c7 |
+| roadmap | ACTUAL RECOVERY FILTER NAVIGATION cases=20 filters=80 empty=16 row_visits=896 checks=1122 failures=0 | d462e817a1342e60401151532eb474413a9d76b29c2e7fdc37c59651e3f0021f |
+| same-source | ACTUAL FIT SOURCE RESELECTION cases=16 rounds=32 checks=950 failures=0 | 1c307bcce378d490ea54b548e35b4a0622626b1f75a368232119dbfa514a3196 |
+| lab-denial | ACTUAL LAB DENIAL REFRESH cases=32 refreshes=128 checks=2256 failures=0 | 8b0a332ebee7f1414c4c04888286d6db103f55cf09129b3cf727009594cdb4e7 |
+| lab-focus | ACTUAL LAB TAB TRAVERSAL cases=16 traversals=32 checks=284 failures=0 | 5265f70402e77e0dfd4a0997c4f27b6cc657e57c53bc86cdffe2dcae5a62cec3 |
+| full-ui | CAMPAIGN TABS checks=7936 failures=0 | e7b40f21765f278d8d5d187e22a9763e25a54be115718c855e673db000033fa7 |
+| rank-cache | TIER VISUAL CACHE checks=924 failures=0 cache_size=8 | f6142ff280d58753087ec6a94c6cc1aab8d1fec21a8244ba060518c980657009 |
+| graph | CERTIFIED GRAPH checks=23 failures=0 | 7414e9b78337e53ae5835e350438c0e70446d0c03537c29f212fe14ac8977ed5 |
+| paused-scale | ACTUAL PAUSED SCALE TRANSITIONS cases=12 checks=312 failures=0 | 1626ec3838b52243682c7a8c6f3be86d42eee853369479518d8cb382d287d8ac |
+| pointer | UNRECOGNIZED POINTER RECOVERY cases=8 checks=98 failures=0 | aed23348e075c5150e569f1dfd70851e62746c4c6934a5965468edee772b7db7 |
+| keyboard | UNRECOGNIZED BINDING RECOVERY cases=8 checks=98 failures=0 | 70cdadefa2109a98ddc6259b23d7c4cf29824552e682e693eb1417c034f9bfc3 |
+| popup | ACTUAL POPUP CANCEL cases=56 checks=534 failures=0 | 121099891b325c16a7c90d3e7c4a83f936bda94efd0a5f9a01a641ae2090fbc9 |
+| viewport | VIEWPORT RECOVERY cases=20 checks=442 failures=0 | 3aa06fefbe5116d9cf519d622a3515478cc6b98154ec6673391f1f50b0628888 |
+| warning | C24 WARNING FIRST cases=12 checks=218 failures=0 | 76c33b8d258a65b6743c9349517d9d5549d39692159fea5bbec89a104f55b17b |
+| seed | LAB SEED INPUT native_paste=false checks=7 failures=0 | 2b2c84db9a5881393d465f28ab7234717e14909c82ff9efd5835d87012431d13 |
+| result-return | ACTUAL RESULT RETURN cases=16 checks=278 failures=0 | f1f75d9e9e8c7294c5d54191ae78dd78ea6a43fae8a1d0604669a356afcf56b6 |
+| results | RC7 RESULT AND PRESET failures=0 | 12458697a18cc46c31f79632006c8e12b6d86e1bb40212a1b23b5a70365048ae |
+
+C11 new later replay focus and all three alternate genuine first-stage completion/Continue/Cancel/next-route launch/Return logs byte-identical to independent C11 candidate. At175% all four actual Final Armada Replay cards fully visible with scroll292 and focused rectangle y844–942 within body y370–942; six lower scale contexts unchanged. All three alternate first stages actually cleared Q2283/2708/3209 with carry12/8/12 and exact unchanged profile. Four fresh Normal Orbital full save/Continue proofs192/0 retained; C10 previous actual full six-sector/53 offer receipt remains historical prior-game evidence, not a new whole-campaign flight on C11 (game tree changed only five presentation lines). No claim of human balance.
+
+Fresh matching integrated real source probe two uninstrumented arms (Normal Orbital and Expert BH Final Armada) report zero failures, original and distinct Retry and warm original root, exact prior receipt/source/Q/rank, exact alias and profile state, all cache rows zero after actual Return. Logs `61132490dfbceb46100a60fa11985624db7d306bcc08bdb679e79168be3bb12d` and `b292d905821ade4b6502e2acea9cbd99449a8f68aa0cb1781e92f5e968b59bbd`. Prior independent C11 paired intrusive source observer receipt SHA256 `31e8b7df0efeb1589f27721a4f0f8757085ef8024cb9838ea25ef1035e341b60`, fresh structural validation of 12 source rows and nested self-time sums; unchanged source facts. The fresh original arms ran concurrently with integration tests; not an apples-to-apples speed comparison. No optimization promoted.
+
+Actual earlier C11 gameplay archive11 rows replay with four methods including 34 malformed-row controls and mismatched stress source rejection, SHA256 `386bce759ec2c38ca73523d8656ed24805608bd0d13de1858892377797fb3036`. Exact archived original source game was C10, not a new gameplay flight or new balance finding on C11. Current C11 UI-only diff leaves source and simulation authority unchanged.
+
+Fresh actual six current C11 isolated fallback headless boots through strengthened native observer, all six ready observed while process alive and all three populated historical save hashes unchanged, three fresh profiles created; report SHA256 `b8a637b9b2404fa75a859b7b94a96826f97d4e57ce69e25a0ddce075ffa0bf2c`. Observed ready milliseconds 547.002/566.047/587.513/648.728/546.224/925.603 (alternating fresh and populated, concurrent local session; no native or speed claim). Original #602/#603 exact downloaded evidence ZIPs independently revalidate 96 generator rows,64 native transitions,18 original actual boot samples; marker/replay JSON byte-identical to previous archive SHA256 `ffe63775ca434d50b64192bd47e1c40b640cde2a6bfe116074e3d111a715c3c0` and `501b3c993d1a084e3038d74e52c52ee79e5541b2cc92aa8b7b5d89715047c3de`; separate thirteen real-boot-derived malformed controls reject through current unit suite. Historical original actual receipt/control SHA256 `85dab78b9b8615d2bdb5f0e8c3a241a60cc7b350d2d5208ec263ec982dc5df8d` and `395b6fb603bcabe359f131dc24c028a880d5a0ce6101ad2bacb3abaf2c2d6106`. No new native graphical proof; mandatory full gate must run on exact combined candidate.
+
+All52 CI unit method invocations passed (9 boot,21 certificate including4 original boot methods,5 transition,7 private receipt incl #604 fix,5 private archive,5 native archive), 48 distinct CI methods plus4 gameplay. Selector9538 comparisons and11 positive/5 negative exact risk paths; actual prior verified #603 main c29db2b→cumulative C7–11 selects25 focus, full_required=true. Corrected #604 fixture, mandatory Windows workflows, original tier smoke and C2 retirement unchanged byte-for-byte. No PR or hosted CI started here. C11 final local verified; root will carry exact source into a distinct later qualification batch after C9+C10.
 
 ## Remaining cycles
 
