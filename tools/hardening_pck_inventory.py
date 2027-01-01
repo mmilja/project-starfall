@@ -8,16 +8,17 @@ def require(ok, message):
 def git(repo, *args):
     return subprocess.check_output(["git", "-C", str(repo), *args])
 def pack_directory(data):
-    require(data[:4] == b"GDPC", "Not a Godot pack")
+    require(len(data) >= 44 and data[:4] == b"GDPC", "Not a complete Godot pack header")
     require(struct.unpack_from("<IIII",data,4)==(4,4,7,2),"Unexpected pack version")
     flags, = struct.unpack_from("<I",data,20)
     require(flags==2, "Unsupported encrypted or absolute pack")
     base, directory = struct.unpack_from("<QQ",data,24)
-    require(0 < base < directory < len(data),"Directory bounds")
+    require(40 <= base < directory and directory + 4 <= len(data),"Directory bounds")
     count,=struct.unpack_from("<I",data,directory); pos=directory+4
     require(0<count<100000,"Invalid directory count")
-    entries={}
+    entries={}; payload_ranges=[]
     for _ in range(count):
+        require(pos + 4 <= len(data), "Missing packed path size")
         size,=struct.unpack_from("<I",data,pos);pos+=4
         require(0<size<=4096 and pos+size+36<=len(data),"Invalid path bounds")
         path=data[pos:pos+size].rstrip(b"\0").decode();pos+=size
@@ -25,12 +26,26 @@ def pack_directory(data):
         digest=data[pos:pos+16];pos+=16
         entry_flags,=struct.unpack_from("<I",data,pos);pos+=4
         pure=pathlib.PurePosixPath(path)
-        require(not pure.is_absolute() and ".." not in pure.parts and path not in entries,"Bad/duplicate packed name")
+        # Exact exported file identity is relative, canonical POSIX syntax.
+        # Do not silently normalize a different directory spelling or permit
+        # a platform-specific separator/drive or embedded NUL/control byte.
+        require(bool(path) and path != "." and not pure.is_absolute() and ".." not in pure.parts
+                and pure.as_posix() == path and not re.search(r"[\x00-\x1f\\:]", path)
+                and path not in entries,
+                "Noncanonical or duplicate packed name")
         require(entry_flags==0 and base+offset+length<=directory,"Unsupported flags or payload bounds")
+        if length:
+            payload_ranges.append((base+offset, base+offset+length, path))
         payload=data[base+offset:base+offset+length]
         require(hashlib.md5(payload).digest()==digest,"Packed payload MD5 mismatch: "+path)
         entries[path]=(payload,{"path":path,"offset":base+offset,"size":length,"pck_md5":digest.hex(),"payload_sha256":sha(payload)})
     require(pos==len(data),"Unexpected trailing directory bytes")
+    # Actual exports have disjoint nonempty storage ranges. Distinct names
+    # must not silently attest one shared (or partially aliased) payload.
+    # Empty files consume no range and ordinary alignment gaps are allowed.
+    payload_ranges.sort()
+    for previous, current in zip(payload_ranges, payload_ranges[1:]):
+        require(previous[1] <= current[0], "Overlapping packed payload ranges: "+previous[2]+" / "+current[2])
     return entries
 
 def source_archives(repo,ref):
