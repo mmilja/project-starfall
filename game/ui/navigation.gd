@@ -1684,6 +1684,12 @@ func _private_settings(page: String, focus_name: String) -> void:
 	if focus==null and _current_ceramic() and focus_name==String(reset.name):focus=reset
 	if focus == null: focus = tabs.get_node("OptionsPage" + settings_page) as Control
 	focus.grab_focus()
+	# A successful binding capture rebuilds the entire pinned Controls
+	# body. Its first focus request precedes the final container layout;
+	# at larger scales a valid focused row can remain below the viewport.
+	# Reveal the same row after layout only while it still has focus.
+	if _current_ceramic() and settings_page=="Controls" and not focus_name.is_empty() and focus is Button and String(focus.name).begins_with("Binding"):
+		CampaignFitView.reveal_disclosure_item(_menu_scroll,focus as Button,focus,true)
 
 
 func _settings_section(parent:Control,title:String,kind:String)->void:

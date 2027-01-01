@@ -3040,6 +3040,9 @@ func _show_lab_packet_result(cleared:bool)->void:
 	%SaveRetry.hide();%NextSector.hide();%SectorSelect.hide();_recovery_label.hide()
 	_retry_button.text="Repeat encounter"
 	_retry_button.tooltip_text="Repeat the same seed, packet and fitting."
+	# The shared Results layout measured the shorter Retry caption before
+	# this isolated-encounter label was assigned. Reserve its real width.
+	if _cyclic_result_layout():preload("res://rc/console_theme.gd").require_full_caption(_retry_button)
 	_retry_button.show();%DefeatReturnButton.show();_retry_button.grab_focus()
 
 
