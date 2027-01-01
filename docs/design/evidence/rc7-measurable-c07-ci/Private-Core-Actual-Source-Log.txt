@@ -1,0 +1,47 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+R01 PRIVATE CORE READY: isolated settings and campaign; live Core entry
+A22 actual visible RC5 title build label passed
+A22 actual title glyphs, 18 role hulls and 12 terminal hull assets verified
+R04 headless display unavailable, native verification separate
+R04 settings four pages, private rebind, audio persistence, scale focus passed
+R02 console pages and scale/focus 100-175 passed
+R12 actual fitting tier control and preview-only authority passed
+R03 actual fitting preview six primaries and all secondary/utility art plus preserved draft passed
+Q20 result primary action row preserves Continue and Retry save callbacks
+R05 actual collected pickups, shield absorb, tier loss, fatal and compact HUD passed
+R01 actual private Core entry Tier3 cap20 shield3 Classic return failures=0
+R06 flat keyboard and mouse practice, visible emitter actual shield shot and Extras return passed
+R45 primary action, fixed Lab footer and four mode IDs passed
+R45 actual menu horizontal layout and fixed footer bounds passed
+R37 full Lab entry 0/0
+R37 full Lab entry 0/1
+R37 full Lab entry 0/2
+R37 full Lab entry 0/3
+R37 full Lab entry 0/4
+R37 full Lab entry 0/5
+R37 full Lab entry 1/0
+R37 full Lab entry 1/1
+R37 full Lab entry 1/2
+R37 full Lab entry 1/3
+R37 full Lab entry 1/4
+R37 full Lab entry 1/5
+R37 full Lab entry 2/0
+R37 full Lab entry 2/1
+R37 full Lab entry 2/2
+R37 full Lab entry 2/3
+R37 full Lab entry 2/4
+R37 full Lab entry 2/5
+R37 full Lab entry 3/0
+R37 full Lab entry 3/1
+R37 full Lab entry 3/2
+R37 full Lab entry 3/3
+R37 full Lab entry 3/4
+R37 full Lab entry 3/5
+R07 boss-only actual 13 terminal entries and fatal no bank passed
+R07 Test Lab actual 13 routes, fresh retry, boss clear and zero bank passed
+R32 actual integrated private entry and thirteen expanded Lab routes passed
+R46c actual 24 boss routes compact salvage and secondary readout passed
+R37 actual four modes 24 full routes and 24 bosses zero bank passed
+R38 actual final paced Expert and Expert Bullet Lab source verified
+S19a actual strategic default and 24 current Lab sources, 24 bosses zero bank passed

@@ -1,0 +1,925 @@
+{
+  "base_commit": "cd4ebdb2131f147835b5f76fc7245227694b9a7c",
+  "pack_sha256": "123f4006f2ce5af053d0114e2c3ebf1f448aa2ab56b44e6721acdc8fcda61909",
+  "runs": [
+    {
+      "draw_samples": false,
+      "result": {
+        "failures": [],
+        "profile_unchanged": true,
+        "rows": 6,
+        "sources": [
+          {
+            "entry_tier": 3,
+            "root": "000000000000000000000000000005dd",
+            "route": "orbital_defense",
+            "source": "f7267b356518cd11588f1079b3e7d83d7d125f4b8dc61e650fe4156359958050",
+            "total_q": 2236
+          },
+          {
+            "entry_tier": 6,
+            "root": "000000000000000000000000000005de",
+            "route": "dead_colony",
+            "source": "07d45b660df482e1f81f6ba9a07255195de64db4395f779caa7e3fbca8882e73",
+            "total_q": 3648
+          },
+          {
+            "entry_tier": 8,
+            "root": "000000000000000000000000000005df",
+            "route": "crimson_nebula",
+            "source": "ff1369fd934376b4f9b84dc3208b180aa4550efbae404a9966e832a75744727c",
+            "total_q": 4654
+          },
+          {
+            "entry_tier": 8,
+            "root": "000000000000000000000000000005e0",
+            "route": "the_hive",
+            "source": "7cd74d209e9cf32d295f36689037373e123e1decd6df805a2d82e9116b3fe1bf",
+            "total_q": 4898
+          },
+          {
+            "entry_tier": 9,
+            "root": "000000000000000000000000000005e1",
+            "route": "event_horizon",
+            "source": "96e7a423b1c5a9e5455e31c5c8e4668f1083915043c7753c060c94aa14b94e81",
+            "total_q": 5559
+          },
+          {
+            "entry_tier": 9,
+            "root": "000000000000000000000000000005e2",
+            "route": "final_armada",
+            "source": "718be7752ea9e8c683675f0f5303014c287b8e43fced7e3f1db1b6e3153218bf",
+            "total_q": 6712
+          }
+        ]
+      },
+      "route_rows": [
+        {
+          "alive": true,
+          "boss_frames": 0,
+          "combined": {
+            "max_us": 6082,
+            "mean_us": 182.937777777778,
+            "p50_us": 158,
+            "p95_us": 348,
+            "p99_us": 482,
+            "total_us": 1317152
+          },
+          "enemies_peak": 9,
+          "fittings": {
+            "max_us": 132,
+            "mean_us": 1.09777777777778,
+            "p50_us": 1,
+            "p95_us": 3,
+            "p99_us": 4,
+            "total_us": 7904
+          },
+          "hostile_peak": 5,
+          "route": "orbital_defense",
+          "seconds": 119.999999999994,
+          "ship": {
+            "max_us": 338,
+            "mean_us": 2.00305555555556,
+            "p50_us": 1,
+            "p95_us": 5,
+            "p99_us": 8,
+            "total_us": 14422
+          },
+          "sortie": {
+            "max_us": 6078,
+            "mean_us": 179.836944444444,
+            "p50_us": 156,
+            "p95_us": 344,
+            "p99_us": 477,
+            "total_us": 1294826
+          },
+          "state_sha": "e2488ef83cd99ab84bc0432dba338f651e1881bce76bea0326fe60a050de4078",
+          "ticks": 7200,
+          "wave_max": 10
+        },
+        {
+          "alive": true,
+          "boss_frames": 0,
+          "combined": {
+            "max_us": 25896,
+            "mean_us": 260.856944444444,
+            "p50_us": 241,
+            "p95_us": 454,
+            "p99_us": 617,
+            "total_us": 1878170
+          },
+          "enemies_peak": 8,
+          "fittings": {
+            "max_us": 537,
+            "mean_us": 1.39527777777778,
+            "p50_us": 1,
+            "p95_us": 3,
+            "p99_us": 6,
+            "total_us": 10046
+          },
+          "hostile_peak": 6,
+          "route": "dead_colony",
+          "seconds": 119.999999999994,
+          "ship": {
+            "max_us": 196,
+            "mean_us": 2.20611111111111,
+            "p50_us": 1,
+            "p95_us": 6,
+            "p99_us": 11,
+            "total_us": 15884
+          },
+          "sortie": {
+            "max_us": 25806,
+            "mean_us": 257.255555555556,
+            "p50_us": 237,
+            "p95_us": 447,
+            "p99_us": 610,
+            "total_us": 1852240
+          },
+          "state_sha": "5d89374ca6d4fb24177f1389e6b2f6cf3d9aab6ecad3ad1e12a49afc003d8022",
+          "ticks": 7200,
+          "wave_max": 7
+        },
+        {
+          "alive": true,
+          "boss_frames": 0,
+          "combined": {
+            "max_us": 21318,
+            "mean_us": 237.921111111111,
+            "p50_us": 217,
+            "p95_us": 368,
+            "p99_us": 570,
+            "total_us": 1713032
+          },
+          "enemies_peak": 8,
+          "fittings": {
+            "max_us": 248,
+            "mean_us": 1.30625,
+            "p50_us": 1,
+            "p95_us": 3,
+            "p99_us": 5,
+            "total_us": 9405
+          },
+          "hostile_peak": 6,
+          "route": "crimson_nebula",
+          "seconds": 119.999999999994,
+          "ship": {
+            "max_us": 103,
+            "mean_us": 2.20944444444444,
+            "p50_us": 1,
+            "p95_us": 6,
+            "p99_us": 8,
+            "total_us": 15908
+          },
+          "sortie": {
+            "max_us": 21068,
+            "mean_us": 234.405416666667,
+            "p50_us": 214,
+            "p95_us": 363,
+            "p99_us": 564,
+            "total_us": 1687719
+          },
+          "state_sha": "13ee297345b5e41574358439043e76f8dffc8956f6f914dda7fe69f43b53e9a7",
+          "ticks": 7200,
+          "wave_max": 9
+        },
+        {
+          "alive": true,
+          "boss_frames": 0,
+          "combined": {
+            "max_us": 8481,
+            "mean_us": 240.774027777778,
+            "p50_us": 216,
+            "p95_us": 418,
+            "p99_us": 564,
+            "total_us": 1733573
+          },
+          "enemies_peak": 6,
+          "fittings": {
+            "max_us": 144,
+            "mean_us": 1.355,
+            "p50_us": 1,
+            "p95_us": 4,
+            "p99_us": 5,
+            "total_us": 9756
+          },
+          "hostile_peak": 4,
+          "route": "the_hive",
+          "seconds": 119.999999999994,
+          "ship": {
+            "max_us": 67,
+            "mean_us": 2.30041666666667,
+            "p50_us": 1,
+            "p95_us": 6,
+            "p99_us": 8,
+            "total_us": 16563
+          },
+          "sortie": {
+            "max_us": 8475,
+            "mean_us": 237.118611111111,
+            "p50_us": 212,
+            "p95_us": 413,
+            "p99_us": 562,
+            "total_us": 1707254
+          },
+          "state_sha": "00a1a662f15a39ce5f3b3c7eed8c76207fde50219b31a401d78b5d090beedb3d",
+          "ticks": 7200,
+          "wave_max": 12
+        },
+        {
+          "alive": true,
+          "boss_frames": 0,
+          "combined": {
+            "max_us": 4635,
+            "mean_us": 232.425138888889,
+            "p50_us": 210,
+            "p95_us": 369,
+            "p99_us": 544,
+            "total_us": 1673461
+          },
+          "enemies_peak": 6,
+          "fittings": {
+            "max_us": 1221,
+            "mean_us": 1.54041666666667,
+            "p50_us": 1,
+            "p95_us": 4,
+            "p99_us": 6,
+            "total_us": 11091
+          },
+          "hostile_peak": 4,
+          "route": "event_horizon",
+          "seconds": 119.999999999994,
+          "ship": {
+            "max_us": 170,
+            "mean_us": 2.23819444444444,
+            "p50_us": 1,
+            "p95_us": 6,
+            "p99_us": 9,
+            "total_us": 16115
+          },
+          "sortie": {
+            "max_us": 4632,
+            "mean_us": 228.646527777778,
+            "p50_us": 207,
+            "p95_us": 363,
+            "p99_us": 540,
+            "total_us": 1646255
+          },
+          "state_sha": "0a9aaa0be1dc204b2283e50d387251db1b3f5bdc8c2826c6b18d9dec9023a2a6",
+          "ticks": 7200,
+          "wave_max": 11
+        },
+        {
+          "alive": true,
+          "boss_frames": 0,
+          "combined": {
+            "max_us": 28988,
+            "mean_us": 261.443472222222,
+            "p50_us": 240,
+            "p95_us": 425,
+            "p99_us": 552,
+            "total_us": 1882393
+          },
+          "enemies_peak": 8,
+          "fittings": {
+            "max_us": 396,
+            "mean_us": 1.37416666666667,
+            "p50_us": 1,
+            "p95_us": 4,
+            "p99_us": 5,
+            "total_us": 9894
+          },
+          "hostile_peak": 6,
+          "route": "final_armada",
+          "seconds": 119.999999999994,
+          "ship": {
+            "max_us": 386,
+            "mean_us": 2.24708333333333,
+            "p50_us": 1,
+            "p95_us": 6,
+            "p99_us": 8,
+            "total_us": 16179
+          },
+          "sortie": {
+            "max_us": 28586,
+            "mean_us": 257.822222222222,
+            "p50_us": 237,
+            "p95_us": 421,
+            "p99_us": 549,
+            "total_us": 1856320
+          },
+          "state_sha": "435672f2d733b19af8238044616f09c83fac3eaf7096a6de8a22b16e25b320d0",
+          "ticks": 7200,
+          "wave_max": 11
+        }
+      ],
+      "run": 1
+    },
+    {
+      "draw_samples": true,
+      "result": {
+        "failures": [],
+        "profile_unchanged": true,
+        "rows": 6,
+        "sources": [
+          {
+            "entry_tier": 3,
+            "root": "000000000000000000000000000005dd",
+            "route": "orbital_defense",
+            "source": "f7267b356518cd11588f1079b3e7d83d7d125f4b8dc61e650fe4156359958050",
+            "total_q": 2236
+          },
+          {
+            "entry_tier": 6,
+            "root": "000000000000000000000000000005de",
+            "route": "dead_colony",
+            "source": "07d45b660df482e1f81f6ba9a07255195de64db4395f779caa7e3fbca8882e73",
+            "total_q": 3648
+          },
+          {
+            "entry_tier": 8,
+            "root": "000000000000000000000000000005df",
+            "route": "crimson_nebula",
+            "source": "ff1369fd934376b4f9b84dc3208b180aa4550efbae404a9966e832a75744727c",
+            "total_q": 4654
+          },
+          {
+            "entry_tier": 8,
+            "root": "000000000000000000000000000005e0",
+            "route": "the_hive",
+            "source": "7cd74d209e9cf32d295f36689037373e123e1decd6df805a2d82e9116b3fe1bf",
+            "total_q": 4898
+          },
+          {
+            "entry_tier": 9,
+            "root": "000000000000000000000000000005e1",
+            "route": "event_horizon",
+            "source": "96e7a423b1c5a9e5455e31c5c8e4668f1083915043c7753c060c94aa14b94e81",
+            "total_q": 5559
+          },
+          {
+            "entry_tier": 9,
+            "root": "000000000000000000000000000005e2",
+            "route": "final_armada",
+            "source": "718be7752ea9e8c683675f0f5303014c287b8e43fced7e3f1db1b6e3153218bf",
+            "total_q": 6712
+          }
+        ]
+      },
+      "route_rows": [
+        {
+          "alive": true,
+          "boss_frames": 0,
+          "combined": {
+            "max_us": 49756,
+            "mean_us": 195.525,
+            "p50_us": 162,
+            "p95_us": 358,
+            "p99_us": 493,
+            "total_us": 1407780
+          },
+          "enemies_peak": 9,
+          "fittings": {
+            "max_us": 531,
+            "mean_us": 1.2875,
+            "p50_us": 1,
+            "p95_us": 3,
+            "p99_us": 5,
+            "total_us": 9270
+          },
+          "hostile_peak": 5,
+          "range_draw_contrast": {
+            "max_us": 168,
+            "mean_us": 71.45,
+            "p50_us": 69,
+            "p95_us": 135,
+            "p99_us": 168,
+            "total_us": 4287
+          },
+          "range_draw_count": 60,
+          "range_draw_standard": {
+            "max_us": 180,
+            "mean_us": 72.4666666666667,
+            "p50_us": 65,
+            "p95_us": 155,
+            "p99_us": 177,
+            "total_us": 4348
+          },
+          "route": "orbital_defense",
+          "seconds": 119.999999999994,
+          "ship": {
+            "max_us": 747,
+            "mean_us": 2.09930555555556,
+            "p50_us": 1,
+            "p95_us": 6,
+            "p99_us": 9,
+            "total_us": 15115
+          },
+          "slow_over_4ms": [
+            [
+              661,
+              9768,
+              [
+                1,
+                9765,
+                2
+              ],
+              1
+            ],
+            [
+              3173,
+              49756,
+              [
+                114,
+                49389,
+                253
+              ],
+              3
+            ],
+            [
+              3174,
+              4732,
+              [
+                747,
+                3981,
+                4
+              ],
+              3
+            ]
+          ],
+          "sortie": {
+            "max_us": 49389,
+            "mean_us": 192.138194444444,
+            "p50_us": 159,
+            "p95_us": 355,
+            "p99_us": 491,
+            "total_us": 1383395
+          },
+          "state_sha": "e2488ef83cd99ab84bc0432dba338f651e1881bce76bea0326fe60a050de4078",
+          "ticks": 7200,
+          "wave_max": 10
+        },
+        {
+          "alive": true,
+          "boss_frames": 0,
+          "combined": {
+            "max_us": 3197,
+            "mean_us": 224.725555555556,
+            "p50_us": 205,
+            "p95_us": 381,
+            "p99_us": 494,
+            "total_us": 1618024
+          },
+          "enemies_peak": 8,
+          "fittings": {
+            "max_us": 58,
+            "mean_us": 1.12152777777778,
+            "p50_us": 1,
+            "p95_us": 3,
+            "p99_us": 4,
+            "total_us": 8075
+          },
+          "hostile_peak": 6,
+          "range_draw_contrast": {
+            "max_us": 151,
+            "mean_us": 63.5,
+            "p50_us": 56,
+            "p95_us": 134,
+            "p99_us": 151,
+            "total_us": 3810
+          },
+          "range_draw_count": 60,
+          "range_draw_standard": {
+            "max_us": 251,
+            "mean_us": 67.1166666666667,
+            "p50_us": 57,
+            "p95_us": 142,
+            "p99_us": 176,
+            "total_us": 4027
+          },
+          "route": "dead_colony",
+          "seconds": 119.999999999994,
+          "ship": {
+            "max_us": 56,
+            "mean_us": 1.89694444444444,
+            "p50_us": 1,
+            "p95_us": 5,
+            "p99_us": 8,
+            "total_us": 13658
+          },
+          "slow_over_4ms": [],
+          "sortie": {
+            "max_us": 3190,
+            "mean_us": 221.707083333333,
+            "p50_us": 202,
+            "p95_us": 378,
+            "p99_us": 491,
+            "total_us": 1596291
+          },
+          "state_sha": "5d89374ca6d4fb24177f1389e6b2f6cf3d9aab6ecad3ad1e12a49afc003d8022",
+          "ticks": 7200,
+          "wave_max": 7
+        },
+        {
+          "alive": true,
+          "boss_frames": 0,
+          "combined": {
+            "max_us": 7575,
+            "mean_us": 264.522222222222,
+            "p50_us": 241,
+            "p95_us": 429,
+            "p99_us": 595,
+            "total_us": 1904560
+          },
+          "enemies_peak": 8,
+          "fittings": {
+            "max_us": 331,
+            "mean_us": 1.55791666666667,
+            "p50_us": 1,
+            "p95_us": 4,
+            "p99_us": 6,
+            "total_us": 11217
+          },
+          "hostile_peak": 6,
+          "range_draw_contrast": {
+            "max_us": 235,
+            "mean_us": 76.7166666666667,
+            "p50_us": 72,
+            "p95_us": 147,
+            "p99_us": 181,
+            "total_us": 4603
+          },
+          "range_draw_count": 60,
+          "range_draw_standard": {
+            "max_us": 236,
+            "mean_us": 79.5,
+            "p50_us": 81,
+            "p95_us": 175,
+            "p99_us": 222,
+            "total_us": 4770
+          },
+          "route": "crimson_nebula",
+          "seconds": 119.999999999994,
+          "ship": {
+            "max_us": 84,
+            "mean_us": 2.49638888888889,
+            "p50_us": 1,
+            "p95_us": 7,
+            "p99_us": 10,
+            "total_us": 17974
+          },
+          "slow_over_4ms": [
+            [
+              528,
+              4719,
+              [
+                6,
+                4711,
+                2
+              ],
+              1
+            ],
+            [
+              938,
+              5912,
+              [
+                1,
+                5908,
+                3
+              ],
+              1
+            ],
+            [
+              1867,
+              5991,
+              [
+                1,
+                5988,
+                2
+              ],
+              2
+            ],
+            [
+              4702,
+              7575,
+              [
+                1,
+                7564,
+                10
+              ],
+              6
+            ]
+          ],
+          "sortie": {
+            "max_us": 7564,
+            "mean_us": 260.467916666667,
+            "p50_us": 237,
+            "p95_us": 424,
+            "p99_us": 592,
+            "total_us": 1875369
+          },
+          "state_sha": "13ee297345b5e41574358439043e76f8dffc8956f6f914dda7fe69f43b53e9a7",
+          "ticks": 7200,
+          "wave_max": 9
+        },
+        {
+          "alive": true,
+          "boss_frames": 0,
+          "combined": {
+            "max_us": 8476,
+            "mean_us": 241.043611111111,
+            "p50_us": 221,
+            "p95_us": 378,
+            "p99_us": 503,
+            "total_us": 1735514
+          },
+          "enemies_peak": 6,
+          "fittings": {
+            "max_us": 50,
+            "mean_us": 1.36236111111111,
+            "p50_us": 1,
+            "p95_us": 4,
+            "p99_us": 6,
+            "total_us": 9809
+          },
+          "hostile_peak": 4,
+          "range_draw_contrast": {
+            "max_us": 327,
+            "mean_us": 76.5,
+            "p50_us": 72,
+            "p95_us": 144,
+            "p99_us": 157,
+            "total_us": 4590
+          },
+          "range_draw_count": 60,
+          "range_draw_standard": {
+            "max_us": 163,
+            "mean_us": 75.1166666666667,
+            "p50_us": 67,
+            "p95_us": 145,
+            "p99_us": 156,
+            "total_us": 4507
+          },
+          "route": "the_hive",
+          "seconds": 119.999999999994,
+          "ship": {
+            "max_us": 47,
+            "mean_us": 2.37652777777778,
+            "p50_us": 1,
+            "p95_us": 7,
+            "p99_us": 9,
+            "total_us": 17111
+          },
+          "slow_over_4ms": [
+            [
+              2047,
+              5403,
+              [
+                1,
+                5399,
+                3
+              ],
+              3
+            ],
+            [
+              2053,
+              8476,
+              [
+                1,
+                8472,
+                3
+              ],
+              3
+            ]
+          ],
+          "sortie": {
+            "max_us": 8472,
+            "mean_us": 237.304722222222,
+            "p50_us": 218,
+            "p95_us": 373,
+            "p99_us": 498,
+            "total_us": 1708594
+          },
+          "state_sha": "00a1a662f15a39ce5f3b3c7eed8c76207fde50219b31a401d78b5d090beedb3d",
+          "ticks": 7200,
+          "wave_max": 12
+        },
+        {
+          "alive": true,
+          "boss_frames": 0,
+          "combined": {
+            "max_us": 67050,
+            "mean_us": 230.738888888889,
+            "p50_us": 201,
+            "p95_us": 324,
+            "p99_us": 451,
+            "total_us": 1661320
+          },
+          "enemies_peak": 6,
+          "fittings": {
+            "max_us": 4026,
+            "mean_us": 1.79791666666667,
+            "p50_us": 1,
+            "p95_us": 3,
+            "p99_us": 5,
+            "total_us": 12945
+          },
+          "hostile_peak": 4,
+          "range_draw_contrast": {
+            "max_us": 391,
+            "mean_us": 68.3166666666667,
+            "p50_us": 56,
+            "p95_us": 138,
+            "p99_us": 194,
+            "total_us": 4099
+          },
+          "range_draw_count": 60,
+          "range_draw_standard": {
+            "max_us": 139,
+            "mean_us": 64.85,
+            "p50_us": 65,
+            "p95_us": 121,
+            "p99_us": 131,
+            "total_us": 3891
+          },
+          "route": "event_horizon",
+          "seconds": 119.999999999994,
+          "ship": {
+            "max_us": 521,
+            "mean_us": 2.13138888888889,
+            "p50_us": 1,
+            "p95_us": 6,
+            "p99_us": 8,
+            "total_us": 15346
+          },
+          "slow_over_4ms": [
+            [
+              3292,
+              67050,
+              [
+                2,
+                63022,
+                4026
+              ],
+              5
+            ],
+            [
+              3293,
+              37157,
+              [
+                521,
+                36621,
+                15
+              ],
+              5
+            ],
+            [
+              3561,
+              8665,
+              [
+                4,
+                8659,
+                2
+              ],
+              5
+            ]
+          ],
+          "sortie": {
+            "max_us": 63022,
+            "mean_us": 226.809583333333,
+            "p50_us": 198,
+            "p95_us": 317,
+            "p99_us": 449,
+            "total_us": 1633029
+          },
+          "state_sha": "0a9aaa0be1dc204b2283e50d387251db1b3f5bdc8c2826c6b18d9dec9023a2a6",
+          "ticks": 7200,
+          "wave_max": 11
+        },
+        {
+          "alive": true,
+          "boss_frames": 0,
+          "combined": {
+            "max_us": 34068,
+            "mean_us": 289.343611111111,
+            "p50_us": 260,
+            "p95_us": 493,
+            "p99_us": 662,
+            "total_us": 2083274
+          },
+          "enemies_peak": 8,
+          "fittings": {
+            "max_us": 612,
+            "mean_us": 1.62208333333333,
+            "p50_us": 1,
+            "p95_us": 4,
+            "p99_us": 6,
+            "total_us": 11679
+          },
+          "hostile_peak": 6,
+          "range_draw_contrast": {
+            "max_us": 195,
+            "mean_us": 88.5833333333333,
+            "p50_us": 81,
+            "p95_us": 171,
+            "p99_us": 189,
+            "total_us": 5315
+          },
+          "range_draw_count": 60,
+          "range_draw_standard": {
+            "max_us": 1504,
+            "mean_us": 115.566666666667,
+            "p50_us": 86,
+            "p95_us": 184,
+            "p99_us": 232,
+            "total_us": 6934
+          },
+          "route": "final_armada",
+          "seconds": 119.999999999994,
+          "ship": {
+            "max_us": 195,
+            "mean_us": 2.33902777777778,
+            "p50_us": 1,
+            "p95_us": 6,
+            "p99_us": 10,
+            "total_us": 16841
+          },
+          "slow_over_4ms": [
+            [
+              1884,
+              4427,
+              [
+                1,
+                4425,
+                1
+              ],
+              3
+            ],
+            [
+              1895,
+              4375,
+              [
+                1,
+                4372,
+                2
+              ],
+              3
+            ],
+            [
+              2451,
+              4749,
+              [
+                4,
+                4744,
+                1
+              ],
+              4
+            ],
+            [
+              2517,
+              34068,
+              [
+                2,
+                33454,
+                612
+              ],
+              4
+            ],
+            [
+              2518,
+              6629,
+              [
+                4,
+                6623,
+                2
+              ],
+              4
+            ],
+            [
+              2611,
+              8869,
+              [
+                1,
+                8862,
+                6
+              ],
+              4
+            ]
+          ],
+          "sortie": {
+            "max_us": 33454,
+            "mean_us": 285.3825,
+            "p50_us": 256,
+            "p95_us": 488,
+            "p99_us": 654,
+            "total_us": 2054754
+          },
+          "state_sha": "435672f2d733b19af8238044616f09c83fac3eaf7096a6de8a22b16e25b320d0",
+          "ticks": 7200,
+          "wave_max": 11
+        }
+      ],
+      "run": 2
+    }
+  ]
+}
