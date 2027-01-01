@@ -12,7 +12,7 @@ class TestCertPhaseReport(unittest.TestCase):
         self.proof={"roots":48,"timings":[{"route":r["route"],"root":r["root"],"proof_ms":6.1,
                     "decode_ms":.1,"encode_ms":.1,"decoded_proof_ms":4.1} for r in self.rows],
                     "source_commit":"c","source_tree":"t","game_tree":"g","engine":"e",
-                    "workers":2,"shard_ms":{route:80 for route in ROUTES},"wall_ms":250}
+                    "workers":2,"shard_ms":{route:90 for route in ROUTES},"wall_ms":300}
 
     def logs(self,rows,parents=None):
         parent_lines=["CERTIFIED TIME "+json.dumps(row) for row in (self.proof["timings"] if parents is None else parents)]
@@ -24,7 +24,9 @@ class TestCertPhaseReport(unittest.TestCase):
         self.assertEqual(report["roots"],48)
         self.assertTrue(all(v==48 for v in report["phase_sum_ms"].values()))
         self.assertEqual(report["unattributed_enclosing_ms"],{"proof_ms":4.8,"decoded_proof_ms":4.8})
-        self.assertEqual(report["worker_observation"]["slot_occupancy"],.96)
+        self.assertEqual(report["worker_observation"]["slot_occupancy"],.9)
+        self.assertTrue(all(v==83.2 for v in report["actual_shard_root_spans_ms"].values()))
+        self.assertEqual(report["unattributed_shard_process_total_ms"],40.8)
 
     def test_invalid_missing_duplicates(self):
         altered=copy.deepcopy(self.rows)
@@ -47,6 +49,13 @@ class TestCertPhaseReport(unittest.TestCase):
             collect(self.proof,self.logs(altered))
         self.proof["wall_ms"]=1
         with self.assertRaisesRegex(ValueError,"worker-slot"):
+            collect(self.proof,self.logs(self.rows))
+
+    def test_consistent_root_claim_exceeding_one_shard_rejected(self):
+        # Both supplied proof and raw parent marker agree; the only failure
+        # is that total root spans now exceed the measured containing shard.
+        self.proof["timings"][0]["proof_ms"] += 8
+        with self.assertRaisesRegex(ValueError,"actual shard process time"):
             collect(self.proof,self.logs(self.rows))
 
     def test_duplicate_raw_key_rejected(self):
