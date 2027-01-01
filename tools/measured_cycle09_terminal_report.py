@@ -1,0 +1,167 @@
+"""Reconcile actual C9 boss phase, source, HP and physical recovery receipts."""
+import argparse
+import json
+import re
+from collections import Counter
+from pathlib import Path
+from measured_cycle03_natural_terminal_report import chance,sample
+from measured_cycle02_route_resource_report import validate_fifo,validate_pickup,valid_state,values
+
+COHORTS={
+    0:("Normal","dead_colony",2002,"pulse_cannon","ordinary",6,"foundry_sentinel"),
+    1:("Normal","crimson_nebula",2003,"plasma_spreader","ordinary",8,"veil_frigate"),
+    2:("Normal","crimson_nebula",2003,"plasma_spreader","recovery_focus",8,"veil_frigate"),
+    3:("Normal","event_horizon",2005,"pulse_cannon","ordinary",9,"gravity_custodian"),
+    4:("Bullet Hell","event_horizon",2005,"pulse_cannon","ordinary",9,"gravity_custodian"),
+    5:("Normal","final_armada",2006,"pulse_cannon","ordinary",9,"command_bastion"),
+    6:("Normal","dead_colony",2002,"pulse_cannon","recovery_focus",6,"foundry_sentinel"),
+    7:("Normal","event_horizon",2005,"pulse_cannon","hold_boss_primary",9,"gravity_custodian"),
+}
+
+
+def require(ok,label):
+    if not ok:
+        raise ValueError(label)
+
+
+def validate(r):
+    i=r["cohort"]
+    require(i in COHORTS,"cohort")
+    mode,route,root,primary,policy,rank,boss=COHORTS[i]
+    require(tuple(r[k] for k in ("mode","route","root","primary","policy","rank"))==(mode,route,root,primary,policy,rank),"exact cohort")
+    require(r["fit"]=={"primary":primary,"secondary":"missile_burst","utility":"standard_shield","secondary_path":"Stock","utility_path":"Stock"},"fit contract")
+    require(r["pressure_revision"]==20 and r["failures"]==0 and r["style"]=="n04_priority" and r["mouse"],"scope")
+    require(all(re.fullmatch(r"[a-f0-9]{64}",r[k]) for k in ("source_signature","certificate_hash")) and r["certified"] and len(r["certified"])==len(set(r["certified"])),"actual source proof")
+    validate_fifo(r["reaction"],r["seconds"]);steps=r["reaction"]["submitted"]
+    entry,end=r["entry"],r["ending"]
+    require(entry and end and Path(entry["scene"]).stem==boss and entry["recovery"] and entry["rank"]>0 and entry["cap"]==20,"actual boss admission")
+    require(0<entry["step"]<steps and abs(entry["time"]-entry["step"]/60)<.001 and abs(entry["time"]-r["preboss"])<.001 and abs(r["boss_seconds"]-(steps-entry["step"])/60)<.001,"natural terminal timing")
+    hp=entry["hp"].copy()
+    require(len(hp)==len(end["hp"]) and all(h>0 for h in hp),"actual starting HP")
+    destroyed={};prior=entry["step"]
+    for d in r["part_damage"]:
+        p=d["part"]
+        require(0<=p<len(hp) and prior<=d["step"]<=steps and d["before"]==hp[p] and 0<=d["after"]<d["before"] and d["destroyed"]==(d["after"]==0),"physical component HP chain")
+        hp[p]=d["after"];prior=d["step"]
+        if d["destroyed"]:
+            require(p not in destroyed,"one part destruction")
+            destroyed[p]=d
+    require(hp==end["hp"] and end["rank"]==r["end_tier"],"final component stock")
+    require(r["settled_q"]==r["source_q"]>0,"settled source budget at terminal")
+    stage=r["stage"]
+    if stage=="clear":
+        require(r["clear"] and r["alive"] and not r["timeout"] and hp[0]==0 and end["outcome"]==3,"genuine core clear")
+        require(set(end["survivors"])=={int(p) for p in entry["salvage_ids"] if hp[int(p)]>0},"actual intact salvage")
+        require(set(end["offered_salvage"])<=set(end["survivors"]) and bool(end["confirmed_id"])==bool(end["offered_salvage"]),"eligible salvage confirmation")
+        if end["confirmed_id"]:
+            require(end["confirmed_id"] in {entry["salvage_ids"][str(p)] for p in end["offered_salvage"]} and end["confirmed_id"] in end["pending"],"selected intact actual salvage")
+    elif stage=="censored":
+        require(not r["clear"] and r["alive"] and r["timeout"] and steps==72000 and end["outcome"]==0 and hp[0]>0 and not end["confirmed_id"],"alive censor not defeat")
+    elif stage=="defeat":
+        require(not r["clear"] and not r["alive"] and not r["timeout"] and end["outcome"]==1 and not end["pending"],"genuine fatal terminal")
+    else:raise ValueError("unknown stage")
+    if stage!="censored":require(not end["recovery_remaining"],"terminal cleanup")
+    previous=entry["step"]-1;last=None
+    for e in r["exposure_changes"]:
+        require(previous<e["step"]<=steps and len(set(e["open"]))==len(e["open"]) and all(0<=p<len(hp) for p in e["open"]) and e["open"]!=last,"actual exposure changes")
+        previous,last=e["step"],e["open"]
+    require(r["exposure_changes"] and r["exposure_changes"][0]["step"]==entry["step"],"initial exposure")
+    require(all(isinstance(t,int) and t>0 for t in r["phase_ticks"].values()) and sum(r["phase_ticks"].values())==steps-entry["step"],"actual boss phase samples")
+    expected=Counter()
+    for j,e in enumerate(r["exposure_changes"]):
+        until=r["exposure_changes"][j+1]["step"] if j+1<len(r["exposure_changes"]) else steps
+        for p in e["open"]:
+            expected[str(p)]+=until-e["step"]
+    require({k:v for k,v in expected.items() if v>0}==r["exposure_ticks"],"exposure sample reconciliation")
+    bolts={b["serial"]:b for b in r["boss_launches"]}
+    require(len(bolts)==len(r["boss_launches"]),"unique actual boss bolts")
+    for b in bolts.values():
+        require(b["source_valid"] and b["source_kind"] in (1,2) and b["source"].startswith(boss+"/") and b["position"]==b["anchor"] and entry["step"]<=b["step"]<=steps,"physical boss source")
+    for v in r["boss_curves"]:
+        require(v["valid"] and v["source"].startswith(boss+"/") and v["kind"] in (1,2) and v["origin"]==v["anchor"] and sum(b["curve"] and (b["source"],b["at"],b["anchor"],b["step"])==(v["source"],v["at"],v["anchor"],v["step"]) for b in bolts.values())==1,"actual curve commitment to physical bolt")
+    require(len(r["boss_curves"])==sum(b["curve"] for b in bolts.values()),"complete boss curve claims")
+    contacts=r["boss_contacts"]
+    require(len(contacts)<=r["hits"],"boss contact subset")
+    previous=entry["step"]-1;seen=set()
+    for c in contacts:
+        require(previous<c["step"]<=steps and c["id"] not in seen and c["source"] in range(6),"unique actual accepted boss contact")
+        previous=c["step"];seen.add(c["id"])
+        require((c["shield_before"]>0 and c["shield_after"]==c["shield_before"]-1 and c["after"]==c["before"] and not c["fatal"]) if c["absorbed"] else (c["shield_before"]==c["shield_after"]==0 and c["after"]==max(1,c["before"]-1) and c["fatal"]==(c["before"]==1)),"actual contact resource semantics")
+        # A previous-wave bolt can persist into the boss; distinguish
+        # physical terminal-launched objects from those carry-over sources.
+        if c["id"].startswith("bolt:") and c["serial"] in bolts:
+            require(c["id"]==f'bolt:{c["serial"]}' and bolts[c["serial"]]["step"]<=c["step"],"actual boss bolt contact")
+    caps={"primary":entry["cap"],"shield":3,"missiles":2}
+    state=dict(entry["resources"]);valid_state(state,caps);valid_state(end["resources"],caps)
+    require(state["primary"]==entry["rank"] and end["resources"]["primary"]==end["rank"],"boss rank resource")
+    timeline=[(c["step"],0,c) for c in contacts]+[(p["step"],1,p) for p in r["boss_pickups"]]
+    for _,kind,e in sorted(timeline,key=lambda e:(e[0],e[1])):
+        if kind==0:
+            require((state["primary"],state["shield"])==(e["before"],e["shield_before"]),"boss contact ledger")
+            state.update(primary=e["after"],shield=e["shield_after"])
+        else:
+            validate_pickup(e,caps)
+            require(values(state)==values(e["before"]),"boss pickup ledger")
+            state.update(e["after"])
+    require(values(state)==values(end["resources"]),"final boss resources")
+    rows=r["pressure_rails"]
+    require(len({x["serial"] for x in rows})==len(rows) and all(x["left"]<x["right"] and 0<=x["overlap_ticks"]<=x["ticks"] for x in rows),"physical active rail samples")
+    decisions={};removed={}
+    for rec in r["recovery_trace"]:
+        token=rec["id"]
+        if "removed" in rec:
+            require(token in decisions and decisions[token]["offered"] and token not in removed and rec["step"]>=decisions[token]["step"] and rec["removed"] in ("missed","collected","fatal","victory","retry"),"actual physical removal")
+            removed[token]=rec
+        else:
+            p=rec["part"]
+            require(p>0 and p in destroyed and token not in decisions and not any(x["offered"] for x in decisions.values()),"unique component opportunity")
+            require(token==f"terminal-part-recovery/v1/{boss}/{p}" and rec["source_position"]==destroyed[p]["center"] and rec["step"]==destroyed[p]["step"],"exact lethal component drop origin")
+            expected=chance(entry["expected_centi"],rec["rank"],entry["cap"])
+            require(rec["chance"]==expected and rec["offered"]==(sample(entry["loot_seed"],token)*10000<expected*2**32),"deterministic recovery decision")
+            decisions[token]=rec
+    physical={p["source"]:p for p in r["physical_recovery"]}
+    require(len(physical)==len(r["physical_recovery"]) and set(physical)=={k for k,v in decisions.items() if v["offered"]},"actual physical offer")
+    require(set(removed)<=set(physical) and (set(removed)==set(physical) or stage=="censored" and end["recovery_remaining"]),"physical offer lifecycle")
+    for token,p in physical.items():
+        rec=decisions[token]
+        require(p["physical"] and p["kind"]==0 and p["birth"]==rec["source_position"] and p["first_step"]==rec["step"] and p["last_step"]<=removed.get(token,{"step":steps})["step"],"physical drop born at destroyed part")
+        if token in removed and removed[token]["removed"]=="collected":
+            require(any(a["kind"]==0 and a["step"]==removed[token]["step"] and a["after"]["primary"]==min(entry["cap"],a["before"]["primary"]+1) for a in r["boss_pickups"]),"physical collection awards temporary rank")
+    requested=r["recovery_requests"]
+    require(not requested or policy=="recovery_focus","ordinary boss policy unchanged")
+    for token,e in requested.items():
+        p=physical.get(token)
+        require(p is not None and e["source"]==token and p["first_step"]<=e["first_step"]<=e["last_step"]<=p["last_step"] and e["count"]>0 and -210<=e["example"]["position"][1]-e["example"]["ship"][1]<=26,"visible physical recovery requested")
+    gate_events=r["gate_events"]
+    for g in gate_events:
+        if g["kind"]=="terminal_recovered":
+            require(stage=="clear" and g["module"]==end["confirmed_id"] and g["part"] in end["survivors"] and any(e["kind"]=="committed" and e["module"]==g["module"] and e["serial"]==g["demonstration_serial"] for e in gate_events),"terminal salvage requires genuine earlier signature")
+    return {"cohort":i,"route":route,"mode":mode,"policy":policy,"primary":primary,"stage":stage,"seconds":r["seconds"],"boss_seconds":r["boss_seconds"],"entry_rank":entry["rank"],"end_rank":end["rank"],"entry_hp":entry["hp"],"end_hp":hp,"hits":r["hits"],"boss_hits":len(contacts),"boss_hit_causes":dict(Counter(c["cause"] for c in contacts)),"damage_events":len(r["part_damage"]),"components_destroyed":sum(p>0 for p in destroyed),"boss_bolts":len(bolts),"curves":len(r["boss_curves"]),"phase_ticks":r["phase_ticks"],"exposure_ticks":r["exposure_ticks"],"recovery_decisions":len(decisions),"physical_offers":len(physical),"removals":{k:x["removed"] for k,x in removed.items()},"recovery_requested":sum(e["count"] for e in requested.values()),"salvage":end["confirmed_id"],"intact":end["survivors"]}
+
+
+def load_logs(path):
+    rows=[]
+    for f in sorted(path.glob("*/flight.log")):
+        lines=f.read_text().splitlines()
+        require((f.parent/"exit").read_text().strip()=="0" and not any(l.startswith(("ERROR:","SCRIPT ERROR:","WARNING:","FAIL")) for l in lines),"clean completed actual process")
+        actual=[l.removeprefix("TERMINAL_ROW ") for l in lines if l.startswith("TERMINAL_ROW ")]
+        require(len(actual)==1,"one actual row")
+        r=json.loads(actual[0]);require(lines.count(f'TERMINAL_COMPLETE cohort={r["cohort"]} rows=1 failures=0')==1,"actual completion")
+        rows.append(r)
+    return rows
+
+
+def summarize(rows):
+    results=[validate(r) for r in rows]
+    require(len(rows)==len(COHORTS) and {r["cohort"] for r in rows}==set(COHORTS),"complete unique cohorts")
+    index={r["cohort"]:r for r in rows}
+    for ref,other in ((1,2),(0,6),(3,7)):
+        require(all(index[ref][k]==index[other][k] for k in ("source_signature","certificate_hash","certified","source_q","root","route","mode","rank","fit","entry")),"matched exact boss entry")
+    return sorted(results,key=lambda r:r["cohort"])
+
+
+if __name__=="__main__":
+    p=argparse.ArgumentParser()
+    p.add_argument("--logs",type=Path,required=True)
+    a=p.parse_args()
+    print(json.dumps(summarize(load_logs(a.logs)),indent=2,sort_keys=True))

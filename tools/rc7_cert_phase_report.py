@@ -82,6 +82,20 @@ def collect(proof, logs):
         raise ValueError("Invalid wall-time workload receipt")
     worker_slot_ms = wall_ms * worker_count
     shard_work_ms = math.fsum(shard_ms.values())
+    # Each root phase timer is disjoint and contained in its actual route
+    # process timer. Reject even an internally consistent proof/log pair
+    # when claimed root work exceeds the enclosing measured shard.
+    root_work = {route: math.fsum(
+        parent[k] for (r, _), parent in parents.items() if r == route
+        for k in PARENT_KEYS) for route in ROUTES}
+    # Independent millisecond representations can introduce only rounding
+    # noise per phase and the shard timer itself. Preserve no speed target.
+    rounding_slack = .5e-3 * (8 * len(PARENT_KEYS) + 1) + 1e-6
+    shard_residual = {}
+    for route in ROUTES:
+        if root_work[route] > shard_ms[route] + rounding_slack:
+            raise ValueError(f"Exact root phases exceed actual shard process time: {route}")
+        shard_residual[route] = max(0.0, shard_ms[route] - root_work[route])
     # Every actual shard timer is contained in the outer pool timer. Only
     # independent millisecond rounding contributes at most 0.006ms of noise.
     if shard_work_ms > worker_slot_ms + .006:
@@ -91,6 +105,10 @@ def collect(proof, logs):
             "phase_sum_ms":{k:round(sum(r["phases_ms"][k] for r in rows.values()),3) for k in sorted(KEYS)},
             "enclosing_sum_ms":parent_sums,
             "unattributed_enclosing_ms":{k:round(v,3) for k,v in residual.items()},
+            "actual_shard_root_spans_ms": {r:round(root_work[r],3) for r in sorted(ROUTES)},
+            "unattributed_shard_process_ms": {r:round(shard_residual[r],3) for r in sorted(ROUTES)},
+            "unattributed_shard_process_total_ms":round(math.fsum(shard_residual.values()),3),
+            "shard_residual_note":"Actual process wall spans outside timed roots, including startup, output and bookkeeping; not exclusive function cost or CPU utilization.",
             "worker_observation":{"workers":worker_count,"wall_ms":wall_ms,
                 "shard_work_ms":round(shard_work_ms,3),
                 "available_worker_slot_ms":round(worker_slot_ms,3),
