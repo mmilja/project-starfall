@@ -1,0 +1,149 @@
+{
+  "schema": 1,
+  "scope": "Local exact same PCK preflight only; no native EXE, no graphical timing, no whole-CI claim",
+  "identity": {
+    "commit": "cac2dd6bdae824bb4031c7fc158d66c645e9683d",
+    "tree": "a91ba1c3049339a33c0151352a8608098f8e6726",
+    "game_tree": "51f8d24cda88cee140f92db1a1adc21fe2ca9d77",
+    "engine": "4.7.2.stable.official.ed1daf0bf",
+    "candidate": "RC7-L42-Cyclic",
+    "pressure_revision": 20,
+    "banking_profile": "Project Starfall RC7 L42 Cyclic",
+    "pack_sha256": "45faaa673489607634a0e1045ba7ca9d9158d8035a1c360c498dc2804846b6ce",
+    "native_windows_entry_verified": false,
+    "balance_target_met": false,
+    "human_balance_qualified": false,
+    "certified_sources": {
+      "index_sha256": "7c2e4886458c7727494cec6987bbdd5cf4e4c3d96dea4e6cea112bd87b069af3",
+      "source_commit": "cac2dd6bdae824bb4031c7fc158d66c645e9683d",
+      "source_tree": "a91ba1c3049339a33c0151352a8608098f8e6726",
+      "game_tree": "51f8d24cda88cee140f92db1a1adc21fe2ca9d77",
+      "engine": "4.7.2.stable.official.ed1daf0bf",
+      "features": [
+        "starfall_private_rc",
+        "starfall_rc7_l42_cyclic",
+        "starfall_rc7_certified_sources"
+      ],
+      "schema": 1,
+      "codec": 1,
+      "pressure_revision": 20,
+      "bank_sha256": "96393d37319994f6eaea39a786c86aaaec7288eddad68c2546be8fce65bda123",
+      "bank_source_sha256": "65bd723b5f125a36a37af92d6005de06ccfa9ae426deac652e81e811cb4fcbd3",
+      "generator_sha256": "7dc16b905ce73eaacc2b83b027bc06963bd523613e6261d6e89a42f54c6cef2a",
+      "base_pack_sha256": "e7367502ed5397d2b05022572fbf9609cc594b84a6474afd93cc521927fa9ea9",
+      "roots": 48,
+      "graph_bytes": 1769608,
+      "index_bytes": 55922,
+      "workers": 4,
+      "wall_ms": 177003.908,
+      "shard_ms": {
+        "crimson_nebula": 101119.569,
+        "dead_colony": 76313.761,
+        "event_horizon": 107643.126,
+        "final_armada": 100656.383,
+        "orbital_defense": 49537.67,
+        "the_hive": 117292.652
+      },
+      "verified_payloads": 49,
+      "final_pack_sha256": "45faaa673489607634a0e1045ba7ca9d9158d8035a1c360c498dc2804846b6ce",
+      "base_program_payloads_verified": 2841,
+      "expected_changed_payloads": [
+        "project.binary"
+      ],
+      "actual_export_binding_verified": true,
+      "actual_native_entry_roots_verified": [
+        "000000000000000000000000000005dd",
+        "00000000000000000000000000002ced"
+      ]
+    },
+    "isolated_export_entry_verified": true
+  },
+  "reference_gate_sha256": "f93b1852b3795f9a1d9b5eaceb926b1f2f40f54e3cc74c7bc17288a1ed5df87c",
+  "candidate_gate_sha256": "73940797be3f8795c2eb945c66b79ee05a831075d4227384831c401a1219f487",
+  "actual_pack_paths": 2891,
+  "actual_certified_roots": 48,
+  "actual_graph_bytes": 1769608,
+  "exact_damaged_pack_sha256": "42e3c704990f57194bcb65625e6bbb92be175ab1eb04dce0ad9c7a52737d73b7",
+  "exact_damaged_bytes_equal": true,
+  "mutated_nonfinal_victim": "rc/certified_sources/dead_colony-000000000000000000000000000005de.cgraph",
+  "negative_controls": [
+    {
+      "case": "missing_nonfinal_graph",
+      "old_metadata_accepted": true,
+      "new_rejected": true,
+      "reason": "Missing/duplicate certificate graph payload"
+    },
+    {
+      "case": "corrupt_nonfinal_graph",
+      "old_metadata_accepted": true,
+      "new_rejected": true,
+      "reason": "Certificate graph payload size/digest mismatch"
+    },
+    {
+      "case": "wrong_actual_native_entry_roots_verified",
+      "old_metadata_accepted": true,
+      "new_rejected": true,
+      "reason": "Missing exact native certification"
+    },
+    {
+      "case": "wrong_source_commit",
+      "old_metadata_accepted": true,
+      "new_rejected": true,
+      "reason": "Certificate source identity mismatch"
+    },
+    {
+      "case": "wrong_generator_sha256",
+      "old_metadata_accepted": true,
+      "new_rejected": true,
+      "reason": "Certificate bank/generator/protocol identity mismatch"
+    },
+    {
+      "case": "wrong_bank_sha256",
+      "old_metadata_accepted": true,
+      "new_rejected": true,
+      "reason": "Certificate bank/generator/protocol identity mismatch"
+    }
+  ],
+  "abba_trials_ns": [
+    [
+      176154171,
+      135987409,
+      122189133,
+      163039456
+    ],
+    [
+      176674801,
+      123703943,
+      124550676,
+      152543946
+    ],
+    [
+      164239401,
+      113757394,
+      114576395,
+      148702764
+    ],
+    [
+      188257401,
+      119589730,
+      117844529,
+      157029378
+    ],
+    [
+      152506790,
+      122542957,
+      126411288,
+      156654133
+    ]
+  ],
+  "arm_totals_ns": [
+    857832564,
+    615581433,
+    605572021,
+    777969677
+  ],
+  "paired_reductions": [
+    0.2823990848172091,
+    0.2215994544476314
+  ]
+}

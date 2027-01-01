@@ -148,7 +148,7 @@ def check_seed(value, expected, label):
     return str(expected)
 
 
-def validate_row(row, expected, shard_dir):
+def validate_row_identity(row, expected):
     require(isinstance(row, dict) and set(row) == ROW_KEYS, "Unexpected certificate fields")
     key = (row["route"], row["director"], row["root"])
     require(key in expected, f"Unapproved or wrong-shard bank root {key}")
@@ -171,14 +171,20 @@ def validate_row(row, expected, shard_dir):
             "Invalid graph topology witness counts")
     filename = f"{route}-{root}.cgraph"
     require(row["file"] == filename, "Unexpected graph filename")
-    path = shard_dir / filename
-    require(path.is_file() and not path.is_symlink(), "Missing/unsafe graph payload")
-    require(is_int(row["bytes"]) and 0 < row["bytes"] <= MAX_GRAPH_BYTES and
-            path.stat().st_size == row["bytes"] and sha_file(path) == row["sha256"],
+    require(is_int(row["bytes"]) and 0 < row["bytes"] <= MAX_GRAPH_BYTES,
             "Graph byte size or digest mismatch")
     row = dict(row)
     row["enemy"] = check_seed(row["enemy"], derive_seed(root, director, "attack"), "enemy")
     row["loot"] = check_seed(row["loot"], derive_seed(root, director, "recovery"), "loot")
+    return key, row
+
+
+def validate_row(row, expected, shard_dir):
+    key, row = validate_row_identity(row, expected)
+    path = shard_dir / row["file"]
+    require(path.is_file() and not path.is_symlink(), "Missing/unsafe graph payload")
+    require(path.stat().st_size == row["bytes"] and sha_file(path) == row["sha256"],
+            "Graph byte size or digest mismatch")
     return key, row
 
 
