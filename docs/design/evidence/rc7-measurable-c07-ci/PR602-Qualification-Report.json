@@ -1,0 +1,312 @@
+{
+  "schema": 1,
+  "repository": "mmilja/project-starfall",
+  "exact_queried_head": "79a76fc1ab0455929116027d6bb440d5f0467613",
+  "merged_commit": "05d844b73333314ea6f506c6b485c6da8fcfd5b9",
+  "pr_number": 602,
+  "complete_observation": true,
+  "raw_decoded_logs_rechecked": false,
+  "observed_workflows": 7,
+  "observed_jobs": 43,
+  "all_workflows": {
+    "jobs": 43,
+    "first_start_offset_seconds": 0.0,
+    "last_finish_offset_seconds": 987.127,
+    "observed_window_seconds": 987.127,
+    "observed_job_seconds_sum": 14598.447,
+    "average_observed_active": 14.789,
+    "peak_observed_active": 20,
+    "last_job": "windows-full-playtest",
+    "last_job_id": 164345819622,
+    "last_job_execution_seconds": 1.534,
+    "last_job_start_after_first_seconds": 985.593,
+    "last_job_start_offset_seconds": 985.593,
+    "start_spread_seconds": 985.593
+  },
+  "six_label_activated_workflows": {
+    "jobs": 42,
+    "first_start_offset_seconds": 0.0,
+    "last_finish_offset_seconds": 983.804,
+    "observed_window_seconds": 983.804,
+    "observed_job_seconds_sum": 14482.076,
+    "average_observed_active": 14.72,
+    "peak_observed_active": 20,
+    "last_job": "windows-full-playtest",
+    "last_job_id": 164345819622,
+    "last_job_execution_seconds": 1.534,
+    "last_job_start_after_first_seconds": 982.27,
+    "last_job_start_offset_seconds": 982.27,
+    "start_spread_seconds": 982.27
+  },
+  "per_workflow": {
+    "RC7 certified native entry": {
+      "jobs": 1,
+      "first_start_offset_seconds": 3.707,
+      "last_finish_offset_seconds": 706.313,
+      "observed_window_seconds": 702.606,
+      "observed_job_seconds_sum": 702.606,
+      "average_observed_active": 1.0,
+      "peak_observed_active": 1,
+      "last_job": "native-certified-entry",
+      "last_job_id": 164340040693,
+      "last_job_execution_seconds": 702.606,
+      "last_job_start_after_first_seconds": 0.0,
+      "last_job_start_offset_seconds": 3.707,
+      "start_spread_seconds": 0.0
+    },
+    "RC7 exported menu UI checks": {
+      "jobs": 1,
+      "first_start_offset_seconds": 3.732,
+      "last_finish_offset_seconds": 450.202,
+      "observed_window_seconds": 446.47,
+      "observed_job_seconds_sum": 446.47,
+      "average_observed_active": 1.0,
+      "peak_observed_active": 1,
+      "last_job": "menu-ui",
+      "last_job_id": 164340040908,
+      "last_job_execution_seconds": 446.47,
+      "last_job_start_after_first_seconds": 0.0,
+      "last_job_start_offset_seconds": 3.732,
+      "start_spread_seconds": 0.0
+    },
+    "RC7 native lifecycle benchmark": {
+      "jobs": 4,
+      "first_start_offset_seconds": 3.951,
+      "last_finish_offset_seconds": 870.172,
+      "observed_window_seconds": 866.221,
+      "observed_job_seconds_sum": 1766.465,
+      "average_observed_active": 2.039,
+      "peak_observed_active": 4,
+      "last_job": "native-lifecycle (normal)",
+      "last_job_id": 164340040987,
+      "last_job_execution_seconds": 865.271,
+      "last_job_start_after_first_seconds": 0.95,
+      "last_job_start_offset_seconds": 4.901,
+      "start_spread_seconds": 0.95
+    },
+    "RC7 predecessor layout parity": {
+      "jobs": 6,
+      "first_start_offset_seconds": 3.359,
+      "last_finish_offset_seconds": 478.706,
+      "observed_window_seconds": 475.347,
+      "observed_job_seconds_sum": 2030.218,
+      "average_observed_active": 4.271,
+      "peak_observed_active": 6,
+      "last_job": "historical-layout-and-root-parity (crimson_nebula)",
+      "last_job_id": 164340041235,
+      "last_job_execution_seconds": 474.93,
+      "last_job_start_after_first_seconds": 0.417,
+      "last_job_start_offset_seconds": 3.776,
+      "start_spread_seconds": 3.642
+    },
+    "RC7 verification reference integrity": {
+      "jobs": 6,
+      "first_start_offset_seconds": 3.323,
+      "last_finish_offset_seconds": 86.444,
+      "observed_window_seconds": 83.121,
+      "observed_job_seconds_sum": 383.915,
+      "average_observed_active": 4.619,
+      "peak_observed_active": 6,
+      "last_job": "source-reference-integrity (the_hive)",
+      "last_job_id": 164340040827,
+      "last_job_execution_seconds": 82.364,
+      "last_job_start_after_first_seconds": 0.757,
+      "last_job_start_offset_seconds": 4.08,
+      "start_spread_seconds": 19.052
+    },
+    "Windows full playtest": {
+      "jobs": 24,
+      "first_start_offset_seconds": 3.974,
+      "last_finish_offset_seconds": 987.127,
+      "observed_window_seconds": 983.153,
+      "observed_job_seconds_sum": 9152.402,
+      "average_observed_active": 9.309,
+      "peak_observed_active": 18,
+      "last_job": "windows-full-playtest",
+      "last_job_id": 164345819622,
+      "last_job_execution_seconds": 1.534,
+      "last_job_start_after_first_seconds": 981.619,
+      "last_job_start_offset_seconds": 985.593,
+      "start_spread_seconds": 981.619
+    },
+    "Windows playtest": {
+      "jobs": 1,
+      "first_start_offset_seconds": 0.0,
+      "last_finish_offset_seconds": 116.371,
+      "observed_window_seconds": 116.371,
+      "observed_job_seconds_sum": 116.371,
+      "average_observed_active": 1.0,
+      "peak_observed_active": 1,
+      "last_job": "windows-playtest",
+      "last_job_id": 164340013263,
+      "last_job_execution_seconds": 116.371,
+      "last_job_start_after_first_seconds": 0.0,
+      "last_job_start_offset_seconds": 0.0,
+      "start_spread_seconds": 0.0
+    }
+  },
+  "full_windows_workers": {
+    "jobs": 23,
+    "first_start_offset_seconds": 0.0,
+    "last_finish_offset_seconds": 976.635,
+    "observed_window_seconds": 976.635,
+    "observed_job_seconds_sum": 9150.868,
+    "average_observed_active": 9.37,
+    "peak_observed_active": 18,
+    "last_job": "windows-bullet-normal",
+    "last_job_id": 164340042337,
+    "last_job_execution_seconds": 496.891,
+    "last_job_start_after_first_seconds": 479.744,
+    "last_job_start_offset_seconds": 479.744,
+    "start_spread_seconds": 496.213,
+    "aggregate_after_last_worker_seconds": 4.984,
+    "aggregate_execution_seconds": 1.534,
+    "mapped_setup_component_seconds": {
+      "checkout": 209.381,
+      "editor_install": 57.289,
+      "source_import": 406.302
+    },
+    "mapped_setup_fraction_of_worker_sum": 0.073542
+  },
+  "critical_labeled_tail": [
+    {
+      "workflow": "Windows full playtest",
+      "job": "windows-full-playtest",
+      "job_id": 164345819622,
+      "start_offset_seconds": 982.27,
+      "execution_seconds": 1.534,
+      "finish_offset_seconds": 983.804,
+      "largest_observed_group_intervals": [
+        {
+          "name": "Record own-run numeric CI timing",
+          "seconds": 1.281
+        },
+        {
+          "name": "Require every Windows job to pass",
+          "seconds": 0.086
+        }
+      ]
+    },
+    {
+      "workflow": "Windows full playtest",
+      "job": "windows-bullet-normal",
+      "job_id": 164340042337,
+      "start_offset_seconds": 480.395,
+      "execution_seconds": 496.891,
+      "finish_offset_seconds": 977.286,
+      "largest_observed_group_intervals": [
+        {
+          "name": "Verify private Core RC source editor entry and ordinary save isolation",
+          "seconds": 296.169
+        },
+        {
+          "name": "Verify R34 and S13a actual matched Normal Bullet and Hive strategic campaigns on Windows",
+          "seconds": 165.988
+        },
+        {
+          "name": "Import source project on this runner",
+          "seconds": 20.082
+        }
+      ]
+    },
+    {
+      "workflow": "Windows full playtest",
+      "job": "windows-rc3-colony",
+      "job_id": 164340042343,
+      "start_offset_seconds": 347.902,
+      "execution_seconds": 552.198,
+      "finish_offset_seconds": 900.1,
+      "largest_observed_group_intervals": [
+        {
+          "name": "Verify S18 actual six-sector Expert Bullet strategic campaign on Windows",
+          "seconds": 520.863
+        },
+        {
+          "name": "Import source project on this runner",
+          "seconds": 20.429
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "seconds": 8.117
+        }
+      ]
+    },
+    {
+      "workflow": "Windows full playtest",
+      "job": "windows-rc3-armada",
+      "job_id": 164340042421,
+      "start_offset_seconds": 459.28,
+      "execution_seconds": 430.806,
+      "finish_offset_seconds": 890.086,
+      "largest_observed_group_intervals": [
+        {
+          "name": "Verify S15c actual Armada Dart demonstration on Windows",
+          "seconds": 103.259
+        },
+        {
+          "name": "Verify S15b actual Armada finite return on Windows",
+          "seconds": 103.06
+        },
+        {
+          "name": "Verify S15a actual Armada strategic campaign on Windows",
+          "seconds": 102.35
+        }
+      ]
+    },
+    {
+      "workflow": "RC7 native lifecycle benchmark",
+      "job": "native-lifecycle (normal)",
+      "job_id": 164340040987,
+      "start_offset_seconds": 1.578,
+      "execution_seconds": 865.271,
+      "finish_offset_seconds": 866.849,
+      "largest_observed_group_intervals": [
+        {
+          "name": "Compare two matched routes on same graphical Windows runner",
+          "seconds": 226.666
+        },
+        {
+          "name": "Capture actual result, Lab and late Normal briefing panels",
+          "seconds": 179.25
+        },
+        {
+          "name": "Match actual long fitting preset navigation and bounded native captures",
+          "seconds": 66.951
+        }
+      ]
+    },
+    {
+      "workflow": "Windows full playtest",
+      "job": "windows-rc3-horizon-armada",
+      "job_id": 164340042451,
+      "start_offset_seconds": 376.16,
+      "execution_seconds": 479.675,
+      "finish_offset_seconds": 855.835,
+      "largest_observed_group_intervals": [
+        {
+          "name": "Verify S19b current strategic Lab representative mode 3 on Windows",
+          "seconds": 98.326
+        },
+        {
+          "name": "Verify S14b actual Horizon finite return on Windows",
+          "seconds": 90.053
+        },
+        {
+          "name": "Verify S14a actual Horizon strategic campaign on Windows",
+          "seconds": 88.336
+        }
+      ]
+    }
+  ],
+  "unmapped_steps": [],
+  "unknown_attempt_jobs": 43,
+  "queue_time_available": false,
+  "limitations": [
+    "Exact head/query identity is from supplied collection metadata; this tool does not contact GitHub or independently attest source head or gate success.",
+    "Runner-log intervals are observed execution bounds, not API execution/queue/billable time. Start offsets are not per-job queue time.",
+    "Observed group intervals include inter-step gaps and final cleanup; mismatched group counts are not assigned step names.",
+    "Observed concurrency is not runner capacity, and cross-workflow sums are not wall time.",
+    "A decoded-log hash records collected content; raw file rechecking is possible only when the separate decoded logs are supplied.",
+    "This diagnostic is not qualification, a coverage claim, a speedup, or permission to change any check."
+  ]
+}

@@ -4,6 +4,7 @@ import hashlib
 import io
 import json
 import os
+import re
 from pathlib import Path
 import shutil
 import subprocess
@@ -39,6 +40,41 @@ TITLE_VERSION_MARKER = 'A22 actual visible RC5 title build label passed'
 # PrivateScope authenticates this established diagnostic namespace.
 DIAGNOSTIC_APP_NAME = 'Project Starfall RC2'
 SENTINEL = b'ordinary-profile-do-not-change'
+
+# Preserve every existing source/packed verifier marker and independently
+# bind the actual 24 full-scene entries that the verifier already emits.
+# The same game script implements both native paths. This validates receipts,
+# not a replacement simulation, fixture or proof.
+VERIFICATION_MARKERS = (
+    MARKER, PAGE_MARKER, FIT_MARKER, SETTINGS_MARKER, HUD_MARKER,
+    PRACTICE_MARKER, LAB_MARKER, LAB_BOSS_MARKER, TIER_MARKER,
+    INTEGRATED_MARKER, FULL_MODES_MARKER, FINAL_PACING_MARKER,
+    STRATEGY_MARKER, TITLE_VERSION_MARKER,
+)
+FULL_LAB_ENTRY_PREFIX = 'R37 full Lab entry '
+BOSS_MATRIX_MARKER = 'R46c actual 24 boss routes compact salvage and secondary readout passed'
+
+
+def validate_verification_report(report, headless):
+    lines = report.splitlines()
+    markers = VERIFICATION_MARKERS + (BOSS_MATRIX_MARKER,) + (() if headless else (DISPLAY_MARKER,))
+    for marker in markers:
+        if lines.count(marker) != 1:
+            raise RuntimeError('Missing or repeated exact private verification marker: ' + marker)
+    expected_routes = [f'{FULL_LAB_ENTRY_PREFIX}{mode}/{route}'
+                       for mode in range(4) for route in range(6)]
+    actual_routes = [line for line in lines if line.startswith(FULL_LAB_ENTRY_PREFIX)]
+    if actual_routes != expected_routes or not (
+            lines.index(PRACTICE_MARKER) < lines.index(expected_routes[0])
+            < lines.index(expected_routes[-1]) < lines.index(BOSS_MATRIX_MARKER) < lines.index(FULL_MODES_MARKER)):
+        raise RuntimeError('Incomplete, stale or reordered actual private Lab route markers')
+    # Match the existing Windows error guard elsewhere in full qualification.
+    # An explicitly tolerated Godot resource-at-exit warning is not a
+    # successful proof by itself; all actual assertions still must be present.
+    if 'SCRIPT ERROR:' in report or any(
+            line.startswith('ERROR:') and not re.fullmatch(r'ERROR: [0-9]+ resources still in use at exit(?: \(run with --verbose for details\))?\.?', line)
+            for line in lines):
+        raise RuntimeError('Unexpected private verification source error: ' + report[-4000:])
 
 
 def digest(path):
@@ -84,9 +120,8 @@ def verify_entry(command, profile_root, log, cwd, editor, verify_mode, headless=
                  cwd=cwd, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, timeout=None if verify_mode else 600)
     report = log.read_text(encoding='utf-8', errors='replace') if log.exists() else result.stdout
     if verify_mode:
-        assert MARKER in report and PAGE_MARKER in report and FIT_MARKER in report and SETTINGS_MARKER in report and HUD_MARKER in report and PRACTICE_MARKER in report and LAB_MARKER in report and LAB_BOSS_MARKER in report and TIER_MARKER in report and INTEGRATED_MARKER in report and FULL_MODES_MARKER in report and FINAL_PACING_MARKER in report and STRATEGY_MARKER in report and TITLE_VERSION_MARKER in report, report[-4000:]
+        validate_verification_report(report, headless)
         if not headless:
-            assert DISPLAY_MARKER in report, report[-4000:]
             print(DISPLAY_MARKER)
         print(SETTINGS_MARKER)
         print(HUD_MARKER)
@@ -101,8 +136,6 @@ def verify_entry(command, profile_root, log, cwd, editor, verify_mode, headless=
         print(FINAL_PACING_MARKER)
         print(STRATEGY_MARKER)
         print(TITLE_VERSION_MARKER)
-        if 'SCRIPT ERROR:' in report:
-            raise RuntimeError(report[-4000:])
     assert ordinary.read_bytes() == SENTINEL, 'Ordinary profile changed'
     if editor:
         assert (ordinary.parent / 'private_core_editor/settings.save').is_file()

@@ -1,0 +1,95 @@
+{
+  "identity": {
+    "schema": 1,
+    "kind": "private_source",
+    "commit": "cd4ebdb2131f147835b5f76fc7245227694b9a7c",
+    "tree": "4491f11faa40c552f8752ff7d9e0fafa97edb090",
+    "engine": "4.7.2.stable.official.ed1daf0bf",
+    "pack_only": false,
+    "game_tree": "9603c620880fcefcf998a6c32e22f8cbf8f869f4",
+    "cpu_count": 9,
+    "phases": [
+      {
+        "phase": "archive_and_extract",
+        "elapsed_ns": 654986143
+      },
+      {
+        "phase": "ordinary_import",
+        "elapsed_ns": 7978641748
+      },
+      {
+        "phase": "source_entry_proof",
+        "elapsed_ns": 187926118501
+      },
+      {
+        "phase": "final_bookkeeping",
+        "elapsed_ns": 3505
+      }
+    ],
+    "total_elapsed_ns": 196559749897
+  },
+  "raw_editor_log_sha256": "8d5e5d7db8d8106c9c9267814c060e339acccfb66a8b8b383a41491245815004",
+  "previous_actual_accepted": true,
+  "candidate_actual_accepted": true,
+  "original_source_command_passed": true,
+  "ordinary_sentinel_original_verified": true,
+  "actual_full_routes": 24,
+  "actual_boss_matrix_marker": 1,
+  "controls": [
+    {
+      "control": "missing_actual_full_route",
+      "previous_accepted": true,
+      "candidate_rejected": true,
+      "error": "Incomplete, stale or reordered actual private Lab route markers"
+    },
+    {
+      "control": "duplicate_actual_full_route",
+      "previous_accepted": true,
+      "candidate_rejected": true,
+      "error": "Incomplete, stale or reordered actual private Lab route markers"
+    },
+    {
+      "control": "wrong_route_replacing_another",
+      "previous_accepted": true,
+      "candidate_rejected": true,
+      "error": "Incomplete, stale or reordered actual private Lab route markers"
+    },
+    {
+      "control": "missing_actual_24_boss_receipt",
+      "previous_accepted": true,
+      "candidate_rejected": true,
+      "error": "Missing or repeated exact private verification marker: R46c actual 24 boss routes compact salvage and secondary readout passed"
+    },
+    {
+      "control": "substring_only_existing_marker",
+      "previous_accepted": true,
+      "candidate_rejected": true,
+      "error": "Missing or repeated exact private verification marker: R01 actual private Core entry Tier3 cap20 shield3 Classic return failures=0"
+    },
+    {
+      "control": "duplicate_existing_marker",
+      "previous_accepted": true,
+      "candidate_rejected": true,
+      "error": "Missing or repeated exact private verification marker: R01 actual private Core entry Tier3 cap20 shield3 Classic return failures=0"
+    },
+    {
+      "control": "unexpected_engine_error",
+      "previous_accepted": true,
+      "candidate_rejected": true,
+      "error": "Unexpected private verification source error: Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org"
+    },
+    {
+      "control": "aggregate_before_actual_routes",
+      "previous_accepted": true,
+      "candidate_rejected": true,
+      "error": "Incomplete, stale or reordered actual private Lab route markers"
+    },
+    {
+      "control": "reordered_full_routes",
+      "previous_accepted": true,
+      "candidate_rejected": true,
+      "error": "Incomplete, stale or reordered actual private Lab route markers"
+    }
+  ],
+  "limitations": "Actual complete isolated Linux editor source-only proof; no native Windows graphical or exported package claim. Candidate pure receipt validation evaluated on original actual output, not a second run."
+}
