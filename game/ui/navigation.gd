@@ -2097,7 +2097,15 @@ func _input(event: InputEvent) -> void:
 		var settings: Dictionary = get_node("/root/Access").Preferences.sanitized(get_node("/root/LocalProfile").profile.settings)
 		var bindings: Dictionary = settings.get(capture, {}).duplicate()
 		if event is InputEventKey:
-			bindings["key"] = event.physical_keycode if event.physical_keycode else event.keycode
+			var captured_key:int=event.physical_keycode if event.physical_keycode else event.keycode
+			# Zero is a historical save sentinel, not a new usable input.
+			# Reject identities the existing sanitizer cannot preserve before
+			# saving, so capture remains retryable and the old binding survives.
+			if _current_ceramic() and (captured_key==0 or not get_node("/root/Access").Preferences._valid_key(captured_key)):
+				_settings_feedback("Input not recognized. Choose another key or mouse button.")
+				_ensure_settings_feedback_visible.call_deferred()
+				return
+			bindings["key"] = captured_key
 		else:
 			bindings["mouse"] = event.button_index
 		if _set_value(capture, bindings):

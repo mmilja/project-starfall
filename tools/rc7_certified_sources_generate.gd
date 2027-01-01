@@ -13,7 +13,8 @@ const Sig:=preload("res://combat/pressure/hardening_pacing.gd")
 const Catalog:=preload("res://combat/encounters/encounter_catalog.gd")
 const Field:=preload("res://combat/combat_field.gd")
 var res_ids:Dictionary={}
-var containers:Array=[]
+var container_buckets:Dictionary={}
+var container_count:=0
 var paths:Dictionary={}
 var external:Dictionary={}
 var freezes:Dictionary={}
@@ -34,19 +35,21 @@ func crawl(v:Variant,path:String)->void:
   freezes[path]=v.is_read_only()
   if v is Array:types[path]=[v.get_typed_builtin(),String(v.get_typed_class_name()),v.get_typed_script().resource_path if v.get_typed_script()!=null else ""]
   else:types[path]=[v.get_typed_key_builtin(),String(v.get_typed_key_class_name()),v.get_typed_key_script().resource_path if v.get_typed_key_script()!=null else "",v.get_typed_value_builtin(),String(v.get_typed_value_class_name()),v.get_typed_value_script().resource_path if v.get_typed_value_script()!=null else ""]
-  for row in containers:
+  var bucket_key:=Vector2i(typeof(v),v.size())
+  var bucket:Array=container_buckets.get(bucket_key,[])
+  for row in bucket:
    if is_same(row[0],v):paths[path]=row[1];return
-  containers.append([v,path]);paths[path]=path
+  bucket.append([v,path]);container_buckets[bucket_key]=bucket;container_count+=1;paths[path]=path
   if v is Dictionary:
    var keys:Array=v.keys();keys.sort_custom(func(a,b):return var_to_str(a)<var_to_str(b))
    for key in keys:crawl(v[key],path+"/"+var_to_str(key))
   else:
    for i in v.size():crawl(v[i],path+"/"+str(i))
 func topology(value:Dictionary)->Dictionary:
- res_ids={};containers=[];paths={};external={};freezes={};types={}
+ res_ids={};container_buckets={};container_count=0;paths={};external={};freezes={};types={}
  crawl(value,"root")
- var r={"aliases":paths,"external":external,"freeze":freezes,"types":types,"resource_count":res_ids.size(),"container_count":containers.size()}
- res_ids={};containers=[];paths={};external={};freezes={};types={}
+ var r={"aliases":paths,"external":external,"freeze":freezes,"types":types,"resource_count":res_ids.size(),"container_count":container_count}
+ res_ids={};container_buckets={};container_count=0;paths={};external={};freezes={};types={}
  return r
 func checked(env:Dictionary,seed:Dictionary,row:Dictionary)->bool:
  if not env.is_read_only() or not env.has_all(["dynamic","density","strategy"]) or not Dynamic.verify(env.dynamic):return false

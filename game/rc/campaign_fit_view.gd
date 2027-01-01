@@ -64,6 +64,11 @@ static func preview_row(parent: BoxContainer, scale_percent: int, rank: int, on_
 		spinner.tooltip_text="Art preview, tiers 1–30 across all modes. Changing this does not change your sortie entry tier."
 		spinner.accessibility_name="Weapon tier artwork preview"
 		spinner.accessibility_description=spinner.tooltip_text
+		# The editable child, not the SpinBox parent, receives keyboard focus.
+		var editor:=spinner.get_line_edit()
+		editor.accessibility_name=spinner.accessibility_name
+		editor.accessibility_description=spinner.accessibility_description
+		editor.tooltip_text=spinner.tooltip_text
 	controls.add_child(spinner)
 	if not compact:_label(controls,"Preview only",scale_percent)
 	var feature := _label(controls,"",scale_percent)

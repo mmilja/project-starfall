@@ -48,10 +48,28 @@ func preview() -> PackedVector2Array:
 	return points
 
 
+# Cosmetic-only geometry for the repeated draw of this actual curve. Do
+# not cache position_at(), public preview(), or any source/proof/launch data.
+# Moving/mirrored cues always rebuild from the same existing exact formula.
+# Packed arrays are mutable references; return a duplicate so no caller can
+# accidentally mutate the next cue. Unknown subclasses retain live preview.
+var _warning_points := PackedVector2Array()
+var _warning_origin := Vector2.ZERO
+var _warning_mirrored := false
+
+func _warning_preview() -> PackedVector2Array:
+	if get_script().resource_path != "res://combat/encounters/gravity_curve.gd":
+		return preview()
+	if _warning_points.is_empty() or _warning_origin != origin or _warning_mirrored != mirrored:
+		_warning_points = preview()
+		_warning_origin = origin
+		_warning_mirrored = mirrored
+	return _warning_points.duplicate()
+
 func draw_warning(canvas: Node2D, visual: Dictionary = {}) -> void:
 	var cue := Color.WHITE if visual.get("High contrast", false) else Color("#ffe3a0")
 	var extra := 2.0 if visual.get("Warning outlines", false) else 0.0
-	var points := preview()
+	var points := _warning_preview()
 	canvas.draw_polyline(points, cue, 2.0 + extra, true)
 	if visual.get("Core threat sources", false):
 		draw_source(canvas, visual)
