@@ -1,0 +1,137 @@
+{
+  "schema": 1,
+  "scope": "Separate successful hosted worker observations, no causal attribution; pair's two raw case SHA receipts match, source inner editor log is not included in the hosted stdout.",
+  "previous": {
+    "head": "4eb044f4e7c648fd6efb7f91edfebbdb8b8083f5",
+    "job_id": 164326652383,
+    "raw_log_sha256_utf8": "0596e2ed82ae4dea6fff92a70618cd275ee2b6c44326db10eda0bfa912834a89",
+    "pair": {
+      "commit": "4eb044f4e7c648fd6efb7f91edfebbdb8b8083f5",
+      "tree": "1323a950463a0f314e6efedd017855cd13bc042e",
+      "game_tree": "5826961014e4581aa51a78e8446dd16284524cac",
+      "engine": "4.7.2.stable.official.ed1daf0bf",
+      "cpu_count": 4,
+      "pair": "bullet-normal-hive",
+      "workers": 2,
+      "wall_seconds": 109.8970094,
+      "cases": [
+        {
+          "seconds": 109.887246,
+          "returncode": 0,
+          "passed": true,
+          "log": "required-r34_bullet_campaign_smoke.log",
+          "log_sha256": "0be7977fe69ac1bd988549204ad0fc7e3a071575f6ae42aac1d04b3ce46f2d39"
+        },
+        {
+          "seconds": 72.07258429999999,
+          "returncode": 0,
+          "passed": true,
+          "log": "required-s13a_hive_strategy_campaign_smoke.log",
+          "log_sha256": "89836652bf69f875b8ba129b493d91ffeffd6a1c9368fec69009ef159593f094"
+        }
+      ],
+      "passed": true
+    },
+    "source_verification_seconds": 195.653,
+    "source_pass_markers": [
+      "CI private deterministic verification source passed",
+      "R01 source editor entry and ordinary save isolation passed"
+    ],
+    "package": {
+      "schema": 1,
+      "kind": "private_source",
+      "commit": "4eb044f4e7c648fd6efb7f91edfebbdb8b8083f5",
+      "tree": "1323a950463a0f314e6efedd017855cd13bc042e",
+      "engine": "4.7.2.stable.official.ed1daf0bf",
+      "pack_only": false,
+      "game_tree": "5826961014e4581aa51a78e8446dd16284524cac",
+      "cpu_count": 4,
+      "phases": [
+        {
+          "phase": "archive_and_extract",
+          "elapsed_ns": 2509067000
+        },
+        {
+          "phase": "ordinary_import",
+          "elapsed_ns": 18687951700
+        },
+        {
+          "phase": "source_entry_proof",
+          "elapsed_ns": 195654838900
+        },
+        {
+          "phase": "final_bookkeeping",
+          "elapsed_ns": 7200
+        }
+      ],
+      "total_elapsed_ns": 216851864800
+    }
+  },
+  "current": {
+    "head": "79a76fc1ab0455929116027d6bb440d5f0467613",
+    "job_id": 164340042337,
+    "raw_log_sha256_utf8": "a29c1954426db0d17e2087c6109950e6cd5e991dc90f23a76ff3d5478dab2b11",
+    "pair": {
+      "commit": "79a76fc1ab0455929116027d6bb440d5f0467613",
+      "tree": "dbb0ed30c8282a134f123bf0d2b68e3131c62cd9",
+      "game_tree": "9603c620880fcefcf998a6c32e22f8cbf8f869f4",
+      "engine": "4.7.2.stable.official.ed1daf0bf",
+      "cpu_count": 4,
+      "pair": "bullet-normal-hive",
+      "workers": 2,
+      "wall_seconds": 162.22841960000005,
+      "cases": [
+        {
+          "seconds": 162.21753579999995,
+          "returncode": 0,
+          "passed": true,
+          "log": "required-r34_bullet_campaign_smoke.log",
+          "log_sha256": "0be7977fe69ac1bd988549204ad0fc7e3a071575f6ae42aac1d04b3ce46f2d39"
+        },
+        {
+          "seconds": 101.97931240000003,
+          "returncode": 0,
+          "passed": true,
+          "log": "required-s13a_hive_strategy_campaign_smoke.log",
+          "log_sha256": "89836652bf69f875b8ba129b493d91ffeffd6a1c9368fec69009ef159593f094"
+        }
+      ],
+      "passed": true
+    },
+    "source_verification_seconds": 265.742,
+    "source_pass_markers": [
+      "CI private deterministic verification source passed",
+      "R01 source editor entry and ordinary save isolation passed"
+    ],
+    "package": {
+      "schema": 1,
+      "kind": "private_source",
+      "commit": "79a76fc1ab0455929116027d6bb440d5f0467613",
+      "tree": "dbb0ed30c8282a134f123bf0d2b68e3131c62cd9",
+      "engine": "4.7.2.stable.official.ed1daf0bf",
+      "pack_only": false,
+      "game_tree": "9603c620880fcefcf998a6c32e22f8cbf8f869f4",
+      "cpu_count": 4,
+      "phases": [
+        {
+          "phase": "archive_and_extract",
+          "elapsed_ns": 3253398300
+        },
+        {
+          "phase": "ordinary_import",
+          "elapsed_ns": 22131912100
+        },
+        {
+          "phase": "source_entry_proof",
+          "elapsed_ns": 265744109400
+        },
+        {
+          "phase": "final_bookkeeping",
+          "elapsed_ns": 9100
+        }
+      ],
+      "total_elapsed_ns": 291129428900
+    }
+  },
+  "exact_pair_case_log_hashes_equal": true
+}

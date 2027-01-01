@@ -4,6 +4,7 @@ import hashlib
 import io
 import json
 import os
+import re
 from pathlib import Path
 import shutil
 import subprocess
@@ -40,9 +41,106 @@ TITLE_VERSION_MARKER = 'A22 actual visible RC5 title build label passed'
 DIAGNOSTIC_APP_NAME = 'Project Starfall RC2'
 SENTINEL = b'ordinary-profile-do-not-change'
 
+# Preserve every existing source/packed verifier marker and independently
+# bind the actual 24 full-scene entries that the verifier already emits.
+# The same game script implements both native paths. This validates receipts,
+# not a replacement simulation, fixture or proof.
+VERIFICATION_MARKERS = (
+    MARKER, PAGE_MARKER, FIT_MARKER, SETTINGS_MARKER, HUD_MARKER,
+    PRACTICE_MARKER, LAB_MARKER, LAB_BOSS_MARKER, TIER_MARKER,
+    INTEGRATED_MARKER, FULL_MODES_MARKER, FINAL_PACING_MARKER,
+    STRATEGY_MARKER, TITLE_VERSION_MARKER,
+)
+FULL_LAB_ENTRY_PREFIX = 'R37 full Lab entry '
+BOSS_MATRIX_MARKER = 'R46c actual 24 boss routes compact salvage and secondary readout passed'
+
+
+def validate_verification_report(report, headless):
+    lines = report.splitlines()
+    markers = VERIFICATION_MARKERS + (BOSS_MATRIX_MARKER,) + (() if headless else (DISPLAY_MARKER,))
+    for marker in markers:
+        if lines.count(marker) != 1:
+            raise RuntimeError('Missing or repeated exact private verification marker: ' + marker)
+    expected_routes = [f'{FULL_LAB_ENTRY_PREFIX}{mode}/{route}'
+                       for mode in range(4) for route in range(6)]
+    actual_routes = [line for line in lines if line.startswith(FULL_LAB_ENTRY_PREFIX)]
+    if actual_routes != expected_routes or not (
+            lines.index(PRACTICE_MARKER) < lines.index(expected_routes[0])
+            < lines.index(expected_routes[-1]) < lines.index(BOSS_MATRIX_MARKER) < lines.index(FULL_MODES_MARKER)):
+        raise RuntimeError('Incomplete, stale or reordered actual private Lab route markers')
+    # Match the existing Windows error guard elsewhere in full qualification.
+    # An explicitly tolerated Godot resource-at-exit warning is not a
+    # successful proof by itself; all actual assertions still must be present.
+    if 'SCRIPT ERROR:' in report or any(
+            line.startswith('ERROR:') and not re.fullmatch(r'ERROR: [0-9]+ resources still in use at exit(?: \(run with --verbose for details\))?\.?', line)
+            for line in lines):
+        raise RuntimeError('Unexpected private verification source error: ' + report[-4000:])
+
 
 def digest(path):
-    return hashlib.sha256(path.read_bytes()).hexdigest()
+    with path.open('rb') as stream:
+        return hashlib.file_digest(stream, 'sha256').hexdigest()
+
+
+PRIVATE_ARCHIVE_MEMBERS = frozenset((
+    'ProjectStarfall.exe', 'ProjectStarfall.pck', 'Build.json', 'Readme.txt',
+    'Credits.txt', 'Godot-LICENSE.txt', 'Godot-COPYRIGHT.txt',
+))
+
+
+def _flat_private_member(name):
+    return (isinstance(name, str) and bool(name) and name not in ('.', '..')
+            and not any(ch in name for ch in ('/', '\\', ':', '\x00'))
+            and Path(name).name == name)
+
+
+def staged_archive_inventory(dist, proof):
+    # The native archive is created from this exact flat, private stage.
+    # Preserve the original pre-archive pack/exe hashes and additionally
+    # bind each small generated or engine notice/manifest file.
+    paths = {path.name: path for path in dist.iterdir()}
+    if not PRIVATE_ARCHIVE_MEMBERS <= paths.keys() or any(
+            not _flat_private_member(name) or not path.is_file() or path.is_symlink()
+            for name, path in paths.items()):
+        raise RuntimeError('Unexpected private staged archive inventory')
+    if json.loads(paths['Build.json'].read_text(encoding='utf-8')) != proof:
+        raise RuntimeError('Private staged Build.json differs from exact proof')
+    return {
+        name: (path.stat().st_size,
+               proof['pack_sha256'] if name == 'ProjectStarfall.pck' else
+               proof['exe_sha256'] if name == 'ProjectStarfall.exe' else digest(path))
+        for name, path in paths.items()
+    }
+
+
+def extract_verified_private_archive(archive, extracted, expected):
+    # ZIP extraction reads every regular member to EOF and verifies its
+    # internal CRC. Read only once instead of testzip then extractall.
+    # Independently reread every written file's SHA from disk, including the
+    # two original component hashes and all five exact manifest/notice files.
+    if (not PRIVATE_ARCHIVE_MEMBERS <= expected.keys() or not all(_flat_private_member(name) for name in expected)
+            or not extracted.is_dir()
+            or extracted.is_symlink() or any(extracted.iterdir())):
+        raise RuntimeError('Wrong private archive inventory or nonempty extraction')
+    with zipfile.ZipFile(archive) as z:
+        members = z.infolist()
+        names = [m.filename for m in members]
+        if len(names) != len(expected) or set(names) != set(expected) or any(
+                m.is_dir() or m.file_size != expected[m.filename][0]
+                for m in members):
+            raise RuntimeError('Missing, duplicate or unexpected private archive member')
+        for member in members:
+            name = member.filename  # one of the exact flat staged names
+            output = extracted / name
+            with z.open(member) as source, output.open('xb') as destination:
+                shutil.copyfileobj(source, destination, length=1024 * 1024)
+            if output.stat().st_size != expected[name][0] or digest(output) != expected[name][1]:
+                raise RuntimeError('Private extracted archive member differs: ' + name)
+
+
+def verify_copied_private_pack(pack, expected_sha):
+    if digest(pack) != expected_sha:
+        raise RuntimeError('Copied private matching-editor pack differs')
 
 
 def git(*args):
@@ -75,18 +173,19 @@ def verify_entry(command, profile_root, log, cwd, editor, verify_mode, headless=
     ordinary = godot / 'Project Starfall' / 'profile.save'
     ordinary.parent.mkdir(parents=True, exist_ok=True)
     ordinary.write_bytes(SENTINEL)
-    # Use the same deterministic verification clock as the ordinary native
-    # candidate checker. Normal player launch and display settings are unchanged.
+    # Use the same deterministic verification clock and audio backend as the
+    # ordinary native candidate checker. Private verification checks settings
+    # persistence, not host audio hardware; graphical display remains native.
+    # Normal player launch and display/audio settings are unchanged.
     started = time.perf_counter()
     result = run([*command, *(['--headless'] if headless else []),
-                  *(['--fixed-fps', '60'] if verify_mode else []),
+                  *(['--audio-driver', 'Dummy', '--fixed-fps', '60'] if verify_mode else []),
                   '--log-file', log, *(['--', '--verify-private-rc'] if verify_mode else [])],
                  cwd=cwd, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, timeout=None if verify_mode else 600)
     report = log.read_text(encoding='utf-8', errors='replace') if log.exists() else result.stdout
     if verify_mode:
-        assert MARKER in report and PAGE_MARKER in report and FIT_MARKER in report and SETTINGS_MARKER in report and HUD_MARKER in report and PRACTICE_MARKER in report and LAB_MARKER in report and LAB_BOSS_MARKER in report and TIER_MARKER in report and INTEGRATED_MARKER in report and FULL_MODES_MARKER in report and FINAL_PACING_MARKER in report and STRATEGY_MARKER in report and TITLE_VERSION_MARKER in report, report[-4000:]
+        validate_verification_report(report, headless)
         if not headless:
-            assert DISPLAY_MARKER in report, report[-4000:]
             print(DISPLAY_MARKER)
         print(SETTINGS_MARKER)
         print(HUD_MARKER)
@@ -101,8 +200,6 @@ def verify_entry(command, profile_root, log, cwd, editor, verify_mode, headless=
         print(FINAL_PACING_MARKER)
         print(STRATEGY_MARKER)
         print(TITLE_VERSION_MARKER)
-        if 'SCRIPT ERROR:' in report:
-            raise RuntimeError(report[-4000:])
     assert ordinary.read_bytes() == SENTINEL, 'Ordinary profile changed'
     if editor:
         assert (ordinary.parent / 'private_core_editor/settings.save').is_file()
@@ -175,16 +272,14 @@ def package(godot, output, pack_only, verify, verify_phase='both'):
         archive = output / f'ProjectStarfall-RC5-Private-{commit}-Windows-x86_64.zip'
         if not pack_only:
             (dist / 'Build.json').write_text(json.dumps(proof,indent=2)+'\n',encoding='utf-8')
+            inventory = staged_archive_inventory(dist, proof)
             with zipfile.ZipFile(archive,'w',zipfile.ZIP_DEFLATED) as z:
                 for path in sorted(dist.iterdir()): z.write(path,path.name)
             extracted = work / 'extracted'; extracted.mkdir()
-            with zipfile.ZipFile(archive) as z:
-                assert z.testzip() is None
-                z.extractall(extracted)
-            assert digest(extracted / pack.name) == proof['pack_sha256']
-            assert digest(extracted / exe.name) == proof['exe_sha256']
+            extract_verified_private_archive(archive, extracted, inventory)
         else:
             extracted = output
+            verify_copied_private_pack(extracted / pack.name, proof['pack_sha256'])
         timer.mark('archive_extract_and_hashes')
         if pack_verify:
             if not pack_only and os.name != 'nt':

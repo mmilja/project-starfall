@@ -1,0 +1,64 @@
+{
+  "identity": {
+    "schema": 1,
+    "kind": "private_pack",
+    "commit": "6a341e8b70974b12c8392befec3a07606a1e1c79",
+    "tree": "c04395aee40274bdbcb688a2b894726fc4b133e3",
+    "engine": "4.7.2.stable.official.ed1daf0bf",
+    "pack_only": true,
+    "game_tree": "9603c620880fcefcf998a6c32e22f8cbf8f869f4",
+    "cpu_count": 9,
+    "phases": [
+      {
+        "phase": "archive_and_extract",
+        "elapsed_ns": 569478243
+      },
+      {
+        "phase": "ordinary_import",
+        "elapsed_ns": 7905265667
+      },
+      {
+        "phase": "overlaid_import",
+        "elapsed_ns": 3871717870
+      },
+      {
+        "phase": "final_export",
+        "elapsed_ns": 7063250099
+      },
+      {
+        "phase": "copy_pack_or_notices",
+        "elapsed_ns": 5143221
+      },
+      {
+        "phase": "archive_extract_and_hashes",
+        "elapsed_ns": 16834569
+      },
+      {
+        "phase": "extracted_entry_proof",
+        "elapsed_ns": 193251010543
+      },
+      {
+        "phase": "archive_checksum_or_pack_path",
+        "elapsed_ns": 102992
+      },
+      {
+        "phase": "final_bookkeeping",
+        "elapsed_ns": 2314
+      }
+    ],
+    "total_elapsed_ns": 212682805518,
+    "pack_sha256": "1325f6e1826af599864b70459c79eb113837c9272877d72aa4d50b76e39d5259"
+  },
+  "actual_original_packed_entry_proof_passed": true,
+  "candidate_private_receipt_replay_passed": true,
+  "candidate_copied_pack_hash_replay_passed": true,
+  "actual_ordinary_save_sentinel_verified": true,
+  "actual_full_lab_entries": 24,
+  "actual_boss_routes": 24,
+  "actual_source_log_sha256_equal": true,
+  "raw_packed_entry_log_sha256": "8d5e5d7db8d8106c9c9267814c060e339acccfb66a8b8b383a41491245815004",
+  "actual_pck_bytes": 14897356,
+  "actual_pck_inventory_payloads": 2842,
+  "actual_pck_md5_and_sha_inventory_verified": true,
+  "limitations": "Exact matching Linux editor private pack entry, not native Windows executable or release; actual source and packed marker/log bytes identical. Full integrated Windows qualification still required."
+}
