@@ -82,14 +82,14 @@ def observe_log(text, reported_nonpost_step_names):
 
 def validate(receipt, expected_head, expected_merge, expected_pr, raw_log_dir=None):
     fields(receipt, "schema repository head_sha merge_commit_sha pr_number runs", "Unexpected qualification receipt schema")
-    require(receipt["schema"] == 1 and receipt["repository"] == REPOSITORY and
+    require(type(receipt["schema"]) is int and receipt["schema"] == 1 and receipt["repository"] == REPOSITORY and
             hex_digest(expected_head, 40) and receipt["head_sha"] == expected_head and
             hex_digest(expected_merge, 40) and receipt["merge_commit_sha"] == expected_merge and
             integer(expected_pr) and type(receipt["pr_number"]) is int and receipt["pr_number"] == expected_pr,
             "Mismatched exact PR head/repository identity")
     runs = receipt["runs"]
     require(isinstance(runs, list) and len(runs) == len(EXPECTED), "Expected seven exact workflow observations")
-    run_ids, names, ids = set(), set(), set()
+    run_ids, names, ids, log_hashes = set(), set(), set(), set()
     observed = []
     for run in runs:
         fields(run, "id name status conclusion jobs", "Unexpected workflow metadata")
@@ -115,6 +115,8 @@ def validate(receipt, expected_head, expected_merge, expected_pr, raw_log_dir=No
             require(o["basis"] == "decoded_runner_log_ms" and hex_digest(o["sha256_utf8"], 64) and
                     integer(o["timestamp_rows"]) and integer(o["first_ms"]) and integer(o["last_ms"]) and
                     o["last_ms"] > o["first_ms"], "Invalid runner log identity or duration")
+            require(o["sha256_utf8"] not in log_hashes, "Each required job needs an independently observed raw decoded log")
+            log_hashes.add(o["sha256_utf8"])
             starts, step_names = o["group_start_ms"], o["reported_nonpost_step_names"]
             require(isinstance(starts, list) and 0 < len(starts) <= o["timestamp_rows"] and
                     all(integer(t) and o["first_ms"] <= t <= o["last_ms"] for t in starts) and

@@ -1,0 +1,35 @@
+{
+  "actual_connector_logs_collected": 43,
+  "distinct_sha256_utf8": 43,
+  "independent_local_python_crosschecks": [
+    {
+      "job_id": 164362513071,
+      "job": "native-certified-entry",
+      "sha256_utf8": "100bd9ce5cbd6cab88e98f5d31d294463b85f2169e3b61609c8ac8b7c151877c",
+      "timestamp_rows": 413,
+      "matched": true
+    },
+    {
+      "job_id": 164362514100,
+      "job": "windows-bullet-normal",
+      "sha256_utf8": "c6df3116fad422401a604a7ce6efbd864bde818feea1b722dd24038717b1fc00",
+      "timestamp_rows": 8249,
+      "matched": true
+    },
+    {
+      "job_id": 164362514108,
+      "job": "windows-full-campaign",
+      "sha256_utf8": "5ecc33bc5dd43e440ace4531c67f07c8d32db7f89947e9074a5ec8007487b150",
+      "timestamp_rows": 3687,
+      "matched": true
+    },
+    {
+      "job_id": 164362514205,
+      "job": "windows-private-package",
+      "sha256_utf8": "326cf1ffe80f6d1e84c5f59bfdabbd975f189e2e5f188ae8bfeda3bb9b700a35",
+      "timestamp_rows": 10019,
+      "matched": true
+    }
+  ],
+  "all_raw_logs_local_recomputed": false
+}
