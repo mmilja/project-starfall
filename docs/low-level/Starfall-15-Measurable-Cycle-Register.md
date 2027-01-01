@@ -265,6 +265,36 @@ CI: [evidence](Starfall-Measurable-Cycle-07-CI-Evidence.md), prep `b2429a0570b3c
 
 All independent scoped evidence only. Fresh matching integrated PCK, Entry/Retry, UI and inherited probes, archives and timing/private receipt validators, selector and local qualification pending. Exact mandatory hosted cumulative full testing retained; no PR or release here.
 
+## Cycle 7 — integrated local verification complete; exact hosted qualification pending
+
+Fresh exact remote integrated C7 head `6a341e8b70974b12c8392befec3a07606a1e1c79`, tree `c04395aee40274bdbcb688a2b894726fc4b133e3`, game `9603c620880fcefcf998a6c32e22f8cbf8f869f4`, exact final C6 parent `a8bea87103d4b988209cc147e8fa5251232284ad`. All24 scoped files (23 distinct track paths + register) exact remote readback; only register changes after actual local tests. Original required workflow, mandatory rank smoke/retirement/archive safeguards, prior C5+C6 final register unchanged. No production or workflow changes; C7's explicit private verification report strengthening retains every required process and check, with no shortened time or weakened acceptance.
+
+Fresh local matching Godot4.7.2 stable official ed1daf0bf PCK SHA256 `de133578c60408ec80b037976e8c783007582dc90861c58636d465ffb2a24bea`, exact Build.json and protected profile/fixture bytes check, actual exported Normal revision20 q2236 rank3 Classic isolated=true and distinct Retry, successful exit. The packaging console emitted the previously observed exact accelerated verifier shutdown diagnostic 4 ObjectDB instances/2 resources (SHA256 `389c0f06059673c6ca80291c6c51a6a4e990110c227e9ea26aa40a79d65cc764`, byte-identical to previous C5+C6 documented signal), clean entry file log SHA256 `5be2e62810fdff4c3aa9b94cc12ae1627472f0842751483875268ea9df5446f4`. Retained rather than suppressed or repeatedly seeking clean console. No new game source mutation; exact previous native proof and independent future hosted full gate remain mandatory. No native Windows or hardware performance claim. All seventeen actual fresh integrated exported probes exited0 with no script/runtime/warning/leak markers, exact generated historical fixture SHA256 `183aeaf6c3b7c8edd3bbfd0b718fa1324ca622dfab71092e4c4d51277fc5a25b` where appropriate.
+
+| Actual exported probe | Result | SHA256 raw log |
+| --- | --- | --- |
+| Full campaign tabs | 7,936/0;104 rank-wheel and4 shield-choice markers | 63bd8b3bcb6cefedbf370358ec7652aae650f858237c8f45f95a83b0dfbd555f |
+| New fresh campaign lock navigation | 678/0;16 contexts,104 denied actions,208 real accepts | fb081098d72e39d227a73ba8f77eda65229f1f30d9be0d521b610de75cd30358 |
+| New actual loss Results Return | 278/0;16 actual launched/fatal boundaries/Returns | 2de12c4349d981817f7324609a11d005f940897184cafac33d32ee8342f5db9b |
+| Recovery filter navigation | 1,122/0;20 Hangars,80 filters,16 empty states,896 row visits | d462e817a1342e60401151532eb474413a9d76b29c2e7fdc37c59651e3f0021f |
+| Same-source reselection | 950/0;16 cases,32 reset rounds | 1c307bcce378d490ea54b548e35b4a0622626b1f75a368232119dbfa514a3196 |
+| Lab denial refresh | 2,256/0;32 cases,128 refreshes | 8b0a332ebee7f1414c4c04888286d6db103f55cf09129b3cf727009594cdb4e7 |
+| Complete Lab focus traversal | 284/0;16 cases,32 traversals | 5265f70402e77e0dfd4a0997c4f27b6cc657e57c53bc86cdffe2dcae5a62cec3 |
+| Actual paused scale | 312/0 | 1626ec3838b52243682c7a8c6f3be86d42eee853369479518d8cb382d287d8ac |
+| Original cosmetic rank cache | 924/0 cap8 | f6142ff280d58753087ec6a94c6cc1aab8d1fec21a8244ba060518c980657009 |
+| Strict graph roundtrip | 23/0 | 7414e9b78337e53ae5835e350438c0e70446d0c03537c29f212fe14ac8977ed5 |
+| Unsupported pointer capture | 98/0 | aed23348e075c5150e569f1dfd70851e62746c4c6934a5965468edee772b7db7 |
+| Popup cancel | 534/0 | 121099891b325c16a7c90d3e7c4a83f936bda94efd0a5f9a01a641ae2090fbc9 |
+| Unsupported keyboard binding | 98/0 | 70cdadefa2109a98ddc6259b23d7c4cf29824552e682e693eb1417c034f9bfc3 |
+| Input viewport / recovery | 442/0 | 3aa06fefbe5116d9cf519d622a3515478cc6b98154ec6673391f1f50b0628888 |
+| Warning/retirement | 218/0,12/12 retired | 76c33b8d258a65b6743c9349517d9d5549d39692159fea5bbec89a104f55b17b |
+| Result/preset | 213 true assertions;0 failures;both scenes retired | 12458697a18cc46c31f79632006c8e12b6d86e1bb40212a1b23b5a70365048ae |
+| Typed seed | 7/0 | 2b2c84db9a5881393d465f28ab7234717e14909c82ff9efd5835d87012431d13 |
+
+C7 fresh archive replay confirms six actual Colony prefixes across same-source BH/one independent Expert with four new gameplay unit methods (25 row mutations + source mismatch), report SHA256 `894f413ab21d4c1428e182448a9d54aed8c04d361959d3281492b9fb3bd0cc29`. Runtime receipt structurally independently revalidated against paired exact route/source/state hashes, exact sampled timing partitions,86,400 steps,360 draw pairs,18 second-run long steps; archived receipt SHA256 `993a78fdb5ae4386a8bd3551dee7560caea0037b6ae756b9e0666e4352660556`, replay summary `00632ebfc1485828b5dce712bf1f9f81880c8b516b63cbefdb2d488fb5fc05b1`. Existing archived measured trajectory is not a new integrated flight or native result.
+
+CI independent archive replay of exact #601–#602 comparison and #602 complete qualification reports matches both archives byte-for-byte, respective SHA256 `962d6a7eb02ba4558acd87152e32c3995a868c610efc0f2f822d4cf7592ffbc7`, `f433a4f70094ab3b0b8aa2c0857a6698a61af74b7c5850fd2d0a00a924e65db8`. All43 job observations,42 same ordered step sequences, distinct hosts, no queue or causal improvement claim. Actual prior original source logfile SHA256 `8d5e5d7db8d8106c9c9267814c060e339acccfb66a8b8b383a41491245815004` validated under exact integrated private checker, full24 route order + original boss matrix and aggregate markers, independent recreation of all nine previously accepted malformed log controls now rejected; replay summary SHA256 `45e165f05c9e43669fa445a2e5b6dda90ea8e27c630c750c956b81832c6da8dd`. Actual original process remained authoritative; receipt replay does not claim new integrated complete source process, extracted/native graphical verification or campaign. All17 CI unit methods pass (10 new,7 existing),4 current gameplay methods; previous C5–6 evidence retained. Existing selector 9,538 comparisons,9 positive/5 negative exact certificate risk paths passed; actual merged-main `05d844b73333314ea6f506c6b485c6da8fcfd5b9` to cumulative C5–7 selector naturally chooses6 focused core checks, full_required=false, which does not waive agreed mandatory cumulative full qualification. No merge or release claimed here.
+
 ## Remaining cycles
 
 Cycle 8–15: pending fresh audits and exact integration. Revisit priorities after each complete cycle and integrate in coherent batches only after exact retained verification, as requested. No speculative design changes or campaign expansion; continue to document observed findings and genuine blockers.
