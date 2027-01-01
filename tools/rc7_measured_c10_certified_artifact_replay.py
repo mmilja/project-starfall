@@ -7,7 +7,6 @@ rows/index, 32 actual lifecycle result/marker receipts and 9 native boot logs.
 import argparse
 import hashlib
 import json
-import math
 from pathlib import Path, PurePosixPath
 import statistics
 import zipfile
@@ -16,7 +15,7 @@ from rc7_certified_sources_package import (
     ROUTES, canonical_json, require, strict_json, validate_row_identity,
 )
 from rc7_cert_phase_report import collect
-from rc7_native_boot_measurement import ENTRY_READY, READY, POLL_SECONDS
+from rc7_native_boot_measurement import POLL_SECONDS, verify_observed_boot
 from run_rc7_certified_entry_gate import (
     DIRECTORS, MODES, ROUTE, FIXTURE_SHA, committed_bank_and_generator, verify_certified_lifecycle_receipt,
     verify_certified_pair_receipts,
@@ -30,10 +29,6 @@ def sha(data):
     return hashlib.sha256(data).hexdigest()
 
 
-def finite(x):
-    return type(x) in (int,float) and math.isfinite(x) and x >= 0
-
-
 def verify_boot_receipt(boot, build, logs):
     require(all(boot[k]==build[k] for k in ('commit','tree','game_tree','exe_sha256','pack_sha256'))
             and boot['fixture_sha256']==FIXTURE_SHA and boot['audio_driver']=='Dummy'
@@ -44,25 +39,10 @@ def verify_boot_receipt(boot, build, logs):
         group=boot['results'][name];samples=group['samples']
         require(len(samples)==3,'Missing actual native boot sample')
         for i,row in enumerate(samples):
-            raw=logs[f'{name}-{i}.log']; lines=raw.splitlines()
-            require(lines.count(ENTRY_READY)==lines.count(READY)==1 and
-                    not any(l.startswith(('SCRIPT ERROR:','ERROR:')) and 'resources still in use at exit' not in l for l in lines),
-                    'Wrong exact native boot log marker')
-            render=[l for l in lines if l.startswith('OpenGL API ')]
-            require(row['renderer_line']==(render[0] if render else None) and
-                    row['angle_fallback'] is ('switching to ANGLE' in raw) and
-                    row['populated_profile_unchanged'] is (True if name=='graphical_populated' else None),
-                    'Wrong actual renderer/profile boot marker')
-            require(all(finite(row[k]) for k in ('first_log_observed_ms','entry_observed_ms','ready_observed_ms','exit_observed_ms'))
-                    and row['first_log_observed_ms']<=row['entry_observed_ms']<=row['ready_observed_ms']<=row['exit_observed_ms']
-                    and type(row['ready_observed_while_running']) is bool,
-                    'Impossible actual boot timestamp order')
-            if render:
-                require(finite(row['renderer_observed_ms']) and
-                        row['first_log_observed_ms']<=row['renderer_observed_ms']<=row['ready_observed_ms'],
-                        'Wrong actual graphical boot renderer time')
-            else:
-                require(row['renderer_observed_ms'] is None,'Headless boot invented renderer sample')
+            raw=logs[f'{name}-{i}.log']
+            verify_observed_boot(raw,row,headless=name=='headless_fresh',engine=build['engine'])
+            require(row['populated_profile_unchanged'] is (True if name=='graphical_populated' else None),
+                    'Wrong actual profile boot marker')
         live=all(r['ready_observed_while_running'] for r in samples)
         median=statistics.median(r['ready_observed_ms'] for r in samples) if live else None
         require(group['all_ready_observed_while_running'] is live and group['median_live_ready_observed_ms']==median,

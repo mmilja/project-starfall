@@ -20,7 +20,7 @@ class NativeBootObservationTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as work:
             root = Path(work)
             log = root / "boot.log"
-            log.write_text(READY, encoding="utf-8")
+            log.write_text("Engine\nOpenGL API ES 3.0\n" + ENTRY_READY + "\n" + READY, encoding="utf-8")
             with patch("rc7_native_boot_measurement.subprocess.Popen") as popen, patch("rc7_native_boot_measurement.time.sleep"):
                 process = MagicMock()
                 popen.return_value.__enter__.return_value = process
