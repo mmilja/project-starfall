@@ -782,6 +782,16 @@ jobs:
           $log | Write-Output
           if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:(?! [0-9]+ resources still in use at exit)') -or -not ($log | Select-String '^Q15 current shared Hangar presentations=4 failures=0$')) { throw "Q15 isolated shared Hangar checks failed" }
 
+      - name: Verify bounded cosmetic tier visual cache parity on Windows
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'tier-visual-cache-profile'
+          $pilot = (Resolve-Path tools/rc7_tier_visual_cache_smoke.gd).Path
+          $log = & $env:GODOT_EDITOR --headless --path game --fixed-fps 60 --script $pilot 2>&1
+          $code = $LASTEXITCODE
+          $log | Write-Output
+          if ($code -ne 0 -or ($log | Select-String 'SCRIPT ERROR:|^ERROR:|^WARNING: ObjectDB instances leaked at exit|resources still in use at exit') -or -not ($log | Select-String '^TIER VISUAL CACHE checks=924 failures=0 cache_size=8$')) { throw "Tier visual cache parity or isolation regression" }
+
       - name: Verify C15 immutable score and Core terminal evidence on Windows
         shell: pwsh
         run: |
