@@ -24,6 +24,12 @@ from rc7_render_floor_probe import compare_renderer_floor
 
 ROOT = Path(__file__).resolve().parents[1]
 ROUTE = "final_armada"
+DIRECTORS = {
+    "normal": "normal_campaign_contract_v1",
+    "expert": "expert_foundation_contract_v1",
+    "bullet_campaign": "bullet_campaign_contract_v1",
+    "expert_bullet_campaign": "expert_bullet_campaign_contract_v1",
+}
 
 
 def damaged_pack(data, pairs):
@@ -167,30 +173,66 @@ def read_verified_archive(path, identity):
     return proof, data, exe_data
 
 
-def verify_pair(args, mode, pairs):
-    order = ("certified", "fallback") if mode in (MODES[0], MODES[2]) else ("fallback", "certified")
-    rows = {}
-    for variant in order:
-        row = run_one(args, variant, mode, ROUTE, "certified" if variant == "certified" else "certified-fallback")
-        ms = row["measurements"]
-        verify_transition_evidence(ms)
-        roots = pairs[mode] * 2
-        require([r["root"] for r in ms["transitions"]] == roots, "Wrong alternating roots")
-        for r in ms["transitions"]:
-            require(r["certified_active"] == (variant == "certified") and r["alias_ok"]
-                    and r["fresh_attempt_graph"] and r["live_source_signature"] == r["source_signature"],
-                    "Missing installed source identity proof")
-        lines = (args.output / f"{mode}-{ROUTE}" / variant / "run.log").read_text(encoding="utf-8").splitlines()
-        markers = [line.strip() for line in lines if line.startswith("RC7 CERTIFIED SOURCE ")]
-        expected = [f"RC7 CERTIFIED SOURCE READY {ROUTE} {r}" if variant == "certified"
-                    else f"RC7 CERTIFIED SOURCE FALLBACK {ROUTE} {r} artifact" for r in roots]
-        require(markers == expected, "Unexpected actual entry source markers")
-        rows[variant] = row
+def verify_certified_lifecycle_receipt(row, mode, variant, pairs, bank, lines):
+    # The actual probe still establishes scene/profile/graph identity. Also
+    # bind the resulting typed receipt to the independent committed bank and
+    # the exact raw result/frame markers that the real process delivered.
+    require(mode in DIRECTORS and variant in ("certified", "fallback") and
+            row.get("mode") == mode and row.get("route") == ROUTE and row.get("headless") is False,
+            "Wrong certified native lifecycle scope")
+    renderer = row.get("renderer")
+    require(isinstance(renderer, dict) and set(renderer) == {"display", "adapter", "api"} and
+            all(isinstance(v, str) and v for v in renderer.values()) and renderer["display"] != "headless",
+            "Missing actual graphical renderer receipt")
+    ms = row["measurements"]
+    verify_transition_evidence(ms)
+    roots = pairs[mode] * 2
+    require([r["root"] for r in ms["transitions"]] == roots, "Wrong alternating roots")
+    for r in ms["transitions"]:
+        expected = bank[(ROUTE, DIRECTORS[mode], r["root"])]
+        require(r.get("certified_active") is (variant == "certified") and r.get("alias_ok") is True
+                and r.get("fresh_attempt_graph") is True and r.get("live_source_signature") == r["source_signature"],
+                "Missing installed source identity proof")
+        require(r["source_signature"] == expected["source_signature"] and r["total_q"] == expected["total_q"]
+                and 1 <= r["entry_tier"] <= (30 if mode in ("expert", "expert_bullet_campaign") else 20),
+                "Actual transition differs from exact committed bank/rank authority")
+    markers = [line.strip() for line in lines if line.startswith("RC7 CERTIFIED SOURCE ")]
+    expected = [f"RC7 CERTIFIED SOURCE READY {ROUTE} {r}" if variant == "certified"
+                else f"RC7 CERTIFIED SOURCE FALLBACK {ROUTE} {r} artifact" for r in roots]
+    require(markers == expected, "Unexpected actual entry source markers")
+    results = [strict_json(line.removeprefix("LIFECYCLE RESULT ")) for line in lines
+               if line.startswith("LIFECYCLE RESULT ")]
+    require(len(results) == 1 and canonical_json(results[0]) == canonical_json(row),
+            "Raw lifecycle result and returned receipt differ")
+    frames = [line for line in lines if line.startswith("LIFECYCLE STAGE frames ")]
+    require(len(frames) == len(ms["transitions"]), "Missing actual transition frame markers")
+    for marker, r in zip(frames, ms["transitions"]):
+        parts = marker.split()
+        require(len(parts) == 7 and parts[3] == r["label"] and parts[4] == f'n={r["frame_count"]}'
+                and parts[5].startswith("max_ms=") and parts[6].startswith("ack_ms="),
+                "Malformed actual transition frame marker")
+        require(float(parts[5].removeprefix("max_ms=")) == r["wall"]["max_ms"]
+                and float(parts[6].removeprefix("ack_ms=")) == r["ack_process_frame_ms"],
+                "Actual frame marker and measurement differ")
+
+
+def verify_certified_pair_receipts(rows):
     a, b = rows["certified"], rows["fallback"]
     keys = ("root", "source_signature", "receipts_sha256", "total_q", "entry_tier", "live_source_signature")
     require(a["engine"] == b["engine"] and a["renderer"] == b["renderer"], "Mismatched execution environments")
     require(all(all(x[k] == y[k] for k in keys) for x, y in zip(a["measurements"]["transitions"], b["measurements"]["transitions"])),
             "Certified/fallback source, receipt or rank differs")
+
+
+def verify_pair(args, mode, pairs, bank):
+    order = ("certified", "fallback") if mode in (MODES[0], MODES[2]) else ("fallback", "certified")
+    rows = {}
+    for variant in order:
+        row = run_one(args, variant, mode, ROUTE, "certified" if variant == "certified" else "certified-fallback")
+        lines = (args.output / f"{mode}-{ROUTE}" / variant / "run.log").read_text(encoding="utf-8").splitlines()
+        verify_certified_lifecycle_receipt(row, mode, variant, pairs, bank, lines)
+        rows[variant] = row
+    verify_certified_pair_receipts(rows)
     return rows
 
 
@@ -215,9 +257,7 @@ def main():
             "Wrong exact matching editor")
     bank, bank_sha, valid_bank_sources, generator_sha = committed_bank_and_generator()
     inventory = verified_certificate_inventory(data, proof, bank, bank_sha, valid_bank_sources, generator_sha)
-    pairs = {mode: [key[2] for key in bank if key[:2] == (ROUTE, mode+"_contract_v1")] for mode in MODES}
-    pairs["normal"] = [key[2] for key in bank if key[:2] == (ROUTE, "normal_campaign_contract_v1")]
-    pairs["expert"] = [key[2] for key in bank if key[:2] == (ROUTE, "expert_foundation_contract_v1")]
+    pairs = {mode: [key[2] for key in bank if key[:2] == (ROUTE, DIRECTORS[mode])] for mode in MODES}
     require(all(len(p) == 2 for p in pairs.values()), "Wrong bank pairs")
     (args.output / "Build.json").write_text(json.dumps(proof, indent=2)+"\n", encoding="utf-8")
     with tempfile.TemporaryDirectory(prefix="rc7-certified-entry-") as work:
@@ -240,7 +280,7 @@ def main():
                                        proof, boot, ROOT, args.output / "renderer-floor")
         else:
             del data, exe_data
-        rows = {mode: verify_pair(args, mode, pairs) for mode in MODES}
+        rows = {mode: verify_pair(args, mode, pairs, bank) for mode in MODES}
     (args.output / "certified-entry-summary.json").write_text(json.dumps(rows, indent=2)+"\n", encoding="utf-8")
     print("CERTIFIED ENTRY 4 modes, 16 certified and 16 original fallback transitions verified", flush=True)
 

@@ -1,0 +1,19 @@
+{
+  "actual_connector_logs_collected": 43,
+  "distinct_sha256_utf8": 43,
+  "independent_local_python_crosschecks": [
+    {
+      "job_id": 164348437236,
+      "sha256_utf8": "fdbd9d8215e453fd1620c1d4bd63896c3a63a3d255a1b129999ae460a5e29d3d",
+      "timestamp_rows": 421,
+      "matched": true
+    },
+    {
+      "job_id": 164348437605,
+      "sha256_utf8": "18e3f5bb1bf709642d7cf541a2a85d9d8f6080fcde2abe9002c0abc09cfd99f1",
+      "timestamp_rows": 3762,
+      "matched": true
+    }
+  ],
+  "all_raw_logs_local_recomputed": false
+}

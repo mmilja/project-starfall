@@ -21,13 +21,13 @@ if __package__:
     from .staged_import_retry import GodotCommandError, run_staged_import
     from .packaging_timing import PackagingTiming
     from .rc7_certified_sources_package import (
-        stage_certified_sources, bind_project_settings, verify_final_pack,
+        stage_certified_sources, bind_project_settings, verify_final_pack, strict_json, canonical_json,
     )
 else:
     from staged_import_retry import GodotCommandError, run_staged_import
     from packaging_timing import PackagingTiming
     from rc7_certified_sources_package import (
-        stage_certified_sources, bind_project_settings, verify_final_pack,
+        stage_certified_sources, bind_project_settings, verify_final_pack, strict_json, canonical_json,
     )
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -40,7 +40,71 @@ def git(*args):
     return subprocess.check_output(["git", *args], cwd=ROOT, text=True).strip()
 
 def sha(path):
-    return hashlib.sha256(path.read_bytes()).hexdigest()
+    with path.open("rb") as stream:
+        return hashlib.file_digest(stream, "sha256").hexdigest()
+
+
+REQUIRED_NATIVE_ARCHIVE_MEMBERS = frozenset((
+    "ProjectStarfall.exe", "ProjectStarfall.pck", "Build.json", "Readme.txt",
+    "Credits.txt", "Godot-LICENSE.txt", "Godot-COPYRIGHT.txt",
+))
+
+
+def _flat_archive_member(name):
+    return (isinstance(name, str) and bool(name) and name not in (".", "..")
+            and not any(ch in name for ch in ("/", "\\", ":", "\x00"))
+            and Path(name).name == name)
+
+
+def staged_native_archive_inventory(dist, proof):
+    # The actual copied executable/pack entry and source verification already
+    # ran against the exact two component bytes named in proof. Preserve those
+    # independent digests; bind every other staged member as well.
+    paths = {path.name: path for path in dist.iterdir()}
+    if not REQUIRED_NATIVE_ARCHIVE_MEMBERS <= paths.keys() or any(
+            not _flat_archive_member(name) or not path.is_file() or path.is_symlink()
+            for name, path in paths.items()):
+        raise RuntimeError("Unexpected staged RC7 native archive inventory")
+    if canonical_json(strict_json(paths["Build.json"].read_bytes())) != canonical_json(proof):
+        raise RuntimeError("Staged RC7 Build.json differs from exact proof")
+    return {
+        name: (path.stat().st_size,
+               proof["pack_sha256"] if name == "ProjectStarfall.pck" else
+               proof["exe_sha256"] if name == "ProjectStarfall.exe" else sha(path))
+        for name, path in paths.items()
+    }
+
+
+def verify_final_native_archive(archive, expected):
+    # Reading each regular ZIP member to EOF verifies its CRC and also
+    # supplies the bytes for SHA-256. Avoid testzip then a second binary read.
+    # Preserve the exact component proof and bind every manifest/notice or
+    # legitimate additional staged engine file. Nothing is re-exported.
+    if not REQUIRED_NATIVE_ARCHIVE_MEMBERS <= expected.keys() or not all(
+            _flat_archive_member(name) for name in expected):
+        raise RuntimeError("Unexpected expected RC7 archive inventory")
+    with zipfile.ZipFile(archive) as z:
+        members = z.infolist()
+        names = [m.filename for m in members]
+        if len(names) != len(expected) or set(names) != set(expected) or any(
+                m.is_dir() or m.file_size != expected[m.filename][0]
+                for m in members):
+            raise RuntimeError("Missing, duplicate or unexpected RC7 native archive member")
+        for member in members:
+            with z.open(member) as stream:
+                digest = hashlib.sha256()
+                count = 0
+                while chunk := stream.read(1024 * 1024):
+                    digest.update(chunk)
+                    count += len(chunk)
+            if (count, digest.hexdigest()) != expected[member.filename]:
+                raise RuntimeError("Final RC7 archive member identity mismatch: " + member.filename)
+
+
+def verify_matching_pack_copy(out, proof):
+    if (sha(out / "ProjectStarfall.pck") != proof["pack_sha256"] or
+            canonical_json(strict_json((out / "Build.json").read_bytes())) != canonical_json(proof)):
+        raise RuntimeError("Copied RC7 matching-editor pack or manifest differs")
 
 def stage_project(stage, commit):
     p = stage / "project.godot"
@@ -233,6 +297,7 @@ def main():
         if args.pack_only:
             shutil.copyfile(pack,out/pack.name)
             (out/"Build.json").write_text(json.dumps(proof,indent=2)+"\n",encoding="utf-8")
+            verify_matching_pack_copy(out, proof)
             print("RC7 L42 cyclic matching-editor pack smoke passed; not a native Windows build")
             timer.mark("copy_pack_and_manifest")
             timer.emit(out,proof)
@@ -244,12 +309,11 @@ def main():
         (dist/"Build.json").write_text(json.dumps(proof,indent=2)+"\n",encoding="utf-8")
         timer.mark("notices_and_manifest")
         archive=out/f"ProjectStarfall-RC7-L42-Cyclic-{commit[:12]}-Windows-x86_64.zip"
+        inventory = staged_native_archive_inventory(dist, proof)
         with zipfile.ZipFile(archive,"w",zipfile.ZIP_DEFLATED) as z:
             for path in sorted(dist.iterdir()):
                 z.write(path,path.name)
-        with zipfile.ZipFile(archive) as z:
-            if z.testzip() is not None or hashlib.sha256(z.read(pack.name)).hexdigest()!=proof["pack_sha256"] or hashlib.sha256(z.read(exe.name)).hexdigest()!=proof["exe_sha256"]:
-                raise RuntimeError("Final archive identity mismatch")
+        verify_final_native_archive(archive, inventory)
         archive.with_suffix(".zip.sha256").write_text(f"{sha(archive)}  {archive.name}\n",encoding="ascii")
         timer.mark("archive_and_checksum")
         timer.emit(out,proof)
