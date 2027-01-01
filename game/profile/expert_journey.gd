@@ -163,6 +163,11 @@ func retry_save(scene:Node)->void:
 		scene.get_node("%SectorSelect").hide()
 		scene.get_node("%DefeatReturnButton").text = "Back to Campaign"
 		scene._private_result_actions()
+	if Scope.cyclic_active() and result==ERR_INVALID_DATA and not scene._victory_saved:
+		scene._final_score.text=scene.private_result_summary()+"\nResult not saved · Record validation rejected this result."
+		var save_action:=scene.get_node("%SaveRetry") as Button
+		save_action.tooltip_text="Retry validation and save. This result has not been saved."
+		save_action.accessibility_description=save_action.tooltip_text
 	if scene._victory_saved:
 		_offer_standalone(scene)
 		if origin().kind=="campaign" and preload("res://rc/private_scope.gd").integrated_store(_store):

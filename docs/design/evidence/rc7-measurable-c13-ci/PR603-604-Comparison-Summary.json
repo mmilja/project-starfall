@@ -1,0 +1,2409 @@
+{
+  "schema": 1,
+  "previous": {
+    "head": "a8bea87103d4b988209cc147e8fa5251232284ad",
+    "merge": "c29db2bb43931f79344a9007ee442a9277572875",
+    "pr": 603,
+    "summary": {
+      "all_workflows": {
+        "jobs": 43,
+        "first_start_offset_seconds": 0.0,
+        "last_finish_offset_seconds": 1007.359,
+        "observed_window_seconds": 1007.359,
+        "observed_job_seconds_sum": 13946.899,
+        "average_observed_active": 13.845,
+        "peak_observed_active": 20,
+        "last_job": "native-certified-entry",
+        "last_job_id": 164348437236,
+        "last_job_execution_seconds": 1001.843,
+        "last_job_start_after_first_seconds": 5.516,
+        "last_job_start_offset_seconds": 5.516,
+        "start_spread_seconds": 969.352
+      },
+      "six_label_activated_workflows": {
+        "jobs": 42,
+        "first_start_offset_seconds": 0.0,
+        "last_finish_offset_seconds": 1003.771,
+        "observed_window_seconds": 1003.771,
+        "observed_job_seconds_sum": 13873.319,
+        "average_observed_active": 13.821,
+        "peak_observed_active": 20,
+        "last_job": "native-certified-entry",
+        "last_job_id": 164348437236,
+        "last_job_execution_seconds": 1001.843,
+        "last_job_start_after_first_seconds": 1.928,
+        "last_job_start_offset_seconds": 1.928,
+        "start_spread_seconds": 965.764
+      },
+      "full_windows_workers": {
+        "jobs": 23,
+        "first_start_offset_seconds": 0.0,
+        "last_finish_offset_seconds": 960.832,
+        "observed_window_seconds": 960.832,
+        "observed_job_seconds_sum": 8251.775,
+        "average_observed_active": 8.588,
+        "peak_observed_active": 15,
+        "last_job": "windows-full-campaign",
+        "last_job_id": 164348437605,
+        "last_job_execution_seconds": 675.957,
+        "last_job_start_after_first_seconds": 284.875,
+        "last_job_start_offset_seconds": 284.875,
+        "start_spread_seconds": 502.403,
+        "aggregate_after_last_worker_seconds": 4.932,
+        "aggregate_execution_seconds": 0.33,
+        "mapped_setup_component_seconds": {
+          "checkout": 205.321,
+          "editor_install": 59.83,
+          "source_import": 377.992
+        },
+        "mapped_setup_fraction_of_worker_sum": 0.07794
+      },
+      "critical_labeled_tail": [
+        {
+          "workflow": "RC7 certified native entry",
+          "job": "native-certified-entry",
+          "job_id": 164348437236,
+          "start_offset_seconds": 1.928,
+          "execution_seconds": 1001.843,
+          "finish_offset_seconds": 1003.771,
+          "largest_observed_group_intervals": [
+            {
+              "name": "Verify four-mode real entry and fallback on the same pack",
+              "seconds": 505.433
+            },
+            {
+              "name": "Build a single exact local native certified package",
+              "seconds": 461.992
+            },
+            {
+              "name": "Run actions/checkout@v4",
+              "seconds": 18.026
+            }
+          ]
+        },
+        {
+          "workflow": "Windows full playtest",
+          "job": "windows-full-playtest",
+          "job_id": 164354248176,
+          "start_offset_seconds": 965.764,
+          "execution_seconds": 0.33,
+          "finish_offset_seconds": 966.094,
+          "largest_observed_group_intervals": [
+            {
+              "name": "Record own-run numeric CI timing",
+              "seconds": 0.094
+            },
+            {
+              "name": "Require every Windows job to pass",
+              "seconds": 0.079
+            }
+          ]
+        },
+        {
+          "workflow": "Windows full playtest",
+          "job": "windows-full-campaign",
+          "job_id": 164348437605,
+          "start_offset_seconds": 284.875,
+          "execution_seconds": 675.957,
+          "finish_offset_seconds": 960.832,
+          "largest_observed_group_intervals": [
+            {
+              "name": "Verify S19c actual four complete strategic campaign modes on Windows",
+              "seconds": 642.382
+            },
+            {
+              "name": "Import source project on this runner",
+              "seconds": 20.506
+            },
+            {
+              "name": "Run actions/checkout@v4",
+              "seconds": 9.193
+            }
+          ]
+        },
+        {
+          "workflow": "Windows full playtest",
+          "job": "windows-core-mode-presentation",
+          "job_id": 164348437377,
+          "start_offset_seconds": 324.888,
+          "execution_seconds": 516.429,
+          "finish_offset_seconds": 841.317,
+          "largest_observed_group_intervals": [
+            {
+              "name": "Verify V22 actual hybrid wing volleys and whole route clears",
+              "seconds": 102.092
+            },
+            {
+              "name": "Verify V22 actual hybrid defense and bounded lateral witnesses",
+              "seconds": 101.52
+            },
+            {
+              "name": "Verify V21 actual faster wing volley commitments on all six Bullet routes",
+              "seconds": 63.748
+            }
+          ]
+        },
+        {
+          "workflow": "Windows full playtest",
+          "job": "windows-rc2-integration",
+          "job_id": 164348437875,
+          "start_offset_seconds": 502.403,
+          "execution_seconds": 323.119,
+          "finish_offset_seconds": 825.522,
+          "largest_observed_group_intervals": [
+            {
+              "name": "Verify explicit production Core source entry and no legacy write",
+              "seconds": 204.684
+            },
+            {
+              "name": "Verify S13b2 and S13c actual Hive linked return and physical demonstration on Windows",
+              "seconds": 81.262
+            },
+            {
+              "name": "Import source project on this runner",
+              "seconds": 17.053
+            }
+          ]
+        },
+        {
+          "workflow": "Windows full playtest",
+          "job": "windows-rc2-lab-sources",
+          "job_id": 164348437627,
+          "start_offset_seconds": 431.349,
+          "execution_seconds": 372.857,
+          "finish_offset_seconds": 804.206,
+          "largest_observed_group_intervals": [
+            {
+              "name": "Verify L02 and L39 actual isolated receipts and calibrated Lab entry on Windows",
+              "seconds": 220.621
+            },
+            {
+              "name": "Verify L09 exact mirrored pending Gantry width and cancellation",
+              "seconds": 32.282
+            },
+            {
+              "name": "Verify L06 exact-source matrix runner and report contracts",
+              "seconds": 23.344
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "current": {
+    "head": "4bbc162ba4eb53173ccaa5ae76e6326be9d0db99",
+    "merge": "24e0e1e503d1ef5985dc4aa73d0a876d8f38f871",
+    "pr": 604,
+    "summary": {
+      "all_workflows": {
+        "jobs": 43,
+        "first_start_offset_seconds": 0.0,
+        "last_finish_offset_seconds": 993.721,
+        "observed_window_seconds": 993.721,
+        "observed_job_seconds_sum": 14301.265,
+        "average_observed_active": 14.392,
+        "peak_observed_active": 20,
+        "last_job": "native-certified-entry",
+        "last_job_id": 164362513071,
+        "last_job_execution_seconds": 993.662,
+        "last_job_start_after_first_seconds": 0.059,
+        "last_job_start_offset_seconds": 0.059,
+        "start_spread_seconds": 959.595
+      },
+      "six_label_activated_workflows": {
+        "jobs": 42,
+        "first_start_offset_seconds": 0.0,
+        "last_finish_offset_seconds": 993.721,
+        "observed_window_seconds": 993.721,
+        "observed_job_seconds_sum": 14238.3,
+        "average_observed_active": 14.328,
+        "peak_observed_active": 20,
+        "last_job": "native-certified-entry",
+        "last_job_id": 164362513071,
+        "last_job_execution_seconds": 993.662,
+        "last_job_start_after_first_seconds": 0.059,
+        "last_job_start_offset_seconds": 0.059,
+        "start_spread_seconds": 959.595
+      },
+      "full_windows_workers": {
+        "jobs": 23,
+        "first_start_offset_seconds": 0.0,
+        "last_finish_offset_seconds": 950.846,
+        "observed_window_seconds": 950.846,
+        "observed_job_seconds_sum": 8505.746,
+        "average_observed_active": 8.945,
+        "peak_observed_active": 18,
+        "last_job": "windows-rc3-colony",
+        "last_job_id": 164362514168,
+        "last_job_execution_seconds": 539.594,
+        "last_job_start_after_first_seconds": 411.252,
+        "last_job_start_offset_seconds": 411.252,
+        "start_spread_seconds": 513.456,
+        "aggregate_after_last_worker_seconds": 8.157,
+        "aggregate_execution_seconds": 1.326,
+        "mapped_setup_component_seconds": {
+          "checkout": 196.972,
+          "editor_install": 57.762,
+          "source_import": 389.216
+        },
+        "mapped_setup_fraction_of_worker_sum": 0.075708
+      },
+      "critical_labeled_tail": [
+        {
+          "workflow": "RC7 certified native entry",
+          "job": "native-certified-entry",
+          "job_id": 164362513071,
+          "start_offset_seconds": 0.059,
+          "execution_seconds": 993.662,
+          "finish_offset_seconds": 993.721,
+          "largest_observed_group_intervals": [
+            {
+              "name": "Verify four-mode real entry and fallback on the same pack",
+              "seconds": 494.656
+            },
+            {
+              "name": "Build a single exact local native certified package",
+              "seconds": 473.864
+            },
+            {
+              "name": "Install exact Godot editor and export template",
+              "seconds": 11.077
+            }
+          ]
+        },
+        {
+          "workflow": "Windows full playtest",
+          "job": "windows-full-playtest",
+          "job_id": 164367837322,
+          "start_offset_seconds": 959.595,
+          "execution_seconds": 1.326,
+          "finish_offset_seconds": 960.921,
+          "largest_observed_group_intervals": [
+            {
+              "name": "Record own-run numeric CI timing",
+              "seconds": 1.165
+            },
+            {
+              "name": "Require every Windows job to pass",
+              "seconds": 0.053
+            }
+          ]
+        },
+        {
+          "workflow": "Windows full playtest",
+          "job": "windows-rc3-colony",
+          "job_id": 164362514168,
+          "start_offset_seconds": 411.844,
+          "execution_seconds": 539.594,
+          "finish_offset_seconds": 951.438,
+          "largest_observed_group_intervals": [
+            {
+              "name": "Verify S18 actual six-sector Expert Bullet strategic campaign on Windows",
+              "seconds": 507.709
+            },
+            {
+              "name": "Import source project on this runner",
+              "seconds": 20.387
+            },
+            {
+              "name": "Run actions/checkout@v4",
+              "seconds": 8.164
+            }
+          ]
+        },
+        {
+          "workflow": "Windows full playtest",
+          "job": "windows-bullet-normal",
+          "job_id": 164362514100,
+          "start_offset_seconds": 385.083,
+          "execution_seconds": 492.835,
+          "finish_offset_seconds": 877.918,
+          "largest_observed_group_intervals": [
+            {
+              "name": "Verify private Core RC source editor entry and ordinary save isolation",
+              "seconds": 295.786
+            },
+            {
+              "name": "Verify R34 and S13a actual matched Normal Bullet and Hive strategic campaigns on Windows",
+              "seconds": 166.116
+            },
+            {
+              "name": "Import source project on this runner",
+              "seconds": 19.994
+            }
+          ]
+        },
+        {
+          "workflow": "RC7 native lifecycle benchmark",
+          "job": "native-lifecycle (normal)",
+          "job_id": 164362512623,
+          "start_offset_seconds": 1.165,
+          "execution_seconds": 838.256,
+          "finish_offset_seconds": 839.421,
+          "largest_observed_group_intervals": [
+            {
+              "name": "Compare two matched routes on same graphical Windows runner",
+              "seconds": 216.807
+            },
+            {
+              "name": "Capture actual result, Lab and late Normal briefing panels",
+              "seconds": 170.652
+            },
+            {
+              "name": "Match actual long fitting preset navigation and bounded native captures",
+              "seconds": 66.858
+            }
+          ]
+        },
+        {
+          "workflow": "Windows full playtest",
+          "job": "windows-expert-early",
+          "job_id": 164362514296,
+          "start_offset_seconds": 432.506,
+          "execution_seconds": 376.74,
+          "finish_offset_seconds": 809.246,
+          "largest_observed_group_intervals": [
+            {
+              "name": "Verify X10 and X11 actual independent Expert Crimson and Hive stages on Windows",
+              "seconds": 137.588
+            },
+            {
+              "name": "Verify X09 actual expanded Expert Colony stage and Foundry Overseer on Windows",
+              "seconds": 96.104
+            },
+            {
+              "name": "Verify X08 actual expanded Expert Orbital stage and dual-flank boss on Windows",
+              "seconds": 74.375
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "matched_jobs": 43,
+  "same_mapped_step_sequence_jobs": 43,
+  "changed_or_unmapped_step_sequence": [],
+  "rows": [
+    {
+      "workflow": "RC7 certified native entry",
+      "job": "native-certified-entry",
+      "previous": {
+        "job_id": 164348437236,
+        "log_sha256_utf8": "fdbd9d8215e453fd1620c1d4bd63896c3a63a3d255a1b129999ae460a5e29d3d",
+        "start_offset_seconds": 1.928,
+        "execution_seconds": 1001.843,
+        "finish_offset_seconds": 1003.771,
+        "full_worker_start_offset_seconds": null
+      },
+      "current": {
+        "job_id": 164362513071,
+        "log_sha256_utf8": "100bd9ce5cbd6cab88e98f5d31d294463b85f2169e3b61609c8ac8b7c151877c",
+        "start_offset_seconds": 0.059,
+        "execution_seconds": 993.662,
+        "finish_offset_seconds": 993.721,
+        "full_worker_start_offset_seconds": null
+      },
+      "current_minus_previous_start_seconds": -1.869,
+      "current_minus_previous_execution_seconds": -8.181,
+      "current_minus_previous_finish_seconds": -10.05,
+      "same_mapped_step_sequence": true,
+      "largest_step_changes": [
+        {
+          "ordinal": 4,
+          "name": "Build a single exact local native certified package",
+          "previous_seconds": 461.992,
+          "current_seconds": 473.864,
+          "current_minus_previous_seconds": 11.872
+        },
+        {
+          "ordinal": 5,
+          "name": "Verify four-mode real entry and fallback on the same pack",
+          "previous_seconds": 505.433,
+          "current_seconds": 494.656,
+          "current_minus_previous_seconds": -10.777
+        },
+        {
+          "ordinal": 1,
+          "name": "Run actions/checkout@v4",
+          "previous_seconds": 18.026,
+          "current_seconds": 8.956,
+          "current_minus_previous_seconds": -9.07
+        }
+      ]
+    },
+    {
+      "workflow": "RC7 exported menu UI checks",
+      "job": "menu-ui",
+      "previous": {
+        "job_id": 164348438155,
+        "log_sha256_utf8": "e537af6758690eedbbdafa149c8f12e02804cf516d0c2fb8f1d3f104fba90c62",
+        "start_offset_seconds": 50.968,
+        "execution_seconds": 463.085,
+        "finish_offset_seconds": 514.053,
+        "full_worker_start_offset_seconds": null
+      },
+      "current": {
+        "job_id": 164362512347,
+        "log_sha256_utf8": "ac1cf5587bec9d13c7d68fd76f5ad64c29154ccedb65b335e3333026b610935a",
+        "start_offset_seconds": 0.29,
+        "execution_seconds": 406.658,
+        "finish_offset_seconds": 406.948,
+        "full_worker_start_offset_seconds": null
+      },
+      "current_minus_previous_start_seconds": -50.678,
+      "current_minus_previous_execution_seconds": -56.427,
+      "current_minus_previous_finish_seconds": -107.105,
+      "same_mapped_step_sequence": true,
+      "largest_step_changes": [
+        {
+          "ordinal": 13,
+          "name": "Verify actual nonbanking results and locked alternate presets",
+          "previous_seconds": 37.589,
+          "current_seconds": 29.805,
+          "current_minus_previous_seconds": -7.784
+        },
+        {
+          "ordinal": 3,
+          "name": "Export isolated local pack and verify real entry and Retry",
+          "previous_seconds": 28.93,
+          "current_seconds": 21.245,
+          "current_minus_previous_seconds": -7.685
+        },
+        {
+          "ordinal": 12,
+          "name": "Verify repeated physical acceptance during actual pending preparation",
+          "previous_seconds": 34.136,
+          "current_seconds": 26.731,
+          "current_minus_previous_seconds": -7.405
+        }
+      ]
+    },
+    {
+      "workflow": "RC7 native lifecycle benchmark",
+      "job": "native-lifecycle (bullet_campaign)",
+      "previous": {
+        "job_id": 164348437196,
+        "log_sha256_utf8": "970adda8a66a530f789324bff3b4c143ccb1f9955ae5561a12dbbcb1147919ef",
+        "start_offset_seconds": 0.482,
+        "execution_seconds": 334.296,
+        "finish_offset_seconds": 334.778,
+        "full_worker_start_offset_seconds": null
+      },
+      "current": {
+        "job_id": 164362512590,
+        "log_sha256_utf8": "b6141d07bb08b76ba50b95c25da149eeb216d001bee477ad8d78fb7fcdf3871e",
+        "start_offset_seconds": 1.088,
+        "execution_seconds": 356.558,
+        "finish_offset_seconds": 357.646,
+        "full_worker_start_offset_seconds": null
+      },
+      "current_minus_previous_start_seconds": 0.606,
+      "current_minus_previous_execution_seconds": 22.262,
+      "current_minus_previous_finish_seconds": 22.868,
+      "same_mapped_step_sequence": true,
+      "largest_step_changes": [
+        {
+          "ordinal": 8,
+          "name": "Compare two matched routes on same graphical Windows runner",
+          "previous_seconds": 190.601,
+          "current_seconds": 203.852,
+          "current_minus_previous_seconds": 13.251
+        },
+        {
+          "ordinal": 7,
+          "name": "Build exact local-only candidate pack; verify actual entry and Retry",
+          "previous_seconds": 54.532,
+          "current_seconds": 57.358,
+          "current_minus_previous_seconds": 2.826
+        },
+        {
+          "ordinal": 5,
+          "name": "Build prior verified comparison commit locally",
+          "previous_seconds": 63.438,
+          "current_seconds": 66.078,
+          "current_minus_previous_seconds": 2.64
+        }
+      ]
+    },
+    {
+      "workflow": "RC7 native lifecycle benchmark",
+      "job": "native-lifecycle (expert)",
+      "previous": {
+        "job_id": 164348437485,
+        "log_sha256_utf8": "540fc622c98d9b2e96c52f5e5920b2eb64d5fb89493246161ab2429534f8c0c7",
+        "start_offset_seconds": 1.512,
+        "execution_seconds": 308.931,
+        "finish_offset_seconds": 310.443,
+        "full_worker_start_offset_seconds": null
+      },
+      "current": {
+        "job_id": 164362512227,
+        "log_sha256_utf8": "57a11b104ebc35dcb98a58da834c321c32c9ecac6faaef9798ae54e5213bb3ed",
+        "start_offset_seconds": 0.688,
+        "execution_seconds": 284.371,
+        "finish_offset_seconds": 285.059,
+        "full_worker_start_offset_seconds": null
+      },
+      "current_minus_previous_start_seconds": -0.824,
+      "current_minus_previous_execution_seconds": -24.56,
+      "current_minus_previous_finish_seconds": -25.384,
+      "same_mapped_step_sequence": true,
+      "largest_step_changes": [
+        {
+          "ordinal": 8,
+          "name": "Compare two matched routes on same graphical Windows runner",
+          "previous_seconds": 165.287,
+          "current_seconds": 148.533,
+          "current_minus_previous_seconds": -16.754
+        },
+        {
+          "ordinal": 7,
+          "name": "Build exact local-only candidate pack; verify actual entry and Retry",
+          "previous_seconds": 50.926,
+          "current_seconds": 46.62,
+          "current_minus_previous_seconds": -4.306
+        },
+        {
+          "ordinal": 5,
+          "name": "Build prior verified comparison commit locally",
+          "previous_seconds": 64.412,
+          "current_seconds": 63.136,
+          "current_minus_previous_seconds": -1.276
+        }
+      ]
+    },
+    {
+      "workflow": "RC7 native lifecycle benchmark",
+      "job": "native-lifecycle (expert_bullet_campaign)",
+      "previous": {
+        "job_id": 164348437509,
+        "log_sha256_utf8": "fd6dfd154d2ff46a6011719a8aa2d221bf89aa167a377f827e2f3150613538a5",
+        "start_offset_seconds": 67.995,
+        "execution_seconds": 297.754,
+        "finish_offset_seconds": 365.749,
+        "full_worker_start_offset_seconds": null
+      },
+      "current": {
+        "job_id": 164362512680,
+        "log_sha256_utf8": "264899514f47c2ab9516d2b0e015bc622e1e308cb079378a1a17dc9f7870cd72",
+        "start_offset_seconds": 0.272,
+        "execution_seconds": 338.946,
+        "finish_offset_seconds": 339.218,
+        "full_worker_start_offset_seconds": null
+      },
+      "current_minus_previous_start_seconds": -67.723,
+      "current_minus_previous_execution_seconds": 41.192,
+      "current_minus_previous_finish_seconds": -26.531,
+      "same_mapped_step_sequence": true,
+      "largest_step_changes": [
+        {
+          "ordinal": 8,
+          "name": "Compare two matched routes on same graphical Windows runner",
+          "previous_seconds": 176.242,
+          "current_seconds": 205.36,
+          "current_minus_previous_seconds": 29.118
+        },
+        {
+          "ordinal": 7,
+          "name": "Build exact local-only candidate pack; verify actual entry and Retry",
+          "previous_seconds": 41.973,
+          "current_seconds": 52.227,
+          "current_minus_previous_seconds": 10.254
+        },
+        {
+          "ordinal": 5,
+          "name": "Build prior verified comparison commit locally",
+          "previous_seconds": 54.724,
+          "current_seconds": 57.627,
+          "current_minus_previous_seconds": 2.903
+        }
+      ]
+    },
+    {
+      "workflow": "RC7 native lifecycle benchmark",
+      "job": "native-lifecycle (normal)",
+      "previous": {
+        "job_id": 164348437640,
+        "log_sha256_utf8": "81419a368b65820ee4a90ca872d66f909506c7a1408651fce77c127e35e32373",
+        "start_offset_seconds": 74.037,
+        "execution_seconds": 659.343,
+        "finish_offset_seconds": 733.38,
+        "full_worker_start_offset_seconds": null
+      },
+      "current": {
+        "job_id": 164362512623,
+        "log_sha256_utf8": "2afa0702a3b2fa2185f93292fc8057564d2248e7794c39825b0587f04d7886bd",
+        "start_offset_seconds": 1.165,
+        "execution_seconds": 838.256,
+        "finish_offset_seconds": 839.421,
+        "full_worker_start_offset_seconds": null
+      },
+      "current_minus_previous_start_seconds": -72.872,
+      "current_minus_previous_execution_seconds": 178.913,
+      "current_minus_previous_finish_seconds": 106.041,
+      "same_mapped_step_sequence": true,
+      "largest_step_changes": [
+        {
+          "ordinal": 8,
+          "name": "Compare two matched routes on same graphical Windows runner",
+          "previous_seconds": 176.066,
+          "current_seconds": 216.807,
+          "current_minus_previous_seconds": 40.741
+        },
+        {
+          "ordinal": 9,
+          "name": "Capture actual result, Lab and late Normal briefing panels",
+          "previous_seconds": 145.166,
+          "current_seconds": 170.652,
+          "current_minus_previous_seconds": 25.486
+        },
+        {
+          "ordinal": 5,
+          "name": "Build prior verified comparison commit locally",
+          "previous_seconds": 43.537,
+          "current_seconds": 66.441,
+          "current_minus_previous_seconds": 22.904
+        }
+      ]
+    },
+    {
+      "workflow": "RC7 predecessor layout parity",
+      "job": "historical-layout-and-root-parity (crimson_nebula)",
+      "previous": {
+        "job_id": 164348437592,
+        "log_sha256_utf8": "9e7c7529f6ec81f5a4a9bf50381897bb5f7fbb36f33e5e433061209250fcc99e",
+        "start_offset_seconds": 208.226,
+        "execution_seconds": 454.421,
+        "finish_offset_seconds": 662.647,
+        "full_worker_start_offset_seconds": null
+      },
+      "current": {
+        "job_id": 164362511979,
+        "log_sha256_utf8": "7ada21270ed1131ebb3ebe51faa71e5010825e2cd064a6e1351cffe9241420ba",
+        "start_offset_seconds": 3.84,
+        "execution_seconds": 365.479,
+        "finish_offset_seconds": 369.319,
+        "full_worker_start_offset_seconds": null
+      },
+      "current_minus_previous_start_seconds": -204.386,
+      "current_minus_previous_execution_seconds": -88.942,
+      "current_minus_previous_finish_seconds": -293.328,
+      "same_mapped_step_sequence": true,
+      "largest_step_changes": [
+        {
+          "ordinal": 5,
+          "name": "Independently rederive historical layouts and compare every certified root",
+          "previous_seconds": 372.974,
+          "current_seconds": 306.932,
+          "current_minus_previous_seconds": -66.042
+        },
+        {
+          "ordinal": 4,
+          "name": "Export exact isolated baseline and candidate packs locally",
+          "previous_seconds": 70.656,
+          "current_seconds": 49.394,
+          "current_minus_previous_seconds": -21.262
+        },
+        {
+          "ordinal": 1,
+          "name": "Run actions/checkout@v4",
+          "previous_seconds": 4.352,
+          "current_seconds": 3.656,
+          "current_minus_previous_seconds": -0.696
+        }
+      ]
+    },
+    {
+      "workflow": "RC7 predecessor layout parity",
+      "job": "historical-layout-and-root-parity (dead_colony)",
+      "previous": {
+        "job_id": 164348437625,
+        "log_sha256_utf8": "91312ab0842b4b966e0c04af12f096b44df34b372f1d8f8eeaa403155dc68594",
+        "start_offset_seconds": 54.129,
+        "execution_seconds": 266.237,
+        "finish_offset_seconds": 320.366,
+        "full_worker_start_offset_seconds": null
+      },
+      "current": {
+        "job_id": 164362511890,
+        "log_sha256_utf8": "44e4c2dbfbcec00451c226ace5cff78fd8cb6c7b9e5248fb76cc2f8490fdface",
+        "start_offset_seconds": 0.0,
+        "execution_seconds": 381.83,
+        "finish_offset_seconds": 381.83,
+        "full_worker_start_offset_seconds": null
+      },
+      "current_minus_previous_start_seconds": -54.129,
+      "current_minus_previous_execution_seconds": 115.593,
+      "current_minus_previous_finish_seconds": 61.464,
+      "same_mapped_step_sequence": true,
+      "largest_step_changes": [
+        {
+          "ordinal": 5,
+          "name": "Independently rederive historical layouts and compare every certified root",
+          "previous_seconds": 206.289,
+          "current_seconds": 309.559,
+          "current_minus_previous_seconds": 103.27
+        },
+        {
+          "ordinal": 4,
+          "name": "Export exact isolated baseline and candidate packs locally",
+          "previous_seconds": 51.549,
+          "current_seconds": 63.802,
+          "current_minus_previous_seconds": 12.253
+        },
+        {
+          "ordinal": 2,
+          "name": "Run actions/checkout@v4",
+          "previous_seconds": 3.545,
+          "current_seconds": 2.98,
+          "current_minus_previous_seconds": -0.565
+        }
+      ]
+    },
+    {
+      "workflow": "RC7 predecessor layout parity",
+      "job": "historical-layout-and-root-parity (event_horizon)",
+      "previous": {
+        "job_id": 164348437623,
+        "log_sha256_utf8": "4ee2685ec3e4c5959758dfa0cef10b67ee183acb0dc919259dff98f203d0dd44",
+        "start_offset_seconds": 78.141,
+        "execution_seconds": 530.466,
+        "finish_offset_seconds": 608.607,
+        "full_worker_start_offset_seconds": null
+      },
+      "current": {
+        "job_id": 164362512001,
+        "log_sha256_utf8": "1e3993564bdcfece58ba652fcf01dd9da574c72016ecd5692f1983a9ead99bf2",
+        "start_offset_seconds": 0.569,
+        "execution_seconds": 426.354,
+        "finish_offset_seconds": 426.923,
+        "full_worker_start_offset_seconds": null
+      },
+      "current_minus_previous_start_seconds": -77.572,
+      "current_minus_previous_execution_seconds": -104.112,
+      "current_minus_previous_finish_seconds": -181.684,
+      "same_mapped_step_sequence": true,
+      "largest_step_changes": [
+        {
+          "ordinal": 5,
+          "name": "Independently rederive historical layouts and compare every certified root",
+          "previous_seconds": 459.506,
+          "current_seconds": 355.467,
+          "current_minus_previous_seconds": -104.039
+        },
+        {
+          "ordinal": 4,
+          "name": "Export exact isolated baseline and candidate packs locally",
+          "previous_seconds": 61.5,
+          "current_seconds": 58.583,
+          "current_minus_previous_seconds": -2.917
+        },
+        {
+          "ordinal": 1,
+          "name": "Run actions/checkout@v4",
+          "previous_seconds": 4.206,
+          "current_seconds": 6.078,
+          "current_minus_previous_seconds": 1.872
+        }
+      ]
+    },
+    {
+      "workflow": "RC7 predecessor layout parity",
+      "job": "historical-layout-and-root-parity (final_armada)",
+      "previous": {
+        "job_id": 164348437517,
+        "log_sha256_utf8": "77dc0b7fd2e5cc8afd0c41627402369df7d93ed8c3c8a0fed46fe72e9201d6ec",
+        "start_offset_seconds": 11.902,
+        "execution_seconds": 349.127,
+        "finish_offset_seconds": 361.029,
+        "full_worker_start_offset_seconds": null
+      },
+      "current": {
+        "job_id": 164362511921,
+        "log_sha256_utf8": "7012b2aa6fb17c35ed2e97307272fd4331056e37e07a19a184d1d8678e447247",
+        "start_offset_seconds": 19.631,
+        "execution_seconds": 341.977,
+        "finish_offset_seconds": 361.608,
+        "full_worker_start_offset_seconds": null
+      },
+      "current_minus_previous_start_seconds": 7.729,
+      "current_minus_previous_execution_seconds": -7.15,
+      "current_minus_previous_finish_seconds": 0.579,
+      "same_mapped_step_sequence": true,
+      "largest_step_changes": [
+        {
+          "ordinal": 5,
+          "name": "Independently rederive historical layouts and compare every certified root",
+          "previous_seconds": 286.615,
+          "current_seconds": 282.269,
+          "current_minus_previous_seconds": -4.346
+        },
+        {
+          "ordinal": 4,
+          "name": "Export exact isolated baseline and candidate packs locally",
+          "previous_seconds": 50.831,
+          "current_seconds": 47.964,
+          "current_minus_previous_seconds": -2.867
+        },
+        {
+          "ordinal": 2,
+          "name": "Run actions/checkout@v4",
+          "previous_seconds": 4.259,
+          "current_seconds": 5.464,
+          "current_minus_previous_seconds": 1.205
+        }
+      ]
+    },
+    {
+      "workflow": "RC7 predecessor layout parity",
+      "job": "historical-layout-and-root-parity (orbital_defense)",
+      "previous": {
+        "job_id": 164348437239,
+        "log_sha256_utf8": "8cdeb3c6410edda619a0bb81ce55939632e22a35b524b9bd991eaf1738ee70cb",
+        "start_offset_seconds": 20.144,
+        "execution_seconds": 181.871,
+        "finish_offset_seconds": 202.015,
+        "full_worker_start_offset_seconds": null
+      },
+      "current": {
+        "job_id": 164362512061,
+        "log_sha256_utf8": "263832e153aafc272427aa22486aa24eabbadd60ff13df7b35528097528c6c58",
+        "start_offset_seconds": 0.874,
+        "execution_seconds": 192.097,
+        "finish_offset_seconds": 192.971,
+        "full_worker_start_offset_seconds": null
+      },
+      "current_minus_previous_start_seconds": -19.27,
+      "current_minus_previous_execution_seconds": 10.226,
+      "current_minus_previous_finish_seconds": -9.044,
+      "same_mapped_step_sequence": true,
+      "largest_step_changes": [
+        {
+          "ordinal": 5,
+          "name": "Independently rederive historical layouts and compare every certified root",
+          "previous_seconds": 118.649,
+          "current_seconds": 126.438,
+          "current_minus_previous_seconds": 7.789
+        },
+        {
+          "ordinal": 4,
+          "name": "Export exact isolated baseline and candidate packs locally",
+          "previous_seconds": 51.041,
+          "current_seconds": 53.848,
+          "current_minus_previous_seconds": 2.807
+        },
+        {
+          "ordinal": 2,
+          "name": "Run actions/checkout@v4",
+          "previous_seconds": 4.657,
+          "current_seconds": 5.637,
+          "current_minus_previous_seconds": 0.98
+        }
+      ]
+    },
+    {
+      "workflow": "RC7 predecessor layout parity",
+      "job": "historical-layout-and-root-parity (the_hive)",
+      "previous": {
+        "job_id": 164348437652,
+        "log_sha256_utf8": "a260a3c7eb336bb2a7841ddf3be1e906dab9f5eb6fdc73b7930e1a48fe8df241",
+        "start_offset_seconds": 58.18,
+        "execution_seconds": 432.935,
+        "finish_offset_seconds": 491.115,
+        "full_worker_start_offset_seconds": null
+      },
+      "current": {
+        "job_id": 164362511708,
+        "log_sha256_utf8": "356e61f835f7054ac98a5fb6173ff1bb2aa2a638b1716ac9c49e81cc1de3609e",
+        "start_offset_seconds": 18.694,
+        "execution_seconds": 393.775,
+        "finish_offset_seconds": 412.469,
+        "full_worker_start_offset_seconds": null
+      },
+      "current_minus_previous_start_seconds": -39.486,
+      "current_minus_previous_execution_seconds": -39.16,
+      "current_minus_previous_finish_seconds": -78.646,
+      "same_mapped_step_sequence": true,
+      "largest_step_changes": [
+        {
+          "ordinal": 5,
+          "name": "Independently rederive historical layouts and compare every certified root",
+          "previous_seconds": 369.824,
+          "current_seconds": 332.612,
+          "current_minus_previous_seconds": -37.212
+        },
+        {
+          "ordinal": 2,
+          "name": "Run actions/checkout@v4",
+          "previous_seconds": 4.85,
+          "current_seconds": 2.613,
+          "current_minus_previous_seconds": -2.237
+        },
+        {
+          "ordinal": 1,
+          "name": "Run actions/checkout@v4",
+          "previous_seconds": 4.659,
+          "current_seconds": 4.169,
+          "current_minus_previous_seconds": -0.49
+        }
+      ]
+    },
+    {
+      "workflow": "RC7 verification reference integrity",
+      "job": "source-reference-integrity (crimson_nebula)",
+      "previous": {
+        "job_id": 164348436533,
+        "log_sha256_utf8": "c372d8488300172db62ed08177fa62949022921ced5235ae1f96e4fb3150835a",
+        "start_offset_seconds": 1.073,
+        "execution_seconds": 72.11,
+        "finish_offset_seconds": 73.183,
+        "full_worker_start_offset_seconds": null
+      },
+      "current": {
+        "job_id": 164362512583,
+        "log_sha256_utf8": "a98f096b24da11cc7cc259e8fbb153354dbc08ed116ebb520f342d60f2c19ccd",
+        "start_offset_seconds": 7.78,
+        "execution_seconds": 57.957,
+        "finish_offset_seconds": 65.737,
+        "full_worker_start_offset_seconds": null
+      },
+      "current_minus_previous_start_seconds": 6.707,
+      "current_minus_previous_execution_seconds": -14.153,
+      "current_minus_previous_finish_seconds": -7.446,
+      "same_mapped_step_sequence": true,
+      "largest_step_changes": [
+        {
+          "ordinal": 4,
+          "name": "Verify both source roots per mode with independent profile directories",
+          "previous_seconds": 36.044,
+          "current_seconds": 25.499,
+          "current_minus_previous_seconds": -10.545
+        },
+        {
+          "ordinal": 3,
+          "name": "Export isolated local pack and verify real entry and Retry",
+          "previous_seconds": 29.371,
+          "current_seconds": 25.91,
+          "current_minus_previous_seconds": -3.461
+        },
+        {
+          "ordinal": 1,
+          "name": "Run actions/checkout@v4",
+          "previous_seconds": 4.384,
+          "current_seconds": 3.015,
+          "current_minus_previous_seconds": -1.369
+        }
+      ]
+    },
+    {
+      "workflow": "RC7 verification reference integrity",
+      "job": "source-reference-integrity (dead_colony)",
+      "previous": {
+        "job_id": 164348436553,
+        "log_sha256_utf8": "e7eb2903803b67adafe7d191439e4880ea756d39258abacd61748b286e20e621",
+        "start_offset_seconds": 0.234,
+        "execution_seconds": 64.147,
+        "finish_offset_seconds": 64.381,
+        "full_worker_start_offset_seconds": null
+      },
+      "current": {
+        "job_id": 164362512447,
+        "log_sha256_utf8": "fa44efb69dc4a4440aa527727a5ff42a018eea5ab1b2caf273a755b588de9f9f",
+        "start_offset_seconds": 0.271,
+        "execution_seconds": 65.082,
+        "finish_offset_seconds": 65.353,
+        "full_worker_start_offset_seconds": null
+      },
+      "current_minus_previous_start_seconds": 0.037,
+      "current_minus_previous_execution_seconds": 0.935,
+      "current_minus_previous_finish_seconds": 0.972,
+      "same_mapped_step_sequence": true,
+      "largest_step_changes": [
+        {
+          "ordinal": 3,
+          "name": "Export isolated local pack and verify real entry and Retry",
+          "previous_seconds": 28.864,
+          "current_seconds": 31.691,
+          "current_minus_previous_seconds": 2.827
+        },
+        {
+          "ordinal": 4,
+          "name": "Verify both source roots per mode with independent profile directories",
+          "previous_seconds": 29.869,
+          "current_seconds": 27.503,
+          "current_minus_previous_seconds": -2.366
+        },
+        {
+          "ordinal": 1,
+          "name": "Run actions/checkout@v4",
+          "previous_seconds": 3.209,
+          "current_seconds": 3.515,
+          "current_minus_previous_seconds": 0.306
+        }
+      ]
+    },
+    {
+      "workflow": "RC7 verification reference integrity",
+      "job": "source-reference-integrity (event_horizon)",
+      "previous": {
+        "job_id": 164348436579,
+        "log_sha256_utf8": "06e5fd46dd22d2645c18b1d27a6ceef28ca7af9b5ecc3ff43eeb9bc93ff127e1",
+        "start_offset_seconds": 12.947,
+        "execution_seconds": 59.035,
+        "finish_offset_seconds": 71.982,
+        "full_worker_start_offset_seconds": null
+      },
+      "current": {
+        "job_id": 164362512625,
+        "log_sha256_utf8": "52edf6c6d5d967ee979865d0daf8159063c6d4a15ae4098b64b15f465a29d8b5",
+        "start_offset_seconds": 0.835,
+        "execution_seconds": 78.763,
+        "finish_offset_seconds": 79.598,
+        "full_worker_start_offset_seconds": null
+      },
+      "current_minus_previous_start_seconds": -12.112,
+      "current_minus_previous_execution_seconds": 19.728,
+      "current_minus_previous_finish_seconds": 7.616,
+      "same_mapped_step_sequence": true,
+      "largest_step_changes": [
+        {
+          "ordinal": 4,
+          "name": "Verify both source roots per mode with independent profile directories",
+          "previous_seconds": 27.825,
+          "current_seconds": 38.833,
+          "current_minus_previous_seconds": 11.008
+        },
+        {
+          "ordinal": 1,
+          "name": "Run actions/checkout@v4",
+          "previous_seconds": 3.556,
+          "current_seconds": 10.473,
+          "current_minus_previous_seconds": 6.917
+        },
+        {
+          "ordinal": 3,
+          "name": "Export isolated local pack and verify real entry and Retry",
+          "previous_seconds": 23.813,
+          "current_seconds": 27.119,
+          "current_minus_previous_seconds": 3.306
+        }
+      ]
+    },
+    {
+      "workflow": "RC7 verification reference integrity",
+      "job": "source-reference-integrity (final_armada)",
+      "previous": {
+        "job_id": 164348436499,
+        "log_sha256_utf8": "a4912d43224be03c98533f33d0430ea26c0007a9dcb0ea7168983eb9476b09ba",
+        "start_offset_seconds": 0.091,
+        "execution_seconds": 54.014,
+        "finish_offset_seconds": 54.105,
+        "full_worker_start_offset_seconds": null
+      },
+      "current": {
+        "job_id": 164362512413,
+        "log_sha256_utf8": "0a56b36421cd7ce3a93cf6665b465038ec3c7eee292d07e8ba55b41e9b9e4d50",
+        "start_offset_seconds": 0.155,
+        "execution_seconds": 74.303,
+        "finish_offset_seconds": 74.458,
+        "full_worker_start_offset_seconds": null
+      },
+      "current_minus_previous_start_seconds": 0.064,
+      "current_minus_previous_execution_seconds": 20.289,
+      "current_minus_previous_finish_seconds": 20.353,
+      "same_mapped_step_sequence": true,
+      "largest_step_changes": [
+        {
+          "ordinal": 4,
+          "name": "Verify both source roots per mode with independent profile directories",
+          "previous_seconds": 25.466,
+          "current_seconds": 36.302,
+          "current_minus_previous_seconds": 10.836
+        },
+        {
+          "ordinal": 3,
+          "name": "Export isolated local pack and verify real entry and Retry",
+          "previous_seconds": 23.142,
+          "current_seconds": 32.576,
+          "current_minus_previous_seconds": 9.434
+        },
+        {
+          "ordinal": 1,
+          "name": "Run actions/checkout@v4",
+          "previous_seconds": 3.557,
+          "current_seconds": 3.262,
+          "current_minus_previous_seconds": -0.295
+        }
+      ]
+    },
+    {
+      "workflow": "RC7 verification reference integrity",
+      "job": "source-reference-integrity (orbital_defense)",
+      "previous": {
+        "job_id": 164348436125,
+        "log_sha256_utf8": "2e31328be7466b804b4b6156661dea7ee3ff54e7f995b56830e0acaf93d764b0",
+        "start_offset_seconds": 3.374,
+        "execution_seconds": 44.192,
+        "finish_offset_seconds": 47.566,
+        "full_worker_start_offset_seconds": null
+      },
+      "current": {
+        "job_id": 164362512201,
+        "log_sha256_utf8": "490853c516529bbb8c3a2e06a6a19a243815930492e1031920367a75fb4e2de6",
+        "start_offset_seconds": 0.345,
+        "execution_seconds": 57.057,
+        "finish_offset_seconds": 57.402,
+        "full_worker_start_offset_seconds": null
+      },
+      "current_minus_previous_start_seconds": -3.029,
+      "current_minus_previous_execution_seconds": 12.865,
+      "current_minus_previous_finish_seconds": 9.836,
+      "same_mapped_step_sequence": true,
+      "largest_step_changes": [
+        {
+          "ordinal": 4,
+          "name": "Verify both source roots per mode with independent profile directories",
+          "previous_seconds": 13.506,
+          "current_seconds": 19.544,
+          "current_minus_previous_seconds": 6.038
+        },
+        {
+          "ordinal": 3,
+          "name": "Export isolated local pack and verify real entry and Retry",
+          "previous_seconds": 25.415,
+          "current_seconds": 30.21,
+          "current_minus_previous_seconds": 4.795
+        },
+        {
+          "ordinal": 1,
+          "name": "Run actions/checkout@v4",
+          "previous_seconds": 2.997,
+          "current_seconds": 4.883,
+          "current_minus_previous_seconds": 1.886
+        }
+      ]
+    },
+    {
+      "workflow": "RC7 verification reference integrity",
+      "job": "source-reference-integrity (the_hive)",
+      "previous": {
+        "job_id": 164348436549,
+        "log_sha256_utf8": "c8490401568aac20f4298d3ce1cf9a10a8148c699672480f67b227d34fe8ecfd",
+        "start_offset_seconds": 0.049,
+        "execution_seconds": 47.407,
+        "finish_offset_seconds": 47.456,
+        "full_worker_start_offset_seconds": null
+      },
+      "current": {
+        "job_id": 164362512596,
+        "log_sha256_utf8": "3239d8083145f0f63e2209d4b97bb40e08dc58c3573106b35b295aa88014b672",
+        "start_offset_seconds": 0.125,
+        "execution_seconds": 78.103,
+        "finish_offset_seconds": 78.228,
+        "full_worker_start_offset_seconds": null
+      },
+      "current_minus_previous_start_seconds": 0.076,
+      "current_minus_previous_execution_seconds": 30.696,
+      "current_minus_previous_finish_seconds": 30.772,
+      "same_mapped_step_sequence": true,
+      "largest_step_changes": [
+        {
+          "ordinal": 4,
+          "name": "Verify both source roots per mode with independent profile directories",
+          "previous_seconds": 24.656,
+          "current_seconds": 42.206,
+          "current_minus_previous_seconds": 17.55
+        },
+        {
+          "ordinal": 3,
+          "name": "Export isolated local pack and verify real entry and Retry",
+          "previous_seconds": 17.95,
+          "current_seconds": 30.271,
+          "current_minus_previous_seconds": 12.321
+        },
+        {
+          "ordinal": 2,
+          "name": "Install exact matching editor",
+          "previous_seconds": 1.246,
+          "current_seconds": 1.609,
+          "current_minus_previous_seconds": 0.363
+        }
+      ]
+    },
+    {
+      "workflow": "Windows full playtest",
+      "job": "windows-bullet-expert",
+      "previous": {
+        "job_id": 164348437618,
+        "log_sha256_utf8": "f78f7fb59450741e22d603aa90aabff114b65ff2c3b7db3ba5cf6b572f1c1c58",
+        "start_offset_seconds": 394.301,
+        "execution_seconds": 203.205,
+        "finish_offset_seconds": 597.506,
+        "full_worker_start_offset_seconds": 394.301
+      },
+      "current": {
+        "job_id": 164362514134,
+        "log_sha256_utf8": "c206a4d97b69fb5584c9289c9cdf8f6e0f528fc1d8d64752816af0fef8bec706",
+        "start_offset_seconds": 84.157,
+        "execution_seconds": 188.114,
+        "finish_offset_seconds": 272.271,
+        "full_worker_start_offset_seconds": 83.565
+      },
+      "current_minus_previous_start_seconds": -310.144,
+      "current_minus_previous_execution_seconds": -15.091,
+      "current_minus_previous_finish_seconds": -325.235,
+      "same_mapped_step_sequence": true,
+      "largest_step_changes": [
+        {
+          "ordinal": 4,
+          "name": "Verify R35 actual six matched Expert Bullet sectors and pressure on Windows",
+          "previous_seconds": 107.118,
+          "current_seconds": 96.0,
+          "current_minus_previous_seconds": -11.118
+        },
+        {
+          "ordinal": 6,
+          "name": "Verify S19b current strategic Lab representative mode 1 on Windows",
+          "previous_seconds": 39.65,
+          "current_seconds": 35.533,
+          "current_minus_previous_seconds": -4.117
+        },
+        {
+          "ordinal": 1,
+          "name": "Run actions/checkout@v4",
+          "previous_seconds": 6.663,
+          "current_seconds": 10.007,
+          "current_minus_previous_seconds": 3.344
+        }
+      ]
+    },
+    {
+      "workflow": "Windows full playtest",
+      "job": "windows-bullet-normal",
+      "previous": {
+        "job_id": 164348437451,
+        "log_sha256_utf8": "862a5679b5a51badf72e4494b1ffd894207f7347fd598d22c3c5e1e35ca903db",
+        "start_offset_seconds": 0.094,
+        "execution_seconds": 373.033,
+        "finish_offset_seconds": 373.127,
+        "full_worker_start_offset_seconds": 0.094
+      },
+      "current": {
+        "job_id": 164362514100,
+        "log_sha256_utf8": "c6df3116fad422401a604a7ce6efbd864bde818feea1b722dd24038717b1fc00",
+        "start_offset_seconds": 385.083,
+        "execution_seconds": 492.835,
+        "finish_offset_seconds": 877.918,
+        "full_worker_start_offset_seconds": 384.491
+      },
+      "current_minus_previous_start_seconds": 384.989,
+      "current_minus_previous_execution_seconds": 119.802,
+      "current_minus_previous_finish_seconds": 504.791,
+      "same_mapped_step_sequence": true,
+      "largest_step_changes": [
+        {
+          "ordinal": 5,
+          "name": "Verify private Core RC source editor entry and ordinary save isolation",
+          "previous_seconds": 228.763,
+          "current_seconds": 295.786,
+          "current_minus_previous_seconds": 67.023
+        },
+        {
+          "ordinal": 4,
+          "name": "Verify R34 and S13a actual matched Normal Bullet and Hive strategic campaigns on Windows",
+          "previous_seconds": 115.525,
+          "current_seconds": 166.116,
+          "current_minus_previous_seconds": 50.591
+        },
+        {
+          "ordinal": 3,
+          "name": "Import source project on this runner",
+          "previous_seconds": 18.258,
+          "current_seconds": 19.994,
+          "current_minus_previous_seconds": 1.736
+        }
+      ]
+    },
+    {
+      "workflow": "Windows full playtest",
+      "job": "windows-campaign",
+      "previous": {
+        "job_id": 164348437661,
+        "log_sha256_utf8": "cbe3281b2c46a6ec6b36be247c9e61be9231edaba2673dc9a1eec230d887a46c",
+        "start_offset_seconds": 368.864,
+        "execution_seconds": 204.308,
+        "finish_offset_seconds": 573.172,
+        "full_worker_start_offset_seconds": 368.864
+      },
+      "current": {
+        "job_id": 164362514298,
+        "log_sha256_utf8": "43ab4cb2b233edfae0da3eee09efb51f3200e30b02e3bc9bb5d8cf1845c95ee4",
+        "start_offset_seconds": 514.048,
+        "execution_seconds": 207.443,
+        "finish_offset_seconds": 721.491,
+        "full_worker_start_offset_seconds": 513.456
+      },
+      "current_minus_previous_start_seconds": 145.184,
+      "current_minus_previous_execution_seconds": 3.135,
+      "current_minus_previous_finish_seconds": 148.319,
+      "same_mapped_step_sequence": true,
+      "largest_step_changes": [
+        {
+          "ordinal": 3,
+          "name": "Import source project on this runner",
+          "previous_seconds": 20.058,
+          "current_seconds": 21.52,
+          "current_minus_previous_seconds": 1.462
+        },
+        {
+          "ordinal": 1,
+          "name": "Run actions/checkout@v4",
+          "previous_seconds": 7.847,
+          "current_seconds": 8.544,
+          "current_minus_previous_seconds": 0.697
+        },
+        {
+          "ordinal": 6,
+          "name": "Verify and render the E01 ambush fixture",
+          "previous_seconds": 13.309,
+          "current_seconds": 12.651,
+          "current_minus_previous_seconds": -0.658
+        }
+      ]
+    },
+    {
+      "workflow": "Windows full playtest",
+      "job": "windows-core",
+      "previous": {
+        "job_id": 164348437310,
+        "log_sha256_utf8": "8ab252d71a0d365fd11ecedf2f58ad275610521b9ca38df48a7c1c06c7f1aa66",
+        "start_offset_seconds": 0.125,
+        "execution_seconds": 427.521,
+        "finish_offset_seconds": 427.646,
+        "full_worker_start_offset_seconds": 0.125
+      },
+      "current": {
+        "job_id": 164362514022,
+        "log_sha256_utf8": "497e388ecad593a43e99bbe2f261c95e2edf67dfaf7a8178475bb4190185012a",
+        "start_offset_seconds": 82.73,
+        "execution_seconds": 550.317,
+        "finish_offset_seconds": 633.047,
+        "full_worker_start_offset_seconds": 82.138
+      },
+      "current_minus_previous_start_seconds": 82.605,
+      "current_minus_previous_execution_seconds": 122.796,
+      "current_minus_previous_finish_seconds": 205.401,
+      "same_mapped_step_sequence": true,
+      "largest_step_changes": [
+        {
+          "ordinal": 20,
+          "name": "Verify V16 actual first-entry equipment sources and fitting previews on Windows",
+          "previous_seconds": 27.812,
+          "current_seconds": 37.28,
+          "current_minus_previous_seconds": 9.468
+        },
+        {
+          "ordinal": 57,
+          "name": "Verify B01 actual matched-duration Bullet Hell private pressure on Windows",
+          "previous_seconds": 30.291,
+          "current_seconds": 37.895,
+          "current_minus_previous_seconds": 7.604
+        },
+        {
+          "ordinal": 37,
+          "name": "Verify C22 internal Dead Colony qualification matrix on Windows",
+          "previous_seconds": 20.365,
+          "current_seconds": 25.663,
+          "current_minus_previous_seconds": 5.298
+        }
+      ]
+    },
+    {
+      "workflow": "Windows full playtest",
+      "job": "windows-core-authored-sources",
+      "previous": {
+        "job_id": 164348437101,
+        "log_sha256_utf8": "9fee055599bb021e95583527097a6442c10d937e738075d06c9367abce13bca0",
+        "start_offset_seconds": 0.0,
+        "execution_seconds": 391.165,
+        "finish_offset_seconds": 391.165,
+        "full_worker_start_offset_seconds": 0.0
+      },
+      "current": {
+        "job_id": 164362514062,
+        "log_sha256_utf8": "18c8dc9f82836974f8626a05afc34436b4a2ffb2858305f314ee6b4c7b784299",
+        "start_offset_seconds": 198.175,
+        "execution_seconds": 515.327,
+        "finish_offset_seconds": 713.502,
+        "full_worker_start_offset_seconds": 197.583
+      },
+      "current_minus_previous_start_seconds": 198.175,
+      "current_minus_previous_execution_seconds": 124.162,
+      "current_minus_previous_finish_seconds": 322.337,
+      "same_mapped_step_sequence": true,
+      "largest_step_changes": [
+        {
+          "ordinal": 4,
+          "name": "Verify V10 actual four-mode Orbital Picket production",
+          "previous_seconds": 47.22,
+          "current_seconds": 64.009,
+          "current_minus_previous_seconds": 16.789
+        },
+        {
+          "ordinal": 17,
+          "name": "Verify V20 actual Expert tactical packets throughout six sectors",
+          "previous_seconds": 45.736,
+          "current_seconds": 60.656,
+          "current_minus_previous_seconds": 14.92
+        },
+        {
+          "ordinal": 12,
+          "name": "Verify V13 actual four-mode Hive Brood production",
+          "previous_seconds": 43.052,
+          "current_seconds": 57.335,
+          "current_minus_previous_seconds": 14.283
+        }
+      ]
+    },
+    {
+      "workflow": "Windows full playtest",
+      "job": "windows-core-mode-presentation",
+      "previous": {
+        "job_id": 164348437377,
+        "log_sha256_utf8": "1756aeeaaf6514ca22112b5b6c995bfe6f54adb1750dc9a89e734848e9b15d47",
+        "start_offset_seconds": 324.888,
+        "execution_seconds": 516.429,
+        "finish_offset_seconds": 841.317,
+        "full_worker_start_offset_seconds": 324.888
+      },
+      "current": {
+        "job_id": 164362513989,
+        "log_sha256_utf8": "b63e057b9d77e53fa13fcf7e71c24c5e732ee73e5a860b9ebc1bf0042fd2f8c1",
+        "start_offset_seconds": 69.189,
+        "execution_seconds": 484.999,
+        "finish_offset_seconds": 554.188,
+        "full_worker_start_offset_seconds": 68.597
+      },
+      "current_minus_previous_start_seconds": -255.699,
+      "current_minus_previous_execution_seconds": -31.43,
+      "current_minus_previous_finish_seconds": -287.129,
+      "same_mapped_step_sequence": true,
+      "largest_step_changes": [
+        {
+          "ordinal": 8,
+          "name": "Verify V22 actual hybrid wing volleys and whole route clears",
+          "previous_seconds": 102.092,
+          "current_seconds": 95.802,
+          "current_minus_previous_seconds": -6.29
+        },
+        {
+          "ordinal": 7,
+          "name": "Verify V22 actual hybrid defense and bounded lateral witnesses",
+          "previous_seconds": 101.52,
+          "current_seconds": 96.067,
+          "current_minus_previous_seconds": -5.453
+        },
+        {
+          "ordinal": 12,
+          "name": "Verify R13 actual physical recovery position and collection on Windows",
+          "previous_seconds": 50.925,
+          "current_seconds": 46.457,
+          "current_minus_previous_seconds": -4.468
+        }
+      ]
+    },
+    {
+      "workflow": "Windows full playtest",
+      "job": "windows-expert-early",
+      "previous": {
+        "job_id": 164348437468,
+        "log_sha256_utf8": "6b3ca79a4cfdb6bba81f7909d5569d212aa674ba341823e594714e0190740e92",
+        "start_offset_seconds": 0.488,
+        "execution_seconds": 364.315,
+        "finish_offset_seconds": 364.803,
+        "full_worker_start_offset_seconds": 0.488
+      },
+      "current": {
+        "job_id": 164362514296,
+        "log_sha256_utf8": "e4dda0dc238a43ca91689798bbd507d6c43b37eb4cccd63f6230742297a89ed6",
+        "start_offset_seconds": 432.506,
+        "execution_seconds": 376.74,
+        "finish_offset_seconds": 809.246,
+        "full_worker_start_offset_seconds": 431.914
+      },
+      "current_minus_previous_start_seconds": 432.018,
+      "current_minus_previous_execution_seconds": 12.425,
+      "current_minus_previous_finish_seconds": 444.443,
+      "same_mapped_step_sequence": true,
+      "largest_step_changes": [
+        {
+          "ordinal": 5,
+          "name": "Verify X09 actual expanded Expert Colony stage and Foundry Overseer on Windows",
+          "previous_seconds": 92.627,
+          "current_seconds": 96.104,
+          "current_minus_previous_seconds": 3.477
+        },
+        {
+          "ordinal": 4,
+          "name": "Verify X08 actual expanded Expert Orbital stage and dual-flank boss on Windows",
+          "previous_seconds": 71.902,
+          "current_seconds": 74.375,
+          "current_minus_previous_seconds": 2.473
+        },
+        {
+          "ordinal": 1,
+          "name": "Run actions/checkout@v4",
+          "previous_seconds": 8.373,
+          "current_seconds": 10.61,
+          "current_minus_previous_seconds": 2.237
+        }
+      ]
+    },
+    {
+      "workflow": "Windows full playtest",
+      "job": "windows-expert-late",
+      "previous": {
+        "job_id": 164348437634,
+        "log_sha256_utf8": "b8f2f3586f04d74aadc0e4694bec101d515f02fed0924376481ca5fe351ad4d6",
+        "start_offset_seconds": 376.262,
+        "execution_seconds": 386.286,
+        "finish_offset_seconds": 762.548,
+        "full_worker_start_offset_seconds": 376.262
+      },
+      "current": {
+        "job_id": 164362514034,
+        "log_sha256_utf8": "562477a0c285b97463bf412ac9e0f2e729dd1e879006c8dc8bd39f61e6cdf5ea",
+        "start_offset_seconds": 342.257,
+        "execution_seconds": 402.795,
+        "finish_offset_seconds": 745.052,
+        "full_worker_start_offset_seconds": 341.665
+      },
+      "current_minus_previous_start_seconds": -34.005,
+      "current_minus_previous_execution_seconds": 16.509,
+      "current_minus_previous_finish_seconds": -17.496,
+      "same_mapped_step_sequence": true,
+      "largest_step_changes": [
+        {
+          "ordinal": 4,
+          "name": "Verify X12 actual expanded Expert Horizon stage and Horizon Warden on Windows",
+          "previous_seconds": 140.303,
+          "current_seconds": 149.814,
+          "current_minus_previous_seconds": 9.511
+        },
+        {
+          "ordinal": 5,
+          "name": "Verify X13 actual expanded Expert Armada stage and Armada Admiral on Windows",
+          "previous_seconds": 155.84,
+          "current_seconds": 164.324,
+          "current_minus_previous_seconds": 8.484
+        },
+        {
+          "ordinal": 1,
+          "name": "Run actions/checkout@v4",
+          "previous_seconds": 8.797,
+          "current_seconds": 8.023,
+          "current_minus_previous_seconds": -0.774
+        }
+      ]
+    },
+    {
+      "workflow": "Windows full playtest",
+      "job": "windows-expert-profiles",
+      "previous": {
+        "job_id": 164348437669,
+        "log_sha256_utf8": "b1391b711a0c496cd2e70ac5a9d00b3298431a999759255fe29b74b77e5bf3ed",
+        "start_offset_seconds": 374.809,
+        "execution_seconds": 306.526,
+        "finish_offset_seconds": 681.335,
+        "full_worker_start_offset_seconds": 374.809
+      },
+      "current": {
+        "job_id": 164362514141,
+        "log_sha256_utf8": "e345498cbf30d0d470c3fddada4bf46c6d36523606d6452bbde31d8bc9da62a6",
+        "start_offset_seconds": 289.33,
+        "execution_seconds": 398.67,
+        "finish_offset_seconds": 688.0,
+        "full_worker_start_offset_seconds": 288.738
+      },
+      "current_minus_previous_start_seconds": -85.479,
+      "current_minus_previous_execution_seconds": 92.144,
+      "current_minus_previous_finish_seconds": 6.665,
+      "same_mapped_step_sequence": true,
+      "largest_step_changes": [
+        {
+          "ordinal": 18,
+          "name": "Verify S13b1 actual Hive protected delivery on Windows",
+          "previous_seconds": 68.691,
+          "current_seconds": 92.12,
+          "current_minus_previous_seconds": 23.429
+        },
+        {
+          "ordinal": 17,
+          "name": "Verify S11a actual Colony strategic campaign authority on Windows",
+          "previous_seconds": 36.892,
+          "current_seconds": 49.422,
+          "current_minus_previous_seconds": 12.53
+        },
+        {
+          "ordinal": 10,
+          "name": "Verify X07 private Expert Crossline 11\u201315 actual alternating lanes and contacts on Windows",
+          "previous_seconds": 30.706,
+          "current_seconds": 42.685,
+          "current_minus_previous_seconds": 11.979
+        }
+      ]
+    },
+    {
+      "workflow": "Windows full playtest",
+      "job": "windows-full-campaign",
+      "previous": {
+        "job_id": 164348437605,
+        "log_sha256_utf8": "18e3f5bb1bf709642d7cf541a2a85d9d8f6080fcde2abe9002c0abc09cfd99f1",
+        "start_offset_seconds": 284.875,
+        "execution_seconds": 675.957,
+        "finish_offset_seconds": 960.832,
+        "full_worker_start_offset_seconds": 284.875
+      },
+      "current": {
+        "job_id": 164362514108,
+        "log_sha256_utf8": "5ecc33bc5dd43e440ace4531c67f07c8d32db7f89947e9074a5ec8007487b150",
+        "start_offset_seconds": 349.625,
+        "execution_seconds": 417.438,
+        "finish_offset_seconds": 767.063,
+        "full_worker_start_offset_seconds": 349.033
+      },
+      "current_minus_previous_start_seconds": 64.75,
+      "current_minus_previous_execution_seconds": -258.519,
+      "current_minus_previous_finish_seconds": -193.769,
+      "same_mapped_step_sequence": true,
+      "largest_step_changes": [
+        {
+          "ordinal": 4,
+          "name": "Verify S19c actual four complete strategic campaign modes on Windows",
+          "previous_seconds": 642.382,
+          "current_seconds": 395.105,
+          "current_minus_previous_seconds": -247.277
+        },
+        {
+          "ordinal": 3,
+          "name": "Import source project on this runner",
+          "previous_seconds": 20.506,
+          "current_seconds": 12.93,
+          "current_minus_previous_seconds": -7.576
+        },
+        {
+          "ordinal": 1,
+          "name": "Run actions/checkout@v4",
+          "previous_seconds": 9.193,
+          "current_seconds": 7.178,
+          "current_minus_previous_seconds": -2.015
+        }
+      ]
+    },
+    {
+      "workflow": "Windows full playtest",
+      "job": "windows-full-playtest",
+      "previous": {
+        "job_id": 164354248176,
+        "log_sha256_utf8": "476e63e912a9bbcb2dffcc7f037e27716ad960f7821e9aa4529bd4393ee1b641",
+        "start_offset_seconds": 965.764,
+        "execution_seconds": 0.33,
+        "finish_offset_seconds": 966.094,
+        "full_worker_start_offset_seconds": null
+      },
+      "current": {
+        "job_id": 164367837322,
+        "log_sha256_utf8": "89a48a3dd762ec929827636345bbf56173d12a0cb841b0af299312a0949dadc7",
+        "start_offset_seconds": 959.595,
+        "execution_seconds": 1.326,
+        "finish_offset_seconds": 960.921,
+        "full_worker_start_offset_seconds": null
+      },
+      "current_minus_previous_start_seconds": -6.169,
+      "current_minus_previous_execution_seconds": 0.996,
+      "current_minus_previous_finish_seconds": -5.173,
+      "same_mapped_step_sequence": true,
+      "largest_step_changes": [
+        {
+          "ordinal": 2,
+          "name": "Record own-run numeric CI timing",
+          "previous_seconds": 0.094,
+          "current_seconds": 1.165,
+          "current_minus_previous_seconds": 1.071
+        },
+        {
+          "ordinal": 1,
+          "name": "Require every Windows job to pass",
+          "previous_seconds": 0.079,
+          "current_seconds": 0.053,
+          "current_minus_previous_seconds": -0.026
+        }
+      ]
+    },
+    {
+      "workflow": "Windows full playtest",
+      "job": "windows-legacy",
+      "previous": {
+        "job_id": 164348437355,
+        "log_sha256_utf8": "84ca35a54d796692ef595698b2c0b775b83d6c548aaf482fd3df31abcc9a0d01",
+        "start_offset_seconds": 77.287,
+        "execution_seconds": 421.311,
+        "finish_offset_seconds": 498.598,
+        "full_worker_start_offset_seconds": 77.287
+      },
+      "current": {
+        "job_id": 164362513899,
+        "log_sha256_utf8": "e6536b73ed4d33112a1b6caffba94fe47f03e5768d514a390395d2af2536ff05",
+        "start_offset_seconds": 61.44,
+        "execution_seconds": 449.429,
+        "finish_offset_seconds": 510.869,
+        "full_worker_start_offset_seconds": 60.848
+      },
+      "current_minus_previous_start_seconds": -15.847,
+      "current_minus_previous_execution_seconds": 28.118,
+      "current_minus_previous_finish_seconds": 12.271,
+      "same_mapped_step_sequence": true,
+      "largest_step_changes": [
+        {
+          "ordinal": 13,
+          "name": "Verify N02 measured Dead Colony pacing on Windows",
+          "previous_seconds": 94.512,
+          "current_seconds": 107.151,
+          "current_minus_previous_seconds": 12.639
+        },
+        {
+          "ordinal": 5,
+          "name": "Verify R16 actual private Core balance baseline on Windows",
+          "previous_seconds": 66.218,
+          "current_seconds": 72.528,
+          "current_minus_previous_seconds": 6.31
+        },
+        {
+          "ordinal": 9,
+          "name": "Verify R20 actual Crimson extended duration and marked re-entry on Windows",
+          "previous_seconds": 44.369,
+          "current_seconds": 47.497,
+          "current_minus_previous_seconds": 3.128
+        }
+      ]
+    },
+    {
+      "workflow": "Windows full playtest",
+      "job": "windows-normal-core",
+      "previous": {
+        "job_id": 164348437327,
+        "log_sha256_utf8": "1796d79a0c3ce5a008e1602f6763e9a381d2c834bf2c98c40cb63620129f0498",
+        "start_offset_seconds": 0.428,
+        "execution_seconds": 280.714,
+        "finish_offset_seconds": 281.142,
+        "full_worker_start_offset_seconds": 0.428
+      },
+      "current": {
+        "job_id": 164362514041,
+        "log_sha256_utf8": "d284bfd985c462ad794a353029d7bf00afa3ace56ba9c9e7fe435d107149b4cd",
+        "start_offset_seconds": 366.936,
+        "execution_seconds": 282.737,
+        "finish_offset_seconds": 649.673,
+        "full_worker_start_offset_seconds": 366.344
+      },
+      "current_minus_previous_start_seconds": 366.508,
+      "current_minus_previous_execution_seconds": 2.023,
+      "current_minus_previous_finish_seconds": 368.531,
+      "same_mapped_step_sequence": true,
+      "largest_step_changes": [
+        {
+          "ordinal": 4,
+          "name": "Verify C25r and C26r actual Orbital and Colony qualification on Windows",
+          "previous_seconds": 98.266,
+          "current_seconds": 100.952,
+          "current_minus_previous_seconds": 2.686
+        },
+        {
+          "ordinal": 1,
+          "name": "Run actions/checkout@v4",
+          "previous_seconds": 9.903,
+          "current_seconds": 8.07,
+          "current_minus_previous_seconds": -1.833
+        },
+        {
+          "ordinal": 5,
+          "name": "Verify C27r C28r C29r C30r and L10 actual independent Normal Core proofs on Windows",
+          "previous_seconds": 153.676,
+          "current_seconds": 154.934,
+          "current_minus_previous_seconds": 1.258
+        }
+      ]
+    },
+    {
+      "workflow": "Windows full playtest",
+      "job": "windows-paced-expert",
+      "previous": {
+        "job_id": 164348437499,
+        "log_sha256_utf8": "0a4956d1875dbaff26eef18ba5919d07bba2e3ccfa44fa92ccbf825e093b0c54",
+        "start_offset_seconds": 338.269,
+        "execution_seconds": 194.874,
+        "finish_offset_seconds": 533.143,
+        "full_worker_start_offset_seconds": 338.269
+      },
+      "current": {
+        "job_id": 164362514039,
+        "log_sha256_utf8": "61282ae5e645368e53380bc3d1f4a356c459240e970199cc72729e03f716a78c",
+        "start_offset_seconds": 69.652,
+        "execution_seconds": 275.84,
+        "finish_offset_seconds": 345.492,
+        "full_worker_start_offset_seconds": 69.06
+      },
+      "current_minus_previous_start_seconds": -268.617,
+      "current_minus_previous_execution_seconds": 80.966,
+      "current_minus_previous_finish_seconds": -187.651,
+      "same_mapped_step_sequence": true,
+      "largest_step_changes": [
+        {
+          "ordinal": 4,
+          "name": "Verify R38 and S16 actual paced Expert and six-sector strategic campaign on Windows",
+          "previous_seconds": 165.957,
+          "current_seconds": 243.594,
+          "current_minus_previous_seconds": 77.637
+        },
+        {
+          "ordinal": 3,
+          "name": "Import source project on this runner",
+          "previous_seconds": 17.415,
+          "current_seconds": 19.548,
+          "current_minus_previous_seconds": 2.133
+        },
+        {
+          "ordinal": 1,
+          "name": "Run actions/checkout@v4",
+          "previous_seconds": 8.708,
+          "current_seconds": 9.765,
+          "current_minus_previous_seconds": 1.057
+        }
+      ]
+    },
+    {
+      "workflow": "Windows full playtest",
+      "job": "windows-package",
+      "previous": {
+        "job_id": 164348437292,
+        "log_sha256_utf8": "79fc162694eecc8d320dc2c9ecb49d713d8d4b48591b976bf2c5e59c0543b97e",
+        "start_offset_seconds": 0.183,
+        "execution_seconds": 539.493,
+        "finish_offset_seconds": 539.676,
+        "full_worker_start_offset_seconds": 0.183
+      },
+      "current": {
+        "job_id": 164362513739,
+        "log_sha256_utf8": "923603da70792ccec3177b1b961c6892b7e112773b8ed6bd65631bd14b9e050f",
+        "start_offset_seconds": 0.592,
+        "execution_seconds": 455.389,
+        "finish_offset_seconds": 455.981,
+        "full_worker_start_offset_seconds": 0.0
+      },
+      "current_minus_previous_start_seconds": 0.409,
+      "current_minus_previous_execution_seconds": -84.104,
+      "current_minus_previous_finish_seconds": -83.695,
+      "same_mapped_step_sequence": true,
+      "largest_step_changes": [
+        {
+          "ordinal": 4,
+          "name": "Verify ordinary extracted Core entry, migration, settings and Lab",
+          "previous_seconds": 229.643,
+          "current_seconds": 193.086,
+          "current_minus_previous_seconds": -36.557
+        },
+        {
+          "ordinal": 6,
+          "name": "Verify T02 actual finite source opportunity bounds on Windows",
+          "previous_seconds": 45.089,
+          "current_seconds": 38.296,
+          "current_minus_previous_seconds": -6.793
+        },
+        {
+          "ordinal": 19,
+          "name": "Verify S09 actual four-mode source grammar and recovery migration",
+          "previous_seconds": 31.665,
+          "current_seconds": 26.413,
+          "current_minus_previous_seconds": -5.252
+        }
+      ]
+    },
+    {
+      "workflow": "Windows full playtest",
+      "job": "windows-private-package",
+      "previous": {
+        "job_id": 164348437604,
+        "log_sha256_utf8": "b132152d0bf1dcf57d5fd3a2e5aa178bd718141647cdf458fa20f13636fe1855",
+        "start_offset_seconds": 495.957,
+        "execution_seconds": 287.078,
+        "finish_offset_seconds": 783.035,
+        "full_worker_start_offset_seconds": 495.957
+      },
+      "current": {
+        "job_id": 164362514205,
+        "log_sha256_utf8": "326cf1ffe80f6d1e84c5f59bfdabbd975f189e2e5f188ae8bfeda3bb9b700a35",
+        "start_offset_seconds": 460.421,
+        "execution_seconds": 286.455,
+        "finish_offset_seconds": 746.876,
+        "full_worker_start_offset_seconds": 459.829
+      },
+      "current_minus_previous_start_seconds": -35.536,
+      "current_minus_previous_execution_seconds": -0.623,
+      "current_minus_previous_finish_seconds": -36.159,
+      "same_mapped_step_sequence": true,
+      "largest_step_changes": [
+        {
+          "ordinal": 1,
+          "name": "Run actions/checkout@v4",
+          "previous_seconds": 13.795,
+          "current_seconds": 7.886,
+          "current_minus_previous_seconds": -5.909
+        },
+        {
+          "ordinal": 3,
+          "name": "Verify native extracted private Core RC (no private artifact upload)",
+          "previous_seconds": 212.695,
+          "current_seconds": 216.261,
+          "current_minus_previous_seconds": 3.566
+        },
+        {
+          "ordinal": 4,
+          "name": "Import source project on this runner",
+          "previous_seconds": 11.998,
+          "current_seconds": 13.877,
+          "current_minus_previous_seconds": 1.879
+        }
+      ]
+    },
+    {
+      "workflow": "Windows full playtest",
+      "job": "windows-rc2-integration",
+      "previous": {
+        "job_id": 164348437875,
+        "log_sha256_utf8": "438ff279c4d0c9e7e7ee8ea49b3c4a0bf980937fb966594a57b2de992831d983",
+        "start_offset_seconds": 502.403,
+        "execution_seconds": 323.119,
+        "finish_offset_seconds": 825.522,
+        "full_worker_start_offset_seconds": 502.403
+      },
+      "current": {
+        "job_id": 164362513971,
+        "log_sha256_utf8": "86ed49914920a34f2960bfa4b1140184828f55413412b2d901f9a8d263512d9a",
+        "start_offset_seconds": 79.074,
+        "execution_seconds": 313.984,
+        "finish_offset_seconds": 393.058,
+        "full_worker_start_offset_seconds": 78.482
+      },
+      "current_minus_previous_start_seconds": -423.329,
+      "current_minus_previous_execution_seconds": -9.135,
+      "current_minus_previous_finish_seconds": -432.464,
+      "same_mapped_step_sequence": true,
+      "largest_step_changes": [
+        {
+          "ordinal": 4,
+          "name": "Verify explicit production Core source entry and no legacy write",
+          "previous_seconds": 204.684,
+          "current_seconds": 196.679,
+          "current_minus_previous_seconds": -8.005
+        },
+        {
+          "ordinal": 6,
+          "name": "Verify S13b2 and S13c actual Hive linked return and physical demonstration on Windows",
+          "previous_seconds": 81.262,
+          "current_seconds": 78.665,
+          "current_minus_previous_seconds": -2.597
+        },
+        {
+          "ordinal": 1,
+          "name": "Run actions/checkout@v4",
+          "previous_seconds": 8.382,
+          "current_seconds": 9.36,
+          "current_minus_previous_seconds": 0.978
+        }
+      ]
+    },
+    {
+      "workflow": "Windows full playtest",
+      "job": "windows-rc2-lab-sources",
+      "previous": {
+        "job_id": 164348437627,
+        "log_sha256_utf8": "abcb74402ceab143b3158207fdb5bd8f994b2e10411eccbbced168ab8125fdfc",
+        "start_offset_seconds": 431.349,
+        "execution_seconds": 372.857,
+        "finish_offset_seconds": 804.206,
+        "full_worker_start_offset_seconds": 431.349
+      },
+      "current": {
+        "job_id": 164362514055,
+        "log_sha256_utf8": "7ec13ef2de65b3457fdc2e3243f356aee6c781c6f0e5a41c7b03788b429c0846",
+        "start_offset_seconds": 278.409,
+        "execution_seconds": 235.43,
+        "finish_offset_seconds": 513.839,
+        "full_worker_start_offset_seconds": 277.817
+      },
+      "current_minus_previous_start_seconds": -152.94,
+      "current_minus_previous_execution_seconds": -137.427,
+      "current_minus_previous_finish_seconds": -290.367,
+      "same_mapped_step_sequence": true,
+      "largest_step_changes": [
+        {
+          "ordinal": 4,
+          "name": "Verify L02 and L39 actual isolated receipts and calibrated Lab entry on Windows",
+          "previous_seconds": 220.621,
+          "current_seconds": 132.333,
+          "current_minus_previous_seconds": -88.288
+        },
+        {
+          "ordinal": 10,
+          "name": "Verify L09 exact mirrored pending Gantry width and cancellation",
+          "previous_seconds": 32.282,
+          "current_seconds": 20.574,
+          "current_minus_previous_seconds": -11.708
+        },
+        {
+          "ordinal": 9,
+          "name": "Verify L06 exact-source matrix runner and report contracts",
+          "previous_seconds": 23.344,
+          "current_seconds": 14.547,
+          "current_minus_previous_seconds": -8.797
+        }
+      ]
+    },
+    {
+      "workflow": "Windows full playtest",
+      "job": "windows-rc3-armada",
+      "previous": {
+        "job_id": 164348437710,
+        "log_sha256_utf8": "3cd8fffb13bef825ea3134179e11849d65f4b0d22b62f49fd1fe3c46da4c1e63",
+        "start_offset_seconds": 457.318,
+        "execution_seconds": 267.694,
+        "finish_offset_seconds": 725.012,
+        "full_worker_start_offset_seconds": 457.318
+      },
+      "current": {
+        "job_id": 164362514063,
+        "log_sha256_utf8": "fa88a5dd05ad1e30c59a8e8c034b5c46c26a7cf13000826655dc931652882ff0",
+        "start_offset_seconds": 361.933,
+        "execution_seconds": 312.608,
+        "finish_offset_seconds": 674.541,
+        "full_worker_start_offset_seconds": 361.341
+      },
+      "current_minus_previous_start_seconds": -95.385,
+      "current_minus_previous_execution_seconds": 44.914,
+      "current_minus_previous_finish_seconds": -50.471,
+      "same_mapped_step_sequence": true,
+      "largest_step_changes": [
+        {
+          "ordinal": 4,
+          "name": "Verify S15a actual Armada strategic campaign on Windows",
+          "previous_seconds": 61.747,
+          "current_seconds": 72.889,
+          "current_minus_previous_seconds": 11.142
+        },
+        {
+          "ordinal": 5,
+          "name": "Verify S15b actual Armada finite return on Windows",
+          "previous_seconds": 63.767,
+          "current_seconds": 74.331,
+          "current_minus_previous_seconds": 10.564
+        },
+        {
+          "ordinal": 6,
+          "name": "Verify S15c actual Armada Dart demonstration on Windows",
+          "previous_seconds": 63.962,
+          "current_seconds": 73.987,
+          "current_minus_previous_seconds": 10.025
+        }
+      ]
+    },
+    {
+      "workflow": "Windows full playtest",
+      "job": "windows-rc3-colony",
+      "previous": {
+        "job_id": 164348437269,
+        "log_sha256_utf8": "6ef6f99181e3bc5cd9a997a8ecbe1332669aaa5972bcf32f88714433f3f3ef83",
+        "start_offset_seconds": 0.372,
+        "execution_seconds": 453.427,
+        "finish_offset_seconds": 453.799,
+        "full_worker_start_offset_seconds": 0.372
+      },
+      "current": {
+        "job_id": 164362514168,
+        "log_sha256_utf8": "cb415ff2047bf47d887947b3e118962b4ac6876dab3d94b6488f75e70b4def44",
+        "start_offset_seconds": 411.844,
+        "execution_seconds": 539.594,
+        "finish_offset_seconds": 951.438,
+        "full_worker_start_offset_seconds": 411.252
+      },
+      "current_minus_previous_start_seconds": 411.472,
+      "current_minus_previous_execution_seconds": 86.167,
+      "current_minus_previous_finish_seconds": 497.639,
+      "same_mapped_step_sequence": true,
+      "largest_step_changes": [
+        {
+          "ordinal": 4,
+          "name": "Verify S18 actual six-sector Expert Bullet strategic campaign on Windows",
+          "previous_seconds": 425.904,
+          "current_seconds": 507.709,
+          "current_minus_previous_seconds": 81.805
+        },
+        {
+          "ordinal": 3,
+          "name": "Import source project on this runner",
+          "previous_seconds": 17.015,
+          "current_seconds": 20.387,
+          "current_minus_previous_seconds": 3.372
+        },
+        {
+          "ordinal": 2,
+          "name": "Install matching Godot editor",
+          "previous_seconds": 1.662,
+          "current_seconds": 2.392,
+          "current_minus_previous_seconds": 0.73
+        }
+      ]
+    },
+    {
+      "workflow": "Windows full playtest",
+      "job": "windows-rc3-crimson-hive",
+      "previous": {
+        "job_id": 164348437641,
+        "log_sha256_utf8": "4387ccc73b3783d2d118f53d03f482b3768db41f7fc3f5df7d7b030b0de8f850",
+        "start_offset_seconds": 368.25,
+        "execution_seconds": 223.614,
+        "finish_offset_seconds": 591.864,
+        "full_worker_start_offset_seconds": 368.25
+      },
+      "current": {
+        "job_id": 164362514262,
+        "log_sha256_utf8": "c26e6884cef5eb6cce8cc4bf7fbef3e1bb69500b6a14b40d9719643a68d75e14",
+        "start_offset_seconds": 417.633,
+        "execution_seconds": 278.246,
+        "finish_offset_seconds": 695.879,
+        "full_worker_start_offset_seconds": 417.041
+      },
+      "current_minus_previous_start_seconds": 49.383,
+      "current_minus_previous_execution_seconds": 54.632,
+      "current_minus_previous_finish_seconds": 104.015,
+      "same_mapped_step_sequence": true,
+      "largest_step_changes": [
+        {
+          "ordinal": 4,
+          "name": "Verify S12a actual Crimson strategic campaign authority on Windows",
+          "previous_seconds": 41.172,
+          "current_seconds": 52.505,
+          "current_minus_previous_seconds": 11.333
+        },
+        {
+          "ordinal": 5,
+          "name": "Verify S12b actual Crimson return branches on Windows",
+          "previous_seconds": 42.315,
+          "current_seconds": 53.567,
+          "current_minus_previous_seconds": 11.252
+        },
+        {
+          "ordinal": 6,
+          "name": "Verify S12c actual Crimson physical and terminal demonstrations on Windows",
+          "previous_seconds": 42.98,
+          "current_seconds": 53.674,
+          "current_minus_previous_seconds": 10.694
+        }
+      ]
+    },
+    {
+      "workflow": "Windows full playtest",
+      "job": "windows-rc3-horizon-armada",
+      "previous": {
+        "job_id": 164348437537,
+        "log_sha256_utf8": "f7bb06f7ceb0faf4f8235f1035405284f1ff0d8faa36fbea12d462025374975b",
+        "start_offset_seconds": 313.701,
+        "execution_seconds": 287.378,
+        "finish_offset_seconds": 601.079,
+        "full_worker_start_offset_seconds": 313.701
+      },
+      "current": {
+        "job_id": 164362513937,
+        "log_sha256_utf8": "a81271f26bc15cfe7a5d122c7d315f1cbd0cd2315d46788d305935bf17bf72a3",
+        "start_offset_seconds": 67.577,
+        "execution_seconds": 499.811,
+        "finish_offset_seconds": 567.388,
+        "full_worker_start_offset_seconds": 66.985
+      },
+      "current_minus_previous_start_seconds": -246.124,
+      "current_minus_previous_execution_seconds": 212.433,
+      "current_minus_previous_finish_seconds": -33.691,
+      "same_mapped_step_sequence": true,
+      "largest_step_changes": [
+        {
+          "ordinal": 9,
+          "name": "Verify S19b current strategic Lab representative mode 3 on Windows",
+          "previous_seconds": 57.806,
+          "current_seconds": 102.487,
+          "current_minus_previous_seconds": 44.681
+        },
+        {
+          "ordinal": 4,
+          "name": "Verify S14a actual Horizon strategic campaign on Windows",
+          "previous_seconds": 52.927,
+          "current_seconds": 92.777,
+          "current_minus_previous_seconds": 39.85
+        },
+        {
+          "ordinal": 6,
+          "name": "Verify S14c actual Horizon utility recovery on Windows",
+          "previous_seconds": 52.875,
+          "current_seconds": 92.28,
+          "current_minus_previous_seconds": 39.405
+        }
+      ]
+    },
+    {
+      "workflow": "Windows full playtest",
+      "job": "windows-rc3-modes",
+      "previous": {
+        "job_id": 164348437624,
+        "log_sha256_utf8": "b964e14902290a2bab334dc15daad6e173904425e1d1e606e74197af0249560d",
+        "start_offset_seconds": 367.018,
+        "execution_seconds": 383.228,
+        "finish_offset_seconds": 750.246,
+        "full_worker_start_offset_seconds": 367.018
+      },
+      "current": {
+        "job_id": 164362514232,
+        "log_sha256_utf8": "37e2050b216b69e1f761417a885758c439468b193291e6b2f116fb2612c7c274",
+        "start_offset_seconds": 396.509,
+        "execution_seconds": 224.408,
+        "finish_offset_seconds": 620.917,
+        "full_worker_start_offset_seconds": 395.917
+      },
+      "current_minus_previous_start_seconds": 29.491,
+      "current_minus_previous_execution_seconds": -158.82,
+      "current_minus_previous_finish_seconds": -129.329,
+      "same_mapped_step_sequence": true,
+      "largest_step_changes": [
+        {
+          "ordinal": 5,
+          "name": "Verify R36 actual full Bullet campaign authority and independent cold records on Windows",
+          "previous_seconds": 114.017,
+          "current_seconds": 65.712,
+          "current_minus_previous_seconds": -48.305
+        },
+        {
+          "ordinal": 10,
+          "name": "Verify R30 actual full Expert and Bullet Hell duration and danger on Windows",
+          "previous_seconds": 94.333,
+          "current_seconds": 51.094,
+          "current_minus_previous_seconds": -43.239
+        },
+        {
+          "ordinal": 4,
+          "name": "Verify R32 genuine integrated Normal Expert Bullet and cold records on Windows",
+          "previous_seconds": 73.045,
+          "current_seconds": 42.227,
+          "current_minus_previous_seconds": -30.818
+        }
+      ]
+    },
+    {
+      "workflow": "Windows full playtest",
+      "job": "windows-rc3-orbital",
+      "previous": {
+        "job_id": 164348437467,
+        "log_sha256_utf8": "116c0318a5dd405c9d3f6a8db948a700268eeb1116f67a8ba5d2e4b62a1d7560",
+        "start_offset_seconds": 0.984,
+        "execution_seconds": 368.243,
+        "finish_offset_seconds": 369.227,
+        "full_worker_start_offset_seconds": 0.984
+      },
+      "current": {
+        "job_id": 164362514158,
+        "log_sha256_utf8": "20301c433f093736c10c0dc38e7a4799fbc8bc0db60e8b577186b989bb8b707d",
+        "start_offset_seconds": 373.336,
+        "execution_seconds": 317.137,
+        "finish_offset_seconds": 690.473,
+        "full_worker_start_offset_seconds": 372.744
+      },
+      "current_minus_previous_start_seconds": 372.352,
+      "current_minus_previous_execution_seconds": -51.106,
+      "current_minus_previous_finish_seconds": 321.246,
+      "same_mapped_step_sequence": true,
+      "largest_step_changes": [
+        {
+          "ordinal": 5,
+          "name": "Verify S17 actual six-sector Bullet strategic campaign on Windows",
+          "previous_seconds": 165.263,
+          "current_seconds": 144.956,
+          "current_minus_previous_seconds": -20.307
+        },
+        {
+          "ordinal": 1,
+          "name": "Run actions/checkout@v4",
+          "previous_seconds": 14.289,
+          "current_seconds": 7.493,
+          "current_minus_previous_seconds": -6.796
+        },
+        {
+          "ordinal": 9,
+          "name": "Verify S19b current strategic Lab representative mode 0 on Windows",
+          "previous_seconds": 37.721,
+          "current_seconds": 31.91,
+          "current_minus_previous_seconds": -5.811
+        }
+      ]
+    },
+    {
+      "workflow": "Windows playtest",
+      "job": "windows-playtest",
+      "previous": {
+        "job_id": 164348410678,
+        "log_sha256_utf8": "02075ad294b282c251385f7685e26ddccb757b6ab021d2fab335c8c90c44b4a7",
+        "start_offset_seconds": -3.588,
+        "execution_seconds": 73.58,
+        "finish_offset_seconds": 69.992,
+        "full_worker_start_offset_seconds": null
+      },
+      "current": {
+        "job_id": 164362512824,
+        "log_sha256_utf8": "029748839cfc34f5c914adad182f49eb734b7b5cd235664cc6a55c0c8df36c49",
+        "start_offset_seconds": 0.194,
+        "execution_seconds": 62.965,
+        "finish_offset_seconds": 63.159,
+        "full_worker_start_offset_seconds": null
+      },
+      "current_minus_previous_start_seconds": 3.782,
+      "current_minus_previous_execution_seconds": -10.615,
+      "current_minus_previous_finish_seconds": -6.833,
+      "same_mapped_step_sequence": true,
+      "largest_step_changes": [
+        {
+          "ordinal": 7,
+          "name": "Record exact required fast-gate outcome",
+          "previous_seconds": 14.22,
+          "current_seconds": 2.422,
+          "current_minus_previous_seconds": -11.798
+        },
+        {
+          "ordinal": 4,
+          "name": "Install or verify matching Godot editor (no export template)",
+          "previous_seconds": 2.361,
+          "current_seconds": 0.696,
+          "current_minus_previous_seconds": -1.665
+        },
+        {
+          "ordinal": 5,
+          "name": "Import and compile current game source",
+          "previous_seconds": 19.201,
+          "current_seconds": 20.333,
+          "current_minus_previous_seconds": 1.132
+        }
+      ]
+    }
+  ],
+  "limitations": [
+    "Different commits, runners and run scheduling; observed comparison is not causal speed attribution.",
+    "Offsets relative to first observed labeled runner (focused job may be earlier), not queue or billable duration.",
+    "Within-job step interval includes handoff/cleanup; repeated names retain ordinal, changed step sequences are not paired.",
+    "No raw log is re-fetched by this offline tool; existing exact receipt validation is retained."
+  ],
+  "summary_only": true
+}

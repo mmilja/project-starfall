@@ -1828,12 +1828,21 @@ func verify()->void:
 		check(hangar.settings_open and hangar._menu_scroll.get_parent()==hangar.options and hangar._menu_scroll.has_node("SettingsBody/PageContent") and not hangar._menu_scroll.has_node("HangarBody") and not hangar._menu_scroll.is_ancestor_of(hangar.options.get_node("OptionsPages")),"Settings replaces Hangar scroller body and keeps navigation pinned")
 		await activate(hangar.options.get_node("Back"))
 		check(not hangar.settings_open and hangar._fit_draft==draft and hangar.options.find_child("Settings",true,false).has_focus(),"Hangar restored after Settings with exact fit and focus")
+		await process_frame;await process_frame
+		check(hangar._menu_scroll.get_global_rect().grow(1.0).encloses(hangar.options.find_child("Settings",true,false).get_global_rect()),"Actual Settings Back reveals the restored deep focused control")
 		var custom_pause:=remap_pause(live)
 		await activate(hangar.options.find_child("Settings",true,false))
 		await key(KEY_P)
 		check(current_scene==hangar and not hangar.settings_open and hangar._fit_draft==draft and hangar.options.find_child("Settings",true,false).has_focus(),"Custom pause returns Settings to same fitting")
+		await process_frame;await process_frame
+		check(hangar._menu_scroll.get_global_rect().grow(1.0).encloses(hangar.options.find_child("Settings",true,false).get_global_rect()),"Actual remapped Pause reveals the restored deep focused control")
 		check(root.get_node("Access").save(custom_pause),"Restore exact fixture settings")
 
+		# The returned Settings control is deep in the body and now visible.
+		# Reposition the independent layout/wheel check at its original
+		# top-of-list starting state; retain its default-scale assertion.
+		hangar._menu_scroll.scroll_vertical=0
+		await process_frame;await process_frame
 		await check_fixed_header(hangar.options,hangar.options.get_node("LaunchLiveRoute"),hangar.options.get_node("BackToCampaign"),hangar._menu_scroll)
 	# Independent authored anchor values, not just a self-match to the label formatter.
 	check(FitView.representative_detail("threadbeam",3)=="Base beam","Base Threadbeam does not invent advanced stats")

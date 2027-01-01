@@ -1,0 +1,312 @@
+{
+  "schema": 1,
+  "repository": "mmilja/project-starfall",
+  "exact_queried_head": "4bbc162ba4eb53173ccaa5ae76e6326be9d0db99",
+  "merged_commit": "24e0e1e503d1ef5985dc4aa73d0a876d8f38f871",
+  "pr_number": 604,
+  "complete_observation": true,
+  "raw_decoded_logs_rechecked": false,
+  "observed_workflows": 7,
+  "observed_jobs": 43,
+  "all_workflows": {
+    "jobs": 43,
+    "first_start_offset_seconds": 0.0,
+    "last_finish_offset_seconds": 993.721,
+    "observed_window_seconds": 993.721,
+    "observed_job_seconds_sum": 14301.265,
+    "average_observed_active": 14.392,
+    "peak_observed_active": 20,
+    "last_job": "native-certified-entry",
+    "last_job_id": 164362513071,
+    "last_job_execution_seconds": 993.662,
+    "last_job_start_after_first_seconds": 0.059,
+    "last_job_start_offset_seconds": 0.059,
+    "start_spread_seconds": 959.595
+  },
+  "six_label_activated_workflows": {
+    "jobs": 42,
+    "first_start_offset_seconds": 0.0,
+    "last_finish_offset_seconds": 993.721,
+    "observed_window_seconds": 993.721,
+    "observed_job_seconds_sum": 14238.3,
+    "average_observed_active": 14.328,
+    "peak_observed_active": 20,
+    "last_job": "native-certified-entry",
+    "last_job_id": 164362513071,
+    "last_job_execution_seconds": 993.662,
+    "last_job_start_after_first_seconds": 0.059,
+    "last_job_start_offset_seconds": 0.059,
+    "start_spread_seconds": 959.595
+  },
+  "per_workflow": {
+    "RC7 certified native entry": {
+      "jobs": 1,
+      "first_start_offset_seconds": 0.059,
+      "last_finish_offset_seconds": 993.721,
+      "observed_window_seconds": 993.662,
+      "observed_job_seconds_sum": 993.662,
+      "average_observed_active": 1.0,
+      "peak_observed_active": 1,
+      "last_job": "native-certified-entry",
+      "last_job_id": 164362513071,
+      "last_job_execution_seconds": 993.662,
+      "last_job_start_after_first_seconds": 0.0,
+      "last_job_start_offset_seconds": 0.059,
+      "start_spread_seconds": 0.0
+    },
+    "RC7 exported menu UI checks": {
+      "jobs": 1,
+      "first_start_offset_seconds": 0.29,
+      "last_finish_offset_seconds": 406.948,
+      "observed_window_seconds": 406.658,
+      "observed_job_seconds_sum": 406.658,
+      "average_observed_active": 1.0,
+      "peak_observed_active": 1,
+      "last_job": "menu-ui",
+      "last_job_id": 164362512347,
+      "last_job_execution_seconds": 406.658,
+      "last_job_start_after_first_seconds": 0.0,
+      "last_job_start_offset_seconds": 0.29,
+      "start_spread_seconds": 0.0
+    },
+    "RC7 native lifecycle benchmark": {
+      "jobs": 4,
+      "first_start_offset_seconds": 0.272,
+      "last_finish_offset_seconds": 839.421,
+      "observed_window_seconds": 839.149,
+      "observed_job_seconds_sum": 1818.131,
+      "average_observed_active": 2.167,
+      "peak_observed_active": 4,
+      "last_job": "native-lifecycle (normal)",
+      "last_job_id": 164362512623,
+      "last_job_execution_seconds": 838.256,
+      "last_job_start_after_first_seconds": 0.893,
+      "last_job_start_offset_seconds": 1.165,
+      "start_spread_seconds": 0.893
+    },
+    "RC7 predecessor layout parity": {
+      "jobs": 6,
+      "first_start_offset_seconds": 0.0,
+      "last_finish_offset_seconds": 426.923,
+      "observed_window_seconds": 426.923,
+      "observed_job_seconds_sum": 2101.512,
+      "average_observed_active": 4.922,
+      "peak_observed_active": 6,
+      "last_job": "historical-layout-and-root-parity (event_horizon)",
+      "last_job_id": 164362512001,
+      "last_job_execution_seconds": 426.354,
+      "last_job_start_after_first_seconds": 0.569,
+      "last_job_start_offset_seconds": 0.569,
+      "start_spread_seconds": 19.631
+    },
+    "RC7 verification reference integrity": {
+      "jobs": 6,
+      "first_start_offset_seconds": 0.125,
+      "last_finish_offset_seconds": 79.598,
+      "observed_window_seconds": 79.473,
+      "observed_job_seconds_sum": 411.265,
+      "average_observed_active": 5.175,
+      "peak_observed_active": 6,
+      "last_job": "source-reference-integrity (event_horizon)",
+      "last_job_id": 164362512625,
+      "last_job_execution_seconds": 78.763,
+      "last_job_start_after_first_seconds": 0.71,
+      "last_job_start_offset_seconds": 0.835,
+      "start_spread_seconds": 7.655
+    },
+    "Windows full playtest": {
+      "jobs": 24,
+      "first_start_offset_seconds": 0.592,
+      "last_finish_offset_seconds": 960.921,
+      "observed_window_seconds": 960.329,
+      "observed_job_seconds_sum": 8507.072,
+      "average_observed_active": 8.858,
+      "peak_observed_active": 18,
+      "last_job": "windows-full-playtest",
+      "last_job_id": 164367837322,
+      "last_job_execution_seconds": 1.326,
+      "last_job_start_after_first_seconds": 959.003,
+      "last_job_start_offset_seconds": 959.595,
+      "start_spread_seconds": 959.003
+    },
+    "Windows playtest": {
+      "jobs": 1,
+      "first_start_offset_seconds": 0.194,
+      "last_finish_offset_seconds": 63.159,
+      "observed_window_seconds": 62.965,
+      "observed_job_seconds_sum": 62.965,
+      "average_observed_active": 1.0,
+      "peak_observed_active": 1,
+      "last_job": "windows-playtest",
+      "last_job_id": 164362512824,
+      "last_job_execution_seconds": 62.965,
+      "last_job_start_after_first_seconds": 0.0,
+      "last_job_start_offset_seconds": 0.194,
+      "start_spread_seconds": 0.0
+    }
+  },
+  "full_windows_workers": {
+    "jobs": 23,
+    "first_start_offset_seconds": 0.0,
+    "last_finish_offset_seconds": 950.846,
+    "observed_window_seconds": 950.846,
+    "observed_job_seconds_sum": 8505.746,
+    "average_observed_active": 8.945,
+    "peak_observed_active": 18,
+    "last_job": "windows-rc3-colony",
+    "last_job_id": 164362514168,
+    "last_job_execution_seconds": 539.594,
+    "last_job_start_after_first_seconds": 411.252,
+    "last_job_start_offset_seconds": 411.252,
+    "start_spread_seconds": 513.456,
+    "aggregate_after_last_worker_seconds": 8.157,
+    "aggregate_execution_seconds": 1.326,
+    "mapped_setup_component_seconds": {
+      "checkout": 196.972,
+      "editor_install": 57.762,
+      "source_import": 389.216
+    },
+    "mapped_setup_fraction_of_worker_sum": 0.075708
+  },
+  "critical_labeled_tail": [
+    {
+      "workflow": "RC7 certified native entry",
+      "job": "native-certified-entry",
+      "job_id": 164362513071,
+      "start_offset_seconds": 0.059,
+      "execution_seconds": 993.662,
+      "finish_offset_seconds": 993.721,
+      "largest_observed_group_intervals": [
+        {
+          "name": "Verify four-mode real entry and fallback on the same pack",
+          "seconds": 494.656
+        },
+        {
+          "name": "Build a single exact local native certified package",
+          "seconds": 473.864
+        },
+        {
+          "name": "Install exact Godot editor and export template",
+          "seconds": 11.077
+        }
+      ]
+    },
+    {
+      "workflow": "Windows full playtest",
+      "job": "windows-full-playtest",
+      "job_id": 164367837322,
+      "start_offset_seconds": 959.595,
+      "execution_seconds": 1.326,
+      "finish_offset_seconds": 960.921,
+      "largest_observed_group_intervals": [
+        {
+          "name": "Record own-run numeric CI timing",
+          "seconds": 1.165
+        },
+        {
+          "name": "Require every Windows job to pass",
+          "seconds": 0.053
+        }
+      ]
+    },
+    {
+      "workflow": "Windows full playtest",
+      "job": "windows-rc3-colony",
+      "job_id": 164362514168,
+      "start_offset_seconds": 411.844,
+      "execution_seconds": 539.594,
+      "finish_offset_seconds": 951.438,
+      "largest_observed_group_intervals": [
+        {
+          "name": "Verify S18 actual six-sector Expert Bullet strategic campaign on Windows",
+          "seconds": 507.709
+        },
+        {
+          "name": "Import source project on this runner",
+          "seconds": 20.387
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "seconds": 8.164
+        }
+      ]
+    },
+    {
+      "workflow": "Windows full playtest",
+      "job": "windows-bullet-normal",
+      "job_id": 164362514100,
+      "start_offset_seconds": 385.083,
+      "execution_seconds": 492.835,
+      "finish_offset_seconds": 877.918,
+      "largest_observed_group_intervals": [
+        {
+          "name": "Verify private Core RC source editor entry and ordinary save isolation",
+          "seconds": 295.786
+        },
+        {
+          "name": "Verify R34 and S13a actual matched Normal Bullet and Hive strategic campaigns on Windows",
+          "seconds": 166.116
+        },
+        {
+          "name": "Import source project on this runner",
+          "seconds": 19.994
+        }
+      ]
+    },
+    {
+      "workflow": "RC7 native lifecycle benchmark",
+      "job": "native-lifecycle (normal)",
+      "job_id": 164362512623,
+      "start_offset_seconds": 1.165,
+      "execution_seconds": 838.256,
+      "finish_offset_seconds": 839.421,
+      "largest_observed_group_intervals": [
+        {
+          "name": "Compare two matched routes on same graphical Windows runner",
+          "seconds": 216.807
+        },
+        {
+          "name": "Capture actual result, Lab and late Normal briefing panels",
+          "seconds": 170.652
+        },
+        {
+          "name": "Match actual long fitting preset navigation and bounded native captures",
+          "seconds": 66.858
+        }
+      ]
+    },
+    {
+      "workflow": "Windows full playtest",
+      "job": "windows-expert-early",
+      "job_id": 164362514296,
+      "start_offset_seconds": 432.506,
+      "execution_seconds": 376.74,
+      "finish_offset_seconds": 809.246,
+      "largest_observed_group_intervals": [
+        {
+          "name": "Verify X10 and X11 actual independent Expert Crimson and Hive stages on Windows",
+          "seconds": 137.588
+        },
+        {
+          "name": "Verify X09 actual expanded Expert Colony stage and Foundry Overseer on Windows",
+          "seconds": 96.104
+        },
+        {
+          "name": "Verify X08 actual expanded Expert Orbital stage and dual-flank boss on Windows",
+          "seconds": 74.375
+        }
+      ]
+    }
+  ],
+  "unmapped_steps": [],
+  "unknown_attempt_jobs": 43,
+  "queue_time_available": false,
+  "limitations": [
+    "Exact head/query identity is from supplied collection metadata; this tool does not contact GitHub or independently attest source head or gate success.",
+    "Runner-log intervals are observed execution bounds, not API execution/queue/billable time. Start offsets are not per-job queue time.",
+    "Observed group intervals include inter-step gaps and final cleanup; mismatched group counts are not assigned step names.",
+    "Observed concurrency is not runner capacity, and cross-workflow sums are not wall time.",
+    "A decoded-log hash records collected content; raw file rechecking is possible only when the separate decoded logs are supplied.",
+    "This diagnostic is not qualification, a coverage claim, a speedup, or permission to change any check."
+  ]
+}

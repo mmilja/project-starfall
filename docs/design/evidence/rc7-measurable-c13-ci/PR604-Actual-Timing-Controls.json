@@ -1,0 +1,181 @@
+{
+  "actual_source": "PR604-Qualification-Observation.json",
+  "native_raw_sha256_utf8": "100bd9ce5cbd6cab88e98f5d31d294463b85f2169e3b61609c8ac8b7c151877c",
+  "native_identity": {
+    "commit": "4bbc162ba4eb53173ccaa5ae76e6326be9d0db99",
+    "tree": "fe2d7bf6cbf8c6c81ec9eb3586af2ef76c0efe00",
+    "game_tree": "9603c620880fcefcf998a6c32e22f8cbf8f869f4",
+    "engine": "4.7.2.stable.official.ed1daf0bf"
+  },
+  "native_marker_projection": [
+    "\ufeff2027-01-01T02:52:40.4086984Z Current runner version: '2.338.2'",
+    "2027-01-01T02:52:41.4011264Z ##[group]Run actions/checkout@v4",
+    "2027-01-01T02:52:50.3577088Z ##[group]Run $ErrorActionPreference = 'Stop'",
+    "2027-01-01T02:53:01.4344328Z ##[group]Run $fixtureZip = 'tools/fixtures/rc7-l42-historical-progression.zip'",
+    "2027-01-01T02:53:02.1750719Z ##[group]Run if ((git rev-parse HEAD).Trim() -ne $env:HEAD_SHA) { throw 'Wrong candidate commit' }",
+    "2027-01-01T02:56:19.6873712Z RC7 certified event_horizon: 8 exact source roots, 144.20s",
+    "2027-01-01T02:56:32.4001438Z RC7 certified the_hive: 8 exact source roots, 156.91s",
+    "2027-01-01T02:58:28.6659200Z RC7 certified final_armada: 8 exact source roots, 128.97s",
+    "2027-01-01T02:58:41.7587344Z RC7 certified crimson_nebula: 8 exact source roots, 129.34s",
+    "2027-01-01T03:00:04.6602884Z RC7 certified orbital_defense: 8 exact source roots, 82.91s",
+    "2027-01-01T03:00:25.7224436Z RC7 certified dead_colony: 8 exact source roots, 117.06s",
+    "2027-01-01T03:00:25.7943359Z RC7 certified source set: 48 roots, 1769608 graph bytes, 390.31s (2 workers)",
+    "2027-01-01T03:00:52.6779979Z PACKAGING TIMING {\"schema\":1,\"kind\":\"rc7_native_certified\",\"commit\":\"4bbc162ba4eb53173ccaa5ae76e6326be9d0db99\",\"tree\":\"fe2d7bf6cbf8c6c81ec9eb3586af2ef76c0efe00\",\"game_tree\":\"9603c620880fcefcf998a6c32e22f8cbf8f869f4\",\"engine\":\"4.7.2.stable.official.ed1daf0bf\",\"cpu_count\":4,\"phases\":[{\"phase\":\"archive_and_extract\",\"elapsed_ns\":6080951700},{\"phase\":\"stage_and_profile_setup\",\"elapsed_ns\":15776900},{\"phase\":\"staged_import\",\"elapsed_ns\":32188216100},{\"phase\":\"certified_base_export\",\"elapsed_ns\":13257020300},{\"phase\":\"certified_source_generation\",\"elapsed_ns\":390363620300},{\"phase\":\"bind_certified_settings\",\"elapsed_ns\":1252000},{\"phase\":\"final_export\",\"elapsed_ns\":8692012400},{\"phase\":\"verify_final_pack\",\"elapsed_ns\":185218700},{\"phase\":\"actual_export_binding\",\"elapsed_ns\":914900800},{\"phase\":\"extracted_entry_and_profile_proof\",\"elapsed_ns\":8976816600},{\"phase\":\"notices_and_manifest\",\"elapsed_ns\":514917300},{\"phase\":\"archive_and_checksum\",\"elapsed_ns\":7595659400},{\"phase\":\"final_bookkeeping\",\"elapsed_ns\":7300}],\"total_elapsed_ns\":468786369800,\"pack_sha256\":\"08e0b64eaccb935b745355ef3126b2983312a4d1bf6a4bef38a94c0cfbd4f63f\",\"exe_sha256\":\"d34d36f3be1a6c49c56525ae86469b92e4f417ddf0b43cf00dd80c385c4b0562\"}",
+    "2027-01-01T03:00:55.8969890Z CERTIFIED PHASE REPORT roots=48",
+    "2027-01-01T03:00:56.0391123Z ##[group]Run $archives = @(Get-ChildItem \"$env:RUNNER_TEMP/certified-native-package\" -Filter '*.zip')",
+    "2027-01-01T03:01:32.7703380Z Starting normal/final_armada certified",
+    "2027-01-01T03:01:56.4043991Z LIFECYCLE STAGE frames launch_fresh_process n=5 max_ms=3366.353 ack_ms=16.168",
+    "2027-01-01T03:02:08.0658216Z LIFECYCLE STAGE frames retry_other_root n=2 max_ms=2835.978 ack_ms=-1.0",
+    "2027-01-01T03:02:11.6503802Z LIFECYCLE STAGE frames retry_warm_root_1 n=2 max_ms=2834.964 ack_ms=-1.0",
+    "2027-01-01T03:02:15.2691239Z LIFECYCLE STAGE frames retry_warm_root_2 n=2 max_ms=2831.522 ack_ms=-1.0",
+    "2027-01-01T03:02:18.5774453Z certified launch=3461.4ms retry=2863.6ms",
+    "2027-01-01T03:02:18.5972190Z Starting normal/final_armada fallback",
+    "2027-01-01T03:02:44.9394396Z LIFECYCLE STAGE frames launch_fresh_process n=5 max_ms=6128.319 ack_ms=22.048",
+    "2027-01-01T03:02:59.2914447Z LIFECYCLE STAGE frames retry_other_root n=2 max_ms=5555.481 ack_ms=-1.0",
+    "2027-01-01T03:03:05.6289820Z LIFECYCLE STAGE frames retry_warm_root_1 n=2 max_ms=5584.646 ack_ms=-1.0",
+    "2027-01-01T03:03:11.9551290Z LIFECYCLE STAGE frames retry_warm_root_2 n=2 max_ms=5588.434 ack_ms=-1.0",
+    "2027-01-01T03:03:15.2788919Z fallback launch=6224.2ms retry=5579.0ms",
+    "2027-01-01T03:03:15.2985547Z Starting expert/final_armada fallback",
+    "2027-01-01T03:03:42.4834497Z LIFECYCLE STAGE frames launch_fresh_process n=5 max_ms=7065.096 ack_ms=21.904",
+    "2027-01-01T03:03:57.8153385Z LIFECYCLE STAGE frames retry_other_root n=2 max_ms=6534.647 ack_ms=-1.0",
+    "2027-01-01T03:04:05.0886539Z LIFECYCLE STAGE frames retry_warm_root_1 n=2 max_ms=6503.691 ack_ms=-1.0",
+    "2027-01-01T03:04:13.1056279Z LIFECYCLE STAGE frames retry_warm_root_2 n=2 max_ms=7257.378 ack_ms=-1.0",
+    "2027-01-01T03:04:16.3669116Z fallback launch=7159.4ms retry=6562.0ms",
+    "2027-01-01T03:04:16.3889829Z Starting expert/final_armada certified",
+    "2027-01-01T03:04:39.0101833Z LIFECYCLE STAGE frames launch_fresh_process n=5 max_ms=2472.261 ack_ms=13.55",
+    "2027-01-01T03:04:49.6270852Z LIFECYCLE STAGE frames retry_other_root n=2 max_ms=1917.631 ack_ms=-1.0",
+    "2027-01-01T03:04:52.2552562Z LIFECYCLE STAGE frames retry_warm_root_1 n=2 max_ms=1895.202 ack_ms=-1.0",
+    "2027-01-01T03:04:54.8904535Z LIFECYCLE STAGE frames retry_warm_root_2 n=2 max_ms=1892.101 ack_ms=-1.0",
+    "2027-01-01T03:04:58.1263563Z certified launch=2569.6ms retry=1947.9ms",
+    "2027-01-01T03:04:58.1457916Z Starting bullet_campaign/final_armada certified",
+    "2027-01-01T03:05:22.0129287Z LIFECYCLE STAGE frames launch_fresh_process n=5 max_ms=3408.05 ack_ms=14.806",
+    "2027-01-01T03:05:33.4684879Z LIFECYCLE STAGE frames retry_other_root n=2 max_ms=2703.299 ack_ms=-1.0",
+    "2027-01-01T03:05:36.9349622Z LIFECYCLE STAGE frames retry_warm_root_1 n=2 max_ms=2721.964 ack_ms=-1.0",
+    "2027-01-01T03:05:40.4157698Z LIFECYCLE STAGE frames retry_warm_root_2 n=2 max_ms=2714.485 ack_ms=-1.0",
+    "2027-01-01T03:05:43.7308775Z certified launch=3508.1ms retry=2732.5ms",
+    "2027-01-01T03:05:43.7501946Z Starting bullet_campaign/final_armada fallback",
+    "2027-01-01T03:06:14.5237934Z LIFECYCLE STAGE frames launch_fresh_process n=5 max_ms=10405.906 ack_ms=16.774",
+    "2027-01-01T03:06:32.8030249Z LIFECYCLE STAGE frames retry_other_root n=2 max_ms=9930.51 ack_ms=-1.0",
+    "2027-01-01T03:06:43.4158758Z LIFECYCLE STAGE frames retry_warm_root_1 n=2 max_ms=9866.967 ack_ms=-1.0",
+    "2027-01-01T03:06:54.4015870Z LIFECYCLE STAGE frames retry_warm_root_2 n=2 max_ms=10081.942 ack_ms=-1.0",
+    "2027-01-01T03:06:57.7213995Z fallback launch=10511.3ms retry=9956.6ms",
+    "2027-01-01T03:06:57.7410857Z Starting expert_bullet_campaign/final_armada fallback",
+    "2027-01-01T03:07:31.7295107Z LIFECYCLE STAGE frames launch_fresh_process n=5 max_ms=13715.526 ack_ms=13.522",
+    "2027-01-01T03:07:53.7495092Z LIFECYCLE STAGE frames retry_other_root n=2 max_ms=13290.219 ack_ms=-1.0",
+    "2027-01-01T03:08:07.5756627Z LIFECYCLE STAGE frames retry_warm_root_1 n=2 max_ms=13110.752 ack_ms=-1.0",
+    "2027-01-01T03:08:21.5997024Z LIFECYCLE STAGE frames retry_warm_root_2 n=2 max_ms=13313.973 ack_ms=-1.0",
+    "2027-01-01T03:08:24.9077643Z fallback launch=13811.3ms retry=13312.3ms",
+    "2027-01-01T03:08:24.9270702Z Starting expert_bullet_campaign/final_armada certified",
+    "2027-01-01T03:08:48.7151180Z LIFECYCLE STAGE frames launch_fresh_process n=5 max_ms=3533.358 ack_ms=15.848",
+    "2027-01-01T03:08:59.7806716Z LIFECYCLE STAGE frames retry_other_root n=2 max_ms=2989.305 ack_ms=-1.0",
+    "2027-01-01T03:09:03.5285877Z LIFECYCLE STAGE frames retry_warm_root_1 n=2 max_ms=3002.955 ack_ms=-1.0",
+    "2027-01-01T03:09:07.2940615Z LIFECYCLE STAGE frames retry_warm_root_2 n=2 max_ms=3022.781 ack_ms=-1.0",
+    "2027-01-01T03:09:10.5879841Z certified launch=3641.6ms retry=3011.4ms",
+    "2027-01-01T03:09:10.6281221Z CERTIFIED ENTRY 4 modes, 16 certified and 16 original fallback transitions verified",
+    "2027-01-01T03:09:10.6956469Z ##[group]Run actions/upload-artifact@v4",
+    "2027-01-01T03:09:14.0708565Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/upload-artifact@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/"
+  ],
+  "actual_exact_checkout_crosschecks": [
+    {
+      "job_id": 164362513071,
+      "raw_sha256_utf8": "100bd9ce5cbd6cab88e98f5d31d294463b85f2169e3b61609c8ac8b7c151877c",
+      "actual_exact_checkout_lines": [
+        "2027-01-01T02:52:50.2386993Z [command]\"C:\\Program Files\\Git\\bin\\git.exe\" log -1 --format=%H",
+        "2027-01-01T02:52:50.2761341Z 4bbc162ba4eb53173ccaa5ae76e6326be9d0db99"
+      ]
+    },
+    {
+      "job_id": 164362514100,
+      "raw_sha256_utf8": "c6df3116fad422401a604a7ce6efbd864bde818feea1b722dd24038717b1fc00",
+      "actual_exact_checkout_lines": [
+        "2027-01-01T02:59:14.4453716Z [command]\"C:\\Program Files\\Git\\bin\\git.exe\" log -1 --format=%H",
+        "2027-01-01T02:59:14.4702365Z 4bbc162ba4eb53173ccaa5ae76e6326be9d0db99"
+      ]
+    },
+    {
+      "job_id": 164362514108,
+      "raw_sha256_utf8": "5ecc33bc5dd43e440ace4531c67f07c8d32db7f89947e9074a5ec8007487b150",
+      "actual_exact_checkout_lines": [
+        "2027-01-01T02:58:37.7308589Z [command]\"C:\\Program Files\\Git\\bin\\git.exe\" log -1 --format=%H",
+        "2027-01-01T02:58:37.7506294Z 4bbc162ba4eb53173ccaa5ae76e6326be9d0db99"
+      ]
+    },
+    {
+      "job_id": 164362514205,
+      "raw_sha256_utf8": "326cf1ffe80f6d1e84c5f59bfdabbd975f189e2e5f188ae8bfeda3bb9b700a35",
+      "actual_exact_checkout_lines": [
+        "2027-01-01T03:00:29.4090071Z [command]\"C:\\Program Files\\Git\\bin\\git.exe\" log -1 --format=%H",
+        "2027-01-01T03:00:29.4283950Z 4bbc162ba4eb53173ccaa5ae76e6326be9d0db99"
+      ]
+    }
+  ],
+  "controls": [
+    {
+      "control": "whole_ci_boolean_schema",
+      "prior_accepted": true,
+      "new_rejected": true,
+      "reason": "Mismatched exact PR head/repository identity"
+    },
+    {
+      "control": "whole_ci_copied_observation_distinct_job",
+      "prior_accepted": true,
+      "new_rejected": true,
+      "reason": "Each required job needs an independently observed raw decoded log"
+    },
+    {
+      "control": "native_boolean_schema",
+      "prior_accepted": true,
+      "new_rejected": true,
+      "reason": "Wrong actual package observation identity, exact phase inventory or enclosing interval"
+    },
+    {
+      "control": "native_forged_pack_digest",
+      "prior_accepted": true,
+      "new_rejected": true,
+      "reason": "Wrong actual package observation identity, exact phase inventory or enclosing interval"
+    },
+    {
+      "control": "native_invalid_cpu_count",
+      "prior_accepted": true,
+      "new_rejected": true,
+      "reason": "Wrong actual package observation identity, exact phase inventory or enclosing interval"
+    },
+    {
+      "control": "native_missing_required_phase",
+      "prior_accepted": true,
+      "new_rejected": true,
+      "reason": "Wrong actual package observation identity, exact phase inventory or enclosing interval"
+    },
+    {
+      "control": "native_reordered_required_phases",
+      "prior_accepted": true,
+      "new_rejected": true,
+      "reason": "Wrong actual package observation identity, exact phase inventory or enclosing interval"
+    },
+    {
+      "control": "native_renamed_required_phase",
+      "prior_accepted": true,
+      "new_rejected": true,
+      "reason": "Wrong actual package observation identity, exact phase inventory or enclosing interval"
+    },
+    {
+      "control": "native_package_exceeds_observed_build_span",
+      "prior_accepted": true,
+      "new_rejected": true,
+      "reason": "Wrong actual package observation identity, exact phase inventory or enclosing interval"
+    },
+    {
+      "control": "native_generation_marker_exceeds_enclosing_phase",
+      "prior_accepted": true,
+      "new_rejected": true,
+      "reason": "Invalid actual two-worker generation scope or occupancy"
+    },
+    {
+      "control": "native_lifecycle_process_outside_verification_step",
+      "prior_accepted": true,
+      "new_rejected": true,
+      "reason": "Lifecycle start outside actual verification step"
+    }
+  ],
+  "limits": "Detached numeric/raw marker mutations from actual #604; no prior successful run alleged invalid, no new hosted job."
+}
