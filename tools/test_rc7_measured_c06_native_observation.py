@@ -4,7 +4,7 @@ from datetime import datetime, timedelta, timezone
 import json
 import unittest
 
-from rc7_measured_c06_native_observation import ORDERS, parse
+from rc7_measured_c06_native_observation import ORDERS, PACKAGE_PHASES, parse
 from rc7_certified_sources_package import ROUTES
 
 
@@ -12,9 +12,11 @@ class TestExactNativeObservation(unittest.TestCase):
     def setUp(self):
         self.identity = dict(commit='1'*40, tree='2'*40, game_tree='3'*40,
                              engine='4.7.2.stable.official.ed1daf0bf')
-        package = dict(self.identity, schema=1, kind='rc7_native_certified',
-                       phases=[dict(phase='certified_source_generation',elapsed_ns=100)],
-                       total_elapsed_ns=100)
+        phases = [dict(phase=name,elapsed_ns=3_000_000_000 if name=='certified_source_generation' else 1_000_000)
+                  for name in PACKAGE_PHASES]
+        package = dict(self.identity, schema=1, kind='rc7_native_certified', cpu_count=4,
+                       phases=phases, total_elapsed_ns=sum(r['elapsed_ns'] for r in phases),
+                       pack_sha256='a'*64, exe_sha256='b'*64)
         self.markers = [
             '##[group]Run actions/checkout@v4',
             "##[group]Run $ErrorActionPreference = 'Stop'",

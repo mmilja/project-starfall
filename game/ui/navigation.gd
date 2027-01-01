@@ -1249,7 +1249,9 @@ func _menu(focus_settings := false) -> void:
 		_private_fit_briefing()
 		if focus_settings:
 			var button:=options.find_child("Settings",true,false) as Button
-			if button!=null:button.grab_focus()
+			if button!=null:
+				button.grab_focus()
+				if _current_ceramic():CampaignFitView.reveal_disclosure_item(_menu_scroll,button,button,true)
 		return
 	_clear()
 	if internal_practice_briefing:

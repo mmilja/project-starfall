@@ -109,6 +109,11 @@ func retry_save(scene:Node)->void:
 			scene.get_node("%NextSector").text="Replay next unlocked sector"
 			scene.get_node("%NextSector").show()
 	if scene.private_core_ui():scene._private_result_actions()
+	if Scope.cyclic_active() and result==ERR_INVALID_DATA and not scene._victory_saved:
+		scene._final_score.text=scene.private_result_summary()+"\nResult not saved · Record validation rejected this result."
+		var save_action:=scene.get_node("%SaveRetry") as Button
+		save_action.tooltip_text="Retry validation and save. This result has not been saved."
+		save_action.accessibility_description=save_action.tooltip_text
 	if scene._cyclic_result_layout():scene._focus_visible_result_action()
 
 func authorized(store:Node,snapshot:Dictionary)->bool:

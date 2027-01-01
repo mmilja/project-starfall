@@ -1,0 +1,1769 @@
+{
+  "schema": 1,
+  "repository": "mmilja/project-starfall",
+  "head_sha": "4bbc162ba4eb53173ccaa5ae76e6326be9d0db99",
+  "merge_commit_sha": "24e0e1e503d1ef5985dc4aa73d0a876d8f38f871",
+  "pr_number": 604,
+  "runs": [
+    {
+      "id": 53078535107,
+      "name": "RC7 verification reference integrity",
+      "status": "completed",
+      "conclusion": "success",
+      "jobs": [
+        {
+          "id": 164362512201,
+          "name": "source-reference-integrity (orbital_defense)",
+          "status": "completed",
+          "conclusion": "success",
+          "run_attempt": null,
+          "log_observation": {
+            "basis": "decoded_runner_log_ms",
+            "sha256_utf8": "490853c516529bbb8c3a2e06a6a19a243815930492e1031920367a75fb4e2de6",
+            "timestamp_rows": 204,
+            "first_ms": 1798771960694,
+            "last_ms": 1798772017751,
+            "group_start_ms": [
+              1798771961468,
+              1798771966351,
+              1798771967997,
+              1798771998207
+            ],
+            "reported_nonpost_step_names": [
+              "Run actions/checkout@v4",
+              "Install exact matching editor",
+              "Export isolated local pack and verify real entry and Retry",
+              "Verify both source roots per mode with independent profile directories"
+            ]
+          }
+        },
+        {
+          "id": 164362512413,
+          "name": "source-reference-integrity (final_armada)",
+          "status": "completed",
+          "conclusion": "success",
+          "run_attempt": null,
+          "log_observation": {
+            "basis": "decoded_runner_log_ms",
+            "sha256_utf8": "0a56b36421cd7ce3a93cf6665b465038ec3c7eee292d07e8ba55b41e9b9e4d50",
+            "timestamp_rows": 204,
+            "first_ms": 1798771960504,
+            "last_ms": 1798772034807,
+            "group_start_ms": [
+              1798771961102,
+              1798771964364,
+              1798771965929,
+              1798771998505
+            ],
+            "reported_nonpost_step_names": [
+              "Run actions/checkout@v4",
+              "Install exact matching editor",
+              "Export isolated local pack and verify real entry and Retry",
+              "Verify both source roots per mode with independent profile directories"
+            ]
+          }
+        },
+        {
+          "id": 164362512447,
+          "name": "source-reference-integrity (dead_colony)",
+          "status": "completed",
+          "conclusion": "success",
+          "run_attempt": null,
+          "log_observation": {
+            "basis": "decoded_runner_log_ms",
+            "sha256_utf8": "fa44efb69dc4a4440aa527727a5ff42a018eea5ab1b2caf273a755b588de9f9f",
+            "timestamp_rows": 204,
+            "first_ms": 1798771960620,
+            "last_ms": 1798772025702,
+            "group_start_ms": [
+              1798771961564,
+              1798771965079,
+              1798771966508,
+              1798771998199
+            ],
+            "reported_nonpost_step_names": [
+              "Run actions/checkout@v4",
+              "Install exact matching editor",
+              "Export isolated local pack and verify real entry and Retry",
+              "Verify both source roots per mode with independent profile directories"
+            ]
+          }
+        },
+        {
+          "id": 164362512583,
+          "name": "source-reference-integrity (crimson_nebula)",
+          "status": "completed",
+          "conclusion": "success",
+          "run_attempt": null,
+          "log_observation": {
+            "basis": "decoded_runner_log_ms",
+            "sha256_utf8": "a98f096b24da11cc7cc259e8fbb153354dbc08ed116ebb520f342d60f2c19ccd",
+            "timestamp_rows": 204,
+            "first_ms": 1798771968129,
+            "last_ms": 1798772026086,
+            "group_start_ms": [
+              1798771969648,
+              1798771972663,
+              1798771974677,
+              1798772000587
+            ],
+            "reported_nonpost_step_names": [
+              "Run actions/checkout@v4",
+              "Install exact matching editor",
+              "Export isolated local pack and verify real entry and Retry",
+              "Verify both source roots per mode with independent profile directories"
+            ]
+          }
+        },
+        {
+          "id": 164362512596,
+          "name": "source-reference-integrity (the_hive)",
+          "status": "completed",
+          "conclusion": "success",
+          "run_attempt": null,
+          "log_observation": {
+            "basis": "decoded_runner_log_ms",
+            "sha256_utf8": "3239d8083145f0f63e2209d4b97bb40e08dc58c3573106b35b295aa88014b672",
+            "timestamp_rows": 204,
+            "first_ms": 1798771960474,
+            "last_ms": 1798772038577,
+            "group_start_ms": [
+              1798771961065,
+              1798771964491,
+              1798771966100,
+              1798771996371
+            ],
+            "reported_nonpost_step_names": [
+              "Run actions/checkout@v4",
+              "Install exact matching editor",
+              "Export isolated local pack and verify real entry and Retry",
+              "Verify both source roots per mode with independent profile directories"
+            ]
+          }
+        },
+        {
+          "id": 164362512625,
+          "name": "source-reference-integrity (event_horizon)",
+          "status": "completed",
+          "conclusion": "success",
+          "run_attempt": null,
+          "log_observation": {
+            "basis": "decoded_runner_log_ms",
+            "sha256_utf8": "52edf6c6d5d967ee979865d0daf8159063c6d4a15ae4098b64b15f465a29d8b5",
+            "timestamp_rows": 204,
+            "first_ms": 1798771961184,
+            "last_ms": 1798772039947,
+            "group_start_ms": [
+              1798771961906,
+              1798771972379,
+              1798771973995,
+              1798772001114
+            ],
+            "reported_nonpost_step_names": [
+              "Run actions/checkout@v4",
+              "Install exact matching editor",
+              "Export isolated local pack and verify real entry and Retry",
+              "Verify both source roots per mode with independent profile directories"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": 53078535109,
+      "name": "Windows playtest",
+      "status": "completed",
+      "conclusion": "success",
+      "jobs": [
+        {
+          "id": 164362512824,
+          "name": "windows-playtest",
+          "status": "completed",
+          "conclusion": "success",
+          "run_attempt": null,
+          "log_observation": {
+            "basis": "decoded_runner_log_ms",
+            "sha256_utf8": "029748839cfc34f5c914adad182f49eb734b7b5cd235664cc6a55c0c8df36c49",
+            "timestamp_rows": 3953,
+            "first_ms": 1798771960543,
+            "last_ms": 1798772023508,
+            "group_start_ms": [
+              1798771961445,
+              1798771969943,
+              1798771985652,
+              1798771987076,
+              1798771987772,
+              1798772008105,
+              1798772021086
+            ],
+            "reported_nonpost_step_names": [
+              "Run actions/checkout@v4",
+              "Validate exact head and select focused checks",
+              "Cache pinned Godot console editor",
+              "Install or verify matching Godot editor (no export template)",
+              "Import and compile current game source",
+              "Run existing critical and changed-scope checks",
+              "Record exact required fast-gate outcome"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": 53078535116,
+      "name": "RC7 predecessor layout parity",
+      "status": "completed",
+      "conclusion": "success",
+      "jobs": [
+        {
+          "id": 164362511708,
+          "name": "historical-layout-and-root-parity (the_hive)",
+          "status": "completed",
+          "conclusion": "success",
+          "run_attempt": null,
+          "log_observation": {
+            "basis": "decoded_runner_log_ms",
+            "sha256_utf8": "356e61f835f7054ac98a5fb6173ff1bb2aa2a638b1716ac9c49e81cc1de3609e",
+            "timestamp_rows": 438,
+            "first_ms": 1798771979043,
+            "last_ms": 1798772372818,
+            "group_start_ms": [
+              1798771980512,
+              1798771984681,
+              1798771987294,
+              1798771989460,
+              1798772040206
+            ],
+            "reported_nonpost_step_names": [
+              "Run actions/checkout@v4",
+              "Run actions/checkout@v4",
+              "Install exact matching editor",
+              "Export exact isolated baseline and candidate packs locally",
+              "Independently rederive historical layouts and compare every certified root"
+            ]
+          }
+        },
+        {
+          "id": 164362511890,
+          "name": "historical-layout-and-root-parity (dead_colony)",
+          "status": "completed",
+          "conclusion": "success",
+          "run_attempt": null,
+          "log_observation": {
+            "basis": "decoded_runner_log_ms",
+            "sha256_utf8": "44e4c2dbfbcec00451c226ace5cff78fd8cb6c7b9e5248fb76cc2f8490fdface",
+            "timestamp_rows": 418,
+            "first_ms": 1798771960349,
+            "last_ms": 1798772342179,
+            "group_start_ms": [
+              1798771960989,
+              1798771964290,
+              1798771967270,
+              1798771968818,
+              1798772032620
+            ],
+            "reported_nonpost_step_names": [
+              "Run actions/checkout@v4",
+              "Run actions/checkout@v4",
+              "Install exact matching editor",
+              "Export exact isolated baseline and candidate packs locally",
+              "Independently rederive historical layouts and compare every certified root"
+            ]
+          }
+        },
+        {
+          "id": 164362511921,
+          "name": "historical-layout-and-root-parity (final_armada)",
+          "status": "completed",
+          "conclusion": "success",
+          "run_attempt": null,
+          "log_observation": {
+            "basis": "decoded_runner_log_ms",
+            "sha256_utf8": "7012b2aa6fb17c35ed2e97307272fd4331056e37e07a19a184d1d8678e447247",
+            "timestamp_rows": 432,
+            "first_ms": 1798771979980,
+            "last_ms": 1798772321957,
+            "group_start_ms": [
+              1798771980980,
+              1798771984554,
+              1798771990018,
+              1798771991724,
+              1798772039688
+            ],
+            "reported_nonpost_step_names": [
+              "Run actions/checkout@v4",
+              "Run actions/checkout@v4",
+              "Install exact matching editor",
+              "Export exact isolated baseline and candidate packs locally",
+              "Independently rederive historical layouts and compare every certified root"
+            ]
+          }
+        },
+        {
+          "id": 164362511979,
+          "name": "historical-layout-and-root-parity (crimson_nebula)",
+          "status": "completed",
+          "conclusion": "success",
+          "run_attempt": null,
+          "log_observation": {
+            "basis": "decoded_runner_log_ms",
+            "sha256_utf8": "7ada21270ed1131ebb3ebe51faa71e5010825e2cd064a6e1351cffe9241420ba",
+            "timestamp_rows": 434,
+            "first_ms": 1798771964189,
+            "last_ms": 1798772329668,
+            "group_start_ms": [
+              1798771964954,
+              1798771968610,
+              1798771971783,
+              1798771973342,
+              1798772022736
+            ],
+            "reported_nonpost_step_names": [
+              "Run actions/checkout@v4",
+              "Run actions/checkout@v4",
+              "Install exact matching editor",
+              "Export exact isolated baseline and candidate packs locally",
+              "Independently rederive historical layouts and compare every certified root"
+            ]
+          }
+        },
+        {
+          "id": 164362512001,
+          "name": "historical-layout-and-root-parity (event_horizon)",
+          "status": "completed",
+          "conclusion": "success",
+          "run_attempt": null,
+          "log_observation": {
+            "basis": "decoded_runner_log_ms",
+            "sha256_utf8": "1e3993564bdcfece58ba652fcf01dd9da574c72016ecd5692f1983a9ead99bf2",
+            "timestamp_rows": 444,
+            "first_ms": 1798771960918,
+            "last_ms": 1798772387272,
+            "group_start_ms": [
+              1798771962093,
+              1798771968171,
+              1798771971801,
+              1798771973222,
+              1798772031805
+            ],
+            "reported_nonpost_step_names": [
+              "Run actions/checkout@v4",
+              "Run actions/checkout@v4",
+              "Install exact matching editor",
+              "Export exact isolated baseline and candidate packs locally",
+              "Independently rederive historical layouts and compare every certified root"
+            ]
+          }
+        },
+        {
+          "id": 164362512061,
+          "name": "historical-layout-and-root-parity (orbital_defense)",
+          "status": "completed",
+          "conclusion": "success",
+          "run_attempt": null,
+          "log_observation": {
+            "basis": "decoded_runner_log_ms",
+            "sha256_utf8": "263832e153aafc272427aa22486aa24eabbadd60ff13df7b35528097528c6c58",
+            "timestamp_rows": 422,
+            "first_ms": 1798771961223,
+            "last_ms": 1798772153320,
+            "group_start_ms": [
+              1798771961816,
+              1798771966085,
+              1798771971722,
+              1798771973034,
+              1798772026882
+            ],
+            "reported_nonpost_step_names": [
+              "Run actions/checkout@v4",
+              "Run actions/checkout@v4",
+              "Install exact matching editor",
+              "Export exact isolated baseline and candidate packs locally",
+              "Independently rederive historical layouts and compare every certified root"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": 53078535137,
+      "name": "RC7 native lifecycle benchmark",
+      "status": "completed",
+      "conclusion": "success",
+      "jobs": [
+        {
+          "id": 164362512227,
+          "name": "native-lifecycle (expert)",
+          "status": "completed",
+          "conclusion": "success",
+          "run_attempt": null,
+          "log_observation": {
+            "basis": "decoded_runner_log_ms",
+            "sha256_utf8": "57a11b104ebc35dcb98a58da834c321c32c9ecac6faaef9798ae54e5213bb3ed",
+            "timestamp_rows": 542,
+            "first_ms": 1798771961037,
+            "last_ms": 1798772245408,
+            "group_start_ms": [
+              1798771962066,
+              1798771971328,
+              1798771974231,
+              1798771974559,
+              1798771981268,
+              1798772044404,
+              1798772045118,
+              1798772091738,
+              1798772240271
+            ],
+            "reported_nonpost_step_names": [
+              "Run actions/checkout@v4",
+              "Install exact matching console editor",
+              "Validate requested comparison revision",
+              "Run actions/checkout@v4",
+              "Build prior verified comparison commit locally",
+              "Verify pinned generated profile",
+              "Build exact local-only candidate pack; verify actual entry and Retry",
+              "Compare two matched routes on same graphical Windows runner",
+              "Run actions/upload-artifact@v4"
+            ]
+          }
+        },
+        {
+          "id": 164362512590,
+          "name": "native-lifecycle (bullet_campaign)",
+          "status": "completed",
+          "conclusion": "success",
+          "run_attempt": null,
+          "log_observation": {
+            "basis": "decoded_runner_log_ms",
+            "sha256_utf8": "b6141d07bb08b76ba50b95c25da149eeb216d001bee477ad8d78fb7fcdf3871e",
+            "timestamp_rows": 569,
+            "first_ms": 1798771961437,
+            "last_ms": 1798772317995,
+            "group_start_ms": [
+              1798771962572,
+              1798771972969,
+              1798771975627,
+              1798771976059,
+              1798771983621,
+              1798772049699,
+              1798772050514,
+              1798772107872,
+              1798772311724
+            ],
+            "reported_nonpost_step_names": [
+              "Run actions/checkout@v4",
+              "Install exact matching console editor",
+              "Validate requested comparison revision",
+              "Run actions/checkout@v4",
+              "Build prior verified comparison commit locally",
+              "Verify pinned generated profile",
+              "Build exact local-only candidate pack; verify actual entry and Retry",
+              "Compare two matched routes on same graphical Windows runner",
+              "Run actions/upload-artifact@v4"
+            ]
+          }
+        },
+        {
+          "id": 164362512623,
+          "name": "native-lifecycle (normal)",
+          "status": "completed",
+          "conclusion": "success",
+          "run_attempt": null,
+          "log_observation": {
+            "basis": "decoded_runner_log_ms",
+            "sha256_utf8": "2afa0702a3b2fa2185f93292fc8057564d2248e7794c39825b0587f04d7886bd",
+            "timestamp_rows": 1560,
+            "first_ms": 1798771961514,
+            "last_ms": 1798772799770,
+            "group_start_ms": [
+              1798771962664,
+              1798771972433,
+              1798771974860,
+              1798771975294,
+              1798771982019,
+              1798772048460,
+              1798772049447,
+              1798772103746,
+              1798772320553,
+              1798772491205,
+              1798772552833,
+              1798772563672,
+              1798772591324,
+              1798772599443,
+              1798772612572,
+              1798772633854,
+              1798772654303,
+              1798772672810,
+              1798772682617,
+              1798772699373,
+              1798772713747,
+              1798772780605,
+              1798772791462
+            ],
+            "reported_nonpost_step_names": [
+              "Run actions/checkout@v4",
+              "Install exact matching console editor",
+              "Validate requested comparison revision",
+              "Run actions/checkout@v4",
+              "Build prior verified comparison commit locally",
+              "Verify pinned generated profile",
+              "Build exact local-only candidate pack; verify actual entry and Retry",
+              "Compare two matched routes on same graphical Windows runner",
+              "Capture actual result, Lab and late Normal briefing panels",
+              "Verify native nonbanking results and locked alternate presets",
+              "Capture actual high-scale practice HUD and contact feedback",
+              "Verify native pointer wheel over settings sliders",
+              "Capture actual current boss salvage choice panels",
+              "Capture actual visible salvage effects at all four scales",
+              "Capture actual locked alternate preset presentation",
+              "Capture actual first-open warning preview after saved preference changes",
+              "Capture actual rebuilt comparison keyboard and controller reading",
+              "Capture actual reserved control conflict feedback",
+              "Capture actual mixed-input salvage identities",
+              "Capture actual Hive rig carrier and falling capsule captions",
+              "Match actual long fitting preset navigation and bounded native captures",
+              "Verify actual typed and native clipboard Lab seed overflow rejection",
+              "Run actions/upload-artifact@v4"
+            ]
+          }
+        },
+        {
+          "id": 164362512680,
+          "name": "native-lifecycle (expert_bullet_campaign)",
+          "status": "completed",
+          "conclusion": "success",
+          "run_attempt": null,
+          "log_observation": {
+            "basis": "decoded_runner_log_ms",
+            "sha256_utf8": "264899514f47c2ab9516d2b0e015bc622e1e308cb079378a1a17dc9f7870cd72",
+            "timestamp_rows": 560,
+            "first_ms": 1798771960621,
+            "last_ms": 1798772299567,
+            "group_start_ms": [
+              1798771961506,
+              1798771969694,
+              1798771971814,
+              1798771972210,
+              1798771978673,
+              1798772036300,
+              1798772037016,
+              1798772089243,
+              1798772294603
+            ],
+            "reported_nonpost_step_names": [
+              "Run actions/checkout@v4",
+              "Install exact matching console editor",
+              "Validate requested comparison revision",
+              "Run actions/checkout@v4",
+              "Build prior verified comparison commit locally",
+              "Verify pinned generated profile",
+              "Build exact local-only candidate pack; verify actual entry and Retry",
+              "Compare two matched routes on same graphical Windows runner",
+              "Run actions/upload-artifact@v4"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": 53078535218,
+      "name": "RC7 exported menu UI checks",
+      "status": "completed",
+      "conclusion": "success",
+      "jobs": [
+        {
+          "id": 164362512347,
+          "name": "menu-ui",
+          "status": "completed",
+          "conclusion": "success",
+          "run_attempt": null,
+          "log_observation": {
+            "basis": "decoded_runner_log_ms",
+            "sha256_utf8": "ac1cf5587bec9d13c7d68fd76f5ad64c29154ccedb65b335e3333026b610935a",
+            "timestamp_rows": 2675,
+            "first_ms": 1798771960639,
+            "last_ms": 1798772367297,
+            "group_start_ms": [
+              1798771961212,
+              1798771965031,
+              1798771966795,
+              1798771988040,
+              1798772058289,
+              1798772066291,
+              1798772073922,
+              1798772075412,
+              1798772082017,
+              1798772083502,
+              1798772086480,
+              1798772087966,
+              1798772114697,
+              1798772144502,
+              1798772161676,
+              1798772167073,
+              1798772172001,
+              1798772173107,
+              1798772175894,
+              1798772176350,
+              1798772186383,
+              1798772187687,
+              1798772189826,
+              1798772190560,
+              1798772191294,
+              1798772196879,
+              1798772207584,
+              1798772212140,
+              1798772218652,
+              1798772224885,
+              1798772227302,
+              1798772236796,
+              1798772256393,
+              1798772259368,
+              1798772262994,
+              1798772264479,
+              1798772340831,
+              1798772363725
+            ],
+            "reported_nonpost_step_names": [
+              "Run actions/checkout@v4",
+              "Install exact matching editor",
+              "Export isolated local pack and verify real entry and Retry",
+              "Verify actual focus, tabs, Hangar and UI scale contracts",
+              "Verify actual locked alternate presets never retain stale fit presentation",
+              "Verify first-open warning preview uses current saved settings",
+              "Verify actual specialist secondary path effects",
+              "Verify actual rebuilt comparison reading after Settings",
+              "Verify actual four-scale missile preview tradeoffs",
+              "Verify actual reserved control conflict and cancellation",
+              "Verify actual four-scale utility preview effects",
+              "Verify repeated physical acceptance during actual pending preparation",
+              "Verify actual nonbanking results and locked alternate presets",
+              "Verify actual muted audition and roadmap focus and unavailable Stock comparison",
+              "Verify actual Relay Pod pulse-fan path preview",
+              "Verify actual admitted Induction travel cap and speed preview",
+              "Verify actual settings slider preview and persistence",
+              "Verify live console identity, practice, pause and binding captions",
+              "Verify current and legacy console backdrop branches",
+              "Verify actual settings slider wheel ownership at all scales",
+              "Verify optional fitting sidecar retry after actual isolated write failure",
+              "Verify actual current nine-beat practice and prompt changes",
+              "Verify identical synthesized sound cues",
+              "Verify generated cue residency and independent playback lifetime",
+              "Verify live combat presentation and profile isolation",
+              "Verify real current Lab and campaign recovery captions",
+              "Verify actual current ranked Rail moved-carrier contact",
+              "Verify actual loaned Standard Rig physical rank-five pickup timing",
+              "Verify genuine current Hive rig carrier and recovery captions",
+              "Verify genuine current boss salvage choice presentation",
+              "Verify actual Results continuous reading across keyboard and controller scales",
+              "Verify actual current stationary Expert terminal exposure contact",
+              "Verify genuine current boss salvage effects for keyboard, controller and pointer",
+              "Verify actual mixed-input salvage preview and confirm identities",
+              "Verify actual four-scale secondary tradeoff details",
+              "Verify all equipment recovery roadmap rows remain readable by keyboard and controller",
+              "Verify genuine long fitting presets remain bounded, distinguishable and accessible",
+              "Verify actual isolated Lab rejects silently truncated seed input"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": 53078535240,
+      "name": "RC7 certified native entry",
+      "status": "completed",
+      "conclusion": "success",
+      "jobs": [
+        {
+          "id": 164362513071,
+          "name": "native-certified-entry",
+          "status": "completed",
+          "conclusion": "success",
+          "run_attempt": null,
+          "log_observation": {
+            "basis": "decoded_runner_log_ms",
+            "sha256_utf8": "100bd9ce5cbd6cab88e98f5d31d294463b85f2169e3b61609c8ac8b7c151877c",
+            "timestamp_rows": 413,
+            "first_ms": 1798771960408,
+            "last_ms": 1798772954070,
+            "group_start_ms": [
+              1798771961401,
+              1798771970357,
+              1798771981434,
+              1798771982175,
+              1798772456039,
+              1798772950695
+            ],
+            "reported_nonpost_step_names": [
+              "Run actions/checkout@v4",
+              "Install exact Godot editor and export template",
+              "Verify pinned generated profile",
+              "Build a single exact local native certified package",
+              "Verify four-mode real entry and fallback on the same pack",
+              "Run actions/upload-artifact@v4"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": 53078535305,
+      "name": "Windows full playtest",
+      "status": "completed",
+      "conclusion": "success",
+      "jobs": [
+        {
+          "id": 164362513739,
+          "name": "windows-package",
+          "status": "completed",
+          "conclusion": "success",
+          "run_attempt": null,
+          "log_observation": {
+            "basis": "decoded_runner_log_ms",
+            "sha256_utf8": "923603da70792ccec3177b1b961c6892b7e112773b8ed6bd65631bd14b9e050f",
+            "timestamp_rows": 7285,
+            "first_ms": 1798771960941,
+            "last_ms": 1798772416330,
+            "group_start_ms": [
+              1798771961764,
+              1798771969618,
+              1798771977641,
+              1798772009771,
+              1798772202857,
+              1798772204156,
+              1798772242452,
+              1798772254478,
+              1798772257485,
+              1798772258821,
+              1798772262283,
+              1798772265272,
+              1798772268731,
+              1798772271722,
+              1798772275645,
+              1798772279674,
+              1798772284536,
+              1798772288001,
+              1798772291458,
+              1798772317871,
+              1798772321246,
+              1798772324527,
+              1798772327809,
+              1798772331362,
+              1798772334540,
+              1798772337744,
+              1798772340921,
+              1798772345684,
+              1798772348860,
+              1798772352230,
+              1798772355504,
+              1798772358985,
+              1798772362168,
+              1798772366196,
+              1798772369593,
+              1798772373060,
+              1798772376699,
+              1798772401797,
+              1798772404985,
+              1798772408437,
+              1798772411709
+            ],
+            "reported_nonpost_step_names": [
+              "Run actions/checkout@v4",
+              "Install matching Godot editor and Windows export template",
+              "Package the playtest",
+              "Verify ordinary extracted Core entry, migration, settings and Lab",
+              "Upload current Core native proof and captures (no game archive)",
+              "Verify T02 actual finite source opportunity bounds on Windows",
+              "Verify R47 actual lethal-source contract and finite authored variants",
+              "Verify R48a actual owned source metadata and exact muzzle origin",
+              "Verify cyclic flight source and continuous return contract",
+              "Verify actual recurring actors, source attacks and formation retirement",
+              "Verify exact authored sweep pose reuse and reference fallbacks",
+              "Verify actual cyclic contact admission and fresh attack windows",
+              "Verify S02 finite class plan and actual existing role sources",
+              "Verify S04 actual finite evasive variants and rare-rank collision",
+              "Verify S05 actual existing support source lifecycle and reserve parity",
+              "Verify S06 volatile physical lethal source and actual weapon paths",
+              "Verify S07 actual scoped commander order lifecycle",
+              "Verify S08 source-derived strategic branch envelopes and maximum reserve",
+              "Verify S09 actual four-mode source grammar and recovery migration",
+              "Verify S09a actual finite escaped reinforcement reserve",
+              "Verify S09b actual protected convoy and physical hazard source",
+              "Verify S09c1 actual finite primary equipment signature",
+              "Verify S09c2 actual equipment demonstration recovery authority",
+              "Verify S09c3 actual finite split and heavy signatures",
+              "Verify S09c4 actual sustained Threadbeam signature",
+              "Verify S09c5 actual secondary anchor and returning disc",
+              "Verify S09c5 actual migrated Colony secondary recovery",
+              "Verify S09c6 actual pod and dart source signatures",
+              "Verify S09c6 actual migrated Armada dart recovery",
+              "Verify S09c7 actual rack and interceptor signatures",
+              "Verify S09c7 actual migrated Hive interceptor recovery",
+              "Verify S09c8 actual rail penetrating small hull",
+              "Verify S09c8 actual authored Colony rail recovery",
+              "Verify S09c9 actual terminal demonstration salvage",
+              "Verify S09c10 actual multi-demo composition",
+              "Verify S09c11 actual equipment catalog",
+              "Verify S09e1 actual Expert armored",
+              "Verify S09e2 actual Expert Rook",
+              "Verify S09e3 actual Expert command",
+              "Verify S09f1 actual finite Rook cadence",
+              "Verify R48b source-derived physical world fixtures"
+            ]
+          }
+        },
+        {
+          "id": 164362513899,
+          "name": "windows-legacy",
+          "status": "completed",
+          "conclusion": "success",
+          "run_attempt": null,
+          "log_observation": {
+            "basis": "decoded_runner_log_ms",
+            "sha256_utf8": "e6536b73ed4d33112a1b6caffba94fe47f03e5768d514a390395d2af2536ff05",
+            "timestamp_rows": 4119,
+            "first_ms": 1798772021789,
+            "last_ms": 1798772471218,
+            "group_start_ms": [
+              1798772022527,
+              1798772030222,
+              1798772031984,
+              1798772051604,
+              1798772055841,
+              1798772128369,
+              1798772148541,
+              1798772180697,
+              1798772212397,
+              1798772259894,
+              1798772295093,
+              1798772333793,
+              1798772364067
+            ],
+            "reported_nonpost_step_names": [
+              "Run actions/checkout@v4",
+              "Install matching Godot editor",
+              "Import source project on this runner",
+              "Exercise K01 formation fixtures",
+              "Verify R16 actual private Core balance baseline on Windows",
+              "Verify R17 actual finite dynamic templates and real priced route on Windows",
+              "Verify R18 actual Orbital duration and dynamic pressure on Windows",
+              "Verify R19 actual Colony duration, paid gantries and safe crossings on Windows",
+              "Verify R20 actual Crimson extended duration and marked re-entry on Windows",
+              "Verify R21 actual Hive duration and coordinated formation pressure on Windows",
+              "Verify R22 actual Horizon duration and physical Lens source on Windows",
+              "Verify R23 actual Armada duration and conditional fleet orders on Windows",
+              "Verify N02 measured Dead Colony pacing on Windows"
+            ]
+          }
+        },
+        {
+          "id": 164362513937,
+          "name": "windows-rc3-horizon-armada",
+          "status": "completed",
+          "conclusion": "success",
+          "run_attempt": null,
+          "log_observation": {
+            "basis": "decoded_runner_log_ms",
+            "sha256_utf8": "a81271f26bc15cfe7a5d122c7d315f1cbd0cd2315d46788d305935bf17bf72a3",
+            "timestamp_rows": 3818,
+            "first_ms": 1798772027926,
+            "last_ms": 1798772527737,
+            "group_start_ms": [
+              1798772029691,
+              1798772038752,
+              1798772040577,
+              1798772061291,
+              1798772154068,
+              1798772246436,
+              1798772338716,
+              1798772358234,
+              1798772368032,
+              1798772470519
+            ],
+            "reported_nonpost_step_names": [
+              "Run actions/checkout@v4",
+              "Install matching Godot editor",
+              "Import source project on this runner",
+              "Verify S14a actual Horizon strategic campaign on Windows",
+              "Verify S14b actual Horizon finite return on Windows",
+              "Verify S14c actual Horizon utility recovery on Windows",
+              "Verify T09 actual four-mode rank cap dispatch and visual rows on Windows",
+              "Verify T10 actual rare physical maximum tier collection on Windows",
+              "Verify S19b current strategic Lab representative mode 3 on Windows",
+              "Verify V23 production model roster, sector 5, all four modes"
+            ]
+          }
+        },
+        {
+          "id": 164362513971,
+          "name": "windows-rc2-integration",
+          "status": "completed",
+          "conclusion": "success",
+          "run_attempt": null,
+          "log_observation": {
+            "basis": "decoded_runner_log_ms",
+            "sha256_utf8": "86ed49914920a34f2960bfa4b1140184828f55413412b2d901f9a8d263512d9a",
+            "timestamp_rows": 4828,
+            "first_ms": 1798772039423,
+            "last_ms": 1798772353407,
+            "group_start_ms": [
+              1798772040696,
+              1798772050056,
+              1798772051760,
+              1798772069303,
+              1798772265982,
+              1798772274742
+            ],
+            "reported_nonpost_step_names": [
+              "Run actions/checkout@v4",
+              "Install matching Godot editor",
+              "Import source project on this runner",
+              "Verify explicit production Core source entry and no legacy write",
+              "Verify S09d1 actual Normal rank carry and atomic retry on Windows",
+              "Verify S13b2 and S13c actual Hive linked return and physical demonstration on Windows"
+            ]
+          }
+        },
+        {
+          "id": 164362513989,
+          "name": "windows-core-mode-presentation",
+          "status": "completed",
+          "conclusion": "success",
+          "run_attempt": null,
+          "log_observation": {
+            "basis": "decoded_runner_log_ms",
+            "sha256_utf8": "b63e057b9d77e53fa13fcf7e71c24c5e732ee73e5a860b9ebc1bf0042fd2f8c1",
+            "timestamp_rows": 4151,
+            "first_ms": 1798772029538,
+            "last_ms": 1798772514537,
+            "group_start_ms": [
+              1798772030211,
+              1798772039111,
+              1798772041201,
+              1798772061094,
+              1798772084253,
+              1798772144491,
+              1798772184983,
+              1798772281050,
+              1798772376852,
+              1798772381997,
+              1798772388605,
+              1798772393896,
+              1798772440353,
+              1798772446870,
+              1798772456796,
+              1798772463188,
+              1798772467731,
+              1798772481365,
+              1798772509343,
+              1798772511105
+            ],
+            "reported_nonpost_step_names": [
+              "Run actions/checkout@v4",
+              "Install matching Godot editor",
+              "Import source project on this runner",
+              "Verify V21 actual same-duration Bullet wing cadence source proof",
+              "Verify V21 actual faster wing volley commitments on all six Bullet routes",
+              "Verify V22 independently authored hybrid density and source receipt",
+              "Verify V22 actual hybrid defense and bounded lateral witnesses",
+              "Verify V22 actual hybrid wing volleys and whole route clears",
+              "Verify R11 actual six private sector backgrounds on Windows",
+              "Verify cold backdrop resource residency in every sector",
+              "Verify R12 actual six weapon tier art and firing on Windows",
+              "Verify R13 actual physical recovery position and collection on Windows",
+              "Verify R14 actual physical carrier capsule and cold bank on Windows",
+              "Verify R15 actual private audio feedback and mute parity on Windows",
+              "Verify RC7 original soundtrack and distinct audio cues on Windows",
+              "Verify RC7 actual sector and flagship audio transitions on Windows",
+              "Verify B03 private visual controls and mode parity on Windows",
+              "Verify N01 matched Bastion flank comparison on Windows",
+              "Verify N03 Normal director qualification contract on Windows",
+              "Verify T02 extended deterministic rank recovery on Windows"
+            ]
+          }
+        },
+        {
+          "id": 164362514022,
+          "name": "windows-core",
+          "status": "completed",
+          "conclusion": "success",
+          "run_attempt": null,
+          "log_observation": {
+            "basis": "decoded_runner_log_ms",
+            "sha256_utf8": "497e388ecad593a43e99bbe2f261c95e2edf67dfaf7a8178475bb4190185012a",
+            "timestamp_rows": 5125,
+            "first_ms": 1798772043079,
+            "last_ms": 1798772593396,
+            "group_start_ms": [
+              1798772043949,
+              1798772054530,
+              1798772056905,
+              1798772077956,
+              1798772079684,
+              1798772084133,
+              1798772088451,
+              1798772090057,
+              1798772095104,
+              1798772099780,
+              1798772104663,
+              1798772109337,
+              1798772114217,
+              1798772118810,
+              1798772123581,
+              1798772143913,
+              1798772148609,
+              1798772157559,
+              1798772162230,
+              1798772166810,
+              1798772204090,
+              1798772213440,
+              1798772214954,
+              1798772219054,
+              1798772223252,
+              1798772227631,
+              1798772232016,
+              1798772237431,
+              1798772243316,
+              1798772248082,
+              1798772249778,
+              1798772256234,
+              1798772259898,
+              1798772261698,
+              1798772276813,
+              1798772297137,
+              1798772301934,
+              1798772327597,
+              1798772332659,
+              1798772340595,
+              1798772345272,
+              1798772349019,
+              1798772353879,
+              1798772358559,
+              1798772363218,
+              1798772368355,
+              1798772373015,
+              1798772377597,
+              1798772382472,
+              1798772387519,
+              1798772392467,
+              1798772397047,
+              1798772401439,
+              1798772406017,
+              1798772410404,
+              1798772414799,
+              1798772425069,
+              1798772462964,
+              1798772474442,
+              1798772485262,
+              1798772492196,
+              1798772502614,
+              1798772510185,
+              1798772515425,
+              1798772520485,
+              1798772524896,
+              1798772530145,
+              1798772534558,
+              1798772540258,
+              1798772545874,
+              1798772551871,
+              1798772569741,
+              1798772575645,
+              1798772579972,
+              1798772583911
+            ],
+            "reported_nonpost_step_names": [
+              "Run actions/checkout@v4",
+              "Install matching Godot editor",
+              "Import source project on this runner",
+              "Verify R40a isolated legacy migration and original preservation",
+              "Verify C01 internal tier survival and terminal settlement on Windows",
+              "Verify C02 internal passive shield and collision order on Windows",
+              "Verify C03 deterministic adaptive recovery policy on Windows",
+              "Verify C04 internal Orbital adaptive pickups on Windows",
+              "Verify C05 internal fresh attempt seeds and Retry on Windows",
+              "Verify C06 internal Core Pulse and Spreader profiles on Windows",
+              "Verify C07 internal Flare Cannon profile and launch snapshots on Windows",
+              "Verify C08 internal Warden profile and centered balance hold on Windows",
+              "Verify C09 internal Threadbeam precision and eligible mines on Windows",
+              "Verify C10 internal Crossline alternation and fitting cue on Windows",
+              "Verify C11 matched internal Bastion comparison on Windows",
+              "Verify C12 guarded Classic layout on Windows",
+              "Script C12 on the native Windows display backend",
+              "Verify C13 guarded Core controls and truthful feedback on Windows",
+              "Verify C14 optional internal Core practice on Windows",
+              "Verify V16 actual first-entry equipment sources and fitting previews on Windows",
+              "Verify Q15 isolated shared Hangar presentations on Windows",
+              "Verify bounded cosmetic tier visual cache parity on Windows",
+              "Verify C15 immutable score and Core terminal evidence on Windows",
+              "Verify C16 frozen Core profile transaction on Windows",
+              "Verify C17 Core goal and Legacy reflect compatibility on Windows",
+              "Verify C18 internal campaign recovery handoff on Windows",
+              "Verify N04 authenticated Normal campaign handoff on Windows",
+              "Verify N05 versioned Core mode records and save migration on Windows",
+              "Verify immutable Expert saved proof and record price parity",
+              "Verify C19 source-priced quarter pressure and geometry on Windows",
+              "Verify C20 deterministic exact manifest planner on Windows",
+              "Verify AH08 malformed private pressure manifests fail closed",
+              "Verify exact certified graph round trip and fail-closed mutations",
+              "Verify hardened paced source and actual complete private campaign on Windows",
+              "Verify AH09 isolated hardened private human playtest",
+              "Verify C21 guarded live WaveDirector debit and settlement on Windows",
+              "Verify C22 internal Dead Colony qualification matrix on Windows",
+              "Verify C23 live recovery and actual tactical proof binding on Windows",
+              "Verify C24 cohesive internal Core briefing and loaner matrix on Windows",
+              "Verify E01 independent Missile Burst rank ledger on Windows",
+              "Verify E02 Sweep Disc specialization profile table on Windows",
+              "Verify E02 Sweep Disc specialization on Windows",
+              "Verify E03 Warden Rack guidance on Windows",
+              "Verify E04 Relay Pod timing on Windows",
+              "Verify E05 Rail Capacitor timing on Windows",
+              "Verify E06 paid Interceptor geometry on Windows",
+              "Verify E07 Signal Dart eligible mark on Windows",
+              "Verify E08 Anchor Shot placement on Windows",
+              "Verify E09 utility proof ledger and actual pickup/steering on Windows",
+              "Verify E10 Focus Lens projectile snapshots on Windows",
+              "Verify E11 Vector Lens actual movement snapshots on Windows",
+              "Verify E12 finite passive shield cap three and reach on Windows",
+              "Verify E13 Induction paid projectile travel on Windows",
+              "Verify E14 Flux physical adaptive pickup timing on Windows",
+              "Verify E15 Supply Cell finite ammo pickup on Windows",
+              "Verify E17r selected cap-three Core fitting on Windows",
+              "Verify B01 actual matched-duration Bullet Hell private pressure on Windows",
+              "Verify B02 independent qualified Bullet Hell and separate records on Windows",
+              "Verify R08 cold authentic Normal mode access on Windows",
+              "Verify R09 actual private threat provenance and effect parity on Windows",
+              "Verify R10 actual private role art and authored arrivals on Windows",
+              "Verify V03 stable materialized enemy model provenance",
+              "Verify V04 actual single-shot Picket and canceled commitment",
+              "Verify V05 actual Bulwark flank screen and cancellation",
+              "Verify V06 actual finite Colony roles and reserved sources",
+              "Verify V07 actual Ghostwing endpoint fan and cancellation",
+              "Verify V08 actual Brood Carrier source and child commitment",
+              "Verify V09 actual Dreadnought finite fitted ports",
+              "Verify V09 actual Wellwright fitted lens pulses",
+              "Verify actual Wellwright field pulses each admit one contact",
+              "Verify V25 exact physical Horizon tether coverage and unchanged prices",
+              "Verify V26 actual source-only artwork fitted to unchanged collision footprint",
+              "Verify V23 pairwise color-independent actual-size hull recognition",
+              "Verify V09 all 24 unique imported roster hulls",
+              "Verify V09b actual existing finite roles"
+            ]
+          }
+        },
+        {
+          "id": 164362514034,
+          "name": "windows-expert-late",
+          "status": "completed",
+          "conclusion": "success",
+          "run_attempt": null,
+          "log_observation": {
+            "basis": "decoded_runner_log_ms",
+            "sha256_utf8": "562477a0c285b97463bf412ac9e0f2e729dd1e879006c8dc8bd39f61e6cdf5ea",
+            "timestamp_rows": 3925,
+            "first_ms": 1798772302606,
+            "last_ms": 1798772705401,
+            "group_start_ms": [
+              1798772303332,
+              1798772311355,
+              1798772313179,
+              1798772333179,
+              1798772482993,
+              1798772647317
+            ],
+            "reported_nonpost_step_names": [
+              "Run actions/checkout@v4",
+              "Install matching Godot editor",
+              "Import source project on this runner",
+              "Verify X12 actual expanded Expert Horizon stage and Horizon Warden on Windows",
+              "Verify X13 actual expanded Expert Armada stage and Armada Admiral on Windows",
+              "Verify V23 production model roster, sector 4, all four modes"
+            ]
+          }
+        },
+        {
+          "id": 164362514039,
+          "name": "windows-paced-expert",
+          "status": "completed",
+          "conclusion": "success",
+          "run_attempt": null,
+          "log_observation": {
+            "basis": "decoded_runner_log_ms",
+            "sha256_utf8": "61282ae5e645368e53380bc3d1f4a356c459240e970199cc72729e03f716a78c",
+            "timestamp_rows": 4779,
+            "first_ms": 1798772030001,
+            "last_ms": 1798772305841,
+            "group_start_ms": [
+              1798772030978,
+              1798772040743,
+              1798772042699,
+              1798772062247
+            ],
+            "reported_nonpost_step_names": [
+              "Run actions/checkout@v4",
+              "Install matching Godot editor",
+              "Import source project on this runner",
+              "Verify R38 and S16 actual paced Expert and six-sector strategic campaign on Windows"
+            ]
+          }
+        },
+        {
+          "id": 164362514041,
+          "name": "windows-normal-core",
+          "status": "completed",
+          "conclusion": "success",
+          "run_attempt": null,
+          "log_observation": {
+            "basis": "decoded_runner_log_ms",
+            "sha256_utf8": "d284bfd985c462ad794a353029d7bf00afa3ace56ba9c9e7fe435d107149b4cd",
+            "timestamp_rows": 6082,
+            "first_ms": 1798772327285,
+            "last_ms": 1798772610022,
+            "group_start_ms": [
+              1798772328015,
+              1798772336085,
+              1798772337779,
+              1798772354136,
+              1798772455088
+            ],
+            "reported_nonpost_step_names": [
+              "Run actions/checkout@v4",
+              "Install matching Godot editor",
+              "Import source project on this runner",
+              "Verify C25r and C26r actual Orbital and Colony qualification on Windows",
+              "Verify C27r C28r C29r C30r and L10 actual independent Normal Core proofs on Windows"
+            ]
+          }
+        },
+        {
+          "id": 164362514055,
+          "name": "windows-rc2-lab-sources",
+          "status": "completed",
+          "conclusion": "success",
+          "run_attempt": null,
+          "log_observation": {
+            "basis": "decoded_runner_log_ms",
+            "sha256_utf8": "7ec13ef2de65b3457fdc2e3243f356aee6c781c6f0e5a41c7b03788b429c0846",
+            "timestamp_rows": 4767,
+            "first_ms": 1798772238758,
+            "last_ms": 1798772474188,
+            "group_start_ms": [
+              1798772243148,
+              1798772250860,
+              1798772252685,
+              1798772265899,
+              1798772398232,
+              1798772409893,
+              1798772421343,
+              1798772429093,
+              1798772439067,
+              1798772453614
+            ],
+            "reported_nonpost_step_names": [
+              "Run actions/checkout@v4",
+              "Install matching Godot editor",
+              "Import source project on this runner",
+              "Verify L02 and L39 actual isolated receipts and calibrated Lab entry on Windows",
+              "Verify L03 actual Test Lab menu, exact repeat, loss and profile isolation",
+              "Verify L12 nonbanking stress mode and real companion projectiles",
+              "Verify L13 natural stress defeat releases active plan ownership",
+              "Verify L06 source-owned warning and real paid Colony flight",
+              "Verify L06 exact-source matrix runner and report contracts",
+              "Verify L09 exact mirrored pending Gantry width and cancellation"
+            ]
+          }
+        },
+        {
+          "id": 164362514062,
+          "name": "windows-core-authored-sources",
+          "status": "completed",
+          "conclusion": "success",
+          "run_attempt": null,
+          "log_observation": {
+            "basis": "decoded_runner_log_ms",
+            "sha256_utf8": "18c8dc9f82836974f8626a05afc34436b4a2ffb2858305f314ee6b4c7b784299",
+            "timestamp_rows": 3983,
+            "first_ms": 1798772158524,
+            "last_ms": 1798772673851,
+            "group_start_ms": [
+              1798772159276,
+              1798772168678,
+              1798772171751,
+              1798772191642,
+              1798772255651,
+              1798772260133,
+              1798772268795,
+              1798772291652,
+              1798772327787,
+              1798772329663,
+              1798772373887,
+              1798772423051,
+              1798772480386,
+              1798772534183,
+              1798772592743,
+              1798772594151,
+              1798772613195
+            ],
+            "reported_nonpost_step_names": [
+              "Run actions/checkout@v4",
+              "Install matching Godot editor",
+              "Import source project on this runner",
+              "Verify V10 actual four-mode Orbital Picket production",
+              "Verify RC7 exact production density inventory and profiles",
+              "Verify V11 historical unpaced Expert exact source receipts",
+              "Verify V11 historical unstrategic full Bullet exact released receipts",
+              "Verify V12 historical paced Expert full-source receipts",
+              "Verify V11 exact revisioned strategy source receipts",
+              "Verify V11 actual four-mode Colony industrial production",
+              "Verify V12 actual four-mode Crimson Ghostwing production",
+              "Verify V13 actual four-mode Hive Brood production",
+              "Verify V14 actual four-mode Horizon sources production",
+              "Verify V15 actual four-mode Armada sources production",
+              "Verify V19 actual physical late flagship phase counters",
+              "Verify V20 actual revised Expert source and receipt contract",
+              "Verify V20 actual Expert tactical packets throughout six sectors"
+            ]
+          }
+        },
+        {
+          "id": 164362514063,
+          "name": "windows-rc3-armada",
+          "status": "completed",
+          "conclusion": "success",
+          "run_attempt": null,
+          "log_observation": {
+            "basis": "decoded_runner_log_ms",
+            "sha256_utf8": "fa88a5dd05ad1e30c59a8e8c034b5c46c26a7cf13000826655dc931652882ff0",
+            "timestamp_rows": 3791,
+            "first_ms": 1798772322282,
+            "last_ms": 1798772634890,
+            "group_start_ms": [
+              1798772322960,
+              1798772330730,
+              1798772332400,
+              1798772348191,
+              1798772421080,
+              1798772495411,
+              1798772569398,
+              1798772602398
+            ],
+            "reported_nonpost_step_names": [
+              "Run actions/checkout@v4",
+              "Install matching Godot editor",
+              "Import source project on this runner",
+              "Verify S15a actual Armada strategic campaign on Windows",
+              "Verify S15b actual Armada finite return on Windows",
+              "Verify S15c actual Armada Dart demonstration on Windows",
+              "Verify V23 production model roster, sector 6, all four modes",
+              "Verify V23 production model roster, sector 2, all four modes"
+            ]
+          }
+        },
+        {
+          "id": 164362514100,
+          "name": "windows-bullet-normal",
+          "status": "completed",
+          "conclusion": "success",
+          "run_attempt": null,
+          "log_observation": {
+            "basis": "decoded_runner_log_ms",
+            "sha256_utf8": "c6df3116fad422401a604a7ce6efbd864bde818feea1b722dd24038717b1fc00",
+            "timestamp_rows": 8249,
+            "first_ms": 1798772345432,
+            "last_ms": 1798772838267,
+            "group_start_ms": [
+              1798772346144,
+              1798772354506,
+              1798772356371,
+              1798772376365,
+              1798772542481
+            ],
+            "reported_nonpost_step_names": [
+              "Run actions/checkout@v4",
+              "Install matching Godot editor",
+              "Import source project on this runner",
+              "Verify R34 and S13a actual matched Normal Bullet and Hive strategic campaigns on Windows",
+              "Verify private Core RC source editor entry and ordinary save isolation"
+            ]
+          }
+        },
+        {
+          "id": 164362514108,
+          "name": "windows-full-campaign",
+          "status": "completed",
+          "conclusion": "success",
+          "run_attempt": null,
+          "log_observation": {
+            "basis": "decoded_runner_log_ms",
+            "sha256_utf8": "5ecc33bc5dd43e440ace4531c67f07c8d32db7f89947e9074a5ec8007487b150",
+            "timestamp_rows": 3687,
+            "first_ms": 1798772309974,
+            "last_ms": 1798772727412,
+            "group_start_ms": [
+              1798772310601,
+              1798772317779,
+              1798772319377,
+              1798772332307
+            ],
+            "reported_nonpost_step_names": [
+              "Run actions/checkout@v4",
+              "Install matching Godot editor",
+              "Import source project on this runner",
+              "Verify S19c actual four complete strategic campaign modes on Windows"
+            ]
+          }
+        },
+        {
+          "id": 164362514134,
+          "name": "windows-bullet-expert",
+          "status": "completed",
+          "conclusion": "success",
+          "run_attempt": null,
+          "log_observation": {
+            "basis": "decoded_runner_log_ms",
+            "sha256_utf8": "c206a4d97b69fb5584c9289c9cdf8f6e0f528fc1d8d64752816af0fef8bec706",
+            "timestamp_rows": 3711,
+            "first_ms": 1798772044506,
+            "last_ms": 1798772232620,
+            "group_start_ms": [
+              1798772045200,
+              1798772055207,
+              1798772058081,
+              1798772070971,
+              1798772166971,
+              1798772197087
+            ],
+            "reported_nonpost_step_names": [
+              "Run actions/checkout@v4",
+              "Install matching Godot editor",
+              "Import source project on this runner",
+              "Verify R35 actual six matched Expert Bullet sectors and pressure on Windows",
+              "Verify S11b actual Colony command return branches on Windows",
+              "Verify S19b current strategic Lab representative mode 1 on Windows"
+            ]
+          }
+        },
+        {
+          "id": 164362514141,
+          "name": "windows-expert-profiles",
+          "status": "completed",
+          "conclusion": "success",
+          "run_attempt": null,
+          "log_observation": {
+            "basis": "decoded_runner_log_ms",
+            "sha256_utf8": "e345498cbf30d0d470c3fddada4bf46c6d36523606d6452bbde31d8bc9da62a6",
+            "timestamp_rows": 4058,
+            "first_ms": 1798772249679,
+            "last_ms": 1798772648349,
+            "group_start_ms": [
+              1798772250393,
+              1798772259555,
+              1798772262621,
+              1798772282632,
+              1798772294860,
+              1798772320322,
+              1798772357956,
+              1798772379161,
+              1798772403132,
+              1798772436246,
+              1798772478931,
+              1798772483411,
+              1798772488237,
+              1798772492605,
+              1798772497054,
+              1798772502169,
+              1798772506807,
+              1798772556229
+            ],
+            "reported_nonpost_step_names": [
+              "Run actions/checkout@v4",
+              "Install matching Godot editor",
+              "Import source project on this runner",
+              "Verify X01 private Expert foundation control and cap mechanism on Windows",
+              "Verify X02 private Expert Pulse 11–15 actual firing and contacts on Windows",
+              "Verify X03 private Expert Spreader 11–15 actual firing and contacts on Windows",
+              "Verify X04 private Expert Warden 11–15 actual firing and contacts on Windows",
+              "Verify X05 private Expert Flare 11–15 actual firing and contacts on Windows",
+              "Verify X06 private Expert Threadbeam 11–15 actual ray, acquisition and contacts on Windows",
+              "Verify X07 private Expert Crossline 11–15 actual alternating lanes and contacts on Windows",
+              "Verify T03 Pulse actual ranks 16–30 on Windows",
+              "Verify T04 Spreader actual ranks 16–30 on Windows",
+              "Verify T05 Warden actual ranks 16–30 on Windows",
+              "Verify T06 Flare actual ranks 16–30 on Windows",
+              "Verify T07 Crossline actual ranks 16–30 on Windows",
+              "Verify T08 Threadbeam actual ranks 16–30 on Windows",
+              "Verify S11a actual Colony strategic campaign authority on Windows",
+              "Verify S13b1 actual Hive protected delivery on Windows"
+            ]
+          }
+        },
+        {
+          "id": 164362514158,
+          "name": "windows-rc3-orbital",
+          "status": "completed",
+          "conclusion": "success",
+          "run_attempt": null,
+          "log_observation": {
+            "basis": "decoded_runner_log_ms",
+            "sha256_utf8": "20301c433f093736c10c0dc38e7a4799fbc8bc0db60e8b577186b989bb8b707d",
+            "timestamp_rows": 3794,
+            "first_ms": 1798772333685,
+            "last_ms": 1798772650822,
+            "group_start_ms": [
+              1798772334442,
+              1798772341935,
+              1798772343565,
+              1798772356430,
+              1798772386201,
+              1798772531157,
+              1798772552024,
+              1798772576625,
+              1798772594995,
+              1798772626905
+            ],
+            "reported_nonpost_step_names": [
+              "Run actions/checkout@v4",
+              "Install matching Godot editor",
+              "Import source project on this runner",
+              "Verify S10a actual Orbital strategic campaign authority on Windows",
+              "Verify S17 actual six-sector Bullet strategic campaign on Windows",
+              "Verify S10b actual Orbital return campaign branches on Windows",
+              "Verify S10c1 actual Orbital ordinary demonstration recovery on Windows",
+              "Verify S10c2 actual Orbital terminal demonstration recovery on Windows",
+              "Verify S19b current strategic Lab representative mode 0 on Windows",
+              "Verify V23 production model roster, sector 1, all four modes"
+            ]
+          }
+        },
+        {
+          "id": 164362514168,
+          "name": "windows-rc3-colony",
+          "status": "completed",
+          "conclusion": "success",
+          "run_attempt": null,
+          "log_observation": {
+            "basis": "decoded_runner_log_ms",
+            "sha256_utf8": "cb415ff2047bf47d887947b3e118962b4ac6876dab3d94b6488f75e70b4def44",
+            "timestamp_rows": 3721,
+            "first_ms": 1798772372193,
+            "last_ms": 1798772911787,
+            "group_start_ms": [
+              1798772373135,
+              1798772381299,
+              1798772383691,
+              1798772404078
+            ],
+            "reported_nonpost_step_names": [
+              "Run actions/checkout@v4",
+              "Install matching Godot editor",
+              "Import source project on this runner",
+              "Verify S18 actual six-sector Expert Bullet strategic campaign on Windows"
+            ]
+          }
+        },
+        {
+          "id": 164362514205,
+          "name": "windows-private-package",
+          "status": "completed",
+          "conclusion": "success",
+          "run_attempt": null,
+          "log_observation": {
+            "basis": "decoded_runner_log_ms",
+            "sha256_utf8": "326cf1ffe80f6d1e84c5f59bfdabbd975f189e2e5f188ae8bfeda3bb9b700a35",
+            "timestamp_rows": 10019,
+            "first_ms": 1798772420770,
+            "last_ms": 1798772707225,
+            "group_start_ms": [
+              1798772421570,
+              1798772429456,
+              1798772436831,
+              1798772653092,
+              1798772666969
+            ],
+            "reported_nonpost_step_names": [
+              "Run actions/checkout@v4",
+              "Install matching Godot editor and Windows export template",
+              "Verify native extracted private Core RC (no private artifact upload)",
+              "Import source project on this runner",
+              "Verify S11c actual Colony equipment demonstrations on Windows"
+            ]
+          }
+        },
+        {
+          "id": 164362514232,
+          "name": "windows-rc3-modes",
+          "status": "completed",
+          "conclusion": "success",
+          "run_attempt": null,
+          "log_observation": {
+            "basis": "decoded_runner_log_ms",
+            "sha256_utf8": "37e2050b216b69e1f761417a885758c439468b193291e6b2f116fb2612c7c274",
+            "timestamp_rows": 3847,
+            "first_ms": 1798772356858,
+            "last_ms": 1798772581266,
+            "group_start_ms": [
+              1798772357494,
+              1798772364537,
+              1798772365952,
+              1798772379416,
+              1798772421643,
+              1798772487355,
+              1798772496696,
+              1798772501196,
+              1798772507373,
+              1798772530172
+            ],
+            "reported_nonpost_step_names": [
+              "Run actions/checkout@v4",
+              "Install matching Godot editor",
+              "Import source project on this runner",
+              "Verify R32 genuine integrated Normal Expert Bullet and cold records on Windows",
+              "Verify R36 actual full Bullet campaign authority and independent cold records on Windows",
+              "Verify R37 actual four mode title, briefing, retry and replay on Windows",
+              "Verify S01 actual diagnostic source and pilot observer on Windows",
+              "Verify S03 existing role actual planned source and matched Lab pair",
+              "Verify R43 actual moved Core equipment recoveries and cold bank on Windows",
+              "Verify R30 actual full Expert and Bullet Hell duration and danger on Windows"
+            ]
+          }
+        },
+        {
+          "id": 164362514262,
+          "name": "windows-rc3-crimson-hive",
+          "status": "completed",
+          "conclusion": "success",
+          "run_attempt": null,
+          "log_observation": {
+            "basis": "decoded_runner_log_ms",
+            "sha256_utf8": "c26e6884cef5eb6cce8cc4bf7fbef3e1bb69500b6a14b40d9719643a68d75e14",
+            "timestamp_rows": 3784,
+            "first_ms": 1798772377982,
+            "last_ms": 1798772656228,
+            "group_start_ms": [
+              1798772378695,
+              1798772387025,
+              1798772388847,
+              1798772406215,
+              1798772458720,
+              1798772512287,
+              1798772565961,
+              1798772616005
+            ],
+            "reported_nonpost_step_names": [
+              "Run actions/checkout@v4",
+              "Install matching Godot editor",
+              "Import source project on this runner",
+              "Verify S12a actual Crimson strategic campaign authority on Windows",
+              "Verify S12b actual Crimson return branches on Windows",
+              "Verify S12c actual Crimson physical and terminal demonstrations on Windows",
+              "Verify S19b current strategic Lab representative mode 2 on Windows",
+              "Verify V23 production model roster, sector 3, all four modes"
+            ]
+          }
+        },
+        {
+          "id": 164362514296,
+          "name": "windows-expert-early",
+          "status": "completed",
+          "conclusion": "success",
+          "run_attempt": null,
+          "log_observation": {
+            "basis": "decoded_runner_log_ms",
+            "sha256_utf8": "e4dda0dc238a43ca91689798bbd507d6c43b37eb4cccd63f6230742297a89ed6",
+            "timestamp_rows": 4996,
+            "first_ms": 1798772392855,
+            "last_ms": 1798772769595,
+            "group_start_ms": [
+              1798772393771,
+              1798772404381,
+              1798772406374,
+              1798772426662,
+              1798772501037,
+              1798772597141,
+              1798772734729
+            ],
+            "reported_nonpost_step_names": [
+              "Run actions/checkout@v4",
+              "Install matching Godot editor",
+              "Import source project on this runner",
+              "Verify X08 actual expanded Expert Orbital stage and dual-flank boss on Windows",
+              "Verify X09 actual expanded Expert Colony stage and Foundry Overseer on Windows",
+              "Verify X10 and X11 actual independent Expert Crimson and Hive stages on Windows",
+              "Verify X14 actual expanded Expert campaign and separate replay on Windows"
+            ]
+          }
+        },
+        {
+          "id": 164362514298,
+          "name": "windows-campaign",
+          "status": "completed",
+          "conclusion": "success",
+          "run_attempt": null,
+          "log_observation": {
+            "basis": "decoded_runner_log_ms",
+            "sha256_utf8": "43ab4cb2b233edfae0da3eee09efb51f3200e30b02e3bc9bb5d8cf1845c95ee4",
+            "timestamp_rows": 3969,
+            "first_ms": 1798772474397,
+            "last_ms": 1798772681840,
+            "group_start_ms": [
+              1798772475402,
+              1798772483946,
+              1798772485857,
+              1798772507377,
+              1798772511707,
+              1798772513215,
+              1798772525866,
+              1798772526816,
+              1798772534770,
+              1798772535655,
+              1798772555120,
+              1798772576314,
+              1798772600773,
+              1798772625709,
+              1798772653446,
+              1798772678099
+            ],
+            "reported_nonpost_step_names": [
+              "Run actions/checkout@v4",
+              "Install matching Godot editor",
+              "Import source project on this runner",
+              "Verify authored waves and carrier clears on Windows",
+              "Verify local profile persistence and recovery on Windows",
+              "Verify and render the E01 ambush fixture",
+              "Run actions/upload-artifact@v4",
+              "Verify Conductor sequence and reduced-effects cue",
+              "Run actions/upload-artifact@v4",
+              "Verify R24 real moving Iron Warden and shared collision geometry on Windows",
+              "Verify R25 actual Sentinel gantry and physical core/rail on Windows",
+              "Verify R26 actual Frigate continuous reveal and moving core on Windows",
+              "Verify R27 real moving Regent and physical ordered links on Windows",
+              "Verify R28 actual Custodian source and frozen curve with moving chassis on Windows",
+              "Verify R29 actual Bastion flank choice and immutable physical attacks on Windows",
+              "Verify R31 exact concept duplicate consolidation on Windows"
+            ]
+          }
+        },
+        {
+          "id": 164367837322,
+          "name": "windows-full-playtest",
+          "status": "completed",
+          "conclusion": "success",
+          "run_attempt": null,
+          "log_observation": {
+            "basis": "decoded_runner_log_ms",
+            "sha256_utf8": "89a48a3dd762ec929827636345bbf56173d12a0cb841b0af299312a0949dadc7",
+            "timestamp_rows": 170,
+            "first_ms": 1798772919944,
+            "last_ms": 1798772921270,
+            "group_start_ms": [
+              1798772920052,
+              1798772920105
+            ],
+            "reported_nonpost_step_names": [
+              "Require every Windows job to pass",
+              "Record own-run numeric CI timing"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
