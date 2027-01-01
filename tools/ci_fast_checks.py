@@ -117,6 +117,16 @@ RISK = (
     "game/combat/core_campaign", "game/rc/private_scope.gd",
     "game/combat/pressure/manifest_encounter.gd", "game/combat/pressure/budget_run.gd",
 )
+# Exact certificate authority and actual package/native binding files must
+# not be deferred by the ordinary five-PR checkpoint. Optional benchmark and
+# detached timing-report tools are deliberately not included in this set.
+CERTIFICATE_RISK = frozenset((
+    "game/rc/certified_source_graph.gd", "game/rc/rc7_cyclic_seed_bank.gd",
+    "game/rc/rc7_cyclic_seed_bank_data.gd", "tools/package_rc7_l42_cyclic.py",
+    "tools/rc7_certified_sources_generate.gd", "tools/rc7_certified_sources_package.py",
+    "tools/rc7_certified_package_binding_probe.gd", "tools/run_rc7_certified_entry_gate.py",
+    "tools/hardening_pck_inventory.py",
+))
 # Independently isolated headless scripts only; no native visual/UI
 # captures, shared outputs or unreviewed novel test in the concurrent pool.
 PARALLEL_SCRIPTS = frozenset(BASE+SAVE+STRATEGY+(
@@ -886,7 +896,8 @@ def plan(paths: list[str], steps, exists=lambda p: Path(p).exists(), additive_fu
     if not relevant:
         return [], False, False
     wanted = set(BASE)
-    full_required = any(p.startswith(RISK) and p not in route_only and not (p == FULL.as_posix() and additive_full) for p in changed)
+    full_required = any(p in CERTIFICATE_RISK or (p.startswith(RISK) and p not in route_only and
+                        not (p == FULL.as_posix() and additive_full)) for p in changed)
     if any(p.startswith(("game/combat/strategy/", "game/combat/pressure/")) or p in (
             "game/combat/wave_director.gd", "game/combat/enemy_threats.gd",
             "game/combat/weapon_range.gd", "game/combat/sortie.gd") for p in changed):
@@ -1060,6 +1071,18 @@ def report_step(result,total):
 
 def self_test(steps):
     assert not plan(["docs/design/note.md"], steps)[1]
+    # All actual certificate authority changes require early complete
+    # qualification, even if a caller mistakenly supplies a route-only path.
+    for path in sorted(CERTIFICATE_RISK):
+        assert Path(path).exists(), path
+        result, engine, full = plan([path], steps, additive_full=True, route_only=frozenset({path}))
+        assert engine and full and any("C16" in title for title,_ in result), path
+    for path in ("tools/benchmark_rc7_certified_workers.py", "tools/benchmark_rc7_cert_topology_buckets.py",
+                 "tools/rc7_cert_phase_report.py", "tools/rc7_certified_sources_generate.gd.notes",
+                 "tools/hardening_pck_inventory.py.notes"):
+        _, engine, full = plan([path], steps, lambda _: True)
+        assert engine and not full, path
+    print(f"CERTIFICATE SELECTOR exact_risk_paths={len(CERTIFICATE_RISK)} negative_paths=5 failures=0")
     result, engine, full = plan(["game/combat/strategy/test.gd"], steps)
     assert engine and not full
     assert any("S07" in title for title, _ in result)

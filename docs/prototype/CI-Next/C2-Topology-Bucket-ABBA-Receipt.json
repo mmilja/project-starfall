@@ -1,0 +1,749 @@
+{
+  "roots": 48,
+  "compared_topology_calls": 192,
+  "complete_exact_bytes": true,
+  "arm_totals_usec": [
+    20883936,
+    6745626,
+    6908042,
+    20863084
+  ],
+  "paired_reduction": [
+    0.6769945090810467,
+    0.6688868242106488
+  ],
+  "material_both_arms": true,
+  "rows": [
+    {
+      "aliases": 6041,
+      "arms_usec": [
+        580455,
+        189682,
+        216693,
+        608564
+      ],
+      "containers": 3074,
+      "external": 50,
+      "mode": "bullet",
+      "root": "0000000000000000000000000000070a",
+      "route": "crimson_nebula",
+      "topology_signature": "5899bd2d2f352cd8e947ababff5cfab836f73d4b95df5934b9e3593e5a5d89c0"
+    },
+    {
+      "aliases": 6051,
+      "arms_usec": [
+        762333,
+        202003,
+        216662,
+        688187
+      ],
+      "containers": 3075,
+      "external": 45,
+      "mode": "bullet",
+      "root": "00000000000000000000000000002e1a",
+      "route": "crimson_nebula",
+      "topology_signature": "36f0ebba35d27fe1009362546bc5edc829338fc817f6ab4f59ce427ffa2ca2ca"
+    },
+    {
+      "aliases": 6593,
+      "arms_usec": [
+        829684,
+        233076,
+        252957,
+        929119
+      ],
+      "containers": 3307,
+      "external": 54,
+      "mode": "expert_bullet",
+      "root": "000000000000000000000000000006a6",
+      "route": "crimson_nebula",
+      "topology_signature": "626f4667ab6bc6872aee84e1a31dcdfdc31ac8fb63f58db02220bbdfb8da079d"
+    },
+    {
+      "aliases": 6593,
+      "arms_usec": [
+        847666,
+        227198,
+        253662,
+        878222
+      ],
+      "containers": 3307,
+      "external": 54,
+      "mode": "expert_bullet",
+      "root": "00000000000000000000000000002db6",
+      "route": "crimson_nebula",
+      "topology_signature": "3bb0301e2e10b17c51a3c8d733eb6df221dc325f54deb937e45ed79a66191705"
+    },
+    {
+      "aliases": 2879,
+      "arms_usec": [
+        148252,
+        67719,
+        68302,
+        145730
+      ],
+      "containers": 1412,
+      "external": 54,
+      "mode": "expert",
+      "root": "00000000000000000000000000000642",
+      "route": "crimson_nebula",
+      "topology_signature": "27d8b945c5502b747aefccd7a7790774004defeabfc7d4e30e2de5499d7b0f96"
+    },
+    {
+      "aliases": 2879,
+      "arms_usec": [
+        141260,
+        64343,
+        72327,
+        141111
+      ],
+      "containers": 1412,
+      "external": 54,
+      "mode": "expert",
+      "root": "00000000000000000000000000002d52",
+      "route": "crimson_nebula",
+      "topology_signature": "a98d2401d7aeb0657bf825eeb2f99f88a70c0062522ff669f4eec4ab85598939"
+    },
+    {
+      "aliases": 3060,
+      "arms_usec": [
+        163076,
+        59660,
+        60118,
+        122877
+      ],
+      "containers": 1321,
+      "external": 45,
+      "mode": "normal",
+      "root": "000000000000000000000000000005df",
+      "route": "crimson_nebula",
+      "topology_signature": "f7924eab42f22d53216d20a3fb3db93ff8d07de378d2fac8678acbd25bb86fe2"
+    },
+    {
+      "aliases": 3060,
+      "arms_usec": [
+        119766,
+        58595,
+        59848,
+        123265
+      ],
+      "containers": 1321,
+      "external": 45,
+      "mode": "normal",
+      "root": "00000000000000000000000000002cef",
+      "route": "crimson_nebula",
+      "topology_signature": "e1633744b95fbcce728b18042e7f48f403f07a300f2921cc4d1faeb55ccae6ff"
+    },
+    {
+      "aliases": 4418,
+      "arms_usec": [
+        313678,
+        129890,
+        136027,
+        325800
+      ],
+      "containers": 2196,
+      "external": 21,
+      "mode": "bullet",
+      "root": "00000000000000000000000000000709",
+      "route": "dead_colony",
+      "topology_signature": "634e3dc0b596efeff3727fd44b6ee01fe85c7a493416fa781bfb4e7c1f7845bf"
+    },
+    {
+      "aliases": 4394,
+      "arms_usec": [
+        323467,
+        117845,
+        120198,
+        315974
+      ],
+      "containers": 2196,
+      "external": 21,
+      "mode": "bullet",
+      "root": "00000000000000000000000000002e19",
+      "route": "dead_colony",
+      "topology_signature": "ef8bc986e81ba2b3c173c6ce0d6880080e65daadf40856f941ae7778939cae61"
+    },
+    {
+      "aliases": 4863,
+      "arms_usec": [
+        436387,
+        158179,
+        152999,
+        433125
+      ],
+      "containers": 2521,
+      "external": 22,
+      "mode": "expert_bullet",
+      "root": "000000000000000000000000000006a5",
+      "route": "dead_colony",
+      "topology_signature": "4574ba7e46a335ba4963e79c2aab244e860fe4dab1a5f373c38befc3d5509cbd"
+    },
+    {
+      "aliases": 4863,
+      "arms_usec": [
+        448810,
+        176607,
+        158339,
+        440961
+      ],
+      "containers": 2521,
+      "external": 22,
+      "mode": "expert_bullet",
+      "root": "00000000000000000000000000002db5",
+      "route": "dead_colony",
+      "topology_signature": "b9ef58320367d539f44ce10e2ad0346db597310e5adf6ead3353098ed0b476c7"
+    },
+    {
+      "aliases": 2200,
+      "arms_usec": [
+        99274,
+        81320,
+        49693,
+        98272
+      ],
+      "containers": 1127,
+      "external": 22,
+      "mode": "expert",
+      "root": "00000000000000000000000000000641",
+      "route": "dead_colony",
+      "topology_signature": "477d636dcba6e7d0c0f2b27897c1ad2e0119b5d5d5900a9959ce76c221e40bb5"
+    },
+    {
+      "aliases": 2216,
+      "arms_usec": [
+        93307,
+        46429,
+        49023,
+        103503
+      ],
+      "containers": 1127,
+      "external": 22,
+      "mode": "expert",
+      "root": "00000000000000000000000000002d51",
+      "route": "dead_colony",
+      "topology_signature": "6fb56fd3597d1b999e18513a19d98efa9e67bc9c9275490619872298249fdc56"
+    },
+    {
+      "aliases": 2299,
+      "arms_usec": [
+        75661,
+        39831,
+        39141,
+        76195
+      ],
+      "containers": 991,
+      "external": 21,
+      "mode": "normal",
+      "root": "000000000000000000000000000005de",
+      "route": "dead_colony",
+      "topology_signature": "884ee46e11896da08408f863cd0d72535dbca4f2e6d71d7286187ecdad81de8b"
+    },
+    {
+      "aliases": 2299,
+      "arms_usec": [
+        74371,
+        39012,
+        39429,
+        75407
+      ],
+      "containers": 991,
+      "external": 21,
+      "mode": "normal",
+      "root": "00000000000000000000000000002cee",
+      "route": "dead_colony",
+      "topology_signature": "168266c2da9d580dd153f1c1a6a71cbbb2134b74a8dca29c45d13d5a9e887042"
+    },
+    {
+      "aliases": 6923,
+      "arms_usec": [
+        847489,
+        255048,
+        262108,
+        948342
+      ],
+      "containers": 3635,
+      "external": 30,
+      "mode": "bullet",
+      "root": "0000000000000000000000000000070c",
+      "route": "event_horizon",
+      "topology_signature": "b10d362119cdd9998911073b413bd644edb3b89d5012d3441c33fc4260dde5a9"
+    },
+    {
+      "aliases": 6923,
+      "arms_usec": [
+        1018706,
+        293158,
+        276527,
+        998501
+      ],
+      "containers": 3635,
+      "external": 30,
+      "mode": "bullet",
+      "root": "00000000000000000000000000002e1c",
+      "route": "event_horizon",
+      "topology_signature": "4d52a8a98ca0c1a4290ac88615f5e1a25ee138634fec4aef84fa93c406294a4d"
+    },
+    {
+      "aliases": 7518,
+      "arms_usec": [
+        1248041,
+        301459,
+        353086,
+        1295990
+      ],
+      "containers": 3891,
+      "external": 32,
+      "mode": "expert_bullet",
+      "root": "000000000000000000000000000006a8",
+      "route": "event_horizon",
+      "topology_signature": "29e6c5eb16aebddbcb645ffe6f3d956f6554c8c2204d7c896e9f12eb7e0e58b6"
+    },
+    {
+      "aliases": 7487,
+      "arms_usec": [
+        1248398,
+        343983,
+        334970,
+        1195198
+      ],
+      "containers": 3887,
+      "external": 36,
+      "mode": "expert_bullet",
+      "root": "00000000000000000000000000002db8",
+      "route": "event_horizon",
+      "topology_signature": "bad43f18a3783abf7f4070a528d11e0baae3d3c98be880b5260dc44a3dd9f421"
+    },
+    {
+      "aliases": 3177,
+      "arms_usec": [
+        188365,
+        80703,
+        87679,
+        199927
+      ],
+      "containers": 1621,
+      "external": 32,
+      "mode": "expert",
+      "root": "00000000000000000000000000000644",
+      "route": "event_horizon",
+      "topology_signature": "fc25e9d1a76d44cc697acbc8ea50cf43c85a0bdc17b5a2532a46c653e94b1372"
+    },
+    {
+      "aliases": 3169,
+      "arms_usec": [
+        178798,
+        75967,
+        79224,
+        197943
+      ],
+      "containers": 1620,
+      "external": 36,
+      "mode": "expert",
+      "root": "00000000000000000000000000002d54",
+      "route": "event_horizon",
+      "topology_signature": "4d8cb5244f0fb41c50c4138e70f1431fc1c455acf6745eddd42c2c912acc12a4"
+    },
+    {
+      "aliases": 2938,
+      "arms_usec": [
+        149228,
+        70512,
+        71406,
+        150795
+      ],
+      "containers": 1507,
+      "external": 34,
+      "mode": "normal",
+      "root": "000000000000000000000000000005e1",
+      "route": "event_horizon",
+      "topology_signature": "22eeb2a7f2004bac1490e84fd8631f3345381d823f1d8414ed67563ea4eec363"
+    },
+    {
+      "aliases": 2938,
+      "arms_usec": [
+        155520,
+        83615,
+        76706,
+        152966
+      ],
+      "containers": 1507,
+      "external": 34,
+      "mode": "normal",
+      "root": "00000000000000000000000000002cf1",
+      "route": "event_horizon",
+      "topology_signature": "2e1f2c13fb616dba504ec88d3b64fae946dd342b40994acbda3d6a0caf875af2"
+    },
+    {
+      "aliases": 6679,
+      "arms_usec": [
+        798063,
+        241425,
+        258232,
+        883315
+      ],
+      "containers": 3373,
+      "external": 37,
+      "mode": "bullet",
+      "root": "0000000000000000000000000000070d",
+      "route": "final_armada",
+      "topology_signature": "7479d816261ab7dc65ea7dd5340e300370afec70f2728de3b7b4f2568f9e711f"
+    },
+    {
+      "aliases": 6679,
+      "arms_usec": [
+        855433,
+        238044,
+        247748,
+        836791
+      ],
+      "containers": 3373,
+      "external": 37,
+      "mode": "bullet",
+      "root": "00000000000000000000000000002e1d",
+      "route": "final_armada",
+      "topology_signature": "96aec187b904475a27ee74af040f12410c35a1fda0f70899107d963a8a6f1226"
+    },
+    {
+      "aliases": 7240,
+      "arms_usec": [
+        1008531,
+        276471,
+        299162,
+        978863
+      ],
+      "containers": 3614,
+      "external": 36,
+      "mode": "expert_bullet",
+      "root": "000000000000000000000000000006a9",
+      "route": "final_armada",
+      "topology_signature": "44bdab22e30a1354485d8ca1cb7da004b52265e4b6dd1c5db6ff900c648583cf"
+    },
+    {
+      "aliases": 7231,
+      "arms_usec": [
+        1079608,
+        289841,
+        311060,
+        1004152
+      ],
+      "containers": 3613,
+      "external": 40,
+      "mode": "expert_bullet",
+      "root": "00000000000000000000000000002db9",
+      "route": "final_armada",
+      "topology_signature": "db6776f45c4882b4c73ecd9331652178c42e2d41c3e40b6d13b1c5e3ef4171e0"
+    },
+    {
+      "aliases": 3220,
+      "arms_usec": [
+        181173,
+        78129,
+        80072,
+        177501
+      ],
+      "containers": 1570,
+      "external": 40,
+      "mode": "expert",
+      "root": "00000000000000000000000000000645",
+      "route": "final_armada",
+      "topology_signature": "16f3cf739a008e854ffabca5e7e8f73c770ef1ae1ed871e52becf805237189f2"
+    },
+    {
+      "aliases": 3220,
+      "arms_usec": [
+        172022,
+        83463,
+        80092,
+        173136
+      ],
+      "containers": 1570,
+      "external": 36,
+      "mode": "expert",
+      "root": "00000000000000000000000000002d55",
+      "route": "final_armada",
+      "topology_signature": "a475d6edf27f8f585329e646c7caa95112c4ddf7229c041b43572cdea7afc776"
+    },
+    {
+      "aliases": 3420,
+      "arms_usec": [
+        150758,
+        71279,
+        71870,
+        151734
+      ],
+      "containers": 1463,
+      "external": 33,
+      "mode": "normal",
+      "root": "000000000000000000000000000005e2",
+      "route": "final_armada",
+      "topology_signature": "d2563936b70cd66cc006a29c249b55df8400210589fac2d0c5420d250d504961"
+    },
+    {
+      "aliases": 3420,
+      "arms_usec": [
+        146929,
+        70081,
+        73905,
+        155118
+      ],
+      "containers": 1463,
+      "external": 33,
+      "mode": "normal",
+      "root": "00000000000000000000000000002cf2",
+      "route": "final_armada",
+      "topology_signature": "8713880ade6f21d5ae18ffe2f10227c24df9cde26c3f36b8eb92e38bca278df9"
+    },
+    {
+      "aliases": 3356,
+      "arms_usec": [
+        190983,
+        82466,
+        73909,
+        193482
+      ],
+      "containers": 1633,
+      "external": 62,
+      "mode": "bullet",
+      "root": "00000000000000000000000000000708",
+      "route": "orbital_defense",
+      "topology_signature": "0160641f72fafc1ba837d8ebcd335689e49b34294fd1292ac7dbf7d76a2b7d44"
+    },
+    {
+      "aliases": 3356,
+      "arms_usec": [
+        187627,
+        73350,
+        86899,
+        190133
+      ],
+      "containers": 1633,
+      "external": 62,
+      "mode": "bullet",
+      "root": "00000000000000000000000000002e18",
+      "route": "orbital_defense",
+      "topology_signature": "d31cd40e7a8f84b749e56d8de484d1c483c08a363c01894317fdf95c35269847"
+    },
+    {
+      "aliases": 3628,
+      "arms_usec": [
+        218760,
+        116001,
+        105407,
+        249174
+      ],
+      "containers": 1771,
+      "external": 64,
+      "mode": "expert_bullet",
+      "root": "000000000000000000000000000006a4",
+      "route": "orbital_defense",
+      "topology_signature": "88e0683fdfd2d0307c6d44f9e56e1c760e18809d677d4d43b7107e746a9b9718"
+    },
+    {
+      "aliases": 3610,
+      "arms_usec": [
+        217309,
+        83655,
+        88947,
+        216400
+      ],
+      "containers": 1770,
+      "external": 65,
+      "mode": "expert_bullet",
+      "root": "00000000000000000000000000002db4",
+      "route": "orbital_defense",
+      "topology_signature": "7beb1d21112c79ab1f1cc2cc09289282eb07289a6220093e6afe1e3dd74e00c4"
+    },
+    {
+      "aliases": 1756,
+      "arms_usec": [
+        62309,
+        34528,
+        36185,
+        63853
+      ],
+      "containers": 869,
+      "external": 65,
+      "mode": "expert",
+      "root": "00000000000000000000000000000640",
+      "route": "orbital_defense",
+      "topology_signature": "74a48e9df75fe6dd53da5bd2ad0b6b3d9ed07d38ca542fe1f39c52ac70d5c6cf"
+    },
+    {
+      "aliases": 1760,
+      "arms_usec": [
+        76061,
+        47186,
+        33667,
+        60046
+      ],
+      "containers": 869,
+      "external": 64,
+      "mode": "expert",
+      "root": "00000000000000000000000000002d50",
+      "route": "orbital_defense",
+      "topology_signature": "55afb24e6fb02aa2dce311c1b8d34b125cb7a79bca077970201417f8e5caa63e"
+    },
+    {
+      "aliases": 1883,
+      "arms_usec": [
+        56844,
+        30317,
+        31206,
+        56432
+      ],
+      "containers": 831,
+      "external": 62,
+      "mode": "normal",
+      "root": "000000000000000000000000000005dd",
+      "route": "orbital_defense",
+      "topology_signature": "34c6ded5c3d8ecf648c21400386eafc8d8fbb690cbdd2b165d7f40deff35be41"
+    },
+    {
+      "aliases": 1883,
+      "arms_usec": [
+        56681,
+        30582,
+        31555,
+        55821
+      ],
+      "containers": 831,
+      "external": 62,
+      "mode": "normal",
+      "root": "00000000000000000000000000002ced",
+      "route": "orbital_defense",
+      "topology_signature": "d6325dbd530cabaa711484eb2cd7fff0744b0b58ebb28d37ee24ceb1cd523a44"
+    },
+    {
+      "aliases": 7005,
+      "arms_usec": [
+        878552,
+        309829,
+        239465,
+        862207
+      ],
+      "containers": 3469,
+      "external": 69,
+      "mode": "bullet",
+      "root": "0000000000000000000000000000070b",
+      "route": "the_hive",
+      "topology_signature": "f81b80b29449479eef4941c82c21e26e7958a72069a946d84643667020308889"
+    },
+    {
+      "aliases": 7005,
+      "arms_usec": [
+        911827,
+        253785,
+        253645,
+        876535
+      ],
+      "containers": 3469,
+      "external": 69,
+      "mode": "bullet",
+      "root": "00000000000000000000000000002e1b",
+      "route": "the_hive",
+      "topology_signature": "587c3047657640b815dba71bf4561dc649273a29c5c3d91c147b7da39831dfac"
+    },
+    {
+      "aliases": 7732,
+      "arms_usec": [
+        1225542,
+        302558,
+        352747,
+        1103109
+      ],
+      "containers": 3775,
+      "external": 73,
+      "mode": "expert_bullet",
+      "root": "000000000000000000000000000006a7",
+      "route": "the_hive",
+      "topology_signature": "3574446bb9876db1a57eeec7d8f6bab07482b2f25cd11af50ddb485dc07df0d2"
+    },
+    {
+      "aliases": 7732,
+      "arms_usec": [
+        1197230,
+        313528,
+        321124,
+        1201135
+      ],
+      "containers": 3775,
+      "external": 70,
+      "mode": "expert_bullet",
+      "root": "00000000000000000000000000002db7",
+      "route": "the_hive",
+      "topology_signature": "2a833f4547a12f93c32555015afe1d0ce6088f15b49defef8b3ca0c870eede68"
+    },
+    {
+      "aliases": 3396,
+      "arms_usec": [
+        226005,
+        87510,
+        106209,
+        196811
+      ],
+      "containers": 1611,
+      "external": 73,
+      "mode": "expert",
+      "root": "00000000000000000000000000000643",
+      "route": "the_hive",
+      "topology_signature": "b1d29114efa8eac4ad390fd6629decf3299c0cb7ffe8662e1e4b10067d33c643"
+    },
+    {
+      "aliases": 3396,
+      "arms_usec": [
+        176421,
+        94137,
+        81705,
+        196730
+      ],
+      "containers": 1611,
+      "external": 70,
+      "mode": "expert",
+      "root": "00000000000000000000000000002d53",
+      "route": "the_hive",
+      "topology_signature": "25b3d38b929fc59af999238fbeab7b8e12df3c1a19f2737988a602f89d1fe0ad"
+    },
+    {
+      "aliases": 3618,
+      "arms_usec": [
+        156992,
+        70930,
+        80286,
+        178211
+      ],
+      "containers": 1520,
+      "external": 72,
+      "mode": "normal",
+      "root": "000000000000000000000000000005e0",
+      "route": "the_hive",
+      "topology_signature": "b14803294be2420a77fd13ae84e2ff1333b90d2c5cf58ee34b4e2a2a47b4b626"
+    },
+    {
+      "aliases": 3618,
+      "arms_usec": [
+        160284,
+        70697,
+        75821,
+        156421
+      ],
+      "containers": 1520,
+      "external": 69,
+      "mode": "normal",
+      "root": "00000000000000000000000000002cf0",
+      "route": "the_hive",
+      "topology_signature": "8137e5ee8fc5e2dbadea225d744ca692a675d2630c160b680f06e0ed5838e2fd"
+    }
+  ],
+  "identity": {
+    "commit": "c9bbfba273de0a6d246beeffec163c80386bb7d9",
+    "tree": "fe4c5caa0bff625b323b970417bddeb89f2c39f1",
+    "game_tree": "1e70518d0776b8d5fac5f7d94f263caa7a9589a8",
+    "engine": "4.7.2.stable.official.ed1daf0bf",
+    "pack_sha256": "81d4c942bfd7e02ea8cd72504b3f48c181873d03853925c89cc8c53e557797a4"
+  },
+  "index_sha256": "3530befb8727350f9e32ae0c9ff7ca783b33da87df36b7db1a560bf90ec663d3",
+  "reference_sha256": "c04481f8c84cd859bbea88ca1a1649dc532f16896bfd35babddc1bd9a942f0b6",
+  "candidate_sha256": "66e03f24a88dad9f2e6d84991b8aabbbdc81db819524a95f4b1cb6c43ba6f190",
+  "raw_log_sha256": "b59532897e49e097ad5b294b8530d6cbee27679d46d61b312ba703688b6af7b8"
+}

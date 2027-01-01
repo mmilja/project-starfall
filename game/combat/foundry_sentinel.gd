@@ -20,7 +20,10 @@ var rc2_gantry_x:=360.0
 const RC2_GANTRY_SPEED:=90.0
 
 
-const PART_ART := [preload("res://art/dead_colony/closed.svg"), preload("res://art/dead_colony/controller.svg"), preload("res://art/dead_colony/coil.svg")]
+## Acquire the same original legacy parts only with the actual terminal.
+@onready var _legacy_part_art: Array[Texture2D] = [load("res://art/dead_colony/closed.svg"), load("res://art/dead_colony/controller.svg"), load("res://art/dead_colony/coil.svg")]
+@onready var _legacy_chassis := load("res://art/dead_colony/chassis.svg") as Texture2D
+@onready var _legacy_open := load("res://art/dead_colony/open.svg") as Texture2D
 
 
 func _ready() -> void:
@@ -120,7 +123,7 @@ func _draw() -> void:
 		_draw_rc2_rig()
 		if hp[Part.CONTROLLER]>0 and phase in [Phase.WARNING,Phase.PULSE]:
 			draw_line(target_center(Part.CONTROLLER),Vector2(BAYS[bay],390),Color.WHEAT,3,true)
-	else:draw_texture(preload("res://art/dead_colony/chassis.svg"), Vector2(260, 245))
+	else:draw_texture(_legacy_chassis, Vector2(260, 245))
 	for part in hp.size():
 		var center := target_center(part)
 		var radius := Vector2.ONE * target_radius(part)
@@ -128,9 +131,9 @@ func _draw() -> void:
 			var roles: Array[StringName] = [&"vent",&"rail",&"coil"]
 			FoundryFittings.draw_mount(self,center,radius.x,roles[part],hp[part]>0,exposed(part),threat_visual().get("High contrast",false))
 		else:
-			var texture: Texture2D = PART_ART[part]
+			var texture: Texture2D = _legacy_part_art[part]
 			if part == Part.CORE and exposed(part):
-				texture = preload("res://art/dead_colony/open.svg")
+				texture = _legacy_open
 			draw_texture_rect(texture, Rect2(center - radius, radius * 2), false,
 					Color.WHITE if hp[part] > 0 else Color.DIM_GRAY)
 			draw_string(ThemeDB.fallback_font, center + Vector2(-55, -22),
