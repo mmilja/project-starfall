@@ -78,7 +78,69 @@ def validate_verification_report(report, headless):
 
 
 def digest(path):
-    return hashlib.sha256(path.read_bytes()).hexdigest()
+    with path.open('rb') as stream:
+        return hashlib.file_digest(stream, 'sha256').hexdigest()
+
+
+PRIVATE_ARCHIVE_MEMBERS = frozenset((
+    'ProjectStarfall.exe', 'ProjectStarfall.pck', 'Build.json', 'Readme.txt',
+    'Credits.txt', 'Godot-LICENSE.txt', 'Godot-COPYRIGHT.txt',
+))
+
+
+def _flat_private_member(name):
+    return (isinstance(name, str) and bool(name) and name not in ('.', '..')
+            and not any(ch in name for ch in ('/', '\\', ':', '\x00'))
+            and Path(name).name == name)
+
+
+def staged_archive_inventory(dist, proof):
+    # The native archive is created from this exact flat, private stage.
+    # Preserve the original pre-archive pack/exe hashes and additionally
+    # bind each small generated or engine notice/manifest file.
+    paths = {path.name: path for path in dist.iterdir()}
+    if not PRIVATE_ARCHIVE_MEMBERS <= paths.keys() or any(
+            not _flat_private_member(name) or not path.is_file() or path.is_symlink()
+            for name, path in paths.items()):
+        raise RuntimeError('Unexpected private staged archive inventory')
+    if json.loads(paths['Build.json'].read_text(encoding='utf-8')) != proof:
+        raise RuntimeError('Private staged Build.json differs from exact proof')
+    return {
+        name: (path.stat().st_size,
+               proof['pack_sha256'] if name == 'ProjectStarfall.pck' else
+               proof['exe_sha256'] if name == 'ProjectStarfall.exe' else digest(path))
+        for name, path in paths.items()
+    }
+
+
+def extract_verified_private_archive(archive, extracted, expected):
+    # ZIP extraction reads every regular member to EOF and verifies its
+    # internal CRC. Read only once instead of testzip then extractall.
+    # Independently reread every written file's SHA from disk, including the
+    # two original component hashes and all five exact manifest/notice files.
+    if (not PRIVATE_ARCHIVE_MEMBERS <= expected.keys() or not all(_flat_private_member(name) for name in expected)
+            or not extracted.is_dir()
+            or extracted.is_symlink() or any(extracted.iterdir())):
+        raise RuntimeError('Wrong private archive inventory or nonempty extraction')
+    with zipfile.ZipFile(archive) as z:
+        members = z.infolist()
+        names = [m.filename for m in members]
+        if len(names) != len(expected) or set(names) != set(expected) or any(
+                m.is_dir() or m.file_size != expected[m.filename][0]
+                for m in members):
+            raise RuntimeError('Missing, duplicate or unexpected private archive member')
+        for member in members:
+            name = member.filename  # one of the exact flat staged names
+            output = extracted / name
+            with z.open(member) as source, output.open('xb') as destination:
+                shutil.copyfileobj(source, destination, length=1024 * 1024)
+            if output.stat().st_size != expected[name][0] or digest(output) != expected[name][1]:
+                raise RuntimeError('Private extracted archive member differs: ' + name)
+
+
+def verify_copied_private_pack(pack, expected_sha):
+    if digest(pack) != expected_sha:
+        raise RuntimeError('Copied private matching-editor pack differs')
 
 
 def git(*args):
@@ -208,16 +270,14 @@ def package(godot, output, pack_only, verify, verify_phase='both'):
         archive = output / f'ProjectStarfall-RC5-Private-{commit}-Windows-x86_64.zip'
         if not pack_only:
             (dist / 'Build.json').write_text(json.dumps(proof,indent=2)+'\n',encoding='utf-8')
+            inventory = staged_archive_inventory(dist, proof)
             with zipfile.ZipFile(archive,'w',zipfile.ZIP_DEFLATED) as z:
                 for path in sorted(dist.iterdir()): z.write(path,path.name)
             extracted = work / 'extracted'; extracted.mkdir()
-            with zipfile.ZipFile(archive) as z:
-                assert z.testzip() is None
-                z.extractall(extracted)
-            assert digest(extracted / pack.name) == proof['pack_sha256']
-            assert digest(extracted / exe.name) == proof['exe_sha256']
+            extract_verified_private_archive(archive, extracted, inventory)
         else:
             extracted = output
+            verify_copied_private_pack(extracted / pack.name, proof['pack_sha256'])
         timer.mark('archive_extract_and_hashes')
         if pack_verify:
             if not pack_only and os.name != 'nt':

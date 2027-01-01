@@ -1,0 +1,129 @@
+{
+  "schema": 1,
+  "scope": "Separate successful hosted native private package observations, same Godot executable digest, no causal attribution; no downloaded archive or raw inner native verification file.",
+  "previous": {
+    "head": "4eb044f4e7c648fd6efb7f91edfebbdb8b8083f5",
+    "job_id": 164326652473,
+    "raw_log_sha256_utf8": "50f77e989c2c55f88e27154ccc43d17578c5067bc061fb7283b1d1119676fc1c",
+    "actual_verification_seconds": 139.5,
+    "completion_markers": [
+      "R01 extracted private pack and ordinary save isolation passed",
+      "R01 native Windows private candidate verified"
+    ],
+    "native_component_identity": "R32 native verified component hashes commit=4eb044f4e7c648fd6efb7f91edfebbdb8b8083f5 tree=1323a950463a0f314e6efedd017855cd13bc042e pack_sha256=70777b43f68be918a18a91334f8bf93eff93ff2c943480dc6e7954d160b67794 exe_sha256=d34d36f3be1a6c49c56525ae86469b92e4f417ddf0b43cf00dd80c385c4b0562 archive_sha256=fa9b8b0c7f6015480e2c853852abb48e7bf181d666c2e857dd6ce60781453398",
+    "package": {
+      "schema": 1,
+      "kind": "private_pack",
+      "commit": "4eb044f4e7c648fd6efb7f91edfebbdb8b8083f5",
+      "tree": "1323a950463a0f314e6efedd017855cd13bc042e",
+      "engine": "4.7.2.stable.official.ed1daf0bf",
+      "pack_only": false,
+      "game_tree": "5826961014e4581aa51a78e8446dd16284524cac",
+      "cpu_count": 4,
+      "phases": [
+        {
+          "phase": "archive_and_extract",
+          "elapsed_ns": 2426306100
+        },
+        {
+          "phase": "ordinary_import",
+          "elapsed_ns": 17769717200
+        },
+        {
+          "phase": "overlaid_import",
+          "elapsed_ns": 3444161900
+        },
+        {
+          "phase": "final_export",
+          "elapsed_ns": 7256205300
+        },
+        {
+          "phase": "copy_pack_or_notices",
+          "elapsed_ns": 474475500
+        },
+        {
+          "phase": "archive_extract_and_hashes",
+          "elapsed_ns": 5163613800
+        },
+        {
+          "phase": "extracted_entry_proof",
+          "elapsed_ns": 139541542000
+        },
+        {
+          "phase": "archive_checksum_or_pack_path",
+          "elapsed_ns": 43331400
+        },
+        {
+          "phase": "final_bookkeeping",
+          "elapsed_ns": 6400
+        }
+      ],
+      "total_elapsed_ns": 176119359600,
+      "pack_sha256": "70777b43f68be918a18a91334f8bf93eff93ff2c943480dc6e7954d160b67794",
+      "exe_sha256": "d34d36f3be1a6c49c56525ae86469b92e4f417ddf0b43cf00dd80c385c4b0562"
+    }
+  },
+  "current": {
+    "head": "79a76fc1ab0455929116027d6bb440d5f0467613",
+    "job_id": 164340042426,
+    "raw_log_sha256_utf8": "2448231556eb288a2d2625c2610b25675cb56f123aa3beb9a6af4842434b33e3",
+    "actual_verification_seconds": 187.094,
+    "completion_markers": [
+      "R01 extracted private pack and ordinary save isolation passed",
+      "R01 native Windows private candidate verified"
+    ],
+    "native_component_identity": "R32 native verified component hashes commit=79a76fc1ab0455929116027d6bb440d5f0467613 tree=dbb0ed30c8282a134f123bf0d2b68e3131c62cd9 pack_sha256=f766dbdd161fdc915749f0f23ed1792645611a310a2d841d45e696500a22ef90 exe_sha256=d34d36f3be1a6c49c56525ae86469b92e4f417ddf0b43cf00dd80c385c4b0562 archive_sha256=0038261b93ee6cda8dfdb7c6f4960bcdbacdf8fa54c1cd5f8fa79d6b05e30ab8",
+    "package": {
+      "schema": 1,
+      "kind": "private_pack",
+      "commit": "79a76fc1ab0455929116027d6bb440d5f0467613",
+      "tree": "dbb0ed30c8282a134f123bf0d2b68e3131c62cd9",
+      "engine": "4.7.2.stable.official.ed1daf0bf",
+      "pack_only": false,
+      "game_tree": "9603c620880fcefcf998a6c32e22f8cbf8f869f4",
+      "cpu_count": 4,
+      "phases": [
+        {
+          "phase": "archive_and_extract",
+          "elapsed_ns": 2943495800
+        },
+        {
+          "phase": "ordinary_import",
+          "elapsed_ns": 21508272700
+        },
+        {
+          "phase": "overlaid_import",
+          "elapsed_ns": 4011050000
+        },
+        {
+          "phase": "final_export",
+          "elapsed_ns": 8940501600
+        },
+        {
+          "phase": "copy_pack_or_notices",
+          "elapsed_ns": 409533000
+        },
+        {
+          "phase": "archive_extract_and_hashes",
+          "elapsed_ns": 7046280300
+        },
+        {
+          "phase": "extracted_entry_proof",
+          "elapsed_ns": 187141209100
+        },
+        {
+          "phase": "archive_checksum_or_pack_path",
+          "elapsed_ns": 48246200
+        },
+        {
+          "phase": "final_bookkeeping",
+          "elapsed_ns": 7600
+        }
+      ],
+      "total_elapsed_ns": 232048596300,
+      "pack_sha256": "f766dbdd161fdc915749f0f23ed1792645611a310a2d841d45e696500a22ef90",
+      "exe_sha256": "d34d36f3be1a6c49c56525ae86469b92e4f417ddf0b43cf00dd80c385c4b0562"
+    }
+  },
+  "same_native_engine_exe_sha": true
+}

@@ -1,0 +1,213 @@
+{
+  "schema": 1,
+  "scope": "Actual independently verified private PCK plus Linux editor bytes in a test-only non-Windows ZIP; no playable archive or native timing claim.",
+  "identity": {
+    "commit": "6a341e8b70974b12c8392befec3a07606a1e1c79",
+    "tree": "c04395aee40274bdbcb688a2b894726fc4b133e3",
+    "game_tree": "9603c620880fcefcf998a6c32e22f8cbf8f869f4"
+  },
+  "matching_editor": "4.7.2.stable.official.ed1daf0bf",
+  "pack_sha256": "1325f6e1826af599864b70459c79eb113837c9272877d72aa4d50b76e39d5259",
+  "packaged_proof_receipt_sha256": "fcb4449d5b0952391a71816e1bc92778dad06a423e325c3a37964b7a97ec02f8",
+  "linux_editor_sha256": "8d106cbe6144c2dc7e881d61d2429c1a8a76e6b22ef48bd5e48dcf934953f71e",
+  "archive_sha256": "7f6a10d81af80e6fe0aa5724a2550934162b1c9cb4128c51d625c56c9a04f2ca",
+  "archive_bytes": 91767324,
+  "staged_members": {
+    "ProjectStarfall.pck": [
+      14897356,
+      "1325f6e1826af599864b70459c79eb113837c9272877d72aa4d50b76e39d5259"
+    ],
+    "Credits.txt": [
+      56,
+      "11250931babeec09eb1b88c8df7117f4d2b2ff9de034cb424b0af4d05efa1457"
+    ],
+    "Readme.txt": [
+      55,
+      "257e34dc3b1cbd8ba0877005d36693ebbc463ffbf9335f18b52ace7eaf50c684"
+    ],
+    "Godot-COPYRIGHT.txt": [
+      64,
+      "8b96b55d0cebe7ef49b66eafa9375a05371743c5b41fa2b77e9435f09c914e6e"
+    ],
+    "ProjectStarfall.exe": [
+      146414384,
+      "8d106cbe6144c2dc7e881d61d2429c1a8a76e6b22ef48bd5e48dcf934953f71e"
+    ],
+    "Build.json": [
+      377,
+      "7aafb51b9e49d993d09494c536de75bb6aa623a61d448d2e39e2844dbfe8bf5a"
+    ],
+    "Godot-LICENSE.txt": [
+      62,
+      "aafa7b8b8c4cadf0f543ab38e362343f8faff23a61af1d5e9c012d42d0b2ac88"
+    ]
+  },
+  "previous_source_sha256": "ec06838b3ec95194f26471867ce458ebc556bdd21f09132f8388e0c6c1f602d9",
+  "candidate_source_sha256": "660021683e5de0876dad2fa1dc73800879292758d38c38dc5ee6762db25108ca",
+  "trials": [
+    [
+      {
+        "arm": "serial",
+        "elapsed_ns": 1943914099
+      },
+      {
+        "arm": "single",
+        "elapsed_ns": 1131654994
+      },
+      {
+        "arm": "single",
+        "elapsed_ns": 736802755
+      },
+      {
+        "arm": "serial",
+        "elapsed_ns": 1597698689
+      }
+    ],
+    [
+      {
+        "arm": "serial",
+        "elapsed_ns": 1473396156
+      },
+      {
+        "arm": "single",
+        "elapsed_ns": 667455305
+      },
+      {
+        "arm": "single",
+        "elapsed_ns": 774711657
+      },
+      {
+        "arm": "serial",
+        "elapsed_ns": 1258867139
+      }
+    ],
+    [
+      {
+        "arm": "serial",
+        "elapsed_ns": 1427069257
+      },
+      {
+        "arm": "single",
+        "elapsed_ns": 1029012640
+      },
+      {
+        "arm": "single",
+        "elapsed_ns": 692149826
+      },
+      {
+        "arm": "serial",
+        "elapsed_ns": 1634051705
+      }
+    ]
+  ],
+  "arm_totals_ns": [
+    4844379512,
+    2828122939,
+    2203664238,
+    4490617533
+  ],
+  "paired_reductions": [
+    0.41620532990975134,
+    0.5092736752114757
+  ],
+  "all_extracted_member_hashes_equal": true,
+  "actual_controls": [
+    {
+      "control": "missing_notice",
+      "previous": {
+        "accepted": true
+      },
+      "candidate": {
+        "accepted": false,
+        "error": "Missing, duplicate or unexpected private archive member"
+      }
+    },
+    {
+      "control": "duplicate_notice",
+      "previous": {
+        "accepted": true
+      },
+      "candidate": {
+        "accepted": false,
+        "error": "Missing, duplicate or unexpected private archive member"
+      }
+    },
+    {
+      "control": "extra_member",
+      "previous": {
+        "accepted": true
+      },
+      "candidate": {
+        "accepted": false,
+        "error": "Missing, duplicate or unexpected private archive member"
+      }
+    },
+    {
+      "control": "changed_manifest",
+      "previous": {
+        "accepted": true
+      },
+      "candidate": {
+        "accepted": false,
+        "error": "Private extracted archive member differs: Build.json"
+      }
+    },
+    {
+      "control": "changed_notice",
+      "previous": {
+        "accepted": true
+      },
+      "candidate": {
+        "accepted": false,
+        "error": "Private extracted archive member differs: Readme.txt"
+      }
+    },
+    {
+      "control": "changed_notice_size",
+      "previous": {
+        "accepted": true
+      },
+      "candidate": {
+        "accepted": false,
+        "error": "Missing, duplicate or unexpected private archive member"
+      }
+    },
+    {
+      "control": "crc_Credits.txt",
+      "previous": {
+        "accepted": false,
+        "error": ""
+      },
+      "candidate": {
+        "accepted": false,
+        "error": "Bad CRC-32 for file 'Credits.txt'"
+      }
+    },
+    {
+      "control": "crc_ProjectStarfall.pck",
+      "previous": {
+        "accepted": false,
+        "error": ""
+      },
+      "candidate": {
+        "accepted": false,
+        "error": "Bad CRC-32 for file 'ProjectStarfall.pck'"
+      }
+    },
+    {
+      "control": "crc_ProjectStarfall.exe",
+      "previous": {
+        "accepted": false,
+        "error": ""
+      },
+      "candidate": {
+        "accepted": false,
+        "error": "Bad CRC-32 for file 'ProjectStarfall.exe'"
+      }
+    }
+  ],
+  "copied_pack_mutation": {
+    "accepted": false,
+    "error": "Copied private matching-editor pack differs"
+  }
+}
