@@ -514,6 +514,17 @@ Fresh actual six current C11 isolated fallback headless boots through strengthen
 
 All52 CI unit method invocations passed (9 boot,21 certificate including4 original boot methods,5 transition,7 private receipt incl #604 fix,5 private archive,5 native archive), 48 distinct CI methods plus4 gameplay. Selector9538 comparisons and11 positive/5 negative exact risk paths; actual prior verified #603 main c29db2b→cumulative C7–11 selects25 focus, full_required=true. Corrected #604 fixture, mandatory Windows workflows, original tier smoke and C2 retirement unchanged byte-for-byte. No PR or hosted CI started here. C11 final local verified; root will carry exact source into a distinct later qualification batch after C9+C10.
 
+## Cycle 12 — certified phase evidence, wider mode outcomes, standalone UI and PCK inventory integrity
+
+Status: exact cumulative preparation, **unqualified pending integrated local verification and later mandatory full gate**. Base final C11 45d5aae959e60ea233aaeab9afd6f636780e1eac, child deltas from c3709eea1628b20a6716d098387b2dd7263cb8fa; game unchanged 6b8a0050a444ef72ce1ba5ff594ef84d48f50d89. C9+C10 separate PR #605 qualifying exact verified corrected #604 base; not altered here.
+
+- Runtime [certified source phase observation](Starfall-Measurable-Cycle-12-Runtime.md): genuinely regenerated 48 exact source rows and49 certificate payloads from current game; comparing actual certified vs fallback matching roots, Normal 1.50–1.85s vs 3.06–3.55s, late EBH 2.18–2.48s vs 9.79–10.15s. Existing approved path, not new optimization or native claim; exact signature/decode/snapshot checks and18 malformed detached graph controls. Do not remove digest/authority checks.
+- Gameplay [wider mode counter evidence](Starfall-Measured-Cycle-12-Wide-Mode-Evidence.md): 14 actual earlier child executions, 5 clear/8 defeats/1 live censor, 12 fixed matrix and2 failed visible-body controls; exact same-mode primary certificates and independent stress root derivation. No global retune or pilot policy promotion.
+- UI [standalone and pending cancellation](Starfall-Measured-Cycle-12-Standalone-Replay-And-Pending-Exit-Evidence.md): 457 dedicated actual checks across genuine Expert/BH/EBH standalone sectors and four scale pending Lab cancel/re-entry; no new UI defect in tested scope. Prior repeat-root/record-authority constraint documented, not bypassed or changed.
+- CI [actual PCK inventory integrity](Starfall-Measurable-Cycle-12-CI-Evidence.md): strict canonical names/ranges/offset/overlap; actual original current2842+historical certified2891 payloads exactly match prior,48 roots and49 certificate bindings, existing eight intentional damaged fallback roots retained;11 formerly accepted malformed cases now reject. No gate removed; local parser overhead15–19ms, no throughput claim.
+
+No production game change. Final actual integrated evidence follows; full required qualification remains independent.
+
 ## Remaining cycles
 
-Cycle 12–15: pending fresh audits and exact integration. Revisit priorities after each complete cycle and integrate in coherent batches only after exact retained verification, as requested. No speculative design changes or campaign expansion; continue to document observed findings and genuine blockers.
+Cycle 13–15: pending fresh audits and exact integration. Revisit priorities after each complete cycle and integrate in coherent batches only after exact retained verification, as requested. No speculative design changes or campaign expansion; continue to document observed findings and genuine blockers.
