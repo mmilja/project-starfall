@@ -1,0 +1,1494 @@
+{
+  "current_base": {
+    "commit": "968e0434d7f7119382a25b935c6224fcd18ac724",
+    "tree": "836e01f9cdc7eb394ad8792d4437ee04d0c8c3ac",
+    "game_tree": "6b8a0050a444ef72ce1ba5ff594ef84d48f50d89"
+  },
+  "original_exact_pack": {
+    "commit": "c3709eea1628b20a6716d098387b2dd7263cb8fa",
+    "tree": "adf84c1c455e64e19b64ce77ab686fb1fe460d48",
+    "game_tree": "6b8a0050a444ef72ce1ba5ff594ef84d48f50d89",
+    "engine": "4.7.2.stable.official.ed1daf0bf",
+    "candidate": "RC7-L42-Cyclic",
+    "pressure_revision": 20,
+    "banking_profile": "Project Starfall RC7 L42 Cyclic",
+    "pack_sha256": "3869b830c33d27a6515efbf897d8249d7c29b06d5f2b9a19164e04c24ac2b0aa",
+    "native_windows_entry_verified": false,
+    "balance_target_met": false,
+    "human_balance_qualified": false,
+    "certified_sources": {
+      "index_sha256": "5a91f1dd0cf4e7c815053ed57ff2220973fbc266fcca5ae5037ea6862b53a8e8",
+      "source_commit": "c3709eea1628b20a6716d098387b2dd7263cb8fa",
+      "source_tree": "adf84c1c455e64e19b64ce77ab686fb1fe460d48",
+      "game_tree": "6b8a0050a444ef72ce1ba5ff594ef84d48f50d89",
+      "engine": "4.7.2.stable.official.ed1daf0bf",
+      "features": [
+        "starfall_private_rc",
+        "starfall_rc7_l42_cyclic",
+        "starfall_rc7_certified_sources"
+      ],
+      "schema": 1,
+      "codec": 1,
+      "pressure_revision": 20,
+      "bank_sha256": "96393d37319994f6eaea39a786c86aaaec7288eddad68c2546be8fce65bda123",
+      "bank_source_sha256": "65bd723b5f125a36a37af92d6005de06ccfa9ae426deac652e81e811cb4fcbd3",
+      "generator_sha256": "7dc16b905ce73eaacc2b83b027bc06963bd523613e6261d6e89a42f54c6cef2a",
+      "base_pack_sha256": "b8c294224d17e18d792123a959885a71094b49a6a672e74d0bb8580b2615d176",
+      "roots": 48,
+      "graph_bytes": 1769608,
+      "index_bytes": 55922,
+      "workers": 2,
+      "wall_ms": 345207.881,
+      "shard_ms": {
+        "crimson_nebula": 99172.582,
+        "dead_colony": 75368.143,
+        "event_horizon": 167578.684,
+        "final_armada": 102241.835,
+        "orbital_defense": 47061.948,
+        "the_hive": 180126.705
+      },
+      "verified_payloads": 49,
+      "final_pack_sha256": "3869b830c33d27a6515efbf897d8249d7c29b06d5f2b9a19164e04c24ac2b0aa",
+      "base_program_payloads_verified": 2841,
+      "expected_changed_payloads": [
+        "project.binary"
+      ],
+      "actual_export_binding_verified": true,
+      "actual_native_entry_roots_verified": [
+        "000000000000000000000000000005dd",
+        "00000000000000000000000000002ced"
+      ]
+    },
+    "isolated_export_entry_verified": true
+  },
+  "runs": [
+    {
+      "mode": "normal",
+      "logical_inventory": 1419,
+      "profile_unchanged": true,
+      "baseline": {
+        "RssAnon": 225894400,
+        "RssFile": 70062080,
+        "VmRSS": 297304064,
+        "nodes": 63.0,
+        "objects": 2356.0,
+        "orphan_nodes": 2.0,
+        "resources": 581.0,
+        "static_bytes": 71107841.0,
+        "cached_path_count": 288,
+        "cached_paths_sha256": "5d06026a3021930af8d266ef33d48ab5b4a6f27c52de44638088ceafb3b44dbb",
+        "cached_added_paths": [],
+        "cached_removed_paths": [],
+        "cached_texture_count": 30,
+        "cached_added_textures": [],
+        "static_caches": {
+          "campaign_fit_view.gd:_equipment_icons": {
+            "direct_texture_rgba_equivalent_bytes": 0,
+            "direct_wav_payload_bytes": 0,
+            "rows": 0
+          },
+          "console_theme.gd:_glyph_cache": {
+            "direct_texture_rgba_equivalent_bytes": 46080,
+            "direct_wav_payload_bytes": 0,
+            "rows": 5
+          },
+          "core_sfx.gd:_shared_secondary_streams": {
+            "direct_texture_rgba_equivalent_bytes": 0,
+            "direct_wav_payload_bytes": 0,
+            "rows": 0
+          },
+          "core_sfx.gd:_shared_streams": {
+            "direct_texture_rgba_equivalent_bytes": 0,
+            "direct_wav_payload_bytes": 0,
+            "rows": 0
+          },
+          "core_sfx.gd:_shared_variant_streams": {
+            "direct_texture_rgba_equivalent_bytes": 0,
+            "direct_wav_payload_bytes": 0,
+            "rows": 0
+          },
+          "core_warning_audio.gd:_shared_streams": {
+            "direct_texture_rgba_equivalent_bytes": 0,
+            "direct_wav_payload_bytes": 0,
+            "rows": 0
+          },
+          "enemy_presentation.gd:_hull_half_extent_cache": {
+            "direct_texture_rgba_equivalent_bytes": 0,
+            "direct_wav_payload_bytes": 0,
+            "rows": 0
+          },
+          "enemy_presentation.gd:_role_texture_cache": {
+            "direct_texture_rgba_equivalent_bytes": 0,
+            "direct_wav_payload_bytes": 0,
+            "rows": 0
+          },
+          "fittings.gd:_hardware_cache": {
+            "direct_texture_rgba_equivalent_bytes": 0,
+            "direct_wav_payload_bytes": 0,
+            "rows": 0
+          },
+          "foundry_fittings.gd:_hardware_textures": {
+            "direct_texture_rgba_equivalent_bytes": 0,
+            "direct_wav_payload_bytes": 0,
+            "rows": 0
+          },
+          "hardening_pacing.gd:_static_property_schemas": {
+            "direct_texture_rgba_equivalent_bytes": 0,
+            "direct_wav_payload_bytes": 0,
+            "rows": 0
+          },
+          "horizon_fittings.gd:_hulls": {
+            "direct_texture_rgba_equivalent_bytes": 0,
+            "direct_wav_payload_bytes": 0,
+            "rows": 0
+          },
+          "navigation.gd:_sector_portrait_cache": {
+            "direct_texture_rgba_equivalent_bytes": 240000,
+            "direct_wav_payload_bytes": 0,
+            "rows": 6
+          },
+          "rc2_dynamic_library.gd:_ingress_distance_cache": {
+            "direct_texture_rgba_equivalent_bytes": 0,
+            "direct_wav_payload_bytes": 0,
+            "rows": 0
+          },
+          "rc2_dynamic_library.gd:_ingress_sample_cache": {
+            "direct_texture_rgba_equivalent_bytes": 0,
+            "direct_wav_payload_bytes": 0,
+            "rows": 0
+          },
+          "static_legality.gd:_witness_cache": {
+            "direct_texture_rgba_equivalent_bytes": 0,
+            "direct_wav_payload_bytes": 0,
+            "rows": 0
+          },
+          "tier_visual.gd:_model_cache": {
+            "direct_texture_rgba_equivalent_bytes": 0,
+            "direct_wav_payload_bytes": 0,
+            "rows": 0
+          }
+        }
+      },
+      "baseline_page": {
+        "control_projection": [
+          "label:@Label@:Campaign",
+          "button:CampaignTabNormal:Normal:false",
+          "button:CampaignTabExpert:Expert:false",
+          "button:CampaignTabBulletCampaign:Bullet Hell:false",
+          "button:CampaignTabExpertBulletCampaign:Expert Bullet Hell:false",
+          "button:Back:Back:false",
+          "label:@Label@:Normal campaign",
+          "button:StartNormalRouteQualification:Start Normal:false",
+          "label:ReplayHeadingNormal:Replay \u00b7 no sector unlocks",
+          "button:ReplayOrbitalDefense:01  Orbital Defense  \u00b7  Cleared:false",
+          "button:ReplayDeadColony:02  Dead Colony  \u00b7  Cleared:false",
+          "button:ReplayCrimsonNebula:03  Crimson Nebula  \u00b7  Cleared:false",
+          "button:ReplayTheHive:04  The Hive  \u00b7  Cleared:false",
+          "button:ReplayEventHorizon:05  Event Horizon  \u00b7  Cleared:false",
+          "button:ReplayFinalArmada:06  Final Armada  \u00b7  Cleared:false"
+        ],
+        "control_sha256": "fb1740be71cfbbcd35287c500b3cb1c282ebe05a7f717bf4b09cc777a8dbdb1e",
+        "focused": "CampaignTabNormal",
+        "page": "campaign",
+        "visible_controls": 15
+      },
+      "raw_log_sha256": "e45cc357bb8fe633bb2a8eb092e50d79a1feb650f201b1d3e8bb3fdd27ac39e8",
+      "rounds": [
+        {
+          "fitting_callback_ms": 1.764,
+          "fitting_us": 66913,
+          "launch_callback_ms": 1.297,
+          "launch_us": 1711913,
+          "retired": true,
+          "return_us": 66397,
+          "returned_page": {
+            "control_projection": [
+              "label:@Label@:Campaign",
+              "button:CampaignTabNormal:Normal:false",
+              "button:CampaignTabExpert:Expert:false",
+              "button:CampaignTabBulletCampaign:Bullet Hell:false",
+              "button:CampaignTabExpertBulletCampaign:Expert Bullet Hell:false",
+              "button:Back:Back:false",
+              "label:@Label@:Normal campaign",
+              "button:StartNormalRouteQualification:Start Normal:false",
+              "label:ReplayHeadingNormal:Replay \u00b7 no sector unlocks",
+              "button:ReplayOrbitalDefense:01  Orbital Defense  \u00b7  Cleared:false",
+              "button:ReplayDeadColony:02  Dead Colony  \u00b7  Cleared:false",
+              "button:ReplayCrimsonNebula:03  Crimson Nebula  \u00b7  Cleared:false",
+              "button:ReplayTheHive:04  The Hive  \u00b7  Cleared:false",
+              "button:ReplayEventHorizon:05  Event Horizon  \u00b7  Cleared:false",
+              "button:ReplayFinalArmada:06  Final Armada  \u00b7  Cleared:false"
+            ],
+            "control_sha256": "fb1740be71cfbbcd35287c500b3cb1c282ebe05a7f717bf4b09cc777a8dbdb1e",
+            "focused": "CampaignTabNormal",
+            "page": "campaign",
+            "visible_controls": 15
+          },
+          "round": 0,
+          "source": {
+            "alias_ok": true,
+            "certified_active": true,
+            "dynamic_id": -9223371761456772812,
+            "graph_id": -9223371756826261057,
+            "q": 2236,
+            "rank": 3,
+            "receipts": "e60e3394aea1c8e0fc70be92171427b38b379057057812806d3b0defbb53b284",
+            "root": "000000000000000000000000000005dd",
+            "source": "f7267b356518cd11588f1079b3e7d83d7d125f4b8dc61e650fe4156359958050"
+          },
+          "fitting": {
+            "RssAnon": 231165952,
+            "RssFile": 71172096,
+            "VmRSS": 303685632,
+            "nodes": 184.0,
+            "objects": 2732.0,
+            "orphan_nodes": 2.0,
+            "resources": 589.0,
+            "static_bytes": 77605897.0,
+            "cached_path_count": 296,
+            "cached_paths_sha256": "db8c0e630b2fb55952707dddacd3c633f97a12dc616e27e40686736d608903dd",
+            "cached_texture_count": 38
+          },
+          "live": {
+            "RssAnon": 234127360,
+            "RssFile": 71643136,
+            "VmRSS": 307118080,
+            "nodes": 83.0,
+            "objects": 2908.0,
+            "orphan_nodes": 2.0,
+            "resources": 600.0,
+            "static_bytes": 144108996.0,
+            "cached_path_count": 305,
+            "cached_paths_sha256": "033d5dbc531e9595edd92ec0d9f93c7653c5c0ad1b5e7978405033fe5a7a4caf",
+            "cached_texture_count": 40
+          },
+          "return_immediate": {
+            "RssAnon": 234127360,
+            "RssFile": 71643136,
+            "VmRSS": 307118080,
+            "nodes": 63.0,
+            "objects": 2562.0,
+            "orphan_nodes": 2.0,
+            "resources": 587.0,
+            "static_bytes": 142616649.0,
+            "cached_path_count": 294,
+            "cached_paths_sha256": "5a01b2efe2fa50b2127f703990c25e5506e692e85fa4fce90b09911721d2a0df",
+            "cached_texture_count": 33
+          },
+          "return_settled": {
+            "RssAnon": 234127360,
+            "RssFile": 71643136,
+            "VmRSS": 307118080,
+            "nodes": 63.0,
+            "objects": 2564.0,
+            "orphan_nodes": 2.0,
+            "resources": 587.0,
+            "static_bytes": 142665425.0,
+            "cached_path_count": 294,
+            "cached_paths_sha256": "5a01b2efe2fa50b2127f703990c25e5506e692e85fa4fce90b09911721d2a0df",
+            "cached_added_paths": [
+              "res://art/vanguard/core_module_hardware.svg",
+              "res://combat/e01_missile_specialization_fixture.gd",
+              "res://combat/strategy/equipment_demo_receipt.gd",
+              "res://rc/art/enemy_roles/ceramic/needle.png",
+              "res://rc/art/pickups/gear_payload_symbols.svg",
+              "res://rc/sortie_score_player.gd"
+            ],
+            "cached_removed_paths": [],
+            "cached_texture_count": 33,
+            "cached_added_textures": [
+              {
+                "class": "CompressedTexture2D",
+                "height": 640,
+                "path": "res://art/vanguard/core_module_hardware.svg",
+                "width": 1024
+              },
+              {
+                "class": "CompressedTexture2D",
+                "height": 100,
+                "path": "res://rc/art/enemy_roles/ceramic/needle.png",
+                "width": 100
+              },
+              {
+                "class": "CompressedTexture2D",
+                "height": 144,
+                "path": "res://rc/art/pickups/gear_payload_symbols.svg",
+                "width": 384
+              }
+            ],
+            "static_caches": {
+              "campaign_fit_view.gd:_equipment_icons": {
+                "direct_texture_rgba_equivalent_bytes": 184320,
+                "direct_wav_payload_bytes": 0,
+                "rows": 20
+              },
+              "console_theme.gd:_glyph_cache": {
+                "direct_texture_rgba_equivalent_bytes": 92160,
+                "direct_wav_payload_bytes": 0,
+                "rows": 10
+              },
+              "core_sfx.gd:_shared_secondary_streams": {
+                "direct_texture_rgba_equivalent_bytes": 0,
+                "direct_wav_payload_bytes": 43446,
+                "rows": 8
+              },
+              "core_sfx.gd:_shared_streams": {
+                "direct_texture_rgba_equivalent_bytes": 0,
+                "direct_wav_payload_bytes": 52050,
+                "rows": 11
+              },
+              "core_sfx.gd:_shared_variant_streams": {
+                "direct_texture_rgba_equivalent_bytes": 0,
+                "direct_wav_payload_bytes": 34144,
+                "rows": 10
+              },
+              "core_warning_audio.gd:_shared_streams": {
+                "direct_texture_rgba_equivalent_bytes": 0,
+                "direct_wav_payload_bytes": 28224,
+                "rows": 3
+              },
+              "enemy_presentation.gd:_hull_half_extent_cache": {
+                "direct_texture_rgba_equivalent_bytes": 0,
+                "direct_wav_payload_bytes": 0,
+                "rows": 0
+              },
+              "enemy_presentation.gd:_role_texture_cache": {
+                "direct_texture_rgba_equivalent_bytes": 40000,
+                "direct_wav_payload_bytes": 0,
+                "rows": 1
+              },
+              "fittings.gd:_hardware_cache": {
+                "direct_texture_rgba_equivalent_bytes": 196608,
+                "direct_wav_payload_bytes": 0,
+                "rows": 3
+              },
+              "foundry_fittings.gd:_hardware_textures": {
+                "direct_texture_rgba_equivalent_bytes": 0,
+                "direct_wav_payload_bytes": 0,
+                "rows": 0
+              },
+              "hardening_pacing.gd:_static_property_schemas": {
+                "direct_texture_rgba_equivalent_bytes": 0,
+                "direct_wav_payload_bytes": 0,
+                "rows": 0
+              },
+              "horizon_fittings.gd:_hulls": {
+                "direct_texture_rgba_equivalent_bytes": 0,
+                "direct_wav_payload_bytes": 0,
+                "rows": 0
+              },
+              "navigation.gd:_sector_portrait_cache": {
+                "direct_texture_rgba_equivalent_bytes": 240000,
+                "direct_wav_payload_bytes": 0,
+                "rows": 6
+              },
+              "rc2_dynamic_library.gd:_ingress_distance_cache": {
+                "direct_texture_rgba_equivalent_bytes": 0,
+                "direct_wav_payload_bytes": 0,
+                "rows": 49
+              },
+              "rc2_dynamic_library.gd:_ingress_sample_cache": {
+                "direct_texture_rgba_equivalent_bytes": 0,
+                "direct_wav_payload_bytes": 0,
+                "rows": 26
+              },
+              "static_legality.gd:_witness_cache": {
+                "direct_texture_rgba_equivalent_bytes": 0,
+                "direct_wav_payload_bytes": 0,
+                "rows": 0
+              },
+              "tier_visual.gd:_model_cache": {
+                "direct_texture_rgba_equivalent_bytes": 0,
+                "direct_wav_payload_bytes": 0,
+                "rows": 1
+              }
+            }
+          },
+          "raw_row_sha256": "83b66a51633aacd8e54267a18e9d6ec01acb5231bee7d28ae5a8c6a02e722c41"
+        },
+        {
+          "fitting_callback_ms": 5.249,
+          "fitting_us": 61982,
+          "launch_callback_ms": 1.718,
+          "launch_us": 1494317,
+          "retired": true,
+          "return_us": 59878,
+          "returned_page": {
+            "control_sha256": "fb1740be71cfbbcd35287c500b3cb1c282ebe05a7f717bf4b09cc777a8dbdb1e",
+            "focused": "CampaignTabNormal",
+            "page": "campaign",
+            "visible_controls": 15
+          },
+          "round": 1,
+          "source": {
+            "alias_ok": true,
+            "certified_active": true,
+            "dynamic_id": -9223371722785290028,
+            "graph_id": -9223371718154778125,
+            "q": 2236,
+            "rank": 3,
+            "receipts": "e60e3394aea1c8e0fc70be92171427b38b379057057812806d3b0defbb53b284",
+            "root": "000000000000000000000000000005dd",
+            "source": "f7267b356518cd11588f1079b3e7d83d7d125f4b8dc61e650fe4156359958050"
+          },
+          "fitting": {
+            "RssAnon": 234127360,
+            "RssFile": 71643136,
+            "VmRSS": 307118080,
+            "nodes": 184.0,
+            "objects": 2885.0,
+            "orphan_nodes": 2.0,
+            "resources": 593.0,
+            "static_bytes": 144463989.0,
+            "cached_path_count": 300,
+            "cached_paths_sha256": "ce3b421deafc0461f06c9197d88711824a5c110af144aab34331b4034adcea12",
+            "cached_texture_count": 39
+          },
+          "live": {
+            "RssAnon": 239607808,
+            "RssFile": 71643136,
+            "VmRSS": 312598528,
+            "nodes": 83.0,
+            "objects": 2910.0,
+            "orphan_nodes": 2.0,
+            "resources": 600.0,
+            "static_bytes": 144276756.0,
+            "cached_path_count": 305,
+            "cached_paths_sha256": "033d5dbc531e9595edd92ec0d9f93c7653c5c0ad1b5e7978405033fe5a7a4caf",
+            "cached_texture_count": 40
+          },
+          "return_immediate": {
+            "RssAnon": 239607808,
+            "RssFile": 71643136,
+            "VmRSS": 312598528,
+            "nodes": 63.0,
+            "objects": 2563.0,
+            "orphan_nodes": 2.0,
+            "resources": 587.0,
+            "static_bytes": 142723145.0,
+            "cached_path_count": 294,
+            "cached_paths_sha256": "5a01b2efe2fa50b2127f703990c25e5506e692e85fa4fce90b09911721d2a0df",
+            "cached_texture_count": 33
+          },
+          "return_settled": {
+            "RssAnon": 239607808,
+            "RssFile": 71643136,
+            "VmRSS": 312598528,
+            "nodes": 63.0,
+            "objects": 2565.0,
+            "orphan_nodes": 2.0,
+            "resources": 587.0,
+            "static_bytes": 142725109.0,
+            "cached_path_count": 294,
+            "cached_paths_sha256": "5a01b2efe2fa50b2127f703990c25e5506e692e85fa4fce90b09911721d2a0df",
+            "cached_texture_count": 33
+          },
+          "raw_row_sha256": "4b7d23973d5d4bf8aa8bc115bd7bbbed1d7712af724e3e57fb713f5121fa8f73"
+        },
+        {
+          "fitting_callback_ms": 1.333,
+          "fitting_us": 51909,
+          "launch_callback_ms": 1.421,
+          "launch_us": 1459638,
+          "retired": true,
+          "return_us": 57748,
+          "returned_page": {
+            "control_sha256": "fb1740be71cfbbcd35287c500b3cb1c282ebe05a7f717bf4b09cc777a8dbdb1e",
+            "focused": "CampaignTabNormal",
+            "page": "campaign",
+            "visible_controls": 15
+          },
+          "round": 2,
+          "source": {
+            "alias_ok": true,
+            "certified_active": true,
+            "dynamic_id": -9223371685892191886,
+            "graph_id": -9223371681261680201,
+            "q": 2236,
+            "rank": 3,
+            "receipts": "e60e3394aea1c8e0fc70be92171427b38b379057057812806d3b0defbb53b284",
+            "root": "000000000000000000000000000005dd",
+            "source": "f7267b356518cd11588f1079b3e7d83d7d125f4b8dc61e650fe4156359958050"
+          },
+          "fitting": {
+            "RssAnon": 239607808,
+            "RssFile": 71643136,
+            "VmRSS": 312598528,
+            "nodes": 184.0,
+            "objects": 2885.0,
+            "orphan_nodes": 2.0,
+            "resources": 593.0,
+            "static_bytes": 144486189.0,
+            "cached_path_count": 300,
+            "cached_paths_sha256": "ce3b421deafc0461f06c9197d88711824a5c110af144aab34331b4034adcea12",
+            "cached_texture_count": 39
+          },
+          "live": {
+            "RssAnon": 239607808,
+            "RssFile": 71643136,
+            "VmRSS": 312598528,
+            "nodes": 83.0,
+            "objects": 2910.0,
+            "orphan_nodes": 2.0,
+            "resources": 600.0,
+            "static_bytes": 144298296.0,
+            "cached_path_count": 305,
+            "cached_paths_sha256": "033d5dbc531e9595edd92ec0d9f93c7653c5c0ad1b5e7978405033fe5a7a4caf",
+            "cached_texture_count": 40
+          },
+          "return_immediate": {
+            "RssAnon": 239607808,
+            "RssFile": 71643136,
+            "VmRSS": 312598528,
+            "nodes": 63.0,
+            "objects": 2563.0,
+            "orphan_nodes": 2.0,
+            "resources": 587.0,
+            "static_bytes": 142743905.0,
+            "cached_path_count": 294,
+            "cached_paths_sha256": "5a01b2efe2fa50b2127f703990c25e5506e692e85fa4fce90b09911721d2a0df",
+            "cached_texture_count": 33
+          },
+          "return_settled": {
+            "RssAnon": 239607808,
+            "RssFile": 71643136,
+            "VmRSS": 312598528,
+            "nodes": 63.0,
+            "objects": 2565.0,
+            "orphan_nodes": 2.0,
+            "resources": 587.0,
+            "static_bytes": 142745869.0,
+            "cached_path_count": 294,
+            "cached_paths_sha256": "5a01b2efe2fa50b2127f703990c25e5506e692e85fa4fce90b09911721d2a0df",
+            "cached_texture_count": 33
+          },
+          "raw_row_sha256": "94946baa910efd083cd545e08dea9c96b6ff7ac72274c942df8e8bc53efa429d"
+        },
+        {
+          "fitting_callback_ms": 1.062,
+          "fitting_us": 46276,
+          "launch_callback_ms": 0.551,
+          "launch_us": 1577871,
+          "retired": true,
+          "return_us": 58025,
+          "returned_page": {
+            "control_sha256": "fb1740be71cfbbcd35287c500b3cb1c282ebe05a7f717bf4b09cc777a8dbdb1e",
+            "focused": "CampaignTabNormal",
+            "page": "campaign",
+            "visible_controls": 15
+          },
+          "round": 3,
+          "source": {
+            "alias_ok": true,
+            "certified_active": true,
+            "dynamic_id": -9223371648999093809,
+            "graph_id": -9223371644368582148,
+            "q": 2236,
+            "rank": 3,
+            "receipts": "e60e3394aea1c8e0fc70be92171427b38b379057057812806d3b0defbb53b284",
+            "root": "000000000000000000000000000005dd",
+            "source": "f7267b356518cd11588f1079b3e7d83d7d125f4b8dc61e650fe4156359958050"
+          },
+          "fitting": {
+            "RssAnon": 239607808,
+            "RssFile": 71643136,
+            "VmRSS": 312598528,
+            "nodes": 184.0,
+            "objects": 2885.0,
+            "orphan_nodes": 2.0,
+            "resources": 593.0,
+            "static_bytes": 144486745.0,
+            "cached_path_count": 300,
+            "cached_paths_sha256": "ce3b421deafc0461f06c9197d88711824a5c110af144aab34331b4034adcea12",
+            "cached_texture_count": 39
+          },
+          "live": {
+            "RssAnon": 239607808,
+            "RssFile": 71643136,
+            "VmRSS": 312598528,
+            "nodes": 83.0,
+            "objects": 2910.0,
+            "orphan_nodes": 2.0,
+            "resources": 600.0,
+            "static_bytes": 144298852.0,
+            "cached_path_count": 305,
+            "cached_paths_sha256": "033d5dbc531e9595edd92ec0d9f93c7653c5c0ad1b5e7978405033fe5a7a4caf",
+            "cached_texture_count": 40
+          },
+          "return_immediate": {
+            "RssAnon": 239607808,
+            "RssFile": 71643136,
+            "VmRSS": 312598528,
+            "nodes": 63.0,
+            "objects": 2563.0,
+            "orphan_nodes": 2.0,
+            "resources": 587.0,
+            "static_bytes": 142744461.0,
+            "cached_path_count": 294,
+            "cached_paths_sha256": "5a01b2efe2fa50b2127f703990c25e5506e692e85fa4fce90b09911721d2a0df",
+            "cached_texture_count": 33
+          },
+          "return_settled": {
+            "RssAnon": 239607808,
+            "RssFile": 71643136,
+            "VmRSS": 312598528,
+            "nodes": 63.0,
+            "objects": 2565.0,
+            "orphan_nodes": 2.0,
+            "resources": 587.0,
+            "static_bytes": 142746425.0,
+            "cached_path_count": 294,
+            "cached_paths_sha256": "5a01b2efe2fa50b2127f703990c25e5506e692e85fa4fce90b09911721d2a0df",
+            "cached_added_paths": [
+              "res://art/vanguard/core_module_hardware.svg",
+              "res://combat/e01_missile_specialization_fixture.gd",
+              "res://combat/strategy/equipment_demo_receipt.gd",
+              "res://rc/art/enemy_roles/ceramic/needle.png",
+              "res://rc/art/pickups/gear_payload_symbols.svg",
+              "res://rc/sortie_score_player.gd"
+            ],
+            "cached_removed_paths": [],
+            "cached_texture_count": 33,
+            "cached_added_textures": [
+              {
+                "class": "CompressedTexture2D",
+                "height": 640,
+                "path": "res://art/vanguard/core_module_hardware.svg",
+                "width": 1024
+              },
+              {
+                "class": "CompressedTexture2D",
+                "height": 100,
+                "path": "res://rc/art/enemy_roles/ceramic/needle.png",
+                "width": 100
+              },
+              {
+                "class": "CompressedTexture2D",
+                "height": 144,
+                "path": "res://rc/art/pickups/gear_payload_symbols.svg",
+                "width": 384
+              }
+            ],
+            "static_caches": {
+              "campaign_fit_view.gd:_equipment_icons": {
+                "direct_texture_rgba_equivalent_bytes": 184320,
+                "direct_wav_payload_bytes": 0,
+                "rows": 20
+              },
+              "console_theme.gd:_glyph_cache": {
+                "direct_texture_rgba_equivalent_bytes": 92160,
+                "direct_wav_payload_bytes": 0,
+                "rows": 10
+              },
+              "core_sfx.gd:_shared_secondary_streams": {
+                "direct_texture_rgba_equivalent_bytes": 0,
+                "direct_wav_payload_bytes": 43446,
+                "rows": 8
+              },
+              "core_sfx.gd:_shared_streams": {
+                "direct_texture_rgba_equivalent_bytes": 0,
+                "direct_wav_payload_bytes": 52050,
+                "rows": 11
+              },
+              "core_sfx.gd:_shared_variant_streams": {
+                "direct_texture_rgba_equivalent_bytes": 0,
+                "direct_wav_payload_bytes": 34144,
+                "rows": 10
+              },
+              "core_warning_audio.gd:_shared_streams": {
+                "direct_texture_rgba_equivalent_bytes": 0,
+                "direct_wav_payload_bytes": 28224,
+                "rows": 3
+              },
+              "enemy_presentation.gd:_hull_half_extent_cache": {
+                "direct_texture_rgba_equivalent_bytes": 0,
+                "direct_wav_payload_bytes": 0,
+                "rows": 0
+              },
+              "enemy_presentation.gd:_role_texture_cache": {
+                "direct_texture_rgba_equivalent_bytes": 40000,
+                "direct_wav_payload_bytes": 0,
+                "rows": 1
+              },
+              "fittings.gd:_hardware_cache": {
+                "direct_texture_rgba_equivalent_bytes": 196608,
+                "direct_wav_payload_bytes": 0,
+                "rows": 3
+              },
+              "foundry_fittings.gd:_hardware_textures": {
+                "direct_texture_rgba_equivalent_bytes": 0,
+                "direct_wav_payload_bytes": 0,
+                "rows": 0
+              },
+              "hardening_pacing.gd:_static_property_schemas": {
+                "direct_texture_rgba_equivalent_bytes": 0,
+                "direct_wav_payload_bytes": 0,
+                "rows": 0
+              },
+              "horizon_fittings.gd:_hulls": {
+                "direct_texture_rgba_equivalent_bytes": 0,
+                "direct_wav_payload_bytes": 0,
+                "rows": 0
+              },
+              "navigation.gd:_sector_portrait_cache": {
+                "direct_texture_rgba_equivalent_bytes": 240000,
+                "direct_wav_payload_bytes": 0,
+                "rows": 6
+              },
+              "rc2_dynamic_library.gd:_ingress_distance_cache": {
+                "direct_texture_rgba_equivalent_bytes": 0,
+                "direct_wav_payload_bytes": 0,
+                "rows": 49
+              },
+              "rc2_dynamic_library.gd:_ingress_sample_cache": {
+                "direct_texture_rgba_equivalent_bytes": 0,
+                "direct_wav_payload_bytes": 0,
+                "rows": 26
+              },
+              "static_legality.gd:_witness_cache": {
+                "direct_texture_rgba_equivalent_bytes": 0,
+                "direct_wav_payload_bytes": 0,
+                "rows": 0
+              },
+              "tier_visual.gd:_model_cache": {
+                "direct_texture_rgba_equivalent_bytes": 0,
+                "direct_wav_payload_bytes": 0,
+                "rows": 1
+              }
+            }
+          },
+          "raw_row_sha256": "cd2c94822fce95675296450e889ebd0ad0fd9572ddc59b1d24849394bf9cf9ad"
+        }
+      ]
+    },
+    {
+      "mode": "expert_bullet_campaign",
+      "logical_inventory": 1419,
+      "profile_unchanged": true,
+      "baseline": {
+        "RssAnon": 223801344,
+        "RssFile": 70045696,
+        "VmRSS": 295194624,
+        "nodes": 63.0,
+        "objects": 2356.0,
+        "orphan_nodes": 2.0,
+        "resources": 581.0,
+        "static_bytes": 71112839.0,
+        "cached_path_count": 288,
+        "cached_paths_sha256": "5d06026a3021930af8d266ef33d48ab5b4a6f27c52de44638088ceafb3b44dbb",
+        "cached_added_paths": [],
+        "cached_removed_paths": [],
+        "cached_texture_count": 30,
+        "cached_added_textures": [],
+        "static_caches": {
+          "campaign_fit_view.gd:_equipment_icons": {
+            "direct_texture_rgba_equivalent_bytes": 0,
+            "direct_wav_payload_bytes": 0,
+            "rows": 0
+          },
+          "console_theme.gd:_glyph_cache": {
+            "direct_texture_rgba_equivalent_bytes": 46080,
+            "direct_wav_payload_bytes": 0,
+            "rows": 5
+          },
+          "core_sfx.gd:_shared_secondary_streams": {
+            "direct_texture_rgba_equivalent_bytes": 0,
+            "direct_wav_payload_bytes": 0,
+            "rows": 0
+          },
+          "core_sfx.gd:_shared_streams": {
+            "direct_texture_rgba_equivalent_bytes": 0,
+            "direct_wav_payload_bytes": 0,
+            "rows": 0
+          },
+          "core_sfx.gd:_shared_variant_streams": {
+            "direct_texture_rgba_equivalent_bytes": 0,
+            "direct_wav_payload_bytes": 0,
+            "rows": 0
+          },
+          "core_warning_audio.gd:_shared_streams": {
+            "direct_texture_rgba_equivalent_bytes": 0,
+            "direct_wav_payload_bytes": 0,
+            "rows": 0
+          },
+          "enemy_presentation.gd:_hull_half_extent_cache": {
+            "direct_texture_rgba_equivalent_bytes": 0,
+            "direct_wav_payload_bytes": 0,
+            "rows": 0
+          },
+          "enemy_presentation.gd:_role_texture_cache": {
+            "direct_texture_rgba_equivalent_bytes": 0,
+            "direct_wav_payload_bytes": 0,
+            "rows": 0
+          },
+          "fittings.gd:_hardware_cache": {
+            "direct_texture_rgba_equivalent_bytes": 0,
+            "direct_wav_payload_bytes": 0,
+            "rows": 0
+          },
+          "foundry_fittings.gd:_hardware_textures": {
+            "direct_texture_rgba_equivalent_bytes": 0,
+            "direct_wav_payload_bytes": 0,
+            "rows": 0
+          },
+          "hardening_pacing.gd:_static_property_schemas": {
+            "direct_texture_rgba_equivalent_bytes": 0,
+            "direct_wav_payload_bytes": 0,
+            "rows": 0
+          },
+          "horizon_fittings.gd:_hulls": {
+            "direct_texture_rgba_equivalent_bytes": 0,
+            "direct_wav_payload_bytes": 0,
+            "rows": 0
+          },
+          "navigation.gd:_sector_portrait_cache": {
+            "direct_texture_rgba_equivalent_bytes": 240000,
+            "direct_wav_payload_bytes": 0,
+            "rows": 6
+          },
+          "rc2_dynamic_library.gd:_ingress_distance_cache": {
+            "direct_texture_rgba_equivalent_bytes": 0,
+            "direct_wav_payload_bytes": 0,
+            "rows": 0
+          },
+          "rc2_dynamic_library.gd:_ingress_sample_cache": {
+            "direct_texture_rgba_equivalent_bytes": 0,
+            "direct_wav_payload_bytes": 0,
+            "rows": 0
+          },
+          "static_legality.gd:_witness_cache": {
+            "direct_texture_rgba_equivalent_bytes": 0,
+            "direct_wav_payload_bytes": 0,
+            "rows": 0
+          },
+          "tier_visual.gd:_model_cache": {
+            "direct_texture_rgba_equivalent_bytes": 0,
+            "direct_wav_payload_bytes": 0,
+            "rows": 0
+          }
+        }
+      },
+      "baseline_page": {
+        "control_projection": [
+          "label:@Label@:Campaign",
+          "button:CampaignTabNormal:Normal:false",
+          "button:CampaignTabExpert:Expert:false",
+          "button:CampaignTabBulletCampaign:Bullet Hell:false",
+          "button:CampaignTabExpertBulletCampaign:Expert Bullet Hell:false",
+          "button:Back:Back:false",
+          "label:@Label@:Expert Bullet Hell campaign",
+          "button:ExpertBulletHellCampaign:Start Expert Bullet Hell:false",
+          "label:ReplayHeadingExpertBulletCampaign:Replay \u00b7 no sector unlocks",
+          "button:ExpertBulletCampaignReplayOrbitalDefense:01  Orbital Defense  \u00b7  Cleared:false",
+          "button:ExpertBulletCampaignReplayDeadColony:02  Dead Colony  \u00b7  Cleared:false",
+          "button:ExpertBulletCampaignReplayCrimsonNebula:03  Crimson Nebula  \u00b7  Cleared:false",
+          "button:ExpertBulletCampaignReplayTheHive:04  The Hive  \u00b7  Cleared:false",
+          "button:ExpertBulletCampaignReplayEventHorizon:05  Event Horizon  \u00b7  Cleared:false",
+          "button:ExpertBulletCampaignReplayFinalArmada:06  Final Armada  \u00b7  Cleared:false"
+        ],
+        "control_sha256": "89f1571c038a4e084baad33e494addece15ce7282d01cf4c1f99f872c40eb124",
+        "focused": "CampaignTabExpertBulletCampaign",
+        "page": "campaign",
+        "visible_controls": 15
+      },
+      "raw_log_sha256": "47b13a3b699ca93cb0b7988477dcab95b9692d107406c141435798f478661770",
+      "rounds": [
+        {
+          "fitting_callback_ms": 159.331,
+          "fitting_us": 175034,
+          "launch_callback_ms": 2.309,
+          "launch_us": 2510444,
+          "retired": true,
+          "return_us": 68448,
+          "returned_page": {
+            "control_projection": [
+              "label:@Label@:Campaign",
+              "button:CampaignTabNormal:Normal:false",
+              "button:CampaignTabExpert:Expert:false",
+              "button:CampaignTabBulletCampaign:Bullet Hell:false",
+              "button:CampaignTabExpertBulletCampaign:Expert Bullet Hell:false",
+              "button:Back:Back:false",
+              "label:@Label@:Expert Bullet Hell campaign",
+              "button:ExpertBulletHellCampaign:Start Expert Bullet Hell:false",
+              "label:ReplayHeadingExpertBulletCampaign:Replay \u00b7 no sector unlocks",
+              "button:ExpertBulletCampaignReplayOrbitalDefense:01  Orbital Defense  \u00b7  Cleared:false",
+              "button:ExpertBulletCampaignReplayDeadColony:02  Dead Colony  \u00b7  Cleared:false",
+              "button:ExpertBulletCampaignReplayCrimsonNebula:03  Crimson Nebula  \u00b7  Cleared:false",
+              "button:ExpertBulletCampaignReplayTheHive:04  The Hive  \u00b7  Cleared:false",
+              "button:ExpertBulletCampaignReplayEventHorizon:05  Event Horizon  \u00b7  Cleared:false",
+              "button:ExpertBulletCampaignReplayFinalArmada:06  Final Armada  \u00b7  Cleared:false"
+            ],
+            "control_sha256": "89f1571c038a4e084baad33e494addece15ce7282d01cf4c1f99f872c40eb124",
+            "focused": "CampaignTabExpertBulletCampaign",
+            "page": "campaign",
+            "visible_controls": 15
+          },
+          "round": 0,
+          "source": {
+            "alias_ok": true,
+            "certified_active": true,
+            "dynamic_id": -9223371736056067797,
+            "graph_id": -9223371710152044499,
+            "q": 9754,
+            "rank": 14,
+            "receipts": "e28109e774c2bb9cd7ba4923211abb7d27a9032044fa4ac3f13f03cee59f77f4",
+            "root": "000000000000000000000000000006a9",
+            "source": "c519fea3fbf24397b73971149b0e60235d7e6e7924723677d38571cef53605ac"
+          },
+          "fitting": {
+            "RssAnon": 229081088,
+            "RssFile": 70959104,
+            "VmRSS": 301387776,
+            "nodes": 237.0,
+            "objects": 2918.0,
+            "orphan_nodes": 2.0,
+            "resources": 593.0,
+            "static_bytes": 79179974.0,
+            "cached_path_count": 300,
+            "cached_paths_sha256": "37c62d3aa24ac265a053e1a3d581fc3d87700c34f6cdbadb90c9ff301b3b97b0",
+            "cached_texture_count": 38
+          },
+          "live": {
+            "RssAnon": 234582016,
+            "RssFile": 71626752,
+            "VmRSS": 307556352,
+            "nodes": 83.0,
+            "objects": 4200.0,
+            "orphan_nodes": 2.0,
+            "resources": 607.0,
+            "static_bytes": 151673241.0,
+            "cached_path_count": 312,
+            "cached_paths_sha256": "376333a8abd41db4b73e0c951870fdcfe4dc30f173335546efb3d47d27d1aed2",
+            "cached_texture_count": 39
+          },
+          "return_immediate": {
+            "RssAnon": 234582016,
+            "RssFile": 71692288,
+            "VmRSS": 307621888,
+            "nodes": 63.0,
+            "objects": 2572.0,
+            "orphan_nodes": 2.0,
+            "resources": 594.0,
+            "static_bytes": 144658494.0,
+            "cached_path_count": 301,
+            "cached_paths_sha256": "c34f4a4c224844387e17ed1af760c2ea6d58889d5550d0858a827f9bf064592c",
+            "cached_texture_count": 32
+          },
+          "return_settled": {
+            "RssAnon": 234582016,
+            "RssFile": 71692288,
+            "VmRSS": 307621888,
+            "nodes": 63.0,
+            "objects": 2574.0,
+            "orphan_nodes": 2.0,
+            "resources": 594.0,
+            "static_bytes": 144706610.0,
+            "cached_path_count": 301,
+            "cached_paths_sha256": "c34f4a4c224844387e17ed1af760c2ea6d58889d5550d0858a827f9bf064592c",
+            "cached_added_paths": [
+              "res://art/vanguard/core_module_hardware.svg",
+              "res://combat/e01_missile_specialization_fixture.gd",
+              "res://profile/expert_armada_session.gd",
+              "res://profile/expert_colony_session.gd",
+              "res://profile/expert_crimson_session.gd",
+              "res://profile/expert_hive_session.gd",
+              "res://profile/expert_horizon_session.gd",
+              "res://profile/expert_journey.gd",
+              "res://profile/full_bullet_journey.gd",
+              "res://profile/full_bullet_stage.gd",
+              "res://rc/art/pickups/gear_payload_symbols.svg",
+              "res://rc/fit_overlay.gd",
+              "res://rc/sortie_score_player.gd"
+            ],
+            "cached_removed_paths": [],
+            "cached_texture_count": 32,
+            "cached_added_textures": [
+              {
+                "class": "CompressedTexture2D",
+                "height": 640,
+                "path": "res://art/vanguard/core_module_hardware.svg",
+                "width": 1024
+              },
+              {
+                "class": "CompressedTexture2D",
+                "height": 144,
+                "path": "res://rc/art/pickups/gear_payload_symbols.svg",
+                "width": 384
+              }
+            ],
+            "static_caches": {
+              "campaign_fit_view.gd:_equipment_icons": {
+                "direct_texture_rgba_equivalent_bytes": 184320,
+                "direct_wav_payload_bytes": 0,
+                "rows": 20
+              },
+              "console_theme.gd:_glyph_cache": {
+                "direct_texture_rgba_equivalent_bytes": 92160,
+                "direct_wav_payload_bytes": 0,
+                "rows": 10
+              },
+              "core_sfx.gd:_shared_secondary_streams": {
+                "direct_texture_rgba_equivalent_bytes": 0,
+                "direct_wav_payload_bytes": 43446,
+                "rows": 8
+              },
+              "core_sfx.gd:_shared_streams": {
+                "direct_texture_rgba_equivalent_bytes": 0,
+                "direct_wav_payload_bytes": 52050,
+                "rows": 11
+              },
+              "core_sfx.gd:_shared_variant_streams": {
+                "direct_texture_rgba_equivalent_bytes": 0,
+                "direct_wav_payload_bytes": 34144,
+                "rows": 10
+              },
+              "core_warning_audio.gd:_shared_streams": {
+                "direct_texture_rgba_equivalent_bytes": 0,
+                "direct_wav_payload_bytes": 28224,
+                "rows": 3
+              },
+              "enemy_presentation.gd:_hull_half_extent_cache": {
+                "direct_texture_rgba_equivalent_bytes": 0,
+                "direct_wav_payload_bytes": 0,
+                "rows": 0
+              },
+              "enemy_presentation.gd:_role_texture_cache": {
+                "direct_texture_rgba_equivalent_bytes": 40000,
+                "direct_wav_payload_bytes": 0,
+                "rows": 1
+              },
+              "fittings.gd:_hardware_cache": {
+                "direct_texture_rgba_equivalent_bytes": 196608,
+                "direct_wav_payload_bytes": 0,
+                "rows": 3
+              },
+              "foundry_fittings.gd:_hardware_textures": {
+                "direct_texture_rgba_equivalent_bytes": 0,
+                "direct_wav_payload_bytes": 0,
+                "rows": 0
+              },
+              "hardening_pacing.gd:_static_property_schemas": {
+                "direct_texture_rgba_equivalent_bytes": 0,
+                "direct_wav_payload_bytes": 0,
+                "rows": 0
+              },
+              "horizon_fittings.gd:_hulls": {
+                "direct_texture_rgba_equivalent_bytes": 0,
+                "direct_wav_payload_bytes": 0,
+                "rows": 0
+              },
+              "navigation.gd:_sector_portrait_cache": {
+                "direct_texture_rgba_equivalent_bytes": 240000,
+                "direct_wav_payload_bytes": 0,
+                "rows": 6
+              },
+              "rc2_dynamic_library.gd:_ingress_distance_cache": {
+                "direct_texture_rgba_equivalent_bytes": 0,
+                "direct_wav_payload_bytes": 0,
+                "rows": 35
+              },
+              "rc2_dynamic_library.gd:_ingress_sample_cache": {
+                "direct_texture_rgba_equivalent_bytes": 0,
+                "direct_wav_payload_bytes": 0,
+                "rows": 14
+              },
+              "static_legality.gd:_witness_cache": {
+                "direct_texture_rgba_equivalent_bytes": 0,
+                "direct_wav_payload_bytes": 0,
+                "rows": 0
+              },
+              "tier_visual.gd:_model_cache": {
+                "direct_texture_rgba_equivalent_bytes": 0,
+                "direct_wav_payload_bytes": 0,
+                "rows": 1
+              }
+            }
+          },
+          "raw_row_sha256": "db68e1b4ddda271c057d1d09348d5ae1e54e54d41979dcb410e670089e3b193d"
+        },
+        {
+          "fitting_callback_ms": 24.67,
+          "fitting_us": 32713,
+          "launch_callback_ms": 1.592,
+          "launch_us": 2182809,
+          "retired": true,
+          "return_us": 67860,
+          "returned_page": {
+            "control_sha256": "89f1571c038a4e084baad33e494addece15ce7282d01cf4c1f99f872c40eb124",
+            "focused": "CampaignTabExpertBulletCampaign",
+            "page": "campaign",
+            "visible_controls": 15
+          },
+          "round": 1,
+          "source": {
+            "alias_ok": true,
+            "certified_active": true,
+            "dynamic_id": -9223371667554693638,
+            "graph_id": -9223371641650672576,
+            "q": 9754,
+            "rank": 14,
+            "receipts": "e28109e774c2bb9cd7ba4923211abb7d27a9032044fa4ac3f13f03cee59f77f4",
+            "root": "000000000000000000000000000006a9",
+            "source": "c519fea3fbf24397b73971149b0e60235d7e6e7924723677d38571cef53605ac"
+          },
+          "fitting": {
+            "RssAnon": 234582016,
+            "RssFile": 71692288,
+            "VmRSS": 307621888,
+            "nodes": 237.0,
+            "objects": 3077.0,
+            "orphan_nodes": 2.0,
+            "resources": 600.0,
+            "static_bytes": 147724780.0,
+            "cached_path_count": 307,
+            "cached_paths_sha256": "deddec869d8a76b28a8202cb6355745f41526697b97f2174fdb92e08d26d83b4",
+            "cached_texture_count": 38
+          },
+          "live": {
+            "RssAnon": 237580288,
+            "RssFile": 71692288,
+            "VmRSS": 310620160,
+            "nodes": 83.0,
+            "objects": 4202.0,
+            "orphan_nodes": 2.0,
+            "resources": 607.0,
+            "static_bytes": 151839249.0,
+            "cached_path_count": 312,
+            "cached_paths_sha256": "376333a8abd41db4b73e0c951870fdcfe4dc30f173335546efb3d47d27d1aed2",
+            "cached_texture_count": 39
+          },
+          "return_immediate": {
+            "RssAnon": 237580288,
+            "RssFile": 71692288,
+            "VmRSS": 310620160,
+            "nodes": 63.0,
+            "objects": 2573.0,
+            "orphan_nodes": 2.0,
+            "resources": 594.0,
+            "static_bytes": 144763898.0,
+            "cached_path_count": 301,
+            "cached_paths_sha256": "c34f4a4c224844387e17ed1af760c2ea6d58889d5550d0858a827f9bf064592c",
+            "cached_texture_count": 32
+          },
+          "return_settled": {
+            "RssAnon": 237580288,
+            "RssFile": 71692288,
+            "VmRSS": 310620160,
+            "nodes": 63.0,
+            "objects": 2575.0,
+            "orphan_nodes": 2.0,
+            "resources": 594.0,
+            "static_bytes": 144765862.0,
+            "cached_path_count": 301,
+            "cached_paths_sha256": "c34f4a4c224844387e17ed1af760c2ea6d58889d5550d0858a827f9bf064592c",
+            "cached_texture_count": 32
+          },
+          "raw_row_sha256": "3d42c3f8f4956a56e14fe5f755aee6d84f10eba838c8e5ee97428203ba1cec25"
+        },
+        {
+          "fitting_callback_ms": 21.273,
+          "fitting_us": 28483,
+          "launch_callback_ms": 1.446,
+          "launch_us": 2379474,
+          "retired": true,
+          "return_us": 75603,
+          "returned_page": {
+            "control_sha256": "89f1571c038a4e084baad33e494addece15ce7282d01cf4c1f99f872c40eb124",
+            "focused": "CampaignTabExpertBulletCampaign",
+            "page": "campaign",
+            "visible_controls": 15
+          },
+          "round": 2,
+          "source": {
+            "alias_ok": true,
+            "certified_active": true,
+            "dynamic_id": -9223371599187539123,
+            "graph_id": -9223371573283516424,
+            "q": 9754,
+            "rank": 14,
+            "receipts": "e28109e774c2bb9cd7ba4923211abb7d27a9032044fa4ac3f13f03cee59f77f4",
+            "root": "000000000000000000000000000006a9",
+            "source": "c519fea3fbf24397b73971149b0e60235d7e6e7924723677d38571cef53605ac"
+          },
+          "fitting": {
+            "RssAnon": 237580288,
+            "RssFile": 71692288,
+            "VmRSS": 310620160,
+            "nodes": 237.0,
+            "objects": 3077.0,
+            "orphan_nodes": 2.0,
+            "resources": 600.0,
+            "static_bytes": 147746992.0,
+            "cached_path_count": 307,
+            "cached_paths_sha256": "deddec869d8a76b28a8202cb6355745f41526697b97f2174fdb92e08d26d83b4",
+            "cached_texture_count": 38
+          },
+          "live": {
+            "RssAnon": 237580288,
+            "RssFile": 71692288,
+            "VmRSS": 310620160,
+            "nodes": 83.0,
+            "objects": 4202.0,
+            "orphan_nodes": 2.0,
+            "resources": 607.0,
+            "static_bytes": 151861461.0,
+            "cached_path_count": 312,
+            "cached_paths_sha256": "376333a8abd41db4b73e0c951870fdcfe4dc30f173335546efb3d47d27d1aed2",
+            "cached_texture_count": 39
+          },
+          "return_immediate": {
+            "RssAnon": 237580288,
+            "RssFile": 71692288,
+            "VmRSS": 310620160,
+            "nodes": 63.0,
+            "objects": 2573.0,
+            "orphan_nodes": 2.0,
+            "resources": 594.0,
+            "static_bytes": 144785330.0,
+            "cached_path_count": 301,
+            "cached_paths_sha256": "c34f4a4c224844387e17ed1af760c2ea6d58889d5550d0858a827f9bf064592c",
+            "cached_texture_count": 32
+          },
+          "return_settled": {
+            "RssAnon": 237580288,
+            "RssFile": 71692288,
+            "VmRSS": 310620160,
+            "nodes": 63.0,
+            "objects": 2575.0,
+            "orphan_nodes": 2.0,
+            "resources": 594.0,
+            "static_bytes": 144787294.0,
+            "cached_path_count": 301,
+            "cached_paths_sha256": "c34f4a4c224844387e17ed1af760c2ea6d58889d5550d0858a827f9bf064592c",
+            "cached_texture_count": 32
+          },
+          "raw_row_sha256": "711c25c11be729235046f8f418f99a53218c70507cce60e4c1e324ed90acfcb8"
+        },
+        {
+          "fitting_callback_ms": 19.463,
+          "fitting_us": 35185,
+          "launch_callback_ms": 1.136,
+          "launch_us": 2340016,
+          "retired": true,
+          "return_us": 63691,
+          "returned_page": {
+            "control_sha256": "89f1571c038a4e084baad33e494addece15ce7282d01cf4c1f99f872c40eb124",
+            "focused": "CampaignTabExpertBulletCampaign",
+            "page": "campaign",
+            "visible_controls": 15
+          },
+          "round": 3,
+          "source": {
+            "alias_ok": true,
+            "certified_active": true,
+            "dynamic_id": -9223371530820383340,
+            "graph_id": -9223371504916362218,
+            "q": 9754,
+            "rank": 14,
+            "receipts": "e28109e774c2bb9cd7ba4923211abb7d27a9032044fa4ac3f13f03cee59f77f4",
+            "root": "000000000000000000000000000006a9",
+            "source": "c519fea3fbf24397b73971149b0e60235d7e6e7924723677d38571cef53605ac"
+          },
+          "fitting": {
+            "RssAnon": 237580288,
+            "RssFile": 71692288,
+            "VmRSS": 310620160,
+            "nodes": 237.0,
+            "objects": 3077.0,
+            "orphan_nodes": 2.0,
+            "resources": 600.0,
+            "static_bytes": 147747548.0,
+            "cached_path_count": 307,
+            "cached_paths_sha256": "deddec869d8a76b28a8202cb6355745f41526697b97f2174fdb92e08d26d83b4",
+            "cached_texture_count": 38
+          },
+          "live": {
+            "RssAnon": 237580288,
+            "RssFile": 71692288,
+            "VmRSS": 310620160,
+            "nodes": 83.0,
+            "objects": 4202.0,
+            "orphan_nodes": 2.0,
+            "resources": 607.0,
+            "static_bytes": 151862017.0,
+            "cached_path_count": 312,
+            "cached_paths_sha256": "376333a8abd41db4b73e0c951870fdcfe4dc30f173335546efb3d47d27d1aed2",
+            "cached_texture_count": 39
+          },
+          "return_immediate": {
+            "RssAnon": 237580288,
+            "RssFile": 71692288,
+            "VmRSS": 310620160,
+            "nodes": 63.0,
+            "objects": 2573.0,
+            "orphan_nodes": 2.0,
+            "resources": 594.0,
+            "static_bytes": 144785886.0,
+            "cached_path_count": 301,
+            "cached_paths_sha256": "c34f4a4c224844387e17ed1af760c2ea6d58889d5550d0858a827f9bf064592c",
+            "cached_texture_count": 32
+          },
+          "return_settled": {
+            "RssAnon": 237580288,
+            "RssFile": 71692288,
+            "VmRSS": 310620160,
+            "nodes": 63.0,
+            "objects": 2575.0,
+            "orphan_nodes": 2.0,
+            "resources": 594.0,
+            "static_bytes": 144787850.0,
+            "cached_path_count": 301,
+            "cached_paths_sha256": "c34f4a4c224844387e17ed1af760c2ea6d58889d5550d0858a827f9bf064592c",
+            "cached_added_paths": [
+              "res://art/vanguard/core_module_hardware.svg",
+              "res://combat/e01_missile_specialization_fixture.gd",
+              "res://profile/expert_armada_session.gd",
+              "res://profile/expert_colony_session.gd",
+              "res://profile/expert_crimson_session.gd",
+              "res://profile/expert_hive_session.gd",
+              "res://profile/expert_horizon_session.gd",
+              "res://profile/expert_journey.gd",
+              "res://profile/full_bullet_journey.gd",
+              "res://profile/full_bullet_stage.gd",
+              "res://rc/art/pickups/gear_payload_symbols.svg",
+              "res://rc/fit_overlay.gd",
+              "res://rc/sortie_score_player.gd"
+            ],
+            "cached_removed_paths": [],
+            "cached_texture_count": 32,
+            "cached_added_textures": [
+              {
+                "class": "CompressedTexture2D",
+                "height": 640,
+                "path": "res://art/vanguard/core_module_hardware.svg",
+                "width": 1024
+              },
+              {
+                "class": "CompressedTexture2D",
+                "height": 144,
+                "path": "res://rc/art/pickups/gear_payload_symbols.svg",
+                "width": 384
+              }
+            ],
+            "static_caches": {
+              "campaign_fit_view.gd:_equipment_icons": {
+                "direct_texture_rgba_equivalent_bytes": 184320,
+                "direct_wav_payload_bytes": 0,
+                "rows": 20
+              },
+              "console_theme.gd:_glyph_cache": {
+                "direct_texture_rgba_equivalent_bytes": 92160,
+                "direct_wav_payload_bytes": 0,
+                "rows": 10
+              },
+              "core_sfx.gd:_shared_secondary_streams": {
+                "direct_texture_rgba_equivalent_bytes": 0,
+                "direct_wav_payload_bytes": 43446,
+                "rows": 8
+              },
+              "core_sfx.gd:_shared_streams": {
+                "direct_texture_rgba_equivalent_bytes": 0,
+                "direct_wav_payload_bytes": 52050,
+                "rows": 11
+              },
+              "core_sfx.gd:_shared_variant_streams": {
+                "direct_texture_rgba_equivalent_bytes": 0,
+                "direct_wav_payload_bytes": 34144,
+                "rows": 10
+              },
+              "core_warning_audio.gd:_shared_streams": {
+                "direct_texture_rgba_equivalent_bytes": 0,
+                "direct_wav_payload_bytes": 28224,
+                "rows": 3
+              },
+              "enemy_presentation.gd:_hull_half_extent_cache": {
+                "direct_texture_rgba_equivalent_bytes": 0,
+                "direct_wav_payload_bytes": 0,
+                "rows": 0
+              },
+              "enemy_presentation.gd:_role_texture_cache": {
+                "direct_texture_rgba_equivalent_bytes": 40000,
+                "direct_wav_payload_bytes": 0,
+                "rows": 1
+              },
+              "fittings.gd:_hardware_cache": {
+                "direct_texture_rgba_equivalent_bytes": 196608,
+                "direct_wav_payload_bytes": 0,
+                "rows": 3
+              },
+              "foundry_fittings.gd:_hardware_textures": {
+                "direct_texture_rgba_equivalent_bytes": 0,
+                "direct_wav_payload_bytes": 0,
+                "rows": 0
+              },
+              "hardening_pacing.gd:_static_property_schemas": {
+                "direct_texture_rgba_equivalent_bytes": 0,
+                "direct_wav_payload_bytes": 0,
+                "rows": 0
+              },
+              "horizon_fittings.gd:_hulls": {
+                "direct_texture_rgba_equivalent_bytes": 0,
+                "direct_wav_payload_bytes": 0,
+                "rows": 0
+              },
+              "navigation.gd:_sector_portrait_cache": {
+                "direct_texture_rgba_equivalent_bytes": 240000,
+                "direct_wav_payload_bytes": 0,
+                "rows": 6
+              },
+              "rc2_dynamic_library.gd:_ingress_distance_cache": {
+                "direct_texture_rgba_equivalent_bytes": 0,
+                "direct_wav_payload_bytes": 0,
+                "rows": 35
+              },
+              "rc2_dynamic_library.gd:_ingress_sample_cache": {
+                "direct_texture_rgba_equivalent_bytes": 0,
+                "direct_wav_payload_bytes": 0,
+                "rows": 14
+              },
+              "static_legality.gd:_witness_cache": {
+                "direct_texture_rgba_equivalent_bytes": 0,
+                "direct_wav_payload_bytes": 0,
+                "rows": 0
+              },
+              "tier_visual.gd:_model_cache": {
+                "direct_texture_rgba_equivalent_bytes": 0,
+                "direct_wav_payload_bytes": 0,
+                "rows": 1
+              }
+            }
+          },
+          "raw_row_sha256": "6c7a5877184252f6bbe52f67c3fd9bcf6c6981ad603b459879193081b0e3cc3c"
+        }
+      ]
+    }
+  ],
+  "scope": "Actual matching-game headless local PCK; no native memory/startup claim. All raw rows streamed, not retained across rounds by probe.",
+  "decision": "No production change; old actual scenes and generated graphs retired. Static and resident memory observations are not proof of a production leak or identified engine allocator cause.",
+  "reconnaissance_held_observer": {
+    "normal-proof": {
+      "raw_log_sha256": "967ba214276e0da27cbc8453605ccaf9f08c5eb53b7791fcb65357225f65f2c5",
+      "failures": [],
+      "baseline_static_bytes": 71107517.0,
+      "return_static_bytes": [
+        142665165.0,
+        142875501.0,
+        143096337.0,
+        143301717.0
+      ],
+      "scope": "Earlier observer retained complete data arrays across rounds; streamed arm explicitly removed that diagnostic retention. Not a game before/after comparison."
+    },
+    "ebh-proof": {
+      "raw_log_sha256": "2017324de35c49e888d783d7b8c6d49feb3022115816e9986ddcb06ceee0c961",
+      "failures": [],
+      "baseline_static_bytes": 71112515.0,
+      "return_static_bytes": [
+        144706350.0,
+        144914934.0,
+        145133802.0,
+        145337214.0
+      ],
+      "scope": "Earlier observer retained complete data arrays across rounds; streamed arm explicitly removed that diagnostic retention. Not a game before/after comparison."
+    }
+  }
+}

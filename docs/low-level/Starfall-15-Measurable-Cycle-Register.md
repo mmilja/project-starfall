@@ -550,6 +550,17 @@ Gameplay14 earlier actual archived flights replay, three unit methods including3
 
 All56 CI method invocations passed (4 parser,9 boot,21 certificate including4 original boot methods,5 transition,7 private receipt,5 private archive,5 native archive) plus3 gameplay; 52 distinct CI methods. Selector9538 comparisons and11 positive/5 negative exact current controls passed. Exact prepared #605 candidate 68dbf9fe2e5e3fd2d22a1f1b38674637b8ec08e8 to C11+C12 cumulative current delta selects13 focus and full_required=true. #605 independently qualifying; no PR/hosted/release here. Final C12 locally verified on exact unchanged game.
 
+## Cycle 13 — actual source residency, Crossline lane controls, record-rejection feedback and timing integrity
+
+Status: exact cumulative preparation, **unqualified pending integrated local verification and later mandatory full gate**. Base C12 final 5f4e6bac1619729923a75566f8e2b3c706ceffcf, exact scoped child deltas from 968e0434d7f7119382a25b935c6224fcd18ac724. C11+C12 independent later qualification; C9+C10 #605 checkpoint not altered. Expected game 7a404202fb776cbf29a44b0f836b8a6e694e3333.
+
+- Runtime [actual lifecycle residency](Starfall-Measurable-Cycle-13-Runtime.md): eight actual repeated same-page fitting/launch/return transitions on genuine prior certified same-source pack; old scene/references retire, same visible Campaign state, stable late resource/object/texture counts. Normal settled static136.134MiB/RSS298.117MiB; EBH138.080/296.230; no accumulating sampled live source/scene leak nor justified cache purging. Initial static vs physical RSS scope differs; no allocator/physical hardware claim.
+- Gameplay [Crossline lane controls](Starfall-Measured-Cycle-13-Crossline-Lane-Evidence.md):12 genuine earlier clean selected flights all fatal, exact paired prior receipts; alternate geometry did not resolve failures. No retune or pilot policy promotion.
+- UI [record rejection and audio preview](Starfall-Measured-Cycle-13-Record-Rejection-And-Audio-Preview-Cancel-Evidence.md): actual duplicate historical root rejected through unchanged validator, original generic storage failure message misleading. Two five-line presentation additions show existing ERR_INVALID_DATA as record validation rejection with truthful accessible description; no persistence/authority/source/Retry policy change. Actual 111 rejection +154 positive genuine banking/Retry +146 physical interrupted linked/independent audio previews pass. Finite root replay exhaustion not solved or bypassed.
+- CI [actual timing integrity](Starfall-Measurable-Cycle-13-CI-Evidence.md): all43 actual corrected #604 job receipt identities, strict 13-phase ordered package timing/containment, actual lifecycle marker windows,11 malformed prior accepted controls now reject. Prior actual #601–604 native reports exact. No mandatory scheduling/gate change or native speed improvement claim.
+
+Final integrated actual matching game export/verification follows; mandatory original gates remain independent.
+
 ## Remaining cycles
 
-Cycle 13–15: pending fresh audits and exact integration. Revisit priorities after each complete cycle and integrate in coherent batches only after exact retained verification, as requested. No speculative design changes or campaign expansion; continue to document observed findings and genuine blockers.
+Cycle 14–15: pending fresh audits and exact integration. Revisit priorities after each complete cycle and integrate in coherent batches only after exact retained verification, as requested. No speculative design changes or campaign expansion; continue to document observed findings and genuine blockers.
