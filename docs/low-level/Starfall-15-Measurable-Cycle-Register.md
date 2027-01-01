@@ -137,6 +137,38 @@ CI: [evidence](Starfall-Measurable-Cycle-04-CI-Evidence.md), prep `5aef6776cad42
 
 Exact current scope: final C3 delta plus disjoint C4 runtime4/UI3/gameplay5/CI6 paths and register. Integrated actual matching-pack Entry/Retry/full UI/new paused scale/old mandatory rank cache and exact inherited witnesses, archived gameplay/CI/PCK checks and cumulative selector pending. C5 may develop on this unqualified source, but merge only after independent exact hosted full gate. No PR or release here.
 
+
+## Cycle 4 — completed C3+C4 consolidated local verification; exact hosted qualification pending
+
+After cloud execution restart, recovered the exact isolated local C3+C4 source, Build.json, PCK and complete raw receipts in the task workspace. Exact candidate head `73d1172ca4f851538d19bbb73a4e47bf7a8ac92c`, tree `b0708e68208f88a4ad618b0b43317c5d286eede0`, game `9603c620880fcefcf998a6c32e22f8cbf8f869f4`, exact merged parent `bfec9b9e388115cdad170b4c90bd240c4a4f6364`. Manifest and independently hashed Linux PCK SHA256 `7e44f38f7b2a6736ffe07ad35034faea85d71543011542af19198096b12b69cb` agree exactly; engine `4.7.2.stable.official.ed1daf0bf`, generated fixture SHA256 `183aeaf6c3b7c8edd3bbfd0b718fa1324ca622dfab71092e4c4d51277fc5a25b`. Actual isolated exported Normal Entry and distinct Retry, revision20 q2236 rank3 Classic, passed, log SHA256 `5be2e62810fdff4c3aa9b94cc12ae1627472f0842751483875268ea9df5446f4`. The two previously observed probes without recoverable raw receipts (pointer capture and settings drag) were run afresh on this exact exported PCK and exited0. Every retained log below has its actual final zero-failure/success marker and no script-error, runtime-error or shutdown-warning markers. The recovered campaign-tabs script terminates immediately after printing its final marker with exit status computed from failures (0); independent historical shell process status for the recovered logs was not retained across the restart. The only post-test source change is this evidence register.
+
+| Actual combined exported probe | Result | SHA256 raw log |
+| --- | --- | --- |
+| Full campaign tabs | 7,936/0 | 7cd8a683c791adcd02315d3b8b27677858341056aa81f44ed694af81a41dc80a |
+| Actual paused scale transitions | 312/0, 12 cases | 1626ec3838b52243682c7a8c6f3be86d42eee853369479518d8cb382d287d8ac |
+| Unsupported pointer capture | 98/0, 8 cases; fresh exit 0 | aed23348e075c5150e569f1dfd70851e62746c4c6934a5965468edee772b7db7 |
+| Actual popup cancel | 534/0, 56 cases | 121099891b325c16a7c90d3e7c4a83f936bda94efd0a5f9a01a641ae2090fbc9 |
+| Cosmetic rank cache | 924/0 cap8 (retained mandatory source invocation previously checked) | f6142ff280d58753087ec6a94c6cc1aab8d1fec21a8244ba060518c980657009 |
+| Strict graph roundtrip and fail-closed controls | 23/0 | 7414e9b78337e53ae5835e350438c0e70446d0c03537c29f212fe14ac8977ed5 |
+| C2 invalid keyboard | 98/0 | 70cdadefa2109a98ddc6259b23d7c4cf29824552e682e693eb1417c034f9bfc3 |
+| Input viewport / recovery | 442/0 | 3aa06fefbe5116d9cf519d622a3515478cc6b98154ec6673391f1f50b0628888 |
+| Reserved binding | 82/0, 4/4 menus retired | aadcc9be0c922e6a6429b2e648829edaff73c8a2f9daf6bac53b051a0ce0fa25 |
+| Actual startup / profile recovery | 7/0 | 6ae438f024daee7a33ad681c1300976b9dab0b294a2948d5931e8876e0f60269 |
+| Actual rank editor | 350/0, 16 Hangars and 20 Labs | 58ca150d6b541f9b95a0715067d957d1fd9102cc6310f17d5ee958c32c20edee |
+| Settings drag | 0 failures; 60 changes, 1 committed profile change; fresh exit 0 | 510b309602bc99ff71910df999c27f361c646d4f87f62affff2cb3032e71033f |
+| Result/preset | 213 true assertions, 0 failures; both scenes retired | 12458697a18cc46c31f79632006c8e12b6d86e1bb40212a1b23b5a70365048ae |
+| Warning/retirement | 218/0, 12/12 retired | 76c33b8d258a65b6743c9349517d9d5549d39692159fea5bbec89a104f55b17b |
+| Typed seed | 7/0 | 2b2c84db9a5881393d465f28ab7234717e14909c82ff9efd5835d87012431d13 |
+| C1 natural curve and route | 355/0; 330 curve frames; 462 routes, 297,584 paired samples | d0c642faea51a45583b0346c5ec6d256a4473dca03debb8fb7005bda2d6b04dd |
+| C1 moving boss warning | 324 frames; 0 failures | 0cf60a34190e30410ac5f3f8bc5c6c6c65d44894ba8686e5bbe87345a331fd8f |
+| C2 actual Orbital current | 21/0; actual retirement true | a22c19a52bfde767e79bafe8e8771d995773f296653551a9c66eb08a09ca99e1 |
+| C2 actual Orbital historical | 21/0; actual retirement true | 8127dff8e48538a0a6936e7fdb3d7925d247e178d31dbf103b7af97651af7512 |
+| C2 actual Colony current | 24/0; actual retirement true | 59b47fd3ef4efa73afbc95d8ea315a9dc9219e9e2e44b23177b87056925037af |
+| C2 actual Colony historical | 24/0; actual retirement true | fc6e23e35c19c68ea473e0569a23749aa35e97ecb5848e3bd4b05c46437fb247 |
+| C2 historical matched art/source/geometry comparator | 180/0; 32 negative controls | d8956df83b27f4ce98654ec3adff2fb999c2b54ec8387ba711ed5bfdaa5b28cb |
+
+Prior integrator completed C1–4 archive replay; 58 C3/C4 gameplay/CI unit tests passed (30+28), and the previous 9,538 selector comparisons and 9 positive/5 negative exact certificate-authority cases passed. Actual exact merged-main to cumulative diff selected 17 focused checks, full_required=true. The independent C4 preflight was replayed on the actual C3 certified reference PCK: 2,891 inventory paths, 48 roots / 1,769,608 graph bytes; six formerly accepted archive gaps rejected, and original four missing/four corrupt intended damaged payload bytes identical. These are replayed receipts/reference integrity evidence, not newly flown integrated campaign trials nor fresh native Windows certification. C3 retained original mandatory smoke blob `2b334e5f5505dbfbf7f4514fdd3654dc95378320`, exact full workflow blob `15485fa299d4a6958cd60ad33a0ba6005ab17bf0`, and C2 diagnostic retirement correction blob `384a64d94305dd0dd65a6e5a0fb76d545db1d22d`. No test or required gate removed. No native Windows or physical hardware claim; actual independent full hosted qualification of the final cumulative head remains mandatory. Neither C3/C4 nor a release is claimed merged here.
+
 ## Remaining cycles
 
 Cycle 5–15: pending fresh audits and exact integration. Revisit priorities after each complete cycle and integrate in coherent batches only after exact retained verification, as requested. No speculative design changes or campaign expansion; continue to document observed findings and genuine blockers.
