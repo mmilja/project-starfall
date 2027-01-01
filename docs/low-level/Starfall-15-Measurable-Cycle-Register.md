@@ -604,6 +604,17 @@ The exact three published scoped candidates based on C13 initial `ceb2c9f7f017a1
 
 Fresh combined exact source exports, probes and mandatory hosted qualification remain pending; inherited independent and historical receipts are not relabelled as fresh integration results.
 
-## Remaining cycles
+### Cycle 14 fresh combined verification
 
-Cycle 15: pending fresh audits on the C14 integrated preparation. Revisit priorities and integrate only after retained verification; no speculative design changes or campaign expansion.
+On exact integrated C14 preparation `d33d63151e911f223ea1eaf37c1f57cf2579b1ba`, tree `26e618beed64ef65e7c659a1aa027cc476e69dc4`, game `06ba44259e5b59a47ce38ec7a23dc92ed341d8af`, the rebuilt Godot 4.7.2.stable.official.ed1daf0bf pack SHA-256 `38aae1bafe02d10bd66a1cef2574e2d364a066250093f9ab8d93b0d7f18f8a99` actually passed isolated Entry and Retry (Q2236, rank3), both clean. Fresh actual Hangar Settings focus 260/0, practice 187/0 and comparison 143/0 logs were byte-identical to their independent scoped receipts. Full exported UI 7,938/0 included 104 wheel and 4 shield-choice cases, strict clean; raw full logs differ in object IDs, no byte-parity claim. Gameplay three methods passed; all 24 stored actual receipts independently validated, not relabelled new flights. Original S18 exact source replay remains in progress; no altered reader adopted.
+
+## Cycle 15 — closure audits and live settings verification
+
+Four exact scoped candidates on C14 integrated preparation, five additive files only, no production or mandatory-gate changes:
+
+- Runtime `50ac805407b17c578f538e8bee2d0e10b115cc65`: read-only audit of current unchanged primary projectile, weapon range and wave director source hashes. Existing C14 primary callback attribution establishes a bounded future candidate evaluation; original EBH intermediate serial provenance difference remains unresolved, not normalized. No new timing experiment or production optimization. [Runtime closure](Starfall-Measurable-Cycle-15-Runtime-Closure.md).
+- Gameplay `9d571be864bc15094b09e6f5e16c4388a556af8b`: two independent offline analyses validated the same stored C14 archive (24 actual historical receipts), with new reduction of inter-hit gaps. Median longest gaps were 0.117–0.933s Pulse vs 6.475–11.167s Crossline; paired first-hit-to-lethal medians were 12.55–26.20 times longer for Crossline. This supports a bounded next diagnostic of visible targetable-target persistence and damage continuity, not a balance change or new runtime flight. [Damage continuity](Starfall-Measured-Cycle-15-Damage-Continuity-Evidence.md).
+- UI `a16a346393fdb581fbadf80b4875997e43de8ffc`: new real settings/audio reset bus probe 8 cases, 225/0 across four scales; actual failed save then retry, explicit/inherited Warning volume, live bus mute/decibel states and trustworthy linkage, profile and focus preservation. Fresh existing Settings drag 60 changes, 1 commit, zero failures; paused scale transition 12 cases/312/0. Three actual raw log hashes and matching pack identified in [audio reset report](Starfall-Measured-Cycle-15-Audio-Reset-Evidence.md). No human listening or optical/native claim; optional additive probe.
+- CI `769aaedcdf2795547af0535fd9552f6b7a6930f0`: 50 actual decoded job logs across #605/#606. Native cert tail 957.458→994.393s despite aggregate worker elapsed sum reduction by 925.496s. Different source/runners, no causal speedup; observed start offset not queue or CPU time. #606 separate lifecycle shutdown failure remains subject to strict same-head rerun, not excused by successful assertions. [CI critical path](Starfall-Measured-Cycle-15-CI-Critical-Path.md). No adopted workflow/gate change.
+
+C15 game unchanged from C14 exact tested game. Full qualification on the final consolidated batch remains required; no release or hosted success claim. C14 original S18 fresh actual replay pending.
