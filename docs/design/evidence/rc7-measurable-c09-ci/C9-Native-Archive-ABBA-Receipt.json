@@ -1,0 +1,246 @@
+{
+  "schema": 1,
+  "scope": "Actual independently generated and checked certified PCK plus Linux editor bytes in test-only non-Windows ZIP; no playable/archive/native speed claim.",
+  "identity": {
+    "commit": "e0b41b96dec5a3dd3d2249fe0d27726391af288e",
+    "tree": "94b751115c4ff494fe9c2a1e690733ed64da6ba9",
+    "game_tree": "9603c620880fcefcf998a6c32e22f8cbf8f869f4"
+  },
+  "matching_editor": "4.7.2.stable.official.ed1daf0bf",
+  "pack_sha256": "07f2a16ec92b76b21bea233d94eff41174f80577aeb14ccdaa94d8f25e938669",
+  "packaged_proof_sha256": "9c2cb8a264c09058b1724c44384bdaefeaca91f9fc478af9dd7511eb786d9f70",
+  "linux_editor_sha256": "8d106cbe6144c2dc7e881d61d2429c1a8a76e6b22ef48bd5e48dcf934953f71e",
+  "certified_roots": 48,
+  "graph_bytes": 1769608,
+  "actual_pack_payloads": 2891,
+  "archive_sha256": "f292e29c1414a8bd9f26c4ebdf58461a80ce95763d1a3556d7e5386d5328da76",
+  "archive_bytes": 93552212,
+  "staged_members": {
+    "ProjectStarfall.pck": [
+      16729652,
+      "07f2a16ec92b76b21bea233d94eff41174f80577aeb14ccdaa94d8f25e938669"
+    ],
+    "Credits.txt": [
+      51,
+      "66fdabd427cad656d3892e89e0cdb6d1974c0ca04f8797514c92bf68b13f58db"
+    ],
+    "Readme.txt": [
+      50,
+      "0db9ad5835793d29bb7ed2e9361f0d1537e853e598370984010143de1f913293"
+    ],
+    "Godot-COPYRIGHT.txt": [
+      59,
+      "c9617c94ab963bb5be8f834bc0dca7cd9cf42eca6f7733212f65871098b93b97"
+    ],
+    "ProjectStarfall.exe": [
+      146414384,
+      "8d106cbe6144c2dc7e881d61d2429c1a8a76e6b22ef48bd5e48dcf934953f71e"
+    ],
+    "Build.json": [
+      2129,
+      "15643d89aa88a3e82739c2c8bc733ff7a91b007e9dffbae92e9c6281dfd0e75a"
+    ],
+    "Godot-LICENSE.txt": [
+      57,
+      "4b5d1cf453e4a5215fa54997b9ecc0049d57792264a96cc11c2127b0b822f702"
+    ]
+  },
+  "previous_source_sha256": "14ade3204cd49bf680ac77069fe2eecdc2c4f2c62f2ebf0c6341fc05f36bbdea",
+  "candidate_source_sha256": "7387e1a6287fffbe7d65a6cffd19420d2a4cfa636c06d08fdda80a14ecfbe92b",
+  "trials": [
+    [
+      {
+        "arm": "serial",
+        "elapsed_ns": 1759876796
+      },
+      {
+        "arm": "single",
+        "elapsed_ns": 727426633
+      },
+      {
+        "arm": "single",
+        "elapsed_ns": 845092088
+      },
+      {
+        "arm": "serial",
+        "elapsed_ns": 1343831436
+      }
+    ],
+    [
+      {
+        "arm": "serial",
+        "elapsed_ns": 1407716879
+      },
+      {
+        "arm": "single",
+        "elapsed_ns": 581304000
+      },
+      {
+        "arm": "single",
+        "elapsed_ns": 655901895
+      },
+      {
+        "arm": "serial",
+        "elapsed_ns": 1268156009
+      }
+    ],
+    [
+      {
+        "arm": "serial",
+        "elapsed_ns": 1291424970
+      },
+      {
+        "arm": "single",
+        "elapsed_ns": 648441863
+      },
+      {
+        "arm": "single",
+        "elapsed_ns": 619479979
+      },
+      {
+        "arm": "serial",
+        "elapsed_ns": 1326990570
+      }
+    ]
+  ],
+  "arm_totals_ns": [
+    4459018645,
+    1957172496,
+    2120473962,
+    3938978015
+  ],
+  "paired_reductions": [
+    0.5610755074561928,
+    0.4616690029939149
+  ],
+  "all_archive_member_hashes_equal": true,
+  "actual_controls": [
+    {
+      "control": "missing_notice",
+      "previous": {
+        "accepted": true
+      },
+      "candidate": {
+        "accepted": false,
+        "error": "Missing, duplicate or unexpected RC7 native archive member"
+      }
+    },
+    {
+      "control": "duplicate_notice",
+      "previous": {
+        "accepted": true
+      },
+      "candidate": {
+        "accepted": false,
+        "error": "Missing, duplicate or unexpected RC7 native archive member"
+      }
+    },
+    {
+      "control": "extra_member",
+      "previous": {
+        "accepted": true
+      },
+      "candidate": {
+        "accepted": false,
+        "error": "Missing, duplicate or unexpected RC7 native archive member"
+      }
+    },
+    {
+      "control": "changed_manifest_same_length",
+      "previous": {
+        "accepted": true
+      },
+      "candidate": {
+        "accepted": false,
+        "error": "Final RC7 archive member identity mismatch: Build.json"
+      }
+    },
+    {
+      "control": "changed_notice_same_length",
+      "previous": {
+        "accepted": true
+      },
+      "candidate": {
+        "accepted": false,
+        "error": "Final RC7 archive member identity mismatch: Readme.txt"
+      }
+    },
+    {
+      "control": "changed_notice_size",
+      "previous": {
+        "accepted": true
+      },
+      "candidate": {
+        "accepted": false,
+        "error": "Missing, duplicate or unexpected RC7 native archive member"
+      }
+    },
+    {
+      "control": "crc_Credits.txt",
+      "previous": {
+        "accepted": false,
+        "error": "Final archive identity mismatch"
+      },
+      "candidate": {
+        "accepted": false,
+        "error": "Bad CRC-32 for file 'Credits.txt'"
+      }
+    },
+    {
+      "control": "crc_ProjectStarfall.pck",
+      "previous": {
+        "accepted": false,
+        "error": "Final archive identity mismatch"
+      },
+      "candidate": {
+        "accepted": false,
+        "error": "Bad CRC-32 for file 'ProjectStarfall.pck'"
+      }
+    },
+    {
+      "control": "crc_ProjectStarfall.exe",
+      "previous": {
+        "accepted": false,
+        "error": "Final archive identity mismatch"
+      },
+      "candidate": {
+        "accepted": false,
+        "error": "Bad CRC-32 for file 'ProjectStarfall.exe'"
+      }
+    },
+    {
+      "control": "sha_ProjectStarfall.pck",
+      "previous": {
+        "accepted": false,
+        "error": "Final archive identity mismatch"
+      },
+      "candidate": {
+        "accepted": false,
+        "error": "Final RC7 archive member identity mismatch: ProjectStarfall.pck"
+      }
+    },
+    {
+      "control": "sha_ProjectStarfall.exe",
+      "previous": {
+        "accepted": false,
+        "error": "Final archive identity mismatch"
+      },
+      "candidate": {
+        "accepted": false,
+        "error": "Final RC7 archive member identity mismatch: ProjectStarfall.exe"
+      }
+    }
+  ],
+  "copied_pack_mutation": {
+    "accepted": false,
+    "error": "Copied RC7 matching-editor pack or manifest differs"
+  },
+  "copied_manifest_mutation": {
+    "accepted": false,
+    "error": "Copied RC7 matching-editor pack or manifest differs"
+  },
+  "copied_manifest_type_mutation": {
+    "accepted": false,
+    "error": "Copied RC7 matching-editor pack or manifest differs"
+  }
+}

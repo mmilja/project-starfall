@@ -1,0 +1,135 @@
+{
+  "build": {
+    "commit": "e0b41b96dec5a3dd3d2249fe0d27726391af288e",
+    "tree": "94b751115c4ff494fe9c2a1e690733ed64da6ba9",
+    "game_tree": "9603c620880fcefcf998a6c32e22f8cbf8f869f4",
+    "engine": "4.7.2.stable.official.ed1daf0bf",
+    "candidate": "RC7-L42-Cyclic",
+    "pressure_revision": 20,
+    "banking_profile": "Project Starfall RC7 L42 Cyclic",
+    "pack_sha256": "07f2a16ec92b76b21bea233d94eff41174f80577aeb14ccdaa94d8f25e938669",
+    "native_windows_entry_verified": false,
+    "balance_target_met": false,
+    "human_balance_qualified": false,
+    "certified_sources": {
+      "index_sha256": "f8048ab72bafcfe7a4f4e788f1a4df2c55a2e8afdd0106e97351dfdac2112ede",
+      "source_commit": "e0b41b96dec5a3dd3d2249fe0d27726391af288e",
+      "source_tree": "94b751115c4ff494fe9c2a1e690733ed64da6ba9",
+      "game_tree": "9603c620880fcefcf998a6c32e22f8cbf8f869f4",
+      "engine": "4.7.2.stable.official.ed1daf0bf",
+      "features": [
+        "starfall_private_rc",
+        "starfall_rc7_l42_cyclic",
+        "starfall_rc7_certified_sources"
+      ],
+      "schema": 1,
+      "codec": 1,
+      "pressure_revision": 20,
+      "bank_sha256": "96393d37319994f6eaea39a786c86aaaec7288eddad68c2546be8fce65bda123",
+      "bank_source_sha256": "65bd723b5f125a36a37af92d6005de06ccfa9ae426deac652e81e811cb4fcbd3",
+      "generator_sha256": "7dc16b905ce73eaacc2b83b027bc06963bd523613e6261d6e89a42f54c6cef2a",
+      "base_pack_sha256": "30969299ad6e2d1ff997bcd50a0f892e832ec07094451fe579c85c42fb316476",
+      "roots": 48,
+      "graph_bytes": 1769608,
+      "index_bytes": 55922,
+      "workers": 2,
+      "wall_ms": 279712.821,
+      "shard_ms": {
+        "crimson_nebula": 97594.384,
+        "dead_colony": 72486.78,
+        "event_horizon": 109984.84,
+        "final_armada": 97214.542,
+        "orbital_defense": 48297.454,
+        "the_hive": 119570.466
+      },
+      "verified_payloads": 49,
+      "final_pack_sha256": "07f2a16ec92b76b21bea233d94eff41174f80577aeb14ccdaa94d8f25e938669",
+      "base_program_payloads_verified": 2841,
+      "expected_changed_payloads": [
+        "project.binary"
+      ],
+      "actual_export_binding_verified": true,
+      "actual_native_entry_roots_verified": [
+        "000000000000000000000000000005dd",
+        "00000000000000000000000000002ced"
+      ]
+    },
+    "isolated_export_entry_verified": true
+  },
+  "packaging_timing": {
+    "schema": 1,
+    "kind": "rc7_pack_certified",
+    "commit": "e0b41b96dec5a3dd3d2249fe0d27726391af288e",
+    "tree": "94b751115c4ff494fe9c2a1e690733ed64da6ba9",
+    "game_tree": "9603c620880fcefcf998a6c32e22f8cbf8f869f4",
+    "engine": "4.7.2.stable.official.ed1daf0bf",
+    "cpu_count": 9,
+    "phases": [
+      {
+        "phase": "archive_and_extract",
+        "elapsed_ns": 621892076
+      },
+      {
+        "phase": "stage_and_profile_setup",
+        "elapsed_ns": 567390
+      },
+      {
+        "phase": "staged_import",
+        "elapsed_ns": 12041978239
+      },
+      {
+        "phase": "certified_base_export",
+        "elapsed_ns": 20118851752
+      },
+      {
+        "phase": "certified_source_generation",
+        "elapsed_ns": 279726295525
+      },
+      {
+        "phase": "bind_certified_settings",
+        "elapsed_ns": 200577
+      },
+      {
+        "phase": "final_export",
+        "elapsed_ns": 5396867279
+      },
+      {
+        "phase": "verify_final_pack",
+        "elapsed_ns": 152838793
+      },
+      {
+        "phase": "actual_export_binding",
+        "elapsed_ns": 447461670
+      },
+      {
+        "phase": "extracted_entry_and_profile_proof",
+        "elapsed_ns": 5251509242
+      },
+      {
+        "phase": "copy_pack_and_manifest",
+        "elapsed_ns": 41794836
+      },
+      {
+        "phase": "final_bookkeeping",
+        "elapsed_ns": 23865
+      }
+    ],
+    "total_elapsed_ns": 323800281244,
+    "pack_sha256": "07f2a16ec92b76b21bea233d94eff41174f80577aeb14ccdaa94d8f25e938669"
+  },
+  "actual_certified_index_rows_exact_prior": true,
+  "actual_pck_bytes": 16729652,
+  "actual_pck_payloads": 2891,
+  "actual_pck_md5_sha_verified": true,
+  "actual_new_copied_pack_manifest_validator_passed": true,
+  "actual_entry_log_sha256": "a37e8300196d3772e33701aca2d90b3589633da029b970753051c6cd87cd893d",
+  "actual_entry_marker_lines": [
+    "Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org",
+    "",
+    "R01 PRIVATE CORE READY: isolated settings and campaign; live Core entry",
+    "RC7 CERTIFIED SOURCE READY orbital_defense 000000000000000000000000000005dd",
+    "RC7 CERTIFIED SOURCE READY orbital_defense 00000000000000000000000000002ced",
+    "RC7 L42 cyclic exported real Normal entry revision=20 q=2236 rank=3 Classic isolated=true retry=true"
+  ],
+  "limitations": "Original exact C8 source independently generated full certified matching-editor pack and actual Entry/Retry; not native Windows or release. New archive producer and copied manifest validation replayed against actual proof."
+}

@@ -1,0 +1,30 @@
+{
+  "actual_proof_sha256": "1a8def5b7a2c1d4f86c94a53c25665e77dff757158cbc881bbc50ab6655d2ad3",
+  "actual_raw_log_sha256": {
+    "certified-base-export.log": "baa949eb3d055d044b1aa5981e4541ec86114c4e12aa27067369275de4e733fd",
+    "certified-crimson_nebula.log": "caae5822bef19703262dd6273cdfe2ad982c3c7b5b3fa7bfe4fb3599a4a2bc06",
+    "certified-dead_colony.log": "11d2e3bcff4a2690255b8cdd37931fb32c45aeecff860fb96b5c317051f98e74",
+    "certified-event_horizon.log": "ab90c96b35532b49cff2427da0ba6da6f9484b524373c0adb08426b75b186ee3",
+    "certified-final_armada.log": "341efb0718d321091e46aaa14fdf2375915ec0a039c312b2b19c8800469601f5",
+    "certified-orbital_defense.log": "7fd88e9fd7de9eabc8b0a8f2ada064aec03bf498230646e94774f9c14855c80e",
+    "certified-package-binding.log": "517c502c2b524418cfb7f87ad6ed5a9d0d4e23f1609c58959194fc4f26a8686a",
+    "certified-the_hive.log": "6789248742ba48e040fee1806934bffa7147d3a855935174855e210ca0c5bb1e"
+  },
+  "previous_report_fields_exact": true,
+  "actual_root_count": 48,
+  "actual_unattributed_shard_total_ms": 23549.39,
+  "controls": [
+    {
+      "control": "root_claim_exceeds_actual_shard_with_matching_raw_parent",
+      "previous_accepted": true,
+      "candidate_rejected": true,
+      "error": "Exact root phases exceed actual shard process time: the_hive"
+    },
+    {
+      "control": "claimed_shard_smaller_than_its_actual_root_spans",
+      "previous_accepted": true,
+      "candidate_rejected": true,
+      "error": "Exact root phases exceed actual shard process time: the_hive"
+    }
+  ]
+}
