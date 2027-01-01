@@ -173,11 +173,13 @@ def verify_entry(command, profile_root, log, cwd, editor, verify_mode, headless=
     ordinary = godot / 'Project Starfall' / 'profile.save'
     ordinary.parent.mkdir(parents=True, exist_ok=True)
     ordinary.write_bytes(SENTINEL)
-    # Use the same deterministic verification clock as the ordinary native
-    # candidate checker. Normal player launch and display settings are unchanged.
+    # Use the same deterministic verification clock and audio backend as the
+    # ordinary native candidate checker. Private verification checks settings
+    # persistence, not host audio hardware; graphical display remains native.
+    # Normal player launch and display/audio settings are unchanged.
     started = time.perf_counter()
     result = run([*command, *(['--headless'] if headless else []),
-                  *(['--fixed-fps', '60'] if verify_mode else []),
+                  *(['--audio-driver', 'Dummy', '--fixed-fps', '60'] if verify_mode else []),
                   '--log-file', log, *(['--', '--verify-private-rc'] if verify_mode else [])],
                  cwd=cwd, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, timeout=None if verify_mode else 600)
     report = log.read_text(encoding='utf-8', errors='replace') if log.exists() else result.stdout
