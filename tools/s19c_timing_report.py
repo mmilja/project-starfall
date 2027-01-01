@@ -100,6 +100,33 @@ def proof(text):
                         for key in ("seconds", "quiet")) and row["seconds"] == float(duration) and
                     row["quiet"] == float(quiet) and row["seconds"] >= 120,
                     "Original measured gameplay duration/quiet mismatch")
+    # The actual campaign script independently requires higher dense-mode
+    # source Q per simulated second, <= 15% duration delta and <= 4s quiet.
+    # Reconstruct these from the original R16 witnesses instead of trusting
+    # the final marker text alone. The R16 values are already snapped to .001.
+    require(all(row["quiet"] >= 0.0 for row in actual), "Negative measured quiet interval")
+    worst_quiet = max(row["quiet"] for row in actual)
+    max_delta = 0.0
+    for base_idx, dense_idx in ((0, 3), (1, 2)):
+        for route_idx in range(len(ROUTES)):
+            base = actual[base_idx * len(ROUTES) + route_idx]
+            dense = actual[dense_idx * len(ROUTES) + route_idx]
+            require(dense["source_q"] / dense["seconds"] > base["source_q"] / base["seconds"],
+                    "Original paired actual density did not increase")
+            max_delta = max(max_delta, abs(dense["seconds"] / base["seconds"] - 1.0))
+    require(max_delta <= .15 and worst_quiet <= 4.0,
+            "Original campaign duration or quiet acceptance exceeded")
+    for marker in markers[-2:]:
+        match = re.search(r"max_delta=([0-9.]+) worst_quiet=([0-9.]+)", marker)
+        require(match is not None, "Original pacing aggregate missing")
+        reported_delta, reported_quiet = map(float, match.groups())
+        # Both proof markers format the already sampled aggregate to .3f.
+        require(math.isfinite(reported_delta) and math.isfinite(reported_quiet) and
+                abs(reported_delta - max_delta) <= .000500000001 and
+                abs(reported_quiet - worst_quiet) <= .000500000001,
+                "Original pacing aggregate disagrees with actual rows")
+    require(markers[-2].split("max_delta=", 1)[1] == markers[-1].split("max_delta=", 1)[1],
+            "Original pacing aggregate markers disagree")
     digest = hashlib.sha256(("\n".join(original) + "\n").encode()).hexdigest()
     return actual, digest
 

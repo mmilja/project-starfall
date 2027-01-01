@@ -1,0 +1,265 @@
+{
+  "schema": 1,
+  "head": "4eb044f4e7c648fd6efb7f91edfebbdb8b8083f5",
+  "method": "second independent connector log fetch, decoded UTF-8 SHA-256 comparison",
+  "results": [
+    {
+      "id": 164326649171,
+      "name": "source-reference-integrity (event_horizon)",
+      "sha256_utf8": "feeaff31ede46dddb2e74109a35e9882fce2f5201247423be4ffaab0a4210e1c",
+      "ok": true
+    },
+    {
+      "id": 164326649432,
+      "name": "source-reference-integrity (the_hive)",
+      "sha256_utf8": "c2e81c9a37eabe2fcde46612ef0e2c0bcbc71da9429951b8e60d66486f83ce47",
+      "ok": true
+    },
+    {
+      "id": 164326649478,
+      "name": "source-reference-integrity (orbital_defense)",
+      "sha256_utf8": "b504c0182f64d89272d5300e72bbe132a8eef0432961120f0cd0d09ae4e71d95",
+      "ok": true
+    },
+    {
+      "id": 164326649485,
+      "name": "source-reference-integrity (crimson_nebula)",
+      "sha256_utf8": "0a5b0061a977dc21410d183eceb61195ad215f12661b66007ac9ffee69d6fc48",
+      "ok": true
+    },
+    {
+      "id": 164326649619,
+      "name": "source-reference-integrity (dead_colony)",
+      "sha256_utf8": "7c6e80b4eb8fbf52f6b47716f023bd96bceefd65bef21ed80b05239c9590ed3d",
+      "ok": true
+    },
+    {
+      "id": 164326649653,
+      "name": "source-reference-integrity (final_armada)",
+      "sha256_utf8": "65d4fe0f1bf0d96edb0e7a6eb85fe245c91611e2a0122753dea92b9b5c548717",
+      "ok": true
+    },
+    {
+      "id": 164326649698,
+      "name": "menu-ui",
+      "sha256_utf8": "59975415580dfff1231c8fbad231199de6007c7468007faa76f8b933924c1721",
+      "ok": true
+    },
+    {
+      "id": 164326649233,
+      "name": "historical-layout-and-root-parity (crimson_nebula)",
+      "sha256_utf8": "240f83a01ec2aed3b2f983f1e465901842b0d6e19dfba710d09217da3d8449aa",
+      "ok": true
+    },
+    {
+      "id": 164326649649,
+      "name": "historical-layout-and-root-parity (final_armada)",
+      "sha256_utf8": "d25d32874c24c13ee7f8f2a20f7023590977dd5e7294c3551675ce19556fa1d3",
+      "ok": true
+    },
+    {
+      "id": 164326649709,
+      "name": "historical-layout-and-root-parity (dead_colony)",
+      "sha256_utf8": "4f30588e292b6b1660faadd2b1ab24b21b9ea69c9bdd5c7a9342790564610efa",
+      "ok": true
+    },
+    {
+      "id": 164326649720,
+      "name": "historical-layout-and-root-parity (orbital_defense)",
+      "sha256_utf8": "ed08a514776077967161b14f3eb346caf59f334286bb56be78867511e47457db",
+      "ok": true
+    },
+    {
+      "id": 164326649735,
+      "name": "historical-layout-and-root-parity (event_horizon)",
+      "sha256_utf8": "898299784b06060b58a983a5561ea8f4bc25aeac22022b8aa307324f32fed27b",
+      "ok": true
+    },
+    {
+      "id": 164326649807,
+      "name": "historical-layout-and-root-parity (the_hive)",
+      "sha256_utf8": "57869af38a6d9150f9c77f1f818dbca7e3d2ca064bf73d7961d86bd60a8091d1",
+      "ok": true
+    },
+    {
+      "id": 164326650079,
+      "name": "native-lifecycle (bullet_campaign)",
+      "sha256_utf8": "662d9f4df93259d797e53c169de87f155a60fcde39c2720a6c07e1c6f62e0673",
+      "ok": true
+    },
+    {
+      "id": 164326650387,
+      "name": "native-lifecycle (normal)",
+      "sha256_utf8": "7329e1d3ae198e01b32e4944c4af0dd889a70055231c15e8db46dc605b78e51c",
+      "ok": true
+    },
+    {
+      "id": 164326650511,
+      "name": "native-lifecycle (expert)",
+      "sha256_utf8": "554ac01898f2e4068bd0ae00ac9e9e813aaa9de55f181f5181ec033dc38a3f44",
+      "ok": true
+    },
+    {
+      "id": 164326650522,
+      "name": "native-lifecycle (expert_bullet_campaign)",
+      "sha256_utf8": "74461250b38f3d1d345aaaa396aa8e76e0d40248ef8368f3fc0ec24f69f43f45",
+      "ok": true
+    },
+    {
+      "id": 164326648729,
+      "name": "native-certified-entry",
+      "sha256_utf8": "7b848d5785941d289c4160cde62903c8371f29f346e272c3e7f15c817e1d4c09",
+      "ok": true
+    },
+    {
+      "id": 164326652122,
+      "name": "windows-core",
+      "sha256_utf8": "d668b7b16fa9543ffe7871348b88867b24d61bcb6382caec5020823039434e87",
+      "ok": true
+    },
+    {
+      "id": 164326652322,
+      "name": "windows-campaign",
+      "sha256_utf8": "ab6a5dd88805bc566f33018b925c12ddd17dbb7fc0363447c87934669ac5e401",
+      "ok": true
+    },
+    {
+      "id": 164326652337,
+      "name": "windows-expert-early",
+      "sha256_utf8": "a0f02ca48d78007c90d5de77891b914bad3a2c5dbff81a96204ae0707c6aa40e",
+      "ok": true
+    },
+    {
+      "id": 164326652345,
+      "name": "windows-package",
+      "sha256_utf8": "8e390dd9c1f457e736ba2a4df147bafc9992a1cfc45f3c40a1b0f6625b8c945e",
+      "ok": true
+    },
+    {
+      "id": 164326652371,
+      "name": "windows-rc3-horizon-armada",
+      "sha256_utf8": "e6ff164dc9ed976c7d76f935b6cdaf15ae2577a0d80a7a2a0c5b784decb46eea",
+      "ok": true
+    },
+    {
+      "id": 164326652383,
+      "name": "windows-bullet-normal",
+      "sha256_utf8": "0596e2ed82ae4dea6fff92a70618cd275ee2b6c44326db10eda0bfa912834a89",
+      "ok": true
+    },
+    {
+      "id": 164326652473,
+      "name": "windows-private-package",
+      "sha256_utf8": "50f77e989c2c55f88e27154ccc43d17578c5067bc061fb7283b1d1119676fc1c",
+      "ok": true
+    },
+    {
+      "id": 164326652481,
+      "name": "windows-expert-profiles",
+      "sha256_utf8": "4912a349700d537a385ef9eb51b3ee9f5ddf47e98ecb146cb19334bdf111f749",
+      "ok": true
+    },
+    {
+      "id": 164326652507,
+      "name": "windows-paced-expert",
+      "sha256_utf8": "c5225d2441ff47db34d6c59fb9b974f969924b7f8a3ca1bdb7739291c0e493e2",
+      "ok": true
+    },
+    {
+      "id": 164326652540,
+      "name": "windows-legacy",
+      "sha256_utf8": "76758311d8fb8b3a273ab73312093554c83b510635862142a4f001e652013def",
+      "ok": true
+    },
+    {
+      "id": 164326652577,
+      "name": "windows-rc3-orbital",
+      "sha256_utf8": "da782a5bd12344dc970d3d158e9eb50a7b03cef5df53bb50b04602140048518a",
+      "ok": true
+    },
+    {
+      "id": 164326652603,
+      "name": "windows-full-campaign",
+      "sha256_utf8": "30bf8ea683539f86267883450844fee8dec9a8d72f2185399f0ab23d04429c22",
+      "ok": true
+    },
+    {
+      "id": 164326652609,
+      "name": "windows-core-authored-sources",
+      "sha256_utf8": "57c78e21510fde127c1a43982ba70bfb9a6f5dc77bb5fda805ce18883417fd1e",
+      "ok": true
+    },
+    {
+      "id": 164326652626,
+      "name": "windows-rc3-modes",
+      "sha256_utf8": "f8f80066c55e4a642aa3b022d645729279499e0bb78e1dbc39eb7fde3b010bf7",
+      "ok": true
+    },
+    {
+      "id": 164326652629,
+      "name": "windows-rc3-armada",
+      "sha256_utf8": "94f387e9ada963f2a2ba78c47beaf6ee4a12059efff09ed07f32204fd1238562",
+      "ok": true
+    },
+    {
+      "id": 164326652639,
+      "name": "windows-rc3-crimson-hive",
+      "sha256_utf8": "82b56c8ddf5e52b0593b1439a1f404c0e424e8a0bcf7a8e60a39e8eb947b49c3",
+      "ok": true
+    },
+    {
+      "id": 164326652642,
+      "name": "windows-expert-late",
+      "sha256_utf8": "2d171c02bf7dcbef31258b7872110c90ce4b341fda41cbb6ddb978b2d7bd3771",
+      "ok": true
+    },
+    {
+      "id": 164326652649,
+      "name": "windows-core-mode-presentation",
+      "sha256_utf8": "d05b38caee2ebfd121f195c968fa4761262f3b76338cecf3632e812ef4d7412e",
+      "ok": true
+    },
+    {
+      "id": 164326652728,
+      "name": "windows-normal-core",
+      "ok": true,
+      "sha256_utf8": "233a1b138ca6842961ff401ed21e5f4ab2bf605eece750f51afb12e6f64a3c47"
+    },
+    {
+      "id": 164326652801,
+      "name": "windows-rc2-lab-sources",
+      "sha256_utf8": "970e0be47dd888567362f243277b86884e38913e56b23f9303caa1ce14189d5b",
+      "ok": true
+    },
+    {
+      "id": 164326652832,
+      "name": "windows-rc2-integration",
+      "sha256_utf8": "e56768868e4150878a243b7665741cdb1caf9c22b2773c3064ac20f4992b4ab1",
+      "ok": true
+    },
+    {
+      "id": 164326652860,
+      "name": "windows-rc3-colony",
+      "sha256_utf8": "b7dd7feee5789e87465a7b541b7f2509d621eb5fe7199dada3cbef36efc9bbec",
+      "ok": true
+    },
+    {
+      "id": 164326653112,
+      "name": "windows-bullet-expert",
+      "sha256_utf8": "26d1d3334cd8f411fb27d694b1ba68359eeff0602397d4b19f2a825a4b490e75",
+      "ok": true
+    },
+    {
+      "id": 164333025113,
+      "name": "windows-full-playtest",
+      "sha256_utf8": "0d2345477ba0fa8e0390f284a5632f2e04382de4aad31ab1eef30955a677f4cc",
+      "ok": true
+    },
+    {
+      "id": 164326549849,
+      "name": "windows-playtest",
+      "sha256_utf8": "dbe957a858b3b3224da98d6d0afdff809b123537ebe2cf6a68b94eeb763b4942",
+      "ok": true
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "source_sha256": "392ccd4240260db4ca787ebf21db799eb9165c83d8fb0ec5afefad3da6ba25e5",
+  "identity": {
+    "commit": "79a76fc1ab0455929116027d6bb440d5f0467613",
+    "tree": "dbb0ed30c8282a134f123bf0d2b68e3131c62cd9",
+    "game_tree": "9603c620880fcefcf998a6c32e22f8cbf8f869f4",
+    "engine": "4.7.2.stable.official.ed1daf0bf"
+  },
+  "controls": [
+    {
+      "control": "changed_exact_commit",
+      "rejected": true,
+      "error": "Wrong actual package observation identity or partition"
+    },
+    {
+      "control": "bad_shard_name",
+      "rejected": true,
+      "error": "Wrong exact route shard"
+    },
+    {
+      "control": "changed_graph_bytes",
+      "rejected": true,
+      "error": "Invalid actual two-worker generation scope or occupancy"
+    },
+    {
+      "control": "changed_transition_label",
+      "rejected": true,
+      "error": "Incomplete actual eight-process/32-transition receipt"
+    },
+    {
+      "control": "wrong_mode_order",
+      "rejected": true,
+      "error": "Incomplete actual eight-process/32-transition receipt"
+    },
+    {
+      "control": "altered_total_elapsed",
+      "rejected": true,
+      "error": "Wrong actual package observation identity or partition"
+    }
+  ]
+}
