@@ -1,0 +1,224 @@
+{
+  "raw_log_sha256_utf8": "7b848d5785941d289c4160cde62903c8371f29f346e272c3e7f15c817e1d4c09",
+  "timestamp_rows": 416,
+  "observed_job_seconds": 806.943,
+  "group_seconds": {
+    "Run actions/checkout@v4": 10.452,
+    "Install exact Godot editor and export template": 11.137,
+    "Verify pinned generated profile": 0.557,
+    "Build a single exact local native certified package": 362.832,
+    "Verify four-mode real entry and fallback on the same pack": 417.747,
+    "Run actions/upload-artifact@v4": 3.302
+  },
+  "package": {
+    "schema": 1,
+    "kind": "rc7_native_certified",
+    "commit": "4eb044f4e7c648fd6efb7f91edfebbdb8b8083f5",
+    "tree": "1323a950463a0f314e6efedd017855cd13bc042e",
+    "game_tree": "5826961014e4581aa51a78e8446dd16284524cac",
+    "engine": "4.7.2.stable.official.ed1daf0bf",
+    "cpu_count": 4,
+    "phases": [
+      {
+        "phase": "archive_and_extract",
+        "elapsed_ns": 3723010300
+      },
+      {
+        "phase": "stage_and_profile_setup",
+        "elapsed_ns": 10938600
+      },
+      {
+        "phase": "staged_import",
+        "elapsed_ns": 23039844200
+      },
+      {
+        "phase": "certified_base_export",
+        "elapsed_ns": 9313803300
+      },
+      {
+        "phase": "certified_source_generation",
+        "elapsed_ns": 298164170800
+      },
+      {
+        "phase": "bind_certified_settings",
+        "elapsed_ns": 832200
+      },
+      {
+        "phase": "final_export",
+        "elapsed_ns": 6805184100
+      },
+      {
+        "phase": "verify_final_pack",
+        "elapsed_ns": 159815600
+      },
+      {
+        "phase": "actual_export_binding",
+        "elapsed_ns": 694717900
+      },
+      {
+        "phase": "extracted_entry_and_profile_proof",
+        "elapsed_ns": 7398679000
+      },
+      {
+        "phase": "notices_and_manifest",
+        "elapsed_ns": 786491000
+      },
+      {
+        "phase": "archive_and_checksum",
+        "elapsed_ns": 6538874400
+      },
+      {
+        "phase": "final_bookkeeping",
+        "elapsed_ns": 7500
+      }
+    ],
+    "total_elapsed_ns": 356636368900,
+    "pack_sha256": "e8b6ad6c70f0a4db010a337223f70be6b5588edd5275a7d68ea7827877856626",
+    "exe_sha256": "d34d36f3be1a6c49c56525ae86469b92e4f417ddf0b43cf00dd80c385c4b0562"
+  },
+  "generation_wall_seconds_rounded": 298.11,
+  "route_shard_seconds_rounded": {
+    "event_horizon": 114.19,
+    "the_hive": 122.53,
+    "final_armada": 106.19,
+    "crimson_nebula": 104.97,
+    "orbital_defense": 52.55,
+    "dead_colony": 77.69
+  },
+  "lifecycle": [
+    {
+      "mode": "normal",
+      "variant": "certified",
+      "start": "2027-01-01T01:19:21.4674501Z",
+      "frame_labels": [
+        "launch_fresh_process",
+        "retry_other_root",
+        "retry_warm_root_1",
+        "retry_warm_root_2"
+      ],
+      "result": {
+        "launch_ms": 2634.6,
+        "retry_ms": 2187.8
+      },
+      "elapsed_seconds": 39.71676
+    },
+    {
+      "mode": "normal",
+      "variant": "fallback",
+      "start": "2027-01-01T01:20:01.1974658Z",
+      "frame_labels": [
+        "launch_fresh_process",
+        "retry_other_root",
+        "retry_warm_root_1",
+        "retry_warm_root_2"
+      ],
+      "result": {
+        "launch_ms": 4578.1,
+        "retry_ms": 4133.4
+      },
+      "elapsed_seconds": 47.060311
+    },
+    {
+      "mode": "expert",
+      "variant": "fallback",
+      "start": "2027-01-01T01:20:48.2715430Z",
+      "frame_labels": [
+        "launch_fresh_process",
+        "retry_other_root",
+        "retry_warm_root_1",
+        "retry_warm_root_2"
+      ],
+      "result": {
+        "launch_ms": 5299.5,
+        "retry_ms": 4713.4
+      },
+      "elapsed_seconds": 49.682373
+    },
+    {
+      "mode": "expert",
+      "variant": "certified",
+      "start": "2027-01-01T01:21:37.9675210Z",
+      "frame_labels": [
+        "launch_fresh_process",
+        "retry_other_root",
+        "retry_warm_root_1",
+        "retry_warm_root_2"
+      ],
+      "result": {
+        "launch_ms": 1973.4,
+        "retry_ms": 1469.1
+      },
+      "elapsed_seconds": 36.517688
+    },
+    {
+      "mode": "bullet_campaign",
+      "variant": "certified",
+      "start": "2027-01-01T01:22:14.4994952Z",
+      "frame_labels": [
+        "launch_fresh_process",
+        "retry_other_root",
+        "retry_warm_root_1",
+        "retry_warm_root_2"
+      ],
+      "result": {
+        "launch_ms": 2625.3,
+        "retry_ms": 2128.0
+      },
+      "elapsed_seconds": 39.521803
+    },
+    {
+      "mode": "bullet_campaign",
+      "variant": "fallback",
+      "start": "2027-01-01T01:22:54.0348872Z",
+      "frame_labels": [
+        "launch_fresh_process",
+        "retry_other_root",
+        "retry_warm_root_1",
+        "retry_warm_root_2"
+      ],
+      "result": {
+        "launch_ms": 7819.4,
+        "retry_ms": 7350.5
+      },
+      "elapsed_seconds": 60.237182
+    },
+    {
+      "mode": "expert_bullet_campaign",
+      "variant": "fallback",
+      "start": "2027-01-01T01:23:54.2856495Z",
+      "frame_labels": [
+        "launch_fresh_process",
+        "retry_other_root",
+        "retry_warm_root_1",
+        "retry_warm_root_2"
+      ],
+      "result": {
+        "launch_ms": 10311.4,
+        "retry_ms": 9980.2
+      },
+      "elapsed_seconds": 70.273957
+    },
+    {
+      "mode": "expert_bullet_campaign",
+      "variant": "certified",
+      "start": "2027-01-01T01:25:04.5734248Z",
+      "frame_labels": [
+        "launch_fresh_process",
+        "retry_other_root",
+        "retry_warm_root_1",
+        "retry_warm_root_2"
+      ],
+      "result": {
+        "launch_ms": 2840.0,
+        "retry_ms": 2428.7
+      },
+      "elapsed_seconds": 40.587219
+    }
+  ],
+  "native_transition_markers": 32,
+  "limitations": [
+    "Runner log observed bounds and rounded console markers; not queue or billable time.",
+    "Whole package monotonic intervals are separate hosted runs on different exact source trees.",
+    "Receipt does not read graphical artifact payloads or independently re-certify a package."
+  ]
+}
