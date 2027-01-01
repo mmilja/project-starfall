@@ -1,0 +1,124 @@
+{
+  "cases": [
+    {
+      "changed": 2,
+      "director": "expert_foundation_contract_v1",
+      "expert_source": "f70cf630ef21fe752c0575aa9320d899ff2cf5804e3d65661c1c744066747f88",
+      "pairs": 9,
+      "root": "00000000000000000000000000000640",
+      "route": "orbital_defense"
+    },
+    {
+      "changed": 6,
+      "director": "expert_foundation_contract_v1",
+      "expert_source": "720abd9f48fd3346c36a0f755f41a08a962550b8bf28efddeea0318651c0bc33",
+      "pairs": 6,
+      "root": "00000000000000000000000000000641",
+      "route": "dead_colony"
+    },
+    {
+      "changed": 3,
+      "director": "expert_foundation_contract_v1",
+      "expert_source": "19f8dae91aa97ff1b42d627e33db2747617141d98cca55bf0cfa773aa4935978",
+      "pairs": 5,
+      "root": "00000000000000000000000000000642",
+      "route": "crimson_nebula"
+    },
+    {
+      "changed": 0,
+      "director": "expert_foundation_contract_v1",
+      "expert_source": "2a7300db2e7063bec760b32c5b10161448410454fce3fdc4e729be2124dab544",
+      "pairs": 5,
+      "root": "00000000000000000000000000000643",
+      "route": "the_hive"
+    },
+    {
+      "changed": 0,
+      "director": "expert_foundation_contract_v1",
+      "expert_source": "00d84fac9b4f1d27c3202a4f75376cd4f6191655f198630cbd6723928f8f3280",
+      "pairs": 5,
+      "root": "00000000000000000000000000000644",
+      "route": "event_horizon"
+    },
+    {
+      "changed": 0,
+      "director": "expert_foundation_contract_v1",
+      "expert_source": "d820834c67b8d3a139e16c71c68f7f6513a747de8b4391c39c9b676c334c2119",
+      "pairs": 3,
+      "root": "00000000000000000000000000000645",
+      "route": "final_armada"
+    },
+    {
+      "changed": 2,
+      "director": "expert_bullet_campaign_contract_v1",
+      "expert_source": "34d03b78468676a79943af82d902bca6aa8c142940759206878eb7681b837535",
+      "pairs": 9,
+      "root": "000000000000000000000000000006a4",
+      "route": "orbital_defense"
+    },
+    {
+      "changed": 6,
+      "director": "expert_bullet_campaign_contract_v1",
+      "expert_source": "451299303168da4d18a3489ef9995e71c611f76fd0ab3a988efce7b0bf68a893",
+      "pairs": 6,
+      "root": "000000000000000000000000000006a5",
+      "route": "dead_colony"
+    },
+    {
+      "changed": 3,
+      "director": "expert_bullet_campaign_contract_v1",
+      "expert_source": "9e55532178f75907c6c30c99c8a0f1ee8297f260c70d5290911243ec3bb2213f",
+      "pairs": 5,
+      "root": "000000000000000000000000000006a6",
+      "route": "crimson_nebula"
+    },
+    {
+      "changed": 0,
+      "director": "expert_bullet_campaign_contract_v1",
+      "expert_source": "4f105e016c03c432d0fdef08f24feecdbcd9b8ea02f742634eaab1ad41a20efb",
+      "pairs": 5,
+      "root": "000000000000000000000000000006a7",
+      "route": "the_hive"
+    },
+    {
+      "changed": 0,
+      "director": "expert_bullet_campaign_contract_v1",
+      "expert_source": "09d04e667aa811d1e30b9688204f3684e9eda6018a908b20d3507b728e277d32",
+      "pairs": 5,
+      "root": "000000000000000000000000000006a8",
+      "route": "event_horizon"
+    },
+    {
+      "changed": 0,
+      "director": "expert_bullet_campaign_contract_v1",
+      "expert_source": "ff091f64034cd6ddd71ac1642b2ae011c23e333e927ef4f608e76dd560a9ab95",
+      "pairs": 3,
+      "root": "000000000000000000000000000006a9",
+      "route": "final_armada"
+    }
+  ],
+  "changed": 22,
+  "failures": 0,
+  "pairs": 66,
+  "repetitions": 12,
+  "reuse_a": {
+    "digest": "35d3df64c33607515c67bc21b1bf0a9857b4884b5f359df80907eb001bdc2801",
+    "elapsed_us": 645229,
+    "rows": 792
+  },
+  "reuse_b": {
+    "digest": "35d3df64c33607515c67bc21b1bf0a9857b4884b5f359df80907eb001bdc2801",
+    "elapsed_us": 665960,
+    "rows": 792
+  },
+  "serial_a": {
+    "digest": "35d3df64c33607515c67bc21b1bf0a9857b4884b5f359df80907eb001bdc2801",
+    "elapsed_us": 880990,
+    "rows": 792
+  },
+  "serial_b": {
+    "digest": "35d3df64c33607515c67bc21b1bf0a9857b4884b5f359df80907eb001bdc2801",
+    "elapsed_us": 941667,
+    "rows": 792
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "actual_predecessor_canonical_report_equal": true,
+  "controls": [
+    {
+      "case": "forged_delta_both",
+      "predecessor_accepted": true,
+      "candidate_rejected": true,
+      "reason": "Original pacing aggregate disagrees with actual rows"
+    },
+    {
+      "case": "forged_quiet_both",
+      "predecessor_accepted": true,
+      "candidate_rejected": true,
+      "reason": "Original pacing aggregate disagrees with actual rows"
+    },
+    {
+      "case": "inconsistent_aggregate_markers",
+      "predecessor_accepted": true,
+      "candidate_rejected": true,
+      "reason": "Original pacing aggregate disagrees with actual rows"
+    },
+    {
+      "case": "self_consistent_quiet_above_limit",
+      "predecessor_accepted": true,
+      "candidate_rejected": true,
+      "reason": "Original campaign duration or quiet acceptance exceeded"
+    },
+    {
+      "case": "self_consistent_dense_source_q_not_higher",
+      "predecessor_accepted": true,
+      "candidate_rejected": true,
+      "reason": "Original paired actual density did not increase"
+    },
+    {
+      "case": "self_consistent_duration_delta_above_limit",
+      "predecessor_accepted": true,
+      "candidate_rejected": true,
+      "reason": "Original campaign duration or quiet acceptance exceeded"
+    }
+  ]
+}
