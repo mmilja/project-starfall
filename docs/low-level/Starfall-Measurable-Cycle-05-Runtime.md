@@ -1,0 +1,83 @@
+# Measurable cycle 05: two small or unstable runtime hypotheses rejected
+
+## Scope and evidence status
+
+Unqualified cumulative C4 parent `73d1172ca4f851538d19bbb73a4e47bf7a8ac92c`, tree `b0708e68208f88a4ad618b0b43317c5d286eede0`, game tree `9603c620880fcefcf998a6c32e22f8cbf8f869f4`. Matching Godot 4.7.2 stable official `ed1daf0bf`. Recovered the exact locally constructed baseline and temporary trial candidate after execution-host reset; verified both pack manifest identities and SHA-256, then freshly replayed them with separate empty HOME/XDG directories. Both pack builds passed the actual exported Normal launch and distinct Retry, `revision=20 q=2236 rank=3 Classic isolated=true retry=true`. No native Windows qualification, real GPU sampling or playable release claim. No source, game balance, encounter timing, assets, profiles, production rendering or CI gate changes to adopt.
+
+Fresh broad review: title-time static resource residency (including historical trial fixture), rendering overhead of naturally present pickups under normal and high contrast, prior entry/source preparation optimizations and C4's rejected role cache and backdrop changes. Avoid repeating previously rejected optimizations. This cycle does not treat changes or a positive microbenchmark as a quota requirement.
+
+## 1. Historical trial resource deferral: measured but not worth retaining
+
+The existing `TrialCatalog.encounter_for` delegates to `trial_encounters.gd` which eagerly preloads `thread_core_fixture.tres`. A **temporary diagnostic pack only** replaced that eager preload with a lazily loaded per-script `CombatEncounter` and retained exactly the existing deep duplicate operation (all subsequent construction identical). Reproduce by copying the exact parent to a temporary diagnostic checkout and replacing only these original lines:
+
+```gdscript
+const Source := preload("res://combat/encounters/thread_core_fixture.tres")
+# ... inside the thread_the_gap branch ...
+var result := Source.duplicate_deep(Resource.DEEP_DUPLICATE_ALL) as CombatEncounter
+```
+
+with:
+
+```gdscript
+const SOURCE_PATH := "res://combat/encounters/thread_core_fixture.tres"
+static var _source: CombatEncounter
+# ... inside the thread_the_gap branch ...
+if _source == null: _source = load(SOURCE_PATH) as CombatEncounter
+var result := _source.duplicate_deep(Resource.DEEP_DUPLICATE_ALL) as CombatEncounter
+```
+
+Diagnostic local candidate commit `88e3f0a27b97cac9d1b60f4513b7bf26c164abec`, tree `522491714624b9fb8347fa1c2ad4e0e8fcbd460a`, game tree `46861d29e3e341940eb4ef5c2d8c2da5a1b7fa92`; these local-only identifiers are not durable source refs. Baseline pack SHA `0767770e848023a4ce41a47195ec86fb987f18405b06ec76d812ef6766629db9`, candidate pack SHA `5a542f186a27d288c00a542e13a0c167a41a0b6a2380096672ed8dc2d36f2f33`. The test uses an actual current Normal title with the existing generated profile, then calls the historical non-banking fixture builder directly; this is **not** an actual historical trial launch or new playable content.
+
+Three fresh matched pairs (A/B, B/A, A/B): all six actual processes exit cleanly. The baseline fixture is resident at title and after invalid selection; the candidate is absent at both and loads only upon the valid request. Invalid ID returns null. First/second construction yields detached encounters and waves; mutate the first copy and the subsequent two remain canonical (exact source signature `51a083880decbd14d517f4e8d0c48bee3ecb7c978e8eb56c53fe32594fa0c36b`). Exact profile, user save bytes and generated fixture hash unchanged. Nothing from this trial candidate is retained in game code.
+
+| Title monitor | Existing | Diagnostic alternate | Difference |
+| --- | ---: | ---: | ---: |
+| Static bytes | 45,461,725 | 45,394,527 | −67,198 (0.148%) |
+| Objects | 2,058 | 2,047 | −11 |
+| Resources | 445 | 436 | −9 |
+
+| Independent pair | Existing measured title scope (ms) | Alternate (ms) |
+| --- | ---: | ---: |
+| A/B | 177.730 | 216.811 |
+| B/A | 163.943 | 160.799 |
+| A/B | 181.807 | 185.564 |
+
+An earlier three-pair rerun with a simpler observer gave a 67,354-byte reduction and similarly mixed wall scope timings (`212.196→159.369`, `165.606→204.090`, `185.225→232.923` ms); this is not independently stable startup improvement. Counted memory is a headless monitor, not actual GPU/Windows peak memory. Tiny delayed cost, no consistent title time gain, and historical fixture authority is best left untouched. Reject this change rather than add a mutable residency lifetime solely to save ~0.064 MiB.
+
+## 2. Pickup profile allocation deferral: reject on total observed workload and high-contrast instability
+
+`pickup_presentation.gd` constructs the local outline PackedVector2Array on every icon render before checking atlas availability. A matched **diagnostic callback** constructs it only on atlas failure or high contrast; same atlas coordinates and fallback/contrast commands, no production mutation. The actual trajectory is generated by opening six admitted Normal routes through current title → Campaign → Hangar → Launch, simulating 1,800 genuine fixed steps per sector with the established diagnostic pilot, without inducing pickups. Instrument actual `_range._pickups` and `_capsules`, then nonbanking return. Actual source roots, receipts, entry ranks, and profile/save/fixture bytes checked. Repeated raw trace bytes matched exactly (`301cde38f505fb7dce716d6c94e955d2fab2520d33e163637b1f7a147f225901`). This samples actual visible pickup opportunities, not a counted real-device frame trace.
+
+| Route / bank suffix / Q | Actual simulated seconds | Frames with pickups | Capsule draws |
+| --- | ---: | ---: | ---: |
+| Orbital / 05dd / 2236 | 30 | 0 | 0 |
+| Colony / 05de / 3648 | 30 | 257 | 0 |
+| Crimson / 05df / 4654 | 30 | 0 | 0 |
+| Hive / 05e0 / 4898 | 30 | 0 | 0 |
+| Horizon / 05e1 / 5559 | 30 | 0 | 0 |
+| Armada / 05e2 / 6712 | 30 | 164 | 0 |
+
+Each real headless `_draw()` matched arm executes 421 callbacks/421 identical eligible icon slots, with zero gear capsules observed (therefore explicitly no capsule performance claim). Trace and all 16 callback arms complete with zero assertions/errors/leak warnings. Fresh recheck timings in microseconds (A is production, B is the proposed micro-optimization):
+
+| Style / order | A samples (µs) | B samples (µs) |
+| --- | --- | --- |
+| Normal ABBA | 2,341 / 2,014 | 1,629 / 1,518 |
+| Normal BAAB | 2,000 / 2,017 | 1,460 / 1,709 |
+| High contrast ABBA | 4,146 / 3,869 | 3,799 / 3,807 |
+| High contrast BAAB | 3,853 / 4,053 | 3,695 / 3,828 |
+
+Normal measured local callback totals ~0.4–0.6 ms lower over 421 eligible frames, not per-frame latency. Earlier exact trace repeat: normal A `2508/2173`, B `1581/1527`, reverse A `2180/1998`, B `1533/1541`; contrast A `4173/4085`, B `4257/5125`, reverse A `4515/4347`, B `4150/4057`. Contrast improvement was not consistent between independent runs/order groups. Both candidates rejected: normal reduction around one microsecond per eligible frame, actual pickup-containing frames only 3.9% of 10,800 simulated steps, and no evidence of real user latency or total frame improvement. Do not retain cosmetic code duplication because a microbenchmark alone appears promising.
+
+## Reproduction
+
+Use the existing profile fixture unpacked from `tools/fixtures/rc7-l42-historical-progression.zip` (`historical-profile.save`, SHA-256 `183aeaf6c3b7c8edd3bbfd0b718fa1324ca622dfab71092e4c4d51277fc5a25b`). Set `PERF_FIXTURE` to that exact generated fixture; isolate HOME and all XDG paths per invocation. Use the existing matching pack-only export utility and official Godot 4.7.2. Test the temporary trial candidate separately with `-- --deferred-trial`, never on user or release state. For the pickup benchmark set `PICKUP_TRACE` to a disposable writable path. These scripts are optional experimental diagnostics, not mandatory smoke checks or authority changes.
+
+```sh
+godot --headless --main-pack /path/ProjectStarfall.pck --script /path/tools/rc7_measured_c05_trial_title_probe.gd
+godot --headless --main-pack /path/diagnostic-only/ProjectStarfall.pck --script /path/tools/rc7_measured_c05_trial_title_probe.gd -- --deferred-trial
+godot --headless --fixed-fps 60 --main-pack /path/ProjectStarfall.pck --script /path/tools/rc7_measured_c05_pickup_callback_benchmark.gd
+```
+
+No production or required gate changes. Use this evidence to avoid repeating these insufficient candidates in later cycles.
+
+Exact standalone evidence-only selector self-test: 9,538 comparisons, 9 positive/5 negative certificate path cases, all fail-closed count and exit contracts passed. Exact three-path plan selected six ordinary core checks and `full_required=false` from this optional-only delta (cumulative integrator still runs agreed full qualification, no required gate weakened).
