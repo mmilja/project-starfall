@@ -29,6 +29,20 @@ func component_references(terminal: Node, route_index: int, baseline: bool) -> A
 	parts.append(terminal.get("_legacy_chassis")); parts.append(terminal.get("_legacy_open"))
 	return parts
 
+# Fixed simulation frames may finish faster than the Dummy mixer consumes its
+# playback-stop queue. Retire only already-observed scene audio before freeing
+# its owning tree; do not alter any recorded phase or gameplay assertion.
+func drain_finished_scene_audio(owner: Node) -> void:
+	var players := owner.find_children("*", "AudioStreamPlayer", true, false)
+	for player in players:
+		(player as AudioStreamPlayer).stop()
+	await frames(3)
+	OS.delay_msec(75)
+	await frames(2)
+	for player in players:
+		(player as AudioStreamPlayer).stream = null
+	players.clear()
+
 func measure() -> void:
 	var args := OS.get_cmdline_user_args()
 	if args.is_empty() or args[0] not in COMPONENT_ROUTES or not Scope.cyclic_active(): quit(2); return
@@ -107,6 +121,9 @@ func measure() -> void:
 		check(not image.is_empty(),"Actual native-style captured full frame")
 		paused = false
 	var scene_ref: WeakRef = weakref(scene); var terminal_ref: WeakRef = weakref(terminal)
+	paused = true
+	await drain_finished_scene_audio(scene)
+	paused = false
 	terminal=null; scene=null
 	Route.open_normal_title(self,store); await scene_changed; await frames(120)
 	var after_counts := counters()
@@ -115,6 +132,13 @@ func measure() -> void:
 	check(returned == (all_paths if baseline else []), "Departed legacy component art no longer held at title")
 	check(store.profile == campaign_before and live.profile == settings_before and lab.profile == lab_profile and FileAccess.get_sha256(fixture) == fixture_sha and disk(live) == before_disk and disk(live,lab) == lab_disk, "Exact generated and isolated live/campaign/Lab profile and save bytes unchanged")
 	print("C02 COMPONENT RESULT ",JSON.stringify({"route":route,"legacy":legacy,"baseline":baseline,"headless":DisplayServer.get_name()=="headless","title_cache":at_title,"title_counts":before_counts,"entry_cache":at_entry,"mount_cache":at_mount,"returned_cache":returned,"return_counts":after_counts,"mount_at":mounted_at,"textures":texture_rows,"source_before":src_before,"source_after":src_after,"states":states,"pixels":pixels,"checks":checks,"failures":failures}))
+	var title_ref: WeakRef = weakref(current_scene)
+	await drain_finished_scene_audio(current_scene)
 	current_scene.queue_free(); await frames(2); lab.free(); store.free(); await frames(2)
+	var retired: bool = title_ref.get_ref() == null and scene_ref.get_ref() == null and terminal_ref.get_ref() == null
+	if not retired:
+		push_error("C02 component diagnostic teardown failed to retire real scene tree")
+		failures += 1
+	print("C02 COMPONENT TEARDOWN retired=",retired)
 	print("C02 COMPONENT checks=",checks," failures=",failures)
 	quit(int(failures>0))
