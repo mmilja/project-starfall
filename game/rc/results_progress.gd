@@ -5,6 +5,34 @@ const Console:=preload("res://rc/console_theme.gd")
 const Gear:=preload("res://combat/pickup_presentation.gd")
 const View:=preload("res://rc/campaign_fit_view.gd")
 
+# Terminal salvage presentation only. The caller retains authoritative part
+# identity, signal ownership and the original selection/settlement callbacks.
+static func style_salvage_choice(button:Button,source:Node,id:String,percent:int)->VBoxContainer:
+	var upgrade:=Gear.Modules.rig_upgrade_label(id)
+	button.text=upgrade if not upgrade.is_empty() else View.module_label(id)
+	button.accessibility_name=button.text
+	var effect:String=Gear.Modules.EFFECTS.get(id,button.text)
+	if not upgrade.is_empty():effect="Standard Rig upgrade. "+effect
+	button.tooltip_text=effect
+	button.accessibility_description=effect
+	var results:=button.get_parent() as VBoxContainer
+	if results==null:return null
+	if not results.has_meta("current_salvage_presentation"):
+		results.set_meta("current_salvage_presentation",true)
+		Console.apply(results,percent,true)
+		var title:=results.get_node_or_null("Title") as Label
+		if title!=null:
+			if source.has_method("is_private_lab") and source.is_private_lab():
+				title.text="Practice salvage · select one"
+			title.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	Console.action(button,percent,"secondary","",true)
+	button.icon=View._equipment_icon(id)
+	button.expand_icon=true
+	button.add_theme_constant_override("icon_max_width",roundi(24*percent/100.0))
+	button.add_theme_constant_override("h_separation",roundi(9*percent/100.0))
+	Console.require_full_caption(button)
+	return results
+
 static func _text(parent:BoxContainer,text:String,scale:int,ink:Color)->Label:
 	var label:=Label.new()
 	label.text=text
