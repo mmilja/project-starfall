@@ -1,0 +1,579 @@
+{
+  "engine": "4.7.2.stable.official.ed1daf0bf",
+  "inventory": {
+    "original": {
+      "bytes": 14899004,
+      "sha256": "e56dd38435f5c61f41440c08950f0c2c9a9956954559ffd6c3a785b20974f922"
+    },
+    "uncompressed": {
+      "bytes": 19222380,
+      "sha256": "92c6625d092e84a74afb8ac0364c045dd5ddadf56c4c9f2d46596471e48d3348"
+    }
+  },
+  "changed_scripts": 264,
+  "display_section_sha256": "7a467799aad8d8aff6753b5b5667f46907ffa0d8081d7590dd6e799768c0ce90",
+  "samples": [
+    {
+      "first_log_observed_ms": 42.008979,
+      "renderer_observed_ms": 825.89048,
+      "entry_observed_ms": null,
+      "renderer_line": "OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)",
+      "angle_fallback": false,
+      "ready_observed_ms": 1293.948043,
+      "ready_observed_while_running": true,
+      "exit_observed_ms": 1640.626268,
+      "pack": "minimal",
+      "display": "graphical",
+      "populated": false,
+      "journey": false,
+      "log_sha256": "5c4cfd8fdd8925b35005f016860b4a8353673e62b1d2450a73f8ffa582fef5c8"
+    },
+    {
+      "first_log_observed_ms": 40.948241,
+      "renderer_observed_ms": 908.968492,
+      "entry_observed_ms": 1905.454462,
+      "renderer_line": "OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)",
+      "angle_fallback": false,
+      "ready_observed_ms": 2356.517101,
+      "ready_observed_while_running": true,
+      "exit_observed_ms": 2972.518493,
+      "pack": "original",
+      "display": "graphical",
+      "populated": false,
+      "journey": false,
+      "log_sha256": "156020661125666ad82f5956c07d6cba70a3cc31b20a3bf7577d775fc53d6cc1"
+    },
+    {
+      "first_log_observed_ms": 41.015313,
+      "renderer_observed_ms": 531.365613,
+      "entry_observed_ms": 1341.406073,
+      "renderer_line": "OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)",
+      "angle_fallback": false,
+      "ready_observed_ms": 1748.829961,
+      "ready_observed_while_running": true,
+      "exit_observed_ms": 2322.336144,
+      "pack": "uncompressed",
+      "display": "graphical",
+      "populated": true,
+      "journey": false,
+      "log_sha256": "156020661125666ad82f5956c07d6cba70a3cc31b20a3bf7577d775fc53d6cc1"
+    },
+    {
+      "first_log_observed_ms": 40.900014,
+      "renderer_observed_ms": 569.576276,
+      "entry_observed_ms": 1319.495283,
+      "renderer_line": "OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)",
+      "angle_fallback": false,
+      "ready_observed_ms": 1825.364437,
+      "ready_observed_while_running": true,
+      "exit_observed_ms": 2320.984542,
+      "pack": "uncompressed",
+      "display": "graphical",
+      "populated": false,
+      "journey": false,
+      "log_sha256": "156020661125666ad82f5956c07d6cba70a3cc31b20a3bf7577d775fc53d6cc1"
+    },
+    {
+      "first_log_observed_ms": 40.863845,
+      "renderer_observed_ms": 621.081321,
+      "entry_observed_ms": 1410.88881,
+      "renderer_line": "OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)",
+      "angle_fallback": false,
+      "ready_observed_ms": 1860.757818,
+      "ready_observed_while_running": true,
+      "exit_observed_ms": 2372.00061,
+      "pack": "original",
+      "display": "graphical",
+      "populated": true,
+      "journey": false,
+      "log_sha256": "156020661125666ad82f5956c07d6cba70a3cc31b20a3bf7577d775fc53d6cc1"
+    },
+    {
+      "first_log_observed_ms": 41.150848,
+      "renderer_observed_ms": 547.193517,
+      "entry_observed_ms": 1238.194717,
+      "renderer_line": "OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)",
+      "angle_fallback": false,
+      "ready_observed_ms": 1602.943178,
+      "ready_observed_while_running": true,
+      "exit_observed_ms": 2244.755419,
+      "pack": "original",
+      "display": "graphical",
+      "populated": true,
+      "journey": false,
+      "log_sha256": "156020661125666ad82f5956c07d6cba70a3cc31b20a3bf7577d775fc53d6cc1"
+    },
+    {
+      "first_log_observed_ms": 61.100233,
+      "renderer_observed_ms": 754.703382,
+      "entry_observed_ms": 1504.159346,
+      "renderer_line": "OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)",
+      "angle_fallback": false,
+      "ready_observed_ms": 1872.032875,
+      "ready_observed_while_running": true,
+      "exit_observed_ms": 2305.990262,
+      "pack": "uncompressed",
+      "display": "graphical",
+      "populated": false,
+      "journey": false,
+      "log_sha256": "156020661125666ad82f5956c07d6cba70a3cc31b20a3bf7577d775fc53d6cc1"
+    },
+    {
+      "first_log_observed_ms": 41.062362,
+      "renderer_observed_ms": 674.629765,
+      "entry_observed_ms": 1585.778585,
+      "renderer_line": "OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)",
+      "angle_fallback": false,
+      "ready_observed_ms": 1950.753772,
+      "ready_observed_while_running": true,
+      "exit_observed_ms": 2463.737751,
+      "pack": "uncompressed",
+      "display": "graphical",
+      "populated": true,
+      "journey": false,
+      "log_sha256": "156020661125666ad82f5956c07d6cba70a3cc31b20a3bf7577d775fc53d6cc1"
+    },
+    {
+      "first_log_observed_ms": 85.991549,
+      "renderer_observed_ms": 632.250715,
+      "entry_observed_ms": 1278.845341,
+      "renderer_line": "OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)",
+      "angle_fallback": false,
+      "ready_observed_ms": 1744.728785,
+      "ready_observed_while_running": true,
+      "exit_observed_ms": 2473.516237,
+      "pack": "original",
+      "display": "graphical",
+      "populated": false,
+      "journey": false,
+      "log_sha256": "156020661125666ad82f5956c07d6cba70a3cc31b20a3bf7577d775fc53d6cc1"
+    },
+    {
+      "first_log_observed_ms": 40.962991,
+      "renderer_observed_ms": 588.198339,
+      "entry_observed_ms": null,
+      "renderer_line": "OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)",
+      "angle_fallback": false,
+      "ready_observed_ms": 1033.858708,
+      "ready_observed_while_running": true,
+      "exit_observed_ms": 1340.033095,
+      "pack": "minimal",
+      "display": "graphical",
+      "populated": false,
+      "journey": false,
+      "log_sha256": "5c4cfd8fdd8925b35005f016860b4a8353673e62b1d2450a73f8ffa582fef5c8"
+    },
+    {
+      "first_log_observed_ms": 41.001013,
+      "renderer_observed_ms": 634.773429,
+      "entry_observed_ms": null,
+      "renderer_line": "OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)",
+      "angle_fallback": false,
+      "ready_observed_ms": 1101.866197,
+      "ready_observed_while_running": true,
+      "exit_observed_ms": 1487.343133,
+      "pack": "minimal",
+      "display": "graphical",
+      "populated": false,
+      "journey": false,
+      "log_sha256": "5c4cfd8fdd8925b35005f016860b4a8353673e62b1d2450a73f8ffa582fef5c8"
+    },
+    {
+      "first_log_observed_ms": 40.810499,
+      "renderer_observed_ms": null,
+      "entry_observed_ms": null,
+      "renderer_line": null,
+      "angle_fallback": false,
+      "ready_observed_ms": 162.642769,
+      "ready_observed_while_running": true,
+      "exit_observed_ms": 670.012871,
+      "pack": "minimal",
+      "display": "headless",
+      "populated": false,
+      "journey": false,
+      "log_sha256": "810784b5a4547c3576138bf0dddbca01af8ce99cf44a1aa6e462a1fa48246c14"
+    },
+    {
+      "first_log_observed_ms": 40.969457,
+      "renderer_observed_ms": null,
+      "entry_observed_ms": 984.46254,
+      "renderer_line": null,
+      "angle_fallback": false,
+      "ready_observed_ms": 984.46254,
+      "ready_observed_while_running": true,
+      "exit_observed_ms": 1511.784257,
+      "pack": "original",
+      "display": "headless",
+      "populated": false,
+      "journey": false,
+      "log_sha256": "965918a381cddbe86d6fa9ad0d2ac1b3217c63286c2763fd04cdc1261b14029f"
+    },
+    {
+      "first_log_observed_ms": 41.076307,
+      "renderer_observed_ms": null,
+      "entry_observed_ms": 757.144836,
+      "renderer_line": null,
+      "angle_fallback": false,
+      "ready_observed_ms": 757.144836,
+      "ready_observed_while_running": true,
+      "exit_observed_ms": 1345.225396,
+      "pack": "uncompressed",
+      "display": "headless",
+      "populated": true,
+      "journey": false,
+      "log_sha256": "965918a381cddbe86d6fa9ad0d2ac1b3217c63286c2763fd04cdc1261b14029f"
+    },
+    {
+      "first_log_observed_ms": 61.139544,
+      "renderer_observed_ms": null,
+      "entry_observed_ms": 1003.472554,
+      "renderer_line": null,
+      "angle_fallback": false,
+      "ready_observed_ms": 1023.730851,
+      "ready_observed_while_running": true,
+      "exit_observed_ms": 1553.862778,
+      "pack": "uncompressed",
+      "display": "headless",
+      "populated": false,
+      "journey": false,
+      "log_sha256": "965918a381cddbe86d6fa9ad0d2ac1b3217c63286c2763fd04cdc1261b14029f"
+    },
+    {
+      "first_log_observed_ms": 40.944661,
+      "renderer_observed_ms": null,
+      "entry_observed_ms": 1043.105986,
+      "renderer_line": null,
+      "angle_fallback": false,
+      "ready_observed_ms": 1043.105986,
+      "ready_observed_while_running": true,
+      "exit_observed_ms": 1532.658584,
+      "pack": "original",
+      "display": "headless",
+      "populated": true,
+      "journey": false,
+      "log_sha256": "965918a381cddbe86d6fa9ad0d2ac1b3217c63286c2763fd04cdc1261b14029f"
+    },
+    {
+      "first_log_observed_ms": 42.189546,
+      "renderer_observed_ms": null,
+      "entry_observed_ms": 840.499252,
+      "renderer_line": null,
+      "angle_fallback": false,
+      "ready_observed_ms": 840.499252,
+      "ready_observed_while_running": true,
+      "exit_observed_ms": 1326.660345,
+      "pack": "original",
+      "display": "headless",
+      "populated": true,
+      "journey": false,
+      "log_sha256": "965918a381cddbe86d6fa9ad0d2ac1b3217c63286c2763fd04cdc1261b14029f"
+    },
+    {
+      "first_log_observed_ms": 40.841451,
+      "renderer_observed_ms": null,
+      "entry_observed_ms": 729.732857,
+      "renderer_line": null,
+      "angle_fallback": false,
+      "ready_observed_ms": 729.732857,
+      "ready_observed_while_running": true,
+      "exit_observed_ms": 1216.250364,
+      "pack": "uncompressed",
+      "display": "headless",
+      "populated": false,
+      "journey": false,
+      "log_sha256": "965918a381cddbe86d6fa9ad0d2ac1b3217c63286c2763fd04cdc1261b14029f"
+    },
+    {
+      "first_log_observed_ms": 61.280957,
+      "renderer_observed_ms": null,
+      "entry_observed_ms": 977.435842,
+      "renderer_line": null,
+      "angle_fallback": false,
+      "ready_observed_ms": 977.435842,
+      "ready_observed_while_running": true,
+      "exit_observed_ms": 1525.553587,
+      "pack": "uncompressed",
+      "display": "headless",
+      "populated": true,
+      "journey": false,
+      "log_sha256": "965918a381cddbe86d6fa9ad0d2ac1b3217c63286c2763fd04cdc1261b14029f"
+    },
+    {
+      "first_log_observed_ms": 40.927864,
+      "renderer_observed_ms": null,
+      "entry_observed_ms": 885.35638,
+      "renderer_line": null,
+      "angle_fallback": false,
+      "ready_observed_ms": 885.35638,
+      "ready_observed_while_running": true,
+      "exit_observed_ms": 1434.353091,
+      "pack": "original",
+      "display": "headless",
+      "populated": false,
+      "journey": false,
+      "log_sha256": "965918a381cddbe86d6fa9ad0d2ac1b3217c63286c2763fd04cdc1261b14029f"
+    },
+    {
+      "first_log_observed_ms": 40.899305,
+      "renderer_observed_ms": null,
+      "entry_observed_ms": null,
+      "renderer_line": null,
+      "angle_fallback": false,
+      "ready_observed_ms": 143.416083,
+      "ready_observed_while_running": true,
+      "exit_observed_ms": 674.29526,
+      "pack": "minimal",
+      "display": "headless",
+      "populated": false,
+      "journey": false,
+      "log_sha256": "810784b5a4547c3576138bf0dddbca01af8ce99cf44a1aa6e462a1fa48246c14"
+    },
+    {
+      "first_log_observed_ms": 40.981438,
+      "renderer_observed_ms": null,
+      "entry_observed_ms": null,
+      "renderer_line": null,
+      "angle_fallback": false,
+      "ready_observed_ms": 162.76511,
+      "ready_observed_while_running": true,
+      "exit_observed_ms": 729.38947,
+      "pack": "minimal",
+      "display": "headless",
+      "populated": false,
+      "journey": false,
+      "log_sha256": "810784b5a4547c3576138bf0dddbca01af8ce99cf44a1aa6e462a1fa48246c14"
+    },
+    {
+      "stages_ms": {
+        "title": 2221.15081,
+        "campaign": 2273.490436,
+        "hangar": 2658.59911,
+        "launch": 8657.500541
+      },
+      "longest_frame_us": {
+        "campaign": 37999,
+        "hangar": 363590,
+        "launch": 5931502,
+        "title": 479601
+      },
+      "witness": {
+        "initial": true,
+        "ok": true,
+        "q": 2236,
+        "rank": 3,
+        "receipt": "e60e3394aea1c8e0fc70be92171427b38b379057057812806d3b0defbb53b284",
+        "root": "000000000000000000000000000005dd",
+        "signature": "f7267b356518cd11588f1079b3e7d83d7d125f4b8dc61e650fe4156359958050"
+      },
+      "profile_sha256": "7ac494a831d46f35858ced925a5b5f2de0ed31812b737d53cc657ad8abec93a0",
+      "pack": "original",
+      "display": "graphical",
+      "populated": false,
+      "journey": true,
+      "log_sha256": "22009accc8d8246a078e32e7c157c18d2f568eccaeddf09a37e89c792faabdfe"
+    },
+    {
+      "stages_ms": {
+        "title": 1724.195219,
+        "campaign": 1773.650843,
+        "hangar": 2042.877536,
+        "launch": 7748.841914
+      },
+      "longest_frame_us": {
+        "campaign": 36724,
+        "hangar": 250544,
+        "launch": 5636375,
+        "title": 337268
+      },
+      "witness": {
+        "initial": true,
+        "ok": true,
+        "q": 2236,
+        "rank": 3,
+        "receipt": "e60e3394aea1c8e0fc70be92171427b38b379057057812806d3b0defbb53b284",
+        "root": "000000000000000000000000000005dd",
+        "signature": "f7267b356518cd11588f1079b3e7d83d7d125f4b8dc61e650fe4156359958050"
+      },
+      "profile_sha256": "183aeaf6c3b7c8edd3bbfd0b718fa1324ca622dfab71092e4c4d51277fc5a25b",
+      "pack": "uncompressed",
+      "display": "graphical",
+      "populated": true,
+      "journey": true,
+      "log_sha256": "13c8192509978ffb70ba806d23ece3f0c8cce6e6445e0840e642d6690f24e11e"
+    },
+    {
+      "stages_ms": {
+        "title": 1927.960812,
+        "campaign": 1968.359836,
+        "hangar": 2314.74267,
+        "launch": 7509.528879
+      },
+      "longest_frame_us": {
+        "campaign": 29628,
+        "hangar": 260332,
+        "launch": 5102484,
+        "title": 388628
+      },
+      "witness": {
+        "initial": true,
+        "ok": true,
+        "q": 2236,
+        "rank": 3,
+        "receipt": "e60e3394aea1c8e0fc70be92171427b38b379057057812806d3b0defbb53b284",
+        "root": "000000000000000000000000000005dd",
+        "signature": "f7267b356518cd11588f1079b3e7d83d7d125f4b8dc61e650fe4156359958050"
+      },
+      "profile_sha256": "7ac494a831d46f35858ced925a5b5f2de0ed31812b737d53cc657ad8abec93a0",
+      "pack": "uncompressed",
+      "display": "graphical",
+      "populated": false,
+      "journey": true,
+      "log_sha256": "c3464b674a71606bc041b83d6021ff8dd270ac15e72607fdf091f603d85dfdef"
+    },
+    {
+      "stages_ms": {
+        "title": 1939.925461,
+        "campaign": 1991.567456,
+        "hangar": 2306.002778,
+        "launch": 8378.01005
+      },
+      "longest_frame_us": {
+        "campaign": 39016,
+        "hangar": 296147,
+        "launch": 5986482,
+        "title": 404020
+      },
+      "witness": {
+        "initial": true,
+        "ok": true,
+        "q": 2236,
+        "rank": 3,
+        "receipt": "e60e3394aea1c8e0fc70be92171427b38b379057057812806d3b0defbb53b284",
+        "root": "000000000000000000000000000005dd",
+        "signature": "f7267b356518cd11588f1079b3e7d83d7d125f4b8dc61e650fe4156359958050"
+      },
+      "profile_sha256": "183aeaf6c3b7c8edd3bbfd0b718fa1324ca622dfab71092e4c4d51277fc5a25b",
+      "pack": "original",
+      "display": "graphical",
+      "populated": true,
+      "journey": true,
+      "log_sha256": "0c523b04e593684ae176b9a1d22d4a9069a06d74965423cfd7478deb3b03cee4"
+    },
+    {
+      "stages_ms": {
+        "title": 1770.529329,
+        "campaign": 1823.474673,
+        "hangar": 2106.834677,
+        "launch": 7606.233259
+      },
+      "longest_frame_us": {
+        "campaign": 40681,
+        "hangar": 265678,
+        "launch": 5391602,
+        "title": 410641
+      },
+      "witness": {
+        "initial": true,
+        "ok": true,
+        "q": 2236,
+        "rank": 3,
+        "receipt": "e60e3394aea1c8e0fc70be92171427b38b379057057812806d3b0defbb53b284",
+        "root": "000000000000000000000000000005dd",
+        "signature": "f7267b356518cd11588f1079b3e7d83d7d125f4b8dc61e650fe4156359958050"
+      },
+      "profile_sha256": "183aeaf6c3b7c8edd3bbfd0b718fa1324ca622dfab71092e4c4d51277fc5a25b",
+      "pack": "original",
+      "display": "graphical",
+      "populated": true,
+      "journey": true,
+      "log_sha256": "eb2ef42bef2642277a68f959e5db6aa026a118c1a01f6bf7ec4fbfb376d57a90"
+    },
+    {
+      "stages_ms": {
+        "title": 2226.175802,
+        "campaign": 2278.792415,
+        "hangar": 2653.943872,
+        "launch": 9218.80413
+      },
+      "longest_frame_us": {
+        "campaign": 39462,
+        "hangar": 349113,
+        "launch": 6476286,
+        "title": 521829
+      },
+      "witness": {
+        "initial": true,
+        "ok": true,
+        "q": 2236,
+        "rank": 3,
+        "receipt": "e60e3394aea1c8e0fc70be92171427b38b379057057812806d3b0defbb53b284",
+        "root": "000000000000000000000000000005dd",
+        "signature": "f7267b356518cd11588f1079b3e7d83d7d125f4b8dc61e650fe4156359958050"
+      },
+      "profile_sha256": "7ac494a831d46f35858ced925a5b5f2de0ed31812b737d53cc657ad8abec93a0",
+      "pack": "uncompressed",
+      "display": "graphical",
+      "populated": false,
+      "journey": true,
+      "log_sha256": "7ebf1a5a2c979f259371fd223131445a813d8797b70647298d5298f8f420e3ca"
+    },
+    {
+      "stages_ms": {
+        "title": 1806.779774,
+        "campaign": 1876.090571,
+        "hangar": 2194.031791,
+        "launch": 7938.773897
+      },
+      "longest_frame_us": {
+        "campaign": 56583,
+        "hangar": 301715,
+        "launch": 5674646,
+        "title": 456541
+      },
+      "witness": {
+        "initial": true,
+        "ok": true,
+        "q": 2236,
+        "rank": 3,
+        "receipt": "e60e3394aea1c8e0fc70be92171427b38b379057057812806d3b0defbb53b284",
+        "root": "000000000000000000000000000005dd",
+        "signature": "f7267b356518cd11588f1079b3e7d83d7d125f4b8dc61e650fe4156359958050"
+      },
+      "profile_sha256": "183aeaf6c3b7c8edd3bbfd0b718fa1324ca622dfab71092e4c4d51277fc5a25b",
+      "pack": "uncompressed",
+      "display": "graphical",
+      "populated": true,
+      "journey": true,
+      "log_sha256": "a06dccdc4845094aab0f7963676a82be36a86109ba1dec953a91e3d69d347039"
+    },
+    {
+      "stages_ms": {
+        "title": 1824.993102,
+        "campaign": 1886.530126,
+        "hangar": 2271.568016,
+        "launch": 8338.14177
+      },
+      "longest_frame_us": {
+        "campaign": 43632,
+        "hangar": 363658,
+        "launch": 5991443,
+        "title": 457474
+      },
+      "witness": {
+        "initial": true,
+        "ok": true,
+        "q": 2236,
+        "rank": 3,
+        "receipt": "e60e3394aea1c8e0fc70be92171427b38b379057057812806d3b0defbb53b284",
+        "root": "000000000000000000000000000005dd",
+        "signature": "f7267b356518cd11588f1079b3e7d83d7d125f4b8dc61e650fe4156359958050"
+      },
+      "profile_sha256": "7ac494a831d46f35858ced925a5b5f2de0ed31812b737d53cc657ad8abec93a0",
+      "pack": "original",
+      "display": "graphical",
+      "populated": false,
+      "journey": true,
+      "log_sha256": "ed0cd3f62ca0556a612e11840740ddc435824080909cfc3cc08a5f225bc87f09"
+    }
+  ]
+}
