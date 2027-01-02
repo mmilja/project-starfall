@@ -15,6 +15,21 @@ Use this page to pick a build and see what it has actually proved. Update it whe
 | Generated-only art/audio | [Source review](art/RC7-L42-Audio-Generated-Asset-Review.json) and [exact origin receipt](art/RC7-L42-Cyclic-Generated-Origin-Receipt.json): all 1,055 imported media match reviewed project-generated sources. Godot notices included. [Publication run](https://github.com/mmilja/project-starfall/actions/runs/52172192513) independently reproduced the inventory and receipt. |
 | Open | Frozen 300 ms isolated benchmark: Normal 419/432 clear, Bullet Hell 421/432, ×2 414/432 (16 defeats, two unfinished). The agreed 50–60% stress target is not met. Human enjoyment, difficulty, readability, sound comfort and reference-PC performance remain open. |
 
+## January 2 verified technical candidate (no new public release)
+
+The fresh current-main L42 Cyclic build is available as an [Actions artifact](https://github.com/mmilja/project-starfall/actions/runs/53304217117/artifacts/18468713592) (GitHub sign-in required). Extract the artifact and then the inner Windows x86-64 ZIP before running `ProjectStarfall.exe`. The current public prerelease above has not changed.
+
+| Item | Exact evidence |
+| --- | --- |
+| Tested source | [PR #613](https://github.com/mmilja/project-starfall/pull/613) head `e44e41f5fce33720a03ad10702b6b2272910050e`, tree `dcd55522b06723565091f23921c78883affad112`, game tree `cd61174c55ad7ab57bf351478308c6edb995bebe`. Merge `49269fc67fea68899fa76c9a08c9539d5aab9c3e` exactly matches. |
+| Inner archive | `ProjectStarfall-RC7-L42-Cyclic-e44e41f5fce3-Windows-x86_64.zip`, 53,627,216 bytes, SHA-256 `657cd68647c91255dca058975cd491088373c54a386a24314d0625192ec6f49f` (independently downloaded and checked). |
+| Technical qualification | [Run 53304217117](https://github.com/mmilja/project-starfall/actions/runs/53304217117): 25/25 jobs passed, 48 roots (1,769,608 graph bytes), actual native isolated entry and Retry, 24/24 real four-mode clears, 20 progression links, soundtrack 13 tracks/10 variants and live sector/flagship transitions. |
+| Generated-only media | Exact archive origin receipt checks all passed for 1,055 imported media. Included engine notices, PCK/EXE SHA-256 and exact build identities verified independently. |
+| Existing engineering qualification | [#609](https://github.com/mmilja/project-starfall/pull/609) qualified the unchanged game tree with 43/43 required jobs. Subsequent #610–#613 were documentation/diagnostics and focused fast checks. |
+| Open | [Playtest run sheet](design/evidence/2027-01-02-windows-playtest-plan.md). Human balance, enjoyment, readability, audio comfort and native reference-PC responsiveness are still unqualified. The stress target is not met. |
+
+The old and new L42 Cyclic builds share the same save identity under one Windows account. Back up the existing L42 Cyclic save before a fresh-profile comparison. Extraction directories alone do not isolate saves.
+
 ## Previous published Windows playtest: RC7-L41
 
 [Download the Windows x86-64 ZIP](https://github.com/mmilja/project-starfall/releases/download/rc7-l41-ebc3faa2be23/ProjectStarfall-RC7-L41-ebc3faa2be23-Windows-x86_64.zip) from the [GitHub prerelease](https://github.com/mmilja/project-starfall/releases/tag/rc7-l41-ebc3faa2be23) (release ID 498740402). Extract both executable and PCK together; the build uses a separate RC7 L41 profile. Ordinary Core remains unchanged.
