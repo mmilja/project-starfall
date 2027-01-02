@@ -26,6 +26,12 @@ The [25-cycle integrated improvement register](Starfall-25-Integrated-Cycle-Regi
 | Encounter and combat | [WaveDirector](../../game/combat/wave_director.gd), [Sortie](../../game/combat/sortie.gd) and [RunState](../../game/combat/run_state.gd). The certified export can supply precomputed inputs through the [registry](../../game/rc/certified_source_registry.gd). |
 | Settlement and saving | The campaign journey validates its result. [LocalProfile](../../game/profile/local_profile.gd) validates and saves eligible records. Lab sessions are isolated from campaign banking. |
 
+### Accessibility warning preview
+
+[Navigation](../../game/ui/navigation.gd) owns the Settings disclosure, its focus and scroll behavior. [RailVisualPreview](../../game/ui/rail_visual_preview.gd) mounts the sample controls and owns their temporary visual state. The first visible opening reads saved preferences. Subsequent edits affect the sample only.
+
+The [first-open probe](../../tools/rc7_warning_first_open_probe.gd) exercises this through the packaged Settings menu at four UI scales with keyboard, controller and pointer. The [exported UI workflow](../../.github/workflows/rc7-menu-ui-check.yml) runs the probe alongside campaign and Settings return checks. The probe covers behavior and control state. Physical display readability needs a human check.
+
 ## Test and evidence types
 
 | Type | How to use it |
