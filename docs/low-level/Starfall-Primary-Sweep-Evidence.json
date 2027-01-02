@@ -1,0 +1,248 @@
+{
+  "BulletCampaign": {
+    "pairs": [
+      {
+        "pair": 1,
+        "state": "d85e7849279267795328bc19c6e0cd867de8a35312e2684e100466df7fc8ebc5",
+        "log_sha256": [
+          "9d2e4670851ae1cdc5c55c07f96c8a97c2150b15cefdc39cfcbe06afc483ed9b",
+          "b31930260d2981316f12fae914a68fb9219aa22f362d71f4017d43363e4247d6"
+        ],
+        "original_us": {
+          "max_us": 106537,
+          "mean_us": 259.666809238666,
+          "p50_us": 225,
+          "p95_us": 424,
+          "p99_us": 600,
+          "total_us": 5463909
+        },
+        "candidate_us": {
+          "max_us": 6810,
+          "mean_us": 228.23372303013,
+          "p50_us": 204,
+          "p95_us": 384,
+          "p99_us": 494,
+          "total_us": 4802494
+        },
+        "reduction_pct": 12.105
+      },
+      {
+        "pair": 2,
+        "state": "d85e7849279267795328bc19c6e0cd867de8a35312e2684e100466df7fc8ebc5",
+        "log_sha256": [
+          "cd346f65e72d5aef35a96ad1404660639f4d9be244356ba81e85d2c4a129f3bf",
+          "9174ff5c16236d2c0640ef75fc11a541c86e7acff6595e7c67efef23b26a4407"
+        ],
+        "original_us": {
+          "max_us": 4503,
+          "mean_us": 256.502756391978,
+          "p50_us": 227,
+          "p95_us": 451,
+          "p99_us": 668,
+          "total_us": 5397331
+        },
+        "candidate_us": {
+          "max_us": 5388,
+          "mean_us": 224.249976238,
+          "p50_us": 203,
+          "p95_us": 363,
+          "p99_us": 470,
+          "total_us": 4718668
+        },
+        "reduction_pct": 12.574
+      },
+      {
+        "pair": 3,
+        "state": "d85e7849279267795328bc19c6e0cd867de8a35312e2684e100466df7fc8ebc5",
+        "log_sha256": [
+          "51a2abdd1d31edba0cadc79d82a475d94b981928873036cdf9d36ac9dfe4f0dc",
+          "ac8ec2275b34c87aa5cd23ebbd844fff6a57042959ced35ecec8fe0bb3c25242"
+        ],
+        "original_us": {
+          "max_us": 29746,
+          "mean_us": 251.407755916738,
+          "p50_us": 226,
+          "p95_us": 428,
+          "p99_us": 561,
+          "total_us": 5290122
+        },
+        "candidate_us": {
+          "max_us": 6193,
+          "mean_us": 227.040347875677,
+          "p50_us": 201,
+          "p95_us": 384,
+          "p99_us": 582,
+          "total_us": 4777383
+        },
+        "reduction_pct": 9.692
+      },
+      {
+        "pair": 4,
+        "state": "d85e7849279267795328bc19c6e0cd867de8a35312e2684e100466df7fc8ebc5",
+        "log_sha256": [
+          "a915c62553cc94ac4a4a485543c3def30bbbb8374f21b4ef0a16a6005fe422b3",
+          "3fa0862516dc4dbd88f9179abd8dce72bfc8ec03236753038843e81f7ae491f2"
+        ],
+        "original_us": {
+          "max_us": 15071,
+          "mean_us": 249.766609637867,
+          "p50_us": 224,
+          "p95_us": 424,
+          "p99_us": 564,
+          "total_us": 5255589
+        },
+        "candidate_us": {
+          "max_us": 4357,
+          "mean_us": 228.28628457371,
+          "p50_us": 203,
+          "p95_us": 388,
+          "p99_us": 543,
+          "total_us": 4803600
+        },
+        "reduction_pct": 8.6
+      }
+    ],
+    "source": {
+      "entry_tier": 9,
+      "mode": "BulletCampaign",
+      "receipts_sha256": "9b3b1ac15c0db24ca31afbc9747376ff4b0cb5faba42b79f57c3c26e3b7c9184",
+      "root": "0000000000000000000000000000070d",
+      "route": "final_armada",
+      "source": "13f834a122ff7cb09fb143a8ada7be0fad95fbf41864d35e47edbf50ab8829aa",
+      "total_q": 8115
+    },
+    "ticks": 21042,
+    "trace_sha256": "e037d6acf107d77cf3ed5cc7d8a887e704a6885e1b5a90cc6881d0b9261baae9",
+    "trace_state": "d85e7849279267795328bc19c6e0cd867de8a35312e2684e100466df7fc8ebc5",
+    "trace_logs": [
+      "38abfe2b8a4bc5f91bebba8e207cf1265dee821329ab74f6f60930150c16d5df",
+      "86d70de5624c45dffda741d2bfb568e0e292c6db551cd30ec87759698895a5e7"
+    ],
+    "last_state": "b278a0e7a72d09ee9d16aff71ad878d06a105b8cf7d247f9bcfb0bf0666544b3",
+    "contacts": "43cc7413f543be4131bad5230999f148aa9b9d80860dd058342c33752cae3b3f",
+    "pickups": "aa5653df0c0ae60f61828f3e48c28b82840e0ed7e0e8fbc388888b7a3ebaedfc"
+  },
+  "ExpertBulletCampaign": {
+    "pairs": [
+      {
+        "pair": 1,
+        "state": "7fbb5f13520cb4f88db6ebaffcd17cf72f5cd8ff7a4c548e254feafcf6fb521f",
+        "log_sha256": [
+          "ca5ce305f83584400e6c9b818a3d57e0c8896894f12def16364368f37d39cf62",
+          "3a163512be4f7327361674670397de42d95cd5c6ee55fb370da769b5b784f9a2"
+        ],
+        "original_us": {
+          "max_us": 6527,
+          "mean_us": 262.049570389954,
+          "p50_us": 238,
+          "p95_us": 437,
+          "p99_us": 585,
+          "total_us": 5947215
+        },
+        "candidate_us": {
+          "max_us": 5627,
+          "mean_us": 230.749195858119,
+          "p50_us": 212,
+          "p95_us": 375,
+          "p99_us": 501,
+          "total_us": 5236853
+        },
+        "reduction_pct": 11.944
+      },
+      {
+        "pair": 2,
+        "state": "7fbb5f13520cb4f88db6ebaffcd17cf72f5cd8ff7a4c548e254feafcf6fb521f",
+        "log_sha256": [
+          "ba6df74f0a99cb27145761e1e3e15b8c6625fb669c25dfed6130755d4a9323cb",
+          "7b5f46a3cef79b79c979f4659c0a6a195285a4499a4603c779285de5049d255d"
+        ],
+        "original_us": {
+          "max_us": 6617,
+          "mean_us": 250.701696408901,
+          "p50_us": 231,
+          "p95_us": 410,
+          "p99_us": 533,
+          "total_us": 5689675
+        },
+        "candidate_us": {
+          "max_us": 5747,
+          "mean_us": 236.861335095836,
+          "p50_us": 216,
+          "p95_us": 392,
+          "p99_us": 524,
+          "total_us": 5375568
+        },
+        "reduction_pct": 5.521
+      },
+      {
+        "pair": 3,
+        "state": "7fbb5f13520cb4f88db6ebaffcd17cf72f5cd8ff7a4c548e254feafcf6fb521f",
+        "log_sha256": [
+          "36154b1bcba15f1d8da54791a1a3929c39bd244f104f32fecfc27c28fc0d449b",
+          "515ce8610ef6487dce963b29e337d12ce7a911e793ef1d5d97f8d4429ff0e210"
+        ],
+        "original_us": {
+          "max_us": 20960,
+          "mean_us": 266.92275831681,
+          "p50_us": 242,
+          "p95_us": 445,
+          "p99_us": 591,
+          "total_us": 6057812
+        },
+        "candidate_us": {
+          "max_us": 5869,
+          "mean_us": 224.64437100683,
+          "p50_us": 206,
+          "p95_us": 365,
+          "p99_us": 479,
+          "total_us": 5098304
+        },
+        "reduction_pct": 15.839
+      },
+      {
+        "pair": 4,
+        "state": "7fbb5f13520cb4f88db6ebaffcd17cf72f5cd8ff7a4c548e254feafcf6fb521f",
+        "log_sha256": [
+          "b4f40554ed043433d1215ade4d39eb43041dd78554324e99c4b8212faa819dd5",
+          "db7501ab1c6c13a84c267c0e7e67c89fe2ed3665204721b2679527bafb486ca3"
+        ],
+        "original_us": {
+          "max_us": 6040,
+          "mean_us": 264.591143423662,
+          "p50_us": 242,
+          "p95_us": 446,
+          "p99_us": 577,
+          "total_us": 6004896
+        },
+        "candidate_us": {
+          "max_us": 13513,
+          "mean_us": 223.097334214585,
+          "p50_us": 206,
+          "p95_us": 359,
+          "p99_us": 476,
+          "total_us": 5063194
+        },
+        "reduction_pct": 15.682
+      }
+    ],
+    "source": {
+      "entry_tier": 14,
+      "mode": "ExpertBulletCampaign",
+      "receipts_sha256": "e28109e774c2bb9cd7ba4923211abb7d27a9032044fa4ac3f13f03cee59f77f4",
+      "root": "000000000000000000000000000006a9",
+      "route": "final_armada",
+      "source": "c519fea3fbf24397b73971149b0e60235d7e6e7924723677d38571cef53605ac",
+      "total_q": 9754
+    },
+    "ticks": 22695,
+    "trace_sha256": "52c11e171da3c1fd1d7ff670264a9aa5e01b2c75fa72367baf4dc10aa755a461",
+    "trace_state": "bb1d8577876deea90c6868c99bebe80111b878c7d7cc16eae6480c0d56e779af",
+    "trace_logs": [
+      "bac7eaa20f6079be274c812c55dd6d60ab7853eed8b6b9c4e134af0cd33aba5c",
+      "97d7e09a52fe881466696ab076949b445e988d1257ff01fa903023539b2c5334"
+    ],
+    "last_state": "0dac7a7027b0e1161dd22b32037be050ba273b350192e865f96e9e881919a950",
+    "contacts": "df5e57bedaac35a235672868897f0cefb5184831a59ecdfa3c46fa2431169cb9",
+    "pickups": "8b1a67981d61e8c5a151e883e9bd9de8eedb744252b4233ea7b74f18c709d5ae"
+  }
+}

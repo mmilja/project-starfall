@@ -136,6 +136,7 @@ class LiveEnemy:
 	var definition: Enemy
 	var route: Route
 	var admitted_route:Route
+	var primary_sweep: Rect2
 	var radius: float
 	var health: int
 	var max_health: int
