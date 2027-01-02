@@ -11,6 +11,7 @@ Start here instead of browsing every historical phase. This index distinguishes 
 | Check balance and regression measurements | [Evidence index](design/evidence/README.md), [Encounter Lab methodology](design/Encounter-Lab-Automated-Balance-Plan.md) |
 | Review recent performance, UI and audiovisual engineering | [Performance, UI and CI cycle register](low-level/RC7-Performance-UI-Cycle-Register.md), [audio, effects and UI cycle register](low-level/RC7-Audio-Effects-UI-Polish-Register.md), [25 integrated improvement cycles](low-level/Starfall-25-Integrated-Cycle-Register.md) |
 | Contribute or run tests | [Contribution guide](../CONTRIBUTING.md), [CI checkpoint policy](prototype/CI-Five-PR-Checkpoint-Policy.md) |
+| Read the independent project, runtime and balance reviews | [Review archive for 1 January 2027](design/evidence/2027-01-01-independent-reviews.md) |
 | Find an earlier phase, task, or test run | [Prototype and historical index](prototype/README.md) |
 
 ## Documentation by level
