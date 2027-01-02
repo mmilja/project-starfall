@@ -64,6 +64,23 @@ func observe_decision(scene: Sortie, tick: int, winner: int, selected: int, aim:
 		trace.applied = decisions[tick - 18].duplicate()
 		trace.applied.decision_tick = tick - 18
 
+func available_arms() -> Array:
+	var arms := PRIMARIES.duplicate()
+	arms.insert(2, "persistent")
+	if option("--phase-aim", "no") == "yes":
+		arms.insert(3, "phase")
+	return arms
+
+func fitted_primary(arm: String) -> String:
+	return "crossline_cannon" if arm in ["persistent", "phase"] else arm
+
+func configure_arm(arm: String, _context: Dictionary) -> void:
+	diagnostic_persist_target = arm in ["persistent", "phase"]
+	phase_aim = arm == "phase"
+
+func extra_trace() -> Dictionary:
+	return {}
+
 func verify() -> void:
 	root.size = Vector2i(720, 960)
 	node_added.connect(func(node: Node): if node is AudioStreamPlayer: node.stream = null)
@@ -86,10 +103,7 @@ func verify() -> void:
 	var before: Dictionary = lab.profile.duplicate(true)
 	var live := root.get_node("LocalProfile")
 	var live_before: Dictionary = live.profile.duplicate(true)
-	var arms := PRIMARIES.duplicate()
-	arms.insert(2, "persistent")
-	if option("--phase-aim", "no") == "yes":
-		arms.insert(3, "phase")
+	var arms := available_arms()
 	var selected_arm := option("--arm", "")
 	if not selected_arm.is_empty():
 		if selected_arm not in arms:
@@ -99,11 +113,9 @@ func verify() -> void:
 		arms = [selected_arm]
 	var certificate := {}
 	for arm in arms:
-		var fit: Dictionary = FITS[int(arm in ["crossline_cannon", "persistent", "phase"])].duplicate()
-		if arm in PRIMARIES:
-			fit.primary = arm
-		diagnostic_persist_target = arm in ["persistent", "phase"]
-		phase_aim = arm == "phase"
+		var fit: Dictionary = FITS[0].duplicate()
+		fit.primary = fitted_primary(arm)
+		configure_arm(arm, context)
 		var scene := Lab.mount_encounter_spec(lab, rank, use_fit(lab, fit), spec) as Sortie
 		if scene == null:
 			printerr("Unavailable stock fitting: ", arm)
@@ -178,6 +190,7 @@ func verify() -> void:
 			"shots": trace.launches, "impacts": trace.contacts, "segment_ends": trace.segment_ends,
 			"live_shots": live_shots.keys(), "budget_events": director.budget.events(),
 		}, true)
+		row.merge(extra_trace())
 		print("DAMAGE_TRACE " + JSON.stringify(row))
 		await close_scene(scene)
 	lab.free()

@@ -13,6 +13,7 @@ const MAX_FLIGHT_TICKS:=5400 # per-packet evidence ceiling (90 simulated s), not
 var diagnostic_aim_projection:Callable
 var diagnostic_persist_target := false
 var diagnostic_target_observer: Callable
+var diagnostic_opening_aim: Callable
 
 func diagnostic_targetable(scene: Sortie, enemy) -> bool:
 	return enemy.visibility >= 1.0 and scene.field_rect.has_point(enemy.position) and enemy.position.y < scene._ship.position.y and scene._waves.can_damage(enemy)
@@ -125,6 +126,10 @@ func flight(scene:Sortie,policy:String,observation_hold_ticks:=0,reaction_ticks:
 		selected_serial = persistent if persistent >= 0 else winner
 		if persistent >= 0:
 			target = persistent_x
+		if diagnostic_opening_aim.is_valid():
+			var opening: Dictionary = diagnostic_opening_aim.call(scene, tick, selected_serial, target)
+			selected_serial = opening.selected
+			target = opening.aim
 		var aim := target
 		if effective!="center":
 			for pickup in scene._range._pickups:

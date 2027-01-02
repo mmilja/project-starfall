@@ -19,7 +19,7 @@ SOURCE_FIELDS = ("source_signature", "base_signature", "certificate_hash", "pack
 ARM_PRIMARY = {**{p: p for p in PRIMARIES}, "persistent": "crossline_cannon", "phase": "crossline_cannon"}
 
 
-def validate_decisions(row, steps, actors):
+def validate_decisions(row, steps, actors, select_check=None):
     decisions = row["decisions"]
     require(len(decisions) == steps, "One decision per submitted command")
     for tick, decision in enumerate(decisions):
@@ -27,7 +27,9 @@ def validate_decisions(row, steps, actors):
         require(set(decision["targetable"]) <= actors.keys(), "Unknown targetable serial")
         selected = decision["selected"]
         require(selected in actors or selected == -1, "Unknown selected serial")
-        if row["arm"] in ("persistent", "phase") and tick and decisions[tick - 1]["selected"] in decision["targetable"]:
+        if select_check is not None:
+            require(select_check(decision), "Selection differs from the opening witness")
+        elif row["arm"] in ("persistent", "phase") and tick and decisions[tick - 1]["selected"] in decision["targetable"]:
             require(selected == decisions[tick - 1]["selected"], "Persistent visible target switched")
         else:
             require(selected == decision["winner"], "Selection differs from common ranking")
@@ -65,12 +67,12 @@ def validate_shots(row, decisions, steps):
     return launches
 
 
-def validate(row):
+def validate(row, *, primary=None, select_check=None):
     route, packet, root, rank = CONTEXTS[row["cohort"] // 3]
     mode = MODES[row["cohort"] % 3]
     require((row["route"], row["packet"], row["root"], row["rank"], row["mode"], row["pressure_revision"])
             == (route, packet, root, rank, mode, 20), "Unmatched cohort")
-    require(row["fit"] == dict(primary=ARM_PRIMARY[row["arm"]], secondary="missile_burst",
+    require(row["fit"] == dict(primary=primary or ARM_PRIMARY[row["arm"]], secondary="missile_burst",
                                utility="standard_shield", secondary_path="Stock", utility_path="Stock"), "Wrong stock fitting")
     require(all(re.fullmatch(r"[a-f0-9]{64}", row[k]) for k in SOURCE_FIELDS[:3]), "Invalid source identity")
     root_hex = f"{root:032x}"
@@ -107,7 +109,7 @@ def validate(row):
             "Paid secondary stock did not reconcile")
     actors = {a["serial"]: a for a in row["actors"]}
     require(len(actors) == len(row["actors"]), "Duplicate raw actor serial")
-    decisions = validate_decisions(row, steps, actors)
+    decisions = validate_decisions(row, steps, actors, select_check)
     launches = validate_shots(row, decisions, steps)
     hp = Counter((e["step"], e["serial"], e["id"], e["hp"]) for e in row["hp_events"])
     require(sum(hp.values()) == row["accepted_enemy_hit_events"], "HP callbacks did not reconcile")

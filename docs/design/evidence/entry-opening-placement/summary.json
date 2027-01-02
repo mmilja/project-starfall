@@ -1,0 +1,1054 @@
+[
+  {
+    "actual_primary_hits_during_chosen_commands": {
+      "far:same_side": 57
+    },
+    "arm": "committed_lane",
+    "bolt_commits": 47,
+    "cohort": 0,
+    "damaging_shot_objects": 116,
+    "damaging_shots_on_selected_actor": 69,
+    "focus_actor": {
+      "hp": 28,
+      "hp_events": 28,
+      "id": "r18_entry_patrol_lead",
+      "last_observed_hp": 0,
+      "serial": 0,
+      "step": 1
+    },
+    "gaps_by_serial": [
+      {
+        "applied_selected_targetable_ticks": 67,
+        "end": 763,
+        "serial": 3,
+        "start": 527,
+        "targetable_ticks": 104
+      },
+      {
+        "applied_selected_targetable_ticks": 7,
+        "end": 1671,
+        "serial": 2,
+        "start": 1656,
+        "targetable_ticks": 15
+      },
+      {
+        "applied_selected_targetable_ticks": 70,
+        "end": 1583,
+        "serial": 4,
+        "start": 742,
+        "targetable_ticks": 634
+      },
+      {
+        "applied_selected_targetable_ticks": 100,
+        "end": 761,
+        "serial": 1,
+        "start": 296,
+        "targetable_ticks": 331
+      },
+      {
+        "applied_selected_targetable_ticks": 56,
+        "end": 2196,
+        "serial": 0,
+        "start": 1285,
+        "targetable_ticks": 348
+      },
+      {
+        "applied_selected_targetable_ticks": 0,
+        "end": 2296,
+        "serial": 5,
+        "start": 1849,
+        "targetable_ticks": 171
+      }
+    ],
+    "hp_events_by_actor": [
+      {
+        "by_source": {
+          "primary": 28
+        },
+        "id": "r18_entry_patrol_lead",
+        "serial": 0
+      },
+      {
+        "by_source": {
+          "primary": 24
+        },
+        "id": "r18_entry_patrol_flank",
+        "serial": 1
+      },
+      {
+        "by_source": {
+          "primary": 4
+        },
+        "id": "r18_entry_patrol_count_0",
+        "serial": 2
+      },
+      {
+        "by_source": {
+          "primary": 28
+        },
+        "id": "r18_entry_patrol_relief",
+        "serial": 3
+      },
+      {
+        "by_source": {
+          "primary": 28
+        },
+        "id": "r18_entry_patrol_count_1",
+        "serial": 4
+      },
+      {
+        "by_source": {
+          "primary": 4
+        },
+        "id": "r18_entry_patrol_count_2",
+        "serial": 5
+      }
+    ],
+    "hp_events_by_source": {
+      "primary": 116
+    },
+    "kills": 6,
+    "median_first_hit_to_kill_s": 23.95,
+    "median_longest_damage_gap_s": 7.6,
+    "median_selected_targetable_in_longest_gap_s": 1.025,
+    "median_targetable_in_longest_gap_s": 4.183,
+    "opening_decisions": {
+      "far:chosen": 1374,
+      "far:lateral_envelope": 15,
+      "far:outside_forecast_field_or_range": 856,
+      "far:override": 117
+    },
+    "player_contacts": 1,
+    "primary_hp_placement": {
+      "different_actor": 39,
+      "no_selection": 1,
+      "override": 7,
+      "selected_actor": 69
+    },
+    "projectile_end_reasons": {
+      "contact": 143,
+      "field_exit": 206,
+      "in_flight": 8
+    },
+    "secondary_spent": 2,
+    "seconds": 44.85,
+    "shot_objects": 357,
+    "stage": "clear",
+    "target_switches": 41
+  },
+  {
+    "actual_primary_hits_during_chosen_commands": {},
+    "arm": "crossline_cannon",
+    "bolt_commits": 43,
+    "cohort": 0,
+    "damaging_shot_objects": 116,
+    "damaging_shots_on_selected_actor": 68,
+    "focus_actor": {
+      "hp": 28,
+      "hp_events": 28,
+      "id": "r18_entry_patrol_lead",
+      "last_observed_hp": 0,
+      "serial": 0,
+      "step": 1
+    },
+    "gaps_by_serial": [
+      {
+        "applied_selected_targetable_ticks": 68,
+        "end": 763,
+        "serial": 3,
+        "start": 526,
+        "targetable_ticks": 105
+      },
+      {
+        "applied_selected_targetable_ticks": 4,
+        "end": 1671,
+        "serial": 2,
+        "start": 1656,
+        "targetable_ticks": 15
+      },
+      {
+        "applied_selected_targetable_ticks": 100,
+        "end": 761,
+        "serial": 1,
+        "start": 296,
+        "targetable_ticks": 331
+      },
+      {
+        "applied_selected_targetable_ticks": 0,
+        "end": 2039,
+        "serial": 0,
+        "start": 1285,
+        "targetable_ticks": 191
+      },
+      {
+        "applied_selected_targetable_ticks": 4,
+        "end": 2169,
+        "serial": 5,
+        "start": 1857,
+        "targetable_ticks": 36
+      },
+      {
+        "applied_selected_targetable_ticks": 70,
+        "end": 1583,
+        "serial": 4,
+        "start": 742,
+        "targetable_ticks": 634
+      }
+    ],
+    "hp_events_by_actor": [
+      {
+        "by_source": {
+          "primary": 28
+        },
+        "id": "r18_entry_patrol_lead",
+        "serial": 0
+      },
+      {
+        "by_source": {
+          "primary": 24
+        },
+        "id": "r18_entry_patrol_flank",
+        "serial": 1
+      },
+      {
+        "by_source": {
+          "primary": 4
+        },
+        "id": "r18_entry_patrol_count_0",
+        "serial": 2
+      },
+      {
+        "by_source": {
+          "primary": 28
+        },
+        "id": "r18_entry_patrol_relief",
+        "serial": 3
+      },
+      {
+        "by_source": {
+          "primary": 28
+        },
+        "id": "r18_entry_patrol_count_1",
+        "serial": 4
+      },
+      {
+        "by_source": {
+          "primary": 4
+        },
+        "id": "r18_entry_patrol_count_2",
+        "serial": 5
+      }
+    ],
+    "hp_events_by_source": {
+      "primary": 116
+    },
+    "kills": 6,
+    "median_first_hit_to_kill_s": 22.75,
+    "median_longest_damage_gap_s": 6.475,
+    "median_selected_targetable_in_longest_gap_s": 0.6,
+    "median_targetable_in_longest_gap_s": 2.467,
+    "opening_decisions": {},
+    "player_contacts": 0,
+    "primary_hp_placement": {
+      "different_actor": 40,
+      "no_selection": 1,
+      "override": 7,
+      "selected_actor": 68
+    },
+    "projectile_end_reasons": {
+      "contact": 135,
+      "field_exit": 164,
+      "in_flight": 9
+    },
+    "secondary_spent": 2,
+    "seconds": 38.783,
+    "shot_objects": 308,
+    "stage": "clear",
+    "target_switches": 34
+  },
+  {
+    "actual_primary_hits_during_chosen_commands": {
+      "far:same_side": 15
+    },
+    "arm": "fan_placement",
+    "bolt_commits": 57,
+    "cohort": 0,
+    "damaging_shot_objects": 113,
+    "damaging_shots_on_selected_actor": 49,
+    "focus_actor": {
+      "hp": 28,
+      "hp_events": 28,
+      "id": "r18_entry_patrol_lead",
+      "last_observed_hp": 0,
+      "serial": 0,
+      "step": 1
+    },
+    "gaps_by_serial": [
+      {
+        "applied_selected_targetable_ticks": 0,
+        "end": 681,
+        "serial": 2,
+        "start": 671,
+        "targetable_ticks": 10
+      },
+      {
+        "applied_selected_targetable_ticks": 1,
+        "end": 844,
+        "serial": 5,
+        "start": 330,
+        "targetable_ticks": 238
+      },
+      {
+        "applied_selected_targetable_ticks": 64,
+        "end": 765,
+        "serial": 3,
+        "start": 492,
+        "targetable_ticks": 141
+      },
+      {
+        "applied_selected_targetable_ticks": 2,
+        "end": 1040,
+        "serial": 1,
+        "start": 346,
+        "targetable_ticks": 426
+      },
+      {
+        "applied_selected_targetable_ticks": 0,
+        "end": 907,
+        "serial": 4,
+        "start": 735,
+        "targetable_ticks": 103
+      },
+      {
+        "applied_selected_targetable_ticks": 197,
+        "end": 1696,
+        "serial": 0,
+        "start": 1190,
+        "targetable_ticks": 219
+      }
+    ],
+    "hp_events_by_actor": [
+      {
+        "by_source": {
+          "primary": 28
+        },
+        "id": "r18_entry_patrol_lead",
+        "serial": 0
+      },
+      {
+        "by_source": {
+          "primary": 21,
+          "secondary": 1
+        },
+        "id": "r18_entry_patrol_flank",
+        "serial": 1
+      },
+      {
+        "by_source": {
+          "primary": 4
+        },
+        "id": "r18_entry_patrol_count_0",
+        "serial": 2
+      },
+      {
+        "by_source": {
+          "primary": 28
+        },
+        "id": "r18_entry_patrol_relief",
+        "serial": 3
+      },
+      {
+        "by_source": {
+          "primary": 28
+        },
+        "id": "r18_entry_patrol_count_1",
+        "serial": 4
+      },
+      {
+        "by_source": {
+          "primary": 4
+        },
+        "id": "r18_entry_patrol_count_2",
+        "serial": 5
+      }
+    ],
+    "hp_events_by_source": {
+      "primary": 113,
+      "secondary": 1
+    },
+    "kills": 6,
+    "median_first_hit_to_kill_s": 22.15,
+    "median_longest_damage_gap_s": 6.492,
+    "median_selected_targetable_in_longest_gap_s": 0.025,
+    "median_targetable_in_longest_gap_s": 3.0,
+    "opening_decisions": {
+      "far:chosen": 313,
+      "far:lateral_envelope": 32,
+      "far:outside_forecast_field_or_range": 1547,
+      "far:override": 11
+    },
+    "player_contacts": 1,
+    "primary_hp_placement": {
+      "different_actor": 53,
+      "no_selection": 3,
+      "override": 8,
+      "selected_actor": 49
+    },
+    "projectile_end_reasons": {
+      "contact": 136,
+      "field_exit": 1247,
+      "in_flight": 30
+    },
+    "secondary_spent": 2,
+    "seconds": 82.65,
+    "shot_objects": 1413,
+    "stage": "clear",
+    "target_switches": 38
+  },
+  {
+    "actual_primary_hits_during_chosen_commands": {},
+    "arm": "plasma_spreader",
+    "bolt_commits": 96,
+    "cohort": 0,
+    "damaging_shot_objects": 102,
+    "damaging_shots_on_selected_actor": 36,
+    "focus_actor": {
+      "hp": 28,
+      "hp_events": 17,
+      "id": "r18_entry_patrol_lead",
+      "last_observed_hp": 11,
+      "serial": 0,
+      "step": 1
+    },
+    "gaps_by_serial": [
+      {
+        "applied_selected_targetable_ticks": 0,
+        "end": 681,
+        "serial": 2,
+        "start": 671,
+        "targetable_ticks": 10
+      },
+      {
+        "applied_selected_targetable_ticks": 1,
+        "end": 844,
+        "serial": 5,
+        "start": 330,
+        "targetable_ticks": 238
+      },
+      {
+        "applied_selected_targetable_ticks": 86,
+        "end": 1782,
+        "serial": 3,
+        "start": 1447,
+        "targetable_ticks": 203
+      },
+      {
+        "applied_selected_targetable_ticks": 67,
+        "end": 1887,
+        "serial": 4,
+        "start": 1679,
+        "targetable_ticks": 139
+      },
+      {
+        "applied_selected_targetable_ticks": 2,
+        "end": 1040,
+        "serial": 1,
+        "start": 346,
+        "targetable_ticks": 426
+      }
+    ],
+    "hp_events_by_actor": [
+      {
+        "by_source": {
+          "primary": 17
+        },
+        "id": "r18_entry_patrol_lead",
+        "serial": 0
+      },
+      {
+        "by_source": {
+          "primary": 21,
+          "secondary": 1
+        },
+        "id": "r18_entry_patrol_flank",
+        "serial": 1
+      },
+      {
+        "by_source": {
+          "primary": 4
+        },
+        "id": "r18_entry_patrol_count_0",
+        "serial": 2
+      },
+      {
+        "by_source": {
+          "primary": 28
+        },
+        "id": "r18_entry_patrol_relief",
+        "serial": 3
+      },
+      {
+        "by_source": {
+          "primary": 28
+        },
+        "id": "r18_entry_patrol_count_1",
+        "serial": 4
+      },
+      {
+        "by_source": {
+          "primary": 4
+        },
+        "id": "r18_entry_patrol_count_2",
+        "serial": 5
+      }
+    ],
+    "hp_events_by_source": {
+      "primary": 102,
+      "secondary": 1
+    },
+    "kills": 5,
+    "median_first_hit_to_kill_s": 25.333,
+    "median_longest_damage_gap_s": 5.583,
+    "median_selected_targetable_in_longest_gap_s": 0.033,
+    "median_targetable_in_longest_gap_s": 3.383,
+    "opening_decisions": {},
+    "player_contacts": 1,
+    "primary_hp_placement": {
+      "different_actor": 55,
+      "no_selection": 2,
+      "override": 9,
+      "selected_actor": 36
+    },
+    "projectile_end_reasons": {
+      "contact": 129,
+      "field_exit": 2812,
+      "in_flight": 28
+    },
+    "secondary_spent": 2,
+    "seconds": 180.0,
+    "shot_objects": 2969,
+    "stage": "censored",
+    "target_switches": 65
+  },
+  {
+    "actual_primary_hits_during_chosen_commands": {
+      "far:same_side": 29
+    },
+    "arm": "committed_lane",
+    "bolt_commits": 30,
+    "cohort": 3,
+    "damaging_shot_objects": 114,
+    "damaging_shots_on_selected_actor": 64,
+    "focus_actor": {
+      "hp": 32,
+      "hp_events": 32,
+      "id": "r19_salvage_dive_relief",
+      "last_observed_hp": 0,
+      "serial": 5,
+      "step": 252
+    },
+    "gaps_by_serial": [
+      {
+        "applied_selected_targetable_ticks": 0,
+        "end": 620,
+        "serial": 3,
+        "start": 156,
+        "targetable_ticks": 188
+      },
+      {
+        "applied_selected_targetable_ticks": 293,
+        "end": 812,
+        "serial": 2,
+        "start": 516,
+        "targetable_ticks": 293
+      },
+      {
+        "applied_selected_targetable_ticks": 88,
+        "end": 1956,
+        "serial": 1,
+        "start": 1462,
+        "targetable_ticks": 218
+      },
+      {
+        "applied_selected_targetable_ticks": 73,
+        "end": 2145,
+        "serial": 4,
+        "start": 1905,
+        "targetable_ticks": 171
+      },
+      {
+        "applied_selected_targetable_ticks": 56,
+        "end": 487,
+        "serial": 0,
+        "start": 188,
+        "targetable_ticks": 230
+      },
+      {
+        "applied_selected_targetable_ticks": 71,
+        "end": 2458,
+        "serial": 5,
+        "start": 1933,
+        "targetable_ticks": 186
+      }
+    ],
+    "hp_events_by_actor": [
+      {
+        "by_source": {
+          "primary": 32
+        },
+        "id": "r19_salvage_dive_count_0",
+        "serial": 0
+      },
+      {
+        "by_source": {
+          "primary": 4
+        },
+        "id": "r19_salvage_dive_count_2",
+        "serial": 1
+      },
+      {
+        "by_source": {
+          "primary": 10
+        },
+        "id": "r19_salvage_dive_lead",
+        "serial": 2
+      },
+      {
+        "by_source": {
+          "primary": 4
+        },
+        "id": "r19_salvage_dive_needle",
+        "serial": 3
+      },
+      {
+        "by_source": {
+          "primary": 32
+        },
+        "id": "r19_salvage_dive_count_1",
+        "serial": 4
+      },
+      {
+        "by_source": {
+          "primary": 32
+        },
+        "id": "r19_salvage_dive_relief",
+        "serial": 5
+      }
+    ],
+    "hp_events_by_source": {
+      "primary": 114
+    },
+    "kills": 6,
+    "median_first_hit_to_kill_s": 25.517,
+    "median_longest_damage_gap_s": 6.358,
+    "median_selected_targetable_in_longest_gap_s": 1.2,
+    "median_targetable_in_longest_gap_s": 3.383,
+    "opening_decisions": {
+      "far:chosen": 1695,
+      "far:lateral_envelope": 101,
+      "far:other_side_only": 4,
+      "far:outside_forecast_field_or_range": 1472
+    },
+    "player_contacts": 2,
+    "primary_hp_placement": {
+      "different_actor": 50,
+      "selected_actor": 64
+    },
+    "projectile_end_reasons": {
+      "contact": 154,
+      "field_exit": 660,
+      "in_flight": 8
+    },
+    "secondary_spent": 2,
+    "seconds": 102.967,
+    "shot_objects": 822,
+    "stage": "clear",
+    "target_switches": 78
+  },
+  {
+    "actual_primary_hits_during_chosen_commands": {},
+    "arm": "crossline_cannon",
+    "bolt_commits": 28,
+    "cohort": 3,
+    "damaging_shot_objects": 114,
+    "damaging_shots_on_selected_actor": 65,
+    "focus_actor": {
+      "hp": 32,
+      "hp_events": 32,
+      "id": "r19_salvage_dive_relief",
+      "last_observed_hp": 0,
+      "serial": 5,
+      "step": 252
+    },
+    "gaps_by_serial": [
+      {
+        "applied_selected_targetable_ticks": 87,
+        "end": 552,
+        "serial": 2,
+        "start": 326,
+        "targetable_ticks": 88
+      },
+      {
+        "applied_selected_targetable_ticks": 0,
+        "end": 603,
+        "serial": 1,
+        "start": 125,
+        "targetable_ticks": 202
+      },
+      {
+        "applied_selected_targetable_ticks": 0,
+        "end": 1579,
+        "serial": 3,
+        "start": 1116,
+        "targetable_ticks": 187
+      },
+      {
+        "applied_selected_targetable_ticks": 31,
+        "end": 1172,
+        "serial": 4,
+        "start": 990,
+        "targetable_ticks": 113
+      },
+      {
+        "applied_selected_targetable_ticks": 52,
+        "end": 1258,
+        "serial": 0,
+        "start": 933,
+        "targetable_ticks": 250
+      },
+      {
+        "applied_selected_targetable_ticks": 0,
+        "end": 1932,
+        "serial": 5,
+        "start": 1453,
+        "targetable_ticks": 140
+      }
+    ],
+    "hp_events_by_actor": [
+      {
+        "by_source": {
+          "primary": 32
+        },
+        "id": "r19_salvage_dive_count_0",
+        "serial": 0
+      },
+      {
+        "by_source": {
+          "primary": 4
+        },
+        "id": "r19_salvage_dive_count_2",
+        "serial": 1
+      },
+      {
+        "by_source": {
+          "primary": 10
+        },
+        "id": "r19_salvage_dive_lead",
+        "serial": 2
+      },
+      {
+        "by_source": {
+          "primary": 4
+        },
+        "id": "r19_salvage_dive_needle",
+        "serial": 3
+      },
+      {
+        "by_source": {
+          "primary": 32
+        },
+        "id": "r19_salvage_dive_count_1",
+        "serial": 4
+      },
+      {
+        "by_source": {
+          "primary": 32
+        },
+        "id": "r19_salvage_dive_relief",
+        "serial": 5
+      }
+    ],
+    "hp_events_by_source": {
+      "primary": 114
+    },
+    "kills": 6,
+    "median_first_hit_to_kill_s": 26.85,
+    "median_longest_damage_gap_s": 6.567,
+    "median_selected_targetable_in_longest_gap_s": 0.258,
+    "median_targetable_in_longest_gap_s": 2.725,
+    "opening_decisions": {},
+    "player_contacts": 0,
+    "primary_hp_placement": {
+      "different_actor": 37,
+      "no_selection": 12,
+      "selected_actor": 65
+    },
+    "projectile_end_reasons": {
+      "contact": 224,
+      "field_exit": 580,
+      "in_flight": 8
+    },
+    "secondary_spent": 2,
+    "seconds": 101.7,
+    "shot_objects": 812,
+    "stage": "clear",
+    "target_switches": 50
+  },
+  {
+    "actual_primary_hits_during_chosen_commands": {},
+    "arm": "fan_placement",
+    "bolt_commits": 16,
+    "cohort": 3,
+    "damaging_shot_objects": 94,
+    "damaging_shots_on_selected_actor": 56,
+    "focus_actor": {
+      "hp": 32,
+      "hp_events": 18,
+      "id": "r19_salvage_dive_relief",
+      "last_observed_hp": 14,
+      "serial": 5,
+      "step": 252
+    },
+    "gaps_by_serial": [
+      {
+        "applied_selected_targetable_ticks": 28,
+        "end": 191,
+        "serial": 2,
+        "start": 163,
+        "targetable_ticks": 28
+      },
+      {
+        "applied_selected_targetable_ticks": 0,
+        "end": 600,
+        "serial": 3,
+        "start": 176,
+        "targetable_ticks": 148
+      },
+      {
+        "applied_selected_targetable_ticks": 56,
+        "end": 582,
+        "serial": 1,
+        "start": 491,
+        "targetable_ticks": 91
+      },
+      {
+        "applied_selected_targetable_ticks": 35,
+        "end": 1125,
+        "serial": 4,
+        "start": 985,
+        "targetable_ticks": 71
+      },
+      {
+        "applied_selected_targetable_ticks": 66,
+        "end": 942,
+        "serial": 0,
+        "start": 665,
+        "targetable_ticks": 208
+      }
+    ],
+    "hp_events_by_actor": [
+      {
+        "by_source": {
+          "primary": 29,
+          "secondary": 1
+        },
+        "id": "r19_salvage_dive_count_0",
+        "serial": 0
+      },
+      {
+        "by_source": {
+          "primary": 4
+        },
+        "id": "r19_salvage_dive_count_2",
+        "serial": 1
+      },
+      {
+        "by_source": {
+          "primary": 7,
+          "secondary": 1
+        },
+        "id": "r19_salvage_dive_lead",
+        "serial": 2
+      },
+      {
+        "by_source": {
+          "primary": 4
+        },
+        "id": "r19_salvage_dive_needle",
+        "serial": 3
+      },
+      {
+        "by_source": {
+          "primary": 32
+        },
+        "id": "r19_salvage_dive_count_1",
+        "serial": 4
+      },
+      {
+        "by_source": {
+          "primary": 18
+        },
+        "id": "r19_salvage_dive_relief",
+        "serial": 5
+      }
+    ],
+    "hp_events_by_source": {
+      "primary": 94,
+      "secondary": 2
+    },
+    "kills": 5,
+    "median_first_hit_to_kill_s": 8.183,
+    "median_longest_damage_gap_s": 2.333,
+    "median_selected_targetable_in_longest_gap_s": 0.583,
+    "median_targetable_in_longest_gap_s": 1.517,
+    "opening_decisions": {
+      "far:outside_forecast_field_or_range": 2833,
+      "far:override": 23
+    },
+    "player_contacts": 0,
+    "primary_hp_placement": {
+      "different_actor": 31,
+      "override": 7,
+      "selected_actor": 56
+    },
+    "projectile_end_reasons": {
+      "contact": 221,
+      "field_exit": 3932,
+      "fork": 1487,
+      "in_flight": 51,
+      "range_end": 1526
+    },
+    "secondary_spent": 2,
+    "seconds": 180.0,
+    "shot_objects": 7217,
+    "stage": "censored",
+    "target_switches": 56
+  },
+  {
+    "actual_primary_hits_during_chosen_commands": {},
+    "arm": "plasma_spreader",
+    "bolt_commits": 16,
+    "cohort": 3,
+    "damaging_shot_objects": 94,
+    "damaging_shots_on_selected_actor": 56,
+    "focus_actor": {
+      "hp": 32,
+      "hp_events": 18,
+      "id": "r19_salvage_dive_relief",
+      "last_observed_hp": 14,
+      "serial": 5,
+      "step": 252
+    },
+    "gaps_by_serial": [
+      {
+        "applied_selected_targetable_ticks": 28,
+        "end": 191,
+        "serial": 2,
+        "start": 163,
+        "targetable_ticks": 28
+      },
+      {
+        "applied_selected_targetable_ticks": 0,
+        "end": 600,
+        "serial": 3,
+        "start": 176,
+        "targetable_ticks": 148
+      },
+      {
+        "applied_selected_targetable_ticks": 56,
+        "end": 582,
+        "serial": 1,
+        "start": 491,
+        "targetable_ticks": 91
+      },
+      {
+        "applied_selected_targetable_ticks": 35,
+        "end": 1125,
+        "serial": 4,
+        "start": 985,
+        "targetable_ticks": 71
+      },
+      {
+        "applied_selected_targetable_ticks": 66,
+        "end": 942,
+        "serial": 0,
+        "start": 665,
+        "targetable_ticks": 208
+      }
+    ],
+    "hp_events_by_actor": [
+      {
+        "by_source": {
+          "primary": 29,
+          "secondary": 1
+        },
+        "id": "r19_salvage_dive_count_0",
+        "serial": 0
+      },
+      {
+        "by_source": {
+          "primary": 4
+        },
+        "id": "r19_salvage_dive_count_2",
+        "serial": 1
+      },
+      {
+        "by_source": {
+          "primary": 7,
+          "secondary": 1
+        },
+        "id": "r19_salvage_dive_lead",
+        "serial": 2
+      },
+      {
+        "by_source": {
+          "primary": 4
+        },
+        "id": "r19_salvage_dive_needle",
+        "serial": 3
+      },
+      {
+        "by_source": {
+          "primary": 32
+        },
+        "id": "r19_salvage_dive_count_1",
+        "serial": 4
+      },
+      {
+        "by_source": {
+          "primary": 18
+        },
+        "id": "r19_salvage_dive_relief",
+        "serial": 5
+      }
+    ],
+    "hp_events_by_source": {
+      "primary": 94,
+      "secondary": 2
+    },
+    "kills": 5,
+    "median_first_hit_to_kill_s": 8.183,
+    "median_longest_damage_gap_s": 2.333,
+    "median_selected_targetable_in_longest_gap_s": 0.583,
+    "median_targetable_in_longest_gap_s": 1.517,
+    "opening_decisions": {},
+    "player_contacts": 0,
+    "primary_hp_placement": {
+      "different_actor": 31,
+      "override": 7,
+      "selected_actor": 56
+    },
+    "projectile_end_reasons": {
+      "contact": 221,
+      "field_exit": 3932,
+      "fork": 1487,
+      "in_flight": 51,
+      "range_end": 1526
+    },
+    "secondary_spent": 2,
+    "seconds": 180.0,
+    "shot_objects": 7217,
+    "stage": "censored",
+    "target_switches": 56
+  }
+]
