@@ -30,7 +30,9 @@ Use this page to pick a build and see what it has actually proved. Update it whe
 
 ## Later engineering source qualification (no new public download)
 
-The L42 Cyclic download above remains the published playtest. Subsequent source changes and exact CI-passed engineering exports are tracked in the [performance/UI/CI cycle register](low-level/RC7-Performance-UI-Cycle-Register.md), [audio/effects/UI cycle register](low-level/RC7-Audio-Effects-UI-Polish-Register.md), and the [ongoing 25 integrated improvement cycles](low-level/Starfall-25-Integrated-Cycle-Register.md). [Current build identities](design/CURRENT.md#current-build-identities-and-evidence) explains how the ordinary editor entry, published candidate and later certified engineering exports differ. A green run or merged PR does not replace the public ZIP.
+The L42 Cyclic download above remains the public playtest. [PR #607](https://github.com/mmilja/project-starfall/pull/607) qualified the later engineering source. See the [C13–15 closure](low-level/Starfall-15-Measurable-Cycle-Register.md#final-hosted-qualification-and-merge) for exact runs and [current build identities](design/CURRENT.md#current-build-identities-and-evidence) to choose the correct entry point.
+
+Both the published and later certified L42 Cyclic Windows exports use `%APPDATA%/Godot/app_userdata/Project Starfall RC7 L42 Cyclic/` under the same Windows profile. They share settings and campaign saves even when extracted to different folders. Ordinary Core uses a separate profile. See the [packaging script](../tools/package_rc7_l42_cyclic.py) and [save paths](../game/rc/private_scope.gd).
 
 ## Earlier private Core engineering candidates
 

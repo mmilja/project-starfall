@@ -8,6 +8,8 @@ Starfall is an arcade space shooter about reading threats, choosing targets and 
 
 The six existing sectors are the current vertical slice. Each should offer distinct, readable threats and meaningful choices. Prove these experiences in actual human playtests before expanding the campaign. The current design work is a fully AI-driven project guided by human design decisions and playtesting.
 
+Product decisions govern scope, player experience and publication. System contracts and technical verification inherit those decisions. Product approval for the [published prerelease](../Windows-Candidates.md) covers that specific build. The [current goals and known issues](../design/CURRENT.md#known-issues-and-open-goals) show what remains open.
+
 ## Authoritative reading
 
 - [Decisions and restrictions](Decisions-and-Restrictions.md): product-level decisions, scope and open proposals. Start here before proposing changes; [system decisions](../mid-level/Decisions-and-Restrictions.md) and [technical decisions](../low-level/Decisions-and-Restrictions.md) refine these constraints.

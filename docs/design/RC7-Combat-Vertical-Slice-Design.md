@@ -1,5 +1,7 @@
 # RC7 — Combat vertical slices and enemy roster
 
+> **Publication update.** The original design scope below excluded public release. The owner later approved the specific [L42 Cyclic Windows prerelease](../Windows-Candidates.md) under [candidate-specific pacing criteria](RC7-L42-Cyclic-Pacing-Acceptance.md). See [D-12](../high-level/Decisions-and-Restrictions.md) for the continuing publication restriction.
+
 Status: owner-authorized design and implementation scope, 2026-12-23. Baseline: RC6 qualified main `1ce98cdb278816b0e6307e97b44774e2ad8bbc41`. This document sets the design targets, not claims of achieved balance. The [implementation plan](RC7-Vertical-Slice-Implementation-Plan.md) sequences delivery.
 
 ## 1. Goal and boundaries

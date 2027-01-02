@@ -2,10 +2,13 @@
 
 Evidence is versioned by source SHA, seed cohort, pilot, rank/fit, mode and denominator. An older pass does not certify a later candidate. Isolated encounters, complete sectors and native release qualification answer different questions.
 
-## Start with the latest completed work
+## Start with the evidence for your question
 
 | Question | Report |
 | --- | --- |
+| What did the independent reviews observe? | [Dated review archive](2027-01-01-independent-reviews.md) |
+| Where can I reproduce the Cycle 14 Crossline comparison? | [Fitting evidence](../../low-level/Starfall-Measured-Cycle-14-Crossline-Fitting-Evidence.md), [diagnostic probe](../../../tools/measured_cycle14_crossline_fitting_probe.gd) |
+| What verified the latest engineering phase? | [#607 qualification](../../low-level/Starfall-15-Measurable-Cycle-Register.md#final-hosted-qualification-and-merge) |
 | What did the current cyclic entry benchmark actually measure? | [V9 completed entry summary](cyclic-flight/V9-Completed-entry-summary.md), [qualification receipt and provenance](cyclic-flight/V9-Entry-Qualification-Receipt.md) |
 | How did independent ×2 full-sector repeats perform? | [V9 completed repeat summary](cyclic-flight/V9-Completed-x2-repeat-summary.md) |
 | Why did some Normal formations fail, and what counters were investigated? | [V9 Normal formation counters](cyclic-flight/V9-Normal-Formation-Counters.md) |
