@@ -8,6 +8,7 @@ Evidence is versioned by source SHA, seed cohort, pilot, rank/fit, mode and deno
 | --- | --- |
 | What did the independent reviews observe? | [Dated review archive](2027-01-01-independent-reviews.md) |
 | Where can I reproduce the Cycle 14 Crossline comparison? | [Fitting evidence](../../low-level/Starfall-Measured-Cycle-14-Crossline-Fitting-Evidence.md), [diagnostic probe](../../../tools/measured_cycle14_crossline_fitting_probe.gd) |
+| Where can I reproduce the #609 entry damage and six-primary comparison? | [Damage continuity diagnostic](../../low-level/Starfall-Entry-Damage-Continuity-Diagnostic.md), [matched receipts](entry-damage-continuity), [optional Lab probe](../../../tools/entry_damage_continuity_probe.gd) |
 | What verified the latest engineering phase? | [#607 qualification](../../low-level/Starfall-15-Measurable-Cycle-Register.md#final-hosted-qualification-and-merge) |
 | What did the current cyclic entry benchmark actually measure? | [V9 completed entry summary](cyclic-flight/V9-Completed-entry-summary.md), [qualification receipt and provenance](cyclic-flight/V9-Entry-Qualification-Receipt.md) |
 | How did independent ×2 full-sector repeats perform? | [V9 completed repeat summary](cyclic-flight/V9-Completed-x2-repeat-summary.md) |
