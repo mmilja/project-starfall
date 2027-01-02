@@ -11,6 +11,11 @@ const MAX_FLIGHT_TICKS:=5400 # per-packet evidence ceiling (90 simulated s), not
 
 # Optional matched diagnostic only. The existing pilot policy is unchanged unless explicitly supplied by a study.
 var diagnostic_aim_projection:Callable
+var diagnostic_persist_target := false
+var diagnostic_target_observer: Callable
+
+func diagnostic_targetable(scene: Sortie, enemy) -> bool:
+	return enemy.visibility >= 1.0 and scene.field_rect.has_point(enemy.position) and enemy.position.y < scene._ship.position.y and scene._waves.can_damage(enemy)
 
 func option(name:String,default_value:String)->String:
 	for arg in OS.get_cmdline_user_args():
@@ -79,11 +84,16 @@ func flight(scene:Sortie,policy:String,observation_hold_ticks:=0,reaction_ticks:
 	var leave:=func(_w:int,_id:StringName,_pos:Vector2):exits[0]+=1
 	waves.enemy_entered.connect(register);waves.authored_enemy_hit.connect(hit);waves.authored_enemy_defeated.connect(kill);waves.authored_enemy_exited.connect(leave);scene.hostile_bolt_committed.connect(bolt)
 	var reaction=ReactionBuffer.new(reaction_ticks) if reaction_ticks>0 else null
+	var selected_serial := -1
 	var peak:=0;var occupancy:=0.0;var rail_safe:=0;var rail_contact:=0;var ammo_spent:=0;var last_secondary_tick:=-180;var shot_ticks:=0
 	for tick in ceiling_ticks:
 		if scene._trial_finished or not scene.run.is_alive():break
 		if not chain.is_empty():wave=scene.encounter.waves[waves.wave_index]
 		var target:=360.0;var cost:=INF;var visible:=false
+		var winner := -1
+		var persistent := -1
+		var persistent_x := 0.0
+		var override := ""
 		for enemy in waves.live_enemies:
 			if enemy.position.y>=0 and enemy.visibility>=1.0:
 				visible=true;actors[enemy.serial]=enemy.definition.model_key()
@@ -105,17 +115,29 @@ func flight(scene:Sortie,policy:String,observation_hold_ticks:=0,reaction_ticks:
 			if effective=="commander" and commanders.has(enemy.spawn.id):distance-=1500.0
 			elif effective=="escort" and escorts.has(enemy.spawn.id):distance-=1500.0
 			elif effective=="threat" and enemy.definition.behavior in [Model.Behavior.RAIL_TENDER,Model.Behavior.DRIFT_PYLON,Model.Behavior.MENDER,Model.Behavior.MINE_LAYER,Model.Behavior.DREADNOUGHT,Model.Behavior.WELLWRIGHT,Model.Behavior.RELAY]:distance-=400.0
-			if distance<cost:cost=distance;target=aim_x
+			if distance < cost:
+				cost = distance
+				target = aim_x
+				winner = enemy.serial
+			if diagnostic_persist_target and enemy.serial == selected_serial and diagnostic_targetable(scene, enemy):
+				persistent = enemy.serial
+				persistent_x = aim_x
+		selected_serial = persistent if persistent >= 0 else winner
+		if persistent >= 0:
+			target = persistent_x
+		var aim := target
 		if effective!="center":
 			for pickup in scene._range._pickups:
-				if pickup.position.y>ship.position.y-200 and pickup.position.y<ship.position.y+26:target=pickup.position.x;break
+				if pickup.position.y>ship.position.y-200 and pickup.position.y<ship.position.y+26:target=pickup.position.x;override="pickup";break
 			for capsule in scene._range._capsules:
-				if capsule.position.y>ship.position.y-210 and capsule.position.y<ship.position.y+26:target=capsule.position.x;break
+				if capsule.position.y>ship.position.y-210 and capsule.position.y<ship.position.y+26:target=capsule.position.x;override="capsule";break
 			for enemy in waves.live_enemies:
-				if enemy.definition.behavior==Model.Behavior.WRAITH and scene.run.elapsed_time-enemy.started_at<4.4 and enemy.position.y>690:target=610.0 if enemy.route.points[0].x<360 else 110.0;break
+				if enemy.definition.behavior==Model.Behavior.WRAITH and scene.run.elapsed_time-enemy.started_at<4.4 and enemy.position.y>690:target=610.0 if enemy.route.points[0].x<360 else 110.0;override="wraith";break
 			var rail:=waves.current_rail()
-			if rail!=null:target=rail.escape_x
-			target=curve_safe_target(scene,target)
+			if rail!=null:target=rail.escape_x;override="rail"
+			var safe := curve_safe_target(scene,target)
+			if safe != target:override="curve"
+			target = safe
 		else:target=360.0
 		var rail:=waves.current_rail()
 		if rail!=null:warnings["rail:%s"%wave.rails.find(rail)]=true
@@ -136,6 +158,8 @@ func flight(scene:Sortie,policy:String,observation_hold_ticks:=0,reaction_ticks:
 			var secondary_now:=fire_now and tick-last_secondary_tick>=180 and scene.run.missile_charges>0 and effective!="center" and ((scene._secondary=="interceptor_pod" and scene._bolts.any(func(b):return b.position.distance_to(ship.position)<145.0 and b.shieldable)) or (scene._secondary!="interceptor_pod" and visible and aligned))
 			if secondary_now:last_secondary_tick=tick
 			var command:Dictionary=reaction.step(tick,target,fire_now,secondary_now)
+			if diagnostic_target_observer.is_valid():
+				diagnostic_target_observer.call(scene, tick, winner, selected_serial, aim, override, target, command)
 			if command.is_empty():
 				target=ship.position.x
 				Input.action_release(action)
