@@ -125,3 +125,97 @@ observed worker duration. The report's derived numbers were
 independently rechecked against all 23 actual mapped job spans. The
 large delayed last worker matters more than a speculative editor
 download optimization; no setup, import or proof was skipped.
+
+## #609 exact qualification
+
+The seven workflows qualified PR head `672f3de4c8308269b3f3f85642c7462c5cf1d3e7`
+on attempt 1. Main merge `776a16476630526ebb772677288ecabb227fd420` has the same
+source tree `c99066a2d01d0562874b8aa403105c68a0dd61f5` and game tree
+`cd61174c55ad7ab57bf351478308c6edb995bebe`. The attempt-specific API returned all
+43 successful jobs and the exact head for each. The 23 Windows workers and their
+success aggregate account for 24 jobs. [PR](https://github.com/mmilja/project-starfall/pull/609) ·
+[43-job timing receipt](../design/evidence/rc7-pr609-ci/Attempt-1-Job-Timing.csv)
+
+All seven workflow records have creation time 02:17:35 UTC on January 2. Completion
+below is the workflow API's final update offset. Separate observations of all 43
+runner logs span 14m53.315s from the first worker's first line to the aggregate's
+last line. The official workflow span was 15m00s.
+
+| Workflow | Jobs | Completion offset | Run |
+| --- | ---: | ---: | --- |
+| Windows playtest | 1 | 1m46s | [53234758688](https://github.com/mmilja/project-starfall/actions/runs/53234758688) |
+| Reference integrity | 6 | 6m26s | [53234758805](https://github.com/mmilja/project-starfall/actions/runs/53234758805) |
+| Exported menu UI | 1 | 11m28s | [53234758862](https://github.com/mmilja/project-starfall/actions/runs/53234758862) |
+| Native lifecycle | 4 | 11m36s | [53234758728](https://github.com/mmilja/project-starfall/actions/runs/53234758728) |
+| Native certified entry | 1 | 13m32s | [53234759015](https://github.com/mmilja/project-starfall/actions/runs/53234759015) |
+| Predecessor layout parity | 6 | 14m13s | [53234758874](https://github.com/mmilja/project-starfall/actions/runs/53234758874) |
+| Full Windows | 24 | 15m00s | [53234758842](https://github.com/mmilja/project-starfall/actions/runs/53234758842) |
+
+### Where the time went
+
+- **Full Windows.** The Orbital worker spent 383s between job creation and start,
+  then executed for 508s, including 232s for the S17 six-sector Bullet campaign.
+  It completed 33s after authored sources and 65s after the real four-mode S19c
+  campaign. The aggregate started 2s later and executed for 5s. Across the 23
+  workers, job creation to start ranged from 2s to 440s. Those intervals include
+  the platform's scheduling and provisioning time. They identify no specific
+  capacity limit. Median checkout was 9s (23 workers), standard editor install
+  2s (21 workers with that step name), and local import 18.5s (22 workers).
+  [Orbital job](https://github.com/mmilja/project-starfall/actions/runs/53234758842/job/164855977562)
+- **Native certification.** Job creation to start took 9s. The 796s job included
+  a 344s package step and 426s of same-pack graphical verification and standalone
+  boot measurement. The monotonic package receipt recorded 338.775s, including
+  279.243s for independent source generation, 23.231s for staged import, and
+  4.241s for source archive and extraction. The two workers occupied 97.37% of
+  recorded worker slots, leaving 7.344s of theoretical elapsed headroom from
+  redistributing the existing shard work at the same speed. Slot occupancy
+  measures process wall time. [Native job](https://github.com/mmilja/project-starfall/actions/runs/53234759015/job/164856014166)
+- **Predecessor parity.** The last shard, Hive, spent 280s from job creation to
+  start, 63s exporting isolated baseline and candidate packs, and 477s in the
+  existing independent parity step. The workflow completed 47s before full
+  Windows. A separate export producer would add a dependency and transfer two
+  playable packs between runners, with fresh identity and binding checks needed
+  on retrieval. This run gives no checkpoint savings from that restructuring.
+  [Hive job](https://github.com/mmilja/project-starfall/actions/runs/53234758874/job/164856072730)
+
+### Decisions and verification
+
+Moving the unchanged S17 step to the independent legacy worker was considered.
+Holding all observed start times and step durations fixed, the #609 move would
+shift the full Windows tail to authored sources and save at most 33s. In #606
+and #607 the same counterfactual saves 0s because Horizon/Armada and Core,
+respectively, already finished later. Varying runner assignment could change
+the result. Leave S17 in Orbital. S19c continues to prove the 24-stage, four-mode
+serial unlock chain on one profile. [#606 full](https://github.com/mmilja/project-starfall/actions/runs/53083002571) ·
+[#607 full](https://github.com/mmilja/project-starfall/actions/runs/53157697132)
+
+Keep two native generator workers. On the earlier exact hosted experiment, two
+to four saved 7.741% against the existing 15% threshold. For the most recent
+three runs, native certification completed at 16m39s, 13m03s and 13m32s from
+workflow creation. Those were different source trees on separate hosted
+runners. The #609 native stage had 88s of workflow slack, so faster archive
+or template setup alone would have saved 0s on that checkpoint. Running the
+paired graphical processes on the same renderer concurrently would change the
+execution conditions for their frame observations. [Worker experiment](https://github.com/mmilja/project-starfall/actions/runs/53065209195) ·
+[#606 native](https://github.com/mmilja/project-starfall/actions/runs/53083002430) ·
+[#607 native](https://github.com/mmilja/project-starfall/actions/runs/53157696986)
+
+The existing native observation parser replayed the exact #609 runner log.
+The uploaded ZIP matched SHA-256
+`c533361a769fdab69662844e2a1a8678dea598d84db4c998b034cb43c3e9f949`.
+The existing phase validator reconstructed all 48 source timing rows from the
+raw generator logs and matched the uploaded report. The Build receipt and
+monotonic timing report agree on commit, tree, game tree, engine, PCK and EXE
+hashes. The matching-editor receipt reports 49 verified certificate payloads.
+The existing entry receipt comparators validated all eight raw process logs
+and 32 transitions against the committed bank, plus nine standalone boot logs
+against their recorded markers and startup receipt. This offline replay
+examined evidence files. It did not re-export a Windows executable or rerun
+native Windows qualification. [ZIP evidence](https://github.com/mmilja/project-starfall/actions/runs/53234759015/artifacts/18440152153)
+
+No required-job scheduling or source preparation change met the evidence bar
+in this review. A future scheduling experiment can start with another
+consolidated checkpoint's attempt-specific timestamps, particularly the
+workers that repeatedly finish on the tail. Compare candidate arrangements
+with the same workload and runner classes before promoting one. This review
+adds the recorded evidence only and starts no extra full checkpoint.
