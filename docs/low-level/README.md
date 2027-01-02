@@ -32,6 +32,12 @@ The [25-cycle integrated improvement register](Starfall-25-Integrated-Cycle-Regi
 
 The [first-open probe](../../tools/rc7_warning_first_open_probe.gd) exercises this through the packaged Settings menu at four UI scales with keyboard, controller and pointer. The [exported UI workflow](../../.github/workflows/rc7-menu-ui-check.yml) runs the probe alongside campaign and Settings return checks. The probe covers behavior and control state. Physical display readability needs a human check.
 
+### Terminal salvage result presentation
+
+[ResultsProgress](../../game/rc/results_progress.gd) owns the formatting of already-identified salvage choices, including the visible caption, accessible description, effect text, icon and container styling. [Navigation](../../game/ui/navigation.gd) retains the terminal's original-label identity resolution, ambiguous-label rejection, signal ownership and existing noninteractive effect-detail binding. The terminal still owns the offered parts and confirmation/settlement. The extraction does not alter rewards, profile writes, attempts, retry, focus or control order.
+
+A matched exported RC7 L42 Cyclic baseline and candidate using Godot 4.7.2 exercised the real Normal entry and Retry; [salvage presentation](../../tools/rc7_salvage_presentation_smoke.gd) passed four offers, [salvage effects](../../tools/rc7_salvage_effect_probe.gd) passed eight, [mixed-input choice](../../tools/rc7_mixed_salvage_probe.gd) passed twelve and [Results reading](../../tools/rc7_results_reading_probe.gd) passed 77 assertions, all with zero failures. The first four logs matched byte-for-byte; Results reading matched after normalizing runtime object-instance IDs. The source change is limited to the two UI files; reversing the extraction reconstructs both baseline files byte-for-byte. Baseline `37fcefba8b6ef891a8c2343c89e9689ba71ae193`; tested game tree `4b16be20332d998ec36b93cc26237ef37d259920`. These are matching-editor exported checks, not native Windows or human playtest evidence.
+
 ## Test and evidence types
 
 | Type | How to use it |

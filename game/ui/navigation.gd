@@ -506,29 +506,8 @@ func _style_terminal_salvage_choice(child:Node,terminal:Node)->void:
 		id=String(ids.get(part,""))
 	if id.is_empty() or not CoreFit.Modules.EFFECTS.has(id) and CoreFit.Modules.rig_upgrade_label(id).is_empty():return
 	var percent:int=get_node("/root/LocalProfile").profile.settings.get("UI scale",100)
-	var upgrade:=CoreFit.Modules.rig_upgrade_label(id)
-	button.text=upgrade if not upgrade.is_empty() else CampaignFitView.module_label(id)
-	button.accessibility_name=button.text
-	var effect:String=CoreFit.Modules.EFFECTS.get(id,button.text)
-	if not upgrade.is_empty():effect="Standard Rig upgrade. "+effect
-	button.tooltip_text=effect
-	button.accessibility_description=effect
-	var results:=button.get_parent() as VBoxContainer
+	var results:=preload("res://rc/results_progress.gd").style_salvage_choice(button,source,id,percent)
 	if results==null:return
-	if not results.has_meta("current_salvage_presentation"):
-		results.set_meta("current_salvage_presentation",true)
-		RCConsole.apply(results,percent,true)
-		var title:=results.get_node_or_null("Title") as Label
-		if title!=null:
-			if source.has_method("is_private_lab") and source.is_private_lab():
-				title.text="Practice salvage · select one"
-			title.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
-	RCConsole.action(button,percent,"secondary","",true)
-	button.icon=CampaignFitView._equipment_icon(id)
-	button.expand_icon=true
-	button.add_theme_constant_override("icon_max_width",roundi(24*percent/100.0))
-	button.add_theme_constant_override("h_separation",roundi(9*percent/100.0))
-	RCConsole.require_full_caption(button)
 	if preload("res://rc/private_scope.gd").cyclic_active():
 		_bind_salvage_effect(terminal,results,button)
 
