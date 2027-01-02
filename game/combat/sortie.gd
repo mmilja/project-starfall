@@ -1641,7 +1641,10 @@ func _physics_process(delta: float) -> void:
 			hit = _practice_primary_hit.bind(hit)
 			if profiled.is_valid():
 				profiled = _practice_profiled_hit.bind(profiled)
+		if _terminal == null and not is_core_practice() and _cannon.pulses.size() >= 8:
+			_range.begin_primary_bounds()
 		_cannon.advance(delta, muzzle, bounds, hit, run.primary_tier, profiled)
+		_range.end_primary_bounds()
 	if _intercept_requested:
 		_intercept_requested = false
 		if run.try_spend_missile():

@@ -152,6 +152,24 @@ func reset() -> void:
 	clear_mark()
 
 
+# Only used during one synchronous volley. Keep the director's original
+# live list and order. Plate and Bulwark geometry always takes the full path.
+var _primary_bounds := false
+
+func begin_primary_bounds() -> void:
+	for enemy in _director.live_enemies:
+		if not enemy.plate_normal.is_zero_approx() or enemy.definition.behavior == Enemy.Behavior.BULWARK:
+			enemy.primary_sweep = Rect2()
+		else:
+			# One extra playfield pixel guards endpoint rounding.
+			enemy.primary_sweep = Rect2(enemy.previous_position, enemy.position - enemy.previous_position).abs().grow(enemy.radius + 1.0)
+	_primary_bounds = true
+
+
+func end_primary_bounds() -> void:
+	_primary_bounds = false
+
+
 func hit_profiled(shot: ProjectileStream.Shot, from: Vector2, to: Vector2, terminal = null) -> bool:
 	return hit_target(from,to,shot.profile_payload,terminal,true,false,shot,MARK_SECONDS,shot.contact_t0,shot.contact_t1)
 
@@ -164,8 +182,12 @@ func hit_target(from: Vector2, to: Vector2, damage: int, terminal = null, primar
 	var boss: Vector2 = terminal.first_moving_contact(from, to,t0,t1) if terminal != null else Vector2(-1, INF)
 	var first := boss.y
 	var target: WaveDirector.LiveEnemy
+	var use_bounds := _primary_bounds and primary and not sliced and not dart and terminal == null
+	var sweep := Rect2(from, to - from).abs() if use_bounds else Rect2()
 	for enemy in _director.live_enemies:
 		if enemy.visibility < 1.0 or (dart and not _director.can_damage(enemy)) or (shot != null and enemy.serial in shot.pierced_serials):
+			continue
+		if use_bounds and enemy.primary_sweep.size.x > 0.0 and not sweep.intersects(enemy.primary_sweep, true):
 			continue
 		var start := from - (enemy.previous_position.lerp(enemy.position,t0) if sliced else enemy.previous_position)
 		var end := to - (enemy.previous_position.lerp(enemy.position,t1) if sliced else enemy.position)
@@ -193,6 +215,10 @@ func hit_target(from: Vector2, to: Vector2, damage: int, terminal = null, primar
 		if not dart and fraction >= 0 and fraction < first:
 			first_mine = mine
 			first = fraction
+	# A resolution can mutate the wave or trigger recursive pierce. Fall
+	# back to exact tests for the remainder of that volley before resolving.
+	if first < INF:
+		_primary_bounds = false
 	if first_mine != null:
 		_director.remove_defused_mine(first_mine)
 	elif boss.x >= 0 and first == boss.y:
