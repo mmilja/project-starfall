@@ -5,12 +5,13 @@ Start here instead of browsing every historical phase. This index distinguishes 
 | I want to… | Start here |
 | --- | --- |
 | Download and play | [Windows releases and exact evidence](Windows-Candidates.md), [human playtest brief](design/RC7-Human-Playtest-Brief.md) |
-| Understand what the game is now | [Current gameplay and design decisions](design/CURRENT.md) |
+| Understand what the game is now | [Current gameplay and design decisions](design/CURRENT.md), [known issues and open goals](design/CURRENT.md#known-issues-and-open-goals) |
 | Understand what changed in RC7 | [Six-sector design](design/RC7-Combat-Vertical-Slice-Design.md), [implementation plan](design/RC7-Vertical-Slice-Implementation-Plan.md), [cyclical flight paths](design/RC7-Cyclic-Flight-Paths.md) |
 | Review visuals and audio | [Art and audio index](art/README.md) |
 | Check balance and regression measurements | [Evidence index](design/evidence/README.md), [Encounter Lab methodology](design/Encounter-Lab-Automated-Balance-Plan.md) |
-| Review recent performance, UI and audiovisual engineering | [Performance, UI and CI cycle register](low-level/RC7-Performance-UI-Cycle-Register.md), [audio, effects and UI cycle register](low-level/RC7-Audio-Effects-UI-Polish-Register.md), [25 integrated improvement cycles](low-level/Starfall-25-Integrated-Cycle-Register.md) |
-| Contribute or run tests | [Contribution guide](../CONTRIBUTING.md), [CI checkpoint policy](prototype/CI-Five-PR-Checkpoint-Policy.md) |
+| Review recent performance, UI and audiovisual engineering | [Performance, UI and CI cycle register](low-level/RC7-Performance-UI-Cycle-Register.md), [audio, effects and UI cycle register](low-level/RC7-Audio-Effects-UI-Polish-Register.md), [25 integrated improvement cycles](low-level/Starfall-25-Integrated-Cycle-Register.md), [15 measurable improvement cycles](low-level/Starfall-15-Measurable-Cycle-Register.md#final-hosted-qualification-and-merge) |
+| Trace launch through a saved result | [Runtime map](low-level/README.md#runtime-map) |
+| Contribute or run tests | [Contribution guide](../CONTRIBUTING.md), [test and evidence types](low-level/README.md#test-and-evidence-types), [CI checkpoint policy](prototype/CI-Five-PR-Checkpoint-Policy.md) |
 | Read the independent project, runtime and balance reviews | [Review archive for 1 January 2027](design/evidence/2027-01-01-independent-reviews.md) |
 | Find an earlier phase, task, or test run | [Prototype and historical index](prototype/README.md) |
 

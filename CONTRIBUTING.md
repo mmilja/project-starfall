@@ -8,13 +8,17 @@ godot --headless --path game --editor --import --quit
 
 After importing or running tooling, review `git status --short` and stage only the intended changes. Godot can create `.uid` and `.import` sidecars even for existing resources; retain required asset/script metadata, but do not blanket-stage unrelated generated sidecars. Python bytecode caches are ignored.
 
+## Project license status
+
+The repository has no published project-level license. The owner has yet to make that decision. The [project's media policy](docs/art/README.md) and the engine notices included with releases cover separate topics. Ask the owner before relying on permission to reuse or redistribute project code or assets.
+
 ## Test the change you made
 
 Run one focused check while iterating, then the matching workflow steps on the exact PR head. For a player-facing change, also launch through **Title** and reach the affected screen or sortie normally. A direct fixture is useful for isolating a case, but it does not prove the normal entry path. Use a disposable profile for smoke tests, migration and save-failure checks; do not attach real saves to an issue.
 
 Use absolute paths to test scripts: `--path game` changes Godot’s project directory, so `--script tools/...` resolves under `game/tools/` instead of the repository-level `tools/`. The quoted `"$PWD/tools/..."` expressions below work from the repository root in Bash and PowerShell, including paths containing spaces. In Windows CI the equivalent is `(Resolve-Path tools/...).Path`.
 
-The [full workflow](.github/workflows/windows-full-playtest.yml) is the source of truth for script paths, flags, markers and which evidence it uploads. The [five-PR checkpoint policy](docs/prototype/CI-Five-PR-Checkpoint-Policy.md) explains the fast/full gate cadence, retaining all full verification and requiring a checkpoint at release or for high-risk changes. These are starting points, not another suite.
+The [full workflow](.github/workflows/windows-full-playtest.yml) is the source of truth for script paths, flags, markers and which evidence it uploads. The [five-PR checkpoint policy](docs/prototype/CI-Five-PR-Checkpoint-Policy.md) explains the fast/full gate cadence, retaining all full verification and requiring a checkpoint at release or for high-risk changes. These commands are starting points for a focused check. See [test and evidence types](docs/low-level/README.md#test-and-evidence-types) before citing a probe as required coverage.
 
 | Change | Quick check from the repo root | Full check or evidence |
 | --- | --- | --- |

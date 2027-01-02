@@ -1,6 +1,6 @@
 # Current gameplay and design decisions
 
-**Gameplay decision snapshot: 27 December 2026; engineering evidence through 30 December 2026.** This is a navigation and reconciliation layer, not a new game design or balance approval. Read source-specific specifications and exact commit receipts for details. The current published Windows playtest is described in [Windows candidates](../Windows-Candidates.md); newer experimental work is not automatically part of the ordinary Core profile.
+**Gameplay decision snapshot: 27 December 2026; engineering evidence through PR #607 on 1 January 2027.** This is a navigation and reconciliation layer, not a new game design or balance approval. Read source-specific specifications and exact commit receipts for details. The current published Windows playtest is described in [Windows candidates](../Windows-Candidates.md); newer experimental work is not automatically part of the ordinary Core profile.
 
 Read the [product](../high-level/Decisions-and-Restrictions.md), [system](../mid-level/Decisions-and-Restrictions.md) and [technical](../low-level/Decisions-and-Restrictions.md) decision registers for numbered decisions and restrictions at each level, and the [system map](../mid-level/README.md) or [implementation map](../low-level/README.md) for detail.
 
@@ -26,19 +26,31 @@ The [RC7 combat design](RC7-Combat-Vertical-Slice-Design.md) and [implementation
 
 ## Current build identities and evidence
 
-The published L42 cyclic playtest and the ordinary editor entry are different runtime identities, not interchangeable ways to test the same difficulty. The current source implements both. In particular:
+Choose the build that matches the behavior you want to test. Record the exact source or package identity with each result.
 
 | Entry | Campaign pressure | Save and certification |
 | --- | --- | --- |
 | Ordinary Core (F5 from this repository) | Base revision 0; no L42 cyclic feature | Ordinary Core saves under `user://core/`; no certified graph admission. |
-| Published RC7 L42 Cyclic Windows playtest | Revision 20, isolated cyclic campaign | Separate application data directory; two admitted roots per route and mode. The public ZIP is frozen to its qualified source. |
+| Published RC7 L42 Cyclic Windows playtest | Revision 20, isolated cyclic campaign | Separate application data directory; two admitted roots per route and mode. The first eligible root is selected, and Retry excludes the previous root. The public ZIP is frozen to its qualified source. |
 | Later certified L42 engineering export | Revision 20, same admitted roots | Same isolated candidate family, with prebuilt graphs authenticated against its own source, engine and package. A graph mismatch invokes the original independent compiler for that same attempt; no unverified seed or graph is accepted. |
 
 See the [runtime identity source](../../game/rc/private_scope.gd), [certified runtime registry](../../game/rc/certified_source_registry.gd) and [certified package integration](../low-level/RC7-Certified-Package-Integration.md). Ordinary source and diagnostic builds must not be reported as native candidate runs. Follow the [human playtest brief](RC7-Human-Playtest-Brief.md) for the published candidate and record the precise identity used.
 
 The ordinary source title still displays `Classic · RC5`, the retained packaging baseline label, even on newer engineering commits. Use `git rev-parse HEAD` for precise source identity; isolated exports substitute the candidate and abbreviated commit in their title.
 
-Two post-release engineering passes completed and merged: the [15 performance/UI/CI cycles](../low-level/RC7-Performance-UI-Cycle-Register.md) and the [15 audio/effects/UI cycles](../low-level/RC7-Audio-Effects-UI-Polish-Register.md). The latter ended at [PR #580](https://github.com/mmilja/project-starfall/pull/580), merge `4a87ae86a04e05f486d9c02f7431a9eb97d4a413`, with 24/24 full Windows jobs, 6,837 native UI checks, 48 encounter certifications and 32 matched transitions passed. Native graphical startup remained 4.766 s for a fresh profile in the hosted software renderer; the owner's under-one-second goal remains unmet. This is not a physical GPU measurement, a new balance decision or a published update to the L42 ZIP. The ongoing [25 integrated improvement cycles](../low-level/Starfall-25-Integrated-Cycle-Register.md) track exact merged results and limitations.
+[PR #607](https://github.com/mmilja/project-starfall/pull/607) closed the measurable improvement phase with [C13–15 qualification](../low-level/Starfall-15-Measurable-Cycle-Register.md#final-hosted-qualification-and-merge) and verified 43/43 jobs, including 24 full Windows jobs. Its tested head and merge `82edaa09c37fc37ae0d6e860f99ca1b4a133a6ea` share tree `dc8aea59776ff8f611d9f79625854d00fac2fb51`. This was engineering qualification. The public ZIP is still sourced from `ce59c95793b1e68ed25870a6572e30959dd8ca00`. The [25 integrated cycles](../low-level/Starfall-25-Integrated-Cycle-Register.md) closed separately. See the [independent review snapshot](evidence/2027-01-01-independent-reviews.md) for evidence and limitations.
+
+## Known issues and open goals
+
+| Item | Current state |
+| --- | --- |
+| G-01 Human playtest | Owner playtest remains the prerequisite for expansion. Use the [human playtest brief](RC7-Human-Playtest-Brief.md) to record readability, controls, equipment, sound and replay observations. |
+| G-02 Balance | The isolated calibration goal remains open. Further scalar tuning is paused pending owner playtest. |
+| G-04 Responsiveness | The sub-second startup and transition goal remains open. In the [#607 hosted Windows job](https://github.com/mmilja/project-starfall/actions/runs/53157696986/job/164610945415), median graphical title markers were 4.266 s fresh and 4.109 s populated. Certified Final Armada entry took 1.900–2.768 s across the four modes using graphical probes of the packaged handlers. Physical Windows hardware remains unverified. |
+| BF-001 Warden Rack tracking indicator | Readability concern. The proposed correction remains outside main. Real-play severity remains open. |
+| BF-002 Restart after a banked standalone clear | Earlier tests observed changes to extended rank state in Expert, Bullet Hell and Expert Bullet Hell. The bank and profile were unchanged in the reproduction. The proposed correction remains outside main. |
+
+See the [blocked-fix register](../low-level/Starfall-Blocked-Fix-Register.md) for review status and verification requirements, and [GitHub issues](https://github.com/mmilja/project-starfall/issues) for community reports.
 
 ## Current evidence is not final balance
 

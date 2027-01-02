@@ -624,3 +624,20 @@ C15 game unchanged from C14 exact tested game. Full qualification on the final c
 #606 exact head `c9db7b0a8f2ed8dd0ceed86df7048f9757a68b59` qualified seven required workflows, all 43/43 including 24 Windows jobs. The initial native Normal slider test produced all 155/0 assertions and 20 actual rows but a resource-at-exit error, so the strict gate correctly failed. The same-head retry passed all four native lifecycle jobs; actual slider 155/0 clean, native campaign UI 8127/0, exported 7936/0, native locked 322/12, warning 221/12, comparison 145/8, reserved 84/4, mixed 12, seed checks 7/9, Results 77, selector 9538, rank-cache 924. Certified entry retained all 48 original roots (1,769,608 bytes) and 16 certified plus 16 original fallback transitions; actual private R04/R37/S19a/R38/S11c passed. No source or gate change for the same-head rerun. Expected head merged as actual main `597c25c5505803df74b4d3d24d0d11b11175258a`, independently fresh verified tree `624a0873965e3cf6913ff8ec2a29ee8548e9bab6`, game `6b8a0050a444ef72ce1ba5ff594ef84d48f50d89`.
 
 C13–15 exact final source `f10b34559c2ffe977971cd8092ccba6df8ad977c`, tree `cf650d6e1e22f62d4b1f7391403cf5754a2a0545`, carries the 45 scoped non-register files unchanged onto this verified main. Only this register changes, preserving #604 and #605 verified checkpoint details. Expected game tree `06ba44259e5b59a47ce38ec7a23dc92ed341d8af`; fresh combined local evidence and earlier track receipts remain distinguished. All mandatory qualification still pending before final integration; no public release.
+
+## Final hosted qualification and merge
+
+On 1 January 2027 [PR #607](https://github.com/mmilja/project-starfall/pull/607) closed cycles 13–15. Exact tested head `d68421416fd0dc8ac5e6301bc0f5220ed209e3da` and merged main `82edaa09c37fc37ae0d6e860f99ca1b4a133a6ea` share tree `dc8aea59776ff8f611d9f79625854d00fac2fb51` and game tree `06ba44259e5b59a47ce38ec7a23dc92ed341d8af`. The pending entries above preserve the preceding checkpoints.
+
+| Workflow | Passed jobs |
+| --- | ---: |
+| [Focused Windows](https://github.com/mmilja/project-starfall/actions/runs/53157690110) | 1 |
+| [Full Windows](https://github.com/mmilja/project-starfall/actions/runs/53157697132) | 24 |
+| [Certified native entry](https://github.com/mmilja/project-starfall/actions/runs/53157696986) | 1 |
+| [Native lifecycle](https://github.com/mmilja/project-starfall/actions/runs/53157697193) | 4 |
+| [Exported menu UI](https://github.com/mmilja/project-starfall/actions/runs/53157697074) | 1 |
+| [Reference integrity](https://github.com/mmilja/project-starfall/actions/runs/53157697562) | 6 |
+| [Predecessor layout parity](https://github.com/mmilja/project-starfall/actions/runs/53157697690) | 6 |
+| **Total** | **43/43** |
+
+The exported campaign tab probe reported 7,938 checks, and the native probe reported 8,129, both with zero failures. Certified entry generated all 48 roots and verified 32 matched transitions (16 certified and 16 original fallback). The [published playtest](../Windows-Candidates.md) retains its earlier source. See [known issues and open goals](../design/CURRENT.md#known-issues-and-open-goals) for human and performance work still outstanding.

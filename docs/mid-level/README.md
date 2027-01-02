@@ -4,6 +4,8 @@
 
 The [mid-level decision and restriction register](Decisions-and-Restrictions.md) contains the actual system decisions, with links to their high-level parents.
 
+System decisions cover mechanics and player-visible acceptance. Apply the current contract to the appropriate [build identity](../design/CURRENT.md#current-build-identities-and-evidence). In eligible continuous campaigns, earned rank carries above the next sector floor; standalone play uses its authored entry tier. Normal and Bullet Hell support 20 tiers, and Expert and Expert Bullet Hell support 30. See D-04 in the [system register](Decisions-and-Restrictions.md).
+
 ## Active system map
 
 | System | Decisions | Read the current specification |

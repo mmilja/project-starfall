@@ -15,7 +15,25 @@ The [low-level decision and restriction register](Decisions-and-Restrictions.md)
 | Runtime performance and verified source preparation | [Certified packaging](RC7-Certified-Package-Integration.md), [runtime registry](../../game/rc/certified_source_registry.gd), [technical decisions T-06 and G-04](Decisions-and-Restrictions.md) | [Performance, UI and CI cycles](RC7-Performance-UI-Cycle-Register.md), [final native verification](https://github.com/mmilja/project-starfall/pull/580) |
 | Audiovisual and UI engineering | [Art and audio direction](../art/README.md), [audio/effects/UI cycle register](RC7-Audio-Effects-UI-Polish-Register.md) | [Final native verification](https://github.com/mmilja/project-starfall/pull/580); human listening and visual review remain separate. |
 
-The [25-cycle integrated improvement register](Starfall-25-Integrated-Cycle-Register.md) tracks new performance, gameplay robustness, UI, CI and maintainability audits together.
+The [25-cycle integrated improvement register](Starfall-25-Integrated-Cycle-Register.md) records the completed integrated phase. The [15 measurable improvement cycles](Starfall-15-Measurable-Cycle-Register.md#final-hosted-qualification-and-merge) record the subsequent #607 qualification.
+
+## Runtime map
+
+| Stage | Start reading here |
+| --- | --- |
+| Launch and identity | [Godot project](../../game/project.godot) → [Core entry scene](../../game/rc/core_entry.tscn) → [entry script](../../game/rc/private_core_entry.gd) and [runtime scope](../../game/rc/private_scope.gd). |
+| Campaign and fitting | [Normal campaign session](../../game/profile/normal_campaign_session.gd), [Expert journey](../../game/profile/expert_journey.gd), [Bullet campaigns](../../game/profile/full_bullet_journey.gd) and [fitting contract](../../game/profile/core_fit_contract.gd). |
+| Encounter and combat | [WaveDirector](../../game/combat/wave_director.gd), [Sortie](../../game/combat/sortie.gd) and [RunState](../../game/combat/run_state.gd). The certified export can supply precomputed inputs through the [registry](../../game/rc/certified_source_registry.gd). |
+| Settlement and saving | The campaign journey validates its result. [LocalProfile](../../game/profile/local_profile.gd) validates and saves eligible records. Lab sessions are isolated from campaign banking. |
+
+## Test and evidence types
+
+| Type | How to use it |
+| --- | --- |
+| Required workflow checks | Use the [focused Windows workflow](../../.github/workflows/windows-playtest.yml) and [full Windows workflow](../../.github/workflows/windows-full-playtest.yml) with the [checkpoint policy](../prototype/CI-Five-PR-Checkpoint-Policy.md). Use the applicable additional gates for the exact engineering export or release under review. A skipped job provides no pass evidence. |
+| Optional probes | Use the method and source named in each report. For example, the [C15 Audio Reset probe](Starfall-Measured-Cycle-15-Audio-Reset-Evidence.md) adds diagnostic evidence outside the required workflow inventory. |
+| Historical evidence | Use the [evidence index](../design/evidence/README.md) and its original commit, profile and sample. Later changes require applicable verification on their own source. |
+| Human checks | Use the [human playtest brief](../design/RC7-Human-Playtest-Brief.md) for readability, accessibility, sound, replay value and physical hardware measurements. |
 
 ## Scope of technical records
 

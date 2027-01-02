@@ -1,5 +1,7 @@
 # Starfall — completion design: Normal Core, Expert NG+ and Bullet Hell
 
+> **Current tier limits.** The original 1–10 Normal ladder below has been superseded. Normal and Bullet Hell support 20 tiers; Expert and Expert Bullet Hell support 30. See [the extended ladder decision](Starfall-RC2-Extended-Weapon-Tiers.md) and [D-04](../mid-level/Decisions-and-Restrictions.md).
+
 **Active completion direction, 14 December 2026.** The owner approved this sequence after the original runnable checkpoint. This design resolves conflicting older proposals in the [Core Rules](Starfall-Core-Rules-Design.md), [Campaign Progression](Starfall-Campaign-Progression-Design.md), [Run Rewards](Starfall-Run-Reward-Design.md), [Utilities](Starfall-Utility-Redesign-Design.md), [Systems Expansion](Starfall-Systems-Expansion-Design.md) and [Equipment Expansion](Starfall-Equipment-Expansion-Design.md). Read the [completion PR plan](Starfall-Completion-PR-Plan.md) before further work. Earlier source evidence, completed Legacy/gameplay and the 60-card historical accounting remain intact. This is design and acceptance criteria, not a claim that the new public rules have shipped. Numeric calibration remains an engineering/evidence task, not a player design decision.
 
 ## 1. Locked decisions and current checkpoint
